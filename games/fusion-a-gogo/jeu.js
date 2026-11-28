@@ -166,9 +166,7 @@ function plOr(e, o) {
                           (o.pre = Math.min(o.pre, 2)),
                           ch("Collection : garde ces planètes ensemble."))
                         : "jg" === k
-                          ? (sp("j", 0.07),
-                            sp("g", 0.1),
-                            ch("Comète arc-en-ciel : fusionne avec tout. Planète dorée ✦ : bonus."))
+                          ? (sp("j", 0.08), ch("Étoile arc-en-ciel : un astre qui n’existe pas, il fusionne avec tout."))
                           : "wd" === k
                             ? ((o.wd = 1), ch("Vent solaire : il pousse les planètes."))
                             : "my" === k
@@ -250,9 +248,7 @@ function plCh(e, o) {
                     (o.pre = Math.min(o.pre, 2)),
                     ch("Collection : garde ces fruits ensemble dans le bocal."))
                   : "jg" === k
-                    ? (sp("j", 0.07),
-                      sp("g", 0.1),
-                      ch("Joker arc-en-ciel : fusionne avec tout. Doré ✦ : bonus."))
+                    ? (sp("j", 0.08), ch("Fruit-étoile arc-en-ciel : un fruit qui n’existe pas, il fusionne avec tout."))
                     : "my" === k
                       ? (sp("m", 0.16), ch("Fruit mystère ? : il se dévoile en tombant."))
                       : "mg" === k
@@ -296,6 +292,79 @@ function plLv(e) {
     km: km,
     pre: q[2],
   });
+}
+function plJk(V, x, y, t, ts, md, rot, al) {
+  V.save();
+  V.globalAlpha = al == null ? 1 : al;
+  V.translate(x, y);
+  V.rotate(rot || 0);
+  const sh = () => {
+    V.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const th = (i / 80) * 2 * Math.PI,
+        rr = t * (0.84 + 0.16 * Math.cos(5 * th));
+      V[i ? "lineTo" : "moveTo"](rr * Math.cos(th), rr * Math.sin(th));
+    }
+    V.closePath();
+  };
+  let g;
+  if (V.createConicGradient) {
+    g = V.createConicGradient(ts / 900, 0, 0);
+    ["#ff6b8a", "#ffb84a", "#fff06a", "#6be08a", "#5ad0ff", "#8a7bff", "#e07bff", "#ff6b8a"].forEach((c, i, A) =>
+      g.addColorStop(i / (A.length - 1), c),
+    );
+  } else {
+    g = V.createLinearGradient(-t, -t, t, t);
+    ["#ff6b8a", "#fff06a", "#5ad0ff", "#e07bff"].forEach((c, i) => g.addColorStop(i / 3, c));
+  }
+  V.shadowColor = "rgba(255,255,255,.7)";
+  V.shadowBlur = 0.35 * t;
+  sh();
+  V.fillStyle = g;
+  V.fill();
+  V.shadowBlur = 0;
+  const w = V.createRadialGradient(-0.3 * t, -0.35 * t, 0.05 * t, 0, 0, t);
+  w.addColorStop(0, "rgba(255,255,255,.85)");
+  w.addColorStop(0.45, "rgba(255,255,255,.18)");
+  w.addColorStop(1, "rgba(255,255,255,0)");
+  sh();
+  V.fillStyle = w;
+  V.fill();
+  V.strokeStyle = "rgba(255,255,255,.9)";
+  V.lineWidth = Math.max(1.5, 0.07 * t);
+  V.stroke();
+  V.rotate(-(rot || 0));
+  if ("f" === md) {
+    V.fillStyle = "#5cc97a";
+    V.beginPath();
+    V.ellipse(0.18 * t, -0.92 * t, 0.26 * t, 0.11 * t, -0.5, 0, 7);
+    V.fill();
+  }
+  V.fillStyle = "#3a2350";
+  V.beginPath();
+  V.arc(-0.24 * t, -0.02 * t, 0.08 * t, 0, 7);
+  V.arc(0.24 * t, -0.02 * t, 0.08 * t, 0, 7);
+  V.fill();
+  V.strokeStyle = "#3a2350";
+  V.lineWidth = Math.max(1, 0.06 * t);
+  V.beginPath();
+  V.arc(0, 0.12 * t, 0.16 * t, 0.15 * Math.PI, 0.85 * Math.PI);
+  V.stroke();
+  V.fillStyle = "#fff";
+  for (let i = 0; i < 3; i++) {
+    const ph = ts / 700 + 2.1 * i,
+      sx = Math.cos(ph) * 1.15 * t,
+      sy = Math.sin(ph) * 1.15 * t,
+      z = (0.1 + 0.06 * Math.sin(ts / 200 + i)) * t;
+    V.beginPath();
+    V.moveTo(sx, sy - z);
+    V.quadraticCurveTo(sx, sy, sx + z, sy);
+    V.quadraticCurveTo(sx, sy, sx, sy + z);
+    V.quadraticCurveTo(sx, sy, sx - z, sy);
+    V.quadraticCurveTo(sx, sy, sx, sy - z);
+    V.fill();
+  }
+  V.restore();
 }
 function plModeCard() {
   const e = plMd();
@@ -412,6 +481,7 @@ function pPlan(e) {
       '><div class="ttbar"><i id="plbr"></i></div><div class="tts"><span id="plsc">0</span> pts</div></div>\n  <button class="bkpz" data-a="plPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>\n  <div class="ttw pntw" id="pntw"><canvas id="plcv" class="ttcv"></canvas><div class="ttpop" id="plpop"></div><div class="ttov" id="plov" hidden></div></div>',
     1,
   );
+  "function" == typeof plBg && plBg(a ? "orbite" : s ? "eau" : "");
   const z = $("#plcv"),
     V = z.getContext("2d"),
     j = $("#pntw"),
@@ -669,8 +739,9 @@ function pPlan(e) {
       (V.save(), (V.globalAlpha = null == n ? 1 : n));
       const t = e.r,
         g1 = V.createRadialGradient(e.x - 0.3 * t, e.y - 0.3 * t, 0.1 * t, e.x, e.y, t);
-      (g1.addColorStop(0, "#d9c6ff"),
-        g1.addColorStop(1, "#5b3ba8"),
+      const hu = (performance.now() / 9 + 67 * (e.id || 0)) % 360;
+      (g1.addColorStop(0, "hsl(" + hu + ",95%,82%)"),
+        g1.addColorStop(1, "hsl(" + ((hu + 50) % 360) + ",75%,42%)"),
         (V.fillStyle = g1),
         V.beginPath(),
         V.arc(e.x, e.y, t, 0, 7),
@@ -1248,6 +1319,7 @@ function pPlan(e) {
     },
     ae = (e, t, n) => {
       if (e.my) return void MYD(e, n);
+      if ("j" === e.sp) return void plJk(V, e.x, e.y, e.r, t, a ? "o" : s ? "e" : "f", e.a || 0, null == n ? 1 : n);
       const i = (t - e.born) / 320,
         r = i < 1 ? 1 + 0.16 * Math.sin(Math.min(1, i) * Math.PI) * (e.age > 1 ? 1 : 0) : 1,
         c = ((e) => {
@@ -1259,287 +1331,7 @@ function pPlan(e) {
           r.width = r.height = i;
           const c = r.getContext("2d");
           (c.translate(i / 2, i / 2), c.scale(n, n));
-          const d = o[e],
-            f = c.createRadialGradient(0.35 * -t, 0.4 * -t, 0.1 * t, 0, 0, t);
-          (f.addColorStop(0, d[0]),
-            f.addColorStop(1, d[1]),
-            9 === e && a && ((c.shadowColor = "#ffb347"), (c.shadowBlur = 0.6 * t)),
-            c.save(),
-            c.beginPath(),
-            c.arc(0, 0, t, 0, 7),
-            (c.fillStyle = f),
-            c.fill(),
-            (c.shadowBlur = 0),
-            c.clip());
-          const u = (e, a, s, n, o, i) => {
-            ((c.fillStyle = o), c.beginPath(), c.ellipse(e * t, a * t, s * t, n * t, i || 0, 0, 7), c.fill());
-          };
-          if (a) {
-            if (
-              ((1 !== e && 2 !== e) ||
-                [
-                  [-0.4, -0.3, 0.16],
-                  [0.35, 0.2, 0.2],
-                  [-0.1, 0.5, 0.12],
-                  [0.45, -0.45, 0.1],
-                ].forEach((e) => u(e[0], e[1], e[2], e[2], "rgba(80,70,90,.28)")),
-              3 === e &&
-                (u(-0.2, 0.1, 0.4, 0.22, "rgba(120,40,20,.35)", 0.4),
-                u(0.45, -0.35, 0.18, 0.12, "rgba(255,255,255,.45)")),
-              4 === e)
-            )
-              for (let e = -2; e <= 2; e++) u(0, 0.32 * e, 1.1, 0.1, "rgba(255,255,255,.35)", 0.25);
-            if (
-              (5 === e &&
-                (u(-0.3, -0.2, 0.34, 0.26, "#5cc97a", 0.5),
-                u(0.35, 0.3, 0.3, 0.2, "#5cc97a", -0.4),
-                u(0.1, -0.62, 0.22, 0.1, "#fff")),
-              6 === e)
-            )
-              for (let e = -1; e <= 1; e++) u(0, 0.45 * e, 1.1, 0.12, "rgba(160,200,255,.4)", -0.15);
-            if (7 === e) for (let e = -2; e <= 2; e++) u(0, 0.3 * e, 1.1, 0.09, "rgba(160,110,50,.3)", 0.1);
-            (8 === e &&
-              ([-0.6, -0.3, 0, 0.3, 0.6].forEach((e, t) =>
-                u(0, e, 1.1, 0.11, t % 2 ? "rgba(255,240,210,.5)" : "rgba(170,80,40,.4)"),
-              ),
-              u(0.35, 0.25, 0.2, 0.12, "#d9573a")),
-              9 === e &&
-                (u(-0.3, -0.2, 0.2, 0.14, "rgba(255,255,220,.6)"),
-                u(0.3, 0.3, 0.14, 0.1, "rgba(255,200,80,.6)")));
-          } else if (s) {
-            if (
-              (0 === e &&
-                (u(-0.35, -0.35, 0.22, 0.14, "rgba(255,255,255,.9)", -0.6),
-                u(0.3, 0.35, 0.1, 0.06, "rgba(255,255,255,.6)")),
-              1 === e &&
-                (u(-0.3, -0.35, 0.28, 0.18, "rgba(255,255,255,.95)", -0.5),
-                u(0.2, 0.4, 0.4, 0.2, "rgba(200,180,230,.35)")),
-              2 === e &&
-                [
-                  [-0.3, -0.2],
-                  [0.25, 0.3],
-                  [0.3, -0.35],
-                  [-0.2, 0.4],
-                ].forEach((e) => u(e[0], e[1], 0.12, 0.12, "rgba(255,255,255,.35)")),
-              3 === e)
-            ) {
-              for (let e = -1; e <= 1; e++) u(0.35 * e, 0.1, 0.12, 0.5, "rgba(255,255,255,.3)");
-              u(0, -0.45, 0.6, 0.2, "rgba(255,255,255,.35)");
-            }
-            if (4 === e) {
-              ((c.strokeStyle = "rgba(200,90,90,.4)"), (c.lineWidth = 0.06 * t));
-              for (let e = -3; e <= 3; e++)
-                (c.beginPath(), c.moveTo(0, 0.95 * t), c.lineTo(e * t * 0.32, -t), c.stroke());
-            }
-            if (5 === e) {
-              u(0, -0.4, 0.9, 0.45, "rgba(200,140,30,.35)");
-              for (let e = 0; e < 8; e++)
-                u(0.55 * Math.cos(e), 0.5 * Math.sin(1.7 * e), 0.05, 0.05, "rgba(140,90,20,.6)");
-            }
-            if (
-              (6 === e &&
-                [
-                  [0, 0, 0.32],
-                  [-0.5, -0.3, 0.2],
-                  [0.5, -0.3, 0.2],
-                  [-0.5, 0.35, 0.2],
-                  [0.5, 0.35, 0.2],
-                  [0, -0.62, 0.16],
-                  [0, 0.62, 0.16],
-                ].forEach((e) => u(e[0], e[1], e[2], 0.85 * e[2], "rgba(30,90,40,.4)")),
-              7 === e &&
-                [
-                  [-0.3, -0.35, 0.1],
-                  [0.25, -0.4, 0.12],
-                  [0.4, 0, 0.08],
-                  [-0.45, 0.05, 0.07],
-                ].forEach((e) => u(e[0], e[1], e[2], e[2], "rgba(255,230,220,.55)")),
-              8 === e)
-            )
-              for (let e = -2; e <= 2; e++) u(0, 0.3 * e, 1.1, 0.06, "rgba(255,255,255,.3)");
-            if (9 === e) {
-              u(0, 0.55, 0.9, 0.35, "rgba(220,235,255,.55)");
-              for (let e = 0; e < 4; e++) u(0, 0.38 + 0.13 * e, 0.85, 0.025, "rgba(30,60,140,.4)");
-            }
-          } else {
-            if (((0 !== e && 5 !== e) || u(-0.35, -0.35, 0.22, 0.14, "rgba(255,255,255,.55)", -0.6), 1 === e))
-              for (let e = -0.4; e <= 0.6; e += 0.28)
-                for (let t = -0.6; t <= 0.6; t += 0.3)
-                  u(t + (Math.round(10 * e) % 2 ? 0.15 : 0), e, 0.04, 0.06, "#ffe27a");
-            if (
-              (2 === e &&
-                [
-                  [-0.35, -0.35],
-                  [0.25, -0.4],
-                  [0, 0],
-                  [-0.4, 0.3],
-                  [0.35, 0.25],
-                  [0, 0.55],
-                  [0.5, -0.05],
-                ].forEach((e) => {
-                  (u(e[0], e[1], 0.26, 0.26, "rgba(90,20,130,.35)"),
-                    u(e[0] - 0.08, e[1] - 0.08, 0.07, 0.05, "rgba(255,255,255,.5)"));
-                }),
-              3 === e)
-            ) {
-              for (let e = 0; e < 14; e++)
-                u(0.6 * Math.cos(2.4 * e), 0.6 * Math.sin(2.4 * e), 0.03, 0.03, "rgba(200,90,0,.4)");
-              u(-0.3, -0.35, 0.2, 0.12, "rgba(255,255,255,.4)", -0.5);
-            }
-            if (
-              (4 === e && u(-0.3, -0.3, 0.2, 0.12, "rgba(255,255,255,.4)", -0.5),
-              6 === e &&
-                ((c.strokeStyle = "rgba(220,90,70,.45)"),
-                (c.lineWidth = 0.07 * t),
-                c.beginPath(),
-                c.moveTo(0.1 * -t, -t),
-                c.quadraticCurveTo(0.35 * t, 0, 0.05 * -t, t),
-                c.stroke(),
-                u(0.35, 0.1, 0.4, 0.45, "rgba(255,110,90,.3)")),
-              7 === e)
-            ) {
-              ((c.strokeStyle = "rgba(170,110,20,.45)"), (c.lineWidth = 0.05 * t));
-              for (let e = -4; e <= 4; e++)
-                (c.beginPath(),
-                  c.moveTo(e * t * 0.35 - t, -t),
-                  c.lineTo(e * t * 0.35 + t, t),
-                  c.stroke(),
-                  c.beginPath(),
-                  c.moveTo(e * t * 0.35 + t, -t),
-                  c.lineTo(e * t * 0.35 - t, t),
-                  c.stroke());
-            }
-            if (8 === e) {
-              ((c.strokeStyle = "rgba(255,255,230,.55)"), (c.lineWidth = 0.035 * t));
-              for (let e = -4; e <= 4; e++)
-                (c.beginPath(),
-                  c.moveTo(e * t * 0.3, -t),
-                  c.quadraticCurveTo(e * t * 0.3 + 0.2 * t, 0, e * t * 0.3, t),
-                  c.stroke(),
-                  c.beginPath(),
-                  c.moveTo(-t, e * t * 0.3),
-                  c.quadraticCurveTo(0, e * t * 0.3 + 0.2 * t, t, e * t * 0.3),
-                  c.stroke());
-            }
-            if (9 === e) {
-              ((c.strokeStyle = "rgba(20,70,30,.7)"), (c.lineWidth = 0.13 * t));
-              for (let e = -3; e <= 3; e++) {
-                (c.beginPath(), c.moveTo(e * t * 0.32, -t));
-                for (let a = -1; a <= 1; a += 0.25)
-                  c.lineTo(e * t * 0.32 + (Math.round(4 * a) % 2 ? 0.07 * t : 0.07 * -t), a * t);
-                c.stroke();
-              }
-            }
-          }
-          if ((c.restore(), !a)) {
-            const a = (e, a, s, n, o) => {
-              ((c.fillStyle = o || "#4aa83a"),
-                c.save(),
-                c.translate(e * t, a * t),
-                c.rotate(s),
-                c.beginPath(),
-                c.ellipse(0, (-n * t) / 2, n * t * 0.22, (n * t) / 2, 0, 0, 7),
-                c.fill(),
-                c.restore());
-            };
-            if (s) {
-              if (((c.lineCap = "round"), 2 === e)) {
-                ((c.strokeStyle = "#7a3ab8"), (c.lineWidth = 0.06 * t));
-                for (let e = 0; e < 20; e++) {
-                  const a = (e / 20) * 6.283;
-                  (c.beginPath(),
-                    c.moveTo(Math.cos(a) * t * 0.95, Math.sin(a) * t * 0.95),
-                    c.lineTo(Math.cos(a) * t * 1.28, Math.sin(a) * t * 1.28),
-                    c.stroke());
-                }
-              }
-              if (3 === e) {
-                ((c.strokeStyle = "rgba(220,140,230,.8)"), (c.lineWidth = 0.07 * t));
-                for (let e = -2; e <= 2; e++)
-                  (c.beginPath(),
-                    c.moveTo(e * t * 0.3, 0.8 * t),
-                    c.quadraticCurveTo(e * t * 0.3 + 0.15 * t, 1.1 * t, e * t * 0.3, 1.35 * t),
-                    c.stroke());
-              }
-              if (5 === e) {
-                ((c.strokeStyle = "#c8961a"), (c.lineWidth = 0.05 * t));
-                for (let e = 0; e < 14; e++) {
-                  const a = (e / 14) * 6.283;
-                  (c.beginPath(),
-                    c.moveTo(Math.cos(a) * t * 0.97, Math.sin(a) * t * 0.97),
-                    c.lineTo(Math.cos(a) * t * 1.14, Math.sin(a) * t * 1.14),
-                    c.stroke());
-                }
-              }
-              if (7 === e) {
-                c.fillStyle = "#e0503a";
-                for (let e = -3; e <= 3; e++)
-                  (c.beginPath(), c.arc(e * t * 0.26, 0.95 * t, 0.13 * t, 0, 7), c.fill());
-              }
-              (8 === e &&
-                ((c.fillStyle = "#7a8aa8"),
-                c.beginPath(),
-                c.moveTo(0.2 * -t, 0.9 * -t),
-                c.lineTo(0, 1.35 * -t),
-                c.lineTo(0.2 * t, 0.9 * -t),
-                c.fill(),
-                c.beginPath(),
-                c.moveTo(0.2 * -t, 0.9 * t),
-                c.lineTo(0, 1.35 * t),
-                c.lineTo(0.2 * t, 0.9 * t),
-                c.fill()),
-                9 === e &&
-                  ((c.fillStyle = "rgba(200,230,255,.85)"),
-                  [
-                    [-0.2, -1.25, 0.09],
-                    [0, -1.4, 0.11],
-                    [0.2, -1.25, 0.09],
-                  ].forEach((e) => {
-                    (c.beginPath(), c.arc(e[0] * t, e[1] * t, e[2] * t, 0, 7), c.fill());
-                  })));
-            } else {
-              if (
-                ((0 !== e && 5 !== e) ||
-                  ((c.strokeStyle = "#6a4a2a"),
-                  (c.lineWidth = 0.09 * t),
-                  (c.lineCap = "round"),
-                  c.beginPath(),
-                  c.moveTo(0, 0.85 * -t),
-                  c.quadraticCurveTo(0.1 * t, 1.2 * -t, 0.3 * t, 1.35 * -t),
-                  c.stroke(),
-                  a(0.3, -1.2, 1.1, 0.45)),
-                1 === e)
-              )
-                for (let e = -2; e <= 2; e++) a(0.18 * e, -0.85, 0.5 * e, 0.42, "#3aa83a");
-              if ((3 === e && a(0.15, -0.9, 0.6, 0.38), 4 === e))
-                for (let e = 0; e < 4; e++) a(0, -0.9, 1.57 * e + 0.78, 0.32, "#2f6a2a");
-              if (7 === e) for (let e = -2; e <= 2; e++) a(0.14 * e, -0.85, 0.35 * e, 0.7, "#3a9a3a");
-            }
-          }
-          if (
-            (7 === e &&
-              a &&
-              ((c.strokeStyle = "rgba(240,205,140,.9)"),
-              (c.lineWidth = 0.16 * t),
-              c.beginPath(),
-              c.ellipse(0, 0, 1.42 * t, 0.4 * t, -0.35, 0, 7),
-              c.stroke(),
-              (c.strokeStyle = "rgba(255,255,255,.35)"),
-              (c.lineWidth = 0.04 * t),
-              c.beginPath(),
-              c.ellipse(0, 0, 1.42 * t, 0.4 * t, -0.35, 0, 7),
-              c.stroke()),
-            9 === e && a)
-          ) {
-            ((c.strokeStyle = "rgba(255,200,90,.7)"), (c.lineWidth = 0.07 * t), (c.lineCap = "round"));
-            for (let e = 0; e < 12; e++) {
-              const a = (e / 12) * 6.283;
-              (c.beginPath(),
-                c.moveTo(Math.cos(a) * t * 1.08, Math.sin(a) * t * 1.08),
-                c.lineTo(Math.cos(a) * t * 1.3, Math.sin(a) * t * 1.3),
-                c.stroke());
-            }
-          }
+          plItem(c, e, a ? "orbite" : s ? "eau" : "", t);
           return (D[e] = r);
         })(e.k),
         d = (c.width / (U * q)) * r;
@@ -1652,8 +1444,8 @@ function pPlan(e) {
         const n = !O && !I && !N && e >= C;
         if (a) {
           const t = V.createRadialGradient(c, d, 10, c, d, f);
-          (t.addColorStop(0, "rgba(255,210,170,.16)"),
-            t.addColorStop(1, "rgba(255,255,255,.06)"),
+          (t.addColorStop(0, "rgba(60,40,90,.5)"),
+            t.addColorStop(1, "rgba(14,10,40,.55)"),
             (V.fillStyle = t),
             V.beginPath(),
             ORP(),
@@ -1697,8 +1489,8 @@ function pPlan(e) {
               ));
         } else if (s) {
           const t = V.createLinearGradient(0, 32, 0, 472);
-          (t.addColorStop(0, "rgba(120,200,255,.22)"),
-            t.addColorStop(1, "rgba(40,90,200,.12)"),
+          (t.addColorStop(0, "rgba(20,70,140,.42)"),
+            t.addColorStop(1, "rgba(6,24,70,.5)"),
             (V.fillStyle = t),
             V.beginPath(),
             JW(),
@@ -1756,10 +1548,15 @@ function pPlan(e) {
                 n ? 1 : 0.35,
               ));
         } else {
-          ((V.fillStyle = "rgba(255,255,255,.045)"),
+          ((V.fillStyle = "rgba(8,12,38,.4)"),
             V.beginPath(),
             JP(),
             V.fill(),
+            V.save(),
+            V.clip(),
+            (V.fillStyle = "rgba(255,255,255,.07)"),
+            V.fillRect(30 + INS(200), 124, 8, 400 + DD),
+            V.restore(),
             (V.strokeStyle = "rgba(210,230,255,.55)"),
             (V.lineWidth = 3),
             (V.lineJoin = "round"),
