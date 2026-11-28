@@ -475,6 +475,12 @@ body {
   pointer-events: none;
   z-index: 0;
 }
+.kzg > #snow {
+  z-index: -1;
+}
+.peg > #snow {
+  z-index: 1;
+}
 #app {
   position: relative;
   z-index: 1;
@@ -6743,7 +6749,7 @@ body:has(#app > .aqfs) {
 .aqsht {
   position: sticky;
   top: -14px;
-  z-index: 2;
+  z-index: 5;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -95717,7 +95723,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1285 · gs537${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1286 · gs538${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -103088,6 +103094,11 @@ const snow = (e) => {
   if (!prefs().snow || document.hidden)
     return (sOn && (x.clearRect(0, 0, W, H), (sOn = 0)), (sT = 0), setTimeout(snow, 300));
   if (sT && e - sT < 32) return requestAnimationFrame(snow);
+  {
+    const ov = document.querySelector(".peg,.kzg"),
+      tg = ov || document.body;
+    cv.parentNode !== tg && (ov ? ov.prepend(cv) : document.body.insertBefore(cv, $("#app")));
+  }
   const t = (sT && Math.min(3, (e - sT) / 16.67)) || 1;
   ((sT = e || 0),
     (sOn = 1),

@@ -211,7 +211,7 @@ body:has(#app > .aqfs) {
 .aqsht {
   position: sticky;
   top: -14px;
-  z-index: 2;
+  z-index: 5;
   display: flex;
   align-items: center;
   gap: 10px;

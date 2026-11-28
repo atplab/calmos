@@ -21,6 +21,11 @@ const snow = (e) => {
   if (!prefs().snow || document.hidden)
     return (sOn && (x.clearRect(0, 0, W, H), (sOn = 0)), (sT = 0), setTimeout(snow, 300));
   if (sT && e - sT < 32) return requestAnimationFrame(snow);
+  {
+    const ov = document.querySelector(".peg,.kzg"),
+      tg = ov || document.body;
+    cv.parentNode !== tg && (ov ? ov.prepend(cv) : document.body.insertBefore(cv, $("#app")));
+  }
   const t = (sT && Math.min(3, (e - sT) / 16.67)) || 1;
   ((sT = e || 0),
     (sOn = 1),

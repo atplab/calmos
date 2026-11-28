@@ -38,6 +38,12 @@ body {
   pointer-events: none;
   z-index: 0;
 }
+.kzg > #snow {
+  z-index: -1;
+}
+.peg > #snow {
+  z-index: 1;
+}
 #app {
   position: relative;
   z-index: 1;
