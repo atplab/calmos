@@ -1,0 +1,236 @@
+.apt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 14px 8px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+.apt i {
+  font-style: normal;
+  font-size: 30px;
+  line-height: 1;
+}
+.apt b {
+  font-size: 16px;
+}
+.apt span {
+  font-size: 12px;
+  opacity: 0.8;
+  line-height: 1.3;
+}
+.apt.on {
+  border-color: #ffe9a0;
+  background: rgba(255, 233, 160, 0.16);
+  box-shadow: 0 0 0 2px rgba(255, 233, 160, 0.35);
+}
+.apt:active {
+  transform: scale(0.98);
+}
+.apd {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: apin 0.25s ease;
+}
+.apd svg {
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  display: block;
+}
+.apd > p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.apl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.apl li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.apl li > i {
+  font-style: normal;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.apl b {
+  display: block;
+  font-size: 14px;
+}
+.apl span {
+  display: block;
+  font-size: 13px;
+  opacity: 0.82;
+  line-height: 1.35;
+}
+.apgs {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.apch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.apch em {
+  font-style: normal;
+  font-size: 13px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.apn {
+  text-align: center;
+  margin: 6px 0;
+}
+@keyframes apin {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.apmc {
+  max-height: 92vh;
+  overflow: auto;
+}
+.apk {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  color: #ffe9a0;
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+.apt2 {
+  margin: 6px 0;
+}
+.apt2 li {
+  list-style: disc;
+  display: list-item;
+  margin-left: 18px;
+}
+.apt2 span {
+  opacity: 0.9;
+  font-size: 14px;
+}
+.apd2 {
+  margin: 6px 0 0;
+}
+.ab h3 {
+  margin: 12px 0 4px;
+  font-size: 15px;
+}
+.cvmn {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.cvmb {
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  cursor: pointer;
+}
+.shpl2 {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.gfsl summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 4px 0;
+}
+.gfw10 {
+  margin: 12px 0;
+}
+.gfw10 > div {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+.gfl {
+  padding: 10px 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+  font: inherit;
+}
+.gfl.ok {
+  background: rgba(120, 220, 255, 0.24);
+}
+.gfl:disabled {
+  opacity: 0.35;
+}
+.gflt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 0;
+  z-index: 3;
+}
+.gflw {
+  flex: 1;
+  text-align: center;
+  color: #fff;
+  font:
+    600 13px Inter,
+    system-ui,
+    sans-serif;
+  text-shadow: 0 2px 6px rgba(10, 0, 40, 0.6);
+}
+.gflbl,
+.gflbr {
+  position: absolute;
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 16px);
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  z-index: 3;
+}
+#gflp[data-k="f"] {
+  touch-action: pan-x pan-y;
+  max-height: 86% !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 28px;
+}

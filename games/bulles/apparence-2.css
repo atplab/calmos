@@ -1,0 +1,240 @@
+.zrname {
+  margin: 6px 0 4px;
+  font:
+    700 32px Fraunces,
+    Georgia,
+    serif;
+  text-shadow: 0 0 24px rgba(120, 230, 255, 0.55);
+}
+.zrsub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+.zrbt {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 72px 1fr 72px;
+  align-items: end;
+  gap: 10px;
+  padding: 10px 14px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+}
+.zrsd {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.zrsb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px 8px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font: 700 11px inherit;
+  font-family: inherit;
+}
+.zrsb i svg {
+  width: 22px;
+  height: 22px;
+}
+.zrcn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.zrbig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 240px;
+  padding: 15px 18px;
+  border: 0;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #6ff0ff, #2aa8e0);
+  color: #05213a;
+  font: 800 20px inherit;
+  font-family: inherit;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.35),
+    0 10px 26px rgba(40, 180, 255, 0.45);
+}
+.zrbig small {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.zrpill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 240px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font: 800 15px inherit;
+  font-family: inherit;
+}
+.zrpill small {
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.zrpill.lk {
+  opacity: 0.6;
+}
+.zrpill svg {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.zrlf {
+  display: flex;
+  gap: 4px;
+}
+.zrlf i {
+  width: 16px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.2);
+  clip-path: path("M8 14C3 10 0 7.5 0 4.5A4 4 0 0 1 8 2.5A4 4 0 0 1 16 4.5C16 7.5 13 10 8 14Z");
+}
+.zrlf i.on {
+  background: #ff8ab0;
+}
+.zrbox {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  margin-top: 4px;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 2px rgba(160, 240, 255, 0.25),
+    0 0 30px rgba(80, 200, 255, 0.25);
+}
+#zrc {
+  display: block;
+  touch-action: none;
+}
+.zrov {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.zrov[hidden] {
+  display: none;
+}
+.zrot {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 22px;
+  border-radius: 22px;
+  background: rgba(6, 20, 50, 0.78);
+  border: 1px solid rgba(160, 240, 255, 0.35);
+  backdrop-filter: blur(8px);
+  text-align: center;
+  max-width: 82%;
+}
+.zrot small {
+  opacity: 0.8;
+  font-size: 12px;
+}
+.zrot b {
+  font:
+    700 24px Fraunces,
+    Georgia,
+    serif;
+}
+.zrot span {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.zrob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+}
+.zrob .zrbig {
+  font-size: 17px;
+  padding: 12px;
+}
+.zrhint {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin: 10px 0 0;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.bzw {
+  background: linear-gradient(180deg, #0c5a86, #061a3c);
+}
+.bzbox {
+  margin-top: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#bzc {
+  display: block;
+  touch-action: none;
+}
+.bzink {
+  position: absolute;
+  border-radius: 46% 54% 50% 50%/52% 46% 54% 48%;
+  background: radial-gradient(circle at 35% 30%, #6a3fb0, #1c0f3e);
+  animation: zrsw1 6s ease-in-out infinite;
+}
+.bzink.i1 {
+  width: 54px;
+  height: 50px;
+  left: -10px;
+  top: 96px;
+}
+.bzink.i2 {
+  width: 34px;
+  height: 32px;
+  right: 2px;
+  top: 14px;
+  animation: zrsw2 5s ease-in-out infinite;
+}
+.bzbb {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid #dffaff;
+  background: rgba(190, 246, 255, 0.25);
+  animation: zrfl 3s ease-in-out infinite;
+}
+.bzbb.b1 {
+  width: 16px;
+  height: 16px;
+  right: 34px;
+  top: 84px;
+}
+.bzbb.b2 {
+  width: 10px;
+  height: 10px;
+  right: 16px;
+  top: 66px;
+  animation-delay: -1s;
+}

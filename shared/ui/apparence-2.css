@@ -1,0 +1,199 @@
+.br-w {
+  position: relative;
+  width: min(68vw, 250px);
+  aspect-ratio: 1;
+  margin: 30px auto 22px;
+  display: grid;
+  place-items: center;
+}
+.br-o {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 38%,
+    color-mix(in srgb, var(--a) 55%, #fff) 0,
+    var(--a) 42%,
+    var(--b) 115%
+  );
+  box-shadow: 0 0 70px 12px color-mix(in srgb, var(--a) 40%, transparent);
+  transform: scale(0.55);
+  animation: brz 12s linear forwards;
+}
+@keyframes brz {
+  0% {
+    transform: scale(0.55);
+    animation-timing-function: ease-in-out;
+  }
+  33.333% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  83.333% {
+    transform: scale(0.55);
+  }
+  100% {
+    transform: scale(0.55);
+  }
+}
+.br-t {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #14163a;
+}
+.br-t b {
+  font:
+    600 1.35rem Fraunces,
+    Georgia,
+    serif;
+}
+.br-t span {
+  font:
+    300 2.6rem/1 Fraunces,
+    Georgia,
+    serif;
+}
+.br-d {
+  margin: 0 0 6px;
+  color: var(--soft);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .br-o {
+    transform: scale(0.85);
+    animation-name: brr;
+  }
+  @keyframes brr {
+    0% {
+      opacity: 0.4;
+    }
+    33.333%,
+    50% {
+      opacity: 1;
+    }
+    100%,
+    83.333% {
+      opacity: 0.4;
+    }
+  }
+}
+.shr {
+  overflow: hidden;
+  transition:
+    height 0.8s ease-in-out,
+    padding 0.8s ease-in-out;
+}
+.shr > * {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.fin {
+  animation: fin 0.45s ease-out;
+}
+@keyframes fin {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shr,
+  .shr > * {
+    transition: none;
+  }
+  .fin {
+    animation: none;
+  }
+}
+#cf {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 60;
+}
+.dg-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.dg-h h2 {
+  margin: 0 0 2px;
+}
+.dg-x {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #fff;
+}
+.dg-x svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rc.xl {
+  flex-wrap: wrap;
+  gap: 14px 16px;
+  padding: 26px 22px 22px 26px;
+  border-radius: 38px 10px 38px 10px;
+}
+.rc.xl::before {
+  top: 18px;
+  bottom: 18px;
+  width: 6px;
+}
+.rc.xl::after {
+  font-size: 150px;
+  bottom: -46px;
+}
+.rc.xl .rc-ic {
+  width: 64px;
+  height: 64px;
+  font-size: 32px;
+}
+.rc.xl .rc-t b {
+  font-size: 1.55rem;
+  line-height: 1.2;
+}
+.rc.xl .rc-t small,
+.rc.xl .rc-t span {
+  font-size: 15px;
+}
+.rc.xl .rc-go {
+  flex: 1 1 100%;
+  justify-content: center;
+  padding: 15px 20px;
+  font-size: 1.1rem;
+}
+.lnk {
+  display: block;
+  margin: 12px auto 0;
+  padding: 8px 14px;
+  background: 0 0;
+  border: 0;
+  color: var(--soft);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

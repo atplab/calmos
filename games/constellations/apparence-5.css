@@ -1,0 +1,246 @@
+.m3t.an i.m3an {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #bfe8ff 55%, #7cc7f0);
+  box-shadow:
+    inset 0 -3px 6px rgba(30, 90, 150, 0.35),
+    0 0 0 2px rgba(255, 255, 255, 0.7),
+    0 0 12px rgba(127, 216, 255, 0.6);
+}
+.m3t.an i.m3an span {
+  font-size: clamp(16px, 6vw, 26px);
+  line-height: 1;
+  animation: m3anb 2.4s ease-in-out infinite;
+}
+@keyframes m3anb {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-6%) rotate(4deg);
+  }
+}
+.m3t.an.saved {
+  transition: none !important;
+  animation: m3sav 0.65s ease-in forwards;
+}
+@keyframes m3sav {
+  0% {
+    opacity: 1;
+    scale: 1;
+  }
+  40% {
+    scale: 1.25;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.6;
+    translate: 0 60%;
+  }
+}
+.m3gn {
+  font-style: normal;
+}
+.agr {
+  --t: 36px;
+  display: grid;
+  grid-auto-rows: var(--t);
+  gap: 4px;
+  justify-content: center;
+  margin: 16px auto 4px;
+}
+.agr i {
+  border-radius: 24%;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+  display: grid;
+  place-items: center;
+  font:
+    800 calc(var(--t) * 0.56)/1 "Nunito Sans",
+    sans-serif;
+  font-style: normal;
+  color: #fff;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.agr i.on {
+  background: color-mix(in srgb, var(--a) 78%, #fff);
+  color: var(--b);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.agr i.rv {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+.agr i.nw {
+  animation: agp 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  animation-delay: var(--d, 0ms);
+}
+.agr i.fl {
+  animation: agf 0.6s;
+}
+@keyframes agp {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.2;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes agf {
+  40% {
+    transform: scale(1.14);
+    filter: brightness(1.3);
+  }
+}
+.pv.bad {
+  animation: shk 0.3s;
+  color: #ffb3b3;
+}
+.fls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 6px 0 10px;
+  font-size: 13px;
+}
+.fls span {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.fls b {
+  color: #fff3a6;
+  font-variant-numeric: tabular-nums;
+}
+.flw {
+  width: min(100%, 430px);
+  margin: 0 auto 8px;
+}
+@media (max-width: 700px) {
+  body:has(.flv) #app {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+  body:has(.flv) .glass.play {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+  }
+  body:has(.flv) .flw {
+    width: 100%;
+  }
+}
+@media (min-width: 701px) {
+  body:has(.flv) #app {
+    max-width: 720px;
+  }
+  body:has(.flv) .glass.play {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  body:has(.flv) .flw {
+    width: min(100%, 680px, calc(100dvh - 250px));
+  }
+}
+.flv {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: rgba(10, 8, 30, 0.55);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+.flc {
+  fill: transparent;
+  fill-opacity: 0.2;
+  transition:
+    fill 0.18s,
+    fill-opacity 0.18s;
+}
+.flg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 0.025;
+}
+.flp {
+  fill: none;
+  stroke-width: 0.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    stroke-width 0.2s,
+    filter 0.3s;
+}
+.flp.ok {
+  stroke-width: 0.34;
+  filter: drop-shadow(0 0 0.08px currentColor);
+}
+.flp.hn {
+  animation: flh 0.9s;
+}
+@keyframes flh {
+  0% {
+    stroke-width: 0.05;
+    opacity: 0.2;
+  }
+  60% {
+    stroke-width: 0.42;
+  }
+  100% {
+    stroke-width: 0.34;
+  }
+}
+.fld {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s;
+}
+.fld.pop {
+  animation: fldp 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes fldp {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.flcur {
+  opacity: 0;
+  fill-opacity: 0.28;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.flv.drg .flcur {
+  opacity: 1;
+}
+.flv.won .flc {
+  animation: flw 0.7s var(--d) both;
+}
+.flv.won .fld {
+  animation: fldp 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.5s;
+}
+@keyframes flw {
+  40% {
+    fill-opacity: 0.65;
+  }
+  100% {
+    fill-opacity: 0.3;
+  }
+}

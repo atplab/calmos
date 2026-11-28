@@ -1,0 +1,220 @@
+.tank .fx[data-id="tortue"] .fy {
+  animation: mtg 8s ease-in-out infinite alternate;
+  transform-origin: 50% 50%;
+}
+.tank .fx[data-id="tortue"] .fi svg {
+  animation: mtp 3.8s ease-in-out infinite;
+  transform-origin: 50% 50%;
+}
+.tank .fx[data-id="hippo"] .fy {
+  animation: mhb 5.2s ease-in-out infinite alternate;
+  transform-origin: 50% 85%;
+}
+.tank .fx[data-id="hippo"] .fi svg {
+  animation: mhf 0.5s ease-in-out infinite alternate;
+  transform-origin: 50% 50%;
+}
+.tank .fx[data-id="raie"] .fy {
+  animation: mrg 6.5s ease-in-out infinite alternate;
+  transform-origin: 50% 50%;
+}
+.tank .fx[data-id="raie"] .fi svg {
+  animation: mrf 2.6s ease-in-out infinite alternate;
+  transform-origin: 50% 50%;
+}
+.tank .fx[data-id="meduse"] .fy {
+  animation: mmj 3.4s linear infinite;
+  transform-origin: 50% 30%;
+}
+.tank .fx[data-id="meduse"] .fi svg {
+  animation: mmp 3.4s linear infinite;
+  transform-origin: 50% 25%;
+}
+.tank .fx[data-id="globe"] .fy {
+  animation: mgw 2.4s ease-in-out infinite alternate;
+}
+.tank .fx[data-id="globe"] .fi svg {
+  animation: mgp 6s ease-in-out infinite;
+  transform-origin: 50% 55%;
+}
+.tank .fx[data-id="lune"] .fy {
+  animation: mtg 10s ease-in-out infinite alternate;
+}
+.tank .fx[data-id="ange"] .fy {
+  animation: mrg 7s ease-in-out infinite alternate;
+}
+@keyframes mtg {
+  from {
+    transform: translateY(-9px) rotate(-3deg);
+  }
+  to {
+    transform: translateY(9px) rotate(3deg);
+  }
+}
+@keyframes mtp {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1.03 0.94;
+  }
+}
+@keyframes mhb {
+  from {
+    transform: translateY(-17px) rotate(-6deg);
+  }
+  to {
+    transform: translateY(15px) rotate(6deg);
+  }
+}
+@keyframes mhf {
+  from {
+    scale: 1 1;
+  }
+  to {
+    scale: 0.96 1.02;
+  }
+}
+@keyframes mrg {
+  from {
+    transform: translateY(-14px) rotate(-3.5deg);
+  }
+  to {
+    transform: translateY(14px) rotate(3.5deg);
+  }
+}
+@keyframes mrf {
+  from {
+    scale: 1 1;
+  }
+  to {
+    scale: 1 0.85;
+  }
+}
+@keyframes mmj {
+  0% {
+    transform: translateY(9px);
+    animation-timing-function: cubic-bezier(0.15, 0.85, 0.3, 1);
+  }
+  30% {
+    transform: translateY(-15px);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateY(9px);
+  }
+}
+@keyframes mmp {
+  0% {
+    scale: 1 1;
+  }
+  12% {
+    scale: 0.86 1.12;
+  }
+  34% {
+    scale: 1.06 0.94;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+@keyframes mgw {
+  from {
+    transform: translateY(-2px) rotate(-3deg);
+  }
+  to {
+    transform: translateY(3px) rotate(3deg);
+  }
+}
+@keyframes mgp {
+  0%,
+  100%,
+  72% {
+    scale: 1 1;
+  }
+  86% {
+    scale: 1.08 1.08;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tank .fx[data-id] .fi svg,
+  .tank .fx[data-id] .fy {
+    animation: none;
+  }
+}
+.tank .aqq {
+  position: absolute;
+  z-index: 7;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 20, 60, 0.35));
+}
+.tank .aqq svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.tank .aqb {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  top: auto;
+  translate: -50% 0;
+  width: min(86%, 320px);
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.93);
+  color: #243064;
+  font:
+    600 14px/1.35 Fraunces,
+    Georgia,
+    serif;
+  text-align: center;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  scale: 0.92;
+  transition:
+    opacity 0.4s,
+    scale 0.4s;
+  pointer-events: none;
+}
+.tank .aqb.on {
+  opacity: 1;
+  scale: 1;
+}
+.tank .aqb::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% + var(--tl, 0px));
+  margin-left: -9px;
+  border: 9px solid transparent;
+  border-top: 12px solid rgba(255, 255, 255, 0.93);
+  border-bottom: 0;
+}
+.tank .dc.lgo {
+  filter: none;
+  z-index: 4;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  opacity: calc((1 - var(--sun, 1)) * 0.5);
+  background: 0 0;
+}
+.tank.ed .dc.lgo {
+  display: none;
+}
+.tank .dc[data-id="cristal"],
+.tank .dc[data-id="guirlande"],
+.tank .dc[data-id="lampions"],
+.tank .dc[data-id="lanterne"],
+.tank .dc[data-id="meduse"] {
+  filter: none;
+}
+.tank .fx svg {
+  filter: brightness(calc(var(--br, 1) + (1.06 - var(--br, 1)) * var(--lit, 0)))
+    saturate(calc(0.7 + 0.3 * var(--sun, 1) + (0.45 - 0.3 * var(--sun, 1)) * var(--lit, 0)))
+    drop-shadow(0 0 calc(var(--lit, 0) * 7px) var(--litc, transparent));
+  transition: filter 0.3s linear;
+}

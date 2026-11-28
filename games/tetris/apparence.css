@@ -1,0 +1,420 @@
+.tth {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.ttbx {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+.ttbx small {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  opacity: 0.75;
+}
+.ttnx {
+  flex-direction: column;
+}
+.ttmid {
+  flex: 1;
+  max-width: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+}
+.ttl {
+  font:
+    700 13px "Nunito Sans",
+    sans-serif;
+}
+.ttl span {
+  font-size: 18px;
+  color: #fff3a6;
+  font-variant-numeric: tabular-nums;
+}
+.ttbar {
+  height: 7px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.ttbar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #9fd3ff, #c9b8ff);
+  transition: width 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.tts {
+  font-size: 12px;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+.ttw {
+  position: relative;
+  width: max-content;
+  margin: 0 auto;
+  border-radius: 22px;
+  padding: 4px;
+  background: linear-gradient(180deg, rgba(40, 52, 100, 0.5), rgba(14, 18, 48, 0.72));
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.ttcv {
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 18px;
+}
+.ttw.bump {
+  animation: ttbp 0.18s ease-out;
+}
+@keyframes ttbp {
+  40% {
+    translate: 0 3px;
+  }
+}
+.ttw.nl {
+  animation: ttnl 0.18s;
+}
+.ttw.nr {
+  animation: ttnr 0.18s;
+}
+@keyframes ttnl {
+  40% {
+    translate: -2px 0;
+  }
+}
+@keyframes ttnr {
+  40% {
+    translate: 2px 0;
+  }
+}
+.ttpop {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  translate: -50% -50%;
+  font:
+    800 22px Fraunces,
+    Georgia,
+    serif;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(120, 170, 255, 0.8);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.ttpop.on {
+  animation: ttpp 0.9s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.ttpop.big {
+  font-size: 28px;
+  color: #fff3a6;
+  text-shadow: 0 2px 16px rgba(255, 210, 90, 0.9);
+}
+@keyframes ttpp {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  20% {
+    opacity: 1;
+    scale: 1.1;
+  }
+  35% {
+    scale: 1;
+  }
+  75% {
+    opacity: 1;
+    translate: -50% -60%;
+  }
+  100% {
+    opacity: 0;
+    translate: -50% -85%;
+  }
+}
+.ttpz {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  display: grid;
+  place-items: center;
+  z-index: 3;
+}
+.ttc svg,
+.ttpz svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ttov {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(12, 14, 40, 0.66);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.35s;
+  text-align: center;
+  padding: 16px;
+}
+.ttov.on {
+  opacity: 1;
+}
+.ttov > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.ttov b {
+  font:
+    700 20px Fraunces,
+    Georgia,
+    serif;
+}
+.ttov p {
+  margin: 0 0 6px;
+  opacity: 0.85;
+}
+.ttc {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 2px;
+}
+.ttc button {
+  width: 52px;
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  transition:
+    scale 0.1s,
+    background 0.15s;
+}
+.ttc button.on {
+  scale: 0.92;
+  background: rgba(255, 255, 255, 0.26);
+}
+.ttk {
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.7;
+  margin: 6px 0 0;
+}
+body:has(.pg-tetris),
+html:has(.pg-tetris) {
+  touch-action: none;
+  overscroll-behavior: none;
+}
+.pg-tetris {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.g2ov[hidden],
+.ttov[hidden] {
+  display: none;
+}
+.play.pg-tetris {
+  background: 0 0;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 4px 0 0;
+}
+.pg-tetris > p:first-child:empty {
+  display: none;
+}
+.pg-tetris .tth {
+  margin: 0 0 8px;
+}
+.pg-tetris .ttbx {
+  padding: 4px 7px;
+  gap: 2px;
+}
+.pg-tetris .ttbx small {
+  font-size: 9px;
+}
+.pg-tetris .ttw {
+  padding: 3px;
+}
+.pg-tetris .ttk {
+  font-size: 11px;
+  margin-top: 4px;
+}
+.play.pg-tetris {
+  margin-inline: -12px;
+}
+.ttrow {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+}
+.ttrow .ttw {
+  margin: 0;
+}
+.ttrow .ttc {
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  gap: 10px;
+  padding-bottom: 12%;
+}
+.ttrow .ttc [data-k="l"],
+.ttrow .ttc [data-k="r"] {
+  margin-bottom: 14px;
+  height: 72px;
+}
+.ttrow.nob .ttc {
+  display: none;
+}
+.ttch {
+  font-size: 12px;
+  opacity: 0.75;
+  max-width: 240px;
+  margin: 4px 0 0 !important;
+}
+.ttrow .ttc button {
+  width: clamp(40px, 10.5vw, 50px);
+  height: 62px;
+  border-radius: 13px;
+}
+.pt-brick {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cg fill=%27white%27 fill-opacity=%27.12%27%3E%3Crect x=%2710%27 y=%2714%27 width=%2730%27 height=%2713%27 rx=%275%27/%3E%3Crect x=%2744%27 y=%2714%27 width=%2730%27 height=%2713%27 rx=%275%27/%3E%3Crect x=%2778%27 y=%2714%27 width=%2730%27 height=%2713%27 rx=%275%27 fill-opacity=%27.06%27/%3E%3Crect x=%2727%27 y=%2731%27 width=%2730%27 height=%2713%27 rx=%275%27/%3E%3Crect x=%2761%27 y=%2731%27 width=%2730%27 height=%2713%27 rx=%275%27/%3E%3C/g%3E%3Ccircle cx=%27112%27 cy=%2796%27 r=%276%27 fill=%27white%27 fill-opacity=%27.3%27/%3E%3Ccircle cx=%27100%27 cy=%27110%27 r=%274%27 fill=%27white%27 fill-opacity=%27.12%27/%3E%3Crect x=%2770%27 y=%27136%27 width=%2754%27 height=%279%27 rx=%274.5%27 fill=%27white%27 fill-opacity=%27.22%27/%3E%3C/svg%3E");
+  background-size: 160px;
+}
+.play.pg-brick {
+  background: 0 0;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 4px 0 0;
+  margin-inline: -12px;
+}
+body:has(.pg-brick),
+html:has(.pg-brick) {
+  touch-action: none;
+  overscroll-behavior: none;
+}
+.pg-brick {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bkh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto 8px;
+  max-width: 420px;
+  padding: 0 10px;
+}
+.bklv {
+  display: flex;
+  gap: 5px;
+}
+.bklv i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  transition:
+    background 0.3s,
+    scale 0.3s;
+}
+.bklv i.on {
+  background: #ffb3c4;
+  box-shadow: 0 0 8px rgba(255, 160, 190, 0.7);
+}
+.bkh .ttmid {
+  flex: 1;
+}
+.bkpz {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  display: grid;
+  place-items: center;
+}
+.bkpz svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.bkw {
+  background: linear-gradient(180deg, rgba(18, 22, 58, 0.75), rgba(10, 12, 36, 0.75));
+}
+.pg-tetris > .m {
+  position: static;
+  translate: none;
+  height: 2.8em;
+  min-height: 2.8em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin: 0 0 4px;
+  padding: 0 6px;
+  background: 0 0;
+  line-height: 1.35;
+}
+.pg-brick > .m {
+  position: static;
+  translate: none;
+  height: 1.5em;
+  min-height: 1.5em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin: 0 0 2px;
+  padding: 0 6px;
+  background: 0 0;
+  line-height: 1.35;
+}
+.play.pg-brick {
+  margin-top: -8px;
+}

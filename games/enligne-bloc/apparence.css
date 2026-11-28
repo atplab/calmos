@@ -1,0 +1,200 @@
+.bbh {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 8px;
+}
+.bbsc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.bbsc small {
+  opacity: 0.8;
+  font-size: 12px;
+}
+.bbsc b {
+  font-size: 34px;
+  line-height: 1;
+}
+.bbsc span {
+  font-size: 13px;
+  color: #ffd36b;
+  font-weight: 700;
+}
+.bbbar {
+  display: block;
+  width: 180px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.bbbar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #7ab8ff, #ffd36b);
+  border-radius: inherit;
+  transition: width 0.3s;
+}
+.bbw {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+}
+.bbg {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #1a1f48;
+  box-shadow: inset 0 0 0 2px rgba(120, 140, 255, 0.25);
+}
+.bbc {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: #252b5e;
+  font-style: normal;
+}
+.bbc.f,
+.bbp i {
+  background: var(--c);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.25),
+    inset 3px 0 0 rgba(255, 255, 255, 0.12),
+    inset -3px 0 0 rgba(0, 0, 0, 0.12);
+}
+.bbc.gh {
+  background: var(--g);
+  opacity: 0.45;
+}
+.bbc.bad {
+  background: rgba(255, 90, 90, 0.35);
+}
+.bbc.cl {
+  filter: brightness(1.35);
+}
+.bbc.hn {
+  outline: 2px solid #fff6c8;
+}
+.bbc.pop {
+  animation: kzPop 0.25s ease-out;
+}
+.bbc.boom {
+  animation: bbBoom 0.45s ease-out;
+}
+@keyframes bbBoom {
+  0% {
+    background: var(--c);
+    transform: scale(1);
+  }
+  40% {
+    background: #fff;
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(0.6);
+    opacity: 0.2;
+  }
+}
+.bbt {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 380px;
+  margin: 14px auto 0;
+  touch-action: none;
+}
+.bbs {
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  cursor: grab;
+}
+.bbs.dg {
+  opacity: 0.25;
+}
+.bbs.hn {
+  box-shadow: 0 0 0 2px #fff6c8;
+}
+.bbp {
+  display: grid;
+  grid-template-columns: repeat(var(--w), var(--cs));
+  grid-template-rows: repeat(var(--h), var(--cs));
+  gap: 2px;
+}
+.bbp i {
+  border-radius: 3px;
+  display: block;
+}
+.bbdr {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 50;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+}
+.bbov {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 10, 40, 0.65);
+  border-radius: 14px;
+  text-align: center;
+  padding: 16px;
+}
+.bbov[hidden] {
+  display: none;
+}
+.bbov b {
+  font-size: 20px;
+}
+.bbov .btn {
+  margin: 6px auto 0;
+}
+.gorl li .ghd {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+.gorl li .ghd svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gorl li.ghid > b,
+.gorl li.ghid > i {
+  opacity: 0.4;
+}
+.gorl li.ghid > b {
+  text-decoration: line-through;
+}
+.pg-planetes #m:empty {
+  display: none;
+}
+.pg-planetes .bkh {
+  margin-top: -4px;
+}

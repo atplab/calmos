@@ -1,0 +1,208 @@
+.gfkg {
+  display: grid;
+  grid-template-rows: repeat(2, 128px);
+  grid-auto-flow: column;
+  grid-auto-columns: calc(50% - 4px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  gap: 8px;
+  padding-bottom: 6px;
+  height: auto !important;
+  max-height: none !important;
+}
+.gfkt {
+  scroll-snap-align: start;
+  margin: 0 !important;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px 7px;
+  border-radius: 14px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font:
+    700 12px Inter,
+    system-ui,
+    sans-serif;
+  position: relative;
+  cursor: pointer;
+  text-align: center;
+  animation: none;
+}
+.gfkt .gfkv {
+  display: block;
+  width: 100%;
+}
+.gfkt .gfkv svg {
+  width: 100%;
+  height: 44px;
+  display: block;
+}
+.gfkt {
+  border: 1.5px solid rgba(180, 235, 255, 0.3) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-radius: 16px !important;
+}
+.gfkt b {
+  color: #fff;
+  font-size: 13px;
+}
+.gfkt.on {
+  border-color: #ffd86b !important;
+  background: rgba(255, 216, 107, 0.16) !important;
+  box-shadow: 0 0 12px rgba(255, 216, 107, 0.35);
+}
+.gfkt.on b {
+  color: #ffd86b;
+}
+.gfkt.lk {
+  opacity: 0.4;
+  filter: grayscale(0.7);
+}
+.gfkt i {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-style: normal;
+  font-size: 11px;
+}
+.gflbl {
+  left: 14px;
+}
+.gflbr {
+  right: 14px;
+}
+.gflc {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 90px);
+  display: flex;
+  justify-content: center;
+  z-index: 3;
+}
+.gfl-b,
+.gfl-p,
+.gfl-i {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(20, 10, 60, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  border-radius: 16px;
+  padding: 9px 13px;
+  font:
+    700 14px Inter,
+    system-ui,
+    sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+}
+.gfl-b small {
+  font-weight: 500;
+  font-size: 11px;
+  opacity: 0.8;
+}
+.gfl-p {
+  background: linear-gradient(135deg, #7b5cff, #4aa8ff) border-box;
+  border-color: transparent;
+}
+.gfl-big {
+  flex-direction: row;
+  padding: 14px 26px;
+  font-size: 16px;
+  border-radius: 22px;
+}
+.gfl-p {
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(40, 30, 120, 0.35);
+}
+.gfl-big {
+  align-items: center;
+  justify-content: center;
+}
+.gfrace .gfb {
+  display: none;
+}
+.gfrc {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: calc(env(safe-area-inset-top, 0px) + 62px);
+  z-index: 3;
+  pointer-events: none;
+  color: #fff;
+  font:
+    700 12px Inter,
+    system-ui,
+    sans-serif;
+  text-shadow: 0 1px 4px rgba(0, 0, 30, 0.7);
+  text-align: center;
+}
+.gfrb {
+  position: relative;
+  height: 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.25);
+  margin-top: 6px;
+}
+.gfrb i {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  transition: left 0.4s linear;
+}
+#gfrm {
+  background: #7b5cff;
+  z-index: 2;
+}
+#gfro {
+  background: #ff8ad8;
+}
+.gfbsb {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(env(safe-area-inset-top, 0px) + 58px);
+  width: 62%;
+  z-index: 3;
+  text-align: center;
+  color: #fff;
+  font:
+    700 12px Inter,
+    system-ui,
+    sans-serif;
+  text-shadow: 0 1px 4px rgba(0, 0, 30, 0.7);
+  pointer-events: none;
+}
+.gfbsb i {
+  display: block;
+  height: 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.22);
+  margin-top: 4px;
+  overflow: hidden;
+}
+.gfbsb b {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff6a6a, #ffb36b);
+}

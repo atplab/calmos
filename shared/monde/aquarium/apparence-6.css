@@ -1,0 +1,266 @@
+.btn,
+.item,
+.rc,
+.tile {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.35s var(--eas),
+    box-shadow 0.45s var(--eas),
+    filter 0.3s;
+}
+.tile {
+  position: relative;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--a, #fff) 42%, rgba(255, 255, 255, 0.16));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 44px -16px color-mix(in srgb, var(--a, #fff) 55%, transparent),
+    0 14px 34px var(--nsh, rgba(20, 20, 70, 0.35));
+  animation: cdIn 0.9s var(--eas) both;
+}
+.tile:nth-child(odd) {
+  --dx: -12px;
+}
+.tile:nth-child(2n) {
+  --dx: 12px;
+}
+.tile:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.tile:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.tile:nth-child(4) {
+  animation-delay: 0.18s;
+}
+.tile:nth-child(5) {
+  animation-delay: 0.24s;
+}
+.tile:nth-child(6) {
+  animation-delay: 0.3s;
+}
+.tile:nth-child(n + 7) {
+  animation-delay: 0.36s;
+}
+@keyframes cdIn {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateX(var(--dx, 0));
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+.tile::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -70%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.13), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: beam 2.2s ease-in-out 0.8s both;
+}
+.tile:nth-child(2n)::before {
+  animation-delay: 0.9s;
+}
+@keyframes beam {
+  from {
+    left: -70%;
+  }
+  to {
+    left: 150%;
+  }
+}
+.tile i {
+  box-shadow:
+    0 6px 16px color-mix(in srgb, var(--a, #fff) 45%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.item:active,
+.rc:active,
+.tile:active {
+  transform: translateY(1px);
+  filter: brightness(0.97);
+  box-shadow:
+    inset 0 3px 12px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.item {
+  border-radius: 20px;
+}
+.rc {
+  border-color: color-mix(in srgb, var(--a) 62%, rgba(255, 255, 255, 0.18));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 44px -16px color-mix(in srgb, var(--a) 55%, transparent),
+    0 14px 34px var(--nsh, rgba(20, 20, 70, 0.35));
+  animation: cdIn 0.9s var(--eas) both;
+}
+.rc::before {
+  transform-origin: center;
+  animation: bar 4s ease-in-out infinite;
+}
+@keyframes bar {
+  0%,
+  100% {
+    transform: scaleY(0.8);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+@media (hover: hover) {
+  .rc:hover,
+  .tile:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      inset 0 0 52px -12px color-mix(in srgb, var(--a, #fff) 75%, transparent),
+      0 18px 40px var(--nsh, rgba(20, 20, 70, 0.4));
+  }
+  .tile:hover::before {
+    animation: beam 1.1s ease-out both;
+  }
+}
+.btn {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
+    0 10px 22px rgba(60, 50, 150, 0.42);
+}
+.btn:not(:disabled):active {
+  transform: translateY(2px);
+  filter: brightness(0.95);
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, 0.3),
+    0 2px 6px rgba(60, 50, 150, 0.4);
+}
+.chip,
+.hb {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 4px 12px rgba(10, 10, 40, 0.18);
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.chip:active,
+.hb:active {
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+#nav {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 16px 40px rgba(10, 10, 40, 0.4);
+}
+#nav button {
+  transition: color 0.4s;
+}
+#nav button.on {
+  background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.12) 75%)
+    center/100% 100% no-repeat;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 4px 14px rgba(10, 10, 40, 0.25);
+  animation: ink 0.6s var(--eas) both;
+}
+@keyframes ink {
+  from {
+    background-size: 0 0;
+    box-shadow: none;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+#nav button.on svg {
+  animation: nvD 0.6s var(--eas) both;
+}
+@keyframes nvD {
+  from {
+    transform: translateY(-7px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--a, #b9b2ff) 80%, #fff);
+  outline-offset: 3px;
+  border-radius: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  #app > .story,
+  #nav button.on,
+  #nav button.on svg,
+  .dd.open .lvg > *,
+  .opts > *,
+  .rc,
+  .rc::before,
+  .tile,
+  .tile::before {
+    animation: none !important;
+  }
+  .btn,
+  .item,
+  .rc,
+  .tile {
+    transition: none;
+  }
+}
+#app > .story,
+.opts > .dd,
+.opts > .rc {
+  animation: hbIn 0.85s var(--eas) both;
+}
+.opts > .rc:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.opts > .rc:nth-child(3) {
+  animation-delay: 0.14s;
+}
+.opts > .dd {
+  animation-delay: 0.2s;
+}
+@keyframes hbIn {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+#app.hsw .opts > .dd,
+#app.hsw .opts > .rc,
+#app.hsw > .story {
+  animation: none !important;
+}
+.hsw .chg {
+  animation: chg 0.7s ease-out both;
+}
+@keyframes chg {
+  from {
+    opacity: 0.35;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.dd.open .lvg > * {
+  animation: lvI 0.6s var(--eas) both;
+}

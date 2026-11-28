@@ -1,0 +1,123 @@
+const DEF = {
+  vol: 60,
+  music: !0,
+  sfx: !0,
+  vib: !0,
+  snow: !0,
+  breath: !1,
+  kbd: "qwerty",
+  sky: "auto",
+  bg: !1,
+};
+let PF = null;
+const prefs = () =>
+  PF ||
+  (PF = (() => {
+    const e = st.get("set", {}),
+      t = Object.assign({}, DEF, e);
+    return (22 !== e.m && ((t.breath = !1), (t.m = 22), st.set("set", t)), t);
+  })());
+const savePrefs = () => st.set("set", prefs());
+function audio() {
+  if (AC) "suspended" === AC.state && AC.resume();
+  else
+    try {
+      ((AC = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" })),
+        (mg = AC.createGain()),
+        mg.connect(AC.destination),
+        (music = AC.createGain()),
+        (music.gain.value = 0),
+        music.connect(mg),
+        [110, 165, 220, 277.2, 330].forEach((e, t) => {
+          const a = AC.createOscillator(),
+            s = AC.createGain(),
+            n = AC.createOscillator(),
+            o = AC.createGain();
+          ((a.frequency.value = e),
+            (s.gain.value = 0.05),
+            (n.frequency.value = 0.06 + 0.03 * t),
+            (o.gain.value = 0.03),
+            n.connect(o),
+            o.connect(s.gain),
+            a.connect(s),
+            s.connect(music),
+            a.start(),
+            n.start());
+        }),
+        apply());
+    } catch (e) {}
+}
+function apply() {
+  if (!AC || !music) return;
+  try {
+    bgOn() && document.hidden ? acHold() : acFree();
+  } catch (e) {}
+  const e = prefs(),
+    t = AC.currentTime;
+  (mg.gain.setTargetAtTime(e.vol / 100, t, 0.1),
+    music.gain.setTargetAtTime(
+      window.ZNON
+        ? 0
+        : e.music && (!PLK || ("base" === PLK && !PLPA) || (PLPA && !document.hidden))
+          ? ("object" == typeof prMu && prMu.on) ||
+            ("object" == typeof aqMu && aqMu.on) ||
+            ("object" == typeof xmMu && xmMu.on) ||
+            ("object" == typeof ttMu && ttMu.on) ||
+            ("object" == typeof g2Mu && g2Mu.on) ||
+            ("object" == typeof bxMu && bxMu.on) ||
+            ("object" == typeof cbMu && cbMu.on) ||
+            ("object" == typeof unMu && unMu.on) ||
+            ("object" == typeof chMu && chMu.on) ||
+            ("object" == typeof lfMu && lfMu.on) ||
+            ("object" == typeof ecMu && ecMu.on) ||
+            ("object" == typeof dmMu && dmMu.on) ||
+            ("object" == typeof mtMu && mtMu.on) ||
+            ("object" == typeof ahMu && ahMu.on) ||
+            ("object" == typeof bkMu && bkMu.on) ||
+            ("object" == typeof ccMu && ccMu.on) ||
+            ("object" == typeof blMu && blMu.on) ||
+            ("object" == typeof soMu && soMu.on) ||
+            ("object" == typeof zrMu && zrMu.on) ||
+            ("object" == typeof kbMu && kbMu.on) ||
+            ("object" == typeof zgMu && zgMu.on) ||
+            ("object" == typeof zcMu && zcMu.on) ||
+            ("object" == typeof bzMu && bzMu.on) ||
+            ("object" == typeof gfMu && gfMu.on) ||
+            ("object" == typeof fiMu && fiMu.on) ||
+            ("object" == typeof kzMu && kzMu.on)
+            ? ("object" == typeof ccMu && ccMu.on) ||
+              ("object" == typeof soMu && soMu.on) ||
+              ("object" == typeof unMu && unMu.on)
+              ? 0
+              : 0.0167
+            : 0.6
+          : 0,
+      t,
+      1.2,
+    ),
+    "object" == typeof aqMu && aqMu.vol(e.music),
+    "object" == typeof xmMu && xmMu.vol(e.music),
+    "object" == typeof ttMu && ttMu.vol(e.music),
+    "object" == typeof g2Mu && g2Mu.vol(e.music),
+    "object" == typeof bxMu && bxMu.vol(e.music),
+    "object" == typeof cbMu && cbMu.vol(e.music),
+    "object" == typeof unMu && unMu.vol(e.music),
+    "object" == typeof chMu && chMu.vol(e.music),
+    "object" == typeof lfMu && lfMu.vol(e.music),
+    "object" == typeof ecMu && ecMu.vol(e.music),
+    "object" == typeof dmMu && dmMu.vol(e.music),
+    "object" == typeof mtMu && mtMu.vol(e.music),
+    "object" == typeof ahMu && ahMu.vol(e.music),
+    "object" == typeof bkMu && bkMu.vol(e.music),
+    "object" == typeof ccMu && ccMu.vol(e.music),
+    "object" == typeof blMu && blMu.vol(e.music),
+    "object" == typeof soMu && soMu.vol(e.music),
+    "object" == typeof zrMu && zrMu.vol(e.music),
+    "object" == typeof kbMu && kbMu.vol(e.music),
+    "object" == typeof zgMu && zgMu.vol(e.music),
+    "object" == typeof zcMu && zcMu.vol(e.music),
+    "object" == typeof bzMu && bzMu.vol(e.music),
+    "object" == typeof gfMu && gfMu.vol(e.music),
+    "object" == typeof fiMu && fiMu.vol(e.music),
+    "object" == typeof kzMu && kzMu.vol(e.music));
+}

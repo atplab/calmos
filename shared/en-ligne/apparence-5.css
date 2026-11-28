@@ -1,0 +1,180 @@
+.infin {
+  width: 100%;
+}
+.infin .infb {
+  position: static;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  background: rgba(0, 0, 0, 0.16);
+  color: inherit;
+  box-shadow: none;
+  border-radius: 16px;
+  padding: 12px;
+}
+.infin .infb h2 {
+  font-size: 1rem;
+  margin: 0 0 8px;
+  padding-right: 28px;
+}
+.infin .infx {
+  top: 6px;
+  right: 8px;
+}
+.infin .infb {
+  position: relative;
+  padding-top: 34px;
+}
+.infin .infb h2 {
+  display: none;
+}
+.infin .infb {
+  background: 0 0;
+  padding: 0;
+  padding-top: 2px;
+}
+.infin .infx {
+  display: none;
+}
+.infin .plseg {
+  background: rgba(255, 255, 255, 0.12);
+}
+.infin .infl {
+  margin: 10px 0 2px;
+  gap: 4px;
+}
+.infin .infl li {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+.infin .infl li:first-child i {
+  color: #ffd45e;
+  opacity: 1;
+}
+.infin .infl li:nth-child(2) i {
+  color: #dfe6f2;
+  opacity: 1;
+}
+.infin .infl li:nth-child(3) i {
+  color: #e8a878;
+  opacity: 1;
+}
+.infin .infl li.me {
+  background: rgba(255, 255, 255, 0.26);
+}
+.infin .infl b {
+  font-weight: 800;
+}
+.infs button {
+  white-space: nowrap;
+  font-size: 13px;
+  padding: 10px 4px;
+  gap: 4px;
+}
+.rcx-lb.on {
+  background: rgba(255, 255, 255, 0.92);
+  color: #2a2f6a;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
+}
+.infpg {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin-top: 6px;
+}
+.infpg::-webkit-scrollbar {
+  display: none;
+}
+.infpg .infp {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  margin: 4px 0 2px;
+  box-sizing: border-box;
+}
+.infdots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.infdots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+.infdots button.on {
+  background: #fff;
+  transform: scale(1.25);
+}
+.plfab {
+  background: var(--gb);
+  border: 1px solid var(--gbd);
+  box-shadow: 0 8px 24px var(--gsh);
+  color: var(--gx);
+}
+.unsl {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+.unsl button {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+  font: 700 14px inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.unsl button.ok {
+  background: rgba(120, 220, 160, 0.35);
+}
+.unsl button.nx {
+  background: rgba(255, 255, 255, 0.9);
+  color: #2a2f6a;
+}
+.unsl button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.rcx-m.col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.rcx-m.col .plseg {
+  width: 100%;
+}
+.rcx-m .plseg button {
+  padding: 10px 9px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pf-r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pf-r .pf-h {
+  flex: 1;
+  min-width: 0;
+}
+.pf-pt {
+  flex: none;
+  white-space: nowrap;
+}
+.pf-pt.on {
+  filter: brightness(1.15);
+  outline: 2px solid currentColor;
+}
+.fvp-w {
+  margin-bottom: 12px;
+}

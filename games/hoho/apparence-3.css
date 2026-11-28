@@ -1,0 +1,338 @@
+.unfly {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.unfly .ucard {
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+}
+.untop {
+  position: relative;
+}
+.untop .unund {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: rotate(-9deg) translate(-4px, 2px);
+  filter: brightness(0.82);
+  pointer-events: none;
+}
+.untop .untc {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+}
+.unfly {
+  line-height: 0;
+}
+.unfly > .ucard {
+  display: block;
+  vertical-align: top;
+}
+.unfly > .ucard {
+  margin: 0 !important;
+}
+.unlg.vh {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  margin: 0;
+  min-height: 0;
+}
+.unc {
+  gap: 12px;
+  margin: 18px 0 10px;
+}
+.unc .unhoho {
+  width: auto;
+  margin: 0;
+  padding: 12px 12px;
+  font-size: 14px;
+  border-radius: 16px;
+  flex: none;
+}
+.unc .unhoho:disabled {
+  opacity: 0.45;
+}
+.unar {
+  flex: none;
+  width: 22px;
+  height: 64px;
+  color: #ffd86b;
+  opacity: 0.9;
+}
+.unar svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(255, 216, 107, 0.55));
+}
+.unar.dn svg {
+  transform: rotate(180deg);
+}
+.unar.up {
+  animation: unaru 1.6s ease-in-out infinite;
+}
+.unar.dn {
+  animation: unard 1.6s ease-in-out infinite;
+}
+@keyframes unaru {
+  0%,
+  100% {
+    translate: 0 4px;
+  }
+  50% {
+    translate: 0 -4px;
+  }
+}
+@keyframes unard {
+  0%,
+  100% {
+    translate: 0 -4px;
+  }
+  50% {
+    translate: 0 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unar {
+    animation: none !important;
+  }
+}
+.untop .unund {
+  transform: translate(var(--jx, 0), var(--jy, 0)) rotate(var(--jr, 0));
+  filter: brightness(0.88);
+}
+.untop .untc {
+  transform: translate(var(--jx, 0), var(--jy, 0)) rotate(var(--jr, 0));
+}
+.unar {
+  width: 26px;
+  height: 72px;
+}
+.unar svg {
+  stroke-width: 3.2;
+}
+.unar.l.dn svg {
+  transform: scaleY(-1);
+}
+.unar.r.dn svg {
+  transform: rotate(180deg);
+}
+.unar.r.up svg {
+  transform: scaleX(-1);
+}
+.ung.undeal .unh,
+.ung.undeal .unk,
+.ung.undeal .unhoho {
+  pointer-events: none;
+}
+.unp {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #4a3fa6, #2a2370 62%, #1d1752);
+  border: 2.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 4px 12px rgba(5, 5, 30, 0.35);
+  opacity: 0.8;
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 0.3s,
+    background 0.3s,
+    box-shadow 0.3s,
+    border-color 0.3s;
+}
+.unp::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  height: 62%;
+  translate: -50% -50%;
+  rotate: -28deg;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+.unp > * {
+  position: relative;
+}
+.unp .unav {
+  background: conic-gradient(#ffd86b calc(var(--p) * 360deg), rgba(255, 255, 255, 0.92) 0);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.unp.on {
+  opacity: 1;
+  background: linear-gradient(160deg, #ffd76a, #f4ac3e 70%, #e8922c);
+  border-color: #fff;
+  color: #3b2300;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow:
+    0 0 0 3px rgba(255, 216, 107, 0.5),
+    0 10px 24px rgba(255, 180, 60, 0.45);
+}
+.unp.on::before {
+  background: rgba(255, 255, 255, 0.22);
+}
+.unp.on .unn {
+  opacity: 1;
+  font-weight: 700;
+}
+.unp.on .unav {
+  background: conic-gradient(#3b2300 calc(var(--p) * 360deg), #fff 0);
+}
+.unp.on b small {
+  opacity: 0.8;
+}
+.unp.hit {
+  opacity: 1;
+  background: linear-gradient(160deg, #ff7a7a, #d93a48 70%, #b22a3a) !important;
+  border-color: #fff;
+  color: #fff;
+  animation: unhit 0.75s ease-out;
+}
+.unme {
+  position: relative;
+}
+.unme.hit {
+  animation: unhitm 0.75s ease-out;
+}
+@keyframes unhit {
+  0% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.08) rotate(-3deg);
+  }
+  30% {
+    transform: scale(1.04) rotate(3deg);
+  }
+  45% {
+    transform: scale(1.05) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes unhitm {
+  0%,
+  100% {
+    box-shadow: none;
+  }
+  20%,
+  60% {
+    box-shadow:
+      0 0 0 3px #ff6b6b,
+      0 0 26px rgba(255, 80, 80, 0.7);
+    border-radius: 18px;
+    background: rgba(255, 80, 80, 0.18);
+  }
+}
+.unhb {
+  position: absolute !important;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  font-style: normal;
+  font:
+    800 13px/1 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  background: #fff;
+  color: #c8303d;
+  padding: 4px 7px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  animation: unhbp 0.75s ease-out forwards;
+}
+.unme > .unhb {
+  top: -6px;
+  left: 50%;
+  right: auto;
+  translate: -50% 0;
+  font-size: 15px;
+}
+@keyframes unhbp {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  20% {
+    opacity: 1;
+    scale: 1.25;
+  }
+  35% {
+    scale: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.unpk.in {
+  animation: unpkf 0.25s ease-out;
+}
+.unpk.in section {
+  animation: unpks 0.38s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.unpk.in .unpc button {
+  animation: unpkb 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.unpk.in .unpc button:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.unpk.in .unpc button:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.unpk.in .unpc button:nth-child(4) {
+  animation-delay: 0.15s;
+}
+.unpc button {
+  transition: transform 0.15s;
+}
+.unpc button:active {
+  transform: scale(0.92);
+}
+@keyframes unpkf {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes unpks {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes unpkb {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-25deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

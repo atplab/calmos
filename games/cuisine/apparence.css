@@ -1,0 +1,1149 @@
+.kzg {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow-y: auto;
+  overflow-x: hidden;
+  color: #fff;
+  background: linear-gradient(#2a2160, #1c1646 440px, #241d55);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.kzg.hd {
+  background: linear-gradient(#0e1240, #1a1840 340px, #2a1f3f);
+}
+.kzt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 10px
+    max(14px, env(safe-area-inset-left, 0px));
+  position: relative;
+  z-index: 3;
+}
+.kzt > b {
+  flex: 1;
+  text-align: center;
+  font-weight: 700;
+}
+.kztr {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.kzsc {
+  position: relative;
+  height: 410px;
+  overflow: hidden;
+  margin-top: -52px;
+}
+.kzbg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.kzcu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  align-items: end;
+  padding: 0 8px;
+  z-index: 1;
+}
+.kzs {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+.kzp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  max-width: 140px;
+  background: 0 0;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.kzb {
+  order: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 6px 7px 5px;
+  box-shadow: 0 6px 18px rgba(10, 6, 40, 0.35);
+  min-width: 76px;
+}
+.kzb::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-bottom: 0;
+  border-top-color: #fff;
+}
+.kzbd .kzd {
+  display: block;
+  width: 68px;
+  height: auto;
+}
+.kzbi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px;
+  max-width: 110px;
+}
+.kzbi i {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+.kzbi svg {
+  width: 100%;
+  height: 100%;
+}
+.kzbs {
+  display: flex;
+  gap: 4px;
+}
+.kzbs i {
+  width: 22px;
+  height: 24px;
+  display: block;
+}
+.kzbs svg {
+  width: 100%;
+  height: 100%;
+}
+.kzbs i.ok {
+  opacity: 0.3;
+}
+.kzb.ok .kzbd,
+.kzb.ok .kzbi {
+  opacity: 0.28;
+}
+.kzb.ok::before {
+  content: "✓";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 28px;
+  font-weight: 800;
+  color: #3ab06a;
+}
+.kzn {
+  order: 1;
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 4px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.kzpt {
+  order: 2;
+  width: 60px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+.kzpt i {
+  display: block;
+  height: 100%;
+  background: #9af0b0;
+  border-radius: inherit;
+  transition: width 0.4s;
+}
+.kzp.lo .kzpt i {
+  background: #ffb35a;
+}
+.kzgy {
+  order: 3;
+  width: 92px;
+  height: 110px;
+  margin-top: 2px;
+  display: block;
+  transform-origin: 50% 100%;
+}
+.kzgy svg {
+  width: 100%;
+  height: 100%;
+}
+.kzp.wait .kzgy {
+  animation: kzBr 3.4s ease-in-out infinite;
+}
+@keyframes kzBr {
+  50% {
+    transform: scale(1.03, 0.97);
+  }
+}
+.kzp.in {
+  animation: kzIn 0.95s cubic-bezier(0.25, 1, 0.4, 1) both;
+}
+.kzp.in .kzgy {
+  animation: kzHop 0.32s ease-in-out 3;
+}
+.kzp.in .kzb,
+.kzp.in .kzn,
+.kzp.in .kzpt {
+  animation: kzPop 0.35s 0.7s ease-out both;
+}
+@keyframes kzIn {
+  from {
+    transform: translateX(130vw);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes kzHop {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes kzPop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.kzp.out {
+  animation: kzOut 0.95s ease-in both;
+}
+.kzp.out .kzgy {
+  animation: kzHop 0.3s ease-in-out 3;
+}
+@keyframes kzOut {
+  0%,
+  25% {
+    transform: none;
+  }
+  100% {
+    transform: translateX(-130vw);
+  }
+}
+.kzp.sad {
+  animation: kzSad 1.15s ease-in both;
+}
+@keyframes kzSad {
+  0%,
+  30% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+.kzh {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  color: #ff7a9f;
+  font-size: 22px;
+  animation: kzHe 0.9s ease-out both;
+  pointer-events: none;
+}
+.kzh.h2 {
+  left: 30%;
+  animation-delay: 0.15s;
+  font-size: 16px;
+}
+.kzp {
+  position: relative;
+}
+@keyframes kzHe {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+}
+.kzct {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  z-index: 2;
+  background:
+    linear-gradient(#f2d8b0 0 9px, #c9a070 9px 12px, transparent 12px),
+    repeating-linear-gradient(90deg, #e8455a 0 22px, #fff1e0 22px 44px);
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.25);
+}
+.kzg.hd .kzct {
+  background:
+    linear-gradient(#c9935a 0 9px, #8a5a30 9px 12px, transparent 12px),
+    repeating-linear-gradient(90deg, #3a6ad8 0 26px, #fff3e0 26px 52px);
+}
+.kzm {
+  min-height: 24px;
+  margin: 8px 16px 0;
+  text-align: center;
+  font-size: 14px;
+}
+.kzk {
+  display: grid;
+  gap: 12px;
+  padding: 6px max(14px, env(safe-area-inset-right, 0px)) 18px max(14px, env(safe-area-inset-left, 0px));
+}
+.kzst {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  opacity: 0.9;
+}
+.kzst b {
+  font-size: 15px;
+}
+.kzrow {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.kzgr {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+  gap: 6px;
+  padding: 8px;
+  border-radius: 18px;
+  background: linear-gradient(#3a3a4a, #24242e);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+.kzgs {
+  position: relative;
+  height: 58px;
+  border-radius: 12px;
+  border: 0;
+  background: repeating-linear-gradient(90deg, #1a1a22 0 6px, #4a4a58 6px 8px);
+  cursor: pointer;
+  padding: 4px;
+}
+.kzgs svg {
+  width: 100%;
+  height: 100%;
+}
+.kzgs.ck svg {
+  animation: kzSz 0.5s ease-in-out infinite alternate;
+}
+@keyframes kzSz {
+  to {
+    transform: translateY(-1px) scale(1.02);
+  }
+}
+.kzgs.ok {
+  box-shadow:
+    0 0 0 3px #ffcf6a,
+    0 0 16px rgba(255, 200, 90, 0.5);
+}
+.kzsm1 {
+  position: absolute;
+  left: 38%;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  animation: kzSm 1.2s ease-out infinite;
+}
+.kzsm1.s2 {
+  left: 56%;
+  animation-delay: 0.6s;
+}
+@keyframes kzSm {
+  from {
+    transform: translateY(0) scale(0.6);
+    opacity: 0.8;
+  }
+  to {
+    transform: translateY(-22px) scale(1.4);
+    opacity: 0;
+  }
+}
+.kzfr {
+  position: relative;
+  width: 64px;
+  border-radius: 18px;
+  border: 0;
+  background: linear-gradient(#5a4a8a, #3a2e66);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.kzfr .kzfi {
+  width: 34px;
+  height: 38px;
+}
+.kzfr svg {
+  width: 100%;
+  height: 100%;
+}
+.kzfr b {
+  font-size: 13px;
+}
+.kzfr.ck .kzfi {
+  animation: kzSz 0.45s ease-in-out infinite alternate;
+}
+.kzfr.on {
+  box-shadow:
+    0 0 0 3px #fff6c8,
+    0 0 16px rgba(255, 240, 180, 0.6);
+}
+.kzpl {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.kzpa {
+  flex: 1;
+  min-width: 0;
+  height: 96px;
+  border: 0;
+  border-radius: 50%/44%;
+  background: radial-gradient(ellipse at 50% 60%, #fff 0 52%, #e6e2f4 53% 66%, #cfc8ea 67%);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+}
+.kzpa.on {
+  box-shadow:
+    0 0 0 4px #ffd36b,
+    0 0 22px rgba(255, 210, 110, 0.55);
+}
+.kzdi {
+  display: block;
+  width: 100%;
+  max-width: 96px;
+}
+.kzdi .kzd {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.kzdi.pop .kzd {
+  animation: kzPop 0.3s ease-out;
+}
+.kztr2 {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 20px;
+  cursor: pointer;
+}
+.kzin {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  gap: 7px;
+}
+.kzi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 2px 7px;
+  border-radius: 16px;
+  border: 0;
+  background: linear-gradient(#fff4e6, #f2dcc0);
+  color: #5a3a2a;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #c9a070;
+}
+.kzg.hd .kzi {
+  background: linear-gradient(#f4f0ff, #ddd6f2);
+  box-shadow: 0 3px 0 #9a8ac8;
+  color: #3a2e66;
+}
+.kzi span {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+.kzi svg {
+  width: 100%;
+  height: 100%;
+}
+.kzi small {
+  font-size: 10.5px;
+  line-height: 1.1;
+  text-align: center;
+  font-weight: 700;
+  color: #5a3a2a;
+  opacity: 1;
+}
+.kzg.hd .kzi small {
+  color: #3a2e66;
+}
+.kzgs:active,
+.kzi:active,
+.kzpa:active {
+  transform: scale(0.96);
+}
+.kzg .hn {
+  outline: 3px solid #fff6c8;
+  outline-offset: 2px;
+  box-shadow: 0 0 18px rgba(255, 240, 180, 0.7);
+}
+.kznote {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.kznote button {
+  border: 0;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 700;
+  background: #fff;
+  color: #3a2e66;
+}
+.kzov {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(14, 10, 40, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.kzov[hidden] {
+  display: none;
+}
+.kzbox {
+  background: linear-gradient(#3a2e7a, #2a2160);
+  border-radius: 24px;
+  padding: 22px;
+  text-align: center;
+  max-width: 340px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+.kzbox h2 {
+  margin: 0 0 8px;
+}
+.kzsm {
+  font-size: 13px;
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kzg * {
+    animation: none !important;
+  }
+}
+.kzg {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+.kzt {
+  flex: none;
+}
+.kzsc {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 210px;
+}
+.kzcu {
+  bottom: 26px;
+}
+.kzct {
+  height: 38px;
+}
+.kzgy {
+  width: 74px;
+  height: 90px;
+}
+.kzbd .kzd {
+  width: 58px;
+}
+.kzb {
+  padding: 5px 6px 4px;
+  min-width: 68px;
+}
+.kzbi i {
+  width: 13px;
+  height: 13px;
+}
+.kzbs i {
+  width: 18px;
+  height: 20px;
+}
+.kzm {
+  flex: none;
+  min-height: 18px;
+  margin: 4px 14px 0;
+  font-size: 13px;
+}
+.kzk {
+  flex: none;
+  gap: 8px;
+  padding: 2px max(12px, env(safe-area-inset-right, 0px))
+    calc(10px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)))
+    max(12px, env(safe-area-inset-left, 0px));
+}
+.kzst {
+  font-size: 12px;
+}
+.kzst b {
+  font-size: 13px;
+}
+.kzgr {
+  padding: 6px;
+  gap: 5px;
+  grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+}
+.kzgs {
+  height: 44px;
+}
+.kzfr {
+  width: 54px;
+  padding: 4px 2px;
+  border-radius: 14px;
+}
+.kzfr .kzfi {
+  width: 26px;
+  height: 28px;
+}
+.kzfr b {
+  font-size: 12px;
+}
+.kzpa {
+  height: 64px;
+  padding: 4px 8px;
+}
+.kzdi {
+  max-width: 78px;
+}
+.kztr2 {
+  width: 40px;
+  height: 40px;
+  font-size: 17px;
+}
+.kzin {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+.kzi {
+  padding: 4px 1px 5px;
+  border-radius: 12px;
+  box-shadow: 0 2px 0 #c9a070;
+}
+.kzg.hd .kzi {
+  box-shadow: 0 2px 0 #9a8ac8;
+}
+.kzi span {
+  width: 30px;
+  height: 30px;
+}
+.kzi small {
+  font-size: 9.5px;
+}
+.kznote {
+  font-size: 12px;
+  padding: 8px 10px;
+}
+.kzam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.kzaz {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  width: 96px;
+  height: 64px;
+}
+.kzaz.z1,
+.kzaz.z2 {
+  transform: scale(0.72);
+  transform-origin: 50% 100%;
+  bottom: calc(26px + 118px) !important;
+  right: auto !important;
+  filter: saturate(0.85) brightness(0.92);
+}
+.kzaz.z1 {
+  left: calc(33.3% - 48px) !important;
+}
+.kzaz.z2 {
+  left: calc(66.6% - 48px) !important;
+}
+.kzat {
+  position: absolute;
+  left: 8px;
+  bottom: 0;
+  width: 80px;
+  height: 40px;
+}
+.kzbench {
+  position: absolute;
+  left: 4px;
+  bottom: 2px;
+  width: 88px;
+  height: 12px;
+  border-radius: 6px;
+  background: #8a5a30;
+  box-shadow: 0 8px 0 -4px #6a4424;
+}
+.kzaw {
+  position: relative;
+  width: 44px;
+  height: 52px;
+  z-index: 1;
+}
+.kzaw.fl {
+  transform: scaleX(-1);
+}
+.kzag {
+  display: block;
+  width: 44px;
+  height: 52px;
+}
+.kzag svg {
+  width: 100%;
+  height: 100%;
+}
+.kzaf {
+  position: absolute;
+  left: 24px;
+  bottom: 18px;
+  width: 22px;
+}
+.kzaf.r {
+  left: -4px;
+}
+.kzaf .kzd,
+.kzaf svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.kzaf.dk {
+  width: 14px;
+  bottom: 20px;
+}
+.kzaw.eat .kzag {
+  transform-origin: 50% 100%;
+  animation: kzEat 2.4s ease-in-out infinite;
+}
+.kzaw.d2 .kzag {
+  animation-delay: -0.8s;
+}
+.kzaw.d3 .kzag {
+  animation-delay: -1.5s;
+}
+@keyframes kzEat {
+  0%,
+  100%,
+  60% {
+    transform: none;
+  }
+  70% {
+    transform: scale(1.04, 0.95);
+  }
+  80% {
+    transform: scale(0.98, 1.03);
+  }
+  90% {
+    transform: scale(1.03, 0.96);
+  }
+}
+.kztk {
+  position: absolute;
+  top: -16px;
+  left: 30px;
+  background: #fff;
+  color: #5a4a8a;
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0;
+  animation: kzTk 10s ease-in-out infinite;
+}
+.kztk::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  bottom: -4px;
+  border: 4px solid transparent;
+  border-bottom: 0;
+  border-top-color: #fff;
+}
+@keyframes kzTk {
+  0%,
+  5% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  10%,
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  100%,
+  36% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+.kzwk {
+  position: absolute;
+  left: 0;
+  width: 40px;
+  height: 48px;
+  animation: kzWk 32s linear infinite;
+}
+.kzwk.rv {
+  animation-name: kzWkR;
+}
+.kzwk.rv .kzwb {
+  transform: scaleX(-1);
+}
+.kzwb {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 48px;
+  animation: kzHop 0.55s ease-in-out infinite;
+}
+.kzwb .kzag {
+  width: 40px;
+  height: 48px;
+}
+.kzty {
+  position: absolute;
+  left: 22px;
+  top: 20px;
+  width: 20px;
+}
+.kzty .kzd {
+  width: 100%;
+  height: auto;
+}
+@keyframes kzWk {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(calc(100vw + 20px));
+  }
+}
+@keyframes kzWkR {
+  from {
+    transform: translateX(calc(100vw + 20px));
+  }
+  to {
+    transform: translateX(-60px);
+  }
+}
+.kzcu {
+  z-index: 1;
+}
+.kzwk {
+  transform-origin: 50% 100%;
+}
+.kzwb {
+  scale: 0.72;
+  filter: brightness(0.9);
+}
+.kzg.su {
+  background: linear-gradient(#0c1034, #1a1a40 440px, #2a1c2a);
+}
+.kzg.su .kzct {
+  background:
+    linear-gradient(#c9935a 0 9px, #7a4a2a 9px 12px, transparent 12px),
+    repeating-linear-gradient(0deg, #3a2a2a 0 2px, transparent 2px 12px),
+    repeating-linear-gradient(90deg, #5a3a34 0 30px, #4a2e2a 30px 32px);
+}
+.kzg.su .kzgr {
+  background: linear-gradient(#d9a870, #b8864a);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+.kzg.su .kzgs {
+  background: repeating-linear-gradient(90deg, #e8c48a 0 18px, #dab47a 18px 20px);
+  box-shadow: inset 0 0 0 2px rgba(120, 70, 30, 0.35);
+}
+.kzg.su .kzgs.ok {
+  box-shadow:
+    0 0 0 3px #ff9ad0,
+    0 0 16px rgba(255, 150, 210, 0.5);
+}
+.kzg.su .kzi {
+  background: linear-gradient(#fff5f8, #f2dce6);
+  box-shadow: 0 2px 0 #c98aa8;
+  color: #5a2a4a;
+}
+.kzg.su .kzi small {
+  color: #5a2a4a;
+}
+.kzg.su .kzfr {
+  background: linear-gradient(#5a3a4a, #3a2434);
+}
+.kzpe {
+  position: absolute;
+  top: -12px;
+  width: 9px;
+  height: 6px;
+  border-radius: 60% 0;
+  background: #ffb3cf;
+  opacity: 0.8;
+  animation: kzPe 11s linear infinite;
+}
+@keyframes kzPe {
+  0% {
+    transform: translate(0, 0) rotate(0);
+  }
+  50% {
+    transform: translate(-30px, 48vh) rotate(160deg);
+  }
+  100% {
+    transform: translate(10px, 95vh) rotate(320deg);
+    opacity: 0;
+  }
+}
+.kzcat .kzwb {
+  width: 50px;
+  height: 30px;
+  animation-duration: 0.4s;
+}
+.kzcat .kzwb svg {
+  width: 100%;
+  height: 100%;
+}
+.kzaz.bt .kzbob {
+  position: absolute;
+  inset: 0;
+  animation: kzBob 5s ease-in-out infinite;
+}
+.kzaz.bt .kzbob.b2 {
+  animation-delay: -2.2s;
+}
+.kzboat {
+  position: absolute;
+  left: -17px;
+  bottom: -30px;
+  width: 130px;
+  height: 46px;
+  overflow: visible;
+}
+@keyframes kzBob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+}
+.kzaz.bt .kzat {
+  bottom: 6px;
+}
+.kzaz.bt .kzaw {
+  bottom: 6px;
+}
+.kzaz.bt .kzaw {
+  position: relative;
+}
+.kzcat {
+  width: 56px;
+  height: 34px;
+}
+.kzcat .kzwb {
+  scale: 1;
+  width: 56px;
+  height: 34px;
+  filter: none;
+}
+.rc.kzarc > .dd,
+.rc.kzarc > .rc-go,
+.rc.kzarc > .rc-ic,
+.rc.kzarc > .rc-t {
+  display: none;
+}
+.rc.kzarc > .rcx-b {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.kzabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.kzab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 12px 6px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.kzab b {
+  font-size: 15px;
+}
+.kzab small {
+  font-size: 11px;
+  opacity: 0.85;
+  text-align: center;
+}
+.kzab.lk {
+  opacity: 0.55;
+}
+.kztm {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 58px;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  z-index: 3;
+}
+.kztm i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8af0b0, #ffe27a);
+  transition: width 0.1s linear;
+}
+.kztm i.lo {
+  background: #ff8a6a;
+}
+.kzra {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.kzrd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border: 0;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 38%, #fff 0 40%, #ece8f6 41% 52%, rgba(255, 255, 255, 0.12) 53%);
+  cursor: pointer;
+  min-height: 96px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.kzrd.e {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+}
+.kzrp {
+  display: block;
+  width: 78px;
+}
+.kzrp .kzd {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.kzrd .kzbi {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 10px;
+  padding: 2px 4px;
+}
+.kzrd.nw {
+  animation: kzPop 0.3s ease-out;
+}
+.kzrd.no {
+  animation: kzNo 0.35s;
+}
+@keyframes kzNo {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+.kzbig {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 4px 0;
+}
+.kzbr {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.kzbr .btn {
+  margin: 0;
+}
+.kzrd.ok {
+  animation: kzOk 0.4s ease-out;
+}
+@keyframes kzOk {
+  40% {
+    transform: scale(1.06);
+    box-shadow:
+      0 0 0 4px #8af0b0,
+      0 0 20px rgba(140, 240, 176, 0.6);
+  }
+}
+.rc.kzc > .rcx-b {
+  order: -1;
+  flex: 0 0 100%;
+  margin: 0 0 12px;
+  padding: 0 0 12px;
+  border-top: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+}
+.rc.kzc.kzarc > .rcx-b {
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+}

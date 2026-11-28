@@ -1,0 +1,437 @@
+.pg-scrabble .scpv {
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: stretch;
+  margin: 10px 14px 8px;
+}
+.scbar {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.26);
+  overflow: hidden;
+}
+.scbar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--r) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    hsl(calc(var(--hu) * 1deg) 78% 44%),
+    hsl(calc(var(--hu) * 1deg + 18deg) 85% 58%)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.scbar span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 14px;
+  font-size: 14px;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scbar.er span {
+  white-space: normal;
+  font-size: 12px;
+  line-height: 1.15;
+  color: #ffd6dc;
+}
+.scbb {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(180deg, #6fb4f0, #3a74c8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 3px 0 #2a5296;
+  cursor: pointer;
+}
+.scbb svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scbb[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+.scbb.on {
+  background: linear-gradient(180deg, #9fd0ff, #5a94e0);
+}
+.scbpm {
+  flex: 0 0 100%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.15);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+}
+.scbar i {
+  width: calc(var(--r0) * 100%);
+  background: linear-gradient(90deg, #ff9fd0, #c48cff 60%, #8f7cf5);
+  transition:
+    width 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.6s;
+}
+.scbar.go i {
+  width: calc(var(--r) * 100%);
+}
+.scbar.mx i {
+  background: linear-gradient(90deg, #ffe7a8, #f5c35c 55%, #e6a23c);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 0 16px rgba(255, 214, 120, 0.55);
+}
+.scbar.mx i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: scShine 2.6s ease-in-out 0.5s infinite;
+}
+.scbar.mx span {
+  color: #5a3a14;
+}
+@keyframes scShine {
+  0% {
+    background-position: 120% 0;
+  }
+  60%,
+  100% {
+    background-position: -120% 0;
+  }
+}
+.scbar span.nt {
+  animation: scTxt 0.45s ease both;
+}
+@keyframes scTxt {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.scbpm {
+  animation: scTxt 0.4s ease both;
+  background: rgba(28, 18, 64, 0.88) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 6px 18px rgba(20, 10, 50, 0.35);
+  text-shadow: none !important;
+}
+.scbpm b {
+  color: #ffd98a;
+}
+.scgx {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.95;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.85),
+    0 0 16px 3px rgba(255, 214, 120, 0.75) !important;
+  animation:
+    scGx 0.55s cubic-bezier(0.22, 1.3, 0.36, 1) calc(var(--d) * 110ms) both,
+    scBl 1.5s ease-in-out calc(var(--d) * 110ms + 0.55s) infinite alternate;
+}
+@keyframes scBl {
+  from {
+    opacity: 0.93;
+  }
+  to {
+    opacity: 0.65;
+  }
+}
+.scgx.out {
+  animation: scGxO 0.6s ease forwards;
+}
+@keyframes scGx {
+  from {
+    opacity: 0;
+    transform: scale(0.4) translateY(-6px);
+  }
+  to {
+    opacity: 0.93;
+    transform: none;
+  }
+}
+@keyframes scGxO {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+.sct.nw {
+  animation: scDr 0.75s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d) * 120ms + 120ms) both;
+}
+@keyframes scDr {
+  from {
+    opacity: 0;
+    transform: translateY(34px) scale(0.6) rotate(-6deg);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scbar i,
+  .sct.nw,
+  .scgx,
+  .scbar span.nt {
+    transition: none;
+    animation: none;
+  }
+}
+.pg-scrabble .scc.t.scgx {
+  animation:
+    scGx 0.55s cubic-bezier(0.22, 1.3, 0.36, 1) calc(var(--d) * 110ms) both,
+    scBl 1.5s ease-in-out calc(var(--d) * 110ms + 0.55s) infinite alternate;
+}
+.pg-scrabble .scc.t.scgx.out {
+  animation: scGxO 0.6s ease forwards;
+}
+.pg-scrabble .sct.nw:not(.emp) {
+  animation: scDr 0.75s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.pg-scrabble .scpv {
+  position: relative;
+}
+.scbb {
+  background: linear-gradient(180deg, #c49cff, #8a64e6) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 3px 0 #5f40b8 !important;
+}
+.scbb.on {
+  background: linear-gradient(180deg, #ffb3dc, #d07ae6) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 1px 0 #8a4cb0,
+    0 0 0 3px rgba(255, 255, 255, 0.35) !important;
+  transform: translateY(2px);
+}
+.scbpm {
+  position: relative;
+  margin-top: 4px;
+  background: linear-gradient(180deg, #8a64e6, #6a48c8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 0 8px 20px rgba(60, 30, 120, 0.35) !important;
+  transform-origin: calc(100% - 21px) -10px;
+  animation: scBub 0.45s cubic-bezier(0.22, 1.25, 0.36, 1) both !important;
+}
+.scbpm::before {
+  content: "";
+  position: absolute;
+  right: 13px;
+  top: -9px;
+  width: 16px;
+  height: 16px;
+  background: #8a64e6;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px 0 0 0;
+  transform: rotate(45deg);
+}
+.scbpm b {
+  color: #ffe08a;
+}
+@keyframes scBub {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-scrabble .scc.t.scgx,
+  .pg-scrabble .sct.nw:not(.emp),
+  .scbpm {
+    animation: none !important;
+  }
+}
+.pg-scrabble .scbpm.out {
+  animation: scBubO 0.45s ease forwards !important;
+}
+@keyframes scBubO {
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.pg-scrabble .scc.t.scgx.out.q {
+  animation-duration: 0.4s;
+}
+.pg-scrabble .scbpm.out.q {
+  animation-duration: 0.3s !important;
+}
+.pg-scrabble .scc.t.scgx.re {
+  animation: scBl 1.5s ease-in-out infinite alternate;
+}
+.pg-scrabble .scc.t.scgx.re.out {
+  animation: scGxO 0.6s ease forwards;
+}
+.pg-scrabble .scbpm.ns:not(.out) {
+  animation: none !important;
+}
+.pg-scrabble .scbpm.cl {
+  height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 0;
+  border-width: 0 !important;
+  overflow: hidden;
+  opacity: 0;
+}
+.pg-scrabble .scpv {
+  z-index: 7;
+}
+.pg-scrabble .scbpm {
+  z-index: 7;
+}
+.scpop {
+  position: absolute;
+  z-index: 60;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #8a64e6, #6a48c8);
+  color: #fff;
+  font-family: var(--scf, inherit);
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.35;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 10px 24px rgba(40, 20, 90, 0.4);
+  transform-origin: var(--tx, 90%) calc(100% + 12px);
+  animation: scPopI 0.42s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  cursor: pointer;
+  text-shadow: none;
+}
+.scpop b {
+  color: #ffe08a;
+}
+.scpop::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--tx, 90%) - 8px);
+  bottom: -8px;
+  width: 16px;
+  height: 16px;
+  background: #6a48c8;
+  border-right: 1px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 0 0 4px 0;
+  transform: rotate(45deg);
+}
+.scpop.out {
+  animation: scPopO 0.42s ease forwards;
+  pointer-events: none;
+}
+.scpop.out.q {
+  animation-duration: 0.26s;
+}
+@keyframes scPopI {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes scPopO {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scpop,
+  .scpop.out {
+    animation-duration: 0.01s;
+  }
+}
+.scgxl {
+  position: absolute !important;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 50;
+  pointer-events: none;
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.pg-scrabble .scc .scsc {
+  animation: none;
+}
+.pg-scrabble .scc .scsc.pop {
+  animation: scbd 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.scbar.mx i::after {
+  animation-delay: var(--ph, 0s);
+}
+.scpop {
+  transform-origin: var(--tx, 90%) -12px;
+}
+.scpop::after {
+  bottom: auto;
+  top: -8px;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px 0 0 0;
+  background: #8a64e6;
+}

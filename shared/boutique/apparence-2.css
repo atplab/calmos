@@ -1,0 +1,156 @@
+.shad {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 12px;
+  padding: 10px 10px 10px 12px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.shai {
+  font-size: 24px;
+  line-height: 1;
+}
+.shat {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.shat b {
+  font-size: 14.5px;
+}
+.shat small {
+  font-size: 12px;
+  opacity: 0.82;
+}
+.shab {
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 14px;
+  font:
+    800 13.5px/1 Inter,
+    system-ui,
+    sans-serif;
+  color: #fff;
+  background: linear-gradient(180deg, #6f8ff0, #4a5fc8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 3px 0 #33459c;
+  cursor: pointer;
+}
+.shab[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+.golv {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+.golv label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.golv input {
+  flex: 1;
+  min-width: 0;
+  max-width: 130px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+}
+.glass.play > .golv {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+.scso {
+  flex-wrap: wrap;
+}
+.scbt {
+  flex: 0 0 100%;
+  display: flex;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+.scbt .rc-go {
+  flex: 1 1 0;
+  justify-content: center;
+  padding: 13px 10px;
+  font-size: 0.98rem;
+  text-align: center;
+  line-height: 1.15;
+}
+.scbt .rc-go + .rc-go {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.scbt .rc-go.on {
+  background: rgba(255, 255, 255, 0.3);
+}
+.scrh {
+  flex: 0 0 100%;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+}
+.scrh:empty {
+  display: none;
+}
+.sch2 {
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  margin-top: 6px;
+}
+.scgl {
+  display: grid;
+  gap: 8px;
+}
+.scgl .fr-i {
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.scn {
+  margin: 0;
+}
+.scsx {
+  display: grid;
+  gap: 4px;
+}
+.scsx .note {
+  margin: 0;
+}
+.scsx .btn {
+  margin-top: 8px;
+}
+.scdn summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  opacity: 0.85;
+  padding: 4px 0;
+}
+.scdn .scgl {
+  margin-top: 8px;
+}

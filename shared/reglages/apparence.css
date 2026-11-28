@@ -1,0 +1,348 @@
+.pfh {
+  margin-bottom: 8px;
+}
+.pfh h1 {
+  margin: 0;
+  font-size: 26px;
+}
+.glass.pf {
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+.pf .vol {
+  padding: 2px 0 8px;
+}
+.pf .vol span {
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.pg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 8px;
+  margin: 0 0 6px;
+}
+.pt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  font-weight: 600;
+  font-size: 14px;
+  text-align: left;
+  line-height: 1.2;
+}
+.pt i {
+  flex: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  position: relative;
+}
+.pt i::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.pt.on i {
+  background: #7a72d2;
+}
+.pt.on i::after {
+  transform: translateX(14px);
+}
+.pf .tg,
+.sy .tg {
+  padding: 8px 0;
+  font-size: 15px;
+  gap: 10px;
+}
+.pf .tg small {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--soft);
+}
+.pf .tg i,
+.sy .tg i {
+  width: 40px;
+  height: 24px;
+}
+.pf .tg i::after,
+.sy .tg i::after {
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+}
+.pf .tg.on i::after,
+.sy .tg.on i::after {
+  transform: translateX(16px);
+}
+.pf .tg.pk .seg {
+  flex: none;
+  margin: 0;
+  padding: 3px;
+  gap: 2px;
+}
+.pf .tg.pk .seg button {
+  padding: 6px 11px;
+  font-size: 13px;
+}
+.pf ~ h2.s {
+  font-size: 15px;
+  margin: 2px 0 6px;
+}
+.glass.sy {
+  padding: 10px 14px;
+}
+.sy .note {
+  font-size: 12.5px;
+  line-height: 1.4;
+  margin: 0 0 4px;
+}
+.sy .tg {
+  margin-top: 4px;
+}
+.sy-h {
+  margin: 10px 0 6px;
+  font-size: 12px;
+}
+.sy .code {
+  font-size: 1.3rem;
+  padding: 10px 8px;
+  border-radius: 14px;
+}
+.sy .ci {
+  padding: 10px 14px;
+}
+.sy .btn {
+  padding: 10px 16px;
+  margin-top: 8px;
+  font-size: 15px;
+}
+.syv {
+  padding: 10px 12px;
+  margin: 10px 0 2px;
+}
+.pf ~ .btn.alt {
+  padding: 11px 18px;
+  margin: 8px 0 12px;
+  font-size: 15px;
+}
+@media (max-width: 359px) {
+  .pt {
+    font-size: 13px;
+    padding: 6px 6px 6px 10px;
+  }
+  .pf .tg.pk small {
+    display: none;
+  }
+  .pf .tg.pk .seg button {
+    padding: 6px 8px;
+    font-size: 12.5px;
+  }
+}
+body {
+  --ngl: color-mix(in srgb, rgba(56, 58, 146, 0.25) calc(var(--gs, 1) * 100%), rgba(24, 22, 66, 0.84));
+  --nb7: color-mix(in srgb, rgba(56, 58, 146, 0.25) calc(var(--gs, 1) * 100%), rgba(24, 22, 66, 0.84));
+  --nb6: color-mix(in srgb, rgba(56, 58, 146, 0.25) calc(var(--gs, 1) * 100%), rgba(24, 22, 66, 0.72));
+  --nchip: color-mix(in srgb, rgba(56, 58, 146, 0.25) calc(var(--gs, 1) * 100%), rgba(24, 22, 66, 0.84));
+  --nbd: color-mix(in srgb, rgba(255, 255, 255, 0.4) calc(var(--gs, 1) * 100%), rgba(255, 255, 255, 0.2));
+  --nsh: color-mix(in srgb, rgba(40, 40, 110, 0.28) calc(var(--gs, 1) * 100%), rgba(8, 8, 34, 0.5));
+  --nsa: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--sk-t) 94%, transparent) calc(var(--gs, 1) * 100%),
+    rgba(26, 43, 70, 0.94)
+  );
+  --ink: color-mix(in srgb, #2c286b calc(var(--gs, 1) * 100%), #f2f0fa);
+  --ink2: color-mix(in srgb, #54509c calc(var(--gs, 1) * 100%), #c9cbe6);
+  --soft: color-mix(in srgb, #e8e9f8 calc(var(--gs, 1) * 100%), #c9cbe6);
+  --tsh: color-mix(in srgb, rgba(255, 255, 255, 0.75) calc(var(--gs, 1) * 100%), rgba(10, 20, 50, 0.75));
+  --gts: color-mix(in srgb, rgba(28, 26, 96, 0.85) calc(var(--gs, 1) * 100%), rgba(0, 0, 0, 0));
+  --gts2: color-mix(in srgb, rgba(28, 26, 96, 0.42) calc(var(--gs, 1) * 100%), rgba(0, 0, 0, 0));
+}
+.pg-maze .m,
+.pg-maze .note,
+.quote p,
+.quote span,
+h1,
+h2.s {
+  color: var(--ink);
+}
+#app > .note,
+.tl {
+  color: var(--ink2);
+}
+.top.stk > .tl {
+  text-shadow: 0 1px 8px var(--tsh);
+}
+.glass h1,
+.glass h2,
+.sfc h1,
+.sfc h2,
+.shc h1 {
+  color: var(--text);
+}
+.quote .moon {
+  fill: var(--ink);
+}
+#app > .btn.alt,
+.skp {
+  background: var(--nchip);
+  border: 1px solid var(--nbd);
+  color: var(--text);
+}
+#app > .btn.alt:active,
+.skp:active {
+  background: var(--ngl);
+}
+#app > .btn.alt,
+#nav,
+.back,
+.chip,
+.dd,
+.glass,
+.hb,
+.item,
+.rc,
+.sbar,
+.shc,
+.skp,
+.tile {
+  text-shadow:
+    0 1px 2px var(--gts, transparent),
+    0 0 8px var(--gts2, transparent);
+}
+.quote::after,
+.quote::before {
+  opacity: calc(0.4 + 0.6 * var(--gs, 1));
+}
+.xt {
+  color: color-mix(in srgb, #1f6e48 calc(var(--gs, 1) * 100%), #9ff0bd);
+  text-shadow: none;
+}
+body[data-tx="d"] {
+  --gx: #fff6e2;
+  --gx2: #fff1d6;
+}
+body[data-tx="d"]
+  :is(
+    .tile b,
+    .wcard .wt b,
+    .rc-t b,
+    .dd-h b,
+    .dd.xm .dd-h b,
+    .atx b,
+    .aqc b,
+    .aqf b,
+    .tg b,
+    .vol b,
+    .vol span,
+    .tg span,
+    .pt span,
+    .rc-t span,
+    .dd-h span,
+    .sw span,
+    .sy-h,
+    .chip,
+    .hb,
+    .back,
+    .skp,
+    .btn.alt,
+    .seg button,
+    .seg button.on,
+    .np button,
+    .sd-c.gv,
+    .sc:not(.st):not(.f),
+    .ch,
+    .wk button:not(.ok):not(.pr):not(.no),
+    button.sb,
+    .sb.buy.low,
+    .sb.done,
+    .glass.story h2,
+    .glass.story p:not(.sdu),
+    .glass.soc-i h2,
+    p.big,
+    p.sent,
+    .sent,
+    .t:not(.ok):not(.pr):not(.no),
+    #nav button,
+    #nav button.on
+  ) {
+  color: var(--gx);
+}
+body[data-tx="d"]
+  :is(
+    .tile small,
+    .wcard small,
+    .rc-t small,
+    .dd-h small,
+    .atx small,
+    .aqf small,
+    .tg small,
+    .glass p.note,
+    .glass p.wnote,
+    .glass p.aqc
+  ) {
+  color: var(--gx2);
+}
+body[data-tx="d"] :is(.top.stk .back, .top.stk .chip, .top.stk .hb) {
+  color: var(--gx);
+}
+body[data-tx="d"] .t.gh {
+  color: rgba(255, 246, 226, 0.6);
+  border-color: rgba(255, 246, 226, 0.6);
+}
+body[data-tx="d"] .bkn button,
+body[data-tx="d"] .sbi,
+body[data-tx="d"] .sbi small,
+body[data-tx="d"] .shb,
+body[data-tx="d"] .shc h1,
+body[data-tx="d"] .shc small,
+body[data-tx="d"] .shm,
+body[data-tx="d"] .sht .chip,
+body[data-tx="d"]:has(#stg) #aq-rem,
+body[data-tx="d"]:has(#stg) #aq-rem *,
+body[data-tx="d"]:has(#stg) #nav button,
+body[data-tx="d"]:has(#stg) #nav button.on {
+  color: var(--gx);
+}
+body[data-tx="d"] .sbi small,
+body[data-tx="d"] .shc small {
+  color: var(--gx2);
+}
+body[data-tx="d"] .shb svg {
+  color: var(--gx);
+}
+body[data-tx="d"] .bkn button {
+  background: #3d3a85;
+  border-color: rgba(255, 255, 255, 0.75);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(50, 44, 130, 0.38);
+}
+body[data-tx="d"] .bkn button:disabled {
+  opacity: 0.42;
+}
+body[data-tx="d"] .bkn span {
+  color: #3a3670;
+  font-weight: 700;
+}
+body[data-tx="d"] .sbar .btn:not(.low) {
+  color: #fff;
+}
+body[data-tx="d"] .glass.pg-maze :is(p.note, .m, .m b) {
+  color: var(--ink);
+}

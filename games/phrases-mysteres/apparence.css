@@ -1,0 +1,253 @@
+.bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 12px;
+}
+.bank .ch {
+  padding: 7px 12px;
+  font-size: 15px;
+}
+@media (max-height: 700px) {
+  .bank {
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .bank .ch {
+    padding: 5px 10px;
+    font-size: 14px;
+  }
+  .pg-phrase .sent,
+  .sent {
+    line-height: 1.7;
+  }
+}
+.ch {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 8px 14px;
+  font-weight: 700;
+}
+.ch.u {
+  opacity: 0.2;
+  pointer-events: none;
+}
+.bl.sel.no {
+  animation: shk 0.45s;
+}
+.cg {
+  --z: min(38px, calc((min(100vw, 440px) - 110px) / var(--c)));
+  display: grid;
+  grid-template-columns: repeat(var(--c), var(--z));
+  grid-auto-rows: var(--z);
+  gap: 3px;
+  justify-content: center;
+  margin: 12px 0;
+}
+.cg i {
+  display: block;
+}
+.cl {
+  position: relative;
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font:
+    700 calc(var(--z) * 0.55) "Nunito Sans",
+    sans-serif;
+  touch-action: manipulation;
+}
+.cl sup {
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  font-size: calc(var(--z) * 0.26);
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.8;
+}
+.cl:not(.on) {
+  opacity: 0.55;
+}
+.cl.on {
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 2px var(--a);
+  cursor: pointer;
+}
+.cl.cur {
+  background: var(--a);
+  color: var(--b);
+}
+.cl.ok {
+  background: color-mix(in srgb, var(--a) 75%, #fff);
+  color: var(--b);
+}
+.cl.ok:not(.on) {
+  opacity: 0.7;
+}
+.cl.g {
+  background: color-mix(
+    in srgb,
+    rgba(255, 255, 255, 0.6) calc(var(--gs, 1) * 100%),
+    rgba(255, 255, 255, 0.18)
+  );
+  color: color-mix(in srgb, #2b3a86 calc(var(--gs, 1) * 100%), color-mix(in srgb, var(--a) 50%, #fff));
+}
+.cl.g:not(.on) {
+  opacity: 0.8;
+}
+.cc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cc p {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  min-height: 2.7em;
+}
+.cc button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 1.1rem;
+  flex: none;
+  padding: 0;
+}
+.cc .cq {
+  flex: 1;
+  width: auto;
+  height: auto;
+  min-height: 2.7em;
+  border-radius: 14px;
+  background: 0 0;
+  padding: 2px 6px;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  text-align: center;
+  color: inherit;
+}
+.cc .cq i {
+  font-style: normal;
+  opacity: 0.7;
+  margin-left: 6px;
+}
+.cls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 4px;
+  max-height: 300px;
+  overflow: auto;
+}
+.cle {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 9px 12px;
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+.cle b {
+  flex: none;
+  min-width: 2.2em;
+  color: var(--a);
+}
+.cle.on {
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 2px var(--a);
+}
+.cle.ok {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.sd {
+  --z: calc((min(100vw, 440px) - 102px) / 9);
+  display: grid;
+  grid-template-columns: repeat(9, var(--z));
+  grid-auto-rows: var(--z);
+  gap: 2px;
+  justify-content: center;
+  margin: 10px 0 14px;
+  touch-action: manipulation;
+}
+.sd-c {
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: color-mix(in srgb, var(--a) 70%, #fff);
+  font:
+    700 calc(var(--z) * 0.58) "Nunito Sans",
+    sans-serif;
+}
+.sd-c.gv {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.sd-c.rb {
+  margin-right: 3px;
+}
+.sd-c.bb {
+  margin-bottom: 3px;
+}
+.sd-c.rel {
+  background: rgba(255, 255, 255, 0.17);
+}
+.sd-c.gv.rel {
+  background: rgba(255, 255, 255, 0.27);
+}
+.sd-c.same {
+  background: color-mix(in srgb, var(--a) 45%, rgba(255, 255, 255, 0.1));
+}
+.sd-c.bad {
+  color: #ffb4a8;
+}
+.sd-c.sel {
+  background: var(--a);
+  color: var(--b);
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.sd-c.sel.bad {
+  color: #8a2112;
+}
+.np {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.np button {
+  height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.17);
+  font:
+    700 20px "Nunito Sans",
+    sans-serif;
+  padding: 0;
+}
+.np button:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+.bk2 {
+  display: inline-block;
+  width: min(calc(var(--n) * 0.62em), 7em);
+  height: 1em;
+  margin: 0 0.15em;
+  border-bottom: 2px solid var(--a);
+  vertical-align: -0.1em;
+}

@@ -1,0 +1,233 @@
+body[data-tx="d"] #accs {
+  color: var(--gx2);
+}
+@property --ml {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --mr {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--gs, 1);
+  background: linear-gradient(180deg, var(--dk-t) 0, var(--dk-b) 100%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, var(--ml)), rgba(0, 0, 0, var(--mr)));
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, var(--ml)), rgba(0, 0, 0, var(--mr)));
+  transition:
+    --ml 0.32s cubic-bezier(0.37, 0, 0.63, 1),
+    --mr 0.32s cubic-bezier(0.37, 0, 0.63, 1);
+}
+body:has(#nav button.on[data-v="aqua"])::after {
+  --ml: 1;
+  --mr: 0.75;
+}
+body:has(#nav button.on[data-v="games"])::after {
+  --ml: 0.75;
+  --mr: 0;
+}
+body:has(#nav button.on[data-v="soc"])::after {
+  --ml: 0;
+  --mr: 0.75;
+}
+body:has(#nav button.on[data-v="set"])::after {
+  --ml: 0.75;
+  --mr: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after {
+    transition: none;
+  }
+}
+body:has(#nav button.on[data-v="aqua"]) {
+  --nsa: linear-gradient(
+    90deg,
+    color-mix(
+      in srgb,
+      color-mix(in srgb, color-mix(in srgb, var(--dk-t) 100%, var(--sk-t)) 96%, transparent)
+        calc(var(--gs, 1) * 100%),
+      rgba(26, 43, 70, 0.94)
+    ),
+    color-mix(
+      in srgb,
+      color-mix(in srgb, color-mix(in srgb, var(--dk-t) 75%, var(--sk-t)) 96%, transparent)
+        calc(var(--gs, 1) * 100%),
+      rgba(26, 43, 70, 0.94)
+    )
+  );
+}
+body:has(#nav button.on[data-v="games"]) {
+  --nsa: linear-gradient(
+    90deg,
+    color-mix(
+      in srgb,
+      color-mix(in srgb, color-mix(in srgb, var(--dk-t) 75%, var(--sk-t)) 96%, transparent)
+        calc(var(--gs, 1) * 100%),
+      rgba(26, 43, 70, 0.94)
+    ),
+    color-mix(
+      in srgb,
+      color-mix(in srgb, color-mix(in srgb, var(--dk-t) 0%, var(--sk-t)) 96%, transparent)
+        calc(var(--gs, 1) * 100%),
+      rgba(26, 43, 70, 0.94)
+    )
+  );
+}
+body:has(#nav button.on[data-v="soc"]) {
+  --nsa: linear-gradient(
+    90deg,
+    color-mix(
+      in srgb,
+      color-mix(in srgb, color-mix(in srgb, var(--dk-t) 0%, var(--sk-t)) 96%, transparent)
+        calc(var(--gs, 1) * 100%),
+      rgba(26, 43, 70, 0.94)
+    ),
+    color-mix(
+      in srgb,
+      color-mix(in srgb, color-mix(in srgb, var(--dk-t) 75%, var(--sk-t)) 96%, transparent)
+        calc(var(--gs, 1) * 100%),
+      rgba(26, 43, 70, 0.94)
+    )
+  );
+}
+body:has(#nav button.on[data-v="set"]) {
+  --nsa: linear-gradient(
+    90deg,
+    color-mix(
+      in srgb,
+      color-mix(in srgb, color-mix(in srgb, var(--dk-t) 75%, var(--sk-t)) 96%, transparent)
+        calc(var(--gs, 1) * 100%),
+      rgba(26, 43, 70, 0.94)
+    ),
+    color-mix(
+      in srgb,
+      color-mix(in srgb, color-mix(in srgb, var(--dk-t) 100%, var(--sk-t)) 96%, transparent)
+        calc(var(--gs, 1) * 100%),
+      rgba(26, 43, 70, 0.94)
+    )
+  );
+}
+@property --sk-t {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f7e1f2;
+}
+@property --sk-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e6e9ff;
+}
+@property --dk-t {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #d294c6;
+}
+@property --dk-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a1a8e6;
+}
+body {
+  transition:
+    --sk-t 1.4s ease,
+    --sk-b 1.4s ease,
+    --dk-t 1.4s ease,
+    --dk-b 1.4s ease;
+  background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--sk-t) calc(var(--gs, 1) * 100%), #080c20) 0,
+      color-mix(in srgb, color-mix(in srgb, var(--sk-t) 55%, var(--sk-b)) calc(var(--gs, 1) * 100%), #10143c)
+        50%,
+      color-mix(in srgb, color-mix(in srgb, var(--sk-t) 15%, var(--sk-b)) calc(var(--gs, 1) * 100%), #1c1648)
+        85%,
+      color-mix(in srgb, var(--sk-b) calc(var(--gs, 1) * 100%), #2a1c52) 100%
+    )
+    fixed;
+}
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}
+.dd,
+.glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#nav {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.aqm-haze {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.tank[data-dirty="1"] .aqm-haze {
+  background: rgba(120, 140, 70, calc(var(--dt, 0) * 0.2));
+  background: rgba(120, 140, 70, calc(var(--dt, 0) * 0.2));
+}
+.aqnm {
+  text-align: center;
+}
+.aqnp {
+  width: 104px;
+  margin: 4px auto 2px;
+}
+.aqnp svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.aqnm .note {
+  margin: 2px 0 0;
+}
+.aqnm .ci {
+  margin-top: 12px;
+  text-align: center;
+}
+.aqnm .aqnh {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.aqnm .btn {
+  margin-top: 10px;
+}
+.aqnm .lnk {
+  margin: 6px auto 0;
+}
+.sfr .sfc {
+  background: rgba(26, 24, 74, 0.95);
+}
+body.xm .whl b {
+  background: #fbf3f0;
+  color: #b3302a;
+}
+body.xm .whl b.s {
+  background: #c23b34;
+  color: #fff;
+}
+body.xm .rw i.on {
+  background: #1b7a49;
+  color: #fff;
+}
+body.xm .cl.cur,
+body.xm .sd-c.sel {
+  background: #c23b34;
+  color: #fff;
+}
+body.xm .cl.ok,
+body.xm .sc.f {
+  background: #1b7a49;
+  color: #fff;
+}
+body.xm :is(.whl b, .rw i, .cl, .sc, .sd-c) {
+  text-shadow: none;
+}

@@ -1,0 +1,25 @@
+const NLS = {
+  mots: 99,
+  croises: 49,
+  memo: 30,
+  caches: 167,
+  phrase: 40,
+  maze: 50,
+  match3: 120,
+  demenage: 11,
+  quiz: 1,
+  cherche: 35,
+  tournade: 40,
+  sudoku: 80,
+  ana: 50,
+  cuisine: 30,
+  blocs: 40,
+  flow: 75,
+  g2048: 50,
+  tetris: 66,
+  brick: 50,
+  planetes: 60,
+};
+const INF1 = { nono: 1, brick: 1, mots: 1, ana: 1, caches: 1, croises: 1, phrase: 1, flow: 1 };
+const nl = (e) =>
+  ("sudoku" === e && sdMo()) || INF1[e] ? 1e9 : "caches" === e && caOn() ? CANL : NLS[e] || 8;

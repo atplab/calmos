@@ -1,1 +1,0 @@
-const BBN = 40;

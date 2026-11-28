@@ -1,0 +1,281 @@
+.alb {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.albi {
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+  font: inherit;
+}
+.albi img {
+  width: 100%;
+  aspect-ratio: 1000/1300;
+  object-fit: cover;
+  border-radius: 9px;
+  display: block;
+}
+.albi span {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+.albv {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 14, 32, 0.93);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  color: #fff;
+}
+.albv img {
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+.albv .chrow {
+  display: flex;
+  gap: 10px;
+}
+.albc {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(135deg, rgba(255, 214, 150, 0.2), rgba(160, 120, 255, 0.2));
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.albs {
+  position: relative;
+  width: 104px;
+  height: 116px;
+  flex: none;
+}
+.alph {
+  position: absolute;
+  left: calc(50% - 34px);
+  top: 8px;
+  width: 68px;
+  padding: 4px 4px 14px;
+  background: #fffdf6;
+  border-radius: 3px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transform: translateX(var(--x)) rotate(var(--r));
+}
+.alph img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1000/1300;
+  object-fit: cover;
+}
+.alph.e::after {
+  content: "";
+  display: block;
+  aspect-ratio: 1000/1300;
+  background: rgba(120, 130, 170, 0.28);
+}
+.albt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.albt small {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+  font-size: 0.7rem;
+}
+.albt b {
+  font-size: 1.2rem;
+}
+.albp {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+.albp u {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ffd27a, #ff8fb8);
+  text-decoration: none;
+}
+.albt em {
+  font-style: normal;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+.albg {
+  font-size: 1.8rem;
+  opacity: 0.7;
+}
+#nav {
+  transition:
+    transform 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.35s ease;
+}
+body.g #nav {
+  transform: translateX(-50%) translateY(calc(100% + 30px));
+  opacity: 0;
+  pointer-events: none;
+}
+body.g #app {
+  padding-bottom: 28px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #nav {
+    transition: none;
+  }
+}
+header.top:has(> .chip[title="Bulles"]) {
+  margin-top: -12px;
+  margin-bottom: 28px;
+}
+.hmb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 100%;
+  width: auto;
+  margin: 16px auto 0;
+  padding: 0;
+  border: 0;
+  background: 0 0;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.hmi {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1c2, #ffc35e 70%, #f0a03c);
+  color: #3b2a10;
+  box-shadow:
+    0 0 0 6px rgba(255, 214, 150, 0.16),
+    0 8px 22px rgba(255, 170, 70, 0.35);
+  transition: transform 0.2s ease;
+}
+.hmb:active .hmi {
+  transform: scale(0.92);
+}
+.hmi svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nxb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 12px 12px 22px;
+  border-radius: 22px;
+  border: 0;
+  background: linear-gradient(135deg, #9a91f0, #5b57c9);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow:
+    0 8px 22px rgba(90, 80, 200, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.nxi {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+}
+.nxi svg,
+.pkb svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pkb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 18px;
+  border-radius: 22px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.nxb:active,
+.pkb:active {
+  transform: scale(0.98);
+}
+.seadeco {
+  display: none;
+}
+body.seabg .seadeco {
+  display: block;
+  position: fixed;
+  z-index: 0;
+}
+body:has(.m3) .seadeco {
+  display: none !important;
+}
+body:has(.pg-tetris) .top.stk {
+  margin-bottom: 0;
+  padding-bottom: 4px;
+}
+.play.pg-tetris {
+  padding-top: 0;
+}
+.m3::before {
+  display: none !important;
+}

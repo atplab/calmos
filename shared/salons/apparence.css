@@ -1,0 +1,209 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+.card {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 16px;
+  font-size: 28px;
+  background: linear-gradient(160deg, #7a72d2, #4c54a2);
+}
+.card.open {
+  background: rgba(255, 255, 255, 0.88);
+}
+.m {
+  min-height: 24px;
+  margin: 0;
+  color: var(--soft);
+  text-align: center;
+}
+.big {
+  font:
+    400 24px/1.4 Fraunces,
+    Georgia,
+    serif;
+  margin: 8px 0 20px;
+}
+.lvg {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+.lv {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  font:
+    700 17px "Nunito Sans",
+    sans-serif;
+  color: var(--text);
+  padding: 0;
+}
+.lv.d {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--a) 65%, #fff), var(--a));
+  color: color-mix(in srgb, var(--b) 55%, #0a0c26);
+  border-color: transparent;
+}
+.lv.nx {
+  border: 2px solid var(--a);
+  background: color-mix(in srgb, var(--a) 24%, rgba(255, 255, 255, 0.06));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--a) 55%, transparent);
+}
+.lv.far {
+  background: rgba(8, 10, 30, 0.5);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.5);
+}
+.lv {
+  position: relative;
+}
+.lv.sk {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px dashed color-mix(in srgb, var(--a) 75%, #fff);
+}
+.lv.sk::after {
+  content: "↷";
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+.skw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 4px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.82);
+}
+.skw div {
+  display: flex;
+  gap: 10px;
+}
+.skp {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  color: inherit;
+}
+.dd.xm {
+  --a: #d9453d;
+  --b: #1f8a52;
+  border-color: rgba(255, 255, 255, 0.3);
+  background-color: color-mix(in srgb, #1f8a52 16%, rgba(255, 255, 255, 0.05));
+}
+.dd.xm .dd-h {
+  background: linear-gradient(100deg, rgba(217, 69, 61, 0.42), rgba(31, 138, 82, 0.42));
+}
+.dd.xm .dd-h b {
+  color: #fff4e2;
+}
+.dd.xm .lv:nth-child(odd) {
+  --a: #e0524a;
+}
+.dd.xm .lv:nth-child(2n) {
+  --a: #2fa266;
+}
+.dd.xm .lv.d {
+  background: linear-gradient(160deg, var(--a), color-mix(in srgb, var(--a) 62%, #000));
+  color: #fff;
+}
+.dd.xm .lv.far {
+  border-color: color-mix(in srgb, var(--a) 55%, transparent);
+  color: rgba(255, 255, 255, 0.78);
+}
+.dd.xm .lv.nx {
+  background: color-mix(in srgb, var(--a) 32%, rgba(255, 255, 255, 0.06));
+}
+.xt {
+  color: #9ff0bd;
+  font-weight: 700;
+}
+.skp.y {
+  background: rgba(255, 255, 255, 0.2);
+}
+.skp:active {
+  background: rgba(255, 255, 255, 0.28);
+}
+.opts .rc {
+  margin-bottom: 0;
+}
+#nav {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  width: min(404px, calc(100% - 28px));
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 28px;
+}
+#nav[hidden] {
+  display: none;
+}
+#nav button {
+  flex: 1;
+  background: 0 0;
+  border: 0;
+  border-radius: 20px;
+  padding: 8px 0 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--soft);
+}
+#nav button {
+  position: relative;
+}
+#nav button.on {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.ndot {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 7px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffb86b;
+  box-shadow: 0 0 0 2px #4a4f9e;
+  animation: ndp 1.8s ease-in-out infinite alternate;
+}
+@keyframes ndp {
+  from {
+    transform: scale(0.8);
+  }
+  to {
+    transform: scale(1.15);
+  }
+}
+#nav svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.list {
+  display: grid;
+  gap: 12px;
+}

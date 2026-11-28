@@ -1,0 +1,306 @@
+#app.hsw .dd.open .lvg > * {
+  animation: none;
+}
+@keyframes lvI {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.dd.open .lvg > :first-child {
+  animation-delay: 22ms;
+}
+.dd.open .lvg > :nth-child(2) {
+  animation-delay: 44ms;
+}
+.dd.open .lvg > :nth-child(3) {
+  animation-delay: 66ms;
+}
+.dd.open .lvg > :nth-child(4) {
+  animation-delay: 88ms;
+}
+.dd.open .lvg > :nth-child(5) {
+  animation-delay: 110ms;
+}
+.dd.open .lvg > :nth-child(6) {
+  animation-delay: 132ms;
+}
+.dd.open .lvg > :nth-child(7) {
+  animation-delay: 154ms;
+}
+.dd.open .lvg > :nth-child(8) {
+  animation-delay: 176ms;
+}
+.dd.open .lvg > :nth-child(9) {
+  animation-delay: 198ms;
+}
+.dd.open .lvg > :nth-child(10) {
+  animation-delay: 220ms;
+}
+.dd.open .lvg > :nth-child(11) {
+  animation-delay: 242ms;
+}
+.dd.open .lvg > :nth-child(12) {
+  animation-delay: 264ms;
+}
+.dd.open .lvg > :nth-child(13) {
+  animation-delay: 286ms;
+}
+.dd.open .lvg > :nth-child(14) {
+  animation-delay: 308ms;
+}
+.dd.open .lvg > :nth-child(15) {
+  animation-delay: 330ms;
+}
+.dd.open .lvg > :nth-child(16) {
+  animation-delay: 352ms;
+}
+.dd.open .lvg > :nth-child(17) {
+  animation-delay: 374ms;
+}
+.dd.open .lvg > :nth-child(18) {
+  animation-delay: 396ms;
+}
+.dd.open .lvg > :nth-child(19) {
+  animation-delay: 418ms;
+}
+.dd.open .lvg > :nth-child(20) {
+  animation-delay: 440ms;
+}
+.dd.open .lvg > :nth-child(21) {
+  animation-delay: 462ms;
+}
+.dd.open .lvg > :nth-child(22) {
+  animation-delay: 484ms;
+}
+.dd.open .lvg > :nth-child(23) {
+  animation-delay: 506ms;
+}
+.dd.open .lvg > :nth-child(24) {
+  animation-delay: 528ms;
+}
+.dd.open .lvg > :nth-child(n + 25) {
+  animation-delay: 0.55s;
+}
+.gsv {
+  width: 1.05em;
+  height: 1.05em;
+  display: block;
+}
+.btn .gsv,
+.fvc .gsv {
+  display: inline-block;
+  vertical-align: -0.17em;
+}
+.rc-ic .gsv {
+  width: 26px;
+  height: 26px;
+}
+.rc.xl .rc-ic .gsv {
+  width: 34px;
+  height: 34px;
+}
+.story i .gsv,
+.tile i .gsv {
+  width: 24px;
+  height: 24px;
+}
+.sc.ce {
+  background: 0 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+.sc.fl {
+  animation: caF 0.6s cubic-bezier(0.3, 0.8, 0.3, 1) both;
+}
+@keyframes caF {
+  from {
+    transform: translateY(calc(var(--k) * -110%));
+    opacity: 0.7;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.sc.ca.f {
+  animation: caP 0.5s ease both;
+}
+@keyframes caP {
+  50% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+.cah {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.cat {
+  flex: 1;
+  text-align: center;
+  padding: 6px 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.cat small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.75;
+}
+.cat b {
+  font-size: 18px;
+}
+.cab {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  margin: 0 0 10px;
+  overflow: hidden;
+}
+.cab i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--a), #fff);
+  transition: width 0.15s linear;
+}
+.rc.rcx > .dd {
+  flex: 0 0 100%;
+  margin-top: 12px;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 0;
+  background: 0 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
+  box-shadow: none;
+}
+.rc.rcx > .dd .dd-h {
+  padding: 12px 2px 0;
+  color: inherit;
+}
+.rc.rcx > .dd.open .dd-i {
+  margin-top: 12px;
+  border-radius: 16px;
+  background: rgba(10, 12, 34, 0.26);
+}
+.chx {
+  --z: min(44px, calc((min(100vw, 440px) - 110px) / var(--n)));
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--z));
+  gap: 4px;
+  height: 28px;
+  width: calc(var(--n) * var(--z) + (var(--n) - 1) * 4px);
+  max-width: 100%;
+  margin: 12px auto 0;
+  border-bottom: 2px dashed rgba(255, 255, 255, 0.5);
+}
+.chx i {
+  border-radius: 10px 10px 0 0;
+}
+.chx i.h {
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0));
+}
+.chx + .sg {
+  margin-top: 6px;
+}
+#app > .story,
+#nav button.on,
+#nav button.on svg,
+.btn,
+.chg,
+.dd .lvg > *,
+.dd.open .lvg > *,
+.hsw .chg,
+.item,
+.opts > *,
+.opts > .dd,
+.opts > .rc,
+.rc,
+.rc::before,
+.tile,
+.tile::before,
+.tile:hover::before {
+  animation: none !important;
+}
+#nav button,
+#nav button svg,
+.btn,
+.chip,
+.dd,
+.dd-h,
+.dd-h svg,
+.dd-l,
+.dd.open .dd-l,
+.hb,
+.item,
+.rc,
+.tile {
+  transition: none !important;
+}
+.gdet summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gdet summary::-webkit-details-marker {
+  display: none;
+}
+.gdet summary i {
+  margin: 0;
+  flex: none;
+}
+.gdet summary h2 {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.gdet .gdc {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin: -4px 4px 0 0;
+  opacity: 0.8;
+}
+.gdet[open] .gdc {
+  transform: rotate(-135deg);
+  margin: 4px 4px 0 0;
+}
+.gdet > p {
+  margin: 14px 0 0;
+}
+.lvg .lv:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.unmd .rcx-t small {
+  display: block;
+  margin-bottom: 8px;
+  opacity: 0.8;
+}
+.unseg {
+  display: flex;
+  flex-wrap: wrap;
+}
+.unseg button {
+  flex: 1 1 auto;
+  min-width: 0;
+}

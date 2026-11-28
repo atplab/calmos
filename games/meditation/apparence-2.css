@@ -1,0 +1,283 @@
+.znop {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.znop .rc {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 11px 12px 14px;
+  border-radius: 22px 6px 22px 6px;
+  min-width: 0;
+}
+.znop .rc::before {
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+}
+.znop .rc::after {
+  font-size: 70px;
+  bottom: -18px;
+  right: -4px;
+}
+.znop .rc-ic {
+  width: 36px;
+  height: 36px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--a) 25%, transparent);
+}
+.znop .rc-ic .gsv {
+  width: 20px;
+  height: 20px;
+}
+.znop .rc-t {
+  width: 100%;
+  flex: 1;
+}
+.znop .rc-t small {
+  font-size: 11.5px;
+}
+.znop .rc-t b {
+  font-size: 1rem;
+  line-height: 1.15;
+}
+.znop .rc-t span {
+  font-size: 12px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 2px;
+}
+.znop .rc-go {
+  align-self: stretch;
+  justify-content: center;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.znop .rc-go svg {
+  width: 15px;
+  height: 15px;
+}
+.znpr {
+  padding: 14px 14px 16px;
+}
+.znpr .zr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.znpr .zr > b,
+.znpr .zh {
+  flex: 0 0 62px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.znpr .zh {
+  display: block;
+  margin: 2px 0 6px;
+}
+.znpr .zr .seg {
+  flex: 1;
+  margin: 0;
+  padding: 3px;
+  min-width: 0;
+}
+.znpr .zr .seg button {
+  padding: 7px 2px;
+  font-size: 12.5px;
+  min-height: 0;
+  min-width: 0;
+}
+.znam2 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.znam2 button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 2px 6px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  font:
+    600 10.5px/1.1 Inter,
+    system-ui,
+    sans-serif;
+  min-width: 0;
+  cursor: pointer;
+}
+.znam2 button i {
+  font-style: normal;
+  font-size: 19px;
+  line-height: 1;
+}
+.znam2 span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.znam2 .on {
+  background: rgba(122, 184, 216, 0.45);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+}
+.znpr .tg.zt {
+  padding: 6px 0;
+  margin: 2px 0 8px;
+  min-height: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 12px;
+}
+.znpr .tg.zt small {
+  display: block;
+  font-size: 11.5px;
+}
+.zndl2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px 9px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0 0 4px;
+}
+.zndl2 > span {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.zndl2 small {
+  display: block;
+  opacity: 0.8;
+  font-size: 11px;
+}
+.zndl2 button {
+  flex: none;
+  padding: 8px 12px;
+  font:
+    700 12.5px/1 Inter,
+    system-ui,
+    sans-serif;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(180deg, #6f8ff0, #4a5fc8);
+  color: #fff;
+  cursor: pointer;
+}
+.zndl2.ok button {
+  background: rgba(255, 255, 255, 0.2);
+  color: inherit;
+}
+.znpr .zmini {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+}
+.znpr .zmini:empty {
+  display: none;
+}
+.znpr .zr select {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(20, 26, 60, 0.9);
+  color: #fff;
+  font:
+    13px Inter,
+    system-ui,
+    sans-serif;
+}
+.zplay {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #6f8ff0, #4a5fc8);
+  color: #fff;
+  cursor: pointer;
+}
+.zplay svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.zmore {
+  font-size: 12px;
+  margin: 0 0 4px;
+}
+.zmore summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.zmore ol {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  line-height: 1.45;
+}
+.zmore a {
+  color: inherit;
+  font-weight: 700;
+}
+.znpr .btn[data-a="znGo"] {
+  margin-top: 10px;
+}
+.znpr .zr > b .ztts {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  vertical-align: 2px;
+  letter-spacing: 0.04em;
+}
+.hvs {
+  padding: 12px 14px;
+}
+.hvs .tg {
+  margin: 0;
+  padding: 4px 0;
+}
+.hvs .zndl2 {
+  margin: 0;
+}
+.hvs .hvdx {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  opacity: 0.8;
+}
+.hvs .zmini:empty {
+  display: none;
+}
+.hvs .zmini {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+}
+.hvs .tg > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+.hvs .tg small {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  opacity: 0.85;
+}

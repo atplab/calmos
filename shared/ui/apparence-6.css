@@ -1,0 +1,497 @@
+.tc2 > i,
+.tc2 > .tha {
+  display: none !important;
+}
+.tc2 .gpt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.13;
+  z-index: -1;
+  pointer-events: none;
+}
+.tc2 .gsh {
+  position: absolute;
+  inset: auto 0 0;
+  height: 50%;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.5));
+  z-index: -1;
+  pointer-events: none;
+}
+.tc2 .gmd {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(
+      circle at 34% 28%,
+      rgba(255, 255, 255, 0.55),
+      rgba(255, 255, 255, 0.1) 55%,
+      transparent 72%
+    ),
+    color-mix(in srgb, var(--b) 75%, #000 12%);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.4),
+    0 0 0 7px color-mix(in srgb, var(--a) 35%, transparent),
+    0 12px 22px rgba(0, 0, 0, 0.38),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.28);
+  transition: transform 0.35s cubic-bezier(0.3, 0.8, 0.3, 1.4);
+}
+.tc2:active .gmd {
+  transform: translate(-50%, -52%) scale(1.06) rotate(-4deg);
+}
+.tc2 .gmd svg {
+  width: 62px;
+  height: 62px;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+}
+.gpt .lw,
+.gmd .lw {
+  fill: #fff;
+}
+.gpt .lw5,
+.gmd .lw5 {
+  fill: rgba(255, 255, 255, 0.55);
+}
+.gpt .ld,
+.gmd .ld {
+  fill: var(--b);
+}
+.gpt .lgd,
+.gmd .lgd {
+  fill: #ffd86b;
+}
+.gpt .lsw,
+.gmd .lsw {
+  stroke: #fff;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gpt .lgs,
+.gmd .lgs {
+  stroke: #ffd86b;
+  fill: none;
+}
+.gpt .ltx,
+.gmd .ltx {
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-weight: 900;
+}
+.tc2 b {
+  font:
+    800 15.5px/1.15 "Fraunces",
+    "Nunito Sans",
+    serif !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.tc2 b .mp {
+  width: 15px;
+  height: 15px;
+  fill: #fff;
+  opacity: 0.9;
+  flex: none;
+}
+.tc2 .tg {
+  text-decoration: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.82;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tc2 small:empty {
+  display: none;
+}
+.tc2 small {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffe9a8;
+}
+.tw:has(.tc2) .fv,
+.tw:has(.tc2) .ghq {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.25) !important;
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  display: grid;
+  place-items: center;
+}
+.tw:has(.tc2) .fv {
+  top: 9px !important;
+  right: 9px !important;
+}
+.tw:has(.tc2) .ghq {
+  top: 43px !important;
+  right: 9px !important;
+  bottom: auto !important;
+  left: auto !important;
+}
+.tw:has(.tc2) .fv svg,
+.tw:has(.tc2) .ghq svg {
+  width: 15px;
+  height: 15px;
+}
+.tile.tc2 {
+  aspect-ratio: 4/5.15 !important;
+}
+.tc2 .gmd {
+  top: 37% !important;
+  width: 84px !important;
+  height: 84px !important;
+}
+.tc2 .gmd svg {
+  width: 56px !important;
+  height: 56px !important;
+}
+.tc2 b,
+.tc2 small,
+.tc2 .tg {
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: none !important;
+}
+.tc2 b::before,
+.tc2 b::after,
+.tc2 small::before,
+.tc2 small::after {
+  display: none !important;
+}
+.tile.tc3.pt-mots {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1.5px, transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(rgba(255, 255, 255, 0.13) 1.5px, transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-croises {
+  background:
+    conic-gradient(rgba(0, 0, 0, 0.2) 25%, transparent 0 50%, rgba(0, 0, 0, 0.2) 0 75%, transparent 0) 0
+      0/34px 34px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-caches {
+  background:
+    repeating-linear-gradient(-35deg, rgba(255, 255, 255, 0.1) 0 10px, transparent 10px 24px),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-phrase {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.22) 2px, transparent 2.5px) 0 0/16px 16px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-ana {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1.5px, transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(rgba(255, 255, 255, 0.13) 1.5px, transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-quiz {
+  background:
+    repeating-conic-gradient(from 0deg at 80% 15%, rgba(255, 255, 255, 0.1) 0 8deg, transparent 8deg 22deg),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-wordle {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1.5px, transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(rgba(255, 255, 255, 0.13) 1.5px, transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-medit {
+  background:
+    radial-gradient(120% 40% at 50% 110%, rgba(255, 255, 255, 0.18) 40%, transparent 41%),
+    radial-gradient(120% 40% at 30% 130%, rgba(255, 255, 255, 0.12) 50%, transparent 51%),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-tournade {
+  background:
+    repeating-linear-gradient(-35deg, rgba(255, 255, 255, 0.1) 0 10px, transparent 10px 24px),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-colorie {
+  background:
+    radial-gradient(circle at 20% 25%, #ff7aa8aa 0 9px, transparent 10px),
+    radial-gradient(circle at 78% 20%, #ffd86baa 0 12px, transparent 13px),
+    radial-gradient(circle at 65% 70%, #7fd8ffaa 0 10px, transparent 11px),
+    radial-gradient(circle at 25% 75%, #9fe0b4aa 0 7px, transparent 8px),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-cherche {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.22) 2px, transparent 2.5px) 0 0/16px 16px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-demenage {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 50%, transparent 50%) 0 0/28px 28px,
+    linear-gradient(rgba(255, 255, 255, 0.14) 50%, transparent 50%) 0 0/28px 28px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-match3 {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.7) 1px, transparent 1.5px) 0 0/27px 31px,
+    radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.5px) 13px 15px/37px 29px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-peche {
+  background:
+    radial-gradient(120% 40% at 50% 110%, rgba(255, 255, 255, 0.18) 40%, transparent 41%),
+    radial-gradient(120% 40% at 30% 130%, rgba(255, 255, 255, 0.12) 50%, transparent 51%),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-planetes {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.7) 1px, transparent 1.5px) 0 0/27px 31px,
+    radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.5px) 13px 15px/37px 29px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-sudoku {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.28) 2.5px, transparent 2.5px) 0 0/60px 60px,
+    linear-gradient(rgba(255, 255, 255, 0.28) 2.5px, transparent 2.5px) 0 0/60px 60px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px) 0 0/20px 20px,
+    linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px) 0 0/20px 20px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-memo {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.22) 2px, transparent 2.5px) 0 0/16px 16px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-flow {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.22) 2px, transparent 2.5px) 0 0/16px 16px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-maze {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 3px, transparent 3px 20px),
+    repeating-linear-gradient(0deg, transparent 0 17px, rgba(255, 255, 255, 0.16) 17px 20px),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-g2048 {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1.5px, transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(rgba(255, 255, 255, 0.13) 1.5px, transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-demineur {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1.5px, transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(rgba(255, 255, 255, 0.13) 1.5px, transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-blocs {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.18) 0 0) 10% 100%/22% 22% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.12) 0 0) 34% 100%/22% 22% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.18) 0 0) 34% 76%/22% 22% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.1) 0 0) 82% 100%/22% 22% no-repeat,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-solitaire {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.16), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 5px),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-scrabble {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1.5px, transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(rgba(255, 255, 255, 0.13) 1.5px, transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-chess {
+  background:
+    conic-gradient(rgba(0, 0, 0, 0.2) 25%, transparent 0 50%, rgba(0, 0, 0, 0.2) 0 75%, transparent 0) 0
+      0/34px 34px,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-hoho {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.16), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 5px),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-carcache {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.16), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 5px),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-galac {
+  background:
+    radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.25) 0 6px, transparent 7px),
+    radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.2) 0 10px, transparent 11px),
+    radial-gradient(circle at 85% 75%, rgba(255, 255, 255, 0.18) 0 4px, transparent 5px),
+    radial-gradient(circle at 40% 45%, rgba(255, 255, 255, 0.12) 0 14px, transparent 15px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.15), transparent 40%),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-tetris {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.18) 0 0) 10% 100%/22% 22% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.12) 0 0) 34% 100%/22% 22% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.18) 0 0) 34% 76%/22% 22% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.1) 0 0) 82% 100%/22% 22% no-repeat,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-brick {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.18) 0 0) 10% 100%/22% 22% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.12) 0 0) 34% 100%/22% 22% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.18) 0 0) 34% 76%/22% 22% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.1) 0 0) 82% 100%/22% 22% no-repeat,
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}
+.tile.tc3.pt-airhockey {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 26%, rgba(255, 255, 255, 0.25) 26.5%, transparent 28%),
+    linear-gradient(
+      90deg,
+      transparent 49%,
+      rgba(255, 255, 255, 0.25) 49%,
+      rgba(255, 255, 255, 0.25) 51%,
+      transparent 51%
+    ),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--a) 92%, #fff 8%),
+      color-mix(in srgb, var(--b) 88%, #000 12%)
+    ) !important;
+}

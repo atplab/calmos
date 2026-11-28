@@ -1,0 +1,619 @@
+const SOA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const SOR = /^[A-HJKMNP-Z2-9]{8}$/;
+const SOK = /^[A-Za-z0-9_-]{1,128}$/;
+const SG = 5;
+const SMAX = 30;
+const SCAP = 5e4;
+const SO = {
+  pf: "",
+  st: "off",
+  col: null,
+  uid: "",
+  unsub: null,
+  t10: null,
+  got: !1,
+  can: !0,
+  P: {},
+  R: null,
+  rec: {},
+  gt: +st.get("soc:gt", 0) || 0,
+  cf: "",
+  cft: null,
+  rm: "",
+  rmt: null,
+  in: "",
+  nm: null,
+  m: "",
+  merr: !1,
+  ms: "",
+  mse: !1,
+  busy: !1,
+  again: !1,
+  pt: null,
+  want: !1,
+  h: "",
+  rk: "",
+  we: !1,
+  tries: 0,
+};
+function socDay() {
+  return new Date().toLocaleDateString("sv");
+}
+const socOn = () => {
+  const e = $("#nav>.on");
+  return !!e && "soc" === e.dataset.v;
+};
+const socDev = () => {
+  let e = st.get("sync:dev", "");
+  return (e || ((e = Math.random().toString(36).slice(2, 10)), st.set("sync:dev", e)), e);
+};
+const socNew = () => {
+  const e = new Uint32Array(8);
+  return (
+    window.crypto && crypto.getRandomValues
+      ? crypto.getRandomValues(e)
+      : e.forEach((t, a) => {
+          e[a] = Math.floor(4294967296 * Math.random());
+        }),
+    Array.from(e, (e) => SOA[e % 31]).join("")
+  );
+};
+const socNorm = (e) =>
+  String(e || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+const socFmt = (e) => (e ? e.slice(0, 4) + "-" + e.slice(4) : "");
+function socMerge(e, t) {
+  const a = { code: "", name: "", nt: -1, fr: {}, s: {}, d: {}, sg: {}, cg: {}, cf: {}, av: null };
+  return (
+    [e, t].forEach((e) => {
+      if (!e || "object" != typeof e) return;
+      if (
+        (!a.code && "string" == typeof e.code && SOR.test(e.code) && (a.code = e.code),
+        e.g && "object" == typeof e.g && (+e.g.t || 0) >= ((a.g && a.g.t) || 0))
+      ) {
+        const t = (e) => Math.max(0, Math.floor(+e) || 0);
+        a.g = {
+          p: Math.min(SMX, t(e.g.p)),
+          n: Math.min(999, t(e.g.n)),
+          f: Math.min(99, t(e.g.f)),
+          t: +e.g.t || 0,
+        };
+      }
+      if (e.q && "object" == typeof e.q && WATER.some((t) => t.id === e.q.w)) {
+        const t = (Array.isArray(e.q.f) ? e.q.f : [])
+            .filter((e) => Array.isArray(e) && FISH.some((t) => t.id === e[0]))
+            .slice(0, 40)
+            .map((e) => [e[0], aqClN(e[1])]),
+          s = (Array.isArray(e.q.d) ? e.q.d : []).filter((e) => DECO.some((t) => t.id === e)).slice(0, 60),
+          n = {},
+          o = (e) => Math.max(0, Math.min(100, +e || 0));
+        (e.q.p &&
+          "object" == typeof e.q.p &&
+          s.forEach((t) => {
+            const a = e.q.p[t];
+            Array.isArray(a) && a.length >= 2 && (n[t] = [o(a[0]), o(a[1])]);
+          }),
+          (a.q = { f: t, d: s, p: n, w: e.q.w }));
+      }
+      if (e.w && "object" == typeof e.w && /^\d{4}-\d{2}-\d{2}$/.test(e.w.d) && (!a.w || e.w.d >= a.w.d)) {
+        const t = (Array.isArray(e.w.p) ? e.w.p : []).filter((e) => /^[012]{5}$/.test(e)).slice(0, 6);
+        a.w = { d: e.w.d, r: 1 === e.w.r || 2 === e.w.r ? e.w.r : 0, n: t.length, p: t };
+      }
+      const t = "string" == typeof e.name ? e.name.replace(/\s+/g, " ").trim().slice(0, 20) : "",
+        s = +e.nt || 0;
+      if (
+        (t && s > a.nt && ((a.name = t), (a.nt = s)),
+        e.fr &&
+          "object" == typeof e.fr &&
+          Object.entries(e.fr).forEach(([e, t]) => {
+            if (!(t = +t || 0) || !SOK.test(e)) return;
+            const s = a.fr[e];
+            (void 0 === s || Math.abs(t) > Math.abs(s)) && (a.fr[e] = t);
+          }),
+        e.d &&
+          "object" == typeof e.d &&
+          Object.entries(e.d).forEach(([e, t]) => {
+            SOK.test(e) && /^\d{4}-\d{2}-\d{2}$/.test(t) && t > (a.d[e] || "") && (a.d[e] = t);
+          }),
+        e.sg &&
+          "object" == typeof e.sg &&
+          Object.entries(e.sg).forEach(([e, t]) => {
+            SOK.test(e) &&
+              Array.isArray(t) &&
+              "string" == typeof t[0] &&
+              /^[a-z0-9]{1,16}$/.test(t[0]) &&
+              (+t[2] || 0) > ((a.sg[e] && a.sg[e][2]) || 0) &&
+              (a.sg[e] = [t[0], Math.max(0, Math.min(9999, Math.floor(+t[1]) || 0)), +t[2] || 0]);
+          }),
+        e.cg &&
+          "object" == typeof e.cg &&
+          Object.entries(e.cg).forEach(([e, t]) => {
+            SOK.test(e) && (t = +t || 0) > (a.cg[e] || 0) && (a.cg[e] = t);
+          }),
+        e.cf &&
+          "object" == typeof e.cf &&
+          Object.entries(e.cf).forEach(([e, t]) => {
+            SOK.test(e) && (t = +t || 0) && Math.abs(t) > Math.abs(a.cf[e] || 0) && (a.cf[e] = t);
+          }),
+        e.un &&
+          "object" == typeof e.un &&
+          "string" == typeof e.un.g &&
+          ("" === e.un.g || /^[A-Za-z0-9_-]{3,600}_u$/.test(e.un.g)) &&
+          (+e.un.t || 0) > ((a.un && a.un.t) || 0) &&
+          (a.un = { g: e.un.g, t: +e.un.t || 0 }),
+        e.ah &&
+          "object" == typeof e.ah &&
+          "string" == typeof e.ah.g &&
+          /^[a-z0-9]{0,20}$/.test(e.ah.g) &&
+          ("" === e.ah.w || SOK.test(e.ah.w)) &&
+          (+e.ah.t || 0) > ((a.ah && a.ah.t) || 0) &&
+          (a.ah = { g: e.ah.g, w: e.ah.w, t: +e.ah.t || 0 }),
+        e.fv &&
+          "object" == typeof e.fv &&
+          Array.isArray(e.fv.l) &&
+          (+e.fv.t || 0) > ((a.fv && a.fv.t) || 0) &&
+          (a.fv = {
+            l: e.fv.l.filter((e) => "string" == typeof e && /^[a-z0-9]{1,16}$/.test(e)).slice(0, 12),
+            t: +e.fv.t || 0,
+          }),
+        e.hs && "object" == typeof e.hs && (+e.hs.t || 0) > ((a.hs && a.hs.t) || 0))
+      ) {
+        const t = {},
+          s = {};
+        for (const a of ["g2048", "tetris", "pc", "po", "pu", "bl", "gf", "so", "zr", "zb", "zg", "zc"]) {
+          if (e.hs.k && "object" == typeof e.hs.k) {
+            const s = Math.floor(+e.hs.k[a]);
+            s > 0 && (t[a] = Math.min(1e7, s));
+          }
+          const n =
+            e.hs.m && Array.isArray(e.hs.m[a])
+              ? e.hs.m[a]
+                  .map((e) => Math.min(1e7, Math.floor(+e) || 0))
+                  .filter((e) => e > 0)
+                  .slice(0, 30)
+              : [];
+          n.length && (s[a] = n);
+        }
+        a.hs = { v: "p" === e.hs.v || "f" === e.hs.v ? e.hs.v : "", t: +e.hs.t || 0, k: t, m: s };
+      }
+      if (e.av && "object" == typeof e.av) {
+        const t = +e.av.t || 0,
+          s = e.av.k,
+          n = e.av.v;
+        t > (a.av ? a.av.t : -1) &&
+          (("e" === s && SOAV.includes(n)) ||
+          ("p" === s &&
+            "string" == typeof n &&
+            /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,14000}$/.test(n)) ||
+          ("f" === s && "string" == typeof n && /^[a-z0-9]{1,16}$/.test(n))
+            ? (a.av = { k: s, v: n, t: t })
+            : s || (a.av = { k: "", v: "", t: t }));
+      }
+      e.s &&
+        "object" == typeof e.s &&
+        Object.entries(e.s).forEach(([e, t]) => {
+          if (!t || "object" != typeof t || !SOK.test(e)) return;
+          const s = a.s[e] || (a.s[e] = {});
+          Object.entries(t).forEach(([e, t]) => {
+            (t = Math.min(SCAP, Math.max(0, Math.floor(+t) || 0))) &&
+              SOK.test(e) &&
+              (s[e] = Math.max(s[e] || 0, t));
+          });
+        });
+    }),
+    a.nt < 0 && (a.nt = 0),
+    a
+  );
+}
+const socKey = (e) =>
+  JSON.stringify([
+    e.code,
+    e.name,
+    e.nt,
+    e.g && [e.g.p, e.g.n, e.g.f],
+    e.w,
+    e.q,
+    e.av,
+    e.fv && e.fv.l,
+    e.hs ? [e.hs.v, Object.entries(e.hs.k).sort(), Object.entries(e.hs.m || {}).sort()] : 0,
+    Object.entries(e.sg).sort(),
+    Object.entries(e.cg || {}).sort(),
+    Object.entries(e.cf || {}).sort(),
+    e.un ? [e.un.g, e.un.t] : 0,
+    e.ah ? [e.ah.g, e.ah.w, e.ah.t] : 0,
+    Object.entries(e.fr).sort(),
+    Object.entries(e.d).sort(),
+    Object.entries(e.s)
+      .sort()
+      .map(([e, t]) => [e, Object.entries(t).sort()]),
+  ]);
+function socMine() {
+  if (!SO.got || "na" === SO.st) return;
+  const e = socMerge(SO.R, st.get("soc:me", null));
+  if (SO.got) {
+    ((e.g = Object.assign(socProg(), { t: Date.now() })), (e.w = socWord()), (e.q = socAq()));
+    {
+      const t = favs().slice(0, 12);
+      (e.fv && JSON.stringify(e.fv.l) === JSON.stringify(t)) || (e.fv = { l: t, t: Date.now() });
+    }
+    {
+      e.hs && ("p" === e.hs.v || "f" === e.hs.v) && "" === infShr() && st.set("inf:sh", e.hs.v);
+      const t = infShr(),
+        a = "p" === t || "f" === t ? t : "",
+        s = a ? infAll() : {},
+        n = a ? infAll5() : {},
+        o = JSON.stringify([a, s, n]);
+      (!e.hs && !a) ||
+        (e.hs && JSON.stringify([e.hs.v, e.hs.k || {}, e.hs.m || {}]) === o) ||
+        (e.hs = { v: a, t: Date.now(), k: s, m: n });
+    }
+  }
+  if (!e.code && SO.want && SO.can) {
+    const t = new Set(Object.values(SO.P).map((e) => e.code));
+    let a;
+    do {
+      a = socNew();
+    } while (t.has(a));
+    e.code = a;
+  }
+  e.code &&
+    (e.name || (e.name = "Veilleur " + (100 + Math.floor(900 * Math.random()))),
+    st.set("soc:me", e),
+    st.set("soc:on", !0),
+    SO.can && socKey(e) !== SO.rk && socLater());
+}
+function socCredit() {
+  if (!SO.got) return 0;
+  const e = Math.max(0, SO.gt - (+st.get("sync:gb", 0) || 0)),
+    t = +st.get("sync:g", 0) || 0;
+  if (e <= t) return 0;
+  const a = e - t;
+  return (st.set("sync:g", e), (fl = Math.min(1e8, fl + a)), st.set("fl", fl), chip(), a);
+}
+function socNews() {
+  const e = st.get("soc:seen", {}),
+    t = [];
+  let a = 0;
+  return (
+    Object.entries(SO.rec).forEach(([s, n]) => {
+      const o = n - (+e[s] || 0);
+      o > 0 && (t.push((SO.P[s] && SO.P[s].name) || "Un ami"), (a += o));
+    }),
+    t.length
+      ? 1 === t.length
+        ? t[0] + " t’a offert " + a + " 🫧 ✨"
+        : a + " 🫧 reçues de " + t.join(", ") + " ✨"
+      : ""
+  );
+}
+function socSeen() {
+  const e = Object.assign({}, st.get("soc:seen", {}));
+  let t = 0;
+  (Object.entries(SO.rec).forEach(([a, s]) => {
+    s > (+e[a] || 0) && ((e[a] = s), (t = 1));
+  }),
+    t && st.set("soc:seen", e));
+}
+function socDot() {
+  const e = $("#nav .sdot");
+  if (!e) return;
+  const t = st.get("soc:seen", {});
+  let a = 0;
+  (Object.entries(SO.rec).forEach(([e, s]) => {
+    a += Math.max(0, s - (+t[e] || 0));
+  }),
+    (e.hidden = !(a || cvUnreadAll()) || socOn()));
+}
+function socSnap(e) {
+  const t = e.metadata || {};
+  if (t.fromCache || t.hasPendingWrites) return;
+  clearTimeout(SO.t10);
+  const a = {};
+  let s = null;
+  (e.docs.forEach((e) => {
+    const t = e.data();
+    t &&
+      "object" == typeof t &&
+      SOK.test(e.id) &&
+      ((a[e.id] = socMerge(t, null)), e.id === SO.uid && (s = t));
+  }),
+    (SO.P = a),
+    (SO.R = s),
+    (SO.got = !0),
+    (SO.rk = s ? socKey(socMerge(s, null)) : ""),
+    ("conn" !== SO.st && "slow" !== SO.st && "err" !== SO.st) || (SO.st = SO.can ? "ok" : "ro"));
+  const n = {};
+  let o = 0;
+  if (
+    (Object.entries(a).forEach(([e, t]) => {
+      if (e === SO.uid) return;
+      let a = 0;
+      (Object.values(t.s).forEach((e) => {
+        a += e[SO.uid] || 0;
+      }),
+        (a = Math.min(a, 1e6)),
+        a && ((n[e] = a), (o += a)));
+    }),
+    (SO.rec = n),
+    (SO.gt = o),
+    st.set("soc:gt", o),
+    socMine(),
+    socCredit(),
+    socOn())
+  ) {
+    const e = socNews();
+    (e && ((SO.ms = e), (SO.mse = !1)), socSeen());
+  }
+  (socDot(), socRefresh(), scrOnProfiles(), chOnProfiles(), unOnProfiles());
+}
+async function socInit() {
+  if (!SO.col && "conn" !== SO.st) {
+    ((SO.st = "conn"), socRefresh());
+    try {
+      const e = window.claude;
+      if (!e || !e.use) return ((SO.st = "na"), socRefresh());
+      const [t, a] = await Promise.all([e.use("db"), e.use("user")]);
+      if (!t || !a) return ((SO.st = "na"), socRefresh());
+      const s = await a.id();
+      if (!s || !SOK.test(s)) return ((SO.st = "na"), socRefresh());
+      let n = null;
+      try {
+        n = await a.can("data.write");
+      } catch (e) {}
+      {
+        const e = st.get("soc:uid", "");
+        (e && e !== s && (st.set("soc:me", null), st.set("soc:seen", {})), st.set("soc:uid", s));
+      }
+      ((SO.uid = s),
+        (SO.can = !1 !== n),
+        (SO.col = t.collection("profiles")),
+        (SO.ec = ""),
+        (SO.t10 = setTimeout(() => {
+          SO.got || ((SO.st = "slow"), socRefresh());
+        }, 1e4)),
+        (SO.unsub = SO.col.onSnapshot(socSnap, (e) => {
+          (clearTimeout(SO.t10),
+            (SO.unsub = null),
+            (SO.col = null),
+            (SO.got = !1),
+            (SO.st = "err"),
+            (SO.ec = String((e && (e.code || e.message)) || "").slice(0, 40)),
+            socRefresh());
+        })));
+    } catch (e) {
+      ((SO.st = "na"), (SO.col = null), socRefresh());
+    }
+  }
+}
+const socLater = () => {
+  (clearTimeout(SO.pt), (SO.pt = setTimeout(socPush, 300)));
+};
+async function socPush() {
+  if (!SO.col || !SO.got || !SO.can) return;
+  if (SO.busy) return void (SO.again = !0);
+  const e = st.get("soc:me", null);
+  if (e && e.code) {
+    SO.busy = !0;
+    try {
+      (await SO.col.doc(SO.uid).set({
+        code: e.code,
+        name: e.name,
+        nt: e.nt,
+        fr: e.fr,
+        s: e.s,
+        d: e.d,
+        sg: e.sg || {},
+        cg: e.cg || {},
+        cf: e.cf || {},
+        av: e.av || { k: "", v: "", t: 0 },
+        fv: e.fv || { l: [], t: 0 },
+        hs: e.hs || { v: "", t: 0, k: {} },
+        g: Object.assign(socProg(), { t: Date.now() }),
+        w: socWord(),
+        q: socAq(),
+        at: Date.now(),
+      }),
+        (SO.we = !1),
+        (SO.tries = 0));
+    } catch (e) {
+      const t = e && e.code;
+      "invalid_argument" === t || "not_granted" === t
+        ? ((SO.can = !1), (SO.st = "ro"))
+        : ((SO.we = !0), SO.tries++ < 3 && (clearTimeout(SO.pt), (SO.pt = setTimeout(socPush, 2e4))));
+    }
+    ((SO.busy = !1), SO.again && ((SO.again = !1), socPush()), socRefresh());
+  }
+}
+const socProg = () => {
+  let e = 0;
+  try {
+    readState().lv.forEach((t) =>
+      t.forEach((t) => {
+        t && e++;
+      }),
+    );
+  } catch (e) {}
+  let t = 0;
+  try {
+    t = Object.keys(aqRead().f || {}).length;
+  } catch (e) {}
+  return { p: styRead().p, n: e, f: t };
+};
+const socAq = () => {
+  const e = aqRead(),
+    t = aqNames(e),
+    a = {};
+  return (
+    DECO.forEach((t) => {
+      const s = e.p && e.p[t.id];
+      e.d[t.id] &&
+        s &&
+        "number" == typeof s.x &&
+        "number" == typeof s.b &&
+        (a[t.id] = [+s.x.toFixed(1), +s.b.toFixed(1)]);
+    }),
+    {
+      f: aqOn(e).map((e) => [e.id, t[e.id] || ""]),
+      d: DECO.filter((t) => e.d[t.id]).map((e) => e.id),
+      p: a,
+      w: e.w,
+    }
+  );
+};
+function socTank(e) {
+  const t = Date.now(),
+    a = { f: {}, d: {}, p: {}, ws: [e.w], w: e.w, fc: t, wc: t, at: t };
+  (e.f.forEach(([e, s]) => {
+    a.f[e] = { on: 1, t: t, n: s };
+  }),
+    e.d.forEach((e) => {
+      a.d[e] = 1;
+    }),
+    Object.entries(e.p).forEach(([e, s]) => {
+      a.p[e] = { x: s[0], b: s[1], t: t };
+    }));
+  const s = aqEd,
+    n = AQR;
+  let o;
+  ((aqEd = !1), (AQR = 4 / 3));
+  try {
+    o = tankHTML(a);
+  } finally {
+    ((aqEd = s), (AQR = n));
+  }
+  return o
+    .replace('id="tank"', 'id="ftank"')
+    .replace(/ data-a="aqfish" data-v="[^"]*" role="button" tabindex="0"/g, ' role="img"')
+    .replace(/<span class="hg">[^<]*<\/span>/g, "");
+}
+const socWord = () => {
+  const e = wdRead(),
+    t = wKey(e.d);
+  return e.g.length
+    ? { d: e.d, r: e.r, n: e.g.length, p: e.g.map((e) => wdEval(e, t).join("")) }
+    : { d: e.d, r: 0, n: 0, p: [] };
+};
+function socPj(e) {
+  return (
+    '<div class="fvp-w"><div class="sy-h" style="margin-top:0">Jouer ensemble</div><div class="fvp">' +
+    [
+      ["scrabble", "Motuiles"],
+      ["chess", "Échecs"],
+      ["hoho", "HoHo"],
+      ["airhockey", "Air hockey"],
+      ["galac", "Galacfish"],
+    ]
+      .map(([t, a]) => {
+        const s = ALL.find((e) => e.id === t);
+        return `<button class="btn alt" data-a="socPlay" data-v="${t}:${esc(e)}">${s ? gSv(s) : ""} ${a}</button>`;
+      })
+      .join("") +
+    "</div></div>"
+  );
+}
+function socFv(e, t, a) {
+  const s = ((t && t.l) || []).map((e) => ALL.find((t) => t.id === e)).filter((e) => e && !gHid(e.id));
+  let n =
+    '<div class="sy-h">Jeux favoris</div>' +
+    (s.length
+      ? `<div class="fvl">${s.map((e) => `<span class="fvc"><i>${gSv(e)}</i>${esc(e.n || e.t)}</span>`).join("")}</div>`
+      : '<p class="note" style="margin:0">' +
+        (a ? "Tes jeux favoris (étoile ★) apparaîtront ici." : "Aucun jeu favori pour l’instant.") +
+        "</p>");
+  return (a || SO.pt, n);
+}
+function socProfile(e, t, a, s, n) {
+  const o = e === SO.uid,
+    i = a && a.g,
+    r = a && a.w,
+    l = a && a.q,
+    c = socDay(),
+    d = i ? CHP[sCh(i.p)] : null,
+    f = i
+      ? `<div class="pf-g"><div><b>${i.p}</b><small>/ ${SMX} étapes</small></div><div><b>${i.n}</b><small>niveaux terminés</small></div><div><b>${i.f}</b><small>poisson${i.f > 1 ? "s" : ""}</small></div></div><p class="note" style="margin:10px 0 0">Chapitre : ${d ? esc(d.t) : "—"}</p>`
+      : '<p class="note" style="margin:0">Pas encore de progression : ton ami doit rouvrir l’onglet Social avec la dernière version du jeu.</p>';
+  let u;
+  if (r && r.d === c) {
+    const e = r.p.length
+      ? `<div class="wmini" aria-hidden="true">${r.p.map((e) => `<div>${[...e].map((e) => `<i class="${["no", "pr", "ok"][+e]}"></i>`).join("")}</div>`).join("")}</div>`
+      : "";
+    u = `<p class="note" style="margin:0">${1 === r.r ? "Trouvé en " + r.n + " essai" + (r.n > 1 ? "s" : "") + " ✓" : 2 === r.r ? "Pas trouvé aujourd’hui (" + r.n + " / 6 essais)" : r.n ? "En cours : " + r.n + " / 6 essais" : "Pas encore joué aujourd’hui."}</p>${e}`;
+  } else u = '<p class="note" style="margin:0">Pas encore joué aujourd’hui.</p>';
+  return `<button class="lnk fr-bk" data-a="socPb">${o ? "‹ Social" : "‹ Mes amis"}</button><section class="glass play soc-i pf-c"><div class="pf-r"><button class="pf-h" data-a="socPb" aria-label="Fermer le profil de ${esc(o ? t.name || "moi" : n(e))}">${s(e)}<span class="pf-n">${esc(o ? t.name || "Moi" : n(e))}</span></button>${o ? "" : `<button class="sb buy pf-pt${SO.pt === e ? " on" : ""}" data-a="socPt" data-v="${esc(e)}" aria-expanded="${SO.pt === e}">Jouer ensemble</button>`}</div>${o ? socAvEd(t) : ""}${o || SO.pt !== e ? "" : socPj(e)}<div class="sy-h">Progression</div>${f}${socFv(e, o ? t.fv : a && a.fv, o)}<div class="sy-h">Aquarium</div>${l ? `<div class="ftk">${socTank(l)}</div><p class="note" style="margin:10px 0 0">${l.f.length} poisson${l.f.length > 1 ? "s" : ""} · ${l.d.length} décor${l.d.length > 1 ? "s" : ""}</p>` : '<p class="note" style="margin:0">Pas encore visible : ton ami doit rouvrir l’onglet Social avec la dernière version du jeu.</p>'}<div class="sy-h">Mot du jour</div>${u}${o ? "" : scrProf(e) + `<button class="lnk fr-rm" data-a="socRm" data-v="${esc(e)}">${SO.rm === e ? "Confirmer le retrait" : "Retirer de mes amis"}</button><div class="pfmod"><button class="lnk" data-a="cvRep" data-v="${esc(e)}">Signaler ce joueur</button><button class="lnk" data-a="cvBlk" data-v="${esc(e)}">${cvBk(e) ? "Débloquer ce joueur" : "Bloquer ce joueur"}</button></div>`}</section>`;
+}
+function socBody() {
+  const e = st.get("soc:me", null),
+    t = (e, t) =>
+      `<section class="glass play soc-i"><h2>${e}</h2><p class="note" style="margin:0">${t}</p></section>`;
+  if ("na" === SO.st)
+    return t(
+      "Une connexion est nécessaire",
+      'Connecte-toi pour ajouter des amis et discuter avec eux.<br><button class="btn" style="margin-top:12px" data-a="fbIn">Se connecter ou créer un compte</button>',
+    );
+  if (!(SO.can || (e && e.code)))
+    return t(
+      "Accès en lecture seule",
+      "Pour ajouter des amis et envoyer des bulles, il faut le rôle Contributeur sur cette page. Demande à la personne qui te l’a partagée de changer ton accès.",
+    );
+  if (!SO.got || !e || !e.code) {
+    const e = "slow" === SO.st || "err" === SO.st;
+    return t(
+      e ? "Pas de réponse pour l’instant" : "Un instant…",
+      e
+        ? "Le Social se connectera dès que possible : il réessaie tout seul. Tes bulles et tes niveaux ne bougent pas." +
+            (SO.ec ? ' <small style="opacity:.7">(' + esc(SO.ec) + ")</small>" : "") +
+            '</p><button class="btn" style="margin-top:14px" data-a="socRetry">Réessayer maintenant</button><p style="display:none">'
+        : "Ton profil se prépare.",
+    );
+  }
+  const a = SO.uid,
+    s = SO.P,
+    n = SO.can && SO.got && !!SO.col,
+    o = (e) => (s[e] && s[e].name) || "Ami",
+    i = (e) => socAv(e),
+    r = Object.entries(e.fr)
+      .filter(([, e]) => e > 0)
+      .map(([e]) => e)
+      .sort((e, t) => o(e).localeCompare(o(t), "fr")),
+    l = Object.keys(s)
+      .filter((t) => t !== a && s[t].fr[a] > 0 && !(e.fr[t] > 0))
+      .sort((e, t) => o(e).localeCompare(o(t), "fr"));
+  if ("__av" === SO.cv && znAdm()) return avBody();
+  if (SO.cv && (e.fr[SO.cv] > 0 || "zeni" === SO.cv)) return cvBody(SO.cv);
+  if (((SO.dy = socDay()), SO.pf && SO.pf === a)) return socProfile(a, e, socSelf(e), i, o);
+  if (SO.pf && e.fr[SO.pf] > 0) return socProfile(SO.pf, e, s[SO.pf], i, o);
+  SO.pf = "";
+  const c =
+      e.nt > 0
+        ? `<section class="glass play soc-i"><div class="sy-h" style="margin-top:0">Mon code ami</div><div class="sadd"><div class="code" id="soc-code" aria-label="Mon code ami">${socFmt(e.code)}</div><button class="btn alt" data-a="socCp" id="soc-cp">Copier</button></div><div class="sy-h">Mon pseudo</div><div class="sadd"><input class="ci nm" id="soc-nm" type="text" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Mon pseudo" value="${esc(null === SO.nm ? e.name : SO.nm)}"><button class="btn alt" data-a="socNm"${SO.can ? "" : " disabled"}>Enregistrer</button></div><p class="note" style="margin:10px 0 0">Ton pseudo et ton code sont visibles par les personnes qui ont accès à cette page.</p></section>`
+        : `<section class="glass play soc-i"><div class="sy-h" style="margin-top:0">① Choisis ton pseudo</div><div class="sadd"><input class="ci nm" id="soc-nm" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Ton pseudo" aria-label="Choisis ton pseudo" value="${esc(SO.nm || "")}"><button class="btn" data-a="socNm"${SO.can ? "" : " disabled"}>Valider</button></div><div class="sy-h">② Ton code ami</div><div class="sadd"><div class="code lock" aria-label="Code ami verrouillé">🔒 ••••-••••</div><button class="btn alt" disabled>Copier</button></div><p class="note" style="margin:10px 0 0"><b>Choisis d’abord ton pseudo</b> : ton code ami se débloque dès que tu l’as validé. Il sera visible, avec ton pseudo, par les personnes qui ont accès à cette page.</p></section>`,
+    d = `<h2 class="s">Ajouter un ami</h2><section class="glass play soc-i"><div class="sadd"><input class="ci" id="soc-in" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code de ton ami" aria-label="Code ami à ajouter" value="${esc(SO.in)}"><button class="btn" data-a="socAdd"${n ? "" : " disabled"}>Ajouter</button></div><p class="m${SO.merr ? " err" : ""}" id="soc-m" role="status" aria-live="polite">${esc(SO.m)}</p></section>`,
+    f = `<h2 class="s">Mes amis · ${r.length + 1}</h2><section class="glass play soc-i">${znRow()}${
+      r.length
+        ? `${r
+            .map((t) => {
+              const n = s[t],
+                r = SO.rec[t];
+              return (
+                (e.d || {})[t],
+                `<div class="fr-i"><button class="fr-o" data-a="cvOpen" data-v="${esc(t)}" aria-label="Discuter avec ${esc(o(t))}"><span data-a="socProf" data-v="${esc(t)}" style="display:contents" aria-label="Voir le profil de ${esc(o(t))}">${i(t)}</span><span class="fr-t"><b>${esc(o(t))}</b>${cvPv(t, n ? (n.fr[a] > 0 ? "Amis" : "N’a pas encore ajouté ton code") : "Profil introuvable")}</span></button><div class="fr-b"><button class="sb cvb" data-a="cvOpen" data-v="${esc(t)}" aria-label="Discuter avec ${esc(o(t))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-4 3.5v-3.5H4z"/></svg>${cvUnread(t) ? `<i>${cvUnread(t)}</i>` : ""}</button></div></div>`
+              );
+            })
+            .join("")}`
+        : '<p class="note" style="margin:0">Pas encore d’amis. Donne ton code à quelqu’un, ou saisis le sien ci-dessus.</p>'
+    }<p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc(SO.ms)}</p>${SO.we ? '<p class="note" style="margin:0;text-align:center">Envoi en attente : il repartira dès que possible.</p>' : ""}</section>`,
+    u = l.length
+      ? `<h2 class="s">Ils t’ont ajouté</h2><section class="glass play soc-i">${l.map((e) => `<div class="fr-i">${i(e)}<div class="fr-t"><b>${esc(o(e))}</b><small>T’a ajouté(e) avec ton code</small></div><div class="fr-b"><button class="sb buy" data-a="socBack" data-v="${esc(e)}"${n ? "" : " disabled"}>Ajouter</button></div></div>`).join("")}</section>`
+      : "";
+  return (
+    (znAdm()
+      ? `<section class="glass play soc-i"><div class="fr-i"><button class="fr-o" data-a="avOpen">${znAv()}<span class="fr-t"><b>Avis reçus</b><small>Messagerie des avis envoyés à Zeni</small></span></button><div class="fr-b"><button class="sb buy" data-a="avOpen">Ouvrir</button></div></div></section>`
+      : "") +
+    `<section class="glass play soc-i"><div class="fr-i"><button class="fr-o" data-a="socMe" aria-label="Voir mon profil">${i(a)}<span class="fr-t"><b>${esc(e.name || "Moi")}</b><small>Mon profil · photo, progression, aquarium</small></span></button></div></section>` +
+    f +
+    u +
+    d +
+    c
+  );
+}

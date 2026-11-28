@@ -1,0 +1,150 @@
+.pg-memo {
+  background: linear-gradient(180deg, rgba(12, 14, 34, 0.6), rgba(74, 42, 34, 0.42));
+  border-color: rgba(232, 196, 126, 0.32);
+}
+.pg-memo h2 {
+  color: #ffe7b8;
+}
+.lit {
+  text-align: center;
+  color: #ffe7b8;
+  margin: 10px 0 0;
+  font:
+    400 17px Fraunces,
+    Georgia,
+    serif;
+}
+.pg-memo .cards {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 26px 7px;
+  margin: 32px 0 14px;
+}
+.pg-memo .card {
+  position: relative;
+  aspect-ratio: 3/4;
+  border: 2px solid rgba(232, 196, 126, 0.4);
+  border-radius: 11px 11px 17px 17px;
+  font-size: clamp(18px, 5.6vw, 24px);
+  transition:
+    box-shadow 0.5s,
+    border-color 0.5s;
+}
+.pg-memo .card::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 56%;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 8px 8px 0 0;
+  background: #8f5a36;
+}
+.pg-memo .card::after {
+  content: "";
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  width: 2px;
+  height: 11px;
+  background: rgba(255, 230, 190, 0.45);
+}
+.pg-memo .card:not(.open) {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M9 20q5 5 10 0M25 20q5 5 10 0' fill='none' stroke='%23ffe3b0' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")
+      center 45%/56% no-repeat,
+    radial-gradient(circle at 50% 62%, rgba(236, 150, 70, 0.38) 0, rgba(236, 150, 70, 0) 55%),
+    linear-gradient(180deg, #2c2438, #191523);
+}
+.pg-memo .card.open {
+  background: radial-gradient(circle at 50% 52%, #fff7dc 0, #f8dc92 45%, #dc9a4e 100%);
+  border-color: #ffe6aa;
+  box-shadow: 0 0 18px 4px rgba(255, 200, 110, 0.55);
+}
+@keyframes breathe {
+  50% {
+    box-shadow: 0 0 40px 10px rgba(255, 200, 110, 0.7);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pg-memo .card.done {
+    animation: breathe 4.5s ease-in-out infinite;
+  }
+}
+.opts {
+  display: grid;
+  gap: 12px;
+}
+.dd-h b {
+  font-weight: 700;
+}
+.dd-h small {
+  display: block;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.82);
+}
+.dd {
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--a) 50%, transparent);
+  background-color: color-mix(in srgb, var(--a) 14%, var(--nb6, rgba(255, 255, 255, 0.06)));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+.dd-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 20px;
+  background: 0 0;
+  border: 0;
+  text-align: left;
+}
+.dd-h svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s;
+}
+.dd.open .dd-h svg {
+  transform: rotate(180deg);
+}
+.dd-l {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.35s,
+    visibility 0s 0.35s;
+}
+.dd.open .dd-l {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.35s,
+    visibility 0s;
+}
+.dd-i {
+  overflow: hidden;
+  min-height: 0;
+  background-color: rgba(10, 12, 34, 0.3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  .card,
+  .key,
+  .tile {
+    transition: transform 0.2s;
+  }
+  .btn:active,
+  .tile:active {
+    transform: scale(0.98);
+  }
+}

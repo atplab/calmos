@@ -1,0 +1,175 @@
+.pt-caches {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='white' fill-opacity='.1' font-family='monospace' font-size='16'%3E%3Ctext x='8' y='24'%3EN F G H%3C/text%3E%3Ctext x='8' y='54'%3EE L I V%3C/text%3E%3Ctext x='8' y='84'%3EI O C E%3C/text%3E%3Ctext x='8' y='114'%3EG N E R%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-size: 120px;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.7);
+    opacity: 0.2;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes shk {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+.rw {
+  --t: 34px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  justify-content: center;
+  margin: 12px 0;
+}
+.rw .w {
+  display: flex;
+  gap: 3px;
+}
+.ac {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+.rw i {
+  width: var(--t);
+  height: var(--t);
+  border-radius: 24%;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  display: grid;
+  place-items: center;
+  font:
+    700 calc(var(--t) * 0.52) "Nunito Sans",
+    sans-serif;
+  font-style: normal;
+  color: #fff;
+}
+.rw i.on {
+  background: color-mix(in srgb, var(--a) 75%, #fff);
+  color: var(--b);
+  animation: pop 0.4s;
+}
+.pv {
+  min-height: 40px;
+  text-align: center;
+  font:
+    600 1.5rem/1.6 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: 0.2em;
+}
+.whl {
+  position: relative;
+  width: min(49vw, 203px);
+  aspect-ratio: 1;
+  margin: 6px auto 14px;
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 70%);
+  box-shadow:
+    0 0 50px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.whl svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.whl polyline {
+  fill: none;
+  stroke: var(--a);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+.whl b {
+  position: absolute;
+  width: 19%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--a) 20%, #f3f1fb);
+  color: var(--b);
+  font:
+    700 clamp(14px, 4.6vw, 20px) "Nunito Sans",
+    sans-serif;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  transition:
+    left 0.55s ease,
+    top 0.55s ease,
+    background 0.2s,
+    transform 0.2s;
+}
+.whl b.s {
+  background: var(--a);
+  color: #fff;
+  transform: translate(-50%, -50%) scale(1.12);
+}
+.tools {
+  display: flex;
+  gap: 12px;
+}
+.tools .btn {
+  margin-top: 0;
+}
+.sent {
+  font:
+    400 clamp(1.05rem, 4.6vw, 1.3rem)/1.9 Fraunces,
+    Georgia,
+    serif;
+  text-align: center;
+  margin: 8px 0;
+  transition:
+    text-shadow 2s,
+    color 2s;
+}
+.sent.fin {
+  color: #fff;
+  text-shadow: 0 0 18px var(--a);
+}
+.bl {
+  display: inline-block;
+  vertical-align: bottom;
+  width: calc(var(--n) * 0.62em + 0.5em);
+  height: 1.5em;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 -2px 0 var(--a);
+  color: var(--a);
+  font: inherit;
+  padding: 0;
+}
+.bl.sel {
+  background: rgba(255, 255, 255, 0.24);
+}
+.bl.ok {
+  width: auto;
+  height: auto;
+  vertical-align: baseline;
+  line-height: inherit;
+  background: 0 0;
+  box-shadow: none;
+  color: inherit;
+  padding: 0 0.1em;
+}
+.bl.ok.nw {
+  animation: pop 0.5s;
+}

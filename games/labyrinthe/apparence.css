@@ -1,0 +1,221 @@
+.play.pg-maze {
+  background: 0 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  box-shadow: none;
+  padding: 6px 0 10px;
+  margin-left: -18px;
+  margin-right: -18px;
+}
+.pg-maze .m,
+.pg-maze .note {
+  padding: 0 22px;
+}
+.mz-b {
+  --z: min(54px, calc((min(100vw, 440px) - 12px) * 0.97/var (--c)));
+  display: block;
+  width: calc(var(--z) * var(--c));
+  height: auto;
+  margin: 10px auto 8px;
+  overflow: visible;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mz-bg {
+  fill: rgba(10, 14, 36, 0.2);
+}
+.mz-wl {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.84);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mz-tg {
+  fill: none;
+  stroke: #ffe2a0;
+  stroke-opacity: 0.16;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mz-tr {
+  fill: none;
+  stroke: #ffe2a0;
+  stroke-opacity: 0.6;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mz-hn {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.01 3.4;
+  opacity: 0;
+}
+.mz-hn.on {
+  opacity: 1;
+  animation: mzh 3s ease-out forwards;
+}
+@keyframes mzh {
+  0%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.mz-f {
+  transition: transform 0.16s ease-out;
+}
+.mz-b.win .mz-tr {
+  animation: mzw 1.6s ease-in-out infinite alternate;
+}
+@keyframes mzw {
+  from {
+    stroke-opacity: 0.5;
+  }
+  to {
+    stroke-opacity: 1;
+  }
+}
+.mz-k {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 2px 0 6px;
+}
+.mz-k button {
+  width: 56px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.mz-k button:active {
+  background: rgba(255, 255, 255, 0.28);
+}
+.mz-k svg {
+  display: block;
+  margin: auto;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mz-f {
+    transition: none;
+  }
+  .mz-hn.on {
+    animation: none;
+  }
+  .mz-b.win .mz-tr {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tn-t svg {
+    transition: none;
+  }
+  .tn-g.win .tn-t {
+    animation: none;
+    filter: drop-shadow(0 0 5px rgba(255, 230, 160, 0.7));
+  }
+  .tn-t.hn svg {
+    animation: none;
+  }
+}
+.pt-maze {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpath d='M0 24H40V0M40 24V56H16M16 56V80M16 80H64M64 80V40H72M72 40H96M56 24H96M88 24V8M0 56H8M64 96V80' fill='none' stroke='white' stroke-opacity='.13' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 96px;
+}
+.pt-memo {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 236, 190, 0.3) 0, rgba(255, 236, 190, 0) 14px),
+    radial-gradient(circle at 70% 60%, rgba(255, 236, 190, 0.22) 0, rgba(255, 236, 190, 0) 22px),
+    radial-gradient(circle at 45% 85%, rgba(255, 236, 190, 0.26) 0, rgba(255, 236, 190, 0) 9px);
+  background-size:
+    140px 140px,
+    190px 190px,
+    100px 100px;
+}
+.pt-puzzle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 0L80 40L40 80L0 40ZM0 0L40 40M80 0L40 40M0 80L40 40M80 80L40 40' fill='none' stroke='white' stroke-opacity='.1'/%3E%3C/svg%3E");
+  background-size: 80px;
+}
+.quote {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 52px 30px 32px;
+  margin: 14px 0 34px;
+  border: 0;
+  border-radius: 220px 220px 30px 30px;
+  background: 0 0;
+  position: relative;
+  isolation: isolate;
+}
+.quote::after {
+  content: "";
+  position: absolute;
+  inset: 12px 4px;
+  z-index: -1;
+  border-radius: 200px 200px 40px 40px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.4),
+    rgba(255, 255, 255, 0.1) 75%,
+    rgba(255, 255, 255, 0.02)
+  );
+  filter: blur(20px);
+  pointer-events: none;
+}
+.quote::before {
+  content: "";
+  position: absolute;
+  top: -110px;
+  left: 50%;
+  width: 320px;
+  height: 320px;
+  z-index: -1;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(255, 235, 250, 0.45), transparent 68%);
+  pointer-events: none;
+}
+.quote .moon {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  fill: rgba(255, 255, 255, 0.85);
+  margin-bottom: 10px;
+}
+.quote p,
+.quote span {
+  position: relative;
+}
+.quote span {
+  display: block;
+  margin-top: 14px;
+}
+#pat {
+  transition:
+    opacity 0.8s,
+    filter 0.6s;
+}
+body.g #pat {
+  filter: blur(2px);
+}

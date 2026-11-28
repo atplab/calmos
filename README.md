@@ -13,24 +13,27 @@ index.html            page assemblée (générée)
 sw.js                 service worker (cache hors ligne, nom V='nds-gsNNN')
 manifest.webmanifest  manifeste PWA, icônes *.png
 
-shared/
-  core/               socle commun à tous les jeux
-    stockage.js       sauvegarde locale st.get / st.set (localStorage + cache mémoire)
-    utils.js          petits outils : $, app, sh, today, dkey, ckey…
-    actions-ui.js     table act : actions des boutons data-a="…" (complétée par chaque jeu)
-    progression.js    état de partie, bulles (spend), mode illimité, frame(), msg(), keep(), win()
-    registre-jeux.js  registre des jeux G, catégories GCAT, déblocages GUNL, paliers GSTEP
+shared/                code commun, rangé par sujet
+  core/               socle : stockage (st), utils, actions-ui (act), progression, registre-jeux, nombre de niveaux, récompenses
   input/              couche d'input unifiée (voir plus bas)
+  ui/                 accueil, hub, liste des jeux, déblocages, navigation, pause, tutoriel, boutons, neige, routeur des clics…
+  salons/             salons Mots, Réflexion, Blocs, Salle de jeux ; arcade/ ; jeux-de-societe/
+  reglages/           écrans de réglages (pied de page de version : ecrans.js), préférences, mode calme, contrôle parental
+  boutique/           produits, achats, pubs récompensées, abonnement
+  en-ligne/           Firebase, compte, synchronisation, classements, social, conversations, notifications, avatars
+  monde/              prologue, calendrier de l'Avent, Noël ; aquarium/ ; histoire/ (carte, livre, chapitres, boss…)
+  musique/            audio, thème (theme()), lecteur, musiques communes, effets sonores
+  donnees/            dictionnaire (fréquence des mots), thèmes de mots, listes de mots, citations
+  mots/               génération des niveaux des jeux de mots
 
 games/<jeu>/          un dossier par jeu
   jeu.js              logique et écran du jeu (fonction pXxx(r), actions act.*)
   musique.js          musique propre au jeu, quand il en a une
-  …                   fichiers supplémentaires si le jeu est gros (moteur.js, plateau.js, monde-2.js…)
+  apparence*.css      styles du jeu (tirés de l'ancienne grande feuille de style ; numérotés quand le jeu y était éparpillé)
+  …                   autres fichiers (moteur.js, plateau.js, monde-2.js, migration-sauvegarde.js, style.css…)
 
-reste/                code pas encore réparti
-  principal-N.js      gros script d'origine découpé autour des jeux extraits (numéros renumérotés à chaque extraction)
-  styles-principal.css
-  NNN-script.js / NNN-style.css   petits blocs d'origine (salons, réglages, styles…)
+web/                  propre au navigateur : enregistrement du service worker, anti-zoom
+mobile/               propre à l'app Android : mise à jour OTA, notifications push
 
 native/calmos-native.js   pont natif : AdMob/UMP, bouton retour Android, connexion
 android/                  projet Capacitor (versionCode / versionName dans android/app/build.gradle)
@@ -56,12 +59,11 @@ src/                      anciennes sources (historique, plus utilisées par le 
 
 ### Web et mobile
 
-Il n'y a pas de dossiers `web/` ni `mobile/` séparés : le même code tourne partout. Ce qui dépend de la plateforme est
-regroupé ainsi :
+Le même code tourne partout. Ce qui dépend de la plateforme est regroupé ainsi :
 
 - **détection de l'appareil** : `shared/input/appareil.js` (`Appareil.pc()`, `Appareil.tactile()`, `Appareil.manette()`), le seul endroit où ce test est fait ;
-- **mobile (Android)** : `native/calmos-native.js` (pubs, bouton retour via `window.__calmosBack`, connexion) et le projet `android/` ;
-- **web** : `sw.js` et `manifest.webmanifest` (installation PWA, hors ligne).
+- **mobile (Android)** : `mobile/` (OTA, notifications push), `native/calmos-native.js` (pubs, bouton retour via `window.__calmosBack`, connexion) et le projet `android/` ;
+- **web** : `web/` (service worker, anti-zoom), `sw.js` et `manifest.webmanifest` (installation PWA, hors ligne).
 
 ## Couche d'input (`shared/input/`)
 
@@ -144,19 +146,17 @@ Autres scripts :
 
 | Outil | Usage |
 | --- | --- |
-| `decoupe.js` | étape 0, à usage unique : a éclaté l'ancien `index.html` en sources reformatées |
-| `decouper.js` | `node scripts/refacto/decouper.js games/<jeu>/jeu.js "en-tête" "^début" "^suivant"` : sort un bloc contigu sur place sans changer l'ordre (`$` = jusqu'à la fin du fichier) |
-| `proprietaire.js` | `node scripts/refacto/proprietaire.js pJeu` : liste les noms de haut niveau qui n'appartiennent qu'à ce jeu |
-| `extraire.js` | `node scripts/refacto/extraire.js games/<jeu>/jeu.js "en-tête" nom1,nom2` : déplace ces déclarations à une place valide et renumérote `principal-N.js` |
-| `verifier.js` | `node scripts/refacto/verifier.js avant.html index.html` : compare HTML, unités JS normalisées, ordre et CSS ; doit afficher « OK : comportement identique » (`--ajouts=Nom1,Nom2` autorise des déclarations nouvelles et inertes) |
+| `decoupe.js` | étape 0, à usage unique : a éclaté l'ancien `index.html` en sources reformatées (dans l'ancien dossier `reste/`) |
+| `ranger.js` | `node scripts/refacto/ranger.js plan.txt` : déplace des fichiers ou les coupe en morceaux (`source:début-fin -> cible`) sans changer l'ordre d'inclusion dans `index.src.html` |
+| `verifier.js` | `node scripts/refacto/verifier.js avant.html index.html` : compare HTML, unités JS normalisées, ordre et CSS ; doit afficher « OK : comportement identique » |
 | `lib.js` | fonctions communes aux outils |
 
 Formatage : prettier, `printWidth` 110, `quoteProps: preserve`, `embeddedLanguageFormatting: off`.
 
 ## Marche à suivre après chaque modification
 
-1. Modifier les sources (`games/`, `shared/`, `reste/`, `index.src.html`), jamais `index.html`.
-2. Incrémenter le cache dans `sw.js` (`V='nds-gsNNN'`) et le pied de page (`Version vNNNN · gsNNN`, à chercher dans `reste/principal-*.js`).
+1. Modifier les sources (`games/`, `shared/`, `web/`, `mobile/`, `index.src.html`), jamais `index.html`.
+2. Incrémenter le cache dans `sw.js` (`V='nds-gsNNN'`) et le pied de page (`Version vNNNN · gsNNN`, dans `shared/reglages/ecrans.js`).
 3. `node scripts/build-index.js`.
 4. Vérifier la syntaxe des scripts inline avec `node --check` (aucune erreur).
 5. Pour un changement censé ne rien changer au comportement : garder l'ancien `index.html` et lancer `scripts/refacto/verifier.js`.
