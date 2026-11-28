@@ -11,11 +11,18 @@ const sh = (e) => {
 const today = new Date().toLocaleDateString("sv");
 const di = Math.floor(Date.now() / 864e5);
 const dkey = (e) => "d:" + e + ":" + today;
+const plMdS = () => {
+  try {
+    return plMd();
+  } catch (x) {
+    return st.get("pl:mode", "");
+  }
+};
 const ckey = (e) =>
   "c:" +
-  ("planetes" === e && "orbite" === st.get("pl:mode", "")
+  ("planetes" === e && "orbite" === plMdS()
     ? "planetes_o"
-    : "planetes" === e && "eau" === st.get("pl:mode", "")
+    : "planetes" === e && "eau" === plMdS()
       ? "planetes_e"
       : "caches" === e && caOn()
         ? "caches_c"

@@ -12,6 +12,7 @@ const PLT = [
   ["scrabble", "Les lettres du soir", "Motuiles", () => mtMus, "#e9d3a1", "#5a3a1a"],
   ["airhockey", "Glisse sur la glace", "Air hockey", () => ahMus, "#bfe8ff", "#3a5aa8"],
   ["brick", "Rue du givre", "Casse-briques", () => bkMus, "#c8adff", "#3f3a8f"],
+  ["planetes", "Bocal de lumière", "Fusion à gogo", () => fgMus, "#ffb38a", "#4a2f70"],
   ["flow", "Fils de lumière", "Fils de couleur", () => fiMus, "#ff8fb8", "#5a3a9a"],
   ["base", "Calme d’origine", "Musique de fond de l’application", () => () => {}, "#a99cf0", "#5458AB"],
   ["pr0", "Le voyage de Zeni", "Mode histoire · Prologue", () => stMus(0), "#ffd9a0", "#5a3a8a"],
@@ -53,6 +54,8 @@ function plArt(e) {
                       ? '<path d="M0 100V78l10-16 8 10 10-24 12 22 8-10 14-26 16 30 8-8 14 20v24z" fill="#0b2e22" opacity=".55"/><text x="50" y="66" font-size="54" text-anchor="middle" fill="#fff">♞</text>'
                       : "airhockey" === e
                         ? '<g stroke="#fff" stroke-opacity=".5" stroke-width="1.6" fill="none"><circle cx="50" cy="50" r="22"/><path d="M0 50h100"/></g><circle cx="38" cy="64" r="14" fill="#e5464f"/><circle cx="38" cy="64" r="6" fill="#a8222c"/><circle cx="66" cy="38" r="8" fill="#22283a"/>'
+                        : "planetes" === e
+                          ? '<rect x="24" y="22" width="52" height="62" rx="12" fill="#fff" opacity=".16" stroke="#fff" stroke-opacity=".7" stroke-width="2.5"/><circle cx="40" cy="70" r="11" fill="#ff6b7a"/><circle cx="61" cy="68" r="13" fill="#ffd24a"/><circle cx="50" cy="51" r="9" fill="#8ad0ff"/><circle cx="37" cy="66" r="3" fill="#fff" opacity=".6"/>'
                         : "brick" === e
                           ? '<g fill="#fff" opacity=".9"><rect x="10" y="16" width="24" height="10" rx="2"/><rect x="38" y="16" width="24" height="10" rx="2"/><rect x="66" y="16" width="24" height="10" rx="2"/></g><g fill="#fff" opacity=".55"><rect x="24" y="30" width="24" height="10" rx="2"/><rect x="52" y="30" width="24" height="10" rx="2"/></g><circle cx="58" cy="64" r="5" fill="#ffe9a8"/><rect x="34" y="84" width="34" height="7" rx="3.5" fill="#fff"/>'
                           : '<g fill="none" stroke-width="5" stroke-linecap="round"><path d="M22 74q14-40 30-20t26-22" stroke="#ffe9a8"/><path d="M22 28q22 6 28 26t28 14" stroke="#7fe0ff"/></g><g fill="#fff"><circle cx="22" cy="74" r="6"/><circle cx="78" cy="32" r="6"/><circle cx="22" cy="28" r="6"/><circle cx="78" cy="68" r="6"/></g>'),

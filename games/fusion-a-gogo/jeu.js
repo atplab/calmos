@@ -83,7 +83,7 @@ const plUnl = (e) => {
   try {
     if (UNL() || !e) return !0;
     const [f, w] = plCn();
-    return "eau" === e ? f >= 15 : f + w >= 35;
+    return "eau" === e ? f + w >= 15 : f + w >= 35;
   } catch (e) {
     return !1;
   }
@@ -373,7 +373,7 @@ function plModeCard() {
 function plLk(m, t) {
   if (plUnl(m)) return "";
   const [f, w] = plCn(),
-    n = "eau" === m ? f : f + w;
+    n = f + w;
   return `<small style="display:block;font-size:11px;opacity:.85">🔒 ${Math.min(n, t)}/${t}</small>`;
 }
 function plLockTx() {

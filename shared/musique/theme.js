@@ -23,6 +23,7 @@ function theme(e, t) {
     "function" == typeof bzMus && bzMus(PLK && !PLPA ? "bulles" === PLK : "bulles" === e && !t && !a),
     gfMus(PLK && !PLPA ? "galac" === PLK : "galac" === e && !t && !a),
     fiMus(PLK && !PLPA ? "flow" === PLK : "flow" === e && !t && !a),
+    "function" == typeof fgMus && fgMus(PLK && !PLPA ? "planetes" === PLK : "planetes" === e && !t && !a),
     kzMus(!(("cuisine" !== e && "peche" !== e) || t || a)),
     xmMus(!!t || a));
   const s = ALL.find((t) => t.id === e),

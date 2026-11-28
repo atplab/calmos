@@ -32623,11 +32623,18 @@ const sh = (e) => {
 const today = new Date().toLocaleDateString("sv");
 const di = Math.floor(Date.now() / 864e5);
 const dkey = (e) => "d:" + e + ":" + today;
+const plMdS = () => {
+  try {
+    return plMd();
+  } catch (x) {
+    return st.get("pl:mode", "");
+  }
+};
 const ckey = (e) =>
   "c:" +
-  ("planetes" === e && "orbite" === st.get("pl:mode", "")
+  ("planetes" === e && "orbite" === plMdS()
     ? "planetes_o"
-    : "planetes" === e && "eau" === st.get("pl:mode", "")
+    : "planetes" === e && "eau" === plMdS()
       ? "planetes_e"
       : "caches" === e && caOn()
         ? "caches_c"
@@ -77270,7 +77277,7 @@ const plUnl = (e) => {
   try {
     if (UNL() || !e) return !0;
     const [f, w] = plCn();
-    return "eau" === e ? f >= 15 : f + w >= 35;
+    return "eau" === e ? f + w >= 15 : f + w >= 35;
   } catch (e) {
     return !1;
   }
@@ -77560,7 +77567,7 @@ function plModeCard() {
 function plLk(m, t) {
   if (plUnl(m)) return "";
   const [f, w] = plCn(),
-    n = "eau" === m ? f : f + w;
+    n = f + w;
   return `<small style="display:block;font-size:11px;opacity:.85">🔒 ${Math.min(n, t)}/${t}</small>`;
 }
 function plLockTx() {
@@ -91110,6 +91117,7 @@ function theme(e, t) {
     "function" == typeof bzMus && bzMus(PLK && !PLPA ? "bulles" === PLK : "bulles" === e && !t && !a),
     gfMus(PLK && !PLPA ? "galac" === PLK : "galac" === e && !t && !a),
     fiMus(PLK && !PLPA ? "flow" === PLK : "flow" === e && !t && !a),
+    "function" == typeof fgMus && fgMus(PLK && !PLPA ? "planetes" === PLK : "planetes" === e && !t && !a),
     kzMus(!(("cuisine" !== e && "peche" !== e) || t || a)),
     xmMus(!!t || a));
   const s = ALL.find((t) => t.id === e),
@@ -95709,7 +95717,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1280 · gs532${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1282 · gs534${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -95809,6 +95817,7 @@ const PLT = [
   ["scrabble", "Les lettres du soir", "Motuiles", () => mtMus, "#e9d3a1", "#5a3a1a"],
   ["airhockey", "Glisse sur la glace", "Air hockey", () => ahMus, "#bfe8ff", "#3a5aa8"],
   ["brick", "Rue du givre", "Casse-briques", () => bkMus, "#c8adff", "#3f3a8f"],
+  ["planetes", "Bocal de lumière", "Fusion à gogo", () => fgMus, "#ffb38a", "#4a2f70"],
   ["flow", "Fils de lumière", "Fils de couleur", () => fiMus, "#ff8fb8", "#5a3a9a"],
   ["base", "Calme d’origine", "Musique de fond de l’application", () => () => {}, "#a99cf0", "#5458AB"],
   ["pr0", "Le voyage de Zeni", "Mode histoire · Prologue", () => stMus(0), "#ffd9a0", "#5a3a8a"],
@@ -95850,6 +95859,8 @@ function plArt(e) {
                       ? '<path d="M0 100V78l10-16 8 10 10-24 12 22 8-10 14-26 16 30 8-8 14 20v24z" fill="#0b2e22" opacity=".55"/><text x="50" y="66" font-size="54" text-anchor="middle" fill="#fff">♞</text>'
                       : "airhockey" === e
                         ? '<g stroke="#fff" stroke-opacity=".5" stroke-width="1.6" fill="none"><circle cx="50" cy="50" r="22"/><path d="M0 50h100"/></g><circle cx="38" cy="64" r="14" fill="#e5464f"/><circle cx="38" cy="64" r="6" fill="#a8222c"/><circle cx="66" cy="38" r="8" fill="#22283a"/>'
+                        : "planetes" === e
+                          ? '<rect x="24" y="22" width="52" height="62" rx="12" fill="#fff" opacity=".16" stroke="#fff" stroke-opacity=".7" stroke-width="2.5"/><circle cx="40" cy="70" r="11" fill="#ff6b7a"/><circle cx="61" cy="68" r="13" fill="#ffd24a"/><circle cx="50" cy="51" r="9" fill="#8ad0ff"/><circle cx="37" cy="66" r="3" fill="#fff" opacity=".6"/>'
                         : "brick" === e
                           ? '<g fill="#fff" opacity=".9"><rect x="10" y="16" width="24" height="10" rx="2"/><rect x="38" y="16" width="24" height="10" rx="2"/><rect x="66" y="16" width="24" height="10" rx="2"/></g><g fill="#fff" opacity=".55"><rect x="24" y="30" width="24" height="10" rx="2"/><rect x="52" y="30" width="24" height="10" rx="2"/></g><circle cx="58" cy="64" r="5" fill="#ffe9a8"/><rect x="34" y="84" width="34" height="7" rx="3.5" fill="#fff"/>'
                           : '<g fill="none" stroke-width="5" stroke-linecap="round"><path d="M22 74q14-40 30-20t26-22" stroke="#ffe9a8"/><path d="M22 28q22 6 28 26t28 14" stroke="#7fe0ff"/></g><g fill="#fff"><circle cx="22" cy="74" r="6"/><circle cx="78" cy="32" r="6"/><circle cx="22" cy="28" r="6"/><circle cx="78" cy="68" r="6"/></g>'),
@@ -96736,6 +96747,7 @@ function apply() {
             ("object" == typeof cbMu && cbMu.on) ||
             ("object" == typeof unMu && unMu.on) ||
             ("object" == typeof chMu && chMu.on) ||
+            ("object" == typeof fgMu && fgMu.on) ||
             ("object" == typeof lfMu && lfMu.on) ||
             ("object" == typeof ecMu && ecMu.on) ||
             ("object" == typeof dmMu && dmMu.on) ||
@@ -96771,6 +96783,7 @@ function apply() {
     "object" == typeof cbMu && cbMu.vol(e.music),
     "object" == typeof unMu && unMu.vol(e.music),
     "object" == typeof chMu && chMu.vol(e.music),
+    "object" == typeof fgMu && fgMu.vol(e.music),
     "object" == typeof lfMu && lfMu.vol(e.music),
     "object" == typeof ecMu && ecMu.vol(e.music),
     "object" == typeof dmMu && dmMu.vol(e.music),
@@ -99132,10 +99145,10 @@ function aqSpent(e) {
     a = 0;
   return (
     FISH.forEach((a) => {
-      e.f[a.id] && (t += a.p);
+      e && e.f && e.f[a.id] && (t += +a.p || 0);
     }),
     DECO.forEach((t) => {
-      void 0 !== e.d[t.id] && (a += t.p);
+      e && e.d && void 0 !== e.d[t.id] && (a += +t.p || 0);
     }),
     { f: t, d: a }
   );
@@ -101105,6 +101118,51 @@ function accOff() {
   } catch (e) {}
   ((Sy.unsub = null), (Sy.ref = null), (Sy.col = null), (Sy.synced = !1), (Sy.state = "off"));
 }
+/* Niveaux de tous les jeux et modes (c:/k: jeu:n), y compris au-delà de NLM (Casse-briques, modes de Fusion…) */
+function lxRead() {
+  const M = {},
+    re = /^([ck]:[^:]+):(\d+)$/,
+    K = new Set(Object.keys(mem));
+  try {
+    Object.keys(localStorage).forEach((k) => K.add(k));
+  } catch (e) {}
+  K.forEach((k) => {
+    const m = re.exec(k);
+    m && st.get(k, !1) && (M[m[1]] = M[m[1]] || []).push(+m[2]);
+  });
+  const o = {};
+  for (const p in M) {
+    const a = M[p].sort((x, y) => x - y),
+      r = [];
+    for (let i = 0; i < a.length; ) {
+      let j = i;
+      for (; j + 1 < a.length && a[j + 1] <= a[j] + 1; ) j++;
+      (r.push(a[i] === a[j] ? "" + a[i] : a[i] + "-" + a[j]), (i = j + 1));
+    }
+    o[p] = r.join(",");
+  }
+  return o;
+}
+function lxApply(L) {
+  let n = 0;
+  L.forEach((x) => {
+    x &&
+      "object" == typeof x &&
+      Object.entries(x).forEach(([p, v]) => {
+        if (!/^[ck]:[^:]+$/.test(p) || "string" != typeof v) return;
+        v.split(",").forEach((r) => {
+          const [a, b] = r.split("-").map(Number);
+          if (!(a >= 0)) return;
+          const z = b >= a ? Math.min(b, a + 1e5) : a;
+          for (let i = a; i <= z; i++) {
+            const k = p + ":" + i;
+            st.get(k, !1) || ("k" === p[0] && st.get("c" + p.slice(1) + ":" + i, !1)) || (st.set(k, !0), n++);
+          }
+        });
+      });
+  });
+  return n;
+}
 function onSnap(e) {
   const t = e.metadata || {};
   if (t.fromCache || t.hasPendingWrites) return;
@@ -101188,6 +101246,15 @@ function onSnap(e) {
     JSON.stringify(p) === JSON.stringify(styClean(st.get("sty", null))) &&
     !pe) ||
     applyState(m),
+    (() => {
+      quiet = !0;
+      try {
+        lxApply(o.map((e) => e.lx)) && (chip(), "function" == typeof wdRefresh && wdRefresh());
+      } catch (e) {
+      } finally {
+        quiet = !1;
+      }
+    })(),
     st.set("sync:o", i),
     socCredit());
   try {
@@ -101232,6 +101299,9 @@ async function push() {
     (x && x.f && (t.a2 = x), y && y.f && (t.a3 = y));
   }
   (o && (t.fv = o), i && (t.wd = i));
+  try {
+    t.lx = lxRead();
+  } catch (e) {}
   const r = styClean(st.get("sty", null));
   r && (t.sty = r);
   try {
@@ -101264,7 +101334,7 @@ function syncHTML() {
   return `<h2 class="s">Sauvegarde</h2><section class="glass play sy"><p class="note">Ta sauvegarde suit ton compte : connecte-toi sur un autre appareil pour retrouver tes niveaux et tes bulles.</p><button class="tg ${e ? "on" : ""}" role="switch" aria-checked="${e}" data-a="syAcc"><span>Synchroniser avec mon compte</span><i></i></button><p class="note" id="accs" style="margin-top:8px">${accText()}</p>${window.__fb ? `<button class="btn alt" data-a="${window.__fb.u ? "fbOut" : "fbIn"}">${window.__fb.u ? "Me déconnecter (" + esc(window.__fb.u) + ")" : "Se connecter ou créer un compte"}</button>` : ""}</section>`;
 }
 ((onSet = (e) => {
-  !quiet && /^(fl|c:|aq$|aq2$|aq3$|fav$|wd$|sty$|pe:seen$)/.test(e) && schedulePush();
+  !quiet && /^(fl|c:|k:|aq$|aq2$|aq3$|fav$|wd$|sty$|pe:seen$)/.test(e) && schedulePush();
 }),
   Object.assign(act, {
     fbIn: () => window.__fb && window.__fb.open(),
@@ -108400,8 +108470,20 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     };
   const n1 = () => Object.keys(A1().pl || {}).length,
     ok2 = () => n1() >= 7,
-    okb = () => UNL() || nf("aq") >= 6 || nf("aq2") > 0,
-    okc = () => UNL() || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0;
+    /* objectif atteint (barre de progression) = aquarium suivant débloqué */
+    sp = (k) => {
+      try {
+        return aqSpent(st.get(k, null) || {});
+      } catch (x) {
+        return { f: 0, d: 0 };
+      }
+    },
+    at = (k, i) => {
+      const s = sp(k);
+      return s.f >= AQT[i][0] && s.d >= AQT[i][1];
+    },
+    okb = () => UNL() || at("aq", 0) || nf("aq") >= 6 || nf("aq2") > 0,
+    okc = () => UNL() || at("aq", 1) || at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0;
   const OK = { b: okb, c: okc, g2: ok2 },
     SH = () => MD.filter((v) => !OK[v] || OK[v]() || v === md()),
     sg = () =>
@@ -108504,12 +108586,24 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         v === "g2"
           ? "🔒 Jardin 2 : possède 7 plantes dans le Jardin pour le débloquer (" + n1() + "/7)."
           : v === "c"
-            ? "🔒 Aquarium 3 : dans l’Aquarium 2, dépense plus de 3125 🫧 en poissons (" +
-              vf("aq2") +
-              ") et plus de 1715 🫧 en décorations (" +
-              vd("aq2") +
-              ")."
-            : "🔒 Aquarium 2 : possède 6 poissons dans l’Aquarium pour le débloquer (" + nf("aq") + "/6).",
+            ? "🔒 Aquarium 3 : remplis la barre de progression de l’Aquarium 2 (" +
+              sp("aq2").f +
+              "/" +
+              AQT[1][0] +
+              " 🫧 en poissons, " +
+              sp("aq2").d +
+              "/" +
+              AQT[1][1] +
+              " 🫧 en décorations)."
+            : "🔒 Aquarium 2 : remplis la barre de progression de l’Aquarium (" +
+              sp("aq").f +
+              "/" +
+              AQT[0][0] +
+              " 🫧 en poissons, " +
+              sp("aq").d +
+              "/" +
+              AQT[0][1] +
+              " 🫧 en décorations) ou possède 6 poissons.",
       );
       const b = fs.querySelector('.aqsw [data-v="' + v + '"]');
       b && (b.classList.remove("shk"), void b.offsetWidth, b.classList.add("shk"));
@@ -144593,6 +144687,244 @@ function plSpr(k, md, r) {
   plItem(c, k, md, r);
   return (PLSPR[key] = cv);
 }
+</script><script>// Fusion à gogo : musique « Bocal de lumière » (même thème, variante Fruits / Sous l'eau / Planètes)
+var fgMu = {
+  on: !1,
+  L: null,
+  T: 0,
+  s: 0,
+  t: 0,
+  off: 0,
+  CH: [
+    [36, [60, 64, 67, 71, 74]],
+    [45, [57, 60, 64, 67, 71]],
+    [41, [57, 60, 64, 65, 69]],
+    [43, [55, 59, 62, 64, 67]],
+    [40, [59, 64, 67, 71, 74]],
+    [45, [57, 60, 64, 69, 72]],
+    [41, [60, 64, 65, 69, 72]],
+    [43, [55, 59, 62, 65, 67]],
+  ],
+  MEL: [
+    [[76, 4], [79, 2], [76, 2]],
+    [[74, 6], [72, 2]],
+    [[72, 4], [76, 4]],
+    [[69, 8]],
+    [[72, 3], [74, 1], [76, 4]],
+    [[77, 4], [76, 2], [74, 2]],
+    [[74, 8]],
+    [[0, 4], [71, 2], [74, 2]],
+    [[76, 4], [79, 4]],
+    [[81, 6], [79, 2]],
+    [[76, 4], [72, 4]],
+    [[74, 8]],
+    [[71, 2], [72, 2], [74, 4]],
+    [[76, 4], [72, 4]],
+    [[69, 6], [71, 2]],
+    [[72, 8]],
+  ],
+  /* variantes : tempo (s par pas), transposition, filtre, échos */
+  V: {
+    f: { E: 0.27, tr: 2, lp: 5200, dl: 0.22 },
+    e: { E: 0.38, tr: -3, lp: 1900, dl: 0.5 },
+    o: { E: 0.44, tr: 0, lp: 3600, dl: 0.6 },
+  },
+  md() {
+    try {
+      const m = plMd();
+      return "eau" === m ? "e" : "orbite" === m ? "o" : "f";
+    } catch (e) {
+      return "f";
+    }
+  },
+  mf: (e) => 440 * Math.pow(2, (e - 69) / 12),
+  build() {
+    const A = void 0 !== AC ? AC : null;
+    if (!A || void 0 === mg || !mg || this.L) return;
+    const out = A.createGain();
+    out.gain.value = 0;
+    const lp = A.createBiquadFilter();
+    ((lp.type = "lowpass"), (lp.frequency.value = 4e3), lp.connect(out), out.connect(mg));
+    const echo = (t, fb) => {
+        const d = A.createDelay(2),
+          g = A.createGain(),
+          f = A.createBiquadFilter();
+        return ((d.delayTime.value = t), (g.gain.value = fb), (f.type = "lowpass"), (f.frequency.value = 2200), d.connect(f), f.connect(g), g.connect(d), f.connect(lp), d);
+      },
+      bus = A.createGain(),
+      snd = A.createGain();
+    ((snd.gain.value = 0.3), bus.connect(lp), bus.connect(snd));
+    const e1 = echo(0.75, 0.38),
+      e2 = echo(1.13, 0.3);
+    (snd.connect(e1), snd.connect(e2));
+    const dry = A.createGain();
+    dry.connect(lp);
+    const pf = A.createBiquadFilter();
+    ((pf.type = "lowpass"), (pf.frequency.value = 900), pf.connect(dry));
+    const lfo = A.createOscillator(),
+      lg = A.createGain();
+    ((lfo.frequency.value = 0.07), (lg.gain.value = 350), lfo.connect(lg), lg.connect(pf.frequency), lfo.start());
+    const nb = A.createBuffer(1, A.sampleRate * 0.2, A.sampleRate),
+      nd = nb.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const M = {};
+    let h = 0;
+    (this.MEL.forEach((b) =>
+      b.forEach(([n, d]) => {
+        (n && (M[h] = [n, d]), (h += d));
+      }),
+    ),
+      (this.L = { out: out, lp: lp, bus: bus, snd: snd, dry: dry, pf: pf, nb: nb, M: M }));
+  },
+  tone(f, t, a, dst, P) {
+    /* P = [[multiple, gain relatif, durée, type], ...] */
+    const A = AC;
+    P.forEach(([m, g, d, ty]) => {
+      const o = A.createOscillator(),
+        G = A.createGain();
+      ((o.type = ty || "sine"),
+        (o.frequency.value = f * m),
+        G.gain.setValueAtTime(1e-4, t),
+        G.gain.exponentialRampToValueAtTime(a * g, t + 0.006),
+        G.gain.exponentialRampToValueAtTime(1e-4, t + d),
+        o.connect(G),
+        G.connect(dst),
+        o.start(t),
+        o.stop(t + d + 0.05));
+    });
+  },
+  lead(k, f, t, a, d) {
+    const b = this.L.bus;
+    "f" === k
+      ? this.tone(f, t, a, b, [[1, 1, Math.min(1.2, d)], [4, 0.18, 0.12], [10, 0.04, 0.05]])
+      : "e" === k
+        ? this.tone(f, t, a, b, [[1, 1, d + 0.8, "triangle"], [2, 0.22, 0.6 * d], [3, 0.06, 0.3 * d]])
+        : this.tone(f, t, a, b, [[1, 1, d + 2], [2.76, 0.14, 1], [5.4, 0.05, 0.4]]);
+  },
+  arp(k, f, t, a) {
+    const b = this.L.bus;
+    "f" === k
+      ? this.tone(f, t, a, b, [[1, 1, 0.35, "triangle"], [2, 0.2, 0.12]])
+      : "e" === k
+        ? this.tone(f, t, a, b, [[1, 1, 1.8, "triangle"], [2, 0.25, 0.9]])
+        : this.tone(f, t, a, b, [[1, 1, 2.6], [2.76, 0.1, 0.8], [2, 0.3, 1.4]]);
+  },
+  pad(f, t, d, a) {
+    const A = AC;
+    [-7, 7].forEach((dt) => {
+      const o = A.createOscillator(),
+        g = A.createGain();
+      ((o.type = "sawtooth"),
+        (o.frequency.value = f),
+        (o.detune.value = dt),
+        g.gain.setValueAtTime(1e-4, t),
+        g.gain.linearRampToValueAtTime(a, t + 0.4 * d),
+        g.gain.linearRampToValueAtTime(1e-4, t + 1.1 * d),
+        o.connect(g),
+        g.connect(this.L.pf),
+        o.start(t),
+        o.stop(t + 1.15 * d));
+    });
+  },
+  bass(f, t, d, a) {
+    const A = AC,
+      o = A.createOscillator(),
+      g = A.createGain();
+    ((o.type = "sine"),
+      (o.frequency.value = f),
+      g.gain.setValueAtTime(1e-4, t),
+      g.gain.linearRampToValueAtTime(a, t + 0.04),
+      g.gain.exponentialRampToValueAtTime(1e-4, t + d),
+      o.connect(g),
+      g.connect(this.L.dry),
+      o.start(t),
+      o.stop(t + d + 0.05));
+  },
+  shk(t, a) {
+    const A = AC,
+      s = A.createBufferSource(),
+      f = A.createBiquadFilter(),
+      g = A.createGain();
+    ((s.buffer = this.L.nb),
+      (f.type = "highpass"),
+      (f.frequency.value = 6500),
+      g.gain.setValueAtTime(a, t),
+      g.gain.exponentialRampToValueAtTime(1e-4, t + 0.07),
+      s.connect(f),
+      f.connect(g),
+      g.connect(this.L.dry),
+      s.start(t),
+      s.stop(t + 0.1));
+  },
+  blip(t) {
+    const A = AC,
+      o = A.createOscillator(),
+      g = A.createGain(),
+      f = 500 + 500 * Math.random();
+    ((o.type = "sine"),
+      o.frequency.setValueAtTime(f, t),
+      o.frequency.exponentialRampToValueAtTime(2.2 * f, t + 0.12),
+      g.gain.setValueAtTime(1e-4, t),
+      g.gain.exponentialRampToValueAtTime(0.025, t + 0.01),
+      g.gain.exponentialRampToValueAtTime(1e-4, t + 0.14),
+      o.connect(g),
+      g.connect(this.L.bus),
+      o.start(t),
+      o.stop(t + 0.2));
+  },
+  tick() {
+    const L = this.L,
+      A = void 0 !== AC ? AC : null;
+    if (!L || !A) return;
+    const k = this.md(),
+      V = this.V[k],
+      E = V.E,
+      mf = (n) => this.mf(n + V.tr);
+    (L.lp.frequency.setTargetAtTime(V.lp, A.currentTime, 0.5), L.snd.gain.setTargetAtTime(V.dl, A.currentTime, 0.5));
+    for (this.t < A.currentTime && (this.t = A.currentTime + 0.12); this.t < A.currentTime + 0.6; ) {
+      const st = this.s,
+        s = st % 16,
+        [r, ch] = this.CH[(st >> 4) % 8],
+        t = this.t;
+      if (0 === s) {
+        ch.slice(0, 4).forEach((n) => this.pad(mf(n - ("o" === k ? 0 : 12)), t, 16 * E, "o" === k ? 0.016 : 0.01));
+        this.bass(mf(r), t, ("f" === k ? 4 : 15) * E, 0.13);
+      }
+      "f" === k && 8 === s && this.bass(mf(r + 7), t, 4 * E, 0.09);
+      const ap = [0, 2, 4, 1, 3, 4, 2, 1];
+      "f" === k
+        ? (this.arp(k, mf(ch[ap[s % 8]]), t, s % 4 ? 0.03 : 0.045), s % 2 && this.shk(t, s % 4 === 3 ? 0.03 : 0.015))
+        : s % 2 == 0 && this.arp(k, mf(ch[ap[(s / 2) % 8]] + ("o" === k ? 12 : 0)), t + 0.02 * Math.random(), "o" === k ? 0.025 : 0.04);
+      "e" === k && Math.random() < 0.08 && this.blip(t + 0.1 * Math.random());
+      "o" === k && 8 === s && Math.random() < 0.5 && this.arp(k, mf(ch[4] + 24), t, 0.012);
+      const m = L.M[st % 128];
+      (m && this.lead(k, mf(m[0]), t, "o" === k ? 0.07 : 0.085, m[1] * E),
+        (this.t += E),
+        (this.s = (this.s + 1) % 128));
+    }
+  },
+  loop() {
+    (clearTimeout(this.T),
+      this.on &&
+        (!this.L && void 0 !== AC && AC && (this.build(), apply()),
+        this.L && (!document.hidden || bgOn()) && prefs().music && this.tick(),
+        (this.T = setTimeout(() => this.loop(), 120))));
+  },
+  vol(e) {
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1);
+  },
+  set(e) {
+    (e = !!e) !== this.on &&
+      ((this.on = e),
+      e
+        ? (Date.now() - (this.off || 0) > 45e3 && ((this.s = 0), (this.t = 0)), this.build(), this.loop())
+        : (clearTimeout(this.T), (this.off = Date.now())),
+      void 0 !== AC && AC && void 0 !== music && music && apply());
+  },
+};
+function fgMus(e) {
+  "object" == typeof fgMu && fgMu.set(e);
+}
 </script><script>// Fusion à gogo : lobby immersif (style Galacfish) + décor plein écran en jeu
 const PLMDS = [
   ["eau", "Sous l’eau", "Les trésors marins remontent vers la surface.", 15],
@@ -144907,7 +145239,7 @@ function plHub() {
     tab = (m) => {
       const ok = plUnl(m[0]),
         [f, w] = plCn(),
-        n = "eau" === m[0] ? f : f + w;
+        n = f + w;
       return `<button class="${m[0] === md ? "on" : ""}${ok ? "" : " lk"}" data-a="plMode" data-v="${m[0]}"><i class="plti plti-${m[0] || "f"}"></i><b>${m[1]}</b>${ok ? "" : `<small>🔒 ${Math.min(n, m[3])}/${m[3]}</small>`}</button>`;
     };
   ((cur = "planetes"), nv("games"), theme("planetes"), ($("#nav").hidden = !0), (app.dataset.hub = "planetes"));

@@ -64,8 +64,20 @@
     };
   const n1 = () => Object.keys(A1().pl || {}).length,
     ok2 = () => n1() >= 7,
-    okb = () => UNL() || nf("aq") >= 6 || nf("aq2") > 0,
-    okc = () => UNL() || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0;
+    /* objectif atteint (barre de progression) = aquarium suivant débloqué */
+    sp = (k) => {
+      try {
+        return aqSpent(st.get(k, null) || {});
+      } catch (x) {
+        return { f: 0, d: 0 };
+      }
+    },
+    at = (k, i) => {
+      const s = sp(k);
+      return s.f >= AQT[i][0] && s.d >= AQT[i][1];
+    },
+    okb = () => UNL() || at("aq", 0) || nf("aq") >= 6 || nf("aq2") > 0,
+    okc = () => UNL() || at("aq", 1) || at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0;
   const OK = { b: okb, c: okc, g2: ok2 },
     SH = () => MD.filter((v) => !OK[v] || OK[v]() || v === md()),
     sg = () =>
@@ -168,12 +180,24 @@
         v === "g2"
           ? "🔒 Jardin 2 : possède 7 plantes dans le Jardin pour le débloquer (" + n1() + "/7)."
           : v === "c"
-            ? "🔒 Aquarium 3 : dans l’Aquarium 2, dépense plus de 3125 🫧 en poissons (" +
-              vf("aq2") +
-              ") et plus de 1715 🫧 en décorations (" +
-              vd("aq2") +
-              ")."
-            : "🔒 Aquarium 2 : possède 6 poissons dans l’Aquarium pour le débloquer (" + nf("aq") + "/6).",
+            ? "🔒 Aquarium 3 : remplis la barre de progression de l’Aquarium 2 (" +
+              sp("aq2").f +
+              "/" +
+              AQT[1][0] +
+              " 🫧 en poissons, " +
+              sp("aq2").d +
+              "/" +
+              AQT[1][1] +
+              " 🫧 en décorations)."
+            : "🔒 Aquarium 2 : remplis la barre de progression de l’Aquarium (" +
+              sp("aq").f +
+              "/" +
+              AQT[0][0] +
+              " 🫧 en poissons, " +
+              sp("aq").d +
+              "/" +
+              AQT[0][1] +
+              " 🫧 en décorations) ou possède 6 poissons.",
       );
       const b = fs.querySelector('.aqsw [data-v="' + v + '"]');
       b && (b.classList.remove("shk"), void b.offsetWidth, b.classList.add("shk"));

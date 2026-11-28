@@ -312,7 +312,7 @@ function plHub() {
     tab = (m) => {
       const ok = plUnl(m[0]),
         [f, w] = plCn(),
-        n = "eau" === m[0] ? f : f + w;
+        n = f + w;
       return `<button class="${m[0] === md ? "on" : ""}${ok ? "" : " lk"}" data-a="plMode" data-v="${m[0]}"><i class="plti plti-${m[0] || "f"}"></i><b>${m[1]}</b>${ok ? "" : `<small>🔒 ${Math.min(n, m[3])}/${m[3]}</small>`}</button>`;
     };
   ((cur = "planetes"), nv("games"), theme("planetes"), ($("#nav").hidden = !0), (app.dataset.hub = "planetes"));

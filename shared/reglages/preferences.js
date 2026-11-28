@@ -68,6 +68,7 @@ function apply() {
             ("object" == typeof cbMu && cbMu.on) ||
             ("object" == typeof unMu && unMu.on) ||
             ("object" == typeof chMu && chMu.on) ||
+            ("object" == typeof fgMu && fgMu.on) ||
             ("object" == typeof lfMu && lfMu.on) ||
             ("object" == typeof ecMu && ecMu.on) ||
             ("object" == typeof dmMu && dmMu.on) ||
@@ -103,6 +104,7 @@ function apply() {
     "object" == typeof cbMu && cbMu.vol(e.music),
     "object" == typeof unMu && unMu.vol(e.music),
     "object" == typeof chMu && chMu.vol(e.music),
+    "object" == typeof fgMu && fgMu.vol(e.music),
     "object" == typeof lfMu && lfMu.vol(e.music),
     "object" == typeof ecMu && ecMu.vol(e.music),
     "object" == typeof dmMu && dmMu.vol(e.music),

@@ -325,6 +325,51 @@ function accOff() {
   } catch (e) {}
   ((Sy.unsub = null), (Sy.ref = null), (Sy.col = null), (Sy.synced = !1), (Sy.state = "off"));
 }
+/* Niveaux de tous les jeux et modes (c:/k: jeu:n), y compris au-delà de NLM (Casse-briques, modes de Fusion…) */
+function lxRead() {
+  const M = {},
+    re = /^([ck]:[^:]+):(\d+)$/,
+    K = new Set(Object.keys(mem));
+  try {
+    Object.keys(localStorage).forEach((k) => K.add(k));
+  } catch (e) {}
+  K.forEach((k) => {
+    const m = re.exec(k);
+    m && st.get(k, !1) && (M[m[1]] = M[m[1]] || []).push(+m[2]);
+  });
+  const o = {};
+  for (const p in M) {
+    const a = M[p].sort((x, y) => x - y),
+      r = [];
+    for (let i = 0; i < a.length; ) {
+      let j = i;
+      for (; j + 1 < a.length && a[j + 1] <= a[j] + 1; ) j++;
+      (r.push(a[i] === a[j] ? "" + a[i] : a[i] + "-" + a[j]), (i = j + 1));
+    }
+    o[p] = r.join(",");
+  }
+  return o;
+}
+function lxApply(L) {
+  let n = 0;
+  L.forEach((x) => {
+    x &&
+      "object" == typeof x &&
+      Object.entries(x).forEach(([p, v]) => {
+        if (!/^[ck]:[^:]+$/.test(p) || "string" != typeof v) return;
+        v.split(",").forEach((r) => {
+          const [a, b] = r.split("-").map(Number);
+          if (!(a >= 0)) return;
+          const z = b >= a ? Math.min(b, a + 1e5) : a;
+          for (let i = a; i <= z; i++) {
+            const k = p + ":" + i;
+            st.get(k, !1) || ("k" === p[0] && st.get("c" + p.slice(1) + ":" + i, !1)) || (st.set(k, !0), n++);
+          }
+        });
+      });
+  });
+  return n;
+}
 function onSnap(e) {
   const t = e.metadata || {};
   if (t.fromCache || t.hasPendingWrites) return;
@@ -408,6 +453,15 @@ function onSnap(e) {
     JSON.stringify(p) === JSON.stringify(styClean(st.get("sty", null))) &&
     !pe) ||
     applyState(m),
+    (() => {
+      quiet = !0;
+      try {
+        lxApply(o.map((e) => e.lx)) && (chip(), "function" == typeof wdRefresh && wdRefresh());
+      } catch (e) {
+      } finally {
+        quiet = !1;
+      }
+    })(),
     st.set("sync:o", i),
     socCredit());
   try {
@@ -452,6 +506,9 @@ async function push() {
     (x && x.f && (t.a2 = x), y && y.f && (t.a3 = y));
   }
   (o && (t.fv = o), i && (t.wd = i));
+  try {
+    t.lx = lxRead();
+  } catch (e) {}
   const r = styClean(st.get("sty", null));
   r && (t.sty = r);
   try {
@@ -484,7 +541,7 @@ function syncHTML() {
   return `<h2 class="s">Sauvegarde</h2><section class="glass play sy"><p class="note">Ta sauvegarde suit ton compte : connecte-toi sur un autre appareil pour retrouver tes niveaux et tes bulles.</p><button class="tg ${e ? "on" : ""}" role="switch" aria-checked="${e}" data-a="syAcc"><span>Synchroniser avec mon compte</span><i></i></button><p class="note" id="accs" style="margin-top:8px">${accText()}</p>${window.__fb ? `<button class="btn alt" data-a="${window.__fb.u ? "fbOut" : "fbIn"}">${window.__fb.u ? "Me déconnecter (" + esc(window.__fb.u) + ")" : "Se connecter ou créer un compte"}</button>` : ""}</section>`;
 }
 ((onSet = (e) => {
-  !quiet && /^(fl|c:|aq$|aq2$|aq3$|fav$|wd$|sty$|pe:seen$)/.test(e) && schedulePush();
+  !quiet && /^(fl|c:|k:|aq$|aq2$|aq3$|fav$|wd$|sty$|pe:seen$)/.test(e) && schedulePush();
 }),
   Object.assign(act, {
     fbIn: () => window.__fb && window.__fb.open(),
