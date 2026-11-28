@@ -143,10 +143,58 @@
     for (let x = 5; x <= 9; x++) g[DY][x] = 0;
     g[DY - 1][7] = 0;
     g[DY - 2][7] = 0;
+    /* Niveau 3 : passages en plus pour monter vers le haut */
+    seed === 3 && (op(1, 2), op(5, 2));
+    /* Aucun cul-de-sac : chaque case ouverte a au moins deux sorties */
+    const hs = (x, y) => (y === DY && x >= 5 && x <= 9) || (x === 7 && (y === DY - 1 || y === DY - 2));
+    for (let ok = 0, it = 0; !ok && it < 20; it++) {
+      ok = 1;
+      for (let y = 1; y < H - 1; y++)
+        for (let x = 1; x <= 7; x++) {
+          if (g[y][x] || hs(x, y) || deg(x, y) >= 2) continue;
+          const c = [
+            [0, 1],
+            [0, -1],
+            [1, 0],
+            [-1, 0],
+          ].find(([a, b]) => {
+            const X = x + 2 * a,
+              Y = y + 2 * b;
+            return (
+              X >= 1 &&
+              X <= W - 2 &&
+              Y >= 1 &&
+              Y <= H - 2 &&
+              g[y + b][x + a] &&
+              !g[Y][X] &&
+              !hs(X, Y) &&
+              !hs(x + a, y + b)
+            );
+          });
+          c && (op(x + c[0], y + c[1]), (ok = 0));
+        }
+    }
+    /* Passages sur les côtés : on sort d'un côté, on revient de l'autre */
+    g.tun = new Set();
+    if (seed >= 2) {
+      const T = rng(seed * 131 + 7),
+        rows = [3, 5, 7, 11, 13, 15],
+        nt = T() < 0.75 ? (seed >= 8 && T() < 0.45 ? 2 : 1) : 0;
+      for (let k = 0; k < nt; k++) {
+        const y = rows.splice(Math.floor(T() * rows.length), 1)[0];
+        g[y][0] = g[y][W - 1] = 0;
+        g.tun.add(y);
+      }
+    }
     return g;
   }
   const isW = (g, x, y) =>
-    g.inf ? x < 0 || x >= W || g.get(x, y) === 1 : y < 0 || y >= H || x < 0 || x >= W || g[y][x] === 1;
+    g.inf
+      ? x < 0 || x >= W || g.get(x, y) === 1
+      : y < 0 || y >= H || (x < 0 || x >= W ? !(g.tun && g.tun.has(y)) : g[y][x] === 1);
+  const wrp = (o) => {
+    G && !G.inf && (o.x < 0 ? (o.x += W) : o.x >= W && (o.x -= W));
+  };
   const DIR = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] },
     REV = { u: "d", d: "u", l: "r", r: "l" };
   /* ===== Lobby ===== */
@@ -284,7 +332,7 @@
     cur = ID;
     const nb = $("#nav");
     nb && (nb.hidden = !0);
-    app.innerHTML = `<div class="zrg zrr"><canvas class="zrbg"></canvas><div class="zrtp"><button class="back" data-a="zrQ">‹ Récif</button><div class="zrti"><b id="zrlv"></b><small id="zrsc"></small></div><div class="zrlf" id="zrlf"></div></div><div class="zrbox"><canvas id="zrc" aria-label="${NAME}"></canvas><div class="zrov" id="zrov"></div></div><p class="zrhint">Glisse le doigt pour nager · flèches au clavier</p></div>`;
+    app.innerHTML = `<div class="zrg zrr"><canvas class="zrbg"></canvas><div class="zrtp"><button class="back" data-a="zrQ">‹ Récif</button><div class="zrti"><b id="zrlv"></b><small id="zrsc"></small></div><div class="zrlf" id="zrlf"></div></div><div class="zrbox"><canvas id="zrc" aria-label="${NAME}"></canvas><div class="zrov" id="zrov"></div></div><p class="zrhint">Glisse le doigt pour nager · flèches au clavier · <button class="zrjb" data-a="zrJoy">${joyOn() ? "🕹 Joystick : oui" : "🕹 Joystick : non"}</button></p><div class="bzjs zrjs${joyOn() ? " vis" : ""}" id="zrjs" style="left:50%;top:calc(100% - 95px)"><i></i></div></div>`;
     G = { n, rank, score: 0, lives: 3, chain: 0 };
     bgLoop(app.querySelector(".zrbg"), wOf(n));
     level(n);
@@ -428,6 +476,18 @@
         c.stroke();
         c.shadowBlur = 0;
       }
+    (g.tun || []).forEach((y) =>
+      [0, W].forEach((x) => {
+        const X = x * TS,
+          gr = c.createLinearGradient(X, 0, x ? X - TS : X + TS, 0);
+        gr.addColorStop(0, wd.gl || "#7ef0ff");
+        gr.addColorStop(1, "rgba(0,0,0,0)");
+        c.globalAlpha = 0.55;
+        c.fillStyle = gr;
+        c.fillRect(x ? X - TS : X, y * TS + 2, TS, TS - 4);
+        c.globalAlpha = 1;
+      }),
+    );
     c.save();
     c.globalCompositeOperation = "source-atop";
     c.restore();
@@ -731,8 +791,28 @@
     if (z.nd && z.d && z.nd === REV[z.d] && z.p > 0) {
       z.x += DIR[z.d][0];
       z.y += DIR[z.d][1];
+      wrp(z);
       z.p = 1 - z.p;
       z.d = z.nd;
+    }
+    /* Virage anticipé ou tardif : on tolère un doigt un peu en avance ou en retard */
+    if (z.nd && z.d && z.p > 0 && z.nd !== z.d && z.nd !== REV[z.d]) {
+      const v = DIR[z.d];
+      if (z.p < 0.34 && canP(z.x, z.y, z.nd)) {
+        z.p = 0;
+        z.d = z.nd;
+      } else if (z.p > 0.66) {
+        const o = { x: z.x + v[0], y: z.y + v[1] };
+        wrp(o);
+        if (canP(o.x, o.y, z.nd)) {
+          z.x = o.x;
+          z.y = o.y;
+          z.p = 0;
+          z.d = z.nd;
+          eat();
+          if (G.state !== "play") return;
+        }
+      }
     }
     let m = G.zs * dt;
     while (m > 0) {
@@ -750,6 +830,7 @@
       if (z.p >= 1) {
         z.x += DIR[z.d][0];
         z.y += DIR[z.d][1];
+        wrp(z);
         z.p = 0;
         eat();
       }
@@ -856,6 +937,7 @@
       if (p.p >= 1) {
         p.x += DIR[p.d][0];
         p.y += DIR[p.d][1];
+        wrp(p);
         p.p = 0;
       }
     }
@@ -994,6 +1076,14 @@
     }
     G.state === "play" && d && (G.z.nd = d);
   };
+  const joyOn = () => !!st.get("zr:joy", !1);
+  act.zrJoy = (e) => {
+    st.set("zr:joy", !joyOn());
+    const b = e && e.closest ? e.closest(".zrjb") : $(".zrjb");
+    b && (b.textContent = joyOn() ? "🕹 Joystick : oui" : "🕹 Joystick : non");
+    const j = $("#zrjs");
+    j && j.classList.toggle("vis", joyOn());
+  };
   let BD = 0;
   function bind() {
     if (BD) return;
@@ -1021,7 +1111,12 @@
     );
     let sx = 0,
       sy = 0,
-      on = 0;
+      on = 0,
+      jo = 0,
+      LJ = "";
+    const JR = 52,
+      dOf = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "r" : "l") : dy > 0 ? "d" : "u"),
+      jel = () => $("#zrjs");
     Input.sur(
       ["toucher", "glisser", "survoler", "lacher"],
       (a, i) => {
@@ -1031,19 +1126,55 @@
           sx = e.clientX;
           sy = e.clientY;
           on = 1;
+          jo = joyOn();
+          const el = jo && jel();
+          el && ((el.style.left = sx + "px"), (el.style.top = sy + "px"), el.classList.add("on"));
           G.state === "ready" && go("");
-        } else if (a === "lacher") on = 0;
-        else {
+        } else if (a === "lacher") {
+          on = 0;
+          LJ = "";
+          const el = jel();
+          el && (el.classList.remove("on"), (el.firstChild.style.transform = ""));
+        } else {
           if (!on || !G) return;
-          const dx = e.clientX - sx,
+          let dx = e.clientX - sx,
             dy = e.clientY - sy;
-          if (Math.hypot(dx, dy) < 22) return;
-          go(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "r" : "l") : dy > 0 ? "d" : "u");
+          const h = Math.hypot(dx, dy);
+          if (jo) {
+            /* Joystick facile : zone morte, base qui suit le pouce, virage choisi selon les couloirs ouverts */
+            const el = jel();
+            if (h > JR) {
+              sx = e.clientX - (dx * JR) / h;
+              sy = e.clientY - (dy * JR) / h;
+              dx = e.clientX - sx;
+              dy = e.clientY - sy;
+              el && ((el.style.left = sx + "px"), (el.style.top = sy + "px"));
+            }
+            el && (el.firstChild.style.transform = `translate(${dx}px,${dy}px)`);
+            if (Math.hypot(dx, dy) < 16) return;
+            const ax = Math.abs(dx),
+              ay = Math.abs(dy),
+              h1 = ax > ay ? (dx > 0 ? "r" : "l") : dy > 0 ? "d" : "u",
+              h2 = ax > ay ? (dy > 0 ? "d" : "u") : dx > 0 ? "r" : "l",
+              q = Math.min(ax, ay) / Math.max(ax, ay),
+              z = G.z,
+              v = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }[z.d],
+              tx = z.p && v ? (G.inf ? z.x + v[0] : (z.x + v[0] + W) % W) : z.x,
+              ty = z.p && v ? z.y + v[1] : z.y;
+            let d = h1;
+            if (q > 0.7 && LJ === h2) d = h2;
+            else if (q > 0.35 && !canP(tx, ty, h1) && canP(tx, ty, h2)) d = h2;
+            LJ = d;
+            go(d);
+            return;
+          }
+          if (h < 14) return;
+          go(dOf(dx, dy));
           sx = e.clientX;
           sy = e.clientY;
         }
       },
-      { passive: !0 },
+      { passive: !0, annulation: !0 },
     );
     addEventListener("resize", () => {
       if (G && $("#zrc")) {
@@ -1397,7 +1528,7 @@
     cur = ID;
     const nb = $("#nav");
     nb && (nb.hidden = !0);
-    app.innerHTML = `<div class="zrg zrr"><canvas class="zrbg"></canvas><div class="zrtp"><button class="back" data-a="zrQ">‹ Récif</button><div class="zrti"><b id="zrlv"></b><small id="zrsc"></small></div><div class="zrlf" id="zrlf"></div></div><div class="zrbox"><canvas id="zrc" aria-label="${NAME}"></canvas><div class="zrov" id="zrov"></div></div><p class="zrhint">Glisse le doigt pour nager · fuis la marée d’encre !</p></div>`;
+    app.innerHTML = `<div class="zrg zrr"><canvas class="zrbg"></canvas><div class="zrtp"><button class="back" data-a="zrQ">‹ Récif</button><div class="zrti"><b id="zrlv"></b><small id="zrsc"></small></div><div class="zrlf" id="zrlf"></div></div><div class="zrbox"><canvas id="zrc" aria-label="${NAME}"></canvas><div class="zrov" id="zrov"></div></div><p class="zrhint">Fuis la marée d’encre ! · <button class="zrjb" data-a="zrJoy">${joyOn() ? "🕹 Joystick : oui" : "🕹 Joystick : non"}</button></p><div class="bzjs zrjs${joyOn() ? " vis" : ""}" id="zrjs" style="left:50%;top:calc(100% - 95px)"><i></i></div></div>`;
     const g = {
       inf: 1,
       R: {},

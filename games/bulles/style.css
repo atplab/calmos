@@ -35,3 +35,26 @@
     0 0 14px #22d3ee,
     0 0 0 2px #fff;
 }
+
+.zrjs {
+  position: fixed;
+  opacity: 0;
+}
+.zrjs.vis {
+  opacity: 0.3;
+}
+.zrjs.on {
+  opacity: 0.75;
+}
+.zrjb {
+  font: inherit;
+  color: inherit;
+  background: rgba(126, 240, 255, 0.14);
+  border: 1px solid rgba(126, 240, 255, 0.4);
+  border-radius: 99px;
+  padding: 3px 10px;
+  margin-left: 2px;
+}
+.zrg .zrbox {
+  touch-action: none;
+}
