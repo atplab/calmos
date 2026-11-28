@@ -18,3 +18,49 @@ body:not(#zz) .top.stk {
   padding-left: 18px !important;
   padding-right: 18px !important;
 }
+/* Barre du haut : ne flotte plus (le sticky + scroll-padding comptait la zone système deux fois et chevauchait le contenu) */
+body:not(#zz) .top.stk {
+  position: relative;
+  top: auto;
+}
+/* La zone système (padding de :root) n'est comptée qu'une fois : pas de défilement si tout tient */
+body {
+  min-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+/* Même hauteur pour tous les en-têtes (bouton retour à 12 px sous la zone système) */
+.rfl {
+  margin-top: -8px;
+}
+.vzf.hub > .vztp {
+  margin-top: -2px;
+}
+.kzt {
+  padding-top: calc(9px + env(safe-area-inset-top, 0px));
+}
+.hf .hhd {
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+}
+.arw .vztp,
+.sgw > .vztp {
+  margin-top: -8px;
+}
+body:not(#zz) .sjw > .top.stk {
+  margin-top: 0 !important;
+}
+.sjw {
+  margin-top: -20px;
+}
+@media (min-width: 700px) and (hover: hover) {
+  body:not(#zz) .top.stk {
+    margin-top: -28px;
+  }
+  .sjw {
+    margin-top: -28px;
+  }
+  body .wlf > .wltp,
+  .rfl,
+  .arw .vztp,
+  .sgw > .vztp {
+    margin-top: -16px;
+  }
+}

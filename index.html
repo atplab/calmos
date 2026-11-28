@@ -95912,7 +95912,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1275 · gs527${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1277 · gs529${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -144245,9 +144245,9 @@ body:not(#zz) .rfpl {
   filter: none !important;
 }
 body:not(#zz) .back,
-body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr) > .chip,
-body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr) > .hb,
-body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr) > .tl.tlk {
+body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr, .hrt, .sht) > .chip,
+body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr, .hrt, .sht) > .hb,
+body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr, .hrt, .sht) > .tl.tlk {
   height: 38px !important;
   min-height: 38px !important;
   box-sizing: border-box !important;
@@ -144262,9 +144262,9 @@ body:not(#zz) .back {
   padding: 0 !important;
   font-size: 0 !important;
 }
-body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr) > .chip,
-body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr) > .hb,
-body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr) > .tl.tlk {
+body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr, .hrt, .sht) > .chip,
+body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr, .hrt, .sht) > .hb,
+body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr, .hrt, .sht) > .tl.tlk {
   padding: 0 16px !important;
   font-size: 15px !important;
   gap: 6px;
@@ -144295,6 +144295,52 @@ body:not(#zz) .top.stk {
   margin-right: calc(-1 * var(--apx, 18px)) !important;
   padding-left: 18px !important;
   padding-right: 18px !important;
+}
+/* Barre du haut : ne flotte plus (le sticky + scroll-padding comptait la zone système deux fois et chevauchait le contenu) */
+body:not(#zz) .top.stk {
+  position: relative;
+  top: auto;
+}
+/* La zone système (padding de :root) n'est comptée qu'une fois : pas de défilement si tout tient */
+body {
+  min-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+/* Même hauteur pour tous les en-têtes (bouton retour à 12 px sous la zone système) */
+.rfl {
+  margin-top: -8px;
+}
+.vzf.hub > .vztp {
+  margin-top: -2px;
+}
+.kzt {
+  padding-top: calc(9px + env(safe-area-inset-top, 0px));
+}
+.hf .hhd {
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+}
+.arw .vztp,
+.sgw > .vztp {
+  margin-top: -8px;
+}
+body:not(#zz) .sjw > .top.stk {
+  margin-top: 0 !important;
+}
+.sjw {
+  margin-top: -20px;
+}
+@media (min-width: 700px) and (hover: hover) {
+  body:not(#zz) .top.stk {
+    margin-top: -28px;
+  }
+  .sjw {
+    margin-top: -28px;
+  }
+  body .wlf > .wltp,
+  .rfl,
+  .arw .vztp,
+  .sgw > .vztp {
+    margin-top: -16px;
+  }
 }
 </style><style id="pzbadge">body:not(#zz) .back[data-pz] {
   position: relative;

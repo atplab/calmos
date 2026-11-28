@@ -20,9 +20,9 @@ body:not(#zz) .rfpl {
   filter: none !important;
 }
 body:not(#zz) .back,
-body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr) > .chip,
-body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr) > .hb,
-body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr) > .tl.tlk {
+body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr, .hrt, .sht) > .chip,
+body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr, .hrt, .sht) > .hb,
+body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr, .hrt, .sht) > .tl.tlk {
   height: 38px !important;
   min-height: 38px !important;
   box-sizing: border-box !important;
@@ -37,9 +37,9 @@ body:not(#zz) .back {
   padding: 0 !important;
   font-size: 0 !important;
 }
-body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr) > .chip,
-body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr) > .hb,
-body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr) > .tl.tlk {
+body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr, .hrt, .sht) > .chip,
+body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr, .hrt, .sht) > .hb,
+body:not(#zz) :is(.top, .wltp, .vztp, .rftp, .zrtp, .pet, .kzt, .hhd, .tr, .hrt, .sht) > .tl.tlk {
   padding: 0 16px !important;
   font-size: 15px !important;
   gap: 6px;
