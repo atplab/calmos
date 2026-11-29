@@ -1,40 +1,154 @@
+/* Variantes d'un même module de musique (ex. Galacfish normal / combat) : la 1re clé gère l'arrêt, les autres choisissent la variante. */
+const plVar = (keys, set, sel) =>
+  keys.map((k) => () => (on) => {
+    try {
+      const g = PLK && !PLPA && keys.includes(PLK) ? PLK : null;
+      if (k === keys[0]) {
+        if (g && g !== k) return;
+        (sel(null), set(on));
+      } else on && (sel(k), set(!0));
+    } catch (e) {}
+  });
+const plGf = plVar(
+    ["galac", "galacb"],
+    (b) => "function" == typeof gfMus && gfMus(b),
+    (k) => {
+      "object" == typeof gfMu &&
+        (k ? ((gfMu.I = 1), (gfMu.__pb = 1)) : gfMu.__pb && ((gfMu.__pb = 0), (gfMu.I = 0)));
+    },
+  ),
+  plFg = plVar(
+    ["planetes", "fgeau", "fgorb"],
+    (b) => "function" == typeof fgMus && fgMus(b),
+    (k) => {
+      "object" == typeof fgMu && (fgMu.fm = { fgeau: "e", fgorb: "o" }[k] || 0);
+    },
+  ),
+  plFn = (n) => () => (on) => {
+    const f = window[n];
+    "function" == typeof f && f(on);
+  };
 const PLT = [
-  ["m3", "Marée d’étoiles", "Constellations", () => m3Mus, "#3fc0cc", "#0e4f78"],
-  ["tetris", "Blocs de glace", "Tèconta", () => ttMus, "#8fd8ff", "#3d4fa0"],
-  ["g2048", "Les cloches qui doublent", "2048", () => g2Mus, "#ffd9a0", "#7a4a2a"],
-  ["blocs", "Le jardin de bois", "Enligne-bloc", () => bxMus, "#c8e6b0", "#3a5a2a"],
-  ["colorie", "Pinceaux d’hiver", "Coloriage", () => cbMus, "#ffb36b", "#a23d8a"],
-  ["hoho", "Table de velours", "HoHo", () => unMus, "#2a9d68", "#0d3b29"],
-  ["cherche", "Jardin sous la neige", "Cherche et trouve", () => chMus, "#9ad98a", "#2b6a4a"],
-  ["sudoku", "Chiffres au calme", "Sudoku", () => lfMus, "#9a86e8", "#2a1f66"],
-  ["chess", "La clairière", "Échecs", () => ecMus, "#7fb88a", "#2b5f45"],
-  ["draughts", "Le damier du soir", "Dames", () => dmMus, "#d9a066", "#5a3320"],
-  ["scrabble", "Les lettres du soir", "Motuiles", () => mtMus, "#e9d3a1", "#5a3a1a"],
-  ["airhockey", "Glisse sur la glace", "Air hockey", () => ahMus, "#bfe8ff", "#3a5aa8"],
-  ["brick", "Rue du givre", "Casse-briques", () => bkMus, "#c8adff", "#3f3a8f"],
-  ["planetes", "Bocal de lumière", "Fusion à gogo", () => fgMus, "#ffb38a", "#4a2f70"],
-  ["flow", "Fils de lumière", "Fils de couleur", () => fiMus, "#ff8fb8", "#5a3a9a"],
-  ["base", "Calme d’origine", "Musique de fond de l’application", () => () => {}, "#a99cf0", "#5458AB"],
-  ["pr0", "Le voyage de Zeni", "Mode histoire · Prologue", () => stMus(0), "#ffd9a0", "#5a3a8a"],
+  ["pr0", "Prologue", "Le voyage de Zeni", () => stMus(0), "#ffd9a0", "#5a3a8a"],
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => [
     "pr" + k,
     "Chapitre " + k,
-    "Mode histoire",
+    "Le voyage de Zeni",
     () => stMus(k),
     ["#9fd8ff", "#ffc9a0", "#c9b0ff", "#a0e8c0", "#ffb0c8", "#ffe28a"][k % 6],
     ["#2a3f8a", "#6a3a5a", "#3a2a7a", "#1f5a5a", "#7a2a5a", "#5a4a1a"][k % 6],
   ]),
+  ["brick", "Rue du givre", "Casse-briques", plFn("kbMus"), "#c8adff", "#3f3a8f"],
+  ["recif", "Le récif gourmand", "Récif appétissant", plFn("zrMus"), "#7fe0c8", "#1f4f7a"],
+  ["garde", "Vagues en garde", "Attaque marine", plFn("zgMus"), "#8fc8ff", "#22306a"],
+  ["crabes", "Pinces et pirouettes", "Crabes farceurs", plFn("zcMus"), "#ffb08a", "#6a2a3a"],
+  ["bulles", "Pluie de bulles", "Bulles", plFn("bzMus"), "#b8e8ff", "#3a4fa0"],
+  ["galac", "Galaxie des profondeurs", "Galacfish", plGf[0], "#9ab8ff", "#1a1f5a"],
+  ["galacb", "Le grand combat", "Galacfish · Combat", plGf[1], "#ff9a9a", "#3a1a4a"],
+  ["planetes", "Bocal de lumière", "Fusion à gogo · Fruits", plFg[0], "#ffb38a", "#4a2f70"],
+  ["fgeau", "Lumières sous l’eau", "Fusion à gogo · Sous l’eau", plFg[1], "#8ae0e8", "#1f3f7a"],
+  ["fgorb", "Orbite enchantée", "Fusion à gogo · Planètes", plFg[2], "#d9b8ff", "#2a1f5a"],
+  ["tetris", "Blocs de glace", "Tèconta", () => ttMus, "#8fd8ff", "#3d4fa0"],
+  ["g2048", "Les cloches qui doublent", "2048", () => g2Mus, "#ffd9a0", "#7a4a2a"],
+  ["blocs", "Le jardin de bois", "Enligne-bloc", () => bxMus, "#c8e6b0", "#3a5a2a"],
+  ["scrabble", "Les lettres du soir", "Motuiles", () => mtMus, "#e9d3a1", "#5a3a1a"],
+  ["chess", "La clairière", "Échecs", () => ecMus, "#7fb88a", "#2b5f45"],
+  ["draughts", "Le damier du soir", "Dames", () => dmMus, "#d9a066", "#5a3320"],
+  ["hoho", "Table de velours", "HoHo", () => unMus, "#2a9d68", "#0d3b29"],
+  ["solitaire", "Patience au coin du feu", "Solitaire", plFn("soMus"), "#ffd08a", "#5a2a1a"],
+  ["carcache", "Cartes cachées", "Carcaché", plFn("ccMus"), "#ffb0d0", "#4a1f5a"],
+  ["airhockey", "Glisse sur la glace", "Air hockey", () => ahMus, "#bfe8ff", "#3a5aa8"],
+  ["billard", "Feutre vert", "Billard", plFn("blMus"), "#8ad8a0", "#1f4a3a"],
+  [
+    "cuisine",
+    "Cuisine et pêche",
+    "Cuisine · Pêche",
+    () => (on) => {
+      "function" == typeof kzMus && kzMus(on || (!(PLK && !PLPA) && !document.hidden && "peche" === cur));
+    },
+    "#ffd9a0",
+    "#2a5a7a",
+  ],
+  ["m3", "Marée d’étoiles", "Constellations", () => m3Mus, "#3fc0cc", "#0e4f78"],
+  ["colorie", "Pinceaux d’hiver", "Coloriage", () => cbMus, "#ffb36b", "#a23d8a"],
+  ["cherche", "Jardin sous la neige", "Cherche et trouve", () => chMus, "#9ad98a", "#2b6a4a"],
+  ["sudoku", "Chiffres au calme", "Sudoku", () => lfMus, "#9a86e8", "#2a1f66"],
+  ["flow", "Fils de lumière", "Fils de couleur", () => fiMus, "#ff8fb8", "#5a3a9a"],
+  ["base", "Calme d’origine", "Musique de fond de l’application", () => () => {}, "#a99cf0", "#5458AB"],
 ];
+/* Playlists du lecteur : [id, nom, clés des musiques, couleur 1, couleur 2]. Ajouter une musique : sa clé dans PLT et dans une playlist. */
+const PLG = [
+  ["zeni", "Le voyage de Zeni", PLT.filter((t) => /^pr\d+$/.test(t[0])).map((t) => t[0]), "#ffd9a0", "#5a3a8a"],
+  ["arcade", "Arcade", ["brick", "recif", "garde", "crabes", "bulles"], "#c8adff", "#2a1f6a"],
+  ["galac", "Galacfish", ["galac", "galacb"], "#9ab8ff", "#1a1f5a"],
+  ["fusion", "Fusion à gogo", ["planetes", "fgeau", "fgorb"], "#ffb38a", "#4a2f70"],
+  ["blocs", "Jeux de blocs", ["tetris", "g2048", "blocs"], "#8fd8ff", "#3d4fa0"],
+  ["societe", "Jeux de société", ["scrabble", "chess", "draughts"], "#e9d3a1", "#5a3a1a"],
+  ["cartes", "Jeux de cartes", ["hoho", "solitaire", "carcache"], "#2a9d68", "#0d3b29"],
+  ["salle", "Salle de jeux", ["airhockey", "billard"], "#bfe8ff", "#1f4a3a"],
+  ["cuisine", "Cuisine et pêche", ["cuisine"], "#ffd9a0", "#2a5a7a"],
+  ["detente", "Détente", ["m3", "colorie", "cherche", "sudoku", "flow"], "#9ad98a", "#2a1f66"],
+  ["calmos", "Calmos", ["base"], "#a99cf0", "#5458AB"],
+];
+let PLQ = null;
+let PLV = null;
+let PLGA = 0;
+const plG = (id) => {
+  if ("fav" === id) {
+    const f = plFav();
+    return ["fav", "Favoris", PLT.filter((t) => f.includes(t[0])).map((t) => t[0]), "#ffe28a", "#7a4a2a"];
+  }
+  return PLG.find((g) => g[0] === id) || null;
+};
+const plOf = (k) => (PLG.find((g) => g[2].includes(k)) || PLG[0])[0];
+const plNm = (t) => {
+  const m = /^pr(\d+)$/.exec(t[0]);
+  try {
+    if (m && +m[1] && "undefined" != typeof CHP && CHP[+m[1] - 1]) return "Chapitre " + m[1] + " · " + CHP[+m[1] - 1].t;
+  } catch (e) {}
+  return t[1];
+};
 let PLC = 0;
 let PLT0 = 0;
 let PLE = 0;
 let PLI = 0;
+const PLAR = {
+  recif:
+    '<ellipse cx="46" cy="52" rx="22" ry="14" fill="#ffd18a"/><path d="M66 52l16-12v24z" fill="#ffd18a"/><circle cx="36" cy="48" r="3" fill="#22283a"/><path d="M8 92q8-22 4-40M20 92q6-14 2-26M84 92q-6-18 0-30" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>',
+  garde:
+    '<path d="M50 18v52M38 28h24M30 58q4 18 20 18t20-18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="50" cy="18" r="6" fill="none" stroke="#fff" stroke-width="4"/><path d="M0 86q12-8 25 0t25 0 25 0 25 0v14H0z" fill="#fff" opacity=".3"/>',
+  crabes:
+    '<ellipse cx="50" cy="60" rx="24" ry="15" fill="#ff7a6b"/><path d="M26 54q-14-6-12-22 8 2 10 10M74 54q14-6 12-22-8 2-10 10" stroke="#ff7a6b" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="42" cy="44" r="4" fill="#fff"/><circle cx="58" cy="44" r="4" fill="#fff"/><path d="M30 72l-10 10M70 72l10 10M40 75l-4 12M60 75l4 12" stroke="#ff7a6b" stroke-width="4" stroke-linecap="round"/>',
+  bulles:
+    '<g fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="2.5"><circle cx="40" cy="58" r="20"/><circle cx="68" cy="34" r="12"/><circle cx="72" cy="72" r="8"/><circle cx="26" cy="24" r="6"/></g><path d="M30 50q4-8 12-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  galac:
+    '<circle cx="64" cy="34" r="14" fill="#ffd18a"/><path d="M44 36q20-10 40-2" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><path d="M18 70q16-14 34 0-18 14-34 0z" fill="#8ad0ff"/><path d="M52 70l12-9v18z" fill="#8ad0ff"/><g fill="#fff"><circle cx="20" cy="22" r="2"/><circle cx="84" cy="70" r="2.4"/><circle cx="40" cy="14" r="1.6"/></g>',
+  solitaire:
+    '<rect x="22" y="24" width="34" height="48" rx="5" fill="#fff" transform="rotate(-10 39 48)"/><rect x="44" y="28" width="34" height="48" rx="5" fill="#fff"/><path d="M61 44l-7 9 7 9 7-9z" fill="#e5464f"/>',
+  carcache:
+    '<rect x="30" y="22" width="40" height="56" rx="6" fill="#fff" opacity=".9"/><rect x="36" y="28" width="28" height="44" rx="4" fill="none" stroke="#a23d8a" stroke-width="2.5"/><text x="50" y="58" font-size="22" font-family="Georgia,serif" text-anchor="middle" fill="#a23d8a">?</text>',
+  billard:
+    '<circle cx="50" cy="52" r="26" fill="#14161f"/><circle cx="50" cy="52" r="11" fill="#fff"/><text x="50" y="57" font-size="14" font-family="Georgia,serif" text-anchor="middle" fill="#14161f">8</text><circle cx="40" cy="40" r="5" fill="#fff" opacity=".25"/>',
+  cuisine:
+    '<path d="M24 50h52v8q0 22-26 22T24 58z" fill="#fff" opacity=".92"/><path d="M76 54h12" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M38 40q-6-8 0-16M50 40q-6-8 0-16M62 40q-6-8 0-16" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>',
+  draughts:
+    '<g fill="#fff" opacity=".18"><rect x="14" y="14" width="18" height="18"/><rect x="50" y="14" width="18" height="18"/><rect x="32" y="32" width="18" height="18"/><rect x="68" y="32" width="18" height="18"/><rect x="14" y="50" width="18" height="18"/><rect x="50" y="50" width="18" height="18"/><rect x="32" y="68" width="18" height="18"/><rect x="68" y="68" width="18" height="18"/></g><circle cx="41" cy="58" r="15" fill="#2a1a12"/><circle cx="41" cy="58" r="9" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><circle cx="62" cy="42" r="15" fill="#fff"/><circle cx="62" cy="42" r="9" fill="none" stroke="#5a3320" stroke-opacity=".4" stroke-width="2"/>',
+  scrabble:
+    '<g font-family="Georgia,serif" font-size="22" text-anchor="middle" fill="#5a3a1a"><rect x="14" y="38" width="22" height="24" rx="3" fill="#fff"/><text x="25" y="57">M</text><rect x="39" y="38" width="22" height="24" rx="3" fill="#fff"/><text x="50" y="57">O</text><rect x="64" y="38" width="22" height="24" rx="3" fill="#fff"/><text x="75" y="57">T</text></g>',
+  g2048:
+    '<g font-family="Nunito Sans,sans-serif" font-weight="700" text-anchor="middle"><rect x="16" y="16" width="32" height="32" rx="6" fill="#fff" opacity=".9"/><text x="32" y="38" font-size="16" fill="#7a4a2a">2</text><rect x="52" y="16" width="32" height="32" rx="6" fill="#ffd18a"/><text x="68" y="38" font-size="16" fill="#7a4a2a">4</text><rect x="16" y="52" width="68" height="32" rx="6" fill="#ff9a5a"/><text x="50" y="74" font-size="18" fill="#fff">2048</text></g>',
+  blocs:
+    '<g fill="#fff"><rect x="16" y="58" width="22" height="22" rx="4" opacity=".9"/><rect x="40" y="58" width="22" height="22" rx="4" opacity=".9"/><rect x="64" y="58" width="22" height="22" rx="4" opacity=".9"/><rect x="40" y="34" width="22" height="22" rx="4" opacity=".6"/><rect x="40" y="10" width="22" height="22" rx="4" opacity=".35"/></g>',
+};
 function plArt(e) {
   const t = PLT.find((t) => t[0] === e),
-    a = "pa" + e;
+    a = "pa" + e,
+    k = { galacb: "galac", fgeau: "planetes", fgorb: "planetes" }[e] || e;
   let s = "";
   return (
-    (s = /^pr\d+$/.test(e)
+    (s = PLAR[k]
+      ? PLAR[k] + ("galacb" === e ? '<path d="M70 70l8-14 4 10 8-4-6 14z" fill="#ffe9a8"/>' : "")
+      : /^pr\d+$/.test(e)
       ? '<path d="M50 30q-16-8-32-4v46q16-4 32 4 16-8 32-4V26q-16-4-32 4z" fill="#fff" opacity=".9"/><path d="M50 30v46" stroke="#5a3a8a" stroke-width="2" opacity=".5"/><circle cx="72" cy="20" r="4" fill="#ffe9a8"/><circle cx="24" cy="16" r="2.4" fill="#fff"/>'
       : "base" === e
         ? '<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M12 38q19-14 38 0t38 0"/><path d="M12 54q19-14 38 0t38 0" opacity=".7"/><path d="M12 70q19-14 38 0t38 0" opacity=".5"/></g><circle cx="50" cy="22" r="7" fill="#ffe9a8"/>'
@@ -54,7 +168,7 @@ function plArt(e) {
                       ? '<path d="M0 100V78l10-16 8 10 10-24 12 22 8-10 14-26 16 30 8-8 14 20v24z" fill="#0b2e22" opacity=".55"/><text x="50" y="66" font-size="54" text-anchor="middle" fill="#fff">♞</text>'
                       : "airhockey" === e
                         ? '<g stroke="#fff" stroke-opacity=".5" stroke-width="1.6" fill="none"><circle cx="50" cy="50" r="22"/><path d="M0 50h100"/></g><circle cx="38" cy="64" r="14" fill="#e5464f"/><circle cx="38" cy="64" r="6" fill="#a8222c"/><circle cx="66" cy="38" r="8" fill="#22283a"/>'
-                        : "planetes" === e
+                        : "planetes" === k
                           ? '<rect x="24" y="22" width="52" height="62" rx="12" fill="#fff" opacity=".16" stroke="#fff" stroke-opacity=".7" stroke-width="2.5"/><circle cx="40" cy="70" r="11" fill="#ff6b7a"/><circle cx="61" cy="68" r="13" fill="#ffd24a"/><circle cx="50" cy="51" r="9" fill="#8ad0ff"/><circle cx="37" cy="66" r="3" fill="#fff" opacity=".6"/>'
                         : "brick" === e
                           ? '<g fill="#fff" opacity=".9"><rect x="10" y="16" width="24" height="10" rx="2"/><rect x="38" y="16" width="24" height="10" rx="2"/><rect x="66" y="16" width="24" height="10" rx="2"/></g><g fill="#fff" opacity=".55"><rect x="24" y="30" width="24" height="10" rx="2"/><rect x="52" y="30" width="24" height="10" rx="2"/></g><circle cx="58" cy="64" r="5" fill="#ffe9a8"/><rect x="34" y="84" width="34" height="7" rx="3.5" fill="#fff"/>'
@@ -78,9 +192,9 @@ function plSess() {
         s = new Image(),
         n = (a) => {
           e.metadata = new MediaMetadata({
-            title: t[1],
+            title: plNm(t),
             artist: "Calmos · " + t[2],
-            album: "Musiques des jeux",
+            album: (plG(PLQ || plOf(t[0])) || PLG[0])[1],
             artwork: a ? [{ src: a, sizes: "512x512", type: "image/png" }] : [],
           });
         };
@@ -178,6 +292,8 @@ function plDraw() {
       (e.id = "plo"),
       (e.className = "plo"),
       document.body.appendChild(e));
+    const bd = document.createElement("div");
+    ((bd.id = "plbd"), (bd.className = "plbd"), (bd.onclick = () => act.plx()), document.body.insertBefore(bd, e));
     let t = 0,
       a = 0,
       s = !1;
@@ -187,8 +303,8 @@ function plDraw() {
         ((s = !1),
           (a = 0),
           !(e.scrollTop <= 0 && 1 === n.touches.length) ||
-            (n.target.closest && n.target.closest("input")) ||
-            ((t = n.touches[0].clientY), (s = null)));
+            (n.target.closest && n.target.closest("input,.plgs")) ||
+            ((t = n.touches[0].clientY), (window.__plx0 = n.touches[0].clientX), (s = null)));
       },
       { passive: !0 },
     ),
@@ -197,6 +313,8 @@ function plDraw() {
         (n) => {
           if (null === s || !0 === s) {
             const o = n.touches[0].clientY - t;
+            /* glissement surtout horizontal : ce n'est pas un geste de fermeture */
+            if (null === s && Math.abs(n.touches[0].clientX - (window.__plx0 || 0)) > Math.abs(o)) return void (s = !1);
             if (null === s)
               if (o > 8 && e.scrollTop <= 0) s = !0;
               else if (o < -4) return void (s = !1);
@@ -220,17 +338,46 @@ function plDraw() {
     s = !!PLK && !PLPA,
     n = (e) => `<svg viewBox="0 0 24 24" aria-hidden="true">${e}</svg>`,
     o = plFav(),
-    i = (e) =>
-      `<div class="plrw"><button class="plr${PLK === e[0] ? " on" : ""}" data-a="plp" data-v="${e[0]}"><span class="plth">${plArt(e[0])}</span><span class="plrt"><b>${e[1]}</b><small>${e[2]}</small></span>${PLK !== e[0] || PLPA ? "" : '<i class="pleq"><u></u><u></u><u></u></i>'}</button>${plHe(e[0], o)}</div>`,
-    r = PLT.map(i).join(""),
-    l = PLT.filter((e) => o.includes(e[0]))
+    q = plG(PLQ || plOf(a[0])) || PLG[0];
+  (PLV && plG(PLV) && plG(PLV)[2].length) || (PLV = PLK ? q[0] : plOf("match3" === cur ? "m3" : PLT.some((t) => t[0] === cur) ? cur : "pr0"));
+  const v = plG(PLV),
+    gs = (o.length ? [plG("fav")] : []).concat(PLG),
+    cv = (g) => {
+      const k = g[2];
+      return k.length >= 4
+        ? `<span class="plgm">${k
+            .slice(0, 4)
+            .map((e) => plArt(e))
+            .join("")}</span>`
+        : plArt(k[0]);
+    },
+    gc = (g) =>
+      `<button class="plg${g[0] === PLV ? " on" : ""}" data-a="plpg" data-v="${g[0]}" style="--g1:${g[3]};--g2:${g[4]}"><span class="plgc">${cv(g)}${s && g[0] === (PLQ || plOf(PLK)) ? '<i class="pleq"><u></u><u></u><u></u></i>' : ""}</span><b>${g[1]}</b><small>${g[2].length} musique${g[2].length > 1 ? "s" : ""}</small></button>`,
+    i = (e, k) =>
+      `<div class="plrw"><button class="plr${PLK === e[0] ? " on" : ""}" data-a="plp" data-v="${e[0]}"><span class="pln">${PLK !== e[0] || PLPA ? k + 1 : '<i class="pleq"><u></u><u></u><u></u></i>'}</span><span class="plth">${plArt(e[0])}</span><span class="plrt"><b>${plNm(e)}</b><small>${e[2]}</small></span></button>${plHe(e[0], o)}</div>`,
+    r = v[2]
+      .map((k) => PLT.find((t) => t[0] === k))
+      .filter(Boolean)
       .map(i)
-      .join("");
-  ((e.innerHTML = `<div class="plp" id="plp" style="--c1:${a[4]};--c2:${a[5]}"><div class="plh"><button class="plcl" data-a="plx" aria-label="Fermer">${n('<path d="M6 9l6 6 6-6"/>')}</button><b>Lecteur de musique</b><span></span></div>\n <div class="plcv${s ? " pl" : ""}">${plArt(a[0])}</div><div class="plti"><div><b>${a[1]}</b><span>Calmos · ${a[2]}</span></div>${plHe(a[0], o)}</div>\n <div class="plpbw"><div class="plpbr"><i id="plpb" style="width:0"></i></div><div class="plt"><span id="ple">${plFmt(plEl())}</span><span>en boucle</span></div></div>\n <div class="plct"><button data-a="plnx" data-v="-1" aria-label="Précédent">${n('<path d="M6 5v14M19 5L8 12l11 7z" fill="currentColor"/>')}</button><button class="plbig" data-a="plpl" aria-label="${s ? "Pause" : "Lecture"}">${n(s ? '<path d="M8 5v14M16 5v14" stroke-width="3.4"/>' : '<path d="M8 5l12 7-12 7z" fill="currentColor"/>')}</button><button data-a="plnx" data-v="1" aria-label="Suivant">${n('<path d="M18 5v14M5 5l11 7-11 7z" fill="currentColor"/>')}</button></div>\n <label class="plvo">${n('<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>')}<input type="range" min="0" max="100" value="${prefs().vol}" data-r="vol" aria-label="Volume"><span id="vv" hidden></span></label><button class="plbgb${!1 === prefs().pbg ? "" : " on"}" data-a="plbg" aria-pressed="${!1 !== prefs().pbg}">${n('<path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2"/>')}<span>Musique hors de l’application<small>${!1 === prefs().pbg ? "Désactivée : la musique s’arrête quand tu quittes" : "Activée : la musique continue quand tu quittes"}</small></span><i></i></button>\n ${l ? `<h3>Favoris</h3><div class="plls">${l}</div>` : ""}<h3>Toutes les musiques</h3><div class="plls">${r}</div>${PLK ? '<button class="btn alt plsp" data-a="pls">Arrêter la lecture</button>' : ""}</div>`),
+      .join(""),
+    vp = s && (PLQ || plOf(PLK)) === v[0];
+  ((e.innerHTML = `<div class="plp" id="plp" style="--c1:${a[4]};--c2:${a[5]}"><div class="plh"><span></span><b>Musique</b><button class="plcl" data-a="plx" aria-label="Fermer">${n('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
+ <div class="plbga${s ? " pl" : ""}" aria-hidden="true">${plArt(a[0]).replace("<svg ", "<svg preserveAspectRatio=\"xMidYMid slice\" ")}</div><div class="plnow"><div class="plnr"><div class="plti"><div><b>${plNm(a)}</b><span>${a[2]}</span></div>${plHe(a[0], o)}</div>
+ <div class="plpbw"><div class="plpbr"><i id="plpb" style="width:0"></i></div><div class="plt"><span id="ple">${plFmt(plEl())}</span><span>en boucle</span></div></div>
+ <div class="plct"><button data-a="plnx" data-v="-1" aria-label="Précédent">${n('<path d="M6 5v14M19 5L8 12l11 7z" fill="currentColor"/>')}</button><button class="plbig" data-a="plpl" aria-label="${s ? "Pause" : "Lecture"}">${n(s ? '<path d="M8 5v14M16 5v14" stroke-width="3.4"/>' : '<path d="M8 5l12 7-12 7z" fill="currentColor"/>')}</button><button data-a="plnx" data-v="1" aria-label="Suivant">${n('<path d="M18 5v14M5 5l11 7-11 7z" fill="currentColor"/>')}</button></div></div></div>
+ <div class="plgt"><h3>Playlists</h3><button class="plga${PLGA ? " on" : ""}" data-a="plgall" aria-expanded="${!!PLGA}" aria-controls="plgs"><span>${PLGA ? "Réduire" : "Tout afficher"}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="plgs${PLGA ? " all" : ""}" id="plgs">${gs.map(gc).join("")}</div>
+ <section class="plgd" style="--g1:${v[3]};--g2:${v[4]}"><div class="plgh"><span class="plgi">${cv(v)}</span><div><small>Playlist</small><b>${v[1]}</b><span>${v[2].length} musique${v[2].length > 1 ? "s" : ""} · en boucle</span></div><button class="plgo" data-a="plpq" data-v="${v[0]}" aria-label="${vp ? "Pause" : "Lire la playlist"}">${n(vp ? '<path d="M8 5v14M16 5v14" stroke-width="3.4"/>' : '<path d="M8 5l12 7-12 7z" fill="currentColor"/>')}</button></div><div class="plls">${r}</div></section>
+ <button class="plbgb${!1 === prefs().pbg ? "" : " on"}" data-a="plbg" aria-pressed="${!1 !== prefs().pbg}">${n('<path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2"/>')}<span>Musique hors de l’application<small>${!1 === prefs().pbg ? "Désactivée : la musique s’arrête quand tu quittes" : "Activée : la musique continue quand tu quittes"}</small></span><i></i></button>${PLK ? '<button class="btn alt plsp" data-a="pls">Arrêter la lecture</button>' : ""}</div>`),
     PLI || (PLI = setInterval(plTick, 1e3)),
     plTick(),
-    (e.scrollTop = t),
-    document.querySelectorAll(".plfab").forEach((e) => e.classList.toggle("on", !!PLK && !PLPA)));
+    (e.scrollTop = t));
+  try {
+    const g = document.getElementById("plgs"),
+      c = g && g.querySelector(".plg.on");
+    c && (g.scrollLeft = (window.__plgx != null ? window.__plgx : c.offsetLeft - 20));
+    g && g.addEventListener("scroll", () => (window.__plgx = g.scrollLeft), { passive: !0 });
+  } catch (e) {}
+  document.querySelectorAll(".plfab").forEach((e) => e.classList.toggle("on", !!PLK && !PLPA));
 }
 function plStart(e) {
   const t = prefs();
@@ -250,7 +397,27 @@ function plStart(e) {
     const e = prefs();
     ((e.pbg = !1 === e.pbg), savePrefs(), plDraw());
   },
-  plr: plDraw,
+  plr: () => {
+    (document.getElementById("plo") || ((PLV = null), (window.__plgx = null)), plDraw());
+  },
+  plpg: (e) => {
+    const a = PLGA;
+    ((PLV = e), (PLGA = 0), (window.__plgx = null), plDraw());
+    if (a)
+      try {
+        const d = document.querySelector("#plo .plgd");
+        d && d.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (e) {}
+  },
+  plgall: () => {
+    ((PLGA = PLGA ? 0 : 1), (window.__plgx = null), plDraw());
+  },
+  plpq: (e) => {
+    const g = plG(e);
+    if (!g || !g[2].length) return;
+    if (PLK && (PLQ || plOf(PLK)) === e && g[2].includes(PLK)) return act.plpl();
+    ((PLQ = e), plStart(PLT.findIndex((t) => t[0] === g[2][0])));
+  },
   plx: () => {
     const e = document.getElementById("plo");
     e &&
@@ -258,12 +425,17 @@ function plStart(e) {
       (e.classList.add("out"),
       (e.style.transition = "transform .28s ease"),
       (e.style.transform = "translateY(100%)"),
+      ((document.getElementById("plbd") || {}).className = "plbd out"),
       setTimeout(() => {
+        const b = document.getElementById("plbd");
+        b && b.classList.contains("out") && b.remove();
         e.classList.contains("out") && e.remove();
       }, 290));
   },
   plp: (e) => {
     const t = PLT.findIndex((t) => t[0] === e);
+    PLV && plG(PLV) && plG(PLV)[2].includes(e) && (PLQ = PLV);
+    (PLQ && plG(PLQ) && plG(PLQ)[2].includes(e)) || (PLQ = plOf(e));
     if (PLK === e && !PLPA) return ((PLC = t), void act.plpa());
     plStart(t);
   },
@@ -281,7 +453,12 @@ function plStart(e) {
       a = t.indexOf(e);
     (a < 0 ? t.push(e) : t.splice(a, 1), st.set("pl:fav", t), plDraw());
   },
-  plnx: (e) => plStart(PLC + (+e || 1)),
+  plnx: (e) => {
+    const g = plG(PLQ || plOf(PLT[PLC][0])),
+      k = g && g[2].length ? g[2] : PLT.map((t) => t[0]),
+      i = k.indexOf(PLT[PLC][0]);
+    plStart(PLT.findIndex((t) => t[0] === k[(Math.max(0, i) + (+e || 1) + k.length) % k.length]));
+  },
   pls: () => {
     ((PLK = null), (PLPA = !1), (PLE = 0), plApply(), plSess(), plDraw());
   },

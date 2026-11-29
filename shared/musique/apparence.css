@@ -438,3 +438,380 @@ body.chbg[data-chsk="f"]::after {
     transform: none;
   }
 }
+/* Lecteur : lecture en cours + playlists */
+.plnow {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.plnow .plcv {
+  width: min(56vw, 230px);
+}
+.plnr {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.plq {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.plgs {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  margin: -4px -20px 0;
+  padding: 4px 20px 8px;
+  scrollbar-width: none;
+}
+.plgs::-webkit-scrollbar {
+  display: none;
+}
+.plg {
+  flex: 0 0 116px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: 0 0;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.plgc {
+  position: relative;
+  width: 116px;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  overflow: hidden;
+  display: block;
+  background: linear-gradient(135deg, var(--g1), var(--g2));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.2s, transform 0.2s;
+}
+.plg.on .plgc {
+  outline-color: #fff;
+}
+.plg:active .plgc {
+  transform: scale(0.96);
+}
+.plgc > svg,
+.plgi > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.plgm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  height: 100%;
+}
+.plgm svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.plgc .pleq {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 8px;
+  padding: 4px 5px;
+}
+.plg b {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 4px;
+}
+.plg small {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.plgd {
+  border-radius: 20px;
+  padding: 14px 10px 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--g2) 70%, transparent), rgba(255, 255, 255, 0.06));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.plgh {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+}
+.plgi {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--g1), var(--g2));
+}
+.plgh > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.plgh small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+}
+.plgh b {
+  font:
+    700 19px Fraunces,
+    Georgia,
+    serif;
+}
+.plgh span {
+  font-size: 13px;
+  opacity: 0.75;
+}
+.plgo {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  color: #1a1f4a;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+.plgo svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.pln {
+  width: 22px;
+  flex: none;
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.7;
+}
+.pln .pleq {
+  margin: 0 auto;
+}
+@media (min-width: 700px) {
+  .plp {
+    max-width: 760px;
+  }
+  .plnow {
+    flex-direction: row;
+    align-items: center;
+    gap: 22px;
+  }
+  .plnr {
+    flex: 1;
+  }
+}
+.plnr .plti > div {
+  flex: 1;
+}
+.plp .plti {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Image de la musique en fond fondu */
+.plp {
+  position: relative;
+  isolation: isolate;
+}
+.plbga {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 340px;
+  z-index: -1;
+  overflow: hidden;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent);
+  mask-image: linear-gradient(180deg, #000 35%, transparent);
+  transition: opacity 0.4s;
+}
+.plbga:not(.pl) {
+  opacity: 0.35;
+}
+.plbga svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: blur(1.5px) saturate(1.1);
+}
+.plgt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.plgt h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.plga {
+  border: 0;
+  border-radius: 99px;
+  padding: 7px 14px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font: 600 13px "Nunito Sans", sans-serif;
+  cursor: pointer;
+}
+.plgs.all {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 14px 12px;
+  overflow: visible;
+  margin: 0;
+  padding: 4px 0 8px;
+}
+.plgs.all .plg {
+  flex: none;
+}
+.plgs.all .plgc {
+  width: 100%;
+}
+/* Bouton du lecteur dans la page Histoire : à droite, sous le livre */
+.sht > .shb,
+.sht > .plfab {
+  grid-column: -2;
+}
+.sht > .plfab {
+  position: static;
+}
+/* Lisibilité sur le fond fondu */
+.plbga::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 14, 40, 0.55), rgba(12, 14, 40, 0.35) 60%, transparent);
+}
+.plp {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.plp small,
+.plti span,
+.plt,
+.plg small,
+.plgh span,
+.plgh small,
+.plrt small,
+.pln {
+  opacity: 0.92 !important;
+  color: #eef0ff;
+}
+.plgd {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--g2) 75%, #0c0e28), rgba(12, 14, 40, 0.55));
+}
+/* Pochettes des playlists : petites, en rangée comme en grille */
+.plg {
+  flex: 0 0 96px;
+}
+.plgc {
+  width: 96px;
+  border-radius: 14px;
+}
+.plg b {
+  font-size: 13px;
+}
+.plgs.all {
+  grid-template-columns: repeat(auto-fill, 96px);
+  justify-content: space-between;
+  animation: plgdd 0.25s ease;
+}
+.plgs.all .plgc {
+  width: 96px;
+}
+@keyframes plgdd {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+/* « Tout afficher » : menu qui se déroule (flèche qui pivote) */
+.plga {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 10px 7px 14px;
+}
+.plga svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s;
+}
+.plga.on svg {
+  transform: rotate(180deg);
+}
+/* Lecteur en panneau intégré : commence à 20 % du haut, coins arrondis */
+.plo {
+  inset: 15vh 0 0;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.45);
+}
+.plo .plp {
+  padding-top: 10px;
+  border-radius: 24px 24px 0 0;
+}
+.plo .plh::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 44px;
+  height: 5px;
+  margin-left: -22px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.45);
+}
+.plo .plh {
+  position: relative;
+  padding-top: 14px;
+}
+.plbd {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  background: rgba(6, 8, 24, 0.5);
+  animation: plbdin 0.3s ease;
+  transition: opacity 0.28s;
+}
+.plbd.out {
+  opacity: 0;
+}
+@keyframes plbdin {
+  from {
+    opacity: 0;
+  }
+}

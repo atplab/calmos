@@ -369,7 +369,7 @@ var prMu = {
   loop() {
     clearTimeout(this.T);
     if (!this.on) return;
-    if (!this.__pl && !$("#sfr .prb")) return this.set(!1);
+    if (!this.__pl && !this.__pg && !$("#sfr .prb")) return this.set(!1);
     if (this.L && void 0 !== AC && AC && (!document.hidden || bgOn()) && prefs().music) {
       const e = AC.currentTime;
       for (this.t < e && (this.t = e + 0.2); this.t < e + 1.4;) (this.bar(this.t), (this.t += 4 * this.th.B));
@@ -392,6 +392,7 @@ var prMu = {
   },
 };
 function prMus(e, k) {
+  "object" == typeof prMu && !e && (prMu.__pg = 0);
   if (PLK && !PLPA && /^pr\d+$/.test(PLK)) return;
   "object" == typeof prMu && ((prMu.nk = k || 0), prMu.set(!(!e || (void 0 !== PLK && PLK && !PLPA))));
 }

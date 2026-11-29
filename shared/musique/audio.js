@@ -45,9 +45,11 @@ function acFree() {
   }));
 const stMus = (k) => (on) => {
   if ("object" != typeof prMu) return;
-  if (on) ((prMu.nk = k), (prMu.__pl = 1), prMu.set(!0));
-  else if (prMu.__pl && !(PLK && !PLPA && /^pr\d+$/.test(PLK))) {
-    prMu.__pl = 0;
-    prMu.set(!1);
-  }
+  if (on) return ((prMu.nk = k), (prMu.__pl = 1), prMu.set(!0));
+  const p = PLK && !PLPA;
+  if (p && /^pr\d+$/.test(PLK)) return;
+  /* une autre musique du lecteur joue : on coupe celle de l'histoire (elle reprend à l'arrêt du lecteur) */
+  if (p) return ((prMu.__pl = 0), prMu.set(!1));
+  if (prMu.__pl) ((prMu.__pl = 0), prMu.__pg ? ((prMu.nk = prMu.__pk || 0), prMu.set(!0)) : prMu.set(!1));
+  else prMu.__pg && !prMu.on && ((prMu.nk = prMu.__pk || 0), prMu.set(!0));
 };

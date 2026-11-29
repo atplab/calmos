@@ -41,6 +41,7 @@ var fgMu = {
     o: { E: 0.34, tr: 5, lp: 3800, dl: 0.1 },
   },
   md() {
+    if (this.fm) return this.fm;
     try {
       const m = plMd();
       return "eau" === m ? "e" : "orbite" === m ? "o" : "f";

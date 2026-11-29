@@ -442,7 +442,7 @@
       i = () => a().filter((e) => !e.r).length;
     function r() {
       const t = i(),
-        a = e("#nav [data-v=daily]");
+        a = e("#nav [data-v=games]");
       if (a) {
         let e = a.querySelector(".ntdot");
         (e ||

@@ -3,6 +3,9 @@ function dayScreen() {
   const e = styRead(),
     t = sxOn();
   xmMus(t);
+  t ||
+    ("object" == typeof prMu && ((prMu.__pg = 1), (prMu.__pk = e.p < 1 ? 0 : Math.min(11, sCh(e.p) + 1))),
+    prMus(!0, prMu.__pk));
   try {
     skyChap();
   } catch (e) {}

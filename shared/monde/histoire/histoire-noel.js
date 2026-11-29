@@ -370,7 +370,7 @@ function xMapSVG(e, t) {
 }
 function xHud(e) {
   const t = e.xp || 0;
-  return `<header class="top shud"><div class="shc" data-a="sstory" role="button" tabindex="0" aria-label="Changer d’histoire"><h1>Histoire</h1><small>Un noël pour Zeni · étape ${t} / ${XN()} ▾</small><span class="sty-bar"><b style="width:${((t / XN()) * 100).toFixed(1)}%"></b></span></div><div class="sht"><div class="chip" title="Bulles">🫧 ${FLX()}</div>${ntBell()}<button class="shb" data-a="sbook" aria-label="Relire l’histoire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 0 7.5 23H19v-5"/><path d="M9 8h6"/></svg></button></div></header>`;
+  return `<header class="top shud"><div class="shc" data-a="sstory" role="button" tabindex="0" aria-label="Changer d’histoire"><h1>Histoire</h1><small>Un noël pour Zeni · étape ${t} / ${XN()} ▾</small><span class="sty-bar"><b style="width:${((t / XN()) * 100).toFixed(1)}%"></b></span></div><div class="sht"><div class="chip" title="Bulles">🫧 ${FLX()}</div><button class="shb" data-a="sbook" aria-label="Relire l’histoire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 0 7.5 23H19v-5"/><path d="M9 8h6"/></svg></button><button class="plfab${PLK && !PLPA ? " on" : ""}" data-a="plr" aria-label="Lecteur de musique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button></div></header>`;
 }
 function xBar(e) {
   const t = xDust(e),
@@ -378,7 +378,7 @@ function xBar(e) {
     s = Math.floor(t / 10),
     n = t % 10,
     o = `<span class="orb xm" aria-hidden="true"><i>🎄</i>${UNL() ? "" : `<span class="ring">${Array.from({ length: n }, (e, t) => `<u class="on" style="--a:${(360 * t) / n}deg"></u>`).join("")}</span>`}</span>`;
-  return `<button class="plfab${PLK && !PLPA ? " on" : ""}" data-a="plr" aria-label="Lecteur de musique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button><div class="sbar" id="sbar"><div class="sbi"><span class="sdr">${o}<b role="img" aria-label="${UNL() ? "sapins illimités" : s + " sapin" + (s > 1 ? "s" : "") + ", " + n + " boule" + (n > 1 ? "s" : "") + " de Noël sur 10 pour le suivant"}">${UNL() ? "∞" : s}<em>${UNL() ? "" : s > 1 ? "sapins" : "sapin"}</em></b></span>${a ? "<small>Joyeux Noël</small>" : ""}</div><button class="btn${!a && t < 10 ? " low" : ""}" data-a="sgo" ${a || sBusy ? "disabled" : ""}>Avancer</button></div>`;
+  return `<div class="sbar" id="sbar"><div class="sbi"><span class="sdr">${o}<b role="img" aria-label="${UNL() ? "sapins illimités" : s + " sapin" + (s > 1 ? "s" : "") + ", " + n + " boule" + (n > 1 ? "s" : "") + " de Noël sur 10 pour le suivant"}">${UNL() ? "∞" : s}<em>${UNL() ? "" : s > 1 ? "sapins" : "sapin"}</em></b></span>${a ? "<small>Joyeux Noël</small>" : ""}</div><button class="btn${!a && t < 10 ? " low" : ""}" data-a="sgo" ${a || sBusy ? "disabled" : ""}>Avancer</button></div>`;
 }
 function xGo() {
   if (sBusy) return;
