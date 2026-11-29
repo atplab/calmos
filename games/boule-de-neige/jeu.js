@@ -912,9 +912,12 @@
         e.vx = e.dir * sp;
         e.wx += e.vx * dt;
         e.ph += dt * 4;
-        if (Math.abs(e.wx) > 0.5 / (0.4 * (0.62 + 0.38 * e.z)) + 0.12) {
-          e.gone = 1;
-          if (!e.sulk) {
+        if (e.fo != null || Math.abs(e.wx) > 0.5 / (0.4 * (0.62 + 0.38 * e.z)) + 0.12) {
+          // une fois sorti de l'écran, il continue 1 s en s'estompant avant de disparaître
+          const first = e.fo == null;
+          e.fo = (e.fo || 0) + dt;
+          if (e.fo >= 1) e.gone = 1;
+          if (first && !e.sulk) {
             const p = proj(clamp(e.wx, -1, 1), e.z);
             S.bonus += 1;
             txt(p.x, p.y - 80, "Merci ! +1 🫧", "#ffe39a");
@@ -1265,7 +1268,7 @@
     const g = C.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
     g.addColorStop(0, `rgba(255,255,255,${a})`);
     g.addColorStop(0.7, `rgba(232,240,255,${a})`);
-    g.addColorStop(1, `rgba(146,168,214,${a})`);
+    g.addColorStop(1, `rgba(${S && S.tod === "nuit" ? "122,144,200" : S && S.tod === "soir" ? "134,156,206" : "146,168,214"},${a})`);
     C.fillStyle = g;
     C.beginPath();
     C.arc(x, y, r, 0, 7);
@@ -1487,7 +1490,7 @@
       x = p.x,
       lf = o ? 0 : lift(e, r),
       y = p.y;
-    const ghost = e.k === "O" ? clamp(e.vis, 0.12, 1) * 0.85 : 1;
+    const ghost = e.k === "O" ? clamp(e.vis, 0.12, 1) * 0.85 : e.fo ? clamp(1 - e.fo, 0, 1) : 1;
     // Lanterne : halo doré
     if (e.k === "P") {
       const hr = r * (3 + Math.sin(S.t * 2.4) * 0.25),
@@ -1517,7 +1520,7 @@
     if (S.tod && e.k !== "P") {
       const hy = y - lf - r * 1.75,
         hg = C.createRadialGradient(x, hy, r * 0.3, x, hy, r * 2.7),
-        ha = S.tod === "nuit" ? 0.7 : S.tod === "soir" ? 0.5 : 0.22,
+        ha = S.tod === "nuit" ? 0.85 : S.tod === "soir" ? 0.62 : 0.22,
         hc = S.tod === "jour" ? "70,90,170" : "235,242,255";
       hg.addColorStop(0, `rgba(${hc},${ha})`);
       hg.addColorStop(1, `rgba(${hc},0)`);
