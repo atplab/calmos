@@ -36,9 +36,9 @@ var fgMu = {
   ],
   /* variantes : tempo (s par pas), transposition, filtre, échos */
   V: {
-    f: { E: 0.27, tr: 2, lp: 5200, dl: 0.22 },
-    e: { E: 0.38, tr: -3, lp: 1900, dl: 0.5 },
-    o: { E: 0.44, tr: 0, lp: 3600, dl: 0.6 },
+    f: { E: 0.32, tr: 2, lp: 4200, dl: 0.14 },
+    e: { E: 0.34, tr: -2, lp: 2900, dl: 0.1 },
+    o: { E: 0.34, tr: 5, lp: 3800, dl: 0.1 },
   },
   md() {
     try {
@@ -67,7 +67,7 @@ var fgMu = {
     ((snd.gain.value = 0.3), bus.connect(lp), bus.connect(snd));
     const e1 = echo(0.75, 0.38),
       e2 = echo(1.13, 0.3);
-    (snd.connect(e1), snd.connect(e2));
+    (snd.connect(e1), snd.connect(e2), (this.ed = [e1, e2]));
     const dry = A.createGain();
     dry.connect(lp);
     const pf = A.createBiquadFilter();
@@ -109,16 +109,16 @@ var fgMu = {
     "f" === k
       ? this.tone(f, t, a, b, [[1, 1, Math.min(1.2, d)], [4, 0.18, 0.12], [10, 0.04, 0.05]])
       : "e" === k
-        ? this.tone(f, t, a, b, [[1, 1, d + 0.8, "triangle"], [2, 0.22, 0.6 * d], [3, 0.06, 0.3 * d]])
-        : this.tone(f, t, a, b, [[1, 1, d + 2], [2.76, 0.14, 1], [5.4, 0.05, 0.4]]);
+        ? this.tone(f, t, a, b, [[1, 1, Math.min(1.4, d + 0.2), "triangle"], [2, 0.15, 0.3], [4, 0.1, 0.1]])
+        : this.tone(f, t, a, b, [[1, 1, Math.min(1.6, d + 0.3)], [2, 0.3, 0.5], [3, 0.1, 0.25], [4, 0.08, 0.12]]);
   },
   arp(k, f, t, a) {
     const b = this.L.bus;
     "f" === k
       ? this.tone(f, t, a, b, [[1, 1, 0.35, "triangle"], [2, 0.2, 0.12]])
       : "e" === k
-        ? this.tone(f, t, a, b, [[1, 1, 1.8, "triangle"], [2, 0.25, 0.9]])
-        : this.tone(f, t, a, b, [[1, 1, 2.6], [2.76, 0.1, 0.8], [2, 0.3, 1.4]]);
+        ? this.tone(f, t, a, b, [[1, 1, 0.5, "triangle"], [2, 0.18, 0.15]])
+        : this.tone(f, t, a, b, [[1, 1, 0.6], [2, 0.35, 0.3], [4, 0.12, 0.1]]);
   },
   pad(f, t, d, a) {
     const A = AC;
@@ -192,24 +192,25 @@ var fgMu = {
       E = V.E,
       mf = (n) => this.mf(n + V.tr);
     (L.lp.frequency.setTargetAtTime(V.lp, A.currentTime, 0.5), L.snd.gain.setTargetAtTime(V.dl, A.currentTime, 0.5));
+    /* échos calés sur le tempo (sinon les répétitions tombent à côté du temps) */
+    this.ed && (this.ed[0].delayTime.setTargetAtTime(2 * E, A.currentTime, 0.2), this.ed[1].delayTime.setTargetAtTime(3 * E, A.currentTime, 0.2));
     for (this.t < A.currentTime && (this.t = A.currentTime + 0.12); this.t < A.currentTime + 0.6; ) {
       const st = this.s,
         s = st % 16,
         [r, ch] = this.CH[(st >> 4) % 8],
         t = this.t;
       if (0 === s) {
-        ch.slice(0, 4).forEach((n) => this.pad(mf(n - ("o" === k ? 0 : 12)), t, 16 * E, "o" === k ? 0.016 : 0.01));
-        this.bass(mf(r), t, ("f" === k ? 4 : 15) * E, 0.13);
+        ch.slice(0, 4).forEach((n) => this.pad(mf(n - 12), t, 16 * E, 0.01));
+        this.bass(mf(r), t, 4 * E, 0.13);
       }
-      "f" === k && 8 === s && this.bass(mf(r + 7), t, 4 * E, 0.09);
+      8 === s && this.bass(mf(r + 7), t, 4 * E, 0.09);
       const ap = [0, 2, 4, 1, 3, 4, 2, 1];
-      "f" === k
-        ? (this.arp(k, mf(ch[ap[s % 8]]), t, s % 4 ? 0.03 : 0.045), s % 2 && this.shk(t, s % 4 === 3 ? 0.03 : 0.015))
-        : s % 2 == 0 && this.arp(k, mf(ch[ap[(s / 2) % 8]] + ("o" === k ? 12 : 0)), t + 0.02 * Math.random(), "o" === k ? 0.025 : 0.04);
-      "e" === k && Math.random() < 0.08 && this.blip(t + 0.1 * Math.random());
-      "o" === k && 8 === s && Math.random() < 0.5 && this.arp(k, mf(ch[4] + 24), t, 0.012);
       const m = L.M[st % 128];
-      (m && this.lead(k, mf(m[0]), t, "o" === k ? 0.07 : 0.085, m[1] * E),
+      (m || s % 2 || this.arp(k, mf(ch[ap[(s / 2) % 8]]), t, s % 4 ? 0.022 : 0.032),
+        0);
+      "e" === k && 4 === s && Math.random() < 0.15 && this.blip(t);
+      "o" === k && 0 === s && Math.random() < 0.5 && this.arp(k, mf(ch[4] + 24), t, 0.01);
+      (m && this.lead(k, mf(m[0]), t, "o" === k ? 0.062 : 0.07, m[1] * E),
         (this.t += E),
         (this.s = (this.s + 1) % 128));
     }
@@ -222,7 +223,7 @@ var fgMu = {
         (this.T = setTimeout(() => this.loop(), 120))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.75 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&

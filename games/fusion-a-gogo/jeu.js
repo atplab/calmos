@@ -15,7 +15,7 @@ const PLR = [13, 18, 23, 29, 35, 42, 50, 58, 67, 78];
 const PLCL = [
   ["#e8f8ff", "#7fc8ff"],
   ["#f0f0f6", "#9a9ab0"],
-  ["#d9c4b4", "#85705f"],
+  ["#e8d6c2", "#8a6a52"],
   ["#ffa77e", "#b8402a"],
   ["#fff0b8", "#d9a64c"],
   ["#8fd0ff", "#2a63c8"],
@@ -42,7 +42,7 @@ const PLFC = [
   ["#d6b3ff", "#6a2a9a"],
   ["#fff0a0", "#ffb41f"],
   ["#ff8a3a", "#b8420a"],
-  ["#ffb0a8", "#d8202a"],
+  ["#ff8a78", "#b5101f"],
   ["#ffe6d2", "#ff8a6a"],
   ["#fff2a0", "#e0a82a"],
   ["#e8ffc0", "#86c64a"],
@@ -79,11 +79,13 @@ const plCn = () => {
     (st.get("c:planetes:" + a, !1) && f++, st.get("c:planetes_e:" + a, !1) && w++);
   return [f, w];
 };
+/* contrôles tactiles : 0 = glisser depuis où on touche (défaut), 1 = l'objet se place là où on touche */
+const plTap = () => !!st.get("pl:tap", 0);
 const plUnl = (e) => {
   try {
     if (UNL() || !e) return !0;
     const [f, w] = plCn();
-    return "eau" === e ? f + w >= 15 : f + w >= 35;
+    return "eau" === e ? f + w >= 15 : !0;
   } catch (e) {
     return !1;
   }
@@ -507,11 +509,11 @@ function pPlan(e) {
       const z = p.ov;
       if (!z) return f;
       if ("e" === z) {
-        const A = 1.12 * f,
-          B = 0.86 * f;
+        const A = f,
+          B = 0.8 * f;
         return (A * B) / Math.sqrt(B * B * Math.cos(ph) ** 2 + A * A * Math.sin(ph) ** 2);
       }
-      return f * (1 + 0.09 * Math.cos(5 * ph));
+      return Math.min(f, f * (1 + 0.09 * Math.cos(5 * ph)));
     },
     ORP = () => {
       for (let i = 0; i <= 72; i++) {
@@ -528,7 +530,9 @@ function pPlan(e) {
         const dx = q[0] - t.x,
           dy = q[1] - t.y,
           dd = Math.hypot(dx, dy) || 1;
-        ((ax += (dx / dd) * 1e3 * q[2]), (ay += (dy / dd) * 1e3 * q[2]));
+        /* près du point d'attraction, la force s'annule en douceur (sinon la planète tremble au centre) */
+        const gq = 1150 * q[2] * Math.min(1, 0.35 + dd / 110) * Math.min(1, dd / 40);
+        ((ax += (dx / dd) * gq), (ay += (dy / dd) * gq));
       }
       if (p.ag) {
         const dx = t.x - plAg.x,
@@ -953,7 +957,8 @@ function pPlan(e) {
       }
     },
     Q = (e) => {
-      const t = ORW(k) + l(e) + 16,
+      /* même distance tout autour (sinon les côtés étaient rognés par le bord de l'écran) */
+      const t = Math.min(ORW(k) + l(e) + 16, c - l(e) - 3, d - l(e) - 3),
         a = c + Math.cos(k) * t,
         s = d + Math.sin(k) * t;
       return [Math.max(l(e) + 3, Math.min(m - l(e) - 3, a)), Math.max(l(e) + 3, Math.min(b - l(e) - 3, s))];
@@ -1085,8 +1090,10 @@ function pPlan(e) {
             const q = OG(t);
             ((t.vx += q[0] * e), (t.vy += q[1] * e));
           })(),
-            t.in && ((t.vx *= 1 - 1.5 * e), (t.vy *= 1 - 1.5 * e)),
-            (t.w *= 1 - 1.6 * e),
+            t.in && ((t.vx *= 1 - 2.6 * e), (t.vy *= 1 - 2.6 * e)),
+            n < 50 && ((t.vx *= 1 - 5 * e * (1 - n / 50)), (t.vy *= 1 - 5 * e * (1 - n / 50)), (t.w *= 1 - 4 * e)),
+            (t.w *= 1 - 2.6 * e),
+            (t.w = Math.max(-3, Math.min(3, t.w))),
             Math.abs(t.w) < 0.05 && (t.w = 0),
             (t.x += t.vx * e),
             (t.y += t.vy * e),
@@ -1118,7 +1125,9 @@ function pPlan(e) {
             (t.vx += plWd * e),
             (t.vx *= 1 - 2.2 * e),
             (t.vy *= Math.max(0, 1 - (1.9 + Math.abs(t.vy) / 260) * e)),
-            (t.w *= 1 - 1.2 * e))
+            (t.w *= 1 - 3 * e),
+            (t.w = Math.max(-2.5, Math.min(2.5, t.w))),
+            Math.abs(t.w) < 0.04 && (t.w = 0))
           : ((t.vy += 1500 * e),
             (t.vx += plWd * e),
             (t.w *= 1 - 2.2 * e),
@@ -1722,7 +1731,7 @@ function pPlan(e) {
       (t.closest && t.closest("button,a,input,.top,.ttov,.nav,nav,dialog")) ||
         (e.preventDefault(),
         (oe = e.pointerId),
-        "mouse" !== e.pointerType
+        "mouse" !== e.pointerType && !plTap()
           ? (() => {
               const [s, n] = pt(e);
               RL = { T: T, k: k, x: s, a: Math.atan2(n - d, s - c) };

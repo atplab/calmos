@@ -321,7 +321,7 @@ function plHub() {
  <div class="pltabs">${PLMDS.map(tab).join("")}</div>
  <p class="pltag">${M[2]}</p>
  <div class="gflc"><button class="gfl-p gfl-big" data-a="play" data-v="${L.l}">${L.o >= 0 || L.n(L.l) ? "Jouer le niveau " + (L.l + 1) : "Rejouer le niveau " + L.A}</button><button class="gfl-b gfl-n" data-a="plLv" aria-label="Choisir un niveau"><b>Niveau ${L.l + 1} ▾</b><small><i>✓</i> ${L.c}/${L.A}</small></button></div>
- <div class="gflside plsl"><button class="gfl-i" style="--c:#ff8ad8" data-a="rulesGo" aria-label="Règles">${I("M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5M9 8h7M9 12h5")}<span>Règles</span></button><button class="gfl-i" style="--c:#ffd86b" data-a="infBd" data-v="planetes" aria-label="Classement">${IC_LB}<span>Top</span></button></div>
+ <div class="gflside plsl"><button class="gfl-i" style="--c:#ff8ad8" data-a="rulesGo" aria-label="Règles">${I("M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5M9 8h7M9 12h5")}<span>Règles</span></button><button class="gfl-i" style="--c:#ffd86b" data-a="infBd" data-v="planetes" aria-label="Classement">${IC_LB}<span>Top</span></button><button class="gfl-i" style="--c:#8affc1" data-a="plCtl" aria-label="Changer les contrôles">${I(plTap() ? "M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z" : "M5 12h14M15 8l4 4-4 4M9 8l-4 4 4 4")}<span>${plTap() ? "Toucher" : "Glisser"}</span></button></div>
  <div class="gflside"><button class="gfl-i" style="--c:#b69cff" data-a="${io ? "infGo" : "plInfLk"}" data-v="planetes" aria-label="Mode infini">${I("M5 12c0-2.5 2-4 4-4 4 0 6 8 10 8 2 0 4-1.5 4-4s-2-4-4-4c-4 0-6 8-10 8-2 0-4-1.5-4-4z")}<span>${io ? (ib ? ib + " pts" : "Infini") : "🔒 Infini"}</span></button><button class="gfl-i" style="--c:#7fe0ff" data-a="plObj" aria-label="Objets spéciaux">${I("M12 3l2.6 5.6 6 .7-4.5 4 1.3 6L12 16.3 6.6 19.3l1.3-6-4.5-4 6-.7z")}<span>Objets</span></button></div>
  <div class="gflp" id="gflp" hidden></div></div>`;
   scrollTo(0, 0);
@@ -415,3 +415,12 @@ function plPanel(k, h) {
     return "planetes" === e ? plHub() : _h.apply(this, arguments);
   };
 })();
+
+/* bascule des contrôles tactiles (glisser / toucher pour placer) */
+act.plCtl = () => {
+  st.set("pl:tap", plTap() ? 0 : 1);
+  plHub();
+  try {
+    toast(plTap() ? "Contrôles : l’objet se place là où tu touches" : "Contrôles : glisse depuis n’importe où pour déplacer l’objet");
+  } catch (e) {}
+};

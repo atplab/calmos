@@ -77221,7 +77221,7 @@ const PLR = [13, 18, 23, 29, 35, 42, 50, 58, 67, 78];
 const PLCL = [
   ["#e8f8ff", "#7fc8ff"],
   ["#f0f0f6", "#9a9ab0"],
-  ["#d9c4b4", "#85705f"],
+  ["#e8d6c2", "#8a6a52"],
   ["#ffa77e", "#b8402a"],
   ["#fff0b8", "#d9a64c"],
   ["#8fd0ff", "#2a63c8"],
@@ -77248,7 +77248,7 @@ const PLFC = [
   ["#d6b3ff", "#6a2a9a"],
   ["#fff0a0", "#ffb41f"],
   ["#ff8a3a", "#b8420a"],
-  ["#ffb0a8", "#d8202a"],
+  ["#ff8a78", "#b5101f"],
   ["#ffe6d2", "#ff8a6a"],
   ["#fff2a0", "#e0a82a"],
   ["#e8ffc0", "#86c64a"],
@@ -77285,11 +77285,13 @@ const plCn = () => {
     (st.get("c:planetes:" + a, !1) && f++, st.get("c:planetes_e:" + a, !1) && w++);
   return [f, w];
 };
+/* contrôles tactiles : 0 = glisser depuis où on touche (défaut), 1 = l'objet se place là où on touche */
+const plTap = () => !!st.get("pl:tap", 0);
 const plUnl = (e) => {
   try {
     if (UNL() || !e) return !0;
     const [f, w] = plCn();
-    return "eau" === e ? f + w >= 15 : f + w >= 35;
+    return "eau" === e ? f + w >= 15 : !0;
   } catch (e) {
     return !1;
   }
@@ -77713,11 +77715,11 @@ function pPlan(e) {
       const z = p.ov;
       if (!z) return f;
       if ("e" === z) {
-        const A = 1.12 * f,
-          B = 0.86 * f;
+        const A = f,
+          B = 0.8 * f;
         return (A * B) / Math.sqrt(B * B * Math.cos(ph) ** 2 + A * A * Math.sin(ph) ** 2);
       }
-      return f * (1 + 0.09 * Math.cos(5 * ph));
+      return Math.min(f, f * (1 + 0.09 * Math.cos(5 * ph)));
     },
     ORP = () => {
       for (let i = 0; i <= 72; i++) {
@@ -77734,7 +77736,9 @@ function pPlan(e) {
         const dx = q[0] - t.x,
           dy = q[1] - t.y,
           dd = Math.hypot(dx, dy) || 1;
-        ((ax += (dx / dd) * 1e3 * q[2]), (ay += (dy / dd) * 1e3 * q[2]));
+        /* près du point d'attraction, la force s'annule en douceur (sinon la planète tremble au centre) */
+        const gq = 1150 * q[2] * Math.min(1, 0.35 + dd / 110) * Math.min(1, dd / 40);
+        ((ax += (dx / dd) * gq), (ay += (dy / dd) * gq));
       }
       if (p.ag) {
         const dx = t.x - plAg.x,
@@ -78159,7 +78163,8 @@ function pPlan(e) {
       }
     },
     Q = (e) => {
-      const t = ORW(k) + l(e) + 16,
+      /* même distance tout autour (sinon les côtés étaient rognés par le bord de l'écran) */
+      const t = Math.min(ORW(k) + l(e) + 16, c - l(e) - 3, d - l(e) - 3),
         a = c + Math.cos(k) * t,
         s = d + Math.sin(k) * t;
       return [Math.max(l(e) + 3, Math.min(m - l(e) - 3, a)), Math.max(l(e) + 3, Math.min(b - l(e) - 3, s))];
@@ -78291,8 +78296,10 @@ function pPlan(e) {
             const q = OG(t);
             ((t.vx += q[0] * e), (t.vy += q[1] * e));
           })(),
-            t.in && ((t.vx *= 1 - 1.5 * e), (t.vy *= 1 - 1.5 * e)),
-            (t.w *= 1 - 1.6 * e),
+            t.in && ((t.vx *= 1 - 2.6 * e), (t.vy *= 1 - 2.6 * e)),
+            n < 50 && ((t.vx *= 1 - 5 * e * (1 - n / 50)), (t.vy *= 1 - 5 * e * (1 - n / 50)), (t.w *= 1 - 4 * e)),
+            (t.w *= 1 - 2.6 * e),
+            (t.w = Math.max(-3, Math.min(3, t.w))),
             Math.abs(t.w) < 0.05 && (t.w = 0),
             (t.x += t.vx * e),
             (t.y += t.vy * e),
@@ -78324,7 +78331,9 @@ function pPlan(e) {
             (t.vx += plWd * e),
             (t.vx *= 1 - 2.2 * e),
             (t.vy *= Math.max(0, 1 - (1.9 + Math.abs(t.vy) / 260) * e)),
-            (t.w *= 1 - 1.2 * e))
+            (t.w *= 1 - 3 * e),
+            (t.w = Math.max(-2.5, Math.min(2.5, t.w))),
+            Math.abs(t.w) < 0.04 && (t.w = 0))
           : ((t.vy += 1500 * e),
             (t.vx += plWd * e),
             (t.w *= 1 - 2.2 * e),
@@ -78928,7 +78937,7 @@ function pPlan(e) {
       (t.closest && t.closest("button,a,input,.top,.ttov,.nav,nav,dialog")) ||
         (e.preventDefault(),
         (oe = e.pointerId),
-        "mouse" !== e.pointerType
+        "mouse" !== e.pointerType && !plTap()
           ? (() => {
               const [s, n] = pt(e);
               RL = { T: T, k: k, x: s, a: Math.atan2(n - d, s - c) };
@@ -95729,7 +95738,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1287 · gs539${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1296 · gs548${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -144699,6 +144708,7 @@ function plItem(c, k, md, t) {
         Q([0.22 * i, 0.5], [0.22 * i + 0.15, 0.95], [0.22 * i - 0.05, 1.32], 0.07, "rgba(220,140,230,.85)");
     if (k === 7)
       for (let i = -3; i <= 3; i++) E(0.26 * i, 0.82 + 0.04 * Math.abs(i), 0.13, 0.32, 0.25 * i, P[1]);
+    if (k === 4) (E(-0.42, 0.9, 0.26, 0.16, 0.2, P[1]), E(0.42, 0.9, 0.26, 0.16, -0.2, P[1]));
     if (k === 5 || k === 8) (E(-1.02, 0, 0.22, 0.12, 0.3, P[1]), E(0, -1.0, 0.16, 0.2, 0, P[1]));
     if (k === 8) E(0, 1.0, 0.16, 0.2, 0, P[1]);
     if (k === 6) (E(0.98, 0.1, 0.24, 0.18, 0, "#8fd08a"), E(-0.7, 0.72, 0.16, 0.1, 0.6, "#8fd08a"), E(0.7, 0.72, 0.16, 0.1, -0.6, "#8fd08a"));
@@ -144759,7 +144769,16 @@ function plItem(c, k, md, t) {
         C(p[0] - 0.08, p[1] - 0.1, 0.12, "rgba(255,255,255,.25)");
       });
     if (k === 3) for (let i = 0; i < 16; i++) C(Math.cos(i * 2.4) * (0.3 + 0.5 * ((i * 0.61) % 1)), Math.sin(i * 2.4) * (0.3 + 0.5 * ((i * 0.61) % 1)), 0.03, "rgba(200,110,0,.35)");
-    if (k === 5 || k === 6) Q([0.05, -0.95], [-0.45, 0], [0.05, 0.95], 0.05, k === 5 ? "rgba(140,0,20,.25)" : "rgba(230,90,80,.3)");
+    if (k === 6) Q([0.05, -0.95], [-0.45, 0], [0.05, 0.95], 0.05, "rgba(230,90,80,.3)");
+    if (k === 5) {
+      /* Pomme : joue dorée, petits points, creux du dessus, reflet */
+      const g = c.createRadialGradient(0.55 * t, 0.35 * t, 0.05 * t, 0.55 * t, 0.35 * t, 0.85 * t);
+      (g.addColorStop(0, "rgba(255,220,110,.75)"), g.addColorStop(1, "rgba(255,200,90,0)"));
+      ((c.fillStyle = g), c.fillRect(-t, -t, 2 * t, 2 * t));
+      for (let i = 0; i < 20; i++) E(Math.cos(i * 2.4) * (0.25 + 0.6 * ((i * 0.41) % 1)), Math.sin(i * 2.4) * (0.25 + 0.6 * ((i * 0.41) % 1)) + 0.05, 0.025, 0.018, i, "rgba(255,235,170,.55)");
+      E(0, -0.82, 0.32, 0.14, 0, "rgba(110,0,15,.35)");
+      (E(-0.42, -0.38, 0.2, 0.32, 0.5, "rgba(255,255,255,.4)"), C(-0.25, -0.62, 0.06, "rgba(255,255,255,.6)"));
+    }
     if (k === 7)
       for (let i = -4; i <= 4; i++) (L([[i * 0.38 - 1, -1], [i * 0.38 + 1, 1]], 0.035, "rgba(160,100,10,.4)"), L([[i * 0.38 + 1, -1], [i * 0.38 - 1, 1]], 0.035, "rgba(160,100,10,.4)"));
     if (k === 8)
@@ -144775,7 +144794,28 @@ function plItem(c, k, md, t) {
       c.fillRect(-t, -t, 2 * t, 2 * t);
     }
     if (k === 3) for (let i = -3; i <= 3; i++) E(i * 0.3, 0.72, 0.16, 0.1, 0, "rgba(255,255,255,.35)");
-    if (k === 4) for (let i = -3; i <= 3; i++) L([[0, 0.95], [i * 0.33, -1]], 0.05, "rgba(190,80,70,.4)");
+    if (k === 4) {
+      /* Coquillage : éventail de côtes en bandes pastel, nacre au centre */
+      const B = ["rgba(255,255,255,.28)", "rgba(255,170,150,.32)"];
+      for (let i = 0; i < 9; i++) {
+        const a0 = Math.PI + (i / 9) * Math.PI,
+          a1 = Math.PI + ((i + 1) / 9) * Math.PI;
+        c.fillStyle = B[i % 2];
+        c.beginPath();
+        c.moveTo(0, 0.95 * t);
+        c.lineTo(Math.cos(a0) * 2.2 * t, 0.95 * t + Math.sin(a0) * 2.2 * t);
+        c.lineTo(Math.cos(a1) * 2.2 * t, 0.95 * t + Math.sin(a1) * 2.2 * t);
+        c.fill();
+      }
+      for (let i = 1; i < 9; i++) {
+        const a = Math.PI + (i / 9) * Math.PI;
+        L([[0, 0.95], [Math.cos(a) * 2.2, 0.95 + Math.sin(a) * 2.2]], 0.035, "rgba(200,90,80,.45)");
+      }
+      [0.35, 0.75, 1.15].forEach((r) => (c.strokeStyle = "rgba(255,255,255,.35)", (c.lineWidth = 0.03 * t), c.beginPath(), c.arc(0, 0.95 * t, r * t, Math.PI, 2 * Math.PI), c.stroke()));
+      const n = c.createRadialGradient(0, 0.7 * t, 0, 0, 0.7 * t, 0.45 * t);
+      (n.addColorStop(0, "rgba(220,240,255,.7)"), n.addColorStop(1, "rgba(255,220,240,0)"));
+      ((c.fillStyle = n), c.fillRect(-t, -t, 2 * t, 2 * t));
+    }
     if (k === 5) for (let i = 0; i < 9; i++) C(Math.cos(i * 2.4) * 0.55, Math.sin(i * 2.4) * 0.55 + 0.1, 0.05, "rgba(170,120,0,.4)");
     if (k === 6) {
       E(0, 0, 0.92, 0.8, 0, "rgba(30,90,40,.35)");
@@ -144789,8 +144829,18 @@ function plItem(c, k, md, t) {
     if (k === 8) E(0, 0.55, 1, 0.45, 0, "rgba(255,255,255,.3)");
     if (k === 9) (E(0, 0.62, 0.95, 0.42, 0, "rgba(220,235,255,.55)"), [-0.4, -0.13, 0.13, 0.4].forEach((x) => L([[x, 0.35], [x, 0.9]], 0.03, "rgba(40,70,140,.3)")));
   } else {
-    if (k === 1 || k === 2)
+    if (k === 1)
       [[-0.4, -0.3, 0.17], [0.35, 0.2, 0.22], [-0.1, 0.55, 0.13], [0.45, -0.45, 0.1], [-0.6, 0.25, 0.08]].forEach((p) => (C(p[0], p[1], p[2], "rgba(70,60,90,.28)"), C(p[0] - 0.03, p[1] - 0.03, p[2] * 0.6, "rgba(255,255,255,.12)")));
+    if (k === 2) {
+      /* Mercure : grand bassin à rayons, poussière dorée */
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * 6.283 + 0.3;
+        L([[0.28 + Math.cos(a) * 0.36, -0.12 + Math.sin(a) * 0.36], [0.28 + Math.cos(a) * 0.95, -0.12 + Math.sin(a) * 0.95]], 0.035, "rgba(255,240,215,.22)");
+      }
+      (E(0.28, -0.12, 0.36, 0.33, 0.2, "rgba(90,60,45,.32)"), E(0.22, -0.18, 0.26, 0.22, 0.2, "rgba(255,235,210,.18)"));
+      [[-0.55, 0.35, 0.12], [-0.25, 0.65, 0.08], [-0.6, -0.3, 0.09], [0.5, 0.55, 0.07]].forEach((p) => (C(p[0], p[1], p[2], "rgba(90,60,45,.3)"), C(p[0] - 0.02, p[1] - 0.02, p[2] * 0.55, "rgba(255,240,220,.16)")));
+      for (let i = 0; i < 18; i++) C(Math.cos(i * 2.4) * (0.2 + 0.7 * ((i * 0.53) % 1)), Math.sin(i * 2.4) * (0.2 + 0.7 * ((i * 0.53) % 1)), 0.022, "rgba(255,220,150,.35)");
+    }
     if (k === 3) (E(-0.2, 0.15, 0.45, 0.22, 0.4, "rgba(120,40,20,.35)"), E(0, -0.88, 0.4, 0.14, 0, "rgba(255,255,255,.75)"));
     if (k === 4) for (let i = -2; i <= 2; i++) Q([-1, i * 0.35], [0, i * 0.35 - 0.25], [1, i * 0.35 + 0.1], 0.1, "rgba(255,255,255,.28)");
     if (k === 5) (E(-0.35, -0.2, 0.36, 0.26, 0.5, "#4fbf6a"), E(0.4, 0.35, 0.32, 0.2, -0.4, "#4fbf6a"), E(0.15, -0.65, 0.22, 0.1, 0, "rgba(255,255,255,.85)"), E(-0.5, 0.55, 0.25, 0.08, 0.2, "rgba(255,255,255,.7)"));
@@ -144811,7 +144861,7 @@ function plItem(c, k, md, t) {
     if (k === 1)
       for (let i = -2; i <= 2; i++) E(i * 0.2, -0.88 + 0.03 * Math.abs(i), 0.13, 0.26, i * 0.5, "#3fa65a");
     if (k === 2 || k === 3 || k === 5 || k === 6) leaf(0.22, -0.95, -0.5);
-    if (k === 5) L([[0, -0.75], [0.04, -1.05]], 0.07, "#7a4a2a");
+    if (k === 5) (L([[0, -0.75], [0.04, -1.05]], 0.07, "#7a4a2a"), leaf(-0.2, -0.98, 0.6, 0.75));
     if (k === 4) for (let i = 0; i < 4; i++) E(Math.cos(i * 1.57 + 0.78) * 0.15, -0.88 + Math.sin(i * 1.57 + 0.78) * 0.1, 0.2, 0.08, i * 1.57 + 0.78, "#2f7a3a");
     if (k === 8) L([[0, -0.9], [0.05, -1.1]], 0.08, "#7a8a3a");
   } else if (F === "o" && k === 7) {
@@ -144896,9 +144946,9 @@ var fgMu = {
   ],
   /* variantes : tempo (s par pas), transposition, filtre, échos */
   V: {
-    f: { E: 0.27, tr: 2, lp: 5200, dl: 0.22 },
-    e: { E: 0.38, tr: -3, lp: 1900, dl: 0.5 },
-    o: { E: 0.44, tr: 0, lp: 3600, dl: 0.6 },
+    f: { E: 0.32, tr: 2, lp: 4200, dl: 0.14 },
+    e: { E: 0.34, tr: -2, lp: 2900, dl: 0.1 },
+    o: { E: 0.34, tr: 5, lp: 3800, dl: 0.1 },
   },
   md() {
     try {
@@ -144927,7 +144977,7 @@ var fgMu = {
     ((snd.gain.value = 0.3), bus.connect(lp), bus.connect(snd));
     const e1 = echo(0.75, 0.38),
       e2 = echo(1.13, 0.3);
-    (snd.connect(e1), snd.connect(e2));
+    (snd.connect(e1), snd.connect(e2), (this.ed = [e1, e2]));
     const dry = A.createGain();
     dry.connect(lp);
     const pf = A.createBiquadFilter();
@@ -144969,16 +145019,16 @@ var fgMu = {
     "f" === k
       ? this.tone(f, t, a, b, [[1, 1, Math.min(1.2, d)], [4, 0.18, 0.12], [10, 0.04, 0.05]])
       : "e" === k
-        ? this.tone(f, t, a, b, [[1, 1, d + 0.8, "triangle"], [2, 0.22, 0.6 * d], [3, 0.06, 0.3 * d]])
-        : this.tone(f, t, a, b, [[1, 1, d + 2], [2.76, 0.14, 1], [5.4, 0.05, 0.4]]);
+        ? this.tone(f, t, a, b, [[1, 1, Math.min(1.4, d + 0.2), "triangle"], [2, 0.15, 0.3], [4, 0.1, 0.1]])
+        : this.tone(f, t, a, b, [[1, 1, Math.min(1.6, d + 0.3)], [2, 0.3, 0.5], [3, 0.1, 0.25], [4, 0.08, 0.12]]);
   },
   arp(k, f, t, a) {
     const b = this.L.bus;
     "f" === k
       ? this.tone(f, t, a, b, [[1, 1, 0.35, "triangle"], [2, 0.2, 0.12]])
       : "e" === k
-        ? this.tone(f, t, a, b, [[1, 1, 1.8, "triangle"], [2, 0.25, 0.9]])
-        : this.tone(f, t, a, b, [[1, 1, 2.6], [2.76, 0.1, 0.8], [2, 0.3, 1.4]]);
+        ? this.tone(f, t, a, b, [[1, 1, 0.5, "triangle"], [2, 0.18, 0.15]])
+        : this.tone(f, t, a, b, [[1, 1, 0.6], [2, 0.35, 0.3], [4, 0.12, 0.1]]);
   },
   pad(f, t, d, a) {
     const A = AC;
@@ -145052,24 +145102,25 @@ var fgMu = {
       E = V.E,
       mf = (n) => this.mf(n + V.tr);
     (L.lp.frequency.setTargetAtTime(V.lp, A.currentTime, 0.5), L.snd.gain.setTargetAtTime(V.dl, A.currentTime, 0.5));
+    /* échos calés sur le tempo (sinon les répétitions tombent à côté du temps) */
+    this.ed && (this.ed[0].delayTime.setTargetAtTime(2 * E, A.currentTime, 0.2), this.ed[1].delayTime.setTargetAtTime(3 * E, A.currentTime, 0.2));
     for (this.t < A.currentTime && (this.t = A.currentTime + 0.12); this.t < A.currentTime + 0.6; ) {
       const st = this.s,
         s = st % 16,
         [r, ch] = this.CH[(st >> 4) % 8],
         t = this.t;
       if (0 === s) {
-        ch.slice(0, 4).forEach((n) => this.pad(mf(n - ("o" === k ? 0 : 12)), t, 16 * E, "o" === k ? 0.016 : 0.01));
-        this.bass(mf(r), t, ("f" === k ? 4 : 15) * E, 0.13);
+        ch.slice(0, 4).forEach((n) => this.pad(mf(n - 12), t, 16 * E, 0.01));
+        this.bass(mf(r), t, 4 * E, 0.13);
       }
-      "f" === k && 8 === s && this.bass(mf(r + 7), t, 4 * E, 0.09);
+      8 === s && this.bass(mf(r + 7), t, 4 * E, 0.09);
       const ap = [0, 2, 4, 1, 3, 4, 2, 1];
-      "f" === k
-        ? (this.arp(k, mf(ch[ap[s % 8]]), t, s % 4 ? 0.03 : 0.045), s % 2 && this.shk(t, s % 4 === 3 ? 0.03 : 0.015))
-        : s % 2 == 0 && this.arp(k, mf(ch[ap[(s / 2) % 8]] + ("o" === k ? 12 : 0)), t + 0.02 * Math.random(), "o" === k ? 0.025 : 0.04);
-      "e" === k && Math.random() < 0.08 && this.blip(t + 0.1 * Math.random());
-      "o" === k && 8 === s && Math.random() < 0.5 && this.arp(k, mf(ch[4] + 24), t, 0.012);
       const m = L.M[st % 128];
-      (m && this.lead(k, mf(m[0]), t, "o" === k ? 0.07 : 0.085, m[1] * E),
+      (m || s % 2 || this.arp(k, mf(ch[ap[(s / 2) % 8]]), t, s % 4 ? 0.022 : 0.032),
+        0);
+      "e" === k && 4 === s && Math.random() < 0.15 && this.blip(t);
+      "o" === k && 0 === s && Math.random() < 0.5 && this.arp(k, mf(ch[4] + 24), t, 0.01);
+      (m && this.lead(k, mf(m[0]), t, "o" === k ? 0.062 : 0.07, m[1] * E),
         (this.t += E),
         (this.s = (this.s + 1) % 128));
     }
@@ -145082,7 +145133,7 @@ var fgMu = {
         (this.T = setTimeout(() => this.loop(), 120))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.75 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -145419,7 +145470,7 @@ function plHub() {
  <div class="pltabs">${PLMDS.map(tab).join("")}</div>
  <p class="pltag">${M[2]}</p>
  <div class="gflc"><button class="gfl-p gfl-big" data-a="play" data-v="${L.l}">${L.o >= 0 || L.n(L.l) ? "Jouer le niveau " + (L.l + 1) : "Rejouer le niveau " + L.A}</button><button class="gfl-b gfl-n" data-a="plLv" aria-label="Choisir un niveau"><b>Niveau ${L.l + 1} ▾</b><small><i>✓</i> ${L.c}/${L.A}</small></button></div>
- <div class="gflside plsl"><button class="gfl-i" style="--c:#ff8ad8" data-a="rulesGo" aria-label="Règles">${I("M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5M9 8h7M9 12h5")}<span>Règles</span></button><button class="gfl-i" style="--c:#ffd86b" data-a="infBd" data-v="planetes" aria-label="Classement">${IC_LB}<span>Top</span></button></div>
+ <div class="gflside plsl"><button class="gfl-i" style="--c:#ff8ad8" data-a="rulesGo" aria-label="Règles">${I("M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5M9 8h7M9 12h5")}<span>Règles</span></button><button class="gfl-i" style="--c:#ffd86b" data-a="infBd" data-v="planetes" aria-label="Classement">${IC_LB}<span>Top</span></button><button class="gfl-i" style="--c:#8affc1" data-a="plCtl" aria-label="Changer les contrôles">${I(plTap() ? "M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z" : "M5 12h14M15 8l4 4-4 4M9 8l-4 4 4 4")}<span>${plTap() ? "Toucher" : "Glisser"}</span></button></div>
  <div class="gflside"><button class="gfl-i" style="--c:#b69cff" data-a="${io ? "infGo" : "plInfLk"}" data-v="planetes" aria-label="Mode infini">${I("M5 12c0-2.5 2-4 4-4 4 0 6 8 10 8 2 0 4-1.5 4-4s-2-4-4-4c-4 0-6 8-10 8-2 0-4-1.5-4-4z")}<span>${io ? (ib ? ib + " pts" : "Infini") : "🔒 Infini"}</span></button><button class="gfl-i" style="--c:#7fe0ff" data-a="plObj" aria-label="Objets spéciaux">${I("M12 3l2.6 5.6 6 .7-4.5 4 1.3 6L12 16.3 6.6 19.3l1.3-6-4.5-4 6-.7z")}<span>Objets</span></button></div>
  <div class="gflp" id="gflp" hidden></div></div>`;
   scrollTo(0, 0);
@@ -145513,6 +145564,15 @@ function plPanel(k, h) {
     return "planetes" === e ? plHub() : _h.apply(this, arguments);
   };
 })();
+
+/* bascule des contrôles tactiles (glisser / toucher pour placer) */
+act.plCtl = () => {
+  st.set("pl:tap", plTap() ? 0 : 1);
+  plHub();
+  try {
+    toast(plTap() ? "Contrôles : l’objet se place là où tu touches" : "Contrôles : glisse depuis n’importe où pour déplacer l’objet");
+  } catch (e) {}
+};
 </script>
 <style id="rmfix2">.rmpb {
   display: inline-flex;
