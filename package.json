@@ -38,7 +38,9 @@
     "@capacitor/cli": "^8.6.2",
     "acorn": "^8.19.0",
     "adm-zip": "^0.6.1",
+    "html-minifier-terser": "^7.2.0",
     "lightningcss": "^1.33.0",
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.1",
+    "terser": "^5.51.4"
   }
 }

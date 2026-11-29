@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), cp = require('child_process'), AdmZip = require('adm-zip');
 const crypto = require('crypto');
 const root = path.join(__dirname, '..'), up = path.join(root, 'update');
-cp.execSync('node scripts/build-www.js', { cwd: root, stdio: 'inherit' });
+require('./build-www.js').then(() => {
 const native = /versionName "([^"]+)"/.exec(fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8'))[1];
 const ver = native + '-' + new Date().toISOString().replace(/\D/g, '').slice(0, 12);
 fs.rmSync(up, { recursive: true, force: true }); fs.mkdirSync(up);
@@ -15,3 +15,4 @@ const sh = c => cp.execSync(c, { cwd: up, stdio: 'inherit' });
 sh('git init -q -b main'); sh('git add -A'); sh('git -c user.name=calmos -c user.email=nextonset@pm.me commit -qm ' + JSON.stringify('update ' + ver));
 sh('git push -f https://github.com/atplab/calmos-updates.git main');
 console.log('Publié. Disponible dans ~1 minute sur https://atplab.github.io/calmos-updates/latest.json');
+});

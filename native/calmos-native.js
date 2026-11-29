@@ -111,6 +111,16 @@
   var U = PL.CapacitorUpdater;
   if (U) {
     U.notifyAppReady().catch(function () {});
+    /* place : garder une seule version téléchargée (celle en cours), et retirer l'ancien cache hors ligne du site (inutile dans l'app) */
+    setTimeout(function () {
+      try { navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(function (r) { r.forEach(function (x) { x.unregister(); }); }); } catch (e) {}
+      try { window.caches && caches.keys().then(function (k) { k.forEach(function (n) { if (/^nd[sx]-/.test(n)) caches.delete(n); }); }); } catch (e) {}
+      if (!/^(à jour|app |fichier|déjà|échec|refusée|annulée)/.test(window.__ota || '')) return; // une mise à jour est en cours : on ne touche à rien
+      Promise.all([U.current(), (U.getNextBundle ? U.getNextBundle() : Promise.resolve(null)).catch(function () { return null; })]).then(function (r) {
+        var keep = [r[0] && r[0].bundle && r[0].bundle.id, r[1] && r[1].id, 'builtin'];
+        return U.list().then(function (l) { (l.bundles || []).forEach(function (b) { if (keep.indexOf(b.id) < 0 && b.status !== 'downloading') U.delete({ id: b.id }).catch(function () {}); }); });
+      }).catch(function () {});
+    }, 15000);
     var ota = function (t) { window.__ota = t; };
     var ov = null;
     var showOv = function () {

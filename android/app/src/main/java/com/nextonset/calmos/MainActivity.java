@@ -5,32 +5,37 @@ import com.getcapacitor.BridgeActivity;
 import java.io.File;
 
 public class MainActivity extends BridgeActivity {
-    /* Nettoyage automatique du cache : au-delà de 30 Mo (cache web, code compilé, fichiers temporaires), on le vide.
+    /* Nettoyage automatique du cache : au-delà de 15 Mo (cache web, code compilé, fichiers temporaires), on le vide.
        Rien d'important n'y est rangé : progression et mises à jour sont ailleurs. */
-    private static final long MAX = 30L * 1024 * 1024;
+    private static final long MAX = 15L * 1024 * 1024;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        /* au démarrage, avant que la page web ne s'ouvre : tout le cache peut partir sans risque (y compris le code compilé) */
+        try {
+            if (size(getCacheDir()) + size(getCodeCacheDir()) >= MAX) { empty(getCacheDir()); empty(getCodeCacheDir()); }
+        } catch (Exception e) {}
         super.onCreate(savedInstanceState);
-        trim(true);
+    }
+
+    private static void empty(File d) {
+        File[] l = d == null ? null : d.listFiles();
+        if (l != null) for (File f : l) del(f);
     }
 
     @Override
     public void onStop() {
         super.onStop();
-        trim(false); // en arrière-plan : seulement le cache web (une mise à jour peut être en cours)
+        trim(); // en arrière-plan : seulement le cache web (une mise à jour peut être en cours)
     }
 
-    private void trim(boolean files) {
+    private void trim() {
         new Thread(() -> {
             try {
                 if (size(getCacheDir()) + size(getCodeCacheDir()) < MAX) return;
                 runOnUiThread(() -> {
                     try { if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().clearCache(true); } catch (Exception e) {}
                 });
-                if (!files) return;
-                File[] l = getCacheDir().listFiles();
-                if (l != null) for (File f : l) if (!f.getName().equals("WebView")) del(f);
             } catch (Exception e) {}
         }).start();
     }
