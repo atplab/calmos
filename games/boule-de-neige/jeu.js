@@ -90,11 +90,11 @@
   const RANG = ["Flocon curieux", "Marcheur de neige", "Souffle de l’aurore", "Gardien de l’hiver"];
   // Game feel (secondes)
   const SPLAT = 3.2; // durée de l'éblouissement après une boule reçue
-  const PEEK = 0.2, BACK = 0.25, DIVE = 0.15, DIVEREC = 0.5, RELOAD = 0.8;
+  const PEEK = 0.2, BACK = 0.25, DIVE = 0.15, DIVEREC = 0.5, RELOAD = 0.4;
   const CH0 = 0.4, CH1 = 1.2, CHBUZZ = 1.5, SAMESIDE = 0.5;
   const REACH = 0.86; // on voit presque tout le terrain de son côté ; l'autre côté sort de l'écran
-  const OUTT = 1.8; // tactile : temps passé dehors après le dernier toucher
-  const AMMO = 5, AMMOT = 0.45; // réserve de boules : 5 au plus, 1 refaite toutes les 0,45 s à l'abri
+  const OUTT = 1e9; // tactile : on reste dehors jusqu'à ce qu'on rentre soi-même (glisser vers le centre/le bas, ou toucher le fort)
+  const AMMO = 5, AMMOT = 0.225; // réserve de boules : 5 au plus, 1 refaite toutes les 0,225 s à l'abri
   const STEP = 0.4; // temps pour sortir de derrière son petit mur
   const zone = () => (S && S.cl ? rnd(-0.78, 0.78) : (Math.random() < 0.5 ? -1 : 1) * rnd(0.42, 0.92)); // part de l'écran atteignable depuis un côté
   const MITC = ["#ff8a8a", "#7fd3c8", "#ffd27a", "#b9a2ff", "#8fc4ff"];
@@ -237,7 +237,7 @@
     if (k === "I") e.armor = e.hp === 3 ? ["ventre", "torse"] : ["torse"];
     if (k === "G") {
       e.xa = e.wx;
-      e.xb = Math.sign(e.wx) * rnd(0.36, 0.95);
+      e.xb = -Math.sign(e.wx || 1) * rnd(0.55, 0.9);
       e.gp = 0;
       e.gd = rnd(2.8, 4.2) * (1.1 - S.lv * 0.02);
     }
@@ -497,9 +497,16 @@
     if (S.lives <= 0) lose();
   };
 
+  // x d'arrivée d'une boule ennemie : penché du même côté elle vient vers nous ; penché de l'autre, elle sort de l'écran
+  const ebX = (side) => {
+    const lp = ease(Math.abs(S.pos)),
+      same = Math.sign(S.pos) === (side < 0 ? -1 : 1);
+    return W / 2 + side * W * (0.3 * (1 - (same ? 0.85 * lp : 0)) + (same ? 0 : 0.5 * lp));
+  };
+
   const fortHit = (b) => {
     const i = b.side < 0 ? 0 : 1,
-      x = W / 2 + b.side * W * 0.3,
+      x = ebX(b.side),
       y = fortTop(i);
     puff(x, y, 14, Math.min(W, H) * 0.05, "#f4f8ff");
     SND.fort();
@@ -681,6 +688,7 @@
     S.pend = -1;
     S.tgt = 0;
     S.outT = 0;
+    S.chSide = 0;
   };
 
   const lose = () => {
@@ -876,7 +884,7 @@
         else {
           S.state = "break";
           S.breakT = 2.4;
-          if (S.wave % 2 === 0 && S.lives < S.maxL) (S.lives++, txt(W - 60, 70, "+1 ❄", "#cfe6ff"));
+          if (S.wave % 2 === 0 && S.lives < S.maxL) (S.lives++, txt(W - 60, 70, "+1 ❤", "#ffd0d8"));
           banner(`Vague ${S.wave + 1}`, S.rk ? TODN[rankWave(S.wave).tod] : "");
           SND.vague();
           hud();
@@ -900,11 +908,11 @@
       pm.x += pm.vx * dt;
       pm.y += pm.vy * dt;
       if (e.k === "P") {
-        const sp = e.sulk ? 0.42 : 0.2;
+        const sp = e.sulk ? 1.1 : 0.2;
         e.vx = e.dir * sp;
         e.wx += e.vx * dt;
         e.ph += dt * 4;
-        if (Math.abs(e.wx) > 1.35) {
+        if (Math.abs(e.wx) > 0.5 / (0.4 * (0.62 + 0.38 * e.z)) + 0.12) {
           e.gone = 1;
           if (!e.sulk) {
             const p = proj(clamp(e.wx, -1, 1), e.z);
@@ -930,10 +938,18 @@
         if (e.st === "idle" && e.vis < 0.6) e.cd = Math.max(e.cd, 0.3);
       }
       // Ballon : flotte dans les airs de son côté
+      // Ballon éclaté : le bonhomme tombe, quel que soit son état
+      if (e.k === "V" && e.popped && (e.drop || 0) < 1) {
+        e.drop = Math.min(1, (e.drop || 0) + dt * 1.6);
+        if (e.drop >= 1) {
+          const pf = proj(e.wx, e.z);
+          puff(pf.x, pf.y, 8, R0() * pf.s * 0.5, "#ffffff");
+          e.hit = Math.max(e.hit, 0.25);
+        }
+      }
       if (e.k === "V" && e.st !== "arrive" && e.st !== "pouf") {
         e.hv = e.hv == null ? e.wx : e.hv;
         e.wx = e.hv + Math.sin(S.t * 0.45 + e.ph) * 0.14 * (1 - (e.drop || 0));
-        e.popped && (e.drop = Math.min(1, (e.drop || 0) + dt * 1.6));
       }
       if (e.k === "B") {
         e.sc += (0.8 + e.hp * 0.22 - e.sc) * Math.min(1, dt * 4);
@@ -977,7 +993,7 @@
           e.gp = 0;
           e.xa = e.xb;
           const sg = Math.sign(e.xa) || 1;
-          e.xb = Math.abs(e.xa) > 0.65 ? sg * rnd(0.36, 0.55) : sg * rnd(0.72, 0.95);
+          e.xb = -sg * rnd(0.55, 0.9);
         }
         const nx = e.xa + (e.xb - e.xa) * ease(e.gp);
         e.vx = (nx - e.wx) / Math.max(dt, 1e-3);
@@ -1249,7 +1265,7 @@
     const g = C.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
     g.addColorStop(0, `rgba(255,255,255,${a})`);
     g.addColorStop(0.7, `rgba(232,240,255,${a})`);
-    g.addColorStop(1, `rgba(176,196,232,${a})`);
+    g.addColorStop(1, `rgba(146,168,214,${a})`);
     C.fillStyle = g;
     C.beginPath();
     C.arc(x, y, r, 0, 7);
@@ -1336,11 +1352,16 @@
     C.moveTo(x - r * 0.9, y - r * 0.45);
     C.quadraticCurveTo(x, y - r * 1.9, x + r * 0.9, y - r * 0.45);
     C.fill();
+    // deux bandes claires qui font tout le tour de la tuque : découpées exactement sur son contour
+    C.save();
+    C.clip();
     C.fillStyle = "rgba(255,255,255,.35)";
-    for (let i = 0; i < 2; i++) C.fillRect(x - r * 0.72 + i * 0.04 * r, y - r * (0.85 + i * 0.32), r * (1.44 - i * 0.3), r * 0.1);
+    C.fillRect(x - r, y - r * 0.86, r * 2, r * 0.11);
+    C.fillRect(x - r, y - r * 1.08, r * 2, r * 0.11);
+    C.restore();
     C.fillStyle = "#fff";
     C.beginPath();
-    C.roundRect ? C.roundRect(x - r * 0.98, y - r * 0.62, r * 1.96, r * 0.3, r * 0.15) : C.rect(x - r * 0.98, y - r * 0.62, r * 1.96, r * 0.3);
+    C.roundRect ? C.roundRect(x - r * 0.9, y - r * 0.62, r * 1.8, r * 0.3, r * 0.15) : C.rect(x - r * 0.9, y - r * 0.62, r * 1.8, r * 0.3);
     C.fill();
     const px = x + e.pom.x * r * 0.02 * 60,
       py = y - r * 1.48 + e.pom.y * r * 0.02 * 60;
@@ -1491,19 +1512,22 @@
         });
         C.stroke();
       }
-      C.setLineDash([r * 0.18, r * 0.22]);
-      C.strokeStyle = "rgba(255,255,255,.75)";
+    }
+    // halo derrière le bonhomme pour qu'il ressorte du fond (clair le soir et la nuit, bleuté le jour)
+    if (S.tod && e.k !== "P") {
+      const hy = y - lf - r * 1.75,
+        hg = C.createRadialGradient(x, hy, r * 0.3, x, hy, r * 2.7),
+        ha = S.tod === "nuit" ? 0.7 : S.tod === "soir" ? 0.5 : 0.22,
+        hc = S.tod === "jour" ? "70,90,170" : "235,242,255";
+      hg.addColorStop(0, `rgba(${hc},${ha})`);
+      hg.addColorStop(1, `rgba(${hc},0)`);
+      C.save();
+      C.globalAlpha = ghost;
+      C.fillStyle = hg;
       C.beginPath();
-      const a = proj(e.wx, e.z),
-        b = proj(e.xb, e.z);
-      C.moveTo(a.x, a.y + r * 0.05);
-      C.quadraticCurveTo((a.x + b.x) / 2, a.y + r * 0.35, b.x, b.y + r * 0.05);
-      C.stroke();
-      C.setLineDash([]);
-      C.fillStyle = "rgba(255,255,255,.8)";
-      C.beginPath();
-      C.arc(b.x, b.y + r * 0.05, r * 0.08, 0, 7);
+      C.arc(x, hy, r * 2.7, 0, 7);
       C.fill();
+      C.restore();
     }
     // ombre
     C.fillStyle = "rgba(70,80,140,.22)";
@@ -1868,7 +1892,38 @@
     }
     // indicateurs dorés du côté visé
     for (const b of S.eb) {
-      const left = b.dur - b.t;
+      const left = b.dur - b.t,
+        fa = clamp(Math.min(b.t / 0.3, left / 0.25), 0, 1);
+      // dès le lancer : bande dorée et flèches sur le bord du côté où la boule va tomber
+      {
+        const sd = b.side < 0 ? -1 : 1,
+          pu = 0.7 + Math.sin(S.t * 9) * 0.3,
+          u = Math.min(W, H) * 0.06,
+          ex0 = sd < 0 ? 0 : W,
+          gs = C.createLinearGradient(ex0, 0, ex0 - sd * W * 0.2, 0);
+        gs.addColorStop(0, `rgba(255,200,90,${0.13 * pu * fa})`);
+        gs.addColorStop(1, "rgba(255,200,90,0)");
+        C.fillStyle = gs;
+        C.fillRect(sd < 0 ? 0 : W * 0.8, 0, W * 0.2, H);
+        C.save();
+        C.lineCap = "round";
+        C.lineJoin = "round";
+        for (let j = 0; j < 2; j++) {
+          const cx0 = ex0 - sd * (W * 0.05 + j * u * 0.9),
+            cy0 = H * 0.5;
+          C.beginPath();
+          C.moveTo(cx0 + sd * u * 0.5, cy0 - u);
+          C.lineTo(cx0 - sd * u * 0.5, cy0);
+          C.lineTo(cx0 + sd * u * 0.5, cy0 + u);
+          C.strokeStyle = `rgba(60,40,0,${0.25 * fa})`;
+          C.lineWidth = u * 0.42;
+          C.stroke();
+          C.strokeStyle = `rgba(255,222,120,${0.5 * pu * fa})`;
+          C.lineWidth = u * 0.26;
+          C.stroke();
+        }
+        C.restore();
+      }
       if (left > S.ind) continue;
       const k = 1 - left / S.ind,
         pul = 0.65 + Math.sin(S.t * 22) * 0.2,
@@ -1878,14 +1933,14 @@
         cy = me ? H * 0.8 : fortTop(i),
         R = Math.min(W, H) * (0.18 + 0.1 * k);
       const g = C.createRadialGradient(cx, cy, 2, cx, cy, R);
-      g.addColorStop(0, `rgba(255,214,110,${0.75 * pul})`);
+      g.addColorStop(0, `rgba(255,214,110,${0.38 * pul * fa})`);
       g.addColorStop(1, "rgba(255,214,110,0)");
       C.fillStyle = g;
       C.beginPath();
       C.arc(cx, cy, R, 0, 7);
       C.fill();
       const ge = C.createLinearGradient(b.side < 0 ? 0 : W, 0, b.side < 0 ? W * 0.22 : W * 0.78, 0);
-      ge.addColorStop(0, `rgba(255,205,100,${0.38 * pul})`);
+      ge.addColorStop(0, `rgba(255,205,100,${0.18 * pul * fa})`);
       ge.addColorStop(1, "rgba(255,205,100,0)");
       C.fillStyle = ge;
       C.fillRect(b.side < 0 ? 0 : W * 0.78, 0, W * 0.22, H);
@@ -2044,7 +2099,7 @@
     // boules ennemies (au premier plan)
     for (const b of S.eb) {
       const k = b.t / b.dur,
-        tx = W / 2 + b.side * W * 0.3 * (1 - 0.85 * Math.abs(ease(Math.abs(S.pos)))),
+        tx = ebX(b.side),
         ty = H * 0.48,
         x = b.x0 + (tx - b.x0) * k,
         y = b.y0 + (ty - b.y0) * k - Math.sin(k * Math.PI) * H * 0.1,
@@ -2053,7 +2108,7 @@
     }
     if (S.tod !== "jour") {
       C.globalCompositeOperation = "multiply";
-      C.fillStyle = S.tod === "soir" ? "#ffe2d2" : "#c3cbf0";
+      C.fillStyle = S.tod === "soir" ? "#fff0e6" : "#d6dcf6";
       C.fillRect(0, 0, W, H);
       C.globalCompositeOperation = "source-over";
     }
@@ -2115,6 +2170,9 @@
     void b.offsetWidth;
     b.classList.add("on");
   };
+  // cœur enneigé = une vie
+  const HEART =
+    '<svg viewBox="0 0 24 22" width="24" height="22"><defs><clipPath id="nbhc"><path d="M12 21C5 15.5 1.5 11.5 1.5 7.2C1.5 4 4 1.8 6.9 1.8C9 1.8 10.9 3 12 4.9C13.1 3 15 1.8 17.1 1.8C20 1.8 22.5 4 22.5 7.2C22.5 11.5 19 15.5 12 21Z"/></clipPath></defs><path d="M12 21C5 15.5 1.5 11.5 1.5 7.2C1.5 4 4 1.8 6.9 1.8C9 1.8 10.9 3 12 4.9C13.1 3 15 1.8 17.1 1.8C20 1.8 22.5 4 22.5 7.2C22.5 11.5 19 15.5 12 21Z" fill="#e8506a"/><path clip-path="url(#nbhc)" fill="#fff" d="M0 0H24V6.4C22 8.2 20.6 6.4 18.8 8C17.2 9.4 15.8 7.4 14.2 8.6C13.2 9.4 12.6 8.4 12 8.4C11.4 8.4 10.8 9.4 9.8 8.6C8.2 7.4 6.8 9.4 5.2 8C3.4 6.4 2 8.2 0 6.4Z"/></svg>';
   const hud = (hurt) => {
     if (!S) return;
     const l = $$("#nblf"),
@@ -2123,9 +2181,9 @@
     const am = $$("#nbam2");
     am && S.cl && (am.innerHTML = "");
     am && !S.cl && (am.innerHTML = [...Array(AMMO)].map((_, i) => `<i class="${i < S.ammo ? "on" : ""}"></i>`).join("") + (S.ammo < AMMO && Math.abs(S.pos) < 0.5 ? "" : ""));
-    l && (l.innerHTML = [...Array(S.maxL)].map((_, i) => `<i class="${i < S.lives ? "on" : ""}">❄</i>`).join(""));
+    l && (l.innerHTML = [...Array(S.maxL)].map((_, i) => `<i class="${i < S.lives ? "on" : ""}">${HEART}</i>`).join(""));
     hurt && l && (l.classList.remove("hurt"), void l.offsetWidth, l.classList.add("hurt"));
-    w && (w.textContent = S.rk ? `Vague ${S.wave + 1} · ${S.score} pts` : `Vague ${Math.min(S.wave + 1, S.L.w)}/${S.L.w} · ${S.kills}/${S.L.n}`);
+    w && (w.textContent = S.rk ? `Vague ${S.wave + 1} · ${S.score} pts` : `Vague ${Math.min(S.wave + 1, S.L.w)}/${S.L.w}`);
     bar && (bar.style.width = (S.rk ? 100 : (100 * S.kills) / S.L.n) + "%");
     const bf = $$("#nbbbf"),
       bo = S.en.find((e) => e.k === "B");
@@ -2139,7 +2197,7 @@
     if (!t || !S) return;
     const T = tactile();
     const m = [
-      T ? "Touche un côté de l’écran (ou ◀ ▶) pour <b>sortir de ce côté</b>." : "Maintiens <b>← ou →</b> pour te pencher : tu ne peux viser que les bonhommes <b>de ce côté</b>.",
+      T ? "<b>Glisse</b> vers la gauche ou la droite (ou touche ◀ ▶) pour <b>sortir de ce côté</b>." : "Maintiens <b>← ou →</b> pour te pencher : tu ne peux viser que les bonhommes <b>de ce côté</b>.",
       T ? "Dehors, <b>touche un bonhomme</b> : la boule part là où est ton doigt. Maintiens pour charger." : "Vise avec la <b>souris</b>, clique (ou <b>Espace</b>) : maintiens pour charger, relâche pour lancer.",
       "Quand une <b>lueur dorée</b> brille de ton côté, rentre vite à l’abri ! C’est aussi là que tu refais des boules.",
       T ? "Pour rentrer : glisse vers le bas ou vers le centre, ou touche le mur. Tu rentres aussi tout seul." : "Relâche la flèche pour rentrer, ou <b>↓</b> pour plonger.",
@@ -2201,13 +2259,19 @@
             root.setPointerCapture(id);
           } catch (er) {}
           if (pad) {
+            const ps = +pad.dataset.s,
+              cur = exposed() || (S.outT > 0 && Math.abs(S.pos) > 0.3 ? S.tSide : 0);
+            // dehors : la flèche de l'autre côté = se cacher (et non passer de l'autre côté)
+            if (cur && cur !== ps && !S.cl) return ((S.aimPtr = null), (S.outT = 0), (S.tgt = 0), (S.ch = -1), (S.pend = -1), (S.chSide = 0), dive(), (S.lock = Math.min(S.lock, 0.08)));
             S.pad = { id, side: +pad.dataset.s };
             S.tSide = S.pad.side;
             S.outT = OUTT;
             return;
           }
-          if (S.aimPtr) return;
-          S.aimPtr = { id, x0: x, y0: y, t0: S.t };
+          // un ancien toucher resté coincé ne doit jamais bloquer les suivants
+          if (S.aimPtr && S.aimPtr.id !== id && S.t - (S.aimPtr.tm || S.aimPtr.t0) < 0.4) return;
+          S.aimPtr && !S.aimPtr.peek && endCharge("touch");
+          S.aimPtr = { id, x0: x, y0: y, t0: S.t, tm: S.t };
           S.aimSrc = "ptr";
           S.rx = clamp(x, 0, W);
           S.ry = clamp(y, H * 0.08, H);
@@ -2215,16 +2279,30 @@
           // toucher le fort (le bord opposé) quand on est dehors = rentrer à l'abri
           if (ex && !S.pad && !S.cl && (ex < 0 ? x > W * REACH : x < W * (1 - REACH))) return ((S.aimPtr = null), (S.outT = 0), (S.tgt = 0), (S.ch = -1), (S.pend = -1));
           else if (ex || S.cl) ((S.tSide = ex || 1), (S.outT = OUTT), startCharge("touch"));
-          else ((S.tSide = x < W / 2 ? -1 : 1), (S.outT = OUTT), (S.aimPtr.peek = 1));
+          else S.aimPtr.peek = 1;
         } else if (a === "glisser" && S.aimPtr && S.aimPtr.id === id) {
           const ap = S.aimPtr;
-          // glisser vers le bas, ou vers le centre (depuis le côté où l'on est), = rentrer à l'abri
+          ap.tm = S.t;
           const dx = x - ap.x0,
             dy = y - ap.y0,
             side = exposed() || S.tSide || 0,
-            fast = S.t - ap.t0 < 0.45;
-          if (!S.cl && fast && ((dy > 70 && dy > Math.abs(dx) * 1.5) || (side && -dx * side > 80 && Math.abs(dx) > Math.abs(dy) * 1.5)))
-            return ((S.aimPtr = null), (S.outT = 0), dive());
+            fast = S.t - ap.t0 < 0.9,
+            hideNow = () => ((S.aimPtr = null), (S.outT = 0), (S.tgt = 0), (S.ch = -1), (S.pend = -1), (S.chSide = 0), dive(), (S.lock = Math.min(S.lock, 0.08)));
+          // caché : glisser à gauche = sortir à gauche, à droite = sortir à droite ; vers le bas = rester caché
+          if (!S.cl && (ap.peek || (!S.outT && Math.abs(S.pos) < 0.5))) {
+            if (!ap.peek) ((ap.peek = 1), (S.ch = -1), (S.pend = -1));
+            if (dy > 50 && dy > Math.abs(dx) * 1.3) return hideNow();
+            if (Math.abs(dx) > 24 && Math.abs(dx) >= Math.abs(dy) * 0.8) {
+              S.tSide = dx < 0 ? -1 : 1;
+              S.chSide = 0;
+              S.outT = OUTT;
+            }
+            S.rx = clamp(x, 0, W);
+            S.ry = clamp(y, H * 0.08, H);
+            return;
+          }
+          // dehors : glisser vers le bas, ou vers le centre, = rentrer à l'abri
+          if (!S.cl && fast && ((dy > 55 && dy > Math.abs(dx) * 1.2) || (side && -dx * side > 60 && Math.abs(dx) > Math.abs(dy) * 1.2))) return hideNow();
           S.rx = clamp(x, 0, W);
           S.ry = clamp(y, H * 0.08, H);
         } else if (a === "lacher") {
@@ -2859,7 +2937,7 @@
   const ALMA = [
     ["N", "Mitaine", "Le bonhomme de base. Il frotte ses mitaines avant de lancer : guette ce geste !", "1 coup"],
     ["I", "Igloo", "Casque-seau et plastron de glace. Chaque coup fait tomber un bloc.", "2 à 3 coups"],
-    ["G", "Patineur", "Il glisse sur la glace. Les pointillés montrent où il va aller.", "1 coup, mais il bouge"],
+    ["G", "Patineur", "Il glisse sur la glace d’un bord à l’autre.", "1 coup, mais il bouge"],
     ["B", "Gros Père Bonhomme", "Le boss du niveau 10 : haut-de-forme, moustache et pipe à bulles. Il lance d’énormes boules, parfois deux d’affilée.", "Chaque coup lui fait perdre une boule"],
     ["V", "Ballon", "Il flotte dans le ciel accroché à son ballon. On ne le croise que de jour.", "1 coup · jour"],
     ["J", "Jongleur", "Il jongle avec trois boules et en lance deux à la suite, du même côté. Il sort au crépuscule.", "1 coup · soir"],
