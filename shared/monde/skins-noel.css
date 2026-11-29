@@ -622,3 +622,13 @@ body.xs-carcache .vzf.game {
 #xfx .lt {
   display: none !important;
 }
+/* Parties avec skin de Noël : pas de guirlandes ni d'ornements de l'interface par-dessus */
+body[data-scsk="x"]:has(.pg-scrabble) :is(#xdeco, #xgb),
+body[data-chsk="x"]:has(.chbw) :is(#xdeco, #xgb),
+body.xs-solitaire:has(.sog) :is(#xdeco, #xgb),
+body.xs-hoho:has(.ung) :is(#xdeco, #xgb),
+body.xs-carcache:has(.vzf.game .ccs) :is(#xdeco, #xgb),
+body.xs-bi:has(.biw) :is(#xdeco, #xgb),
+body.xs-ah:has(.ahw) :is(#xdeco, #xgb) {
+  display: none !important;
+}

@@ -97743,7 +97743,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1317 · gs569${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1318 · gs570${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -122412,6 +122412,16 @@ body.xs-carcache .vzf.game {
 }
 /* Plus de guirlandes lumineuses dans les fonds des skins de Noël */
 #xfx .lt {
+  display: none !important;
+}
+/* Parties avec skin de Noël : pas de guirlandes ni d'ornements de l'interface par-dessus */
+body[data-scsk="x"]:has(.pg-scrabble) :is(#xdeco, #xgb),
+body[data-chsk="x"]:has(.chbw) :is(#xdeco, #xgb),
+body.xs-solitaire:has(.sog) :is(#xdeco, #xgb),
+body.xs-hoho:has(.ung) :is(#xdeco, #xgb),
+body.xs-carcache:has(.vzf.game .ccs) :is(#xdeco, #xgb),
+body.xs-bi:has(.biw) :is(#xdeco, #xgb),
+body.xs-ah:has(.ahw) :is(#xdeco, #xgb) {
   display: none !important;
 }
 </style><style>body.arhall #app {
