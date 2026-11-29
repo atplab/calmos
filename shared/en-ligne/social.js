@@ -387,7 +387,7 @@ async function socInit() {
   }
 }
 const socLater = () => {
-  (clearTimeout(SO.pt), (SO.pt = setTimeout(socPush, 300)));
+  (clearTimeout(SO.pt), (SO.pt = setTimeout(socPush, Math.max(300, (SO.lw || 0) + 5e3 - Date.now()))));
 };
 async function socPush() {
   if (!SO.col || !SO.got || !SO.can) return;
@@ -395,6 +395,7 @@ async function socPush() {
   const e = st.get("soc:me", null);
   if (e && e.code) {
     SO.busy = !0;
+    SO.lw = Date.now();
     try {
       (await SO.col.doc(SO.uid).set({
         code: e.code,
@@ -409,6 +410,8 @@ async function socPush() {
         av: e.av || { k: "", v: "", t: 0 },
         fv: e.fv || { l: [], t: 0 },
         hs: e.hs || { v: "", t: 0, k: {} },
+        ...(e.un ? { un: e.un } : {}),
+        ...(e.ah ? { ah: e.ah } : {}),
         g: Object.assign(socProg(), { t: Date.now() }),
         w: socWord(),
         q: socAq(),
