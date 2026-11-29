@@ -1267,8 +1267,8 @@
   const ball = (x, y, r, a = 1) => {
     const g = C.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
     g.addColorStop(0, `rgba(255,255,255,${a})`);
-    g.addColorStop(0.7, `rgba(232,240,255,${a})`);
-    g.addColorStop(1, `rgba(${S && S.tod === "nuit" ? "122,144,200" : S && S.tod === "soir" ? "134,156,206" : "146,168,214"},${a})`);
+    g.addColorStop(0.7, `rgba(248,251,255,${a})`);
+    g.addColorStop(1, `rgba(${S && S.tod === "nuit" ? "138,160,212" : S && S.tod === "soir" ? "150,172,218" : "160,182,224"},${a})`);
     C.fillStyle = g;
     C.beginPath();
     C.arc(x, y, r, 0, 7);
