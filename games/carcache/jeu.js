@@ -23,6 +23,8 @@
     galac: 2,
     billard: 2,
   };
+  /* cartes de Noël : décorations au lieu des animaux marins (skin de Noël) */
+  const CCEX = ["❄️", "⭐", "🔔", "🍬", "🧦", "🎁", "🕯️", "🍪", "⛄", "🦌", "🎄", "🛷", "🎅"];
   const CCE = ["🐚", "🦐", "🐠", "🐡", "🦀", "🐙", "🦑", "🐢", "🦈", "🐬", "🐳", "🐋", "🦞"];
   const CCL = [
     ["Récif", "🦐", 3, [["Crevette", "🦐", 0]], 8],
@@ -689,7 +691,7 @@
   /* ───────── Jeu : affichage ───────── */
   const hue = (v) => (v < 0 ? 48 : 190 - v * 13);
   const cardH = (c, cls, a, k) =>
-    `<div class="ccc ${c.u ? "up" : ""} ${cls || ""}" ${a || ""} style="--h:${hue(c.v)};--k:${k || 0}"><div class="cci"><div class="ccb2"></div><div class="ccf"><b>${c.v}</b><i>${c.v < 0 ? "🦪" : CCE[c.v]}</i></div></div></div>`;
+    `<div class="ccc ${c.u ? "up" : ""} ${cls || ""}" ${a || ""} style="--h:${hue(c.v)};--k:${k || 0}"><div class="cci"><div class="ccb2"></div><div class="ccf"><b>${c.v}</b><i>${typeof xSkOn === "function" && xSkOn("carcache") ? (c.v < 0 ? "🧊" : CCEX[c.v]) : c.v < 0 ? "🦪" : CCE[c.v]}</i></div></div></div>`;
   function ccBubbles() {
     let s = "";
     for (let i = 0; i < 14; i++)
@@ -1258,6 +1260,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     document.body.appendChild(d);
   }
   function ccHub() {
+    setTimeout(() => xSkAdd("carcache", ".vzf.hub"), 250);
     ccStop();
     const o = $("#vzsh");
     o && o.remove();

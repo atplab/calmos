@@ -479,14 +479,14 @@ function cbHub() {
     s = ALL.find((e) => "colorie" === e.id) || { ic: "🎨", t: "Coloriage" },
     n = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     o = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
-    i = st.get("cd:d", []),
-    r = CDORD.find((e) => !i.includes(e)),
-    l = void 0 === r ? CDORD[CDN - 1] : r,
+    i = st.get("cd:d", []).filter((e) => cdL().includes(e)),
+    r = cdL().find((e) => !i.includes(e)),
+    l = void 0 === r ? cdL()[cdNN() - 1] : r,
     c = cdK;
-  ((app.innerHTML = `<div class="top stk">${bk("home")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story pt-colorie"><i>${gSv(s)}</i><h2>${s.t}</h2><p>De grands dessins à numéros : glisse pour te déplacer, pince pour zoomer, touche une zone pour la colorier.</p></section>\n <div class="opts"><section class="rc pt-colorie" data-g="🖌️"><div class="rc-ic">🖌️</div><div class="rc-t"><small>Dessins · ${i.length ? "Continuer" : "Commencer"}</small><b>Dessin ${CDPOS[l] + 1}</b><span>${c(l)} couleurs · ${i.length} sur ${CDN} terminés</span></div><button class="rc-go" data-a="cdLv" data-v="${l}">Jouer${n}</button></section>\n <button class="albc" data-a="cdAlb" aria-label="Album photo : ${i.length} sur ${CDN} dessins terminés"><span class="albs">${(i.length ? i.slice(-3) : [null, null, null]).map((e, t, a) => `<span class="alph${null === e ? " e" : ""}" style="--r:${9 * (t - (a.length - 1) / 2)}deg;--x:${16 * (t - (a.length - 1) / 2)}px">${null === e ? "" : `<img alt="" src="${cdPic(e, 96)}">`}</span>`).join("")}</span><span class="albt"><small>Album photo</small><b>Mes dessins</b><i class="albp"><u style="width:${Math.round((100 * i.length) / CDN)}%"></u></i><em>${i.length} sur ${CDN} terminés</em></span><span class="albg" aria-hidden="true">›</span></button>\n <section class="rc pt-colorie" data-g="🎨" style="display:none"><div class="rc-ic">🎨</div><div class="rc-t"><small>Pixel art · ${e.length ? "Continuer" : "Commencer"}</small><b>${void 0 === t ? "Rejouer : " + CBP[a].n : CBP[a].n}</b><span>${e.length} sur ${CBN} pixel arts terminés</span></div><button class="rc-go" data-a="cbLv" data-v="${a}">Jouer${n}</button></section>\n <div class="dd pt-colorie${CD.ddOpen ? " open" : ""}" id="cddd"><button class="dd-h" data-a="cdDd" aria-expanded="${!!CD.ddOpen}" aria-controls="cdl"><span><b>Choisir un dessin</b><small>${i.length} / ${CDN} terminés</small></span>${o}</button><div class="dd-l" id="cdl"><div class="dd-i"><div class="lvg cbg cdg">${CDORD.map(
+  ((app.innerHTML = `<div class="top stk">${bk("home")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story pt-colorie"><i>${gSv(s)}</i><h2>${s.t}</h2><p>De grands dessins à numéros : glisse pour te déplacer, pince pour zoomer, touche une zone pour la colorier.</p></section>\n <div class="opts"><section class="rc pt-colorie" data-g="🖌️"><div class="rc-ic">🖌️</div><div class="rc-t"><small>Dessins · ${i.length ? "Continuer" : "Commencer"}</small><b>${sxOn() ? "Noël " : "Dessin "}${cdP(l) + 1}</b><span>${c(l)} couleurs · ${i.length} sur ${cdNN()} terminés</span></div><button class="rc-go" data-a="cdLv" data-v="${l}">Jouer${n}</button></section>\n <button class="albc" data-a="cdAlb" aria-label="Album photo : ${i.length} sur ${cdNN()} dessins terminés"><span class="albs">${(i.length ? i.slice(-3) : [null, null, null]).map((e, t, a) => `<span class="alph${null === e ? " e" : ""}" style="--r:${9 * (t - (a.length - 1) / 2)}deg;--x:${16 * (t - (a.length - 1) / 2)}px">${null === e ? "" : `<img alt="" src="${cdPic(e, 96)}">`}</span>`).join("")}</span><span class="albt"><small>Album photo</small><b>Mes dessins</b><i class="albp"><u style="width:${Math.round((100 * i.length) / cdNN())}%"></u></i><em>${i.length} sur ${cdNN()} terminés</em></span><span class="albg" aria-hidden="true">›</span></button>\n <section class="rc pt-colorie" data-g="🎨" style="display:none"><div class="rc-ic">🎨</div><div class="rc-t"><small>Pixel art · ${e.length ? "Continuer" : "Commencer"}</small><b>${void 0 === t ? "Rejouer : " + CBP[a].n : CBP[a].n}</b><span>${e.length} sur ${CBN} pixel arts terminés</span></div><button class="rc-go" data-a="cbLv" data-v="${a}">Jouer${n}</button></section>\n <div class="dd pt-colorie${CD.ddOpen ? " open" : ""}" id="cddd"><button class="dd-h" data-a="cdDd" aria-expanded="${!!CD.ddOpen}" aria-controls="cdl"><span><b>Choisir un dessin</b><small>${i.length} / ${cdNN()} terminés</small></span>${o}</button><div class="dd-l" id="cdl"><div class="dd-i"><div class="lvg cbg cdg">${cdL().map(
     (e) => {
       const t = i.includes(e);
-      return `<button class="lv ${t ? "d cbt" : e === r ? "nx" : "far"}" data-a="cdLv" data-v="${e}" aria-label="Dessin ${CDPOS[e] + 1}, ${c(e)} couleurs${t ? ", terminé" : ""}">${t ? `<img src="${cdThumb(e)}" alt="">` : `${CDPOS[e] + 1}<small>${c(e)}</small>`}</button>`;
+      return `<button class="lv ${t ? "d cbt" : e === r ? "nx" : "far"}" data-a="cdLv" data-v="${e}" aria-label="Dessin ${cdP(e) + 1}, ${c(e)} couleurs${t ? ", terminé" : ""}">${t ? `<img src="${cdThumb(e)}" alt="">` : `${cdP(e) + 1}<small>${c(e)}</small>`}</button>`;
     },
   ).join(
     "",
@@ -893,15 +893,23 @@ const CDORD = (() => {
 const CDPOS = (() => {
   const P = [];
   CDORD.forEach((id, p) => (P[id] = p));
+  for (let i = 0; i < 20; i++) P[1e3 + i] = 150 + i;
   return P;
 })();
+const CDXL = [...Array(20).keys()].map((i) => 1e3 + i);
+const cdL = () => (xOnS() ? CDXL : CDORD);
+const cdP = (e) => cdL().indexOf(+e);
+const cdNN = () => cdL().length;
 const cdK = (e) =>
-  e < CDO
+  e >= 1e3
+    ? 12 + Math.round((23 * (e - 1e3)) / 19)
+    : e < CDO
     ? Math.min(50, 10 + Math.round((40 * e) / 39))
     : Math.min(50, 10 + Math.round(40 * Math.min(1, CDPOS[e] / 59)));
 function cdScene2(l) {
-  const R = cdRng(l * 7919 + 13),
-    q = Math.min(1, CDPOS[l] / 59),
+  const XC = l >= 1e3,
+    R = cdRng(l * 7919 + 13),
+    q = XC ? (l - 1e3) / 19 : Math.min(1, CDPOS[l] / 59),
     th = (l - CDO) % 10,
     S = [],
     add = (d, c) => S.push({ d, c }),
@@ -966,7 +974,143 @@ function cdScene2(l) {
         );
       }
     });
-  if (th === 0) {
+  if (XC) {
+    /* Dessins de Noël (mode Noël) : 5 scènes, de plus en plus détaillées */
+    const v = (l - 1e3) % 5,
+      gnd = (y) => {
+        add(CP.band(y, 18, 1.2, rn(0, 6), CDH), jit(210, 25, 94));
+        add(CP.band(y + 70, 14, 1.7, rn(0, 6), CDH), jit(210, 20, 88));
+      },
+      gift = (x, y, w, h, hu) => {
+        add(CP.rect(x, y - h, w, h), jit(hu, 70, 52));
+        add(CP.rect(x + w * 0.42, y - h, w * 0.16, h), jit(48, 90, 62));
+        add(CP.rect(x, y - h * 0.6, w, h * 0.14), jit(48, 90, 62));
+        add(CP.ell(x + w * 0.38, y - h - 14, w * 0.14, 12, -0.4), jit(48, 90, 58));
+        add(CP.ell(x + w * 0.62, y - h - 14, w * 0.14, 12, 0.4), jit(48, 90, 58));
+      },
+      ball = (x, y, r, hu) => {
+        add(CP.ell(x, y, r, r), jit(hu, 75, 52));
+        add(CP.ell(x - r * 0.3, y - r * 0.3, r * 0.25, r * 0.2), jit(hu, 40, 85));
+        add(CP.rect(x - r * 0.3, y - r * 1.2, r * 0.6, r * 0.3), jit(45, 70, 60));
+      },
+      HU = [0, 120, 45, 210, 330];
+    if (v === 0) {
+      /* sapin décoré */
+      sky(4 + Q(q * 3), 230, 255, 14, 30, 45);
+      stars(6 + Q(q * 8), CDH * 0.35, 55);
+      gnd(CDH * 0.8);
+      const cx = CDW / 2,
+        b = CDH * 0.86,
+        k = 4 + Q(q * 2);
+      add(CP.rect(cx - 45, b - 120, 90, 130), jit(25, 45, 30));
+      for (let i = 0; i < k; i++) {
+        const y = b - 100 - i * (620 / k),
+          w = 360 - i * (260 / k);
+        add(CP.poly([cx - w, y, cx, y - 260, cx + w, y]), jit(135, 50, 26 + i * 4));
+      }
+      add(CP.star(cx, b - 110 - 620 - 40, 70, 30, 5), jit(48, 95, 62));
+      for (let i = 0; i < 6 + Q(q * 10); i++) {
+        const t = rn(0.1, 0.95),
+          y = b - 120 - t * 600,
+          w = (1 - t) * 300;
+        ball(cx + rn(-w, w), y, rn(18, 28), HU[i % 5]);
+      }
+      for (let i = 0; i < 2 + Q(q * 3); i++) gift(rn(80, 760), b + 40, rn(110, 170), rn(90, 140), HU[(i + 2) % 5]);
+    } else if (v === 1) {
+      /* village sous la neige */
+      sky(4 + Q(q * 3), 225, 250, 16, 34, 45);
+      add(CP.ell(CDW * 0.8, CDH * 0.14, 70, 70), jit(50, 60, 88));
+      stars(8 + Q(q * 10), CDH * 0.4, 55);
+      for (let i = 0; i < 3 + Q(q * 3); i++) pine(rn(30, 970), CDH * (0.62 + rn(0, 0.05)), rn(220, 320), 150, 20);
+      gnd(CDH * 0.66);
+      const n = 3 + Q(q * 2);
+      for (let i = 0; i < n; i++) {
+        const w = 220 - n * 12,
+          x = 40 + i * ((CDW - 80) / n) + rn(0, 30),
+          y = CDH * (0.86 + (i % 2) * 0.06),
+          h = rn(160, 220);
+        add(CP.rect(x, y - h, w, h), jit(HU[i % 5] + 15, 40, 50));
+        add(CP.poly([x - 20, y - h, x + w / 2, y - h - 110, x + w + 20, y - h]), jit(0, 0, 95));
+        add(CP.rect(x + w * 0.2, y - h * 0.7, w * 0.22, h * 0.25), jit(45, 95, 70));
+        add(CP.rect(x + w * 0.58, y - h * 0.7, w * 0.22, h * 0.25), jit(45, 95, 70));
+        add(CP.rect(x + w * 0.38, y - h * 0.4, w * 0.24, h * 0.4), jit(20, 45, 28));
+      }
+      add(CP.band(CDH * 0.96, 10, 2, rn(0, 6), CDH), jit(210, 20, 92));
+    } else if (v === 2) {
+      /* bonhomme de neige */
+      sky(3 + Q(q * 3), 200, 220, 70, 90, 55);
+      for (let i = 0; i < 2 + Q(q * 3); i++) cloud(rn(120, 880), rn(80, 300), rn(80, 130), 96);
+      for (let i = 0; i < 3 + Q(q * 3); i++) pine(rn(30, 970), CDH * 0.66, rn(220, 340), 150, 22);
+      gnd(CDH * 0.62);
+      const cx = CDW / 2;
+      add(CP.ell(cx, CDH * 0.82, 230, 200), jit(210, 20, 96));
+      add(CP.ell(cx, CDH * 0.56, 170, 150), jit(210, 20, 97));
+      add(CP.ell(cx, CDH * 0.35, 120, 110), jit(210, 20, 98));
+      add(CP.rect(cx - 150, CDH * 0.43, 300, 50), jit(0, 75, 48));
+      add(CP.rect(cx + 60, CDH * 0.43, 60, 170), jit(0, 75, 42));
+      add(CP.rect(cx - 140, CDH * 0.24, 280, 30), jit(0, 0, 18));
+      add(CP.rect(cx - 90, CDH * 0.1, 180, 130), jit(0, 0, 14));
+      add(CP.rect(cx - 90, CDH * 0.2, 180, 22), jit(0, 75, 48));
+      add(CP.poly([cx, CDH * 0.35, cx + 120, CDH * 0.37, cx, CDH * 0.39]), jit(28, 90, 55));
+      add(CP.ell(cx - 45, CDH * 0.32, 14, 14), jit(0, 0, 15));
+      add(CP.ell(cx + 45, CDH * 0.32, 14, 14), jit(0, 0, 15));
+      for (let i = 0; i < 3; i++) add(CP.ell(cx, CDH * (0.53 + i * 0.08), 16, 16), jit(0, 0, 15));
+      ln(CP.line([cx - 160, CDH * 0.55, cx - 330, CDH * 0.42]), 9);
+      ln(CP.line([cx + 160, CDH * 0.55, cx + 330, CDH * 0.42]), 9);
+      for (let i = 0; i < Q(q * 3); i++) gift(rn(60, 260) + (i % 2) * 620, CDH * 0.97, 120, 100, HU[i % 5]);
+    } else if (v === 3) {
+      /* boules suspendues */
+      add(CP.rect(0, 0, CDW, CDH), jit(150, 40, 18));
+      for (let i = 0; i < 6 + Q(q * 8); i++)
+        add(CP.star(rn(30, 970), rn(30, 1270), rn(14, 24), rn(5, 9), 4), jit(48, 80, 80));
+      add(CP.band(CDH * 0.08, 30, 1.5, rn(0, 6), -30), jit(135, 50, 30));
+      add(CP.band(CDH * 0.05, 20, 2.2, rn(0, 6), -30), jit(135, 50, 38));
+      const n = 3 + Q(q * 3);
+      for (let i = 0; i < n; i++) {
+        const x = 110 + i * ((CDW - 220) / Math.max(1, n - 1)),
+          y = CDH * (0.35 + 0.25 * ((i * 37) % 3) / 2),
+          r = rn(90, 130);
+        ln(CP.line([x, CDH * 0.08, x, y - r * 1.2]), 4);
+        add(CP.ell(x, y, r, r), jit(HU[i % 5], 75, 50));
+        add(CP.band(y - r * 0.2, 12, 3, rn(0, 6), y + r * 0.2, x - r * 0.95, x + r * 0.95), jit(48, 90, 65));
+        add(CP.ell(x - r * 0.35, y - r * 0.4, r * 0.22, r * 0.16), jit(HU[i % 5], 30, 88));
+        add(CP.rect(x - r * 0.25, y - r * 1.22, r * 0.5, r * 0.28), jit(45, 70, 60));
+      }
+      for (let i = 0; i < 2 + Q(q * 3); i++) gift(rn(60, 800), CDH * 0.97, rn(120, 180), rn(100, 150), HU[(i + 1) % 5]);
+    } else {
+      /* traîneau sous les étoiles */
+      sky(5 + Q(q * 3), 235, 265, 10, 28, 45);
+      add(CP.ell(CDW * 0.22, CDH * 0.16, 90, 90), jit(50, 60, 90));
+      stars(10 + Q(q * 12), CDH * 0.55, 55);
+      for (let k = 0; k < 2; k++) {
+        const y = CDH * (0.7 + k * 0.08),
+          P = [0, CDH, 0, y];
+        let x = 0;
+        while (x < CDW) ((x += rn(80, 160)), P.push(Math.min(CDW, x), y - rn(0, 140)));
+        P.push(CDW, CDH);
+        add(CP.poly(P), jit(215, 25, 80 + k * 8));
+      }
+      for (let i = 0; i < 3 + Q(q * 4); i++) pine(rn(30, 970), CDH * (0.9 + rn(0, 0.08)), rn(160, 260), 150, 20);
+      const sx = CDW * 0.55,
+        sy = CDH * 0.4;
+      add(CP.poly([sx - 170, sy - 60, sx + 120, sy - 60, sx + 150, sy + 40, sx - 140, sy + 40]), jit(0, 75, 45));
+      add(CP.rect(sx - 120, sy - 150, 150, 90), jit(120, 55, 40));
+      add(CP.rect(sx - 60, sy - 150, 20, 90), jit(48, 90, 62));
+      ln(CP.curve(sx - 200, sy + 70, sx, sy + 95, sx + 190, sy + 50), 8);
+      for (let i = 0; i < 1 + Q(q * 2); i++) {
+        const rx = sx + 260 + i * 150,
+          ry = sy - 40 - i * 40;
+        add(CP.ell(rx, ry, 70, 32), jit(28, 50, 40));
+        add(CP.ell(rx + 70, ry - 40, 26, 22), jit(28, 50, 42));
+        add(CP.ell(rx + 92, ry - 38, 8, 8), jit(0, 85, 52));
+        ln(CP.line([rx + 60, ry - 60, rx + 50, ry - 100]), 4);
+        ln(CP.line([rx + 75, ry - 60, rx + 90, ry - 100]), 4);
+        ln(CP.line([rx - 40, ry + 25, rx - 50, ry + 70]), 5);
+        ln(CP.line([rx + 40, ry + 25, rx + 50, ry + 70]), 5);
+      }
+      ln(CP.line([sx + 120, sy - 30, sx + 260, sy - 40]), 3);
+    }
+  } else if (th === 0) {
     /* phare */
     sky(4 + Q(q * 4), 200, 215, 66, 92, 60);
     add(CP.ell(CDW * 0.8, CDH * 0.17, rn(60, 80), rn(60, 80)), jit(45, 90, 78));
@@ -2037,7 +2181,7 @@ function cdScreen() {
     e && (e.hidden = !0);
   }
   const e = CD.M;
-  app.innerHTML = `<div class="cds"><div class="top stk"><button class="back" data-a="cdBk">‹ Retour</button><button class="tl tlk" data-a="cSkip" data-v="cd" aria-label="Niveau ${CDPOS[CD.l] + 1} : toucher pour passer ce niveau"><span class="tlf">Niveau</span><span class="tls">Niv.</span>&nbsp;${CDPOS[CD.l] + 1}<i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" data-a="cdHint" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div id="skw" class="skw"></div>\n <div class="cdw" id="cdw"><canvas id="cdc" aria-label="Dessin à colorier : glisse pour te déplacer, pince pour zoomer, touche une zone pour la colorier"></canvas><div class="cdz"><button data-a="cdZ" data-v="1" aria-label="Zoomer">+</button><button data-a="cdZ" data-v="-1" aria-label="Dézoomer">−</button></div></div>\n <div class="cdpal" id="cdpal" role="radiogroup" aria-label="Couleurs">${e.pal.map((e, t) => `<button class="cdsw${cbLight(e) ? " lt" : ""}" role="radio" data-a="cdSel" data-v="${t + 1}" style="--c:${e}" aria-label="Couleur ${t + 1}"><b>${t + 1}</b></button>`).join("")}</div>\n <p class="m" id="m" role="status" aria-live="polite"></p></div>`;
+  app.innerHTML = `<div class="cds"><div class="top stk"><button class="back" data-a="cdBk">‹ Retour</button><button class="tl tlk" data-a="cSkip" data-v="cd" aria-label="Niveau ${CDPOS[CD.l] + 1} : toucher pour passer ce niveau"><span class="tlf">Niveau</span><span class="tls">Niv.</span>&nbsp;${(CD.l >= 1e3 ? CD.l - 999 : CDPOS[CD.l] + 1)}<i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" data-a="cdHint" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div id="skw" class="skw"></div>\n <div class="cdw" id="cdw"><canvas id="cdc" aria-label="Dessin à colorier : glisse pour te déplacer, pince pour zoomer, touche une zone pour la colorier"></canvas><div class="cdz"><button data-a="cdZ" data-v="1" aria-label="Zoomer">+</button><button data-a="cdZ" data-v="-1" aria-label="Dézoomer">−</button></div></div>\n <div class="cdpal" id="cdpal" role="radiogroup" aria-label="Couleurs">${e.pal.map((e, t) => `<button class="cdsw${cbLight(e) ? " lt" : ""}" role="radio" data-a="cdSel" data-v="${t + 1}" style="--c:${e}" aria-label="Couleur ${t + 1}"><b>${t + 1}</b></button>`).join("")}</div>\n <p class="m" id="m" role="status" aria-live="polite"></p></div>`;
   const t = (CD.cv = $("#cdc"));
   CD.x = t.getContext("2d");
   const a = document.createElement("canvas");
@@ -2296,7 +2440,7 @@ function cdWin() {
   const e = st.get("cd:d", []),
     t = !e.includes(CD.l);
   t && (e.push(CD.l), st.set("cd:d", e));
-  const a = dmR("colorie", t ? 3 + Math.floor(CDPOS[CD.l] / 12) : 1);
+  const a = dmR("colorie", t ? 3 + Math.floor(Math.max(0, cdP(CD.l)) / (CD.l >= 1e3 ? 4 : 12)) : 1);
   ((fl += a), st.set("fl", fl));
   {
     const e = $(".chip:not(.hintb)");
@@ -2330,19 +2474,19 @@ function cdWin() {
         confetti(CD.cv);
       } catch (e) {}
     }, 500));
-  const f = CDPOS[CD.l] + 1 < CDN;
+  const f = cdP(CD.l) >= 0 && cdP(CD.l) + 1 < cdNN();
   setTimeout(() => {
     const e = $(".cds");
     e &&
       e.insertAdjacentHTML(
         "beforeend",
-        `<div class="unend"><section class="glass play"><h2>Dessin ${CDPOS[CD.l] + 1}</h2><p class="note" style="margin:0 0 4px">Terminé !</p><p class="unrw">+${a} 🫧</p><div class="chrow">${f ? `<button class="btn" data-a="cdLv" data-v="${CDORD[CDPOS[CD.l] + 1]}">Dessin suivant</button>` : ""}<button class="btn alt" data-a="cdBk">Retour</button><button class="hmb" data-a="tab" data-v="games" aria-label="Retour à l’accueil des jeux"><span class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></span>Accueil</button></div></section></div>`,
+        `<div class="unend"><section class="glass play"><h2>${CD.l >= 1e3 ? "Noël" : "Dessin"} ${CD.l >= 1e3 ? CD.l - 999 : CDPOS[CD.l] + 1}</h2><p class="note" style="margin:0 0 4px">Terminé !</p><p class="unrw">+${a} 🫧</p><div class="chrow">${f ? `<button class="btn" data-a="cdLv" data-v="${cdL()[cdP(CD.l) + 1]}">Dessin suivant</button>` : ""}<button class="btn alt" data-a="cdBk">Retour</button><button class="hmb" data-a="tab" data-v="games" aria-label="Retour à l’accueil des jeux"><span class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></span>Accueil</button></div></section></div>`,
       );
   }, 2200);
 }
 function cdOpen(e) {
   (st.get("cd:fx1", 0) || ([4, 6, 7, 10].forEach((e) => st.set("cd:sv:" + e, "")), st.set("cd:fx1", 1)),
-    (CD.l = Math.max(0, Math.min(CDN - 1, +e || 0))),
+    (CD.l = +e >= 1e3 && +e < 1e3 + CDXL.length ? +e : Math.max(0, Math.min(CDN - 1, +e || 0))),
     $("#m"),
     (CD.M = cdBuild(CD.l)),
     (CD.f = cdLoad()),
@@ -2369,8 +2513,8 @@ setTimeout(() =>
       if (!spend(1)) return;
       "cd" === e
         ? (cdSave(),
-          CDPOS[CD.l] < CDN - 1
-            ? (cdOpen(CDORD[CDPOS[CD.l] + 1]), msg("Dessin passé, sans bulles : tu pourras y revenir."))
+          cdP(CD.l) >= 0 && cdP(CD.l) < cdNN() - 1
+            ? (cdOpen(cdL()[cdP(CD.l) + 1]), msg("Dessin passé, sans bulles : tu pourras y revenir."))
             : ((CD.M = null), cbHub()))
         : (cbSave(),
           CB.l < CBN - 1

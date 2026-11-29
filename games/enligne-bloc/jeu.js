@@ -173,10 +173,38 @@ const BBS = (() => {
     e
   );
 })();
+/* Niveaux de fêtes (mode Noël) : 20 niveaux, blocs-cadeaux */
+const BBXL = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 36, 39];
+/* 20 décorations de départ (8×8, chiffre = couleur de BBCX) */
+const BBXF = [
+  ["Sapin", ["........", "...2....", "..555...", "........", "........", "........", "........", "...4...."]],
+  ["Étoile", ["...2....", "..222...", "........", "........", "........", "........", "........", "........"]],
+  ["Cadeau", ["........", "........", "........", "........", "........", "..0220..", "..0220..", "..0220.."]],
+  ["Boule", ["........", "........", "...2....", "..000...", "..000...", "...0....", "........", "........"]],
+  ["Flocon", ["........", "..3.3...", "...3....", "..3.3...", "........", "........", "........", "........"]],
+  ["Clochette", ["........", "...2....", "..222...", "..222...", ".22222..", "...0....", "........", "........"]],
+  ["Bonhomme", ["...3....", "..333...", "...3....", "..333...", ".33333..", "..333...", "........", "........"]],
+  ["Chaussette", ["..33....", "..00....", "..00....", "..00....", "..000...", "..0000..", "........", "........"]],
+  ["Sucre d’orge", ["..030...", ".0...3..", ".3...0..", ".....3..", ".....0..", ".....3..", "........", "........"]],
+  ["Bougie", ["...2....", "........", "...0....", "...0....", "...0....", "..111...", "........", "........"]],
+  ["Couronne", ["..111...", ".1...1..", ".1...1..", ".1...1..", "..101...", "........", "........", "........"]],
+  ["Houx", [".11.11..", "11111111", "..0.0...", "........", "........", "........", "........", "........"]],
+  ["Grand sapin", ["...2....", "...5....", "..555...", "...5....", "..555...", ".55555..", "...4....", "........"]],
+  ["Renne", ["4.4..4.4", ".4....4.", "..4444..", "..4444..", "...44...", "...00...", "........", "........"]],
+  ["Maison", ["...0....", "..000...", ".00000..", ".44.44..", ".44.44..", ".44444..", "........", "........"]],
+  ["Cadeaux", ["........", "........", ".....22.", "...0220.", "...0220.", ".550220.", ".55.....", "........"]],
+  ["Lanterne", ["...2....", "..222...", "..262...", "..262...", "..222...", "........", "........", "........"]],
+  ["Cœur", ["........", ".00.00..", "0000000.", "0000000.", ".00000..", "..000...", "...0....", "........"]],
+  ["Traîneau", ["........", "........", "0......0", "00.0000.", "0000000.", ".00000..", "2..2..2.", "2222222."]],
+  ["Grande étoile", ["...2....", "...2....", "2222222.", ".22222..", "..222...", ".22.22..", "2.....2.", "........"]],
+];
+const BBCX = ["#e8403a", "#3ab84a", "#f2c232", "#ffffff", "#c8202a", "#1f8a4a", "#5ab8ff", "#ff8ad8"];
 function pBlocs(e) {
   const t = "blocs" === INFG,
-    a = t ? 0 : lv < 10 ? 50 + 30 * lv : Math.round(90 + 45 * lv + (lv > 20 ? 20 * (lv - 20) : 0)),
-    s = rng(7919 * (lv + 3) + 5);
+    XB = !t && lv >= nl("blocs"),
+    LV = XB ? BBXL[(lv - nl("blocs")) % 20] : lv,
+    a = t ? 0 : LV < 10 ? 50 + 30 * LV : Math.round(90 + 45 * LV + (LV > 20 ? 20 * (LV - 20) : 0)),
+    s = rng(7919 * (LV + 3) + 5);
   let n = Array(64).fill(-1),
     o = [null, null, null],
     i = 0,
@@ -231,7 +259,7 @@ function pBlocs(e) {
       }
       return !1;
     },
-    g = t ? Math.min(2.2, 1 + i / 3e3) : lv < 4 ? 0.3 : lv < 10 ? 0.6 : 1 + Math.min(1.2, lv / 30),
+    g = t ? Math.min(2.2, 1 + i / 3e3) : LV < 4 ? 0.3 : LV < 10 ? 0.6 : 1 + Math.min(1.2, LV / 30),
     E = () => {
       const e = BBS.map((e) => e.w * (e.c.length >= 5 ? g : 1)),
         t = e.reduce((e, t) => e + t, 0);
@@ -260,7 +288,7 @@ function pBlocs(e) {
         }
       }
       (e || (e = [BBS[0], BBS[0], BBS[0]]),
-        (o = e.map((e) => ({ s: e, col: Math.floor(Math.random() * BBC.length) }))));
+        (o = e.map((e) => ({ s: e, col: Math.floor(Math.random() * (XB ? BBCX : BBC).length) }))));
     };
   if (
     ((snap = t
@@ -282,17 +310,28 @@ function pBlocs(e) {
       o.push(null);
     o.some(Boolean) || y();
   } else {
-    if (!t && lv >= 10) {
-      const e = Math.min(20, 4 + Math.floor(lv / 3));
+    if (XB) {
+      /* niveau de fêtes : la grille commence avec une décoration de Noël en blocs (sans ligne pleine) */
+      const F = BBXF[(lv - nl("blocs")) % BBXF.length];
+      F[1].forEach((r, y) =>
+        [...r].forEach((ch, x) => {
+          ch !== "." && (n[8 * y + x] = +ch);
+        }),
+      );
+      const { rows: R0, cols: C0 } = p(n);
+      R0.forEach((y) => (n[8 * y + 7] = -1));
+      C0.forEach((x) => (n[56 + x] = -1));
+    } else if (!t && LV >= 10) {
+      const e = Math.min(20, 4 + Math.floor(LV / 3));
       for (let t = 0; t < 3 * e && n.filter((e) => e >= 0).length < e; t++) {
         const e = Math.floor(8 * s() * 8);
-        ((n[e] = Math.floor(s() * BBC.length)), (p(n).rows.length || p(n).cols.length) && (n[e] = -1));
+        ((n[e] = Math.floor(s() * (XB ? BBCX : BBC).length)), (p(n).rows.length || p(n).cols.length) && (n[e] = -1));
       }
     }
     y();
   }
   frame(
-    `<div class="bbh"><div class="bbsc"><small>${t ? "Mode infini" : "Objectif " + a}</small><b id="bbs">${i}</b>${t ? `<span>👑 ${r}</span>` : '<i class="bbbar"><i id="bbbr"></i></i>'}</div></div><div class="bbw"><div class="bbg" id="bbg">${n.map((e, t) => `<i class="bbc" data-i="${t}"></i>`).join("")}</div><div class="bbov" id="bbov" hidden></div></div><div class="bbt" id="bbt"></div><div class="bbdr" id="bbdr" hidden></div>`,
+    `<div class="bbh"><div class="bbsc"><small>${t ? "Mode infini" : "Objectif " + a}</small><b id="bbs">${i}</b>${t ? `<span>👑 ${r}</span>` : '<i class="bbbar"><i id="bbbr"></i></i>'}</div></div><div class="bbw${XB ? " bbxm" : ""}"><div class="bbg" id="bbg">${n.map((e, t) => `<i class="bbc" data-i="${t}"></i>`).join("")}</div><div class="bbov" id="bbov" hidden></div></div><div class="bbt" id="bbt"></div><div class="bbdr" id="bbdr" hidden></div>`,
     1,
   );
   const v = $("#bbg"),
@@ -302,12 +341,12 @@ function pBlocs(e) {
     M = (e, t) => {
       const a = Math.max(...e.s.c.map((e) => e[1])) + 1,
         s = Math.max(...e.s.c.map((e) => e[0])) + 1;
-      return `<span class="bbp" style="--w:${a};--h:${s};--cs:${t}px">${e.s.c.map(([t, a]) => `<i style="grid-row:${t + 1};grid-column:${a + 1};--c:${BBC[e.col]}"></i>`).join("")}</span>`;
+      return `<span class="bbp" style="--w:${a};--h:${s};--cs:${t}px">${e.s.c.map(([t, a]) => `<i style="grid-row:${t + 1};grid-column:${a + 1};--c:${(XB ? BBCX : BBC)[e.col]}"></i>`).join("")}</span>`;
     },
     L = () => {
       (A.forEach((e, t) => {
         const a = n[t];
-        ((e.className = "bbc" + (a >= 0 ? " f" : "")), e.style.setProperty("--c", a >= 0 ? BBC[a] : ""));
+        ((e.className = "bbc" + (a >= 0 ? " f" : "")), e.style.setProperty("--c", a >= 0 ? (XB ? BBCX : BBC)[a] : ""));
       }),
         (S.innerHTML = o
           .map(
@@ -335,7 +374,7 @@ function pBlocs(e) {
             r = a + o;
           if (i >= 0 && i < 8 && r >= 0 && r < 8) {
             const t = A[8 * i + r];
-            (t.classList.add(s ? "gh" : "bad"), t.style.setProperty("--g", BBC[e.col]));
+            (t.classList.add(s ? "gh" : "bad"), t.style.setProperty("--g", (XB ? BBCX : BBC)[e.col]));
           }
         }),
         s)
@@ -463,7 +502,7 @@ function pBlocs(e) {
                   ...p.cols.flatMap((e) => [...Array(8).keys()].map((t) => 8 * t + e)),
                 ].forEach((e) => {
                   const t = A[e];
-                  (t.classList.add("boom"), t.style.setProperty("--c", BBC[f.col]));
+                  (t.classList.add("boom"), t.style.setProperty("--c", (XB ? BBCX : BBC)[f.col]));
                 }),
                 sfx(520 + 90 * b, 0.25),
                 vib(b > 1 ? [15, 30, 15] : 12),

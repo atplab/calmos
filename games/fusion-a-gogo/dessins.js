@@ -1,6 +1,6 @@
 // Fusion à gogo : dessin unique des fruits, objets marins et planètes (jeu + lobby)
 function plItem(c, k, md, t) {
-  const P = (md === "orbite" ? PLCL : md === "eau" ? PLWC : PLFC)[k] || ["#fff", "#999"],
+  const P = (md === "orbite" ? PLCL : md === "eau" ? PLWC : md === "noel" ? PLXC : PLFC)[k] || ["#fff", "#999"],
     E = (x, y, rx, ry, ro, f) => {
       c.fillStyle = f;
       c.beginPath();
@@ -28,8 +28,9 @@ function plItem(c, k, md, t) {
       c.stroke();
     },
     leaf = (x, y, ro, s) => E(x, y, 0.3 * (s || 1), 0.12 * (s || 1), ro, "#4fbf6a"),
-    F = md === "orbite" ? "o" : md === "eau" ? "e" : "f";
+    F = md === "orbite" ? "o" : md === "eau" ? "e" : md === "noel" ? "n" : "f";
   c.save();
+  if (F === "n") return (plXItem(c, k, P, t, E, C, L, Q, leaf), c.restore());
   /* ---- derrière le corps ---- */
   if (F === "f") {
     if (k === 0) (Q([0, -0.85], [0.1, -1.3], [0.45, -1.38], 0.07, "#6a8a3a"), leaf(0.55, -1.28, -0.3, 0.8));
@@ -240,6 +241,98 @@ function plItem(c, k, md, t) {
     E(0.42 * s, 0.2, 0.1, 0.06, 0, "rgba(255,110,140,.35)");
   }
   c.restore();
+}
+/* Décorations de Noël (mode Noël) : même gabarit (corps rond de rayon t, petit visage) */
+function plXItem(c, k, P, t, E, C, L, Q, leaf) {
+  const body = (a, b) => {
+      const g = c.createRadialGradient(-0.35 * t, -0.4 * t, 0.08 * t, 0, 0, t);
+      (g.addColorStop(0, a || P[0]), g.addColorStop(1, b || P[1]));
+      c.beginPath();
+      c.arc(0, 0, t, 0, 7);
+      c.fillStyle = g;
+      c.fill();
+    },
+    star = (x, y, r, f) => {
+      c.fillStyle = f;
+      c.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5,
+          q = i % 2 ? 0.45 * r : r;
+        c[i ? "lineTo" : "moveTo"]((x + q * Math.cos(a)) * t, (y + q * Math.sin(a)) * t);
+      }
+      c.closePath();
+      c.fill();
+    },
+    bow = (y, f) => (E(-0.26, y, 0.26, 0.15, -0.5, f), E(0.26, y, 0.26, 0.15, 0.5, f), C(0, y, 0.1, f));
+  /* derrière */
+  if (k === 0)
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * 6.283 - Math.PI / 2;
+      L([[Math.cos(a) * 0.9, Math.sin(a) * 0.9], [Math.cos(a) * 1.35, Math.sin(a) * 1.35]], 0.12, "#d8eeff");
+      L([[Math.cos(a) * 1.15, Math.sin(a) * 1.15], [Math.cos(a + 0.25) * 1.3, Math.sin(a + 0.25) * 1.3]], 0.07, "#d8eeff");
+      L([[Math.cos(a) * 1.15, Math.sin(a) * 1.15], [Math.cos(a - 0.25) * 1.3, Math.sin(a - 0.25) * 1.3]], 0.07, "#d8eeff");
+    }
+  if (k === 1) (L([[0, -0.95], [0, -1.18]], 0.1, "#b8861a"), bow(-1.08, "#d9323e"));
+  if (k === 3) (c.fillStyle = "#e0b84a", c.fillRect(-0.26 * t, -1.16 * t, 0.52 * t, 0.3 * t), L([[0, -1.16], [0, -1.32]], 0.06, "#e0b84a"));
+  if (k === 6) {
+    (c.fillStyle = "#2a2f4a", c.fillRect(-0.5 * t, -1.02 * t, 1 * t, 0.14 * t), c.fillRect(-0.32 * t, -1.5 * t, 0.64 * t, 0.5 * t));
+    (c.fillStyle = "#d9323e", c.fillRect(-0.32 * t, -1.12 * t, 0.64 * t, 0.1 * t));
+  }
+  if (k === 7) bow(-1.02, "#ffd24a");
+  if (k === 8)
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * 6.283;
+      E(Math.cos(a) * 1.05, Math.sin(a) * 1.05, 0.26, 0.12, a + 1.2, i % 2 ? "#2f8a4a" : "#4fbf6a");
+    }
+  if (k === 9) star(0, -1.12, 0.36, "#ffd24a");
+  /* corps */
+  body();
+  c.save();
+  c.beginPath();
+  c.arc(0, 0, t, 0, 7);
+  c.clip();
+  /* textures */
+  if (k === 0)
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * 6.283 - Math.PI / 2;
+      L([[Math.cos(a) * 0.55, Math.sin(a) * 0.55], [Math.cos(a) * 0.95, Math.sin(a) * 0.95]], 0.05, "rgba(120,180,240,.45)");
+    }
+  if (k === 1) (E(0, 0.82, 0.9, 0.2, 0, "rgba(150,100,10,.35)"), C(0, 0.92, 0.16, "#a87a12"));
+  if (k === 2) for (let i = -4; i <= 4; i++) L([[i * 0.42 - 1, -1.1], [i * 0.42 + 1, 1.1]], 0.16, "rgba(220,40,60,.75)");
+  if (k === 3) (E(0, 0.05, 1.1, 0.18, 0, "rgba(255,230,140,.55)"), [-0.55, 0, 0.55].forEach((x) => C(x, 0.05, 0.07, "#fff6c0")));
+  if (k === 4)
+    for (let r = -3; r <= 3; r++)
+      for (let q = -3; q <= 3; q++) E(q * 0.32 + (r % 2 ? 0.16 : 0), r * 0.28, 0.17, 0.12, 0, "rgba(70,35,15,.35)");
+  if (k === 5) {
+    Q([-0.8, -0.55], [0, -0.75], [0.8, -0.55], 0.07, "rgba(255,255,255,.85)");
+    Q([-0.85, 0.6], [0, 0.82], [0.85, 0.6], 0.07, "rgba(255,255,255,.85)");
+    [-0.35, 0.35].forEach((x) => C(x, 0.5, 0.08, "#d9323e"));
+  }
+  if (k === 6) (E(0, 0.78, 1.1, 0.16, 0, "#d9323e"), E(0.48, 0.95, 0.14, 0.3, 0.3, "#b8202a"));
+  if (k === 7) {
+    (c.fillStyle = "#ffd24a", c.fillRect(-0.12 * t, -t, 0.24 * t, 2 * t), c.fillRect(-t, -0.12 * t, 2 * t, 0.24 * t));
+    for (let i = 0; i < 8; i++) C(Math.cos(i * 2.2) * 0.62, Math.sin(i * 2.2) * 0.62, 0.05, "rgba(255,255,255,.5)");
+  }
+  if (k === 8) [[-0.5, -0.5], [0.55, -0.4], [0.6, 0.45], [-0.55, 0.5], [0, -0.7]].forEach((p) => C(p[0], p[1], 0.1, "#d9323e"));
+  if (k === 9) {
+    for (let i = -2; i <= 2; i++) Q([-1, i * 0.4 - 0.1], [0, i * 0.4 + 0.15], [1, i * 0.4 - 0.1], 0.06, "rgba(255,230,140,.7)");
+    [[-0.5, -0.45, "#ff4d4d"], [0.45, -0.1, "#5ab8ff"], [-0.35, 0.35, "#ffd24a"], [0.5, 0.6, "#ff8ad8"], [0, 0.75, "#ff4d4d"]].forEach((p) => C(p[0], p[1], 0.09, p[2]));
+  }
+  const rim = c.createRadialGradient(-0.2 * t, -0.25 * t, 0.55 * t, 0, 0, 1.02 * t);
+  (rim.addColorStop(0, "rgba(0,0,0,0)"), rim.addColorStop(1, "rgba(20,10,50,.3)"));
+  ((c.fillStyle = rim), c.fillRect(-t, -t, 2 * t, 2 * t));
+  c.restore();
+  /* devant */
+  if (k === 4) leaf(0.25, -0.95, -0.5, 0.8);
+  if (k === 6) E(0, 0.12, 0.16, 0.07, 0, "#ff8a2a");
+  E(-0.36, -0.44, 0.3, 0.17, -0.6, "rgba(255,255,255,.5)");
+  C(-0.5, -0.2, 0.06, "rgba(255,255,255,.55)");
+  /* visage doux */
+  const ey = k === 6 ? -0.1 : 0.04;
+  [-0.24, 0.24].forEach((x) => (C(x, ey, 0.085, "#2b1a3a"), C(x - 0.03, ey - 0.035, 0.032, "#fff")));
+  Q([-0.1, ey + 0.17], [0, ey + 0.26], [0.1, ey + 0.17], 0.045, "#2b1a3a");
+  E(-0.42, ey + 0.17, 0.1, 0.06, 0, "rgba(255,110,140,.35)");
+  E(0.42, ey + 0.17, 0.1, 0.06, 0, "rgba(255,110,140,.35)");
 }
 /* Sprite en cache pour le lobby */
 const PLSPR = {};

@@ -22,6 +22,8 @@ const ckey = (e) =>
   "c:" +
   ("planetes" === e && "orbite" === plMdS()
     ? "planetes_o"
+    : "planetes" === e && "noel" === plMdS()
+      ? "planetes_n"
     : "planetes" === e && "eau" === plMdS()
       ? "planetes_e"
       : "caches" === e && caOn()

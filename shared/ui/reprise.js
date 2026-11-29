@@ -4,7 +4,7 @@ function resume() {
   const t = isX(e.g, e.lv);
   return t === sxOn()
     ? e.done
-      ? (t ? e.lv < nl(e.g) + 10 - 1 : e.lv < nl(e.g) - 1)
+      ? (t ? e.lv < nl(e.g) + xnl(e.g) - 1 : e.lv < nl(e.g) - 1)
         ? start(e.g, !1, e.lv + 1)
         : hub(e.g)
       : void start(e.g, !1, e.lv, e.s)
@@ -29,7 +29,7 @@ function resume() {
       (1e9 <= nl(e) && st.set("ski:" + e, st.get("ski:" + e, 0) + 1),
       st.set("k:" + ckey(e).slice(2) + ":" + t, !0),
       st.set("last", { g: e, daily: !1, lv: t, date: today, done: 1 }),
-      (isX(e, t) ? t < nl(e) + 10 - 1 : t < nl(e) - 1)
+      (isX(e, t) ? t < nl(e) + xnl(e) - 1 : t < nl(e) - 1)
         ? (start(e, !1, t + 1), msg("Niveau passé, sans bulles : tu pourras y revenir."))
         : hub(e));
   }));

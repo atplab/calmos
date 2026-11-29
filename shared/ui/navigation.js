@@ -8,6 +8,7 @@ function nv(e) {
     (wsG = null),
     theme(null),
     "undefined" != typeof bsMu && bsMu.set("aqua" === e),
+    "undefined" != typeof xmMu && xmMu.aq("aqua" === e),
     prMus(!1),
     "set" !== e && ((rc = !1), (Sy.done = ""), (Sy.pv = null), (Sy.err = "")));
   const t = $("#nav");

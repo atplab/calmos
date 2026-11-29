@@ -42,6 +42,7 @@
       side: [
         ["lv", "Niveaux", IC.l],
         ["on", "En ligne", IC.n],
+        ["sk", "Tables", '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6 17v3M18 17v3"/><circle cx="8" cy="12" r="1.2"/></svg>'],
       ],
     },
     billard: {
@@ -98,7 +99,7 @@ body.sjhall #app{overflow:visible}
 @keyframes sjSw{to{transform:rotateX(50deg) rotateZ(8deg)}}
 .sj3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:12px;transform:translateZ(0);box-shadow:0 0 0 2px rgba(0,0,0,.35)}
 .sj3 i{position:absolute;display:block;font-style:normal}
-.sjtb{--sd:#3a1e10;--sf:#5a321c;--lg:#2a140a;--th:30px}.sjtb.ah{--sd:#0a1a3a;--sf:#16305a;--lg:#0a1020;--th:34px}
+.sjtb{--sd:#3a1e10;--sf:#5a321c;--lg:#2a140a;--th:30px}.sjtb.ah{--sd:#0a1a3a;--sf:#16305a;--lg:#0a1020;--th:34px}.sjtb.bi.xm{--sd:#0a2a18;--sf:#1a5a34;--lg:#0a2014}.sjtb.ah.xm{--sd:#5a0a14;--sf:#a8202a;--lg:#2a0608}.sjtb.ah.xm .ff{box-shadow:inset 0 3px 0 #ffd24a,0 0 14px rgba(255,210,74,.6)}
 .sj3 .ff{left:0;right:0;bottom:0;height:var(--th);background:linear-gradient(var(--sf),var(--sd));transform-origin:bottom;transform:rotateX(90deg);border-radius:0 0 10px 10px}
 .sj3 .fb{left:0;right:0;top:0;height:var(--th);background:var(--sd);transform-origin:top;transform:rotateX(-90deg)}
 .sj3 .fl{left:0;top:0;bottom:0;width:var(--th);background:linear-gradient(90deg,var(--sd),var(--sf));transform-origin:left;transform:rotateY(90deg)}
@@ -207,7 +208,7 @@ body.sjhall #app{overflow:visible}
     id,
   ) => `<div class="sjw"><div class="top stk vztp"><button class="back" data-a="sjHm">‹ Accueil</button><div class="vzti"><b>Salle de jeux</b><small>Les tables de Zeni</small></div><span class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</span></div>
 <div class="sjpl" role="tablist">${SJ.map((g) => `<button role="tab" data-a="sjSel" data-v="${g}" aria-selected="${g === id}">${lk(g) ? "🔒 " : ""}${CF[g].n}</button>`).join("")}</div>
-<div class="sjst"><button class="sjar l" data-a="sjMv" data-v="-1" aria-label="Table précédente">‹</button><div class="sjtb ${id === "billard" ? "bi" : "ah"}" id="sjtb"><div class="sj3"><i class="fb"></i><i class="lg l1"></i><i class="lg l2"></i><i class="lg l3"></i><i class="lg l4"></i><i class="fl"></i><i class="fr"></i><i class="ff"></i><canvas id="sjcv" width="330" height="484"></canvas><i class="sh"></i></div>${lk(id) ? '<div class="lk">🔒 Bientôt dans la salle</div>' : ""}</div><button class="sjar r" data-a="sjMv" data-v="1" aria-label="Table suivante">›</button></div>
+<div class="sjst"><button class="sjar l" data-a="sjMv" data-v="-1" aria-label="Table précédente">‹</button><div class="sjtb ${id === "billard" ? "bi" : "ah"}${(id === "billard" ? typeof biSk === "function" && biSk().xm : typeof ahXm === "function" && ahXm()) ? " xm" : ""}" id="sjtb"><div class="sj3"><i class="fb"></i><i class="lg l1"></i><i class="lg l2"></i><i class="lg l3"></i><i class="lg l4"></i><i class="fl"></i><i class="fr"></i><i class="ff"></i><canvas id="sjcv" width="330" height="484"></canvas><i class="sh"></i></div>${lk(id) ? '<div class="lk">🔒 Bientôt dans la salle</div>' : ""}</div><button class="sjar r" data-a="sjMv" data-v="1" aria-label="Table suivante">›</button></div>
 <div class="vzbt">${btns(id)}</div><div class="sjbody"></div></div>`;
   /* rend le lobby d’origine du jeu, puis l’habille avec la salle */
   const wrap = () => {
@@ -312,7 +313,7 @@ body.sjhall #app{overflow:visible}
           : m === "on"
             ? bd.querySelector("[data-a=ahOnT],[data-a=rmNew],#bonl")
             : m === "sk"
-              ? bd.querySelector(".bisk")
+              ? bd.querySelector(".bisk,.ahsk")
               : null;
       if (t) {
         m === "lv" && t.dataset.a === "ahDd" && t.click();
@@ -394,6 +395,8 @@ body.sjhall #app{overflow:visible}
           c.fillStyle = "rgba(80,120,170,.25)";
           c.fillRect(x, y, 1.5, 1.5);
         }
+      const AX = typeof ahXm === "function" && ahXm();
+      AX && (c.save(), c.translate(m, m), c.scale(w - 2 * m, (h - 2 * m) / 1.7), ahXDeco(c), c.restore());
       c.strokeStyle = "#e8605a";
       c.lineWidth = 3;
       c.beginPath();
@@ -411,9 +414,9 @@ body.sjhall #app{overflow:visible}
       });
       c.fillStyle = "#122";
       [m - 6, h - m].forEach((y) => c.fillRect(w / 2 - gw / 2, y, gw, 6));
-      c.shadowColor = "#2fd0ff";
+      c.shadowColor = AX ? "#e8323e" : "#2fd0ff";
       c.shadowBlur = 16;
-      c.strokeStyle = "#2fd0ff";
+      c.strokeStyle = AX ? "#e8323e" : "#2fd0ff";
       c.lineWidth = 4;
       c.beginPath();
       c.roundRect(m - 6, m - 6, w - 2 * m + 12, h - 2 * m + 12, 30);
@@ -468,7 +471,7 @@ body.sjhall #app{overflow:visible}
       D.p.style.cssText = pw + pc(p.x, p.y, 4);
       [
         ["a", s.a, "#e8605a"],
-        ["b", s.b, "#5a8ae8"],
+        ["b", s.b, AX ? "#2f9a4a" : "#5a8ae8"],
       ].forEach(([k, q, col]) => {
         D[k + "0"].style.cssText = `--c:${col};` + mw + pc(q.x, q.y, 1);
         D[k].style.cssText = `--c:${col};` + mw + pc(q.x, q.y, 6);
@@ -615,15 +618,17 @@ body.sjhall #app{overflow:visible}
             }
           }
       }
-      c.fillStyle = "#5a3018";
+      const K = typeof biSk === "function" ? biSk() : null,
+        XK = K && K.n !== "Classique";
+      c.fillStyle = XK ? K.r[2] : "#5a3018";
       c.fillRect(0, 0, w, h);
-      c.fillStyle = "#7a4422";
+      c.fillStyle = XK ? K.r[1] : "#7a4422";
       c.beginPath();
       c.roundRect(4, 4, w - 8, h - 8, 18);
       c.fill();
       const g = c.createRadialGradient(w / 2, h * 0.4, 20, w / 2, h / 2, h * 0.7);
-      g.addColorStop(0, "#3ac07a");
-      g.addColorStop(1, "#1a6a40");
+      g.addColorStop(0, XK ? K.f[0] : "#3ac07a");
+      g.addColorStop(1, XK ? K.f[1] : "#1a6a40");
       c.fillStyle = g;
       c.fillRect(m - 6, m - 6, w - 2 * m + 12, h - 2 * m + 12);
       c.fillStyle = "#ffe8a8";
@@ -729,6 +734,34 @@ body.sjhall #app{overflow:visible}
         c.stroke();
         c.setLineDash([]);
       } else s.Q.style.display = "none";
+      if (K && K.xm) {
+        /* table de Noël : guirlande sur les bandes, houx aux coins */
+        for (let i = 0; i < 16; i++) {
+          const f = (i + 0.5) / 8,
+            x = i < 8 ? 9 : w - 9,
+            y = 20 + (f % 1) * (h - 40);
+          c.fillStyle = XCOL[(i + Math.floor(performance.now() / 500)) % 5];
+          c.beginPath();
+          c.arc(x, y, 3, 0, 7);
+          c.fill();
+        }
+        [
+          [14, 14],
+          [w - 14, 14],
+          [14, h - 14],
+          [w - 14, h - 14],
+        ].forEach(([x, y]) => {
+          c.fillStyle = "#2f9a4a";
+          c.beginPath();
+          c.ellipse(x - 5, y, 7, 3.5, 0.6, 0, 7);
+          c.ellipse(x + 5, y, 7, 3.5, -0.6, 0, 7);
+          c.fill();
+          c.fillStyle = "#e8323e";
+          c.beginPath();
+          c.arc(x, y - 1, 3, 0, 7);
+          c.fill();
+        });
+      }
       const L = c.createRadialGradient(w / 2, h * 0.45, 10, w / 2, h * 0.45, h * 0.65);
       L.addColorStop(0, "rgba(255,240,190,.18)");
       L.addColorStop(1, "rgba(0,0,0,.25)");

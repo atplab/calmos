@@ -2049,7 +2049,7 @@ function gfXB() {
 function gfXs() {
   const s = st.get("gf:st", {}) || {};
   let n = 0;
-  for (let i = 101; i <= 110; i++) n += s[i] | 0;
+  for (let i = 101; i <= 120; i++) n += s[i] | 0;
   return n;
 }
 function gfTs() {
@@ -2058,7 +2058,7 @@ function gfTs() {
 }
 function gfXn() {
   const s = st.get("gf:st", {}) || {};
-  for (let i = 1; i <= 10; i++) if (!(s[100 + i] | 0)) return i;
+  for (let i = 1; i <= 20; i++) if (!(s[100 + i] | 0)) return i;
   return 1;
 }
 function gfXPanel(ss) {
@@ -2066,10 +2066,10 @@ function gfXPanel(ss) {
   let h =
     "<h3>Fêtes <small>★ " +
     gfXs() +
-    '/30</small></h3><div class="gfwh cur"><b>Monde de Noël</b><span>10 niveaux · tous rejouables</span></div><div class="gflg">';
-  for (let t = 1; t <= 10; t++) {
+    '/60</small></h3><div class="gfwh cur"><b>Monde de Noël</b><span>20 niveaux · tous rejouables</span></div><div class="gflg">';
+  for (let t = 1; t <= 20; t++) {
     const n = ss[100 + t] | 0;
-    h += `<button class="lv ${n ? "d" : t === x ? "nx" : ""}${10 === t ? " bs" : ""}" style="--i:${t - 1}" data-a="gfStory" data-v="${100 + t}" aria-label="Fêtes ${t}">${t}<em>${[1, 2, 3].map((i) => `<i${i <= n ? ' class="on"' : ""}>★</i>`).join("")}</em></button>`;
+    h += `<button class="lv ${n ? "d" : t === x ? "nx" : ""}${10 === t || 20 === t ? " bs" : ""}" style="--i:${t - 1}" data-a="gfStory" data-v="${100 + t}" aria-label="Fêtes ${t}">${t}<em>${[1, 2, 3].map((i) => `<i${i <= n ? ' class="on"' : ""}>★</i>`).join("")}</em></button>`;
   }
   return h + "</div>";
 }
@@ -2289,7 +2289,7 @@ function gfHub() {
     (GFW = w % 10),
     (app.innerHTML = `<div class="gfw" id="gfw"><canvas id="gfc" aria-label="Galacfish"></canvas><div class="gfhud" style="display:none"><div class="gfd"><i>${GFTH === "mer" ? "●" : "✦"}</i><b id="gfdu">0</b><small id="gffl">0 🫧</small></div><div class="gfm"><b id="gfdi">0 m</b><small id="gfbe"></small></div><button class="gfb" data-a="gfPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div><div class="gfcb" id="gfcb" hidden><small id="gfmu">x2</small><b id="gfco">0</b></div><div class="gfbn" id="gfbn"></div><div class="gfov" id="gfov"></div>
  <div class="gflt">${bk("home")}<div class="gflw">${XM ? "" : "Monde " + (w + 1) + " · "}${esc(wn)}</div><div class="chip">🫧 ${FLX()}</div></div>
- <div class="gflc">${XM ? `<button class="gfl-p gfl-big" data-a="gfStory" data-v="${100 + xn0}">Jouer Fêtes ${xn0}</button>` : gfRkOn() ? `<button class="gfl-p gfl-big" data-a="gfRank">Mode Rank${st.get("gf:rkb", 0) ? " · " + st.get("gf:rkb", 0) + " m" : ""}</button>` : `<button class="gfl-p gfl-big" data-a="gfStory" data-v="${nx}">Jouer le niveau ${nx}</button>`}<button class="gfl-b gfl-n" data-a="gfLv" aria-label="Choisir un niveau"><b>${XM ? "Fêtes " + xn0 : "Niveau " + nx} ▾</b><small><i>★</i> ${XM ? gfXs() + "/30" : gfTs() + "/300"}</small></button></div>
+ <div class="gflc">${XM ? `<button class="gfl-p gfl-big" data-a="gfStory" data-v="${100 + xn0}">Jouer Fêtes ${xn0}</button>` : gfRkOn() ? `<button class="gfl-p gfl-big" data-a="gfRank">Mode Rank${st.get("gf:rkb", 0) ? " · " + st.get("gf:rkb", 0) + " m" : ""}</button>` : `<button class="gfl-p gfl-big" data-a="gfStory" data-v="${nx}">Jouer le niveau ${nx}</button>`}<button class="gfl-b gfl-n" data-a="gfLv" aria-label="Choisir un niveau"><b>${XM ? "Fêtes " + xn0 : "Niveau " + nx} ▾</b><small><i>★</i> ${XM ? gfXs() + "/60" : gfTs() + "/300"}</small></button></div>
  
  <div class="gflside">${XM || gfRkOn() ? "" : '<button class="gfl-i" style="--c:#b69cff" data-a="gfInf" aria-label="Mode infini"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12c0-2.5 2-4 4-4 4 0 6 8 10 8 2 0 4-1.5 4-4s-2-4-4-4c-4 0-6 8-10 8-2 0-4-1.5-4-4z"/></svg><span>Infini</span></button>'}<button class="gfl-i" style="--c:#5ef2c4" data-a="gfZen" aria-label="Mode zen"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/></svg><span>Zen</span></button><button class="gfl-i" style="--c:#ff9a6b" data-a="gfRc" aria-label="Course en ligne">${IC_MP}<span>Social</span></button><button class="gfl-i gfsk" style="--c:#7fe0ff" data-a="gfSk" aria-label="Choisir ton poisson"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-6 11-6 14 0-3 6-10 6-14 0zM17 12l4-4v8z"/></svg><span>Poisson</span></button></div><div class="gflbr"><button class="gfl-i" style="--c:#ff8ad8" data-a="gfRu" aria-label="Règles"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M9 8h7M9 12h5"/></svg><span>Règles</span></button><button class="gfl-i" style="--c:#9ad4ff" data-a="gfAm" aria-label="Almanach des ennemis"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></svg><span>Almanach</span></button><button class="gfl-i" style="--c:#ffd86b" data-a="infBd" data-v="galac" aria-label="Classement">${IC_LB}<span>Top</span></button></div>
  <div class="gflp" id="gflp" hidden></div></div>`),
@@ -3131,7 +3131,7 @@ function gfGame() {
     R = () => (S.GR || S.R)(),
     gfXl = () => SL > 100 || (LB && gfXm()),
     biome = () => (gfXl() ? GFXBIO : BS[S.bi % BS.length]),
-    gfL = () => (SL > 100 ? Math.round(16 + (29 * (SL - 101)) / 9) : SL),
+    gfL = () => (SL > 100 ? Math.round(16 + (34 * (SL - 101)) / 19) : SL),
     dif = () =>
       SL
         ? Math.min(1, 0.06 + (0.94 * (gfL() - 1)) / 99)
@@ -3402,7 +3402,7 @@ function gfGame() {
       setTimeout(() => sfx(1100, 0.5), 300),
       vib([20, 30, 40]),
       ($cb.hidden = !0),
-      ($ov.innerHTML = `<div class="gfgo"><small>${100 === SL ? "Histoire terminée !" : 110 === SL ? "Monde de Noël terminé !" : SL > 100 ? "Fêtes terminées" : SL % 10 == 0 ? "Monde " + SL / 10 + " terminé !" : "Niveau terminé"}</small><h2>${SL > 100 ? "Fêtes " + (SL - 100) : "Niveau " + SL}</h2><div class="gfkt3">${[1, 2, 3].map((i) => `<i class="${i <= ns ? "on" : ""}">★</i>`).join("")}</div><p class="gfhint">★★ : 50 % des ${GFTH === "mer" ? "perles" : "poussières"} · ★★★ : 80 % sans aucun choc</p>${ul ? `<p>🔓 Bonus débloqué : ${ul}</p>` : ""}<div class="gfgs"><div><b>${S.dust}</b><span>${GFTH === "mer" ? "perles" : "poussières"}</span></div><div><b>+${tot} 🫧</b><span>bulles gagnées</span></div></div>${SL < 100 || (SL > 100 && SL < 110) ? '<button class="btn" data-a="gfNext">Niveau suivant</button>' : ""}<button class="btn alt" data-a="gfAgain">Rejouer</button><button class="btn alt" data-a="gfQuit">Menu</button></div>`),
+      ($ov.innerHTML = `<div class="gfgo"><small>${100 === SL ? "Histoire terminée !" : 120 === SL ? "Monde de Noël terminé !" : SL > 100 ? "Fêtes terminées" : SL % 10 == 0 ? "Monde " + SL / 10 + " terminé !" : "Niveau terminé"}</small><h2>${SL > 100 ? "Fêtes " + (SL - 100) : "Niveau " + SL}</h2><div class="gfkt3">${[1, 2, 3].map((i) => `<i class="${i <= ns ? "on" : ""}">★</i>`).join("")}</div><p class="gfhint">★★ : 50 % des ${GFTH === "mer" ? "perles" : "poussières"} · ★★★ : 80 % sans aucun choc</p>${ul ? `<p>🔓 Bonus débloqué : ${ul}</p>` : ""}<div class="gfgs"><div><b>${S.dust}</b><span>${GFTH === "mer" ? "perles" : "poussières"}</span></div><div><b>+${tot} 🫧</b><span>bulles gagnées</span></div></div>${SL < 100 || (SL > 100 && SL < 120) ? '<button class="btn" data-a="gfNext">Niveau suivant</button>' : ""}<button class="btn alt" data-a="gfAgain">Rejouer</button><button class="btn alt" data-a="gfQuit">Menu</button></div>`),
       $ov.classList.add("on"));
   }
   function over() {
@@ -5937,7 +5937,7 @@ function gfGame() {
       reset();
     }),
     (GF.next = () => {
-      (SL < 100 || (SL > 100 && SL < 110)) && (SL++, reset());
+      (SL < 100 || (SL > 100 && SL < 120)) && (SL++, reset());
     }),
     (GF.launch = LB
       ? (n) => {
@@ -6002,7 +6002,7 @@ setTimeout(
       },
       gfStory: (e) => {
         if (+e > 100) {
-          ((GF.nx = Math.min(110, +e)), (GF.lb && GF.launch && GF.launch(GF.nx)) || gfPlay());
+          ((GF.nx = Math.min(120, +e)), (GF.lb && GF.launch && GF.launch(GF.nx)) || gfPlay());
           return;
         }
         if (+e > Math.min(100, st.get("gf:lv", 0) + 1) && !UNL())

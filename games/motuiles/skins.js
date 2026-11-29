@@ -16,17 +16,22 @@
     { id: "h", n: "Hiver", p: 150, d: "Tuiles givrées, plateau de glace, crépuscule enneigé" },
     { id: "o", n: "Océan", p: 350, d: "Tuiles de sable, plateau lagon, eaux profondes" },
     { id: "e", n: "Espace", p: 600, d: "Tuiles d’étoiles, plateau nocturne, ciel étoilé" },
+    { id: "x", n: "Noël", p: 450, d: "Tuiles en pain d’épices, plateau de sapin, guirlandes (imposé en mode Noël)" },
   ];
   const PV = {
     "b": ["#fffdf1", "#ffcf63", "#5a3a14"],
     "h": ["#ffffff", "#cfe5fb", "#21507a"],
     "o": ["#fff6de", "#eecf92", "#1d4f5e"],
     "e": ["#3a4080", "#171a3a", "#ffe08a"],
+    "x": ["#fff2dc", "#e8b878", "#7a2a1a"],
   };
   window.scSkin = () => {
     const e = st.get("scr:sk", null) || {},
       o = Object.assign({ b: 1 }, e.own && typeof e.own == "object" ? e.own : {});
-    return { own: o, cur: SCSK.some((s) => s.id === e.cur && o[s.id]) ? e.cur : "b" };
+    return {
+      own: o,
+      cur: xOnS() ? "x" : SCSK.some((s) => s.id === e.cur && o[s.id]) ? e.cur : "b",
+    };
   };
   const ap = () => {
     document.body.dataset.scsk = scSkin().cur;

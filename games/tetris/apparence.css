@@ -418,3 +418,13 @@ html:has(.pg-brick) {
 .play.pg-brick {
   margin-top: -8px;
 }
+/* Niveaux de fêtes (mode Noël) */
+.ttw.ttxm {
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.45) 0 1.5px, transparent 2.5px) 0 0 / 30px 30px,
+    linear-gradient(180deg, rgba(31, 90, 58, 0.75), rgba(14, 40, 26, 0.85));
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 2px #d63a3a,
+    inset 0 0 0 4px #ffd24a;
+}

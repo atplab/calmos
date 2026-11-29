@@ -1162,6 +1162,7 @@ async function hvDl() {
   hvSay("hoho", 1);
 }
 function unHub() {
+  setTimeout(() => xSkAdd("hoho", ".vzf.hub"), 250);
   (unActs(),
     (cur = "hoho"),
     nv("games"),

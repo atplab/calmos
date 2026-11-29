@@ -77,3 +77,22 @@
 .sgbd.sc.sks-e .sgrk span {
   box-shadow: 0 0 6px rgba(255, 214, 120, 0.35);
 }
+.sgbd.sc.sks-x .sgtl span,
+.sgbd.sc.sks-x .sgrk span {
+  background: radial-gradient(120% 95% at 32% 18%, #fff2dc 0 22%, #e8b878);
+  color: #7a2a1a;
+}
+.sgbd.sc.sks-x .sgtl sub,
+.sgbd.sc.sks-x .sgrk sub {
+  color: #7a2a1a;
+}
+.sgbd.sc.sks-x .sged {
+  background: linear-gradient(135deg, #c8303a, #7a1420);
+}
+.sgbd.sc.sks-x .sgsq {
+  background: #1a5a34;
+}
+.sgbd.sc.sks-x .sgsq b:not([class]),
+.sgbd.sc.sks-x .sgsq b[class=""] {
+  background: rgba(255, 255, 255, 0.82);
+}

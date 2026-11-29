@@ -311,6 +311,52 @@ const TL = [
     ],
   },
 ];
+/* Niveaux de fêtes 11 à 20 : dessins de Noël, fils générés en arbre dans la silhouette */
+(() => {
+  const M = [
+    ["Sapin", "un sapin", ["...x...", "..xxx..", ".xxxxx.", "..xxx..", ".xxxxx.", "xxxxxxx", "...x..."]],
+    ["Bonhomme", "un bonhomme de neige", ["..xxx..", "..xxx..", "...x...", ".xxxxx.", ".xxxxx.", ".xxxxx.", "..xxx.."]],
+    ["Sucre d’orge", "un sucre d’orge", ["..xxx..", ".x...x.", ".x...x.", ".....x.", ".....x.", ".....x.", ".....x."]],
+    ["Cadeau", "un cadeau", [".x...x.", "..x.x..", "xxxxxxx", "x..x..x", "xxxxxxx", "x..x..x", "xxxxxxx"]],
+    ["Flocon", "un flocon de Noël", ["...x...", "x..x..x", "xx.x.xx", ".xxxxx.", "xx.x.xx", "x..x..x", "...x..."]],
+    ["Bougie", "une bougie de l’Avent", ["...x...", "...x...", "..xxx..", "..x.x..", "..xxx..", "..x.x..", ".xxxxx."]],
+    ["Clochette", "une clochette", ["...x...", "..xxx..", "..x.x..", ".xx.xx.", ".x...x.", "xxxxxxx", "...x..."]],
+    ["Botte", "une botte du père Noël", ["..xxx..", "..x.x..", "..x.x..", "..x.x..", ".xx.xx.", "xx...x.", "xxxxxx."]],
+    ["Couronne", "une couronne de l’Avent", ["..xxx..", ".xx.xx.", "xx...xx", "x.....x", "xx...xx", ".xx.xx.", "..xxx.."]],
+    ["Renne", "un renne", ["x.x.x.x", "xxx.xxx", ".x...x.", ".xxxxx.", ".x.x.x.", ".xxxxx.", "...x..."]],
+  ];
+  M.forEach(([n, a, m], k) => {
+    const R = rng(4441 * k + 77),
+      H = m.length,
+      W = m[0].length,
+      on = (x, y) => y >= 0 && y < H && x >= 0 && x < W && m[y][x] === "x",
+      g = m.map((r) => [...r].map(() => 0)),
+      seen = new Set();
+    let y0 = 0,
+      x0 = m[0].indexOf("x");
+    const st = [[x0, y0]];
+    seen.add(x0 + "," + y0);
+    while (st.length) {
+      const [x, y] = st[st.length - 1],
+        nb = [
+          [0, -1, 1, 4],
+          [1, 0, 2, 8],
+          [0, 1, 4, 1],
+          [-1, 0, 8, 2],
+        ].filter(([a, b]) => on(x + a, y + b) && !seen.has(x + a + "," + (y + b)));
+      if (!nb.length) {
+        st.pop();
+        continue;
+      }
+      const [a, b, f, r] = nb[Math.floor(R() * nb.length)];
+      g[y][x] |= f;
+      g[y + b][x + a] |= r;
+      seen.add(x + a + "," + (y + b));
+      st.push([x + a, y + b]);
+    }
+    TL.push({ n, a, g: g.map((r) => r.map((v) => v.toString(16)).join("")) });
+  });
+})();
 const tnRot = (e, t) => 15 & ((e << t) | (e >> (4 - t)));
 const tnCan = (e) => {
   const t = (1 & e) + ((e >> 1) & 1) + ((e >> 2) & 1) + ((e >> 3) & 1);

@@ -108,6 +108,14 @@ const xmG = (e) =>
   !(e.id === "caches" && caOn()) &&
   [
     "flow",
+    "nono",
+    "quiz",
+    "jeuxmots",
+    "jeuxblocs",
+    "jeuxrefl",
+    "sallejeux",
+    "jeuxsociete",
+    "cartes",
     "cuisine",
     "blocs",
     "g2048",

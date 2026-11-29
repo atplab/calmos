@@ -1,4 +1,5 @@
 (() => {
+  const st = xSt; // mode Noël : niveaux de fêtes séparés
   /* ===== Récif de Zeni : labyrinthe sous-marin, Zeni fuit les prédateurs ===== */
   const ID = "recif",
     NAME = "Récif appétissant",
@@ -26,7 +27,11 @@
   };
   zrHide();
   setTimeout(zrHide, 0);
-  const lvMax = () => st.get("zr:lv", 0),
+  /* Mode Noël : 20 niveaux de fêtes à part (clé zr:xlv), monde de Noël, perles en couleurs, bonnets */
+  const XR = () => xOnS(),
+    LK = () => (XR() ? "zr:xlv" : "zr:lv"),
+    XMX = 20,
+    lvMax = () => st.get(LK(), 0),
     rkOn = () => !0;
   /* Zeni */
   let ZI = null,
@@ -70,7 +75,8 @@
     },
     { n: "Abysses", bg: ["#04061c", "#141a4a"], w1: "#7a7aff", w2: "#3a2f9a", gl: "#b9b3ff", pe: "#e9e6ff" },
   ];
-  const wOf = (n) => WD[Math.floor((n - 1) / 5) % WD.length];
+  const XWD = { n: "Récif de Noël", bg: ["#0a2a1c", "#123f2c"], w1: "#e8505a", w2: "#2f8a52", gl: "#ffe08a", pe: "#fff6d0" };
+  const wOf = (n) => (XR() ? XWD : WD[Math.floor((n - 1) / 5) % WD.length]);
   /* Labyrinthe généré, symétrique, sans cul-de-sac */
   const W = 15,
     H = 21,
@@ -188,6 +194,91 @@
     }
     return g;
   }
+  /* Labyrinthes de Noël : un motif de Noël (sapin, étoile, cadeau…) est sculpté dans les murs, au centre */
+  const XMOT = [
+    ["Sapin", "#2f9a4a", 2, ["..x..", ".xxx.", "xxxxx", "..x.."]],
+    ["Étoile", "#ffd24a", 2, ["..x..", "xxxxx", ".xxx.", "x...x"]],
+    ["Cadeau", "#e8323e", 12, ["x.x.x", "xxxxx", "xxxxx"]],
+    ["Cloche", "#ffc93c", 2, ["..x..", ".xxx.", ".xxx.", "xxxxx"]],
+    ["Bonhomme de neige", "#ffffff", 12, [".x.", "xxx", "xxx"]],
+    ["Bougie", "#ff8a2a", 2, ["..x..", "..x..", ".xxx.", ".xxx."]],
+    ["Cœur", "#ff6a8a", 12, ["xx.xx", "xxxxx", ".xxx."]],
+    ["Couronne", "#3aa05a", 2, [".xxx.", "x...x", "x...x", ".xxx."]],
+    ["Chaussette", "#e8323e", 12, [".xx.", ".xx.", "xxx."]],
+    ["Sucre d’orge", "#ff6a6a", 2, [".xxx.", "x...x", "....x", "....x"]],
+  ];
+  function xMaze(n) {
+    for (let k = 0; k < 6; k++) {
+      const g = maze(500 + n * 13 + k),
+        M = XMOT[(n - 1) % XMOT.length],
+        P = M[3],
+        w = P[0].length,
+        h = P.length,
+        x0 = 7 - (w >> 1),
+        y0 = M[2],
+        mot = new Map();
+      for (let y = y0 - 1; y <= y0 + h; y++)
+        for (let x = x0 - 1; x <= x0 + w; x++) {
+          if (y < 1 || y > H - 2 || x < 1 || x > W - 2) continue;
+          const v = y >= y0 && y < y0 + h && x >= x0 && x < x0 + w && P[y - y0][x - x0] === "x";
+          g[y][x] = v ? 1 : 0;
+          v && mot.set(x + "," + y, M[1]);
+        }
+      if (n >= 11) {
+        const M2 = XMOT[(n + 4) % XMOT.length],
+          P2 = M2[3],
+          y2 = M2[2] === 2 ? 12 : 2;
+        [2, 10].forEach((xs) => {
+          if (P2[0].length > 3) return;
+          for (let y = y2 - 1; y <= y2 + P2.length; y++)
+            for (let x = xs - 1; x <= xs + P2[0].length; x++) {
+              if (y < 1 || y > H - 2 || x < 1 || x > W - 2) continue;
+              const v = y >= y2 && y < y2 + P2.length && x >= xs && x < xs + P2[0].length && P2[y - y2][x - xs] === "x";
+              g[y][x] = v ? 1 : 0;
+              v && mot.set(x + "," + y, M2[1]);
+            }
+        });
+      }
+      for (let x = 5; x <= 9; x++) g[DY][x] = 0;
+      g[DY - 1][7] = g[DY - 2][7] = 0;
+      g[H - 4][7] = 0;
+      /* sorties : aucune case ouverte avec une seule issue */
+      const deg = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => g[y + b] && g[y + b][x + a] === 0).length;
+      for (let it = 0; it < 30; it++) {
+        let ch = 0;
+        for (let y = 1; y < H - 1; y++)
+          for (let x = 1; x < W - 1; x++) {
+            if (g[y][x] || deg(x, y) >= 2) continue;
+            const d = [[0, 1], [0, -1], [1, 0], [-1, 0]].find(
+              ([a, b]) => x + a >= 1 && x + a <= W - 2 && y + b >= 1 && y + b <= H - 2 && g[y + b][x + a] && !mot.has(x + a + "," + (y + b)),
+            );
+            d && ((g[y + d[1]][x + d[0]] = 0), (ch = 1));
+          }
+        if (!ch) break;
+      }
+      /* tout doit être atteignable depuis le départ de Zeni */
+      const seen = new Set(["7," + (H - 4)]),
+        q = [[7, H - 4]];
+      while (q.length) {
+        const [x, y] = q.pop();
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => {
+          let X = x + a;
+          const Y = y + b;
+          if (X < 0 || X >= W) {
+            if (!g.tun || !g.tun.has(Y)) return;
+            X = (X + W) % W;
+          }
+          if (!g[Y] || g[Y][X] || seen.has(X + "," + Y)) return;
+          seen.add(X + "," + Y);
+          q.push([X, Y]);
+        });
+      }
+      let ok = 1;
+      for (let y = 0; y < H && ok; y++) for (let x = 0; x < W; x++) if (!g[y][x] && !seen.has(x + "," + y)) ((ok = 0), 0);
+      if (ok) return ((g.mot = mot), (g.mn = M[0]), g);
+    }
+    return maze(500 + n);
+  }
   const isW = (g, x, y) =>
     g.inf
       ? x < 0 || x >= W || g.get(x, y) === 1
@@ -296,12 +387,12 @@
     } catch (e) {}
     const nb = $("#nav");
     nb && (nb.hidden = !0);
-    const n = lvMax() + 1,
+    const n = Math.min(XR() ? XMX : 1e9, lvMax() + 1),
       wd = wOf(n),
       rb = st.get("zr:rkb", 0),
       ro = rkOn();
     app.innerHTML = `<div class="zrw"><canvas class="zrbg"></canvas><div class="zrtp">${bk("home")}<div class="zrti"><b>${NAME}</b><small>${wd.n}</small></div><div class="chip">🫧 ${FLX()}</div></div>
-<div class="zrmid"><div class="zrhero"><div class="zrz">${zSvg()}</div><svg class="zrpr p1" viewBox="0 0 60 30">${eelSvg()}</svg><svg class="zrpr p2" viewBox="0 0 40 44">${jelSvg()}</svg></div><h1 class="zrname">${NAME}</h1><p class="zrsub">Ramasse les perles, fuis les prédateurs,<br>allume les anémones pour les enfermer.</p></div>
+<div class="zrmid"><div class="zrhero"><div class="zrz">${zSvg()}</div>${XR() ? `<svg class="zrpr p1" viewBox="0 0 60 30">${xSnowSvg(30, "#e8323e")}</svg><svg class="zrpr p2" viewBox="0 0 40 44">${xSnowSvg(20, "#3aa05a", 8)}</svg>` : `<svg class="zrpr p1" viewBox="0 0 60 30">${eelSvg()}</svg><svg class="zrpr p2" viewBox="0 0 40 44">${jelSvg()}</svg>`}</div><h1 class="zrname">${NAME}</h1><p class="zrsub">Ramasse les perles, fuis les prédateurs,<br>allume les anémones pour les enfermer.</p></div>
 <div class="zrbt"><div class="zrsd">${B("zrRu", IC.r, "Règles")}${B("zrLs", IC.l, "Niveaux")}</div>
 <div class="zrcn"><button class="zrbig" data-a="zrGo" data-v="${n}">Jouer<small>Niveau ${n}</small></button><button class="zrpill${ro ? "" : " lk"}" data-a="zrRk"${ro ? "" : ' aria-disabled="true"'}>${ro ? "" : IC.k}Mode Rank<small>${ro ? (rb ? "Record " + rb + " pts" : "Sans fin, 1 vie") : "Après le niveau " + RKU}</small></button></div>
 <div class="zrsd">${B("infBd", IC.c, "Classement", ID)}</div></div></div>`;
@@ -310,6 +401,9 @@
   }
   const B = (a, i, t, v) =>
     `<button class="zrsb" data-a="${a}"${v ? ` data-v="${v}"` : ""}><i>${i}</i><span>${t}</span></button>`;
+  function xSnowSvg(x, sc, y = 0) {
+    return `<g transform="translate(${x - 12} ${y - 4})"><circle cx="12" cy="24" r="9" fill="#f4f8ff"/><circle cx="12" cy="12" r="6.5" fill="#f4f8ff"/><rect x="5" y="16" width="14" height="3" fill="${sc}"/><path d="M12 12l6 1-6 1z" fill="#ff8a2a"/><circle cx="10" cy="10" r="1" fill="#1a1030"/><circle cx="14" cy="10" r="1" fill="#1a1030"/><path d="M6 6q4-8 12-4l-2 3z" fill="#e8323e"/><circle cx="18" cy="2.5" r="1.6" fill="#fff"/></g>`;
+  }
   function eelSvg() {
     return '<path d="M4 16q8-10 16 0t16 0t16 0" stroke="#3fd07a" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="52" cy="15" r="6" fill="#3fd07a"/><circle cx="54" cy="13" r="2" fill="#fff"/><circle cx="54.6" cy="13" r="1" fill="#0b2a1a"/>';
   }
@@ -341,7 +435,7 @@
     window.scrollTo(0, 0);
   }
   function level(n) {
-    const g = maze(n),
+    const g = XR() ? xMaze(n) : maze(n),
       wd = wOf(n),
       pe = new Set(),
       pw = new Set();
@@ -388,7 +482,7 @@
     reset();
     draw0();
     ov(
-      `<div class="zrot"><small>${G.rank ? "Mode Rank" : wd.n}</small><b>Niveau ${n}</b><span>Touche ou glisse pour commencer</span></div>`,
+      `<div class="zrot"><small>${G.rank ? "Mode Rank" : wd.n + (g.mn ? " · " + g.mn : "")}</small><b>${XR() ? "Fêtes" : "Niveau"} ${n}</b><span>Touche ou glisse pour commencer</span></div>`,
     );
     hud();
   }
@@ -416,7 +510,7 @@
     const a = $("#zrlv"),
       b = $("#zrsc"),
       c = $("#zrlf");
-    a && (a.textContent = G.inf ? "Rank · " + G.dist + " m" : (G.rank ? "Rank · " : "") + "Niveau " + G.n);
+    a && (a.textContent = G.inf ? "Rank · " + G.dist + " m" : (G.rank ? "Rank · " : "") + (XR() ? "Fêtes " : "Niveau ") + G.n);
     b &&
       (b.textContent =
         G.score + " pts" + (G.inf ? "" : " · " + (G.tot - G.pe.size - 0) + "/" + G.tot + " perles"));
@@ -455,6 +549,16 @@
     for (let y = 0; y < H; y++)
       for (let x = 0; x < W; x++) {
         if (!g[y][x]) continue;
+        if (g.mot && g.mot.has(x + "," + y)) {
+          c.fillStyle = g.mot.get(x + "," + y);
+          c.shadowColor = c.fillStyle;
+          c.shadowBlur = 10;
+          c.beginPath();
+          c.roundRect(x * TS + 2, y * TS + 2, TS - 4, TS - 4, TS * 0.25);
+          c.fill();
+          c.shadowBlur = 0;
+          continue;
+        }
         const X = x * TS,
           Y = y * TS,
           r = TS * 0.32,
@@ -475,6 +579,13 @@
         !n(1, 0) && (c.moveTo(X + TS - 1, Y), c.lineTo(X + TS - 1, Y + TS));
         c.stroke();
         c.shadowBlur = 0;
+        if (g.mot) {
+          /* murs en sucre d’orge : rayures blanches par-dessus le rouge */
+          c.strokeStyle = "#fff";
+          c.setLineDash([4, 4]);
+          c.stroke();
+          c.setLineDash([]);
+        }
       }
     (g.tun || []).forEach((y) =>
       [0, W].forEach((x) => {
@@ -542,6 +653,30 @@
       c.fill();
       c.stroke();
       eyes(c, s, 0);
+      c.restore();
+      return;
+    }
+    if (XR()) {
+      /* bonshommes de neige farceurs, écharpe de la couleur du prédateur */
+      const b = Math.sin(t / 140 + p.i) * s * 0.03;
+      c.fillStyle = sc ? col : "#f4f8ff";
+      c.beginPath();
+      c.arc(0, s * 0.14 + b, s * 0.3, 0, 7);
+      c.arc(0, -s * 0.2 + b, s * 0.21, 0, 7);
+      c.fill();
+      c.shadowBlur = 0;
+      c.fillStyle = sc ? "#fff" : col;
+      c.fillRect(-s * 0.24, -s * 0.04 + b, s * 0.48, s * 0.08);
+      c.fillRect(s * 0.06, -s * 0.04 + b, s * 0.08, s * 0.2);
+      c.fillStyle = "#ff8a2a";
+      c.beginPath();
+      c.moveTo(0, -s * 0.2 + b);
+      c.lineTo(s * 0.17, -s * 0.17 + b);
+      c.lineTo(0, -s * 0.14 + b);
+      c.fill();
+      c.fillStyle = "#1a1030";
+      [-0.08, 0.08].forEach((e) => (c.beginPath(), c.arc(e * s, -s * 0.25 + b, s * 0.03, 0, 7), c.fill()));
+      [0.1, 0.22].forEach((e) => (c.beginPath(), c.arc(0, e * s + b, s * 0.025, 0, 7), c.fill()));
       c.restore();
       return;
     }
@@ -718,7 +853,9 @@
     G.pe.forEach((k) => {
       const [x, y] = k.split(",").map(Number);
       const q = TS * 0.09;
-      c.fillRect((x + 0.5) * TS - q, (y + 0.5) * TS - q, 2 * q, 2 * q);
+      XR()
+        ? ((c.fillStyle = XCOL[(x * 3 + y) % 5]), c.beginPath(), c.arc((x + 0.5) * TS, (y + 0.5) * TS, 1.3 * q, 0, 7), c.fill())
+        : c.fillRect((x + 0.5) * TS - q, (y + 0.5) * TS - q, 2 * q, 2 * q);
     });
     c.shadowBlur = 0;
     G.pw.forEach((k) => {
@@ -729,6 +866,22 @@
       c.save();
       c.translate(X, Y);
       c.scale(pu, pu);
+      if (XR()) {
+        /* cadeau magique au lieu de l’anémone */
+        c.shadowColor = "#ffd24a";
+        c.shadowBlur = 14;
+        c.fillStyle = "#3aa05a";
+        c.fillRect(-TS * 0.28, -TS * 0.2, TS * 0.56, TS * 0.46);
+        c.fillStyle = "#ffd24a";
+        c.fillRect(-TS * 0.06, -TS * 0.2, TS * 0.12, TS * 0.46);
+        c.fillRect(-TS * 0.28, -TS * 0.02, TS * 0.56, TS * 0.1);
+        c.beginPath();
+        c.ellipse(-TS * 0.1, -TS * 0.26, TS * 0.1, TS * 0.06, -0.5, 0, 7);
+        c.ellipse(TS * 0.1, -TS * 0.26, TS * 0.1, TS * 0.06, 0.5, 0, 7);
+        c.fill();
+        c.restore();
+        return;
+      }
       c.shadowColor = "#ff9ad8";
       c.shadowBlur = 14;
       for (let a = 0; a < 7; a++) {
@@ -769,6 +922,7 @@
     G.P.forEach((p) => {
       const [x, y] = pos(p);
       pDraw(c, p, x, y, TS, t);
+      XR() && p.st !== "eyes" && xHat(c, x, y - 0.38 * TS, 0.36 * TS, 0.15);
     });
     const [zx, zy] = pos(G.z);
     G.state === "dead"
@@ -995,7 +1149,7 @@
       first = !G.rank && n > lvMax();
     let gain = 0;
     if (first) {
-      st.set("zr:lv", n);
+      st.set(LK(), n);
       gain = dmR(ID, n % 10 === 0 ? 5 : 2);
       gain && scrGain(gain);
     }
@@ -1861,7 +2015,7 @@
   setTimeout(() => {
     Object.assign(act, {
       zrGo: (v) => {
-        const n = Math.max(1, +v || lvMax() + 1);
+        const n = Math.min(XR() ? XMX : 1e9, Math.max(1, +v || lvMax() + 1));
         start(n, 0);
       },
       zrRk: () => {
@@ -1884,7 +2038,7 @@
         const m = lvMax() + 1;
         sheet(
           "Choisir un niveau",
-          `<div class="lvg">${[...Array(Math.min(m, 400))].map((_, i) => `<button class="lv${i + 1 === m ? " cur" : " done"}" data-a="zrGo" data-v="${i + 1}">${i + 1}</button>`).join("")}</div>`,
+          `<div class="lvg">${[...Array(Math.min(m, XR() ? XMX : 400))].map((_, i) => `<button class="lv${i + 1 === m ? " cur" : " done"}" data-a="zrGo" data-v="${i + 1}">${i + 1}</button>`).join("")}</div>`,
         );
       },
       zrSt: () =>

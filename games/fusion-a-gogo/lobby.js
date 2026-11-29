@@ -3,9 +3,10 @@ const PLMDS = [
   ["eau", "Sous l’eau", "Les trésors marins remontent vers la surface.", 15],
   ["", "Fruits", "Les fruits tombent au fond du bocal.", 0],
   ["orbite", "Planètes", "Les planètes sont attirées vers le centre.", 35],
+  ["noel", "Noël", "Les décorations de Noël tombent au fond du bocal.", 0],
 ];
 function plPal(md) {
-  return "orbite" === md ? PLCL : "eau" === md ? PLWC : PLFC;
+  return "orbite" === md ? PLCL : "eau" === md ? PLWC : "noel" === md ? PLXC : PLFC;
 }
 function plOrb(V, x, y, r, k, md, al) {
   const S = plSpr(k, md, r),
@@ -318,7 +319,7 @@ function plHub() {
   ((cur = "planetes"), nv("games"), theme("planetes"), ($("#nav").hidden = !0), (app.dataset.hub = "planetes"));
   app.innerHTML = `<div class="gfw plw" id="plw" data-m="${md || "f"}"><canvas id="plsc" aria-hidden="true"></canvas>
  <div class="gflt">${bk("home")}<div class="gflw plttl"><b>Fusion à gogo</b><small>Mode ${M[1]}</small></div><div class="chip">🫧 ${FLX()}</div></div>
- <div class="pltabs">${PLMDS.map(tab).join("")}</div>
+ <div class="pltabs">${PLMDS.filter((m) => ("noel" === m[0]) === sxOn()).map(tab).join("")}</div>
  <p class="pltag">${M[2]}</p>
  <div class="gflc"><button class="gfl-p gfl-big" data-a="play" data-v="${L.l}">${L.o >= 0 || L.n(L.l) ? "Jouer le niveau " + (L.l + 1) : "Rejouer le niveau " + L.A}</button><button class="gfl-b gfl-n" data-a="plLv" aria-label="Choisir un niveau"><b>Niveau ${L.l + 1} ▾</b><small><i>✓</i> ${L.c}/${L.A}</small></button></div>
  <div class="gflside plsl"><button class="gfl-i" style="--c:#ff8ad8" data-a="rulesGo" aria-label="Règles">${I("M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5M9 8h7M9 12h5")}<span>Règles</span></button><button class="gfl-i" style="--c:#ffd86b" data-a="infBd" data-v="planetes" aria-label="Classement">${IC_LB}<span>Top</span></button><button class="gfl-i" style="--c:#8affc1" data-a="plCtl" aria-label="Changer les contrôles">${I(plTap() ? "M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z" : "M5 12h14M15 8l4 4-4 4M9 8l-4 4 4 4")}<span>${plTap() ? "Toucher" : "Glisser"}</span></button></div>

@@ -184,7 +184,65 @@ function bkGen(e) {
     tip: tx.slice(0, 2).join(" "),
   };
 }
+/* Niveaux de fêtes (mode Noël) : 20 murs en forme de décorations de Noël, lv = 1e9 + n */
+const BKX = [
+  ["Un sapin", "....xx..../...xxxx.../..xxxxxx../...xxxx.../..xxxxxx../.xxxxxxxx./xxxxxxxxxx/....xx...."],
+  ["Une étoile", "....xx..../...xxxx.../xxxxxxxxxx/.xxxxxxxx./..xxxxxx../.xxx..xxx./xx......xx"],
+  ["Un cadeau", "..xx..xx../...xxxx.../xxxxxxxxxx/xxxxxxxxxx/xxxxxxxxxx/xxxxxxxxxx"],
+  ["Une boule de Noël", "....xx..../...xxxx.../..xxxxxx../.xxxxxxxx./.xxxxxxxx./..xxxxxx../...xxxx..."],
+  ["Un flocon", "x...xx...x/.x..xx..x./..xxxxxx../xxxxxxxxxx/..xxxxxx../.x..xx..x./x...xx...x"],
+  ["Une clochette", "....xx..../...xxxx.../..xxxxxx../..xxxxxx../.xxxxxxxx./xxxxxxxxxx/....xx...."],
+  ["Un bonhomme de neige", "...xxxx.../....xx..../...xxxx.../..xxxxxx../...xxxx.../..xxxxxx../.xxxxxxxx./.xxxxxxxx."],
+  ["Une chaussette", "..xxxx..../..xxxx..../..xxxx..../..xxxx..../..xxxxxx../..xxxxxxx./...xxxxx.."],
+  ["Un sucre d’orge", "...xxxx.../..xx..xx../..xx..xx../......xx../......xx../......xx../......xx.."],
+  ["Une bougie", "....x...../...xxx..../....x...../...xxx..../...xxx..../...xxx..../.xxxxxxx.."],
+  ["Une couronne", "..xxxxxx../.xx....xx./xx......xx/xx......xx/.xx....xx./..xxxxxx.."],
+  ["Un bonnet", "........xx/......xxx./.....xxx../...xxxxx../..xxxxxxx./.xxxxxxxxx/xxxxxxxxxx"],
+  ["Un cœur", ".xx....xx./xxxx..xxxx/xxxxxxxxxx/.xxxxxxxx./..xxxxxx../...xxxx.../....xx...."],
+  ["Une maison en pain d’épices", "....xx..../...xxxx.../..xxxxxx../.xxxxxxxx./xxxxxxxxxx/.xx.xx.xx./.xx.xx.xx./.xxxxxxxx."],
+  ["Un renne", "x.x....x.x/xxx....xxx/.xx....xx./..xxxxxx../..x.xx.x../..xxxxxx../...xxxx.../....xx...."],
+  ["Une mitaine", "..xxxx..../.xxxxxx.../.xxxxxx.xx/.xxxxxxxxx/.xxxxxxxx./.xxxxxx.../.xxxxxx..."],
+  ["Du houx", "xx......xx/xxx....xxx/.xxx..xxx./..xx..xx../...xxxx.../...xxxx..."],
+  ["Des cadeaux empilés", "..x....x../.xxx..xxx./xxxx..xxxx/xxxx..xxxx/...xxxx.../..xxxxxx../..xxxxxx.."],
+  ["Un traîneau", "..xx....../.xxxx....x/xxxxxxxxxx/xxxxxxxxx./.xxxxxxx../x..x..x..x/xxxxxxxxxx"],
+  ["Le grand sapin", "....xx..../...xxxx.../..xxxxxx../...xxxx.../..xxxxxx../.xxxxxxxx./..xxxxxx../.xxxxxxxx./xxxxxxxxxx"],
+];
+const BKXT = [
+  "Noël",
+  ["#ff6a6a", "#5fd08a", "#ffd24a", "#ffffff", "#e8403a", "#7fd0ff", "#ff9ad8"],
+  "linear-gradient(#0e2a1c,#1a3f2a)",
+];
+function bkXLv(n) {
+  const R = rng(31337 * n + 91),
+    M = BKX[n][1].split("/").map((r) => [...r].map((c) => c === "x")),
+    T = M.map((r) => r.map((v) => (v && R() < 0.05 + 0.004 * n ? "gift" : "n"))),
+    sp = ["", "", "multi", "", "move", "", "bomb", "multi", "", "down", "wind", "", "rain", "bomb", "move", "multi", "", "wind", "rain", "multi"][n],
+    tips = {
+      multi: "Trois balles partent ensemble.",
+      move: "Les rangées glissent doucement.",
+      bomb: "Briques bombes : elles cassent leurs voisines.",
+      down: "Le mur descend tous les 6 rebonds.",
+      wind: "Vent : la balle dévie doucement.",
+      rain: "Pluie de bonus : des bonus tombent tout seuls.",
+    };
+  return {
+    f: n,
+    sp: sp,
+    R: rng(7919 * (n + 11) + 3),
+    rows: M.length,
+    pat: "g",
+    M: M,
+    T: T,
+    h2: Math.min(0.42, 0.05 + 0.018 * n),
+    h3: n > 9 ? Math.min(0.2, 0.015 * (n - 9)) : 0,
+    v: 330 * (1 + 0.01 * n),
+    tip: [BKX[n][0] + " de Noël à casser !", sp && tips[sp], T.some((r) => r.includes("gift")) && "Cadeau : un bonus assuré."]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
 function bkLv(e) {
+  if (e >= 1e9 && e < 1e9 + BKX.length) return bkXLv(e - 1e9);
   if (e >= 50) return bkGen(e);
   const t = e % 50,
     a = Math.floor(e / 50);
@@ -228,7 +286,7 @@ function pBrick(e) {
     DZ = 0,
     SG = "",
     SP = t.sp,
-    TH = BKT[lv < 4 ? 0 : 1 + (Math.floor((lv - 4) / 4) % (BKT.length - 1))],
+    TH = lv >= 1e9 && lv < 1e9 + BKX.length ? BKXT : BKT[lv < 4 ? 0 : 1 + (Math.floor((lv - 4) / 4) % (BKT.length - 1))],
     LT = 0,
     SH = [],
     r = null,

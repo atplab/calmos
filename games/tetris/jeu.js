@@ -120,9 +120,48 @@ const ttLv = (e) => {
     };
   return "s" === s ? Object.assign(i, TTS[n]) : i;
 };
+/* Niveaux de fêtes (mode Noël) : 20 niveaux, pièces-cadeaux et plateau de Noël */
+const TTXL = [0, 3, 6, 10, 13, 16, 20, 23, 26, 30, 33, 36, 40, 43, 46, 50, 53, 56, 60, 63];
+const TTCX = {
+  I: "#e85a5a",
+  O: "#3fae62",
+  T: "#e8b84a",
+  S: "#5ab8e8",
+  Z: "#d8507e",
+  J: "#2f8a52",
+  L: "#c8402a",
+  V: "#dff2ff",
+  D: "#ffb0d0",
+  G: "#9aa6b8",
+  C: "#fff2b0",
+};
+/* défis de Noël propres (cadeaux à libérer = cristaux, vitesse douce au début) */
+const TTXD = [
+  { goal: 8, ms: 860 },
+  { cr: 2, gb: 3, ms: 840 },
+  { pc: 25, ms: 820 },
+  { bag: "TIL", goal: 10, ms: 800 },
+  { cr: 3, gb: 4, ms: 780 },
+  { zen: 1, goal: 12, ms: 780 },
+  { rise: 12, goal: 8, ms: 760 },
+  { mc: 2, ms: 760 },
+  { w: 8, goal: 10, ms: 740 },
+  { cr: 4, gb: 5, ms: 720 },
+  { pc: 35, w: 8, ms: 700 },
+  { bag: "OIL", goal: 12, ms: 690 },
+  { rise: 10, goal: 10, ms: 670 },
+  { cr: 4, gb: 5, w: 8, ms: 660 },
+  { mc: 3, ms: 640 },
+  { zen: 1, cr: 5, gb: 6, ms: 640 },
+  { pc: 45, ms: 620 },
+  { w: 7, goal: 12, ms: 600 },
+  { rise: 9, cr: 5, gb: 6, ms: 580 },
+  { cr: 6, gb: 7, ms: 560 },
+];
 function pTeconta(e) {
   const t = "tetris" === INFG,
-    a = t ? { goal: 1e9, ms: 800, gb: 0 } : ttLv(lv),
+    TX = !t && lv >= nl("tetris"),
+    a = t ? { goal: 1e9, ms: 800, gb: 0 } : TX ? Object.assign({ goal: 10, ms: 800, gb: 0 }, TTXD[(lv - nl("tetris")) % 20]) : ttLv(lv),
     s = a.w || 9,
     n = 20,
     o = rng(40503 * (lv + 5) + 9),
@@ -204,7 +243,7 @@ function pTeconta(e) {
         ae());
     };
   frame(
-    `<div class="tth"><button class="ttbx" data-a="ttHold" aria-label="Garder la pièce"><small>Garde</small><canvas id="tthc"></canvas></button>\n  <div class="ttmid"><div class="ttl"><span id="ttln">0</span>${t ? "" : " / " + r} ${l}</div><div class="ttbar"><i id="ttbr"></i></div><div class="tts"><span id="ttsc">0</span> pts</div></div>\n  <div class="ttbx ttnx"><small>Suivante</small><canvas id="ttnc"></canvas></div></div>\n  <div class="ttrow"><div class="ttc ttcl"><button data-k="l" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-k="t" aria-label="Tourner"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button data-k="g" aria-label="Garder ou échanger la pièce"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></button></div><div class="ttw" id="ttw"><canvas id="ttcv" class="ttcv"></canvas><div class="ttpop" id="ttpop"></div><div class="ttov" id="ttov" hidden></div>\n   <button class="ttpz" data-a="ttPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>\n  <div class="ttc ttcr"><button data-k="r" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button data-k="d" aria-label="Descendre"><svg viewBox="0 0 24 24"><path d="M12 5v13M6 12l6 6 6-6"/></svg></button><button data-k="h" aria-label="Faire tomber"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></div></div>`,
+    `<div class="tth"><button class="ttbx" data-a="ttHold" aria-label="Garder la pièce"><small>Garde</small><canvas id="tthc"></canvas></button>\n  <div class="ttmid"><div class="ttl"><span id="ttln">0</span>${t ? "" : " / " + r} ${l}</div><div class="ttbar"><i id="ttbr"></i></div><div class="tts"><span id="ttsc">0</span> pts</div></div>\n  <div class="ttbx ttnx"><small>Suivante</small><canvas id="ttnc"></canvas></div></div>\n  <div class="ttrow"><div class="ttc ttcl"><button data-k="l" aria-label="Gauche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-k="t" aria-label="Tourner"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button data-k="g" aria-label="Garder ou échanger la pièce"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></button></div><div class="ttw${TX ? " ttxm" : ""}" id="ttw"><canvas id="ttcv" class="ttcv"></canvas><div class="ttpop" id="ttpop"></div><div class="ttov" id="ttov" hidden></div>\n   <button class="ttpz" data-a="ttPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>\n  <div class="ttc ttcr"><button data-k="r" aria-label="Droite"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button data-k="d" aria-label="Descendre"><svg viewBox="0 0 24 24"><path d="M12 5v13M6 12l6 6 6-6"/></svg></button><button data-k="h" aria-label="Faire tomber"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></div></div>`,
     1,
   );
   const V = $("#ttcv"),
@@ -254,7 +293,7 @@ function pTeconta(e) {
         n = Math.ceil(t * F);
       s.width = s.height = n;
       const o = s.getContext("2d"),
-        i = TTC[e],
+        i = (TX ? TTCX : TTC)[e],
         r = 0.07 * n,
         l = 0.3 * n;
       (o.beginPath(), o.roundRect(r, r, n - 2 * r, n - 2 * r, l));
@@ -269,6 +308,16 @@ function pTeconta(e) {
         (o.strokeStyle = "rgba(255,255,255,.38)"),
         (o.lineWidth = 0.04 * n),
         o.stroke(),
+        TX &&
+          "C" !== e &&
+          "G" !== e &&
+          ((o.fillStyle = "rgba(255,230,140,.85)"),
+          o.fillRect(0.44 * n, r, 0.12 * n, n - 2 * r),
+          o.fillRect(r, 0.44 * n, n - 2 * r, 0.12 * n),
+          (o.fillStyle = "#fff6c8"),
+          o.beginPath(),
+          o.arc(0.5 * n, 0.5 * n, 0.09 * n, 0, 7),
+          o.fill()),
         "C" === e)
       ) {
         const e = n / 2;
@@ -397,7 +446,7 @@ function pTeconta(e) {
                 vx: 9 * (Math.random() - 0.5),
                 vy: 7 * -Math.random() - 1,
                 l: 1,
-                c: TTC[c[e][t]],
+                c: (TX ? TTCX : TTC)[c[e][t]],
                 s: 0.12 + 0.16 * Math.random(),
               });
         }));
@@ -856,7 +905,7 @@ function pTeconta(e) {
                   o = (e[s] + N.d) * t,
                   i = j.createLinearGradient(0, n, 0, o);
                 (i.addColorStop(0, "rgba(255,255,255,0)"),
-                  i.addColorStop(1, TTC[N.k]),
+                  i.addColorStop(1, (TX ? TTCX : TTC)[N.k]),
                   (j.globalAlpha = 0.45 * (1 - a)),
                   (j.fillStyle = i),
                   j.fillRect(s * t + 0.2 * t, n, 0.6 * t, Math.max(0, o - n)),
@@ -889,7 +938,7 @@ function pTeconta(e) {
               i = o.reduce((e, t) => e + t[0], 0) / 4 + 0.5,
               r = o.reduce((e, t) => e + t[1], 0) / 4 + 0.5;
             ((j.globalAlpha = Math.min(1, O)),
-              (j.shadowColor = TTC[p.k]),
+              (j.shadowColor = (TX ? TTCX : TTC)[p.k]),
               (j.shadowBlur = 0.4 * t),
               j.save(),
               j.translate((R + i) * t, (C + r) * t),

@@ -51,7 +51,7 @@ const G2L = [
   [5, 0, { sc: 2e3, mv: 300 }],
   [5, 1024, { rk: [24] }],
 ];
-const G2C = {
+const G2C0 = {
   2: ["#eef4fb", "#3b4a6b"],
   4: ["#d9e7f7", "#3b4a6b"],
   8: ["#aed3f6", "#24406b"],
@@ -65,9 +65,49 @@ const G2C = {
   2048: ["#f5b942", "#fff"],
   4096: ["#ffd96a", "#6b4a10"],
 };
+/* Niveaux de fêtes (mode Noël) : 20 niveaux, tuiles et plateau de Noël */
+const G2LX = [
+  [4, 32, { rk: [0, 3] }],
+  [4, 64, { rk: [5, 6] }],
+  [3, 32, { cnt: 2 }],
+  [4, 128, { rk: [0, 3, 12, 15] }],
+  [5, 128, { rk: [2, 22] }],
+  [4, 64, { mv: 70, rk: [5] }],
+  [4, 0, { sc: 600, rk: [6, 9] }],
+  [5, 256, { rk: [12], cnt: 2 }],
+  [4, 256, { rk: [1, 2] }],
+  [3, 64, { cnt: 3 }],
+  [5, 256, { rk: [0, 4, 20, 24] }],
+  [4, 128, { g4: 1, rk: [5, 10] }],
+  [5, 0, { sc: 1800, rk: [7, 17] }],
+  [4, 512, { rk: [0] }],
+  [5, 512, { rk: [2, 10, 14, 22] }],
+  [4, 256, { mv: 160, rk: [9] }],
+  [5, 512, { cnt: 2, rk: [12] }],
+  [4, 1024, { rk: [3] }],
+  [5, 1024, { rk: [0, 4, 20, 24] }],
+  [5, 2048, { rk: [12] }],
+];
+const G2CX = {
+  2: ["#fdf6ec", "#7a2a2a"],
+  4: ["#f6e2c8", "#7a2a2a"],
+  8: ["#f7b0a8", "#7a1a1a"],
+  16: ["#ee6b6b", "#fff"],
+  32: ["#d63a3a", "#fff"],
+  64: ["#a8202a", "#fff"],
+  128: ["#7fd08a", "#13461f"],
+  256: ["#3aa05a", "#fff"],
+  512: ["#1f7a3f", "#fff"],
+  1024: ["#e8c05a", "#5a3a08"],
+  2048: ["#ffd24a", "#6b3a08"],
+  4096: ["#fff2b0", "#6b4a10"],
+};
+const G2XI = { 2: "❄", 4: "⭐", 8: "🔔", 16: "🍬", 32: "🧦", 64: "🎁", 128: "🌲", 256: "⛄", 512: "🦌", 1024: "🛷", 2048: "🎅", 4096: "✨" };
 function p2048(e) {
   const t = "g2048" === INFG,
-    [a, s, n = {}] = t ? [4, 0, {}] : G2L[lv % G2L.length],
+    X2 = !t && lv >= nl("g2048"),
+    G2C = X2 ? G2CX : G2C0,
+    [a, s, n = {}] = t ? [4, 0, {}] : X2 ? G2LX[(lv - nl("g2048")) % G2LX.length] : G2L[lv % G2L.length],
     o = new Set(n.rk || []),
     i = n.cnt || 1,
     r = n.mv || 0,
@@ -118,13 +158,16 @@ function p2048(e) {
       `<div class="g2h"><div class="g2t"><small>${t ? "Mode" : "Objectif"}</small>${t ? "<b>Infini</b>" : l ? `<b>${l} pts</b>` : `<b class="g2o" style="--tb:${G2C[s][0]};--tf:${G2C[s][1]}">${i > 1 ? i + " × " : ""}${s}</b>`}</div><div class="g2t"><small>Score</small><b id="g2s">${u}</b></div>${r ? `<div class="g2t"><small>Coups</small><b id="g2m">${r - c}</b></div>` : ""}<button class="g2u" data-a="g2u" aria-label="Annuler le dernier coup, 1 bulle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>1 🫧</span></button></div>\n  <div class="g2b" id="g2b" style="--n:${a}">${[...Array(a * a).keys()].map((e) => (o.has(e) ? '<i class="rk"></i>' : "<i></i>")).join("")}<div class="g2ar" id="g2ar"></div><div class="g2ov" id="g2ov" hidden></div></div><p class="g2k">${n.rk ? "Les glaçons ne bougent pas : les flocons s’arrêtent contre eux." : n.st ? "Tempête : deux flocons tombent à chaque glissement." : n.g4 ? "Neige épaisse : les nouveaux flocons valent 4." : r ? "Atteins l’objectif avant la fin des coups." : i > 1 ? "Fais naître " + i + " flocons " + s + " en même temps." : l ? "Atteins " + l + " points de score." : "Glisse dans une direction : tous les flocons partent ensemble."}</p>`,
       1,
     ));
-  const M = $("#g2b"),
+  const M = $("#g2b");
+  M && M.classList.toggle("xm", X2);
+  const
     L = (e) => `calc(var(--gp)*${e.c + 1} + ${100 * e.c}%) calc(var(--gp)*${e.r + 1} + ${100 * e.r}%)`,
     T = (e) => {
       const t = G2C[e.v] || ["#ffe9a8", "#6b4a10"];
       ((e.el.style.background = t[0]),
         (e.el.style.color = t[1]),
         (e.el.textContent = e.v),
+        X2 && (e.el.dataset.i = G2XI[e.v] || "✨"),
         (e.el.dataset.d = String(e.v).length),
         e.el.classList.toggle("gl", e.v >= 128));
     },

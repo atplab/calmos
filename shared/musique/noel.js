@@ -115,8 +115,10 @@ var xmMu = {
   build() {
     const e = void 0 !== AC ? AC : null;
     if (!e || void 0 === mg || !mg || this.L) return;
-    const t = e.createGain();
-    ((t.gain.value = 0), t.connect(mg));
+    const t = e.createGain(),
+      uw = e.createBiquadFilter();
+    /* filtre « sous l’eau » : ouvert d’habitude, fermé dans le Bassin (variante aquatique) */
+    ((uw.type = "lowpass"), (uw.frequency.value = 2e4), (uw.Q.value = 2.2), (t.gain.value = 0), t.connect(uw), uw.connect(mg));
     const a = e.createDelay(1.2),
       s = e.createGain(),
       n = e.createBiquadFilter(),
@@ -144,7 +146,8 @@ var xmMu = {
         (e && (d[f] = [e, t]), (f += t));
       }),
     ),
-      (this.L = { out: t, bus: i, nb: l, M: d }));
+      (this.L = { out: t, bus: i, nb: l, M: d, uw }),
+      this.aq(this.AQ));
   },
   cel(e, t, a, s, n) {
     const o = AC;
@@ -255,12 +258,44 @@ var xmMu = {
         const l = e.M[t];
         (l && this.cel(this.mf(l[0]), i, Math.min(2.2, l[1] * r + 1), 0.13, e.bus),
           (2 !== s && 6 !== s) || this.jing(i, 0.035, e.bus, e.nb),
+          this.AQ && Math.random() < 0.09 && this.bub(i + Math.random() * r, e.bus),
           5 === s &&
             Math.random() < 0.35 &&
             this.cel(this.mf(o[4 + Math.floor(2 * Math.random())] + 12), i, 1.4, 0.04, e.bus),
           (this.t += r),
           (this.s = (this.s + 1) % 128));
       }
+  },
+  /* variante aquatique (Bassin en mode Noël) : son étouffé qui ondule, et petites bulles */
+  aq(on) {
+    this.AQ = !!on;
+    const L = this.L,
+      A = void 0 !== AC ? AC : null;
+    if (!L || !A) return;
+    const f = L.uw.frequency;
+    (f.cancelScheduledValues(A.currentTime), f.setTargetAtTime(on ? 1100 : 2e4, A.currentTime, 0.6));
+    if (on && !L.lfo) {
+      const o = A.createOscillator(),
+        g = A.createGain();
+      ((o.frequency.value = 0.18), (g.gain.value = 260), o.connect(g), g.connect(f), o.start(), (L.lfo = [o, g]));
+    }
+    L.lfo && L.lfo[1].gain.setTargetAtTime(on ? 260 : 0, A.currentTime, 0.5);
+  },
+  bub(t, e) {
+    const A = AC,
+      o = A.createOscillator(),
+      g = A.createGain(),
+      f = 280 + 260 * Math.random();
+    ((o.type = "sine"),
+      o.frequency.setValueAtTime(f, t),
+      o.frequency.exponentialRampToValueAtTime(f * 2.6, t + 0.09),
+      g.gain.setValueAtTime(1e-4, t),
+      g.gain.exponentialRampToValueAtTime(0.05, t + 0.01),
+      g.gain.exponentialRampToValueAtTime(1e-4, t + 0.12),
+      o.connect(g),
+      g.connect(e),
+      o.start(t),
+      o.stop(t + 0.14));
   },
   sn(e) {
     const t = Math.round(69 + 12 * Math.log2(e / 440)),

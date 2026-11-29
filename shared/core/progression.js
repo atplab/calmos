@@ -1,6 +1,26 @@
 // État de la partie (cur, lv, playing, snap…), bulles (fl, FLX, spend), mode illimité (UNL), cadre de jeu frame(), msg(), sauvegarde keep() et victoire win().
 const isX = (e, t) => t >= nl(e);
 const xn = (e, t) => t - nl(e) + 1;
+const XNL = {
+  nono: 20,
+  planetes: 20,
+  g2048: 20,
+  tetris: 20,
+  blocs: 20,
+  brick: 20,
+  flow: 20,
+  mots: 20,
+  croises: 20,
+  phrase: 20,
+  caches: 20,
+  tournade: 20,
+  memo: 20,
+  sudoku: 20,
+  maze: 20,
+  match3: 20,
+  cherche: 20,
+};
+const xnl = (e) => XNL[e] || 10;
 const UNL = () => !0 === st.get("unl", !1);
 const FLX = () => (UNL() ? "∞" : fl);
 let UT = [];

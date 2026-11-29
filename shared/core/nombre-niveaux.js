@@ -22,4 +22,4 @@ const NLS = {
 };
 const INF1 = { nono: 1, brick: 1, mots: 1, ana: 1, caches: 1, croises: 1, phrase: 1, flow: 1 };
 const nl = (e) =>
-  ("sudoku" === e && sdMo()) || INF1[e] ? 1e9 : "caches" === e && caOn() ? CANL : NLS[e] || 8;
+  "planetes" === e && "noel" === plMdS() ? 20 : ("sudoku" === e && sdMo()) || INF1[e] ? 1e9 : "caches" === e && caOn() ? CANL : NLS[e] || 8;

@@ -465,7 +465,7 @@ const CW = [
   ],
 ];
 function pCross(e) {
-  const t = LVX(CW, "croises", cwGen).map((e, t) => ({
+  const t = LVX(CW, "croises", (a) => (a >= 1e9 ? cwGenX(a) : cwGen(a))).map((e, t) => ({
       w: e[0],
       c: e[1],
       r: e[2],
@@ -648,6 +648,74 @@ function pCross(e) {
       e && spend(1) && ((f = e), E(a[e].ch, 1));
     }),
     g());
+}
+/* Grilles de Noël générées (niveaux de fêtes 11 à 20) */
+const CWX = [
+  ["SAPIN", "Arbre qu’on décore"],
+  ["GUIRLANDE", "Elle clignote autour du sapin"],
+  ["BOULE", "Décoration ronde et brillante"],
+  ["ETOILE", "Elle brille au sommet du sapin"],
+  ["CADEAU", "Il attend sous le sapin"],
+  ["TRAINEAU", "Il vole tiré par des rennes"],
+  ["LUTIN", "Petit assistant à bonnet"],
+  ["CHAUSSETTE", "On la suspend à la cheminée"],
+  ["RENNE", "Il a parfois le nez rouge"],
+  ["HOTTE", "Grand sac sur le dos"],
+  ["CHEMINEE", "Passage par le toit"],
+  ["NEIGE", "Elle tombe en flocons"],
+  ["FLOCON", "Petit cristal blanc"],
+  ["HOUX", "Feuilles piquantes et baies rouges"],
+  ["GUI", "On s’embrasse dessous"],
+  ["BUCHE", "Gâteau roulé des fêtes"],
+  ["DINDE", "Volaille du réveillon"],
+  ["MARRON", "Châtaigne glacée"],
+  ["BOUGIE", "Petite flamme sur la table"],
+  ["CLOCHE", "Elle sonne à minuit"],
+  ["GRELOT", "Petite clochette du traîneau"],
+  ["RUBAN", "Il ferme le paquet"],
+  ["PAQUET", "Cadeau emballé"],
+  ["ANGE", "Il a des ailes et une auréole"],
+  ["CRECHE", "Petite scène avec des santons"],
+  ["MINUIT", "L’heure de la messe"],
+  ["REVEILLON", "Grand repas du 24 au soir"],
+  ["CANNELLE", "Épice des biscuits de fête"],
+  ["NOUGAT", "Confiserie aux amandes"],
+  ["CLEMENTINE", "Petit agrume d’hiver"],
+  ["BONNET", "Il tient chaud aux oreilles"],
+  ["ECHARPE", "Le bonhomme de neige en porte une"],
+  ["MITAINE", "Gant sans doigts"],
+  ["LUGE", "On glisse avec sur la pente"],
+  ["PATIN", "Pour glisser sur la glace"],
+  ["GIVRE", "Dentelle blanche sur la vitre"],
+  ["HIVER", "Saison de Noël"],
+  ["DECEMBRE", "Mois de Noël"],
+  ["LETTRE", "On l’écrit au père Noël"],
+  ["SOUHAIT", "Un vœu pour la nouvelle année"],
+  ["CHORALE", "Elle chante des cantiques"],
+  ["LANTERNE", "Petite lampe à poignée"],
+  ["BISCUIT", "Petit gâteau sec"],
+  ["CHOCOLAT", "Boisson chaude des soirs d’hiver"],
+  ["POLAIRE", "Le pôle et son étoile"],
+  ["ATELIER", "Les jouets y sont fabriqués"],
+  ["JOUET", "Cadeau d’enfant"],
+  ["FESTIN", "Repas de fête"],
+  ["VEILLEE", "Soirée passée au coin du feu"],
+  ["CARILLON", "Ensemble de cloches"],
+];
+function cwGenX(a) {
+  const n = a - 1e9,
+    R = rng(7717 * n + 41),
+    tg = Math.min(11, 7 + Math.floor((n - 10) / 2));
+  let best = null;
+  for (let t = 0; t < 60; t++) {
+    const W = lvShuf(CWX, R)
+        .map((e) => ({ k: e[0], c: e[1] }))
+        .sort((x, y) => y.k.length - x.k.length + (R() - 0.5) * 3),
+      P = lvLay(W, R, 11, tg);
+    if (!best || P.length > best.length) best = P;
+    if (P.length >= tg) break;
+  }
+  return best.map((p) => [p.w.k, p.w.c, p.r, p.c, p.h ? "h" : "v"]);
 }
 function cwGen(a) {
   const R = rng(6151 * a + 29),

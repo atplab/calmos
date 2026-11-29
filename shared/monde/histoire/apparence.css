@@ -325,3 +325,61 @@ body[data-chsk="e"] .pt-chess {
     0 0,
     28px 28px;
 }
+/* Skin Noël des échecs et des dames (imposé en mode Noël, 500 bulles) */
+.chp.sk-x {
+  --x1: #d6283a;
+  --x2: #ffffff;
+}
+.chp.w.sk-x {
+  --f: #fff8ec;
+  --s: #7a2a1a;
+}
+.chp.b.sk-x {
+  --f: #1f6a3c;
+  --s: #0a2414;
+}
+.chp.b.sk-x .dt {
+  stroke: #ffd24a;
+}
+.chbw.sk-x {
+  background: linear-gradient(145deg, #c8303a, #7a1420);
+  box-shadow: 0 0 0 3px #ffd24a, 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+.sk-x .chs.l {
+  background: #f6efe0;
+}
+.sk-x .chs.d {
+  background: #2f8a52;
+}
+.sk-x .chs.l.lm {
+  background: #ffe6a0;
+}
+.sk-x .chs.d.lm {
+  background: #6ab87a;
+}
+.sk-x .chs.l .cf,
+.sk-x .chs.l .cr {
+  color: #2f8a52;
+}
+.sk-x .chs.d .cf,
+.sk-x .chs.d .cr {
+  color: #f6efe0;
+}
+.sk-x .chs.mv::after {
+  background: rgba(200, 32, 42, 0.45);
+}
+.sk-x .chs.cp::after {
+  border-color: rgba(200, 32, 42, 0.5);
+}
+body[data-chsk="x"] .pt-chess {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg fill='%23fff' fill-opacity='.22'%3E%3Ccircle cx='20' cy='18' r='3'/%3E%3Ccircle cx='72' cy='40' r='2.4'/%3E%3Ccircle cx='38' cy='76' r='3.2'/%3E%3Ccircle cx='94' cy='92' r='2.2'/%3E%3C/g%3E%3Cpath d='M70 6l8 14h-16z' fill='%232f9a4a' fill-opacity='.35'/%3E%3Ccircle cx='16' cy='56' r='4' fill='%23e8323e' fill-opacity='.35'/%3E%3C/svg%3E");
+}
+.sgbd.ch.sk-x .sgsq b.l {
+  background: #f6efe0;
+}
+.sgbd.ch.sk-x .sgsq b.d {
+  background: #2f8a52;
+}
+.sgbd.ch.sk-x .sged {
+  background: linear-gradient(135deg, #c8303a, #7a1420);
+}

@@ -2208,9 +2208,151 @@ const SDPX = [
       "sssrsrsss",
     ],
   ],
+  [
+    "un renne",
+    [
+      "sdsssssds",
+      "ddsssssdd",
+      "sdsssssds",
+      "ssdddddss",
+      "ssdkddkds",
+      "ssdddddss",
+      "sssdrddss",
+      "ssssddsss",
+      "sssssssss",
+    ],
+  ],
+  [
+    "un traîneau",
+    [
+      "nnnnnnnnn",
+      "nngnnnnnn",
+      "ngyggnnnn",
+      "nrrrrrrnr",
+      "nrrrrrrrn",
+      "nnrrrrrnn",
+      "nynnynnyn",
+      "yyyyyyyyy",
+      "nnnnnnnnn",
+    ],
+  ],
+  [
+    "un pain d’épices",
+    [
+      "sssdddsss",
+      "ssdwdwdss",
+      "sssdddsss",
+      "sddddddds",
+      "sdsdwdsds",
+      "sssdddsss",
+      "sssdwdsss",
+      "ssddsddss",
+      "sddssssdd",
+    ],
+  ],
+  [
+    "un houx",
+    [
+      "sllssssll",
+      "sllllslll",
+      "ssllsllls",
+      "sssrrrsss",
+      "ssrrrrrss",
+      "sssrrrsss",
+      "sssssssss",
+      "sssssssss",
+      "sssssssss",
+    ],
+  ],
+  [
+    "une lanterne",
+    [
+      "nnnnknnnn",
+      "nnnkkknnn",
+      "nnkyyyknn",
+      "nnkyoyknn",
+      "nnkyoyknn",
+      "nnkyyyknn",
+      "nnkkkkknn",
+      "nnnkkknnn",
+      "nnnnnnnnn",
+    ],
+  ],
+  [
+    "un chocolat chaud",
+    [
+      "snsnsnsss",
+      "nsnsnsnss",
+      "sssssssss",
+      "swwwwwwss",
+      "swddddwws",
+      "swddddwsw",
+      "swddddwws",
+      "sswwwwsss",
+      "swwwwwwws",
+    ],
+  ],
+  [
+    "une mitaine",
+    [
+      "sssssssss",
+      "ssrrrssss",
+      "srrrrrsrr",
+      "srrrrrrrr",
+      "srrwrrrrs",
+      "srrrrrrss",
+      "srrrrrsss",
+      "swwwwwsss",
+      "swwwwwsss",
+    ],
+  ],
+  [
+    "un ange",
+    [
+      "sssyyysss",
+      "ssysssyss",
+      "ssspppsss",
+      "wwspppsww",
+      "wwwpppwww",
+      "swwYYYwws",
+      "ssYYYYYss",
+      "sYYYYYYYs",
+      "sssssssss",
+    ],
+  ],
+  [
+    "une maison enneigée",
+    [
+      "ssssrssss",
+      "sssrrrsss",
+      "sswwwwwss",
+      "swwwwwwws",
+      "sddddddds",
+      "sdyydyyds",
+      "sdyydyyds",
+      "sddddddds",
+      "wwwwwwwww",
+    ],
+  ],
+  [
+    "des cadeaux",
+    [
+      "sssssssss",
+      "ssyssssss",
+      "srysrssss",
+      "rrrrrrsys",
+      "ryrrrrgyg",
+      "rrrrrrgyg",
+      "ryrrrrgyg",
+      "rrrrrrggg",
+      "wwwwwwwww",
+    ],
+  ],
 ];
 const sdPxI = (e) =>
-  e >= 2e5
+  e >= NLS.sudoku && e < NLS.sudoku + 20
+    ? SDPX[146 + e - NLS.sudoku]
+    : e >= 2e5
     ? sdMotif(e - 2e5, 1)
     : e >= 1e5
       ? sdMotif(e - 1e5)

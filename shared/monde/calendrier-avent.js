@@ -152,10 +152,61 @@ function advDo(d) {
   (n && ((fl += n), st.set("fl", fl)),
     (A.d[d] = 1),
     st.set("adv:" + advY(), A),
-    advModal(
-      `<small>Jour ${d}</small><div class="advi">${ic}</div><h2>${ti}</h2>${tx ? "<p>" + tx + "</p>" : ""}${go}`,
-    ),
-    "fw" === dt && setTimeout(advFw, 900));
+    advGift(d, () => {
+      (advModal(
+        `<small>Jour ${d}</small><div class="advi">${ic}</div><h2>${ti}</h2>${tx ? "<p>" + tx + "</p>" : ""}${go}`,
+      ),
+        "fw" === dt && setTimeout(advFw, 900));
+    }));
+}
+/* Petite animation d’ouverture du cadeau (secousses, couvercle qui saute, étincelles), puis la récompense */
+function advGift(d, cb) {
+  if (!document.getElementById("advgcss")) {
+    const s = document.createElement("style");
+    s.id = "advgcss";
+    s.textContent = `#advg{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(6,10,30,.55);backdrop-filter:blur(3px);animation:advgIn .25s ease-out}
+#advg.out{animation:advgOut .35s ease-in forwards}
+#advg .gb{position:relative;width:132px;height:120px;animation:advgShk .6s ease-in-out 2}
+#advg .bx{position:absolute;left:8px;right:8px;bottom:0;height:84px;border-radius:10px;background:linear-gradient(160deg,#e8414c,#a81e2a);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+#advg .bx::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:20px;margin-left:-10px;background:#ffd24a}
+#advg .ld{position:absolute;left:0;right:0;top:12px;height:30px;border-radius:9px;background:linear-gradient(160deg,#f2545e,#b8202c);box-shadow:0 6px 12px rgba(0,0,0,.3);animation:advgLid .5s cubic-bezier(.3,1.6,.5,1) 1.2s forwards}
+#advg .ld::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:20px;margin-left:-10px;background:#ffd24a}
+#advg .ld::after{content:"";position:absolute;left:50%;top:-24px;width:52px;height:28px;margin-left:-26px;background:radial-gradient(ellipse at 25% 70%,#ffd24a 0 34%,transparent 36%),radial-gradient(ellipse at 75% 70%,#ffd24a 0 34%,transparent 36%)}
+#advg .d{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:800 26px/1 Fraunces,Georgia,serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.4);z-index:1}
+#advg .lt{position:absolute;left:50%;top:40%;width:10px;height:10px;margin:-5px;border-radius:50%;opacity:0;animation:advgSp .9s ease-out 1.3s forwards}
+#advg .gl{position:absolute;left:50%;top:38%;width:220px;height:220px;margin:-110px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,160,.9),transparent);opacity:0;transform:scale(.2);animation:advgGl .8s ease-out 1.25s forwards}
+@keyframes advgIn{from{opacity:0}}@keyframes advgOut{to{opacity:0}}
+@keyframes advgShk{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(4deg)}}
+@keyframes advgLid{to{transform:translate(18px,-120px) rotate(28deg);opacity:0}}
+@keyframes advgSp{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}}
+@keyframes advgGl{60%{opacity:1}100%{opacity:0;transform:scale(1.4)}}
+@media (prefers-reduced-motion:reduce){#advg *{animation-duration:.01s!important;animation-delay:0s!important}}`;
+    document.head.appendChild(s);
+  }
+  const o = document.createElement("div"),
+    C = ["#ff4d4d", "#ffd24a", "#3ddc84", "#5ab8ff", "#ff8ad8", "#ffffff"];
+  o.id = "advg";
+  o.setAttribute("aria-hidden", "true");
+  o.innerHTML = `<div class="gb"><i class="gl"></i>${Array.from({ length: 18 }, (e, i) => {
+    const a = (i / 18) * 6.283;
+    return `<i class="lt" style="background:${C[i % 6]};--x:${(Math.cos(a) * (80 + 40 * Math.random())).toFixed(0)}px;--y:${(Math.sin(a) * (80 + 40 * Math.random()) - 30).toFixed(0)}px"></i>`;
+  }).join("")}<div class="bx"></div><div class="ld"></div><div class="d">${d}</div></div>`;
+  document.body.appendChild(o);
+  let fin = !1;
+  const end = () => {
+    if (fin) return;
+    fin = !0;
+    o.classList.add("out");
+    setTimeout(() => o.remove(), 350);
+    cb();
+  };
+  try {
+    [0, 300, 600].forEach((t) => setTimeout(() => sfx(330 + t / 3, 0.12), t));
+    setTimeout(() => [784, 988, 1175].forEach((f, i) => setTimeout(() => sfx(f, 0.5), 90 * i)), 1250);
+    vib && setTimeout(() => vib([20, 30, 40]), 1250);
+  } catch (e) {}
+  o.addEventListener("pointerdown", end);
+  setTimeout(end, 2100);
 }
 function advFw() {
   if (document.getElementById("advfw")) return;

@@ -1,4 +1,5 @@
 (() => {
+  const st = xSt; // mode Noël : niveaux de fêtes séparés
   if (typeof hub !== "function") return;
   /* Salle d'arcade : casse-briques, Récif, Bulles dans des bornes en carrousel. Ajouter un futur jeu ici. */
   const AG = ["brick", "recif", "garde", "crabes"];
@@ -270,8 +271,9 @@
     crabes(c, w, h, s, dt) {
       s.t = (s.t || 0) + dt;
       const g = c.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, "#3a0f4a");
-      g.addColorStop(1, "#1a0a18");
+      const X = xArc();
+      g.addColorStop(0, X ? "#16402a" : "#3a0f4a");
+      g.addColorStop(1, X ? "#0a2418" : "#1a0a18");
       c.fillStyle = g;
       c.fillRect(0, 0, w, h);
       if (!s.H) {
@@ -303,10 +305,17 @@
           c.rect(o.x - rx * 1.5, 0, rx * 3, o.y);
           c.clip();
           const y = o.y + sz * 0.3 - o.u * sz;
-          c.fillStyle = o.k ? "#ffd23a" : "#ff6a3d";
+          c.fillStyle = X ? "#ffd8b8" : o.k ? "#ffd23a" : "#ff6a3d";
           c.beginPath();
           c.ellipse(o.x, y, sz * 0.6, sz * 0.45, 0, Math.PI, 0);
           c.fill();
+          X &&
+            ((c.fillStyle = o.k ? "#ffd24a" : "#3aa05a"),
+            c.beginPath(),
+            c.moveTo(o.x - sz * 0.6, y - sz * 0.4),
+            c.lineTo(o.x + sz * 0.5, y - sz * 1.3),
+            c.lineTo(o.x + sz * 0.6, y - sz * 0.4),
+            c.fill());
           c.fillStyle = "#fff";
           [-0.22, 0.22].forEach((d) => {
             c.beginPath();
@@ -315,7 +324,7 @@
           });
           c.restore();
         }
-        c.strokeStyle = "#ffb347";
+        c.strokeStyle = X ? "#fff" : "#ffb347";
         c.lineWidth = 2;
         c.beginPath();
         c.ellipse(o.x, o.y, rx, ry, 0, 0, Math.PI);
@@ -349,14 +358,16 @@
         s.S.push({ x: zx, y: h - 22 });
       }
       const g = c.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, "#0f5a6a");
-      g.addColorStop(1, "#062430");
+      const X = xArc();
+      g.addColorStop(0, X ? "#16402a" : "#0f5a6a");
+      g.addColorStop(1, X ? "#0a2418" : "#062430");
       c.fillStyle = g;
       c.fillRect(0, 0, w, h);
-      const K = ["#5a7ae0", "#ffb35a", "#ff9ed0"];
+      const K = X ? ["#e8323e", "#3aa05a", "#ffd24a"] : ["#5a7ae0", "#ffb35a", "#ff9ed0"];
       s.E.forEach((e) => {
         e.x = w / 2 + (e.q - 2) * 20 + ox;
         e.y = 16 + e.r * 15 + s.fy;
+        if (X) return xBall(c, e.x, e.y + 2, 5, K[e.r]);
         c.fillStyle = K[e.r];
         c.beginPath();
         c.arc(e.x, e.y + 2, 6, Math.PI, 0);
@@ -428,13 +439,15 @@
         s.b[r * 6 + q] = 0;
         s.vy *= -1;
       }
-      c.fillStyle = "#0c0a24";
+      const X = xArc();
+      c.fillStyle = X ? "#0e2a1c" : "#0c0a24";
       c.fillRect(0, 0, w, h);
-      const K = ["#ff7a9a", "#ffb35a", "#c8adff", "#6fe0ff"];
+      const K = X ? ["#e8323e", "#3aa05a", "#ffd24a", "#ffffff"] : ["#ff7a9a", "#ffb35a", "#c8adff", "#6fe0ff"];
       s.b.forEach((v, i) => {
         if (!v) return;
         c.fillStyle = K[Math.floor(i / 6)];
         c.fillRect((i % 6) * bw + 1.5, 16 + Math.floor(i / 6) * bh + 1, bw - 3, bh - 2.5);
+        X && ((c.fillStyle = "rgba(255,230,140,.9)"), c.fillRect((i % 6) * bw + bw / 2 - 1, 16 + Math.floor(i / 6) * bh + 1, 2, bh - 2.5));
       });
       c.fillStyle = "#fff";
       c.fillRect(s.px - 15, py, 30, 5);
@@ -459,11 +472,12 @@
           if (d < a) return [x0 + a - d, y0 + b];
           return [x0, y0 + b - (d - a)];
         };
-      c.fillStyle = "#06223f";
+      const X = xArc();
+      c.fillStyle = X ? "#0a2a1c" : "#06223f";
       c.fillRect(0, 0, w, h);
-      c.strokeStyle = "#3fd0e0";
+      c.strokeStyle = X ? "#e8505a" : "#3fd0e0";
       c.lineWidth = 2;
-      c.fillStyle = "#0e4a6a";
+      c.fillStyle = X ? "#2f8a52" : "#0e4a6a";
       c.beginPath();
       c.roundRect(x0 + 11, y0 + 11, a - 22, b - 22, 8);
       c.fill();
@@ -476,7 +490,7 @@
         if ((((f - s.u) % 1) + 1) % 1 > 0.82) continue;
         const p = pt(f),
           g = k % 9 === 4;
-        c.fillStyle = g ? "#ff8ad0" : "#fff6e0";
+        c.fillStyle = X ? (g ? "#3aa05a" : XCOL[k % 5]) : g ? "#ff8ad0" : "#fff6e0";
         c.beginPath();
         c.arc(p[0], p[1], g ? 4 : 2, 0, 7);
         c.fill();
@@ -490,11 +504,12 @@
         c.fill();
       });
       const e = pt(s.u - 0.15);
-      c.fillStyle = flee ? "#6f8cff" : "#3fd07a";
+      c.fillStyle = flee ? "#6f8cff" : X ? "#f4f8ff" : "#3fd07a";
       c.beginPath();
       c.arc(e[0], e[1], 7.5, 0, 7);
       c.fill();
       eyes(c, e[0], e[1], 7.5);
+      X && xHat(c, e[0], e[1] - 6, 9, 0.2);
       const z = pt(s.u);
       zen(c, z[0], z[1] + 1, 7);
     },
@@ -555,13 +570,14 @@
         return !0;
       });
       const g = c.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, "#0c5a86");
-      g.addColorStop(1, "#061a3c");
+      const X = xArc();
+      g.addColorStop(0, X ? "#16402a" : "#0c5a86");
+      g.addColorStop(1, X ? "#0a2418" : "#061a3c");
       c.fillStyle = g;
       c.fillRect(0, 0, w, h);
       s.B.forEach((b) => {
         const r = b.s * 5 + 3;
-        c.fillStyle = "#4a2a8a";
+        c.fillStyle = X ? "#f4f8ff" : "#4a2a8a";
         c.beginPath();
         c.arc(b.x, b.y, r, 0, 7);
         c.fill();
@@ -620,6 +636,25 @@
         o.lt = t;
         try {
           (DM[(mcur(o.k) || [])[3] || o.k] || DM.brick)(o.c, 140, 130, o.s, dt);
+          if (xArc()) {
+            /* mode Noël : neige qui tombe et guirlande en haut de l’écran */
+            const C = o.c,
+              T = t / 1e3;
+            C.fillStyle = "rgba(255,255,255,.8)";
+            for (let i = 0; i < 14; i++) {
+              const x = (i * 37 + Math.sin(T + i) * 6) % 140,
+                y = (i * 23 + T * (10 + (i % 4) * 4)) % 130;
+              C.beginPath();
+              C.arc(x, y, i % 3 ? 0.9 : 1.4, 0, 7);
+              C.fill();
+            }
+            for (let i = 0; i < 9; i++) {
+              C.fillStyle = XCOL[(i + Math.floor(T * 2)) % 5];
+              C.beginPath();
+              C.arc(8 + i * 15.5, 3 + (i % 2) * 2, 2, 0, 7);
+              C.fill();
+            }
+          }
         } catch (e) {}
         if (Math.floor(t / 700) % 2) {
           o.c.fillStyle = "rgba(0,0,0,.45)";

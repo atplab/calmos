@@ -1,4 +1,5 @@
 (() => {
+  const st = xSt; // mode Noël : niveaux de fêtes séparés
   /* ===== Crabes Farceurs : des farceurs sortent du sable, tape-les avant qu’ils ne replongent (borne d’arcade) ===== */
   const ID = "crabes",
     NAME = "Crabes Farceurs";
@@ -73,7 +74,7 @@
     const a = $("#zclv"),
       b = $("#zcsc"),
       c = $("#zclf");
-    a && (a.textContent = S.rk ? "Rank · " + Math.floor(S.t) + " s" : "Niveau " + S.level);
+    a && (a.textContent = S.rk ? "Rank · " + Math.floor(S.t) + " s" : (xArc() ? "Fêtes " : "Niveau ") + S.level);
     b && (b.textContent = String(S.score).padStart(6, "0"));
     c &&
       (c.innerHTML = S.rk
@@ -178,7 +179,7 @@
     app.innerHTML = `<div class="zrg zgg zcg"><div class="zrtp"><button class="back" data-a="zcQ">‹ Retour</button><div class="zrti"><b id="zclv"></b><small id="zcsc"></small></div><div class="zrlf" id="zclf"></div></div><div class="zrbox zgbox zcbox" style="touch-action:none"><canvas id="zcc" aria-label="${NAME}"></canvas><div class="zrov" id="zcov"></div></div></div>`;
     S = {
       rk,
-      level: rk ? 1 : Math.max(1, st.get("zc:lv", 1)),
+      level: rk ? 1 : Math.min(xArc() ? 20 : 1e9, Math.max(1, st.get("zc:lv", 1))),
       score: 0,
       lives: 3,
       esc: 0,
@@ -509,6 +510,14 @@
     S.score += bonus;
     [660, 880, 1320].forEach((f, i) => setTimeout(() => snd(f, 0.15), i * 90));
     S.level++;
+    if (xArc() && S.level > 20)
+      return (
+        st.set("zc:lv", 20),
+        (S.state = "over"),
+        ov(
+          `<div class="zrot win"><small>Fêtes de Noël</small><b>Les 20 niveaux de Noël sont terminés !</b><span>${S.score} pts</span><div class="zrob"><button class="zrbig" data-a="zcQ">Retour</button></div></div>`,
+        )
+      );
     st.set("zc:lv", S.level);
     n > st.get("zc:best", 0) && st.set("zc:best", n);
     let g = 0;
@@ -543,6 +552,105 @@
   }
 
   /* ---- dessin ---- */
+  /* Mode Noël : lutins farceurs, houx, bonhomme de neige, renne, cadeau surprise */
+  function xKid(c, e, x, y, s, t) {
+    const k = e.k,
+      w = Math.sin(t * 6 + (e.ph || 0)) * 0.08,
+      C = (X, Y, r, f) => ((c.fillStyle = f), c.beginPath(), c.arc(X, Y, r, 0, 7), c.fill()),
+      E2 = (X, Y, rx, ry, a, f) => ((c.fillStyle = f), c.beginPath(), c.ellipse(X, Y, rx, ry, a, 0, 7), c.fill()),
+      eyes = (Y, d) => [-1, 1].forEach((q) => (C(x + q * s * (d || 0.16), Y, s * 0.09, "#fff"), C(x + q * s * (d || 0.16) + s * 0.02, Y + s * 0.01, s * 0.045, "#1a1030")));
+    if (k === "u") {
+      /* houx : ne pas taper */
+      [-1, 1].forEach((q) => E2(x + q * s * 0.35, y - s * 0.3, s * 0.42, s * 0.18, q * 0.6, "#2f9a4a"));
+      E2(x, y - s * 0.55, s * 0.18, s * 0.4, 0, "#3aa05a");
+      [[0, -0.3], [-0.14, -0.18], [0.14, -0.18]].forEach(([a, b]) => C(x + a * s, y + b * s, s * 0.14, "#e8323e"));
+      return;
+    }
+    if (k === "p") {
+      /* bonhomme de neige : il lance de la neige */
+      C(x, y - s * 0.1, s * 0.5, "#f4f8ff");
+      C(x, y - s * 0.75, s * 0.34, "#f4f8ff");
+      c.fillStyle = "#e8323e";
+      c.fillRect(x - s * 0.36, y - s * 0.48, s * 0.72, s * 0.12);
+      c.fillStyle = "#2a2f4a";
+      c.fillRect(x - s * 0.34, y - s * 1.06, s * 0.68, s * 0.08);
+      c.fillRect(x - s * 0.22, y - s * 1.4, s * 0.44, s * 0.36);
+      eyes(y - s * 0.8, 0.12);
+      c.fillStyle = "#ff8a2a";
+      c.beginPath();
+      c.moveTo(x, y - s * 0.7);
+      c.lineTo(x + s * 0.3, y - s * 0.66);
+      c.lineTo(x, y - s * 0.62);
+      c.fill();
+      return;
+    }
+    if (k === "s") {
+      /* renne sauteur */
+      c.strokeStyle = "#6a3a16";
+      c.lineWidth = s * 0.09;
+      c.lineCap = "round";
+      [-1, 1].forEach((q) => {
+        c.beginPath();
+        c.moveTo(x + q * s * 0.2, y - s * 0.75);
+        c.lineTo(x + q * s * 0.45, y - s * 1.25);
+        c.moveTo(x + q * s * 0.36, y - s * 1.05);
+        c.lineTo(x + q * s * 0.62, y - s * 1.1);
+        c.stroke();
+      });
+      E2(x, y - s * 0.35, s * 0.42, s * 0.5, 0, "#a8682e");
+      E2(x, y - s * 0.12, s * 0.26, s * 0.2, 0, "#d8a878");
+      C(x, y - s * 0.2, s * 0.12, "#e8323e");
+      eyes(y - s * 0.5, 0.17);
+      return;
+    }
+    if (k === "b") {
+      /* cadeau surprise : il se referme */
+      const sh = e.sh > 0;
+      c.fillStyle = "#3aa05a";
+      c.fillRect(x - s * 0.55, y - s * 0.6, s * 1.1, s * 0.8);
+      c.fillStyle = "#ffd24a";
+      c.fillRect(x - s * 0.08, y - s * 0.6, s * 0.16, s * 0.8);
+      c.fillStyle = "#2f8a4a";
+      c.fillRect(x - s * 0.62, y - s * (sh ? 0.78 : 1.02), s * 1.24, s * 0.22);
+      sh || eyes(y - s * 0.35, 0.28);
+      return;
+    }
+    /* lutins */
+    const big = k === "K" ? 1.25 : 1,
+      S2 = s * big,
+      hat = k === "g" ? "#ffd24a" : k === "K" ? "#e8323e" : k === "h" ? "#e8323e" : "#3aa05a",
+      body = k === "g" ? "#ffd24a" : "#2f9a4a";
+    c.fillStyle = body;
+    c.beginPath();
+    c.moveTo(x - S2 * 0.55, y + S2 * 0.2);
+    c.lineTo(x - S2 * 0.38, y - S2 * 0.35);
+    c.lineTo(x + S2 * 0.38, y - S2 * 0.35);
+    c.lineTo(x + S2 * 0.55, y + S2 * 0.2);
+    c.fill();
+    c.fillStyle = "#ffd24a";
+    c.fillRect(x - S2 * 0.08, y - S2 * 0.2, S2 * 0.16, S2 * 0.14);
+    [-1, 1].forEach((q) => E2(x + q * S2 * 0.42, y - S2 * 0.65, S2 * 0.14, S2 * 0.08, q * 0.5, "#ffc8a0"));
+    C(x, y - S2 * 0.62, S2 * 0.36, "#ffd8b8");
+    eyes(y - S2 * 0.64, 0.13);
+    C(x, y - S2 * 0.5, S2 * 0.06, "#ff8a8a");
+    c.fillStyle = hat;
+    c.beginPath();
+    c.moveTo(x - S2 * 0.4, y - S2 * 0.86);
+    c.quadraticCurveTo(x + S2 * (0.1 + w), y - S2 * 1.6, x + S2 * (0.55 + w), y - S2 * 1.35);
+    c.lineTo(x + S2 * 0.4, y - S2 * 0.86);
+    c.fill();
+    c.fillStyle = "#fff";
+    c.fillRect(x - S2 * 0.44, y - S2 * 0.94, S2 * 0.88, S2 * 0.14);
+    C(x + S2 * (0.55 + w), y - S2 * 1.35, S2 * 0.12, k === "h" && e.hp > 1 ? "#ffd24a" : "#fff");
+    k === "h" && e.hp > 1 && C(x + S2 * (0.55 + w), y - S2 * 1.35, S2 * 0.2, "#ffd24a");
+    k === "K" && ((c.fillStyle = "#ffd24a"), c.fillRect(x - S2 * 0.3, y - S2 * 1.08, S2 * 0.6, S2 * 0.12));
+    if (k === "g")
+      [0, 1, 2].forEach((i) => {
+        const a = t * 4 + i * 2.1;
+        c.fillStyle = "#fff";
+        c.fillRect(x + Math.cos(a) * s * 0.9 - 1.5, y - s * 0.4 + Math.sin(a) * s * 0.6 - 1.5, 3, 3);
+      });
+  }
   function crab(c, x, y, s, col, t, o) {
     const w = Math.sin(t * 8) * 0.15;
     c.fillStyle = col[0];
@@ -759,6 +867,7 @@
   function drawK(c, e, x, y, s, t) {
     const k = e.k;
     e.hit > 0 && (c.globalAlpha = 0.55);
+    if (xArc() && "chgKupsb".includes(k)) return (xKid(c, e, x, y, s, t), void (c.globalAlpha = 1));
     k === "c"
       ? crab(c, x, y, s, ["#ff6a3d", "#b02a10"], t + e.ph)
       : k === "h"
@@ -790,9 +899,10 @@
     b.height = H;
     const c = b.getContext("2d"),
       g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#1a0630");
-    g.addColorStop(0.35, "#3a0f4a");
-    g.addColorStop(1, "#1a0a18");
+    const XB = xArc();
+    g.addColorStop(0, XB ? "#0a2418" : "#1a0630");
+    g.addColorStop(0.35, XB ? "#16402a" : "#3a0f4a");
+    g.addColorStop(1, XB ? "#1a0a10" : "#1a0a18");
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
     c.strokeStyle = "rgba(255,106,213,.18)";
@@ -885,9 +995,9 @@
       c.beginPath();
       c.ellipse(o.x, o.y, o.rx, o.ry, 0, 0, 7);
       c.fill();
-      c.strokeStyle = "rgba(255,179,71,.5)";
-      c.lineWidth = 2;
-      c.shadowColor = "#ffb347";
+      c.strokeStyle = xArc() ? "rgba(255,255,255,.85)" : "rgba(255,179,71,.5)";
+      c.lineWidth = xArc() ? 4 : 2;
+      c.shadowColor = xArc() ? "#dff2ff" : "#ffb347";
       c.shadowBlur = 8;
       c.beginPath();
       c.ellipse(o.x, o.y, o.rx, o.ry, 0, Math.PI, 0);

@@ -91,6 +91,10 @@
 .plti-orbite {
   background: radial-gradient(circle at 35% 30%, #8fd0ff, #2a63c8);
 }
+.plti-noel {
+  background: radial-gradient(circle at 35% 30%, #ff8a8a, #b8102a);
+  box-shadow: 0 0 8px rgba(255, 210, 120, 0.6);
+}
 .pltabs button.lk .plti {
   display: none;
 }

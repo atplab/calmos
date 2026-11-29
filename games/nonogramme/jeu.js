@@ -2148,8 +2148,31 @@
   }
   window.nnLv = lvP;
   window.nnSolves = solves;
+  /* Niveaux de fêtes (mode Noël) : 20 images de Noël, lv = 1e9 + n */
+  const NXM = [
+  ["Étoile","ffd24a,ff9a2a",`....aa..../....aa..../...abba.../aaaabbaaaa/.aaabbaaa./..aabaaa../..aaaaaa../.aaa..aaa./.aa....aa./a........a`],
+  ["Boule de Noël","e8323e,ffd24a,ffffff",`....bb..../....b...../...aaaa.../..aaaaaa../.aacaaaaa./.acaaaaaa./.bbbbbbbb./.aaaaaaaa./..aaaaaa../...aaaa...`],
+  ["Cadeau","3ddc84,ffd24a",`..bb..bb../...bbbb.../bbbbbbbbbb/aaaabbaaaa/aaaabbaaaa/bbbbbbbbbb/aaaabbaaaa/aaaabbaaaa/aaaabbaaaa/aaaabbaaaa`],
+  ["Clochette","ffc93c,e8323e,8a5a3a,fff2b0",`..bb..bb../...bbbb.../....aa..../...daaa.../...daaa.../..adaaaa../..aaaaaa../.aaaaaaaa./aaaaaaaaaa/....cc....`],
+  ["Bonbon","ff8ad8,e8323e,ffffff",`........../a........a/aa..bbb.aa/aaabcbcbaa/aaabcbcbaa/aaabcbcbaa/aaabcbcbaa/aa..bbb.aa/a........a/..........`],
+  ["Chaussette","e8323e,ffffff",`...bbbbb../...bbbbb../...aaaaa../...aaaaa../...aaaaa../..aaaaaa../.aaaaaaa../aaaaaaaa../aaaaaaa.../.aaaa.....`],
+  ["Bonnet de Noël","e8323e,ffffff",`.......bb./......abb./.....aa.../....aaa.../...aaaa.../..aaaaaa../.aaaaaaaa./aaaaaaaaaa/bbbbbbbbbb/bbbbbbbbbb`],
+  ["Mitaine","e8323e,ffffff",`..aaaa..../.aaaaaa.../.aaaaaa.aa/.aaaaaaaaa/.aaaaaaaa./.aaaaaaa../.aaaaaa.../.bbbbbb.../.bbbbbb.../..........`],
+  ["Houx","3aa05a,e8323e",`aa......aa/aaa....aaa/aaaa..aaaa/.aaaaaaaa./..aaaaaa../...bbbb.../..bb..bb../..bb..bb../...bbbb.../..........`],
+  ["Flocon","8fd0ff",`....a...../..a.a.a.../...aaa..../aa.aaa.aa./.aaaaaaa../aa.aaa.aa./...aaa..../..a.a.a.../....a...../..........`],
+  ["Bougie","e8323e,ffd24a,ff8a2a,3aa05a",`....b...../...bcb..../...bcb..../....b...../...aaa..../...aaa..../...aaa..../...aaa..../.ddaaadd../dddddddddd`],
+  ["Couronne","3aa05a,e8323e,ffd24a",`...abaa.../..aaaaba../.baa...aa./aa......ab/ac......aa/ab......ab/aa....a.ba/.aa.bb.aa./..aabbaa../...b..b...`],
+  ["Sapin","3aa05a,ffd24a,8a5a3a,e8323e",`....b...../...aaa..../..aadaa.../...aaa..../..aaaaa.../.aadaaaa../..aaaada../.aaaaaaaa./aadaaaadaa/....cc....`],
+  ["Biscuit","c8803a,ffffff",`...aaaa.../..aaaaaa../..abaaba../..aaaaaa../aaaabbaaaa/aaaaaaaaaa/...abba.../...aaaa.../..aa..aa../.aaa..aaa.`],
+  ["Bonhomme de neige","ffffff,2a2f4a,ff8a2a,e8323e",`...bbbb.../..bbbbbb../...abab.../...aaca.../..dddddd../.aaaadaaa./.aaaabaaa./.aaaaaaaa./.aaaabaaa./..aaaaaa..`],
+  ["Chocolat chaud","ffffff,7a4a26,ffb0c8,b8c4d8",`..d..d..../...d..d.../..d..d..../.cbbbbbc../.aaaaaaaaa/.aaaaaaa.a/.aaaaaaa.a/.aaaaaaaa./..aaaaa.../.bbbbbbb..`],
+  ["Bûche de Noël","a8682e,6a3a16,3aa05a,e8323e",`........../..cdc...../..aaaaaaa./.aaaaaaaab/aaaaaaaabb/aaaaaaaabb/.aaaaaaaab/..aaaaaaa./........../..........`],
+  ["Père Noël","e8323e,ffffff,ffd0b0,2a2f4a",`.....aaaa.../....aaaaaab./...aaaaaa.bb/..aaaaaaa.../.bbbbbbbbbb./.bbbbbbbbbb./..cdccccdc../..cccccccc../.bbbcaacbbb./.bbbbbbbbbb./..bbbbbbbb../....bbbb....`],
+  ["Renne","a8682e,6a3a16,e8323e,2a2f4a",`.b.b....b.b./.bbb....bbb./..b......b../..bb....bb../...aaaaaa.../..aaaaaaaa../..adaaaada../..aaaaaaaa../...aaaaaa.../....aaaa..../....acca..../.....cc.....`],
+  ["Traîneau","e8323e,ffd24a,3aa05a",`............/....cc....../...cbcc...../...cbcc...../a..cbcc....a/aa.aaaaaaaac/aabaaaaaaab./.aabbbbbaa../..aaaaaaa.../.b...b...b../bbbbbbbbbbbb/.........ab.`],
+  ];
   window.pNono = function (e) {
-    const P = lvP(lvD("nono")),
+    const P = lv >= 1e9 && lv < 1e9 + NXM.length ? LC["x" + lv] || (LC["x" + lv] = parse(NXM[lv - 1e9])) : lvP(lvD("nono")),
       { W, H, pal } = P,
       N = W * H,
       S = P.g,

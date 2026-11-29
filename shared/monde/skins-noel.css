@@ -1,0 +1,405 @@
+/* Skins de Noël (body.xs-<jeu>) : Solitaire, HoHo, Carcaché, zone calme */
+body:is(.xs-solitaire, .xs-hoho, .xs-carcache) .xsk .rc-ic {
+  font-size: 26px;
+}
+/* --- Solitaire --- */
+body.xs-solitaire .scd .pkb {
+  background:
+    radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.5) 0 1.2px, transparent 2px) 0 0 / 9px 9px,
+    linear-gradient(170deg, #d6343e, #a81e2a 55%, #7a1420);
+  border-color: #fff6e6;
+}
+body.xs-solitaire .scd .pkb::before {
+  border-color: rgba(255, 210, 74, 0.7);
+}
+body.xs-solitaire .scd .pkb::after {
+  content: "🎄";
+  opacity: 1;
+}
+body.xs-solitaire:has(.sog) #app,
+body.xs-solitaire .pt-solitaire {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.18) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.12) 0 1.5px, transparent 2.5px);
+  background-size:
+    46px 46px,
+    34px 34px;
+}
+body.xs-solitaire:has(.sog) {
+  background: linear-gradient(180deg, #0a2418, #16402a 60%, #3a1018) fixed !important;
+}
+body.xs-solitaire .sog .top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #ff4d4d 0 3px, transparent 3.5px) 0 0 / 60px 10px,
+    radial-gradient(circle, #ffd24a 0 3px, transparent 3.5px) 15px 0 / 60px 10px,
+    radial-gradient(circle, #3ddc84 0 3px, transparent 3.5px) 30px 0 / 60px 10px,
+    radial-gradient(circle, #5ab8ff 0 3px, transparent 3.5px) 45px 0 / 60px 10px;
+  filter: drop-shadow(0 0 4px rgba(255, 230, 140, 0.8));
+}
+/* --- HoHo --- */
+body.xs-hoho .ucard.uback {
+  background:
+    radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.45) 0 1.2px, transparent 2px) 0 0 / 8px 8px,
+    linear-gradient(160deg, #d6343e, #8a1420);
+}
+body.xs-hoho .ucard.uback .ubk {
+  border-color: rgba(255, 210, 74, 0.8);
+}
+body.xs-hoho .ucard.uback .ubk svg {
+  display: none;
+}
+body.xs-hoho .ucard.uback .ubk::after {
+  content: "🎄";
+  font-size: calc(var(--w) * 0.42);
+}
+body.xs-hoho .ucard:not(.uback)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.35) 0 1px, transparent 1.6px) 0 0 / 10px 10px;
+}
+body.xs-hoho .u-g {
+  --uc: #2f9a4a;
+}
+body.xs-hoho .u-r {
+  --uc: #d6343e;
+}
+body.xs-hoho .unbk i {
+  background: #c8202a;
+}
+body.xs-hoho .pt-hoho,
+body.xs-carcache .pt-carcache {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cpath d='M30 10l12 20H18z' fill='%232f9a4a' fill-opacity='.35'/%3E%3Ccircle cx='80' cy='70' r='6' fill='%23e8323e' fill-opacity='.35'/%3E%3Cg fill='%23fff' fill-opacity='.25'%3E%3Ccircle cx='15' cy='80' r='2.5'/%3E%3Ccircle cx='95' cy='20' r='2'/%3E%3Ccircle cx='60' cy='40' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* --- Carcaché --- */
+body.xs-carcache .ccb2 {
+  background:
+    radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.45) 0 1.2px, transparent 2px) 0 0 / 9px 9px,
+    linear-gradient(160deg, #d6343e, #8a1420);
+  border-color: rgba(255, 210, 74, 0.8);
+}
+body.xs-carcache .ccb2::after {
+  background: none;
+  content: "🎄";
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--cw) * 0.38);
+  opacity: 1;
+}
+body.xs-carcache .vzfelt {
+  background: radial-gradient(ellipse at 50% 40%, #2f8a52, #14502e 70%) !important;
+  box-shadow:
+    0 0 0 7px #c8202a,
+    0 0 0 11px #ffd24a,
+    inset 0 0 60px rgba(0, 0, 0, 0.4) !important;
+}
+body.xs-carcache .ccbg span {
+  border: 0;
+  background: rgba(255, 255, 255, 0.85);
+  width: 6px !important;
+  height: 6px !important;
+  animation-name: xsnow;
+}
+@keyframes xsnow {
+  from {
+    transform: translate(0, -110vh);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(18px, 0);
+    opacity: 0;
+  }
+}
+/* --- Zone calme (décor de Noël seulement) --- */
+body.xs-medit .pt-medit {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.22) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.16) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 80% 20%, rgba(255, 210, 74, 0.25) 0 22px, transparent 23px);
+  background-size:
+    40px 40px,
+    30px 30px,
+    auto;
+}
+body.xs-medit .znvw::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.8) 0 1.4px, transparent 2px) 0 0 / 60px 60px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.6px) 25px 30px / 45px 45px;
+  animation: xsnowbg 14s linear infinite;
+}
+@keyframes xsnowbg {
+  to {
+    background-position:
+      20px 600px,
+      45px 630px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.xs-medit .znvw::after {
+    animation: none;
+  }
+}
+/* --- Fond animé des skins de Noël --- */
+#xfx {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  display: none;
+  background: linear-gradient(180deg, #071a12 0%, #0e3322 50%, #2a0c14 100%);
+}
+body[data-scsk="x"]:has(.pg-scrabble) #xfx,
+body[data-chsk="x"]:has(.chbw) #xfx,
+body.xs-solitaire:has(.sog) #xfx,
+body.xs-hoho:has(.ung) #xfx,
+body.xs-carcache:has(.ccg) #xfx,
+body.xs-bi:has(.biw) #xfx,
+body.xs-ah:has(.ahw) #xfx {
+  display: block;
+}
+body[data-scsk="x"]:has(.pg-scrabble),
+body[data-chsk="x"]:has(.chbw),
+body.xs-solitaire:has(.sog),
+body.xs-hoho:has(.ung),
+body.xs-carcache:has(.ccg),
+body.xs-bi:has(.biw),
+body.xs-ah:has(.ahw) {
+  background: #071a12 !important;
+}
+body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat),
+body[data-chsk="x"]:has(.chbw) :is(#tint, #pat),
+body.xs-solitaire:has(.sog) :is(#tint, #pat),
+body.xs-hoho:has(.ung) :is(#tint, #pat),
+body.xs-carcache:has(.ccg) :is(#tint, #pat),
+body.xs-bi:has(.biw) :is(#tint, #pat),
+body.xs-ah:has(.ahw) :is(#tint, #pat) {
+  display: none !important;
+}
+#xfx .gl {
+  position: absolute;
+  left: 50%;
+  top: -20%;
+  width: 120vmax;
+  height: 70vmax;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(255, 220, 140, 0.16), transparent);
+}
+#xfx .bk {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, transparent), transparent 70%);
+  filter: blur(6px);
+  animation: xBk var(--d) ease-in-out infinite;
+  animation-delay: var(--l);
+}
+@keyframes xBk {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
+}
+#xfx .sn {
+  position: absolute;
+  top: -10px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.85;
+  animation: xSn var(--d) linear infinite;
+  animation-delay: var(--l);
+}
+@keyframes xSn {
+  to {
+    transform: translate(var(--x), 105vh);
+  }
+}
+#xfx .lt {
+  position: absolute;
+  top: 4px;
+  width: 7px;
+  height: 10px;
+  margin-left: -3.5px;
+  border-radius: 50% 50% 45% 45%;
+  background: var(--c);
+  box-shadow: 0 0 10px 2px var(--c);
+  animation: xLt 1.6s ease-in-out infinite;
+  animation-delay: var(--l);
+}
+#xfx .lt:nth-child(odd) {
+  top: 10px;
+}
+@keyframes xLt {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+#xfx .tr {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 16vh;
+}
+@media (prefers-reduced-motion: reduce) {
+  #xfx * {
+    animation: none !important;
+  }
+}
+/* --- Mot du jour (décor de Noël seulement) --- */
+body.xs-wordle .pg-wordle {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.18) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.12) 0 1.5px, transparent 2.5px);
+  background-size:
+    40px 40px,
+    30px 30px;
+}
+body.xs-wordle .pg-wordle::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 4px;
+  height: 10px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #ff4d4d 0 3px, transparent 3.5px) 0 0 / 48px 10px,
+    radial-gradient(circle, #ffd24a 0 3px, transparent 3.5px) 12px 0 / 48px 10px,
+    radial-gradient(circle, #3ddc84 0 3px, transparent 3.5px) 24px 0 / 48px 10px,
+    radial-gradient(circle, #5ab8ff 0 3px, transparent 3.5px) 36px 0 / 48px 10px;
+  filter: drop-shadow(0 0 4px rgba(255, 230, 140, 0.8));
+}
+body.xs-wordle .t.ok {
+  --c: #2f9a4a;
+}
+body.xs-wordle .t.pr {
+  --c: #e8b830;
+}
+body.xs-wordle .t.no {
+  --c: #6a2a34;
+}
+body.xs-wordle .t.ok::after {
+  content: "❄";
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: calc(var(--z) * 0.2);
+  opacity: 0.7;
+}
+body.xs-wordle .wk button {
+  background: rgba(200, 40, 50, 0.28);
+}
+/* Variantes du fond de Noël, une par jeu */
+#xfx[data-g="scr"] {
+  background: linear-gradient(180deg, #2a140a 0%, #5a2a14 55%, #1a3a22 100%);
+}
+#xfx[data-g="scr"] .gl {
+  background: radial-gradient(closest-side, rgba(255, 190, 110, 0.22), transparent);
+}
+#xfx[data-g="scr"] .tr .t {
+  fill: #2a1208;
+}
+#xfx[data-g="ch"] {
+  background: linear-gradient(180deg, #061230 0%, #0e2a4a 55%, #0a2418 100%);
+}
+#xfx[data-g="ch"] .gl {
+  left: 78%;
+  top: -12%;
+  width: 70vmax;
+  height: 70vmax;
+  background: radial-gradient(closest-side, rgba(220, 235, 255, 0.24), transparent);
+}
+#xfx[data-g="dm"] {
+  background: linear-gradient(180deg, #1a0a30 0%, #2a1450 40%, #0e3a3a 75%, #0a2418 100%);
+}
+#xfx[data-g="dm"] .gl {
+  top: 6%;
+  height: 40vmax;
+  background: radial-gradient(closest-side, rgba(120, 255, 190, 0.18), transparent);
+}
+#xfx[data-g="sol"] {
+  background: linear-gradient(180deg, #3a0810 0%, #6a1420 55%, #1a3a22 100%);
+}
+#xfx[data-g="sol"] .tr .t {
+  fill: #2a0610;
+}
+#xfx[data-g="hoho"] {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 18px, rgba(232, 50, 62, 0.06) 18px 36px),
+    linear-gradient(180deg, #0a2a18 0%, #16502e 60%, #0a2418 100%);
+}
+#xfx[data-g="cc"] {
+  background: linear-gradient(180deg, #062a30 0%, #0e4a50 55%, #0a2418 100%);
+}
+#xfx[data-g="cc"] .gl {
+  background: radial-gradient(closest-side, rgba(160, 240, 255, 0.2), transparent);
+}
+#xfx[data-g="bi"] {
+  background: linear-gradient(180deg, #1a0c06 0%, #3a1a0a 55%, #0a2418 100%);
+}
+#xfx[data-g="bi"] .gl {
+  top: auto;
+  bottom: -30%;
+  background: radial-gradient(closest-side, rgba(255, 140, 60, 0.28), transparent);
+}
+#xfx[data-g="ah"] {
+  background: linear-gradient(180deg, #0a1a3a 0%, #2a5a8a 60%, #d8ecff 100%);
+}
+#xfx[data-g="ah"] .tr .t {
+  fill: #0e2a4a;
+}
+#xfx[data-g="ah"] .sn {
+  background: #eaf6ff;
+}
+/* Solitaire : fond de Noël plus calme et relaxant */
+#xfx[data-g="sol"] {
+  background: linear-gradient(180deg, #0c1a2a 0%, #14303a 55%, #18302a 100%);
+}
+#xfx[data-g="sol"] .gl {
+  background: radial-gradient(closest-side, rgba(200, 225, 255, 0.12), transparent);
+}
+#xfx[data-g="sol"] .bk {
+  opacity: 0.25;
+  animation-duration: calc(var(--d) * 2.2);
+}
+#xfx[data-g="sol"] .lt {
+  animation-duration: 5s;
+  opacity: 0.55;
+  box-shadow: 0 0 6px 1px var(--c);
+}
+#xfx[data-g="sol"] .sn {
+  opacity: 0.6;
+  animation-duration: calc(var(--d) * 1.8);
+}
+body.xs-solitaire:has(.sog) {
+  background: #0c1a2a !important;
+}

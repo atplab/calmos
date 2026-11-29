@@ -69,8 +69,25 @@ const BISK = {
     butt: "#c8962a",
     ring: "#ffd86a",
   },
+  /* Table de Noël : imposée en mode Noël, achetable 500 bulles pour la garder à vie */
+  noel: {
+    n: "Noël",
+    p: 450,
+    xm: 1,
+    r: ["#0e3a22", "#1a5a34", "#0a2a18"],
+    tr: "#ffd24a",
+    cu: "#14502e",
+    f: ["#c8303a", "#7a1420"],
+    dm: "#ffd24a",
+    pk: "#2a1a0a",
+    gold: 0,
+    cue: ["#ffffff", "#e8505a", "#a8202a"],
+    butt: "#2f8a52",
+    ring: "#ffd24a",
+  },
 };
-const biSk = () => BISK[st.get("bi:skin", "std")] || BISK.std;
+const biSk = () =>
+  (xOnS() ? BISK.noel : BISK[st.get("bi:skin", "std")]) || BISK.std;
 function biSegs() {
   const { W, H, cg, sg } = BI;
   return [
@@ -818,6 +835,54 @@ function biDraw() {
       c.arc(p[0], p[1], p[2] + 7, 0, 7);
       c.stroke();
     }
+  }
+  if (K.xm) {
+    /* guirlande lumineuse sur les bandes et houx aux coins */
+    const XL = ["#ff4d4d", "#ffd24a", "#3ddc84", "#5ab8ff", "#ff8ad8"];
+    let q = 0;
+    for (let y = 125; y < BI.H; y += 250)
+      [-44, BI.W + 44].forEach((x) => {
+        c.fillStyle = XL[q++ % 5];
+        c.shadowColor = c.fillStyle;
+        c.shadowBlur = 14;
+        c.beginPath();
+        c.ellipse(x, y, 7, 10, 0, 0, 7);
+        c.fill();
+      });
+    for (let x = 125; x < BI.W; x += 250)
+      [-44, BI.H + 44].forEach((y) => {
+        c.fillStyle = XL[q++ % 5];
+        c.shadowColor = c.fillStyle;
+        c.shadowBlur = 14;
+        c.beginPath();
+        c.ellipse(x, y, 10, 7, 0, 0, 7);
+        c.fill();
+      });
+    c.shadowBlur = 0;
+    [
+      [-30, -30, 1],
+      [BI.W + 30, -30, -1],
+      [-30, BI.H + 30, 1],
+      [BI.W + 30, BI.H + 30, -1],
+    ].forEach(([x, y, f]) => {
+      c.fillStyle = "#2f9a4a";
+      c.beginPath();
+      c.ellipse(x + 22 * f, y, 26, 11, 0.5 * f, 0, 7);
+      c.fill();
+      c.beginPath();
+      c.ellipse(x, y + 22, 11, 26, 0.5 * f, 0, 7);
+      c.fill();
+      c.fillStyle = "#e8323e";
+      [
+        [0, 0],
+        [9, 6],
+        [-4, 9],
+      ].forEach(([a, b]) => {
+        c.beginPath();
+        c.arc(x + a * f, y + b, 7, 0, 7);
+        c.fill();
+      });
+    });
   }
   const B = BG.b,
     R = BI.R,

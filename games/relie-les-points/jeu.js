@@ -87,8 +87,13 @@ function flGen0(e, t) {
   const i = o.S.map((e) => (a() < 0.5 ? e.slice().reverse() : e));
   return { n: t, S: i, F: i.map((e) => [e[0], e[e.length - 1]]) };
 }
+/* Niveaux de fêtes (mode Noël) : 20 grilles, chaque paire est une décoration de Noël */
+const FLXS = [5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 9, 9, 9, 9];
+const FLXC = ["#e8403a", "#3ab84a", "#ffd24a", "#5ab8ff", "#ff8ad8", "#ffffff", "#ff9a3c", "#a06cff", "#9fe0a0", "#c9874a", "#7fe8ff", "#ff6a8a"];
+const FLXI = ["🎄", "🎁", "⭐", "❄", "🍬", "⛄", "🔔", "🧦", "🦌", "🍪", "🕯", "🎅"];
 function pFlow(e) {
-  const t = flGen(lvD("flow")),
+  const XF = lv >= 1e9 && lv < 1e9 + FLXS.length,
+    t = XF ? flGen0(5e3 + lv - 1e9, FLXS[lv - 1e9]) : flGen(lvD("flow")),
     a = t.n,
     s = t.F.length,
     n = a * a,
@@ -108,13 +113,13 @@ function pFlow(e) {
       const e = Array(n).fill(-1);
       return (r.forEach((t, a) => t.forEach((t) => (e[t] = a))), e);
     },
-    p = (e) => FLC[e % FLC.length],
+    p = (e) => (XF ? FLXC : FLC)[e % FLC.length],
     m = (e) => (e % a) + 0.5,
     b = (e) => 0.5 + ((e / a) | 0);
   let g = "";
   for (let e = 1; e < a; e++) g += `M${e} 0V${a}M0 ${e}H${a}`;
   frame(
-    `<div class="fls" id="fls"></div><div class="flw"><svg class="flv" id="flv" viewBox="-.06 -.06 ${a + 0.12} ${a + 0.12}">\n  <g>${[...Array(n).keys()].map((e) => `<rect class="flc" id="fc${e}" x="${(e % a) + 0.04}" y="${0.04 + ((e / a) | 0)}" width=".92" height=".92" rx=".1" style="--d:${35 * ((e % a) + ((e / a) | 0))}ms"/>`).join("")}</g>\n  <path class="flg" d="M0 0H${a}V${a}H0Z${g}"/>\n  <circle class="flcur" id="flcur" r=".62" cx="-5" cy="-5"/>\n  <g>${t.F.map((e, t) => `<polyline class="flp" id="fp${t}" stroke="${p(t)}" points=""/>`).join("")}</g>\n  <g>${t.F.map(([e, t], a) => [e, t].map((e) => `<circle class="fld" data-c="${a}" fill="${p(a)}" cx="${m(e)}" cy="${b(e)}" r=".34"/>`).join("")).join("")}</g>\n </svg></div>`,
+    `<div class="fls" id="fls"></div><div class="flw${XF ? " flxm" : ""}"><svg class="flv" id="flv" viewBox="-.06 -.06 ${a + 0.12} ${a + 0.12}">\n  <g>${[...Array(n).keys()].map((e) => `<rect class="flc" id="fc${e}" x="${(e % a) + 0.04}" y="${0.04 + ((e / a) | 0)}" width=".92" height=".92" rx=".1" style="--d:${35 * ((e % a) + ((e / a) | 0))}ms"/>`).join("")}</g>\n  <path class="flg" d="M0 0H${a}V${a}H0Z${g}"/>\n  <circle class="flcur" id="flcur" r=".62" cx="-5" cy="-5"/>\n  <g>${t.F.map((e, t) => `<polyline class="flp" id="fp${t}" stroke="${p(t)}" points=""/>`).join("")}</g>\n  <g>${t.F.map(([e, t], a) => [e, t].map((e) => `<circle class="fld" data-c="${a}" fill="${p(a)}" cx="${m(e)}" cy="${b(e)}" r=".34"/>`).join("")).join("")}</g>${XF ? `<g class="flxi">${t.F.map(([e, t], a) => [e, t].map((e) => `<text x="${m(e)}" y="${b(e)}">${FLXI[a % FLXI.length]}</text>`).join("")).join("")}</g>` : ""}\n </svg></div>`,
     1,
   );
   const E = $("#flv"),

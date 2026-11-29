@@ -366,6 +366,8 @@
   window.dmPc = dmPc;
   /* ---------- écrans ---------- */
   function dmHub() {
+    CH.sk = chSkin().cur;
+    chTheme();
     dmInstall();
     cur = "draughts";
     nv("games");

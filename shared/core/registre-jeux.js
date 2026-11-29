@@ -127,7 +127,6 @@ const G = [
     ic: "▦",
     a: "#5aa8ff",
     b: "#2a3a8a",
-    nox: 1,
     t: "Place des pièces et vide lignes et colonnes",
     s: "Glisse les pièces dans la grille de 8 × 8. Une ligne ou une colonne pleine disparaît. Trois pièces arrivent à la fois : elles rentrent toujours, mais il faut bien les placer. Atteins le score de l’objectif.",
     w: "La grille scintille de toutes ses couleurs.",

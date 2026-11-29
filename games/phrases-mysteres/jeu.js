@@ -50,6 +50,16 @@ const MYS = [
   "Ce soir, on trinque à la tendresse, à la santé de ceux qu’on aime, et aux jours calmes qui viennent.",
   "Les feux d’artifice fleurissent dans le ciel d’hiver, puis le silence revient, doux comme une couverture de neige.",
   "Que cette année nouvelle t’apporte du repos, de la joie, des matins lents et mille raisons de sourire.",
+  "Le lutin range les jouets dans la hotte, et la lune veille sur l’atelier endormi.",
+  "Une bonne odeur de pain d’épices sort du four, et toute la maison sourit en silence.",
+  "Les rennes attendent sous les étoiles, le traîneau brille, le grand voyage peut commencer.",
+  "Dehors la neige tombe doucement, dedans les bougies dansent près de la fenêtre.",
+  "Sur le marché de Noël, les lumières se balancent et le chocolat chaud réchauffe les mains.",
+  "Le bonhomme de neige porte une écharpe rouge et regarde les enfants patiner sur le lac.",
+  "On accroche la dernière boule au sapin, puis on éteint la lampe pour voir la guirlande briller.",
+  "Une lettre au père Noël attend sur la table, à côté d’un verre de lait et de trois biscuits.",
+  "Les cloches sonnent au loin, et le village tout blanc s’endort sous un ciel plein d’étoiles.",
+  "Au matin, des traces de pas dans la neige mènent jusqu’au sapin couvert de cadeaux.",
 ];
 function pPhrase(e) {
   const t = LVX(MYS, "phrase", phGen).split(" "),
@@ -59,7 +69,7 @@ function pPhrase(e) {
     o = Math.min(
       [
         4, 4, 5, 6, 7, 8, 9, 12, 6, 7, 8, 8, 8, 7, 9, 9, 9, 10, 10, 11, 8, 9, 9, 10, 10, 10, 11, 11, 11, 12,
-        12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 5, 6, 7, 6, 8, 7, 9, 8, 10, 8,
+        12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 5, 6, 7, 6, 8, 7, 9, 8, 10, 8, 8, 9, 9, 10, 9, 10, 11, 10, 11, 12,
       ][lv >= 1e9 ? lvD("phrase") : -1] ?? Math.min(14, 4 + (lv >> 2)),
       n.length,
     ),

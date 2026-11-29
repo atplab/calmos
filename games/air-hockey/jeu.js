@@ -45,6 +45,14 @@ function ahMark(e, t) {
     st.set("soc:me", a),
     "function" == typeof socLater && socLater());
 }
+/* Table de Noël : imposée en mode Noël, achetable 450 bulles pour la garder à vie */
+const ahXm = () => (xOnS()) || ("noel" === st.get("ah:skin", "") && st.get("ah:own", []).includes("noel"));
+function ahSkSec() {
+  const own = st.get("ah:own", []).includes("noel"),
+    on = "noel" === st.get("ah:skin", ""),
+    x = xOnS();
+  return `<section class="rc ahsk" data-g="🎄"><div class="rc-ic">🎄</div><div class="rc-t"><small>Table</small><b>Table de Noël</b><span>${x ? "Active en mode Noël" + (own ? "" : " · achète-la pour la garder toute l’année") : own ? (on ? "Utilisée" : "Achetée") : "Guirlandes, houx et sucre d’orge"}</span></div>${x && own ? "" : `<button class="rc-go" data-a="ahSk">${own ? (on ? "Retirer" : "Utiliser") : "450 🫧"}</button>`}</section>`;
+}
 function ahHub() {
   (ahActs(), ahStop(), (cur = "airhockey"), nv("games"), theme("airhockey"));
   const e = st.get("ah:d", []),
@@ -84,7 +92,7 @@ function ahHub() {
     })
     .join(
       "",
-    )}</div></div></div></div></section>\n <section class="rc" data-g="⇅"><div class="rc-ic">👥</div><div class="rc-t"><small>Sur cet écran</small><b>À deux</b><span>Posez le téléphone à plat entre vous</span></div><button class="rc-go" data-a="ahLoc">Jouer${c}</button></section>\n <div class="dd pt-airhockey${AH.onOpen ? " open" : ""}" id="ahdd2"><button class="dd-h" data-a="ahOnT" aria-expanded="${!!AH.onOpen}" aria-controls="ahonl"><span><b>En ligne avec un ami</b><small>${n.length ? n.length + " invitation" + (n.length > 1 ? "s" : "") : "Invite un ami à jouer"}</small></span>${d}</button><div class="dd-l" id="ahonl"><div class="dd-i soc-i">${o}</div></div></div>\n </div>`),
+    )}</div></div></div></div></section>\n <section class="rc" data-g="⇅"><div class="rc-ic">👥</div><div class="rc-t"><small>Sur cet écran</small><b>À deux</b><span>Posez le téléphone à plat entre vous</span></div><button class="rc-go" data-a="ahLoc">Jouer${c}</button></section>\n <div class="dd pt-airhockey${AH.onOpen ? " open" : ""}" id="ahdd2"><button class="dd-h" data-a="ahOnT" aria-expanded="${!!AH.onOpen}" aria-controls="ahonl"><span><b>En ligne avec un ami</b><small>${n.length ? n.length + " invitation" + (n.length > 1 ? "s" : "") : "Invite un ami à jouer"}</small></span>${d}</button><div class="dd-l" id="ahonl"><div class="dd-i soc-i">${o}</div></div></div>\n ${ahSkSec()}</div>`),
     window.scrollTo(0, 0));
 }
 function ahMod(e) {
@@ -496,6 +504,47 @@ function ahGuest(e) {
     s - AH.hpT > 6e3 && "end" !== t.st && ahLost(),
     "end" !== t.st || AH.ended || ((AH.ended = !0), setTimeout(() => ahEnd(t.s[1] > t.s[0]), 500)));
 }
+/* Décor de Noël de la table : flocon au centre, houx aux coins, petites boules */
+function ahXDeco(e) {
+  e.save();
+  e.strokeStyle = "rgba(120,190,240,.55)";
+  e.lineWidth = 0.006;
+  for (let k = 0; k < 6; k++) {
+    const a = (k * Math.PI) / 3,
+      c = Math.cos(a),
+      s = Math.sin(a);
+    (e.beginPath(), e.moveTo(0.5, 0.85), e.lineTo(0.5 + 0.11 * c, 0.85 + 0.11 * s), e.stroke());
+    (e.beginPath(),
+      e.moveTo(0.5 + 0.07 * c, 0.85 + 0.07 * s),
+      e.lineTo(0.5 + 0.07 * c + 0.025 * Math.cos(a + 0.8), 0.85 + 0.07 * s + 0.025 * Math.sin(a + 0.8)),
+      e.moveTo(0.5 + 0.07 * c, 0.85 + 0.07 * s),
+      e.lineTo(0.5 + 0.07 * c + 0.025 * Math.cos(a - 0.8), 0.85 + 0.07 * s + 0.025 * Math.sin(a - 0.8)),
+      e.stroke());
+  }
+  [
+    [0.06, 0.06, 1, 1],
+    [0.94, 0.06, -1, 1],
+    [0.06, 1.64, 1, -1],
+    [0.94, 1.64, -1, -1],
+  ].forEach(([x, y, f, g]) => {
+    e.fillStyle = "#2f9a4a";
+    (e.beginPath(), e.ellipse(x + 0.035 * f, y, 0.04, 0.016, 0.5 * f * g, 0, 7), e.fill());
+    (e.beginPath(), e.ellipse(x, y + 0.035 * g, 0.016, 0.04, 0.5 * f * g, 0, 7), e.fill());
+    e.fillStyle = "#e8323e";
+    [
+      [0, 0],
+      [0.013, 0.009],
+      [-0.006, 0.014],
+    ].forEach(([a, b]) => (e.beginPath(), e.arc(x + a * f, y + b * g, 0.011, 0, 7), e.fill()));
+  });
+  const C = ["#ff4d4d", "#ffd24a", "#3ddc84", "#5ab8ff", "#ff8ad8"];
+  for (let k = 0; k < 8; k++)
+    [0.03, 0.97].forEach((x, j) => {
+      e.fillStyle = C[(k + j * 2) % 5];
+      (e.beginPath(), e.arc(x, 0.25 + k * 0.17, 0.009, 0, 7), e.fill());
+    });
+  e.restore();
+}
 function ahDraw() {
   const e = AH.x,
     t = AH.S,
@@ -506,7 +555,8 @@ function ahDraw() {
   (e.setTransform(1, 0, 0, 1, 0, 0),
     e.clearRect(0, 0, s, n),
     e.setTransform(o ? -s : s, 0, 0, o ? -s : s, o ? s : 0, o ? n : 0));
-  const i = e.createLinearGradient(0, 0, 0, 1.7);
+  const i = e.createLinearGradient(0, 0, 0, 1.7),
+    XM = ahXm();
   (i.addColorStop(0, "#dff3ff"),
     i.addColorStop(0.5, "#f4fbff"),
     i.addColorStop(1, "#dff3ff"),
@@ -525,7 +575,7 @@ function ahDraw() {
     e.moveTo(0, 0.85),
     e.lineTo(1, 0.85),
     e.stroke(),
-    (e.strokeStyle = "rgba(60,110,200,.45)"),
+    (e.strokeStyle = XM ? "rgba(40,140,80,.6)" : "rgba(60,110,200,.45)"),
     e.beginPath(),
     e.arc(0.5, 0.85, 0.16, 0, 7),
     e.stroke(),
@@ -539,8 +589,9 @@ function ahDraw() {
       t.fl > 0 &&
       ((e.fillStyle = `rgba(${t.fls ? "255,210,90" : "120,170,255"},${0.35 * t.fl})`),
       e.fillRect(0, t.fls ? 0 : 0.85, 1, 0.85)),
+    XM && ahXDeco(e),
     (e.lineWidth = 0.03),
-    (e.strokeStyle = "#2c3e66"),
+    (e.strokeStyle = XM ? "#c8202a" : "#2c3e66"),
     (e.lineCap = "round"),
     e.beginPath(),
     e.moveTo(0, 0),
@@ -617,7 +668,7 @@ function ahDraw() {
         e.stroke());
     }
   }
-  (r(t.b, "#7fb0ff", "#2f5fc4"), r(t.a, "#ff8a8f", "#c9323d"));
+  (XM ? r(t.b, "#8fe0a8", "#1f8a4a") : r(t.b, "#7fb0ff", "#2f5fc4"), r(t.a, "#ff8a8f", "#c9323d"));
   const l = t.p;
   ((e.fillStyle = "rgba(0,0,0,.18)"),
     e.beginPath(),
@@ -844,6 +895,15 @@ function ahActs() {
   ahAO ||
     ((ahAO = !0),
     Object.assign(act, {
+      ahSk: () => {
+        const own = st.get("ah:own", []).includes("noel");
+        if (!own) {
+          if (!UNL() && fl < 450) return gToast("Il te faut 450 🫧 pour la table de Noël.");
+          if (!spend(450)) return;
+          (st.set("ah:own", [...st.get("ah:own", []), "noel"]), st.set("ah:skin", "noel"), sfx(880, 0.3));
+        } else st.set("ah:skin", "noel" === st.get("ah:skin", "") ? "" : "noel");
+        ahHub();
+      },
       ahBk: () => {
         (ahStop(), (AH.mode = ""), (AH.code = ""), (AH.S = null), ahHub());
       },

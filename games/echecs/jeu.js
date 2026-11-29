@@ -1,6 +1,8 @@
 // Échecs : salon, partie, horloge et glisser des pièces via Input (chHub…chDragInit)
 function chHub() {
-  (chInstall(),
+  ((CH.sk = chSkin().cur),
+  chTheme(),
+  chInstall(),
     (cur = "chess"),
     nv("games"),
     theme("chess"),

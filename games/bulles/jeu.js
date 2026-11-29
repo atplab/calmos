@@ -1,4 +1,5 @@
 (() => {
+  const st = xSt; // mode Noël : niveaux de fêtes séparés
   /* ===== Bulles de Zeni : Zeni nettoie la marée d'encre ===== */
   const ID = "bulles",
     NAME = "Protéger Zeni";
@@ -49,6 +50,21 @@
     ["#4a2a6a", "#10061c", "La fosse d’encre", "Plus on descend, plus l’encre est dense."],
     ["#7a2a4a", "#1a0610", "Le palais du Kraken", "La source de la marée est tout près."],
   ];
+  /* Mode Noël : chapitres et farceurs de Noël */
+  const CHPX = [
+    ["#1f6a46", "#082a1a", "La forêt de sapins", "Des boules de neige farceuses ont tout recouvert : Zeni part déblayer."],
+    ["#7a2030", "#2a0810", "L’atelier des jouets", "Les jouets se sont échappés de l’atelier."],
+    ["#2a5a8a", "#0a1a30", "Le lac gelé", "La glace craque sous les farceurs."],
+    ["#6a4a1a", "#1a1006", "Le village en pain d’épices", "Ça sent bon la cannelle… et les ennuis."],
+  ];
+  const NEWX = {
+    2: "Blocs de glace : tes bulles ne les traversent pas",
+    3: "Pingouins farceurs : ils te pourchassent",
+    4: "Houx : ne le touche pas",
+    5: "Boules à neige : elles lancent de la neige",
+    6: "Vent du nord : il t’emporte",
+    8: "Rennes fous : ils chargent !",
+  };
   const NEW = {
     2: "Rochers : tes bulles ne les traversent pas",
     3: "Poissons-globes : ils te pourchassent",
@@ -58,10 +74,11 @@
     8: "Anguilles : elles chargent !",
   };
   const intro = (n, f) => {
-    const ci = Math.floor((n - 1) / 5),
-      p = CHP[ci % 6],
-      nm = p[2] + (ci >= 6 ? " " + (1 + Math.floor(ci / 6)) : ""),
-      nw = n % 5 === 0 ? "Boss : le Kraken d’encre" : NEW[n];
+    const X = xArc() && S && S.mode === "s",
+      ci = Math.floor((n - 1) / 5),
+      p = X ? CHPX[ci % 4] : CHP[ci % 6],
+      nm = p[2] + (!X && ci >= 6 ? " " + (1 + Math.floor(ci / 6)) : ""),
+      nw = n % 5 === 0 ? (X ? "Boss : le bonhomme de neige géant" : "Boss : le Kraken d’encre") : (X ? NEWX : NEW)[n];
     return `<div class="zrot"><small>Chapitre ${ci + 1} · ${nm}</small><b>Niveau ${n}</b><span>${nw ? "⚠ " + nw : n % 5 === 1 ? p[3] : "Dissous toute l’encre"}</span>${f ? "<span>Fais glisser le joystick pour diriger Zeni</span>" : ""}</div>`;
   };
   let S = null,
@@ -117,7 +134,7 @@
       (a.textContent =
         S.mode === "r"
           ? "Rank · " + Math.floor(S.t / 60) + ":" + String(Math.floor(S.t % 60)).padStart(2, "0")
-          : "Niveau " + S.level);
+          : (xArc() && S.mode === "s" ? "Fêtes " : "Niveau ") + S.level);
     b && (b.textContent = String(S.score).padStart(6, "0"));
     c &&
       (c.innerHTML = [...Array(Math.max(3, S.lives)).keys()]
@@ -151,7 +168,7 @@
       tx: W / 2,
       ty: H * 0.6,
       mode: m === "r" ? "r" : "s",
-      level: m === "r" ? 1 : Math.max(1, st.get("bz:cur", 1)),
+      level: m === "r" ? 1 : Math.min(xArc() && m === "s" ? 20 : 1e9, Math.max(1, st.get("bz:cur", 1))),
       E: [],
       O: [],
       C: [],
@@ -572,6 +589,14 @@
       if (S.mode !== "w") {
         S.score += 100 * S.level;
         S.level++;
+        if (S.mode === "s" && xArc() && S.level > 20) {
+          st.set("bz:cur", 20);
+          st.get("bz:lv", 0) < 20 && st.set("bz:lv", 20);
+          S.state = "over";
+          return ov(
+            `<div class="zrot win"><small>Fêtes de Noël</small><b>Les 20 niveaux de Noël sont terminés !</b><span>${S.score} pts</span><div class="zrob"><button class="zrbig" data-a="bzQ">Retour</button></div></div>`,
+          );
+        }
         S.mode === "s" && st.set("bz:cur", S.level);
         level(0);
       } else {
@@ -704,6 +729,33 @@
     ],
     u: ["1...1...1", ".1.111.1.", "..11111..", "111313111", "..11111..", ".1.111.1.", "1...1...1"],
   };
+  const SPX = {
+    b: [".11111.", "1111111", "1121211", "1111111", "1111111", ".11111."],
+    h: ["...2.....", "..222....", ".1111111.", "113111311", "111111111", "1112221.1", ".1111111."],
+    m: ["...22....", "..1111...", ".113311..", ".111111..", ".111111..", "..1111...", ".222222.."],
+    e: ["1.1......", ".1..111..", "..11311..", "..111112.", ".11.11...", ".1...1..."],
+    K: [
+      "...22222...",
+      "...22222...",
+      "..2222222..",
+      ".111111111.",
+      ".112111211.",
+      ".111131111.",
+      ".111111111.",
+      "..1111111..",
+      ".111111111.",
+      "11111111111",
+    ],
+    u: ["1...1...1", ".11.1.11.", "..11111..", "111222111", "..11111..", ".11.1.11.", "1...1...1"],
+  };
+  const CLX = {
+    b: ["#f4f8ff", "#2a2f4a"],
+    h: ["#2a2f4a", "#ff8a2a"],
+    m: ["#9fd4ff", "#e8323e"],
+    e: ["#a8682e", "#e8323e"],
+    K: ["#f4f8ff", "#2a2f4a"],
+    u: ["#2f9a4a", "#e8323e"],
+  };
   const CL = {
       b: ["#a55eea", "#d8b4ff"],
       h: ["#feca57", "#ff6b6b"],
@@ -716,10 +768,11 @@
     MONO = "ui-monospace,Menlo,Consolas,monospace";
   window.BZSPR = (k, w) => spr(k, w);
   function spr(k, wd) {
-    const key = k + Math.round(wd);
+    const X = xArc(),
+      key = (X ? "x" : "") + k + Math.round(wd);
     if (CA[key]) return CA[key];
-    const R = SP[k],
-      col = CL[k],
+    const R = (X && SPX[k]) || SP[k],
+      col = (X && CLX[k]) || CL[k],
       px = wd / R[0].length,
       w = wd + 20,
       h = R.length * px + 20,
@@ -744,11 +797,13 @@
   function draw(t) {
     const c = CX;
     if (!c) return;
-    const pp = S.mode === "s" ? CHP[Math.floor((S.level - 1) / 5) % 6] : CHP[0],
+    const pp =
+      S.mode === "s" ? (xArc() ? CHPX[Math.floor((S.level - 1) / 5) % 4] : CHP[Math.floor((S.level - 1) / 5) % 6]) : CHP[0],
       g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#050a24");
-    g.addColorStop(0.6, "#07163a");
-    g.addColorStop(1, "#0a0420");
+    const XB = xArc();
+    g.addColorStop(0, XB ? "#0a2418" : "#050a24");
+    g.addColorStop(0.6, XB ? "#0f3324" : "#07163a");
+    g.addColorStop(1, XB ? "#1a0a10" : "#0a0420");
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
     c.globalAlpha = 0.22;
@@ -861,6 +916,7 @@
       }
       c.drawImage(s, -s.w / 2, (-s.h * bb) / 2, s.w, s.h * bb);
       c.restore();
+      xArc() && k !== "e" && xHat(c, b.x - r * 0.1, b.y - r * 0.82, r * 0.9, 0.2);
     });
     c.shadowColor = "#ff4fd8";
     c.shadowBlur = 8;

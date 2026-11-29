@@ -486,6 +486,7 @@ const CHSK = [
   { id: "h", n: "Hiver", p: 150, d: "Tuques, écharpes et neige" },
   { id: "o", n: "Océan", p: 350, d: "Coquillages, bulles et trident" },
   { id: "e", n: "Espace", p: 600, d: "Casques, anneaux et étoiles" },
+  { id: "x", n: "Noël", p: 450, d: "Bonnets, écharpes et plateau de Noël (imposé en mode Noël)" },
 ];
 const CHSC =
   '<path class="x1" d="M13.2 31.2q9.3 3.2 18.6 0l.5 3.6q-9.8 3.2-19.6 0z"/><path class="dt2" d="M16.4 32.4l.7 3.5M21 33.2l.6 3.6M26 33.2l.5 3.6M30.3 32.4l.5 3.4"/><path class="x1" d="M27.6 35l3.6 5.8-3.8.8-2.2-5.2z"/>';
@@ -530,6 +531,7 @@ const CHX = {
     '<ellipse class="rg" cx="22.5" cy="9.2" rx="8.8" ry="2.4"/>' + CHSTAR(22.5, 32, 1.3),
   ],
 };
+CHX.x = CHX.h;
 const CHPN = ["", "pion", "cavalier", "fou", "tour", "dame", "roi"];
 const chPc = (e, t) => {
   const a = e < 0 ? -e : e;
@@ -540,6 +542,7 @@ const CHTH = {
   h: ["#9cc7e8", "#2a4f7a"],
   o: ["#3fc0cc", "#0e4f78"],
   e: ["#9a86e8", "#2a1f66"],
+  x: ["#e85a5a", "#1a5a34"],
 };
 function chTheme() {
   const e = CHTH[CH.sk] || CHTH.f,
@@ -549,7 +552,10 @@ function chTheme() {
 function chSkin() {
   const e = st.get("ch:sk", null) || {},
     t = Object.assign({ f: 1 }, e.own && "object" == typeof e.own ? e.own : {});
-  return { own: t, cur: CHSK.some((a) => a.id === e.cur && t[a.id]) ? e.cur : "f" };
+  return {
+    own: t,
+    cur: xOnS() ? "x" : CHSK.some((a) => a.id === e.cur && t[a.id]) ? e.cur : "f",
+  };
 }
 function chD(e) {
   const t = e.id + ":" + e.mv.join(" ");

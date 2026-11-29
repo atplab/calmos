@@ -533,6 +533,7 @@ function soFin() {
   (soPush(), t());
 }
 function soHub() {
+  setTimeout(() => xSkAdd("solitaire", ".vzf.hub"), 250);
   (soActs(), (cur = "solitaire"), nv("games"), theme("solitaire"));
   const e = st.get("sol:d", []),
     t = (() => {

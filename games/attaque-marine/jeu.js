@@ -1,4 +1,5 @@
 (() => {
+  const st = xSt; // mode Noël : niveaux de fêtes séparés
   /* ===== Garde du Lagon : Zeni repousse les bancs qui descendent ===== */
   const ID = "garde",
     NAME = "Attaque marine";
@@ -74,7 +75,7 @@
     const a = $("#zglv"),
       b = $("#zgsc"),
       c = $("#zglf");
-    a && (a.textContent = S.rk ? "Rank" : "Niveau " + S.level);
+    a && (a.textContent = S.rk ? "Rank" : (xArc() ? "Fêtes " : "Niveau ") + S.level);
     b && (b.textContent = String(S.score).padStart(6, "0"));
     c &&
       (c.innerHTML = [...Array(Math.max(3, S.lives)).keys()]
@@ -135,13 +136,93 @@
     K: ["#ff4d8d", "#ff9cc0"],
     Q: ["#ff9f1a", "#ffe27a"],
   };
+  /* Mode Noël : décorations de Noël au lieu des créatures marines (mêmes comportements) */
+  const SPX = {
+    m: ["...222...", "..11111..", ".1311111.", ".1111111.", ".1111111.", "..11111..", "...111..."],
+    c: ["..22222..", "..22222..", ".2222222.", "..12121..", "..11111..", ".1111111.", ".1111111."],
+    l: ["..2...2..", "...2.2...", "111121111", "111121111", "222222222", "111121111", "111121111"],
+    o: ["1...1...1", ".1..1..1.", "..1.1.1..", "111131111", "..1.1.1..", ".1..1..1.", "1...1...1"],
+    p: ["....2....", "...111...", "..11311..", "...111...", "..13111..", ".1111131.", "....2...."],
+    s: ["...22....", "....1....", "...111...", "..11111..", "..11111..", ".1111111.", "....2...."],
+    t: [".11221...", "1.....2..", "2.....1..", "......2..", "......1..", "......2.."],
+    e: ["1.1...1.1", ".1.....1.", "..11111..", ".1311131.", "..11111..", "...121...", "...111..."],
+    y: ["....1....", "...111...", "111131111", ".1111111.", "..11111..", ".11...11.", "1.......1"],
+    r: ["..22222..", "..22222..", "..11111..", "..11111..", "..111111.", "..1111111", "...11111."],
+    $: ["..2.......", ".22.....2.", "1111111112", ".11111112.", "..2..2..2."],
+    K: [
+      "...22222...",
+      "...22222...",
+      "..2222222..",
+      ".111111111.",
+      ".112111211.",
+      ".111131111.",
+      ".111111111.",
+      "..1111111..",
+      ".111111111.",
+      "11111111111",
+    ],
+    Q: [
+      ".....2.....",
+      "....111....",
+      "...13111...",
+      "....111....",
+      "...111131..",
+      "..1311111..",
+      ".111111131.",
+      "11131111111",
+      "....222....",
+    ],
+  };
+  const CLX = {
+    m: ["#e8323e", "#ffd24a"],
+    c: ["#f4f8ff", "#2a2f4a"],
+    l: ["#2f9a4a", "#ffd24a"],
+    o: ["#9fd4ff", "#ffffff"],
+    p: ["#2f9a4a", "#ffd24a"],
+    s: ["#ffc93c", "#e8323e"],
+    t: ["#e8323e", "#ffffff"],
+    e: ["#a8682e", "#e8323e"],
+    y: ["#ffd24a", "#fff3a0"],
+    r: ["#e8323e", "#ffffff"],
+    $: ["#e8323e", "#ffd24a"],
+    g: ["#5ab8ff", "#dff2ff"],
+    n: ["#ffffff", "#9fd4ff"],
+    K: ["#f4f8ff", "#2a2f4a"],
+    Q: ["#2f9a4a", "#ffd24a"],
+  };
+  /* formations de Noël : chaque vague dessine une forme (x = une décoration) */
+  const XFM = [
+    ["..xx..", ".xxxx.", "xxxxxx"],
+    ["x.xx.x", ".xxxx.", "x.xx.x"],
+    [".xxxx.", "xxxxxx", "xx..xx"],
+    ["xx..xx", "xxxxxx", ".xxxx.", "..xx.."],
+    ["..xx..", ".xxxx.", "xxxxxx", "..xx.."],
+    ["x.x.x.", ".x.x.x", "x.x.x.", ".x.x.x"],
+    [".xxxx.", "x....x", "x....x", ".xxxx."],
+    ["xxxxxx", "x.xx.x", "xxxxxx", "x.xx.x"],
+    ["..xx..", "xxxxxx", ".xxxx.", "xx..xx"],
+    ["x....x", "xx..xx", "xxxxxx", "xxxxxx", ".xxxx."],
+  ];
+  const NEWX = {
+    2: "Bonshommes de neige : 2 boules pour les fondre",
+    3: "Cadeaux farceurs · traîneaux de passage",
+    4: "Flocons plongeurs · blocs de glace",
+    6: "Sapins explosifs · mines",
+    7: "Sucres d’orge : attends qu’ils s’ouvrent",
+    8: "Rennes : nuage de neige · tourbillons",
+    9: "Clochettes géantes : elles se divisent",
+    11: "Rennes : rayon de lumière",
+    12: "Étoiles : tir en éventail",
+  };
   const SC = { g: 1.55, n: 0.62, K: 2.3, Q: 2.3, r: 1.15 },
     CA = {};
   window.ZGSPR = (k) => spr(k);
   function spr(k) {
-    if (CA[k]) return CA[k];
-    const R = SP[k] || SP.m,
-      col = CL[k],
+    const X = xArc(),
+      ck = (X ? "x" : "") + k;
+    if (CA[ck]) return CA[ck];
+    const R = (X && SPX[k]) || SP[k] || SP.m,
+      col = (X && CLX[k]) || CL[k],
       px = 3 * (SC[k] || 1),
       w = R[0].length * px + 20,
       h = R.length * px + 20,
@@ -161,7 +242,7 @@
     );
     cv.w = w;
     cv.h = h;
-    return (CA[k] = cv);
+    return (CA[ck] = cv);
   }
   let PKg = 1;
   function size() {
@@ -184,9 +265,10 @@
     const c = BG.getContext("2d");
     c.scale(d, d);
     const g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#050a24");
-    g.addColorStop(0.6, "#07163a");
-    g.addColorStop(1, "#0a0420");
+    const XB = xArc();
+    g.addColorStop(0, XB ? "#0a2418" : "#050a24");
+    g.addColorStop(0.6, XB ? "#0f3324" : "#07163a");
+    g.addColorStop(1, XB ? "#1a0a10" : "#0a0420");
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
     const hz = H - 20;
@@ -277,7 +359,7 @@
     size();
     S = {
       rk,
-      level: rk ? 1 : Math.max(1, st.get("zg:lv", 1)),
+      level: rk ? 1 : Math.min(xArc() ? 20 : 1e9, Math.max(1, st.get("zg:lv", 1))),
       z: { x: W / 2, inv: 0 },
       tx: W / 2,
       E: [],
@@ -309,7 +391,7 @@
         x: Math.random(),
         y: Math.random(),
         v: 0.008 + Math.random() * 0.03,
-        c: ["#7ef0ff", "#ff8ae0", "#fff"][Math.floor(Math.random() * 3)],
+        c: xArc() ? "#fff" : ["#7ef0ff", "#ff8ae0", "#fff"][Math.floor(Math.random() * 3)],
       })),
     };
     level(1);
@@ -342,7 +424,9 @@
     S.sx = Math.min(54, (W - 70) / cols);
     S.amp = Math.max(8, (W - (cols - 1) * S.sx - 44) / 2);
     let last = "";
-    for (let r = 0; r < rows; r++) {
+    const FM = xArc() && !S.rk && !boss ? XFM[(n - 1) % XFM.length] : null,
+      rows2 = FM ? Math.min(FM.length, rows + 1) : rows;
+    for (let r = 0; r < rows2; r++) {
       let k = "m";
       if (!boss && !(r === rows - 1 && n < 8)) {
         const nw = pool[pool.length - 1];
@@ -351,6 +435,7 @@
       }
       last = k;
       for (let q = 0; q < cols; q++)
+        (!FM || FM[r][q] === "x") &&
         S.E.push({
           rx: 30 + Math.random() * (W - 60),
           rv: S.rk && Math.random() < 0.3 ? (26 + Math.min(30, n)) * (0.7 + Math.random() * 0.7) : 0,
@@ -400,7 +485,7 @@
         y: H * 0.4,
         r: 0,
         t: 0,
-        txt: "Vague " + n + (boss ? " · Boss" : NEW[n] ? " · " + NEW[n].split(" · ")[0] : ""),
+        txt: "Vague " + n + (boss ? " · Boss" : (xArc() ? NEWX : NEW)[n] ? " · " + (xArc() ? NEWX : NEW)[n].split(" · ")[0] : ""),
       });
       hud();
       return;
@@ -408,7 +493,7 @@
     S.state = f ? "ready" : "trans";
     S.tr = 2.2;
     ov(
-      `<div class="zrot"><small>${S.rk ? "Mode Rank · partie sans fin · 3 vies" : "Niveaux sans fin"}</small><b>${S.rk ? "Rank" : "Niveau " + n}</b><span>${boss ? "⚠ Boss : " + (n % 10 === 0 ? "le crabe royal" : "le calmar géant") : NEW[n] ? "⚠ " + NEW[n] : "Vide le banc avant qu’il n’atteigne le fond"}</span>${f ? "<span>Glisse le doigt pour déplacer Zeni</span>" : ""}</div>`,
+      `<div class="zrot"><small>${S.rk ? "Mode Rank · partie sans fin · 3 vies" : xArc() ? "Fêtes de Noël · " + S.level + " / 20" : "Niveaux sans fin"}</small><b>${S.rk ? "Rank" : (xArc() ? "Fêtes " : "Niveau ") + n}</b><span>${boss ? "⚠ Boss : " + (xArc() ? (n % 10 === 0 ? "le sapin géant" : "le bonhomme de neige géant") : n % 10 === 0 ? "le crabe royal" : "le calmar géant") : (xArc() ? NEWX : NEW)[n] ? "⚠ " + (xArc() ? NEWX : NEW)[n] : xArc() ? "Les décorations de Noël descendent : arrête-les !" : "Vide le banc avant qu’il n’atteigne le fond"}</span>${f ? "<span>Glisse le doigt pour déplacer Zeni</span>" : ""}</div>`,
     );
     hud();
   }
@@ -835,6 +920,18 @@
         [660, 880, 1320].forEach((f, i) => setTimeout(() => sfx(f, 0.15), i * 90));
       } catch (e) {}
       S.level++;
+      if (!S.rk && xArc() && S.level > 20) {
+        st.set("zg:lv", 20);
+        S.state = "over";
+        let g = 0;
+        try {
+          g = dmR(ID, 10);
+          g && scrGain(g);
+        } catch (e) {}
+        return ov(
+          `<div class="zrot win"><small>Fêtes de Noël</small><b>Les 20 niveaux de Noël sont terminés !</b><span>${S.score} pts${g ? " · +" + g + " 🫧" : ""}</span><div class="zrob"><button class="zrbig" data-a="zgQ">Retour</button></div></div>`,
+        );
+      }
       if (!S.rk) {
         st.set("zg:lv", S.level);
         S.level - 1 > st.get("zg:best", 0) && st.set("zg:best", S.level - 1);
@@ -955,9 +1052,9 @@
     S.C.forEach((k) => {
       if (k.hp <= 0) return;
       c.globalAlpha = 0.4 + k.hp * 0.12;
-      c.shadowColor = "#ff4fd8";
+      c.shadowColor = xArc() ? "#9fd4ff" : "#ff4fd8";
       c.shadowBlur = 10;
-      c.fillStyle = "#ff7ab8";
+      c.fillStyle = xArc() ? "#dff2ff" : "#ff7ab8";
       [
         [-20, 10],
         [-12, 18],
@@ -1037,6 +1134,7 @@
       e.st === 1 && c.rotate(t / 90);
       c.drawImage(s, -s.w / 2, (-s.h * b) / 2, s.w, s.h * b);
       c.restore();
+      xArc() && xHat(c, e.x - 2, e.y - s.h * 0.42, Math.min(18, s.w * 0.55), 0.2);
       c.globalAlpha = 1;
       if (e.k === "t" && e.sh) {
         c.strokeStyle = "#b8ffcf";

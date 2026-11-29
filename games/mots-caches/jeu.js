@@ -8,7 +8,7 @@ const MSN = [
   10, 10, 10, 11, 10, 11, 11, 10, 10, 10, 11, 10, 10, 11, 10, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 11, 10,
   10, 11, 10, 10, 11, 10, 11, 10, 10, 11, 10, 10, 10, 11, 11, 10, 11, 11, 10, 11, 11, 10, 11, 11, 7, 7, 9, 8,
   8, 9, 9, 9, 9, 9,
-];
+, 9, 10, 10, 11, 11, 11, 12, 12, 12, 12];
 const MSL = [
   ["AURORE", "PLAID", "ASTRE", "REVE"],
   ["BOUGIE", "COCON", "GIVRE", "TAPIS"],
@@ -187,7 +187,17 @@ const MSL = [
   ["CHAMPAGNE", "BALLON", "DANSE", "FESTIN", "VIOLON", "FLUTE"],
   ["MANDARINE", "VISITE", "PLATEAU", "COUSSIN", "FEVE", "CALIN"],
   ["SANTE", "BONHEUR", "AMOUR", "CHANCE", "AMITIE", "PROMESSE"],
-];
+,
+  ["LUTIN", "RENNE", "HOTTE", "NEIGE", "LUGE"],
+  ["SAPIN", "GUI", "HOUX", "EPICEA", "POMME", "PIN"],
+  ["BOUGIE", "LANTERNE", "LUMIERE", "ETOILE", "FLAMME", "LUEUR"],
+  ["CHOCOLAT", "CANNELLE", "BISCUIT", "CLEMENTINE", "PAINDEPICES", "NOIX"],
+  ["TRAINEAU", "CLOCHETTE", "GRELOT", "RUBAN", "PAQUET", "LETTRE"],
+  ["FLOCON", "GIVRE", "GLACE", "FRIMAS", "BLIZZARD", "HIVER", "FROID"],
+  ["CHEMINEE", "CHAUSSETTE", "BONNET", "ECHARPE", "MITAINE", "PANTOUFLE"],
+  ["REVEILLON", "FESTIN", "DINDE", "MARRON", "BUCHE", "NOUGAT", "TRUFFE"],
+  ["CHORALE", "CANTIQUE", "CLOCHE", "CARILLON", "MELODIE", "CHANSON", "VEILLEE"],
+  ["MINUIT", "SOUHAIT", "PARTAGE", "FAMILLE", "AMITIE", "SURPRISE", "EMERVEILLE"]];
 function msBuild(e) {
   if (msP && msP.l === e) return msP;
   const E0 = e;

@@ -72,6 +72,94 @@ const PLWC = [
   ["#e4ecf6", "#7a8aa8"],
   ["#9ac4ff", "#2a4a9a"],
 ];
+/* Mode Noël (visible seulement quand le mode Noël de l'app est activé) : décorations au lieu des fruits, 20 niveaux */
+const PLXN = [
+  "Flocon",
+  "Clochette",
+  "Sucre d’orge",
+  "Boule de Noël",
+  "Pomme de pin",
+  "Biscuit",
+  "Bonhomme de neige",
+  "Cadeau",
+  "Couronne",
+  "Sapin",
+];
+const PLXC = [
+  ["#ffffff", "#9fd4ff"],
+  ["#fff2a8", "#d9a21f"],
+  ["#ffffff", "#e8505a"],
+  ["#ff8a8a", "#b8102a"],
+  ["#d8a878", "#7a4a26"],
+  ["#f2c48a", "#b0702e"],
+  ["#ffffff", "#c8d8ec"],
+  ["#8fe0a0", "#1f8a4a"],
+  ["#7fd08a", "#2a6a3a"],
+  ["#5fc27a", "#145a32"],
+];
+/* 20 niveaux de Noël propres : objectif [décoration T, nombre N] ou score, et défis de Noël */
+const PLXD = [
+  [4, 2, 0, []],
+  [5, 2, 0, ["rk"]],
+  [5, 3, 0, ["wd"]],
+  [0, 0, 700, ["v"]],
+  [6, 2, 0, ["j"]],
+  [6, 2, 0, ["c", "m"]],
+  [5, 4, 0, ["pl"]],
+  [0, 0, 1100, ["hv", "rk"]],
+  [7, 1, 0, ["nt"]],
+  [6, 3, 0, ["mg", "v"]],
+  [7, 2, 0, ["b"]],
+  [0, 0, 1500, ["et"]],
+  [7, 2, 0, ["col", "wd"]],
+  [8, 1, 0, ["m", "c"]],
+  [6, 4, 0, ["nt", "rk"]],
+  [0, 0, 1900, ["pl", "j"]],
+  [8, 1, 0, ["hv", "mg"]],
+  [7, 3, 0, ["et", "b"]],
+  [8, 2, 0, ["wd", "nt"]],
+  [9, 1, 0, ["v", "col", "j"]],
+];
+function plXLv(i) {
+  const [T, N, sc, K] = PLXD[i] || PLXD[0],
+    o = { T, N, sc, km: Math.min(4, 2 + Math.floor(i / 6)), pre: 0 },
+    sp = (k, x) => ((o.sp = o.sp || {}), (o.sp[k] = x)),
+    ch = (t) => (o.ch = o.ch ? o.ch + " " + t : t);
+  K.forEach((k) =>
+    "rk" === k
+      ? ((o.rk = Math.min(4, 1 + (i >> 2))), ch("Blocs de glace : les décorations rebondissent dessus."))
+      : "v" === k
+        ? ((o.sh = "v"), ch("Hotte en V : elle se resserre vers le fond."))
+        : "c" === k
+          ? ((o.sh = "c"), ch("Bol de Noël : le fond est arrondi."))
+          : "pl" === k
+            ? ((o.pl = 1), ch("Luge à bascule : elle penche selon le poids."))
+            : "et" === k
+              ? ((o.et = 1), ch("Étagères du sapin : guide les décorations par les trappes."))
+              : "wd" === k
+                ? ((o.wd = 1), ch("Vent du nord : il change de sens."))
+                : "hv" === k
+                  ? (sp("h", 0.2), sp("l", 0.15), ch("Décorations lourdes (sombres) et légères (pâles)."))
+                  : "col" === k
+                    ? ((o.col = [
+                        [Math.max(1, (T || 6) - 2), 1],
+                        [Math.max(1, (T || 6) - 1), 1],
+                        [T || 6, 1],
+                      ]),
+                      ch("Collection : garde ces décorations ensemble."))
+                    : "j" === k
+                      ? (sp("j", 0.08), ch("Étoile magique : elle fusionne avec tout."))
+                      : "m" === k
+                        ? (sp("m", 0.16), ch("Paquet surprise ? : il se dévoile en tombant."))
+                        : "mg" === k
+                          ? ((o.mg = 1), ch("Aimant de Noël : les décorations identiques s’attirent."))
+                          : "b" === k
+                            ? (sp("b", 0.07), ch("Pétard de Noël : il repousse tout à l’impact."))
+                            : "nt" === k && ((o.nt = 1), ch("Nuit de Noël : seule la lueur te guide.")),
+  );
+  sc && (sp("g", 0.12), ch("Décoration dorée ✦ : fusion bonus."));
+  return o;
+}
 const plCn = () => {
   let f = 0,
     w = 0;
@@ -84,6 +172,7 @@ const plTap = () => !!st.get("pl:tap", 0);
 const plUnl = (e) => {
   try {
     if (UNL() || !e) return !0;
+    if ("noel" === e) return sxOn();
     const [f, w] = plCn();
     return "eau" === e ? f + w >= 15 : !0;
   } catch (e) {
@@ -93,7 +182,8 @@ const plUnl = (e) => {
 const plMd = () => {
   try {
     const e = st.get("pl:mode", "");
-    return ("orbite" !== e && "eau" !== e) || !plUnl(e) ? "" : e;
+    if (sxOn()) return "noel";
+    return ("orbite" !== e && "eau" !== e && "noel" !== e) || !plUnl(e) ? "" : e;
   } catch (e) {
     return "";
   }
@@ -370,7 +460,7 @@ function plJk(V, x, y, t, ts, md, rot, al) {
 }
 function plModeCard() {
   const e = plMd();
-  return `<section class="rc plmode" data-g="●"><div class="rc-t"><small>Mode de jeu</small><b>${"orbite" === e ? "Orbite" : "eau" === e ? "Sous l’eau" : "Fruits"}</b><span>${"orbite" === e ? "Un bocal rond : les planètes sont attirées vers le centre." : "eau" === e ? "Les objets marins remontent vers la surface." : "Les fruits tombent au fond du bocal."}</span></div><div class="plseg"><button class="${e ? "" : "on"}" data-a="plMode" data-v="">Fruits</button><button class="${"orbite" === e ? "on" : ""}" data-a="plMode" data-v="orbite">Planètes${plLk("orbite", 35)}</button><button class="${"eau" === e ? "on" : ""}" data-a="plMode" data-v="eau">Sous l’eau${plLk("eau", 15)}</button></div>${plLockTx()}</section>`;
+  return `<section class="rc plmode" data-g="●"><div class="rc-t"><small>Mode de jeu</small><b>${"orbite" === e ? "Orbite" : "eau" === e ? "Sous l’eau" : "noel" === e ? "Noël" : "Fruits"}</b><span>${"orbite" === e ? "Un bocal rond : les planètes sont attirées vers le centre." : "eau" === e ? "Les objets marins remontent vers la surface." : "Les fruits tombent au fond du bocal."}</span></div><div class="plseg"><button class="${e ? "" : "on"}" data-a="plMode" data-v="">Fruits</button><button class="${"orbite" === e ? "on" : ""}" data-a="plMode" data-v="orbite">Planètes${plLk("orbite", 35)}</button><button class="${"eau" === e ? "on" : ""}" data-a="plMode" data-v="eau">Sous l’eau${plLk("eau", 15)}</button></div>${plLockTx()}</section>`;
 }
 function plLk(m, t) {
   if (plUnl(m)) return "";
@@ -390,9 +480,10 @@ function pPlan(e) {
   const t = plMd(),
     a = "orbite" === t,
     s = "eau" === t,
-    n = a ? PLN : s ? PLWN : PLFN,
-    o = a ? PLCL : s ? PLWC : PLFN.map((e, t) => PLFC[t]),
-    i = a ? "planètes" : s ? "objets" : "fruits",
+    plXM = "noel" === t,
+    n = a ? PLN : s ? PLWN : plXM ? PLXN : PLFN,
+    o = a ? PLCL : s ? PLWC : plXM ? PLXC : PLFN.map((e, t) => PLFC[t]),
+    i = a ? "planètes" : s ? "objets" : plXM ? "décorations" : "fruits",
     r = a ? 0.84 : 1,
     l = (e) => PLR[e] * r,
     c = 180,
@@ -400,7 +491,7 @@ function pPlan(e) {
     f = 152,
     u = Math.PI,
     h = "planetes" === INFG,
-    p = h ? { T: 0, N: 0, sc: 0, km: 2, pre: 0 } : plFM(plLv(lv), a, lv),
+    p = h ? { T: 0, N: 0, sc: 0, km: 2, pre: 0 } : plXM ? plXLv(lv) : plFM(plLv(lv), a, lv),
     m = 360,
     b = 560,
     g = 24,
@@ -1340,7 +1431,7 @@ function pPlan(e) {
           r.width = r.height = i;
           const c = r.getContext("2d");
           (c.translate(i / 2, i / 2), c.scale(n, n));
-          plItem(c, e, a ? "orbite" : s ? "eau" : "", t);
+          plItem(c, e, a ? "orbite" : s ? "eau" : plXM ? "noel" : "", t);
           return (D[e] = r);
         })(e.k),
         d = (c.width / (U * q)) * r;

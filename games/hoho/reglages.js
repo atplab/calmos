@@ -9,6 +9,7 @@
   const B = (a, v, i, t, k) =>
     `<button class="vzb" style="--k:${k}" data-a="${a}"${v ? ` data-v="${v}"` : ""}><i>${i}</i><span>${t}</span></button>`;
   unHub = function () {
+    setTimeout(() => xSkAdd("hoho", ".vzf.hub"), 250);
     unActs();
     cur = "hoho";
     nv("games");

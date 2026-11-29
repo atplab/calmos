@@ -596,12 +596,37 @@ function m3Plan(e, t, s) {
     { cells: o, mk: n }
   );
 }
+/* Niveaux de fêtes : 20 objectifs propres et 20 formes de Noël */
+const M3GX = [
+  { mv: 24, k: 5, c: { 0: 10, 1: 10 } },
+  { mv: 24, k: 5, p: 1200 },
+  { mv: 26, k: 5, m: { m: 1, s: 1 } },
+  { mv: 26, k: 5, c: { 2: 14, 4: 12 } },
+  { mv: 26, k: 5, p: 1600 },
+  { mv: 28, k: 5, c: { 0: 14, 1: 14, 3: 12 } },
+  { mv: 26, k: 6, m: { x: 1 } },
+  { mv: 28, k: 6, c: { 1: 16, 5: 16 } },
+  { mv: 28, k: 6, p: 2100 },
+  { mv: 30, k: 6, m: { m: 2, s: 1 }, c: { 0: 14 } },
+  { mv: 26, k: 6, c: { 2: 18, 3: 16 } },
+  { mv: 28, k: 6, p: 2400 },
+  { mv: 28, k: 6, m: { x: 1, s: 1 } },
+  { mv: 30, k: 6, c: { 0: 16, 2: 16, 4: 16 } },
+  { mv: 28, k: 6, p: 2800, m: { m: 1 } },
+  { mv: 30, k: 6, c: { 1: 20, 3: 20 } },
+  { mv: 30, k: 6, m: { m: 2, s: 2 } },
+  { mv: 32, k: 6, c: { 0: 18, 4: 18, 5: 18 } },
+  { mv: 30, k: 6, p: 3200 },
+  { mv: 34, k: 6, m: { x: 1, m: 1, s: 1 }, c: { 2: 20 } },
+];
+const M3XSH = ["reindeer", "elf", "ginger", "wreath", "tree", "gift", "bell", "hat", "star", "snowman", "candle", "beard", "stocking", "sleigh", "mitten", "mug", "house", "igloo", "heart", "moon"];
 function pMatch(e) {
   const t = 8,
     s = isX("match3", lv),
-    l = s ? 10 + xn("match3", lv) - 1 : (M3ORD[lv] ?? lv),
-    a = M3G[l],
-    o = ((M3XM = s), s ? m3Shape(l, s) : a.sh ? M3SHAPES[a.sh] : m3Shape(l, s))
+    xi = s ? xn("match3", lv) - 1 : 0,
+    l = s ? 10 + xi : (M3ORD[lv] ?? lv),
+    a = s ? M3GX[xi % 20] : M3G[l],
+    o = ((M3XM = s), s ? M3SHAPES[M3XSH[xi % 20]] || m3Shape(l, s) : a.sh ? M3SHAPES[a.sh] : m3Shape(l, s))
       .join("")
       .split("")
       .map((e) => "#" === e),
