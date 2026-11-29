@@ -618,3 +618,7 @@ body.xs-solitaire:has(.sog) {
 body.xs-carcache .vzf.game {
   background: transparent;
 }
+/* Plus de guirlandes lumineuses dans les fonds des skins de Noël */
+#xfx .lt {
+  display: none !important;
+}
