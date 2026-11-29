@@ -8,7 +8,7 @@ var nbMu = {
   t: 0,
   off: 0,
   ch: "calme",
-  E: { calme: 0.36, vif: 0.094 },
+  E: { calme: 0.36, vif: 0.094, classique: 0.128 },
   // Calme : ré majeur doux, I – vi – IV – V
   CC: [
     [50, [62, 66, 69, 74]],
@@ -167,7 +167,7 @@ var nbMu = {
       L = this.L,
       dram = this.vies <= 1,
       tendu = this.vies === 2,
-      calme = this.repos,
+      calme = this.repos || this.ch === "classique",
       fort = this.int,
       end = !A && bar === 7 && k >= 12,
       mi = (n) => (dram && [6, 11].includes(((n % 12) + 12) % 12) ? n - 1 : n),
@@ -200,7 +200,7 @@ var nbMu = {
     // grelots de traîneau sur les croches
     k % 2 === 0 && this.nz(i, 7800, 1.4, k % 4 === 2 ? 0.06 : 0.032, 0.07, "highpass");
     // cuivres : petits coups à la fin des phrases (plus graves quand c'est dramatique)
-    if (((A && bar === 3) || (!A && (bar === 3 || bar === 7))) && (k === 12 || k === 14))
+    if (this.ch !== "classique" && ((A && bar === 3) || (!A && (bar === 3 || bar === 7))) && (k === 12 || k === 14))
       ch.concat(b + 12).forEach((n) => this.osc("sawtooth", this.mf(n - (dram ? 12 : 0)), i, 0.03, r * 1.6, L.bus, 0.01, 1800));
     // mélodie : cloches (section A) / glockenspiel doublé au xylophone (section B)
     const m = this.MV.find((x) => x[0] === s);
@@ -218,7 +218,7 @@ var nbMu = {
     for (this.t < a.currentTime && (this.t = a.currentTime + 0.12); this.t < a.currentTime + 0.4; ) {
       // tempo vif : de 150 à ~180 bpm selon la pression des attaques
       const r = this.ch === "vif" ? this.E.vif * (1 - 0.17 * Math.min(1, this.int)) : this.E[this.ch];
-      const n = this.ch === "vif" ? this.stepVif(this.s, this.t, r) : this.stepCalme(this.s, this.t, r);
+      const n = this.ch !== "calme" ? this.stepVif(this.s, this.t, r) : this.stepCalme(this.s, this.t, r);
       ((this.t += r), (this.s = (this.s + 1) % n));
     }
   },

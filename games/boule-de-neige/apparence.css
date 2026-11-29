@@ -892,3 +892,205 @@ body.calm .nblh b {
 .nbg.rsp {
   background: #12184a;
 }
+
+/* Lobby : même disposition dans tous les modes (gauche : almanach/règles, centre : jouer, droite : le reste) */
+.nblc {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+}
+.nblc .nblg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+}
+.nblc .nblg.l {
+  justify-self: start;
+}
+.nblc .nblg.r {
+  justify-self: end;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.nblc .nbl-big {
+  height: 58px;
+  box-sizing: border-box;
+  padding-top: 0;
+  padding-bottom: 0;
+  white-space: nowrap;
+}
+.nblc .nbl-b {
+  height: 58px;
+  box-sizing: border-box;
+  justify-content: center;
+}
+@media (max-width: 620px) {
+  .nblc {
+    grid-template-columns: auto auto auto;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 8px;
+  }
+  .nblc .nblg {
+    gap: 6px;
+  }
+  .nblc .nbl-i {
+    width: 44px;
+    height: 44px;
+  }
+  .nblc .nbl-big {
+    padding-left: 14px;
+    padding-right: 14px;
+    font-size: 15px;
+  }
+}
+.nblc .nbl-i span {
+  right: auto;
+  left: 50%;
+  bottom: 60px;
+  transform: translateX(-50%);
+}
+@media (max-width: 620px) {
+  .nblc .nbl-b {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .nblc .nblg.r {
+    gap: 5px;
+  }
+}
+/* Lobby v2 : trois colonnes, boutons empilés, bouton Jouer exactement au centre */
+.nblc,
+.nblc:is(*) {
+  grid-template-columns: 1fr auto 1fr;
+  justify-content: stretch;
+  align-items: end;
+  padding: 0 12px;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.nblc .nblg {
+  flex-direction: column;
+  min-height: 0;
+  gap: 10px;
+}
+.nblc .nblg.l {
+  align-items: flex-start;
+}
+.nblc .nblg.r {
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+.nblc .nbl-big {
+  align-self: end;
+  margin-bottom: 0;
+}
+.nblc .nbl-b {
+  width: 118px;
+  height: 56px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.nblc .nblg.l .nbl-i span {
+  left: 60px;
+  right: auto;
+  bottom: auto;
+  transform: none;
+}
+.nblc .nblg.r .nbl-i span {
+  right: 60px;
+  left: auto;
+  bottom: auto;
+  transform: none;
+}
+@media (max-width: 620px) {
+  .nblc {
+    grid-template-columns: 1fr auto 1fr;
+    padding: 0 10px;
+  }
+  .nblc .nbl-i {
+    width: 48px;
+    height: 48px;
+  }
+  .nblc .nbl-b {
+    width: 108px;
+  }
+}
+/* Lobby v3 : boutons façon Galacfish, immobiles */
+.nblc .nbl-i,
+.nblc .nbl-big,
+.nblc .nbl-big::after,
+.nblc .nbl-b {
+  animation: none !important;
+}
+.nblc .nbl-i {
+  width: 60px;
+  height: 64px;
+  border-radius: 18px;
+  padding: 6px 0 5px;
+  gap: 3px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(22, 92, 160, 0.8), rgba(7, 36, 88, 0.9));
+  border: 1.5px solid rgba(170, 236, 255, 0.4);
+  border-bottom: 3px solid var(--c);
+  box-shadow:
+    0 6px 16px rgba(0, 25, 80, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  color: var(--c);
+}
+.nblc .nbl-i .nbic {
+  width: 24px;
+  height: 24px;
+  filter: none;
+  stroke: currentColor;
+}
+.nblc .nbl-i span,
+.nblc .nblg.l .nbl-i span,
+.nblc .nblg.r .nbl-i span {
+  position: static;
+  transform: none;
+  opacity: 1;
+  background: none;
+  padding: 0;
+  font: 700 10px/1 Inter, system-ui, sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 40, 100, 0.6);
+}
+.nblc .nbl-b {
+  border-radius: 26px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.1) 52%, rgba(14, 84, 168, 0.45));
+  border: 1.5px solid rgba(255, 255, 255, 0.58);
+  box-shadow:
+    0 6px 18px rgba(0, 50, 110, 0.35),
+    inset 0 2px 4px rgba(255, 255, 255, 0.5),
+    inset 0 -6px 10px rgba(0, 70, 150, 0.3);
+  text-shadow: 0 1px 3px rgba(0, 40, 100, 0.55);
+}
+.nblc .nbl-big {
+  background: linear-gradient(135deg, #2fd2ff, #6a6bff 62%, #c26bff);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 8px 22px rgba(90, 70, 230, 0.45),
+    inset 0 2px 5px rgba(255, 255, 255, 0.55),
+    inset 0 -6px 12px rgba(40, 20, 150, 0.35);
+}
+.nblc .nbl-big::after {
+  display: none;
+}
+@media (max-width: 620px) {
+  .nblc .nbl-i {
+    width: 56px;
+    height: 62px;
+  }
+}
+.nblc .nbl-b {
+  background: linear-gradient(180deg, rgba(22, 92, 160, 0.9), rgba(7, 36, 88, 0.94));
+  border-color: rgba(170, 236, 255, 0.5);
+  color: #fff;
+}

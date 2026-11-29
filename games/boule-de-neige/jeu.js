@@ -425,7 +425,7 @@
   // Caché derrière son petit mur (une fois arrivé), ou Ombre presque invisible : intouchable
   const hid = (e) => (!!e.wall && e.st !== "arrive" && e.ox < 0.6) || (e.k === "O" && e.vis < 0.4);
   const SCL = { T: 1.55 };
-  const lift = (e, r) => (e.k === "V" ? r * (2.5 + Math.sin(S.t * 1.5 + e.ph) * 0.18) : 0);
+  const lift = (e, r) => (e.k === "V" ? r * (2.5 + Math.sin(S.t * 1.5 + e.ph) * 0.18) * (1 - ease(e.drop || 0)) : 0);
   const exposed = () => (S.pos < -0.5 ? -1 : S.pos > 0.5 ? 1 : 0);
 
   const activeAtk = () => S.en.filter((e) => e.st === "windup" && !e.feint).length + S.eb.length;
@@ -511,7 +511,7 @@
   const enemyImpact = (b) => {
     S.imp = S.imp.filter((i) => i.e !== b.from);
     const ex = exposed();
-    if (S.inv <= 0 && ex === b.side) hurtMe(b.side);
+    if (S.inv <= 0 && !S.demo && (S.cl || ex === b.side)) hurtMe(b.side);
     else fortHit(b);
   };
 
@@ -542,6 +542,10 @@
     if (e.k === "V" && !e.popped) {
       e.popped = 1;
       txt(p.x, p.y - lift(e, r) - r * 5, "Pop !", "#ffd0d0");
+      puff(p.x, p.y - lift(e, r) - r * 4.1, 12, r * 0.5, "#ffd0d0");
+      SND.impact();
+      e.hit = 0.4;
+      return;
     }
     if (e.k === "P") {
       if (e.sulk) return;
@@ -653,12 +657,12 @@
   };
 
   const startCharge = (src) => {
-    if (!S || S.state !== "play" || S.ch >= 0) return;
+    if (!S || !["play", "break", "intro"].includes(S.state) || S.ch >= 0) return;
     S.ch = S.t;
     S.chSrc = src;
     // côté de sortie : tactile = côté de l'écran touché (si à l'abri) ; clavier = dernier côté ; souris = jamais (← → seulement)
     S.chSide = src === "ptr" ? 0 : src === "touch" ? S.tSide : exposed() || S.lastSide;
-    if (src === "ptr" && !exposed() && !S.mTip) ((S.mTip = 1), tip("Penche-toi avec <b>← →</b> (ou Q / D), puis clique pour lancer."));
+    if (src === "ptr" && !S.cl && !exposed() && !S.mTip) ((S.mTip = 1), tip("Penche-toi avec <b>← →</b> (ou Q / D), puis clique pour lancer."));
     S.buzz = 0;
     S.chFull = 0;
   };
@@ -667,11 +671,11 @@
     const held = S.t - S.ch;
     S.ch = -1;
     if (S.reload > 0) return;
-    if (Math.abs(S.pos) > 0.85) throwBall(held);
+    if (S.cl || Math.abs(S.pos) > 0.85) throwBall(held);
     else S.pend = held; // lancé dès que le joueur est sorti
   };
   const dive = () => {
-    if (!S || S.state !== "play") return;
+    if (!S || S.state !== "play" || S.cl) return;
     if (Math.abs(S.pos) > 0.05) ((S.mode = "dive"), (S.lock = DIVE + DIVEREC));
     S.ch = -1;
     S.pend = -1;
@@ -718,12 +722,11 @@
     st.set("nb:st", all);
     st.set("nb:ko", { lv: 0, k: 0 });
     S.cl ? n >= st.get("nb:clv", 1) && st.set("nb:clv", n + 1) : n >= best() && st.set("nb:lv", n + 1);
-    const base = first ? S.L.rw : Math.max(2, Math.round(S.L.rw / 5)),
-      g = dmR(ID, base + S.bonus);
+    const g = dmR(ID, 3 + S.bonus);
     fl += g;
     st.set("fl", fl);
     try {
-      first && typeof styGain === "function" && styGain(1);
+      typeof styGain === "function" && styGain(3);
     } catch (e) {}
     const newScarf = S.L.boss && !st.get("nb:echarpe", 0);
     newScarf && st.set("nb:echarpe", 1);
@@ -775,7 +778,7 @@
     else if ((S.ch >= 0 || S.pend >= 0) && S.chSide) tg = S.chSide;
     else if (S.outT > 0) tg = S.tSide;
     S.aimPtr || S.pad || (S.outT = Math.max(0, (S.outT || 0) - dt));
-    if (S.lock > 0 || !playing) tg = 0;
+    if (S.lock > 0 || !(playing || S.state === "break" || S.state === "intro") || S.cl) tg = 0;
     if (tg && S.tuto === 0) ((S.tuto = 1), tuto());
     S.tgt = tg;
     const d = S.tgt - S.pos;
@@ -823,7 +826,7 @@
         if (e.st === "pouf" || e.k === "P" || hid(e)) continue;
         const bb = body(e),
           sideOk = (bb.x - W / 2) * side >= -W * 0.08;
-        if (!sideOk) continue;
+        if (!sideOk && !S.cl) continue;
         const dd = Math.abs(bb.x - (W / 2 + side * W * 0.25));
         if (dd < bd) ((bd = dd), (bestE = { x: bb.x, y: bb.y }));
       }
@@ -858,15 +861,6 @@
       const alive = S.en.filter((e) => e.k !== "P" && e.st !== "pouf").length;
       if (alive < 3 && S.spawnT <= 0) (mkEnemy(S.L.mix[(Math.random() * S.L.mix.length) | 0]), (S.spawnT = rnd(1.2, 2.4)));
       if ((S.paciT -= dt) <= 0) ((S.paciT = rnd(14, 24)), S.en.some((e) => e.k === "P") || mkEnemy("P"));
-      if ((S.autoT = (S.autoT == null ? 3 : S.autoT) - dt) <= 0) {
-        S.autoT = rnd(2.6, 4.5);
-        const t = S.en.find((e) => e.k !== "P" && e.st === "idle" && (e.dk || 0) < 0.3);
-        if (t) {
-          const p = proj(t.wx, t.z),
-            r = R0() * p.s;
-          S.pb.push({ x0: W / 2, y0: H * 1.02, tx: p.x, ty: p.y - r * 1.9, t: 0, dur: 0.4, full: 1, r0: Math.min(W, H) * 0.045, cx: S.camX, cy: S.camY, lock: t });
-        }
-      }
     }
     S.walls.forEach((w) => ((w.sh = Math.max(0, w.sh - dt)), (w.up = Math.min(1, w.up + dt * 1.6))));
     // Apparitions
@@ -914,8 +908,8 @@
           e.gone = 1;
           if (!e.sulk) {
             const p = proj(clamp(e.wx, -1, 1), e.z);
-            S.bonus += 2;
-            txt(p.x, p.y - 80, "Merci ! +2 🫧", "#ffe39a");
+            S.bonus += 1;
+            txt(p.x, p.y - 80, "Merci ! +1 🫧", "#ffe39a");
             SND.merci();
           }
         }
@@ -938,7 +932,8 @@
       // Ballon : flotte dans les airs de son côté
       if (e.k === "V" && e.st !== "arrive" && e.st !== "pouf") {
         e.hv = e.hv == null ? e.wx : e.hv;
-        e.wx = e.hv + Math.sin(S.t * 0.45 + e.ph) * 0.14;
+        e.wx = e.hv + Math.sin(S.t * 0.45 + e.ph) * 0.14 * (1 - (e.drop || 0));
+        e.popped && (e.drop = Math.min(1, (e.drop || 0) + dt * 1.6));
       }
       if (e.k === "B") {
         e.sc += (0.8 + e.hp * 0.22 - e.sc) * Math.min(1, dt * 4);
@@ -2045,7 +2040,7 @@
     }
     C.globalAlpha = 1;
     drawSnow(dt);
-    drawFort();
+    S.cl || drawFort();
     // boules ennemies (au premier plan)
     for (const b of S.eb) {
       const k = b.t / b.dur,
@@ -2219,7 +2214,7 @@
           const ex = exposed() || (S.pad && S.pad.side) || (S.outT > 0 && Math.abs(S.pos) > 0.3 ? S.tSide : 0);
           // toucher le fort (le bord opposé) quand on est dehors = rentrer à l'abri
           if (ex && !S.pad && !S.cl && (ex < 0 ? x > W * REACH : x < W * (1 - REACH))) return ((S.aimPtr = null), (S.outT = 0), (S.tgt = 0), (S.ch = -1), (S.pend = -1));
-          else if (ex) ((S.tSide = ex), (S.outT = OUTT), startCharge("touch"));
+          else if (ex || S.cl) ((S.tSide = ex || 1), (S.outT = OUTT), startCharge("touch"));
           else ((S.tSide = x < W / 2 ? -1 : 1), (S.outT = OUTT), (S.aimPtr.peek = 1));
         } else if (a === "glisser" && S.aimPtr && S.aimPtr.id === id) {
           const ap = S.aimPtr;
@@ -2228,7 +2223,7 @@
             dy = y - ap.y0,
             side = exposed() || S.tSide || 0,
             fast = S.t - ap.t0 < 0.45;
-          if (fast && ((dy > 70 && dy > Math.abs(dx) * 1.5) || (side && -dx * side > 80 && Math.abs(dx) > Math.abs(dy) * 1.5)))
+          if (!S.cl && fast && ((dy > 70 && dy > Math.abs(dx) * 1.5) || (side && -dx * side > 80 && Math.abs(dx) > Math.abs(dy) * 1.5)))
             return ((S.aimPtr = null), (S.outT = 0), dive());
           S.rx = clamp(x, 0, W);
           S.ry = clamp(y, H * 0.08, H);
@@ -2252,7 +2247,7 @@
     stop();
     cur = ID;
     nv("games");
-    typeof nbMu === "object" && (nbMu.chanson("vif"), (nbMu.decor = !rk && palOf(+n || 1) === 1 ? 1 : 0), (nbMu.vies = 3), (nbMu.int = 0));
+    typeof nbMu === "object" && (nbMu.chanson(cl ? "classique" : "vif"), (nbMu.decor = !rk && palOf(+n || 1) === 1 ? 1 : 0), (nbMu.vies = 3), (nbMu.int = 0));
     theme(ID);
     const nav = $$("#nav");
     nav && (nav.hidden = !0);
@@ -2292,7 +2287,7 @@
   // Sauvegarde : nb:rlv (séance atteinte), nb:rbest (plus longue série), nb:r10 (cycle 10 s), nb:rlong (séance longue)
   // =====================================================================================
   const RTH = [
-    ["Découvrir son souffle", "Une jauge guide ton souffle : maintiens pour inspirer, relâche pour expirer."],
+    ["Découvrir son souffle", "Appuie sur le bouton rond en bas pour commencer à inspirer, garde appuyé, puis relâche pour expirer."],
     ["Trouver le rythme", "Trois boules parfaites d’affilée : <b>état Zen</b>, les points comptent double."],
     ["Le carillon", "Cinq boules parfaites d’affilée : un <b>carillon</b> guide ta respiration."],
     ["L’harmonie", "Certains bonshommes s’arrêtent et <b>inspirent</b> avec toi : une boule parfaite sur eux vaut ×5."],
@@ -2310,6 +2305,7 @@
       long = st.get("nb:rlong", 0);
     let dur = n === 1 ? 180 : n === 5 ? 360 : n % 10 === 0 ? 480 : 240;
     long && n % 10 && (dur = 480);
+    long || (dur = Math.min(dur, st.get("nb:r10", 0) ? 180 : 150));
     return {
       n,
       th: RTH[n <= 10 ? n - 1 : i],
@@ -2322,7 +2318,7 @@
       two: i === 7,
       blind: i === 8,
       finale: n % 10 === 0,
-      first: n === 1 ? 6 : 5,
+      first: (n === 1 ? 6 : 5) + (st.get("nb:r10", 0) ? 5 : 0),
       frag: n <= 10 ? RFRAG[n - 1] : 2 + Math.min(3, Math.floor(n / 10)),
     };
   };
@@ -2331,11 +2327,12 @@
     return c[RS.ci % c.length];
   };
   const RINH = 3.5 / 8; // part d'inspiration dans un cycle (3,5 s sur 8 s)
+  const rInh = () => (RS && RS.L.cyc.length === 1 && st.get("nb:r10", 0) ? 0.5 : RINH); // cycle lent : 5 s / 5 s
   const rGuide = () => {
     // phase du guide : 0 → 1 pendant l'inspiration, 1 → 0 pendant l'expiration
     const P = rCycle(),
       u = RS.gt / P,
-      inh = RINH;
+      inh = rInh();
     return u < inh ? u / inh : 1 - (u - inh) / (1 - inh);
   };
 
@@ -2371,7 +2368,13 @@
       const down = a === "toucher" || (a === "sauter" && i.phase === "appui"),
         up = a === "lacher" || (a === "sauter" && i.phase === "relache");
       if (RS.giant && down) return rGiantTouch();
-      if (down && RS.hold < 0 && RS.t - RS.rel > 0.8) ((RS.hold = RS.t), (RS.fill = 0), (RS.melt = 0));
+      let onBtn = a !== "toucher";
+      if (!onBtn) {
+        const rc = CV.getBoundingClientRect(),
+          bx = W / 2 + (RS.L.two ? RS.side * W * 0.22 : 0);
+        onBtn = Math.hypot(i.x - rc.left - bx, i.y - rc.top - H * 0.84) <= Math.min(W, H) * 0.12 * 1.35;
+      }
+      if (down && onBtn && RS.hold < 0 && RS.t - RS.rel > Math.max(0.8, RS.exDur || 0)) ((RS.hold = RS.t), (RS.fill = 0), (RS.melt = 0));
       if (up && RS.hold >= 0) rRelease();
     };
     const a1 = Input.sur(["toucher", "lacher"], inh, { cible: root, annulation: true, passive: false }),
@@ -2387,19 +2390,23 @@
     if (!RS) return;
     const r = $$("#nbrs"),
       b = $$("#nbbar");
-    r && (r.innerHTML = `<span title="Respirations alignées">✦ ${RS.streak}</span><small>record ${Math.max(RS.best, st.get("nb:rbest", 0))}</small>`);
+    r && (r.innerHTML = "");
     b && (b.style.width = Math.min(100, (100 * RS.t) / RS.L.dur) + "%");
   };
 
   const rRelease = () => {
     const P = rCycle(),
-      inhT = P * RINH,
+      inhT = P * rInh(),
       held = RS.t - RS.hold,
       f = Math.min(1, held / inhT),
       perfect = f >= 0.72 && f <= 0.95 && RS.melt < 0.15,
       size2 = f * (1 - RS.melt);
     RS.hold = -1;
     RS.rel = RS.t;
+    RS.gt = 0;
+    RS.exDur = P * (1 - rInh());
+    RS.ci++;
+    RS.L.two && (RS.side = -RS.side);
     if (size2 < 0.25) {
       rTxt(W / 2, H * 0.62, "Un petit souffle…", "#e9f3ff");
       return;
@@ -2428,7 +2435,7 @@
       let bd = 1e9;
       for (const e of RS.en) if (!e.happy && Math.abs(e.x - gx) < bd) ((bd = Math.abs(e.x - gx)), (tg = e));
     }
-    RS.balls.push({ x0: gx, y0: gy - H * 0.05, tg, tx: tg ? tg.x : gx + rnd(-W * 0.2, W * 0.2), ty: tg ? tg.y - tg.r * 1.8 : H * 0.5, t: 0, dur: 1.4, r: Math.min(W, H) * 0.035 * (0.6 + size2 * 0.6), perfect, zen: RS.zen > 0 });
+    RS.balls.push({ x0: gx, y0: gy - H * 0.05, tg, tx: tg ? tg.x : gx + rnd(-W * 0.2, W * 0.2), ty: tg ? tg.y - tg.r * 1.8 : H * 0.5, t: 0, dur: RS.exDur * 0.96, r: Math.min(W, H) * 0.035 * (0.6 + size2 * 0.6), perfect, zen: RS.zen > 0 });
   };
 
   const rTxt = (x, y, s2, c) => RS.txt.push({ x, y, s: s2, c, t: 0 });
@@ -2458,21 +2465,23 @@
       bestAll = Math.max(st.get("nb:rbest", 0), RS.best);
     st.set("nb:rbest", bestAll);
     n >= rBest() && st.set("nb:rlv", n + 1);
+    const amt = L.dur >= 480 ? 15 : st.get("nb:r10", 0) ? 6 : 5;
+    L.frag = amt;
     let g = 0,
       titre = "";
     try {
       L.frag && typeof styGain === "function" && styGain(L.frag);
     } catch (e) {}
+    g = dmR(ID, amt);
+    fl += g;
+    st.set("fl", fl);
     if (L.finale) {
-      g = dmR(ID, 50);
-      fl += g;
-      st.set("fl", fl);
       !st.get("nb:gardien", 0) && ((titre = "Tu reçois le titre <b>Gardien du souffle</b>."), st.set("nb:gardien", 1));
     }
     const m = Math.floor(RS.t / 60),
       sec = Math.round(RS.t % 60);
     ov(
-      `<div class="nbot win"><small>Séance ${n} · ${L.th[0]}</small><b>Séance terminée</b><span>${m} min ${sec ? sec + " s" : ""} · ${RS.perfects} boules parfaites</span><span>Respirations alignées : <b>${RS.best}</b> d’affilée${RS.harm ? " · " + RS.harm + " harmonie" + (RS.harm > 1 ? "s" : "") : ""}</span><span>${L.frag ? "🦪 +" + L.frag + " fragment" + (L.frag > 1 ? "s" : "") + " de nacre" : ""}${g ? " · +" + g + " 🫧" : ""}</span>${titre ? `<p class="nbhelp">${titre}</p>` : ""}<div class="nbob"><button class="nbbig" data-a="nbBr" data-v="${n + 1}">Séance ${n + 1}</button><button class="nbpill" data-a="nbBr" data-v="${n}">Refaire</button><button class="nbpill" data-a="nbQ">Retour</button></div></div>`,
+      `<div class="nbot win"><small>Séance ${n} · ${L.th[0]}</small><b>Séance terminée</b><span>${m} min${sec ? " " + sec + " s" : ""}</span><span>${L.frag ? "🦪 +" + L.frag + " fragment" + (L.frag > 1 ? "s" : "") + " de nacre" : ""}${g ? " · +" + g + " 🫧" : ""}</span>${titre ? `<p class="nbhelp">${titre}</p>` : ""}<div class="nbob"><button class="nbbig" data-a="nbBr" data-v="${n + 1}">Séance ${n + 1}</button><button class="nbpill" data-a="nbBr" data-v="${n}">Refaire</button><button class="nbpill" data-a="nbQ">Retour</button></div></div>`,
     );
     [659, 784, 988, 1318].forEach((fr, i) => bell(fr, 0.045, 2, i * 0.18));
   };
@@ -2483,14 +2492,14 @@
     S.t = RS.t;
     if (RS.done) return;
     // guide respiratoire
-    const prevPhase = RS.gt / rCycle() < RINH;
-    RS.gt += dt;
-    if (RS.gt >= rCycle()) ((RS.gt -= rCycle()), RS.ci++, L.two && (RS.side = -RS.side));
-    const ph = RS.gt / rCycle() < RINH;
+    const prevPhase = RS.gt / rCycle() < rInh();
+    RS.hold >= 0 && (RS.gt += dt);
+    if (RS.gt >= rCycle()) RS.gt -= rCycle();
+    const ph = RS.gt / rCycle() < rInh();
     if (RS.guided && ph !== prevPhase) ph ? bell(1046, 0.03, 1.6) : bell(784, 0.025, 2);
     // boule qui grossit pendant qu'on maintient ; elle fond si on attend trop
     if (RS.hold >= 0) {
-      const inhT = rCycle() * RINH,
+      const inhT = rCycle() * rInh(),
         f = (RS.t - RS.hold) / inhT;
       RS.fill = Math.min(1, f);
       if (f > 1.15) RS.melt = Math.min(0.7, RS.melt + dt * 0.25);
@@ -2499,7 +2508,7 @@
     // bonshommes : 1er après 15 s (30 s en séance 1), puis toutes les 15 à 25 s ; 40 s pour traverser
     const ending = RS.t > L.dur - 12;
     if (!ending && (RS.spawnT -= dt) <= 0) {
-      RS.spawnT = rnd(8, 13);
+      RS.spawnT = rnd(8, 13) * (st.get("nb:r10", 0) ? 1.3 : 1);
       const dir = Math.random() < 0.5 ? 1 : -1,
         cols = ["#f3b8d6", "#b7d8f2", "#cfe6c8", "#ffe2a8", "#d9c8ff"];
       RS.en.push({ k: "N", st: "arrive", x: dir > 0 ? -W * 0.08 : W * 1.08, dir, y: H * rnd(0.66, 0.72), r: Math.min(W, H * 1.2) * 0.05, ph: rnd(0, 6), t: 0, hit: 0, blink: 2, look: 0, col: cols[(Math.random() * 5) | 0], col2: cols[(Math.random() * 5) | 0], pom: { x: 0, y: 0, vx: 0, vy: 0 }, trail: [], vx: 0, dk: 0, vis: 1, harm: L.harm && Math.random() < 0.5 ? rnd(0.3, 0.7) : -1, harmT: 0 });
@@ -2544,19 +2553,17 @@
         if (e && !e.happy && !e.gone) {
           let pts = b.perfect ? 3 : 1;
           b.zen && (pts *= 2);
-          st.get("nb:r10", 0) && (pts *= 3);
           if (e.harmT > 0 && b.perfect) {
             pts *= 5;
             RS.harm++;
             RS.star = { x: W * 0.1, y: H * 0.1, t: 0 };
-            rTxt(e.x, e.y - e.r * 4.6, "Harmonie ×5 ✦", "#ffe9a8");
+            rTxt(e.x, e.y - e.r * 4.6, "Harmonie ✦", "#ffe9a8");
             [1046, 1318, 1568, 2093].forEach((fr, i) => bell(fr, 0.04, 1.6, i * 0.1));
           }
           RS.score += pts;
           e.happy = 0.01;
           rPuff(e.x, e.y - e.r * 1.8, 22, e.r, "#ffffff", 0);
           rPuff(e.x, e.y - e.r * 2.2, 8, e.r, "#ffe9a8", 1);
-          rTxt(e.x, e.y - e.r * 4, "+" + pts, "#ffffff");
           bell(1568, 0.03, 1.2);
         } else rPuff(b.tx, b.ty, 10, Math.min(W, H) * 0.03, "#ffffff", 1);
       }
@@ -2734,10 +2741,10 @@
     // jauge(s) de respiration
     const P = rCycle(),
       g = rGuide(),
-      inhPh = RS.gt / P < RINH,
+      inhPh = RS.gt / P < rInh(),
       R0g = Math.min(W, H) * 0.12,
       gys = H * 0.84,
-      sides = L.two ? [-1, 1] : [0];
+      sides = L.dur >= 1e8 ? [] : L.two ? [-1, 1] : [0];
     for (const sd of sides) {
       const gx = W / 2 + sd * W * 0.22,
         on = !L.two || sd === RS.side;
@@ -2752,7 +2759,14 @@
       C.beginPath();
       C.arc(gx, gys, R0g * 0.83, 0, 7);
       C.stroke();
-      if (!L.blind && on) {
+      if (!L.blind && on && RS.hold < 0 && RS.rel && RS.t - RS.rel < (RS.exDur || 0)) {
+        C.strokeStyle = "rgba(255,210,235,.9)";
+        C.lineWidth = 4;
+        C.beginPath();
+        C.arc(gx, gys, R0g * (0.15 + 0.85 * (1 - (RS.t - RS.rel) / RS.exDur)), 0, 7);
+        C.stroke();
+      }
+      if (!L.blind && on && RS.hold >= 0) {
         C.strokeStyle = inhPh ? "rgba(190,230,255,.95)" : "rgba(255,210,235,.9)";
         C.lineWidth = 4;
         C.beginPath();
@@ -2778,13 +2792,11 @@
           : zone
             ? "Relâche maintenant : expire"
             : "Inspire… garde le doigt posé"
-        : RS.t - RS.rel < 2.5 && RS.rel
+        : RS.t - RS.rel < (RS.exDur || 2.5) && RS.rel
           ? "Expire doucement…"
           : L.blind
-            ? "Maintiens pour inspirer, au ressenti"
-            : inhPh
-              ? "Maintiens le doigt pour inspirer"
-              : "Attends l’anneau, puis inspire";
+            ? "Appuie sur le bouton, respire au ressenti"
+            : "Appuie sur le bouton pour inspirer";
     // consigne lisible : texte blanc sur une pastille sombre
     const pill = (txt2, y, col) => {
       const fs = Math.round(Math.min(W, H) * 0.045),
@@ -2797,7 +2809,7 @@
       C.fillText(txt2, W / 2, y);
     };
     C.font = `800 ${Math.round(Math.min(W, H) * 0.045)}px system-ui,sans-serif`;
-    pill(lab, gys - R0g * 1.4, zone ? "#ffe39a" : RS.hold >= 0 ? "#bfe6ff" : "#ffffff");
+    L.dur < 1e8 && pill(lab, gys - R0g * 1.4, zone ? "#ffe39a" : RS.hold >= 0 ? "#bfe6ff" : "#ffffff");
     if (RS.zen > 0) pill("Zen ✦ points ×2", H * 0.17, "#ffe9a8");
     for (const tx of RS.txt) {
       C.globalAlpha = clamp(2.4 - tx.t, 0, 1);
@@ -2970,6 +2982,53 @@
         for (let i = 0; i < 4; i++) (C.beginPath(), C.roundRect ? C.roundRect(60 + i * 18, 82, 17, 28, 4) : C.rect(60 + i * 18, 82, 17, 28), C.fill(), C.stroke());
         sm(230, 110, 18, { st: "windup", t: 0.9 });
         arrow(150, 60, 40);
+      } else if (kind === "rbouton") {
+        C.fillStyle = "rgba(20,26,80,.35)";
+        C.beginPath();
+        C.arc(160, 92, 46, 0, 7);
+        C.fill();
+        C.strokeStyle = "rgba(255,220,130,.6)";
+        C.lineWidth = 9;
+        C.beginPath();
+        C.arc(160, 92, 34, 0, 7);
+        C.stroke();
+        ball(160, 92, 8);
+        C.strokeStyle = "rgba(255,255,255,.8)";
+        C.lineWidth = 3;
+        for (const q of [58, 70]) (C.beginPath(), C.arc(160, 92, q, 0, 7), C.stroke());
+        mitt(205, 135, 0);
+      } else if (kind === "rinspire") {
+        [[60, 9], [160, 18], [262, 30]].forEach(([x, rr]) => ball(x, 92, rr));
+        C.strokeStyle = "#ffe39a";
+        C.lineWidth = 4;
+        C.beginPath();
+        C.arc(262, 92, 36, 0, 7);
+        C.stroke();
+        arrow(88, 125, 40);
+        arrow(190, 125, 40);
+      } else if (kind === "rexpire") {
+        sm(260, 105, 19);
+        ball(55, 118, 22);
+        C.strokeStyle = "rgba(255,255,255,.85)";
+        C.lineWidth = 3;
+        C.setLineDash([2, 9]);
+        C.beginPath();
+        C.moveTo(82, 112);
+        C.quadraticCurveTo(160, 20, 240, 66);
+        C.stroke();
+        C.setLineDash([]);
+        ball(150, 44, 12);
+        C.fillStyle = "#ffe39a";
+        for (const [x, y] of [[236, 54], [284, 60], [262, 40]]) (C.beginPath(), C.arc(x, y, 4, 0, 7), C.fill());
+      } else if (kind === "rfond") {
+        ball(160, 88, 30);
+        C.fillStyle = "rgba(180,210,255,.8)";
+        for (const [x, y, rr] of [[150, 126, 5], [170, 132, 7], [186, 122, 4]]) (C.beginPath(), C.ellipse(x, y, rr, rr * 0.6, 0, 0, 7), C.fill());
+        C.strokeStyle = "#ffd86b";
+        C.lineWidth = 3;
+        C.beginPath();
+        C.arc(160, 88, 38, 0.2, 5.8);
+        C.stroke();
       } else if (kind === "boss") {
         drawBoss({ k: "B", st: "idle", hp: 6, ph: 1, t: 0, hit: 0, blink: 1, look: 0, pom: { x: 0, y: 0 } }, { x: 160, y: 140, r: 22 });
       }
@@ -3010,12 +3069,13 @@
       CL = MODE === "c",
       cb = Math.max(1, st.get("nb:clv", 1)),
       LS = typeof UNL === "function" && UNL();
+    const MAIN = CL ? `<button class="nbl-p nbl-big" data-a="nbCl" data-v="${cb}">${IC.play}Jouer le niveau ${cb}</button>` : R ? `<button class="nbl-p nbl-big" data-a="nbBr" data-v="${rBest()}">${IC.play}Séance ${rBest()}</button>` : `<button class="nbl-p nbl-big" data-a="nbGo" data-v="${b}">${IC.play}Jouer le niveau ${b}</button>`,
+      SEC = R ? `${LS ? `<button class="nbl-b" data-a="nbRLv" aria-label="Choisir une séance"><b>Séance ${rBest()} ▾</b><small>choisir</small></button>` : ""}<button class="nbl-b" data-a="nbROpt" aria-label="Réglages de la respiration"><b>Réglages</b><small>${st.get("nb:r10", 0) ? "cycle 10 s" : "cycle 8 s"}${st.get("nb:rlong", 0) ? " · 8 min" : ""}</small></button>` : CL ? "" : LS ? `<button class="nbl-b" data-a="nbLv" aria-label="Choisir un niveau"><b>Niveau ${b} ▾</b><small><i>★</i> ${tot}</small></button>` : "";
     app.innerHTML = `<div class="nbl${R ? " rsp" : ""}"><canvas id="nbc" aria-label="Boule de neige"></canvas>
 <div class="nblt">${bk("home")}<div class="nblw">${R ? "La baie au clair de lune" : CL ? "Mode classique" : DECOR[palOf(b)]}</div><div class="chip">🫧 ${FLX()}</div></div>
-<div class="nblh"><b>Boule de neige</b><small>Rang : ${rang()}</small></div>
+<div class="nblh"><b>Boule de neige</b></div>
 <div class="nblm" role="tablist"><button role="tab" class="${R || CL ? "" : "on"}" aria-selected="${!R && !CL}" data-a="nbMode" data-v="b">${IC.epee}Bataille</button><button role="tab" class="${CL ? "on" : ""}" aria-selected="${CL}" data-a="nbMode" data-v="c">${IC.boule}Classique</button><button role="tab" class="${R ? "on" : ""}" aria-selected="${R}" data-a="nbMode" data-v="r">${IC.lune}Respiration</button></div>
-<div class="nblc">${CL ? `<button class="nbl-p nbl-big" data-a="nbCl" data-v="${cb}">${IC.play}Classique · niveau ${cb}</button>` : R ? `<button class="nbl-p nbl-big" data-a="nbBr" data-v="${rBest()}">${IC.play}Séance ${rBest()}</button>${LS ? `<button class="nbl-b" data-a="nbRLv" aria-label="Choisir une séance"><b>Séance ${rBest()} ▾</b><small>record ✦ ${st.get("nb:rbest", 0)}</small></button>` : ""}<button class="nbl-b" data-a="nbROpt" aria-label="Réglages de la respiration"><b>Réglages</b><small>${st.get("nb:r10", 0) ? "cycle 10 s" : "cycle 8 s"}${st.get("nb:rlong", 0) ? " · 8 min" : ""}</small></button>` : RK ? `<button class="nbl-p nbl-big" data-a="nbRk">${IC.play}Jouer le mode Rank</button><button class="nbl-b" data-a="infBd" data-v="${ID}" aria-label="Classement"><b>Classement ▾</b><small>Record : ${typeof infBest === "function" ? infBest(ID) : 0} pts</small></button>` : `<button class="nbl-p nbl-big" data-a="nbGo" data-v="${b}">${IC.play}Jouer le niveau ${b}</button>${LS ? `<button class="nbl-b" data-a="nbLv" aria-label="Choisir un niveau"><b>Niveau ${b} ▾</b><small><i>★</i> ${tot}</small></button>` : ""}`}</div>
-<div class="nblside">${R ? "" : `<button class="nbl-i" style="--c:#ffd86b" data-a="nbRk" aria-label="Mode Rank">${IC.coupe}<span>Mode Rank</span></button><button class="nbl-i" style="--c:#ff9a6b" data-a="infBd" data-v="${ID}" aria-label="Classement du mode Rank">${IC.top}<span>Classement</span></button>`}<button class="nbl-i" style="--c:#9ad4ff" data-a="nbAm" aria-label="Les bonhommes">${IC.livre}<span>Bonshommes</span></button><button class="nbl-i" style="--c:#ff8ad8" data-a="nbRu" aria-label="Règles">${IC.regles}<span>Règles</span></button></div>
+<div class="nblc"><div class="nblg l"><button class="nbl-i" style="--c:#9ad4ff" data-a="nbAm" aria-label="Almanach">${IC.livre}<span>Almanach</span></button><button class="nbl-i" style="--c:#ff8ad8" data-a="nbRu" aria-label="Règles">${IC.regles}<span>Règles</span></button></div>${MAIN}<div class="nblg r">${SEC}${R ? "" : `<button class="nbl-i" style="--c:#ffd86b" data-a="nbRk" aria-label="Mode Rank">${IC.coupe}<span>Mode Rank</span></button><button class="nbl-i" style="--c:#ff9a6b" data-a="infBd" data-v="${ID}" aria-label="Classement du mode Rank">${IC.top}<span>Classement</span></button>`}</div></div>
 <div class="nblp" id="nblp" hidden></div></div>`;
     CV = $$("#nbc");
     C = CV.getContext("2d");
@@ -3023,22 +3083,35 @@
     root.addEventListener("pointerdown", (e) => {
       const p = $$("#nblp");
       p && !p.hidden && !e.target.closest(".nblp,button") && closePanel();
+      if (S && S.demo && !RS && !e.target.closest(".nblp,button,.nblt")) {
+        const rc = CV.getBoundingClientRect(),
+          tx = e.clientX - rc.left,
+          ty = e.clientY - rc.top;
+        S.pb.push({ x0: W / 2, y0: H * 1.02, tx, ty, t: 0, dur: 0.34, full: 0, r0: Math.min(W, H) * 0.035, cx: S.camX, cy: S.camY, lock: enemyAt(tx, ty, 1.35) });
+      }
     });
     size();
     S = null;
-    level(b);
-    S.demo = 1;
-    S.tod = todNow();
-    S.pal = RK ? 4 : palOf(b);
-    S.state = "demo";
-    S.paciT = rnd(4, 8);
-    S.spawnT = 0.2;
-    S.L = Object.assign({}, S.L, { feint: 0, boss: 0, mix: S.L.mix.replace(/[VJO]/g, (c) => (c === SPEC[S.tod][0] ? c : "N")) + SPEC[S.tod][0] });
-    const rs = () => S && size();
+    RS = null;
+    if (R) {
+      S = { t: 0, L: { tel: 1.4 }, demo: 1, camX: 0, camY: 0, en: [], walls: [] };
+      // Respiration : la vraie baie au clair de lune, sans murs ni fort
+      RS = { L: Object.assign({}, rLv(rBest()), { dur: 1e9, finale: false, blind: false, two: false }), t: 0, gt: 0, ci: 0, hold: -1, fill: 0, melt: 0, rel: 0, en: [], balls: [], parts: [], txt: [], spawnT: 1, streak: 0, best: 0, harm: 0, score: 0, zen: 0, guided: 0, done: 0, side: 1, lastG: 0, perfects: 0, giant: null };
+    } else {
+      level(b, 0, CL ? 1 : 0);
+      S.demo = 1;
+      S.tod = todNow();
+      S.pal = RK ? 4 : palOf(b);
+      S.state = "demo";
+      S.paciT = rnd(4, 8);
+      S.spawnT = 0.2;
+      S.L = Object.assign({}, S.L, { feint: 0, boss: 0, mix: S.L.mix.replace(/[VJO]/g, (c) => (c === SPEC[S.tod][0] ? c : "N")) + SPEC[S.tod][0] });
+    }
+    const rs = () => (S || RS) && size();
     addEventListener("resize", rs);
     ARR.push(() => removeEventListener("resize", rs));
     last = 0;
-    RAF = requestAnimationFrame(loop);
+    RAF = requestAnimationFrame(R ? rLoop : loop);
     window.scrollTo(0, 0);
   }
 
@@ -3060,7 +3133,7 @@
     },
     nbROpt: () =>
       panel(
-        `<h3>Réglages de la respiration</h3><p class="note">Le cycle normal dure 8 s (3,5 s d’inspiration, 4,5 s d’expiration).</p><div class="nbob"><button class="nbbig" data-a="nbRT" data-v="r10">${st.get("nb:r10", 0) ? "✓ " : ""}Cycle lent de 10 s (points ×3)</button><button class="nbbig" data-a="nbRT" data-v="rlong">${st.get("nb:rlong", 0) ? "✓ " : ""}Séances longues de 8 min</button></div>`,
+        `<h3>Réglages de la respiration</h3><p class="note">Le cycle normal dure 8 s (3,5 s d’inspiration, 4,5 s d’expiration). Le cycle lent dure 10 s (5 s / 5 s). Sans séance longue, une séance dure 2 min 30 au plus (3 min en cycle lent).</p><div class="nbob"><button class="nbbig" data-a="nbRT" data-v="r10">${st.get("nb:r10", 0) ? "✓ " : ""}Cycle lent de 10 s (5 s / 5 s)</button><button class="nbbig" data-a="nbRT" data-v="rlong">${st.get("nb:rlong", 0) ? "✓ " : ""}Séances longues de 8 min</button></div>`,
       ),
     nbRT: (v) => (st.set("nb:" + v, st.get("nb:" + v, 0) ? 0 : 1), act.nbROpt(), nbHub(), act.nbROpt()),
     nbSoon: () =>
@@ -3090,15 +3163,30 @@
     nbAm: () =>
       panel(
         (() => {
-          const v = seen(),
+          const v = MODE === "r" ? ["N"] : seen(),
             vus = v.map((k) => ALMA.find((a) => a[0] === k)).filter(Boolean),
-            caches = ALMA.filter((a) => !v.includes(a[0])).sort((a, b) => ALMQ[a[0]] - ALMQ[b[0]]);
-          return `<h3>Les bonshommes · ${vus.length}/${ALMA.length}</h3>${vus.map((a) => `<div class="nbam">${icoEnemy(a[0])}<div><b>${a[1]}</b><span>${a[2]}</span><small>${a[3]}</small></div></div>`).join("")}${caches.map((a) => `<div class="nbam nbamx">${icoEnemy(a[0], 1)}<div><b>???</b><span>Pas encore rencontré.</span><small>Apparaît vers le niveau ${ALMQ[a[0]]}</small></div></div>`).join("")}`;
+            caches = (MODE === "r" ? [] : ALMA.filter((a) => !v.includes(a[0]))).sort((a, b) => ALMQ[a[0]] - ALMQ[b[0]]);
+          return `<h3>Les bonshommes${MODE === "r" ? "" : ` · ${vus.length}/${ALMA.length}`}</h3>${vus.map((a) => `<div class="nbam">${icoEnemy(a[0])}<div><b>${a[1]}</b><span>${a[2]}</span><small>${a[3]}</small></div></div>`).join("")}${caches.map((a) => `<div class="nbam nbamx">${icoEnemy(a[0], 1)}<div><b>???</b><span>Pas encore rencontré.</span><small>Apparaît vers le niveau ${ALMQ[a[0]]}</small></div></div>`).join("")}`;
         })(),
       ),
     nbRu: () =>
       panel(
-        `<h3>Les règles</h3>
+        MODE === "c"
+          ? `<h3>Les règles · Classique</h3>
+<div class="nbrr">${ruleImg("viser")}<p class="note"><b>Vise</b> n’importe quel bonhomme du terrain : la boule part <b>là où tu vises</b>. Maintiens pour la charger (une boule pleine compte double), relâche pour lancer.</p></div>
+<div class="nbrr">${ruleImg("reserve")}<p class="note">Pas de fort et <b>boules illimitées</b> : tu peux tirer sans t’arrêter, mais tu ne peux pas te cacher.</p></div>
+<div class="nbrr">${ruleImg("lueur")}<p class="note">Une <b>lueur dorée</b> annonce une boule qui arrive vers toi. Touché, tu perds un cœur et tu es aveuglé un instant.</p></div>
+<div class="nbrr">${ruleImg("boss")}<p class="note">Tous les 10 niveaux, le <b>Gros Père Bonhomme</b>. Le jour, le soir et la nuit amènent chacun leurs propres bonshommes. Élimine-les tous, vague après vague, pour réussir le niveau.</p></div>
+<p class="note">Clavier : Espace charge et lance (la visée se cale sur le bonhomme le plus proche). Souris : vise et clique. Tactile : touche un bonhomme.</p>`
+          : MODE === "r"
+            ? `<h3>Les règles · Respiration</h3>
+<p class="note">Un mode sans danger, sans vies ni défaite : on respire avec la neige.</p>
+<div class="nbrr">${ruleImg("rbouton")}<p class="note"><b>Commence :</b> appuie sur le bouton rond en bas (ou Espace). L’inspiration ne démarre que quand tu appuies.</p></div>
+<div class="nbrr">${ruleImg("rinspire")}<p class="note"><b>Inspire :</b> garde appuyé pendant que la boule grossit. Relâche quand elle atteint l’anneau doré.</p></div>
+<div class="nbrr">${ruleImg("rexpire")}<p class="note"><b>Expire :</b> la boule part tout doucement vers un bonhomme, et l’apaise quand ton souffle se termine. Attends la fin avant de recommencer.</p></div>
+<div class="nbrr">${ruleImg("rfond")}<p class="note">Ne retiens pas trop longtemps : la boule fond. Trop petite, elle ne compte pas.</p></div>
+<p class="note">La séance se termine quand la jauge du haut est pleine. Les Réglages changent la durée du cycle (8 s ou 10 s) et celle de la séance.</p>`
+            : `<h3>Les règles</h3>
 <div class="nbrr">${ruleImg("pencher")}<p class="note"><b>Penche-toi</b> à gauche ou à droite pour sortir de ton fort. Tu ne vois et ne vises que les bonshommes <b>de ce côté</b>.</p></div>
 <div class="nbrr">${ruleImg("viser")}<p class="note">La boule part <b>là où tu vises</b> : maintiens pour la charger (une boule pleine compte double), relâche pour lancer.</p></div>
 <div class="nbrr">${ruleImg("lueur")}<p class="note">Une <b>lueur dorée</b> de ton côté : une boule arrive, rentre à l’abri ! Touché, tu es aveuglé par la neige un bon moment.</p></div>
