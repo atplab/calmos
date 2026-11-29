@@ -538,7 +538,7 @@ function plStart(e) {
     if (!a || !SO.P[a]) return;
     const s = (e, t) => setTimeout(e, t);
     "chess" === t
-      ? (act.open("chess"), s(() => act.chDlg(a), 80))
+      ? ((st.set("sg:sel", "chess"), act.open("jeuxsociete")), s(() => act.chDlg(a), 80))
       : "scrabble" === t
         ? (act.scrOpen(a),
           s(() => {

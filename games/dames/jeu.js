@@ -1158,7 +1158,7 @@
   act.socPlay = function (e) {
     const [t, a] = String(e).split(":");
     if (t === "draughts" && a && SO.P[a]) {
-      act.open("draughts");
+      (st.set("sg:sel", "draughts"), act.open("jeuxsociete"));
       setTimeout(() => act.dmInv(a), 300);
       return;
     }

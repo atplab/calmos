@@ -65,7 +65,7 @@
       SC.hand = false;
       scrDraw();
     };
-    app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><span class="tl">À deux · même appareil</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles à deux"></section>`;
+    app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><button class="tl tlk" data-a="scHist">Derniers coups</button><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles à deux"></section>`;
     scrLoad().then(() => {
       $("#scg") && scrDraw();
     });

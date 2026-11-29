@@ -54838,7 +54838,7 @@ function scrOpen(e) {
     pay: "",
     slow: 0,
   }),
-    (app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><button class="tl" data-a="scHist">Derniers coups</button><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles avec ${esc(scrNm(e))}"></section>`),
+    (app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><button class="tl tlk" data-a="scHist">Derniers coups</button><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles avec ${esc(scrNm(e))}"></section>`),
     scrWatch(e),
     scrLoad().then(() => {
       $("#scg") && scrDraw();
@@ -55076,7 +55076,7 @@ function scrOpenIA(N) {
   } catch (e) {}
   (!g || g.e) && ((g = scrNew("me", "ia", null)), SC.frN && (g.fr = SC.frN), st.set("scr:ia", g));
   ((SC.G.ia = g), (SC.got.ia = !0), (SC.err.ia = 0));
-  ((app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><span class="tl">IA · ${scrIaTl()}</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles contre l’IA"></section>`),
+  ((app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><button class="tl tlk" data-a="scHist" title="IA · ${scrIaTl()}">Derniers coups</button><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles contre l’IA"></section>`),
     scrLoad().then(() => {
       $("#scg") && scrDraw();
     }),
@@ -55639,8 +55639,8 @@ const SCA = {
     const g = SC.G[SC.fid];
     if (!g) return;
     const old = document.getElementById("schm");
-    old && old.remove();
-    const o = g.p.indexOf(SO.uid),
+    if (old) return void old.remove();
+    const o = g.p.indexOf(scrMe()),
       nm = esc(scrNm(SC.fid));
     const L = (g.h || [])
       .slice(-14)
@@ -55652,12 +55652,22 @@ const SCA = {
       .join("");
     const d = document.createElement("div");
     d.id = "schm";
-    d.className = "ccov";
-    d.innerHTML = `<div class="glass ccbox"><h2>Derniers coups</h2>${L ? `<ul class="schl">${L}</ul>` : '<p class="note">Aucun coup pour l’instant.</p>'}<button class="btn alt" data-a="scHistX">Fermer</button></div>`;
+    d.className = "schmenu";
+    d.setAttribute("role", "menu");
+    d.innerHTML = `<h2>Derniers coups</h2>${L ? `<ul class="schl">${L}</ul>` : '<p class="note">Aucun coup pour l’instant.</p>'}`;
     document.body.appendChild(d);
-    d.addEventListener("click", (e) => {
-      e.target === d && d.remove();
-    });
+    const bt = document.querySelector(".top [data-a=scHist]"),
+      r = bt ? bt.getBoundingClientRect() : { left: 12, bottom: 60, width: 0 };
+    d.style.top = Math.round(r.bottom + 8) + "px";
+    d.style.left = Math.max(8, Math.min(innerWidth - d.offsetWidth - 8, r.left + r.width / 2 - d.offsetWidth / 2)) + "px";
+    setTimeout(() => {
+      const f = (e) => {
+        if (d.contains(e.target) || (e.target.closest && e.target.closest("[data-a=scHist]"))) return;
+        d.remove();
+        document.removeEventListener("pointerdown", f, true);
+      };
+      document.addEventListener("pointerdown", f, true);
+    }, 0);
   },
   scHistX: () => {
     const d = document.getElementById("schm");
@@ -97862,7 +97872,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1392 · gs644${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1397 · gs649${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -98490,7 +98500,7 @@ function plStart(e) {
     if (!a || !SO.P[a]) return;
     const s = (e, t) => setTimeout(e, t);
     "chess" === t
-      ? (act.open("chess"), s(() => act.chDlg(a), 80))
+      ? ((st.set("sg:sel", "chess"), act.open("jeuxsociete")), s(() => act.chDlg(a), 80))
       : "scrabble" === t
         ? (act.scrOpen(a),
           s(() => {
@@ -105090,10 +105100,10 @@ setTimeout(
           st.set("scr:mode", "s");
           scrOpen(f);
         } else if (g === "chess") {
-          act.open("chess");
+          (st.set("sg:sel", "chess"), act.open("jeuxsociete"));
           setTimeout(() => act.chOpen(f), 150);
         } else if (g === "draughts") {
-          act.open("draughts");
+          (st.set("sg:sel", "draughts"), act.open("jeuxsociete"));
           setTimeout(() => act.dmOpen(f), 300);
         }
       },
@@ -105103,7 +105113,7 @@ setTimeout(
           "scrabble" === g
             ? (st.set("scr:mode", "s"), scrOpen(f))
             : "draughts" === g
-              ? (act.open("draughts"), setTimeout(() => act.dmOpen(f), 300))
+              ? ((st.set("sg:sel", "draughts"), act.open("jeuxsociete")), setTimeout(() => act.dmOpen(f), 300))
               : "galac" === g
                 ? ((GF.rcOpp = f), act.open(g))
                 : "billard" === g
@@ -105974,7 +105984,7 @@ const snow = (e) => {
                 : scrHub()
               : "chess" === t
                 ? a
-                  ? (act.open("chess"), setTimeout(() => act.chOpen(a), 150))
+                  ? ((st.set("sg:sel", "chess"), act.open("jeuxsociete")), setTimeout(() => act.chOpen(a), 150))
                   : chHub()
                 : "hoho" === t
                   ? a
@@ -107897,7 +107907,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
         CH.cfg.col = r.o.col || 0;
         CH.cfg.tc = r.o.tc || 0;
         st.set("ch:cfg", CH.cfg);
-        act.open("chess");
+        (st.set("sg:sel", "chess"), act.open("jeuxsociete"));
         setTimeout(() => act.chInv(o.u), 120);
       } else rmHostX(r, o);
     } else if (r.g === "scrabble") {
@@ -123751,7 +123761,7 @@ body.arhall .arw::after {
   act.socPlay = function (e) {
     const [t, a] = String(e).split(":");
     if (t === "draughts" && a && SO.P[a]) {
-      act.open("draughts");
+      (st.set("sg:sel", "draughts"), act.open("jeuxsociete"));
       setTimeout(() => act.dmInv(a), 300);
       return;
     }
@@ -123881,7 +123891,7 @@ body.arhall .arw::after {
       SC.hand = false;
       scrDraw();
     };
-    app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><span class="tl">À deux · même appareil</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles à deux"></section>`;
+    app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><button class="tl tlk" data-a="scHist">Derniers coups</button><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles à deux"></section>`;
     scrLoad().then(() => {
       $("#scg") && scrDraw();
     });
@@ -127860,7 +127870,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
         if (
           e.target.closest &&
           e.target.closest(
-            ".sgsht [data-a=chSoc],.sgsht [data-a=chInv],.sgsht [data-a=chOpen],.sgsht .chsow [data-a=rmNew],.sgsht .chsow [data-a=rmCode]",
+            ".sgsht [data-a=chSoc],.sgsht [data-a=chInv],.sgsht [data-a=chOpen],.sgsht [data-a=scrOpen],.sgsht [data-a=dmInv],.sgsht [data-a=dmOpen],.sgsht .chsow [data-a=rmNew],.sgsht .chsow [data-a=rmCode]",
           )
         ) {
           const o = e.target.closest(".sgsht"),
@@ -154268,6 +154278,53 @@ body:not(#zz) .sgw > .vztp {
   #scg .sca > button {
     min-height: 0 !important;
     height: 54px !important;
+  }
+}
+.top.stk > .tl.tlk {
+  pointer-events: auto;
+}
+@media (orientation: portrait), (max-width: 799px), (min-height: 861px) {
+  #app:has(#scg) .top.stk {
+    margin-bottom: 2px !important;
+  }
+  #scg .scs {
+    margin-bottom: 4px !important;
+  }
+  #scg .scpv {
+    margin-top: 2px !important;
+    margin-bottom: 2px !important;
+  }
+  #scg .scrk {
+    margin-bottom: 4px !important;
+  }
+  #scg .scbw:not(.z) {
+    width: min(100%, max(220px, calc(100dvh - 400px)));
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+.schmenu {
+  position: fixed;
+  z-index: 60;
+  width: min(300px, calc(100vw - 16px));
+  max-height: 60dvh;
+  overflow-y: auto;
+  padding: 10px 16px 6px;
+  border-radius: 18px;
+  background: #2a2370;
+  border: 2px solid rgba(196, 186, 255, 0.32);
+  box-shadow: 0 12px 32px rgba(8, 6, 40, 0.5);
+  color: #f3f0ff;
+  animation: schmin 0.15s ease-out;
+}
+.schmenu h2 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+@keyframes schmin {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
   }
 }
 </style>

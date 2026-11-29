@@ -135,10 +135,10 @@ setTimeout(
           st.set("scr:mode", "s");
           scrOpen(f);
         } else if (g === "chess") {
-          act.open("chess");
+          (st.set("sg:sel", "chess"), act.open("jeuxsociete"));
           setTimeout(() => act.chOpen(f), 150);
         } else if (g === "draughts") {
-          act.open("draughts");
+          (st.set("sg:sel", "draughts"), act.open("jeuxsociete"));
           setTimeout(() => act.dmOpen(f), 300);
         }
       },
@@ -148,7 +148,7 @@ setTimeout(
           "scrabble" === g
             ? (st.set("scr:mode", "s"), scrOpen(f))
             : "draughts" === g
-              ? (act.open("draughts"), setTimeout(() => act.dmOpen(f), 300))
+              ? ((st.set("sg:sel", "draughts"), act.open("jeuxsociete")), setTimeout(() => act.dmOpen(f), 300))
               : "galac" === g
                 ? ((GF.rcOpp = f), act.open(g))
                 : "billard" === g

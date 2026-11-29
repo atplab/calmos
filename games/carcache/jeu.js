@@ -1578,7 +1578,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
         CH.cfg.col = r.o.col || 0;
         CH.cfg.tc = r.o.tc || 0;
         st.set("ch:cfg", CH.cfg);
-        act.open("chess");
+        (st.set("sg:sel", "chess"), act.open("jeuxsociete"));
         setTimeout(() => act.chInv(o.u), 120);
       } else rmHostX(r, o);
     } else if (r.g === "scrabble") {

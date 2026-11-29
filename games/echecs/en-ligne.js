@@ -199,7 +199,7 @@
         if (
           e.target.closest &&
           e.target.closest(
-            ".sgsht [data-a=chSoc],.sgsht [data-a=chInv],.sgsht [data-a=chOpen],.sgsht .chsow [data-a=rmNew],.sgsht .chsow [data-a=rmCode]",
+            ".sgsht [data-a=chSoc],.sgsht [data-a=chInv],.sgsht [data-a=chOpen],.sgsht [data-a=scrOpen],.sgsht [data-a=dmInv],.sgsht [data-a=dmOpen],.sgsht .chsow [data-a=rmNew],.sgsht .chsow [data-a=rmCode]",
           )
         ) {
           const o = e.target.closest(".sgsht"),

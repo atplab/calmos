@@ -353,7 +353,7 @@ function scrOpen(e) {
     pay: "",
     slow: 0,
   }),
-    (app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><button class="tl" data-a="scHist">Derniers coups</button><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles avec ${esc(scrNm(e))}"></section>`),
+    (app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><button class="tl tlk" data-a="scHist">Derniers coups</button><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles avec ${esc(scrNm(e))}"></section>`),
     scrWatch(e),
     scrLoad().then(() => {
       $("#scg") && scrDraw();
@@ -591,7 +591,7 @@ function scrOpenIA(N) {
   } catch (e) {}
   (!g || g.e) && ((g = scrNew("me", "ia", null)), SC.frN && (g.fr = SC.frN), st.set("scr:ia", g));
   ((SC.G.ia = g), (SC.got.ia = !0), (SC.err.ia = 0));
-  ((app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><span class="tl">IA · ${scrIaTl()}</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles contre l’IA"></section>`),
+  ((app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><button class="tl tlk" data-a="scHist" title="IA · ${scrIaTl()}">Derniers coups</button><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles contre l’IA"></section>`),
     scrLoad().then(() => {
       $("#scg") && scrDraw();
     }),
@@ -1154,8 +1154,8 @@ const SCA = {
     const g = SC.G[SC.fid];
     if (!g) return;
     const old = document.getElementById("schm");
-    old && old.remove();
-    const o = g.p.indexOf(SO.uid),
+    if (old) return void old.remove();
+    const o = g.p.indexOf(scrMe()),
       nm = esc(scrNm(SC.fid));
     const L = (g.h || [])
       .slice(-14)
@@ -1167,12 +1167,22 @@ const SCA = {
       .join("");
     const d = document.createElement("div");
     d.id = "schm";
-    d.className = "ccov";
-    d.innerHTML = `<div class="glass ccbox"><h2>Derniers coups</h2>${L ? `<ul class="schl">${L}</ul>` : '<p class="note">Aucun coup pour l’instant.</p>'}<button class="btn alt" data-a="scHistX">Fermer</button></div>`;
+    d.className = "schmenu";
+    d.setAttribute("role", "menu");
+    d.innerHTML = `<h2>Derniers coups</h2>${L ? `<ul class="schl">${L}</ul>` : '<p class="note">Aucun coup pour l’instant.</p>'}`;
     document.body.appendChild(d);
-    d.addEventListener("click", (e) => {
-      e.target === d && d.remove();
-    });
+    const bt = document.querySelector(".top [data-a=scHist]"),
+      r = bt ? bt.getBoundingClientRect() : { left: 12, bottom: 60, width: 0 };
+    d.style.top = Math.round(r.bottom + 8) + "px";
+    d.style.left = Math.max(8, Math.min(innerWidth - d.offsetWidth - 8, r.left + r.width / 2 - d.offsetWidth / 2)) + "px";
+    setTimeout(() => {
+      const f = (e) => {
+        if (d.contains(e.target) || (e.target.closest && e.target.closest("[data-a=scHist]"))) return;
+        d.remove();
+        document.removeEventListener("pointerdown", f, true);
+      };
+      document.addEventListener("pointerdown", f, true);
+    }, 0);
   },
   scHistX: () => {
     const d = document.getElementById("schm");

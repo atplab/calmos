@@ -468,7 +468,7 @@
                 : scrHub()
               : "chess" === t
                 ? a
-                  ? (act.open("chess"), setTimeout(() => act.chOpen(a), 150))
+                  ? ((st.set("sg:sel", "chess"), act.open("jeuxsociete")), setTimeout(() => act.chOpen(a), 150))
                   : chHub()
                 : "hoho" === t
                   ? a
