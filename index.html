@@ -33478,7 +33478,7 @@ function xSkSync() {
           ? "sol"
           : q(".ung")
             ? "hoho"
-            : q(".ccg")
+            : q(".ccg") || q(".vzf.game .ccs")
               ? "cc"
               : q(".biw")
                 ? "bi"
@@ -33487,8 +33487,7 @@ function xSkSync() {
                   : "";
   if (f && f.dataset.g !== G) {
     f.dataset.g = G;
-    const t = f.querySelector(".tr");
-    t && (t.outerHTML = xTr(G));
+    f.innerHTML = xScene(G);
   }
 }
 /* Fond animé des skins de Noël (comme les fonds des skins normaux) : neige, lueurs, guirlande, sapins.
@@ -33522,21 +33521,146 @@ function xTr(g) {
   });
   return `<svg class="tr" viewBox="0 0 400 80" preserveAspectRatio="xMidYMax slice">${o}</svg>`;
 }
+/* Scène de fond propre à chaque jeu (skins de Noël) : chacune a son décor, ses objets qui tombent et sa lumière */
+function xScene(g) {
+  const R = Math.random,
+    C = ["#ff4d4d", "#ffd24a", "#3ddc84", "#5ab8ff", "#ff8ad8"],
+    P = (n, f) => Array.from({ length: n }, (e, i) => f(i)).join(""),
+    snow = (n, k) =>
+      P(
+        n,
+        () =>
+          `<i class="sn" style="left:${(R() * 100).toFixed(1)}%;--s:${(2 + R() * 4).toFixed(1)}px;--d:${((9 + R() * 12) * (k || 1)).toFixed(0)}s;--l:-${(R() * 20).toFixed(0)}s;--x:${(R() * 40 - 20).toFixed(0)}px"></i>`,
+      ),
+    fall = (n, items, k, cls) =>
+      P(
+        n,
+        (i) =>
+          `<i class="fo ${cls || ""}" style="left:${(R() * 100).toFixed(1)}%;--s:${(14 + R() * 14).toFixed(0)}px;--d:${((12 + R() * 10) * (k || 1)).toFixed(0)}s;--l:-${(R() * 22).toFixed(0)}s;--x:${(R() * 60 - 30).toFixed(0)}px;--r:${(R() * 540 - 270).toFixed(0)}deg">${items[i % items.length]}</i>`,
+      ),
+    lights = (n) =>
+      P(n, (i) => `<i class="lt" style="left:${((i + 0.5) * 100) / n}%;--c:${C[i % 5]};--l:-${(i * 0.37).toFixed(2)}s"></i>`),
+    stars = (n) =>
+      P(
+        n,
+        () =>
+          `<i class="st" style="left:${(R() * 100).toFixed(1)}%;top:${(R() * 55).toFixed(1)}%;--d:${(2 + R() * 4).toFixed(1)}s;--l:-${(R() * 5).toFixed(1)}s"></i>`,
+      ),
+    svg = (b) => `<svg class="bot" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice">${b}</svg>`;
+  switch (g) {
+    case "scr":
+      /* Motuiles : atelier en pain d’épices, tuiles-lettres qui tombent, étagère de livres et de cadeaux */
+      return (
+        '<i class="gl"></i><i class="pat"></i>' +
+        P(14, () => {
+          const L = "NOELJOIEFETESAPINETOILE"[(R() * 23) | 0];
+          return `<i class="tl" style="left:${(R() * 100).toFixed(1)}%;--d:${(14 + R() * 10).toFixed(0)}s;--l:-${(R() * 24).toFixed(0)}s;--r:${(R() * 360 - 180).toFixed(0)}deg">${L}</i>`;
+        }) +
+        svg(
+          '<rect x="0" y="96" width="400" height="24" fill="#5a2a12"/><rect x="0" y="92" width="400" height="6" fill="#8a4a22"/>' +
+            P(18, (i) => {
+              const x = 10 + i * 21 + (i % 3) * 2,
+                h = 26 + ((i * 7) % 14);
+              return i % 5 === 2
+                ? `<rect x="${x}" y="${92 - 18}" width="18" height="18" rx="2" fill="${C[i % 5]}"/><rect x="${x + 7}" y="${92 - 18}" width="4" height="18" fill="#ffd24a"/>`
+                : `<rect x="${x}" y="${92 - h}" width="${10 + (i % 3) * 3}" height="${h}" rx="1.5" fill="${["#c8303a", "#2f8a52", "#e8b878", "#7a2a1a", "#1f5a8a"][i % 5]}"/>`;
+            }),
+        ) +
+        lights(12)
+      );
+    case "ch":
+      /* Plateau royal : château enneigé sous la lune, ciel étoilé, sol en damier */
+      return (
+        '<i class="moon"></i>' +
+        stars(40) +
+        snow(22, 1.3) +
+        svg(
+          '<path d="M0 120V96h400v24z" fill="#dfeaf6"/>' +
+            P(10, (i) => `<rect x="${i * 40}" y="104" width="20" height="16" fill="#b9c8de" opacity=".7"/><rect x="${i * 40 + 20}" y="96" width="20" height="8" fill="#b9c8de" opacity=".5"/>`) +
+            '<path d="M140 96V52h10v-8h8v8h10v-8h8v8h10V40l-6-8h22l-6 8v12h10v-8h8v8h10v-8h8v8h10v44z" fill="#0a1430"/><path d="M166 96V78a14 14 0 0 1 28 0v18z" fill="#2a1a10"/>' +
+            P(5, (i) => `<rect x="${152 + i * 22}" y="62" width="6" height="9" rx="3" fill="#ffd27a"/>`) +
+            '<path d="M196 30v-14l10 4-10 4" fill="#e8323e"/>',
+        )
+      );
+    case "dm":
+      /* Dames : aurore boréale qui ondule au-dessus d’un lac gelé, galets noirs et blancs */
+      return (
+        stars(30) +
+        '<i class="au a1"></i><i class="au a2"></i><i class="au a3"></i>' +
+        snow(14, 1.5) +
+        svg(
+          '<path d="M0 120V88q100-8 200 0t200 0v32z" fill="#bfe0f2" opacity=".85"/><path d="M0 120V100q200-10 400 0v20z" fill="#e6f4fc"/>' +
+            P(9, (i) => `<ellipse cx="${30 + i * 44}" cy="${102 + (i % 2) * 6}" rx="11" ry="5" fill="${i % 2 ? "#1a1a24" : "#fbfbff"}" stroke="#7a8aa0" stroke-width="1"/>`),
+        )
+      );
+    case "sol":
+      /* Solitaire (calme) : fenêtre sur la neige, bougies douces, couleurs de cartes qui flottent lentement */
+      return (
+        '<i class="win"></i><i class="cg c1"></i><i class="cg c2"></i>' +
+        snow(16, 2.2) +
+        fall(8, ["♠", "♥", "♦", "♣"], 2.4, "suit") +
+        svg(
+          '<rect x="0" y="100" width="400" height="20" fill="#1a2a2a"/>' +
+            P(3, (i) => `<rect x="${60 + i * 140}" y="78" width="10" height="22" rx="2" fill="#f4ecdc"/><ellipse class="fl" cx="${65 + i * 140}" cy="74" rx="3.5" ry="6" fill="#ffd27a"/>`) +
+            '<path d="M150 100h100l-6-10h-88z" fill="#2f5a4a"/>',
+        )
+      );
+    case "hoho":
+      /* HoHo : fête des cartes, fanions colorés, confettis-cartes rouges/jaunes/vertes/bleues */
+      return (
+        '<i class="bunt"></i>' +
+        fall(18, ["", "", "", ""], 1, "card") +
+        snow(12, 1) +
+        svg(
+          '<path d="M0 120V98q60-12 120 0t140-2 140 2v22z" fill="#f4f8ff"/>' +
+            P(6, (i) => `<rect x="${30 + i * 62}" y="${82 + (i % 2) * 6}" width="22" height="16" rx="2" fill="${C[i % 5]}"/><rect x="${39 + i * 62}" y="${82 + (i % 2) * 6}" width="4" height="16" fill="#fff"/>`),
+        )
+      );
+    case "cc":
+      /* Carcaché : banquise, stalactites de glace, cristaux qui remontent, igloo et pingouins */
+      return (
+        '<i class="ice"></i><i class="gl"></i>' +
+        P(
+          18,
+          () =>
+            `<i class="cr" style="left:${(R() * 100).toFixed(1)}%;--s:${(8 + R() * 14).toFixed(0)}px;--d:${(10 + R() * 10).toFixed(0)}s;--l:-${(R() * 20).toFixed(0)}s"></i>`,
+        ) +
+        svg(
+          '<path d="M0 120V92q80-14 160-4t130 0 110-4v36z" fill="#eaf6fc"/><path d="M250 96a30 26 0 0 1 60 0z" fill="#ffffff" stroke="#b8d8ea" stroke-width="2"/><path d="M272 96v-10a8 8 0 0 1 16 0v10z" fill="#7aa8c8"/>' +
+            '<text x="90" y="98" font-size="20">🐧</text><text x="120" y="100" font-size="15">🐧</text><text x="350" y="100" font-size="18">⛄</text>',
+        )
+      );
+    case "bi":
+      /* Billard : salle chaleureuse, boiseries, cheminée qui crépite, chaussettes suspendues */
+      return (
+        '<i class="wood"></i><i class="lamp"></i><i class="fire"></i>' +
+        svg(
+          '<rect x="120" y="58" width="160" height="62" fill="#3a1a0e"/><rect x="110" y="52" width="180" height="10" fill="#6a3a1e"/><rect x="146" y="74" width="108" height="46" rx="4" fill="#120604"/>' +
+            '<path class="fl" d="M170 120q10-30 20-18 6-22 14-4 10-20 16 6 10-10 10 16z" fill="#ff8a2a"/><path class="fl f2" d="M184 120q8-18 14-8 6-12 10 2 8-8 6 6z" fill="#ffd24a"/>' +
+            P(4, (i) => `<path d="M${132 + i * 40} 62v14q0 6 6 6h8v-6h-6v-14z" fill="${i % 2 ? "#2f8a52" : "#c8303a"}"/><rect x="${131 + i * 40}" y="60" width="9" height="4" fill="#fff"/>`),
+        ) +
+        lights(10)
+      );
+    case "ah":
+      /* Air hockey : patinoire de nuit, projecteurs, lignes de glace, beaucoup de neige */
+      return (
+        '<i class="beam b1"></i><i class="beam b2"></i>' +
+        snow(50, 0.8) +
+        svg(
+          '<path d="M0 120V84h400v36z" fill="#eaf4ff"/><path d="M0 102h400" stroke="#e8323e" stroke-width="2"/><path d="M200 84v36M0 92h400M0 112h400" stroke="#5a8ae8" stroke-width="1.2" opacity=".7"/><circle cx="200" cy="102" r="10" fill="none" stroke="#5a8ae8" stroke-width="1.2"/>' +
+            '<text x="70" y="98" font-size="18">⛸️</text><text x="320" y="100" font-size="16">⛸️</text><text x="250" y="96" font-size="14">🧣</text>',
+        )
+      );
+    default:
+      return '<i class="gl"></i>' + snow(40) + lights(14) + xTr("");
+  }
+}
 function xFx() {
   if (document.getElementById("xfx")) return;
-  const f = document.createElement("div"),
-    R = Math.random;
+  const f = document.createElement("div");
   f.id = "xfx";
   f.setAttribute("aria-hidden", "true");
-  let s = '<i class="gl"></i>';
-  for (let i = 0; i < 9; i++)
-    s += `<i class="bk" style="left:${(R() * 100).toFixed(1)}%;top:${(15 + R() * 60).toFixed(1)}%;--s:${(40 + R() * 70).toFixed(0)}px;--c:${["#ff4d4d", "#ffd24a", "#3ddc84", "#5ab8ff", "#ff8ad8"][i % 5]};--d:${(5 + R() * 6).toFixed(1)}s;--l:-${(R() * 8).toFixed(1)}s"></i>`;
-  for (let i = 0; i < 40; i++)
-    s += `<i class="sn" style="left:${(R() * 100).toFixed(1)}%;--s:${(2 + R() * 4).toFixed(1)}px;--d:${(9 + R() * 12).toFixed(0)}s;--l:-${(R() * 20).toFixed(0)}s;--x:${(R() * 40 - 20).toFixed(0)}px"></i>`;
-  for (let i = 0; i < 14; i++)
-    s += `<i class="lt" style="left:${((i + 0.5) * 100) / 14}%;--c:${["#ff4d4d", "#ffd24a", "#3ddc84", "#5ab8ff", "#ff8ad8"][i % 5]};--l:-${(i * 0.37).toFixed(2)}s"></i>`;
-  s += xTr("");
-  f.innerHTML = s;
+  f.innerHTML = xScene("");
   document.body.prepend(f);
 }
 setInterval(xSkSync, 400);
@@ -97619,7 +97743,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1313 · gs565${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1314 · gs566${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -121815,7 +121939,7 @@ body[data-scsk="x"]:has(.pg-scrabble) #xfx,
 body[data-chsk="x"]:has(.chbw) #xfx,
 body.xs-solitaire:has(.sog) #xfx,
 body.xs-hoho:has(.ung) #xfx,
-body.xs-carcache:has(.ccg) #xfx,
+body.xs-carcache:has(.vzf.game .ccs) #xfx,
 body.xs-bi:has(.biw) #xfx,
 body.xs-ah:has(.ahw) #xfx {
   display: block;
@@ -121824,7 +121948,7 @@ body[data-scsk="x"]:has(.pg-scrabble),
 body[data-chsk="x"]:has(.chbw),
 body.xs-solitaire:has(.sog),
 body.xs-hoho:has(.ung),
-body.xs-carcache:has(.ccg),
+body.xs-carcache:has(.vzf.game .ccs),
 body.xs-bi:has(.biw),
 body.xs-ah:has(.ahw) {
   background: #071a12 !important;
@@ -121833,7 +121957,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat),
 body[data-chsk="x"]:has(.chbw) :is(#tint, #pat),
 body.xs-solitaire:has(.sog) :is(#tint, #pat),
 body.xs-hoho:has(.ung) :is(#tint, #pat),
-body.xs-carcache:has(.ccg) :is(#tint, #pat),
+body.xs-carcache:has(.vzf.game .ccs) :is(#tint, #pat),
 body.xs-bi:has(.biw) :is(#tint, #pat),
 body.xs-ah:has(.ahw) :is(#tint, #pat) {
   display: none !important;
@@ -121965,90 +122089,305 @@ body.xs-wordle .t.ok::after {
 body.xs-wordle .wk button {
   background: rgba(200, 40, 50, 0.28);
 }
-/* Variantes du fond de Noël, une par jeu */
+/* ===== Scènes de fond propres à chaque jeu ===== */
+#xfx .bot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 22vh;
+}
+#xfx .st {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 5px 1px rgba(220, 230, 255, 0.8);
+  animation: xTw var(--d) ease-in-out infinite;
+  animation-delay: var(--l);
+}
+@keyframes xTw {
+  50% {
+    opacity: 0.2;
+  }
+}
+#xfx .fo {
+  position: absolute;
+  top: -40px;
+  font-size: var(--s);
+  line-height: 1;
+  animation: xFo var(--d) linear infinite;
+  animation-delay: var(--l);
+}
+@keyframes xFo {
+  to {
+    transform: translate(var(--x), 110vh) rotate(var(--r));
+  }
+}
+#xfx .fl {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: xFl 0.9s ease-in-out infinite alternate;
+}
+#xfx .fl.f2 {
+  animation-duration: 0.6s;
+}
+@keyframes xFl {
+  to {
+    transform: scale(1.08, 0.88);
+    opacity: 0.85;
+  }
+}
+/* Motuiles : atelier en pain d’épices */
 #xfx[data-g="scr"] {
-  background: linear-gradient(180deg, #2a140a 0%, #5a2a14 55%, #1a3a22 100%);
+  background: linear-gradient(180deg, #3a1a0c 0%, #6a3418 60%, #4a220e 100%);
 }
 #xfx[data-g="scr"] .gl {
-  background: radial-gradient(closest-side, rgba(255, 190, 110, 0.22), transparent);
+  background: radial-gradient(closest-side, rgba(255, 190, 110, 0.25), transparent);
 }
-#xfx[data-g="scr"] .tr .t {
-  fill: #2a1208;
+#xfx[data-g="scr"] .pat {
+  position: absolute;
+  inset: 0;
+  opacity: 0.12;
+  background:
+    radial-gradient(circle at 50% 50%, #fff 0 2px, transparent 2.5px) 0 0 / 36px 36px,
+    repeating-linear-gradient(45deg, transparent 0 16px, rgba(255, 255, 255, 0.4) 16px 18px);
 }
+#xfx .tl {
+  position: absolute;
+  top: -50px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font: 800 17px Fraunces, Georgia, serif;
+  color: #7a2a1a;
+  background: radial-gradient(120% 95% at 32% 18%, #fff2dc 0 22%, #e8b878);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+  opacity: 0.85;
+  animation: xFo var(--d) linear infinite;
+  animation-delay: var(--l);
+  --x: 20px;
+}
+/* Plateau royal : château sous la lune */
 #xfx[data-g="ch"] {
-  background: linear-gradient(180deg, #061230 0%, #0e2a4a 55%, #0a2418 100%);
+  background: linear-gradient(180deg, #030a22 0%, #0c1e46 55%, #22365e 100%);
 }
-#xfx[data-g="ch"] .gl {
-  left: 78%;
-  top: -12%;
-  width: 70vmax;
-  height: 70vmax;
-  background: radial-gradient(closest-side, rgba(220, 235, 255, 0.24), transparent);
+#xfx .moon {
+  position: absolute;
+  right: 12%;
+  top: 8%;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fffbe8, #e8e2c8 60%, #c8c0a0);
+  box-shadow: 0 0 60px 20px rgba(255, 248, 210, 0.25);
 }
+/* Dames : aurore boréale */
 #xfx[data-g="dm"] {
-  background: linear-gradient(180deg, #1a0a30 0%, #2a1450 40%, #0e3a3a 75%, #0a2418 100%);
+  background: linear-gradient(180deg, #08061e 0%, #160e3a 50%, #0e2a3a 100%);
 }
-#xfx[data-g="dm"] .gl {
+#xfx .au {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  height: 34vh;
   top: 6%;
-  height: 40vmax;
-  background: radial-gradient(closest-side, rgba(120, 255, 190, 0.18), transparent);
+  border-radius: 50%;
+  filter: blur(26px);
+  opacity: 0.55;
+  animation: xAu 14s ease-in-out infinite alternate;
 }
+#xfx .au.a1 {
+  background: linear-gradient(90deg, transparent, #3dff9a 30%, #2adcc8 60%, transparent);
+}
+#xfx .au.a2 {
+  top: 16%;
+  background: linear-gradient(90deg, transparent, #b06aff 35%, #ff6ad0 65%, transparent);
+  animation-duration: 18s;
+  opacity: 0.4;
+}
+#xfx .au.a3 {
+  top: 26%;
+  height: 20vh;
+  background: linear-gradient(90deg, transparent, #6affc8 40%, transparent);
+  animation-duration: 11s;
+  opacity: 0.35;
+}
+@keyframes xAu {
+  to {
+    transform: translateX(8%) skewY(-4deg) scaleY(1.25);
+  }
+}
+/* Solitaire : calme, fenêtre enneigée et bougies */
 #xfx[data-g="sol"] {
-  background: linear-gradient(180deg, #3a0810 0%, #6a1420 55%, #1a3a22 100%);
+  background: linear-gradient(180deg, #0c1a26 0%, #13283a 60%, #142624 100%);
 }
-#xfx[data-g="sol"] .tr .t {
-  fill: #2a0610;
+#xfx .win {
+  position: absolute;
+  left: 50%;
+  top: 10%;
+  width: min(62vw, 300px);
+  height: min(44vh, 340px);
+  transform: translateX(-50%);
+  border-radius: 140px 140px 10px 10px;
+  background:
+    linear-gradient(90deg, transparent 48.5%, rgba(40, 60, 70, 0.9) 48.5% 51.5%, transparent 51.5%),
+    linear-gradient(0deg, transparent 48.5%, rgba(40, 60, 70, 0.9) 48.5% 51.5%, transparent 51.5%),
+    radial-gradient(ellipse at 50% 30%, #2a4a6a, #142a40);
+  box-shadow: 0 0 0 8px #2a3a40, 0 0 40px rgba(140, 180, 220, 0.25);
+  opacity: 0.55;
 }
+#xfx .cg {
+  position: absolute;
+  bottom: 14vh;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 210, 120, 0.22), transparent);
+  animation: xBk 7s ease-in-out infinite;
+}
+#xfx .cg.c1 {
+  left: 6%;
+}
+#xfx .cg.c2 {
+  right: 6%;
+  animation-delay: -3s;
+}
+#xfx .fo.suit {
+  color: rgba(255, 225, 160, 0.28);
+}
+/* HoHo : fête des cartes */
 #xfx[data-g="hoho"] {
   background:
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 18px, rgba(232, 50, 62, 0.06) 18px 36px),
-    linear-gradient(180deg, #0a2a18 0%, #16502e 60%, #0a2418 100%);
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 22px, rgba(232, 50, 62, 0.08) 22px 44px),
+    linear-gradient(180deg, #1a0a2a 0%, #3a1440 55%, #1a3a2a 100%);
 }
+#xfx .bunt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 26px;
+  background:
+    conic-gradient(from 150deg at 50% 0, transparent 0, #e8605a 0 60deg, transparent 0) 0 0 / 40px 26px,
+    conic-gradient(from 150deg at 50% 0, transparent 0, #f0bd3e 0 60deg, transparent 0) 10px 0 / 40px 26px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+#xfx .fo.card {
+  width: calc(var(--s) * 0.9);
+  height: calc(var(--s) * 1.3);
+  border-radius: 4px;
+  border: 2px solid #fff;
+  background: #e8605a;
+  opacity: 0.85;
+}
+#xfx .fo.card:nth-of-type(4n + 1) {
+  background: #f0bd3e;
+}
+#xfx .fo.card:nth-of-type(4n + 2) {
+  background: #45ad72;
+}
+#xfx .fo.card:nth-of-type(4n + 3) {
+  background: #4a8be0;
+}
+/* Carcaché : banquise */
 #xfx[data-g="cc"] {
-  background: linear-gradient(180deg, #062a30 0%, #0e4a50 55%, #0a2418 100%);
+  background: linear-gradient(180deg, #04202a 0%, #0a4250 55%, #2a7080 100%);
 }
 #xfx[data-g="cc"] .gl {
-  background: radial-gradient(closest-side, rgba(160, 240, 255, 0.2), transparent);
+  background: radial-gradient(closest-side, rgba(170, 245, 255, 0.22), transparent);
 }
+#xfx .ice {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 60px;
+  background: conic-gradient(from 165deg at 50% 0, rgba(220, 245, 255, 0.85) 0 30deg, transparent 0) 0 0 / 22px 60px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 3px 4px rgba(160, 230, 255, 0.4));
+}
+#xfx .cr {
+  position: absolute;
+  bottom: -20px;
+  width: var(--s);
+  height: var(--s);
+  background: rgba(220, 248, 255, 0.55);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: xCr var(--d) linear infinite;
+  animation-delay: var(--l);
+}
+@keyframes xCr {
+  10% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(20px, -110vh) rotate(180deg);
+    opacity: 0;
+  }
+}
+/* Billard : salle chaleureuse au coin du feu */
 #xfx[data-g="bi"] {
-  background: linear-gradient(180deg, #1a0c06 0%, #3a1a0a 55%, #0a2418 100%);
+  background: linear-gradient(180deg, #1e0e06 0%, #2e160a 55%, #3a1a0a 100%);
 }
-#xfx[data-g="bi"] .gl {
-  top: auto;
-  bottom: -30%;
-  background: radial-gradient(closest-side, rgba(255, 140, 60, 0.28), transparent);
-}
-#xfx[data-g="ah"] {
-  background: linear-gradient(180deg, #0a1a3a 0%, #2a5a8a 60%, #d8ecff 100%);
-}
-#xfx[data-g="ah"] .tr .t {
-  fill: #0e2a4a;
-}
-#xfx[data-g="ah"] .sn {
-  background: #eaf6ff;
-}
-/* Solitaire : fond de Noël plus calme et relaxant */
-#xfx[data-g="sol"] {
-  background: linear-gradient(180deg, #0c1a2a 0%, #14303a 55%, #18302a 100%);
-}
-#xfx[data-g="sol"] .gl {
-  background: radial-gradient(closest-side, rgba(200, 225, 255, 0.12), transparent);
-}
-#xfx[data-g="sol"] .bk {
+#xfx .wood {
+  position: absolute;
+  inset: 0;
   opacity: 0.25;
-  animation-duration: calc(var(--d) * 2.2);
+  background: repeating-linear-gradient(90deg, #4a2412 0 46px, #3a1c0e 46px 48px);
 }
-#xfx[data-g="sol"] .lt {
-  animation-duration: 5s;
-  opacity: 0.55;
-  box-shadow: 0 0 6px 1px var(--c);
+#xfx .lamp {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 70vmin;
+  height: 60vh;
+  transform: translateX(-50%);
+  background: radial-gradient(60% 100% at 50% 0, rgba(255, 220, 150, 0.2), transparent 70%);
 }
-#xfx[data-g="sol"] .sn {
-  opacity: 0.6;
-  animation-duration: calc(var(--d) * 1.8);
+#xfx .fire {
+  position: absolute;
+  left: 50%;
+  bottom: -10vh;
+  width: 90vmin;
+  height: 50vh;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 130, 50, 0.4), transparent);
+  animation: xBk 2.4s ease-in-out infinite;
+}
+/* Air hockey : patinoire de nuit */
+#xfx[data-g="ah"] {
+  background: linear-gradient(180deg, #06142e 0%, #183e6e 60%, #6aa0d8 100%);
+}
+#xfx .beam {
+  position: absolute;
+  top: -10%;
+  width: 40vw;
+  height: 90vh;
+  background: linear-gradient(180deg, rgba(255, 255, 230, 0.32), transparent 80%);
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  animation: xBk 9s ease-in-out infinite;
+}
+#xfx .beam.b1 {
+  left: -6%;
+  transform: rotate(-18deg);
+}
+#xfx .beam.b2 {
+  right: -6%;
+  transform: rotate(18deg);
+  animation-delay: -4s;
 }
 body.xs-solitaire:has(.sog) {
-  background: #0c1a2a !important;
+  background: #0c1a26 !important;
+}
+body.xs-carcache .vzf.game {
+  background: transparent;
 }
 </style><style>body.arhall #app {
   overflow: visible;
