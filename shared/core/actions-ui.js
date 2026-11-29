@@ -33,7 +33,9 @@ const act = {
                               ? gfHub()
                               : "carcache" === e
                                 ? ccHub()
-                                : "peche" === e
+                                : "neige" === e
+                                  ? nbHub()
+                                  : "peche" === e
                                   ? pePlay()
                                   : "colorie" === e
                                     ? cbHub()

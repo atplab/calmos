@@ -139,6 +139,7 @@ const xmG = (e) =>
     "sallearcade",
     "garde",
     "peche",
+    "neige",
   ].includes(e.id);
 const xmBtn = () => {
   if (!xmasOn()) return "";

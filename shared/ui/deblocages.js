@@ -4,6 +4,7 @@ const GAV = {
   airhockey: [2026, 11, 5],
   demenage: [2026, 11, 12],
   planetes: [2026, 10, 1],
+  neige: [2026, 11, 1],
 };
 const gOpenAt = (e) => {
   const t = GAV[e];

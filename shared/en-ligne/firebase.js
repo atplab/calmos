@@ -731,7 +731,7 @@
         const q = await F.getDocs(F.collection(D, "data/users/" + id));
         for (const d of q.docs) await T(() => F.deleteDoc(d.ref));
       } catch (e) {}
-      for (const b of ["g2048", "tetris", "pc", "po", "pu", "ca", "bl", "gf", "so", "zr", "zb", "zg", "zc"])
+      for (const b of ["g2048", "tetris", "pc", "po", "pu", "ca", "bl", "gf", "so", "zr", "zb", "zg", "zc", "nb"])
         await T(() => F.deleteDoc(F.doc(D, "lb/" + b + "/e/" + id)));
       await T(() => F.deleteDoc(F.doc(D, "mm/" + id)));
       await T(() => F.deleteDoc(F.doc(D, "av/" + id)));

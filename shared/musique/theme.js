@@ -20,12 +20,13 @@ function theme(e, t) {
     "function" == typeof kbMus && kbMus(PLK && !PLPA ? "brick" === PLK : "brick" === e && !t && !a),
     "function" == typeof zgMus && zgMus(PLK && !PLPA ? "garde" === PLK : "garde" === e && !t && !a),
     "function" == typeof zcMus && zcMus(PLK && !PLPA ? "crabes" === PLK : "crabes" === e && !t && !a),
+    "function" == typeof nbMus && nbMus(PLK && !PLPA ? "neige" === PLK : "neige" === e && !t),
     "function" == typeof bzMus && bzMus(PLK && !PLPA ? "bulles" === PLK : "bulles" === e && !t && !a),
     gfMus(PLK && !PLPA ? /^galac/.test(PLK) : "galac" === e && !t && !a),
     fiMus(PLK && !PLPA ? "flow" === PLK : "flow" === e && !t && !a),
     "function" == typeof fgMus && fgMus(PLK && !PLPA ? ["planetes", "fgeau", "fgorb"].includes(PLK) : "planetes" === e && !t && !a),
     kzMus(PLK && !PLPA ? "cuisine" === PLK : !(("cuisine" !== e && "peche" !== e) || t || a)),
-    xmMus(!!t || a));
+    xmMus((!!t || a) && "neige" !== e));
   const s = ALL.find((t) => t.id === e),
     n = document.body.style;
   if (

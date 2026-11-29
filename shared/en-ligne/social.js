@@ -161,7 +161,7 @@ function socMerge(e, t) {
       ) {
         const t = {},
           s = {};
-        for (const a of ["g2048", "tetris", "pc", "po", "pu", "bl", "gf", "so", "zr", "zb", "zg", "zc"]) {
+        for (const a of ["g2048", "tetris", "pc", "po", "pu", "bl", "gf", "so", "zr", "zb", "zg", "zc", "nb"]) {
           if (e.hs.k && "object" == typeof e.hs.k) {
             const s = Math.floor(+e.hs.k[a]);
             s > 0 && (t[a] = Math.min(1e7, s));

@@ -52,8 +52,8 @@
     };
     performance.now = () => pn() - OFF;
     Date.now = () => dn() - OFF;
-    const SEL = ".zrg,.pg-match3,.ung,.vzf.game,.sog",
-      QS = ["zrQ", "zgQ", "zcQ", "back", "unBk", "ccQuit", "soBk"];
+    const SEL = ".zrg,.pg-match3,.ung,.vzf.game,.sog,.nbg",
+      QS = ["zrQ", "zgQ", "zcQ", "nbQ", "back", "unBk", "ccQuit", "soBk"];
     let btn = null,
       ov = null;
     const stop = () => {

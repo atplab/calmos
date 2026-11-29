@@ -26,6 +26,8 @@ const infKeyP = (e) =>
                   ? "zg"
                   : "crabes" === e
                     ? "zc"
+                    : "neige" === e
+                      ? "nb"
                     : e;
 const infTop = (e) => {
   let t = null;
@@ -64,6 +66,7 @@ const infAll = () => {
       ["zb", "bulles", "s"],
       ["zg", "garde", "s"],
       ["zc", "crabes", "s"],
+      ["nb", "neige", "s"],
     ].forEach(([t, a, s]) => {
       let n = null;
       try {
@@ -90,6 +93,7 @@ const infAll5 = () => {
       ["zb", "bulles", "s"],
       ["zg", "garde", "s"],
       ["zc", "crabes", "s"],
+      ["nb", "neige", "s"],
     ].forEach(([t, a, s]) => {
       let n = null;
       try {
@@ -138,7 +142,7 @@ async function infLbSync() {
       const e = "p" === infShr() ? infAll() : {},
         t = ((st.get("soc:me", null) || {}).name || "Joueur").slice(0, 24),
         a = Object.assign({}, st.get("inf:ls", {}) || {});
-      for (const s of ["g2048", "tetris", "pc", "po", "gf", "so", "zr", "zb", "zg", "zc"]) {
+      for (const s of ["g2048", "tetris", "pc", "po", "gf", "so", "zr", "zb", "zg", "zc", "nb"]) {
         const n = e[s] ? e[s] + "|" + t : "";
         if (n !== (a[s] || ""))
           try {
@@ -253,6 +257,7 @@ function infBoard(e, t) {
       bulles: "Attaque marine · Protéger Zeni",
       garde: "Attaque marine · Garde du Lagon",
       crabes: "Crabes Farceurs · Mode Rank",
+      neige: "Boule de neige · Mode Rank",
     }[e],
     i = [
       ["m", "Mes scores", IC_MD],

@@ -314,6 +314,16 @@ const SP = [
     s: "Guide un petit poisson entre les planètes, frôle-les pour les combos et ramasse les poussières de bulles. Le voyage est infini.",
   },
   {
+    id: "neige",
+    n: "Boule de neige",
+    ic: "☃",
+    a: "#9fd6ff",
+    b: "#3a4aa8",
+    sp: "",
+    t: "La bataille de neige",
+    s: "Les bonshommes de la clairière ont lancé une bataille de neige à Zeni ! Cache-toi derrière ton fort, penche-toi, vise et lance. Personne n’est méchant : touchés, ils font juste « pouf ». Attention aux lueurs dorées, et laisse passer la Lanterne…",
+  },
+  {
     id: "carcache",
     n: "Carcaché",
     ic: "🎴",
@@ -363,7 +373,7 @@ const GCAT = [
   ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "peche", "planetes"]],
   ["refl", "Réflexion", ["sudoku", "memo", "flow", "nono", "maze", "g2048", "blocs"]],
   ["cart", "Cartes et plateau", ["cartes", "solitaire", "scrabble", "chess", "hoho", "carcache"]],
-  ["arca", "Arcade", ["galac", "tetris", "brick", "airhockey", "billard", "cuisine"]],
+  ["arca", "Arcade", ["galac", "neige", "tetris", "brick", "airhockey", "billard", "cuisine"]],
 ];
 const gCatOf = (e) => {
   const t = GCAT.find((t) => t[2].includes(e));
