@@ -97743,7 +97743,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1315 · gs567${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1316 · gs568${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -120732,6 +120732,27 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
 .bkh .ttbar i {
   background: linear-gradient(90deg, #27c4a8, #9ff0ff) !important;
   box-shadow: 0 0 8px #5ff0d0;
+}
+/* Casse-briques : en mode Noël, les bulles deviennent de la neige qui tombe */
+body.xm .bkw:before {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.85) 0 2.5px, transparent 3.5px) 0 0/64px 96px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 1.8px, transparent 2.8px) 24px 40px/46px 72px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.5) 0 3.5px, transparent 4.5px) 10px 10px/110px 140px;
+  animation-name: bkSnow;
+  animation-duration: 12s;
+}
+@keyframes bkSnow {
+  to {
+    background-position:
+      -16px 96px,
+      8px 72px,
+      -10px 140px;
+  }
+}
+/* Mode calme : fonds figés (plus de bulles qui montent ni de neige) */
+body.calm .bkw:before {
+  animation: none !important;
 }
 </style><style>.m3wall.m3q1,
 .m3.m3q1 {
