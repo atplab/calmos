@@ -97,17 +97,16 @@ function aqRewards(e) {
   }
 }
 function aqLvHTML(e) {
-  const t = aqTier(e),
+  const m = typeof AQMD === "function" ? AQMD() : "a",
     a = aqSpent(e),
-    s = t > AQT.length,
-    n = AQT[Math.min(t, AQT.length) - 1],
-    o = t > 1 ? AQT[Math.min(t, AQT.length) - 2] : [0, 0],
-    i = (e, t, a) => {
-      const i = o[a],
-        r = n[a],
-        l = s ? 1 : Math.max(0, Math.min(1, (t - i) / (r - i)));
-      return `<div class="aqlb"><i>${e}</i><div class="aqlt"><span style="width:${(100 * l).toFixed(1)}%"></span><em style="left:33.3%" class="${l >= 1 / 3 ? "ok" : ""}"></em><em style="left:66.6%" class="${l >= 2 / 3 ? "ok" : ""}"></em></div><small>${s ? "max" : t + " 🫧"}</small></div>`;
+    last = "c" === m,
+    n = AQT["b" === m ? 1 : 0],
+    num = { a: 1, b: 2, c: 3 }[m] || 1,
+    bar = (ic, v, k) => {
+      const r = n[k],
+        l = last ? 1 : Math.max(0, Math.min(1, v / r));
+      return `<div class="aqlb"><i>${ic}</i><div class="aqlt"><span style="width:${(100 * l).toFixed(1)}%"></span><em style="left:33.3%" class="${l >= 1 / 3 ? "ok" : ""}"></em><em style="left:66.6%" class="${l >= 2 / 3 ? "ok" : ""}"></em></div></div>`;
     };
-  return `<b class="aqln">Aquarium ${Math.min(t, 3)}${s ? " · niveau max" : ""}</b>${i("🐟", a.f, 0)}${i("🪸", a.d, 1)}`;
+  return `${last ? '<b class="aqln">Niveau max</b>' : ""}${bar("🐟", a.f, 0)}${bar("🪸", a.d, 1)}`;
 }
 const aqStatus0 = aqStatus;

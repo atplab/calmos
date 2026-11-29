@@ -503,19 +503,6 @@
             "chg",
           );
           try {
-            const e = aqRead(),
-              a = aqMt(e).late && aqOn(e).length,
-              s = aqHg(e).length;
-            (t(o("aqc", !!a), "🫧", "Aquarium", "Ton aquarium a besoin d’entretien", "aqua"),
-              t(
-                o("aqh", !a && s > 0),
-                "🐟",
-                "Aquarium",
-                s > 1 ? "Tes poissons ont faim" : "Ton poisson a faim",
-                "aqua",
-              ));
-          } catch (e) {}
-          try {
             const e = styRead();
             ([
               [10, "Les décorations de Noël sont débloquées dans l’aquarium"],

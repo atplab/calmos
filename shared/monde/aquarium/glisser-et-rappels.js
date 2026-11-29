@@ -31,7 +31,7 @@ const drEnd = () => {
 };
 function aqRemT() {
   const e = aqRead();
-  return (aqHg(e).length, aqMt(e).late && aqOn(e).length ? "Ton aquarium a besoin d’entretien" : "");
+  return "";
 }
 function aquaRemind() {
   const e = aqRemT();

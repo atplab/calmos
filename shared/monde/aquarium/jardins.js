@@ -10,6 +10,7 @@
       const m = md();
       return m === "g" || m === "g2";
     };
+  window.AQMD = md;
   const AKF = (x) => (x === "b" ? "aq2" : x === "c" ? "aq3" : "aq"),
     AK = () => ($(".aqfs") ? AKF(md()) : "aq");
   window.AQG2 = md() === "g2";

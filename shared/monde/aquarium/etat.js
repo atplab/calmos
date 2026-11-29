@@ -1,9 +1,9 @@
-const FILT = 3456e5;
-const WAT = 6048e5;
+const FILT = 6048e5;
+const WAT = 2592e5;
 const aqMt = (e, t = Date.now()) => {
   const a = Math.min(e.fc, t) + FILT - t,
     s = Math.min(e.wc, t) + WAT - t;
-  return { f: a, w: s, late: a <= 0 || s <= 0 };
+  return { f: a, w: s, late: s <= 0, slow: a <= 0 };
 };
 function aqSave(e) {
   ((e.at = Date.now()), st.set("aq", e));
@@ -98,7 +98,7 @@ const aqHg = (e, t = Date.now()) => (aqMt(e, t).late ? [] : aqOn(e).filter((a) =
 const aqM = (e) => 1e3 + DECO.reduce((t, a) => t + (e.d && 1 === e.d[a.id] ? a.p : 0), 0);
 const aqGain = (e, t) => {
   let a = Math.min(999, Math.max(0, +e.r || 0));
-  const s = aqM(e);
+  const s = aqM(e) * (aqMt(e).slow ? 0.5 : 1);
   return {
     g: t.map((e) => {
       a += fv(e) * s;
@@ -110,28 +110,15 @@ const aqGain = (e, t) => {
 };
 const frN = (e) => String(Math.round(1e3 * e) / 1e3).replace(".", ",");
 const aqHungry = () => aqHg(aqRead()).length;
-const aqAlert = () => {
-  const e = aqRead(),
-    t = Date.now();
-  return aqHg(e, t).length + (aqMt(e, t).late && aqOn(e).length ? 1 : 0);
-};
-const aqLateMsg = (e, t) => {
-  const a = aqMt(e, t);
-  return (
-    (a.f <= 0 && a.w <= 0
-      ? "Nettoie le filtre et change l’eau"
-      : a.f <= 0
-        ? "Nettoie le filtre"
-        : "Change l’eau") + " : sans entretien, les poissons ne donnent plus de bulles."
-  );
-};
+const aqAlert = () => 0;
+const aqLateMsg = () => "Essuie l’aquarium en glissant ton doigt : sans nettoyage, les poissons ne donnent plus de bulles.";
 let aqBusy = 0;
 const aqLv = (e, t = Date.now()) => {
   const a = aqMt(e, t),
-    s = 1 - a.w / WAT;
+    s = 1 - a.f / FILT;
   return {
-    dt: Math.max(0, Math.min(1, 1 - a.f / FILT)),
-    gr: a.w <= 0 ? 1 : Math.max(0, Math.min(1, (s - 0.6) / 0.4)),
+    dt: Math.max(0, Math.min(1, 1 - a.w / WAT)),
+    gr: a.f <= 0 ? 1 : Math.max(0, Math.min(1, (s - 0.6) / 0.4)),
     late: a.late,
   };
 };

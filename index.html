@@ -30592,6 +30592,368 @@ body.gpon .gpf {
   font-size: 10.5px;
 }
 
+/* Taches à essuyer */
+.aqstw {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  touch-action: none;
+  cursor: grab;
+  transition: opacity 0.7s ease;
+}
+.aqstw.ok {
+  opacity: 0;
+  pointer-events: none;
+}
+.aqstw canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.aqstp {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  translate: -50% 0;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: rgba(10, 40, 70, 0.72);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.tank.ed .aqstw {
+  pointer-events: none;
+}
+.aqflt {
+  position: absolute;
+  left: 50%;
+  top: calc(78px + env(safe-area-inset-top, 0px));
+  translate: -50% 0;
+  z-index: 8;
+  padding: 9px 16px;
+  border: 2.5px solid #fff;
+  border-radius: 99px;
+  background: #2a8fc9;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #17608d;
+}
+.aqstw ~ .aqflt {
+  top: calc(124px + env(safe-area-inset-top, 0px));
+}
+body:has(.tank.ed) .aqflt {
+  display: none;
+}
+
+/* Minijeu de tuyauterie : décor d’aquarium, tuyaux transparents */
+.aqpp {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, #2a8fc0 0, #15609a 36%, #0a2a52 100%);
+  color: #fff;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.aqpp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 40% at 25% -5%, rgba(255, 255, 255, 0.28), transparent 70%),
+    radial-gradient(40% 30% at 85% 0, rgba(255, 255, 255, 0.16), transparent 70%);
+  pointer-events: none;
+}
+.aqpp::after {
+  content: "";
+  position: absolute;
+  left: -15%;
+  right: -15%;
+  bottom: -9%;
+  height: 17%;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(#cdb67f, #a58c5c);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.aqpp > * {
+  position: relative;
+  z-index: 1;
+}
+.aqpp > .aqpp-bub {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.aqpp-bub i {
+  position: absolute;
+  bottom: -20px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+  animation: ppbub 9s linear infinite;
+}
+.aqpp-bub i:nth-child(1) { left: 8%; animation-delay: -1s; }
+.aqpp-bub i:nth-child(2) { left: 22%; animation-delay: -4s; width: 8px; height: 8px; }
+.aqpp-bub i:nth-child(3) { left: 38%; animation-delay: -7s; }
+.aqpp-bub i:nth-child(4) { left: 52%; animation-delay: -2.5s; width: 9px; height: 9px; }
+.aqpp-bub i:nth-child(5) { left: 67%; animation-delay: -5.5s; width: 15px; height: 15px; }
+.aqpp-bub i:nth-child(6) { left: 80%; animation-delay: -8s; }
+.aqpp-bub i:nth-child(7) { left: 91%; animation-delay: -3s; width: 8px; height: 8px; }
+.aqpp-bub i:nth-child(8) { left: 45%; animation-delay: -6.5s; width: 7px; height: 7px; }
+@keyframes ppbub {
+  to {
+    transform: translateY(-110vh);
+  }
+}
+.aqpp-hd {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.aqpp-hd b {
+  display: block;
+  font-size: 19px;
+  text-shadow: 0 2px 12px rgba(0, 20, 60, 0.55);
+}
+.aqpp-hd small {
+  opacity: 0.8;
+  font-size: 13px;
+}
+.aqpp-x {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(14, 36, 82, 0.62);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+}
+.aqpp-x[hidden] {
+  display: none;
+}
+.aqpp-h {
+  margin: 8px 0 8px;
+  min-height: 2.6em;
+  padding: 7px 14px;
+  border-radius: 16px;
+  background: rgba(14, 36, 82, 0.5);
+  font-size: 13.5px;
+  text-align: center;
+}
+.aqpp-board {
+  display: grid;
+  grid-template-columns: repeat(var(--c), var(--t));
+  grid-template-rows: repeat(calc(var(--r) + 2), var(--t));
+  --wc: #a98c5a;
+  margin: auto 0;
+  padding: 10px 12px;
+  border-radius: 28px;
+  background: rgba(14, 36, 82, 0.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 30px rgba(0, 20, 60, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.aqpp-board[data-clean="1"] {
+  --wc: #7fdcff;
+}
+.pt {
+  position: relative;
+  display: block;
+  width: var(--t);
+  height: var(--t);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pt::before {
+  display: none;
+}
+.pt svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform: rotate(calc(var(--k, 0) * 90deg));
+  transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.pg,
+.pi,
+.pw,
+.ph {
+  fill: none;
+  stroke-linejoin: round;
+}
+.pg {
+  stroke: rgba(205, 232, 248, 0.62);
+  stroke-width: 40;
+}
+.pi {
+  stroke: rgba(8, 36, 66, 0.72);
+  stroke-width: 32;
+}
+.pw {
+  stroke: transparent;
+  stroke-width: 26;
+  transition: stroke 0.4s;
+}
+.pt.w .pw {
+  stroke: var(--wc);
+}
+.ph {
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.pc {
+  fill: #a9bccb;
+  stroke: #5f7c92;
+  stroke-width: 1.5;
+}
+.pcl {
+  fill: rgba(255, 255, 255, 0.6);
+}
+.pj {
+  fill: rgba(190, 220, 238, 0.22);
+  stroke: rgba(205, 232, 248, 0.65);
+  stroke-width: 2.5;
+}
+.pb {
+  fill: #8aa3b6;
+  stroke: #4c667a;
+  stroke-width: 1.5;
+}
+.pbox {
+  fill: #1f5878;
+  stroke: #7fb4d4;
+  stroke-width: 2.5;
+}
+.pbar {
+  fill: none;
+  stroke: #7fb4d4;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+#aqpp-out.w svg {
+  filter: drop-shadow(0 0 7px rgba(255, 215, 106, 0.85));
+}
+.pt.blk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+.pt.blk span {
+  position: relative;
+  font-size: calc(var(--t) * 0.5);
+  filter: drop-shadow(0 3px 3px rgba(0, 20, 40, 0.45));
+}
+.aqpp-end {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+.aqpp-end[hidden] {
+  display: none;
+}
+.aqpp-b {
+  padding: 13px 28px;
+  border: 2.5px solid #fff;
+  border-radius: 22px;
+  background: #1fa84a;
+  color: #fff;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 800;
+  box-shadow: 0 5px 0 #138030, 0 9px 18px rgba(0, 30, 60, 0.3);
+}
+
+/* Barre de progression des aquariums : toujours visible, compacte, sans nombres */
+.aqfs:not(.gdn) .aqst:not(.open) {
+  display: flex !important;
+}
+.aqfs .aqst {
+  min-width: 0;
+  width: 138px;
+  gap: 5px;
+  padding: 8px 12px 9px;
+}
+.aqfs .aqst .aqln {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+}
+.aqfs .aqst .aqlb {
+  gap: 7px;
+}
+.aqfs .aqst .aqlb i {
+  font-size: 14px;
+  width: 18px;
+}
+.aqfs .aqst .aqlt {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.aqfs .aqst .aqlt em {
+  top: -2px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.6);
+}
+/* Éponge */
+.aqsp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  font-size: 46px;
+  line-height: 56px;
+  text-align: center;
+  pointer-events: none;
+  transition:
+    left 0.14s ease-out,
+    top 0.14s ease-out;
+  filter: drop-shadow(0 4px 6px rgba(0, 20, 40, 0.4));
+}
+.aqsp.go {
+  animation: aqspw 0.28s ease-in-out infinite alternate;
+}
+@keyframes aqspw {
+  from {
+    rotate: -14deg;
+  }
+  to {
+    rotate: 14deg;
+  }
+}
+
 .wlf {
   min-height: calc(100vh - 120px);
   display: flex;
@@ -97872,7 +98234,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1398 · gs650${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1406 · gs658${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -97881,7 +98243,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1061 · gs313 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1406 · gs658 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -100312,12 +100674,12 @@ function aqRead() {
   (FSH.raieaur = (e) =>
     '<defs><linearGradient id="RaW" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f6a78"/><stop offset=".4" stop-color="#22d8cc"/><stop offset=".72" stop-color="#3ab8e8"/><stop offset="1" stop-color="#9a7ae8"/></linearGradient><linearGradient id="RaA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8bfff0" stop-opacity="0"/><stop offset=".5" stop-color="#b9fff4" stop-opacity=".8"/><stop offset="1" stop-color="#e9d6ff" stop-opacity="0"/></linearGradient><linearGradient id="RaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a7f8a"/><stop offset="1" stop-color="#2fd1c5"/></linearGradient><radialGradient id="RaI" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#e9fffb"/><stop offset=".7" stop-color="#2a8a9a"/><stop offset="1" stop-color="#0a1a2a"/></radialGradient><radialGradient id="RaG"><stop offset="0" stop-color="#8bfff0" stop-opacity=".35"/><stop offset="1" stop-color="#8bfff0" stop-opacity="0"/></radialGradient></defs><ellipse cx="56" cy="25" rx="36" ry="30" fill="url(#RaG)"/><g class="zvW tLoop"><path class="zvWhip" style="animation-duration:2.2s;transform-origin:100% 50%" d="M36 25C26 25 14 22 1 28" stroke="url(#RaB)" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="2" cy="27.6" r="1.4" fill="#fff6d0"/><g class="zvFlap" style="animation-duration:2.6s;transform-origin:50% 100%"><path d="M80 23C72 10 55 -3 28 -2C38 8 41 16 42 23Z" fill="url(#RaW)"/><path d="M38 6C50 4 62 7 72 14" stroke="url(#RaA)" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M41 13C52 11 62 13 70 18" stroke="url(#RaA)" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/><g fill="#fff6d0"><circle cx="50" cy="9" r=".9"/><circle cx="60" cy="12" r=".7"/><circle cx="46" cy="16" r=".6"/></g></g><g class="zvFlap" style="animation-duration:2.6s;transform-origin:50% 0"><path d="M80 27C72 40 55 53 28 52C38 42 41 34 42 27Z" fill="url(#RaW)"/><path d="M38 44C50 46 62 43 72 36" stroke="url(#RaA)" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M41 37C52 39 62 37 70 32" stroke="url(#RaA)" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/><g fill="#fff6d0"><circle cx="52" cy="41" r=".8"/><circle cx="62" cy="38" r=".6"/></g></g><path d="M40 25C40 18 56 15 70 17C78 18 83 21 83 25C83 29 78 32 70 33C56 35 40 32 40 25Z" fill="url(#RaB)"/><path d="M46 25C52 22 62 21 72 22" stroke="#b9fff4" stroke-width=".8" fill="none" opacity=".6"/><path d="M80 19C85 17 87 19 86 22M80 31C85 33 87 31 86 28" stroke="#1a7f8a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="74" cy="20.4" r="1.6" fill="#15151f"/><circle cx="74" cy="20.4" r="1.2" fill="url(#RaI)"/><circle cx="74.4" cy="20" r=".4" fill="#fff"/><circle cx="74" cy="29.6" r="1.6" fill="#15151f"/><circle cx="74" cy="29.6" r="1.2" fill="url(#RaI)"/><circle cx="74.4" cy="29.2" r=".4" fill="#fff"/><g class="zvMo"><ellipse cx="82" cy="25" rx="1.4" ry="2.6" fill="#0a2a2a"/></g><ellipse class="zvSheen" cx="60" cy="21" rx="10" ry="1.6" fill="#fff" transform="rotate(-4 60 21)"/></g>'));
 
-const FILT = 3456e5;
-const WAT = 6048e5;
+const FILT = 6048e5;
+const WAT = 2592e5;
 const aqMt = (e, t = Date.now()) => {
   const a = Math.min(e.fc, t) + FILT - t,
     s = Math.min(e.wc, t) + WAT - t;
-  return { f: a, w: s, late: a <= 0 || s <= 0 };
+  return { f: a, w: s, late: s <= 0, slow: a <= 0 };
 };
 function aqSave(e) {
   ((e.at = Date.now()), st.set("aq", e));
@@ -100412,7 +100774,7 @@ const aqHg = (e, t = Date.now()) => (aqMt(e, t).late ? [] : aqOn(e).filter((a) =
 const aqM = (e) => 1e3 + DECO.reduce((t, a) => t + (e.d && 1 === e.d[a.id] ? a.p : 0), 0);
 const aqGain = (e, t) => {
   let a = Math.min(999, Math.max(0, +e.r || 0));
-  const s = aqM(e);
+  const s = aqM(e) * (aqMt(e).slow ? 0.5 : 1);
   return {
     g: t.map((e) => {
       a += fv(e) * s;
@@ -100424,28 +100786,15 @@ const aqGain = (e, t) => {
 };
 const frN = (e) => String(Math.round(1e3 * e) / 1e3).replace(".", ",");
 const aqHungry = () => aqHg(aqRead()).length;
-const aqAlert = () => {
-  const e = aqRead(),
-    t = Date.now();
-  return aqHg(e, t).length + (aqMt(e, t).late && aqOn(e).length ? 1 : 0);
-};
-const aqLateMsg = (e, t) => {
-  const a = aqMt(e, t);
-  return (
-    (a.f <= 0 && a.w <= 0
-      ? "Nettoie le filtre et change l’eau"
-      : a.f <= 0
-        ? "Nettoie le filtre"
-        : "Change l’eau") + " : sans entretien, les poissons ne donnent plus de bulles."
-  );
-};
+const aqAlert = () => 0;
+const aqLateMsg = () => "Essuie l’aquarium en glissant ton doigt : sans nettoyage, les poissons ne donnent plus de bulles.";
 let aqBusy = 0;
 const aqLv = (e, t = Date.now()) => {
   const a = aqMt(e, t),
-    s = 1 - a.w / WAT;
+    s = 1 - a.f / FILT;
   return {
-    dt: Math.max(0, Math.min(1, 1 - a.f / FILT)),
-    gr: a.w <= 0 ? 1 : Math.max(0, Math.min(1, (s - 0.6) / 0.4)),
+    dt: Math.max(0, Math.min(1, 1 - a.w / WAT)),
+    gr: a.f <= 0 ? 1 : Math.max(0, Math.min(1, (s - 0.6) / 0.4)),
     late: a.late,
   };
 };
@@ -100682,7 +101031,7 @@ function tankHTML(e) {
         l = aqWan(t, s, 16 + (s % 10), a);
       return `<style>${l.css}</style><div class="fx ${n.has(t.id) ? "h" : ""}${(window.AQFD || {})[t.id] > Date.now() ? " feed" : ""}" data-id="${t.id}" data-a="aqfish" data-v="${t.id}" role="button" tabindex="0" aria-label="${esc(r[t.id] || t.n)} (${t.n})" style="--y:${o}%;--w:${(15 * t.sz).toFixed(1)}%;--tx:${(((96 - 15 * t.sz) / (15 * t.sz)) * 100).toFixed(2)}%;--d:${l.D}s;--dl:${l.dl}s;--p:${(s % 100) / 100}"><div class="fy"><div class="fr"><div class="fi">${fishSVG(t)}</div></div><span class="hg">+${i[t.id] ?? aqGain(e, [t]).g[0]} 🫧</span></div></div>`;
     })
-    .join("")}<div class="aqm-haze"></div></div>`;
+    .join("")}<div class="aqm-haze"></div>${aqOn(e).length && aqMt(e, a).w <= 0 ? '<div class="aqstw" id="aqstw"></div>' : ""}</div>`;
 }
 function aqPanel0() {
   const e = aqRead(),
@@ -100772,7 +101121,7 @@ function aqStatus() {
   if (l) {
     ((l.textContent = a.length
       ? i
-        ? "Entretien nécessaire"
+        ? "Aquarium sale"
         : s.length
           ? 1 === s.length
             ? "1 poisson a faim"
@@ -100783,7 +101132,7 @@ function aqStatus() {
         : "Ton aquarium est vide"),
       ($("#aqn").textContent = a.length
         ? i
-          ? "Sans entretien, plus de bulles"
+          ? "Essuie-le pour récupérer des bulles"
           : s.length
             ? 1 === s.length
               ? "+" + aqGain(e, s).g[0] + " 🫧 à récolter"
@@ -100797,7 +101146,7 @@ function aqStatus() {
     ((t.disabled = !i && !s.length && !n),
       t.classList.toggle("uf", !!n),
       (t.textContent = i
-        ? "Entretien"
+        ? "Nourrir"
         : n
           ? "Nourrir"
           : s.length
@@ -100809,12 +101158,13 @@ function aqStatus() {
   const c = $("#aqc");
   c && (c.textContent = a.length + " / " + MAXF);
   const d = $("#aqm-pt");
-  (d && (d.hidden = !n), $("#aqm-f") && aqCare(e, t), aqDot(s.length + (i ? 1 : 0)));
+  (d && (d.hidden = !aqMt(e, t).slow), $("#aqm-f") && aqCare(e, t), aqDot(0));
 }
 function aquaRefresh() {
   const e = $("#tank");
   if (!e) return;
-  const t = {},
+  const ow = e.querySelector("#aqstw"),
+    t = {},
     Q = AQS && AQS.t === e ? AQS : null;
   (e.querySelectorAll(".fx").forEach((e) => {
     t[e.dataset.id] = e.getAnimations({ subtree: !0 }).map((e) => [e.animationName, +e.currentTime]);
@@ -100843,6 +101193,7 @@ function aquaRefresh() {
           t && isFinite(t[1]) && (e.currentTime = t[1]);
         });
     }),
+    aqStainSync(ow),
     aqPanel(),
     aqStatus(),
     chip());
@@ -100864,9 +101215,10 @@ function aquaScreen() {
     (aqBusy = 0),
     (aqTab = "fish"),
     (AQR = innerWidth / innerHeight),
-    (app.innerHTML = `<div class="aqfs"><header class="top aqhd"><h1 class="aqh1" data-a="aqlvt" role="button" tabindex="0" aria-expanded="false" aria-label="Aquarium : voir le niveau des poissons et des décors">Aquarium<span class="aqhi" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h6M3 11h10"/><path d="m11 4 2 2 2-2" stroke-width="1.6"/></svg></span></h1><div class="chip">🫧 ${FLX()}</div></header>${tankHTML(aqRead())}<div class="aqst"><b id="aqs"></b><small id="aqn"></small></div><p class="m" id="m-aq" role="status" aria-live="polite"></p><button class="aqrb aqinv" data-a="aqinv"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v9l-8 4-8-4V8Z"/><path d="M4 8l8 4 8-4M12 12v9"/></svg></span><b>Inventaire</b></button><div class="aqbar"><button class="aqrb" data-a="aqshop"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><b>Boutique</b></button><button class="aqfeedb" id="aqb" data-a="aqfeed"></button><button class="aqrb" data-a="aqcare"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 4.6 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.4 6-11Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg><i class="aqm-pt" id="aqm-pt" hidden></i></span><b>Entretien</b></button></div><button class="btn aqedb" data-a="aqed">Terminer le placement</button><div class="aqbd" id="aqbd" data-a="aqclose"></div><section class="aqsh glass" id="aqsh" data-tab="${aqTab}" aria-label="Boutique et entretien"><div class="aqsht"><div class="seg"><button class="${"fish" === aqTab ? "on" : ""}" data-a="aqtab" data-v="fish">Poissons</button><button class="${"deco" === aqTab ? "on" : ""}" data-a="aqtab" data-v="deco">Décors</button><button class="${"plant" === aqTab ? "on" : ""}" data-a="aqtab" data-v="plant">Plantes</button></div><h2 class="aqtc">Entretien</h2><button class="aqx" data-a="aqclose" aria-label="Fermer">×</button></div><div id="aql"></div></section></div>`),
+    (app.innerHTML = `<div class="aqfs"><header class="top aqhd"><h1 class="aqh1">Aquarium</h1><div class="chip">🫧 ${FLX()}</div></header>${tankHTML(aqRead())}<div class="aqst"><b id="aqs"></b><small id="aqn"></small></div><p class="m" id="m-aq" role="status" aria-live="polite"></p><button class="aqrb aqinv" data-a="aqinv"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v9l-8 4-8-4V8Z"/><path d="M4 8l8 4 8-4M12 12v9"/></svg></span><b>Inventaire</b></button><div class="aqbar"><button class="aqrb" data-a="aqshop"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><b>Boutique</b></button><button class="aqfeedb" id="aqb" data-a="aqfeed"></button><button class="aqrb" data-a="aqfilt"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 4.6 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.4 6-11Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg><i class="aqm-pt" id="aqm-pt" hidden></i></span><b>Entretien</b></button></div><button class="btn aqedb" data-a="aqed">Terminer le placement</button><div class="aqbd" id="aqbd" data-a="aqclose"></div><section class="aqsh glass" id="aqsh" data-tab="${aqTab}" aria-label="Boutique et entretien"><div class="aqsht"><div class="seg"><button class="${"fish" === aqTab ? "on" : ""}" data-a="aqtab" data-v="fish">Poissons</button><button class="${"deco" === aqTab ? "on" : ""}" data-a="aqtab" data-v="deco">Décors</button><button class="${"plant" === aqTab ? "on" : ""}" data-a="aqtab" data-v="plant">Plantes</button></div><h2 class="aqtc">Entretien</h2><button class="aqx" data-a="aqclose" aria-label="Fermer">×</button></div><div id="aql"></div></section></div>`),
     aqPanel(),
     aqStatus(),
+    aqStainSync(),
     window.scrollTo(0, 0));
 }
 
@@ -101587,18 +101939,17 @@ function aqRewards(e) {
   }
 }
 function aqLvHTML(e) {
-  const t = aqTier(e),
+  const m = typeof AQMD === "function" ? AQMD() : "a",
     a = aqSpent(e),
-    s = t > AQT.length,
-    n = AQT[Math.min(t, AQT.length) - 1],
-    o = t > 1 ? AQT[Math.min(t, AQT.length) - 2] : [0, 0],
-    i = (e, t, a) => {
-      const i = o[a],
-        r = n[a],
-        l = s ? 1 : Math.max(0, Math.min(1, (t - i) / (r - i)));
-      return `<div class="aqlb"><i>${e}</i><div class="aqlt"><span style="width:${(100 * l).toFixed(1)}%"></span><em style="left:33.3%" class="${l >= 1 / 3 ? "ok" : ""}"></em><em style="left:66.6%" class="${l >= 2 / 3 ? "ok" : ""}"></em></div><small>${s ? "max" : t + " 🫧"}</small></div>`;
+    last = "c" === m,
+    n = AQT["b" === m ? 1 : 0],
+    num = { a: 1, b: 2, c: 3 }[m] || 1,
+    bar = (ic, v, k) => {
+      const r = n[k],
+        l = last ? 1 : Math.max(0, Math.min(1, v / r));
+      return `<div class="aqlb"><i>${ic}</i><div class="aqlt"><span style="width:${(100 * l).toFixed(1)}%"></span><em style="left:33.3%" class="${l >= 1 / 3 ? "ok" : ""}"></em><em style="left:66.6%" class="${l >= 2 / 3 ? "ok" : ""}"></em></div></div>`;
     };
-  return `<b class="aqln">Aquarium ${Math.min(t, 3)}${s ? " · niveau max" : ""}</b>${i("🐟", a.f, 0)}${i("🪸", a.d, 1)}`;
+  return `${last ? '<b class="aqln">Niveau max</b>' : ""}${bar("🐟", a.f, 0)}${bar("🪸", a.d, 1)}`;
 }
 const aqStatus0 = aqStatus;
 
@@ -102969,9 +103320,15 @@ function aqAdopt(e, t) {
     },
     aqfeed: () => {
       const e = aqRead();
-      aqMt(e).late && aqOn(e).length ? aqTabTo("care") : aqFeed(null);
+      aqMt(e).late && aqOn(e).length
+        ? ((mt = "m-aq"), msg(aqLateMsg()))
+        : aqFeed(null);
     },
     aqcare: () => aqTabTo("care"),
+    aqfilt: () => {
+      const f = aqMt(aqRead()).f;
+      f > 1728e5 ? ((mt = "m-aq"), msg("Le filtre pourra être nettoyé dans " + aqFmtD(f - 1728e5) + "."))  : aqPipeOpen();
+    },
     aqpb: (e) => aqPlBuy(e),
     aqpf: (e) => aqPlFeed(e),
     aqpa: () => aqPlFeed(),
@@ -103108,7 +103465,7 @@ const drEnd = () => {
 };
 function aqRemT() {
   const e = aqRead();
-  return (aqHg(e).length, aqMt(e).late && aqOn(e).length ? "Ton aquarium a besoin d’entretien" : "");
+  return "";
 }
 function aquaRemind() {
   const e = aqRemT();
@@ -103152,6 +103509,446 @@ function aqRemSync() {
       ? aqStatus()
       : (aqDot(aqAlert()), "daily" === t && aqRemSync(), "soc" === t && SO.dy !== socDay() && socRefresh());
   }, 1e3));
+
+/* Entretien de l’aquarium :
+   1) l’aquarium se salit tous les 3 jours : on l’essuie en glissant le doigt (90 % des taches = propre) ;
+   2) le filtre se change tous les 7 jours via un minijeu de tuyauterie (style Pipe Mania, mode infini). */
+
+/* ---------- 1. Taches à essuyer ---------- */
+const AQST = { w: null, c: null, x: null, sx: null, n0: 1, done: false, down: false, last: 0, lx: 0, ly: 0 };
+
+function aqRng(seed) {
+  let s = seed >>> 0 || 1;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function aqStainSync(old) {
+  const w = $("#aqstw");
+  if (!w) {
+    AQST.w = null;
+    return;
+  }
+  if (old && old !== w && old.dataset.on) w.replaceWith(old);
+  const cur = $("#aqstw");
+  if (cur.dataset.on) return;
+  cur.dataset.on = "1";
+  aqStainInit(cur);
+}
+
+function aqStainInit(wrap) {
+  const r = wrap.getBoundingClientRect();
+  if (r.width < 20 || r.height < 20) {
+    delete wrap.dataset.on;
+    return void requestAnimationFrame(() => wrap.isConnected && aqStainSync());
+  }
+  const cw = Math.round(r.width / 2),
+    ch = Math.round(r.height / 2),
+    U = Math.min(cw, ch),
+    c = document.createElement("canvas");
+  ((c.width = cw), (c.height = ch));
+  const x = c.getContext("2d"),
+    rnd = aqRng(Math.floor((aqRead().wc || 1) / 1000)),
+    cols = ["62,118,48", "88,132,40", "104,88,52", "76,104,60", "120,110,60"];
+  for (let i = 0; i < 17; i++) {
+    const cx = rnd() * cw,
+      cy = rnd() * ch,
+      col = cols[Math.floor(rnd() * cols.length)],
+      n = 3 + Math.floor(rnd() * 4);
+    for (let j = 0; j < n; j++) {
+      const px = cx + (rnd() - 0.5) * U * 0.24,
+        py = cy + (rnd() - 0.5) * U * 0.24,
+        rad = U * (0.07 + rnd() * 0.09),
+        g = x.createRadialGradient(px, py, 0, px, py, rad);
+      (g.addColorStop(0, `rgba(${col},.84)`), g.addColorStop(0.62, `rgba(${col},.66)`), g.addColorStop(1, `rgba(${col},0)`));
+      ((x.fillStyle = g), x.beginPath(), x.arc(px, py, rad, 0, 6.2832), x.fill());
+    }
+  }
+  for (let i = 0; i < 34; i++) {
+    const px = rnd() * cw,
+      py = rnd() * ch,
+      rad = U * (0.02 + rnd() * 0.03);
+    ((x.fillStyle = `rgba(${cols[i % cols.length]},.8)`), x.beginPath(), x.arc(px, py, rad, 0, 6.2832), x.fill());
+  }
+  const gw = 36,
+    gh = Math.max(8, Math.round((gw * ch) / cw)),
+    sm = document.createElement("canvas");
+  ((sm.width = gw), (sm.height = gh));
+  Object.assign(AQST, { w: wrap, c, x, sx: sm.getContext("2d", { willReadFrequently: true }), sm, gw, gh, cw, ch, U, done: false, down: false });
+  wrap.innerHTML = "";
+  wrap.appendChild(c);
+  wrap.insertAdjacentHTML(
+    "beforeend",
+    '<div class="aqstp" id="aqstp">Glisse ton doigt pour nettoyer</div><div class="aqsp" id="aqsp">🧽</div>',
+  );
+  const sp = wrap.querySelector("#aqsp");
+  {
+    const d = Math.round(Math.max(20, U * 0.15) * 2 * 1.45);
+    Object.assign(sp.style, { width: d + "px", height: d + "px", margin: -d / 2 + "px 0 0 " + -d / 2 + "px", fontSize: Math.round(d * 0.82) + "px", lineHeight: d + "px" });
+  }
+  ((sp.style.left = r.width / 2 + "px"), (sp.style.top = r.height / 2 + "px"));
+  /* tout l’aquarium est sale, mais seule la zone entre les informations (haut) et les boutons (bas) compte */
+  {
+    let bot = 0,
+      top = Infinity;
+    [".aqhd", ".aqsw", ".aqst", ".gdst"].forEach((q) => {
+      const el = document.querySelector(q),
+        b = el && el.getBoundingClientRect();
+      b && b.height && (bot = Math.max(bot, b.bottom));
+    });
+    document.querySelectorAll(".aqbar").forEach((el) => {
+      const b = el.getBoundingClientRect();
+      b.height && (top = Math.min(top, b.top));
+    });
+    const y0 = Math.max(0, bot - r.top + 8),
+      y1 = isFinite(top) ? top - r.top - 6 : r.height;
+    let g0 = Math.floor((y0 / r.height) * gh),
+      g1 = Math.ceil((y1 / r.height) * gh);
+    (g1 - g0 < 6 && ((g0 = 0), (g1 = gh)), (AQST.g0 = Math.max(0, g0)), (AQST.g1 = Math.min(gh, g1)));
+    wrap.querySelector("#aqstp").style.top = Math.round(y0 + 10) + "px";
+  }
+  AQST.n0 = Math.max(1, aqStainLeft());
+  const pos = (e) => {
+      const b = wrap.getBoundingClientRect();
+      return [((e.clientX - b.left) * cw) / b.width, ((e.clientY - b.top) * ch) / b.height];
+    },
+    wipe = (e) => {
+      const [px, py] = pos(e),
+        b = wrap.getBoundingClientRect();
+      ((sp.style.left = e.clientX - b.left + "px"), (sp.style.top = e.clientY - b.top + "px"), sp.classList.add("go"));
+      x.globalCompositeOperation = "destination-out";
+      x.lineCap = x.lineJoin = "round";
+      x.strokeStyle = "#000";
+      x.lineWidth = Math.max(20, U * 0.15);
+      x.beginPath();
+      x.moveTo(AQST.lx, AQST.ly);
+      x.lineTo(px + 0.01, py);
+      x.stroke();
+      ((AQST.lx = px), (AQST.ly = py));
+      const t = performance.now();
+      if (t - AQST.last > 110) {
+        AQST.last = t;
+        aqStainCheck();
+      }
+    };
+  (wrap.addEventListener("pointerdown", (e) => {
+    if (AQST.done) return;
+    AQST.down = true;
+    try {
+      wrap.setPointerCapture(e.pointerId);
+    } catch (_) {}
+    [AQST.lx, AQST.ly] = pos(e);
+    wipe(e);
+    e.preventDefault();
+  }),
+    wrap.addEventListener("pointermove", (e) => {
+      AQST.down && !AQST.done && (wipe(e), e.preventDefault());
+    }));
+  const up = () => {
+    AQST.down && ((AQST.down = false), sp.classList.remove("go"), aqStainCheck());
+  };
+  (wrap.addEventListener("pointerup", up), wrap.addEventListener("pointercancel", up));
+}
+
+function aqStainLeft() {
+  const s = AQST;
+  s.sx.clearRect(0, 0, s.gw, s.gh);
+  s.sx.imageSmoothingQuality = "high";
+  s.sx.drawImage(s.c, 0, 0, s.gw, s.gh);
+  const d = s.sx.getImageData(0, 0, s.gw, s.gh).data;
+  let n = 0;
+  for (let y = s.g0; y < s.g1; y++) for (let x = 0; x < s.gw; x++) d[(y * s.gw + x) * 4 + 3] > 70 && n++;
+  return n;
+}
+
+function aqStainCheck() {
+  if (!AQST.w || AQST.done) return;
+  const left = aqStainLeft(),
+    p = Math.max(0, Math.min(100, Math.round((1 - left / AQST.n0) * 100))),
+    t = $("#aqstp");
+  (t && (t.textContent = "Nettoyage : " + p + " %"), left <= AQST.n0 * 0.1 && aqStainDone());
+}
+
+function aqStainDone() {
+  const s = AQST;
+  if (s.done) return;
+  s.done = true;
+  const e = aqRead();
+  ((e.wc = Date.now()), aqSave(e));
+  const w = s.w;
+  (w.classList.add("ok"), sfx(523, 0.25), setTimeout(() => sfx(659, 0.25), 140), setTimeout(() => sfx(784, 0.35), 280), vib([15, 30, 15]));
+  mt = "m-aq";
+  msg("✦ Aquarium tout propre !" + (aqMt(e).f <= 0 ? " Il faut encore changer le filtre." : aqHg(e).length ? " Tes poissons te redonnent des bulles !" : ""));
+  setTimeout(() => {
+    (w.remove(), (AQST.w = null), aqStatus());
+  }, 750);
+}
+
+/* ---------- 2. Minijeu de tuyauterie du filtre (une seule partie par nettoyage) ---------- */
+const PPD = { 1: [-1, 0, 4], 2: [0, 1, 8], 4: [1, 0, 1], 8: [0, -1, 2] };
+const PPB = { s: 5, e: 3, t: 7, x: 15 };
+const PPP = { s: "M50 0V100", e: "M50 0V50H100", t: "M50 0V100M50 50H100", x: "M50 0V100M0 50H100" };
+const PPA = { 1: 0, 2: 90, 4: 180, 8: 270 };
+const ppRot = (m, k) => {
+  for (let i = 0; i < (k & 3); i++) m = ((m << 1) | (m >> 3)) & 15;
+  return m;
+};
+const ppBit = (dy, dx) => (dy < 0 ? 1 : dx > 0 ? 2 : dy > 0 ? 4 : 8);
+let PPG = null;
+const PPS = { fixed: false };
+
+function ppTile(c, r) {
+  const W = innerWidth - 40,
+    H = innerHeight - 220;
+  return Math.max(34, Math.min(84, Math.floor(Math.min(W / c, H / (r + 2)))));
+}
+
+function ppDims(lv) {
+  const T = [
+    [3, 4],
+    [3, 5],
+    [4, 5],
+    [4, 5],
+    [4, 6],
+    [5, 6],
+    [5, 7],
+  ];
+  let [c, r] = T[Math.min(lv, T.length) - 1];
+  while (ppTile(c, r) < 56 && (r > 3 || c > 3)) r > c + 1 ? r-- : c > 3 ? c-- : r--;
+  return { c, r };
+}
+
+function ppGen(lv) {
+  const { c, r } = ppDims(lv),
+    rnd = Math.random,
+    c0 = Math.floor(rnd() * c);
+  let c1 = Math.floor(rnd() * c);
+  if (c > 1 && c1 === c0) c1 = (c0 + 1 + Math.floor(rnd() * (c - 1))) % c;
+  const manh = r + Math.abs(c1 - c0),
+    al = [0, 2, 2, 4, 4, 6, 6, 8][Math.min(lv - 1, 7)],
+    find = (lo, hi) => {
+      const seen = new Set(),
+        cur = [];
+      let nodes = 0;
+      const dfs = (y, x) => {
+        if (++nodes > 3000 || cur.length >= hi) return false;
+        (cur.push([y, x]), seen.add(y * c + x));
+        if (y === r - 1 && x === c1) {
+          if (cur.length >= lo) return true;
+        } else
+          for (const d of [1, 2, 4, 8].sort(() => rnd() - 0.5)) {
+            const [dy, dx] = PPD[d],
+              ny = y + dy,
+              nx = x + dx;
+            if (ny < 0 || ny >= r || nx < 0 || nx >= c || seen.has(ny * c + nx)) continue;
+            if (dfs(ny, nx)) return true;
+          }
+        (cur.pop(), seen.delete(y * c + x));
+        return false;
+      };
+      return dfs(0, c0) ? cur.slice() : null;
+    };
+  let path = null;
+  for (let i = 0; i < 60 && !path; i++) path = find(manh, manh + al);
+  if (!path) path = find(0, 1e9);
+  const cells = Array.from({ length: r * c }, () => ({ type: null, k: 0, blk: false, sol: false })),
+    onPath = new Set(path.map(([y, x]) => y * c + x)),
+    tee = lv < 4 ? 0 : Math.min(0.2, 0.06 + (lv - 4) * 0.03),
+    cross = lv < 6 ? 0 : 0.03,
+    block = lv < 3 ? 0 : Math.min(0.12, 0.04 + (lv - 3) * 0.015);
+  path.forEach(([y, x], i) => {
+    const p = path[i - 1],
+      n = path[i + 1],
+      m = (p ? ppBit(p[0] - y, p[1] - x) : 1) | (n ? ppBit(n[0] - y, n[1] - x) : 4),
+      q = rnd(),
+      o = cells[y * c + x];
+    o.sol = true;
+    let M = m;
+    if (q < tee) {
+      const free = [1, 2, 4, 8].filter((b) => !(m & b));
+      ((o.type = "t"), (M = m | free[Math.floor(rnd() * free.length)]));
+    } else if (q < tee + cross) ((o.type = "x"), (M = 15));
+    else o.type = m === 5 || m === 10 ? "s" : "e";
+    let ks = 0;
+    while (ppRot(PPB[o.type], ks) !== M && ks < 4) ks++;
+    o.ks = ks % 4;
+  });
+  cells.forEach((o, i) => {
+    if (onPath.has(i)) return;
+    if (rnd() < block) o.blk = true;
+    else {
+      const w = rnd();
+      o.type =
+        lv < 4 ? (w < 0.5 ? "e" : w < 0.85 ? "s" : null) : w < 0.42 ? "e" : w < 0.72 ? "s" : w < 0.92 ? "t" : w < 0.95 ? "x" : null;
+      o.k = Math.floor(rnd() * 4);
+    }
+  });
+  cells.forEach((o) => o.sol && (o.k = (o.ks + 1 + Math.floor(rnd() * 3)) % 4));
+  const g = { c, r, c0, c1, cells, lv, done: false, path };
+  for (let guard = 0; guard < 30 && ppFlow(g).ok; guard++) {
+    const [py, px] = path[1 + Math.floor(rnd() * (path.length - 2))];
+    cells[py * c + px].k++;
+  }
+  return g;
+}
+
+function ppMask(g, y, x) {
+  const o = g.cells[y * g.c + x];
+  return o && o.type ? ppRot(PPB[o.type], o.k) : 0;
+}
+
+function ppFlow(g) {
+  const wet = new Set(),
+    q = [];
+  if (ppMask(g, 0, g.c0) & 1) (q.push([0, g.c0]), wet.add(g.c0));
+  while (q.length) {
+    const [y, x] = q.shift(),
+      m = ppMask(g, y, x);
+    for (const d of [1, 2, 4, 8])
+      if (m & d) {
+        const [dy, dx, op] = PPD[d],
+          ny = y + dy,
+          nx = x + dx;
+        if (ny < 0 || ny >= g.r || nx < 0 || nx >= g.c || wet.has(ny * g.c + nx)) continue;
+        if (ppMask(g, ny, nx) & op) (wet.add(ny * g.c + nx), q.push([ny, nx]));
+      }
+  }
+  return { wet, ok: wet.has((g.r - 1) * g.c + g.c1) && !!(ppMask(g, g.r - 1, g.c1) & 4) };
+}
+
+/* tuyau transparent d’aquarium : verre, eau à l’intérieur, raccords métalliques aux extrémités */
+const ppCollar = (deg) =>
+  `<g transform="rotate(${deg} 50 50)"><rect class="pc" x="24" y="0" width="52" height="12" rx="4"/><rect class="pcl" x="28" y="3" width="44" height="3" rx="1.5"/></g>`;
+const ppTube = (d, dirs, hub) =>
+  `<svg viewBox="0 0 100 100" aria-hidden="true"><path class="pg" d="${d}"/><path class="pi" d="${d}"/><path class="pw" d="${d}"/><path class="ph" d="${d}" transform="translate(-7 -7)"/>${hub ? '<circle class="pj" cx="50" cy="50" r="21"/><circle class="pb" cx="50" cy="50" r="6"/>' : ""}${dirs.map((b) => ppCollar(PPA[b])).join("")}</svg>`;
+const ppPiece = (type) => ppTube(PPP[type], [1, 2, 4, 8].filter((b) => PPB[type] & b), "s" !== type);
+const ppSponge =
+  '<rect x="30" y="58" width="40" height="30" rx="9" fill="#ffd76a" stroke="#e0a93a" stroke-width="2"/><circle cx="41" cy="68" r="3" fill="#e0a93a"/><circle cx="55" cy="66" r="2.4" fill="#e0a93a"/><circle cx="60" cy="78" r="3.2" fill="#e0a93a"/><circle cx="43" cy="80" r="2.2" fill="#e0a93a"/>';
+const ppIn =
+  ppTube("M50 54V100", [], false).replace("</svg>", `${ppCollar(180)}<rect class="pbox" x="20" y="4" width="60" height="50" rx="14"/><path class="pbar" d="M32 18h36M32 28h36M32 38h36"/></svg>`);
+const ppOut = ppTube("M50 0V46", [], false).replace(
+  "</svg>",
+  `${ppCollar(0)}<rect class="pbox" x="20" y="46" width="60" height="50" rx="14"/>${ppSponge.replace(/y="58"/, 'y="54"')}</svg>`,
+);
+
+function ppRender() {
+  const g = PPG,
+    ov = $("#aqpp");
+  if (!g || !ov) return;
+  const t = ppTile(g.c, g.r),
+    bd = $("#aqpp-bd");
+  bd.dataset.clean = "";
+  bd.style.cssText = `--c:${g.c};--r:${g.r};--t:${t}px`;
+  let h = `<div class="pt io w" style="grid-row:1;grid-column:${g.c0 + 1}">${ppIn}</div>`;
+  g.cells.forEach((o, i) => {
+    const y = Math.floor(i / g.c) + 2,
+      x = (i % g.c) + 1;
+    h += o.blk
+      ? `<div class="pt blk" style="grid-row:${y};grid-column:${x}"><span>🪨</span></div>`
+      : o.type
+        ? `<button class="pt" data-i="${i}" style="grid-row:${y};grid-column:${x};--k:${o.k}" aria-label="Tuyau">${ppPiece(o.type)}</button>`
+        : `<div class="pt em" style="grid-row:${y};grid-column:${x}"></div>`;
+  });
+  h += `<div class="pt io" id="aqpp-out" style="grid-row:${g.r + 2};grid-column:${g.c1 + 1}">${ppOut}</div>`;
+  bd.innerHTML = h;
+  $("#aqpp-lv").textContent = "Niveau " + g.lv;
+  $("#aqpp-h").textContent = "Touche les tuyaux pour les tourner : l’eau sale doit rejoindre le filtre.";
+  $("#aqpp-end").hidden = true;
+  ppWet();
+}
+
+function ppWet() {
+  const g = PPG,
+    f = ppFlow(g);
+  document.querySelectorAll("#aqpp-bd .pt[data-i]").forEach((e) => e.classList.toggle("w", f.wet.has(+e.dataset.i)));
+  const o = $("#aqpp-out");
+  return (o && o.classList.toggle("w", f.ok), f.ok);
+}
+
+function ppWin() {
+  const g = PPG;
+  if (g.done) return;
+  g.done = true;
+  $("#aqpp-bd").dataset.clean = "1";
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => sfx(f, 0.3), 120 * i));
+  vib([20, 40, 20]);
+  try {
+    st.set("aqpl", g.lv + 1);
+  } catch (_) {}
+  if (!PPS.fixed) {
+    PPS.fixed = true;
+    const e = aqRead();
+    ((e.fc = Date.now()), aqSave(e));
+  }
+  $("#aqpp-h").textContent = "Filtre changé ! L’eau ressort toute propre ✨";
+  $("#aqpp-end").hidden = false;
+  const x = $(".aqpp-x");
+  x && (x.hidden = true);
+}
+
+function aqPipeOpen() {
+  if ($("#aqpp")) return;
+  PPS.fixed = false;
+  const lv = Math.max(1, Math.min(8, +st.get("aqpl", 1) || 1));
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    `<div class="aqpp" id="aqpp" role="dialog" aria-label="Changer le filtre"><div class="aqpp-bub" aria-hidden="true">${"<i></i>".repeat(8)}</div><div class="aqpp-hd"><div><b>🧽 Change le filtre</b><small id="aqpp-lv"></small></div><button class="aqpp-x" data-pp="x">Plus tard</button></div><p class="aqpp-h" id="aqpp-h"></p><div class="aqpp-board" id="aqpp-bd"></div><div class="aqpp-end" id="aqpp-end" hidden><button class="aqpp-b" data-pp="x">Terminer</button></div></div>`,
+  );
+  $("#aqpp").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-pp]"),
+      t = ev.target.closest(".pt[data-i]");
+    if (b) aqPipeClose();
+    else if (t && PPG && !PPG.done) {
+      const o = PPG.cells[+t.dataset.i];
+      (o.k++, t.style.setProperty("--k", o.k), sfx(330 + (o.k % 4) * 40, 0.08), vib(8));
+      ppWet() && ppWin();
+    }
+  });
+  addEventListener("resize", ppResize);
+  PPG = ppGen(lv);
+  ppRender();
+}
+
+function ppResize() {
+  const bd = $("#aqpp-bd");
+  bd && PPG && bd.style.setProperty("--t", ppTile(PPG.c, PPG.r) + "px");
+}
+
+function aqPipeClose() {
+  const ov = $("#aqpp");
+  (ov && ov.remove(), removeEventListener("resize", ppResize), (PPG = null));
+  try {
+    $("#tank") ? aquaRefresh() : aqStatus();
+  } catch (_) {}
+}
+
+/* Tous les aquariums sales et filtre à nettoyer dès maintenant (une seule fois) */
+(() => {
+  try {
+    if (st.get("mig:aqfiltre1", 0)) return;
+    const n = Date.now();
+    ["aq", "aq2", "aq3"].forEach((k) => {
+      const e = st.get(k, null);
+      e && e.f && typeof e.f === "object" && ((e.fc = Math.min(+e.fc || n, n - 8 * 864e5)), (e.wc = Math.min(+e.wc || n, n - 4 * 864e5)), (e.at = n), st.set(k, e));
+    });
+    st.set("mig:aqfiltre1", 1);
+  } catch (_) {}
+})();
+
+/* Chaque aquarium qui contient des poissons est sale (à essuyer) */
+(() => {
+  try {
+    if (st.get("mig:aqsale2", 0)) return;
+    const n = Date.now();
+    ["aq", "aq2", "aq3"].forEach((k) => {
+      const e = st.get(k, null);
+      e && e.f && typeof e.f === "object" && Object.values(e.f).some((v) => v && v.on) && ((e.wc = Math.min(+e.wc || n, n - 4 * 864e5)), (e.at = n), st.set(k, e));
+    });
+    st.set("mig:aqsale2", 1);
+  } catch (_) {}
+})();
 
 const Sy = {
   state: "off",
@@ -106021,19 +106818,6 @@ const snow = (e) => {
             "Nouveaux jeux, Salle de jeux, mode calme… découvre tout ce qui a changé",
             "chg",
           );
-          try {
-            const e = aqRead(),
-              a = aqMt(e).late && aqOn(e).length,
-              s = aqHg(e).length;
-            (t(o("aqc", !!a), "🫧", "Aquarium", "Ton aquarium a besoin d’entretien", "aqua"),
-              t(
-                o("aqh", !a && s > 0),
-                "🐟",
-                "Aquarium",
-                s > 1 ? "Tes poissons ont faim" : "Ton poisson a faim",
-                "aqua",
-              ));
-          } catch (e) {}
           try {
             const e = styRead();
             ([
@@ -110804,6 +111588,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       const m = md();
       return m === "g" || m === "g2";
     };
+  window.AQMD = md;
   const AKF = (x) => (x === "b" ? "aq2" : x === "c" ? "aq3" : "aq"),
     AK = () => ($(".aqfs") ? AKF(md()) : "aq");
   window.AQG2 = md() === "g2";

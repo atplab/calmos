@@ -1,0 +1,361 @@
+/* Taches à essuyer */
+.aqstw {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  touch-action: none;
+  cursor: grab;
+  transition: opacity 0.7s ease;
+}
+.aqstw.ok {
+  opacity: 0;
+  pointer-events: none;
+}
+.aqstw canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.aqstp {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  translate: -50% 0;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: rgba(10, 40, 70, 0.72);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.tank.ed .aqstw {
+  pointer-events: none;
+}
+.aqflt {
+  position: absolute;
+  left: 50%;
+  top: calc(78px + env(safe-area-inset-top, 0px));
+  translate: -50% 0;
+  z-index: 8;
+  padding: 9px 16px;
+  border: 2.5px solid #fff;
+  border-radius: 99px;
+  background: #2a8fc9;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #17608d;
+}
+.aqstw ~ .aqflt {
+  top: calc(124px + env(safe-area-inset-top, 0px));
+}
+body:has(.tank.ed) .aqflt {
+  display: none;
+}
+
+/* Minijeu de tuyauterie : décor d’aquarium, tuyaux transparents */
+.aqpp {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, #2a8fc0 0, #15609a 36%, #0a2a52 100%);
+  color: #fff;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.aqpp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 40% at 25% -5%, rgba(255, 255, 255, 0.28), transparent 70%),
+    radial-gradient(40% 30% at 85% 0, rgba(255, 255, 255, 0.16), transparent 70%);
+  pointer-events: none;
+}
+.aqpp::after {
+  content: "";
+  position: absolute;
+  left: -15%;
+  right: -15%;
+  bottom: -9%;
+  height: 17%;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(#cdb67f, #a58c5c);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.aqpp > * {
+  position: relative;
+  z-index: 1;
+}
+.aqpp > .aqpp-bub {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.aqpp-bub i {
+  position: absolute;
+  bottom: -20px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.12);
+  animation: ppbub 9s linear infinite;
+}
+.aqpp-bub i:nth-child(1) { left: 8%; animation-delay: -1s; }
+.aqpp-bub i:nth-child(2) { left: 22%; animation-delay: -4s; width: 8px; height: 8px; }
+.aqpp-bub i:nth-child(3) { left: 38%; animation-delay: -7s; }
+.aqpp-bub i:nth-child(4) { left: 52%; animation-delay: -2.5s; width: 9px; height: 9px; }
+.aqpp-bub i:nth-child(5) { left: 67%; animation-delay: -5.5s; width: 15px; height: 15px; }
+.aqpp-bub i:nth-child(6) { left: 80%; animation-delay: -8s; }
+.aqpp-bub i:nth-child(7) { left: 91%; animation-delay: -3s; width: 8px; height: 8px; }
+.aqpp-bub i:nth-child(8) { left: 45%; animation-delay: -6.5s; width: 7px; height: 7px; }
+@keyframes ppbub {
+  to {
+    transform: translateY(-110vh);
+  }
+}
+.aqpp-hd {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.aqpp-hd b {
+  display: block;
+  font-size: 19px;
+  text-shadow: 0 2px 12px rgba(0, 20, 60, 0.55);
+}
+.aqpp-hd small {
+  opacity: 0.8;
+  font-size: 13px;
+}
+.aqpp-x {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(14, 36, 82, 0.62);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+}
+.aqpp-x[hidden] {
+  display: none;
+}
+.aqpp-h {
+  margin: 8px 0 8px;
+  min-height: 2.6em;
+  padding: 7px 14px;
+  border-radius: 16px;
+  background: rgba(14, 36, 82, 0.5);
+  font-size: 13.5px;
+  text-align: center;
+}
+.aqpp-board {
+  display: grid;
+  grid-template-columns: repeat(var(--c), var(--t));
+  grid-template-rows: repeat(calc(var(--r) + 2), var(--t));
+  --wc: #a98c5a;
+  margin: auto 0;
+  padding: 10px 12px;
+  border-radius: 28px;
+  background: rgba(14, 36, 82, 0.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 30px rgba(0, 20, 60, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.aqpp-board[data-clean="1"] {
+  --wc: #7fdcff;
+}
+.pt {
+  position: relative;
+  display: block;
+  width: var(--t);
+  height: var(--t);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pt::before {
+  display: none;
+}
+.pt svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform: rotate(calc(var(--k, 0) * 90deg));
+  transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.pg,
+.pi,
+.pw,
+.ph {
+  fill: none;
+  stroke-linejoin: round;
+}
+.pg {
+  stroke: rgba(205, 232, 248, 0.62);
+  stroke-width: 40;
+}
+.pi {
+  stroke: rgba(8, 36, 66, 0.72);
+  stroke-width: 32;
+}
+.pw {
+  stroke: transparent;
+  stroke-width: 26;
+  transition: stroke 0.4s;
+}
+.pt.w .pw {
+  stroke: var(--wc);
+}
+.ph {
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.pc {
+  fill: #a9bccb;
+  stroke: #5f7c92;
+  stroke-width: 1.5;
+}
+.pcl {
+  fill: rgba(255, 255, 255, 0.6);
+}
+.pj {
+  fill: rgba(190, 220, 238, 0.22);
+  stroke: rgba(205, 232, 248, 0.65);
+  stroke-width: 2.5;
+}
+.pb {
+  fill: #8aa3b6;
+  stroke: #4c667a;
+  stroke-width: 1.5;
+}
+.pbox {
+  fill: #1f5878;
+  stroke: #7fb4d4;
+  stroke-width: 2.5;
+}
+.pbar {
+  fill: none;
+  stroke: #7fb4d4;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+#aqpp-out.w svg {
+  filter: drop-shadow(0 0 7px rgba(255, 215, 106, 0.85));
+}
+.pt.blk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+}
+.pt.blk span {
+  position: relative;
+  font-size: calc(var(--t) * 0.5);
+  filter: drop-shadow(0 3px 3px rgba(0, 20, 40, 0.45));
+}
+.aqpp-end {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+.aqpp-end[hidden] {
+  display: none;
+}
+.aqpp-b {
+  padding: 13px 28px;
+  border: 2.5px solid #fff;
+  border-radius: 22px;
+  background: #1fa84a;
+  color: #fff;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 800;
+  box-shadow: 0 5px 0 #138030, 0 9px 18px rgba(0, 30, 60, 0.3);
+}
+
+/* Barre de progression des aquariums : toujours visible, compacte, sans nombres */
+.aqfs:not(.gdn) .aqst:not(.open) {
+  display: flex !important;
+}
+.aqfs .aqst {
+  min-width: 0;
+  width: 138px;
+  gap: 5px;
+  padding: 8px 12px 9px;
+}
+.aqfs .aqst .aqln {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+}
+.aqfs .aqst .aqlb {
+  gap: 7px;
+}
+.aqfs .aqst .aqlb i {
+  font-size: 14px;
+  width: 18px;
+}
+.aqfs .aqst .aqlt {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.aqfs .aqst .aqlt em {
+  top: -2px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.6);
+}
+/* Éponge */
+.aqsp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  font-size: 46px;
+  line-height: 56px;
+  text-align: center;
+  pointer-events: none;
+  transition:
+    left 0.14s ease-out,
+    top 0.14s ease-out;
+  filter: drop-shadow(0 4px 6px rgba(0, 20, 40, 0.4));
+}
+.aqsp.go {
+  animation: aqspw 0.28s ease-in-out infinite alternate;
+}
+@keyframes aqspw {
+  from {
+    rotate: -14deg;
+  }
+  to {
+    rotate: 14deg;
+  }
+}

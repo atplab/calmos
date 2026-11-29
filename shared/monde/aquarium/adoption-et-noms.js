@@ -131,9 +131,15 @@ function aqAdopt(e, t) {
     },
     aqfeed: () => {
       const e = aqRead();
-      aqMt(e).late && aqOn(e).length ? aqTabTo("care") : aqFeed(null);
+      aqMt(e).late && aqOn(e).length
+        ? ((mt = "m-aq"), msg(aqLateMsg()))
+        : aqFeed(null);
     },
     aqcare: () => aqTabTo("care"),
+    aqfilt: () => {
+      const f = aqMt(aqRead()).f;
+      f > 1728e5 ? ((mt = "m-aq"), msg("Le filtre pourra être nettoyé dans " + aqFmtD(f - 1728e5) + "."))  : aqPipeOpen();
+    },
     aqpb: (e) => aqPlBuy(e),
     aqpf: (e) => aqPlFeed(e),
     aqpa: () => aqPlFeed(),
