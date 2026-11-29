@@ -6,10 +6,11 @@ const AQT = [
 const AQR3 = [5, 10];
 const aqWinter = () => UNL() || Date.now() >= new Date(2027, 0, 10).getTime();
 const aqFC = (e) =>
-  e.lk || e.ev ? "ev" : ["hippo", "raie", "tortue", "meduse", "raieaur"].includes(e.id) ? "mar" : "fish";
+  e.pk ? "pol" : e.lk || e.ev ? "ev" : e.mar || ["hippo", "raie", "tortue", "meduse", "raieaur"].includes(e.id) ? "mar" : "fish";
 const AQFG = [
   ["fish", "Poissons"],
   ["mar", "Animaux marins"],
+  ["pol", "Pack Polaire"],
   ["ev", "Événements"],
 ];
 function aqSpent(e) {
@@ -38,7 +39,7 @@ function aqTier(e) {
 function aqNeed(e, t) {
   if (!e || UNL() || e.lk) return 0;
   if ("f" === t) {
-    if (["hippo", "discus", "raie", "lune", "tortue", "hockey", "gardien"].includes(e.id)) return 2;
+    if ((e.sw && !e.pk) || ["hippo", "discus", "raie", "lune", "tortue", "hockey", "gardien"].includes(e.id)) return 2;
     if ("royal" === e.id) return 3;
     if ("meduse" === e.id) return Date.now() < new Date(2026, 10, 16).getTime() ? 0 : 3;
   }

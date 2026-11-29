@@ -1,6 +1,6 @@
 const HR = 576e5;
 const MAXF = 20;
-const fv = (e) => Math.max(1, Math.floor((e.p || 0) / 100));
+const fv = (e) => Math.max(1, Math.floor((e.pv || e.p || 0) / 100));
 const FISH = [
   { id: "rouge", n: "Poisson rouge", p: 10, sh: "zv_rouge", b: "#ff7a4d", f: "#ffb089", sz: 1 },
   { id: "neon", n: "Néon bleu", p: 60, sh: "zv_neon", b: "#4cc3ff", f: "#a8e6ff", sc: "#ff4d6d", sz: 0.84 },

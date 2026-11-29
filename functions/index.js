@@ -10,7 +10,9 @@ admin.initializeApp();
 const STRIPE_KEY=defineSecret('STRIPE_SECRET_KEY'),STRIPE_WH=defineSecret('STRIPE_WEBHOOK_SECRET');
 const SITE='https://atplab.github.io/calmos/';
 const ORIGINS=['https://atplab.github.io'];
-const PACKS={p1:{f:100,c:99},p2:{f:350,c:299},p3:{f:700,c:499},p4:{f:2000,c:999},p5:{f:4500,c:1999}};
+const PACKS={p1:{f:100,c:99},p2:{f:350,c:299},p3:{f:700,c:499},p4:{f:2000,c:999},p5:{f:4500,c:1999},
+  /* packs à vie (non consommables) : bulles offertes + contenu débloqué (buys/<uid>.pk.<id> = 1) */
+  polaire:{f:200,c:350,pk:'polaire',nm:'Pack Polaire',play:'pack_polaire'}};
 
 /* 1. Créer une session de paiement (joueur connecté obligatoire) */
 exports.createCheckout=onRequest({secrets:[STRIPE_KEY],cors:ORIGINS,region:'us-central1'},async(req,res)=>{
@@ -20,13 +22,14 @@ exports.createCheckout=onRequest({secrets:[STRIPE_KEY],cors:ORIGINS,region:'us-c
     const {uid}=await admin.auth().verifyIdToken(tok);
     const k=String((req.body&&req.body.pack)||''),P=PACKS[k];
     if(!P)return res.status(400).json({error:'pack'});
+    if(P.pk){const d=(await admin.firestore().doc('buys/'+uid).get()).data();if(d&&d.pk&&d.pk[P.pk])return res.status(409).json({error:'owned'})}
     const stripe=Stripe(STRIPE_KEY.value(),{apiVersion:'2025-03-31.basil'});
     const s=await stripe.checkout.sessions.create({
       mode:'payment',
       client_reference_id:uid,
       metadata:{uid,pack:k,flakes:String(P.f)},
       payment_intent_data:{metadata:{uid,pack:k,flakes:String(P.f)}},
-      line_items:[{quantity:1,price_data:{currency:'cad',unit_amount:P.c,product_data:{name:P.f+' bulles',description:'Calmos',tax_code:'txcd_10201000'}}}],
+      line_items:[{quantity:1,price_data:{currency:'cad',unit_amount:P.c,product_data:{name:P.nm||P.f+' bulles',description:'Calmos',tax_code:'txcd_10201000'}}}],
       success_url:SITE+'?achat=ok',
       cancel_url:SITE+'?achat=annule'
     },{idempotencyKey:uid+':'+k+':'+Math.floor(Date.now()/10000)});
@@ -43,7 +46,7 @@ async function credit(s){
   await db.runTransaction(async t=>{
     if((await t.get(L)).exists)return;
     t.set(L,{f:P.f,c:s.amount_total,at:admin.firestore.FieldValue.serverTimestamp()});
-    t.set(R,{t:admin.firestore.FieldValue.increment(P.f)},{merge:true});
+    t.set(R,P.pk?{t:admin.firestore.FieldValue.increment(P.f),pk:{[P.pk]:1}}:{t:admin.firestore.FieldValue.increment(P.f)},{merge:true});
   });
 }
 exports.stripeWebhook=onRequest({secrets:[STRIPE_KEY,STRIPE_WH],region:'us-central1'},async(req,res)=>{
@@ -57,7 +60,7 @@ exports.stripeWebhook=onRequest({secrets:[STRIPE_KEY,STRIPE_WH],region:'us-centr
 });
 
 /* 3. Google Play Billing : l'app envoie le jeton d'achat ; on le vérifie auprès de Google puis on crédite (une seule fois par jeton).
-   Produits Play (consommables) : bulles_p1 … bulles_p5, mêmes paquets que ci-dessus. */
+   Produits Play (consommables) : bulles_p1 … bulles_p5, mêmes paquets que ci-dessus ; pack_polaire = produit unique (non consommable). */
 const PLAY_PKG='com.nextonset.calmos';
 exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1'},async(req,res)=>{
   if(req.method!=='POST')return res.status(405).send('');
@@ -67,7 +70,7 @@ exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1'},async(req,
     const k=String((req.body&&req.body.pack)||''),P=PACKS[k],token=String((req.body&&req.body.token)||'');
     if(!P||token.length<20)return res.status(400).json({error:'pack'});
     const auth=new google.auth.GoogleAuth({scopes:['https://www.googleapis.com/auth/androidpublisher']});
-    const r=await google.androidpublisher({version:'v3',auth}).purchases.products.get({packageName:PLAY_PKG,productId:'bulles_'+k,token});
+    const r=await google.androidpublisher({version:'v3',auth}).purchases.products.get({packageName:PLAY_PKG,productId:P.play||'bulles_'+k,token});
     if(r.data.purchaseState!==0)return res.status(402).json({error:'unpaid'});
     const h=crypto.createHash('sha256').update(token).digest('hex'),db=admin.firestore();
     const T=db.doc('playTokens/'+h),R=db.doc('buys/'+uid),L=db.doc('buys/'+uid+'/s/play_'+h.slice(0,32));
@@ -76,7 +79,7 @@ exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1'},async(req,
       if(o.exists){if(o.data().uid!==uid)throw Object.assign(new Error('dup'),{http:409});return}
       t.set(T,{uid,pack:k,at:admin.firestore.FieldValue.serverTimestamp()});
       t.set(L,{f:P.f,src:'play',at:admin.firestore.FieldValue.serverTimestamp()});
-      t.set(R,{t:admin.firestore.FieldValue.increment(P.f)},{merge:true});
+      t.set(R,P.pk?{t:admin.firestore.FieldValue.increment(P.f),pk:{[P.pk]:1}}:{t:admin.firestore.FieldValue.increment(P.f)},{merge:true});
     });
     res.json({ok:true});
   }catch(e){console.error(e);res.status(e&&e.http||(e&&e.code&&String(e.code).startsWith('auth/')?401:500)).json({error:'x'})}

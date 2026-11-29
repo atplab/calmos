@@ -71,7 +71,8 @@
   }
 
   /* ---- Achats de bulles (Google Play Billing, produits consommables bulles_p1 … bulles_p5) ---- */
-  var packs = ['p1', 'p2', 'p3', 'p4', 'p5'], storeP = null;
+  var packs = ['p1', 'p2', 'p3', 'p4', 'p5'], lifePacks = ['polaire'], storeP = null;
+  var pid = function (k) { return (lifePacks.indexOf(k) >= 0 ? 'pack_' : 'bulles_') + k; };
   function getStore() {
     if (storeP) return storeP;
     storeP = new Promise(function (resolve, reject) {
@@ -80,12 +81,12 @@
         var P = window.CdvPurchase;
         if (!P) { if (++tries > 40) return reject(new Error('plugin')); return setTimeout(go, 250); }
         var store = P.store, GP = P.Platform.GOOGLE_PLAY;
-        store.register(packs.map(function (k) { return { id: 'bulles_' + k, type: P.ProductType.CONSUMABLE, platform: GP }; }));
+        store.register(packs.map(function (k) { return { id: 'bulles_' + k, type: P.ProductType.CONSUMABLE, platform: GP }; }).concat(lifePacks.map(function (k) { return { id: 'pack_' + k, type: P.ProductType.NON_CONSUMABLE, platform: GP }; })));
         store.when().approved(async function (tr) {
           var id = (tr.products && tr.products[0] && tr.products[0].id) || '';
           var token = (tr.nativePurchase && tr.nativePurchase.purchaseToken) || tr.purchaseToken;
           if (!token || !window.fbShop || !window.fbShop.playVerify) return;
-          var r = await window.fbShop.playVerify(id.replace('bulles_', ''), token);
+          var r = await window.fbShop.playVerify(id.replace(/^(bulles|pack)_/, ''), token);
           if (r && !r.err) tr.finish(); // consomme l'achat ; sinon il sera relivré au prochain lancement
         });
         store.initialize([GP]).then(function () { resolve({ store: store, GP: GP }); }, reject);
@@ -97,7 +98,7 @@
     buy: async function (pack) {
       try {
         if (!window.fbShop || !(await window.fbShop.playReady())) return { err: 'login' };
-        var o = await getStore(), offer = (o.store.get('bulles_' + pack, o.GP) || {}).getOffer && o.store.get('bulles_' + pack, o.GP).getOffer();
+        var o = await getStore(), pr = o.store.get(pid(pack), o.GP), offer = pr && pr.getOffer && pr.getOffer();
         if (!offer) return { err: 'x' };
         var r = await o.store.order(offer);
         return r && r.isError ? { err: 'x' } : {};

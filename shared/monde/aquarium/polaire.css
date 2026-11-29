@@ -1,0 +1,1069 @@
+/* Aquarium : animaux ajoutés, Pack Polaire, fond nordique, effets au toucher */
+/* --- parties animées des nouveaux animaux --- */
+.zvAxG {
+  animation: zvAxG 2.6s ease-in-out infinite alternate;
+}
+.fx.tap .zvAxG {
+  animation-duration: 0.3s;
+}
+@keyframes zvAxG {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+.zvAxL {
+  animation: zvAxL 1.7s ease-in-out infinite alternate;
+}
+@keyframes zvAxL {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+.zvAxT {
+  animation: zvAxT 2.3s ease-in-out infinite alternate;
+}
+@keyframes zvAxT {
+  from {
+    transform: rotate(-5deg) skewY(2deg);
+  }
+  to {
+    transform: rotate(5deg) skewY(-2deg);
+  }
+}
+.zvPsRF {
+  animation: zvPsRF 1.5s ease-in-out infinite alternate;
+}
+@keyframes zvPsRF {
+  from {
+    transform: rotate(-11deg) scaleY(0.92);
+  }
+  to {
+    transform: rotate(11deg) scaleY(1.05);
+  }
+}
+.zvPsFF {
+  animation: zvPsFF 2.6s ease-in-out infinite alternate;
+}
+@keyframes zvPsFF {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+.fx.tap .zvPsFF {
+  animation: zvWave 0.22s ease-in-out 8 alternate;
+}
+@keyframes zvWave {
+  from {
+    transform: rotate(-30deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+.zvOtF {
+  animation: zvOtF 1.9s ease-in-out infinite alternate;
+}
+@keyframes zvOtF {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+.zvOtP {
+  animation: zvOtP 1.2s ease-in-out infinite alternate;
+}
+@keyframes zvOtP {
+  from {
+    transform: translate(-0.5px, 0) rotate(-4deg);
+  }
+  to {
+    transform: translate(0.5px, -0.4px) rotate(4deg);
+  }
+}
+.fx.tap .zvOtP {
+  animation: zvOtB 0.2s ease-in-out 7 alternate;
+}
+@keyframes zvOtB {
+  from {
+    transform: translateY(-2.4px);
+  }
+  to {
+    transform: translateY(0.6px);
+  }
+}
+.fx.tap .zvOtS {
+  animation: zvOtB 0.2s ease-in-out 7 alternate-reverse;
+}
+.zvNwF,
+.zvBlF {
+  animation: zvNwF 1.9s ease-in-out infinite alternate;
+}
+.zvBlF {
+  animation-duration: 2.6s;
+}
+@keyframes zvNwF {
+  from {
+    transform: rotate(-13deg);
+  }
+  to {
+    transform: rotate(13deg);
+  }
+}
+.zvNwP,
+.zvBlP {
+  animation: zvNwP 2.8s ease-in-out infinite alternate;
+}
+@keyframes zvNwP {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+.fx.tap .zvNwT {
+  animation: zvNwT 0.5s ease-in-out 4 alternate;
+}
+@keyframes zvNwT {
+  to {
+    filter: drop-shadow(0 0 2px #fff) brightness(1.3);
+  }
+}
+.zvPgFl {
+  animation: zvPgFl 1.1s ease-in-out infinite alternate;
+}
+.fx.tap .zvPgFl {
+  animation-duration: 0.16s;
+}
+@keyframes zvPgFl {
+  from {
+    transform: rotate(-18deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+.zvBpW {
+  animation: zvBpW 1.7s ease-in-out infinite alternate;
+}
+.fx.tap .zvBpW {
+  animation-duration: 0.12s;
+}
+@keyframes zvBpW {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(22deg);
+  }
+}
+.zvBpFt {
+  animation: zvBpFt 0.9s ease-in-out infinite alternate;
+}
+@keyframes zvBpFt {
+  to {
+    transform: translateY(0.8px) rotate(4deg);
+  }
+}
+.fx.tap .zvBlM {
+  animation: zvBlM 0.28s ease-in-out 6 alternate;
+}
+@keyframes zvBlM {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06, 0.92);
+  }
+}
+.zvMaPec {
+  transform-origin: 92% 18%;
+  animation: zvMaPec 0.2s ease-in-out infinite alternate;
+}
+.fx.tap .zvMaPec {
+  animation-duration: 0.09s;
+}
+@keyframes zvMaPec {
+  from {
+    transform: rotate(-14deg) scaleX(0.9);
+  }
+  to {
+    transform: rotate(10deg) scaleX(1.05);
+  }
+}
+.zvLnG {
+  animation: zvLnG 2.6s ease-in-out infinite;
+}
+@keyframes zvLnG {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.fx.tap .zvLnG {
+  animation: zvLnF 0.24s ease-in-out 7 alternate;
+}
+@keyframes zvLnF {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.9);
+  }
+}
+.zvBlink {
+  animation: zvBlink 4.6s ease-in-out infinite;
+}
+@keyframes zvBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+.tank .fx.aqhd {
+  visibility: hidden;
+}
+
+/* --- effets au toucher (bulles, étincelles, anneau de bulles, neige, éclats de glace) --- */
+.tank .aqp {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  display: block;
+}
+.tank .aqp-bub {
+  width: calc(8px * var(--s, 1));
+  height: calc(8px * var(--s, 1));
+  border-radius: 50%;
+  border: 1px solid rgba(225, 246, 255, 0.85);
+  background: radial-gradient(
+    circle at 32% 30%,
+    rgba(255, 255, 255, 0.9) 0 18%,
+    rgba(190, 235, 255, 0.18) 40%,
+    transparent 72%
+  );
+  opacity: 0;
+  animation: aqpBub var(--du) ease-out var(--dl, 0s) forwards;
+}
+@keyframes aqpBub {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx, 0px)), -150px) scale(1);
+    opacity: 0;
+  }
+}
+.tank .aqp-spk {
+  width: calc(12px * var(--s, 1));
+  height: calc(12px * var(--s, 1));
+  background: var(--c, #fff);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 4px var(--c, #fff));
+  opacity: 0;
+  animation: aqpSpk var(--du) ease-out var(--dl, 0s) forwards;
+}
+@keyframes aqpSpk {
+  0% {
+    transform: translate(-50%, -50%) scale(0) rotate(0);
+    opacity: 0;
+  }
+  35% {
+    transform: translate(-50%, -50%) scale(1.2) rotate(45deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, calc(-50% - 14px)) scale(0) rotate(120deg);
+    opacity: 0;
+  }
+}
+.tank .aqp-glw {
+  width: calc(130px * var(--s, 1));
+  height: calc(130px * var(--s, 1));
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c) 0, transparent 68%);
+  mix-blend-mode: screen;
+  animation: aqpGlw var(--du) ease-out forwards;
+}
+@keyframes aqpGlw {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 0;
+  }
+}
+.tank .aqp-ring {
+  width: 34px;
+  height: 22px;
+  border-radius: 50%;
+  border: 3px solid rgba(235, 250, 255, 0.9);
+  box-shadow:
+    0 0 6px rgba(200, 240, 255, 0.7),
+    inset 0 0 4px rgba(255, 255, 255, 0.6);
+  animation: aqpRing var(--du) cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+@keyframes aqpRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -170px) scale(2.3);
+    opacity: 0;
+  }
+}
+.tank .aqp-snw {
+  width: calc(6px * var(--s, 1));
+  height: calc(6px * var(--s, 1));
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 2px rgba(40, 90, 150, 0.55),
+    0 0 5px rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  animation: aqpSnw var(--du) ease-out var(--dl, 0s) forwards;
+}
+@keyframes aqpSnw {
+  0% {
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)));
+    opacity: 0;
+  }
+}
+.tank .aqp-shd {
+  width: calc(9px * var(--s, 1));
+  height: calc(15px * var(--s, 1));
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(160, 215, 245, 0.55));
+  clip-path: polygon(50% 0, 100% 40%, 70% 100%, 10% 80%, 0 30%);
+  filter: drop-shadow(0 0 3px rgba(220, 245, 255, 0.9));
+  opacity: 0;
+  animation: aqpShd var(--du) ease-out var(--dl, 0s) forwards;
+}
+@keyframes aqpShd {
+  0% {
+    transform: translate(-50%, -50%) rotate(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rt));
+    opacity: 0;
+  }
+}
+
+/* --- fond nordique : sable en neige, flocons dans l'eau --- */
+.aqfs .tank[data-w="polaire"] .sand,
+.tank[data-w="polaire"] .sand {
+  background:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 1.1px, transparent 1.8px) 0 0 / 23px 17px,
+    radial-gradient(circle at 70% 60%, rgba(190, 225, 250, 0.9) 0 1px, transparent 1.7px) 0 0 / 31px 23px,
+    linear-gradient(180deg, #ffffff, #e6f1f9 45%, #c6dbec) !important;
+}
+.tank .aqsnw {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+.aqsnw i {
+  position: absolute;
+  top: -4%;
+  width: calc(5px * var(--s, 1));
+  height: calc(5px * var(--s, 1));
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.75;
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.8);
+  animation: aqSnF var(--du) linear var(--dl) infinite;
+}
+@keyframes aqSnF {
+  0% {
+    top: -4%;
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(10px);
+  }
+  50% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(8px);
+  }
+  100% {
+    top: 100%;
+    transform: translateX(0);
+  }
+}
+
+/* --- décorations polaires --- */
+.dqIceSh {
+  animation: dqIceSh 7s ease-in-out infinite;
+}
+@keyframes dqIceSh {
+  0%,
+  70% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(150px);
+  }
+}
+.dc.ptap .dqIceSh {
+  animation: dqIceSh2 0.9s ease-out;
+}
+@keyframes dqIceSh2 {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(150px);
+  }
+}
+.dqIceCr {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.dc.ptap .dqIceCr {
+  animation: dqIceCr 2.1s ease-out;
+}
+@keyframes dqIceCr {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.tank .dc[data-id="pglace"].ptap {
+  animation: dqIceWb 0.5s ease-in-out;
+}
+@keyframes dqIceWb {
+  25% {
+    transform: translateX(-1.5px) rotate(-0.6deg);
+  }
+  75% {
+    transform: translateX(1.5px) rotate(0.6deg);
+  }
+}
+.dqSnSh {
+  animation: dqSnSw 5s ease-in-out infinite alternate;
+}
+@keyframes dqSnSw {
+  from {
+    transform: rotate(-1deg);
+  }
+  to {
+    transform: rotate(1deg);
+  }
+}
+.dc.ptap .dqSnSh {
+  animation: dqSnSk 1.1s ease-in-out;
+}
+@keyframes dqSnSk {
+  15% {
+    transform: rotate(-6deg);
+  }
+  35% {
+    transform: rotate(5deg);
+  }
+  55% {
+    transform: rotate(-3deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.dqCvE {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.dc.occ .dqCvE {
+  opacity: 1;
+}
+.dqCvB {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: dqCvB 3.6s ease-in-out infinite;
+}
+@keyframes dqCvB {
+  0%,
+  44%,
+  52%,
+  100% {
+    transform: scaleY(1);
+  }
+  48% {
+    transform: scaleY(0.1);
+  }
+  70% {
+    transform: translateX(1.4px);
+  }
+  85% {
+    transform: translateX(-1.4px);
+  }
+}
+
+/* --- carte du pack (boutique de l'aquarium et boutique de bulles) --- */
+.pqc {
+  position: relative;
+  margin: 8px 0 16px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #16385a, #0c2036);
+  border: 1px solid rgba(190, 230, 255, 0.4);
+  box-shadow:
+    0 10px 26px rgba(0, 20, 50, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  color: #eaf6ff;
+  text-align: left;
+}
+.pqrib {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  left: 10px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font: 800 12px/1.2 inherit;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #3a2400;
+  background: linear-gradient(180deg, #ffe58a, #ffb84a);
+  box-shadow: 0 3px 10px rgba(255, 180, 60, 0.45);
+}
+.pqc.own .pqrib {
+  background: linear-gradient(180deg, #c8ffe0, #6ee0a4);
+  color: #063a22;
+  box-shadow: none;
+}
+.pqpv {
+  position: relative;
+  height: 168px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #eaf6fd, #a8cbe4 60%, #7aa9cc);
+}
+.pqpv > i {
+  position: absolute;
+  top: -4%;
+  width: calc(5px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.85;
+  animation: aqSnF var(--du) linear var(--dl) infinite;
+  z-index: 2;
+}
+.pqgnd {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -10px;
+  height: 40px;
+  border-radius: 50% 50% 0 0 / 70% 70% 0 0;
+  background: linear-gradient(180deg, #fff, #d6e8f5);
+  box-shadow: 0 -2px 10px rgba(255, 255, 255, 0.7);
+}
+.pqd,
+.pqa {
+  position: absolute;
+}
+.pqd svg,
+.pqa svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.pqd1 {
+  left: 3%;
+  bottom: 12px;
+  width: 27%;
+}
+.pqd2 {
+  left: 35%;
+  bottom: 10px;
+  width: 30%;
+}
+.pqd3 {
+  right: 3%;
+  bottom: 12px;
+  width: 13%;
+}
+.pqa {
+  animation: pkBob 3.4s ease-in-out infinite alternate;
+}
+.pqa1 {
+  left: 2%;
+  top: 4%;
+  width: 46%;
+}
+.pqa2 {
+  right: 1%;
+  top: 12%;
+  width: 34%;
+  animation-delay: -1.2s;
+  transform: scaleX(-1);
+}
+.pqa2 {
+  animation-name: pkBobR;
+}
+.pqa3 {
+  left: 40%;
+  top: 40%;
+  width: 26%;
+  animation-delay: -2s;
+}
+.pqa4 {
+  right: 19%;
+  bottom: 22px;
+  width: 14%;
+  animation-delay: -0.6s;
+}
+@keyframes pkBob {
+  from {
+    translate: 0 -3px;
+  }
+  to {
+    translate: 0 4px;
+  }
+}
+@keyframes pkBobR {
+  from {
+    translate: 0 4px;
+  }
+  to {
+    translate: 0 -3px;
+  }
+}
+.pqb {
+  padding: 12px 14px 14px;
+}
+.pqh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pqh h3 {
+  margin: 0;
+  font-size: 19px;
+  color: #fff;
+}
+.pqpr {
+  flex: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 15px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.pqt {
+  margin: 6px 0 10px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #cfe6f7;
+}
+.pql {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 8px;
+}
+.pql li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 8px 5px 5px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: #eaf6ff;
+}
+.pql li.pq-w {
+  grid-column: 1 / -1;
+}
+.pqi {
+  flex: none;
+  width: 34px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+.pqi svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pqsw {
+  display: block;
+  width: 30px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+.pqsw,
+.ap.sw.pqsw2 {
+  background: linear-gradient(180deg, #e6f4fc 0 55%, #fff 55%) !important;
+}
+
+.pqgo {
+  width: 100%;
+  justify-content: center;
+  font-weight: 800;
+}
+.pqgo:not(.pqin) {
+  background: linear-gradient(180deg, #7fd6ff, #3a9ae0);
+  color: #032036;
+  box-shadow: 0 6px 16px rgba(60, 160, 240, 0.4);
+}
+.pqnt {
+  display: block;
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #9fc0d8;
+  text-align: center;
+}
+.pqc.pqs .pqpv {
+  height: 138px;
+}
+
+.aqh.aqhpol {
+  color: #bfe8ff;
+}
+.ai.pqrow small {
+  color: #bfe8ff;
+}
+.sb.pqv {
+  background: linear-gradient(180deg, #e6f6ff, #9fd0f0);
+  color: #06304e;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aqsnw i,
+  .pqpv > i,
+  .pqa,
+  .dqIceSh,
+  .dqSnSh,
+  .zvAxG,
+  .zvAxL,
+  .zvAxT,
+  .zvPsRF,
+  .zvPsFF,
+  .zvOtF,
+  .zvOtP,
+  .zvNwF,
+  .zvBlF,
+  .zvNwP,
+  .zvBlP,
+  .zvPgFl,
+  .zvBpW,
+  .zvBpFt,
+  .zvBlM,
+  .zvMaPec,
+  .zvLnG,
+  .zvBlink {
+    animation: none !important;
+  }
+}
+.aqfs:has(.tank[data-w="polaire"]) .aqh1 {
+  text-shadow: 0 1px 8px rgba(10, 40, 80, 0.55);
+}
+
+/* --- carte du pack, version compacte --- */
+.pqk {
+  margin: 8px 0 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8fc8ec;
+}
+.pqc .pql {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0 0 4px;
+}
+.pqc .pql li {
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 2px 5px;
+  text-align: center;
+  border: 1px solid rgba(190, 230, 255, 0.16);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+}
+.pqc .pql em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #eaf6ff;
+}
+.pqc .pqi {
+  width: 44px;
+  height: 30px;
+}
+.pqc .pqw .pqsw {
+  width: 34px;
+  height: 26px;
+}
+.pqbon {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px 5px 6px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, #ffffff, #bfe9ff 40%, #5bb6f0);
+  color: #04284a;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.7),
+    0 0 18px rgba(120, 210, 255, 0.9);
+  animation: pqBon 2.4s ease-in-out infinite;
+}
+.pqbon b {
+  font-size: 17px;
+  font-weight: 900;
+}
+.pqbon small {
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  max-width: 52px;
+}
+.pqbb {
+  width: 26px;
+  height: 26px;
+  display: block;
+}
+@keyframes pqBon {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.05);
+  }
+}
+.pqgo:not(.pqin) {
+  position: relative;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.pqgo:not(.pqin)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 30%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  animation: pqShine 3.2s ease-in-out infinite;
+}
+@keyframes pqShine {
+  0%,
+  55% {
+    left: -40%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+.pqpv::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(255, 255, 255, 0.55), transparent 60%),
+    linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(160, 255, 220, 0.18) 40%,
+      rgba(170, 140, 255, 0.16) 55%,
+      transparent 70%
+    );
+  animation: pqAur 8s ease-in-out infinite alternate;
+}
+@keyframes pqAur {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.pqc .pqpv {
+  height: 150px;
+}
+.pqnt {
+  margin-top: 7px;
+}
+.tank .aqp-note::before {
+  content: var(--n);
+}
+.tank .aqp-note {
+  font: 700 20px/1 sans-serif;
+  color: #fff;
+  text-shadow:
+    0 0 6px rgba(120, 200, 255, 0.9),
+    0 1px 2px rgba(10, 40, 80, 0.6);
+  opacity: 0;
+  animation: aqpNote var(--du) ease-out var(--dl, 0s) forwards;
+}
+@keyframes aqpNote {
+  0% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), -80px) rotate(-12deg) scale(1.1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pqbon,
+  .pqgo::after,
+  .pqpv::after {
+    animation: none !important;
+  }
+}
+.pqc .pqi svg {
+  overflow: hidden;
+}
+.pqbon small {
+  color: #0a3a66 !important;
+}
+.pqbb {
+  width: auto;
+  height: auto;
+  font-size: 22px;
+  line-height: 1;
+}
+.zvAnS {
+  animation: zvAnS 2.8s ease-in-out infinite alternate;
+}
+@keyframes zvAnS {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+.fx.tap .zvAnS {
+  animation: zvAnS 0.4s ease-in-out 4 alternate;
+}
+.zvOtT {
+  animation: zvOtF 1.6s ease-in-out infinite alternate;
+}
+/* lumière du leurre du poisson-lanterne : éclaire un peu autour de lui */
+.tank .fx[data-id="lanterne"] .fi {
+  position: relative;
+}
+.tank .fx[data-id="lanterne"] .fi::before {
+  content: "";
+  position: absolute;
+  left: 82%;
+  top: 12%;
+  width: 260%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(200, 255, 240, 0.5) 0, rgba(127, 240, 216, 0.22) 22%, rgba(127, 240, 216, 0.07) 45%, transparent 68%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: aqLure 2.6s ease-in-out infinite;
+}
+.tank .fx[data-id="lanterne"].tap .fi::before {
+  animation: aqLure 0.3s ease-in-out 6 alternate;
+}
+@keyframes aqLure {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tank .fx[data-id="lanterne"] .fi::before {
+    animation: none;
+  }
+}
+/* poisson cristal : garde dans l'aquarium la même apparence lumineuse que dans ses citations (pas assombri la nuit ni flouté) */
+.tank .fx[data-id="cristalf"] .fi svg {
+  filter: drop-shadow(0 0 4px rgba(170, 225, 255, 0.6)) !important;
+}
+.tank .fx[data-id="cristalf"] .fy {
+  filter: none !important;
+}
+.pqsoon {
+  margin: 40px 0;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+}

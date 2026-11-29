@@ -3,6 +3,7 @@
     [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))]
       .map((x) => x.toString(16).padStart(2, "0"))
       .join("");
+  const gF = (g) => (g && g.f && typeof FISH !== "undefined" && FISH.find((x) => x.id === g.f)) || null;
   const show = (g) => {
     const o = document.createElement("div");
     o.className = "sfr";
@@ -11,9 +12,16 @@
     o.innerHTML =
       '<div class="glass sfc"><h2 style="margin:0">🎁 Cadeau</h2><p class="note" style="margin:14px 0">' +
       esc(g.m || "") +
-      '</p><p style="font-weight:800;font-size:22px;margin:0 0 14px">+' +
-      (+g.n || 0) +
-      ' 🫧</p><button class="btn">Merci !</button></div>';
+      "</p>" +
+      (+g.n ? '<p style="font-weight:800;font-size:22px;margin:0 0 14px">+' + (+g.n || 0) + " 🫧</p>" : "") +
+      (gF(g)
+        ? '<div style="width:140px;margin:0 auto 6px">' +
+          fishSVG(gF(g)) +
+          '</div><p style="font-weight:800;margin:0 0 14px">' +
+          esc(gF(g).n) +
+          "</p>"
+        : "") +
+      '<button class="btn">Merci !</button></div>';
     o.querySelector("button").onclick = () => o.remove();
     document.body.appendChild(o);
     try {
@@ -39,6 +47,29 @@
         st.set("gift:done", d.slice(-50));
         fl += Math.max(0, Math.min(5e3, +g.n || 0));
         st.set("fl", fl);
+        if (gF(g)) {
+          const a = st.get("aq", null) || {
+            f: {},
+            d: {},
+            p: {},
+            ws: ["nuit"],
+            w: "nuit",
+            at: 0,
+            fc: Date.now(),
+            wc: Date.now(),
+          };
+          a.f = a.f || {};
+          a.f[g.f] ||
+            (a.f[g.f] = {
+              t: Date.now() - 576e5,
+              on: Object.values(a.f).filter((x) => x && x.on).length < 20 ? 1 : 0,
+              n: gF(g).n,
+            });
+          st.set("aq", a);
+          try {
+            $("#tank") && aquaRefresh();
+          } catch (e) {}
+        }
         try {
           chip();
         } catch (e) {}

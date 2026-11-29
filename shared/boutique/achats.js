@@ -6,7 +6,7 @@ function shopOpen() {
     (e.className = "sfr"),
     e.setAttribute("role", "dialog"),
     e.setAttribute("aria-modal", "true"),
-    (e.innerHTML = `<div class="glass sfc shpc"><div class="shph"><h2>🫧 Bulles</h2><button class="shpx" data-a="shopX" aria-label="Fermer">✕</button></div><p class="note">Tu as <b>${FLX()}</b> bulles. Ajoute-en pour débloquer des indices, des poissons et des décorations.</p>${shopOn() ? "" : '<p class="note" style="padding:8px 12px;border-radius:12px;background:rgba(255,200,90,.16);border:1px dashed rgba(255,214,140,.6);color:#ffe3a8">🚧 Boutique en construction : elle n’est pas encore terminée.</p>'}<div class="shad" id="shad"></div><div class="shpl">${SHOPP.map(([e, t, a, s]) => `<button class="shpi${"Le plus populaire" === s ? " hot" : ""}" data-a="shopBuy" data-v="${e}"><span class="shpn">🫧 ${t.toLocaleString("fr-CA")}</span>${s ? `<small>${s}</small>` : "<small>&nbsp;</small>"}<b>${shopOn() ? a : a + "<i>Bientôt</i>"}</b></button>`).join("")}</div><p class="note shpm">${shopOn() ? (inStore() ? "Paiement sécurisé par Google Play" : "Paiement sécurisé par Stripe · carte de crédit, Apple Pay, Google Pay") : "Carte de crédit · Apple Pay · Google Pay"}</p><p class="note shpm shpl2">Prix en dollars canadiens (CAD), taxes applicables en sus. Les bulles sont une monnaie virtuelle sans valeur réelle. Les achats sont finaux et non remboursables, sauf erreur de facturation, paiement en double ou bulles non reçues (nextonset@pm.me). En achetant, tu acceptes les <button class="lnk apk" data-a="shopTerms">conditions d’utilisation</button>.</p></div>`),
+    (e.innerHTML = `<div class="glass sfc shpc"><div class="shph"><h2>🫧 Bulles</h2><button class="shpx" data-a="shopX" aria-label="Fermer">✕</button></div><p class="note">Tu as <b>${FLX()}</b> bulles. Ajoute-en pour débloquer des indices, des poissons et des décorations.</p>${shopOn() ? "" : '<p class="note" style="padding:8px 12px;border-radius:12px;background:rgba(255,200,90,.16);border:1px dashed rgba(255,214,140,.6);color:#ffe3a8">🚧 Boutique en construction : elle n’est pas encore terminée.</p>'}${window.pkCard ? pkCard("polaire", 1) : ""}<div class="shad" id="shad"></div><div class="shpl">${SHOPP.map(([e, t, a, s]) => `<button class="shpi${"Le plus populaire" === s ? " hot" : ""}" data-a="shopBuy" data-v="${e}"><span class="shpn">🫧 ${t.toLocaleString("fr-CA")}</span>${s ? `<small>${s}</small>` : "<small>&nbsp;</small>"}<b>${shopOn() ? a : a + "<i>Bientôt</i>"}</b></button>`).join("")}</div><p class="note shpm">${shopOn() ? (inStore() ? "Paiement sécurisé par Google Play" : "Paiement sécurisé par Stripe · carte de crédit, Apple Pay, Google Pay") : "Carte de crédit · Apple Pay · Google Pay"}</p><p class="note shpm shpl2">Prix en dollars canadiens (CAD), taxes applicables en sus. Les bulles sont une monnaie virtuelle sans valeur réelle. Les achats sont finaux et non remboursables, sauf erreur de facturation, paiement en double ou bulles non reçues (nextonset@pm.me). En achetant, tu acceptes les <button class="lnk apk" data-a="shopTerms">conditions d’utilisation</button>.</p></div>`),
     e.addEventListener("click", (t) => {
       t.target === e && e.remove();
     }),
@@ -66,8 +66,11 @@ function buyCredit() {
       : a && a.err && shToast("Le paiement n’a pas pu démarrer. Réessaie dans un instant."));
 }),
   window.fbShop &&
-    window.fbShop.watch((e) => {
+    window.fbShop.watch((e, d) => {
       (st.set("buy:t", e), buyCredit());
+      try {
+        d && d.pk && Object.keys(d.pk).forEach((k) => d.pk[k] && window.aqPkGrant && aqPkGrant(k));
+      } catch (x) {}
     }));
 try {
   const e = new URLSearchParams(location.search).get("achat");

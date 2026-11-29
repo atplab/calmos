@@ -372,7 +372,7 @@
                 o &&
                   (a = t.Fs.onSnapshot(
                     t.Fs.doc(t.db, "buys/" + o.uid),
-                    (t) => e((t.exists() && +t.data().t) || 0),
+                    (t) => e((t.exists() && +t.data().t) || 0, t.exists() ? t.data() : null),
                     () => {},
                   )));
             });
