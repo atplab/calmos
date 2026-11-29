@@ -82,7 +82,7 @@ const G = [
   },
   {
     id: "match3",
-    n: "Constellations",
+    n: "Aqua-match",
     ic: "✧",
     a: "#8fb4f0",
     b: "#4a5db0",

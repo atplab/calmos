@@ -69,7 +69,7 @@ const PLT = [
     "#ffd9a0",
     "#2a5a7a",
   ],
-  ["m3", "Marée d’étoiles", "Constellations", () => m3Mus, "#3fc0cc", "#0e4f78"],
+  ["m3", "Marée d’étoiles", "Aqua-match", () => m3Mus, "#3fc0cc", "#0e4f78"],
   ["colorie", "Pinceaux d’hiver", "Coloriage", () => cbMus, "#ffb36b", "#a23d8a"],
   ["cherche", "Jardin sous la neige", "Cherche et trouve", () => chMus, "#9ad98a", "#2b6a4a"],
   ["sudoku", "Chiffres au calme", "Sudoku", () => lfMus, "#9a86e8", "#2a1f66"],
