@@ -9,3 +9,18 @@ body.calm .advd * {
 body.calm .xmfl.adv .advlid {
   transform: none !important;
 }
+/* Mode calme : plus d'animation dans les fonds des jeux (skins de Noël, Motuiles, Méditation, Carcaché, salons) */
+body.calm #xfx *,
+body.calm #xfx *::before,
+body.calm #xfx *::after,
+body.calm #scfx *,
+body.calm #scfx *::before,
+body.calm #scfx *::after,
+body.calm .ccbg span,
+body.calm .rfsn,
+body.calm #snow {
+  animation: none !important;
+}
+body.calm.xs-medit .znvw::after {
+  animation: none !important;
+}
