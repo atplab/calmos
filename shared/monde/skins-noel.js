@@ -241,7 +241,7 @@ function xSkAdd(g, sel) {
           `<button class="vzb" style="--k:#ff6a6a" data-a="xSkSh" data-v="${g}"><i>${XSKI}</i><span>Skins</span></button>`,
         );
     } else {
-      const t = (sel && document.querySelector(sel)) || document.getElementById("app");
+      const t = sel && document.querySelector(sel);
       t && !t.querySelector(".xsk") && t.insertAdjacentHTML("beforeend", xSkRow(g));
     }
     xSkSync();

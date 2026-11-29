@@ -1473,7 +1473,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
         async () => {
           unWatch(gid);
           const t = UN.G[gid];
-          if (t && t.st === "lobby") {
+          if (t && (t.st === "lobby" || (t.st === "play" && (t.at || 0) >= (r.at || 0) - 3000))) {
             act.unJoin(gid);
             return !0;
           }
