@@ -42,7 +42,7 @@
       side: [
         ["lv", "Niveaux", IC.l],
         ["on", "En ligne", IC.n],
-        ["sk", "Tables", '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6 17v3M18 17v3"/><circle cx="8" cy="12" r="1.2"/></svg>'],
+        ["sk", "Skins", '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6 17v3M18 17v3"/><circle cx="8" cy="12" r="1.2"/></svg>'],
       ],
     },
     billard: {
@@ -72,7 +72,7 @@
         ["on", "Social", IC.n],
         [
           "sk",
-          "Tables",
+          "Skins",
           '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6 17v3M18 17v3"/><circle cx="8" cy="12" r="1.2"/></svg>',
         ],
       ],
@@ -202,7 +202,9 @@ body.sjhall #app{overflow:visible}
     }
     const c = CF[id],
       p = c.play();
-    return `<div class="vzhl">${B("rulesGo", IC.r, "Règles")}${c.left ? c.left() : ""}</div><div class="vzcn"><button class="vzbig" data-a="sjDo" data-v='${p[0]}'>${p[1]}<small>${p[2]}</small></button><button class="vzpill" data-a="sjDo" data-v='${c.pill[0]}'>${c.pill[1]}<small>${c.pill[2]}</small></button></div><div class="vzhr">${c.side.map(([v, t, ic, a]) => B(a || "sjSh", ic, t, v)).join("")}</div>`;
+    const skb = c.side.find((x) => x[0] === "sk"),
+      sideR = c.side.filter((x) => x[0] !== "sk");
+    return `<div class="vzhl">${c.left ? c.left() : ""}${skb ? B(skb[3] || "sjSh", skb[2], skb[1], skb[0]) : ""}${B("rulesGo", IC.r, "Règles")}</div><div class="vzcn"><button class="vzbig" data-a="sjDo" data-v='${p[0]}'>${p[1]}<small>${p[2]}</small></button><button class="vzpill" data-a="sjDo" data-v='${c.pill[0]}'>${c.pill[1]}<small>${c.pill[2]}</small></button></div><div class="vzhr">${sideR.map(([v, t, ic, a]) => B(a || "sjSh", ic, t, v)).join("")}</div>`;
   };
   const frame = (
     id,

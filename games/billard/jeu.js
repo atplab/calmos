@@ -1808,7 +1808,7 @@ function biHub() {
  <section class="rc pt-billard" data-g="🎯"><div class="rc-ic">🎯</div><div class="rc-t"><small>Sans règles</small><b>Entraînement</b><span>Travaille la casse, les effets et les rebonds</span></div><button class="rc-go" data-a="biGo" data-v="free:0">Jouer${BIC}</button></section>
  <div class="dd pt-billard${BIOO ? " open" : ""}" id="bidd"><button class="dd-h" data-a="biOnT" aria-expanded="${!!BIOO}" aria-controls="bonl"><span><b>En ligne avec un ami</b><small>Chacun son tour, la partie t’attend</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-l"><div class="dd-i soc-i"><p class="note" style="margin:0 0 8px">Joue avec n’importe qui grâce à un code : crée-le et partage-le, ou entre celui de ton adversaire.</p><div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn" data-a="rmNew" data-v="billard" style="flex:1">🔑 Créer un code</button><button class="btn alt" data-a="rmCode" style="flex:1">Entrer un code</button></div><div id="bonl"></div></div></div></div>
  </div>
- <section class="glass play"><h2>Tables</h2><div class="bisk">${Object.entries(BISK)
+ <section class="glass play"><h2>Skins</h2><div class="bisk">${Object.entries(BISK)
    .map(([k, v]) => {
      const own = k === "std" || st.get("bi:own", []).includes(k),
        on = st.get("bi:skin", "std") === k;

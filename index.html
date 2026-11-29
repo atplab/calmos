@@ -33769,11 +33769,11 @@ function xSkAdd(g, sel) {
   try {
     const h = document.querySelector(".vzf.hub .vzbt .vzhl");
     if (h) {
-      h.querySelector("[data-a=xSkSh]") ||
-        h.insertAdjacentHTML(
-          "beforeend",
-          `<button class="vzb" style="--k:#ff6a6a" data-a="xSkSh" data-v="${g}"><i>${XSKI}</i><span>Skins</span></button>`,
-        );
+      if (!h.querySelector("[data-a=xSkSh]")) {
+        const b = `<button class="vzb" style="--k:#ff6a6a" data-a="xSkSh" data-v="${g}"><i>${XSKI}</i><span>Skins</span></button>`,
+          r = [...h.children].find((x) => /^R[èe]gles/.test(x.textContent.trim()));
+        r ? r.insertAdjacentHTML("beforebegin", b) : h.insertAdjacentHTML("beforeend", b);
+      }
     } else {
       const t = sel && document.querySelector(sel);
       t && !t.querySelector(".xsk") && t.insertAdjacentHTML("beforeend", xSkRow(g));
@@ -33816,6 +33816,20 @@ setTimeout(() => {
       document.querySelectorAll(".chip").forEach((c) => /🫧/.test(c.textContent) && (c.textContent = "🫧 " + FLX()));
     };
 }, 0);
+
+/* Le bouton Skins des salons de cartes apparaît dès l’affichage du lobby (avant le premier rendu) */
+(function () {
+  const G = { Solitaire: "solitaire", HoHo: "hoho", "Carcaché": "carcache" };
+  const chk = () => {
+    const f = document.querySelector(".vzf.hub");
+    if (!f || f.querySelector("[data-a=xSkSh]") || !f.querySelector(".vzbt .vzhl")) return;
+    const t = f.querySelector(".vzti b"),
+      g = t && G[t.textContent.trim()];
+    g && xSkAdd(g, ".vzf.hub");
+  };
+  const go = () => document.body ? new MutationObserver(chk).observe(document.body, { childList: true, subtree: true }) : setTimeout(go, 100);
+  go();
+})();
 
 // État de la partie (cur, lv, playing, snap…), bulles (fl, FLX, spend), mode illimité (UNL), cadre de jeu frame(), msg(), sauvegarde keep() et victoire win().
 const isX = (e, t) => t >= nl(e);
@@ -61451,7 +61465,7 @@ function biHub() {
  <section class="rc pt-billard" data-g="🎯"><div class="rc-ic">🎯</div><div class="rc-t"><small>Sans règles</small><b>Entraînement</b><span>Travaille la casse, les effets et les rebonds</span></div><button class="rc-go" data-a="biGo" data-v="free:0">Jouer${BIC}</button></section>
  <div class="dd pt-billard${BIOO ? " open" : ""}" id="bidd"><button class="dd-h" data-a="biOnT" aria-expanded="${!!BIOO}" aria-controls="bonl"><span><b>En ligne avec un ami</b><small>Chacun son tour, la partie t’attend</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-l"><div class="dd-i soc-i"><p class="note" style="margin:0 0 8px">Joue avec n’importe qui grâce à un code : crée-le et partage-le, ou entre celui de ton adversaire.</p><div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn" data-a="rmNew" data-v="billard" style="flex:1">🔑 Créer un code</button><button class="btn alt" data-a="rmCode" style="flex:1">Entrer un code</button></div><div id="bonl"></div></div></div></div>
  </div>
- <section class="glass play"><h2>Tables</h2><div class="bisk">${Object.entries(BISK)
+ <section class="glass play"><h2>Skins</h2><div class="bisk">${Object.entries(BISK)
    .map(([k, v]) => {
      const own = k === "std" || st.get("bi:own", []).includes(k),
        on = st.get("bi:skin", "std") === k;
@@ -97848,7 +97862,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1371 · gs623${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1373 · gs625${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -126392,6 +126406,16 @@ body[data-rfbg] #tint {
     b.innerHTML = BK + "Règles";
     bk.insertAdjacentElement("afterend", b);
   };
+  /* « Règles » toujours en bas de la colonne de gauche des lobbies */
+  const rlLast = () => {
+    document.querySelectorAll(".vzhl,.gflbr").forEach((c) => {
+      const r = [...c.children].find(
+        (b) => b.tagName === "BUTTON" && (/^R[èe]gles/.test(b.textContent.trim()) || /Ru$|^rulesGo$/.test(b.dataset.a || "")),
+      );
+      r && r !== c.lastElementChild && c.appendChild(r);
+    });
+  };
+  new MutationObserver(rlLast).observe(document.documentElement, { childList: !0, subtree: !0 });
   let qd = 0;
   const mo = new MutationObserver(() => {
     if (qd) return;
@@ -134669,7 +134693,7 @@ body.calm .nblh b {
       side: [
         ["lv", "Niveaux", IC.l],
         ["on", "En ligne", IC.n],
-        ["sk", "Tables", '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6 17v3M18 17v3"/><circle cx="8" cy="12" r="1.2"/></svg>'],
+        ["sk", "Skins", '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6 17v3M18 17v3"/><circle cx="8" cy="12" r="1.2"/></svg>'],
       ],
     },
     billard: {
@@ -134699,7 +134723,7 @@ body.calm .nblh b {
         ["on", "Social", IC.n],
         [
           "sk",
-          "Tables",
+          "Skins",
           '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M6 17v3M18 17v3"/><circle cx="8" cy="12" r="1.2"/></svg>',
         ],
       ],
@@ -134829,7 +134853,9 @@ body.sjhall #app{overflow:visible}
     }
     const c = CF[id],
       p = c.play();
-    return `<div class="vzhl">${B("rulesGo", IC.r, "Règles")}${c.left ? c.left() : ""}</div><div class="vzcn"><button class="vzbig" data-a="sjDo" data-v='${p[0]}'>${p[1]}<small>${p[2]}</small></button><button class="vzpill" data-a="sjDo" data-v='${c.pill[0]}'>${c.pill[1]}<small>${c.pill[2]}</small></button></div><div class="vzhr">${c.side.map(([v, t, ic, a]) => B(a || "sjSh", ic, t, v)).join("")}</div>`;
+    const skb = c.side.find((x) => x[0] === "sk"),
+      sideR = c.side.filter((x) => x[0] !== "sk");
+    return `<div class="vzhl">${c.left ? c.left() : ""}${skb ? B(skb[3] || "sjSh", skb[2], skb[1], skb[0]) : ""}${B("rulesGo", IC.r, "Règles")}</div><div class="vzcn"><button class="vzbig" data-a="sjDo" data-v='${p[0]}'>${p[1]}<small>${p[2]}</small></button><button class="vzpill" data-a="sjDo" data-v='${c.pill[0]}'>${c.pill[1]}<small>${c.pill[2]}</small></button></div><div class="vzhr">${sideR.map(([v, t, ic, a]) => B(a || "sjSh", ic, t, v)).join("")}</div>`;
   };
   const frame = (
     id,
@@ -135691,6 +135717,22 @@ body.sjin #sjwall .neon {
 .sjw .sjpl {
   position: relative;
   z-index: 5;
+}
+
+/* Règles en bas à gauche des lobbies sans colonne de gauche ; boutons du lobby indépendants des cartes qui volent */
+.plsl > .gfl-i[data-a="rulesGo"] {
+  position: fixed;
+  left: 14px;
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 16px);
+  z-index: 6;
+}
+.vzf.hub .vzbt {
+  position: relative;
+  z-index: 5;
+}
+.vzf.hub .vzfan,
+.vzf.hub .vzfc {
+  pointer-events: none;
 }
 </style><script>/* Musiques 2048 (cloches lumineuses, do majeur) et Blocs (bois doux, ré dorien), dans l’esprit de Tèconta, plus calmes */
 var g2Mu = {

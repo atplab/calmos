@@ -10,3 +10,19 @@
   position: relative;
   z-index: 5;
 }
+
+/* Règles en bas à gauche des lobbies sans colonne de gauche ; boutons du lobby indépendants des cartes qui volent */
+.plsl > .gfl-i[data-a="rulesGo"] {
+  position: fixed;
+  left: 14px;
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 16px);
+  z-index: 6;
+}
+.vzf.hub .vzbt {
+  position: relative;
+  z-index: 5;
+}
+.vzf.hub .vzfan,
+.vzf.hub .vzfc {
+  pointer-events: none;
+}

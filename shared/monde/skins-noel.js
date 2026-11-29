@@ -235,11 +235,11 @@ function xSkAdd(g, sel) {
   try {
     const h = document.querySelector(".vzf.hub .vzbt .vzhl");
     if (h) {
-      h.querySelector("[data-a=xSkSh]") ||
-        h.insertAdjacentHTML(
-          "beforeend",
-          `<button class="vzb" style="--k:#ff6a6a" data-a="xSkSh" data-v="${g}"><i>${XSKI}</i><span>Skins</span></button>`,
-        );
+      if (!h.querySelector("[data-a=xSkSh]")) {
+        const b = `<button class="vzb" style="--k:#ff6a6a" data-a="xSkSh" data-v="${g}"><i>${XSKI}</i><span>Skins</span></button>`,
+          r = [...h.children].find((x) => /^R[èe]gles/.test(x.textContent.trim()));
+        r ? r.insertAdjacentHTML("beforebegin", b) : h.insertAdjacentHTML("beforeend", b);
+      }
     } else {
       const t = sel && document.querySelector(sel);
       t && !t.querySelector(".xsk") && t.insertAdjacentHTML("beforeend", xSkRow(g));
@@ -282,3 +282,17 @@ setTimeout(() => {
       document.querySelectorAll(".chip").forEach((c) => /🫧/.test(c.textContent) && (c.textContent = "🫧 " + FLX()));
     };
 }, 0);
+
+/* Le bouton Skins des salons de cartes apparaît dès l’affichage du lobby (avant le premier rendu) */
+(function () {
+  const G = { Solitaire: "solitaire", HoHo: "hoho", "Carcaché": "carcache" };
+  const chk = () => {
+    const f = document.querySelector(".vzf.hub");
+    if (!f || f.querySelector("[data-a=xSkSh]") || !f.querySelector(".vzbt .vzhl")) return;
+    const t = f.querySelector(".vzti b"),
+      g = t && G[t.textContent.trim()];
+    g && xSkAdd(g, ".vzf.hub");
+  };
+  const go = () => document.body ? new MutationObserver(chk).observe(document.body, { childList: true, subtree: true }) : setTimeout(go, 100);
+  go();
+})();

@@ -696,6 +696,16 @@
     b.innerHTML = BK + "Règles";
     bk.insertAdjacentElement("afterend", b);
   };
+  /* « Règles » toujours en bas de la colonne de gauche des lobbies */
+  const rlLast = () => {
+    document.querySelectorAll(".vzhl,.gflbr").forEach((c) => {
+      const r = [...c.children].find(
+        (b) => b.tagName === "BUTTON" && (/^R[èe]gles/.test(b.textContent.trim()) || /Ru$|^rulesGo$/.test(b.dataset.a || "")),
+      );
+      r && r !== c.lastElementChild && c.appendChild(r);
+    });
+  };
+  new MutationObserver(rlLast).observe(document.documentElement, { childList: !0, subtree: !0 });
   let qd = 0;
   const mo = new MutationObserver(() => {
     if (qd) return;
