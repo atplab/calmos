@@ -1,0 +1,40 @@
+/* Lobbies Fusion à gogo, Galacfish, Cuisine et Jeux de société : même barre du haut qu'en jeu (.top.stk) */
+body:not(#zz) :is(.gflt, .kzt, .sgw > .vztp) .chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+body:not(#zz) .gflt {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+body:not(#zz) .kzt {
+  padding-left: 18px;
+  padding-right: 18px;
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+}
+body:not(#zz) .sgw > .vztp {
+  margin-left: 14px;
+  margin-right: 14px;
+}
+body:not(#zz) .gflt > :is(.back, .chip) {
+  align-self: flex-start;
+}
+body:not(#zz) .gflt > .gflw:not(.plttl) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  font-size: 13px;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+body:not(#zz) .sgw {
+  margin-top: -8px;
+}
+body:not(#zz) .sgw > .vztp {
+  margin-top: 0;
+}
