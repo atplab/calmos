@@ -21,7 +21,15 @@
         ]),
         r = o.initializeApp(e),
         c = n.getAuth(r),
-        i = s.getFirestore(r);
+        i = (() => {
+          try {
+            return s.initializeFirestore(r, {
+              localCache: s.persistentLocalCache({ tabManager: s.persistentMultipleTabManager() }),
+            });
+          } catch (e) {
+            return s.getFirestore(r);
+          }
+        })();
       try {
         c.languageCode = "fr";
       } catch (e) {}

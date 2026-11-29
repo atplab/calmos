@@ -2388,7 +2388,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         ccNext();
       }
     } catch (e) {}
-  }, 3500);
+  }, 2e4);
   document.addEventListener("visibilitychange", () => {
     try {
       const on = CC.on;

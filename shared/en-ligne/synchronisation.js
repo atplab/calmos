@@ -470,9 +470,21 @@ function onSnap(e) {
   (Sy.synced || ((Sy.synced = !0), push()), sRefresh());
 }
 function schedulePush() {
-  Sy.ref && Sy.synced && (clearTimeout(Sy.pt), (Sy.pt = setTimeout(push, 1500)));
+  if (!(Sy.ref && Sy.synced)) return;
+  const n = Date.now();
+  Sy.p0 || (Sy.p0 = n);
+  clearTimeout(Sy.pt);
+  Sy.pt = setTimeout(push, Math.max(0, Math.min(35e3, Sy.p0 + 9e4 - n)));
 }
+function flushPush() {
+  Sy.pt && Sy.p0 && (clearTimeout(Sy.pt), push());
+}
+document.addEventListener("visibilitychange", () => document.hidden && flushPush());
+addEventListener("pagehide", flushPush);
 async function push() {
+  clearTimeout(Sy.pt);
+  Sy.pt = 0;
+  Sy.p0 = 0;
   if (!Sy.ref || !Sy.synced) return;
   if (Sy.busy) return void (Sy.again = !0);
   Sy.busy = !0;
@@ -515,8 +527,10 @@ async function push() {
     const q = st.get("pe:seen", []);
     Array.isArray(q) && q.length && (t.pe = q.filter((e) => "string" == typeof e).slice(0, 300));
   } catch (e) {}
+  const k = JSON.stringify(Object.assign({}, t, { at: 0 }));
+  if (k === Sy.lastK && Sy.state === "ok") return void ((Sy.busy = !1), Sy.again && ((Sy.again = !1), push()));
   try {
-    (await Sy.ref.set(t), (Sy.at = Date.now()), (Sy.state = "ok"));
+    (await Sy.ref.set(t), (Sy.at = Date.now()), (Sy.state = "ok"), (Sy.lastK = k));
   } catch (e) {
     Sy.state = e && "invalid_argument" === e.code ? "ro" : "err";
   }
