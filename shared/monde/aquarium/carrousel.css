@@ -44,3 +44,6 @@
 .aqar[hidden] {
   display: none;
 }
+#aqsh{overflow-x:hidden;overscroll-behavior-x:none}
+.aqcw{max-width:100%}
+.aqcar{touch-action:pan-x pan-y}
