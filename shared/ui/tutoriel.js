@@ -254,7 +254,7 @@
     ent = 0,
     sel = null,
     tk = 0;
-  const steps = () => ST.filter((s) => !s.m || s.m === (S.full ? "f" : "t"));
+  const steps = () => S.list || ST.filter((s) => !s.m || s.m === (S.full ? "f" : "t"));
   const clear = () => {
     S && S.raf && cancelAnimationFrame(S.raf);
     [O, R, C].forEach((e) => e && e.remove());
@@ -263,9 +263,10 @@
     tk = 0;
   };
   function end(done) {
+    const own = S && S.list;
     clear();
     S = null;
-    if (done !== 0) set("done", 1);
+    if (done !== 0 && !own) set("done", 1);
   }
   function offer() {
     if (S) return;
@@ -468,7 +469,12 @@
     },
     !0,
   );
-  window.TU = { start, offer };
+  function run(list) {
+    clear();
+    S = { full: !0, i: -1, list };
+    next();
+  }
+  window.TU = { start, offer, run, busy: () => !!S };
   try {
     const a = act.apSet;
     act.apSet = function () {

@@ -98240,7 +98240,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1420 · gs672${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1421 · gs673${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -98249,7 +98249,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1420 · gs672 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1421 · gs673 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -142957,7 +142957,7 @@ body:has(#tuc) #ntt {
     ent = 0,
     sel = null,
     tk = 0;
-  const steps = () => ST.filter((s) => !s.m || s.m === (S.full ? "f" : "t"));
+  const steps = () => S.list || ST.filter((s) => !s.m || s.m === (S.full ? "f" : "t"));
   const clear = () => {
     S && S.raf && cancelAnimationFrame(S.raf);
     [O, R, C].forEach((e) => e && e.remove());
@@ -142966,9 +142966,10 @@ body:has(#tuc) #ntt {
     tk = 0;
   };
   function end(done) {
+    const own = S && S.list;
     clear();
     S = null;
-    if (done !== 0) set("done", 1);
+    if (done !== 0 && !own) set("done", 1);
   }
   function offer() {
     if (S) return;
@@ -143171,7 +143172,12 @@ body:has(#tuc) #ntt {
     },
     !0,
   );
-  window.TU = { start, offer };
+  function run(list) {
+    clear();
+    S = { full: !0, i: -1, list };
+    next();
+  }
+  window.TU = { start, offer, run, busy: () => !!S };
   try {
     const a = act.apSet;
     act.apSet = function () {
@@ -155380,86 +155386,47 @@ body:not(#zz) .pg-scrabble .scc.pd {
   };
   var K = "nds:visite:noel", MIN = 7;
   var apercu = location.hash === "#visite";
-  function snow(n) { var f = "", i; for (i = 0; i < n; i++) f += '<circle cx="' + ((i * 41) % 100) + '" cy="' + ((i * 29 + 7) % 60) + '" r="' + (0.8 + (i % 3) * 0.6) + '" fill="#fff" opacity=".7"/>'; return f; }
-  var IMG = [
-    /* 1 : bouton Passer en mode Noël */
-    '<div class="m"><div class="mb"><span>🎄</span><b>Passer en mode Noël</b></div><div class="ar">👆</div></div>',
-    /* 2 : calendrier de l'avent */
-    '<div class="m"><div class="cal"><svg viewBox="0 0 64 64" width="64" height="64"><rect x="10" y="26" width="44" height="30" rx="4" fill="#e5293f"/><rect x="6" y="18" width="52" height="12" rx="4" fill="#ff5468"/><rect x="29" y="18" width="6" height="38" fill="#ffd32a"/><path d="M32 18c-8-12-18-6-12 0M32 18c8-12 18-6 12 0" fill="none" stroke="#ffd32a" stroke-width="4" stroke-linecap="round"/></svg></div><div class="ar">👆</div></div>',
-    /* 3 : cadeaux avec silhouettes */
-    '<div class="gf">' +
-      [
-        ['<circle cx="20" cy="26" r="11"/><rect x="16" y="10" width="8" height="6" rx="2"/>', "Décorations"],
-        ['<ellipse cx="20" cy="26" rx="14" ry="9"/><path d="M34 26l8-8v16z"/><path d="M8 20q12-16 24-4z"/>', "Poisson Père Noël"],
-        ['<path d="M20 8l11 16h-6l9 14H6l9-14H9z"/><rect x="17" y="38" width="6" height="5"/>', "Sapin + fond"],
-      ]
-        .map(function (g) {
-          return '<div class="g"><svg viewBox="0 0 40 46" width="84" height="97"><rect x="4" y="14" width="32" height="30" rx="3" fill="#e5293f"/><rect x="2" y="8" width="36" height="9" rx="3" fill="#ff5468"/><rect x="17" y="8" width="6" height="36" fill="#ffd32a"/><g fill="#2a1a4a" opacity=".92" transform="translate(7 14) scale(.65)">' + g[0] + "</g></svg><small>" + g[1] + "</small></div>";
-        })
-        .join("") + "</div>",
-    /* 4 : bataille de neige */
-    '<svg viewBox="0 0 220 110" width="100%" height="100%"><rect width="220" height="110" fill="#bfe3ff" rx="12"/><g>' + snow(14).replace(/cy="(\d+)"/g, 'cy="$1"') + '</g><path d="M0 90Q60 74 120 88T220 84V110H0Z" fill="#fff"/><g fill="#fff" stroke="#8fb4d6" stroke-width="1.5"><circle cx="170" cy="76" r="16"/><circle cx="170" cy="52" r="11"/></g><rect x="158" y="36" width="24" height="8" rx="2" fill="#2a3a7a"/><circle cx="166" cy="50" r="1.6" fill="#222"/><circle cx="174" cy="50" r="1.6" fill="#222"/><path d="M170 54l9 2-9 2z" fill="#ff8a2a"/><g fill="#fff" stroke="#8fb4d6" stroke-width="1.5"><circle cx="96" cy="48" r="7"/><circle cx="124" cy="40" r="6"/><circle cx="76" cy="56" r="5"/></g><path d="M40 60h26M30 70h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>',
-    /* 5 : skins */
-    '<div class="sk"><span>🎱</span><span>♟️</span><span>🏒</span><span>🃏</span></div>',
-    /* 6 : joyeux Noël */
-    '<div class="jn">🎁 🎄 ⭐</div>',
-    /* 7 : prologue */
-    '<svg viewBox="0 0 220 110" width="100%" height="100%"><rect width="220" height="110" fill="#0e2a52" rx="12"/><g>' + snow(22) + '</g><path d="M0 92Q70 76 130 90T220 86V110H0Z" fill="#eaf6ff"/><g fill="#0d4a30"><path d="M30 92l14-40 14 40z"/><path d="M178 90l12-34 12 34z"/></g><g fill="#7a5230"><rect x="60" y="78" width="40" height="5"/><rect x="64" y="83" width="3" height="9"/><rect x="93" y="83" width="3" height="9"/></g><circle cx="196" cy="22" r="10" fill="#fff7dc"/></svg>',
+  function snow(n) { var f = "", i; for (i = 0; i < n; i++) f += '<circle cx="' + ((i * 41) % 100) * 2.2 + '" cy="' + ((i * 29 + 7) % 60) + '" r="' + (0.8 + (i % 3) * 0.6) + '" fill="#fff" opacity=".7"/>'; return f; }
+  var gifts = [
+    ['<circle cx="20" cy="26" r="11"/><rect x="16" y="10" width="8" height="6" rx="2"/>', "Décorations"],
+    ['<ellipse cx="20" cy="26" rx="14" ry="9"/><path d="M34 26l8-8v16z"/><path d="M8 20q12-16 24-4z"/>', "Poisson Père Noël"],
+    ['<path d="M20 8l11 16h-6l9 14H6l9-14H9z"/><rect x="17" y="38" width="6" height="5"/>', "Sapin et fond de Noël"],
+  ]
+    .map(function (g) {
+      return '<span style="display:flex;flex-direction:column;align-items:center"><svg viewBox="0 0 40 46" width="84" height="97"><rect x="4" y="14" width="32" height="30" rx="3" fill="#e5293f"/><rect x="2" y="8" width="36" height="9" rx="3" fill="#ff5468"/><rect x="17" y="8" width="6" height="36" fill="#ffd32a"/><g fill="#2a1a4a" opacity=".92" transform="translate(7 14) scale(.65)">' + g[0] + "</g></svg><small style=\"font-size:11px;max-width:90px;line-height:1.1\">" + g[1] + "</small></span>";
+    })
+    .join("");
+  var box = function (h) { return '<span style="display:flex;gap:12px;align-items:center;justify-content:center;height:122px;margin:0 0 8px;border-radius:14px;overflow:hidden;background:rgba(5,16,40,.45)">' + h + "</span>"; };
+  var scene = function (bg, inner, ground) { return box('<svg viewBox="0 0 220 110" width="100%" height="100%"><rect width="220" height="110" fill="' + bg + '" rx="12"/>' + snow(16) + '<path d="M0 90Q60 74 120 88T220 84V110H0Z" fill="' + ground + '"/>' + inner + "</svg>"); };
+  var I = {
+    gifts: box(gifts),
+    battle: scene("#bfe3ff", '<g fill="#fff" stroke="#8fb4d6" stroke-width="1.5"><circle cx="170" cy="76" r="16"/><circle cx="170" cy="52" r="11"/><circle cx="96" cy="48" r="7"/><circle cx="124" cy="40" r="6"/><circle cx="76" cy="56" r="5"/></g><rect x="158" y="36" width="24" height="8" rx="2" fill="#2a3a7a"/><circle cx="166" cy="50" r="1.6" fill="#222"/><circle cx="174" cy="50" r="1.6" fill="#222"/><path d="M170 54l9 2-9 2z" fill="#ff8a2a"/>', "#fff"),
+    skins: box('<span style="display:flex;gap:14px;font-size:40px"><span>🎱</span><span>♟️</span><span>🏒</span><span>🃏</span></span>'),
+    joy: box('<span style="font-size:42px">🎁 🎄 ⭐</span>'),
+    pro: scene("#0e2a52", '<g fill="#0d4a30"><path d="M30 92l14-40 14 40z"/><path d="M178 90l12-34 12 34z"/></g><g fill="#7a5230"><rect x="60" y="78" width="40" height="5"/><rect x="64" y="83" width="3" height="9"/><rect x="93" y="83" width="3" height="9"/></g><circle cx="196" cy="22" r="10" fill="#fff7dc"/>', "#eaf6ff"),
+  };
+  var L = [
+    { go: "games", sel: "[data-a=xmTog]", click: 1, skip: function () { return typeof sxOn === "function" && sxOn(); }, t: "Salut, c’est Zeni ! Touche <b>Passer en mode Noël</b> pour changer de mode." },
+    { go: "daily", sel: "[data-a=adv]", click: 1, t: "Ouvre le <b>calendrier de l’avent</b>." },
+    { sel: ".advd.rd", click: 1, skip: function () { return typeof advWait === "function" && !advWait(); }, t: "Touche la case du jour pour ouvrir ton <b>cadeau du jour</b>." },
+    { sel: "[data-a=advX]", click: 1, skip: function () { return !document.getElementById("advm"); }, t: "Bravo ! Prends ton cadeau avec <b>Super !</b>" },
+    { t: I.gifts + "Chaque jeu a une version spéciale de Noël : elle donne des <b>boules de Noël</b> (10 boules font un sapin) pour avancer dans l’histoire et gagner des <b>récompenses exclusives</b>. À toi de les découvrir !" },
+    { t: I.battle + "Nouveauté : la <b>bataille de neige</b> ! Lance des boules de neige sur tes ennemis dans ce nouveau jeu de Noël." },
+    { t: I.skins + "Certains jeux ont aussi des <b>skins de Noël</b> : billard, échecs, air hockey, cartes et plus encore." },
+    { t: I.joy + "<b>Joyeux Noël !</b> 🎄" },
+    { end: 1, pre: function () { try { st.set("stx:i", 1); } catch (e) {} }, t: I.pro + "Noël arrive, mais ça n’importe peu pour Zeni. Seul, il décide d’aller se promener au parc du village." },
   ];
-  var T = [
-    "Salut, c’est Zeni ! Pour passer en mode Noël, appuie sur « Passer en mode Noël » dans la page des jeux.",
-    "Chaque jour, ouvre ton cadeau du jour dans le calendrier de l’avent.",
-    "Chaque jeu a une version spéciale de Noël : elle donne des boules de Noël (10 boules font un sapin) pour avancer dans l’histoire et gagner des récompenses exclusives… à toi de les découvrir !",
-    "Nouveauté : la bataille de neige ! Lance des boules de neige sur tes ennemis dans ce nouveau jeu de Noël.",
-    "Certains jeux ont aussi des skins de Noël : billard, échecs, air hockey, cartes et plus encore.",
-    "Joyeux Noël ! 🎄",
-    "Noël arrive, mais ça n’importe peu pour Zeni. Seul, il décide d’aller se promener au parc du village.",
-  ];
-  function css() {
-    if (document.getElementById("vnlcss")) return;
-    var s = document.createElement("style");
-    s.id = "vnlcss";
-    s.textContent =
-      "#vnl{position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,30,.8);backdrop-filter:blur(4px)}" +
-      "#vnl .c{position:relative;width:min(92vw,380px);max-height:96vh;overflow:auto;text-align:center;color:#fff;padding:14px 16px 16px;border-radius:22px;border:2px solid #ffd9a0;box-shadow:0 12px 40px rgba(0,0,0,.55);background:linear-gradient(180deg,#0b2a4f 0%,#14507a 55%,#1d6a5a 100%)}" +
-      "#vnl .bg{position:absolute;inset:0;pointer-events:none;border-radius:20px;overflow:hidden}#vnl .bg svg{width:100%;height:100%}#vnl .c>*:not(.bg){position:relative}" +
-      "#vnl .x{position:absolute;top:8px;left:50%;margin-left:-17px;width:34px;height:34px;padding:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:20px;line-height:34px;border:1px solid rgba(255,255,255,.5)}" +
-      "#vnl .z{width:120px;height:140px;margin:34px auto 6px}" +
-      "#vnl .im{height:128px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;border-radius:14px;overflow:hidden;background:rgba(5,16,40,.45)}" +
-      "#vnl .t{padding:12px 12px 14px;border-radius:16px;background:rgba(5,16,40,.76)}#vnl p{margin:0;font-size:16px;line-height:1.42;min-height:92px;display:flex;align-items:center;justify-content:center}" +
-      "#vnl .d{display:flex;gap:6px;justify-content:center;margin:10px 0 0}#vnl .d i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}#vnl .d i.on{background:#ffd32a}" +
-      "#vnl button{cursor:pointer;font:inherit}#vnl .ok{display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:14px;font-size:16px;font-weight:700;background:linear-gradient(180deg,#ff5468,#d81e3a);color:#fff;box-shadow:0 3px 0 #8f1126}" +
-      "#vnl .m{display:flex;align-items:center;gap:8px}#vnl .mb{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.16);border:1.5px solid #ffd9a0;font-size:15px}#vnl .ar{font-size:30px;animation:vnb 1s ease-in-out infinite}@keyframes vnb{50%{transform:translateY(-6px)}}" +
-      "#vnl .gf{display:flex;gap:10px}#vnl .g{display:flex;flex-direction:column;align-items:center}#vnl .g small{font-size:11px;opacity:.9;max-width:90px;line-height:1.1}" +
-      "#vnl .sk{display:flex;gap:14px;font-size:40px}#vnl .jn{font-size:42px}";
-    document.head.appendChild(s);
-  }
-  function fin() {
-    try { localStorage.setItem(K, "1"); } catch (e) {}
-    try { st.set("stx:i", 1); } catch (e) {}
-    var d = document.getElementById("vnl");
-    d && d.remove();
-  }
-  function show() {
-    if (document.getElementById("vnl")) return;
-    css();
-    var i = 0, d = document.createElement("div");
-    d.id = "vnl";
-    function draw() {
-      var last = i === T.length - 1, dots = "";
-      T.forEach(function (_, k) { dots += "<i" + (k === i ? ' class="on"' : "") + "></i>"; });
-      d.innerHTML =
-        '<div class="c"><div class="bg">' + window.fondNoel() + '</div><button class="x" aria-label="Passer">✕</button><div class="z">' + window.zeniNoel() + '</div><div class="im">' + IMG[i] + '</div><div class="t"><p>' + T[i] + '</p><button class="ok">' + (last ? "Commencer l’histoire" : "Suivant") + '</button><div class="d">' + dots + "</div></div></div>";
-      d.querySelector(".ok").onclick = function () { last ? fin() : (i++, draw()); };
-      d.querySelector(".x").onclick = fin;
-    }
-    draw();
-    document.body.appendChild(d);
-  }
+  function fin() { try { localStorage.setItem(K, "1"); } catch (e) {} }
   function go() {
+    var n = 0;
     try { if (!apercu && localStorage.getItem(K)) return; } catch (e) {}
     if (!apercu) { try { if (!xmasOn()) return; } catch (e) { return; } }
-    setTimeout(show, 4000);
+    setTimeout(function try_() {
+      if (!window.TU || !TU.run) return;
+      if (TU.busy() || document.getElementById("tuc") || document.getElementById("apm")) return ++n < 6 ? setTimeout(try_, 5000) : 0;
+      fin();
+      TU.run(L);
+    }, apercu ? 2000 : 4000);
   }
   var C = window.Capacitor;
   if (!apercu && C && C.isNativePlatform && C.isNativePlatform()) {
