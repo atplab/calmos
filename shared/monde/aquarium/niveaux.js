@@ -1,4 +1,4 @@
-setInterval(aqLit, 140);
+setInterval(aqLit, 350);
 const AQT = [
   [830, 530],
   [2150, 1200],

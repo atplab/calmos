@@ -36,7 +36,7 @@ function aqGlowEl(e, t) {
   return `<svg class="dc lgo ${e.k || ""}" viewBox="${e.vb || "0 0 100 100"}" style="left:${t.x}%;width:${e.w}%;bottom:${t.b}%;aspect-ratio:${e.ar || 1};${"float" === e.k ? "animation-delay:" + (-hs(e.id) % 7) + "s" : ""}" aria-hidden="true"><defs>${n.map((e) => `<radialGradient id="lg${e.slice(1)}"><stop offset="0" stop-color="${e}" stop-opacity=".62"/><stop offset=".4" stop-color="${e}" stop-opacity=".22"/><stop offset="1" stop-color="${e}" stop-opacity="0"/></radialGradient>`).join("")}</defs>${s.map(([e, t, a, s]) => `<circle cx="${e.toFixed(1)}" cy="${t.toFixed(1)}" r="${a}" fill="url(#lg${s.slice(1)})"/>`).join("")}</svg>`;
 }
 function aqLit() {
-  if (document.hidden) return;
+  if (document.hidden || document.querySelector("#aqsh.open")) return;
   const e = document.querySelector("#tank");
   if (!e) return;
   const t = parseFloat(getComputedStyle(e).getPropertyValue("--sun")),

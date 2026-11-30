@@ -441,7 +441,7 @@ var aqMu = {
       this.on &&
         (!this.L && void 0 !== AC && AC && (this.build(), apply()),
         this.L && (!document.hidden || bgOn()) && prefs().music && this.tick(),
-        (this.T = setTimeout(() => this.loop(), 110))));
+        (this.T = setTimeout(() => this.loop(), 160))));
   },
   vol(e) {
     this.L &&
