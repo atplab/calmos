@@ -49,7 +49,8 @@
       var t = +localStorage.getItem(K) || 0;
       if (t && Date.now() - t < DELAI) return;
     } catch (e) {}
-    setTimeout(show, 3500);
+    var d = new Date(2026, 10, 30, 12, 0, 0).getTime() - Date.now();
+    setTimeout(show, Math.max(3500, d));
   }
   if (apercu) return setTimeout(show, 1500);
   var A = (C.Plugins || {}).App;
