@@ -4,6 +4,7 @@ let DR = null;
   if (!t || DR) return;
   const a = t.closest(".tank").getBoundingClientRect(),
     s = t.getBoundingClientRect();
+  a.height && (AQR = a.width / a.height);
   DR = { ...((p) => ({ z: p.z, rt: p.r }))(dpos(dget(t.dataset.id), aqRead())), d: t, r: a, id: t.dataset.id, gx: e.clientX - s.left, gy: s.bottom - e.clientY };
   try {
     t.setPointerCapture(e.pointerId);
@@ -21,7 +22,7 @@ let DR = null;
           100,
         DR.z,
       );
-    ((DR.x = a.x), (DR.b = a.b), (DR.d.style.left = a.x + "%"), (DR.d.style.bottom = a.b + "%"));
+    ((DR.x = a.x), (DR.b = a.b), (DR.d.style.left = a.x + "%"), "ceil" !== t.k && (DR.d.style.bottom = a.b + "%"));
   }));
 const drEnd = () => {
   if (!DR) return;

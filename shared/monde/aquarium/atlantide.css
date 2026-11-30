@@ -1,0 +1,43 @@
+/* Décors Atlantide : algues, coraux, lucioles, animations au toucher (.dtap) et des poissons qui traversent l'arche */
+.atSw{transform-box:fill-box;transform-origin:50% 100%;animation:dqSw 3.6s ease-in-out infinite alternate}
+.atSwT{transform-origin:50% 0}
+.dc.dtap .atSw{animation:dqSwT .9s ease-in-out}
+.atTap,.atGr,.atHd{transform-box:fill-box;transform-origin:50% 100%}
+.dc.dtap .atTap{animation:dqSwT .9s ease-in-out}
+.dc.dtap .atGr{animation:atGrow 1.5s ease-out}
+@keyframes atGrow{0%{transform:scale(1)}30%{transform:scale(1.4)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+.dc.dtap .atHd{animation:atNod 1.3s ease-in-out}
+@keyframes atNod{0%,100%{transform:rotate(0)}30%{transform:rotate(-7deg)}65%{transform:rotate(6deg)}}
+.atGl{opacity:.12;animation:atPulse 4s ease-in-out infinite alternate}
+@keyframes atPulse{to{opacity:.34}}
+.dc.dtap .atGl{animation:atFlashG 1.6s ease-out}
+@keyframes atFlashG{0%{opacity:.15}25%{opacity:1}100%{opacity:.15}}
+.atRing,.atDust{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+.dc.dtap .atRing{animation:atRing 1.4s ease-out}
+@keyframes atRing{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+.dc.dtap .atDust{animation:atDust 1.3s ease-out}
+@keyframes atDust{0%{opacity:.7;transform:translateY(0) scale(.4)}100%{opacity:0;transform:translateY(-6px) scale(2)}}
+/* lucioles de mer : points lumineux qui errent, s'éparpillent au toucher */
+.tank .dc[data-id^="lucioles"]{overflow:visible}
+.atF{transform-box:fill-box;transform-origin:50% 50%;animation:atWan 20s ease-in-out infinite}
+@keyframes atWan{0%,100%{transform:translate(0,0)}25%{transform:translate(var(--ax),var(--ay))}50%{transform:translate(var(--bx),var(--by))}75%{transform:translate(var(--cx),var(--cy))}}
+.atFl{animation:atFl 2.4s ease-in-out infinite alternate}
+@keyframes atFl{from{opacity:.3}to{opacity:1}}
+.dc.dtap .atF{animation:atScat 1.8s ease-out}
+@keyframes atScat{0%{transform:translate(0,0) scale(1)}35%{transform:translate(var(--sx),var(--sy)) scale(1.9)}100%{transform:translate(0,0) scale(1)}}
+/* arche : devant les poissons (on les voit passer dans l'ouverture), seule la pierre se touche */
+.tank .dc[data-id^="arche"]{z-index:3}
+.tank:not(.ed) .dc[data-id^="arche"]{pointer-events:none}
+.tank:not(.ed) .dc[data-id^="arche"] .stn{pointer-events:auto}
+.tank:not(.ed) .dc[data-id^="arche"] > rect{pointer-events:none}
+/* poissons qui s'amusent en traversant l'arche */
+.tank .fx.atP0 .fy{animation:bob 3.2s ease-in-out infinite alternate,atLoop 1.5s ease-in-out}
+.tank .fx.atP1 .fy{animation:bob 3.2s ease-in-out infinite alternate,atHop 1.4s ease-in-out}
+.tank .fx.atP2 .fy{animation:bob 3.2s ease-in-out infinite alternate,atWig 1.6s ease-in-out}
+@keyframes atLoop{0%{rotate:0deg;scale:1}45%{rotate:-200deg;scale:1.2}100%{rotate:-360deg;scale:1}}
+@keyframes atHop{0%{translate:0 0;rotate:0deg}20%{translate:0 -16px;rotate:-12deg}40%{translate:0 2px}60%{translate:0 -10px;rotate:10deg}100%{translate:0 0;rotate:0deg}}
+@keyframes atWig{0%{rotate:0deg;scale:1}15%{rotate:-14deg;scale:1.12}35%{rotate:14deg}55%{rotate:-10deg}75%{rotate:8deg;scale:1.1}100%{rotate:0deg;scale:1}}
+.atFx{position:absolute;z-index:30;pointer-events:none;font-size:15px;animation:atUp 1.6s ease-out both}
+@keyframes atUp{0%{opacity:0;transform:translateY(0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translateY(-46px) scale(1.15)}}
+body.calm .atSw,body.calm .atF,body.calm .atFl,body.calm .atGl,body.calm .tank .fx[class*="atP"] .fy{animation:none!important}
+@media (prefers-reduced-motion:reduce){.atSw,.atF,.atFl,.atGl{animation:none!important}.tank .fx[class*="atP"] .fy{animation:none!important}}

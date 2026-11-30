@@ -39,3 +39,5 @@ body:has(.tank.ed) #aqzm{display:flex}
 /* le groupe .pg des plantes ne doit pas hériter du style des tuyaux du minijeu de filtre (.pg) */
 .tank .pl .pg{fill:#000;stroke:none;stroke-width:1;stroke-linejoin:miter}
 .ivc .sb.ivrm{margin-top:3px;background:none;border:1px solid rgba(255,255,255,.3);font-size:11.5px}
+/* placement : le titre en haut ne bloque plus les décors du haut (lampions…) */
+body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
