@@ -6,7 +6,8 @@
     K = "nds:upd:later",
     DELAI = 7 * 864e5;
   var C = window.Capacitor;
-  if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+  var apercu = location.hash === "#maj";
+  if (!apercu && (!C || !C.isNativePlatform || !C.isNativePlatform())) return;
   var zeni =
     '<svg viewBox="0 0 200 170" width="100%" height="100%" aria-hidden="true">' +
     '<defs><radialGradient id="zgb" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe6ff"/></radialGradient></defs>' +
@@ -63,6 +64,7 @@
     } catch (e) {}
     setTimeout(show, 3500);
   }
+  if (apercu) return setTimeout(show, 1500);
   var A = (C.Plugins || {}).App;
   if (A && A.getInfo) {
     A.getInfo().then(function (i) { if ((parseInt(i && i.build, 10) || 0) < MIN) go(); }, go);
