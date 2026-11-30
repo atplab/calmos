@@ -334,6 +334,7 @@
     if (dim) {
       O = document.createElement("div");
       O.id = "tuo";
+      s.noblur && (O.className = "nb");
       document.body.appendChild(O);
       if (s.sel) {
         R = document.createElement("div");

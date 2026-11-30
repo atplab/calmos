@@ -50,7 +50,7 @@
     { go: "daily", sel: ".xmmd[data-a=xmTog]", pos: "top", click: 1, skip: function () { return typeof sxOn === "function" && sxOn(); }, t: "Salut, c’est Zeni ! Touche le bouton <b>Mode Noël</b> pour passer en mode Noël." },
     { go: "daily", sel: "[data-a=adv]", click: 1, t: "Oh, un <b>calendrier de l’avent</b> ! Un cadeau s’y trouve chaque jour. Allons ouvrir celui d’aujourd’hui !" },
     { sel: ".advd.rd", pos: "bot2", click: 1, skip: function () { return typeof advWait === "function" && !advWait(); }, t: "Touche la case du jour pour ouvrir ton <b>cadeau du jour</b>." },
-    { sel: "[data-a=advX]", click: 1, t: "Bravo ! Prends ton cadeau avec <b>Super !</b>" },
+    { sel: "[data-a=advX]", noblur: 1, click: 1, t: "Bravo ! Prends ton cadeau avec <b>Super !</b>" },
     { t: I.gifts + "Chaque jeu a une version spéciale de Noël : elle donne des <b>boules de Noël</b> (10 boules font un sapin) pour avancer dans l’histoire et gagner des <b>récompenses exclusives</b>. À toi de les découvrir !" },
     { t: I.battle + "Nouveauté : la <b>bataille de neige</b> ! Lance des boules de neige sur tes ennemis dans ce nouveau jeu de Noël." },
     { t: I.skins + "Certains jeux ont aussi des <b>skins de Noël</b> : billard, échecs, air hockey, cartes et plus encore." },
