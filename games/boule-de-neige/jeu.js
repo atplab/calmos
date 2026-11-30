@@ -734,7 +734,7 @@
     fl += g;
     st.set("fl", fl);
     try {
-      typeof styGain === "function" && (xmasOn() ? xGain(3) : styGain(3));
+      typeof styGain === "function" && (xOnS() ? xGain(3) : styGain(3));
     } catch (e) {}
     const newScarf = S.L.boss && !st.get("nb:echarpe", 0);
     newScarf && st.set("nb:echarpe", 1);
@@ -1388,7 +1388,7 @@
     }
   };
   const tuque = (x, y, r, e, col) => {
-    if (xmasOn()) return noelHat(x, y, r, e);
+    if (xOnS()) return noelHat(x, y, r, e);
     C.fillStyle = col;
     C.beginPath();
     C.moveTo(x - r * 0.9, y - r * 0.45);
@@ -1405,8 +1405,8 @@
     C.beginPath();
     C.roundRect ? C.roundRect(x - r * 0.9, y - r * 0.62, r * 1.8, r * 0.3, r * 0.15) : C.rect(x - r * 0.9, y - r * 0.62, r * 1.8, r * 0.3);
     C.fill();
-    const px = x + e.pom.x * r * 0.02 * 60,
-      py = y - r * 1.48 + e.pom.y * r * 0.02 * 60;
+    const px = x + e.pom.x * r * 0.02 * 20,
+      py = y - r * 1.48 + e.pom.y * r * 0.02 * 20;
     ball(px, py, r * 0.26);
   };
 
@@ -1513,7 +1513,7 @@
         C.rotate(e.hat.a);
         const r = R0() * proj(e.wx, e.z).s * 0.55;
         if (e.k === "B") ((C.fillStyle = "#2b2840"), C.fillRect(-r * 1.2, -r * 2, r * 2.4, r * 2), (C.fillStyle = "#e85a5a"), C.fillRect(-r * 1.2, -r * 0.5, r * 2.4, r * 0.35));
-        else if (e.k === "I" && xmasOn()) elfHat(0, r * 0.6, r);
+        else if (e.k === "I" && xOnS()) elfHat(0, r * 0.6, r);
         else if (e.k === "I") ((C.fillStyle = "#8aa0c8"), C.fillRect(-r * 0.7, -r * 0.9, r * 1.4, r * 0.9));
         else tuque(0, r * 0.6, r, { pom: { x: 0, y: 0 } }, e.k === "G" ? "#e86a6a" : e.col);
         C.restore();
@@ -1763,7 +1763,7 @@
     // couvre-chefs
     const hr = r * 0.56;
     if (e.k === "N") tuque(0, hy, hr, e, e.col2);
-    else if (e.k === "I" && xmasOn()) elfHat(0, hy, hr);
+    else if (e.k === "I" && xOnS()) elfHat(0, hy, hr);
     else if (e.k === "I") {
       C.fillStyle = "#8aa0c8";
       C.beginPath();
@@ -2592,7 +2592,7 @@
     let g = 0,
       titre = "";
     try {
-      L.frag && typeof styGain === "function" && (xmasOn() ? xGain(L.frag) : styGain(L.frag));
+      L.frag && typeof styGain === "function" && (xOnS() ? xGain(L.frag) : styGain(L.frag));
     } catch (e) {}
     g = dmR(ID, amt);
     fl += g;
