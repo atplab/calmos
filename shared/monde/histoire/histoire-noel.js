@@ -16,8 +16,7 @@ const XCH = [
   "La dernière nuit de l’année",
   "Une année à vivre",
 ];
-const XPRO =
-  "C’est la veille de Noël. Il neige doucement sur la ville et, partout, des fenêtres s’allument. Zeni, le petit bonhomme, n’a pas de fenêtre. Pas de maison, pas de table, personne qui l’attende. Il marche, les mains dans ses manches, et regarde passer les autres avec leurs paquets. Pour avancer, il lui faut des sapins : dix boules de Noël en font un, et chaque niveau de Noël en fait tomber quelques-unes.";
+const XPRO = "Noël arrive, mais ça n’importe peu pour Zeni. Seul, il décide d’aller se promener au parc du village.";
 const XSTORY = {
   2: "Les rues sentent la cannelle et les marrons chauds. Des enfants courent en tirant leurs parents par la manche, des guirlandes clignotent aux balcons. Zeni longe les murs pour ne gêner personne. Chaque pas qu’il fait résonne un peu plus fort que le précédent : ce soir, la ville est pleine, et lui est tout seul.",
   4: "Au détour d’une rue, une fenêtre éclairée. Autour d’une grande table, une famille rit, passe les plats, se dispute la dernière papillote. Zeni pose son front contre la vitre froide. Il y a une chaise de trop, là-dedans, mais ce n’est pas pour lui. Sa gorge se serre, et la buée de son souffle efface la scène.",
