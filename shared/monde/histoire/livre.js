@@ -165,7 +165,7 @@ function storyBook(e) {
         ],
     o = n.length,
     i = a.length + 1;
-  let r = a.length ? i : 0;
+  let r = e && null != e.r ? e.r : a.length ? i : 0;
   const l = e
       ? (t, a) => e.pg(t, a, `<span class="bkf">${a} / ${o - 1}</span>`)
       : (e, t) => {

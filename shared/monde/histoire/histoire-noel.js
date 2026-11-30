@@ -443,19 +443,28 @@ function xBookS() {
     t = [];
   for (let a = 2; a <= (e.xp || 0); a += 2) t.push(a);
   const a = t.length < XN() / 2 ? 2 * (t.length + 1) : 0,
-    s = [
-      { k: "cov" },
-      { k: "pro" },
-      ...t.map((e) => ({ k: "fr", n: e })),
-      a ? { k: "lk", n: a } : { k: "end" },
-    ];
+    /* pages illustrées du conte (XPG) quand elles existent, sinon l’ancienne page du chapitre */
+    xg = (n) => "undefined" != typeof XPG && XPG[n],
+    xc = (e) => (XTL()[e / 2 - 1] || {}).n,
+    s = [{ k: "cov" }];
+  let r = 0;
+  xg(0) ? XPG[0].forEach((_, p) => s.push({ k: p ? "frx" : "pro", x: 0, p })) : s.push({ k: "pro" });
+  t.forEach((e) => {
+    const c = xc(e);
+    r = s.length;
+    xg(c) ? XPG[c].forEach((_, p) => s.push({ k: p ? "frx" : "fr", n: e, x: c, p })) : s.push({ k: "fr", n: e });
+  });
+  s.push(a ? { k: "lk", n: a } : { k: "end" });
   return {
     ks: t,
+    r,
     P: s,
     tab: "daily",
     bk: bk("day"),
     pg: (e, t, a) =>
-      "cov" === e.k
+      null != e.x
+        ? `<div class="bki"><span class="bke">${e.x ? "ch." + e.n / 2 + " · " + XTL()[e.n / 2 - 1].t : "Prologue"}</span><div class="xbv"><svg viewBox="0 0 300 210">${pcR(XPG[e.x][e.p][0]("b" + e.x + "_" + e.p), "w" + e.x + "_" + e.p)}</svg></div><p class="bkt">${XPG[e.x][e.p][1]}</p>${a}</div>`
+        : "cov" === e.k
         ? `<div class="bki"><svg viewBox="-32 -34 64 68" width="64" height="68" aria-hidden="true"><path d="M0 -30L-20 -4H-9L-24 18H-6V28H6V18H24L9 -4H20Z" fill="#2f8a62" stroke="#bfe9cf" stroke-width="2.4" stroke-linejoin="round"/><circle cx="-6" cy="2" r="3.4" fill="#e8434f"/><circle cx="8" cy="12" r="3.4" fill="#f2b632"/><polygon points="${sStar(0, -32, 7, 3.2)}" fill="#ffd45a"/></svg><h2>Un noël pour Zeni</h2><p>quinze chapitres, de Noël au Nouvel An</p><p class="bkh">Fais glisser ou touche un bord pour ouvrir</p></div>`
         : "pro" === e.k
           ? `<div class="bki"><span class="bke">Prologue</span>${xVig(0)}<p class="bkt">${XPRO}</p>${a}</div>`

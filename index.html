@@ -97162,19 +97162,28 @@ function xBookS() {
     t = [];
   for (let a = 2; a <= (e.xp || 0); a += 2) t.push(a);
   const a = t.length < XN() / 2 ? 2 * (t.length + 1) : 0,
-    s = [
-      { k: "cov" },
-      { k: "pro" },
-      ...t.map((e) => ({ k: "fr", n: e })),
-      a ? { k: "lk", n: a } : { k: "end" },
-    ];
+    /* pages illustrées du conte (XPG) quand elles existent, sinon l’ancienne page du chapitre */
+    xg = (n) => "undefined" != typeof XPG && XPG[n],
+    xc = (e) => (XTL()[e / 2 - 1] || {}).n,
+    s = [{ k: "cov" }];
+  let r = 0;
+  xg(0) ? XPG[0].forEach((_, p) => s.push({ k: p ? "frx" : "pro", x: 0, p })) : s.push({ k: "pro" });
+  t.forEach((e) => {
+    const c = xc(e);
+    r = s.length;
+    xg(c) ? XPG[c].forEach((_, p) => s.push({ k: p ? "frx" : "fr", n: e, x: c, p })) : s.push({ k: "fr", n: e });
+  });
+  s.push(a ? { k: "lk", n: a } : { k: "end" });
   return {
     ks: t,
+    r,
     P: s,
     tab: "daily",
     bk: bk("day"),
     pg: (e, t, a) =>
-      "cov" === e.k
+      null != e.x
+        ? `<div class="bki"><span class="bke">${e.x ? "ch." + e.n / 2 + " · " + XTL()[e.n / 2 - 1].t : "Prologue"}</span><div class="xbv"><svg viewBox="0 0 300 210">${pcR(XPG[e.x][e.p][0]("b" + e.x + "_" + e.p), "w" + e.x + "_" + e.p)}</svg></div><p class="bkt">${XPG[e.x][e.p][1]}</p>${a}</div>`
+        : "cov" === e.k
         ? `<div class="bki"><svg viewBox="-32 -34 64 68" width="64" height="68" aria-hidden="true"><path d="M0 -30L-20 -4H-9L-24 18H-6V28H6V18H24L9 -4H20Z" fill="#2f8a62" stroke="#bfe9cf" stroke-width="2.4" stroke-linejoin="round"/><circle cx="-6" cy="2" r="3.4" fill="#e8434f"/><circle cx="8" cy="12" r="3.4" fill="#f2b632"/><polygon points="${sStar(0, -32, 7, 3.2)}" fill="#ffd45a"/></svg><h2>Un noël pour Zeni</h2><p>quinze chapitres, de Noël au Nouvel An</p><p class="bkh">Fais glisser ou touche un bord pour ouvrir</p></div>`
         : "pro" === e.k
           ? `<div class="bki"><span class="bke">Prologue</span>${xVig(0)}<p class="bkt">${XPRO}</p>${a}</div>`
@@ -97715,6 +97724,330 @@ Object.assign(XPG, {
     ],
   ],
 });
+Object.assign(XZF, {
+  ravi: '<ellipse cx="-5.6" cy="-22.6" rx="3.2" ry="3.9" fill="#3a3478"/><ellipse cx="5.6" cy="-22.6" rx="3.2" ry="3.9" fill="#3a3478"/><circle cx="-4.4" cy="-24.2" r="1.4" fill="#fff"/><circle cx="6.8" cy="-24.2" r="1.4" fill="#fff"/><circle cx="-6.6" cy="-21.2" r=".7" fill="#fff"/><circle cx="4.6" cy="-21.2" r=".7" fill="#fff"/><path d="M-4.2 -16.8q4.2 5.6 8.4 0z" fill="#6a5fc8"/><ellipse cx="0" cy="-13.4" rx="2" ry="1.1" fill="#ff9fb0"/><ellipse cx="-11" cy="-16.4" rx="3.2" ry="1.9" fill="#ff9fb8" opacity=".55"/><ellipse cx="11" cy="-16.4" rx="3.2" ry="1.9" fill="#ff9fb8" opacity=".55"/>',
+  elan: '<circle cx="-5.2" cy="-22.6" r="3.2" fill="#fff" stroke="#8a7fd0" stroke-width=".8"/><circle cx="6" cy="-22.6" r="3.2" fill="#fff" stroke="#8a7fd0" stroke-width=".8"/><circle cx="-3.6" cy="-22.6" r="1.8" fill="#3a3478"/><circle cx="7.6" cy="-22.6" r="1.8" fill="#3a3478"/><circle cx="-3.1" cy="-23.3" r=".55" fill="#fff"/><circle cx="8.1" cy="-23.3" r=".55" fill="#fff"/><ellipse cx="1.4" cy="-15" rx="2.6" ry="2.2" fill="#6a5fc8"/><ellipse cx="-11" cy="-16.6" rx="3" ry="1.8" fill="#ff9fb8" opacity=".6"/><ellipse cx="11" cy="-16.6" rx="3" ry="1.8" fill="#ff9fb8" opacity=".6"/>',
+  rit: '<path d="M-9 -21.2q2.8 -3.8 5.6 0M3.4 -21.2q2.8 -3.8 5.6 0" stroke="#4a4290" stroke-width="1.9" fill="none" stroke-linecap="round"/><path d="M-4.6 -17.2q4.6 6.8 9.2 0z" fill="#6a5fc8"/><ellipse cx="0" cy="-12.8" rx="2.4" ry="1.3" fill="#ff9fb0"/><ellipse cx="-11.4" cy="-16.8" rx="3.4" ry="2" fill="#ff9fb8" opacity=".65"/><ellipse cx="11.4" cy="-16.8" rx="3.4" ry="2" fill="#ff9fb8" opacity=".65"/>',
+  confiant: '<ellipse cx="-5.6" cy="-22" rx="2.6" ry="3.1" fill="#3a3478"/><ellipse cx="5.6" cy="-22" rx="2.6" ry="3.1" fill="#3a3478"/><circle cx="-4.6" cy="-23.2" r="1" fill="#fff"/><circle cx="6.6" cy="-23.2" r="1" fill="#fff"/><path d="M-8.4 -25.2h5.6M2.8 -25.2h5.6" stroke="#e6defc" stroke-width="2.2"/><path d="M-3.2 -15.8q3.6 2.4 6.8 -1.2" stroke="#7a6cc0" stroke-width="1.5" fill="none" stroke-linecap="round"/>',
+  concentre: '<circle cx="-5.6" cy="-22.4" r="3.1" fill="#fff" stroke="#8a7fd0" stroke-width=".8"/><circle cx="5.6" cy="-22.4" r="3.1" fill="#fff" stroke="#8a7fd0" stroke-width=".8"/><circle cx="-4.6" cy="-24" r="1.7" fill="#3a3478"/><circle cx="6.6" cy="-24" r="1.7" fill="#3a3478"/><path d="M-2.6 -15.4h4" stroke="#7a6cc0" stroke-width="1.4" stroke-linecap="round"/><path d="M.6 -15.4q.6 2.8 2.8 2.4q1 -1.2 0 -2.6z" fill="#ff8fa6"/>',
+  emu: '<path d="M-9 -22.6q2.8 2.6 5.6 0M3.4 -22.6q2.8 2.6 5.6 0" stroke="#4a4290" stroke-width="1.8" fill="none" stroke-linecap="round"/><path class="xtr" d="M-10.2 -20.6q-1.6 2.6 0 3.8q1.6 -1.2 0 -3.8z" fill="#9fd8ff"/><path class="xtr" style="animation-delay:-1.4s" d="M10.2 -20.6q-1.6 2.6 0 3.8q1.6 -1.2 0 -3.8z" fill="#9fd8ff"/><path d="M-3 -16.2q3 3.4 6 0z" fill="#7a6cc0"/><ellipse cx="-11" cy="-16" rx="3" ry="1.8" fill="#ff9fb8" opacity=".55"/><ellipse cx="11" cy="-16" rx="3" ry="1.8" fill="#ff9fb8" opacity=".55"/>',
+  dort: '<path d="M-8.6 -22q2.6 2 5.2 0M3.4 -22q2.6 2 5.2 0" stroke="#4a4290" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M-8.2 -21l-.8 1.2M-6 -20.2v1.3M8.2 -21l.8 1.2M6 -20.2v1.3" stroke="#4a4290" stroke-width=".9" stroke-linecap="round"/><circle cx="0" cy="-15.2" r="1.2" fill="#6a5fc8"/><ellipse cx="-11" cy="-16.6" rx="3" ry="1.8" fill="#ff9fb8" opacity=".45"/><ellipse cx="11" cy="-16.6" rx="3" ry="1.8" fill="#ff9fb8" opacity=".45"/>',
+  sommeil: '<path d="M-8.4 -22a2.8 2.8 0 0 0 5.6 0z" fill="#3a3478"/><path d="M2.8 -22a2.8 2.8 0 0 0 5.6 0z" fill="#3a3478"/><path d="M-9 -22h6.8M2.2 -22h6.8" stroke="#4a4290" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="0" cy="-14.8" rx="2.2" ry="3" fill="#6a5fc8"/><ellipse cx="-11" cy="-16.6" rx="3" ry="1.8" fill="#9fc8ff" opacity=".6"/><ellipse cx="11" cy="-16.6" rx="3" ry="1.8" fill="#9fc8ff" opacity=".6"/>',
+  leger: '<path d="M-8.6 -21.6q2.6 -3 5.2 0M3.4 -21.6q2.6 -3 5.2 0" stroke="#4a4290" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M-2.6 -15.8q2.6 2.4 5.2 0" stroke="#7a6cc0" stroke-width="1.5" fill="none" stroke-linecap="round"/><ellipse cx="-11" cy="-16.6" rx="3.2" ry="1.9" fill="#b8d0ff" opacity=".7"/><ellipse cx="11" cy="-16.6" rx="3.2" ry="1.9" fill="#ffb0c4" opacity=".6"/>',
+  etonne: '<circle cx="-5.6" cy="-22.6" r="3.5" fill="#fff" stroke="#8a7fd0" stroke-width=".8"/><circle cx="5.6" cy="-22.6" r="3.5" fill="#fff" stroke="#8a7fd0" stroke-width=".8"/><circle cx="-5.6" cy="-22.6" r="1.6" fill="#3a3478"/><circle cx="5.6" cy="-22.6" r="1.6" fill="#3a3478"/><path d="M-2.6 -16.2q2.6 3.6 5.2 0z" fill="#6a5fc8"/><ellipse cx="-11" cy="-16.4" rx="3" ry="1.8" fill="#ff9fb8" opacity=".5"/><ellipse cx="11" cy="-16.4" rx="3" ry="1.8" fill="#ff9fb8" opacity=".5"/>',
+  clin: '<path d="M-8.8 -22q2.8 -2.6 5.6 0" stroke="#4a4290" stroke-width="1.9" fill="none" stroke-linecap="round"/><ellipse cx="5.6" cy="-22.4" rx="2.7" ry="3.3" fill="#3a3478"/><circle cx="6.6" cy="-23.6" r="1.1" fill="#fff"/><path d="M-3.6 -16.4q3.6 4.6 7.2 0z" fill="#6a5fc8"/><ellipse cx="-11" cy="-16.4" rx="3.2" ry="1.9" fill="#ff9fb8" opacity=".6"/><ellipse cx="11" cy="-16.4" rx="3.2" ry="1.9" fill="#ff9fb8" opacity=".6"/>',
+  fier: '<path d="M-9 -21.8q2.8 -3.2 5.6 0M3.4 -21.8q2.8 -3.2 5.6 0" stroke="#4a4290" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M-4.4 -16.4q4.4 3.6 8.8 0" stroke="#7a6cc0" stroke-width="1.7" fill="none" stroke-linecap="round"/><ellipse cx="-11" cy="-16.6" rx="3.2" ry="1.9" fill="#ff9fb8" opacity=".6"/><ellipse cx="11" cy="-16.6" rx="3.2" ry="1.9" fill="#ff9fb8" opacity=".6"/><path d="M15 -33l.9 2.2 2.2 .9-2.2 .9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="#ffe27a"/>',
+  chante: '<path d="M-9 -22.6q2.8 2.4 5.6 0M3.4 -22.6q2.8 2.4 5.6 0" stroke="#4a4290" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-15" rx="2.4" ry="3.2" fill="#6a5fc8"/><ellipse cx="-11" cy="-16.6" rx="3" ry="1.8" fill="#ff9fb8" opacity=".55"/><ellipse cx="11" cy="-16.6" rx="3" ry="1.8" fill="#ff9fb8" opacity=".55"/>',
+  ebloui: '<ellipse cx="-5.6" cy="-22.8" rx="3.4" ry="4.1" fill="#3a3478"/><ellipse cx="5.6" cy="-22.8" rx="3.4" ry="4.1" fill="#3a3478"/><circle cx="-4.4" cy="-24.6" r="1.4" fill="#ffe27a"/><circle cx="6.8" cy="-24.6" r="1.4" fill="#ffe27a"/><circle cx="-6.8" cy="-21.4" r=".9" fill="#ff9bd0"/><circle cx="4.4" cy="-21.4" r=".9" fill="#6ec6ff"/><ellipse cx="0" cy="-15" rx="1.8" ry="2.2" fill="#6a5fc8"/>',
+  promet: '<path d="M-8.8 -22.6q2.8 1.4 5.6 0M3.2 -22.6q2.8 1.4 5.6 0" stroke="#4a4290" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M-2.8 -15.8q2.8 1.8 5.6 0" stroke="#7a6cc0" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="-11" cy="-16.6" rx="3" ry="1.8" fill="#ff9fb8" opacity=".4"/><ellipse cx="11" cy="-16.6" rx="3" ry="1.8" fill="#ff9fb8" opacity=".4"/>',
+  heureux: '<path d="M-8.6 -21a2.8 3.6 0 0 1 5.6 0z" fill="#3a3478"/><path d="M3 -21a2.8 3.6 0 0 1 5.6 0z" fill="#3a3478"/><circle cx="-5" cy="-23" r=".9" fill="#fff"/><circle cx="6.6" cy="-23" r=".9" fill="#fff"/><path d="M-4.2 -16.6q4.2 5.6 8.4 0z" fill="#6a5fc8"/><ellipse cx="-11" cy="-16.4" rx="3.2" ry="1.9" fill="#ff9fb8" opacity=".6"/><ellipse cx="11" cy="-16.4" rx="3.2" ry="1.9" fill="#ff9fb8" opacity=".6"/>',
+  serein: '<ellipse cx="-5.6" cy="-21.4" rx="2.4" ry="2" fill="#3a3478"/><ellipse cx="5.6" cy="-21.4" rx="2.4" ry="2" fill="#3a3478"/><path d="M-8.4 -22.4h5.6M2.8 -22.4h5.6" stroke="#4a4290" stroke-width="1.4" stroke-linecap="round"/><path d="M-3 -15.8q3 2.4 6 0" stroke="#7a6cc0" stroke-width="1.5" fill="none" stroke-linecap="round"/><ellipse cx="-11" cy="-16.6" rx="3" ry="1.8" fill="#ff9fb8" opacity=".45"/><ellipse cx="11" cy="-16.6" rx="3" ry="1.8" fill="#ff9fb8" opacity=".45"/>',
+});
+/* cloche qui se balance */
+const xNbl = (x, y, s, d = 0) =>
+  `<g transform="translate(${x} ${y}) scale(${s})"><g class="xbel" style="animation-delay:-${d}s"><path d="M0 -3v4" stroke="#6a4a2a" stroke-width="2"/><path d="M-9 14Q-9 0 0 0Q9 0 9 14L12 18H-12Z" fill="#ffc94a" stroke="#b8862a" stroke-width="1.2"/><path d="M-5 6q1 -4 4 -4" stroke="#fff6c8" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cy="20.6" r="2.8" fill="#b8862a"/></g></g>`;
+/* ondes sonores */
+const xNwv = (x, y, s = 1) =>
+  `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="#ffe7a8" stroke-width="1.6" stroke-linecap="round" opacity=".75"><path d="M-20 -4q-5 8 0 16M-27 -8q-8 12 0 24M20 -4q5 8 0 16M27 -8q8 12 0 24"/></g>`;
+/* feu d’artifice */
+const xNfw = (x, y, r, c, d = 0) =>
+  `<g class="xfw" style="animation-delay:-${d}s">${Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2,
+      cx = Math.cos(a),
+      sy = Math.sin(a);
+    return `<path d="M${(x + cx * r * 0.35).toFixed(1)} ${(y + sy * r * 0.35).toFixed(1)}L${(x + cx * r).toFixed(1)} ${(y + sy * r).toFixed(1)}" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/><circle cx="${(x + cx * r * 1.12).toFixed(1)}" cy="${(y + sy * r * 1.12).toFixed(1)}" r="1.4" fill="#fff"/>`;
+  }).join("")}<circle cx="${x}" cy="${y}" r="${r * 0.9}" fill="${c}" opacity=".12"/></g>`;
+/* porte avec couronne et prénom */
+const xNdo = (x, y, nm, col = "#7a3a3a", lit = 0) =>
+  `<rect x="${x - 15}" y="${y - 44}" width="30" height="44" rx="2" fill="${col}"/>${lit ? `<path d="M${x - 15} ${y}L${x - 40} ${y + 14}H${x + 40}L${x + 15} ${y}Z" fill="#ffd479" opacity=".35"/><rect x="${x - 15}" y="${y - 44}" width="30" height="44" fill="#ffd479" opacity=".5"/>` : ""}<circle cx="${x + 9}" cy="${y - 20}" r="1.6" fill="#ffd32a"/><circle cx="${x}" cy="${y - 33}" r="7" fill="none" stroke="#2f7a4a" stroke-width="3.6"/><path d="M${x - 3} ${y - 26}l3 -2 3 2" stroke="#e8434f" stroke-width="2" fill="none"/><rect x="${x - Math.max(13, nm.length * 1.9 + 3)}" y="${y - 56}" width="${2 * Math.max(13, nm.length * 1.9 + 3)}" height="9" rx="2" fill="#fbf6ee"/><text x="${x}" y="${y - 49.4}" text-anchor="middle" font-size="6" fill="#5a3a3a" font-family="Fraunces,Georgia,serif">${nm}</text>`;
+/* tablier porté par Zeni (mêmes x, y, s que xZ, sans rotation) */
+const xZap = (x, y, s) =>
+  `<g transform="translate(${x} ${y - 19 * s - 9}) scale(${s})"><path d="M-8 -3h16l1.6 19q-9.6 3.4 -19.2 0z" fill="#fbf6ee" stroke="#e0d0c0" stroke-width=".8"/><path d="M-8 -3h16" stroke="#e8434f" stroke-width="1.6"/><rect x="-3.6" y="5" width="7.2" height="4.6" rx="1.2" fill="#f3e6d6"/><ellipse cx="-3" cy="12" rx="3" ry="1.4" fill="#fff" opacity=".8"/></g>`;
+/* empreinte d’ange dans la neige */
+const xNan = (x, y, s) =>
+  `<g transform="translate(${x} ${y}) scale(${s})" fill="#d6e2f4" stroke="#b6c8e4" stroke-width="1"><path d="M-6 -20Q-40 -46 -36 -14Q-30 4 -8 0Z"/><path d="M6 -20Q40 -46 36 -14Q30 4 8 0Z"/><path d="M-12 -4L-24 30H24L12 -4Z"/><circle cy="-30" r="14"/></g>`;
+const xNorn = (pts, R) =>
+  pts.map(([x, y], i) => `<circle class="prtw" style="animation-delay:-${(4 * R()).toFixed(1)}s" cx="${x}" cy="${y}" r="4" fill="${["#e8434f", "#ffd32a", "#6ec6ff", "#ff9bd0", "#5fe08a", "#ffb36b"][i % 6]}"/><circle cx="${x - 1.3}" cy="${y - 1.3}" r="1.1" fill="#fff" opacity=".7"/>`).join("");
+const xNsu = (k, x, y, r) =>
+  `<circle cx="${x}" cy="${y}" r="${r * 3}" fill="url(#xg${k})"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fff1c4"/>`;
+Object.assign(XPG, {
+  9: [
+    [
+      (k) => {
+        const R = rng(991);
+        let o = xNs(k, "#0a0f36", "#1c2666", "#3a4a8a") + xNst(R, 30, 90);
+        o += `<rect x="112" y="56" width="76" height="124" fill="#4a4060"/><path d="M104 60L150 18L196 60Z" fill="#2e2846"/><path d="M104 60L150 18L196 60L190 62Q150 28 110 62Z" fill="#fff"/><rect x="122" y="68" width="56" height="34" rx="16" fill="#1c1838"/>` + xNbl(136, 72, 1.05, 0) + xNbl(164, 72, 1.05, 0.65);
+        o += xNwv(150, 82, 1.6) + xNck(k, 150, 132, 17, 0, 0);
+        o += xNho(k, 0, 180, 92, 70, "#3a3a6a", "#26244a", 1, R) + xNho(k, 208, 180, 92, 74, "#3e3a6a", "#26244a", 1, R);
+        o += xNgr(180);
+        o += xZ(k + "a", 240, 208, 1.2, "ravi", { fl: 1, h: [[-17, -26], [17, -26]] });
+        return o + xNsn(R, 30) + xNtt("CHAPITRE 9", XCH[8]);
+      },
+      "Minuit sonne. Les cloches du village se mettent à chanter, toutes ensemble, et leur voix roule par-dessus les toits.",
+    ],
+    [
+      (k) => {
+        const R = rng(992);
+        let o = xNs(k, "#141c50", "#2c3a7a", "#6a7ab0") + xNst(R, 20, 70);
+        o += xNbl(60, 26, 0.9, 0.3) + xNbl(250, 34, 0.8, 0.9) + xNwv(60, 40, 0.9) + xNwv(250, 46, 0.8);
+        o += xNpi(30, 168, 60) + xNpi(276, 170, 52, "#1a4a42") + xNgr(170);
+        o += xNfp([[24, 202], [44, 196], [66, 203], [88, 195], [110, 202], [132, 194]]);
+        o += `<path d="M118 162q-14 -4 -26 2M116 172q-16 0 -30 8" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round" fill="none"/><g fill="#fff" opacity=".8"><circle cx="196" cy="176" r="2"/><circle cx="204" cy="170" r="1.4"/><circle cx="210" cy="178" r="1.6"/></g>`;
+        o += xZ(k + "b", 160, 200, 1.5, "elan", { r: 14, h: [[-18, -18], [16, -4]] });
+        return o + xNsn(R, 34);
+      },
+      "Alors, sans réfléchir, Zeni se met à courir. Ses bottes s’enfoncent, son écharpe vole derrière lui, et son cœur bat au rythme des cloches.",
+    ],
+    [
+      (k) => {
+        const R = rng(993);
+        let o = `<defs><linearGradient id="xs${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6eefc"/><stop offset="1" stop-color="#c6d6ee"/></linearGradient><radialGradient id="xg${k}"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient></defs><rect width="300" height="210" fill="url(#xs${k})"/>`;
+        o += `<g fill="#fff" opacity=".9">${Array.from({ length: 16 }, () => `<circle cx="${(300 * R()) | 0}" cy="${(210 * R()) | 0}" r="${(1 + 2 * R()).toFixed(1)}"/>`).join("")}</g>`;
+        o += xNan(150, 150, 1.7) + xNfp([[30, 40], [44, 56], [36, 74], [52, 90], [46, 108]]);
+        o += xZ(k + "c", 150, 172, 1.45, "rit", { h: [[-26, -30], [26, -30]] });
+        o += `<text x="226" y="62" font-size="13" fill="#7a6cc0" opacity=".7" font-family="Fraunces,Georgia,serif">ha ha !</text>`;
+        return o + `<rect width="300" height="210" fill="url(#xg${k})" opacity=".4"/>` + xNsn(R, 20, 0.7);
+      },
+      "Il se laisse tomber dans la neige, bras et jambes grands ouverts, et dessine un ange. Puis il rit, d’un rire qu’il n’avait plus entendu depuis longtemps.",
+    ],
+  ],
+  10: [
+    [
+      (k) => {
+        const R = rng(1001);
+        let o = xNs(k, "#141c4a", "#2a3a70", "#5a6a98") + xNst(R, 22, 70);
+        o += xNgr(176) + `<g transform="rotate(8 196 180)">${xNpi(196, 180, 140, "#14a070")}<circle cx="168" cy="128" r="6" fill="#e8434f"/><circle cx="166" cy="126" r="1.8" fill="#fff" opacity=".7"/></g>`;
+        o += xNfp([[20, 204], [36, 199], [52, 204], [68, 198]]);
+        o += xZ(k + "a", 86, 202, 1.4, "confiant", { r: 4, h: [[-14, -8], [16, -24]] });
+        o += `<g transform="translate(${86 + 16 * 1.4} ${202 - 19 * 1.4 - 9 - 24 * 1.4})"><circle r="22" fill="url(#xg${k})"/><path d="M0 -8v-4" stroke="#ffd32a" stroke-width="1.6"/><circle r="7" fill="#ffc94a"/><circle cx="-2" cy="-2" r="2" fill="#fff" opacity=".75"/></g>`;
+        return o + xNsn(R, 26) + xNtt("CHAPITRE 10", XCH[9]);
+      },
+      "Essoufflé, il revient au terrain vague. Dans sa poche, il lui reste une dernière boule, dorée comme une petite lune.",
+    ],
+    [
+      (k) => {
+        const R = rng(1002);
+        let o = xNs(k, "#1a2458", "#2e4a84", "#6a8ab8");
+        o += `<path d="M300 0L160 210H300Z" fill="#14a070"/><path d="M300 20L190 110M300 80L220 150M300 140L250 190" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/><path d="M196 90q-14 6 -20 20" stroke="#1e6a50" stroke-width="3" fill="none"/>` + xNorn([[248, 60], [276, 120]], R);
+        o += `<circle cx="176" cy="122" r="26" fill="url(#xg${k})"/><path d="M176 108v6" stroke="#ffd32a" stroke-width="1.6"/><circle cx="176" cy="120" r="8" fill="#ffc94a"/><circle cx="173.6" cy="117.6" r="2.4" fill="#fff" opacity=".75"/>`;
+        o += xNgr(196);
+        o += xZ(k + "b", 108, 220, 2.1, "concentre", { r: 10, h: [[14, -30], [20, -38]] });
+        return o + xNsn(R, 16);
+      },
+      "Sur la pointe des pieds, la langue entre les dents, il l’accroche à la plus haute branche qu’il peut atteindre.",
+    ],
+    [
+      (k) => {
+        const R = rng(1003);
+        let o = xNs(k, "#18225a", "#344a8a", "#7a8ac0") + xNst(R, 28, 80);
+        o += `<circle cx="180" cy="110" r="96" fill="#fff3c0" opacity=".12"/>` + xNgr(186) + `<g transform="rotate(8 180 190)">${xNpi(180, 190, 164, "#14a070")}<circle cx="148" cy="134" r="6" fill="#e8434f"/><circle cx="194" cy="74" r="20" fill="url(#xg${k})"/><circle cx="194" cy="74" r="6.4" fill="#ffc94a"/><circle cx="192" cy="72" r="2" fill="#fff" opacity=".75"/></g>`;
+        o += xZ(k + "c", 70, 208, 1.5, "emu", { fl: 1, h: [[-10, -2], [10, -2]] });
+        return o + xNsn(R, 26);
+      },
+      "Deux boules, une branche tordue, un peu de neige : c’est le plus beau sapin qu’il ait jamais vu. Et c’est lui qui l’a décoré.",
+    ],
+  ],
+  11: [
+    [
+      (k) => {
+        const R = rng(1011);
+        let o = xNs(k, "#3a3a7a", "#8a7ab0", "#f0b8a0") + xNst(R, 8, 40);
+        o += `<rect y="150" width="300" height="60" fill="#e8d8e8"/>` + xNgr(168, "#f6f4fc", "#e0dcf0") + `<g transform="rotate(8 200 172)">${xNpi(200, 172, 120, "#1a8a64")}</g>`;
+        o += xZ(k + "a", 130, 196, 1.3, "dort", { r: -70, h: [[-6, -2], [6, -2]] });
+        o += `<path d="M92 192Q120 176 164 186T196 196V214H92Z" fill="#fbfcff"/><text x="100" y="140" font-size="12" fill="#fff" opacity=".8" font-family="Fraunces,Georgia,serif">z<tspan dy="-6" font-size="9">z</tspan><tspan dy="-5" font-size="7">z</tspan></text>`;
+        return o + xNsn(R, 16, 0.6) + xNtt("CHAPITRE 11", XCH[10]);
+      },
+      "Zeni s’est endormi au pied du sapin tordu, roulé en boule dans son écharpe. La neige l’a recouvert d’une couverture blanche.",
+    ],
+    [
+      (k) => {
+        const R = rng(1012);
+        let o = xNs(k, "#7a8ac8", "#c0b8e0", "#ffd8c0") + xNsu(k, 240, 120, 14);
+        o += xNgr(166, "#fbfcff", "#e4e8f6") + `<g transform="rotate(8 60 170)">${xNpi(60, 170, 120, "#1a8a64")}</g>`;
+        o += xZ(k + "b", 150, 202, 1.7, "sommeil", { h: [[-14, -6], [14, -6]], c: "xshv" });
+        o += `<path d="M126 ${202 - 19 * 1.7 - 9 - 40}q24 -10 48 0q-4 6 -24 6t-24 -6z" fill="#fff"/><path d="M110 186Q130 178 150 182T194 188V214H110Z" fill="#fbfcff"/>`;
+        return o + xNsn(R, 10, 0.5);
+      },
+      "Au matin, il se réveille transi, le nez rouge et un petit tas de neige sur la tête. Il bâille et grelotte…",
+    ],
+    [
+      (k) => {
+        const R = rng(1013);
+        let o = xNs(k, "#9ab8f0", "#d8e0f6", "#ffe8c8") + xNsu(k, 150, 108, 22);
+        o += Array.from({ length: 10 }, (_, i) => `<path d="M150 108L${150 + 130 * Math.cos((i / 10) * Math.PI + Math.PI)} ${108 + 130 * Math.sin((i / 10) * Math.PI + Math.PI)}" stroke="#fff3c8" stroke-width="5" opacity=".25"/>`).join("");
+        o += xNgr(170, "#fbfcff", "#e6ecf8") + xNpi(30, 172, 50) + xNpi(274, 174, 58);
+        o += xZ(k + "c", 150, 204, 1.6, "leger", { h: [[-20, -36], [20, -36]] });
+        return o + `<g fill="#fff">${Array.from({ length: 8 }, () => `<circle class="prtw" style="animation-delay:-${(3 * R()).toFixed(1)}s" cx="${(300 * R()) | 0}" cy="${(40 + 120 * R()) | 0}" r="1.4"/>`).join("")}</g>`;
+      },
+      "… mais il se sent léger, tellement léger. Comme si, pendant la nuit, quelqu’un avait vidé son sac de tout ce qu’il comptait.",
+    ],
+  ],
+  12: [
+    [
+      (k) => {
+        const R = rng(1021);
+        let o = xNs(k, "#8ab0e8", "#c8d8f4", "#f4e8dc") + xNsu(k, 40, 36, 10);
+        o += `<rect x="30" y="40" width="240" height="140" fill="#9a5a5a"/><rect x="60" y="74" width="120" height="96" fill="#ffe0a0"/><g fill="#d98a3a"><circle cx="84" cy="150" r="9"/><circle cx="106" cy="152" r="8"/><path d="M124 156h40v-8h-40z"/></g><path d="M120 74v96M60 120h120" stroke="#7a4a4a" stroke-width="3"/><rect x="200" y="96" width="40" height="80" rx="2" fill="#5a2e2e"/><text x="150" y="62" text-anchor="middle" font-size="11" fill="#ffe7a8" font-family="Fraunces,Georgia,serif">Boulangerie</text>` + xNga(30, 40, 270, 40, 12, R, 4);
+        o += xNgr(180, "#f4f8ff", "#d8e2f2");
+        o += xNbk(220, 196, 1.4, { laugh: 1, arm: [-24, -22] });
+        o += `<g transform="translate(${220 - 24 * 1.4 - 6} ${196 - 22 * 1.4})"><path d="M-8 -4h16l2 22q-10 4 -20 0z" fill="#fbf6ee" stroke="#e0d0c0" stroke-width=".8"/><path d="M-8 -4h16" stroke="#e8434f" stroke-width="1.6"/><path d="M-8 -4q-4 -6 -2 -10M8 -4q4 -6 2 -10" stroke="#e8434f" stroke-width="1" fill="none"/></g>`;
+        o += xZ(k + "a", 110, 204, 1.4, "etonne", { h: [[-12, -10], [14, -16]] });
+        return o + xNsn(R, 10, 0.5) + xNtt("CHAPITRE 12", XCH[11]);
+      },
+      "En passant devant la boulangerie, il retrouve la boulangère. Elle lui tend un tablier : « Pendant les fêtes, j’ai besoin de bras. Tu m’aides ? »",
+    ],
+    [
+      (k) => {
+        const R = rng(1022);
+        let o = `<defs><linearGradient id="xs${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0a8"/><stop offset="1" stop-color="#e8a868"/></linearGradient><radialGradient id="xg${k}"><stop offset="0" stop-color="#fff3c8" stop-opacity=".8"/><stop offset="1" stop-color="#fff3c8" stop-opacity="0"/></radialGradient></defs><rect width="300" height="210" fill="url(#xs${k})"/>`;
+        o += `<rect x="190" y="30" width="96" height="80" rx="40" fill="#8a4a3a"/><rect x="206" y="66" width="64" height="44" rx="6" fill="#ff8a3a"/><circle cx="238" cy="88" r="40" fill="url(#xg${k})"/><rect x="0" y="150" width="300" height="60" fill="#c08a5a"/><rect x="0" y="146" width="300" height="8" fill="#f4e6d4"/>`;
+        o += xNbk(66, 200, 1.7, { laugh: 1, arm: [18, -36] });
+        o += xZ(k + "b", 160, 196, 1.6, "clin", { h: [[-17, -4], [18, -24]] }) + xZap(160, 196, 1.6);
+        o += `<g fill="#fff" opacity=".7"><circle cx="196" cy="110" r="2.4"/><circle cx="204" cy="100" r="1.6"/><circle cx="188" cy="96" r="1.8"/></g>`;
+        return o;
+      },
+      "Zeni noue le tablier, un peu trop grand, et lui fait un clin d’œil. La boulangère éclate de rire : « Parfait, il te va comme un gant ! »",
+    ],
+    [
+      (k) => {
+        const R = rng(1023);
+        let o = `<defs><linearGradient id="xs${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe8b8"/><stop offset="1" stop-color="#f0b878"/></linearGradient><radialGradient id="xg${k}"><stop offset="0" stop-color="#fff3c8" stop-opacity=".8"/><stop offset="1" stop-color="#fff3c8" stop-opacity="0"/></radialGradient></defs><rect width="300" height="210" fill="url(#xs${k})"/>`;
+        o += `<rect x="0" y="40" width="300" height="10" fill="#8a5a3a"/><rect x="0" y="96" width="300" height="10" fill="#8a5a3a"/>${[30, 70, 110, 190, 230, 270].map((x) => xNbr(x, 34, 0.8, 0) + xNbr(x, 90, 0.8, 0)).join("")}<rect x="0" y="176" width="300" height="34" fill="#c08a5a"/>`;
+        o += xZ(k + "c", 150, 200, 1.7, "fier", { h: [[-18, -26], [18, -26]] }) + xZap(150, 200, 1.7);
+        o += `<g transform="translate(150 ${200 - 19 * 1.7 - 9 - 30})"><rect x="-40" y="-4" width="80" height="6" rx="2" fill="#a07048"/>${xNbr(-24, -8, 0.8)}${xNbr(0, -10, 0.9)}${xNbr(24, -8, 0.8)}</g>`;
+        o += `<g fill="#fff" opacity=".5">${Array.from({ length: 12 }, () => `<circle cx="${(100 + 100 * R()) | 0}" cy="${(60 + 80 * R()) | 0}" r="${(0.6 + R()).toFixed(1)}"/>`).join("")}</g>`;
+        return o;
+      },
+      "Toute la journée, il pétrit, enfourne et porte des plateaux de pains dorés. Les clients lui sourient, et Zeni, couvert de farine, sourit aussi.",
+    ],
+  ],
+  13: [
+    [
+      (k) => {
+        const R = rng(1031);
+        let o = xNs(k, "#3a5aa0", "#8aa8dc", "#e0e8f8");
+        o += xNgr(176) + `<g transform="rotate(8 150 180)">${xNpi(150, 180, 140, "#14a070")}<circle cx="124" cy="130" r="5.4" fill="#e8434f"/><circle cx="162" cy="74" r="5.4" fill="#ffc94a"/></g>`;
+        o += xNpe(40, 196, 0.85, "#e8434f", { f: 1, arm: [10, -44], hat: "#ffd32a" }) + xNgi(48, 154, 0.8, "#6ec6ff");
+        o += xNpe(76, 200, 0.75, "#2f8a6a", { f: 1, hat: "#ff5468", sc: "#ffd32a" });
+        o += xNpe(262, 198, 0.8, "#8a5a9a", { fl: 1, f: 1, arm: [-10, -44], hat: "#5fe08a" }) + `<circle cx="252" cy="157" r="4" fill="#ff9bd0"/>`;
+        o += xNpe(238, 202, 0.7, "#ffb36b", { fl: 1, f: 1, hat: "#6ec6ff" });
+        o += xZ(k + "a", 200, 204, 1.2, "attendri", { fl: 1, h: [[-14, -10], [14, -10]] });
+        return o + xNsn(R, 14, 0.6) + xNtt("CHAPITRE 13", XCH[12]);
+      },
+      "En fin d’après-midi, des enfants du village arrivent au terrain vague, les bras chargés de rubans, de boules et de bouts de papier doré.",
+    ],
+    [
+      (k) => {
+        const R = rng(1032);
+        let o = xNs(k, "#2a3a80", "#5a70b0", "#a8b8e0") + xNst(R, 8, 40);
+        o += xNgr(180) + `<g transform="rotate(8 150 184)">${xNpi(150, 184, 150, "#14a070")}${xNorn([[124, 136], [168, 128], [136, 104], [160, 80], [118, 160], [184, 156], [150, 58]], R)}</g>${xNga(104, 150, 196, 140, 9, R, 6)}${xNga(120, 108, 180, 98, 6, R, 4)}`;
+        o += xNpe(56, 198, 0.85, "#e8434f", { f: 1, arm: [14, -40], hat: "#ffd32a" }) + xNpe(244, 200, 0.85, "#8a5a9a", { fl: 1, f: 1, arm: [-14, -40], hat: "#5fe08a" });
+        o += xZ(k + "b", 96, 206, 1.25, "chante", { h: [[-14, -14], [16, -26]] });
+        o += `<g fill="#fff" opacity=".8" font-family="Fraunces,Georgia,serif"><text x="64" y="120" font-size="14">♪</text><text x="86" y="102" font-size="11">♫</text><text x="214" y="112" font-size="12">♪</text></g>`;
+        return o + xNsn(R, 18, 0.7);
+      },
+      "Ensemble, ils accrochent tout ce qu’ils ont. Zeni soulève les plus petits pour qu’ils atteignent les branches, et tout le monde chante.",
+    ],
+    [
+      (k) => {
+        const R = rng(1033);
+        let o = xNs(k, "#0c1240", "#1e2a66", "#3a4a88") + xNst(R, 30, 80);
+        o += `<circle cx="150" cy="110" r="110" fill="#fff3c0" opacity=".1"/>` + xNgr(184) + `<g transform="rotate(8 150 188)">${xNpi(150, 188, 164, "#14a070")}${xNorn([[124, 142], [172, 134], [136, 108], [164, 84], [114, 166], [190, 160], [150, 60], [130, 180]], R)}<path d="M150 18l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd32a" class="prtw"/></g>${xNga(100, 160, 200, 150, 11, R, 6)}${xNga(116, 120, 186, 110, 8, R, 5)}${xNga(130, 86, 172, 78, 5, R, 3)}`;
+        o += [40, 64, 236, 262].map((x, i) => xNpe(x, 200 + (i % 2) * 3, 0.7, ["#e8434f", "#2f8a6a", "#ffb36b", "#8a5a9a"][i], { f: 1, fl: i > 1, hat: ["#ffd32a", "#ff5468", "#6ec6ff", "#5fe08a"][i] })).join("");
+        o += xZ(k + "c", 96, 210, 1.15, "ebloui", { h: [[-10, -14], [10, -14]] });
+        return o + xNsn(R, 22);
+      },
+      "À la nuit tombée, le sapin tordu brille de mille couleurs. Personne ne l’avait choisi… et maintenant, c’est le sapin de tout le monde.",
+    ],
+  ],
+  14: [
+    [
+      (k) => {
+        const R = rng(1041);
+        let o = xNs(k, "#0c1238", "#1c2660", "#34407a") + xNst(R, 24, 60) + xNmo(k, 260, 34, 9);
+        o += `<rect x="0" y="80" width="300" height="100" fill="#4a3e5e"/>` + xNdo(50, 176, "Pompidou", "#7a3a3a", 1) + xNdo(150, 176, "Eureka", "#5a2e2e", 1) + xNdo(250, 176, "Boumbinouch", "#2e4a5a", 1);
+        o += xNga(0, 84, 300, 84, 16, R, 4) + xNgr(180);
+        o += xZ(k + "a", 100, 204, 1.2, "serein", { h: [[-12, -8], [12, -8]] });
+        return o + xNsn(R, 26) + xNtt("CHAPITRE 14", XCH[13]);
+      },
+      "C’est la dernière nuit de l’année. Zeni n’a toujours pas de maison… mais il connaît des prénoms, et des portes où frapper.",
+    ],
+    [
+      (k) => {
+        const R = rng(1042);
+        let o = xNs(k, "#141a4a", "#2a3270", "#4a5690") + xNst(R, 14, 40);
+        o += `<rect x="0" y="30" width="300" height="152" fill="#4e4060"/>` + `<g transform="translate(196 0) scale(2.2) translate(-196 0)">${xNdo(196, 82, "Eureka", "#7a3a3a", 1)}</g>`;
+        o += `<circle cx="196" cy="140" r="60" fill="url(#xg${k})"/>` + xNgr(184);
+        o += xNfa(200, 178, 1.1, "#e8434f", "#f6d8bc", "#e0a050", { laugh: 1, arm: [-16, -30] });
+        o += xZ(k + "b", 104, 208, 1.5, "confiant", { r: -4, h: [[-12, -8], [22, -26]] });
+        return o + xNsn(R, 22);
+      },
+      "Toc, toc. « Zeni ! Entre vite, il fait froid ! » La porte s’ouvre sur un rire qu’il reconnaît.",
+    ],
+    [
+      (k) => {
+        const R = rng(1043);
+        let o = xNs(k, "#0a0e30", "#1c2258", "#3a3a7a") + xNst(R, 50, 130);
+        o += `<g transform="translate(150 40)"><path d="M-104 -22h208a12 12 0 0 1 12 12v18a12 12 0 0 1 -12 12h-120l-12 12-4 -12h-72a12 12 0 0 1 -12 -12v-18a12 12 0 0 1 12 -12z" fill="#fff" opacity=".14" stroke="#fff" stroke-opacity=".4"/><text y="-4" text-anchor="middle" font-size="8.4" fill="#fff" font-family="Fraunces,Georgia,serif">« Tu n’as pas besoin qu’on te choisisse</text><text y="8" text-anchor="middle" font-size="8.4" fill="#fff" font-family="Fraunces,Georgia,serif">pour être beau. »</text></g>`;
+        o += xNgr(180, "#d6e2f4", "#b0c0dc");
+        o += xZ(k + "c", 150, 206, 1.6, "apaise", { h: [[-2, -10], [6, -12]] });
+        return o + xNsn(R, 24, 0.7);
+      },
+      "Il repense à la phrase qu’il avait dite au sapin tordu, le soir de Noël. Il n’en a fallu qu’une seule pour que sa vie change à jamais.",
+    ],
+  ],
+  15: [
+    [
+      (k) => {
+        const R = rng(1051);
+        let o = xNs(k, "#060a26", "#141c4a", "#2c3468") + xNst(R, 20, 120);
+        o += xNfw(70, 56, 32, "#ff5468", 0) + xNfw(200, 84, 30, "#ffd32a", 0.9) + xNfw(262, 44, 26, "#6ec6ff", 1.8) + xNfw(118, 96, 22, "#ff9bd0", 2.3);
+        o += xNho(k, 0, 182, 80, 50, "#3a3a6a", "#26244a", 1, R) + xNho(k, 220, 182, 80, 54, "#3e3a6a", "#26244a", 1, R) + xNgr(182);
+        o += xZ(k + "a", 150, 206, 1.3, "ebloui", { fl: 1, h: [[-12, -12], [12, -12]] });
+        return o + xNsn(R, 14, 0.6) + xNtt("CHAPITRE 15", XCH[14]);
+      },
+      "Minuit, encore. Cette fois, ce sont des feux d’artifice qui éclatent au-dessus du village, et tout le monde lève la tête.",
+    ],
+    [
+      (k) => {
+        const R = rng(1052);
+        let o = xNs(k, "#0a0e30", "#1e2460", "#4a4a8a");
+        o += xNfw(60, 50, 28, "#5fe08a", 0.4) + xNfw(240, 44, 34, "#ff9bd0", 1.5);
+        o += `<circle cx="150" cy="150" r="80" fill="#ffe7a8" opacity=".1"/>` + xNgr(188);
+        o += xZ(k + "b", 150, 214, 2, "promet", { h: [[-3, -4], [4, -6]] });
+        o += `<path d="M144 ${214 - 19 * 2 - 9 - 6}l6 6 6 -6a3.4 3.4 0 0 0 -6 -4a3.4 3.4 0 0 0 -6 4z" fill="#ff5468" opacity=".9" class="prtw"/>`;
+        return o + xNsn(R, 16, 0.6);
+      },
+      "Zeni ne fait pas de vœu. Il ferme les yeux, la main sur le cœur, et se promet de vivre pleinement chaque jour de cette nouvelle année.",
+    ],
+    [
+      (k) => {
+        const R = rng(1053);
+        let o = xNs(k, "#0e1240", "#24306a", "#5a5a90") + xNfw(150, 40, 30, "#ffd32a", 0.6) + xNfw(60, 60, 22, "#6ec6ff", 1.7) + xNfw(250, 56, 24, "#ff5468", 2.4);
+        o += xNgr(180);
+        o += xNbk(60, 202, 1.25, { laugh: 1, arm: [22, -18] });
+        o += xNpe(110, 204, 0.8, "#e8434f", { f: 1, arm: [14, -20], hat: "#ffd32a" });
+        o += xNfa(240, 200, 1.15, "#4a6ab0", "#f3d2b4", "#5a3a2a", { laugh: 1, arm: [-18, -18] });
+        o += xNpe(196, 204, 0.8, "#2f8a6a", { f: 1, fl: 1, arm: [-14, -20], hat: "#ff5468" });
+        o += xZ(k + "c", 152, 206, 1.25, "heureux", { h: [[-18, -12], [18, -12]] });
+        return o + xNsn(R, 16, 0.6);
+      },
+      "Autour de lui, la boulangère, les enfants, la famille à la fenêtre dorée… Ils se tiennent par la main et se souhaitent une bonne année.",
+    ],
+    [
+      (k) => {
+        const R = rng(1054);
+        let o = xNs(k, "#6a7ac0", "#e0b0c0", "#ffd8a8") + xNsu(k, 230, 150, 20);
+        o += xNgr(170, "#fbfcff", "#e8e4f4") + xNpi(30, 172, 48) + `<g transform="rotate(8 270 176)">${xNpi(270, 176, 60, "#14a070")}${xNorn([[262, 150], [276, 136]], R)}</g>`;
+        o += xNfp([[40, 204], [58, 199], [76, 203], [94, 197], [112, 201], [130, 195]]);
+        o += xZ(k + "d", 158, 202, 1.4, "sourire", { r: -4, h: [[-14, -10], [18, -32]] });
+        o += `<text x="150" y="40" text-anchor="middle" font-size="12" fill="#fff" font-family="Fraunces,Georgia,serif" stroke="#7a5a8a" stroke-opacity=".4" stroke-width="3" paint-order="stroke">Bonne année, Zeni</text>`;
+        return o + `<g fill="#fff">${Array.from({ length: 10 }, () => `<circle class="prtw" style="animation-delay:-${(3 * R()).toFixed(1)}s" cx="${(300 * R()) | 0}" cy="${(50 + 100 * R()) | 0}" r="1.3"/>`).join("")}</g>`;
+      },
+      "Sa maison n’est pas un endroit. Sa maison, ce sont toutes les rencontres qu’il fera, chaque jour, sur son chemin.",
+    ],
+  ],
+});
 /* les textes des chapitres illustrés remplacent les anciens */
 Object.keys(XPG).forEach((n) => +n && (XSTORY[2 * n] = XPG[n].map((p) => p[1]).join(" ")));
 const xPages = (n, add) =>
@@ -98020,7 +98353,7 @@ function storyBook(e) {
         ],
     o = n.length,
     i = a.length + 1;
-  let r = a.length ? i : 0;
+  let r = e && null != e.r ? e.r : a.length ? i : 0;
   const l = e
       ? (t, a) => e.pg(t, a, `<span class="bkf">${a} / ${o - 1}</span>`)
       : (e, t) => {
@@ -98795,7 +99128,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1429 · gs681${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1431 · gs683${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -98804,7 +99137,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1429 · gs681 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1431 · gs683 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -123944,6 +124277,15 @@ body.calm .xsn,body.calm .xsc,body.calm .xtr,body.calm .xfg{animation:none}
 @keyframes xclk{to{transform:rotate(360deg)}}
 body.calm .xshv,body.calm .xclk{animation:none}
 @media (prefers-reduced-motion:reduce){.xshv,.xclk{animation:none}}
+.xbel,.xfw{transform-box:fill-box}
+.xbel{transform-origin:50% 0;animation:xbel 1.3s ease-in-out infinite alternate}
+@keyframes xbel{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.xfw{transform-origin:center;animation:xfw 2.8s ease-out infinite}
+@keyframes xfw{0%{transform:scale(.15);opacity:0}15%{opacity:1}100%{transform:scale(1.1);opacity:0}}
+body.calm .xbel,body.calm .xfw{animation:none}
+@media (prefers-reduced-motion:reduce){.xbel,.xfw{animation:none}}
+.xbv{margin:10px 0 14px;border-radius:14px;overflow:hidden;flex:none}
+.xbv svg{display:block;width:100%;height:auto}
 </style><style>body.arhall #app {
   overflow: visible;
 }

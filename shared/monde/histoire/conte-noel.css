@@ -17,3 +17,12 @@ body.calm .xsn,body.calm .xsc,body.calm .xtr,body.calm .xfg{animation:none}
 @keyframes xclk{to{transform:rotate(360deg)}}
 body.calm .xshv,body.calm .xclk{animation:none}
 @media (prefers-reduced-motion:reduce){.xshv,.xclk{animation:none}}
+.xbel,.xfw{transform-box:fill-box}
+.xbel{transform-origin:50% 0;animation:xbel 1.3s ease-in-out infinite alternate}
+@keyframes xbel{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.xfw{transform-origin:center;animation:xfw 2.8s ease-out infinite}
+@keyframes xfw{0%{transform:scale(.15);opacity:0}15%{opacity:1}100%{transform:scale(1.1);opacity:0}}
+body.calm .xbel,body.calm .xfw{animation:none}
+@media (prefers-reduced-motion:reduce){.xbel,.xfw{animation:none}}
+.xbv{margin:10px 0 14px;border-radius:14px;overflow:hidden;flex:none}
+.xbv svg{display:block;width:100%;height:auto}
