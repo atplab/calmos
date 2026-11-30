@@ -36,9 +36,9 @@ function dayScreen() {
     t && xFr)
   ) {
     const e = xFr;
-    ((xFr = 0), sOv(xFragH(e)));
+    ((xFr = 0), xChOpen(e));
   } else if (t && !st.get("stx:i", 0))
-    (st.set("stx:i", 1), sOv(`<small>Prologue</small><p class="sfq">${XPRO}</p>`, "Commencer"));
+    (st.set("stx:i", 1), xPro());
   else if (!t && sFrag) {
     const e = sFrag;
     ((sFrag = 0), sChap(e / 10));

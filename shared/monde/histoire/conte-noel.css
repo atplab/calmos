@@ -1,0 +1,19 @@
+/* Livre « Un noël pour Zeni » : neige qui tombe, parfums, larme, buée */
+.xsn,.xsc,.xtr,.xfg{transform-box:view-box}
+.xsn{animation:xsn 12s linear infinite}
+@keyframes xsn{from{transform:translate(0,-226px)}to{transform:translate(9px,0)}}
+.xsc{animation:xsc 4s ease-in-out infinite;opacity:.8}
+@keyframes xsc{0%,100%{transform:translate(0,0);opacity:.2}50%{transform:translate(3px,-6px);opacity:.9}}
+.xtr{animation:xtr 3.2s ease-in infinite}
+@keyframes xtr{0%,40%{transform:translate(0,0);opacity:1}100%{transform:translate(0,9px);opacity:0}}
+.xfg{transform-origin:176px 100px;animation:xfg 6s ease-in-out infinite alternate}
+@keyframes xfg{from{transform:scale(.7);opacity:.55}to{transform:scale(1.08);opacity:.95}}
+body.calm .xsn,body.calm .xsc,body.calm .xtr,body.calm .xfg{animation:none}
+@media (prefers-reduced-motion:reduce){.xsn,.xsc,.xtr,.xfg{animation:none}}
+.xshv,.xclk{transform-box:view-box}
+.xshv{animation:xshv .18s linear infinite alternate}
+@keyframes xshv{from{transform:translateX(-.6px)}to{transform:translateX(.6px)}}
+.xclk{animation:xclk 20s linear infinite}
+@keyframes xclk{to{transform:rotate(360deg)}}
+body.calm .xshv,body.calm .xclk{animation:none}
+@media (prefers-reduced-motion:reduce){.xshv,.xclk{animation:none}}

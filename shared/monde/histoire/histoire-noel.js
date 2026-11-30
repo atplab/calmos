@@ -95,7 +95,7 @@ function XTL() {
           ? [1, 2, "a", 3, 4, 5, 6, "b", 7, 8, 9, "c", 10, 11, 12, "d", 13, "e", 14, 15]
           : Array.from({ length: 15 }, (e, t) => t + 1);
   return L.map((e) =>
-    "number" == typeof e ? { t: XCH[e - 1], x: XSTORY[2 * e] } : { t: XNEW[e][0], x: XNEW[e][1] },
+    "number" == typeof e ? { t: XCH[e - 1], x: XSTORY[2 * e], n: e } : { t: XNEW[e][0], x: XNEW[e][1], n: e },
   );
 }
 function xmSnap() {
@@ -412,7 +412,7 @@ function xArrive(e) {
       [M3[2]]: "Le fond « Nuit de Noël » et le Poisson sapin de Noël sont débloqués pour l’aquarium.",
     }[e];
   t
-    ? sOv(xFragH(e) + `<p class="sfr-g">+${a} 🫧</p>` + (s ? `<p class="sfr-g">🎁 ${s}</p>` : ""))
+    ? xChOpen(e, `<p class="sfr-g">+${a} 🫧</p>` + (s ? `<p class="sfr-g">🎁 ${s}</p>` : ""))
     : ((mt = "m"), sMsg("+1 🫧 · étape " + e));
 }
 ((act.sstory = () => {
