@@ -165,3 +165,5 @@ body:has(.pg-planetes) .pntw {
   box-shadow: none;
   border-color: transparent;
 }
+.pg-planetes .bkh{margin-bottom:0}
+.pg-planetes .ttw{margin-top:0}

@@ -571,17 +571,17 @@ function pPlan(e) {
       (h || p.sc ? "" : ' style="justify-content:space-between"') +
       '><div class="pntg" id="plg"></div><div class="ttmid"' +
       (h || p.sc ? "" : ' style="display:none"') +
-      '><div class="ttbar"><i id="plbr"></i></div><div class="tts"><span id="plsc">0</span> pts</div></div>\n  <button class="bkpz" data-a="plPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>\n  <div class="ttw pntw" id="pntw"><canvas id="plcv" class="ttcv"></canvas><div class="ttpop" id="plpop"></div><div class="ttov" id="plov" hidden></div></div>',
+      '><div class="ttbar"><i id="plbr"></i></div><div class="tts"><span id="plsc">0</span> pts</div></div></div>\n  <div class="ttw pntw" id="pntw"><canvas id="plcv" class="ttcv"></canvas><div class="ttpop" id="plpop"></div><div class="ttov" id="plov" hidden></div></div>',
     1,
   );
   "function" == typeof plBg && plBg(a ? "orbite" : s ? "eau" : "");
   const z = $("#plcv"),
     V = z.getContext("2d"),
     j = $("#pntw"),
-    Z = () => {
+    Z = (x = 0) => {
       scrollTo(0, 0);
       const e = Math.min(j.parentElement.clientWidth || 340, 560) - 8,
-        t = Math.max(380, innerHeight - Math.round(j.getBoundingClientRect().top) - 20);
+        t = Math.max(220, innerHeight - Math.round(j.getBoundingClientRect().top) - 8 - x);
       U = Math.min(e / m, t / b);
       if (a || s) DD = 0;
       else {
@@ -594,6 +594,10 @@ function pPlan(e) {
         (z.style.width = m * U + "px"),
         (z.style.height = hh * U + "px"),
         (D = {}));
+      if (!x) {
+        const o = Math.ceil(j.getBoundingClientRect().bottom - innerHeight + 6);
+        o > 0 && Z(o);
+      }
     },
     PY = (q) => (null != q.ay ? q.ay : s ? 32 + q.o : 528 + DD - q.o),
     ORW = (ph) => {
