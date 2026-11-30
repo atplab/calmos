@@ -328,7 +328,7 @@
         : s.play
           ? "bot2 cmp"
           : "mid";
-      C.innerHTML = `<div class="tuz">${GUY()}</div><div class="tub"><b class="tun">ZENI</b><p>${s.t}</p><div class="tur"><button class="tus" data-tu="skip">Passer la visite</button>${s.click || (s.until && !s.play) ? "" : `<button class="tup${s.play ? " alt" : ""}" data-tu="${s.play ? "hide" : "next"}">${s.end ? "Terminer" : s.play ? "Compris" : "Suivant"}</button>`}</div></div>`;
+      C.innerHTML = `<div class="tuz">${GUY()}</div><div class="tub"><b class="tun">ZENI</b><p>${s.t}</p><div class="tur"><button class="tus" data-tu="skip">Passer la visite</button>${s.click || (s.until && !s.play) ? "" : `<button class="tup${s.play ? " alt" : ""}" data-tu="${s.play ? "hide" : "next"}">${s.btn || (s.end ? "Terminer" : s.play ? "Compris" : "Suivant")}</button>`}</div></div>`;
       document.body.appendChild(C);
     }
     if (dim) {
