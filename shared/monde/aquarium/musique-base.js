@@ -458,3 +458,14 @@ var aqMu = {
       void 0 !== AC && AC && void 0 !== music && music && apply());
   },
 };
+/* retour dans l'app : repartir proprement (pas de notes en retard jouées d'un coup, volume remis net) */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !aqMu.L || !AC) return;
+  try {
+    aqMu.t = 0;
+    const g = aqMu.L.out.gain;
+    g.cancelScheduledValues(AC.currentTime);
+    g.setValueAtTime(0, AC.currentTime);
+    g.setTargetAtTime(prefs().music && aqMu.on ? 0.9 : 0, AC.currentTime + 0.05, 0.6);
+  } catch (e) {}
+});
