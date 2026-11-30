@@ -99,12 +99,12 @@ function aqStainInit(wrap) {
   }
   AQST.n0 = Math.max(1, aqStainLeft());
   const pos = (e) => {
-      const b = wrap.getBoundingClientRect();
+      const b = AQST.rb || wrap.getBoundingClientRect();
       return [((e.clientX - b.left) * cw) / b.width, ((e.clientY - b.top) * ch) / b.height];
     },
     wipe = (e) => {
       const [px, py] = pos(e),
-        b = wrap.getBoundingClientRect();
+        b = AQST.rb || wrap.getBoundingClientRect();
       ((sp.style.left = e.clientX - b.left + "px"), (sp.style.top = e.clientY - b.top + "px"), sp.classList.add("go"));
       x.globalCompositeOperation = "destination-out";
       x.lineCap = x.lineJoin = "round";
@@ -116,7 +116,7 @@ function aqStainInit(wrap) {
       x.stroke();
       ((AQST.lx = px), (AQST.ly = py));
       const t = performance.now();
-      if (t - AQST.last > 110) {
+      if (t - AQST.last > 300) {
         AQST.last = t;
         aqStainCheck();
       }
@@ -124,6 +124,7 @@ function aqStainInit(wrap) {
   (wrap.addEventListener("pointerdown", (e) => {
     if (AQST.done) return;
     AQST.down = true;
+    AQST.rb = wrap.getBoundingClientRect();
     try {
       wrap.setPointerCapture(e.pointerId);
     } catch (_) {}

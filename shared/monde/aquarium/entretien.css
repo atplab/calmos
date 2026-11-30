@@ -343,9 +343,6 @@ body:has(.tank.ed) .aqflt {
   line-height: 56px;
   text-align: center;
   pointer-events: none;
-  transition:
-    left 0.14s ease-out,
-    top 0.14s ease-out;
   filter: drop-shadow(0 4px 6px rgba(0, 20, 40, 0.4));
 }
 .aqsp.go {

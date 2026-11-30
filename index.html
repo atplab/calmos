@@ -30937,9 +30937,6 @@ body:has(.tank.ed) .aqflt {
   line-height: 56px;
   text-align: center;
   pointer-events: none;
-  transition:
-    left 0.14s ease-out,
-    top 0.14s ease-out;
   filter: drop-shadow(0 4px 6px rgba(0, 20, 40, 0.4));
 }
 .aqsp.go {
@@ -99148,7 +99145,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1436 · gs688${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1441 · gs693${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99157,7 +99154,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1436 · gs688 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1441 · gs693 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -104549,12 +104546,12 @@ function aqStainInit(wrap) {
   }
   AQST.n0 = Math.max(1, aqStainLeft());
   const pos = (e) => {
-      const b = wrap.getBoundingClientRect();
+      const b = AQST.rb || wrap.getBoundingClientRect();
       return [((e.clientX - b.left) * cw) / b.width, ((e.clientY - b.top) * ch) / b.height];
     },
     wipe = (e) => {
       const [px, py] = pos(e),
-        b = wrap.getBoundingClientRect();
+        b = AQST.rb || wrap.getBoundingClientRect();
       ((sp.style.left = e.clientX - b.left + "px"), (sp.style.top = e.clientY - b.top + "px"), sp.classList.add("go"));
       x.globalCompositeOperation = "destination-out";
       x.lineCap = x.lineJoin = "round";
@@ -104566,7 +104563,7 @@ function aqStainInit(wrap) {
       x.stroke();
       ((AQST.lx = px), (AQST.ly = py));
       const t = performance.now();
-      if (t - AQST.last > 110) {
+      if (t - AQST.last > 300) {
         AQST.last = t;
         aqStainCheck();
       }
@@ -104574,6 +104571,7 @@ function aqStainInit(wrap) {
   (wrap.addEventListener("pointerdown", (e) => {
     if (AQST.done) return;
     AQST.down = true;
+    AQST.rb = wrap.getBoundingClientRect();
     try {
       wrap.setPointerCapture(e.pointerId);
     } catch (_) {}
@@ -112526,7 +112524,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     };
   window.AQMD = md;
   const AKF = (x) => (x === "b" ? "aq2" : x === "c" ? "aq3" : "aq"),
-    AK = () => ($(".aqfs") ? AKF(md()) : "aq");
+    AK = () => ($(".aqfs") || window.__aqin ? AKF(md()) : "aq");
   window.AQG2 = md() === "g2";
   {
     const _rd = aqRead,
@@ -112837,7 +112835,13 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
   const _as = aquaScreen;
   aquaScreen = function () {
     window.AQG2 = md() === "g2";
-    const r = _as.apply(this, arguments);
+    window.__aqin = 1;
+    let r;
+    try {
+      r = _as.apply(this, arguments);
+    } finally {
+      window.__aqin = 0;
+    }
     try {
       ui();
     } catch (x) {}
@@ -157660,6 +157664,7 @@ body:not(#zz) .ccgh.on {
 /* lumière du leurre du poisson-lanterne : éclaire un peu autour de lui */
 .tank .fx[data-id="lanterne"] .fi {
   position: relative;
+  z-index: 0;
 }
 .tank .fx[data-id="lanterne"] .fi::before {
   content: "";
@@ -157673,6 +157678,7 @@ body:not(#zz) .ccgh.on {
   background: radial-gradient(circle, rgba(200, 255, 240, 0.5) 0, rgba(127, 240, 216, 0.22) 22%, rgba(127, 240, 216, 0.07) 45%, transparent 68%);
   mix-blend-mode: screen;
   pointer-events: none;
+  z-index: -1;
   animation: aqLure 2.6s ease-in-out infinite;
 }
 .tank .fx[data-id="lanterne"].tap .fi::before {
@@ -157733,7 +157739,7 @@ body:not(#zz) .ccgh.on {
       }
       const body =
         "M77 26C76 18 65 13.4 51 13.4C39 13.4 30 18 24 22.4L24 30C30 34 39 38.6 51 38.6C65 38.6 76 34 77 26Z";
-      return `<defs><linearGradient id="PdB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1648"/><stop offset=".5" stop-color="#1b3ea6"/><stop offset="1" stop-color="#2f62c8"/></linearGradient><linearGradient id="PdF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9cff"/><stop offset="1" stop-color="#12307e"/></linearGradient><linearGradient id="PdP" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#3f7fe0" stop-opacity=".8"/></linearGradient><clipPath id="PdK"><path d="${body}"/></clipPath></defs><g class="zvW tRoll"><g class="zvTail" style="animation-duration:1.1s;transform-origin:100% 50%"><path d="M26 21.5C19 13 8 13 5 19.5C3 24 3 28.5 5 33C8 39.5 19 39.5 26 31Z" fill="url(#PdF)" stroke="#071036" stroke-width=".6"/><g fill="#9fe2ff" opacity=".9">${fs[2]}</g></g><g class="zvRip" style="animation-duration:2s;transform-origin:50% 100%"><path d="M29 17C31 8 43 4.4 55 5.6C62 6.2 67 9.4 68 14.6C60 13.2 48 12.6 40 14.4C35 15.4 31 16.4 29 17Z" fill="url(#PdF)"/><g fill="#9fe2ff" opacity=".85">${fs[0]}</g><path d="M29 17C31 8 43 4.4 55 5.6C62 6.2 67 9.4 68 14.6" fill="none" stroke="#7fd0ff" stroke-width=".5" opacity=".7"/></g><g class="zvRip" style="animation-duration:2s;animation-delay:.5s;transform-origin:50% 0"><path d="M33 36C35 43.5 45 46 56 43C58.6 42.2 60 40.6 60.5 38.6C52 38.4 42 37.8 33 36Z" fill="url(#PdF)"/><g fill="#9fe2ff" opacity=".85">${fs[1]}</g></g><path d="${body}" fill="url(#PdB)"/><g clip-path="url(#PdK)"><g fill="#8fdcff" opacity=".88">${sp}</g><path d="M24 33C40 40 62 39 77 30V44H24Z" fill="#06103a" opacity=".25"/></g><path d="M66 16.6Q61.6 25 66 33" stroke="#061038" stroke-width=".9" fill="none" opacity=".7" class="zvGill"/><path d="M59 37C57.6 42 54.6 45.6 51.4 46.8C53 42.6 55 39.6 56.4 36.6Z" fill="url(#PdF)"/><path class="zvPec" style="animation-duration:.6s;transform-origin:90% 20%" d="M62 27.4C56.6 28.2 52.4 31.4 52 35.2C56.4 34.4 59.8 31.8 62.4 29Z" fill="url(#PdP)" opacity=".95"/>${eye(69.4, 21.6, 2.7, "#3fa9ff")}<path class="zvM" d="M76.6 26.4q-1.7.9-3.3.1" stroke="#020824" stroke-width=".8" fill="none" stroke-linecap="round"/><g class="zvMo"><ellipse cx="75.6" cy="26.8" rx="1.5" ry="2" fill="#0a0a1e"/></g><ellipse class="zvSheen" cx="50" cy="17" rx="10" ry="1.8" fill="#bfe8ff" opacity=".5" transform="rotate(-4 50 17)"/></g>`;
+      return `<defs><linearGradient id="PdB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1648"/><stop offset=".5" stop-color="#1b3ea6"/><stop offset="1" stop-color="#2f62c8"/></linearGradient><linearGradient id="PdF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9cff"/><stop offset="1" stop-color="#12307e"/></linearGradient><linearGradient id="PdP" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#3f7fe0" stop-opacity=".8"/></linearGradient><clipPath id="PdK"><path d="${body}"/></clipPath></defs><g class="zvW tRoll"><g class="zvTail" style="animation-duration:1.1s;transform-origin:100% 50%"><path d="M26 21.5C19 13 8 13 5 19.5C3 24 3 28.5 5 33C8 39.5 19 39.5 26 31Z" fill="url(#PdF)" stroke="#071036" stroke-width=".6"/><g fill="#9fe2ff" opacity=".9">${fs[2]}</g></g><g class="zvRip" style="animation-duration:2s;transform-origin:50% 100%"><path d="M29 17C31 8 43 4.4 55 5.6C62 6.2 67 9.4 68 14.6C60 19 48 19.4 40 19.6C35 19.2 31 18.4 29 17Z" fill="url(#PdF)"/><g fill="#9fe2ff" opacity=".85">${fs[0]}</g><path d="M29 17C31 8 43 4.4 55 5.6C62 6.2 67 9.4 68 14.6" fill="none" stroke="#7fd0ff" stroke-width=".5" opacity=".7"/></g><g class="zvRip" style="animation-duration:2s;animation-delay:.5s;transform-origin:50% 0"><path d="M33 36C35 43.5 45 46 56 43C58.6 42.2 60 40.6 60.5 38.6C52 33.6 42 33.2 33 36Z" fill="url(#PdF)"/><g fill="#9fe2ff" opacity=".85">${fs[1]}</g></g><path d="${body}" fill="url(#PdB)"/><g clip-path="url(#PdK)"><g fill="#8fdcff" opacity=".88">${sp}</g><path d="M24 33C40 40 62 39 77 30V44H24Z" fill="#06103a" opacity=".25"/></g><path d="M66 16.6Q61.6 25 66 33" stroke="#061038" stroke-width=".9" fill="none" opacity=".7" class="zvGill"/><path d="M59 37C57.6 42 54.6 45.6 51.4 46.8C53 42.6 55 39.6 56.4 36.6Z" fill="url(#PdF)"/><path class="zvPec" style="animation-duration:.6s;transform-origin:90% 20%" d="M62 27.4C56.6 28.2 52.4 31.4 52 35.2C56.4 34.4 59.8 31.8 62.4 29Z" fill="url(#PdP)" opacity=".95"/>${eye(69.4, 21.6, 2.7, "#3fa9ff")}<path class="zvM" d="M76.6 26.4q-1.7.9-3.3.1" stroke="#020824" stroke-width=".8" fill="none" stroke-linecap="round"/><g class="zvMo"><ellipse cx="75.6" cy="26.8" rx="1.5" ry="2" fill="#0a0a1e"/></g><ellipse class="zvSheen" cx="50" cy="17" rx="10" ry="1.8" fill="#bfe8ff" opacity=".5" transform="rotate(-4 50 17)"/></g>`;
     },
     /* Mandarin : bleu électrique zébré de vagues orange, grosse tête, grandes nageoires pectorales qui battent vite */
     zv_mandarin: () => {
@@ -158942,6 +158948,16 @@ body:not(#zz) .ccgh.on {
       { duration: now ? 1900 : 3400, easing: "ease-in-out", fill: "forwards", composite: "add" },
     );
     CV = { fx, fy, c, A, an, tw, dx, dy, fz, tm: 0 };
+    A.oncancel = () => {
+      if (!CV || CV.fx !== fx || fx.classList.contains("aqhd")) return;
+      (clearTimeout(CV.tm), (CV = null), (fx._hd = 0));
+      tw && fr && fr.classList.toggle("x");
+      an.forEach((a) => {
+        try {
+          a.play();
+        } catch (x) {}
+      });
+    };
     A.onfinish = () => {
       if (!CV || CV.fx !== fx) return;
       (fx.classList.add("aqhd"),

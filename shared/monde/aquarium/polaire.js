@@ -1089,6 +1089,16 @@
       { duration: now ? 1900 : 3400, easing: "ease-in-out", fill: "forwards", composite: "add" },
     );
     CV = { fx, fy, c, A, an, tw, dx, dy, fz, tm: 0 };
+    A.oncancel = () => {
+      if (!CV || CV.fx !== fx || fx.classList.contains("aqhd")) return;
+      (clearTimeout(CV.tm), (CV = null), (fx._hd = 0));
+      tw && fr && fr.classList.toggle("x");
+      an.forEach((a) => {
+        try {
+          a.play();
+        } catch (x) {}
+      });
+    };
     A.onfinish = () => {
       if (!CV || CV.fx !== fx) return;
       (fx.classList.add("aqhd"),

@@ -12,7 +12,7 @@
     };
   window.AQMD = md;
   const AKF = (x) => (x === "b" ? "aq2" : x === "c" ? "aq3" : "aq"),
-    AK = () => ($(".aqfs") ? AKF(md()) : "aq");
+    AK = () => ($(".aqfs") || window.__aqin ? AKF(md()) : "aq");
   window.AQG2 = md() === "g2";
   {
     const _rd = aqRead,
@@ -323,7 +323,13 @@
   const _as = aquaScreen;
   aquaScreen = function () {
     window.AQG2 = md() === "g2";
-    const r = _as.apply(this, arguments);
+    window.__aqin = 1;
+    let r;
+    try {
+      r = _as.apply(this, arguments);
+    } finally {
+      window.__aqin = 0;
+    }
     try {
       ui();
     } catch (x) {}
