@@ -254,11 +254,11 @@
   /* ---------- enregistrement ---------- */
   DECO_G.some((g) => g[0] === "atl") || DECO_G.splice(1, 0, ["atl", "Atlantide"]);
   DECO.push(
-    { id: "arche", g: "atl", n: "Arche de pierre", p: 200, x: 34, w: 26, ar: 1.111, vb: "0 0 100 90", svg: arche },
-    { id: "lucioles", g: "atl", k: "float", n: "Lucioles de mer", p: 120, x: 62, w: 20, b: 46, svg: lucioles },
-    { id: "statue", g: "atl", n: "Statue d’Atlantide", p: 260, x: 6, w: 16, ar: 0.625, vb: "0 0 100 160", svg: statue },
-    { id: "epave", g: "atl", n: "Épave aux coraux", p: 300, x: 52, w: 32, ar: 1.333, vb: "0 0 120 90", svg: epave },
-    { id: "ruines", g: "atl", n: "Colonnes et arche engloutie", p: 240, x: 62, w: 34, ar: 1.556, vb: "0 0 140 90", svg: ruines },
+    { id: "arche", g: "atl", n: "Arche de pierre", p: 400, x: 34, w: 26, ar: 1.111, vb: "0 0 100 90", svg: arche },
+    { id: "lucioles", g: "atl", k: "float", n: "Lucioles de mer", p: 240, x: 62, w: 20, b: 46, svg: lucioles },
+    { id: "statue", g: "atl", n: "Statue d’Atlantide", p: 520, x: 6, w: 16, ar: 0.625, vb: "0 0 100 160", svg: statue },
+    { id: "epave", g: "atl", n: "Épave aux coraux", p: 600, x: 52, w: 32, ar: 1.333, vb: "0 0 120 90", svg: epave },
+    { id: "ruines", g: "atl", n: "Colonnes et arche engloutie", p: 480, x: 62, w: 34, ar: 1.556, vb: "0 0 140 90", svg: ruines },
   );
 
   /* ---------- poissons qui traversent l'arche ---------- */
