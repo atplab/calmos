@@ -217,3 +217,26 @@ function aqPanel() {
       }));
   }
 }
+/* économie de batterie : les lueurs animées par `filter` (drop-shadow, hue-rotate, blur…) forcent un repeint à chaque image ; on les fige dans le bassin */
+{
+  let q = 0;
+  const frz = () => {
+    q = 0;
+    const t = document.querySelector("#tank");
+    if (!t || document.hidden) return;
+    try {
+      t.getAnimations({ subtree: !0 }).forEach((a) => {
+        if (a.__fz || a.playState !== "running" || !a.effect) return;
+        const c = a.effect.getComputedTiming && a.effect.getComputedTiming();
+        if (!c || c.iterations !== Infinity) return;
+        if (a.effect.getKeyframes().some((k) => k.filter && "none" !== k.filter)) {
+          a.__fz = 1;
+          a.pause();
+        }
+      });
+    } catch (e) {}
+  };
+  new MutationObserver(() => {
+    q || (q = setTimeout(frz, 800));
+  }).observe(document.body, { childList: !0, subtree: !0 });
+}
