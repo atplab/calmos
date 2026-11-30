@@ -12,22 +12,44 @@ const aqFmt = (e) => {
 let aqTab = "fish";
 let aqEd = !1;
 let AQR = 4 / 3;
-const dH = (e) => (e.w * AQR) / (e.ar || 1);
+/* copies d'un décor racheté dans le même aquarium : e.dc[id] = nombre de copies, leur état dans e.p[id + "#k"] */
+const aqDup = (t) => !!(t.p > 0 && !t.pk && !t.ch && !t.fix && !t.lk && !t.ad && !t.gl && !t.sl && !t.xx && !t.ev);
+const aqDecN = (e) => Object.values(e.d || {}).filter((v) => 1 === v).length + Object.values(e.dc || {}).reduce((a, n) => a + n, 0);
+const dget = (id) => {
+  const [b, k] = String(id).split("#"),
+    d = DECO.find((x) => x.id === b);
+  return d && k ? { ...d, id: String(id), base: b, cp: +k, x: d.x + 4 * k } : d;
+};
+const aqDecList = (e) => {
+  const l = DECO.filter((t) => e.d[t.id]);
+  DECO.forEach((t) => {
+    for (let k = 1; k <= ((e.dc && e.dc[t.id]) || 0); k++) l.push(dget(t.id + "#" + k));
+  });
+  return l;
+};
+const dH = (e, z) => (e.w * (z || 1) * AQR) / (e.ar || 1);
 function dpos(e, t) {
   const a = t.p && t.p[e.id],
     o =
       a && "number" == typeof a.x && "number" == typeof a.b
         ? { x: a.x, b: a.b }
-        : { x: e.x, b: "ceil" === e.k ? 100 - dH(e) : void 0 === e.b ? 7 : e.b };
-  return ((o.x = Math.max(0, Math.min(100 - e.w, o.x))), o);
+        : { x: e.x, b: "ceil" === e.k ? 100 - dH(e) : void 0 === e.b ? 7 : e.b },
+    z = a && a.z > 0 ? a.z : 1;
+  /* un décor peut sortir du cadre : il reste au moins un quart visible */
+  return ((o.z = z), (o.r = (a && +a.r) || 0), (o.x = Math.max(-0.75 * e.w * z, Math.min(100 - 0.25 * e.w * z, o.x))), o);
 }
-function dcl(e, t, a) {
-  const s = 100 - dH(e);
-  return { x: Math.max(0, Math.min(100 - e.w, t)), b: "ceil" === e.k ? s : Math.max(0, Math.min(s, a)) };
+function dcl(e, t, a, z) {
+  const s = 100 - dH(e, z);
+  const w = e.w * (z || 1),
+    h = dH(e, z);
+  return {
+    x: Math.max(-0.75 * w, Math.min(100 - 0.25 * w, t)),
+    b: "ceil" === e.k ? s : Math.max(-0.75 * h, Math.min(100 - 0.25 * h, a)),
+  };
 }
 const aqSig = (e) => {
   try {
-    return JSON.stringify([aqOn(e).map((e) => e.id), e.d, e.p, e.w, Object.keys(e.pl || {}), aqNames(e)]);
+    return JSON.stringify([aqOn(e).map((e) => e.id), e.d, e.dc, e.p, e.w, Object.keys(e.pl || {}), aqNames(e)]);
   } catch (t) {
     return "";
   }
@@ -67,13 +89,12 @@ function tankHTML(e) {
     .map(([e, t], a) => `<i style="left:${e}%;top:${t}%;--dl:${0.7 * -a}s"></i>`)
     .join(
       "",
-    )}</div></div><div class="sand"></div>${aqPlHTML(e, a)}<div class="bubs">${[9, 24, 43, 62, 78, 91].map((e, t) => `<i style="left:${e}%;--dl:${1.9 * -t}s;--du:${7 + (t % 3) * 2}s"></i>`).join("")}</div>${DECO.filter(
-    (t) => e.d[t.id],
-  )
+    )}</div></div><div class="sand"></div>${aqPlHTML(e, a)}<div class="bubs">${[9, 24, 43, 62, 78, 91].map((e, t) => `<i style="left:${e}%;--dl:${1.9 * -t}s;--du:${7 + (t % 3) * 2}s"></i>`).join("")}</div>${aqDecList(e)
+    .sort((a, b) => ((e.p[a.id] || {}).t || 0) - ((e.p[b.id] || {}).t || 0))
     .map((t) => {
       const a = dpos(t, e),
         s = aqEd && !t.fix;
-      return `<svg class="dc ${t.k || ""}${s ? " mv" : ""}" data-id="${t.id}"${aqEd ? "" : ` data-a="aqdc" data-v="${t.id}"`} viewBox="${t.vb || "0 0 100 100"}" style="left:${a.x}%;width:${t.w}%;bottom:${a.b}%;aspect-ratio:${t.ar || 1};${"float" === t.k ? "animation-delay:" + (-hs(t.id) % 7) + "s" : ""}" role="img" aria-label="${t.n}"${s ? ' tabindex="0"' : ""}><rect width="100%" height="100%" fill="transparent"/>${t.svg}</svg>${aqGlowEl(t, a)}`;
+      return `<svg class="dc ${t.k || ""}${s ? " mv" : ""}" data-id="${t.id}"${aqEd ? "" : ` data-a="aqdc" data-v="${t.id}"`} viewBox="${t.vb || "0 0 100 100"}" style="left:${a.x}%;width:${t.w * a.z}%;bottom:${a.b}%;aspect-ratio:${t.ar || 1};${a.r ? "rotate:" + a.r + "deg;" : ""}${"float" === t.k ? "animation-delay:" + (-hs(t.id) % 7) + "s" : ""}" role="img" aria-label="${t.n}"${s ? ' tabindex="0"' : ""}><rect width="100%" height="100%" fill="transparent"/>${t.svg}</svg>${aqGlowEl(t, a)}`;
     })
     .join("")}${aqOn(e)
     .map((t, a) => {
@@ -103,8 +124,10 @@ function aqPanel0() {
     } else if ("care" === aqTab) ((t.innerHTML = aqCareHTML()), aqCare(e));
     else {
       const a = (t) => {
-        const a = void 0 !== e.d[t.id];
-        return `<div class="ai ${a ? "" : "lock"}"><div class="ap sq"><svg viewBox="${t.vb || "0 0 100 100"}" aria-hidden="true">${t.svg}</svg></div><div class="atx"><b>${t.n}</b><small>${a ? (e.d[t.id] ? "Dans l’aquarium" : "Rangé") : "À débloquer"} · +${frN(t.p / 10)} % de bulles</small></div>${a ? `<button class="sb" data-a="aqdt" data-v="${t.id}">${e.d[t.id] ? "Ranger" : "Remettre"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="d:${t.id}">Acheter · ${t.p} 🫧</button>`}</div>`;
+        const a = void 0 !== e.d[t.id],
+          c = (e.dc && e.dc[t.id]) || 0,
+          dup = a && aqDup(t);
+        return `<div class="ai ${a ? "" : "lock"}"><div class="ap sq"><svg viewBox="${t.vb || "0 0 100 100"}" aria-hidden="true">${t.svg}</svg></div><div class="atx"><b>${t.n}</b><small>${a ? (e.d[t.id] ? "Dans l’aquarium" : "Rangé") + (c ? " · ×" + (c + 1) : "") : "À débloquer"} · +${frN(t.p / 10)} % de bulles</small></div>${a && !dup ? `<button class="sb" data-a="aqdt" data-v="${t.id}">${e.d[t.id] ? "Ranger" : "Remettre"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="d:${t.id}">${a ? "Racheter" : "Acheter"} · ${t.p} 🫧</button>`}</div>`;
       };
       t.innerHTML =
         `<p class="aqc">Les poissons sont plus heureux avec des décorations !</p><div class="aqf aqed"><div><b>${aqEd ? "Mode placement" : "Placer les décors"}</b><small>${aqEd ? "Glisse un décor dans l’aquarium, puis appuie sur Terminer." : "Déplace tes décors où tu veux."}</small></div><button class="btn" data-a="aqed">${aqEd ? "Terminer" : "Déplacer"}</button></div>${aqEd && Object.keys(e.p).length ? '<button class="lnk" data-a="aqpr">Remettre les décors à leur place</button>' : ""}` +
@@ -266,7 +289,7 @@ function aquaScreen() {
     (aqBusy = 0),
     (aqTab = "fish"),
     (AQR = innerWidth / innerHeight),
-    (app.innerHTML = `<div class="aqfs"><header class="top aqhd"><h1 class="aqh1">Aquarium</h1><div class="chip">🫧 ${FLX()}</div></header>${tankHTML(aqRead())}<div class="aqst"><b id="aqs"></b><small id="aqn"></small></div><p class="m" id="m-aq" role="status" aria-live="polite"></p><button class="aqrb aqinv" data-a="aqinv"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v9l-8 4-8-4V8Z"/><path d="M4 8l8 4 8-4M12 12v9"/></svg></span><b>Inventaire</b></button><div class="aqbar"><button class="aqrb" data-a="aqshop"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><b>Boutique</b></button><button class="aqfeedb" id="aqb" data-a="aqfeed"></button><button class="aqrb" data-a="aqfilt"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 4.6 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.4 6-11Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg><i class="aqm-pt" id="aqm-pt" hidden></i></span><b>Entretien</b></button></div><button class="btn aqedb" data-a="aqed">Terminer le placement</button><div class="aqbd" id="aqbd" data-a="aqclose"></div><section class="aqsh glass" id="aqsh" data-tab="${aqTab}" aria-label="Boutique et entretien"><div class="aqsht"><div class="seg"><button class="${"fish" === aqTab ? "on" : ""}" data-a="aqtab" data-v="fish">Poissons</button><button class="${"deco" === aqTab ? "on" : ""}" data-a="aqtab" data-v="deco">Décors</button><button class="${"pack" === aqTab ? "on" : ""}" data-a="aqtab" data-v="pack">Packs</button><button class="${"plant" === aqTab ? "on" : ""}" data-a="aqtab" data-v="plant">Plantes</button></div><h2 class="aqtc">Entretien</h2><button class="aqx" data-a="aqclose" aria-label="Fermer">×</button></div><div id="aql"></div></section></div>`),
+    (app.innerHTML = `<div class="aqfs"><header class="top aqhd"><h1 class="aqh1">Aquarium</h1><div class="chip">🫧 ${FLX()}</div></header>${tankHTML(aqRead())}<div class="aqst"><b id="aqs"></b><small id="aqn"></small></div><p class="m" id="m-aq" role="status" aria-live="polite"></p><button class="aqrb aqinv" data-a="aqinv"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v9l-8 4-8-4V8Z"/><path d="M4 8l8 4 8-4M12 12v9"/></svg></span><b>Inventaire</b></button><div class="aqbar"><button class="aqrb" data-a="aqshop"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><b>Boutique</b></button><button class="aqfeedb" id="aqb" data-a="aqfeed"></button><button class="aqrb" data-a="aqfilt"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 4.6 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.4 6-11Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg><i class="aqm-pt" id="aqm-pt" hidden></i></span><b>Entretien</b></button></div><button class="btn aqedb" data-a="aqed">Terminer le<br>placement</button><div class="aqbd" id="aqbd" data-a="aqclose"></div><section class="aqsh glass" id="aqsh" data-tab="${aqTab}" aria-label="Boutique et entretien"><div class="aqsht"><div class="seg"><button class="${"fish" === aqTab ? "on" : ""}" data-a="aqtab" data-v="fish">Poissons</button><button class="${"deco" === aqTab ? "on" : ""}" data-a="aqtab" data-v="deco">Décors</button><button class="${"pack" === aqTab ? "on" : ""}" data-a="aqtab" data-v="pack">Packs</button><button class="${"plant" === aqTab ? "on" : ""}" data-a="aqtab" data-v="plant">Plantes</button></div><h2 class="aqtc">Entretien</h2><button class="aqx" data-a="aqclose" aria-label="Fermer">×</button></div><div id="aql"></div></section></div>`),
     aqPanel(),
     aqStatus(),
     aqStainSync(),

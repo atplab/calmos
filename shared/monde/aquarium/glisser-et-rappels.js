@@ -1,24 +1,25 @@
 let DR = null;
 (document.addEventListener("pointerdown", (e) => {
   const t = e.target.closest && e.target.closest(".tank.ed .dc.mv");
-  if (!t) return;
+  if (!t || DR) return;
   const a = t.closest(".tank").getBoundingClientRect(),
     s = t.getBoundingClientRect();
-  DR = { d: t, r: a, id: t.dataset.id, gx: e.clientX - s.left, gy: s.bottom - e.clientY };
+  DR = { ...((p) => ({ z: p.z, rt: p.r }))(dpos(dget(t.dataset.id), aqRead())), d: t, r: a, id: t.dataset.id, gx: e.clientX - s.left, gy: s.bottom - e.clientY };
   try {
     t.setPointerCapture(e.pointerId);
   } catch (e) {}
   (t.classList.add("drag"), e.preventDefault());
 }),
   document.addEventListener("pointermove", (e) => {
-    if (!DR) return;
-    const t = DECO.find((e) => e.id === DR.id),
+    if (!DR || window.__aqPinch) return;
+    const t = dget(DR.id),
       a = dcl(
         t,
         ((e.clientX - DR.gx - DR.r.left) / DR.r.width) * 100,
         ((DR.r.bottom - e.clientY - DR.gy - (parseFloat(getComputedStyle(DR.d).marginBottom) || 0)) /
           DR.r.height) *
           100,
+        DR.z,
       );
     ((DR.x = a.x), (DR.b = a.b), (DR.d.style.left = a.x + "%"), (DR.d.style.bottom = a.b + "%"));
   }));
@@ -27,7 +28,7 @@ const drEnd = () => {
   const e = DR;
   if (((DR = null), e.d.classList.remove("drag"), void 0 === e.x)) return;
   const t = aqRead();
-  ((t.p[e.id] = { x: +e.x.toFixed(2), b: +e.b.toFixed(2), t: Date.now() }), aqSave(t), aqPanel());
+  ((t.p[e.id] = { x: +e.x.toFixed(2), b: +e.b.toFixed(2), t: Date.now(), z: e.z, r: e.rt }), aqSave(t), aqPanel());
 };
 function aqRemT() {
   const e = aqRead();
@@ -59,10 +60,10 @@ function aqRemSync() {
     if (!t || !a) return;
     e.preventDefault();
     const s = aqRead(),
-      n = DECO.find((e) => e.id === t.dataset.id),
+      n = dget(t.dataset.id),
       o = dpos(n, s),
-      i = dcl(n, o.x + a[0], o.b + a[1]);
-    ((s.p[n.id] = { x: +i.x.toFixed(2), b: +i.b.toFixed(2), t: Date.now() }),
+      i = dcl(n, o.x + a[0], o.b + a[1], o.z);
+    ((s.p[n.id] = { x: +i.x.toFixed(2), b: +i.b.toFixed(2), t: Date.now(), z: o.z, r: o.r }),
       aqSave(s),
       aqPanel(),
       (t.style.left = i.x + "%"),

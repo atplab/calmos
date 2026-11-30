@@ -95,7 +95,12 @@ function aqRnd(e, t) {
 }
 const aqOn = (e) => FISH.filter((t) => e.f[t.id] && e.f[t.id].on);
 const aqHg = (e, t = Date.now()) => (aqMt(e, t).late ? [] : aqOn(e).filter((a) => t - e.f[a.id].t >= HR));
-const aqM = (e) => 1e3 + DECO.reduce((t, a) => t + (e.d && 1 === e.d[a.id] ? a.pb || a.p : 0), 0);
+const aqM = (e) =>
+  1e3 +
+  DECO.reduce(
+    (t, a) => t + (e.d && 1 === e.d[a.id] ? a.pb || a.p : 0) + ((e.dc && e.dc[a.id]) || 0) * (a.pb || a.p),
+    0,
+  );
 const aqGain = (e, t) => {
   let a = Math.min(999, Math.max(0, +e.r || 0));
   const s = aqM(e) * (aqMt(e).slow ? 0.5 : 1);

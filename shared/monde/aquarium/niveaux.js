@@ -18,10 +18,10 @@ function aqSpent(e) {
     a = 0;
   return (
     FISH.forEach((a) => {
-      e && e.f && e.f[a.id] && (t += +a.p || 0);
+      e && e.f && e.f[a.id] && !(e.vf && e.vf[a.id]) && (t += +a.p || 0);
     }),
     DECO.forEach((t) => {
-      e && e.d && void 0 !== e.d[t.id] && (a += +t.p || 0);
+      e && e.d && void 0 !== e.d[t.id] && !(e.vd && e.vd[t.id]) && (a += +t.p || 0);
     }),
     { f: t, d: a }
   );

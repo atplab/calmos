@@ -43,7 +43,7 @@ function aqAdopt(e, t) {
   if (!spend(a.p)) return void aqNameClose();
   const n = "gardien" === e && !(s.f.hockey && s.f.hockey.on),
     o = aqOn(s).length < MAXF && !n ? 1 : 0;
-  ((s.f[e] = { t: Date.now() - HR, on: o, n: t }), aqSave(s), aqNameClose(), aquaRefresh());
+  ((s.f[e] = { t: Date.now() - HR, on: o, n: t }), aqSave(s), aqNameClose(), aqShut(), aquaRefresh());
   const i = o
     ? "✦ " + t + " rejoint l’aquarium."
     : n
@@ -120,7 +120,7 @@ function aqAdopt(e, t) {
     aqpr: () => {
       const e = aqRead();
       (Object.keys(e.p).forEach((t) => {
-        const a = DECO.find((e) => e.id === t);
+        const a = dget(t);
         if (a) {
           const s = dpos(a, { p: {} });
           e.p[t] = { x: s.x, b: s.b, t: Date.now() };

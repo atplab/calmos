@@ -49,15 +49,15 @@
       const e = st.get(k, null);
       return e && e[K]
         ? K === "f"
-          ? FISH.reduce((a, t) => a + (e.f[t.id] ? t.p || 0 : 0), 0)
-          : DECO.reduce((a, t) => a + (e.d[t.id] ? t.p || 0 : 0), 0)
+          ? FISH.reduce((a, t) => a + (e.f[t.id] && !(e.vf && e.vf[t.id]) ? t.p || 0 : 0), 0)
+          : DECO.reduce((a, t) => a + (e.d[t.id] && !(e.vd && e.vd[t.id]) ? t.p || 0 : 0), 0)
         : 0;
     },
     vf = (k) => vv(k, "f"),
     vd = (k) => vv(k, "d");
   const nf = (k) => {
       const e = st.get(k, null);
-      return e && e.f ? Object.keys(e.f).length : 0;
+      return e && e.f ? Object.keys(e.f).filter((i) => !(e.vf && e.vf[i])).length : 0;
     },
     A1 = () => {
       const e = st.get("aq", null);
@@ -77,8 +77,10 @@
       const s = sp(k);
       return s.f >= AQT[i][0] && s.d >= AQT[i][1];
     },
-    okb = () => UNL() || at("aq", 0) || nf("aq") >= 6 || nf("aq2") > 0,
-    okc = () => UNL() || at("aq", 1) || at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0;
+    /* déblocage définitif : déplacer des objets d'un bassin à l'autre ne reverrouille rien */
+    stk = (k, r) => (r && !st.get(k, 0) && st.set(k, 1), !!(r || st.get(k, 0))),
+    okb = () => stk("aq:ub", UNL() || at("aq", 0) || nf("aq") >= 6 || nf("aq2") > 0),
+    okc = () => stk("aq:uc", UNL() || at("aq", 1) || at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0);
   const OK = { b: okb, c: okc, g2: ok2 },
     SH = () => MD.filter((v) => !OK[v] || OK[v]() || v === md()),
     sg = () =>

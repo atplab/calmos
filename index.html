@@ -99145,7 +99145,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1441 · gs693${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1451 · gs703${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99154,7 +99154,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1441 · gs693 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1451 · gs703 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -101682,7 +101682,12 @@ function aqRnd(e, t) {
 }
 const aqOn = (e) => FISH.filter((t) => e.f[t.id] && e.f[t.id].on);
 const aqHg = (e, t = Date.now()) => (aqMt(e, t).late ? [] : aqOn(e).filter((a) => t - e.f[a.id].t >= HR));
-const aqM = (e) => 1e3 + DECO.reduce((t, a) => t + (e.d && 1 === e.d[a.id] ? a.pb || a.p : 0), 0);
+const aqM = (e) =>
+  1e3 +
+  DECO.reduce(
+    (t, a) => t + (e.d && 1 === e.d[a.id] ? a.pb || a.p : 0) + ((e.dc && e.dc[a.id]) || 0) * (a.pb || a.p),
+    0,
+  );
 const aqGain = (e, t) => {
   let a = Math.min(999, Math.max(0, +e.r || 0));
   const s = aqM(e) * (aqMt(e).slow ? 0.5 : 1);
@@ -101872,22 +101877,44 @@ const aqFmt = (e) => {
 let aqTab = "fish";
 let aqEd = !1;
 let AQR = 4 / 3;
-const dH = (e) => (e.w * AQR) / (e.ar || 1);
+/* copies d'un décor racheté dans le même aquarium : e.dc[id] = nombre de copies, leur état dans e.p[id + "#k"] */
+const aqDup = (t) => !!(t.p > 0 && !t.pk && !t.ch && !t.fix && !t.lk && !t.ad && !t.gl && !t.sl && !t.xx && !t.ev);
+const aqDecN = (e) => Object.values(e.d || {}).filter((v) => 1 === v).length + Object.values(e.dc || {}).reduce((a, n) => a + n, 0);
+const dget = (id) => {
+  const [b, k] = String(id).split("#"),
+    d = DECO.find((x) => x.id === b);
+  return d && k ? { ...d, id: String(id), base: b, cp: +k, x: d.x + 4 * k } : d;
+};
+const aqDecList = (e) => {
+  const l = DECO.filter((t) => e.d[t.id]);
+  DECO.forEach((t) => {
+    for (let k = 1; k <= ((e.dc && e.dc[t.id]) || 0); k++) l.push(dget(t.id + "#" + k));
+  });
+  return l;
+};
+const dH = (e, z) => (e.w * (z || 1) * AQR) / (e.ar || 1);
 function dpos(e, t) {
   const a = t.p && t.p[e.id],
     o =
       a && "number" == typeof a.x && "number" == typeof a.b
         ? { x: a.x, b: a.b }
-        : { x: e.x, b: "ceil" === e.k ? 100 - dH(e) : void 0 === e.b ? 7 : e.b };
-  return ((o.x = Math.max(0, Math.min(100 - e.w, o.x))), o);
+        : { x: e.x, b: "ceil" === e.k ? 100 - dH(e) : void 0 === e.b ? 7 : e.b },
+    z = a && a.z > 0 ? a.z : 1;
+  /* un décor peut sortir du cadre : il reste au moins un quart visible */
+  return ((o.z = z), (o.r = (a && +a.r) || 0), (o.x = Math.max(-0.75 * e.w * z, Math.min(100 - 0.25 * e.w * z, o.x))), o);
 }
-function dcl(e, t, a) {
-  const s = 100 - dH(e);
-  return { x: Math.max(0, Math.min(100 - e.w, t)), b: "ceil" === e.k ? s : Math.max(0, Math.min(s, a)) };
+function dcl(e, t, a, z) {
+  const s = 100 - dH(e, z);
+  const w = e.w * (z || 1),
+    h = dH(e, z);
+  return {
+    x: Math.max(-0.75 * w, Math.min(100 - 0.25 * w, t)),
+    b: "ceil" === e.k ? s : Math.max(-0.75 * h, Math.min(100 - 0.25 * h, a)),
+  };
 }
 const aqSig = (e) => {
   try {
-    return JSON.stringify([aqOn(e).map((e) => e.id), e.d, e.p, e.w, Object.keys(e.pl || {}), aqNames(e)]);
+    return JSON.stringify([aqOn(e).map((e) => e.id), e.d, e.dc, e.p, e.w, Object.keys(e.pl || {}), aqNames(e)]);
   } catch (t) {
     return "";
   }
@@ -101927,13 +101954,12 @@ function tankHTML(e) {
     .map(([e, t], a) => `<i style="left:${e}%;top:${t}%;--dl:${0.7 * -a}s"></i>`)
     .join(
       "",
-    )}</div></div><div class="sand"></div>${aqPlHTML(e, a)}<div class="bubs">${[9, 24, 43, 62, 78, 91].map((e, t) => `<i style="left:${e}%;--dl:${1.9 * -t}s;--du:${7 + (t % 3) * 2}s"></i>`).join("")}</div>${DECO.filter(
-    (t) => e.d[t.id],
-  )
+    )}</div></div><div class="sand"></div>${aqPlHTML(e, a)}<div class="bubs">${[9, 24, 43, 62, 78, 91].map((e, t) => `<i style="left:${e}%;--dl:${1.9 * -t}s;--du:${7 + (t % 3) * 2}s"></i>`).join("")}</div>${aqDecList(e)
+    .sort((a, b) => ((e.p[a.id] || {}).t || 0) - ((e.p[b.id] || {}).t || 0))
     .map((t) => {
       const a = dpos(t, e),
         s = aqEd && !t.fix;
-      return `<svg class="dc ${t.k || ""}${s ? " mv" : ""}" data-id="${t.id}"${aqEd ? "" : ` data-a="aqdc" data-v="${t.id}"`} viewBox="${t.vb || "0 0 100 100"}" style="left:${a.x}%;width:${t.w}%;bottom:${a.b}%;aspect-ratio:${t.ar || 1};${"float" === t.k ? "animation-delay:" + (-hs(t.id) % 7) + "s" : ""}" role="img" aria-label="${t.n}"${s ? ' tabindex="0"' : ""}><rect width="100%" height="100%" fill="transparent"/>${t.svg}</svg>${aqGlowEl(t, a)}`;
+      return `<svg class="dc ${t.k || ""}${s ? " mv" : ""}" data-id="${t.id}"${aqEd ? "" : ` data-a="aqdc" data-v="${t.id}"`} viewBox="${t.vb || "0 0 100 100"}" style="left:${a.x}%;width:${t.w * a.z}%;bottom:${a.b}%;aspect-ratio:${t.ar || 1};${a.r ? "rotate:" + a.r + "deg;" : ""}${"float" === t.k ? "animation-delay:" + (-hs(t.id) % 7) + "s" : ""}" role="img" aria-label="${t.n}"${s ? ' tabindex="0"' : ""}><rect width="100%" height="100%" fill="transparent"/>${t.svg}</svg>${aqGlowEl(t, a)}`;
     })
     .join("")}${aqOn(e)
     .map((t, a) => {
@@ -101963,8 +101989,10 @@ function aqPanel0() {
     } else if ("care" === aqTab) ((t.innerHTML = aqCareHTML()), aqCare(e));
     else {
       const a = (t) => {
-        const a = void 0 !== e.d[t.id];
-        return `<div class="ai ${a ? "" : "lock"}"><div class="ap sq"><svg viewBox="${t.vb || "0 0 100 100"}" aria-hidden="true">${t.svg}</svg></div><div class="atx"><b>${t.n}</b><small>${a ? (e.d[t.id] ? "Dans l’aquarium" : "Rangé") : "À débloquer"} · +${frN(t.p / 10)} % de bulles</small></div>${a ? `<button class="sb" data-a="aqdt" data-v="${t.id}">${e.d[t.id] ? "Ranger" : "Remettre"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="d:${t.id}">Acheter · ${t.p} 🫧</button>`}</div>`;
+        const a = void 0 !== e.d[t.id],
+          c = (e.dc && e.dc[t.id]) || 0,
+          dup = a && aqDup(t);
+        return `<div class="ai ${a ? "" : "lock"}"><div class="ap sq"><svg viewBox="${t.vb || "0 0 100 100"}" aria-hidden="true">${t.svg}</svg></div><div class="atx"><b>${t.n}</b><small>${a ? (e.d[t.id] ? "Dans l’aquarium" : "Rangé") + (c ? " · ×" + (c + 1) : "") : "À débloquer"} · +${frN(t.p / 10)} % de bulles</small></div>${a && !dup ? `<button class="sb" data-a="aqdt" data-v="${t.id}">${e.d[t.id] ? "Ranger" : "Remettre"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="d:${t.id}">${a ? "Racheter" : "Acheter"} · ${t.p} 🫧</button>`}</div>`;
       };
       t.innerHTML =
         `<p class="aqc">Les poissons sont plus heureux avec des décorations !</p><div class="aqf aqed"><div><b>${aqEd ? "Mode placement" : "Placer les décors"}</b><small>${aqEd ? "Glisse un décor dans l’aquarium, puis appuie sur Terminer." : "Déplace tes décors où tu veux."}</small></div><button class="btn" data-a="aqed">${aqEd ? "Terminer" : "Déplacer"}</button></div>${aqEd && Object.keys(e.p).length ? '<button class="lnk" data-a="aqpr">Remettre les décors à leur place</button>' : ""}` +
@@ -102126,7 +102154,7 @@ function aquaScreen() {
     (aqBusy = 0),
     (aqTab = "fish"),
     (AQR = innerWidth / innerHeight),
-    (app.innerHTML = `<div class="aqfs"><header class="top aqhd"><h1 class="aqh1">Aquarium</h1><div class="chip">🫧 ${FLX()}</div></header>${tankHTML(aqRead())}<div class="aqst"><b id="aqs"></b><small id="aqn"></small></div><p class="m" id="m-aq" role="status" aria-live="polite"></p><button class="aqrb aqinv" data-a="aqinv"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v9l-8 4-8-4V8Z"/><path d="M4 8l8 4 8-4M12 12v9"/></svg></span><b>Inventaire</b></button><div class="aqbar"><button class="aqrb" data-a="aqshop"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><b>Boutique</b></button><button class="aqfeedb" id="aqb" data-a="aqfeed"></button><button class="aqrb" data-a="aqfilt"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 4.6 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.4 6-11Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg><i class="aqm-pt" id="aqm-pt" hidden></i></span><b>Entretien</b></button></div><button class="btn aqedb" data-a="aqed">Terminer le placement</button><div class="aqbd" id="aqbd" data-a="aqclose"></div><section class="aqsh glass" id="aqsh" data-tab="${aqTab}" aria-label="Boutique et entretien"><div class="aqsht"><div class="seg"><button class="${"fish" === aqTab ? "on" : ""}" data-a="aqtab" data-v="fish">Poissons</button><button class="${"deco" === aqTab ? "on" : ""}" data-a="aqtab" data-v="deco">Décors</button><button class="${"pack" === aqTab ? "on" : ""}" data-a="aqtab" data-v="pack">Packs</button><button class="${"plant" === aqTab ? "on" : ""}" data-a="aqtab" data-v="plant">Plantes</button></div><h2 class="aqtc">Entretien</h2><button class="aqx" data-a="aqclose" aria-label="Fermer">×</button></div><div id="aql"></div></section></div>`),
+    (app.innerHTML = `<div class="aqfs"><header class="top aqhd"><h1 class="aqh1">Aquarium</h1><div class="chip">🫧 ${FLX()}</div></header>${tankHTML(aqRead())}<div class="aqst"><b id="aqs"></b><small id="aqn"></small></div><p class="m" id="m-aq" role="status" aria-live="polite"></p><button class="aqrb aqinv" data-a="aqinv"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v9l-8 4-8-4V8Z"/><path d="M4 8l8 4 8-4M12 12v9"/></svg></span><b>Inventaire</b></button><div class="aqbar"><button class="aqrb" data-a="aqshop"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><b>Boutique</b></button><button class="aqfeedb" id="aqb" data-a="aqfeed"></button><button class="aqrb" data-a="aqfilt"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 4.6 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.4 6-11Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg><i class="aqm-pt" id="aqm-pt" hidden></i></span><b>Entretien</b></button></div><button class="btn aqedb" data-a="aqed">Terminer le<br>placement</button><div class="aqbd" id="aqbd" data-a="aqclose"></div><section class="aqsh glass" id="aqsh" data-tab="${aqTab}" aria-label="Boutique et entretien"><div class="aqsht"><div class="seg"><button class="${"fish" === aqTab ? "on" : ""}" data-a="aqtab" data-v="fish">Poissons</button><button class="${"deco" === aqTab ? "on" : ""}" data-a="aqtab" data-v="deco">Décors</button><button class="${"pack" === aqTab ? "on" : ""}" data-a="aqtab" data-v="pack">Packs</button><button class="${"plant" === aqTab ? "on" : ""}" data-a="aqtab" data-v="plant">Plantes</button></div><h2 class="aqtc">Entretien</h2><button class="aqx" data-a="aqclose" aria-label="Fermer">×</button></div><div id="aql"></div></section></div>`),
     aqPanel(),
     aqStatus(),
     aqStainSync(),
@@ -102562,11 +102590,11 @@ const GLW = {
   cristal: () => [[50, 50, 300, "#bfe8ff"]],
 };
 function aqGlowEl(e, t) {
-  const a = GLW[e.id];
+  const a = GLW[e.base || e.id];
   if (!a) return "";
   const s = a(),
     n = [...new Set(s.map((e) => e[3]))];
-  return `<svg class="dc lgo ${e.k || ""}" viewBox="${e.vb || "0 0 100 100"}" style="left:${t.x}%;width:${e.w}%;bottom:${t.b}%;aspect-ratio:${e.ar || 1};${"float" === e.k ? "animation-delay:" + (-hs(e.id) % 7) + "s" : ""}" aria-hidden="true"><defs>${n.map((e) => `<radialGradient id="lg${e.slice(1)}"><stop offset="0" stop-color="${e}" stop-opacity=".62"/><stop offset=".4" stop-color="${e}" stop-opacity=".22"/><stop offset="1" stop-color="${e}" stop-opacity="0"/></radialGradient>`).join("")}</defs>${s.map(([e, t, a, s]) => `<circle cx="${e.toFixed(1)}" cy="${t.toFixed(1)}" r="${a}" fill="url(#lg${s.slice(1)})"/>`).join("")}</svg>`;
+  return `<svg class="dc lgo ${e.k || ""}" viewBox="${e.vb || "0 0 100 100"}" style="left:${t.x}%;width:${e.w * (t.z || 1)}%;bottom:${t.b}%;aspect-ratio:${e.ar || 1};${t.r ? "rotate:" + t.r + "deg;" : ""}${"float" === e.k ? "animation-delay:" + (-hs(e.id) % 7) + "s" : ""}" aria-hidden="true"><defs>${n.map((e) => `<radialGradient id="lg${e.slice(1)}"><stop offset="0" stop-color="${e}" stop-opacity=".62"/><stop offset=".4" stop-color="${e}" stop-opacity=".22"/><stop offset="1" stop-color="${e}" stop-opacity="0"/></radialGradient>`).join("")}</defs>${s.map(([e, t, a, s]) => `<circle cx="${e.toFixed(1)}" cy="${t.toFixed(1)}" r="${a}" fill="url(#lg${s.slice(1)})"/>`).join("")}</svg>`;
 }
 function aqLit() {
   if (document.hidden || document.querySelector("#aqsh.open")) return;
@@ -102794,10 +102822,10 @@ function aqSpent(e) {
     a = 0;
   return (
     FISH.forEach((a) => {
-      e && e.f && e.f[a.id] && (t += +a.p || 0);
+      e && e.f && e.f[a.id] && !(e.vf && e.vf[a.id]) && (t += +a.p || 0);
     }),
     DECO.forEach((t) => {
-      e && e.d && void 0 !== e.d[t.id] && (a += +t.p || 0);
+      e && e.d && void 0 !== e.d[t.id] && !(e.vd && e.vd[t.id]) && (a += +t.p || 0);
     }),
     { f: t, d: a }
   );
@@ -104109,9 +104137,14 @@ function aqBuy(e) {
   if ("d" === t) {
     const e = DECO.find((e) => e.id === a);
     if (!e) return;
-    if (void 0 !== s.d[a]) return msg("Tu as déjà ce décor.");
+    if (void 0 !== s.d[a]) {
+      if (!aqDup(e)) return msg("Tu as déjà ce décor.");
+      if (aqDecN(s) >= 30) return msg("L’aquarium est plein (30 décors max) : retire d’abord un décor.");
+      if (!spend(e.p)) return;
+      return ((s.dc = s.dc || {}), (s.dc[a] = (s.dc[a] || 0) + 1), aqSave(s), aquaRefresh(), msg("✦ " + e.n + " : une copie de plus."), sfx(740, 0.3));
+    }
     if (!spend(e.p)) return;
-    ((s.d[a] = 1), aqSave(s), aquaRefresh(), msg("✦ " + e.n + " ajouté."));
+    ((s.d[a] = aqDecN(s) >= 30 ? 0 : 1), aqSave(s), aquaRefresh(), msg("✦ " + e.n + " ajouté" + (s.d[a] ? "." : " (aquarium plein : 30 décors max, il est en réserve).")));
   } else if ("w" === t) {
     const e = WATER.find((e) => e.id === a);
     if (!e) return;
@@ -104167,7 +104200,7 @@ function aqAdopt(e, t) {
   if (!spend(a.p)) return void aqNameClose();
   const n = "gardien" === e && !(s.f.hockey && s.f.hockey.on),
     o = aqOn(s).length < MAXF && !n ? 1 : 0;
-  ((s.f[e] = { t: Date.now() - HR, on: o, n: t }), aqSave(s), aqNameClose(), aquaRefresh());
+  ((s.f[e] = { t: Date.now() - HR, on: o, n: t }), aqSave(s), aqNameClose(), aqShut(), aquaRefresh());
   const i = o
     ? "✦ " + t + " rejoint l’aquarium."
     : n
@@ -104244,7 +104277,7 @@ function aqAdopt(e, t) {
     aqpr: () => {
       const e = aqRead();
       (Object.keys(e.p).forEach((t) => {
-        const a = DECO.find((e) => e.id === t);
+        const a = dget(t);
         if (a) {
           const s = dpos(a, { p: {} });
           e.p[t] = { x: s.x, b: s.b, t: Date.now() };
@@ -104370,24 +104403,25 @@ function aqAdopt(e, t) {
 let DR = null;
 (document.addEventListener("pointerdown", (e) => {
   const t = e.target.closest && e.target.closest(".tank.ed .dc.mv");
-  if (!t) return;
+  if (!t || DR) return;
   const a = t.closest(".tank").getBoundingClientRect(),
     s = t.getBoundingClientRect();
-  DR = { d: t, r: a, id: t.dataset.id, gx: e.clientX - s.left, gy: s.bottom - e.clientY };
+  DR = { ...((p) => ({ z: p.z, rt: p.r }))(dpos(dget(t.dataset.id), aqRead())), d: t, r: a, id: t.dataset.id, gx: e.clientX - s.left, gy: s.bottom - e.clientY };
   try {
     t.setPointerCapture(e.pointerId);
   } catch (e) {}
   (t.classList.add("drag"), e.preventDefault());
 }),
   document.addEventListener("pointermove", (e) => {
-    if (!DR) return;
-    const t = DECO.find((e) => e.id === DR.id),
+    if (!DR || window.__aqPinch) return;
+    const t = dget(DR.id),
       a = dcl(
         t,
         ((e.clientX - DR.gx - DR.r.left) / DR.r.width) * 100,
         ((DR.r.bottom - e.clientY - DR.gy - (parseFloat(getComputedStyle(DR.d).marginBottom) || 0)) /
           DR.r.height) *
           100,
+        DR.z,
       );
     ((DR.x = a.x), (DR.b = a.b), (DR.d.style.left = a.x + "%"), (DR.d.style.bottom = a.b + "%"));
   }));
@@ -104396,7 +104430,7 @@ const drEnd = () => {
   const e = DR;
   if (((DR = null), e.d.classList.remove("drag"), void 0 === e.x)) return;
   const t = aqRead();
-  ((t.p[e.id] = { x: +e.x.toFixed(2), b: +e.b.toFixed(2), t: Date.now() }), aqSave(t), aqPanel());
+  ((t.p[e.id] = { x: +e.x.toFixed(2), b: +e.b.toFixed(2), t: Date.now(), z: e.z, r: e.rt }), aqSave(t), aqPanel());
 };
 function aqRemT() {
   const e = aqRead();
@@ -104428,10 +104462,10 @@ function aqRemSync() {
     if (!t || !a) return;
     e.preventDefault();
     const s = aqRead(),
-      n = DECO.find((e) => e.id === t.dataset.id),
+      n = dget(t.dataset.id),
       o = dpos(n, s),
-      i = dcl(n, o.x + a[0], o.b + a[1]);
-    ((s.p[n.id] = { x: +i.x.toFixed(2), b: +i.b.toFixed(2), t: Date.now() }),
+      i = dcl(n, o.x + a[0], o.b + a[1], o.z);
+    ((s.p[n.id] = { x: +i.x.toFixed(2), b: +i.b.toFixed(2), t: Date.now(), z: o.z, r: o.r }),
       aqSave(s),
       aqPanel(),
       (t.style.left = i.x + "%"),
@@ -112561,15 +112595,15 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       const e = st.get(k, null);
       return e && e[K]
         ? K === "f"
-          ? FISH.reduce((a, t) => a + (e.f[t.id] ? t.p || 0 : 0), 0)
-          : DECO.reduce((a, t) => a + (e.d[t.id] ? t.p || 0 : 0), 0)
+          ? FISH.reduce((a, t) => a + (e.f[t.id] && !(e.vf && e.vf[t.id]) ? t.p || 0 : 0), 0)
+          : DECO.reduce((a, t) => a + (e.d[t.id] && !(e.vd && e.vd[t.id]) ? t.p || 0 : 0), 0)
         : 0;
     },
     vf = (k) => vv(k, "f"),
     vd = (k) => vv(k, "d");
   const nf = (k) => {
       const e = st.get(k, null);
-      return e && e.f ? Object.keys(e.f).length : 0;
+      return e && e.f ? Object.keys(e.f).filter((i) => !(e.vf && e.vf[i])).length : 0;
     },
     A1 = () => {
       const e = st.get("aq", null);
@@ -112589,8 +112623,10 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       const s = sp(k);
       return s.f >= AQT[i][0] && s.d >= AQT[i][1];
     },
-    okb = () => UNL() || at("aq", 0) || nf("aq") >= 6 || nf("aq2") > 0,
-    okc = () => UNL() || at("aq", 1) || at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0;
+    /* déblocage définitif : déplacer des objets d'un bassin à l'autre ne reverrouille rien */
+    stk = (k, r) => (r && !st.get(k, 0) && st.set(k, 1), !!(r || st.get(k, 0))),
+    okb = () => stk("aq:ub", UNL() || at("aq", 0) || nf("aq") >= 6 || nf("aq2") > 0),
+    okc = () => stk("aq:uc", UNL() || at("aq", 1) || at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0);
   const OK = { b: okb, c: okc, g2: ok2 },
     SH = () => MD.filter((v) => !OK[v] || OK[v]() || v === md()),
     sg = () =>
@@ -157839,7 +157875,7 @@ body:not(#zz) .ccgh.on {
     zv_beluga: () => {
       const body =
         "M81 26C81 19 78.4 13.6 71 12.2C66 11.4 61.6 12.6 57.6 14C45 15.4 31 19 18 23.2C14 24.6 11 25.4 8 25.8C11 26.8 14 27.8 18 29.4C31 34.6 45 38 58 38C72 38 81 33.4 81 26Z";
-      return `<defs><radialGradient id="PgB" cx=".62" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef4f8"/><stop offset=".85" stop-color="#cbd8e4"/><stop offset="1" stop-color="#aebfd0"/></radialGradient><clipPath id="PgK"><path d="${body}"/></clipPath></defs><g class="zvW"><g class="zvBlF" style="transform-origin:12px 26px;transform-box:view-box"><path d="M12 25.4C7 19.4 2.4 16.8.6 17.8C1.2 21.4 3.6 24.4 7 26C3.6 27.6 1.2 30.6.6 34.2C2.4 35.2 7 32.6 12 26.6Z" fill="#d6e2ec" stroke="#b8c8d6" stroke-width=".4"/></g><path d="${body}" fill="url(#PgB)" stroke="#9fb4c8" stroke-width=".7"/><g clip-path="url(#PgK)"><path d="M20 31C40 38 64 40 82 31V44H20Z" fill="#9fb2c6" opacity=".25"/><path d="M40 17.6Q50 16 58 16.4" stroke="#c8d6e2" stroke-width="1" fill="none"/></g><g class="zvBlM" style="transform-origin:70px 18px;transform-box:view-box"><path d="M62 15.4C64 12 68 11.2 72 11.8C77.6 12.8 80.6 17 80.6 21.6C76 18.6 69 16.6 62 15.4Z" fill="#ffffff" opacity=".85"/></g><g class="zvBlP" style="transform-origin:60px 33px;transform-box:view-box"><path d="M61 32.6C59.6 38.6 56 42 51.6 42.6C53 38.4 55.6 35 58.6 32.4Z" fill="#dbe6ee" stroke="#b8c8d6" stroke-width=".4"/></g>${cute(70.4, 23.4, 1.5)}<path class="zvM" d="M80.6 27.6Q76 31.8 69.6 29.8" stroke="#8a9cb0" stroke-width=".8" fill="none" stroke-linecap="round"/><g class="zvMo"><path d="M80.4 27.8Q76 33.6 70.4 30.2Q76 31 80.4 27.8Z" fill="#6a4050"/></g><ellipse cx="74.6" cy="29.4" rx="2.2" ry="1" fill="#ffc8d6" opacity=".45"/><ellipse class="zvSheen" cx="56" cy="17.6" rx="10" ry="1.6" fill="#fff" opacity=".7"/></g>`;
+      return `<defs><radialGradient id="PgB" cx=".62" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef4f8"/><stop offset=".85" stop-color="#cbd8e4"/><stop offset="1" stop-color="#aebfd0"/></radialGradient><clipPath id="PgK"><path d="${body}"/></clipPath></defs><g class="zvW"><g class="zvBlF" style="transform-origin:12px 26px;transform-box:view-box"><path d="M12 25.4C7 19.4 2.4 16.8.6 17.8C1.2 21.4 3.6 24.4 7 26C3.6 27.6 1.2 30.6.6 34.2C2.4 35.2 7 32.6 12 26.6Z" fill="#d6e2ec" stroke="#b8c8d6" stroke-width=".4"/></g><path d="${body}" fill="url(#PgB)" stroke="#9fb4c8" stroke-width=".7"/><g clip-path="url(#PgK)"><path d="M20 31C40 38 64 40 82 31V44H20Z" fill="#9fb2c6" opacity=".25"/><path d="M40 17.6Q50 16 58 16.4" stroke="#c8d6e2" stroke-width="1" fill="none"/></g><g class="zvBlM" style="transform-origin:70px 18px;transform-box:view-box"><path d="M62 15.4C64 12 68 11.2 72 11.8C77.6 12.8 80.6 17 80.6 21.6C76 18.6 69 16.6 62 15.4Z" fill="#ffffff" opacity=".85"/></g><g class="zvBlP" style="transform-origin:60px 33px;transform-box:view-box"><path d="M61 32.6C59.6 38.6 56 42 51.6 42.6C53 38.4 55.6 35 58.6 32.4Z" fill="#dbe6ee" stroke="#b8c8d6" stroke-width=".4"/></g>${cute(70.2, 23.2, 2.6)}<path class="zvM" d="M80.6 27.6Q76 31.8 69.6 29.8" stroke="#5a6a80" stroke-width="1.1" fill="none" stroke-linecap="round"/><g class="zvMo"><path d="M80.4 27.8Q76 33.6 70.4 30.2Q76 31 80.4 27.8Z" fill="#6a4050"/></g><ellipse cx="74.2" cy="29" rx="2.6" ry="1.3" fill="#ffb4c8" opacity=".6"/><ellipse class="zvSheen" cx="56" cy="17.6" rx="10" ry="1.6" fill="#fff" opacity=".7"/></g>`;
     },
   });
   /* bouches pour la nourriture */
@@ -159051,6 +159087,531 @@ body:not(#zz) .ccgh.on {
       vib(10);
     };
   }
+})();
+</script><style id="aqivc">.ivs{display:flex;gap:8px;margin:2px 0 12px}
+.ivs>div{flex:1;background:rgba(255,255,255,.1);border-radius:16px;padding:9px 4px;text-align:center;line-height:1.2}
+.ivs b{display:block;font-size:17px}
+.ivs small{font-size:11px}
+.ivt{display:flex;gap:4px;padding:4px;margin-bottom:10px;border-radius:999px;background:rgba(0,0,0,.22)}
+.ivt button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border:0;border-radius:999px;background:none;color:rgba(255,255,255,.75);font-size:11.5px;font-weight:700}
+.ivt button span{font-size:17px;line-height:1}
+.ivt button em{font-style:normal;font-size:10.5px;opacity:.8}
+.ivt button[aria-selected="true"]{background:linear-gradient(180deg,#7fd0ef,#3a86b0);color:#fff}
+.ivf{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px;scrollbar-width:none}
+.ivf::-webkit-scrollbar{display:none}
+.ivf button{flex:none;padding:6px 12px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font-size:12.5px;font-weight:700}
+.ivf button em{font-style:normal;opacity:.7;margin-left:2px}
+.ivf button[aria-pressed="true"]{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.6)}
+.ivg{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.ivc{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:26px 8px 10px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);text-align:center}
+.ivc.here{border-color:rgba(150,235,195,.75);background:rgba(120,220,170,.12)}
+.ivc.away{opacity:.78}
+.ivc.pk{box-shadow:inset 0 0 0 1px rgba(170,225,255,.35)}
+.ivb{position:absolute;top:7px;left:8px;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14);font-size:10.5px;font-weight:700}
+.ivc.here .ivb{background:rgba(150,235,195,.35)}
+.ivp{width:100%;height:56px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.08)}
+.ivp svg{width:52px;height:auto;max-height:46px}
+.ivp.ivw{background:linear-gradient(180deg,var(--w1),var(--w2))}
+.ivc b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;margin-top:2px}
+.ivc small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.ivc .sb{width:100%;margin-top:5px;padding:7px 4px;font-size:12.5px}
+.ivc.here .sb{background:rgba(255,255,255,.06)}
+.ivc.stored .sb,.ivc.away .sb{background:linear-gradient(180deg,#7fd0ef,#3a86b0);border:0;color:#fff}
+.ivc .sb:disabled{background:rgba(255,255,255,.1);color:#fff}
+/* « Terminer le placement » : à la place du bouton Inventaire, sur deux lignes */
+.aqedb{top:calc(70px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:84px;padding:10px 8px;font-size:13px;line-height:1.2;white-space:normal;text-align:center;border-radius:18px}
+/* taille des décors : mêmes boutons que « Terminer le placement » */
+#aqzm{display:none;position:fixed;z-index:11;right:max(14px,env(safe-area-inset-right,0px));top:calc(150px + env(safe-area-inset-top,0px));width:84px;gap:6px;flex-wrap:wrap}
+body:has(.tank.ed) #aqzm{display:flex}
+#aqzm .btn{flex:0 0 calc(50% - 3px);min-height:0;padding:6px 0;font-size:22px;line-height:1.1;border-radius:18px}
+.tank.ed .dc.mv.drag,.tank.ed .dc.mv.sel{z-index:50}
+.tank.ed .dc.sel{outline-style:solid;outline-color:#fff;background:rgba(255,255,255,.16)}
+/* le groupe .pg des plantes ne doit pas hériter du style des tuyaux du minijeu de filtre (.pg) */
+.tank .pl .pg{fill:#000;stroke:none;stroke-width:1;stroke-linejoin:miter}
+.ivc .sb.ivrm{margin-top:3px;background:none;border:1px solid rgba(255,255,255,.3);font-size:11.5px}
+</style><script id="aqivj">/* Inventaire commun à tous les aquariums : poissons, décors et fonds appartiennent au joueur, pas à un bassin.
+   Chaque bassin garde son propre état (e.f / e.d / e.ws) ; les objets des autres bassins y sont recopiés
+   en « réserve » (drapeaux e.vf / e.vd = copie, non comptée dans la progression) et un objet n'est actif
+   que dans un seul bassin à la fois. Interface en cartes : onglets, filtres, grille. */
+(() => {
+  if (typeof aqRead !== "function" || typeof aqInv !== "function") return;
+  const KS = ["aq", "aq2", "aq3"],
+    NM = { aq: "Aquarium", aq2: "Aquarium 2", aq3: "Aquarium 3" },
+    cur = () => ($(".aqfs") || window.__aqin ? { b: "aq2", c: "aq3" }[window.AQMD && AQMD()] || "aq" : "aq");
+
+  /* ---------- Synchronisation des copies entre bassins ---------- */
+  /* une seule fois : un même objet actif dans plusieurs bassins reste actif dans le premier seulement */
+  const unify = () => {
+    if (st.get("aq:iv1", 0)) return;
+    const seen = { f: {}, d: {} };
+    KS.forEach((o) => {
+      const x = st.get(o, null);
+      if (!x || !x.f || !x.d) return;
+      let ch = 0;
+      Object.keys(x.f).forEach((id) => {
+        if (!x.f[id] || !x.f[id].on) return;
+        seen.f[id] ? ((x.f[id].on = 0), (ch = 1)) : (seen.f[id] = 1);
+      });
+      Object.keys(x.d).forEach((id) => {
+        if (!x.d[id]) return;
+        seen.d[id] ? ((x.d[id] = 0), (ch = 1)) : (seen.d[id] = 1);
+      });
+      ch && st.set(o, x);
+    });
+    st.set("aq:iv1", 1);
+  };
+  const sync = (e) => {
+    if (!e || !e.f) return e;
+    unify();
+    const k = cur();
+    e.vf = e.vf || {};
+    e.vd = e.vd || {};
+    KS.forEach((o) => {
+      if (o === k) return;
+      const x = st.get(o, null);
+      if (!x || !x.f || !x.d) return;
+      Object.keys(x.f).forEach((id) => {
+        const s = x.f[id];
+        if (!s) return;
+        const m = e.f[id];
+        if (!m) {
+          e.f[id] = { t: s.t, on: 0 };
+          s.n && (e.f[id].n = s.n);
+          e.vf[id] = 1;
+        } else if (e.vf[id]) {
+          if (m.on) delete e.vf[id];
+          else if (!(x.vf && x.vf[id])) {
+            m.t = s.t;
+            s.n && (m.n = s.n);
+          }
+        }
+      });
+      Object.keys(x.d).forEach((id) => {
+        if (void 0 === e.d[id]) {
+          e.d[id] = 0;
+          e.vd[id] = 1;
+        } else if (e.vd[id]) e.d[id] ? delete e.vd[id] : 0;
+      });
+      (x.ws || []).forEach((w) => e.ws.includes(w) || e.ws.push(w));
+    });
+    return e;
+  };
+  {
+    const _rd = aqRead;
+    aqRead = function () {
+      const e = _rd.apply(this, arguments);
+      try {
+        sync(e);
+      } catch (x) {}
+      return e;
+    };
+  }
+
+  /* ---------- Déplacement : l'objet quitte son ancien bassin ---------- */
+  const takeOver = (kind, id, b) => {
+    const k = cur();
+    KS.forEach((o) => {
+      if (o === k) return;
+      const x = st.get(o, null);
+      if (!x || !x[kind] || !x[kind][id] && !(kind === "d" && void 0 !== x.d[id])) return;
+      if ("f" === kind) {
+        const s = x.f[id];
+        if (!(x.vf && x.vf[id])) {
+          b.f[id].t = s.t;
+          s.n && (b.f[id].n = s.n);
+        }
+        s.on = 0;
+        (x.vf = x.vf || {})[id] = 1;
+      } else {
+        x.d[id] = 0;
+        x.p && delete x.p[id];
+        (x.vd = x.vd || {})[id] = 1;
+      }
+      x.at = Date.now();
+      st.set(o, x);
+    });
+    const v = "f" === kind ? b.vf : b.vd;
+    v && delete v[id];
+    aqSave(b);
+    aquaRefresh();
+  };
+  setTimeout(() => {
+    const _tg = act.aqtg,
+      _dt = act.aqdt;
+    act.aqtg = function (id) {
+      const was = (aqRead().f[id] || {}).on,
+        r = _tg.apply(this, arguments),
+        b = aqRead();
+      try {
+        !was && b.f[id] && b.f[id].on && takeOver("f", id, b);
+      } catch (x) {}
+      return r;
+    };
+    act.aqdt = function (id) {
+      const was = aqRead().d[id];
+      if (!was && aqDecN(aqRead()) >= 30)
+        return msg("L’aquarium est plein (30 / 30 décors) : range d’abord un décor.");
+      const r = _dt.apply(this, arguments),
+        b = aqRead();
+      try {
+        !was && b.d[id] && takeOver("d", id, b);
+      } catch (x) {}
+      return r;
+    };
+  }, 80);
+
+  /* ---------- Interface ---------- */
+  let tab = "fish",
+    flt = "all",
+    arm = null;
+  const where = (kind, id) => {
+    const k = cur();
+    for (const o of KS) {
+      if (o === k) continue;
+      const x = st.get(o, null);
+      if (!x || !x[kind]) continue;
+      if ("f" === kind ? x.f[id] && x.f[id].on : x.d[id] === 1) return o;
+    }
+    return null;
+  };
+  const card = (cls, badge, pic, name, sub, btn) =>
+    `<div class="ivc ${cls}"><span class="ivb">${badge}</span>${pic}<b>${name}</b><small>${sub}</small>${btn}</div>`;
+  const st3 = (here, away) => (here ? "here" : away ? "away" : "stored");
+  const BADGE = { here: "✓ Ici", stored: "Rangé" };
+  const btnTxt = { here: "Ranger", stored: "Mettre ici", away: "Déplacer ici" };
+
+  aqInv = function () {
+    const e = aqRead(),
+      t = $("#aql");
+    if (!t) return;
+    const nm = aqNames(e),
+      pl = typeof aqpO === "function" ? aqpO(e) : {},
+      hasPl = typeof AQPT !== "undefined" && AQPT.some((p) => pl[p.id]),
+      nowhere = (kind, id) => where(kind, id),
+      items = {
+        fish: FISH.filter((x) => e.f[x.id]).map((x) => {
+          const aw = e.f[x.id].on ? null : nowhere("f", x.id),
+            s = st3(e.f[x.id].on, aw);
+          return {
+            s,
+            h: card(
+              s + (x.pk ? " pk" : ""),
+              x.pk && "here" !== s ? "❄ " + (aw ? NM[aw] : "Rangé") : "away" === s ? NM[aw] : BADGE[s],
+              `<div class="ivp">${fishSVG(x)}</div>`,
+              esc(nm[x.id]),
+              esc(x.n),
+              `<button class="sb" data-a="aqtg" data-v="${x.id}">${btnTxt[s]}</button>`,
+            ),
+          };
+        }),
+        deco: DECO.filter((x) => void 0 !== e.d[x.id]).map((x) => {
+          const aw = e.d[x.id] ? null : nowhere("d", x.id),
+            s = st3(e.d[x.id], aw),
+            c = (e.dc && e.dc[x.id]) || 0;
+          return {
+            s,
+            h: card(
+              s + (x.pk ? " pk" : ""),
+              x.pk && "here" !== s ? "❄ " + (aw ? NM[aw] : "Rangé") : "away" === s ? NM[aw] : BADGE[s],
+              `<div class="ivp"><svg viewBox="${x.vb || "0 0 100 100"}" aria-hidden="true">${x.svg}</svg></div>`,
+              x.n,
+              (x.pk ? "Pack Polaire" : "Décor") + (c ? " · ×" + (c + 1) : ""),
+              `<button class="sb" data-a="aqdt" data-v="${x.id}">${btnTxt[s]}</button>` +
+                (c
+                  ? `<button class="sb ivrm" data-a="aqdrm" data-v="${x.id}">${arm === x.id ? "Confirmer ?" : "Retirer 1 copie"}</button>`
+                  : ""),
+            ),
+          };
+        }),
+        bg: WATER.filter((w) => e.ws.includes(w.id)).map((w) => {
+          const on = e.w === w.id;
+          return {
+            s: on ? "here" : "stored",
+            h: card(
+              (on ? "here" : "stored") + (w.pk ? " pk" : ""),
+              on ? "✓ Actuel" : "Débloqué",
+              `<div class="ivp ivw" style="--w1:${w.c1};--w2:${w.c2}"></div>`,
+              w.n,
+              w.id === "polaire" ? "Sable en neige" : "Fond",
+              `<button class="sb" data-a="aqws" data-v="${w.id}"${on ? " disabled" : ""}>${on ? "Choisi" : "Choisir"}</button>`,
+            ),
+          };
+        }),
+      },
+      nd = items.deco.length,
+      TABS = [
+        ["fish", "🐟", "Poissons", items.fish.length],
+        ["deco", "🌿", "Décors", nd],
+        ["bg", "🎨", "Fonds", items.bg.length],
+      ];
+    hasPl && TABS.push(["pl", "🌱", "Plantes", AQPT.filter((p) => pl[p.id]).length]);
+    TABS.some((x) => x[0] === tab) || (tab = "fish");
+    const sum = `<div class="ivs"><div><b>${aqOn(e).length} / ${MAXF}</b><small>poissons ici</small></div><div><b>${aqDecN(e)} / 30</b><small>décors ici</small></div><div><b>×${frN(aqM(e) / 1e3)}</b><small>bonus de bulles</small></div></div>`,
+      tabs = `<div class="ivt" role="tablist">${TABS.map(([k, ic, n, c]) => `<button role="tab" aria-selected="${k === tab}" data-a="ivt" data-v="${k}"><span>${ic}</span>${n}<em>${c}</em></button>`).join("")}</div>`;
+    let body = "";
+    if ("pl" === tab) body = aqPlInv(e);
+    else {
+      const list = items[tab],
+        cnt = (s) => list.filter((x) => x.s === s).length;
+      "bg" === tab || list.some((x) => x.s === flt) || "all" === flt || (flt = "all");
+      const F = [
+          ["all", "Tout", list.length],
+          ["here", "Ici", cnt("here")],
+          ["stored", "Rangés", cnt("stored")],
+          ["away", "Ailleurs", cnt("away")],
+        ].filter((f) => "bg" !== tab && (f[0] === "all" || f[2] > 0 || f[0] === flt)),
+        shown = list.filter((x) => "all" === flt || x.s === flt),
+        order = { here: 0, stored: 1, away: 2 };
+      shown.sort((a, b) => order[a.s] - order[b.s]);
+      body =
+        ("deco" === tab
+          ? `<div class="aqf aqed"><div><b>Placer les décors</b><small>Déplace tes décors où tu veux dans l’aquarium.</small></div><button class="btn" data-a="aqed">Déplacer</button></div>` +
+            (Object.keys(e.p).length ? '<button class="lnk" data-a="aqpr">Remettre les décors à leur place</button>' : "")
+          : "") +
+        (F.length > 1
+          ? `<div class="ivf">${F.map(([k, n, c]) => `<button aria-pressed="${k === flt}" data-a="ivf" data-v="${k}">${n} <em>${c}</em></button>`).join("")}</div>`
+          : "") +
+        (shown.length
+          ? `<div class="ivg">${shown.map((x) => x.h).join("")}</div>`
+          : `<p class="aqc">${list.length ? "Rien dans cette catégorie." : "Rien pour l’instant : va faire un tour à la boutique."}</p>`);
+    }
+    ((t.innerHTML = sum + tabs + body),
+      aqpO(e) && Object.keys(aqpO(e)).length ? (t.dataset.ps = aqpSig(e)) : delete t.dataset.ps);
+  };
+  Object.assign(act, {
+    aqdrm: (v) => {
+      if (arm !== v) return ((arm = v), aqInv());
+      arm = null;
+      const s = aqRead(),
+        n = (s.dc && s.dc[v]) || 0;
+      if (!n) return aqInv();
+      delete s.p[v + "#" + n];
+      n > 1 ? (s.dc[v] = n - 1) : delete s.dc[v];
+      aqSave(s);
+      aquaRefresh();
+      aqInv();
+    },
+    ivt: (v) => {
+      ((tab = v), (flt = "all"), aqInv());
+    },
+    ivf: (v) => {
+      ((flt = v), aqInv());
+    },
+  });
+})();
+</script><script id="aqtzj">/* Taille des décors en mode placement : toucher un décor le sélectionne, boutons − / + (ou molette, touches + / -) ;
+   la taille est e.p[id].z (1 = normale), propre à chaque aquarium. */
+(() => {
+  const ZMIN = 0.4,
+    ZMAX = 3;
+  let sel = null;
+  const bar = () => {
+    let b = $("#aqzm");
+    if (!b) {
+      b = document.createElement("div");
+      b.id = "aqzm";
+      b.innerHTML =
+        '<button class="btn" data-a="aqzm" data-v="-1" aria-label="Rétrécir">−</button><button class="btn" data-a="aqzm" data-v="1" aria-label="Agrandir">+</button><button class="btn" data-a="aqrt" data-v="-1" aria-label="Tourner à gauche de 15°">↺</button><button class="btn" data-a="aqrt" data-v="1" aria-label="Tourner à droite de 15°">↻</button>';
+      document.body.appendChild(b);
+    }
+    return b;
+  };
+  const zoom = (dir, id) => {
+    id = id || sel;
+    const n = dget(id);
+    if (!n || n.fix) return;
+    const s = aqRead(),
+      o = dpos(n, s),
+      z = Math.min(ZMAX, Math.max(ZMIN, +(o.z * (dir > 0 ? 1.15 : 1 / 1.15)).toFixed(3))),
+      i = dcl(n, o.x, o.b, z);
+    s.p[id] = { x: +i.x.toFixed(2), b: +i.b.toFixed(2), t: Date.now(), z: z, r: o.r };
+    aqSave(s);
+    document.querySelectorAll('#tank .dc[data-id="' + id + '"]').forEach((el) => {
+      el.style.width = n.w * z + "%";
+      el.style.left = i.x + "%";
+      el.style.bottom = i.b + "%";
+    });
+    aqPanel();
+  };
+  const rot = (dir) => {
+    const n = dget(sel);
+    if (!n || n.fix) return;
+    const s = aqRead(),
+      o = dpos(n, s),
+      r = (((o.r + 15 * dir) % 360) + 360) % 360;
+    s.p[sel] = { x: +o.x.toFixed(2), b: +o.b.toFixed(2), t: Date.now(), z: o.z, r: r };
+    aqSave(s);
+    document.querySelectorAll('#tank .dc[data-id="' + sel + '"]').forEach((el) => (el.style.rotate = r + "deg"));
+    aqPanel();
+  };
+  Object.assign(act, { aqzm: (v) => zoom(+v), aqrt: (v) => rot(+v) });
+  /* pincer à deux doigts pendant un déplacement : agrandit / rétrécit (centre conservé) */
+  const pts = new Map();
+  let pin = null;
+  const dist = () => {
+    const [a, b] = [...pts.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y) || 1;
+  };
+  document.addEventListener("pointerdown", (e) => {
+    if (!$(".tank.ed")) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && DR && DR.id) {
+      const n = dget(DR.id);
+      if (!n) return;
+      const z = DR.z || 1,
+        x = DR.x === undefined ? dpos(n, aqRead()).x : DR.x,
+        b = DR.b === undefined ? dpos(n, aqRead()).b : DR.b;
+      pin = { n, d0: dist(), z0: z, cx: x + (n.w * z) / 2, cb: b + dH(n, z) / 2 };
+      window.__aqPinch = 1;
+    }
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!pin || pts.size < 2 || !DR) return;
+    const z = Math.min(ZMAX, Math.max(ZMIN, +(pin.z0 * (dist() / pin.d0)).toFixed(3))),
+      n = pin.n,
+      i = dcl(n, pin.cx - (n.w * z) / 2, pin.cb - dH(n, z) / 2, z);
+    DR.z = z;
+    DR.x = i.x;
+    DR.b = i.b;
+    DR.d.style.width = n.w * z + "%";
+    DR.d.style.left = i.x + "%";
+    DR.d.style.bottom = i.b + "%";
+  });
+  const up = (e) => {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) {
+      pin = null;
+      setTimeout(() => {
+        window.__aqPinch = 0;
+      }, 0);
+    }
+  };
+  document.addEventListener("pointerup", up);
+  document.addEventListener("pointercancel", up);
+  document.addEventListener("pointerdown", (e) => {
+    const t = e.target.closest && e.target.closest(".tank.ed .dc.mv");
+    if (!t) return;
+    sel = t.dataset.id;
+    document.querySelectorAll(".tank.ed .dc.sel").forEach((x) => x.classList.remove("sel"));
+    t.classList.add("sel");
+    bar();
+  });
+  document.addEventListener(
+    "wheel",
+    (e) => {
+      const t = e.target.closest && e.target.closest(".tank.ed .dc.mv");
+      if (!t) return;
+      e.preventDefault();
+      zoom(e.deltaY < 0 ? 1 : -1, t.dataset.id);
+    },
+    { passive: false },
+  );
+  document.addEventListener("keydown", (e) => {
+    const t = e.target.closest && e.target.closest(".tank.ed .dc.mv"),
+      d = { "+": 1, "=": 1, "-": -1, _: -1 }[e.key];
+    t && d && (e.preventDefault(), zoom(d, t.dataset.id));
+  });
+})();
+</script><style id="aqbdc">.aqnav{position:sticky;z-index:4;display:flex;gap:6px;overflow-x:auto;margin:6px -18px 4px;padding:8px 18px;scrollbar-width:none;background:linear-gradient(180deg,rgba(26,44,100,.98),rgba(26,44,100,.9) 80%,transparent)}
+.aqnav::-webkit-scrollbar{display:none}
+.aqnav button{flex:none;padding:7px 12px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap;transition:background .3s,border-color .3s}
+.aqnav button em{font-style:normal;opacity:.65;margin-left:2px}
+.aqnav button.on{background:rgba(127,208,239,.28);border-color:rgba(160,225,250,.7)}
+.aqnav .aqcan{margin-left:auto;border-color:rgba(150,235,195,.5)}
+.aqnav .aqcan[aria-pressed="true"]{background:rgba(120,220,170,.3);border-color:rgba(150,235,195,.9)}
+@keyframes aqin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.aqsh .aqcar .ai.can{box-shadow:0 0 0 1px rgba(150,235,195,.5)}
+.aqsh .aqcar .ai{transition:box-shadow .4s,transform .25s}
+.aqsh .aqcar .ai:active{transform:scale(.98)}
+body.calm .aqsh .aqcar .ai{animation:none}
+@media (prefers-reduced-motion:reduce){.aqsh .aqcar .ai{animation:none}}
+.ai.lock.pqrow .ap svg{filter:none}
+body:has(.aqsh.open) .tank *{animation-play-state:paused!important}
+.aqsh .aqcar .ai.off,.aqsh .aqcar .ai.off *{animation-play-state:paused!important}
+</style><script id="aqbdj">/* Boutique de l'aquarium : navigation rapide (puces de catégories + filtre « Abordables »), cartes qui apparaissent
+   doucement, lueur discrète sur ce qu'on peut acheter. Toutes les animations sont coupées en mode calme. */
+(() => {
+  if (typeof aqPanel !== "function") return;
+  let only = 0;
+  const sh = () => $("#aqsh"),
+    off = () => {
+      const s = sh(),
+        t = s && s.querySelector(".aqsht"),
+        c = s && s.querySelector(".aqnav");
+      return (t ? t.getBoundingClientRect().height - 14 : 0) + (c ? c.getBoundingClientRect().height : 0);
+    };
+  const enhance = () => {
+    const s = sh(),
+      l = $("#aql");
+    if (!s || !l || !("fish" === aqTab || "deco" === aqTab)) return;
+    l.querySelectorAll(".aqnav").forEach((n) => n.remove());
+    const cards = [...l.querySelectorAll(".aqcar .ai")];
+    if (window.IntersectionObserver) {
+      window.__aqIO && window.__aqIO.disconnect();
+      window.__aqIO = new IntersectionObserver((es) => es.forEach((x) => x.target.classList.toggle("off", !x.isIntersecting)), { root: s, rootMargin: "600px" });
+      cards.forEach((a) => window.__aqIO.observe(a));
+    }
+    cards.forEach((a, i) => {
+      a.style.setProperty("--i", Math.min(i, 14));
+      const b = a.querySelector(".sb.buy");
+      a.classList.toggle("can", !!b && !b.classList.contains("low"));
+    });
+    const secs = [...l.querySelectorAll("h3.aqh")].filter((h) => h.nextElementSibling && h.nextElementSibling.classList.contains("aqcar"));
+    if (!secs.length) return;
+    const nav = document.createElement("div");
+    nav.className = "aqnav";
+    const nbCan = l.querySelectorAll(".aqcar .ai.can").length;
+    nav.innerHTML =
+      secs.map((h, i) => `<button data-i="${i}">${esc(h.textContent)} <em>${h.nextElementSibling.querySelectorAll(".ai").length}</em></button>`).join("") +
+      `<button class="aqcan" aria-pressed="${!!only}">✓ Abordables <em>${nbCan}</em></button>`;
+    const p = l.querySelector("p.aqc");
+    p ? p.after(nav) : l.prepend(nav);
+    const top = () => {
+      const t = s.querySelector(".aqsht");
+      nav.style.top = (t ? t.getBoundingClientRect().height - 14 : 0) + "px";
+    };
+    top();
+    secs.forEach((h) => (h.style.scrollMarginTop = off() + 6 + "px"));
+    const apply = () => {
+      l.classList.toggle("onlycan", !!only);
+      secs.forEach((h) => {
+        const car = h.nextElementSibling,
+          any = !only || car.querySelector(".ai.can");
+        h.hidden = car.hidden = !any;
+      });
+      nav.querySelectorAll("button[data-i]").forEach((b) => (b.hidden = secs[+b.dataset.i].hidden));
+    };
+    apply();
+    nav.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.classList.contains("aqcan")) {
+        only = only ? 0 : 1;
+        b.setAttribute("aria-pressed", !!only);
+        apply();
+        s.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      secs[+b.dataset.i].scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    s.onscroll = () => {
+      const o = off() + 12;
+      let k = 0;
+      secs.forEach((h, i) => !h.hidden && h.getBoundingClientRect().top - s.getBoundingClientRect().top <= o && (k = i));
+      nav.querySelectorAll("button[data-i]").forEach((b) => b.classList.toggle("on", +b.dataset.i === k));
+    };
+    s.onscroll();
+  };
+  const _p = aqPanel;
+  aqPanel = function () {
+    const r = _p.apply(this, arguments);
+    try {
+      enhance();
+    } catch (e) {}
+    return r;
+  };
 })();
 </script></body>
 </html>
