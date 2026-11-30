@@ -98240,7 +98240,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1421 · gs673${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1422 · gs674${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -98249,7 +98249,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1421 · gs673 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1422 · gs674 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -155406,10 +155406,11 @@ body:not(#zz) .pg-scrabble .scc.pd {
     pro: scene("#0e2a52", '<g fill="#0d4a30"><path d="M30 92l14-40 14 40z"/><path d="M178 90l12-34 12 34z"/></g><g fill="#7a5230"><rect x="60" y="78" width="40" height="5"/><rect x="64" y="83" width="3" height="9"/><rect x="93" y="83" width="3" height="9"/></g><circle cx="196" cy="22" r="10" fill="#fff7dc"/>', "#eaf6ff"),
   };
   var L = [
-    { go: "games", sel: "[data-a=xmTog]", click: 1, skip: function () { return typeof sxOn === "function" && sxOn(); }, t: "Salut, c’est Zeni ! Touche <b>Passer en mode Noël</b> pour changer de mode." },
-    { go: "daily", sel: "[data-a=adv]", click: 1, t: "Ouvre le <b>calendrier de l’avent</b>." },
-    { sel: ".advd.rd", click: 1, skip: function () { return typeof advWait === "function" && !advWait(); }, t: "Touche la case du jour pour ouvrir ton <b>cadeau du jour</b>." },
-    { sel: "[data-a=advX]", click: 1, skip: function () { return !document.getElementById("advm"); }, t: "Bravo ! Prends ton cadeau avec <b>Super !</b>" },
+    { go: "daily", sel: "[data-a=sstory]", pos: "bot2", click: 1, skip: function () { return typeof sxOn === "function" && sxOn(); }, t: "Salut, c’est Zeni ! Touche <b>Histoire ▾</b> en haut pour choisir l’histoire." },
+    { sel: "[data-a=spick][data-v=xm]", pos: "bot2", click: 1, skip: function () { return typeof sxOn === "function" && sxOn(); }, t: "Touche <b>Un noël pour Zeni</b> pour passer en mode Noël." },
+    { go: "daily", sel: "[data-a=adv]", click: 1, t: "Oh, un <b>calendrier de l’avent</b> ! Un cadeau s’y trouve chaque jour. Allons ouvrir celui d’aujourd’hui !" },
+    { sel: ".advd.rd", pos: "bot2", click: 1, skip: function () { return typeof advWait === "function" && !advWait(); }, t: "Touche la case du jour pour ouvrir ton <b>cadeau du jour</b>." },
+    { sel: "[data-a=advX]", click: 1, t: "Bravo ! Prends ton cadeau avec <b>Super !</b>" },
     { t: I.gifts + "Chaque jeu a une version spéciale de Noël : elle donne des <b>boules de Noël</b> (10 boules font un sapin) pour avancer dans l’histoire et gagner des <b>récompenses exclusives</b>. À toi de les découvrir !" },
     { t: I.battle + "Nouveauté : la <b>bataille de neige</b> ! Lance des boules de neige sur tes ennemis dans ce nouveau jeu de Noël." },
     { t: I.skins + "Certains jeux ont aussi des <b>skins de Noël</b> : billard, échecs, air hockey, cartes et plus encore." },
