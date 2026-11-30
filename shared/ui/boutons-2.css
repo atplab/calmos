@@ -51,3 +51,14 @@ body:not(#zz) .tl.tlk:active,
 body:not(#zz) .pealb:active {
   background: #3a3290 !important;
 }
+body:not(#zz) .top .tr > .hb.hintb {
+  padding: 0 9px !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+}
+body:not(#zz) .top .tr > .chip {
+  padding: 0 12px !important;
+}
+.top .tr {
+  gap: 6px !important;
+}
