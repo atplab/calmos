@@ -153,10 +153,8 @@ function aqStainLeft() {
 
 function aqStainCheck() {
   if (!AQST.w || AQST.done) return;
-  const left = aqStainLeft(),
-    p = Math.max(0, Math.min(100, Math.round((1 - left / AQST.n0) * 100))),
-    t = $("#aqstp");
-  (t && (t.textContent = "Nettoyage : " + p + " %"), left <= AQST.n0 * 0.1 && aqStainDone());
+  const left = aqStainLeft();
+  left <= AQST.n0 * 0.1 && aqStainDone();
 }
 
 function aqStainDone() {

@@ -359,3 +359,12 @@ body:has(.tank.ed) .aqflt {
     rotate: 14deg;
   }
 }
+
+/* Aquarium sale : les poissons sont cachés derrière la saleté (pas visibles, pas cliquables) */
+.tank:has(.aqstw:not(.ok)):not(.ed) .fx {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.tank .fx {
+  transition: opacity 0.7s ease;
+}

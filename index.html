@@ -30954,6 +30954,15 @@ body:has(.tank.ed) .aqflt {
   }
 }
 
+/* Aquarium sale : les poissons sont cachés derrière la saleté (pas visibles, pas cliquables) */
+.tank:has(.aqstw:not(.ok)):not(.ed) .fx {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.tank .fx {
+  transition: opacity 0.7s ease;
+}
+
 .wlf {
   min-height: calc(100vh - 120px);
   display: flex;
@@ -99128,7 +99137,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1431 · gs683${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1432 · gs684${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99137,7 +99146,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1431 · gs683 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1432 · gs684 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -104560,10 +104569,8 @@ function aqStainLeft() {
 
 function aqStainCheck() {
   if (!AQST.w || AQST.done) return;
-  const left = aqStainLeft(),
-    p = Math.max(0, Math.min(100, Math.round((1 - left / AQST.n0) * 100))),
-    t = $("#aqstp");
-  (t && (t.textContent = "Nettoyage : " + p + " %"), left <= AQST.n0 * 0.1 && aqStainDone());
+  const left = aqStainLeft();
+  left <= AQST.n0 * 0.1 && aqStainDone();
 }
 
 function aqStainDone() {
