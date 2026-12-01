@@ -47,7 +47,8 @@ const unlToast = () => {
       ((t.style.transition = "opacity .4s"), (t.style.opacity = "0"), setTimeout(() => t.remove(), 450));
     }, 2600));
 };
-let fl = st.get("fl", 0);
+let fl = Math.ceil(st.get("fl", 0) || 0);
+fl !== st.get("fl", 0) && st.set("fl", fl);
 let cur = null;
 let daily = !1;
 let lv = 0;
