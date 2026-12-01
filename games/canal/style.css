@@ -22,6 +22,14 @@
   text-align: center;
   font-size: 17px;
 }
+.cnlk.cnlmu {
+  min-width: 36px;
+  padding: 4px 8px;
+  font-size: 16px;
+}
+.cnlk.cnlmu.off {
+  opacity: 0.55;
+}
 .cnln {
   min-width: 78px;
   text-align: right;

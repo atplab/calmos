@@ -701,6 +701,7 @@
     P = { n, niv, pl: N.plateau(niv), drag: null, fin: 0, fini: 0, tfin: 0, bloque: false, t: 0, bk: 0 };
     repos();
     P.dec = D.decor(n);
+    window.cnlMu && cnlMu.decor(P.dec.mu, P.dec.graine);
     refaire();
     st.get("cn:lv", 1) < n && st.set("cn:lv", n);
     demander(n + 1); // prépare le suivant pendant la partie
@@ -777,6 +778,10 @@
     veut();
   }
 
+  const musBtn = () => {
+    const b = $("#cnlmu");
+    b && ((b.textContent = prefs().music ? "♪" : "♪̸"), b.classList.toggle("off", !prefs().music), b.setAttribute("aria-pressed", String(!!prefs().music)));
+  };
   function cnlPlay(n) {
     stop();
     cur = ID;
@@ -784,9 +789,10 @@
     theme(ID);
     const nav = $("#nav");
     nav && (nav.hidden = true);
-    app.innerHTML = `<div class="cnl" id="cnl"><div class="cnlt">${bk("home")}<b class="cnlh">Bouchons au ponton</b><span class="cnln" id="cnln"></span></div>
+    app.innerHTML = `<div class="cnl" id="cnl"><div class="cnlt">${bk("home")}<b class="cnlh">Bouchons au ponton</b><span class="cnln" id="cnln"></span><button class="cnlk cnlmu" id="cnlmu" data-a="cnlM" aria-label="Musique"></button></div>
 <div class="cnlb" id="cnlb"><canvas id="cnlc" aria-label="Plateau : fais glisser les bateaux pour libérer Zeni"></canvas><div class="cnlw" id="cnlw" hidden></div></div>
 <div class="cnlf"><button class="cnlk" id="cnlu" data-a="cnlU" disabled>↶ Annuler</button><span class="cnlm" id="cnlm" aria-live="polite">0 coup</span><button class="cnlk" id="cnlr" data-a="cnlR" disabled>↺ Recommencer</button></div></div>`;
+    musBtn();
     CV = $("#cnlc");
     C = CV.getContext("2d");
     construire();
@@ -819,6 +825,12 @@
       const w = $("#cnlw");
       w && ((w.hidden = true), (w.innerHTML = ""));
       sync();
+    },
+    cnlM: () => {
+      prefs().music = !prefs().music; // coupe la musique, les clapotis restent (réglage « effets » à part)
+      savePrefs();
+      apply();
+      musBtn();
     },
     cnlN: () => P && charger(P.n + 1),
     cnlG: () => charger(P ? P.n : lvSave()),

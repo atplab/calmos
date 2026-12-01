@@ -71,6 +71,7 @@ const PLT = [
   ],
   ["m3", "Marée d’étoiles", "Aqua-match", () => m3Mus, "#3fc0cc", "#0e4f78"],
   ["colorie", "Pinceaux d’hiver", "Coloriage", () => cbMus, "#ffb36b", "#a23d8a"],
+  ["canal", "Les eaux calmes", "Bouchons au ponton", plFn("cnlMus"), "#9fd8d0", "#2b6a7a"],
   ["cherche", "Jardin sous la neige", "Cherche et trouve", () => chMus, "#9ad98a", "#2b6a4a"],
   ["sudoku", "Chiffres au calme", "Sudoku", () => lfMus, "#9a86e8", "#2a1f66"],
   ["flow", "Fils de lumière", "Fils de couleur", () => fiMus, "#ff8fb8", "#5a3a9a"],
@@ -78,7 +79,7 @@ const PLT = [
 ];
 /* Playlists du lecteur : [id, nom, clés des musiques, couleur 1, couleur 2]. Ajouter une musique : sa clé dans PLT et dans une playlist. */
 const PLG = [
-  ["detente", "Détente", ["m3", "colorie", "cherche", "sudoku", "flow"], "#9ad98a", "#2a1f66"],
+  ["detente", "Détente", ["m3", "colorie", "cherche", "sudoku", "flow", "canal"], "#9ad98a", "#2a1f66"],
   ["zeni", "Le voyage de Zeni", PLT.filter((t) => /^pr\d+$/.test(t[0])).map((t) => t[0]), "#ffd9a0", "#5a3a8a"],
   ["arcade", "Arcade", ["brick", "recif", "garde", "crabes", "bulles"], "#c8adff", "#2a1f6a"],
   ["galac", "Galacfish", ["galac", "galacb"], "#9ab8ff", "#1a1f5a"],
