@@ -1,9 +1,9 @@
 const ADVF = [
-  0, 10, 10, 15, 10, 0, 15, 15, 20, 15, 25, 15, 0, 20, 20, 30, 20, 20, 25, 0, 30, 30, 25, 30, 50, 0, 20, 20,
+  0, 10, 10, 15, 0, 10, 15, 0, 20, 15, 25, 15, 0, 20, 20, 30, 20, 20, 25, 0, 30, 30, 25, 30, 50, 0, 20, 20,
   25, 25, 30, 0,
 ];
-const ADVS = { 5: "air", 12: "dem", 19: "deco", 25: "fish", 31: "fw" };
-const ADVI = { air: "🏒", dem: "🏠", deco: "🎄", fish: "🐟", fw: "🎆" };
+const ADVS = { 4: "air", 7: "canal", 12: "dem", 19: "deco", 25: "fish", 31: "fw" };
+const ADVI = { air: "🏒", canal: "⛵", dem: "🏠", deco: "🎄", fish: "🐟", fw: "🎆" };
 function advY() {
   const e = new Date();
   return 0 === e.getMonth() ? e.getFullYear() - 1 : e.getFullYear();
@@ -100,6 +100,7 @@ function advDo(d) {
           ? "+" + g.n + " bulles"
           : {
               air: "Air hockey",
+              canal: "Bouchons au ponton",
               dem: "Déménagement",
               deco: "Couronne de Noël",
               fish: "Poisson boule de Noël",
@@ -121,6 +122,10 @@ function advDo(d) {
     ((ti = "Nouveau jeu : Air hockey"),
       (tx = "La table de air hockey est ouverte dans tes jeux."),
       (go = '<button class="btn alt" data-a="advGo" data-v="airhockey">Y jouer</button>'));
+  else if ("canal" === dt)
+    ((ti = "Nouveau jeu : Bouchons au ponton"),
+      (tx = "Les bateaux du canal t’attendent dans tes jeux."),
+      (go = '<button class="btn alt" data-a="advGo" data-v="canal">Y jouer</button>'));
   else if ("dem" === dt) {
     if (advSame(d)) {
       const e = st.get("g:unl", []);

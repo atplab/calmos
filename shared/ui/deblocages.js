@@ -1,7 +1,8 @@
 const GAV = {
   galac: [2026, 10, 1],
   blocs: [2099, 0, 1],
-  airhockey: [2026, 11, 5],
+  airhockey: [2026, 11, 4],
+  canal: [2026, 11, 7],
   demenage: [2026, 11, 12],
   planetes: [2026, 10, 1],
   neige: [2026, 11, 1],
@@ -34,7 +35,7 @@ try {
   } catch (e) {}
 })();
 // Jeux cachés le temps de les finir : "canal" (Bouchons au ponton, graphismes et lobby en cours)
-const GCACHE = ["canal"];
+const GCACHE = [];
 function gHid0(e) {
   return GCACHE.includes(e) || KILL.includes(e) || (Date.now() < gOpenAt(e) && !UNL());
 }
