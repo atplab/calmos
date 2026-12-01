@@ -15,6 +15,10 @@ function advOn() {
   return 11 === t || (0 === t && e.getDate() <= 1);
 }
 function advOk(d) {
+  if (ADVS[d] && !advSame(d)) {
+    const e = new Date();
+    return !!advOn() && (11 !== e.getMonth() || e.getDate() >= d);
+  }
   return advSame(d);
 }
 function advPast(d) {
@@ -23,8 +27,8 @@ function advPast(d) {
     t = e.getMonth(),
     a = e.getDate();
   return 11 === t
-    ? a > d && !(a === d + 1 && (19 === d || 25 === d))
-    : 0 === t && !(31 === d && 1 === a) && d <= 31;
+    ? a > d && !ADVS[d]
+    : 0 === t && !ADVS[d] && !(31 === d && 1 === a) && d <= 31;
 }
 function advSame(d) {
   if (UNL()) return !0;
@@ -132,7 +136,7 @@ function advDo(d) {
       (tx = "Les bateaux du canal t’attendent dans tes jeux."),
       (go = '<button class="btn alt" data-a="advGo" data-v="canal">Y jouer</button>'));
   else if ("dem" === dt) {
-    if (advSame(d)) {
+    if (advOk(d)) {
       const e = st.get("g:unl", []);
       (e.includes("demenage") || (e.push("demenage"), st.set("g:unl", e)),
         (ti = "Nouveau jeu : Déménagement"),
