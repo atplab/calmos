@@ -62,7 +62,7 @@
     {
       id: "manchot",
       n: "Manchot empereur",
-      p: 820,
+      p: 980,
       mar: 1,
       sh: "zv_manchot",
       b: "#1e2840",
