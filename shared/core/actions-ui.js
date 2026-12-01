@@ -35,7 +35,9 @@ const act = {
                                 ? ccHub()
                                 : "neige" === e
                                   ? nbHub()
-                                  : "peche" === e
+                                  : "canal" === e
+                                    ? cnlPlay()
+                                    : "peche" === e
                                   ? pePlay()
                                   : "colorie" === e
                                     ? cbHub()

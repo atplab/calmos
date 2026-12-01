@@ -1,0 +1,138 @@
+/* Bouchons au ponton : écran de jeu (étape 2 : interface simple, sans décors ni animations) */
+.cnl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 10px 12px 22px;
+  color: #e6f2f0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cnlt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.cnlh {
+  flex: 1;
+  text-align: center;
+  font-size: 17px;
+}
+.cnln {
+  min-width: 78px;
+  text-align: right;
+  font-size: 13px;
+  opacity: 0.7;
+}
+.cnlb {
+  position: relative;
+  width: min(100%, calc(100dvh - 170px));
+  aspect-ratio: 1;
+}
+.cnlb canvas {
+  display: block;
+  touch-action: none;
+  border-radius: 18px;
+  box-shadow: 0 6px 22px rgba(20, 70, 80, 0.22);
+}
+.cnlf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+.cnlm {
+  font-size: 13px;
+  opacity: 0.6;
+}
+.cnlk {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 14px;
+  color: #17454f;
+  background: #e9f3ee;
+  box-shadow: 0 2px 8px rgba(20, 70, 80, 0.15);
+  cursor: pointer;
+}
+.cnlk:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.cnlp {
+  background: #f3d98a;
+}
+.cnlw {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: rgba(220, 240, 235, 0.55);
+  animation: cnlf 0.5s ease both;
+}
+.cnlw[hidden] {
+  display: none;
+}
+.cnlcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 24px;
+  border-radius: 20px;
+  background: #fbf6e6;
+  color: #17454f;
+  box-shadow: 0 8px 28px rgba(20, 70, 80, 0.25);
+  text-align: center;
+}
+.cnlcard b {
+  font-size: 18px;
+}
+.cnlcard small {
+  opacity: 0.6;
+}
+.cnld {
+  display: flex;
+  gap: 6px;
+}
+.cnld u {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4f9d9a;
+  animation: cnlp 1.6s ease-in-out infinite;
+}
+.cnld u:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.cnld u:nth-child(3) {
+  animation-delay: 0.5s;
+}
+@keyframes cnlp {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes cnlf {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cnld u {
+    animation: none;
+    opacity: 0.7;
+  }
+}

@@ -333,6 +333,16 @@ const SP = [
     s: "Jeu de cartes de salon façon Play Nine : retourne, échange, forme des paires. Histoire infinie, parties libres, en ligne ou entre amis jusqu’à 6.",
     sp: "",
   },
+  {
+    id: "canal",
+    n: "Bouchons au ponton",
+    ic: "⛵",
+    a: "#7fd0c4",
+    b: "#2f6f86",
+    t: "L’écluse de Zeni",
+    s: "Zeni attend sur son bateau devant l’écluse. Fais glisser les autres bateaux pour dégager le passage : les niveaux sont infinis, sans score ni chrono.",
+    sp: "",
+  },
 ];
 const ORD = [
   "mots",
@@ -370,7 +380,7 @@ const DL = [
 ];
 const GCAT = [
   ["mots", "Mots", ["mots", "croises", "caches", "phrase", "ana", "quiz", "wordle"]],
-  ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "peche", "planetes"]],
+  ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "peche", "planetes", "canal"]],
   ["refl", "Réflexion", ["sudoku", "memo", "flow", "nono", "maze", "g2048", "blocs"]],
   ["cart", "Cartes et plateau", ["cartes", "solitaire", "scrabble", "chess", "hoho", "carcache"]],
   ["arca", "Arcade", ["galac", "neige", "tetris", "brick", "airhockey", "billard", "cuisine"]],
@@ -409,6 +419,7 @@ const GUNL = [
   "quiz",
   "galac",
   "carcache",
+  "canal",
 ];
 const GSTEP = {
   demenage: 80,
