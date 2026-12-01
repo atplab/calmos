@@ -6,6 +6,7 @@
 (() => {
   const ID = "canal",
     N = window.CanalNiveaux,
+    D = window.CanalDecors,
     T = N.TAILLE,
     LIGNE = N.LIGNE,
     SORTI = N.SORTI;
@@ -124,40 +125,23 @@
     return [c, g];
   };
 
-  // Fond : berges crème, eau bleu-vert, écluse ouverte à droite sur la ligne LIGNE
+  // Fond : ciel, berges, eau, accessoires (games/canal/decors.js) ; pré-rendu une fois par palier / taille, jamais par image
+  let BGK = "";
   function fond() {
-    const [c, g] = cv(S, S);
-    g.fillStyle = "#f1e8cf";
-    rr(g, 0, 0, S, S, M * 1.2);
-    g.fill();
-    const w = CS * T,
-      y0 = M + LIGNE * CS;
-    const ea = g.createLinearGradient(0, M, 0, M + w);
-    ea.addColorStop(0, "#7cc4c0");
-    ea.addColorStop(1, "#4f9fae");
-    g.fillStyle = ea;
-    rr(g, M, M, w, w, CS * 0.12);
-    g.fill();
-    g.strokeStyle = "rgba(120,100,60,.25)";
-    g.lineWidth = 2;
-    rr(g, M, M, w, w, CS * 0.12);
-    g.stroke();
-    g.fillStyle = "#6cb5b6";
-    g.fillRect(M + w - CS * 0.2, y0 + 1, M + CS * 0.3, CS - 2); // l'eau passe par l'écluse
-    g.strokeStyle = "rgba(255,255,255,.1)";
-    g.lineWidth = 1;
-    for (let i = 1; i < T; i++) {
-      g.beginPath();
-      g.moveTo(M + i * CS, M + 4);
-      g.lineTo(M + i * CS, M + w - 4);
-      g.moveTo(M + 4, M + i * CS);
-      g.lineTo(M + w - 4, M + i * CS);
-      g.stroke();
-    }
-    g.fillStyle = "#cdbf96"; // piliers de l'écluse
-    rr(g, M + w - CS * 0.08, y0 - M * 0.9, M * 1.6, M * 0.9 + 2, M * 0.3);
-    g.fill();
-    rr(g, M + w - CS * 0.08, y0 + CS - 2, M * 1.6, M * 0.9 + 2, M * 0.3);
+    return D.dessiner(cv, P ? P.dec : D.decor(lvSave()), { S, M, CS, T, LIGNE });
+  }
+  const cleBG = (n) => { const d = D.decor(n); return d.palier + "|" + d.index + "|" + S; };
+  // Ombre douce pré-rendue (flou par shadowBlur, décalé hors champ puis ramené : fonctionne partout)
+  const BL = () => CS * 0.16;
+  function ombre(w, h, r) {
+    const b = BL(),
+      [c, g] = cv(w + 2 * b, h + 2 * b),
+      off = w + 2 * b + 50;
+    g.shadowColor = "rgba(0,45,65,.42)";
+    g.shadowBlur = b * DPR;
+    g.shadowOffsetX = off * DPR;
+    rr(g, b - off, b, w, h, r);
+    g.fillStyle = "#000";
     g.fill();
     return c;
   }
@@ -198,6 +182,16 @@
     g.fill();
     g.fillStyle = gr;
     g.fill();
+    g.save(); // pont du bateau, légèrement en creux
+    rr(g, H * 0.12, H * 0.12, L - H * 0.24, H * 0.76, H * 0.32);
+    g.clip();
+    const dk = g.createLinearGradient(0, H * 0.12, 0, H * 0.88);
+    dk.addColorStop(0, "rgba(0,40,50,.16)");
+    dk.addColorStop(0.5, "rgba(255,255,255,.08)");
+    dk.addColorStop(1, "rgba(255,255,255,.22)");
+    g.fillStyle = dk;
+    g.fillRect(0, 0, L, H);
+    g.restore();
     g.strokeStyle = "rgba(255,255,255,.5)"; // biseau : liseré clair en haut, sombre en bas
     g.lineWidth = Math.max(1.5, H * 0.04);
     rr(g, g.lineWidth / 2, g.lineWidth / 2, L - g.lineWidth, H - g.lineWidth, H * 0.4);
@@ -257,20 +251,35 @@
   }
   function rocher() {
     const s = CS - 2 * PAD(),
-      [c, g] = cv(s, s);
-    const gr = g.createLinearGradient(0, 0, s * 0.3, s);
-    gr.addColorStop(0, "#a9bdb6");
-    gr.addColorStop(1, "#6d8782");
+      [c, g] = cv(s, s),
+      pal = (P && P.dec && P.dec.roc) || ["#a9bdb6", "#6d8782"];
+    const gr = g.createLinearGradient(0, 0, s * 0.35, s);
+    gr.addColorStop(0, pal[0]);
+    gr.addColorStop(1, pal[1]);
     g.fillStyle = gr;
     rr(g, 0, 0, s, s, s * 0.32);
     g.fill();
+    g.save(); // biseau : clair en haut à gauche, sombre en bas à droite
+    rr(g, 0, 0, s, s, s * 0.32);
+    g.clip();
+    g.lineWidth = s * 0.14;
     g.strokeStyle = "rgba(255,255,255,.4)";
-    g.lineWidth = 2;
-    rr(g, 1, 1, s - 2, s - 2, s * 0.31);
+    rr(g, 0, 0, s, s, s * 0.32);
     g.stroke();
-    g.fillStyle = "rgba(255,255,255,.22)";
+    g.strokeStyle = "rgba(20,50,55,.3)";
+    g.beginPath();
+    g.moveTo(s, s * 0.25);
+    g.lineTo(s, s);
+    g.lineTo(s * 0.25, s);
+    g.stroke();
+    g.restore();
+    g.fillStyle = "rgba(255,255,255,.24)";
     g.beginPath();
     g.ellipse(s * 0.36, s * 0.3, s * 0.2, s * 0.1, -0.5, 0, 7);
+    g.fill();
+    g.fillStyle = "rgba(20,50,55,.12)"; // faces du rocher
+    g.beginPath();
+    g.ellipse(s * 0.62, s * 0.66, s * 0.17, s * 0.1, 0.4, 0, 7);
     g.fill();
     return c;
   }
@@ -282,16 +291,23 @@
     CV.width = Math.round(S * DPR);
     CV.height = Math.round(S * DPR);
     CV.style.width = CV.style.height = S + "px";
-    M = S * 0.045;
+    M = S * 0.08;
     CS = (S - 2 * M) / T;
-    BG = fond();
-    if (P) {
-      P.spr = P.niv.bateaux.map(sprite);
-      P.roc = rocher();
-    }
+    if (P) refaire();
+    else BG = null;
     veut();
   }
 
+  // Sprites et fond de la partie (changement de décor ou de taille uniquement pour le fond)
+  function refaire() {
+    const k = cleBG(P.n);
+    if (!BG || BGK !== k) (BG = fond()), (BGK = k);
+    P.spr = P.niv.bateaux.map(sprite);
+    P.roc = rocher();
+    const pad = PAD();
+    P.omb = P.niv.bateaux.map((b) => ombre(b.dir === "h" ? b.long * CS - 2 * pad : CS - 2 * pad, b.dir === "h" ? CS - 2 * pad : b.long * CS - 2 * pad, CS * 0.4));
+    P.ombR = ombre(CS - 2 * pad, CS - 2 * pad, CS * 0.32);
+  }
   function cible(i) {
     return P.fin && i === 0 ? 8 : P.pl.pos[i];
   }
@@ -313,7 +329,12 @@
     const sx = (x) => M + x * CS,
       pad = PAD(),
       ex = EX();
-    for (const r of P.niv.rochers) C.drawImage(P.roc, sx(r.x) + pad, sx(r.y) + pad, CS - 2 * pad, CS - 2 * pad);
+    const bl = BL(),
+      os = CS * 0.05; // décalage de l'ombre vers le bas
+    for (const r of P.niv.rochers) {
+      C.drawImage(P.ombR, sx(r.x) + pad - bl, sx(r.y) + pad - bl + os, P.ombR.width / DPR, P.ombR.height / DPR);
+      C.drawImage(P.roc, sx(r.x) + pad, sx(r.y) + pad, CS - 2 * pad, CS - 2 * pad);
+    }
     const ordre = P.niv.bateaux.map((_, i) => i).sort((a, b) => (a === P.drag?.i) - (b === P.drag?.i));
     for (const i of ordre) {
       const b = P.niv.bateaux[i],
@@ -322,9 +343,7 @@
         py = h ? sx(b.y) : sx(P.d[i]),
         w = h ? b.long * CS : CS,
         ht = h ? CS : b.long * CS;
-      C.fillStyle = "rgba(0,50,70,.2)"; // ombre douce
-      rr(C, px + pad, py + pad + CS * 0.06, w - 2 * pad, ht - 2 * pad, CS * 0.4);
-      C.fill();
+      C.drawImage(P.omb[i], px + pad - bl, py + pad - bl + os * (P.drag?.i === i ? 2 : 1), P.omb[i].width / DPR, P.omb[i].height / DPR); // ombre douce (plus bas quand on soulève)
       C.drawImage(P.spr[i], px + pad - ex, py + pad - ex, w - 2 * pad + 2 * ex, ht - 2 * pad + 2 * ex);
     }
   }
@@ -407,8 +426,8 @@
     $("#cnln").textContent = "Niveau " + n;
     P = { n, niv, pl: N.plateau(niv), drag: null, fin: 0, fini: 0, tfin: 0, bloque: false };
     P.d = Array.from(P.pl.pos);
-    P.spr = niv.bateaux.map(sprite);
-    P.roc = rocher();
+    P.dec = D.decor(n);
+    refaire();
     st.get("cn:lv", 1) < n && st.set("cn:lv", n);
     demander(n + 1); // prépare le suivant pendant la partie
     sync();
