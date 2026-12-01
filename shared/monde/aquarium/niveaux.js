@@ -38,6 +38,7 @@ function aqTier(e) {
 }
 function aqNeed(e, t) {
   if (!e || UNL() || e.lk) return 0;
+  if ("w" === t && "spatial" === e.id) return 2;
   if ("f" === t) {
     if ((e.sw && !e.pk) || ["hippo", "discus", "raie", "lune", "tortue", "hockey", "gardien"].includes(e.id)) return 2;
     if ("royal" === e.id) return 3;
