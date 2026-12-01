@@ -99158,7 +99158,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1463 · gs715${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1464 · gs716${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99167,7 +99167,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1463 · gs715 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1464 · gs716 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -136652,9 +136652,9 @@ function nbMus(e) {
   }
   // ---------- Animations : tout dépend du temps écoulé (P.t, dt), jamais du nombre d'images ----------
   // Sprites, ombres et fond restent en cache ; seuls les effets (sillage, ondes, bulles, reflets, écluse) sont dessinés en direct.
-  const RS = { k: 240, c: 19 }, // ressort amorti (ω ≈ 15,5 rad/s, ζ ≈ 0,6) : léger dépassement puis stabilisation
-    DEP = 0.1, // dépassement maximal affiché (cases) : jamais dans le bateau voisin
-    SORT = { porte: 0.7, dep: 0.22, duree: 1.9, fin: 2.05 }, // sortie de Zeni (s)
+  const RS = { k: 150, c: 20 }, // ressort amorti (ω ≈ 12 rad/s, ζ ≈ 0,8) : léger dépassement puis stabilisation
+    DEP = 0.06, // dépassement maximal affiché (cases) : jamais dans le bateau voisin
+    SORT = { porte: 1, dep: 0.3, duree: 2.6, fin: 2.8 }, // sortie de Zeni (s)
     FADE = 0.25; // fondus (prefers-reduced-motion)
   const ease = (u) => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3);
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -136693,7 +136693,7 @@ function nbMus(e) {
     if (sp < 0.35) return void (P.wk[i] = 0);
     const r = rect(i, P.d[i]),
       a = CS * 0.08;
-    P.wk[i] += dt * Math.min(40, sp * 9);
+    P.wk[i] += dt * Math.min(22, sp * 5);
     while (P.wk[i] >= 1) {
       P.wk[i]--;
       const ax = r.hz ? (sg > 0 ? r.x + a : r.x + r.w - a) : r.cx + rnd(-0.3, 0.3) * r.w,
@@ -136715,7 +136715,7 @@ function nbMus(e) {
     const gx = S - M + M * 0.35,
       y0 = M + LIGNE * CS;
     P.fx.push({ k: "c", x: gx, y: y0 + CS / 2, t: 0, L: 1.3, R: CS * 1.2 }, { k: "c", x: gx, y: y0 + CS / 2, t: -0.35, L: 1.3, R: CS * 0.9 });
-    for (let j = 0; j < 22; j++)
+    for (let j = 0; j < 14; j++)
       P.fx.push({ k: "b", x: gx + CS * rnd(-1.8, 0.4), y: y0 + CS * rnd(0.12, 0.88), t: -rnd(0, 1.2), L: rnd(0.8, 1.4), r: CS * rnd(0.022, 0.055), dy: -CS * rnd(0.15, 0.4), ph: rnd(0, 6) });
   }
   function anim(i, dt, rm) {
@@ -136724,7 +136724,7 @@ function nbMus(e) {
       ex = P.fin && i === 0;
     let act = false;
     if (dg) {
-      P.d[i] = rm ? P.drag.t : d0 + (P.drag.t - d0) * (1 - Math.exp(-dt * 22)); // suit le doigt avec un léger retard
+      P.d[i] = rm ? P.drag.t : d0 + (P.drag.t - d0) * (1 - Math.exp(-dt * 14)); // suit le doigt avec un léger retard
       act = true;
     } else if (ex) {
       if (rm) d0 !== 8 && ((P.fd[0] = { f: d0, t: 0 }), (P.d[0] = 8));
@@ -136770,8 +136770,8 @@ function nbMus(e) {
     }
     if ((dg || ex) && dt > 0) P.v[i] += ((P.d[i] - d0) / dt - P.v[i]) * (1 - Math.exp(-dt * 25));
     const sp = P.v[i];
-    P.tl[i] += (Math.max(-0.07, Math.min(0.07, -sp * 0.018)) - P.tl[i]) * (1 - Math.exp(-dt * 10)); // inclinaison
-    P.lf[i] += ((dg ? 1 : 0) - P.lf[i]) * (1 - Math.exp(-dt * 12)); // bateau soulevé pendant le drag
+    P.tl[i] += (Math.max(-0.04, Math.min(0.04, -sp * 0.01)) - P.tl[i]) * (1 - Math.exp(-dt * 6)); // inclinaison
+    P.lf[i] += ((dg ? 1 : 0) - P.lf[i]) * (1 - Math.exp(-dt * 8)); // bateau soulevé pendant le drag
     P.sq[i] += dt;
     sillage(i, Math.abs(sp), Math.sign(sp), dt);
     return true;
@@ -136787,28 +136787,28 @@ function nbMus(e) {
       if (f.t < 0) continue;
       const u = f.t / f.L;
       if (f.k === "e") {
-        C.globalAlpha = 0.55 * (1 - u);
+        C.globalAlpha = 0.38 * (1 - u);
         C.fillStyle = ec;
         C.beginPath();
         C.arc(f.x + f.dx * u, f.y + f.dy * u, f.r * (0.6 + 0.9 * u), 0, 7);
         C.fill();
       } else if (f.k === "o" || f.k === "c") {
         const e = ease(u);
-        C.globalAlpha = (f.k === "c" ? 0.55 : 0.4) * (1 - u);
+        C.globalAlpha = (f.k === "c" ? 0.4 : 0.28) * (1 - u);
         C.strokeStyle = ec;
         C.lineWidth = Math.max(1, CS * (f.k === "c" ? 0.04 : 0.02) * (1 - u));
         C.beginPath();
         C.ellipse(f.x, f.y, f.R * e + 0.5, f.R * (f.k === "c" ? 0.75 : 0.55) * e + 0.5, 0, 0, 7);
         C.stroke();
       } else if (f.k === "r") {
-        const g = CS * 0.42 * ease(u);
-        C.globalAlpha = 0.5 * (1 - u);
+        const g = CS * 0.34 * ease(u);
+        C.globalAlpha = 0.35 * (1 - u);
         C.strokeStyle = ec;
         C.lineWidth = Math.max(1, CS * 0.045 * (1 - u));
         rr(C, f.x - g, f.y - g, f.w + 2 * g, f.h + 2 * g, Math.min(f.w, f.h) * 0.42 + g);
         C.stroke();
       } else if (f.k === "b") {
-        const x = f.x + Math.sin(f.ph + f.t * 6) * CS * 0.03,
+        const x = f.x + Math.sin(f.ph + f.t * 3) * CS * 0.03,
           y = f.y + f.dy * u,
           r = f.r * (0.7 + 0.5 * u);
         C.globalAlpha = 0.8 * Math.min(1, (1 - u) * 3, u * 8);
@@ -136870,10 +136870,10 @@ function nbMus(e) {
       sg = Math.sign(sp),
       lf = rm ? 0 : P.lf[i],
       ph = P.ph[i];
-    const am = rm ? 0 : CS * (z ? 0.028 : 0.013), // balancement permanent, plus marqué pour Zeni
-      bx = am * 0.5 * Math.sin(t * 0.83 + ph * 1.7),
-      by = am * Math.sin(t * 1.27 + ph),
-      rot = rm ? 0 : P.tl[i] + (z ? 0.024 : 0.011) * Math.sin(t * 1.05 + ph * 0.6);
+    const am = rm ? 0 : CS * (z ? 0.018 : 0.008), // balancement permanent, plus marqué pour Zeni
+      bx = am * 0.5 * Math.sin(t * 0.55 + ph * 1.7),
+      by = am * Math.sin(t * 0.85 + ph),
+      rot = rm ? 0 : P.tl[i] + (z ? 0.015 : 0.007) * Math.sin(t * 0.7 + ph * 0.6);
     C.globalAlpha = a;
     // ombre : s'allonge vers l'arrière pendant le glissement, plus basse quand le bateau est soulevé, se contracte à l'arrêt
     const ext = Math.min(0.45, Math.abs(sp) * 0.06) * CS,
@@ -136884,7 +136884,7 @@ function nbMus(e) {
     C.drawImage(O, r.cx - sw / 2 - (r.hz ? (sg * ext) / 2 : 0), r.cy - sh / 2 + CS * 0.05 * (1 + lf) - (r.hz ? 0 : (sg * ext) / 2), sw, sh);
     if (z) {
       // reflet de lumière sur l'eau autour de Zeni
-      const k = rm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 1.9 + 1.3),
+      const k = rm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 1.1 + 1.3),
         gx = r.cx + bx + r.w * 0.12,
         gy = r.cy + by * 0.3,
         R = r.w * 0.72;
@@ -136902,11 +136902,11 @@ function nbMus(e) {
         C.lineCap = "round";
         C.lineWidth = Math.max(1, CS * 0.018);
         for (let j = 0; j < 3; j++) {
-          const s = Math.sin(t * 2.3 + j * 2.1);
+          const s = Math.sin(t * 1.3 + j * 2.1);
           if (s <= 0) continue;
           const lx = r.x + r.w * (0.22 + 0.3 * j) + Math.sin(t * 0.7 + j) * CS * 0.05,
             ly = j === 1 ? r.y - CS * 0.035 : r.y + r.h + CS * 0.035;
-          C.globalAlpha = a * 0.6 * s;
+          C.globalAlpha = a * 0.4 * s;
           C.beginPath();
           C.moveTo(lx - CS * 0.06, ly);
           C.lineTo(lx + CS * 0.06, ly);
@@ -136937,7 +136937,7 @@ function nbMus(e) {
     if (P.bk > 0.01) {
       // Reflet bleuté sur l'écluse : une aide, jamais une punition (apparaît en fondu, ondule doucement)
       const x1 = S - M,
-        a = P.bk * (rm ? 1 : 0.85 + 0.15 * Math.sin(t * 2.2));
+        a = P.bk * (rm ? 1 : 0.85 + 0.15 * Math.sin(t * 1.2));
       const g = C.createLinearGradient(x1 - CS * 1.4, 0, S, 0);
       g.addColorStop(0, "rgba(170,220,255,0)");
       g.addColorStop(1, `rgba(190,230,255,${0.7 * a})`);
