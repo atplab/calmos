@@ -80,7 +80,7 @@
     /* déblocage définitif : déplacer des objets d'un bassin à l'autre ne reverrouille rien */
     stk = (k, r) => (r && !st.get(k, 0) && st.set(k, 1), !!(r || st.get(k, 0))),
     okb = () => stk("aq:ub", UNL() || at("aq", 0) || nf("aq") >= 6 || nf("aq2") > 0),
-    okc = () => stk("aq:uc", UNL() || at("aq", 1) || at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0);
+    okc = () => stk("aq:uc2", UNL() || at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0);
   const OK = { b: okb, c: okc, g2: ok2 },
     SH = () => MD.filter((v) => !OK[v] || OK[v]() || v === md()),
     sg = () =>
