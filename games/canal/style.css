@@ -1,4 +1,4 @@
-/* Bouchons au ponton : écran de jeu (étape 2 : interface simple, sans décors ni animations) */
+/* Bouchons au ponton : écran de jeu. La scène (#cnlc) couvre tout l'écran ; l'interface DOM flotte par-dessus. */
 .cnl {
   display: flex;
   flex-direction: column;
@@ -7,7 +7,7 @@
   max-width: 640px;
   margin: 0 auto;
   padding: 10px 12px 22px;
-  color: #e6f2f0;
+  color: #17454f;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -41,11 +41,34 @@
   width: min(100%, calc(100dvh - 170px));
   aspect-ratio: 1;
 }
-.cnlb canvas {
+#cnlc {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0;
   display: block;
   touch-action: none;
-  border-radius: 18px;
-  box-shadow: 0 6px 22px rgba(20, 70, 80, 0.22);
+}
+.cnl > :not(canvas) {
+  position: relative;
+  z-index: 1;
+}
+.cnlb {
+  pointer-events: none;
+}
+.cnlw {
+  pointer-events: auto;
+}
+.cnlh {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.cnln,
+.cnlm {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 252, 240, 0.7);
+  white-space: nowrap;
+  opacity: 1 !important;
 }
 .cnlf {
   display: flex;

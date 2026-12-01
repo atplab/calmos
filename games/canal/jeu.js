@@ -11,8 +11,7 @@
     LIGNE = N.LIGNE,
     SORTI = N.SORTI;
   const MARQUE = "racine.Canal" + "Niveaux = API"; // repère la balise <script> de niveaux.js
-  const COUL = ["#4f9d9a", "#6fb7c4", "#8fc9a8", "#3f7f9a", "#a5cfc4", "#7fa8c9", "#5ea58c"];
-  const MQ = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null,
+    const MQ = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null,
     RM = () => !!(MQ && MQ.matches);
   const lvSave = () => Math.max(1, Math.floor(st.get("cn:lv", 1)) || 1);
 
@@ -90,9 +89,15 @@
   }
 
   // ---------- Écran de jeu ----------
+  // Le canvas couvre tout l'écran (position fixe) : c'est le lieu entier (ciel, berges, bassin, écluse, canal).
+  // Le plateau est l'eau du bassin, à l'emplacement de #cnlb (OX, OY, côté S). Interface en DOM par-dessus.
   let CV = null,
     C = null,
-    S = 0, // côté du canvas en px CSS
+    W = 0, // taille de la scène (px CSS)
+    HC = 0,
+    OX = 0, // coin du plateau dans la scène
+    OY = 0,
+    S = 0, // côté du plateau en px CSS
     DPR = 1,
     M = 0, // épaisseur des berges
     CS = 0, // côté d'une case
@@ -100,6 +105,7 @@
     ARR = [],
     P = null, // partie : { n, niv, pl, d[], drag, fin, tfin, bloque, spr[] }
     BG = null,
+    TOUT = true, // la scène entière doit être redessinée (sinon : seulement la zone animée)
     last = 0;
   const vivant = () => !!CV && document.getElementById("cnlc") === CV && cur === ID;
   const stop = () => {
@@ -117,6 +123,16 @@
     g.beginPath();
     g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h);
   }
+  const ell = (g, x, y, a, b) => {
+    g.beginPath();
+    g.ellipse(x, y, Math.max(0.1, a), Math.max(0.1, b), 0, 0, 7);
+  };
+  const mel = (c1, c2, t) => {
+    const p = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    const A = p(c1),
+      B = p(c2);
+    return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  };
   const cv = (w, h) => {
     const c = document.createElement("canvas");
     c.width = Math.max(1, Math.ceil(w * DPR));
@@ -126,188 +142,459 @@
     return [c, g];
   };
 
-  // Fond : ciel, berges, eau, accessoires (games/canal/decors.js) ; pré-rendu une fois par palier / taille, jamais par image
+  // Scène : pré-rendue une fois par décor / taille d'écran (games/canal/decors.js), jamais par image
   let BGK = "";
+  const decN = () => (P ? P.dec : D.decor(lvSave()));
   function fond() {
-    return D.dessiner(cv, P ? P.dec : D.decor(lvSave()), { S, M, CS, T, LIGNE });
+    return D.dessiner(cv, decN(), { S, M, CS, T, LIGNE, W, H: HC, OX, OY });
   }
-  const cleBG = (n) => { const d = D.decor(n); return d.palier + "|" + d.index + "|" + S; };
-  // Ombre douce pré-rendue (flou par shadowBlur, décalé hors champ puis ramené : fonctionne partout)
-  const BL = () => CS * 0.16;
-  function ombre(w, h, r) {
-    const b = BL(),
-      [c, g] = cv(w + 2 * b, h + 2 * b),
-      off = w + 2 * b + 50;
-    g.shadowColor = "rgba(0,45,65,.42)";
-    g.shadowBlur = b * DPR;
+  const cleBG = () => {
+    const d = decN();
+    return [d.palier, d.index, S, W, HC, OX, OY, DPR].join("|");
+  };
+
+  // ---------- Bateaux : sprites pré-rendus hors écran ----------
+  // Coque peinte (couleur, liseré) ; Zeni est le seul bateau jaune doux. Proue pointue, poupe carrée (ou ronde pour les barques).
+  const COUL = [
+    ["#d9776a", "#fbeee0"],
+    ["#4f6fa3", "#f4ead2"],
+    ["#f1ece0", "#3f5f8f"],
+    ["#5c9468", "#f6ecd2"],
+    ["#c9824f", "#fbf1dc"],
+    ["#9a7bb0", "#f7efe0"],
+    ["#b5564e", "#f3e7cf"],
+  ];
+  const ZENI = ["#f2cf72", "#fff3cf"];
+  const EX = () => CS * 0.13, // marge autour du sprite (rames, voile, lanterne)
+    PAD = () => CS * 0.08;
+  const dims = (b) => [b.long * CS - 2 * PAD(), CS - 2 * PAD()];
+  // sens de la proue : Zeni vers l'écluse ; les autres selon leur position (fixe pour un niveau)
+  const proue = (b, i) => (b.zeni ? 1 : (b.x * 7 + b.y * 3 + i) & 1 ? 1 : -1);
+  // repère local : proue vers +x, longueur L sur x, largeur H sur y
+  function orienter(g, b, i, L, H, m) {
+    g.translate(m, m);
+    if (b.dir !== "h") {
+      g.translate(H, 0);
+      g.rotate(Math.PI / 2);
+    }
+    if (proue(b, i) < 0) {
+      g.translate(L, 0);
+      g.scale(-1, 1);
+    }
+  }
+  // vecteur de l'écran (px CSS) → repère local (pour la lumière et le relief, toujours venus du haut de l'écran)
+  const versLocal = (g) => {
+    const m = g.getTransform().invertSelf();
+    return (sx, sy) => [(m.a * sx + m.c * sy) * DPR, (m.b * sx + m.d * sy) * DPR];
+  };
+  function coque(g, x0, y0, x1, y1, ronde) {
+    const h = y1 - y0,
+      nez = Math.min(h * 1.1, (x1 - x0) * 0.42),
+      r = h * (ronde ? 0.46 : 0.18),
+      ym = (y0 + y1) / 2;
+    g.beginPath();
+    g.moveTo(x0 + r, y0);
+    g.lineTo(x1 - nez, y0);
+    g.bezierCurveTo(x1 - nez * 0.35, y0, x1 - nez * 0.06, ym - h * 0.14, x1, ym);
+    g.bezierCurveTo(x1 - nez * 0.06, ym + h * 0.14, x1 - nez * 0.35, y1, x1 - nez, y1);
+    g.lineTo(x0 + r, y1);
+    g.quadraticCurveTo(x0, y1, x0, y1 - r);
+    g.lineTo(x0, y0 + r);
+    g.quadraticCurveTo(x0, y0, x0 + r, y0);
+    g.closePath();
+  }
+  const ronde = (b) => !b.zeni && b.detail === "rames" && b.long < 3;
+  // Silhouette floue de la coque (ombre portée, reflet) : flou par shadowBlur, dessin décalé hors champ puis ramené
+  function silhouette(b, i, coul, fl) {
+    const [L, H] = dims(b),
+      h = b.dir === "h",
+      cw = (h ? L : H) + 2 * fl,
+      [c, g] = cv(cw, (h ? H : L) + 2 * fl),
+      off = cw + 50;
+    g.shadowColor = coul;
+    g.shadowBlur = fl * DPR;
     g.shadowOffsetX = off * DPR;
-    rr(g, b - off, b, w, h, r);
+    g.translate(-off, 0);
+    orienter(g, b, i, L, H, fl);
+    coque(g, 0, 0, L, H, ronde(b));
     g.fillStyle = "#000";
     g.fill();
     return c;
   }
-
-  // Sprites pré-rendus : un canvas hors écran par bateau (marge EX autour pour les rames)
-  const EX = () => CS * 0.12,
-    PAD = () => CS * 0.09;
   function sprite(b, i) {
-    const L = b.long * CS - 2 * PAD(),
-      H = CS - 2 * PAD(),
+    const [L, H] = dims(b),
       ex = EX(),
-      h = b.dir === "h";
+      h = b.dir === "h",
+      z = !!b.zeni,
+      ro = ronde(b),
+      det = z ? "" : b.detail,
+      cab = !z && b.long >= 3;
     const [c, g] = cv((h ? L : H) + 2 * ex, (h ? H : L) + 2 * ex);
-    g.translate(ex, ex);
-    if (!h) {
-      g.translate(H, 0);
-      g.rotate(Math.PI / 2);
+    orienter(g, b, i, L, H, ex);
+    const loc = versLocal(g),
+      [coqC, lisC] = z ? ZENI : COUL[i % COUL.length],
+      haut = loc(-0.45, -0.9)[1] < 0 ? 0 : H, // bord local tourné vers la lumière
+      [dx, dy] = loc(0, H * 0.075); // « vers le bas de l'écran » : relief et ombres internes
+    const grad = (c0, c1) => {
+      const q = g.createLinearGradient(0, haut, 0, H - haut);
+      q.addColorStop(0, c0);
+      q.addColorStop(1, c1);
+      return q;
+    };
+    g.lineCap = "round";
+    // rames : sous la coque, pales dans l'eau
+    if (det === "rames")
+      for (const f of [0.36, 0.64])
+        for (const s of [-1, 1]) {
+          const y1 = s < 0 ? -ex * 0.8 : H + ex * 0.8;
+          g.strokeStyle = "#7d5f3e";
+          g.lineWidth = Math.max(1.5, H * 0.055);
+          g.beginPath();
+          g.moveTo(L * f, H / 2);
+          g.lineTo(L * f - H * 0.3, y1);
+          g.stroke();
+          g.fillStyle = "#d9c39a";
+          ell(g, L * f - H * 0.32, y1, H * 0.13, ex * 0.3);
+          g.fill();
+        }
+    // 1. ligne de flottaison sombre (coque décalée vers le bas de l'écran)
+    g.save();
+    g.translate(dx, dy);
+    coque(g, 0, 0, L, H, ro);
+    g.fillStyle = mel(coqC, "#0e2a33", 0.62);
+    g.fill();
+    g.restore();
+    // 2. coque peinte, modelée par la lumière
+    coque(g, 0, 0, L, H, ro);
+    g.fillStyle = coqC;
+    g.fill();
+    g.fillStyle = grad("rgba(255,255,255,.4)", "rgba(10,30,40,.26)");
+    g.fill();
+    // 3. liseré de couleur
+    const k1 = H * 0.13;
+    coque(g, k1, k1, L - k1, H - k1, ro);
+    g.strokeStyle = lisC;
+    g.lineWidth = H * 0.065;
+    g.stroke();
+    // 4. pont en bois, lames dans la longueur
+    const k2 = H * (z ? 0.3 : 0.27);
+    coque(g, k2, k2, L - k2, H - k2, ro);
+    g.fillStyle = grad(z ? "#f3dfb2" : "#dcbb8a", z ? "#d4b475" : "#ae8656");
+    g.fill();
+    g.save();
+    g.clip();
+    g.strokeStyle = "rgba(90,60,30,.3)";
+    g.lineWidth = 1;
+    for (let j = 1; j < 4; j++) {
+      const y = k2 + ((H - 2 * k2) * j) / 4;
+      g.beginPath();
+      g.moveTo(0, y);
+      g.lineTo(L, y);
+      g.stroke();
     }
-    const base = b.zeni ? "#f3d98a" : COUL[i % COUL.length];
-    const gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, b.zeni ? "#f9e7aa" : "rgba(255,255,255,.55)");
-    gr.addColorStop(0.35, base);
-    gr.addColorStop(1, b.zeni ? "#d9b45e" : "rgba(0,50,60,.35)");
-    // rames : sous la coque
-    if (b.detail === "rames") {
-      g.strokeStyle = "#8a7a52";
-      g.lineWidth = Math.max(2, H * 0.06);
-      g.lineCap = "round";
-      for (const f of [0.34, 0.64]) {
+    g.translate(dx * 0.7, dy * 0.7); // ombre du plat-bord sur le pont, côté lumière
+    coque(g, k2, k2, L - k2, H - k2, ro);
+    g.strokeStyle = "rgba(60,35,15,.26)";
+    g.lineWidth = H * 0.12;
+    g.stroke();
+    g.restore();
+    // 5. arête claire du plat-bord, tableau arrière, anneau de proue
+    coque(g, 0.8, 0.8, L - 0.8, H - 0.8, ro);
+    g.strokeStyle = "rgba(255,255,255,.4)";
+    g.lineWidth = 1.2;
+    g.stroke();
+    if (!ro) {
+      g.strokeStyle = "rgba(60,35,15,.35)";
+      g.lineWidth = Math.max(1, H * 0.04);
+      g.beginPath();
+      g.moveTo(k2 * 0.55, k2);
+      g.lineTo(k2 * 0.55, H - k2);
+      g.stroke();
+    }
+    g.fillStyle = "#6d777b";
+    ell(g, L - H * 0.42, H / 2, H * 0.05, H * 0.05);
+    g.fill();
+    // 6. détail distinctif
+    if (det === "rames")
+      for (const f of [0.36, 0.64]) {
+        g.fillStyle = "rgba(60,35,15,.25)";
+        g.fillRect(L * f - H * 0.06 + dx, k2 + dy, H * 0.12, H - 2 * k2);
+        g.fillStyle = "#9b7449";
+        g.fillRect(L * f - H * 0.06, k2, H * 0.12, H - 2 * k2);
+      }
+    if (cab) {
+      // cabine : toit à deux pans, murs visibles du côté bas de l'écran avec deux hublots éclairés
+      const x0 = L * 0.16,
+        x1 = L * 0.56,
+        y0 = H * 0.22,
+        y1 = H * 0.78;
+      g.fillStyle = "rgba(40,25,10,.3)";
+      rr(g, x0 + dx * 1.6, y0 + dy * 1.6, x1 - x0, y1 - y0, H * 0.08);
+      g.fill();
+      g.fillStyle = mel(coqC, "#2a2a2a", 0.3);
+      rr(g, x0 + dx, y0 + dy, x1 - x0, y1 - y0, H * 0.08);
+      g.fill();
+      g.fillStyle = "#ffe7a6";
+      for (const f of [0.3, 0.7]) {
+        ell(g, x0 + (x1 - x0) * f + dx * 0.75, (haut ? y0 : y1) + dy * 0.75, H * 0.05, H * 0.05);
+        g.fill();
+      }
+      g.fillStyle = mel(lisC, "#ffffff", 0.15);
+      rr(g, x0, y0, x1 - x0, y1 - y0, H * 0.08);
+      g.fill();
+      g.fillStyle = "rgba(60,40,20,.16)";
+      g.fillRect(x0, haut ? y0 : H / 2, x1 - x0, (y1 - y0) / 2);
+      g.strokeStyle = "rgba(90,60,30,.35)";
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(x0 + 2, H / 2);
+      g.lineTo(x1 - 2, H / 2);
+      g.stroke();
+      g.fillStyle = "#4b4f52";
+      ell(g, x0 + (x1 - x0) * 0.22, H * 0.36, H * 0.055, H * 0.055);
+      g.fill();
+    }
+    if (det === "voile") {
+      // mât, bôme et voile gonflée (avec son ombre sur le pont)
+      const mx = cab ? L * 0.7 : L * 0.58,
+        bx = cab ? L * 0.2 : L * 0.14,
+        bo = (haut ? -1 : 1) * H * 0.36;
+      const voile = (ox, oy) => {
         g.beginPath();
-        g.moveTo(L * f, -ex * 0.8);
-        g.lineTo(L * f, H + ex * 0.8);
+        g.moveTo(mx + ox, H / 2 + oy);
+        g.quadraticCurveTo((mx + bx) / 2 + ox, H / 2 + bo * 1.5 + oy, bx + ox, H / 2 + bo * 0.12 + oy);
+        g.lineTo(mx + ox, H / 2 + oy);
+      };
+      voile(dx * 2.6, dy * 2.6);
+      g.fillStyle = "rgba(30,40,40,.2)";
+      g.fill();
+      voile(0, 0);
+      const vg = g.createLinearGradient(mx, H / 2, bx, H / 2 + bo);
+      vg.addColorStop(0, "#fffaf0");
+      vg.addColorStop(1, "#e6d9bb");
+      g.fillStyle = vg;
+      g.fill();
+      g.strokeStyle = "rgba(150,130,100,.35)";
+      g.lineWidth = 1;
+      for (const f of [0.35, 0.65]) {
+        g.beginPath();
+        g.moveTo(mx - (mx - bx) * f, H / 2);
+        g.lineTo(mx - (mx - bx) * f * 0.85, H / 2 + bo * f * 0.9);
         g.stroke();
       }
-    }
-    g.fillStyle = base;
-    rr(g, 0, 0, L, H, H * 0.42);
-    g.fill();
-    g.fillStyle = gr;
-    g.fill();
-    g.save(); // pont du bateau, légèrement en creux
-    rr(g, H * 0.12, H * 0.12, L - H * 0.24, H * 0.76, H * 0.32);
-    g.clip();
-    const dk = g.createLinearGradient(0, H * 0.12, 0, H * 0.88);
-    dk.addColorStop(0, "rgba(0,40,50,.16)");
-    dk.addColorStop(0.5, "rgba(255,255,255,.08)");
-    dk.addColorStop(1, "rgba(255,255,255,.22)");
-    g.fillStyle = dk;
-    g.fillRect(0, 0, L, H);
-    g.restore();
-    g.strokeStyle = "rgba(255,255,255,.5)"; // biseau : liseré clair en haut, sombre en bas
-    g.lineWidth = Math.max(1.5, H * 0.04);
-    rr(g, g.lineWidth / 2, g.lineWidth / 2, L - g.lineWidth, H - g.lineWidth, H * 0.4);
-    g.stroke();
-    g.strokeStyle = "rgba(20,60,70,.25)";
-    g.beginPath();
-    g.arc(H * 0.42, H * 0.58, H * 0.42 - 1, Math.PI * 0.55, Math.PI * 0.95);
-    g.moveTo(H * 0.42, H - 1);
-    g.lineTo(L - H * 0.42, H - 1);
-    g.stroke();
-    if (b.zeni) {
-      g.fillStyle = "#fff6e3"; // Zeni, assis
+      g.strokeStyle = "#7d5f3e";
+      g.lineWidth = Math.max(1.5, H * 0.05);
       g.beginPath();
-      g.arc(L * 0.42, H * 0.5, H * 0.24, 0, 7);
-      g.fill();
-      g.fillStyle = "#3a5a63";
-      g.beginPath();
-      g.arc(L * 0.42 + H * 0.07, H * 0.45, H * 0.03, 0, 7);
-      g.arc(L * 0.42 + H * 0.07, H * 0.57, H * 0.03, 0, 7);
-      g.fill();
-      g.strokeStyle = "#5fb3a6";
-      g.lineWidth = H * 0.07;
-      g.beginPath();
-      g.arc(L * 0.42, H * 0.5, H * 0.24, -1.2, 1.2);
+      g.moveTo(mx, H / 2);
+      g.lineTo(bx, H / 2);
       g.stroke();
-    } else if (b.detail === "voile") {
-      g.fillStyle = "#fbf3df";
-      g.beginPath();
-      g.moveTo(L * 0.34, H * 0.2);
-      g.lineTo(L * 0.34, H * 0.8);
-      g.lineTo(L * 0.7, H * 0.5);
-      g.closePath();
+      g.fillStyle = "#6a4c30";
+      ell(g, mx, H / 2, H * 0.075, H * 0.075);
       g.fill();
-      g.fillStyle = "rgba(0,60,70,.18)";
-      g.fillRect(L * 0.33, H * 0.15, H * 0.05, H * 0.7);
-    } else if (b.detail === "lanterne") {
-      const lx = L * 0.78;
-      const rg = g.createRadialGradient(lx, H * 0.5, 0, lx, H * 0.5, H * 0.3);
-      rg.addColorStop(0, "rgba(255,244,205,.95)");
-      rg.addColorStop(1, "rgba(255,244,205,0)");
-      g.fillStyle = rg;
-      g.fillRect(lx - H * 0.3, 0, H * 0.6, H);
-      g.fillStyle = "#fff1c9";
+      g.fillStyle = lisC === "#3f5f8f" ? "#d9776a" : lisC;
       g.beginPath();
-      g.arc(lx, H * 0.5, H * 0.12, 0, 7);
+      g.moveTo(mx, H / 2);
+      g.lineTo(mx - H * 0.3, H / 2 - bo * 0.25);
+      g.lineTo(mx - H * 0.05, H / 2 - bo * 0.1);
       g.fill();
-    } else if (b.detail === "rames") {
-      g.fillStyle = "#e9dcb8";
-      for (const f of [0.34, 0.64]) {
-        g.beginPath();
-        g.ellipse(L * f, -ex * 0.55, H * 0.1, ex * 0.35, 0, 0, 7);
-        g.ellipse(L * f, H + ex * 0.55, H * 0.1, ex * 0.35, 0, 0, 7);
+    }
+    if (det === "lanterne") {
+      // lanterne sur un poteau à la poupe : halo chaud sur le pont et l'eau
+      const lx = L * (cab ? 0.08 : 0.16) + H * 0.1,
+        ly = H / 2;
+      const hal = g.createRadialGradient(lx, ly, 0, lx, ly, H * 0.62);
+      hal.addColorStop(0, "rgba(255,236,170,.6)");
+      hal.addColorStop(1, "rgba(255,236,170,0)");
+      g.fillStyle = hal;
+      g.fillRect(lx - H * 0.62, ly - H * 0.62, H * 1.24, H * 1.24);
+      g.fillStyle = "rgba(40,25,10,.3)";
+      ell(g, lx + dx * 1.5, ly + dy * 1.5, H * 0.1, H * 0.1);
+      g.fill();
+      g.fillStyle = "#5a4630";
+      rr(g, lx - H * 0.09, ly - H * 0.09, H * 0.18, H * 0.18, H * 0.06);
+      g.fill();
+      g.fillStyle = "#ffdc85";
+      ell(g, lx, ly, H * 0.065, H * 0.065);
+      g.fill();
+      g.fillStyle = "#fffbe8";
+      ell(g, lx - H * 0.015, ly - H * 0.015, H * 0.03, H * 0.03);
+      g.fill();
+    }
+    if (z) {
+      // fanion à la poupe, puis Zeni assis à l'avant, regard vers la proue
+      const fx = k2 * 1.4,
+        zx = L - H * 0.98,
+        zy = H / 2,
+        zr = H * 0.3;
+      g.fillStyle = "rgba(40,30,10,.25)";
+      g.beginPath();
+      g.moveTo(fx + dx * 2, zy + dy * 2);
+      g.lineTo(fx - H * 0.05 + dx * 2, zy - H * 0.3 + dy * 2);
+      g.lineTo(fx + H * 0.3 + dx * 2, zy - H * 0.2 + dy * 2);
+      g.fill();
+      g.fillStyle = "#5fb3a6";
+      g.beginPath();
+      g.moveTo(fx, zy);
+      g.lineTo(fx - H * 0.05, zy - H * 0.3);
+      g.lineTo(fx + H * 0.3, zy - H * 0.2);
+      g.fill();
+      g.fillStyle = "#6a4c30";
+      ell(g, fx, zy, H * 0.05, H * 0.05);
+      g.fill();
+      g.fillStyle = "#5fb3a6";
+      rr(g, zx - zr * 1.45, zy - zr * 1.05, zr * 1.5, zr * 2.1, zr * 0.5);
+      g.fill();
+      g.fillStyle = "rgba(60,40,10,.25)";
+      ell(g, zx + dx * 1.6, zy + dy * 1.6, zr * 1.05, zr * 1.05);
+      g.fill();
+      for (const s of [-1, 1]) {
+        g.fillStyle = "#f3e6c8";
+        ell(g, zx - zr * 0.5, zy + s * zr * 0.82, zr * 0.3, zr * 0.24);
+        g.fill();
+      }
+      const [lx, ly] = loc(-zr * 0.35, -zr * 0.45),
+        tg = g.createRadialGradient(zx + lx, zy + ly, 0, zx, zy, zr * 1.1);
+      tg.addColorStop(0, "#fffdf6");
+      tg.addColorStop(1, "#ead8b5");
+      g.fillStyle = tg;
+      ell(g, zx, zy, zr, zr);
+      g.fill();
+      g.strokeStyle = "#4fa89a";
+      g.lineWidth = zr * 0.3;
+      g.beginPath();
+      g.arc(zx, zy, zr * 0.9, Math.PI * 0.62, Math.PI * 1.38);
+      g.stroke();
+      g.fillStyle = "#2f4a52";
+      for (const s of [-1, 1]) {
+        ell(g, zx + zr * 0.48, zy + s * zr * 0.32, zr * 0.11, zr * 0.14);
+        g.fill();
+      }
+      g.fillStyle = "rgba(240,150,140,.55)";
+      for (const s of [-1, 1]) {
+        ell(g, zx + zr * 0.34, zy + s * zr * 0.66, zr * 0.13, zr * 0.09);
         g.fill();
       }
     }
     return c;
   }
-  function rocher() {
+  // Rocher : pierre irrégulière à facettes, mousse et collerette d'écume (forme fixe par numéro)
+  const MR = () => CS * 0.12;
+  function rocher(j) {
     const s = CS - 2 * PAD(),
-      [c, g] = cv(s, s),
-      pal = (P && P.dec && P.dec.roc) || ["#a9bdb6", "#6d8782"];
-    const gr = g.createLinearGradient(0, 0, s * 0.35, s);
-    gr.addColorStop(0, pal[0]);
+      m = MR(),
+      [c, g] = cv(s + 2 * m, s + 2 * m),
+      d = (P && P.dec) || {},
+      pal = d.roc || ["#a9bdb6", "#6d8782"],
+      cx = s / 2 + m,
+      cy = s / 2 + m;
+    let q = (j + 1) * 9301 + 49297;
+    const r = () => ((q = (q * 9301 + 49297) % 233280) / 233280);
+    const pts = [];
+    for (let k = 0; k < 9; k++) {
+      const an = (k / 9) * Math.PI * 2 + r() * 0.3,
+        ra = s * 0.48 * (0.8 + 0.2 * r());
+      pts.push([cx + Math.cos(an) * ra, cy + Math.sin(an) * ra * 0.92]);
+    }
+    const forme = (ox, oy, k) => {
+      g.beginPath();
+      const p = (i) => pts[(i + 9) % 9].map((v, n) => (v - (n ? cy : cx)) * k + (n ? cy : cx) + (n ? oy : ox));
+      let [ax, ay] = p(0),
+        [bx, by] = p(1);
+      g.moveTo((ax + bx) / 2, (ay + by) / 2);
+      for (let i = 1; i <= 9; i++) {
+        [ax, ay] = p(i);
+        [bx, by] = p(i + 1);
+        g.quadraticCurveTo(ax, ay, (ax + bx) / 2, (ay + by) / 2);
+      }
+      g.closePath();
+    };
+    g.strokeStyle = d.ecume || "#eef8f6";
+    g.globalAlpha = 0.55;
+    g.lineWidth = Math.max(1, CS * 0.035);
+    forme(0, s * 0.03, 1.1);
+    g.stroke();
+    g.globalAlpha = 1;
+    forme(0, s * 0.06, 1);
+    g.fillStyle = mel(pal[1], "#102a30", 0.45);
+    g.fill();
+    forme(0, 0, 1);
+    const gr = g.createLinearGradient(cx - s * 0.4, cy - s * 0.45, cx + s * 0.3, cy + s * 0.45);
+    gr.addColorStop(0, mel(pal[0], "#ffffff", 0.15));
     gr.addColorStop(1, pal[1]);
     g.fillStyle = gr;
-    rr(g, 0, 0, s, s, s * 0.32);
     g.fill();
-    g.save(); // biseau : clair en haut à gauche, sombre en bas à droite
-    rr(g, 0, 0, s, s, s * 0.32);
+    g.save();
     g.clip();
-    g.lineWidth = s * 0.14;
-    g.strokeStyle = "rgba(255,255,255,.4)";
-    rr(g, 0, 0, s, s, s * 0.32);
-    g.stroke();
-    g.strokeStyle = "rgba(20,50,55,.3)";
+    g.fillStyle = "rgba(255,255,255,.22)"; // facette éclairée
     g.beginPath();
-    g.moveTo(s, s * 0.25);
-    g.lineTo(s, s);
-    g.lineTo(s * 0.25, s);
-    g.stroke();
+    g.moveTo(pts[5][0], pts[5][1]);
+    g.lineTo(cx + s * 0.05, cy - s * 0.02);
+    g.lineTo(pts[7][0], pts[7][1]);
+    g.lineTo(pts[6][0], pts[6][1] - s * 0.1);
+    g.fill();
+    g.fillStyle = "rgba(20,40,45,.18)"; // facette à l'ombre
+    g.beginPath();
+    g.moveTo(cx + s * 0.05, cy - s * 0.02);
+    g.lineTo(pts[1][0], pts[1][1] + s * 0.1);
+    g.lineTo(pts[3][0], pts[3][1] + s * 0.1);
+    g.fill();
+    g.fillStyle = mel(d.herbe || "#a9c79a", "#2f5a3a", 0.2); // mousse au sommet
+    ell(g, cx - s * 0.12, cy - s * 0.3, s * 0.22, s * 0.1);
+    g.fill();
+    ell(g, cx + s * 0.14, cy - s * 0.24, s * 0.1, s * 0.06);
+    g.fill();
     g.restore();
-    g.fillStyle = "rgba(255,255,255,.24)";
-    g.beginPath();
-    g.ellipse(s * 0.36, s * 0.3, s * 0.2, s * 0.1, -0.5, 0, 7);
-    g.fill();
-    g.fillStyle = "rgba(20,50,55,.12)"; // faces du rocher
-    g.beginPath();
-    g.ellipse(s * 0.62, s * 0.66, s * 0.17, s * 0.1, 0.4, 0, 7);
-    g.fill();
     return c;
   }
   function construire() {
     if (!CV) return;
-    const r = $("#cnlb").getBoundingClientRect();
+    const r = $("#cnlb").getBoundingClientRect(),
+      de = document.documentElement;
     S = Math.max(180, Math.floor(r.width));
-    DPR = Math.min(3, window.devicePixelRatio || 1);
-    CV.width = Math.round(S * DPR);
-    CV.height = Math.round(S * DPR);
-    CV.style.width = CV.style.height = S + "px";
+    W = Math.max(S, de.clientWidth || innerWidth);
+    HC = Math.max(S, innerHeight);
+    OX = Math.round(r.left);
+    OY = Math.round(r.top);
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    CV.width = Math.round(W * DPR);
+    CV.height = Math.round(HC * DPR);
+    CV.style.width = W + "px";
+    CV.style.height = HC + "px";
     M = S * 0.08;
     CS = (S - 2 * M) / T;
+    TOUT = true;
     if (P) refaire();
-    else BG = null;
     veut();
   }
+  // la position du plateau a changé (défilement, clavier, barre d'adresse) : on recale la scène
+  function recaler() {
+    const b = $("#cnlb");
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    (Math.round(r.left) !== OX || Math.round(r.top) !== OY || Math.floor(r.width) !== S) && construire();
+  }
 
-  // Sprites et fond de la partie (changement de décor ou de taille uniquement pour le fond)
+  // Sprites de la partie (refaits au changement de niveau ou de taille ; la scène suit son propre cache)
   function refaire() {
-    const k = cleBG(P.n);
-    if (!BG || BGK !== k) (BG = fond()), (BGK = k);
-    P.spr = P.niv.bateaux.map(sprite);
-    P.roc = rocher();
-    const pad = PAD();
-    P.omb = P.niv.bateaux.map((b) => ombre(b.dir === "h" ? b.long * CS - 2 * pad : CS - 2 * pad, b.dir === "h" ? CS - 2 * pad : b.long * CS - 2 * pad, CS * 0.4));
-    P.ombR = ombre(CS - 2 * pad, CS - 2 * pad, CS * 0.32);
+    const B = P.niv.bateaux;
+    P.spr = B.map(sprite);
+    P.omb = B.map((b, i) => silhouette(b, i, "rgba(0,35,50,.5)", CS * 0.12));
+    P.ref = B.map((b, i) => silhouette(b, i, b.zeni ? ZENI[0] : COUL[i % COUL.length][0], CS * 0.09));
+    P.roc = P.niv.rochers.map((_, j) => rocher(j));
+    const s = CS - 2 * PAD(),
+      b = CS * 0.14,
+      [c, g] = cv(s + 2 * b, s + 2 * b),
+      off = s + 2 * b + 50;
+    g.shadowColor = "rgba(0,45,65,.42)";
+    g.shadowBlur = b * DPR;
+    g.shadowOffsetX = off * DPR;
+    ell(g, b - off + s / 2, b + s / 2, s * 0.46, s * 0.42);
+    g.fill();
+    P.ombR = c;
+    // reflets de lumière sur l'eau (positions fixes par niveau, animés en direct)
+    let q = P.n * 7919 + 17;
+    const r = () => ((q = (q * 16807) % 2147483647) / 2147483647);
+    P.gl = Array.from({ length: 12 }, () => ({ x: r() * T, y: r() * T, ph: r() * 6.28, l: 0.15 + r() * 0.2 }));
   }
   // ---------- Animations : tout dépend du temps écoulé (P.t, dt), jamais du nombre d'images ----------
   // Sprites, ombres et fond restent en cache ; seuls les effets (sillage, ondes, bulles, reflets, écluse) sont dessinés en direct.
@@ -516,11 +803,13 @@
     } else dessin(p, 1);
     C.globalAlpha = 1;
   }
-  function bateau(i, d, al, rm, t) {
+  // passe 0 : ce qui est sur l'eau (reflet, ondulation, sillage, ombre, lueur de Zeni) ; passe 1 : la coque
+  function bateau(i, d, al, rm, t, passe) {
     const b = P.niv.bateaux[i],
       z = !!b.zeni,
       r = rect(i, d),
-      ex = EX();
+      ex = EX(),
+      ec = (P.dec && P.dec.ecume) || "#eef8f6";
     const loin = z ? Math.min(1, Math.max(0, (d - 4.4) / 3.6)) : 0; // Zeni s'éloigne : il rapetisse et s'estompe
     const a = al * (1 - loin),
       sc = 1 - 0.14 * loin;
@@ -533,66 +822,120 @@
       bx = am * 0.5 * Math.sin(t * 0.55 + ph * 1.7),
       by = am * Math.sin(t * 0.85 + ph),
       rot = rm ? 0 : P.tl[i] + (z ? 0.015 : 0.007) * Math.sin(t * 0.7 + ph * 0.6);
-    C.globalAlpha = a;
-    // ombre : s'allonge vers l'arrière pendant le glissement, plus basse quand le bateau est soulevé, se contracte à l'arrêt
+    if (passe === 1) {
+      const S2 = P.spr[i],
+        w2 = r.w + 2 * ex,
+        h2 = r.h + 2 * ex;
+      C.globalAlpha = a;
+      C.save();
+      C.translate(r.cx + bx, r.cy + by - lf * CS * 0.03);
+      rot && C.rotate(rot);
+      sc !== 1 && C.scale(sc, sc);
+      C.drawImage(S2, -w2 / 2, -h2 / 2, w2, h2);
+      C.restore();
+      C.globalAlpha = 1;
+      return;
+    }
+    // reflet coloré dans l'eau, vers le bas, qui ondule
+    const Rf = P.ref[i],
+      rw = (Rf.width / DPR) * sc,
+      rh = (Rf.height / DPR) * sc;
+    C.globalAlpha = a * 0.3;
+    C.drawImage(Rf, r.cx + bx - rw / 2 + (rm ? 0 : Math.sin(t * 1.7 + ph) * CS * 0.015), r.cy - rh / 2 + CS * 0.17, rw, rh * (rm ? 1 : 1 + 0.05 * Math.sin(t * 1.3 + ph)));
+    if (!rm) {
+      // ondulation : un liseré d'écume qui respire autour de la coque
+      const e = CS * (0.05 + 0.025 * Math.sin(t * 1.4 + ph));
+      C.globalAlpha = a * (0.1 + 0.06 * Math.sin(t * 1.4 + ph + 1));
+      C.strokeStyle = ec;
+      C.lineWidth = Math.max(1, CS * 0.02);
+      rr(C, r.x - e + bx, r.y - e + by, r.w + 2 * e, r.h + 2 * e, Math.min(r.w, r.h) * 0.45 + e);
+      C.stroke();
+      // sillage en V derrière la poupe pendant le glissement
+      const vs = Math.abs(sp);
+      if (vs > 0.3) {
+        const k = Math.min(1, (vs - 0.3) / 3),
+          lg = CS * (0.35 + 0.9 * k),
+          px = r.hz ? (sg > 0 ? r.x : r.x + r.w) : r.cx,
+          py = r.hz ? r.cy : sg > 0 ? r.y : r.y + r.h;
+        C.globalAlpha = a * (0.15 + 0.35 * k);
+        C.lineWidth = Math.max(1, CS * 0.03);
+        C.lineCap = "round";
+        for (const s of [-1, 1]) {
+          C.beginPath();
+          C.moveTo(px, py);
+          if (r.hz) C.quadraticCurveTo(px - sg * lg * 0.5, py + s * lg * 0.1, px - sg * lg, py + s * lg * 0.42);
+          else C.quadraticCurveTo(px + s * lg * 0.1, py - sg * lg * 0.5, px + s * lg * 0.42, py - sg * lg);
+          C.stroke();
+        }
+      }
+    }
+    // ombre : s'allonge vers l'arrière pendant le glissement, plus loin quand le bateau est soulevé, se contracte à l'arrêt
     const ext = Math.min(0.45, Math.abs(sp) * 0.06) * CS,
       q = (P.sq[i] < 0.4 ? 1 - 0.1 * Math.sin((Math.PI * P.sq[i]) / 0.4) : 1) * sc,
       O = P.omb[i],
       sw = (O.width / DPR) * q + (r.hz ? ext : 0),
       sh = (O.height / DPR) * q + (r.hz ? 0 : ext);
-    C.drawImage(O, r.cx - sw / 2 - (r.hz ? (sg * ext) / 2 : 0), r.cy - sh / 2 + CS * 0.05 * (1 + lf) - (r.hz ? 0 : (sg * ext) / 2), sw, sh);
+    C.globalAlpha = a * 0.85;
+    C.drawImage(O, r.cx - sw / 2 - (r.hz ? (sg * ext) / 2 : 0) + CS * (0.04 + 0.04 * lf), r.cy - sh / 2 + CS * (0.07 + 0.05 * lf) - (r.hz ? 0 : (sg * ext) / 2), sw, sh);
     if (z) {
-      // reflet de lumière sur l'eau autour de Zeni
-      const k = rm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 1.1 + 1.3),
+      // lueur douce sur l'eau autour de Zeni
+      const kk = rm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 1.1 + 1.3),
         gx = r.cx + bx + r.w * 0.12,
         gy = r.cy + by * 0.3,
         R = r.w * 0.72;
+      C.globalAlpha = a;
       C.save();
       C.translate(gx, gy);
       C.scale(1, (r.h / r.w) * 1.7);
       const g = C.createRadialGradient(0, 0, 0, 0, 0, R);
-      g.addColorStop(0, `rgba(255,250,222,${0.22 + 0.12 * k})`);
+      g.addColorStop(0, `rgba(255,250,222,${0.2 + 0.1 * kk})`);
       g.addColorStop(1, "rgba(255,250,222,0)");
       C.fillStyle = g;
       C.fillRect(-R, -R, 2 * R, 2 * R);
       C.restore();
-      if (!rm) {
-        C.strokeStyle = "#fffbe8";
-        C.lineCap = "round";
-        C.lineWidth = Math.max(1, CS * 0.018);
-        for (let j = 0; j < 3; j++) {
-          const s = Math.sin(t * 1.3 + j * 2.1);
-          if (s <= 0) continue;
-          const lx = r.x + r.w * (0.22 + 0.3 * j) + Math.sin(t * 0.7 + j) * CS * 0.05,
-            ly = j === 1 ? r.y - CS * 0.035 : r.y + r.h + CS * 0.035;
-          C.globalAlpha = a * 0.4 * s;
-          C.beginPath();
-          C.moveTo(lx - CS * 0.06, ly);
-          C.lineTo(lx + CS * 0.06, ly);
-          C.stroke();
-        }
-        C.globalAlpha = a;
-      }
     }
-    const S2 = P.spr[i],
-      w2 = r.w + 2 * ex,
-      h2 = r.h + 2 * ex;
-    C.save();
-    C.translate(r.cx + bx, r.cy + by - lf * CS * 0.03);
-    rot && C.rotate(rot);
-    sc !== 1 && C.scale(sc, sc);
-    C.drawImage(S2, -w2 / 2, -h2 / 2, w2, h2);
-    C.restore();
     C.globalAlpha = 1;
   }
   function dessiner() {
-    if (!C || !P || !BG || !P.d) return;
+    if (!C || !S) return;
+    const k = cleBG();
+    if (!BG || BGK !== k) (BG = fond()), (BGK = k), (TOUT = true);
+    C.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (TOUT) {
+      C.clearRect(0, 0, W, HC);
+      C.drawImage(BG, 0, 0, W, HC);
+      TOUT = false;
+    }
+    if (!P || !P.d) return;
+    // zone animée seulement : le plateau, l'écluse et le canal aval jusqu'au bord droit
+    const zw = W - OX;
+    C.drawImage(BG, OX * DPR, OY * DPR, zw * DPR, S * DPR, OX, OY, zw, S);
+    C.save();
+    C.beginPath();
+    C.rect(OX, OY, zw, S);
+    C.clip();
+    C.translate(OX, OY);
     const rm = RM(),
       t = P.t || 0,
       y0 = M + LIGNE * CS;
-    C.setTransform(DPR, 0, 0, DPR, 0, 0);
-    C.clearRect(0, 0, S, S);
-    C.drawImage(BG, 0, 0, S, S);
+    if (!rm) {
+      // reflets de lumière qui scintillent et dérivent doucement
+      C.strokeStyle = "#ffffff";
+      C.lineWidth = Math.max(1, CS * 0.02);
+      C.lineCap = "round";
+      for (const q of P.gl) {
+        const s = Math.sin(t * 0.8 + q.ph);
+        if (s < 0.3) continue;
+        const x = M + q.x * CS + Math.sin(t * 0.3 + q.ph) * CS * 0.15,
+          y = M + q.y * CS;
+        C.globalAlpha = 0.3 * ((s - 0.3) / 0.7) ** 2;
+        C.beginPath();
+        C.moveTo(x, y);
+        C.lineTo(x + q.l * CS, y);
+        C.stroke();
+      }
+      C.globalAlpha = 1;
+    }
     if (P.bk > 0.01) {
       // Reflet bleuté sur l'écluse : une aide, jamais une punition (apparaît en fondu, ondule doucement)
       const x1 = S - M,
@@ -606,23 +949,25 @@
     porte(y0, rm);
     const sx = (x) => M + x * CS,
       pad = PAD(),
-      bl = BL(),
-      os = CS * 0.05;
-    for (const r of P.niv.rochers) {
-      C.drawImage(P.ombR, sx(r.x) + pad - bl, sx(r.y) + pad - bl + os, P.ombR.width / DPR, P.ombR.height / DPR);
-      C.drawImage(P.roc, sx(r.x) + pad, sx(r.y) + pad, CS - 2 * pad, CS - 2 * pad);
-    }
+      bl = CS * 0.14,
+      mr = MR();
+    P.niv.rochers.forEach((r, j) => {
+      C.drawImage(P.ombR, sx(r.x) + pad - bl + CS * 0.04, sx(r.y) + pad - bl + CS * 0.07, P.ombR.width / DPR, P.ombR.height / DPR);
+      C.drawImage(P.roc[j], sx(r.x) + pad - mr, sx(r.y) + pad - mr, P.roc[j].width / DPR, P.roc[j].height / DPR);
+    });
     fxDessin();
     const haut = (i) => (P.drag && P.drag.i === i) || (P.fin && i === 0);
     const ordre = P.niv.bateaux.map((_, i) => i).sort((a, b) => haut(a) - haut(b));
-    for (const i of ordre) {
-      const f = P.fd[i];
-      if (f) {
-        const k = Math.min(1, f.t / FADE);
-        bateau(i, f.f, 1 - k, rm, t);
-        bateau(i, P.d[i], k, rm, t);
-      } else bateau(i, P.d[i], 1, rm, t);
-    }
+    for (const passe of [0, 1])
+      for (const i of ordre) {
+        const f = P.fd[i];
+        if (f) {
+          const k = Math.min(1, f.t / FADE);
+          bateau(i, f.f, 1 - k, rm, t, passe);
+          bateau(i, P.d[i], k, rm, t, passe);
+        } else bateau(i, P.d[i], 1, rm, t, passe);
+      }
+    C.restore();
   }
   function veut() {
     if (!RAF && vivant()) {
@@ -633,6 +978,7 @@
   function boucle(ts) {
     RAF = 0;
     if (!vivant()) return stop();
+    recaler();
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
     last = ts;
     let actif = false;
@@ -734,7 +1080,7 @@
 
   // ---------- Entrées (Input.sur) ----------
   const pt = (info) => {
-    const r = CV.getBoundingClientRect(),
+    const r = $("#cnlb").getBoundingClientRect(),
       k = S / r.width;
     return { x: ((info.x - r.left) * k - M) / CS, y: ((info.y - r.top) * k - M) / CS };
   };
@@ -790,7 +1136,8 @@
     const nav = $("#nav");
     nav && (nav.hidden = true);
     app.innerHTML = `<div class="cnl" id="cnl"><div class="cnlt">${bk("home")}<b class="cnlh">Bouchons au ponton</b><span class="cnln" id="cnln"></span><button class="cnlk cnlmu" id="cnlmu" data-a="cnlM" aria-label="Musique"></button></div>
-<div class="cnlb" id="cnlb"><canvas id="cnlc" aria-label="Plateau : fais glisser les bateaux pour libérer Zeni"></canvas><div class="cnlw" id="cnlw" hidden></div></div>
+<canvas id="cnlc" aria-label="Plateau : fais glisser les bateaux pour libérer Zeni"></canvas>
+<div class="cnlb" id="cnlb"><div class="cnlw" id="cnlw" hidden></div></div>
 <div class="cnlf"><button class="cnlk" id="cnlu" data-a="cnlU" disabled>↶ Annuler</button><span class="cnlm" id="cnlm" aria-live="polite">0 coup</span><button class="cnlk" id="cnlr" data-a="cnlR" disabled>↺ Recommencer</button></div></div>`;
     musBtn();
     CV = $("#cnlc");

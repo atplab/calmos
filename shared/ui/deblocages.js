@@ -33,8 +33,10 @@ try {
       .catch(() => {});
   } catch (e) {}
 })();
+// Jeux cachés le temps de les finir : "canal" (Bouchons au ponton, graphismes et lobby en cours)
+const GCACHE = ["canal"];
 function gHid0(e) {
-  return KILL.includes(e) || (Date.now() < gOpenAt(e) && !UNL());
+  return GCACHE.includes(e) || KILL.includes(e) || (Date.now() < gOpenAt(e) && !UNL());
 }
 function gHid(e) {
   return (
