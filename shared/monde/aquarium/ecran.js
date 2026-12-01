@@ -13,7 +13,7 @@ let aqTab = "fish";
 let aqEd = !1;
 let AQR = 4 / 3;
 /* copies d'un décor racheté dans le même aquarium : e.dc[id] = nombre de copies, leur état dans e.p[id + "#k"] */
-const aqDup = (t) => !!(t.p > 0 && !t.pk && !t.ch && !t.fix && !t.lk && !t.ad && !t.gl && !t.sl && !t.xx && !t.ev);
+const aqDup = (t) => !!(t.p > 0 && !t.pk);
 const aqDecN = (e) => Object.values(e.d || {}).filter((v) => 1 === v).length + Object.values(e.dc || {}).reduce((a, n) => a + n, 0);
 const dget = (id) => {
   const [b, k] = String(id).split("#"),

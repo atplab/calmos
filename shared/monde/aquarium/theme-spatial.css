@@ -78,3 +78,13 @@ body.calm .tank[data-w="spatial"] .sand::after { animation: none; opacity: 0.7; 
     radial-gradient(circle at 62% 88%, #fff 0 1px, transparent 1.7px);
   opacity: 0.9;
 }
+/* --- thème Nuit de Noël : sable de neige parsemé de bonbons et de paillettes --- */
+.tank[data-w="noel"] .sand,
+.aqfs .tank[data-w="noel"] .sand {
+  background:
+    radial-gradient(circle at 12% 30%, #d8333f 0 2px, transparent 2.6px) 0 0 / 61px 37px,
+    radial-gradient(circle at 70% 60%, #2f9a54 0 2px, transparent 2.6px) 0 0 / 53px 41px,
+    radial-gradient(circle at 40% 80%, #ffd75a 0 1.5px, transparent 2.1px) 0 0 / 47px 33px,
+    radial-gradient(circle at 80% 20%, #ffffff 0 1.2px, transparent 1.8px) 0 0 / 29px 23px,
+    linear-gradient(180deg, #ffffff, #d6e6f4 55%, #a9c4de) !important;
+}
