@@ -115,12 +115,7 @@ function aqPanel() {
   const e = $(".aqtc");
   if ((e && (e.textContent = "inv" === aqTab ? "Inventaire" : "Entretien"), "inv" === aqTab)) return aqInv();
   if ("plant" === aqTab) return aqPl();
-  (DECO_G.some((e) => "float" === e[0]) ||
-    (DECO_G.splice(1, 0, ["float", "Flottants"]),
-    DECO.forEach((e) => {
-      e.g || "float" !== e.k || (e.g = "float");
-    })),
-    aqPanel0());
+  aqPanel0();
   const t = $("#aql");
   if (!t) return;
   (t.querySelectorAll("[data-a=aqtg],[data-a=aqdt]").forEach((e) => {

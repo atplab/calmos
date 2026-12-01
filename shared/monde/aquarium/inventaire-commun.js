@@ -199,9 +199,9 @@
             h: card(
               (on ? "here" : "stored") + (w.pk ? " pk" : ""),
               on ? "✓ Actuel" : "Débloqué",
-              `<div class="ivp ivw" style="--w1:${w.c1};--w2:${w.c2}"></div>`,
+              `<div class="ivp ivw${w.sd ? " sdw" : ""}" data-w="${w.id}" style="--w1:${w.c1};--w2:${w.c2}"></div>`,
               w.n,
-              w.id === "polaire" ? "Sable en neige" : "Fond",
+              w.id === "polaire" ? "Sable en neige" : w.sd ? "Sable : " + w.sd.toLowerCase() : "Fond",
               `<button class="sb" data-a="aqws" data-v="${w.id}"${on ? " disabled" : ""}>${on ? "Choisi" : "Choisir"}</button>`,
             ),
           };

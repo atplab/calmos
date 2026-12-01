@@ -99173,7 +99173,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1480 · gs732${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1481 · gs733${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99182,7 +99182,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1480 · gs732 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1481 · gs733 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -101024,7 +101024,6 @@ const GB = (() => {
 const DECO_G = [
   ["sea", "Fond marin"],
   ["winter", "Hiver"],
-  ["ceil", "Lumières"],
 ];
 const DECO = [
   {
@@ -101156,6 +101155,7 @@ const DECO = [
   },
   {
     id: "cristal",
+    g: "winter",
     k: "float",
     n: "Flocon de glace flottant",
     p: 110,
@@ -101176,7 +101176,7 @@ const DECO = [
   },
   {
     id: "guirlande",
-    g: "ceil",
+    g: "xmas",
     k: "ceil",
     fix: 1,
     n: "Guirlande lumineuse",
@@ -101189,7 +101189,6 @@ const DECO = [
   },
   {
     id: "lampions",
-    g: "ceil",
     k: "ceil",
     n: "Lampions suspendus",
     p: 150,
@@ -101205,6 +101204,7 @@ const WATER = [
   { id: "turquoise", n: "Lagon turquoise", p: 75, c1: "#33bfd0", c2: "#0d5a78" },
   { id: "foret", n: "Eau de forêt", p: 160, c1: "#43b88a", c2: "#0f5648" },
   { id: "aurore", n: "Aurore violette", p: 380, c1: "#9a78e0", c2: "#35297a" },
+  { id: "spatial", n: "Spatial", p: 850, c1: "#4a3a9c", c2: "#0a0626", sd: "Poussière d’étoile" },
 ];
 (DECO_G.splice(DECO_G.findIndex((e) => "winter" === e[0]) + 1, 0, ["xmas", "Noël"]),
   ["sapin", "cadeaux"].forEach((e) => {
@@ -102034,10 +102034,10 @@ function aqPanel0() {
               .map(a)
               .join(""),
         ).join("") +
-        '<h3 class="aqh">Couleur de l’eau</h3>' +
+        '<h3 class="aqh">Thème d’aquarium</h3>' +
         WATER.map((t) => {
           const a = e.ws.includes(t.id);
-          return `<div class="ai"><div class="ap sw" style="--w1:${t.c1};--w2:${t.c2}"></div><div class="atx"><b>${t.n}</b><small>${a ? (e.w === t.id ? "Actuelle" : "Débloquée") : "À débloquer"}</small></div>${a ? `<button class="sb" data-a="aqws" data-v="${t.id}" ${e.w === t.id ? "disabled" : ""}>${e.w === t.id ? "Choisie" : "Choisir"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="w:${t.id}">Acheter · ${t.p} 🫧</button>`}</div>`;
+          return `<div class="ai"><div class="ap sw${t.sd ? " sdw" : ""}" data-w="${t.id}" style="--w1:${t.c1};--w2:${t.c2}"></div><div class="atx"><b>${t.n}</b><small>${(a ? (e.w === t.id ? "Actuelle" : "Débloquée") : "À débloquer") + (t.sd ? " · Sable : " + t.sd.toLowerCase() : "")}</small></div>${a ? `<button class="sb" data-a="aqws" data-v="${t.id}" ${e.w === t.id ? "disabled" : ""}>${e.w === t.id ? "Choisie" : "Choisir"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="w:${t.id}">Acheter · ${t.p} 🫧</button>`}</div>`;
         }).join("");
     }
 }
@@ -102707,12 +102707,7 @@ function aqPanel() {
   const e = $(".aqtc");
   if ((e && (e.textContent = "inv" === aqTab ? "Inventaire" : "Entretien"), "inv" === aqTab)) return aqInv();
   if ("plant" === aqTab) return aqPl();
-  (DECO_G.some((e) => "float" === e[0]) ||
-    (DECO_G.splice(1, 0, ["float", "Flottants"]),
-    DECO.forEach((e) => {
-      e.g || "float" !== e.k || (e.g = "float");
-    })),
-    aqPanel0());
+  aqPanel0();
   const t = $("#aql");
   if (!t) return;
   (t.querySelectorAll("[data-a=aqtg],[data-a=aqdt]").forEach((e) => {
@@ -162542,9 +162537,9 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
             h: card(
               (on ? "here" : "stored") + (w.pk ? " pk" : ""),
               on ? "✓ Actuel" : "Débloqué",
-              `<div class="ivp ivw" style="--w1:${w.c1};--w2:${w.c2}"></div>`,
+              `<div class="ivp ivw${w.sd ? " sdw" : ""}" data-w="${w.id}" style="--w1:${w.c1};--w2:${w.c2}"></div>`,
               w.n,
-              w.id === "polaire" ? "Sable en neige" : "Fond",
+              w.id === "polaire" ? "Sable en neige" : w.sd ? "Sable : " + w.sd.toLowerCase() : "Fond",
               `<button class="sb" data-a="aqws" data-v="${w.id}"${on ? " disabled" : ""}>${on ? "Choisi" : "Choisir"}</button>`,
             ),
           };
@@ -163257,5 +163252,48 @@ body:has(.aqsh.open) .tank *{animation-play-state:paused!important}
     return r;
   };
 })();
-</script></body>
+</script><style id="aqspc">/* --- thème Spatial : sable en poussière d'étoile --- */
+.tank[data-w="spatial"] .sand,
+.aqfs .tank[data-w="spatial"] .sand {
+  background:
+    radial-gradient(circle at 20% 35%, rgba(255, 244, 190, 0.95) 0 1.2px, transparent 2px) 0 0 / 27px 19px,
+    radial-gradient(circle at 65% 60%, rgba(190, 220, 255, 0.9) 0 1px, transparent 1.8px) 0 0 / 35px 25px,
+    radial-gradient(circle at 45% 20%, rgba(255, 190, 240, 0.85) 0 0.9px, transparent 1.6px) 0 0 / 43px 29px,
+    linear-gradient(180deg, #8f7be0, #4a3a9c 45%, #1c1252) !important;
+}
+.tank[data-w="spatial"] .sand::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 30% 50%, #fff 0 1px, transparent 2px) 0 0 / 61px 37px,
+    radial-gradient(circle at 80% 30%, #fff6c0 0 1.2px, transparent 2.2px) 0 0 / 53px 41px;
+  animation: sdTw 4.5s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes sdTw {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+body.calm .tank[data-w="spatial"] .sand::after { animation: none; opacity: 0.7; }
+/* aperçu dans la boutique / l'inventaire : montre le sable qui change */
+.ap.sw.sdw,
+.ivp.ivw.sdw {
+  position: relative;
+  overflow: hidden;
+}
+.ap.sw.sdw::after,
+.ivp.ivw.sdw::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  background:
+    radial-gradient(circle at 25% 45%, #fff4be 0 1px, transparent 1.8px) 0 0 / 9px 7px,
+    radial-gradient(circle at 70% 60%, #bcdcff 0 0.8px, transparent 1.6px) 0 0 / 12px 8px,
+    linear-gradient(180deg, #8f7be0, #3a2a88);
+}
+</style></body>
 </html>

@@ -16,7 +16,6 @@ const GB = (() => {
 const DECO_G = [
   ["sea", "Fond marin"],
   ["winter", "Hiver"],
-  ["ceil", "Lumières"],
 ];
 const DECO = [
   {
@@ -148,6 +147,7 @@ const DECO = [
   },
   {
     id: "cristal",
+    g: "winter",
     k: "float",
     n: "Flocon de glace flottant",
     p: 110,
@@ -168,7 +168,7 @@ const DECO = [
   },
   {
     id: "guirlande",
-    g: "ceil",
+    g: "xmas",
     k: "ceil",
     fix: 1,
     n: "Guirlande lumineuse",
@@ -181,7 +181,6 @@ const DECO = [
   },
   {
     id: "lampions",
-    g: "ceil",
     k: "ceil",
     n: "Lampions suspendus",
     p: 150,
@@ -197,6 +196,7 @@ const WATER = [
   { id: "turquoise", n: "Lagon turquoise", p: 75, c1: "#33bfd0", c2: "#0d5a78" },
   { id: "foret", n: "Eau de forêt", p: 160, c1: "#43b88a", c2: "#0f5648" },
   { id: "aurore", n: "Aurore violette", p: 380, c1: "#9a78e0", c2: "#35297a" },
+  { id: "spatial", n: "Spatial", p: 850, c1: "#4a3a9c", c2: "#0a0626", sd: "Poussière d’étoile" },
 ];
 (DECO_G.splice(DECO_G.findIndex((e) => "winter" === e[0]) + 1, 0, ["xmas", "Noël"]),
   ["sapin", "cadeaux"].forEach((e) => {
