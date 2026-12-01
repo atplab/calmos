@@ -131,7 +131,7 @@ function gLock(e) {
     !st.get("g:tap", []).includes(e)
   );
 }
-const xLvOn = () => xmasOn() && (UNL() || gStepNow() >= 10);
+const xLvOn = () => xmasOn();
 function gLockTiles() {
   document.querySelectorAll(".tile[data-a=open]").forEach((e) => {
     const t = e.dataset.v;

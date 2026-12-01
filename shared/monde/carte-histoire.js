@@ -29,7 +29,7 @@
         c0 = Math.max(0, Math.min(l - i + 230, (t - SGY.vb0) * r - 0.46 * i)),
         cHi = Math.max(c0, l - i + 40),
         p = SGY.p | 0,
-        fog = p + 10 < SMX;
+        fog = p + 10 < (SGY.mx || SMX);
       let L = Math.min(p + 10, SGY.NXY.length - 1);
       while (L > 0 && !SGY.NXY[L]) L--;
       const yl = SGY.NXY[L] ? (SGY.NXY[L][1] - SGY.vb0) * r : 0,

@@ -18,7 +18,7 @@ const styClean = (e) => {
   const t = (e, t) => Math.max(0, Math.min(t, Math.floor(+e) || 0)),
     a = t(e.p, SMX),
     s = 10 * Math.floor(Math.min(a, t(e.bw, SMX)) / 10),
-    n = t(e.xp, 40);
+    n = t(e.xp, 45);
   return {
     e: Math.max(t(e.e, 1e6), 10 * a),
     p: a,

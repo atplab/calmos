@@ -863,8 +863,9 @@ const xPages = (n, add) =>
   }));
 /* ouvre le chapitre de l’étape e (paire) en livre illustré s’il existe, sinon l’ancien encart */
 function xChOpen(e, add = "") {
-  const c = XTL()[e / 2 - 1];
-  if (c && XPG[c.n]) return sBk(xPages(c.n, add), { k: 0, end: "Continuer", lb: "ch." + e / 2 + " : " + c.t });
+  const c = XTL()[xCi(e) - 1];
+  if (c && XPG[c.n]) return sBk(xPages(c.n, add), { k: 0, end: "Continuer", lb: "ch." + xCi(e) + " : " + c.t });
+  if (!c) return sOv('<small>Joyeux Noël</small><p class="sfq">Bonne nuit, Zeni. Chaque jour est un cadeau : celui-ci, tu l’as ouvert tout entier.</p>' + add);
   sOv(xFragH(e) + add);
 }
 const xPro = () => sBk(xPages(0), { k: 0, end: "Commencer", lb: "Prologue : Un noël pour Zeni" });

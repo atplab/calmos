@@ -35,6 +35,7 @@ const XSTORY = {
   30: "Minuit sonne et des feux d’artifice s’ouvrent au-dessus du fleuve. Zeni ne fait pas de vœu pour plus tard : il promet seulement de vivre chaque jour pleinement, les lumineux comme les gris, sans en regretter un seul. Quelqu’un lui prend la main, puis un autre. Une nouvelle année commence, et Zeni l’ouvre comme on ouvre un cadeau.",
 };
 const XR = 3;
+const xCi = (s) => (s > 0 && s % 3 == 1 ? (s + 2) / 3 : 0);
 let xFr = 0;
 const xmAll = () => {
   try {
@@ -43,7 +44,7 @@ const xmAll = () => {
     return !1;
   }
 };
-const sxOk = (e) => xmasOn() && (e.p >= 10 || UNL());
+const sxOk = (e) => xmasOn();
 const sxOn = () => "xm" === st.get("sty:s", "main") && sxOk(styRead());
 const xDust = (e) => (UNL() ? 1e6 : (e.xe || 0) - 10 * (e.xp || 0));
 const xGain = (e = 1) => {
@@ -51,15 +52,14 @@ const xGain = (e = 1) => {
   ((t.xe = (t.xe || 0) + Math.max(1, 0 | e)), styWrite(t));
 };
 const xFragH = (e) =>
-  `<small>ch.${e / 2} · ${XTL()[e / 2 - 1].t}</small><p class="sfq">${XTL()[e / 2 - 1].x}</p>`;
+  `<small>ch.${xCi(e)} · ${XTL()[xCi(e) - 1].t}</small><p class="sfq">${XTL()[xCi(e) - 1].x}</p>`;
 let XG = null;
 function XN() {
-  const m = st.get("xm:mode", "");
-  return "calm" === m ? 20 : "reg" === m ? 40 : 30;
+  return 45;
 }
 function XMS() {
   const n = XN();
-  return 20 === n ? [6, 14, 20] : 40 === n ? [14, 26, 40] : [10, 20, 30];
+  return [15, 30, 45];
 }
 function XM(l) {
   return XMS()[l / 10 - 1] || l;
@@ -89,11 +89,7 @@ const XNEW = {
 function XTL() {
   const n = XN(),
     L =
-      20 === n
-        ? [1, 3, 4, 5, 6, 7, 9, 10, 13, 15]
-        : 40 === n
-          ? [1, 2, "a", 3, 4, 5, 6, "b", 7, 8, 9, "c", 10, 11, 12, "d", 13, "e", 14, 15]
-          : Array.from({ length: 15 }, (e, t) => t + 1);
+      Array.from({ length: 15 }, (e, t) => t + 1);
   return L.map((e) =>
     "number" == typeof e ? { t: XCH[e - 1], x: XSTORY[2 * e], n: e } : { t: XNEW[e][0], x: XNEW[e][1], n: e },
   );
@@ -206,7 +202,7 @@ function xMapSVG(e, t) {
       const t = 43758.5453 * Math.sin(127.1 * e + 311.7);
       return t - Math.floor(t);
     };
-  SGY = { pts: i, nodeIx: r, NXY: o, vb0: 0, R: 3, cur: [o[l][0], o[l][1]] };
+  SGY = { pts: i, nodeIx: r, NXY: o, vb0: 0, R: 3, cur: [o[l][0], o[l][1]], p: l, mx: XN() };
   const d = a ? ["#5a3563", "#2b2655", "#141840", "#0c0f2e"] : ["#fff2d8", "#efdcea", "#cbd6ec", "#a9b6d6"],
     f = a ? "#8f9ddb" : "#dbe7f8",
     u = (e) => (a ? scMix(e, "#232a68", 0.42) : e),
@@ -352,14 +348,14 @@ function xMapSVG(e, t) {
   for (let e = 0; e <= XN(); e++) {
     const [s, n] = o[e],
       i = e <= l,
-      r = e > 0 && e % 2 == 0,
+      r = xCi(e) > 0,
       c = r ? 17 : 13,
       d = n - c - 8;
     if (
       ((b += `<g><ellipse cx="${s}" cy="${n + 3}" rx="${c + 6}" ry="5" fill="url(#syshd${t})"/>${e === l ? `<circle cx="${s}" cy="${d}" r="${c + 17}" fill="#fff3b0" opacity="${a ? 0.5 : 0.42}" class="spulse"/>` : ""}${r ? `<circle cx="${s}" cy="${d}" r="${c + 8}" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="0.1 6.4" stroke-linecap="round" opacity=".95"/>` : ""}<path d="M${s} ${d - c - 1}v-6" stroke="#caa648" stroke-width="2"/><rect x="${s - 5}" y="${d - c - 6}" width="10" height="7" rx="2" fill="url(#xcap${t})"/><circle cx="${s}" cy="${d}" r="${c}" fill="url(#${i ? "xbo" + (e % 5) : "xbof"}${t})"/>${i ? `<path d="M${s - c + 1.5} ${d + 2}Q${s} ${d + 0.55 * c} ${s + c - 1.5} ${d + 2}" fill="none" stroke="#fff" stroke-width="2.2" opacity=".5"/>` : ""}${SHL(s - 0.34 * c, d - 0.4 * c, 0.3 * c, 0.17 * c, -30, 0.75)}${sPill(s, n + 5, e || "Départ", i, e ? 22 : 50, t)}</g>`),
       r)
     ) {
-      const t = i ? XTL()[e / 2 - 1].t : "ch." + e / 2,
+      const t = i ? XTL()[xCi(e) - 1].t : "ch." + xCi(e),
         n = Math.round(6.1 * t.length + 18),
         o = (s < 195 ? 1 : -1) > 0 ? s + c + 12 : s - c - 12 - n;
       b += `<g><rect x="${o}" y="${d - 9}" width="${n}" height="18" rx="9" fill="${a ? "#161a4a" : "#fff"}" opacity="${a ? 0.82 : 0.93}"/><text x="${o + n / 2}" y="${d + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="${i ? (a ? "#ffd86b" : "#9a6200") : a ? "#aab6f0" : "#6a74a6"}">${t}</text></g>`;
@@ -401,8 +397,9 @@ function xGo() {
 }
 function xArrive(e) {
   sBusy = !1;
-  const t = e % 2 == 0,
-    a = 1 + (t ? (XN() === e ? 19 + ("reg" === st.get("xm:mode", "") ? 100 : 0) : 4) : 0);
+  const fin = XN() === e,
+    t = xCi(e) > 0 || fin,
+    a = 1 + (t ? (fin ? 19 : 4) : 0);
   if (((fl += a), st.set("fl", fl), !$("#smap"))) return void (t && (xFr = e));
   (sfx(t ? 784 : 660, 0.5), vib([20, 40, 20]), dayScreen());
   const M3 = XMS(),
@@ -441,11 +438,11 @@ const xVig = (e) => {
 function xBookS() {
   const e = styRead(),
     t = [];
-  for (let a = 2; a <= (e.xp || 0); a += 2) t.push(a);
-  const a = t.length < XN() / 2 ? 2 * (t.length + 1) : 0,
+  for (let a = 1; a <= (e.xp || 0); a += 3) if (xCi(a)) t.push(a);
+  const a = t.length < 15 ? 3 * t.length + 1 : 0,
     /* pages illustrées du conte (XPG) quand elles existent, sinon l’ancienne page du chapitre */
     xg = (n) => "undefined" != typeof XPG && XPG[n],
-    xc = (e) => (XTL()[e / 2 - 1] || {}).n,
+    xc = (e) => (XTL()[xCi(e) - 1] || {}).n,
     s = [{ k: "cov" }];
   let r = 0;
   xg(0) ? XPG[0].forEach((_, p) => s.push({ k: p ? "frx" : "pro", x: 0, p })) : s.push({ k: "pro" });
@@ -463,15 +460,15 @@ function xBookS() {
     bk: bk("day"),
     pg: (e, t, a) =>
       null != e.x
-        ? `<div class="bki"><span class="bke">${e.x ? "ch." + e.n / 2 + " · " + XTL()[e.n / 2 - 1].t : "Prologue"}</span><div class="xbv"><svg viewBox="0 0 300 210">${pcR(XPG[e.x][e.p][0]("b" + e.x + "_" + e.p), "w" + e.x + "_" + e.p)}</svg></div><p class="bkt">${XPG[e.x][e.p][1]}</p>${a}</div>`
+        ? `<div class="bki"><span class="bke">${e.x ? "ch." + xCi(e.n) + " · " + XTL()[xCi(e.n) - 1].t : "Prologue"}</span><div class="xbv"><svg viewBox="0 0 300 210">${pcR(XPG[e.x][e.p][0]("b" + e.x + "_" + e.p), "w" + e.x + "_" + e.p)}</svg></div><p class="bkt">${XPG[e.x][e.p][1]}</p>${a}</div>`
         : "cov" === e.k
         ? `<div class="bki"><svg viewBox="-32 -34 64 68" width="64" height="68" aria-hidden="true"><path d="M0 -30L-20 -4H-9L-24 18H-6V28H6V18H24L9 -4H20Z" fill="#2f8a62" stroke="#bfe9cf" stroke-width="2.4" stroke-linejoin="round"/><circle cx="-6" cy="2" r="3.4" fill="#e8434f"/><circle cx="8" cy="12" r="3.4" fill="#f2b632"/><polygon points="${sStar(0, -32, 7, 3.2)}" fill="#ffd45a"/></svg><h2>Un noël pour Zeni</h2><p>quinze chapitres, de Noël au Nouvel An</p><p class="bkh">Fais glisser ou touche un bord pour ouvrir</p></div>`
         : "pro" === e.k
           ? `<div class="bki"><span class="bke">Prologue</span>${xVig(0)}<p class="bkt">${XPRO}</p>${a}</div>`
           : "fr" === e.k
-            ? `<div class="bki"><span class="bke">ch.${e.n / 2} · ${XTL()[e.n / 2 - 1].t}</span>${xVig(Math.round(((e.n / 2 - 1) * 14) / (XN() / 2 - 1)))}<p class="bkt">${XTL()[e.n / 2 - 1].x}</p>${a}</div>`
+            ? `<div class="bki"><span class="bke">ch.${xCi(e.n)} · ${XTL()[xCi(e.n) - 1].t}</span>${xVig(xCi(e.n) - 1)}<p class="bkt">${XTL()[xCi(e.n) - 1].x}</p>${a}</div>`
             : "lk" === e.k
-              ? `<div class="bki"><span class="bke">ch.${e.n / 2}</span><p class="bkt" style="margin-top:34px">Cette page s’écrira plus loin dans la nuit, quand Zeni y sera arrivé.</p>${a}</div>`
+              ? `<div class="bki"><span class="bke">ch.${xCi(e.n)}</span><p class="bkt" style="margin-top:34px">Cette page s’écrira plus loin dans la nuit, quand Zeni y sera arrivé.</p>${a}</div>`
               : `<div class="bki"><span class="bke">Joyeux Noël</span><p class="bkt" style="margin-top:34px">Bonne nuit, Zeni. Chaque jour est un cadeau : celui-ci, tu l’as ouvert tout entier.</p>${a}</div>`,
   };
 }

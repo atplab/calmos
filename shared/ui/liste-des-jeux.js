@@ -116,7 +116,6 @@ const xmG = (e) =>
     "sallejeux",
     "jeuxsociete",
     "cartes",
-    "cuisine",
     "blocs",
     "g2048",
     "tetris",

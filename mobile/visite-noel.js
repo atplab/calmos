@@ -54,8 +54,7 @@
     { t: I.gifts + "Chaque jeu a une version spéciale de Noël : elle donne des <b>boules de Noël</b> (10 boules font un sapin) pour avancer dans l’histoire et gagner des <b>récompenses exclusives</b>. À toi de les découvrir !" },
     { t: I.battle + "Nouveauté : la <b>bataille de neige</b> ! Lance des boules de neige sur tes ennemis dans ce nouveau jeu de Noël." },
     { t: I.skins + "Certains jeux ont aussi des <b>skins de Noël</b> : billard, échecs, air hockey, cartes et plus encore." },
-    { btn: "Lire l’histoire", t: I.joy + "<b>Joyeux Noël !</b> 🎄" },
-    { end: 1, pre: function () { try { st.set("stx:i", 1); } catch (e) {} }, t: I.pro + "Noël arrive, mais ça n’importe peu pour Zeni. Seul, il décide d’aller se promener au parc du village." },
+    { btn: "Lire l’histoire", end: 1, t: I.joy + "<b>Joyeux Noël !</b> 🎄" },
   ];
   var nbOuv = 1, nouveau = false;
   try {
@@ -84,6 +83,11 @@
       if (!apercu && touche()) return fin();
       fin();
       TU.run(L);
+      var iv = setInterval(function () {
+        if (TU.busy()) return;
+        clearInterval(iv);
+        try { st.set("stx:i", 1); if (typeof xPro === "function") xPro(); } catch (e) {}
+      }, 600);
     }, apercu ? 2000 : 4000);
   }
   var C = window.Capacitor;
