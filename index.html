@@ -99173,7 +99173,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1482 · gs734${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1483 · gs735${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99182,7 +99182,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1482 · gs734 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1483 · gs735 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -163286,14 +163286,35 @@ body.calm .tank[data-w="spatial"] .sand::after { animation: none; opacity: 0.7; 
 .ivp.ivw.sdw::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 34%;
+  left: -8%;
+  right: -8%;
+  bottom: -2px;
+  height: 42%;
+  border-radius: 70% 45% 0 0 / 100% 85% 0 0;
   background:
     radial-gradient(circle at 25% 45%, #fff4be 0 1px, transparent 1.8px) 0 0 / 9px 7px,
     radial-gradient(circle at 70% 60%, #bcdcff 0 0.8px, transparent 1.6px) 0 0 / 12px 8px,
     linear-gradient(180deg, #8f7be0, #3a2a88);
+}
+/* neige sur la carte du thème Nuit de Noël */
+.ap.sw[data-w="noel"],
+.ivp.ivw[data-w="noel"] {
+  position: relative;
+  overflow: hidden;
+}
+.ap.sw[data-w="noel"]::before,
+.ivp.ivw[data-w="noel"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 22%, #fff 0 1.3px, transparent 2px),
+    radial-gradient(circle at 72% 15%, #fff 0 1px, transparent 1.7px),
+    radial-gradient(circle at 45% 48%, #fff 0 1.5px, transparent 2.2px),
+    radial-gradient(circle at 85% 58%, #fff 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 28% 75%, #fff 0 1.2px, transparent 1.9px),
+    radial-gradient(circle at 62% 88%, #fff 0 1px, transparent 1.7px);
+  opacity: 0.9;
 }
 </style></body>
 </html>
