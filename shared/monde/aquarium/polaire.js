@@ -171,7 +171,7 @@
       svg: `<defs><linearGradient id="DpcA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6fdff"/><stop offset=".5" stop-color="#cdeaf8"/><stop offset="1" stop-color="#8ec6e6"/></linearGradient><radialGradient id="DpcI" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="#0b2a4a"/><stop offset=".7" stop-color="#16466e"/><stop offset="1" stop-color="#2d6c98"/></radialGradient><linearGradient id="DpcG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfefff" stop-opacity=".0"/><stop offset="1" stop-color="#bfefff" stop-opacity=".35"/></linearGradient></defs><ellipse cx="50" cy="67" rx="48" ry="2.6" fill="#06203a" opacity=".22"/><path d="M2 67C2 40 12 20 30 10C40 4 60 4 70 10C88 20 98 40 98 67Z" fill="url(#DpcA)" stroke="#eefaff" stroke-width="1"/><path d="M14 40C20 26 32 16 46 13M60 13C72 16 84 26 88 38" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/><path d="M8 52L20 46L30 52M70 50L82 44L92 52M36 22L48 26L58 20" stroke="#9fd2ee" stroke-width=".9" fill="none" opacity=".8"/><path d="M26 67C26 48 36 36 50 36C64 36 74 48 74 67Z" fill="url(#DpcI)"/><path d="M26 67C26 48 36 36 50 36C64 36 74 48 74 67Z" fill="url(#DpcG)"/><g class="dqCvE"><g class="dqCvB"><ellipse cx="45" cy="56" rx="2.2" ry="2.6" fill="#fff"/><ellipse cx="55" cy="56" rx="2.2" ry="2.6" fill="#fff"/><circle cx="45.4" cy="56.4" r="1.3" fill="#0a0f1c"/><circle cx="55.4" cy="56.4" r="1.3" fill="#0a0f1c"/></g></g><path d="M30 46l2 6 1.6-6.4M38 38.6l1.8 6 1.6-6.6M47 36l1.6 7 1.6-7M56 36.4l1.6 6 1.4-6.2M65 40l1.6 5.4 1.2-5.8" fill="#e8f8ff" stroke="#bfe6f8" stroke-width=".4"/><path d="M0 67Q10 61 22 64Q34 60 46 65Q60 60 74 64Q88 61 100 67Z" fill="#ffffff"/>`,
     },
   );
-  WATER.push({ id: "polaire", n: "Fond nordique", p: 0, c1: "#e6f4fc", c2: "#7aa9cc", pk: "polaire" });
+  WATER.push({ id: "polaire", n: "Fond nordique", p: 0, c1: "#e6f4fc", c2: "#7aa9cc", pk: "polaire", sd: "Neige" });
 
   /* ---------- Identifiants uniques par dessin (sinon un dessin caché, ex. jardin, casse les dégradés des autres) ---------- */
   {
@@ -389,7 +389,7 @@
       },
       wRow = (w) => {
         const s = e.w === w.id;
-        return `<div class="ai"><div class="ap sw${w.id === "polaire" ? " pqsw2" : ""}" style="--w1:${w.c1};--w2:${w.c2}"></div><div class="atx"><b>${w.n}</b><small>${s ? "Fond actuel" : "Débloqué"}${w.id === "polaire" ? " · sable en neige" : ""}</small></div><button class="sb" data-a="aqws" data-v="${w.id}"${s ? " disabled" : ""}>${s ? "Choisi" : "Choisir"}</button></div>`;
+        return `<div class="ai"><div class="ap sw${w.id === "polaire" ? " pqsw2 sdw" : ""}" data-w="${w.id}" style="--w1:${w.c1};--w2:${w.c2}"></div><div class="atx"><b>${w.n}</b><small>${s ? "Fond actuel" : "Débloqué"}${w.id === "polaire" ? " · sable en neige" : ""}</small></div><button class="sb" data-a="aqws" data-v="${w.id}"${s ? " disabled" : ""}>${s ? "Choisi" : "Choisir"}</button></div>`;
       },
       F = FISH.filter((x) => e.f[x.id] && !isPk(x)),
       D = DECO.filter((x) => void 0 !== e.d[x.id] && !isPk(x)),

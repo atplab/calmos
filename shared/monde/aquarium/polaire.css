@@ -394,10 +394,7 @@
 /* --- fond nordique : sable en neige, flocons dans l'eau --- */
 .aqfs .tank[data-w="polaire"] .sand,
 .tank[data-w="polaire"] .sand {
-  background:
-    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 1.1px, transparent 1.8px) 0 0 / 23px 17px,
-    radial-gradient(circle at 70% 60%, rgba(190, 225, 250, 0.9) 0 1px, transparent 1.7px) 0 0 / 31px 23px,
-    linear-gradient(180deg, #ffffff, #e6f1f9 45%, #c6dbec) !important;
+  background: linear-gradient(180deg, #ffffff, #e6f1f9 45%, #c6dbec) !important;
 }
 .tank .aqsnw {
   position: absolute;
@@ -757,8 +754,7 @@
   border-radius: 7px;
   border: 1px solid rgba(255, 255, 255, 0.6);
 }
-.pqsw,
-.ap.sw.pqsw2 {
+.pqsw {
   background: linear-gradient(180deg, #e6f4fc 0 55%, #fff 55%) !important;
 }
 
