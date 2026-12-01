@@ -78,7 +78,7 @@
       if (g < 0.5 || aqpHg(s, t)) return 0;
       return Math.max(0, Math.min(MX, Math.floor((t - (s.b || s.t)) / IV)));
     },
-    rw = (P, s) => Math.max(0.25, Math.round((P.p / 10) * Math.min(1, aqpG(s, P))) / 4);
+    rw = (P, s) => Math.max(1, Math.round(Math.round((P.p / 10) * Math.min(1, aqpG(s, P))) / 4));
   window.aqpBc = bc;
   const svg = (P, g, cnt) => {
     const a = ["", ""];

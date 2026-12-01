@@ -99173,7 +99173,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1486 · gs738${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1487 · gs739${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99182,7 +99182,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1486 · gs738 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1487 · gs739 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -103206,7 +103206,7 @@ const aqpSig = (e, t = Date.now()) =>
     const s = aqpO(e)[a.id];
     return s ? Math.floor(100 * aqpG(s, a, t)) + (aqpHg(s, t) ? "h" : "") + (aqpCan(s, t) ? "c" : "") : "-";
   }).join(",");
-const aqpGain = (e) => Math.round(0.1 * e.p) / 4;
+const aqpGain = (e) => Math.max(1, Math.round(Math.round(0.1 * e.p) / 4));
 const aqpPv = (e, t, a) => {
   if (window.aqpPv2) return aqpPv2(e, t, a);
   const s = Math.min(e.h, 170);
@@ -111594,7 +111594,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       if (g < 0.5 || aqpHg(s, t)) return 0;
       return Math.max(0, Math.min(MX, Math.floor((t - (s.b || s.t)) / IV)));
     },
-    rw = (P, s) => Math.max(0.25, Math.round((P.p / 10) * Math.min(1, aqpG(s, P))) / 4);
+    rw = (P, s) => Math.max(1, Math.round(Math.round((P.p / 10) * Math.min(1, aqpG(s, P))) / 4));
   window.aqpBc = bc;
   const svg = (P, g, cnt) => {
     const a = ["", ""];

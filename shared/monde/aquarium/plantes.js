@@ -261,7 +261,7 @@ const aqpSig = (e, t = Date.now()) =>
     const s = aqpO(e)[a.id];
     return s ? Math.floor(100 * aqpG(s, a, t)) + (aqpHg(s, t) ? "h" : "") + (aqpCan(s, t) ? "c" : "") : "-";
   }).join(",");
-const aqpGain = (e) => Math.round(0.1 * e.p) / 4;
+const aqpGain = (e) => Math.max(1, Math.round(Math.round(0.1 * e.p) / 4));
 const aqpPv = (e, t, a) => {
   if (window.aqpPv2) return aqpPv2(e, t, a);
   const s = Math.min(e.h, 170);
