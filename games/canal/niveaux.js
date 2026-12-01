@@ -191,7 +191,9 @@
   // --- Difficulté : ne baisse jamais avec le numéro ---
   function cible(n) {
     n = Math.max(1, Math.floor(n));
-    return Math.min(30, 2 + Math.floor(29 * (1 - Math.exp(-(n - 1) / 140))));
+    if (n <= 5) return 2 + Math.floor((n - 1) / 2); // 2, 2, 3, 3, 4
+    if (n <= 20) return 4 + Math.floor((4 * (n - 5)) / 15); // 4 au niveau 5, 8 au niveau 20
+    return Math.min(30, 8 + Math.floor(23 * (1 - Math.exp(-(n - 20) / 140)))); // puis lente montée vers 30
   }
   function bornesBateaux(c) {
     const lo = Math.min(10, 3 + Math.floor(c / 3));

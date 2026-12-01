@@ -54,8 +54,9 @@ for (let n = 1; n <= 100000; n++) {
   if (c < prec) monte = false;
   prec = c;
 }
+if (C.cible(1) !== 2 || C.cible(5) !== 4 || C.cible(20) !== 8) ko('repères de difficulté : 2 coups au niveau 1, 4 au 5, 8 au 20');
 if (!monte) ko('cible(n) redescend');
-else console.log('  ✓ cible(n) ne redescend jamais (1 → 100 000) ; ' + [1, 6, 11, 50, 100, 200, 300, 400, 500].map((n) => n + ':' + C.cible(n)).join(' '));
+else console.log('  ✓ cible(n) ne redescend jamais (1 → 100 000) ; ' + [1, 5, 20, 50, 100, 200, 300, 400, 500].map((n) => n + ':' + C.cible(n)).join(' '));
 
 // --- 3. Niveaux générés ---
 function verifier(n) {
