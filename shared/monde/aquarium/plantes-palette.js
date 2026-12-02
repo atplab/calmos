@@ -218,8 +218,8 @@
       );
     });
     return h.replace(
-      "Une fois adultes, elles donnent des 🫧 à chaque repas.",
-      "À partir de 50 %, elles font des bulles : touche-les pour récolter des 🫧.",
+      "Une fois adultes, elles n’ont plus besoin d’être nourries.",
+      "À partir de 50 %, elles font des bulles : touche-les pour récolter des 🫧. Une fois adultes, plus besoin de les nourrir.",
     );
   };
 })();

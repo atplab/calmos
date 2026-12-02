@@ -99174,7 +99174,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1491 · gs743${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1492 · gs744${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99183,7 +99183,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1491 · gs743 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1492 · gs744 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -102965,7 +102965,15 @@ const AQPT = [
   { id: "posidonie", n: "Posidonie", p: 350, d: 18, h: 250, w: 24, x: 70, s: "Grandes lames sombres" },
   { id: "laminaire", n: "Laminaire", p: 450, d: 21, h: 300, w: 26, x: 78, s: "Forêt de kelp ondulant" },
 ];
-const aqpO = (e) => (window.AQG2 ? e.pl2 || (e.pl2 = {}) : e.pl || (e.pl = {}));
+const aqpO = (e) => {
+  const o = window.AQG2 ? e.pl2 || (e.pl2 = {}) : e.pl || (e.pl = {});
+  for (const k in o)
+    o[k] &&
+      typeof o[k] === "object" &&
+      o[k]._i !== k &&
+      Object.defineProperty(o[k], "_i", { value: k, enumerable: false, configurable: true, writable: true });
+  return o;
+};
 const aqpR = (e, t) => {
   const a = 43758.5453 * Math.sin(127.1 * e + 311.7 * t);
   return a - Math.floor(a);
@@ -102983,8 +102991,13 @@ const aqpG = (e, t, a = Date.now()) => {
     o = a - e.t - n;
   return Math.min(1, e.g + 2 * n * s + o * s);
 };
-const aqpHg = (e, t = Date.now()) => t > e.f + AQPD;
-const aqpCan = (e, t = Date.now()) => e.f + AQPD - t <= AQPW;
+/* une plante adulte n’a plus besoin d’être nourrie : jamais affamée, non nourrissable */
+const aqpA = (e, t = Date.now()) => {
+  const P = AQPT.find((x) => x.id === e._i);
+  return !!P && aqpG(e, P, t) >= 1;
+};
+const aqpHg = (e, t = Date.now()) => t > e.f + AQPD && !aqpA(e, t);
+const aqpCan = (e, t = Date.now()) => e.f + AQPD - t <= AQPW && !aqpA(e, t);
 const aqpL = (e) => 0.1 + 0.9 * Math.pow(e, 0.85);
 const aqpPt = (e, t, a, s, n, o, i) => [
   (1 - i) * (1 - i) * e + 2 * (1 - i) * i * a + i * i * n,
@@ -103220,7 +103233,7 @@ function aqPlInv(e) {
   if (!s.length) return "";
   const n = s.filter((e) => aqpCan(a[e.id], t)).length;
   return (
-    '<h3 class="aqh">Plantes</h3><p class="aqc">Nourris-les toutes les 40 h : chaque repas les fait pousser 2× plus vite pendant 40 h. Une fois adultes, elles donnent des 🫧 à chaque repas.</p>' +
+    '<h3 class="aqh">Plantes</h3><p class="aqc">Nourris-les toutes les 40 h : chaque repas les fait pousser 2× plus vite pendant 40 h. Une fois adultes, elles n’ont plus besoin d’être nourries.</p>' +
     (n > 1 ? `<button class="btn aqpa" data-a="aqpa">Nourrir toutes (${n})</button>` : "") +
     s
       .map((e) => {
@@ -103234,15 +103247,17 @@ function aqPlInv(e) {
           d = (1 - n) * e.d * 864e5 * (o ? 1 : 0.5),
           f =
             (l
-              ? "Adulte · +" + frN(aqpGain(e)) + " 🫧 par repas"
+              ? "Adulte · plus besoin de la nourrir"
               : (o ? "À nourrir · pousse normalement" : "Nourrie · pousse 2× plus vite") +
                 " · " +
                 r +
                 " % · ~" +
                 aqFmtD(d)) + (l && o ? " · a faim" : ""),
-          u = i
-            ? `<button class="sb buy" data-a="aqpf" data-v="${e.id}">Nourrir</button>`
-            : `<button class="sb" disabled>Dans ${aqFmtD(c - AQPW)}</button>`;
+          u = l
+            ? ""
+            : i
+              ? `<button class="sb buy" data-a="aqpf" data-v="${e.id}">Nourrir</button>`
+              : `<button class="sb" disabled>Dans ${aqFmtD(c - AQPW)}</button>`;
         return `<div class="ai${o ? " plh" : ""}"><div class="ap sq plp">${aqpPv(e, n, o)}</div><div class="atx"><b>${e.n}</b><small>${f}</small>${l ? "" : `<div class="aqm-bar"><i style="width:${r}%"></i></div>`}</div>${u}</div>`;
       })
       .join("")
@@ -111735,8 +111750,8 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       );
     });
     return h.replace(
-      "Une fois adultes, elles donnent des 🫧 à chaque repas.",
-      "À partir de 50 %, elles font des bulles : touche-les pour récolter des 🫧.",
+      "Une fois adultes, elles n’ont plus besoin d’être nourries.",
+      "À partir de 50 %, elles font des bulles : touche-les pour récolter des 🫧. Une fois adultes, plus besoin de les nourrir.",
     );
   };
 })();
@@ -112398,7 +112413,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       return Math.max(0, Math.min(NS(P.id), Math.floor((t - (s.b || s.t)) / IV)));
     },
     pr = (s, t = Date.now()) => ((t - (s.b || s.t)) % IV) / IV,
-    rw = (P, s) => Math.max(0.25, Math.round((P.p / 10) * Math.min(1, aqpG(s, P))) / 4);
+    rw = (P, s) => Math.max(1, Math.round(Math.round((P.p / 10) * Math.min(1, aqpG(s, P))) / 4));
   const orb = (P, x, y, r, full, k, frac) => {
     const c = OC[P.id],
       id = "o_" + P.id;
@@ -112406,7 +112421,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       const rr = r * (0.18 + 0.5 * frac);
       return `<circle cx="${F(x)}" cy="${F(y + r - rr)}" r="${F(rr)}" fill="url(#${id})" opacity=".55" class="plsd"/>`;
     }
-    return `<g class="plb" data-a="aqpp" data-v="${P.id}" style="--k:${k}"><circle cx="${F(x)}" cy="${F(y)}" r="${F(r * 1.5)}" fill="url(#h_${P.id})" class="plgl"/><circle class="plbr" cx="${F(x)}" cy="${F(y)}" r="${F(r + 3)}" fill="none" stroke="${c[3]}" stroke-width="2"/><g class="plbo"><circle cx="${F(x)}" cy="${F(y)}" r="${F(r)}" fill="url(#${id})" stroke="${c[0]}" stroke-width="1.4"/>${[
+    return `<g class="plb" data-v="${P.id}" style="--k:${k}"><circle cx="${F(x)}" cy="${F(y)}" r="${F(r * 1.5)}" fill="url(#h_${P.id})" class="plgl"/><circle class="plbr" cx="${F(x)}" cy="${F(y)}" r="${F(r + 3)}" fill="none" stroke="${c[3]}" stroke-width="2"/><g class="plbo"><circle cx="${F(x)}" cy="${F(y)}" r="${F(r)}" fill="url(#${id})" stroke="${c[0]}" stroke-width="1.4"/>${[
       [-0.3, 0.35, 0.16],
       [0.35, 0.2, 0.12],
       [0.1, 0.5, 0.09],
@@ -112501,6 +112516,18 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       const n = $("#nav .ndot");
       n && (n.hidden = !1);
     }
+    {
+      const tk = document.querySelector(".aqfs .tank");
+      if (tk && !aqEd && Date.now() - (window.__plHeal || 0) > 4e3) {
+        const want = AQPT.filter((P) => aqpO(e)[P.id]).length;
+        if (tk.querySelectorAll(".pl").length !== want) {
+          window.__plHeal = Date.now();
+          try {
+            aquaRefresh();
+          } catch (x) {}
+        }
+      }
+    }
     const l = $("#aql");
     ("plant" === aqTab || "inv" === aqTab) && l && l.dataset.ps && l.dataset.ps !== aqpSig(e, t) && aqPanel();
   };
@@ -112511,7 +112538,16 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       s = P && aqpO(e)[id];
     if (!s) return;
     const c = bc(s, P, t);
-    if (!c) return;
+    if (!c) {
+      /* affichage en retard sur l’état : on le remet d’aplomb */
+      const p0 = document.querySelector(`.tank .pl[data-id="${id}"]`),
+        g0 = p0 && p0.querySelector(".pg");
+      if (g0) {
+        p0.dataset.q = q(s, P, t);
+        g0.innerHTML = svg(P, aqpG(s, P, t), 0, t, s, VH);
+      }
+      return;
+    }
     const pl = document.querySelector(`.tank .pl[data-id="${id}"]`),
       bs = pl ? pl.querySelectorAll(".plb") : [],
       el = bs[bs.length - 1],
@@ -112572,6 +112608,23 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
   };
   window.AQX = { D, OC, ZZ, F, RG, LG, lf, cx };
   setTimeout(() => Object.assign(act, { aqpp: pop }), 0);
+  /* récolte dès le toucher (le « clic » se perdait parfois sur les bulles animées) */
+  let lastPp = 0;
+  document.addEventListener(
+    "pointerdown",
+    (ev) => {
+      const b = ev.target && ev.target.closest && ev.target.closest(".tank .pl .plb");
+      if (!b || !b.dataset.v) return;
+      const n = Date.now();
+      if (n - lastPp < 120) return;
+      lastPp = n;
+      try {
+        audio();
+      } catch (x) {}
+      pop(b.dataset.v);
+    },
+    true,
+  );
 })();
 </script><script>(() => {
   if (typeof aquaScreen !== "function") return;
@@ -112727,13 +112780,15 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     if (b) {
       let nx = Infinity;
       L.forEach((P) => {
-        nx = Math.min(nx, o[P.id].f + AQPD - AQPW - t);
+        aqpG(o[P.id], P, t) < 1 && (nx = Math.min(nx, o[P.id].f + AQPD - AQPW - t));
       });
       b.classList.toggle("uf", !!hg);
       b.disabled = !n.length;
       b.textContent = !L.length
         ? "Nourrir"
-        : n.length
+        : nx === Infinity
+          ? "Nourrir"
+          : n.length
           ? "Nourrir" + (n.length > 1 ? " (" + n.length + ")" : "")
           : "Dans " + aqFmtD(Math.max(6e4, nx));
     }

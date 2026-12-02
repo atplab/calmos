@@ -275,7 +275,7 @@
       return Math.max(0, Math.min(NS(P.id), Math.floor((t - (s.b || s.t)) / IV)));
     },
     pr = (s, t = Date.now()) => ((t - (s.b || s.t)) % IV) / IV,
-    rw = (P, s) => Math.max(0.25, Math.round((P.p / 10) * Math.min(1, aqpG(s, P))) / 4);
+    rw = (P, s) => Math.max(1, Math.round(Math.round((P.p / 10) * Math.min(1, aqpG(s, P))) / 4));
   const orb = (P, x, y, r, full, k, frac) => {
     const c = OC[P.id],
       id = "o_" + P.id;
@@ -283,7 +283,7 @@
       const rr = r * (0.18 + 0.5 * frac);
       return `<circle cx="${F(x)}" cy="${F(y + r - rr)}" r="${F(rr)}" fill="url(#${id})" opacity=".55" class="plsd"/>`;
     }
-    return `<g class="plb" data-a="aqpp" data-v="${P.id}" style="--k:${k}"><circle cx="${F(x)}" cy="${F(y)}" r="${F(r * 1.5)}" fill="url(#h_${P.id})" class="plgl"/><circle class="plbr" cx="${F(x)}" cy="${F(y)}" r="${F(r + 3)}" fill="none" stroke="${c[3]}" stroke-width="2"/><g class="plbo"><circle cx="${F(x)}" cy="${F(y)}" r="${F(r)}" fill="url(#${id})" stroke="${c[0]}" stroke-width="1.4"/>${[
+    return `<g class="plb" data-v="${P.id}" style="--k:${k}"><circle cx="${F(x)}" cy="${F(y)}" r="${F(r * 1.5)}" fill="url(#h_${P.id})" class="plgl"/><circle class="plbr" cx="${F(x)}" cy="${F(y)}" r="${F(r + 3)}" fill="none" stroke="${c[3]}" stroke-width="2"/><g class="plbo"><circle cx="${F(x)}" cy="${F(y)}" r="${F(r)}" fill="url(#${id})" stroke="${c[0]}" stroke-width="1.4"/>${[
       [-0.3, 0.35, 0.16],
       [0.35, 0.2, 0.12],
       [0.1, 0.5, 0.09],
@@ -378,6 +378,18 @@
       const n = $("#nav .ndot");
       n && (n.hidden = !1);
     }
+    {
+      const tk = document.querySelector(".aqfs .tank");
+      if (tk && !aqEd && Date.now() - (window.__plHeal || 0) > 4e3) {
+        const want = AQPT.filter((P) => aqpO(e)[P.id]).length;
+        if (tk.querySelectorAll(".pl").length !== want) {
+          window.__plHeal = Date.now();
+          try {
+            aquaRefresh();
+          } catch (x) {}
+        }
+      }
+    }
     const l = $("#aql");
     ("plant" === aqTab || "inv" === aqTab) && l && l.dataset.ps && l.dataset.ps !== aqpSig(e, t) && aqPanel();
   };
@@ -388,7 +400,16 @@
       s = P && aqpO(e)[id];
     if (!s) return;
     const c = bc(s, P, t);
-    if (!c) return;
+    if (!c) {
+      /* affichage en retard sur l’état : on le remet d’aplomb */
+      const p0 = document.querySelector(`.tank .pl[data-id="${id}"]`),
+        g0 = p0 && p0.querySelector(".pg");
+      if (g0) {
+        p0.dataset.q = q(s, P, t);
+        g0.innerHTML = svg(P, aqpG(s, P, t), 0, t, s, VH);
+      }
+      return;
+    }
     const pl = document.querySelector(`.tank .pl[data-id="${id}"]`),
       bs = pl ? pl.querySelectorAll(".plb") : [],
       el = bs[bs.length - 1],
@@ -449,4 +470,21 @@
   };
   window.AQX = { D, OC, ZZ, F, RG, LG, lf, cx };
   setTimeout(() => Object.assign(act, { aqpp: pop }), 0);
+  /* récolte dès le toucher (le « clic » se perdait parfois sur les bulles animées) */
+  let lastPp = 0;
+  document.addEventListener(
+    "pointerdown",
+    (ev) => {
+      const b = ev.target && ev.target.closest && ev.target.closest(".tank .pl .plb");
+      if (!b || !b.dataset.v) return;
+      const n = Date.now();
+      if (n - lastPp < 120) return;
+      lastPp = n;
+      try {
+        audio();
+      } catch (x) {}
+      pop(b.dataset.v);
+    },
+    true,
+  );
 })();

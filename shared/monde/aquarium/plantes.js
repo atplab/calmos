@@ -19,7 +19,15 @@ const AQPT = [
   { id: "posidonie", n: "Posidonie", p: 350, d: 18, h: 250, w: 24, x: 70, s: "Grandes lames sombres" },
   { id: "laminaire", n: "Laminaire", p: 450, d: 21, h: 300, w: 26, x: 78, s: "Forêt de kelp ondulant" },
 ];
-const aqpO = (e) => (window.AQG2 ? e.pl2 || (e.pl2 = {}) : e.pl || (e.pl = {}));
+const aqpO = (e) => {
+  const o = window.AQG2 ? e.pl2 || (e.pl2 = {}) : e.pl || (e.pl = {});
+  for (const k in o)
+    o[k] &&
+      typeof o[k] === "object" &&
+      o[k]._i !== k &&
+      Object.defineProperty(o[k], "_i", { value: k, enumerable: false, configurable: true, writable: true });
+  return o;
+};
 const aqpR = (e, t) => {
   const a = 43758.5453 * Math.sin(127.1 * e + 311.7 * t);
   return a - Math.floor(a);
@@ -37,8 +45,13 @@ const aqpG = (e, t, a = Date.now()) => {
     o = a - e.t - n;
   return Math.min(1, e.g + 2 * n * s + o * s);
 };
-const aqpHg = (e, t = Date.now()) => t > e.f + AQPD;
-const aqpCan = (e, t = Date.now()) => e.f + AQPD - t <= AQPW;
+/* une plante adulte n’a plus besoin d’être nourrie : jamais affamée, non nourrissable */
+const aqpA = (e, t = Date.now()) => {
+  const P = AQPT.find((x) => x.id === e._i);
+  return !!P && aqpG(e, P, t) >= 1;
+};
+const aqpHg = (e, t = Date.now()) => t > e.f + AQPD && !aqpA(e, t);
+const aqpCan = (e, t = Date.now()) => e.f + AQPD - t <= AQPW && !aqpA(e, t);
 const aqpL = (e) => 0.1 + 0.9 * Math.pow(e, 0.85);
 const aqpPt = (e, t, a, s, n, o, i) => [
   (1 - i) * (1 - i) * e + 2 * (1 - i) * i * a + i * i * n,
@@ -274,7 +287,7 @@ function aqPlInv(e) {
   if (!s.length) return "";
   const n = s.filter((e) => aqpCan(a[e.id], t)).length;
   return (
-    '<h3 class="aqh">Plantes</h3><p class="aqc">Nourris-les toutes les 40 h : chaque repas les fait pousser 2× plus vite pendant 40 h. Une fois adultes, elles donnent des 🫧 à chaque repas.</p>' +
+    '<h3 class="aqh">Plantes</h3><p class="aqc">Nourris-les toutes les 40 h : chaque repas les fait pousser 2× plus vite pendant 40 h. Une fois adultes, elles n’ont plus besoin d’être nourries.</p>' +
     (n > 1 ? `<button class="btn aqpa" data-a="aqpa">Nourrir toutes (${n})</button>` : "") +
     s
       .map((e) => {
@@ -288,15 +301,17 @@ function aqPlInv(e) {
           d = (1 - n) * e.d * 864e5 * (o ? 1 : 0.5),
           f =
             (l
-              ? "Adulte · +" + frN(aqpGain(e)) + " 🫧 par repas"
+              ? "Adulte · plus besoin de la nourrir"
               : (o ? "À nourrir · pousse normalement" : "Nourrie · pousse 2× plus vite") +
                 " · " +
                 r +
                 " % · ~" +
                 aqFmtD(d)) + (l && o ? " · a faim" : ""),
-          u = i
-            ? `<button class="sb buy" data-a="aqpf" data-v="${e.id}">Nourrir</button>`
-            : `<button class="sb" disabled>Dans ${aqFmtD(c - AQPW)}</button>`;
+          u = l
+            ? ""
+            : i
+              ? `<button class="sb buy" data-a="aqpf" data-v="${e.id}">Nourrir</button>`
+              : `<button class="sb" disabled>Dans ${aqFmtD(c - AQPW)}</button>`;
         return `<div class="ai${o ? " plh" : ""}"><div class="ap sq plp">${aqpPv(e, n, o)}</div><div class="atx"><b>${e.n}</b><small>${f}</small>${l ? "" : `<div class="aqm-bar"><i style="width:${r}%"></i></div>`}</div>${u}</div>`;
       })
       .join("")

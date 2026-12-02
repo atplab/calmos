@@ -152,13 +152,15 @@
     if (b) {
       let nx = Infinity;
       L.forEach((P) => {
-        nx = Math.min(nx, o[P.id].f + AQPD - AQPW - t);
+        aqpG(o[P.id], P, t) < 1 && (nx = Math.min(nx, o[P.id].f + AQPD - AQPW - t));
       });
       b.classList.toggle("uf", !!hg);
       b.disabled = !n.length;
       b.textContent = !L.length
         ? "Nourrir"
-        : n.length
+        : nx === Infinity
+          ? "Nourrir"
+          : n.length
           ? "Nourrir" + (n.length > 1 ? " (" + n.length + ")" : "")
           : "Dans " + aqFmtD(Math.max(6e4, nx));
     }
