@@ -1,4 +1,4 @@
-const ADS = { client: "", reward: 20, limit: 6, window: 6 * 60 * 60 * 1e3 };
+const ADS = { client: "", reward: 35, limit: 6, window: 6 * 60 * 60 * 1e3 };
 let ADSL = 0;
 function adsWindow() {
   const now = Date.now(),
