@@ -163,3 +163,26 @@ Formatage : prettier, `printWidth` 110, `quoteProps: preserve`, `embeddedLanguag
 6. Publier l'artifact, puis tester.
 7. Pousser : `git add -A .`, `git pull --rebase`, commit, `git push origin main` ; pour Android, `npm run update` (OTA).
 8. Nouvelle version Play Store : incrémenter `versionCode` / `versionName` dans `android/app/build.gradle`.
+
+## À savoir à chaque nouvelle conversation
+
+- **Dépôts** : `atplab/calmos` (branche `main`, cloner dans `/home/claude/calmos`) et `atplab/calmos-updates` (OTA, cloné
+  par `npm run update` ; sans historique à nettoyer).
+- **Artifact** : https://claude.ai/artifact/YFpsSRQqiraMLeA46ZZeZ7 (slug `fd1d3642-01c2-49ed-8ded-8ef1ab96ccda`) ; on
+  publie `index.html` après chaque changement.
+- **« Push sur les 2 »** = GitHub (`calmos`) + OTA (`calmos-updates`), en plus de l'artifact.
+- **Commits** : terminer par les lignes `Co-Authored-By` et `Claude-Session` données par la session.
+- **Style de travail** : réponses brèves en français, peu de narration, peu d'appels d'outils, ne pas relire les
+  fichiers déjà vus, pas de vérifications au-delà de ce que le changement demande.
+- **« Importer mes nouveautés »** : il envoie `index.html` + `public.zip` modifiés de son côté ; fusionner dans les
+  sources en excluant ce qu'il précise.
+- **Repères du code** : jeux = fonctions `pXxx(r)` avec `frame()`, `act.*`, `snap()`, `spend(1)` (indice), `win()` ;
+  registre `G`/`GUNL`/`GCAT`/`GSTEP` ; salons via `WLG`/`BLG`/`ARG`/`SGL`/`SJL` ; sauvegarde `st.get`/`st.set`
+  (localStorage) ; musiques = modules `xxMu` branchés dans `theme()`, `apply()` et le sélecteur ; mode calme
+  `prefs().calm` / `body.calm` (aucune animation de fond) ; mode Noël de l'app = `xOnS()` (pas la date).
+- **Classements en ligne** : clés dans `infKey`/`infAll`, règles dans `firestore.rules` (il les republie lui-même dans
+  Firebase).
+- **Android** : Capacitor ; il génère lui-même l'AAB signé dans Android Studio ; pubs = vidéo récompensée AdMob
+  (50 bulles) ; achats Play Billing (`bulles_p1`…`p5`, `pack_polaire`), Stripe pour le web ; monnaie = « bulles ».
+- **iOS** : prévu (achats Apple, Se connecter avec Apple, compilation dans le cloud ; accès à un Mac une seule fois).
+- **Modèle** : jeu gratuit, seulement du cosmétique payant, tout s'obtient aussi gratuitement ; aucune pub intrusive.
