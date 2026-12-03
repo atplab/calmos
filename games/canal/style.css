@@ -22,13 +22,11 @@
   text-align: center;
   font-size: 17px;
 }
-.cnlk.cnlmu {
-  min-width: 36px;
-  padding: 4px 8px;
-  font-size: 16px;
-}
-.cnlk.cnlmu.off {
-  opacity: 0.55;
+/* barre du haut : la même que le lobby (.top.stk, styles dans lobby.css) */
+.cnl > .cnlLt {
+  flex: none;
+  align-self: stretch;
+  z-index: 4;
 }
 .cnln {
   min-width: 78px;
@@ -166,4 +164,27 @@
     animation: none;
     opacity: 0.7;
   }
+}
+
+/* confirmation « passer » (popup commun .skw) et messages, aux couleurs du ponton */
+.cnl .cnlsk:not(:empty) {
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  border: 2px solid rgba(250, 232, 180, 0.5);
+  color: #fdf6e4;
+}
+.cnl .cnlmg:not(:empty) {
+  position: fixed;
+  top: calc(66px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 30;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  color: #fdf6e4;
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  border: 2px solid rgba(250, 232, 180, 0.5);
+}
+.cnl .cnlmg:empty {
+  display: none;
 }

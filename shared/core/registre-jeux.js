@@ -335,12 +335,12 @@ const SP = [
   },
   {
     id: "canal",
-    n: "Bouchons au ponton",
+    n: "Bateaux",
     ic: "⛵",
     a: "#7fd0c4",
     b: "#2f6f86",
-    t: "L’écluse de Zeni",
-    s: "Zeni attend sur son bateau devant l’écluse. Fais glisser les autres bateaux pour dégager le passage : les niveaux sont infinis, sans score ni chrono.",
+    t: "Le ponton",
+    s: "Les jeux de bateaux de Zeni : Bouchons au ponton, Bataille navale et d’autres à venir.",
     sp: "",
   },
 ];
@@ -380,7 +380,7 @@ const DL = [
 ];
 const GCAT = [
   ["mots", "Mots", ["mots", "croises", "caches", "phrase", "ana", "quiz", "wordle"]],
-  ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "peche", "planetes", "canal"]],
+  ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "peche", "planetes"]],
   ["refl", "Réflexion", ["sudoku", "memo", "flow", "nono", "maze", "g2048", "blocs"]],
   ["cart", "Cartes et plateau", ["cartes", "solitaire", "scrabble", "chess", "hoho", "carcache"]],
   ["arca", "Arcade", ["galac", "neige", "tetris", "brick", "airhockey", "billard", "cuisine"]],

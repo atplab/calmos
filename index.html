@@ -38110,12 +38110,12 @@ const SP = [
   },
   {
     id: "canal",
-    n: "Bouchons au ponton",
+    n: "Bateaux",
     ic: "⛵",
     a: "#7fd0c4",
     b: "#2f6f86",
-    t: "L’écluse de Zeni",
-    s: "Zeni attend sur son bateau devant l’écluse. Fais glisser les autres bateaux pour dégager le passage : les niveaux sont infinis, sans score ni chrono.",
+    t: "Le ponton",
+    s: "Les jeux de bateaux de Zeni : Bouchons au ponton, Bataille navale et d’autres à venir.",
     sp: "",
   },
 ];
@@ -38155,7 +38155,7 @@ const DL = [
 ];
 const GCAT = [
   ["mots", "Mots", ["mots", "croises", "caches", "phrase", "ana", "quiz", "wordle"]],
-  ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "peche", "planetes", "canal"]],
+  ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "peche", "planetes"]],
   ["refl", "Réflexion", ["sudoku", "memo", "flow", "nono", "maze", "g2048", "blocs"]],
   ["cart", "Cartes et plateau", ["cartes", "solitaire", "scrabble", "chess", "hoho", "carcache"]],
   ["arca", "Arcade", ["galac", "neige", "tetris", "brick", "airhockey", "billard", "cuisine"]],
@@ -99183,7 +99183,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1499 · gs751${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1504 · gs756${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99192,7 +99192,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1499 · gs751 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1504 · gs756 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -126517,6 +126517,7 @@ body.sghall #app{overflow:visible}
     "sallearcade",
     "jeuxsociete",
     "sallejeux",
+    "canal",
   ];
   const fix = () => {
     try {
@@ -127610,6 +127611,19 @@ body[data-rfbg] #tint {
   const F =
     '<path d="M30 58V40l-6-6c-2-2 0-5 3-4l5 3V18a3 3 0 0 1 6 0v12l9 2c3 1 4 3 4 6l-2 12c-1 5-4 8-9 8z" fill="#ffd9c2" stroke="#7a4a3a" stroke-width="2" stroke-linejoin="round"/>';
   const P = {
+    // Bouchons au ponton : canal, bateaux, Zeni (péniche claire) et l'écluse à droite
+    cnlGlisse: W(
+      '<rect x="8" y="8" width="48" height="48" rx="6" fill="#5fb3a6"/><rect x="12" y="27" width="20" height="10" rx="5" fill="#f6eeda" stroke="#7d5f3e" stroke-width="1.5"/><circle cx="18" cy="32" r="3" fill="#ece6ff"/><rect x="40" y="12" width="10" height="22" rx="5" fill="#c9824f" stroke="#7a4a2a" stroke-width="1.5"/><path d="M45 38v12M41 46l4 4 4-4" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    ),
+    cnlEcluse: W(
+      '<rect x="6" y="14" width="40" height="36" rx="6" fill="#5fb3a6"/><rect x="46" y="27" width="14" height="10" fill="#2b7a8a"/><rect x="44" y="18" width="5" height="9" fill="#a89a80"/><rect x="44" y="37" width="5" height="9" fill="#a89a80"/><rect x="14" y="27" width="20" height="10" rx="5" fill="#f6eeda" stroke="#7d5f3e" stroke-width="1.5"/><circle cx="20" cy="32" r="3" fill="#ece6ff"/><path d="M37 32h17M49 27l5 5-5 5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    ),
+    cnlBloc: W(
+      '<rect x="8" y="8" width="48" height="48" rx="6" fill="#5fb3a6"/><rect x="12" y="12" width="20" height="10" rx="5" fill="#4f6fa3"/><rect x="40" y="14" width="10" height="20" rx="5" fill="#5c9468"/><rect x="14" y="42" width="22" height="10" rx="5" fill="#c9824f"/><circle cx="28" cy="32" r="5" fill="#8a8f88"/><path d="M10 32h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4"/>',
+    ),
+    cnlIndice: W(
+      '<path d="M32 12a12 12 0 0 0-7 21.6c1.4 1.2 2 2.6 2 4.4h10c0-1.8.6-3.2 2-4.4A12 12 0 0 0 32 12z" fill="#ffd86b" stroke="#a07418" stroke-width="2"/><path d="M27 44h10M28 49h8" stroke="#ffd86b" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="48" r="7" fill="#bfe6ff" stroke="#fff" stroke-width="1.5"/>',
+    ),
     tap: W(
       '<circle cx="35" cy="20" r="11" fill="none" stroke="#7ef0ff" stroke-width="3" opacity=".7"/><circle cx="35" cy="20" r="5" fill="#7ef0ff"/>' +
         F,
@@ -127754,6 +127768,17 @@ body[data-rfbg] #tint {
     ),
   };
   const R = {
+    canal: {
+      n: "Bouchons au ponton",
+      g: "Dégager le passage pour que Zeni sorte du canal par l’écluse.",
+      s: [
+        ["cnlGlisse", "Fais glisser les bateaux", "Chaque bateau avance ou recule dans son sens, jamais de côté."],
+        ["cnlBloc", "Contourne les obstacles", "Les rochers ne bougent pas et les bateaux ne se traversent pas."],
+        ["cnlEcluse", "Libère Zeni", "Quand plus rien ne bloque sa route, Zeni file tout seul vers l’écluse."],
+        ["cnlIndice", "Un coup de pouce", "L’ampoule montre le prochain bateau à bouger et où le poser, pour 1 bulle."],
+      ],
+      t: "Pas de chrono ni de score : annule ou recommence autant que tu veux.",
+    },
     mots: {
       g: "Retrouver tous les mots cachés de la grille.",
       s: [
@@ -128197,7 +128222,7 @@ body[data-rfbg] #tint {
   window.rulesOpen = (id, from) => {
     const r = R[id];
     if (!r) return false;
-    const g = ALL.find((x) => x.id === id) || { n: id };
+    const g = r.n ? { n: r.n } : ALL.find((x) => x.id === id) || { n: id };
     const old = document.querySelector(".rlo");
     old && old.remove();
     const o = document.createElement("div");
@@ -138037,6 +138062,7 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     P = null;
     CV = C = BG = BGP = null;
     FT = 1;
+    document.body.classList.remove("cnlTon");
   };
   const coupsTxt = (n) => n + (n > 1 ? " coups" : " coup");
 
@@ -138911,6 +138937,7 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
           bateau(i, P.d[i], k, rm, t, passe);
         } else bateau(i, P.d[i], 1, rm, t, passe);
       }
+    indiceDessin();
     C.restore();
   }
   function veut() {
@@ -138948,6 +138975,7 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
         actif = true;
       }
       P.fx.length && (effets(dt), (actif = true));
+      P.ind && ((P.ind.t += dt) >= IND ? (P.ind = null) : 0, (actif = true));
       rm || (actif = true); // balancement permanent
     }
     dessiner();
@@ -138957,6 +138985,7 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
   // ---------- Partie ----------
   function sync() {
     if (!P) return;
+    P.ind = null;
     P.bloque = !N.gagne(P.pl) && N.zeniBloque(P.pl);
     const n = N.coups(P.pl),
       u = $("#cnlu"),
@@ -138982,7 +139011,7 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     if (niv) return debut(n, niv);
     const w = $("#cnlw");
     w && ((w.hidden = false), attendre("Le canal se prépare…"));
-    $("#cnln").textContent = "Niveau " + n;
+    document.querySelectorAll(".cnlnv").forEach((e) => (e.textContent = n));
     demander(n, (v) => {
       if (!vivant()) return;
       v ? debut(n, v) : attendre("", true);
@@ -138992,7 +139021,7 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     if (!vivant()) return;
     const w = $("#cnlw");
     w && ((w.hidden = true), (w.innerHTML = ""));
-    $("#cnln").textContent = "Niveau " + n;
+    document.querySelectorAll(".cnlnv").forEach((e) => (e.textContent = n));
     P = { n, niv, pl: N.plateau(niv), drag: null, fin: 0, fini: 0, tfin: 0, bloque: false, t: 0, bk: 0 };
     repos();
     P.dec = D.decor(n);
@@ -139073,9 +139102,43 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     veut();
   }
 
-  const musBtn = () => {
-    const b = $("#cnlmu");
-    b && ((b.textContent = prefs().music ? "♪" : "♪̸"), b.classList.toggle("off", !prefs().music), b.setAttribute("aria-pressed", String(!!prefs().music)));
+  // Indice : le solveur part de la position courante ; on montre le bateau à bouger et où le poser.
+  const IND = 3.2; // durée d'affichage (s)
+  function indiceDessin() {
+    const q = P.ind;
+    if (!q) return;
+    const k = q.t / IND,
+      a = Math.min(1, q.t / 0.25) * Math.min(1, (1 - k) / 0.25),
+      pulse = RM() ? 1 : 0.75 + 0.25 * Math.sin(q.t * 5);
+    if (a <= 0) return;
+    const cadre = (r, plein) => {
+      C.beginPath();
+      C.roundRect ? C.roundRect(r.x - 3, r.y - 3, r.w + 6, r.h + 6, CS * 0.2) : C.rect(r.x - 3, r.y - 3, r.w + 6, r.h + 6);
+      if (plein) {
+        C.fillStyle = `rgba(255,236,150,${0.22 * a * pulse})`;
+        C.fill();
+      }
+      C.stroke();
+    };
+    C.save();
+    C.lineWidth = Math.max(2, CS * 0.06);
+    C.strokeStyle = `rgba(255,226,120,${0.95 * a * pulse})`;
+    cadre(rect(q.i, P.d[q.i]), 0);
+    if (q.v !== SORTI) {
+      C.setLineDash([CS * 0.14, CS * 0.1]);
+      cadre(rect(q.i, q.v), 1);
+    }
+    C.restore();
+  }
+  // spend() écrit « Il te manque quelques bulles. » dans #m : on l'efface après un moment
+  const payer = () => {
+    if (spend(1)) return true;
+    clearTimeout(payer.t);
+    payer.t = setTimeout(() => {
+      const m = $("#m");
+      m && (m.textContent = "");
+    }, 3000);
+    return false;
   };
   function cnlPlay(n) {
     stop();
@@ -139084,11 +139147,12 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     theme(ID);
     const nav = $("#nav");
     nav && (nav.hidden = true);
-    app.innerHTML = `<div class="cnl" id="cnl"><div class="cnlt">${bk("cnl")}<b class="cnlh">Bouchons au ponton</b><span class="cnln" id="cnln"></span><button class="cnlk cnlmu" id="cnlmu" data-a="cnlM" aria-label="Musique"></button></div>
+    app.innerHTML = `<div class="cnl" id="cnl"><div class="top stk cnlLt">${bk("cnl")}<button class="tl tlk" data-a="cnlS" aria-label="Niveau : toucher pour passer ce niveau"><span class="tlf">Niveau&nbsp;<span class="cnlnv"></span></span><span class="tls">Niv.<span class="cnlnv"></span></span><i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" id="cnlin" data-a="cnlI" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</div></div></div>
+<div class="skw cnlsk" id="skw"></div><p class="m cnlmg" id="m" role="status" aria-live="polite"></p>
 <canvas id="cnlc" aria-label="Plateau : fais glisser les bateaux pour libérer Zeni"></canvas>
 <div class="cnlb" id="cnlb"><div class="cnlw" id="cnlw" hidden></div></div>
 <div class="cnlf"><button class="cnlk" id="cnlu" data-a="cnlU" disabled>↶ Annuler</button><span class="cnlm" id="cnlm" aria-live="polite">0 coup</span><button class="cnlk" id="cnlr" data-a="cnlR" disabled>↺ Recommencer</button></div></div>`;
-    musBtn();
+    document.body.classList.add("cnlTon");
     CV = $("#cnlc");
     C = CV.getContext("2d");
     construire();
@@ -139122,11 +139186,29 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
       w && ((w.hidden = true), (w.innerHTML = ""));
       sync();
     },
-    cnlM: () => {
-      prefs().music = !prefs().music; // coupe la musique, les clapotis restent (réglage « effets » à part)
-      savePrefs();
-      apply();
-      musBtn();
+    cnlI: () => {
+      if (!P || P.fin || !P.pl) return;
+      const r = N.resoudre(N.etat(P.pl));
+      if (!r || r.depasse || !r.solution.length) return;
+      if (!payer()) return;
+      const m = r.solution[0];
+      P.ind = { i: m.b, v: m.vers, t: 0 };
+      veut();
+    },
+    cnlS: () => {
+      const w = $("#skw");
+      w &&
+        P &&
+        !P.fin &&
+        (w.innerHTML =
+          '<span>Passer ce niveau pour 1 🫧 ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="cnlSY">Passer</button><button class="skp" data-a="skipn">Rester</button></div>');
+    },
+    cnlSY: () => {
+      const w = $("#skw");
+      w && (w.innerHTML = "");
+      if (!P || P.fin || !payer()) return;
+      st.set("cn:lv", Math.max(lvSave(), P.n + 1));
+      charger(P.n + 1);
     },
     cnlN: () => P && charger(P.n + 1),
     cnlG: () => charger(P ? P.n : lvSave()),
@@ -139154,11 +139236,21 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
 
   // Les jeux du ponton. En ajouter un : une entrée ici (+ son dessin dans NAVIRES).
   const JEUX = [
-    { id: "canal", n: "Bouchons au ponton", s: "Libère Zeni de l’écluse", ok: 1 },
-    { id: "bataille", n: "Bataille navale", s: "Repère et coule les navires", ok: 0 },
-    { id: "avenir", n: "À venir", s: "Un troisième jeu de bateaux", ok: 0 },
+    { id: "avenir", c: "À venir", n: "À venir", s: "Un troisième jeu de bateaux", ok: 0 },
+    { id: "canal", c: "Bouchons", n: "Bouchons au ponton", s: "Libère Zeni de l’écluse", ok: 1 },
+    { id: "bataille", c: "Bataille", n: "Bataille navale", s: "Repère et coule les navires", ok: 0 },
   ];
 
+  // Icônes au trait, comme le sélecteur de modes de Boule de neige
+  const ICO = {
+    canal: '<path d="M12 3v13M12 4l6 10h-6M5 17h14l-2 3H7z"/>',
+    bataille: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    avenir: '<path d="M4 15c3-3 5 0 8-3s5 0 8-3M4 20c3-3 5 0 8-3s5 0 8-3"/>',
+    regles: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5M9 8h7M9 12h5"/>',
+    skin: '<path d="M12 3c-3 3-7 3-7 3s0 9 7 15c7-6 7-15 7-15s-4 0-7-3z"/><path d="M9 12l2 2 4-4"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  };
+  const ico = (k) => `<svg class="cnlLic" viewBox="0 0 24 24" aria-hidden="true">${ICO[k] || ""}</svg>`;
   const lvSave = () => Math.max(1, Math.floor(st.get("cn:lv", 1)) || 1);
   const RM = () => {
     try {
@@ -139202,7 +139294,7 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
   };
 
   // ---------- état ----------
-  let JL = 0, // onglet choisi
+  let JL = 1, // onglet choisi (Bouchons au ponton, au milieu)
     PL = 0, // palier affiché
     ARR = [],
     IV = 0,
@@ -140268,14 +140360,6 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     CV = C = FOND = NAV = REF = GEO = null;
     PLAN = [];
   }
-  const musBtn = () => {
-    const b = document.getElementById("cnlLmu");
-    b &&
-      ((b.textContent = prefs().music ? "♪" : "♪̸"),
-      b.classList.toggle("off", !prefs().music),
-      b.setAttribute("aria-pressed", String(!!prefs().music)));
-  };
-
   // ---------- écran ----------
   function rendre() {
     const lv = lvSave(),
@@ -140286,30 +140370,18 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
       base = PL * PALIER + 1;
     const onglets = JEUX.map(
       (g, i) =>
-        `<button role="tab" data-a="cnlTab" data-v="${i}" aria-selected="${i === JL}">${g.ok ? "" : "🔒 "}${esc(g.n)}</button>`,
+        `<button role="tab" data-a="cnlTab" data-v="${i}" aria-selected="${i === JL}">${ico(g.ok ? g.id : "lock")}${esc(g.c)}</button>`,
     ).join("");
     const niv = J.ok
-      ? `<div class="cnlLlv"><button class="cnlLar" data-a="cnlPv" ${PL ? "" : "disabled"} aria-label="Lieu précédent">‹</button>${[
-          ...Array(PALIER),
-        ]
-          .map((_, i) => {
-            const n = base + i,
-              lock = n > lv;
-            return `<button class="cnlLn${n === lv ? " on" : ""}${n < lv ? " dn" : ""}${lock ? " lk" : ""}" ${lock ? "disabled" : ""} data-a="cnlGo" data-v="${n}" aria-label="${lock ? "Niveau " + n + " (pas encore ouvert)" : "Ouvrir le niveau " + n}">${n}</button>`;
-          })
-          .join(
-            "",
-          )}<button class="cnlLar" data-a="cnlNx" ${PL < maxP ? "" : "disabled"} aria-label="Lieu suivant">›</button></div>
-<p class="cnlLh">${esc(d.nom)} · étape ${d.etape}/${K}<span class="cnlLam"> · amont : ${esc(d.prec.nom)} · aval : ${esc(d.suiv.nom)}</span></p>`
+      ? `<p class="cnlLh">${esc(d.nom)} · étape ${d.etape}/${K}<span class="cnlLam"> · amont : ${esc(d.prec.nom)} · aval : ${esc(d.suiv.nom)}</span></p>`
       : "";
     app.innerHTML = `<div class="cnlL" id="cnlL">
 <canvas id="cnlLc" aria-label="Le ponton : ${esc(J.n)} sur l’eau"></canvas>
-<div class="top stk cnlLt"><button class="back" data-a="back" data-v="home">‹ Accueil</button><span class="tl cnlLti"><b>Le ponton</b><small>Les bateaux de Zeni</small></span><div class="tr"><button class="hb cnlLmu" id="cnlLmu" data-a="cnlM3" aria-label="Musique"></button><div class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</div></div></div>
+<div class="top stk cnlLt"><button class="back" data-a="back" data-v="home">‹ Accueil</button><span class="tl cnlLti"><b>Le ponton</b><small>Les bateaux de Zeni</small></span><div class="tr"><div class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</div></div></div>
 <div class="cnlLp" role="tablist" aria-label="Jeux de bateaux">${onglets}</div>
-<div class="cnlLst" id="cnlLst">${J.ok ? "" : '<span class="cnlLlk">🔒 Bientôt au ponton</span>'}</div>
-<div class="cnlLf">${niv}<button class="cnlLgo" ${J.ok ? `data-a="cnlGo" data-v="${lv}"` : "disabled"}>${J.ok ? "Reprendre" : "Bientôt"}<small>${J.ok ? "Niveau " + lv + " · " + esc(D.decor(lv).nom) : esc(J.s)}</small></button></div></div>`;
+<div class="cnlLst" id="cnlLst"><h2 class="cnlLnm">${esc(J.n)}</h2>${J.ok ? "" : '<span class="cnlLlk">🔒 Bientôt au ponton</span>'}</div>
+<div class="cnlLf">${niv}<div class="cnlLrw"><button class="cnlLsm" data-a="rulesGo">${ico("regles")}Règles</button><button class="cnlLsm" data-a="cnlSk">${ico("skin")}Skins</button></div><button class="cnlLgo" ${J.ok ? `data-a="cnlGo" data-v="${lv}"` : "disabled"}>${J.ok ? "Reprendre" : "Bientôt"}<small>${J.ok ? "Niveau " + lv + " · " + esc(D.decor(lv).nom) : esc(J.s)}</small></button></div></div>`;
     document.body.classList.add("cnlLon");
-    musBtn();
     CV = document.getElementById("cnlLc");
     taille();
     requestAnimationFrame(taille);
@@ -140344,19 +140416,27 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
       arreter();
       cnlPlay(n);
     },
+    // Skins de bateaux : boutique à venir (achat contre des bulles)
+    cnlSk: () => {
+      const old = document.querySelector(".rlo");
+      old && old.remove();
+      const o = document.createElement("div");
+      o.className = "rlo";
+      o.innerHTML = `<div class="rlp" role="dialog" aria-label="Skins des bateaux"><div class="rlh"><div class="rll"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO.skin}</svg></div><div><h2>Skins des bateaux</h2><small>Bientôt au ponton</small></div><button class="rlx" aria-label="Fermer">✕</button></div><div class="rlg"><b>Bientôt</b><span>Des coques, des voiles et des couleurs pour la péniche de Zeni, à acheter avec tes bulles 🫧.</span></div><div class="rlt"><b>En attendant : </b>garde tes bulles, elles serviront ici.</div></div>`;
+      document.body.appendChild(o);
+      const close = () => {
+        if (o.dataset.c) return;
+        o.dataset.c = 1;
+        o.classList.add("out");
+        setTimeout(() => o.remove(), 380);
+      };
+      o.addEventListener("click", (e) => (e.target === o || e.target.closest(".rlx")) && close());
+    },
     cnlTab: (v) => {
       const i = Math.max(0, Math.min(JEUX.length - 1, Math.floor(+v) || 0));
       if (i === JL) return;
       JL = i;
       cnlLobby(PL);
-    },
-    cnlPv: () => PL > 0 && cnlLobby(PL - 1),
-    cnlNx: () => PL < D.palier(lvSave()) && cnlLobby(PL + 1),
-    cnlM3: () => {
-      prefs().music = !prefs().music;
-      savePrefs();
-      apply();
-      musBtn();
     },
   });
   window.cnlLobby = cnlLobby;
@@ -140385,13 +140465,11 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
   text-align: center;
   font-size: 17px;
 }
-.cnlk.cnlmu {
-  min-width: 36px;
-  padding: 4px 8px;
-  font-size: 16px;
-}
-.cnlk.cnlmu.off {
-  opacity: 0.55;
+/* barre du haut : la même que le lobby (.top.stk, styles dans lobby.css) */
+.cnl > .cnlLt {
+  flex: none;
+  align-self: stretch;
+  z-index: 4;
 }
 .cnln {
   min-width: 78px;
@@ -140530,6 +140608,29 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     opacity: 0.7;
   }
 }
+
+/* confirmation « passer » (popup commun .skw) et messages, aux couleurs du ponton */
+.cnl .cnlsk:not(:empty) {
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  border: 2px solid rgba(250, 232, 180, 0.5);
+  color: #fdf6e4;
+}
+.cnl .cnlmg:not(:empty) {
+  position: fixed;
+  top: calc(66px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 30;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  color: #fdf6e4;
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  border: 2px solid rgba(250, 232, 180, 0.5);
+}
+.cnl .cnlmg:empty {
+  display: none;
+}
 </style><style>/* Bouchons au ponton : lobby « Le ponton ». La scène est peinte au canvas (#cnlLc, en fond fixe
    comme le plateau) ; ici, seulement l'interface : onglets des jeux, niveaux du palier, bouton. */
 /* #app rogne sur les côtés (overflow: clip) : la scène en plein écran doit pouvoir déborder */
@@ -140603,77 +140704,107 @@ body.cnlLon #app {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cnlLmu {
-  font-size: 17px;
-  min-width: 44px;
-}
-.cnlLmu.off {
-  opacity: 0.6;
-}
-body.cnlLon .top .tr {
+body:is(.cnlLon, .cnlTon) .top .tr {
   display: flex;
   align-items: center;
   gap: 6px;
   flex: none;
 }
 /* couleurs du ponton : eau profonde, liseré sable, texte crème — contraste fort sur la mer claire */
-body.cnlLon:not(#zz) .top .back,
-body.cnlLon:not(#zz) .top .hb,
-body.cnlLon:not(#zz) .top .chip,
-body.cnlLon:not(#zz) .top .tl {
+body:is(.cnlLon, .cnlTon):not(#zz) .top .back,
+body:is(.cnlLon, .cnlTon):not(#zz) .top .hb,
+body.cnlTon:not(#zz) .top .tl,
+body:is(.cnlLon, .cnlTon):not(#zz) .top .chip {
   background: linear-gradient(180deg, #15596b, #0a3341) !important;
   background-image: linear-gradient(180deg, #15596b, #0a3341) !important;
   border: 2px solid rgba(250, 232, 180, 0.5) !important;
   color: #fdf6e4 !important;
   box-shadow: 0 4px 16px rgba(5, 30, 38, 0.38) !important;
 }
-body.cnlLon:not(#zz) .top .back:active,
-body.cnlLon:not(#zz) .top .hb:active {
+body:is(.cnlLon, .cnlTon):not(#zz) .top .back:active,
+body:is(.cnlLon, .cnlTon):not(#zz) .top .hb:active,
+body.cnlTon:not(#zz) .top .tl:active {
   background: rgba(24, 104, 124, 0.85) !important;
 }
-/* onglets des jeux du ponton */
+/* onglets des jeux du ponton : même sélecteur que les modes de Boule de neige (.nblm) */
 .cnlLp {
   display: flex;
-  gap: 5px;
-  justify-content: center;
-  flex-wrap: nowrap;
+  gap: 4px;
+  align-self: center;
+  max-width: calc(100% - 16px);
+  margin: 8px auto 2px;
+  padding: 4px;
+  flex: none;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 8px 10px 2px;
-  flex: none;
+  border-radius: 999px;
+  background: rgba(14, 16, 64, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 .cnlLp::-webkit-scrollbar {
   display: none;
 }
 .cnlLp button {
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   white-space: nowrap;
   border: 0;
   border-radius: 999px;
-  padding: 7px 11px;
+  padding: 8px 11px;
+  min-height: 40px;
+  background: transparent;
+  color: #fff;
   font:
-    700 12.5px system-ui,
+    700 14px Inter,
+    system-ui,
     sans-serif;
-  color: #f4faf7;
-  background: linear-gradient(180deg, #15596b, #0a3341);
-  box-shadow: inset 0 0 0 1.6px rgba(250, 232, 180, 0.38);
+  opacity: 0.75;
   cursor: pointer;
 }
 .cnlLp button[aria-selected="true"] {
-  color: #3d2a04;
-  background: linear-gradient(180deg, #fdf0c4, #e9c060);
+  opacity: 1;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(150, 200, 255, 0.25));
   box-shadow:
-    inset 0 0 0 1.6px rgba(255, 255, 255, 0.7),
-    0 4px 14px rgba(5, 30, 38, 0.35);
+    inset 0 1px 2px rgba(255, 255, 255, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.cnlLp .cnlLic {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke: #fff;
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* la scène occupe la place qui reste ; le canvas est derrière, en plein écran */
 .cnlLst {
   flex: 1 1 0;
   min-height: 0;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
   touch-action: none;
+}
+/* nom du jeu choisi, dans le ciel au-dessus de la scène */
+.cnlLnm {
+  margin: 4vh 12px 0;
+  text-align: center;
+  font:
+    700 clamp(26px, 6.4vw, 40px) / 1.1 Fraunces,
+    Georgia,
+    serif;
+  color: #fffaf0;
+  -webkit-text-stroke: 6px #0a3341;
+  paint-order: stroke fill;
+  text-shadow: 0 4px 14px rgba(5, 30, 38, 0.5);
+  pointer-events: none;
 }
 .cnlLlk {
   margin-bottom: 4px;
@@ -140784,10 +140915,44 @@ body.cnlLon:not(#zz) .top .hb:active {
     0 4px 14px rgba(5, 30, 38, 0.3);
   cursor: default;
 }
-.cnlLgo small {
-  font-size: 12px;
-  font-weight: 600;
-  opacity: 0.78;
+.cnlL .cnlLgo small {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #4a3406 !important;
+  opacity: 1 !important;
+}
+.cnlL .cnlLgo:disabled small {
+  color: #e7f1ee !important;
+}
+/* Règles et Skins, au-dessus du bouton de départ */
+.cnlLrw {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.cnlLsm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font:
+    700 13.5px system-ui,
+    sans-serif;
+  color: #fdf6e4;
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  border: 2px solid rgba(250, 232, 180, 0.5);
+  box-shadow: 0 4px 14px rgba(5, 30, 38, 0.32);
+  cursor: pointer;
+}
+.cnlLsm .cnlLic {
+  width: 16px;
+  height: 16px;
+  stroke: #fdf6e4;
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 @media (max-height: 600px) {
   .cnlLti small,

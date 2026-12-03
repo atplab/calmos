@@ -118,6 +118,7 @@
     P = null;
     CV = C = BG = BGP = null;
     FT = 1;
+    document.body.classList.remove("cnlTon");
   };
   const coupsTxt = (n) => n + (n > 1 ? " coups" : " coup");
 
@@ -992,6 +993,7 @@
           bateau(i, P.d[i], k, rm, t, passe);
         } else bateau(i, P.d[i], 1, rm, t, passe);
       }
+    indiceDessin();
     C.restore();
   }
   function veut() {
@@ -1029,6 +1031,7 @@
         actif = true;
       }
       P.fx.length && (effets(dt), (actif = true));
+      P.ind && ((P.ind.t += dt) >= IND ? (P.ind = null) : 0, (actif = true));
       rm || (actif = true); // balancement permanent
     }
     dessiner();
@@ -1038,6 +1041,7 @@
   // ---------- Partie ----------
   function sync() {
     if (!P) return;
+    P.ind = null;
     P.bloque = !N.gagne(P.pl) && N.zeniBloque(P.pl);
     const n = N.coups(P.pl),
       u = $("#cnlu"),
@@ -1063,7 +1067,7 @@
     if (niv) return debut(n, niv);
     const w = $("#cnlw");
     w && ((w.hidden = false), attendre("Le canal se prépare…"));
-    $("#cnln").textContent = "Niveau " + n;
+    document.querySelectorAll(".cnlnv").forEach((e) => (e.textContent = n));
     demander(n, (v) => {
       if (!vivant()) return;
       v ? debut(n, v) : attendre("", true);
@@ -1073,7 +1077,7 @@
     if (!vivant()) return;
     const w = $("#cnlw");
     w && ((w.hidden = true), (w.innerHTML = ""));
-    $("#cnln").textContent = "Niveau " + n;
+    document.querySelectorAll(".cnlnv").forEach((e) => (e.textContent = n));
     P = { n, niv, pl: N.plateau(niv), drag: null, fin: 0, fini: 0, tfin: 0, bloque: false, t: 0, bk: 0 };
     repos();
     P.dec = D.decor(n);
@@ -1154,9 +1158,43 @@
     veut();
   }
 
-  const musBtn = () => {
-    const b = $("#cnlmu");
-    b && ((b.textContent = prefs().music ? "♪" : "♪̸"), b.classList.toggle("off", !prefs().music), b.setAttribute("aria-pressed", String(!!prefs().music)));
+  // Indice : le solveur part de la position courante ; on montre le bateau à bouger et où le poser.
+  const IND = 3.2; // durée d'affichage (s)
+  function indiceDessin() {
+    const q = P.ind;
+    if (!q) return;
+    const k = q.t / IND,
+      a = Math.min(1, q.t / 0.25) * Math.min(1, (1 - k) / 0.25),
+      pulse = RM() ? 1 : 0.75 + 0.25 * Math.sin(q.t * 5);
+    if (a <= 0) return;
+    const cadre = (r, plein) => {
+      C.beginPath();
+      C.roundRect ? C.roundRect(r.x - 3, r.y - 3, r.w + 6, r.h + 6, CS * 0.2) : C.rect(r.x - 3, r.y - 3, r.w + 6, r.h + 6);
+      if (plein) {
+        C.fillStyle = `rgba(255,236,150,${0.22 * a * pulse})`;
+        C.fill();
+      }
+      C.stroke();
+    };
+    C.save();
+    C.lineWidth = Math.max(2, CS * 0.06);
+    C.strokeStyle = `rgba(255,226,120,${0.95 * a * pulse})`;
+    cadre(rect(q.i, P.d[q.i]), 0);
+    if (q.v !== SORTI) {
+      C.setLineDash([CS * 0.14, CS * 0.1]);
+      cadre(rect(q.i, q.v), 1);
+    }
+    C.restore();
+  }
+  // spend() écrit « Il te manque quelques bulles. » dans #m : on l'efface après un moment
+  const payer = () => {
+    if (spend(1)) return true;
+    clearTimeout(payer.t);
+    payer.t = setTimeout(() => {
+      const m = $("#m");
+      m && (m.textContent = "");
+    }, 3000);
+    return false;
   };
   function cnlPlay(n) {
     stop();
@@ -1165,11 +1203,12 @@
     theme(ID);
     const nav = $("#nav");
     nav && (nav.hidden = true);
-    app.innerHTML = `<div class="cnl" id="cnl"><div class="cnlt">${bk("cnl")}<b class="cnlh">Bouchons au ponton</b><span class="cnln" id="cnln"></span><button class="cnlk cnlmu" id="cnlmu" data-a="cnlM" aria-label="Musique"></button></div>
+    app.innerHTML = `<div class="cnl" id="cnl"><div class="top stk cnlLt">${bk("cnl")}<button class="tl tlk" data-a="cnlS" aria-label="Niveau : toucher pour passer ce niveau"><span class="tlf">Niveau&nbsp;<span class="cnlnv"></span></span><span class="tls">Niv.<span class="cnlnv"></span></span><i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" id="cnlin" data-a="cnlI" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</div></div></div>
+<div class="skw cnlsk" id="skw"></div><p class="m cnlmg" id="m" role="status" aria-live="polite"></p>
 <canvas id="cnlc" aria-label="Plateau : fais glisser les bateaux pour libérer Zeni"></canvas>
 <div class="cnlb" id="cnlb"><div class="cnlw" id="cnlw" hidden></div></div>
 <div class="cnlf"><button class="cnlk" id="cnlu" data-a="cnlU" disabled>↶ Annuler</button><span class="cnlm" id="cnlm" aria-live="polite">0 coup</span><button class="cnlk" id="cnlr" data-a="cnlR" disabled>↺ Recommencer</button></div></div>`;
-    musBtn();
+    document.body.classList.add("cnlTon");
     CV = $("#cnlc");
     C = CV.getContext("2d");
     construire();
@@ -1203,11 +1242,29 @@
       w && ((w.hidden = true), (w.innerHTML = ""));
       sync();
     },
-    cnlM: () => {
-      prefs().music = !prefs().music; // coupe la musique, les clapotis restent (réglage « effets » à part)
-      savePrefs();
-      apply();
-      musBtn();
+    cnlI: () => {
+      if (!P || P.fin || !P.pl) return;
+      const r = N.resoudre(N.etat(P.pl));
+      if (!r || r.depasse || !r.solution.length) return;
+      if (!payer()) return;
+      const m = r.solution[0];
+      P.ind = { i: m.b, v: m.vers, t: 0 };
+      veut();
+    },
+    cnlS: () => {
+      const w = $("#skw");
+      w &&
+        P &&
+        !P.fin &&
+        (w.innerHTML =
+          '<span>Passer ce niveau pour 1 🫧 ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="cnlSY">Passer</button><button class="skp" data-a="skipn">Rester</button></div>');
+    },
+    cnlSY: () => {
+      const w = $("#skw");
+      w && (w.innerHTML = "");
+      if (!P || P.fin || !payer()) return;
+      st.set("cn:lv", Math.max(lvSave(), P.n + 1));
+      charger(P.n + 1);
     },
     cnlN: () => P && charger(P.n + 1),
     cnlG: () => charger(P ? P.n : lvSave()),

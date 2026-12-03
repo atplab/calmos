@@ -19,11 +19,21 @@
 
   // Les jeux du ponton. En ajouter un : une entrée ici (+ son dessin dans NAVIRES).
   const JEUX = [
-    { id: "canal", n: "Bouchons au ponton", s: "Libère Zeni de l’écluse", ok: 1 },
-    { id: "bataille", n: "Bataille navale", s: "Repère et coule les navires", ok: 0 },
-    { id: "avenir", n: "À venir", s: "Un troisième jeu de bateaux", ok: 0 },
+    { id: "avenir", c: "À venir", n: "À venir", s: "Un troisième jeu de bateaux", ok: 0 },
+    { id: "canal", c: "Bouchons", n: "Bouchons au ponton", s: "Libère Zeni de l’écluse", ok: 1 },
+    { id: "bataille", c: "Bataille", n: "Bataille navale", s: "Repère et coule les navires", ok: 0 },
   ];
 
+  // Icônes au trait, comme le sélecteur de modes de Boule de neige
+  const ICO = {
+    canal: '<path d="M12 3v13M12 4l6 10h-6M5 17h14l-2 3H7z"/>',
+    bataille: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    avenir: '<path d="M4 15c3-3 5 0 8-3s5 0 8-3M4 20c3-3 5 0 8-3s5 0 8-3"/>',
+    regles: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5M9 8h7M9 12h5"/>',
+    skin: '<path d="M12 3c-3 3-7 3-7 3s0 9 7 15c7-6 7-15 7-15s-4 0-7-3z"/><path d="M9 12l2 2 4-4"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  };
+  const ico = (k) => `<svg class="cnlLic" viewBox="0 0 24 24" aria-hidden="true">${ICO[k] || ""}</svg>`;
   const lvSave = () => Math.max(1, Math.floor(st.get("cn:lv", 1)) || 1);
   const RM = () => {
     try {
@@ -67,7 +77,7 @@
   };
 
   // ---------- état ----------
-  let JL = 0, // onglet choisi
+  let JL = 1, // onglet choisi (Bouchons au ponton, au milieu)
     PL = 0, // palier affiché
     ARR = [],
     IV = 0,
@@ -1133,14 +1143,6 @@
     CV = C = FOND = NAV = REF = GEO = null;
     PLAN = [];
   }
-  const musBtn = () => {
-    const b = document.getElementById("cnlLmu");
-    b &&
-      ((b.textContent = prefs().music ? "♪" : "♪̸"),
-      b.classList.toggle("off", !prefs().music),
-      b.setAttribute("aria-pressed", String(!!prefs().music)));
-  };
-
   // ---------- écran ----------
   function rendre() {
     const lv = lvSave(),
@@ -1151,30 +1153,18 @@
       base = PL * PALIER + 1;
     const onglets = JEUX.map(
       (g, i) =>
-        `<button role="tab" data-a="cnlTab" data-v="${i}" aria-selected="${i === JL}">${g.ok ? "" : "🔒 "}${esc(g.n)}</button>`,
+        `<button role="tab" data-a="cnlTab" data-v="${i}" aria-selected="${i === JL}">${ico(g.ok ? g.id : "lock")}${esc(g.c)}</button>`,
     ).join("");
     const niv = J.ok
-      ? `<div class="cnlLlv"><button class="cnlLar" data-a="cnlPv" ${PL ? "" : "disabled"} aria-label="Lieu précédent">‹</button>${[
-          ...Array(PALIER),
-        ]
-          .map((_, i) => {
-            const n = base + i,
-              lock = n > lv;
-            return `<button class="cnlLn${n === lv ? " on" : ""}${n < lv ? " dn" : ""}${lock ? " lk" : ""}" ${lock ? "disabled" : ""} data-a="cnlGo" data-v="${n}" aria-label="${lock ? "Niveau " + n + " (pas encore ouvert)" : "Ouvrir le niveau " + n}">${n}</button>`;
-          })
-          .join(
-            "",
-          )}<button class="cnlLar" data-a="cnlNx" ${PL < maxP ? "" : "disabled"} aria-label="Lieu suivant">›</button></div>
-<p class="cnlLh">${esc(d.nom)} · étape ${d.etape}/${K}<span class="cnlLam"> · amont : ${esc(d.prec.nom)} · aval : ${esc(d.suiv.nom)}</span></p>`
+      ? `<p class="cnlLh">${esc(d.nom)} · étape ${d.etape}/${K}<span class="cnlLam"> · amont : ${esc(d.prec.nom)} · aval : ${esc(d.suiv.nom)}</span></p>`
       : "";
     app.innerHTML = `<div class="cnlL" id="cnlL">
 <canvas id="cnlLc" aria-label="Le ponton : ${esc(J.n)} sur l’eau"></canvas>
-<div class="top stk cnlLt"><button class="back" data-a="back" data-v="home">‹ Accueil</button><span class="tl cnlLti"><b>Le ponton</b><small>Les bateaux de Zeni</small></span><div class="tr"><button class="hb cnlLmu" id="cnlLmu" data-a="cnlM3" aria-label="Musique"></button><div class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</div></div></div>
+<div class="top stk cnlLt"><button class="back" data-a="back" data-v="home">‹ Accueil</button><span class="tl cnlLti"><b>Le ponton</b><small>Les bateaux de Zeni</small></span><div class="tr"><div class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</div></div></div>
 <div class="cnlLp" role="tablist" aria-label="Jeux de bateaux">${onglets}</div>
-<div class="cnlLst" id="cnlLst">${J.ok ? "" : '<span class="cnlLlk">🔒 Bientôt au ponton</span>'}</div>
-<div class="cnlLf">${niv}<button class="cnlLgo" ${J.ok ? `data-a="cnlGo" data-v="${lv}"` : "disabled"}>${J.ok ? "Reprendre" : "Bientôt"}<small>${J.ok ? "Niveau " + lv + " · " + esc(D.decor(lv).nom) : esc(J.s)}</small></button></div></div>`;
+<div class="cnlLst" id="cnlLst"><h2 class="cnlLnm">${esc(J.n)}</h2>${J.ok ? "" : '<span class="cnlLlk">🔒 Bientôt au ponton</span>'}</div>
+<div class="cnlLf">${niv}<div class="cnlLrw"><button class="cnlLsm" data-a="rulesGo">${ico("regles")}Règles</button><button class="cnlLsm" data-a="cnlSk">${ico("skin")}Skins</button></div><button class="cnlLgo" ${J.ok ? `data-a="cnlGo" data-v="${lv}"` : "disabled"}>${J.ok ? "Reprendre" : "Bientôt"}<small>${J.ok ? "Niveau " + lv + " · " + esc(D.decor(lv).nom) : esc(J.s)}</small></button></div></div>`;
     document.body.classList.add("cnlLon");
-    musBtn();
     CV = document.getElementById("cnlLc");
     taille();
     requestAnimationFrame(taille);
@@ -1209,19 +1199,27 @@
       arreter();
       cnlPlay(n);
     },
+    // Skins de bateaux : boutique à venir (achat contre des bulles)
+    cnlSk: () => {
+      const old = document.querySelector(".rlo");
+      old && old.remove();
+      const o = document.createElement("div");
+      o.className = "rlo";
+      o.innerHTML = `<div class="rlp" role="dialog" aria-label="Skins des bateaux"><div class="rlh"><div class="rll"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO.skin}</svg></div><div><h2>Skins des bateaux</h2><small>Bientôt au ponton</small></div><button class="rlx" aria-label="Fermer">✕</button></div><div class="rlg"><b>Bientôt</b><span>Des coques, des voiles et des couleurs pour la péniche de Zeni, à acheter avec tes bulles 🫧.</span></div><div class="rlt"><b>En attendant : </b>garde tes bulles, elles serviront ici.</div></div>`;
+      document.body.appendChild(o);
+      const close = () => {
+        if (o.dataset.c) return;
+        o.dataset.c = 1;
+        o.classList.add("out");
+        setTimeout(() => o.remove(), 380);
+      };
+      o.addEventListener("click", (e) => (e.target === o || e.target.closest(".rlx")) && close());
+    },
     cnlTab: (v) => {
       const i = Math.max(0, Math.min(JEUX.length - 1, Math.floor(+v) || 0));
       if (i === JL) return;
       JL = i;
       cnlLobby(PL);
-    },
-    cnlPv: () => PL > 0 && cnlLobby(PL - 1),
-    cnlNx: () => PL < D.palier(lvSave()) && cnlLobby(PL + 1),
-    cnlM3: () => {
-      prefs().music = !prefs().music;
-      savePrefs();
-      apply();
-      musBtn();
     },
   });
   window.cnlLobby = cnlLobby;

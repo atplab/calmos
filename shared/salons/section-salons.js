@@ -7,6 +7,7 @@
     "sallearcade",
     "jeuxsociete",
     "sallejeux",
+    "canal",
   ];
   const fix = () => {
     try {

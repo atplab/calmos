@@ -5,6 +5,19 @@
   const F =
     '<path d="M30 58V40l-6-6c-2-2 0-5 3-4l5 3V18a3 3 0 0 1 6 0v12l9 2c3 1 4 3 4 6l-2 12c-1 5-4 8-9 8z" fill="#ffd9c2" stroke="#7a4a3a" stroke-width="2" stroke-linejoin="round"/>';
   const P = {
+    // Bouchons au ponton : canal, bateaux, Zeni (péniche claire) et l'écluse à droite
+    cnlGlisse: W(
+      '<rect x="8" y="8" width="48" height="48" rx="6" fill="#5fb3a6"/><rect x="12" y="27" width="20" height="10" rx="5" fill="#f6eeda" stroke="#7d5f3e" stroke-width="1.5"/><circle cx="18" cy="32" r="3" fill="#ece6ff"/><rect x="40" y="12" width="10" height="22" rx="5" fill="#c9824f" stroke="#7a4a2a" stroke-width="1.5"/><path d="M45 38v12M41 46l4 4 4-4" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    ),
+    cnlEcluse: W(
+      '<rect x="6" y="14" width="40" height="36" rx="6" fill="#5fb3a6"/><rect x="46" y="27" width="14" height="10" fill="#2b7a8a"/><rect x="44" y="18" width="5" height="9" fill="#a89a80"/><rect x="44" y="37" width="5" height="9" fill="#a89a80"/><rect x="14" y="27" width="20" height="10" rx="5" fill="#f6eeda" stroke="#7d5f3e" stroke-width="1.5"/><circle cx="20" cy="32" r="3" fill="#ece6ff"/><path d="M37 32h17M49 27l5 5-5 5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    ),
+    cnlBloc: W(
+      '<rect x="8" y="8" width="48" height="48" rx="6" fill="#5fb3a6"/><rect x="12" y="12" width="20" height="10" rx="5" fill="#4f6fa3"/><rect x="40" y="14" width="10" height="20" rx="5" fill="#5c9468"/><rect x="14" y="42" width="22" height="10" rx="5" fill="#c9824f"/><circle cx="28" cy="32" r="5" fill="#8a8f88"/><path d="M10 32h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4"/>',
+    ),
+    cnlIndice: W(
+      '<path d="M32 12a12 12 0 0 0-7 21.6c1.4 1.2 2 2.6 2 4.4h10c0-1.8.6-3.2 2-4.4A12 12 0 0 0 32 12z" fill="#ffd86b" stroke="#a07418" stroke-width="2"/><path d="M27 44h10M28 49h8" stroke="#ffd86b" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="48" r="7" fill="#bfe6ff" stroke="#fff" stroke-width="1.5"/>',
+    ),
     tap: W(
       '<circle cx="35" cy="20" r="11" fill="none" stroke="#7ef0ff" stroke-width="3" opacity=".7"/><circle cx="35" cy="20" r="5" fill="#7ef0ff"/>' +
         F,
@@ -149,6 +162,17 @@
     ),
   };
   const R = {
+    canal: {
+      n: "Bouchons au ponton",
+      g: "Dégager le passage pour que Zeni sorte du canal par l’écluse.",
+      s: [
+        ["cnlGlisse", "Fais glisser les bateaux", "Chaque bateau avance ou recule dans son sens, jamais de côté."],
+        ["cnlBloc", "Contourne les obstacles", "Les rochers ne bougent pas et les bateaux ne se traversent pas."],
+        ["cnlEcluse", "Libère Zeni", "Quand plus rien ne bloque sa route, Zeni file tout seul vers l’écluse."],
+        ["cnlIndice", "Un coup de pouce", "L’ampoule montre le prochain bateau à bouger et où le poser, pour 1 bulle."],
+      ],
+      t: "Pas de chrono ni de score : annule ou recommence autant que tu veux.",
+    },
     mots: {
       g: "Retrouver tous les mots cachés de la grille.",
       s: [
@@ -592,7 +616,7 @@
   window.rulesOpen = (id, from) => {
     const r = R[id];
     if (!r) return false;
-    const g = ALL.find((x) => x.id === id) || { n: id };
+    const g = r.n ? { n: r.n } : ALL.find((x) => x.id === id) || { n: id };
     const old = document.querySelector(".rlo");
     old && old.remove();
     const o = document.createElement("div");
