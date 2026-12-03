@@ -33676,15 +33676,24 @@ const act = {
                                 : "neige" === e
                                   ? nbHub()
                                   : "canal" === e
-                                    ? cnlPlay()
+                                    ? cnlLobby()
                                     : "peche" === e
-                                  ? pePlay()
-                                  : "colorie" === e
-                                    ? cbHub()
-                                    : hub(e);
+                                      ? pePlay()
+                                      : "colorie" === e
+                                        ? cbHub()
+                                        : hub(e);
     return (window.scrollTo(0, 0), t);
   },
-  back: (e) => ("home" === e ? home() : "day" === e ? dayScreen() : "soc" === e ? socScreen() : hub(cur)),
+  back: (e) =>
+    "home" === e
+      ? home()
+      : "day" === e
+        ? dayScreen()
+        : "soc" === e
+          ? socScreen()
+          : "cnl" === e
+            ? cnlLobby()
+            : hub(cur),
   play: (e) => start(cur, !1, +e),
   goLv: () => {
     const e = $("#golv"),
@@ -99174,7 +99183,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1495 · gs747${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1499 · gs751${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99183,7 +99192,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1495 · gs747 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1499 · gs751 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -137909,6 +137918,7 @@ function cnlMus(e) {
 }
 window.cnlSon = (k, x) => cnlMu.son(k, x);
 </script><script>// Bouchons au ponton (id « canal ») : jeu de glissement. Écran de jeu : cnlPlay() (canvas #cnlc, boutons DOM).
+// On y entre par le lobby 3D (games/canal/lobby.js) : le bouton Retour du plateau ramène au ponton (act.back("cnl")).
 // Logique, solveur et niveaux : games/canal/niveaux.js (window.CanalNiveaux). Contrôles uniquement via Input.sur.
 // Les niveaux sont générés dans un Web Worker (le code de niveaux.js est repris tel quel depuis sa balise <script>) ;
 // le niveau suivant est préparé pendant la partie. Sans Worker, repli sur le fil principal.
@@ -139074,7 +139084,7 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     theme(ID);
     const nav = $("#nav");
     nav && (nav.hidden = true);
-    app.innerHTML = `<div class="cnl" id="cnl"><div class="cnlt">${bk("home")}<b class="cnlh">Bouchons au ponton</b><span class="cnln" id="cnln"></span><button class="cnlk cnlmu" id="cnlmu" data-a="cnlM" aria-label="Musique"></button></div>
+    app.innerHTML = `<div class="cnl" id="cnl"><div class="cnlt">${bk("cnl")}<b class="cnlh">Bouchons au ponton</b><span class="cnln" id="cnln"></span><button class="cnlk cnlmu" id="cnlmu" data-a="cnlM" aria-label="Musique"></button></div>
 <canvas id="cnlc" aria-label="Plateau : fais glisser les bateaux pour libérer Zeni"></canvas>
 <div class="cnlb" id="cnlb"><div class="cnlw" id="cnlw" hidden></div></div>
 <div class="cnlf"><button class="cnlk" id="cnlu" data-a="cnlU" disabled>↶ Annuler</button><span class="cnlm" id="cnlm" aria-live="polite">0 coup</span><button class="cnlk" id="cnlr" data-a="cnlR" disabled>↺ Recommencer</button></div></div>`;
@@ -139122,6 +139132,1234 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     cnlG: () => charger(P ? P.n : lvSave()),
   });
   window.cnlPlay = cnlPlay;
+})();
+</script><script>// Bouchons au ponton (id « canal ») : lobby « Le ponton » (cnlLobby()).
+// Porte d'entrée des jeux de bateaux : en haut, le choix du jeu en onglets DOM (comme la Salle de jeux
+// et les Jeux de société) ; au milieu, une scène dessinée ; en bas, le bouton de départ et les niveaux
+// du palier en cours.
+// La scène est un CANVAS 2D, pas du CSS 3D ni Three.js :
+//   - il faut une mer qui bouge, un navire qui roule au rythme de la houle, un reflet déformé et un
+//     scintillement de soleil : des plans CSS tournés ne savent pas faire ça (ni dégradé par tranche,
+//     ni reflet, ni écume) et il aurait fallu des dizaines d'éléments animés en continu ;
+//   - Three.js coûterait ~600 Ko dans un index.html déjà de 6 Mo, pour une scène sans vraie profondeur ;
+//   - le canvas 2D est déjà la technique maison pour les décors du jeu (games/canal/decors.js), donc la
+//     scène du lobby et celle du plateau sont peintes de la même façon.
+// Le lobby reflète le lieu en cours : ciel, mer, lointain et lumière viennent de CanalDecors.decor(n)
+// (nom, etape/etapes, prec, suiv, palette). Rien ici ne touche aux règles ni à la génération (niveaux.js).
+(() => {
+  "use strict";
+  const ID = "canal",
+    D = window.CanalDecors,
+    PALIER = 5;
+
+  // Les jeux du ponton. En ajouter un : une entrée ici (+ son dessin dans NAVIRES).
+  const JEUX = [
+    { id: "canal", n: "Bouchons au ponton", s: "Libère Zeni de l’écluse", ok: 1 },
+    { id: "bataille", n: "Bataille navale", s: "Repère et coule les navires", ok: 0 },
+    { id: "avenir", n: "À venir", s: "Un troisième jeu de bateaux", ok: 0 },
+  ];
+
+  const lvSave = () => Math.max(1, Math.floor(st.get("cn:lv", 1)) || 1);
+  const RM = () => {
+    try {
+      return matchMedia("(prefers-reduced-motion: reduce)").matches || (window.CALM && CALM());
+    } catch (e) {
+      return !1;
+    }
+  };
+
+  // ---------- petits outils ----------
+  const mel = (c1, c2, t) => {
+    const p = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    const A = p(c1),
+      B = p(c2);
+    return (
+      "#" +
+      A.map((v, i) =>
+        Math.round(v + (B[i] - v) * t)
+          .toString(16)
+          .padStart(2, "0"),
+      ).join("")
+    );
+  };
+  const alea = (graine) => {
+    let s = graine >>> 0;
+    return () => {
+      s = (s + 0x6d2b79f5) >>> 0;
+      let t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  const ell = (g, x, y, a, b) => {
+    g.beginPath();
+    g.ellipse(x, y, Math.max(0.1, a), Math.max(0.1, b), 0, 0, 7);
+  };
+  const rr = (g, x, y, w, h, r) => {
+    g.beginPath();
+    g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h);
+  };
+
+  // ---------- état ----------
+  let JL = 0, // onglet choisi
+    PL = 0, // palier affiché
+    ARR = [],
+    IV = 0,
+    RAF = 0,
+    CV = null,
+    C = null,
+    W = 0,
+    H = 0,
+    DPR = 1,
+    FOND = null, // ciel + lointain + mer de base (pré-rendus)
+    FLEC = [], // scintillement du soleil
+    NAV = null, // navire pré-rendu { c, L, wl }
+    PLAN = [], // décor du second plan (ponton, autres navires)
+    REF = null, // le même, retourné, pour le reflet
+    GEO = null, // repères de la scène
+    CLE = "",
+    T0 = 0,
+    CX = 0, // parallaxe
+    CY = 0;
+  const vivant = () => !!document.getElementById("cnlL");
+  const decN = () => D.decor(PL * PALIER + 1);
+
+  const cv = (w, h) => {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.ceil(w * DPR));
+    c.height = Math.max(1, Math.ceil(h * DPR));
+    const g = c.getContext("2d");
+    g.scale(DPR, DPR);
+    return [c, g];
+  };
+  // drawImage avec des coordonnées source en px CSS (les canevas hors écran sont en px écran)
+  const tranche = (g, c, sx, sy, sw, sh, dx, dy, dw, dh) =>
+    g.drawImage(c, sx * DPR, sy * DPR, sw * DPR, sh * DPR, dx, dy, dw, dh);
+
+  // ---------- lointain (silhouettes posées sur l'horizon) ----------
+  const LOIN = {
+    montagnes(g, x0, x1, hz, s, d) {
+      const r = alea(7),
+        c1 = mel(d.roc[1], d.ciel[1], 0.18),
+        c2 = mel(d.roc[0], d.ciel[1], 0.38);
+      for (const [c, k, n] of [
+        [c2, 0.8, 7],
+        [c1, 1, 5],
+      ]) {
+        g.fillStyle = c;
+        g.beginPath();
+        g.moveTo(x0, hz);
+        for (let i = 0; i <= n; i++) {
+          const x = x0 + ((x1 - x0) * i) / n;
+          g.lineTo(x - (x1 - x0) / (2 * n), hz - s * k * (0.35 + r() * 0.65));
+          g.lineTo(x, hz - s * k * (0.1 + r() * 0.25));
+        }
+        g.lineTo(x1, hz);
+        g.closePath();
+        g.fill();
+      }
+    },
+    foret(g, x0, x1, hz, s, d) {
+      g.fillStyle = mel(d.herbe, d.ciel[1], 0.2);
+      const n = Math.max(10, Math.round((x1 - x0) / (s * 0.5))),
+        r = alea(11);
+      for (let i = 0; i <= n; i++) {
+        const x = x0 + ((x1 - x0) * i) / n,
+          h = s * (0.45 + r() * 0.55);
+        g.beginPath();
+        g.moveTo(x - s * 0.22, hz);
+        g.lineTo(x, hz - h);
+        g.lineTo(x + s * 0.22, hz);
+        g.fill();
+      }
+    },
+    arbres(g, x0, x1, hz, s, d) {
+      g.fillStyle = mel(d.herbe, d.ciel[1], 0.22);
+      const n = Math.max(6, Math.round((x1 - x0) / (s * 0.9))),
+        r = alea(13);
+      for (let i = 0; i <= n; i++) {
+        const x = x0 + ((x1 - x0) * i) / n,
+          h = s * (0.3 + r() * 0.4);
+        ell(g, x, hz - h * 0.7, h * 0.8, h * 0.7);
+        g.fill();
+        g.fillRect(x - s * 0.04, hz - h * 0.8, s * 0.08, h * 0.8);
+      }
+    },
+    tours(g, x0, x1, hz, s, d) {
+      g.fillStyle = mel(d.roc[0], d.ciel[1], 0.24);
+      const r = alea(17);
+      for (let i = 0; i < 7; i++) {
+        const x = x0 + (x1 - x0) * (0.08 + i * 0.14),
+          w = s * (0.18 + r() * 0.2),
+          h = s * (0.4 + r() * 0.8);
+        g.fillRect(x, hz - h, w, h);
+        g.fillRect(x - w * 0.14, hz - h - s * 0.07, w * 1.28, s * 0.07);
+      }
+    },
+    mer(g, x0, x1, hz, s, d) {
+      g.fillStyle = mel(d.eau[1], d.ciel[1], 0.42);
+      g.fillRect(x0, hz - s * 0.1, x1 - x0, s * 0.1);
+    },
+    toits(g, x0, x1, hz, s, d) {
+      const r = alea(19),
+        cm = mel(d.berge[1], d.ciel[1], 0.2),
+        ct = mel(d.accent, d.ciel[1], 0.22);
+      const n = Math.max(6, Math.round((x1 - x0) / (s * 1.1)));
+      for (let i = 0; i <= n; i++) {
+        const x = x0 + ((x1 - x0) * i) / n,
+          w = s * (0.5 + r() * 0.4),
+          h = s * (0.3 + r() * 0.5);
+        g.fillStyle = cm;
+        g.fillRect(x, hz - h, w, h);
+        g.fillStyle = ct;
+        g.beginPath();
+        g.moveTo(x - w * 0.12, hz - h);
+        g.lineTo(x + w / 2, hz - h - s * 0.26);
+        g.lineTo(x + w * 1.12, hz - h);
+        g.fill();
+      }
+    },
+  };
+
+  // ---------- navires ----------
+  // Dessinés de profil, proue à gauche, vus d'un rien au-dessus. Repère : x et y en fractions de L
+  // (longueur hors tout) ; la flottaison est à y = 0,44.
+  const WL = 0.44;
+  function coque(g, L) {
+    g.beginPath();
+    g.moveTo(0.035 * L, 0.3 * L);
+    g.quadraticCurveTo(0.045 * L, 0.42 * L, 0.125 * L, 0.495 * L);
+    g.lineTo(0.865 * L, 0.5 * L);
+    g.quadraticCurveTo(0.958 * L, 0.495 * L, 0.965 * L, 0.355 * L);
+    g.lineTo(0.965 * L, 0.322 * L);
+    g.quadraticCurveTo(0.62 * L, 0.362 * L, 0.35 * L, 0.354 * L);
+    g.quadraticCurveTo(0.15 * L, 0.347 * L, 0.035 * L, 0.3 * L);
+    g.closePath();
+  }
+  // coque de guerre : plus longue, plus basse, pont continu
+  function coqueG(g, L) {
+    g.beginPath();
+    g.moveTo(0.02 * L, 0.29 * L);
+    g.quadraticCurveTo(0.03 * L, 0.42 * L, 0.1 * L, 0.49 * L);
+    g.lineTo(0.9 * L, 0.492 * L);
+    g.quadraticCurveTo(0.975 * L, 0.485 * L, 0.98 * L, 0.355 * L);
+    g.lineTo(0.98 * L, 0.338 * L);
+    g.quadraticCurveTo(0.6 * L, 0.362 * L, 0.33 * L, 0.356 * L);
+    g.quadraticCurveTo(0.14 * L, 0.35 * L, 0.02 * L, 0.29 * L);
+    g.closePath();
+  }
+  // boîte vue de trois quarts : face avant, flanc qui fuit vers la droite, dessus
+  function boite(g, x, y, w, h, p, c) {
+    const dx = p * 0.5,
+      dy = -p * 0.34;
+    g.fillStyle = mel(c, "#1a2026", 0.34);
+    g.beginPath();
+    g.moveTo(x + w, y);
+    g.lineTo(x + w + dx, y + dy);
+    g.lineTo(x + w + dx, y + h + dy);
+    g.lineTo(x + w, y + h);
+    g.closePath();
+    g.fill();
+    g.fillStyle = mel(c, "#ffffff", 0.3);
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + dx, y + dy);
+    g.lineTo(x + w + dx, y + dy);
+    g.lineTo(x + w, y);
+    g.closePath();
+    g.fill();
+    const q = g.createLinearGradient(x, y, x, y + h);
+    q.addColorStop(0, mel(c, "#ffffff", 0.12));
+    q.addColorStop(1, mel(c, "#0e1a22", 0.22));
+    g.fillStyle = q;
+    g.fillRect(x, y, w, h);
+  }
+  const hublots = (g, x, y, w, n, r, c) => {
+    g.fillStyle = c;
+    for (let i = 0; i < n; i++) {
+      ell(g, x + (w * (i + 0.5)) / n, y, r, r);
+      g.fill();
+    }
+  };
+  // Zeni, dessiné d'après le personnage de la carte (shared/monde/histoire/carte.js) : corps clair
+  // en goutte, yeux fermés et souriants, taches de rousseur, petites nageoires sur les côtés.
+  // Repère d'origine : corps de y = -39 (haut) à y = -2 (pieds), x de -15,5 à 15,5.
+  function zeni(g, x, y, h) {
+    const k = h / 37;
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    g.translate(0, 2);
+    g.fillStyle = "rgba(30,40,40,.22)";
+    ell(g, 0, -1, 15, 3.4);
+    g.fill();
+    const corps = () => {
+      g.beginPath();
+      g.moveTo(0, -39);
+      g.bezierCurveTo(10, -39, 15.5, -29, 15.5, -19);
+      g.bezierCurveTo(15.5, -8, 9, -2, 0, -2);
+      g.bezierCurveTo(-9, -2, -15.5, -8, -15.5, -19);
+      g.bezierCurveTo(-15.5, -29, -10, -39, 0, -39);
+      g.closePath();
+    };
+    // nageoires
+    for (const sx of [-1, 1]) {
+      g.fillStyle = "#e6defc";
+      g.strokeStyle = "#c7bbf0";
+      g.lineWidth = 1;
+      ell(g, sx * 14.8, -10, 4.6, 4.6);
+      g.fill();
+      g.stroke();
+    }
+    const q = g.createRadialGradient(-4.3, -29.4, 0, -4.3, -29.4, 26);
+    q.addColorStop(0, "#ffffff");
+    q.addColorStop(0.55, "#ece6ff");
+    q.addColorStop(1, "#b9acec");
+    corps();
+    g.fillStyle = q;
+    g.fill();
+    g.save();
+    corps();
+    g.clip();
+    g.fillStyle = "rgba(255,255,255,.6)";
+    g.save();
+    g.translate(-6.4, -30);
+    g.rotate(0.314);
+    ell(g, 0, 0, 3.2, 5.4);
+    g.fill();
+    g.restore();
+    g.restore();
+    // yeux fermés, sourire
+    g.lineCap = "round";
+    g.strokeStyle = "#4a4290";
+    g.lineWidth = 1.8;
+    for (const ox of [-9.2, 2.4]) {
+      g.beginPath();
+      g.moveTo(ox, -23);
+      g.quadraticCurveTo(ox + 3.4, -19.8, ox + 6.8, -23);
+      g.stroke();
+    }
+    g.strokeStyle = "#7a6cc0";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(-2.8, -16.4);
+    g.quadraticCurveTo(0, -13.8, 2.8, -16.4);
+    g.stroke();
+    // taches de rousseur
+    g.fillStyle = "#efb63e";
+    for (const [fx, fy, fr] of [
+      [-11.8, -18.4, 1.1],
+      [-9.6, -16, 1.1],
+      [-12.6, -15.2, 0.9],
+      [11.8, -18.4, 1.1],
+      [9.6, -16, 1.1],
+      [12.6, -15.2, 0.9],
+    ]) {
+      ell(g, fx, fy, fr, fr);
+      g.fill();
+    }
+    g.restore();
+  }
+
+  // La péniche de Zeni (jeu « Bouchons au ponton »)
+  function peniche(g, L, d) {
+    const co = "#d9776a",
+      li = "#fbeee0",
+      pont = "#d7bd90";
+    // reflet d'eau sous la coque + partie immergée
+    g.save();
+    coque(g, L);
+    const q = g.createLinearGradient(0, 0.28 * L, 0, 0.5 * L);
+    q.addColorStop(0, mel(co, "#ffffff", 0.3));
+    q.addColorStop(0.55, co);
+    q.addColorStop(1, mel(co, "#0e2a33", 0.5));
+    g.fillStyle = q;
+    g.fill();
+    g.clip();
+    // liseré clair à hauteur du pont
+    g.fillStyle = li;
+    g.fillRect(0, 0.352 * L, L, 0.022 * L);
+    // bande de flottaison
+    g.fillStyle = mel(co, "#2b1a16", 0.55);
+    g.fillRect(0, WL * L - 0.012 * L, L, 0.02 * L);
+    // partie sous l'eau, teintée par la mer
+    g.fillStyle = d.eau[0];
+    g.globalAlpha = 0.6;
+    g.fillRect(0, WL * L, L, 0.1 * L);
+    g.globalAlpha = 1;
+    g.restore();
+    g.strokeStyle = "rgba(30,20,15,.35)";
+    g.lineWidth = Math.max(1, L * 0.004);
+    coque(g, L);
+    g.stroke();
+    // pont entrevu + pavois
+    g.fillStyle = pont;
+    g.beginPath();
+    g.moveTo(0.04 * L, 0.299 * L);
+    g.quadraticCurveTo(0.15 * L, 0.344 * L, 0.35 * L, 0.351 * L);
+    g.quadraticCurveTo(0.62 * L, 0.359 * L, 0.962 * L, 0.319 * L);
+    g.lineTo(0.962 * L, 0.306 * L);
+    g.quadraticCurveTo(0.62 * L, 0.346 * L, 0.35 * L, 0.338 * L);
+    g.quadraticCurveTo(0.15 * L, 0.331 * L, 0.04 * L, 0.286 * L);
+    g.closePath();
+    g.fill();
+    // cale avant
+    boite(g, 0.14 * L, 0.3 * L, 0.24 * L, 0.045 * L, 0.03 * L, "#c9a269");
+    // château arrière
+    boite(g, 0.5 * L, 0.2 * L, 0.3 * L, 0.145 * L, 0.05 * L, "#f6eeda");
+    g.fillStyle = "rgba(60,45,30,.35)";
+    g.fillRect(0.5 * L, 0.2 * L, 0.3 * L, 0.006 * L);
+    hublots(g, 0.52 * L, 0.262 * L, 0.26 * L, 5, 0.012 * L, "#ffe7a6");
+    // porte et bouée de sauvetage
+    g.fillStyle = "#b9a076";
+    g.fillRect(0.763 * L, 0.282 * L, 0.03 * L, 0.063 * L);
+    g.fillStyle = "#e8713f";
+    ell(g, 0.512 * L, 0.3 * L, 0.018 * L, 0.018 * L);
+    g.fill();
+    g.fillStyle = "#f6eeda";
+    ell(g, 0.512 * L, 0.3 * L, 0.008 * L, 0.008 * L);
+    g.fill();
+    boite(g, 0.55 * L, 0.142 * L, 0.2 * L, 0.06 * L, 0.04 * L, "#efe4cc");
+    g.fillStyle = "rgba(60,45,30,.3)";
+    g.fillRect(0.55 * L, 0.142 * L, 0.2 * L, 0.005 * L);
+    hublots(g, 0.57 * L, 0.173 * L, 0.16 * L, 3, 0.011 * L, "#ffe7a6");
+    // timonerie
+    boite(g, 0.6 * L, 0.096 * L, 0.11 * L, 0.048 * L, 0.03 * L, "#fbf4e4");
+    g.fillStyle = "#86b8cc";
+    g.fillRect(0.607 * L, 0.106 * L, 0.096 * L, 0.026 * L);
+    g.fillStyle = "rgba(255,255,255,.45)";
+    g.fillRect(0.607 * L, 0.106 * L, 0.096 * L, 0.009 * L);
+    g.fillStyle = "rgba(60,45,30,.35)";
+    g.fillRect(0.596 * L, 0.092 * L, 0.122 * L, 0.007 * L);
+    // cheminée
+    const cg = g.createLinearGradient(0.752 * L, 0, 0.802 * L, 0);
+    cg.addColorStop(0, "#f0e2c6");
+    cg.addColorStop(0.45, "#cdb892");
+    cg.addColorStop(1, "#9c8763");
+    g.fillStyle = cg;
+    g.fillRect(0.752 * L, 0.124 * L, 0.05 * L, 0.082 * L);
+    g.fillStyle = "#4a3f33";
+    g.fillRect(0.746 * L, 0.117 * L, 0.062 * L, 0.014 * L);
+    g.fillStyle = li;
+    g.fillRect(0.752 * L, 0.147 * L, 0.05 * L, 0.014 * L);
+    // mât, vergue, haubans, fanion
+    g.strokeStyle = "#7d5f3e";
+    g.lineWidth = Math.max(1.4, L * 0.008);
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(0.4 * L, 0.345 * L);
+    g.lineTo(0.4 * L, 0.05 * L);
+    g.stroke();
+    g.lineWidth = Math.max(1, L * 0.005);
+    g.beginPath();
+    g.moveTo(0.33 * L, 0.125 * L);
+    g.lineTo(0.47 * L, 0.125 * L);
+    g.stroke();
+    g.strokeStyle = "rgba(70,55,40,.5)";
+    g.lineWidth = Math.max(0.8, L * 0.0025);
+    for (const [x, y] of [
+      [0.09, 0.3],
+      [0.62, 0.2],
+      [0.33, 0.125],
+      [0.47, 0.125],
+    ]) {
+      g.beginPath();
+      g.moveTo(0.4 * L, 0.055 * L);
+      g.lineTo(x * L, y * L);
+      g.stroke();
+    }
+    g.fillStyle = "#5fb3a6";
+    g.beginPath();
+    g.moveTo(0.4 * L, 0.052 * L);
+    g.lineTo(0.47 * L, 0.072 * L);
+    g.lineTo(0.4 * L, 0.095 * L);
+    g.fill();
+    // lanterne au mât
+    const hal = g.createRadialGradient(0.4 * L, 0.14 * L, 0, 0.4 * L, 0.14 * L, 0.07 * L);
+    hal.addColorStop(0, "rgba(255,230,160,.75)");
+    hal.addColorStop(1, "rgba(255,230,160,0)");
+    g.fillStyle = hal;
+    g.fillRect(0.33 * L, 0.07 * L, 0.14 * L, 0.14 * L);
+    g.fillStyle = "#ffdc85";
+    ell(g, 0.4 * L, 0.14 * L, 0.012 * L, 0.014 * L);
+    g.fill();
+    // pare-battages
+    g.fillStyle = "#6d5a44";
+    for (const x of [0.46, 0.55, 0.64]) {
+      ell(g, x * L, 0.385 * L, 0.018 * L, 0.022 * L);
+      g.fill();
+    }
+    // garde-corps avant
+    g.strokeStyle = "rgba(250,246,236,.8)";
+    g.lineWidth = Math.max(0.8, L * 0.003);
+    for (let i = 0; i < 9; i++) {
+      const x = (0.07 + i * 0.035) * L,
+        y = 0.3 * L + (0.052 * L * i) / 9;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x, y - 0.03 * L);
+      g.stroke();
+    }
+    g.beginPath();
+    g.moveTo(0.07 * L, 0.272 * L);
+    g.quadraticCurveTo(0.2 * L, 0.312 * L, 0.39 * L, 0.322 * L);
+    g.stroke();
+    zeni(g, 0.245 * L, 0.3 * L, 0.112 * L);
+    // nom sur l'étrave
+    g.fillStyle = "rgba(255,250,235,.85)";
+    g.font = "700 " + Math.round(L * 0.026) + "px system-ui,sans-serif";
+    g.save();
+    g.translate(0.09 * L, 0.345 * L);
+    g.rotate(-0.1);
+    g.fillText("ZENI", 0, 0);
+    g.restore();
+  }
+
+  // Le bâtiment gris de la bataille navale (décor seulement : aucune règle n'est codée).
+  // Tout est posé sur la ligne de pont PONT : les blocs se touchent et rien ne flotte en l'air.
+  const PONT = 0.345;
+  function cuirasse(g, L, d) {
+    const co = "#7d878e";
+    const coqueP = () => {
+      g.beginPath();
+      g.moveTo(0.025 * L, 0.3 * L);
+      g.quadraticCurveTo(0.032 * L, 0.425 * L, 0.1 * L, 0.487 * L);
+      g.lineTo(0.9 * L, 0.49 * L);
+      g.quadraticCurveTo(0.972 * L, 0.486 * L, 0.978 * L, PONT * L);
+      g.lineTo(0.17 * L, PONT * L);
+      g.closePath();
+    };
+    g.save();
+    coqueP();
+    const q = g.createLinearGradient(0, 0.3 * L, 0, 0.49 * L);
+    q.addColorStop(0, mel(co, "#ffffff", 0.26));
+    q.addColorStop(0.6, co);
+    q.addColorStop(1, mel(co, "#10181e", 0.5));
+    g.fillStyle = q;
+    g.fill();
+    g.clip();
+    g.fillStyle = mel(co, "#20282e", 0.55);
+    g.fillRect(0, WL * L - 0.01 * L, L, 0.018 * L);
+    g.fillStyle = d.eau[0];
+    g.globalAlpha = 0.6;
+    g.fillRect(0, WL * L, L, 0.1 * L);
+    g.globalAlpha = 1;
+    g.restore();
+    g.strokeStyle = "rgba(25,35,42,.45)";
+    g.lineWidth = Math.max(1, L * 0.004);
+    coqueP();
+    g.stroke();
+    // pont entrevu (les superstructures s'y appuient)
+    const EP = 0.013 * L;
+    g.fillStyle = mel(co, "#ffffff", 0.3);
+    g.beginPath();
+    g.moveTo(0.025 * L, 0.3 * L);
+    g.lineTo(0.17 * L, PONT * L);
+    g.lineTo(0.978 * L, PONT * L);
+    g.lineTo(0.978 * L, PONT * L - EP);
+    g.lineTo(0.17 * L, PONT * L - EP);
+    g.lineTo(0.038 * L, 0.292 * L);
+    g.closePath();
+    g.fill();
+    const P = 0.028 * L; // même profondeur pour tous les blocs : ils s'alignent
+    // tourelles, posées sur le pont, canons vers l'extérieur
+    const tourelle = (x0, w, sens) => {
+      const y = PONT * L - 0.052 * L;
+      g.strokeStyle = mel(co, "#3a4248", 0.45);
+      g.lineWidth = Math.max(1.6, L * 0.0105);
+      g.lineCap = "round";
+      for (const o of [-0.009, 0.009]) {
+        g.beginPath();
+        g.moveTo((sens > 0 ? x0 + w * 0.5 : x0 + w * 0.5) * 1, y + 0.022 * L + o * L);
+        g.lineTo(sens > 0 ? x0 + w + 0.12 * L : x0 - 0.12 * L, y + 0.012 * L + o * L);
+        g.stroke();
+      }
+      boite(g, x0, y, w, 0.052 * L + 0.004 * L, P, mel(co, "#ffffff", 0.14));
+    };
+    tourelle(0.185 * L, 0.115 * L, -1);
+    tourelle(0.73 * L, 0.115 * L, 1);
+    // bloc central : il descend jusqu'au pont
+    boite(g, 0.38 * L, 0.235 * L, 0.32 * L, (PONT - 0.235) * L + 0.004 * L, P, mel(co, "#ffffff", 0.2));
+    hublots(g, 0.4 * L, 0.3 * L, 0.2 * L, 4, 0.011 * L, "#cfe4ee");
+    // passerelle, posée sur le toit du bloc central
+    boite(g, 0.41 * L, 0.175 * L, 0.15 * L, 0.064 * L, P * 0.85, mel(co, "#ffffff", 0.28));
+    hublots(g, 0.425 * L, 0.205 * L, 0.12 * L, 3, 0.009 * L, "#cfe4ee");
+    // timonerie, posée sur la passerelle
+    boite(g, 0.437 * L, 0.138 * L, 0.096 * L, 0.041 * L, P * 0.7, mel(co, "#ffffff", 0.4));
+    g.fillStyle = "#86b8cc";
+    g.fillRect(0.444 * L, 0.147 * L, 0.082 * L, 0.019 * L);
+    // mât, planté sur le toit de la timonerie
+    g.strokeStyle = mel(co, "#2a3238", 0.4);
+    g.lineWidth = Math.max(1.4, L * 0.007);
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(0.485 * L, 0.14 * L);
+    g.lineTo(0.485 * L, 0.052 * L);
+    g.moveTo(0.44 * L, 0.084 * L);
+    g.lineTo(0.53 * L, 0.084 * L);
+    g.stroke();
+    // cheminée, assise sur le toit du bloc central
+    boite(g, 0.6 * L, 0.152 * L, 0.07 * L, 0.087 * L, P * 0.8, mel(co, "#ffffff", 0.1));
+    g.fillStyle = "#2f373d";
+    g.fillRect(0.594 * L, 0.144 * L, 0.082 * L, 0.016 * L);
+    g.fillStyle = mel(co, "#ffffff", 0.35);
+    g.fillRect(0.6 * L, 0.176 * L, 0.07 * L, 0.012 * L);
+    // garde-corps sur le pont libre
+    g.strokeStyle = "rgba(240,246,248,.55)";
+    g.lineWidth = Math.max(0.8, L * 0.003);
+    for (const [a, b] of [
+      [0.3, 0.375],
+      [0.845, 0.965],
+    ]) {
+      g.beginPath();
+      g.moveTo(a * L, PONT * L - 0.03 * L);
+      g.lineTo(b * L, PONT * L - 0.03 * L);
+      g.stroke();
+      for (let x = a; x <= b; x += 0.022) {
+        g.beginPath();
+        g.moveTo(x * L, PONT * L - 0.03 * L);
+        g.lineTo(x * L, PONT * L - EP);
+        g.stroke();
+      }
+    }
+  }
+  // Troisième place : une silhouette dans la brume
+  function silhouette(g, L, d) {
+    g.save();
+    g.globalAlpha = 0.5;
+    coque(g, L);
+    g.fillStyle = mel(d.ciel[1], "#5a6a74", 0.55);
+    g.fill();
+    g.fillStyle = mel(d.ciel[1], "#5a6a74", 0.5);
+    g.fillRect(0.5 * L, 0.2 * L, 0.3 * L, 0.15 * L);
+    g.fillRect(0.55 * L, 0.14 * L, 0.2 * L, 0.06 * L);
+    g.fillRect(0.782 * L, 0.125 * L, 0.052 * L, 0.082 * L);
+    g.fillRect(0.396 * L, 0.06 * L, 0.01 * L, 0.29 * L);
+    g.restore();
+  }
+  const NAVIRES = { canal: peniche, bataille: cuirasse, avenir: silhouette };
+
+  // ---------- second plan : ce qui rappelle le jeu, posé plus loin sur l'eau ----------
+  // Coque simple (profil, proue à gauche) dans une boîte l × h, flottaison à wl.
+  function petiteCoque(g, x0, l, wl, hc, co, sens) {
+    g.save();
+    g.translate(x0 + (sens < 0 ? l : 0), 0);
+    g.scale(sens < 0 ? -1 : 1, 1);
+    g.beginPath();
+    g.moveTo(0.02 * l, wl - hc);
+    g.quadraticCurveTo(0.03 * l, wl - hc * 0.2, 0.12 * l, wl + hc * 0.22);
+    g.lineTo(0.86 * l, wl + hc * 0.24);
+    g.quadraticCurveTo(0.97 * l, wl + hc * 0.2, 0.98 * l, wl - hc * 0.75);
+    g.lineTo(0.98 * l, wl - hc * 0.9);
+    g.quadraticCurveTo(0.5 * l, wl - hc * 0.82, 0.02 * l, wl - hc);
+    g.closePath();
+    const q = g.createLinearGradient(0, wl - hc, 0, wl + hc * 0.3);
+    q.addColorStop(0, mel(co, "#ffffff", 0.3));
+    q.addColorStop(0.62, co);
+    q.addColorStop(1, mel(co, "#0e2a33", 0.45));
+    g.fillStyle = q;
+    g.fill();
+    g.restore();
+  }
+  // Ponton avec des barques amarrées : le port d'attache de « Bouchons au ponton »
+  function pontonFond(g, l, h, d) {
+    const wl = h * 0.72,
+      bois = mel(d.pilier, "#8a6a40", 0.3);
+    // tablier et pieux
+    g.fillStyle = mel(bois, "#ffffff", 0.25);
+    g.fillRect(0.04 * l, wl - 0.3 * h, 0.92 * l, 0.055 * h);
+    g.fillStyle = mel(bois, "#2a1c10", 0.3);
+    g.fillRect(0.04 * l, wl - 0.245 * h, 0.92 * l, 0.022 * h);
+    for (let i = 0; i < 6; i++) {
+      const x = 0.07 * l + i * 0.166 * l;
+      g.fillStyle = mel(bois, "#2a1c10", 0.45);
+      g.fillRect(x, wl - 0.24 * h, 0.014 * l, 0.26 * h);
+    }
+    // bittes d'amarrage
+    g.fillStyle = mel(bois, "#ffffff", 0.4);
+    for (const x of [0.16, 0.5, 0.84]) g.fillRect(x * l, wl - 0.36 * h, 0.016 * l, 0.06 * h);
+    // barques amarrées le long du ponton
+    const CO = ["#d9776a", "#4f6fa3", "#5c9468", "#c9824f"];
+    [
+      [0.06, 0.26, 1],
+      [0.38, 0.23, -1],
+      [0.68, 0.27, 1],
+    ].forEach(([x, w, sens], i) => {
+      const lb = w * l,
+        hc = 0.085 * h;
+      petiteCoque(g, x * l, lb, wl, hc, CO[i % CO.length], sens);
+      g.fillStyle = mel(CO[i % CO.length], "#ffffff", 0.72);
+      g.fillRect((x + w * 0.42) * l, wl - hc * 1.9, lb * 0.22, hc * 1.1);
+      if (i === 1) {
+        g.strokeStyle = "#7d5f3e";
+        g.lineWidth = Math.max(1, l * 0.004);
+        g.beginPath();
+        g.moveTo((x + w * 0.5) * l, wl - hc);
+        g.lineTo((x + w * 0.5) * l, wl - hc * 4.2);
+        g.stroke();
+        g.fillStyle = "#fffaf0";
+        g.beginPath();
+        g.moveTo((x + w * 0.5) * l, wl - hc * 4);
+        g.quadraticCurveTo((x + w * 0.2) * l, wl - hc * 2.4, (x + w * 0.46) * l, wl - hc * 1.3);
+        g.closePath();
+        g.fill();
+      }
+    });
+  }
+  // Navires de la bataille navale : la taille dit le nombre de cases (le gros en fait 5)
+  function petitNavire(cases) {
+    return (g, l, h, d) => {
+      const wl = h * 0.72,
+        hc = 0.38 * h,
+        co = "#7d878e";
+      petiteCoque(g, 0, l, wl, hc, co, 1);
+      g.fillStyle = mel(co, "#ffffff", 0.32);
+      g.fillRect(0.06 * l, wl - hc * 0.98, 0.88 * l, hc * 0.1);
+      if (cases >= 3) {
+        g.fillStyle = mel(co, "#ffffff", 0.2);
+        g.fillRect(0.4 * l, wl - hc * 1.75, 0.2 * l, hc * 0.85);
+        g.fillStyle = mel(co, "#ffffff", 0.34);
+        g.fillRect(0.44 * l, wl - hc * 2.2, 0.11 * l, hc * 0.5);
+        g.fillStyle = mel(co, "#2a3238", 0.28);
+        g.fillRect(0.63 * l, wl - hc * 1.6, 0.06 * l, hc * 0.68);
+        g.fillStyle = mel(co, "#ffffff", 0.16);
+        g.fillRect(0.15 * l, wl - hc * 1.32, 0.1 * l, hc * 0.38);
+        g.strokeStyle = mel(co, "#2a3238", 0.3);
+        g.lineWidth = Math.max(1.2, l * 0.014);
+        g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(0.19 * l, wl - hc * 1.45);
+        g.lineTo(0.05 * l, wl - hc * 1.6);
+        g.stroke();
+        g.strokeStyle = mel(co, "#2a3238", 0.4);
+        g.lineWidth = Math.max(1, l * 0.008);
+        g.beginPath();
+        g.moveTo(0.495 * l, wl - hc * 2.2);
+        g.lineTo(0.495 * l, wl - hc * 2.95);
+        g.moveTo(0.44 * l, wl - hc * 2.68);
+        g.lineTo(0.55 * l, wl - hc * 2.68);
+        g.stroke();
+      } else {
+        g.fillStyle = mel(co, "#ffffff", 0.3);
+        g.fillRect(0.42 * l, wl - hc * 1.6, 0.19 * l, hc * 0.68);
+        g.fillStyle = mel(co, "#2a3238", 0.28);
+        g.fillRect(0.63 * l, wl - hc * 1.42, 0.05 * l, hc * 0.5);
+        g.strokeStyle = mel(co, "#2a3238", 0.4);
+        g.lineWidth = Math.max(1, l * 0.009);
+        g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(0.5 * l, wl - hc * 1.6);
+        g.lineTo(0.5 * l, wl - hc * 2.35);
+        g.stroke();
+      }
+    };
+  }
+  // Une barque seule, amarrée à sa bitte, plus loin sur l'eau
+  function barqueFond(g, l, h, d) {
+    const wl = h * 0.72,
+      hc = h * 0.26;
+    petiteCoque(g, 0.04 * l, l * 0.8, wl, hc, "#5c9468", -1);
+    g.fillStyle = "#e9ddc0";
+    g.fillRect(0.34 * l, wl - hc * 1.6, 0.2 * l, hc * 0.7);
+    g.strokeStyle = mel(d.pilier, "#2a1c10", 0.35);
+    g.lineWidth = Math.max(1.2, l * 0.02);
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(0.9 * l, wl - hc * 1.9);
+    g.lineTo(0.9 * l, wl + hc * 0.2);
+    g.stroke();
+    g.lineWidth = Math.max(1, l * 0.008);
+    g.strokeStyle = "rgba(90,70,45,.55)";
+    g.beginPath();
+    g.moveTo(0.86 * l, wl - hc * 1.6);
+    g.quadraticCurveTo(0.78 * l, wl - hc * 0.5, 0.7 * l, wl - hc * 1.1);
+    g.stroke();
+  }
+  // Ce que chaque jeu montre au second plan : { dessin, longueur, position }
+  const PLANS = {
+    canal: (G) => [
+      { f: pontonFond, l: Math.min(W * 0.42, G.L * 0.85), x: -0.28, y: 0.38 },
+      { f: barqueFond, l: Math.min(W * 0.14, G.L * 0.3), x: 0.36, y: 0.26 },
+    ],
+    bataille: (G) => [
+      { f: petitNavire(3), l: G.L * 0.6 * 0.72, x: -0.32, y: 0.44 },
+      { f: petitNavire(2), l: G.L * 0.4 * 0.72, x: 0.33, y: 0.44 },
+    ],
+    avenir: () => [],
+  };
+  function spriteFond(f, l, d) {
+    const h = l * 0.42,
+      [c, g] = cv(l, h);
+    f(g, l, h, d);
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    g.globalCompositeOperation = "source-atop";
+    g.globalAlpha = 0.24;
+    g.fillStyle = mel(d.ciel[1], "#ffffff", 0.3);
+    g.fillRect(0, 0, l, h);
+    return { c, w: l, h, wl: h * 0.72 };
+  }
+
+  // ---------- scène ----------
+  function geo() {
+    const s = document.getElementById("cnlLst");
+    if (!s) return null;
+    const r = s.getBoundingClientRect(),
+      haut = Math.max(0, r.top),
+      bas = Math.min(H, r.bottom),
+      ht = Math.max(120, bas - haut);
+    const hz = haut + ht * 0.3, // horizon
+      L = Math.min(W * 0.72, ht * 1.05, 980), // longueur du navire (la mâture doit tenir dans la scène)
+      sy = hz + (bas - hz) * 0.46; // flottaison du navire
+    return { haut, bas, ht, hz, L, sx: W * 0.5, sy, sun: W * 0.63 };
+  }
+
+  function fond(d, G) {
+    const [c, g] = cv(W + 60, H + 40);
+    g.translate(30, 20);
+    const hz = G.hz;
+    // ciel
+    const q = g.createLinearGradient(0, -20, 0, hz);
+    q.addColorStop(0, mel(d.ciel[0], "#5b7f9e", 0.26));
+    q.addColorStop(0.62, d.ciel[0]);
+    q.addColorStop(1, mel(d.ciel[1], "#fff6e2", 0.3));
+    g.fillStyle = q;
+    g.fillRect(-30, -20, W + 60, hz + 20);
+    // halo du soleil
+    const sg = g.createRadialGradient(G.sun, hz - G.ht * 0.26, 0, G.sun, hz - G.ht * 0.26, G.ht * 0.62);
+    sg.addColorStop(0, "rgba(255,248,214,.6)");
+    sg.addColorStop(0.4, "rgba(255,240,196,.2)");
+    sg.addColorStop(1, "rgba(255,240,196,0)");
+    g.fillStyle = sg;
+    g.fillRect(-30, -20, W + 60, hz + 20);
+    // nuages
+    const r = alea(d.graine ^ 0x5151);
+    for (let i = 0; i < 12; i++) {
+      const x = r() * (W + 60) - 30,
+        y = -10 + r() * (hz * 0.52),
+        w = G.ht * (0.22 + r() * 0.42),
+        h = w * (0.05 + r() * 0.045),
+        bas = y > hz * 0.3;
+      g.fillStyle = bas ? mel(d.ciel[1], "#ffffff", 0.7) : mel(d.ciel[0], "#8ea0b4", 0.4);
+      g.globalAlpha = bas ? 0.16 + r() * 0.16 : 0.1 + r() * 0.14;
+      ell(g, x, y, w, h);
+      g.fill();
+      ell(g, x + w * 0.45, y + h * 0.45, w * 0.62, h * 0.85);
+      g.fill();
+      ell(g, x - w * 0.4, y + h * 0.3, w * 0.5, h * 0.7);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    // lointain du lieu
+    (LOIN[d.loin] || LOIN.arbres)(g, -30, W + 30, hz + 1, G.ht * 0.22, d);
+    // brume à l'horizon
+    const bg = g.createLinearGradient(0, hz - G.ht * 0.11, 0, hz);
+    bg.addColorStop(0, "rgba(255,255,255,0)");
+    bg.addColorStop(1, mel(d.ciel[1], "#ffffff", 0.45) + "99");
+    g.fillStyle = bg;
+    g.fillRect(-30, hz - G.ht * 0.11, W + 60, G.ht * 0.11);
+    // mer
+    const mg = g.createLinearGradient(0, hz, 0, H + 20);
+    mg.addColorStop(0, mel(d.eau[1], d.ciel[1], 0.34));
+    mg.addColorStop(0.16, d.eau[0]);
+    mg.addColorStop(0.62, mel(d.eau[0], d.eau[1], 0.7));
+    mg.addColorStop(1, mel(d.eau[1], "#06333f", 0.42));
+    g.fillStyle = mg;
+    g.fillRect(-30, hz, W + 60, H - hz + 20);
+    const eg = g.createRadialGradient(G.sun, hz, 0, G.sun, hz, (H - hz) * 1.25);
+    eg.addColorStop(0, "rgba(255,244,200,.3)");
+    eg.addColorStop(0.45, "rgba(255,240,190,.12)");
+    eg.addColorStop(1, "rgba(255,240,190,0)");
+    g.fillStyle = eg;
+    g.fillRect(-30, hz, W + 60, H - hz + 20);
+    return c;
+  }
+
+  function flecons(G) {
+    const r = alea(0x9e37),
+      n = Math.round(Math.min(560, (W * G.ht) / 760)),
+      L = [];
+    for (let i = 0; i < n; i++) {
+      const u = Math.pow(r(), 0.85),
+        y = G.hz + (H - G.hz) * u,
+        sc = Math.pow(u, 0.75),
+        sp = (0.02 + 0.42 * sc) * W,
+        x = G.sun + (r() * 2 - 1) * sp * Math.pow(r(), 0.5);
+      L.push({
+        x,
+        y,
+        w: 4 + 24 * sc,
+        h: 1.5 + 4.6 * sc,
+        p: r() * 7,
+        v: 0.6 + r() * 1.7,
+        a: Math.pow(Math.max(0, 1 - Math.abs(x - G.sun) / (sp * 1.08)), 1.45) * (1 - 0.3 * Math.pow(u, 3)),
+        sp,
+      });
+    }
+    return L;
+  }
+
+  function vagues(g, d, G, t) {
+    const R = 22,
+      cr = mel(d.ecume, "#ffffff", 0.45),
+      cs = mel(d.eau[1], "#06333f", 0.4);
+    g.save();
+    g.lineCap = "round";
+    for (let i = 0; i < R; i++) {
+      const u = (i + 1) / R,
+        y = G.hz + (H - G.hz) * Math.pow(u, 1.95),
+        sc = Math.pow(u, 1.45),
+        r = alea(1000 + i * 37);
+      const amp = 1.5 + 17 * sc,
+        ph = t * (0.3 + 1.15 * sc) + i * 1.7,
+        der = (t * (5 + 46 * sc)) % 260;
+      const onde = (x) =>
+        y +
+        Math.sin(x * 0.0045 + ph * 0.55) * amp * 0.62 +
+        Math.sin(x * (0.016 / (0.25 + sc)) + ph) * amp * 0.38;
+      // creux sombres, puis crêtes claires : la houle prend du relief
+      for (const [col, dy, al, lwk] of [
+        [cs, amp * 0.32, 0.05 + 0.1 * sc, 1.8],
+        [cr, 0, 0.06 + 0.3 * sc, 1],
+      ]) {
+        g.strokeStyle = col;
+        g.lineWidth = (0.8 + 3.4 * sc) * lwk;
+        let x = -60 - der;
+        while (x < W + 60) {
+          const len = (26 + 190 * sc) * (0.4 + r() * 1.2),
+            vide = (16 + 80 * sc) * (0.35 + r() * 1.5);
+          g.globalAlpha = al * (0.4 + r() * 0.8);
+          g.beginPath();
+          g.moveTo(x, onde(x) + dy);
+          g.quadraticCurveTo(
+            x + len * 0.5,
+            onde(x + len * 0.5) + dy - amp * 0.16,
+            x + len,
+            onde(x + len) + dy,
+          );
+          g.stroke();
+          x += len + vide;
+        }
+      }
+    }
+    // chemin du soleil sur l'eau
+    const cf = mel(d.ecume, "#fff2bc", 0.78),
+      cc = "#fffdf0";
+    for (const f of FLEC) {
+      const a = f.a * (0.18 + 0.8 * Math.abs(Math.sin(t * f.v + f.p)));
+      if (a < 0.04) continue;
+      const dx = Math.sin(t * 0.5 + f.p) * f.w * 0.35;
+      g.globalAlpha = a * 0.85;
+      g.fillStyle = cf;
+      rr(g, f.x + dx - f.w / 2, f.y - f.h / 2, f.w, f.h, f.h / 2);
+      g.fill();
+      if (a > 0.6) {
+        g.globalAlpha = (a - 0.6) * 1.6;
+        g.fillStyle = cc;
+        rr(g, f.x + dx - f.w * 0.3, f.y - f.h * 0.28, f.w * 0.6, f.h * 0.56, f.h * 0.28);
+        g.fill();
+      }
+    }
+    g.restore();
+  }
+  function ecume(g, d, G, t, roul, pil) {
+    const L = G.L,
+      y = G.sy + pil + L * 0.018;
+    g.save();
+    g.fillStyle = mel(d.eau[1], "#06333f", 0.3);
+    g.globalAlpha = 0.3;
+    ell(g, G.sx, y + L * 0.006, L * 0.46, L * 0.018);
+    g.fill();
+    g.fillStyle = mel(d.ecume, "#ffffff", 0.6);
+    for (let i = 0; i < 40; i++) {
+      const p = i / 39,
+        x = G.sx - L * 0.5 + L * 1.0 * p,
+        k = 1 - Math.abs(p - 0.5) * 1.5,
+        w = L * (0.012 + 0.03 * Math.abs(Math.sin(t * 1.1 + i * 1.7))),
+        h = L * 0.006 * (0.5 + 0.9 * Math.abs(Math.sin(t * 1.6 + i * 2.3)));
+      g.globalAlpha = 0.1 + 0.26 * Math.max(0, k) * Math.abs(Math.sin(t * 0.9 + i));
+      ell(g, x, y + Math.sin(t * 0.9 + i * 0.7) * L * 0.004, w, h);
+      g.fill();
+    }
+    g.restore();
+  }
+  function reflet(g, G, t, pil) {
+    if (!REF) return;
+    const L = NAV.L,
+      hw = NAV.w,
+      wl = NAV.wl,
+      n = 20,
+      hs = wl / n,
+      y0 = G.sy + pil;
+    g.save();
+    for (let i = 0; i < n; i++) {
+      const a = 0.3 * (1 - i / n) * (1 - i / n);
+      if (a < 0.02) continue;
+      g.globalAlpha = a;
+      const dx = Math.sin(t * 1.9 + i * 0.6) * (1.5 + i * 0.7) + Math.sin(t * 0.8 + i * 0.3) * 2;
+      tranche(g, REF, 0, i * hs, hw, hs, G.sx - hw / 2 + dx, y0 + i * hs * 1.06, hw, hs * 1.1);
+    }
+    g.restore();
+    g.globalAlpha = 1;
+  }
+
+  function construire() {
+    const d = decN(),
+      G = geo();
+    if (!G) return;
+    GEO = G;
+    FOND = fond(d, G);
+    FLEC = flecons(G);
+    const L = G.L,
+      hs = L * 0.62,
+      [c, g] = cv(L, hs);
+    g.translate(0, hs - 0.56 * L); // la flottaison du dessin tombe à wl
+    (NAVIRES[JEUX[JL].id] || silhouette)(g, L, d);
+    NAV = { c, L, w: L, h: hs, wl: hs - 0.56 * L + WL * L };
+    PLAN = (PLANS[JEUX[JL].id] || PLANS.avenir)(G).map((o, i) => {
+      const sp = spriteFond(o.f, Math.max(24, o.l), d);
+      return {
+        s: sp,
+        x: G.sx + o.x * W,
+        y: G.hz + (G.sy - G.hz) * o.y,
+        ph: i * 2.1 + 0.7,
+        amp: sp.h * 0.03,
+      };
+    });
+    const [c2, g2] = cv(L, NAV.wl);
+    g2.translate(0, NAV.wl);
+    g2.scale(1, -1);
+    g2.drawImage(c, 0, 0, L, hs);
+    REF = c2;
+  }
+
+  function image(ts) {
+    if (!vivant()) return arreter();
+    RAF = requestAnimationFrame(image);
+    const t = (ts - T0) / 1000;
+    if (!C || !FOND || !GEO) return;
+    const d = decN(),
+      G = GEO,
+      fixe = RM();
+    const tt = fixe ? 0 : t;
+    C.clearRect(0, 0, W, H);
+    C.drawImage(FOND, -30 - CX * 0.22, -20 - CY * 0.18, W + 60, H + 40);
+    vagues(C, d, G, tt);
+    for (const o of PLAN) {
+      const bob = fixe ? 0 : Math.sin(tt * 0.72 + o.ph) * o.amp,
+        x = o.x + CX * 0.4,
+        y = o.y + bob + CY * 0.25;
+      C.save();
+      C.globalAlpha = 0.17;
+      C.translate(x, y);
+      C.scale(1, -1);
+      C.drawImage(o.s.c, -o.s.w / 2, -o.s.wl, o.s.w, o.s.h);
+      C.restore();
+      C.drawImage(o.s.c, x - o.s.w / 2, y - o.s.wl, o.s.w, o.s.h);
+    }
+    const roul = fixe ? 0 : Math.sin(tt * 0.62) * 0.022 + Math.sin(tt * 0.39 + 1.1) * 0.009,
+      pil = fixe ? 0 : (Math.sin(tt * 0.62 + 0.9) * 0.5 + Math.sin(tt * 0.41) * 0.3) * G.L * 0.012;
+    reflet(C, { sx: G.sx + CX * 0.8, sy: G.sy }, tt, pil);
+    C.save();
+    C.translate(G.sx + CX * 0.8, G.sy + pil + CY * 0.5);
+    C.rotate(roul);
+    C.drawImage(NAV.c, -NAV.w / 2, -NAV.wl, NAV.w, NAV.h);
+    C.restore();
+    ecume(C, d, { sx: G.sx + CX * 0.8, sy: G.sy + CY * 0.5, L: G.L }, tt, roul, pil);
+    // léger assombrissement des bords
+    const v = C.createRadialGradient(
+      W / 2,
+      H * 0.52,
+      Math.min(W, H) * 0.35,
+      W / 2,
+      H * 0.52,
+      Math.max(W, H) * 0.78,
+    );
+    v.addColorStop(0, "rgba(0,0,0,0)");
+    v.addColorStop(1, "rgba(10,25,35,.22)");
+    C.fillStyle = v;
+    C.fillRect(0, 0, W, H);
+    if (fixe) {
+      cancelAnimationFrame(RAF);
+      RAF = 0;
+    }
+  }
+
+  function taille() {
+    const w = document.getElementById("cnlL");
+    if (!w || !CV) return;
+    w.style.setProperty("--off", Math.max(8, Math.round(w.getBoundingClientRect().top + 10)) + "px");
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = innerWidth;
+    H = innerHeight;
+    CV.width = Math.ceil(W * DPR);
+    CV.height = Math.ceil(H * DPR);
+    CV.style.width = W + "px";
+    CV.style.height = H + "px";
+    C = CV.getContext("2d");
+    C.setTransform(DPR, 0, 0, DPR, 0, 0);
+    construire();
+    if (!RAF) {
+      T0 = performance.now();
+      RAF = requestAnimationFrame(image);
+    }
+  }
+
+  // ---------- entrées ----------
+  const clamp = (v) => Math.max(-1, Math.min(1, v));
+  function brancher() {
+    const s = document.getElementById("cnlLst");
+    if (!s) return;
+    let dep = null;
+    ARR.push(
+      Input.sur(
+        ["toucher", "glisser", "lacher", "survoler"],
+        (a, info) => {
+          if (!vivant()) return arreter();
+          if (RM()) return;
+          const r = s.getBoundingClientRect();
+          const pose = (nx, ny) => {
+            CX = nx * Math.min(28, W * 0.05);
+            CY = ny * 10;
+            if (!RAF) {
+              T0 = performance.now();
+              RAF = requestAnimationFrame(image);
+            }
+          };
+          if (a === "survoler")
+            return pose(
+              clamp(((info.x - r.left) / r.width - 0.5) * 2),
+              clamp(((info.y - r.top) / r.height - 0.5) * 2),
+            );
+          if (a === "toucher") return void (dep = { x: info.x, y: info.y });
+          if (a === "glisser")
+            return (
+              dep &&
+              pose(
+                clamp((info.x - dep.x) / Math.min(r.width * 0.42, 300)),
+                clamp((info.y - dep.y) / Math.min(r.height * 0.5, 320)),
+              )
+            );
+          dep = null;
+          pose(0, 0);
+        },
+        { cible: s },
+      ),
+      // balayage pour changer de jeu, comme les tables de la Salle de jeux
+      Input.sur(
+        ["balayer"],
+        (a, info) => {
+          if (!vivant()) return arreter();
+          if (info.direction === "gauche" || info.direction === "droite")
+            act.cnlTab((JL + (info.direction === "gauche" ? 1 : JEUX.length - 1)) % JEUX.length);
+        },
+        { cible: s },
+      ),
+    );
+  }
+  function arreter() {
+    document.body.classList.remove("cnlLon");
+    cancelAnimationFrame(RAF);
+    RAF = 0;
+    ARR.forEach((f) => f());
+    ARR = [];
+    clearInterval(IV);
+    IV = 0;
+    CV = C = FOND = NAV = REF = GEO = null;
+    PLAN = [];
+  }
+  const musBtn = () => {
+    const b = document.getElementById("cnlLmu");
+    b &&
+      ((b.textContent = prefs().music ? "♪" : "♪̸"),
+      b.classList.toggle("off", !prefs().music),
+      b.setAttribute("aria-pressed", String(!!prefs().music)));
+  };
+
+  // ---------- écran ----------
+  function rendre() {
+    const lv = lvSave(),
+      maxP = D.palier(lv),
+      d = decN(),
+      K = d.etapes,
+      J = JEUX[JL],
+      base = PL * PALIER + 1;
+    const onglets = JEUX.map(
+      (g, i) =>
+        `<button role="tab" data-a="cnlTab" data-v="${i}" aria-selected="${i === JL}">${g.ok ? "" : "🔒 "}${esc(g.n)}</button>`,
+    ).join("");
+    const niv = J.ok
+      ? `<div class="cnlLlv"><button class="cnlLar" data-a="cnlPv" ${PL ? "" : "disabled"} aria-label="Lieu précédent">‹</button>${[
+          ...Array(PALIER),
+        ]
+          .map((_, i) => {
+            const n = base + i,
+              lock = n > lv;
+            return `<button class="cnlLn${n === lv ? " on" : ""}${n < lv ? " dn" : ""}${lock ? " lk" : ""}" ${lock ? "disabled" : ""} data-a="cnlGo" data-v="${n}" aria-label="${lock ? "Niveau " + n + " (pas encore ouvert)" : "Ouvrir le niveau " + n}">${n}</button>`;
+          })
+          .join(
+            "",
+          )}<button class="cnlLar" data-a="cnlNx" ${PL < maxP ? "" : "disabled"} aria-label="Lieu suivant">›</button></div>
+<p class="cnlLh">${esc(d.nom)} · étape ${d.etape}/${K}<span class="cnlLam"> · amont : ${esc(d.prec.nom)} · aval : ${esc(d.suiv.nom)}</span></p>`
+      : "";
+    app.innerHTML = `<div class="cnlL" id="cnlL">
+<canvas id="cnlLc" aria-label="Le ponton : ${esc(J.n)} sur l’eau"></canvas>
+<div class="top stk cnlLt"><button class="back" data-a="back" data-v="home">‹ Accueil</button><span class="tl cnlLti"><b>Le ponton</b><small>Les bateaux de Zeni</small></span><div class="tr"><button class="hb cnlLmu" id="cnlLmu" data-a="cnlM3" aria-label="Musique"></button><div class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</div></div></div>
+<div class="cnlLp" role="tablist" aria-label="Jeux de bateaux">${onglets}</div>
+<div class="cnlLst" id="cnlLst">${J.ok ? "" : '<span class="cnlLlk">🔒 Bientôt au ponton</span>'}</div>
+<div class="cnlLf">${niv}<button class="cnlLgo" ${J.ok ? `data-a="cnlGo" data-v="${lv}"` : "disabled"}>${J.ok ? "Reprendre" : "Bientôt"}<small>${J.ok ? "Niveau " + lv + " · " + esc(D.decor(lv).nom) : esc(J.s)}</small></button></div></div>`;
+    document.body.classList.add("cnlLon");
+    musBtn();
+    CV = document.getElementById("cnlLc");
+    taille();
+    requestAnimationFrame(taille);
+    brancher();
+    const rs = () => (vivant() ? taille() : arreter());
+    addEventListener("resize", rs);
+    ARR.push(() => removeEventListener("resize", rs));
+    IV = setInterval(() => vivant() || arreter(), 1000);
+    window.scrollTo(0, 0);
+  }
+
+  function cnlLobby(p) {
+    arreter();
+    cur = ID;
+    nv("games");
+    theme(ID);
+    const nav = document.getElementById("nav");
+    nav && (nav.hidden = !0);
+    const maxP = D.palier(lvSave());
+    PL = p == null ? maxP : Math.max(0, Math.min(maxP, p | 0));
+    rendre();
+    try {
+      const d = decN();
+      window.cnlMu && cnlMu.decor(d.mu, d.graine);
+    } catch (e) {}
+  }
+
+  Object.assign(act, {
+    cnlGo: (v) => {
+      const n = Math.max(1, Math.floor(+v) || 1);
+      if (n > lvSave() || !JEUX[JL].ok) return;
+      arreter();
+      cnlPlay(n);
+    },
+    cnlTab: (v) => {
+      const i = Math.max(0, Math.min(JEUX.length - 1, Math.floor(+v) || 0));
+      if (i === JL) return;
+      JL = i;
+      cnlLobby(PL);
+    },
+    cnlPv: () => PL > 0 && cnlLobby(PL - 1),
+    cnlNx: () => PL < D.palier(lvSave()) && cnlLobby(PL + 1),
+    cnlM3: () => {
+      prefs().music = !prefs().music;
+      savePrefs();
+      apply();
+      musBtn();
+    },
+  });
+  window.cnlLobby = cnlLobby;
 })();
 </script><style>/* Bouchons au ponton : écran de jeu. La scène (#cnlc) couvre tout l'écran ; l'interface DOM flotte par-dessus. */
 .cnl {
@@ -139290,6 +140528,276 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
   .cnld u {
     animation: none;
     opacity: 0.7;
+  }
+}
+</style><style>/* Bouchons au ponton : lobby « Le ponton ». La scène est peinte au canvas (#cnlLc, en fond fixe
+   comme le plateau) ; ici, seulement l'interface : onglets des jeux, niveaux du palier, bouton. */
+/* #app rogne sur les côtés (overflow: clip) : la scène en plein écran doit pouvoir déborder */
+body.cnlLon #app {
+  overflow: visible;
+}
+.cnlL {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--off, 16px));
+  min-height: 420px;
+  max-width: 560px;
+  margin: 0 auto;
+  color: #12333d;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#cnlLc {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  display: block;
+  touch-action: none;
+}
+.cnlL > :not(canvas) {
+  position: relative;
+  z-index: 1;
+}
+.cnlLf::before {
+  content: "";
+  position: absolute;
+  left: -50vw;
+  right: -50vw;
+  top: -30px;
+  bottom: -40px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(240, 249, 252, 0.84) 46%, rgba(240, 249, 252, 0));
+}
+/* barre du haut : celle de l'app (.top.stk avec .back / .tl / .tr / .hb / .chip) */
+.cnlL > .cnlLt {
+  flex: none;
+  margin-bottom: 2px;
+  z-index: 4;
+}
+.cnlLti {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  line-height: 1.15;
+}
+.cnlLti b {
+  display: block;
+  font:
+    700 1rem/1.15 Fraunces,
+    Georgia,
+    serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cnlLti small {
+  display: block;
+  font-size: 11.5px;
+  opacity: 0.82;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cnlLmu {
+  font-size: 17px;
+  min-width: 44px;
+}
+.cnlLmu.off {
+  opacity: 0.6;
+}
+body.cnlLon .top .tr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+/* couleurs du ponton : eau profonde, liseré sable, texte crème — contraste fort sur la mer claire */
+body.cnlLon:not(#zz) .top .back,
+body.cnlLon:not(#zz) .top .hb,
+body.cnlLon:not(#zz) .top .chip,
+body.cnlLon:not(#zz) .top .tl {
+  background: linear-gradient(180deg, #15596b, #0a3341) !important;
+  background-image: linear-gradient(180deg, #15596b, #0a3341) !important;
+  border: 2px solid rgba(250, 232, 180, 0.5) !important;
+  color: #fdf6e4 !important;
+  box-shadow: 0 4px 16px rgba(5, 30, 38, 0.38) !important;
+}
+body.cnlLon:not(#zz) .top .back:active,
+body.cnlLon:not(#zz) .top .hb:active {
+  background: rgba(24, 104, 124, 0.85) !important;
+}
+/* onglets des jeux du ponton */
+.cnlLp {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 8px 10px 2px;
+  flex: none;
+}
+.cnlLp::-webkit-scrollbar {
+  display: none;
+}
+.cnlLp button {
+  flex: none;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 11px;
+  font:
+    700 12.5px system-ui,
+    sans-serif;
+  color: #f4faf7;
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  box-shadow: inset 0 0 0 1.6px rgba(250, 232, 180, 0.38);
+  cursor: pointer;
+}
+.cnlLp button[aria-selected="true"] {
+  color: #3d2a04;
+  background: linear-gradient(180deg, #fdf0c4, #e9c060);
+  box-shadow:
+    inset 0 0 0 1.6px rgba(255, 255, 255, 0.7),
+    0 4px 14px rgba(5, 30, 38, 0.35);
+}
+/* la scène occupe la place qui reste ; le canvas est derrière, en plein écran */
+.cnlLst {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  touch-action: none;
+}
+.cnlLlk {
+  margin-bottom: 4px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font:
+    700 14px system-ui,
+    sans-serif;
+  color: #fdf6e4;
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  box-shadow:
+    inset 0 0 0 1.6px rgba(250, 232, 180, 0.42),
+    0 4px 14px rgba(5, 30, 38, 0.35);
+}
+/* pied : niveaux du palier, lieu, bouton */
+.cnlLf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 10px;
+  flex: none;
+}
+.cnlLlv {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cnlLar,
+.cnlLn {
+  border: 0;
+  cursor: pointer;
+  color: #f4faf7;
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(250, 232, 180, 0.34),
+    0 2px 8px rgba(5, 30, 38, 0.28);
+}
+.cnlLar {
+  width: 30px;
+  height: 32px;
+  border-radius: 999px;
+  font-size: 16px;
+}
+.cnlLn {
+  min-width: 38px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font:
+    700 14px system-ui,
+    sans-serif;
+}
+.cnlLn.dn::after {
+  content: " ✓";
+  font-size: 10px;
+  opacity: 0.55;
+}
+.cnlLn.on {
+  color: #3d2a04;
+  background: linear-gradient(180deg, #fdf0c4, #e9c060);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.7),
+    0 4px 14px rgba(5, 30, 38, 0.35);
+}
+.cnlLn.lk,
+.cnlLar:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+.cnlLh {
+  margin: 0;
+  font-size: 11.5px;
+  max-width: 100%;
+  font-weight: 600;
+  color: #0b3542;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cnlLgo {
+  width: 100%;
+  max-width: 300px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 999px;
+  font:
+    700 17px/1.15 system-ui,
+    sans-serif;
+  color: #4a3406;
+  background: linear-gradient(180deg, #f8e6a8, #e9c468);
+  box-shadow: 0 6px 18px rgba(10, 45, 55, 0.3);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.cnlLgo:disabled {
+  color: #e7f1ee;
+  background: linear-gradient(180deg, #2a6a7c, #123f4d);
+  box-shadow:
+    inset 0 0 0 1.6px rgba(250, 232, 180, 0.3),
+    0 4px 14px rgba(5, 30, 38, 0.3);
+  cursor: default;
+}
+.cnlLgo small {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.78;
+}
+@media (max-height: 600px) {
+  .cnlLti small,
+  .cnlLh {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .cnlLam {
+    display: none;
   }
 }
 </style><style>/* Boule de neige : écran de partie plein écran (canvas #nbc) + barre du haut, vies, bannières, fin de niveau. */

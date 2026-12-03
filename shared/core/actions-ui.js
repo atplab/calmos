@@ -36,15 +36,24 @@ const act = {
                                 : "neige" === e
                                   ? nbHub()
                                   : "canal" === e
-                                    ? cnlPlay()
+                                    ? cnlLobby()
                                     : "peche" === e
-                                  ? pePlay()
-                                  : "colorie" === e
-                                    ? cbHub()
-                                    : hub(e);
+                                      ? pePlay()
+                                      : "colorie" === e
+                                        ? cbHub()
+                                        : hub(e);
     return (window.scrollTo(0, 0), t);
   },
-  back: (e) => ("home" === e ? home() : "day" === e ? dayScreen() : "soc" === e ? socScreen() : hub(cur)),
+  back: (e) =>
+    "home" === e
+      ? home()
+      : "day" === e
+        ? dayScreen()
+        : "soc" === e
+          ? socScreen()
+          : "cnl" === e
+            ? cnlLobby()
+            : hub(cur),
   play: (e) => start(cur, !1, +e),
   goLv: () => {
     const e = $("#golv"),

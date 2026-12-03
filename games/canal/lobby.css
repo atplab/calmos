@@ -1,0 +1,270 @@
+/* Bouchons au ponton : lobby « Le ponton ». La scène est peinte au canvas (#cnlLc, en fond fixe
+   comme le plateau) ; ici, seulement l'interface : onglets des jeux, niveaux du palier, bouton. */
+/* #app rogne sur les côtés (overflow: clip) : la scène en plein écran doit pouvoir déborder */
+body.cnlLon #app {
+  overflow: visible;
+}
+.cnlL {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--off, 16px));
+  min-height: 420px;
+  max-width: 560px;
+  margin: 0 auto;
+  color: #12333d;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#cnlLc {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  display: block;
+  touch-action: none;
+}
+.cnlL > :not(canvas) {
+  position: relative;
+  z-index: 1;
+}
+.cnlLf::before {
+  content: "";
+  position: absolute;
+  left: -50vw;
+  right: -50vw;
+  top: -30px;
+  bottom: -40px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(240, 249, 252, 0.84) 46%, rgba(240, 249, 252, 0));
+}
+/* barre du haut : celle de l'app (.top.stk avec .back / .tl / .tr / .hb / .chip) */
+.cnlL > .cnlLt {
+  flex: none;
+  margin-bottom: 2px;
+  z-index: 4;
+}
+.cnlLti {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  line-height: 1.15;
+}
+.cnlLti b {
+  display: block;
+  font:
+    700 1rem/1.15 Fraunces,
+    Georgia,
+    serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cnlLti small {
+  display: block;
+  font-size: 11.5px;
+  opacity: 0.82;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cnlLmu {
+  font-size: 17px;
+  min-width: 44px;
+}
+.cnlLmu.off {
+  opacity: 0.6;
+}
+body.cnlLon .top .tr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+/* couleurs du ponton : eau profonde, liseré sable, texte crème — contraste fort sur la mer claire */
+body.cnlLon:not(#zz) .top .back,
+body.cnlLon:not(#zz) .top .hb,
+body.cnlLon:not(#zz) .top .chip,
+body.cnlLon:not(#zz) .top .tl {
+  background: linear-gradient(180deg, #15596b, #0a3341) !important;
+  background-image: linear-gradient(180deg, #15596b, #0a3341) !important;
+  border: 2px solid rgba(250, 232, 180, 0.5) !important;
+  color: #fdf6e4 !important;
+  box-shadow: 0 4px 16px rgba(5, 30, 38, 0.38) !important;
+}
+body.cnlLon:not(#zz) .top .back:active,
+body.cnlLon:not(#zz) .top .hb:active {
+  background: rgba(24, 104, 124, 0.85) !important;
+}
+/* onglets des jeux du ponton */
+.cnlLp {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 8px 10px 2px;
+  flex: none;
+}
+.cnlLp::-webkit-scrollbar {
+  display: none;
+}
+.cnlLp button {
+  flex: none;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 11px;
+  font:
+    700 12.5px system-ui,
+    sans-serif;
+  color: #f4faf7;
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  box-shadow: inset 0 0 0 1.6px rgba(250, 232, 180, 0.38);
+  cursor: pointer;
+}
+.cnlLp button[aria-selected="true"] {
+  color: #3d2a04;
+  background: linear-gradient(180deg, #fdf0c4, #e9c060);
+  box-shadow:
+    inset 0 0 0 1.6px rgba(255, 255, 255, 0.7),
+    0 4px 14px rgba(5, 30, 38, 0.35);
+}
+/* la scène occupe la place qui reste ; le canvas est derrière, en plein écran */
+.cnlLst {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  touch-action: none;
+}
+.cnlLlk {
+  margin-bottom: 4px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font:
+    700 14px system-ui,
+    sans-serif;
+  color: #fdf6e4;
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  box-shadow:
+    inset 0 0 0 1.6px rgba(250, 232, 180, 0.42),
+    0 4px 14px rgba(5, 30, 38, 0.35);
+}
+/* pied : niveaux du palier, lieu, bouton */
+.cnlLf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 10px;
+  flex: none;
+}
+.cnlLlv {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cnlLar,
+.cnlLn {
+  border: 0;
+  cursor: pointer;
+  color: #f4faf7;
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(250, 232, 180, 0.34),
+    0 2px 8px rgba(5, 30, 38, 0.28);
+}
+.cnlLar {
+  width: 30px;
+  height: 32px;
+  border-radius: 999px;
+  font-size: 16px;
+}
+.cnlLn {
+  min-width: 38px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font:
+    700 14px system-ui,
+    sans-serif;
+}
+.cnlLn.dn::after {
+  content: " ✓";
+  font-size: 10px;
+  opacity: 0.55;
+}
+.cnlLn.on {
+  color: #3d2a04;
+  background: linear-gradient(180deg, #fdf0c4, #e9c060);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.7),
+    0 4px 14px rgba(5, 30, 38, 0.35);
+}
+.cnlLn.lk,
+.cnlLar:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+.cnlLh {
+  margin: 0;
+  font-size: 11.5px;
+  max-width: 100%;
+  font-weight: 600;
+  color: #0b3542;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cnlLgo {
+  width: 100%;
+  max-width: 300px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 999px;
+  font:
+    700 17px/1.15 system-ui,
+    sans-serif;
+  color: #4a3406;
+  background: linear-gradient(180deg, #f8e6a8, #e9c468);
+  box-shadow: 0 6px 18px rgba(10, 45, 55, 0.3);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.cnlLgo:disabled {
+  color: #e7f1ee;
+  background: linear-gradient(180deg, #2a6a7c, #123f4d);
+  box-shadow:
+    inset 0 0 0 1.6px rgba(250, 232, 180, 0.3),
+    0 4px 14px rgba(5, 30, 38, 0.3);
+  cursor: default;
+}
+.cnlLgo small {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.78;
+}
+@media (max-height: 600px) {
+  .cnlLti small,
+  .cnlLh {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .cnlLam {
+    display: none;
+  }
+}

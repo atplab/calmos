@@ -1,4 +1,5 @@
 // Bouchons au ponton (id « canal ») : jeu de glissement. Écran de jeu : cnlPlay() (canvas #cnlc, boutons DOM).
+// On y entre par le lobby 3D (games/canal/lobby.js) : le bouton Retour du plateau ramène au ponton (act.back("cnl")).
 // Logique, solveur et niveaux : games/canal/niveaux.js (window.CanalNiveaux). Contrôles uniquement via Input.sur.
 // Les niveaux sont générés dans un Web Worker (le code de niveaux.js est repris tel quel depuis sa balise <script>) ;
 // le niveau suivant est préparé pendant la partie. Sans Worker, repli sur le fil principal.
@@ -1164,7 +1165,7 @@
     theme(ID);
     const nav = $("#nav");
     nav && (nav.hidden = true);
-    app.innerHTML = `<div class="cnl" id="cnl"><div class="cnlt">${bk("home")}<b class="cnlh">Bouchons au ponton</b><span class="cnln" id="cnln"></span><button class="cnlk cnlmu" id="cnlmu" data-a="cnlM" aria-label="Musique"></button></div>
+    app.innerHTML = `<div class="cnl" id="cnl"><div class="cnlt">${bk("cnl")}<b class="cnlh">Bouchons au ponton</b><span class="cnln" id="cnln"></span><button class="cnlk cnlmu" id="cnlmu" data-a="cnlM" aria-label="Musique"></button></div>
 <canvas id="cnlc" aria-label="Plateau : fais glisser les bateaux pour libérer Zeni"></canvas>
 <div class="cnlb" id="cnlb"><div class="cnlw" id="cnlw" hidden></div></div>
 <div class="cnlf"><button class="cnlk" id="cnlu" data-a="cnlU" disabled>↶ Annuler</button><span class="cnlm" id="cnlm" aria-live="polite">0 coup</span><button class="cnlk" id="cnlr" data-a="cnlR" disabled>↺ Recommencer</button></div></div>`;
