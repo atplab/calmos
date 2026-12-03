@@ -137,7 +137,7 @@ function plXLv(i) {
             : "et" === k
               ? ((o.et = 1), ch("Étagères du sapin : guide les décorations par les trappes."))
               : "wd" === k
-                ? ((o.wd = 1), ch("Vent du nord : il change de sens."))
+                ? ((o.wd = 1), ch("Vent du nord : il souffle toujours du même côté, plus ou moins fort."))
                 : "hv" === k
                   ? (sp("h", 0.2), sp("l", 0.15), ch("Décorations lourdes (sombres) et légères (pâles)."))
                   : "col" === k
@@ -213,7 +213,6 @@ const PLOS = [
 const PLOM = [
   ["col", 5],
   ["jg", 7],
-  ["wd", 8],
   ["my", 10],
   ["bm", 12],
   ["ss", 14],
@@ -328,7 +327,7 @@ function plCh(e, o) {
           : "et" === k
             ? ((o.et = 1), (o.pre = 0), ch("Bocal à étages : guide les fruits par les trappes."))
             : "wd" === k
-              ? ((o.wd = 1), ch("Courant d’air : le vent change de sens."))
+              ? ((o.wd = 1), ch("Courant d’air : il souffle toujours du même côté, plus ou moins fort."))
               : "hv" === k
                 ? (sp("h", 0.2), sp("l", 0.15), ch("Fruits lourds (sombres) et légers (pâles)."))
                 : "col" === k
@@ -950,23 +949,28 @@ function pPlan(e) {
         V.fillRect(0, y1, m, hh));
     },
     WD = (ts) => {
-      if (!p.wd) return;
+      if (!p.wd || a) return;
       const w = plWd,
         dir = w >= 0 ? 1 : -1,
-        al = Math.min(1, Math.abs(w) / 220);
-      (V.save(),
-        (V.strokeStyle = "rgba(220,240,255," + (0.15 + 0.35 * al) + ")"),
-        (V.lineWidth = 2),
-        (V.lineCap = "round"));
-      for (let i = 0; i < 7; i++) {
-        const x = (((ts * 0.09 * dir * (1 + al) + 53 * i) % 360) + 360) % 360,
-          yy = 140 + i * (60 + DD / 7);
-        (V.beginPath(), V.moveTo(x, yy), V.lineTo(x + 22 * dir, yy), V.stroke());
+        al = Math.min(1, Math.abs(w) / 150);
+      (V.save(), (V.lineWidth = 1.5), (V.lineCap = "round"));
+      for (let i = 0; i < 5; i++) {
+        const sp = 0.025 + 0.02 * al,
+          L = 70 + 40 * al,
+          x0 = ((((ts * sp + 97 * i) % 460) + 460) % 460) - 50,
+          x = dir > 0 ? x0 : m - x0,
+          yy = 150 + i * (50 + DD / 6) + 6 * Math.sin(ts / 2200 + i),
+          f = Math.sin((Math.PI * Math.max(0, Math.min(460, x0 + 50))) / 460);
+        V.strokeStyle = "rgba(235,245,255," + (0.05 + 0.1 * al) * f + ")";
+        V.beginPath();
+        V.moveTo(x, yy);
+        V.bezierCurveTo(x - (dir * L) / 3, yy - 5, x - (2 * dir * L) / 3, yy + 5, x - dir * L, yy);
+        V.stroke();
       }
-      ((V.fillStyle = "rgba(255,255,255,.8)"),
-        (V.font = '700 12px "Nunito Sans",sans-serif'),
+      ((V.fillStyle = "rgba(255,255,255," + (0.35 + 0.25 * al) + ")"),
+        (V.font = '600 12px "Nunito Sans",sans-serif'),
         (V.textAlign = "center"),
-        V.fillText("💨 " + (Math.abs(w) < 30 ? "·" : w > 0 ? "→" : "←"), 60, 26),
+        V.fillText("〰 " + (dir > 0 ? "→" : "←"), 60, 26),
         V.restore());
     },
     RKF = () => {
@@ -1469,7 +1473,9 @@ function pPlan(e) {
       if (!z.isConnected) return;
       requestAnimationFrame(se);
       scrollY && scrollTo(0, 0);
-      ((plWd = p.wd ? p.wd * (Math.sin(e / 3100) + 0.6 * Math.sin(e / 1300 + 1)) * 170 : 0),
+      ((plWd = p.wd && !a
+          ? (lv & 1 ? 1 : -1) * (0.6 + 0.26 * Math.sin(e / 3400) + 0.14 * Math.sin(e / 1500 + 1)) * 150
+          : 0),
         (plAt = p.gr
           ? [[c + 58 * Math.cos(e / 2300), d + 58 * Math.sin(e / 2300), 1]]
           : p.g2
