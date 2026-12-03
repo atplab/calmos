@@ -1147,23 +1147,19 @@
   function rendre() {
     const lv = lvSave(),
       maxP = D.palier(lv),
-      d = decN(),
-      K = d.etapes,
       J = JEUX[JL],
       base = PL * PALIER + 1;
     const onglets = JEUX.map(
       (g, i) =>
         `<button role="tab" data-a="cnlTab" data-v="${i}" aria-selected="${i === JL}">${ico(g.ok ? g.id : "lock")}${esc(g.c)}</button>`,
     ).join("");
-    const niv = J.ok
-      ? `<p class="cnlLh">${esc(d.nom)} · étape ${d.etape}/${K}<span class="cnlLam"> · amont : ${esc(d.prec.nom)} · aval : ${esc(d.suiv.nom)}</span></p>`
-      : "";
+    // Disposition des autres lobbies (Fusion…) : Règles à gauche, Skins à droite, bouton de départ au centre.
     app.innerHTML = `<div class="cnlL" id="cnlL">
 <canvas id="cnlLc" aria-label="Le ponton : ${esc(J.n)} sur l’eau"></canvas>
 <div class="top stk cnlLt"><button class="back" data-a="back" data-v="home">‹ Accueil</button><span class="tl cnlLti"><b>Le ponton</b><small>Les bateaux de Zeni</small></span><div class="tr"><div class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</div></div></div>
 <div class="cnlLp" role="tablist" aria-label="Jeux de bateaux">${onglets}</div>
-<div class="cnlLst" id="cnlLst"><h2 class="cnlLnm">${esc(J.n)}</h2>${J.ok ? "" : '<span class="cnlLlk">🔒 Bientôt au ponton</span>'}</div>
-<div class="cnlLf">${niv}<div class="cnlLrw"><button class="cnlLsm" data-a="rulesGo">${ico("regles")}Règles</button><button class="cnlLsm" data-a="cnlSk">${ico("skin")}Skins</button></div><button class="cnlLgo" ${J.ok ? `data-a="cnlGo" data-v="${lv}"` : "disabled"}>${J.ok ? "Reprendre" : "Bientôt"}<small>${J.ok ? "Niveau " + lv + " · " + esc(D.decor(lv).nom) : esc(J.s)}</small></button></div></div>`;
+<div class="cnlLst" id="cnlLst"><h2 class="cnlLnm">${esc(J.n)}</h2></div>
+<div class="cnlLf"><div class="cnlLsd"><button class="cnlLsq" style="--c:#f2a7c9" data-a="rulesGo" aria-label="Règles">${ico("regles")}<span>Règles</span></button></div><div class="cnlLmid"><button class="cnlLgo" ${J.ok ? `data-a="cnlGo" data-v="${lv}"` : "disabled"}>${J.ok ? (lv > 1 ? "Reprendre le niveau " : "Jouer le niveau ") + lv : "Bientôt au ponton"}</button></div><div class="cnlLsd"><button class="cnlLsq" style="--c:#8fe3ff" data-a="cnlSk" aria-label="Skins">${ico("skin")}<span>Skins</span></button></div></div></div>`;
     document.body.classList.add("cnlLon");
     CV = document.getElementById("cnlLc");
     taille();

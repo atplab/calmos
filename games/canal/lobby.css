@@ -105,8 +105,9 @@ body.cnlTon:not(#zz) .top .tl:active {
   overflow-x: auto;
   scrollbar-width: none;
   border-radius: 999px;
-  background: rgba(14, 16, 64, 0.72);
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  border: 2px solid rgba(250, 232, 180, 0.5);
+  box-shadow: 0 6px 16px rgba(5, 30, 38, 0.35);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -124,7 +125,7 @@ body.cnlTon:not(#zz) .top .tl:active {
   padding: 8px 11px;
   min-height: 40px;
   background: transparent;
-  color: #fff;
+  color: #fdf6e4;
   font:
     700 14px Inter,
     system-ui,
@@ -134,16 +135,18 @@ body.cnlTon:not(#zz) .top .tl:active {
 }
 .cnlLp button[aria-selected="true"] {
   opacity: 1;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(150, 200, 255, 0.25));
-  box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.6),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  color: #3d2a04;
+  background: linear-gradient(180deg, #f8e6a8, #e9c468);
+  box-shadow: 0 3px 10px rgba(5, 30, 38, 0.3);
+}
+.cnlLp button[aria-selected="true"] .cnlLic {
+  stroke: #3d2a04;
 }
 .cnlLp .cnlLic {
   width: 18px;
   height: 18px;
   flex: none;
-  stroke: #fff;
+  stroke: #fdf6e4;
   stroke-width: 2;
   fill: none;
   stroke-linecap: round;
@@ -188,12 +191,87 @@ body.cnlTon:not(#zz) .top .tl:active {
 }
 /* pied : niveaux du palier, lieu, bouton */
 .cnlLf {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px 12px;
+  flex: none;
+}
+.cnlLsd {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cnlLmid {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
-  padding: 4px 12px 10px;
-  flex: none;
+  gap: 10px;
+  min-width: 0;
+}
+/* boutons carrés des côtés (comme Top / Règles / Objets de Fusion), aux couleurs du ponton */
+.cnlLsq {
+  width: 72px;
+  height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 22px;
+  font:
+    700 13px system-ui,
+    sans-serif;
+  color: #fdf6e4;
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  border: 2px solid rgba(250, 232, 180, 0.5);
+  box-shadow:
+    inset 0 -4px 0 var(--c),
+    0 6px 16px rgba(5, 30, 38, 0.35);
+  cursor: pointer;
+}
+.cnlLsq .cnlLic {
+  width: 26px;
+  height: 26px;
+  stroke: var(--c);
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cnlLsq:active {
+  transform: translateY(1px);
+}
+/* pastille du niveau, sous le bouton de départ */
+.cnlLnv {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  padding: 7px 18px 8px;
+  border-radius: 20px;
+  color: #fdf6e4;
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  border: 2px solid rgba(250, 232, 180, 0.5);
+  box-shadow:
+    inset 0 -4px 0 #e9c060,
+    0 6px 16px rgba(5, 30, 38, 0.35);
+}
+.cnlLnv b {
+  font:
+    800 16px system-ui,
+    sans-serif;
+}
+.cnlLnv small {
+  font:
+    700 12px system-ui,
+    sans-serif;
+  color: #f3d98e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 .cnlLlv {
   display: flex;
@@ -258,14 +336,17 @@ body.cnlTon:not(#zz) .top .tl:active {
 }
 .cnlLgo {
   width: 100%;
-  max-width: 300px;
-  padding: 11px 16px;
+  max-width: 320px;
+  min-height: 58px;
+  padding: 12px 16px;
+  justify-content: center;
+  text-align: center;
   border: 0;
   border-radius: 999px;
   font:
-    700 17px/1.15 system-ui,
+    800 19px/1.15 system-ui,
     sans-serif;
-  color: #4a3406;
+  color: #3d2a04;
   background: linear-gradient(180deg, #f8e6a8, #e9c468);
   box-shadow: 0 6px 18px rgba(10, 45, 55, 0.3);
   cursor: pointer;
@@ -330,5 +411,23 @@ body.cnlTon:not(#zz) .top .tl:active {
 @media (max-width: 520px) {
   .cnlLam {
     display: none;
+  }
+}
+
+/* téléphone : la colonne du centre est étroite */
+@media (max-width: 520px) {
+  .cnlLf {
+    gap: 8px;
+    padding: 4px 8px 12px;
+  }
+  .cnlLsq {
+    width: 62px;
+    height: 70px;
+    border-radius: 20px;
+  }
+  .cnlLgo {
+    font-size: 16px;
+    white-space: nowrap;
+    padding: 12px 10px;
   }
 }

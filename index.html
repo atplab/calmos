@@ -99183,7 +99183,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1504 · gs756${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1506 · gs758${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99192,7 +99192,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1504 · gs756 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1506 · gs758 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -140364,23 +140364,19 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
   function rendre() {
     const lv = lvSave(),
       maxP = D.palier(lv),
-      d = decN(),
-      K = d.etapes,
       J = JEUX[JL],
       base = PL * PALIER + 1;
     const onglets = JEUX.map(
       (g, i) =>
         `<button role="tab" data-a="cnlTab" data-v="${i}" aria-selected="${i === JL}">${ico(g.ok ? g.id : "lock")}${esc(g.c)}</button>`,
     ).join("");
-    const niv = J.ok
-      ? `<p class="cnlLh">${esc(d.nom)} · étape ${d.etape}/${K}<span class="cnlLam"> · amont : ${esc(d.prec.nom)} · aval : ${esc(d.suiv.nom)}</span></p>`
-      : "";
+    // Disposition des autres lobbies (Fusion…) : Règles à gauche, Skins à droite, bouton de départ au centre.
     app.innerHTML = `<div class="cnlL" id="cnlL">
 <canvas id="cnlLc" aria-label="Le ponton : ${esc(J.n)} sur l’eau"></canvas>
 <div class="top stk cnlLt"><button class="back" data-a="back" data-v="home">‹ Accueil</button><span class="tl cnlLti"><b>Le ponton</b><small>Les bateaux de Zeni</small></span><div class="tr"><div class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</div></div></div>
 <div class="cnlLp" role="tablist" aria-label="Jeux de bateaux">${onglets}</div>
-<div class="cnlLst" id="cnlLst"><h2 class="cnlLnm">${esc(J.n)}</h2>${J.ok ? "" : '<span class="cnlLlk">🔒 Bientôt au ponton</span>'}</div>
-<div class="cnlLf">${niv}<div class="cnlLrw"><button class="cnlLsm" data-a="rulesGo">${ico("regles")}Règles</button><button class="cnlLsm" data-a="cnlSk">${ico("skin")}Skins</button></div><button class="cnlLgo" ${J.ok ? `data-a="cnlGo" data-v="${lv}"` : "disabled"}>${J.ok ? "Reprendre" : "Bientôt"}<small>${J.ok ? "Niveau " + lv + " · " + esc(D.decor(lv).nom) : esc(J.s)}</small></button></div></div>`;
+<div class="cnlLst" id="cnlLst"><h2 class="cnlLnm">${esc(J.n)}</h2></div>
+<div class="cnlLf"><div class="cnlLsd"><button class="cnlLsq" style="--c:#f2a7c9" data-a="rulesGo" aria-label="Règles">${ico("regles")}<span>Règles</span></button></div><div class="cnlLmid"><button class="cnlLgo" ${J.ok ? `data-a="cnlGo" data-v="${lv}"` : "disabled"}>${J.ok ? (lv > 1 ? "Reprendre le niveau " : "Jouer le niveau ") + lv : "Bientôt au ponton"}</button></div><div class="cnlLsd"><button class="cnlLsq" style="--c:#8fe3ff" data-a="cnlSk" aria-label="Skins">${ico("skin")}<span>Skins</span></button></div></div></div>`;
     document.body.classList.add("cnlLon");
     CV = document.getElementById("cnlLc");
     taille();
@@ -140738,8 +140734,9 @@ body.cnlTon:not(#zz) .top .tl:active {
   overflow-x: auto;
   scrollbar-width: none;
   border-radius: 999px;
-  background: rgba(14, 16, 64, 0.72);
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  border: 2px solid rgba(250, 232, 180, 0.5);
+  box-shadow: 0 6px 16px rgba(5, 30, 38, 0.35);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -140757,7 +140754,7 @@ body.cnlTon:not(#zz) .top .tl:active {
   padding: 8px 11px;
   min-height: 40px;
   background: transparent;
-  color: #fff;
+  color: #fdf6e4;
   font:
     700 14px Inter,
     system-ui,
@@ -140767,16 +140764,18 @@ body.cnlTon:not(#zz) .top .tl:active {
 }
 .cnlLp button[aria-selected="true"] {
   opacity: 1;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(150, 200, 255, 0.25));
-  box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.6),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  color: #3d2a04;
+  background: linear-gradient(180deg, #f8e6a8, #e9c468);
+  box-shadow: 0 3px 10px rgba(5, 30, 38, 0.3);
+}
+.cnlLp button[aria-selected="true"] .cnlLic {
+  stroke: #3d2a04;
 }
 .cnlLp .cnlLic {
   width: 18px;
   height: 18px;
   flex: none;
-  stroke: #fff;
+  stroke: #fdf6e4;
   stroke-width: 2;
   fill: none;
   stroke-linecap: round;
@@ -140821,12 +140820,87 @@ body.cnlTon:not(#zz) .top .tl:active {
 }
 /* pied : niveaux du palier, lieu, bouton */
 .cnlLf {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px 12px;
+  flex: none;
+}
+.cnlLsd {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cnlLmid {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
-  padding: 4px 12px 10px;
-  flex: none;
+  gap: 10px;
+  min-width: 0;
+}
+/* boutons carrés des côtés (comme Top / Règles / Objets de Fusion), aux couleurs du ponton */
+.cnlLsq {
+  width: 72px;
+  height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 22px;
+  font:
+    700 13px system-ui,
+    sans-serif;
+  color: #fdf6e4;
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  border: 2px solid rgba(250, 232, 180, 0.5);
+  box-shadow:
+    inset 0 -4px 0 var(--c),
+    0 6px 16px rgba(5, 30, 38, 0.35);
+  cursor: pointer;
+}
+.cnlLsq .cnlLic {
+  width: 26px;
+  height: 26px;
+  stroke: var(--c);
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cnlLsq:active {
+  transform: translateY(1px);
+}
+/* pastille du niveau, sous le bouton de départ */
+.cnlLnv {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  padding: 7px 18px 8px;
+  border-radius: 20px;
+  color: #fdf6e4;
+  background: linear-gradient(180deg, #15596b, #0a3341);
+  border: 2px solid rgba(250, 232, 180, 0.5);
+  box-shadow:
+    inset 0 -4px 0 #e9c060,
+    0 6px 16px rgba(5, 30, 38, 0.35);
+}
+.cnlLnv b {
+  font:
+    800 16px system-ui,
+    sans-serif;
+}
+.cnlLnv small {
+  font:
+    700 12px system-ui,
+    sans-serif;
+  color: #f3d98e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 .cnlLlv {
   display: flex;
@@ -140891,14 +140965,17 @@ body.cnlTon:not(#zz) .top .tl:active {
 }
 .cnlLgo {
   width: 100%;
-  max-width: 300px;
-  padding: 11px 16px;
+  max-width: 320px;
+  min-height: 58px;
+  padding: 12px 16px;
+  justify-content: center;
+  text-align: center;
   border: 0;
   border-radius: 999px;
   font:
-    700 17px/1.15 system-ui,
+    800 19px/1.15 system-ui,
     sans-serif;
-  color: #4a3406;
+  color: #3d2a04;
   background: linear-gradient(180deg, #f8e6a8, #e9c468);
   box-shadow: 0 6px 18px rgba(10, 45, 55, 0.3);
   cursor: pointer;
@@ -140963,6 +141040,24 @@ body.cnlTon:not(#zz) .top .tl:active {
 @media (max-width: 520px) {
   .cnlLam {
     display: none;
+  }
+}
+
+/* téléphone : la colonne du centre est étroite */
+@media (max-width: 520px) {
+  .cnlLf {
+    gap: 8px;
+    padding: 4px 8px 12px;
+  }
+  .cnlLsq {
+    width: 62px;
+    height: 70px;
+    border-radius: 20px;
+  }
+  .cnlLgo {
+    font-size: 16px;
+    white-space: nowrap;
+    padding: 12px 10px;
   }
 }
 </style><style>/* Boule de neige : écran de partie plein écran (canvas #nbc) + barre du haut, vies, bannières, fin de niveau. */
