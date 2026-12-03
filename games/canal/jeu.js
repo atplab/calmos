@@ -115,7 +115,8 @@
     ARR = [];
     arreterWorker();
     P = null;
-    CV = C = BG = null;
+    CV = C = BG = BGP = null;
+    FT = 1;
   };
   const coupsTxt = (n) => n + (n > 1 ? " coups" : " coup");
 
@@ -143,7 +144,13 @@
   };
 
   // Scène : pré-rendue une fois par décor / taille d'écran (games/canal/decors.js), jamais par image
-  let BGK = "";
+  // Changement de palier : le fond précédent est gardé et les deux se croisent en fondu (jamais de coupure).
+  let BGK = "",
+    BGP = null, // fond du palier précédent, le temps du fondu
+    FT = 1; // avancement du fondu (1 = terminé)
+  const FDEC = 0.9; // durée du fondu entre deux décors (s)
+  // même cadrage (taille, position, densité) : seul le lieu change → on peut fondre les deux fonds
+  const memeVue = (a, b) => a.split("|").slice(2).join("|") === b.split("|").slice(2).join("|");
   const decN = () => (P ? P.dec : D.decor(lvSave()));
   function fond() {
     return D.dessiner(cv, decN(), { S, M, CS, T, LIGNE, W, H: HC, OX, OY });
@@ -899,17 +906,34 @@
   function dessiner() {
     if (!C || !S) return;
     const k = cleBG();
-    if (!BG || BGK !== k) (BG = fond()), (BGK = k), (TOUT = true);
+    if (!BG || BGK !== k) {
+      const anc = BG && memeVue(BGK, k) && !RM() ? BG : null;
+      BG = fond();
+      BGK = k;
+      TOUT = true;
+      BGP = anc;
+      FT = anc ? 0 : 1;
+      anc && veut();
+    }
     C.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const fd = BGP ? ease(FT) : 1; // le nouveau décor se révèle par-dessus l'ancien
+    const poser = (sx, sy, sw, sh, dx, dy, dw, dh) => {
+      if (fd < 1) {
+        C.drawImage(BGP, sx, sy, sw, sh, dx, dy, dw, dh);
+        C.globalAlpha = fd;
+        C.drawImage(BG, sx, sy, sw, sh, dx, dy, dw, dh);
+        C.globalAlpha = 1;
+      } else C.drawImage(BG, sx, sy, sw, sh, dx, dy, dw, dh);
+    };
     if (TOUT) {
       C.clearRect(0, 0, W, HC);
-      C.drawImage(BG, 0, 0, W, HC);
-      TOUT = false;
+      poser(0, 0, BG.width, BG.height, 0, 0, W, HC);
+      TOUT = fd < 1; // pendant le fondu, toute la scène est reprise à chaque image
     }
     if (!P || !P.d) return;
     // zone animée seulement : le plateau, l'écluse et le canal aval jusqu'au bord droit
     const zw = W - OX;
-    C.drawImage(BG, OX * DPR, OY * DPR, zw * DPR, S * DPR, OX, OY, zw, S);
+    poser(OX * DPR, OY * DPR, zw * DPR, S * DPR, OX, OY, zw, S);
     C.save();
     C.beginPath();
     C.rect(OX, OY, zw, S);
@@ -982,6 +1006,11 @@
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
     last = ts;
     let actif = false;
+    if (BGP) {
+      FT = Math.min(1, FT + dt / FDEC);
+      actif = true;
+      if (FT >= 1) ((BGP = null), (TOUT = true));
+    }
     if (P && P.d) {
       const rm = RM();
       P.t += dt;
