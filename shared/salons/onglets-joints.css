@@ -1,0 +1,93 @@
+/* Salons Jeux de mots / Jeux de réflexion : l'onglet du jeu choisi se prolonge dans la carte (effet dossier) */
+body .rfl,
+body .wlf {
+  --tj-bd: rgba(255, 255, 255, 0.3);
+}
+body .wlf {
+  --tj-bg: rgba(255, 255, 255, 0.1);
+  --tj-bd: rgba(255, 255, 255, 0.22);
+}
+body .rfl {
+  --tj-bg: rgba(10, 16, 38, 0.58);
+}
+body .rfl > .rfsel,
+body .wlf > .wlsel {
+  padding-bottom: 0 !important;
+  align-items: flex-start;
+}
+body .rfl > .rfsel button,
+body .wlf > .wlsel button {
+  margin-bottom: 8px;
+}
+body .rfl > .rfsel button[aria-selected="true"],
+body .wlf > .wlsel button[aria-selected="true"] {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 0;
+  align-self: stretch;
+  background: var(--tj-bg) !important;
+  border-color: var(--tj-bd) !important;
+  border-bottom-color: transparent !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+body .rfl > .rfsel button[aria-selected="true"] {
+  padding-bottom: 14px !important;
+}
+body .wlf > .wlsel button[aria-selected="true"] {
+  padding-bottom: 16px !important;
+}
+body .rfl > .rfst {
+  margin-top: -16px;
+}
+body .wlf > .wlst {
+  margin-top: -14px;
+}
+body .rfl > .rfst,
+body .wlf > .wlst {
+  position: relative;
+  border-color: transparent !important;
+  background-color: var(--tj-bg) !important;
+}
+body .rfl > .rfst.tjl,
+body .wlf > .wlst.tjl {
+  border-top-left-radius: 0 !important;
+}
+body .rfl > .rfst.tjr,
+body .wlf > .wlst.tjr {
+  border-top-right-radius: 0 !important;
+}
+/* Contour de la carte, ouvert sous l'onglet choisi */
+body .rfl > .rfst::before,
+body .wlf > .wlst::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--tj-bd);
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(90deg, #000 var(--tx0, 0px), transparent var(--tx0, 0px), transparent var(--tx1, 0px), #000 var(--tx1, 0px)) 0 0 / 100% 2px no-repeat,
+    linear-gradient(#000, #000) 0 2px / 100% calc(100% - 2px) no-repeat;
+  mask:
+    linear-gradient(90deg, #000 var(--tx0, 0px), transparent var(--tx0, 0px), transparent var(--tx1, 0px), #000 var(--tx1, 0px)) 0 0 / 100% 2px no-repeat,
+    linear-gradient(#000, #000) 0 2px / 100% calc(100% - 2px) no-repeat;
+}
+/* Moins d'espace autour du logo */
+body .rfl > .rfst,
+body .wlf > .wlst {
+  padding-top: 12px !important;
+  gap: 8px !important;
+}
+body .rfst .rfpn,
+body .rfst .rfpn .rfart,
+body .wlst .wlart {
+  height: 84px !important;
+  width: 84px !important;
+}
+body .wlf > .wlsel {
+  margin-left: -2px !important;
+  margin-right: -2px !important;
+}

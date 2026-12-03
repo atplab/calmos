@@ -141,7 +141,11 @@
       inf = a.querySelector(".opts .rcx-r"),
       lvg = a.querySelector(".lvg"),
       dd = a.querySelector(".dd-h small"),
-      gl = a.querySelector(".golv");
+      gl = a.querySelector(".golv"),
+      ch = a.querySelector(".opts .sdseg .rcx-m + .rcx-m"),
+      chH = ch
+        ? `<div class="rfmd sdrfc"><small class="sdrfl">⏱ Chronomètre</small><div class="rfseg">${ch.querySelector(".plseg").innerHTML}</div>${(ch.querySelector(".sdstp") || {}).outerHTML || ""}<small>${(ch.querySelector(".rcx-t span") || {}).textContent || ""}</small></div>`
+        : "";
     LV =
       (gl ? `<div class="golv">${gl.innerHTML}</div>` : "") +
       (lvg ? `<div class="lvg">${lvg.innerHTML}</div>` : "");
@@ -151,7 +155,7 @@
     if (old) app.replaceChildren(old);
     put(
       id,
-      `${seg ? `<div class="rfmd"><div class="rfseg">${seg.innerHTML}</div><small>${segL}</small></div>` : ""}${note ? `<p class="rfnote">${note.innerHTML}</p>` : ""}<button class="rfgo" data-a="play" data-v="${go.dataset.v}">Jouer<small>${esc(lvB)}</small></button><div class="rfrow">${LV ? `<button class="rfpl" data-a="rfLv">Niveaux</button>` : ""}<button class="rfpl" data-a="rulesGo">Règles</button></div>${infH}`,
+      `${seg ? `<div class="rfmd"><div class="rfseg">${seg.innerHTML}</div><small>${segL}</small></div>` : ""}${note ? `<p class="rfnote">${note.innerHTML}</p>` : ""}<button class="rfgo" data-a="play" data-v="${go.dataset.v}">Jouer<small>${esc(lvB)}</small></button>${chH}<div class="rfrow">${LV ? `<button class="rfpl" data-a="rfLv">Niveaux</button>` : ""}<button class="rfpl" data-a="rulesGo">Règles</button></div>${infH}`,
     );
     app.dataset.hub = id;
     st.set("rf:sel", id);
@@ -175,10 +179,17 @@
       lockV(e, old);
       return;
     }
+    const same = old && old.dataset.g === e,
+      y = scrollY;
+    if (same) {
+      const q = old.querySelector(".rfst");
+      q && q.classList.add("rfq");
+    }
     const r = _hub.apply(this, arguments);
     try {
       rg && xf(e, old);
     } catch (x) {}
+    same && scrollTo(0, y);
     return r;
   };
   setTimeout(() => {

@@ -28,3 +28,9 @@
     animation: none;
   }
 }
+.rfst.rfq :is(.rfpn, h2, .rft, .rfs, .rfopt) {
+  animation: none;
+}
+.rfst.rfq .rfpn {
+  animation: wlbob 6s ease-in-out infinite;
+}

@@ -25,3 +25,7 @@ const sdMA = () => {
     e += 10;
   return e;
 };
+const sdBW = () => "nb" === st.get("sd:mode", "");
+const sdInf = () => sdBW() || sdMo();
+const SDCH = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 45, 60];
+const sdChr = () => (sdBW() ? +st.get("sd:chr", 0) || 0 : 0);

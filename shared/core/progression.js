@@ -76,7 +76,7 @@ const spend = (e) => {
   const t = $(".chip");
   return (t && (t.textContent = "🫧 " + FLX()), !0);
 };
-const pkey = () => "p:" + cur + ":" + lv;
+const pkey = () => "p:" + ("sudoku" === cur && sdBW() ? "sudoku_nb" : cur) + ":" + lv;
 const keep = () => {
   if (!playing || !snap) return;
   const e = snap();

@@ -2421,5 +2421,7 @@ function sdMotif(n, X) {
   return (SDMC[K] = [X ? XN[n % 10] : N[n % N.length] + " n°" + (n + 1), rows]);
 }
 function sdSeg() {
-  return "";
+  const B = sdBW(),
+    m = sdChr();
+  return `<div class="rcx-b sdseg"><div class="rcx-m"><div class="rcx-t"><small>Mode de jeu</small><span>${B ? "Grilles en noir et blanc, sans image · niveaux infinis" : "Chaque grille fait apparaître une image"}</span></div><div class="plseg"><button class="${B ? "" : "on"}" data-a="sdMode" data-v="">Images</button><button class="${B ? "on" : ""}" data-a="sdMode" data-v="nb">Noir et blanc</button></div></div>${B ? `<div class="rcx-m"><div class="rcx-t"><small>Chronomètre</small><span>${m ? m + " min pour finir chaque grille" : "Pas de limite de temps"}</span></div><div class="plseg"><button class="${m ? "" : "on"}" data-a="sdChr" data-v="0">Sans</button><button class="${m ? "on" : ""}" data-a="sdChr" data-v="on">Avec</button></div>${m ? `<div class="sdstp"><button data-a="sdChr" data-v="-" aria-label="Moins de temps"${m <= SDCH[0] ? " disabled" : ""}>−</button><b>${m} min</b><button data-a="sdChr" data-v="+" aria-label="Plus de temps"${m >= SDCH[SDCH.length - 1] ? " disabled" : ""}>+</button></div>` : ""}</div>` : ""}</div>`;
 }

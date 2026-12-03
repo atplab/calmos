@@ -6,7 +6,7 @@
     d.classList.remove("nsl");
     const g = document.body.classList.contains("g");
     if (!g && !document.querySelector(L)) return;
-    if (d.scrollHeight - innerHeight <= (g ? 220 : 70)) d.classList.add("nsl");
+    if (d.scrollHeight - innerHeight <= (document.querySelector(".rfl") ? 0 : g ? 220 : 70)) d.classList.add("nsl");
   };
   const a = document.getElementById("app");
   a &&

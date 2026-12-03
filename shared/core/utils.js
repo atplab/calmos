@@ -28,6 +28,8 @@ const ckey = (e) =>
       ? "planetes_e"
       : "caches" === e && caOn()
         ? "caches_c"
-        : "sudoku" === e && sdMo()
+        : "sudoku" === e && sdBW()
+          ? "sudoku_nb"
+          : "sudoku" === e && sdMo()
           ? "sudoku_m"
           : e);

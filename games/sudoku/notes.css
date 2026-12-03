@@ -25,3 +25,198 @@
   outline: 2px solid #ffe066;
   outline-offset: -3px;
 }
+/* Mode noir et blanc : grille blanche, chiffres noirs, case choisie en bleu Sudoku */
+body .sd.sdnb {
+  gap: 1px;
+  padding: 2px;
+  background: #222;
+  border-radius: 8px;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+body .sd.sdnb .sd-c {
+  border-radius: 0;
+  background: #fff !important;
+  color: #4a4a4a !important;
+  font-weight: 600;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  filter: none;
+}
+body .sd.sdnb .sd-c.gv {
+  color: #111 !important;
+  font-weight: 800;
+}
+body .sd.sdnb .sd-c.rb {
+  margin-right: 2px;
+}
+body .sd.sdnb .sd-c.bb {
+  margin-bottom: 2px;
+}
+body .sd.sdnb .sd-c.rel {
+  background: #e4eff5 !important;
+}
+body .sd.sdnb .sd-c.same {
+  background: #c3e0ed !important;
+}
+body .sd.sdnb .sd-c.bad {
+  color: #d12c22 !important;
+  background: #fde4e1 !important;
+}
+body .sd.sdnb .sd-c.sel,
+body.xm .sd.sdnb .sd-c.sel {
+  background: #86c5df !important;
+  color: #0b2a3a !important;
+  box-shadow: none !important;
+  transform: none;
+}
+body .sd.sdnb .sd-c.sel.bad {
+  color: #a3160e !important;
+}
+.sdch {
+  margin: 6px auto 0;
+  width: fit-content;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font: 800 18px "Nunito Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.sdch.lo {
+  background: #fde4e1;
+  color: #c0261c;
+}
+.sdout {
+  text-align: center;
+  padding: 24px 8px;
+}
+.sdout b {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.sdstp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.sdstp button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font: 800 22px "Nunito Sans", sans-serif;
+}
+.sdstp button:disabled {
+  opacity: 0.35;
+}
+.sdstp b {
+  min-width: 70px;
+  text-align: center;
+  font-size: 18px;
+}
+.rc.xm .sdseg {
+  flex-basis: 100%;
+}
+.sdrfc {
+  margin-top: 10px;
+}
+.sdrfl {
+  display: block;
+  font-weight: 800;
+  opacity: 0.9;
+  margin-bottom: 6px;
+}
+.sdrfc .sdstp {
+  margin: 8px 0 4px;
+}
+/* Pavé de chiffres en une seule ligne (les deux modes) */
+.np.sdnp {
+  grid-template-columns: repeat(9, 1fr);
+  gap: 6px 2px;
+}
+.np.sdnp .sdd {
+  height: 64px;
+  background: none !important;
+  box-shadow: none !important;
+  border-radius: 10px;
+  color: #a9dcf0;
+  font:
+    400 clamp(34px, 10vw, 48px) "Nunito Sans",
+    sans-serif;
+}
+.np.sdnp .sdd:active {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+.np.sdnp .sdd:disabled {
+  opacity: 0.22;
+}
+.np.sdnp .sdte {
+  grid-column: span 2;
+}
+.np.sdnp .npw {
+  grid-column: span 3;
+}
+.np.sdnp .npx {
+  grid-column: span 4;
+}
+/* Partie : pas d'espace vide en haut, tout tient à l'écran */
+#app > .glass.play.pg-sudoku {
+  position: relative;
+  padding-top: 10px !important;
+  padding-bottom: 12px !important;
+}
+.pg-sudoku #m {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: max-content;
+  max-width: 92%;
+  min-height: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(10, 18, 40, 0.92);
+  color: #fff;
+  font-size: 14px;
+  pointer-events: none;
+  animation: sdmf 3.2s ease forwards;
+}
+.pg-sudoku #m:empty {
+  display: none;
+}
+@keyframes sdmf {
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.pg-sudoku .sdch {
+  margin-top: 0;
+}
+body .pg-sudoku .sd {
+  --z: min(calc((min(100vw, 440px) - 102px) / 9), calc((100dvh - 290px) / 9));
+  margin: 8px auto 10px;
+}
+@media (max-width: 700px) {
+  body:has(.sd) .pg-sudoku .sd {
+    --z: min(calc((min(100vw, 520px) - 46px) / 9), calc((100dvh - 290px) / 9));
+  }
+}
+.np.sdnp .sdd {
+  height: 52px;
+}
+.np.sdnp :is(.sdte, .npw, .npx) {
+  height: 42px;
+}

@@ -65,7 +65,11 @@ function sdkPuzzle(e) {
     l = [];
   for (const e of i) for (const t of r) l.push(o[((e % 3) * 3 + ((e / 3) | 0) + t) % 9]);
   const c =
-      e >= 1e5
+      e >= 3e5
+        ? e - 3e5 < 48
+          ? 46 - (((e - 3e5) / 2) | 0)
+          : [28, 27, 26, 25, 24, 23, 22][(e - 3e5) % 7]
+        : e >= 1e5
         ? [30, 28, 26, 24, 23, 22][e % 6]
         : a
           ? [44, 41, 38, 36, 34, 32, 31, 30, 29, 28][Math.min(9, e - t)]
@@ -89,15 +93,21 @@ const sdPxC = (e, t) => {
     s = parseInt(a.slice(1), 16);
   return (0.299 * (s >> 16) + 0.587 * ((s >> 8) & 255) + 0.114 * (255 & s)) / 255 > 0.62 ? "pk" : "pl";
 };
-let SDRE = !1;
+let SDRE = !1,
+  SDTI = 0;
+const sdT = (e) => "⏱ " + String((e / 60) | 0).padStart(2, "0") + ":" + String(e % 60).padStart(2, "0");
 function pSudoku(e) {
-  const SL = sdMo() ? (lv >= nl("sudoku") ? 2e5 + lv - nl("sudoku") : 1e5 + lv) : lv;
+  clearInterval(SDTI);
+  const B = sdBW();
+  const SL = B ? 3e5 + lv : sdMo() ? (lv >= nl("sudoku") ? 2e5 + lv - nl("sudoku") : 1e5 + lv) : lv;
   if (!e && !daily && !SDRE && st.get(ckey("sudoku") + ":" + lv, !1)) {
     const { sol: e } = sdkPuzzle(SL);
     return (
       (snap = null),
       frame(
-        `<p class="lit">Niveau terminé : tu avais fait apparaître ${sdPxN(SL)}.</p><div class="sd sdpxr sdview" aria-label="Image de ${sdPxN(SL)}">${e.map((e, t) => `<span class="sd-c pc ${sdPxC(SL, t)}" style="--pc:${sdPx(SL, t)}">${e}</span>`).join("")}</div><button class="btn" data-a="sdre">Recommencer le niveau</button>`,
+        B
+          ? `<p class="lit">Niveau terminé : bravo, la grille est complète.</p><div class="sd sdnb sdview" aria-label="Grille terminée">${e.map((e, t) => `<span class="sd-c gv ${t % 9 == 2 || t % 9 == 5 ? "rb" : ""} ${((t / 9) | 0) % 3 == 2 && t < 72 ? "bb" : ""}">${e}</span>`).join("")}</div><button class="btn" data-a="sdre">Recommencer le niveau</button>`
+          : `<p class="lit">Niveau terminé : tu avais fait apparaître ${sdPxN(SL)}.</p><div class="sd sdpxr sdview" aria-label="Image de ${sdPxN(SL)}">${e.map((e, t) => `<span class="sd-c pc ${sdPxC(SL, t)}" style="--pc:${sdPx(SL, t)}">${e}</span>`).join("")}</div><button class="btn" data-a="sdre">Recommencer le niveau</button>`,
       ),
       void (act.sdre = () => {
         ((SDRE = !0), pSudoku(null));
@@ -110,7 +120,8 @@ function pSudoku(e) {
   let n = -1;
   const H = [];
   t.forEach((v, i) => v && !s[i] && (s[i] = v));
-  snap = () => ({ v: s, m: SL });
+  let T = B && sdChr() ? (e && e.m === SL && e.t > 0 ? e.t : 60 * sdChr()) : 0;
+  snap = () => ({ v: s, m: SL, t: T });
   const o = (e) => 3 * ((e / 27) | 0) + (((e % 9) / 3) | 0),
     i = () => {
       const e = new Set(),
@@ -139,21 +150,25 @@ function pSudoku(e) {
         r = n >= 0 ? s[n] : 0;
       (s.forEach((e) => a[e]++),
         frame(
-          `<div class="sd" role="grid" aria-label="Grille de sudoku">${s
+          `${T ? `<div class="sdch${T <= 30 ? " lo" : ""}" id="sdch" role="timer" aria-label="Temps restant">${sdT(T)}</div>` : ""}<div class="sd${B ? " sdnb" : ""}" role="grid" aria-label="Grille de sudoku">${s
             .map((a, s) => {
               const i = (s / 9) | 0,
                 l = s % 9,
                 c = n >= 0 && s !== n && (i === ((n / 9) | 0) || l === n % 9 || o(s) === o(n));
-              return `<button style="${a ? "--pc:" + sdPx(SL, s) : ""}" class="sd-c ${a ? "pc " + sdPxC(SL, s) : ""} ${t[s] ? "gv" : ""} ${s === n ? "sel" : ""} ${c ? "rel" : ""} ${r && a === r && s !== n ? "same" : ""} ${e.has(s) ? "bad" : ""} ${l % 3 == 2 && l < 8 ? "rb" : ""} ${i % 3 == 2 && i < 8 ? "bb" : ""}" data-a="sdc" data-v="${s}" aria-label="Ligne ${i + 1}, colonne ${l + 1}${a ? ", " + a : ", vide"}">${a || ""}</button>`;
+              return `<button style="${a && !B ? "--pc:" + sdPx(SL, s) : ""}" class="sd-c ${a && !B ? "pc " + sdPxC(SL, s) : ""} ${t[s] ? "gv" : ""} ${s === n ? "sel" : ""} ${c ? "rel" : ""} ${r && a === r && s !== n ? "same" : ""} ${e.has(s) ? "bad" : ""} ${l % 3 == 2 && l < 8 ? "rb" : ""} ${i % 3 == 2 && i < 8 ? "bb" : ""}" data-a="sdc" data-v="${s}" aria-label="Ligne ${i + 1}, colonne ${l + 1}${a ? ", " + a : ", vide"}">${a || ""}</button>`;
             })
             .join(
               "",
-            )}</div><div class="np">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((e) => `<button data-a="sdn" data-v="${e}" ${a[e] >= 9 ? "disabled" : ""}>${e}</button>`).join("")}<button data-a="sde" aria-label="Effacer la case">⌫</button><button class="npw" data-a="sdu" ${H.length ? "" : "disabled"}>↶ Annuler</button><button class="npw npx" data-a="sdx">Tout effacer</button></div>`,
+            )}</div><div class="np sdnp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((e) => `<button class="sdd" data-a="sdn" data-v="${e}" ${a[e] >= 9 ? "disabled" : ""}>${e}</button>`).join("")}<button class="sdte" data-a="sde" aria-label="Effacer la case">⌫</button><button class="npw" data-a="sdu" ${H.length ? "" : "disabled"}>↶ Annuler</button><button class="npw npx" data-a="sdx">Tout effacer</button></div>`,
           1,
         ));
     },
     l = () => {
       if (s.every((e, t) => e === a[t])) {
+        if (B) {
+          (clearInterval(SDTI), (snap = null), st.set(pkey(), null), msg("Grille terminée, bravo !"));
+          return void setTimeout(win, 1200);
+        }
         msg("Tu as fait apparaître " + sdPxN(SL) + " !");
         const e = document.querySelector(".sd");
         (e && requestAnimationFrame(() => e.classList.add("sdpxr")), setTimeout(win, 2600));
@@ -193,5 +208,19 @@ function pSudoku(e) {
       let e = n >= 0 && !t[n] && s[n] !== a[n] ? n : s.findIndex((e, t) => e !== a[t]);
       e < 0 || !spend(1) || (H.push([e, s[e]]), (s[e] = a[e]), (n = e), r(), l());
     }),
-    r());
+    r(),
+    T &&
+      (SDTI = setInterval(() => {
+        const g = document.querySelector(".sd.sdnb[role=grid]");
+        if (!g) return clearInterval(SDTI);
+        if (document.hidden) return;
+        T--;
+        const c = $("#sdch");
+        if ((c && ((c.textContent = sdT(Math.max(0, T))), c.classList.toggle("lo", T <= 30)), T > 0)) return;
+        (clearInterval(SDTI), (snap = null), st.set(pkey(), null), vib([60, 40, 60]));
+        frame(
+          `<div class="sdout"><b>⏱ Temps écoulé !</b><p>Les ${sdChr()} minutes sont passées. Tu peux recommencer cette grille.</p><button class="btn" data-a="sdre">Recommencer</button></div>`,
+        );
+        act.sdre = () => pSudoku(null);
+      }, 1e3)));
 }

@@ -33634,7 +33634,9 @@ const ckey = (e) =>
       ? "planetes_e"
       : "caches" === e && caOn()
         ? "caches_c"
-        : "sudoku" === e && sdMo()
+        : "sudoku" === e && sdBW()
+          ? "sudoku_nb"
+          : "sudoku" === e && sdMo()
           ? "sudoku_m"
           : e);
 
@@ -33810,7 +33812,7 @@ const NLS = {
 };
 const INF1 = { nono: 1, brick: 1, mots: 1, ana: 1, caches: 1, croises: 1, phrase: 1, flow: 1 };
 const nl = (e) =>
-  "planetes" === e && "noel" === plMdS() ? 20 : ("sudoku" === e && sdMo()) || INF1[e] ? 1e9 : "caches" === e && caOn() ? CANL : NLS[e] || 8;
+  "planetes" === e && "noel" === plMdS() ? 20 : ("sudoku" === e && sdInf()) || INF1[e] ? 1e9 : "caches" === e && caOn() ? CANL : NLS[e] || 8;
 
 const sdDOk = () => !0;
 const sdAllC = (() => {
@@ -33839,6 +33841,10 @@ const sdMA = () => {
     e += 10;
   return e;
 };
+const sdBW = () => "nb" === st.get("sd:mode", "");
+const sdInf = () => sdBW() || sdMo();
+const SDCH = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 45, 60];
+const sdChr = () => (sdBW() ? +st.get("sd:chr", 0) || 0 : 0);
 
 const NLM = Math.max(8, ...Object.values(NLS));
 const NLX = 20;
@@ -34288,7 +34294,7 @@ const spend = (e) => {
   const t = $(".chip");
   return (t && (t.textContent = "🫧 " + FLX()), !0);
 };
-const pkey = () => "p:" + cur + ":" + lv;
+const pkey = () => "p:" + ("sudoku" === cur && sdBW() ? "sudoku_nb" : cur) + ":" + lv;
 const keep = () => {
   if (!playing || !snap) return;
   const e = snap();
@@ -40321,7 +40327,7 @@ function hub0(e) {
   ((cur = e), nv("games"), theme(e));
   const t = ALL.find((t) => t.id === e),
     a = nl(e),
-    A = "sudoku" === e && sdMo() ? sdMA() : INF1[e] ? lvMA(e) : a,
+    A = "sudoku" === e && sdBW() ? lvMA(e) : "sudoku" === e && sdMo() ? sdMA() : INF1[e] ? lvMA(e) : a,
     s = (st.get(dkey(e), !1), (t) => st.get(ckey(e) + ":" + t, !1)),
     n = (t) => !s(t) && st.get("k:" + ckey(e).slice(2) + ":" + t, !1),
     o = [...Array(A).keys()].findIndex((e) => !s(e) && !n(e)),
@@ -40330,7 +40336,7 @@ function hub0(e) {
     l = o >= 0 ? o : i >= 0 ? i : a - 1,
     c = [...Array(A).keys()].filter((t) => st.get(ckey(e) + ":" + t, !1)).length,
     d = !1,
-    X = sxOn() && !t.soon && !t.nox,
+    X = sxOn() && !t.soon && !t.nox && !("sudoku" === e && sdBW()),
     f = (t) => st.get(ckey(e) + ":" + (a + t), !1),
     u = (t) => !f(t) && st.get("k:" + ckey(e).slice(2) + ":" + (a + t), !1),
     h = [...Array(xnl(e)).keys()].findIndex((e) => !f(e) && !u(e)),
@@ -40343,8 +40349,8 @@ function hub0(e) {
     (t.soon
       ? '<p class="note">Ce jeu arrive dans la prochaine version de la maquette.</p>'
       : X
-        ? `<div class="opts"><section class="rc xm" data-g="✦"><div class="rc-ic">${gSv(t)}</div><div class="rc-t"><small>Spécial Noël</small><b>Niveaux de fêtes</b><span>${p} / ${xnl(e)} terminés · tous rejouables</span></div><button class="rc-go" data-a="play" data-v="${a + (p >= xnl(e) ? 0 : b)}">${p >= xnl(e) ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section><div class="dd xm open pt-${e}"><div class="dd-l" id="lvl"><div class="dd-i"><div class="lvg">${Array.from({ length: xnl(e) }, (e, t) => `<button class="lv ${f(t) ? "d" : t === b ? "nx" : "far"}" data-a="play" data-v="${a + t}" aria-label="Fêtes ${t + 1}${f(t) ? ", terminé" : ""}">${t + 1}</button>`).join("")}</div></div></div></div></div>`
-        : `<div class="opts">${d && p < 10 ? `<section class="rc xm" data-g="✦"><div class="rc-ic">✦</div><div class="rc-t"><small>Spécial Noël</small><b>${h < 0 && m < 0 ? "Rejouer Fêtes 10" : "Fêtes " + (b + 1) + (h < 0 ? " (passé)" : "")}</b><span>${p} / 10 terminés</span></div><button class="rc-go" data-a="play" data-v="${a + b}" title="Jusqu’au 11 janvier">${h < 0 && m < 0 ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>` : ""}<section class="rc rcx pt-${e}${"cuisine" === e ? " kzc" + ("arc" === st.get("kz:mode", "") ? " kzarc" : "") : ""}" data-g="${t.ic}"><div class="rc-ic">${gSv(t)}</div><div class="rc-t"><small>${c ? "Continuer" : "Commencer"}</small><b>${o >= 0 ? "Niveau " + (o + 1) : i >= 0 ? "Niveau " + (i + 1) + " (passé)" : "Rejouer le niveau " + A}</b><span>${("sudoku" === e && sdMo()) || INF1[e] ? (c ? c + " niveau" + (c > 1 ? "s" : "") + " terminé" + (c > 1 ? "s" : "") : "Aucun niveau terminé") : o >= 0 ? c + " sur " + a + " terminés" + (r ? " · " + r + " passé" + (r > 1 ? "s" : "") : "") : i >= 0 ? "Un niveau passé t’attend" : "Tous les niveaux sont terminés"}</span></div><button class="rc-go" data-a="play" data-v="${l}">Jouer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>${INFN[e] || "mots" === e || "ana" === e ? infArea(e) : ""}${"sudoku" === e ? sdSeg() : ""}${UNL() && (("sudoku" === e && sdMo()) || INF1[e]) ? '<div class="golv"><label>Aller au niveau <input id="golv" type="number" min="1" inputmode="numeric" placeholder="ex. 1203"></label><button class="rc-go" data-a="goLv">Jouer</button></div>' : ""}${"cuisine" === e ? kzModeArea() : ""}<div class="dd pt-${e}${lvOpen ? " open" : ""}"${("sudoku" === e && sdMo()) || INF1[e] ? ' style="display:none"' : ""}><button class="dd-h" data-a="dd" aria-expanded="${lvOpen}" aria-controls="lvl"><span><b>Choisir un niveau</b><small>${c} / ${a} terminés</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-l" id="lvl"><div class="dd-i"><div class="lvg">${Array.from(
+        ? `<div class="opts"><section class="rc xm" data-g="✦"><div class="rc-ic">${gSv(t)}</div><div class="rc-t"><small>Spécial Noël</small><b>Niveaux de fêtes</b><span>${p} / ${xnl(e)} terminés · tous rejouables</span></div><button class="rc-go" data-a="play" data-v="${a + (p >= xnl(e) ? 0 : b)}">${p >= xnl(e) ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>${"sudoku" === e ? sdSeg() : ""}</section><div class="dd xm open pt-${e}"><div class="dd-l" id="lvl"><div class="dd-i"><div class="lvg">${Array.from({ length: xnl(e) }, (e, t) => `<button class="lv ${f(t) ? "d" : t === b ? "nx" : "far"}" data-a="play" data-v="${a + t}" aria-label="Fêtes ${t + 1}${f(t) ? ", terminé" : ""}">${t + 1}</button>`).join("")}</div></div></div></div></div>`
+        : `<div class="opts">${d && p < 10 ? `<section class="rc xm" data-g="✦"><div class="rc-ic">✦</div><div class="rc-t"><small>Spécial Noël</small><b>${h < 0 && m < 0 ? "Rejouer Fêtes 10" : "Fêtes " + (b + 1) + (h < 0 ? " (passé)" : "")}</b><span>${p} / 10 terminés</span></div><button class="rc-go" data-a="play" data-v="${a + b}" title="Jusqu’au 11 janvier">${h < 0 && m < 0 ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>` : ""}<section class="rc rcx pt-${e}${"cuisine" === e ? " kzc" + ("arc" === st.get("kz:mode", "") ? " kzarc" : "") : ""}" data-g="${t.ic}"><div class="rc-ic">${gSv(t)}</div><div class="rc-t"><small>${c ? "Continuer" : "Commencer"}</small><b>${o >= 0 ? "Niveau " + (o + 1) : i >= 0 ? "Niveau " + (i + 1) + " (passé)" : "Rejouer le niveau " + A}</b><span>${("sudoku" === e && sdInf()) || INF1[e] ? (c ? c + " niveau" + (c > 1 ? "s" : "") + " terminé" + (c > 1 ? "s" : "") : "Aucun niveau terminé") : o >= 0 ? c + " sur " + a + " terminés" + (r ? " · " + r + " passé" + (r > 1 ? "s" : "") : "") : i >= 0 ? "Un niveau passé t’attend" : "Tous les niveaux sont terminés"}</span></div><button class="rc-go" data-a="play" data-v="${l}">Jouer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>${INFN[e] || "mots" === e || "ana" === e ? infArea(e) : ""}${"sudoku" === e ? sdSeg() : ""}${UNL() && (("sudoku" === e && sdInf()) || INF1[e]) ? '<div class="golv"><label>Aller au niveau <input id="golv" type="number" min="1" inputmode="numeric" placeholder="ex. 1203"></label><button class="rc-go" data-a="goLv">Jouer</button></div>' : ""}${"cuisine" === e ? kzModeArea() : ""}<div class="dd pt-${e}${lvOpen ? " open" : ""}"${("sudoku" === e && sdInf()) || INF1[e] ? ' style="display:none"' : ""}><button class="dd-h" data-a="dd" aria-expanded="${lvOpen}" aria-controls="lvl"><span><b>Choisir un niveau</b><small>${c} / ${a} terminés</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-l" id="lvl"><div class="dd-i"><div class="lvg">${Array.from(
             { length: A },
             (e, t) => {
               const a = s(t),
@@ -40353,7 +40359,7 @@ function hub0(e) {
             },
           ).join(
             "",
-          )}</div></div></div></div></section>${"sudoku" === e ? sdAlbum() : ""}${"demenage" === e ? '<section class="rc" data-g="📖"><div class="rc-ic">📖</div><div class="rc-t"><small>Le livre</small><b>Revoir l’histoire</b><span>Les pages que tu as déjà écrites</span></div><button class="rc-go" data-a="dbook">Ouvrir<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>' : ""}${d && p >= 10 ? `<section class="rc xm" data-g="✦"><div class="rc-ic">✦</div><div class="rc-t"><small>Spécial Noël</small><b>${h < 0 && m < 0 ? "Rejouer Fêtes 10" : "Fêtes " + (b + 1) + (h < 0 ? " (passé)" : "")}</b><span>${p} / 10 terminés</span></div><button class="rc-go" data-a="play" data-v="${a + b}" title="Jusqu’au 11 janvier">${h < 0 && m < 0 ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>` : ""}</div>`);
+          )}</div></div></div></div></section>${"sudoku" === e && !sdBW() ? sdAlbum() : ""}${"demenage" === e ? '<section class="rc" data-g="📖"><div class="rc-ic">📖</div><div class="rc-t"><small>Le livre</small><b>Revoir l’histoire</b><span>Les pages que tu as déjà écrites</span></div><button class="rc-go" data-a="dbook">Ouvrir<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>' : ""}${d && p >= 10 ? `<section class="rc xm" data-g="✦"><div class="rc-ic">✦</div><div class="rc-t"><small>Spécial Noël</small><b>${h < 0 && m < 0 ? "Rejouer Fêtes 10" : "Fêtes " + (b + 1) + (h < 0 ? " (passé)" : "")}</b><span>${p} / 10 terminés</span></div><button class="rc-go" data-a="play" data-v="${a + b}" title="Jusqu’au 11 janvier">${h < 0 && m < 0 ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>` : ""}</div>`);
 }
 
 function quote() {
@@ -41433,7 +41439,11 @@ function sdkPuzzle(e) {
     l = [];
   for (const e of i) for (const t of r) l.push(o[((e % 3) * 3 + ((e / 3) | 0) + t) % 9]);
   const c =
-      e >= 1e5
+      e >= 3e5
+        ? e - 3e5 < 48
+          ? 46 - (((e - 3e5) / 2) | 0)
+          : [28, 27, 26, 25, 24, 23, 22][(e - 3e5) % 7]
+        : e >= 1e5
         ? [30, 28, 26, 24, 23, 22][e % 6]
         : a
           ? [44, 41, 38, 36, 34, 32, 31, 30, 29, 28][Math.min(9, e - t)]
@@ -41457,15 +41467,21 @@ const sdPxC = (e, t) => {
     s = parseInt(a.slice(1), 16);
   return (0.299 * (s >> 16) + 0.587 * ((s >> 8) & 255) + 0.114 * (255 & s)) / 255 > 0.62 ? "pk" : "pl";
 };
-let SDRE = !1;
+let SDRE = !1,
+  SDTI = 0;
+const sdT = (e) => "⏱ " + String((e / 60) | 0).padStart(2, "0") + ":" + String(e % 60).padStart(2, "0");
 function pSudoku(e) {
-  const SL = sdMo() ? (lv >= nl("sudoku") ? 2e5 + lv - nl("sudoku") : 1e5 + lv) : lv;
+  clearInterval(SDTI);
+  const B = sdBW();
+  const SL = B ? 3e5 + lv : sdMo() ? (lv >= nl("sudoku") ? 2e5 + lv - nl("sudoku") : 1e5 + lv) : lv;
   if (!e && !daily && !SDRE && st.get(ckey("sudoku") + ":" + lv, !1)) {
     const { sol: e } = sdkPuzzle(SL);
     return (
       (snap = null),
       frame(
-        `<p class="lit">Niveau terminé : tu avais fait apparaître ${sdPxN(SL)}.</p><div class="sd sdpxr sdview" aria-label="Image de ${sdPxN(SL)}">${e.map((e, t) => `<span class="sd-c pc ${sdPxC(SL, t)}" style="--pc:${sdPx(SL, t)}">${e}</span>`).join("")}</div><button class="btn" data-a="sdre">Recommencer le niveau</button>`,
+        B
+          ? `<p class="lit">Niveau terminé : bravo, la grille est complète.</p><div class="sd sdnb sdview" aria-label="Grille terminée">${e.map((e, t) => `<span class="sd-c gv ${t % 9 == 2 || t % 9 == 5 ? "rb" : ""} ${((t / 9) | 0) % 3 == 2 && t < 72 ? "bb" : ""}">${e}</span>`).join("")}</div><button class="btn" data-a="sdre">Recommencer le niveau</button>`
+          : `<p class="lit">Niveau terminé : tu avais fait apparaître ${sdPxN(SL)}.</p><div class="sd sdpxr sdview" aria-label="Image de ${sdPxN(SL)}">${e.map((e, t) => `<span class="sd-c pc ${sdPxC(SL, t)}" style="--pc:${sdPx(SL, t)}">${e}</span>`).join("")}</div><button class="btn" data-a="sdre">Recommencer le niveau</button>`,
       ),
       void (act.sdre = () => {
         ((SDRE = !0), pSudoku(null));
@@ -41478,7 +41494,8 @@ function pSudoku(e) {
   let n = -1;
   const H = [];
   t.forEach((v, i) => v && !s[i] && (s[i] = v));
-  snap = () => ({ v: s, m: SL });
+  let T = B && sdChr() ? (e && e.m === SL && e.t > 0 ? e.t : 60 * sdChr()) : 0;
+  snap = () => ({ v: s, m: SL, t: T });
   const o = (e) => 3 * ((e / 27) | 0) + (((e % 9) / 3) | 0),
     i = () => {
       const e = new Set(),
@@ -41507,21 +41524,25 @@ function pSudoku(e) {
         r = n >= 0 ? s[n] : 0;
       (s.forEach((e) => a[e]++),
         frame(
-          `<div class="sd" role="grid" aria-label="Grille de sudoku">${s
+          `${T ? `<div class="sdch${T <= 30 ? " lo" : ""}" id="sdch" role="timer" aria-label="Temps restant">${sdT(T)}</div>` : ""}<div class="sd${B ? " sdnb" : ""}" role="grid" aria-label="Grille de sudoku">${s
             .map((a, s) => {
               const i = (s / 9) | 0,
                 l = s % 9,
                 c = n >= 0 && s !== n && (i === ((n / 9) | 0) || l === n % 9 || o(s) === o(n));
-              return `<button style="${a ? "--pc:" + sdPx(SL, s) : ""}" class="sd-c ${a ? "pc " + sdPxC(SL, s) : ""} ${t[s] ? "gv" : ""} ${s === n ? "sel" : ""} ${c ? "rel" : ""} ${r && a === r && s !== n ? "same" : ""} ${e.has(s) ? "bad" : ""} ${l % 3 == 2 && l < 8 ? "rb" : ""} ${i % 3 == 2 && i < 8 ? "bb" : ""}" data-a="sdc" data-v="${s}" aria-label="Ligne ${i + 1}, colonne ${l + 1}${a ? ", " + a : ", vide"}">${a || ""}</button>`;
+              return `<button style="${a && !B ? "--pc:" + sdPx(SL, s) : ""}" class="sd-c ${a && !B ? "pc " + sdPxC(SL, s) : ""} ${t[s] ? "gv" : ""} ${s === n ? "sel" : ""} ${c ? "rel" : ""} ${r && a === r && s !== n ? "same" : ""} ${e.has(s) ? "bad" : ""} ${l % 3 == 2 && l < 8 ? "rb" : ""} ${i % 3 == 2 && i < 8 ? "bb" : ""}" data-a="sdc" data-v="${s}" aria-label="Ligne ${i + 1}, colonne ${l + 1}${a ? ", " + a : ", vide"}">${a || ""}</button>`;
             })
             .join(
               "",
-            )}</div><div class="np">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((e) => `<button data-a="sdn" data-v="${e}" ${a[e] >= 9 ? "disabled" : ""}>${e}</button>`).join("")}<button data-a="sde" aria-label="Effacer la case">⌫</button><button class="npw" data-a="sdu" ${H.length ? "" : "disabled"}>↶ Annuler</button><button class="npw npx" data-a="sdx">Tout effacer</button></div>`,
+            )}</div><div class="np sdnp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((e) => `<button class="sdd" data-a="sdn" data-v="${e}" ${a[e] >= 9 ? "disabled" : ""}>${e}</button>`).join("")}<button class="sdte" data-a="sde" aria-label="Effacer la case">⌫</button><button class="npw" data-a="sdu" ${H.length ? "" : "disabled"}>↶ Annuler</button><button class="npw npx" data-a="sdx">Tout effacer</button></div>`,
           1,
         ));
     },
     l = () => {
       if (s.every((e, t) => e === a[t])) {
+        if (B) {
+          (clearInterval(SDTI), (snap = null), st.set(pkey(), null), msg("Grille terminée, bravo !"));
+          return void setTimeout(win, 1200);
+        }
         msg("Tu as fait apparaître " + sdPxN(SL) + " !");
         const e = document.querySelector(".sd");
         (e && requestAnimationFrame(() => e.classList.add("sdpxr")), setTimeout(win, 2600));
@@ -41561,7 +41582,21 @@ function pSudoku(e) {
       let e = n >= 0 && !t[n] && s[n] !== a[n] ? n : s.findIndex((e, t) => e !== a[t]);
       e < 0 || !spend(1) || (H.push([e, s[e]]), (s[e] = a[e]), (n = e), r(), l());
     }),
-    r());
+    r(),
+    T &&
+      (SDTI = setInterval(() => {
+        const g = document.querySelector(".sd.sdnb[role=grid]");
+        if (!g) return clearInterval(SDTI);
+        if (document.hidden) return;
+        T--;
+        const c = $("#sdch");
+        if ((c && ((c.textContent = sdT(Math.max(0, T))), c.classList.toggle("lo", T <= 30)), T > 0)) return;
+        (clearInterval(SDTI), (snap = null), st.set(pkey(), null), vib([60, 40, 60]));
+        frame(
+          `<div class="sdout"><b>⏱ Temps écoulé !</b><p>Les ${sdChr()} minutes sont passées. Tu peux recommencer cette grille.</p><button class="btn" data-a="sdre">Recommencer</button></div>`,
+        );
+        act.sdre = () => pSudoku(null);
+      }, 1e3)));
 }
 
 const SDPAL = {
@@ -43987,7 +44022,9 @@ function sdMotif(n, X) {
   return (SDMC[K] = [X ? XN[n % 10] : N[n % N.length] + " n°" + (n + 1), rows]);
 }
 function sdSeg() {
-  return "";
+  const B = sdBW(),
+    m = sdChr();
+  return `<div class="rcx-b sdseg"><div class="rcx-m"><div class="rcx-t"><small>Mode de jeu</small><span>${B ? "Grilles en noir et blanc, sans image · niveaux infinis" : "Chaque grille fait apparaître une image"}</span></div><div class="plseg"><button class="${B ? "" : "on"}" data-a="sdMode" data-v="">Images</button><button class="${B ? "on" : ""}" data-a="sdMode" data-v="nb">Noir et blanc</button></div></div>${B ? `<div class="rcx-m"><div class="rcx-t"><small>Chronomètre</small><span>${m ? m + " min pour finir chaque grille" : "Pas de limite de temps"}</span></div><div class="plseg"><button class="${m ? "" : "on"}" data-a="sdChr" data-v="0">Sans</button><button class="${m ? "on" : ""}" data-a="sdChr" data-v="on">Avec</button></div>${m ? `<div class="sdstp"><button data-a="sdChr" data-v="-" aria-label="Moins de temps"${m <= SDCH[0] ? " disabled" : ""}>−</button><b>${m} min</b><button data-a="sdChr" data-v="+" aria-label="Plus de temps"${m >= SDCH[SDCH.length - 1] ? " disabled" : ""}>+</button></div>` : ""}</div>` : ""}</div>`;
 }
 
 (() => {
@@ -44005,6 +44042,17 @@ setTimeout(() =>
     sdMode: (e) => {
       if ("m" === e && !sdMOk()) return msg("Les motifs se débloquent quand tous les dessins sont terminés.");
       (st.set("sd:mode", e), hub("sudoku"));
+    },
+    sdChr: (e) => {
+      const v = +st.get("sd:chrv", 10) || 10;
+      if ("0" === e) st.set("sd:chr", 0);
+      else if ("on" === e) st.set("sd:chr", v);
+      else {
+        const i = Math.max(0, SDCH.indexOf(sdChr())),
+          n = SDCH[Math.max(0, Math.min(SDCH.length - 1, i + ("+" === e ? 1 : -1)))];
+        (st.set("sd:chr", n), st.set("sd:chrv", n));
+      }
+      hub("sudoku");
     },
   }),
 );
@@ -99189,7 +99237,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1507 · gs759${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1515 · gs767${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99198,7 +99246,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1507 · gs759 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1515 · gs767 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -127300,6 +127348,12 @@ body.sghall #app{overflow:visible}
     animation: none;
   }
 }
+.rfst.rfq :is(.rfpn, h2, .rft, .rfs, .rfopt) {
+  animation: none;
+}
+.rfst.rfq .rfpn {
+  animation: wlbob 6s ease-in-out infinite;
+}
 </style>
 <style>body[data-wlbg]::after,
 body[data-wlbg] .seadeco {
@@ -127509,7 +127563,11 @@ body[data-rfbg] #tint {
       inf = a.querySelector(".opts .rcx-r"),
       lvg = a.querySelector(".lvg"),
       dd = a.querySelector(".dd-h small"),
-      gl = a.querySelector(".golv");
+      gl = a.querySelector(".golv"),
+      ch = a.querySelector(".opts .sdseg .rcx-m + .rcx-m"),
+      chH = ch
+        ? `<div class="rfmd sdrfc"><small class="sdrfl">⏱ Chronomètre</small><div class="rfseg">${ch.querySelector(".plseg").innerHTML}</div>${(ch.querySelector(".sdstp") || {}).outerHTML || ""}<small>${(ch.querySelector(".rcx-t span") || {}).textContent || ""}</small></div>`
+        : "";
     LV =
       (gl ? `<div class="golv">${gl.innerHTML}</div>` : "") +
       (lvg ? `<div class="lvg">${lvg.innerHTML}</div>` : "");
@@ -127519,7 +127577,7 @@ body[data-rfbg] #tint {
     if (old) app.replaceChildren(old);
     put(
       id,
-      `${seg ? `<div class="rfmd"><div class="rfseg">${seg.innerHTML}</div><small>${segL}</small></div>` : ""}${note ? `<p class="rfnote">${note.innerHTML}</p>` : ""}<button class="rfgo" data-a="play" data-v="${go.dataset.v}">Jouer<small>${esc(lvB)}</small></button><div class="rfrow">${LV ? `<button class="rfpl" data-a="rfLv">Niveaux</button>` : ""}<button class="rfpl" data-a="rulesGo">Règles</button></div>${infH}`,
+      `${seg ? `<div class="rfmd"><div class="rfseg">${seg.innerHTML}</div><small>${segL}</small></div>` : ""}${note ? `<p class="rfnote">${note.innerHTML}</p>` : ""}<button class="rfgo" data-a="play" data-v="${go.dataset.v}">Jouer<small>${esc(lvB)}</small></button>${chH}<div class="rfrow">${LV ? `<button class="rfpl" data-a="rfLv">Niveaux</button>` : ""}<button class="rfpl" data-a="rulesGo">Règles</button></div>${infH}`,
     );
     app.dataset.hub = id;
     st.set("rf:sel", id);
@@ -127543,10 +127601,17 @@ body[data-rfbg] #tint {
       lockV(e, old);
       return;
     }
+    const same = old && old.dataset.g === e,
+      y = scrollY;
+    if (same) {
+      const q = old.querySelector(".rfst");
+      q && q.classList.add("rfq");
+    }
     const r = _hub.apply(this, arguments);
     try {
       rg && xf(e, old);
     } catch (x) {}
+    same && scrollTo(0, y);
     return r;
   };
   setTimeout(() => {
@@ -158279,7 +158344,7 @@ html.nsl body {
     d.classList.remove("nsl");
     const g = document.body.classList.contains("g");
     if (!g && !document.querySelector(L)) return;
-    if (d.scrollHeight - innerHeight <= (g ? 220 : 70)) d.classList.add("nsl");
+    if (d.scrollHeight - innerHeight <= (document.querySelector(".rfl") ? 0 : g ? 220 : 70)) d.classList.add("nsl");
   };
   const a = document.getElementById("app");
   a &&
@@ -158610,6 +158675,201 @@ html:has(.zrg) {
 .sd-c.same {
   outline: 2px solid #ffe066;
   outline-offset: -3px;
+}
+/* Mode noir et blanc : grille blanche, chiffres noirs, case choisie en bleu Sudoku */
+body .sd.sdnb {
+  gap: 1px;
+  padding: 2px;
+  background: #222;
+  border-radius: 8px;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+body .sd.sdnb .sd-c {
+  border-radius: 0;
+  background: #fff !important;
+  color: #4a4a4a !important;
+  font-weight: 600;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  filter: none;
+}
+body .sd.sdnb .sd-c.gv {
+  color: #111 !important;
+  font-weight: 800;
+}
+body .sd.sdnb .sd-c.rb {
+  margin-right: 2px;
+}
+body .sd.sdnb .sd-c.bb {
+  margin-bottom: 2px;
+}
+body .sd.sdnb .sd-c.rel {
+  background: #e4eff5 !important;
+}
+body .sd.sdnb .sd-c.same {
+  background: #c3e0ed !important;
+}
+body .sd.sdnb .sd-c.bad {
+  color: #d12c22 !important;
+  background: #fde4e1 !important;
+}
+body .sd.sdnb .sd-c.sel,
+body.xm .sd.sdnb .sd-c.sel {
+  background: #86c5df !important;
+  color: #0b2a3a !important;
+  box-shadow: none !important;
+  transform: none;
+}
+body .sd.sdnb .sd-c.sel.bad {
+  color: #a3160e !important;
+}
+.sdch {
+  margin: 6px auto 0;
+  width: fit-content;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font: 800 18px "Nunito Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.sdch.lo {
+  background: #fde4e1;
+  color: #c0261c;
+}
+.sdout {
+  text-align: center;
+  padding: 24px 8px;
+}
+.sdout b {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.sdstp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.sdstp button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font: 800 22px "Nunito Sans", sans-serif;
+}
+.sdstp button:disabled {
+  opacity: 0.35;
+}
+.sdstp b {
+  min-width: 70px;
+  text-align: center;
+  font-size: 18px;
+}
+.rc.xm .sdseg {
+  flex-basis: 100%;
+}
+.sdrfc {
+  margin-top: 10px;
+}
+.sdrfl {
+  display: block;
+  font-weight: 800;
+  opacity: 0.9;
+  margin-bottom: 6px;
+}
+.sdrfc .sdstp {
+  margin: 8px 0 4px;
+}
+/* Pavé de chiffres en une seule ligne (les deux modes) */
+.np.sdnp {
+  grid-template-columns: repeat(9, 1fr);
+  gap: 6px 2px;
+}
+.np.sdnp .sdd {
+  height: 64px;
+  background: none !important;
+  box-shadow: none !important;
+  border-radius: 10px;
+  color: #a9dcf0;
+  font:
+    400 clamp(34px, 10vw, 48px) "Nunito Sans",
+    sans-serif;
+}
+.np.sdnp .sdd:active {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+.np.sdnp .sdd:disabled {
+  opacity: 0.22;
+}
+.np.sdnp .sdte {
+  grid-column: span 2;
+}
+.np.sdnp .npw {
+  grid-column: span 3;
+}
+.np.sdnp .npx {
+  grid-column: span 4;
+}
+/* Partie : pas d'espace vide en haut, tout tient à l'écran */
+#app > .glass.play.pg-sudoku {
+  position: relative;
+  padding-top: 10px !important;
+  padding-bottom: 12px !important;
+}
+.pg-sudoku #m {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  z-index: 6;
+  width: max-content;
+  max-width: 92%;
+  min-height: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(10, 18, 40, 0.92);
+  color: #fff;
+  font-size: 14px;
+  pointer-events: none;
+  animation: sdmf 3.2s ease forwards;
+}
+.pg-sudoku #m:empty {
+  display: none;
+}
+@keyframes sdmf {
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.pg-sudoku .sdch {
+  margin-top: 0;
+}
+body .pg-sudoku .sd {
+  --z: min(calc((min(100vw, 440px) - 102px) / 9), calc((100dvh - 290px) / 9));
+  margin: 8px auto 10px;
+}
+@media (max-width: 700px) {
+  body:has(.sd) .pg-sudoku .sd {
+    --z: min(calc((min(100vw, 520px) - 46px) / 9), calc((100dvh - 290px) / 9));
+  }
+}
+.np.sdnp .sdd {
+  height: 52px;
+}
+.np.sdnp :is(.sdte, .npw, .npx) {
+  height: 42px;
 }
 </style><script>addEventListener("keydown", (e) => {
   try {
@@ -161488,7 +161748,131 @@ body:not(#zz) .sgw {
 body:not(#zz) .sgw > .vztp {
   margin-top: 0;
 }
-</style>
+</style><style id="tjoin">/* Salons Jeux de mots / Jeux de réflexion : l'onglet du jeu choisi se prolonge dans la carte (effet dossier) */
+body .rfl,
+body .wlf {
+  --tj-bd: rgba(255, 255, 255, 0.3);
+}
+body .wlf {
+  --tj-bg: rgba(255, 255, 255, 0.1);
+  --tj-bd: rgba(255, 255, 255, 0.22);
+}
+body .rfl {
+  --tj-bg: rgba(10, 16, 38, 0.58);
+}
+body .rfl > .rfsel,
+body .wlf > .wlsel {
+  padding-bottom: 0 !important;
+  align-items: flex-start;
+}
+body .rfl > .rfsel button,
+body .wlf > .wlsel button {
+  margin-bottom: 8px;
+}
+body .rfl > .rfsel button[aria-selected="true"],
+body .wlf > .wlsel button[aria-selected="true"] {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 0;
+  align-self: stretch;
+  background: var(--tj-bg) !important;
+  border-color: var(--tj-bd) !important;
+  border-bottom-color: transparent !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+body .rfl > .rfsel button[aria-selected="true"] {
+  padding-bottom: 14px !important;
+}
+body .wlf > .wlsel button[aria-selected="true"] {
+  padding-bottom: 16px !important;
+}
+body .rfl > .rfst {
+  margin-top: -16px;
+}
+body .wlf > .wlst {
+  margin-top: -14px;
+}
+body .rfl > .rfst,
+body .wlf > .wlst {
+  position: relative;
+  border-color: transparent !important;
+  background-color: var(--tj-bg) !important;
+}
+body .rfl > .rfst.tjl,
+body .wlf > .wlst.tjl {
+  border-top-left-radius: 0 !important;
+}
+body .rfl > .rfst.tjr,
+body .wlf > .wlst.tjr {
+  border-top-right-radius: 0 !important;
+}
+/* Contour de la carte, ouvert sous l'onglet choisi */
+body .rfl > .rfst::before,
+body .wlf > .wlst::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--tj-bd);
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(90deg, #000 var(--tx0, 0px), transparent var(--tx0, 0px), transparent var(--tx1, 0px), #000 var(--tx1, 0px)) 0 0 / 100% 2px no-repeat,
+    linear-gradient(#000, #000) 0 2px / 100% calc(100% - 2px) no-repeat;
+  mask:
+    linear-gradient(90deg, #000 var(--tx0, 0px), transparent var(--tx0, 0px), transparent var(--tx1, 0px), #000 var(--tx1, 0px)) 0 0 / 100% 2px no-repeat,
+    linear-gradient(#000, #000) 0 2px / 100% calc(100% - 2px) no-repeat;
+}
+/* Moins d'espace autour du logo */
+body .rfl > .rfst,
+body .wlf > .wlst {
+  padding-top: 12px !important;
+  gap: 8px !important;
+}
+body .rfst .rfpn,
+body .rfst .rfpn .rfart,
+body .wlst .wlart {
+  height: 84px !important;
+  width: 84px !important;
+}
+body .wlf > .wlsel {
+  margin-left: -2px !important;
+  margin-right: -2px !important;
+}
+</style><script>// Salons Jeux de mots / Jeux de réflexion : place l'ouverture du contour de la carte sous l'onglet choisi.
+(() => {
+  const f = () => {
+    document.querySelectorAll(".rfl > .rfst, .wlf > .wlst").forEach((c) => {
+      const b = c.parentNode.querySelector(":scope > .rfsel button[aria-selected=true], :scope > .wlsel button[aria-selected=true]");
+      if (!b) return;
+      const r = c.getBoundingClientRect(),
+        t = b.getBoundingClientRect(),
+        x0 = Math.round(t.left - r.left),
+        x1 = Math.round(t.right - r.left);
+      c.style.setProperty("--tx0", x0 + "px");
+      c.style.setProperty("--tx1", x1 + "px");
+      c.classList.toggle("tjl", x0 <= 4);
+      c.classList.toggle("tjr", x1 >= r.width - 4);
+    });
+  };
+  let q = 0;
+  const go = () => {
+    q || (q = requestAnimationFrame(() => ((q = 0), f())));
+  };
+  const a = document.getElementById("app");
+  a &&
+    new MutationObserver(go).observe(a, {
+      childList: !0,
+      subtree: !0,
+      attributes: !0,
+      attributeFilter: ["aria-selected"],
+    });
+  addEventListener("resize", go);
+  document.addEventListener("scroll", (e) => e.target.matches && e.target.matches(".wlsel,.rfsel") && go(), !0);
+})();
+</script>
 <style id="rmfix2">.rmpb {
   display: inline-flex;
   align-items: center;
