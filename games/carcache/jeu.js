@@ -2371,6 +2371,8 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     });
   }, 0);
   window.ccHub = ccHub;
+  /* tutoriel (games/carcache/tuto.js) : état de la partie en cours */
+  window.CCTU = () => CC;
   setInterval(async () => {
     try {
       const on = CC.on,

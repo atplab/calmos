@@ -99594,7 +99594,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1546 · gs798${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1547 · gs799${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99603,7 +99603,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1546 · gs798 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1547 · gs799 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -110919,6 +110919,8 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     });
   }, 0);
   window.ccHub = ccHub;
+  /* tutoriel (games/carcache/tuto.js) : état de la partie en cours */
+  window.CCTU = () => CC;
   setInterval(async () => {
     try {
       const on = CC.on,
@@ -153170,6 +153172,934 @@ body.calm #tuc.blk .tup.tunu {
       },
       { sel: "#cnlin", skip: () => !q("#cnlin"), t: "Bloqué ? L’<b>ampoule</b> montre le prochain bateau à bouger." },
       { t: "Dès que plus rien ne bloque, je file tout seul vers l’écluse 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Motuiles (voir shared/ui/tutoriels-jeux.js) : contre l’IA seulement (pas en ligne, pas à deux).
+   La main fait glisser les lettres d’un mot conseillé sur le plateau, le fait valider, puis l’IA joue.
+   L’IA est figée pendant les explications (pause silencieuse). Le mot est cherché avec les minuteries
+   d’origine (__pzRaw) : la recherche continue même pendant la pause. */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const RW = window.__pzRaw || {},
+    sT = RW.sT || setTimeout.bind(window);
+  const G = () =>
+    typeof SC !== "undefined" && SC.fid === "ia" && SC.scr === "game" && SC.G.ia
+      ? SC.G.ia
+      : null;
+  const moi = (g) => g.p.indexOf("me");
+  const monTour = () => {
+    const g = G();
+    return !!g && !g.e && g.t === moi(g);
+  };
+  const centre = (e) => {
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null;
+  };
+  let plan = null,
+    cle = "",
+    vise = null,
+    n0 = 0,
+    t0 = 0;
+  const NON =
+    /^(ANAL|ANALE|ANUS|CONS?|CONNES?|CULS?|MERDES?|PUTES?|PUTAINS?|BITES?|NIQUER?|ZOBS?|CHIER|CHIES?|FOUTRE|SALOPES?|SALAUDS?|BORDELS?|PISSER?|PETS?|ROTER?|SEXES?|SEXY|NUS?|NUES?|MORTS?|TUER|TUE|TUES|ARMES?)$/;
+  // mot conseillé : sans joker, au plus 5 lettres posées, des mots courants si possible
+  const choisir = (M) => {
+    let F = null;
+    try {
+      F = new Set(WFR.map((w) => w.toUpperCase()));
+    } catch (e) {}
+    let L = M.filter(
+      (m) =>
+        m.pl.every((p) => !p[2]) &&
+        m.pl.length <= 5 &&
+        m.ev.words.every((w) => !NON.test(w.w)),
+    );
+    const c = F ? L.filter((m) => m.ev.words.every((w) => F.has(w.w))) : [],
+      d = c.filter((m) => m.pl.length >= 3);
+    d.length ? (L = d) : c.length && (L = c);
+    L.length || (L = M.filter((m) => m.pl.every((p) => !p[2])));
+    const m = L[0];
+    return m
+      ? {
+          pl: m.pl.map((p) => ({ i: p[0], c: p[1] })),
+          w: m.ev.words[0].w,
+          pts: m.ev.total,
+        }
+      : { vide: 1 };
+  };
+  const chercher = () => {
+    const g = G();
+    if (!g) return;
+    const k = g.id + ":" + g.n;
+    if (k === cle) return;
+    cle = k;
+    plan = null;
+    // dictionnaire pas encore chargé : on réessaiera
+    if (typeof scrDic === "undefined" || !scrDic) return void (cle = "");
+    const it = scrAiG(g, moi(g)),
+      pas = () => {
+        if (cle !== k) return;
+        const t = performance.now();
+        let r;
+        for (; !(r = it.next()).done;)
+          if (performance.now() - t > 8) return void sT(pas, 0);
+        plan = choisir(r.value || []);
+      };
+    sT(pas, 0);
+  };
+  // prochaine lettre du mot à poser
+  const suivante = () =>
+    plan && plan.pl
+      ? plan.pl.find((p) => !SC.pend.some((e) => e.i === p.i && e.c === p.c)) ||
+        null
+      : null;
+  // une lettre posée ailleurs que prévu revient sur le chevalet
+  const ranger = () => {
+    if (!plan || !plan.pl || (typeof SCD !== "undefined" && SCD && SCD.on))
+      return;
+    const P = SC.pend.filter((e) =>
+      plan.pl.some((p) => p.i === e.i && p.c === e.c),
+    );
+    P.length !== SC.pend.length && ((SC.pend = P), (SC.sel = -1), scrDraw());
+  };
+  const tuile = (p) => {
+    const g = G(),
+      r = g.r[moi(g)],
+      pris = new Set(SC.pend.map((e) => e.k));
+    for (let k = 0; k < r.length; k++)
+      if (r[k] === p.c && !pris.has(k)) return k;
+    return -1;
+  };
+  const vierge = () => {
+    const g = G();
+    return !!g && !/[A-Za-z]/.test(g.b);
+  };
+  const pose = (n) => ({
+    sel: "#scg",
+    skip: () => !monTour() || !suivante(),
+    pre() {
+      vise = suivante();
+      this.t = n
+        ? `Puis le <b>${vise.c}</b>.`
+        : `Glisse le <b>${vise.c}</b> sur la case, comme la main. (Tu peux aussi toucher la lettre, puis la case.)`;
+    },
+    trajet: () => {
+      if (!vise) return null;
+      const a = centre(q(`#scg .sct[data-a="scr"][data-v="${tuile(vise)}"]`)),
+        b = centre(q(`#scbw .scc[data-v="${vise.i}"]`));
+      return a && b
+        ? [
+            a,
+            [
+              (a[0] + b[0]) / 2,
+              Math.min(a[1], b[1]) + Math.abs(a[1] - b[1]) / 2 - 16,
+            ],
+            b,
+          ]
+        : null;
+    },
+    until: () => {
+      ranger();
+      return (
+        !vise ||
+        !monTour() ||
+        SC.pend.some((e) => e.i === vise.i && e.c === vise.c)
+      );
+    },
+  });
+  TJ.ajouter("scrabble", {
+    pause: !0,
+    ecran: () =>
+      cur === "scrabble" &&
+      monTour() &&
+      !!q("#scg .scrk .sct") &&
+      !SC.pend.length &&
+      SC.mode !== "swap" &&
+      !SC.jk &&
+      !(typeof SCD !== "undefined" && SCD && SCD.on),
+    garde: () => cur === "scrabble" && !!G() && !!q("#scg"),
+    etapes: [
+      {
+        sel: "#scbw",
+        pre: chercher,
+        t: "Bienvenue dans <b>Motuiles</b> ! Pose des mots sur le plateau, comme au Scrabble, pour marquer des points.",
+      },
+      {
+        sel: "#scg .scrk",
+        t: "Voici tes <b>7 lettres</b>. Le petit chiffre, c’est ce que vaut chaque lettre.",
+      },
+      {
+        sel: "#scbw .scc.ctr",
+        skip: () => !vierge(),
+        t: "Le premier mot doit passer par l’<b>étoile</b>, au centre.",
+      },
+      {
+        sel: "#scg",
+        bloque: 1,
+        skip: () => !!plan,
+        pre: () => ((t0 = Date.now()), chercher()),
+        // sans dictionnaire au bout de 10 s : on explique sans faire poser de mot
+        until: () => (
+          plan || chercher(),
+          plan || (Date.now() - t0 > 1e4 && (plan = { vide: 1 })),
+          !!plan
+        ),
+        t: "Je te cherche un joli mot…",
+      },
+      pose(0),
+      pose(1),
+      pose(2),
+      pose(3),
+      pose(4),
+      {
+        sel: "#scpv",
+        skip: () => !plan || !plan.pl || !!suivante(),
+        pre() {
+          this.t = `<b>${plan.w}</b> : ${plan.pts} points ! Le mot et ses points s’affichent ici.`;
+        },
+      },
+      {
+        sel: '#scg [data-a="scOk"]',
+        skip: () => !plan || !plan.pl || !!suivante() || !monTour(),
+        geste: "toucher",
+        pre: () => (n0 = G().n),
+        until: () => !G() || G().n !== n0 || !monTour(),
+        t: "Touche <b>Valider</b> pour poser ton mot.",
+      },
+      {
+        sel: "#scg .scs",
+        skip: () => !G() || monTour(),
+        t: "Bravo ! Ton score monte. Chaque mot te rapporte aussi <b>2 🫧</b>.",
+      },
+      {
+        play: 1,
+        sel: "#scg",
+        skip: () => !G() || monTour(),
+        until: () => !G() || G().e || monTour(),
+        t: "À l’IA de jouer…",
+      },
+      {
+        sel: "#scbw",
+        t: "Les cases de couleur : <b>LD</b> et <b>LT</b> doublent ou triplent une lettre, <b>MD</b> et <b>MT</b> tout le mot.",
+      },
+      {
+        sel: "#scg .scx5",
+        skip: () => !q("#scg .scx5"),
+        t: "Pas de mot ? <b>Mélange</b> tes lettres, <b>échange</b>-les ou <b>passe</b> ton tour.",
+      },
+      {
+        sel: "#scg .scbb",
+        skip: () => !q("#scg .scbb"),
+        t: "Les <b>jumelles</b> te montrent le meilleur mot que tu pouvais jouer au coup d’avant.",
+      },
+      {
+        t: "Bats l’IA pour passer au niveau suivant. Bonne partie 🌿",
+        btn: "C’est parti",
+        end: 1,
+      },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel des Échecs (voir shared/ui/tutoriels-jeux.js) : contre l’ordinateur seulement.
+   La main fait jouer un pion (toucher, puis case allumée), puis un cavalier en glissant.
+   L’ordinateur est figé pendant les explications (pause silencieuse). */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const G = () =>
+    typeof CH !== "undefined" && CH.scr === "game" && CH.g && CH.g.k === "ai"
+      ? CH.g
+      : null;
+  const S = () => chD(G()).S;
+  const monTour = () => !!G() && !chRes(G()) && chMy(G()) && !CH.think;
+  const centre = (e) => {
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null;
+  };
+  const cas = (i) => centre(q(`#chg .chs[data-v="${i}"]`));
+  let c1 = null,
+    c2 = null,
+    n0 = 0;
+  // un pion central qui avance de deux cases (e4/d4, ou e5/d5 avec les noirs)
+  const pion = () => {
+    const s = S(),
+      L = chLegal(s),
+      P =
+        s.t > 0
+          ? [
+              [52, 36],
+              [51, 35],
+              [50, 34],
+              [53, 37],
+            ]
+          : [
+              [12, 28],
+              [11, 27],
+              [10, 26],
+              [13, 29],
+            ];
+    for (const [f, t] of P) {
+      const m = L.find((m) => m.f === f && m.t === t);
+      if (m) return m;
+    }
+    return (
+      L.find((m) => Math.abs(s.b[m.f]) === 1 && !chAtk(s.b, m.t, -s.t)) ||
+      L[0] ||
+      null
+    );
+  };
+  // un cavalier vers le centre, sur une case libre que l’adversaire n’attaque pas
+  const cavalier = () => {
+    const s = S(),
+      d = (t) => Math.abs((t & 7) - 3.5) + Math.abs((t >> 3) - 3.5),
+      L = chLegal(s).filter(
+        (m) => Math.abs(s.b[m.f]) === 2 && !s.b[m.t] && !chAtk(s.b, m.t, -s.t),
+      );
+    return L.sort((a, b) => d(a.t) - d(b.t))[0] || null;
+  };
+  TJ.ajouter("chess", {
+    pause: !0,
+    ecran: () =>
+      cur === "chess" &&
+      monTour() &&
+      !CH.pr &&
+      G().mv.length <= 1 &&
+      !!q("#chg .chb"),
+    garde: () => cur === "chess" && !!G() && !!q("#chg"),
+    etapes: [
+      {
+        sel: "#chg .chbw",
+        t: "Bienvenue aux <b>échecs</b> ! Pour gagner, mets le roi adverse <b>échec et mat</b> : il ne peut plus s’échapper.",
+      },
+      {
+        sel: "#chg .chbw ~ .chpl",
+        pre() {
+          this.t = `Tu joues les <b>${G().me > 0 ? "blancs" : "noirs"}</b>, en bas. Les blancs commencent toujours.`;
+        },
+      },
+      {
+        sel: "#chg .chbw",
+        skip: () => !monTour() || !(c1 = pion()),
+        pre: () => (n0 = G().mv.length),
+        geste: "toucher",
+        cible: () => cas(c1.f),
+        until: () => !G() || CH.sel === c1.f || G().mv.length > n0,
+        t: "Touche ce <b>pion</b> : les cases où il peut aller s’allument.",
+      },
+      {
+        sel: "#chg .chbw",
+        skip: () => !c1 || !G() || G().mv.length > n0,
+        geste: "toucher",
+        cible: () => cas(CH.sel === c1.f ? c1.t : c1.f),
+        until: () => !G() || G().mv.length > n0,
+        t: "Touche une case <b>allumée</b> : ton pion avance.",
+      },
+      {
+        play: 1,
+        sel: "#chg .chbw",
+        skip: () => monTour(),
+        pre() {
+          this.t = `Le ${chOpp(G()).n} réfléchit…`;
+        },
+        until: () => !G() || !!chRes(G()) || monTour(),
+      },
+      {
+        sel: "#chmv",
+        skip: () => !q("#chmv .chmv"),
+        t: "Les coups joués s’inscrivent ici.",
+      },
+      {
+        sel: "#chg .chbw",
+        skip: () => !monTour() || !(c2 = cavalier()),
+        pre: () => (n0 = G().mv.length),
+        trajet: () => {
+          const a = cas(c2.f),
+            b = cas(c2.t);
+          return a && b ? [a, b] : null;
+        },
+        until: () => !G() || G().mv.length > n0,
+        t: "Tu peux aussi <b>glisser</b> une pièce. Le <b>cavalier</b> saute en forme de L !",
+      },
+      {
+        sel: "#chg .cha",
+        t: "Ici : <b>retourner</b> l’échiquier, <b>reprendre</b> un coup ou abandonner.",
+      },
+      {
+        t: "Protège ton roi et prends les pièces adverses. Bonne partie 🌿",
+        btn: "C’est parti",
+        end: 1,
+      },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel des Dames (voir shared/ui/tutoriels-jeux.js) : contre l’ordinateur seulement.
+   La main fait avancer un pion (toucher le pion, puis la case marquée), puis fait faire une prise
+   si l’ordinateur en laisse une. L’ordinateur est figé pendant les explications (pause silencieuse). */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const G = () =>
+    window.DM && DM.scr === "game" && DM.g && DM.g.k === "ai" ? DM.g : null;
+  const S = () => DMT.dmReplay(G().mv).S;
+  const fini = () => !!q("#dmg .chend");
+  const monTour = () => !!G() && !fini() && S().t === G().me && !DM.think;
+  const centre = (e) => {
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null;
+  };
+  const cas = (i) => centre(q(`#dmg .chs[data-v="${i}"]`));
+  let c = null,
+    n0 = 0;
+  // coup conseillé : une prise s’il y en a (obligatoire), sinon un pion qui ne se fait pas prendre tout de suite
+  const coup = () => {
+    const s = S(),
+      L = DMT.dmGen(s),
+      fin = (m) => m.path[m.path.length - 1],
+      sur = (m) =>
+        !DMT.dmGen(DMT.dmMk(s, m)).some((x) => x.cap.includes(fin(m))),
+      mil = (m) => Math.abs((fin(m) & 7) - 3.5),
+      A = L.filter(sur).sort(
+        (a, b) => b.cap.length - a.cap.length || mil(a) - mil(b),
+      );
+    return A[0] || L[0] || null;
+  };
+  // la main : sur le pion tant qu’il n’est pas choisi, puis sur la prochaine case du trajet
+  const vise = () => cas(DM.sel === c.f ? c.path[DM.seq.length] : c.f);
+  const jouer = (t1, t2, prise) => [
+    {
+      sel: "#dmg .chbw",
+      skip: () => !monTour() || !(c = coup()) || !!c.cap.length !== prise,
+      pre: () => (n0 = G().mv.length),
+      geste: "toucher",
+      cible: () => cas(c.f),
+      until: () => !G() || DM.sel === c.f || G().mv.length > n0,
+      t: t1,
+    },
+    {
+      sel: "#dmg .chbw",
+      skip: () => !c || !G() || G().mv.length > n0 || !!c.cap.length !== prise,
+      geste: "toucher",
+      cible: vise,
+      until: () => !G() || G().mv.length > n0,
+      t: t2,
+    },
+  ];
+  TJ.ajouter("draughts", {
+    pause: !0,
+    ecran: () =>
+      cur === "draughts" && monTour() && G().mv.length <= 1 && !!q("#dmg .chb"),
+    garde: () => cur === "draughts" && !!G() && !!q("#dmg"),
+    etapes: [
+      {
+        sel: "#dmg .chbw",
+        t: "Bienvenue aux <b>dames</b> ! Pour gagner, prends toutes les pièces adverses, ou bloque-les.",
+      },
+      ...jouer(
+        "Touche ce <b>pion</b> : il avance d’une case en diagonale, vers l’avant.",
+        "Touche la case marquée pour le jouer.",
+        !1,
+      ),
+      {
+        play: 1,
+        sel: "#dmg .chbw",
+        skip: () => monTour(),
+        pre() {
+          this.t = `Le ${CHLV[Math.max(0, Math.min(2, (G().lv | 0) - 1))].n} réfléchit…`;
+        },
+        until: () => !G() || fini() || monTour(),
+      },
+      {
+        sel: "#dmg .chbw",
+        t: "Saute par-dessus un pion adverse pour le <b>prendre</b>. Attention : si tu peux prendre, tu <b>dois</b> le faire !",
+      },
+      ...jouer(
+        "Une prise ! Touche ton pion…",
+        "… puis la case juste derrière le pion adverse.",
+        !0,
+      ),
+      {
+        sel: "#dmg .chbw",
+        t: "Un pion qui arrive au bout du damier devient une <b>dame</b> : elle file sur toute la diagonale.",
+      },
+      {
+        sel: "#dmg .cha",
+        t: "Ici : <b>retourner</b> le damier, <b>reprendre</b> un coup ou abandonner.",
+      },
+      {
+        t: "Garde tes pions groupés : un pion isolé se fait vite prendre. Bonne partie 🌿",
+        btn: "C’est parti",
+        end: 1,
+      },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de HoHo (voir shared/ui/tutoriels-jeux.js) : seulement contre les bots (histoire ou partie solo),
+   jamais en ligne. La main fait jouer une carte (ou piocher si rien ne va) ; les bots sont figés pendant les
+   explications (pause silencieuse). En mode histoire, Zeni reçoit le joueur près du poêle : il parle à la 1re personne. */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const G = () =>
+    typeof UN !== "undefined" && UN.scr === "game" && UN.loc && UN.g
+      ? UN.g
+      : null;
+  const histoire = () => !!G() && G().sty !== undefined;
+  const monTour = () => {
+    const g = G();
+    return !!g && g.st === "play" && g.t === UN.me && !g.S[UN.me].b;
+  };
+  const calme = () =>
+    !(UN.dealT && Date.now() < UN.dealT) && !(UN.hit && Date.now() < UN.hit.u);
+  // partie visible d’une carte de la main (elles se chevauchent)
+  const carte = (i) => {
+    const e = q(`#unh .ucd[data-v="${i}"]`);
+    if (!e) return null;
+    const r = e.getBoundingClientRect(),
+      n = e.nextElementSibling,
+      d = n ? Math.min(r.right, n.getBoundingClientRect().left) : r.right;
+    return r.width ? [(r.left + d) / 2, r.top + r.height * 0.55] : null;
+  };
+  const centre = (e) => {
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null;
+  };
+  // carte conseillée : un chiffre plutôt qu’une carte spéciale, un joker en dernier
+  const jouable = () => {
+    const g = G(),
+      h = g.H[UN.me],
+      p = (c) => (c[0] === "k" ? 2 : /\d/.test(c[1]) ? 0 : 1);
+    let k = -1;
+    h.forEach((c, i) => {
+      if (
+        (!g.dr || i === h.length - 1) &&
+        unOk(g, c) &&
+        (k < 0 || p(c) < p(h[k]))
+      )
+        k = i;
+    });
+    return k;
+  };
+  // couleur conseillée après un joker : celle qu’on a le plus en main
+  const couleur = () => {
+    const n = { r: 0, y: 0, g: 0, b: 0 };
+    G().H[UN.me].forEach((c) => c[0] !== "k" && n[c[0]]++);
+    return UNCL.reduce((a, b) => (n[b] > n[a] ? b : a), "r");
+  };
+  let k = -1,
+    x0 = 0,
+    e0 = "";
+  const etat = () => {
+    const g = G();
+    return g
+      ? g.X.length + ":" + g.H[UN.me].length + ":" + g.t + ":" + g.dr
+      : "";
+  };
+  TJ.ajouter("hoho", {
+    pause: !0,
+    ecran: () =>
+      cur === "hoho" &&
+      monTour() &&
+      calme() &&
+      G().X.length <= 4 &&
+      UN.pk < 0 &&
+      G().H[UN.me].length >= 3 &&
+      !!q("#unh .ucd"),
+    garde: () => cur === "hoho" && !!G() && G().st === "play" && !!q("#ung"),
+    etapes: [
+      {
+        sel: "#ung .unme",
+        pre() {
+          this.t = histoire()
+            ? "Viens, installe-toi près du poêle ! À <b>HoHo</b>, le premier qui pose toutes ses cartes gagne. Je t’explique."
+            : "Bienvenue à <b>HoHo</b> ! Le premier qui pose toutes ses cartes gagne.";
+        },
+      },
+      {
+        sel: "#ung .untop",
+        t: "Pose une carte de la même <b>couleur</b> ou du même <b>chiffre</b> que celle du dessus.",
+      },
+      {
+        sel: "#ung .unme",
+        skip: () => !monTour() || (k = jouable()) < 0,
+        pre: () => (x0 = G().X.length),
+        geste: "toucher",
+        cible: () => carte(k),
+        until: () => !G() || G().X.length > x0 || UN.pk >= 0,
+        t: "Celle-ci va ! Touche-la pour la jouer.",
+      },
+      {
+        sel: "#ung .unpk .unpc",
+        skip: () => !(UN.pk >= 0),
+        geste: "toucher",
+        cible: () => centre(q(`#ung .unpc [data-v="${couleur()}"]`)),
+        until: () => UN.pk < 0,
+        t: "Un <b>joker</b> ! Choisis la couleur qui suivra : celle que tu as le plus.",
+      },
+      {
+        sel: "#ung .unk",
+        skip: () => k >= 0 || !monTour() || G().dr,
+        pre: () => (e0 = etat()),
+        geste: "toucher",
+        until: () => !G() || etat() !== e0,
+        t: "Aucune carte ne va : touche la <b>pioche</b>.",
+      },
+      {
+        sel: "#ung .unme",
+        skip: () => k >= 0 || !monTour() || !G().dr,
+        pre: () => ((x0 = G().X.length), (e0 = etat())),
+        geste: "toucher",
+        cible: () => carte(G().H[UN.me].length - 1),
+        until: () => !G() || etat() !== e0 || UN.pk >= 0,
+        t: "Elle va ! Touche-la pour la jouer.",
+      },
+      {
+        sel: "#ung .unpk .unpc",
+        skip: () => !(UN.pk >= 0),
+        geste: "toucher",
+        cible: () => centre(q(`#ung .unpc [data-v="${couleur()}"]`)),
+        until: () => UN.pk < 0,
+        t: "Choisis la couleur qui suivra.",
+      },
+      {
+        sel: "#ung .unop",
+        pre() {
+          const g = G(),
+            c = unTop(g)[1],
+            n = esc(unNmD(g, (UN.me + 1) % g.S.length)),
+            E = {
+              d: `Ton <b>+2</b> fait piocher 2 cartes à ${n}, qui passe son tour : tu rejoues !`,
+              f: `Ton <b>+4</b> fait piocher 4 cartes à ${n}, qui passe son tour : tu rejoues !`,
+              s: `Ta carte <b>passe</b> fait sauter le tour de ${n} : tu rejoues !`,
+              v: `À deux, le <b>sens inversé</b> te fait rejouer !`,
+            };
+          this.t = monTour()
+            ? E[c] || "Tu rejoues !"
+            : histoire()
+              ? "Chacun joue à son tour, et leurs cartes restent cachées. Regarde-les faire !"
+              : "Les autres jouent chacun leur tour. Leurs cartes restent cachées.";
+        },
+      },
+      {
+        play: 1,
+        sel: "#ung",
+        skip: () => monTour(),
+        until: () => !G() || G().st !== "play" || (monTour() && calme()),
+        t: "À eux de jouer…",
+      },
+      { sel: "#ung .unk", t: "Aucune carte ne va ? Touche la <b>pioche</b>." },
+      {
+        sel: "#ung .unhoho",
+        t: "Plus que <b>2 cartes</b> ? Touche <b>HoHo !</b> avant de jouer. Si tu oublies, tu pioches 2 cartes !",
+      },
+      {
+        sel: "#unh",
+        t: "Les cartes spéciales : <b>passe</b> ton tour, <b>sens inversé</b>, <b>+2</b>, et le <b>joker</b> qui change la couleur.",
+      },
+      {
+        pre() {
+          this.t = histoire()
+            ? "À toi de jouer ! Je compte sur toi 🌿"
+            : "À toi de jouer ! Bonne partie 🌿";
+        },
+        btn: "C’est parti",
+        end: 1,
+      },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel du Solitaire (voir shared/ui/tutoriels-jeux.js) : au début d’une donne (niveaux ou mode rapide).
+   La main touche une carte qui peut bouger (même conseil que l’ampoule, sans dépenser de bulle), puis la pioche.
+   #sotz = cadre invisible posé sur une zone du plateau (piles du haut, colonnes, pioche) pour la mettre en valeur. */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const G = () =>
+    typeof SL !== "undefined" && SL.g && !SL.done && q("#sob") ? SL.g : null;
+  const centre = (e) => {
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null;
+  };
+  // une carte : la main se pose sur sa partie visible (le haut, quand d’autres cartes la recouvrent)
+  const carte = (c) => {
+    const e = SL.el && SL.el[c];
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return r.width
+      ? [
+          r.left + r.width / 2,
+          r.top + Math.min(r.height / 2, Math.max(12, r.height * 0.14)),
+        ]
+      : null;
+  };
+  const zone = (k) => {
+    const b = q("#sob");
+    if (!b) return;
+    let z = q("#sotz");
+    z ||
+      ((z = document.createElement("span")), (z.id = "sotz"), b.appendChild(z));
+    const L = [
+        ...b.querySelectorAll(
+          k === "f"
+            ? ".sfnd"
+            : k === "p"
+              ? '.sslot[data-z="0"],.sslot[data-z="1"]'
+              : ".stab",
+        ),
+      ]
+        .map((e) => e.getBoundingClientRect())
+        .concat(
+          k === "p"
+            ? [...b.querySelectorAll(".scd")]
+                .filter((e) => {
+                  const l = SL.pos && SL.pos[e.dataset.c];
+                  return l && (l.l.a === "s" || l.l.a === "w");
+                })
+                .map((e) => e.getBoundingClientRect())
+            : [],
+        ),
+      o = b.getBoundingClientRect();
+    if (!L.length) return;
+    const x = Math.min(...L.map((r) => r.left)),
+      y = Math.min(...L.map((r) => r.top)),
+      w = Math.max(...L.map((r) => r.right)) - x,
+      h = k === "t" ? o.bottom - y : Math.max(...L.map((r) => r.bottom)) - y;
+    z.style.cssText = `position:absolute;pointer-events:none;border-radius:10px;left:${x - o.left}px;top:${y - o.top}px;width:${w}px;height:${h}px`;
+  };
+  const sansZone = () => {
+    const z = q("#sotz");
+    z && z.remove();
+  };
+  let h = null,
+    m0 = 0,
+    e0 = "";
+  const etat = () => {
+    const g = G();
+    return g ? g.S.length + ":" + g.W.length + ":" + g.mv : "";
+  };
+  TJ.ajouter("solitaire", {
+    pause: !0,
+    ecran: () =>
+      cur === "solitaire" &&
+      !!G() &&
+      G().mv === 0 &&
+      !SL.busy &&
+      !!q("#sob .scd"),
+    garde: () => cur === "solitaire" && !!G(),
+    etapes: [
+      {
+        sel: "#sob",
+        t: "Bienvenue au <b>Solitaire</b> ! Range toutes les cartes par couleur, de l’as au roi.",
+      },
+      {
+        sel: "#sotz",
+        pre: () => zone("f"),
+        t: "En haut, <b>4 piles</b>, une par couleur : on y monte les cartes de l’<b>as</b> au <b>roi</b>.",
+      },
+      {
+        sel: "#sotz",
+        pre: () => zone("t"),
+        t: "En bas, empile les cartes en <b>descendant</b>, en alternant <b>rouge</b> et <b>noir</b>.",
+      },
+      {
+        sel: "#sob",
+        skip: () => {
+          try {
+            h = soHintFind();
+          } catch (e) {
+            h = null;
+          }
+          return !h || h.c < 0;
+        },
+        pre: () => {
+          sansZone();
+          m0 = G().mv;
+          SL.hint = h;
+          soLay();
+        },
+        geste: "toucher",
+        cible: () => carte(h.c),
+        until: () => !G() || G().mv > m0,
+        t: "Touche cette carte : elle va <b>toute seule</b> à sa place.",
+      },
+      {
+        sel: "#sotz",
+        skip: () => !G() || !G().S.length,
+        pre: () => {
+          zone("p");
+          e0 = etat();
+        },
+        geste: "toucher",
+        cible: () => centre(q("#sob .sstk")),
+        until: () => !G() || etat() !== e0,
+        t: "Touche la <b>pioche</b> : une carte se retourne.",
+      },
+      {
+        sel: "#sotz",
+        skip: () => !G() || !G().W.length,
+        pre: () => zone("p"),
+        t: "Elle se joue comme les autres : touche-la si elle peut aller quelque part.",
+      },
+      {
+        sel: "#sog .hintb",
+        pre: sansZone,
+        t: "Bloqué ? L’<b>ampoule</b> te montre un coup (1 🫧).",
+      },
+      {
+        sel: '#sog [data-a="soUndo"]',
+        t: "<b>Annuler</b> revient en arrière, autant que tu veux.",
+      },
+      {
+        pre: sansZone,
+        t: "Toutes les donnes ont une solution. Bonne partie 🌿",
+        btn: "C’est parti",
+        end: 1,
+      },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Carcaché (voir shared/ui/tutoriels-jeux.js) : parties locales seulement (niveaux, rapide, libre),
+   jamais en salon en ligne. Au premier tour de la première manche, la main fait piocher puis, selon la carte,
+   remplacer une carte ou « défausser et retourner ». Les adversaires sont figés pendant les explications.
+   CCTU() (games/carcache/jeu.js) donne l’état CC de la partie. */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const C = () => (window.CCTU && CCTU()) || null;
+  const S = () => {
+    const c = C();
+    return c && c.S && !c.on && c.S.st === "play" ? c.S : null;
+  };
+  const monTour = () => {
+    const s = S();
+    return !!s && s.turn === C().me && s.bot[C().me] < 0;
+  };
+  const pose = () => monTour() && S().ph === "p";
+  const centre = (e) => {
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null;
+  };
+  // que faire de la carte piochée : la garder à la place de la carte qui gagne le plus, ou la défausser
+  let plan = null;
+  const choisir = () => {
+    const s = S(),
+      h = s.hands[C().me],
+      v = s.dr.v,
+      cache = h.map((c, i) => (c.u ? -1 : i)).filter((i) => i >= 0);
+    let b = { i: -1, g: -99 };
+    h.forEach((c, i) => {
+      const o = h[(i + 4) % 8],
+        g = (c.u ? c.v : 6) - v + (o.u && o.v === v ? o.v + 1 : 0);
+      g > b.g && (b = { i, g });
+    });
+    plan =
+      b.g > 0 || s.dr.f !== "d" || !cache.length
+        ? { k: "r", i: b.i }
+        : { k: "f", i: cache[0] };
+  };
+  TJ.ajouter("carcache", {
+    pause: !0,
+    ecran: () =>
+      cur === "carcache" &&
+      monTour() &&
+      S().ph === "d" &&
+      S().hole === 1 &&
+      S().hands[C().me].filter((c) => c.u).length === 2 &&
+      !q("#vzsh") &&
+      !!q(".ccme .ccg4"),
+    garde: () => cur === "carcache" && !!S() && !!q(".ccs"),
+    etapes: [
+      {
+        sel: ".ccme",
+        t: "Bienvenue à <b>Carcaché</b> ! Voici tes 8 cartes. À la fin, le <b>plus petit total</b> gagne.",
+      },
+      {
+        sel: ".ccme .ccg4",
+        t: "Deux sont déjà retournées. Les autres sont <b>cachées</b>, même pour toi !",
+      },
+      {
+        sel: ".ccmid",
+        skip: () => !monTour() || S().ph !== "d",
+        geste: "toucher",
+        cible: () => centre(q('.ccpile[data-a="ccD"]')),
+        until: () => !S() || S().ph === "p" || !monTour(),
+        t: "À ton tour : touche la <b>pioche</b>.",
+      },
+      {
+        sel: ".ccdrw",
+        skip: () => !pose(),
+        pre() {
+          choisir();
+          this.t =
+            `Tu as pioché un <b>${S().dr.v}</b>. ` +
+            (plan.k !== "r"
+              ? "C’est gros : mieux vaut ne pas le garder."
+              : S().hands[C().me][plan.i].u
+                ? `C’est moins que ton <b>${S().hands[C().me][plan.i].v}</b> : échange-les !`
+                : "C’est petit : garde-le !");
+        },
+      },
+      {
+        sel: ".ccme",
+        skip: () => !pose() || plan.k !== "r",
+        geste: "toucher",
+        cible: () => centre(q(`.ccme [data-a="ccP"][data-v="${plan.i}"]`)),
+        until: () => !pose(),
+        pre() {
+          this.t = S().hands[C().me][plan.i].u
+            ? "Touche ton <b>" +
+              S().hands[C().me][plan.i].v +
+              "</b> : il part à la défausse, ta nouvelle carte prend sa place."
+            : "Pose-le à la place d’une carte <b>cachée</b> : touche-la.";
+        },
+      },
+      {
+        sel: ".ccact",
+        skip: () => !pose() || plan.k !== "f" || C().fm,
+        geste: "toucher",
+        cible: () => centre(q(".ccgh")),
+        until: () => !pose() || !!C().fm,
+        t: "Touche <b>Défausser et retourner</b>.",
+      },
+      {
+        sel: ".ccme",
+        skip: () => !pose() || plan.k !== "f",
+        geste: "toucher",
+        cible: () => {
+          const h = S() && S().hands[C().me];
+          h && h[plan.i].u && (plan.i = h.findIndex((c) => !c.u));
+          return centre(q(`.ccme [data-a="ccP"][data-v="${plan.i}"]`));
+        },
+        until: () => !pose(),
+        t: "Puis touche une carte cachée pour la <b>retourner</b>.",
+      },
+      {
+        sel: ".ccme .ccg4",
+        t: "Astuce : deux cartes <b>pareilles</b> dans la même colonne valent <b>0</b> !",
+      },
+      {
+        play: 1,
+        sel: ".ccs",
+        skip: () => monTour(),
+        until: () => !S() || monTour(),
+        t: "À tes adversaires de jouer…",
+      },
+      {
+        sel: ".ccmid > .ccpw:last-child",
+        t: "Tu peux aussi prendre la carte de la <b>défausse</b> : tu sais déjà ce qu’elle vaut.",
+      },
+      {
+        sel: ".ccme",
+        t: "Quand quelqu’un a <b>tout retourné</b> 🔔, les autres jouent un dernier tour. Puis on compte !",
+      },
+      { t: "Bonne partie 🌿", btn: "C’est parti", end: 1 },
     ],
   });
 })();
