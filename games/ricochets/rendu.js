@@ -640,6 +640,11 @@ vec3 berge(vec3 p, vec3 rd, float t, vec4 n1, vec4 n2){
   c += hc * hb * uSunC * .18 * pow(max(dot(rd, uSun), 0.), 2.) * sh;
   vec3 rr = reflect(rd, N);
   c += uSunC * pow(max(dot(rr, uSun), 0.), mix(40., 160., mouil)) * (.08 + 1.4 * mouil) * max(g, film) * (1. - hb) * sh;
+  // au soleil, les pierres sèches gardent un léger lustre, et quelques grains (quartz, mica) scintillent
+  float rs = max(dot(rr, uSun), 0.), vs = smoothstep(.0, .08, uSun.y) * (1. - uAstre * .7);
+  c += uSunC * pow(rs, 12.) * .05 * g * (1. - hb) * sh * vs;
+  float grain = step(.965, h21(floor(p.xz * 190.))) * (1. - loin) * g * (1. - hb);
+  c += uSunC * pow(rs, 7.) * grain * 1.1 * sh * vs;
   c = mix(c, ciel(vec3(rr.x, abs(rr.y), rr.z)) * .9, film * .45 + mouil * g * .07);
   return c;
 }
