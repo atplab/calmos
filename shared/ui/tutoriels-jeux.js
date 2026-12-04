@@ -7,6 +7,7 @@
      geste : "toucher" | "maintenir" | "glisser-g" | "glisser-d" | "glisser-h" | "glisser-b" | "balayer".
      trajet : () => [[x, y], …] points de l'écran : la main suit ce chemin exact (tracer un fil, glisser sur une ligne…).
      cible : () => [x, y] = main posée sur un point de l'écran qui bouge (un ennemi, un crabe…).
+     okPos : () => [x, y] = où faire apparaître l'éclat de réussite (sinon sous le doigt ou au bout du geste).
      pause : true dans TJ.ajouter = jeu en temps réel figé pendant les explications (pause silencieuse).
      bloque : 1 = jeu bloqué même pendant une étape qui attend (until) un événement du jeu.
      Première fois : toutes les étapes (premier niveau guidé). Nouvelle mécanique : ajouter des étapes

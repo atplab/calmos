@@ -20,6 +20,7 @@ function theme(e, t) {
     "function" == typeof kbMus && kbMus(PLK && !PLPA ? "brick" === PLK : "brick" === e && !t && !a),
     "function" == typeof zgMus && zgMus(PLK && !PLPA ? "garde" === PLK : "garde" === e && !t && !a),
     "function" == typeof zcMus && zcMus(PLK && !PLPA ? "crabes" === PLK : "crabes" === e && !t && !a),
+    "function" == typeof rcMus && rcMus(PLK && !PLPA ? "ricochets" === PLK : "ricochets" === e && !t && !a),
     "function" == typeof cnlMus && cnlMus(PLK && !PLPA ? "canal" === PLK : "canal" === e && !t && !a),
     "function" == typeof nbMus && nbMus(PLK && !PLPA ? "neige" === PLK : "neige" === e && !t),
     "function" == typeof bzMus && bzMus(PLK && !PLPA ? "bulles" === PLK : "bulles" === e && !t && !a),

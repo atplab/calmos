@@ -47,6 +47,7 @@ const GSV = {
     '<circle cx="9" cy="15" r="5.2"/><circle cx="9" cy="15" r="1.8" fill="currentColor" stroke="none"/><ellipse cx="17.2" cy="7.4" rx="3.1" ry="1.8" fill="currentColor" fill-opacity=".4"/><path d="m12.4 11.6 2.5-2.4"/>',
   cuisine:
     '<path d="M4 11q0-6 8-6t8 6z"/><path d="M3.5 14h17"/><path d="M4 17h16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 8h.01M13 7.5h.01"/>',
+  ricochets: '<ellipse cx="6" cy="17.5" rx="3.6" ry="1.5"/><path d="M9.5 15.5q2.5-6 5.5 0q1.8-3.6 3.6 0q1-2 2 0"/>',
   peche:
     '<path d="M3 13c3-4 9-4 12 0-3 4-9 4-12 0z"/><path d="M15 13l4-3v6z"/><path d="M18 3v4a2 2 0 0 1-4 0"/>',
   blocs:

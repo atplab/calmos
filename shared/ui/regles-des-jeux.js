@@ -15,6 +15,19 @@
     cnlBloc: W(
       '<rect x="8" y="8" width="48" height="48" rx="6" fill="#5fb3a6"/><rect x="12" y="12" width="20" height="10" rx="5" fill="#4f6fa3"/><rect x="40" y="14" width="10" height="20" rx="5" fill="#5c9468"/><rect x="14" y="42" width="22" height="10" rx="5" fill="#c9824f"/><circle cx="28" cy="32" r="5" fill="#8a8f88"/><path d="M10 32h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4"/>',
     ),
+    // Ricochets : le lac, la pierre (galet doré) et ses rebonds
+    rcGeste: W(
+      '<rect x="6" y="34" width="52" height="24" rx="6" fill="#3f7fb0"/><path d="M34 48V14M27 21l7-7 7 7" stroke="#7ef0ff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="34" cy="53" rx="7" ry="3" fill="#d9a85a"/>',
+    ),
+    rcAngle: W(
+      '<rect x="4" y="38" width="56" height="20" rx="5" fill="#3f7fb0"/><path d="M10 35q7-11 15 3q6-7 12 0q4-5 8 0q3-3 6 0" stroke="#7ef0ff" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="9" cy="33" rx="4.5" ry="2.2" fill="#d9a85a"/>',
+    ),
+    rcVite: W(
+      '<rect x="4" y="40" width="56" height="18" rx="5" fill="#3f7fb0"/><path d="M8 21h20M12 28h16M16 35h12" stroke="#7ef0ff" stroke-width="3" stroke-linecap="round"/><ellipse cx="42" cy="28" rx="8" ry="3.6" fill="#d9a85a"/>',
+    ),
+    rcOndes: W(
+      '<ellipse cx="32" cy="34" rx="22" ry="9" fill="none" stroke="#bfeaff" stroke-width="2" opacity=".55"/><ellipse cx="32" cy="34" rx="14" ry="5.6" fill="none" stroke="#bfeaff" stroke-width="2" opacity=".75"/><ellipse cx="32" cy="34" rx="6" ry="2.4" fill="none" stroke="#fff" stroke-width="2"/>',
+    ),
     cnlIndice: W(
       '<path d="M32 12a12 12 0 0 0-7 21.6c1.4 1.2 2 2.6 2 4.4h10c0-1.8.6-3.2 2-4.4A12 12 0 0 0 32 12z" fill="#ffd86b" stroke="#a07418" stroke-width="2"/><path d="M27 44h10M28 49h8" stroke="#ffd86b" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="48" r="7" fill="#bfe6ff" stroke="#fff" stroke-width="1.5"/>',
     ),
@@ -172,6 +185,17 @@
         ["cnlIndice", "Un coup de pouce", "L’ampoule montre le prochain bateau à bouger et où le poser, pour 1 bulle."],
       ],
       t: "Pas de chrono ni de score : annule ou recommence autant que tu veux.",
+    },
+    ricochets: {
+      n: "Ricochets",
+      g: "Faire rebondir des pierres sur le lac, le plus de fois et le plus loin possible.",
+      s: [
+        ["rcGeste", "Glisse vers le lac", "Pose ton doigt sur la pierre et glisse vers l’eau d’un geste vif, puis lâche."],
+        ["rcAngle", "Reste bas et rasant", "Lâche la pierre près de l’eau : elle rebondit plus. Un geste qui monte haut la fait plonger."],
+        ["rcVite", "Plus vif, plus loin", "La vitesse du geste donne la puissance, sa direction donne le cap."],
+        ["rcOndes", "À ton rythme", "Pas de chrono : lance autant de pierres que tu veux. Ton record s’affiche quand tu le bats."],
+      ],
+      t: "Un geste bien droit fait tourner la pierre sur elle-même : elle reste stable plus longtemps. L’horloge en haut change le moment : aube, jour, soir ou nuit.",
     },
     mots: {
       g: "Retrouver tous les mots cachés de la grille.",

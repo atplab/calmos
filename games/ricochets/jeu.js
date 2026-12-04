@@ -1,0 +1,867 @@
+/* Ricochets (id « ricochets ») : des pierres qui rebondissent sur un lac, vu de face depuis la berge.
+ *
+ * Fichiers du jeu (games/ricochets/) :
+ *   rendu.js       moteur WebGL (RCRendu) : eau, ciel, décor, pierre, gouttes ; aucune librairie
+ *   jeu.js         ce fichier : état partagé, lobby, modes, physique, sauvegarde, accroches
+ *   musique.js     RCA : points d'accroche audio (vides, remplis par l'étape Musique) et rcMus(on)
+ *   tuto.js        tutoriel de Zeni (TJ.ajouter("ricochets", …))
+ *   apparence.css  interface posée sur le lac
+ * Ouverture : act.open("ricochets") → rcOuvrir(). Une seule scène de lac ; le jeu s'ouvre sur Ricochets libres.
+ *
+ * ===== Structure pour la suite =====
+ * window.RICO (état partagé et API) :
+ *   RICO.etat        { mode, repli, lancers (cette session), vol (pierre en l'air), dernier {rebonds, distance} }
+ *   RICO.ecrans      un écran par mode, RC_ECRANS[id] = { nom, court, ico, pret, lancer, cam {yaw, pitch},
+ *                  entrer(), sortir(), panneau() → HTML de la carte du centre (modes pas encore prêts) }.
+ *                  Modes : "libre" (prêt), "niveaux", "empilement", "cabane" (« Bientôt »).
+ *   RC_NIVEAUX     tableau des niveaux (vide) : { id, nom, objectif: {rebonds?, distance?, cible?}, etoiles: [..] }.
+ *   RICO.accroches   fonctions appelées par le jeu, vides par défaut ; les étapes suivantes les remplacent :
+ *                    avantLancer(l)  l = {vitesse, elev, cap, sp, tilt} ; renvoyer false pour refuser
+ *                    rebond(r)       r = {n, x, z, force, qualite}
+ *                    finLancer(f)    f = {rebonds, distance, pierre}
+ *                    changerMode(nouveau, ancien)
+ *                    image(dt)       à chaque image (caméra qui suit la pierre, cibles…)
+ *   RICO.sauve       get(nom) / set(nom, valeur) sur les clés rc: (SV ci-dessous) : records, réglages,
+ *                  inventaire, niveaux réussis (et étoiles), journal des pierres, record d'empilement.
+ *   RICO.mode(id), RICO.lancer(l), RICO.pierreEcran(), RICO.heure(h|null), RICO.qualite(q|null), RICO.perf()
+ * Audio : RCA.evenement(nom, force) avec nom = lancer | rebond | plouf | record | mode ;
+ *         RCA.ambiance(lieu, mode, meteo) ; RCA.stabilite(x) pendant le vol (x = 0..1).
+ */
+const RC_NIVEAUX = [];
+(() => {
+  "use strict";
+  const ID = "ricochets";
+  // ---------- sauvegarde (stockage habituel de Calmos, clés rc:) ----------
+  const SV = {
+    records: ["rc:rec", { r: 0, d: 0, n: 0 }],
+    reglages: ["rc:reg", { repli: 0, moment: "auto" }],
+    inventaire: ["rc:inv", {}],
+    niveaux: ["rc:niv", {}], // { idNiveau: étoiles 1..3 }
+    journal: ["rc:jrn", []], // pierres trouvées : [{ t: type, n: nombre }]
+    empilement: ["rc:emp", 0],
+  };
+  const sauve = {
+    get: (k) => {
+      const s = SV[k];
+      if (!s) return null;
+      const v = st.get(s[0], null);
+      return v == null ? JSON.parse(JSON.stringify(s[1])) : v;
+    },
+    set: (k, v) => SV[k] && st.set(SV[k][0], v),
+  };
+
+  // ---------- écrans (un par mode) ----------
+  const ICO = {
+    libre: '<ellipse cx="6" cy="17.5" rx="3.6" ry="1.5"/><path d="M9.5 15.5q2.5-6 5.5 0q1.8-3.6 3.6 0q1-2 2 0"/>',
+    niveaux: '<path d="M5 21V4M5 4h11l-2 3.5 2 3.5H5"/>',
+    empilement:
+      '<ellipse cx="12" cy="19" rx="7" ry="2.2"/><ellipse cx="12" cy="14.2" rx="5" ry="1.9"/><ellipse cx="12" cy="9.8" rx="3.4" ry="1.6"/><ellipse cx="12" cy="6.1" rx="2" ry="1.1"/>',
+    cabane: '<path d="M3 11.5l9-7 9 7M6 9.8V20h12V9.8M10 20v-5h4v5"/>',
+    auto: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    aube: '<path d="M3 18h18M6 14.5a6 6 0 0 1 12 0M12 4v3M4.6 8l2 1.6M19.4 8l-2 1.6"/>',
+    jour: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+    soir: '<path d="M3 18h18M7 14.5a5 5 0 0 1 10 0M12 11V5M9 8l3 3 3-3"/>',
+    nuit: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    regles: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5M9 8h7M9 12h5"/>',
+    repli: '<path d="M6 15l6-6 6 6"/>',
+    sac: '<path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2"/>',
+    livre: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5"/>',
+    reglage: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  };
+  const ico = (k, c) => `<svg class="${c || "rcIc"}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k] || ""}</svg>`;
+  const bientot = (k, titre, txt) =>
+    `<div class="rcCarte"><div class="rcCi">${ico(k, "rcCic")}</div><h2>${titre}</h2><p>${txt}</p><b class="rcBt">Bientôt</b><button class="rcRet" data-a="rcMode" data-v="libre">Revenir aux ricochets</button></div>`;
+  const RC_ECRANS = {
+    libre: { nom: "Ricochets libres", court: "Libres", ico: "libre", pret: 1, lancer: 1, cam: { yaw: 0, pitch: -0.105 } },
+    niveaux: {
+      nom: "Niveaux",
+      court: "Niveaux",
+      ico: "niveaux",
+      cam: { yaw: -0.2, pitch: -0.06 },
+      panneau: () => bientot("niveaux", "Niveaux", "Des défis au fil du lac, à ton rythme."),
+    },
+    empilement: {
+      nom: "Empilement",
+      court: "Empilement",
+      ico: "empilement",
+      cam: { yaw: -0.64, pitch: -0.2 },
+      panneau: () => bientot("empilement", "Empilement", "Empile des galets sur le ponton, tout doucement."),
+    },
+    cabane: {
+      nom: "Cabane",
+      court: "Cabane",
+      ico: "cabane",
+      cam: { yaw: 0.9, pitch: -0.05 },
+      panneau: () =>
+        `<div class="rcCarte"><div class="rcCi">${ico("cabane", "rcCic")}</div><h2>La cabane</h2><ul class="rcLis">${[
+          ["sac", "Inventaire"],
+          ["livre", "Journal des pierres"],
+          ["reglage", "Réglages"],
+        ]
+          .map(([k, n]) => `<li>${ico(k)}<span>${n}</span><em>Bientôt</em></li>`)
+          .join("")}</ul><button class="rcRet" data-a="rcMode" data-v="libre">Revenir aux ricochets</button></div>`,
+    },
+  };
+  const MODES = ["libre", "niveaux", "empilement", "cabane"];
+  const accroches = { avantLancer: () => !0, rebond: () => {}, finLancer: () => {}, changerMode: () => {}, image: () => {} };
+
+  // ---------- pierres ----------
+  const PIERRES = [
+    { t: "dore", n: "Galet doré", col: [0.62, 0.47, 0.27] },
+    { t: "ardoise", n: "Ardoise", col: [0.37, 0.39, 0.43] },
+    { t: "vert", n: "Galet vert", col: [0.25, 0.32, 0.26] },
+    { t: "granit", n: "Granit rose", col: [0.6, 0.44, 0.39] },
+    { t: "quartz", n: "Quartz", col: [0.8, 0.78, 0.73] },
+    { t: "basalte", n: "Basalte", col: [0.22, 0.22, 0.24] },
+  ];
+  const nouvellePierre = () => {
+    const p = PIERRES[Math.floor(Math.random() * PIERRES.length)],
+      k = 0.9 + Math.random() * 0.22;
+    return { ...p, rad: [0.066 * k, 0.021 * (0.9 + Math.random() * 0.25), 0.054 * k], graine: Math.random() * 50 };
+  };
+
+  // ---------- état ----------
+  const etat = { mode: "libre", repli: 0, lancers: 0, vol: !1, dernier: null };
+  let R = null, // moteur de rendu
+    CV = null,
+    RAF = 0,
+    ARR = [],
+    IV = 0,
+    T = 0, // temps du jeu (s)
+    TP = 0, // dernier performance.now()
+    W = 1,
+    H = 1,
+    DPR = 1,
+    Q = 0.85, // qualité (part de la résolution)
+    QF = null, // qualité forcée (tests)
+    HF = null, // heure forcée (moment choisi ou tests)
+    HV = null; // heure affichée pendant le passage doux d'un moment à l'autre
+  const cam = { yaw: 0, pitch: -0.105, fov: 1, zoom: 0, pos: [0, 1.6, 0], m: new Float32Array(9), tan: 0.55 };
+  const P = {
+    s: "main", // main | vol | glisse | coule | fini
+    pierre: nouvellePierre(),
+    p: [0, 0, 0],
+    v: [0, 0, 0],
+    tilt: 0,
+    spin: 0,
+    sp: 0,
+    phi: 0,
+    reb: 0,
+    o: [0, 0],
+    mouil: 0,
+    tf: 0, // instant de la fin
+    ta: 0, // arrivée de la nouvelle pierre en main
+    g: null, // geste en cours
+  };
+  const ONDES = new Float32Array(64);
+  let iOnde = 0;
+  const onde = (x, z, a, dt) => {
+    const i = iOnde++ % 16;
+    ONDES.set([x, z, T + (dt || 0), a], i * 4);
+  };
+  const MAXP = 700,
+    PB = new Float32Array(MAXP * 5),
+    PARTS = [];
+  let CRN = 0; // 1 pendant qu'on crée la couronne de la fin
+  const goutte = (x, y, z, vx, vy, vz, s, a, vie) => {
+    PARTS.length < MAXP && PARTS.push({ x, y, z, vx, vy, vz, s, a, vie, t: 0, c: CRN });
+  };
+  const BAT = new Float32Array(12),
+    OIS = new Float32Array(16);
+  const bateaux = [
+    { az: -0.17, v: 0.0016, d: 170, s: 3.2 },
+    { az: 0.13, v: -0.0011, d: 210, s: 2.8 },
+    { az: 0.62, v: 0.0009, d: 150, s: 3.6 },
+  ];
+  let oiseaux = [],
+    oisT = 4;
+  const calme = () => {
+    try {
+      return !!(window.CALM && CALM()) || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch (e) {
+      return !1;
+    }
+  };
+
+  // ---------- ciel selon l'heure réelle ----------
+  const K = [
+    // e (degrés) : zénith, horizon, soleil, ambiance, brume, eau profonde, fond du lac
+    [-12, [0.03, 0.05, 0.13], [0.1, 0.14, 0.25], [0.62, 0.7, 0.88], [0.13, 0.16, 0.25], [0.1, 0.13, 0.22], [0.015, 0.035, 0.07], [0.09, 0.1, 0.12]],
+    [-4, [0.1, 0.14, 0.32], [0.6, 0.4, 0.43], [0.95, 0.5, 0.35], [0.2, 0.19, 0.27], [0.45, 0.36, 0.42], [0.04, 0.08, 0.13], [0.2, 0.18, 0.18]],
+    [3, [0.25, 0.38, 0.66], [1.0, 0.68, 0.44], [1.35, 0.78, 0.42], [0.36, 0.33, 0.37], [0.86, 0.68, 0.56], [0.05, 0.13, 0.19], [0.4, 0.33, 0.25]],
+    [15, [0.14, 0.36, 0.76], [0.64, 0.76, 0.9], [1.25, 1.12, 0.95], [0.42, 0.48, 0.58], [0.66, 0.75, 0.85], [0.03, 0.14, 0.24], [0.45, 0.39, 0.3]],
+    [55, [0.1, 0.3, 0.72], [0.56, 0.72, 0.9], [1.35, 1.28, 1.15], [0.45, 0.52, 0.63], [0.62, 0.72, 0.86], [0.03, 0.15, 0.27], [0.48, 0.42, 0.32]],
+  ];
+  const lerp = (a, b, t) => a + (b - a) * t,
+    lv = (a, b, t) => a.map((x, i) => lerp(x, b[i], t)),
+    sat = (x) => Math.max(0, Math.min(1, x)),
+    lisse = (a, b, x) => {
+      const t = sat((x - a) / (b - a));
+      return t * t * (3 - 2 * t);
+    };
+  const CIEL = {};
+  let cielT = -99;
+  const MOMENTS = { auto: [null, "Heure réelle"], aube: [6.9, "Aube"], jour: [15.6, "Jour"], soir: [18.3, "Soir"], nuit: [22.6, "Nuit"] },
+    ORDRE_M = ["auto", "aube", "jour", "soir", "nuit"];
+  const heureReelle = () => {
+    const d = new Date();
+    return d.getHours() + d.getMinutes() / 60;
+  };
+  let passage = null;
+  function versHeure(h) {
+    const de = HV != null ? HV : HF != null ? HF : heureReelle(),
+      vers = h != null ? h : heureReelle();
+    passage = { de, d: (vers - de + 24) % 24, t: 0, fin: h };
+  }
+  function calculerCiel() {
+    const d = new Date(),
+      h = (HV != null ? HV : HF != null ? HF : heureReelle()) % 24,
+      e = 55 * Math.sin((Math.PI * (h - 6.5)) / 12),
+      az = ((((h - 6.5) / 12) % 2) - 0.5) * 0.55;
+    let i = 0;
+    while (i < K.length - 2 && e > K[i + 1][0]) i++;
+    const a = K[i],
+      b = K[i + 1],
+      t = sat((e - a[0]) / (b[0] - a[0]));
+    const nuit = lisse(-3, -10, e),
+      er = (Math.max(e, -6) * Math.PI) / 180;
+    let sun = [Math.sin(az) * Math.cos(er), Math.sin(er), Math.cos(az) * Math.cos(er)];
+    // la nuit, la lune éclaire le lac (en face, assez haute)
+    if (nuit > 0.5) sun = [Math.sin(0.22) * Math.cos(0.3), Math.sin(0.3), Math.cos(0.22) * Math.cos(0.3)];
+    const jour = Math.floor(d.getTime() / 864e5);
+    Object.assign(CIEL, {
+      zen: lv(a[1], b[1], t),
+      hor: lv(a[2], b[2], t),
+      sunC: lv(a[3], b[3], t).map((x) => x * (nuit > 0.5 ? 0.8 : 1) * (e < -3 && nuit <= 0.5 ? 0.35 : 1)),
+      amb: lv(a[4], b[4], t),
+      fog: lv(a[5], b[5], t),
+      deep: lv(a[6], b[6], t),
+      bot: lv(a[7], b[7], t),
+      sun,
+      nuit,
+      astre: nuit > 0.5 ? 1 : 0,
+      nuage: 0.25 + 0.4 * ((((Math.sin(jour * 12.9898) * 43758.5453) % 1) + 1) % 1),
+      expo: 1 + nuit * 0.35,
+      e,
+      lieu: e < -6 ? "nuit" : e < 4 ? (h < 12 ? "aube" : "crepuscule") : "jour",
+    });
+    cielT = T;
+  }
+
+  // ---------- caméra ----------
+  function majCam(dt) {
+    const E = RC_ECRANS[etat.mode] || RC_ECRANS.libre;
+    let ty = E.cam.yaw,
+      tp = E.cam.pitch,
+      tz = 0;
+    // en vol, la caméra accompagne un peu la pierre (et serre le cadre quand elle file au loin)
+    if (etat.mode === "libre" && (P.s === "vol" || P.s === "glisse" || P.s === "coule")) {
+      const dz = Math.max(1, P.p[2]);
+      ty += Math.atan2(P.p[0], dz) * 0.45;
+      tz = lisse(8, 45, dz);
+    }
+    const k = 1 - Math.exp(-dt * 2.2);
+    cam.yaw += (ty - cam.yaw) * k;
+    cam.pitch += (tp - cam.pitch) * k;
+    cam.zoom += (tz - cam.zoom) * (1 - Math.exp(-dt * 1.2));
+    const fov = ((W / H < 1 ? 58 : 44) - 14 * cam.zoom) * (Math.PI / 180);
+    cam.tan = Math.tan(fov / 2);
+    const cy = Math.cos(cam.yaw),
+      sy = Math.sin(cam.yaw),
+      cp = Math.cos(cam.pitch),
+      sp = Math.sin(cam.pitch);
+    const f = [sy * cp, sp, cy * cp],
+      r = [cy, 0, -sy],
+      u = [-sp * sy, cp, -sp * cy];
+    cam.m.set([...r, ...u, ...f]);
+  }
+  // point du monde → écran (px CSS)
+  function ecran(p) {
+    const m = cam.m,
+      d = [p[0] - cam.pos[0], p[1] - cam.pos[1], p[2] - cam.pos[2]];
+    const x = d[0] * m[0] + d[1] * m[1] + d[2] * m[2],
+      y = d[0] * m[3] + d[1] * m[4] + d[2] * m[5],
+      z = d[0] * m[6] + d[1] * m[7] + d[2] * m[8];
+    if (z < 0.05) return null;
+    return [W / 2 + (x / (z * cam.tan)) * (H / 2), H / 2 - (y / (z * cam.tan)) * (H / 2)];
+  }
+  const horizonY = () => H / 2 - (Math.tan(-cam.pitch) / cam.tan) * (H / 2);
+  // la pierre en main : en bas à droite du cadre, dans le repère de la caméra
+  function mainMonde(ox, oy) {
+    const m = cam.m,
+      pay = W / H > 1,
+      l = [(pay ? 0.24 : 0.13) + (ox || 0), (pay ? -0.24 : -0.4) + (oy || 0), pay ? 1.15 : 1.05];
+    return [0, 1, 2].map((i) => cam.pos[i] + m[i] * l[0] + m[3 + i] * l[1] + m[6 + i] * l[2]);
+  }
+
+  // ---------- physique ----------
+  const GR = 9.81,
+    DEG = Math.PI / 180;
+  function lancer(l) {
+    if (P.s !== "main" || etat.mode !== "libre") return !1;
+    if (accroches.avantLancer(l) === !1) return !1;
+    const p = mainMonde(),
+      ch = Math.cos(l.elev);
+    P.p = p;
+    P.v = [Math.sin(l.cap) * ch * l.vitesse, Math.sin(l.elev) * l.vitesse, Math.cos(l.cap) * ch * l.vitesse];
+    P.sp = sat(l.sp);
+    P.spin = 12 + 34 * P.sp;
+    P.tilt = l.tilt;
+    P.reb = 0;
+    P.o = [p[0], p[2]];
+    P.mouil = 0;
+    P.s = "vol";
+    P.tl = T;
+    P.g = null;
+    etat.vol = !0;
+    etat.lancers++;
+    const r = sauve.get("records");
+    r.n = (r.n || 0) + 1;
+    sauve.set("records", r);
+    try {
+      RCA.evenement("lancer", sat(l.vitesse / 22));
+    } catch (e) {}
+    aide();
+    hud(1);
+    return !0;
+  }
+  // geste → lancer : vitesse = puissance, sens = direction, hauteur du lâcher = angle (bas et rasant = idéal)
+  function geste(G) {
+    const L = G.pts,
+      fin = L[L.length - 1];
+    let i = L.length - 1;
+    while (i > 0 && fin.t - L[i - 1].t < 110) i--;
+    const a = L[Math.max(0, i - 1)],
+      dt = Math.max(16, fin.t - a.t) / 1000,
+      vx = (fin.x - a.x) / dt,
+      vy = (fin.y - a.y) / dt,
+      tot = Math.hypot(fin.x - L[0].x, fin.y - L[0].y);
+    if (fin.y - L[0].y > -22 || vy > -120) return null; // pas assez vers le lac : la pierre reste en main
+    let chemin = 0;
+    for (let k = 1; k < L.length; k++) chemin += Math.hypot(L[k].x - L[k - 1].x, L[k].y - L[k - 1].y);
+    const droit = sat(tot / Math.max(1, chemin)),
+      vn = Math.hypot(vx, vy) / H,
+      pw = sat((vn - 0.3) / 3),
+      hY = horizonY(),
+      h = (fin.y - hY) / Math.max(40, H - hY);
+    return {
+      vitesse: 6 + 16 * Math.pow(pw, 0.9),
+      elev: Math.max(-2, Math.min(38, (0.55 - h) * 46)) * DEG,
+      cap: Math.max(-0.42, Math.min(0.42, Math.atan2(vx, -vy) * 0.55)) + cam.yaw,
+      sp: pw * (0.35 + 0.65 * droit * droit),
+      tilt: (3 + (1 - droit) * 9 + (Math.random() - 0.5) * 3) * DEG,
+    };
+  }
+  const rive = (x) => 3.1 + 0.28 * Math.sin(x * 0.7) + 0.16 * Math.sin(x * 1.9 + 1) + 6.6 * Math.exp(-(((x - 10.3) / 5) ** 2));
+  function impact() {
+    if (P.p[2] < rive(P.p[0])) return (P.v = [0, 0, 0]), (P.p[1] = 0.02), finir();
+    const v = P.v,
+      vh = Math.hypot(v[0], v[2]),
+      beta = Math.atan2(-v[1], vh) / DEG,
+      alpha = P.tilt / DEG + beta,
+      q = Math.exp(-Math.pow((alpha - 20) / 12, 2)),
+      vmin = 2.2 + 2.2 * (1 - q),
+      force = sat(Math.hypot(vh * 0.25, v[1]) / 5);
+    P.mouil = 1;
+    if (beta > 34 || alpha > 42 || vh < vmin) {
+      // la pierre ne rebondit plus : elle glisse un peu si elle arrive à plat, puis coule
+      if (beta < 12 && vh > 1) return (P.s = "glisse"), (P.p[1] = 0.004), (P.v[1] = 0), (P.gt = 0);
+      return couler(force);
+    }
+    P.reb++;
+    const sp = P.sp,
+      nvh = vh * (1 - (0.1 + 0.18 * (1 - q) + 0.06 * (1 - sp))),
+      k = nvh / vh;
+    P.v = [v[0] * k, vh * (0.085 + 0.1 * q) * (0.75 + 0.25 * sp), v[2] * k];
+    P.p[1] = 0.001;
+    P.tilt = Math.max(-5, Math.min(40, P.tilt / DEG + (1 - sp) * (Math.random() * 2 - 1) * 6 + 1)) * DEG;
+    P.sp *= 0.94;
+    P.spin *= 0.95;
+    onde(P.p[0], P.p[2], 0.25 + 0.75 * force);
+    eclabousse(P.p, v, force, 0);
+    try {
+      RCA.evenement("rebond", force);
+    } catch (e) {}
+    accroches.rebond({ n: P.reb, x: P.p[0], z: P.p[2], force, qualite: q });
+  }
+  function couler(force) {
+    P.s = "coule";
+    P.v = [P.v[0] * 0.15, -0.5, P.v[2] * 0.15];
+    onde(P.p[0], P.p[2], 1.1);
+    onde(P.p[0], P.p[2], 0.45, 0.35);
+    eclabousse(P.p, P.v, Math.max(0.55, force), 1);
+    try {
+      RCA.evenement("plouf", force);
+    } catch (e) {}
+  }
+  function eclabousse(p, v, f, couronne) {
+    const vh = Math.hypot(v[0], v[2]) || 1,
+      dx = v[0] / vh,
+      dz = v[2] / vh;
+    const n = Math.round(10 + 26 * f);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2,
+        r = 0.3 + Math.random() * 1.2;
+      goutte(
+        p[0],
+        0.01,
+        p[2],
+        Math.cos(a) * r * 0.7 + dx * vh * 0.12,
+        0.8 + Math.random() * 2.2 * (0.4 + f),
+        Math.sin(a) * r * 0.7 + dz * vh * 0.12,
+        0.008 + Math.random() * 0.016,
+        0.85,
+        1.4,
+      );
+    }
+    if (!couronne) return;
+    // couronne d'eau et petit jet central, comme une vraie éclaboussure
+    CRN = 1;
+    for (let i = 0; i < 90; i++) {
+      const a = (i / 44) * Math.PI * 2 + Math.random() * 0.1,
+        r = 0.6 + Math.random() * 0.5;
+      goutte(p[0] + Math.cos(a) * 0.06, 0.01, p[2] + Math.sin(a) * 0.06, Math.cos(a) * r, 1.4 + Math.random() * 1.6, Math.sin(a) * r, 0.03 + Math.random() * 0.03, 0.55, 1);
+    }
+    for (let i = 0; i < 16; i++)
+      goutte(p[0] + (Math.random() - 0.5) * 0.03, 0.02, p[2] + (Math.random() - 0.5) * 0.03, (Math.random() - 0.5) * 0.35, 2.4 + Math.random() * 1.8, (Math.random() - 0.5) * 0.35, 0.014 + Math.random() * 0.016, 0.9, 1.6);
+    CRN = 0;
+  }
+  function physique(dt) {
+    const v = P.v,
+      p = P.p;
+    if (P.s === "vol") {
+      v[1] -= GR * dt;
+      p[0] += v[0] * dt;
+      p[1] += v[1] * dt;
+      p[2] += v[2] * dt;
+      P.phi += P.spin * dt;
+      if (p[1] <= 0.012 && v[1] < 0) impact();
+      try {
+        RCA.stabilite(P.sp);
+      } catch (e) {}
+    } else if (P.s === "glisse") {
+      const vh = Math.hypot(v[0], v[2]),
+        nv = Math.max(0, vh - 9 * dt),
+        k = vh ? nv / vh : 0;
+      v[0] *= k;
+      v[2] *= k;
+      p[0] += v[0] * dt;
+      p[2] += v[2] * dt;
+      P.phi += P.spin * dt * 0.5;
+      P.gt = (P.gt || 0) + dt;
+      if (P.gt > 0.1) (P.gt = 0), onde(p[0], p[2], 0.25);
+      if (nv < 0.7) couler(0.4);
+    } else if (P.s === "coule") {
+      p[0] += v[0] * dt;
+      p[2] += v[2] * dt;
+      p[1] += v[1] * dt;
+      v[0] *= 1 - dt * 3;
+      v[2] *= 1 - dt * 3;
+      if (p[1] < -0.2) finir();
+    }
+    if ((P.s === "vol" || P.s === "glisse") && (Math.hypot(p[0], p[2]) > 160 || T - P.tl > 40)) couler(0.3);
+  }
+  function finir() {
+    P.s = "fini";
+    P.tf = T;
+    P.fin = [P.p[0], P.p[2]];
+    etat.vol = !1;
+    const d = Math.round(Math.hypot(P.p[0] - P.o[0], P.p[2] - P.o[1])),
+      res = { rebonds: P.reb, distance: d, pierre: P.pierre.t };
+    etat.dernier = res;
+    const r = sauve.get("records"),
+      prem = (r.n || 0) <= 1,
+      nr = P.reb > (r.r || 0),
+      nd = d > (r.d || 0) && P.reb > 0;
+    nr && (r.r = P.reb);
+    nd && (r.d = d);
+    (nr || nd) && sauve.set("records", r);
+    if (!prem && (nr || nd)) {
+      toast(nr ? `Nouveau record : <b>${P.reb}</b> rebond${P.reb > 1 ? "s" : ""}` : `Nouveau record : <b>${d} m</b>`);
+      try {
+        RCA.evenement("record", 1);
+      } catch (e) {}
+    }
+    hud(1);
+    accroches.finLancer(res);
+  }
+
+  // ---------- gouttes, ambiance ----------
+  function animer(dt) {
+    for (let i = PARTS.length - 1; i >= 0; i--) {
+      const g = PARTS[i];
+      g.t += dt;
+      g.vy -= GR * dt;
+      g.x += g.vx * dt;
+      g.y += g.vy * dt;
+      g.z += g.vz * dt;
+      if (g.y < 0 || g.t > g.vie) PARTS.splice(i, 1);
+    }
+    let n = 0;
+    for (const g of PARTS) {
+      const o = n * 5,
+        d = Math.hypot(g.x - cam.pos[0], g.z - cam.pos[2]);
+      PB[o] = g.x;
+      PB[o + 1] = g.y;
+      PB[o + 2] = g.z;
+      PB[o + 3] = g.s * (1 + Math.max(0, d - 4) * (g.c ? 0.09 : 0.05));
+      PB[o + 4] = g.a * (1 - g.t / g.vie);
+      n++;
+    }
+    const fige = calme();
+    bateaux.forEach((b, i) => {
+      fige || (b.az += b.v * dt * 0.2);
+      BAT.set([b.az, b.d, b.s, 1], i * 4);
+    });
+    if (!fige) {
+      oisT -= dt;
+      if (oisT < 0 && oiseaux.length < 3) {
+        oisT = 14 + Math.random() * 26;
+        const dir = Math.random() < 0.5 ? 1 : -1,
+          az = cam.yaw - dir * 0.7,
+          el = 0.1 + Math.random() * 0.14;
+        for (let k = 0; k < 1 + Math.floor(Math.random() * 2) && oiseaux.length < 4; k++)
+          oiseaux.push({ az: az - dir * k * 0.03, el: el + k * 0.012, v: dir * (0.035 + Math.random() * 0.01), s: 0.007 + Math.random() * 0.003, ph: Math.random() * 6, t: 0 });
+      }
+      oiseaux.forEach((o) => ((o.az += o.v * dt), (o.t += dt), (o.el += Math.sin(o.t * 0.7) * 0.0004)));
+      oiseaux = oiseaux.filter((o) => o.t < 40);
+    }
+    OIS.fill(0);
+    oiseaux.slice(0, 4).forEach((o, i) => OIS.set([o.az, o.el, CIEL.nuit > 0.6 ? 0 : o.s, o.ph], i * 4));
+    return n;
+  }
+
+  // ---------- image ----------
+  const RAD = [0, 0, 0],
+    ROT = new Float32Array(9),
+    ROTI = new Float32Array(9);
+  function orienter(cap, tilt, phi) {
+    const f0 = [Math.sin(cap), 0, Math.cos(cap)],
+      r0 = [Math.cos(cap), 0, -Math.sin(cap)],
+      ct = Math.cos(tilt),
+      st_ = Math.sin(tilt),
+      f1 = [f0[0] * ct, st_, f0[2] * ct],
+      u1 = [-f0[0] * st_, ct, -f0[2] * st_],
+      cf = Math.cos(phi),
+      sf = Math.sin(phi),
+      X = [0, 1, 2].map((i) => r0[i] * cf + f1[i] * sf),
+      Z = [0, 1, 2].map((i) => f1[i] * cf - r0[i] * sf);
+    ROTI.set([...X, ...u1, ...Z]);
+    ROT.set([X[0], u1[0], Z[0], X[1], u1[1], Z[1], X[2], u1[2], Z[2]]);
+  }
+  let perf = { ms: 16.7, n: 0, t: 0, bon: 0 };
+  function image(now) {
+    RAF = 0;
+    if (!vivant()) return arreter();
+    const dt = Math.min(0.05, Math.max(0, (now - (TP || now)) / 1000));
+    TP = now;
+    T += dt;
+    if (passage) {
+      passage.t = Math.min(1, passage.t + dt / 2.4);
+      const k = passage.t * passage.t * (3 - 2 * passage.t);
+      HV = passage.de + passage.d * k;
+      if (passage.t >= 1) (HF = passage.fin), (HV = null), (passage = null);
+      calculerCiel();
+    } else if (T - cielT > 20) calculerCiel();
+    for (let k = 0; k < 4; k++) physique(dt / 4);
+    if (P.s === "fini" && T - P.tf > 1.4) (P.s = "main"), (P.pierre = nouvellePierre()), (P.ta = T), (P.mouil = 0);
+    majCam(dt);
+    accroches.image(dt);
+    const n = animer(dt);
+    // la pierre
+    const pr = P.pierre,
+      enMain = P.s === "main" && RC_ECRANS[etat.mode].lancer;
+    let on = enMain || P.s === "vol" || P.s === "glisse" || (P.s === "coule" && P.p[1] > -0.15);
+    if (enMain) {
+      const g = P.g,
+        mt = sat((T - P.ta) / 0.5),
+        ox = g ? (g.x - g.x0) * 0.0009 : 0,
+        oy = g ? -(g.y - g.y0) * 0.0009 : 0,
+        bal = calme() ? 0 : Math.sin(T * 1.3) * 0.004;
+      P.p = mainMonde(ox, oy - (1 - mt * (2 - mt)) * 0.35 + bal);
+      orienter(cam.yaw + 0.5, 0.5, 0.35 + Math.sin(T * 0.6) * 0.05);
+    } else if (on) {
+      const vh = Math.hypot(P.v[0], P.v[2]);
+      orienter(vh > 0.05 ? Math.atan2(P.v[0], P.v[2]) : 0, P.tilt, P.phi);
+    }
+    const dc = Math.hypot(P.p[0] - cam.pos[0], P.p[2] - cam.pos[2]),
+      ex = 1 + Math.max(0, dc - 4) * 0.028;
+    RAD[0] = pr.rad[0] * ex;
+    RAD[1] = pr.rad[1] * ex;
+    RAD[2] = pr.rad[2] * ex;
+    P.mouil = Math.max(0, P.mouil - (P.s === "main" ? dt * 0.2 : 0));
+    R.image({
+      t: T,
+      cam,
+      ciel: CIEL,
+      pierre: { on, pos: P.p, rot: ROT, roti: ROTI, rad: RAD, col: pr.col, mouil: P.mouil, graine: pr.graine },
+      ondes: ONDES,
+      bateaux: BAT,
+      oiseaux: OIS,
+      fen: CIEL.nuit > 0.3 || CIEL.e < 2 ? 1 : 0,
+      parts: { buf: PB, n },
+    });
+    if (P.s === "vol" || P.s === "glisse") hud(0);
+    qualite(dt);
+    RAF = requestAnimationFrame(image);
+  }
+  // qualité adaptative : baisse la résolution si la fluidité chute, remonte quand tout va bien
+  function qualite(dt) {
+    if (!dt) return;
+    perf.ms = perf.ms * 0.9 + dt * 1000 * 0.1;
+    perf.t += dt;
+    if (perf.t < 1.2) return;
+    perf.t = 0;
+    if (QF != null) return;
+    const fps = 1000 / perf.ms;
+    if (fps < 52 && Q > 0.4) (Q = Math.max(0.4, Q * 0.86)), (perf.bon = 0), taille();
+    else if (fps > 58 && Q < 1 && ++perf.bon >= 3) (Q = Math.min(1, Q * 1.07)), (perf.bon = 0), taille();
+  }
+  function taille() {
+    if (!CV || !R) return;
+    W = innerWidth;
+    H = innerHeight;
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    const q = QF != null ? QF : Q;
+    CV.style.width = W + "px";
+    CV.style.height = H + "px";
+    R.taille(W * DPR * q, H * DPR * q);
+  }
+
+  // ---------- interface ----------
+  const $id = (i) => document.getElementById(i);
+  const vivant = () => !!(CV && CV.isConnected);
+  let hudT = 0;
+  function hud(force) {
+    const h = $id("rcHud");
+    if (!h) return;
+    const d = Math.round(Math.hypot(P.p[0] - P.o[0], P.p[2] - P.o[1]));
+    h.innerHTML = `<span><b>${P.reb}</b> rebond${P.reb > 1 ? "s" : ""}</span><span><b>${P.s === "main" ? 0 : d}</b> m</span>`;
+    if (force) {
+      h.classList.add("on");
+      clearTimeout(hudT);
+      hudT = setTimeout(() => P.s === "main" && h.classList.remove("on"), 4200);
+    }
+  }
+  let toastT = 0;
+  function toast(html) {
+    const t = $id("rcRec");
+    if (!t) return;
+    t.innerHTML = html;
+    t.classList.remove("on");
+    void t.offsetWidth;
+    t.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove("on"), 2800);
+  }
+  function aide() {
+    const a = $id("rcAide");
+    if (!a) return;
+    const r = sauve.get("records");
+    a.classList.toggle("on", etat.mode === "libre" && P.s === "main" && (r.n || 0) < 3 && !etat.lancers && !(window.TU && TU.busy()));
+  }
+  function repli(v) {
+    etat.repli = v ? 1 : 0;
+    document.body.classList.toggle("rcRepli", !!v);
+    const r = sauve.get("reglages");
+    r.repli = etat.repli;
+    sauve.set("reglages", r);
+  }
+  // bouton du moment de la journée : heure réelle, aube, jour, soir, nuit
+  function moment(m) {
+    const b = $id("rcMo");
+    b && ((b.innerHTML = ico(m)), b.setAttribute("aria-label", "Moment de la journée : " + MOMENTS[m][1]));
+  }
+  function changerMode(m) {
+    if (!RC_ECRANS[m]) return;
+    const a = etat.mode;
+    if (a === m) return;
+    const E0 = RC_ECRANS[a];
+    E0 && E0.sortir && E0.sortir();
+    etat.mode = m;
+    const E = RC_ECRANS[m];
+    E.entrer && E.entrer();
+    document.querySelectorAll("#rcModes button").forEach((b) => b.setAttribute("aria-selected", b.dataset.v === m));
+    const p = $id("rcPan");
+    if (p) {
+      p.innerHTML = E.panneau ? E.panneau() : "";
+      p.classList.toggle("on", !!E.panneau);
+    }
+    if (P.s === "main") P.g = null;
+    E.lancer || ($id("rcHud") || { classList: { remove() {} } }).classList.remove("on");
+    aide();
+    try {
+      RCA.evenement("mode", 0);
+      RCA.ambiance("lac", m, { moment: CIEL.lieu, nuage: CIEL.nuage });
+    } catch (e) {}
+    accroches.changerMode(m, a);
+  }
+  function rendre() {
+    const onglets = MODES.map((m) => {
+      const E = RC_ECRANS[m];
+      return `<button role="tab" data-a="rcMode" data-v="${m}" aria-selected="${m === etat.mode}" aria-label="${esc(E.nom)}${E.pret ? "" : " (bientôt)"}"${E.pret ? "" : ' class="rcSoon"'}>${ico(E.ico)}${esc(E.court)}</button>`;
+    }).join("");
+    app.innerHTML = `<div class="rcL" id="rcL">
+<canvas id="rcCv" aria-label="Le lac, vu depuis la berge"></canvas>
+<div class="rcHaut" id="rcHaut">
+<div class="top stk rcTop"><button class="back" data-a="back" data-v="home">‹ Accueil</button><span class="tl rcTi"><b>Ricochets</b><small>Le lac de Zeni</small></span><div class="tr"><button class="rcRg" id="rcMo" data-a="rcMoment" aria-label="Moment de la journée">${ico("auto")}</button><button class="rcRg" data-a="rcRu" aria-label="Règles">${ico("regles")}</button></div></div>
+<div class="rcModes" id="rcModes" role="tablist" aria-label="Modes de jeu">${onglets}</div>
+<button class="rcFl" data-a="rcReplie" aria-label="Replier le menu">${ico("repli")}</button>
+</div>
+<button class="rcBord" id="rcBord" data-a="rcDeplie" aria-label="Afficher le menu"><i></i></button>
+<div class="rcHud" id="rcHud" aria-live="polite"></div>
+<div class="rcRec" id="rcRec" aria-live="polite"></div>
+<div class="rcPan" id="rcPan"></div>
+<div class="rcAide" id="rcAide">Glisse vers le lac pour lancer</div>
+<div class="rcErr" id="rcErr" hidden></div>
+</div>`;
+  }
+
+  // ---------- entrées ----------
+  function brancher() {
+    ARR.push(
+      Input.sur(
+        ["toucher", "glisser", "lacher"],
+        (a, info) => {
+          if (!vivant()) return arreter();
+          if (a === "toucher") {
+            if (P.s !== "main" || !RC_ECRANS[etat.mode].lancer || info.y < horizonY() - 40) return;
+            P.g = { x0: info.x, y0: info.y, x: info.x, y: info.y, pts: [{ x: info.x, y: info.y, t: performance.now() }] };
+            return;
+          }
+          const g = P.g;
+          if (!g) return;
+          if (a === "glisser") {
+            g.x = info.x;
+            g.y = info.y;
+            g.pts.push({ x: info.x, y: info.y, t: performance.now() });
+            g.pts.length > 60 && g.pts.shift();
+            return;
+          }
+          // lâcher
+          if (info.x != null) g.pts.push({ x: info.x, y: info.y, t: performance.now() });
+          const l = geste(g);
+          P.g = null;
+          l && lancer(l);
+        },
+        { cible: CV, annulation: !0 },
+      ),
+      Input.sur(
+        ["sauter"],
+        () => {
+          if (!vivant()) return arreter();
+          P.s === "main" &&
+            lancer({ vitesse: 13 + Math.random() * 4, elev: (2 + Math.random() * 4) * DEG, cap: (Math.random() - 0.5) * 0.2, sp: 0.75, tilt: 4 * DEG });
+        },
+        { sources: ["clavier"] },
+      ),
+    );
+    const h = $id("rcHaut");
+    h &&
+      ARR.push(
+        Input.sur(["balayer"], (a, info) => info.direction === "haut" && repli(1), { cible: h }),
+      );
+  }
+  function arreter() {
+    cancelAnimationFrame(RAF);
+    RAF = 0;
+    ARR.forEach((f) => f());
+    ARR = [];
+    clearInterval(IV);
+    IV = 0;
+    document.body.classList.remove("rcOn", "rcRepli");
+    R && R.detruire && R.detruire();
+    R = CV = null;
+    PARTS.length = 0;
+    etat.vol = !1;
+  }
+
+  function rcOuvrir() {
+    arreter();
+    cur = ID;
+    nv("games");
+    theme(ID);
+    const nav = $id("nav");
+    nav && (nav.hidden = !0);
+    etat.mode = "libre";
+    etat.lancers = 0;
+    rendre();
+    document.body.classList.add("rcOn");
+    CV = $id("rcCv");
+    try {
+      R = RCRendu.creer(CV);
+    } catch (e) {
+      R = { ok: !1, erreur: String(e) };
+    }
+    if (!R.ok) {
+      const er = $id("rcErr");
+      er && ((er.hidden = !1), (er.textContent = "Ton appareil n’arrive pas à afficher le lac en 3D."));
+      return;
+    }
+    CV.addEventListener("webglcontextlost", (e) => e.preventDefault());
+    CV.addEventListener("webglcontextrestored", () => vivant() && rcOuvrir());
+    const rg = sauve.get("reglages"),
+      mo = MOMENTS[rg.moment] ? rg.moment : "auto";
+    repli(rg.repli);
+    HF = MOMENTS[mo][0];
+    HV = null;
+    passage = null;
+    moment(mo);
+    Object.assign(P, { s: "main", pierre: nouvellePierre(), ta: T, g: null, reb: 0, mouil: 0 });
+    calculerCiel();
+    cam.yaw = RC_ECRANS.libre.cam.yaw;
+    cam.pitch = RC_ECRANS.libre.cam.pitch;
+    cam.zoom = 0;
+    taille();
+    majCam(0);
+    brancher();
+    const rs = () => (vivant() ? taille() : arreter());
+    addEventListener("resize", rs);
+    ARR.push(() => removeEventListener("resize", rs));
+    IV = setInterval(() => (vivant() ? aide() : arreter()), 1000);
+    aide();
+    try {
+      RCA.ambiance("lac", etat.mode, { moment: CIEL.lieu, nuage: CIEL.nuage });
+    } catch (e) {}
+    TP = 0;
+    RAF = requestAnimationFrame(image);
+    window.scrollTo(0, 0);
+  }
+
+  Object.assign(act, {
+    rcMode: (v) => changerMode(String(v)),
+    rcReplie: () => repli(1),
+    rcDeplie: () => repli(0),
+    rcRu: () => {},
+    rcMoment: () => {
+      const r = sauve.get("reglages"),
+        m = ORDRE_M[(ORDRE_M.indexOf(r.moment || "auto") + 1) % ORDRE_M.length];
+      r.moment = m;
+      sauve.set("reglages", r);
+      versHeure(MOMENTS[m][0]);
+      moment(m);
+      toast(MOMENTS[m][1]);
+    },
+  });
+
+  window.rcOuvrir = rcOuvrir;
+  window.RICO = {
+    etat,
+    ecrans: RC_ECRANS,
+    niveaux: RC_NIVEAUX,
+    accroches,
+    sauve,
+    pierres: PIERRES,
+    mode: changerMode,
+    lancer: (l) => lancer(l),
+    geste: (g) => geste(g),
+    pierreEcran: () => (P.s === "main" ? ecran(P.p) : null),
+    horizon: horizonY,
+    phase: () => P.s,
+    rebonds: () => P.reb,
+    heure: (h) => ((HF = h == null ? null : +h), (HV = null), (passage = null), calculerCiel()),
+    finEcran: () => (P.fin ? ecran([P.fin[0], 0, P.fin[1]]) : null),
+    qualite: (q) => ((QF = q == null ? null : +q), taille()),
+    perf: () => ({ fps: Math.round(1000 / perf.ms), q: QF != null ? QF : Q, px: CV ? [CV.width, CV.height] : null }),
+  };
+})();

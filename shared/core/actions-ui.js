@@ -37,6 +37,8 @@ const act = {
                                   ? nbHub()
                                   : "canal" === e
                                     ? cnlLobby()
+                                    : "ricochets" === e && "function" == typeof rcOuvrir
+                                      ? rcOuvrir()
                                     : "peche" === e
                                       ? pePlay()
                                       : "colorie" === e

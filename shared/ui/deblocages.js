@@ -6,6 +6,7 @@ const GAV = {
   demenage: [2026, 11, 12],
   planetes: [2026, 10, 1],
   neige: [2026, 11, 1],
+  ricochets: [2026, 11, 3],
 };
 const gOpenAt = (e) => {
   const t = GAV[e];

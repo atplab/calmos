@@ -37,6 +37,8 @@ const GLG = {
     '<rect class="lw" x="5" y="8" width="17" height="10" rx="3"/><rect class="lgd" x="23.5" y="8" width="17" height="10" rx="3"/><rect class="lw" x="42" y="8" width="17" height="10" rx="3"/><rect class="lw5" x="14" y="20" width="17" height="10" rx="3"/><rect class="lw5" x="33" y="20" width="17" height="10" rx="3"/><circle class="lgd" cx="40" cy="42" r="5"/><rect class="lw" x="18" y="53" width="30" height="7" rx="3.5"/>',
   "planetes":
     '<ellipse cx="32" cy="20" rx="20" ry="5" fill="none" stroke="#ffd86b" stroke-width="3" transform="rotate(-14 32 20)" opacity=".9"/><circle class="lw" cx="32" cy="19" r="10"/><circle class="lw" cx="17" cy="44" r="10"/><path class="lgs" d="M17 34q1-5 5-6" fill="none" stroke-width="2.5" stroke-linecap="round"/><circle class="lgd" cx="46" cy="44" r="10"/><circle class="lw5" cx="46" cy="45" r="4"/>',
+  "ricochets":
+    '<ellipse class="lw" cx="16" cy="44" rx="12" ry="4"/><ellipse class="lw5" cx="36" cy="36" rx="8" ry="3"/><ellipse class="lgd" cx="50" cy="24" rx="8" ry="4.5"/>',
   "peche":
     '<path class="lw" d="M8 32c8-12 24-14 34-4l12-8v24l-12-8c-10 10-26 8-34-4z"/><circle class="ld" cx="18" cy="29" r="2.8"/><path class="lgd" d="M26 24c4 5 4 11 0 16" fill="none" stroke="#ffd86b" stroke-width="3" stroke-linecap="round"/><path class="lsw" d="M50 4v8" stroke-width="3"/>',
   "scrabble":

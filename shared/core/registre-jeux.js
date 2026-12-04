@@ -343,6 +343,16 @@ const SP = [
     s: "Les jeux de bateaux de Zeni : Bouchons au ponton, Bataille navale et d’autres à venir.",
     sp: "",
   },
+  {
+    id: "ricochets",
+    n: "Ricochets",
+    ic: "〰",
+    a: "#8fc6e8",
+    b: "#2c5d86",
+    t: "Le lac de Zeni",
+    s: "Au bord du lac, fais rebondir des pierres sur l’eau. Glisse vers le lac pour lancer : un geste vif, bas et rasant donne le plus de rebonds.",
+    sp: "",
+  },
 ];
 const ORD = [
   "mots",
@@ -380,7 +390,7 @@ const DL = [
 ];
 const GCAT = [
   ["mots", "Mots", ["mots", "croises", "caches", "phrase", "ana", "quiz", "wordle"]],
-  ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "peche", "planetes"]],
+  ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "peche", "planetes", "ricochets"]],
   ["refl", "Réflexion", ["sudoku", "memo", "flow", "nono", "maze", "g2048", "blocs"]],
   ["cart", "Cartes et plateau", ["cartes", "solitaire", "scrabble", "chess", "hoho", "carcache"]],
   ["arca", "Arcade", ["galac", "neige", "tetris", "brick", "airhockey", "billard", "cuisine"]],
@@ -420,6 +430,7 @@ const GUNL = [
   "galac",
   "carcache",
   "canal",
+  "ricochets",
 ];
 const GSTEP = {
   demenage: 80,

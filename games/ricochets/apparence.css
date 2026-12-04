@@ -1,0 +1,431 @@
+/* Ricochets : interface posée sur le lac (le lac lui-même est un canvas WebGL en plein écran, #rcCv). */
+body.rcOn #app {
+  overflow: visible;
+}
+body.rcOn {
+  overscroll-behavior: none;
+}
+.rcL {
+  position: relative;
+  height: 100dvh;
+  color: #fdf6e4;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#rcCv {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 0;
+  display: block;
+  touch-action: none;
+  background: #6f8ca6;
+}
+/* haut : barre de l'app + sélecteur de modes ; se replie vers le haut */
+.rcHaut {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  transition:
+    transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.35s;
+}
+body.rcRepli .rcHaut {
+  transform: translateY(-115%);
+  opacity: 0;
+  pointer-events: none;
+}
+.rcHaut > .rcTop {
+  width: min(560px, 100%);
+  box-sizing: border-box;
+}
+.rcTi {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  line-height: 1.15;
+}
+.rcTi b {
+  display: block;
+  font:
+    700 1rem/1.15 Fraunces,
+    Georgia,
+    serif;
+  white-space: nowrap;
+  color: #fdf6e4;
+  text-shadow: 0 1px 8px rgba(4, 22, 36, 0.6);
+}
+.rcTi small {
+  display: block;
+  font-size: 11.5px;
+  opacity: 0.85;
+  white-space: nowrap;
+  color: #fdf6e4;
+  text-shadow: 0 1px 8px rgba(4, 22, 36, 0.6);
+}
+body.rcOn .top .tr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+/* couleurs du lac : bleu profond, liseré sable, texte crème (comme le ponton de Bouchons au ponton) */
+body.rcOn:not(#zz) .rcTop .back,
+body.rcOn:not(#zz) .rcTop .rcRg {
+  background: linear-gradient(180deg, #1b5874, #0b2f45) !important;
+  border: 2px solid rgba(250, 232, 180, 0.5) !important;
+  color: #fdf6e4 !important;
+  box-shadow: 0 4px 16px rgba(4, 22, 36, 0.38) !important;
+}
+.rcTop .rcRg {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.rcTop .rcRg .rcIc {
+  width: 20px;
+  height: 20px;
+}
+.rcIc,
+.rcCic {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rcModes {
+  display: flex;
+  gap: 4px;
+  max-width: calc(100% - 16px);
+  margin: 8px auto 0;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1b5874, #0b2f45);
+  border: 2px solid rgba(250, 232, 180, 0.5);
+  box-shadow: 0 6px 16px rgba(4, 22, 36, 0.35);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.rcModes::-webkit-scrollbar {
+  display: none;
+}
+.rcModes button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 9px;
+  min-height: 40px;
+  background: transparent;
+  color: #fdf6e4;
+  font:
+    700 13px Inter,
+    system-ui,
+    sans-serif;
+  opacity: 0.78;
+  cursor: pointer;
+}
+.rcModes button.rcSoon {
+  opacity: 0.6;
+}
+.rcModes button[aria-selected="true"] {
+  opacity: 1;
+  color: #3d2a04;
+  background: linear-gradient(180deg, #f8e6a8, #e9c468);
+  box-shadow: 0 3px 10px rgba(4, 22, 36, 0.3);
+}
+.rcModes .rcIc {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.rcFl {
+  margin-top: 4px;
+  width: 44px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 12px 12px;
+  background: rgba(11, 47, 69, 0.55);
+  color: #fdf6e4;
+  cursor: pointer;
+}
+.rcFl .rcIc {
+  width: 18px;
+  height: 18px;
+}
+/* bord du haut : une touche déplie le menu */
+.rcBord {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 6;
+  height: calc(26px + env(safe-area-inset-top, 0px));
+  display: none;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(180deg, rgba(4, 22, 36, 0.28), rgba(4, 22, 36, 0));
+  cursor: pointer;
+}
+.rcBord i {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  width: 42px;
+  height: 5px;
+  translate: -50% 0;
+  border-radius: 9px;
+  background: rgba(253, 246, 228, 0.7);
+}
+body.rcRepli .rcBord {
+  display: block;
+}
+/* rebonds et distance : discrets, en haut */
+.rcHud {
+  position: fixed;
+  left: 50%;
+  top: calc(152px + env(safe-area-inset-top, 0px));
+  translate: -50% 0;
+  z-index: 4;
+  display: flex;
+  gap: 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(8, 30, 46, 0.42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font: 600 14px Inter, system-ui, sans-serif;
+  color: #fdf6e4;
+  opacity: 0;
+  transition:
+    opacity 0.5s,
+    top 0.45s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.rcHud b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.rcHud.on {
+  opacity: 1;
+}
+body.rcRepli .rcHud {
+  top: calc(30px + env(safe-area-inset-top, 0px));
+}
+.rcRec {
+  position: fixed;
+  left: 50%;
+  top: 30%;
+  translate: -50% 0;
+  z-index: 4;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(248, 230, 168, 0.95), rgba(233, 196, 104, 0.95));
+  color: #3d2a04;
+  font: 600 15px Inter, system-ui, sans-serif;
+  box-shadow: 0 8px 24px rgba(4, 22, 36, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.rcRec.on {
+  animation: rcRec 2.8s ease forwards;
+}
+@keyframes rcRec {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+/* carte du centre (modes « Bientôt », cabane) */
+.rcPan {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 140px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+.rcPan.on {
+  display: flex;
+}
+.rcCarte {
+  pointer-events: auto;
+  width: min(340px, 100%);
+  box-sizing: border-box;
+  padding: 18px 18px 16px;
+  border-radius: 24px;
+  text-align: center;
+  background: rgba(8, 32, 48, 0.62);
+  border: 1px solid rgba(250, 232, 180, 0.35);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 40px rgba(4, 22, 36, 0.4);
+  animation: rcCa 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@keyframes rcCa {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.rcCi {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f8e6a8, #e9c468);
+  color: #3d2a04;
+}
+.rcCic {
+  width: 28px;
+  height: 28px;
+}
+.rcCarte h2 {
+  margin: 4px 0 4px;
+  font:
+    700 1.3rem/1.2 Fraunces,
+    Georgia,
+    serif;
+}
+.rcCarte p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.4;
+  opacity: 0.92;
+}
+.rcBt {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(253, 246, 228, 0.16);
+  border: 1px solid rgba(250, 232, 180, 0.45);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.rcLis {
+  list-style: none;
+  margin: 6px 0 4px;
+  padding: 0;
+  text-align: left;
+}
+.rcLis li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(253, 246, 228, 0.08);
+  font-size: 15px;
+}
+.rcLis li + li {
+  margin-top: 6px;
+}
+.rcLis .rcIc {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.rcLis span {
+  flex: 1;
+}
+.rcLis em {
+  font-style: normal;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.rcRet {
+  display: block;
+  margin: 14px auto 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 232, 180, 0.5);
+  background: rgba(11, 47, 69, 0.7);
+  color: #fdf6e4;
+  font: 700 14px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+/* aide discrète des premiers lancers */
+.rcAide {
+  position: fixed;
+  left: 50%;
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  translate: -50% 0;
+  z-index: 2;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(8, 30, 46, 0.4);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font: 600 14px Inter, system-ui, sans-serif;
+  color: #fdf6e4;
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.rcAide.on {
+  opacity: 1;
+}
+.rcErr {
+  position: fixed;
+  left: 50%;
+  top: 45%;
+  translate: -50% -50%;
+  z-index: 3;
+  width: min(320px, 86vw);
+  padding: 16px;
+  border-radius: 18px;
+  text-align: center;
+  background: rgba(8, 30, 46, 0.7);
+}
+body.calm .rcCarte {
+  animation: none;
+}
+/* la barre du haut est posée dans .rcHaut (fixe) : pas de marges négatives des autres écrans */
+body:not(#zz) .rcHaut > .top.stk {
+  margin: 8px 0 0 !important;
+}
+/* petits écrans : les onglets sans icônes, pour qu'ils tiennent sur une ligne */
+@media (max-width: 400px) {
+  .rcModes .rcIc {
+    display: none;
+  }
+}

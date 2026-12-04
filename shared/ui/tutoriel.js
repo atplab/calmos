@@ -286,8 +286,10 @@
     if (!S || !S.o) return;
     try {
       const t = sel || qv(S.s.hole || S.s.sel),
-        /* sous le doigt du joueur s'il a touché l'écran pendant l'étape, sinon au bout du geste montré */
+        /* là où l'étape le demande (okPos), sinon sous le doigt du joueur s'il a touché l'écran pendant l'étape,
+           sinon au bout du geste montré */
         z =
+          (S.s.okPos && S.s.okPos()) ||
           (S.dg && S.dg.t >= S.t0 && [S.dg.x, S.dg.y]) ||
           (S.s.trajet && S.tp && S.tp[S.tp.length - 1]) ||
           (H && H.style.display !== "none" && H.style.left && [parseFloat(H.style.left), parseFloat(H.style.top)]);

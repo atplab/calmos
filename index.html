@@ -32517,6 +32517,8 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 </style><script>window.GIL = {
+  "ricochets":
+    '<defs><linearGradient id="rca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6d8f4"/><stop offset="1" stop-color="#3f7fb0"/></linearGradient><linearGradient id="rcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eccb86"/><stop offset="1" stop-color="#a8743a"/></linearGradient></defs><ellipse cx="32" cy="58" rx="19" ry="3.6" fill="#000" opacity=".22"/><rect x="4" y="10" width="56" height="44" rx="12" fill="url(#rca)"/><ellipse cx="16" cy="43" rx="9" ry="3" fill="none" stroke="#fff" stroke-width="2" opacity=".75"/><ellipse cx="33" cy="36.5" rx="6.5" ry="2.2" fill="none" stroke="#fff" stroke-width="1.8" opacity=".62"/><ellipse cx="45" cy="31.5" rx="4.5" ry="1.6" fill="none" stroke="#fff" stroke-width="1.6" opacity=".5"/><path d="M16 41q8-12 17-5q6-8 12-5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 3" stroke-linecap="round" opacity=".8"/><ellipse cx="52" cy="24" rx="6.5" ry="3.6" fill="url(#rcb)" transform="rotate(-14 52 24)"/><ellipse cx="51" cy="22.6" rx="3.4" ry="1.1" fill="#fff" opacity=".45" transform="rotate(-14 51 22.6)"/>',
   "billard":
     '<defs><radialGradient id="b8a" cx="0.35" cy="0.3" r=".75"><stop offset="0" stop-color="#5a5a66"/><stop offset="1" stop-color="#0b0b10"/></radialGradient></defs><ellipse cx="32" cy="58" rx="19" ry="3.6" fill="#000" opacity=".22"/><circle cx="32" cy="31" r="24" fill="url(#b8a)"/><circle cx="29" cy="27" r="11" fill="#fff"/><text x="29" y="32.5" font-size="15" fill="#111" font-family="Nunito Sans,Arial,sans-serif" font-weight="900" text-anchor="middle">8</text><ellipse cx="22" cy="16" rx="9" ry="4.5" fill="#fff" opacity="0.35" transform="rotate(-20 22 16)"/>',
   "mots":
@@ -33713,6 +33715,8 @@ const act = {
                                   ? nbHub()
                                   : "canal" === e
                                     ? cnlLobby()
+                                    : "ricochets" === e && "function" == typeof rcOuvrir
+                                      ? rcOuvrir()
                                     : "peche" === e
                                       ? pePlay()
                                       : "colorie" === e
@@ -38191,6 +38195,16 @@ const SP = [
     s: "Les jeux de bateaux de Zeni : Bouchons au ponton, Bataille navale et d’autres à venir.",
     sp: "",
   },
+  {
+    id: "ricochets",
+    n: "Ricochets",
+    ic: "〰",
+    a: "#8fc6e8",
+    b: "#2c5d86",
+    t: "Le lac de Zeni",
+    s: "Au bord du lac, fais rebondir des pierres sur l’eau. Glisse vers le lac pour lancer : un geste vif, bas et rasant donne le plus de rebonds.",
+    sp: "",
+  },
 ];
 const ORD = [
   "mots",
@@ -38228,7 +38242,7 @@ const DL = [
 ];
 const GCAT = [
   ["mots", "Mots", ["mots", "croises", "caches", "phrase", "ana", "quiz", "wordle"]],
-  ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "peche", "planetes"]],
+  ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "peche", "planetes", "ricochets"]],
   ["refl", "Réflexion", ["sudoku", "memo", "flow", "nono", "maze", "g2048", "blocs"]],
   ["cart", "Cartes et plateau", ["cartes", "solitaire", "scrabble", "chess", "hoho", "carcache"]],
   ["arca", "Arcade", ["galac", "neige", "tetris", "brick", "airhockey", "billard", "cuisine"]],
@@ -38268,6 +38282,7 @@ const GUNL = [
   "galac",
   "carcache",
   "canal",
+  "ricochets",
 ];
 const GSTEP = {
   demenage: 80,
@@ -38343,6 +38358,7 @@ const GSV = {
     '<circle cx="9" cy="15" r="5.2"/><circle cx="9" cy="15" r="1.8" fill="currentColor" stroke="none"/><ellipse cx="17.2" cy="7.4" rx="3.1" ry="1.8" fill="currentColor" fill-opacity=".4"/><path d="m12.4 11.6 2.5-2.4"/>',
   cuisine:
     '<path d="M4 11q0-6 8-6t8 6z"/><path d="M3.5 14h17"/><path d="M4 17h16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 8h.01M13 7.5h.01"/>',
+  ricochets: '<ellipse cx="6" cy="17.5" rx="3.6" ry="1.5"/><path d="M9.5 15.5q2.5-6 5.5 0q1.8-3.6 3.6 0q1-2 2 0"/>',
   peche:
     '<path d="M3 13c3-4 9-4 12 0-3 4-9 4-12 0z"/><path d="M15 13l4-3v6z"/><path d="M18 3v4a2 2 0 0 1-4 0"/>',
   blocs:
@@ -39837,6 +39853,8 @@ const GLG = {
     '<rect class="lw" x="5" y="8" width="17" height="10" rx="3"/><rect class="lgd" x="23.5" y="8" width="17" height="10" rx="3"/><rect class="lw" x="42" y="8" width="17" height="10" rx="3"/><rect class="lw5" x="14" y="20" width="17" height="10" rx="3"/><rect class="lw5" x="33" y="20" width="17" height="10" rx="3"/><circle class="lgd" cx="40" cy="42" r="5"/><rect class="lw" x="18" y="53" width="30" height="7" rx="3.5"/>',
   "planetes":
     '<ellipse cx="32" cy="20" rx="20" ry="5" fill="none" stroke="#ffd86b" stroke-width="3" transform="rotate(-14 32 20)" opacity=".9"/><circle class="lw" cx="32" cy="19" r="10"/><circle class="lw" cx="17" cy="44" r="10"/><path class="lgs" d="M17 34q1-5 5-6" fill="none" stroke-width="2.5" stroke-linecap="round"/><circle class="lgd" cx="46" cy="44" r="10"/><circle class="lw5" cx="46" cy="45" r="4"/>',
+  "ricochets":
+    '<ellipse class="lw" cx="16" cy="44" rx="12" ry="4"/><ellipse class="lw5" cx="36" cy="36" rx="8" ry="3"/><ellipse class="lgd" cx="50" cy="24" rx="8" ry="4.5"/>',
   "peche":
     '<path class="lw" d="M8 32c8-12 24-14 34-4l12-8v24l-12-8c-10 10-26 8-34-4z"/><circle class="ld" cx="18" cy="29" r="2.8"/><path class="lgd" d="M26 24c4 5 4 11 0 16" fill="none" stroke="#ffd86b" stroke-width="3" stroke-linecap="round"/><path class="lsw" d="M50 4v8" stroke-width="3"/>',
   "scrabble":
@@ -40171,6 +40189,7 @@ const GAV = {
   demenage: [2026, 11, 12],
   planetes: [2026, 10, 1],
   neige: [2026, 11, 1],
+  ricochets: [2026, 11, 3],
 };
 const gOpenAt = (e) => {
   const t = GAV[e];
@@ -94032,6 +94051,7 @@ function theme(e, t) {
     "function" == typeof kbMus && kbMus(PLK && !PLPA ? "brick" === PLK : "brick" === e && !t && !a),
     "function" == typeof zgMus && zgMus(PLK && !PLPA ? "garde" === PLK : "garde" === e && !t && !a),
     "function" == typeof zcMus && zcMus(PLK && !PLPA ? "crabes" === PLK : "crabes" === e && !t && !a),
+    "function" == typeof rcMus && rcMus(PLK && !PLPA ? "ricochets" === PLK : "ricochets" === e && !t && !a),
     "function" == typeof cnlMus && cnlMus(PLK && !PLPA ? "canal" === PLK : "canal" === e && !t && !a),
     "function" == typeof nbMus && nbMus(PLK && !PLPA ? "neige" === PLK : "neige" === e && !t),
     "function" == typeof bzMus && bzMus(PLK && !PLPA ? "bulles" === PLK : "bulles" === e && !t && !a),
@@ -99594,7 +99614,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1547 · gs799${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1554 · gs806${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99603,7 +99623,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1547 · gs799 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1554 · gs806 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -128053,6 +128073,19 @@ body[data-rfbg] #tint {
     cnlBloc: W(
       '<rect x="8" y="8" width="48" height="48" rx="6" fill="#5fb3a6"/><rect x="12" y="12" width="20" height="10" rx="5" fill="#4f6fa3"/><rect x="40" y="14" width="10" height="20" rx="5" fill="#5c9468"/><rect x="14" y="42" width="22" height="10" rx="5" fill="#c9824f"/><circle cx="28" cy="32" r="5" fill="#8a8f88"/><path d="M10 32h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4"/>',
     ),
+    // Ricochets : le lac, la pierre (galet doré) et ses rebonds
+    rcGeste: W(
+      '<rect x="6" y="34" width="52" height="24" rx="6" fill="#3f7fb0"/><path d="M34 48V14M27 21l7-7 7 7" stroke="#7ef0ff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="34" cy="53" rx="7" ry="3" fill="#d9a85a"/>',
+    ),
+    rcAngle: W(
+      '<rect x="4" y="38" width="56" height="20" rx="5" fill="#3f7fb0"/><path d="M10 35q7-11 15 3q6-7 12 0q4-5 8 0q3-3 6 0" stroke="#7ef0ff" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="9" cy="33" rx="4.5" ry="2.2" fill="#d9a85a"/>',
+    ),
+    rcVite: W(
+      '<rect x="4" y="40" width="56" height="18" rx="5" fill="#3f7fb0"/><path d="M8 21h20M12 28h16M16 35h12" stroke="#7ef0ff" stroke-width="3" stroke-linecap="round"/><ellipse cx="42" cy="28" rx="8" ry="3.6" fill="#d9a85a"/>',
+    ),
+    rcOndes: W(
+      '<ellipse cx="32" cy="34" rx="22" ry="9" fill="none" stroke="#bfeaff" stroke-width="2" opacity=".55"/><ellipse cx="32" cy="34" rx="14" ry="5.6" fill="none" stroke="#bfeaff" stroke-width="2" opacity=".75"/><ellipse cx="32" cy="34" rx="6" ry="2.4" fill="none" stroke="#fff" stroke-width="2"/>',
+    ),
     cnlIndice: W(
       '<path d="M32 12a12 12 0 0 0-7 21.6c1.4 1.2 2 2.6 2 4.4h10c0-1.8.6-3.2 2-4.4A12 12 0 0 0 32 12z" fill="#ffd86b" stroke="#a07418" stroke-width="2"/><path d="M27 44h10M28 49h8" stroke="#ffd86b" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="48" r="7" fill="#bfe6ff" stroke="#fff" stroke-width="1.5"/>',
     ),
@@ -128210,6 +128243,17 @@ body[data-rfbg] #tint {
         ["cnlIndice", "Un coup de pouce", "L’ampoule montre le prochain bateau à bouger et où le poser, pour 1 bulle."],
       ],
       t: "Pas de chrono ni de score : annule ou recommence autant que tu veux.",
+    },
+    ricochets: {
+      n: "Ricochets",
+      g: "Faire rebondir des pierres sur le lac, le plus de fois et le plus loin possible.",
+      s: [
+        ["rcGeste", "Glisse vers le lac", "Pose ton doigt sur la pierre et glisse vers l’eau d’un geste vif, puis lâche."],
+        ["rcAngle", "Reste bas et rasant", "Lâche la pierre près de l’eau : elle rebondit plus. Un geste qui monte haut la fait plonger."],
+        ["rcVite", "Plus vif, plus loin", "La vitesse du geste donne la puissance, sa direction donne le cap."],
+        ["rcOndes", "À ton rythme", "Pas de chrono : lance autant de pierres que tu veux. Ton record s’affiche quand tu le bats."],
+      ],
+      t: "Un geste bien droit fait tourner la pierre sur elle-même : elle reste stable plus longtemps. L’horloge en haut change le moment : aube, jour, soir ou nuit.",
     },
     mots: {
       g: "Retrouver tous les mots cachés de la grille.",
@@ -140910,7 +140954,2260 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
   });
   window.cnlLobby = cnlLobby;
 })();
-</script><style>/* Bouchons au ponton : écran de jeu. La scène (#cnlc) couvre tout l'écran ; l'interface DOM flotte par-dessus. */
+</script><script>// Ricochets : points d'accroche audio. Volontairement vides : l'étape Musique les remplira
+// (sons de l'eau, rebonds, ambiance du lac selon l'heure et le mode). jeu.js les appelle déjà.
+//   RCA.evenement(nom, force)        nom = "lancer" | "rebond" | "plouf" | "record" | "mode" ; force 0..1
+//   RCA.ambiance(lieu, mode, meteo)  lieu = "lac" ; mode = libre | niveaux | empilement | cabane ;
+//                                    meteo = { moment: "aube" | "jour" | "crepuscule" | "nuit", nuage: 0..1 }
+//   RCA.stabilite(x)                 pendant le vol : 0 = pierre qui vacille, 1 = pierre bien stable
+// rcMus(on) est appelé par theme() (shared/musique/theme.js) comme les musiques des autres jeux.
+const RCA = {
+  evenement() {},
+  ambiance() {},
+  stabilite() {},
+};
+function rcMus(on) {}
+</script><script>// Ricochets : moteur de rendu WebGL embarqué (aucune librairie, rien à charger : marche hors ligne).
+// Une passe plein écran calcule chaque pixel par lancer de rayons : ciel, nuages, collines et arbres en
+// silhouettes, bateaux et oiseaux lointains, eau (normal maps animées en deux couches, Fresnel, reflets,
+// ondes qui déforment la surface et les reflets, scintillement du soleil), berge en galets, ponton, cabane
+// et la pierre (galet aplati à texture minérale, ombre et reflet sur l'eau). Une deuxième passe dessine
+// les gouttes (éclaboussures) en points.
+// API : const R = RCRendu.creer(canvas) ; R.ok ; R.taille(largeurPx, hauteurPx) ; R.image(E) ; R.detruire().
+// E (préparé par jeu.js) : t, cam {pos, m (9 nombres, colonnes droite/haut/avant), tan}, ciel {...},
+// pierre {on, pos, rot, roti, rad, col, mouil, graine}, ondes (Float32Array 64), bateaux (12), oiseaux (16),
+// fen (0..1, fenêtre éclairée), parts {buf: Float32Array (x, y, z, taille, alpha), n}.
+(() => {
+  "use strict";
+
+  const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+
+  const FS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;
+uniform float uT;
+uniform vec3 uCam;
+uniform mat3 uCamM;
+uniform float uTan;
+uniform vec3 uSun, uSunC, uZen, uHor, uFog, uAmb, uDeep, uBot;
+uniform float uNuit, uNuage, uAstre, uExpo;
+uniform sampler2D uBruit, uNorm;
+uniform vec3 uPP, uPRad, uPCol;
+uniform mat3 uPR, uPRi;
+uniform float uPMouil, uPGraine, uPOn;
+uniform vec4 uOnde[16];
+uniform vec4 uBat[3];
+uniform vec4 uOis[4];
+uniform float uFen;
+
+const float PI = 3.14159265;
+
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+vec4 h24(vec2 p){
+  vec4 q = fract(p.xyxy * vec4(.1031, .103, .0973, .1099));
+  q += dot(q, q.wzxy + 33.33);
+  return fract((q.xxyz + q.yzzw) * q.zywx);
+}
+float vn3(vec3 p){
+  vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1., 0., 0.)), f.x), mix(h31(i + vec3(0., 1., 0.)), h31(i + vec3(1., 1., 0.)), f.x), f.y),
+             mix(mix(h31(i + vec3(0., 0., 1.)), h31(i + vec3(1., 0., 1.)), f.x), mix(h31(i + vec3(0., 1., 1.)), h31(i + vec3(1., 1., 1.)), f.x), f.y), f.z);
+}
+
+// ligne de la berge (z de l'eau selon x) : une petite avancée de terre à droite pour la cabane
+float rive(float x){ float c = (x - 10.3) / 5.; return 3.1 + .28 * sin(x * .7) + .16 * sin(x * 1.9 + 1.) + 6.6 * exp(-c * c); }
+
+// galets : mosaïque de cailloux (rgb = couleur, a = hauteur du galet 0..1, 0 entre les galets)
+vec4 galets(vec2 q){
+  vec2 c = q * 6., i = floor(c), f = fract(c), id = i;
+  float b1 = 9.;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 g = vec2(float(x), float(y)), k = i + g;
+    vec4 hk = h24(k);
+    vec2 r = g + hk.xy * .8 + .1 - f;
+    vec2 ax = normalize(vec2(hk.z - .5, fract(hk.z * 7.31) - .5) + 1e-3);
+    vec2 rr = vec2(dot(r, ax) * (.7 + .6 * fract(hk.w * 5.17)), dot(r, vec2(-ax.y, ax.x)));
+    float d = mix(length(rr), max(abs(rr.x), abs(rr.y)) * 1.1, hk.y * .7) / (.42 + .3 * hk.w);
+    if (d < b1) { b1 = d; id = k; }
+  }
+  vec4 hi = h24(id + 4.4);
+  float h = hi.x, h2 = hi.y, h3 = hi.z;
+  vec3 col = vec3(.62, .6, .56);
+  col = mix(col, vec3(.74, .71, .64), step(.3, h));
+  col = mix(col, vec3(.62, .47, .2), step(.5, h));
+  col = mix(col, vec3(.5, .27, .22), step(.62, h));
+  col = mix(col, vec3(.27, .37, .29), step(.72, h));
+  col = mix(col, vec3(.5, .38, .26), step(.8, h));
+  col = mix(col, vec3(.3, .31, .33), step(.9, h));
+  col *= .85 + .3 * h2;
+  col = mix(vec3(dot(col, vec3(.33))), col, .78);
+  float dome = sqrt(max(0., 1. - b1 * b1));
+  return vec4(col, dome * smoothstep(1., .9, b1) * (.55 + .45 * h3));
+}
+
+// gravier de la plage : beaucoup de petites pierres anguleuses serrées (rgb = couleur, a = hauteur 0..1, 0 = fente)
+vec4 gravier(vec2 q){
+  vec2 c = q * 26., i = floor(c), f = fract(c), id = i;
+  float b1 = 9., b2 = 9.;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 g = vec2(float(x), float(y)), k = i + g;
+    vec4 hk = h24(k + 31.7);
+    vec2 r = g + hk.xy * .7 + .15 - f;
+    vec2 ax = normalize(vec2(hk.z - .5, fract(hk.z * 7.31) - .5) + 1e-3);
+    vec2 rr = vec2(dot(r, ax) * (.75 + .5 * fract(hk.w * 5.17)), dot(r, vec2(-ax.y, ax.x)));
+    float d = mix(length(rr), max(abs(rr.x), abs(rr.y)) * 1.05, .55 + .45 * hk.y) / (.5 + .25 * hk.w);
+    if (d < b1) { b2 = b1; b1 = d; id = k; } else if (d < b2) b2 = d;
+  }
+  vec4 hi = h24(id + 2.2);
+  vec3 col = vec3(.64, .62, .58);
+  col = mix(col, vec3(.76, .74, .69), step(.45, hi.x));
+  col = mix(col, vec3(.6, .54, .46), step(.62, hi.x));
+  col = mix(col, vec3(.62, .55, .52), step(.8, hi.x));
+  col = mix(col, vec3(.31, .32, .34), step(.88, hi.x));
+  col = mix(col, vec3(.45, .46, .48), step(.96, hi.x));
+  col *= .82 + .3 * hi.y;
+  float haut = pow(max(0., 1. - b1), .7) * (.6 + .4 * hi.z);
+  return vec4(col, haut * smoothstep(.0, .14, b2 - b1));
+}
+
+// berge en relief : une pente douce qui monte vers toi, couverte de gravier
+// le sol continue sous l'eau : pente douce, puis plus profonde
+float pente(vec2 q){ float s = rive(q.x) - q.y; return s > 0. ? min(s, 1.4) * .11 : s * .14 - s * s * .03; }
+// niveau de l'eau : monte et descend doucement, en vagues qui longent la rive
+float niveau(vec2 q){ return .009 * sin(uT * 1.05 + q.x * .55 - q.y * .35) + .006 * sin(uT * .63 + q.x * .21 + 1.3) + .003 * sin(uT * 2.1 + q.x * 1.7 + q.y * .9); }
+// gros galets ronds près de l'eau : désactivés pour l'instant (GALETS = 1. pour les remettre)
+const float GALETS = 0.;
+float zoneG(vec2 q){ return GALETS * smoothstep(.75, .05, rive(q.x) - q.y + (texture2D(uBruit, q * .2).b - .5) * .5); }
+// gazon : à partir d'un peu plus d'un mètre de l'eau, avec un bord irrégulier
+float herbeM(vec2 q){ return smoothstep(.85, 1.5, rive(q.x) - q.y + (texture2D(uBruit, q * .045).g - .5) * 1.4); }
+float hBerge(vec2 q){
+  float hm = herbeM(q);
+  float h = pente(q);
+  if (hm < .99) {
+    float r = gravier(q).a * .018, gz = zoneG(q);
+    if (gz > .02) r = max(r, galets(q).a * .06 * gz);
+    h += r * (1. - hm);
+  }
+  return h + hm * .012 * texture2D(uBruit, q * .7).r;
+}
+// cherche le sol entre le haut de la plage et la surface de l'eau (t1)
+float marcheBerge(vec3 ro, vec3 rd, float t1){
+  float t0 = max(0., (ro.y - .21) / -rd.y);
+  if (t1 <= t0) return -1.;
+  float dt = (t1 - t0) / 7., ta = t0;
+  for (int i = 1; i <= 7; i++) {
+    float t = t0 + dt * float(i);
+    vec3 q = ro + rd * t;
+    if (q.z < rive(q.x) + 1. && q.y < hBerge(q.xz)) {
+      float a = ta, b = t;
+      for (int j = 0; j < 3; j++) {
+        float m = .5 * (a + b);
+        vec3 r = ro + rd * m;
+        if (r.y < hBerge(r.xz)) b = m; else a = m;
+      }
+      return b;
+    }
+    ta = t;
+  }
+  return -1.;
+}
+
+// couleur du sol (gravier, et galets ronds près de l'eau) ; a = relief 0..1 ; g = sur une pierre
+vec4 rocheCoul(vec2 q, float loin, out float g){
+  vec4 gv = gravier(q);
+  float gz = zoneG(q), a;
+  vec4 gl = gz > .02 ? galets(q) : vec4(0.);
+  vec3 col;
+  if (gl.a * .06 * gz > gv.a * .018) {
+    a = gl.a;
+    g = smoothstep(.0, .05, gl.a);
+    col = mix(vec3(.13, .11, .09), gl.rgb * (.7 + .35 * a) * (.82 + .3 * vn3(vec3(q * 70., 5.))), g);
+  } else {
+    a = gv.a;
+    g = smoothstep(.0, .08, gv.a);
+    col = mix(vec3(.15, .13, .11), gv.rgb * (.8 + .32 * gv.a), g);
+  }
+  vec3 moy = mix(vec3(.55, .53, .49), vec3(.52, .46, .38), gz * .6) * (.85 + .3 * vn3(vec3(q * 2., 3.)));
+  g *= 1. - loin;
+  return vec4(mix(col, moy, loin), mix(a, .5, loin));
+}
+
+// ---------- ciel ----------
+vec3 ciel(vec3 d){
+  float e = max(d.y, 0.);
+  vec3 c = mix(uHor, uZen, pow(smoothstep(0., .42, e), .55));
+  float s = max(dot(d, uSun), 0.);
+  float jour = 1. - uNuit;
+  c += uSunC * (pow(s, 5.) * .16 + pow(s, 48.) * .3) * (.35 + .65 * jour) * step(-.15, uSun.y);
+  c += uSunC * smoothstep(mix(.99965, .9997, uAstre), mix(.9999, .99985, uAstre), s) * mix(8., 2.2, uAstre);
+  c += uSunC * (pow(s, 700.) * 1.1 + pow(s, 140.) * .35) * mix(1., .4, uAstre);
+  if (d.y > 0.) {
+    vec2 uv = d.xz / (d.y + .1) * .05 + uT * vec2(.0011, .0004);
+    float n = texture2D(uBruit, uv).r * .62 + texture2D(uBruit, uv * 2.7 + .31).g * .38;
+    float cov = smoothstep(.45 - uNuage * .12, .72, n) * smoothstep(.0, .1, d.y);
+    float ep = smoothstep(.45, .9, n);
+    vec3 bord = mix(vec3(1.) * (.62 * uSunC + uAmb * .95), uHor * .78 + uAmb * .2, ep * .55);
+    c = mix(c, bord, cov * .9);
+    vec2 g = d.xz / (d.y + .25) * 70.;
+    vec2 id = floor(g); vec2 f = fract(g) - .5;
+    float hs = h21(id);
+    float star = step(.986, hs) * smoothstep(.22, .0, length(f)) * (.6 + .4 * sin(uT * 2. + hs * 40.));
+    c += vec3(.9, .92, 1.) * star * uNuit * (1. - cov) * smoothstep(.04, .2, d.y);
+  }
+  return c;
+}
+
+// ---------- rive d'en face : forêt en vrai relief (rangées d'arbres à leur vraie distance) ----------
+// distance (m) de la rive d'en face selon l'azimut
+float rivLoin(float az){ return 280. + 150. * texture2D(uBruit, vec2(az / (2. * PI) * 2., .31)).r; }
+// rayon (ro, d) contre le cylindre vertical de rayon D autour du point de vue : h = hauteur, s = position le long de la rive (m)
+float cyl(vec3 ro, vec3 d, float D, out float h, out float s){
+  vec2 o = ro.xz, v = d.xz;
+  float a = dot(v, v);
+  h = 1e9; s = 0.;
+  if (a < 1e-7) return -1.;
+  float b = dot(o, v), c = dot(o, o) - D * D;
+  float t = (-b + sqrt(max(b * b - a * c, 0.))) / a;
+  vec3 p = ro + d * t;
+  h = p.y; s = atan(p.x, p.z) * D;
+  return t;
+}
+// une rangée d'arbres : épicéas étagés, feuillus et mélèzes jaune-vert ; vrai = un arbre couvre ce point
+bool arbres(float s, float y, float sp, float hmin, float hmax, float gr, float cote, out vec3 col){
+  col = vec3(0.);
+  if (y < 0. || y > hmax * 1.02) return false;
+  float c = floor(s / sp);
+  for (int k = -1; k <= 1; k++) {
+    float cc = c + float(k);
+    vec4 hk = h24(vec2(cc, gr));
+    float H = mix(hmin, hmax, hk.y) * (.62 + .6 * vn3(vec3(cc * sp * .025, gr, 1.))), yy = y / H;
+    if (yy > 1.) continue;
+    float x = s - (cc + .5 + (hk.x - .5) * .8) * sp;
+    float r, et = 0.;
+    bool sapin = hk.z < .9;
+    if (sapin) {
+      // épicéa : étages de branches qui retombent
+      float W = H * (.15 + .05 * hk.w);
+      et = fract(yy * (7. + 4. * hk.w) + hk.x * 3.);
+      r = W * pow(1. - yy, 1.1) * (.55 + .45 * smoothstep(.0, .9, et));
+      r *= .9 + .2 * vn3(vec3(s * .9, y * 1.4, cc));
+      r = max(r, yy < .97 ? H * .012 : 0.);
+    } else {
+      // feuillu ou mélèze : couronne bosselée
+      float W = H * (.24 + .08 * hk.w), q = (yy - .58) / .42;
+      float a = atan(x, (yy - .58) * H);
+      r = W * sqrt(max(0., 1. - q * q)) * (.75 + .3 * sin(a * 5. + hk.x * 9.) * .5 + .25 * vn3(vec3(s * .5, y * .5, cc)));
+      if (yy < .3) r = max(r, H * .015);
+    }
+    if (abs(x) < r) {
+      vec3 b = sapin ? mix(vec3(.04, .085, .05), vec3(.075, .135, .07), hk.w)
+                     : (hk.z > .975 ? vec3(.36, .27, .07) : mix(vec3(.13, .2, .06), vec3(.24, .3, .09), hk.w));
+      float nx = clamp(x / max(r, .05), -1., 1.);
+      float lum = .55 + .45 * clamp(nx * cote * 1.4 + .1, -1., 1.);
+      if (sapin) lum *= .55 + .6 * smoothstep(.15, .85, et);
+      lum *= (.7 + .45 * vn3(vec3(s * 1.6, y * 2.2, cc * 3.))) * (.78 + .32 * yy);
+      if (r < H * .02) { b = vec3(.08, .065, .05); lum = .8; }
+      col = b * lum;
+      return true;
+    }
+  }
+  return false;
+}
+// montagnes au loin (angulaires), un peu de neige sur les plus hautes
+float cLoin(float az){
+  float u = az / (2. * PI);
+  return .02 + .085 * texture2D(uBruit, vec2(u * 3., .17)).r + .02 * texture2D(uBruit, vec2(u * 13., .71)).g;
+}
+
+vec3 fond(vec3 ro, vec3 d){
+  float e = d.y, az = atan(d.x, d.z);
+  vec3 c = ciel(d);
+  // oiseaux
+  for (int i = 0; i < 4; i++) {
+    vec4 o = uOis[i];
+    if (o.z <= 0.) continue;
+    float dx = mod(az - o.x + PI, 2. * PI) - PI;
+    vec2 q = vec2(dx, e - o.y) / o.z;
+    if (abs(q.x) < 1. && abs(q.y) < 1.) {
+      float fl = sin(uT * 6.5 + o.w);
+      float y = abs(q.x) * (.25 + .35 * fl) - .45 * q.x * q.x * (1. - fl * .3);
+      float th = .1 * (1. - abs(q.x) * .8);
+      c = mix(c, uHor * .35 + vec3(.05), smoothstep(th, th * .3, abs(q.y - y)) * .85);
+    }
+  }
+  if (e > .42) return c;
+  vec3 lum = uAmb * 1.35 + uSunC * .42;
+  float cote = uSun.x * cos(az) - uSun.z * sin(az);
+  // montagnes
+  float hm = cLoin(az);
+  if (e < hm) {
+    vec3 mc = mix(vec3(.25, .28, .3), vec3(.16, .2, .17), smoothstep(hm - .02, hm - .07, e)) * lum;
+    float neige = smoothstep(.075, .1, hm) * smoothstep(hm - .035, hm - .012, e + (vn3(vec3(az * 300., e * 600., 1.)) - .5) * .02);
+    mc = mix(mc, vec3(.92, .94, 1.) * (uAmb * .9 + uSunC * .55), neige);
+    c = mix(mc, uFog, .55);
+  }
+  float Ds = rivLoin(az), h, s, t;
+  // colline boisée derrière la rive
+  t = cyl(ro, d, Ds + 380., h, s);
+  float Hc = 30. + 130. * smoothstep(.25, .8, texture2D(uBruit, vec2(az / (2. * PI) * 4., .43)).b);
+  Hc += 5. * vn3(vec3(s * .12, 0., 1.)) + 3. * vn3(vec3(s * .5, 0., 2.));
+  if (t > 0. && h < Hc) {
+    float cime = smoothstep(Hc - 14., Hc, h);
+    vec3 fc = mix(vec3(.05, .1, .06), vec3(.13, .19, .08), vn3(vec3(s * .05, h * .05, 4.)));
+    fc *= .5 + .65 * vn3(vec3(s * .3, h * .45, 5.)) * (.75 + .5 * cime);
+    fc *= .85 + .3 * smoothstep(0., Hc, h) * smoothstep(.3, .7, vn3(vec3(s * .006, 0., 11.)));
+    c = mix(fc * lum, uFog, 1. - exp(-t * .0008));
+  }
+  // forêt dense (aucun trou de ciel), coiffée d'une frange de cimes
+  vec3 ac;
+  const float FG = .0012;
+  t = cyl(ro, d, Ds + 95., h, s);
+  if (t > 0.) {
+    float mur = 11. + 9. * vn3(vec3(s * .03, 0., 8.)) + 3. * vn3(vec3(s * .2, 0., 9.));
+    if (h < mur) {
+      vec3 fc = mix(vec3(.04, .08, .05), vec3(.1, .15, .07), vn3(vec3(s * .25, h * .35, 6.)));
+      fc *= .6 + .5 * vn3(vec3(s * .9, h * 1.2, 7.)) * (.6 + .4 * smoothstep(mur - 8., mur, h));
+      c = mix(fc * lum, uFog, 1. - exp(-t * FG));
+    } else if (arbres(s, h - mur + 3., 3.4, 6., 13., 41., cote, ac)) c = mix(ac * lum, uFog, 1. - exp(-t * FG));
+  }
+  t = cyl(ro, d, Ds + 45., h, s);
+  if (t > 0. && arbres(s, h - 3., 3.8, 15., 30., 17., cote, ac)) c = mix(ac * lum, uFog, 1. - exp(-t * FG));
+  t = cyl(ro, d, Ds, h, s);
+  if (t > 0.) {
+    if (h < .7) {
+      // la rive : rochers gris et herbe, dans l'ombre des arbres
+      vec3 bc = mix(vec3(.14, .19, .08), vec3(.36, .35, .31), smoothstep(.45, .7, vn3(vec3(s * .35, 0., 6.))));
+      bc *= .65 + .4 * vn3(vec3(s * 1.5, h * 3., 7.));
+      c = mix(bc * lum, uFog, 1. - exp(-t * FG));
+    } else if (arbres(s, h - .7, 4.2, 14., 27., 5., cote, ac)) c = mix(ac * lum, uFog, 1. - exp(-t * FG));
+  }
+  // bateaux (à leur vraie distance, donc reflétés exactement)
+  for (int i = 0; i < 3; i++) {
+    vec4 b = uBat[i];
+    if (b.z <= 0.) continue;
+    t = cyl(ro, d, b.y, h, s);
+    if (t <= 0.) continue;
+    float x = s - b.x * b.y, L = b.z;
+    float coque = step(-.05, h) * step(h, .55) * step(abs(x), L * (.42 + h * .2));
+    float yv = (h - .6) / (L * 1.1);
+    float voile = step(0., yv) * step(yv, 1.) * step(-.06, x) * step(x, .06 + L * .42 * (1. - yv));
+    vec3 cv = vec3(.95, .93, .88) * (uAmb * .9 + uSunC * .5);
+    float f = 1. - exp(-t * .0012);
+    c = mix(c, mix(vec3(.12, .13, .16), uFog, f), coque);
+    c = mix(c, mix(cv, uFog, f), voile);
+  }
+  return c;
+}
+
+// ---------- objets : ponton (gauche) et cabane (droite) ----------
+float boite(vec3 ro, vec3 rd, vec3 a, vec3 b, out vec3 n){
+  vec3 r = rd + step(abs(rd), vec3(1e-6)) * 1e-6;
+  vec3 ir = 1. / r;
+  vec3 t0 = (a - ro) * ir, t1 = (b - ro) * ir;
+  vec3 tn = min(t0, t1), tf = max(t0, t1);
+  float n0 = max(max(tn.x, tn.y), tn.z), f0 = min(min(tf.x, tf.y), tf.z);
+  n = vec3(0.);
+  if (n0 > f0 || n0 < 0.) return -1.;
+  n = -sign(r) * step(tn.yzx, tn.xyz) * step(tn.zxy, tn.xyz);
+  return n0;
+}
+// plaque de toit tournée autour de z
+float plaque(vec3 ro, vec3 rd, vec3 c, vec3 h, float an, out vec3 n){
+  float cs = cos(an), sn = sin(an);
+  vec3 o = ro - c;
+  vec3 lo = vec3(cs * o.x + sn * o.y, -sn * o.x + cs * o.y, o.z);
+  vec3 ld = vec3(cs * rd.x + sn * rd.y, -sn * rd.x + cs * rd.y, rd.z);
+  vec3 ln;
+  float t = boite(lo, ld, -h, h, ln);
+  n = vec3(cs * ln.x - sn * ln.y, sn * ln.x + cs * ln.y, ln.z);
+  return t;
+}
+float pignon(vec3 ro, vec3 rd, float z, out vec3 n){
+  if (abs(rd.z) < 1e-5) return -1.;
+  float t = (z - ro.z) / rd.z;
+  if (t <= 0.) return -1.;
+  vec3 p = ro + rd * t;
+  float top = 2. + (1.45 - abs(p.x - 10.)) * .58;
+  n = vec3(0., 0., -sign(rd.z));
+  return (p.x > 8.6 && p.x < 11.4 && p.y > 1.99 && p.y < top) ? t : -1.;
+}
+bool objets(vec3 ro, vec3 rd, out float t, out vec3 n, out float m){
+  t = 1e9; n = vec3(0., 1., 0.); m = 0.;
+  bool h = false; vec3 nn; float tt;
+  vec3 bb;
+  if (boite(ro, rd, vec3(-7.4, -.2, 1.8), vec3(-5.6, .56, 13.2), bb) > 0. || (ro.x > -7.4 && ro.x < -5.6 && ro.z > 1.8 && ro.z < 13.2)) {
+    tt = boite(ro, rd, vec3(-7.25, .34, 1.9), vec3(-5.75, .44, 13.), nn);
+    if (tt > 0. && tt < t) { t = tt; n = nn; m = 1.; h = true; }
+    for (int i = 0; i < 4; i++) {
+      float z = 2.5 + float(i) * 3.4;
+      tt = boite(ro, rd, vec3(-7.3, -.2, z), vec3(-7.12, .55, z + .18), nn);
+      if (tt > 0. && tt < t) { t = tt; n = nn; m = 2.; h = true; }
+      tt = boite(ro, rd, vec3(-5.88, -.2, z), vec3(-5.7, .55, z + .18), nn);
+      if (tt > 0. && tt < t) { t = tt; n = nn; m = 2.; h = true; }
+    }
+  }
+  if (boite(ro, rd, vec3(8.3, -.1, 5.1), vec3(11.7, 3.4, 8.3), bb) > 0. || (ro.x > 8.3 && ro.x < 11.7 && ro.z > 5.1 && ro.z < 8.3 && ro.y < 3.4)) {
+    tt = boite(ro, rd, vec3(10.5, 2.3, 7.15), vec3(10.86, 3.25, 7.5), nn);
+    if (tt > 0. && tt < t) { t = tt; n = nn; m = 5.; h = true; }
+    tt = boite(ro, rd, vec3(9.45, -.05, 5.22), vec3(10.55, .2, 5.6), nn);
+    if (tt > 0. && tt < t) { t = tt; n = nn; m = 1.; h = true; }
+    tt = boite(ro, rd, vec3(8.6, -.05, 5.6), vec3(11.4, 2., 8.), nn);
+    if (tt > 0. && tt < t) { t = tt; n = nn; m = 3.; h = true; }
+    tt = plaque(ro, rd, vec3(9.22, 2.43, 6.8), vec3(.92, .05, 1.42), .524, nn);
+    if (tt > 0. && tt < t) { t = tt; n = nn; m = 4.; h = true; }
+    tt = plaque(ro, rd, vec3(10.78, 2.43, 6.8), vec3(.92, .05, 1.42), -.524, nn);
+    if (tt > 0. && tt < t) { t = tt; n = nn; m = 4.; h = true; }
+    tt = pignon(ro, rd, 5.6, nn);
+    if (tt > 0. && tt < t) { t = tt; n = nn; m = 3.; h = true; }
+    tt = pignon(ro, rd, 8., nn);
+    if (tt > 0. && tt < t) { t = tt; n = nn; m = 3.; h = true; }
+  }
+  return h;
+}
+
+// ombre portée par le ponton et la cabane (seulement près d'eux)
+float ombreObj(vec3 p){
+  if (uSun.y < .03) return 1.;
+  bool pres = (p.x > -9.5 && p.x < -4. && p.z > -1. && p.z < 14.) || (p.x > 6.5 && p.x < 15. && p.z > 1. && p.z < 9.);
+  if (!pres) return 1.;
+  float t, m; vec3 n;
+  return objets(p + uSun * .02, uSun, t, n, m) ? .42 : 1.;
+}
+vec3 bois(float u, float v, float pl, float gr){
+  vec3 b = mix(vec3(.4, .28, .19), vec3(.52, .37, .25), h21(vec2(pl, gr)));
+  b = mix(b, vec3(.48, .45, .41), .45 * smoothstep(.35, .85, vn3(vec3(u * 2., v * 1.4, pl))));
+  return b * (.84 + .16 * vn3(vec3(u * 45., v * 2.5, pl * 7.)));
+}
+vec3 objCoul(vec3 p, vec3 n, float m, vec3 rd){
+  vec3 alb;
+  float ao = mix(.6, 1., smoothstep(-.05, .45, p.y)), spec = 0.;
+  if (m < 1.5) {
+    // planches du ponton (et la marche de la cabane) : bois gris délavé, interstices sombres, clous
+    float pl = floor(p.z / .24), f = fract(p.z / .24);
+    alb = bois(p.x, p.z, pl, 1.);
+    alb = mix(alb, vec3(.5, .49, .47), .3);
+    if (n.y > .5) {
+      alb *= .35 + .65 * smoothstep(.0, .06, f) * smoothstep(1., .94, f);
+      vec2 cl = vec2(fract(p.x / .7 + .5), f);
+      alb *= 1. - .5 * smoothstep(.03, .0, length((cl - vec2(.5, .5)) * vec2(.7 * 4., .24 * 4.)));
+    } else alb *= .68;
+  } else if (m < 2.5) {
+    alb = vec3(.21, .17, .13) * (.75 + .35 * vn3(p * 7.));
+    alb *= mix(.45, 1., smoothstep(-.02, .25, p.y));
+    alb = mix(alb, vec3(.12, .16, .1), smoothstep(.12, .0, p.y) * .5);
+  } else if (m < 3.5) {
+    // murs : planches verticales et couvre-joints, bois grisé, bas sali, fondation en pierres
+    float u = abs(n.x) > .5 ? p.z : p.x, w = .22;
+    float pl = floor(u / w), fu = fract(u / w), dj = min(fu, 1. - fu);
+    alb = bois(u, p.y, pl, 5.);
+    alb *= mix(1.1, 1., smoothstep(.05, .09, dj)) * (1. - .45 * smoothstep(.07, .095, dj) * (1. - smoothstep(.095, .13, dj)));
+    alb = mix(alb, alb * vec3(.7, .8, .66), smoothstep(.55, .1, p.y) * .7);
+    alb *= 1. - .25 * smoothstep(.5, .9, vn3(vec3(u * 1.5, p.y * .4, 2.))) * smoothstep(1.9, .6, p.y);
+    if (p.y < .24) {
+      vec2 sq = vec2(u * 4.5 + floor(p.y * 9.) * .5, p.y * 9.);
+      vec2 si = floor(sq), sf = fract(sq);
+      alb = vec3(.44, .42, .39) * (.65 + .45 * h21(si)) * (1. - .55 * (1. - smoothstep(.0, .1, min(min(sf.x, 1. - sf.x), min(sf.y, 1. - sf.y)))));
+    }
+    // porte (côté lac) : planches peintes, cadre, poignée
+    if (n.z < -.5 && abs(p.x - 10.) < .44 && p.y < 1.8 && p.y > .2) {
+      if (abs(p.x - 10.) > .38 || p.y > 1.74) alb = vec3(.62, .6, .55);
+      else {
+        float dp = fract((p.x - 9.62) / .126);
+        alb = vec3(.2, .3, .27) * (.8 + .25 * vn3(vec3(p.x * 30., p.y * 3., 1.))) * (.7 + .3 * smoothstep(.0, .08, min(dp, 1. - dp)));
+        if (length(vec2(p.x - 10.27, p.y - .95)) < .028) { alb = vec3(.15); spec = .6; }
+      }
+    }
+    // fenêtre (côté gauche) : cadre clair, croisillons, vitre qui reflète le ciel (et s'allume le soir)
+    if (n.x < -.5 && abs(p.z - 6.8) < .44 && abs(p.y - 1.25) < .36) {
+      float fz = abs(p.z - 6.8), fy = abs(p.y - 1.25);
+      if (fz > .37 || fy > .29 || fz < .025 || fy < .022) alb = vec3(.78, .75, .68) * (.85 + .15 * vn3(p * 20.));
+      else {
+        vec3 r = reflect(rd, n);
+        float rideau = smoothstep(.2, .3, fz) * .5;
+        vec3 vitre = ciel(r) * .5 + vec3(.02, .03, .04);
+        return mix(vitre, vec3(1.15, .78, .42) * (1. - rideau * .4), uFen) * (1. - .3 * smoothstep(.2, .29, fy) * (1. - uFen));
+      }
+    }
+    ao *= mix(.55, 1., smoothstep(2.02, 1.7, p.y) + step(.5, abs(n.z)) * step(1.95, p.y));
+  } else if (m < 4.5) {
+    if (dot(n, vec3(0., 1., 0.)) > .3) {
+      // bardeaux : rangées décalées, bord inférieur ombré, un peu de mousse
+      float sl = (2.86 - p.y) * 2., row = floor(sl / .17), fr = fract(sl / .17);
+      float zc = (p.z + row * .13) / .26, col = floor(zc), fz = fract(zc);
+      alb = vec3(.19, .19, .21) * (.75 + .4 * h21(vec2(row, col)));
+      alb *= 1. - .5 * smoothstep(.78, 1., fr);
+      alb *= .7 + .3 * smoothstep(.0, .06, min(fz, 1. - fz));
+      alb = mix(alb, vec3(.2, .26, .12), smoothstep(.55, .8, vn3(p * 2.3)) * smoothstep(.6, 1.6, sl) * .7);
+      if (sl < .12) alb = vec3(.3, .29, .28);
+    } else alb = bois(p.z, p.y, 1., 9.) * .55;
+  } else {
+    // cheminée en pierres
+    vec2 bq = vec2((abs(n.x) > .5 ? p.z : p.x) * 7. + floor(p.y * 11.) * .5, p.y * 11.);
+    vec2 bf = fract(bq);
+    alb = mix(vec3(.45, .32, .26), vec3(.5, .47, .43), h21(floor(bq))) * (1. - .5 * (1. - smoothstep(.0, .09, min(min(bf.x, 1. - bf.x), min(bf.y, 1. - bf.y)))));
+  }
+  float sh = ombreObj(p + n * .015);
+  vec3 L = uAmb * (.6 + .4 * n.y) * ao + uSunC * max(dot(n, uSun), 0.) * .95 * sh;
+  vec3 c = alb * L;
+  c += uSunC * spec * pow(max(dot(reflect(rd, n), uSun), 0.), 40.) * sh;
+  return c;
+}
+
+// ---------- pierre : ellipsoïde aplati ----------
+float pierre(vec3 ro, vec3 rd, out vec3 nW, out vec3 q){
+  nW = vec3(0., 1., 0.); q = vec3(0.);
+  if (uPOn < .5) return -1.;
+  vec3 o = (uPR * (ro - uPP)) / uPRad;
+  vec3 d = (uPR * rd) / uPRad;
+  float a = dot(d, d), b = dot(o, d), c = dot(o, o) - 1.;
+  float h = b * b - a * c;
+  if (h < 0.) return -1.;
+  float t = (-b - sqrt(h)) / a;
+  if (t < 0.) return -1.;
+  q = o + d * t;
+  nW = normalize(uPRi * (q / uPRad));
+  return t;
+}
+vec3 pierreCoul(vec3 q, vec3 n, vec3 rd){
+  vec3 s = q * 2.2 + uPGraine;
+  float g1 = vn3(s * 1.6), g2 = vn3(s * 6.5 + 3.1), g3 = vn3(s * 15. + 7.7);
+  vec3 alb = uPCol * (.72 + .5 * g1);
+  alb = mix(alb, alb * .55, smoothstep(.6, .76, g2) * .6);
+  alb = mix(alb, vec3(.92, .88, .78), smoothstep(.74, .86, g3) * .55);
+  alb = mix(alb, alb * .6, smoothstep(.62, .7, g3) * (1. - smoothstep(.7, .78, g3)) * .5);
+  alb *= mix(1., .58, uPMouil);
+  vec3 bump = vec3(vn3(s * 7.) - .5, 0., vn3(s * 7. + 9.) - .5);
+  n = normalize(n + (uPRi * bump) * .18);
+  float l = max(dot(n, uSun), 0.);
+  vec3 diff = uSunC * l * 1.05 + uAmb * (.55 + .45 * n.y);
+  vec3 r = reflect(rd, n);
+  float sp = pow(max(dot(r, uSun), 0.), mix(10., 110., uPMouil)) * mix(.06, 1.6, uPMouil);
+  float fr = pow(1. - max(dot(-rd, n), 0.), 4.) * mix(.04, .45, uPMouil);
+  return alb * diff + uSunC * sp + ciel(r) * fr;
+}
+
+// ---------- eau ----------
+vec3 eau(vec3 p, vec3 rd, float t, vec4 n1, vec4 n2){
+  float fp = t * 2. * uTan / uRes.y / max(-rd.y, .015);
+  float att = 1. / (1. + t * .04);
+  vec2 g = ((n1.xy * 2. - 1.) * .5 + (n2.xy * 2. - 1.) * .5) * .42 * att;
+  float ecume = 0.;
+  for (int i = 0; i < 16; i++) {
+    vec4 o = uOnde[i];
+    if (o.w <= 0.) continue;
+    float a = uT - o.z;
+    if (a < 0. || a > 7.) continue;
+    vec2 v = p.xz - o.xy;
+    float d = length(v) + 1e-4;
+    float x = d - (.04 + .8 * a);
+    float l0 = .15 + .05 * a, l = max(l0, fp * 4.);
+    float w = max(.09 + .2 * a, l * .9);
+    float env = exp(-x * x / (w * w));
+    float fa = 1. - a / 7.;
+    float amp = o.w * fa * fa / (1. + .9 * a) * sqrt(l0 / l) * 1.25 / (1. + fp * 6.);
+    g += v / d * amp * env * cos(x * 6.2832 / l) * .3;
+    ecume += o.w * exp(-d * d / .02) * max(0., 1. - a * 1.8);
+  }
+  vec3 N = normalize(vec3(-g.x, 1., -g.y));
+  float cs = max(dot(-rd, N), 0.);
+  float F = .02 + .98 * pow(1. - cs, 5.);
+  vec3 R = reflect(rd, N);
+  R.y = abs(R.y) + .001;
+  R = normalize(R);
+  vec3 rc;
+  vec3 ns, qs, no; float to, mo;
+  vec3 ro = p + R * .003;
+  float ts = pierre(ro, R, ns, qs);
+  bool ho = objets(ro, R, to, no, mo);
+  if (ts > 0. && (!ho || ts < to)) rc = pierreCoul(qs, ns, R);
+  else if (ho) rc = objCoul(ro + R * to, no, mo, R);
+  else rc = fond(ro, R);
+  // corps de l'eau : le sol de la plage continue dessous (gravier, galets), puis le bleu profond au large
+  vec3 corps = uDeep * (1. + uSunC * .25 * max(uSun.y, 0.));
+  float prof = niveau(p.xz) - pente(p.xz), bord = 0.;
+  if (prof < 3.) {
+    prof = max(prof, .002);
+    bord = smoothstep(.014, .0, prof);
+    vec3 rf = refract(rd, N, .75);
+    float ch = prof / max(-rf.y, .25);
+    vec3 b = p + rf * ch;
+    float loin = smoothstep(.006, .022, fp * 1.4 + ch * .005), gg;
+    vec3 fc = rocheCoul(b.xz, loin, gg).rgb;
+    fc = mix(fc, fc * fc * 1.7, .35) * .78;
+    fc *= (uAmb * .85 + uSunC * max(uSun.y, 0.) * .9) * (1. + .7 * pow(clamp(n1.a * n2.a * 2.3, 0., 1.), 3.));
+    vec3 tr = exp(-(prof + ch) * vec3(1.25, .66, .48));
+    corps = fc * tr + corps * (1. - tr);
+  }
+  vec3 c = mix(corps, rc, F);
+  float s = max(dot(R, uSun), 0.);
+  float vis = smoothstep(-.02, .04, uSun.y);
+  float pa = pow(s, 2400.) * 42. * smoothstep(.55, .8, n2.a * n1.a * 2.);
+  c += uSunC * (pa + pow(s, 900.) * 6. + pow(s, 160.) * .35 + pow(s, 20.) * .025) * vis * mix(1., .45, uAstre);
+  // ombre de la pierre
+  if (uPOn > .5 && uSun.y > .05) {
+    vec3 sc = uPP - uSun * (uPP.y / uSun.y);
+    float r = uPRad.x * (1.2 + uPP.y * .25);
+    float sh = smoothstep(1.25, .45, length(p.xz - sc.xz) / r) * (1. - clamp(uPP.y * .35, 0., .75));
+    c *= 1. - .42 * sh;
+  }
+  c = mix(c, vec3(.92, .95, .97) * (uAmb * .9 + uSunC * .55), clamp(ecume, 0., 1.) * .75);
+  // tout au bord, l'eau est si fine qu'on voit les pierres ; un liseré clair suit les vagues
+  c = mix(c, vec3(.88, .92, .95) * (uAmb + uSunC * .5), bord * .22 * smoothstep(.3, .8, n2.a));
+  return c;
+}
+
+// ---------- berge ----------
+vec3 berge(vec3 p, vec3 rd, float t, vec4 n1, vec4 n2){
+  float dd = rive(p.x) - p.z;
+  float e = .0035, h0 = hBerge(p.xz);
+  vec3 N = normalize(vec3(h0 - hBerge(p.xz + vec2(e, 0.)), e, h0 - hBerge(p.xz + vec2(0., e))));
+  float hm = herbeM(p.xz);
+  float fp = t * 2. * uTan / uRes.y / max(-rd.y, .05);
+  // gravier et galets ; de loin, une teinte moyenne (pas de scintillement)
+  float loin = smoothstep(.008, .03, fp), g = 0.;
+  vec4 gb = hm < .99 ? rocheCoul(p.xz, loin, g) : vec4(.5);
+  vec3 col = gb.rgb;
+  N = normalize(mix(N, vec3(0., 1., 0.), loin * .8));
+  // gazon : touffes, brins (étirés vers l'horizon, comme des brins dressés), herbe sèche par endroits
+  float pres = 1. - smoothstep(.003, .012, fp);
+  float b1 = vn3(vec3(p.x * 30., p.z * 8., 1.)), b2 = vn3(vec3(p.x * 110., p.z * 26., 2.)), b3 = vn3(vec3(p.xz * 6., 3.));
+  vec3 hc = mix(vec3(.13, .22, .06), vec3(.25, .35, .1), b3);
+  hc = mix(hc, vec3(.42, .39, .22), smoothstep(.58, .8, vn3(vec3(p.xz * .9, 4.))) * .75);
+  // touffes visibles même de loin
+  hc *= .7 + .45 * vn3(vec3(p.xz * 5., 8.)) * (.7 + .3 * vn3(vec3(p.xz * 13., 9.)));
+  hc *= .62 + .5 * mix(.5, b1, .3 + .7 * pres);
+  hc *= mix(1., .45 + .9 * b2, pres);
+  float hb = smoothstep(.3, .7, hm + (b2 - .5) * .7 * pres + (b1 - .5) * .35);
+  // quelques cailloux restent visibles dans l'herbe près de la limite
+  hb *= 1. - g * step(.25, gb.a) * (1. - smoothstep(.4, .9, hm));
+  col = mix(col, hc, hb);
+  N = normalize(mix(N, vec3(0., 1., 0.), hb * .6));
+  // mouillé près de l'eau (selon la hauteur au-dessus du niveau qui bouge), film d'eau tout au bord
+  float au = h0 - niveau(p.xz);
+  float mouil = smoothstep(.055, .004, au) * (1. - hb);
+  float film = smoothstep(.007, .0, au) * (1. - hb);
+  col = mix(col, col * col * 1.6, mouil * .35) * (1. - .42 * mouil);
+  // ombres : creux entre les galets, petites ombres des galets, cabane et ponton, la pierre
+  float ao = mix(mix(mix(.4, 1., smoothstep(.0, .5, gb.a)), .85, loin), .8 + .2 * b1, hb);
+  float sh = ombreObj(p);
+  if (uSun.y > .02 && hb < .9) {
+    vec3 L = normalize(uSun);
+    vec3 q = p + L * .012 / max(L.y, .25);
+    sh *= mix(.5, 1., smoothstep(.0, .005, q.y - hBerge(q.xz)) * (1. - loin) + loin);
+  }
+  if (uPOn > .5 && uSun.y > .05) {
+    vec3 sc = uPP - uSun * ((uPP.y - h0) / uSun.y);
+    sh *= 1. - .45 * smoothstep(1.4, .5, length(p.xz - sc.xz) / (uPRad.x * 1.6));
+  }
+  vec3 c = col * (uAmb * (.55 + .45 * N.y) * ao + uSunC * max(dot(N, uSun), 0.) * sh);
+  // l'herbe s'illumine un peu à contre-jour
+  c += hc * hb * uSunC * .18 * pow(max(dot(rd, uSun), 0.), 2.) * sh;
+  vec3 rr = reflect(rd, N);
+  c += uSunC * pow(max(dot(rr, uSun), 0.), mix(40., 160., mouil)) * (.08 + 1.4 * mouil) * max(g, film) * (1. - hb) * sh;
+  c = mix(c, ciel(vec3(rr.x, abs(rr.y), rr.z)) * .9, film * .45 + mouil * g * .07);
+  return c;
+}
+
+void main(){
+  vec2 uv = (gl_FragCoord.xy - .5 * uRes) / (.5 * uRes.y);
+  vec3 ro = uCam;
+  vec3 rd = normalize(uCamM * vec3(uv * uTan, 1.));
+  float tp = rd.y < -1e-4 ? -ro.y / rd.y : 1e6;
+  vec3 hp = ro + rd * min(tp, 4000.);
+  if (tp < 60.) { tp = (ro.y - niveau(hp.xz)) / -rd.y; hp = ro + rd * tp; }
+  vec4 n1 = texture2D(uNorm, hp.xz * .085 + uT * vec2(.012, .018));
+  vec4 n2 = texture2D(uNorm, hp.xz * .29 + uT * vec2(-.024, .014));
+  float to, mo; vec3 no;
+  bool ho = objets(ro, rd, to, no, mo);
+  vec3 ns, qs;
+  float ts = pierre(ro, rd, ns, qs);
+  vec3 col;
+  float tmin = 1e9, k = 0.;
+  bool sol = false;
+  if (tp < 3000. && length(hp.xz) < rivLoin(atan(hp.x, hp.z))) {
+    tmin = tp; k = 1.;
+    if (tp < 12. && hp.z < rive(hp.x) + 1. && hp.z > -2.) {
+      float tb = marcheBerge(ro, rd, tp);
+      if (tb > 0.) { tmin = tb; sol = true; }
+    }
+  }
+  if (ho && to < tmin) { tmin = to; k = 2.; }
+  if (ts > 0. && ts < tmin) { tmin = ts; k = 3.; }
+  if (k < .5) col = fond(ro, rd);
+  else if (k < 1.5) {
+    if (sol) col = berge(ro + rd * tmin, rd, tmin, n1, n2);
+    else if (hp.z < rive(hp.x) - .3 && hp.z > -2.) col = berge(hp, rd, tp, n1, n2);
+    else col = eau(hp, rd, tp, n1, n2) * mix(1., ombreObj(hp), .8);
+    col = mix(col, uFog, (1. - exp(-tmin * .0009)) * .4);
+  } else if (k < 2.5) {
+    col = objCoul(ro + rd * to, no, mo, rd);
+    col = mix(col, uFog, 1. - exp(-to * .004));
+  } else col = pierreCoul(qs, ns, rd);
+  col *= uExpo;
+  col = col * (2.51 * col + .03) / (col * (2.43 * col + .59) + .14);
+  col = mix(vec3(dot(col, vec3(.299, .587, .114))), col, 1.18);
+  vec2 vg = gl_FragCoord.xy / uRes - .5;
+  col *= 1. - dot(vg, vg) * .35;
+  gl_FragColor = vec4(clamp(col, 0., 1.), 1.);
+}`;
+
+  // Gouttes : points, taille selon la distance, petit reflet clair
+  const VSP = `
+attribute vec4 aP;
+attribute float aA;
+uniform vec3 uCam;
+uniform mat3 uCamM;
+uniform float uTan;
+uniform vec2 uRes;
+varying float vA;
+void main(){
+  vec3 d = aP.xyz - uCam;
+  vec3 v = vec3(dot(d, uCamM[0]), dot(d, uCamM[1]), dot(d, uCamM[2]));
+  vA = aA;
+  if (v.z < .06) { gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 1.; return; }
+  gl_Position = vec4(v.x / (v.z * uTan * uRes.x / uRes.y), v.y / (v.z * uTan), 0., 1.);
+  gl_PointSize = clamp(aP.w * .5 * uRes.y / (v.z * uTan), 1.5, 60.);
+}`;
+  const FSP = `
+precision mediump float;
+varying float vA;
+uniform vec3 uSunC, uAmb, uHor;
+void main(){
+  vec2 q = gl_PointCoord * 2. - 1.;
+  float r = dot(q, q);
+  if (r > 1.) discard;
+  vec3 c = mix(vec3(.9, .95, 1.) * (uAmb + uSunC * .55), uHor * .7 + uAmb * .4, smoothstep(.2, 1., r) * .5);
+  c += uSunC * .8 * smoothstep(.35, .0, length(q - vec2(-.3, .3)));
+  gl_FragColor = vec4(c, vA * smoothstep(1., .55, r));
+}`;
+
+  // ---------- textures de bruit, périodiques (répétées sans couture) ----------
+  function aleas(g) {
+    let s = g >>> 0 || 1;
+    return () => ((s = (s * 1664525 + 1013904223) >>> 0), s / 4294967296);
+  }
+  // bruit de valeur périodique : grille px × py cellules sur N pixels
+  function couche(N, px, py, rnd) {
+    const L = new Float32Array(px * py);
+    for (let i = 0; i < L.length; i++) L[i] = rnd();
+    const o = new Float32Array(N * N);
+    for (let y = 0; y < N; y++) {
+      const fy = (y / N) * py,
+        iy = Math.floor(fy),
+        ty = fy - iy,
+        sy = ty * ty * (3 - 2 * ty),
+        y0 = iy % py,
+        y1 = (iy + 1) % py;
+      for (let x = 0; x < N; x++) {
+        const fx = (x / N) * px,
+          ix = Math.floor(fx),
+          tx = fx - ix,
+          sx = tx * tx * (3 - 2 * tx),
+          x0 = ix % px,
+          x1 = (ix + 1) % px;
+        const a = L[y0 * px + x0] + (L[y0 * px + x1] - L[y0 * px + x0]) * sx,
+          b = L[y1 * px + x0] + (L[y1 * px + x1] - L[y1 * px + x0]) * sx;
+        o[y * N + x] = a + (b - a) * sy;
+      }
+    }
+    return o;
+  }
+  function fbm(N, base, oct, ani, rnd) {
+    const o = new Float32Array(N * N);
+    let amp = 0.5,
+      tot = 0;
+    for (let k = 0; k < oct; k++) {
+      const p = base << k,
+        c = couche(N, Math.min(N, p * ani), Math.min(N, p), rnd);
+      for (let i = 0; i < o.length; i++) o[i] += c[i] * amp;
+      tot += amp;
+      amp *= 0.5;
+    }
+    let mn = 1e9,
+      mx = -1e9;
+    for (let i = 0; i < o.length; i++) (mn = Math.min(mn, o[i])), (mx = Math.max(mx, o[i]));
+    for (let i = 0; i < o.length; i++) o[i] = (o[i] - mn) / (mx - mn || 1);
+    return o;
+  }
+  function texBruit(N) {
+    const r = aleas(7),
+      c = [fbm(N, 4, 5, 1, r), fbm(N, 4, 5, 1, r), fbm(N, 8, 4, 1, r), fbm(N, 4, 5, 1, r)],
+      d = new Uint8Array(N * N * 4);
+    for (let i = 0; i < N * N; i++) for (let k = 0; k < 4; k++) d[i * 4 + k] = Math.round(c[k][i] * 255);
+    return d;
+  }
+  // normal map de l'eau : petites rides un peu allongées par le vent ; alpha = hauteur
+  function texNormale(N) {
+    const r = aleas(31),
+      h = fbm(N, 8, 4, 2, r),
+      d = new Uint8Array(N * N * 4),
+      S = 3.2;
+    for (let y = 0; y < N; y++)
+      for (let x = 0; x < N; x++) {
+        const i = y * N + x,
+          dx = (h[y * N + ((x + 1) % N)] - h[y * N + ((x + N - 1) % N)]) * S,
+          dy = (h[((y + 1) % N) * N + x] - h[((y + N - 1) % N) * N + x]) * S,
+          l = Math.hypot(dx, dy, 1);
+        d[i * 4] = Math.round((-dx / l) * 127.5 + 127.5);
+        d[i * 4 + 1] = Math.round((-dy / l) * 127.5 + 127.5);
+        d[i * 4 + 2] = Math.round((1 / l) * 255);
+        d[i * 4 + 3] = Math.round(h[i] * 255);
+      }
+    return d;
+  }
+
+  function creer(cv) {
+    const opt = { antialias: !1, alpha: !1, depth: !1, stencil: !1, premultipliedAlpha: !1, powerPreference: "high-performance" };
+    const gl = cv.getContext("webgl2", opt) || cv.getContext("webgl", opt) || cv.getContext("experimental-webgl", opt);
+    const R = { ok: !1, gl };
+    if (!gl) return R;
+    const sh = (t, s) => {
+      const o = gl.createShader(t);
+      gl.shaderSource(o, s);
+      gl.compileShader(o);
+      if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o) || "shader");
+      return o;
+    };
+    const prog = (v, f) => {
+      const p = gl.createProgram();
+      gl.attachShader(p, sh(gl.VERTEX_SHADER, v));
+      gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || "link");
+      const u = {},
+        n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+      for (let i = 0; i < n; i++) {
+        const a = gl.getActiveUniform(p, i),
+          k = a.name.replace(/\[0\]$/, "");
+        u[k] = gl.getUniformLocation(p, a.name);
+      }
+      return { p, u };
+    };
+    let P, Q;
+    try {
+      P = prog(VS, FS);
+      Q = prog(VSP, FSP);
+    } catch (e) {
+      R.erreur = String(e && e.message);
+      return R;
+    }
+    const quad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const parts = gl.createBuffer();
+    const tex = (data, N, mip) => {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+      mip && gl.generateMipmap(gl.TEXTURE_2D);
+      return t;
+    };
+    const tB = tex(texBruit(256), 256, !1),
+      tN = tex(texNormale(256), 256, !0);
+    R.ok = !0;
+    R.taille = (w, h) => {
+      w = Math.max(1, Math.round(w));
+      h = Math.max(1, Math.round(h));
+      if (cv.width !== w || cv.height !== h) (cv.width = w), (cv.height = h);
+    };
+    const v3 = (l, a) => l && gl.uniform3f(l, a[0], a[1], a[2]);
+    R.image = (E) => {
+      const W = cv.width,
+        H = cv.height,
+        u = P.u,
+        C = E.ciel,
+        S = E.pierre;
+      gl.viewport(0, 0, W, H);
+      gl.disable(gl.BLEND);
+      gl.useProgram(P.p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      const la = gl.getAttribLocation(P.p, "p");
+      gl.enableVertexAttribArray(la);
+      gl.vertexAttribPointer(la, 2, gl.FLOAT, !1, 0, 0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tB);
+      gl.uniform1i(u.uBruit, 0);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, tN);
+      gl.uniform1i(u.uNorm, 1);
+      gl.uniform2f(u.uRes, W, H);
+      gl.uniform1f(u.uT, E.t);
+      v3(u.uCam, E.cam.pos);
+      gl.uniformMatrix3fv(u.uCamM, !1, E.cam.m);
+      gl.uniform1f(u.uTan, E.cam.tan);
+      v3(u.uSun, C.sun);
+      v3(u.uSunC, C.sunC);
+      v3(u.uZen, C.zen);
+      v3(u.uHor, C.hor);
+      v3(u.uFog, C.fog);
+      v3(u.uAmb, C.amb);
+      v3(u.uDeep, C.deep);
+      v3(u.uBot, C.bot);
+      gl.uniform1f(u.uNuit, C.nuit);
+      gl.uniform1f(u.uNuage, C.nuage);
+      gl.uniform1f(u.uAstre, C.astre);
+      gl.uniform1f(u.uExpo, C.expo);
+      gl.uniform1f(u.uPOn, S.on ? 1 : 0);
+      v3(u.uPP, S.pos);
+      v3(u.uPRad, S.rad);
+      v3(u.uPCol, S.col);
+      gl.uniformMatrix3fv(u.uPR, !1, S.rot);
+      gl.uniformMatrix3fv(u.uPRi, !1, S.roti);
+      gl.uniform1f(u.uPMouil, S.mouil);
+      gl.uniform1f(u.uPGraine, S.graine);
+      gl.uniform4fv(u.uOnde, E.ondes);
+      gl.uniform4fv(u.uBat, E.bateaux);
+      gl.uniform4fv(u.uOis, E.oiseaux);
+      gl.uniform1f(u.uFen, E.fen);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disableVertexAttribArray(la);
+      // gouttes
+      const n = E.parts && E.parts.n;
+      if (n) {
+        const q = Q.u;
+        gl.useProgram(Q.p);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.bindBuffer(gl.ARRAY_BUFFER, parts);
+        gl.bufferData(gl.ARRAY_BUFFER, E.parts.buf.subarray(0, n * 5), gl.DYNAMIC_DRAW);
+        const a = gl.getAttribLocation(Q.p, "aP"),
+          b = gl.getAttribLocation(Q.p, "aA");
+        gl.enableVertexAttribArray(a);
+        gl.enableVertexAttribArray(b);
+        gl.vertexAttribPointer(a, 4, gl.FLOAT, !1, 20, 0);
+        gl.vertexAttribPointer(b, 1, gl.FLOAT, !1, 20, 16);
+        v3(q.uCam, E.cam.pos);
+        gl.uniformMatrix3fv(q.uCamM, !1, E.cam.m);
+        gl.uniform1f(q.uTan, E.cam.tan);
+        gl.uniform2f(q.uRes, W, H);
+        v3(q.uSunC, C.sunC);
+        v3(q.uAmb, C.amb);
+        v3(q.uHor, C.hor);
+        gl.drawArrays(gl.POINTS, 0, n);
+        gl.disableVertexAttribArray(a);
+        gl.disableVertexAttribArray(b);
+      }
+    };
+    R.detruire = () => {
+      try {
+        const x = gl.getExtension("WEBGL_lose_context");
+        x && x.loseContext();
+      } catch (e) {}
+      R.ok = !1;
+    };
+    return R;
+  }
+
+  window.RCRendu = { creer };
+})();
+</script><script>/* Ricochets (id « ricochets ») : des pierres qui rebondissent sur un lac, vu de face depuis la berge.
+ *
+ * Fichiers du jeu (games/ricochets/) :
+ *   rendu.js       moteur WebGL (RCRendu) : eau, ciel, décor, pierre, gouttes ; aucune librairie
+ *   jeu.js         ce fichier : état partagé, lobby, modes, physique, sauvegarde, accroches
+ *   musique.js     RCA : points d'accroche audio (vides, remplis par l'étape Musique) et rcMus(on)
+ *   tuto.js        tutoriel de Zeni (TJ.ajouter("ricochets", …))
+ *   apparence.css  interface posée sur le lac
+ * Ouverture : act.open("ricochets") → rcOuvrir(). Une seule scène de lac ; le jeu s'ouvre sur Ricochets libres.
+ *
+ * ===== Structure pour la suite =====
+ * window.RICO (état partagé et API) :
+ *   RICO.etat        { mode, repli, lancers (cette session), vol (pierre en l'air), dernier {rebonds, distance} }
+ *   RICO.ecrans      un écran par mode, RC_ECRANS[id] = { nom, court, ico, pret, lancer, cam {yaw, pitch},
+ *                  entrer(), sortir(), panneau() → HTML de la carte du centre (modes pas encore prêts) }.
+ *                  Modes : "libre" (prêt), "niveaux", "empilement", "cabane" (« Bientôt »).
+ *   RC_NIVEAUX     tableau des niveaux (vide) : { id, nom, objectif: {rebonds?, distance?, cible?}, etoiles: [..] }.
+ *   RICO.accroches   fonctions appelées par le jeu, vides par défaut ; les étapes suivantes les remplacent :
+ *                    avantLancer(l)  l = {vitesse, elev, cap, sp, tilt} ; renvoyer false pour refuser
+ *                    rebond(r)       r = {n, x, z, force, qualite}
+ *                    finLancer(f)    f = {rebonds, distance, pierre}
+ *                    changerMode(nouveau, ancien)
+ *                    image(dt)       à chaque image (caméra qui suit la pierre, cibles…)
+ *   RICO.sauve       get(nom) / set(nom, valeur) sur les clés rc: (SV ci-dessous) : records, réglages,
+ *                  inventaire, niveaux réussis (et étoiles), journal des pierres, record d'empilement.
+ *   RICO.mode(id), RICO.lancer(l), RICO.pierreEcran(), RICO.heure(h|null), RICO.qualite(q|null), RICO.perf()
+ * Audio : RCA.evenement(nom, force) avec nom = lancer | rebond | plouf | record | mode ;
+ *         RCA.ambiance(lieu, mode, meteo) ; RCA.stabilite(x) pendant le vol (x = 0..1).
+ */
+const RC_NIVEAUX = [];
+(() => {
+  "use strict";
+  const ID = "ricochets";
+  // ---------- sauvegarde (stockage habituel de Calmos, clés rc:) ----------
+  const SV = {
+    records: ["rc:rec", { r: 0, d: 0, n: 0 }],
+    reglages: ["rc:reg", { repli: 0, moment: "auto" }],
+    inventaire: ["rc:inv", {}],
+    niveaux: ["rc:niv", {}], // { idNiveau: étoiles 1..3 }
+    journal: ["rc:jrn", []], // pierres trouvées : [{ t: type, n: nombre }]
+    empilement: ["rc:emp", 0],
+  };
+  const sauve = {
+    get: (k) => {
+      const s = SV[k];
+      if (!s) return null;
+      const v = st.get(s[0], null);
+      return v == null ? JSON.parse(JSON.stringify(s[1])) : v;
+    },
+    set: (k, v) => SV[k] && st.set(SV[k][0], v),
+  };
+
+  // ---------- écrans (un par mode) ----------
+  const ICO = {
+    libre: '<ellipse cx="6" cy="17.5" rx="3.6" ry="1.5"/><path d="M9.5 15.5q2.5-6 5.5 0q1.8-3.6 3.6 0q1-2 2 0"/>',
+    niveaux: '<path d="M5 21V4M5 4h11l-2 3.5 2 3.5H5"/>',
+    empilement:
+      '<ellipse cx="12" cy="19" rx="7" ry="2.2"/><ellipse cx="12" cy="14.2" rx="5" ry="1.9"/><ellipse cx="12" cy="9.8" rx="3.4" ry="1.6"/><ellipse cx="12" cy="6.1" rx="2" ry="1.1"/>',
+    cabane: '<path d="M3 11.5l9-7 9 7M6 9.8V20h12V9.8M10 20v-5h4v5"/>',
+    auto: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    aube: '<path d="M3 18h18M6 14.5a6 6 0 0 1 12 0M12 4v3M4.6 8l2 1.6M19.4 8l-2 1.6"/>',
+    jour: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+    soir: '<path d="M3 18h18M7 14.5a5 5 0 0 1 10 0M12 11V5M9 8l3 3 3-3"/>',
+    nuit: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    regles: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5M9 8h7M9 12h5"/>',
+    repli: '<path d="M6 15l6-6 6 6"/>',
+    sac: '<path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2"/>',
+    livre: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5"/>',
+    reglage: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  };
+  const ico = (k, c) => `<svg class="${c || "rcIc"}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k] || ""}</svg>`;
+  const bientot = (k, titre, txt) =>
+    `<div class="rcCarte"><div class="rcCi">${ico(k, "rcCic")}</div><h2>${titre}</h2><p>${txt}</p><b class="rcBt">Bientôt</b><button class="rcRet" data-a="rcMode" data-v="libre">Revenir aux ricochets</button></div>`;
+  const RC_ECRANS = {
+    libre: { nom: "Ricochets libres", court: "Libres", ico: "libre", pret: 1, lancer: 1, cam: { yaw: 0, pitch: -0.105 } },
+    niveaux: {
+      nom: "Niveaux",
+      court: "Niveaux",
+      ico: "niveaux",
+      cam: { yaw: -0.2, pitch: -0.06 },
+      panneau: () => bientot("niveaux", "Niveaux", "Des défis au fil du lac, à ton rythme."),
+    },
+    empilement: {
+      nom: "Empilement",
+      court: "Empilement",
+      ico: "empilement",
+      cam: { yaw: -0.64, pitch: -0.2 },
+      panneau: () => bientot("empilement", "Empilement", "Empile des galets sur le ponton, tout doucement."),
+    },
+    cabane: {
+      nom: "Cabane",
+      court: "Cabane",
+      ico: "cabane",
+      cam: { yaw: 0.9, pitch: -0.05 },
+      panneau: () =>
+        `<div class="rcCarte"><div class="rcCi">${ico("cabane", "rcCic")}</div><h2>La cabane</h2><ul class="rcLis">${[
+          ["sac", "Inventaire"],
+          ["livre", "Journal des pierres"],
+          ["reglage", "Réglages"],
+        ]
+          .map(([k, n]) => `<li>${ico(k)}<span>${n}</span><em>Bientôt</em></li>`)
+          .join("")}</ul><button class="rcRet" data-a="rcMode" data-v="libre">Revenir aux ricochets</button></div>`,
+    },
+  };
+  const MODES = ["libre", "niveaux", "empilement", "cabane"];
+  const accroches = { avantLancer: () => !0, rebond: () => {}, finLancer: () => {}, changerMode: () => {}, image: () => {} };
+
+  // ---------- pierres ----------
+  const PIERRES = [
+    { t: "dore", n: "Galet doré", col: [0.62, 0.47, 0.27] },
+    { t: "ardoise", n: "Ardoise", col: [0.37, 0.39, 0.43] },
+    { t: "vert", n: "Galet vert", col: [0.25, 0.32, 0.26] },
+    { t: "granit", n: "Granit rose", col: [0.6, 0.44, 0.39] },
+    { t: "quartz", n: "Quartz", col: [0.8, 0.78, 0.73] },
+    { t: "basalte", n: "Basalte", col: [0.22, 0.22, 0.24] },
+  ];
+  const nouvellePierre = () => {
+    const p = PIERRES[Math.floor(Math.random() * PIERRES.length)],
+      k = 0.9 + Math.random() * 0.22;
+    return { ...p, rad: [0.066 * k, 0.021 * (0.9 + Math.random() * 0.25), 0.054 * k], graine: Math.random() * 50 };
+  };
+
+  // ---------- état ----------
+  const etat = { mode: "libre", repli: 0, lancers: 0, vol: !1, dernier: null };
+  let R = null, // moteur de rendu
+    CV = null,
+    RAF = 0,
+    ARR = [],
+    IV = 0,
+    T = 0, // temps du jeu (s)
+    TP = 0, // dernier performance.now()
+    W = 1,
+    H = 1,
+    DPR = 1,
+    Q = 0.85, // qualité (part de la résolution)
+    QF = null, // qualité forcée (tests)
+    HF = null, // heure forcée (moment choisi ou tests)
+    HV = null; // heure affichée pendant le passage doux d'un moment à l'autre
+  const cam = { yaw: 0, pitch: -0.105, fov: 1, zoom: 0, pos: [0, 1.6, 0], m: new Float32Array(9), tan: 0.55 };
+  const P = {
+    s: "main", // main | vol | glisse | coule | fini
+    pierre: nouvellePierre(),
+    p: [0, 0, 0],
+    v: [0, 0, 0],
+    tilt: 0,
+    spin: 0,
+    sp: 0,
+    phi: 0,
+    reb: 0,
+    o: [0, 0],
+    mouil: 0,
+    tf: 0, // instant de la fin
+    ta: 0, // arrivée de la nouvelle pierre en main
+    g: null, // geste en cours
+  };
+  const ONDES = new Float32Array(64);
+  let iOnde = 0;
+  const onde = (x, z, a, dt) => {
+    const i = iOnde++ % 16;
+    ONDES.set([x, z, T + (dt || 0), a], i * 4);
+  };
+  const MAXP = 700,
+    PB = new Float32Array(MAXP * 5),
+    PARTS = [];
+  let CRN = 0; // 1 pendant qu'on crée la couronne de la fin
+  const goutte = (x, y, z, vx, vy, vz, s, a, vie) => {
+    PARTS.length < MAXP && PARTS.push({ x, y, z, vx, vy, vz, s, a, vie, t: 0, c: CRN });
+  };
+  const BAT = new Float32Array(12),
+    OIS = new Float32Array(16);
+  const bateaux = [
+    { az: -0.17, v: 0.0016, d: 170, s: 3.2 },
+    { az: 0.13, v: -0.0011, d: 210, s: 2.8 },
+    { az: 0.62, v: 0.0009, d: 150, s: 3.6 },
+  ];
+  let oiseaux = [],
+    oisT = 4;
+  const calme = () => {
+    try {
+      return !!(window.CALM && CALM()) || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch (e) {
+      return !1;
+    }
+  };
+
+  // ---------- ciel selon l'heure réelle ----------
+  const K = [
+    // e (degrés) : zénith, horizon, soleil, ambiance, brume, eau profonde, fond du lac
+    [-12, [0.03, 0.05, 0.13], [0.1, 0.14, 0.25], [0.62, 0.7, 0.88], [0.13, 0.16, 0.25], [0.1, 0.13, 0.22], [0.015, 0.035, 0.07], [0.09, 0.1, 0.12]],
+    [-4, [0.1, 0.14, 0.32], [0.6, 0.4, 0.43], [0.95, 0.5, 0.35], [0.2, 0.19, 0.27], [0.45, 0.36, 0.42], [0.04, 0.08, 0.13], [0.2, 0.18, 0.18]],
+    [3, [0.25, 0.38, 0.66], [1.0, 0.68, 0.44], [1.35, 0.78, 0.42], [0.36, 0.33, 0.37], [0.86, 0.68, 0.56], [0.05, 0.13, 0.19], [0.4, 0.33, 0.25]],
+    [15, [0.14, 0.36, 0.76], [0.64, 0.76, 0.9], [1.25, 1.12, 0.95], [0.42, 0.48, 0.58], [0.66, 0.75, 0.85], [0.03, 0.14, 0.24], [0.45, 0.39, 0.3]],
+    [55, [0.1, 0.3, 0.72], [0.56, 0.72, 0.9], [1.35, 1.28, 1.15], [0.45, 0.52, 0.63], [0.62, 0.72, 0.86], [0.03, 0.15, 0.27], [0.48, 0.42, 0.32]],
+  ];
+  const lerp = (a, b, t) => a + (b - a) * t,
+    lv = (a, b, t) => a.map((x, i) => lerp(x, b[i], t)),
+    sat = (x) => Math.max(0, Math.min(1, x)),
+    lisse = (a, b, x) => {
+      const t = sat((x - a) / (b - a));
+      return t * t * (3 - 2 * t);
+    };
+  const CIEL = {};
+  let cielT = -99;
+  const MOMENTS = { auto: [null, "Heure réelle"], aube: [6.9, "Aube"], jour: [15.6, "Jour"], soir: [18.3, "Soir"], nuit: [22.6, "Nuit"] },
+    ORDRE_M = ["auto", "aube", "jour", "soir", "nuit"];
+  const heureReelle = () => {
+    const d = new Date();
+    return d.getHours() + d.getMinutes() / 60;
+  };
+  let passage = null;
+  function versHeure(h) {
+    const de = HV != null ? HV : HF != null ? HF : heureReelle(),
+      vers = h != null ? h : heureReelle();
+    passage = { de, d: (vers - de + 24) % 24, t: 0, fin: h };
+  }
+  function calculerCiel() {
+    const d = new Date(),
+      h = (HV != null ? HV : HF != null ? HF : heureReelle()) % 24,
+      e = 55 * Math.sin((Math.PI * (h - 6.5)) / 12),
+      az = ((((h - 6.5) / 12) % 2) - 0.5) * 0.55;
+    let i = 0;
+    while (i < K.length - 2 && e > K[i + 1][0]) i++;
+    const a = K[i],
+      b = K[i + 1],
+      t = sat((e - a[0]) / (b[0] - a[0]));
+    const nuit = lisse(-3, -10, e),
+      er = (Math.max(e, -6) * Math.PI) / 180;
+    let sun = [Math.sin(az) * Math.cos(er), Math.sin(er), Math.cos(az) * Math.cos(er)];
+    // la nuit, la lune éclaire le lac (en face, assez haute)
+    if (nuit > 0.5) sun = [Math.sin(0.22) * Math.cos(0.3), Math.sin(0.3), Math.cos(0.22) * Math.cos(0.3)];
+    const jour = Math.floor(d.getTime() / 864e5);
+    Object.assign(CIEL, {
+      zen: lv(a[1], b[1], t),
+      hor: lv(a[2], b[2], t),
+      sunC: lv(a[3], b[3], t).map((x) => x * (nuit > 0.5 ? 0.8 : 1) * (e < -3 && nuit <= 0.5 ? 0.35 : 1)),
+      amb: lv(a[4], b[4], t),
+      fog: lv(a[5], b[5], t),
+      deep: lv(a[6], b[6], t),
+      bot: lv(a[7], b[7], t),
+      sun,
+      nuit,
+      astre: nuit > 0.5 ? 1 : 0,
+      nuage: 0.25 + 0.4 * ((((Math.sin(jour * 12.9898) * 43758.5453) % 1) + 1) % 1),
+      expo: 1 + nuit * 0.35,
+      e,
+      lieu: e < -6 ? "nuit" : e < 4 ? (h < 12 ? "aube" : "crepuscule") : "jour",
+    });
+    cielT = T;
+  }
+
+  // ---------- caméra ----------
+  function majCam(dt) {
+    const E = RC_ECRANS[etat.mode] || RC_ECRANS.libre;
+    let ty = E.cam.yaw,
+      tp = E.cam.pitch,
+      tz = 0;
+    // en vol, la caméra accompagne un peu la pierre (et serre le cadre quand elle file au loin)
+    if (etat.mode === "libre" && (P.s === "vol" || P.s === "glisse" || P.s === "coule")) {
+      const dz = Math.max(1, P.p[2]);
+      ty += Math.atan2(P.p[0], dz) * 0.45;
+      tz = lisse(8, 45, dz);
+    }
+    const k = 1 - Math.exp(-dt * 2.2);
+    cam.yaw += (ty - cam.yaw) * k;
+    cam.pitch += (tp - cam.pitch) * k;
+    cam.zoom += (tz - cam.zoom) * (1 - Math.exp(-dt * 1.2));
+    const fov = ((W / H < 1 ? 58 : 44) - 14 * cam.zoom) * (Math.PI / 180);
+    cam.tan = Math.tan(fov / 2);
+    const cy = Math.cos(cam.yaw),
+      sy = Math.sin(cam.yaw),
+      cp = Math.cos(cam.pitch),
+      sp = Math.sin(cam.pitch);
+    const f = [sy * cp, sp, cy * cp],
+      r = [cy, 0, -sy],
+      u = [-sp * sy, cp, -sp * cy];
+    cam.m.set([...r, ...u, ...f]);
+  }
+  // point du monde → écran (px CSS)
+  function ecran(p) {
+    const m = cam.m,
+      d = [p[0] - cam.pos[0], p[1] - cam.pos[1], p[2] - cam.pos[2]];
+    const x = d[0] * m[0] + d[1] * m[1] + d[2] * m[2],
+      y = d[0] * m[3] + d[1] * m[4] + d[2] * m[5],
+      z = d[0] * m[6] + d[1] * m[7] + d[2] * m[8];
+    if (z < 0.05) return null;
+    return [W / 2 + (x / (z * cam.tan)) * (H / 2), H / 2 - (y / (z * cam.tan)) * (H / 2)];
+  }
+  const horizonY = () => H / 2 - (Math.tan(-cam.pitch) / cam.tan) * (H / 2);
+  // la pierre en main : en bas à droite du cadre, dans le repère de la caméra
+  function mainMonde(ox, oy) {
+    const m = cam.m,
+      pay = W / H > 1,
+      l = [(pay ? 0.24 : 0.13) + (ox || 0), (pay ? -0.24 : -0.4) + (oy || 0), pay ? 1.15 : 1.05];
+    return [0, 1, 2].map((i) => cam.pos[i] + m[i] * l[0] + m[3 + i] * l[1] + m[6 + i] * l[2]);
+  }
+
+  // ---------- physique ----------
+  const GR = 9.81,
+    DEG = Math.PI / 180;
+  function lancer(l) {
+    if (P.s !== "main" || etat.mode !== "libre") return !1;
+    if (accroches.avantLancer(l) === !1) return !1;
+    const p = mainMonde(),
+      ch = Math.cos(l.elev);
+    P.p = p;
+    P.v = [Math.sin(l.cap) * ch * l.vitesse, Math.sin(l.elev) * l.vitesse, Math.cos(l.cap) * ch * l.vitesse];
+    P.sp = sat(l.sp);
+    P.spin = 12 + 34 * P.sp;
+    P.tilt = l.tilt;
+    P.reb = 0;
+    P.o = [p[0], p[2]];
+    P.mouil = 0;
+    P.s = "vol";
+    P.tl = T;
+    P.g = null;
+    etat.vol = !0;
+    etat.lancers++;
+    const r = sauve.get("records");
+    r.n = (r.n || 0) + 1;
+    sauve.set("records", r);
+    try {
+      RCA.evenement("lancer", sat(l.vitesse / 22));
+    } catch (e) {}
+    aide();
+    hud(1);
+    return !0;
+  }
+  // geste → lancer : vitesse = puissance, sens = direction, hauteur du lâcher = angle (bas et rasant = idéal)
+  function geste(G) {
+    const L = G.pts,
+      fin = L[L.length - 1];
+    let i = L.length - 1;
+    while (i > 0 && fin.t - L[i - 1].t < 110) i--;
+    const a = L[Math.max(0, i - 1)],
+      dt = Math.max(16, fin.t - a.t) / 1000,
+      vx = (fin.x - a.x) / dt,
+      vy = (fin.y - a.y) / dt,
+      tot = Math.hypot(fin.x - L[0].x, fin.y - L[0].y);
+    if (fin.y - L[0].y > -22 || vy > -120) return null; // pas assez vers le lac : la pierre reste en main
+    let chemin = 0;
+    for (let k = 1; k < L.length; k++) chemin += Math.hypot(L[k].x - L[k - 1].x, L[k].y - L[k - 1].y);
+    const droit = sat(tot / Math.max(1, chemin)),
+      vn = Math.hypot(vx, vy) / H,
+      pw = sat((vn - 0.3) / 3),
+      hY = horizonY(),
+      h = (fin.y - hY) / Math.max(40, H - hY);
+    return {
+      vitesse: 6 + 16 * Math.pow(pw, 0.9),
+      elev: Math.max(-2, Math.min(38, (0.55 - h) * 46)) * DEG,
+      cap: Math.max(-0.42, Math.min(0.42, Math.atan2(vx, -vy) * 0.55)) + cam.yaw,
+      sp: pw * (0.35 + 0.65 * droit * droit),
+      tilt: (3 + (1 - droit) * 9 + (Math.random() - 0.5) * 3) * DEG,
+    };
+  }
+  const rive = (x) => 3.1 + 0.28 * Math.sin(x * 0.7) + 0.16 * Math.sin(x * 1.9 + 1) + 6.6 * Math.exp(-(((x - 10.3) / 5) ** 2));
+  function impact() {
+    if (P.p[2] < rive(P.p[0])) return (P.v = [0, 0, 0]), (P.p[1] = 0.02), finir();
+    const v = P.v,
+      vh = Math.hypot(v[0], v[2]),
+      beta = Math.atan2(-v[1], vh) / DEG,
+      alpha = P.tilt / DEG + beta,
+      q = Math.exp(-Math.pow((alpha - 20) / 12, 2)),
+      vmin = 2.2 + 2.2 * (1 - q),
+      force = sat(Math.hypot(vh * 0.25, v[1]) / 5);
+    P.mouil = 1;
+    if (beta > 34 || alpha > 42 || vh < vmin) {
+      // la pierre ne rebondit plus : elle glisse un peu si elle arrive à plat, puis coule
+      if (beta < 12 && vh > 1) return (P.s = "glisse"), (P.p[1] = 0.004), (P.v[1] = 0), (P.gt = 0);
+      return couler(force);
+    }
+    P.reb++;
+    const sp = P.sp,
+      nvh = vh * (1 - (0.1 + 0.18 * (1 - q) + 0.06 * (1 - sp))),
+      k = nvh / vh;
+    P.v = [v[0] * k, vh * (0.085 + 0.1 * q) * (0.75 + 0.25 * sp), v[2] * k];
+    P.p[1] = 0.001;
+    P.tilt = Math.max(-5, Math.min(40, P.tilt / DEG + (1 - sp) * (Math.random() * 2 - 1) * 6 + 1)) * DEG;
+    P.sp *= 0.94;
+    P.spin *= 0.95;
+    onde(P.p[0], P.p[2], 0.25 + 0.75 * force);
+    eclabousse(P.p, v, force, 0);
+    try {
+      RCA.evenement("rebond", force);
+    } catch (e) {}
+    accroches.rebond({ n: P.reb, x: P.p[0], z: P.p[2], force, qualite: q });
+  }
+  function couler(force) {
+    P.s = "coule";
+    P.v = [P.v[0] * 0.15, -0.5, P.v[2] * 0.15];
+    onde(P.p[0], P.p[2], 1.1);
+    onde(P.p[0], P.p[2], 0.45, 0.35);
+    eclabousse(P.p, P.v, Math.max(0.55, force), 1);
+    try {
+      RCA.evenement("plouf", force);
+    } catch (e) {}
+  }
+  function eclabousse(p, v, f, couronne) {
+    const vh = Math.hypot(v[0], v[2]) || 1,
+      dx = v[0] / vh,
+      dz = v[2] / vh;
+    const n = Math.round(10 + 26 * f);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2,
+        r = 0.3 + Math.random() * 1.2;
+      goutte(
+        p[0],
+        0.01,
+        p[2],
+        Math.cos(a) * r * 0.7 + dx * vh * 0.12,
+        0.8 + Math.random() * 2.2 * (0.4 + f),
+        Math.sin(a) * r * 0.7 + dz * vh * 0.12,
+        0.008 + Math.random() * 0.016,
+        0.85,
+        1.4,
+      );
+    }
+    if (!couronne) return;
+    // couronne d'eau et petit jet central, comme une vraie éclaboussure
+    CRN = 1;
+    for (let i = 0; i < 90; i++) {
+      const a = (i / 44) * Math.PI * 2 + Math.random() * 0.1,
+        r = 0.6 + Math.random() * 0.5;
+      goutte(p[0] + Math.cos(a) * 0.06, 0.01, p[2] + Math.sin(a) * 0.06, Math.cos(a) * r, 1.4 + Math.random() * 1.6, Math.sin(a) * r, 0.03 + Math.random() * 0.03, 0.55, 1);
+    }
+    for (let i = 0; i < 16; i++)
+      goutte(p[0] + (Math.random() - 0.5) * 0.03, 0.02, p[2] + (Math.random() - 0.5) * 0.03, (Math.random() - 0.5) * 0.35, 2.4 + Math.random() * 1.8, (Math.random() - 0.5) * 0.35, 0.014 + Math.random() * 0.016, 0.9, 1.6);
+    CRN = 0;
+  }
+  function physique(dt) {
+    const v = P.v,
+      p = P.p;
+    if (P.s === "vol") {
+      v[1] -= GR * dt;
+      p[0] += v[0] * dt;
+      p[1] += v[1] * dt;
+      p[2] += v[2] * dt;
+      P.phi += P.spin * dt;
+      if (p[1] <= 0.012 && v[1] < 0) impact();
+      try {
+        RCA.stabilite(P.sp);
+      } catch (e) {}
+    } else if (P.s === "glisse") {
+      const vh = Math.hypot(v[0], v[2]),
+        nv = Math.max(0, vh - 9 * dt),
+        k = vh ? nv / vh : 0;
+      v[0] *= k;
+      v[2] *= k;
+      p[0] += v[0] * dt;
+      p[2] += v[2] * dt;
+      P.phi += P.spin * dt * 0.5;
+      P.gt = (P.gt || 0) + dt;
+      if (P.gt > 0.1) (P.gt = 0), onde(p[0], p[2], 0.25);
+      if (nv < 0.7) couler(0.4);
+    } else if (P.s === "coule") {
+      p[0] += v[0] * dt;
+      p[2] += v[2] * dt;
+      p[1] += v[1] * dt;
+      v[0] *= 1 - dt * 3;
+      v[2] *= 1 - dt * 3;
+      if (p[1] < -0.2) finir();
+    }
+    if ((P.s === "vol" || P.s === "glisse") && (Math.hypot(p[0], p[2]) > 160 || T - P.tl > 40)) couler(0.3);
+  }
+  function finir() {
+    P.s = "fini";
+    P.tf = T;
+    P.fin = [P.p[0], P.p[2]];
+    etat.vol = !1;
+    const d = Math.round(Math.hypot(P.p[0] - P.o[0], P.p[2] - P.o[1])),
+      res = { rebonds: P.reb, distance: d, pierre: P.pierre.t };
+    etat.dernier = res;
+    const r = sauve.get("records"),
+      prem = (r.n || 0) <= 1,
+      nr = P.reb > (r.r || 0),
+      nd = d > (r.d || 0) && P.reb > 0;
+    nr && (r.r = P.reb);
+    nd && (r.d = d);
+    (nr || nd) && sauve.set("records", r);
+    if (!prem && (nr || nd)) {
+      toast(nr ? `Nouveau record : <b>${P.reb}</b> rebond${P.reb > 1 ? "s" : ""}` : `Nouveau record : <b>${d} m</b>`);
+      try {
+        RCA.evenement("record", 1);
+      } catch (e) {}
+    }
+    hud(1);
+    accroches.finLancer(res);
+  }
+
+  // ---------- gouttes, ambiance ----------
+  function animer(dt) {
+    for (let i = PARTS.length - 1; i >= 0; i--) {
+      const g = PARTS[i];
+      g.t += dt;
+      g.vy -= GR * dt;
+      g.x += g.vx * dt;
+      g.y += g.vy * dt;
+      g.z += g.vz * dt;
+      if (g.y < 0 || g.t > g.vie) PARTS.splice(i, 1);
+    }
+    let n = 0;
+    for (const g of PARTS) {
+      const o = n * 5,
+        d = Math.hypot(g.x - cam.pos[0], g.z - cam.pos[2]);
+      PB[o] = g.x;
+      PB[o + 1] = g.y;
+      PB[o + 2] = g.z;
+      PB[o + 3] = g.s * (1 + Math.max(0, d - 4) * (g.c ? 0.09 : 0.05));
+      PB[o + 4] = g.a * (1 - g.t / g.vie);
+      n++;
+    }
+    const fige = calme();
+    bateaux.forEach((b, i) => {
+      fige || (b.az += b.v * dt * 0.2);
+      BAT.set([b.az, b.d, b.s, 1], i * 4);
+    });
+    if (!fige) {
+      oisT -= dt;
+      if (oisT < 0 && oiseaux.length < 3) {
+        oisT = 14 + Math.random() * 26;
+        const dir = Math.random() < 0.5 ? 1 : -1,
+          az = cam.yaw - dir * 0.7,
+          el = 0.1 + Math.random() * 0.14;
+        for (let k = 0; k < 1 + Math.floor(Math.random() * 2) && oiseaux.length < 4; k++)
+          oiseaux.push({ az: az - dir * k * 0.03, el: el + k * 0.012, v: dir * (0.035 + Math.random() * 0.01), s: 0.007 + Math.random() * 0.003, ph: Math.random() * 6, t: 0 });
+      }
+      oiseaux.forEach((o) => ((o.az += o.v * dt), (o.t += dt), (o.el += Math.sin(o.t * 0.7) * 0.0004)));
+      oiseaux = oiseaux.filter((o) => o.t < 40);
+    }
+    OIS.fill(0);
+    oiseaux.slice(0, 4).forEach((o, i) => OIS.set([o.az, o.el, CIEL.nuit > 0.6 ? 0 : o.s, o.ph], i * 4));
+    return n;
+  }
+
+  // ---------- image ----------
+  const RAD = [0, 0, 0],
+    ROT = new Float32Array(9),
+    ROTI = new Float32Array(9);
+  function orienter(cap, tilt, phi) {
+    const f0 = [Math.sin(cap), 0, Math.cos(cap)],
+      r0 = [Math.cos(cap), 0, -Math.sin(cap)],
+      ct = Math.cos(tilt),
+      st_ = Math.sin(tilt),
+      f1 = [f0[0] * ct, st_, f0[2] * ct],
+      u1 = [-f0[0] * st_, ct, -f0[2] * st_],
+      cf = Math.cos(phi),
+      sf = Math.sin(phi),
+      X = [0, 1, 2].map((i) => r0[i] * cf + f1[i] * sf),
+      Z = [0, 1, 2].map((i) => f1[i] * cf - r0[i] * sf);
+    ROTI.set([...X, ...u1, ...Z]);
+    ROT.set([X[0], u1[0], Z[0], X[1], u1[1], Z[1], X[2], u1[2], Z[2]]);
+  }
+  let perf = { ms: 16.7, n: 0, t: 0, bon: 0 };
+  function image(now) {
+    RAF = 0;
+    if (!vivant()) return arreter();
+    const dt = Math.min(0.05, Math.max(0, (now - (TP || now)) / 1000));
+    TP = now;
+    T += dt;
+    if (passage) {
+      passage.t = Math.min(1, passage.t + dt / 2.4);
+      const k = passage.t * passage.t * (3 - 2 * passage.t);
+      HV = passage.de + passage.d * k;
+      if (passage.t >= 1) (HF = passage.fin), (HV = null), (passage = null);
+      calculerCiel();
+    } else if (T - cielT > 20) calculerCiel();
+    for (let k = 0; k < 4; k++) physique(dt / 4);
+    if (P.s === "fini" && T - P.tf > 1.4) (P.s = "main"), (P.pierre = nouvellePierre()), (P.ta = T), (P.mouil = 0);
+    majCam(dt);
+    accroches.image(dt);
+    const n = animer(dt);
+    // la pierre
+    const pr = P.pierre,
+      enMain = P.s === "main" && RC_ECRANS[etat.mode].lancer;
+    let on = enMain || P.s === "vol" || P.s === "glisse" || (P.s === "coule" && P.p[1] > -0.15);
+    if (enMain) {
+      const g = P.g,
+        mt = sat((T - P.ta) / 0.5),
+        ox = g ? (g.x - g.x0) * 0.0009 : 0,
+        oy = g ? -(g.y - g.y0) * 0.0009 : 0,
+        bal = calme() ? 0 : Math.sin(T * 1.3) * 0.004;
+      P.p = mainMonde(ox, oy - (1 - mt * (2 - mt)) * 0.35 + bal);
+      orienter(cam.yaw + 0.5, 0.5, 0.35 + Math.sin(T * 0.6) * 0.05);
+    } else if (on) {
+      const vh = Math.hypot(P.v[0], P.v[2]);
+      orienter(vh > 0.05 ? Math.atan2(P.v[0], P.v[2]) : 0, P.tilt, P.phi);
+    }
+    const dc = Math.hypot(P.p[0] - cam.pos[0], P.p[2] - cam.pos[2]),
+      ex = 1 + Math.max(0, dc - 4) * 0.028;
+    RAD[0] = pr.rad[0] * ex;
+    RAD[1] = pr.rad[1] * ex;
+    RAD[2] = pr.rad[2] * ex;
+    P.mouil = Math.max(0, P.mouil - (P.s === "main" ? dt * 0.2 : 0));
+    R.image({
+      t: T,
+      cam,
+      ciel: CIEL,
+      pierre: { on, pos: P.p, rot: ROT, roti: ROTI, rad: RAD, col: pr.col, mouil: P.mouil, graine: pr.graine },
+      ondes: ONDES,
+      bateaux: BAT,
+      oiseaux: OIS,
+      fen: CIEL.nuit > 0.3 || CIEL.e < 2 ? 1 : 0,
+      parts: { buf: PB, n },
+    });
+    if (P.s === "vol" || P.s === "glisse") hud(0);
+    qualite(dt);
+    RAF = requestAnimationFrame(image);
+  }
+  // qualité adaptative : baisse la résolution si la fluidité chute, remonte quand tout va bien
+  function qualite(dt) {
+    if (!dt) return;
+    perf.ms = perf.ms * 0.9 + dt * 1000 * 0.1;
+    perf.t += dt;
+    if (perf.t < 1.2) return;
+    perf.t = 0;
+    if (QF != null) return;
+    const fps = 1000 / perf.ms;
+    if (fps < 52 && Q > 0.4) (Q = Math.max(0.4, Q * 0.86)), (perf.bon = 0), taille();
+    else if (fps > 58 && Q < 1 && ++perf.bon >= 3) (Q = Math.min(1, Q * 1.07)), (perf.bon = 0), taille();
+  }
+  function taille() {
+    if (!CV || !R) return;
+    W = innerWidth;
+    H = innerHeight;
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    const q = QF != null ? QF : Q;
+    CV.style.width = W + "px";
+    CV.style.height = H + "px";
+    R.taille(W * DPR * q, H * DPR * q);
+  }
+
+  // ---------- interface ----------
+  const $id = (i) => document.getElementById(i);
+  const vivant = () => !!(CV && CV.isConnected);
+  let hudT = 0;
+  function hud(force) {
+    const h = $id("rcHud");
+    if (!h) return;
+    const d = Math.round(Math.hypot(P.p[0] - P.o[0], P.p[2] - P.o[1]));
+    h.innerHTML = `<span><b>${P.reb}</b> rebond${P.reb > 1 ? "s" : ""}</span><span><b>${P.s === "main" ? 0 : d}</b> m</span>`;
+    if (force) {
+      h.classList.add("on");
+      clearTimeout(hudT);
+      hudT = setTimeout(() => P.s === "main" && h.classList.remove("on"), 4200);
+    }
+  }
+  let toastT = 0;
+  function toast(html) {
+    const t = $id("rcRec");
+    if (!t) return;
+    t.innerHTML = html;
+    t.classList.remove("on");
+    void t.offsetWidth;
+    t.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove("on"), 2800);
+  }
+  function aide() {
+    const a = $id("rcAide");
+    if (!a) return;
+    const r = sauve.get("records");
+    a.classList.toggle("on", etat.mode === "libre" && P.s === "main" && (r.n || 0) < 3 && !etat.lancers && !(window.TU && TU.busy()));
+  }
+  function repli(v) {
+    etat.repli = v ? 1 : 0;
+    document.body.classList.toggle("rcRepli", !!v);
+    const r = sauve.get("reglages");
+    r.repli = etat.repli;
+    sauve.set("reglages", r);
+  }
+  // bouton du moment de la journée : heure réelle, aube, jour, soir, nuit
+  function moment(m) {
+    const b = $id("rcMo");
+    b && ((b.innerHTML = ico(m)), b.setAttribute("aria-label", "Moment de la journée : " + MOMENTS[m][1]));
+  }
+  function changerMode(m) {
+    if (!RC_ECRANS[m]) return;
+    const a = etat.mode;
+    if (a === m) return;
+    const E0 = RC_ECRANS[a];
+    E0 && E0.sortir && E0.sortir();
+    etat.mode = m;
+    const E = RC_ECRANS[m];
+    E.entrer && E.entrer();
+    document.querySelectorAll("#rcModes button").forEach((b) => b.setAttribute("aria-selected", b.dataset.v === m));
+    const p = $id("rcPan");
+    if (p) {
+      p.innerHTML = E.panneau ? E.panneau() : "";
+      p.classList.toggle("on", !!E.panneau);
+    }
+    if (P.s === "main") P.g = null;
+    E.lancer || ($id("rcHud") || { classList: { remove() {} } }).classList.remove("on");
+    aide();
+    try {
+      RCA.evenement("mode", 0);
+      RCA.ambiance("lac", m, { moment: CIEL.lieu, nuage: CIEL.nuage });
+    } catch (e) {}
+    accroches.changerMode(m, a);
+  }
+  function rendre() {
+    const onglets = MODES.map((m) => {
+      const E = RC_ECRANS[m];
+      return `<button role="tab" data-a="rcMode" data-v="${m}" aria-selected="${m === etat.mode}" aria-label="${esc(E.nom)}${E.pret ? "" : " (bientôt)"}"${E.pret ? "" : ' class="rcSoon"'}>${ico(E.ico)}${esc(E.court)}</button>`;
+    }).join("");
+    app.innerHTML = `<div class="rcL" id="rcL">
+<canvas id="rcCv" aria-label="Le lac, vu depuis la berge"></canvas>
+<div class="rcHaut" id="rcHaut">
+<div class="top stk rcTop"><button class="back" data-a="back" data-v="home">‹ Accueil</button><span class="tl rcTi"><b>Ricochets</b><small>Le lac de Zeni</small></span><div class="tr"><button class="rcRg" id="rcMo" data-a="rcMoment" aria-label="Moment de la journée">${ico("auto")}</button><button class="rcRg" data-a="rcRu" aria-label="Règles">${ico("regles")}</button></div></div>
+<div class="rcModes" id="rcModes" role="tablist" aria-label="Modes de jeu">${onglets}</div>
+<button class="rcFl" data-a="rcReplie" aria-label="Replier le menu">${ico("repli")}</button>
+</div>
+<button class="rcBord" id="rcBord" data-a="rcDeplie" aria-label="Afficher le menu"><i></i></button>
+<div class="rcHud" id="rcHud" aria-live="polite"></div>
+<div class="rcRec" id="rcRec" aria-live="polite"></div>
+<div class="rcPan" id="rcPan"></div>
+<div class="rcAide" id="rcAide">Glisse vers le lac pour lancer</div>
+<div class="rcErr" id="rcErr" hidden></div>
+</div>`;
+  }
+
+  // ---------- entrées ----------
+  function brancher() {
+    ARR.push(
+      Input.sur(
+        ["toucher", "glisser", "lacher"],
+        (a, info) => {
+          if (!vivant()) return arreter();
+          if (a === "toucher") {
+            if (P.s !== "main" || !RC_ECRANS[etat.mode].lancer || info.y < horizonY() - 40) return;
+            P.g = { x0: info.x, y0: info.y, x: info.x, y: info.y, pts: [{ x: info.x, y: info.y, t: performance.now() }] };
+            return;
+          }
+          const g = P.g;
+          if (!g) return;
+          if (a === "glisser") {
+            g.x = info.x;
+            g.y = info.y;
+            g.pts.push({ x: info.x, y: info.y, t: performance.now() });
+            g.pts.length > 60 && g.pts.shift();
+            return;
+          }
+          // lâcher
+          if (info.x != null) g.pts.push({ x: info.x, y: info.y, t: performance.now() });
+          const l = geste(g);
+          P.g = null;
+          l && lancer(l);
+        },
+        { cible: CV, annulation: !0 },
+      ),
+      Input.sur(
+        ["sauter"],
+        () => {
+          if (!vivant()) return arreter();
+          P.s === "main" &&
+            lancer({ vitesse: 13 + Math.random() * 4, elev: (2 + Math.random() * 4) * DEG, cap: (Math.random() - 0.5) * 0.2, sp: 0.75, tilt: 4 * DEG });
+        },
+        { sources: ["clavier"] },
+      ),
+    );
+    const h = $id("rcHaut");
+    h &&
+      ARR.push(
+        Input.sur(["balayer"], (a, info) => info.direction === "haut" && repli(1), { cible: h }),
+      );
+  }
+  function arreter() {
+    cancelAnimationFrame(RAF);
+    RAF = 0;
+    ARR.forEach((f) => f());
+    ARR = [];
+    clearInterval(IV);
+    IV = 0;
+    document.body.classList.remove("rcOn", "rcRepli");
+    R && R.detruire && R.detruire();
+    R = CV = null;
+    PARTS.length = 0;
+    etat.vol = !1;
+  }
+
+  function rcOuvrir() {
+    arreter();
+    cur = ID;
+    nv("games");
+    theme(ID);
+    const nav = $id("nav");
+    nav && (nav.hidden = !0);
+    etat.mode = "libre";
+    etat.lancers = 0;
+    rendre();
+    document.body.classList.add("rcOn");
+    CV = $id("rcCv");
+    try {
+      R = RCRendu.creer(CV);
+    } catch (e) {
+      R = { ok: !1, erreur: String(e) };
+    }
+    if (!R.ok) {
+      const er = $id("rcErr");
+      er && ((er.hidden = !1), (er.textContent = "Ton appareil n’arrive pas à afficher le lac en 3D."));
+      return;
+    }
+    CV.addEventListener("webglcontextlost", (e) => e.preventDefault());
+    CV.addEventListener("webglcontextrestored", () => vivant() && rcOuvrir());
+    const rg = sauve.get("reglages"),
+      mo = MOMENTS[rg.moment] ? rg.moment : "auto";
+    repli(rg.repli);
+    HF = MOMENTS[mo][0];
+    HV = null;
+    passage = null;
+    moment(mo);
+    Object.assign(P, { s: "main", pierre: nouvellePierre(), ta: T, g: null, reb: 0, mouil: 0 });
+    calculerCiel();
+    cam.yaw = RC_ECRANS.libre.cam.yaw;
+    cam.pitch = RC_ECRANS.libre.cam.pitch;
+    cam.zoom = 0;
+    taille();
+    majCam(0);
+    brancher();
+    const rs = () => (vivant() ? taille() : arreter());
+    addEventListener("resize", rs);
+    ARR.push(() => removeEventListener("resize", rs));
+    IV = setInterval(() => (vivant() ? aide() : arreter()), 1000);
+    aide();
+    try {
+      RCA.ambiance("lac", etat.mode, { moment: CIEL.lieu, nuage: CIEL.nuage });
+    } catch (e) {}
+    TP = 0;
+    RAF = requestAnimationFrame(image);
+    window.scrollTo(0, 0);
+  }
+
+  Object.assign(act, {
+    rcMode: (v) => changerMode(String(v)),
+    rcReplie: () => repli(1),
+    rcDeplie: () => repli(0),
+    rcRu: () => {},
+    rcMoment: () => {
+      const r = sauve.get("reglages"),
+        m = ORDRE_M[(ORDRE_M.indexOf(r.moment || "auto") + 1) % ORDRE_M.length];
+      r.moment = m;
+      sauve.set("reglages", r);
+      versHeure(MOMENTS[m][0]);
+      moment(m);
+      toast(MOMENTS[m][1]);
+    },
+  });
+
+  window.rcOuvrir = rcOuvrir;
+  window.RICO = {
+    etat,
+    ecrans: RC_ECRANS,
+    niveaux: RC_NIVEAUX,
+    accroches,
+    sauve,
+    pierres: PIERRES,
+    mode: changerMode,
+    lancer: (l) => lancer(l),
+    geste: (g) => geste(g),
+    pierreEcran: () => (P.s === "main" ? ecran(P.p) : null),
+    horizon: horizonY,
+    phase: () => P.s,
+    rebonds: () => P.reb,
+    heure: (h) => ((HF = h == null ? null : +h), (HV = null), (passage = null), calculerCiel()),
+    finEcran: () => (P.fin ? ecran([P.fin[0], 0, P.fin[1]]) : null),
+    qualite: (q) => ((QF = q == null ? null : +q), taille()),
+    perf: () => ({ fps: Math.round(1000 / perf.ms), q: QF != null ? QF : Q, px: CV ? [CV.width, CV.height] : null }),
+  };
+})();
+</script><style>/* Ricochets : interface posée sur le lac (le lac lui-même est un canvas WebGL en plein écran, #rcCv). */
+body.rcOn #app {
+  overflow: visible;
+}
+body.rcOn {
+  overscroll-behavior: none;
+}
+.rcL {
+  position: relative;
+  height: 100dvh;
+  color: #fdf6e4;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#rcCv {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 0;
+  display: block;
+  touch-action: none;
+  background: #6f8ca6;
+}
+/* haut : barre de l'app + sélecteur de modes ; se replie vers le haut */
+.rcHaut {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  transition:
+    transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.35s;
+}
+body.rcRepli .rcHaut {
+  transform: translateY(-115%);
+  opacity: 0;
+  pointer-events: none;
+}
+.rcHaut > .rcTop {
+  width: min(560px, 100%);
+  box-sizing: border-box;
+}
+.rcTi {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  line-height: 1.15;
+}
+.rcTi b {
+  display: block;
+  font:
+    700 1rem/1.15 Fraunces,
+    Georgia,
+    serif;
+  white-space: nowrap;
+  color: #fdf6e4;
+  text-shadow: 0 1px 8px rgba(4, 22, 36, 0.6);
+}
+.rcTi small {
+  display: block;
+  font-size: 11.5px;
+  opacity: 0.85;
+  white-space: nowrap;
+  color: #fdf6e4;
+  text-shadow: 0 1px 8px rgba(4, 22, 36, 0.6);
+}
+body.rcOn .top .tr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+/* couleurs du lac : bleu profond, liseré sable, texte crème (comme le ponton de Bouchons au ponton) */
+body.rcOn:not(#zz) .rcTop .back,
+body.rcOn:not(#zz) .rcTop .rcRg {
+  background: linear-gradient(180deg, #1b5874, #0b2f45) !important;
+  border: 2px solid rgba(250, 232, 180, 0.5) !important;
+  color: #fdf6e4 !important;
+  box-shadow: 0 4px 16px rgba(4, 22, 36, 0.38) !important;
+}
+.rcTop .rcRg {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.rcTop .rcRg .rcIc {
+  width: 20px;
+  height: 20px;
+}
+.rcIc,
+.rcCic {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rcModes {
+  display: flex;
+  gap: 4px;
+  max-width: calc(100% - 16px);
+  margin: 8px auto 0;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1b5874, #0b2f45);
+  border: 2px solid rgba(250, 232, 180, 0.5);
+  box-shadow: 0 6px 16px rgba(4, 22, 36, 0.35);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.rcModes::-webkit-scrollbar {
+  display: none;
+}
+.rcModes button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 9px;
+  min-height: 40px;
+  background: transparent;
+  color: #fdf6e4;
+  font:
+    700 13px Inter,
+    system-ui,
+    sans-serif;
+  opacity: 0.78;
+  cursor: pointer;
+}
+.rcModes button.rcSoon {
+  opacity: 0.6;
+}
+.rcModes button[aria-selected="true"] {
+  opacity: 1;
+  color: #3d2a04;
+  background: linear-gradient(180deg, #f8e6a8, #e9c468);
+  box-shadow: 0 3px 10px rgba(4, 22, 36, 0.3);
+}
+.rcModes .rcIc {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.rcFl {
+  margin-top: 4px;
+  width: 44px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 12px 12px;
+  background: rgba(11, 47, 69, 0.55);
+  color: #fdf6e4;
+  cursor: pointer;
+}
+.rcFl .rcIc {
+  width: 18px;
+  height: 18px;
+}
+/* bord du haut : une touche déplie le menu */
+.rcBord {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 6;
+  height: calc(26px + env(safe-area-inset-top, 0px));
+  display: none;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(180deg, rgba(4, 22, 36, 0.28), rgba(4, 22, 36, 0));
+  cursor: pointer;
+}
+.rcBord i {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  width: 42px;
+  height: 5px;
+  translate: -50% 0;
+  border-radius: 9px;
+  background: rgba(253, 246, 228, 0.7);
+}
+body.rcRepli .rcBord {
+  display: block;
+}
+/* rebonds et distance : discrets, en haut */
+.rcHud {
+  position: fixed;
+  left: 50%;
+  top: calc(152px + env(safe-area-inset-top, 0px));
+  translate: -50% 0;
+  z-index: 4;
+  display: flex;
+  gap: 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(8, 30, 46, 0.42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font: 600 14px Inter, system-ui, sans-serif;
+  color: #fdf6e4;
+  opacity: 0;
+  transition:
+    opacity 0.5s,
+    top 0.45s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.rcHud b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.rcHud.on {
+  opacity: 1;
+}
+body.rcRepli .rcHud {
+  top: calc(30px + env(safe-area-inset-top, 0px));
+}
+.rcRec {
+  position: fixed;
+  left: 50%;
+  top: 30%;
+  translate: -50% 0;
+  z-index: 4;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(248, 230, 168, 0.95), rgba(233, 196, 104, 0.95));
+  color: #3d2a04;
+  font: 600 15px Inter, system-ui, sans-serif;
+  box-shadow: 0 8px 24px rgba(4, 22, 36, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.rcRec.on {
+  animation: rcRec 2.8s ease forwards;
+}
+@keyframes rcRec {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+/* carte du centre (modes « Bientôt », cabane) */
+.rcPan {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 140px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+.rcPan.on {
+  display: flex;
+}
+.rcCarte {
+  pointer-events: auto;
+  width: min(340px, 100%);
+  box-sizing: border-box;
+  padding: 18px 18px 16px;
+  border-radius: 24px;
+  text-align: center;
+  background: rgba(8, 32, 48, 0.62);
+  border: 1px solid rgba(250, 232, 180, 0.35);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 40px rgba(4, 22, 36, 0.4);
+  animation: rcCa 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@keyframes rcCa {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.rcCi {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f8e6a8, #e9c468);
+  color: #3d2a04;
+}
+.rcCic {
+  width: 28px;
+  height: 28px;
+}
+.rcCarte h2 {
+  margin: 4px 0 4px;
+  font:
+    700 1.3rem/1.2 Fraunces,
+    Georgia,
+    serif;
+}
+.rcCarte p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.4;
+  opacity: 0.92;
+}
+.rcBt {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(253, 246, 228, 0.16);
+  border: 1px solid rgba(250, 232, 180, 0.45);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.rcLis {
+  list-style: none;
+  margin: 6px 0 4px;
+  padding: 0;
+  text-align: left;
+}
+.rcLis li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(253, 246, 228, 0.08);
+  font-size: 15px;
+}
+.rcLis li + li {
+  margin-top: 6px;
+}
+.rcLis .rcIc {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.rcLis span {
+  flex: 1;
+}
+.rcLis em {
+  font-style: normal;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.rcRet {
+  display: block;
+  margin: 14px auto 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 232, 180, 0.5);
+  background: rgba(11, 47, 69, 0.7);
+  color: #fdf6e4;
+  font: 700 14px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+/* aide discrète des premiers lancers */
+.rcAide {
+  position: fixed;
+  left: 50%;
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  translate: -50% 0;
+  z-index: 2;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(8, 30, 46, 0.4);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font: 600 14px Inter, system-ui, sans-serif;
+  color: #fdf6e4;
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.rcAide.on {
+  opacity: 1;
+}
+.rcErr {
+  position: fixed;
+  left: 50%;
+  top: 45%;
+  translate: -50% -50%;
+  z-index: 3;
+  width: min(320px, 86vw);
+  padding: 16px;
+  border-radius: 18px;
+  text-align: center;
+  background: rgba(8, 30, 46, 0.7);
+}
+body.calm .rcCarte {
+  animation: none;
+}
+/* la barre du haut est posée dans .rcHaut (fixe) : pas de marges négatives des autres écrans */
+body:not(#zz) .rcHaut > .top.stk {
+  margin: 8px 0 0 !important;
+}
+/* petits écrans : les onglets sans icônes, pour qu'ils tiennent sur une ligne */
+@media (max-width: 400px) {
+  .rcModes .rcIc {
+    display: none;
+  }
+}
+</style><style>/* Bouchons au ponton : écran de jeu. La scène (#cnlc) couvre tout l'écran ; l'interface DOM flotte par-dessus. */
 .cnl {
   display: flex;
   flex-direction: column;
@@ -150280,8 +152577,10 @@ body.calm #tuc.blk .tup.tunu {
     if (!S || !S.o) return;
     try {
       const t = sel || qv(S.s.hole || S.s.sel),
-        /* sous le doigt du joueur s'il a touché l'écran pendant l'étape, sinon au bout du geste montré */
+        /* là où l'étape le demande (okPos), sinon sous le doigt du joueur s'il a touché l'écran pendant l'étape,
+           sinon au bout du geste montré */
         z =
+          (S.s.okPos && S.s.okPos()) ||
           (S.dg && S.dg.t >= S.t0 && [S.dg.x, S.dg.y]) ||
           (S.s.trajet && S.tp && S.tp[S.tp.length - 1]) ||
           (H && H.style.display !== "none" && H.style.left && [parseFloat(H.style.left), parseFloat(H.style.top)]);
@@ -150712,6 +153011,7 @@ body.calm #tuc.blk .tup.tunu {
      geste : "toucher" | "maintenir" | "glisser-g" | "glisser-d" | "glisser-h" | "glisser-b" | "balayer".
      trajet : () => [[x, y], …] points de l'écran : la main suit ce chemin exact (tracer un fil, glisser sur une ligne…).
      cible : () => [x, y] = main posée sur un point de l'écran qui bouge (un ennemi, un crabe…).
+     okPos : () => [x, y] = où faire apparaître l'éclat de réussite (sinon sous le doigt ou au bout du geste).
      pause : true dans TJ.ajouter = jeu en temps réel figé pendant les explications (pause silencieuse).
      bloque : 1 = jeu bloqué même pendant une étape qui attend (until) un événement du jeu.
      Première fois : toutes les étapes (premier niveau guidé). Nouvelle mécanique : ajouter des étapes
@@ -153172,6 +155472,62 @@ body.calm #tuc.blk .tup.tunu {
       },
       { sel: "#cnlin", skip: () => !q("#cnlin"), t: "Bloqué ? L’<b>ampoule</b> montre le prochain bateau à bouger." },
       { t: "Dès que plus rien ne bloque, je file tout seul vers l’écluse 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script><script>/* Tutoriel de Ricochets (voir shared/ui/tutoriels-jeux.js) : Zeni montre le geste avec la main fantôme,
+   fait lancer une vraie pierre, explique l'angle (geste bas et rasant = plus de rebonds), puis fait
+   battre un petit objectif : 3 rebonds. L'éclat de réussite apparaît là où la pierre finit ses rebonds. Nouvelle mécanique plus tard : ajouter des étapes avec v: 2, 3… */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const ok = () => cur === "ricochets" && !!window.RICO && !!q("#rcCv");
+  // geste bas et rasant : de la pierre vers le lac, sans monter trop haut sur l'écran
+  const geste = () => {
+    const p = RICO.pierreEcran();
+    if (!p) return null;
+    const H = innerHeight,
+      x = Math.round(p[0] / 6) * 6,
+      y = Math.round(p[1] / 6) * 6;
+    return [
+      [x, y],
+      [x - 4, y - Math.round(H * 0.09)],
+      [x - 8, y - Math.round(H * 0.17)],
+    ];
+  };
+  let n0 = 0;
+  TJ.ajouter("ricochets", {
+    ecran: () => ok() && RICO.etat.mode === "libre" && RICO.phase() === "main" && !q("#rcPan.on"),
+    garde: () => ok(),
+    etapes: [
+      { t: "Bienvenue au bord du lac ! Ici, on fait des <b>ricochets</b>." },
+      {
+        play: 1,
+        sel: "#rcCv",
+        pre: () => (n0 = RICO.etat.lancers),
+        t: "Pose ton doigt sur la pierre, <b>glisse vers le lac</b> d’un geste vif, puis lâche.",
+        trajet: geste,
+        until: () => RICO.etat.lancers > n0,
+      },
+      {
+        play: 1,
+        sel: "#rcCv",
+        t: "Regarde-la rebondir…",
+        until: () => !RICO.etat.vol && RICO.etat.lancers > n0,
+        okPos: () => RICO.finEcran(),
+      },
+      {
+        t: "Le secret : un geste <b>bas et rasant</b>. Lâche la pierre près de l’eau, elle rebondit plus. Un geste qui monte haut la fait plonger.",
+      },
+      {
+        play: 1,
+        sel: "#rcCv",
+        pre: () => (n0 = RICO.etat.lancers),
+        t: "À toi : fais au moins <b>3 rebonds</b>. Essaie autant de fois que tu veux.",
+        trajet: geste,
+        until: () => RICO.etat.lancers > n0 && !RICO.etat.vol && !!RICO.etat.dernier && RICO.etat.dernier.rebonds >= 3,
+        okPos: () => RICO.finEcran(),
+      },
+      { t: "Bravo ! Lance autant de pierres que tu veux 🌿", btn: "C’est parti", end: 1 },
     ],
   });
 })();
