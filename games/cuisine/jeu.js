@@ -729,6 +729,49 @@ function pCuis(e) {
     }
     return null;
   };
+  // pour le tutoriel (games/cuisine/tuto.js) : le prochain geste, comme l’indice mais sans rien changer
+  window.KZTU = () =>
+    !!document.getElementById("kzg") &&
+    "cuisine" === cur && {
+      sv: n.sv,
+      fini: i,
+      note: r,
+      pret: n.seat.some((e) => e && "wait" === e.st),
+      suivant: () => {
+        const I = (e) => ({ k: "I", id: e, s: `[data-a="kzI"][data-v="${e}"]` }),
+          L = n.seat
+            .map((e, t) => e && "wait" === e.st && { c: e, i: t })
+            .filter(Boolean)
+            .sort((e, t) => e.c.p - t.c.p);
+        for (const { c: e, i: a } of L) {
+          const C = { k: "C", s: `[data-a="kzC"][data-v="${a}"]` };
+          if (!e.got.o) {
+            const t = e.o;
+            let s = n.pl.findIndex((e) => e && e.b === t.b && (!e.p || e.p === t.p) && e.t.every((e) => t.t.includes(e)));
+            if ((s < 0 && (s = n.pl.findIndex((e) => !e)), s < 0)) continue;
+            if (s !== n.sel) return { k: "P", s: `[data-a="kzP"][data-v="${s}"]` };
+            const o = n.pl[s];
+            if (!o) return I(t.b);
+            if (!o.p) {
+              const e = n.gr.findIndex((e) => e && e.id === t.p);
+              if (e < 0) return I(t.p);
+              if (Date.now() - n.gr[e].t0 < 1600) return { k: "W" };
+              return { k: "G", s: `[data-a="kzG"][data-v="${e}"]` };
+            }
+            const l = t.t.find((e) => !o.t.includes(e));
+            if (l) return I(l);
+            return n.hold ? { k: "H", s: "fries" === n.hold ? '[data-a="kzF"]' : '[data-a="kzD"]' } : C;
+          }
+          for (const [t, s, l] of [
+            ["fries", n.fr, '[data-a="kzF"]'],
+            ["drink", n.dr, '[data-a="kzD"]'],
+          ])
+            if (e[t] && !e.got[t])
+              return n.hold === t ? C : s.n ? { k: "F", id: t, s: l } : s.c ? { k: "W" } : I(t);
+        }
+        return { k: "W" };
+      },
+    };
   ((app.innerHTML = `<div class="kzg ${["bu", "hd", "su"][t.rs]}" id="kzg"><div class="kzt"><button class="back" data-a="back" data-v="hub">‹ Cuisine</button><b>Niveau ${t.L + 1}</b><div class="kztr"><button class="hb hintb" data-a="hint" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div class="kzsc">${kzBg(t.rs)}${kzAmb(t.rs, 3 * t.L)}<div class="kzcu" id="kzcu"></div><div class="kzct"></div></div><p class="m kzm" id="m" role="status" aria-live="polite"></p><div class="kzk" id="kzk"></div><div class="kzov" id="kzov" hidden></div></div>`),
     ($("#nav").hidden = !0),
     (mt = "m"));

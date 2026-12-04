@@ -411,8 +411,9 @@ const Appareil = {
             b.setAttribute("aria-label", "Pause (retour)");
           });
         btn.classList.toggle("on", on && !document.querySelector("#app .back[data-pz]"));
-        if (!on && PZ) stop();
-        if (!on && !PZ) OFF = 0;
+        // la pause silencieuse d'un tutoriel (PZ = 2) vaut aussi hors de la salle d'arcade
+        if (!on && PZ === 1) stop();
+        if (!on && !PZ && !(window.TU && TU.busy())) OFF = 0;
       }, 400);
     };
     document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
@@ -34774,6 +34775,39 @@ function pCherche(e) {
       const t = u.querySelector(`.ht[data-t="${e}"]`);
       t && t.classList.add("f");
     }));
+  // pour le tutoriel (games/cherche-et-trouve/tuto.js) : cibles, vue, point d’une cible à l’écran
+  const bande = () => {
+    const e = $(".hhd"),
+      t = $(".hbar"),
+      a = f.getBoundingClientRect();
+    return [e ? e.getBoundingClientRect().bottom : a.top, t ? t.getBoundingClientRect().top : a.bottom];
+  };
+  window.CHTU = () =>
+    c() && {
+      T: o,
+      f: i,
+      x: !!a.x,
+      intro: r,
+      fini: l,
+      vue: () => [p, m, h],
+      bande,
+      ecran: (e) => {
+        const t = f.getBoundingClientRect(),
+          a = f.offsetWidth ? t.width / f.offsetWidth : 1,
+          s = o[e];
+        return [t.left + (p + s.x * h) * a, t.top + (m + s.y * h) * a];
+      },
+      voir: (e) => {
+        const t = f.getBoundingClientRect(),
+          a = f.offsetWidth ? t.width / f.offsetWidth : 1,
+          [s, n] = bande();
+        (u.classList.add("sm"),
+          (p = b / 2 - o[e].x * h),
+          (m = ((s + n) / 2 - t.top) / a - o[e].y * h),
+          x(),
+          setTimeout(() => u.classList.remove("sm"), 700));
+      },
+    };
 }
 function chArt(e, t, a, s, n) {
   const o = CHART[e];
@@ -54656,6 +54690,21 @@ function gfGame() {
         ((S.st = "over"), (ptr.on = 0), ($cb.hidden = !0));
       }),
       rcBar()),
+    // pour le tutoriel (games/galacfish/tuto.js) : état, poisson à l’écran
+    (window.GFTU = () =>
+      document.body.contains(cv) && {
+        st: S.st,
+        dist: S.dist,
+        rc: !!RC,
+        zen: !!ZN,
+        x: f.x,
+        // protégé pendant le tutoriel (le poisson clignote, comme après un choc)
+        protege: (t) => (S.inv = Math.max(S.inv, t)),
+        poisson: () => {
+          const r = cv.getBoundingClientRect();
+          return [r.left + f.x, r.top + f.y - S.cam];
+        },
+      }),
     (GF.run = 1),
     (GF.raf = requestAnimationFrame(loop)));
 }
@@ -70715,6 +70764,52 @@ function pDemen2(e) {
     }),
     _(),
     re(),
+    // pour le tutoriel (games/demenagement/tuto.js) : cartons, objet du dessus, place d’un objet (points SVG)
+    (window.DMTU = () =>
+      j.isConnected && {
+        reste: P().length,
+        boites: x
+          .map((e, t) => t)
+          .filter((t) => !k.has(t) && U(t).length && !(null != L[t] && U(L[t]).length)),
+        ouvert: (t) => k.has(t),
+        dessus: (t) => {
+          const a = U(t);
+          return k.has(t) && a.length ? a[a.length - 1] : null;
+        },
+        range: (t) => N(t),
+        nom: (t) => DIT[t][0],
+        ecran: (t) => {
+          const a = j.getScreenCTM();
+          if (!a || !t) return null;
+          const s = new DOMPoint(t[0], t[1]).matrixTransform(a);
+          return [s.x, s.y];
+        },
+        lieu: (t) => {
+          const a = DIT[t][2],
+            s = (e) => e[0] > ie.x + 6 && e[0] < ie.x + ie.w - 6 && e[1] > ie.y + 6 && e[1] < ie.y + ie.h - 6,
+            n = (e) => [dCen(e), ...e.map((t) => Q(dCen(e), t, 0.5))];
+          for (const e of o.zs)
+            if (a.includes(e.k) && e.top && "wall" !== e.k)
+              for (const r of n(e.top)) if (te(r) === e && !ee(r) && s(r)) return { pt: r };
+          for (const e of d) {
+            if (!a.includes(e.k)) continue;
+            if (!u.has(e.id)) {
+              const t = n(e.g.front).filter((t) => {
+                const a = ee(t);
+                return a && a.closed && a.c === e && s(t);
+              });
+              if (t.length) return { ferme: 1, porte: t[0], portes: t, c: e.id, tiroir: "door" !== e.t };
+              continue;
+            }
+            if (f.filter((a) => a.c === e.id && a.id !== t).length >= e.cap) continue;
+            for (const t of n(e.g.zone)) {
+              const a = ee(t);
+              if (a && a.c === e && (a.inside || (a.panel && "drawer" === e.t)) && s(t)) return { pt: t };
+            }
+          }
+          return null;
+        },
+      }),
     window.__DMDBG &&
       window.__DMDBG({
         sc: o,
@@ -82342,6 +82437,49 @@ function pCuis(e) {
     }
     return null;
   };
+  // pour le tutoriel (games/cuisine/tuto.js) : le prochain geste, comme l’indice mais sans rien changer
+  window.KZTU = () =>
+    !!document.getElementById("kzg") &&
+    "cuisine" === cur && {
+      sv: n.sv,
+      fini: i,
+      note: r,
+      pret: n.seat.some((e) => e && "wait" === e.st),
+      suivant: () => {
+        const I = (e) => ({ k: "I", id: e, s: `[data-a="kzI"][data-v="${e}"]` }),
+          L = n.seat
+            .map((e, t) => e && "wait" === e.st && { c: e, i: t })
+            .filter(Boolean)
+            .sort((e, t) => e.c.p - t.c.p);
+        for (const { c: e, i: a } of L) {
+          const C = { k: "C", s: `[data-a="kzC"][data-v="${a}"]` };
+          if (!e.got.o) {
+            const t = e.o;
+            let s = n.pl.findIndex((e) => e && e.b === t.b && (!e.p || e.p === t.p) && e.t.every((e) => t.t.includes(e)));
+            if ((s < 0 && (s = n.pl.findIndex((e) => !e)), s < 0)) continue;
+            if (s !== n.sel) return { k: "P", s: `[data-a="kzP"][data-v="${s}"]` };
+            const o = n.pl[s];
+            if (!o) return I(t.b);
+            if (!o.p) {
+              const e = n.gr.findIndex((e) => e && e.id === t.p);
+              if (e < 0) return I(t.p);
+              if (Date.now() - n.gr[e].t0 < 1600) return { k: "W" };
+              return { k: "G", s: `[data-a="kzG"][data-v="${e}"]` };
+            }
+            const l = t.t.find((e) => !o.t.includes(e));
+            if (l) return I(l);
+            return n.hold ? { k: "H", s: "fries" === n.hold ? '[data-a="kzF"]' : '[data-a="kzD"]' } : C;
+          }
+          for (const [t, s, l] of [
+            ["fries", n.fr, '[data-a="kzF"]'],
+            ["drink", n.dr, '[data-a="kzD"]'],
+          ])
+            if (e[t] && !e.got[t])
+              return n.hold === t ? C : s.n ? { k: "F", id: t, s: l } : s.c ? { k: "W" } : I(t);
+        }
+        return { k: "W" };
+      },
+    };
   ((app.innerHTML = `<div class="kzg ${["bu", "hd", "su"][t.rs]}" id="kzg"><div class="kzt"><button class="back" data-a="back" data-v="hub">‹ Cuisine</button><b>Niveau ${t.L + 1}</b><div class="kztr"><button class="hb hintb" data-a="hint" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div class="kzsc">${kzBg(t.rs)}${kzAmb(t.rs, 3 * t.L)}<div class="kzcu" id="kzcu"></div><div class="kzct"></div></div><p class="m kzm" id="m" role="status" aria-live="polite"></p><div class="kzk" id="kzk"></div><div class="kzov" id="kzov" hidden></div></div>`),
     ($("#nav").hidden = !0),
     (mt = "m"));
@@ -84349,6 +84487,8 @@ function pePlay() {
       { cible: o },
     ));
   const x = () => S(!1);
+  // pour le tutoriel (games/peche/tuto.js) : étape de la ligne (idle, cast, wait, bite, reel), poisson qui tire
+  window.PETU = () => t() && { st: l.st, pull: !!l.pull };
   (Input.sur("lacher", x, { annulation: !0 }),
     Object.assign(act, {
       peAct: () => {
@@ -84559,7 +84699,9 @@ function pePlay() {
     ((e.hidden = !1),
       (e.innerHTML = `<div class="pebag"><div class="pebh"><h2>Ton panier</h2><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><p class="kzsm">Carnet de pêche : ${a.filter((i) => PEF.some((f) => f.id === i && !f.x && !f.wd)).length} / ${PEF.filter((f) => !f.x && !f.wd).length} espèces découvertes</p><p class="kzsm">Seuls les doublons se vendent : ta première prise de chaque espèce reste dans l’almanach.</p>${n || '<p class="kzsm">Ton panier est vide. Lance ta ligne !</p>'}${o ? `<button class="btn" data-a="peSellAll">Tout vendre · ${o} 🫧</button><p class="kzsm">Les poissons légendaires ne sont pas vendus avec le reste.</p>` : ""}</div>`));
   }
-  (g(),
+  // le tutoriel interactif (games/peche/tuto.js) remplace la fiche « Comment pêcher »
+  (window.TJ && TJ.a("peche") && st.set("pe:w", 1),
+    g(),
     st.get("pe:w", 0) ||
       setTimeout(() => {
         t() && act.peHelp();
@@ -99452,7 +99594,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1544 · gs796${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1546 · gs798${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99461,7 +99603,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1544 · gs796 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1546 · gs798 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -139503,6 +139645,46 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     cnlG: () => charger(P ? P.n : lvSave()),
   });
   window.cnlPlay = cnlPlay;
+  // pour le tutoriel (games/canal/tuto.js) : solution depuis la position actuelle, centre d’un bateau à l’écran
+  window.CNTU = () =>
+    vivant() &&
+    !!P &&
+    !!P.pl &&
+    !!P.d && {
+      fini: !!(P.fin || P.fini),
+      drag: !!P.drag,
+      coups: P.pl.hist.length,
+      pos: (i) => P.pl.pos[i],
+      sol: () => {
+        const r = N.resoudre(N.etat(P.pl));
+        return r && !r.depasse ? r.solution : null;
+      },
+      // un coup qui ne libère pas encore Zeni (essayé puis annulé aussitôt) ; de préférence celui de la solution
+      sur: () => {
+        const pl = P.pl,
+          L = [],
+          libre = () => N.gagne(pl) || N.limites(pl, 0).max === SORTI;
+        const r = N.resoudre(N.etat(pl));
+        r && !r.depasse && r.solution.length && L.push(r.solution[0]);
+        P.niv.bateaux.forEach((b, i) => {
+          const l = N.limites(pl, i);
+          for (let v = l.min; v <= l.max; v++) v !== pl.pos[i] && v !== SORTI && L.push({ b: i, vers: v });
+        });
+        for (const m of L) {
+          if (m.vers === SORTI || !N.deplacer(pl, m.b, m.vers)) continue;
+          const ok = !libre();
+          N.annuler(pl);
+          if (ok) return m;
+        }
+        return null;
+      },
+      ecran: (i, v) => {
+        const b = $("#cnlb").getBoundingClientRect(),
+          k = b.width / S,
+          q = rect(i, v);
+        return [b.left + q.cx * k, b.top + q.cy * k];
+      },
+    };
 })();
 </script><script>// Bouchons au ponton (id « canal ») : lobby « Le ponton » (cnlLobby()).
 // Porte d'entrée des jeux de bateaux : en haut, le choix du jeu en onglets DOM (comme la Salle de jeux
@@ -150324,6 +150506,14 @@ body.calm #tuc.blk .tup.tunu {
           const X = S.tp.map((q) => q[0]),
             Y = S.tp.map((q) => q[1]);
           a = { top: Math.min(...Y) - 50, bottom: Math.max(...Y) + 50 };
+        } else if (z.cible) {
+          /* main posée sur un point : la bulle évite ce point, pas tout le cadre */
+          let c = null;
+          try {
+            c = z.cible();
+          } catch (e) {}
+          if (!c) return;
+          a = { top: c[1] - 60, bottom: c[1] + 60 };
         }
         S.lk = 1;
         const cote = (k) => {
@@ -152183,6 +152373,803 @@ body.calm #tuc.blk .tup.tunu {
       },
       { sel: "#wdk", t: "Le clavier se colore aussi. Chaque lettre bien placée rapporte des <b>bulles</b> 🫧." },
       { t: "Un nouveau mot t’attend chaque jour. À toi de jouer 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel du Coloriage (voir shared/ui/tutoriels-jeux.js) : dessins à numéros (écran .cds, état CD) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const reste = () => (CD.f ? CD.f.filter((e) => !e).length : 0);
+  // zone à colorier : la plus grande zone de la couleur choisie, bien visible dans le cadre
+  let r = -1,
+    c = 0,
+    z0 = 0,
+    o0 = null;
+  const pt = (k) => {
+    const R = CD.M.R[k],
+      b = CD.cv.getBoundingClientRect();
+    return [b.left + CD.ox + R.lx * CD.z, b.top + CD.oy + R.ly * CD.z];
+  };
+  const zone = () => {
+    r = -1;
+    if (!CD.M || reste() < 2) return;
+    const b = CD.cv.getBoundingClientRect();
+    let m = 0;
+    CD.M.R.forEach((R, k) => {
+      if (CD.f[k] || R.c !== CD.sel || !R.lx) return;
+      const [x, y] = pt(k);
+      if (x < b.left + 24 || x > b.right - 24 || y < b.top + 24 || y > b.bottom - 24) return;
+      R.fs > m && ((m = R.fs), (r = k));
+    });
+  };
+  const colorier = (t) => ({
+    sel: "#cdw",
+    skip: () => (zone(), r < 0),
+    geste: "toucher",
+    cible: () => (r >= 0 && CD.cv ? pt(r) : null),
+    until: () => !CD.M || CD.ok || CD.f[r],
+    t,
+  });
+  TJ.ajouter("colorie", {
+    ecran: () => cur === "colorie" && !!q(".cds #cdc") && !!CD.M && !CD.ok && reste() > 1,
+    garde: () => cur === "colorie" && !!q("#cdc"),
+    etapes: [
+      {
+        sel: "#cdw",
+        t: "Bienvenue dans le <b>Coloriage</b> ! Chaque zone porte un <b>numéro</b> : celui de sa couleur.",
+      },
+      {
+        // une autre couleur que celle déjà choisie, pour montrer la palette
+        skip: () => {
+          const L = [...q("#cdpal").querySelectorAll(".cdsw")].map((e) => +e.dataset.v).filter((v) => cdLeft(v));
+          c = L.find((v) => v === CD.sel + 1) || L.find((v) => v !== CD.sel) || 0;
+          return !c;
+        },
+        pre() {
+          this.sel = `.cdsw[data-v="${c}"]`;
+          const b = q(this.sel);
+          b && b.scrollIntoView({ inline: "center", block: "nearest" });
+        },
+        geste: "toucher",
+        until: () => CD.sel === c,
+        t: "Touche une <b>couleur</b> de la palette.",
+      },
+      {
+        sel: "#cdw",
+        t: "Ses zones sont maintenant <b>hachurées</b>, et leurs numéros en gras.",
+      },
+      colorier("Touche une zone hachurée : elle se colorie !"),
+      {
+        sel: '.cdz [data-v="1"]',
+        pre: () => (z0 = CD.z),
+        geste: "toucher",
+        until: () => CD.z > z0 * 1.2,
+        t: "Les petites zones ? <b>Zoome</b> avec + (ou pince avec deux doigts).",
+      },
+      {
+        sel: "#cdw",
+        pre: () => (o0 = [CD.ox, CD.oy]),
+        trajet: () => {
+          const b = CD.cv && CD.cv.getBoundingClientRect();
+          if (!b) return null;
+          const x = b.left + b.width / 2,
+            y = b.top + b.height / 2;
+          return [
+            [x, y],
+            [x - 50, y - 30],
+            [x - 100, y - 60],
+          ];
+        },
+        until: () => Math.hypot(CD.ox - o0[0], CD.oy - o0[1]) > 20,
+        t: "Glisse un doigt pour te <b>déplacer</b> dans le dessin.",
+      },
+      colorier("À toi : colorie celle-ci."),
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        t: "Une zone t’échappe ? L’<b>ampoule</b> zoome dessus et la fait briller.",
+      },
+      { t: "Colorie tout le dessin, sans te presser. Bonne détente 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de la Méditation (voir shared/ui/tutoriels-jeux.js) : visite de la zone calme, puis un exercice de respiration */
+(() => {
+  const q = (s) => document.querySelector(s);
+  TJ.ajouter("medit", {
+    // respiration figée pendant les explications
+    pause: !0,
+    ecran: () => cur === "medit" && !!q(".znop") && !ZN.ses && !ZN.br,
+    garde: () => cur === "medit" && !ZN.ses,
+    etapes: [
+      {
+        sel: ".gdet",
+        t: "Bienvenue dans la <b>zone calme</b> ! Ici, pas de score : juste un moment pour souffler.",
+      },
+      {
+        sel: ".znop .rc",
+        t: "Les <b>séances guidées</b> : une voix t’accompagne, avec un son doux en fond.",
+      },
+      {
+        sel: ".rc:has([data-a=znSnd])",
+        t: "Le <b>mixeur de sons</b> : mer, pluie, oiseaux… Mélange-les comme tu veux.",
+      },
+      {
+        sel: "[data-a=znBr]",
+        click: 1,
+        geste: "toucher",
+        t: "Essayons la <b>respiration</b>. Touche « Ouvrir ».",
+      },
+      {
+        sel: '.znpre [data-v="0"]',
+        click: 1,
+        geste: "toucher",
+        t: "Choisis un rythme. <b>Cohérence</b> : 5 s pour inspirer, 6 s pour expirer.",
+      },
+      {
+        sel: "#znbc",
+        t: "Suis le cercle : <b>inspire</b> quand il grandit, <b>expire</b> quand il rapetisse.",
+      },
+      {
+        sel: "[data-a=znBStop]",
+        t: "Tu peux arrêter quand tu veux. Chaque séance finie compte dans tes moments de calme.",
+      },
+      { t: "Respire tranquillement, je te laisse 🌿", btn: "Merci", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Déménagement (voir shared/ui/tutoriels-jeux.js) : ouvrir un carton, ranger l’objet du dessus */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const D = () => (window.DMTU && DMTU()) || null;
+  const centre = (e) => {
+    const r = e.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  // point de l’écran qui touche vraiment l’élément (le centre peut tomber sur un carton voisin)
+  const point = (e, ok) => {
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    for (const [a, b] of [[0.5, 0.5], [0.5, 0.35], [0.5, 0.65], [0.35, 0.5], [0.65, 0.5], [0.5, 0.2], [0.5, 0.8]]) {
+      const x = r.left + r.width * a,
+        y = r.top + r.height * b,
+        t = document.elementFromPoint(x, y);
+      if (t && ok(t)) return [x, y];
+    }
+    return centre(e);
+  };
+  let b = -1,
+    o = "",
+    porte = 0;
+  const carton = () =>
+    point(q(`.dmbx[data-bx="${b}"]`), (t) => {
+      const c = t.closest(".dmbx");
+      return !!c && +c.dataset.bx === b;
+    });
+  const objet = () =>
+    point(q(`.dmbx[data-bx="${b}"] .dmtop`), (t) => {
+      const c = t.closest(".dmbx.op");
+      return !!c && +c.dataset.bx === b;
+    });
+  // carton choisi : de préférence un dont l’objet du dessus se range à découvert
+  const choisir = () => {
+    const d = D();
+    b = -1;
+    if (!d || d.reste < 3 || !d.boites.length) return;
+    b = d.boites[0];
+  };
+  // objet suivant à ranger : celui du dessus du carton ouvert, s’il a une place à l’écran
+  const suivant = () => {
+    const d = D();
+    o = (d && d.reste > 1 && b >= 0 && d.dessus(b)) || "";
+    if (o && !d.lieu(o)) o = "";
+    return !o;
+  };
+  // n = 1 : deuxième objet, choisi au moment de l’étape
+  const ouvrir = (t, n) => ({
+    sel: "#dmw",
+    skip: () => {
+      if (n && suivant()) return !0;
+      const d = D();
+      return !o || !d.lieu(o) || !d.lieu(o).ferme;
+    },
+    pre() {
+      porte = 1;
+      this.t = t.replace("%", D().lieu(o).tiroir ? "le <b>tiroir</b>" : "la <b>porte</b>");
+    },
+    geste: "toucher",
+    // un point de la porte que rien ne cache (un carton posé devant, par exemple)
+    cible: () => {
+      const d = D(),
+        l = d && o && d.lieu(o);
+      if (!l || !l.ferme) return null;
+      const P = l.portes.map(d.ecran).filter(Boolean),
+        v = P.find((p) => {
+          const e = document.elementFromPoint(p[0], p[1]);
+          return e && e.matches(`.dmd[data-c="${l.c}"]`);
+        });
+      return v || P[0];
+    },
+    until: () => {
+      const d = D(),
+        l = d && o && d.lieu(o);
+      return !l || !l.ferme;
+    },
+    t,
+  });
+  const ranger = (t) => ({
+    sel: "#dmw",
+    skip: () => !o || !D().lieu(o) || !D().lieu(o).pt,
+    pre() {
+      this.t = t.replace("%", D().nom(o));
+    },
+    trajet: () => {
+      const d = D(),
+        l = d && o && d.lieu(o),
+        a = objet();
+      if (!l || !l.pt || !a) return null;
+      const z = d.ecran(l.pt);
+      return z && [a, [(a[0] + z[0]) / 2, Math.min(a[1], z[1]) - 30], z];
+    },
+    until: () => !D() || D().range(o),
+    t,
+  });
+  TJ.ajouter("demenage", {
+    ecran: () => cur === "demenage" && playing && !!q("#dmr") && !q("#dmo") && !!D() && D().reste > 2,
+    garde: () => cur === "demenage" && !!q("#dmr"),
+    etapes: [
+      {
+        sel: "#dmw",
+        t: "Bienvenue dans <b>Déménagement</b> ! Sors les objets des cartons et range chacun <b>à sa place</b>.",
+      },
+      {
+        sel: "#dmw",
+        skip: () => (choisir(), b < 0),
+        geste: "toucher",
+        cible: carton,
+        until: () => !D() || D().ouvert(b),
+        t: "Touche un <b>carton</b> pour l’ouvrir.",
+      },
+      { skip: suivant, sel: "#dmw", wait: 700, t: "Les objets sortent un à un : on prend toujours <b>celui du dessus</b>." },
+      ouvrir("Il se range dedans : touche % pour l’ouvrir."),
+      ranger("Glisse « % » jusqu’à sa place, comme la main."),
+      {
+        sel: "#dmw",
+        skip: () => !o || !D().range(o),
+        t: "Bien rangé ! À la fin, un objet mal placé devient <b>rouge</b> : il suffit de le déplacer.",
+      },
+      ouvrir("Celui-ci va dedans : ouvre d’abord %.", 1),
+      ranger("À toi : range « % »."),
+      {
+        sel: "#dmw",
+        skip: () => porte,
+        t: "Les <b>portes</b> et les <b>tiroirs</b> s’ouvrent : touche-les avant d’y glisser un objet.",
+      },
+      { sel: ".dmbt", t: "Avec <b>+</b> et <b>−</b> (ou en pinçant), zoome sur les petits coins." },
+      { sel: ".hintb", skip: () => !q(".hintb"), t: "Pas sûr ? L’<b>ampoule</b> montre où va l’objet." },
+      { t: "Range toute la pièce, à ton rythme. Bonne détente 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Cherche et trouve (voir shared/ui/tutoriels-jeux.js).
+   Dans les chapitres de Noël, c’est Zeni qui se cache dans la scène : il en parle à la première personne. */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const C = () => (window.CHTU && CHTU()) || null;
+  const reste = () => {
+    const c = C();
+    return c ? c.T.length - c.f.length : 0;
+  };
+  // la cible est-elle bien visible (entre la barre du haut et la liste du bas) ?
+  const vue = (k) => {
+    const c = C(),
+      [x, y] = c.ecran(k),
+      [y0, y1] = c.bande();
+    return x > 24 && x < innerWidth - 24 && y > y0 + 100 && y < y1 - 40;
+  };
+  let k = -1,
+    v0 = null;
+  // d’abord le personnage (ou Zeni), puis un objet ; jamais la dernière cible (le niveau finirait)
+  const choisir = () => {
+    const c = C();
+    k = -1;
+    if (!c || reste() < 3) return;
+    const L = c.T.map((e, i) => i).filter((i) => !c.f.includes(i));
+    k = L.find((i) => c.T[i].k === "g");
+    if (k === undefined) k = L[0];
+  };
+  const qui = () => {
+    const c = C(),
+      t = c && c.T[k];
+    if (!t) return "";
+    return t.k === "g" ? (c.x ? "moi" : "le petit bonhomme") : "« " + t.n + " »";
+  };
+  const trouver = (t) => ({
+    sel: "#hv",
+    skip: () => (choisir(), k < 0),
+    pre() {
+      vue(k) || C().voir(k);
+      const c = C();
+      this.t = c.T[k].k === "g" && c.x ? "Je suis là ! <b>Touche-moi</b> pour me retrouver." : t.replace("%", qui());
+    },
+    geste: "toucher",
+    cible: () => (C() && k >= 0 ? C().ecran(k) : null),
+    until: () => !C() || C().f.includes(k),
+    t,
+  });
+  TJ.ajouter("cherche", {
+    ecran: () => cur === "cherche" && playing && !!q("#hv") && !q("#hov") && !!C() && !C().intro && reste() > 2,
+    garde: () => cur === "cherche" && !!q("#hv"),
+    etapes: [
+      {
+        sel: "#hv",
+        t: "Bienvenue dans <b>Cherche et trouve</b> ! Une grande scène pleine de petits détails.",
+      },
+      {
+        sel: ".hbar",
+        pre() {
+          this.t = C().x
+            ? "En bas, ce qu’il faut retrouver : <b>moi</b>, Zeni, caché dans la scène, puis des objets."
+            : "En bas, ce qu’il faut retrouver : le <b>petit bonhomme</b>, puis ses affaires.";
+        },
+        t: "",
+      },
+      {
+        sel: "#hv",
+        skip: () => (choisir(), k < 0),
+        pre: () => (v0 = C().vue()),
+        // glisser vers la cible, pour la rapprocher du centre
+        trajet: () => {
+          const c = C();
+          if (!c) return null;
+          const [y0, y1] = c.bande(),
+            o = [innerWidth / 2, (y0 + y1) / 2],
+            [x, y] = c.ecran(k);
+          let dx = o[0] - x,
+            dy = o[1] - y;
+          const n = Math.hypot(dx, dy);
+          n < 40 ? ((dx = -90), (dy = -40)) : n > 120 && ((dx *= 120 / n), (dy *= 120 / n));
+          return [o, [o[0] + dx / 2, o[1] + dy / 2], [o[0] + dx, o[1] + dy]];
+        },
+        until: () => {
+          const v = C() && C().vue();
+          return !v || Math.hypot(v[0] - v0[0], v[1] - v0[1]) > 20;
+        },
+        t: "Glisse un doigt pour <b>explorer</b> la scène.",
+      },
+      {
+        sel: '.hzb[data-v="1"]',
+        pre: () => (v0 = C().vue()),
+        geste: "toucher",
+        until: () => !C() || C().vue()[2] > v0[2] * 1.2,
+        t: "<b>Agrandis</b> avec + (ou pince avec deux doigts) : les objets aiment les coins.",
+      },
+      trouver("Regarde : % est là. <b>Touche</b> dessus !"),
+      {
+        sel: ".hbar",
+        skip: () => k < 0,
+        pre() {
+          this.t = C().x && C().T[k].k === "g" ? "Tu m’as trouvé ! Je suis <b>coché</b> dans la liste." : "Trouvé ! C’est <b>coché</b> dans la liste.";
+        },
+        t: "",
+      },
+      trouver("À toi : touche %."),
+      { sel: ".hintb", skip: () => !q(".hintb"), t: "Bloqué ? L’<b>ampoule</b> entoure la bonne zone." },
+      { t: "Retrouve tout ce qui reste. Bonne exploration 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Galacfish (voir shared/ui/tutoriels-jeux.js) : jeu en temps réel, figé pendant les explications */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const G = () => (window.GFTU && GFTU()) || null;
+  const mer = () => typeof GFTH !== "undefined" && GFTH === "mer";
+  let x0 = 0;
+  TJ.ajouter("galac", {
+    pause: !0,
+    // au tout début d’une partie (après « Jouer » dans le salon, ou sur l’écran « Touche pour commencer »)
+    ecran: () => {
+      const g = cur === "galac" && G();
+      return !!g && !g.rc && (g.st === "ready" || (g.st === "play" && g.dist < 600));
+    },
+    garde: () => {
+      const g = cur === "galac" && G();
+      return !!g && ["ready", "play", "pause"].includes(g.st);
+    },
+    etapes: [
+      {
+        sel: "#gfw",
+        pre() {
+          this.t = `Bienvenue dans <b>Galacfish</b> ! Ton poisson étoile file ${mer() ? "dans l’océan" : "entre les planètes"}.`;
+        },
+        t: "",
+      },
+      {
+        play: 1,
+        sel: "#gfw",
+        pre: () => (x0 = G().x),
+        // le doigt se pose sous le poisson (il nage vers où le doigt glisse)
+        trajet: () => {
+          const g = G();
+          if (!g) return null;
+          const c = innerWidth / 2,
+            y = Math.min(g.poisson()[1] + 90, innerHeight - 50);
+          return [
+            [c, y],
+            [c - 80, y],
+            [c + 80, y],
+          ];
+        },
+        until: () => !G() || (G().protege(1.2), G().st === "play" && Math.abs(G().x - x0) > 40),
+        t: "Garde ton doigt appuyé et <b>glisse</b> : ton poisson nage vers lui.",
+      },
+      {
+        sel: ".gfd",
+        pre() {
+          this.t = mer()
+            ? "Ramasse les <b>perles</b> : elles s’ajoutent ici et te rapportent des bulles."
+            : "Ramasse les <b>poussières</b> ✦ : elles s’ajoutent ici et te rapportent des bulles.";
+        },
+        t: "",
+      },
+      {
+        sel: "#gfw",
+        pre() {
+          this.t = `<b>Frôle</b> les ${mer() ? "obstacles" : "planètes"} sans les toucher : chaque frôlement fait grimper ton combo.`;
+        },
+        t: "",
+      },
+      {
+        sel: "#gfw",
+        t: "Évite les méduses et les autres dangers. L’<b>almanach</b>, dans le salon, te les présente.",
+      },
+      { sel: ".gfm", skip: () => !q(".gfm"), t: "Ici, la <b>distance</b> parcourue. Va le plus loin possible !" },
+      { pre: () => G() && G().protege(2), t: "Bon voyage 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de la Pêche (voir shared/ui/tutoriels-jeux.js) : lancer, ferrer, remonter une première prise.
+   Pause silencieuse pendant les explications : le poisson n’attend pas sinon. */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const P = () => (window.PETU && PETU()) || null;
+  const st_ = () => (P() || {}).st;
+  const centre = (e) => {
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  const prise = () => !!q("#peov:not([hidden]) .pecard");
+  TJ.ajouter("peche", {
+    pause: !0,
+    ecran: () => cur === "peche" && st_() === "idle" && !prise() && !q("#peov:not([hidden])"),
+    garde: () => cur === "peche" && !!q("#pesc"),
+    etapes: [
+      {
+        sel: "#pesc",
+        t: "Bienvenue à la <b>Pêche</b> ! Chaque nouvelle espèce rejoint ton almanach.",
+      },
+      {
+        sel: "#pesc",
+        geste: "toucher",
+        cible: () => {
+          const a = q("#pesc");
+          if (!a) return null;
+          const r = a.getBoundingClientRect();
+          return [r.left + r.width * 0.7, r.top + r.height * 0.72];
+        },
+        until: () => st_() !== "idle",
+        t: "Touche le lac pour <b>lancer</b> ta ligne.",
+      },
+      {
+        play: 1,
+        sel: "#pesc",
+        until: () => st_() !== "wait" && st_() !== "cast",
+        t: "Patience… Attends que le <b>flotteur</b> plonge.",
+      },
+      {
+        play: 1,
+        sel: "#pebt",
+        skip: () => st_() !== "bite" && st_() !== "wait",
+        geste: "toucher",
+        // si le poisson repart, on attend la touche suivante (la main se cache)
+        cible: () => (st_() === "bite" ? centre(q("#pebt")) : null),
+        until: () => st_() === "reel" || st_() === "idle",
+        t: "<b>Ça mord !</b> Touche vite pour ferrer.",
+      },
+      {
+        sel: ".pehud",
+        skip: () => st_() !== "reel",
+        t: "Ferré ! <b>Maintiens</b> le bouton pour remonter. Quand le poisson <b>tire</b>, relâche un peu.",
+      },
+      {
+        play: 1,
+        sel: ".pehud",
+        skip: () => st_() !== "reel",
+        geste: "maintenir",
+        // la main lâche quand le poisson tire
+        cible: () => (P() && P().st === "reel" && !P().pull ? centre(q("#pebt")) : null),
+        until: () => st_() !== "reel",
+        t: "Maintiens… et relâche quand il tire !",
+      },
+      {
+        sel: "#peov .pecard",
+        skip: () => !prise(),
+        t: "Belle prise ! Une première espèce entre dans ton <b>almanach</b>. Les doublons vont dans ton panier.",
+      },
+      {
+        sel: "#pesc",
+        skip: () => prise() || st_() !== "idle",
+        t: "Il s’est décroché… La prochaine fois, relâche quand il tire.",
+      },
+      {
+        sel: '[data-a="peBag"]',
+        skip: () => prise(),
+        t: "Ton <b>panier</b> : vends tes doublons contre des bulles. Le carnet à côté, c’est ton almanach.",
+      },
+      { t: "Bonne pêche 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de la Cuisine (voir shared/ui/tutoriels-jeux.js) : la main guide chaque geste du premier service.
+   Le prochain geste vient de KZTU().suivant() (même logique que l’ampoule, sans rien changer au jeu).
+   Il remplace la note d’accueil du niveau 1 (kz:t), qui est fermée au lancement. */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const K = () => (window.KZTU && KZTU()) || null;
+  const nom = (id) => (typeof KZI !== "undefined" && KZI[id] ? KZI[id].n : id);
+  const sushi = () => typeof KZR !== "undefined" && KZR === 2;
+  const texte = (a) => {
+    if (!a) return "";
+    if (a.k === "P") return "Touche cette <b>assiette</b>.";
+    if (a.k === "G")
+      return sushi() ? "Les tranches sont prêtes : touche la <b>planche</b>." : "C’est cuit ! Touche le <b>grill</b> pour la mettre dans le plat.";
+    if (a.k === "C") return "Le plat est prêt : touche le <b>client</b> pour le servir.";
+    if (a.k === "H") return "D’abord le plat : touche encore ici pour reposer ce que tu tiens.";
+    if (a.k === "F") return `Prends ${a.id === "fries" ? "un bol" : "un verre"} ici, puis touche le client.`;
+    if (a.k === "W") return "Ça cuit… Attends un petit instant.";
+    const k = (KZI[a.id] || {}).k;
+    if (a.id === "fries" || a.id === "drink") return `Le client veut aussi ${a.id === "fries" ? "des " + nom("fries") : "une " + nom("drink")} : touche ici pour en préparer.`;
+    if (k === "b") return `Commence par la base : touche « ${nom(a.id)} ».`;
+    if (k === "p") return sushi() ? `Touche « ${nom(a.id)} » : il se découpe sur la planche.` : `Touche « ${nom(a.id)} » : elle part sur le grill.`;
+    return `Ajoute « ${nom(a.id)} ».`;
+  };
+  const cle = (a) => (a ? a.k + (a.s || "") : "");
+  // un geste guidé : la main va sur le bon bouton ; l’étape finit dès que le geste suivant change
+  const geste = () => {
+    let k0 = "";
+    return {
+      skip: () => !K() || K().sv > 0 || K().fini,
+      pre() {
+        const a = K().suivant();
+        k0 = cle(a);
+        this.sel = a.s && q(a.s) ? a.s : "#kzk";
+        this.geste = a.s && q(a.s) ? "toucher" : "";
+        this.t = texte(a);
+      },
+      until: () => !K() || K().sv > 0 || K().fini || cle(K().suivant()) !== k0,
+      t: "",
+    };
+  };
+  TJ.ajouter("cuisine", {
+    ecran: () => cur === "cuisine" && playing && !!K() && K().pret && !K().fini && K().sv === 0 && !q("#kzov:not([hidden])"),
+    garde: () => cur === "cuisine" && !!q("#kzg"),
+    etapes: [
+      {
+        sel: "#kzcu",
+        pre: () => {
+          // l’ancienne note d’accueil ferait doublon
+          K() && K().note && act.kzX && act.kzX();
+        },
+        t: "Bienvenue en <b>Cuisine</b> ! Regarde la <b>bulle</b> du client : c’est sa commande.",
+      },
+      { sel: "#kzk", t: "Prépare le plat dans l’ordre, je te montre chaque geste." },
+      ...Array.from({ length: 14 }, geste),
+      {
+        sel: "#kzcu",
+        skip: () => !K() || K().sv < 1,
+        t: "Client servi ! Pas de chrono : seuls tes gestes font patienter les clients.",
+      },
+      { sel: ".hintb", skip: () => !q(".hintb"), t: "Perdu ? L’<b>ampoule</b> montre le prochain geste." },
+      { t: "Sers tous les clients. Bon service 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel du Billard (voir shared/ui/tutoriels-jeux.js) : viser, régler, tirer le premier coup (la casse).
+   Pas en ligne (l’adversaire attendrait). */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const ok = () => typeof BG !== "undefined" && BG && BG.mode !== "online";
+  // centre d’une bille à l’écran
+  const ecran = (b) => {
+    const V = biView();
+    if (!V) return null;
+    const r = V.cv.getBoundingClientRect();
+    return [r.left + V.m + b.x * V.s, r.top + V.m + b.y * V.s];
+  };
+  // bille à viser : la plus proche de la blanche, pas déjà dans l’axe de la queue (le toucher doit changer la visée)
+  let cible = null,
+    a0 = 0;
+  const choisir = () => {
+    const c = biCue();
+    cible = null;
+    let d = 1e9;
+    BG.b.forEach((b) => {
+      if (!b.n || b.in) return;
+      const a = Math.atan2(b.y - c.y, b.x - c.x),
+        e = Math.abs(Math.atan2(Math.sin(a - BG.aim), Math.cos(a - BG.aim))),
+        h = Math.hypot(b.x - c.x, b.y - c.y);
+      e > 0.03 && h < d && ((d = h), (cible = b));
+    });
+  };
+  const centre = (s) => {
+    const e = q(s);
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2, r];
+  };
+  TJ.ajouter("billard", {
+    ecran: () =>
+      cur === "billard" && ok() && !!q("#bicv") && BG.turn === 0 && BG.brk && (BG.st === "place" || BG.st === "aim"),
+    garde: () => cur === "billard" && ok() && !!q("#bicv") && BG.st !== "over",
+    etapes: [
+      {
+        sel: ".bicw",
+        t: "Bienvenue au <b>billard</b> ! Rentre toutes tes billes, puis la <b>noire</b> en dernier.",
+      },
+      {
+        sel: ".bicw",
+        skip: () => (choisir(), !cible),
+        pre: () => (a0 = BG.aim),
+        geste: "toucher",
+        cible: () => cible && ecran(cible),
+        until: () => Math.abs(BG.aim - a0) > 0.01,
+        t: "Touche une bille pour <b>viser</b> (ou glisse sur la table pour tourner la queue).",
+      },
+      {
+        sel: "#biwh",
+        pre: () => (a0 = BG.aim),
+        trajet: () => {
+          const c = centre("#biwh");
+          return c && [[c[0], c[1] - 30], [c[0], c[1] - 10], [c[0], c[1] + 10]];
+        },
+        until: () => Math.abs(BG.aim - a0) > 0.005,
+        t: "La <b>molette</b> règle la visée au millimètre : glisse dessus.",
+      },
+      {
+        sel: "#bipw",
+        trajet: () => {
+          const c = centre("#bipw");
+          if (!c) return null;
+          const r = c[2];
+          return [[c[0], r.top + 12], [c[0], r.top + r.height * 0.45], [c[0], r.top + r.height * 0.75]];
+        },
+        until: () => BG.st === "strike" || BG.st === "moving" || BG.turn !== 0,
+        t: "Tire la <b>jauge</b> vers le bas pour la puissance, puis <b>lâche</b> : la blanche part !",
+      },
+      {
+        play: 1,
+        sel: ".bicw",
+        skip: () => BG.st !== "strike" && BG.st !== "moving",
+        until: () => BG.st !== "strike" && BG.st !== "moving",
+        t: "Regarde les billes rouler…",
+      },
+      {
+        sel: "#bist",
+        t: "Ici, les billes de chacun : <b>pleines</b> ou <b>rayées</b>, selon la première que tu rentres.",
+      },
+      {
+        sel: "#bisp",
+        skip: () => !q("#bisp"),
+        t: "Ce bouton donne de l’<b>effet</b> : la blanche peut suivre, revenir ou tourner.",
+      },
+      {
+        t: "Attention : la noire trop tôt, et c’est perdu. Pense aussi à où la blanche s’arrêtera 🌿",
+        btn: "C’est parti",
+        end: 1,
+      },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de l’Air hockey (voir shared/ui/tutoriels-jeux.js) : contre l’ordinateur seulement.
+   Pause silencieuse pendant les explications (le compte à rebours et le palet attendent). */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const S = () => (typeof AH !== "undefined" && AH.mode === "lv" && AH.S) || null;
+  // point de la table (x de 0 à 1, y de 0 à 1,7) à l’écran
+  const ecran = (x, y) => {
+    const c = AH.cv;
+    if (!c || !c.isConnected) return null;
+    const r = c.getBoundingClientRect();
+    return [r.left + x * r.width, r.top + (y / 1.7) * r.height];
+  };
+  TJ.ajouter("airhockey", {
+    pause: !0,
+    ecran: () => cur === "airhockey" && !!S() && (S().st === "cd" || S().st === "play") && !S().s[0] && !S().s[1],
+    garde: () => cur === "airhockey" && !!S() && S().st !== "end",
+    etapes: [
+      {
+        sel: "#ahw",
+        t: "Bienvenue à l’<b>air hockey</b> ! Envoie le palet dans le but <b>d’en haut</b>.",
+      },
+      {
+        play: 1,
+        sel: "#ahw",
+        // de ton maillet (rouge, en bas) jusque sous le palet, puis à travers lui
+        trajet: () => {
+          const s = S();
+          if (!s) return null;
+          const p = s.p,
+            px = Math.max(0.15, Math.min(0.85, p.x)),
+            py = Math.max(0.95, p.y + 0.12);
+          return [ecran(s.a.x, s.a.y), ecran(px, Math.min(1.55, py + 0.25)), ecran(px, py), ecran(px, Math.max(0.92, py - 0.1))];
+        },
+        until: () => {
+          const s = S();
+          return !s || s.s[0] + s.s[1] > 0 || (s.st === "play" && Math.hypot(s.p.vx, s.p.vy) > 0.4);
+        },
+        t: "Pose ton doigt et glisse : ton maillet <b>rouge</b> le suit. Frappe le palet !",
+      },
+      {
+        sel: "#ahw",
+        t: "Tu restes dans ta moitié. Vise les <b>bords</b> : les rebonds trompent l’adversaire.",
+      },
+      { t: "Le premier à atteindre le score gagne. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Bouchons au ponton (voir shared/ui/tutoriels-jeux.js).
+   Zeni est le bateau coincé : il parle à la première personne. La main fait glisser un bateau
+   (jamais un coup qui libérerait Zeni : le niveau finirait), puis montre « Annuler ». */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const C = () => (window.CNTU && CNTU()) || null;
+  let m = null,
+    n0 = 0;
+  TJ.ajouter("canal", {
+    ecran: () => cur === "canal" && !!C() && !C().fini && C().coups === 0 && !q("#cnlw:not([hidden])"),
+    garde: () => cur === "canal" && !!q("#cnlc"),
+    etapes: [
+      {
+        sel: "#cnlb",
+        t: "Bienvenue à <b>Bouchons au ponton</b> ! Je suis coincé dans le canal : dégage-moi le passage jusqu’à l’<b>écluse</b>.",
+      },
+      {
+        sel: "#cnlb",
+        t: "Chaque bateau avance ou recule <b>dans son sens</b>, jamais de côté. Les rochers ne bougent pas.",
+      },
+      {
+        sel: "#cnlb",
+        skip: () => !(m = C().sur()),
+        pre: () => (n0 = C().coups),
+        trajet: () => {
+          const c = C();
+          return c && m && !c.drag
+            ? [c.ecran(m.b, c.pos(m.b)), c.ecran(m.b, (c.pos(m.b) + m.vers) / 2), c.ecran(m.b, m.vers)]
+            : null;
+        },
+        until: () => !C() || C().fini || C().coups > n0,
+        t: "Fais glisser ce bateau, comme la main.",
+      },
+      {
+        sel: "#cnlu",
+        skip: () => !m || !C() || C().coups <= n0,
+        geste: "toucher",
+        until: () => !C() || C().coups <= n0,
+        t: "Changé d’avis ? Touche <b>Annuler</b> pour revenir d’un coup en arrière.",
+      },
+      { sel: "#cnlin", skip: () => !q("#cnlin"), t: "Bloqué ? L’<b>ampoule</b> montre le prochain bateau à bouger." },
+      { t: "Dès que plus rien ne bloque, je file tout seul vers l’écluse 🌿", btn: "C’est parti", end: 1 },
     ],
   });
 })();

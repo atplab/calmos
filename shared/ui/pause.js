@@ -147,8 +147,9 @@
             b.setAttribute("aria-label", "Pause (retour)");
           });
         btn.classList.toggle("on", on && !document.querySelector("#app .back[data-pz]"));
-        if (!on && PZ) stop();
-        if (!on && !PZ) OFF = 0;
+        // la pause silencieuse d'un tutoriel (PZ = 2) vaut aussi hors de la salle d'arcade
+        if (!on && PZ === 1) stop();
+        if (!on && !PZ && !(window.TU && TU.busy())) OFF = 0;
       }, 400);
     };
     document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();

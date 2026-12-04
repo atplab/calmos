@@ -1270,4 +1270,44 @@
     cnlG: () => charger(P ? P.n : lvSave()),
   });
   window.cnlPlay = cnlPlay;
+  // pour le tutoriel (games/canal/tuto.js) : solution depuis la position actuelle, centre d’un bateau à l’écran
+  window.CNTU = () =>
+    vivant() &&
+    !!P &&
+    !!P.pl &&
+    !!P.d && {
+      fini: !!(P.fin || P.fini),
+      drag: !!P.drag,
+      coups: P.pl.hist.length,
+      pos: (i) => P.pl.pos[i],
+      sol: () => {
+        const r = N.resoudre(N.etat(P.pl));
+        return r && !r.depasse ? r.solution : null;
+      },
+      // un coup qui ne libère pas encore Zeni (essayé puis annulé aussitôt) ; de préférence celui de la solution
+      sur: () => {
+        const pl = P.pl,
+          L = [],
+          libre = () => N.gagne(pl) || N.limites(pl, 0).max === SORTI;
+        const r = N.resoudre(N.etat(pl));
+        r && !r.depasse && r.solution.length && L.push(r.solution[0]);
+        P.niv.bateaux.forEach((b, i) => {
+          const l = N.limites(pl, i);
+          for (let v = l.min; v <= l.max; v++) v !== pl.pos[i] && v !== SORTI && L.push({ b: i, vers: v });
+        });
+        for (const m of L) {
+          if (m.vers === SORTI || !N.deplacer(pl, m.b, m.vers)) continue;
+          const ok = !libre();
+          N.annuler(pl);
+          if (ok) return m;
+        }
+        return null;
+      },
+      ecran: (i, v) => {
+        const b = $("#cnlb").getBoundingClientRect(),
+          k = b.width / S,
+          q = rect(i, v);
+        return [b.left + q.cx * k, b.top + q.cy * k];
+      },
+    };
 })();

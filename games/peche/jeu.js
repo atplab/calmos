@@ -528,6 +528,8 @@ function pePlay() {
       { cible: o },
     ));
   const x = () => S(!1);
+  // pour le tutoriel (games/peche/tuto.js) : étape de la ligne (idle, cast, wait, bite, reel), poisson qui tire
+  window.PETU = () => t() && { st: l.st, pull: !!l.pull };
   (Input.sur("lacher", x, { annulation: !0 }),
     Object.assign(act, {
       peAct: () => {
@@ -738,7 +740,9 @@ function pePlay() {
     ((e.hidden = !1),
       (e.innerHTML = `<div class="pebag"><div class="pebh"><h2>Ton panier</h2><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><p class="kzsm">Carnet de pêche : ${a.filter((i) => PEF.some((f) => f.id === i && !f.x && !f.wd)).length} / ${PEF.filter((f) => !f.x && !f.wd).length} espèces découvertes</p><p class="kzsm">Seuls les doublons se vendent : ta première prise de chaque espèce reste dans l’almanach.</p>${n || '<p class="kzsm">Ton panier est vide. Lance ta ligne !</p>'}${o ? `<button class="btn" data-a="peSellAll">Tout vendre · ${o} 🫧</button><p class="kzsm">Les poissons légendaires ne sont pas vendus avec le reste.</p>` : ""}</div>`));
   }
-  (g(),
+  // le tutoriel interactif (games/peche/tuto.js) remplace la fiche « Comment pêcher »
+  (window.TJ && TJ.a("peche") && st.set("pe:w", 1),
+    g(),
     st.get("pe:w", 0) ||
       setTimeout(() => {
         t() && act.peHelp();

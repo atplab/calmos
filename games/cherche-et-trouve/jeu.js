@@ -399,6 +399,39 @@ function pCherche(e) {
       const t = u.querySelector(`.ht[data-t="${e}"]`);
       t && t.classList.add("f");
     }));
+  // pour le tutoriel (games/cherche-et-trouve/tuto.js) : cibles, vue, point d’une cible à l’écran
+  const bande = () => {
+    const e = $(".hhd"),
+      t = $(".hbar"),
+      a = f.getBoundingClientRect();
+    return [e ? e.getBoundingClientRect().bottom : a.top, t ? t.getBoundingClientRect().top : a.bottom];
+  };
+  window.CHTU = () =>
+    c() && {
+      T: o,
+      f: i,
+      x: !!a.x,
+      intro: r,
+      fini: l,
+      vue: () => [p, m, h],
+      bande,
+      ecran: (e) => {
+        const t = f.getBoundingClientRect(),
+          a = f.offsetWidth ? t.width / f.offsetWidth : 1,
+          s = o[e];
+        return [t.left + (p + s.x * h) * a, t.top + (m + s.y * h) * a];
+      },
+      voir: (e) => {
+        const t = f.getBoundingClientRect(),
+          a = f.offsetWidth ? t.width / f.offsetWidth : 1,
+          [s, n] = bande();
+        (u.classList.add("sm"),
+          (p = b / 2 - o[e].x * h),
+          (m = ((s + n) / 2 - t.top) / a - o[e].y * h),
+          x(),
+          setTimeout(() => u.classList.remove("sm"), 700));
+      },
+    };
 }
 function chArt(e, t, a, s, n) {
   const o = CHART[e];

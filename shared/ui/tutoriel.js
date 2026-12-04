@@ -514,6 +514,14 @@
           const X = S.tp.map((q) => q[0]),
             Y = S.tp.map((q) => q[1]);
           a = { top: Math.min(...Y) - 50, bottom: Math.max(...Y) + 50 };
+        } else if (z.cible) {
+          /* main posée sur un point : la bulle évite ce point, pas tout le cadre */
+          let c = null;
+          try {
+            c = z.cible();
+          } catch (e) {}
+          if (!c) return;
+          a = { top: c[1] - 60, bottom: c[1] + 60 };
         }
         S.lk = 1;
         const cote = (k) => {

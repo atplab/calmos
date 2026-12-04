@@ -842,6 +842,52 @@ function pDemen2(e) {
     }),
     _(),
     re(),
+    // pour le tutoriel (games/demenagement/tuto.js) : cartons, objet du dessus, place d’un objet (points SVG)
+    (window.DMTU = () =>
+      j.isConnected && {
+        reste: P().length,
+        boites: x
+          .map((e, t) => t)
+          .filter((t) => !k.has(t) && U(t).length && !(null != L[t] && U(L[t]).length)),
+        ouvert: (t) => k.has(t),
+        dessus: (t) => {
+          const a = U(t);
+          return k.has(t) && a.length ? a[a.length - 1] : null;
+        },
+        range: (t) => N(t),
+        nom: (t) => DIT[t][0],
+        ecran: (t) => {
+          const a = j.getScreenCTM();
+          if (!a || !t) return null;
+          const s = new DOMPoint(t[0], t[1]).matrixTransform(a);
+          return [s.x, s.y];
+        },
+        lieu: (t) => {
+          const a = DIT[t][2],
+            s = (e) => e[0] > ie.x + 6 && e[0] < ie.x + ie.w - 6 && e[1] > ie.y + 6 && e[1] < ie.y + ie.h - 6,
+            n = (e) => [dCen(e), ...e.map((t) => Q(dCen(e), t, 0.5))];
+          for (const e of o.zs)
+            if (a.includes(e.k) && e.top && "wall" !== e.k)
+              for (const r of n(e.top)) if (te(r) === e && !ee(r) && s(r)) return { pt: r };
+          for (const e of d) {
+            if (!a.includes(e.k)) continue;
+            if (!u.has(e.id)) {
+              const t = n(e.g.front).filter((t) => {
+                const a = ee(t);
+                return a && a.closed && a.c === e && s(t);
+              });
+              if (t.length) return { ferme: 1, porte: t[0], portes: t, c: e.id, tiroir: "door" !== e.t };
+              continue;
+            }
+            if (f.filter((a) => a.c === e.id && a.id !== t).length >= e.cap) continue;
+            for (const t of n(e.g.zone)) {
+              const a = ee(t);
+              if (a && a.c === e && (a.inside || (a.panel && "drawer" === e.t)) && s(t)) return { pt: t };
+            }
+          }
+          return null;
+        },
+      }),
     window.__DMDBG &&
       window.__DMDBG({
         sc: o,

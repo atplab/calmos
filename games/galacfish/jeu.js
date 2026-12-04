@@ -5991,6 +5991,21 @@ function gfGame() {
         ((S.st = "over"), (ptr.on = 0), ($cb.hidden = !0));
       }),
       rcBar()),
+    // pour le tutoriel (games/galacfish/tuto.js) : état, poisson à l’écran
+    (window.GFTU = () =>
+      document.body.contains(cv) && {
+        st: S.st,
+        dist: S.dist,
+        rc: !!RC,
+        zen: !!ZN,
+        x: f.x,
+        // protégé pendant le tutoriel (le poisson clignote, comme après un choc)
+        protege: (t) => (S.inv = Math.max(S.inv, t)),
+        poisson: () => {
+          const r = cv.getBoundingClientRect();
+          return [r.left + f.x, r.top + f.y - S.cam];
+        },
+      }),
     (GF.run = 1),
     (GF.raf = requestAnimationFrame(loop)));
 }
