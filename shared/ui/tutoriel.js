@@ -1,4 +1,10 @@
 (() => {
+  /* minuteries d'origine : le tutoriel continue quand il met le jeu en pause (shared/ui/pause.js) */
+  const RW = window.__pzRaw || {},
+    rAF = RW.rAF || requestAnimationFrame.bind(window),
+    sT = RW.sT || setTimeout.bind(window),
+    sI = RW.sI || setInterval.bind(window),
+    now = RW.now || Date.now;
   const K = "tu:",
     get = (k, d) => st.get(K + k, d),
     set = (k, v) => st.set(K + k, v);
@@ -83,7 +89,7 @@
       sel: ".nxb",
       click: 1,
       g: 1,
-      until: () => !qv(".nxb") && !!qv("#whl") && Date.now() - S.t0 > 1500,
+      until: () => !qv(".nxb") && !!qv("#whl") && now() - S.t0 > 1500,
       t: "Bravo ! Tu gagnes des <b>bulles</b> 🫧 et des <b>fragments de nacre</b>. Passe au niveau suivant.",
     },
     {
@@ -234,7 +240,7 @@
       nocard: 1,
       until: () => {
         try {
-          return Date.now() - aqRead().f.rouge.t < 5000;
+          return now() - aqRead().f.rouge.t < 5000;
         } catch (e) {
           return !0;
         }
@@ -269,6 +275,7 @@
       o = S && S.o;
     clear();
     S = null;
+    o && o.pause && window.__pzSil && __pzSil.off();
     if (done !== 0 && !own) set("done", 1);
     try {
       o && o.fin && o.fin(why || (done === 0 ? "abandon" : "ok"));
@@ -278,15 +285,20 @@
   function ok() {
     if (!S || !S.o) return;
     try {
-      const t = sel || qv(S.s.hole || S.s.sel);
-      const r = t ? t.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+      const t = sel || qv(S.s.hole || S.s.sel),
+        z = S.s.trajet && S.tp && S.tp[S.tp.length - 1];
+      const r = z
+        ? { left: z[0], top: z[1], width: 0, height: 0 }
+        : t
+          ? t.getBoundingClientRect()
+          : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
       const f = document.createElement("div");
       f.className = "tuok";
       f.style.left = r.left + r.width / 2 + "px";
       f.style.top = r.top + r.height / 2 + "px";
       document.body.appendChild(f);
-      setTimeout(() => f.remove(), 900);
-      typeof sfx === "function" && (sfx(784, 0.05), setTimeout(() => sfx(1046, 0.05), 90));
+      sT(() => f.remove(), 900);
+      typeof sfx === "function" && (sfx(784, 0.05), sT(() => sfx(1046, 0.05), 90));
     } catch (e) {}
   }
   function offer() {
@@ -319,9 +331,10 @@
   }
   function enter(s) {
     S.s = s;
-    S.t0 = Date.now();
+    S.t0 = now();
     S.hold = 0;
     S.lk = 0;
+    S.tp = null;
     sel = null;
     clear();
     if (s.go) {
@@ -333,7 +346,7 @@
       s.pre && s.pre();
     } catch (e) {}
     if (s.go && s.pre)
-      setTimeout(() => {
+      sT(() => {
         try {
           S && S.s === s && s.pre();
         } catch (e) {}
@@ -364,7 +377,9 @@
       }
     }
     /* tutoriel de jeu : pendant une étape d'explication (sans action attendue), le jeu ne répond pas */
-    S.blk = !!(S.o && !s.until && !s.click && !s.play);
+    S.blk = !!(S.o && (s.bloque || (!s.until && !s.click && !s.play)));
+    /* jeu en temps réel : figé pendant les explications, relancé pendant les actions */
+    if (S.o && S.o.pause && window.__pzSil) S.blk ? __pzSil.on() : __pzSil.off();
     if (S.blk) {
       B = document.createElement("div");
       B.id = "tubk";
@@ -377,20 +392,22 @@
       });
       C && C.classList.add("blk");
     }
-    if (s.geste) {
+    if (s.geste || s.trajet) {
       H = document.createElement("div");
       H.id = "tuh";
-      H.className = "g-" + (typeof s.geste === "function" ? s.geste() : s.geste);
+      H.className = s.trajet ? "g-trajet" : "g-" + (typeof s.geste === "function" ? s.geste() : s.geste);
+      S.tk = "";
+      s.wait && (H.style.display = "none");
       H.innerHTML =
         '<i></i><svg viewBox="0 0 48 56" aria-hidden="true"><path d="M20 54V36l-6-6c-2-2 0-5 3-4l4 3V8a3.2 3.2 0 0 1 6.4 0v14l9 2c3 .8 4.2 3 3.8 6l-2 13c-.8 6-4.6 11-10 11z" fill="rgba(255,255,255,.92)" stroke="rgba(40,30,90,.55)" stroke-width="2" stroke-linejoin="round"/></svg>';
       document.body.appendChild(H);
     }
-    tk = setInterval(tick, 220);
+    tk = sI(tick, 220);
     tick();
     cancelAnimationFrame(S.raf);
     const fr = () => {
       if (!S || S.s !== s) return;
-      if (s.sel && !(s.wait && Date.now() - S.t0 < s.wait)) {
+      if (s.sel && !(s.wait && now() - S.t0 < s.wait)) {
         const t = qv(s.hole || s.sel);
         t && place(t.getBoundingClientRect());
         if (H) {
@@ -404,11 +421,56 @@
           }
           H.style.display = r && r.width ? "" : "none";
           r && ((H.style.left = r.left + r.width / 2 + "px"), (H.style.top = r.top + r.height / 2 + "px"));
+          s.trajet && trajet(s.trajet);
+          if (s.cible) {
+            /* main posée sur un point précis qui bouge (un crabe qui sort…) */
+            let c = null;
+            try {
+              c = s.cible();
+            } catch (e) {}
+            H.style.display = c ? "" : "none";
+            c && ((H.style.left = c[0] + "px"), (H.style.top = c[1] + "px"));
+          }
         }
       }
-      S.raf = requestAnimationFrame(fr);
+      S.raf = rAF(fr);
     };
-    S.raf = requestAnimationFrame(fr);
+    S.raf = rAF(fr);
+  }
+  /* main fantôme qui suit un trajet exact : s.trajet() renvoie des points [x, y] de l'écran */
+  function trajet(f) {
+    let p = null;
+    try {
+      p = f();
+    } catch (e) {}
+    const ok = p && p.length > 1;
+    H.style.display = ok ? "" : "none";
+    if (!ok) return;
+    S.tp = p;
+    H.style.left = p[0][0] + "px";
+    H.style.top = p[0][1] + "px";
+    const k = p.map((q) => Math.round(q[0]) + "," + Math.round(q[1])).join(" ");
+    if (k === S.tk) return;
+    S.tk = k;
+    const v = H.querySelector("svg");
+    v.getAnimations().forEach((a) => a.cancel());
+    let L = 0;
+    const d = [0];
+    for (let i = 1; i < p.length; i++) d.push((L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])));
+    const t = (i) => `translate(${p[i][0] - p[0][0]}px,${p[i][1] - p[0][1]}px)`,
+      kf = [
+        { offset: 0, transform: t(0) + " scale(1)", opacity: 0 },
+        { offset: 0.08, transform: t(0) + " scale(1)", opacity: 1 },
+        { offset: 0.14, transform: t(0) + " scale(.9)", opacity: 1 },
+      ];
+    for (let i = 1; i < p.length; i++)
+      kf.push({ offset: 0.14 + (0.66 * d[i]) / (L || 1), transform: t(i) + " scale(.9)", opacity: 1 });
+    kf.push({ offset: 0.88, transform: t(p.length - 1) + " scale(1)", opacity: 1 });
+    kf.push({ offset: 1, transform: t(p.length - 1) + " scale(1)", opacity: 0 });
+    const ms = Math.max(1800, Math.min(5200, 1100 + L * 7)) * (document.body.classList.contains("calm") ? 1.5 : 1);
+    try {
+      v.animate(kf, { duration: ms, iterations: Infinity });
+    } catch (e) {}
   }
   function place(r) {
     const W = innerWidth,
@@ -439,7 +501,28 @@
       const z = S.s,
         top = (r.top + r.bottom) / 2 > H * 0.5 && !(z.sel || "").startsWith("#nav");
       if (z.below) C.style.top = Math.min(H - 170, r.bottom + 16) + "px";
-      else if (
+      else if (S.o && !z.pos && !z.g && !S.lk && r.height > 0) {
+        /* tutoriel de jeu : la bulle ne doit cacher ni la cible ni le chemin de la main ;
+           elle garde le même côté qu'à l'étape d'avant quand c'est possible (pas de saut) */
+        if (z.trajet && !S.tp) return;
+        let a = r;
+        if (z.trajet) {
+          const X = S.tp.map((q) => q[0]),
+            Y = S.tp.map((q) => q[1]);
+          a = { top: Math.min(...Y) - 50, bottom: Math.max(...Y) + 50 };
+        }
+        S.lk = 1;
+        const cote = (k) => {
+            C.classList.remove("top", "bot", "mid", "bot2");
+            C.classList.add(k);
+            const c = C.getBoundingClientRect();
+            return c.bottom <= a.top || c.top >= a.bottom;
+          },
+          k0 = S.pp || ((a.top + a.bottom) / 2 < H * 0.5 ? "bot" : "top"),
+          k1 = k0 === "bot" ? "top" : "bot";
+        S.pp = cote(k0) ? k0 : cote(k1) ? k1 : (cote(k0), k0);
+      } else if (
+        !S.o &&
         !z.pos &&
         !z.g &&
         !S.lk &&
@@ -459,12 +542,12 @@
     try {
       if (S.o && S.o.garde && !S.o.garde()) return end(0, "abandon");
     } catch (e) {}
-    if (s.wait && Date.now() - S.t0 < s.wait) return;
+    if (s.wait && now() - S.t0 < s.wait) return;
     if (s.until && s.until()) {
       if (!S.hold) {
         S.hold = 1;
         ok();
-        return setTimeout(next, s.play ? 900 : S.o ? 650 : 300);
+        return sT(next, s.play ? 900 : S.o ? 650 : 300);
       }
       return;
     }
@@ -482,7 +565,7 @@
         }
         place(t.getBoundingClientRect());
       } else {
-        const d = Date.now() - S.t0;
+        const d = now() - S.t0;
         if (O) {
           O.style.clipPath = "none";
           if (R) R.style.width = "0";
@@ -524,7 +607,7 @@
         if (t && t.contains(e.target)) {
           S.hold = 1;
           ok();
-          setTimeout(next, s.until ? 200 : 450);
+          sT(next, s.until ? 200 : 450);
         }
       }
     },
@@ -554,7 +637,7 @@
       let seen = 0,
         n = 0,
         tr = 0;
-      const w = setInterval(() => {
+      const w = sI(() => {
         try {
           if (S || ++n > 140) {
             clearInterval(w);
@@ -568,7 +651,7 @@
           }
           if (seen) {
             clearInterval(w);
-            setTimeout(offer, 700);
+            sT(offer, 700);
             return;
           }
           if ((q("#stg") && n > 6) || n > 40) {

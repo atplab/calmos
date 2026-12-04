@@ -1271,6 +1271,7 @@ function pBrick(e) {
           (c = [{ x: x + 120, y: 400, vx: 0, vy: 300, tr: [] }]));
       },
       st2: () => ({ net: r && { ...r }, b: c[0] && { ...c[0], tr: 0 } }),
+      pad: () => ({ x: M, P }), // pour le tutoriel : raquette (unités du jeu) et échelle
       clear: () => {
         (l.forEach((e) => {
           "ice" !== e.t && (e.dead = performance.now());

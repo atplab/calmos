@@ -5,6 +5,10 @@
                         etapes: [ { v?: version de la mécanique (1 par défaut), sel?, hole?, t, geste?,
                                     until?, click?, pre?, skip?, btn?, end? } ] });
      geste : "toucher" | "maintenir" | "glisser-g" | "glisser-d" | "glisser-h" | "glisser-b" | "balayer".
+     trajet : () => [[x, y], …] points de l'écran : la main suit ce chemin exact (tracer un fil, glisser sur une ligne…).
+     cible : () => [x, y] = main posée sur un point de l'écran qui bouge (un ennemi, un crabe…).
+     pause : true dans TJ.ajouter = jeu en temps réel figé pendant les explications (pause silencieuse).
+     bloque : 1 = jeu bloqué même pendant une étape qui attend (until) un événement du jeu.
      Première fois : toutes les étapes (premier niveau guidé). Nouvelle mécanique : ajouter des étapes
      avec v plus grand ; le joueur qui a déjà vu le tutoriel ne voit que celles-là, avec un badge « Nouveau ! ».
      Bouton « Passer le tutoriel » toujours là ; « Revoir le tutoriel » dans la fiche Règles du jeu. */
@@ -25,6 +29,7 @@
     actif = id;
     TU.run(L, {
       skip: "Passer le tutoriel",
+      pause: !!d.pause,
       garde: () => {
         try {
           return d.garde ? d.garde() : d.ecran();

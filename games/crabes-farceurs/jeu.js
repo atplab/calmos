@@ -1183,4 +1183,5 @@
     };
   }, 95);
   window.ZCDBG = () => S;
+  window.ZCTU = () => S && { S, pk: PKc }; // pour le tutoriel
 })();

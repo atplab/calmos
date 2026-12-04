@@ -767,6 +767,7 @@
     CA = {},
     MONO = "ui-monospace,Menlo,Consolas,monospace";
   window.BZSPR = (k, w) => spr(k, w);
+  window.BZTU = () => S && { S, W, H }; // pour le tutoriel
   function spr(k, wd) {
     const X = xArc(),
       key = (X ? "x" : "") + k + Math.round(wd);

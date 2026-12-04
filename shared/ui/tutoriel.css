@@ -185,6 +185,8 @@ body:has(#tuc) #ntt {
 #tuh.g-balayer i {
   display: none;
 }
+#tuh.g-trajet i { display: none; }
+#tuh.g-trajet svg { animation: none; }
 #tuh.g-glisser-d svg { animation: tuhgd 1.8s ease-in-out infinite; }
 #tuh.g-glisser-g svg { animation: tuhgg 1.8s ease-in-out infinite; }
 #tuh.g-glisser-h svg { animation: tuhgh 1.8s ease-in-out infinite; }

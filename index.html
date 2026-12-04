@@ -317,7 +317,7 @@ const Appareil = {
     performance.now = () => pn() - OFF;
     Date.now = () => dn() - OFF;
     const SEL = ".zrg,.pg-planetes,.pg-match3,.ung,.vzf.game,.sog,.nbg",
-      QS = ["zrQ", "zgQ", "zcQ", "nbQ", "back", "unBk", "ccQuit", "soBk"];
+      QS = ["zrQ", "zgQ", "zcQ", "bzQ", "nbQ", "back", "unBk", "ccQuit", "soBk"];
     let btn = null,
       ov = null;
     const stop = () => {
@@ -367,6 +367,16 @@ const Appareil = {
         }
       };
     };
+    /* pause silencieuse (sans fenêtre) pour les tutoriels, et minuteries d'origine qui ne s'arrêtent jamais */
+    window.__pzSil = {
+      on: () => {
+        if (PZ) return;
+        PZ = 2;
+        T0 = pn();
+      },
+      off: () => PZ === 2 && stop(),
+    };
+    window.__pzRaw = { rAF: oR, sT: oT, sI: oI, now: dn };
     OFF = 0;
     const st = document.createElement("style");
     st.textContent =
@@ -2282,7 +2292,12 @@ body {
   padding: 0 22px;
 }
 .mz-b {
-  --z: min(54px, calc((min(100vw, 440px) - 12px) * 0.97/var (--c)));
+  /* largeur ET hauteur : le plateau et les flèches tiennent toujours à l'écran */
+  --z: min(
+    54px,
+    calc((min(100vw, 440px) - 12px) * 0.97 / var(--c)),
+    calc((100dvh - var(--mzh, 236px)) / var(--r))
+  );
   display: block;
   width: calc(var(--z) * var(--c));
   height: auto;
@@ -2353,6 +2368,9 @@ body {
   to {
     stroke-opacity: 1;
   }
+}
+.pg-maze.mzsf .mz-b {
+  --mzh: 178px;
 }
 .mz-k {
   display: flex;
@@ -40349,8 +40367,8 @@ function hub0(e) {
     (t.soon
       ? '<p class="note">Ce jeu arrive dans la prochaine version de la maquette.</p>'
       : X
-        ? `<div class="opts"><section class="rc xm" data-g="✦"><div class="rc-ic">${gSv(t)}</div><div class="rc-t"><small>Spécial Noël</small><b>Niveaux de fêtes</b><span>${p} / ${xnl(e)} terminés · tous rejouables</span></div><button class="rc-go" data-a="play" data-v="${a + (p >= xnl(e) ? 0 : b)}">${p >= xnl(e) ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>${"sudoku" === e ? sdSeg() : ""}</section><div class="dd xm open pt-${e}"><div class="dd-l" id="lvl"><div class="dd-i"><div class="lvg">${Array.from({ length: xnl(e) }, (e, t) => `<button class="lv ${f(t) ? "d" : t === b ? "nx" : "far"}" data-a="play" data-v="${a + t}" aria-label="Fêtes ${t + 1}${f(t) ? ", terminé" : ""}">${t + 1}</button>`).join("")}</div></div></div></div></div>`
-        : `<div class="opts">${d && p < 10 ? `<section class="rc xm" data-g="✦"><div class="rc-ic">✦</div><div class="rc-t"><small>Spécial Noël</small><b>${h < 0 && m < 0 ? "Rejouer Fêtes 10" : "Fêtes " + (b + 1) + (h < 0 ? " (passé)" : "")}</b><span>${p} / 10 terminés</span></div><button class="rc-go" data-a="play" data-v="${a + b}" title="Jusqu’au 11 janvier">${h < 0 && m < 0 ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>` : ""}<section class="rc rcx pt-${e}${"cuisine" === e ? " kzc" + ("arc" === st.get("kz:mode", "") ? " kzarc" : "") : ""}" data-g="${t.ic}"><div class="rc-ic">${gSv(t)}</div><div class="rc-t"><small>${c ? "Continuer" : "Commencer"}</small><b>${o >= 0 ? "Niveau " + (o + 1) : i >= 0 ? "Niveau " + (i + 1) + " (passé)" : "Rejouer le niveau " + A}</b><span>${("sudoku" === e && sdInf()) || INF1[e] ? (c ? c + " niveau" + (c > 1 ? "s" : "") + " terminé" + (c > 1 ? "s" : "") : "Aucun niveau terminé") : o >= 0 ? c + " sur " + a + " terminés" + (r ? " · " + r + " passé" + (r > 1 ? "s" : "") : "") : i >= 0 ? "Un niveau passé t’attend" : "Tous les niveaux sont terminés"}</span></div><button class="rc-go" data-a="play" data-v="${l}">Jouer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>${INFN[e] || "mots" === e || "ana" === e ? infArea(e) : ""}${"sudoku" === e ? sdSeg() : ""}${UNL() && (("sudoku" === e && sdInf()) || INF1[e]) ? '<div class="golv"><label>Aller au niveau <input id="golv" type="number" min="1" inputmode="numeric" placeholder="ex. 1203"></label><button class="rc-go" data-a="goLv">Jouer</button></div>' : ""}${"cuisine" === e ? kzModeArea() : ""}<div class="dd pt-${e}${lvOpen ? " open" : ""}"${("sudoku" === e && sdInf()) || INF1[e] ? ' style="display:none"' : ""}><button class="dd-h" data-a="dd" aria-expanded="${lvOpen}" aria-controls="lvl"><span><b>Choisir un niveau</b><small>${c} / ${a} terminés</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-l" id="lvl"><div class="dd-i"><div class="lvg">${Array.from(
+        ? `<div class="opts"><section class="rc xm" data-g="✦"><div class="rc-ic">${gSv(t)}</div><div class="rc-t"><small>Spécial Noël</small><b>Niveaux de fêtes</b><span>${p} / ${xnl(e)} terminés · tous rejouables</span></div><button class="rc-go" data-a="play" data-v="${a + (p >= xnl(e) ? 0 : b)}">${p >= xnl(e) ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>${"sudoku" === e ? sdSeg() : ""}${"maze" === e ? mzSeg() : ""}</section><div class="dd xm open pt-${e}"><div class="dd-l" id="lvl"><div class="dd-i"><div class="lvg">${Array.from({ length: xnl(e) }, (e, t) => `<button class="lv ${f(t) ? "d" : t === b ? "nx" : "far"}" data-a="play" data-v="${a + t}" aria-label="Fêtes ${t + 1}${f(t) ? ", terminé" : ""}">${t + 1}</button>`).join("")}</div></div></div></div></div>`
+        : `<div class="opts">${d && p < 10 ? `<section class="rc xm" data-g="✦"><div class="rc-ic">✦</div><div class="rc-t"><small>Spécial Noël</small><b>${h < 0 && m < 0 ? "Rejouer Fêtes 10" : "Fêtes " + (b + 1) + (h < 0 ? " (passé)" : "")}</b><span>${p} / 10 terminés</span></div><button class="rc-go" data-a="play" data-v="${a + b}" title="Jusqu’au 11 janvier">${h < 0 && m < 0 ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>` : ""}<section class="rc rcx pt-${e}${"cuisine" === e ? " kzc" + ("arc" === st.get("kz:mode", "") ? " kzarc" : "") : ""}" data-g="${t.ic}"><div class="rc-ic">${gSv(t)}</div><div class="rc-t"><small>${c ? "Continuer" : "Commencer"}</small><b>${o >= 0 ? "Niveau " + (o + 1) : i >= 0 ? "Niveau " + (i + 1) + " (passé)" : "Rejouer le niveau " + A}</b><span>${("sudoku" === e && sdInf()) || INF1[e] ? (c ? c + " niveau" + (c > 1 ? "s" : "") + " terminé" + (c > 1 ? "s" : "") : "Aucun niveau terminé") : o >= 0 ? c + " sur " + a + " terminés" + (r ? " · " + r + " passé" + (r > 1 ? "s" : "") : "") : i >= 0 ? "Un niveau passé t’attend" : "Tous les niveaux sont terminés"}</span></div><button class="rc-go" data-a="play" data-v="${l}">Jouer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>${INFN[e] || "mots" === e || "ana" === e ? infArea(e) : ""}${"sudoku" === e ? sdSeg() : ""}${"maze" === e ? mzSeg() : ""}${UNL() && (("sudoku" === e && sdInf()) || INF1[e]) ? '<div class="golv"><label>Aller au niveau <input id="golv" type="number" min="1" inputmode="numeric" placeholder="ex. 1203"></label><button class="rc-go" data-a="goLv">Jouer</button></div>' : ""}${"cuisine" === e ? kzModeArea() : ""}<div class="dd pt-${e}${lvOpen ? " open" : ""}"${("sudoku" === e && sdInf()) || INF1[e] ? ' style="display:none"' : ""}><button class="dd-h" data-a="dd" aria-expanded="${lvOpen}" aria-controls="lvl"><span><b>Choisir un niveau</b><small>${c} / ${a} terminés</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-l" id="lvl"><div class="dd-i"><div class="lvg">${Array.from(
             { length: A },
             (e, t) => {
               const a = s(t),
@@ -73429,6 +73447,7 @@ function pFlow(e) {
     f = r.map(() => !1),
     u = !1;
   snap = () => ({ v: 2, p: r, mv: l });
+  window.flSol = () => t; // pour le tutoriel : solution et taille de la grille en cours
   const h = () => {
       const e = Array(n).fill(-1);
       return (r.forEach((t, a) => t.forEach((t) => (e[t] = a))), e);
@@ -76350,6 +76369,7 @@ function pBrick(e) {
           (c = [{ x: x + 120, y: 400, vx: 0, vy: 300, tr: [] }]));
       },
       st2: () => ({ net: r && { ...r }, b: c[0] && { ...c[0], tr: 0 } }),
+      pad: () => ({ x: M, P }), // pour le tutoriel : raquette (unités du jeu) et échelle
       clear: () => {
         (l.forEach((e) => {
           "ice" !== e.t && (e.dead = performance.now());
@@ -85674,6 +85694,18 @@ function mzPath(e, t, a, s) {
   }
   return null;
 }
+/* flèches à l'écran : réglage du lobby (clé mz:fl, activées par défaut) */
+const mzFl = () => st.get("mz:fl", 1) !== 0;
+function mzSeg() {
+  const f = mzFl();
+  return `<div class="rcx-b sdseg"><div class="rcx-m"><div class="rcx-t"><small>Flèches à l’écran</small><span>${f ? "Des boutons flèches sous le labyrinthe" : "Sans boutons : glisse le doigt sur le sentier"}</span></div><div class="plseg"><button class="${f ? "on" : ""}" data-a="mzFl" data-v="1">Avec</button><button class="${f ? "" : "on"}" data-a="mzFl" data-v="0">Sans</button></div></div></div>`;
+}
+setTimeout(() => {
+  act.mzFl = (v) => {
+    st.set("mz:fl", +v);
+    hub("maze");
+  };
+});
 function pMaze(e) {
   const t = mzBuild(lv),
     { W: a, H: s } = t,
@@ -85711,9 +85743,10 @@ function pMaze(e) {
     }
   const h = (e) => e.map((e) => i(e) + "," + r(e)).join(" ");
   frame(
-    `<svg class="mz-b" id="mzb" style="--c:${a};--r:${s}" viewBox="0 0 ${10 * a} ${10 * s}" role="img" aria-label="Labyrinthe de ${a} sur ${s} cases : guide ${o ? "le cerf jusqu’au pôle Nord" : "le renard jusqu’au terrier"}"><rect class="mz-bg" x="0" y="0" width="${10 * a}" height="${10 * s}" rx="2.5"/><g transform="translate(${i(t.e)} ${r(t.e)})"><circle r="4.9" fill="rgba(255,226,160,.17)"/>${o ? '<path d="M0 4V-2.4" stroke="#fff" stroke-width=".95" stroke-linecap="round" fill="none"/><path d="M0 3.8V-2.2" stroke="#d9453d" stroke-width=".95" stroke-dasharray="1 1" fill="none"/><path d="M0-5.1L.38-4.13 1.43-4.06 .62-3.4 .88-2.39 0-2.95-.88-2.39-.62-3.4-1.43-4.06-.38-4.13Z" fill="#ffe2a0"/><path d="M-3.2 4.3Q0 2.4 3.2 4.3Z" fill="#eaf3ff"/>' : '<path d="M-3.3 3.8V-.2A3.3 3.3 0 0 1 3.3-.2V3.8Z" fill="#10152e" stroke="#ffe2a0" stroke-width=".6" stroke-linejoin="round"/>'}</g><polyline class="mz-tg" id="mzg" points=""/><polyline class="mz-tr" id="mzt" points=""/><polyline class="mz-hn" id="mzh" points=""/><path class="mz-wl" d="${u}"/><g class="mz-f" id="mzf"><circle r="4.5" fill="rgba(255,226,160,.26)"/>${o ? '<path d="M-1.7-2.2-2.9-4.2M-2.5-3.5-3.9-3.7M-2.9-4.2-3-5M1.7-2.2 2.9-4.2M2.5-3.5 3.9-3.7M2.9-4.2 3-5" fill="none" stroke="#f0d49a" stroke-width=".65" stroke-linecap="round"/><path d="M-3.2-1.6-4.7-2.6-3.1-3ZM3.2-1.6 4.7-2.6 3.1-3Z" fill="#a8693a"/><path d="M-3.2-2.1Q0-3.4 3.2-2.1Q3.6 1.4 1.5 3.7Q0 4.3-1.5 3.7Q-3.6 1.4-3.2-2.1Z" fill="#c2824a"/><ellipse cy="2.7" rx="1.7" ry="1.25" fill="#f1d9b4"/><circle cy="2.9" r=".95" fill="#e0382f"/><circle cx="-1.5" cy="-.4" r=".5" fill="#2a1d2e"/><circle cx="1.5" cy="-.4" r=".5" fill="#2a1d2e"/>' : '<path d="M-3.7-1.3-3.5-4.7-.9-2.7ZM3.7-1.3 3.5-4.7.9-2.7Z" fill="#e8873f"/><path d="M-3.9-1.6Q0-3.4 3.9-1.6Q4.3 1.6 0 3.9Q-4.3 1.6-3.9-1.6Z" fill="#f4a259"/><path d="M-2.5 1Q0 .1 2.5 1Q1.2 3.5 0 3.9Q-1.2 3.5-2.5 1Z" fill="#fff3e2"/><circle cx="-1.6" cy="-.4" r=".5" fill="#2a1d2e"/><circle cx="1.6" cy="-.4" r=".5" fill="#2a1d2e"/><circle cy="2.6" r=".55" fill="#2a1d2e"/>'}</g></svg><div class="mz-k"><button data-a="mzk" data-v="3" aria-label="Aller à gauche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button data-a="mzk" data-v="0" aria-label="Aller en haut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button data-a="mzk" data-v="2" aria-label="Aller en bas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><button data-a="mzk" data-v="1" aria-label="Aller à droite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div><p class="note" style="text-align:center">Glisse le doigt le long du sentier, ou touche un couloir droit pour y filer. Les flèches du clavier marchent aussi.</p>`,
+    `<svg class="mz-b" id="mzb" style="--c:${a};--r:${s}" viewBox="0 0 ${10 * a} ${10 * s}" role="img" aria-label="Labyrinthe de ${a} sur ${s} cases : guide ${o ? "le cerf jusqu’au pôle Nord" : "le renard jusqu’au terrier"}"><rect class="mz-bg" x="0" y="0" width="${10 * a}" height="${10 * s}" rx="2.5"/><g transform="translate(${i(t.e)} ${r(t.e)})"><circle r="4.9" fill="rgba(255,226,160,.17)"/>${o ? '<path d="M0 4V-2.4" stroke="#fff" stroke-width=".95" stroke-linecap="round" fill="none"/><path d="M0 3.8V-2.2" stroke="#d9453d" stroke-width=".95" stroke-dasharray="1 1" fill="none"/><path d="M0-5.1L.38-4.13 1.43-4.06 .62-3.4 .88-2.39 0-2.95-.88-2.39-.62-3.4-1.43-4.06-.38-4.13Z" fill="#ffe2a0"/><path d="M-3.2 4.3Q0 2.4 3.2 4.3Z" fill="#eaf3ff"/>' : '<path d="M-3.3 3.8V-.2A3.3 3.3 0 0 1 3.3-.2V3.8Z" fill="#10152e" stroke="#ffe2a0" stroke-width=".6" stroke-linejoin="round"/>'}</g><polyline class="mz-tg" id="mzg" points=""/><polyline class="mz-tr" id="mzt" points=""/><polyline class="mz-hn" id="mzh" points=""/><path class="mz-wl" d="${u}"/><g class="mz-f" id="mzf"><circle r="4.5" fill="rgba(255,226,160,.26)"/>${o ? '<path d="M-1.7-2.2-2.9-4.2M-2.5-3.5-3.9-3.7M-2.9-4.2-3-5M1.7-2.2 2.9-4.2M2.5-3.5 3.9-3.7M2.9-4.2 3-5" fill="none" stroke="#f0d49a" stroke-width=".65" stroke-linecap="round"/><path d="M-3.2-1.6-4.7-2.6-3.1-3ZM3.2-1.6 4.7-2.6 3.1-3Z" fill="#a8693a"/><path d="M-3.2-2.1Q0-3.4 3.2-2.1Q3.6 1.4 1.5 3.7Q0 4.3-1.5 3.7Q-3.6 1.4-3.2-2.1Z" fill="#c2824a"/><ellipse cy="2.7" rx="1.7" ry="1.25" fill="#f1d9b4"/><circle cy="2.9" r=".95" fill="#e0382f"/><circle cx="-1.5" cy="-.4" r=".5" fill="#2a1d2e"/><circle cx="1.5" cy="-.4" r=".5" fill="#2a1d2e"/>' : '<path d="M-3.7-1.3-3.5-4.7-.9-2.7ZM3.7-1.3 3.5-4.7.9-2.7Z" fill="#e8873f"/><path d="M-3.9-1.6Q0-3.4 3.9-1.6Q4.3 1.6 0 3.9Q-4.3 1.6-3.9-1.6Z" fill="#f4a259"/><path d="M-2.5 1Q0 .1 2.5 1Q1.2 3.5 0 3.9Q-1.2 3.5-2.5 1Z" fill="#fff3e2"/><circle cx="-1.6" cy="-.4" r=".5" fill="#2a1d2e"/><circle cx="1.6" cy="-.4" r=".5" fill="#2a1d2e"/><circle cy="2.6" r=".55" fill="#2a1d2e"/>'}</g></svg>${mzFl() ? '<div class="mz-k"><button data-a="mzk" data-v="3" aria-label="Aller à gauche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button data-a="mzk" data-v="0" aria-label="Aller en haut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button data-a="mzk" data-v="2" aria-label="Aller en bas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><button data-a="mzk" data-v="1" aria-label="Aller à droite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>' : ""}<p class="note" style="text-align:center">Glisse le doigt le long du sentier, ou touche un couloir droit pour y filer. Les flèches du clavier marchent aussi.</p>`,
     1,
   );
+  mzFl() || $(".pg-maze").classList.add("mzsf");
   const p = $("#mzb"),
     m = $("#mzf"),
     b = $("#mzt"),
@@ -99306,7 +99339,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1530 · gs782${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1534 · gs786${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99315,7 +99348,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1530 · gs782 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1534 · gs786 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -118698,6 +118731,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     CA = {},
     MONO = "ui-monospace,Menlo,Consolas,monospace";
   window.BZSPR = (k, w) => spr(k, w);
+  window.BZTU = () => S && { S, W, H }; // pour le tutoriel
   function spr(k, wd) {
     const X = xArc(),
       key = (X ? "x" : "") + k + Math.round(wd);
@@ -120562,6 +120596,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
   const SC = { g: 1.55, n: 0.62, K: 2.3, Q: 2.3, r: 1.15 },
     CA = {};
   window.ZGSPR = (k) => spr(k);
+  window.ZGTU = () => S && { S, W, H, ZY }; // pour le tutoriel
   function spr(k) {
     const X = xArc(),
       ck = (X ? "x" : "") + k;
@@ -131827,6 +131862,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     };
   }, 95);
   window.ZCDBG = () => S;
+  window.ZCTU = () => S && { S, pk: PKc }; // pour le tutoriel
 })();
 </script>
 <script>(() => {
@@ -149508,6 +149544,8 @@ body:has(#tuc) #ntt {
 #tuh.g-balayer i {
   display: none;
 }
+#tuh.g-trajet i { display: none; }
+#tuh.g-trajet svg { animation: none; }
 #tuh.g-glisser-d svg { animation: tuhgd 1.8s ease-in-out infinite; }
 #tuh.g-glisser-g svg { animation: tuhgg 1.8s ease-in-out infinite; }
 #tuh.g-glisser-h svg { animation: tuhgh 1.8s ease-in-out infinite; }
@@ -149658,6 +149696,12 @@ body.calm #tuc.blk .tup.tunu {
 }
 </style>
 <script>(() => {
+  /* minuteries d'origine : le tutoriel continue quand il met le jeu en pause (shared/ui/pause.js) */
+  const RW = window.__pzRaw || {},
+    rAF = RW.rAF || requestAnimationFrame.bind(window),
+    sT = RW.sT || setTimeout.bind(window),
+    sI = RW.sI || setInterval.bind(window),
+    now = RW.now || Date.now;
   const K = "tu:",
     get = (k, d) => st.get(K + k, d),
     set = (k, v) => st.set(K + k, v);
@@ -149742,7 +149786,7 @@ body.calm #tuc.blk .tup.tunu {
       sel: ".nxb",
       click: 1,
       g: 1,
-      until: () => !qv(".nxb") && !!qv("#whl") && Date.now() - S.t0 > 1500,
+      until: () => !qv(".nxb") && !!qv("#whl") && now() - S.t0 > 1500,
       t: "Bravo ! Tu gagnes des <b>bulles</b> 🫧 et des <b>fragments de nacre</b>. Passe au niveau suivant.",
     },
     {
@@ -149893,7 +149937,7 @@ body.calm #tuc.blk .tup.tunu {
       nocard: 1,
       until: () => {
         try {
-          return Date.now() - aqRead().f.rouge.t < 5000;
+          return now() - aqRead().f.rouge.t < 5000;
         } catch (e) {
           return !0;
         }
@@ -149928,6 +149972,7 @@ body.calm #tuc.blk .tup.tunu {
       o = S && S.o;
     clear();
     S = null;
+    o && o.pause && window.__pzSil && __pzSil.off();
     if (done !== 0 && !own) set("done", 1);
     try {
       o && o.fin && o.fin(why || (done === 0 ? "abandon" : "ok"));
@@ -149937,15 +149982,20 @@ body.calm #tuc.blk .tup.tunu {
   function ok() {
     if (!S || !S.o) return;
     try {
-      const t = sel || qv(S.s.hole || S.s.sel);
-      const r = t ? t.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+      const t = sel || qv(S.s.hole || S.s.sel),
+        z = S.s.trajet && S.tp && S.tp[S.tp.length - 1];
+      const r = z
+        ? { left: z[0], top: z[1], width: 0, height: 0 }
+        : t
+          ? t.getBoundingClientRect()
+          : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
       const f = document.createElement("div");
       f.className = "tuok";
       f.style.left = r.left + r.width / 2 + "px";
       f.style.top = r.top + r.height / 2 + "px";
       document.body.appendChild(f);
-      setTimeout(() => f.remove(), 900);
-      typeof sfx === "function" && (sfx(784, 0.05), setTimeout(() => sfx(1046, 0.05), 90));
+      sT(() => f.remove(), 900);
+      typeof sfx === "function" && (sfx(784, 0.05), sT(() => sfx(1046, 0.05), 90));
     } catch (e) {}
   }
   function offer() {
@@ -149978,9 +150028,10 @@ body.calm #tuc.blk .tup.tunu {
   }
   function enter(s) {
     S.s = s;
-    S.t0 = Date.now();
+    S.t0 = now();
     S.hold = 0;
     S.lk = 0;
+    S.tp = null;
     sel = null;
     clear();
     if (s.go) {
@@ -149992,7 +150043,7 @@ body.calm #tuc.blk .tup.tunu {
       s.pre && s.pre();
     } catch (e) {}
     if (s.go && s.pre)
-      setTimeout(() => {
+      sT(() => {
         try {
           S && S.s === s && s.pre();
         } catch (e) {}
@@ -150023,7 +150074,9 @@ body.calm #tuc.blk .tup.tunu {
       }
     }
     /* tutoriel de jeu : pendant une étape d'explication (sans action attendue), le jeu ne répond pas */
-    S.blk = !!(S.o && !s.until && !s.click && !s.play);
+    S.blk = !!(S.o && (s.bloque || (!s.until && !s.click && !s.play)));
+    /* jeu en temps réel : figé pendant les explications, relancé pendant les actions */
+    if (S.o && S.o.pause && window.__pzSil) S.blk ? __pzSil.on() : __pzSil.off();
     if (S.blk) {
       B = document.createElement("div");
       B.id = "tubk";
@@ -150036,20 +150089,22 @@ body.calm #tuc.blk .tup.tunu {
       });
       C && C.classList.add("blk");
     }
-    if (s.geste) {
+    if (s.geste || s.trajet) {
       H = document.createElement("div");
       H.id = "tuh";
-      H.className = "g-" + (typeof s.geste === "function" ? s.geste() : s.geste);
+      H.className = s.trajet ? "g-trajet" : "g-" + (typeof s.geste === "function" ? s.geste() : s.geste);
+      S.tk = "";
+      s.wait && (H.style.display = "none");
       H.innerHTML =
         '<i></i><svg viewBox="0 0 48 56" aria-hidden="true"><path d="M20 54V36l-6-6c-2-2 0-5 3-4l4 3V8a3.2 3.2 0 0 1 6.4 0v14l9 2c3 .8 4.2 3 3.8 6l-2 13c-.8 6-4.6 11-10 11z" fill="rgba(255,255,255,.92)" stroke="rgba(40,30,90,.55)" stroke-width="2" stroke-linejoin="round"/></svg>';
       document.body.appendChild(H);
     }
-    tk = setInterval(tick, 220);
+    tk = sI(tick, 220);
     tick();
     cancelAnimationFrame(S.raf);
     const fr = () => {
       if (!S || S.s !== s) return;
-      if (s.sel && !(s.wait && Date.now() - S.t0 < s.wait)) {
+      if (s.sel && !(s.wait && now() - S.t0 < s.wait)) {
         const t = qv(s.hole || s.sel);
         t && place(t.getBoundingClientRect());
         if (H) {
@@ -150063,11 +150118,56 @@ body.calm #tuc.blk .tup.tunu {
           }
           H.style.display = r && r.width ? "" : "none";
           r && ((H.style.left = r.left + r.width / 2 + "px"), (H.style.top = r.top + r.height / 2 + "px"));
+          s.trajet && trajet(s.trajet);
+          if (s.cible) {
+            /* main posée sur un point précis qui bouge (un crabe qui sort…) */
+            let c = null;
+            try {
+              c = s.cible();
+            } catch (e) {}
+            H.style.display = c ? "" : "none";
+            c && ((H.style.left = c[0] + "px"), (H.style.top = c[1] + "px"));
+          }
         }
       }
-      S.raf = requestAnimationFrame(fr);
+      S.raf = rAF(fr);
     };
-    S.raf = requestAnimationFrame(fr);
+    S.raf = rAF(fr);
+  }
+  /* main fantôme qui suit un trajet exact : s.trajet() renvoie des points [x, y] de l'écran */
+  function trajet(f) {
+    let p = null;
+    try {
+      p = f();
+    } catch (e) {}
+    const ok = p && p.length > 1;
+    H.style.display = ok ? "" : "none";
+    if (!ok) return;
+    S.tp = p;
+    H.style.left = p[0][0] + "px";
+    H.style.top = p[0][1] + "px";
+    const k = p.map((q) => Math.round(q[0]) + "," + Math.round(q[1])).join(" ");
+    if (k === S.tk) return;
+    S.tk = k;
+    const v = H.querySelector("svg");
+    v.getAnimations().forEach((a) => a.cancel());
+    let L = 0;
+    const d = [0];
+    for (let i = 1; i < p.length; i++) d.push((L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])));
+    const t = (i) => `translate(${p[i][0] - p[0][0]}px,${p[i][1] - p[0][1]}px)`,
+      kf = [
+        { offset: 0, transform: t(0) + " scale(1)", opacity: 0 },
+        { offset: 0.08, transform: t(0) + " scale(1)", opacity: 1 },
+        { offset: 0.14, transform: t(0) + " scale(.9)", opacity: 1 },
+      ];
+    for (let i = 1; i < p.length; i++)
+      kf.push({ offset: 0.14 + (0.66 * d[i]) / (L || 1), transform: t(i) + " scale(.9)", opacity: 1 });
+    kf.push({ offset: 0.88, transform: t(p.length - 1) + " scale(1)", opacity: 1 });
+    kf.push({ offset: 1, transform: t(p.length - 1) + " scale(1)", opacity: 0 });
+    const ms = Math.max(1800, Math.min(5200, 1100 + L * 7)) * (document.body.classList.contains("calm") ? 1.5 : 1);
+    try {
+      v.animate(kf, { duration: ms, iterations: Infinity });
+    } catch (e) {}
   }
   function place(r) {
     const W = innerWidth,
@@ -150098,7 +150198,28 @@ body.calm #tuc.blk .tup.tunu {
       const z = S.s,
         top = (r.top + r.bottom) / 2 > H * 0.5 && !(z.sel || "").startsWith("#nav");
       if (z.below) C.style.top = Math.min(H - 170, r.bottom + 16) + "px";
-      else if (
+      else if (S.o && !z.pos && !z.g && !S.lk && r.height > 0) {
+        /* tutoriel de jeu : la bulle ne doit cacher ni la cible ni le chemin de la main ;
+           elle garde le même côté qu'à l'étape d'avant quand c'est possible (pas de saut) */
+        if (z.trajet && !S.tp) return;
+        let a = r;
+        if (z.trajet) {
+          const X = S.tp.map((q) => q[0]),
+            Y = S.tp.map((q) => q[1]);
+          a = { top: Math.min(...Y) - 50, bottom: Math.max(...Y) + 50 };
+        }
+        S.lk = 1;
+        const cote = (k) => {
+            C.classList.remove("top", "bot", "mid", "bot2");
+            C.classList.add(k);
+            const c = C.getBoundingClientRect();
+            return c.bottom <= a.top || c.top >= a.bottom;
+          },
+          k0 = S.pp || ((a.top + a.bottom) / 2 < H * 0.5 ? "bot" : "top"),
+          k1 = k0 === "bot" ? "top" : "bot";
+        S.pp = cote(k0) ? k0 : cote(k1) ? k1 : (cote(k0), k0);
+      } else if (
+        !S.o &&
         !z.pos &&
         !z.g &&
         !S.lk &&
@@ -150118,12 +150239,12 @@ body.calm #tuc.blk .tup.tunu {
     try {
       if (S.o && S.o.garde && !S.o.garde()) return end(0, "abandon");
     } catch (e) {}
-    if (s.wait && Date.now() - S.t0 < s.wait) return;
+    if (s.wait && now() - S.t0 < s.wait) return;
     if (s.until && s.until()) {
       if (!S.hold) {
         S.hold = 1;
         ok();
-        return setTimeout(next, s.play ? 900 : S.o ? 650 : 300);
+        return sT(next, s.play ? 900 : S.o ? 650 : 300);
       }
       return;
     }
@@ -150141,7 +150262,7 @@ body.calm #tuc.blk .tup.tunu {
         }
         place(t.getBoundingClientRect());
       } else {
-        const d = Date.now() - S.t0;
+        const d = now() - S.t0;
         if (O) {
           O.style.clipPath = "none";
           if (R) R.style.width = "0";
@@ -150183,7 +150304,7 @@ body.calm #tuc.blk .tup.tunu {
         if (t && t.contains(e.target)) {
           S.hold = 1;
           ok();
-          setTimeout(next, s.until ? 200 : 450);
+          sT(next, s.until ? 200 : 450);
         }
       }
     },
@@ -150213,7 +150334,7 @@ body.calm #tuc.blk .tup.tunu {
       let seen = 0,
         n = 0,
         tr = 0;
-      const w = setInterval(() => {
+      const w = sI(() => {
         try {
           if (S || ++n > 140) {
             clearInterval(w);
@@ -150227,7 +150348,7 @@ body.calm #tuc.blk .tup.tunu {
           }
           if (seen) {
             clearInterval(w);
-            setTimeout(offer, 700);
+            sT(offer, 700);
             return;
           }
           if ((q("#stg") && n > 6) || n > 40) {
@@ -150269,6 +150390,10 @@ body.calm #tuc.blk .tup.tunu {
                         etapes: [ { v?: version de la mécanique (1 par défaut), sel?, hole?, t, geste?,
                                     until?, click?, pre?, skip?, btn?, end? } ] });
      geste : "toucher" | "maintenir" | "glisser-g" | "glisser-d" | "glisser-h" | "glisser-b" | "balayer".
+     trajet : () => [[x, y], …] points de l'écran : la main suit ce chemin exact (tracer un fil, glisser sur une ligne…).
+     cible : () => [x, y] = main posée sur un point de l'écran qui bouge (un ennemi, un crabe…).
+     pause : true dans TJ.ajouter = jeu en temps réel figé pendant les explications (pause silencieuse).
+     bloque : 1 = jeu bloqué même pendant une étape qui attend (until) un événement du jeu.
      Première fois : toutes les étapes (premier niveau guidé). Nouvelle mécanique : ajouter des étapes
      avec v plus grand ; le joueur qui a déjà vu le tutoriel ne voit que celles-là, avec un badge « Nouveau ! ».
      Bouton « Passer le tutoriel » toujours là ; « Revoir le tutoriel » dans la fiche Règles du jeu. */
@@ -150289,6 +150414,7 @@ body.calm #tuc.blk .tup.tunu {
     actif = id;
     TU.run(L, {
       skip: "Passer le tutoriel",
+      pause: !!d.pause,
       garde: () => {
         try {
           return d.garde ? d.garde() : d.ecran();
@@ -150402,6 +150528,686 @@ body.calm #tuc.blk .tup.tunu {
         t: "Bloqué ? L’<b>ampoule</b> te montre le meilleur sens.",
       },
       { t: "Tu sais jouer ! Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel du Sudoku (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const cases = () => [...document.querySelectorAll(".sd[role=grid] .sd-c")];
+  const bloc = (i) => 3 * ((i / 27) | 0) + (((i % 9) / 3) | 0);
+  let c = -1,
+    d = 0,
+    seul = !1;
+  // case à remplir : la case vide qui a le moins de chiffres possibles ; chiffre = solution des chiffres donnés
+  const choisir = () => {
+    const C = cases(),
+      v = C.map((e) => +(e.firstChild && e.firstChild.nodeType === 3 ? e.textContent : 0) || 0),
+      g = C.map((e, i) => (e.classList.contains("gv") ? v[i] : 0));
+    let sol = null;
+    try {
+      sol = sdkSolve(g, 2).sol;
+    } catch (e) {}
+    c = -1;
+    let m = 10;
+    v.forEach((x, i) => {
+      if (x || !sol) return;
+      const u = new Set();
+      v.forEach((y, j) => {
+        y && (((j / 9) | 0) === ((i / 9) | 0) || j % 9 === i % 9 || bloc(j) === bloc(i)) && u.add(y);
+      });
+      9 - u.size < m && ((m = 9 - u.size), (c = i));
+    });
+    d = c >= 0 ? sol[c] : 0;
+    seul = m === 1;
+  };
+  const cel = () => q(`.sd-c[data-v="${c}"]`);
+  TJ.ajouter("sudoku", {
+    ecran: () => cur === "sudoku" && playing && !!q(".sd[role=grid] .sd-c"),
+    garde: () => cur === "sudoku" && !!q(".sd[role=grid]"),
+    etapes: [
+      {
+        sel: ".sd[role=grid]",
+        t: "Bienvenue dans le <b>Sudoku</b> ! Chaque ligne, colonne et carré de 3×3 doit avoir les chiffres de <b>1 à 9</b>, une seule fois.",
+      },
+      {
+        skip: () => (choisir(), c < 0),
+        pre() {
+          this.sel = `.sd-c[data-v="${c}"]`;
+        },
+        geste: "toucher",
+        until: () => !!cel() && cel().classList.contains("sel"),
+        t: "Touche cette case vide.",
+      },
+      {
+        skip: () => c < 0,
+        pre() {
+          this.sel = `.sdnp .sdd[data-v="${d}"]`;
+          this.t = seul
+            ? `Sa ligne, sa colonne et son carré ont déjà tous les autres chiffres : seul le <b>${d}</b> va ici. Touche-le.`
+            : `Ici, c’est le <b>${d}</b> : touche-le.`;
+        },
+        geste: "toucher",
+        noblur: 1,
+        until: () => !!cel() && cel().textContent.trim() === String(d),
+        t: "",
+      },
+      {
+        sel: ".sdnt",
+        t: "Pas sûr ? Active les <b>Notes</b> ✎ pour écrire des petits chiffres d’aide.",
+      },
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        t: "Bloqué ? L’<b>ampoule</b> remplit une case pour toi.",
+      },
+      {
+        pre() {
+          this.t = q(".sd.sdnb")
+            ? "À toi de remplir toute la grille. Bonne partie 🌿"
+            : "Remplis toute la grille : une <b>image</b> va apparaître ✨";
+        },
+        t: "",
+        btn: "C’est parti",
+        end: 1,
+      },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Mémoire (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const cartes = () => [...document.querySelectorAll(".mmg .mmc")];
+  const img = (e) => ((e && e.querySelector(".mmfr svg")) || {}).outerHTML || "";
+  const carte = (j) => q(`.mmc[data-v="${j}"]`);
+  const ouverte = (j) => !!carte(j) && carte(j).classList.contains("open");
+  // c1, puis c2 (pas pareille), puis c3 = jumelle de c2 : on montre l'échec, puis la paire retrouvée de mémoire
+  let t0 = 0,
+    c1 = -1,
+    c2 = -1,
+    c3 = -1;
+  const choisir = () => {
+    const L = cartes().filter((e) => !e.classList.contains("done") && !e.classList.contains("open"));
+    const a = L[0],
+      b = a && L.find((e) => img(e) !== img(a) && L.some((f) => f !== e && img(f) === img(e) && f !== a)),
+      c = b && L.find((f) => f !== b && img(f) === img(b));
+    [c1, c2, c3] = [a, b, c].map((e) => (e ? +e.dataset.v : -1));
+  };
+  const sur = (j) =>
+    function () {
+      this.sel = `.mmc[data-v="${j()}"]`;
+    };
+  TJ.ajouter("memo", {
+    ecran: () => cur === "memo" && playing && !!q(".mmg .mmc"),
+    garde: () => cur === "memo" && !!q(".mmg"),
+    etapes: [
+      {
+        sel: ".mmg",
+        t: "Bienvenue dans <b>Mémoire</b> ! Sous chaque carte se cache une lanterne. Retrouve-les <b>par paires</b>.",
+      },
+      {
+        skip: () => (choisir(), c3 < 0),
+        pre: sur(() => c1),
+        geste: "toucher",
+        until: () => ouverte(c1),
+        t: "Touche une carte pour la retourner.",
+      },
+      {
+        skip: () => c3 < 0,
+        pre: sur(() => c2),
+        geste: "toucher",
+        until: () => ouverte(c2),
+        t: "Puis une deuxième.",
+      },
+      {
+        skip: () => c3 < 0,
+        sel: ".mmg",
+        until: () => !ouverte(c1) && !ouverte(c2) && Date.now() - t0 > 2600,
+        pre: () => (t0 = Date.now()),
+        bloque: 1,
+        t: "Pas pareilles : elles se referment. Retiens bien où elles sont !",
+      },
+      {
+        skip: () => c3 < 0,
+        pre: sur(() => c3),
+        geste: "toucher",
+        until: () => ouverte(c3),
+        t: "Retourne celle-ci.",
+      },
+      {
+        skip: () => c3 < 0,
+        pre: sur(() => c2),
+        geste: "toucher",
+        until: () => !!carte(c2) && carte(c2).classList.contains("done"),
+        t: "Tu l’as déjà vue ! Touche sa <b>jumelle</b>, celle de tout à l’heure.",
+      },
+      {
+        skip: () => c3 < 0,
+        sel: ".mmh",
+        t: "Une paire ! Elle reste allumée. La barre montre les lanternes trouvées.",
+      },
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        t: "Trou de mémoire ? L’<b>ampoule</b> montre toutes les cartes un instant.",
+      },
+      { t: "Allume toutes les lanternes ! Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Relie les points (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const fini = (k) => k >= 0 && !!q("#fp" + k) && q("#fp" + k).classList.contains("ok");
+  // fil à tracer : le plus court des fils pas encore reliés (au moins 3 cases, pour montrer un vrai trajet)
+  const choisir = () => {
+    let t = null;
+    try {
+      t = flSol();
+    } catch (e) {}
+    if (!t) return -1;
+    let k = -1;
+    t.S.forEach((p, i) => {
+      if (fini(i)) return;
+      const n = p.length < 3 ? 99 + p.length : p.length;
+      (k < 0 || n < (t.S[k].length < 3 ? 99 + t.S[k].length : t.S[k].length)) && (k = i);
+    });
+    return k;
+  };
+  const chemin = (k) => {
+    const t = flSol(),
+      a = t.n,
+      r = q("#flv").getBoundingClientRect(),
+      f = r.width / (a + 0.12);
+    return t.S[k].map((e) => [r.left + ((e % a) + 0.56) * f, r.top + (((e / a) | 0) + 0.56) * f]);
+  };
+  let k1 = -1,
+    k2 = -1;
+  TJ.ajouter("flow", {
+    ecran: () => cur === "flow" && playing && !!q("#flv .fld"),
+    garde: () => cur === "flow" && !!q("#flv"),
+    etapes: [
+      {
+        sel: ".flw",
+        t: "Bienvenue dans <b>Relie les points</b> ! Relie chaque point à celui de <b>la même couleur</b>.",
+      },
+      {
+        skip: () => (k1 = choisir()) < 0,
+        sel: ".flw",
+        trajet: () => chemin(k1),
+        until: () => fini(k1),
+        t: "Pose ton doigt sur le point et glisse jusqu’à son jumeau, comme la main.",
+      },
+      {
+        sel: ".flw",
+        t: "Les fils ne se croisent jamais. Et pour gagner, <b>toutes les cases</b> doivent être remplies.",
+      },
+      {
+        skip: () => (k2 = choisir()) < 0,
+        sel: ".flw",
+        trajet: () => chemin(k2),
+        until: () => fini(k2),
+        t: "À toi : relie ce fil-là.",
+      },
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        t: "Bloqué ? L’<b>ampoule</b> trace un fil pour toi.",
+      },
+      { t: "Relie tous les points et remplis la grille. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel du Nonogramme (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s),
+    qa = (s) => [...document.querySelectorAll(s)];
+  const taille = () => {
+    const c = qa("#nng .nnc"),
+      W = new Set(qa("#nng .nnk").map((b) => [...b.classList].find((x) => /^nk\d/.test(x))).filter(Boolean)).size;
+    return { W, H: W ? c.length / W : 0 };
+  };
+  const ch = (k) => qa("#nng ." + k).map((b) => +b.textContent || 0).filter(Boolean);
+  const juste = (k) => {
+    const L = qa("#nng ." + k);
+    return L.length > 0 && L.every((b) => b.classList.contains("ok"));
+  };
+  // une ligne (r) ou colonne (c) d'un seul bloc qui la remplit en entier : sûre à 100 %
+  const pleine = (t) => {
+    const { W, H } = taille(),
+      n = t === "r" ? H : W,
+      m = t === "r" ? W : H;
+    for (let i = 0; i < n; i++) {
+      const k = (t === "r" ? "nr" : "nk") + i,
+        c = ch(k);
+      if (c.length === 1 && c[0] === m && !juste(k)) return i;
+    }
+    return -1;
+  };
+  const centre = (i) => {
+    const r = q(`#nng .nnc[data-i="${i}"]`).getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  let y = -1,
+    x = -1;
+  TJ.ajouter("nono", {
+    ecran: () => cur === "nono" && playing && !!q("#nng .nnc"),
+    garde: () => cur === "nono" && !!q("#nng"),
+    etapes: [
+      {
+        sel: "#nng",
+        t: "Bienvenue dans le <b>Nonogramme</b> ! Une image se cache dans cette grille.",
+      },
+      {
+        skip: () => (y = pleine("r")) < 0,
+        pre() {
+          this.sel = `#nng .nr${y}:not(:empty)`;
+          this.t = `Les chiffres disent combien de cases colorier. Ici, <b>${ch("nr" + y)[0]}</b> : toute la ligne est pleine !`;
+        },
+        t: "",
+      },
+      {
+        skip: () => y < 0,
+        sel: "#nng",
+        trajet: () => {
+          const { W } = taille();
+          return [centre(y * W), centre(y * W + W - 1)];
+        },
+        until: () => juste("nr" + y),
+        t: "Glisse le doigt sur toute la ligne, comme la main.",
+      },
+      {
+        skip: () => y < 0,
+        pre() {
+          this.sel = `#nng .nr${y}:not(:empty)`;
+        },
+        t: "Bravo ! Une ligne juste : son chiffre <b>pâlit</b>.",
+      },
+      {
+        skip: () => (x = pleine("c")) < 0,
+        sel: "#nng",
+        trajet: () => {
+          const { W, H } = taille();
+          return [centre(x), centre((H - 1) * W + x)];
+        },
+        until: () => juste("nk" + x),
+        pre() {
+          this.t = `Pareil pour les colonnes : celle-ci dit <b>${ch("nk" + x)[0]}</b>. Remplis-la.`;
+        },
+        t: "",
+      },
+      {
+        sel: "#nnp .nnx",
+        t: "Le <b>×</b> sert à marquer les cases qui restent <b>vides</b>. Choisis-le, puis touche les cases.",
+      },
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        t: "Bloqué ? L’<b>ampoule</b> révèle une ligne.",
+      },
+      { t: "Fais apparaître l’image ! Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel du Labyrinthe (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const cerf = () => {
+    try {
+      return !daily && isX("maze", lv);
+    } catch (e) {
+      return !1;
+    }
+  };
+  // case du renard = dernier point du sentier tracé
+  const ici = (M) => {
+    const p = ((q("#mzt") || {}).getAttribute && q("#mzt").getAttribute("points")) || "",
+      z = p.trim().split(" ").pop().split(",").map(Number);
+    return z.length === 2 && !isNaN(z[0]) ? ((z[1] - 5) / 10) * M.W + (z[0] - 5) / 10 : M.s;
+  };
+  let M = null,
+    P = [],
+    n = 0;
+  const preparer = () => {
+    try {
+      M = mzBuild(lv);
+      const s = ici(M);
+      P = [s, ...(mzPath(M, s, M.e, M.W * M.H) || [])];
+    } catch (e) {
+      P = [];
+    }
+    // jusqu'au deuxième virage, 3 à 8 cases
+    let v = 0;
+    n = Math.min(P.length - 1, 8);
+    for (let i = 2; i < P.length && i <= 8; i++)
+      if (P[i] - P[i - 1] !== P[i - 1] - P[i - 2] && ++v === 2) {
+        n = Math.max(3, i - 1);
+        break;
+      }
+    n = Math.min(n, P.length - 1);
+  };
+  const ecr = (c) => {
+    const r = q("#mzb").getBoundingClientRect(),
+      f = r.width / (10 * M.W);
+    return [r.left + ((c % M.W) * 10 + 5) * f, r.top + (((c / M.W) | 0) * 10 + 5) * f];
+  };
+  TJ.ajouter("maze", {
+    ecran: () => cur === "maze" && playing && !!q("#mzb #mzf"),
+    garde: () => cur === "maze" && !!q("#mzb"),
+    etapes: [
+      {
+        sel: "#mzb",
+        pre() {
+          this.t = cerf()
+            ? "Bienvenue dans le <b>Labyrinthe</b> ! Aide le <b>cerf</b> à rentrer au pôle Nord, l’étoile."
+            : "Bienvenue dans le <b>Labyrinthe</b> ! Ramène le <b>renard</b> jusqu’à son terrier, la porte dorée.";
+        },
+        t: "",
+      },
+      {
+        skip: () => (preparer(), n < 1),
+        sel: "#mzb",
+        trajet: () => P.slice(0, n + 1).map(ecr),
+        until: () => M && P.indexOf(ici(M)) >= n,
+        pre() {
+          this.t = `Pose ton doigt sur le ${cerf() ? "cerf" : "renard"} et glisse le long du sentier, comme la main.`;
+        },
+        t: "",
+      },
+      { sel: ".mz-k", skip: () => !q(".mz-k"), t: "Tu peux aussi le guider avec ces <b>flèches</b>." },
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        t: "Perdu ? L’<b>ampoule</b> éclaire le chemin un instant.",
+      },
+      {
+        pre() {
+          this.t = `Continue jusqu’${cerf() ? "à l’étoile" : "au terrier"}. Bonne balade 🌿`;
+        },
+        t: "",
+        btn: "C’est parti",
+        end: 1,
+      },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel du Casse-briques (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const D = () => window.__BKDBG;
+  // raquette à l'écran (la raquette est vers y = 566 sur 600 unités de jeu)
+  const raq = () => {
+    const c = q("#bkcv"),
+      p = D() && D().pad();
+    if (!c || !p) return null;
+    const r = c.getBoundingClientRect();
+    return [r.left + p.x * p.P, r.top + 566 * p.P];
+  };
+  let x0 = 0;
+  TJ.ajouter("brick", {
+    pause: !0,
+    ecran: () => cur === "brick" && !!q("#bkcv") && !!D() && D().st().state === "aim",
+    garde: () => cur === "brick" && !!q("#bkcv"),
+    etapes: [
+      {
+        sel: "#bkcv",
+        t: "Bienvenue dans le <b>Casse-briques</b> ! Casse toutes les briques sans laisser tomber la balle.",
+      },
+      {
+        play: 1,
+        sel: "#bkcv",
+        trajet: () => {
+          const a = raq();
+          return a && [a, [a[0] + 70, a[1]]];
+        },
+        until: () => D().st().state !== "aim",
+        t: "Glisse pour <b>viser</b>, puis lâche : la balle part !",
+      },
+      {
+        play: 1,
+        sel: "#bkcv",
+        pre: () => (x0 = D().pad().x),
+        trajet: () => {
+          const a = raq();
+          return a && [a, [a[0] - 70, a[1]], [a[0] + 70, a[1]]];
+        },
+        // on attend que la balle remonte : pendant l'explication qui suit, le jeu est figé balle en l'air
+        until: () => {
+          const b = D().st2().b;
+          return Math.abs(D().pad().x - x0) > 40 && (!b || (b.vy < 0 && b.y < 420));
+        },
+        t: "Glisse à gauche et à droite : la <b>raquette</b> suit ton doigt.",
+      },
+      {
+        sel: "#bkcv",
+        t: "Attrape les <b>bonus</b> qui tombent : trois balles, grande raquette, filet, ralenti…",
+      },
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        t: "Besoin d’aide ? L’<b>ampoule</b> te donne un coup de pouce.",
+      },
+      { t: "Ne laisse pas tomber la balle. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel du Récif appétissant (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const G = () => (window.ZRG && ZRG()) || null;
+  const DIR = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
+  const mur = (g, x, y) => (g.inf ? g.get(x, y) === 1 : y < 0 || y >= 21 || x < 0 || x >= 15 || g[y][x] === 1);
+  // trajet : depuis Zeni, sur 3 cases dans le premier couloir ouvert
+  const nage = () => {
+    const g = G(),
+      c = q("#zrc");
+    if (!g || !c) return null;
+    const r = c.getBoundingClientRect(),
+      t = r.width / 15,
+      e = (x, y) => [r.left + (x + 0.5) * t, r.top + (y + 0.5) * t],
+      { x, y } = g.z;
+    for (const k of ["l", "r", "u", "d"]) {
+      const [dx, dy] = DIR[k];
+      let n = 0;
+      while (n < 3 && !mur(g.g, x + dx * (n + 1), y + dy * (n + 1))) n++;
+      if (n) return [e(x, y), e(x + dx * Math.max(n, 2), y + dy * Math.max(n, 2))];
+    }
+    return null;
+  };
+  let z0 = "";
+  TJ.ajouter("recif", {
+    pause: !0,
+    ecran: () => cur === "recif" && !!q("#zrc") && !!G() && G().state === "ready" && !G().rank,
+    garde: () => cur === "recif" && !!q("#zrc"),
+    etapes: [
+      {
+        sel: "#zrc",
+        t: "Bienvenue au <b>Récif</b> ! Aide Zeni à ramasser toutes les <b>perles</b> du labyrinthe.",
+      },
+      {
+        sel: "#zrc",
+        t: "Attention aux <b>prédateurs</b> : s’ils t’attrapent, tu perds une vie.",
+      },
+      {
+        sel: "#zrc",
+        t: "Nage sur une <b>anémone</b> : les prédateurs ont peur, et c’est toi qui les attrapes !",
+      },
+      {
+        play: 1,
+        sel: "#zrc",
+        pre: () => (z0 = G().z.x + "," + G().z.y),
+        trajet: nage,
+        until: () => G().state === "play" && G().z.x + "," + G().z.y !== z0,
+        t: "Glisse le doigt pour <b>nager</b>, comme la main.",
+      },
+      {
+        t: "Zeni nage tout droit : glisse vers où tu veux tourner. Bonne pêche aux perles 🌿",
+        btn: "C’est parti",
+        end: 1,
+      },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de l'Attaque marine (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const T = () => (window.ZGTU && ZGTU()) || null;
+  const zeni = () => {
+    const t = T(),
+      c = q("#zgc");
+    if (!t || !c) return null;
+    const r = c.getBoundingClientRect();
+    return [r.left + (t.S.z.x * r.width) / t.W, r.top + (t.ZY * r.height) / t.H];
+  };
+  let x0 = 0;
+  TJ.ajouter("garde", {
+    pause: !0,
+    ecran: () => cur === "garde" && !!q("#zgc") && !!T() && T().S.state === "ready",
+    garde: () => cur === "garde" && !!q("#zgc"),
+    etapes: [
+      {
+        sel: "#zgc",
+        t: "Bienvenue dans l’<b>Attaque marine</b> ! Vide chaque banc d’ennemis avant qu’il n’atteigne le fond.",
+      },
+      {
+        play: 1,
+        sel: "#zgc",
+        pre: () => (x0 = T().S.z.x),
+        trajet: () => {
+          const a = zeni(),
+            r = q("#zgc").getBoundingClientRect(),
+            d = a && a[0] > r.left + r.width / 2 ? -90 : 90;
+          return a && [a, [a[0] + d, a[1]]];
+        },
+        until: () => Math.abs(T().S.z.x - x0) > 40,
+        t: "Glisse le doigt à gauche et à droite : Zeni <b>tire tout seul</b>.",
+      },
+      {
+        sel: "#zgc",
+        t: "Attrape les <b>bonus</b> qui tombent, et cache-toi derrière les <b>coraux</b>.",
+      },
+      {
+        sel: "#zgc",
+        t: "Le <b>poisson doré</b> qui passe en haut lâche toujours un bonus !",
+      },
+      { t: "Protège le récif. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel des Crabes farceurs (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const T = () => (window.ZCTU && ZCTU()) || null;
+  // un farceur à taper (pas l'oursin, le sablier ni le flocon), sorti de son trou
+  const crabe = () => {
+    const t = T(),
+      c = q("#zcc");
+    if (!t || !c || !t.S.HO) return null;
+    const e = t.S.E.find((e) => "chgsp".includes(e.k) && e.st !== "down" && e.up > 0.5);
+    if (!e) return null;
+    const o = t.S.HO[e.h],
+      r = c.getBoundingClientRect();
+    return [r.left + o.x * t.pk, r.top + (o.y - o.sz * 0.7) * t.pk];
+  };
+  const centre = () => {
+    const r = q("#zcc").getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  let n0 = 0;
+  TJ.ajouter("crabes", {
+    pause: !0,
+    ecran: () => cur === "crabes" && !!q("#zcc") && !!T() && T().S.state === "ready",
+    garde: () => cur === "crabes" && !!q("#zcc"),
+    etapes: [
+      {
+        sel: "#zcc",
+        t: "Bienvenue chez les <b>Crabes farceurs</b> ! Tape les crabes qui sortent de leurs trous.",
+      },
+      {
+        sel: "#zcc",
+        t: "Mais ne tape jamais l’<b>oursin</b> : il pique ! Laisse-le replonger.",
+      },
+      {
+        play: 1,
+        sel: "#zcc",
+        geste: "toucher",
+        cible: centre,
+        until: () => T().S.state === "play",
+        t: "Touche l’écran pour <b>commencer</b>.",
+      },
+      {
+        play: 1,
+        sel: "#zcc",
+        geste: "toucher",
+        pre: () => (n0 = T().S.cnt || 0),
+        cible: crabe,
+        until: () => (T().S.cnt || 0) > n0,
+        t: "Un crabe sort : <b>tape-le</b> vite, là où est la main !",
+      },
+      {
+        sel: "#zcsc",
+        t: "Atteins l’<b>objectif</b> de crabes avant la fin du chrono.",
+      },
+      { t: "Sois vif ! Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Bulles (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const T = () => (window.BZTU && BZTU()) || null;
+  // joystick : on pose le doigt sous Zeni et on glisse vers le centre
+  const joy = () => {
+    const t = T(),
+      c = q("#bzc");
+    if (!t || !c) return null;
+    const r = c.getBoundingClientRect(),
+      x = r.left + (t.S.z.x * r.width) / t.W,
+      y = Math.min(r.bottom - 40, r.top + (t.S.z.y * r.height) / t.H + 90),
+      d = x > r.left + r.width / 2 ? -70 : 70;
+    return [
+      [x, y],
+      [x + d, y],
+      [x + d, y + 1],
+    ];
+  };
+  let z0 = null;
+  TJ.ajouter("bulles", {
+    pause: !0,
+    ecran: () => cur === "bulles" && !!q("#bzc") && !!T() && T().S.state === "ready",
+    garde: () => cur === "bulles" && !!q("#bzc"),
+    etapes: [
+      {
+        sel: "#bzc",
+        t: "Bienvenue dans <b>Bulles</b> ! Dissous toute l’<b>encre</b> du niveau.",
+      },
+      {
+        sel: "#bzc",
+        t: "Zeni souffle des bulles <b>tout seul</b> vers la tache la plus proche. Les taches se divisent en plus petites.",
+      },
+      {
+        play: 1,
+        sel: "#bzc",
+        pre: () => (z0 = { ...T().S.z }),
+        trajet: joy,
+        until: () => Math.hypot(T().S.z.x - z0.x, T().S.z.y - z0.y) > 40,
+        t: "Pose le doigt n’importe où et glisse sans lâcher : un <b>joystick</b> apparaît et Zeni nage.",
+      },
+      {
+        sel: "#bzc",
+        t: "Évite les <b>rochers</b>, les <b>oursins</b> et les méduses !",
+      },
+      { t: "Nettoie l’océan. Bonne partie 🌿", btn: "C’est parti", end: 1 },
     ],
   });
 })();

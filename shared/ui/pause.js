@@ -53,7 +53,7 @@
     performance.now = () => pn() - OFF;
     Date.now = () => dn() - OFF;
     const SEL = ".zrg,.pg-planetes,.pg-match3,.ung,.vzf.game,.sog,.nbg",
-      QS = ["zrQ", "zgQ", "zcQ", "nbQ", "back", "unBk", "ccQuit", "soBk"];
+      QS = ["zrQ", "zgQ", "zcQ", "bzQ", "nbQ", "back", "unBk", "ccQuit", "soBk"];
     let btn = null,
       ov = null;
     const stop = () => {
@@ -103,6 +103,16 @@
         }
       };
     };
+    /* pause silencieuse (sans fenêtre) pour les tutoriels, et minuteries d'origine qui ne s'arrêtent jamais */
+    window.__pzSil = {
+      on: () => {
+        if (PZ) return;
+        PZ = 2;
+        T0 = pn();
+      },
+      off: () => PZ === 2 && stop(),
+    };
+    window.__pzRaw = { rAF: oR, sT: oT, sI: oI, now: dn };
     OFF = 0;
     const st = document.createElement("style");
     st.textContent =

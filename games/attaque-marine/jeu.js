@@ -217,6 +217,7 @@
   const SC = { g: 1.55, n: 0.62, K: 2.3, Q: 2.3, r: 1.15 },
     CA = {};
   window.ZGSPR = (k) => spr(k);
+  window.ZGTU = () => S && { S, W, H, ZY }; // pour le tutoriel
   function spr(k) {
     const X = xArc(),
       ck = (X ? "x" : "") + k;

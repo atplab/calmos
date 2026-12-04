@@ -109,6 +109,7 @@ function pFlow(e) {
     f = r.map(() => !1),
     u = !1;
   snap = () => ({ v: 2, p: r, mv: l });
+  window.flSol = () => t; // pour le tutoriel : solution et taille de la grille en cours
   const h = () => {
       const e = Array(n).fill(-1);
       return (r.forEach((t, a) => t.forEach((t) => (e[t] = a))), e);
