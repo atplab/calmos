@@ -73752,7 +73752,7 @@ function p2048(e) {
     (snap = () => ({ g: x(), sc: u, pv: h, mu: c })),
     t && (snap = null),
     frame(
-      `<div class="g2h"><div class="g2t"><small>${t ? "Mode" : "Objectif"}</small>${t ? "<b>Infini</b>" : l ? `<b>${l} pts</b>` : `<b class="g2o" style="--tb:${G2C[s][0]};--tf:${G2C[s][1]}">${i > 1 ? i + " × " : ""}${s}</b>`}</div><div class="g2t"><small>Score</small><b id="g2s">${u}</b></div>${r ? `<div class="g2t"><small>Coups</small><b id="g2m">${r - c}</b></div>` : ""}<button class="g2u" data-a="g2u" aria-label="Annuler le dernier coup, 1 bulle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>1 🫧</span></button></div>\n  <div class="g2b" id="g2b" style="--n:${a}">${[...Array(a * a).keys()].map((e) => (o.has(e) ? '<i class="rk"></i>' : "<i></i>")).join("")}<div class="g2ar" id="g2ar"></div><div class="g2ov" id="g2ov" hidden></div></div><p class="g2k">${n.rk ? "Les glaçons ne bougent pas : les flocons s’arrêtent contre eux." : n.st ? "Tempête : deux flocons tombent à chaque glissement." : n.g4 ? "Neige épaisse : les nouveaux flocons valent 4." : r ? "Atteins l’objectif avant la fin des coups." : i > 1 ? "Fais naître " + i + " flocons " + s + " en même temps." : l ? "Atteins " + l + " points de score." : "Glisse dans une direction : tous les flocons partent ensemble."}</p>`,
+      `<div class="g2h"><div class="g2t"><small>${t ? "Mode" : "Objectif"}</small>${t ? "<b>Infini</b>" : l ? `<b>${l} pts</b>` : `<b class="g2o" style="--tb:${G2C[s][0]};--tf:${G2C[s][1]}">${i > 1 ? i + " × " : ""}${s}</b>`}</div><div class="g2t"><small>Score</small><b id="g2s">${u}</b></div>${r ? `<div class="g2t"><small>Coups</small><b id="g2m">${r - c}</b></div>` : ""}</div>\n  <div class="g2b" id="g2b" style="--n:${a}">${[...Array(a * a).keys()].map((e) => (o.has(e) ? '<i class="rk"></i>' : "<i></i>")).join("")}<div class="g2ar" id="g2ar"></div><div class="g2ov" id="g2ov" hidden></div></div><p class="g2k">${n.rk ? "Les glaçons ne bougent pas : les flocons s’arrêtent contre eux." : n.st ? "Tempête : deux flocons tombent à chaque glissement." : n.g4 ? "Neige épaisse : les nouveaux flocons valent 4." : r ? "Atteins l’objectif avant la fin des coups." : i > 1 ? "Fais naître " + i + " flocons " + s + " en même temps." : l ? "Atteins " + l + " points de score." : "Glisse dans une direction : tous les flocons partent ensemble."}</p>`,
       1,
     ));
   const M = $("#g2b");
@@ -73931,7 +73931,7 @@ function p2048(e) {
           void requestAnimationFrame(() => a.classList.add("on"))
         );
       }
-      ((a.innerHTML = `<div><b>${e ? "Plus de coups…" : "Plus de place…"}</b><p>${e ? "Les " + r + " coups sont joués." : "Aucun flocon ne peut encore bouger."}</p><button class="btn" data-a="g2u">Annuler le dernier coup · 1 🫧</button><button class="btn alt" data-a="g2r">Recommencer</button></div>`),
+      ((a.innerHTML = `<div><b>${e ? "Plus de coups…" : "Plus de place…"}</b><p>${e ? "Les " + r + " coups sont joués." : "Aucun flocon ne peut encore bouger."}</p><button class="btn alt" data-a="g2r">Recommencer</button></div>`),
         requestAnimationFrame(() => a.classList.add("on")));
     },
     P = (e, t, s) => {
@@ -73951,6 +73951,18 @@ function p2048(e) {
       const n = $("#g2ov");
       (n.classList.remove("on"), (n.hidden = !0));
     };
+  // Tutoriel : sens à montrer (fus = un sens qui fusionne ; sinon de préférence un sens sans fusion), -1 si aucun.
+  window.g2Sens = (fus) => {
+    const e = x(),
+      L = [0, 1, 2, 3].map((a) => O(e, a)),
+      m = L.findIndex((o) => o.moved);
+    if (fus) {
+      const g = Math.max(...L.map((o) => (o.moved ? o.gain : 0)));
+      return g > 0 ? L.findIndex((o) => o.moved && o.gain === g) : m;
+    }
+    const c = L.findIndex((o) => o.moved && !o.gain);
+    return c >= 0 ? c : m;
+  };
   ((act.g2u = () => {
     if (!b && !p)
       return h
@@ -99294,7 +99306,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1526 · gs778${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1527 · gs779${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99303,7 +99315,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1526 · gs778 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1527 · gs779 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -149985,7 +149997,7 @@ body.calm .tuok::before {
     if (s.geste) {
       H = document.createElement("div");
       H.id = "tuh";
-      H.className = "g-" + s.geste;
+      H.className = "g-" + (typeof s.geste === "function" ? s.geste() : s.geste);
       H.innerHTML =
         '<i></i><svg viewBox="0 0 48 56" aria-hidden="true"><path d="M20 54V36l-6-6c-2-2 0-5 3-4l4 3V8a3.2 3.2 0 0 1 6.4 0v14l9 2c3 .8 4.2 3 3.8 6l-2 13c-.8 6-4.6 11-10 11z" fill="rgba(255,255,255,.92)" stroke="rgba(40,30,90,.55)" stroke-width="2" stroke-linejoin="round"/></svg>';
       document.body.appendChild(H);
@@ -150000,6 +150012,13 @@ body.calm .tuok::before {
         t && place(t.getBoundingClientRect());
         if (H) {
           const r = t && t.getBoundingClientRect();
+          if (typeof s.geste === "function") {
+            let g = "";
+            try {
+              g = s.geste();
+            } catch (e) {}
+            H.className !== "g-" + g && (H.className = "g-" + g);
+          }
           H.style.display = r && r.width ? "" : "none";
           r && ((H.style.left = r.left + r.width / 2 + "px"), (H.style.top = r.top + r.height / 2 + "px"));
         }
@@ -150289,6 +150308,14 @@ body.calm .tuok::before {
   const plateau = () =>
     [...document.querySelectorAll("#g2b .g2x")].map((e) => e.style.translate + e.textContent).join("|");
   const score = () => +((q("#g2s") || {}).textContent || 0);
+  // sens conseillé par le jeu → main fantôme qui glisse dans ce seul sens
+  const sens = (f) => {
+    let n = -1;
+    try {
+      n = g2Sens(f);
+    } catch (e) {}
+    return ["glisser-g", "glisser-d", "glisser-h", "glisser-b"][n] || "toucher";
+  };
   let p0 = "",
     s0 = 0;
   TJ.ajouter("g2048", {
@@ -150298,17 +150325,17 @@ body.calm .tuok::before {
       { sel: "#g2b", t: "Bienvenue dans <b>2048</b> ! Voici ton plateau." },
       {
         sel: "#g2b",
-        geste: "balayer",
+        geste: () => sens(!1),
         pre: () => (p0 = plateau()),
         until: () => plateau() !== p0,
-        t: "Glisse ton doigt : tous les flocons bougent ensemble.",
+        t: "Glisse ton doigt comme la main : tous les flocons bougent.",
       },
       {
         sel: "#g2b",
-        geste: "balayer",
+        geste: () => sens(!0),
         pre: () => (s0 = score()),
         until: () => score() > s0,
-        t: "Deux flocons <b>pareils</b> se touchent ? Ils <b>fusionnent</b> !",
+        t: "Glisse vers deux flocons <b>pareils</b> : ils <b>fusionnent</b> !",
       },
       {
         sel: ".g2h .g2t",
@@ -150316,7 +150343,6 @@ body.calm .tuok::before {
         t: "Ton <b>objectif</b> : fais apparaître ce flocon.",
       },
       { sel: "#g2m", skip: () => !q("#g2m"), t: "Attention : tes <b>coups</b> sont comptés." },
-      { sel: ".g2u", geste: "toucher", t: "Une erreur ? Ce bouton <b>annule</b> ton dernier coup." },
       {
         sel: ".hintb",
         skip: () => !q(".hintb"),

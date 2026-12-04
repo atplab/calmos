@@ -365,7 +365,7 @@
     if (s.geste) {
       H = document.createElement("div");
       H.id = "tuh";
-      H.className = "g-" + s.geste;
+      H.className = "g-" + (typeof s.geste === "function" ? s.geste() : s.geste);
       H.innerHTML =
         '<i></i><svg viewBox="0 0 48 56" aria-hidden="true"><path d="M20 54V36l-6-6c-2-2 0-5 3-4l4 3V8a3.2 3.2 0 0 1 6.4 0v14l9 2c3 .8 4.2 3 3.8 6l-2 13c-.8 6-4.6 11-10 11z" fill="rgba(255,255,255,.92)" stroke="rgba(40,30,90,.55)" stroke-width="2" stroke-linejoin="round"/></svg>';
       document.body.appendChild(H);
@@ -380,6 +380,13 @@
         t && place(t.getBoundingClientRect());
         if (H) {
           const r = t && t.getBoundingClientRect();
+          if (typeof s.geste === "function") {
+            let g = "";
+            try {
+              g = s.geste();
+            } catch (e) {}
+            H.className !== "g-" + g && (H.className = "g-" + g);
+          }
           H.style.display = r && r.width ? "" : "none";
           r && ((H.style.left = r.left + r.width / 2 + "px"), (H.style.top = r.top + r.height / 2 + "px"));
         }

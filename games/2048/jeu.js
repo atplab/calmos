@@ -155,7 +155,7 @@ function p2048(e) {
     (snap = () => ({ g: x(), sc: u, pv: h, mu: c })),
     t && (snap = null),
     frame(
-      `<div class="g2h"><div class="g2t"><small>${t ? "Mode" : "Objectif"}</small>${t ? "<b>Infini</b>" : l ? `<b>${l} pts</b>` : `<b class="g2o" style="--tb:${G2C[s][0]};--tf:${G2C[s][1]}">${i > 1 ? i + " × " : ""}${s}</b>`}</div><div class="g2t"><small>Score</small><b id="g2s">${u}</b></div>${r ? `<div class="g2t"><small>Coups</small><b id="g2m">${r - c}</b></div>` : ""}<button class="g2u" data-a="g2u" aria-label="Annuler le dernier coup, 1 bulle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>1 🫧</span></button></div>\n  <div class="g2b" id="g2b" style="--n:${a}">${[...Array(a * a).keys()].map((e) => (o.has(e) ? '<i class="rk"></i>' : "<i></i>")).join("")}<div class="g2ar" id="g2ar"></div><div class="g2ov" id="g2ov" hidden></div></div><p class="g2k">${n.rk ? "Les glaçons ne bougent pas : les flocons s’arrêtent contre eux." : n.st ? "Tempête : deux flocons tombent à chaque glissement." : n.g4 ? "Neige épaisse : les nouveaux flocons valent 4." : r ? "Atteins l’objectif avant la fin des coups." : i > 1 ? "Fais naître " + i + " flocons " + s + " en même temps." : l ? "Atteins " + l + " points de score." : "Glisse dans une direction : tous les flocons partent ensemble."}</p>`,
+      `<div class="g2h"><div class="g2t"><small>${t ? "Mode" : "Objectif"}</small>${t ? "<b>Infini</b>" : l ? `<b>${l} pts</b>` : `<b class="g2o" style="--tb:${G2C[s][0]};--tf:${G2C[s][1]}">${i > 1 ? i + " × " : ""}${s}</b>`}</div><div class="g2t"><small>Score</small><b id="g2s">${u}</b></div>${r ? `<div class="g2t"><small>Coups</small><b id="g2m">${r - c}</b></div>` : ""}</div>\n  <div class="g2b" id="g2b" style="--n:${a}">${[...Array(a * a).keys()].map((e) => (o.has(e) ? '<i class="rk"></i>' : "<i></i>")).join("")}<div class="g2ar" id="g2ar"></div><div class="g2ov" id="g2ov" hidden></div></div><p class="g2k">${n.rk ? "Les glaçons ne bougent pas : les flocons s’arrêtent contre eux." : n.st ? "Tempête : deux flocons tombent à chaque glissement." : n.g4 ? "Neige épaisse : les nouveaux flocons valent 4." : r ? "Atteins l’objectif avant la fin des coups." : i > 1 ? "Fais naître " + i + " flocons " + s + " en même temps." : l ? "Atteins " + l + " points de score." : "Glisse dans une direction : tous les flocons partent ensemble."}</p>`,
       1,
     ));
   const M = $("#g2b");
@@ -334,7 +334,7 @@ function p2048(e) {
           void requestAnimationFrame(() => a.classList.add("on"))
         );
       }
-      ((a.innerHTML = `<div><b>${e ? "Plus de coups…" : "Plus de place…"}</b><p>${e ? "Les " + r + " coups sont joués." : "Aucun flocon ne peut encore bouger."}</p><button class="btn" data-a="g2u">Annuler le dernier coup · 1 🫧</button><button class="btn alt" data-a="g2r">Recommencer</button></div>`),
+      ((a.innerHTML = `<div><b>${e ? "Plus de coups…" : "Plus de place…"}</b><p>${e ? "Les " + r + " coups sont joués." : "Aucun flocon ne peut encore bouger."}</p><button class="btn alt" data-a="g2r">Recommencer</button></div>`),
         requestAnimationFrame(() => a.classList.add("on")));
     },
     P = (e, t, s) => {
@@ -354,6 +354,18 @@ function p2048(e) {
       const n = $("#g2ov");
       (n.classList.remove("on"), (n.hidden = !0));
     };
+  // Tutoriel : sens à montrer (fus = un sens qui fusionne ; sinon de préférence un sens sans fusion), -1 si aucun.
+  window.g2Sens = (fus) => {
+    const e = x(),
+      L = [0, 1, 2, 3].map((a) => O(e, a)),
+      m = L.findIndex((o) => o.moved);
+    if (fus) {
+      const g = Math.max(...L.map((o) => (o.moved ? o.gain : 0)));
+      return g > 0 ? L.findIndex((o) => o.moved && o.gain === g) : m;
+    }
+    const c = L.findIndex((o) => o.moved && !o.gain);
+    return c >= 0 ? c : m;
+  };
   ((act.g2u = () => {
     if (!b && !p)
       return h
