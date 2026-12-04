@@ -1,6 +1,9 @@
 /* Tutoriel de Ricochets (voir shared/ui/tutoriels-jeux.js) : Zeni montre le geste avec la main fantôme,
    fait lancer une vraie pierre, explique l'angle (geste bas et rasant = plus de rebonds), puis fait
-   battre un petit objectif : 3 rebonds. L'éclat de réussite apparaît là où la pierre finit ses rebonds. Nouvelle mécanique plus tard : ajouter des étapes avec v: 2, 3… */
+   battre un petit objectif : 3 rebonds. L'éclat de réussite apparaît là où la pierre finit ses rebonds.
+   Nouvelles mécaniques (v: 2, 3…) : chacune a son propre identifiant TJ (ricochets-niveaux, -bouees, -cibles, -pierre,
+   -nenuphars, -rochers, -fiche), lancé à la première apparition de l'élément et seulement pour qui ne l'a pas vu : ainsi,
+   passer le tutoriel de base ne marque pas les suivants comme vus. Repères à l'écran : window.RCNIV (niveaux.js). */
 (() => {
   const q = (s) => document.querySelector(s);
   const ok = () => cur === "ricochets" && !!window.RICO && !!q("#rcCv");
@@ -20,7 +23,7 @@
   let n0 = 0;
   TJ.ajouter("ricochets", {
     ecran: () => ok() && RICO.etat.mode === "libre" && RICO.phase() === "main" && !q("#rcPan.on"),
-    garde: () => ok(),
+    garde: () => ok() && RICO.etat.mode === "libre",
     etapes: [
       { t: "Bienvenue au bord du lac ! Ici, on fait des <b>ricochets</b>." },
       {
@@ -51,6 +54,119 @@
         okPos: () => RICO.finEcran(),
       },
       { t: "Bravo ! Lance autant de pierres que tu veux 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+
+  // ===== mode Niveaux et ses nouveautés =====
+  const niv = () => ok() && RICO.etat.mode === "niveaux" && !!window.RCNIV;
+  const enJeu = () => niv() && RCNIV.vue() === "jeu" && RICO.phase() === "main" && RCNIV.camRepos() && !RICO.fondu();
+  // geste de la pierre vers un point de l'écran (la main montre la direction)
+  const vers = (f) => () => {
+    const p = RICO.pierreEcran(),
+      t = f();
+    if (!p || !t) return geste();
+    let dx = t[0] - p[0],
+      dy = Math.min(-40, t[1] - p[1]);
+    const l = Math.hypot(dx, dy),
+      L = innerHeight * 0.17;
+    dx = (dx / l) * L;
+    dy = (dy / l) * L;
+    const r = (v) => Math.round(v / 12) * 12;
+    return [
+      [r(p[0]), r(p[1])],
+      [r(p[0] + dx * 0.5), r(p[1] + dy * 0.5)],
+      [r(p[0] + dx), r(p[1] + dy)],
+    ];
+  };
+  const lanceFini = () => RCNIV.lances() > n0 && !RICO.etat.vol && RICO.phase() !== "vol";
+  // une nouveauté : explication avec la main sur l'objet, puis un lancer guidé, éclat là où ça a réussi
+  const nouveaute = (id, v, type, t1, t2, reussi, pos, fin) =>
+    TJ.ajouter(id, {
+      ecran: () => enJeu() && RCNIV.a(type) && RCNIV.lances() === 0,
+      garde: () => niv() && (RCNIV.vue() === "jeu" || RCNIV.vue() === "fin"),
+      etapes: [
+        { v, nouveau: 1, sel: "#rcCv", cible: pos, t: t1 },
+        { v, play: 1, sel: "#rcCv", pre: () => (n0 = RCNIV.lances()), trajet: vers(pos), t: t2, until: lanceFini, okPos: () => (reussi() ? pos() : RICO.finEcran()) },
+        { v, t: fin, btn: "Compris", end: 1 },
+      ],
+    });
+  TJ.ajouter("ricochets-niveaux", {
+    ecran: () => niv() && RCNIV.vue() === "carte" && !!q("#rcMap") && !RICO.fondu(),
+    garde: () => niv(),
+    etapes: [
+      { v: 2, nouveau: 1, sel: "#rcMap", t: "Voici la <b>carte des lieux</b>. Chaque lieu a 10 niveaux, à ton rythme." },
+      { v: 2, sel: '#rcMap [data-v="1"]', click: 1, geste: "toucher", t: "Touche le <b>Lac de Zeni</b> pour commencer." },
+      { v: 2, sel: '#rcChem [data-v="1"]', click: 1, geste: "toucher", t: "Voici le chemin des niveaux. Touche le <b>niveau 1</b>." },
+      { v: 2, sel: "#rcNvH", t: "Ton <b>objectif</b> est écrit ici. Les petits ronds sont les <b>pierres</b> qu’il te reste." },
+      {
+        v: 2,
+        play: 1,
+        sel: "#rcCv",
+        pre: () => (n0 = RCNIV.lances()),
+        trajet: geste,
+        t: "À toi ! Fais au moins <b>2 rebonds</b>.",
+        until: () => RCNIV.vue() !== "jeu",
+        okPos: () => RICO.finEcran(),
+      },
+      { v: 2, t: "Moins tu utilises de pierres, plus tu gagnes d’<b>étoiles</b> (jusqu’à 3). Chaque niveau réussi te donne aussi des bulles 🫧.", btn: "C’est parti", end: 1 },
+    ],
+  });
+  nouveaute(
+    "ricochets-bouees",
+    3,
+    "b",
+    "Des <b>bouées</b> ! Fais passer ta pierre entre les deux.",
+    "Vise le passage, puis lance.",
+    () => RCNIV.portes() > 0,
+    () => RCNIV.porte(0),
+    "Quand ta pierre passe, les bouées deviennent <b>dorées</b>.",
+  );
+  nouveaute(
+    "ricochets-cibles",
+    4,
+    "c",
+    "Des <b>couronnes</b> flottent sur l’eau. Fais rebondir ta pierre dedans, en commençant par celle qui brille.",
+    "Vise la couronne qui brille, puis lance.",
+    () => RCNIV.cibles() > 0,
+    () => RCNIV.prochaineCible() || RCNIV.objet("c", 0),
+    "Une couronne touchée devient <b>dorée</b>, et la suivante se met à briller.",
+  );
+  nouveaute(
+    "ricochets-nenuphars",
+    6,
+    "n",
+    "Des <b>nénuphars</b> ! Si ta pierre rebondit dessus, il la <b>relance</b>.",
+    "Vise un nénuphar, puis lance.",
+    () => RCNIV.nenuphars() > 0,
+    () => RCNIV.objet("n", 0),
+    "Un nénuphar relance toujours ta pierre : sers-t’en pour aller plus loin.",
+  );
+  nouveaute(
+    "ricochets-rochers",
+    7,
+    "r",
+    "Des <b>rochers</b> affleurent. Si ta pierre en touche un, elle s’arrête.",
+    "Lance en passant à côté des rochers.",
+    () => !1,
+    () => RCNIV.objet("r", 0),
+    "Contourne les rochers : ils ne bougent pas, prends ton temps.",
+  );
+  TJ.ajouter("ricochets-pierre", {
+    ecran: () => enJeu() && RCNIV.possede().length > 1 && !!q("#rcPie.on"),
+    garde: () => niv() && RCNIV.vue() === "jeu",
+    etapes: [
+      { v: 5, nouveau: 1, sel: "#rcPie .rcPc:not(.on)", click: 1, geste: "toucher", t: "Tu as une nouvelle pierre ! Touche-la pour la prendre en main." },
+      { v: 5, sel: "#rcPie", t: "Chaque pierre a son petit effet : plus plate, plus lourde… Change de pierre avant un lancer, quand tu veux.", btn: "Compris", end: 1 },
+    ],
+  });
+  // garder le doigt sur une pierre : sa fiche (son effet comparé aux autres)
+  TJ.ajouter("ricochets-fiche", {
+    ecran: () => enJeu() && RCNIV.possede().length > 1 && !!q("#rcPie.on") && TJ.vu("ricochets-pierre") > 0,
+    garde: () => niv() && RCNIV.vue() === "jeu",
+    etapes: [
+      { v: 8, nouveau: 1, play: 1, sel: "#rcPie .rcPc.on", geste: "maintenir", t: "Garde le doigt sur une pierre pour voir ce qu’elle a de <b>spécial</b>.", until: () => RCNIV.fiche() },
+      { v: 8, play: 1, sel: "#rcFiche", t: "Les barres montrent son effet ; les petits ronds, tes autres pierres. Lâche pour fermer.", until: () => !RCNIV.fiche() },
+      { v: 8, t: "Bien ! Tu peux regarder la fiche de chaque pierre, quand tu veux.", btn: "Compris", end: 1 },
     ],
   });
 })();

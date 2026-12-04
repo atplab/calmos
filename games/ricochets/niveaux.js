@@ -1,0 +1,669 @@
+/* Ricochets : mode Niveaux. 100 niveaux = 10 lieux × 10 (RC_LIEUX, lieux.js) ; les lieux 1 à 3 sont construits.
+ *
+ * RC_NIVEAUX[i] = { id (1..100), lieu, n (1..10 dans le lieu), nom, pierres (lancers disponibles),
+ *   obj: { rebonds?, distance? (dans un même lancer), portes? (toutes les paires de bouées), cibles? (toutes, dans
+ *          l'ordre), nenuphars? (nombre de nénuphars différents touchés) } ; portes, cibles et nénuphars s'additionnent
+ *          d'un lancer à l'autre,
+ *   objets: [[type, x, z, rayon, angle]] avec type "b" bouée (par paires : une porte), "c" cible flottante (dans
+ *          l'ordre de la liste), "n" nénuphar (relance la pierre), "r" rocher qui affleure (arrête la pierre),
+ *   etoiles: { l: [lancers max pour 2★, pour 3★], r?: [ou rebonds dans un lancer pour 2★, pour 3★] },
+ *   pierre?: pierre du lieu (RC_PIERRES) gagnée à la première réussite }
+ * Pour ajouter un lieu : le décrire dans RC_LIEUX (pret: 1), écrire sa variante de décor dans rendu.js, puis ses
+ * 10 niveaux ici (id = (lieu - 1) * 10 + n).
+ * Écrans : carte des lieux → chemin des 10 niveaux → jeu → fin (réussite avec étoiles, ou « encore une fois »).
+ * Sauvegarde : rc:niv = { id: étoiles }, rc:inv = { type: 1 }, rc:jrn = [{ t, n, l, niv, d }], rc:reg.pierre.
+ * Récompense : 6 bulles (et 6 fragments de nacre) par niveau, à la première réussite seulement.
+ * Caméra : pendant le vol, elle suit la pierre (derrière, un peu au-dessus, toujours de face), puis revient.
+ * window.RCNIV : état et repères à l'écran pour le tutoriel (tuto.js).
+ */
+(() => {
+  "use strict";
+  const b = (x, z) => ["b", x, z, 0.24, 0],
+    c = (x, z, r) => ["c", x, z, r || 1.5, 0],
+    n = (x, z, r, a) => ["n", x, z, r || 0.8, a == null ? (x * 7.3 + z * 3.1) % 6.28 : a],
+    r = (x, z, s, a) => ["r", x, z, s || 1, a == null ? (x * 2.7 + z) % 3.14 : a];
+  const L1 = [
+    { nom: "Premiers ricochets", pierres: 5, obj: { rebonds: 2 }, etoiles: { l: [3, 1] } },
+    { nom: "Un peu plus loin", pierres: 5, obj: { distance: 15 }, etoiles: { l: [3, 1] } },
+    { nom: "Les deux bouées", pierres: 5, obj: { portes: 1 }, objets: [b(-1.5, 13), b(1.5, 13)], etoiles: { l: [3, 1] } },
+    { nom: "Quatre rebonds", pierres: 5, obj: { rebonds: 4 }, etoiles: { l: [3, 2], r: [6, 8] }, pierre: "dore" },
+    { nom: "Les couronnes", pierres: 6, obj: { cibles: 2 }, objets: [c(0.4, 9, 1.6), c(-1, 16, 1.7)], etoiles: { l: [3, 2] } },
+    { nom: "Slalom", pierres: 6, obj: { portes: 2 }, objets: [b(-2.6, 10), b(-0.3, 10), b(0.6, 19), b(3, 19)], etoiles: { l: [3, 2] } },
+    { nom: "Vers le large", pierres: 5, obj: { distance: 30 }, etoiles: { l: [3, 1] }, pierre: "ardoise" },
+    { nom: "Trois couronnes", pierres: 7, obj: { cibles: 3 }, objets: [c(-1.2, 8, 1.5), c(1.4, 15, 1.6), c(-0.5, 23, 1.8)], etoiles: { l: [4, 3] } },
+    { nom: "Six rebonds", pierres: 6, obj: { rebonds: 6, portes: 1 }, objets: [b(-1.6, 20), b(1.6, 20)], etoiles: { l: [3, 2], r: [8, 10] } },
+    { nom: "Le grand tour", pierres: 7, obj: { cibles: 2, distance: 35 }, objets: [c(0, 12, 1.6), c(1.4, 26, 1.8)], etoiles: { l: [4, 3] } },
+  ];
+  const L2 = [
+    { nom: "Le premier nénuphar", pierres: 5, obj: { nenuphars: 1 }, objets: [n(0.3, 9, 0.85), n(-2, 13, 0.75), n(2.4, 15, 0.75)], etoiles: { l: [3, 1] } },
+    { nom: "Sauts de nénuphar", pierres: 5, obj: { rebonds: 4 }, objets: [n(0, 8, 0.85), n(-1.5, 14, 0.8), n(1.8, 19, 0.8)], etoiles: { l: [3, 2], r: [6, 8] } },
+    { nom: "Deux nénuphars", pierres: 6, obj: { nenuphars: 2 }, objets: [n(-0.5, 8, 0.85), n(1, 13, 0.8), n(-1.2, 18, 0.8), n(1.5, 23, 0.75)], etoiles: { l: [3, 2] } },
+    { nom: "Couronnes de l’étang", pierres: 6, obj: { cibles: 2 }, objets: [c(-0.8, 10, 1.4), n(0.6, 14, 0.8), c(1.2, 19, 1.5)], etoiles: { l: [3, 2] }, pierre: "vert" },
+    { nom: "La porte des saules", pierres: 6, obj: { portes: 1, nenuphars: 1 }, objets: [b(-1.4, 11), b(1.4, 11), n(0, 17, 0.85), n(2, 21, 0.75)], etoiles: { l: [3, 2] } },
+    { nom: "Au bout de l’étang", pierres: 5, obj: { distance: 20 }, objets: [n(0, 10, 0.85), n(0.8, 17, 0.8), n(-1, 23, 0.75)], etoiles: { l: [3, 1] } },
+    { nom: "Trois couronnes vertes", pierres: 7, obj: { cibles: 3 }, objets: [c(1, 8, 1.3), n(-0.3, 11, 0.75), c(-1.3, 14, 1.4), c(0.8, 20, 1.5)], etoiles: { l: [4, 3] } },
+    { nom: "Le chemin des fleurs", pierres: 6, obj: { nenuphars: 3 }, objets: [n(-0.6, 7.5, 0.8), n(0.8, 11, 0.75), n(-1, 15, 0.75), n(1.2, 19, 0.75), n(-0.4, 24, 0.7)], etoiles: { l: [3, 2] }, pierre: "mousse" },
+    { nom: "Sept rebonds", pierres: 6, obj: { rebonds: 7 }, objets: [n(0.5, 12, 0.8), n(-1.5, 18, 0.75), n(1.5, 25, 0.75)], etoiles: { l: [3, 2], r: [9, 11] } },
+    { nom: "Le bouquet", pierres: 7, obj: { cibles: 2, nenuphars: 2 }, objets: [n(0, 8, 0.8), c(-1.4, 12, 1.4), n(1.3, 15, 0.75), n(-0.8, 20, 0.75), c(1, 24, 1.5)], etoiles: { l: [4, 3] } },
+  ];
+  const L3 = [
+    { nom: "Les premiers rochers", pierres: 5, obj: { rebonds: 3 }, objets: [r(-2.6, 14, 1), r(3, 20, 1.2)], etoiles: { l: [3, 1] } },
+    { nom: "Entre les rochers", pierres: 5, obj: { portes: 1 }, objets: [r(-3.6, 12, 1.1), b(-1.3, 15), b(1.3, 15), r(3.3, 17, 1)], etoiles: { l: [3, 1] } },
+    { nom: "Eau claire", pierres: 5, obj: { distance: 30 }, objets: [r(0.6, 16, 0.9), r(-3, 24, 1.3), r(4, 28, 1.2)], etoiles: { l: [3, 1] } },
+    { nom: "Couronnes de pierre", pierres: 6, obj: { cibles: 2 }, objets: [r(-0.9, 9, 0.8), c(1.4, 12, 1.5), r(2.1, 19, 1), c(-1.2, 22, 1.6)], etoiles: { l: [3, 2] }, pierre: "quartz" },
+    { nom: "Six rebonds clairs", pierres: 6, obj: { rebonds: 6 }, objets: [r(-1.9, 18, 1), r(2.3, 26, 1.2), r(-0.3, 34, 1.3)], etoiles: { l: [3, 2], r: [8, 10] } },
+    { nom: "Le col", pierres: 6, obj: { portes: 2 }, objets: [b(-2.4, 11), b(-0.2, 11), r(1.6, 14, 0.9), b(0.6, 20), b(2.8, 20)], etoiles: { l: [3, 2] } },
+    { nom: "Trois couronnes d’altitude", pierres: 7, obj: { cibles: 3 }, objets: [c(0, 9, 1.4), r(-2.1, 12, 1), c(-1.5, 16, 1.5), r(1.7, 19, 1), c(1, 24, 1.6)], etoiles: { l: [4, 3] } },
+    { nom: "Vers les sommets", pierres: 6, obj: { distance: 45 }, objets: [r(-1.6, 25, 1.1), r(2.6, 35, 1.3)], etoiles: { l: [3, 1] }, pierre: "granit" },
+    { nom: "Huit rebonds", pierres: 7, obj: { rebonds: 8, portes: 1 }, objets: [b(-1.5, 24), b(1.5, 24), r(-3, 14, 1), r(3.5, 30, 1.2)], etoiles: { l: [3, 2], r: [10, 12] } },
+    { nom: "Le grand lac", pierres: 8, obj: { cibles: 3, distance: 40 }, objets: [c(-1, 10, 1.4), r(1.6, 15, 1), c(1.2, 19, 1.5), c(-0.8, 28, 1.7), r(-2.6, 33, 1.2)], etoiles: { l: [4, 3] } },
+  ];
+  [L1, L2, L3].forEach((liste, i) => liste.forEach((v, k) => RC_NIVEAUX.push({ id: i * 10 + k + 1, lieu: i + 1, n: k + 1, objets: [], ...v })));
+
+  const ID = "ricochets",
+    TYPES = { b: 1, c: 2, n: 3, r: 4 };
+  const $id = (i) => document.getElementById(i);
+  const ev = (nom, f) => {
+    try {
+      RCA.evenement(nom, f);
+    } catch (e) {}
+  };
+  const lieuDe = (id) => RC_LIEUX.find((l) => l.id === id);
+  const nivDe = (id) => RC_NIVEAUX.find((v) => v.id === id);
+  const sv = () => RICO.sauve.get("niveaux");
+  const etoilesLieu = (l) => RC_NIVEAUX.filter((v) => v.lieu === l).reduce((s, v) => s + (sv()[v.id] || 0), 0);
+  const fini = (l) => {
+    const L = RC_NIVEAUX.filter((v) => v.lieu === l);
+    return L.length === 10 && L.every((v) => sv()[v.id]);
+  };
+  const lieuOuvert = (l) => !!lieuDe(l) && lieuDe(l).pret && (l === 1 || fini(l - 1));
+  const nivOuvert = (v) => v.n === 1 || !!sv()[v.id - 1];
+  // pierres lançables : le galet et les pierres de CE lieu déjà trouvées (chaque monde a ses pierres)
+  const possede = (l) => {
+    const inv = RICO.sauve.get("inventaire"),
+      lieu = l || N.lieu;
+    return ["galet", ...Object.keys(RC_PIERRES).filter((t) => inv[t] && RC_PIERRES[t].lieu === lieu)];
+  };
+  // pierre choisie, gardée pour chaque lieu (rc:reg.pierres = { lieu: type })
+  const choixDe = (l) => {
+    const c = (RICO.sauve.get("reglages").pierres || {})[l];
+    return possede(l).includes(c) ? c : "galet";
+  };
+
+  // ---------- état ----------
+  const N = {
+    vue: "carte", // carte | chemin | jeu | fin
+    lieu: 1,
+    v: null, // niveau en cours
+    reste: 0,
+    lances: 0,
+    meilleur: 0,
+    rebOK: 0,
+    distOK: 0,
+    portes: new Set(),
+    cible: 0,
+    nenu: new Set(),
+    fin: null,
+    attente: 0,
+    choix: "galet",
+    vus: {}, // éléments déjà présentés ce niveau
+  };
+  const CF = { k: 0, pos: [0, 1.6, 0], yaw: 0, pitch: -0.1, dir: [0, 1] };
+  const E = RICO.ecrans.niveaux;
+  const CAMS = { carte: { yaw: -0.2, pitch: -0.06 }, chemin: { yaw: 0.06, pitch: -0.05 }, jeu: { yaw: 0, pitch: -0.105 } };
+  const camVue = () => Object.assign(E.cam, CAMS[N.vue === "fin" ? "jeu" : N.vue] || CAMS.carte);
+
+  // ---------- objets du niveau → rendu ----------
+  function poserObjets() {
+    const J = RICO.jeu,
+      O = (N.v && N.v.objets) || [];
+    J.o.fill(0);
+    J.s.fill(0);
+    O.slice(0, 12).forEach((o, i) => {
+      J.o.set([o[1], o[2], o[3], TYPES[o[0]]], i * 4);
+      J.s.set([0, 0, o[4] || 0, 0], i * 4);
+    });
+    J.n = Math.min(12, O.length);
+    etats();
+  }
+  // état de chaque objet : 0 normal, 1 prochain (lueur douce), 2 fait
+  function etats() {
+    const J = RICO.jeu,
+      O = (N.v && N.v.objets) || [];
+    let ic = 0,
+      ib = 0;
+    O.slice(0, 12).forEach((o, i) => {
+      let e = 0;
+      if (o[0] === "c") e = ic < N.cible ? 2 : ic === N.cible ? 1 : 0, ic++;
+      else if (o[0] === "b") e = N.portes.has(ib >> 1) ? 2 : 1, ib++;
+      else if (o[0] === "n") e = N.v.obj.nenuphars && !N.nenu.has(i) ? 1 : 0;
+      J.s[i * 4] = e;
+    });
+  }
+  const objetsDe = (t) => ((N.v && N.v.objets) || []).map((o, i) => ({ o, i })).filter((x) => x.o[0] === t && x.i < 12);
+  const portes = () => {
+    const B = objetsDe("b"),
+      P = [];
+    for (let k = 0; k + 1 < B.length; k += 2) P.push([B[k].o, B[k + 1].o]);
+    return P;
+  };
+
+  // ---------- accroches du jeu ----------
+  const A = RICO.accroches,
+    actif = () => RICO.etat.mode === "niveaux" && N.vue === "jeu" && !!N.v;
+  A.prochainePierre = () => (RICO.etat.mode === "niveaux" && N.v ? N.choix : null);
+  A.avantLancer = () => {
+    if (RICO.etat.mode !== "niveaux") return !0;
+    if (!actif() || N.reste <= 0 || CF.k > 0.06 || N.attente) return !1;
+    N.reste--;
+    N.lances++;
+    horsOrdre = 0;
+    hudNiv();
+    return !0;
+  };
+  A.surface = (x, z) => {
+    if (!actif()) return null;
+    for (const { o, i } of objetsDe("n"))
+      if (Math.hypot(x - o[1], z - o[2]) < o[3] * 0.95) {
+        RICO.jeu.s[i * 4 + 1] = RICO.temps();
+        RICO.onde(o[1], o[2], 0.5);
+        if (N.v.obj.nenuphars && !N.nenu.has(i)) N.nenu.add(i), etats(), hudNiv(1);
+        return "nenuphar";
+      }
+    return null;
+  };
+  // couronnes : tout contact avec l'eau compte (rebond, glissade, dernier plongeon), dans l'ordre
+  let horsOrdre = 0;
+  function couronne(x, z) {
+    const C = objetsDe("c"),
+      c = C[N.cible];
+    if (c && Math.hypot(x - c.o[1], z - c.o[2]) < c.o[3]) {
+      N.cible++;
+      RICO.jeu.s[c.i * 4 + 1] = RICO.temps();
+      RICO.onde(c.o[1], c.o[2], 0.7);
+      etats();
+      hudNiv(1);
+      ev("cible", 0.8);
+      return;
+    }
+    // une couronne plus loin dans l'ordre : on le dit doucement, une fois par lancer
+    if (!horsOrdre && C.slice(N.cible + 1).some((k) => Math.hypot(x - k.o[1], z - k.o[2]) < k.o[3])) {
+      horsOrdre = 1;
+      RICO.toast("D’abord la couronne qui brille ✨");
+    }
+  }
+  A.rebond = (rb) => actif() && couronne(rb.x, rb.z);
+  A.heurte = (p) => {
+    if (!actif()) return !1;
+    for (const { o, i } of objetsDe("r")) {
+      const s = o[3],
+        an = RICO.jeu.s[i * 4 + 2],
+        dx = p[0] - o[1],
+        dz = p[2] - o[2],
+        lx = Math.cos(an) * dx + Math.sin(an) * dz,
+        lz = -Math.sin(an) * dx + Math.cos(an) * dz,
+        ly = (p[1] + 0.16 * s) / (0.62 * s);
+      if ((lx / s) ** 2 + (lz / (0.85 * s)) ** 2 + ly * ly < 1.08) return !0;
+    }
+    for (const { o } of objetsDe("b")) if (Math.hypot(p[0] - o[1], p[1] - 0.1, p[2] - o[2]) < o[3] + 0.05) return !0;
+    return !1;
+  };
+  // portes : le segment parcouru coupe la ligne entre les deux bouées
+  const coupe = (a, b, p, q) => {
+    const d = (u, v, w) => (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]);
+    return d(p, q, a) * d(p, q, b) < 0 && d(a, b, p) * d(a, b, q) < 0;
+  };
+  A.deplace = (a, p) => {
+    if (!actif() || p[1] > 3) return;
+    if (p[1] < 0.03) couronne(p[0], p[2]);
+    portes().forEach(([u, w], k) => {
+      if (N.portes.has(k) || !coupe([a[0], a[2]], [p[0], p[2]], [u[1], u[2]], [w[1], w[2]])) return;
+      N.portes.add(k);
+      etats();
+      hudNiv(1);
+      ev("cible", 0.6);
+    });
+  };
+  A.finLancer = (f) => {
+    if (!actif()) return;
+    N.meilleur = Math.max(N.meilleur, f.rebonds);
+    const o = N.v.obj;
+    if (o.rebonds && f.rebonds >= o.rebonds) N.rebOK = 1;
+    if (o.distance && f.distance >= o.distance) N.distOK = 1;
+    hudNiv(1);
+    if (reussi()) attendre(reussite, 1300);
+    else if (N.reste <= 0) attendre(echec, 1500);
+  };
+  const reussi = () => {
+    const o = N.v.obj;
+    return (
+      (!o.rebonds || N.rebOK) &&
+      (!o.distance || N.distOK) &&
+      (!o.portes || N.portes.size >= portes().length) &&
+      (!o.cibles || N.cible >= objetsDe("c").length) &&
+      (!o.nenuphars || N.nenu.size >= o.nenuphars)
+    );
+  };
+  function attendre(f, ms) {
+    N.attente = 1;
+    setTimeout(() => {
+      N.attente = 0;
+      RICO.etat.mode === "niveaux" && N.vue === "jeu" && f();
+    }, ms);
+  }
+
+  // ---------- caméra qui suit la pierre ----------
+  const lerp = (a, b, t) => a + (b - a) * t;
+  A.image = (dt) => {
+    if (RICO.etat.mode !== "niveaux") return (CF.k = 0);
+    const P = RICO.pierre(),
+      cam = RICO.cam,
+      suit = N.v && (N.vue === "jeu" || N.vue === "fin") && /^(vol|glisse|flotte|coule)$/.test(P.s);
+    if (suit) {
+      const vh = Math.hypot(P.v[0], P.v[2]);
+      if (vh > 0.6) CF.dir = [P.v[0] / vh, P.v[2] / vh];
+      const d = CF.dir;
+      let cible = [P.p[0] - d[0] * 4.2, Math.max(1.05, 1.2 + Math.max(P.p[1], 0) * 0.35), Math.max(0, P.p[2] - d[1] * 4.2)],
+        rc = Math.hypot(cible[0], cible[2]),
+        rmax = RICO.rivLoin(Math.atan2(cible[0], cible[2])) - 18;
+      // la caméra reste loin de la rive d'en face (petit étang : on ne colle pas aux roseaux)
+      if (rc > rmax) (cible[0] *= rmax / rc), (cible[2] *= rmax / rc);
+      const k = CF.k < 0.02 ? 1 : 1 - Math.exp(-dt * 4);
+      for (let i = 0; i < 3; i++) CF.pos[i] = lerp(CF.pos[i], cible[i], k);
+      CF.yaw = lerp(CF.yaw, Math.atan2(d[0], d[1]) * 0.7, k);
+      CF.pitch = lerp(CF.pitch, Math.max(-0.32, Math.min(-0.04, Math.atan2(-CF.pos[1], 9))), k);
+    }
+    CF.k += ((suit ? 1 : 0) - CF.k) * (1 - Math.exp(-dt * (suit ? 2.2 : 1.9)));
+    if (CF.k < 0.002) return CF.k && camRepos();
+    const e = CF.k * CF.k * (3 - 2 * CF.k);
+    cam.pos[0] = lerp(0, CF.pos[0], e);
+    cam.pos[1] = lerp(1.6, CF.pos[1], e);
+    cam.pos[2] = lerp(0, CF.pos[2], e);
+    cam.yaw = lerp(cam.yaw, CF.yaw, e);
+    cam.pitch = lerp(cam.pitch, CF.pitch, e);
+    RICO.matCam();
+  };
+  function camRepos() {
+    CF.k = 0;
+    const cam = RICO.cam;
+    cam.pos[0] = 0;
+    cam.pos[1] = 1.6;
+    cam.pos[2] = 0;
+    RICO.matCam();
+  }
+
+  // ---------- écrans ----------
+  const ICO = {
+    etoile: '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
+    retour: '<path d="M15 5l-7 7 7 7"/>',
+    cadenas: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    carte: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
+  };
+  const svg = (k, c) => `<svg class="${c || "rcIc"}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
+  const etoiles = (k, c) => `<span class="${c || "rcEt"}" aria-label="${k} étoile${k > 1 ? "s" : ""} sur 3">${[0, 1, 2].map((i) => `<i class="${i < k ? "on" : ""}">${svg("etoile", "rcEi")}</i>`).join("")}</span>`;
+  const plu = (k, m) => k + " " + m + (k > 1 ? "s" : "");
+  // texte de l'objectif (et sa progression)
+  function objTexte(v, court) {
+    const o = v.obj,
+      t = [],
+      ok = (b) => (b ? '<i class="rcOk">✓</i>' : "");
+    if (o.rebonds) t.push(`${ok(N.v === v && N.rebOK)}${plu(o.rebonds, "rebond")}`);
+    if (o.distance) t.push(`${ok(N.v === v && N.distOK)}${o.distance} m`);
+    if (o.portes) {
+      const k = v.objets.filter((x) => x[0] === "b").length >> 1;
+      t.push(N.v === v && !court ? `${ok(N.portes.size >= k)}Bouées ${N.portes.size}/${k}` : k > 1 ? `Passe entre ${k} paires de bouées` : "Passe entre les bouées");
+    }
+    if (o.cibles) {
+      const k = v.objets.filter((x) => x[0] === "c").length;
+      t.push(N.v === v && !court ? `${ok(N.cible >= k)}Couronnes ${N.cible}/${k}` : `${plu(k, "couronne")}${k > 1 ? " dans l’ordre" : ""}`);
+    }
+    if (o.nenuphars) t.push(N.v === v && !court ? `${ok(N.nenu.size >= o.nenuphars)}Nénuphars ${N.nenu.size}/${o.nenuphars}` : `${plu(o.nenuphars, "nénuphar")} à toucher`);
+    return t.join(" · ");
+  }
+  const vig = (L) => `<svg viewBox="0 0 100 100" aria-hidden="true">${L.vignette}</svg>`;
+
+  // carte des lieux : des îles reliées par un chemin de pierres
+  function carteHTML() {
+    const pay = innerWidth > innerHeight * 1.15,
+      W = pay ? 700 : 320,
+      H = pay ? 290 : 520,
+      pts = RC_LIEUX.map((L, i) => {
+        if (pay) {
+          const row = i < 5 ? 0 : 1,
+            k = row ? 9 - i : i;
+          return [70 + k * 140, 70 + row * 150 + (k % 2 ? 14 : -8)];
+        }
+        return [i % 2 ? 228 : 92, 44 + i * 48];
+      });
+    const chemin = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" ");
+    const iles = RC_LIEUX.map((L, i) => {
+      const [x, y] = pts[i],
+        ouv = lieuOuvert(L.id),
+        et = L.pret ? etoilesLieu(L.id) : 0,
+        cls = !L.pret ? " rcBient" : ouv ? (N.lieu === L.id ? " rcIci" : "") : " rcFerme";
+      return `<button class="rcIle${cls}" style="left:${(x / W) * 100}%;top:${(y / H) * 100}%;--c:${L.couleur}" data-a="rcLieu" data-v="${L.id}" aria-label="${esc(L.nom)}${!L.pret ? " (bientôt)" : ouv ? ", " + et + " étoiles sur 30" : " (fermé)"}"${ouv ? "" : ' aria-disabled="true"'}><span class="rcVg">${vig(L)}${!ouv && L.pret ? `<span class="rcCad">${svg("cadenas")}</span>` : ""}</span><b>${esc(L.court)}</b><small>${!L.pret ? "Bientôt" : ouv ? `${svg("etoile", "rcEi")}${et}/30` : "Fini le lieu d’avant"}</small></button>`;
+    }).join("");
+    return `<div class="rcCarte rcMap${pay ? " pay" : ""}" id="rcMap"><h2>Les lieux</h2><div class="rcMapZ" style="aspect-ratio:${W}/${H};width:min(100%,calc((100dvh - ${pay ? 230 : 250}px) * ${(W / H).toFixed(3)}))"><svg class="rcMapF" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${chemin}"/></svg>${iles}</div></div>`;
+  }
+  // chemin des 10 niveaux du lieu
+  function cheminHTML() {
+    const L = lieuDe(N.lieu),
+      V = RC_NIVEAUX.filter((v) => v.lieu === N.lieu),
+      s = sv(),
+      prochain = V.find((v) => !s[v.id] && nivOuvert(v)),
+      W = 500,
+      H = 170,
+      pts = V.map((v, i) => {
+        const row = i < 5 ? 0 : 1,
+          k = row ? 9 - i : i;
+        return [50 + k * 100, 44 + row * 86 + (k % 2 ? 8 : -6)];
+      });
+    const chemin = pts.map((p, i) => (i ? (i === 5 ? "C" + (p[0] + 70) + " " + (pts[4][1] + 10) + " " + (p[0] + 70) + " " + (p[1] - 10) + " " : "L") : "M") + p[0] + " " + p[1]).join(" ");
+    const btns = V.map((v, i) => {
+      const [x, y] = pts[i],
+        ouv = nivOuvert(v),
+        e = s[v.id] || 0,
+        cls = !ouv ? " rcFerme" : v === prochain ? " rcProch" : e ? " rcFait" : "";
+      return `<button class="rcNv${cls}" style="left:${(x / W) * 100}%;top:${(y / H) * 100}%" data-a="rcNiv" data-v="${v.id}" aria-label="Niveau ${v.n} : ${esc(v.nom)}${ouv ? "" : " (fermé)"}"${ouv ? "" : ' aria-disabled="true"'}><span class="rcNvP">${ouv ? v.n : svg("cadenas")}</span>${ouv && e ? etoiles(e, "rcEt rcEtP") : ""}</button>`;
+    }).join("");
+    return `<div class="rcCarte rcChem" id="rcChem" style="--c:${L.couleur}"><div class="rcChH"><button class="rcBk" data-a="rcCarteL" aria-label="Retour à la carte des lieux">${svg("retour")}${svg("carte")}</button><h2>${esc(L.nom)}</h2><span class="rcChS">${svg("etoile", "rcEi")}${etoilesLieu(N.lieu)}/30</span></div><div class="rcChZ" style="aspect-ratio:${W}/${H}"><svg class="rcMapF" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${chemin}"/></svg>${btns}</div>${prochain ? `<p class="rcChO">Niveau ${prochain.n} : ${objTexte(prochain, 1)}</p>` : `<p class="rcChO">Tous les niveaux sont réussis 🌿</p>`}</div>`;
+  }
+  function finHTML() {
+    const f = N.fin,
+      v = N.v,
+      suiv = nivDe(v.id + 1),
+      ok = suiv && suiv.lieu === v.lieu;
+    if (!f.ok)
+      return `<div class="rcCarte rcFin"><h2>Plus de pierres</h2><p>Ce n’est rien : recommence quand tu veux.</p><p class="rcFinO">${objTexte(v)}</p><div class="rcFinB"><button class="rcGo" data-a="rcRejouer">Recommencer</button><button class="rcRet" data-a="rcChemin">Le chemin</button></div></div>`;
+    const P = f.pierre && RC_PIERRES[f.pierre];
+    return `<div class="rcCarte rcFin"><h2>Niveau réussi !</h2>${etoiles(f.etoiles, "rcEt rcEtG")}<p class="rcFinS">${f.etoiles < 3 ? (v.etoiles.r ? "Moins de pierres ou plus de rebonds : plus d’étoiles." : "Avec moins de pierres : plus d’étoiles.") : "Parfait !"}</p>${f.bulles != null ? `<p class="rcFinG">${f.bulles ? "+" + f.bulles + " bulles 🫧" : "Mode calme : pas de bulles"}</p>` : ""}${P ? `<div class="rcNP"><span class="rcPc" style="--p:${col(P)}"></span><div><b>Nouvelle pierre !</b><span>${esc(P.n)} : ${esc(P.txt || "")}</span></div></div>` : ""}<div class="rcFinB">${ok ? `<button class="rcGo" data-a="rcSuivant">Niveau suivant</button>` : fini(v.lieu) && lieuDe(v.lieu + 1) ? `<button class="rcGo" data-a="rcCarteL">${lieuDe(v.lieu + 1).pret ? "Lieu suivant" : "La carte"}</button>` : ""}<button class="rcRet" data-a="rcRejouer">Rejouer</button><button class="rcRet" data-a="rcChemin">Le chemin</button></div></div>`;
+  }
+  const col = (P) => `rgb(${P.col.map((x) => Math.round(Math.min(1, x * 1.15) * 255)).join(",")})`;
+  E.panneau = () => (N.vue === "carte" ? carteHTML() : N.vue === "chemin" ? cheminHTML() : N.vue === "fin" && N.fin ? finHTML() : "");
+  function afficher() {
+    const p = $id("rcPan");
+    if (!p || RICO.etat.mode !== "niveaux") return;
+    p.innerHTML = E.panneau();
+    p.classList.toggle("on", !!p.innerHTML);
+    p.classList.toggle("rcPanH", N.vue === "carte");
+    document.body.classList.toggle("rcNivJeu", N.vue === "jeu");
+    N.vue !== "jeu" && $id("rcHud") && $id("rcHud").classList.remove("on");
+    camVue();
+    hudNiv();
+  }
+
+  // ---------- jeu : objectif, pierres restantes, choix de la pierre ----------
+  function dom() {
+    const l = $id("rcL");
+    if (!l || $id("rcNvH")) return;
+    l.insertAdjacentHTML(
+      "beforeend",
+      `<div class="rcNvH" id="rcNvH"><button class="rcBk" data-a="rcChemin" aria-label="Revenir au chemin des niveaux">${svg("retour")}</button><div class="rcObj" id="rcObj" aria-live="polite"></div><div class="rcRes" id="rcRes"></div></div><div class="rcPie" id="rcPie"></div><div class="rcFiche" id="rcFiche" aria-live="polite"></div>`,
+    );
+  }
+  // ---------- fiche d'une pierre (doigt maintenu sur son rond) : son effet, comparé aux autres pierres ----------
+  const CRIT = [
+    ["Rebonds", (e) => 0.5 + 0.5 * (e.plat || 0), "plat"],
+    ["Distance", (e) => 0.5 + 0.5 * (e.lourd || 0), "lourd"],
+    ["Flotte", (e) => e.flotte || 0, "flotte"],
+  ];
+  function ficheHTML(t) {
+    const P = RC_PIERRES[t],
+      e = P.effet || {},
+      L = possede(),
+      autres = L.filter((x) => x !== t),
+      lignes = CRIT.filter(([, , k]) => k !== "flotte" || L.some((x) => (RC_PIERRES[x].effet || {}).flotte))
+        .map(([nom, f, k]) => {
+          const v = f(e),
+            marques = autres.map((x) => `<i style="left:${Math.round(f(RC_PIERRES[x].effet || {}) * 100)}%;--p:${col(RC_PIERRES[x])}" title="${esc(RC_PIERRES[x].n)}"></i>`).join("");
+          return `<li><span>${nom}</span><b class="rcJg"><u style="width:${Math.max(4, Math.round(v * 100))}%;"></u>${marques}</b></li>`;
+        })
+        .join("");
+    // ce qu'elle a de spécial par rapport aux autres pierres de ta poche
+    const mieux = CRIT.filter(([, f, k]) => (e[k] || 0) > 0 && autres.every((x) => f(RC_PIERRES[x].effet || {}) < f(e))).map(([nom]) => nom.toLowerCase());
+    const note = !autres.length
+      ? ""
+      : t === "galet"
+        ? "La plus simple : aucun effet."
+        : mieux.length
+          ? `La meilleure de ta poche pour : ${mieux.join(", ")}.`
+          : "D’autres pierres de ta poche font mieux, mais elle a son style.";
+    return `<b class="rcFiN"><span class="rcPc" style="--p:${col(P)}"></span>${esc(P.n)}</b><p>${esc(P.txt || "")}</p><ul class="rcFiL">${lignes}</ul>${note ? `<p class="rcFiC">${note}</p>` : ""}<small>Les petits ronds : tes autres pierres.</small>`;
+  }
+  let ficheT = 0,
+    ficheV = 0,
+    ficheArr = [];
+  const ficheCacher = () => {
+    clearTimeout(ficheT);
+    const f = $id("rcFiche");
+    f && f.classList.remove("on");
+    if (ficheV) setTimeout(() => (ficheV = 0), 350); // le clic qui suit le lâcher ne change pas la pierre
+  };
+  function ficheBrancher() {
+    const pi = $id("rcPie");
+    if (!pi || ficheArr.length) return;
+    ficheArr.push(
+      Input.sur(
+        ["toucher"],
+        (a, info) => {
+          const b = info.cible && info.cible.closest && info.cible.closest(".rcPc");
+          if (!b) return;
+          clearTimeout(ficheT);
+          ficheT = setTimeout(() => {
+            const f = $id("rcFiche");
+            if (!f || !RC_PIERRES[b.dataset.v]) return;
+            f.innerHTML = ficheHTML(b.dataset.v);
+            f.classList.add("on");
+            ficheV = 1;
+            ev("pierre", 0.3);
+          }, 420);
+        },
+        { cible: pi },
+      ),
+      Input.sur(["lacher"], ficheCacher, { annulation: !0 }),
+      Input.sur(["glisser"], (a, info) => {
+        // le doigt quitte la pierre avant l'ouverture : pas de fiche
+        if (!ficheV && !(info.cible && info.cible.closest && info.cible.closest(".rcPc"))) clearTimeout(ficheT);
+      }),
+    );
+  }
+  const ficheDebrancher = () => {
+    ficheArr.forEach((f) => f());
+    ficheArr = [];
+    ficheCacher();
+    ficheV = 0;
+  };
+  let flashT = 0;
+  function hudNiv(flash) {
+    const h = $id("rcNvH"),
+      pi = $id("rcPie");
+    if (!h) return;
+    const on = RICO.etat.mode === "niveaux" && N.vue === "jeu" && !!N.v;
+    h.classList.toggle("on", on);
+    pi && pi.classList.toggle("on", on && possede().length > 1 && RICO.phase() === "main");
+    if (!on) return;
+    $id("rcObj").innerHTML = `<small>Niveau ${N.v.n}</small>${objTexte(N.v)}`;
+    $id("rcRes").innerHTML = Array.from({ length: N.v.pierres }, (_, i) => `<i class="${i < N.reste ? "on" : ""}"></i>`).join("");
+    $id("rcRes").setAttribute("aria-label", plu(N.reste, "pierre") + " " + (N.reste > 1 ? "restantes" : "restante"));
+    if (flash) {
+      const o = $id("rcObj");
+      o.classList.remove("fl");
+      void o.offsetWidth;
+      o.classList.add("fl");
+      clearTimeout(flashT);
+      flashT = setTimeout(() => o.classList.remove("fl"), 900);
+    }
+    if (pi) {
+      const P = possede(),
+        cle = P.join(",") + "|" + N.choix;
+      if (pi.dataset.k !== cle)
+        (pi.dataset.k = cle),
+          (pi.innerHTML =
+            `<b>${esc(RC_PIERRES[N.choix].n)}</b>` +
+            P.map((t) => `<button class="rcPc${t === N.choix ? " on" : ""}" style="--p:${col(RC_PIERRES[t])}" data-a="rcPierre" data-v="${t}" aria-label="${esc(RC_PIERRES[t].n)}${t === N.choix ? " (choisie)" : ""}" aria-pressed="${t === N.choix}"></button>`).join(""));
+    }
+  }
+  setInterval(() => RICO.etat.mode === "niveaux" && N.vue === "jeu" && hudNiv(), 400);
+
+  function jouer(id) {
+    const v = nivDe(id);
+    if (!v || !nivOuvert(v) || !lieuOuvert(v.lieu)) return;
+    const go = () => {
+      Object.assign(N, { vue: "jeu", v, reste: v.pierres, lances: 0, meilleur: 0, rebOK: 0, distOK: 0, cible: 0, fin: null, attente: 0 });
+      N.portes = new Set();
+      N.nenu = new Set();
+      N.lieu = v.lieu;
+      N.choix = choixDe(v.lieu);
+      camRepos();
+      poserObjets();
+      afficher();
+      RICO.nouvelleMain();
+    };
+    if (RICO.lieuActuel().id !== v.lieu) RICO.lieu(v.lieu, { obj: 1 }).then((ok) => ok && go());
+    else go();
+  }
+  function reussite() {
+    const v = N.v,
+      s = sv(),
+      e = v.etoiles,
+      k = 1 + (N.lances <= e.l[0] || (e.r && N.meilleur >= e.r[0]) ? 1 : 0) + (N.lances <= e.l[1] || (e.r && N.meilleur >= e.r[1]) ? 1 : 0),
+      prem = !s[v.id];
+    s[v.id] = Math.max(s[v.id] || 0, k);
+    RICO.sauve.set("niveaux", s);
+    let bulles = null,
+      pierre = null;
+    if (prem) {
+      bulles = typeof dmR === "function" ? dmR(ID, 6) : 6;
+      try {
+        fl += bulles;
+        st.set("fl", fl);
+        styGain(6);
+      } catch (x) {}
+      if (v.pierre && !RICO.sauve.get("inventaire")[v.pierre]) {
+        pierre = v.pierre;
+        const inv = RICO.sauve.get("inventaire"),
+          j = RICO.sauve.get("journal");
+        inv[pierre] = 1;
+        RICO.sauve.set("inventaire", inv);
+        j.push({ t: pierre, n: 1, l: v.lieu, niv: v.id, d: Date.now() });
+        RICO.sauve.set("journal", j);
+        setTimeout(() => ev("pierre", 1), 900);
+        RICO.toast(`Nouvelle pierre ! <b>${esc(RC_PIERRES[pierre].n)}</b>`);
+      }
+    }
+    for (let i = 0; i < k; i++) setTimeout(() => ev("etoile", (i + 1) / 3), 250 + i * 280);
+    N.fin = { ok: 1, etoiles: k, bulles, pierre };
+    N.vue = "fin";
+    afficher();
+  }
+  function echec() {
+    N.fin = { ok: 0 };
+    N.vue = "fin";
+    afficher();
+  }
+  function vers(vue) {
+    N.vue = vue;
+    if (vue !== "jeu" && vue !== "fin") (N.v = null), (RICO.jeu.n = 0);
+    camRepos();
+    afficher();
+  }
+
+  // ---------- entrée et sortie du mode ----------
+  let rs = null;
+  E.pret = 1;
+  E.lancer = () => RICO.etat.mode === "niveaux" && N.vue === "jeu" && !!N.v && N.reste > 0;
+  E.entrer = () => {
+    const rg = RICO.sauve.get("reglages");
+    N.vue = "carte";
+    N.v = null;
+    N.lieu = RICO.lieuActuel().id;
+    N.choix = choixDe(N.lieu);
+    RICO.jeu.n = 0;
+    RICO.lieu(N.lieu, { obj: 1, direct: 1 });
+    document.body.classList.add("rcNiv");
+    dom();
+    ficheBrancher();
+    camVue();
+    rs = () => (N.vue === "carte" || N.vue === "chemin") && afficher();
+    addEventListener("resize", rs);
+    setTimeout(hudNiv, 0);
+  };
+  E.sortir = () => {
+    N.vue = "carte";
+    N.v = null;
+    RICO.jeu.n = 0;
+    camRepos();
+    document.body.classList.remove("rcNiv", "rcNivJeu");
+    rs && removeEventListener("resize", rs);
+    ficheDebrancher();
+    const h = $id("rcNvH"),
+      p = $id("rcPie");
+    h && h.classList.remove("on");
+    p && p.classList.remove("on");
+    $id("rcPan") && $id("rcPan").classList.remove("rcPanH");
+    RICO.lieu(1, { obj: 0 });
+  };
+
+  Object.assign(act, {
+    rcLieu: (v) => {
+      const id = +v,
+        L = lieuDe(id);
+      if (!L) return;
+      if (!L.pret) return RICO.toast(`${esc(L.nom)} : bientôt`);
+      if (!lieuOuvert(id)) return RICO.toast("Finis d’abord le lieu d’avant");
+      N.lieu = id;
+      if (RICO.lieuActuel().id !== id) {
+        const p = $id("rcPan");
+        p && p.classList.remove("on");
+        RICO.lieu(id, { obj: 1 }).then(() => N.vue === "carte" && N.lieu === id && vers("chemin"));
+      } else vers("chemin");
+    },
+    rcCarteL: () => vers("carte"),
+    rcChemin: () => vers("chemin"),
+    rcNiv: (v) => jouer(+v),
+    rcRejouer: () => N.v && jouer(N.v.id),
+    rcSuivant: () => N.v && jouer(N.v.id + 1),
+    rcPierre: (t) => {
+      if (ficheV) return;
+      if (!RC_PIERRES[t] || !possede().includes(t) || t === N.choix) return;
+      N.choix = t;
+      const rg = RICO.sauve.get("reglages");
+      rg.pierres = { ...(rg.pierres || {}), [N.lieu]: t };
+      RICO.sauve.set("reglages", rg);
+      RICO.phase() === "main" && RICO.nouvelleMain();
+      hudNiv();
+    },
+  });
+
+  // repères pour le tutoriel
+  const ecr = (o) => RICO.ecran([o[1], o[0] === "b" ? 0.15 : 0, o[2]]);
+  window.RCNIV = {
+    vue: () => N.vue,
+    niveau: () => N.v,
+    reste: () => N.reste,
+    lances: () => N.lances,
+    a: (t) => objetsDe(t).length > 0,
+    objet: (t, k) => {
+      const x = objetsDe(t)[k || 0];
+      return x ? ecr(x.o) : null;
+    },
+    porte: (k) => {
+      const p = portes()[k || 0];
+      if (!p) return null;
+      const a = ecr(p[0]),
+        b2 = ecr(p[1]);
+      return a && b2 ? [(a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2] : null;
+    },
+    prochaineCible: () => {
+      const x = objetsDe("c")[N.cible];
+      return x ? ecr(x.o) : null;
+    },
+    portes: () => N.portes.size,
+    cibles: () => N.cible,
+    nenuphars: () => N.nenu.size,
+    possede,
+    choix: () => N.choix,
+    camRepos: () => CF.k < 0.06,
+    fiche: () => !!document.querySelector("#rcFiche.on"),
+  };
+})();

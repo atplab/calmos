@@ -1,8 +1,10 @@
 /* Ricochets (id « ricochets ») : des pierres qui rebondissent sur un lac, vu de face depuis la berge.
  *
  * Fichiers du jeu (games/ricochets/) :
- *   rendu.js       moteur WebGL (RCRendu) : eau, ciel, décor, pierre, gouttes ; aucune librairie
- *   jeu.js         ce fichier : état partagé, lobby, modes, physique, sauvegarde, accroches
+ *   lieux.js       RC_LIEUX (les 10 lieux, données lues par le rendu) et RC_PIERRES (pierres des lieux)
+ *   rendu.js       moteur WebGL (RCRendu) : eau, ciel, décor, pierre, gouttes ; aucune librairie ; un shader par lieu
+ *   jeu.js         ce fichier : état partagé, lobby, modes, physique, sauvegarde, accroches, changement de lieu
+ *   niveaux.js     mode Niveaux : RC_NIVEAUX, carte des lieux, chemin des niveaux, objectifs, étoiles, caméra qui suit
  *   musique.js     RCA : points d'accroche audio (vides, remplis par l'étape Musique) et rcMus(on)
  *   tuto.js        tutoriel de Zeni (TJ.ajouter("ricochets", …))
  *   apparence.css  interface posée sur le lac
@@ -14,18 +16,29 @@
  *   RICO.ecrans      un écran par mode, RC_ECRANS[id] = { nom, court, ico, pret, lancer, cam {yaw, pitch},
  *                  entrer(), sortir(), panneau() → HTML de la carte du centre (modes pas encore prêts) }.
  *                  Modes : "libre" (prêt), "niveaux", "empilement", "cabane" (« Bientôt »).
- *   RC_NIVEAUX     tableau des niveaux (vide) : { id, nom, objectif: {rebonds?, distance?, cible?}, etoiles: [..] }.
+ *                  lancer peut être une fonction (vrai = une pierre en main, prête à partir).
+ *   RC_NIVEAUX     tableau des niveaux, rempli par niveaux.js (voir l'en-tête de ce fichier).
  *   RICO.accroches   fonctions appelées par le jeu, vides par défaut ; les étapes suivantes les remplacent :
  *                    avantLancer(l)  l = {vitesse, elev, cap, sp, tilt} ; renvoyer false pour refuser
- *                    rebond(r)       r = {n, x, z, force, qualite}
- *                    finLancer(f)    f = {rebonds, distance, pierre}
+ *                    rebond(r)       r = {n, x, z, force, qualite, surface?}
+ *                    finLancer(f)    f = {rebonds, distance, pierre, heurt}
  *                    changerMode(nouveau, ancien)
- *                    image(dt)       à chaque image (caméra qui suit la pierre, cibles…)
+ *                    image(dt)       à chaque image, après la caméra de base : peut déplacer RICO.cam puis appeler RICO.matCam()
+ *                    surface(x, z)   à chaque contact avec l'eau : "nenuphar" = rebond relancé, sinon null
+ *                    heurte(p)       pendant le vol : vrai = la pierre touche un obstacle (rocher) et s'arrête
+ *                    deplace(a, b)   pendant le vol : la pierre va de a à b ([x, y, z]) (portes entre deux bouées…)
+ *                    prochainePierre()  type de RC_PIERRES pour la prochaine pierre en main (null = pierre au hasard)
+ *   Lieux : RICO.lieu(id, {obj, direct}) passe à un autre lieu (fondu, trajet en barque) ; RICO.lieuActuel() ;
+ *           RICO.rive(x), RICO.rivLoin(az) (mêmes formules que le shader). RICO.jeu = objets des niveaux envoyés au
+ *           rendu ({o, s, n}, voir rendu.js). Pierres : RICO.fairePierre(type), RICO.nouvelleMain().
+ *           Effets des pierres (RC_PIERRES[t].effet) : plat = plus de rebonds, lourd = plus loin, flotte = reste un
+ *           instant à la surface ; les pierres du mode libre n'en ont pas. RC_LIEUX[i].puissance règle la portée.
  *   RICO.sauve       get(nom) / set(nom, valeur) sur les clés rc: (SV ci-dessous) : records, réglages,
  *                  inventaire, niveaux réussis (et étoiles), journal des pierres, record d'empilement.
  *   RICO.mode(id), RICO.lancer(l), RICO.pierreEcran(), RICO.heure(h|null), RICO.qualite(q|null), RICO.perf()
- * Audio : RCA.evenement(nom, force) avec nom = lancer | rebond | plouf | record | mode ;
- *         RCA.ambiance(lieu, mode, meteo) ; RCA.stabilite(x) pendant le vol (x = 0..1).
+ * Audio : RCA.evenement(nom, force) avec nom = lancer | rebond | plouf | record | mode (+ cible | nenuphar | etoile |
+ *         pierre par niveaux.js) ; RCA.ambiance(lieu, mode, meteo) (lieu = "lac" à Zeni, sinon la clé du lieu) ;
+ *         RCA.stabilite(x) pendant le vol (x = 0..1).
  */
 const RC_NIVEAUX = [];
 (() => {
@@ -103,7 +116,21 @@ const RC_NIVEAUX = [];
     },
   };
   const MODES = ["libre", "niveaux", "empilement", "cabane"];
-  const accroches = { avantLancer: () => !0, rebond: () => {}, finLancer: () => {}, changerMode: () => {}, image: () => {} };
+  const accroches = {
+    avantLancer: () => !0,
+    rebond: () => {},
+    finLancer: () => {},
+    changerMode: () => {},
+    image: () => {},
+    surface: () => null,
+    heurte: () => !1,
+    deplace: () => {},
+    prochainePierre: () => null,
+  };
+  const lanceOk = () => {
+    const l = (RC_ECRANS[etat.mode] || {}).lancer;
+    return typeof l === "function" ? !!l() : !!l;
+  };
 
   // ---------- pierres ----------
   const PIERRES = [
@@ -117,8 +144,22 @@ const RC_NIVEAUX = [];
   const nouvellePierre = () => {
     const p = PIERRES[Math.floor(Math.random() * PIERRES.length)],
       k = 0.9 + Math.random() * 0.22;
-    return { ...p, rad: [0.066 * k, 0.021 * (0.9 + Math.random() * 0.25), 0.054 * k], graine: Math.random() * 50 };
+    return { ...p, asp: (RC_PIERRES[p.t] || RC_PIERRES.galet).asp, rad: [0.066 * k, 0.021 * (0.9 + Math.random() * 0.25), 0.054 * k], graine: Math.random() * 50 };
   };
+  // pierre d'un lieu (RC_PIERRES) : couleur, forme et petit effet
+  const fairePierre = (t) => {
+    const d = RC_PIERRES[t] || RC_PIERRES.galet,
+      f = d.forme,
+      k = 0.95 + Math.random() * 0.1;
+    return { t, n: d.n, col: d.col, asp: d.asp || RC_PIERRES.galet.asp, effet: d.effet || {}, rad: [0.066 * k * f[0], 0.021 * f[1], 0.054 * k * f[2]], graine: Math.random() * 50 };
+  };
+
+  // ---------- lieu ----------
+  let LIEU = RC_LIEUX[0],
+    OBJ = 0, // shader avec les objets des niveaux
+    FADE = 0;
+  const JEU = { o: new Float32Array(48), s: new Float32Array(48), n: 0 };
+  const a_ = (k) => (LIEU.elements || []).includes(k);
 
   // ---------- état ----------
   const etat = { mode: "libre", repli: 0, lancers: 0, vol: !1, dernier: null };
@@ -137,6 +178,7 @@ const RC_NIVEAUX = [];
     HF = null, // heure forcée (moment choisi ou tests)
     HV = null; // heure affichée pendant le passage doux d'un moment à l'autre
   const cam = { yaw: 0, pitch: -0.105, fov: 1, zoom: 0, pos: [0, 1.6, 0], m: new Float32Array(9), tan: 0.55 };
+  let LIB = []; // libellules
   const P = {
     s: "main", // main | vol | glisse | coule | fini
     pierre: nouvellePierre(),
@@ -266,6 +308,10 @@ const RC_NIVEAUX = [];
     cam.zoom += (tz - cam.zoom) * (1 - Math.exp(-dt * 1.2));
     const fov = ((W / H < 1 ? 58 : 44) - 14 * cam.zoom) * (Math.PI / 180);
     cam.tan = Math.tan(fov / 2);
+    matCam();
+  }
+  // matrice de la caméra (droite, haut, avant) d'après yaw et pitch
+  function matCam() {
     const cy = Math.cos(cam.yaw),
       sy = Math.sin(cam.yaw),
       cp = Math.cos(cam.pitch),
@@ -298,12 +344,16 @@ const RC_NIVEAUX = [];
   const GR = 9.81,
     DEG = Math.PI / 180;
   function lancer(l) {
-    if (P.s !== "main" || etat.mode !== "libre") return !1;
+    if (P.s !== "main" || !lanceOk() || FADE) return !1;
     if (accroches.avantLancer(l) === !1) return !1;
     const p = mainMonde(),
-      ch = Math.cos(l.elev);
+      ch = Math.cos(l.elev),
+      ef = P.pierre.effet || {},
+      vit = l.vitesse * (1 + 0.1 * (ef.lourd || 0)) * (LIEU.puissance || 1);
     P.p = p;
-    P.v = [Math.sin(l.cap) * ch * l.vitesse, Math.sin(l.elev) * l.vitesse, Math.cos(l.cap) * ch * l.vitesse];
+    P.v = [Math.sin(l.cap) * ch * vit, Math.sin(l.elev) * vit, Math.cos(l.cap) * ch * vit];
+    P.flotte0 = 0;
+    P.heurt = 0;
     P.sp = sat(l.sp);
     P.spin = 12 + 34 * P.sp;
     P.tilt = l.tilt;
@@ -352,14 +402,23 @@ const RC_NIVEAUX = [];
       tilt: (3 + (1 - droit) * 9 + (Math.random() - 0.5) * 3) * DEG,
     };
   }
-  const rive = (x) => 3.1 + 0.28 * Math.sin(x * 0.7) + 0.16 * Math.sin(x * 1.9 + 1) + 6.6 * Math.exp(-(((x - 10.3) / 5) ** 2));
+  // ligne de la berge et rive d'en face : mêmes formules que le shader (données du lieu)
+  const rive = (x) => {
+    const f = LIEU.rive.forme,
+      c = (x - f[9]) / f[10];
+    return f[0] + f[1] * Math.sin(x * f[2] + f[3]) + f[4] * Math.sin(x * f[5] + f[6]) + f[7] * x * x + f[8] * Math.exp(-c * c);
+  };
+  const rivLoin = (az) => LIEU.rive.d[0] + LIEU.rive.d[1] * RCRendu.bruit((az / (2 * Math.PI)) * 2, 0.31, 0);
   function impact() {
     if (P.p[2] < rive(P.p[0])) return (P.v = [0, 0, 0]), (P.p[1] = 0.02), finir();
+    if (accroches.surface(P.p[0], P.p[2]) === "nenuphar") return relance();
     const v = P.v,
+      ef = P.pierre.effet || {},
+      plat = ef.plat || 0,
       vh = Math.hypot(v[0], v[2]),
       beta = Math.atan2(-v[1], vh) / DEG,
       alpha = P.tilt / DEG + beta,
-      q = Math.exp(-Math.pow((alpha - 20) / 12, 2)),
+      q = Math.exp(-Math.pow((alpha - 20) / (12 * (1 + 0.5 * plat)), 2)),
       vmin = 2.2 + 2.2 * (1 - q),
       force = sat(Math.hypot(vh * 0.25, v[1]) / 5);
     P.mouil = 1;
@@ -370,7 +429,7 @@ const RC_NIVEAUX = [];
     }
     P.reb++;
     const sp = P.sp,
-      nvh = vh * (1 - (0.1 + 0.18 * (1 - q) + 0.06 * (1 - sp))),
+      nvh = vh * (1 - (0.1 + 0.18 * (1 - q) + 0.06 * (1 - sp)) * (1 - 0.35 * plat) * (1 - 0.15 * (ef.lourd || 0))),
       k = nvh / vh;
     P.v = [v[0] * k, vh * (0.085 + 0.1 * q) * (0.75 + 0.25 * sp), v[2] * k];
     P.p[1] = 0.001;
@@ -384,7 +443,37 @@ const RC_NIVEAUX = [];
     } catch (e) {}
     accroches.rebond({ n: P.reb, x: P.p[0], z: P.p[2], force, qualite: q });
   }
+  // un nénuphar relance la pierre : rebond haut et sans perte, la pierre se redresse
+  function relance() {
+    const v = P.v,
+      vh = Math.max(Math.hypot(v[0], v[2]), 4),
+      k = (vh * 0.98) / (Math.hypot(v[0], v[2]) || 1);
+    P.reb++;
+    P.v = [v[0] * k || 0, Math.max(1.9, vh * 0.2), v[2] * k || vh];
+    P.p[1] = 0.04;
+    P.tilt = 6 * DEG;
+    P.sp = Math.max(P.sp, 0.6);
+    P.mouil = 1;
+    onde(P.p[0], P.p[2], 0.6);
+    eclabousse(P.p, v, 0.35, 0);
+    try {
+      RCA.evenement("nenuphar", 0.7);
+    } catch (e) {}
+    accroches.rebond({ n: P.reb, x: P.p[0], z: P.p[2], force: 0.6, qualite: 1, surface: "nenuphar" });
+  }
   function couler(force) {
+    const fl = (P.pierre.effet || {}).flotte || 0;
+    if (fl && !P.flotte0 && P.s !== "coule") {
+      // pierre légère : elle reste un instant à la surface, puis coule
+      P.flotte0 = 1;
+      P.s = "flotte";
+      P.ft = T;
+      P.p[1] = 0.004;
+      P.v = [P.v[0] * 0.35, 0, P.v[2] * 0.35];
+      onde(P.p[0], P.p[2], 0.5);
+      eclabousse(P.p, P.v, 0.3, 0);
+      return;
+    }
     P.s = "coule";
     P.v = [P.v[0] * 0.15, -0.5, P.v[2] * 0.15];
     onde(P.p[0], P.p[2], 1.1);
@@ -429,19 +518,21 @@ const RC_NIVEAUX = [];
   function physique(dt) {
     const v = P.v,
       p = P.p;
+    const a = P.s === "vol" || P.s === "glisse" ? [p[0], p[1], p[2]] : null;
     if (P.s === "vol") {
       v[1] -= GR * dt;
       p[0] += v[0] * dt;
       p[1] += v[1] * dt;
       p[2] += v[2] * dt;
       P.phi += P.spin * dt;
+      if (accroches.heurte(p)) return heurt();
       if (p[1] <= 0.012 && v[1] < 0) impact();
       try {
         RCA.stabilite(P.sp);
       } catch (e) {}
     } else if (P.s === "glisse") {
       const vh = Math.hypot(v[0], v[2]),
-        nv = Math.max(0, vh - 9 * dt),
+        nv = Math.max(0, vh - 9 * (1 - 0.25 * ((P.pierre.effet || {}).lourd || 0)) * dt),
         k = vh ? nv / vh : 0;
       v[0] *= k;
       v[2] *= k;
@@ -450,7 +541,16 @@ const RC_NIVEAUX = [];
       P.phi += P.spin * dt * 0.5;
       P.gt = (P.gt || 0) + dt;
       if (P.gt > 0.1) (P.gt = 0), onde(p[0], p[2], 0.25);
+      if (accroches.heurte(p)) return heurt();
       if (nv < 0.7) couler(0.4);
+    } else if (P.s === "flotte") {
+      p[0] += v[0] * dt;
+      p[2] += v[2] * dt;
+      v[0] *= 1 - dt * 1.2;
+      v[2] *= 1 - dt * 1.2;
+      p[1] = 0.004 + 0.006 * Math.sin((T - P.ft) * 5);
+      P.phi += dt * 0.6;
+      if (T - P.ft > 1.7 * ((P.pierre.effet || {}).flotte || 0)) couler(0.25);
     } else if (P.s === "coule") {
       p[0] += v[0] * dt;
       p[2] += v[2] * dt;
@@ -459,7 +559,17 @@ const RC_NIVEAUX = [];
       v[2] *= 1 - dt * 3;
       if (p[1] < -0.2) finir();
     }
-    if ((P.s === "vol" || P.s === "glisse") && (Math.hypot(p[0], p[2]) > 160 || T - P.tl > 40)) couler(0.3);
+    if (a) accroches.deplace(a, p);
+    if ((P.s === "vol" || P.s === "glisse") && (Math.hypot(p[0], p[2]) > 160 || T - P.tl > 40 || Math.hypot(p[0], p[2]) > rivLoin(Math.atan2(p[0], p[2])) - 1.5))
+      couler(0.3);
+  }
+  // la pierre touche un rocher : elle retombe et coule à son pied
+  function heurt() {
+    P.heurt = 1;
+    P.v = [-P.v[0] * 0.08, 0, -P.v[2] * 0.08];
+    P.p[1] = Math.min(P.p[1], 0.05);
+    P.flotte0 = 1;
+    couler(0.5);
   }
   function finir() {
     P.s = "fini";
@@ -467,10 +577,10 @@ const RC_NIVEAUX = [];
     P.fin = [P.p[0], P.p[2]];
     etat.vol = !1;
     const d = Math.round(Math.hypot(P.p[0] - P.o[0], P.p[2] - P.o[1])),
-      res = { rebonds: P.reb, distance: d, pierre: P.pierre.t };
+      res = { rebonds: P.reb, distance: d, pierre: P.pierre.t, heurt: !!P.heurt };
     etat.dernier = res;
     const r = sauve.get("records"),
-      prem = (r.n || 0) <= 1,
+      prem = (r.n || 0) <= 1 || etat.mode !== "libre",
       nr = P.reb > (r.r || 0),
       nd = d > (r.d || 0) && P.reb > 0;
     nr && (r.r = P.reb);
@@ -511,8 +621,23 @@ const RC_NIVEAUX = [];
     const fige = calme();
     bateaux.forEach((b, i) => {
       fige || (b.az += b.v * dt * 0.2);
-      BAT.set([b.az, b.d, b.s, 1], i * 4);
+      BAT.set([b.az, b.d, b.s, a_("bateaux") ? 1 : 0], i * 4);
     });
+    // libellules : elles volettent au ras de l'eau, s'arrêtent, repartent d'un coup
+    if (a_("libellules") && !fige && n < MAXP - 4) {
+      while (LIB.length < 3) LIB.push({ p: [(Math.random() - 0.5) * 8, 0.6, 6 + Math.random() * 8], c: null, t: 0, v: [0, 0, 0] });
+      for (const l of LIB) {
+        l.t -= dt;
+        if (l.t <= 0 || !l.c) (l.c = [(Math.random() - 0.5) * 9, 0.25 + Math.random() * 0.9, rive(0) + 2 + Math.random() * 10]), (l.t = 1.5 + Math.random() * 3.5);
+        for (let i = 0; i < 3; i++) {
+          l.v[i] += ((l.c[i] - l.p[i]) * 3.2 - l.v[i] * 2.6) * dt;
+          l.p[i] += l.v[i] * dt;
+        }
+        const o = n * 5;
+        PB.set([l.p[0], l.p[1] + Math.sin(T * 9 + l.c[0]) * 0.01, l.p[2], 0.09, -0.9], o);
+        n++;
+      }
+    } else LIB.length = 0;
     if (!fige) {
       oisT -= dt;
       if (oisT < 0 && oiseaux.length < 3) {
@@ -564,14 +689,14 @@ const RC_NIVEAUX = [];
       calculerCiel();
     } else if (T - cielT > 20) calculerCiel();
     for (let k = 0; k < 4; k++) physique(dt / 4);
-    if (P.s === "fini" && T - P.tf > 1.4) (P.s = "main"), (P.pierre = nouvellePierre()), (P.ta = T), (P.mouil = 0);
+    if (P.s === "fini" && T - P.tf > 1.4) nouvelleMain();
     majCam(dt);
     accroches.image(dt);
     const n = animer(dt);
     // la pierre
     const pr = P.pierre,
-      enMain = P.s === "main" && RC_ECRANS[etat.mode].lancer;
-    let on = enMain || P.s === "vol" || P.s === "glisse" || (P.s === "coule" && P.p[1] > -0.15);
+      enMain = P.s === "main" && lanceOk();
+    let on = enMain || P.s === "vol" || P.s === "glisse" || P.s === "flotte" || (P.s === "coule" && P.p[1] > -0.15);
     if (enMain) {
       const g = P.g,
         mt = sat((T - P.ta) / 0.5),
@@ -595,16 +720,71 @@ const RC_NIVEAUX = [];
       t: T,
       cam,
       ciel: CIEL,
-      pierre: { on, pos: P.p, rot: ROT, roti: ROTI, rad: RAD, col: pr.col, mouil: P.mouil, graine: pr.graine },
+      pierre: { on, pos: P.p, rot: ROT, roti: ROTI, rad: RAD, col: pr.col, mouil: P.mouil, graine: pr.graine, asp: pr.asp },
       ondes: ONDES,
       bateaux: BAT,
       oiseaux: OIS,
       fen: CIEL.nuit > 0.3 || CIEL.e < 2 ? 1 : 0,
       parts: { buf: PB, n },
+      lieu: LIEU,
+      jeu: JEU,
     });
     if (P.s === "vol" || P.s === "glisse") hud(0);
     qualite(dt);
     RAF = requestAnimationFrame(image);
+  }
+  // nouvelle pierre en main (au hasard, ou celle que le mode choisit)
+  function nouvelleMain() {
+    const t = accroches.prochainePierre();
+    P.s = "main";
+    P.pierre = t ? fairePierre(t) : nouvellePierre();
+    P.ta = T;
+    P.mouil = 0;
+  }
+  // ---------- changement de lieu ----------
+  function majLieu() {
+    const sm = document.querySelector(".rcTi small");
+    sm && (sm.textContent = LIEU.id === 1 ? "Le lac de Zeni" : LIEU.nom);
+    LIB.length = 0;
+    oiseaux = [];
+    try {
+      RCA.ambiance(LIEU.id === 1 ? "lac" : LIEU.cle, etat.mode, { moment: CIEL.lieu, nuage: CIEL.nuage, meteo: LIEU.meteo });
+    } catch (e) {}
+  }
+  // passe au lieu id ; obj = shader avec les objets des niveaux ; fondu avec un petit trajet en barque
+  function changerLieu(id, o = {}) {
+    const L = RC_LIEUX.find((l) => l.id === id),
+      obj = o.obj ? 1 : 0;
+    if (!L || !L.pret || !R || !R.ok) return Promise.resolve(!1);
+    if (L === LIEU && obj === OBJ) return Promise.resolve(!0);
+    const faire = () => {
+      if (!R || !R.ok) return !1;
+      if (!R.lieu(L, obj)) return R.lieu(LIEU, OBJ), !1;
+      const autre = L !== LIEU;
+      LIEU = L;
+      OBJ = obj;
+      if (autre) majLieu();
+      return !0;
+    };
+    const f = $id("rcFondu");
+    if (L === LIEU || o.direct || !f) return Promise.resolve(faire());
+    FADE = 1;
+    f.innerHTML = `<div class="rcFoB"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="rcFoS" d="M2 31q30-3 58 0t58 0"/><g class="rcFoBa"><path d="M30 25h40l-6 7H37z"/><path d="M50 25V8M50 9l13 13H50" class="rcFoV"/></g></svg><b>${esc(L.nom)}</b></div>`;
+    f.classList.add("on");
+    return new Promise((res) =>
+      setTimeout(() => {
+        const ok = faire();
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() =>
+            setTimeout(() => {
+              f.classList.remove("on");
+              FADE = 0;
+              res(ok);
+            }, 350),
+          ),
+        );
+      }, 650),
+    );
   }
   // qualité adaptative : baisse la résolution si la fluidité chute, remonte quand tout va bien
   function qualite(dt) {
@@ -689,14 +869,14 @@ const RC_NIVEAUX = [];
     const p = $id("rcPan");
     if (p) {
       p.innerHTML = E.panneau ? E.panneau() : "";
-      p.classList.toggle("on", !!E.panneau);
+      p.classList.toggle("on", !!(E.panneau && p.innerHTML));
     }
     if (P.s === "main") P.g = null;
     E.lancer || ($id("rcHud") || { classList: { remove() {} } }).classList.remove("on");
     aide();
     try {
       RCA.evenement("mode", 0);
-      RCA.ambiance("lac", m, { moment: CIEL.lieu, nuage: CIEL.nuage });
+      RCA.ambiance(LIEU.id === 1 ? "lac" : LIEU.cle, m, { moment: CIEL.lieu, nuage: CIEL.nuage, meteo: LIEU.meteo });
     } catch (e) {}
     accroches.changerMode(m, a);
   }
@@ -718,6 +898,7 @@ const RC_NIVEAUX = [];
 <div class="rcPan" id="rcPan"></div>
 <div class="rcAide" id="rcAide">Glisse vers le lac pour lancer</div>
 <div class="rcErr" id="rcErr" hidden></div>
+<div class="rcFondu" id="rcFondu" aria-hidden="true"></div>
 </div>`;
   }
 
@@ -729,7 +910,7 @@ const RC_NIVEAUX = [];
         (a, info) => {
           if (!vivant()) return arreter();
           if (a === "toucher") {
-            if (P.s !== "main" || !RC_ECRANS[etat.mode].lancer || info.y < horizonY() - 40) return;
+            if (P.s !== "main" || !lanceOk() || info.y < horizonY() - 40) return;
             P.g = { x0: info.x, y0: info.y, x: info.x, y: info.y, pts: [{ x: info.x, y: info.y, t: performance.now() }] };
             return;
           }
@@ -789,6 +970,10 @@ const RC_NIVEAUX = [];
     nav && (nav.hidden = !0);
     etat.mode = "libre";
     etat.lancers = 0;
+    LIEU = RC_LIEUX[0];
+    OBJ = 0;
+    FADE = 0;
+    JEU.n = 0;
     rendre();
     document.body.classList.add("rcOn");
     CV = $id("rcCv");
@@ -866,6 +1051,22 @@ const RC_NIVEAUX = [];
     heure: (h) => ((HF = h == null ? null : +h), (HV = null), (passage = null), calculerCiel()),
     finEcran: () => (P.fin ? ecran([P.fin[0], 0, P.fin[1]]) : null),
     qualite: (q) => ((QF = q == null ? null : +q), (aRetailler = 1)),
+    cam,
+    matCam,
+    ecran,
+    toast: (h) => toast(h),
+    hud: (f) => hud(f),
+    lieu: changerLieu,
+    lieuActuel: () => LIEU,
+    rive: (x) => rive(x),
+    rivLoin: (az) => rivLoin(az),
+    jeu: JEU,
+    fairePierre,
+    nouvelleMain: () => nouvelleMain(),
+    pierre: () => P,
+    fondu: () => !!FADE,
+    temps: () => T,
+    onde: (x, z, a) => onde(x, z, a),
     perf: () => ({ fps: Math.round(1000 / perf.ms), q: QF != null ? QF : Q, px: CV ? [CV.width, CV.height] : null }),
   };
 })();
