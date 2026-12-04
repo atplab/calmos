@@ -250,6 +250,7 @@
     O = null,
     R = null,
     C = null,
+    H = null,
     T = 0,
     ent = 0,
     sel = null,
@@ -257,16 +258,35 @@
   const steps = () => S.list || ST.filter((s) => !s.m || s.m === (S.full ? "f" : "t"));
   const clear = () => {
     S && S.raf && cancelAnimationFrame(S.raf);
-    [O, R, C].forEach((e) => e && e.remove());
-    O = R = C = null;
+    [O, R, C, H].forEach((e) => e && e.remove());
+    O = R = C = H = null;
     clearInterval(tk);
     tk = 0;
   };
-  function end(done) {
-    const own = S && S.list;
+  function end(done, why) {
+    const own = S && S.list,
+      o = S && S.o;
     clear();
     S = null;
     if (done !== 0 && !own) set("done", 1);
+    try {
+      o && o.fin && o.fin(why || (done === 0 ? "abandon" : "ok"));
+    } catch (e) {}
+  }
+  /* éclat doux quand une étape d'un tutoriel de jeu est réussie */
+  function ok() {
+    if (!S || !S.o) return;
+    try {
+      const t = sel || qv(S.s.hole || S.s.sel);
+      const r = t ? t.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+      const f = document.createElement("div");
+      f.className = "tuok";
+      f.style.left = r.left + r.width / 2 + "px";
+      f.style.top = r.top + r.height / 2 + "px";
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 900);
+      typeof sfx === "function" && (sfx(784, 0.05), setTimeout(() => sfx(1046, 0.05), 90));
+    } catch (e) {}
   }
   function offer() {
     if (S) return;
@@ -291,7 +311,7 @@
     if (!S) return;
     S.i++;
     const L = steps();
-    if (S.i >= L.length) return end();
+    if (S.i >= L.length) return end(1, "ok");
     const s = L[S.i];
     if (s.skip && s.skip()) return next();
     enter(s);
@@ -328,7 +348,7 @@
         : s.play
           ? "bot2 cmp"
           : "mid";
-      C.innerHTML = `<div class="tuz">${GUY()}</div><div class="tub"><b class="tun">ZENI</b><p>${s.t}</p><div class="tur"><button class="tus" data-tu="skip">Passer la visite</button>${s.click || (s.until && !s.play) ? "" : `<button class="tup${s.play ? " alt" : ""}" data-tu="${s.play ? "hide" : "next"}">${s.btn || (s.end ? "Terminer" : s.play ? "Compris" : "Suivant")}</button>`}</div></div>`;
+      C.innerHTML = `<div class="tuz">${GUY()}</div><div class="tub">${s.nouveau ? '<b class="tunw">Nouveau !</b>' : ""}<b class="tun">${(S.o && S.o.nom) || "ZENI"}</b><p>${s.t}</p><div class="tur"><button class="tus" data-tu="skip">${(S.o && S.o.skip) || "Passer la visite"}</button>${s.click || (s.until && !s.play) ? "" : `<button class="tup${s.play ? " alt" : ""}" data-tu="${s.play ? "hide" : "next"}">${s.btn || (s.end ? "Terminer" : s.play ? "Compris" : "Suivant")}</button>`}</div></div>`;
       document.body.appendChild(C);
     }
     if (dim) {
@@ -342,6 +362,14 @@
         document.body.appendChild(R);
       }
     }
+    if (s.geste) {
+      H = document.createElement("div");
+      H.id = "tuh";
+      H.className = "g-" + s.geste;
+      H.innerHTML =
+        '<i></i><svg viewBox="0 0 48 56" aria-hidden="true"><path d="M20 54V36l-6-6c-2-2 0-5 3-4l4 3V8a3.2 3.2 0 0 1 6.4 0v14l9 2c3 .8 4.2 3 3.8 6l-2 13c-.8 6-4.6 11-10 11z" fill="rgba(255,255,255,.92)" stroke="rgba(40,30,90,.55)" stroke-width="2" stroke-linejoin="round"/></svg>';
+      document.body.appendChild(H);
+    }
     tk = setInterval(tick, 220);
     tick();
     cancelAnimationFrame(S.raf);
@@ -350,6 +378,11 @@
       if (s.sel && !(s.wait && Date.now() - S.t0 < s.wait)) {
         const t = qv(s.hole || s.sel);
         t && place(t.getBoundingClientRect());
+        if (H) {
+          const r = t && t.getBoundingClientRect();
+          H.style.display = r && r.width ? "" : "none";
+          r && ((H.style.left = r.left + r.width / 2 + "px"), (H.style.top = r.top + r.height / 2 + "px"));
+        }
       }
       S.raf = requestAnimationFrame(fr);
     };
@@ -401,11 +434,15 @@
   function tick() {
     if (!S || !S.s) return;
     const s = S.s;
+    try {
+      if (S.o && S.o.garde && !S.o.garde()) return end(0, "abandon");
+    } catch (e) {}
     if (s.wait && Date.now() - S.t0 < s.wait) return;
     if (s.until && s.until()) {
       if (!S.hold) {
         S.hold = 1;
-        return setTimeout(next, s.play ? 900 : 300);
+        ok();
+        return setTimeout(next, s.play ? 900 : S.o ? 650 : 300);
       }
       return;
     }
@@ -449,7 +486,7 @@
           return;
         }
         if (a === "skip") {
-          end();
+          end(1, "skip");
           return;
         }
         if (a === "next") return next();
@@ -464,15 +501,16 @@
         const t = qv(s.sel);
         if (t && t.contains(e.target)) {
           S.hold = 1;
+          ok();
           setTimeout(next, s.until ? 200 : 450);
         }
       }
     },
     !0,
   );
-  function run(list) {
+  function run(list, o) {
     clear();
-    S = { full: !0, i: -1, list };
+    S = { full: !0, i: -1, list, o };
     next();
   }
   window.TU = { start, offer, run, busy: () => !!S };

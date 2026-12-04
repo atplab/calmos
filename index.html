@@ -99294,7 +99294,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1525 · gs777${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1526 · gs778${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99303,7 +99303,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1525 · gs777 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1526 · gs778 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -149455,6 +149455,168 @@ body:has(#tuc) #ntt {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* ===== Tutoriels des jeux : main fantôme, badge « Nouveau ! », éclat de réussite ===== */
+#tuh {
+  position: fixed;
+  z-index: 9003;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+#tuh svg {
+  position: absolute;
+  left: -12px;
+  top: -4px;
+  width: 46px;
+  height: 54px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+  animation: tuhtap 1.6s ease-in-out infinite;
+}
+#tuh i {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  animation: tuhrip 1.6s ease-out infinite;
+}
+#tuh.g-maintenir i {
+  animation: tuhhold 2s ease-in-out infinite;
+}
+#tuh.g-maintenir svg {
+  animation: tuhpress 2s ease-in-out infinite;
+}
+#tuh[class*="g-glisser"] i,
+#tuh.g-balayer i {
+  display: none;
+}
+#tuh.g-glisser-d svg { animation: tuhgd 1.8s ease-in-out infinite; }
+#tuh.g-glisser-g svg { animation: tuhgg 1.8s ease-in-out infinite; }
+#tuh.g-glisser-h svg { animation: tuhgh 1.8s ease-in-out infinite; }
+#tuh.g-glisser-b svg { animation: tuhgb 1.8s ease-in-out infinite; }
+#tuh.g-balayer svg { animation: tuhbal 6s ease-in-out infinite; }
+@keyframes tuhtap {
+  0%, 100% { transform: translate(6px, 10px) scale(1); opacity: 0.9; }
+  35% { transform: translate(0, 0) scale(0.92); opacity: 1; }
+  50% { transform: translate(0, 0) scale(0.92); }
+}
+@keyframes tuhrip {
+  0%, 30% { transform: scale(0.4); opacity: 0; }
+  40% { opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes tuhpress {
+  0%, 100% { transform: translate(6px, 10px); }
+  20%, 80% { transform: translate(0, 0) scale(0.92); }
+}
+@keyframes tuhhold {
+  0%, 15% { transform: scale(0.4); opacity: 0; }
+  25% { opacity: 0.9; transform: scale(0.6); }
+  80% { opacity: 0.9; transform: scale(1.4); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+@keyframes tuhgd { 0% { transform: translateX(-60px); opacity: 0; } 15% { opacity: 1; } 75% { transform: translateX(50px); opacity: 1; } 100% { transform: translateX(50px); opacity: 0; } }
+@keyframes tuhgg { 0% { transform: translateX(50px); opacity: 0; } 15% { opacity: 1; } 75% { transform: translateX(-60px); opacity: 1; } 100% { transform: translateX(-60px); opacity: 0; } }
+@keyframes tuhgh { 0% { transform: translateY(50px); opacity: 0; } 15% { opacity: 1; } 75% { transform: translateY(-60px); opacity: 1; } 100% { transform: translateY(-60px); opacity: 0; } }
+@keyframes tuhgb { 0% { transform: translateY(-60px); opacity: 0; } 15% { opacity: 1; } 75% { transform: translateY(50px); opacity: 1; } 100% { transform: translateY(50px); opacity: 0; } }
+@keyframes tuhbal {
+  0% { transform: translate(-50px, 0); opacity: 0; }
+  4% { opacity: 1; }
+  18% { transform: translate(50px, 0); opacity: 1; }
+  22% { transform: translate(50px, 0); opacity: 0; }
+  25% { transform: translate(0, -50px); opacity: 0; }
+  29% { opacity: 1; }
+  43% { transform: translate(0, 50px); opacity: 1; }
+  47% { transform: translate(0, 50px); opacity: 0; }
+  50% { transform: translate(50px, 0); opacity: 0; }
+  54% { opacity: 1; }
+  68% { transform: translate(-50px, 0); opacity: 1; }
+  72% { transform: translate(-50px, 0); opacity: 0; }
+  75% { transform: translate(0, 50px); opacity: 0; }
+  79% { opacity: 1; }
+  93% { transform: translate(0, -50px); opacity: 1; }
+  97%, 100% { transform: translate(0, -50px); opacity: 0; }
+}
+#tuc .tunw {
+  display: inline-block;
+  margin: 0 0 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ffd86b;
+  color: #4a3200;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  animation: tunw 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes tunw {
+  from { transform: scale(0.3); opacity: 0; }
+}
+.tuok {
+  position: fixed;
+  z-index: 9004;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.tuok::before,
+.tuok::after {
+  content: "";
+  position: absolute;
+  left: -30px;
+  top: -30px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 236, 160, 0.95);
+  box-shadow: 0 0 18px rgba(255, 220, 120, 0.8);
+  animation: tuok 0.8s ease-out both;
+}
+.tuok::after {
+  content: "✨";
+  border: 0;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  animation: tuoks 0.8s ease-out both;
+}
+@keyframes tuok {
+  from { transform: scale(0.3); opacity: 1; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+@keyframes tuoks {
+  from { transform: scale(0.6); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: translateY(-26px) scale(1.1); opacity: 0; }
+}
+/* mode calme : gestes plus lents, pas de rebond */
+body.calm #tuh svg,
+body.calm #tuh i {
+  animation-duration: 2.6s;
+}
+body.calm #tuh.g-balayer svg {
+  animation-duration: 9s;
+}
+body.calm #tuc .tunw {
+  animation: tuin 0.4s ease both;
+}
+body.calm .tuok::before {
+  animation-duration: 1s;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #tuc .tunw,
+  .tuok::before {
+    animation: none;
+  }
+}
 </style>
 <script>(() => {
   const K = "tu:",
@@ -149708,6 +149870,7 @@ body:has(#tuc) #ntt {
     O = null,
     R = null,
     C = null,
+    H = null,
     T = 0,
     ent = 0,
     sel = null,
@@ -149715,16 +149878,35 @@ body:has(#tuc) #ntt {
   const steps = () => S.list || ST.filter((s) => !s.m || s.m === (S.full ? "f" : "t"));
   const clear = () => {
     S && S.raf && cancelAnimationFrame(S.raf);
-    [O, R, C].forEach((e) => e && e.remove());
-    O = R = C = null;
+    [O, R, C, H].forEach((e) => e && e.remove());
+    O = R = C = H = null;
     clearInterval(tk);
     tk = 0;
   };
-  function end(done) {
-    const own = S && S.list;
+  function end(done, why) {
+    const own = S && S.list,
+      o = S && S.o;
     clear();
     S = null;
     if (done !== 0 && !own) set("done", 1);
+    try {
+      o && o.fin && o.fin(why || (done === 0 ? "abandon" : "ok"));
+    } catch (e) {}
+  }
+  /* éclat doux quand une étape d'un tutoriel de jeu est réussie */
+  function ok() {
+    if (!S || !S.o) return;
+    try {
+      const t = sel || qv(S.s.hole || S.s.sel);
+      const r = t ? t.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+      const f = document.createElement("div");
+      f.className = "tuok";
+      f.style.left = r.left + r.width / 2 + "px";
+      f.style.top = r.top + r.height / 2 + "px";
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 900);
+      typeof sfx === "function" && (sfx(784, 0.05), setTimeout(() => sfx(1046, 0.05), 90));
+    } catch (e) {}
   }
   function offer() {
     if (S) return;
@@ -149749,7 +149931,7 @@ body:has(#tuc) #ntt {
     if (!S) return;
     S.i++;
     const L = steps();
-    if (S.i >= L.length) return end();
+    if (S.i >= L.length) return end(1, "ok");
     const s = L[S.i];
     if (s.skip && s.skip()) return next();
     enter(s);
@@ -149786,7 +149968,7 @@ body:has(#tuc) #ntt {
         : s.play
           ? "bot2 cmp"
           : "mid";
-      C.innerHTML = `<div class="tuz">${GUY()}</div><div class="tub"><b class="tun">ZENI</b><p>${s.t}</p><div class="tur"><button class="tus" data-tu="skip">Passer la visite</button>${s.click || (s.until && !s.play) ? "" : `<button class="tup${s.play ? " alt" : ""}" data-tu="${s.play ? "hide" : "next"}">${s.btn || (s.end ? "Terminer" : s.play ? "Compris" : "Suivant")}</button>`}</div></div>`;
+      C.innerHTML = `<div class="tuz">${GUY()}</div><div class="tub">${s.nouveau ? '<b class="tunw">Nouveau !</b>' : ""}<b class="tun">${(S.o && S.o.nom) || "ZENI"}</b><p>${s.t}</p><div class="tur"><button class="tus" data-tu="skip">${(S.o && S.o.skip) || "Passer la visite"}</button>${s.click || (s.until && !s.play) ? "" : `<button class="tup${s.play ? " alt" : ""}" data-tu="${s.play ? "hide" : "next"}">${s.btn || (s.end ? "Terminer" : s.play ? "Compris" : "Suivant")}</button>`}</div></div>`;
       document.body.appendChild(C);
     }
     if (dim) {
@@ -149800,6 +149982,14 @@ body:has(#tuc) #ntt {
         document.body.appendChild(R);
       }
     }
+    if (s.geste) {
+      H = document.createElement("div");
+      H.id = "tuh";
+      H.className = "g-" + s.geste;
+      H.innerHTML =
+        '<i></i><svg viewBox="0 0 48 56" aria-hidden="true"><path d="M20 54V36l-6-6c-2-2 0-5 3-4l4 3V8a3.2 3.2 0 0 1 6.4 0v14l9 2c3 .8 4.2 3 3.8 6l-2 13c-.8 6-4.6 11-10 11z" fill="rgba(255,255,255,.92)" stroke="rgba(40,30,90,.55)" stroke-width="2" stroke-linejoin="round"/></svg>';
+      document.body.appendChild(H);
+    }
     tk = setInterval(tick, 220);
     tick();
     cancelAnimationFrame(S.raf);
@@ -149808,6 +149998,11 @@ body:has(#tuc) #ntt {
       if (s.sel && !(s.wait && Date.now() - S.t0 < s.wait)) {
         const t = qv(s.hole || s.sel);
         t && place(t.getBoundingClientRect());
+        if (H) {
+          const r = t && t.getBoundingClientRect();
+          H.style.display = r && r.width ? "" : "none";
+          r && ((H.style.left = r.left + r.width / 2 + "px"), (H.style.top = r.top + r.height / 2 + "px"));
+        }
       }
       S.raf = requestAnimationFrame(fr);
     };
@@ -149859,11 +150054,15 @@ body:has(#tuc) #ntt {
   function tick() {
     if (!S || !S.s) return;
     const s = S.s;
+    try {
+      if (S.o && S.o.garde && !S.o.garde()) return end(0, "abandon");
+    } catch (e) {}
     if (s.wait && Date.now() - S.t0 < s.wait) return;
     if (s.until && s.until()) {
       if (!S.hold) {
         S.hold = 1;
-        return setTimeout(next, s.play ? 900 : 300);
+        ok();
+        return setTimeout(next, s.play ? 900 : S.o ? 650 : 300);
       }
       return;
     }
@@ -149907,7 +150106,7 @@ body:has(#tuc) #ntt {
           return;
         }
         if (a === "skip") {
-          end();
+          end(1, "skip");
           return;
         }
         if (a === "next") return next();
@@ -149922,15 +150121,16 @@ body:has(#tuc) #ntt {
         const t = qv(s.sel);
         if (t && t.contains(e.target)) {
           S.hold = 1;
+          ok();
           setTimeout(next, s.until ? 200 : 450);
         }
       }
     },
     !0,
   );
-  function run(list) {
+  function run(list, o) {
     clear();
-    S = { full: !0, i: -1, list };
+    S = { full: !0, i: -1, list, o };
     next();
   }
   window.TU = { start, offer, run, busy: () => !!S };
@@ -149989,6 +150189,143 @@ body:has(#tuc) #ntt {
       return r;
     };
   } catch (e) {}
+})();
+</script>
+<script>(() => {
+  /* ===== Tutoriels des jeux =====
+     Chaque jeu déclare son tutoriel dans games/<jeu>/tuto.js :
+       TJ.ajouter(id, { ecran: () => vrai quand l'écran de jeu est affiché, garde?: () => faux = abandon,
+                        etapes: [ { v?: version de la mécanique (1 par défaut), sel?, hole?, t, geste?,
+                                    until?, click?, pre?, skip?, btn?, end? } ] });
+     geste : "toucher" | "maintenir" | "glisser-g" | "glisser-d" | "glisser-h" | "glisser-b" | "balayer".
+     Première fois : toutes les étapes (premier niveau guidé). Nouvelle mécanique : ajouter des étapes
+     avec v plus grand ; le joueur qui a déjà vu le tutoriel ne voit que celles-là, avec un badge « Nouveau ! ».
+     Bouton « Passer le tutoriel » toujours là ; « Revoir le tutoriel » dans la fiche Règles du jeu. */
+  const T = {},
+    K = "tj:",
+    q = (s) => [...document.querySelectorAll(s)].find((e) => e.getClientRects().length) || null;
+  const vu = (id) => +st.get(K + id, 0) || 0;
+  const ver = (d) => Math.max(1, ...d.etapes.map((e) => e.v || 1));
+  let actif = null;
+  function lancer(id) {
+    const d = T[id];
+    if (!d || !window.TU || TU.busy()) return !1;
+    const s = vu(id),
+      v = ver(d);
+    let L = d.etapes.filter((e) => (e.v || 1) > s);
+    if (!L.length) return !1;
+    if (s > 0) L = L.map((e, i) => (i ? e : { ...e, nouveau: 1 }));
+    actif = id;
+    TU.run(L, {
+      skip: "Passer le tutoriel",
+      garde: () => {
+        try {
+          return d.garde ? d.garde() : d.ecran();
+        } catch (e) {
+          return !1;
+        }
+      },
+      fin: (why) => {
+        actif = null;
+        why !== "abandon" && st.set(K + id, v);
+      },
+    });
+    return !0;
+  }
+  const occupe = () => !!document.querySelector("#tuo,#tuc,.rlo,#apm,#sfr,.cmqp,#famlock");
+  setInterval(() => {
+    if (actif || occupe() || (window.TU && TU.busy())) return;
+    for (const id in T) {
+      if (vu(id) >= ver(T[id])) continue;
+      let ok = !1;
+      try {
+        ok = T[id].ecran();
+      } catch (e) {}
+      if (ok && lancer(id)) return;
+    }
+  }, 700);
+  window.TJ = {
+    ajouter: (id, d) => (T[id] = d),
+    lancer,
+    vu,
+    revoir: (id) => st.set(K + id, 0),
+    a: (id) => !!T[id],
+  };
+  /* « Revoir le tutoriel » dans la fiche des règles */
+  try {
+    const r0 = window.rulesOpen;
+    window.rulesOpen = function (id) {
+      const r = r0.apply(this, arguments);
+      try {
+        if (r && T[id]) {
+          const p = document.querySelector(".rlo .rlp");
+          const b = document.createElement("button");
+          b.className = "rlb tjr";
+          b.style.cssText = "margin:14px auto 0;display:flex";
+          b.textContent = "🎓 Revoir le tutoriel";
+          b.onclick = () => {
+            TJ.revoir(id);
+            let e = !1;
+            try {
+              e = T[id].ecran();
+            } catch (x) {}
+            b.textContent = e ? "C’est parti !" : "Il se lancera à ta prochaine partie.";
+            setTimeout(() => {
+              const x = document.querySelector(".rlo .rlx");
+              x && x.click();
+            }, e ? 300 : 1100);
+          };
+          p && p.appendChild(b);
+        }
+      } catch (e) {}
+      return r;
+    };
+  } catch (e) {}
+})();
+</script>
+<script>/* Tutoriel de 2048 (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const plateau = () =>
+    [...document.querySelectorAll("#g2b .g2x")].map((e) => e.style.translate + e.textContent).join("|");
+  const score = () => +((q("#g2s") || {}).textContent || 0);
+  let p0 = "",
+    s0 = 0;
+  TJ.ajouter("g2048", {
+    ecran: () => cur === "g2048" && !!q("#g2b") && !!q("#g2b .g2x") && !!(q("#g2ov") || {}).hidden,
+    garde: () => cur === "g2048" && !!q("#g2b"),
+    etapes: [
+      { sel: "#g2b", t: "Bienvenue dans <b>2048</b> ! Voici ton plateau." },
+      {
+        sel: "#g2b",
+        geste: "balayer",
+        pre: () => (p0 = plateau()),
+        until: () => plateau() !== p0,
+        t: "Glisse ton doigt : tous les flocons bougent ensemble.",
+      },
+      {
+        sel: "#g2b",
+        geste: "balayer",
+        pre: () => (s0 = score()),
+        until: () => score() > s0,
+        t: "Deux flocons <b>pareils</b> se touchent ? Ils <b>fusionnent</b> !",
+      },
+      {
+        sel: ".g2h .g2t",
+        skip: () => INFG === "g2048",
+        t: "Ton <b>objectif</b> : fais apparaître ce flocon.",
+      },
+      { sel: "#g2m", skip: () => !q("#g2m"), t: "Attention : tes <b>coups</b> sont comptés." },
+      { sel: ".g2u", geste: "toucher", t: "Une erreur ? Ce bouton <b>annule</b> ton dernier coup." },
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        geste: "toucher",
+        t: "Bloqué ? L’<b>ampoule</b> te montre le meilleur sens.",
+      },
+      { t: "Tu sais jouer ! Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
 })();
 </script>
 
