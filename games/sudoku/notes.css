@@ -220,3 +220,156 @@ body .pg-sudoku .sd {
 .np.sdnp :is(.sdte, .npw, .npx) {
   height: 42px;
 }
+/* Notes (petits chiffres temporaires) */
+.np.sdnp .npw {
+  grid-column: span 2;
+}
+.np.sdnp .npx {
+  grid-column: span 3;
+}
+.np.sdnp .sdnt {
+  grid-column: span 2;
+  position: relative;
+  font-size: 14px;
+}
+.np.sdnp .sdnt b {
+  position: absolute;
+  top: -7px;
+  right: -2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+  color: #fff;
+  font: 800 10px "Nunito Sans", sans-serif;
+}
+.np.sdnp .sdnt.on {
+  background: rgba(134, 197, 223, 0.35);
+  box-shadow: inset 0 0 0 2px #86c5df;
+}
+.np.sdnp .sdnt.on b {
+  background: #2f6d8f;
+}
+.sd-c .sdno {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 1px 2px;
+  box-sizing: border-box;
+}
+.sd-c .sdno i {
+  display: grid;
+  place-items: center;
+  font: 700 calc(var(--z) * 0.25) / 1 "Nunito Sans", sans-serif;
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.85);
+}
+body .sd.sdnb .sd-c .sdno i {
+  color: #5a6470;
+}
+body .sd.sdnb .sd-c.sel .sdno i {
+  color: #0b2a3a;
+}
+.sd-c.sel .sdno i {
+  color: #1c1c40;
+}
+/* Boutons d'outils de même hauteur ; voyant rond au lieu de ON/OFF */
+.np.sdnp :is(.sdte, .npw, .npx, .sdnt) {
+  height: 42px;
+}
+.np.sdnp .sdnt b {
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45);
+}
+.np.sdnp .sdnt.on b {
+  background: #86c5df;
+  box-shadow: 0 0 8px 2px rgba(134, 197, 223, 0.8);
+}
+/* Mode Normal : zone de jeu plus grande */
+#app:has(> .pg-sudoku .sd.sdnb) {
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+}
+#app > .glass.play.pg-sudoku:has(.sd.sdnb) {
+  padding-left: 5px !important;
+  padding-right: 5px !important;
+}
+body .pg-sudoku .sd.sdnb {
+  --z: min(calc((min(100vw, 600px) - 32px) / 9), calc((100dvh - 268px) / 9));
+}
+@media (max-width: 700px) {
+  body:has(.sd) .pg-sudoku .sd.sdnb {
+    --z: min(calc((min(100vw, 600px) - 32px) / 9), calc((100dvh - 268px) / 9));
+  }
+}
+/* Mode Normal : chiffres placés en bleu foncé */
+body .sd.sdnb .sd-c:not(.gv) {
+  color: #1d4ed8 !important;
+  font-weight: 700;
+}
+body .sd.sdnb .sd-c.sel:not(.gv) {
+  color: #0b2a6b !important;
+}
+body .sd.sdnb .sd-c.bad:not(.gv) {
+  color: #d12c22 !important;
+}
+/* Mode Images pendant la partie : cases très foncées, chiffres de base blancs, chiffres placés bleu pâle ; vraies couleurs seulement à la fin */
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c {
+  background: #0d1530 !important;
+  color: #addfff !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font-weight: 700;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.gv {
+  color: #fff !important;
+  font-weight: 800;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.rel {
+  background: #1c2a52 !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.same {
+  background: #2c4f86 !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.bad {
+  color: #ff8f86 !important;
+  background: #4a1a26 !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.sel {
+  background: #86c5df !important;
+  color: #0b2a3a !important;
+  transform: none !important;
+  box-shadow: 0 0 0 2px #fff !important;
+  position: relative;
+  z-index: 2;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.sel:not(.gv) {
+  color: #0b3c8a !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.sel.bad {
+  color: #a3160e !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c .sdno i {
+  color: #b9c6e4;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.sel .sdno i {
+  color: #0b2a3a;
+}
+/* Révélation finale de l'image : vraies couleurs seulement, sans chiffres ni surbrillance */
+body .sd.sdpxr .sd-c.pc.pc,
+body.xm .sd.sdpxr .sd-c.pc.pc {
+  background: var(--pc) !important;
+  color: transparent !important;
+  text-shadow: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}

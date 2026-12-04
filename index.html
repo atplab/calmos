@@ -41468,7 +41468,8 @@ const sdPxC = (e, t) => {
   return (0.299 * (s >> 16) + 0.587 * ((s >> 8) & 255) + 0.114 * (255 & s)) / 255 > 0.62 ? "pk" : "pl";
 };
 let SDRE = !1,
-  SDTI = 0;
+  SDTI = 0,
+  SDNT = !1;
 const sdT = (e) => "⏱ " + String((e / 60) | 0).padStart(2, "0") + ":" + String(e % 60).padStart(2, "0");
 function pSudoku(e) {
   clearInterval(SDTI);
@@ -41494,8 +41495,9 @@ function pSudoku(e) {
   let n = -1;
   const H = [];
   t.forEach((v, i) => v && !s[i] && (s[i] = v));
+  const N = e && e.m === SL && Array.isArray(e.n) && 81 === e.n.length ? e.n.slice() : Array(81).fill(0);
   let T = B && sdChr() ? (e && e.m === SL && e.t > 0 ? e.t : 60 * sdChr()) : 0;
-  snap = () => ({ v: s, m: SL, t: T });
+  snap = () => ({ v: s, m: SL, t: T, n: N });
   const o = (e) => 3 * ((e / 27) | 0) + (((e % 9) / 3) | 0),
     i = () => {
       const e = new Set(),
@@ -41529,11 +41531,11 @@ function pSudoku(e) {
               const i = (s / 9) | 0,
                 l = s % 9,
                 c = n >= 0 && s !== n && (i === ((n / 9) | 0) || l === n % 9 || o(s) === o(n));
-              return `<button style="${a && !B ? "--pc:" + sdPx(SL, s) : ""}" class="sd-c ${a && !B ? "pc " + sdPxC(SL, s) : ""} ${t[s] ? "gv" : ""} ${s === n ? "sel" : ""} ${c ? "rel" : ""} ${r && a === r && s !== n ? "same" : ""} ${e.has(s) ? "bad" : ""} ${l % 3 == 2 && l < 8 ? "rb" : ""} ${i % 3 == 2 && i < 8 ? "bb" : ""}" data-a="sdc" data-v="${s}" aria-label="Ligne ${i + 1}, colonne ${l + 1}${a ? ", " + a : ", vide"}">${a || ""}</button>`;
+              return `<button class="sd-c ${t[s] ? "gv" : ""} ${s === n ? "sel" : ""} ${c ? "rel" : ""} ${r && a === r && s !== n ? "same" : ""} ${e.has(s) ? "bad" : ""} ${l % 3 == 2 && l < 8 ? "rb" : ""} ${i % 3 == 2 && i < 8 ? "bb" : ""}" data-a="sdc" data-v="${s}" aria-label="Ligne ${i + 1}, colonne ${l + 1}${a ? ", " + a : N[s] ? ", notes " + [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => N[s] & (1 << d)).join(" ") : ", vide"}">${a || (N[s] ? `<span class="sdno">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<i>${N[s] & (1 << d) ? d : ""}</i>`).join("")}</span>` : "")}</button>`;
             })
             .join(
               "",
-            )}</div><div class="np sdnp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((e) => `<button class="sdd" data-a="sdn" data-v="${e}" ${a[e] >= 9 ? "disabled" : ""}>${e}</button>`).join("")}<button class="sdte" data-a="sde" aria-label="Effacer la case">⌫</button><button class="npw" data-a="sdu" ${H.length ? "" : "disabled"}>↶ Annuler</button><button class="npw npx" data-a="sdx">Tout effacer</button></div>`,
+            )}</div><div class="np sdnp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((e) => `<button class="sdd" data-a="sdn" data-v="${e}" ${a[e] >= 9 ? "disabled" : ""}>${e}</button>`).join("")}<button class="sdte" data-a="sde" aria-label="Effacer la case">⌫</button><button class="npw" data-a="sdu" ${H.length ? "" : "disabled"}>↶ Annuler</button><button class="sdnt${SDNT ? " on" : ""}" data-a="sdnt" aria-pressed="${SDNT}" aria-label="Notes ${SDNT ? "activées" : "désactivées"}">✎ Notes<b aria-hidden="true"></b></button><button class="npw npx" data-a="sdx">Tout effacer</button></div>`,
           1,
         ));
     },
@@ -41545,7 +41547,12 @@ function pSudoku(e) {
         }
         msg("Tu as fait apparaître " + sdPxN(SL) + " !");
         const e = document.querySelector(".sd");
-        (e && requestAnimationFrame(() => e.classList.add("sdpxr")), setTimeout(win, 2600));
+        (e &&
+          (e.querySelectorAll(".sd-c").forEach((c, i) => {
+            (c.style.setProperty("--pc", sdPx(SL, i)), c.classList.add("pc", sdPxC(SL, i)));
+          }),
+          requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add("sdpxr")))),
+          setTimeout(win, 2600));
       } else s.every((e) => e) && !i().size && msg("Presque… une case est à revoir.");
     };
   ((act.sdc = (e) => {
@@ -41553,17 +41560,33 @@ function pSudoku(e) {
   }),
     (act.sdn = (e) => {
       if (n < 0 || t[n]) return msg(n < 0 ? "Touche d’abord une case." : "Cette case est déjà donnée.");
-      (H.push([n, s[n]]), (s[n] = s[n] === +e ? 0 : +e), r(), l());
+      if (SDNT && !s[n]) {
+        H.push([n, 0, N.slice()]);
+        N[n] ^= 1 << +e;
+        return r();
+      }
+      H.push([n, s[n], N.slice()]);
+      s[n] = s[n] === +e ? 0 : +e;
+      if (s[n]) {
+        const b = 1 << s[n];
+        for (let k = 0; k < 81; k++)
+          ((k / 9) | 0) !== ((n / 9) | 0) && k % 9 !== n % 9 && o(k) !== o(n) || (N[k] &= ~b);
+      }
+      (r(), l());
+    }),
+    (act.sdnt = () => {
+      ((SDNT = !SDNT), r(), msg(SDNT ? "Notes activées : les chiffres s’écrivent en petit." : "Notes désactivées."));
     }),
     (act.sde = () => {
       if (n < 0) return msg("Touche d’abord une case.");
       if (t[n]) return msg("Cette case est donnée.");
-      s[n] && (H.push([n, s[n]]), (s[n] = 0));
+      s[n] ? (H.push([n, s[n], N.slice()]), (s[n] = 0)) : N[n] && (H.push([n, 0, N.slice()]), (N[n] = 0));
       r();
     }),
     (act.sdu = () => {
       const m = H.pop();
       if (!m) return msg("Rien à annuler.");
+      m[2] && m[2].forEach((v, i) => (N[i] = v));
       if (m[0] === "all") m[1].forEach((v, i) => (s[i] = v));
       else {
         s[m[0]] = m[1];
@@ -41572,15 +41595,16 @@ function pSudoku(e) {
       r();
     }),
     (act.sdx = () => {
-      if (!s.some((v, i) => v !== t[i])) return msg("Rien à effacer.");
-      H.push(["all", s.slice()]);
+      if (!s.some((v, i) => v !== t[i]) && !N.some((v) => v)) return msg("Rien à effacer.");
+      H.push(["all", s.slice(), N.slice()]);
       t.forEach((v, i) => (s[i] = v));
+      N.fill(0);
       r();
       msg("Tout effacé · « Annuler » pour revenir.");
     }),
     (act.hint = () => {
       let e = n >= 0 && !t[n] && s[n] !== a[n] ? n : s.findIndex((e, t) => e !== a[t]);
-      e < 0 || !spend(1) || (H.push([e, s[e]]), (s[e] = a[e]), (n = e), r(), l());
+      e < 0 || !spend(1) || (H.push([e, s[e], N.slice()]), (s[e] = a[e]), (n = e), r(), l());
     }),
     r(),
     T &&
@@ -44024,7 +44048,7 @@ function sdMotif(n, X) {
 function sdSeg() {
   const B = sdBW(),
     m = sdChr();
-  return `<div class="rcx-b sdseg"><div class="rcx-m"><div class="rcx-t"><small>Mode de jeu</small><span>${B ? "Grilles en noir et blanc, sans image · niveaux infinis" : "Chaque grille fait apparaître une image"}</span></div><div class="plseg"><button class="${B ? "" : "on"}" data-a="sdMode" data-v="">Images</button><button class="${B ? "on" : ""}" data-a="sdMode" data-v="nb">Noir et blanc</button></div></div>${B ? `<div class="rcx-m"><div class="rcx-t"><small>Chronomètre</small><span>${m ? m + " min pour finir chaque grille" : "Pas de limite de temps"}</span></div><div class="plseg"><button class="${m ? "" : "on"}" data-a="sdChr" data-v="0">Sans</button><button class="${m ? "on" : ""}" data-a="sdChr" data-v="on">Avec</button></div>${m ? `<div class="sdstp"><button data-a="sdChr" data-v="-" aria-label="Moins de temps"${m <= SDCH[0] ? " disabled" : ""}>−</button><b>${m} min</b><button data-a="sdChr" data-v="+" aria-label="Plus de temps"${m >= SDCH[SDCH.length - 1] ? " disabled" : ""}>+</button></div>` : ""}</div>` : ""}</div>`;
+  return `<div class="rcx-b sdseg"><div class="rcx-m"><div class="rcx-t"><small>Mode de jeu</small><span>${B ? "Grilles classiques, sans image · niveaux infinis" : "Chaque grille fait apparaître une image"}</span></div><div class="plseg"><button class="${B ? "" : "on"}" data-a="sdMode" data-v="">Images</button><button class="${B ? "on" : ""}" data-a="sdMode" data-v="nb">Normal</button></div></div>${B ? `<div class="rcx-m"><div class="rcx-t"><small>Chronomètre</small><span>${m ? m + " min pour finir chaque grille" : "Pas de limite de temps"}</span></div><div class="plseg"><button class="${m ? "" : "on"}" data-a="sdChr" data-v="0">Sans</button><button class="${m ? "on" : ""}" data-a="sdChr" data-v="on">Avec</button></div>${m ? `<div class="sdstp"><button data-a="sdChr" data-v="-" aria-label="Moins de temps"${m <= SDCH[0] ? " disabled" : ""}>−</button><b>${m} min</b><button data-a="sdChr" data-v="+" aria-label="Plus de temps"${m >= SDCH[SDCH.length - 1] ? " disabled" : ""}>+</button></div>` : ""}</div>` : ""}</div>`;
 }
 
 (() => {
@@ -99237,7 +99261,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1515 · gs767${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1522 · gs774${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99246,7 +99270,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1515 · gs767 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1522 · gs774 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -158871,6 +158895,159 @@ body .pg-sudoku .sd {
 .np.sdnp :is(.sdte, .npw, .npx) {
   height: 42px;
 }
+/* Notes (petits chiffres temporaires) */
+.np.sdnp .npw {
+  grid-column: span 2;
+}
+.np.sdnp .npx {
+  grid-column: span 3;
+}
+.np.sdnp .sdnt {
+  grid-column: span 2;
+  position: relative;
+  font-size: 14px;
+}
+.np.sdnp .sdnt b {
+  position: absolute;
+  top: -7px;
+  right: -2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+  color: #fff;
+  font: 800 10px "Nunito Sans", sans-serif;
+}
+.np.sdnp .sdnt.on {
+  background: rgba(134, 197, 223, 0.35);
+  box-shadow: inset 0 0 0 2px #86c5df;
+}
+.np.sdnp .sdnt.on b {
+  background: #2f6d8f;
+}
+.sd-c .sdno {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 1px 2px;
+  box-sizing: border-box;
+}
+.sd-c .sdno i {
+  display: grid;
+  place-items: center;
+  font: 700 calc(var(--z) * 0.25) / 1 "Nunito Sans", sans-serif;
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.85);
+}
+body .sd.sdnb .sd-c .sdno i {
+  color: #5a6470;
+}
+body .sd.sdnb .sd-c.sel .sdno i {
+  color: #0b2a3a;
+}
+.sd-c.sel .sdno i {
+  color: #1c1c40;
+}
+/* Boutons d'outils de même hauteur ; voyant rond au lieu de ON/OFF */
+.np.sdnp :is(.sdte, .npw, .npx, .sdnt) {
+  height: 42px;
+}
+.np.sdnp .sdnt b {
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45);
+}
+.np.sdnp .sdnt.on b {
+  background: #86c5df;
+  box-shadow: 0 0 8px 2px rgba(134, 197, 223, 0.8);
+}
+/* Mode Normal : zone de jeu plus grande */
+#app:has(> .pg-sudoku .sd.sdnb) {
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+}
+#app > .glass.play.pg-sudoku:has(.sd.sdnb) {
+  padding-left: 5px !important;
+  padding-right: 5px !important;
+}
+body .pg-sudoku .sd.sdnb {
+  --z: min(calc((min(100vw, 600px) - 32px) / 9), calc((100dvh - 268px) / 9));
+}
+@media (max-width: 700px) {
+  body:has(.sd) .pg-sudoku .sd.sdnb {
+    --z: min(calc((min(100vw, 600px) - 32px) / 9), calc((100dvh - 268px) / 9));
+  }
+}
+/* Mode Normal : chiffres placés en bleu foncé */
+body .sd.sdnb .sd-c:not(.gv) {
+  color: #1d4ed8 !important;
+  font-weight: 700;
+}
+body .sd.sdnb .sd-c.sel:not(.gv) {
+  color: #0b2a6b !important;
+}
+body .sd.sdnb .sd-c.bad:not(.gv) {
+  color: #d12c22 !important;
+}
+/* Mode Images pendant la partie : cases très foncées, chiffres de base blancs, chiffres placés bleu pâle ; vraies couleurs seulement à la fin */
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c {
+  background: #0d1530 !important;
+  color: #addfff !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font-weight: 700;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.gv {
+  color: #fff !important;
+  font-weight: 800;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.rel {
+  background: #1c2a52 !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.same {
+  background: #2c4f86 !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.bad {
+  color: #ff8f86 !important;
+  background: #4a1a26 !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.sel {
+  background: #86c5df !important;
+  color: #0b2a3a !important;
+  transform: none !important;
+  box-shadow: 0 0 0 2px #fff !important;
+  position: relative;
+  z-index: 2;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.sel:not(.gv) {
+  color: #0b3c8a !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.sel.bad {
+  color: #a3160e !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c .sdno i {
+  color: #b9c6e4;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.sel .sdno i {
+  color: #0b2a3a;
+}
+/* Révélation finale de l'image : vraies couleurs seulement, sans chiffres ni surbrillance */
+body .sd.sdpxr .sd-c.pc.pc,
+body.xm .sd.sdpxr .sd-c.pc.pc {
+  background: var(--pc) !important;
+  color: transparent !important;
+  text-shadow: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
 </style><script>addEventListener("keydown", (e) => {
   try {
     if (
@@ -161819,10 +161996,10 @@ body .wlf > .wlst::before {
   border-radius: inherit;
   pointer-events: none;
   -webkit-mask:
-    linear-gradient(90deg, #000 var(--tx0, 0px), transparent var(--tx0, 0px), transparent var(--tx1, 0px), #000 var(--tx1, 0px)) 0 0 / 100% 2px no-repeat,
+    linear-gradient(90deg, #000 calc(var(--tx0, 0px) + 1px), transparent calc(var(--tx0, 0px) + 1px), transparent calc(var(--tx1, 0px) + 1px), #000 calc(var(--tx1, 0px) + 1px)) 0 0 / 100% 2px no-repeat,
     linear-gradient(#000, #000) 0 2px / 100% calc(100% - 2px) no-repeat;
   mask:
-    linear-gradient(90deg, #000 var(--tx0, 0px), transparent var(--tx0, 0px), transparent var(--tx1, 0px), #000 var(--tx1, 0px)) 0 0 / 100% 2px no-repeat,
+    linear-gradient(90deg, #000 calc(var(--tx0, 0px) + 1px), transparent calc(var(--tx0, 0px) + 1px), transparent calc(var(--tx1, 0px) + 1px), #000 calc(var(--tx1, 0px) + 1px)) 0 0 / 100% 2px no-repeat,
     linear-gradient(#000, #000) 0 2px / 100% calc(100% - 2px) no-repeat;
 }
 /* Moins d'espace autour du logo */
@@ -161840,6 +162017,18 @@ body .wlst .wlart {
 body .wlf > .wlsel {
   margin-left: -2px !important;
   margin-right: -2px !important;
+}
+/* Même teinte exacte pour l'onglet et la carte : pas de flou d'arrière-plan (ses bords créaient une ligne) ni d'ombre qui remonte sous l'onglet */
+body .rfl > .rfsel button[aria-selected="true"],
+body .wlf > .wlsel button[aria-selected="true"],
+body .rfl > .rfst,
+body .wlf > .wlst {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body .rfl > .rfst,
+body .wlf > .wlst {
+  box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.35) !important;
 }
 </style><script>// Salons Jeux de mots / Jeux de réflexion : place l'ouverture du contour de la carte sous l'onglet choisi.
 (() => {

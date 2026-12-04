@@ -69,10 +69,10 @@ body .wlf > .wlst::before {
   border-radius: inherit;
   pointer-events: none;
   -webkit-mask:
-    linear-gradient(90deg, #000 var(--tx0, 0px), transparent var(--tx0, 0px), transparent var(--tx1, 0px), #000 var(--tx1, 0px)) 0 0 / 100% 2px no-repeat,
+    linear-gradient(90deg, #000 calc(var(--tx0, 0px) + 1px), transparent calc(var(--tx0, 0px) + 1px), transparent calc(var(--tx1, 0px) + 1px), #000 calc(var(--tx1, 0px) + 1px)) 0 0 / 100% 2px no-repeat,
     linear-gradient(#000, #000) 0 2px / 100% calc(100% - 2px) no-repeat;
   mask:
-    linear-gradient(90deg, #000 var(--tx0, 0px), transparent var(--tx0, 0px), transparent var(--tx1, 0px), #000 var(--tx1, 0px)) 0 0 / 100% 2px no-repeat,
+    linear-gradient(90deg, #000 calc(var(--tx0, 0px) + 1px), transparent calc(var(--tx0, 0px) + 1px), transparent calc(var(--tx1, 0px) + 1px), #000 calc(var(--tx1, 0px) + 1px)) 0 0 / 100% 2px no-repeat,
     linear-gradient(#000, #000) 0 2px / 100% calc(100% - 2px) no-repeat;
 }
 /* Moins d'espace autour du logo */
@@ -90,4 +90,16 @@ body .wlst .wlart {
 body .wlf > .wlsel {
   margin-left: -2px !important;
   margin-right: -2px !important;
+}
+/* Même teinte exacte pour l'onglet et la carte : pas de flou d'arrière-plan (ses bords créaient une ligne) ni d'ombre qui remonte sous l'onglet */
+body .rfl > .rfsel button[aria-selected="true"],
+body .wlf > .wlsel button[aria-selected="true"],
+body .rfl > .rfst,
+body .wlf > .wlst {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body .rfl > .rfst,
+body .wlf > .wlst {
+  box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.35) !important;
 }

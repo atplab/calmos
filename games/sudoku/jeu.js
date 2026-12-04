@@ -94,7 +94,8 @@ const sdPxC = (e, t) => {
   return (0.299 * (s >> 16) + 0.587 * ((s >> 8) & 255) + 0.114 * (255 & s)) / 255 > 0.62 ? "pk" : "pl";
 };
 let SDRE = !1,
-  SDTI = 0;
+  SDTI = 0,
+  SDNT = !1;
 const sdT = (e) => "⏱ " + String((e / 60) | 0).padStart(2, "0") + ":" + String(e % 60).padStart(2, "0");
 function pSudoku(e) {
   clearInterval(SDTI);
@@ -120,8 +121,9 @@ function pSudoku(e) {
   let n = -1;
   const H = [];
   t.forEach((v, i) => v && !s[i] && (s[i] = v));
+  const N = e && e.m === SL && Array.isArray(e.n) && 81 === e.n.length ? e.n.slice() : Array(81).fill(0);
   let T = B && sdChr() ? (e && e.m === SL && e.t > 0 ? e.t : 60 * sdChr()) : 0;
-  snap = () => ({ v: s, m: SL, t: T });
+  snap = () => ({ v: s, m: SL, t: T, n: N });
   const o = (e) => 3 * ((e / 27) | 0) + (((e % 9) / 3) | 0),
     i = () => {
       const e = new Set(),
@@ -155,11 +157,11 @@ function pSudoku(e) {
               const i = (s / 9) | 0,
                 l = s % 9,
                 c = n >= 0 && s !== n && (i === ((n / 9) | 0) || l === n % 9 || o(s) === o(n));
-              return `<button style="${a && !B ? "--pc:" + sdPx(SL, s) : ""}" class="sd-c ${a && !B ? "pc " + sdPxC(SL, s) : ""} ${t[s] ? "gv" : ""} ${s === n ? "sel" : ""} ${c ? "rel" : ""} ${r && a === r && s !== n ? "same" : ""} ${e.has(s) ? "bad" : ""} ${l % 3 == 2 && l < 8 ? "rb" : ""} ${i % 3 == 2 && i < 8 ? "bb" : ""}" data-a="sdc" data-v="${s}" aria-label="Ligne ${i + 1}, colonne ${l + 1}${a ? ", " + a : ", vide"}">${a || ""}</button>`;
+              return `<button class="sd-c ${t[s] ? "gv" : ""} ${s === n ? "sel" : ""} ${c ? "rel" : ""} ${r && a === r && s !== n ? "same" : ""} ${e.has(s) ? "bad" : ""} ${l % 3 == 2 && l < 8 ? "rb" : ""} ${i % 3 == 2 && i < 8 ? "bb" : ""}" data-a="sdc" data-v="${s}" aria-label="Ligne ${i + 1}, colonne ${l + 1}${a ? ", " + a : N[s] ? ", notes " + [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => N[s] & (1 << d)).join(" ") : ", vide"}">${a || (N[s] ? `<span class="sdno">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<i>${N[s] & (1 << d) ? d : ""}</i>`).join("")}</span>` : "")}</button>`;
             })
             .join(
               "",
-            )}</div><div class="np sdnp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((e) => `<button class="sdd" data-a="sdn" data-v="${e}" ${a[e] >= 9 ? "disabled" : ""}>${e}</button>`).join("")}<button class="sdte" data-a="sde" aria-label="Effacer la case">⌫</button><button class="npw" data-a="sdu" ${H.length ? "" : "disabled"}>↶ Annuler</button><button class="npw npx" data-a="sdx">Tout effacer</button></div>`,
+            )}</div><div class="np sdnp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((e) => `<button class="sdd" data-a="sdn" data-v="${e}" ${a[e] >= 9 ? "disabled" : ""}>${e}</button>`).join("")}<button class="sdte" data-a="sde" aria-label="Effacer la case">⌫</button><button class="npw" data-a="sdu" ${H.length ? "" : "disabled"}>↶ Annuler</button><button class="sdnt${SDNT ? " on" : ""}" data-a="sdnt" aria-pressed="${SDNT}" aria-label="Notes ${SDNT ? "activées" : "désactivées"}">✎ Notes<b aria-hidden="true"></b></button><button class="npw npx" data-a="sdx">Tout effacer</button></div>`,
           1,
         ));
     },
@@ -171,7 +173,12 @@ function pSudoku(e) {
         }
         msg("Tu as fait apparaître " + sdPxN(SL) + " !");
         const e = document.querySelector(".sd");
-        (e && requestAnimationFrame(() => e.classList.add("sdpxr")), setTimeout(win, 2600));
+        (e &&
+          (e.querySelectorAll(".sd-c").forEach((c, i) => {
+            (c.style.setProperty("--pc", sdPx(SL, i)), c.classList.add("pc", sdPxC(SL, i)));
+          }),
+          requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add("sdpxr")))),
+          setTimeout(win, 2600));
       } else s.every((e) => e) && !i().size && msg("Presque… une case est à revoir.");
     };
   ((act.sdc = (e) => {
@@ -179,17 +186,33 @@ function pSudoku(e) {
   }),
     (act.sdn = (e) => {
       if (n < 0 || t[n]) return msg(n < 0 ? "Touche d’abord une case." : "Cette case est déjà donnée.");
-      (H.push([n, s[n]]), (s[n] = s[n] === +e ? 0 : +e), r(), l());
+      if (SDNT && !s[n]) {
+        H.push([n, 0, N.slice()]);
+        N[n] ^= 1 << +e;
+        return r();
+      }
+      H.push([n, s[n], N.slice()]);
+      s[n] = s[n] === +e ? 0 : +e;
+      if (s[n]) {
+        const b = 1 << s[n];
+        for (let k = 0; k < 81; k++)
+          ((k / 9) | 0) !== ((n / 9) | 0) && k % 9 !== n % 9 && o(k) !== o(n) || (N[k] &= ~b);
+      }
+      (r(), l());
+    }),
+    (act.sdnt = () => {
+      ((SDNT = !SDNT), r(), msg(SDNT ? "Notes activées : les chiffres s’écrivent en petit." : "Notes désactivées."));
     }),
     (act.sde = () => {
       if (n < 0) return msg("Touche d’abord une case.");
       if (t[n]) return msg("Cette case est donnée.");
-      s[n] && (H.push([n, s[n]]), (s[n] = 0));
+      s[n] ? (H.push([n, s[n], N.slice()]), (s[n] = 0)) : N[n] && (H.push([n, 0, N.slice()]), (N[n] = 0));
       r();
     }),
     (act.sdu = () => {
       const m = H.pop();
       if (!m) return msg("Rien à annuler.");
+      m[2] && m[2].forEach((v, i) => (N[i] = v));
       if (m[0] === "all") m[1].forEach((v, i) => (s[i] = v));
       else {
         s[m[0]] = m[1];
@@ -198,15 +221,16 @@ function pSudoku(e) {
       r();
     }),
     (act.sdx = () => {
-      if (!s.some((v, i) => v !== t[i])) return msg("Rien à effacer.");
-      H.push(["all", s.slice()]);
+      if (!s.some((v, i) => v !== t[i]) && !N.some((v) => v)) return msg("Rien à effacer.");
+      H.push(["all", s.slice(), N.slice()]);
       t.forEach((v, i) => (s[i] = v));
+      N.fill(0);
       r();
       msg("Tout effacé · « Annuler » pour revenir.");
     }),
     (act.hint = () => {
       let e = n >= 0 && !t[n] && s[n] !== a[n] ? n : s.findIndex((e, t) => e !== a[t]);
-      e < 0 || !spend(1) || (H.push([e, s[e]]), (s[e] = a[e]), (n = e), r(), l());
+      e < 0 || !spend(1) || (H.push([e, s[e], N.slice()]), (s[e] = a[e]), (n = e), r(), l());
     }),
     r(),
     T &&
