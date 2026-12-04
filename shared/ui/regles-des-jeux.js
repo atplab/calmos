@@ -370,13 +370,13 @@
       t: "Commence par les grands chiffres : ils remplissent presque toute la ligne.",
     },
     g2048: {
-      g: "Faire naître le flocon objectif du niveau.",
+      g: "Former le bloc objectif du niveau.",
       s: [
-        ["swipe", "Fais glisser", "Tous les flocons partent ensemble dans la direction choisie."],
-        ["merge", "Assemble", "Deux flocons pareils se rejoignent et doublent."],
+        ["swipe", "Fais glisser", "Tous les blocs partent ensemble dans la direction choisie."],
+        ["merge", "Assemble", "Deux blocs pareils se rejoignent et doublent."],
         ["target", "Objectif", "Atteins la valeur demandée avant que la grille se remplisse."],
       ],
-      t: "Garde ton plus gros flocon dans un coin.",
+      t: "Garde ton plus gros bloc dans un coin.",
     },
     tetris: {
       g: "Faire le nombre de lignes demandé.",

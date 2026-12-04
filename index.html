@@ -73752,7 +73752,7 @@ function p2048(e) {
     (snap = () => ({ g: x(), sc: u, pv: h, mu: c })),
     t && (snap = null),
     frame(
-      `<div class="g2h"><div class="g2t"><small>${t ? "Mode" : "Objectif"}</small>${t ? "<b>Infini</b>" : l ? `<b>${l} pts</b>` : `<b class="g2o" style="--tb:${G2C[s][0]};--tf:${G2C[s][1]}">${i > 1 ? i + " × " : ""}${s}</b>`}</div><div class="g2t"><small>Score</small><b id="g2s">${u}</b></div>${r ? `<div class="g2t"><small>Coups</small><b id="g2m">${r - c}</b></div>` : ""}</div>\n  <div class="g2b" id="g2b" style="--n:${a}">${[...Array(a * a).keys()].map((e) => (o.has(e) ? '<i class="rk"></i>' : "<i></i>")).join("")}<div class="g2ar" id="g2ar"></div><div class="g2ov" id="g2ov" hidden></div></div><p class="g2k">${n.rk ? "Les glaçons ne bougent pas : les flocons s’arrêtent contre eux." : n.st ? "Tempête : deux flocons tombent à chaque glissement." : n.g4 ? "Neige épaisse : les nouveaux flocons valent 4." : r ? "Atteins l’objectif avant la fin des coups." : i > 1 ? "Fais naître " + i + " flocons " + s + " en même temps." : l ? "Atteins " + l + " points de score." : "Glisse dans une direction : tous les flocons partent ensemble."}</p>`,
+      `<div class="g2h"><div class="g2t"><small>${t ? "Mode" : "Objectif"}</small>${t ? "<b>Infini</b>" : l ? `<b>${l} pts</b>` : `<b class="g2o" style="--tb:${G2C[s][0]};--tf:${G2C[s][1]}">${i > 1 ? i + " × " : ""}${s}</b>`}</div><div class="g2t"><small>Score</small><b id="g2s">${u}</b></div>${r ? `<div class="g2t"><small>Coups</small><b id="g2m">${r - c}</b></div>` : ""}</div>\n  <div class="g2b" id="g2b" style="--n:${a}">${[...Array(a * a).keys()].map((e) => (o.has(e) ? '<i class="rk"></i>' : "<i></i>")).join("")}<div class="g2ar" id="g2ar"></div><div class="g2ov" id="g2ov" hidden></div></div><p class="g2k">${n.rk ? "Les glaçons ne bougent pas : les blocs s’arrêtent contre eux." : n.st ? "Tempête : deux blocs apparaissent à chaque glissement." : n.g4 ? "Neige épaisse : les nouveaux blocs valent 4." : r ? "Atteins l’objectif avant la fin des coups." : i > 1 ? "Forme " + i + " blocs " + s + " en même temps." : l ? "Atteins " + l + " points de score." : "Glisse dans une direction : tous les blocs partent ensemble."}</p>`,
       1,
     ));
   const M = $("#g2b");
@@ -73909,8 +73909,8 @@ function p2048(e) {
                 l
                   ? "Score atteint ✦"
                   : i > 1
-                    ? i + " flocons " + s + " brillent ✦"
-                    : "Le flocon " + s + " est né ✦",
+                    ? i + " blocs " + s + " brillent ✦"
+                    : "Le bloc " + s + " est formé ✦",
               ),
               void setTimeout(win, 1400)
             );
@@ -73931,7 +73931,7 @@ function p2048(e) {
           void requestAnimationFrame(() => a.classList.add("on"))
         );
       }
-      ((a.innerHTML = `<div><b>${e ? "Plus de coups…" : "Plus de place…"}</b><p>${e ? "Les " + r + " coups sont joués." : "Aucun flocon ne peut encore bouger."}</p><button class="btn alt" data-a="g2r">Recommencer</button></div>`),
+      ((a.innerHTML = `<div><b>${e ? "Plus de coups…" : "Plus de place…"}</b><p>${e ? "Les " + r + " coups sont joués." : "Aucun bloc ne peut encore bouger."}</p><button class="btn alt" data-a="g2r">Recommencer</button></div>`),
         requestAnimationFrame(() => a.classList.add("on")));
     },
     P = (e, t, s) => {
@@ -99306,7 +99306,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1529 · gs781${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1530 · gs782${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99315,7 +99315,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1529 · gs781 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1530 · gs782 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -128116,13 +128116,13 @@ body[data-rfbg] #tint {
       t: "Commence par les grands chiffres : ils remplissent presque toute la ligne.",
     },
     g2048: {
-      g: "Faire naître le flocon objectif du niveau.",
+      g: "Former le bloc objectif du niveau.",
       s: [
-        ["swipe", "Fais glisser", "Tous les flocons partent ensemble dans la direction choisie."],
-        ["merge", "Assemble", "Deux flocons pareils se rejoignent et doublent."],
+        ["swipe", "Fais glisser", "Tous les blocs partent ensemble dans la direction choisie."],
+        ["merge", "Assemble", "Deux blocs pareils se rejoignent et doublent."],
         ["target", "Objectif", "Atteins la valeur demandée avant que la grille se remplisse."],
       ],
-      t: "Garde ton plus gros flocon dans un coin.",
+      t: "Garde ton plus gros bloc dans un coin.",
     },
     tetris: {
       g: "Faire le nombre de lignes demandé.",
@@ -150380,19 +150380,19 @@ body.calm #tuc.blk .tup.tunu {
         geste: () => sens(!1),
         pre: () => (p0 = plateau()),
         until: () => plateau() !== p0,
-        t: "Glisse ton doigt comme la main : tous les flocons bougent.",
+        t: "Glisse ton doigt comme la main : tous les blocs bougent.",
       },
       {
         sel: "#g2b",
         geste: () => sens(!0),
         pre: () => (s0 = score()),
         until: () => score() > s0,
-        t: "Glisse vers deux flocons <b>pareils</b> : ils <b>fusionnent</b> !",
+        t: "Glisse vers deux blocs <b>pareils</b> : ils <b>fusionnent</b> !",
       },
       {
         sel: ".g2h .g2t",
         skip: () => INFG === "g2048",
-        t: "Ton <b>objectif</b> : fais apparaître ce flocon.",
+        t: "Ton <b>objectif</b> : fais apparaître ce bloc.",
       },
       { sel: "#g2m", skip: () => !q("#g2m"), t: "Attention : tes <b>coups</b> sont comptés." },
       {

@@ -155,7 +155,7 @@ function p2048(e) {
     (snap = () => ({ g: x(), sc: u, pv: h, mu: c })),
     t && (snap = null),
     frame(
-      `<div class="g2h"><div class="g2t"><small>${t ? "Mode" : "Objectif"}</small>${t ? "<b>Infini</b>" : l ? `<b>${l} pts</b>` : `<b class="g2o" style="--tb:${G2C[s][0]};--tf:${G2C[s][1]}">${i > 1 ? i + " × " : ""}${s}</b>`}</div><div class="g2t"><small>Score</small><b id="g2s">${u}</b></div>${r ? `<div class="g2t"><small>Coups</small><b id="g2m">${r - c}</b></div>` : ""}</div>\n  <div class="g2b" id="g2b" style="--n:${a}">${[...Array(a * a).keys()].map((e) => (o.has(e) ? '<i class="rk"></i>' : "<i></i>")).join("")}<div class="g2ar" id="g2ar"></div><div class="g2ov" id="g2ov" hidden></div></div><p class="g2k">${n.rk ? "Les glaçons ne bougent pas : les flocons s’arrêtent contre eux." : n.st ? "Tempête : deux flocons tombent à chaque glissement." : n.g4 ? "Neige épaisse : les nouveaux flocons valent 4." : r ? "Atteins l’objectif avant la fin des coups." : i > 1 ? "Fais naître " + i + " flocons " + s + " en même temps." : l ? "Atteins " + l + " points de score." : "Glisse dans une direction : tous les flocons partent ensemble."}</p>`,
+      `<div class="g2h"><div class="g2t"><small>${t ? "Mode" : "Objectif"}</small>${t ? "<b>Infini</b>" : l ? `<b>${l} pts</b>` : `<b class="g2o" style="--tb:${G2C[s][0]};--tf:${G2C[s][1]}">${i > 1 ? i + " × " : ""}${s}</b>`}</div><div class="g2t"><small>Score</small><b id="g2s">${u}</b></div>${r ? `<div class="g2t"><small>Coups</small><b id="g2m">${r - c}</b></div>` : ""}</div>\n  <div class="g2b" id="g2b" style="--n:${a}">${[...Array(a * a).keys()].map((e) => (o.has(e) ? '<i class="rk"></i>' : "<i></i>")).join("")}<div class="g2ar" id="g2ar"></div><div class="g2ov" id="g2ov" hidden></div></div><p class="g2k">${n.rk ? "Les glaçons ne bougent pas : les blocs s’arrêtent contre eux." : n.st ? "Tempête : deux blocs apparaissent à chaque glissement." : n.g4 ? "Neige épaisse : les nouveaux blocs valent 4." : r ? "Atteins l’objectif avant la fin des coups." : i > 1 ? "Forme " + i + " blocs " + s + " en même temps." : l ? "Atteins " + l + " points de score." : "Glisse dans une direction : tous les blocs partent ensemble."}</p>`,
       1,
     ));
   const M = $("#g2b");
@@ -312,8 +312,8 @@ function p2048(e) {
                 l
                   ? "Score atteint ✦"
                   : i > 1
-                    ? i + " flocons " + s + " brillent ✦"
-                    : "Le flocon " + s + " est né ✦",
+                    ? i + " blocs " + s + " brillent ✦"
+                    : "Le bloc " + s + " est formé ✦",
               ),
               void setTimeout(win, 1400)
             );
@@ -334,7 +334,7 @@ function p2048(e) {
           void requestAnimationFrame(() => a.classList.add("on"))
         );
       }
-      ((a.innerHTML = `<div><b>${e ? "Plus de coups…" : "Plus de place…"}</b><p>${e ? "Les " + r + " coups sont joués." : "Aucun flocon ne peut encore bouger."}</p><button class="btn alt" data-a="g2r">Recommencer</button></div>`),
+      ((a.innerHTML = `<div><b>${e ? "Plus de coups…" : "Plus de place…"}</b><p>${e ? "Les " + r + " coups sont joués." : "Aucun bloc ne peut encore bouger."}</p><button class="btn alt" data-a="g2r">Recommencer</button></div>`),
         requestAnimationFrame(() => a.classList.add("on")));
     },
     P = (e, t, s) => {

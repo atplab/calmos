@@ -24,19 +24,19 @@
         geste: () => sens(!1),
         pre: () => (p0 = plateau()),
         until: () => plateau() !== p0,
-        t: "Glisse ton doigt comme la main : tous les flocons bougent.",
+        t: "Glisse ton doigt comme la main : tous les blocs bougent.",
       },
       {
         sel: "#g2b",
         geste: () => sens(!0),
         pre: () => (s0 = score()),
         until: () => score() > s0,
-        t: "Glisse vers deux flocons <b>pareils</b> : ils <b>fusionnent</b> !",
+        t: "Glisse vers deux blocs <b>pareils</b> : ils <b>fusionnent</b> !",
       },
       {
         sel: ".g2h .g2t",
         skip: () => INFG === "g2048",
-        t: "Ton <b>objectif</b> : fais apparaître ce flocon.",
+        t: "Ton <b>objectif</b> : fais apparaître ce bloc.",
       },
       { sel: "#g2m", skip: () => !q("#g2m"), t: "Attention : tes <b>coups</b> sont comptés." },
       {
