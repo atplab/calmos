@@ -577,26 +577,42 @@ function pPlan(e) {
   const z = $("#plcv"),
     V = z.getContext("2d"),
     j = $("#pntw"),
+    // Hauteur réellement visible : viewport visuel moins la barre de navigation (bord à bord Android).
+    SBI = () => {
+      const e = document.createElement("div");
+      e.style.cssText =
+        "position:fixed;left:0;bottom:0;width:1px;visibility:hidden;pointer-events:none;height:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))";
+      document.body.appendChild(e);
+      const t = e.getBoundingClientRect().height || 0;
+      return (e.remove(), t);
+    },
+    VH = () => {
+      const e = window.visualViewport ? visualViewport.height : innerHeight;
+      return Math.min(innerHeight, e || innerHeight) - SBI();
+    },
     Z = (x = 0) => {
       scrollTo(0, 0);
-      const e = Math.min(j.parentElement.clientWidth || 340, 560) - 8,
-        t = Math.max(220, innerHeight - Math.round(j.getBoundingClientRect().top) - 8 - x);
+      const H = VH(),
+        od = DD,
+        e = Math.min(j.parentElement.clientWidth || 340, 560) - 8,
+        t = Math.max(220, H - Math.round(j.getBoundingClientRect().top) - 8 - x);
       U = Math.min(e / m, t / b);
       if (a || s) DD = 0;
       else {
         DD = Math.max(0, Math.min(150, Math.floor(t / (e / m) - b)));
         U = Math.min(e / m, t / (b + DD));
       }
+      // Le fond du bocal bouge : on déplace les fruits avec lui pour qu'ils restent posés.
+      if (DD !== od) for (const f of v) null == f.ay && (f.y += DD - od);
       const hh = b + DD;
       ((z.width = Math.round(m * U * q)),
         (z.height = Math.round(hh * U * q)),
         (z.style.width = m * U + "px"),
         (z.style.height = hh * U + "px"),
         (D = {}));
-      if (!x) {
-        const o = Math.ceil(j.getBoundingClientRect().bottom - innerHeight + 6);
-        o > 0 && Z(o);
-      }
+      // Toujours tout le plateau à l'écran : on réduit tant que le bas dépasse.
+      const o = Math.ceil(j.getBoundingClientRect().bottom - H + 6);
+      o > 0 && x < 900 && t > 220 && Z(x + o);
     },
     PY = (q) => (null != q.ay ? q.ay : s ? 32 + q.o : 528 + DD - q.o),
     ORW = (ph) => {
@@ -1874,6 +1890,22 @@ function pPlan(e) {
   const de = () => {
     z.isConnected ? Z() : removeEventListener("resize", de);
   };
+  // Le texte du niveau (#m) et l'objectif (#plg) arrivent après le premier calcul : on recalcule
+  // dès que la zone au-dessus du plateau change de taille, puis une fois les polices chargées.
+  let zr = 0;
+  const zq = () => {
+    zr ||
+      (zr = requestAnimationFrame(() => {
+        ((zr = 0), z.isConnected && Z());
+      }));
+  };
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => (z.isConnected ? zq() : ro.disconnect()));
+    [$("#m"), $(".bkh"), j.parentElement].forEach((e) => e && ro.observe(e));
+  }
+  (document.fonts && document.fonts.ready.then(zq),
+    window.visualViewport && visualViewport.addEventListener("resize", zq),
+    setTimeout(zq, 400));
   (addEventListener("resize", de),
     (window.__PLDBG = {
       OR: a,
@@ -1886,5 +1918,6 @@ function pPlan(e) {
     }),
     Z(),
     ee(),
+    Z(),
     requestAnimationFrame(se));
 }
