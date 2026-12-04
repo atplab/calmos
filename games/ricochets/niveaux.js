@@ -1,11 +1,15 @@
-/* Ricochets : mode Niveaux. 100 niveaux = 10 lieux × 10 (RC_LIEUX, lieux.js) ; les lieux 1 à 3 sont construits.
+/* Ricochets : mode Niveaux. 100 niveaux = 10 lieux × 10 (RC_LIEUX, lieux.js) ; les lieux 1 à 6 sont construits.
  *
  * RC_NIVEAUX[i] = { id (1..100), lieu, n (1..10 dans le lieu), nom, pierres (lancers disponibles),
  *   obj: { rebonds?, distance? (dans un même lancer), portes? (toutes les paires de bouées), cibles? (toutes, dans
- *          l'ordre), nenuphars? (nombre de nénuphars différents touchés) } ; portes, cibles et nénuphars s'additionnent
- *          d'un lancer à l'autre,
- *   objets: [[type, x, z, rayon, angle]] avec type "b" bouée (par paires : une porte), "c" cible flottante (dans
+ *          l'ordre), nenuphars? (nombre de nénuphars différents touchés), vagues? (vaguelettes différentes qui ont
+ *          soulevé la pierre), feuilles? (grandes feuilles différentes touchées) } ; portes, cibles, nénuphars, vagues et
+ *          feuilles s'additionnent d'un lancer à l'autre,
+ *   objets: [[type, x, z, rayon, angle, force]] avec type "b" bouée (par paires : une porte), "c" cible flottante (dans
  *          l'ordre de la liste), "n" nénuphar (relance la pierre), "r" rocher qui affleure (arrête la pierre),
+ *          "v" vaguelettes (crique : rayon = demi-longueur de la crête, angle = sens de la crête ; soulèvent la pierre),
+ *          "k" courant (fjord : rayon = demi-largeur de la bande, angle = sens du courant, force en m/s ; dévie la
+ *          pierre à chaque contact), "f" grande feuille (automne : relance la pierre, moins fort qu'un nénuphar),
  *   etoiles: { l: [lancers max pour 2★, pour 3★], r?: [ou rebonds dans un lancer pour 2★, pour 3★] },
  *   pierre?: pierre du lieu (RC_PIERRES) gagnée à la première réussite }
  * Pour ajouter un lieu : le décrire dans RC_LIEUX (pret: 1), écrire sa variante de décor dans rendu.js, puis ses
@@ -13,6 +17,7 @@
  * Écrans : carte des lieux → chemin des 10 niveaux → jeu → fin (réussite avec étoiles, ou « encore une fois »).
  * Sauvegarde : rc:niv = { id: étoiles }, rc:inv = { type: 1 }, rc:jrn = [{ t, n, l, niv, d }], rc:reg.pierre.
  * Récompense : 6 bulles (et 6 fragments de nacre) par niveau, à la première réussite seulement.
+ * Mode illimité de l'application (UNL()) : tous les lieux construits et tous les niveaux sont ouverts.
  * Caméra : pendant le vol, elle suit la pierre (derrière, un peu au-dessus, toujours de face), puis revient.
  * window.RCNIV : état et repères à l'écran pour le tutoriel (tuto.js).
  */
@@ -21,7 +26,10 @@
   const b = (x, z) => ["b", x, z, 0.24, 0],
     c = (x, z, r) => ["c", x, z, r || 1.5, 0],
     n = (x, z, r, a) => ["n", x, z, r || 0.8, a == null ? (x * 7.3 + z * 3.1) % 6.28 : a],
-    r = (x, z, s, a) => ["r", x, z, s || 1, a == null ? (x * 2.7 + z) % 3.14 : a];
+    r = (x, z, s, a) => ["r", x, z, s || 1, a == null ? (x * 2.7 + z) % 3.14 : a],
+    v = (x, z, l, a) => ["v", x, z, l || 2.5, a || 0],
+    k = (x, z, w, a, f) => ["k", x, z, w || 2.5, a || 0, f || 1.5],
+    f = (x, z, t, a) => ["f", x, z, t || 0.85, a == null ? (x * 5.1 + z * 1.7) % 6.28 : a];
   const L1 = [
     { nom: "Premiers ricochets", pierres: 5, obj: { rebonds: 2 }, etoiles: { l: [3, 1] } },
     { nom: "Un peu plus loin", pierres: 5, obj: { distance: 15 }, etoiles: { l: [3, 1] } },
@@ -58,10 +66,49 @@
     { nom: "Huit rebonds", pierres: 7, obj: { rebonds: 8, portes: 1 }, objets: [b(-1.5, 24), b(1.5, 24), r(-3, 14, 1), r(3.5, 30, 1.2)], etoiles: { l: [3, 2], r: [10, 12] } },
     { nom: "Le grand lac", pierres: 8, obj: { cibles: 3, distance: 40 }, objets: [c(-1, 10, 1.4), r(1.6, 15, 1), c(1.2, 19, 1.5), c(-0.8, 28, 1.7), r(-2.6, 33, 1.2)], etoiles: { l: [4, 3] } },
   ];
-  [L1, L2, L3].forEach((liste, i) => liste.forEach((v, k) => RC_NIVEAUX.push({ id: i * 10 + k + 1, lieu: i + 1, n: k + 1, objets: [], ...v })));
+  // Crique : eau claire, rochers calcaires ; nouveauté = vaguelettes qui soulèvent la pierre
+  const L4 = [
+    { nom: "L’eau claire", pierres: 5, obj: { rebonds: 3 }, objets: [r(-3.2, 15, 1.1)], etoiles: { l: [3, 1] } },
+    { nom: "La première vague", pierres: 5, obj: { vagues: 1 }, objets: [v(0, 10, 3)], etoiles: { l: [3, 1] } },
+    { nom: "Les rochers blancs", pierres: 5, obj: { portes: 1 }, objets: [r(-2.8, 11, 1), b(-1.2, 14), b(1.2, 14), r(2.9, 18, 1.1)], etoiles: { l: [3, 1] } },
+    { nom: "Vers la mer", pierres: 6, obj: { distance: 32 }, objets: [v(0, 14, 3.2), r(-3.2, 24, 1.2)], etoiles: { l: [3, 1] }, pierre: "calcaire" },
+    { nom: "Deux vagues", pierres: 6, obj: { vagues: 2 }, objets: [v(-0.4, 9, 2.6), v(0.4, 17, 3, 0.12)], etoiles: { l: [3, 2] } },
+    { nom: "Couronnes turquoise", pierres: 6, obj: { cibles: 2 }, objets: [c(-0.9, 10, 1.5), v(0, 15, 3), c(1.1, 21, 1.6)], etoiles: { l: [3, 2] } },
+    { nom: "Sept rebonds", pierres: 6, obj: { rebonds: 7 }, objets: [v(0, 11, 3.2), v(0.3, 21, 3.4, -0.1)], etoiles: { l: [3, 2], r: [9, 11] }, pierre: "mer" },
+    { nom: "Le passage", pierres: 7, obj: { portes: 2 }, objets: [b(-2.2, 10), b(0, 10), r(1.9, 13, 0.9), b(-0.4, 19), b(1.8, 19), v(0.5, 24, 3)], etoiles: { l: [3, 2] } },
+    { nom: "Trois couronnes blanches", pierres: 7, obj: { cibles: 3 }, objets: [c(0.8, 8, 1.4), r(-2.4, 12, 1), c(-1, 14, 1.5), v(0, 19, 3), c(1, 25, 1.6)], etoiles: { l: [4, 3] } },
+    { nom: "Le bout de la calanque", pierres: 8, obj: { cibles: 2, vagues: 2 }, objets: [v(0, 10, 3), c(-0.8, 16, 1.5), v(0.3, 23, 3.2), c(1, 30, 1.7), r(-2.8, 27, 1.2)], etoiles: { l: [4, 3] } },
+  ];
+  // Fjord : eau sombre et profonde ; nouveauté = courant qui dévie la pierre à chaque contact
+  const L5 = [
+    { nom: "Le grand silence", pierres: 5, obj: { distance: 28 }, objets: [r(3.2, 20, 1.2)], etoiles: { l: [3, 1] } },
+    { nom: "Le courant", pierres: 5, obj: { cibles: 1 }, objets: [k(0, 12, 4, 0, 1.4), c(2.6, 21, 1.8)], etoiles: { l: [3, 1] } },
+    { nom: "Contre le courant", pierres: 6, obj: { portes: 1 }, objets: [k(0, 12, 4, 0, 1.5), b(-2.6, 20), b(-0.2, 20)], etoiles: { l: [3, 1] } },
+    { nom: "Six rebonds", pierres: 6, obj: { rebonds: 6 }, objets: [k(0, 16, 3, 0, 1.2), r(3, 22, 1.2)], etoiles: { l: [3, 2], r: [8, 10] }, pierre: "gneiss" },
+    { nom: "Les deux rives", pierres: 7, obj: { portes: 2 }, objets: [b(-2.2, 9), b(0, 9), k(0, 14, 3.5, 0, 1.5), b(1.2, 20), b(3.4, 20)], etoiles: { l: [3, 2] } },
+    { nom: "Couronnes du fjord", pierres: 6, obj: { cibles: 2 }, objets: [c(-0.8, 10, 1.5), k(0, 15, 3.5, 3.1416, 1.5), c(-2.6, 22, 1.7), r(1.8, 18, 1)], etoiles: { l: [3, 2] } },
+    { nom: "Au fond du fjord", pierres: 6, obj: { distance: 42 }, objets: [k(0, 18, 3, 0, 1.4), k(0, 32, 3, 3.1416, 1.4)], etoiles: { l: [3, 1] }, pierre: "schiste" },
+    { nom: "Trois couronnes", pierres: 7, obj: { cibles: 3 }, objets: [c(0, 8, 1.4), k(0, 12, 3, 0, 1.5), c(1.9, 16.5, 1.5), r(-1.9, 19, 1), c(0.4, 24, 1.6)], etoiles: { l: [4, 3] } },
+    { nom: "Le long courant", pierres: 7, obj: { rebonds: 7, portes: 1 }, objets: [k(0, 14, 4, 0, 1.2), b(-1.3, 26), b(1.7, 26), r(-3, 20, 1.1)], etoiles: { l: [3, 2], r: [9, 11] } },
+    { nom: "Les cascades", pierres: 8, obj: { cibles: 3, distance: 35 }, objets: [c(-0.6, 9, 1.4), k(0, 14, 3.5, 0, 1.5), c(1.6, 19, 1.5), k(0, 25, 3.5, 3.1416, 1.5), c(-0.4, 30, 1.7), r(2.6, 27, 1.2)], etoiles: { l: [4, 3] } },
+  ];
+  // Lac d'automne : feuilles qui tombent ; nouveauté = grandes feuilles qui relancent la pierre (moins qu'un nénuphar)
+  const L6 = [
+    { nom: "Feuilles d’or", pierres: 5, obj: { rebonds: 3 }, etoiles: { l: [3, 1] } },
+    { nom: "La grande feuille", pierres: 5, obj: { feuilles: 1 }, objets: [f(0.2, 9, 0.95), f(-1.9, 13, 0.85), f(2.1, 15, 0.85)], etoiles: { l: [3, 1] } },
+    { nom: "Deux feuilles", pierres: 6, obj: { feuilles: 2 }, objets: [f(-0.4, 8, 0.9), f(0.9, 13, 0.85), f(-1, 18, 0.85), f(1.3, 22, 0.8)], etoiles: { l: [3, 2] } },
+    { nom: "La porte des érables", pierres: 6, obj: { portes: 1, feuilles: 1 }, objets: [b(-1.3, 11), b(1.3, 11), f(0, 16, 0.9), f(1.8, 20, 0.8)], etoiles: { l: [3, 2] }, pierre: "jaspe" },
+    { nom: "Au fil des feuilles", pierres: 5, obj: { distance: 25 }, objets: [f(0, 9, 0.9), f(0.6, 16, 0.85), f(-0.6, 22, 0.85)], etoiles: { l: [3, 1] } },
+    { nom: "Couronnes d’automne", pierres: 6, obj: { cibles: 2 }, objets: [c(-0.9, 10, 1.4), f(0.5, 14, 0.85), c(1.1, 19, 1.5)], etoiles: { l: [3, 2] } },
+    { nom: "Le chemin doré", pierres: 6, obj: { feuilles: 3 }, objets: [f(-0.5, 7.5, 0.85), f(0.8, 11, 0.8), f(-0.9, 15, 0.8), f(1, 19, 0.8), f(-0.3, 24, 0.75)], etoiles: { l: [3, 2] }, pierre: "gres" },
+    { nom: "Huit rebonds", pierres: 6, obj: { rebonds: 8 }, objets: [f(0.4, 12, 0.85), f(-1.2, 18, 0.8), f(1.2, 24, 0.8)], etoiles: { l: [3, 2], r: [10, 12] } },
+    { nom: "Trois couronnes rousses", pierres: 7, obj: { cibles: 3 }, objets: [c(0.9, 8, 1.3), f(-0.3, 11, 0.8), c(-1.2, 14, 1.4), f(0.6, 18, 0.8), c(0.7, 21, 1.5)], etoiles: { l: [4, 3] } },
+    { nom: "Le bouquet d’automne", pierres: 8, obj: { cibles: 2, feuilles: 2, distance: 28 }, objets: [f(0, 8, 0.85), c(-1.3, 12, 1.4), f(1.2, 15, 0.8), f(-0.8, 20, 0.8), c(1, 25, 1.5)], etoiles: { l: [4, 3] } },
+  ];
+  [L1, L2, L3, L4, L5, L6].forEach((liste, i) => liste.forEach((v, k) => RC_NIVEAUX.push({ id: i * 10 + k + 1, lieu: i + 1, n: k + 1, objets: [], ...v })));
 
   const ID = "ricochets",
-    TYPES = { b: 1, c: 2, n: 3, r: 4 };
+    TYPES = { b: 1, c: 2, n: 3, r: 4, v: 5, k: 6, f: 7 };
   const $id = (i) => document.getElementById(i);
   const ev = (nom, f) => {
     try {
@@ -76,8 +123,10 @@
     const L = RC_NIVEAUX.filter((v) => v.lieu === l);
     return L.length === 10 && L.every((v) => sv()[v.id]);
   };
-  const lieuOuvert = (l) => !!lieuDe(l) && lieuDe(l).pret && (l === 1 || fini(l - 1));
-  const nivOuvert = (v) => v.n === 1 || !!sv()[v.id - 1];
+  // mode illimité de l'application (UNL) : tous les lieux construits et tous leurs niveaux sont ouverts
+  const illimite = () => typeof UNL === "function" && !!UNL();
+  const lieuOuvert = (l) => !!lieuDe(l) && lieuDe(l).pret && (l === 1 || fini(l - 1) || illimite());
+  const nivOuvert = (v) => v.n === 1 || !!sv()[v.id - 1] || illimite();
   // pierres lançables : le galet et les pierres de CE lieu déjà trouvées (chaque monde a ses pierres)
   const possede = (l) => {
     const inv = RICO.sauve.get("inventaire"),
@@ -103,6 +152,9 @@
     portes: new Set(),
     cible: 0,
     nenu: new Set(),
+    vagues: new Set(),
+    feuilles: new Set(),
+    sim: 0, // essais simulés (vérification des niveaux) : pas de fin de niveau
     fin: null,
     attente: 0,
     choix: "galet",
@@ -121,7 +173,7 @@
     J.s.fill(0);
     O.slice(0, 12).forEach((o, i) => {
       J.o.set([o[1], o[2], o[3], TYPES[o[0]]], i * 4);
-      J.s.set([0, 0, o[4] || 0, 0], i * 4);
+      J.s.set([0, 0, o[4] || 0, o[5] || 0], i * 4);
     });
     J.n = Math.min(12, O.length);
     etats();
@@ -137,6 +189,8 @@
       if (o[0] === "c") e = ic < N.cible ? 2 : ic === N.cible ? 1 : 0, ic++;
       else if (o[0] === "b") e = N.portes.has(ib >> 1) ? 2 : 1, ib++;
       else if (o[0] === "n") e = N.v.obj.nenuphars && !N.nenu.has(i) ? 1 : 0;
+      else if (o[0] === "v") e = N.v.obj.vagues && !N.vagues.has(i) ? 1 : N.vagues.has(i) ? 2 : 0;
+      else if (o[0] === "f") e = N.v.obj.feuilles && !N.feuilles.has(i) ? 1 : 0;
       J.s[i * 4] = e;
     });
   }
@@ -170,6 +224,43 @@
         if (N.v.obj.nenuphars && !N.nenu.has(i)) N.nenu.add(i), etats(), hudNiv(1);
         return "nenuphar";
       }
+    // grandes feuilles (les lobes laissent des creux : un peu plus petites que leur rayon)
+    for (const { o, i } of objetsDe("f"))
+      if (Math.hypot(x - o[1], z - o[2]) < o[3] * 0.82) {
+        RICO.jeu.s[i * 4 + 1] = RICO.temps();
+        RICO.onde(o[1], o[2], 0.45);
+        if (!N.feuilles.has(i)) N.feuilles.add(i), etats(), N.v.obj.feuilles && hudNiv(1);
+        return "feuille";
+      }
+    // vaguelettes : la bande de la crête
+    for (const { o, i } of objetsDe("v")) {
+      const [lx, lz] = local(o, x, z);
+      if (Math.abs(lx) < o[3] && Math.abs(lz) < 1.1) {
+        RICO.jeu.s[i * 4 + 1] = RICO.temps();
+        if (!N.vagues.has(i)) N.vagues.add(i), etats(), N.v.obj.vagues && hudNiv(1);
+        return "vague";
+      }
+    }
+    return null;
+  };
+  // coordonnées dans le repère d'un objet tourné (x le long de la crête ou du courant, z en travers)
+  const local = (o, x, z) => {
+    const a = o[4] || 0,
+      dx = x - o[1],
+      dz = z - o[2];
+    return [Math.cos(a) * dx + Math.sin(a) * dz, -Math.sin(a) * dx + Math.cos(a) * dz];
+  };
+  // courant : vitesse de l'eau dans la bande (plus faible sur les bords)
+  A.courant = (x, z) => {
+    if (!actif()) return null;
+    for (const { o } of objetsDe("k")) {
+      const [lx, lz] = local(o, x, z),
+        w = o[3];
+      if (Math.abs(lz) < w + 0.5 && Math.abs(lx) < 30) {
+        const k = (o[5] || 1.5) * Math.min(1, (w + 0.5 - Math.abs(lz)) / 1);
+        return [Math.cos(o[4] || 0) * k, Math.sin(o[4] || 0) * k];
+      }
+    }
     return null;
   };
   // couronnes : tout contact avec l'eau compte (rebond, glissade, dernier plongeon), dans l'ordre
@@ -241,10 +332,13 @@
       (!o.distance || N.distOK) &&
       (!o.portes || N.portes.size >= portes().length) &&
       (!o.cibles || N.cible >= objetsDe("c").length) &&
-      (!o.nenuphars || N.nenu.size >= o.nenuphars)
+      (!o.nenuphars || N.nenu.size >= o.nenuphars) &&
+      (!o.vagues || N.vagues.size >= o.vagues) &&
+      (!o.feuilles || N.feuilles.size >= o.feuilles)
     );
   };
   function attendre(f, ms) {
+    if (N.sim) return;
     N.attente = 1;
     setTimeout(() => {
       N.attente = 0;
@@ -265,8 +359,9 @@
       const d = CF.dir;
       let cible = [P.p[0] - d[0] * 4.2, Math.max(1.05, 1.2 + Math.max(P.p[1], 0) * 0.35), Math.max(0, P.p[2] - d[1] * 4.2)],
         rc = Math.hypot(cible[0], cible[2]),
-        rmax = RICO.rivLoin(Math.atan2(cible[0], cible[2])) - 18;
-      // la caméra reste loin de la rive d'en face (petit étang : on ne colle pas aux roseaux)
+        rmax = RICO.rivLoin(Math.atan2(cible[0], cible[2])) - (RICO.lieuActuel().peint ? 45 : 18);
+      // la caméra reste loin de la rive d'en face (petit étang : on ne colle pas aux roseaux ; décor peint : on ne
+      // s'approche pas assez pour voir les touches de peinture grossies)
       if (rc > rmax) (cible[0] *= rmax / rc), (cible[2] *= rmax / rc);
       const k = CF.k < 0.02 ? 1 : 1 - Math.exp(-dt * 4);
       for (let i = 0; i < 3; i++) CF.pos[i] = lerp(CF.pos[i], cible[i], k);
@@ -318,6 +413,8 @@
       t.push(N.v === v && !court ? `${ok(N.cible >= k)}Couronnes ${N.cible}/${k}` : `${plu(k, "couronne")}${k > 1 ? " dans l’ordre" : ""}`);
     }
     if (o.nenuphars) t.push(N.v === v && !court ? `${ok(N.nenu.size >= o.nenuphars)}Nénuphars ${N.nenu.size}/${o.nenuphars}` : `${plu(o.nenuphars, "nénuphar")} à toucher`);
+    if (o.vagues) t.push(N.v === v && !court ? `${ok(N.vagues.size >= o.vagues)}Vagues ${N.vagues.size}/${o.vagues}` : o.vagues > 1 ? `Surfe sur ${o.vagues} vagues` : "Surfe sur une vague");
+    if (o.feuilles) t.push(N.v === v && !court ? `${ok(N.feuilles.size >= o.feuilles)}Feuilles ${N.feuilles.size}/${o.feuilles}` : `${plu(o.feuilles, "feuille")} à toucher`);
     return t.join(" · ");
   }
   const vig = (L) => `<svg viewBox="0 0 100 100" aria-hidden="true">${L.vignette}</svg>`;
@@ -512,6 +609,8 @@
       Object.assign(N, { vue: "jeu", v, reste: v.pierres, lances: 0, meilleur: 0, rebOK: 0, distOK: 0, cible: 0, fin: null, attente: 0 });
       N.portes = new Set();
       N.nenu = new Set();
+      N.vagues = new Set();
+      N.feuilles = new Set();
       N.lieu = v.lieu;
       N.choix = choixDe(v.lieu);
       camRepos();
@@ -519,7 +618,9 @@
       afficher();
       RICO.nouvelleMain();
     };
-    if (RICO.lieuActuel().id !== v.lieu) RICO.lieu(v.lieu, { obj: 1 }).then((ok) => ok && go());
+    // lieu peint : chaque niveau a son décor (graine = id du niveau), peint derrière le fondu
+    const g = lieuDe(v.lieu).peint ? v.id : null;
+    if (RICO.lieuActuel().id !== v.lieu || (g != null && RICO.graine() !== g)) RICO.lieu(v.lieu, { obj: 1, graine: g }).then((ok) => ok && go());
     else go();
   }
   function reussite() {
@@ -661,6 +762,21 @@
     portes: () => N.portes.size,
     cibles: () => N.cible,
     nenuphars: () => N.nenu.size,
+    vagues: () => N.vagues.size,
+    feuilles: () => N.feuilles.size,
+    reussi: () => !!N.v && reussi(),
+    // vérification des niveaux (tests) : fn() lance des pierres simulées ; garder = ne pas remettre l'état d'avant
+    essai: (fn, garder) => {
+      const S = { ...N, portes: new Set(N.portes), nenu: new Set(N.nenu), vagues: new Set(N.vagues), feuilles: new Set(N.feuilles) },
+        js = RICO.jeu.s.slice();
+      N.sim = 1;
+      try {
+        return fn();
+      } finally {
+        if (!garder) Object.assign(N, S), RICO.jeu.s.set(js);
+        N.sim = 0;
+      }
+    },
     possede,
     choix: () => N.choix,
     camRepos: () => CF.k < 0.06,

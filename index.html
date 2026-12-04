@@ -99614,7 +99614,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1564 · gs816${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1572 · gs824${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99623,7 +99623,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1564 · gs816 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1572 · gs824 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -140958,6 +140958,7 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
 // (sons de l'eau, rebonds, ambiance du lac selon l'heure et le mode). jeu.js les appelle déjà.
 //   RCA.evenement(nom, force)        nom = "lancer" | "rebond" | "plouf" | "record" | "mode" ; force 0..1
 //                                    mode Niveaux : "cible" (couronne ou porte de bouées) | "nenuphar" | "etoile" | "pierre"
+//                                    | "vague" (une vaguelette soulève la pierre) | "feuille" (une grande feuille la relance)
 //   RCA.ambiance(lieu, mode, meteo)  lieu = "lac" (Zeni) | clé du lieu de RC_LIEUX ("etang", "montagne"…), appelé à
 //                                    chaque changement de lieu ou de mode ; mode = libre | niveaux | empilement | cabane ;
 //                                    meteo = { moment: "aube" | "jour" | "crepuscule" | "nuit", nuage: 0..1, meteo: null | "brume"… }
@@ -140974,21 +140975,28 @@ function rcMus(on) {}
  * Chaque lieu est un monde différent, décrit par des données que lisent rendu.js (shader compilé par lieu :
  * seules les branches utiles au lieu sont gardées) et jeu.js (physique de la rive, décor animé) :
  *   id, cle, nom, court, pret (1 = construit), couleur (carte)
- *   decor     variante des fonctions du shader pour le lointain : "zeni" | "etang" | "montagne" (lieux 4–10 : à écrire)
+ *   decor     variante des fonctions du shader pour le lointain : "zeni" | "etang" | "montagne" | "crique" | "fjord" |
+ *             "automne" (lieux 7–10 : à écrire)
  *   eau       { teinte (× couleur d'eau profonde du ciel), abs (absorption r, g, b par mètre), prof (profondeur visible, m) }
- *   fond      fond du lac : "gravier" | "vase" | "roche" (| "sable" | "sable-noir" | "glace" plus tard)
- *   plage     plage de départ : "gravier" | "herbe" | "rochers" (| "sable" | "ponton" plus tard)
+ *   fond      fond du lac : "gravier" | "vase" | "roche" | "sable" (| "sable-noir" | "glace" plus tard)
+ *   plage     plage de départ : "gravier" | "herbe" | "rochers" | "sable" (| "ponton" plus tard)
  *   herbe     [début, fin] du gazon (m depuis l'eau)
  *   pente     [pente émergée, plafond, pente immergée, courbure, hauteur max de la plage] (relief de la berge)
  *   rive      { type, d: [distance, variation] de la rive d'en face (m), forme: [base, a1, f1, p1, a2, f2, p2, courbure, bosse, x bosse, largeur bosse] }
+ *   falaise   (crique, fjord) parois de part et d'autre du plan d'eau : [demi-largeur au départ, évasement par m vers le
+ *             large, z de la fin des parois (entrée de la calanque, fond du fjord), hauteur, recul par m de hauteur, anses
+ *             et pointes (m), saillie max du profil, recul max du profil] ; rive.d est alors très loin (mer ouverte)
  *             forme = ligne de la berge de départ : z = base + a1·sin(x·f1 + p1) + a2·sin(x·f2 + p2) + courbure·x² + bosse·exp(-((x - xb)/l)²)
  *   arbres    { types, densite }      relief : "montagnes" | "sommets" | "collines" | "volcan" | "rien"
  *   elements  décor propre : ponton, cabane, bateaux, oiseaux, roseaux, nenuphars, libellules, eboulis, brume…
- *   lumiere   { moment (moment conseillé, l'horloge du joueur reste prioritaire), ciel (× zénith), brume 0..1 }
+ *   lumiere   { moment (moment conseillé, l'horloge du joueur reste prioritaire), ciel (× zénith), brume 0..1,
+ *             az (le soleil et la lune tournent autour du lac, rad), teinte (× lumière du soleil, le jour : dorée en automne) }
  *   meteo     petite météo douce (null | "brume" | "neige" | "feuilles")
- *   objets    objets de jeu possibles dans ses niveaux ; pierres : les pierres du lieu (RC_PIERRES), les seules
+ *   objets    objets de jeu possibles dans ses niveaux (bouee, cible, nenuphar, rocher, vague, courant, feuille) ; pierres : les pierres du lieu (RC_PIERRES), les seules
  *             lançables dans ce lieu avec le galet ; puissance : × vitesse des lancers (petit étang = pierres moins loin)
  *   vignette  dessin de la carte (SVG 100×100)
+ *   peint     décor peint au chargement (peinture.js), une graine par niveau ; rive.d sans variation (la berge peinte
+ *             est à distance fixe)
  */
 const RC_PIERRES = {
   // effet : plat (0..1) = plus de rebonds ; lourd (-1..1) = plus loin ; flotte (0..1) = reste un instant à la surface
@@ -141007,12 +141015,15 @@ const RC_PIERRES = {
   // pierre du mode libre seulement (aucun lieu)
   basalte: { n: "Basalte", col: [0.22, 0.22, 0.24], forme: [1, 1, 1], effet: {}, asp: [[0.3, 7, 0.4, 0.1], [0, 0.2, 0, 0.35], [0.05, 0, 0, 0], [0.13, 0.13, 0.14]] },
   // lieux 4 à 10 (prévus)
-  calcaire: { n: "Galet calcaire", lieu: 4, col: [0.86, 0.82, 0.72], forme: [1, 0.85, 1], effet: { plat: 0.3 } , asp: [[0.3, 6, 0.4, 0.15], [0, 0, 0, 0.3], [0, 0, 0, 0], [0.82, 0.79, 0.7]] },
-  mer: { n: "Galet de mer", lieu: 4, col: [0.55, 0.6, 0.62], forme: [1.05, 0.8, 1], effet: { plat: 0.5 } , asp: [[0, 0, 0.3, 0], [0, 0.15, 0, 0], [0.2, 0, 0, 0], [0.7, 0.72, 0.72]] },
-  gneiss: { n: "Gneiss", lieu: 5, col: [0.42, 0.42, 0.44], forme: [1, 0.9, 1], effet: { lourd: 0.3 } , asp: [[0.15, 0, 0.35, 0.1], [0, 0.4, 0.9, 0], [0.1, 0, 0, 0], [0.14, 0.14, 0.15]] },
-  schiste: { n: "Schiste bleu", lieu: 5, col: [0.33, 0.38, 0.45], forme: [1.1, 0.65, 1], effet: { plat: 0.8, lourd: -0.2 } , asp: [[0.8, 4, 0.95, 0.03], [0, 0, 1, 0], [0.18, 0, 0, 0], [0.46, 0.52, 0.6]] },
-  jaspe: { n: "Jaspe rouge", lieu: 6, col: [0.55, 0.24, 0.18], forme: [1, 0.95, 1], effet: { plat: 0.3, lourd: 0.2 } , asp: [[0.05, 0, 0.15, 0.03], [0, 0, 0.3, 0], [0.5, 0, 0, 0], [0.72, 0.36, 0.26]] },
-  gres: { n: "Grès", lieu: 6, col: [0.7, 0.56, 0.4], forme: [1, 1, 1], effet: { lourd: 0.2 } , asp: [[0.2, 6, 0.5, 0.1], [0, 0.6, 0.3, 0], [0, 0, 0, 0], [0.82, 0.7, 0.52]] },
+  // lieux 4 à 6 : galet calcaire = blanc cassé, arrondi, piqué de petits trous ; galet de mer = gris-bleu, très plat,
+  // poli par les vagues ; gneiss = gris à rubans sombres ; schiste bleu = plaque fine en feuillets ; jaspe = rouge lisse
+  // et luisant, veiné ; grès = beige ocre, grenu, à fines couches
+  calcaire: { n: "Galet calcaire", lieu: 4, col: [0.86, 0.82, 0.72], forme: [1, 0.85, 1], effet: { plat: 0.3 }, txt: "Blanc et plat : un peu plus de rebonds." , asp: [[0.12, 6, 0.35, 0.12], [0, 0.15, 0, 0.35], [0, 0, 0, 0], [0.82, 0.79, 0.7]] },
+  mer: { n: "Galet de mer", lieu: 4, col: [0.55, 0.6, 0.62], forme: [1.08, 0.72, 1], effet: { plat: 0.55, lourd: 0.1 }, txt: "Poli par les vagues, très plat : beaucoup de rebonds." , asp: [[0, 0, 0.3, 0], [0, 0.15, 0, 0], [0.25, 0, 0, 0], [0.7, 0.72, 0.72]] },
+  gneiss: { n: "Gneiss", lieu: 5, col: [0.42, 0.42, 0.44], forme: [1, 0.9, 1], effet: { lourd: 0.4 }, txt: "Rubané et lourd : il file plus loin, même dans le courant." , asp: [[0.15, 0, 0.35, 0.1], [0, 0.4, 0.9, 0], [0.1, 0, 0, 0], [0.14, 0.14, 0.15]] },
+  schiste: { n: "Schiste bleu", lieu: 5, col: [0.33, 0.38, 0.45], forme: [1.1, 0.65, 1], effet: { plat: 0.8, lourd: -0.2 }, txt: "Fin comme une feuille : beaucoup de rebonds, un peu moins loin." , asp: [[0.8, 4, 0.95, 0.03], [0, 0, 1, 0], [0.18, 0, 0, 0], [0.46, 0.52, 0.6]] },
+  jaspe: { n: "Jaspe rouge", lieu: 6, col: [0.55, 0.24, 0.18], forme: [1, 0.95, 1], effet: { plat: 0.3, lourd: 0.25 }, txt: "Lisse et dense : il rebondit bien et va loin." , asp: [[0.05, 0, 0.15, 0.03], [0, 0, 0.3, 0], [0.5, 0, 0, 0], [0.72, 0.36, 0.26]] },
+  gres: { n: "Grès", lieu: 6, col: [0.7, 0.56, 0.4], forme: [1, 1, 1], effet: { lourd: 0.15, flotte: 0.4 }, txt: "Grenu et léger : il reste un instant sur l’eau avant de couler." , asp: [[0.2, 6, 0.5, 0.1], [0, 0.6, 0.3, 0], [0, 0, 0, 0], [0.82, 0.7, 0.52]] },
   riviere: { n: "Galet de rivière", lieu: 7, col: [0.5, 0.46, 0.4], forme: [1.05, 0.8, 1], effet: { plat: 0.5 } , asp: [[0, 0, 0.3, 0.04], [0, 0.2, 0, 0], [0.15, 0, 0, 0], [0.6, 0.56, 0.5]] },
   silex: { n: "Silex", lieu: 7, col: [0.3, 0.28, 0.26], forme: [0.95, 0.9, 1.05], effet: { lourd: 0.4 } , asp: [[0.5, 5, 0.2, 0.08], [0.8, 0, 0, 0], [0.6, 0, 0.1, 0], [0.82, 0.78, 0.7]] },
   ponce: { n: "Pierre ponce", lieu: 8, col: [0.72, 0.7, 0.66], forme: [1, 1.2, 1], effet: { flotte: 1 } , asp: [[0.2, 7, 0.2, 0.4], [0, 0, 0, 1], [0, 0, 0, 0], [0.6, 0.58, 0.54]] },
@@ -141123,20 +141134,29 @@ const RC_LIEUX = [
     cle: "crique",
     nom: "Crique méditerranéenne",
     court: "Crique",
+    pret: 1,
     couleur: "#2b8fb8",
     decor: "crique",
-    eau: { teinte: [0.4, 1.15, 1.3], abs: [0.5, 0.12, 0.1], prof: 7 },
+    eau: { teinte: [0.4, 1.15, 1.3], abs: [0.42, 0.1, 0.085], prof: 8 },
     fond: "sable",
     plage: "sable",
-    rive: { type: "falaises", d: [120, 40], forme: [3.2, 0.3, 0.5, 0, 0.2, 1.4, 1, 0.01, 0, 0, 1] },
+    herbe: [40, 50],
+    pente: [0.07, 1.3, 0.05, 0.0022, 0.22],
+    rive: { type: "falaises", d: [2900, 0], forme: [2.6, 0.25, 0.5, 0, 0.15, 1.4, 1, 0.012, 0, 0, 1] },
+    falaise: [11, 0.12, 260, 40, 0.22, 7, 1.1, 1.9],
     arbres: { types: ["pin-parasol"], densite: 0.3 },
     relief: "rien",
     elements: ["falaises", "horizon-marin", "oiseaux"],
-    lumiere: { moment: "jour", ciel: [0.85, 0.95, 1.1], brume: 0 },
+    lumiere: { moment: "jour", ciel: [0.85, 0.95, 1.1], brume: 0, az: 1.25 },
     meteo: null,
-    objets: ["bouee", "cible", "rocher"],
+    objets: ["vague", "rocher", "bouee", "cible"],
     pierres: ["calcaire", "mer"],
-    vignette: rcVig(["#4f9ad8", "#cfe8f6"], "#2e9ec4", "#e6d6b4", '<path d="M0 58V30l10-4 8 6 4 26zM100 58V34l-12-4-6 8-3 20z" fill="#e7dcc4"/><path d="M5 26q6-6 14-2" stroke="#3d5a2a" stroke-width="4" fill="none"/><path d="M12 26v-8" stroke="#6b4a2a" stroke-width="1.2"/>'),
+    vignette: rcVig(
+      ["#3f8fd6", "#d3ecf8"],
+      "#1fa6c4",
+      "#ece2c8",
+      '<path d="M38 58h24" stroke="#c9e2ef" stroke-width="1"/><path d="M0 58V22l7-3 4 5 6-2 3 6 4 4 4 26zM100 58V20l-6-2-5 5-7 1-3 7-3 4-4 23z" fill="#e9e1cd"/><path d="M0 32l20 2M0 41l24 3M100 30l-20 2M100 40l-23 3" stroke="#cfc4aa" stroke-width="1.2"/><path d="M1 21q7-6 15-1M80 20q7-6 15-1" stroke="#2f4a22" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M8 21v-5M87 20v-5" stroke="#5a3d26" stroke-width="1.2"/><path d="M28 66h12M58 72h16M46 64h8" stroke="#bfe9f2" stroke-width="1.2" stroke-linecap="round"/><path d="M20 80q15-4 30-2t30-1" stroke="#7fd2df" stroke-width="2" fill="none" opacity=".7"/>',
+    ),
   },
   {
     id: 5,
@@ -141144,20 +141164,29 @@ const RC_LIEUX = [
     cle: "fjord",
     nom: "Fjord",
     court: "Fjord",
+    pret: 1,
     couleur: "#3d5f73",
     decor: "fjord",
-    eau: { teinte: [0.6, 0.85, 0.95], abs: [1.4, 0.8, 0.6], prof: 3 },
+    eau: { teinte: [0.45, 0.75, 0.8], abs: [1.6, 0.9, 0.7], prof: 3 },
     fond: "roche",
     plage: "rochers",
-    rive: { type: "falaises", d: [600, 100], forme: [3.0, 0.3, 0.5, 0, 0.2, 1.4, 1, 0, 0, 0, 1] },
+    herbe: [5, 7],
+    pente: [0.12, 1.6, 0.17, 0.02, 0.36],
+    rive: { type: "falaises", d: [2350, 0], forme: [3.0, 0.38, 0.5, 1, 0.22, 1.3, 0, 0.004, 0, 0, 1] },
+    falaise: [95, 0.035, 2400, 640, 0.05, 24, 38, 8],
     arbres: { types: ["epicea"], densite: 0.5 },
     relief: "falaises",
     elements: ["cascades", "brume"],
-    lumiere: { moment: "matin", ciel: [0.85, 0.9, 1], brume: 0.6 },
+    lumiere: { moment: "matin", ciel: [0.85, 0.9, 1], brume: 0.2, az: -1 },
     meteo: "brume",
-    objets: ["rocher", "bouee", "cible"],
+    objets: ["courant", "rocher", "bouee", "cible"],
     pierres: ["gneiss", "schiste"],
-    vignette: rcVig(["#8aa2b4", "#dfe6ea"], "#3d6275", "#6c6f70", '<path d="M0 58V8l14 6 12 44zM100 58V4l-16 10-12 44z" fill="#4c5a64"/><path d="M20 30v28" stroke="#eef4f8" stroke-width="1.5"/><rect y="40" width="100" height="8" fill="#e8eef2" opacity=".55"/>'),
+    vignette: rcVig(
+      ["#8aa2b4", "#e2e8ec"],
+      "#2f4f5e",
+      "#5f6264",
+      '<path d="M0 58V4l9 3 6 9 5 18 7 24zM100 58V2l-8 4-7 11-5 17-6 24z" fill="#46535b"/><path d="M0 58V40l10 4 9 8 8 6zM100 58V42l-11 3-9 7-7 6z" fill="#2c4030"/><path d="M38 58l6-16 6 3 7-5 6 18z" fill="#7d8a93" opacity=".8"/><path d="M14 12q1 20 3 46M84 8q-2 22-3 50" stroke="#f1f6f9" stroke-width="1.3" fill="none"/><rect y="30" width="100" height="9" fill="#eef3f6" opacity=".5"/><path d="M14 70h18M60 76h22" stroke="#6f8e9c" stroke-width="1.2" stroke-linecap="round"/>',
+    ),
   },
   {
     id: 6,
@@ -141165,20 +141194,29 @@ const RC_LIEUX = [
     cle: "automne",
     nom: "Lac d’automne",
     court: "Automne",
+    pret: 1,
+    peint: 1,
     couleur: "#b8612e",
     decor: "automne",
-    eau: { teinte: [0.8, 0.9, 0.8], abs: [1.4, 0.8, 0.7], prof: 2.5 },
-    fond: "gravier",
+    eau: { teinte: [0.75, 0.85, 0.7], abs: [1.5, 0.95, 0.8], prof: 2.5 },
+    fond: "vase",
     plage: "herbe",
-    rive: { type: "foret", d: [90, 50], forme: [3.0, 0.3, 0.6, 0, 0.2, 1.6, 1, 0.004, 0, 0, 1] },
+    herbe: [0.15, 0.7],
+    pente: [0.14, 1.6, 0.22, 0.03, 0.3],
+    rive: { type: "foret", d: [95, 0], forme: [2.8, 0.25, 0.6, 0, 0.18, 1.6, 1, 0.006, 0, 0, 1] },
     arbres: { types: ["erable-rouge", "erable-jaune", "bouleau"], densite: 1 },
     relief: "collines",
     elements: ["feuilles-sur-l-eau", "oiseaux"],
-    lumiere: { moment: "soir", ciel: [1, 0.97, 0.9], brume: 0.2 },
+    lumiere: { moment: "soir", ciel: [1, 0.96, 0.9], brume: 0.1, teinte: [1.14, 0.97, 0.76] },
     meteo: "feuilles",
     objets: ["feuille", "bouee", "cible"],
     pierres: ["jaspe", "gres"],
-    vignette: rcVig(["#f0b880", "#f6e2c4"], "#6b6a5a", "#8a7444", '<path d="M0 58V42q8-10 16-2 8-9 16 0 8-10 17 0 8-8 16 1 9-9 18 0l17-2V58z" fill="#c0562a"/><path d="M30 58V44q9-8 18 0v14zM70 58V46q7-7 14 0v12z" fill="#e3a62b"/><circle cx="40" cy="70" r="1.4" fill="#d9692c"/><circle cx="62" cy="76" r="1.4" fill="#e6b13a"/>'),
+    vignette: rcVig(
+      ["#f2b57a", "#f8e6c8"],
+      "#5e6b5c",
+      "#7c7a3a",
+      '<path d="M0 58V44q6-9 14-4 7-10 15-3 8-9 17 0 7-7 15 1 8-8 16 0 8-6 23 1V58z" fill="#b0482a"/><path d="M8 58V45q7-9 14-1v14zM44 58V43q8-9 16 0v15zM76 58V46q7-8 13 0v12z" fill="#e0a02a"/><path d="M28 58V40q5-6 10 0v18zM62 58V44q4-5 8 0v14z" fill="#d8642a"/><path d="M33 58V46M66 58V48" stroke="#f2efe6" stroke-width="1.3"/><path d="M10 64h18M52 70h24" stroke="#c9a46a" stroke-width="1" opacity=".7"/><path d="M36 72l2-1.5 2 1.5-2 1.5zM62 80l2-1.5 2 1.5-2 1.5zM22 76l1.6-1.2 1.6 1.2-1.6 1.2z" fill="#d9592a"/>',
+    ),
   },
   {
     id: 7,
@@ -141265,6 +141303,598 @@ const RC_LIEUX = [
     vignette: rcVig(["#20234a", "#5a5f9c"], "#2a3550", "#e8eef6", '<path d="M10 22q20-10 40 2t40-4" stroke="#7df0b0" stroke-width="5" fill="none" opacity=".55"/><path d="M0 58V48l6-8 6 8 6-10 6 10 6-7V58zM70 58V46l6-8 6 8 6-9 6 9 6-6V58z" fill="#1d2a3a"/><path d="M0 58h100v8H0z" fill="#dfe8f2"/><ellipse cx="50" cy="72" rx="26" ry="5" fill="#2a3550"/>'),
   },
 ];
+</script><script>/* Ricochets : décors peints (lieux qui ont « peint » dans RC_LIEUX ; d'abord le Lac d'automne).
+ *
+ * Au chargement du lieu (derrière le fondu), chaque plan est peint une fois dans un canvas hors écran : bruit fbm
+ * multi-octaves, milliers de petites touches de feuillage, lumière venant du haut à gauche, flou, brume. Tout est
+ * généré par le code (aucune image extérieure). Une graine fixe tout : même graine = même décor (un par niveau).
+ * rendu.js en fait des textures posées sur des cylindres autour de la caméra (vraie parallaxe quand la caméra bouge,
+ * reflets exacts dans l'eau, qui reste calculée en temps réel avec le ciel).
+ *
+ * RCPeinture.peindre(L, graine) → { couches: [ { cv, D, hmin, hmax } × 4 ], A } :
+ *   0 nuages (alpha seulement : le ciel reste calculé selon l'heure ; hmin/hmax = élévation en rad)
+ *   1 montagnes lointaines (saturation ~30 %, bleu-gris, brume blanche au pied)
+ *   2 collines boisées (saturation ~60 %, rouille, ocre, conifères, nappes de brume sur les pentes)
+ *   3 rangée d'arbres et berge (érables, bouleaux, sapins en touches ; herbes fines, cailloux)
+ * Chaque couche couvre les azimuts [-A, A] (au-delà : miroir) et les hauteurs [hmin, hmax] (m) à la distance D (m).
+ * Couleurs peintes = lumière de jour ; le shader les éclaire selon l'heure. Interdits respectés : ni cellules ni
+ * Voronoï, aucun contour net (bords adoucis), saturations différentes d'un plan à l'autre.
+ */
+(() => {
+  "use strict";
+  const A = 1.2;
+  // ---------- hasard et bruit avec graine ----------
+  const alea = (g) => {
+    let s = g >>> 0 || 1;
+    return () => {
+      s = (s + 0x6d2b79f5) >>> 0;
+      let t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  function bruit(g) {
+    const r = alea(g),
+      N = 256,
+      T = new Float32Array(N * N);
+    for (let i = 0; i < T.length; i++) T[i] = r();
+    const f = (x, y) => {
+      const xi = Math.floor(x),
+        yi = Math.floor(y),
+        fx = x - xi,
+        fy = y - yi,
+        u = fx * fx * (3 - 2 * fx),
+        v = fy * fy * (3 - 2 * fy),
+        x0 = xi & 255,
+        y0 = yi & 255,
+        x1 = (x0 + 1) & 255,
+        y1 = (y0 + 1) & 255,
+        a = T[y0 * N + x0],
+        b = T[y0 * N + x1],
+        c = T[y1 * N + x0],
+        d = T[y1 * N + x1];
+      return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+    };
+    f.fbm = (x, y, o) => {
+      let s = 0,
+        a = 0.5,
+        t = 0;
+      for (let i = 0; i < o; i++) (s += a * f(x, y)), (t += a), (x = x * 2.03 + 17.3), (y = y * 2.03 + 9.1), (a *= 0.5);
+      return s / t;
+    };
+    return f;
+  }
+  const sat = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+  const lisse = (a, b, x) => {
+    const t = sat((x - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  };
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  // teinte (degrés), saturation et luminosité (0..1) → rgb 0..255
+  function hsl(h, s, l) {
+    h = (((h % 360) + 360) % 360) / 360;
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s,
+      p = 2 * l - q,
+      k = (t) => {
+        t = (t + 1) % 1;
+        return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p;
+      };
+    return [k(h + 1 / 3) * 255, k(h) * 255, k(h - 1 / 3) * 255];
+  }
+  // garder la teinte mais réduire la saturation (part s) et rapprocher d'une couleur de brume (part b)
+  const desat = (c, s) => {
+    const g = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+    return mix([g, g, g], c, s);
+  };
+  const css = (c, a) => (a == null ? `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})` : `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)})`);
+  const toile = (w, h) => {
+    const c = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h });
+    return c;
+  };
+  // flou doux d'une toile (filtre du canvas ; sans filtre disponible, la toile reste nette)
+  function flou(cv, px) {
+    const t = toile(cv.width, cv.height),
+      x = t.getContext("2d");
+    x.filter = `blur(${px}px)`;
+    x.drawImage(cv, 0, 0);
+    const c = cv.getContext("2d");
+    c.clearRect(0, 0, cv.width, cv.height);
+    c.drawImage(t, 0, 0);
+  }
+  // silhouette d'une crête (m) le long de l'arc : fbm lisse, sommets doux
+  const crete = (f, u, base, amp, k, o) => base + amp * Math.pow(f.fbm(u * k + 3.1, 0.37, o), 1.35) * 1.6;
+
+  // ---------- 0 : nuages fins et vaporeux, étirés à l'horizontale (alpha) ----------
+  function nuages(g) {
+    const W = 1024,
+      H = 256,
+      f = bruit(g + 11),
+      cv = toile(W, H),
+      ctx = cv.getContext("2d"),
+      im = ctx.createImageData(W, H),
+      d = im.data;
+    for (let y = 0; y < H; y++) {
+      const e = 1 - y / H; // élévation relative (0 horizon, 1 haut)
+      for (let x = 0; x < W; x++) {
+        const n = f.fbm(x * 0.006, y * 0.045 + e * 3, 5),
+          n2 = f.fbm(x * 0.02 + 40, y * 0.12, 3);
+        // voiles légers, plus fins vers l'horizon ; quelques traînées
+        let a = lisse(0.48, 0.78, n * 0.8 + n2 * 0.25) * 0.75 * lisse(0, 0.12, e) * (1 - 0.35 * e);
+        const i = (y * W + x) * 4;
+        d[i] = d[i + 1] = d[i + 2] = 255;
+        d[i + 3] = sat(a) * 255;
+      }
+    }
+    ctx.putImageData(im, 0, 0);
+    flou(cv, 2);
+    return { cv, D: 0, hmin: 0, hmax: 0.7 };
+  }
+
+  // ---------- 1 : montagnes lointaines (bleu-gris, faible contraste, brume blanche au pied) ----------
+  function montagnes(g) {
+    const W = 1024,
+      H = 256,
+      D = 2600,
+      hmin = -60,
+      hmax = 900,
+      f = bruit(g + 23),
+      cv = toile(W, H),
+      ctx = cv.getContext("2d"),
+      im = ctx.createImageData(W, H),
+      d = im.data,
+      my = (hmax - hmin) / H,
+      brume = [232, 234, 238];
+    const chaines = [
+      { base: 330, amp: 620, k: 2.2, col: desat(hsl(216, 0.4, 0.6), 0.32), voile: 0.32 },
+      { base: 190, amp: 430, k: 3.4, col: desat(hsl(214, 0.35, 0.47), 0.32), voile: 0.18 },
+    ];
+    for (let x = 0; x < W; x++) {
+      const u = x / W;
+      const tops = chaines.map((c, k) => crete(f, u + k * 0.37, c.base, c.amp, c.k, 5));
+      for (let y = 0; y < H; y++) {
+        const h = hmax - (y + 0.5) * my,
+          i = (y * W + x) * 4;
+        let c = null,
+          a = 0;
+        chaines.forEach((ch, k) => {
+          const cov = sat((tops[k] - h) / my + 0.5);
+          if (cov <= 0) return;
+          // pentes : un peu plus claires vers le soleil (gauche), ravines douces
+          const v = f.fbm(u * 18 + k * 5, h * 0.004, 4),
+            col = mix(mix(ch.col, [ch.col[0] * 1.1, ch.col[1] * 1.1, ch.col[2] * 1.08], v), brume, ch.voile + 0.25 * (1 - h / tops[k]) * 0.6);
+          c = c ? mix(c, col, cov) : col;
+          a = Math.max(a, cov);
+        });
+        if (!c) continue;
+        // bande de brume blanche au pied
+        c = mix(c, brume, lisse(160, -20, h) * 0.9);
+        d[i] = c[0];
+        d[i + 1] = c[1];
+        d[i + 2] = c[2];
+        d[i + 3] = a * 255;
+      }
+    }
+    ctx.putImageData(im, 0, 0);
+    flou(cv, 1.4);
+    return { cv, D, hmin, hmax };
+  }
+
+  // ---------- 2 : collines boisées (rouille, ocre, conifères ; brume accrochée aux pentes) ----------
+  function collines(g) {
+    const W = 2048,
+      H = 512,
+      D = 480,
+      hmin = -30,
+      hmax = 230,
+      r = alea(g + 31),
+      f = bruit(g + 37),
+      cv = toile(W, H),
+      mx = (2 * A * D) / W,
+      my = (hmax - hmin) / H,
+      brume = [226, 226, 228];
+    // palette à ~60 % de saturation : dégradé chaud continu (rouille, rouge sourd, orange, ocre, or) et taches rares
+    // de conifères vert sombre
+    // dégradé rangé par teinte (rouge sombre → rouille → orange → ocre → or) : aucune couleur ne revient, donc pas
+    // d'anneaux autour des taches
+    const chaud = [hsl(356, 0.5, 0.33), hsl(10, 0.6, 0.37), hsl(20, 0.7, 0.43), hsl(30, 0.72, 0.47), hsl(40, 0.66, 0.5)].map((c) => desat(c, 0.62)),
+      conif = desat(hsl(140, 0.3, 0.2), 0.62);
+    const couleur = (u, h) => {
+      const n = lisse(0.28, 0.72, f.fbm(u * 18, h * 0.024, 4)) * (chaud.length - 1.001),
+        i = Math.floor(Math.max(0, n)),
+        c = mix(chaud[i], chaud[Math.min(i + 1, chaud.length - 1)], n - i);
+      return mix(c, conif, lisse(0.6, 0.7, f.fbm(u * 30 + 30, h * 0.04 + 5, 3)) * 0.85);
+    };
+    // hauteurs bornées pour rester dans l'image (hmax) : aucune forme coupée
+    const rangs = [
+      { base: 30, amp: 62, k: 3, voile: 0.2, s: 0 },
+      { base: 8, amp: 42, k: 5, voile: 0.05, s: 1 },
+    ];
+    const topDe = (rg, u) => crete(f, u + rg.s * 0.53, rg.base, rg.amp, rg.k, 4);
+    rangs.forEach((rg) => {
+      // chaque rang est peint sur sa toile, découpé par sa crête, puis posé (le plus lointain d'abord)
+      const rc = toile(W, H),
+        ctx = rc.getContext("2d");
+      // fond de la pente (demi-résolution, agrandi : couleurs fondues sans motif)
+      const w2 = W / 4,
+        h2 = H / 4,
+        b = toile(w2, h2),
+        bx = b.getContext("2d"),
+        im = bx.createImageData(w2, h2),
+        d = im.data;
+      for (let x = 0; x < w2; x++) {
+        const u = x / w2,
+          top = topDe(rg, u);
+        for (let y = 0; y < h2; y++) {
+          const h = hmax - (y + 0.5) * my * 4;
+          const cov = sat((top - h) / (my * 4) + 0.5);
+          if (cov <= 0) continue;
+          let c = mix(couleur(u, h), [52, 34, 28], 0.3 * f.fbm(u * 30, h * 0.03, 3));
+          c = mix(c, brume, rg.voile);
+          const i = (y * w2 + x) * 4;
+          d[i] = c[0];
+          d[i + 1] = c[1];
+          d[i + 2] = c[2];
+          d[i + 3] = cov * 255;
+        }
+      }
+      bx.putImageData(im, 0, 0);
+      ctx.imageSmoothingEnabled = !0;
+      ctx.drawImage(b, 0, 0, W, H);
+      // des milliers de petites touches (cimes vues de loin) : une ombre décalée en bas à droite, la touche
+      // éclairée du haut à gauche ; peu opaques et fondues ensuite (pas de motif régulier)
+      const n = rg.s ? 26000 : 18000;
+      for (let k = 0; k < n; k++) {
+        const u = r(),
+          top = topDe(rg, u),
+          h = top - Math.pow(r(), 0.9) * (top - hmin),
+          R = (1 + 1.6 * r()) * (rg.s ? 1 : 0.75),
+          x = u * W,
+          y = (hmax - h) / my;
+        if (h > top - R * 0.3) continue;
+        let c = couleur(u + (r() - 0.5) * 0.004, h);
+        // chaque cime a sa nuance
+        c = mix(c, chaud[(r() * chaud.length) | 0], 0.25 * r());
+        const lum = 0.7 + 0.5 * r();
+        c = mix([c[0] * lum, c[1] * lum, c[2] * lum], brume, rg.voile);
+        ctx.fillStyle = css(mix(c, [28, 20, 20], 0.45), 0.5);
+        ctx.beginPath();
+        ctx.ellipse(x + (R * 0.3) / mx, y + (R * 0.25) / my, R / mx, (R * 0.8) / my, 0, 0, 6.2832);
+        ctx.fill();
+        ctx.fillStyle = css(mix(c, [255, 232, 190], 0.15 * r()), 0.8);
+        ctx.beginPath();
+        ctx.ellipse(x, y, (R * 0.75) / mx, (R * 0.65) / my, r() * 3, 0, 6.2832);
+        ctx.fill();
+      }
+      flou(rc, 0.6);
+      // silhouette douce : on efface ce qui dépasse la crête (masque légèrement flouté)
+      const m = toile(W, H),
+        mc = m.getContext("2d");
+      mc.fillStyle = "#fff";
+      mc.beginPath();
+      mc.moveTo(0, H);
+      for (let x = 0; x <= W; x += 2) mc.lineTo(x, (hmax - topDe(rg, x / W)) / my);
+      mc.lineTo(W, H);
+      mc.closePath();
+      mc.fill();
+      flou(m, 1);
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.drawImage(m, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+      cv.getContext("2d").drawImage(rc, 0, 0);
+    });
+    const fin = cv,
+      fx = fin.getContext("2d");
+    // brume : nappes accrochées aux pentes, plus épaisses dans les creux et au pied
+    const w2 = W / 4,
+      h2 = H / 4,
+      b = toile(w2, h2),
+      bx = b.getContext("2d"),
+      im = bx.createImageData(w2, h2),
+      d = im.data;
+    for (let x = 0; x < w2; x++) {
+      const u = x / w2,
+        top = topDe(rangs[1], u);
+      for (let y = 0; y < h2; y++) {
+        const h = hmax - (y + 0.5) * my * 4,
+          n = f.fbm(u * 22 + 7, h * 0.045 + 3, 5),
+          rel = h / Math.max(top, 1);
+        const w = f.fbm(u * 40 + 3, h * 0.09 + 1, 4);
+        let a = lisse(0.46, 0.7, n * 0.75 + w * 0.35) * lisse(1, 0.45, rel) * lisse(0.1, 0.35, rel) * 0.85 + lisse(0.3, 0.0, rel) * 0.5;
+        const i = (y * w2 + x) * 4;
+        d[i] = brume[0];
+        d[i + 1] = brume[1];
+        d[i + 2] = brume[2];
+        d[i + 3] = sat(a) * 255;
+      }
+    }
+    bx.putImageData(im, 0, 0);
+    flou(b, 1.5);
+    fx.globalCompositeOperation = "source-atop";
+    fx.drawImage(b, 0, 0, W, H);
+    fx.globalCompositeOperation = "source-over";
+    return { cv: fin, D, hmin, hmax };
+  }
+
+  // ---------- 3 : rangée d'arbres et berge ----------
+  function arbres(g, D) {
+    const W = 2048,
+      H = 512,
+      hmin = -5,
+      hmax = 27,
+      r = alea(g + 53),
+      f = bruit(g + 59),
+      cv = toile(W, H),
+      ctx = cv.getContext("2d"),
+      mx = (2 * A * D) / W,
+      my = (hmax - hmin) / H,
+      arc = A * D;
+    const X = (m) => (m + arc) / mx,
+      Y = (h) => (hmax - h) / my,
+      voile = [214, 206, 196];
+    const L = [-0.55, 0.83]; // lumière : du haut à gauche
+    // --- bois du fond (derrière la rangée) : masse de feuillage plus terne, trouée, haut irrégulier ---
+    const hb = (m) => 6.5 + 6 * f.fbm(m * 0.03 + 2, 0.5, 4) + 1.5 * f.fbm(m * 0.2, 1.5, 2);
+    {
+      const w2 = W / 2,
+        h2 = H / 2,
+        b = toile(w2, h2),
+        bx = b.getContext("2d"),
+        im = bx.createImageData(w2, h2),
+        d = im.data;
+      for (let x = 0; x < w2; x++) {
+        const m = (x / w2) * 2 * arc - arc,
+          top = hb(m);
+        for (let y = 0; y < h2; y++) {
+          const h = hmax - (y + 0.5) * my * 2,
+            cov = sat((top - h) / (my * 2) + 0.5);
+          if (cov <= 0) continue;
+          const n = f.fbm(m * 0.08, h * 0.12, 4),
+            k = f.fbm(m * 0.02 + 9, h * 0.03, 3);
+          let c = k < 0.42 ? hsl(14, 0.6, 0.3) : k < 0.55 ? hsl(28, 0.65, 0.36) : k < 0.66 ? hsl(44, 0.6, 0.4) : hsl(130, 0.25, 0.18);
+          c = mix([c[0] * 0.45, c[1] * 0.4, c[2] * 0.4], c, lisse(0.35, 0.7, n));
+          // sous-bois sombre en bas
+          c = mix(c, [32, 26, 22], lisse(3.5, 0, h) * 0.6);
+          c = mix(c, voile, 0.16);
+          const i = (y * w2 + x) * 4;
+          d[i] = c[0];
+          d[i + 1] = c[1];
+          d[i + 2] = c[2];
+          d[i + 3] = cov * 255;
+        }
+      }
+      bx.putImageData(im, 0, 0);
+      ctx.drawImage(b, 0, 0, W, H);
+      // petites touches sur la masse
+      for (let k = 0; k < 14000; k++) {
+        const m = r() * 2 * arc - arc,
+          top = hb(m),
+          h = r() * top;
+        const lit = sat(0.5 + 0.6 * (h / top - 0.5) + (r() - 0.5) * 0.5);
+        const base = f.fbm(m * 0.02 + 9, h * 0.03, 3) < 0.55 ? (f.fbm(m * 0.02 + 9, h * 0.03, 3) < 0.42 ? 12 : 28) : 44;
+        const c = mix(mix(hsl(base - 10, 0.55, 0.2), hsl(base + 8, 0.75, 0.55), lit), voile, 0.18);
+        ctx.fillStyle = css(c, 0.8);
+        ctx.beginPath();
+        ctx.ellipse(X(m), Y(h), (0.25 + 0.25 * r()) / mx, (0.2 + 0.2 * r()) / my, r() * 3, 0, 6.2832);
+        ctx.fill();
+      }
+    }
+    // --- berge : terre sombre, herbes fines, cailloux, transition douce vers l'eau ---
+    const hs = (m) => 0.35 + 0.35 * f.fbm(m * 0.08 + 4, 2.5, 3);
+    {
+      const w2 = W / 2,
+        h2 = H / 2,
+        b = toile(w2, h2),
+        bx = b.getContext("2d"),
+        im = bx.createImageData(w2, h2),
+        d = im.data;
+      for (let x = 0; x < w2; x++) {
+        const m = (x / w2) * 2 * arc - arc,
+          top = hs(m);
+        for (let y = 0; y < h2; y++) {
+          const h = hmax - (y + 0.5) * my * 2;
+          if (h > top + 0.2) continue;
+          const a = sat((top - h) / 0.25),
+            n = f.fbm(m * 0.6, h * 2, 3);
+          let c = mix([58, 50, 34], [96, 86, 52], n);
+          c = mix(c, [38, 32, 26], lisse(0.1, -0.4, h) * 0.8);
+          const i = (y * w2 + x) * 4;
+          d[i] = c[0];
+          d[i + 1] = c[1];
+          d[i + 2] = c[2];
+          d[i + 3] = a * 255;
+        }
+      }
+      bx.putImageData(im, 0, 0);
+      ctx.drawImage(b, 0, 0, W, H);
+    }
+    // --- arbres : deux rangs (le second plus petit et voilé), espacements et tailles variés ---
+    const tronc = (x0, y0, x1, y1, w0, w1, c) => {
+      ctx.strokeStyle = c;
+      const n = 6;
+      for (let i = 0; i < n; i++) {
+        const a = i / n,
+          b = (i + 1) / n;
+        ctx.lineWidth = Math.max(0.7, w0 + (w1 - w0) * a);
+        ctx.beginPath();
+        ctx.moveTo(x0 + (x1 - x0) * a, y0 + (y1 - y0) * a);
+        ctx.lineTo(x0 + (x1 - x0) * b, y0 + (y1 - y0) * b);
+        ctx.stroke();
+      }
+    };
+    function erable(m, h0, Ht, v) {
+      // teinte de l'arbre : rouge, orange ou jaune (avec du vert parfois au cœur)
+      const t = r(),
+        coul = t < 0.34 ? { l: hsl(30, 0.92, 0.6), m: hsl(10, 0.82, 0.45), o: hsl(350, 0.6, 0.2) } : t < 0.72 ? { l: hsl(40, 0.95, 0.6), m: hsl(24, 0.9, 0.5), o: hsl(355, 0.58, 0.24) } : { l: hsl(50, 0.9, 0.62), m: hsl(40, 0.85, 0.48), o: hsl(16, 0.55, 0.24) };
+      const vert = r() < 0.45 ? hsl(78, 0.45, 0.32) : null;
+      const cx = m + (r() - 0.5) * 0.6,
+        cy = h0 + Ht * 0.6,
+        Rx = Ht * (0.32 + 0.12 * r()),
+        Ry = Ht * (0.36 + 0.06 * r());
+      // tronc et branches (visibles dans les trouées)
+      const bois = css(mix([40, 28, 24], voile, v));
+      tronc(X(m), Y(h0 - 0.3), X(cx), Y(h0 + Ht * 0.35), (Ht * 0.03) / mx, (Ht * 0.022) / mx, bois);
+      const nb = 4 + ((r() * 3) | 0);
+      for (let i = 0; i < nb; i++) {
+        const an = -1.2 + (2.4 * (i + r() * 0.7)) / nb,
+          l = Ht * (0.28 + 0.15 * r()),
+          sx = cx,
+          sy = h0 + Ht * (0.3 + 0.08 * r()),
+          ex = sx + Math.sin(an) * l * 1.1,
+          ey = sy + Math.cos(an) * l * 0.9;
+        tronc(X(sx), Y(sy), X(ex), Y(ey), (Ht * 0.014) / mx, 0.8, bois);
+        const fx = ex + Math.sin(an + 0.5) * l * 0.4,
+          fy = ey + Math.cos(an + 0.5) * l * 0.35;
+        tronc(X(ex), Y(ey), X(fx), Y(fy), 1, 0.6, bois);
+      }
+      // grappes : la couronne est faite de plusieurs paquets de feuilles
+      const gr = [];
+      const ng = 6 + ((r() * 5) | 0);
+      for (let i = 0; i < ng; i++) {
+        const a = r() * 6.2832,
+          d = Math.sqrt(r()) * 0.7;
+        gr.push([cx + Math.cos(a) * Rx * d, cy + Math.sin(a) * Ry * d * 0.85, (0.42 + 0.3 * r()) * Rx]);
+      }
+      // touches de feuilles : ombre d'abord, puis le côté éclairé par-dessus
+      const tou = [];
+      const N = Math.round(Ht * Ht * 15);
+      for (let k = 0; k < N; k++) {
+        const G = gr[(r() * gr.length) | 0],
+          a = r() * 6.2832,
+          d = Math.sqrt(r());
+        const px = G[0] + Math.cos(a) * G[2] * d,
+          py = G[1] + Math.sin(a) * G[2] * d * 0.85;
+        // trouées : là où le bruit est bas, pas de feuilles (on voit le fond)
+        if (f(px * 0.9 + 50, py * 0.9) < 0.22 + 0.25 * d * d) continue;
+        const nx = (px - cx) / Rx,
+          ny = (py - cy) / Ry,
+          ll = sat(0.5 + 0.75 * (nx * L[0] + ny * L[1]) + 0.35 * (Math.cos(a) * L[0] + Math.sin(a) * L[1]) * d + (r() - 0.5) * 0.35);
+        tou.push([px, py, ll, d]);
+      }
+      tou.sort((p, q) => p[2] - q[2]);
+      for (const [px, py, ll, d] of tou) {
+        let c = ll < 0.5 ? mix(coul.o, coul.m, ll * 2) : mix(coul.m, coul.l, (ll - 0.5) * 2);
+        if (vert && d < 0.5 && ll < 0.6) c = mix(c, vert, 0.4);
+        // lumière qui traverse les feuilles au bord, côté soleil
+        if (d > 0.8 && ll > 0.6) c = mix(c, [255, 222, 120], 0.25);
+        c = mix(c, voile, v);
+        const s = 0.18 + 0.2 * r();
+        ctx.fillStyle = css(c, 0.92);
+        ctx.beginPath();
+        ctx.ellipse(X(px), Y(py), s / mx, (s * 0.7) / my, r() * 3.14, 0, 6.2832);
+        ctx.fill();
+      }
+    }
+    function bouleau(m, h0, Ht, v) {
+      const blanc = css(mix([222, 220, 210], voile, v)),
+        x0 = X(m),
+        top = h0 + Ht * 0.92,
+        lean = (r() - 0.5) * 0.06 * Ht;
+      tronc(x0, Y(h0 - 0.3), X(m + lean), Y(top), (Ht * 0.017) / mx, (Ht * 0.008) / mx, blanc);
+      // marques noires de l'écorce
+      ctx.fillStyle = css(mix([30, 28, 26], voile, v));
+      for (let y = h0 + 0.4; y < top - 1; y += 0.35 + r() * 0.8) {
+        const k = (y - h0) / (top - h0);
+        ctx.fillRect(X(m + lean * k) - (Ht * 0.017) / mx / 2, Y(y), ((Ht * 0.017) / mx) * (0.4 + 0.6 * r()), Math.max(1, 0.1 / my));
+      }
+      // feuillage léger, jaune, en petites touches
+      const cx = m + lean * 0.7,
+        cy = h0 + Ht * 0.66,
+        Rx = Ht * 0.2,
+        Ry = Ht * 0.3,
+        N = Math.round(Ht * Ht * 4);
+      for (let k = 0; k < N; k++) {
+        const a = r() * 6.2832,
+          d = Math.sqrt(r()),
+          px = cx + Math.cos(a) * Rx * d,
+          py = cy + Math.sin(a) * Ry * d;
+        if (f(px * 1.4 + 90, py * 1.4) < 0.42) continue;
+        const ll = sat(0.5 + 0.7 * (((px - cx) / Rx) * L[0] + ((py - cy) / Ry) * L[1]) + (r() - 0.5) * 0.4);
+        const c = mix(mix(hsl(32, 0.6, 0.32), hsl(50, 0.92, 0.62), ll), voile, v);
+        ctx.fillStyle = css(c, 0.9);
+        ctx.beginPath();
+        ctx.ellipse(X(px), Y(py), (0.12 + 0.1 * r()) / mx, (0.09 + 0.07 * r()) / my, r() * 3, 0, 6.2832);
+        ctx.fill();
+      }
+    }
+    function sapin(m, h0, Ht, v) {
+      // conifère sombre : étages qui retombent, bord dentelé, lumière du haut à gauche
+      tronc(X(m), Y(h0 - 0.3), X(m), Y(h0 + Ht * 0.3), (Ht * 0.02) / mx, (Ht * 0.015) / mx, css(mix([36, 26, 20], voile, v)));
+      const N = Math.round(Ht * Ht * 5);
+      for (let k = 0; k < N; k++) {
+        const yy = Math.pow(r(), 0.8),
+          hh = h0 + Ht * (0.12 + 0.88 * yy),
+          w = Ht * 0.22 * (1 - yy) * (0.75 + 0.25 * Math.sin(yy * 40 + m)),
+          px = m + (r() * 2 - 1) * w,
+          ll = sat(0.45 + 0.6 * (((px - m) / Math.max(w, 0.1)) * L[0]) * 0.5 + 0.25 * yy + (r() - 0.5) * 0.3);
+        const c = mix(mix([18, 30, 22], [62, 92, 56], ll), voile, v);
+        ctx.fillStyle = css(c, 0.9);
+        ctx.beginPath();
+        ctx.ellipse(X(px), Y(hh), (0.18 + 0.12 * r()) / mx, (0.1 + 0.06 * r()) / my, (r() - 0.5) * 0.6, 0, 6.2832);
+        ctx.fill();
+      }
+    }
+    for (const rang of [
+      { v: 0.2, hmin: 7, hmax: 12, pas: [3, 7] },
+      { v: 0.04, hmin: 10, hmax: 20, pas: [4.5, 10] },
+    ]) {
+      let m = -arc + r() * 4;
+      while (m < arc) {
+        const Ht = rang.hmin + (rang.hmax - rang.hmin) * r(),
+          h0 = hs(m) - 0.1,
+          t = r();
+        if (t < 0.58) erable(m, h0, Ht, rang.v);
+        else if (t < 0.84) bouleau(m, h0, Ht * 0.95, rang.v);
+        else sapin(m, h0, Ht * 1.05, rang.v);
+        m += rang.pas[0] + (rang.pas[1] - rang.pas[0]) * r();
+      }
+    }
+    // --- herbes fines et cailloux au bord, par-dessus les pieds des arbres ---
+    for (let k = 0; k < 9000; k++) {
+      const m = r() * 2 * arc - arc,
+        top = hs(m),
+        h = top - r() * 0.5,
+        l = 0.15 + 0.5 * r(),
+        c = mix(mix([70, 66, 36], [170, 150, 84], r()), voile, 0.06);
+      ctx.strokeStyle = css(c, 0.8);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(X(m), Y(h));
+      ctx.lineTo(X(m + (r() - 0.5) * 0.25), Y(h + l));
+      ctx.stroke();
+    }
+    for (let k = 0; k < 900; k++) {
+      const m = r() * 2 * arc - arc,
+        h = hs(m) - 0.15 - r() * 0.35,
+        s = 0.12 + 0.25 * r(),
+        g0 = 110 + 60 * r();
+      ctx.fillStyle = css([g0, g0 * 0.97, g0 * 0.92], 0.95);
+      ctx.beginPath();
+      ctx.ellipse(X(m), Y(h), s / mx, (s * 0.55) / my, 0, 0, 6.2832);
+      ctx.fill();
+      ctx.fillStyle = css([g0 * 1.25, g0 * 1.22, g0 * 1.15], 0.6);
+      ctx.beginPath();
+      ctx.ellipse(X(m - s * 0.25), Y(h + s * 0.15), (s * 0.45) / mx, (s * 0.22) / my, 0, 0, 6.2832);
+      ctx.fill();
+    }
+    flou(cv, 0.5);
+    return { cv, D, hmin, hmax };
+  }
+
+  const CACHE = {};
+  function peindre(L, graine) {
+    const k = L.id + ":" + graine;
+    if (CACHE[k]) return CACHE[k];
+    const g = (graine * 7919) >>> 0,
+      Dr = L.rive.d[0] + 2;
+    const res = { A, couches: [nuages(g), montagnes(g), collines(g), arbres(g, Dr)] };
+    // un seul décor gardé à la fois (mémoire du téléphone)
+    for (const x in CACHE) delete CACHE[x];
+    CACHE[k] = res;
+    return res;
+  }
+  window.RCPeinture = { peindre, A };
+})();
 </script><script>// Ricochets : moteur de rendu WebGL embarqué (aucune librairie, rien à charger : marche hors ligne).
 // Une passe plein écran calcule chaque pixel par lancer de rayons : ciel, nuages, collines et arbres en
 // silhouettes, bateaux et oiseaux lointains, eau (normal maps animées en deux couches, Fresnel, reflets,
@@ -141274,7 +141904,8 @@ const RC_LIEUX = [
 // Le shader est compilé par lieu (RC_LIEUX, lieux.js) : des #define choisis d'après les données du lieu ne gardent que
 // ses variantes (DECOR_*, PLAGE_*, OBJ_ZENI, NENU_DECO, BRUME, OBJETS_JEU) ; les valeurs (rive, eau, pente…) sont des
 // uniformes. Le lac de Zeni (lieu 1, sans objets de jeu) donne exactement le rendu d'origine.
-// API : const R = RCRendu.creer(canvas) ; R.ok ; R.lieu(L, objets) (compile si besoin, renvoie vrai) ; R.taille(l, h) ;
+// API : const R = RCRendu.creer(canvas) ; R.ok ; R.lieu(L, objets, graine) (compile si besoin, peint le décor des lieux
+// « peint » avec la graine (peinture.js), renvoie vrai) ; R.taille(l, h) ;
 // R.image(E) ; R.detruire(). RCRendu.bruit(u, v, canal) = même bruit que la texture uBruit (rive d'en face côté JS).
 // E (préparé par jeu.js) : t, cam {pos, m (9 nombres, colonnes droite/haut/avant), tan}, ciel {...},
 // pierre {on, pos, rot, roti, rad, col, mouil, graine}, ondes (Float32Array 64), bateaux (12), oiseaux (16),
@@ -141319,6 +141950,14 @@ uniform vec4 uJo[12];
 uniform vec4 uJs[12];
 uniform float uNJo;
 #endif
+#ifdef DECOR_FALAISES
+uniform vec4 uFal, uFal2;
+#endif
+#ifdef DECOR_PEINT
+uniform sampler2D uTx0, uTx1, uTx2, uTx3;
+uniform vec4 uLy1, uLy2, uLy3;
+uniform float uPOuv;
+#endif
 
 const float PI = 3.14159265;
 
@@ -141334,6 +141973,10 @@ float vn3(vec3 p){
   return mix(mix(mix(h31(i), h31(i + vec3(1., 0., 0.)), f.x), mix(h31(i + vec3(0., 1., 0.)), h31(i + vec3(1., 1., 0.)), f.x), f.y),
              mix(mix(h31(i + vec3(0., 0., 1.)), h31(i + vec3(1., 0., 1.)), f.x), mix(h31(i + vec3(0., 1., 1.)), h31(i + vec3(1., 1., 1.)), f.x), f.y), f.z);
 }
+#if defined(DECOR_FALAISES) || defined(DECOR_AUTOMNE) || defined(DECOR_MONTAGNE)
+// bruit lisse à une dimension (dérivée continue : pas de facettes ni de rayures sur les parois)
+float vn1(float x, float s){ float i = floor(x), f = fract(x); return mix(h21(vec2(i, s)), h21(vec2(i + 1., s)), f * f * (3. - 2. * f)); }
+#endif
 
 // ligne de la berge (z de l'eau selon x), donnée par le lieu (à Zeni : une avancée de terre à droite pour la cabane)
 float rive(float x){ float c = (x - uRv3.y) / uRv3.z; return uRv1.x + uRv1.y * sin(x * uRv1.z + uRv1.w) + uRv2.x * sin(x * uRv2.y + uRv2.z) + uRv2.w * x * x + uRv3.x * exp(-c * c); }
@@ -141399,7 +142042,9 @@ vec4 gravier(vec2 q){
 // le sol continue sous l'eau : pente douce, puis plus profonde
 float pente(vec2 q){ float s = rive(q.x) - q.y; return s > 0. ? min(s, uPente.y) * uPente.x : s * uPente.z - s * s * uPente.w; }
 // niveau de l'eau : monte et descend doucement, en vagues qui longent la rive
+#ifndef DECOR_CRIQUE
 float niveau(vec2 q){ return .009 * sin(uT * 1.05 + q.x * .55 - q.y * .35) + .006 * sin(uT * .63 + q.x * .21 + 1.3) + .003 * sin(uT * 2.1 + q.x * 1.7 + q.y * .9); }
+#endif
 // gazon : à partir d'une certaine distance de l'eau (selon le lieu), avec un bord irrégulier
 float herbeM(vec2 q){ return smoothstep(uHerbe.x, uHerbe.y, rive(q.x) - q.y + (texture2D(uBruit, q * .045).g - .5) * 1.4); }
 #ifdef PLAGE_GRAVIER
@@ -141448,6 +142093,27 @@ vec4 blocs(vec2 q){
   return vec4(col, smoothstep(1., .55, b1) * (.55 + .45 * hi.z) * (.85 + .15 * dome));
 }
 float hBerge(vec2 q){ return pente(q) + blocs(q).a * .07 + .01 * texture2D(uBruit, q * 2.3).b; }
+#endif
+#ifdef PLAGE_SABLE
+// sable clair et fin (crique) : petites rides laissées par les vagues, quelques galets blancs polis ;
+// sous l'eau, le même sable, des taches sombres d'herbiers (posidonies) au large et des rochers au pied des falaises
+float ridesS(vec2 q){
+  float w = q.y * 3.1 + 1.3 * sin(q.x * .37 + q.y * .21) + .6 * texture2D(uBruit, q * .05).r;
+  return .5 + .5 * sin(w * 6.2832 / 1.7);
+}
+// galet blanc posé sur le sable : a = hauteur 0..1 (0 = pas de galet)
+float galetS(vec2 q){
+  vec2 c = q * 2.2, i = floor(c), f = fract(c);
+  vec4 hk = h24(i + 3.7);
+  if (hk.w > .42) return 0.;
+  vec2 r = (f - (hk.xy * .5 + .25)) * vec2(1. + hk.z * .6, 1.);
+  float d = length(r) / (.07 + .09 * hk.z);
+  return sqrt(max(0., 1. - d * d));
+}
+float hBerge(vec2 q){
+  float s = rive(q.x) - q.y;
+  return pente(q) + .006 * ridesS(q) * smoothstep(-.5, .6, s) + galetS(q) * .022 * smoothstep(-1., .4, s);
+}
 #endif
 // cherche le sol entre le haut de la plage et la surface de l'eau (t1)
 float marcheBerge(vec3 ro, vec3 rd, float t1){
@@ -141516,6 +142182,29 @@ vec4 rocheCoul(vec2 q, float loin, out float g){
 }
 #endif
 
+#ifdef PLAGE_SABLE
+vec4 rocheCoul(vec2 q, float loin, out float g){
+  float s = rive(q.x) - q.y;
+  float n = vn3(vec3(q * 1.3, 1.)), m = vn3(vec3(q * 9., 2.));
+  vec3 col = mix(vec3(.86, .8, .67), vec3(.96, .92, .82), n) * (.9 + .14 * m);
+  col *= .93 + .1 * ridesS(q) * (1. - loin);
+  // grains plus sombres
+  col *= 1. - .18 * step(.9, h21(floor(q * 70.))) * (1. - loin);
+  float gs = galetS(q) * (1. - loin) * smoothstep(-1., .4, s);
+  g = smoothstep(.0, .2, gs);
+  col = mix(col, vec3(.93, .91, .86) * (.85 + .25 * vn3(vec3(q * 30., 4.))), g);
+  // herbiers sombres au large (pas tout près du bord), en grandes taches
+  float her = smoothstep(.56, .66, texture2D(uBruit, q * .021 + .4).b) * smoothstep(-9., -16., s);
+  col = mix(col, mix(vec3(.12, .15, .07), vec3(.2, .22, .1), m), her * .85);
+#ifdef DECOR_FALAISES
+  // rochers clairs au pied des falaises
+  float bord = abs(q.x) - (uFal.x + uFal.y * max(q.y, 0.));
+  float roc = smoothstep(-7., -2.5, bord + 3. * (texture2D(uBruit, q * .09).g - .5));
+  col = mix(col, mix(vec3(.5, .5, .46), vec3(.72, .7, .64), vn3(vec3(q * 2.5, 6.))) * (.7 + .4 * m), roc);
+#endif
+  return vec4(col, .35 + .3 * m);
+}
+#endif
 // ---------- ciel ----------
 vec3 ciel(vec3 d){
   float e = max(d.y, 0.);
@@ -141526,12 +142215,16 @@ vec3 ciel(vec3 d){
   c += uSunC * smoothstep(mix(.99965, .9997, uAstre), mix(.9999, .99985, uAstre), s) * mix(8., 2.2, uAstre);
   c += uSunC * (pow(s, 700.) * 1.1 + pow(s, 140.) * .35) * mix(1., .4, uAstre);
   if (d.y > 0.) {
+#ifndef DECOR_PEINT
     vec2 uv = d.xz / (d.y + .1) * .05 + uT * vec2(.0011, .0004);
     float n = texture2D(uBruit, uv).r * .62 + texture2D(uBruit, uv * 2.7 + .31).g * .38;
     float cov = smoothstep(.45 - uNuage * .12, .72, n) * smoothstep(.0, .1, d.y);
     float ep = smoothstep(.45, .9, n);
     vec3 bord = mix(vec3(1.) * (.62 * uSunC + uAmb * .95), uHor * .78 + uAmb * .2, ep * .55);
     c = mix(c, bord, cov * .9);
+#else
+    float cov = 0.;
+#endif
     vec2 g = d.xz / (d.y + .25) * 70.;
     vec2 id = floor(g); vec2 f = fract(g) - .5;
     float hs = h21(id);
@@ -141805,57 +142498,125 @@ vec3 fond(vec3 ro, vec3 d){
 }
 #endif
 #ifdef DECOR_MONTAGNE
-// Montagnes : des sommets distincts (un par cellule le long de la crête, plus un grand sommet en face), chacun avec
-// un profil concave et des flancs dissymétriques ; la crête est le plus haut d'entre eux, d'où des cols entre les pics.
+// Montagnes : des sommets distincts (un par cellule le long de la crête, plus un grand sommet en face), au profil concave
+// et aux flancs dissymétriques, avec épaulements et crêtes déchiquetées. Chaque pic reste dans les cellules lues
+// (demi-largeur bornée) : aucune coupure verticale. Les flancs suivent la pente : couloirs, éperons, névés.
+float rid(float x, float s){ return 1. - abs(2. * vn1(x, s) - 1.); }
 vec4 pic(float k, float W, float sd, float h0, float hv){
   vec4 hk = h24(vec2(k, sd));
   float H = h0 + hv * hk.y * hk.y;
-  return vec4((k + .5 + (hk.x - .5) * .6) * W, H, H * (1.25 + .75 * hk.z), H * (1.25 + .75 * hk.w));
+  return vec4((k + .5 + (hk.x - .5) * .6) * W, H, min(H * (1.2 + .7 * hk.z), W * 2.1), min(H * (1.2 + .7 * hk.w), W * 2.1));
 }
-float profil(vec4 p, float x){ float dx = x - p.x; return p.y * pow(max(0., 1. - abs(dx) / (dx < 0. ? p.z : p.w)), 1.45); }
+float profil(vec4 p, float x){
+  float dx = x - p.x, w = dx < 0. ? p.z : p.w, u = max(0., 1. - abs(dx) / w);
+  // flanc concave, plus raide sous le sommet ; un épaulement à mi-pente
+  float ep = vn1(x * .0021 + p.x * .01, 41.);
+  return p.y * (pow(u, 1.35 + .5 * ep) * .82 + .18 * smoothstep(.1, .75, u) * (.6 + .8 * vn1(x * .006, 42.)));
+}
 float massif(float s, float W, float sd, float h0, float hv, vec4 grand, out vec4 dom){
-  float c = floor(s / W), best = profil(grand, s);
+  float c = floor(s / W), best = grand.y > 0. ? profil(grand, s) : 0.;
   dom = grand;
-  for (int k = -2; k <= 2; k++) {
+  for (int k = -3; k <= 3; k++) {
     vec4 q = pic(c + float(k), W, sd, h0, hv);
     float v = profil(q, s);
     if (v > best) { best = v; dom = q; }
   }
   return best;
 }
-// crête déchiquetée : dents de rocher, plus marquées sur les hauts sommets
+// crête déchiquetée : arêtes nettes (bruit « ridgé »), plus marquées sur les hauts sommets
 float dents(float s, float Hb){
-  float n1 = 1. - abs(2. * texture2D(uBruit, vec2(s * .0021, .27)).g - 1.);
-  float n2 = 1. - abs(2. * texture2D(uBruit, vec2(s * .0063, .81)).b - 1.);
-  float n3 = texture2D(uBruit, vec2(s * .019, .43)).r;
-  return Hb * (.07 * n1 * n1 + .04 * n2 + .018 * n3 - .06);
+  float r1 = rid(s * .0032, 1.);
+  return Hb * (.12 * r1 * r1 + .055 * rid(s * .011, 2.) + .022 * rid(s * .037, 3.) + .008 * rid(s * .11, 4.) - .09);
 }
-// crête complète : grands sommets + épaulements et aiguilles plus petits sur leurs flancs
+// détail fractal « ridgé » de la crête : tours, aiguilles et brèches à toutes les échelles
+float rfbm1(float x, float sd){
+  float v = 0., a = .5, f = 1.;
+  for (int i = 0; i < 5; i++) {
+    float n = 1. - abs(2. * texture2D(uBruit, vec2(x * f, sd + float(i) * .13)).r - 1.);
+    v += a * n * n;
+    a *= .5;
+    f *= 2.3;
+  }
+  return v / .97;
+}
 float crete(float s, float W, float sd, float h0, float hv, vec4 grand, out vec4 P){
   vec4 Q;
-  float a = massif(s, W, sd, h0, hv, grand, P), b = massif(s, W * .3, sd + 5., h0 * .35, hv * .5, vec4(0.), Q);
-  if (b > a) (a = b), (P = Q);
-  return a + dents(s, a);
+  float a = massif(s, W, sd, h0, hv, grand, P), b = massif(s, W * .32, sd + 5., h0 * .3, hv * .45, vec4(0.), Q);
+  if (b > a) { a = b; P = Q; }
+  return a * (.84 + .36 * (rfbm1(s * .00021, sd * .07 + .2) - .45));
+}
+// relief fractal de la paroi (s, h en m) : arêtes et ravines à plusieurs échelles
+float roche(vec2 q, float ech){
+  float v = 0., a = .55, f = .0009 * ech;
+  for (int i = 0; i < 4; i++) {
+    float n = 1. - abs(2. * texture2D(uBruit, q * f + float(i) * .37).r - 1.);
+    v += a * n;
+    a *= .5;
+    f *= 2.1;
+  }
+  return v;
+}
+// pente de la crête du pic dominant (+ : la crête monte vers la droite), adoucie au sommet (pas de couture)
+float penteP(vec4 P, float s){
+  float dx = s - P.x, w = dx < 0. ? P.z : P.w, u = max(0., 1. - abs(dx) / w);
+  float d = P.y * 1.35 * pow(u, .5) / w;
+  return (dx < 0. ? d : -d) * smoothstep(0., .12 * w, abs(dx));
 }
 // neige : bleutée à l'ombre, blanche au soleil
 vec3 neigeC(float ec){ return mix(vec3(.66, .74, .9) * (uAmb * 1.7 + uSunC * .3), vec3(1., 1., 1.) * (uAmb * .9 + uSunC * .95), clamp(ec, 0., 1.)); }
-// couleur d'un flanc : arêtes qui rayonnent depuis le sommet, couloirs de neige, rocher, neige selon l'altitude
-vec3 flanc(float s, float h, vec4 P, float cote, vec3 lum, float neigeAlt, out float rib2){
-  float dx = s - P.x, dy = max(P.y - h, 0.);
-  float a = atan(dx, dy + 40.);
-  // arêtes et couloirs qui rayonnent depuis le sommet, détails plus fins dessus
-  float rib = texture2D(uBruit, vec2(a * 2.2 + P.x * .0013, dy * .0018 + .2)).r;
-  rib2 = texture2D(uBruit, vec2(a * 7. + P.x * .0021, dy * .006 + .6)).g;
-  float dr = texture2D(uBruit, vec2(a * 2.2 + P.x * .0013 + .02, dy * .0018 + .2)).r - rib;
-  float side = clamp(dx / (dy * .35 + 25.), -1., 1.);
-  float cs = clamp(cote * 2.5, -1., 1.);
-  float ec = .58 + .32 * side * cs + clamp(dr * 18. * cs, -.3, .3) + (rib2 - .5) * .3;
-  // neige : en haut, plus bas dans les couloirs ; les arêtes et les parois raides restent rocheuses
-  float sn = smoothstep(neigeAlt - 25., neigeAlt + 25., h + 130. * (rib2 - .5) + 90. * (.5 - rib));
-  sn *= 1. - smoothstep(.62, .74, rib) * smoothstep(.45, .7, rib2) * .9;
-  sn = max(sn, smoothstep(.32, .22, rib) * smoothstep(neigeAlt * .35, neigeAlt * .65, h));
-  vec3 roc = mix(vec3(.24, .22, .21), vec3(.46, .41, .36), rib2) * (.75 + .35 * rib);
-  return mix(roc * lum * clamp(ec, .25, 1.2), neigeC(ec), sn);
+// un flanc : relief fractal éclairé par le soleil ; la neige tient sur les replats tournés vers le haut et couvre presque
+// tout au-dessus de neigeAlt ; la roche sombre reste visible dans les faces raides (comme une vraie paroi enneigée)
+vec3 flanc(float s, float h, float top, vec4 P, vec3 Ls, vec3 lum, float neigeAlt, float ech, out float rib2){
+  // relief étiré vers le bas : ravines et arêtes qui descendent
+  float pe0 = penteP(P, s);
+  vec2 q = vec2(s, h * .62);
+  float e = 7. / ech;
+  float r0 = roche(q, ech), gx = (roche(q + vec2(e, 0.), ech) - r0) / e, gy = (roche(q + vec2(0., e), ech) - r0) / e;
+  rib2 = r0;
+  // orientation du flanc (côté du pic) + relief local
+  float side = -clamp(pe0 * 1.2, -1., 1.);
+  vec3 n = normalize(vec3(-gx * 150. / ech + side * .55, -gy * 110. / ech + .3, 1.));
+  float dif = max(dot(n, Ls), 0.);
+  float fine = texture2D(uBruit, q * .008 * ech + .5).g;
+  // neige : sur ce qui regarde vers le haut, de plus en plus en montant
+  float sn = smoothstep(.1, .28, n.y + (h - neigeAlt) / 260. + .3 * (fine - .5) + .15 * (r0 - .5));
+  sn *= smoothstep(neigeAlt * .3, neigeAlt * .6, h);
+  // roche : granit gris, parfois brun, plus sombre dans les ravines
+  vec3 roc = mix(vec3(.26, .27, .29), vec3(.47, .46, .44), smoothstep(.25, .75, r0)) * (.8 + .35 * fine);
+  roc = mix(roc, roc * vec3(1.1, .95, .82), smoothstep(.6, .75, texture2D(uBruit, q * .0019 * ech + .2).b) * .5);
+  vec3 L = uAmb * (.5 + .5 * n.y) + uSunC * dif * 1.05;
+  vec3 neige = vec3(.95, .97, 1.) * (uAmb * (.75 + .5 * n.y) * 1.2 + uSunC * dif * 1.15);
+  return mix(roc * L, neige, sn);
+}
+// forêt d'épicéas (et quelques mélèzes) sur une pente : chaque arbre est un cône dentelé, en rangées étagées ;
+// les arbres du bas passent devant ceux du dessus, le haut de la forêt se découpe arbre par arbre
+bool canopee(float s, float h, float Hs, float sp, float gr, float cote, out vec3 col){
+  col = vec3(0.);
+  float ROW = sp * .85, r0 = floor(h / ROW), c = floor(s / sp);
+  bool hit = false;
+  for (int j = 0; j <= 2; j++) {
+    float row = r0 - float(j), yb = row * ROW;
+    if (yb > Hs || yb < -2. * ROW) continue;
+    for (int k = -1; k <= 1; k++) {
+      float cc = c + float(k);
+      vec4 hk = h24(vec2(cc, row * 1.37 + gr));
+      if (hk.w < .08) continue;
+      float base = yb + (hk.z - .3) * ROW * .9;
+      float Ht = sp * (2.2 + 1.6 * hk.y) * (1. - .35 * smoothstep(Hs - 3. * ROW, Hs, base));
+      float yy = (h - base) / Ht;
+      if (yy < 0. || yy > 1.) continue;
+      float x = s - (cc + .5 + (hk.x - .5) * .95 + fract(row * .618) ) * sp;
+      float et = fract(yy * (5. + 2. * hk.w) + hk.x * 3.);
+      float r = Ht * .16 * pow(1. - yy, 1.05) * (.62 + .38 * smoothstep(.0, .85, et));
+      if (abs(x) < r) {
+        float lum = (.55 + .45 * clamp(x / r * cote * 1.4 + .1, -1., 1.)) * (.6 + .5 * smoothstep(.1, .9, et)) * (.72 + .35 * yy);
+        vec3 b = hk.y > .96 ? mix(vec3(.16, .2, .08), vec3(.24, .27, .1), hk.z) : mix(vec3(.03, .065, .04), vec3(.07, .115, .06), hk.z * hk.w);
+        col = b * lum;
+        hit = true;
+      }
+    }
+  }
+  return hit;
 }
 vec3 fond(vec3 ro, vec3 d){
   float e = d.y, az = atan(d.x, d.z);
@@ -141867,35 +142628,50 @@ vec3 fond(vec3 ro, vec3 d){
   vec3 ac;
   vec4 P;
   vec3 voile = mix(uHor, uFog, .5);
+  // le soleil dans le repère d'une paroi vue de face : x à droite, y en haut, z vers nous
+  vec3 Ls = normalize(vec3(cote, max(uSun.y, .02), -(uSun.x * sin(az) + uSun.z * cos(az))));
   // chaîne lointaine, enneigée, voilée de bleu
   t = cyl(ro, d, 4200., h, s);
   if (t > 0.) {
-    if (h < crete(s, 1300., 9., 300., 480., vec4(0.), P)) c = mix(flanc(s, h, P, cote, lum, 280., r2), voile, .5);
+    float top = crete(s, 1300., 9., 300., 480., vec4(0.), P);
+    if (h < top) c = mix(flanc(s, h, top, P, Ls, lum, 250., .5, r2), voile, .5);
   }
-  // le massif en face : un grand sommet, ses voisins, des cols ; forêt sombre au pied
+  // le massif en face : un grand sommet, ses voisins, des cols ; forêt sombre au pied, limite des arbres irrégulière
   const float DM = 1700.;
   t = cyl(ro, d, DM, h, s);
   if (t > 0.) {
-    if (h < crete(s, 700., 3., 200., 340., vec4(-60., 470., 520., 720.), P)) {
-      vec3 mc = flanc(s, h, P, cote, lum, 255., r2);
-      float pied = 70. + 50. * texture2D(uBruit, vec2(s * .0006, .12)).r;
-      float foret = smoothstep(pied, pied - 18., h + 24. * (r2 - .5));
-      vec3 fc = mix(vec3(.05, .09, .06), vec3(.1, .15, .08), r2) * lum * (.7 + .4 * texture2D(uBruit, vec2(s * .02, h * .02)).r);
+    float top = crete(s, 700., 3., 260., 420., vec4(-60., 640., 640., 860.), P);
+    // épaule du grand sommet : un second pic plus bas, à droite (sommet double, comme souvent)
+    vec4 P2 = vec4(300., 520., 320., 520.);
+    float t2 = profil(P2, s);
+    t2 += dents(s + 77., t2);
+    if (t2 > top) { top = t2; P = P2; }
+    if (h < top) {
+      vec3 mc = flanc(s, h, top, P, Ls, lum, 190., 1., r2);
+      float pied = 75. + 45. * vn1(s * .004, 21.) + 20. * vn1(s * .02, 22.);
+      float lim = pied + 30. * (r2 - .5) + 22. * (vn3(vec3(s * .05, h * .04, 4.)) - .5);
+      float foret = smoothstep(lim + 4., lim - 4., h);
+      float cr = vn3(vec3(s * .35, h * .45, 6.)) * .6 + vn3(vec3(s * 1.1, h * 1.3, 7.)) * .4;
+      vec3 fc = mix(vec3(.04, .08, .05), vec3(.1, .15, .08), smoothstep(.3, .7, cr)) * lum * (.7 + .4 * cr);
+      fc = mix(fc, vec3(.3, .33, .12) * lum, smoothstep(.72, .8, vn3(vec3(s * .08, h * .1, 8.))) * .5);
       mc = mix(mc, fc, foret);
-      c = mix(mc, voile, (1. - exp(-t * .00022)) * .45);
+      c = mix(mc, voile, (1. - exp(-t * .00022)) * .42);
     }
+    // nuages accrochés aux sommets, qui dérivent lentement
+    float nb = texture2D(uBruit, vec2(s * .0005 + uT * .0012, h * .0011 + .15)).r * .65 + texture2D(uBruit, vec2(s * .0017 - uT * .002, h * .003 + .55)).g * .35;
+    float zone = smoothstep(top * .5, top * .8, h) * smoothstep(top + 160., top + 20., h);
+    float nu = smoothstep(.58, .8, nb) * zone;
+    c = mix(c, vec3(1.) * (uAmb * 1.05 + uSunC * .6), nu * .85);
   }
   float Ds = rivLoin(az);
   const float FG = .001;
-  // pentes boisées basses au bord du lac
+  // pentes boisées basses au bord du lac : une vraie forêt d'épicéas, arbre par arbre
   t = cyl(ro, d, Ds + 90., h, s);
   if (t > 0.) {
-    float Hs = 4. + 15. * texture2D(uBruit, vec2(s / (Ds + 90.) / (2. * PI) * 7., .66)).r + 3. * vn3(vec3(s * .05, 0., 3.));
-    float cime = 2.5 * vn3(vec3(s * .5, 0., 5.)) + 1.5 * abs(sin(s * .8));
-    if (h < Hs + cime) {
-      vec3 fc = mix(vec3(.04, .08, .05), vec3(.1, .16, .08), vn3(vec3(s * .3, h * .4, 6.))) * (.6 + .6 * vn3(vec3(s * 1.2, h * 1.6, 7.)));
-      c = mix(fc * lum, uFog, 1. - exp(-t * FG));
-    }
+    float Hs = 6. + 17. * vn1(s * .011, 31.) + 5. * vn1(s * .05, 32.);
+    vec3 fc;
+    if (h < Hs + 14. && canopee(s, h, Hs, 3.4, 11., cote, fc)) c = mix(fc * lum, uFog, 1. - exp(-t * FG));
+    else if (h < Hs) c = mix(vec3(.02, .035, .025) * lum, uFog, 1. - exp(-t * FG));
   }
   // épicéas et mélèzes près de l'eau, par bosquets
   t = cyl(ro, d, Ds + 14., h, s);
@@ -141903,16 +142679,636 @@ vec3 fond(vec3 ro, vec3 d){
   // la rive : rochers sombres
   t = cyl(ro, d, Ds, h, s);
   if (t > 0.) {
-    float hr = 1. + 1.6 * vn3(vec3(s * .12, 0., 5.)) + .6 * vn3(vec3(s * .6, 0., 6.));
+    float hr = .6 + 1.4 * vn3(vec3(s * .12, 0., 5.)) + .9 * pow(vn3(vec3(s * .7, 0., 6.)), 2.);
     if (h < hr) {
-      vec3 bc = mix(vec3(.26, .25, .24), vec3(.42, .39, .35), vn3(vec3(s * .5, h * .8, 6.))) * (.55 + .5 * smoothstep(.0, hr, h));
-      c = mix(bc * lum, uFog, 1. - exp(-t * FG));
+      // blocs : sommets arrondis, ombre entre eux, bas mouillé et sombre
+      float bl = vn3(vec3(s * 1.1, h * 1.4, 6.)), ob = smoothstep(.35, .15, vn3(vec3(s * 2.3, 0., 9.)));
+      vec3 bc = mix(vec3(.2, .19, .18), vec3(.36, .34, .31), bl) * (.45 + .55 * smoothstep(.0, hr, h)) * (1. - .45 * ob);
+      c = mix(bc * lum, uFog, (1. - exp(-t * FG)) * .8);
     }
   }
   return c;
 }
 #endif
+#ifdef DECOR_FALAISES
+// ---------- falaises de part et d'autre du plan d'eau (crique, fjord) : parois en vrai relief ----------
+// uFal = demi-largeur au départ (m), évasement (m de plus par m vers le large), z où finissent les falaises (crique :
+// l'entrée de la calanque ; fjord : le fond), hauteur moyenne (m) ; uFal2 = recul de la paroi par m de hauteur,
+// amplitude des anses et des pointes (m), saillie et recul maximaux du profil (m). Côté : -1 à gauche, 1 à droite ;
+// la paroi est en x = côté × falX(y, z). Mêmes formules (sans le bruit) côté JS : jeu.js, rivLoin().
+float gFalT = -1., gFalC = 1.;
+bool gFalOn = false;
+float falB(float z, float c){
+  float zz = max(z, 0.);
+  float n = vn1(zz * .011, c + 1.) * .65 + vn1(zz * .023, c + 2.) * .35 - .5;
+  float n2 = vn1(zz * .06, c + 3.) - .5;
+  float n3 = vn1(zz * .21, c + 4.) - .5;
+  return uFal.x + uFal.y * zz + (uFal2.y * (n * 1.7 + n2 * .55) + 1.6 * n3) * smoothstep(-5., 25., zz);
+}
+#ifdef DECOR_CRIQUE
+// bancs calcaires en gradins (chaque banc avance ou recule un peu, bords adoucis) et encoche creusée par la mer
+float falP(float y, float z, float c){
+  float sy = y + 2.2 * (vn1(z * .045, c + 5.) - .5);
+  float b = floor(sy / 3.2), f = fract(sy / 3.2);
+  float av = mix(h21(vec2(b, c * 7.1)), h21(vec2(b + 1., c * 7.1)), smoothstep(.8, 1., f)) - .5;
+  return -2. * av + .9 * exp(-(y - .5) * (y - .5) / .6);
+}
+// haut de la falaise : buissons de garrigue au bord ; à l'entrée de la calanque, la pointe descend vers la mer
+float falH(float z, float c){
+  float zz = max(z, 0.);
+  float H = uFal.w * (.72 + .55 * vn1(zz * .018, c + 6.));
+  H += 1.6 * vn3(vec3(zz * .45, c, 3.)) + .8 * vn3(vec3(zz * 1.7, c, 4.));
+  return H * sqrt(clamp((uFal.z - z) / 55., 0., 1.));
+}
+#endif
+#ifdef DECOR_FJORD
+// pied de la paroi : éboulis boisés qui s'avancent en pente dans l'eau, puis rocher presque vertical, contreforts
+float falTalus(float z, float c){ return 70. + 60. * vn1(z * .009, c + 7.); }
+float falP(float y, float z, float c){
+  float u = max(0., 1. - y / falTalus(z, c));
+  return -30. * u * u + 16. * (vn3(vec3(z * .016, y * .011, c)) - .5);
+}
+float falH(float z, float c){
+  float zz = max(z, 0.);
+  return uFal.w * (.75 + .5 * vn1(zz * .0025, c + 8.)) + 70. * (vn1(zz * .012, c + 9.) - .5);
+}
+#endif
+float falX(float y, float z, float c){ return falB(z, c) + uFal2.x * max(y, 0.) + falP(y, z, c); }
+// premier point de paroi touché par le rayon : t (ou -1) ; c = côté
+float falT(vec3 ro, vec3 rd, out float c){
+  c = rd.x < 0. ? -1. : 1.;
+  float den = c * rd.x - uFal.y * rd.z - uFal2.x * rd.y;
+  if (den < 1e-4) return -1.;
+  float k = uFal.x + uFal.y * max(ro.z, 0.) + uFal2.x * ro.y - c * ro.x;
+  float m = uFal2.y * 1.13 + .8;
+  float ta = max((k - m - uFal2.z) / den, 0.), tb = (k + m + uFal2.w) / den;
+  if (tb <= ta) return -1.;
+  float dt = (tb - ta) / 12.;
+  for (int i = 0; i <= 12; i++) {
+    float t = ta + dt * float(i);
+    vec3 p = ro + rd * t;
+    if (c * p.x - falX(p.y, p.z, c) > 0.) {
+      float a = i == 0 ? t : t - dt, b = t;
+      for (int j = 0; j < 7; j++) {
+        float mm = .5 * (a + b);
+        vec3 q = ro + rd * mm;
+        if (c * q.x - falX(q.y, q.z, c) > 0.) b = mm; else a = mm;
+      }
+      vec3 h = ro + rd * b;
+      if (h.z > uFal.z || h.y > falH(h.z, c)) return -1.;
+      return b;
+    }
+  }
+  return -1.;
+}
+// ombre portée par la paroi du côté du soleil (approchée par son plan moyen) ; propre = côté du point (0 = eau, plage)
+float ombreFal(vec3 p, float propre){
+  if (uSun.y < .02) return 1.;
+  float c = uSun.x < 0. ? -1. : 1.;
+  if (c == propre) return 1.;
+  float den = c * uSun.x - uFal.y * uSun.z - uFal2.x * uSun.y;
+  if (den < 1e-4) return 1.;
+  float t = (uFal.x + uFal.y * max(p.z, 0.) + uFal2.x * p.y - c * p.x) / den;
+  if (t < 0.) return 1.;
+  vec3 q = p + uSun * t;
+  if (q.z > uFal.z) return 1.;
+  return smoothstep(-1.5, 1.5, q.y - falH(q.z, c));
+}
+// normale de la paroi au point p (vers le plan d'eau)
+vec3 falN(vec3 p, float c, float t){
+  float e = .25 + t * .004, X0 = falX(p.y, p.z, c);
+  return normalize(vec3(-c, (falX(p.y + e, p.z, c) - X0) / e, (falX(p.y, p.z + e, c) - X0) / e));
+}
+#endif
 
+#ifdef DECOR_CRIQUE
+// ---------- crique méditerranéenne : falaises calcaires blanches, pins parasols, la mer ouverte au loin ----------
+// petites vagues qui viennent du large
+float niveau(vec2 q){ return .012 * sin(uT * 1.25 + q.y * .95 - q.x * .12) + .007 * sin(uT * 1.9 + q.y * 1.6 + q.x * .3 + 1.7) + .004 * sin(uT * .7 + q.x * .4 + 2.); }
+vec2 houle(vec2 q){
+  float a = .012 * .95 * cos(uT * 1.25 + q.y * .95 - q.x * .12), b = .007 * 1.6 * cos(uT * 1.9 + q.y * 1.6 + q.x * .3 + 1.7);
+  return vec2(-.12 * a / .95 + .3 * b / 1.6, a + b) * 5.;
+}
+vec3 falCoul(vec3 p, float c, float t, vec3 rd){
+  vec3 n = falN(p, c, t);
+  // rugosité du calcaire : petites bosses et creux, effacés au loin
+  float rf = smoothstep(120., 20., t);
+  vec3 q3 = vec3(p.z * 1.4, p.y * 1.7, c);
+  n = normalize(n + rf * .55 * vec3(0., vn3(q3) - .5, vn3(q3 + 9.) - .5) + rf * .25 * vec3(0., vn3(q3 * 3.) - .5, vn3(q3 * 3. + 4.) - .5));
+  // bancs : la couleur suit les gradins du relief
+  float sy = p.y + 2.2 * (vn1(p.z * .045, c + 5.) - .5);
+  float b = floor(sy / 3.2), f = fract(sy / 3.2), lay = h21(vec2(b, c * 3.3));
+  vec3 alb = mix(vec3(.74, .71, .64), vec3(.9, .88, .82), lay);
+  alb = mix(alb, vec3(.86, .73, .56), smoothstep(.8, .9, lay) * .55);
+  alb *= 1. - .3 * smoothstep(.06, .0, f) - .12 * smoothstep(.94, 1., f);
+  // grain de la roche, petites cavités
+  float g1 = vn3(vec3(p.z * .9, p.y * .9, c)), g2 = vn3(vec3(p.z * 4., p.y * 4., c + 2.));
+  alb *= .8 + .24 * g1 + .1 * g2;
+  // grandes plaques plus chaudes (oxydes) ou plus grises
+  float pl = vn3(vec3(p.z * .05, p.y * .07, c + 12.));
+  alb = mix(alb, alb * vec3(1.04, .9, .74), smoothstep(.55, .75, pl) * .6);
+  alb = mix(alb, alb * vec3(.78, .79, .8), smoothstep(.45, .25, pl) * .5);
+  // cavités rares, allongées dans les bancs
+  alb *= 1. - .45 * smoothstep(.8, .86, vn3(vec3(p.z * .6, p.y * 2.4, c + 8.))) * step(.6, h21(vec2(b, c + 2.)));
+  // coulures grises (eau de pluie), longues et verticales ; fissures courtes
+  float cou = vn3(vec3(p.z * .35, p.y * .025, c + 5.)) * vn3(vec3(p.z * 1.3, p.y * .07, c + 6.));
+  alb = mix(alb, alb * vec3(.52, .52, .55), smoothstep(.3, .55, cou) * .7);
+  alb *= 1. - .3 * smoothstep(.02, .0, abs(vn3(vec3(p.z * .6, p.y * .09, c + 9.)) - .5)) * smoothstep(.55, .7, vn3(vec3(p.z * .2, p.y * .15, c + 10.)));
+  // garrigue : buissons sombres sur les replats et tout en haut
+  float H = falH(p.z, c);
+  float veg = smoothstep(.35, .7, n.y) * smoothstep(.6, .72, vn3(vec3(p.z * .9, p.y * .9, c + 3.)));
+  veg = max(veg, smoothstep(H - 3.8, H - 1.4, p.y + 1.6 * (vn3(vec3(p.z * .8, 0., c + 4.)) - .5)));
+  alb = mix(alb, mix(vec3(.09, .12, .06), vec3(.19, .22, .1), vn3(vec3(p.z * 2.5, p.y * 2.5, c + 7.))), veg);
+  // bande sombre des lichens au ras de l'eau, roche mouillée tout en bas
+  alb = mix(alb, vec3(.2, .2, .18), smoothstep(1.9, .8, p.y + .9 * (vn3(vec3(p.z * .7, 0., c + 11.)) - .5) + .3 * g2) * smoothstep(-.1, .2, p.y) * .8);
+  alb *= 1. - .35 * smoothstep(.35, .0, p.y);
+  float sh = ombreFal(p, c);
+  vec3 L = uAmb * (.6 + .4 * max(n.y, -.3)) * (.7 + .3 * smoothstep(-.5, .3, n.y + n.z)) + uSunC * max(dot(n, uSun), 0.) * sh;
+  // lumière renvoyée par l'eau claire sur le bas des falaises
+  L += (uSunC * .1 + uAmb * .1) * smoothstep(10., 0., p.y) * max(uSun.y, 0.);
+  return mix(alb * L, uFog, 1. - exp(-t * .0014));
+}
+// pin parasol vu de côté : tronc fin qui penche, deux branches, houppier plat en parasol aux bords en touffes
+bool pin(vec2 q, float H, vec4 hk, out vec3 col){
+  col = vec3(0.);
+  if (q.y < 0. || q.y > H * 1.08) return false;
+  float y = q.y / H, pen = (hk.x - .5) * .75;
+  float xc = q.x - pen * q.y;
+  float W = H * (.36 + .13 * hk.y);
+  float cx = (q.x - pen * H * .8) / W, cy = (y - .84) / .17;
+  float bord = .8 + .32 * vn3(vec3(q * .55, hk.z * 9.)) + .14 * vn3(vec3(q * 1.7, hk.w * 7.));
+  float f = pow(abs(cx), 2.4) + pow(abs(cy), cy > 0. ? 1.7 : 3.4);
+  if (f < bord && vn3(vec3(q * .8, hk.x * 5.)) > .34 * smoothstep(.5, 1., f / bord)) {
+    float lum = (.55 + .45 * smoothstep(-.8, .9, cy)) * (.72 + .45 * vn3(vec3(q * 1.3, hk.y * 3.)));
+    col = mix(vec3(.07, .12, .05), vec3(.17, .24, .09), hk.w) * lum;
+    return true;
+  }
+  float tw = H * .021 * (1.3 - y);
+  if (y < .76 && abs(xc) < tw) { col = vec3(.3, .22, .16) * (.65 + .35 * vn3(vec3(q * 4., hk.z))); return true; }
+  if (y > .5 && y < .82) {
+    float br = (y - .5) * H * (.8 + .4 * hk.z);
+    if (abs(xc - br) < tw * .75 || abs(xc + br * .75) < tw * .7) { col = vec3(.25, .19, .14); return true; }
+  }
+  return false;
+}
+// pins au bord des falaises, côté où va le rayon ; chaque arbre est vu de face (le houppier garde sa largeur)
+bool pins(vec3 ro, vec3 d, out vec3 col, out float tt){
+  col = vec3(0.); tt = 1e9;
+  float c = d.x < 0. ? -1. : 1.;
+  float L = length(d.xz);
+  if (L < 1e-4) return false;
+  vec2 dh = d.xz / L;
+  float den = c * dh.x - uFal.y * dh.y;
+  if (den < 1e-3) return false;
+  float zc = ro.z + dh.y * (uFal.x + uFal.y * max(ro.z, 0.) + uFal2.x * uFal.w + 5.5 - c * ro.x) / den;
+  float SP = 10., k0 = floor(zc / SP);
+  bool hit = false;
+  for (int k = -3; k <= 3; k++) {
+    float cell = k0 + float(k);
+    vec4 hk = h24(vec2(cell, c * 3.1 + 11.));
+    // par bosquets, plus nombreux vers le fond de la crique
+    if (hk.w > .75 * smoothstep(.25, .55, texture2D(uBruit, vec2(cell * .047 + c * .3, .52)).g)) continue;
+    float zt = (cell + .5 + (hk.x - .5) * .6) * SP;
+    if (zt < 4. || zt > uFal.z - 30.) continue;
+    float yt = falH(zt, c) - 1.2;
+    float xt = c * (falB(zt, c) + uFal2.x * yt + 2. + hk.y * 7.);
+    vec2 v = vec2(xt, zt) - ro.xz;
+    float tb = dot(v, dh), H = 9. + 7. * hk.z;
+    if (tb <= 0. || tb > tt) continue;
+    float lat = v.x * dh.y - v.y * dh.x;
+    if (abs(lat) > H * .7) continue;
+    vec3 pc;
+    if (pin(vec2(lat, ro.y + d.y * tb / L - yt), H, hk, pc)) { tt = tb; col = pc; hit = true; }
+  }
+  tt /= L;
+  return hit;
+}
+vec3 fond(vec3 ro, vec3 d){
+  float e = d.y, az = atan(d.x, d.z);
+  vec3 c = oiseaux(ciel(d), az, e);
+  float cote, t;
+  if (gFalOn) { t = gFalT; cote = gFalC; gFalOn = false; } else t = falT(ro, d, cote);
+  if (t > 0.) return falCoul(ro + d * t, cote, t, d);
+  vec3 lum = uAmb * 1.35 + uSunC * .42;
+  vec3 pc; float tp;
+  if (e > -.02 && pins(ro, d, pc, tp)) return mix(pc * lum, uFog, 1. - exp(-tp * .0014));
+  // au large : une île rocheuse, basse et voilée de bleu
+  float h, s;
+  t = cyl(ro, d, 7000., h, s);
+  if (t > 0. && e < .04 && e > -.002 && ro.y > .3) {
+    float u = (s / 7000. + .04) / .085;
+    float hi = 150. * pow(max(0., 1. - abs(u) * (1. - .25 * u)), .55) * (.7 + .3 * vn1(s * .004, 3.) + .12 * vn1(s * .03, 4.)) - 8.;
+    float u2 = (s / 7000. - .085) / .022;
+    hi = max(hi, 55. * max(0., 1. - u2 * u2) * (.8 + .3 * vn1(s * .02, 5.)) - 4.);
+    if (h < hi) {
+      // calcaire au soleil d'un côté, ombre de l'autre, maquis sombre en bas
+      float sl = vn1(s * .006, 6.) - vn1(s * .006 + .05, 6.);
+      vec3 ic = vec3(.66, .63, .56) * (uAmb * 1.1 + uSunC * .5 * (.6 + 4. * sl * (uSun.x < 0. ? -1. : 1.)));
+      ic = mix(ic, vec3(.2, .24, .16) * lum, smoothstep(hi * .45, hi * .1, h) * .55);
+      c = mix(ic, mix(uFog, uHor, .5), .38);
+    }
+  }
+  // la mer, au-delà des 3 km dessinés, jusqu'à l'horizon
+  if (e < 0.) c = mix(mix(uDeep, ciel(vec3(d.x, -d.y, d.z)), .8), uFog, .3);
+  return c;
+}
+#endif
+
+#ifdef DECOR_FJORD
+// ---------- fjord : parois immenses et sombres, cascades, brume accrochée à mi-hauteur ----------
+// une cascade : un ruban d'eau qui tombe du haut de la paroi, toujours vu de face (comme les pins de la crique),
+// posé juste devant la roche ; renvoie la part d'eau blanche (0 = pas de cascade), t = distance sur le rayon
+float cascade(vec3 ro, vec3 d, float zc, float cote, float w, out float t){
+  t = 1e9;
+  float L = length(d.xz);
+  if (L < 1e-4 || (d.x < 0. ? -1. : 1.) != cote) return 0.;
+  vec2 dh = d.xz / L;
+  float H = falH(zc, cote), y = H * .5, tb = 0., lat = 0.;
+  for (int i = 0; i < 2; i++) {
+    vec2 v = vec2(cote * (falB(zc, cote) + uFal2.x * y - 4.), zc) - ro.xz;
+    tb = dot(v, dh);
+    lat = v.x * dh.y - v.y * dh.x;
+    y = ro.y + d.y * tb / L;
+  }
+  if (tb <= 0. || y < -1. || y > H) return 0.;
+  // le ruban ondule et s'élargit en bas ; l'eau file vers le bas ; embruns au pied
+  float u = lat + 2.2 * sin(y * .021 + zc) + 1. * sin(y * .07 + zc * .3);
+  float W = w * (.7 + .6 * smoothstep(H, 0., y));
+  float f = vn3(vec3(u * 1.1, (y + uT * 14.) * .05, zc)) * .6 + vn3(vec3(u * 3., (y + uT * 19.) * .13, zc + 1.)) * .4;
+  float a = smoothstep(W, W * .25, abs(u)) * smoothstep(H + 1., H - 10., y) * (.45 + .7 * f);
+  a = max(a, exp(-u * u / (W * W * 6.)) * smoothstep(55., 0., y) * .6);
+  t = tb / L;
+  return clamp(a, 0., 1.);
+}
+float cascades(vec3 ro, vec3 d, out float t){
+  float a = 0., tt;
+  t = 1e9;
+  float k = cascade(ro, d, 520., -1., 6., tt); if (k > a) { a = k; t = tt; }
+  k = cascade(ro, d, 760., 1., 9., tt); if (k > a) { a = k; t = tt; }
+  k = cascade(ro, d, 1250., -1., 8., tt); if (k > a) { a = k; t = tt; }
+  k = cascade(ro, d, 1750., 1., 11., tt); if (k > a) { a = k; t = tt; }
+  return a;
+}
+vec3 brumeC(){ return uFog * 1.04 + uAmb * .22; }
+// banc de brume accroché aux parois, à mi-hauteur : traversé par le rayon entre 0 et t
+vec3 brumeF(vec3 col, vec3 ro, vec3 d, float t){
+  if (abs(d.y) < 1e-4) return col;
+  float yb = 250. + 60. * texture2D(uBruit, vec2(uT * .0015, .8)).r;
+  float t0 = (yb - 28. - ro.y) / d.y, t1 = (yb + 28. - ro.y) / d.y;
+  float a = clamp(min(t0, t1), 0., t), b = clamp(max(t0, t1), 0., t);
+  if (b - a < .5) return col;
+  vec3 m = ro + d * (.5 * (a + b));
+  float dens = smoothstep(.45, .8, texture2D(uBruit, vec2(m.z * .0011 - uT * .002, m.x * .0013 + .4)).r * .7 + texture2D(uBruit, vec2(m.z * .004 + uT * .003, .2)).g * .3);
+  dens *= smoothstep(uFal.x + 60., uFal.x - 20., abs(m.x) - uFal.y * m.z);
+  return mix(col, brumeC(), (1. - exp(-(b - a) * .01)) * dens * .6);
+}
+vec3 falCoul(vec3 p, float c, float t, vec3 rd){
+  vec3 n = falN(p, c, t);
+  float H = falH(p.z, c);
+  // gneiss sombre : grandes plaques plus claires, veines, coulures noires
+  float g1 = vn3(vec3(p.z * .02, p.y * .02, c)), g2 = vn3(vec3(p.z * .11, p.y * .09, c + 2.)), g3 = vn3(vec3(p.z * .5, p.y * .45, c + 4.));
+  vec3 alb = mix(vec3(.22, .23, .24), vec3(.42, .41, .39), g1) * (.78 + .32 * g2) * (.85 + .22 * g3);
+  alb *= 1. - .45 * smoothstep(.55, .78, vn3(vec3(p.z * .08, p.y * .004, c + 5.)));
+  // forêt sur les éboulis du bas, mousse et herbe sur les replats
+  float pied = smoothstep(falTalus(p.z, c) * 1.15 + 25. * (g2 - .5), falTalus(p.z, c) * .7, p.y);
+  float rep = smoothstep(.35, .6, n.y) * smoothstep(.45, .6, g2);
+  vec3 vg = mix(vec3(.06, .11, .05), vec3(.15, .21, .08), g3) * (.7 + .45 * vn3(vec3(p.z * 1.3, p.y * 1.1, c + 8.)));
+  alb = mix(alb, vg, max(pied, rep * .85));
+  // neige dans les couloirs du haut
+  float sn = smoothstep(H - 120., H - 40., p.y + 80. * (g2 - .5)) * smoothstep(.55, .7, vn3(vec3(p.z * .03, p.y * .015, c + 9.)));
+  alb = mix(alb, vec3(.9, .92, .95), sn * .9);
+  float sh = ombreFal(p, c);
+  vec3 L = uAmb * (.62 + .38 * max(n.y, -.3)) + uSunC * max(dot(n, uSun), 0.) * sh;
+  vec3 col = alb * L;
+  return mix(col, uFog, (1. - exp(-t * .00045)) * .75);
+}
+vec3 fond(vec3 ro, vec3 d){
+  float e = d.y, az = atan(d.x, d.z);
+  vec3 c = oiseaux(ciel(d), az, e);
+  float cote, t;
+  if (gFalOn) { t = gFalT; cote = gFalC; gFalOn = false; } else t = falT(ro, d, cote);
+  float tc, ac = cascades(ro, d, tc);
+  vec3 bl = vec3(.9, .94, .97) * (uAmb * 1.25 + uSunC * .5);
+  if (t > 0.) {
+    vec3 col = falCoul(ro + d * t, cote, t, d);
+    if (ac > 0. && tc < t + 8.) col = mix(col, mix(bl, uFog, (1. - exp(-tc * .0006)) * .85), ac);
+    return brumeF(col, ro, d, t);
+  }
+  vec3 lum = uAmb * 1.35 + uSunC * .42;
+  vec3 voile = mix(uFog, uHor, .35);
+  float h, s;
+  // sommets au-delà des parois, enneigés et voilés
+  t = cyl(ro, d, 6000., h, s);
+  if (t > 0.) {
+    float hs = 1050. + 380. * texture2D(uBruit, vec2(s * .00021, .33)).r + 120. * texture2D(uBruit, vec2(s * .0011, .71)).g;
+    if (h < hs) {
+      float sn = smoothstep(hs - 260., hs - 90., h + 140. * (texture2D(uBruit, vec2(s * .002, h * .002)).b - .5));
+      vec3 mc = mix(vec3(.3, .31, .33) * lum, vec3(.9, .92, .96) * (uAmb + uSunC * .7), sn);
+      c = mix(mc, voile, .62);
+    }
+  }
+  // le fond du fjord (il tourne) : une paroi lointaine dans la brume
+  if (d.z > 0.) {
+    t = (uFal.z - ro.z) / d.z;
+    vec3 p = ro + d * t;
+    float hf = 560. + 260. * texture2D(uBruit, vec2(p.x * .0007 + .3, .15)).r + 90. * texture2D(uBruit, vec2(p.x * .003, .55)).g;
+    if (p.y < hf) {
+      float sn = smoothstep(hf - 150., hf - 40., p.y) * step(.5, texture2D(uBruit, vec2(p.x * .004, p.y * .003)).r);
+      vec3 fc = mix(mix(vec3(.2, .22, .22), vec3(.08, .13, .08), smoothstep(150., 60., p.y)) * lum, vec3(.9, .92, .95) * (uAmb + uSunC * .6), sn * .8);
+      c = mix(fc, voile, .72);
+      return brumeF(c, ro, d, t);
+    }
+  }
+  return brumeF(c, ro, d, 3000.);
+}
+#endif
+
+#ifdef DECOR_AUTOMNE
+// ---------- lac d'automne : érables rouges et orange, bouleaux jaunes, collines en taches de couleurs ----------
+// couleur d'un bois d'automne selon x : épicéas sombres, érables rouges, orange, jaunes, un peu de vert
+vec3 automneC(float x){
+  vec3 c = vec3(.06, .11, .06);
+  c = mix(c, vec3(.5, .08, .05), smoothstep(.14, .2, x));
+  c = mix(c, vec3(.74, .22, .05), smoothstep(.34, .42, x));
+  c = mix(c, vec3(.84, .45, .08), smoothstep(.5, .58, x));
+  c = mix(c, vec3(.86, .66, .14), smoothstep(.66, .74, x));
+  c = mix(c, vec3(.42, .46, .13), smoothstep(.86, .93, x));
+  return c;
+}
+// une rangée d'arbres d'automne : érables (couronne large faite de touffes), bouleaux (tronc blanc marqué de noir,
+// feuillage jaune léger), quelques épicéas. Renvoie la couverture 0..1 (bords adoucis) ; w = taille d'un pixel (m) à
+// cette distance : les détails plus fins qu'un pixel s'effacent (pas de scintillement ni d'effet pixelisé).
+float arbresA(float s, float y, float sp, float hmin, float hmax, float gr, float cote, float dens, float w, out vec3 col){
+  col = vec3(0.);
+  if (y < -w || y > hmax * 1.05) return 0.;
+  float c = floor(s / sp), cov = 0.;
+  float fin = smoothstep(.7, .25, w);   // détails d'un demi-mètre : seulement s'ils couvrent assez de pixels
+  for (int k = -1; k <= 1; k++) {
+    float cc = c + float(k);
+    vec4 hk = h24(vec2(cc, gr));
+    if (fract(hk.w * 13.7) > dens) continue;
+    float H = mix(hmin, hmax, hk.y), yy = y / H;
+    if (yy > 1.05) continue;
+    float x = s - (cc + .5 + (hk.x - .5) * .7) * sp;
+    float ty = fract(hk.z * 7.13), a = 0., lum = 1.;
+    vec3 b = vec3(0.);
+    if (ty < .58) {
+      // érable : enveloppe ronde ; à l'intérieur, des touffes (bruit lisse) plus clairsemées vers le bord
+      float W = H * (.38 + .1 * hk.w), q = (yy - .58) / .42;
+      float env = W * sqrt(max(0., 1. - q * q)) * (.86 + .22 * vn3(vec3(s * .22, y * .22, cc)));
+      vec2 qq = vec2(s, y) + hk.xy * 61.;
+      float pres = smoothstep(.12, .04, w);
+      float D = vn3(vec3(qq * .75, cc)) * .62 + vn3(vec3(qq * 1.9, cc + 3.)) * .38 * fin + .19 * (1. - fin);
+      D += (vn3(vec3(qq * 6.5, cc + 9.)) - .5) * .22 * pres;
+      float br = abs(x) / max(env, .05);
+      float seuil = .28 + .3 * br * br + .2 * smoothstep(.65, 1., abs(q));
+      float kd = .05 + w * .35;
+      a = smoothstep(seuil - kd, seuil + kd, D) * smoothstep(1.2, 1.05, br) * step(abs(q), 1.);
+      float hue = clamp(.22 + .62 * fract(hk.w * 3.7 + hk.y * .31) + (vn3(vec3(qq * .28, cc + 7.)) - .5) * .5, .18, .84);
+      b = automneC(hue);
+      b = mix(b, vec3(.24, .33, .09), smoothstep(.55, .0, br) * smoothstep(.6, .2, yy) * .45 * hk.z);
+      float dd = clamp((D - seuil) * 3., 0., 1.);
+      lum = (.5 + .5 * yy) * (.6 + .55 * dd);
+      b = mix(b, b * vec3(1.15, 1.08, .85) + vec3(.05, .03, 0.), dd * .5);
+      // de près : chaque feuille a sa teinte et son éclat
+      b *= 1. + (vn3(vec3(qq * 9., cc + 11.)) - .5) * .45 * pres;
+      // tronc et branches dans les trous du feuillage
+      float y0 = (yy - .3) * H, bw = H * .012 * (1.2 - yy);
+      float bd = yy > .3 ? min(min(abs(x - y0 * (.55 + .3 * hk.x)), abs(x + y0 * (.5 + .3 * hk.z))), abs(x - y0 * .08 * (hk.w - .5))) : abs(x);
+      if (yy < .3) bw = H * .024;
+      float ab = clamp((bw - bd) / w + .5, 0., 1.) * min(1., 2. * bw / w) * step(yy, .85) * step(br, .95);
+      if (ab > a) { b = vec3(.13, .1, .08); lum = .75; a = ab; }
+    } else if (ty < .86) {
+      // bouleau : couronne étroite et légère, tronc blanc
+      float W = H * (.2 + .05 * hk.w), q = (yy - .66) / .34;
+      float cr = W * sqrt(max(0., 1. - q * q)) * (.75 + .35 * vn3(vec3(s * .9, y * .9, cc)));
+      float D = vn3(vec3(s * 1.6, y * 1.6, cc + 4.)) * fin + .55 * (1. - fin);
+      a = smoothstep(cr + w, cr - w, abs(x)) * smoothstep(.28, .42, D);
+      b = mix(vec3(.82, .6, .13), vec3(.9, .76, .25), hk.w) * (.75 + .35 * vn3(vec3(s * 2., y * 2., cc * 5.)) * fin);
+      lum = .7 + .4 * yy;
+      float tw = H * .018 * (1.1 - yy * .6);
+      float at = clamp((tw - abs(x)) / w + .5, 0., 1.) * min(1., 2. * tw / w) * step(yy, .92);
+      if (at > a * .8) {
+        b = vec3(.86, .85, .8) * (1. - .8 * smoothstep(.62, .75, vn3(vec3(x * 3., y * 6., cc))) * fin);
+        lum = .95;
+        a = max(a, at);
+      }
+    } else {
+      // épicéa : étages de branches, bords adoucis
+      float W = H * (.16 + .04 * hk.w), et = fract(yy * (7. + 3. * hk.w) + hk.x * 3.);
+      // branches qui débordent irrégulièrement (pas d'étages réguliers en pagode)
+      float r = W * pow(max(1. - yy, 0.), 1.05) * (.78 + .32 * vn3(vec3(s * 1.4, y * 1.6, cc)) + .12 * (vn3(vec3(s * 3.5, y * 3.5, cc + 6.)) - .5) * fin);
+      r = max(r, yy < .97 ? H * .012 : 0.);
+      a = smoothstep(r + w, r - w, abs(x)) * step(yy, 1.);
+      b = vec3(.05, .1, .06);
+      lum = (.65 + .35 * mix(.5, smoothstep(.15, .85, et), fin)) * (.8 + .3 * vn3(vec3(s * 2.2, y * 2.2, cc + 2.)) * fin);
+    }
+    if (a > .001) {
+      float nx = clamp(x / max(H * .3, .05), -1., 1.);
+      vec3 cc3 = b * lum * (.58 + .42 * clamp(nx * cote * 1.4 + .1, -1., 1.));
+      col = mix(col, cc3, a);
+      cov = max(cov, a);
+    }
+  }
+  // couleur non prémultipliée (la couverture sert au mélange avec le fond)
+  if (cov > .001) col /= cov;
+  return cov;
+}
+// palette d'une forêt d'automne vue de loin (conifères vert sombre, cramoisi, rouge, orange, or, vert-jaune)
+vec3 paletteA(float x){
+  vec3 c = vec3(.07, .14, .08);
+  c = mix(c, vec3(.42, .07, .07), smoothstep(.16, .22, x));
+  c = mix(c, vec3(.66, .14, .06), smoothstep(.3, .38, x));
+  c = mix(c, vec3(.86, .4, .08), smoothstep(.46, .54, x));
+  c = mix(c, vec3(.88, .64, .15), smoothstep(.62, .7, x));
+  c = mix(c, vec3(.5, .55, .16), smoothstep(.8, .88, x));
+  c = mix(c, vec3(.2, .3, .12), smoothstep(.92, .98, x));
+  return c;
+}
+// une colline boisée : silhouette arrondie hérissée de cimes, couverte de couronnes d'arbres (cellules) aux couleurs
+// par taches ; brume dans les creux et au pied. Renvoie la couverture (bord adouci au pixel) ; col = couleur finale.
+float colline(vec3 ro, vec3 d, float D, float h0, float amp, float sd, float cote, vec3 lum, float pxA, out vec3 col){
+  float h, s;
+  col = vec3(0.);
+  float t = cyl(ro, d, D, h, s);
+  if (t <= 0.) return 0.;
+  float u = s / D, w = t * pxA;
+  float H = h0 + amp * (vn1(u * 4. + sd, sd) * .6 + vn1(u * 11. + sd, sd + 1.) * .3 + vn1(u * 29., sd + 2.) * .1);
+  // cimes sur la crête (arbres de ~6 m), effacées si plus petites qu'un pixel
+  float cim = smoothstep(3., 1., w);
+  H += (2.5 * vn1(s / 5.5, sd + 3.) + 1.2 * vn1(s / 2.2, sd + 4.)) * cim;
+  float a = clamp((H - h) / w + .5, 0., 1.);
+  if (a <= 0. || h < -2.) return 0.;
+  // grandes taches de couleur (essences), puis chaque couronne avec sa nuance
+  float m = vn3(vec3(s * .008, h * .012, sd)) * .5 + vn3(vec3(s * .022, h * .03, sd + 1.)) * .32 + vn3(vec3(s * .06, h * .08, sd + 2.)) * .18;
+  m = clamp(m * 1.35 - .16, 0., 1.);
+  // grille des couronnes déformée (tailles et rangs irréguliers)
+  vec2 q = vec2(s, h * 1.25) / 3.6;
+  q += (vec2(vn3(vec3(q * .35, sd + 6.)), vn3(vec3(q * .35, sd + 8.))) - .5) * 1.6;
+  vec2 ci = floor(q), cf = fract(q);
+  float best = 9.;
+  vec2 bid = ci, bo = vec2(0.);
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 g = vec2(float(x), float(y)), o = h24(ci + g + sd).xy * .8 + .1, v = g + o - cf;
+    float dd = dot(v, v);
+    if (dd < best) { best = dd; bid = ci + g; bo = v; }
+  }
+  float id = h21(bid + sd * 3.1);
+  float fc = smoothstep(1.8, .8, w);   // couronnes visibles seulement si elles couvrent quelques pixels
+  vec3 c = paletteA(clamp(m + (id - .5) * .1 * fc, 0., 1.));
+  c = mix(c, vec3(dot(c, vec3(.33))), .12);
+  // chaque couronne : ronde et bombée, éclairée du côté du soleil ; creux d'ombre entre les couronnes
+  float r = sqrt(best);
+  float dome = smoothstep(.75, .1, r);
+  float sun = clamp(-bo.x * cote * 1.2 + bo.y * .7, -1., 1.);
+  // bosquets : groupes de couronnes plus ou moins éclairés, trouées d'ombre
+  float bq = vn3(vec3(s * .09, h * .11, sd + 9.));
+  c *= mix(.85, (.62 + .42 * dome) * (.9 + .2 * sun * dome), fc) * (.72 + .45 * bq);
+  // relief de la colline : creux plus sombres, croupes au soleil
+  float rel = vn1(u * 9. + sd * 2., sd + 5.) - vn1(u * 9. + sd * 2. + .03, sd + 5.);
+  c *= .82 + .3 * clamp(.5 + rel * 25. * cote, 0., 1.);
+  c *= lum;
+  // perspective aérienne : plus c'est loin, plus c'est pâle et bleuté
+  vec3 air = mix(uFog, uHor, .45) * 1.02;
+  c = mix(c, air, (1. - exp(-t * .0013)) * .88);
+  // brume : au pied de la colline et en lambeaux qui s'accrochent aux pentes, elle dérive doucement
+  float hb = (h - h0 * .2) / (amp * .9 + h0);
+  float nb = texture2D(uBruit, vec2(s * .0011 + uT * .0007 + sd, h * .006 + .2)).r * .65 + texture2D(uBruit, vec2(s * .0035 - uT * .001, h * .015 + sd)).g * .35;
+  float bru = smoothstep(.45, .05, hb) * .75 + smoothstep(.56, .78, nb) * smoothstep(.85, .25, hb) * .7;
+  c = mix(c, uFog * 1.06 + uAmb * .22, clamp(bru, 0., .9));
+  col = c;
+  return a;
+}
+#ifndef DECOR_PEINT
+vec3 fond(vec3 ro, vec3 d){
+  float e = d.y, az = atan(d.x, d.z);
+  vec3 c = oiseaux(ciel(d), az, e);
+  if (e > .42) return c;
+  vec3 lum = uAmb * 1.35 + uSunC * .42;
+  float cote = uSun.x * cos(az) - uSun.z * sin(az);
+  float Ds = rivLoin(az), h, s, t;
+  vec3 ac;
+  const float FG = .0012;
+  float pxA = 2. * uTan / uRes.y * (ro.y < .3 ? 2. : 1.2);
+  // trois rangs de collines boisées, du plus lointain au plus proche, la brume dans les creux
+  vec3 hc;
+  float ah = colline(ro, d, Ds + 1400., 170., 360., 7., cote, lum, pxA, hc);
+  c = mix(c, hc, ah);
+  ah = colline(ro, d, Ds + 600., 60., 210., 3., cote, lum, pxA, hc);
+  c = mix(c, hc, ah);
+  ah = colline(ro, d, Ds + 200., 18., 75., 11., cote, lum, pxA, hc);
+  c = mix(c, hc, ah);
+  // lisière de la forêt derrière la rive : couronnes serrées de toutes les couleurs ; dans les trous, le sous-bois
+  // sombre et des troncs (quelques bouleaux blancs) ; coiffée d'arbres qui dépassent
+  t = cyl(ro, d, Ds + 26., h, s);
+  if (t > 0.) {
+    float w = t * pxA, fin = smoothstep(.7, .25, w);
+    float mur = 7. + 6. * vn3(vec3(s * .04, 0., 8.)) + 2. * vn3(vec3(s * .2, 0., 9.));
+    float am = clamp((mur - h) / w + .5, 0., 1.);
+    if (am > 0.) {
+      vec2 qq = vec2(s, h);
+      float D = vn3(vec3(qq * .5, 6.)) * .6 + vn3(vec3(qq * 1.3, 7.)) * .4 * fin + .2 * (1. - fin) + (vn3(vec3(qq * 5., 8.)) - .5) * .2 * smoothstep(.12, .04, w);
+      float hue = clamp(vn3(vec3(qq * .09, 9.)) * .8 + vn3(vec3(qq * .3, 10.)) * .25 - .02, .16, .9);
+      float yr = clamp(h / mur, 0., 1.);
+      vec3 cou = automneC(hue) * (.45 + .7 * D) * (.7 + .35 * yr);
+      // sous-bois : sombre, troncs verticaux (gris, parfois blancs)
+      float ct = floor(s / 1.6), xt = s - (ct + .5 + (h21(vec2(ct, 3.)) - .5) * .6) * 1.6;
+      float tw = .11 + .06 * h21(vec2(ct, 4.));
+      float at = clamp((tw - abs(xt)) / w + .5, 0., 1.) * min(1., 2. * tw / w);
+      vec3 sb = mix(vec3(.05, .04, .03), h21(vec2(ct, 5.)) > .75 ? vec3(.7, .68, .62) : vec3(.16, .13, .1), at);
+      float trou = smoothstep(.46, .3, D) * (.35 + .65 * smoothstep(.65, .15, yr));
+      vec3 fc = mix(cou, sb, trou);
+      c = mix(c, mix(fc * lum, uFog, 1. - exp(-t * FG)), am);
+    }
+    float a = arbresA(s, h - mur + 3., 4.2, 6., 12., 41., cote, 1., w, ac);
+    c = mix(c, mix(ac * lum, uFog, 1. - exp(-t * FG)), a);
+  }
+  // arbres à mi-distance, puis grands arbres au bord de l'eau, espacés irrégulièrement
+  t = cyl(ro, d, Ds + 13., h, s);
+  if (t > 0.) { float a = arbresA(s, h - .8, 5.3, 9., 17., 29., cote, .8, t * pxA, ac); c = mix(c, mix(ac * lum, uFog, 1. - exp(-t * FG)), a); }
+  t = cyl(ro, d, Ds + 4. + 3. * vn1(atan(d.x, d.z) * 40., 2.), h, s);
+  if (t > 0.) { float a = arbresA(s, h - .4, 8.5, 10., 21., 17., cote, .62, t * pxA, ac); c = mix(c, mix(ac * lum, uFog, 1. - exp(-t * FG)), a); }
+  // la rive : herbe sèche, feuilles tombées
+  t = cyl(ro, d, Ds, h, s);
+  if (t > 0.) {
+    float hr = .6 + .3 * vn3(vec3(s * .3, 0., 4.)), ar = clamp((hr - h) / (t * pxA) + .5, 0., 1.);
+    vec3 bc = mix(vec3(.25, .26, .1), vec3(.45, .38, .2), vn3(vec3(s * .4, h * 3., 6.)));
+    bc = mix(bc, vec3(.6, .24, .07), smoothstep(.62, .75, vn3(vec3(s * 1.2, h * 4., 8.))) * .55);
+    c = mix(c, mix(bc * lum, uFog, 1. - exp(-t * FG)), ar);
+  }
+  return c;
+}
+#else
+// ---------- décor peint (peinture.js) : couches précalculées posées sur des cylindres ----------
+// tx : texture d'une couche (couleurs prémultipliées), ly = (distance, hauteur min, hauteur max, demi-ouverture) ;
+// dans un reflet (ref = 1), l'image est étirée à la verticale et floue, de plus en plus près de nous
+vec4 couche(sampler2D tx, vec4 ly, vec3 ro, vec3 d, float ref, float flou){
+  float h, s;
+  float t = cyl(ro, d, ly.x, h, s);
+  if (t <= 0.) return vec4(0.);
+  float u = (s / ly.x) / (2. * ly.w) + .5, v = 1. - (h - ly.y) / (ly.z - ly.y);
+  if (v < 0. || v > 1.) return vec4(0.);
+  if (ref < .5) return texture2D(tx, vec2(u, v));
+  float dv = (.004 + .01 * flou) * (ly.x < 200. ? 1. : .5);
+  return (texture2D(tx, vec2(u, v), flou) * .4 + texture2D(tx, vec2(u, clamp(v - dv, 0., 1.)), flou) * .3 + texture2D(tx, vec2(u, clamp(v + dv, 0., 1.)), flou) * .3);
+}
+vec3 fond(vec3 ro, vec3 d){
+  float e = d.y, az = atan(d.x, d.z);
+  vec3 c = ciel(d);
+  // ciel d'automne : bleu doux qui blanchit (laiteux) vers l'horizon ; nuages peints, fins et vaporeux
+  c = mix(c, mix(uHor, vec3(1.) * (uAmb * 1.15 + uSunC * .3), .5), smoothstep(.3, 0., e) * .55 * (1. - uNuit * .8));
+  if (e > 0.) {
+    float nu = texture2D(uTx0, vec2(az / (2. * uPOuv) + .5, 1. - clamp(e / .7, 0., 1.))).a;
+    c = mix(c, vec3(1.) * (.6 * uSunC + uAmb * .95), nu * .85);
+  }
+  c = oiseaux(c, az, e);
+  // couleurs peintes de jour : éclairées selon l'heure
+  vec3 lumN = (uAmb * 1.35 + uSunC * .42) / vec3(1.17, 1.24, 1.33);
+  float ref = ro.y < .3 ? 1. : 0.;
+  float fl = ref * clamp(2.6 - length(ro.xz - uCam.xz) * .045, 0., 2.6);
+  vec4 m = couche(uTx1, uLy1, ro, d, ref, fl);
+  c = c * (1. - m.a) + m.rgb * lumN;
+  m = couche(uTx2, uLy2, ro, d, ref, fl);
+  c = c * (1. - m.a) + m.rgb * lumN;
+  m = couche(uTx3, uLy3, ro, d, ref, fl);
+  c = c * (1. - m.a) + m.rgb * lumN;
+  // le reflet est un peu plus sombre que le paysage
+  return c * (1. - .12 * ref);
+}
+#endif
+#endif
+#ifdef FEUILLES_DECO
+// petites feuilles mortes (érable, bouleau) : o = position dans la feuille, r = taille ; a = couverture
+vec4 feuilleP(vec2 o, float r, vec4 hk, float aa){
+  float an = atan(o.y, o.x) + hk.z * 6.2832, d = length(o);
+  float er = hk.w > .62 ? (.68 + .32 * pow(.5 + .5 * cos(5. * an), .55)) * (.86 + .14 * sin(an)) : .42 + .58 * pow(abs(cos(an * .5 + .3)), .7);
+  float k = smoothstep(r * er, r * er - aa, d);
+  float h = fract(hk.x * 5.3);
+  vec3 c = h < .2 ? vec3(.5, .1, .05) : h < .45 ? vec3(.7, .28, .07) : h < .7 ? vec3(.78, .55, .14) : vec3(.38, .26, .13);
+  return vec4(c * (.7 + .3 * hk.y), k);
+}
+// feuilles qui flottent et dérivent doucement, plus nombreuses près des rives
+vec4 feuillesEau(vec2 p, float fp){
+  if (fp > .07) return vec4(0.);
+  vec2 q = p + uT * vec2(.025, -.012);
+  float zone = .25 + .55 * smoothstep(.35, .75, texture2D(uBruit, q * .03 + .6).g) + .35 * smoothstep(-6., 0., rive(p.x) - p.y);
+  vec2 c = q / .6, i = floor(c), f = fract(c);
+  vec4 hk = h24(i + 9.1);
+  if (hk.w > zone * .45) return vec4(0.);
+  vec4 l = feuilleP((f - (hk.xy * .5 + .25)) * .6, .06 + .05 * hk.z, h24(i + 2.3), max(.006, fp * 1.5));
+  l.a *= smoothstep(.07, .03, fp);
+  return l;
+}
+// feuilles tombées dans l'herbe de la berge
+vec4 feuillesSol(vec2 p, float fp){
+  vec2 c = p / .32, i = floor(c), f = fract(c);
+  vec4 hk = h24(i + 4.7);
+  if (hk.w > .5 || fp > .05) return vec4(0.);
+  vec4 l = feuilleP((f - (hk.xy * .5 + .25)) * .32, .045 + .035 * hk.z, h24(i + 8.8), max(.004, fp * 1.5));
+  l.a *= smoothstep(.05, .02, fp);
+  return l;
+}
+#endif
 // ---------- objets : ponton (gauche) et cabane (droite) ----------
 #ifdef OBJ_ZENI
 float boite(vec3 ro, vec3 rd, vec3 a, vec3 b, out vec3 n){
@@ -142178,6 +143574,9 @@ float jeuRayon(vec3 ro, vec3 rd, out vec3 n, out float id){
     if (float(i) >= uNJo) break;
     vec4 o = uJo[i];
     if (o.w < .5 || (o.w > 1.5 && o.w < 3.5)) continue;
+#ifdef JEU_NOUVEAUX
+    if (o.w > 4.5) continue;
+#endif
     vec3 c, rad;
     if (o.w < 1.5) { c = vec3(o.x, .1 + jBob(o), o.y); rad = vec3(o.z, o.z * 1.05, o.z); }
     else { c = vec3(o.x, -.16 * o.z, o.y); rad = vec3(o.z, .62 * o.z, .85 * o.z); }
@@ -142218,6 +143617,14 @@ vec3 jeuCoul(vec3 p, vec3 n, float id, vec3 rd){
     vec3 q = (p - vec3(o.x, 0., o.y)) * 2.5 + s.z * 7.;
     alb = mix(vec3(.4, .39, .38), vec3(.56, .53, .5), vn3(q)) * (.8 + .3 * vn3(q * 4.));
     alb = mix(alb, vec3(.6, .6, .38), smoothstep(.68, .8, vn3(q * 1.7 + 3.)) * .6);
+#ifdef DECOR_CRIQUE
+    alb = mix(vec3(.72, .7, .64), vec3(.9, .88, .82), vn3(q)) * (.78 + .3 * vn3(q * 4.));
+    alb *= 1. - .45 * smoothstep(.7, .78, vn3(q * 3.3 + 2.));
+#endif
+#ifdef DECOR_FJORD
+    alb = mix(vec3(.2, .21, .22), vec3(.36, .36, .35), vn3(q)) * (.8 + .3 * vn3(q * 4.));
+    alb = mix(alb, vec3(.14, .22, .1), smoothstep(.62, .75, vn3(q * 1.3 + 7.)) * smoothstep(.1, .4, p.y) * .7);
+#endif
     float mo = smoothstep(.09, .0, p.y);
     alb *= 1. - .45 * mo;
     spec = .08 + .6 * mo;
@@ -142233,6 +143640,9 @@ void jeuRides(vec2 p, inout vec2 g, inout float ecume, inout float sous){
     if (float(i) >= uNJo) break;
     vec4 o = uJo[i];
     if (o.w < .5 || (o.w > 1.5 && o.w < 3.5)) continue;
+#ifdef JEU_NOUVEAUX
+    if (o.w > 4.5) continue;
+#endif
     vec2 v = p - o.xy;
     float r = o.w < 1.5 ? o.z * .95 : o.z * .97;
     if (o.w > 3.5) {
@@ -142295,6 +143705,88 @@ vec3 jeuPlat(vec3 c, vec2 p, float fp){
   return c;
 }
 #endif
+#if defined(OBJETS_JEU) && (defined(JEU_VAGUES) || defined(JEU_COURANT))
+// vaguelettes (5) : quelques crêtes qui roulent vers la plage ; o.z = demi-longueur, angle = sens de la crête.
+// courant (6) : une bande où l'eau file ; o.z = demi-largeur, angle = sens du courant, s.w = force (m/s).
+void jeuEaux(vec2 p, inout vec2 g, inout float ecume){
+  for (int i = 0; i < 12; i++) {
+    if (float(i) >= uNJo) break;
+    vec4 o = uJo[i];
+    if (o.w < 4.5 || o.w > 6.5) continue;
+    vec4 s = uJs[i];
+    float ca = cos(s.z), sa = sin(s.z);
+    vec2 v = p - o.xy;
+    vec2 l = vec2(ca * v.x + sa * v.y, -sa * v.x + ca * v.y), nrm = vec2(-sa, ca);
+    float tch = s.y > 0. ? exp(-max(uT - s.y, 0.) * 2.) * step(s.y, uT) : 0.;
+    if (o.w < 5.5) {
+      if (abs(l.y) > 2.6 || abs(l.x) > o.z + 1.5) continue;
+      float env = smoothstep(o.z + 1.2, o.z - 1.2, abs(l.x)) * exp(-l.y * l.y / 1.3);
+      float ph = l.y * 5.2 + uT * 2.4 + .4 * sin(l.x * .9 + uT * .7);
+      g += nrm * cos(ph) * .17 * env * (1. + tch);
+      float lueur = s.x > .5 && s.x < 1.5 ? .25 + .15 * sin(uT * 2.2) : 0.;
+      ecume += pow(max(sin(ph), 0.), 10.) * env * (.4 + lueur) + tch * .35 * env;
+    } else {
+      float w = o.z, Lc = 30.;
+      if (abs(l.y) > w + 1.5 || abs(l.x) > Lc + 4.) continue;
+      float env = smoothstep(w + .8, w - .8, abs(l.y)) * smoothstep(Lc + 4., Lc - 4., abs(l.x));
+      float vit = .8 + .5 * (s.w > 0. ? s.w : 1.5);
+      float n1 = texture2D(uBruit, vec2(l.x * .045 - uT * vit * .045, l.y * .35 + o.x * .1)).r;
+      float n2 = texture2D(uBruit, vec2(l.x * .11 - uT * vit * .11, l.y * .9 + .5)).g;
+      // l'eau file : rides allongées dans le sens du courant, traînées d'écume, remous sur les bords
+      g = mix(g, g * .4, env);
+      g += nrm * (n2 - .5) * .24 * env + vec2(ca, sa) * (n1 - .5) * .05 * env;
+      float n3 = texture2D(uBruit, vec2(l.x * .02 - uT * vit * .02, l.y * .12 + .7)).b;
+      ecume += smoothstep(.66, .85, n1 * .6 + n2 * .5) * .35 * env * smoothstep(.35, .6, n3);
+      float eb = abs(l.y) - w + 1.2 * (n3 - .5);
+      ecume += exp(-eb * eb / .08) * .22 * smoothstep(Lc, Lc - 6., abs(l.x)) * smoothstep(.3, .8, n2);
+    }
+  }
+}
+#endif
+#if defined(OBJETS_JEU) && defined(JEU_FEUILLES)
+// grandes feuilles d'érable posées sur l'eau (7) : elles relancent la pierre, un peu moins qu'un nénuphar
+// contour d'une feuille d'érable : 5 lobes larges terminés en pointe, petites dents, creux du pétiole en bas
+float lobesE(float an){
+  float k = .5 + .5 * cos(5. * (an - 1.5708));
+  float r = (.6 + .4 * pow(k, .55)) * (.8 + .2 * sin(an)) + .045 * pow(k, 6.);
+  r -= .22 * exp(-pow((an + 1.5708) / .3, 2.)) + .22 * exp(-pow((an - 4.7124) / .3, 2.));
+  return r + .025 * cos(an * 30.);
+}
+vec3 jeuFeuilles(vec3 c, vec2 p, float fp){
+  vec3 L = uAmb * .95 + uSunC * max(uSun.y, 0.) * .95;
+  for (int i = 0; i < 12; i++) {
+    if (float(i) >= uNJo) break;
+    vec4 o = uJo[i];
+    if (o.w < 6.5) continue;
+    vec2 v = p - o.xy;
+    float d = length(v), r = o.z;
+    if (d > r * 1.5) continue;
+    vec4 s = uJs[i];
+    float ca = cos(s.z), sa = sin(s.z);
+    vec2 l = vec2(ca * v.x + sa * v.y, -sa * v.x + ca * v.y);
+    float an = atan(l.y, l.x), R = r * lobesE(an), aa = max(.012, fp * 1.5);
+    float k = smoothstep(R, R - aa, d);
+    // pétiole, vers le bas de la feuille
+    float pet = smoothstep(.03 * r + aa, .015 * r, abs(l.x)) * smoothstep(-1.32 * r, -1.25 * r, l.y) * step(l.y, -.2 * r);
+    float tch = s.y > 0. ? exp(-max(uT - s.y, 0.) * 2.5) * step(s.y, uT) : 0.;
+    float hue = h21(o.xy * 1.7);
+    vec3 col = hue < .45 ? mix(vec3(.62, .1, .05), vec3(.8, .27, .06), hue / .45) : mix(vec3(.83, .38, .07), vec3(.87, .62, .12), (hue - .45) / .55);
+    col *= .85 + .25 * vn3(vec3(l * 5., o.x));
+    // nervures : du centre vers la pointe de chaque lobe ; bords plus sombres
+    float dl = abs(mod(an - 1.5708 + .6283, 1.2566) - .6283) * d;
+    col = mix(col, col * 1.3 + vec3(.06, .05, 0.), smoothstep(.022 * r + aa * .5, 0., dl) * smoothstep(.05 * r, .2 * r, d) * .6);
+    col = mix(col, col * .55 + vec3(.06, .03, .01), smoothstep(R * .75, R, d) * .5);
+    col *= L * (1. + tch);
+    col += uSunC * .2 * pow(max(dot(reflect(normalize(vec3(p.x, 0., p.y) - uCam), vec3(0., 1., 0.)), uSun), 0.), 25.) * k;
+    c *= 1. - .16 * smoothstep(R * 1.14, R * .95, d) * (1. - k);
+    c = mix(c, vec3(.35, .15, .06) * L, pet * (1. - k));
+    c = mix(c, col, k);
+    float halo = s.x > .5 && s.x < 1.5 ? smoothstep(R * 1.35, R, d) * step(R, d) * (.12 + .08 * sin(uT * 2.2)) : 0.;
+    c += vec3(1., .85, .5) * (uAmb + uSunC * .4) * halo;
+  }
+  return c;
+}
+#endif
 #ifdef NENU_DECO
 // nénuphars du décor : en petites colonies près des rives (pas au milieu, où l'on lance)
 vec4 nenuDeco(vec2 p, float fp){
@@ -142321,6 +143813,15 @@ vec3 eau(vec3 p, vec3 rd, float t, vec4 n1, vec4 n2){
   float fp = t * 2. * uTan / uRes.y / max(-rd.y, .015);
   float att = 1. / (1. + t * .04);
   vec2 g = ((n1.xy * 2. - 1.) * .5 + (n2.xy * 2. - 1.) * .5) * .42 * att;
+#ifdef DECOR_FJORD
+  g *= .5;
+#endif
+#ifdef DECOR_PEINT
+  g *= .6;
+#endif
+#ifdef DECOR_CRIQUE
+  g = g * 1.15 + houle(p.xz) * att * smoothstep(.12, .02, fp);
+#endif
   float ecume = 0.;
   for (int i = 0; i < 16; i++) {
     vec4 o = uOnde[i];
@@ -142341,6 +143842,9 @@ vec3 eau(vec3 p, vec3 rd, float t, vec4 n1, vec4 n2){
   float sous = 0.;
 #ifdef OBJETS_JEU
   jeuRides(p.xz, g, ecume, sous);
+#if defined(JEU_VAGUES) || defined(JEU_COURANT)
+  jeuEaux(p.xz, g, ecume);
+#endif
 #endif
   vec3 N = normalize(vec3(-g.x, 1., -g.y));
   float cs = max(dot(-rd, N), 0.);
@@ -142364,6 +143868,10 @@ vec3 eau(vec3 p, vec3 rd, float t, vec4 n1, vec4 n2){
   else rc = fond(ro, R);
   // corps de l'eau : le sol de la plage continue dessous (gravier, galets), puis le bleu profond au large
   vec3 corps = uDeep * (1. + uSunC * .25 * max(uSun.y, 0.));
+#ifdef DECOR_FALAISES
+  float sF = ombreFal(p, 0.);
+  corps *= .8 + .2 * sF;
+#endif
   float prof = niveau(p.xz) - pente(p.xz), bord = 0.;
   if (prof < uProfMax) {
     prof = max(prof, .002);
@@ -142375,6 +143883,9 @@ vec3 eau(vec3 p, vec3 rd, float t, vec4 n1, vec4 n2){
     vec3 fc = rocheCoul(b.xz, loin, gg).rgb;
     fc = mix(fc, fc * fc * 1.7, .35) * .78;
     fc *= (uAmb * .85 + uSunC * max(uSun.y, 0.) * .9) * (1. + .7 * pow(clamp(n1.a * n2.a * 2.3, 0., 1.), 3.));
+#ifdef DECOR_FALAISES
+    fc *= .45 + .55 * sF;
+#endif
     vec3 tr = exp(-(prof + ch) * uAbs);
     corps = fc * tr + corps * (1. - tr);
   }
@@ -142382,6 +143893,9 @@ vec3 eau(vec3 p, vec3 rd, float t, vec4 n1, vec4 n2){
   vec3 c = mix(corps, rc, F);
   float s = max(dot(R, uSun), 0.);
   float vis = smoothstep(-.02, .04, uSun.y);
+#ifdef DECOR_FALAISES
+  vis *= sF;
+#endif
   float pa = pow(s, 2400.) * 42. * smoothstep(.55, .8, n2.a * n1.a * 2.);
   c += uSunC * (pa + pow(s, 900.) * 6. + pow(s, 160.) * .35 + pow(s, 20.) * .025) * vis * mix(1., .45, uAstre);
   // ombre de la pierre
@@ -142398,8 +143912,20 @@ vec3 eau(vec3 p, vec3 rd, float t, vec4 n1, vec4 n2){
   vec4 nd = nenuDeco(p.xz, fp);
   if (nd.a > 0.) c = mix(c, nd.rgb * (uAmb * .95 + uSunC * max(uSun.y, 0.) * .9), nd.a);
 #endif
+#ifdef DECOR_PEINT
+  // ombre portée par la rive d'en face (les arbres) sur l'eau, fondue
+  float rl = rivLoin(atan(p.x, p.z));
+  c *= 1. - .3 * smoothstep(rl - 16., rl - 1., length(p.xz));
+#endif
+#ifdef FEUILLES_DECO
+  vec4 fd = feuillesEau(p.xz, fp);
+  if (fd.a > 0.) c = mix(c, fd.rgb * (uAmb * .95 + uSunC * max(uSun.y, 0.) * .9), fd.a);
+#endif
 #ifdef OBJETS_JEU
   c = jeuPlat(c, p.xz, fp);
+#ifdef JEU_FEUILLES
+  c = jeuFeuilles(c, p.xz, fp);
+#endif
 #endif
   return c;
 }
@@ -142429,6 +143955,10 @@ vec3 berge(vec3 p, vec3 rd, float t, vec4 n1, vec4 n2){
   // quelques cailloux restent visibles dans l'herbe près de la limite
   hb *= 1. - g * step(.25, gb.a) * (1. - smoothstep(.4, .9, hm));
   col = mix(col, hc, hb);
+#ifdef FEUILLES_DECO
+  vec4 fs = feuillesSol(p.xz, fp);
+  col = mix(col, fs.rgb, fs.a * smoothstep(.2, .6, hb));
+#endif
   N = normalize(mix(N, vec3(0., 1., 0.), hb * .6));
   // mouillé près de l'eau (selon la hauteur au-dessus du niveau qui bouge), film d'eau tout au bord
   float au = h0 - niveau(p.xz);
@@ -142438,6 +143968,9 @@ vec3 berge(vec3 p, vec3 rd, float t, vec4 n1, vec4 n2){
   // ombres : creux entre les galets, petites ombres des galets, cabane et ponton, la pierre
   float ao = mix(mix(mix(.4, 1., smoothstep(.0, .5, gb.a)), .85, loin), .8 + .2 * b1, hb);
   float sh = ombreObj(p);
+#ifdef DECOR_FALAISES
+  sh *= ombreFal(p, 0.);
+#endif
   if (uSun.y > .02 && hb < .9) {
     vec3 L = normalize(uSun);
     vec3 q = p + L * .012 / max(L.y, .25);
@@ -142491,11 +144024,20 @@ void main(){
       if (tb > 0.) { tmin = tb; sol = true; }
     }
   }
+#ifdef DECOR_FALAISES
+  float fC;
+  float tF = falT(ro, rd, fC);
+  if (tF > 0. && tF < tmin) { tmin = tF; k = 0.; sol = false; }
+  gFalT = tF; gFalC = fC;
+#endif
   if (ho && to < tmin) { tmin = to; k = 2.; }
 #ifdef OBJETS_JEU
   if (tj > 0. && tj < tmin) { tmin = tj; k = 4.; }
 #endif
   if (ts > 0. && ts < tmin) { tmin = ts; k = 3.; }
+#ifdef DECOR_FALAISES
+  gFalOn = k < .5;
+#endif
   if (k < .5) col = fond(ro, rd);
   else if (k < 1.5) {
     if (sol) col = berge(ro + rd * tmin, rd, tmin, n1, n2);
@@ -142519,6 +144061,12 @@ void main(){
   col = mix(vec3(dot(col, vec3(.299, .587, .114))), col, 1.18);
   vec2 vg = gl_FragCoord.xy / uRes - .5;
   col *= 1. - dot(vg, vg) * .35;
+#ifdef DECOR_PEINT
+  // retouche douce : vignette très légère, couleurs un peu chaudes, grain très fin
+  col /= 1. - dot(vg, vg) * .35;
+  col *= (1. - dot(vg, vg) * .14) * vec3(1.03, 1., .95);
+  col += (h21(gl_FragCoord.xy + fract(uT * 7.) * 91.) - .5) * .012;
+#endif
   gl_FragColor = vec4(clamp(col, 0., 1.), 1.);
 }`;
 
@@ -142546,6 +144094,17 @@ uniform vec3 uSunC, uAmb, uHor;
 uniform float uT;
 void main(){
   vec2 q = gl_PointCoord * 2. - 1.;
+  if (vA < -1.5) {
+    // feuille qui tombe en tournoyant (vA = -2 - teinte : 0 rouge … 1 jaune), elle se retourne en tombant
+    float h = -vA - 2., a = uT * (1.6 + 2.4 * h) + h * 40.;
+    vec2 r = mat2(cos(a), -sin(a), sin(a), cos(a)) * q;
+    r.y /= max(.22, abs(cos(uT * (2.6 + 2. * h) + h * 9.)));
+    float an = atan(r.y, r.x), d = length(r);
+    if (d > .85 * (.45 + .55 * pow(.5 + .5 * cos(5. * (an - 1.5708)), 1.5))) discard;
+    vec3 c = h < .5 ? mix(vec3(.6, .1, .05), vec3(.85, .38, .07), h * 2.) : mix(vec3(.85, .38, .07), vec3(.88, .66, .14), h * 2. - 1.);
+    gl_FragColor = vec4(c * (uAmb + uSunC * .7), .95);
+    return;
+  }
   if (vA < 0.) {
     // libellule : corps fin bleu-vert, ailes claires qui battent
     float corps = smoothstep(.16, .08, abs(q.y)) * step(abs(q.x), .8);
@@ -142657,14 +144216,24 @@ void main(){
     return a + (b - a) * fy;
   }
   // #define du lieu : ne garder dans le shader que ce que le lieu utilise
-  const PLAGES = { gravier: "GRAVIER", herbe: "HERBE", rochers: "ROCHERS" };
-  function defines(L, obj) {
+  const PLAGES = { gravier: "GRAVIER", herbe: "HERBE", rochers: "ROCHERS", sable: "SABLE" };
+  // objets des niveaux propres à certains lieux (types du shader : 5 vaguelettes, 6 courant, 7 grande feuille)
+  const OBJ_DEF = { vague: "JEU_VAGUES", courant: "JEU_COURANT", feuille: "JEU_FEUILLES" };
+  function defines(L, obj, peint) {
     const el = L.elements || [],
       d = ["#define DECOR_" + L.decor.toUpperCase(), "#define PLAGE_" + (PLAGES[L.plage] || "GRAVIER")];
     (el.includes("ponton") || el.includes("cabane")) && d.push("#define OBJ_ZENI");
     el.includes("nenuphars") && d.push("#define NENU_DECO");
     (L.meteo === "brume" || (L.lumiere && L.lumiere.brume)) && d.push("#define BRUME");
+    (L.decor === "crique" || L.decor === "fjord") && d.push("#define DECOR_FALAISES");
+    el.includes("feuilles-sur-l-eau") && d.push("#define FEUILLES_DECO");
+    peint && d.push("#define DECOR_PEINT");
     obj && d.push("#define OBJETS_JEU");
+    if (obj) {
+      const o = (L.objets || []).filter((k) => OBJ_DEF[k]);
+      o.forEach((k) => d.push("#define " + OBJ_DEF[k]));
+      o.length && d.push("#define JEU_NOUVEAUX");
+    }
     return d.join("\n") + "\n";
   }
 
@@ -142697,15 +144266,46 @@ void main(){
     };
     let P, Q, LIEU = null;
     const PROGS = {};
-    // programme du lieu (compilé une fois puis gardé) ; obj = avec les objets des niveaux
-    R.lieu = (L, obj) => {
-      const k = L.id + ":" + (obj ? 1 : 0);
+    // décor peint (peinture.js) : 4 textures (nuages, montagnes, collines, arbres), unités 2 à 5
+    const TX = [];
+    let PEINT = null, // couches chargées dans les textures
+      PEINTL = null; // couches du lieu affiché (null = décor calculé)
+    function charger(pe) {
+      pe.couches.forEach((c, i) => {
+        TX[i] = TX[i] || gl.createTexture();
+        gl.activeTexture(gl.TEXTURE2 + i);
+        gl.bindTexture(gl.TEXTURE_2D, TX[i]);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !0);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c.cv);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !1);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      });
+      gl.activeTexture(gl.TEXTURE0);
+      PEINT = pe;
+    }
+    // programme du lieu (compilé une fois puis gardé) ; obj = avec les objets des niveaux ; graine = décor peint
+    R.lieu = (L, obj, graine) => {
+      let pe = null;
+      if (L.peint && window.RCPeinture)
+        try {
+          pe = RCPeinture.peindre(L, graine == null ? L.id * 1000 : graine);
+        } catch (e) {
+          R.erreurPeinture = String(e && e.message);
+          pe = null;
+        }
+      const k = L.id + ":" + (obj ? 1 : 0) + (pe ? ":p" : "");
       try {
-        PROGS[k] = PROGS[k] || prog(VS, defines(L, obj) + FS);
+        PROGS[k] = PROGS[k] || prog(VS, defines(L, obj, !!pe) + FS);
       } catch (e) {
         R.erreur = String(e && e.message);
         return !1;
       }
+      if (pe && pe !== PEINT) charger(pe);
+      PEINTL = pe;
       P = PROGS[k];
       LIEU = L;
       return !0;
@@ -142766,15 +144366,23 @@ void main(){
       v3(u.uCam, E.cam.pos);
       gl.uniformMatrix3fv(u.uCamM, !1, E.cam.m);
       gl.uniform1f(u.uTan, E.cam.tan);
-      v3(u.uSun, C.sun);
-      v3(u.uSunC, C.sunC);
       const L = E.lieu || LIEU,
         f = L.rive.forme,
         lu = L.lumiere || {};
+      // lu.az : le soleil (et la lune) tournent autour du lac ; lu.teinte : lumière teintée (dorée en automne), pas la nuit
+      const so = lu.az ? [C.sun[0] * Math.cos(lu.az) + C.sun[2] * Math.sin(lu.az), C.sun[1], C.sun[2] * Math.cos(lu.az) - C.sun[0] * Math.sin(lu.az)] : C.sun,
+        te = lu.teinte ? lu.teinte.map((x) => 1 + (x - 1) * (1 - C.nuit)) : null;
+      v3(u.uSun, so);
+      v3(u.uSunC, te ? mul(C.sunC, te) : C.sunC);
       v3(u.uZen, lu.ciel ? mul(C.zen, lu.ciel) : C.zen);
-      v3(u.uHor, C.hor);
-      v3(u.uFog, C.fog);
-      v3(u.uAmb, C.amb);
+      v3(u.uHor, te ? mul(C.hor, te.map((x) => 1 + (x - 1) * 0.6)) : C.hor);
+      v3(u.uFog, te ? mul(C.fog, te.map((x) => 1 + (x - 1) * 0.5)) : C.fog);
+      v3(u.uAmb, te ? mul(C.amb, te.map((x) => 1 + (x - 1) * 0.4)) : C.amb);
+      if (u.uFal && L.falaise) {
+        const F = L.falaise;
+        gl.uniform4f(u.uFal, F[0], F[1], F[2], F[3]);
+        gl.uniform4f(u.uFal2, F[4], F[5], F[6], F[7]);
+      }
       v3(u.uDeep, mul(C.deep, L.eau.teinte));
       gl.uniform4f(u.uRv1, f[0], f[1], f[2], f[3]);
       gl.uniform4f(u.uRv2, f[4], f[5], f[6], f[7]);
@@ -142791,6 +144399,17 @@ void main(){
         gl.uniform4fv(u.uJs, E.jeu.s);
         gl.uniform1f(u.uNJo, E.jeu.n);
       } else u.uNJo && gl.uniform1f(u.uNJo, 0);
+      if (u.uTx0 && PEINTL) {
+        for (let i = 0; i < 4; i++) {
+          gl.activeTexture(gl.TEXTURE2 + i);
+          gl.bindTexture(gl.TEXTURE_2D, TX[i]);
+          gl.uniform1i(u["uTx" + i], 2 + i);
+        }
+        gl.activeTexture(gl.TEXTURE0);
+        const C2 = PEINTL.couches;
+        for (let i = 1; i < 4; i++) gl.uniform4f(u["uLy" + i], C2[i].D, C2[i].hmin, C2[i].hmax, PEINTL.A);
+        gl.uniform1f(u.uPOuv, PEINTL.A);
+      }
       v3(u.uBot, C.bot);
       gl.uniform1f(u.uNuit, C.nuit);
       gl.uniform1f(u.uNuage, C.nuage);
@@ -142881,18 +144500,23 @@ void main(){
  *                    finLancer(f)    f = {rebonds, distance, pierre, heurt}
  *                    changerMode(nouveau, ancien)
  *                    image(dt)       à chaque image, après la caméra de base : peut déplacer RICO.cam puis appeler RICO.matCam()
- *                    surface(x, z)   à chaque contact avec l'eau : "nenuphar" = rebond relancé, sinon null
+ *                    surface(x, z)   à chaque contact avec l'eau : "nenuphar" = rebond relancé, "feuille" = relancé un
+ *                                    peu moins fort, "vague" = la vaguelette soulève la pierre, sinon null
+ *                    courant(x, z)   vitesse de l'eau [vx, vz] en ce point (m/s), ou null : chaque contact dévie la
+ *                                    pierre, et elle dérive quand elle glisse ou flotte
  *                    heurte(p)       pendant le vol : vrai = la pierre touche un obstacle (rocher) et s'arrête
  *                    deplace(a, b)   pendant le vol : la pierre va de a à b ([x, y, z]) (portes entre deux bouées…)
  *                    prochainePierre()  type de RC_PIERRES pour la prochaine pierre en main (null = pierre au hasard)
- *   Lieux : RICO.lieu(id, {obj, direct}) passe à un autre lieu (fondu, trajet en barque) ; RICO.lieuActuel() ;
- *           RICO.rive(x), RICO.rivLoin(az) (mêmes formules que le shader). RICO.jeu = objets des niveaux envoyés au
+ *   Lieux : RICO.lieu(id, {obj, direct, graine}) passe à un autre lieu (fondu, trajet en barque) ; RICO.lieuActuel() ;
+ *           graine = décor peint d'un lieu « peint » (peinture.js) : un décor stable par niveau ; RICO.graine() ;
+ *           RICO.rive(x), RICO.rivLoin(az) (mêmes formules que le shader ; lieux à falaises : distance de la paroi). RICO.jeu = objets des niveaux envoyés au
  *           rendu ({o, s, n}, voir rendu.js). Pierres : RICO.fairePierre(type), RICO.nouvelleMain().
  *           Effets des pierres (RC_PIERRES[t].effet) : plat = plus de rebonds, lourd = plus loin, flotte = reste un
  *           instant à la surface ; les pierres du mode libre n'en ont pas. RC_LIEUX[i].puissance règle la portée.
  *   RICO.sauve       get(nom) / set(nom, valeur) sur les clés rc: (SV ci-dessous) : records, réglages,
  *                  inventaire, niveaux réussis (et étoiles), journal des pierres, record d'empilement.
- *   RICO.mode(id), RICO.lancer(l), RICO.pierreEcran(), RICO.heure(h|null), RICO.qualite(q|null), RICO.perf()
+ *   RICO.mode(id), RICO.lancer(l), RICO.pierreEcran(), RICO.heure(h|null), RICO.qualite(q|null), RICO.perf(),
+ *   RICO.simuler(l) (tests : un lancer joué d'un coup, avec RCNIV.essai pour vérifier les niveaux)
  * Audio : RCA.evenement(nom, force) avec nom = lancer | rebond | plouf | record | mode (+ cible | nenuphar | etoile |
  *         pierre par niveaux.js) ; RCA.ambiance(lieu, mode, meteo) (lieu = "lac" à Zeni, sinon la clé du lieu) ;
  *         RCA.stabilite(x) pendant le vol (x = 0..1).
@@ -142983,6 +144607,7 @@ const RC_NIVEAUX = [];
     heurte: () => !1,
     deplace: () => {},
     prochainePierre: () => null,
+    courant: () => null,
   };
   const lanceOk = () => {
     const l = (RC_ECRANS[etat.mode] || {}).lancer;
@@ -143013,6 +144638,7 @@ const RC_NIVEAUX = [];
 
   // ---------- lieu ----------
   let LIEU = RC_LIEUX[0],
+    GRAINE = null, // graine du décor peint (lieux « peint » : un décor stable par niveau)
     OBJ = 0, // shader avec les objets des niveaux
     FADE = 0;
   const JEU = { o: new Float32Array(48), s: new Float32Array(48), n: 0 };
@@ -143073,7 +144699,22 @@ const RC_NIVEAUX = [];
     { az: 0.62, v: 0.0009, d: 150, s: 3.6 },
   ];
   let oiseaux = [],
-    oisT = 4;
+    oisT = 4,
+    FEU = []; // feuilles qui tombent (météo « feuilles »)
+  // une feuille qui tombe devant la caméra, hors du cadre au départ ; h = teinte (0 rouge … 1 jaune)
+  const feuille = (haut) => {
+    const m = cam.m,
+      d = 3 + Math.random() * 20,
+      l = (Math.random() - 0.5) * (0.4 + d * 0.9);
+    return {
+      p: [cam.pos[0] + m[6] * d + m[0] * l, haut ? 9 + Math.random() * 5 : 0.6 + Math.random() * 9, cam.pos[2] + m[8] * d + m[2] * l],
+      vy: -(0.45 + Math.random() * 0.4),
+      ph: Math.random() * 6.28,
+      h: Math.random() * 0.98,
+      t: 0,
+      eau: 0,
+    };
+  };
   const calme = () => {
     try {
       return !!(window.CALM && CALM()) || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -143265,10 +144906,31 @@ const RC_NIVEAUX = [];
       c = (x - f[9]) / f[10];
     return f[0] + f[1] * Math.sin(x * f[2] + f[3]) + f[4] * Math.sin(x * f[5] + f[6]) + f[7] * x * x + f[8] * Math.exp(-c * c);
   };
-  const rivLoin = (az) => LIEU.rive.d[0] + LIEU.rive.d[1] * RCRendu.bruit((az / (2 * Math.PI)) * 2, 0.31, 0);
+  const rivLoin = (az) => {
+    const d = LIEU.rive.d[0] + LIEU.rive.d[1] * RCRendu.bruit((az / (2 * Math.PI)) * 2, 0.31, 0),
+      F = LIEU.falaise;
+    if (!F) return d;
+    // falaises (crique, fjord) : paroi la plus proche possible (plan moyen moins le relief), comme falT() du shader
+    const sn = Math.abs(Math.sin(az)),
+      c = Math.cos(az),
+      den = sn - F[1] * c,
+      r = den > 1e-4 ? (F[0] - F[5] * 1.13 - F[6]) / den : Infinity;
+    return r * c < F[2] ? Math.min(d, r) : d;
+  };
   function impact() {
     if (P.p[2] < rive(P.p[0])) return (P.v = [0, 0, 0]), (P.p[1] = 0.02), finir();
-    if (accroches.surface(P.p[0], P.p[2]) === "nenuphar") return relance();
+    const sf = accroches.surface(P.p[0], P.p[2]),
+      cu = accroches.courant(P.p[0], P.p[2]);
+    if (sf === "nenuphar") return relance();
+    if (sf === "feuille") return relance(0.72);
+    // le courant dévie un peu la pierre à chaque contact (il change sa direction, sans lui donner d'élan)
+    if (cu) {
+      const h0 = Math.hypot(P.v[0], P.v[2]);
+      P.v[0] += cu[0] * 1.35;
+      P.v[2] += cu[1] * 1.35;
+      const h1 = Math.hypot(P.v[0], P.v[2]);
+      if (h1 > h0 && h1) (P.v[0] *= h0 / h1), (P.v[2] *= h0 / h1);
+    }
     const v = P.v,
       ef = P.pierre.effet || {},
       plat = ef.plat || 0,
@@ -143280,6 +144942,8 @@ const RC_NIVEAUX = [];
       force = sat(Math.hypot(vh * 0.25, v[1]) / 5);
     P.mouil = 1;
     if (beta > 34 || alpha > 42 || vh < vmin) {
+      // une vaguelette soulève encore une pierre qui arrive assez vite et pas trop raide
+      if (sf === "vague" && vh > 1.6 && beta < 30) return soulever(force);
       // la pierre ne rebondit plus : elle glisse un peu si elle arrive à plat, puis coule
       if (beta < 12 && vh > 1) return (P.s = "glisse"), (P.p[1] = 0.004), (P.v[1] = 0), (P.gt = 0);
       return couler(force);
@@ -143293,20 +144957,37 @@ const RC_NIVEAUX = [];
     P.tilt = Math.max(-5, Math.min(40, P.tilt / DEG + (1 - sp) * (Math.random() * 2 - 1) * 6 + 1)) * DEG;
     P.sp *= 0.94;
     P.spin *= 0.95;
+    if (sf === "vague") (P.v[1] += 0.75), (P.tilt = Math.min(P.tilt, 14 * DEG));
     onde(P.p[0], P.p[2], 0.25 + 0.75 * force);
     eclabousse(P.p, v, force, 0);
     try {
       RCA.evenement("rebond", force);
     } catch (e) {}
-    accroches.rebond({ n: P.reb, x: P.p[0], z: P.p[2], force, qualite: q });
+    accroches.rebond({ n: P.reb, x: P.p[0], z: P.p[2], force, qualite: q, surface: sf || undefined });
+  }
+  // une vaguelette soulève la pierre : un petit rebond de plus, même si elle allait couler
+  function soulever(force) {
+    const v = P.v;
+    P.reb++;
+    P.v = [v[0] * 0.9, 1.15 + Math.hypot(v[0], v[2]) * 0.05, v[2] * 0.9];
+    P.p[1] = 0.002;
+    P.tilt = 8 * DEG;
+    P.mouil = 1;
+    onde(P.p[0], P.p[2], 0.45);
+    eclabousse(P.p, v, 0.3, 0);
+    try {
+      RCA.evenement("vague", 0.5);
+    } catch (e) {}
+    accroches.rebond({ n: P.reb, x: P.p[0], z: P.p[2], force: Math.max(0.3, force), qualite: 0.8, surface: "vague" });
   }
   // un nénuphar relance la pierre : rebond haut et sans perte, la pierre se redresse
-  function relance() {
+  // une grande feuille (f < 1) relance moins fort et freine un peu
+  function relance(f) {
     const v = P.v,
-      vh = Math.max(Math.hypot(v[0], v[2]), 4),
-      k = (vh * 0.98) / (Math.hypot(v[0], v[2]) || 1);
+      vh = Math.max(Math.hypot(v[0], v[2]), f ? 4 * f : 4),
+      k = (vh * (f ? 0.93 : 0.98)) / (Math.hypot(v[0], v[2]) || 1);
     P.reb++;
-    P.v = [v[0] * k || 0, Math.max(1.9, vh * 0.2), v[2] * k || vh];
+    P.v = [v[0] * k || 0, f ? Math.max(1.9 * f, vh * 0.2 * f) : Math.max(1.9, vh * 0.2), v[2] * k || vh];
     P.p[1] = 0.04;
     P.tilt = 6 * DEG;
     P.sp = Math.max(P.sp, 0.6);
@@ -143314,9 +144995,9 @@ const RC_NIVEAUX = [];
     onde(P.p[0], P.p[2], 0.6);
     eclabousse(P.p, v, 0.35, 0);
     try {
-      RCA.evenement("nenuphar", 0.7);
+      RCA.evenement(f ? "feuille" : "nenuphar", 0.7);
     } catch (e) {}
-    accroches.rebond({ n: P.reb, x: P.p[0], z: P.p[2], force: 0.6, qualite: 1, surface: "nenuphar" });
+    accroches.rebond({ n: P.reb, x: P.p[0], z: P.p[2], force: 0.6, qualite: 1, surface: f ? "feuille" : "nenuphar" });
   }
   function couler(force) {
     const fl = (P.pierre.effet || {}).flotte || 0;
@@ -143393,6 +145074,8 @@ const RC_NIVEAUX = [];
         k = vh ? nv / vh : 0;
       v[0] *= k;
       v[2] *= k;
+      const cu = accroches.courant(p[0], p[2]);
+      if (cu) (v[0] += cu[0] * dt * 2.5), (v[2] += cu[1] * dt * 2.5);
       p[0] += v[0] * dt;
       p[2] += v[2] * dt;
       P.phi += P.spin * dt * 0.5;
@@ -143401,6 +145084,8 @@ const RC_NIVEAUX = [];
       if (accroches.heurte(p)) return heurt();
       if (nv < 0.7) couler(0.4);
     } else if (P.s === "flotte") {
+      const cu = accroches.courant(p[0], p[2]);
+      if (cu) (p[0] += cu[0] * dt), (p[2] += cu[1] * dt);
       p[0] += v[0] * dt;
       p[2] += v[2] * dt;
       v[0] *= 1 - dt * 1.2;
@@ -143495,6 +145180,29 @@ const RC_NIVEAUX = [];
         n++;
       }
     } else LIB.length = 0;
+    if (LIEU.meteo === "feuilles" && !fige && n < MAXP - 20) {
+      while (FEU.length < 8) FEU.push(feuille(FEU.length > 0));
+      for (let i = 0; i < FEU.length; i++) {
+        const f = FEU[i];
+        f.t += dt;
+        if (f.eau) {
+          // posée sur l'eau : elle dérive un peu, puis une autre tombe
+          f.eau += dt;
+          f.p[0] += 0.03 * dt;
+          if (f.eau > 6) FEU[i] = feuille(1);
+        } else {
+          f.p[0] += (Math.sin(f.t * 1.3 + f.ph) * 0.7 + 0.25) * dt;
+          f.p[2] += Math.cos(f.t * 0.9 + f.ph) * 0.35 * dt;
+          f.p[1] += f.vy * (0.8 + 0.4 * Math.sin(f.t * 2.1 + f.ph)) * dt;
+          if (f.p[1] <= 0.012) (f.p[1] = 0.006), (f.eau = dt);
+        }
+        // trop loin derrière la caméra ou hors du lac : une autre la remplace
+        const dz = (f.p[0] - cam.pos[0]) * cam.m[6] + (f.p[2] - cam.pos[2]) * cam.m[8];
+        if (dz < 0.5 || dz > 40) FEU[i] = feuille(1);
+        PB.set([f.p[0], f.p[1], f.p[2], 0.15, -2 - f.h], n * 5);
+        n++;
+      }
+    } else FEU.length = 0;
     if (!fige) {
       oisT -= dt;
       if (oisT < 0 && oiseaux.length < 3) {
@@ -143611,20 +145319,23 @@ const RC_NIVEAUX = [];
   // passe au lieu id ; obj = shader avec les objets des niveaux ; fondu avec un petit trajet en barque
   function changerLieu(id, o = {}) {
     const L = RC_LIEUX.find((l) => l.id === id),
-      obj = o.obj ? 1 : 0;
+      obj = o.obj ? 1 : 0,
+      graine = L && L.peint ? (o.graine == null ? L.id * 1000 : o.graine) : null;
     if (!L || !L.pret || !R || !R.ok) return Promise.resolve(!1);
-    if (L === LIEU && obj === OBJ) return Promise.resolve(!0);
+    if (L === LIEU && obj === OBJ && graine === GRAINE) return Promise.resolve(!0);
     const faire = () => {
       if (!R || !R.ok) return !1;
-      if (!R.lieu(L, obj)) return R.lieu(LIEU, OBJ), !1;
+      if (!R.lieu(L, obj, graine)) return R.lieu(LIEU, OBJ, GRAINE), !1;
       const autre = L !== LIEU;
       LIEU = L;
       OBJ = obj;
+      GRAINE = graine;
       if (autre) majLieu();
       return !0;
     };
     const f = $id("rcFondu");
-    if (L === LIEU || o.direct || !f) return Promise.resolve(faire());
+    // même lieu, autre décor peint : on change aussi derrière le fondu (la peinture prend un instant)
+    if ((L === LIEU && graine === GRAINE) || o.direct || !f) return Promise.resolve(faire());
     FADE = 1;
     f.innerHTML = `<div class="rcFoB"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="rcFoS" d="M2 31q30-3 58 0t58 0"/><g class="rcFoBa"><path d="M30 25h40l-6 7H37z"/><path d="M50 25V8M50 9l13 13H50" class="rcFoV"/></g></svg><b>${esc(L.nom)}</b></div>`;
     f.classList.add("on");
@@ -143915,6 +145626,7 @@ const RC_NIVEAUX = [];
     hud: (f) => hud(f),
     lieu: changerLieu,
     lieuActuel: () => LIEU,
+    graine: () => GRAINE,
     rive: (x) => rive(x),
     rivLoin: (az) => rivLoin(az),
     jeu: JEU,
@@ -143924,17 +145636,30 @@ const RC_NIVEAUX = [];
     fondu: () => !!FADE,
     temps: () => T,
     onde: (x, z, a) => onde(x, z, a),
+    // tests : joue un lancer d'un coup (physique seulement, sans attendre les images) ; renvoie {rebonds, distance, …}
+    simuler: (l) => {
+      if (P.s !== "main") nouvelleMain();
+      if (!lancer(l)) return null;
+      for (let i = 0; i < 9600 && etat.vol; i++) (T += 1 / 240), physique(1 / 240);
+      const r = etat.dernier;
+      nouvelleMain();
+      return r;
+    },
     perf: () => ({ fps: Math.round(1000 / perf.ms), q: QF != null ? QF : Q, px: CV ? [CV.width, CV.height] : null }),
   };
 })();
-</script><script>/* Ricochets : mode Niveaux. 100 niveaux = 10 lieux × 10 (RC_LIEUX, lieux.js) ; les lieux 1 à 3 sont construits.
+</script><script>/* Ricochets : mode Niveaux. 100 niveaux = 10 lieux × 10 (RC_LIEUX, lieux.js) ; les lieux 1 à 6 sont construits.
  *
  * RC_NIVEAUX[i] = { id (1..100), lieu, n (1..10 dans le lieu), nom, pierres (lancers disponibles),
  *   obj: { rebonds?, distance? (dans un même lancer), portes? (toutes les paires de bouées), cibles? (toutes, dans
- *          l'ordre), nenuphars? (nombre de nénuphars différents touchés) } ; portes, cibles et nénuphars s'additionnent
- *          d'un lancer à l'autre,
- *   objets: [[type, x, z, rayon, angle]] avec type "b" bouée (par paires : une porte), "c" cible flottante (dans
+ *          l'ordre), nenuphars? (nombre de nénuphars différents touchés), vagues? (vaguelettes différentes qui ont
+ *          soulevé la pierre), feuilles? (grandes feuilles différentes touchées) } ; portes, cibles, nénuphars, vagues et
+ *          feuilles s'additionnent d'un lancer à l'autre,
+ *   objets: [[type, x, z, rayon, angle, force]] avec type "b" bouée (par paires : une porte), "c" cible flottante (dans
  *          l'ordre de la liste), "n" nénuphar (relance la pierre), "r" rocher qui affleure (arrête la pierre),
+ *          "v" vaguelettes (crique : rayon = demi-longueur de la crête, angle = sens de la crête ; soulèvent la pierre),
+ *          "k" courant (fjord : rayon = demi-largeur de la bande, angle = sens du courant, force en m/s ; dévie la
+ *          pierre à chaque contact), "f" grande feuille (automne : relance la pierre, moins fort qu'un nénuphar),
  *   etoiles: { l: [lancers max pour 2★, pour 3★], r?: [ou rebonds dans un lancer pour 2★, pour 3★] },
  *   pierre?: pierre du lieu (RC_PIERRES) gagnée à la première réussite }
  * Pour ajouter un lieu : le décrire dans RC_LIEUX (pret: 1), écrire sa variante de décor dans rendu.js, puis ses
@@ -143942,6 +145667,7 @@ const RC_NIVEAUX = [];
  * Écrans : carte des lieux → chemin des 10 niveaux → jeu → fin (réussite avec étoiles, ou « encore une fois »).
  * Sauvegarde : rc:niv = { id: étoiles }, rc:inv = { type: 1 }, rc:jrn = [{ t, n, l, niv, d }], rc:reg.pierre.
  * Récompense : 6 bulles (et 6 fragments de nacre) par niveau, à la première réussite seulement.
+ * Mode illimité de l'application (UNL()) : tous les lieux construits et tous les niveaux sont ouverts.
  * Caméra : pendant le vol, elle suit la pierre (derrière, un peu au-dessus, toujours de face), puis revient.
  * window.RCNIV : état et repères à l'écran pour le tutoriel (tuto.js).
  */
@@ -143950,7 +145676,10 @@ const RC_NIVEAUX = [];
   const b = (x, z) => ["b", x, z, 0.24, 0],
     c = (x, z, r) => ["c", x, z, r || 1.5, 0],
     n = (x, z, r, a) => ["n", x, z, r || 0.8, a == null ? (x * 7.3 + z * 3.1) % 6.28 : a],
-    r = (x, z, s, a) => ["r", x, z, s || 1, a == null ? (x * 2.7 + z) % 3.14 : a];
+    r = (x, z, s, a) => ["r", x, z, s || 1, a == null ? (x * 2.7 + z) % 3.14 : a],
+    v = (x, z, l, a) => ["v", x, z, l || 2.5, a || 0],
+    k = (x, z, w, a, f) => ["k", x, z, w || 2.5, a || 0, f || 1.5],
+    f = (x, z, t, a) => ["f", x, z, t || 0.85, a == null ? (x * 5.1 + z * 1.7) % 6.28 : a];
   const L1 = [
     { nom: "Premiers ricochets", pierres: 5, obj: { rebonds: 2 }, etoiles: { l: [3, 1] } },
     { nom: "Un peu plus loin", pierres: 5, obj: { distance: 15 }, etoiles: { l: [3, 1] } },
@@ -143987,10 +145716,49 @@ const RC_NIVEAUX = [];
     { nom: "Huit rebonds", pierres: 7, obj: { rebonds: 8, portes: 1 }, objets: [b(-1.5, 24), b(1.5, 24), r(-3, 14, 1), r(3.5, 30, 1.2)], etoiles: { l: [3, 2], r: [10, 12] } },
     { nom: "Le grand lac", pierres: 8, obj: { cibles: 3, distance: 40 }, objets: [c(-1, 10, 1.4), r(1.6, 15, 1), c(1.2, 19, 1.5), c(-0.8, 28, 1.7), r(-2.6, 33, 1.2)], etoiles: { l: [4, 3] } },
   ];
-  [L1, L2, L3].forEach((liste, i) => liste.forEach((v, k) => RC_NIVEAUX.push({ id: i * 10 + k + 1, lieu: i + 1, n: k + 1, objets: [], ...v })));
+  // Crique : eau claire, rochers calcaires ; nouveauté = vaguelettes qui soulèvent la pierre
+  const L4 = [
+    { nom: "L’eau claire", pierres: 5, obj: { rebonds: 3 }, objets: [r(-3.2, 15, 1.1)], etoiles: { l: [3, 1] } },
+    { nom: "La première vague", pierres: 5, obj: { vagues: 1 }, objets: [v(0, 10, 3)], etoiles: { l: [3, 1] } },
+    { nom: "Les rochers blancs", pierres: 5, obj: { portes: 1 }, objets: [r(-2.8, 11, 1), b(-1.2, 14), b(1.2, 14), r(2.9, 18, 1.1)], etoiles: { l: [3, 1] } },
+    { nom: "Vers la mer", pierres: 6, obj: { distance: 32 }, objets: [v(0, 14, 3.2), r(-3.2, 24, 1.2)], etoiles: { l: [3, 1] }, pierre: "calcaire" },
+    { nom: "Deux vagues", pierres: 6, obj: { vagues: 2 }, objets: [v(-0.4, 9, 2.6), v(0.4, 17, 3, 0.12)], etoiles: { l: [3, 2] } },
+    { nom: "Couronnes turquoise", pierres: 6, obj: { cibles: 2 }, objets: [c(-0.9, 10, 1.5), v(0, 15, 3), c(1.1, 21, 1.6)], etoiles: { l: [3, 2] } },
+    { nom: "Sept rebonds", pierres: 6, obj: { rebonds: 7 }, objets: [v(0, 11, 3.2), v(0.3, 21, 3.4, -0.1)], etoiles: { l: [3, 2], r: [9, 11] }, pierre: "mer" },
+    { nom: "Le passage", pierres: 7, obj: { portes: 2 }, objets: [b(-2.2, 10), b(0, 10), r(1.9, 13, 0.9), b(-0.4, 19), b(1.8, 19), v(0.5, 24, 3)], etoiles: { l: [3, 2] } },
+    { nom: "Trois couronnes blanches", pierres: 7, obj: { cibles: 3 }, objets: [c(0.8, 8, 1.4), r(-2.4, 12, 1), c(-1, 14, 1.5), v(0, 19, 3), c(1, 25, 1.6)], etoiles: { l: [4, 3] } },
+    { nom: "Le bout de la calanque", pierres: 8, obj: { cibles: 2, vagues: 2 }, objets: [v(0, 10, 3), c(-0.8, 16, 1.5), v(0.3, 23, 3.2), c(1, 30, 1.7), r(-2.8, 27, 1.2)], etoiles: { l: [4, 3] } },
+  ];
+  // Fjord : eau sombre et profonde ; nouveauté = courant qui dévie la pierre à chaque contact
+  const L5 = [
+    { nom: "Le grand silence", pierres: 5, obj: { distance: 28 }, objets: [r(3.2, 20, 1.2)], etoiles: { l: [3, 1] } },
+    { nom: "Le courant", pierres: 5, obj: { cibles: 1 }, objets: [k(0, 12, 4, 0, 1.4), c(2.6, 21, 1.8)], etoiles: { l: [3, 1] } },
+    { nom: "Contre le courant", pierres: 6, obj: { portes: 1 }, objets: [k(0, 12, 4, 0, 1.5), b(-2.6, 20), b(-0.2, 20)], etoiles: { l: [3, 1] } },
+    { nom: "Six rebonds", pierres: 6, obj: { rebonds: 6 }, objets: [k(0, 16, 3, 0, 1.2), r(3, 22, 1.2)], etoiles: { l: [3, 2], r: [8, 10] }, pierre: "gneiss" },
+    { nom: "Les deux rives", pierres: 7, obj: { portes: 2 }, objets: [b(-2.2, 9), b(0, 9), k(0, 14, 3.5, 0, 1.5), b(1.2, 20), b(3.4, 20)], etoiles: { l: [3, 2] } },
+    { nom: "Couronnes du fjord", pierres: 6, obj: { cibles: 2 }, objets: [c(-0.8, 10, 1.5), k(0, 15, 3.5, 3.1416, 1.5), c(-2.6, 22, 1.7), r(1.8, 18, 1)], etoiles: { l: [3, 2] } },
+    { nom: "Au fond du fjord", pierres: 6, obj: { distance: 42 }, objets: [k(0, 18, 3, 0, 1.4), k(0, 32, 3, 3.1416, 1.4)], etoiles: { l: [3, 1] }, pierre: "schiste" },
+    { nom: "Trois couronnes", pierres: 7, obj: { cibles: 3 }, objets: [c(0, 8, 1.4), k(0, 12, 3, 0, 1.5), c(1.9, 16.5, 1.5), r(-1.9, 19, 1), c(0.4, 24, 1.6)], etoiles: { l: [4, 3] } },
+    { nom: "Le long courant", pierres: 7, obj: { rebonds: 7, portes: 1 }, objets: [k(0, 14, 4, 0, 1.2), b(-1.3, 26), b(1.7, 26), r(-3, 20, 1.1)], etoiles: { l: [3, 2], r: [9, 11] } },
+    { nom: "Les cascades", pierres: 8, obj: { cibles: 3, distance: 35 }, objets: [c(-0.6, 9, 1.4), k(0, 14, 3.5, 0, 1.5), c(1.6, 19, 1.5), k(0, 25, 3.5, 3.1416, 1.5), c(-0.4, 30, 1.7), r(2.6, 27, 1.2)], etoiles: { l: [4, 3] } },
+  ];
+  // Lac d'automne : feuilles qui tombent ; nouveauté = grandes feuilles qui relancent la pierre (moins qu'un nénuphar)
+  const L6 = [
+    { nom: "Feuilles d’or", pierres: 5, obj: { rebonds: 3 }, etoiles: { l: [3, 1] } },
+    { nom: "La grande feuille", pierres: 5, obj: { feuilles: 1 }, objets: [f(0.2, 9, 0.95), f(-1.9, 13, 0.85), f(2.1, 15, 0.85)], etoiles: { l: [3, 1] } },
+    { nom: "Deux feuilles", pierres: 6, obj: { feuilles: 2 }, objets: [f(-0.4, 8, 0.9), f(0.9, 13, 0.85), f(-1, 18, 0.85), f(1.3, 22, 0.8)], etoiles: { l: [3, 2] } },
+    { nom: "La porte des érables", pierres: 6, obj: { portes: 1, feuilles: 1 }, objets: [b(-1.3, 11), b(1.3, 11), f(0, 16, 0.9), f(1.8, 20, 0.8)], etoiles: { l: [3, 2] }, pierre: "jaspe" },
+    { nom: "Au fil des feuilles", pierres: 5, obj: { distance: 25 }, objets: [f(0, 9, 0.9), f(0.6, 16, 0.85), f(-0.6, 22, 0.85)], etoiles: { l: [3, 1] } },
+    { nom: "Couronnes d’automne", pierres: 6, obj: { cibles: 2 }, objets: [c(-0.9, 10, 1.4), f(0.5, 14, 0.85), c(1.1, 19, 1.5)], etoiles: { l: [3, 2] } },
+    { nom: "Le chemin doré", pierres: 6, obj: { feuilles: 3 }, objets: [f(-0.5, 7.5, 0.85), f(0.8, 11, 0.8), f(-0.9, 15, 0.8), f(1, 19, 0.8), f(-0.3, 24, 0.75)], etoiles: { l: [3, 2] }, pierre: "gres" },
+    { nom: "Huit rebonds", pierres: 6, obj: { rebonds: 8 }, objets: [f(0.4, 12, 0.85), f(-1.2, 18, 0.8), f(1.2, 24, 0.8)], etoiles: { l: [3, 2], r: [10, 12] } },
+    { nom: "Trois couronnes rousses", pierres: 7, obj: { cibles: 3 }, objets: [c(0.9, 8, 1.3), f(-0.3, 11, 0.8), c(-1.2, 14, 1.4), f(0.6, 18, 0.8), c(0.7, 21, 1.5)], etoiles: { l: [4, 3] } },
+    { nom: "Le bouquet d’automne", pierres: 8, obj: { cibles: 2, feuilles: 2, distance: 28 }, objets: [f(0, 8, 0.85), c(-1.3, 12, 1.4), f(1.2, 15, 0.8), f(-0.8, 20, 0.8), c(1, 25, 1.5)], etoiles: { l: [4, 3] } },
+  ];
+  [L1, L2, L3, L4, L5, L6].forEach((liste, i) => liste.forEach((v, k) => RC_NIVEAUX.push({ id: i * 10 + k + 1, lieu: i + 1, n: k + 1, objets: [], ...v })));
 
   const ID = "ricochets",
-    TYPES = { b: 1, c: 2, n: 3, r: 4 };
+    TYPES = { b: 1, c: 2, n: 3, r: 4, v: 5, k: 6, f: 7 };
   const $id = (i) => document.getElementById(i);
   const ev = (nom, f) => {
     try {
@@ -144005,8 +145773,10 @@ const RC_NIVEAUX = [];
     const L = RC_NIVEAUX.filter((v) => v.lieu === l);
     return L.length === 10 && L.every((v) => sv()[v.id]);
   };
-  const lieuOuvert = (l) => !!lieuDe(l) && lieuDe(l).pret && (l === 1 || fini(l - 1));
-  const nivOuvert = (v) => v.n === 1 || !!sv()[v.id - 1];
+  // mode illimité de l'application (UNL) : tous les lieux construits et tous leurs niveaux sont ouverts
+  const illimite = () => typeof UNL === "function" && !!UNL();
+  const lieuOuvert = (l) => !!lieuDe(l) && lieuDe(l).pret && (l === 1 || fini(l - 1) || illimite());
+  const nivOuvert = (v) => v.n === 1 || !!sv()[v.id - 1] || illimite();
   // pierres lançables : le galet et les pierres de CE lieu déjà trouvées (chaque monde a ses pierres)
   const possede = (l) => {
     const inv = RICO.sauve.get("inventaire"),
@@ -144032,6 +145802,9 @@ const RC_NIVEAUX = [];
     portes: new Set(),
     cible: 0,
     nenu: new Set(),
+    vagues: new Set(),
+    feuilles: new Set(),
+    sim: 0, // essais simulés (vérification des niveaux) : pas de fin de niveau
     fin: null,
     attente: 0,
     choix: "galet",
@@ -144050,7 +145823,7 @@ const RC_NIVEAUX = [];
     J.s.fill(0);
     O.slice(0, 12).forEach((o, i) => {
       J.o.set([o[1], o[2], o[3], TYPES[o[0]]], i * 4);
-      J.s.set([0, 0, o[4] || 0, 0], i * 4);
+      J.s.set([0, 0, o[4] || 0, o[5] || 0], i * 4);
     });
     J.n = Math.min(12, O.length);
     etats();
@@ -144066,6 +145839,8 @@ const RC_NIVEAUX = [];
       if (o[0] === "c") e = ic < N.cible ? 2 : ic === N.cible ? 1 : 0, ic++;
       else if (o[0] === "b") e = N.portes.has(ib >> 1) ? 2 : 1, ib++;
       else if (o[0] === "n") e = N.v.obj.nenuphars && !N.nenu.has(i) ? 1 : 0;
+      else if (o[0] === "v") e = N.v.obj.vagues && !N.vagues.has(i) ? 1 : N.vagues.has(i) ? 2 : 0;
+      else if (o[0] === "f") e = N.v.obj.feuilles && !N.feuilles.has(i) ? 1 : 0;
       J.s[i * 4] = e;
     });
   }
@@ -144099,6 +145874,43 @@ const RC_NIVEAUX = [];
         if (N.v.obj.nenuphars && !N.nenu.has(i)) N.nenu.add(i), etats(), hudNiv(1);
         return "nenuphar";
       }
+    // grandes feuilles (les lobes laissent des creux : un peu plus petites que leur rayon)
+    for (const { o, i } of objetsDe("f"))
+      if (Math.hypot(x - o[1], z - o[2]) < o[3] * 0.82) {
+        RICO.jeu.s[i * 4 + 1] = RICO.temps();
+        RICO.onde(o[1], o[2], 0.45);
+        if (!N.feuilles.has(i)) N.feuilles.add(i), etats(), N.v.obj.feuilles && hudNiv(1);
+        return "feuille";
+      }
+    // vaguelettes : la bande de la crête
+    for (const { o, i } of objetsDe("v")) {
+      const [lx, lz] = local(o, x, z);
+      if (Math.abs(lx) < o[3] && Math.abs(lz) < 1.1) {
+        RICO.jeu.s[i * 4 + 1] = RICO.temps();
+        if (!N.vagues.has(i)) N.vagues.add(i), etats(), N.v.obj.vagues && hudNiv(1);
+        return "vague";
+      }
+    }
+    return null;
+  };
+  // coordonnées dans le repère d'un objet tourné (x le long de la crête ou du courant, z en travers)
+  const local = (o, x, z) => {
+    const a = o[4] || 0,
+      dx = x - o[1],
+      dz = z - o[2];
+    return [Math.cos(a) * dx + Math.sin(a) * dz, -Math.sin(a) * dx + Math.cos(a) * dz];
+  };
+  // courant : vitesse de l'eau dans la bande (plus faible sur les bords)
+  A.courant = (x, z) => {
+    if (!actif()) return null;
+    for (const { o } of objetsDe("k")) {
+      const [lx, lz] = local(o, x, z),
+        w = o[3];
+      if (Math.abs(lz) < w + 0.5 && Math.abs(lx) < 30) {
+        const k = (o[5] || 1.5) * Math.min(1, (w + 0.5 - Math.abs(lz)) / 1);
+        return [Math.cos(o[4] || 0) * k, Math.sin(o[4] || 0) * k];
+      }
+    }
     return null;
   };
   // couronnes : tout contact avec l'eau compte (rebond, glissade, dernier plongeon), dans l'ordre
@@ -144170,10 +145982,13 @@ const RC_NIVEAUX = [];
       (!o.distance || N.distOK) &&
       (!o.portes || N.portes.size >= portes().length) &&
       (!o.cibles || N.cible >= objetsDe("c").length) &&
-      (!o.nenuphars || N.nenu.size >= o.nenuphars)
+      (!o.nenuphars || N.nenu.size >= o.nenuphars) &&
+      (!o.vagues || N.vagues.size >= o.vagues) &&
+      (!o.feuilles || N.feuilles.size >= o.feuilles)
     );
   };
   function attendre(f, ms) {
+    if (N.sim) return;
     N.attente = 1;
     setTimeout(() => {
       N.attente = 0;
@@ -144194,8 +146009,9 @@ const RC_NIVEAUX = [];
       const d = CF.dir;
       let cible = [P.p[0] - d[0] * 4.2, Math.max(1.05, 1.2 + Math.max(P.p[1], 0) * 0.35), Math.max(0, P.p[2] - d[1] * 4.2)],
         rc = Math.hypot(cible[0], cible[2]),
-        rmax = RICO.rivLoin(Math.atan2(cible[0], cible[2])) - 18;
-      // la caméra reste loin de la rive d'en face (petit étang : on ne colle pas aux roseaux)
+        rmax = RICO.rivLoin(Math.atan2(cible[0], cible[2])) - (RICO.lieuActuel().peint ? 45 : 18);
+      // la caméra reste loin de la rive d'en face (petit étang : on ne colle pas aux roseaux ; décor peint : on ne
+      // s'approche pas assez pour voir les touches de peinture grossies)
       if (rc > rmax) (cible[0] *= rmax / rc), (cible[2] *= rmax / rc);
       const k = CF.k < 0.02 ? 1 : 1 - Math.exp(-dt * 4);
       for (let i = 0; i < 3; i++) CF.pos[i] = lerp(CF.pos[i], cible[i], k);
@@ -144247,6 +146063,8 @@ const RC_NIVEAUX = [];
       t.push(N.v === v && !court ? `${ok(N.cible >= k)}Couronnes ${N.cible}/${k}` : `${plu(k, "couronne")}${k > 1 ? " dans l’ordre" : ""}`);
     }
     if (o.nenuphars) t.push(N.v === v && !court ? `${ok(N.nenu.size >= o.nenuphars)}Nénuphars ${N.nenu.size}/${o.nenuphars}` : `${plu(o.nenuphars, "nénuphar")} à toucher`);
+    if (o.vagues) t.push(N.v === v && !court ? `${ok(N.vagues.size >= o.vagues)}Vagues ${N.vagues.size}/${o.vagues}` : o.vagues > 1 ? `Surfe sur ${o.vagues} vagues` : "Surfe sur une vague");
+    if (o.feuilles) t.push(N.v === v && !court ? `${ok(N.feuilles.size >= o.feuilles)}Feuilles ${N.feuilles.size}/${o.feuilles}` : `${plu(o.feuilles, "feuille")} à toucher`);
     return t.join(" · ");
   }
   const vig = (L) => `<svg viewBox="0 0 100 100" aria-hidden="true">${L.vignette}</svg>`;
@@ -144441,6 +146259,8 @@ const RC_NIVEAUX = [];
       Object.assign(N, { vue: "jeu", v, reste: v.pierres, lances: 0, meilleur: 0, rebOK: 0, distOK: 0, cible: 0, fin: null, attente: 0 });
       N.portes = new Set();
       N.nenu = new Set();
+      N.vagues = new Set();
+      N.feuilles = new Set();
       N.lieu = v.lieu;
       N.choix = choixDe(v.lieu);
       camRepos();
@@ -144448,7 +146268,9 @@ const RC_NIVEAUX = [];
       afficher();
       RICO.nouvelleMain();
     };
-    if (RICO.lieuActuel().id !== v.lieu) RICO.lieu(v.lieu, { obj: 1 }).then((ok) => ok && go());
+    // lieu peint : chaque niveau a son décor (graine = id du niveau), peint derrière le fondu
+    const g = lieuDe(v.lieu).peint ? v.id : null;
+    if (RICO.lieuActuel().id !== v.lieu || (g != null && RICO.graine() !== g)) RICO.lieu(v.lieu, { obj: 1, graine: g }).then((ok) => ok && go());
     else go();
   }
   function reussite() {
@@ -144590,6 +146412,21 @@ const RC_NIVEAUX = [];
     portes: () => N.portes.size,
     cibles: () => N.cible,
     nenuphars: () => N.nenu.size,
+    vagues: () => N.vagues.size,
+    feuilles: () => N.feuilles.size,
+    reussi: () => !!N.v && reussi(),
+    // vérification des niveaux (tests) : fn() lance des pierres simulées ; garder = ne pas remettre l'état d'avant
+    essai: (fn, garder) => {
+      const S = { ...N, portes: new Set(N.portes), nenu: new Set(N.nenu), vagues: new Set(N.vagues), feuilles: new Set(N.feuilles) },
+        js = RICO.jeu.s.slice();
+      N.sim = 1;
+      try {
+        return fn();
+      } finally {
+        if (!garder) Object.assign(N, S), RICO.jeu.s.set(js);
+        N.sim = 0;
+      }
+    },
     possede,
     choix: () => N.choix,
     camRepos: () => CF.k < 0.06,
@@ -157896,7 +159733,7 @@ body.calm #tuc.blk .tup.tunu {
    fait lancer une vraie pierre, explique l'angle (geste bas et rasant = plus de rebonds), puis fait
    battre un petit objectif : 3 rebonds. L'éclat de réussite apparaît là où la pierre finit ses rebonds.
    Nouvelles mécaniques (v: 2, 3…) : chacune a son propre identifiant TJ (ricochets-niveaux, -bouees, -cibles, -pierre,
-   -nenuphars, -rochers, -fiche), lancé à la première apparition de l'élément et seulement pour qui ne l'a pas vu : ainsi,
+   -nenuphars, -rochers, -fiche, -vagues, -courant, -feuilles), lancé à la première apparition de l'élément et seulement pour qui ne l'a pas vu : ainsi,
    passer le tutoriel de base ne marque pas les suivants comme vus. Repères à l'écran : window.RCNIV (niveaux.js). */
 (() => {
   const q = (s) => document.querySelector(s);
@@ -158044,6 +159881,36 @@ body.calm #tuc.blk .tup.tunu {
     () => !1,
     () => RCNIV.objet("r", 0),
     "Contourne les rochers : ils ne bougent pas, prends ton temps.",
+  );
+  nouveaute(
+    "ricochets-vagues",
+    9,
+    "v",
+    "Des <b>vaguelettes</b> arrivent du large. Si ta pierre touche une vague, elle la <b>soulève</b> : un rebond de plus.",
+    "Vise les vagues, puis lance.",
+    () => RCNIV.vagues() > 0,
+    () => RCNIV.objet("v", 0),
+    "Une vague aide toujours ta pierre : sers-t’en pour aller plus loin.",
+  );
+  nouveaute(
+    "ricochets-courant",
+    10,
+    "k",
+    "Un <b>courant</b> traverse le fjord. Quand ta pierre touche l’eau dedans, il la <b>pousse sur le côté</b>.",
+    "Lance tout droit et regarde ta pierre dévier.",
+    () => !1,
+    () => RCNIV.objet("k", 0),
+    "Pour viser juste, vise un peu du côté d’où vient le courant.",
+  );
+  nouveaute(
+    "ricochets-feuilles",
+    11,
+    "f",
+    "De <b>grandes feuilles</b> flottent. Si ta pierre rebondit dessus, elle repart, un peu moins fort qu’avec un nénuphar.",
+    "Vise une feuille, puis lance.",
+    () => RCNIV.feuilles() > 0,
+    () => RCNIV.objet("f", 0),
+    "Les feuilles t’aident à aller plus loin.",
   );
   TJ.ajouter("ricochets-pierre", {
     ecran: () => enJeu() && RCNIV.possede().length > 1 && !!q("#rcPie.on"),

@@ -2,7 +2,7 @@
    fait lancer une vraie pierre, explique l'angle (geste bas et rasant = plus de rebonds), puis fait
    battre un petit objectif : 3 rebonds. L'éclat de réussite apparaît là où la pierre finit ses rebonds.
    Nouvelles mécaniques (v: 2, 3…) : chacune a son propre identifiant TJ (ricochets-niveaux, -bouees, -cibles, -pierre,
-   -nenuphars, -rochers, -fiche), lancé à la première apparition de l'élément et seulement pour qui ne l'a pas vu : ainsi,
+   -nenuphars, -rochers, -fiche, -vagues, -courant, -feuilles), lancé à la première apparition de l'élément et seulement pour qui ne l'a pas vu : ainsi,
    passer le tutoriel de base ne marque pas les suivants comme vus. Repères à l'écran : window.RCNIV (niveaux.js). */
 (() => {
   const q = (s) => document.querySelector(s);
@@ -150,6 +150,36 @@
     () => !1,
     () => RCNIV.objet("r", 0),
     "Contourne les rochers : ils ne bougent pas, prends ton temps.",
+  );
+  nouveaute(
+    "ricochets-vagues",
+    9,
+    "v",
+    "Des <b>vaguelettes</b> arrivent du large. Si ta pierre touche une vague, elle la <b>soulève</b> : un rebond de plus.",
+    "Vise les vagues, puis lance.",
+    () => RCNIV.vagues() > 0,
+    () => RCNIV.objet("v", 0),
+    "Une vague aide toujours ta pierre : sers-t’en pour aller plus loin.",
+  );
+  nouveaute(
+    "ricochets-courant",
+    10,
+    "k",
+    "Un <b>courant</b> traverse le fjord. Quand ta pierre touche l’eau dedans, il la <b>pousse sur le côté</b>.",
+    "Lance tout droit et regarde ta pierre dévier.",
+    () => !1,
+    () => RCNIV.objet("k", 0),
+    "Pour viser juste, vise un peu du côté d’où vient le courant.",
+  );
+  nouveaute(
+    "ricochets-feuilles",
+    11,
+    "f",
+    "De <b>grandes feuilles</b> flottent. Si ta pierre rebondit dessus, elle repart, un peu moins fort qu’avec un nénuphar.",
+    "Vise une feuille, puis lance.",
+    () => RCNIV.feuilles() > 0,
+    () => RCNIV.objet("f", 0),
+    "Les feuilles t’aident à aller plus loin.",
   );
   TJ.ajouter("ricochets-pierre", {
     ecran: () => enJeu() && RCNIV.possede().length > 1 && !!q("#rcPie.on"),
