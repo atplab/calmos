@@ -60,7 +60,8 @@
     ajouter: (id, d) => (T[id] = d),
     lancer,
     vu,
-    revoir: (id) => st.set(K + id, 0),
+    // -1 = demandé depuis « Revoir le tutoriel » (0 = jamais vu, qu'un jeu peut vouloir distinguer)
+    revoir: (id) => st.set(K + id, -1),
     a: (id) => !!T[id],
   };
   /* « Revoir le tutoriel » dans la fiche des règles */

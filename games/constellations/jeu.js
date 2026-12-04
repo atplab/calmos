@@ -2033,6 +2033,14 @@ function pMatch(e) {
       !y && p.some((e) => e) && (Ee(), clearInterval(t));
     }, 400);
   }
+  // tutoriel (games/constellations/tuto.js) : plateau, coup conseillé, occupé, coups joués
+  window.M3TU = () =>
+    r === m3Tok && {
+      p,
+      occ: y || b,
+      n: u,
+      coup: () => m3Swap(J(), C()),
+    };
   (window.__M3DBG &&
     window.__M3DBG({
       g: () => p,

@@ -522,6 +522,28 @@ function pBlocs(e) {
       },
       { cible: S, annulation: !0 },
     ),
+    // tutoriel (games/enligne-bloc/tuto.js) : grille, pièces, score, combo ; prep = ligne qui n'attend qu'une pièce
+    (window.BBTU = () =>
+      v.isConnected && {
+        g: n,
+        P: o,
+        sc: i,
+        combo: l,
+        fin: c || d,
+        fit: (e, t, a) => h(n, e, t, a),
+        prep: (e, t, a, s) => {
+          if (!o[e] || !h(n, o[e].s, t, a)) return !1;
+          const r = n.slice();
+          o[e].s.c.forEach(([e, s]) => (r[8 * (t + e) + a + s] = 9));
+          const c = [];
+          for (let e = 0; e < 8; e++) r[8 * s + e] < 0 && c.push(8 * s + e);
+          if (!c.length || c.some((e) => n[e] >= 0)) return !1;
+          c.forEach((e) => (r[e] = 1));
+          const { rows: d, cols: f } = p(r);
+          if (d.length !== 1 || d[0] !== s || f.length) return !1;
+          return (c.forEach((e, t) => (n[e] = t % (XB ? BBCX : BBC).length)), L(), !0);
+        },
+      }),
     L(),
     msg(
       t

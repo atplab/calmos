@@ -692,7 +692,25 @@ function pCasc(e) {
             if (!spend(1)) return;
             return ((m = S(a[0][1]) + "," + a[0][0]), void x());
           }
-    }));
+    }),
+    // tutoriel (games/mots-caches/tuto.js) : comme l'indice, un mot qu'on peut prendre sans bloquer la suite
+    (window.MCTU = () => ({
+      got: u.length,
+      occupe: g || l,
+      chemin: () => {
+        const e = d.filter((e) => !u.includes(e));
+        for (const t of e)
+          for (const a of caOcc(f, t))
+            if (
+              caOk(
+                caRemove(f, a),
+                e.filter((e) => e !== t),
+              )
+            )
+              return a.map(([e, t]) => S(t) + "," + e);
+        return null;
+      },
+    })));
   const L = (e) => {
     const t = document.elementFromPoint(e.clientX, e.clientY),
       a = t && t.closest ? t.closest(".sc") : null;
@@ -842,7 +860,15 @@ function pSearch0(e) {
     (act.hint = () => {
       const e = a.filter((e) => !i.includes(e));
       e.length && spend(1) && ((c = n[e[0]][0]), h());
-    }));
+    }),
+    // tutoriel (games/mots-caches/tuto.js) : cases ("ligne,colonne") d'un mot encore caché, mots trouvés
+    (window.MCTU = () => ({
+      got: i.length,
+      chemin: () => {
+        const e = a.filter((e) => !i.includes(e)).sort((e, t) => e.length - t.length)[0];
+        return e ? n[e] : null;
+      },
+    })));
   const m = (e) => {
     const t = document.elementFromPoint(e.clientX, e.clientY),
       a = t && t.closest ? t.closest(".sc") : null;

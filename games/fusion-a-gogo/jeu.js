@@ -1915,6 +1915,8 @@ function pPlan(e) {
       win: () => {
         ((L[p.T || 0] = 99), (M = 1e5), J());
       },
+      // tutoriel (games/fusion-a-gogo/tuto.js) : visée, objet en main, lâchers, échelle, mode
+      tu: () => ({ T, k, w, n: plDR, U, Y: YF(), a, s, nom: i, c, d, ra: Q(w), fin: I || O || N, pret: !PD }),
     }),
     Z(),
     ee(),

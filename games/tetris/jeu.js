@@ -285,7 +285,8 @@ function pTeconta(e) {
         (X = {}),
         Te());
     };
-  let X = {};
+  let X = {},
+    ttRot = 0;
   const J = (e, t) => {
       const a = e + t;
       if (X[a]) return X[a];
@@ -368,6 +369,7 @@ function pTeconta(e) {
           : (Z.classList.remove("nl", "nr"), Z.offsetWidth, Z.classList.add(e < 0 ? "nl" : "nr"), 1))
       ),
     oe = (e) => {
+      ttRot++;
       if (!p || k || M || L || T || "O" === p.k) return;
       const t = (p.r + e + 4) & 3;
       for (const [e, a] of [
@@ -972,6 +974,26 @@ function pTeconta(e) {
         for (let a = 0; a < s; a++) c[19][a] = e.some((e) => e[0] === a && e[1] === t) ? null : "T";
       },
       st: () => ({ lines: E, clr: !!k, cur: p && { ...p }, done: M }),
+      // tutoriel (games/tetris/tuto.js) : cases de la pièce, taille d'une case, compteurs
+      tu: () => ({
+        p: p && { ...p },
+        cs: p ? _(p.k, p.r, p.x, p.y) : [],
+        G,
+        n: d,
+        rot: ttRot,
+        hold: b,
+        ch: T,
+        fin: M || L,
+      }),
+      // tutoriel : prépare une ligne du fond qui n'attend que la pièce, tombée tout droit
+      prep: () => {
+        if (!p || k || c[19].some(Boolean)) return !1;
+        const e = _(p.k, p.r, p.x, te(p));
+        if (Math.max(...e.map((e) => e[1])) !== 19) return !1;
+        const t = Object.keys(TTP);
+        for (let a = 0; a < s; a++) c[19][a] = e.some((e) => e[0] === a && 19 === e[1]) ? null : t[a % t.length];
+        return !0;
+      },
     }),
     (act.ttCtl = (e) => {
       (st.set("tt:ctl", "g" === e ? "g" : "b"), Q(), T && ((T = !1), me()));

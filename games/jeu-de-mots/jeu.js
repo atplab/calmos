@@ -114,6 +114,8 @@ function pRoue(e) {
       const t = e[(Math.random() * e.length) | 0];
       ((l[t] = (l[t] || 0) + 1), l[t] >= i[t].k.length && r.push(t), m(), sv(), p() && setTimeout(win, 900));
     }),
+    // tutoriel (games/jeu-de-mots/tuto.js) : mots à trouver, trouvés, lettres et leur place sur la roue (en %)
+    (window.MOTU = () => b.isConnected && { mots: i.map((e) => e.k), got: r, L: a, pos: E, el: b }),
     y(),
     m(),
     v());

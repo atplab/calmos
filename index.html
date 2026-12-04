@@ -38623,6 +38623,8 @@ function pPhrase(e) {
       const e = p();
       e < 0 || !spend(1) || b(e);
     }),
+    // tutoriel (games/phrases-mysteres/tuto.js) : mot attendu dans le trou choisi, mots placés
+    (window.PHTU = () => ({ mot: d >= 0 && !c.includes(d) ? s(d) : "", F: c.length })),
     m());
 }
 const PHT = [
@@ -39606,6 +39608,8 @@ function pCross(e) {
       });
       e && spend(1) && ((f = e), E(a[e].ch, 1));
     }),
+    // tutoriel (games/mots-croises/tuto.js) : lettre attendue dans la case en cours, mots trouvés
+    (window.CWTU = () => ({ lettre: a[f] && !i(a[f]) ? a[f].ch : "", ok: s.size, fini: s.has(d), mots: t.map((e) => (s.has(e.i) ? 99 : e.w.length)) })),
     g());
 }
 /* Grilles de Noël générées (niveaux de fêtes 11 à 20) */
@@ -41101,7 +41105,25 @@ function pCasc(e) {
             if (!spend(1)) return;
             return ((m = S(a[0][1]) + "," + a[0][0]), void x());
           }
-    }));
+    }),
+    // tutoriel (games/mots-caches/tuto.js) : comme l'indice, un mot qu'on peut prendre sans bloquer la suite
+    (window.MCTU = () => ({
+      got: u.length,
+      occupe: g || l,
+      chemin: () => {
+        const e = d.filter((e) => !u.includes(e));
+        for (const t of e)
+          for (const a of caOcc(f, t))
+            if (
+              caOk(
+                caRemove(f, a),
+                e.filter((e) => e !== t),
+              )
+            )
+              return a.map(([e, t]) => S(t) + "," + e);
+        return null;
+      },
+    })));
   const L = (e) => {
     const t = document.elementFromPoint(e.clientX, e.clientY),
       a = t && t.closest ? t.closest(".sc") : null;
@@ -41251,7 +41273,15 @@ function pSearch0(e) {
     (act.hint = () => {
       const e = a.filter((e) => !i.includes(e));
       e.length && spend(1) && ((c = n[e[0]][0]), h());
-    }));
+    }),
+    // tutoriel (games/mots-caches/tuto.js) : cases ("ligne,colonne") d'un mot encore caché, mots trouvés
+    (window.MCTU = () => ({
+      got: i.length,
+      chemin: () => {
+        const e = a.filter((e) => !i.includes(e)).sort((e, t) => e.length - t.length)[0];
+        return e ? n[e] : null;
+      },
+    })));
   const m = (e) => {
     const t = document.elementFromPoint(e.clientX, e.clientY),
       a = t && t.closest ? t.closest(".sc") : null;
@@ -46259,6 +46289,14 @@ function pMatch(e) {
       !y && p.some((e) => e) && (Ee(), clearInterval(t));
     }, 400);
   }
+  // tutoriel (games/constellations/tuto.js) : plateau, coup conseillé, occupé, coups joués
+  window.M3TU = () =>
+    r === m3Tok && {
+      p,
+      occ: y || b,
+      n: u,
+      coup: () => m3Swap(J(), C()),
+    };
   (window.__M3DBG &&
     window.__M3DBG({
       g: () => p,
@@ -56976,6 +57014,8 @@ function pQuiz(e) {
     (act.qn = () => {
       i && start("quiz", !1, 0);
     }),
+    // tutoriel (games/quiz/tuto.js) : place de la bonne réponse, question répondue
+    (window.QZTU = () => ({ bon: o, fait: i })),
     f());
 }
 
@@ -72899,6 +72939,8 @@ function pRoue(e) {
       const t = e[(Math.random() * e.length) | 0];
       ((l[t] = (l[t] || 0) + 1), l[t] >= i[t].k.length && r.push(t), m(), sv(), p() && setTimeout(win, 900));
     }),
+    // tutoriel (games/jeu-de-mots/tuto.js) : mots à trouver, trouvés, lettres et leur place sur la roue (en %)
+    (window.MOTU = () => b.isConnected && { mots: i.map((e) => e.k), got: r, L: a, pos: E, el: b }),
     y(),
     m(),
     v());
@@ -74368,7 +74410,8 @@ function pTeconta(e) {
         (X = {}),
         Te());
     };
-  let X = {};
+  let X = {},
+    ttRot = 0;
   const J = (e, t) => {
       const a = e + t;
       if (X[a]) return X[a];
@@ -74451,6 +74494,7 @@ function pTeconta(e) {
           : (Z.classList.remove("nl", "nr"), Z.offsetWidth, Z.classList.add(e < 0 ? "nl" : "nr"), 1))
       ),
     oe = (e) => {
+      ttRot++;
       if (!p || k || M || L || T || "O" === p.k) return;
       const t = (p.r + e + 4) & 3;
       for (const [e, a] of [
@@ -75055,6 +75099,26 @@ function pTeconta(e) {
         for (let a = 0; a < s; a++) c[19][a] = e.some((e) => e[0] === a && e[1] === t) ? null : "T";
       },
       st: () => ({ lines: E, clr: !!k, cur: p && { ...p }, done: M }),
+      // tutoriel (games/tetris/tuto.js) : cases de la pièce, taille d'une case, compteurs
+      tu: () => ({
+        p: p && { ...p },
+        cs: p ? _(p.k, p.r, p.x, p.y) : [],
+        G,
+        n: d,
+        rot: ttRot,
+        hold: b,
+        ch: T,
+        fin: M || L,
+      }),
+      // tutoriel : prépare une ligne du fond qui n'attend que la pièce, tombée tout droit
+      prep: () => {
+        if (!p || k || c[19].some(Boolean)) return !1;
+        const e = _(p.k, p.r, p.x, te(p));
+        if (Math.max(...e.map((e) => e[1])) !== 19) return !1;
+        const t = Object.keys(TTP);
+        for (let a = 0; a < s; a++) c[19][a] = e.some((e) => e[0] === a && 19 === e[1]) ? null : t[a % t.length];
+        return !0;
+      },
     }),
     (act.ttCtl = (e) => {
       (st.set("tt:ctl", "g" === e ? "g" : "b"), Q(), T && ((T = !1), me()));
@@ -81521,6 +81585,8 @@ function pPlan(e) {
       win: () => {
         ((L[p.T || 0] = 99), (M = 1e5), J());
       },
+      // tutoriel (games/fusion-a-gogo/tuto.js) : visée, objet en main, lâchers, échelle, mode
+      tu: () => ({ T, k, w, n: plDR, U, Y: YF(), a, s, nom: i, c, d, ra: Q(w), fin: I || O || N, pret: !PD }),
     }),
     Z(),
     ee(),
@@ -85009,6 +85075,28 @@ function pBlocs(e) {
       },
       { cible: S, annulation: !0 },
     ),
+    // tutoriel (games/enligne-bloc/tuto.js) : grille, pièces, score, combo ; prep = ligne qui n'attend qu'une pièce
+    (window.BBTU = () =>
+      v.isConnected && {
+        g: n,
+        P: o,
+        sc: i,
+        combo: l,
+        fin: c || d,
+        fit: (e, t, a) => h(n, e, t, a),
+        prep: (e, t, a, s) => {
+          if (!o[e] || !h(n, o[e].s, t, a)) return !1;
+          const r = n.slice();
+          o[e].s.c.forEach(([e, s]) => (r[8 * (t + e) + a + s] = 9));
+          const c = [];
+          for (let e = 0; e < 8; e++) r[8 * s + e] < 0 && c.push(8 * s + e);
+          if (!c.length || c.some((e) => n[e] >= 0)) return !1;
+          c.forEach((e) => (r[e] = 1));
+          const { rows: d, cols: f } = p(r);
+          if (d.length !== 1 || d[0] !== s || f.length) return !1;
+          return (c.forEach((e, t) => (n[e] = t % (XB ? BBCX : BBC).length)), L(), !0);
+        },
+      }),
     L(),
     msg(
       t
@@ -99339,7 +99427,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1534 · gs786${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1537 · gs789${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99348,7 +99436,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1534 · gs786 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1537 · gs789 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -149983,7 +150071,11 @@ body.calm #tuc.blk .tup.tunu {
     if (!S || !S.o) return;
     try {
       const t = sel || qv(S.s.hole || S.s.sel),
-        z = S.s.trajet && S.tp && S.tp[S.tp.length - 1];
+        /* sous le doigt du joueur s'il a touché l'écran pendant l'étape, sinon au bout du geste montré */
+        z =
+          (S.dg && S.dg.t >= S.t0 && [S.dg.x, S.dg.y]) ||
+          (S.s.trajet && S.tp && S.tp[S.tp.length - 1]) ||
+          (H && H.style.display !== "none" && H.style.left && [parseFloat(H.style.left), parseFloat(H.style.top)]);
       const r = z
         ? { left: z[0], top: z[1], width: 0, height: 0 }
         : t
@@ -150275,6 +150367,17 @@ body.calm #tuc.blk .tup.tunu {
       }
     }
   }
+  /* dernière position du doigt (ou de la souris appuyée) : l'éclat de réussite apparaît dessous */
+  ["pointerdown", "pointermove", "pointerup"].forEach((k) =>
+    addEventListener(
+      k,
+      (e) => {
+        if (!S || !S.s || (k === "pointermove" && !e.buttons && e.pointerType === "mouse")) return;
+        S.dg = { x: e.clientX, y: e.clientY, t: now() };
+      },
+      { capture: !0, passive: !0 },
+    ),
+  );
   document.addEventListener(
     "click",
     (e) => {
@@ -150445,7 +150548,8 @@ body.calm #tuc.blk .tup.tunu {
     ajouter: (id, d) => (T[id] = d),
     lancer,
     vu,
-    revoir: (id) => st.set(K + id, 0),
+    // -1 = demandé depuis « Revoir le tutoriel » (0 = jamais vu, qu'un jeu peut vouloir distinguer)
+    revoir: (id) => st.set(K + id, -1),
     a: (id) => !!T[id],
   };
   /* « Revoir le tutoriel » dans la fiche des règles */
@@ -151208,6 +151312,725 @@ body.calm #tuc.blk .tup.tunu {
         t: "Évite les <b>rochers</b>, les <b>oursins</b> et les méduses !",
       },
       { t: "Nettoie l’océan. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Tèconta (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const D = () => window.__TTDBG;
+  const U = () => (D() && D().tu && D().tu()) || null;
+  // centre d'une case de la grille à l'écran
+  const ec = (x, y) => {
+    const c = q("#ttcv"),
+      u = U();
+    if (!c || !u) return null;
+    const r = c.getBoundingClientRect();
+    return [r.left + (x + 0.5) * u.G, r.top + (y + 0.5) * u.G];
+  };
+  // centre de la pièce qui tombe
+  const piece = () => {
+    const u = U();
+    if (!u || !u.cs.length) return null;
+    const x = u.cs.reduce((e, c) => e + c[0], 0) / u.cs.length,
+      y = Math.max(1, u.cs.reduce((e, c) => e + c[1], 0) / u.cs.length);
+    return ec(x, y);
+  };
+  const glisse = (dy) => {
+    const a = piece(),
+      u = U();
+    return a && [a, [a[0], a[1] + dy * u.G]];
+  };
+  let x0 = 0,
+    k0 = 0,
+    n0 = 0,
+    ln = !1;
+  TJ.ajouter("tetris", {
+    pause: !0,
+    ecran: () => cur === "tetris" && !!q("#ttcv") && !!U() && !U().ch && !!U().p && !U().fin,
+    garde: () => cur === "tetris" && !!q("#ttcv"),
+    etapes: [
+      {
+        sel: "#ttw",
+        t: "Bienvenue dans <b>Tèconta</b> ! Des blocs tombent : range-les pour remplir des <b>lignes</b>.",
+      },
+      {
+        play: 1,
+        sel: "#ttw",
+        pre: () => ((x0 = U().p.x), (k0 = U().n)),
+        trajet: () => {
+          const a = piece(),
+            u = U();
+          return a && [a, [a[0] + (u.p.x > 3 ? -2.2 : 2.2) * u.G, a[1]]];
+        },
+        until: () => U().n > k0 || (U().p && U().p.x !== x0),
+        t: "Glisse à gauche ou à droite : la pièce suit ton doigt.",
+      },
+      {
+        play: 1,
+        sel: "#ttw",
+        pre: () => (k0 = U().rot),
+        geste: "toucher",
+        cible: piece,
+        until: () => U().rot > k0,
+        t: "Touche l’écran : la pièce <b>tourne</b>.",
+      },
+      {
+        play: 1,
+        sel: "#ttw",
+        pre: function () {
+          ln = D().prep();
+          n0 = U().n;
+          k0 = D().st().lines;
+          this.t =
+            (ln ? "Cette ligne n’attend que ta pièce. " : "") +
+            "Glisse <b>vers le bas</b> : la pièce tombe d’un coup !";
+        },
+        trajet: () => glisse(5),
+        until: () => D().st().lines > k0 || U().n > n0,
+        t: "",
+      },
+      {
+        sel: "#ttw",
+        pre: function () {
+          this.t = ln && D().st().lines > k0
+            ? "Bravo ! Une ligne pleine <b>fond</b> et te rapporte des points."
+            : "Quand une ligne est <b>pleine</b>, elle fond et te rapporte des points.";
+        },
+        t: "",
+      },
+      {
+        play: 1,
+        sel: "#ttw",
+        trajet: () => glisse(-4),
+        until: () => !!U().hold,
+        t: "Glisse <b>vers le haut</b> : la pièce est gardée pour plus tard.",
+      },
+      {
+        sel: ".ttbx",
+        t: "La voici, dans la <b>réserve</b>. Glisse encore vers le haut pour l’échanger.",
+      },
+      {
+        sel: ".ttcl",
+        skip: () => !q(".ttrow:not(.nob) .ttcl"),
+        t: "Tu peux aussi jouer avec ces <b>boutons</b>, de chaque côté.",
+      },
+      {
+        sel: ".ttmid",
+        skip: () => INFG === "tetris",
+        t: "Ton <b>objectif</b> est ici, avant que les blocs touchent le haut.",
+      },
+      { t: "Tu sais jouer ! Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel d'Enligne-bloc (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const B = () => (window.BBTU && BBTU()) || null;
+  const larg = (s) => Math.max(...s.c.map((e) => e[1])) + 1,
+    haut = (s) => Math.max(...s.c.map((e) => e[0])) + 1;
+  // geste exact : du centre de la pièce de la réserve jusqu'au point où le doigt la pose en (r, c)
+  // (le jeu montre la pièce au-dessus du doigt : voir R() dans jeu.js)
+  const chemin = (m) => {
+    const b = B(),
+      g = q("#bbg"),
+      t = q(`#bbt .bbs[data-i="${m && m.i}"] .bbp`) || q(`#bbt .bbs[data-i="${m && m.i}"]`);
+    if (!b || !g || !t || !b.P[m.i]) return null;
+    const s = b.P[m.i].s,
+      G = g.getBoundingClientRect(),
+      n = G.width / 8,
+      a = t.getBoundingClientRect();
+    return [
+      [a.left + a.width / 2, a.top + a.height / 2],
+      [G.left + m.c * n + (larg(s) * n) / 2, G.top + m.r * n + haut(s) * n + 1.2 * n],
+    ];
+  };
+  // une place libre pour une pièce, la plus centrale possible
+  const place = () => {
+    const b = B();
+    if (!b) return null;
+    let m = null,
+      dm = 1e9;
+    b.P.forEach((p, i) => {
+      if (!p) return;
+      for (let r = 0; r <= 8 - haut(p.s); r++)
+        for (let c = 0; c <= 8 - larg(p.s); c++) {
+          if (!b.fit(p.s, r, c)) continue;
+          const d = Math.hypot(r + haut(p.s) / 2 - 4, c + larg(p.s) / 2 - 4);
+          d < dm && ((dm = d), (m = { i, r, c }));
+        }
+    });
+    return m;
+  };
+  // ligne du bas (ou la plus basse possible) qui n'attend plus qu'une pièce
+  const ligne = () => {
+    const b = B();
+    if (!b) return null;
+    for (let L = 7; L >= 0; L--)
+      for (let i = 0; i < 3; i++) {
+        const p = b.P[i];
+        if (!p) continue;
+        for (let k = 0; k < haut(p.s); k++) {
+          const r = L - k;
+          if (r < 0 || r + haut(p.s) > 8) continue;
+          for (let c = 0; c <= 8 - larg(p.s); c++) if (b.prep(i, r, c, L)) return { i, r, c };
+        }
+      }
+    return null;
+  };
+  let m1 = null,
+    m2 = null,
+    s0 = 0;
+  TJ.ajouter("blocs", {
+    ecran: () => cur === "blocs" && !!q("#bbg") && !!B() && !B().fin && !!q("#bbov").hidden,
+    garde: () => cur === "blocs" && !!q("#bbg"),
+    etapes: [
+      {
+        sel: ".bbw",
+        t: "Bienvenue dans <b>Enligne-bloc</b> ! Range les pièces dans cette grille.",
+      },
+      {
+        sel: ".pg-blocs",
+        skip: () => !(m1 = place()),
+        pre: () => (s0 = B().sc),
+        trajet: () => chemin(m1),
+        until: () => B().sc > s0,
+        t: "Prends une pièce en bas et glisse-la dans la grille, comme la main.",
+      },
+      {
+        sel: ".pg-blocs",
+        skip: () => !(m2 = ligne()),
+        trajet: () => chemin(m2),
+        until: () => B().combo > 0 || !B().P[m2.i] || !B().fit(B().P[m2.i].s, m2.r, m2.c),
+        t: "Cette ligne est presque pleine. Pose la pièce dans le trou !",
+      },
+      {
+        sel: ".bbw",
+        pre: function () {
+          this.t =
+            (B().combo > 0 ? "Bravo ! " : "") +
+            "Une <b>ligne</b> ou une <b>colonne</b> pleine disparaît et te rapporte des points.";
+        },
+        t: "",
+      },
+      {
+        sel: "#bbt",
+        t: "Les pièces arrivent par <b>trois</b>. Place-les toutes pour en recevoir trois nouvelles.",
+      },
+      {
+        sel: ".bbsc",
+        skip: () => INFG === "blocs",
+        t: "Atteins ce <b>score</b> pour gagner le niveau.",
+      },
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        t: "Bloqué ? L’<b>ampoule</b> te montre où poser une pièce.",
+      },
+      { t: "Garde de la place pour les grandes pièces. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Fusion à gogo (voir shared/ui/tutoriels-jeux.js) ; s'adapte au mode : bocal, eau, orbite, Noël */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const D = () => window.__PLDBG;
+  const U = () => (D() && D().tu && D().tu()) || null;
+  // point du plateau (unités de jeu) → écran, arrondi pour que la main ne recommence pas à chaque image
+  const ec = (x, y) => {
+    const c = q("#plcv"),
+      u = U();
+    if (!c || !u) return null;
+    const r = c.getBoundingClientRect();
+    return [Math.round((r.left + x * u.U) / 6) * 6, Math.round((r.top + y * u.U) / 6) * 6];
+  };
+  // un objet pareil à celui en main, déjà sur le plateau (le plus haut, donc le plus facile à toucher)
+  const jumeau = () => {
+    const u = U();
+    if (!u) return null;
+    const L = D()
+      .ps()
+      .filter((e) => e.k === u.w && !e.dead && null == e.ay);
+    if (!L.length) return null;
+    return L.sort((a, b) => (u.s ? b.y - a.y : a.y - b.y))[0];
+  };
+  // bocal : glisser à l'horizontale jusqu'à x, puis lâcher. Orbite : tourner autour du centre jusqu'à l'angle voulu.
+  const viser = (x, ang) => {
+    const u = U();
+    if (!u) return null;
+    if (!u.a) {
+      const X = Math.max(40, Math.min(320, x));
+      return Math.abs(X - u.T) < 8 ? [ec(u.T, u.Y), ec(u.T + 1, u.Y)] : [ec(u.T, u.Y), ec(X, u.Y)];
+    }
+    let d = ang - u.k;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    if (Math.abs(d) < 0.08) {
+      const a = ec(u.ra[0], u.ra[1]);
+      return a && [a, [a[0] + 1, a[1]]];
+    }
+    const R = Math.hypot(u.ra[0] - u.c, u.ra[1] - u.d),
+      n = Math.max(2, Math.ceil(Math.abs(d) / 0.25)),
+      P = [];
+    for (let i = 0; i <= n; i++) {
+      const t = u.k + (d * i) / n;
+      P.push(ec(u.c + Math.cos(t) * R, u.d + Math.sin(t) * R));
+    }
+    return P;
+  };
+  const ou = () => {
+    const u = U();
+    if (!u) return null;
+    const j = jumeau();
+    if (!u.a) return viser(j ? j.x : u.T < 180 ? u.T + 70 : u.T - 70);
+    // planète déjà au centre : on vise tout droit, sans tourner
+    if (j && Math.hypot(j.x - u.c, j.y - u.d) < 30) return viser(0, u.k);
+    return viser(0, j ? Math.atan2(j.y - u.d, j.x - u.c) : u.k + 0.9);
+  };
+  const nom = () => (U() || {}).nom || "fruits",
+    un = () =>
+      ({ planètes: "une planète", objets: "un objet", décorations: "une décoration" })[nom()] || "un fruit",
+    total = () => D().made().reduce((a, b) => a + b, 0);
+  let n0 = 0,
+    f0 = 0;
+  TJ.ajouter("planetes", {
+    pause: !0,
+    ecran: () => cur === "planetes" && !!q("#plcv") && !!U() && !U().fin && !!q("#plov").hidden,
+    garde: () => cur === "planetes" && !!q("#plcv"),
+    etapes: [
+      {
+        sel: "#pntw",
+        pre: function () {
+          this.t = U().a
+            ? "Bienvenue dans <b>Fusion à gogo</b> ! Lance des <b>planètes</b> vers le centre."
+            : `Bienvenue dans <b>Fusion à gogo</b> ! Lâche des <b>${nom()}</b> dans le bocal.`;
+        },
+        t: "",
+      },
+      {
+        play: 1,
+        sel: "#pntw",
+        pre: function () {
+          n0 = U().n;
+          this.t = U().a
+            ? "Glisse autour du centre pour <b>viser</b>, puis lâche : la planète part !"
+            : `Glisse pour placer ${un()}, puis <b>lâche</b> !`;
+        },
+        trajet: () => {
+          const u = U();
+          return u && (u.a ? viser(0, u.k + 0.8) : viser(u.T < 180 ? u.T + 80 : u.T - 80));
+        },
+        until: () => U().n > n0,
+        t: "",
+      },
+      {
+        play: 1,
+        sel: "#pntw",
+        pre: function () {
+          f0 = total();
+          this.t = `Deux ${nom()} <b>identiques</b> qui se touchent <b>fusionnent</b> en plus gros. Suis la main !`;
+        },
+        trajet: ou,
+        until: () => total() > f0,
+        t: "",
+      },
+      {
+        sel: "#plg",
+        skip: () => !q("#plg") || !q("#plg").textContent.trim() || INFG === "planetes",
+        t: "Ton <b>objectif</b> est ici : fais naître ce qui est demandé.",
+      },
+      {
+        sel: "#pntw",
+        pre: function () {
+          const u = U();
+          this.t = u.a
+            ? "Attention : tes planètes ne doivent pas toucher le <b>cercle</b> trop longtemps."
+            : `Attention : tes ${nom()} ne doivent pas dépasser la <b>ligne</b> du bocal.`;
+        },
+        t: "",
+      },
+      { t: "Tu sais jouer ! Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Constellations (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const M = () => (window.M3TU && M3TU()) || null;
+  // geste exact : du centre d'une pièce vers le centre de sa voisine
+  const chemin = (c) => {
+    const m = M();
+    if (!m || !c) return null;
+    const a = m.p[c[0]] && m.p[c[0]].el,
+      b = m.p[c[1]] && m.p[c[1]].el;
+    if (!a || !b) return null;
+    const r = a.getBoundingClientRect(),
+      s = b.getBoundingClientRect();
+    return [
+      [r.left + r.width / 2, r.top + r.height / 2],
+      [s.left + s.width / 2, s.top + s.height / 2],
+    ];
+  };
+  let c1 = null,
+    c2 = null,
+    n0 = 0;
+  const coup = () => {
+    const m = M();
+    return (m && !m.occ && m.coup()) || null;
+  };
+  const joue = () => M().n > n0 && !M().occ;
+  TJ.ajouter("match3", {
+    ecran: () => cur === "match3" && !!q("#m3b .m3t") && !!M() && !M().occ,
+    garde: () => cur === "match3" && !!q("#m3b"),
+    etapes: [
+      {
+        sel: "#m3b",
+        t: "Bienvenue dans <b>Constellations</b> ! Aligne <b>3 pièces pareilles</b> pour les faire disparaître.",
+      },
+      {
+        sel: "#m3b",
+        skip: () => !(c1 = coup()),
+        pre: () => (n0 = M().n),
+        trajet: () => chemin(c1),
+        until: joue,
+        t: "Fais glisser cette pièce vers sa voisine, comme la main.",
+      },
+      {
+        sel: "#m3b",
+        t: "Aligne-en <b>4 ou plus</b>, ou forme un carré, un L, un T : tu gagnes une <b>pièce spéciale</b>. Touche-la pour la faire éclater !",
+      },
+      {
+        sel: "#m3go",
+        skip: () => !q("#m3go .m3g"),
+        t: "Voici tes <b>objectifs</b> : remplis-les pour gagner le niveau.",
+      },
+      {
+        sel: "#m3b",
+        skip: () => !(c2 = coup()),
+        pre: () => (n0 = M().n),
+        trajet: () => chemin(c2),
+        until: joue,
+        t: "À toi : encore un alignement !",
+      },
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        t: "Bloqué ? L’<b>ampoule</b> te montre un coup.",
+      },
+      { t: "Joue en bas du plateau : les cascades font plus de combos. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel du Jeu de mots (voir shared/ui/tutoriels-jeux.js).
+   La visite de Zeni fait déjà jouer les deux premiers niveaux : si le niveau 1 est fini sans ce tutoriel,
+   on le note comme vu (sauf « Revoir le tutoriel », qui met -1). */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const M = () => (window.MOTU && MOTU()) || null;
+  // le plus court des mots pas encore trouvés, tracé de lettre en lettre sur la roue
+  const chemin = () => {
+    const m = M();
+    if (!m) return null;
+    const k = m.mots.map((w, i) => i).filter((i) => !m.got.includes(i)).sort((a, b) => m.mots[a].length - m.mots[b].length)[0];
+    if (k == null) return null;
+    const r = m.el.getBoundingClientRect(),
+      pris = [],
+      P = [];
+    for (const c of m.mots[k]) {
+      const j = [...m.L].findIndex((l, j) => l === c && !pris.includes(j));
+      if (j < 0) return null;
+      pris.push(j);
+      P.push([r.left + (m.pos[j][0] * r.width) / 100, r.top + (m.pos[j][1] * r.height) / 100]);
+    }
+    return P;
+  };
+  let g0 = 0;
+  const trouve = () => M().got.length > g0;
+  TJ.ajouter("mots", {
+    ecran: () => {
+      if (cur !== "mots" || !M()) return !1;
+      if (!TJ.vu("mots") && st.get(ckey("mots") + ":0", !1)) return (st.set("tj:mots", 1), !1);
+      return !0;
+    },
+    garde: () => cur === "mots" && !!q("#whl"),
+    etapes: [
+      {
+        sel: "#rw",
+        t: "Bienvenue dans le <b>Jeu de mots</b> ! Retrouve tous les mots cachés dans cette grille.",
+      },
+      {
+        sel: ".pg-mots",
+        pre: () => (g0 = M().got.length),
+        trajet: chemin,
+        until: trouve,
+        t: "Glisse ton doigt de lettre en lettre comme la main, puis <b>lâche</b>.",
+      },
+      {
+        sel: "#rw",
+        t: "Le mot se range dans la grille. Un mot en plus, hors de la grille, te donne une <b>bulle</b> 🫧.",
+      },
+      {
+        sel: ".shf",
+        t: "Bloqué ? <b>Mélange</b> les lettres pour voir d’autres mots.",
+      },
+      {
+        sel: ".pg-mots",
+        skip: () => !chemin(),
+        pre: () => (g0 = M().got.length),
+        trajet: chemin,
+        until: trouve,
+        t: "À toi : trouve encore un mot !",
+      },
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        t: "L’<b>ampoule</b> révèle une lettre d’un mot.",
+      },
+      { t: "Trouve tous les mots. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel des Mots croisés (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const C = () => (window.CWTU && CWTU()) || null;
+  // centre de la touche du clavier pour la lettre attendue
+  const touche = () => {
+    const c = C(),
+      b = c && c.lettre && q(`.kb button[data-v="${c.lettre}"]`);
+    if (!b) return null;
+    const r = b.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  let k0 = 0;
+  // on commence par le plus court des mots pas encore trouvés
+  const court = () => {
+    const m = C().mots,
+      k = m.indexOf(Math.min(...m));
+    m[k] < 99 && act.csel(k);
+    k0 = C().ok;
+  };
+  const mot = {
+    play: 1,
+    sel: ".kb",
+    geste: "toucher",
+    cible: touche,
+    until: () => C().ok > k0,
+  };
+  TJ.ajouter("croises", {
+    ecran: () => cur === "croises" && !!q(".cg") && !!q(".kb") && !!C(),
+    garde: () => cur === "croises" && !!q(".cg"),
+    etapes: [
+      {
+        sel: ".cg",
+        t: "Bienvenue dans les <b>Mots croisés</b> ! Trouve chaque mot grâce à sa <b>définition</b>.",
+      },
+      {
+        sel: ".cc",
+        pre: court,
+        t: "Voici la définition du mot <b>en surbrillance</b>. Les flèches passent à la suivante.",
+      },
+      {
+        ...mot,
+        pre: () => (k0 = C().ok),
+        t: "Tape le mot avec le clavier : la main te montre chaque lettre.",
+      },
+      {
+        sel: ".cg",
+        t: "Bravo ! Touche une <b>case</b> de la grille pour choisir un autre mot.",
+      },
+      {
+        ...mot,
+        skip: () => Math.min(...C().mots) >= 99,
+        pre: court,
+        t: "À toi : écris ce mot-là.",
+      },
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        t: "Bloqué ? L’<b>ampoule</b> écrit une lettre pour toi.",
+      },
+      { t: "Remplis toute la grille. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Phrases mystères (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const P = () => (window.PHTU && PHTU()) || null;
+  // centre du bon mot dans la réserve
+  const bon = () => {
+    const p = P(),
+      b = p && p.mot && [...document.querySelectorAll(".bank .ch:not(.u)")].find((e) => e.textContent === p.mot);
+    if (!b) return null;
+    const r = b.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  let f0 = 0;
+  const place = {
+    play: 1,
+    sel: ".bank",
+    geste: "toucher",
+    cible: bon,
+    until: () => P().F > f0,
+  };
+  TJ.ajouter("phrase", {
+    ecran: () => cur === "phrase" && !!q(".sent .bl") && !!q(".bank") && !!P() && !!P().mot,
+    garde: () => cur === "phrase" && !!q(".sent"),
+    etapes: [
+      {
+        sel: ".sent",
+        t: "Bienvenue dans <b>Phrases mystères</b> ! Des mots manquent dans cette phrase.",
+      },
+      {
+        sel: ".sent .bl.sel",
+        t: "Ce <b>trou</b> attend son mot. Sa longueur donne le nombre de lettres.",
+      },
+      {
+        ...place,
+        pre: () => (f0 = P().F),
+        t: "Touche le bon mot dans la réserve : il se place dans le trou.",
+      },
+      {
+        sel: ".bank",
+        t: "Attention : certains mots de la réserve sont des <b>pièges</b> !",
+      },
+      {
+        sel: ".sent",
+        t: "Tu peux aussi toucher un autre <b>trou</b> pour le remplir d’abord.",
+      },
+      {
+        ...place,
+        skip: () => !bon(),
+        pre: () => (f0 = P().F),
+        t: "À toi : trouve le mot suivant.",
+      },
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        t: "Bloqué ? L’<b>ampoule</b> place un mot pour toi.",
+      },
+      { t: "Complète toute la phrase. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel des Mots cachés (voir shared/ui/tutoriels-jeux.js) ; s'adapte au mode Cascade */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const M = () => (window.MCTU && MCTU()) || null;
+  const centre = (v) => {
+    const b = q(`.sg .sc[data-v="${v}"]`);
+    if (!b) return null;
+    const r = b.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  // de la première à la dernière lettre du mot (les deux cases les plus éloignées)
+  const chemin = () => {
+    const m = M(),
+      L = m && m.chemin();
+    if (!L || !L.length) return null;
+    const P = L.map(centre);
+    if (P.some((p) => !p)) return null;
+    let a = P[0],
+      b = P[0],
+      d = -1;
+    P.forEach((x) =>
+      P.forEach((y) => {
+        const e = Math.hypot(x[0] - y[0], x[1] - y[1]);
+        e > d && ((d = e), (a = x), (b = y));
+      }),
+    );
+    return [a, b];
+  };
+  let g0 = 0;
+  const casc = () => !!q(".sg.ca");
+  TJ.ajouter("caches", {
+    ecran: () => cur === "caches" && !!q(".sg .sc") && !q(".dnote") && !!M() && INFG !== "caches",
+    garde: () => cur === "caches" && !!q(".sg"),
+    etapes: [
+      {
+        sel: ".sw",
+        t: "Bienvenue dans les <b>Mots cachés</b> ! Retrouve ces mots dans la grille.",
+      },
+      {
+        sel: ".pg-caches",
+        pre: () => (g0 = M().got),
+        trajet: chemin,
+        until: () => M().got > g0,
+        t: "Glisse ton doigt de la <b>première</b> à la <b>dernière</b> lettre du mot, comme la main.",
+      },
+      {
+        sel: ".sg",
+        pre: function () {
+          this.t = casc()
+            ? "Bravo ! En <b>Cascade</b>, le mot disparaît et les lettres au-dessus tombent : les mots changent de place."
+            : "Bravo ! Les mots se cachent dans tous les sens, même à <b>l’envers</b>.";
+        },
+        t: "",
+      },
+      {
+        sel: ".pg-caches",
+        skip: () => !chemin(),
+        wait: 600,
+        pre: () => (g0 = M().got),
+        trajet: chemin,
+        until: () => M().got > g0,
+        t: "À toi : trouve ce mot-là.",
+      },
+      {
+        sel: ".hintb",
+        skip: () => !q(".hintb"),
+        t: "Bloqué ? L’<b>ampoule</b> te montre la première lettre d’un mot.",
+      },
+      { t: "Trouve tous les mots. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel du Quiz (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const Z = () => (window.QZTU && QZTU()) || null;
+  TJ.ajouter("quiz", {
+    ecran: () => cur === "quiz" && !!q(".qz-ch .qz-b:not([disabled])") && !!Z() && !Z().fait,
+    garde: () => cur === "quiz" && !!q(".qz"),
+    etapes: [
+      {
+        sel: ".qz-h",
+        t: "Bienvenue dans le <b>Quiz</b> ! Lis bien la question.",
+      },
+      {
+        sel: ".qz-ch",
+        geste: "toucher",
+        cible: () => {
+          const b = document.querySelectorAll(".qz-ch .qz-b")[Z().bon];
+          if (!b) return null;
+          const r = b.getBoundingClientRect();
+          return [r.left + r.width / 2, r.top + r.height / 2];
+        },
+        until: () => Z().fait,
+        t: "Choisis une des <b>quatre réponses</b>. Pour cette fois, la main te souffle la bonne !",
+      },
+      {
+        sel: ".qz-fb",
+        t: "Chaque bonne réponse te donne une <b>bulle</b> 🫧. L’explication s’affiche ici.",
+      },
+      {
+        sel: ".qz-next",
+        click: 1,
+        geste: "toucher",
+        t: "Touche <b>Question suivante</b> pour continuer.",
+      },
+      { t: "Les questions s’enchaînent sans fin. Bonne partie 🌿", btn: "C’est parti", end: 1 },
     ],
   });
 })();

@@ -286,7 +286,11 @@
     if (!S || !S.o) return;
     try {
       const t = sel || qv(S.s.hole || S.s.sel),
-        z = S.s.trajet && S.tp && S.tp[S.tp.length - 1];
+        /* sous le doigt du joueur s'il a touché l'écran pendant l'étape, sinon au bout du geste montré */
+        z =
+          (S.dg && S.dg.t >= S.t0 && [S.dg.x, S.dg.y]) ||
+          (S.s.trajet && S.tp && S.tp[S.tp.length - 1]) ||
+          (H && H.style.display !== "none" && H.style.left && [parseFloat(H.style.left), parseFloat(H.style.top)]);
       const r = z
         ? { left: z[0], top: z[1], width: 0, height: 0 }
         : t
@@ -578,6 +582,17 @@
       }
     }
   }
+  /* dernière position du doigt (ou de la souris appuyée) : l'éclat de réussite apparaît dessous */
+  ["pointerdown", "pointermove", "pointerup"].forEach((k) =>
+    addEventListener(
+      k,
+      (e) => {
+        if (!S || !S.s || (k === "pointermove" && !e.buttons && e.pointerType === "mouse")) return;
+        S.dg = { x: e.clientX, y: e.clientY, t: now() };
+      },
+      { capture: !0, passive: !0 },
+    ),
+  );
   document.addEventListener(
     "click",
     (e) => {

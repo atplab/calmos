@@ -443,5 +443,7 @@ function pQuiz(e) {
     (act.qn = () => {
       i && start("quiz", !1, 0);
     }),
+    // tutoriel (games/quiz/tuto.js) : place de la bonne réponse, question répondue
+    (window.QZTU = () => ({ bon: o, fait: i })),
     f());
 }

@@ -647,6 +647,8 @@ function pCross(e) {
       });
       e && spend(1) && ((f = e), E(a[e].ch, 1));
     }),
+    // tutoriel (games/mots-croises/tuto.js) : lettre attendue dans la case en cours, mots trouvés
+    (window.CWTU = () => ({ lettre: a[f] && !i(a[f]) ? a[f].ch : "", ok: s.size, fini: s.has(d), mots: t.map((e) => (s.has(e.i) ? 99 : e.w.length)) })),
     g());
 }
 /* Grilles de Noël générées (niveaux de fêtes 11 à 20) */
