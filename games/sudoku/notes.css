@@ -373,3 +373,19 @@ body.xm .sd.sdpxr .sd-c.pc.pc {
   box-shadow: none !important;
   transform: none !important;
 }
+/* Mode Images : cases remplies teintées (foncé) de la couleur de l'image ; vraie couleur seulement à la fin */
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c[style*="--pc"] {
+  background: color-mix(in srgb, var(--pc) 22%, #0a1024) !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.rel[style*="--pc"] {
+  background: color-mix(in srgb, var(--pc) 26%, #1c2a52) !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.same[style*="--pc"] {
+  background: color-mix(in srgb, var(--pc) 22%, #2c4f86) !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.bad[style*="--pc"] {
+  background: #4a1a26 !important;
+}
+body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.sel[style*="--pc"] {
+  background: #86c5df !important;
+}

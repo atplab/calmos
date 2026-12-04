@@ -157,7 +157,7 @@ function pSudoku(e) {
               const i = (s / 9) | 0,
                 l = s % 9,
                 c = n >= 0 && s !== n && (i === ((n / 9) | 0) || l === n % 9 || o(s) === o(n));
-              return `<button class="sd-c ${t[s] ? "gv" : ""} ${s === n ? "sel" : ""} ${c ? "rel" : ""} ${r && a === r && s !== n ? "same" : ""} ${e.has(s) ? "bad" : ""} ${l % 3 == 2 && l < 8 ? "rb" : ""} ${i % 3 == 2 && i < 8 ? "bb" : ""}" data-a="sdc" data-v="${s}" aria-label="Ligne ${i + 1}, colonne ${l + 1}${a ? ", " + a : N[s] ? ", notes " + [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => N[s] & (1 << d)).join(" ") : ", vide"}">${a || (N[s] ? `<span class="sdno">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<i>${N[s] & (1 << d) ? d : ""}</i>`).join("")}</span>` : "")}</button>`;
+              return `<button${a && !B ? ` style="--pc:${sdPx(SL, s)}"` : ""} class="sd-c ${t[s] ? "gv" : ""} ${s === n ? "sel" : ""} ${c ? "rel" : ""} ${r && a === r && s !== n ? "same" : ""} ${e.has(s) ? "bad" : ""} ${l % 3 == 2 && l < 8 ? "rb" : ""} ${i % 3 == 2 && i < 8 ? "bb" : ""}" data-a="sdc" data-v="${s}" aria-label="Ligne ${i + 1}, colonne ${l + 1}${a ? ", " + a : N[s] ? ", notes " + [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => N[s] & (1 << d)).join(" ") : ", vide"}">${a || (N[s] ? `<span class="sdno">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<i>${N[s] & (1 << d) ? d : ""}</i>`).join("")}</span>` : "")}</button>`;
             })
             .join(
               "",
