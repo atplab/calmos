@@ -251,6 +251,7 @@
     R = null,
     C = null,
     H = null,
+    B = null,
     T = 0,
     ent = 0,
     sel = null,
@@ -258,8 +259,8 @@
   const steps = () => S.list || ST.filter((s) => !s.m || s.m === (S.full ? "f" : "t"));
   const clear = () => {
     S && S.raf && cancelAnimationFrame(S.raf);
-    [O, R, C, H].forEach((e) => e && e.remove());
-    O = R = C = H = null;
+    [O, R, C, H, B].forEach((e) => e && e.remove());
+    O = R = C = H = B = null;
     clearInterval(tk);
     tk = 0;
   };
@@ -361,6 +362,14 @@
         R.id = "tur";
         document.body.appendChild(R);
       }
+    }
+    /* tutoriel de jeu : pendant une étape d'explication (sans action attendue), le jeu ne répond pas */
+    S.blk = !!(S.o && !s.until && !s.click && !s.play);
+    if (S.blk) {
+      B = document.createElement("div");
+      B.id = "tubk";
+      B.style.cssText = "position:fixed;inset:0;z-index:9001;touch-action:none";
+      document.body.appendChild(B);
     }
     if (s.geste) {
       H = document.createElement("div");
@@ -512,6 +521,16 @@
           setTimeout(next, s.until ? 200 : 450);
         }
       }
+    },
+    !0,
+  );
+  addEventListener(
+    "keydown",
+    (e) => {
+      if (!S || !S.blk) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (e.key === "Enter" && !e.repeat) next();
     },
     !0,
   );
