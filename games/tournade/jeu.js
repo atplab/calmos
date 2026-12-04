@@ -447,6 +447,14 @@ function pTourne(e) {
         b(),
         p() && y());
     }),
+    // tutoriel (games/tournade/tuto.js) : pièces mal tournées et nombre de touches pour les remettre
+    (window.TNTU = () =>
+      !!app.querySelector(".tn-g") && {
+        faux: n.map((e, t) => t).filter((e) => n[e] && d(e) !== n[e]),
+        tours: (e) => (r[e] - (3 & c[e]) + 4) & 3,
+        ok: (e) => d(e) === n[e],
+        fini: m,
+      }),
     frame(
       `<div class="tn-g" style="--c:${s};--z:${2 * Math.floor(Math.min(58, (Math.min(innerWidth, 520) - (innerWidth > 700 ? 96 : 56)) / s) / 2)}px">${n.map((e, t) => (e ? `<button class="tn-t" data-a="tn" data-v="${t}" style="--r:${90 * (3 & c[t])}deg" aria-label="Tourner la pièce, ligne ${1 + ((t / s) | 0)}, colonne ${(t % s) + 1}"><svg viewBox="0 0 100 100" aria-hidden="true">${tnSvg[i[t]]}</svg></button>` : '<i class="tn-e"></i>')).join("")}</div><p class="note" style="text-align:center">Touche une pièce pour la faire tourner. Relie tous les fils pour former <b>${t.a}</b>.</p>`,
       1,

@@ -149,7 +149,7 @@ function wdUpd(e, t) {
   c &&
     (c.textContent = i
       ? ""
-      : `Aujourd’hui : jusqu’à +${wdR(s.d)} 🫧 · +${wdR(s.d) / 5} 🫧 par lettre bien placée (${wdFnd(s, e >= 0 ? o - 1 : o)} / 5)`);
+      : `Aujourd’hui : jusqu’à +${wdR(s.d)} 🫧 (${(wdR(s.d) / 5) * wdFnd(s, e >= 0 ? o - 1 : o)}/${wdR(s.d)})`);
   const d = $("#wdk");
   if (!d) return;
   if (i && e < 0) return void (d.innerHTML = wdEnd(s));
@@ -185,7 +185,7 @@ function wdScreen() {
     (wdLock = !1),
     (wdM = ""),
     (mt = "m"),
-    (app.innerHTML = `<div class="top stk">${bk("home")}<span class="tl">Mot du jour</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-wordle" id="wdc" aria-label="Le mot du jour"><p class="m" id="m" role="status" aria-live="polite"></p><p class="wnote" id="wdn"></p><div class="wrd" id="wdg" role="grid" aria-label="Grille : six essais de cinq lettres"></div><div id="wdk"></div></section>`),
+    (app.innerHTML = `<div class="top stk">${bk("home")}<span class="tl">Mot du jour</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><div class="wdh"><p class="m" id="m" role="status" aria-live="polite"></p><p class="wnote" id="wdn"></p></div><section class="glass play pg-wordle" id="wdc" aria-label="Le mot du jour"><div class="wrd" id="wdg" role="grid" aria-label="Grille : six essais de cinq lettres"></div><div id="wdk"></div></section>`),
     wdUpd(-1),
     window.scrollTo(0, 0));
 }

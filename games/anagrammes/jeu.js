@@ -386,6 +386,8 @@ function pAna2(e) {
       const o = u.length;
       (A(), x([n]), sv(), u.length > o && msg("✦ " + a[u[u.length - 1]].d), y() && setTimeout(win, 1100));
     }),
+    // tutoriel (games/anagrammes/tuto.js) : comme MOTU du Jeu de mots
+    (window.ANTU = () => M.isConnected && { mots: a.map((e) => e.k), got: u, L: [...d], pos: T, el: M }),
     (window.__anT = S),
     window.__anR ||
       ((window.__anR = 1),

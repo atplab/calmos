@@ -14,7 +14,7 @@
   min-height: 1.35em;
 }
 .play.pg-wordle {
-  padding: 18px 8px 16px;
+  padding: 8px 8px 16px;
   margin-left: -10px;
   margin-right: -10px;
 }
@@ -36,12 +36,27 @@
     height: 48px;
   }
 }
+/* note des bulles entre la barre du haut et la zone de jeu ; le message (#m) prend sa place */
+.wdh {
+  position: relative;
+  margin: -16px 0 2px;
+}
+.wdh > #m {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: 2;
+}
+.wdh:has(> #m:not(:empty)) > #wdn {
+  visibility: hidden;
+}
 .wrd {
-  --z: min(54px, calc((min(100vw, 440px) - 96px) / 5));
+  /* limité aussi par la hauteur : la grille, le clavier et la barre du haut tiennent sur un petit écran */
+  --z: max(30px, min(54px, calc((min(100vw, 440px) - 96px) / 5), calc((100dvh - 380px) / 6)));
   display: grid;
   gap: 6px;
   justify-content: center;
-  margin: 10px 0 16px;
+  margin: 8px 0 12px;
   -webkit-user-select: none;
   user-select: none;
 }

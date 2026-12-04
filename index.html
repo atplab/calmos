@@ -596,7 +596,7 @@ body::before {
   min-height: 1.35em;
 }
 .play.pg-wordle {
-  padding: 18px 8px 16px;
+  padding: 8px 8px 16px;
   margin-left: -10px;
   margin-right: -10px;
 }
@@ -618,12 +618,27 @@ body::before {
     height: 48px;
   }
 }
+/* note des bulles entre la barre du haut et la zone de jeu ; le message (#m) prend sa place */
+.wdh {
+  position: relative;
+  margin: -16px 0 2px;
+}
+.wdh > #m {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: 2;
+}
+.wdh:has(> #m:not(:empty)) > #wdn {
+  visibility: hidden;
+}
 .wrd {
-  --z: min(54px, calc((min(100vw, 440px) - 96px) / 5));
+  /* limité aussi par la hauteur : la grille, le clavier et la barre du haut tiennent sur un petit écran */
+  --z: max(30px, min(54px, calc((min(100vw, 440px) - 96px) / 5), calc((100dvh - 380px) / 6)));
   display: grid;
   gap: 6px;
   justify-content: center;
-  margin: 10px 0 16px;
+  margin: 8px 0 12px;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -73342,6 +73357,8 @@ function pAna2(e) {
       const o = u.length;
       (A(), x([n]), sv(), u.length > o && msg("✦ " + a[u[u.length - 1]].d), y() && setTimeout(win, 1100));
     }),
+    // tutoriel (games/anagrammes/tuto.js) : comme MOTU du Jeu de mots
+    (window.ANTU = () => M.isConnected && { mots: a.map((e) => e.k), got: u, L: [...d], pos: T, el: M }),
     (window.__anT = S),
     window.__anR ||
       ((window.__anR = 1),
@@ -85594,6 +85611,14 @@ function pTourne(e) {
         b(),
         p() && y());
     }),
+    // tutoriel (games/tournade/tuto.js) : pièces mal tournées et nombre de touches pour les remettre
+    (window.TNTU = () =>
+      !!app.querySelector(".tn-g") && {
+        faux: n.map((e, t) => t).filter((e) => n[e] && d(e) !== n[e]),
+        tours: (e) => (r[e] - (3 & c[e]) + 4) & 3,
+        ok: (e) => d(e) === n[e],
+        fini: m,
+      }),
     frame(
       `<div class="tn-g" style="--c:${s};--z:${2 * Math.floor(Math.min(58, (Math.min(innerWidth, 520) - (innerWidth > 700 ? 96 : 56)) / s) / 2)}px">${n.map((e, t) => (e ? `<button class="tn-t" data-a="tn" data-v="${t}" style="--r:${90 * (3 & c[t])}deg" aria-label="Tourner la pièce, ligne ${1 + ((t / s) | 0)}, colonne ${(t % s) + 1}"><svg viewBox="0 0 100 100" aria-hidden="true">${tnSvg[i[t]]}</svg></button>` : '<i class="tn-e"></i>')).join("")}</div><p class="note" style="text-align:center">Touche une pièce pour la faire tourner. Relie tous les fils pour former <b>${t.a}</b>.</p>`,
       1,
@@ -99427,7 +99452,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1537 · gs789${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1544 · gs796${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99436,7 +99461,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1537 · gs789 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1544 · gs796 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -100966,7 +100991,7 @@ function wdUpd(e, t) {
   c &&
     (c.textContent = i
       ? ""
-      : `Aujourd’hui : jusqu’à +${wdR(s.d)} 🫧 · +${wdR(s.d) / 5} 🫧 par lettre bien placée (${wdFnd(s, e >= 0 ? o - 1 : o)} / 5)`);
+      : `Aujourd’hui : jusqu’à +${wdR(s.d)} 🫧 (${(wdR(s.d) / 5) * wdFnd(s, e >= 0 ? o - 1 : o)}/${wdR(s.d)})`);
   const d = $("#wdk");
   if (!d) return;
   if (i && e < 0) return void (d.innerHTML = wdEnd(s));
@@ -101002,7 +101027,7 @@ function wdScreen() {
     (wdLock = !1),
     (wdM = ""),
     (mt = "m"),
-    (app.innerHTML = `<div class="top stk">${bk("home")}<span class="tl">Mot du jour</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-wordle" id="wdc" aria-label="Le mot du jour"><p class="m" id="m" role="status" aria-live="polite"></p><p class="wnote" id="wdn"></p><div class="wrd" id="wdg" role="grid" aria-label="Grille : six essais de cinq lettres"></div><div id="wdk"></div></section>`),
+    (app.innerHTML = `<div class="top stk">${bk("home")}<span class="tl">Mot du jour</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><div class="wdh"><p class="m" id="m" role="status" aria-live="polite"></p><p class="wnote" id="wdn"></p></div><section class="glass play pg-wordle" id="wdc" aria-label="Le mot du jour"><div class="wrd" id="wdg" role="grid" aria-label="Grille : six essais de cinq lettres"></div><div id="wdk"></div></section>`),
     wdUpd(-1),
     window.scrollTo(0, 0));
 }
@@ -152031,6 +152056,133 @@ body.calm #tuc.blk .tup.tunu {
         t: "Touche <b>Question suivante</b> pour continuer.",
       },
       { t: "Les questions s’enchaînent sans fin. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel de Tournade (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const Z = () => (window.TNTU && TNTU()) || null;
+  let k = -1;
+  const piece = () => q('.tn-t[data-v="' + k + '"]');
+  const choisir = () => {
+    const z = Z();
+    // jamais la dernière pièce fausse : la tourner finirait le niveau et couperait le tutoriel
+    k = z && z.faux.length > 1 ? z.faux.sort((a, b) => z.tours(a) - z.tours(b) || a - b)[0] : -1;
+  };
+  const etape = (t) => ({
+    sel: ".tn-g",
+    skip: () => (choisir(), k < 0),
+    geste: "toucher",
+    cible: () => {
+      const b = piece();
+      if (!b) return null;
+      const r = b.getBoundingClientRect();
+      return [r.left + r.width / 2, r.top + r.height / 2];
+    },
+    until: () => !Z() || Z().fini || Z().ok(k),
+    t,
+  });
+  TJ.ajouter("tournade", {
+    ecran: () => cur === "tournade" && !!Z() && !Z().fini,
+    garde: () => cur === "tournade" && !!q(".tn-g"),
+    etapes: [
+      { sel: ".tn-g", t: "Bienvenue dans <b>Tournade</b> ! Un dessin se cache dans ces fils de lumière." },
+      etape("Touche cette pièce pour la <b>faire tourner</b>, jusqu’à ce que ses fils rejoignent leurs voisins."),
+      { sel: ".tn-g", skip: () => k < 0, t: "Bien tournée ! Une pièce s’allume quand ses fils touchent ceux de ses voisines ✨" },
+      etape("À toi : tourne encore celle-ci."),
+      { sel: ".hintb", skip: () => !q(".hintb"), t: "Bloqué ? L’<b>ampoule</b> remet une pièce en place." },
+      { t: "Relie tous les fils pour révéler le dessin. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel des Anagrammes (voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  const q = (s) => document.querySelector(s);
+  const M = () => (window.ANTU && ANTU()) || null;
+  // le plus court des mots pas encore trouvés, tracé de lettre en lettre sur la roue
+  const chemin = () => {
+    const m = M();
+    if (!m) return null;
+    const k = m.mots.map((w, i) => i).filter((i) => !m.got.includes(i)).sort((a, b) => m.mots[a].length - m.mots[b].length)[0];
+    if (k == null) return null;
+    const r = m.el.getBoundingClientRect(),
+      pris = [],
+      P = [];
+    for (const c of m.mots[k]) {
+      const j = m.L.findIndex((l, j) => l === c && !pris.includes(j));
+      if (j < 0) return null;
+      pris.push(j);
+      P.push([r.left + (m.pos[j][0] * r.width) / 100, r.top + (m.pos[j][1] * r.height) / 100]);
+    }
+    return P;
+  };
+  let g0 = -1;
+  const trouve = () => !M() || M().got.length > g0;
+  // jamais le dernier mot : il finirait le niveau et couperait le tutoriel
+  const reste2 = () => !!M() && M().mots.length - M().got.length >= 2;
+  const etape = (t) => ({
+    sel: ".whw",
+    skip: () => !chemin() || !reste2(),
+    pre: () => (g0 = M().got.length),
+    trajet: chemin,
+    until: trouve,
+    t,
+  });
+  TJ.ajouter("ana", {
+    ecran: () => cur === "ana" && !!M() && M().got.length < M().mots.length,
+    garde: () => cur === "ana" && !!q("#whl"),
+    etapes: [
+      { sel: "#agr", pre: () => (g0 = -1), t: "Bienvenue dans les <b>Anagrammes</b> ! Tous ces mots se forment avec les mêmes lettres." },
+      etape("Glisse ton doigt de lettre en lettre comme la main, puis <b>lâche</b>."),
+      { sel: "#agr", skip: () => g0 < 0 || !M() || M().got.length === g0, t: "Le mot se place dans la grille, et ses lettres aident les mots qui le croisent." },
+      { sel: ".shf", t: "Bloqué ? <b>Mélange</b> la roue pour voir les lettres autrement." },
+      { sel: ".hintb", skip: () => !q(".hintb"), t: "L’<b>ampoule</b> dévoile une lettre. Un mot hors grille te donne une <b>bulle</b> 🫧." },
+      etape("À toi : trouve encore un mot !"),
+      { t: "Trouve tous les mots de la grille. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+})();
+</script>
+<script>/* Tutoriel du Mot du jour (voir shared/ui/tutoriels-jeux.js) : la main tape un premier mot, touche par touche */
+(() => {
+  const q = (s) => document.querySelector(s);
+  let W = "";
+  const centre = (b) => {
+    if (!b) return null;
+    const r = b.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  };
+  const touche = () =>
+    W.startsWith(wdBuf)
+      ? centre(q('#wdk .kk[data-v="' + W[wdBuf.length] + '"]'))
+      : centre(q('#wdk [data-a="wdb"]'));
+  TJ.ajouter("wordle", {
+    ecran: () => {
+      if (cur !== "wordle" || !q("#wdk .wk")) return !1;
+      // déjà joué aujourd’hui sans tutoriel : noté comme vu (« Revoir le tutoriel » met -1, attendra le mot de demain)
+      if (wdRead().g.length) return (st.get("tj:wordle", 0) === 0 && st.set("tj:wordle", 1), !1);
+      return !wdBuf;
+    },
+    garde: () => cur === "wordle" && !!q("#wdg"),
+    etapes: [
+      { sel: "#wdg", t: "Bienvenue dans le <b>Mot du jour</b> ! Devine le mot de <b>5 lettres</b> en 6 essais." },
+      {
+        sel: "#wdk",
+        pre: () => (W = ["NEIGE", "CARTE", "SALON"].find((w) => w !== wKey(wdRead().d))),
+        geste: "toucher",
+        cible: touche,
+        until: () => wdRead().g.length > 0 && !wdLock,
+        t: "Tape un premier mot avec la main : la 5ᵉ lettre le <b>valide</b> tout seul.",
+      },
+      {
+        sel: "#wdg .wr",
+        t: "<b>Vert</b> : bonne lettre, bonne place. <b>Jaune</b> : elle est ailleurs. <b>Gris</b> : pas dans le mot.",
+      },
+      { sel: "#wdk", t: "Le clavier se colore aussi. Chaque lettre bien placée rapporte des <b>bulles</b> 🫧." },
+      { t: "Un nouveau mot t’attend chaque jour. À toi de jouer 🌿", btn: "C’est parti", end: 1 },
     ],
   });
 })();
