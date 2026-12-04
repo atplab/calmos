@@ -590,6 +590,7 @@ const RC_NIVEAUX = [];
     RAD[1] = pr.rad[1] * ex;
     RAD[2] = pr.rad[2] * ex;
     P.mouil = Math.max(0, P.mouil - (P.s === "main" ? dt * 0.2 : 0));
+    if (aRetailler) (aRetailler = 0), taille(), majCam(0);
     R.image({
       t: T,
       cam,
@@ -614,9 +615,12 @@ const RC_NIVEAUX = [];
     perf.t = 0;
     if (QF != null) return;
     const fps = 1000 / perf.ms;
-    if (fps < 52 && Q > 0.4) (Q = Math.max(0.4, Q * 0.86)), (perf.bon = 0), taille();
-    else if (fps > 58 && Q < 1 && ++perf.bon >= 3) (Q = Math.min(1, Q * 1.07)), (perf.bon = 0), taille();
+    if (fps < 52 && Q > 0.4) (Q = Math.max(0.4, Q * 0.86)), (perf.bon = 0), (aRetailler = 1);
+    else if (fps > 58 && Q < 1 && ++perf.bon >= 3) (Q = Math.min(1, Q * 1.07)), (perf.bon = 0), (aRetailler = 1);
   }
+  // Changer la taille du canvas l'efface : on ne le fait qu'au début d'une image, juste avant de dessiner
+  // (sinon le navigateur affiche une image vide, un flash noir).
+  let aRetailler = 0;
   function taille() {
     if (!CV || !R) return;
     W = innerWidth;
@@ -815,7 +819,7 @@ const RC_NIVEAUX = [];
     taille();
     majCam(0);
     brancher();
-    const rs = () => (vivant() ? taille() : arreter());
+    const rs = () => (vivant() ? (aRetailler = 1) : arreter());
     addEventListener("resize", rs);
     ARR.push(() => removeEventListener("resize", rs));
     IV = setInterval(() => (vivant() ? aide() : arreter()), 1000);
@@ -861,7 +865,7 @@ const RC_NIVEAUX = [];
     rebonds: () => P.reb,
     heure: (h) => ((HF = h == null ? null : +h), (HV = null), (passage = null), calculerCiel()),
     finEcran: () => (P.fin ? ecran([P.fin[0], 0, P.fin[1]]) : null),
-    qualite: (q) => ((QF = q == null ? null : +q), taille()),
+    qualite: (q) => ((QF = q == null ? null : +q), (aRetailler = 1)),
     perf: () => ({ fps: Math.round(1000 / perf.ms), q: QF != null ? QF : Q, px: CV ? [CV.width, CV.height] : null }),
   };
 })();
