@@ -99306,7 +99306,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1528 · gs780${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1529 · gs781${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99315,7 +99315,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1528 · gs780 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1529 · gs781 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -149629,6 +149629,33 @@ body.calm .tuok::before {
     animation: none;
   }
 }
+/* étape d'explication : le jeu est voilé (on ne peut pas jouer) et « Suivant » appelle le doigt */
+#tubk {
+  background: rgba(10, 8, 34, 0.38);
+  backdrop-filter: grayscale(0.6);
+  -webkit-backdrop-filter: grayscale(0.6);
+  animation: tuin 0.35s ease both;
+}
+#tuc.blk .tup {
+  animation: tusv 1.6s ease-in-out infinite;
+}
+#tuc.blk .tup.tunu {
+  animation: tunu 0.5s ease both, tusv 1.6s ease-in-out 0.5s infinite;
+}
+@keyframes tusv {
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.28);
+  }
+}
+@keyframes tunu {
+  20% { transform: scale(1.12); }
+  40% { transform: translateX(-5px) scale(1.08); }
+  60% { transform: translateX(5px) scale(1.08); }
+  80% { transform: translateX(-3px); }
+}
+body.calm #tuc.blk .tup.tunu {
+  animation: tusv 1.6s ease-in-out infinite;
+}
 </style>
 <script>(() => {
   const K = "tu:",
@@ -150002,6 +150029,12 @@ body.calm .tuok::before {
       B.id = "tubk";
       B.style.cssText = "position:fixed;inset:0;z-index:9001;touch-action:none";
       document.body.appendChild(B);
+      /* toucher le jeu pendant une explication : le bouton « Suivant » attire l'œil */
+      B.addEventListener("pointerdown", () => {
+        const b = C && C.querySelector(".tup");
+        b && (b.classList.remove("tunu"), void b.offsetWidth, b.classList.add("tunu"));
+      });
+      C && C.classList.add("blk");
     }
     if (s.geste) {
       H = document.createElement("div");

@@ -306,3 +306,30 @@ body.calm .tuok::before {
     animation: none;
   }
 }
+/* étape d'explication : le jeu est voilé (on ne peut pas jouer) et « Suivant » appelle le doigt */
+#tubk {
+  background: rgba(10, 8, 34, 0.38);
+  backdrop-filter: grayscale(0.6);
+  -webkit-backdrop-filter: grayscale(0.6);
+  animation: tuin 0.35s ease both;
+}
+#tuc.blk .tup {
+  animation: tusv 1.6s ease-in-out infinite;
+}
+#tuc.blk .tup.tunu {
+  animation: tunu 0.5s ease both, tusv 1.6s ease-in-out 0.5s infinite;
+}
+@keyframes tusv {
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.28);
+  }
+}
+@keyframes tunu {
+  20% { transform: scale(1.12); }
+  40% { transform: translateX(-5px) scale(1.08); }
+  60% { transform: translateX(5px) scale(1.08); }
+  80% { transform: translateX(-3px); }
+}
+body.calm #tuc.blk .tup.tunu {
+  animation: tusv 1.6s ease-in-out infinite;
+}

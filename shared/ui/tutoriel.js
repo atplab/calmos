@@ -370,6 +370,12 @@
       B.id = "tubk";
       B.style.cssText = "position:fixed;inset:0;z-index:9001;touch-action:none";
       document.body.appendChild(B);
+      /* toucher le jeu pendant une explication : le bouton « Suivant » attire l'œil */
+      B.addEventListener("pointerdown", () => {
+        const b = C && C.querySelector(".tup");
+        b && (b.classList.remove("tunu"), void b.offsetWidth, b.classList.add("tunu"));
+      });
+      C && C.classList.add("blk");
     }
     if (s.geste) {
       H = document.createElement("div");
