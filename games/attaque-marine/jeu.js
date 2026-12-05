@@ -10,7 +10,7 @@
     a: "#7dffb0",
     b: "#0f4a4a",
     t: "Les bancs descendent",
-    s: "Des bancs de créatures descendent vers le lagon. Glisse le doigt pour déplacer Zeni : il tire tout seul. Vide chaque banc avant qu’il n’atteigne le fond.<br><br><b>Ennemis</b> : méduses, crabes à carapace, lanternes à encre, oursins plongeurs, poissons-globes explosifs, tortues (attends que la carapace s’ouvre), seiches à nuage d’encre, méduses géantes qui se divisent, anguilles à rayon, étoiles à tir en éventail, raies de passage, et un boss tous les 5 niveaux.<br><br><b>Obstacles</b> : coraux (abris), rochers, mines (tire dessus pour souffler les ennemis proches), tourbillons qui dévient tes tirs.<br><br><b>Bonus</b> : double, triple, rapide, perforant, bouclier, gel, bombe, corail réparé, score ×2, +100, vie. Le poisson doré qui passe en haut en lâche toujours un.<br><br>Le Mode Rank part du niveau 1 avec 3 vies et envoie ton score au classement.",
+    s: "Des bancs de créatures descendent vers le lagon. Glisse le doigt pour déplacer Zeni : il tire tout seul. Vide chaque banc : s’il arrive au fond, il remonte.<br><br><b>Ennemis</b> : méduses, crabes à carapace, lanternes à encre, oursins plongeurs, poissons-globes explosifs, tortues (attends que la carapace s’ouvre), seiches à nuage d’encre, méduses géantes qui se divisent, anguilles à rayon, étoiles à tir en éventail, raies de passage, et un boss tous les 5 niveaux.<br><br><b>Obstacles</b> : coraux (abris), rochers, mines (tire dessus pour souffler les ennemis proches), tourbillons qui dévient tes tirs.<br><br><b>Bonus</b> : double, triple, rapide, perforant, bouclier, gel, bombe, corail réparé, score ×2, +100, vie. Le poisson doré qui passe en haut en lâche toujours un.<br><br>Le Mode Rank part du niveau 1 avec 3 vies et envoie ton score au classement.",
   };
   try {
     window.GIL &&
@@ -494,7 +494,7 @@
     S.state = f ? "ready" : "trans";
     S.tr = 2.2;
     ov(
-      `<div class="zrot"><small>${S.rk ? "Mode Rank · partie sans fin · 3 vies" : xArc() ? "Fêtes de Noël · " + S.level + " / 20" : "Niveaux sans fin"}</small><b>${S.rk ? "Rank" : (xArc() ? "Fêtes " : "Niveau ") + n}</b><span>${boss ? "⚠ Boss : " + (xArc() ? (n % 10 === 0 ? "le sapin géant" : "le bonhomme de neige géant") : n % 10 === 0 ? "le crabe royal" : "le calmar géant") : (xArc() ? NEWX : NEW)[n] ? "⚠ " + (xArc() ? NEWX : NEW)[n] : xArc() ? "Les décorations de Noël descendent : arrête-les !" : "Vide le banc avant qu’il n’atteigne le fond"}</span>${f ? "<span>Glisse le doigt pour déplacer Zeni</span>" : ""}</div>`,
+      `<div class="zrot"><small>${S.rk ? "Mode Rank · partie sans fin · 3 vies" : xArc() ? "Fêtes de Noël · " + S.level + " / 20" : "Niveaux sans fin"}</small><b>${S.rk ? "Rank" : (xArc() ? "Fêtes " : "Niveau ") + n}</b><span>${boss ? "⚠ Boss : " + (xArc() ? (n % 10 === 0 ? "le sapin géant" : "le bonhomme de neige géant") : n % 10 === 0 ? "le crabe royal" : "le calmar géant") : (xArc() ? NEWX : NEW)[n] ? "⚠ " + (xArc() ? NEWX : NEW)[n] : xArc() ? "Les décorations de Noël descendent : arrête-les !" : "Vide le banc de créatures"}</span>${f ? "<span>Glisse le doigt pour déplacer Zeni</span>" : ""}</div>`,
     );
     hud();
   }
@@ -663,7 +663,7 @@
       form = S.E.filter((e) => !e.free && !isB(e)),
       al = form.length / Math.max(1, S.tot);
     S.ft += et * (0.7 + (1 - al) * 0.9);
-    S.fy += et * (3 + Math.min(S.rk ? 16 : 9, n * 0.3)) * (1 + (1 - al) * 1.6);
+    boss || (S.fy += et * (3 + Math.min(S.rk ? 16 : 9, n * 0.3)) * (1 + (1 - al) * 1.6));
     const ox = Math.sin(S.ft) * S.amp,
       drop = (x, y, vx, vy) => S.D.push({ x, y, vx, vy });
     if (!fz) {
@@ -822,8 +822,7 @@
           }
         });
         e.st || (e.cc = 0);
-        if (e.st === 0 && sy > ZY - 34) {
-          hurt();
+        if (e.st === 0 && sy > ZY - 34 && e.y > ZY - 60) {
           if (rkm) {
             e.dl = S.t + 1 + Math.random() * 3;
             e.rx = 30 + Math.random() * (W - 60);

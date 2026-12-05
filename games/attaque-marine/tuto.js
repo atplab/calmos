@@ -17,7 +17,7 @@
     etapes: [
       {
         sel: "#zgc",
-        t: "Bienvenue dans l’<b>Attaque marine</b> ! Vide chaque banc d’ennemis avant qu’il n’atteigne le fond.",
+        t: "Bienvenue dans l’<b>Attaque marine</b> ! Vide chaque banc d’ennemis en tirant dessus.",
       },
       {
         play: 1,

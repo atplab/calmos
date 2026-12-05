@@ -469,7 +469,7 @@
       t: "Le Mode Rank part du niveau 1 avec 3 vies et envoie ton score au classement.",
     },
     garde: {
-      g: "Vider chaque banc avant qu’il n’atteigne le fond.",
+      g: "Vider chaque banc d’ennemis.",
       s: [
         ["swipe", "Déplace Zeni", "Glisse le doigt à gauche et à droite : Zeni tire tout seul."],
         [
