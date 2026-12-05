@@ -503,14 +503,6 @@
             "chg",
           );
           try {
-            const e = styRead();
-            ([
-              [10, "Les décorations de Noël sont débloquées dans l’aquarium"],
-              [20, "Le Poisson Père Noël est débloqué dans l’aquarium"],
-              [30, "Le fond « Nuit de Noël » et le Poisson sapin de Noël sont débloqués dans l’aquarium"],
-            ].forEach(([a, s]) => t(o("xu" + a, (0 | e.xp) >= XM(a)), "🎄", "Aquarium de Noël", s, "aqua")));
-          } catch (e) {}
-          try {
             const e = st.get("soc:seen", {});
             Object.entries(SO.rec || {}).forEach(([a, s]) => {
               s > (+e[a] || 0) &&
