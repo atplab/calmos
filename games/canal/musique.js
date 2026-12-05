@@ -1,6 +1,6 @@
 // Bouchons au ponton : musique générée par le code (Web Audio). cnlMu, cnlMus, window.cnlSon.
 // ~66 BPM. Trois couches : nappe continue (accord tenu + eau), accompagnement et courte mélodie jouée de temps en temps
-// (cordes légères, harpe, piano), sons du jeu par-dessus (cnlSon : coup, arret, sortie).
+// (cordes légères, harpe, piano), sons du jeu par-dessus (cnlSon : coup, arret, sortie, depart).
 // Chaque décor fixe sa couleur (cnlMu.decor(mu, graine) : tonalité, mode, dosage cordes / harpe / piano / nappe).
 // Couper la musique (Réglages ou bouton du jeu) coupe nappe et instruments ; les clapotis (effets) restent.
 var cnlMu = {
@@ -395,6 +395,9 @@ var cnlMu = {
         o.stop(t + d + 0.3);
       }
       this.resoudre(t + 0.25);
+    } else if (k === "depart") {
+      // Zeni quitte l'écluse : un clapotis long et doux (transition « Niveau suivant »)
+      this.eau(t, 0.9, 650, 260, 3, 0.035);
     }
   },
   resoudre(t) {
