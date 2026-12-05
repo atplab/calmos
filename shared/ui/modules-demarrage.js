@@ -496,10 +496,10 @@
               t && e.push({ id: t, ic: a, t: s, x: n, a: o, v: i || "" });
             };
           t(
-            o("chg1117", !0),
+            o("chg1205", !0),
             "✨",
             "Nouveautés",
-            "Nouveaux jeux, Salle de jeux, mode calme… découvre tout ce qui a changé",
+            "Deux nouveaux jeux : Ricochets et Bouchons au ponton",
             "chg",
           );
           try {
@@ -508,15 +508,7 @@
               [10, "Les décorations de Noël sont débloquées dans l’aquarium"],
               [20, "Le Poisson Père Noël est débloqué dans l’aquarium"],
               [30, "Le fond « Nuit de Noël » et le Poisson sapin de Noël sont débloqués dans l’aquarium"],
-            ].forEach(([a, s]) => t(o("xu" + a, (0 | e.xp) >= XM(a)), "🎄", "Aquarium de Noël", s, "aqua")),
-              sxOk(e) &&
-                t(
-                  o("stx", (e.xp || 0) < XN() && xDust(e) >= 10 && !UNL()),
-                  "🎄",
-                  "Un noël pour Zeni",
-                  "Un sapin est prêt : Zeni peut avancer",
-                  "day",
-                ));
+            ].forEach(([a, s]) => t(o("xu" + a, (0 | e.xp) >= XM(a)), "🎄", "Aquarium de Noël", s, "aqua")));
           } catch (e) {}
           try {
             const e = st.get("soc:seen", {});
