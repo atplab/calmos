@@ -2424,7 +2424,7 @@ function sdSeg() {
   const B = sdBW(),
     m = sdChr(),
     D = sdDif(),
-    DL = { a: "Auto", f: "Facile", n: "Normal", d: "Dur", e: "Expert" },
+    DL = { a: "Auto", f: "Facile", n: "Normal", d: "Difficile", e: "Expert" },
     DT = {
       a: "Suit la progression des niveaux",
       f: "Beaucoup de chiffres donnés",
