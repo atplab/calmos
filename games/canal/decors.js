@@ -92,7 +92,7 @@
       nom: d.nom + (ROM[b] || (b ? ' ' + (b + 1) : '')),
       etape: (p % K) + 1,
       etapes: K,
-      prec: DECORS[etape(p - 1)], // lieu d'où l'eau arrive (amont)
+      prec: p > 0 ? DECORS[etape(p - 1)] : null, // lieu d'où l'eau arrive (amont) ; aucun avant la source
       suiv: DECORS[etape(p + 1)], // lieu où l'eau repart (aval, après l'écluse)
       graine: (p * 2654435761 + i * 40503) >>> 0,
     };
@@ -687,7 +687,10 @@
     else if (basLibre >= pw * 1.4) yp = by + w + marge + Math.max(pw * 0.2, (basLibre - pw) * 0.3);
     // bande des boutons (sous le plateau, en DOM) : on n'y pose rien de haut, sinon l'objet passe derrière l'interface
     const ui = { x0: OX - M * 0.3, x1: OX + S + M * 0.3, y: OY + S + M * 0.1, y2: OY + S + M * 2.7 };
-    const G = { S, M, CS, T, LIGNE, W, H, OX, OY, w, bx, by, y0, R, nat, k, mg, lx, lw, L, mer, yh, yg, xa, xm, yc, hc, marge, pw, yp, ui };
+    // zone aval (après l'écluse) : le décor y devient peu à peu celui du lieu suivant, de xs à xs + tw
+    const xs = lx + lw,
+      tw = Math.max(M * 1.6, (W - xs) * 0.45);
+    const G = { S, M, CS, T, LIGNE, W, H, OX, OY, w, bx, by, y0, R, nat, k, mg, lx, lw, L, mer, yh, yg, xa, xm, yc, hc, marge, pw, yp, ui, xs, tw };
     // zones à garder libres (bassin, biefs, chemin) pour les textures et les accessoires
     G.libre = (x, y, r) =>
       !(x > bx - marge - r && x < bx + w + marge + r && y > by - marge - r && y < by + w + marge + r) &&
@@ -740,6 +743,114 @@
     }
   }
 
+  // Motif du lointain d'un lieu (dd) entre x0 et x1 ; loin = 0 (le lieu d'ici) à 1 (un voisin, estompé vers le ciel de d)
+  const fabMotif = (g, d, G, a) => (kind, x0, x1, loin, dd) => {
+    const { H, M, yh } = G;
+    const al = 1 - loin * 0.62,
+      fo = 0.3 * loin;
+    g.save();
+    g.beginPath();
+    g.rect(x0, 0, x1 - x0, H);
+    g.clip();
+    g.globalAlpha = al;
+    if (kind === 'mer' || kind === 'toits') {
+      const me = g.createLinearGradient(0, yh - 2, 0, yh + M * 0.45);
+      me.addColorStop(0, mel(mel(dd.eau[0], dd.ciel[1], 0.45), d.ciel[1], fo));
+      me.addColorStop(1, mel(mel(dd.eau[0], dd.ciel[1], 0.15), d.ciel[1], fo));
+      g.fillStyle = me;
+      g.fillRect(x0 - 4, yh - 2, x1 - x0 + 8, M * 0.5);
+      g.fillStyle = 'rgba(255,255,255,.45)';
+      for (let i = 0; i < (x1 - x0) / 30; i++) g.fillRect(x0 + a() * (x1 - x0), yh + a() * M * 0.4, M * (0.1 + a() * 0.3), 1);
+      if (kind === 'toits')
+        for (let x = x0 + a() * 40; x < x1; x += M * (0.5 + a() * 0.9)) {
+          if (a() < 0.45) continue;
+          const hh = M * (0.25 + a() * 0.35),
+            ww = M * (0.3 + a() * 0.3),
+            yb = yh + M * 0.05;
+          g.fillStyle = mel(mel(dd.berge[1], dd.ciel[1], 0.35), d.ciel[1], fo);
+          g.fillRect(x, yb - hh, ww, hh);
+          g.fillStyle = mel(mel(dd.accent, dd.ciel[1], 0.4), d.ciel[1], fo);
+          g.beginPath();
+          g.moveTo(x - 2, yb - hh);
+          g.lineTo(x + ww / 2, yb - hh - ww * 0.45);
+          g.lineTo(x + ww + 2, yb - hh);
+          g.fill();
+        }
+    } else if (kind === 'montagnes') {
+      // deux crêtes, les plus hautes enneigées
+      for (const [rec, amp] of [
+        [0.55, 2.3],
+        [1, 1.5],
+      ]) {
+        const col = mel(mel(dd.roc[rec < 1 ? 0 : 1], dd.ciel[1], 0.55 - rec * 0.2), d.ciel[1], fo);
+        let x = x0 - M;
+        g.fillStyle = col;
+        g.beginPath();
+        g.moveTo(x, yh + M * 0.3);
+        const pics = [];
+        while (x < x1 + M) {
+          const ww = M * (0.7 + a() * 0.8),
+            hh = M * amp * (0.45 + a() * 0.55);
+          g.lineTo(x + ww * 0.5, yh + M * 0.2 - hh);
+          g.lineTo(x + ww, yh + M * 0.3);
+          pics.push([x + ww * 0.5, yh + M * 0.2 - hh, ww]);
+          x += ww;
+        }
+        g.lineTo(x, yh + M * 0.5);
+        g.lineTo(x0 - M, yh + M * 0.5);
+        g.fill();
+        if (rec >= 1) {
+          g.fillStyle = mel('#f6fbff', d.ciel[1], 0.2 + fo);
+          for (const [px, py, ww] of pics) {
+            if (py > yh - M * 0.55) continue;
+            g.beginPath();
+            g.moveTo(px - ww * 0.17, py + ww * 0.25);
+            g.lineTo(px, py);
+            g.lineTo(px + ww * 0.17, py + ww * 0.25);
+            g.quadraticCurveTo(px, py + ww * 0.12, px - ww * 0.17, py + ww * 0.25);
+            g.fill();
+          }
+        }
+      }
+    } else if (kind === 'foret') {
+      // mur de sapins serrés, deux rangs
+      for (const [rec, t] of [
+        [0.55, 0.5],
+        [1, 0.22],
+      ]) {
+        g.fillStyle = mel(mel(dd.herbe, '#1b3d2c', 0.45 + rec * 0.2), d.ciel[1], t + fo);
+        for (let x = x0 - M; x < x1 + M; x += M * (0.17 + a() * 0.12)) {
+          const hh = M * (0.5 + a() * 0.75) * rec,
+            ww = M * (0.16 + a() * 0.1);
+          g.beginPath();
+          g.moveTo(x - ww, yh + M * 0.22);
+          g.lineTo(x, yh + M * 0.2 - hh);
+          g.lineTo(x + ww, yh + M * 0.22);
+          g.closePath();
+          g.fill();
+        }
+      }
+    } else {
+      const cb = mel(dd.herbe, '#2c4a3a', kind === 'arbres' ? 0.3 : 0.15);
+      g.fillStyle = mel(mel(cb, dd.ciel[1], 0.35), d.ciel[1], fo);
+      for (let x = x0 - 10; x < x1 + 20; x += M * (0.3 + a() * 0.25)) {
+        const r = M * (0.25 + a() * 0.25);
+        ell(g, x, yh + M * 0.15 - r * 0.6, r, r * 0.85);
+        g.fill();
+      }
+      if (kind === 'tours')
+        for (let i = 0; i < 2; i++) {
+          const x = x0 + (x1 - x0) * (0.15 + a() * 0.7),
+            hh = M * (0.7 + a() * 0.5);
+          g.fillStyle = mel(mel(dd.pilier, dd.ciel[1], 0.4), d.ciel[1], fo);
+          g.fillRect(x, yh - hh, M * 0.32, hh + M * 0.2);
+          g.fillRect(x - M * 0.05, yh - hh - M * 0.08, M * 0.42, M * 0.12);
+        }
+    }
+    g.globalAlpha = 1;
+    g.restore();
+  };
+
   // --- Couche 2 : lointain (collines, puis le motif du lieu) et aperçu des lieux voisins -------
   // Un seul vocabulaire : mer, toits (mer + village), arbres, tours (arbres + tours), montagnes, foret.
   function lointain(g, d, o, G, a) {
@@ -756,112 +867,7 @@
     };
     const brume = mel(d.herbe, d.ciel[1], 0.55);
     colline(yh, Math.max(10, M * 0.9), brume);
-    const motif = (kind, x0, x1, loin, dd) => {
-      // dessine le motif du lieu entre x0 et x1 ; loin = 0 (le lieu d'ici) à 1 (un voisin, estompé)
-      const al = 1 - loin * 0.62,
-        fo = 0.3 * loin;
-      g.save();
-      g.beginPath();
-      g.rect(x0, 0, x1 - x0, H);
-      g.clip();
-      g.globalAlpha = al;
-      if (kind === 'mer' || kind === 'toits') {
-        const me = g.createLinearGradient(0, yh - 2, 0, yh + M * 0.45);
-        me.addColorStop(0, mel(mel(dd.eau[0], dd.ciel[1], 0.45), d.ciel[1], fo));
-        me.addColorStop(1, mel(mel(dd.eau[0], dd.ciel[1], 0.15), d.ciel[1], fo));
-        g.fillStyle = me;
-        g.fillRect(x0 - 4, yh - 2, x1 - x0 + 8, M * 0.5);
-        g.fillStyle = 'rgba(255,255,255,.45)';
-        for (let i = 0; i < (x1 - x0) / 30; i++) g.fillRect(x0 + a() * (x1 - x0), yh + a() * M * 0.4, M * (0.1 + a() * 0.3), 1);
-        if (kind === 'toits')
-          for (let x = x0 + a() * 40; x < x1; x += M * (0.5 + a() * 0.9)) {
-            if (a() < 0.45) continue;
-            const hh = M * (0.25 + a() * 0.35),
-              ww = M * (0.3 + a() * 0.3),
-              yb = yh + M * 0.05;
-            g.fillStyle = mel(mel(dd.berge[1], dd.ciel[1], 0.35), d.ciel[1], fo);
-            g.fillRect(x, yb - hh, ww, hh);
-            g.fillStyle = mel(mel(dd.accent, dd.ciel[1], 0.4), d.ciel[1], fo);
-            g.beginPath();
-            g.moveTo(x - 2, yb - hh);
-            g.lineTo(x + ww / 2, yb - hh - ww * 0.45);
-            g.lineTo(x + ww + 2, yb - hh);
-            g.fill();
-          }
-      } else if (kind === 'montagnes') {
-        // deux crêtes, les plus hautes enneigées
-        for (const [rec, amp] of [
-          [0.55, 2.3],
-          [1, 1.5],
-        ]) {
-          const col = mel(mel(dd.roc[rec < 1 ? 0 : 1], dd.ciel[1], 0.55 - rec * 0.2), d.ciel[1], fo);
-          let x = x0 - M;
-          g.fillStyle = col;
-          g.beginPath();
-          g.moveTo(x, yh + M * 0.3);
-          const pics = [];
-          while (x < x1 + M) {
-            const ww = M * (0.7 + a() * 0.8),
-              hh = M * amp * (0.45 + a() * 0.55);
-            g.lineTo(x + ww * 0.5, yh + M * 0.2 - hh);
-            g.lineTo(x + ww, yh + M * 0.3);
-            pics.push([x + ww * 0.5, yh + M * 0.2 - hh, ww]);
-            x += ww;
-          }
-          g.lineTo(x, yh + M * 0.5);
-          g.lineTo(x0 - M, yh + M * 0.5);
-          g.fill();
-          if (rec >= 1) {
-            g.fillStyle = mel('#f6fbff', d.ciel[1], 0.2 + fo);
-            for (const [px, py, ww] of pics) {
-              if (py > yh - M * 0.55) continue;
-              g.beginPath();
-              g.moveTo(px - ww * 0.17, py + ww * 0.25);
-              g.lineTo(px, py);
-              g.lineTo(px + ww * 0.17, py + ww * 0.25);
-              g.quadraticCurveTo(px, py + ww * 0.12, px - ww * 0.17, py + ww * 0.25);
-              g.fill();
-            }
-          }
-        }
-      } else if (kind === 'foret') {
-        // mur de sapins serrés, deux rangs
-        for (const [rec, t] of [
-          [0.55, 0.5],
-          [1, 0.22],
-        ]) {
-          g.fillStyle = mel(mel(dd.herbe, '#1b3d2c', 0.45 + rec * 0.2), d.ciel[1], t + fo);
-          for (let x = x0 - M; x < x1 + M; x += M * (0.17 + a() * 0.12)) {
-            const hh = M * (0.5 + a() * 0.75) * rec,
-              ww = M * (0.16 + a() * 0.1);
-            g.beginPath();
-            g.moveTo(x - ww, yh + M * 0.22);
-            g.lineTo(x, yh + M * 0.2 - hh);
-            g.lineTo(x + ww, yh + M * 0.22);
-            g.closePath();
-            g.fill();
-          }
-        }
-      } else {
-        const cb = mel(dd.herbe, '#2c4a3a', kind === 'arbres' ? 0.3 : 0.15);
-        g.fillStyle = mel(mel(cb, dd.ciel[1], 0.35), d.ciel[1], fo);
-        for (let x = x0 - 10; x < x1 + 20; x += M * (0.3 + a() * 0.25)) {
-          const r = M * (0.25 + a() * 0.25);
-          ell(g, x, yh + M * 0.15 - r * 0.6, r, r * 0.85);
-          g.fill();
-        }
-        if (kind === 'tours')
-          for (let i = 0; i < 2; i++) {
-            const x = x0 + (x1 - x0) * (0.15 + a() * 0.7),
-              hh = M * (0.7 + a() * 0.5);
-            g.fillStyle = mel(mel(dd.pilier, dd.ciel[1], 0.4), d.ciel[1], fo);
-            g.fillRect(x, yh - hh, M * 0.32, hh + M * 0.2);
-            g.fillRect(x - M * 0.05, yh - hh - M * 0.08, M * 0.42, M * 0.12);
-          }
-      }
-      g.globalAlpha = 1;
-      g.restore();
-    };
+    const motif = fabMotif(g, d, G, a);
     // le lieu d'ici occupe le milieu ; aux deux bords, on aperçoit d'où l'on vient et où l'on va
     const bord = Math.min(W * 0.26, Math.max(M * 1.6, W * 0.14));
     motif(L, 0, W, 0, d);
@@ -1014,14 +1020,21 @@
     }
     // canal aval : vers le lieu suivant
     if (xa < W) {
-      g.fillStyle = mel(d.berge[0], d.pilier, 0.25);
+      const vs = d.suiv || d,
+        hz = (c0, c1) => {
+          const q = g.createLinearGradient(xa, 0, W, 0);
+          q.addColorStop(0, c0);
+          q.addColorStop(1, c1);
+          return q;
+        };
+      g.fillStyle = hz(mel(d.berge[0], d.pilier, 0.25), mel(vs.berge[0], vs.pilier, 0.25));
       g.fillRect(xa, y0 - M * 0.55, W - xa, CS + M * 1.1);
       const ca = g.createLinearGradient(xa, y0, W, y0 + CS);
       ca.addColorStop(0, mel(d.eau[1], '#10303a', 0.18));
-      ca.addColorStop(1, mel(teinte(d.suiv, 0.55), '#10303a', 0.3));
+      ca.addColorStop(1, mel(teinte(d.suiv, 0.9), '#10303a', 0.24));
       g.fillStyle = ca;
       g.fillRect(xa, y0, W - xa, CS);
-      g.fillStyle = d.pilier;
+      g.fillStyle = hz(d.pilier, vs.pilier);
       g.fillRect(xa, y0 - k * 0.7, W - xa, k * 0.7);
       g.fillRect(xa, y0 + CS, W - xa, k * 0.7);
       g.fillStyle = 'rgba(255,255,255,.3)';
@@ -1370,6 +1383,9 @@
     const SOL = ['lanterne', 'cabane', 'phare', 'ruine', 'rocherMousse', 'pin'],
       choixSol = d.acc.filter((x) => SOL.includes(x)).concat(['arbre'], SOLS[R] || []),
       choixBord = (BORD[R] || []).concat(d.acc.filter((x) => x === 'barque' || x === 'bouee' || x === 'lanterne'));
+    // après l'écluse, le sol libre se peuple déjà des objets du lieu suivant (à ses couleurs)
+    const ds = lieuAval(d),
+      choixSolS = ds && ds.acc.filter((x) => SOL.includes(x)).concat(['arbre'], SOLS[ds.rive] || []);
     let choix = choixBord;
     const pose = [],
       MAX = { phare: 1, cabane: 2, ruine: 3, lanterne: 4, barque: 2, banc: 2, souche: 3, barriere: 4, pin: 8, arbre: 8, cordage: 3, tonneau: 4, caisse: 4 },
@@ -1379,12 +1395,14 @@
       for (let i = 0, ok = 0; i < n * 7 && ok < n; i++) {
         const [x, y] = zone(),
           u = u0 * (0.85 + (0.35 * (y - yh)) / Math.max(1, H - yh)),
-          q = choix[Math.floor(a() * choix.length)];
+          av = ds && choix === choixSol && x > G.xs + G.tw * 0.35,
+          ch = av ? choixSolS : choix,
+          q = ch[Math.floor(a() * ch.length)];
         if (!q || (nb[q] || 0) >= (MAX[q] || 99)) continue;
         if (x < -u || x > W + u || y < yg) continue;
         if (!placeOk(x, y, u, q) || !ok0(x, y, u * 0.5)) continue;
         if (pose.some((p) => Math.hypot(p.x - x, p.y - y) < (p.u + u) * 0.55)) continue;
-        pose.push({ x, y, u, k: q });
+        pose.push({ x, y, u, k: q, d: av ? ds : d });
         nb[q] = (nb[q] || 0) + 1;
         ok++;
       }
@@ -1414,7 +1432,7 @@
     pose.sort((p, q) => p.y - q.y);
     for (const p of pose) {
       g.save();
-      ACC[p.k](g, p.x, p.y, p.u, a, d, 1);
+      ACC[p.k](g, p.x, p.y, p.u, a, p.d, 1);
       g.restore();
     }
     // roseaux au bord de l'eau (rives naturelles) : devant tout, penchés vers l'eau sans couvrir les cases
@@ -1475,11 +1493,154 @@
       g.save();
       cc.f(g, d, o, G, alea(grainesCouche(d, i)));
       g.restore();
+      if (cc.id === 'sol') aval(creer, g, d, o, G, ids);
     });
     return c;
   }
+  // Lieu suivant tel qu'il se dessine dans la zone aval (ni voisins, graine à lui)
+  const lieuAval = (d) => (d.suiv && d.suiv.id !== d.id ? { ...d.suiv, prec: null, suiv: null, graine: (d.graine ^ 0x5bd1e995) >>> 0 } : null);
+  // L'aval ANNONCE le lieu suivant : ciel, lointain et sol de ce lieu, dessinés à part puis fondus par-dessus ceux
+  // d'ici, à partir de l'écluse pour le sol (xs) et des 60 % de l'écran pour le ciel et l'horizon (visible même en portrait).
+  function aval(creer, g, d, o, G, ids) {
+    const ds = lieuAval(d);
+    if (!ds) return;
+    const { W, H, xs, tw, yg } = G,
+      xh = Math.min(xs, W * 0.6),
+      G2 = geo(ds, o),
+      [c, g2] = creer(W, H),
+      [m, gm] = creer(W, H);
+    COUCHES.forEach((cc, i) => {
+      if (i > 2 || (ids && ids.indexOf(cc.id) < 0)) return;
+      g2.save();
+      cc.f(g2, ds, o, G2, alea(grainesCouche(ds, i)));
+      g2.restore();
+    });
+    const bande = (x0, x1, y0, y1) => {
+      const q = gm.createLinearGradient(x0, 0, x1, 0);
+      q.addColorStop(0, 'rgba(0,0,0,0)');
+      q.addColorStop(1, '#000');
+      gm.fillStyle = q;
+      gm.fillRect(0, y0, W, y1 - y0);
+    };
+    bande(xh, Math.min(W, xh + Math.max(tw, W * 0.3)), 0, yg);
+    xs < W && bande(xs, Math.min(W + 1, xs + tw), yg, H);
+    g2.globalCompositeOperation = 'destination-in';
+    g2.drawImage(m, 0, 0, W, H);
+    g.drawImage(c, 0, 0, W, H);
+  }
 
-  const API = { PALIER, DECORS, K, nombre: K, palier, decor, dessiner, tour, COUCHES, geo, CHAINE, etape, RIVE, BORD, SOLS };
+  // --- Voyage d'un ponton à l'autre (transition « Niveau suivant », dessinée par jeu.js) ----------------------
+  // Bande du lointain qui défile pendant le voyage : collines, motif du lieu de départ (d0) puis de celui d'arrivée (d1),
+  // et la rive d'en face (berge, roseaux, galets, quai ou sable selon le lieu). o = { W, M, yh, lg } : largeur de l'écran,
+  // unité, horizon (haut de l'eau), longueur de la bande. Le passage d'un lieu à l'autre se fait en x = o.xb, dans une brume.
+  function voyageFond(creer, d0, d1, o) {
+    const { W, M, yh } = o,
+      lg = Math.max(W, o.lg),
+      H = yh + M * 0.55,
+      xb = o.xb == null ? lg / 2 : o.xb,
+      [c, g] = creer(lg, H),
+      a = alea((d0.graine ^ (d1.graine * 3)) >>> 0),
+      G = { W: lg, H, M, yh: yh - M * 0.12 };
+    const hz = (f) => {
+      const q = g.createLinearGradient(xb - W * 0.3, 0, xb + W * 0.3, 0);
+      q.addColorStop(0, f(d0));
+      q.addColorStop(1, f(d1));
+      return q;
+    };
+    // rive d'en face (plus bas) : rien du lointain ne descend sous elle
+    const yr = yh - M * 0.14,
+      hr = M * 0.2;
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, lg, yr);
+    g.clip();
+    // collines douces (couleur qui passe d'un lieu à l'autre)
+    const ph = a() * 6;
+    g.fillStyle = hz((d) => mel(d.herbe, d.ciel[1], 0.55));
+    g.beginPath();
+    g.moveTo(0, H);
+    for (let x = 0; x <= lg + 24; x += 24)
+      g.lineTo(x, G.yh - M * 0.9 * (0.55 + 0.45 * Math.sin(x * 0.006 + ph)) * (0.75 + 0.25 * Math.sin(x * 0.021 + ph * 2)));
+    g.lineTo(lg + 24, H);
+    g.fill();
+    // motif de chaque lieu, puis une brume au passage de l'un à l'autre
+    fabMotif(g, d0, G, a)(d0.loin, 0, xb, 0, d0);
+    fabMotif(g, d1, G, a)(d1.loin, xb, lg, 0, d1);
+    const b = mel(d0.ciel[1], d1.ciel[1], 0.5),
+      lb = W * 0.3,
+      q = g.createLinearGradient(xb - lb, 0, xb + lb, 0);
+    q.addColorStop(0, b + '00');
+    q.addColorStop(0.5, b + (d0.id === d1.id ? '00' : 'f0'));
+    q.addColorStop(1, b + '00');
+    g.fillStyle = q;
+    g.fillRect(xb - lb, 0, 2 * lb, G.yh + M * 0.1);
+    g.restore();
+    // rive d'en face : bande de berge et ses détails, propres à chaque lieu
+    g.fillStyle = hz((d) => d.berge[1]);
+    g.fillRect(0, yr - hr * 0.5, lg, hr);
+    g.fillStyle = hz((d) => d.berge[0]);
+    g.fillRect(0, yr - hr * 0.5, lg, hr * 0.45);
+    g.fillStyle = 'rgba(255,255,255,.35)';
+    g.fillRect(0, yr - hr * 0.5, lg, 1);
+    g.fillStyle = 'rgba(20,50,60,.16)';
+    g.fillRect(0, yr + hr * 0.5, lg, Math.max(1.5, M * 0.05)); // ombre portée sur l'eau
+    for (const [d, x0, x1] of [
+      [d0, 0, xb],
+      [d1, xb, lg],
+    ]) {
+      const R = d.rive;
+      for (let x = x0 + a() * M; x < x1; x += M * (0.35 + a() * 0.5)) {
+        if (R === 'roseaux' || R === 'galet') {
+          if (a() < 0.35) continue;
+          g.save();
+          R === 'roseaux' ? ACC.roseaux(g, x, yr - hr * 0.1, M * 0.5, a, d) : ACC.galets(g, x, yr, M * 0.45, a, d);
+          g.restore();
+        } else if (R === 'quai') {
+          g.fillStyle = mel(d.pilier, '#5a4a36', 0.45);
+          g.fillRect(x, yr - hr * 0.5, M * 0.08, hr * 1.25);
+          a() < 0.3 && (ACC.bouee(g, x + M * 0.2, yr + hr * 0.1, M * 0.38, a, d), g.setLineDash([]));
+        } else if (R === 'pierre') {
+          g.fillStyle = 'rgba(70,60,40,.16)';
+          g.fillRect(x, yr - hr * 0.5, 1, hr);
+        } else if (R === 'sable' && a() < 0.35) {
+          g.fillStyle = 'rgba(255,255,255,.55)';
+          ell(g, x, yr + hr * 0.45, M * (0.2 + a() * 0.3), M * 0.03);
+          g.fill();
+        }
+      }
+    }
+    return c;
+  }
+  // Ce qui flotte sur l'eau d'un lieu pendant le voyage : nénuphars, bouées, feuilles d'automne (liste de types)
+  const flottants = (d) =>
+    [].concat(d.nen ? ['nenuphar', 'nenuphar'] : [], d.acc.includes('bouee') ? ['bouee'] : [], /automne|roseliere/.test(d.id) ? ['feuille', 'feuille'] : []);
+  function flottant(g, k, x, y, u, a, d) {
+    g.save();
+    if (k === 'feuille') {
+      g.translate(x, y);
+      g.rotate(a() * 6.28);
+      g.fillStyle = 'rgba(20,50,60,.15)';
+      ell(g, u * 0.04, u * 0.05, u * 0.18, u * 0.09);
+      g.fill();
+      g.fillStyle = mel(d.accent, ['#c9662f', '#e0a24f', '#b8483a'][Math.floor(a() * 3)], 0.5);
+      ell(g, 0, 0, u * 0.18, u * 0.09);
+      g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.35)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(-u * 0.15, 0);
+      g.lineTo(u * 0.15, 0);
+      g.stroke();
+    } else {
+      g.fillStyle = 'rgba(20,50,60,.15)';
+      ell(g, x + u * 0.05, y + u * 0.07, u * 0.33, u * 0.2);
+      g.fill();
+      ACC[k](g, x, y, u, a, d);
+    }
+    g.restore();
+  }
+
+  const API = { PALIER, DECORS, K, nombre: K, palier, decor, dessiner, tour, COUCHES, geo, CHAINE, etape, RIVE, BORD, SOLS, voyageFond, flottants, flottant, alea, mel };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else racine.CanalDecors = API;
 })(this);

@@ -948,9 +948,10 @@
     C.clip();
     C.translate(OX, OY);
     const rm = RM(),
+      fixe = rm || calme(), // mode calme : aucun mouvement dans le fond (reflets, lueur de l'écluse)
       t = P.t || 0,
       y0 = M + LIGNE * CS;
-    if (!rm) {
+    if (!fixe) {
       // reflets de lumière qui scintillent et dérivent doucement
       C.strokeStyle = "#ffffff";
       C.lineWidth = Math.max(1, CS * 0.02);
@@ -971,7 +972,7 @@
     if (P.bk > 0.01) {
       // Reflet bleuté sur l'écluse : une aide, jamais une punition (apparaît en fondu, ondule doucement)
       const x1 = S - M,
-        a = P.bk * (rm ? 1 : 0.85 + 0.15 * Math.sin(t * 1.2));
+        a = P.bk * (fixe ? 1 : 0.85 + 0.15 * Math.sin(t * 1.2));
       const g = C.createLinearGradient(x1 - CS * 1.4, 0, S, 0);
       g.addColorStop(0, "rgba(170,220,255,0)");
       g.addColorStop(1, `rgba(190,230,255,${0.7 * a})`);
@@ -1016,7 +1017,7 @@
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
     last = ts;
     if (TR) {
-      TR.t += dt;
+      TR.t = TR.gel != null ? TR.gel : TR.t + dt; // gel : instant figé (tests)
       if (TR.t < VOY.total) return voyageDessin(dt), veut();
       TR = null; // arrivée : le nouveau niveau devient jouable
       BGP = null;
@@ -1189,7 +1190,28 @@
       d1 = P.dec;
     let q = (n * 7919 + 31) >>> 0;
     const r = () => ((q = (q * 16807) % 2147483647) / 2147483647);
-    const yH = Math.max(HC * 0.12, OY - CS * 0.5); // horizon du voyage, un peu au-dessus du bassin
+    const yH = Math.max(HC * 0.18, OY - CS * 0.5); // horizon du voyage, un peu au-dessus du bassin
+    // lointain du voyage : collines, motif et rive d'en face du lieu de départ puis du lieu d'arrivée (decors.js)
+    const kL = 0.45,
+      fondV = D.voyageFond(cv, d0, d1, { W, M, yh: yH, lg: W * (1 + kL * VOY.long), xb: W * 0.5 * (1 + kL * VOY.long) });
+    // ce qui flotte sur l'eau de chaque lieu (nénuphars, bouées, feuilles), loin de la ligne de Zeni
+    const fl = [],
+      lgE = (k) => W * (1 + k * VOY.long),
+      yZ = OY + z0.cy;
+    for (let j = 0; j < 16; j++) {
+      const p = 0.2 + 0.8 * r(),
+        y = yH + (HC - yH) * p * p + CS * 0.25,
+        k = 0.35 + 0.65 * p,
+        x = r() * lgE(k),
+        dd = (x - W / 2) / k < (W * VOY.long) / 2 ? d0 : d1, // lieu où il passe au milieu de l'écran : départ ou arrivée
+        L = D.flottants(dd);
+      if (!L.length || Math.abs(y - yZ) < CS * 0.85 || r() < 0.3) continue;
+      const u = CS * (0.45 + 0.5 * p),
+        [c, g] = cv(u, u),
+        q2 = D.alea((n * 131 + j) >>> 0);
+      D.flottant(g, L[Math.floor(q2() * L.length)], u / 2, u / 2, u, q2, dd);
+      fl.push({ c, x, y, k, u });
+    }
     const nuages = (k, nb, y0, y1, taille, al) =>
       Array.from({ length: nb }, (_, j) => ({
         k,
@@ -1208,6 +1230,9 @@
       x1: OX + z1.cx,
       y: OY + z0.cy,
       yH,
+      kL,
+      fondV,
+      fl,
       d0,
       d1,
       ec,
@@ -1253,17 +1278,6 @@
       C.globalAlpha = 1;
     };
     pose(R.loin);
-    // collines lointaines (défilent lentement)
-    C.fillStyle = mel(mel(R.d0.herbe, R.d1.herbe, m), col("ciel", 1), 0.55);
-    C.beginPath();
-    C.moveTo(0, R.yH + 1);
-    for (let x = 0; x <= W + 8; x += 8) {
-      const u = (x + X * 0.15) / W;
-      C.lineTo(x, R.yH - CS * (0.25 + 0.18 * Math.sin(u * 5.1) + 0.1 * Math.sin(u * 13.7 + 1)));
-    }
-    C.lineTo(W, R.yH + 1);
-    C.fill();
-    pose(R.proche);
     g = C.createLinearGradient(0, R.yH, 0, HC);
     g.addColorStop(0, col("eau", 0));
     g.addColorStop(1, col("eau", 1));
@@ -1288,6 +1302,14 @@
       }
     }
     C.globalAlpha = 1;
+    // lointain et rive d'en face des deux lieux (défilent plus lentement que l'eau), ce qui flotte, nuages proches
+    const fv = R.fondV;
+    C.drawImage(fv, -X * R.kL, 0, fv.width / DPR, fv.height / DPR);
+    for (const o of R.fl) {
+      const x = o.x - X * o.k;
+      x > -o.u && x < W + o.u && C.drawImage(o.c, x - o.u / 2, o.y - o.u / 2, o.u, o.u);
+    }
+    pose(R.proche);
     // 2. les deux pontons (clichés de la scène) et la brume qui adoucit leurs bords
     const xa = -X,
       xb = W * VOY.long - X;
@@ -1533,6 +1555,15 @@
     cnlG: () => charger(P ? P.n : lvSave()),
   });
   window.cnlPlay = cnlPlay;
+  // tests : voyage vers le niveau suivant figé à l'instant t (s)
+  window.__CNDBG = {
+    voy(t) {
+      if (!TR && (!P || !PRET.has(P.n + 1) || !C)) return false;
+      TR || voyage(P.n + 1);
+      if (TR) (TR.gel = t), (TR.t = t), veut();
+      return !!TR;
+    },
+  };
   // pour le tutoriel (games/canal/tuto.js) : solution depuis la position actuelle, centre d’un bateau à l’écran
   window.CNTU = () =>
     vivant() &&
