@@ -1,3 +1,6 @@
+try {
+  navigator.storage && navigator.storage.persist && navigator.storage.persisted().then((p) => p || navigator.storage.persist()).catch(() => {});
+} catch (e) {}
 (() => {
   if (window.claude) return;
   const e = {
