@@ -29,3 +29,8 @@ const sdBW = () => "nb" === st.get("sd:mode", "");
 const sdInf = () => sdBW() || sdMo();
 const SDCH = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 45, 60];
 const sdChr = () => (sdBW() ? +st.get("sd:chr", 0) || 0 : 0);
+const SDDF = { f: 46, n: 36, d: 28, e: 24 };
+const sdDif = () => {
+  const v = st.get("sd:dif", "a");
+  return SDDF[v] ? v : "a";
+};

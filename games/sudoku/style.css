@@ -38,3 +38,7 @@ body[data-rfbg] #tint {
     radial-gradient(130% 55% at 50% 0, color-mix(in srgb, var(--a) 20%, transparent), transparent 72%),
     linear-gradient(0deg, color-mix(in srgb, var(--a) 6%, transparent), transparent 40%);
 }
+.plseg.sddf button {
+  flex: 1;
+  padding: 10px 4px;
+}

@@ -4,6 +4,9 @@ setTimeout(() =>
       if ("m" === e && !sdMOk()) return msg("Les motifs se débloquent quand tous les dessins sont terminés.");
       (st.set("sd:mode", e), hub("sudoku"));
     },
+    sdDif: (e) => {
+      (st.set("sd:dif", SDDF[e] ? e : "a"), hub("sudoku"));
+    },
     sdChr: (e) => {
       const v = +st.get("sd:chrv", 10) || 10;
       if ("0" === e) st.set("sd:chr", 0);

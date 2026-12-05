@@ -2422,6 +2422,16 @@ function sdMotif(n, X) {
 }
 function sdSeg() {
   const B = sdBW(),
-    m = sdChr();
-  return `<div class="rcx-b sdseg"><div class="rcx-m"><div class="rcx-t"><small>Mode de jeu</small><span>${B ? "Grilles classiques, sans image · niveaux infinis" : "Chaque grille fait apparaître une image"}</span></div><div class="plseg"><button class="${B ? "on" : ""}" data-a="sdMode" data-v="nb">Normal</button><button class="${B ? "" : "on"}" data-a="sdMode" data-v="">Images</button></div></div>${B ? `<div class="rcx-m"><div class="rcx-t"><small>Chronomètre</small><span>${m ? m + " min pour finir chaque grille" : "Pas de limite de temps"}</span></div><div class="plseg"><button class="${m ? "" : "on"}" data-a="sdChr" data-v="0">Sans</button><button class="${m ? "on" : ""}" data-a="sdChr" data-v="on">Avec</button></div>${m ? `<div class="sdstp"><button data-a="sdChr" data-v="-" aria-label="Moins de temps"${m <= SDCH[0] ? " disabled" : ""}>−</button><b>${m} min</b><button data-a="sdChr" data-v="+" aria-label="Plus de temps"${m >= SDCH[SDCH.length - 1] ? " disabled" : ""}>+</button></div>` : ""}</div>` : ""}</div>`;
+    m = sdChr(),
+    D = sdDif(),
+    DL = { a: "Auto", f: "Facile", n: "Normal", d: "Dur", e: "Expert" },
+    DT = {
+      a: "Suit la progression des niveaux",
+      f: "Beaucoup de chiffres donnés",
+      n: "Difficulté moyenne",
+      d: "Peu de chiffres donnés",
+      e: "Le moins de chiffres possible",
+    },
+    dif = `<div class="rcx-m col"><div class="rcx-t"><small>Difficulté</small><span>${DT[D]}</span></div><div class="plseg sddf">${Object.keys(DL).map((k) => `<button class="${k === D ? "on" : ""}" data-a="sdDif" data-v="${k}">${DL[k]}</button>`).join("")}</div></div>`;
+  return `<div class="rcx-b sdseg"><div class="rcx-m"><div class="rcx-t"><small>Mode de jeu</small><span>${B ? "Grilles classiques, sans image · niveaux infinis" : "Chaque grille fait apparaître une image"}</span></div><div class="plseg"><button class="${B ? "on" : ""}" data-a="sdMode" data-v="nb">Normal</button><button class="${B ? "" : "on"}" data-a="sdMode" data-v="">Images</button></div></div>${dif}${B ? `<div class="rcx-m"><div class="rcx-t"><small>Chronomètre</small><span>${m ? m + " min pour finir chaque grille" : "Pas de limite de temps"}</span></div><div class="plseg"><button class="${m ? "" : "on"}" data-a="sdChr" data-v="0">Sans</button><button class="${m ? "on" : ""}" data-a="sdChr" data-v="on">Avec</button></div>${m ? `<div class="sdstp"><button data-a="sdChr" data-v="-" aria-label="Moins de temps"${m <= SDCH[0] ? " disabled" : ""}>−</button><b>${m} min</b><button data-a="sdChr" data-v="+" aria-label="Plus de temps"${m >= SDCH[SDCH.length - 1] ? " disabled" : ""}>+</button></div>` : ""}</div>` : ""}</div>`;
 }

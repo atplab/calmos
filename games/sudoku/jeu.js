@@ -48,7 +48,9 @@ function sdkSolve(e, t) {
   return (d(), { n: r, sol: l });
 }
 function sdkPuzzle(e) {
-  if (SDK[e]) return SDK[e];
+  const DF = sdDif(),
+    K = "a" === DF ? e : e + ":" + DF;
+  if (SDK[K]) return SDK[K];
   const t = nl("sudoku"),
     a = e >= t,
     s = rng(e >= 1e5 ? 7919 * e + 31 : 7919 * (a ? e - t + 8 : e < 8 ? e : 1e3 + e) + 101),
@@ -64,8 +66,9 @@ function sdkPuzzle(e) {
     r = n([0, 1, 2]).flatMap((e) => n([0, 1, 2]).map((t) => 3 * e + t)),
     l = [];
   for (const e of i) for (const t of r) l.push(o[((e % 3) * 3 + ((e / 3) | 0) + t) % 9]);
-  const c =
-      e >= 3e5
+  const c = SDDF[DF]
+      ? SDDF[DF]
+      : e >= 3e5
         ? e - 3e5 < 48
           ? 46 - (((e - 3e5) / 2) | 0)
           : [28, 27, 26, 25, 24, 23, 22][(e - 3e5) % 7]
@@ -86,7 +89,7 @@ function sdkPuzzle(e) {
     const t = d[e];
     ((d[e] = 0), 1 !== sdkSolve(d, 2).n ? (d[e] = t) : f--);
   }
-  return (SDK[e] = { g: d, sol: l });
+  return (SDK[K] = { g: d, sol: l });
 }
 const sdPxC = (e, t) => {
   const a = sdPx(e, t),
@@ -116,6 +119,8 @@ function pSudoku(e) {
     );
   }
   SDRE = !1;
+  const DF = sdDif();
+  e && (e.d || "a") !== DF && (e = null);
   const { g: t, sol: a } = sdkPuzzle(SL),
     s = e && Array.isArray(e.v) && 81 === e.v.length && (e.m || lv) === SL ? e.v.slice() : t.slice();
   let n = -1;
@@ -123,7 +128,7 @@ function pSudoku(e) {
   t.forEach((v, i) => v && !s[i] && (s[i] = v));
   const N = e && e.m === SL && Array.isArray(e.n) && 81 === e.n.length ? e.n.slice() : Array(81).fill(0);
   let T = B && sdChr() ? (e && e.m === SL && e.t > 0 ? e.t : 60 * sdChr()) : 0;
-  snap = () => ({ v: s, m: SL, t: T, n: N });
+  snap = () => ({ v: s, m: SL, t: T, n: N, d: DF });
   const o = (e) => 3 * ((e / 27) | 0) + (((e % 9) / 3) | 0),
     i = () => {
       const e = new Set(),
