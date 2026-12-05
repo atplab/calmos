@@ -1247,23 +1247,31 @@ const RC_NIVEAUX = [];
       ouvert = new Promise((r) => setTimeout(r, 650));
     f.innerHTML = `<div class="rcFoB"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="rcFoS" d="M2 31q30-3 58 0t58 0"/><g class="rcFoBa"><path d="M30 25h40l-6 7H37z"/><path d="M50 25V8M50 9l13 13H50" class="rcFoV"/></g></svg><b>${esc(L.nom)}</b></div>`;
     f.classList.add("on");
-    return new Promise((res) =>
-      Promise.all([prep, ouvert])
-        .then(() => (R.envoyer ? R.envoyer(L, graine) : 0))
+    // garde-fou : si la préparation ne répond plus (contexte WebGL perdu en changeant d'app, worker muet…),
+    // on termine quand même ; le fondu ne doit jamais rester posé (il bloquait lancers et boutons)
+    const garde = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
+    return new Promise((res) => {
+      let fini = 0;
+      const fermer = (ok) => {
+        if (fini) return;
+        fini = 1;
+        f.classList.remove("on");
+        FADE = 0;
+        res(ok);
+      };
+      setTimeout(() => fermer(!1), 15000);
+      garde(Promise.all([prep, ouvert]), 8000)
+        .then(() => garde(R.envoyer ? R.envoyer(L, graine) : 0, 3000))
         .catch(() => {})
         .then(() => {
-          const ok = faire();
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() =>
-              setTimeout(() => {
-                f.classList.remove("on");
-                FADE = 0;
-                res(ok);
-              }, 350),
-            ),
-          );
-        }),
-    );
+          let ok = !1;
+          try {
+            ok = faire();
+          } catch (e) {}
+          requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => fermer(ok), 350)));
+          setTimeout(() => fermer(ok), 1500); // onglet en arrière-plan : pas d'images
+        });
+    });
   }
   // qualité adaptative : baisse la résolution si la fluidité chute, remonte quand tout va bien
   function qualite(dt) {

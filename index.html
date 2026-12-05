@@ -64465,7 +64465,27 @@ function ahMove(e, t, a) {
     i = Math.min(o, a * t),
     r = o ? e.x + (s / o) * i : e.x,
     l = o ? e.y + (n / o) * i : e.y;
-  ((e.vx = (r - e.x) / t), (e.vy = (l - e.y) / t), (e.x = r), (e.y = l));
+  ((e.px = e.x), (e.py = e.y), (e.vx = (r - e.x) / t), (e.vy = (l - e.y) / t), (e.x = r), (e.y = l));
+}
+// rondelle coincée entre un maillet et une bande : elle glisse le long de la bande au lieu de passer à travers
+function ahBande(e, t, o) {
+  for (let k = 0; k < 2; k++) {
+    const g = e.x > AHG[0] && e.x < AHG[1],
+      cx = Math.min(0.958, Math.max(AHR, e.x)),
+      cy = g ? e.y : Math.min(1.658, Math.max(AHR, e.y));
+    if (cx === e.x && cy === e.y) return;
+    const bx = cx !== e.x;
+    ((e.x = cx), (e.y = cy));
+    if (bx) {
+      const d = e.x - t.x,
+        h = Math.sqrt(Math.max(0, o * o - d * d));
+      ((e.y = t.y + (e.y >= t.y ? h : -h)), (e.vx = 0));
+    } else {
+      const d = e.y - t.y,
+        h = Math.sqrt(Math.max(0, o * o - d * d));
+      ((e.x = t.x + (e.x >= t.x ? h : -h)), (e.vy = 0));
+    }
+  }
 }
 function ahHit(e, t) {
   const a = e.x - t.x,
@@ -64476,18 +64496,37 @@ function ahHit(e, t) {
   const i = a / n,
     r = s / n;
   ((e.x = t.x + i * o), (e.y = t.y + r * o));
+  ahBande(e, t, o);
   const l = (e.vx - t.vx) * i + (e.vy - t.vy) * r;
   l < 0 && ((e.vx -= 1.85 * l * i), (e.vy -= 1.85 * l * r));
   const c = Math.hypot(e.vx, e.vy);
   return (c > 3.4 && ((e.vx *= 3.4 / c), (e.vy *= 3.4 / c)), l < -0.3);
 }
+function ahFin(e, M) {
+  [e.a, e.b].forEach((m, k) => ((m.x = M[k][2]), (m.y = M[k][3]), (m.px = m.x), (m.py = m.y)));
+}
 function ahStep(e, t) {
-  const a = e.p,
-    s = t / 4;
+  const a = e.p;
   let n = 0;
   e.t = (e.t || 0) + t;
-  const o = e.mod;
-  for (let t = 0; t < 4; t++) {
+  const o = e.mod,
+    // maillets déplacés par petits pas avec la rondelle (sinon un maillet rapide la traversait en une image)
+    M = [e.a, e.b].map((m) => [m.px ?? m.x, m.py ?? m.y, m.x, m.y]),
+    N = Math.min(
+      16,
+      Math.max(
+        4,
+        Math.ceil(
+          Math.max(...M.map((m) => Math.hypot(m[2] - m[0], m[3] - m[1])), Math.hypot(a.vx, a.vy) * t) / 0.03,
+        ),
+      ),
+    ),
+    s = t / N;
+  for (let t = 0; t < N; t++) {
+    [e.a, e.b].forEach((m, k) => {
+      const f = (t + 1) / N;
+      ((m.x = M[k][0] + (M[k][2] - M[k][0]) * f), (m.y = M[k][1] + (M[k][3] - M[k][1]) * f));
+    });
     if (
       ((a.x += a.vx * s),
       (a.y += a.vy * s),
@@ -64535,9 +64574,10 @@ function ahStep(e, t) {
       for (const e of o.t)
         if (Math.hypot(a.x - e.x, a.y - e.y) < e.r + 0.4 * AHR) return "a" === e.w ? "A" : "B";
     }
-    if (((ahHit(a, e.a) || ahHit(a, e.b)) && (n = 2), a.y < -0.0504)) return "a";
-    if (a.y > 1.7504) return "b";
+    if (((ahHit(a, e.a) || ahHit(a, e.b)) && (n = 2), a.y < -0.0504)) return ahFin(e, M), "a";
+    if (a.y > 1.7504) return ahFin(e, M), "b";
   }
+  ahFin(e, M);
   {
     const q = Math.min(a.x - AHR, 0.958 - a.x),
       w = Math.min(a.y - AHR, 1.658 - a.y);
@@ -99620,7 +99660,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1597 · gs849${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1598 · gs850${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99629,7 +99669,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1597 · gs849 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1598 · gs850 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -148265,7 +148305,7 @@ void main(){
         const q = ENCOURS[k] || (ENCOURS[k] = lancerProg(VS, defines(L, obj, peint) + FS));
         return new Promise((res) => {
           const voir = () => {
-            if (!q.pret()) return setTimeout(voir, 30);
+            if (!q.pret() && !gl.isContextLost()) return setTimeout(voir, 30);
             if (ENCOURS[k] === q) {
               delete ENCOURS[k];
               try {
@@ -148286,7 +148326,7 @@ void main(){
       const q = ENCOURS[k] || (ENCOURS[k] = lancerProg(VS, defines(L, obj, peint) + FS));
       return new Promise((res) => {
         const voir = () => {
-          if (!q.pret()) return setTimeout(voir, 60);
+          if (!q.pret() && !gl.isContextLost()) return setTimeout(voir, 60);
           if (ENCOURS[k] === q) {
             delete ENCOURS[k];
             try {
@@ -150011,23 +150051,31 @@ const RC_NIVEAUX = [];
       ouvert = new Promise((r) => setTimeout(r, 650));
     f.innerHTML = `<div class="rcFoB"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="rcFoS" d="M2 31q30-3 58 0t58 0"/><g class="rcFoBa"><path d="M30 25h40l-6 7H37z"/><path d="M50 25V8M50 9l13 13H50" class="rcFoV"/></g></svg><b>${esc(L.nom)}</b></div>`;
     f.classList.add("on");
-    return new Promise((res) =>
-      Promise.all([prep, ouvert])
-        .then(() => (R.envoyer ? R.envoyer(L, graine) : 0))
+    // garde-fou : si la préparation ne répond plus (contexte WebGL perdu en changeant d'app, worker muet…),
+    // on termine quand même ; le fondu ne doit jamais rester posé (il bloquait lancers et boutons)
+    const garde = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
+    return new Promise((res) => {
+      let fini = 0;
+      const fermer = (ok) => {
+        if (fini) return;
+        fini = 1;
+        f.classList.remove("on");
+        FADE = 0;
+        res(ok);
+      };
+      setTimeout(() => fermer(!1), 15000);
+      garde(Promise.all([prep, ouvert]), 8000)
+        .then(() => garde(R.envoyer ? R.envoyer(L, graine) : 0, 3000))
         .catch(() => {})
         .then(() => {
-          const ok = faire();
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() =>
-              setTimeout(() => {
-                f.classList.remove("on");
-                FADE = 0;
-                res(ok);
-              }, 350),
-            ),
-          );
-        }),
-    );
+          let ok = !1;
+          try {
+            ok = faire();
+          } catch (e) {}
+          requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => fermer(ok), 350)));
+          setTimeout(() => fermer(ok), 1500); // onglet en arrière-plan : pas d'images
+        });
+    });
   }
   // qualité adaptative : baisse la résolution si la fluidité chute, remonte quand tout va bien
   function qualite(dt) {

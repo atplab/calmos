@@ -285,7 +285,27 @@ function ahMove(e, t, a) {
     i = Math.min(o, a * t),
     r = o ? e.x + (s / o) * i : e.x,
     l = o ? e.y + (n / o) * i : e.y;
-  ((e.vx = (r - e.x) / t), (e.vy = (l - e.y) / t), (e.x = r), (e.y = l));
+  ((e.px = e.x), (e.py = e.y), (e.vx = (r - e.x) / t), (e.vy = (l - e.y) / t), (e.x = r), (e.y = l));
+}
+// rondelle coincée entre un maillet et une bande : elle glisse le long de la bande au lieu de passer à travers
+function ahBande(e, t, o) {
+  for (let k = 0; k < 2; k++) {
+    const g = e.x > AHG[0] && e.x < AHG[1],
+      cx = Math.min(0.958, Math.max(AHR, e.x)),
+      cy = g ? e.y : Math.min(1.658, Math.max(AHR, e.y));
+    if (cx === e.x && cy === e.y) return;
+    const bx = cx !== e.x;
+    ((e.x = cx), (e.y = cy));
+    if (bx) {
+      const d = e.x - t.x,
+        h = Math.sqrt(Math.max(0, o * o - d * d));
+      ((e.y = t.y + (e.y >= t.y ? h : -h)), (e.vx = 0));
+    } else {
+      const d = e.y - t.y,
+        h = Math.sqrt(Math.max(0, o * o - d * d));
+      ((e.x = t.x + (e.x >= t.x ? h : -h)), (e.vy = 0));
+    }
+  }
 }
 function ahHit(e, t) {
   const a = e.x - t.x,
@@ -296,18 +316,37 @@ function ahHit(e, t) {
   const i = a / n,
     r = s / n;
   ((e.x = t.x + i * o), (e.y = t.y + r * o));
+  ahBande(e, t, o);
   const l = (e.vx - t.vx) * i + (e.vy - t.vy) * r;
   l < 0 && ((e.vx -= 1.85 * l * i), (e.vy -= 1.85 * l * r));
   const c = Math.hypot(e.vx, e.vy);
   return (c > 3.4 && ((e.vx *= 3.4 / c), (e.vy *= 3.4 / c)), l < -0.3);
 }
+function ahFin(e, M) {
+  [e.a, e.b].forEach((m, k) => ((m.x = M[k][2]), (m.y = M[k][3]), (m.px = m.x), (m.py = m.y)));
+}
 function ahStep(e, t) {
-  const a = e.p,
-    s = t / 4;
+  const a = e.p;
   let n = 0;
   e.t = (e.t || 0) + t;
-  const o = e.mod;
-  for (let t = 0; t < 4; t++) {
+  const o = e.mod,
+    // maillets déplacés par petits pas avec la rondelle (sinon un maillet rapide la traversait en une image)
+    M = [e.a, e.b].map((m) => [m.px ?? m.x, m.py ?? m.y, m.x, m.y]),
+    N = Math.min(
+      16,
+      Math.max(
+        4,
+        Math.ceil(
+          Math.max(...M.map((m) => Math.hypot(m[2] - m[0], m[3] - m[1])), Math.hypot(a.vx, a.vy) * t) / 0.03,
+        ),
+      ),
+    ),
+    s = t / N;
+  for (let t = 0; t < N; t++) {
+    [e.a, e.b].forEach((m, k) => {
+      const f = (t + 1) / N;
+      ((m.x = M[k][0] + (M[k][2] - M[k][0]) * f), (m.y = M[k][1] + (M[k][3] - M[k][1]) * f));
+    });
     if (
       ((a.x += a.vx * s),
       (a.y += a.vy * s),
@@ -355,9 +394,10 @@ function ahStep(e, t) {
       for (const e of o.t)
         if (Math.hypot(a.x - e.x, a.y - e.y) < e.r + 0.4 * AHR) return "a" === e.w ? "A" : "B";
     }
-    if (((ahHit(a, e.a) || ahHit(a, e.b)) && (n = 2), a.y < -0.0504)) return "a";
-    if (a.y > 1.7504) return "b";
+    if (((ahHit(a, e.a) || ahHit(a, e.b)) && (n = 2), a.y < -0.0504)) return ahFin(e, M), "a";
+    if (a.y > 1.7504) return ahFin(e, M), "b";
   }
+  ahFin(e, M);
   {
     const q = Math.min(a.x - AHR, 0.958 - a.x),
       w = Math.min(a.y - AHR, 1.658 - a.y);

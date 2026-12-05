@@ -3258,7 +3258,7 @@ void main(){
         const q = ENCOURS[k] || (ENCOURS[k] = lancerProg(VS, defines(L, obj, peint) + FS));
         return new Promise((res) => {
           const voir = () => {
-            if (!q.pret()) return setTimeout(voir, 30);
+            if (!q.pret() && !gl.isContextLost()) return setTimeout(voir, 30);
             if (ENCOURS[k] === q) {
               delete ENCOURS[k];
               try {
@@ -3279,7 +3279,7 @@ void main(){
       const q = ENCOURS[k] || (ENCOURS[k] = lancerProg(VS, defines(L, obj, peint) + FS));
       return new Promise((res) => {
         const voir = () => {
-          if (!q.pret()) return setTimeout(voir, 60);
+          if (!q.pret() && !gl.isContextLost()) return setTimeout(voir, 60);
           if (ENCOURS[k] === q) {
             delete ENCOURS[k];
             try {
