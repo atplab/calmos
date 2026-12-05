@@ -2,7 +2,8 @@
    fait lancer une vraie pierre, explique l'angle (geste bas et rasant = plus de rebonds), puis fait
    battre un petit objectif : 3 rebonds. L'éclat de réussite apparaît là où la pierre finit ses rebonds.
    Nouvelles mécaniques (v: 2, 3…) : chacune a son propre identifiant TJ (ricochets-niveaux, -bouees, -cibles, -pierre,
-   -nenuphars, -rochers, -fiche, -vagues, -courant, -feuilles), lancé à la première apparition de l'élément et seulement pour qui ne l'a pas vu : ainsi,
+   -nenuphars, -rochers, -fiche, -vagues, -courant, -feuilles, -riviere, -fumerolles, -ilots, -glace, -eruption), lancé à la première
+   apparition de l'élément (dans son lieu) et seulement pour qui ne l'a pas vu : ainsi,
    passer le tutoriel de base ne marque pas les suivants comme vus. Repères à l'écran : window.RCNIV (niveaux.js). */
 (() => {
   const q = (s) => document.querySelector(s);
@@ -80,9 +81,11 @@
   };
   const lanceFini = () => RCNIV.lances() > n0 && !RICO.etat.vol && RICO.phase() !== "vol";
   // une nouveauté : explication avec la main sur l'objet, puis un lancer guidé, éclat là où ça a réussi
-  const nouveaute = (id, v, type, t1, t2, reussi, pos, fin) =>
+  // (lieu > 0 : seulement dans ce lieu ; lieu < 0 : partout sauf dans ce lieu)
+  const dansLieu = (l) => !l || (l > 0 ? RCNIV.niveau().lieu === l : RCNIV.niveau().lieu !== -l);
+  const nouveaute = (id, v, type, t1, t2, reussi, pos, fin, lieu) =>
     TJ.ajouter(id, {
-      ecran: () => enJeu() && RCNIV.a(type) && RCNIV.lances() === 0,
+      ecran: () => enJeu() && RCNIV.a(type) && RCNIV.lances() === 0 && dansLieu(lieu),
       garde: () => niv() && (RCNIV.vue() === "jeu" || RCNIV.vue() === "fin"),
       etapes: [
         { v, nouveau: 1, sel: "#rcCv", cible: pos, t: t1 },
@@ -170,6 +173,49 @@
     () => !1,
     () => RCNIV.objet("k", 0),
     "Pour viser juste, vise un peu du côté d’où vient le courant.",
+    -7,
+  );
+  // lieux 7 à 10
+  nouveaute(
+    "ricochets-riviere",
+    12,
+    "k",
+    "Ici, la <b>rivière file</b> toujours vers la droite. À chaque rebond, ta pierre <b>dérive</b> un peu, et plus fort dans les veines de courant.",
+    "Lance tout droit et regarde-la dériver.",
+    () => !1,
+    () => RCNIV.objet("k", 0),
+    "Vise un peu à gauche de ta cible : le courant fera le reste.",
+    7,
+  );
+  nouveaute(
+    "ricochets-fumerolles",
+    13,
+    "u",
+    "Une <b>fumerolle</b> ! De l’eau tiède monte et fume. Si ta pierre traverse la vapeur, le <b>souffle la soulève</b>.",
+    "Vise la vapeur, puis lance.",
+    () => RCNIV.fumerolles() > 0,
+    () => RCNIV.objet("u", 0),
+    "Le souffle porte ta pierre plus haut et plus loin.",
+  );
+  nouveaute(
+    "ricochets-ilots",
+    14,
+    "i",
+    "Un <b>îlot de sable</b> affleure. Arrivée vite et à plat, ta pierre <b>ricoche</b> sur le sable ; sinon, elle s’y pose.",
+    "Vise l’îlot, puis lance.",
+    () => RCNIV.ilots() > 0,
+    () => RCNIV.objet("i", 0),
+    "Un îlot compte dès que ta pierre le touche.",
+  );
+  nouveaute(
+    "ricochets-glace",
+    15,
+    "g",
+    "Une <b>plaque de glace</b> ! Ta pierre <b>glisse loin</b> dessus, puis repart sur l’eau si elle va encore vite.",
+    "Vise la glace, puis lance.",
+    () => RCNIV.glaces() > 0,
+    () => RCNIV.objet("g", 0),
+    "Au loin, le lac est gelé : ta pierre y glisse aussi.",
   );
   nouveaute(
     "ricochets-feuilles",
@@ -181,6 +227,17 @@
     () => RCNIV.objet("f", 0),
     "Les feuilles t’aident à aller plus loin.",
   );
+  // éruption du volcan : la houle qu'elle soulève porte la pierre
+  const crete = () => RICO.ecran([0, 0, 11]);
+  TJ.ajouter("ricochets-eruption", {
+    ecran: () => enJeu() && RICO.lieuActuel().decor === "volcan" && RICO.volcan() > 0.6,
+    garde: () => niv() && (RCNIV.vue() === "jeu" || RCNIV.vue() === "fin"),
+    etapes: [
+      { v: 16, nouveau: 1, sel: "#rcCv", cible: crete, t: "Le volcan <b>se réveille</b> ! Tout doux : il soulève une <b>houle</b> qui arrive vers toi." },
+      { v: 16, play: 1, sel: "#rcCv", pre: () => (n0 = RCNIV.lances()), trajet: vers(crete), t: "Lance pendant la houle : une vague qui passe <b>soulève ta pierre</b>.", until: lanceFini, okPos: () => RICO.finEcran() },
+      { v: 16, t: "Le volcan se réveille de temps en temps : profites-en pour aller plus loin.", btn: "Compris", end: 1 },
+    ],
+  });
   TJ.ajouter("ricochets-pierre", {
     ecran: () => enJeu() && RCNIV.possede().length > 1 && !!q("#rcPie.on"),
     garde: () => niv() && RCNIV.vue() === "jeu",

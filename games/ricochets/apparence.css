@@ -1026,3 +1026,47 @@ body.calm .rcEtG i.on {
 body.calm .rcFiche {
   transition: none;
 }
+/* niveaux sans fin (chemin d'un lieu fini) */
+.rcInf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.rcInf small {
+  font: 500 12.5px Inter, system-ui, sans-serif;
+  color: rgba(253, 246, 228, 0.78);
+}
+/* Ricochets libres : choix du lieu (lieux finis) */
+.rcLibs h2 {
+  margin: 0 0 12px;
+}
+.rcLbG {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 10px 8px;
+  margin-bottom: 12px;
+}
+.rcLbI {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fdf6e4;
+  font: 600 12.5px Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.rcLbI .rcVg {
+  width: 58px;
+  height: 58px;
+}
+.rcLbI.on .rcVg {
+  box-shadow: 0 0 0 3px #f3d67e;
+}
+.rcTop .rcRg[hidden] {
+  display: none !important;
+}

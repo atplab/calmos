@@ -4,10 +4,11 @@
  * seules les branches utiles au lieu sont gardées) et jeu.js (physique de la rive, décor animé) :
  *   id, cle, nom, court, pret (1 = construit), couleur (carte)
  *   decor     variante des fonctions du shader pour le lointain : "zeni" | "etang" | "montagne" | "crique" | "fjord" |
- *             "automne" (lieux 7–10 : à écrire)
+ *             "automne" | "riviere" | "volcan" | "lagune" | "givre" (lieux 7–10 : décor peint, PEINTRES de peinture.js)
  *   eau       { teinte (× couleur d'eau profonde du ciel), abs (absorption r, g, b par mètre), prof (profondeur visible, m) }
- *   fond      fond du lac : "gravier" | "vase" | "roche" | "sable" (| "sable-noir" | "glace" plus tard)
- *   plage     plage de départ : "gravier" | "herbe" | "rochers" | "sable" (| "ponton" plus tard)
+ *   fond      fond du lac : "gravier" | "vase" | "roche" | "sable" | "sable-noir"
+ *   plage     plage de départ : "gravier" | "herbe" | "rochers" | "sable" | "sable-noir" | "neige" ; sable: "blanc" = sable
+ *             corallien (lagune)
  *   herbe     [début, fin] du gazon (m depuis l'eau)
  *   pente     [pente émergée, plafond, pente immergée, courbure, hauteur max de la plage] (relief de la berge)
  *   rive      { type, d: [distance, variation] de la rive d'en face (m), forme: [base, a1, f1, p1, a2, f2, p2, courbure, bosse, x bosse, largeur bosse] }
@@ -25,6 +26,9 @@
  *   vignette  dessin de la carte (SVG 100×100)
  *   peint     décor peint au chargement (peinture.js), une graine par niveau ; rive.d sans variation (la berge peinte
  *             est à distance fixe)
+ *   recul     (m) la caméra qui suit la pierre reste à cette distance de la rive d'en face (défaut 45 si peint, 18 sinon)
+ *   courant   [vx, vz] (m/s) : toute l'eau file (rivière) ; les veines de courant « k » des niveaux sont plus fortes
+ *   decor "riviere" : la berge d'en face est droite (z = rive.d[0]), le plan d'eau continue à gauche et à droite
  */
 const RC_PIERRES = {
   // effet : plat (0..1) = plus de rebonds ; lourd (-1..1) = plus loin ; flotte (0..1) = reste un instant à la surface
@@ -42,7 +46,7 @@ const RC_PIERRES = {
   granit: { n: "Granit rose", lieu: 3, col: [0.6, 0.44, 0.39], forme: [1.05, 1.1, 1], effet: { lourd: 0.65 }, txt: "Très lourd : il va le plus loin." , asp: [[0.1, 0, 0.2, 0.18], [0, 1, 0, 0], [0.1, 0, 0, 0], [0.82, 0.52, 0.46]] },
   // pierre du mode libre seulement (aucun lieu)
   basalte: { n: "Basalte", col: [0.22, 0.22, 0.24], forme: [1, 1, 1], effet: {}, asp: [[0.3, 7, 0.4, 0.1], [0, 0.2, 0, 0.35], [0.05, 0, 0, 0], [0.13, 0.13, 0.14]] },
-  // lieux 4 à 10 (prévus)
+  // lieux 4 à 10
   // lieux 4 à 6 : galet calcaire = blanc cassé, arrondi, piqué de petits trous ; galet de mer = gris-bleu, très plat,
   // poli par les vagues ; gneiss = gris à rubans sombres ; schiste bleu = plaque fine en feuillets ; jaspe = rouge lisse
   // et luisant, veiné ; grès = beige ocre, grenu, à fines couches
@@ -52,14 +56,17 @@ const RC_PIERRES = {
   schiste: { n: "Schiste bleu", lieu: 5, col: [0.33, 0.38, 0.45], forme: [1.1, 0.65, 1], effet: { plat: 0.8, lourd: -0.2 }, txt: "Fin comme une feuille : beaucoup de rebonds, un peu moins loin." , asp: [[0.8, 4, 0.95, 0.03], [0, 0, 1, 0], [0.18, 0, 0, 0], [0.46, 0.52, 0.6]] },
   jaspe: { n: "Jaspe rouge", lieu: 6, col: [0.55, 0.24, 0.18], forme: [1, 0.95, 1], effet: { plat: 0.3, lourd: 0.25 }, txt: "Lisse et dense : il rebondit bien et va loin." , asp: [[0.05, 0, 0.15, 0.03], [0, 0, 0.3, 0], [0.5, 0, 0, 0], [0.72, 0.36, 0.26]] },
   gres: { n: "Grès", lieu: 6, col: [0.7, 0.56, 0.4], forme: [1, 1, 1], effet: { lourd: 0.15, flotte: 0.4 }, txt: "Grenu et léger : il reste un instant sur l’eau avant de couler." , asp: [[0.2, 6, 0.5, 0.1], [0, 0.6, 0.3, 0], [0, 0, 0, 0], [0.82, 0.7, 0.52]] },
-  riviere: { n: "Galet de rivière", lieu: 7, col: [0.5, 0.46, 0.4], forme: [1.05, 0.8, 1], effet: { plat: 0.5 } , asp: [[0, 0, 0.3, 0.04], [0, 0.2, 0, 0], [0.15, 0, 0, 0], [0.6, 0.56, 0.5]] },
-  silex: { n: "Silex", lieu: 7, col: [0.3, 0.28, 0.26], forme: [0.95, 0.9, 1.05], effet: { lourd: 0.4 } , asp: [[0.5, 5, 0.2, 0.08], [0.8, 0, 0, 0], [0.6, 0, 0.1, 0], [0.82, 0.78, 0.7]] },
-  ponce: { n: "Pierre ponce", lieu: 8, col: [0.72, 0.7, 0.66], forme: [1, 1.2, 1], effet: { flotte: 1 } , asp: [[0.2, 7, 0.2, 0.4], [0, 0, 0, 1], [0, 0, 0, 0], [0.6, 0.58, 0.54]] },
-  obsidienne: { n: "Obsidienne", lieu: 8, col: [0.08, 0.08, 0.1], forme: [1, 0.8, 1], effet: { plat: 0.5, lourd: 0.4 } , asp: [[0.6, 5, 0.4, 0.02], [1, 0, 0, 0], [1, 0, 0.05, 0], [0.2, 0.2, 0.24]] },
-  blanc: { n: "Galet blanc", lieu: 9, col: [0.9, 0.88, 0.84], forme: [1, 0.85, 1], effet: { plat: 0.4 } , asp: [[0, 0, 0.25, 0.03], [0, 0.1, 0, 0], [0.15, 0, 0, 0], [0.95, 0.94, 0.9]] },
-  calcedoine: { n: "Calcédoine", lieu: 9, col: [0.6, 0.7, 0.78], forme: [0.95, 0.9, 0.95], effet: { plat: 0.3, lourd: 0.3 } , asp: [[0.05, 0, 0.2, 0.04], [0, 0, 0, 0], [0.4, 0, 0.7, 0], [0.8, 0.88, 0.95]] },
-  givre: { n: "Pierre de givre", lieu: 10, col: [0.78, 0.84, 0.9], forme: [1.05, 0.75, 1], effet: { plat: 0.6 } , asp: [[0.3, 6, 0.5, 0.05], [0.3, 0.3, 0, 0], [0.3, 0, 0.4, 0], [0.95, 0.97, 1]] },
-  labradorite: { n: "Labradorite", lieu: 10, col: [0.3, 0.36, 0.42], forme: [1, 0.9, 1], effet: { lourd: 0.5, plat: 0.2 } , asp: [[0.35, 6, 0.35, 0.05], [0, 0.2, 0.4, 0], [0.5, 0, 0, 1], [0.2, 0.24, 0.3]] },
+  // lieux 7 à 10 : galet de rivière = beige gris, plat, poli ; silex = brun-noir à éclats luisants ; ponce = gris clair,
+  // très poreuse ; obsidienne = verre noir à cassure conchoïdale ; galet blanc = corail poli ; calcédoine = bleu laiteux
+  // translucide ; pierre de givre = plaque claire, givrée ; labradorite = gris sombre aux reflets bleus irisés
+  riviere: { n: "Galet de rivière", lieu: 7, col: [0.5, 0.46, 0.4], forme: [1.05, 0.8, 1], effet: { plat: 0.5 }, txt: "Usé par le courant, bien plat : plus de rebonds." , asp: [[0, 0, 0.3, 0.04], [0, 0.2, 0, 0], [0.15, 0, 0, 0], [0.6, 0.56, 0.5]] },
+  silex: { n: "Silex", lieu: 7, col: [0.3, 0.28, 0.26], forme: [0.95, 0.9, 1.05], effet: { lourd: 0.4 }, txt: "Dense et tranchant : il file plus loin." , asp: [[0.5, 5, 0.2, 0.08], [0.8, 0, 0, 0], [0.6, 0, 0.1, 0], [0.82, 0.78, 0.7]] },
+  ponce: { n: "Pierre ponce", lieu: 8, col: [0.72, 0.7, 0.66], forme: [1, 1.2, 1], effet: { flotte: 1 }, txt: "Pleine de bulles d’air : elle flotte un long moment." , asp: [[0.2, 7, 0.2, 0.4], [0, 0, 0, 1], [0, 0, 0, 0], [0.6, 0.58, 0.54]] },
+  obsidienne: { n: "Obsidienne", lieu: 8, col: [0.08, 0.08, 0.1], forme: [1, 0.8, 1], effet: { plat: 0.5, lourd: 0.4 }, txt: "Verre volcanique lisse et lourd : rebonds et distance." , asp: [[0.6, 5, 0.4, 0.02], [1, 0, 0, 0], [1, 0, 0.05, 0], [0.2, 0.2, 0.24]] },
+  blanc: { n: "Galet blanc", lieu: 9, col: [0.9, 0.88, 0.84], forme: [1, 0.85, 1], effet: { plat: 0.4 }, txt: "Corail poli par la mer, plat : plus de rebonds." , asp: [[0, 0, 0.25, 0.03], [0, 0.1, 0, 0], [0.15, 0, 0, 0], [0.95, 0.94, 0.9]] },
+  calcedoine: { n: "Calcédoine", lieu: 9, col: [0.6, 0.7, 0.78], forme: [0.95, 0.9, 0.95], effet: { plat: 0.3, lourd: 0.3 }, txt: "Translucide et dense : il rebondit bien et va loin." , asp: [[0.05, 0, 0.2, 0.04], [0, 0, 0, 0], [0.4, 0, 0.7, 0], [0.8, 0.88, 0.95]] },
+  givre: { n: "Pierre de givre", lieu: 10, col: [0.78, 0.84, 0.9], forme: [1.05, 0.75, 1], effet: { plat: 0.6 }, txt: "Plate comme une vitre de glace : beaucoup de rebonds." , asp: [[0.3, 6, 0.5, 0.05], [0.3, 0.3, 0, 0], [0.3, 0, 0.4, 0], [0.95, 0.97, 1]] },
+  labradorite: { n: "Labradorite", lieu: 10, col: [0.3, 0.36, 0.42], forme: [1, 0.9, 1], effet: { lourd: 0.5, plat: 0.2 }, txt: "Lourde, aux reflets bleus : elle va loin." , asp: [[0.35, 6, 0.35, 0.05], [0, 0.2, 0.4, 0], [0.5, 0, 0, 1], [0.2, 0.24, 0.3]] },
 };
 
 // fonds communs des vignettes : ciel, eau, plage (le lac vu depuis la berge)
@@ -248,24 +255,35 @@ const RC_LIEUX = [
   },
   {
     id: 7,
-    puissance: 0.85,
+    puissance: 0.8,
     cle: "riviere",
     nom: "Rivière lente",
     court: "Rivière",
+    pret: 1,
+    peint: 1,
+    recul: 22,
     couleur: "#4f8a6a",
     decor: "riviere",
-    eau: { teinte: [0.8, 1, 0.85], abs: [1.6, 1, 1], prof: 2 },
+    eau: { teinte: [0.42, 0.62, 0.42], abs: [1.6, 1.15, 1.35], prof: 2.2 },
     fond: "gravier",
-    plage: "herbe",
-    rive: { type: "berge", d: [30, 6], forme: [2.8, 0.2, 0.6, 0, 0.15, 1.6, 1, 0, 0, 0, 1] },
-    arbres: { types: ["saule", "peuplier"], densite: 0.7 },
+    plage: "gravier",
+    herbe: [1.5, 2.5],
+    pente: [0.1, 1.2, 0.16, 0.012, 0.2],
+    rive: { type: "berge", d: [40, 0], forme: [2.7, 0.18, 0.45, 0, 0.1, 1.3, 1, 0, 0, 0, 1] },
+    courant: [0.4, 0],
+    arbres: { types: ["saule", "peuplier", "aulne"], densite: 0.7 },
     relief: "collines",
-    elements: ["courant", "roseaux"],
-    lumiere: { moment: "jour", ciel: [1, 1, 1], brume: 0 },
+    elements: ["courant", "roseaux", "oiseaux"],
+    lumiere: { moment: "jour", ciel: [0.95, 1, 1.03], brume: 0, az: 0.5 },
     meteo: null,
-    objets: ["courant", "bouee", "cible"],
+    objets: ["courant", "rocher", "bouee", "cible"],
     pierres: ["riviere", "silex"],
-    vignette: rcVig(["#a9d0e8", "#e8f1e6"], "#4f8a8a", "#6f9a46", '<path d="M0 58l30-6h40l30 6v28H0z" fill="#5c8f3c"/><path d="M30 52h40l22 34H8z" fill="#4f8a8a"/><path d="M40 62q6 2 12 0M46 72q8 2 14 0" stroke="#9fd0d0" stroke-width="1.2" fill="none"/>'),
+    vignette: rcVig(
+      ["#8fc0e2", "#e4efe8"],
+      "#3f6f5a",
+      "#9a978c",
+      '<path d="M0 58V30q8-6 15-2 6-8 14-3 9-7 18 0 8-6 17 1 9-5 18 1 9-4 18 2V58z" fill="#2e5232"/><path d="M60 58V22q2-9 4 0v36zM70 58V18q2-10 4 0v40zM80 58V24q2-8 4 0v34z" fill="#3c6b38"/><path d="M8 58q0-28 16-30 16 2 16 30" fill="#6f8f4a"/><path d="M11 58q1-16 3-22M16 58q0-20 2-27M21 58q0-22 2-29M26 58q1-20 2-27M31 58q1-16 3-22M36 58q0-12 1-16" stroke="#93ae62" stroke-width="1.1" fill="none"/><path d="M0 58h100" stroke="#5b6b3c" stroke-width="1.5"/><path d="M12 66q9 1 18 0M46 70q11 1.5 22 0M70 63q8 1 15 0" stroke="#8fbfae" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M34 66l6 0M58 70l6 0" stroke="#cfe5dc" stroke-width=".8" stroke-linecap="round"/>',
+    ),
   },
   {
     id: 8,
@@ -273,20 +291,29 @@ const RC_LIEUX = [
     cle: "volcan",
     nom: "Lac volcanique",
     court: "Volcan",
+    pret: 1,
+    peint: 1,
     couleur: "#4a3b3a",
     decor: "volcan",
-    eau: { teinte: [0.5, 0.6, 0.7], abs: [2, 1.4, 1.2], prof: 2 },
+    eau: { teinte: [0.5, 0.62, 0.68], abs: [1.9, 1.15, 0.95], prof: 2.5 },
     fond: "sable-noir",
     plage: "sable-noir",
-    rive: { type: "lave", d: [200, 80], forme: [3.0, 0.3, 0.5, 0, 0.2, 1.4, 1, 0, 0, 0, 1] },
+    herbe: [40, 50],
+    pente: [0.08, 1.3, 0.09, 0.003, 0.22],
+    rive: { type: "lave", d: [190, 0], forme: [2.7, 0.25, 0.5, 0, 0.15, 1.4, 1, 0.004, 0, 0, 1] },
     arbres: { types: [], densite: 0 },
     relief: "volcan",
-    elements: ["fumerolles"],
-    lumiere: { moment: "soir", ciel: [1, 0.9, 0.85], brume: 0.3 },
+    elements: ["fumerolles", "oiseaux"],
+    lumiere: { moment: "soir", ciel: [0.95, 0.93, 0.98], brume: 0.25, az: -0.5, teinte: [1.04, 0.98, 0.94] },
     meteo: "brume",
-    objets: ["fumerolle", "bouee", "cible"],
+    objets: ["fumerolle", "rocher", "bouee", "cible"],
     pierres: ["ponce", "obsidienne"],
-    vignette: rcVig(["#c98b74", "#ead2c2"], "#3a3d44", "#2b2a2c", '<path d="M10 58l28-34h18l34 34z" fill="#5a4a46"/><path d="M42 22q2-8 6-12 2 6 8 8" stroke="#f2ece8" stroke-width="3" fill="none" opacity=".7"/>'),
+    vignette: rcVig(
+      ["#c9a28e", "#efdccd"],
+      "#2f3741",
+      "#1e1d1f",
+      '<path d="M-2 58L38 18q6-4 12 0l52 40z" fill="#8a7c78"/><path d="M38 18q6-4 12 0l-3 5-3-3-3 3z" fill="#f2efec"/><path d="M42 22l-8 18M46 22l1 20M50 21l8 17" stroke="#6d605c" stroke-width="1.2"/><path d="M-2 58q20-14 34-8 10-8 22 0V58z" fill="#7a4a3a"/><path d="M0 58q12-6 26-3 14-5 30-1 16-4 30 0l14 1V58z" fill="#3f4a33"/><path d="M70 50q-3-10 2-18 4 7 1 18" fill="#f4f1ee" opacity=".55"/><ellipse cx="50" cy="73" rx="4" ry="1.3" fill="#6e7f80" opacity=".7"/><path d="M50 73q-2-7 1-12 2 5 0 12" fill="#f2f0ee" opacity=".6"/>',
+    ),
   },
   {
     id: 9,
@@ -294,20 +321,30 @@ const RC_LIEUX = [
     cle: "lagune",
     nom: "Lagune",
     court: "Lagune",
+    pret: 1,
+    peint: 1,
+    sable: "blanc",
     couleur: "#1fb5c4",
     decor: "lagune",
-    eau: { teinte: [0.25, 1.3, 1.35], abs: [0.45, 0.08, 0.07], prof: 8 },
+    eau: { teinte: [0.14, 1.05, 1.28], abs: [1.7, 0.2, 0.13], prof: 9 },
     fond: "sable",
     plage: "sable",
-    rive: { type: "plage", d: [260, 80], forme: [3.0, 0.2, 0.5, 0, 0.15, 1.4, 1, 0, 0, 0, 1] },
-    arbres: { types: ["palmier"], densite: 0.4 },
-    relief: "rien",
-    elements: ["ilots", "oiseaux"],
-    lumiere: { moment: "jour", ciel: [0.8, 0.95, 1.1], brume: 0 },
+    herbe: [40, 50],
+    pente: [0.06, 1.0, 0.045, 0.0009, 0.2],
+    rive: { type: "plage", d: [230, 0], forme: [2.6, 0.2, 0.5, 0, 0.12, 1.4, 1, 0.004, 0, 0, 1] },
+    arbres: { types: ["cocotier"], densite: 0.5 },
+    relief: "ile",
+    elements: ["oiseaux"],
+    lumiere: { moment: "jour", ciel: [0.82, 0.97, 1.12], brume: 0, az: 0.85, teinte: [1.02, 1, 0.97] },
     meteo: null,
     objets: ["ilot", "bouee", "cible"],
     pierres: ["blanc", "calcedoine"],
-    vignette: rcVig(["#4fb2e6", "#dff3f8"], "#2fc4cf", "#f2e8d0", '<ellipse cx="62" cy="58" rx="16" ry="3" fill="#efe3c4"/><path d="M62 58q-2-12 2-18M64 40q-8-2-12 4M64 40q8-3 12 2M64 40q-2-6-8-6M64 40q4-6 10-4" stroke="#2f6a35" stroke-width="2" fill="none"/>'),
+    vignette: rcVig(
+      ["#3d9ee0", "#e3f4fa"],
+      "#2bbfc8",
+      "#efe4c8",
+      '<path d="M4 58q8-22 14-26 4 10 10 26z" fill="#6f9a86" opacity=".7"/><path d="M0 58h100v2H0z" fill="#f4ecd6"/><path d="M26 58q-1-12 2-20M50 58q1-14 -1-22M74 58q-2-12 1-19" stroke="#8a7a5e" stroke-width="1.3" fill="none"/><path d="M28 38q-8-1-11 4M28 38q8-2 11 3M28 38q-3-5-9-5M28 38q5-5 10-3M49 36q-8-1-11 4M49 36q8-2 11 3M49 36q-4-5-9-4M49 36q5-5 10-3M75 39q-7-1-10 4M75 39q7-2 10 3M75 39q-3-5-8-4" stroke="#3f7a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M0 58q20-5 40-3t60-1V58z" fill="#4c8a3c"/><ellipse cx="56" cy="72" rx="14" ry="2.6" fill="#f0e6c8"/><ellipse cx="56" cy="72" rx="19" ry="4.2" fill="#7fe0dc" opacity=".45"/>',
+    ),
   },
   {
     id: 10,
@@ -315,19 +352,28 @@ const RC_LIEUX = [
     cle: "givre",
     nom: "Lac gelé au crépuscule",
     court: "Gelé",
+    pret: 1,
+    peint: 1,
     couleur: "#5a5f9c",
     decor: "givre",
-    eau: { teinte: [0.6, 0.8, 1.1], abs: [1.2, 0.6, 0.4], prof: 3 },
+    eau: { teinte: [0.55, 0.75, 1], abs: [1.3, 0.7, 0.5], prof: 3 },
     fond: "roche",
     plage: "neige",
-    rive: { type: "neige", d: [220, 80], forme: [3.0, 0.3, 0.5, 0, 0.2, 1.4, 1, 0, 0, 0, 1] },
-    arbres: { types: ["epicea-enneige"], densite: 0.7 },
+    herbe: [40, 50],
+    pente: [0.1, 1.4, 0.12, 0.004, 0.24],
+    rive: { type: "neige", d: [170, 0], forme: [2.7, 0.25, 0.5, 0, 0.18, 1.4, 1, 0.004, 0, 0, 1] },
+    arbres: { types: ["epicea-enneige", "bouleau"], densite: 0.7 },
     relief: "montagnes",
-    elements: ["glace", "glacons", "aurore"],
-    lumiere: { moment: "nuit", ciel: [0.8, 0.85, 1.1], brume: 0.1 },
+    elements: ["glace", "aurore"],
+    lumiere: { moment: "soir", ciel: [0.85, 0.9, 1.1], brume: 0.12, az: 0.35 },
     meteo: "neige",
-    objets: ["glacon", "bouee", "cible"],
+    objets: ["glace", "rocher", "bouee", "cible"],
     pierres: ["givre", "labradorite"],
-    vignette: rcVig(["#20234a", "#5a5f9c"], "#2a3550", "#e8eef6", '<path d="M10 22q20-10 40 2t40-4" stroke="#7df0b0" stroke-width="5" fill="none" opacity=".55"/><path d="M0 58V48l6-8 6 8 6-10 6 10 6-7V58zM70 58V46l6-8 6 8 6-9 6 9 6-6V58z" fill="#1d2a3a"/><path d="M0 58h100v8H0z" fill="#dfe8f2"/><ellipse cx="50" cy="72" rx="26" ry="5" fill="#2a3550"/>'),
+    vignette: rcVig(
+      ["#232a57", "#8a86b8"],
+      "#22304a",
+      "#e3e9f3",
+      '<path d="M4 30q22-14 46-4t48-6" stroke="#6af0ac" stroke-width="5" fill="none" opacity=".45"/><path d="M14 22v10M24 18v14M34 17v12M60 20v10M72 17v12" stroke="#7ff5c0" stroke-width="1.2" opacity=".35"/><path d="M0 50q25-10 50-4t50-4V58H0z" fill="#9aa2c4"/><path d="M6 58l3-14 3 14zM14 58l4-19 4 19zM24 58l3-13 3 13zM66 58l3-15 3 15zM76 58l4-20 4 20zM88 58l3-13 3 13z" fill="#1b2a2c"/><path d="M15 46l3-2 3 2M77 45l3-2 3 2M7 52l2-1 2 1M67 51l2-1 2 1" stroke="#eef3fb" stroke-width="1.3" fill="none"/><path d="M0 58h100v5H0z" fill="#e8eef7"/><path d="M0 63q30 4 50 2t50 2V70q-30 3-50 1T0 70z" fill="#c9d6e6" opacity=".8"/><ellipse cx="50" cy="76" rx="16" ry="3" fill="#dfe8f3" opacity=".9"/>',
+    ),
   },
 ];
