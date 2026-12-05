@@ -250,7 +250,7 @@
     CV = $("#zgc");
     if (!CV) return;
     PKg = window.PCK ? PCK() : 1;
-    H = Math.max(360, Math.round(((innerHeight || 700) - 86) / PKg));
+    H = Math.max(360, Math.round(((innerHeight || 700) - 86 - (window.SAB ? SAB() : 0)) / PKg));
     W = Math.min(Math.floor((app.clientWidth || innerWidth) / PKg), PKg > 1 ? 520 : 560);
     ZY = H - 46;
     const d = Math.min(2, devicePixelRatio || 1) * PKg;

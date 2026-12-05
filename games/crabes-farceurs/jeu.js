@@ -141,7 +141,7 @@
     CV = $("#zcc");
     if (!CV) return;
     PKc = window.PCK ? PCK() : 1;
-    H = Math.max(380, Math.round(((innerHeight || 700) - 86) / PKc));
+    H = Math.max(380, Math.round(((innerHeight || 700) - 86 - (window.SAB ? SAB() : 0)) / PKc));
     W = Math.min(Math.floor((app.clientWidth || innerWidth) / PKc), PKc > 1 ? 520 : 560);
     const d = Math.min(2, devicePixelRatio || 1) * PKc;
     CV.width = W * d;

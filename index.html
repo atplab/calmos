@@ -99660,7 +99660,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1605 · gs857${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1606 · gs858${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99669,7 +99669,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1605 · gs857 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1606 · gs858 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -118423,7 +118423,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     CV = $("#bzc");
     if (!CV) return;
     PKb = window.PCK ? PCK() : 1;
-    H = Math.max(360, Math.round(((innerHeight || 700) - 86) / PKb));
+    H = Math.max(360, Math.round(((innerHeight || 700) - 86 - (window.SAB ? SAB() : 0)) / PKb));
     W = Math.min(Math.floor((app.clientWidth || innerWidth) / PKb), PKb > 1 ? 520 : 560);
     const d = Math.min(2, devicePixelRatio || 1) * PKb;
     CV.width = W * d;
@@ -120942,7 +120942,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     CV = $("#zgc");
     if (!CV) return;
     PKg = window.PCK ? PCK() : 1;
-    H = Math.max(360, Math.round(((innerHeight || 700) - 86) / PKg));
+    H = Math.max(360, Math.round(((innerHeight || 700) - 86 - (window.SAB ? SAB() : 0)) / PKg));
     W = Math.min(Math.floor((app.clientWidth || innerWidth) / PKg), PKg > 1 ? 520 : 560);
     ZY = H - 46;
     const d = Math.min(2, devicePixelRatio || 1) * PKg;
@@ -131156,7 +131156,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     CV = $("#zcc");
     if (!CV) return;
     PKc = window.PCK ? PCK() : 1;
-    H = Math.max(380, Math.round(((innerHeight || 700) - 86) / PKc));
+    H = Math.max(380, Math.round(((innerHeight || 700) - 86 - (window.SAB ? SAB() : 0)) / PKc));
     W = Math.min(Math.floor((app.clientWidth || innerWidth) / PKc), PKc > 1 ? 520 : 560);
     const d = Math.min(2, devicePixelRatio || 1) * PKc;
     CV.width = W * d;
@@ -178017,6 +178017,17 @@ window.PCW = function (h) {
   } catch (e) {
     return 560;
   }
+};
+// Hauteur de la barre de navigation du système (retour, accueil…) en bas de l’écran.
+window.SAB = () => {
+  let p = window.SAB.p;
+  if (!p || !p.isConnected) {
+    p = window.SAB.p = document.createElement("div");
+    p.style.cssText =
+      "position:fixed;left:0;bottom:0;width:0;visibility:hidden;pointer-events:none;height:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))";
+    document.body.appendChild(p);
+  }
+  return p.offsetHeight || 0;
 };
 </script>
 <style>@media (pointer: fine) and (min-width: 900px) {

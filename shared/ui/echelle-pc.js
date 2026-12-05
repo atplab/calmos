@@ -16,3 +16,14 @@ window.PCW = function (h) {
     return 560;
   }
 };
+// Hauteur de la barre de navigation du système (retour, accueil…) en bas de l’écran.
+window.SAB = () => {
+  let p = window.SAB.p;
+  if (!p || !p.isConnected) {
+    p = window.SAB.p = document.createElement("div");
+    p.style.cssText =
+      "position:fixed;left:0;bottom:0;width:0;visibility:hidden;pointer-events:none;height:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))";
+    document.body.appendChild(p);
+  }
+  return p.offsetHeight || 0;
+};
