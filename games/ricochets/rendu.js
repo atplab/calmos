@@ -17,6 +17,9 @@
 // fen (0..1, fenêtre éclairée), eruption (0..1, lac volcanique), parts {buf: Float32Array (x, y, z, taille, alpha ; alpha < 0 = libellule), n},
 // lieu (entrée de RC_LIEUX), jeu {o: Float32Array 48 (x, z, rayon, type), s: Float32Array 48 (état, instant touché,
 // angle, 0), n} : type 1 bouée, 2 cible, 3 nénuphar, 4 rocher ; état 0 normal, 1 prochain, 2 fait.
+// pile {n, e: Float32Array (8 vec4 par pierre)} : pierres de l'Empilement (empilement.js), dessinées par une troisième
+// passe à part (FSE, compilée à la demande par R.pilePrete(), au plus R.pileMax pierres selon la carte graphique) ;
+// le shader des lieux (FS) n'en sait rien.
 (() => {
   "use strict";
 
@@ -2705,6 +2708,215 @@ void main(){
   gl_FragColor = vec4(c, vA * smoothstep(1., .55, r));
 }`;
 
+  // ---------- pierres de l'Empilement : une passe à part, posée sur l'image du lac ----------
+  // Chaque pixel du cadre des pierres (scissor) cherche la pierre la plus proche (sphère englobante, puis marche dans
+  // le champ de distance de sa forme, comme la pierre en main), l'éclaire (soleil, ciel, ombres des autres pierres,
+  // creux aux contacts) ; ailleurs, il assombrit le sol : ombre portée des pierres et ombre de contact sous elles.
+  // Le sol suit la pente de la berge du lieu (mêmes formules que pente() du lac) : la partie enterrée d'une pierre
+  // est cachée. Même retouche finale que le lac (exposition, courbe, saturation, vignette).
+  // uE : 8 vec4 par pierre : [pos, graine], [quaternion local → monde], [demi-axes, opacité], A, B, C (aspect),
+  // [couleur, mouillé], [couleur 2, lueur].
+  const FSE = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;
+uniform vec3 uCam;
+uniform mat3 uCamM;
+uniform float uTan;
+uniform vec3 uSun, uSunC, uZen, uHor, uAmb;
+uniform float uNuit, uAstre, uExpo, uNE;
+uniform vec4 uRv1, uRv2, uRv3, uPente;
+uniform vec4 uRet;
+uniform vec4 uE[NE * 8];
+
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+vec4 h24(vec2 p){
+  vec4 q = fract(p.xyxy * vec4(.1031, .103, .0973, .1099));
+  q += dot(q, q.wzxy + 33.33);
+  return fract((q.xxyz + q.yzzw) * q.zywx);
+}
+float vn3(vec3 p){
+  vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1., 0., 0.)), f.x), mix(h31(i + vec3(0., 1., 0.)), h31(i + vec3(1., 1., 0.)), f.x), f.y),
+             mix(mix(h31(i + vec3(0., 0., 1.)), h31(i + vec3(1., 0., 1.)), f.x), mix(h31(i + vec3(0., 1., 1.)), h31(i + vec3(1., 1., 1.)), f.x), f.y), f.z);
+}
+float rive(float x){ float c = (x - uRv3.y) / uRv3.z; return uRv1.x + uRv1.y * sin(x * uRv1.z + uRv1.w) + uRv2.x * sin(x * uRv2.y + uRv2.z) + uRv2.w * x * x + uRv3.x * exp(-c * c); }
+float sol(vec2 q){ float s = rive(q.x) - q.y; return s > 0. ? min(s, uPente.y) * uPente.x : s * uPente.z - s * s * uPente.w; }
+vec3 qrot(vec4 q, vec3 v){ return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+
+// forme d'une pierre (même calcul que pContour / pSdf du lac, avec les données de la pierre)
+float eCont(vec2 p, vec4 A, float g){
+  if (A.x < .01) return 1.;
+  float N = max(A.y, 3.), sec = 6.2832 / N, th = atan(p.y, p.x) + 3.1416 + g;
+  float k = floor(th / sec), f = th - k * sec - sec * .5;
+  float rp = cos(sec * .5) / cos(f) * (.84 + .26 * h21(vec2(mod(k, N), g)));
+  return mix(1., min(rp, 1.15), A.x);
+}
+float eSdf(vec3 q, vec3 r, vec4 A, vec4 B, float g){
+  vec2 pn = q.xz / r.xz;
+  float rr = length(pn), c = eCont(pn, A, g), rn = min(rr / c, 1.);
+  float dxz = (rr - c) * min(r.x, r.z);
+  float ty = r.y * mix(sqrt(max(0., 1. - rn * rn)), 1. - .5 * smoothstep(.6, 1., rn), A.z);
+  float d = max(dxz, abs(q.y) - ty);
+  if (A.w > 0.) d -= A.w * r.y * .5 * (vn3(q / r.x * 2.3 + g) - .5);
+  if (B.x > 0.) for (int i = 0; i < 5; i++) {
+    vec3 nn = normalize(h24(vec2(float(i), g)).xyz - .5);
+    d = max(d, (dot(q / r, nn) - .72) * r.y * 1.3 * B.x + d * (1. - B.x));
+  }
+  return d;
+}
+// rayon (local) contre une pierre : distance, normale locale
+float eMarche(vec3 o, vec3 dd, vec3 r, vec4 A, vec4 B, float g, out vec3 nl){
+  nl = vec3(0., 1., 0.);
+  vec3 R1 = r * 1.18, oo = o / R1, d1 = dd / R1;
+  float a = dot(d1, d1), b = dot(oo, d1), c = dot(oo, oo) - 1., h = b * b - a * c;
+  if (h < 0.) return -1.;
+  float sq = sqrt(h), t = max((-b - sq) / a, 0.), t1 = (-b + sq) / a;
+  if (t1 < 0.) return -1.;
+  float ep = r.y * .02;
+  for (int i = 0; i < 40; i++) {
+    vec3 p = o + dd * t;
+    float ds = eSdf(p, r, A, B, g);
+    if (ds < ep) {
+      vec2 e = vec2(r.y * .08, 0.);
+      nl = normalize(vec3(eSdf(p + e.xyy, r, A, B, g) - eSdf(p - e.xyy, r, A, B, g), eSdf(p + e.yxy, r, A, B, g) - eSdf(p - e.yxy, r, A, B, g), eSdf(p + e.yyx, r, A, B, g) - eSdf(p - e.yyx, r, A, B, g)));
+      return t;
+    }
+    t += max(ds * .85, ep * .5);
+    if (t > t1) break;
+  }
+  return -1.;
+}
+// ombre douce d'une pierre sur un rayon p → L (1 = au soleil), d'après son ellipsoïde
+float eOmb(vec3 p, vec3 L, vec4 e0, vec4 e1, vec4 e2){
+  vec4 qi = vec4(-e1.xyz, e1.w);
+  vec3 r = e2.xyz * vec3(.95, .9, .95), o = qrot(qi, p - e0.xyz) / r, d = qrot(qi, L) / r;
+  float t = -dot(o, d) / dot(d, d);
+  if (t < 0.) return 1.;
+  return mix(1., smoothstep(.55, 1.1, length(o + d * t)), e2.w);
+}
+vec3 ciel(vec3 d){
+  float e = max(d.y, 0.);
+  vec3 c = mix(uHor, uZen, pow(smoothstep(0., .42, e), .55));
+  float s = max(dot(d, uSun), 0.);
+  c += uSunC * (pow(s, 5.) * .16 + pow(s, 48.) * .3) * (.35 + .65 * (1. - uNuit)) * step(-.15, uSun.y);
+  return c;
+}
+vec3 eCoul(vec3 q, vec3 n, vec3 rd, vec4 e1, vec4 A, vec4 B, vec4 C, vec4 K, vec4 K2, float g, float ombre, float ao){
+  vec3 s = q * 2.2 + g;
+  float g1 = vn3(s * 1.6), g2 = vn3(s * 6.5 + 3.1), g3 = vn3(s * 15. + 7.7);
+  vec3 alb = K.rgb * (.72 + .5 * g1);
+  alb = mix(alb, alb * .55, smoothstep(.6, .76, g2) * .6);
+  alb = mix(alb, vec3(.92, .88, .78), smoothstep(.74, .86, g3) * .55 * (1. - B.y) * (1. - B.z) * (1. - C.x));
+  alb = mix(alb, alb * .6, smoothstep(.62, .7, g3) * (1. - smoothstep(.7, .78, g3)) * .5);
+  if (B.y > 0.) {
+    float gr = vn3(q * 26. + g), gb = vn3(q * 21. + 13.), gp = vn3(q * 15. + 7.);
+    alb = mix(alb, vec3(.06, .06, .07), smoothstep(.7, .76, gr) * B.y);
+    alb = mix(alb, vec3(.88, .86, .82), smoothstep(.72, .78, gb) * B.y);
+    alb = mix(alb, K2.rgb, smoothstep(.5, .58, gp) * B.y * .8);
+  }
+  if (B.z > 0.) {
+    float x = A.z > .6 ? q.y * 30. : dot(q, vec3(.8, .35, .5)) * 11.;
+    alb = mix(alb, K2.rgb, smoothstep(.2, .9, sin(x + (vn3(s * 2.) - .5) * 5.)) * B.z * .6);
+  }
+  float pore = B.w > 0. ? smoothstep(.7, .78, vn3(q * 24. + g)) * B.w : 0.;
+  alb *= 1. - .65 * pore;
+  float mo = C.y > 0. ? smoothstep(.0, .5, q.y) * smoothstep(.5, .64, vn3(s * 2.6 + 5.)) * C.y : 0.;
+  alb = mix(alb, mix(vec3(.17, .3, .08), vec3(.32, .44, .14), vn3(s * 9.)), mo);
+  alb *= mix(1., .58, K.w);
+  float br = max(C.x, K.w);
+  vec3 bump = vec3(vn3(s * 7.) - .5, 0., vn3(s * 7. + 9.) - .5);
+  n = normalize(n + qrot(e1, bump) * .18 * (1. - C.x * .8) * (1. + mo + pore));
+  float l = max(dot(n, uSun), 0.) * ombre;
+  vec3 diff = uSunC * l * 1.05 + uAmb * (.55 + .45 * n.y) * ao;
+  vec3 r = reflect(rd, n);
+  float sp = pow(max(dot(r, uSun), 0.), mix(10., 110., br)) * mix(.06, 1.6, br) * (1. - mo) * ombre;
+  float fr = pow(1. - max(dot(-rd, n), 0.), 4.) * mix(.04, .45, br) * (1. - mo) * ao;
+  vec3 c = alb * diff + uSunC * sp + ciel(r) * fr;
+  c += K2.rgb * C.z * (uSunC * .35 * pow(max(dot(rd, uSun), 0.), 3.) + uAmb * .25);
+  c += C.w * .16 * (.5 + .5 * cos(6.2832 * (dot(n, -rd) * 1.6 + vec3(.55, .7, .9)))) * smoothstep(.55, .75, g2) * (uAmb + uSunC * .6);
+  // lueur douce (pierre que l'on vient de poser)
+  c += vec3(1., .93, .78) * K2.w * (.25 + .35 * pow(1. - max(dot(-rd, n), 0.), 2.)) * (uAmb + uSunC * .3);
+  return c;
+}
+vec3 retouche(vec3 col){
+  col *= uExpo;
+  col = col * (2.51 * col + .03) / (col * (2.43 * col + .59) + .14);
+  col = mix(vec3(dot(col, vec3(.299, .587, .114))), col, 1.18);
+  vec2 vg = gl_FragCoord.xy / uRes - .5;
+  col *= 1. - dot(vg, vg) * .35;
+  if (uRet.x > .5) col = col / (1. - dot(vg, vg) * .35) * (1. - dot(vg, vg) * .14) * uRet.yzw;
+  return clamp(col, 0., 1.);
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - .5 * uRes) / (.5 * uRes.y);
+  vec3 ro = uCam, rd = normalize(uCamM * vec3(uv * uTan, 1.));
+  vec3 L = normalize(uSun);
+  float best = 1e9, bi = -1.;
+  vec4 b0, b1, b2, bA, bB, bC, bK, bK2;
+  vec3 bq, bn;
+  for (int i = 0; i < NE; i++) {
+    if (float(i) >= uNE) break;
+    vec4 e0 = uE[i * 8], e2 = uE[i * 8 + 2];
+    if (e2.w < .01) continue;
+    vec3 oc = ro - e0.xyz;
+    float R = max(e2.x, max(e2.y, e2.z)) * 1.25, b = dot(oc, rd), h = b * b - dot(oc, oc) + R * R;
+    if (h < 0. || -b - sqrt(h) > best) continue;
+    vec4 e1 = uE[i * 8 + 1], qi = vec4(-e1.xyz, e1.w);
+    vec4 A = uE[i * 8 + 3], B = uE[i * 8 + 4];
+    vec3 o = qrot(qi, oc), d = qrot(qi, rd), nl;
+    float t = eMarche(o, d, e2.xyz, A, B, e0.w, nl);
+    if (t < 0. || t >= best) continue;
+    vec3 wp = ro + rd * t;
+    // la partie sous le sol est cachée par la berge
+    if (wp.y < sol(wp.xz) - .004) continue;
+    best = t; bi = float(i);
+    b0 = e0; b1 = e1; b2 = e2; bA = A; bB = B; bC = uE[i * 8 + 5]; bK = uE[i * 8 + 6]; bK2 = uE[i * 8 + 7];
+    bq = (o + d * t) / e2.xyz; bn = normalize(qrot(e1, nl));
+  }
+  if (bi >= 0.) {
+    vec3 p = ro + rd * best;
+    // ombres des autres pierres, creux aux contacts (pierres et sol)
+    float om = 1., ao = .55 + .45 * smoothstep(.0, .035, p.y - sol(p.xz));
+    for (int i = 0; i < NE; i++) {
+      if (float(i) >= uNE) break;
+      if (float(i) == bi) continue;
+      vec4 e0 = uE[i * 8], e1 = uE[i * 8 + 1], e2 = uE[i * 8 + 2];
+      if (e2.w < .01) continue;
+      if (uSun.y > .03) om = min(om, eOmb(p + bn * .004, L, e0, e1, e2));
+      vec3 lo = qrot(vec4(-e1.xyz, e1.w), p - e0.xyz) / e2.xyz;
+      float dm = (length(lo) - 1.) * min(e2.x, min(e2.y, e2.z));
+      ao *= mix(1., .5 + .5 * smoothstep(.0, .022, dm), e2.w);
+    }
+    om = mix(1., om, smoothstep(.03, .12, uSun.y));
+    vec3 c = eCoul(bq, bn, rd, b1, bA, bB, bC, bK, bK2, b0.w, om, ao);
+    gl_FragColor = vec4(retouche(c) * b2.w, b2.w);
+    return;
+  }
+  // pas de pierre : le sol, assombri par leurs ombres
+  if (rd.y > -.01) discard;
+  float t = (ro.y - sol(ro.xz)) / -rd.y;
+  for (int k = 0; k < 3; k++) { vec3 g = ro + rd * t; t = (ro.y - sol(g.xz)) / -rd.y; }
+  vec3 g = ro + rd * t;
+  float om = 1., ao = 1.;
+  for (int i = 0; i < NE; i++) {
+    if (float(i) >= uNE) break;
+    vec4 e0 = uE[i * 8], e1 = uE[i * 8 + 1], e2 = uE[i * 8 + 2];
+    if (e2.w < .01) continue;
+    if (uSun.y > .03) om = min(om, eOmb(g, L, e0, e1, e2));
+    vec3 lo = qrot(vec4(-e1.xyz, e1.w), g - e0.xyz) / (e2.xyz * vec3(1.3, 1.6, 1.3));
+    float bas = smoothstep(.06, .0, e0.y - e2.y - sol(e0.xz));
+    ao *= mix(1., mix(.45, 1., smoothstep(.7, 1.25, length(lo))), bas * e2.w);
+  }
+  float a = (1. - om) * .44 * smoothstep(.03, .12, uSun.y) + (1. - ao) * .7;
+  if (a < .004) discard;
+  gl_FragColor = vec4(0., 0., 0., clamp(a, 0., .8));
+}`;
+
   // ---------- textures de bruit, périodiques (répétées sans couture) ----------
   function aleas(g) {
     let s = g >>> 0 || 1;
@@ -2749,7 +2961,7 @@ void main(){
     }
     let mn = 1e9,
       mx = -1e9;
-    for (let i = 0; i < o.length; i++) (mn = Math.min(mn, o[i])), (mx = Math.max(mx, o[i]));
+    for (let i = 0; i < o.length; i++) ((mn = Math.min(mn, o[i])), (mx = Math.max(mx, o[i])));
     for (let i = 0; i < o.length; i++) o[i] = (o[i] - mn) / (mx - mn || 1);
     return o;
   }
@@ -2799,10 +3011,24 @@ void main(){
     return a + (b - a) * fy;
   }
   // #define du lieu : ne garder dans le shader que ce que le lieu utilise
-  const PLAGES = { gravier: "GRAVIER", herbe: "HERBE", rochers: "ROCHERS", sable: "SABLE", "sable-noir": "SABLE", neige: "NEIGE" };
+  const PLAGES = {
+    gravier: "GRAVIER",
+    herbe: "HERBE",
+    rochers: "ROCHERS",
+    sable: "SABLE",
+    "sable-noir": "SABLE",
+    neige: "NEIGE",
+  };
   // objets des niveaux propres à certains lieux (types du shader : 5 vaguelettes, 6 courant, 7 grande feuille)
   // (8 fumerolle, 9 îlot de sable, 10 plaque de glace)
-  const OBJ_DEF = { vague: "JEU_VAGUES", courant: "JEU_COURANT", feuille: "JEU_FEUILLES", fumerolle: "JEU_FUMEROLLES", ilot: "JEU_ILOTS", glace: "JEU_GLACE" };
+  const OBJ_DEF = {
+    vague: "JEU_VAGUES",
+    courant: "JEU_COURANT",
+    feuille: "JEU_FEUILLES",
+    fumerolle: "JEU_FUMEROLLES",
+    ilot: "JEU_ILOTS",
+    glace: "JEU_GLACE",
+  };
   function defines(L, obj, peint) {
     const el = L.elements || [],
       d = ["#define DECOR_" + L.decor.toUpperCase(), "#define PLAGE_" + (PLAGES[L.plage] || "GRAVIER")];
@@ -2824,8 +3050,16 @@ void main(){
   }
 
   function creer(cv) {
-    const opt = { antialias: !1, alpha: !1, depth: !1, stencil: !1, premultipliedAlpha: !1, powerPreference: "high-performance" };
-    const gl = cv.getContext("webgl2", opt) || cv.getContext("webgl", opt) || cv.getContext("experimental-webgl", opt);
+    const opt = {
+      antialias: !1,
+      alpha: !1,
+      depth: !1,
+      stencil: !1,
+      premultipliedAlpha: !1,
+      powerPreference: "high-performance",
+    };
+    const gl =
+      cv.getContext("webgl2", opt) || cv.getContext("webgl", opt) || cv.getContext("experimental-webgl", opt);
     const R = { ok: !1, gl };
     if (!gl) return R;
     const sh = (t, s) => {
@@ -2846,7 +3080,10 @@ void main(){
       let s = src
         .replace(/\battribute\b/g, "in")
         .replace(/\bvarying\b/g, frag ? "in" : "out")
-        .replace(/for \(int i = 0; i < 12; i\+\+\) \{\s*if \(float\(i\) >= uNJo\) break;/g, "for (int i = 0; i < int(uNJo); i++) {");
+        .replace(
+          /for \(int i = 0; i < 12; i\+\+\) \{\s*if \(float\(i\) >= uNJo\) break;/g,
+          "for (int i = 0; i < int(uNJo); i++) {",
+        );
       // texture2D(uBruit, …) → textureLod(uBruit, …, 0.) (parenthèses équilibrées), les autres → texture(…)
       let o = "",
         i = 0;
@@ -2856,7 +3093,7 @@ void main(){
         o += s.slice(i, j);
         let k = j + 10,
           n = 1;
-        while (n && k < s.length) (s[k] === "(" ? n++ : s[k] === ")" ? n-- : 0), k++;
+        while (n && k < s.length) (s[k] === "(" ? n++ : s[k] === ")" ? n-- : 0, k++);
         const arg = s.slice(j + 10, k - 1);
         o += /^\s*uBruit\s*,/.test(arg) ? "textureLod(" + arg + ", 0.)" : "texture(" + arg + ")";
         i = k;
@@ -2873,7 +3110,7 @@ void main(){
     };
     R.tempsCompil = {};
     const lancerProg = (v, f) => {
-      if (ES3) (v = es3(v, 0)), (f = es3(f, 1));
+      if (ES3) ((v = es3(v, 0)), (f = es3(f, 1)));
       const p = gl.createProgram(),
         a = gl.createShader(gl.VERTEX_SHADER),
         b = gl.createShader(gl.FRAGMENT_SHADER);
@@ -2892,8 +3129,10 @@ void main(){
       const lie = gl.getProgramParameter(p, gl.LINK_STATUS);
       R.tempsCompil[Object.keys(R.tempsCompil).length] = Math.round(performance.now() - t0);
       if (!lie) {
-        if (!gl.getShaderParameter(q.b, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q.b) || "shader");
-        if (!gl.getShaderParameter(q.a, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q.a) || "shader");
+        if (!gl.getShaderParameter(q.b, gl.COMPILE_STATUS))
+          throw new Error(gl.getShaderInfoLog(q.b) || "shader");
+        if (!gl.getShaderParameter(q.a, gl.COMPILE_STATUS))
+          throw new Error(gl.getShaderInfoLog(q.a) || "shader");
         throw new Error(gl.getProgramInfoLog(p) || "link");
       }
       const u = {},
@@ -2906,7 +3145,9 @@ void main(){
       return { p, u };
     };
     const prog = (v, f) => finirProg(lancerProg(v, f));
-    let P, Q, LIEU = null,
+    let P,
+      Q,
+      LIEU = null,
       Q0 = null, // gouttes (tous les lieux)
       QN = null; // gouttes + flocons (météo « neige »)
     const PROGS = {};
@@ -2920,7 +3161,8 @@ void main(){
         TX[i] = TX[i] || gl.createTexture();
         gl.activeTexture(gl.TEXTURE2 + i);
         gl.bindTexture(gl.TEXTURE_2D, TX[i]);
-        if (c.data) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, c.w, c.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, c.data); // déjà prémultipliés
+        if (c.data)
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, c.w, c.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, c.data); // déjà prémultipliés
         else {
           gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !0);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c.cv);
@@ -2946,8 +3188,8 @@ void main(){
       let i = 0;
       return new Promise((res) => {
         const pas = () => {
-          if (i < pe.couches.length) chargerCouche(pe.couches[i], i), i++, requestAnimationFrame(pas);
-          else (PEINT = pe), res();
+          if (i < pe.couches.length) (chargerCouche(pe.couches[i], i), i++, requestAnimationFrame(pas));
+          else ((PEINT = pe), res());
         };
         requestAnimationFrame(pas);
       });
@@ -2965,7 +3207,7 @@ void main(){
         const src =
           '"use strict";const RCP=(' +
           RC_PEINTURE.toString() +
-          ")();onmessage=(e)=>{const{id,L,graine}=e.data;try{const r=RCP.peindre(L,graine),T=[],couches=r.couches.map((c)=>{const w=c.cv.width,h=c.cv.height,d=c.cv.getContext(\"2d\").getImageData(0,0,w,h).data;for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;d[i]=Math.round(d[i]*a);d[i+1]=Math.round(d[i+1]*a);d[i+2]=Math.round(d[i+2]*a);}T.push(d.buffer);return{w,h,data:d,D:c.D,hmin:c.hmin,hmax:c.hmax,sommet:c.sommet};});postMessage({id,A:r.A,couches},T);}catch(x){postMessage({id,err:String(x&&x.message||x)});}};";
+          ')();onmessage=(e)=>{const{id,L,graine}=e.data;try{const r=RCP.peindre(L,graine),T=[],couches=r.couches.map((c)=>{const w=c.cv.width,h=c.cv.height,d=c.cv.getContext("2d").getImageData(0,0,w,h).data;for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;d[i]=Math.round(d[i]*a);d[i+1]=Math.round(d[i+1]*a);d[i+2]=Math.round(d[i+2]*a);}T.push(d.buffer);return{w,h,data:d,D:c.D,hmin:c.hmin,hmax:c.hmax,sommet:c.sommet};});postMessage({id,A:r.A,couches},T);}catch(x){postMessage({id,err:String(x&&x.message||x)});}};';
         const u = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
         WK = new Worker(u);
         WK.onmessage = (e) => {
@@ -2974,7 +3216,7 @@ void main(){
           f && f(e.data.err ? null : e.data);
         };
         WK.onerror = () => {
-          for (const k in wkAttente) wkAttente[k](null), delete wkAttente[k];
+          for (const k in wkAttente) (wkAttente[k](null), delete wkAttente[k]);
           WK = !1;
         };
       } catch (e) {
@@ -2998,7 +3240,11 @@ void main(){
           }
           res(!!r);
         };
-        w.postMessage({ id, L: JSON.parse(JSON.stringify(L)), graine: graine == null ? L.id * 1000 : graine });
+        w.postMessage({
+          id,
+          L: JSON.parse(JSON.stringify(L)),
+          graine: graine == null ? L.id * 1000 : graine,
+        });
       });
     }
     const ENCOURS = {};
@@ -3080,7 +3326,13 @@ void main(){
     };
     try {
       Q = Q0 = prog(VSP, FSP);
-      if (!R.lieu(window.RC_LIEUX ? RC_LIEUX[0] : { id: 1, decor: "zeni", plage: "gravier", elements: ["ponton"] }, !1)) throw new Error(R.erreur);
+      if (
+        !R.lieu(
+          window.RC_LIEUX ? RC_LIEUX[0] : { id: 1, decor: "zeni", plage: "gravier", elements: ["ponton"] },
+          !1,
+        )
+      )
+        throw new Error(R.erreur);
     } catch (e) {
       R.erreur = String(e && e.message);
       return R;
@@ -3106,7 +3358,7 @@ void main(){
     R.taille = (w, h) => {
       w = Math.max(1, Math.round(w));
       h = Math.max(1, Math.round(h));
-      if (cv.width !== w || cv.height !== h) (cv.width = w), (cv.height = h);
+      if (cv.width !== w || cv.height !== h) ((cv.width = w), (cv.height = h));
     };
     const v3 = (l, a) => l && gl.uniform3f(l, a[0], a[1], a[2]);
     const mul = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
@@ -3138,14 +3390,45 @@ void main(){
         f = L.rive.forme,
         lu = L.lumiere || {};
       // lu.az : le soleil (et la lune) tournent autour du lac ; lu.teinte : lumière teintée (dorée en automne), pas la nuit
-      const so = lu.az ? [C.sun[0] * Math.cos(lu.az) + C.sun[2] * Math.sin(lu.az), C.sun[1], C.sun[2] * Math.cos(lu.az) - C.sun[0] * Math.sin(lu.az)] : C.sun,
+      const so = lu.az
+          ? [
+              C.sun[0] * Math.cos(lu.az) + C.sun[2] * Math.sin(lu.az),
+              C.sun[1],
+              C.sun[2] * Math.cos(lu.az) - C.sun[0] * Math.sin(lu.az),
+            ]
+          : C.sun,
         te = lu.teinte ? lu.teinte.map((x) => 1 + (x - 1) * (1 - C.nuit)) : null;
+      const lum = {
+        so,
+        sunC: te ? mul(C.sunC, te) : C.sunC,
+        zen: lu.ciel ? mul(C.zen, lu.ciel) : C.zen,
+        hor: te
+          ? mul(
+              C.hor,
+              te.map((x) => 1 + (x - 1) * 0.6),
+            )
+          : C.hor,
+        amb: te
+          ? mul(
+              C.amb,
+              te.map((x) => 1 + (x - 1) * 0.4),
+            )
+          : C.amb,
+      };
       v3(u.uSun, so);
-      v3(u.uSunC, te ? mul(C.sunC, te) : C.sunC);
-      v3(u.uZen, lu.ciel ? mul(C.zen, lu.ciel) : C.zen);
-      v3(u.uHor, te ? mul(C.hor, te.map((x) => 1 + (x - 1) * 0.6)) : C.hor);
-      v3(u.uFog, te ? mul(C.fog, te.map((x) => 1 + (x - 1) * 0.5)) : C.fog);
-      v3(u.uAmb, te ? mul(C.amb, te.map((x) => 1 + (x - 1) * 0.4)) : C.amb);
+      v3(u.uSunC, lum.sunC);
+      v3(u.uZen, lum.zen);
+      v3(u.uHor, lum.hor);
+      v3(
+        u.uFog,
+        te
+          ? mul(
+              C.fog,
+              te.map((x) => 1 + (x - 1) * 0.5),
+            )
+          : C.fog,
+      );
+      v3(u.uAmb, lum.amb);
       if (u.uFal && L.falaise) {
         const F = L.falaise;
         gl.uniform4f(u.uFal, F[0], F[1], F[2], F[3]);
@@ -3161,7 +3444,8 @@ void main(){
       gl.uniform4f(u.uPente, L.pente[0], L.pente[1], L.pente[2], L.pente[3]);
       gl.uniform1f(u.uPlageH, L.pente[4]);
       gl.uniform1f(u.uProfMax, L.eau.prof);
-      u.uBrume && gl.uniform1f(u.uBrume, (lu.brume || 0) * (1 + 0.5 * (C.lieu === "aube" || C.lieu === "crepuscule")));
+      u.uBrume &&
+        gl.uniform1f(u.uBrume, (lu.brume || 0) * (1 + 0.5 * (C.lieu === "aube" || C.lieu === "crepuscule")));
       if (u.uJo && E.jeu) {
         gl.uniform4fv(u.uJo, E.jeu.o);
         gl.uniform4fv(u.uJs, E.jeu.s);
@@ -3193,7 +3477,12 @@ void main(){
       gl.uniformMatrix3fv(u.uPRi, !1, S.roti);
       gl.uniform1f(u.uPMouil, S.mouil);
       gl.uniform1f(u.uPGraine, S.graine);
-      const A = S.asp || [[0, 0, 0.15, 0.05], [0, 0.1, 0, 0], [0.1, 0, 0, 0], [0.62, 0.6, 0.56]];
+      const A = S.asp || [
+        [0, 0, 0.15, 0.05],
+        [0, 0.1, 0, 0],
+        [0.1, 0, 0, 0],
+        [0.62, 0.6, 0.56],
+      ];
       u.uPA && gl.uniform4f(u.uPA, A[0][0], A[0][1], A[0][2], A[0][3]);
       u.uPB && gl.uniform4f(u.uPB, A[1][0], A[1][1], A[1][2], A[1][3]);
       u.uPC && gl.uniform4f(u.uPC, A[2][0], A[2][1], A[2][2], A[2][3]);
@@ -3204,6 +3493,8 @@ void main(){
       gl.uniform1f(u.uFen, E.fen);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.disableVertexAttribArray(la);
+      // pierres de l'Empilement
+      E.pile && E.pile.n && dessinerPile(E, L, lum, W, H);
       // gouttes
       const n = E.parts && E.parts.n;
       if (n) {
@@ -3232,6 +3523,130 @@ void main(){
         gl.disableVertexAttribArray(b);
       }
     };
+    // ---------- pierres de l'Empilement (programme à part, compilé à la demande, sans figer la page) ----------
+    // NE = pierres dessinées en même temps, selon la place pour les uniformes de la carte graphique (8 vec4 par pierre)
+    const NE = Math.max(
+      4,
+      Math.min(24, Math.floor(((gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS) || 64) - 32) / 8)),
+    );
+    const RET = { automne: [1.03, 1, 0.95] };
+    FS.replace(
+      /#ifdef DECOR_(\w+)\nconst vec2 OMBRE_RIVE[^\n]*\nconst vec3 RETOUCHE = vec3\(([^)]*)\);/g,
+      (m, k, v) => {
+        RET[k.toLowerCase()] = v.split(",").map(Number);
+      },
+    );
+    let PE = null, // programme prêt { p, u }
+      PEl = null; // compilation lancée
+    // lance la compilation (vrai quand le programme est prêt)
+    R.pilePrete = () => {
+      if (PE) return !0;
+      try {
+        if (!PEl) {
+          let f = "#define NE " + NE + "\n" + FSE;
+          if (ES3)
+            f = f.replace(
+              /for \(int i = 0; i < NE; i\+\+\) \{\s*if \(float\(i\) >= uNE\) break;/g,
+              "for (int i = 0; i < int(uNE); i++) {",
+            );
+          PEl = lancerProg(VS, f);
+        }
+        if (!PEl.pret()) return !1;
+        PE = finirProg(PEl);
+      } catch (e) {
+        R.erreurPile = String(e && e.message);
+        PE = null;
+        PEl = { pret: () => !1 };
+        return !1;
+      }
+      return !0;
+    };
+    R.pileMax = NE;
+    // cadre (pixels du canvas, origine en bas) qui contient les pierres et leurs ombres
+    function cadrePile(E, so, W, H) {
+      const m = E.cam.m,
+        c = E.cam.pos,
+        tn = E.cam.tan,
+        b = [1e9, 1e9, -1e9, -1e9];
+      const pt = (p, r) => {
+        const d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]],
+          x = d[0] * m[0] + d[1] * m[1] + d[2] * m[2],
+          y = d[0] * m[3] + d[1] * m[4] + d[2] * m[5],
+          z = d[0] * m[6] + d[1] * m[7] + d[2] * m[8];
+        if (z < r + 0.05) return b.splice(0, 4, 0, 0, W, H);
+        const k = H / 2 / (z * tn),
+          X = W / 2 + x * k,
+          Y = H / 2 + y * k,
+          R = r * k * 1.15 + 2;
+        b[0] = Math.min(b[0], X - R);
+        b[1] = Math.min(b[1], Y - R);
+        b[2] = Math.max(b[2], X + R);
+        b[3] = Math.max(b[3], Y + R);
+      };
+      const e = E.pile.e,
+        L = Math.hypot(so[0], so[1], so[2]) || 1,
+        sy = so[1] / L;
+      for (let i = 0; i < E.pile.n; i++) {
+        const o = i * 32,
+          p = [e[o], e[o + 1], e[o + 2]],
+          r = Math.max(e[o + 8], e[o + 9], e[o + 10]) * 1.3;
+        if (e[o + 11] < 0.01) continue;
+        pt(p, r);
+        // ombre de contact et ombre portée sur le sol (longueur bornée)
+        pt([p[0], p[1] - r, p[2]], r * 1.4);
+        if (sy > 0.03) {
+          const k = Math.min(2.5, Math.max(0, p[1] + 0.3) / sy) / L;
+          pt([p[0] - so[0] * k, p[1] - so[1] * k, p[2] - so[2] * k], r * 1.6);
+        }
+      }
+      const x0 = Math.max(0, Math.floor(b[0])),
+        y0 = Math.max(0, Math.floor(b[1])),
+        x1 = Math.min(W, Math.ceil(b[2])),
+        y1 = Math.min(H, Math.ceil(b[3]));
+      return x1 > x0 && y1 > y0 ? [x0, y0, x1 - x0, y1 - y0] : null;
+    }
+    function dessinerPile(E, L, lum, W, H) {
+      if (!R.pilePrete()) return;
+      const cd = cadrePile(E, lum.so, W, H);
+      if (!cd) return;
+      const u = PE.u,
+        C = E.ciel,
+        f = L.rive.forme,
+        rt = L.peint ? RET[L.decor] || [1, 1, 1] : null;
+      gl.useProgram(PE.p);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(cd[0], cd[1], cd[2], cd[3]);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      const la = gl.getAttribLocation(PE.p, "p");
+      gl.enableVertexAttribArray(la);
+      gl.vertexAttribPointer(la, 2, gl.FLOAT, !1, 0, 0);
+      gl.uniform2f(u.uRes, W, H);
+      v3(u.uCam, E.cam.pos);
+      gl.uniformMatrix3fv(u.uCamM, !1, E.cam.m);
+      gl.uniform1f(u.uTan, E.cam.tan);
+      v3(u.uSun, lum.so);
+      v3(u.uSunC, lum.sunC);
+      v3(u.uZen, lum.zen);
+      v3(u.uHor, lum.hor);
+      v3(u.uAmb, lum.amb);
+      gl.uniform1f(u.uNuit, C.nuit);
+      gl.uniform1f(u.uAstre, C.astre);
+      gl.uniform1f(u.uExpo, C.expo);
+      gl.uniform4f(u.uRv1, f[0], f[1], f[2], f[3]);
+      gl.uniform4f(u.uRv2, f[4], f[5], f[6], f[7]);
+      gl.uniform4f(u.uRv3, f[8], f[9], f[10], 0);
+      gl.uniform4f(u.uPente, L.pente[0], L.pente[1], L.pente[2], L.pente[3]);
+      gl.uniform4f(u.uRet, rt ? 1 : 0, rt ? rt[0] : 1, rt ? rt[1] : 1, rt ? rt[2] : 1);
+      const n = Math.min(NE, E.pile.n);
+      gl.uniform1f(u.uNE, n);
+      gl.uniform4fv(u.uE, E.pile.e.subarray(0, NE * 32));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disableVertexAttribArray(la);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.disable(gl.BLEND);
+    }
     R.detruire = () => {
       try {
         const x = gl.getExtension("WEBGL_lose_context");

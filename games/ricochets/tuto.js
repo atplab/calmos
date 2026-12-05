@@ -2,9 +2,12 @@
    fait lancer une vraie pierre, explique l'angle (geste bas et rasant = plus de rebonds), puis fait
    battre un petit objectif : 3 rebonds. L'éclat de réussite apparaît là où la pierre finit ses rebonds.
    Nouvelles mécaniques (v: 2, 3…) : chacune a son propre identifiant TJ (ricochets-niveaux, -bouees, -cibles, -pierre,
-   -nenuphars, -rochers, -fiche, -vagues, -courant, -feuilles, -riviere, -fumerolles, -ilots, -glace, -eruption), lancé à la première
+   -nenuphars, -rochers, -fiche, -vagues, -courant, -feuilles, -riviere, -fumerolles, -ilots, -glace, -eruption ;
+   Empilement : -empilement (prendre, poser), -equilibre (le fil, à 3 pierres), -chute (après une pile tombée : reprendre
+   les pierres tombées, ou la pierre du haut)), lancé à la première
    apparition de l'élément (dans son lieu) et seulement pour qui ne l'a pas vu : ainsi,
-   passer le tutoriel de base ne marque pas les suivants comme vus. Repères à l'écran : window.RCNIV (niveaux.js). */
+   passer le tutoriel de base ne marque pas les suivants comme vus. Repères à l'écran : window.RCNIV (niveaux.js),
+   window.RCEMP (empilement.js). */
 (() => {
   const q = (s) => document.querySelector(s);
   const ok = () => cur === "ricochets" && !!window.RICO && !!q("#rcCv");
@@ -51,7 +54,8 @@
         pre: () => (n0 = RICO.etat.lancers),
         t: "À toi : fais au moins <b>3 rebonds</b>. Essaie autant de fois que tu veux.",
         trajet: geste,
-        until: () => RICO.etat.lancers > n0 && !RICO.etat.vol && !!RICO.etat.dernier && RICO.etat.dernier.rebonds >= 3,
+        until: () =>
+          RICO.etat.lancers > n0 && !RICO.etat.vol && !!RICO.etat.dernier && RICO.etat.dernier.rebonds >= 3,
         okPos: () => RICO.finEcran(),
       },
       { t: "Bravo ! Lance autant de pierres que tu veux 🌿", btn: "C’est parti", end: 1 },
@@ -60,7 +64,8 @@
 
   // ===== mode Niveaux et ses nouveautés =====
   const niv = () => ok() && RICO.etat.mode === "niveaux" && !!window.RCNIV;
-  const enJeu = () => niv() && RCNIV.vue() === "jeu" && RICO.phase() === "main" && RCNIV.camRepos() && !RICO.fondu();
+  const enJeu = () =>
+    niv() && RCNIV.vue() === "jeu" && RICO.phase() === "main" && RCNIV.camRepos() && !RICO.fondu();
   // geste de la pierre vers un point de l'écran (la main montre la direction)
   const vers = (f) => () => {
     const p = RICO.pierreEcran(),
@@ -89,7 +94,16 @@
       garde: () => niv() && (RCNIV.vue() === "jeu" || RCNIV.vue() === "fin"),
       etapes: [
         { v, nouveau: 1, sel: "#rcCv", cible: pos, t: t1 },
-        { v, play: 1, sel: "#rcCv", pre: () => (n0 = RCNIV.lances()), trajet: vers(pos), t: t2, until: lanceFini, okPos: () => (reussi() ? pos() : RICO.finEcran()) },
+        {
+          v,
+          play: 1,
+          sel: "#rcCv",
+          pre: () => (n0 = RCNIV.lances()),
+          trajet: vers(pos),
+          t: t2,
+          until: lanceFini,
+          okPos: () => (reussi() ? pos() : RICO.finEcran()),
+        },
         { v, t: fin, btn: "Compris", end: 1 },
       ],
     });
@@ -97,10 +111,31 @@
     ecran: () => niv() && RCNIV.vue() === "carte" && !!q("#rcMap") && !RICO.fondu(),
     garde: () => niv(),
     etapes: [
-      { v: 2, nouveau: 1, sel: "#rcMap", t: "Voici la <b>carte des lieux</b>. Chaque lieu a 10 niveaux, à ton rythme." },
-      { v: 2, sel: '#rcMap [data-v="1"]', click: 1, geste: "toucher", t: "Touche le <b>Lac de Zeni</b> pour commencer." },
-      { v: 2, sel: '#rcChem [data-v="1"]', click: 1, geste: "toucher", t: "Voici le chemin des niveaux. Touche le <b>niveau 1</b>." },
-      { v: 2, sel: "#rcNvH", t: "Ton <b>objectif</b> est écrit ici. Les petits ronds sont les <b>pierres</b> qu’il te reste." },
+      {
+        v: 2,
+        nouveau: 1,
+        sel: "#rcMap",
+        t: "Voici la <b>carte des lieux</b>. Chaque lieu a 10 niveaux, à ton rythme.",
+      },
+      {
+        v: 2,
+        sel: '#rcMap [data-v="1"]',
+        click: 1,
+        geste: "toucher",
+        t: "Touche le <b>Lac de Zeni</b> pour commencer.",
+      },
+      {
+        v: 2,
+        sel: '#rcChem [data-v="1"]',
+        click: 1,
+        geste: "toucher",
+        t: "Voici le chemin des niveaux. Touche le <b>niveau 1</b>.",
+      },
+      {
+        v: 2,
+        sel: "#rcNvH",
+        t: "Ton <b>objectif</b> est écrit ici. Les petits ronds sont les <b>pierres</b> qu’il te reste.",
+      },
       {
         v: 2,
         play: 1,
@@ -111,7 +146,12 @@
         until: () => RCNIV.vue() !== "jeu",
         okPos: () => RICO.finEcran(),
       },
-      { v: 2, t: "Moins tu utilises de pierres, plus tu gagnes d’<b>étoiles</b> (jusqu’à 3). Chaque niveau réussi te donne aussi des bulles 🫧.", btn: "C’est parti", end: 1 },
+      {
+        v: 2,
+        t: "Moins tu utilises de pierres, plus tu gagnes d’<b>étoiles</b> (jusqu’à 3). Chaque niveau réussi te donne aussi des bulles 🫧.",
+        btn: "C’est parti",
+        end: 1,
+      },
     ],
   });
   nouveaute(
@@ -233,17 +273,164 @@
     ecran: () => enJeu() && RICO.lieuActuel().decor === "volcan" && RICO.volcan() > 0.6,
     garde: () => niv() && (RCNIV.vue() === "jeu" || RCNIV.vue() === "fin"),
     etapes: [
-      { v: 16, nouveau: 1, sel: "#rcCv", cible: crete, t: "Le volcan <b>se réveille</b> ! Tout doux : il soulève une <b>houle</b> qui arrive vers toi." },
-      { v: 16, play: 1, sel: "#rcCv", pre: () => (n0 = RCNIV.lances()), trajet: vers(crete), t: "Lance pendant la houle : une vague qui passe <b>soulève ta pierre</b>.", until: lanceFini, okPos: () => RICO.finEcran() },
-      { v: 16, t: "Le volcan se réveille de temps en temps : profites-en pour aller plus loin.", btn: "Compris", end: 1 },
+      {
+        v: 16,
+        nouveau: 1,
+        sel: "#rcCv",
+        cible: crete,
+        t: "Le volcan <b>se réveille</b> ! Tout doux : il soulève une <b>houle</b> qui arrive vers toi.",
+      },
+      {
+        v: 16,
+        play: 1,
+        sel: "#rcCv",
+        pre: () => (n0 = RCNIV.lances()),
+        trajet: vers(crete),
+        t: "Lance pendant la houle : une vague qui passe <b>soulève ta pierre</b>.",
+        until: lanceFini,
+        okPos: () => RICO.finEcran(),
+      },
+      {
+        v: 16,
+        t: "Le volcan se réveille de temps en temps : profites-en pour aller plus loin.",
+        btn: "Compris",
+        end: 1,
+      },
+    ],
+  });
+  // ===== mode Empilement =====
+  const emp = () => ok() && RICO.etat.mode === "empilement" && !!window.RCEMP;
+  const empCalme = () => emp() && RCEMP.pret() && !RCEMP.tient() && !RCEMP.anim();
+  // la main va d'une pierre de la plage jusqu'au-dessus de la pile
+  const empTrajet = (de) => () => {
+    const a = de(),
+      b = RCEMP.dessus();
+    if (!a || !b) return null;
+    const r = (v) => Math.round(v / 6) * 6;
+    return [
+      [r(a[0]), r(a[1])],
+      [r((a[0] + b[0]) / 2), r(Math.min(a[1], b[1]) - 30)],
+      [r(b[0]), r(b[1])],
+    ];
+  };
+  let e0 = 0;
+  const empPose = () => RCEMP.n() > e0 && !RCEMP.anim() && !RCEMP.tient();
+  TJ.ajouter("ricochets-empilement", {
+    ecran: () => empCalme() && RCEMP.n() === 0,
+    garde: () => emp(),
+    etapes: [
+      {
+        v: 17,
+        nouveau: 1,
+        sel: "#rcCv",
+        cible: () => RCEMP.socle(),
+        t: "Ici, on <b>empile des pierres</b> en équilibre, tout doucement, sur ce grand galet plat.",
+      },
+      {
+        v: 17,
+        play: 1,
+        sel: "#rcCv",
+        pre: () => (e0 = RCEMP.n()),
+        trajet: empTrajet(() => RCEMP.libre(0)),
+        t: "Prends une pierre sur la plage, <b>glisse-la au-dessus</b>, puis lâche.",
+        until: empPose,
+        okPos: () => RCEMP.sommet(),
+      },
+      {
+        v: 17,
+        play: 1,
+        sel: "#rcCv",
+        pre: () => (e0 = RCEMP.n()),
+        trajet: empTrajet(() => RCEMP.libre(0)),
+        t: "Encore une : pose-la <b>bien au milieu</b>.",
+        until: empPose,
+        okPos: () => RCEMP.sommet(),
+      },
+      {
+        v: 17,
+        t: "Bravo ! Empile autant que tu veux : ta plus haute pile devient ton <b>record</b>.",
+        btn: "C’est parti",
+        end: 1,
+      },
+    ],
+  });
+  TJ.ajouter("ricochets-equilibre", {
+    ecran: () => empCalme() && RCEMP.n() >= 3 && TJ.vu("ricochets-empilement") > 0,
+    garde: () => emp(),
+    etapes: [
+      {
+        v: 18,
+        nouveau: 1,
+        sel: "#rcCv",
+        cible: () => RCEMP.sommet(),
+        t: "Quand tu tiens une pierre, un <b>fil</b> descend vers ta pile. Clair : elle tiendra. <b>Orangé</b> : elle va vaciller. <b>Rose</b> : elle va tomber.",
+      },
+      {
+        v: 18,
+        play: 1,
+        sel: "#rcCv",
+        pre: () => (e0 = RCEMP.n()),
+        trajet: empTrajet(() => RCEMP.libre(0)),
+        t: "Prends une pierre, regarde le fil, et pose-la quand il est <b>clair</b>.",
+        until: empPose,
+        okPos: () => RCEMP.sommet(),
+      },
+      {
+        v: 18,
+        t: "Plus la pile monte, plus le milieu compte. Les pierres plates aident.",
+        btn: "Compris",
+        end: 1,
+      },
+    ],
+  });
+  TJ.ajouter("ricochets-chute", {
+    ecran: () => empCalme() && RCEMP.tombees() > 0 && TJ.vu("ricochets-empilement") > 0,
+    garde: () => emp(),
+    etapes: [
+      {
+        v: 19,
+        nouveau: 1,
+        sel: "#rcCv",
+        cible: () => RCEMP.tombee(),
+        t: "Ta pile a basculé, ce n’est pas grave ! Les pierres tombées restent sur la plage : tu peux les <b>reprendre</b>.",
+      },
+      {
+        v: 19,
+        play: 1,
+        sel: "#rcCv",
+        pre: () => (e0 = RCEMP.n()),
+        trajet: empTrajet(() => RCEMP.tombee()),
+        t: "Reprends une pierre tombée et repose-la sur ta pile.",
+        until: empPose,
+        okPos: () => RCEMP.sommet(),
+      },
+      {
+        v: 19,
+        t: "Tu peux aussi reprendre la <b>pierre du haut</b> de ta pile pour la reposer mieux.",
+        btn: "Compris",
+        end: 1,
+      },
     ],
   });
   TJ.ajouter("ricochets-pierre", {
     ecran: () => enJeu() && RCNIV.possede().length > 1 && !!q("#rcPie.on"),
     garde: () => niv() && RCNIV.vue() === "jeu",
     etapes: [
-      { v: 5, nouveau: 1, sel: "#rcPie .rcPc:not(.on)", click: 1, geste: "toucher", t: "Tu as une nouvelle pierre ! Touche-la pour la prendre en main." },
-      { v: 5, sel: "#rcPie", t: "Chaque pierre a son petit effet : plus plate, plus lourde… Change de pierre avant un lancer, quand tu veux.", btn: "Compris", end: 1 },
+      {
+        v: 5,
+        nouveau: 1,
+        sel: "#rcPie .rcPc:not(.on)",
+        click: 1,
+        geste: "toucher",
+        t: "Tu as une nouvelle pierre ! Touche-la pour la prendre en main.",
+      },
+      {
+        v: 5,
+        sel: "#rcPie",
+        t: "Chaque pierre a son petit effet : plus plate, plus lourde… Change de pierre avant un lancer, quand tu veux.",
+        btn: "Compris",
+        end: 1,
+      },
     ],
   });
   // garder le doigt sur une pierre : sa fiche (son effet comparé aux autres)
@@ -251,9 +438,28 @@
     ecran: () => enJeu() && RCNIV.possede().length > 1 && !!q("#rcPie.on") && TJ.vu("ricochets-pierre") > 0,
     garde: () => niv() && RCNIV.vue() === "jeu",
     etapes: [
-      { v: 8, nouveau: 1, play: 1, sel: "#rcPie .rcPc.on", geste: "maintenir", t: "Garde le doigt sur une pierre pour voir ce qu’elle a de <b>spécial</b>.", until: () => RCNIV.fiche() },
-      { v: 8, play: 1, sel: "#rcFiche", t: "Les barres montrent son effet ; les petits ronds, tes autres pierres. Lâche pour fermer.", until: () => !RCNIV.fiche() },
-      { v: 8, t: "Bien ! Tu peux regarder la fiche de chaque pierre, quand tu veux.", btn: "Compris", end: 1 },
+      {
+        v: 8,
+        nouveau: 1,
+        play: 1,
+        sel: "#rcPie .rcPc.on",
+        geste: "maintenir",
+        t: "Garde le doigt sur une pierre pour voir ce qu’elle a de <b>spécial</b>.",
+        until: () => RCNIV.fiche(),
+      },
+      {
+        v: 8,
+        play: 1,
+        sel: "#rcFiche",
+        t: "Les barres montrent son effet ; les petits ronds, tes autres pierres. Lâche pour fermer.",
+        until: () => !RCNIV.fiche(),
+      },
+      {
+        v: 8,
+        t: "Bien ! Tu peux regarder la fiche de chaque pierre, quand tu veux.",
+        btn: "Compris",
+        end: 1,
+      },
     ],
   });
 })();

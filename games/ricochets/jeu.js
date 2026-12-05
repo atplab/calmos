@@ -5,6 +5,7 @@
  *   rendu.js       moteur WebGL (RCRendu) : eau, ciel, décor, pierre, gouttes ; aucune librairie ; un shader par lieu
  *   jeu.js         ce fichier : état partagé, lobby, modes, physique, sauvegarde, accroches, changement de lieu
  *   niveaux.js     mode Niveaux : RC_NIVEAUX, carte des lieux, chemin des niveaux, objectifs, étoiles, caméra qui suit
+ *   empilement.js  mode Empilement : pierres empilées en équilibre sur la berge (RICO.pile, dessinées par rendu.js)
  *   musique.js     RCA : sons du jeu, ambiance de chaque lieu selon l'heure, musique propre au lieu (rcMu, rcMus(on))
  *   tuto.js        tutoriel de Zeni (TJ.ajouter("ricochets", …))
  *   apparence.css  interface posée sur le lac
@@ -15,7 +16,7 @@
  *   RICO.etat        { mode, repli, lancers (cette session), vol (pierre en l'air), dernier {rebonds, distance} }
  *   RICO.ecrans      un écran par mode, RC_ECRANS[id] = { nom, court, ico, pret, lancer, cam {yaw, pitch},
  *                  entrer(), sortir(), panneau() → HTML de la carte du centre (modes pas encore prêts) }.
- *                  Modes : "libre" (prêt), "niveaux", "empilement", "cabane" (« Bientôt »).
+ *                  Modes : "libre", "niveaux", "empilement" (prêts), "cabane" (« Bientôt »).
  *                  lancer peut être une fonction (vrai = une pierre en main, prête à partir).
  *   RC_NIVEAUX     tableau des niveaux, rempli par niveaux.js (voir l'en-tête de ce fichier).
  *   RICO.accroches   fonctions appelées par le jeu, vides par défaut ; les étapes suivantes les remplacent :
@@ -111,8 +112,8 @@ const RC_NIVEAUX = [];
     `<div class="rcCarte"><div class="rcCi">${ico(k, "rcCic")}</div><h2>${titre}</h2><p>${txt}</p><b class="rcBt">Bientôt</b><button class="rcRet" data-a="rcMode" data-v="libre">Revenir aux ricochets</button></div>`;
   const RC_ECRANS = {
     libre: {
-      nom: "Ricochets libres",
-      court: "Libres",
+      nom: "Ricochets",
+      court: "Ricochets",
       ico: "libre",
       pret: 1,
       lancer: 1,
@@ -209,6 +210,8 @@ const RC_NIVEAUX = [];
     OBJ = 0, // shader avec les objets des niveaux
     FADE = 0;
   const JEU = { o: new Float32Array(48), s: new Float32Array(48), n: 0 };
+  // pierres de l'Empilement (remplies par empilement.js, 8 vec4 par pierre, voir FSE dans rendu.js)
+  const PILE = { n: 0, e: new Float32Array(24 * 32) };
   const a_ = (k) => (LIEU.elements || []).includes(k);
 
   // ---------- état ----------
@@ -1175,6 +1178,7 @@ const RC_NIVEAUX = [];
       parts: { buf: PB, n },
       lieu: LIEU,
       jeu: JEU,
+      pile: PILE,
     });
     if (P.s === "vol" || P.s === "glisse") hud(0);
     qualite(dt);
@@ -1439,6 +1443,7 @@ const RC_NIVEAUX = [];
     R && R.detruire && R.detruire();
     R = CV = null;
     PARTS.length = 0;
+    PILE.n = 0;
     etat.vol = !1;
   }
 
@@ -1555,6 +1560,11 @@ const RC_NIVEAUX = [];
     rive: (x) => rive(x),
     rivLoin: (az) => rivLoin(az),
     jeu: JEU,
+    // Empilement : pierres à dessiner, nombre maximal selon la carte graphique, programme prêt (compile à la demande)
+    pile: PILE,
+    pileMax: () => (R && R.pileMax) || 0,
+    pilePrete: () => !!(R && R.ok && R.pilePrete && R.pilePrete()),
+    taille: () => [W, H],
     fairePierre,
     nouvelleMain: () => nouvelleMain(),
     pierre: () => P,
@@ -1601,7 +1611,8 @@ const RC_NIVEAUX = [];
     perf: () => ({
       fps: Math.round(1000 / perf.ms),
       q: QF != null ? QF : Q,
-      px: CV ? [CV.width, CV.height] : null, compil: R && R.tempsCompil,
+      px: CV ? [CV.width, CV.height] : null,
+      compil: R && R.tempsCompil,
     }),
   };
 })();

@@ -99614,7 +99614,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1585 · gs837${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1588 · gs840${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99623,7 +99623,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1585 · gs837 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1588 · gs840 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -140979,7 +140979,11 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
  *
  * RC_SONS().faire(nom) → { sr, ch: [Float32Array, …] } ; noms : vent, feuil, riv, cascade, grond, ressacN, ressacGN
  * (galets), clapotN, clapotGN (galets), splashN, ploufN, blopN, vapeur, sableN, glisseSable, glisseGlace, froissN,
- * swishN (N = variante). Même nom = même son (graine fixe).
+ * swishN, tocN, gravN (N = variante). Même nom = même son (graine fixe).
+ *   empilement  toc = pierre posée sur pierre : quelques modes de la pierre (fréquences non harmoniques, amortis en
+ *            quelques dizaines de ms) et un petit choc sourd, attaque arrondie et filtre doux (pas de clic) ; un second
+ *            contact plus faible, la pierre qui s'assied. grav = galets qui roulent sous une pierre : grains fenêtrés
+ *            (sans arête), graves et serrés au début puis épars, filtrés sous 2,2 kHz (pas de souffle aigu).
  */
 function RC_SONS() {
   const PI2 = Math.PI * 2;
@@ -141084,6 +141088,20 @@ function RC_SONS() {
       d[j] += e * (Math.sin(w * i) * (1 - bruit) + (r() * 2 - 1) * bruit) * (i < att ? i / att : 1);
       e *= q;
     }
+  }
+  // grain : sinus dans une fenêtre de Hann (aucune arête, donc aucun clic)
+  function grain(d, sr, t0, f, dur, a) {
+    const i0 = Math.floor(t0 * sr),
+      len = Math.min(d.length - i0, Math.max(8, Math.floor(dur * sr))),
+      w = (PI2 * f) / sr;
+    for (let i = 0; i < len; i++) d[i0 + i] += a * Math.sin(w * i) * (0.5 - 0.5 * Math.cos((PI2 * i) / len));
+  }
+  // passe-bas doux (deux fois), pour arrondir un son court
+  function adoucirAigus(d, sr, fc) {
+    const f = Svf(sr).regler(fc, 0.6),
+      g = Svf(sr).regler(fc, 0.6);
+    for (let i = 0; i < d.length; i++) d[i] = g.pas(f.pas(d[i]).lp).lp;
+    return d;
   }
   // fin de boucle : les X derniers échantillons se fondent dans le début (bruits filtrés)
   function boucler(d, n, X) {
@@ -141550,6 +141568,64 @@ function RC_SONS() {
       clic(d, sr, 0.003, 420 + r() * 200, 0.01, 0.6, r, 0.3);
       return { sr, ch: adoucir(normaliser([d], 0.8), sr, 20) };
     },
+    // pierre posée sur une autre pierre : « toc » mat et rond
+    toc(v) {
+      const sr = 32000,
+        n = Math.floor(0.3 * sr),
+        r = alea(1701 + v * 53),
+        d = new Float32Array(n),
+        f0 = 480 + v * 95 + r() * 40,
+        att = Math.round(sr * 0.0025);
+      const coup = (t0, a) => {
+        [
+          [1, 1, 0.045],
+          [2.32, 0.55, 0.03],
+          [3.91, 0.3, 0.02],
+          [5.7, 0.14, 0.013],
+        ].forEach(([k, g, tau]) => {
+          const f = f0 * k * (1 + (r() - 0.5) * 0.04),
+            i0 = Math.floor(t0 * sr),
+            w = (PI2 * f) / sr;
+          for (let i = 0; i < Math.min(n - i0, sr * tau * 7); i++)
+            d[i0 + i] +=
+              a *
+              g *
+              Math.sin(w * i) *
+              Math.exp(-i / (sr * tau)) *
+              (i < att ? 0.5 - 0.5 * Math.cos((Math.PI * i) / att) : 1);
+        });
+        // choc sourd (le poids de la pierre)
+        const fb = 150 + r() * 70,
+          i0 = Math.floor(t0 * sr),
+          ab = Math.round(sr * 0.004);
+        for (let i = 0; i < Math.min(n - i0, sr * 0.2); i++)
+          d[i0 + i] +=
+            a *
+            0.9 *
+            Math.sin((PI2 * fb * i) / sr) *
+            Math.exp(-i / (sr * 0.03)) *
+            (i < ab ? 0.5 - 0.5 * Math.cos((Math.PI * i) / ab) : 1);
+      };
+      coup(0.004, 1);
+      coup(0.022 + r() * 0.015, 0.22);
+      adoucirAigus(d, sr, 2500);
+      return { sr, ch: adoucir(normaliser([d], 0.8), sr, 60) };
+    },
+    // galets qui roulent sous une pierre (prise ou posée sur la plage)
+    grav(v) {
+      const sr = 32000,
+        D = 0.34,
+        n = Math.floor(D * sr),
+        r = alea(1801 + v * 59),
+        d = new Float32Array(n);
+      for (let k = 40 + Math.floor(r() * 20); k > 0; k--) {
+        const t = Math.pow(r(), 2.2) * (D - 0.05);
+        grain(d, sr, t, logu(r, 380, 1500), 0.003 + r() * 0.006, (0.25 + r() * 0.75) * Math.exp(-t / 0.12));
+      }
+      grain(d, sr, 0.002, 110 + r() * 40, 0.05, 0.5);
+      adoucirAigus(d, sr, 2200);
+      return { sr, ch: adoucir(normaliser([d], 0.75), sr, 40) };
+    },
     // la pierre fend l'air au lancer
     swish(v) {
       const sr = 32000,
@@ -141590,7 +141666,8 @@ function RC_SONS() {
 // Points d'accroche appelés par jeu.js et niveaux.js :
 //   RCA.evenement(nom, force)        nom = "lancer" | "rebond" | "plouf" | "record" | "mode" | "vague" | "feuille" |
 //                                    "souffle" | "sable" | "glace" | "pose" | "eruption" ; mode Niveaux : "cible" |
-//                                    "nenuphar" | "etoile" | "pierre" ; force 0..1
+//                                    "nenuphar" | "etoile" | "pierre" ; mode Empilement : "prendre" | "poser" |
+//                                    "vacille" | "tombe" | "rendre" (et "plouf", "record") ; force 0..1
 //   RCA.ambiance(lieu, mode, meteo)  lieu = "lac" (Zeni) | clé du lieu de RC_LIEUX ; meteo = { moment, nuage, meteo }
 //   RCA.stabilite(x)                 pendant le vol : 0 = pierre qui vacille, 1 = pierre bien stable
 // L'heure est lue en continu (RICO.ciel().e = hauteur du soleil) : l'ambiance glisse doucement de l'aube à la nuit.
@@ -142341,6 +142418,14 @@ var rcMu = {
         "plouf2",
         "swish0",
         "swish1",
+        // Empilement : pierre sur pierre, galets
+        "toc0",
+        "toc1",
+        "toc2",
+        "toc3",
+        "grav0",
+        "grav1",
+        "grav2",
       ];
     if (p.eau) for (let i = 0; i < 6; i++) l.push("clapot" + g + i);
     if (this.lieu === "lagune") l.push("sable0", "sable1", "sable2", "glisseSable");
@@ -142639,6 +142724,7 @@ var rcMu = {
       );
     if (nom === "pierre")
       return [0, 1, 2, 3, 4, 5, 7].forEach((k, i) => this.note(k, t + i * 0.09, 0.04, L.fx));
+    if (/^(prendre|poser|vacille|tombe|rendre)$/.test(nom)) return this.empile(nom, f, t);
     const { to, v } = this.ici(f);
     const note = (k, dt, g) => this.note(Math.max(0, reb - 1) + (k || 0), t + dt, g * v, to);
     let phase = "";
@@ -142691,6 +142777,31 @@ var rcMu = {
       }
     } else if (nom === "pose") {
       this.osc("sine", 340, 220, t, 0.08, 0.04 * v, to, 0.002);
+    }
+  },
+  // Empilement : sons près de la caméra (la pile est à un mètre), un peu à gauche ou à droite
+  empile(nom, f, t) {
+    const L = this.L,
+      r = () => this.hasard(),
+      to = this.place(L.fx, (r() - 0.5) * 0.3, 0),
+      sol = this.galets() ? 1 : 0.6;
+    let n = 0;
+    try {
+      n = RCEMP.n();
+    } catch (e) {}
+    if (nom === "prendre") {
+      this.jouerSon(this.variante("grav", 3), t, to, 0.16 * sol * (0.5 + 0.5 * f), 0.9 + 0.2 * r());
+    } else if (nom === "poser") {
+      // « toc » de la pierre, et une note qui monte avec la pile
+      this.jouerSon(this.variante("toc", 4), t, to, 0.22 + 0.2 * f, 0.92 + 0.16 * r());
+      this.note(Math.max(0, n - 1), t + 0.03, 0.018 + 0.012 * f, to);
+    } else if (nom === "vacille") {
+      this.jouerSon(this.variante("toc", 4), t, to, 0.06 * f + 0.02, 1.15 + 0.2 * r());
+    } else if (nom === "tombe") {
+      this.jouerSon(this.variante("toc", 4), t, to, 0.12 + 0.18 * f, 0.7 + 0.15 * r());
+      this.jouerSon(this.variante("grav", 3), t + 0.01, to, (0.1 + 0.15 * f) * sol, 0.85 + 0.2 * r());
+    } else if (nom === "rendre") {
+      this.jouerSon(this.variante("grav", 3), t, to, 0.12 * sol, 0.95 + 0.15 * r());
     }
   },
   ambianceLieu(lieu, mode, m) {
@@ -144810,6 +144921,9 @@ window.RCPeinture = RC_PEINTURE();
 // fen (0..1, fenêtre éclairée), eruption (0..1, lac volcanique), parts {buf: Float32Array (x, y, z, taille, alpha ; alpha < 0 = libellule), n},
 // lieu (entrée de RC_LIEUX), jeu {o: Float32Array 48 (x, z, rayon, type), s: Float32Array 48 (état, instant touché,
 // angle, 0), n} : type 1 bouée, 2 cible, 3 nénuphar, 4 rocher ; état 0 normal, 1 prochain, 2 fait.
+// pile {n, e: Float32Array (8 vec4 par pierre)} : pierres de l'Empilement (empilement.js), dessinées par une troisième
+// passe à part (FSE, compilée à la demande par R.pilePrete(), au plus R.pileMax pierres selon la carte graphique) ;
+// le shader des lieux (FS) n'en sait rien.
 (() => {
   "use strict";
 
@@ -147498,6 +147612,215 @@ void main(){
   gl_FragColor = vec4(c, vA * smoothstep(1., .55, r));
 }`;
 
+  // ---------- pierres de l'Empilement : une passe à part, posée sur l'image du lac ----------
+  // Chaque pixel du cadre des pierres (scissor) cherche la pierre la plus proche (sphère englobante, puis marche dans
+  // le champ de distance de sa forme, comme la pierre en main), l'éclaire (soleil, ciel, ombres des autres pierres,
+  // creux aux contacts) ; ailleurs, il assombrit le sol : ombre portée des pierres et ombre de contact sous elles.
+  // Le sol suit la pente de la berge du lieu (mêmes formules que pente() du lac) : la partie enterrée d'une pierre
+  // est cachée. Même retouche finale que le lac (exposition, courbe, saturation, vignette).
+  // uE : 8 vec4 par pierre : [pos, graine], [quaternion local → monde], [demi-axes, opacité], A, B, C (aspect),
+  // [couleur, mouillé], [couleur 2, lueur].
+  const FSE = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uRes;
+uniform vec3 uCam;
+uniform mat3 uCamM;
+uniform float uTan;
+uniform vec3 uSun, uSunC, uZen, uHor, uAmb;
+uniform float uNuit, uAstre, uExpo, uNE;
+uniform vec4 uRv1, uRv2, uRv3, uPente;
+uniform vec4 uRet;
+uniform vec4 uE[NE * 8];
+
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+vec4 h24(vec2 p){
+  vec4 q = fract(p.xyxy * vec4(.1031, .103, .0973, .1099));
+  q += dot(q, q.wzxy + 33.33);
+  return fract((q.xxyz + q.yzzw) * q.zywx);
+}
+float vn3(vec3 p){
+  vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1., 0., 0.)), f.x), mix(h31(i + vec3(0., 1., 0.)), h31(i + vec3(1., 1., 0.)), f.x), f.y),
+             mix(mix(h31(i + vec3(0., 0., 1.)), h31(i + vec3(1., 0., 1.)), f.x), mix(h31(i + vec3(0., 1., 1.)), h31(i + vec3(1., 1., 1.)), f.x), f.y), f.z);
+}
+float rive(float x){ float c = (x - uRv3.y) / uRv3.z; return uRv1.x + uRv1.y * sin(x * uRv1.z + uRv1.w) + uRv2.x * sin(x * uRv2.y + uRv2.z) + uRv2.w * x * x + uRv3.x * exp(-c * c); }
+float sol(vec2 q){ float s = rive(q.x) - q.y; return s > 0. ? min(s, uPente.y) * uPente.x : s * uPente.z - s * s * uPente.w; }
+vec3 qrot(vec4 q, vec3 v){ return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+
+// forme d'une pierre (même calcul que pContour / pSdf du lac, avec les données de la pierre)
+float eCont(vec2 p, vec4 A, float g){
+  if (A.x < .01) return 1.;
+  float N = max(A.y, 3.), sec = 6.2832 / N, th = atan(p.y, p.x) + 3.1416 + g;
+  float k = floor(th / sec), f = th - k * sec - sec * .5;
+  float rp = cos(sec * .5) / cos(f) * (.84 + .26 * h21(vec2(mod(k, N), g)));
+  return mix(1., min(rp, 1.15), A.x);
+}
+float eSdf(vec3 q, vec3 r, vec4 A, vec4 B, float g){
+  vec2 pn = q.xz / r.xz;
+  float rr = length(pn), c = eCont(pn, A, g), rn = min(rr / c, 1.);
+  float dxz = (rr - c) * min(r.x, r.z);
+  float ty = r.y * mix(sqrt(max(0., 1. - rn * rn)), 1. - .5 * smoothstep(.6, 1., rn), A.z);
+  float d = max(dxz, abs(q.y) - ty);
+  if (A.w > 0.) d -= A.w * r.y * .5 * (vn3(q / r.x * 2.3 + g) - .5);
+  if (B.x > 0.) for (int i = 0; i < 5; i++) {
+    vec3 nn = normalize(h24(vec2(float(i), g)).xyz - .5);
+    d = max(d, (dot(q / r, nn) - .72) * r.y * 1.3 * B.x + d * (1. - B.x));
+  }
+  return d;
+}
+// rayon (local) contre une pierre : distance, normale locale
+float eMarche(vec3 o, vec3 dd, vec3 r, vec4 A, vec4 B, float g, out vec3 nl){
+  nl = vec3(0., 1., 0.);
+  vec3 R1 = r * 1.18, oo = o / R1, d1 = dd / R1;
+  float a = dot(d1, d1), b = dot(oo, d1), c = dot(oo, oo) - 1., h = b * b - a * c;
+  if (h < 0.) return -1.;
+  float sq = sqrt(h), t = max((-b - sq) / a, 0.), t1 = (-b + sq) / a;
+  if (t1 < 0.) return -1.;
+  float ep = r.y * .02;
+  for (int i = 0; i < 40; i++) {
+    vec3 p = o + dd * t;
+    float ds = eSdf(p, r, A, B, g);
+    if (ds < ep) {
+      vec2 e = vec2(r.y * .08, 0.);
+      nl = normalize(vec3(eSdf(p + e.xyy, r, A, B, g) - eSdf(p - e.xyy, r, A, B, g), eSdf(p + e.yxy, r, A, B, g) - eSdf(p - e.yxy, r, A, B, g), eSdf(p + e.yyx, r, A, B, g) - eSdf(p - e.yyx, r, A, B, g)));
+      return t;
+    }
+    t += max(ds * .85, ep * .5);
+    if (t > t1) break;
+  }
+  return -1.;
+}
+// ombre douce d'une pierre sur un rayon p → L (1 = au soleil), d'après son ellipsoïde
+float eOmb(vec3 p, vec3 L, vec4 e0, vec4 e1, vec4 e2){
+  vec4 qi = vec4(-e1.xyz, e1.w);
+  vec3 r = e2.xyz * vec3(.95, .9, .95), o = qrot(qi, p - e0.xyz) / r, d = qrot(qi, L) / r;
+  float t = -dot(o, d) / dot(d, d);
+  if (t < 0.) return 1.;
+  return mix(1., smoothstep(.55, 1.1, length(o + d * t)), e2.w);
+}
+vec3 ciel(vec3 d){
+  float e = max(d.y, 0.);
+  vec3 c = mix(uHor, uZen, pow(smoothstep(0., .42, e), .55));
+  float s = max(dot(d, uSun), 0.);
+  c += uSunC * (pow(s, 5.) * .16 + pow(s, 48.) * .3) * (.35 + .65 * (1. - uNuit)) * step(-.15, uSun.y);
+  return c;
+}
+vec3 eCoul(vec3 q, vec3 n, vec3 rd, vec4 e1, vec4 A, vec4 B, vec4 C, vec4 K, vec4 K2, float g, float ombre, float ao){
+  vec3 s = q * 2.2 + g;
+  float g1 = vn3(s * 1.6), g2 = vn3(s * 6.5 + 3.1), g3 = vn3(s * 15. + 7.7);
+  vec3 alb = K.rgb * (.72 + .5 * g1);
+  alb = mix(alb, alb * .55, smoothstep(.6, .76, g2) * .6);
+  alb = mix(alb, vec3(.92, .88, .78), smoothstep(.74, .86, g3) * .55 * (1. - B.y) * (1. - B.z) * (1. - C.x));
+  alb = mix(alb, alb * .6, smoothstep(.62, .7, g3) * (1. - smoothstep(.7, .78, g3)) * .5);
+  if (B.y > 0.) {
+    float gr = vn3(q * 26. + g), gb = vn3(q * 21. + 13.), gp = vn3(q * 15. + 7.);
+    alb = mix(alb, vec3(.06, .06, .07), smoothstep(.7, .76, gr) * B.y);
+    alb = mix(alb, vec3(.88, .86, .82), smoothstep(.72, .78, gb) * B.y);
+    alb = mix(alb, K2.rgb, smoothstep(.5, .58, gp) * B.y * .8);
+  }
+  if (B.z > 0.) {
+    float x = A.z > .6 ? q.y * 30. : dot(q, vec3(.8, .35, .5)) * 11.;
+    alb = mix(alb, K2.rgb, smoothstep(.2, .9, sin(x + (vn3(s * 2.) - .5) * 5.)) * B.z * .6);
+  }
+  float pore = B.w > 0. ? smoothstep(.7, .78, vn3(q * 24. + g)) * B.w : 0.;
+  alb *= 1. - .65 * pore;
+  float mo = C.y > 0. ? smoothstep(.0, .5, q.y) * smoothstep(.5, .64, vn3(s * 2.6 + 5.)) * C.y : 0.;
+  alb = mix(alb, mix(vec3(.17, .3, .08), vec3(.32, .44, .14), vn3(s * 9.)), mo);
+  alb *= mix(1., .58, K.w);
+  float br = max(C.x, K.w);
+  vec3 bump = vec3(vn3(s * 7.) - .5, 0., vn3(s * 7. + 9.) - .5);
+  n = normalize(n + qrot(e1, bump) * .18 * (1. - C.x * .8) * (1. + mo + pore));
+  float l = max(dot(n, uSun), 0.) * ombre;
+  vec3 diff = uSunC * l * 1.05 + uAmb * (.55 + .45 * n.y) * ao;
+  vec3 r = reflect(rd, n);
+  float sp = pow(max(dot(r, uSun), 0.), mix(10., 110., br)) * mix(.06, 1.6, br) * (1. - mo) * ombre;
+  float fr = pow(1. - max(dot(-rd, n), 0.), 4.) * mix(.04, .45, br) * (1. - mo) * ao;
+  vec3 c = alb * diff + uSunC * sp + ciel(r) * fr;
+  c += K2.rgb * C.z * (uSunC * .35 * pow(max(dot(rd, uSun), 0.), 3.) + uAmb * .25);
+  c += C.w * .16 * (.5 + .5 * cos(6.2832 * (dot(n, -rd) * 1.6 + vec3(.55, .7, .9)))) * smoothstep(.55, .75, g2) * (uAmb + uSunC * .6);
+  // lueur douce (pierre que l'on vient de poser)
+  c += vec3(1., .93, .78) * K2.w * (.25 + .35 * pow(1. - max(dot(-rd, n), 0.), 2.)) * (uAmb + uSunC * .3);
+  return c;
+}
+vec3 retouche(vec3 col){
+  col *= uExpo;
+  col = col * (2.51 * col + .03) / (col * (2.43 * col + .59) + .14);
+  col = mix(vec3(dot(col, vec3(.299, .587, .114))), col, 1.18);
+  vec2 vg = gl_FragCoord.xy / uRes - .5;
+  col *= 1. - dot(vg, vg) * .35;
+  if (uRet.x > .5) col = col / (1. - dot(vg, vg) * .35) * (1. - dot(vg, vg) * .14) * uRet.yzw;
+  return clamp(col, 0., 1.);
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - .5 * uRes) / (.5 * uRes.y);
+  vec3 ro = uCam, rd = normalize(uCamM * vec3(uv * uTan, 1.));
+  vec3 L = normalize(uSun);
+  float best = 1e9, bi = -1.;
+  vec4 b0, b1, b2, bA, bB, bC, bK, bK2;
+  vec3 bq, bn;
+  for (int i = 0; i < NE; i++) {
+    if (float(i) >= uNE) break;
+    vec4 e0 = uE[i * 8], e2 = uE[i * 8 + 2];
+    if (e2.w < .01) continue;
+    vec3 oc = ro - e0.xyz;
+    float R = max(e2.x, max(e2.y, e2.z)) * 1.25, b = dot(oc, rd), h = b * b - dot(oc, oc) + R * R;
+    if (h < 0. || -b - sqrt(h) > best) continue;
+    vec4 e1 = uE[i * 8 + 1], qi = vec4(-e1.xyz, e1.w);
+    vec4 A = uE[i * 8 + 3], B = uE[i * 8 + 4];
+    vec3 o = qrot(qi, oc), d = qrot(qi, rd), nl;
+    float t = eMarche(o, d, e2.xyz, A, B, e0.w, nl);
+    if (t < 0. || t >= best) continue;
+    vec3 wp = ro + rd * t;
+    // la partie sous le sol est cachée par la berge
+    if (wp.y < sol(wp.xz) - .004) continue;
+    best = t; bi = float(i);
+    b0 = e0; b1 = e1; b2 = e2; bA = A; bB = B; bC = uE[i * 8 + 5]; bK = uE[i * 8 + 6]; bK2 = uE[i * 8 + 7];
+    bq = (o + d * t) / e2.xyz; bn = normalize(qrot(e1, nl));
+  }
+  if (bi >= 0.) {
+    vec3 p = ro + rd * best;
+    // ombres des autres pierres, creux aux contacts (pierres et sol)
+    float om = 1., ao = .55 + .45 * smoothstep(.0, .035, p.y - sol(p.xz));
+    for (int i = 0; i < NE; i++) {
+      if (float(i) >= uNE) break;
+      if (float(i) == bi) continue;
+      vec4 e0 = uE[i * 8], e1 = uE[i * 8 + 1], e2 = uE[i * 8 + 2];
+      if (e2.w < .01) continue;
+      if (uSun.y > .03) om = min(om, eOmb(p + bn * .004, L, e0, e1, e2));
+      vec3 lo = qrot(vec4(-e1.xyz, e1.w), p - e0.xyz) / e2.xyz;
+      float dm = (length(lo) - 1.) * min(e2.x, min(e2.y, e2.z));
+      ao *= mix(1., .5 + .5 * smoothstep(.0, .022, dm), e2.w);
+    }
+    om = mix(1., om, smoothstep(.03, .12, uSun.y));
+    vec3 c = eCoul(bq, bn, rd, b1, bA, bB, bC, bK, bK2, b0.w, om, ao);
+    gl_FragColor = vec4(retouche(c) * b2.w, b2.w);
+    return;
+  }
+  // pas de pierre : le sol, assombri par leurs ombres
+  if (rd.y > -.01) discard;
+  float t = (ro.y - sol(ro.xz)) / -rd.y;
+  for (int k = 0; k < 3; k++) { vec3 g = ro + rd * t; t = (ro.y - sol(g.xz)) / -rd.y; }
+  vec3 g = ro + rd * t;
+  float om = 1., ao = 1.;
+  for (int i = 0; i < NE; i++) {
+    if (float(i) >= uNE) break;
+    vec4 e0 = uE[i * 8], e1 = uE[i * 8 + 1], e2 = uE[i * 8 + 2];
+    if (e2.w < .01) continue;
+    if (uSun.y > .03) om = min(om, eOmb(g, L, e0, e1, e2));
+    vec3 lo = qrot(vec4(-e1.xyz, e1.w), g - e0.xyz) / (e2.xyz * vec3(1.3, 1.6, 1.3));
+    float bas = smoothstep(.06, .0, e0.y - e2.y - sol(e0.xz));
+    ao *= mix(1., mix(.45, 1., smoothstep(.7, 1.25, length(lo))), bas * e2.w);
+  }
+  float a = (1. - om) * .44 * smoothstep(.03, .12, uSun.y) + (1. - ao) * .7;
+  if (a < .004) discard;
+  gl_FragColor = vec4(0., 0., 0., clamp(a, 0., .8));
+}`;
+
   // ---------- textures de bruit, périodiques (répétées sans couture) ----------
   function aleas(g) {
     let s = g >>> 0 || 1;
@@ -147542,7 +147865,7 @@ void main(){
     }
     let mn = 1e9,
       mx = -1e9;
-    for (let i = 0; i < o.length; i++) (mn = Math.min(mn, o[i])), (mx = Math.max(mx, o[i]));
+    for (let i = 0; i < o.length; i++) ((mn = Math.min(mn, o[i])), (mx = Math.max(mx, o[i])));
     for (let i = 0; i < o.length; i++) o[i] = (o[i] - mn) / (mx - mn || 1);
     return o;
   }
@@ -147592,10 +147915,24 @@ void main(){
     return a + (b - a) * fy;
   }
   // #define du lieu : ne garder dans le shader que ce que le lieu utilise
-  const PLAGES = { gravier: "GRAVIER", herbe: "HERBE", rochers: "ROCHERS", sable: "SABLE", "sable-noir": "SABLE", neige: "NEIGE" };
+  const PLAGES = {
+    gravier: "GRAVIER",
+    herbe: "HERBE",
+    rochers: "ROCHERS",
+    sable: "SABLE",
+    "sable-noir": "SABLE",
+    neige: "NEIGE",
+  };
   // objets des niveaux propres à certains lieux (types du shader : 5 vaguelettes, 6 courant, 7 grande feuille)
   // (8 fumerolle, 9 îlot de sable, 10 plaque de glace)
-  const OBJ_DEF = { vague: "JEU_VAGUES", courant: "JEU_COURANT", feuille: "JEU_FEUILLES", fumerolle: "JEU_FUMEROLLES", ilot: "JEU_ILOTS", glace: "JEU_GLACE" };
+  const OBJ_DEF = {
+    vague: "JEU_VAGUES",
+    courant: "JEU_COURANT",
+    feuille: "JEU_FEUILLES",
+    fumerolle: "JEU_FUMEROLLES",
+    ilot: "JEU_ILOTS",
+    glace: "JEU_GLACE",
+  };
   function defines(L, obj, peint) {
     const el = L.elements || [],
       d = ["#define DECOR_" + L.decor.toUpperCase(), "#define PLAGE_" + (PLAGES[L.plage] || "GRAVIER")];
@@ -147617,8 +147954,16 @@ void main(){
   }
 
   function creer(cv) {
-    const opt = { antialias: !1, alpha: !1, depth: !1, stencil: !1, premultipliedAlpha: !1, powerPreference: "high-performance" };
-    const gl = cv.getContext("webgl2", opt) || cv.getContext("webgl", opt) || cv.getContext("experimental-webgl", opt);
+    const opt = {
+      antialias: !1,
+      alpha: !1,
+      depth: !1,
+      stencil: !1,
+      premultipliedAlpha: !1,
+      powerPreference: "high-performance",
+    };
+    const gl =
+      cv.getContext("webgl2", opt) || cv.getContext("webgl", opt) || cv.getContext("experimental-webgl", opt);
     const R = { ok: !1, gl };
     if (!gl) return R;
     const sh = (t, s) => {
@@ -147639,7 +147984,10 @@ void main(){
       let s = src
         .replace(/\battribute\b/g, "in")
         .replace(/\bvarying\b/g, frag ? "in" : "out")
-        .replace(/for \(int i = 0; i < 12; i\+\+\) \{\s*if \(float\(i\) >= uNJo\) break;/g, "for (int i = 0; i < int(uNJo); i++) {");
+        .replace(
+          /for \(int i = 0; i < 12; i\+\+\) \{\s*if \(float\(i\) >= uNJo\) break;/g,
+          "for (int i = 0; i < int(uNJo); i++) {",
+        );
       // texture2D(uBruit, …) → textureLod(uBruit, …, 0.) (parenthèses équilibrées), les autres → texture(…)
       let o = "",
         i = 0;
@@ -147649,7 +147997,7 @@ void main(){
         o += s.slice(i, j);
         let k = j + 10,
           n = 1;
-        while (n && k < s.length) (s[k] === "(" ? n++ : s[k] === ")" ? n-- : 0), k++;
+        while (n && k < s.length) (s[k] === "(" ? n++ : s[k] === ")" ? n-- : 0, k++);
         const arg = s.slice(j + 10, k - 1);
         o += /^\s*uBruit\s*,/.test(arg) ? "textureLod(" + arg + ", 0.)" : "texture(" + arg + ")";
         i = k;
@@ -147666,7 +148014,7 @@ void main(){
     };
     R.tempsCompil = {};
     const lancerProg = (v, f) => {
-      if (ES3) (v = es3(v, 0)), (f = es3(f, 1));
+      if (ES3) ((v = es3(v, 0)), (f = es3(f, 1)));
       const p = gl.createProgram(),
         a = gl.createShader(gl.VERTEX_SHADER),
         b = gl.createShader(gl.FRAGMENT_SHADER);
@@ -147685,8 +148033,10 @@ void main(){
       const lie = gl.getProgramParameter(p, gl.LINK_STATUS);
       R.tempsCompil[Object.keys(R.tempsCompil).length] = Math.round(performance.now() - t0);
       if (!lie) {
-        if (!gl.getShaderParameter(q.b, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q.b) || "shader");
-        if (!gl.getShaderParameter(q.a, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q.a) || "shader");
+        if (!gl.getShaderParameter(q.b, gl.COMPILE_STATUS))
+          throw new Error(gl.getShaderInfoLog(q.b) || "shader");
+        if (!gl.getShaderParameter(q.a, gl.COMPILE_STATUS))
+          throw new Error(gl.getShaderInfoLog(q.a) || "shader");
         throw new Error(gl.getProgramInfoLog(p) || "link");
       }
       const u = {},
@@ -147699,7 +148049,9 @@ void main(){
       return { p, u };
     };
     const prog = (v, f) => finirProg(lancerProg(v, f));
-    let P, Q, LIEU = null,
+    let P,
+      Q,
+      LIEU = null,
       Q0 = null, // gouttes (tous les lieux)
       QN = null; // gouttes + flocons (météo « neige »)
     const PROGS = {};
@@ -147713,7 +148065,8 @@ void main(){
         TX[i] = TX[i] || gl.createTexture();
         gl.activeTexture(gl.TEXTURE2 + i);
         gl.bindTexture(gl.TEXTURE_2D, TX[i]);
-        if (c.data) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, c.w, c.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, c.data); // déjà prémultipliés
+        if (c.data)
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, c.w, c.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, c.data); // déjà prémultipliés
         else {
           gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !0);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c.cv);
@@ -147739,8 +148092,8 @@ void main(){
       let i = 0;
       return new Promise((res) => {
         const pas = () => {
-          if (i < pe.couches.length) chargerCouche(pe.couches[i], i), i++, requestAnimationFrame(pas);
-          else (PEINT = pe), res();
+          if (i < pe.couches.length) (chargerCouche(pe.couches[i], i), i++, requestAnimationFrame(pas));
+          else ((PEINT = pe), res());
         };
         requestAnimationFrame(pas);
       });
@@ -147758,7 +148111,7 @@ void main(){
         const src =
           '"use strict";const RCP=(' +
           RC_PEINTURE.toString() +
-          ")();onmessage=(e)=>{const{id,L,graine}=e.data;try{const r=RCP.peindre(L,graine),T=[],couches=r.couches.map((c)=>{const w=c.cv.width,h=c.cv.height,d=c.cv.getContext(\"2d\").getImageData(0,0,w,h).data;for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;d[i]=Math.round(d[i]*a);d[i+1]=Math.round(d[i+1]*a);d[i+2]=Math.round(d[i+2]*a);}T.push(d.buffer);return{w,h,data:d,D:c.D,hmin:c.hmin,hmax:c.hmax,sommet:c.sommet};});postMessage({id,A:r.A,couches},T);}catch(x){postMessage({id,err:String(x&&x.message||x)});}};";
+          ')();onmessage=(e)=>{const{id,L,graine}=e.data;try{const r=RCP.peindre(L,graine),T=[],couches=r.couches.map((c)=>{const w=c.cv.width,h=c.cv.height,d=c.cv.getContext("2d").getImageData(0,0,w,h).data;for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;d[i]=Math.round(d[i]*a);d[i+1]=Math.round(d[i+1]*a);d[i+2]=Math.round(d[i+2]*a);}T.push(d.buffer);return{w,h,data:d,D:c.D,hmin:c.hmin,hmax:c.hmax,sommet:c.sommet};});postMessage({id,A:r.A,couches},T);}catch(x){postMessage({id,err:String(x&&x.message||x)});}};';
         const u = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
         WK = new Worker(u);
         WK.onmessage = (e) => {
@@ -147767,7 +148120,7 @@ void main(){
           f && f(e.data.err ? null : e.data);
         };
         WK.onerror = () => {
-          for (const k in wkAttente) wkAttente[k](null), delete wkAttente[k];
+          for (const k in wkAttente) (wkAttente[k](null), delete wkAttente[k]);
           WK = !1;
         };
       } catch (e) {
@@ -147791,7 +148144,11 @@ void main(){
           }
           res(!!r);
         };
-        w.postMessage({ id, L: JSON.parse(JSON.stringify(L)), graine: graine == null ? L.id * 1000 : graine });
+        w.postMessage({
+          id,
+          L: JSON.parse(JSON.stringify(L)),
+          graine: graine == null ? L.id * 1000 : graine,
+        });
       });
     }
     const ENCOURS = {};
@@ -147873,7 +148230,13 @@ void main(){
     };
     try {
       Q = Q0 = prog(VSP, FSP);
-      if (!R.lieu(window.RC_LIEUX ? RC_LIEUX[0] : { id: 1, decor: "zeni", plage: "gravier", elements: ["ponton"] }, !1)) throw new Error(R.erreur);
+      if (
+        !R.lieu(
+          window.RC_LIEUX ? RC_LIEUX[0] : { id: 1, decor: "zeni", plage: "gravier", elements: ["ponton"] },
+          !1,
+        )
+      )
+        throw new Error(R.erreur);
     } catch (e) {
       R.erreur = String(e && e.message);
       return R;
@@ -147899,7 +148262,7 @@ void main(){
     R.taille = (w, h) => {
       w = Math.max(1, Math.round(w));
       h = Math.max(1, Math.round(h));
-      if (cv.width !== w || cv.height !== h) (cv.width = w), (cv.height = h);
+      if (cv.width !== w || cv.height !== h) ((cv.width = w), (cv.height = h));
     };
     const v3 = (l, a) => l && gl.uniform3f(l, a[0], a[1], a[2]);
     const mul = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
@@ -147931,14 +148294,45 @@ void main(){
         f = L.rive.forme,
         lu = L.lumiere || {};
       // lu.az : le soleil (et la lune) tournent autour du lac ; lu.teinte : lumière teintée (dorée en automne), pas la nuit
-      const so = lu.az ? [C.sun[0] * Math.cos(lu.az) + C.sun[2] * Math.sin(lu.az), C.sun[1], C.sun[2] * Math.cos(lu.az) - C.sun[0] * Math.sin(lu.az)] : C.sun,
+      const so = lu.az
+          ? [
+              C.sun[0] * Math.cos(lu.az) + C.sun[2] * Math.sin(lu.az),
+              C.sun[1],
+              C.sun[2] * Math.cos(lu.az) - C.sun[0] * Math.sin(lu.az),
+            ]
+          : C.sun,
         te = lu.teinte ? lu.teinte.map((x) => 1 + (x - 1) * (1 - C.nuit)) : null;
+      const lum = {
+        so,
+        sunC: te ? mul(C.sunC, te) : C.sunC,
+        zen: lu.ciel ? mul(C.zen, lu.ciel) : C.zen,
+        hor: te
+          ? mul(
+              C.hor,
+              te.map((x) => 1 + (x - 1) * 0.6),
+            )
+          : C.hor,
+        amb: te
+          ? mul(
+              C.amb,
+              te.map((x) => 1 + (x - 1) * 0.4),
+            )
+          : C.amb,
+      };
       v3(u.uSun, so);
-      v3(u.uSunC, te ? mul(C.sunC, te) : C.sunC);
-      v3(u.uZen, lu.ciel ? mul(C.zen, lu.ciel) : C.zen);
-      v3(u.uHor, te ? mul(C.hor, te.map((x) => 1 + (x - 1) * 0.6)) : C.hor);
-      v3(u.uFog, te ? mul(C.fog, te.map((x) => 1 + (x - 1) * 0.5)) : C.fog);
-      v3(u.uAmb, te ? mul(C.amb, te.map((x) => 1 + (x - 1) * 0.4)) : C.amb);
+      v3(u.uSunC, lum.sunC);
+      v3(u.uZen, lum.zen);
+      v3(u.uHor, lum.hor);
+      v3(
+        u.uFog,
+        te
+          ? mul(
+              C.fog,
+              te.map((x) => 1 + (x - 1) * 0.5),
+            )
+          : C.fog,
+      );
+      v3(u.uAmb, lum.amb);
       if (u.uFal && L.falaise) {
         const F = L.falaise;
         gl.uniform4f(u.uFal, F[0], F[1], F[2], F[3]);
@@ -147954,7 +148348,8 @@ void main(){
       gl.uniform4f(u.uPente, L.pente[0], L.pente[1], L.pente[2], L.pente[3]);
       gl.uniform1f(u.uPlageH, L.pente[4]);
       gl.uniform1f(u.uProfMax, L.eau.prof);
-      u.uBrume && gl.uniform1f(u.uBrume, (lu.brume || 0) * (1 + 0.5 * (C.lieu === "aube" || C.lieu === "crepuscule")));
+      u.uBrume &&
+        gl.uniform1f(u.uBrume, (lu.brume || 0) * (1 + 0.5 * (C.lieu === "aube" || C.lieu === "crepuscule")));
       if (u.uJo && E.jeu) {
         gl.uniform4fv(u.uJo, E.jeu.o);
         gl.uniform4fv(u.uJs, E.jeu.s);
@@ -147986,7 +148381,12 @@ void main(){
       gl.uniformMatrix3fv(u.uPRi, !1, S.roti);
       gl.uniform1f(u.uPMouil, S.mouil);
       gl.uniform1f(u.uPGraine, S.graine);
-      const A = S.asp || [[0, 0, 0.15, 0.05], [0, 0.1, 0, 0], [0.1, 0, 0, 0], [0.62, 0.6, 0.56]];
+      const A = S.asp || [
+        [0, 0, 0.15, 0.05],
+        [0, 0.1, 0, 0],
+        [0.1, 0, 0, 0],
+        [0.62, 0.6, 0.56],
+      ];
       u.uPA && gl.uniform4f(u.uPA, A[0][0], A[0][1], A[0][2], A[0][3]);
       u.uPB && gl.uniform4f(u.uPB, A[1][0], A[1][1], A[1][2], A[1][3]);
       u.uPC && gl.uniform4f(u.uPC, A[2][0], A[2][1], A[2][2], A[2][3]);
@@ -147997,6 +148397,8 @@ void main(){
       gl.uniform1f(u.uFen, E.fen);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.disableVertexAttribArray(la);
+      // pierres de l'Empilement
+      E.pile && E.pile.n && dessinerPile(E, L, lum, W, H);
       // gouttes
       const n = E.parts && E.parts.n;
       if (n) {
@@ -148025,6 +148427,130 @@ void main(){
         gl.disableVertexAttribArray(b);
       }
     };
+    // ---------- pierres de l'Empilement (programme à part, compilé à la demande, sans figer la page) ----------
+    // NE = pierres dessinées en même temps, selon la place pour les uniformes de la carte graphique (8 vec4 par pierre)
+    const NE = Math.max(
+      4,
+      Math.min(24, Math.floor(((gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS) || 64) - 32) / 8)),
+    );
+    const RET = { automne: [1.03, 1, 0.95] };
+    FS.replace(
+      /#ifdef DECOR_(\w+)\nconst vec2 OMBRE_RIVE[^\n]*\nconst vec3 RETOUCHE = vec3\(([^)]*)\);/g,
+      (m, k, v) => {
+        RET[k.toLowerCase()] = v.split(",").map(Number);
+      },
+    );
+    let PE = null, // programme prêt { p, u }
+      PEl = null; // compilation lancée
+    // lance la compilation (vrai quand le programme est prêt)
+    R.pilePrete = () => {
+      if (PE) return !0;
+      try {
+        if (!PEl) {
+          let f = "#define NE " + NE + "\n" + FSE;
+          if (ES3)
+            f = f.replace(
+              /for \(int i = 0; i < NE; i\+\+\) \{\s*if \(float\(i\) >= uNE\) break;/g,
+              "for (int i = 0; i < int(uNE); i++) {",
+            );
+          PEl = lancerProg(VS, f);
+        }
+        if (!PEl.pret()) return !1;
+        PE = finirProg(PEl);
+      } catch (e) {
+        R.erreurPile = String(e && e.message);
+        PE = null;
+        PEl = { pret: () => !1 };
+        return !1;
+      }
+      return !0;
+    };
+    R.pileMax = NE;
+    // cadre (pixels du canvas, origine en bas) qui contient les pierres et leurs ombres
+    function cadrePile(E, so, W, H) {
+      const m = E.cam.m,
+        c = E.cam.pos,
+        tn = E.cam.tan,
+        b = [1e9, 1e9, -1e9, -1e9];
+      const pt = (p, r) => {
+        const d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]],
+          x = d[0] * m[0] + d[1] * m[1] + d[2] * m[2],
+          y = d[0] * m[3] + d[1] * m[4] + d[2] * m[5],
+          z = d[0] * m[6] + d[1] * m[7] + d[2] * m[8];
+        if (z < r + 0.05) return b.splice(0, 4, 0, 0, W, H);
+        const k = H / 2 / (z * tn),
+          X = W / 2 + x * k,
+          Y = H / 2 + y * k,
+          R = r * k * 1.15 + 2;
+        b[0] = Math.min(b[0], X - R);
+        b[1] = Math.min(b[1], Y - R);
+        b[2] = Math.max(b[2], X + R);
+        b[3] = Math.max(b[3], Y + R);
+      };
+      const e = E.pile.e,
+        L = Math.hypot(so[0], so[1], so[2]) || 1,
+        sy = so[1] / L;
+      for (let i = 0; i < E.pile.n; i++) {
+        const o = i * 32,
+          p = [e[o], e[o + 1], e[o + 2]],
+          r = Math.max(e[o + 8], e[o + 9], e[o + 10]) * 1.3;
+        if (e[o + 11] < 0.01) continue;
+        pt(p, r);
+        // ombre de contact et ombre portée sur le sol (longueur bornée)
+        pt([p[0], p[1] - r, p[2]], r * 1.4);
+        if (sy > 0.03) {
+          const k = Math.min(2.5, Math.max(0, p[1] + 0.3) / sy) / L;
+          pt([p[0] - so[0] * k, p[1] - so[1] * k, p[2] - so[2] * k], r * 1.6);
+        }
+      }
+      const x0 = Math.max(0, Math.floor(b[0])),
+        y0 = Math.max(0, Math.floor(b[1])),
+        x1 = Math.min(W, Math.ceil(b[2])),
+        y1 = Math.min(H, Math.ceil(b[3]));
+      return x1 > x0 && y1 > y0 ? [x0, y0, x1 - x0, y1 - y0] : null;
+    }
+    function dessinerPile(E, L, lum, W, H) {
+      if (!R.pilePrete()) return;
+      const cd = cadrePile(E, lum.so, W, H);
+      if (!cd) return;
+      const u = PE.u,
+        C = E.ciel,
+        f = L.rive.forme,
+        rt = L.peint ? RET[L.decor] || [1, 1, 1] : null;
+      gl.useProgram(PE.p);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(cd[0], cd[1], cd[2], cd[3]);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      const la = gl.getAttribLocation(PE.p, "p");
+      gl.enableVertexAttribArray(la);
+      gl.vertexAttribPointer(la, 2, gl.FLOAT, !1, 0, 0);
+      gl.uniform2f(u.uRes, W, H);
+      v3(u.uCam, E.cam.pos);
+      gl.uniformMatrix3fv(u.uCamM, !1, E.cam.m);
+      gl.uniform1f(u.uTan, E.cam.tan);
+      v3(u.uSun, lum.so);
+      v3(u.uSunC, lum.sunC);
+      v3(u.uZen, lum.zen);
+      v3(u.uHor, lum.hor);
+      v3(u.uAmb, lum.amb);
+      gl.uniform1f(u.uNuit, C.nuit);
+      gl.uniform1f(u.uAstre, C.astre);
+      gl.uniform1f(u.uExpo, C.expo);
+      gl.uniform4f(u.uRv1, f[0], f[1], f[2], f[3]);
+      gl.uniform4f(u.uRv2, f[4], f[5], f[6], f[7]);
+      gl.uniform4f(u.uRv3, f[8], f[9], f[10], 0);
+      gl.uniform4f(u.uPente, L.pente[0], L.pente[1], L.pente[2], L.pente[3]);
+      gl.uniform4f(u.uRet, rt ? 1 : 0, rt ? rt[0] : 1, rt ? rt[1] : 1, rt ? rt[2] : 1);
+      const n = Math.min(NE, E.pile.n);
+      gl.uniform1f(u.uNE, n);
+      gl.uniform4fv(u.uE, E.pile.e.subarray(0, NE * 32));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disableVertexAttribArray(la);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.disable(gl.BLEND);
+    }
     R.detruire = () => {
       try {
         const x = gl.getExtension("WEBGL_lose_context");
@@ -148044,6 +148570,7 @@ void main(){
  *   rendu.js       moteur WebGL (RCRendu) : eau, ciel, décor, pierre, gouttes ; aucune librairie ; un shader par lieu
  *   jeu.js         ce fichier : état partagé, lobby, modes, physique, sauvegarde, accroches, changement de lieu
  *   niveaux.js     mode Niveaux : RC_NIVEAUX, carte des lieux, chemin des niveaux, objectifs, étoiles, caméra qui suit
+ *   empilement.js  mode Empilement : pierres empilées en équilibre sur la berge (RICO.pile, dessinées par rendu.js)
  *   musique.js     RCA : sons du jeu, ambiance de chaque lieu selon l'heure, musique propre au lieu (rcMu, rcMus(on))
  *   tuto.js        tutoriel de Zeni (TJ.ajouter("ricochets", …))
  *   apparence.css  interface posée sur le lac
@@ -148054,7 +148581,7 @@ void main(){
  *   RICO.etat        { mode, repli, lancers (cette session), vol (pierre en l'air), dernier {rebonds, distance} }
  *   RICO.ecrans      un écran par mode, RC_ECRANS[id] = { nom, court, ico, pret, lancer, cam {yaw, pitch},
  *                  entrer(), sortir(), panneau() → HTML de la carte du centre (modes pas encore prêts) }.
- *                  Modes : "libre" (prêt), "niveaux", "empilement", "cabane" (« Bientôt »).
+ *                  Modes : "libre", "niveaux", "empilement" (prêts), "cabane" (« Bientôt »).
  *                  lancer peut être une fonction (vrai = une pierre en main, prête à partir).
  *   RC_NIVEAUX     tableau des niveaux, rempli par niveaux.js (voir l'en-tête de ce fichier).
  *   RICO.accroches   fonctions appelées par le jeu, vides par défaut ; les étapes suivantes les remplacent :
@@ -148150,8 +148677,8 @@ const RC_NIVEAUX = [];
     `<div class="rcCarte"><div class="rcCi">${ico(k, "rcCic")}</div><h2>${titre}</h2><p>${txt}</p><b class="rcBt">Bientôt</b><button class="rcRet" data-a="rcMode" data-v="libre">Revenir aux ricochets</button></div>`;
   const RC_ECRANS = {
     libre: {
-      nom: "Ricochets libres",
-      court: "Libres",
+      nom: "Ricochets",
+      court: "Ricochets",
       ico: "libre",
       pret: 1,
       lancer: 1,
@@ -148248,6 +148775,8 @@ const RC_NIVEAUX = [];
     OBJ = 0, // shader avec les objets des niveaux
     FADE = 0;
   const JEU = { o: new Float32Array(48), s: new Float32Array(48), n: 0 };
+  // pierres de l'Empilement (remplies par empilement.js, 8 vec4 par pierre, voir FSE dans rendu.js)
+  const PILE = { n: 0, e: new Float32Array(24 * 32) };
   const a_ = (k) => (LIEU.elements || []).includes(k);
 
   // ---------- état ----------
@@ -149214,6 +149743,7 @@ const RC_NIVEAUX = [];
       parts: { buf: PB, n },
       lieu: LIEU,
       jeu: JEU,
+      pile: PILE,
     });
     if (P.s === "vol" || P.s === "glisse") hud(0);
     qualite(dt);
@@ -149478,6 +150008,7 @@ const RC_NIVEAUX = [];
     R && R.detruire && R.detruire();
     R = CV = null;
     PARTS.length = 0;
+    PILE.n = 0;
     etat.vol = !1;
   }
 
@@ -149594,6 +150125,11 @@ const RC_NIVEAUX = [];
     rive: (x) => rive(x),
     rivLoin: (az) => rivLoin(az),
     jeu: JEU,
+    // Empilement : pierres à dessiner, nombre maximal selon la carte graphique, programme prêt (compile à la demande)
+    pile: PILE,
+    pileMax: () => (R && R.pileMax) || 0,
+    pilePrete: () => !!(R && R.ok && R.pilePrete && R.pilePrete()),
+    taille: () => [W, H],
     fairePierre,
     nouvelleMain: () => nouvelleMain(),
     pierre: () => P,
@@ -149640,7 +150176,8 @@ const RC_NIVEAUX = [];
     perf: () => ({
       fps: Math.round(1000 / perf.ms),
       q: QF != null ? QF : Q,
-      px: CV ? [CV.width, CV.height] : null, compil: R && R.tempsCompil,
+      px: CV ? [CV.width, CV.height] : null,
+      compil: R && R.tempsCompil,
     }),
   };
 })();
@@ -150794,6 +151331,1082 @@ const RC_NIVEAUX = [];
     fiche: () => !!document.querySelector("#rcFiche.on"),
   };
 })();
+</script><script>/* Ricochets : mode Empilement. Empiler des pierres en équilibre sur la berge, tout doucement, sans chronomètre.
+ *
+ * La pile se dresse sur une grande pierre plate à demi enterrée (le socle), au bord de l'eau, dans le lieu affiché.
+ * Des pierres du lieu (RC_LIEUX[i].pierres et le galet) attendent sur la plage, devant : on en prend une (toucher), on
+ * la glisse au-dessus de la pile (elle suit le doigt de gauche à droite), on lâche : elle descend et se pose. On peut
+ * aussi reprendre la pierre du haut de la pile. Lâcher la pierre en bas de l'écran la repose sur la plage.
+ *
+ * Équilibre (modèle simple, dans le plan vertical face à la caméra) : chaque pierre a une demi-largeur le long de la
+ * pile (corde de son contour, selon sa rotation), un profil d'épaisseur (lentille ou plaque : asp[0][2] « dalle »),
+ * une masse (volume) et une « planéité » phi (dalle, effet plat, moins les bosses). Une pierre se pose au point le plus
+ * haut où les deux surfaces se touchent (contact u) ; elle penche un peu du côté de son centre. Pour chaque étage j, le
+ * centre de masse de tout ce qui est au-dessus doit rester au-dessus de la zone d'appui : |cm - u| < s, avec
+ * s = min(largeurs) × (0,1 + 0,5 √(phi·phi')). Marge r = |cm - u| / s : r < 0,72 tient, de 0,72 à 1 la pile vacille
+ * puis tient, r ≥ 1 : tout ce qui est au-dessus de l'étage bascule autour du bord d'appui, puis chaque pierre tombe
+ * (corps libres, rebonds doux sur le sol, elles se couchent à plat). Une pierre qui tombe dans l'eau coule.
+ * Les pierres tombées restent sur la plage : on peut les reprendre. Il y a toujours au moins 3 pierres libres.
+ *
+ * Fil d'équilibre (#rcFil) : quand on tient une pierre, un fil descend de son centre vers la pile ; un trait clair
+ * montre la zone d'appui. Couleur : clair = elle tiendra, ambré = elle va vaciller, corail = elle va tomber.
+ * Record : rc:emp = la plus haute pile qui a tenu (nombre de pierres, sans le socle) ; nouveau record : toast et
+ * bulles (2 par pierre de plus, à partir de 3).
+ * Rendu : RICO.pile = { n, e } (8 vec4 par pierre, voir FSE dans rendu.js), au plus RICO.pileMax() pierres.
+ * Caméra : accroupie face à la pile, elle recule et monte quand la pile grandit ; au retour vers un autre mode, elle
+ * revient doucement à sa place.
+ * Sons : RCA.evenement("prendre" | "poser" (force, note qui monte avec la pile) | "vacille" | "tombe" | "rendre" |
+ * "plouf" | "record").
+ * Tutoriels (tuto.js) : window.RCEMP = repères à l'écran et état.
+ */
+(() => {
+  "use strict";
+  const A = RICO.accroches,
+    E = RICO.ecrans.empilement,
+    PILE = RICO.pile,
+    GR = 9.81,
+    PSI0 = -1.25; // direction de la caméra vers la pile (yaw)
+  const $id = (i) => document.getElementById(i);
+  const sat = (x) => Math.max(0, Math.min(1, x)),
+    lerp = (a, b, t) => a + (b - a) * t,
+    lisse = (a, b, x) => {
+      const t = sat((x - a) / (b - a));
+      return t * t * (3 - 2 * t);
+    },
+    borne = (x, a, b) => Math.max(a, Math.min(b, x));
+  const son = (n, f) => {
+    try {
+      RCA.evenement(n, f);
+    } catch (e) {}
+  };
+
+  // ---------- quaternions [x, y, z, w] ----------
+  const qMul = (a, b) => [
+    a[3] * b[0] + b[3] * a[0] + a[1] * b[2] - a[2] * b[1],
+    a[3] * b[1] + b[3] * a[1] + a[2] * b[0] - a[0] * b[2],
+    a[3] * b[2] + b[3] * a[2] + a[0] * b[1] - a[1] * b[0],
+    a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+  ];
+  const qAxe = (ax, an) => {
+    const s = Math.sin(an / 2);
+    return [ax[0] * s, ax[1] * s, ax[2] * s, Math.cos(an / 2)];
+  };
+  const qNorm = (q) => {
+    const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+    return [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
+  };
+  const qLerp = (a, b, t) => {
+    const s = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1;
+    return qNorm(a.map((v, i) => v + (b[i] * s - v) * t));
+  };
+  const qRot = (q, v) => {
+    const c1 = [
+      q[1] * v[2] - q[2] * v[1] + q[3] * v[0],
+      q[2] * v[0] - q[0] * v[2] + q[3] * v[1],
+      q[0] * v[1] - q[1] * v[0] + q[3] * v[2],
+    ];
+    return [
+      v[0] + 2 * (q[1] * c1[2] - q[2] * c1[1]),
+      v[1] + 2 * (q[2] * c1[0] - q[0] * c1[2]),
+      v[2] + 2 * (q[0] * c1[1] - q[1] * c1[0]),
+    ];
+  };
+  const HAUT = [0, 1, 0];
+
+  // ---------- repère de la pile ----------
+  // S = pied de la pile (sur le sol), e = axe gauche → droite vu de la caméra, n = vers le lac
+  // vue de chaque lieu : [direction de la caméra (yaw), x du pied de la pile] ; par défaut, le long de la rive
+  const VUES = { crique: [-0.2, 0.6], fjord: [0.2, -0.6] };
+  let PSI = PSI0;
+  const R = { S: [0, 0, 0], e: [1, 0, 0], n: [0, 0, 1] };
+  const orienter = (psi) => {
+    PSI = psi;
+    R.e = [Math.cos(psi), 0, -Math.sin(psi)];
+    R.n = [Math.sin(psi), 0, Math.cos(psi)];
+  };
+  const monde = (x, y, z) => [R.S[0] + R.e[0] * x + R.n[0] * z, y, R.S[2] + R.e[2] * x + R.n[2] * z];
+  // sol de la berge : même formule que pente() du shader
+  const sol = (x, z) => {
+    const L = RICO.lieuActuel(),
+      P = L.pente,
+      s = RICO.rive(x) - z;
+    return s > 0 ? Math.min(s, P[1]) * P[0] : s * P[2] - s * s * P[3];
+  };
+  const solM = (p) => sol(p[0], p[2]);
+
+  // ---------- pierres ----------
+  let ID = 0;
+  // profil d'épaisseur (comme pSdf : lentille, ou plaque à bord net)
+  const prof = (t, dalle) => (t >= 1 ? 0 : lerp(Math.sqrt(1 - t * t), 1 - 0.5 * lisse(0.6, 1, t), dalle));
+  function pierre(t, socle) {
+    const d = RC_PIERRES[t] || RC_PIERRES.galet,
+      asp = d.asp || RC_PIERRES.galet.asp,
+      f = d.forme,
+      k = socle ? 1 : 0.8 + Math.random() * 0.55,
+      ef = d.effet || {};
+    const rad = socle
+      ? [0.21, 0.055, 0.175]
+      : [0.088 * k * f[0], 0.032 * k * f[1] * (0.9 + Math.random() * 0.2), 0.072 * k * f[2]];
+    return {
+      id: ++ID,
+      t,
+      nom: d.n,
+      col: socle ? [0.46, 0.45, 0.43] : d.col,
+      asp: socle
+        ? [
+            [0.45, 7, 0.92, 0.05],
+            [0.25, 0.18, 0.15, 0],
+            [0.12, 0, 0, 0],
+            [0.4, 0.39, 0.37],
+          ]
+        : asp,
+      rad,
+      graine: Math.random() * 50,
+      yaw: Math.random() * 6.283,
+      phi: socle ? 1 : sat(0.25 + 0.6 * asp[0][2] + 0.35 * (ef.plat || 0) - 0.3 * asp[0][3]),
+      m: rad[0] * rad[1] * rad[2],
+      etat: "sol", // sol | main | descend | pile | chute | repos | vol | coule
+      p: [0, 0, 0],
+      q: [0, 0, 0, 1],
+      v: [0, 0, 0],
+      w: [0, 0, 0],
+      a: 1, // opacité (apparition, disparition)
+      va: 0, // vitesse de l'opacité
+      lueur: 0,
+      x: 0, // pile : décalage le long de e
+      y: 0, // pile : hauteur du centre (monde)
+      rho: 0, // pile : roulis (le côté +e monte si rho > 0)
+      u: 0, // pile : point de contact avec la pierre du dessous
+      z: 0, // pile : petit décalage vers le lac (naturel)
+      mouil: 0,
+    };
+  }
+  // demi-largeur le long de la pile (corde du contour) selon la rotation de la pierre
+  const larg = (s) => {
+    const c = Math.cos(s.yaw),
+      sn = Math.sin(s.yaw),
+      ex = R.e[0] * c - R.e[2] * sn,
+      ez = R.e[0] * sn + R.e[2] * c;
+    return 1 / Math.sqrt((ex / s.rad[0]) ** 2 + (ez / s.rad[2]) ** 2);
+  };
+  // demi-épaisseur à la distance w du centre (le long de e)
+  const ep = (s, w) => s.rad[1] * prof(Math.abs(w) / larg(s), s.asp[0][2]);
+  const qYaw = (s) => qAxe(HAUT, s.yaw);
+  const qPile = (s, extra) => qMul(qAxe(R.n, s.rho + (extra || 0)), qYaw(s));
+  // demi-hauteur d'une pierre tournée (appui sur le sol)
+  const demiH = (s) => {
+    const X = qRot(s.q, [1, 0, 0]),
+      Y = qRot(s.q, [0, 1, 0]),
+      Z = qRot(s.q, [0, 0, 1]);
+    return Math.hypot(s.rad[0] * X[1], s.rad[1] * Y[1], s.rad[2] * Z[1]);
+  };
+
+  // ---------- état ----------
+  const EM = {
+    pile: [], // [socle, pierre 1, …]
+    libres: [], // pierres sur la plage, en train de tomber, de voler…
+    tenue: null, // pierre en main
+    g: null, // geste en cours
+    lieu: 0,
+    anim: null, // { k: "descend" | "vacille" | "bascule", … }
+    hs: 0, // hauteur de la pile (lissée, pour la caméra)
+    tombees: 0, // pierres tombées depuis l'ouverture
+    retour: 0, // caméra qui revient (autre mode)
+    camP: [0, 1.6, 0],
+    cam0: [0, 1.6, 0],
+    t: 0,
+  };
+  // toutes les pierres à dessiner (avec celle qui descend vers la pile : elle n'est pas encore dans la pile)
+  const toutes = () =>
+    EM.pile.concat(
+      EM.libres,
+      EM.tenue ? [EM.tenue] : [],
+      EM.anim && EM.anim.k === "descend" ? [EM.anim.s] : [],
+    );
+  const maxPierres = () => Math.max(6, Math.min(24, RICO.pileMax() || 24));
+  const maxPile = () => maxPierres() - 5;
+  const record = () => +RICO.sauve.get("empilement") || 0;
+
+  // places de la plage (x le long de e, z vers le lac ; négatif = devant, vers la caméra) : choisies d'après ce que
+  // verra la caméra au repos (le bas de l'écran, sans toucher le socle), recalculées si l'écran change de forme
+  let PLACES = [],
+    formeP = "";
+  function places() {
+    const [W, H] = RICO.taille(),
+      f = W + "x" + H + ":" + EM.lieu;
+    if (f === formeP && PLACES.length) return PLACES;
+    formeP = f;
+    PLACES = [];
+    const C = camRepos(0),
+      tan = Math.tan(((W / H < 1 ? 58 : 44) * Math.PI) / 360),
+      cy = Math.cos(C.yaw),
+      sy = Math.sin(C.yaw),
+      cp = Math.cos(C.pitch),
+      sp = Math.sin(C.pitch),
+      F = [sy * cp, sp, cy * cp],
+      Rr = [cy, 0, -sy],
+      U = [-sp * sy, cp, -sp * cy];
+    const proj = (p) => {
+      const d = [p[0] - C.pos[0], p[1] - C.pos[1], p[2] - C.pos[2]],
+        z = d[0] * F[0] + d[1] * F[1] + d[2] * F[2];
+      if (z < 0.1) return null;
+      return [
+        W / 2 + ((d[0] * Rr[0] + d[2] * Rr[2]) / (z * tan)) * (H / 2),
+        H / 2 - ((d[0] * U[0] + d[1] * U[1] + d[2] * U[2]) / (z * tan)) * (H / 2),
+      ];
+    };
+    const so = proj(R.S),
+      rs = so ? (0.24 / Math.hypot(R.S[0] - C.pos[0], R.S[2] - C.pos[2]) / tan) * (H / 2) : 0;
+    // de plus en plus souple si l'écran est étroit (portrait) : plus près de la caméra, un peu rognées au bord
+    for (const [dmin, bord, ecart] of [
+      [0.72, 1.15, 0.2],
+      [0.6, 0.85, 0.18],
+      [0.5, 0.6, 0.16],
+    ]) {
+      const c = [];
+      for (let x = -0.9; x <= 0.9; x += 0.04)
+        for (let z = -0.9; z <= 0.3; z += 0.04) {
+          const p = monde(x, 0, z);
+          p[1] = solM(p);
+          const e = proj(p);
+          if (!e || RICO.rive(p[0]) - p[2] < 0.22 || Math.hypot(x, z) < 0.34) continue;
+          const dc = Math.hypot(p[0] - C.pos[0], p[2] - C.pos[2]);
+          // ni trop près de la caméra (elles cacheraient la pile), ni devant le socle, ni hors du cadre
+          if (dc < dmin) continue;
+          const rp = (0.1 / dc / tan) * (H / 2);
+          if (so && Math.abs(e[0] - so[0]) < rs + rp * 0.6 && Math.abs(e[1] - so[1]) < rs * 0.42 + rp * 0.5)
+            continue;
+          if (e[0] < rp * bord || e[0] > W - rp * bord || e[1] < H * 0.58 || e[1] > H - rp * 0.6 * bord - 16)
+            continue;
+          c.push({
+            x,
+            z,
+            k: Math.abs(e[0] - W / 2) / W + Math.abs(e[1] - H * 0.74) / H + Math.random() * 0.05,
+          });
+        }
+      c.sort((a, b) => a.k - b.k);
+      for (const q of c)
+        if (PLACES.length < 10 && PLACES.every(([x, z]) => Math.hypot(x - q.x, z - q.z) > ecart))
+          PLACES.push([q.x, q.z]);
+      if (PLACES.length >= 4) break;
+    }
+    if (PLACES.length < 3)
+      PLACES = PLACES.concat([
+        [-0.1, -0.7],
+        [0.1, -0.72],
+        [0, -0.55],
+      ]);
+    return PLACES;
+  }
+  // place la plus dégagée (distance à la pierre la plus proche, moins sa taille)
+  const degage = (x, z, sauf) =>
+    toutes().reduce((m, s) => {
+      if (s === sauf || s.etat === "coule" || s.va < 0) return m;
+      return Math.min(m, Math.hypot(s.p[0] - x, s.p[2] - z) - Math.max(s.rad[0], s.rad[2]));
+    }, 9);
+  function placeLibre(sauf) {
+    let b = null,
+      bd = -9;
+    for (const [x, z] of places()) {
+      const p = monde(x, 0, z),
+        d = degage(p[0], p[2], sauf);
+      if (d > 0.1) return p;
+      if (d > bd) ((bd = d), (b = p));
+    }
+    return b || monde(0, 0, -0.6);
+  }
+  // pose une pierre à plat sur le sol en p
+  function coucher(s, p) {
+    s.etat = "sol";
+    s.q = qYaw(s);
+    s.p = [p[0], solM(p) + s.rad[1] * 0.78, p[2]];
+    s.v = [0, 0, 0];
+    s.w = [0, 0, 0];
+  }
+  function nouvelleLibre(a0) {
+    const L = RICO.lieuActuel(),
+      types = ["galet", "galet"].concat(L.pierres || []),
+      s = pierre(types[Math.floor(Math.random() * types.length)]);
+    coucher(s, placeLibre(null));
+    s.a = a0 == null ? 1 : a0;
+    s.va = 1.6;
+    EM.libres.push(s);
+    return s;
+  }
+  // toujours au moins 3 pierres libres sur la plage, et pas plus de pierres que le rendu n'en dessine
+  function reserve() {
+    const n = EM.libres.filter((s) => s.etat === "sol" && s.va >= 0).length;
+    if (n < 3 && toutes().length < maxPierres()) nouvelleLibre(0);
+    const trop = toutes().length - maxPierres();
+    if (trop > 0) {
+      // la pierre libre la plus loin des places s'efface doucement
+      const c = EM.libres.filter((s) => s.etat === "sol" && s.va >= 0).sort((a, b) => b.id - a.id);
+      c.slice(-trop).forEach((s) => (s.va = -1.2));
+    }
+  }
+
+  // ---------- la pile : appui, hauteur, équilibre ----------
+  // pierre s posée sur b, centre de s à x (le long de e) → { y, u, rho } ou null (elles ne se touchent pas)
+  function contact(b, s, x) {
+    const lb = larg(b),
+      ls = larg(s),
+      lo = Math.max(b.x - lb, x - ls),
+      hi = Math.min(b.x + lb, x + ls);
+    if (hi <= lo + 0.004) return null;
+    const tb = Math.tan(b.rho);
+    let rho = 0,
+      y = -1e9,
+      u = x;
+    for (let pass = 0; pass < 2; pass++) {
+      const ts = Math.tan(rho);
+      y = -1e9;
+      for (let i = 0; i <= 28; i++) {
+        const w = lo + ((hi - lo) * i) / 28,
+          v = b.y + ep(b, w - b.x) + (w - b.x) * tb + ep(s, w - x) - (w - x) * ts;
+        if (v > y) ((y = v), (u = w));
+      }
+      rho = borne(0.5 * b.rho - (0.45 * (x - u)) / ls, -0.28, 0.28);
+    }
+    return { y, u, rho };
+  }
+  const appui = (j, P) =>
+    Math.min(larg(P[j]), larg(P[j - 1])) * (0.1 + 0.5 * Math.sqrt(P[j].phi * P[j - 1].phi));
+  // marge de chaque étage (r < 1 : tient) ; renvoie { r, j (étage le plus critique), f (plus bas étage qui cède) }
+  function equilibre(P) {
+    let M = 0,
+      MX = 0,
+      r = 0,
+      j = 0,
+      f = 0;
+    for (let k = P.length - 1; k >= 1; k--) {
+      M += P[k].m;
+      MX += P[k].m * P[k].x;
+      const rk = Math.abs(MX / M - P[k].u) / appui(k, P);
+      if (rk > r) ((r = rk), (j = k));
+      if (rk >= 1) f = k;
+    }
+    return { r, j, f };
+  }
+  const sommet = () => {
+    const t = EM.pile[EM.pile.length - 1];
+    return t ? t.y + t.rad[1] : R.S[1];
+  };
+  // où irait la pierre tenue si on la lâchait maintenant (et la marge de la pile)
+  function essai(s, x) {
+    const b = EM.pile[EM.pile.length - 1],
+      c = contact(b, s, x);
+    if (!c) return { c: null, r: 9, j: EM.pile.length, f: EM.pile.length };
+    const t = Object.assign({}, s, { x, y: c.y, u: c.u, rho: c.rho });
+    return Object.assign({ c }, equilibre(EM.pile.concat([t])));
+  }
+
+  // ---------- caméra ----------
+  // accroupie face à la pile ; h = hauteur de la pile au-dessus du socle (m)
+  function camRepos(h) {
+    const [W, H] = RICO.taille(),
+      pay = W / H > 1,
+      D = (pay ? 1.1 : 1.4) + h * (pay ? 1.45 : 1.3),
+      hc = (pay ? 0.36 : 0.46) + h * 0.7,
+      ty = 0.1 + h * 0.62;
+    return {
+      pos: [R.S[0] - R.n[0] * D, R.S[1] + hc, R.S[2] - R.n[2] * D],
+      yaw: PSI,
+      pitch: Math.atan2(ty - hc, D) + (pay ? 0.1 : 0.07),
+    };
+  }
+  function camCible(dt) {
+    const top = sommet() + (EM.tenue ? 0.09 : 0),
+      hs = Math.max(0, top - R.S[1] - 0.1);
+    EM.hs += (hs - EM.hs) * (1 - Math.exp(-dt * 1.5));
+    const C = camRepos(EM.hs);
+    E.cam.yaw = C.yaw;
+    E.cam.pitch = C.pitch;
+    return C.pos;
+  }
+
+  // ---------- entrées ----------
+  const rayon = (x, y) => {
+    const [W, H] = RICO.taille(),
+      c = RICO.cam,
+      m = c.m,
+      ux = ((x - W / 2) / (H / 2)) * c.tan,
+      uy = (-(y - H / 2) / (H / 2)) * c.tan,
+      d = [m[0] * ux + m[3] * uy + m[6], m[1] * ux + m[4] * uy + m[7], m[2] * ux + m[5] * uy + m[8]],
+      l = Math.hypot(d[0], d[1], d[2]);
+    return { o: c.pos, d: d.map((v) => v / l) };
+  };
+  // x (le long de e) sous le doigt, dans le plan vertical de la pile
+  const xDoigt = (x, y) => {
+    const r = rayon(x, y),
+      dn = r.d[0] * R.n[0] + r.d[2] * R.n[2];
+    if (Math.abs(dn) < 1e-4) return 0;
+    const t = ((R.S[0] - r.o[0]) * R.n[0] + (R.S[2] - r.o[2]) * R.n[2]) / dn,
+      p = [r.o[0] + r.d[0] * t, r.o[2] + r.d[2] * t];
+    return (p[0] - R.S[0]) * R.e[0] + (p[1] - R.S[2]) * R.e[2];
+  };
+  const ecran = (p) => RICO.ecran(p);
+  const rayonEcran = (s) => {
+    const c = RICO.cam,
+      m = c.m,
+      d = [s.p[0] - c.pos[0], s.p[1] - c.pos[1], s.p[2] - c.pos[2]],
+      z = d[0] * m[6] + d[1] * m[7] + d[2] * m[8];
+    return z > 0.05 ? (Math.max(s.rad[0], s.rad[2]) * (RICO.taille()[1] / 2)) / (z * c.tan) : 0;
+  };
+  const occupe = () => !!EM.anim && EM.anim.k !== "vacille";
+  // pierres qu'on peut prendre : libres et posées, et la pierre du haut de la pile
+  function prenables() {
+    const l = EM.libres.filter((s) => s.etat === "sol" && s.a > 0.6 && s.va >= 0);
+    if (EM.pile.length > 1 && !EM.anim) l.push(EM.pile[EM.pile.length - 1]);
+    return l;
+  }
+  function chercher(x, y) {
+    let b = null,
+      bd = 1e9;
+    for (const s of prenables()) {
+      const e = ecran(s.p);
+      if (!e) continue;
+      const d = Math.hypot(e[0] - x, e[1] - y),
+        r = Math.max(30, rayonEcran(s) * 1.35);
+      if (d < r && d / r < bd) ((bd = d / r), (b = s));
+    }
+    return b;
+  }
+  function prendre(s) {
+    const i = EM.libres.indexOf(s);
+    if (i >= 0) EM.libres.splice(i, 1);
+    else if (EM.pile[EM.pile.length - 1] === s && EM.pile.length > 1) {
+      EM.pile.pop();
+      s.q = qPile(s);
+    } else return !1;
+    s.de = s.etat === "pile" ? "pile" : "sol";
+    s.etat = "main";
+    s.lueur = 0;
+    s.tombee = 0;
+    s.x = borne(s.de === "pile" ? s.x : EM.pile[EM.pile.length - 1].x, -0.4, 0.4);
+    s.t0 = EM.t;
+    EM.tenue = s;
+    son("prendre", s.de === "pile" ? 0.25 : 0.4);
+    reserve();
+    hud();
+    return !0;
+  }
+  // repose la pierre tenue sur la plage (vol en arc)
+  function rendre(s, retard) {
+    const p = placeLibre(s);
+    s.etat = "vol";
+    s.de0 = s.p.slice();
+    s.vers = p;
+    s.tv = -(retard || 0);
+    s.q0 = s.q.slice();
+    if (EM.tenue === s) EM.tenue = null;
+    EM.libres.includes(s) || EM.libres.push(s);
+  }
+  function lacher(xEcran, yEcran) {
+    const s = EM.tenue;
+    if (!s) return;
+    const base = ecran([R.S[0], R.S[1], R.S[2]]),
+      H = RICO.taille()[1];
+    // lâchée en bas, devant la pile : elle retourne sur la plage
+    if (yEcran != null && base && yEcran > base[1] + H * 0.05) {
+      rendre(s);
+      son("rendre", 0.4);
+      return;
+    }
+    if (EM.pile.length > maxPile()) {
+      RICO.toast("Ta pile est si haute qu’elle touche les nuages ☁️");
+      rendre(s);
+      return;
+    }
+    poser(s, s.x);
+  }
+  function poser(s, x) {
+    const es = essai(s, x);
+    EM.tenue = null;
+    if (!es.c) {
+      // elle ne touche pas la pile : elle tombe à côté
+      EM.libres.push(s);
+      libererCorps(s, [0, -0.2, 0], [0, 0, 0]);
+      return;
+    }
+    s.etat = "descend";
+    s.de0 = s.p.slice();
+    s.x = x;
+    s.y = es.c.y;
+    s.u = es.c.u;
+    s.rho = es.c.rho;
+    s.z = (Math.random() - 0.5) * 0.012;
+    s.q0 = s.q.slice();
+    EM.anim = { k: "descend", s, t: 0 };
+  }
+
+  function brancher() {
+    const cv = $id("rcCv");
+    if (!cv) return;
+    EM.arr = [
+      Input.sur(
+        ["toucher", "glisser", "lacher"],
+        (a, info) => {
+          if (RICO.etat.mode !== "empilement" || RICO.fondu()) return;
+          if (a === "toucher") {
+            if (EM.tenue) {
+              EM.g = {
+                x0: info.x,
+                y0: info.y,
+                x: info.x,
+                y: info.y,
+                t0: performance.now(),
+                dx: EM.tenue.x - xDoigt(info.x, info.y),
+              };
+              return;
+            }
+            if (occupe()) return;
+            const s = chercher(info.x, info.y);
+            if (!s || !prendre(s)) return;
+            EM.g = { x0: info.x, y0: info.y, x: info.x, y: info.y, t0: performance.now(), dx: 0, pris: 1 };
+            return;
+          }
+          const g = EM.g;
+          if (!g) return;
+          if (a === "glisser") {
+            g.x = info.x;
+            g.y = info.y;
+            g.bouge = g.bouge || Math.hypot(g.x - g.x0, g.y - g.y0) > 10;
+            return;
+          }
+          EM.g = null;
+          // contact annulé (geste du système, tutoriel qui s'ouvre) : la pierre retourne sur la plage
+          if (info.evt && /cancel/.test(info.evt.type))
+            return EM.tenue && (rendre(EM.tenue), son("rendre", 0.3));
+          if (info.x != null) ((g.x = info.x), (g.y = info.y));
+          // un simple toucher : la pierre reste en main, au-dessus de la pile (on la place ensuite)
+          if (!g.bouge && g.pris) return;
+          lacher(g.x, g.y);
+        },
+        { cible: cv, annulation: !0 },
+      ),
+      Input.sur(
+        ["bougerGauche", "bougerDroite", "sauter", "valider", "annuler"],
+        (a) => {
+          if (RICO.etat.mode !== "empilement" || RICO.fondu()) return;
+          const s = EM.tenue;
+          if (a === "bougerGauche" || a === "bougerDroite") {
+            s && (s.x = borne(s.x + (a === "bougerGauche" ? -0.008 : 0.008), -0.45, 0.45));
+          } else if (a === "annuler") s && (rendre(s), son("rendre", 0.4));
+          else if (s) lacher(null, null);
+          else if (!occupe()) {
+            const l = prenables().filter((x) => x.etat === "sol");
+            l.length && prendre(l[0]);
+          }
+        },
+        { sources: ["clavier"] },
+      ),
+    ];
+  }
+  function debrancher() {
+    (EM.arr || []).forEach((f) => f());
+    EM.arr = [];
+    EM.g = null;
+  }
+
+  // ---------- animation ----------
+  // une pierre devient un corps libre (bascule finie, ou posée dans le vide)
+  function libererCorps(s, v, w) {
+    s.etat = "chute";
+    s.v = v.slice();
+    s.w = w.slice();
+    s.bond = 0;
+    s.tc = 0;
+  }
+  function basculer(f, r0) {
+    // tout ce qui est au-dessus de l'étage f bascule autour du bord de l'appui
+    const P = EM.pile,
+      grp = P.slice(f);
+    let M = 0,
+      MX = 0,
+      MY = 0;
+    grp.forEach((s) => ((M += s.m), (MX += s.m * s.x), (MY += s.m * s.y)));
+    const cm = MX / M,
+      cote = cm >= P[f].u ? 1 : -1,
+      px = P[f].u + cote * appui(f, P),
+      b = P[f - 1],
+      py = b.y + ep(b, px - b.x) + (px - b.x) * Math.tan(b.rho);
+    EM.pile = P.slice(0, f);
+    grp.forEach((s) => ((s.etat = "bascule"), (s.tombee = 1), EM.libres.push(s)));
+    EM.anim = {
+      k: "bascule",
+      grp,
+      px,
+      py,
+      cote,
+      th: 0,
+      w: 0.4 + 0.6 * sat(r0 - 1),
+      l: Math.max(0.03, Math.hypot(MX / M - px, MY / M - py)),
+      phi0: Math.atan2(Math.abs(cm - px) + 0.004, Math.max(0.01, MY / M - py)),
+      t: 0,
+    };
+    EM.tombees += grp.length;
+    son("vacille", 0.5);
+  }
+  // position et rotation d'une pierre de la pile tournée de a autour du pivot (px, py)
+  function pivoter(s, px, py, a) {
+    const dx = s.x - px,
+      dy = s.y - py,
+      c = Math.cos(a),
+      sn = Math.sin(a),
+      x = px + dx * c - dy * sn,
+      y = py + dx * sn + dy * c;
+    const p = monde(x, y, s.z);
+    return { p, q: qPile(s, a) };
+  }
+  function etapeCorps(s, dt) {
+    s.v[1] -= GR * dt;
+    for (let i = 0; i < 3; i++) s.p[i] += s.v[i] * dt;
+    const wl = Math.hypot(s.w[0], s.w[1], s.w[2]);
+    if (wl > 1e-5) s.q = qNorm(qMul(qAxe([s.w[0] / wl, s.w[1] / wl, s.w[2] / wl], wl * dt), s.q));
+    s.tc += dt;
+    const g = solM(s.p),
+      h = demiH(s) * 0.86;
+    if (g < -0.02 && s.p[1] < 0) {
+      // dans l'eau : elle coule
+      s.etat = "coule";
+      s.va = -0.9;
+      s.v = [s.v[0] * 0.2, -0.35, s.v[2] * 0.2];
+      RICO.onde(s.p[0], s.p[2], 0.7);
+      son("plouf", 0.5);
+      return;
+    }
+    if (s.p[1] - h < g) {
+      s.p[1] = g + h;
+      if (s.v[1] < -0.5) {
+        son("tombe", sat(-s.v[1] / 3));
+        s.bond++;
+      }
+      s.v[1] = Math.max(0, -s.v[1] * (s.bond > 2 ? 0.1 : 0.24));
+      s.v[0] *= 0.55;
+      s.v[2] *= 0.55;
+      s.w = s.w.map((x) => x * 0.5);
+      if (Math.hypot(s.v[0], s.v[1], s.v[2]) < 0.35 || s.tc > 3) {
+        // elle se couche à plat
+        s.etat = "repos";
+        s.q0 = s.q.slice();
+        const X = qRot(s.q, [1, 0, 0]);
+        s.yaw = Math.atan2(-X[2], X[0]);
+        s.tr = 0;
+      }
+    }
+  }
+  function animer(dt) {
+    EM.t += dt;
+    const P = EM.pile,
+      an = EM.anim;
+    // pierre en main : elle suit le doigt au-dessus de la pile
+    const s = EM.tenue;
+    if (s) {
+      if (EM.g && (EM.g.bouge || !EM.g.pris))
+        s.x = borne(xDoigt(EM.g.x, EM.g.y) + (EM.g.dx || 0), -0.45, 0.45);
+      const es = essai(s, s.x),
+        y = (es.c ? es.c.y : sommet() + s.rad[1]) + 0.07 + 0.006 * Math.sin(EM.t * 2.2),
+        cible = monde(s.x, y, 0),
+        k = 1 - Math.exp(-dt * (EM.t - s.t0 < 0.4 ? 9 : 16));
+      for (let i = 0; i < 3; i++) s.p[i] += (cible[i] - s.p[i]) * k;
+      s.q = qLerp(s.q, qMul(qAxe(R.n, Math.sin(EM.t * 1.7) * 0.025), qYaw(s)), 1 - Math.exp(-dt * 6));
+      EM.essai = es;
+    } else EM.essai = null;
+    if (an && an.k === "descend") {
+      const d = an.s;
+      an.t += dt;
+      const u = sat(an.t / 0.34),
+        e = u * u * (1.6 - 0.6 * u),
+        fin = monde(d.x, d.y, d.z);
+      for (let i = 0; i < 3; i++) d.p[i] = lerp(d.de0[i], fin[i], e);
+      d.q = qLerp(d.q0, qPile(d), e);
+      if (u >= 1) {
+        d.etat = "pile";
+        d.lueur = 1;
+        P.push(d);
+        const eq = equilibre(P);
+        son("poser", 0.45 + 0.4 * sat(1 - eq.r));
+        if (eq.f) basculer(eq.f, eq.r);
+        else if (eq.r > 0.72) {
+          EM.anim = { k: "vacille", j: eq.j, a: 0.035 + (0.06 * (eq.r - 0.72)) / 0.28, t: 0, n: 0 };
+          son("vacille", 0.4);
+        } else ((EM.anim = null), compter());
+      }
+    } else if (an && an.k === "vacille") {
+      an.t += dt;
+      const ph = Math.floor(an.t * 3.4);
+      if (ph > an.n && an.t < 1.6) ((an.n = ph), son("vacille", 0.25 * Math.exp(-an.t)));
+      if (an.t > 2.4) ((EM.anim = null), compter());
+    } else if (an && an.k === "bascule") {
+      an.t += dt;
+      an.w += (GR / an.l) * Math.sin(an.phi0 + an.th) * 0.85 * dt;
+      an.th += an.w * dt;
+      const a = -an.cote * an.th;
+      an.grp.forEach((g) => {
+        const r = pivoter(g, an.px, an.py, a);
+        g.p = r.p;
+        g.q = r.q;
+      });
+      if (an.th > 0.5 || an.t > 2) {
+        // chaque pierre part de son côté
+        const wa = -an.cote * an.w;
+        an.grp.forEach((g, i) => {
+          const lx = (g.x - an.px) * Math.cos(a) - (g.y - an.py) * Math.sin(a),
+            ly = (g.x - an.px) * Math.sin(a) + (g.y - an.py) * Math.cos(a),
+            ve = -wa * ly,
+            vu = wa * lx,
+            vz = (Math.random() - 0.5) * 0.25 + i * 0.02;
+          const w = R.n.map((v) => v * wa * (0.8 + Math.random() * 0.5));
+          w[1] += (Math.random() - 0.5) * 3;
+          libererCorps(g, [R.e[0] * ve + R.n[0] * vz, vu, R.e[2] * ve + R.n[2] * vz], w);
+        });
+        EM.anim = null;
+        hud();
+      }
+    }
+    // pierres de la pile (avec le vacillement)
+    const vac = EM.anim && EM.anim.k === "vacille" ? EM.anim : null;
+    for (let k = 1; k < P.length; k++) {
+      const d = P[k];
+      if (vac && k >= vac.j) {
+        const a = vac.a * Math.exp(-vac.t * 1.6) * Math.sin(vac.t * 11),
+          b = P[vac.j - 1],
+          px = P[vac.j].u,
+          py = b.y + ep(b, px - b.x);
+        const r = pivoter(d, px, py, a);
+        d.p = r.p;
+        d.q = r.q;
+      } else {
+        d.p = monde(d.x, d.y, d.z);
+        d.q = qPile(d);
+      }
+      d.lueur = Math.max(0, d.lueur - dt * 1.4);
+    }
+    // pierres libres
+    for (let i = EM.libres.length - 1; i >= 0; i--) {
+      const l = EM.libres[i];
+      l.a = sat(l.a + l.va * dt);
+      if (l.va > 0 && l.a >= 1) l.va = 0;
+      if (l.va < 0 && l.a <= 0) {
+        EM.libres.splice(i, 1);
+        continue;
+      }
+      if (l.etat === "chute") for (let k = 0; k < 4; k++) l.etat === "chute" && etapeCorps(l, dt / 4);
+      else if (l.etat === "coule") {
+        for (let k = 0; k < 3; k++) l.p[k] += l.v[k] * dt;
+      } else if (l.etat === "repos") {
+        l.tr += dt;
+        const u = lisse(0, 0.5, l.tr),
+          y = solM(l.p) + l.rad[1] * 0.78;
+        l.q = qLerp(l.q0, qYaw(l), u);
+        l.p[1] = lerp(l.p[1], y, u * 0.5);
+        if (l.tr >= 0.5) coucher(l, l.p);
+      } else if (l.etat === "vol") {
+        l.tv += dt;
+        const u = sat(l.tv / 0.5);
+        if (l.tv < 0) continue;
+        const e = u * u * (3 - 2 * u),
+          y = solM(l.vers) + l.rad[1] * 0.78;
+        l.p = [
+          lerp(l.de0[0], l.vers[0], e),
+          lerp(l.de0[1], y, e) + Math.sin(u * Math.PI) * 0.12,
+          lerp(l.de0[2], l.vers[2], e),
+        ];
+        l.q = qLerp(l.q0, qYaw(l), e);
+        if (u >= 1) {
+          coucher(l, l.vers);
+          son("rendre", 0.3);
+        }
+      }
+    }
+    // les pierres posées ne se chevauchent pas, et ne restent pas dans le socle
+    const sl = EM.libres.filter((l) => l.etat === "sol" || l.etat === "repos"),
+      so = P[0];
+    if (so)
+      for (const l of sl) {
+        const dx = l.p[0] - so.p[0],
+          dz = l.p[2] - so.p[2],
+          d = Math.hypot(dx, dz) || 1e-3,
+          m = so.rad[0] * 0.92 + Math.max(l.rad[0], l.rad[2]) * 0.75;
+        if (d < m) {
+          const k = ((m - d) / d) * Math.min(1, dt * 5);
+          l.p[0] += dx * k;
+          l.p[2] += dz * k;
+          l.etat === "sol" && (l.p[1] = solM(l.p) + l.rad[1] * 0.78);
+        }
+      }
+    for (let i = 0; i < sl.length; i++)
+      for (let j = i + 1; j < sl.length; j++) {
+        const a = sl[i],
+          b = sl[j],
+          sep = Math.hypot(b.p[0] - a.p[0], b.p[2] - a.p[2]) < 1e-3,
+          dx = sep ? R.e[0] * 1e-3 : b.p[0] - a.p[0],
+          dz = sep ? R.e[2] * 1e-3 : b.p[2] - a.p[2],
+          d = Math.hypot(dx, dz),
+          m = (a.rad[0] + b.rad[0]) * 0.85;
+        if (d < m) {
+          const k = ((m - d) / d) * 0.5 * Math.min(1, dt * 6);
+          a.p[0] -= dx * k;
+          a.p[2] -= dz * k;
+          b.p[0] += dx * k;
+          b.p[2] += dz * k;
+          a.p[1] = solM(a.p) + a.rad[1] * 0.78;
+          b.p[1] = solM(b.p) + b.rad[1] * 0.78;
+        }
+      }
+    reserve();
+  }
+  // la pile a tenu : record ?
+  function compter() {
+    const n = EM.pile.length - 1,
+      r = record();
+    hud();
+    if (n <= r) return;
+    RICO.sauve.set("empilement", n);
+    if (n < 3) return;
+    let gain = 2 * (n - Math.max(r, 2)),
+      b = gain;
+    try {
+      b = typeof dmR === "function" ? dmR("ricochets", gain) : gain;
+      if (b) {
+        fl += b;
+        st.set("fl", fl);
+        typeof styGain === "function" && styGain(gain);
+      }
+    } catch (e) {}
+    RICO.toast(`Nouveau record : <b>${n}</b> pierres${b ? ` · +${b} 🫧` : ""}`);
+    son("record", 1);
+  }
+
+  // ---------- données pour le rendu ----------
+  function remplir() {
+    const L = toutes().filter((s) => s.a > 0.004),
+      e = PILE.e,
+      n = Math.min(L.length, maxPierres());
+    for (let i = 0; i < n; i++) {
+      const s = L[i],
+        o = i * 32,
+        A = s.asp;
+      e.set([s.p[0], s.p[1], s.p[2], s.graine], o);
+      e.set(s.q, o + 4);
+      e.set([s.rad[0], s.rad[1], s.rad[2], s.a], o + 8);
+      e.set(A[0], o + 12);
+      e.set(A[1], o + 16);
+      e.set(A[2], o + 20);
+      e.set([s.col[0], s.col[1], s.col[2], s.mouil], o + 24);
+      e.set([A[3][0], A[3][1], A[3][2], s.lueur * 0.35], o + 28);
+    }
+    PILE.n = n;
+  }
+
+  // ---------- fil d'équilibre ----------
+  function fil() {
+    const f = $id("rcFil");
+    if (!f) return;
+    const s = EM.tenue,
+      es = EM.essai;
+    if (!s || !es || !es.c || RICO.etat.mode !== "empilement") return f.classList.remove("on");
+    const b = EM.pile[EM.pile.length - 1],
+      a = ecran(s.p),
+      top = b.y + ep(b, s.x - b.x) + (s.x - b.x) * Math.tan(b.rho),
+      c = ecran(monde(s.x, top, 0)),
+      sp = appui(EM.pile.length, EM.pile.concat([Object.assign({}, s, { x: s.x, u: es.c.u })])),
+      ty = (x) => b.y + ep(b, x - b.x) + (x - b.x) * Math.tan(b.rho),
+      g = ecran(monde(es.c.u - sp, ty(es.c.u - sp), 0)),
+      d = ecran(monde(es.c.u + sp, ty(es.c.u + sp), 0));
+    if (!a || !c || !g || !d) return f.classList.remove("on");
+    const k = es.r >= 1 ? "tombe" : es.r > 0.72 ? "vacille" : "tient";
+    f.dataset.k = k;
+    f.classList.add("on");
+    const r = (v) => Math.round(v * 10) / 10;
+    f.innerHTML = `<svg viewBox="0 0 ${RICO.taille()[0]} ${RICO.taille()[1]}" aria-hidden="true"><path class="rcFz" d="M${r(g[0])} ${r(g[1])}L${r(d[0])} ${r(d[1])}"/><path class="rcFl" d="M${r(a[0])} ${r(a[1])}L${r(c[0])} ${r(c[1])}"/><circle class="rcFp" cx="${r(c[0])}" cy="${r(c[1])}" r="4.5"/></svg>`;
+  }
+
+  // ---------- interface ----------
+  function hud() {
+    const h = $id("rcEmpH");
+    if (!h) return;
+    const n = Math.max(0, EM.pile.length - 1),
+      r = record();
+    h.innerHTML = `<div class="rcObj"><b>${n}</b> pierre${n > 1 ? "s" : ""}<small>record : ${r}</small></div>${n ? `<button class="rcEmpD" data-a="rcEmpDefaire" aria-label="Défaire la pile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>` : ""}`;
+  }
+  function dom() {
+    const L = $id("rcL");
+    if (!L || $id("rcEmpH")) return;
+    L.insertAdjacentHTML(
+      "beforeend",
+      `<div class="rcNvH rcEmpH" id="rcEmpH" aria-live="polite"></div><div class="rcFil" id="rcFil"></div><div class="rcAide rcEmpA" id="rcEmpA">Prends une pierre sur la plage</div>`,
+    );
+  }
+  function aide() {
+    const a = $id("rcEmpA");
+    a &&
+      a.classList.toggle(
+        "on",
+        RICO.etat.mode === "empilement" &&
+          EM.pile.length <= 1 &&
+          !EM.tenue &&
+          !(window.TU && TU.busy()) &&
+          EM.t > 1.5,
+      );
+  }
+
+  // ---------- entrée et sortie du mode ----------
+  function nouvellePile() {
+    const L = RICO.lieuActuel(),
+      v = VUES[L.cle] || [PSI0, -1.05],
+      x = v[1],
+      z = RICO.rive(x) - (v[2] || 0.42);
+    orienter(v[0]);
+    R.S = [x, sol(x, z), z];
+    EM.lieu = L.id;
+    formeP = "";
+    EM.pile = [];
+    EM.libres = [];
+    EM.tenue = null;
+    EM.anim = null;
+    const so = pierre("socle", 1);
+    so.yaw = -PSI + 0.2;
+    so.x = 0;
+    so.y = R.S[1] + so.rad[1] * 0.35;
+    so.rho = 0;
+    so.etat = "pile";
+    so.p = monde(0, so.y, 0);
+    so.q = qPile(so);
+    EM.pile.push(so);
+    for (let i = 0; i < 3; i++) nouvelleLibre(1);
+    EM.hs = 0;
+  }
+  E.nom = "Empilement";
+  E.pret = 1;
+  E.lancer = 0;
+  E.cam = { yaw: PSI, pitch: -0.2 };
+  E.panneau = () => "";
+  E.entrer = () => {
+    RICO.pilePrete();
+    if (EM.lieu !== RICO.lieuActuel().id || EM.pile.length < 1) nouvellePile();
+    // une pierre restée en main retourne sur la plage
+    EM.tenue && rendre(EM.tenue);
+    EM.retour = 0;
+    EM.cam0 = RICO.cam.pos.slice();
+    EM.k = 0;
+    EM.t = 0;
+    document.body.classList.add("rcEmp");
+    dom();
+    hud();
+    brancher();
+  };
+  E.sortir = () => {
+    debrancher();
+    EM.tenue && rendre(EM.tenue);
+    EM.anim && EM.anim.k === "descend" && ((EM.anim.t = 1), animer(0));
+    document.body.classList.remove("rcEmp");
+    const f = $id("rcFil");
+    f && f.classList.remove("on");
+    EM.retour = 1;
+    EM.camP = RICO.cam.pos.slice();
+  };
+  const imageAvant = A.image;
+  A.image = (dt) => {
+    imageAvant(dt);
+    const cam = RICO.cam;
+    if (RICO.etat.mode !== "empilement") {
+      // retour de la caméra à sa place (celle des autres modes) ; les pierres s'effacent pendant le retour
+      if (EM.retour > 0) {
+        EM.retour = Math.max(0, EM.retour - dt / 1.3);
+        const e = EM.retour * EM.retour * (3 - 2 * EM.retour);
+        for (let i = 0; i < 3; i++) cam.pos[i] = lerp([0, 1.6, 0][i], EM.camP[i], e);
+        RICO.matCam();
+        animer(dt);
+        remplir();
+        for (let i = 0; i < PILE.n; i++) PILE.e[i * 32 + 11] *= EM.retour;
+      } else PILE.n = 0;
+      return;
+    }
+    if (RICO.fondu()) return (PILE.n = 0);
+    animer(dt);
+    const c = camCible(dt);
+    EM.k = Math.min(1, (EM.k || 0) + dt / 1.6);
+    const k = EM.k < 1 ? lisse(0, 1, EM.k) : 1;
+    if (EM.k < 1) for (let i = 0; i < 3; i++) cam.pos[i] = lerp(EM.cam0[i], c[i], k);
+    else for (let i = 0; i < 3; i++) cam.pos[i] += (c[i] - cam.pos[i]) * (1 - Math.exp(-dt * 2.2));
+    RICO.matCam();
+    remplir();
+    fil();
+    aide();
+  };
+  const chModeAvant = A.changerMode;
+  A.changerMode = (m, a) => {
+    chModeAvant(m, a);
+    if (m !== "empilement") document.body.classList.remove("rcEmp");
+  };
+  const ouvrirAvant = A.ouvrir;
+  A.ouvrir = () => {
+    ouvrirAvant();
+    EM.lieu = 0;
+    EM.retour = 0;
+    PILE.n = 0;
+    debrancher();
+  };
+  act.rcEmpDefaire = () => {
+    if (EM.anim || RICO.etat.mode !== "empilement") return;
+    const P = EM.pile.splice(1);
+    P.reverse().forEach((s, i) => rendre(s, i * 0.14));
+    son("rendre", 0.5);
+    hud();
+  };
+
+  // repères pour le tutoriel
+  window.RCEMP = {
+    n: () => Math.max(0, EM.pile.length - 1),
+    tient: () => !!EM.tenue,
+    anim: () => (EM.anim ? EM.anim.k : null),
+    tombees: () => EM.tombees,
+    // caméra arrivée (les repères à l'écran sont justes) et pierres dessinées
+    pret: () =>
+      RICO.etat.mode === "empilement" &&
+      EM.k >= 1 &&
+      Math.abs(RICO.cam.yaw - E.cam.yaw) < 0.03 &&
+      Math.abs(RICO.cam.pitch - E.cam.pitch) < 0.03 &&
+      !RICO.fondu() &&
+      RICO.pilePrete(),
+    // position à l'écran de la k-ième pierre libre posée sur la plage
+    libre: (k) => {
+      const l = EM.libres.filter((s) => s.etat === "sol" && s.a > 0.9 && s.va >= 0);
+      const s = l.sort((a, b) => (ecran(b.p) || [0, 0])[1] - (ecran(a.p) || [0, 0])[1])[k || 0];
+      return s ? ecran(s.p) : null;
+    },
+    // au-dessus du centre de la pile (là où poser)
+    dessus: (dx) => ecran(monde(dx || 0, sommet() + 0.09, 0)),
+    sommet: () => (EM.pile.length > 1 ? ecran(EM.pile[EM.pile.length - 1].p) : null),
+    // une pierre tombée, couchée sur la plage (sinon une pierre libre)
+    tombee: () => {
+      const s = EM.libres.find((l) => l.tombee && l.etat === "sol" && l.a > 0.9 && l.va >= 0 && ecran(l.p));
+      return s ? ecran(s.p) : window.RCEMP.libre(0);
+    },
+    socle: () => ecran(EM.pile[0] ? EM.pile[0].p : R.S),
+    fil: () => (EM.essai ? (EM.essai.r >= 1 ? "tombe" : EM.essai.r > 0.72 ? "vacille" : "tient") : null),
+    // tests : pose la pierre tenue (ou une pierre libre) au décalage x (m)
+    poser: (x) => {
+      if (EM.anim) return !1;
+      if (!EM.tenue) {
+        const l = prenables().filter((s) => s.etat === "sol");
+        if (!l.length || !prendre(l[0])) return !1;
+      }
+      EM.tenue.x = x || 0;
+      poser(EM.tenue, EM.tenue.x);
+      return !0;
+    },
+    etat: () => EM,
+    vues: VUES,
+    places: () => places(),
+    refaire: () => {
+      nouvellePile();
+      EM.k = 0;
+      EM.cam0 = RICO.cam.pos.slice();
+    },
+  };
+})();
 </script><style>/* Ricochets : interface posée sur le lac (le lac lui-même est un canvas WebGL en plein écran, #rcCv). */
 body.rcOn #app {
   overflow: visible;
@@ -151013,7 +152626,10 @@ body.rcRepli .rcBord {
   background: rgba(8, 30, 46, 0.42);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  font: 600 14px Inter, system-ui, sans-serif;
+  font:
+    600 14px Inter,
+    system-ui,
+    sans-serif;
   color: #fdf6e4;
   opacity: 0;
   transition:
@@ -151042,7 +152658,10 @@ body.rcRepli .rcHud {
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(248, 230, 168, 0.95), rgba(233, 196, 104, 0.95));
   color: #3d2a04;
-  font: 600 15px Inter, system-ui, sans-serif;
+  font:
+    600 15px Inter,
+    system-ui,
+    sans-serif;
   box-shadow: 0 8px 24px rgba(4, 22, 36, 0.35);
   opacity: 0;
   pointer-events: none;
@@ -151175,7 +152794,10 @@ body.rcRepli .rcHud {
   border: 1px solid rgba(250, 232, 180, 0.5);
   background: rgba(11, 47, 69, 0.7);
   color: #fdf6e4;
-  font: 700 14px Inter, system-ui, sans-serif;
+  font:
+    700 14px Inter,
+    system-ui,
+    sans-serif;
   cursor: pointer;
 }
 /* aide discrète des premiers lancers */
@@ -151190,7 +152812,10 @@ body.rcRepli .rcHud {
   background: rgba(8, 30, 46, 0.4);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  font: 600 14px Inter, system-ui, sans-serif;
+  font:
+    600 14px Inter,
+    system-ui,
+    sans-serif;
   color: #fdf6e4;
   opacity: 0;
   transition: opacity 0.6s;
@@ -151344,7 +152969,10 @@ body.calm .rcFondu.on .rcFoBa {
   background: none;
   color: #fdf6e4;
   cursor: pointer;
-  font: 600 12px Inter, system-ui, sans-serif;
+  font:
+    600 12px Inter,
+    system-ui,
+    sans-serif;
 }
 .rcVg {
   position: relative;
@@ -151465,7 +153093,10 @@ body.calm .rcFondu.on .rcFoBa {
   box-shadow:
     0 4px 10px rgba(4, 22, 36, 0.45),
     inset 0 -3px 5px rgba(80, 50, 0, 0.25);
-  font: 800 16px Inter, system-ui, sans-serif;
+  font:
+    800 16px Inter,
+    system-ui,
+    sans-serif;
 }
 .rcNv.rcFait .rcNvP {
   background: radial-gradient(110% 90% at 35% 30%, #eef2f0, #b8c4c4 70%, #85908f);
@@ -151549,7 +153180,10 @@ body.rcRepli .rcNvH {
   background: rgba(8, 30, 46, 0.55);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  font: 600 14px/1.25 Inter, system-ui, sans-serif;
+  font:
+    600 14px/1.25 Inter,
+    system-ui,
+    sans-serif;
   color: #fdf6e4;
   text-align: center;
 }
@@ -151610,7 +153244,10 @@ body.rcNivJeu.rcRepli .rcHud {
   padding: 4px 10px;
   border-radius: 999px;
   background: rgba(8, 30, 46, 0.5);
-  font: 600 12px Inter, system-ui, sans-serif;
+  font:
+    600 12px Inter,
+    system-ui,
+    sans-serif;
   color: #fdf6e4;
   order: -1;
 }
@@ -151705,7 +153342,10 @@ body.calm .rcEtG i.on {
   border: 0;
   background: linear-gradient(180deg, #f8e6a8, #e9c468);
   color: #3d2a04;
-  font: 700 15px Inter, system-ui, sans-serif;
+  font:
+    700 15px Inter,
+    system-ui,
+    sans-serif;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(4, 22, 36, 0.35);
 }
@@ -151738,7 +153378,10 @@ body.calm .rcEtG i.on {
   backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(4, 22, 36, 0.45);
   color: #fdf6e4;
-  font: 500 13px/1.35 Inter, system-ui, sans-serif;
+  font:
+    500 13px/1.35 Inter,
+    system-ui,
+    sans-serif;
   opacity: 0;
   transform: translateY(8px) scale(0.97);
   transform-origin: left bottom;
@@ -151831,7 +153474,10 @@ body.calm .rcFiche {
   margin-top: 6px;
 }
 .rcInf small {
-  font: 500 12.5px Inter, system-ui, sans-serif;
+  font:
+    500 12.5px Inter,
+    system-ui,
+    sans-serif;
   color: rgba(253, 246, 228, 0.78);
 }
 /* Ricochets libres : choix du lieu (lieux finis) */
@@ -151853,7 +153499,10 @@ body.calm .rcFiche {
   border: 0;
   background: none;
   color: #fdf6e4;
-  font: 600 12.5px Inter, system-ui, sans-serif;
+  font:
+    600 12.5px Inter,
+    system-ui,
+    sans-serif;
   cursor: pointer;
 }
 .rcLbI .rcVg {
@@ -151865,6 +153514,85 @@ body.calm .rcFiche {
 }
 .rcTop .rcRg[hidden] {
   display: none !important;
+}
+/* Empilement : compteur de la pile, fil d'équilibre, aide */
+body.rcEmp .rcEmpH {
+  display: flex;
+}
+.rcEmpH .rcObj b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.rcEmpD {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(8, 30, 46, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #fdf6e4;
+  cursor: pointer;
+}
+.rcEmpD svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rcFil {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  --fc: #eafff5;
+}
+.rcFil.on {
+  opacity: 1;
+}
+.rcFil[data-k="vacille"] {
+  --fc: #ffd790;
+}
+.rcFil[data-k="tombe"] {
+  --fc: #ffa190;
+}
+.rcFil svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rcFil path,
+.rcFil circle {
+  transition:
+    stroke 0.3s,
+    fill 0.3s;
+}
+.rcFl {
+  stroke: var(--fc);
+  stroke-width: 2.2;
+  stroke-dasharray: 4 4;
+  opacity: 0.9;
+  fill: none;
+}
+.rcFz {
+  stroke: var(--fc);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.6;
+  fill: none;
+}
+.rcFp {
+  fill: var(--fc);
+  stroke: rgba(8, 30, 46, 0.35);
+  stroke-width: 1;
 }
 </style><style>/* Bouchons au ponton : écran de jeu. La scène (#cnlc) couvre tout l'écran ; l'interface DOM flotte par-dessus. */
 .cnl {
@@ -164138,9 +165866,12 @@ body.calm #tuc.blk .tup.tunu {
    fait lancer une vraie pierre, explique l'angle (geste bas et rasant = plus de rebonds), puis fait
    battre un petit objectif : 3 rebonds. L'éclat de réussite apparaît là où la pierre finit ses rebonds.
    Nouvelles mécaniques (v: 2, 3…) : chacune a son propre identifiant TJ (ricochets-niveaux, -bouees, -cibles, -pierre,
-   -nenuphars, -rochers, -fiche, -vagues, -courant, -feuilles, -riviere, -fumerolles, -ilots, -glace, -eruption), lancé à la première
+   -nenuphars, -rochers, -fiche, -vagues, -courant, -feuilles, -riviere, -fumerolles, -ilots, -glace, -eruption ;
+   Empilement : -empilement (prendre, poser), -equilibre (le fil, à 3 pierres), -chute (après une pile tombée : reprendre
+   les pierres tombées, ou la pierre du haut)), lancé à la première
    apparition de l'élément (dans son lieu) et seulement pour qui ne l'a pas vu : ainsi,
-   passer le tutoriel de base ne marque pas les suivants comme vus. Repères à l'écran : window.RCNIV (niveaux.js). */
+   passer le tutoriel de base ne marque pas les suivants comme vus. Repères à l'écran : window.RCNIV (niveaux.js),
+   window.RCEMP (empilement.js). */
 (() => {
   const q = (s) => document.querySelector(s);
   const ok = () => cur === "ricochets" && !!window.RICO && !!q("#rcCv");
@@ -164187,7 +165918,8 @@ body.calm #tuc.blk .tup.tunu {
         pre: () => (n0 = RICO.etat.lancers),
         t: "À toi : fais au moins <b>3 rebonds</b>. Essaie autant de fois que tu veux.",
         trajet: geste,
-        until: () => RICO.etat.lancers > n0 && !RICO.etat.vol && !!RICO.etat.dernier && RICO.etat.dernier.rebonds >= 3,
+        until: () =>
+          RICO.etat.lancers > n0 && !RICO.etat.vol && !!RICO.etat.dernier && RICO.etat.dernier.rebonds >= 3,
         okPos: () => RICO.finEcran(),
       },
       { t: "Bravo ! Lance autant de pierres que tu veux 🌿", btn: "C’est parti", end: 1 },
@@ -164196,7 +165928,8 @@ body.calm #tuc.blk .tup.tunu {
 
   // ===== mode Niveaux et ses nouveautés =====
   const niv = () => ok() && RICO.etat.mode === "niveaux" && !!window.RCNIV;
-  const enJeu = () => niv() && RCNIV.vue() === "jeu" && RICO.phase() === "main" && RCNIV.camRepos() && !RICO.fondu();
+  const enJeu = () =>
+    niv() && RCNIV.vue() === "jeu" && RICO.phase() === "main" && RCNIV.camRepos() && !RICO.fondu();
   // geste de la pierre vers un point de l'écran (la main montre la direction)
   const vers = (f) => () => {
     const p = RICO.pierreEcran(),
@@ -164225,7 +165958,16 @@ body.calm #tuc.blk .tup.tunu {
       garde: () => niv() && (RCNIV.vue() === "jeu" || RCNIV.vue() === "fin"),
       etapes: [
         { v, nouveau: 1, sel: "#rcCv", cible: pos, t: t1 },
-        { v, play: 1, sel: "#rcCv", pre: () => (n0 = RCNIV.lances()), trajet: vers(pos), t: t2, until: lanceFini, okPos: () => (reussi() ? pos() : RICO.finEcran()) },
+        {
+          v,
+          play: 1,
+          sel: "#rcCv",
+          pre: () => (n0 = RCNIV.lances()),
+          trajet: vers(pos),
+          t: t2,
+          until: lanceFini,
+          okPos: () => (reussi() ? pos() : RICO.finEcran()),
+        },
         { v, t: fin, btn: "Compris", end: 1 },
       ],
     });
@@ -164233,10 +165975,31 @@ body.calm #tuc.blk .tup.tunu {
     ecran: () => niv() && RCNIV.vue() === "carte" && !!q("#rcMap") && !RICO.fondu(),
     garde: () => niv(),
     etapes: [
-      { v: 2, nouveau: 1, sel: "#rcMap", t: "Voici la <b>carte des lieux</b>. Chaque lieu a 10 niveaux, à ton rythme." },
-      { v: 2, sel: '#rcMap [data-v="1"]', click: 1, geste: "toucher", t: "Touche le <b>Lac de Zeni</b> pour commencer." },
-      { v: 2, sel: '#rcChem [data-v="1"]', click: 1, geste: "toucher", t: "Voici le chemin des niveaux. Touche le <b>niveau 1</b>." },
-      { v: 2, sel: "#rcNvH", t: "Ton <b>objectif</b> est écrit ici. Les petits ronds sont les <b>pierres</b> qu’il te reste." },
+      {
+        v: 2,
+        nouveau: 1,
+        sel: "#rcMap",
+        t: "Voici la <b>carte des lieux</b>. Chaque lieu a 10 niveaux, à ton rythme.",
+      },
+      {
+        v: 2,
+        sel: '#rcMap [data-v="1"]',
+        click: 1,
+        geste: "toucher",
+        t: "Touche le <b>Lac de Zeni</b> pour commencer.",
+      },
+      {
+        v: 2,
+        sel: '#rcChem [data-v="1"]',
+        click: 1,
+        geste: "toucher",
+        t: "Voici le chemin des niveaux. Touche le <b>niveau 1</b>.",
+      },
+      {
+        v: 2,
+        sel: "#rcNvH",
+        t: "Ton <b>objectif</b> est écrit ici. Les petits ronds sont les <b>pierres</b> qu’il te reste.",
+      },
       {
         v: 2,
         play: 1,
@@ -164247,7 +166010,12 @@ body.calm #tuc.blk .tup.tunu {
         until: () => RCNIV.vue() !== "jeu",
         okPos: () => RICO.finEcran(),
       },
-      { v: 2, t: "Moins tu utilises de pierres, plus tu gagnes d’<b>étoiles</b> (jusqu’à 3). Chaque niveau réussi te donne aussi des bulles 🫧.", btn: "C’est parti", end: 1 },
+      {
+        v: 2,
+        t: "Moins tu utilises de pierres, plus tu gagnes d’<b>étoiles</b> (jusqu’à 3). Chaque niveau réussi te donne aussi des bulles 🫧.",
+        btn: "C’est parti",
+        end: 1,
+      },
     ],
   });
   nouveaute(
@@ -164369,17 +166137,164 @@ body.calm #tuc.blk .tup.tunu {
     ecran: () => enJeu() && RICO.lieuActuel().decor === "volcan" && RICO.volcan() > 0.6,
     garde: () => niv() && (RCNIV.vue() === "jeu" || RCNIV.vue() === "fin"),
     etapes: [
-      { v: 16, nouveau: 1, sel: "#rcCv", cible: crete, t: "Le volcan <b>se réveille</b> ! Tout doux : il soulève une <b>houle</b> qui arrive vers toi." },
-      { v: 16, play: 1, sel: "#rcCv", pre: () => (n0 = RCNIV.lances()), trajet: vers(crete), t: "Lance pendant la houle : une vague qui passe <b>soulève ta pierre</b>.", until: lanceFini, okPos: () => RICO.finEcran() },
-      { v: 16, t: "Le volcan se réveille de temps en temps : profites-en pour aller plus loin.", btn: "Compris", end: 1 },
+      {
+        v: 16,
+        nouveau: 1,
+        sel: "#rcCv",
+        cible: crete,
+        t: "Le volcan <b>se réveille</b> ! Tout doux : il soulève une <b>houle</b> qui arrive vers toi.",
+      },
+      {
+        v: 16,
+        play: 1,
+        sel: "#rcCv",
+        pre: () => (n0 = RCNIV.lances()),
+        trajet: vers(crete),
+        t: "Lance pendant la houle : une vague qui passe <b>soulève ta pierre</b>.",
+        until: lanceFini,
+        okPos: () => RICO.finEcran(),
+      },
+      {
+        v: 16,
+        t: "Le volcan se réveille de temps en temps : profites-en pour aller plus loin.",
+        btn: "Compris",
+        end: 1,
+      },
+    ],
+  });
+  // ===== mode Empilement =====
+  const emp = () => ok() && RICO.etat.mode === "empilement" && !!window.RCEMP;
+  const empCalme = () => emp() && RCEMP.pret() && !RCEMP.tient() && !RCEMP.anim();
+  // la main va d'une pierre de la plage jusqu'au-dessus de la pile
+  const empTrajet = (de) => () => {
+    const a = de(),
+      b = RCEMP.dessus();
+    if (!a || !b) return null;
+    const r = (v) => Math.round(v / 6) * 6;
+    return [
+      [r(a[0]), r(a[1])],
+      [r((a[0] + b[0]) / 2), r(Math.min(a[1], b[1]) - 30)],
+      [r(b[0]), r(b[1])],
+    ];
+  };
+  let e0 = 0;
+  const empPose = () => RCEMP.n() > e0 && !RCEMP.anim() && !RCEMP.tient();
+  TJ.ajouter("ricochets-empilement", {
+    ecran: () => empCalme() && RCEMP.n() === 0,
+    garde: () => emp(),
+    etapes: [
+      {
+        v: 17,
+        nouveau: 1,
+        sel: "#rcCv",
+        cible: () => RCEMP.socle(),
+        t: "Ici, on <b>empile des pierres</b> en équilibre, tout doucement, sur ce grand galet plat.",
+      },
+      {
+        v: 17,
+        play: 1,
+        sel: "#rcCv",
+        pre: () => (e0 = RCEMP.n()),
+        trajet: empTrajet(() => RCEMP.libre(0)),
+        t: "Prends une pierre sur la plage, <b>glisse-la au-dessus</b>, puis lâche.",
+        until: empPose,
+        okPos: () => RCEMP.sommet(),
+      },
+      {
+        v: 17,
+        play: 1,
+        sel: "#rcCv",
+        pre: () => (e0 = RCEMP.n()),
+        trajet: empTrajet(() => RCEMP.libre(0)),
+        t: "Encore une : pose-la <b>bien au milieu</b>.",
+        until: empPose,
+        okPos: () => RCEMP.sommet(),
+      },
+      {
+        v: 17,
+        t: "Bravo ! Empile autant que tu veux : ta plus haute pile devient ton <b>record</b>.",
+        btn: "C’est parti",
+        end: 1,
+      },
+    ],
+  });
+  TJ.ajouter("ricochets-equilibre", {
+    ecran: () => empCalme() && RCEMP.n() >= 3 && TJ.vu("ricochets-empilement") > 0,
+    garde: () => emp(),
+    etapes: [
+      {
+        v: 18,
+        nouveau: 1,
+        sel: "#rcCv",
+        cible: () => RCEMP.sommet(),
+        t: "Quand tu tiens une pierre, un <b>fil</b> descend vers ta pile. Clair : elle tiendra. <b>Orangé</b> : elle va vaciller. <b>Rose</b> : elle va tomber.",
+      },
+      {
+        v: 18,
+        play: 1,
+        sel: "#rcCv",
+        pre: () => (e0 = RCEMP.n()),
+        trajet: empTrajet(() => RCEMP.libre(0)),
+        t: "Prends une pierre, regarde le fil, et pose-la quand il est <b>clair</b>.",
+        until: empPose,
+        okPos: () => RCEMP.sommet(),
+      },
+      {
+        v: 18,
+        t: "Plus la pile monte, plus le milieu compte. Les pierres plates aident.",
+        btn: "Compris",
+        end: 1,
+      },
+    ],
+  });
+  TJ.ajouter("ricochets-chute", {
+    ecran: () => empCalme() && RCEMP.tombees() > 0 && TJ.vu("ricochets-empilement") > 0,
+    garde: () => emp(),
+    etapes: [
+      {
+        v: 19,
+        nouveau: 1,
+        sel: "#rcCv",
+        cible: () => RCEMP.tombee(),
+        t: "Ta pile a basculé, ce n’est pas grave ! Les pierres tombées restent sur la plage : tu peux les <b>reprendre</b>.",
+      },
+      {
+        v: 19,
+        play: 1,
+        sel: "#rcCv",
+        pre: () => (e0 = RCEMP.n()),
+        trajet: empTrajet(() => RCEMP.tombee()),
+        t: "Reprends une pierre tombée et repose-la sur ta pile.",
+        until: empPose,
+        okPos: () => RCEMP.sommet(),
+      },
+      {
+        v: 19,
+        t: "Tu peux aussi reprendre la <b>pierre du haut</b> de ta pile pour la reposer mieux.",
+        btn: "Compris",
+        end: 1,
+      },
     ],
   });
   TJ.ajouter("ricochets-pierre", {
     ecran: () => enJeu() && RCNIV.possede().length > 1 && !!q("#rcPie.on"),
     garde: () => niv() && RCNIV.vue() === "jeu",
     etapes: [
-      { v: 5, nouveau: 1, sel: "#rcPie .rcPc:not(.on)", click: 1, geste: "toucher", t: "Tu as une nouvelle pierre ! Touche-la pour la prendre en main." },
-      { v: 5, sel: "#rcPie", t: "Chaque pierre a son petit effet : plus plate, plus lourde… Change de pierre avant un lancer, quand tu veux.", btn: "Compris", end: 1 },
+      {
+        v: 5,
+        nouveau: 1,
+        sel: "#rcPie .rcPc:not(.on)",
+        click: 1,
+        geste: "toucher",
+        t: "Tu as une nouvelle pierre ! Touche-la pour la prendre en main.",
+      },
+      {
+        v: 5,
+        sel: "#rcPie",
+        t: "Chaque pierre a son petit effet : plus plate, plus lourde… Change de pierre avant un lancer, quand tu veux.",
+        btn: "Compris",
+        end: 1,
+      },
     ],
   });
   // garder le doigt sur une pierre : sa fiche (son effet comparé aux autres)
@@ -164387,9 +166302,28 @@ body.calm #tuc.blk .tup.tunu {
     ecran: () => enJeu() && RCNIV.possede().length > 1 && !!q("#rcPie.on") && TJ.vu("ricochets-pierre") > 0,
     garde: () => niv() && RCNIV.vue() === "jeu",
     etapes: [
-      { v: 8, nouveau: 1, play: 1, sel: "#rcPie .rcPc.on", geste: "maintenir", t: "Garde le doigt sur une pierre pour voir ce qu’elle a de <b>spécial</b>.", until: () => RCNIV.fiche() },
-      { v: 8, play: 1, sel: "#rcFiche", t: "Les barres montrent son effet ; les petits ronds, tes autres pierres. Lâche pour fermer.", until: () => !RCNIV.fiche() },
-      { v: 8, t: "Bien ! Tu peux regarder la fiche de chaque pierre, quand tu veux.", btn: "Compris", end: 1 },
+      {
+        v: 8,
+        nouveau: 1,
+        play: 1,
+        sel: "#rcPie .rcPc.on",
+        geste: "maintenir",
+        t: "Garde le doigt sur une pierre pour voir ce qu’elle a de <b>spécial</b>.",
+        until: () => RCNIV.fiche(),
+      },
+      {
+        v: 8,
+        play: 1,
+        sel: "#rcFiche",
+        t: "Les barres montrent son effet ; les petits ronds, tes autres pierres. Lâche pour fermer.",
+        until: () => !RCNIV.fiche(),
+      },
+      {
+        v: 8,
+        t: "Bien ! Tu peux regarder la fiche de chaque pierre, quand tu veux.",
+        btn: "Compris",
+        end: 1,
+      },
     ],
   });
 })();

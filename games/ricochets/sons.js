@@ -17,7 +17,11 @@
  *
  * RC_SONS().faire(nom) → { sr, ch: [Float32Array, …] } ; noms : vent, feuil, riv, cascade, grond, ressacN, ressacGN
  * (galets), clapotN, clapotGN (galets), splashN, ploufN, blopN, vapeur, sableN, glisseSable, glisseGlace, froissN,
- * swishN (N = variante). Même nom = même son (graine fixe).
+ * swishN, tocN, gravN (N = variante). Même nom = même son (graine fixe).
+ *   empilement  toc = pierre posée sur pierre : quelques modes de la pierre (fréquences non harmoniques, amortis en
+ *            quelques dizaines de ms) et un petit choc sourd, attaque arrondie et filtre doux (pas de clic) ; un second
+ *            contact plus faible, la pierre qui s'assied. grav = galets qui roulent sous une pierre : grains fenêtrés
+ *            (sans arête), graves et serrés au début puis épars, filtrés sous 2,2 kHz (pas de souffle aigu).
  */
 function RC_SONS() {
   const PI2 = Math.PI * 2;
@@ -122,6 +126,20 @@ function RC_SONS() {
       d[j] += e * (Math.sin(w * i) * (1 - bruit) + (r() * 2 - 1) * bruit) * (i < att ? i / att : 1);
       e *= q;
     }
+  }
+  // grain : sinus dans une fenêtre de Hann (aucune arête, donc aucun clic)
+  function grain(d, sr, t0, f, dur, a) {
+    const i0 = Math.floor(t0 * sr),
+      len = Math.min(d.length - i0, Math.max(8, Math.floor(dur * sr))),
+      w = (PI2 * f) / sr;
+    for (let i = 0; i < len; i++) d[i0 + i] += a * Math.sin(w * i) * (0.5 - 0.5 * Math.cos((PI2 * i) / len));
+  }
+  // passe-bas doux (deux fois), pour arrondir un son court
+  function adoucirAigus(d, sr, fc) {
+    const f = Svf(sr).regler(fc, 0.6),
+      g = Svf(sr).regler(fc, 0.6);
+    for (let i = 0; i < d.length; i++) d[i] = g.pas(f.pas(d[i]).lp).lp;
+    return d;
   }
   // fin de boucle : les X derniers échantillons se fondent dans le début (bruits filtrés)
   function boucler(d, n, X) {
@@ -587,6 +605,64 @@ function RC_SONS() {
         );
       clic(d, sr, 0.003, 420 + r() * 200, 0.01, 0.6, r, 0.3);
       return { sr, ch: adoucir(normaliser([d], 0.8), sr, 20) };
+    },
+    // pierre posée sur une autre pierre : « toc » mat et rond
+    toc(v) {
+      const sr = 32000,
+        n = Math.floor(0.3 * sr),
+        r = alea(1701 + v * 53),
+        d = new Float32Array(n),
+        f0 = 480 + v * 95 + r() * 40,
+        att = Math.round(sr * 0.0025);
+      const coup = (t0, a) => {
+        [
+          [1, 1, 0.045],
+          [2.32, 0.55, 0.03],
+          [3.91, 0.3, 0.02],
+          [5.7, 0.14, 0.013],
+        ].forEach(([k, g, tau]) => {
+          const f = f0 * k * (1 + (r() - 0.5) * 0.04),
+            i0 = Math.floor(t0 * sr),
+            w = (PI2 * f) / sr;
+          for (let i = 0; i < Math.min(n - i0, sr * tau * 7); i++)
+            d[i0 + i] +=
+              a *
+              g *
+              Math.sin(w * i) *
+              Math.exp(-i / (sr * tau)) *
+              (i < att ? 0.5 - 0.5 * Math.cos((Math.PI * i) / att) : 1);
+        });
+        // choc sourd (le poids de la pierre)
+        const fb = 150 + r() * 70,
+          i0 = Math.floor(t0 * sr),
+          ab = Math.round(sr * 0.004);
+        for (let i = 0; i < Math.min(n - i0, sr * 0.2); i++)
+          d[i0 + i] +=
+            a *
+            0.9 *
+            Math.sin((PI2 * fb * i) / sr) *
+            Math.exp(-i / (sr * 0.03)) *
+            (i < ab ? 0.5 - 0.5 * Math.cos((Math.PI * i) / ab) : 1);
+      };
+      coup(0.004, 1);
+      coup(0.022 + r() * 0.015, 0.22);
+      adoucirAigus(d, sr, 2500);
+      return { sr, ch: adoucir(normaliser([d], 0.8), sr, 60) };
+    },
+    // galets qui roulent sous une pierre (prise ou posée sur la plage)
+    grav(v) {
+      const sr = 32000,
+        D = 0.34,
+        n = Math.floor(D * sr),
+        r = alea(1801 + v * 59),
+        d = new Float32Array(n);
+      for (let k = 40 + Math.floor(r() * 20); k > 0; k--) {
+        const t = Math.pow(r(), 2.2) * (D - 0.05);
+        grain(d, sr, t, logu(r, 380, 1500), 0.003 + r() * 0.006, (0.25 + r() * 0.75) * Math.exp(-t / 0.12));
+      }
+      grain(d, sr, 0.002, 110 + r() * 40, 0.05, 0.5);
+      adoucirAigus(d, sr, 2200);
+      return { sr, ch: adoucir(normaliser([d], 0.75), sr, 40) };
     },
     // la pierre fend l'air au lancer
     swish(v) {

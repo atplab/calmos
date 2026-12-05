@@ -11,7 +11,8 @@
 // Points d'accroche appelés par jeu.js et niveaux.js :
 //   RCA.evenement(nom, force)        nom = "lancer" | "rebond" | "plouf" | "record" | "mode" | "vague" | "feuille" |
 //                                    "souffle" | "sable" | "glace" | "pose" | "eruption" ; mode Niveaux : "cible" |
-//                                    "nenuphar" | "etoile" | "pierre" ; force 0..1
+//                                    "nenuphar" | "etoile" | "pierre" ; mode Empilement : "prendre" | "poser" |
+//                                    "vacille" | "tombe" | "rendre" (et "plouf", "record") ; force 0..1
 //   RCA.ambiance(lieu, mode, meteo)  lieu = "lac" (Zeni) | clé du lieu de RC_LIEUX ; meteo = { moment, nuage, meteo }
 //   RCA.stabilite(x)                 pendant le vol : 0 = pierre qui vacille, 1 = pierre bien stable
 // L'heure est lue en continu (RICO.ciel().e = hauteur du soleil) : l'ambiance glisse doucement de l'aube à la nuit.
@@ -762,6 +763,14 @@ var rcMu = {
         "plouf2",
         "swish0",
         "swish1",
+        // Empilement : pierre sur pierre, galets
+        "toc0",
+        "toc1",
+        "toc2",
+        "toc3",
+        "grav0",
+        "grav1",
+        "grav2",
       ];
     if (p.eau) for (let i = 0; i < 6; i++) l.push("clapot" + g + i);
     if (this.lieu === "lagune") l.push("sable0", "sable1", "sable2", "glisseSable");
@@ -1060,6 +1069,7 @@ var rcMu = {
       );
     if (nom === "pierre")
       return [0, 1, 2, 3, 4, 5, 7].forEach((k, i) => this.note(k, t + i * 0.09, 0.04, L.fx));
+    if (/^(prendre|poser|vacille|tombe|rendre)$/.test(nom)) return this.empile(nom, f, t);
     const { to, v } = this.ici(f);
     const note = (k, dt, g) => this.note(Math.max(0, reb - 1) + (k || 0), t + dt, g * v, to);
     let phase = "";
@@ -1112,6 +1122,31 @@ var rcMu = {
       }
     } else if (nom === "pose") {
       this.osc("sine", 340, 220, t, 0.08, 0.04 * v, to, 0.002);
+    }
+  },
+  // Empilement : sons près de la caméra (la pile est à un mètre), un peu à gauche ou à droite
+  empile(nom, f, t) {
+    const L = this.L,
+      r = () => this.hasard(),
+      to = this.place(L.fx, (r() - 0.5) * 0.3, 0),
+      sol = this.galets() ? 1 : 0.6;
+    let n = 0;
+    try {
+      n = RCEMP.n();
+    } catch (e) {}
+    if (nom === "prendre") {
+      this.jouerSon(this.variante("grav", 3), t, to, 0.16 * sol * (0.5 + 0.5 * f), 0.9 + 0.2 * r());
+    } else if (nom === "poser") {
+      // « toc » de la pierre, et une note qui monte avec la pile
+      this.jouerSon(this.variante("toc", 4), t, to, 0.22 + 0.2 * f, 0.92 + 0.16 * r());
+      this.note(Math.max(0, n - 1), t + 0.03, 0.018 + 0.012 * f, to);
+    } else if (nom === "vacille") {
+      this.jouerSon(this.variante("toc", 4), t, to, 0.06 * f + 0.02, 1.15 + 0.2 * r());
+    } else if (nom === "tombe") {
+      this.jouerSon(this.variante("toc", 4), t, to, 0.12 + 0.18 * f, 0.7 + 0.15 * r());
+      this.jouerSon(this.variante("grav", 3), t + 0.01, to, (0.1 + 0.15 * f) * sol, 0.85 + 0.2 * r());
+    } else if (nom === "rendre") {
+      this.jouerSon(this.variante("grav", 3), t, to, 0.12 * sol, 0.95 + 0.15 * r());
     }
   },
   ambianceLieu(lieu, mode, m) {
