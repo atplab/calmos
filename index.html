@@ -99807,7 +99807,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1623 · gs875${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1624 · gs876${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99816,7 +99816,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1623 · gs875 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1624 · gs876 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -141143,7 +141143,21 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     if (!w) return;
     w.hidden = false;
     w.className = "cnlw cnlwin";
-    w.innerHTML = `<div class="cnlcard"><b>Zeni passe l’écluse</b><span>Solution en ${coupsTxt(P.niv.coups)}</span><small>Tu l’as fait en ${coupsTxt(c)}</small><button class="cnlk cnlp" data-a="cnlN">Niveau suivant</button><button class="cnlk" data-a="cnlR">Rejouer ce niveau</button></div>`;
+    // bulles : 2 aux 10 premiers niveaux, 3 ensuite, une seule fois par niveau
+    let bl = 0;
+    const kb = "cn:b:" + P.n;
+    if (!st.get(kb, 0)) {
+      st.set(kb, 1);
+      const g = P.n <= 10 ? 2 : 3;
+      bl = typeof dmR === "function" ? dmR("canal", g) : g;
+      if (bl) {
+        fl += bl;
+        st.set("fl", fl);
+        typeof FLX === "function" && document.querySelectorAll("#cnl .chip").forEach((e) => (e.textContent = "🫧 " + FLX()));
+      }
+      typeof styGain === "function" && styGain(g);
+    }
+    w.innerHTML = `<div class="cnlcard"><b>Zeni passe l’écluse</b><span>Solution en ${coupsTxt(P.niv.coups)}</span><small>Tu l’as fait en ${coupsTxt(c)}</small>${bl ? `<span>🫧 +${bl} bulles</span>` : ""}<button class="cnlk cnlp" data-a="cnlN">Niveau suivant</button><button class="cnlk" data-a="cnlR">Rejouer ce niveau</button></div>`;
   }
 
   // ---------- Transition « Niveau suivant » : Zeni quitte l'écluse et vogue jusqu'au prochain ponton ----------
@@ -153060,7 +153074,7 @@ const RC_NIVEAUX = [];
       e = v.etoiles,
       k = 1 + (N.lances <= e.l[0] || (e.r && N.meilleur >= e.r[0]) ? 1 : 0) + (N.lances <= e.l[1] || (e.r && N.meilleur >= e.r[1]) ? 1 : 0),
       prem = v.aleatoire ? !v.fait : !s[v.id],
-      gain = v.aleatoire ? 2 : 6;
+      gain = !v.aleatoire && v.id <= 10 ? 2 : 3; // 2 bulles aux 10 premiers niveaux, 3 ensuite
     if (v.aleatoire) {
       // niveau sans fin : compté une fois
       if (prem) {

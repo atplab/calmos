@@ -1129,7 +1129,21 @@
     if (!w) return;
     w.hidden = false;
     w.className = "cnlw cnlwin";
-    w.innerHTML = `<div class="cnlcard"><b>Zeni passe l’écluse</b><span>Solution en ${coupsTxt(P.niv.coups)}</span><small>Tu l’as fait en ${coupsTxt(c)}</small><button class="cnlk cnlp" data-a="cnlN">Niveau suivant</button><button class="cnlk" data-a="cnlR">Rejouer ce niveau</button></div>`;
+    // bulles : 2 aux 10 premiers niveaux, 3 ensuite, une seule fois par niveau
+    let bl = 0;
+    const kb = "cn:b:" + P.n;
+    if (!st.get(kb, 0)) {
+      st.set(kb, 1);
+      const g = P.n <= 10 ? 2 : 3;
+      bl = typeof dmR === "function" ? dmR("canal", g) : g;
+      if (bl) {
+        fl += bl;
+        st.set("fl", fl);
+        typeof FLX === "function" && document.querySelectorAll("#cnl .chip").forEach((e) => (e.textContent = "🫧 " + FLX()));
+      }
+      typeof styGain === "function" && styGain(g);
+    }
+    w.innerHTML = `<div class="cnlcard"><b>Zeni passe l’écluse</b><span>Solution en ${coupsTxt(P.niv.coups)}</span><small>Tu l’as fait en ${coupsTxt(c)}</small>${bl ? `<span>🫧 +${bl} bulles</span>` : ""}<button class="cnlk cnlp" data-a="cnlN">Niveau suivant</button><button class="cnlk" data-a="cnlR">Rejouer ce niveau</button></div>`;
   }
 
   // ---------- Transition « Niveau suivant » : Zeni quitte l'écluse et vogue jusqu'au prochain ponton ----------

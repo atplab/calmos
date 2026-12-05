@@ -756,7 +756,7 @@
       e = v.etoiles,
       k = 1 + (N.lances <= e.l[0] || (e.r && N.meilleur >= e.r[0]) ? 1 : 0) + (N.lances <= e.l[1] || (e.r && N.meilleur >= e.r[1]) ? 1 : 0),
       prem = v.aleatoire ? !v.fait : !s[v.id],
-      gain = v.aleatoire ? 2 : 6;
+      gain = !v.aleatoire && v.id <= 10 ? 2 : 3; // 2 bulles aux 10 premiers niveaux, 3 ensuite
     if (v.aleatoire) {
       // niveau sans fin : compté une fois
       if (prem) {
