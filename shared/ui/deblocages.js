@@ -2,7 +2,6 @@ const GAV = {
   galac: [2026, 10, 1],
   blocs: [2099, 0, 1],
   airhockey: [2026, 11, 4],
-  canal: [2026, 11, 7],
   demenage: [2026, 11, 12],
   planetes: [2026, 10, 1],
   neige: [2026, 11, 1],

@@ -2,7 +2,7 @@ const ADVF = [
   0, 0, 10, 15, 0, 10, 15, 0, 20, 15, 25, 15, 0, 20, 20, 30, 20, 20, 25, 0, 30, 30, 25, 30, 50, 0, 20, 20,
   25, 25, 30, 0,
 ];
-const ADVS = { 1: "neige", 4: "air", 5: "rico", 7: "canal", 12: "dem", 19: "deco", 25: "fish", 31: "fw" };
+const ADVS = { 19: "deco", 25: "fish", 31: "fw" };
 const ADVI = { neige: "⛄", air: "🏒", rico: "🪨", canal: "⛵", dem: "🏠", deco: "🎄", fish: "🐟", fw: "🎆" };
 function advY() {
   const e = new Date();
