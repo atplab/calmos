@@ -4,10 +4,11 @@
    Nouvelles mécaniques (v: 2, 3…) : chacune a son propre identifiant TJ (ricochets-niveaux, -bouees, -cibles, -pierre,
    -nenuphars, -rochers, -fiche, -vagues, -courant, -feuilles, -riviere, -fumerolles, -ilots, -glace, -eruption ;
    Empilement : -empilement (prendre, poser), -equilibre (le fil, à 3 pierres), -chute (après une pile tombée : reprendre
-   les pierres tombées, ou la pierre du haut)), lancé à la première
+   les pierres tombées, ou la pierre du haut)) ; Cabane : -cabane (l'étagère, la fiche d'une pierre), -poche (emporter
+   une pierre), -carnet (ouvrir, tourner la page), -fenetre (choisir le lac, s'il y en a au moins 2)), lancé à la première
    apparition de l'élément (dans son lieu) et seulement pour qui ne l'a pas vu : ainsi,
    passer le tutoriel de base ne marque pas les suivants comme vus. Repères à l'écran : window.RCNIV (niveaux.js),
-   window.RCEMP (empilement.js). */
+   window.RCEMP (empilement.js), window.RCCAB (cabane.js). */
 (() => {
   const q = (s) => document.querySelector(s);
   const ok = () => cur === "ricochets" && !!window.RICO && !!q("#rcCv");
@@ -407,6 +408,108 @@
       {
         v: 19,
         t: "Tu peux aussi reprendre la <b>pierre du haut</b> de ta pile pour la reposer mieux.",
+        btn: "Compris",
+        end: 1,
+      },
+    ],
+  });
+  // ===== mode Cabane =====
+  const cab = () => ok() && RICO.etat.mode === "cabane" && !!window.RCCAB;
+  const ficheOn = () => !!q("#rcCabF.on");
+  const carnetOn = () => !!q("#rcCabN.on");
+  const cabCalme = () => cab() && RCCAB.pret() && !ficheOn() && !carnetOn() && !q(".rcCabS");
+  TJ.ajouter("ricochets-cabane", {
+    ecran: () => cabCalme() && !!q(".rcCabP.ok"),
+    garde: () => cab(),
+    etapes: [
+      {
+        v: 20,
+        nouveau: 1,
+        sel: "#rcCabZ",
+        t: "Bienvenue dans ta <b>cabane</b> ! Sur l’étagère, les pierres que tu as trouvées.",
+      },
+      {
+        v: 20,
+        sel: ".rcCabP.ok",
+        click: 1,
+        geste: "toucher",
+        t: "Touche une pierre pour voir <b>sa fiche</b>.",
+        until: ficheOn,
+      },
+      {
+        v: 20,
+        t: "Les formes pâles, ce sont les pierres qui t’attendent encore, au fil des lieux.",
+        btn: "Compris",
+        end: 1,
+      },
+    ],
+  });
+  TJ.ajouter("ricochets-poche", {
+    ecran: () => cab() && ficheOn() && !!q(".rcCabFb .rcCabPo") && TJ.vu("ricochets-cabane") > 0,
+    garde: () => cab() && ficheOn(),
+    etapes: [
+      {
+        v: 21,
+        nouveau: 1,
+        sel: ".rcCabFb .rcCabPo",
+        click: 1,
+        geste: "toucher",
+        t: "Touche <b>Emporter</b> : cette pierre sera dans ta main pour les ricochets.",
+        until: () => !!RCCAB.poche(),
+      },
+      {
+        v: 21,
+        t: "Tu peux la <b>reposer</b> ici quand tu veux.",
+        btn: "Compris",
+        end: 1,
+      },
+    ],
+  });
+  TJ.ajouter("ricochets-carnet", {
+    ecran: () => cabCalme() && TJ.vu("ricochets-cabane") > 0 && !!q("#rcCabCar"),
+    garde: () => cab(),
+    etapes: [
+      {
+        v: 22,
+        nouveau: 1,
+        sel: "#rcCabCar",
+        click: 1,
+        geste: "toucher",
+        t: "Voici ton <b>carnet</b>. Touche-le pour l’ouvrir.",
+        until: carnetOn,
+      },
+      {
+        v: 22,
+        sel: "#rcCabN .rcCnS2:not([disabled])",
+        click: 1,
+        geste: "toucher",
+        t: "Touche la flèche pour <b>tourner la page</b>.",
+      },
+      {
+        v: 22,
+        t: "Tes souvenirs s’y écrivent tout seuls : tes ricochets, tes lieux, tes pierres.",
+        btn: "Compris",
+        end: 1,
+      },
+    ],
+  });
+  TJ.ajouter("ricochets-fenetre", {
+    ecran: () => cabCalme() && TJ.vu("ricochets-carnet") > 0 && RCCAB.lieux().length >= 2,
+    garde: () => cab(),
+    etapes: [
+      {
+        v: 23,
+        nouveau: 1,
+        sel: "#rcCabFen",
+        click: 1,
+        geste: "toucher",
+        t: "Touche la <b>fenêtre</b>.",
+        until: () => !!q(".rcCabS"),
+      },
+      {
+        v: 23,
+        sel: ".rcCabS",
+        t: "Touche un lac : tu le verras par la fenêtre.",
         btn: "Compris",
         end: 1,
       },

@@ -12,7 +12,10 @@
 //   RCA.evenement(nom, force)        nom = "lancer" | "rebond" | "plouf" | "record" | "mode" | "vague" | "feuille" |
 //                                    "souffle" | "sable" | "glace" | "pose" | "eruption" ; mode Niveaux : "cible" |
 //                                    "nenuphar" | "etoile" | "pierre" ; mode Empilement : "prendre" | "poser" |
-//                                    "vacille" | "tombe" | "rendre" (et "plouf", "record") ; force 0..1
+//                                    "vacille" | "tombe" | "rendre" (et "plouf", "record") ; mode Cabane : "cabane"
+//                                    (on entre, porte de bois) | "etagere" (prendre une pierre) | "reposer" |
+//                                    "poche" | "carnet" | "page" | "fenetre" ; force 0..1
+//   Dans la Cabane (mode "cabane"), l'ambiance du dehors passe à travers les murs : plus sourde et plus basse.
 //   RCA.ambiance(lieu, mode, meteo)  lieu = "lac" (Zeni) | clé du lieu de RC_LIEUX ; meteo = { moment, nuage, meteo }
 //   RCA.stabilite(x)                 pendant le vol : 0 = pierre qui vacille, 1 = pierre bien stable
 // L'heure est lue en continu (RICO.ciel().e = hauteur du soleil) : l'ambiance glisse doucement de l'aube à la nuit.
@@ -286,8 +289,7 @@ var rcMu = {
     L.echIn.gain.setTargetAtTime(e[0], t, 0.3);
     L.ech.delayTime.setTargetAtTime(e[1], t, 0.3);
     L.echFb.gain.setTargetAtTime(e[0] ? 0.28 : 0, t, 0.3);
-    const m = this.meteo;
-    L.voile.frequency.setTargetAtTime(m === "neige" ? 1900 : m === "brume" ? 3200 : 9000, t, 1.5);
+    L.voile.frequency.setTargetAtTime(this.voileF(), t, 1.5);
     this.mel = [];
     this.n.pad = 0;
     const bes = this.besoins();
@@ -306,6 +308,11 @@ var rcMu = {
         n: 0,
       });
   },
+  // voile de l'ambiance : brume, neige, ou les murs de la cabane
+  voileF() {
+    const m = this.meteo;
+    return this.dedans ? 700 : m === "neige" ? 1900 : m === "brume" ? 3200 : 9000;
+  },
   // volumes des trois voies selon les réglages et l'état
   gains() {
     const L = this.L,
@@ -313,7 +320,7 @@ var rcMu = {
       o = this.ouvert(),
       t = L.a.currentTime,
       vis = typeof document === "undefined" || !document.hidden || (typeof bgOn === "function" && bgOn()),
-      amb = pf.sfx && vis && (o || this.on) ? 1 : 0,
+      amb = pf.sfx && vis && (o || this.on) ? (this.dedans && o ? 0.6 : 1) : 0,
       fx = pf.sfx && vis && o ? 1 : 0,
       mus = pf.music && vis && this.on ? 1 : 0,
       V = this.vol_;
@@ -771,6 +778,13 @@ var rcMu = {
         "grav0",
         "grav1",
         "grav2",
+        // Cabane : planche, page du carnet
+        "bois0",
+        "bois1",
+        "bois2",
+        "page0",
+        "page1",
+        "page2",
       ];
     if (p.eau) for (let i = 0; i < 6; i++) l.push("clapot" + g + i);
     if (this.lieu === "lagune") l.push("sable0", "sable1", "sable2", "glisseSable");
@@ -1070,6 +1084,7 @@ var rcMu = {
     if (nom === "pierre")
       return [0, 1, 2, 3, 4, 5, 7].forEach((k, i) => this.note(k, t + i * 0.09, 0.04, L.fx));
     if (/^(prendre|poser|vacille|tombe|rendre)$/.test(nom)) return this.empile(nom, f, t);
+    if (/^(cabane|etagere|reposer|poche|carnet|page|fenetre)$/.test(nom)) return this.cabane(nom, f, t);
     const { to, v } = this.ici(f);
     const note = (k, dt, g) => this.note(Math.max(0, reb - 1) + (k || 0), t + dt, g * v, to);
     let phase = "";
@@ -1149,7 +1164,40 @@ var rcMu = {
       this.jouerSon(this.variante("grav", 3), t, to, 0.12 * sol, 0.95 + 0.15 * r());
     }
   },
+  // Cabane : sons de la pièce, tout près (pas de voile, un peu de réverbération)
+  cabane(nom, f, t) {
+    const L = this.L,
+      r = () => this.hasard(),
+      to = this.place(L.fx, (r() - 0.5) * 0.4, 0);
+    if (nom === "cabane") {
+      // la porte de bois qui se referme doucement
+      this.jouerSon(this.variante("bois", 3), t, to, 0.16, 0.55 + 0.05 * r());
+    } else if (nom === "etagere") {
+      this.jouerSon(this.variante("bois", 3), t, to, 0.07 + 0.05 * f, 1.05 + 0.1 * r());
+    } else if (nom === "reposer") {
+      this.jouerSon(this.variante("bois", 3), t, to, 0.13 + 0.08 * f, 0.95 + 0.1 * r());
+    } else if (nom === "poche") {
+      // deux pierres qui se touchent dans la poche, étouffées par le tissu
+      this.jouerSon(this.variante("toc", 4), t, to, 0.07, 0.8 + 0.1 * r());
+      this.jouerSon(this.variante("toc", 4), t + 0.11, to, 0.04, 0.9 + 0.1 * r());
+      this.osc("sine", 150, 95, t + 0.02, 0.18, 0.03, to, 0.01);
+      this.note(4, t + 0.18, 0.016, to);
+    } else if (nom === "carnet") {
+      this.jouerSon(this.variante("page", 3), t, to, 0.16 * (0.6 + 0.4 * f), 0.8);
+      this.osc("sine", 120, 85, t + 0.05, 0.2, 0.035 * (0.5 + 0.5 * f), to, 0.012);
+    } else if (nom === "page") {
+      this.jouerSon(this.variante("page", 3), t, to, 0.13, 0.95 + 0.1 * r());
+    } else if (nom === "fenetre") {
+      this.note(2, t, 0.02, to);
+      this.note(4, t + 0.14, 0.016, to);
+    }
+  },
   ambianceLieu(lieu, mode, m) {
+    const d = mode === "cabane";
+    if (d !== !!this.dedans) {
+      this.dedans = d;
+      this.L && this.L.voile.frequency.setTargetAtTime(this.voileF(), this.L.a.currentTime, 0.4);
+    }
     const k = lieu === "lac" ? "zeni" : this.P[lieu] ? lieu : "zeni",
       met = (m && m.meteo) || null;
     if (k !== this.lieu || met !== this.meteo) {

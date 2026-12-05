@@ -20,6 +20,8 @@
 // pile {n, e: Float32Array (8 vec4 par pierre)} : pierres de l'Empilement (empilement.js), dessinées par une troisième
 // passe à part (FSE, compilée à la demande par R.pilePrete(), au plus R.pileMax pierres selon la carte graphique) ;
 // le shader des lieux (FS) n'en sait rien.
+// Cabane (cabane.js) : E.cadre = [x, y, l, h] limite le calcul du lac à la fenêtre (scissor) ; R.vignette(d, l, h, o) =
+// une pierre seule rendue par le programme des pierres dans une image à part (canvas 2D) pour les étagères.
 (() => {
   "use strict";
 
@@ -3491,7 +3493,10 @@ void main(){
       gl.uniform4fv(u.uBat, E.bateaux);
       gl.uniform4fv(u.uOis, E.oiseaux);
       gl.uniform1f(u.uFen, E.fen);
+      // E.cadre = [x, y, l, h] (pixels, origine en bas) : seul ce cadre est calculé (la fenêtre de la Cabane)
+      E.cadre && (gl.enable(gl.SCISSOR_TEST), gl.scissor(E.cadre[0], E.cadre[1], E.cadre[2], E.cadre[3]));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      E.cadre && gl.disable(gl.SCISSOR_TEST);
       gl.disableVertexAttribArray(la);
       // pierres de l'Empilement
       E.pile && E.pile.n && dessinerPile(E, L, lum, W, H);
@@ -3647,6 +3652,97 @@ void main(){
       gl.disable(gl.SCISSOR_TEST);
       gl.disable(gl.BLEND);
     }
+    // ---------- vignette d'une pierre (étagère de la Cabane) : le programme des pierres, dans une image à part ----------
+    // d = 8 vec4 (comme une pierre de la pile, posée vers (0, 1, 0)), w × h pixels ; o = { pitch, dist, tan, sun,
+    // sunC, amb, ref, expo } ; renvoie un canvas 2D (alpha non prémultiplié), ou null si le programme n'est pas prêt.
+    let FBv = null;
+    R.vignette = (d, w, h, o) => {
+      if (!R.pilePrete()) return null;
+      o = o || {};
+      w = Math.max(8, Math.min(1024, Math.round(w)));
+      h = Math.max(8, Math.min(1024, Math.round(h)));
+      if (!FBv || FBv.w < w || FBv.h < h) {
+        FBv && (gl.deleteTexture(FBv.t), gl.deleteFramebuffer(FBv.f));
+        const W2 = Math.max(w, FBv ? FBv.w : 0),
+          H2 = Math.max(h, FBv ? FBv.h : 0),
+          t = gl.createTexture(),
+          f = gl.createFramebuffer();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W2, H2, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+        FBv = { t, f, w: W2, h: H2 };
+      }
+      const u = PE.u,
+        pi = o.pitch == null ? -0.5 : o.pitch,
+        D = o.dist || 1,
+        fw = [0, Math.sin(pi), Math.cos(pi)],
+        up = [0, Math.cos(pi), -Math.sin(pi)],
+        c = [-fw[0] * D, 1 - fw[1] * D, -fw[2] * D],
+        so = o.sun || [-0.35, 0.85, -0.4],
+        ls = Math.hypot(so[0], so[1], so[2]),
+        ref = o.ref || [0.5, 0.47, 0.43];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, FBv.f);
+      gl.viewport(0, 0, w, h);
+      gl.disable(gl.BLEND);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(PE.p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      const la = gl.getAttribLocation(PE.p, "p");
+      gl.enableVertexAttribArray(la);
+      gl.vertexAttribPointer(la, 2, gl.FLOAT, !1, 0, 0);
+      gl.uniform2f(u.uRes, w, h);
+      v3(u.uCam, c);
+      gl.uniformMatrix3fv(u.uCamM, !1, [1, 0, 0, ...up, ...fw]);
+      gl.uniform1f(u.uTan, o.tan || 0.1);
+      v3(u.uSun, [so[0] / ls, so[1] / ls, so[2] / ls]);
+      v3(u.uSunC, o.sunC || [1.05, 1, 0.92]);
+      v3(u.uZen, ref);
+      v3(u.uHor, ref);
+      v3(u.uAmb, o.amb || [0.42, 0.42, 0.45]);
+      gl.uniform1f(u.uNuit, 0);
+      gl.uniform1f(u.uAstre, 0);
+      gl.uniform1f(u.uExpo, o.expo || 1);
+      gl.uniform4f(u.uRv1, 0, 0, 0, 0);
+      gl.uniform4f(u.uRv2, 0, 0, 0, 0);
+      gl.uniform4f(u.uRv3, 0, 0, 1, 0);
+      gl.uniform4f(u.uPente, 0, 0, 0, 0);
+      gl.uniform4f(u.uRet, 0, 1, 1, 1);
+      gl.uniform1f(u.uNE, 1);
+      const e = new Float32Array(NE * 32);
+      e.set(d.subarray ? d.subarray(0, 32) : d);
+      gl.uniform4fv(u.uE, e);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disableVertexAttribArray(la);
+      const px = new Uint8Array(w * h * 4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      const cv2 = document.createElement("canvas");
+      cv2.width = w;
+      cv2.height = h;
+      const x2 = cv2.getContext("2d"),
+        im = x2.createImageData(w, h);
+      for (let y = 0; y < h; y++) {
+        const s = (h - 1 - y) * w * 4,
+          t = y * w * 4;
+        for (let i = 0; i < w * 4; i += 4) {
+          const a = px[s + i + 3];
+          if (!a) continue;
+          const k = 255 / a;
+          im.data[t + i] = Math.min(255, px[s + i] * k);
+          im.data[t + i + 1] = Math.min(255, px[s + i + 1] * k);
+          im.data[t + i + 2] = Math.min(255, px[s + i + 2] * k);
+          im.data[t + i + 3] = a;
+        }
+      }
+      x2.putImageData(im, 0, 0);
+      return cv2;
+    };
     R.detruire = () => {
       try {
         const x = gl.getExtension("WEBGL_lose_context");

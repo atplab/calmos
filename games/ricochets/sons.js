@@ -17,11 +17,14 @@
  *
  * RC_SONS().faire(nom) → { sr, ch: [Float32Array, …] } ; noms : vent, feuil, riv, cascade, grond, ressacN, ressacGN
  * (galets), clapotN, clapotGN (galets), splashN, ploufN, blopN, vapeur, sableN, glisseSable, glisseGlace, froissN,
- * swishN, tocN, gravN (N = variante). Même nom = même son (graine fixe).
+ * swishN, tocN, gravN, boisN, pageN (N = variante). Même nom = même son (graine fixe).
  *   empilement  toc = pierre posée sur pierre : quelques modes de la pierre (fréquences non harmoniques, amortis en
  *            quelques dizaines de ms) et un petit choc sourd, attaque arrondie et filtre doux (pas de clic) ; un second
  *            contact plus faible, la pierre qui s'assied. grav = galets qui roulent sous une pierre : grains fenêtrés
  *            (sans arête), graves et serrés au début puis épars, filtrés sous 2,2 kHz (pas de souffle aigu).
+ *   cabane   bois = pierre posée sur une planche (modes graves du bois, amortis très vite, et un petit « toc » de la
+ *            pierre), sous 2 kHz ; page = page du carnet qui tourne (souffle feutré sous 1,8 kHz qui enfle et retombe,
+ *            puis un « flop » grave quand elle se pose).
  */
 function RC_SONS() {
   const PI2 = Math.PI * 2;
@@ -663,6 +666,68 @@ function RC_SONS() {
       grain(d, sr, 0.002, 110 + r() * 40, 0.05, 0.5);
       adoucirAigus(d, sr, 2200);
       return { sr, ch: adoucir(normaliser([d], 0.75), sr, 40) };
+    },
+    // Cabane : une pierre posée sur une planche (étagère), ou la porte de bois qui se referme doucement :
+    // modes graves de la planche (bois : amortis très vite), petit « toc » de la pierre, attaque arrondie, rien d'aigu
+    bois(v) {
+      const sr = 32000,
+        n = Math.floor(0.32 * sr),
+        r = alea(1901 + v * 61),
+        d = new Float32Array(n),
+        f0 = 170 + v * 28 + r() * 20,
+        att = Math.round(sr * 0.003);
+      const mode = (t0, f, a, tau, at) => {
+        const i0 = Math.floor(t0 * sr),
+          w = (PI2 * f) / sr;
+        for (let i = 0; i < Math.min(n - i0, sr * tau * 7); i++)
+          d[i0 + i] +=
+            a *
+            Math.sin(w * i) *
+            Math.exp(-i / (sr * tau)) *
+            (i < at ? 0.5 - 0.5 * Math.cos((Math.PI * i) / at) : 1);
+      };
+      const coup = (t0, a) => {
+        [
+          [1, 1, 0.05],
+          [2.71, 0.45, 0.022],
+          [5.2, 0.18, 0.009],
+        ].forEach(([k, g, tau]) => mode(t0, f0 * k * (1 + (r() - 0.5) * 0.05), a * g, tau, att));
+        // la pierre elle-même, plus discrète
+        mode(t0 + 0.001, 620 + r() * 120, a * 0.22, 0.014, att);
+      };
+      coup(0.004, 1);
+      coup(0.03 + r() * 0.02, 0.18);
+      adoucirAigus(d, sr, 2000);
+      return { sr, ch: adoucir(normaliser([d], 0.8), sr, 60) };
+    },
+    // Cabane : une page du carnet qui tourne : papier qui glisse (souffle feutré, sous 1,8 kHz, qui enfle et retombe
+    // en douceur) puis la page qui se pose (petit « flop » grave). Aucun aigu.
+    page(v) {
+      const sr = 32000,
+        D = 0.55,
+        n = Math.floor(D * sr),
+        r = alea(2001 + v * 67),
+        bl = rose(r),
+        f1 = Svf(sr),
+        tp = 0.16 + r() * 0.05,
+        d = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const t = i / sr,
+          u = t < tp ? 0.5 - 0.5 * Math.cos((Math.PI * t) / tp) : Math.exp(-(t - tp) / 0.07);
+        if (!(i & 15)) f1.regler(420 + 700 * u, 0.7);
+        d[i] = f1.pas(bl()).bp * u * (0.85 + 0.15 * Math.sin(t * 37 + v));
+      }
+      const i0 = Math.floor((tp + 0.05) * sr),
+        fb = 95 + r() * 25,
+        ab = Math.round(sr * 0.006);
+      for (let i = 0; i < Math.min(n - i0, sr * 0.15); i++)
+        d[i0 + i] +=
+          0.5 *
+          Math.sin((PI2 * fb * i) / sr) *
+          Math.exp(-i / (sr * 0.03)) *
+          (i < ab ? 0.5 - 0.5 * Math.cos((Math.PI * i) / ab) : 1);
+      adoucirAigus(d, sr, 1800);
+      return { sr, ch: adoucir(normaliser([d], 0.7), sr, 30) };
     },
     // la pierre fend l'air au lancer
     swish(v) {

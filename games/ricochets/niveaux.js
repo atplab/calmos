@@ -1109,6 +1109,7 @@
   const ecr = (o) => RICO.ecran([o[1], o[0] === "b" ? 0.15 : 0, o[2]]);
   window.RCNIV = {
     vue: () => N.vue,
+    mondesLibres: () => mondesLibres(),
     niveau: () => N.v,
     reste: () => N.reste,
     lances: () => N.lances,

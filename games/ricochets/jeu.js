@@ -6,6 +6,7 @@
  *   jeu.js         ce fichier : état partagé, lobby, modes, physique, sauvegarde, accroches, changement de lieu
  *   niveaux.js     mode Niveaux : RC_NIVEAUX, carte des lieux, chemin des niveaux, objectifs, étoiles, caméra qui suit
  *   empilement.js  mode Empilement : pierres empilées en équilibre sur la berge (RICO.pile, dessinées par rendu.js)
+ *   cabane.js      mode Cabane : l'intérieur de la cabane, la fenêtre sur le lac, l'étagère des pierres, le carnet
  *   musique.js     RCA : sons du jeu, ambiance de chaque lieu selon l'heure, musique propre au lieu (rcMu, rcMus(on))
  *   tuto.js        tutoriel de Zeni (TJ.ajouter("ricochets", …))
  *   apparence.css  interface posée sur le lac
@@ -16,7 +17,7 @@
  *   RICO.etat        { mode, repli, lancers (cette session), vol (pierre en l'air), dernier {rebonds, distance} }
  *   RICO.ecrans      un écran par mode, RC_ECRANS[id] = { nom, court, ico, pret, lancer, cam {yaw, pitch},
  *                  entrer(), sortir(), panneau() → HTML de la carte du centre (modes pas encore prêts) }.
- *                  Modes : "libre", "niveaux", "empilement" (prêts), "cabane" (« Bientôt »).
+ *                  Modes : "libre", "niveaux", "empilement", "cabane" (tous prêts).
  *                  lancer peut être une fonction (vrai = une pierre en main, prête à partir).
  *   RC_NIVEAUX     tableau des niveaux, rempli par niveaux.js (voir l'en-tête de ce fichier).
  *   RICO.accroches   fonctions appelées par le jeu, vides par défaut ; les étapes suivantes les remplacent :
@@ -1179,10 +1180,22 @@ const RC_NIVEAUX = [];
       lieu: LIEU,
       jeu: JEU,
       pile: PILE,
+      cadre: cadreGL(),
     });
     if (P.s === "vol" || P.s === "glisse") hud(0);
     qualite(dt);
     RAF = requestAnimationFrame(image);
+  }
+  // cadre de la fenêtre de la Cabane (px CSS, origine en haut) → pixels du canvas (origine en bas)
+  let CADRE = null;
+  function cadreGL() {
+    if (!CADRE || !CV) return null;
+    const k = CV.width / W,
+      x = Math.max(0, Math.floor(CADRE[0] * k)),
+      y = Math.max(0, Math.floor((H - CADRE[1] - CADRE[3]) * k)),
+      x1 = Math.min(CV.width, Math.ceil((CADRE[0] + CADRE[2]) * k)),
+      y1 = Math.min(CV.height, Math.ceil((H - CADRE[1]) * k));
+    return x1 > x && y1 > y ? [x, y, x1 - x, y1 - y] : null;
   }
   // nouvelle pierre en main (au hasard, ou celle que le mode choisit)
   function nouvelleMain() {
@@ -1564,6 +1577,9 @@ const RC_NIVEAUX = [];
     pile: PILE,
     pileMax: () => (R && R.pileMax) || 0,
     pilePrete: () => !!(R && R.ok && R.pilePrete && R.pilePrete()),
+    // Cabane : vignette d'une pierre (canvas, ou null tant que le programme des pierres n'est pas prêt) ; cadre du lac
+    vignette: (d, w, h, o) => (R && R.ok && R.vignette ? R.vignette(d, w, h, o) : null),
+    cadre: (c) => (CADRE = c || null),
     taille: () => [W, H],
     fairePierre,
     nouvelleMain: () => nouvelleMain(),

@@ -3,7 +3,8 @@
  * La pile se dresse sur une grande pierre plate à demi enterrée (le socle), au bord de l'eau, dans le lieu affiché.
  * Des pierres du lieu (RC_LIEUX[i].pierres et le galet) attendent sur la plage, devant : on en prend une (toucher), on
  * la glisse au-dessus de la pile (elle suit le doigt de gauche à droite), on lâche : elle descend et se pose. On peut
- * aussi reprendre la pierre du haut de la pile. Lâcher la pierre en bas de l'écran la repose sur la plage.
+ * aussi reprendre la pierre du haut de la pile. Lâcher la pose toujours sur la pile, même le doigt sous la pierre ; seul
+ * un glissement vers le bas juste avant de lâcher (geste vif, ≈ 6 % de l'écran en 0,18 s) la repose sur la plage.
  *
  * Équilibre (modèle simple, dans le plan vertical face à la caméra) : chaque pierre a une demi-largeur le long de la
  * pile (corde de son contour, selon sa rotation), un profil d'épaisseur (lentille ou plaque : asp[0][2] « dalle »),
@@ -468,13 +469,27 @@
     if (EM.tenue === s) EM.tenue = null;
     EM.libres.includes(s) || EM.libres.push(s);
   }
-  function lacher(xEcran, yEcran) {
+  // glissement vers le bas juste avant de lâcher : sur les dernières 0,18 s, le doigt descend vite et franchement
+  function versLeBas(g) {
+    if (!g || !g.h || g.h.length < 2) return !1;
+    const H = RICO.taille()[1],
+      n = g.h[g.h.length - 1],
+      t0 = n[0] - 180;
+    let o = g.h[0];
+    for (const e of g.h)
+      if (e[0] >= t0) {
+        o = e;
+        break;
+      }
+    const dy = n[2] - o[2],
+      dx = n[1] - o[1];
+    return n[0] - o[0] > 20 && dy > H * 0.06 && dy > 1.5 * Math.abs(dx);
+  }
+  function lacher(bas) {
     const s = EM.tenue;
     if (!s) return;
-    const base = ecran([R.S[0], R.S[1], R.S[2]]),
-      H = RICO.taille()[1];
-    // lâchée en bas, devant la pile : elle retourne sur la plage
-    if (yEcran != null && base && yEcran > base[1] + H * 0.05) {
+    // lâchée en glissant vers le bas : elle retourne sur la plage (sinon elle se pose, où que soit le doigt)
+    if (bas) {
       rendre(s);
       son("rendre", 0.4);
       return;
@@ -538,16 +553,20 @@
             g.x = info.x;
             g.y = info.y;
             g.bouge = g.bouge || Math.hypot(g.x - g.x0, g.y - g.y0) > 10;
+            const t = performance.now();
+            (g.h || (g.h = [])).push([t, g.x, g.y]);
+            while (g.h.length > 2 && g.h[1][0] < t - 400) g.h.shift();
             return;
           }
           EM.g = null;
           // contact annulé (geste du système, tutoriel qui s'ouvre) : la pierre retourne sur la plage
           if (info.evt && /cancel/.test(info.evt.type))
             return EM.tenue && (rendre(EM.tenue), son("rendre", 0.3));
-          if (info.x != null) ((g.x = info.x), (g.y = info.y));
+          if (info.x != null)
+            ((g.x = info.x), (g.y = info.y), (g.h || (g.h = [])).push([performance.now(), g.x, g.y]));
           // un simple toucher : la pierre reste en main, au-dessus de la pile (on la place ensuite)
           if (!g.bouge && g.pris) return;
-          lacher(g.x, g.y);
+          lacher(versLeBas(g));
         },
         { cible: cv, annulation: !0 },
       ),
@@ -559,7 +578,7 @@
           if (a === "bougerGauche" || a === "bougerDroite") {
             s && (s.x = borne(s.x + (a === "bougerGauche" ? -0.008 : 0.008), -0.45, 0.45));
           } else if (a === "annuler") s && (rendre(s), son("rendre", 0.4));
-          else if (s) lacher(null, null);
+          else if (s) lacher(!1);
           else if (!occupe()) {
             const l = prenables().filter((x) => x.etat === "sol");
             l.length && prendre(l[0]);
