@@ -194,7 +194,9 @@
   };
   // mode illimité de l'application (UNL) : tous les lieux construits et tous leurs niveaux sont ouverts
   const illimite = () => typeof UNL === "function" && !!UNL();
-  const lieuOuvert = (l) => !!lieuDe(l) && lieuDe(l).pret && (l === 1 || fini(l - 1) || illimite());
+  // le lieu suivant s'ouvre après 5 niveaux réussis du lieu d'avant
+  const cinq = (l) => RC_NIVEAUX.filter((v) => v.lieu === l && sv()[v.id]).length >= 5;
+  const lieuOuvert = (l) => !!lieuDe(l) && lieuDe(l).pret && (l === 1 || cinq(l - 1) || illimite());
   const nivOuvert = (v) => v.n === 1 || !!sv()[v.id - 1] || illimite();
   // pierres lançables : le galet et les pierres de CE lieu déjà trouvées (chaque monde a ses pierres)
   const possede = (l) => {
@@ -756,7 +758,7 @@
       e = v.etoiles,
       k = 1 + (N.lances <= e.l[0] || (e.r && N.meilleur >= e.r[0]) ? 1 : 0) + (N.lances <= e.l[1] || (e.r && N.meilleur >= e.r[1]) ? 1 : 0),
       prem = v.aleatoire ? !v.fait : !s[v.id],
-      gain = !v.aleatoire && v.id <= 10 ? 2 : 3; // 2 bulles aux 10 premiers niveaux, 3 ensuite
+      gain = v.aleatoire ? 4 : v.id <= 4 ? 2 : v.n >= 9 ? 4 : 3; // 2 aux 4 premiers niveaux, 4 aux 2 derniers de chaque lieu et en sans fin, 3 sinon
     if (v.aleatoire) {
       // niveau sans fin : compté une fois
       if (prem) {
@@ -859,7 +861,7 @@
         L = lieuDe(id);
       if (!L) return;
       if (!L.pret) return RICO.toast(`${esc(L.nom)} : bientôt`);
-      if (!lieuOuvert(id)) return RICO.toast("Finis d’abord le lieu d’avant");
+      if (!lieuOuvert(id)) return RICO.toast("Réussis d’abord 5 niveaux du lieu d’avant");
       N.lieu = id;
       if (RICO.lieuActuel().id !== id) {
         const p = $id("rcPan");
