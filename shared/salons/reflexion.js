@@ -142,7 +142,11 @@
       lvg = a.querySelector(".lvg"),
       dd = a.querySelector(".dd-h small"),
       gl = a.querySelector(".golv"),
-      ch = a.querySelector(".opts .sdseg .rcx-m + .rcx-m"),
+      ch = a.querySelector(".opts .sdseg .sdch"),
+      df = a.querySelector(".opts .sdseg .sddif"),
+      dfH = df
+        ? `<div class="rfmd sdrfc"><small class="sdrfl">Difficulté</small>${df.querySelector("select").outerHTML}<small>${(df.querySelector(".rcx-t span") || {}).textContent || ""}</small></div>`
+        : "",
       chH = ch
         ? `<div class="rfmd sdrfc"><small class="sdrfl">⏱ Chronomètre</small><div class="rfseg">${ch.querySelector(".plseg").innerHTML}</div>${(ch.querySelector(".sdstp") || {}).outerHTML || ""}<small>${(ch.querySelector(".rcx-t span") || {}).textContent || ""}</small></div>`
         : "";
@@ -155,7 +159,7 @@
     if (old) app.replaceChildren(old);
     put(
       id,
-      `${seg ? `<div class="rfmd"><div class="rfseg">${seg.innerHTML}</div><small>${segL}</small></div>` : ""}${note ? `<p class="rfnote">${note.innerHTML}</p>` : ""}<button class="rfgo" data-a="play" data-v="${go.dataset.v}">Jouer<small>${esc(lvB)}</small></button>${chH}<div class="rfrow">${LV ? `<button class="rfpl" data-a="rfLv">Niveaux</button>` : ""}<button class="rfpl" data-a="rulesGo">Règles</button></div>${infH}`,
+      `${seg ? `<div class="rfmd"><div class="rfseg">${seg.innerHTML}</div><small>${segL}</small></div>` : ""}${note ? `<p class="rfnote">${note.innerHTML}</p>` : ""}<button class="rfgo" data-a="play" data-v="${go.dataset.v}">Jouer<small>${esc(lvB)}</small></button>${dfH}${chH}<div class="rfrow">${LV ? `<button class="rfpl" data-a="rfLv">Niveaux</button>` : ""}<button class="rfpl" data-a="rulesGo">Règles</button></div>${infH}`,
     );
     app.dataset.hub = id;
     st.set("rf:sel", id);
