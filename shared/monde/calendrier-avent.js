@@ -2,8 +2,8 @@ const ADVF = [
   0, 0, 10, 15, 0, 10, 15, 0, 20, 15, 25, 15, 0, 20, 20, 30, 20, 20, 25, 0, 30, 30, 25, 30, 50, 0, 20, 20,
   25, 25, 30, 0,
 ];
-const ADVS = { 1: "neige", 4: "air", 7: "canal", 12: "dem", 19: "deco", 25: "fish", 31: "fw" };
-const ADVI = { neige: "⛄", air: "🏒", canal: "⛵", dem: "🏠", deco: "🎄", fish: "🐟", fw: "🎆" };
+const ADVS = { 1: "neige", 4: "air", 5: "rico", 7: "canal", 12: "dem", 19: "deco", 25: "fish", 31: "fw" };
+const ADVI = { neige: "⛄", air: "🏒", rico: "🪨", canal: "⛵", dem: "🏠", deco: "🎄", fish: "🐟", fw: "🎆" };
 function advY() {
   const e = new Date();
   return 0 === e.getMonth() ? e.getFullYear() - 1 : e.getFullYear();
@@ -105,6 +105,7 @@ function advDo(d) {
           : {
               neige: "Boule de neige",
               air: "Air hockey",
+              rico: "Ricochets",
               canal: "Bouchons au ponton",
               dem: "Déménagement",
               deco: "Couronne de Noël",
@@ -131,6 +132,10 @@ function advDo(d) {
     ((ti = "Nouveau jeu : Boule de neige"),
       (tx = "La bataille de boules de neige est ouverte dans tes jeux."),
       (go = '<button class="btn alt" data-a="advGo" data-v="neige">Y jouer</button>'));
+  else if ("rico" === dt)
+    ((ti = "Nouveau jeu : Ricochets"),
+      (tx = "Fais ricocher des pierres sur l’eau : le jeu est ouvert dans tes jeux."),
+      (go = '<button class="btn alt" data-a="advGo" data-v="ricochets">Y jouer</button>'));
   else if ("canal" === dt)
     ((ti = "Nouveau jeu : Bouchons au ponton"),
       (tx = "Les bateaux du canal t’attendent dans tes jeux."),
