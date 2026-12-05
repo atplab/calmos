@@ -72,6 +72,7 @@ const PLT = [
   ["m3", "Marée d’étoiles", "Aqua-match", () => m3Mus, "#3fc0cc", "#0e4f78"],
   ["colorie", "Pinceaux d’hiver", "Coloriage", () => cbMus, "#ffb36b", "#a23d8a"],
   ["canal", "Les eaux calmes", "Bouchons au ponton", plFn("cnlMus"), "#9fd8d0", "#2b6a7a"],
+  ["ricochets", "Pierres sur l’eau", "Ricochets", plFn("rcMus"), "#a8d8f0", "#2a4a6a"],
   ["cherche", "Jardin sous la neige", "Cherche et trouve", () => chMus, "#9ad98a", "#2b6a4a"],
   ["sudoku", "Chiffres au calme", "Sudoku", () => lfMus, "#9a86e8", "#2a1f66"],
   ["flow", "Fils de lumière", "Fils de couleur", () => fiMus, "#ff8fb8", "#5a3a9a"],
@@ -79,7 +80,7 @@ const PLT = [
 ];
 /* Playlists du lecteur : [id, nom, clés des musiques, couleur 1, couleur 2]. Ajouter une musique : sa clé dans PLT et dans une playlist. */
 const PLG = [
-  ["detente", "Détente", ["m3", "colorie", "cherche", "sudoku", "flow", "canal"], "#9ad98a", "#2a1f66"],
+  ["detente", "Détente", ["m3", "colorie", "cherche", "sudoku", "flow", "canal", "ricochets"], "#9ad98a", "#2a1f66"],
   ["zeni", "Le voyage de Zeni", PLT.filter((t) => /^pr\d+$/.test(t[0])).map((t) => t[0]), "#ffd9a0", "#5a3a8a"],
   ["arcade", "Arcade", ["brick", "recif", "garde", "crabes", "bulles"], "#c8adff", "#2a1f6a"],
   ["galac", "Galacfish", ["galac", "galacb"], "#9ab8ff", "#1a1f5a"],
@@ -123,6 +124,8 @@ let PLT0 = 0;
 let PLE = 0;
 let PLI = 0;
 const PLAR = {
+  ricochets:
+    '<path d="M0 66q25-6 50 0t50 0v34H0z" fill="#fff" opacity=".16"/><g fill="none" stroke="#fff" stroke-linecap="round"><ellipse cx="30" cy="70" rx="12" ry="3" stroke-width="2.5" opacity=".75"/><ellipse cx="54" cy="64" rx="9" ry="2.4" stroke-width="2.2" opacity=".6"/><ellipse cx="72" cy="60" rx="6" ry="1.8" stroke-width="2" opacity=".45"/><path d="M18 52q8-14 14 2q9-12 14 0q8-9 12 0" stroke-width="2.5" stroke-dasharray="3 5" opacity=".7"/></g><ellipse cx="82" cy="52" rx="8" ry="4" fill="#e9e2d6" transform="rotate(-12 82 52)"/><circle cx="76" cy="22" r="7" fill="#ffe9a8" opacity=".9"/>',
   recif:
     '<ellipse cx="46" cy="52" rx="22" ry="14" fill="#ffd18a"/><path d="M66 52l16-12v24z" fill="#ffd18a"/><circle cx="36" cy="48" r="3" fill="#22283a"/><path d="M8 92q8-22 4-40M20 92q6-14 2-26M84 92q-6-18 0-30" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>',
   garde:

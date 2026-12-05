@@ -5,7 +5,7 @@
  *   rendu.js       moteur WebGL (RCRendu) : eau, ciel, décor, pierre, gouttes ; aucune librairie ; un shader par lieu
  *   jeu.js         ce fichier : état partagé, lobby, modes, physique, sauvegarde, accroches, changement de lieu
  *   niveaux.js     mode Niveaux : RC_NIVEAUX, carte des lieux, chemin des niveaux, objectifs, étoiles, caméra qui suit
- *   musique.js     RCA : points d'accroche audio (vides, remplis par l'étape Musique) et rcMus(on)
+ *   musique.js     RCA : sons du jeu, ambiance de chaque lieu selon l'heure, musique propre au lieu (rcMu, rcMus(on))
  *   tuto.js        tutoriel de Zeni (TJ.ajouter("ricochets", …))
  *   apparence.css  interface posée sur le lac
  * Ouverture : act.open("ricochets") → rcOuvrir(). Une seule scène de lac ; le jeu s'ouvre sur Ricochets libres.
@@ -59,7 +59,8 @@
  *         libres choisi par niveaux.js).
  * Audio : RCA.evenement(nom, force) avec nom = lancer | rebond | plouf | record | mode | vague | feuille | souffle |
  *         sable | glace | pose | eruption (début d'un réveil du volcan) (+ cible | nenuphar | etoile | pierre par niveaux.js) ; RCA.ambiance(lieu, mode, meteo) (lieu = "lac" à Zeni, sinon la clé du lieu) ;
- *         RCA.stabilite(x) pendant le vol (x = 0..1).
+ *         RCA.stabilite(x) pendant le vol (x = 0..1). Sons, ambiance et musique : musique.js (rcMu), qui lit
+ *         RICO.ciel().e (hauteur du soleil), RICO.pierre(), RICO.cam, RICO.rebonds() et RICO.volcan().
  */
 const RC_NIVEAUX = [];
 (() => {
@@ -1583,6 +1584,8 @@ const RC_NIVEAUX = [];
       return r;
     },
     volcan: () => ERU,
+    // ciel courant (musique.js lit la hauteur du soleil e pour l'ambiance)
+    ciel: () => CIEL,
     // compile le programme d'un lieu sans l'afficher (Promise) ; parallele() = sans figer la page
     compiler: (id, obj) => {
       const L = RC_LIEUX.find((l) => l.id === id);

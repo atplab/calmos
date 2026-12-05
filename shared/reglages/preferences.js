@@ -87,8 +87,10 @@ function apply() {
             ("object" == typeof cnlMu && cnlMu.on) ||
             ("object" == typeof gfMu && gfMu.on) ||
             ("object" == typeof fiMu && fiMu.on) ||
-            ("object" == typeof kzMu && kzMu.on)
+            ("object" == typeof kzMu && kzMu.on) ||
+            ("object" == typeof rcMu && rcMu.on)
             ? ("object" == typeof ccMu && ccMu.on) ||
+              ("object" == typeof rcMu && rcMu.on) ||
               ("object" == typeof soMu && soMu.on) ||
               ("object" == typeof unMu && unMu.on)
               ? 0
@@ -125,5 +127,6 @@ function apply() {
     "object" == typeof cnlMu && cnlMu.vol(e.music),
     "object" == typeof gfMu && gfMu.vol(e.music),
     "object" == typeof fiMu && fiMu.vol(e.music),
-    "object" == typeof kzMu && kzMu.vol(e.music));
+    "object" == typeof kzMu && kzMu.vol(e.music),
+    "object" == typeof rcMu && rcMu.vol(e.music));
 }
