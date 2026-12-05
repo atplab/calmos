@@ -1151,6 +1151,8 @@
     SANSZ = k || 1;
     TOUT = true;
     dessiner();
+    // nouveau décor : pas de fondu depuis l'ancien dans le cliché (sinon le nouveau ponton montrait l'ancien monde)
+    BGP && ((BGP = null), (FT = 1), (TOUT = true), dessiner());
     SANSZ = 0;
     TOUT = true;
     const [c, g] = cv(W, HC);
@@ -1193,7 +1195,8 @@
     const yH = Math.max(HC * 0.18, OY - CS * 0.5); // horizon du voyage, un peu au-dessus du bassin
     // lointain du voyage : collines, motif et rive d'en face du lieu de départ puis du lieu d'arrivée (decors.js)
     const kL = 0.45,
-      fondV = D.voyageFond(cv, d0, d1, { W, M, yh: yH, lg: W * (1 + kL * VOY.long), xb: W * 0.5 * (1 + kL * VOY.long) });
+      oV = { W, M, yh: yH, lg: W * (1 + kL * VOY.long) },
+      fondV = [D.voyageFond(cv, d0, d0, oV), D.voyageFond(cv, d1, d1, oV)]; // départ, arrivée : fondus selon l'avancement
     // ce qui flotte sur l'eau de chaque lieu (nénuphars, bouées, feuilles), loin de la ligne de Zeni
     const fl = [],
       lgE = (k) => W * (1 + k * VOY.long),
@@ -1203,7 +1206,7 @@
         y = yH + (HC - yH) * p * p + CS * 0.25,
         k = 0.35 + 0.65 * p,
         x = r() * lgE(k),
-        dd = (x - W / 2) / k < (W * VOY.long) / 2 ? d0 : d1, // lieu où il passe au milieu de l'écran : départ ou arrivée
+        dd = (x - W / 2) / k < W * VOY.long * 0.35 ? d0 : d1, // lieu où il passe au milieu de l'écran : départ ou arrivée
         L = D.flottants(dd);
       if (!L.length || Math.abs(y - yZ) < CS * 0.85 || r() < 0.3) continue;
       const u = CS * (0.45 + 0.5 * p),
@@ -1256,7 +1259,7 @@
     const R = TR,
       [f, vit] = voyF(R.t),
       X = W * VOY.long * f, // déplacement de la caméra (px)
-      m = Math.min(1, Math.max(0, (f - 0.35) / 0.3)), // couleurs : ancien lieu → nouveau lieu
+      m = Math.min(1, Math.max(0, (f - 0.2) / 0.3)), // couleurs et paysage : ancien lieu → nouveau lieu (fini avant l'arrivée)
       col = (k, i) => mel(R.d0[k][i], R.d1[k][i], m);
     C.setTransform(DPR, 0, 0, DPR, 0, 0);
     // 1. voyage : ciel, lointain, eau
@@ -1303,8 +1306,12 @@
     }
     C.globalAlpha = 1;
     // lointain et rive d'en face des deux lieux (défilent plus lentement que l'eau), ce qui flotte, nuages proches
-    const fv = R.fondV;
-    C.drawImage(fv, -X * R.kL, 0, fv.width / DPR, fv.height / DPR);
+    for (const [fv, al] of [
+      [R.fondV[0], 1 - m],
+      [R.fondV[1], m],
+    ])
+      al > 0.01 && ((C.globalAlpha = al), C.drawImage(fv, -X * R.kL, 0, fv.width / DPR, fv.height / DPR));
+    C.globalAlpha = 1;
     for (const o of R.fl) {
       const x = o.x - X * o.k;
       x > -o.u && x < W + o.u && C.drawImage(o.c, x - o.u / 2, o.y - o.u / 2, o.u, o.u);

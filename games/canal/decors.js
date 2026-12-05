@@ -719,7 +719,6 @@
     g.fillRect(0, 0, W, yh + M);
     // le ciel du lieu précédent (à gauche, l'amont) et du suivant (à droite, l'aval) se devinent aux bords
     for (const [v, x0, x1] of [
-      [d.prec, 0, W * 0.42],
       [d.suiv, W, W * 0.58],
     ]) {
       if (!v) continue;
@@ -868,10 +867,10 @@
     const brume = mel(d.herbe, d.ciel[1], 0.55);
     colline(yh, Math.max(10, M * 0.9), brume);
     const motif = fabMotif(g, d, G, a);
-    // le lieu d'ici occupe le milieu ; aux deux bords, on aperçoit d'où l'on vient et où l'on va
+    // le lieu d'ici occupe tout l'horizon ; à droite (l'aval), on aperçoit déjà où l'on va
+    // (plus d'aperçu du lieu précédent à gauche : en arrivant, on doit voir le nouveau lieu, pas l'ancien)
     const bord = Math.min(W * 0.26, Math.max(M * 1.6, W * 0.14));
     motif(L, 0, W, 0, d);
-    if (d.prec && d.prec.id !== d.id) motif(d.prec.loin, 0, bord, 1, d.prec);
     if (d.suiv && d.suiv.id !== d.id) motif(d.suiv.loin, W - bord, W, 1, d.suiv);
   }
 
