@@ -99804,7 +99804,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1618 · gs870${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1619 · gs871${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99813,7 +99813,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1618 · gs870 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1619 · gs871 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -127974,8 +127974,9 @@ body[data-rfbg] #tint {
   align-items: stretch;
   position: relative;
   padding: 3px;
-  border-radius: 22px;
-  min-width: 230px;
+  border-radius: 20px;
+  min-width: 150px;
+  max-width: 190px;
   transition: background 0.2s;
 }
 .rfseg.sddw::after {
@@ -128034,14 +128035,15 @@ body[data-rfbg] #tint {
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
-  padding: 7px 16px;
-  border-radius: 16px;
+  padding: 6px 10px;
+  border-radius: 15px;
   cursor: pointer;
 }
 .sddl button small {
   display: block;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 400;
+  line-height: 1.25;
   opacity: 0.75;
 }
 .sddl button.on {
