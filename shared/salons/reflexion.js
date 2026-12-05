@@ -145,7 +145,7 @@
       ch = a.querySelector(".opts .sdseg .sdch"),
       df = a.querySelector(".opts .sdseg .sddif"),
       dfH = df
-        ? `<div class="rfmd sdrfc"><small class="sdrfl">Difficulté</small>${df.querySelector("select").outerHTML}<small>${(df.querySelector(".rcx-t span") || {}).textContent || ""}</small></div>`
+        ? `<div class="rfmd sdrfc"><small class="sdrfl">★ Difficulté</small><div class="rfseg sddw">${df.querySelector("select").outerHTML}</div><small>${(df.querySelector(".rcx-t span") || {}).textContent || ""}</small></div>`
         : "",
       chH = ch
         ? `<div class="rfmd sdrfc"><small class="sdrfl">⏱ Chronomètre</small><div class="rfseg">${ch.querySelector(".plseg").innerHTML}</div>${(ch.querySelector(".sdstp") || {}).outerHTML || ""}<small>${(ch.querySelector(".rcx-t span") || {}).textContent || ""}</small></div>`
