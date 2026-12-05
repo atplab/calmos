@@ -18,7 +18,9 @@
   // acc = accessoires possibles (le décor en tire 5 à 8 selon la graine du palier) ; nen = nénuphars sur l'eau (0 à 1)
   // mu = couleur musicale : tonique (demi-tons au-dessus du la), mode, et mélange cordes / harpe / piano / nappe (0 à 1)
   // L'ORDRE DE CE TABLEAU EST L'ORDRE DU VOYAGE (chaîne des paliers) : ruisseau de montagne → lac → eaux douces →
-  // marais → ruines → canal → village → port → mer → nuit → automne, puis retour à la source.
+  // rizières → bambous → cerisiers → jardins → marais → mangrove → moulin → ruines → canal → village → marché → port →
+  // Venise → falaises → mer → oasis → nuit → lucioles → automne → fjord givré, puis retour à la source (les saisons tournent).
+  // flot = ce qui flotte sur l'eau pendant le voyage ; semis = [couleur, densité, lueur] petites touches posées sur le sol.
   const DECORS = [
     { id: 'ruisseau', nom: 'Le ruisseau', ciel: ['#d8ead2', '#f0f2dc'], eau: ['#86c6b4', '#58a08f'], ecume: '#f0f8ee', berge: ['#dfd9bc', '#b8b292'], herbe: '#7fae77', roc: ['#a8ab9c', '#6b7064'], pilier: '#bcb595', accent: '#c6d06a',
       rive: 'galet', loin: 'foret', acc: ['fougere', 'rocherMousse', 'pont', 'galets', 'roseaux', 'nenuphar'], nen: 1, mu: { ton: 6, mode: 'maj', cordes: 0.4, harpe: 0.7, piano: 0.5, nappe: 0.7 } },
@@ -26,28 +28,52 @@
       rive: 'galet', loin: 'montagnes', acc: ['pin', 'rocherMousse', 'barque', 'galets', 'cabane', 'bouee'], nen: 0, mu: { ton: 8, mode: 'maj', cordes: 0.7, harpe: 0.4, piano: 0.6, nappe: 0.8 } },
     { id: 'etang', nom: 'L’étang aux nénuphars', ciel: ['#dcebe0', '#f3efd5'], eau: ['#6cbaa8', '#4a9690'], ecume: '#e9f5ea', berge: ['#eee6c6', '#cfc496'], herbe: '#93c08a', roc: ['#a5bda6', '#6a876f'], pilier: '#c9c092', accent: '#e59a9a',
       acc: ['nenuphar', 'nenuphar', 'roseaux', 'rocherMousse', 'pont', 'barque'], nen: 1, mu: { ton: 4, mode: 'maj', cordes: 0.3, harpe: 0.9, piano: 0.5, nappe: 0.6 } },
+    { id: 'rizieres', nom: 'Les rizières en terrasses', ciel: ['#d6ecdc', '#f2f3d8'], eau: ['#8cc9b0', '#5ea596'], ecume: '#eef8ea', berge: ['#e9e4bf', '#c9c08e'], herbe: '#a6cf7e', roc: ['#aabd9e', '#6f8a68'], pilier: '#c8bd8c', accent: '#e8c35a',
+      rive: 'roseaux', loin: 'terrasses', acc: ['pousseRiz', 'pousseRiz', 'heron', 'lanterne', 'pont', 'barque'], nen: 0, flot: ['canard', 'pousseRiz'], semis: ['#c9e39a', 0.5], mu: { ton: 2, mode: 'maj', cordes: 0.3, harpe: 0.8, piano: 0.4, nappe: 0.7 } },
+    { id: 'bambous', nom: 'La forêt de bambous', ciel: ['#d3e8d2', '#eef1dc'], eau: ['#7fbfa8', '#4f9a88'], ecume: '#ecf6ea', berge: ['#e4e2c4', '#c2c096'], herbe: '#8cbf72', roc: ['#a3b39b', '#677c63'], pilier: '#c1ba8e', accent: '#d86f5a',
+      rive: 'galet', loin: 'bambous', acc: ['bambou', 'bambou', 'bambou', 'lanterne', 'rocherMousse', 'pont'], nen: 0, flot: ['feuilleV', 'feuilleV'], semis: ['#b9d58f', 0.35], mu: { ton: 9, mode: 'min', cordes: 0.3, harpe: 0.6, piano: 0.7, nappe: 0.8 } },
+    { id: 'cerisiers', nom: 'Les cerisiers en fleurs', ciel: ['#f4cddc', '#fbe8ee'], eau: ['#93c2c8', '#6a9db3'], ecume: '#fbeef2', berge: ['#f4e2e4', '#dcbcc6'], herbe: '#a9c98f', roc: ['#bab3b0', '#7d7672'], pilier: '#d2c2a8', accent: '#f2a7bd',
+      rive: 'pierre', loin: 'cerisiers', acc: ['cerisier', 'cerisier', 'cerisier', 'lanterne', 'pont', 'banc'], nen: 0, flot: ['petale', 'petale', 'petale'], semis: ['#f6bfd0', 0.9], mu: { ton: 4, mode: 'maj', cordes: 0.4, harpe: 0.9, piano: 0.6, nappe: 0.5 } },
     { id: 'jardin', nom: 'Le jardin d’eau', ciel: ['#d4ebe2', '#f4f0d8'], eau: ['#72c2b0', '#46998f'], ecume: '#eaf6ee', berge: ['#f2ebcc', '#d3c99b'], herbe: '#9ccb8f', roc: ['#abc4b0', '#6d8c78'], pilier: '#cdc395', accent: '#e8a0b4',
       acc: ['pont', 'pont', 'nenuphar', 'lanterne', 'rocherMousse', 'roseaux'], nen: 1, mu: { ton: 7, mode: 'maj', cordes: 0.4, harpe: 0.8, piano: 0.6, nappe: 0.6 } },
+    { id: 'zen', nom: 'Le jardin de pierres', ciel: ['#e3e6dc', '#f3f0e2'], eau: ['#7db3b0', '#4f8b8f'], ecume: '#eef3ee', berge: ['#ece6d2', '#cbc2a8'], herbe: '#97b388', roc: ['#b2b2a8', '#74746c'], pilier: '#c9c0a4', accent: '#c0504a',
+      rive: 'sable', loin: 'zen', acc: ['rocherZen', 'rocherZen', 'lanterne', 'pin', 'pont', 'nenuphar'], nen: 1, flot: ['nenuphar'], mu: { ton: 7, mode: 'min', cordes: 0.2, harpe: 0.5, piano: 0.9, nappe: 0.9 } },
     { id: 'marais', nom: 'Le marais', ciel: ['#d7e6d6', '#eef0d8'], eau: ['#6fb39a', '#4a8f86'], ecume: '#e3f1e2', berge: ['#e6e2c0', '#c3bf90'], herbe: '#8fb686', roc: ['#9fb59a', '#667f68'], pilier: '#c2bb8e', accent: '#d9a85c',
       acc: ['roseaux', 'roseaux', 'rocherMousse', 'nenuphar', 'barque', 'lanterne'], nen: 1, mu: { ton: 3, mode: 'min', cordes: 0.3, harpe: 0.9, piano: 0.3, nappe: 0.8 } },
+    { id: 'mangrove', nom: 'La mangrove', ciel: ['#d5e4d6', '#eceedc'], eau: ['#6fa596', '#477f74'], ecume: '#e2eee4', berge: ['#ddd5b0', '#b3a880'], herbe: '#7ea873', roc: ['#97a58e', '#5f705a'], pilier: '#b5ac85', accent: '#e0b04f',
+      rive: 'roseaux', loin: 'mangrove', acc: ['paletuvier', 'paletuvier', 'heron', 'barque', 'roseaux', 'rocherMousse'], nen: 1, flot: ['feuilleV', 'nenuphar'], mu: { ton: 1, mode: 'min', cordes: 0.3, harpe: 0.8, piano: 0.4, nappe: 0.9 } },
     { id: 'roseliere', nom: 'La roselière dorée', ciel: ['#efe3c4', '#f6ecd0'], eau: ['#7bb9aa', '#559287'], ecume: '#f1f1de', berge: ['#f0e3b8', '#d2bf84'], herbe: '#c0bd7c', roc: ['#b3b49b', '#7a7d68'], pilier: '#cfbd86', accent: '#e0a24f',
       acc: ['roseaux', 'roseaux', 'roseaux', 'barque', 'lanterne', 'rocherMousse'], nen: 0, mu: { ton: 10, mode: 'min', cordes: 0.5, harpe: 0.7, piano: 0.4, nappe: 0.8 } },
+    { id: 'moulin', nom: 'Le moulin à eau', ciel: ['#dfe8ee', '#f6eccd'], eau: ['#7fbcc0', '#5296a3'], ecume: '#eef6f2', berge: ['#efe3bd', '#cfbd8a'], herbe: '#b7c579', roc: ['#b1b39c', '#787b66'], pilier: '#cbb789', accent: '#d99a4e',
+      rive: 'pierre', loin: 'champs', acc: ['moulin', 'botte', 'botte', 'arbre', 'barriere', 'fleurs'], nen: 0, flot: ['canard'], semis: ['#e6cf7a', 0.4], mu: { ton: 5, mode: 'maj', cordes: 0.6, harpe: 0.5, piano: 0.6, nappe: 0.5 } },
     { id: 'ruines', nom: 'Les ruines englouties', ciel: ['#d3dfe0', '#ece6cf'], eau: ['#78b7b3', '#4c8c95'], ecume: '#e6f0ec', berge: ['#ece3cb', '#c8bd9a'], herbe: '#9fbd93', roc: ['#aab7b0', '#6f827e'], pilier: '#bfb48e', accent: '#c9a96a',
       acc: ['ruine', 'ruine', 'rocherMousse', 'roseaux', 'pont', 'lanterne'], nen: 1, mu: { ton: 7, mode: 'min', cordes: 0.6, harpe: 0.5, piano: 0.8, nappe: 0.9 } },
     { id: 'crepuscule', nom: 'Le canal au crépuscule', ciel: ['#e7c9b4', '#f0dcc0'], eau: ['#6aa5b5', '#3f7b95'], ecume: '#f3e6d6', berge: ['#eadcc0', '#c9b58d'], herbe: '#a6b88c', roc: ['#a3a9a6', '#6a7676'], pilier: '#c8b48a', accent: '#f2b25c',
       acc: ['lanterne', 'lanterne', 'pont', 'barque', 'cabane', 'bouee'], nen: 0, mu: { ton: 2, mode: 'min', cordes: 0.8, harpe: 0.4, piano: 0.7, nappe: 0.5 } },
     { id: 'cabanes', nom: 'Le village de cabanes', ciel: ['#d6e4ea', '#f2e8cd'], eau: ['#74b9bd', '#4b8fa0'], ecume: '#ecf5f0', berge: ['#efe2c2', '#cdb98d'], herbe: '#a2c08f', roc: ['#aab9b0', '#6e847d'], pilier: '#c7b68a', accent: '#d98f6a',
       acc: ['cabane', 'cabane', 'pont', 'barque', 'lanterne', 'bouee'], nen: 0, mu: { ton: 9, mode: 'maj', cordes: 0.6, harpe: 0.5, piano: 0.7, nappe: 0.4 } },
+    { id: 'marche', nom: 'Le marché flottant', ciel: ['#f0e2c6', '#f7eed6'], eau: ['#78bdb2', '#4e9590'], ecume: '#f1f6ec', berge: ['#efdcb6', '#cfb685'], herbe: '#a9c486', roc: ['#b4b09a', '#7a7865'], pilier: '#c9b085', accent: '#e8774f',
+      rive: 'quai', loin: 'pilotis', acc: ['etal', 'etal', 'etal', 'barque', 'lanterne', 'caisse'], nen: 0, flot: ['fruit', 'fruit', 'barqueFruits'], mu: { ton: 10, mode: 'maj', cordes: 0.5, harpe: 0.6, piano: 0.5, nappe: 0.4 } },
     { id: 'port', nom: 'Le port', ciel: ['#cfe6ee', '#f1ead2'], eau: ['#7cc4c0', '#4f9fae'], ecume: '#eaf7f4', berge: ['#f1e8cf', '#d8c9a0'], herbe: '#a9c79a', roc: ['#a9bdb6', '#6d8782'], pilier: '#cdbf96', accent: '#e7a96b',
       acc: ['bouee', 'lanterne', 'barque', 'phare', 'cabane', 'pont'], nen: 0, mu: { ton: 0, mode: 'maj', cordes: 0.9, harpe: 0.3, piano: 0.5, nappe: 0.6 } },
+    { id: 'venise', nom: 'Les canaux de Venise', ciel: ['#f2e1cf', '#f7ece0'], eau: ['#6fb1b5', '#3f8796'], ecume: '#f1f4ee', berge: ['#ecd5b8', '#c9ab84'], herbe: '#a7b88f', roc: ['#b9a994', '#7f7060'], pilier: '#d7b48e', accent: '#c8553d',
+      rive: 'quai', loin: 'venise', acc: ['maison', 'maison', 'gondole', 'gondole', 'lanterne', 'pont'], nen: 0, flot: ['paline', 'gondole'], mu: { ton: 3, mode: 'min', cordes: 0.8, harpe: 0.3, piano: 0.8, nappe: 0.5 } },
+    { id: 'falaises', nom: 'Les falaises de craie', ciel: ['#cfe6f2', '#eef4f0'], eau: ['#5fb4c9', '#2f86a6'], ecume: '#f4fafb', berge: ['#f4f1e4', '#d4cfba'], herbe: '#a2c48a', roc: ['#e8e6dc', '#b6b2a2'], pilier: '#ddd6c0', accent: '#5f8fc4',
+      rive: 'galet', loin: 'falaises', acc: ['craie', 'craie', 'mouette', 'mouette', 'galets', 'barque'], nen: 0, flot: ['mouette', 'bouee'], mu: { ton: 2, mode: 'maj', cordes: 0.7, harpe: 0.4, piano: 0.5, nappe: 0.8 } },
     { id: 'phare', nom: 'Le phare de la baie', ciel: ['#bfe0ee', '#eef0e0'], eau: ['#6bb6cf', '#3b8aae'], ecume: '#eef8fa', berge: ['#f3ead0', '#d6c8a0'], herbe: '#a8c898', roc: ['#adbfc0', '#71868a'], pilier: '#d2c49a', accent: '#e8838a',
       acc: ['phare', 'phare', 'bouee', 'bouee', 'barque', 'rocherMousse'], nen: 0, mu: { ton: 0, mode: 'maj', cordes: 0.8, harpe: 0.3, piano: 0.6, nappe: 0.7 } },
     { id: 'lagune', nom: 'La lagune', ciel: ['#c8ecf0', '#f6f0d6'], eau: ['#74d0c9', '#3fa7ba'], ecume: '#f2fbf8', berge: ['#f6ecce', '#dccd9f'], herbe: '#b5d6a0', roc: ['#b4c9c2', '#789590'], pilier: '#d6c89c', accent: '#f0a98a',
       acc: ['bouee', 'barque', 'roseaux', 'cabane', 'phare', 'nenuphar'], nen: 1, mu: { ton: 5, mode: 'maj', cordes: 0.4, harpe: 0.8, piano: 0.4, nappe: 0.7 } },
+    { id: 'oasis', nom: 'L’oasis', ciel: ['#f6e6c2', '#faf1d8'], eau: ['#62cbbf', '#33a5a8'], ecume: '#f3fbf4', berge: ['#f5deae', '#dcbf86'], herbe: '#a9c46e', roc: ['#d6b98d', '#9c7d58'], pilier: '#e0c592', accent: '#e08a3c',
+      rive: 'sable', loin: 'dunes', acc: ['palmier', 'palmier', 'palmier', 'jarre', 'barque', 'lanterne'], nen: 1, flot: ['nenuphar', 'nenuphar'], mu: { ton: 8, mode: 'min', cordes: 0.5, harpe: 0.7, piano: 0.3, nappe: 0.7 } },
     { id: 'lune', nom: 'La crique lunaire', ciel: ['#a9c3d8', '#d5dfe4'], eau: ['#5f9fb8', '#3a6f95'], ecume: '#dbe9ee', berge: ['#dcdcc8', '#b3b4a0'], herbe: '#8fae9a', roc: ['#9aa9ae', '#62767e'], pilier: '#b4b49c', accent: '#f1dc8e',
       acc: ['lanterne', 'lanterne', 'bouee', 'ruine', 'roseaux', 'barque'], nen: 1, mu: { ton: 1, mode: 'min', cordes: 0.5, harpe: 0.6, piano: 0.9, nappe: 0.9 } },
+    { id: 'lucioles', nom: 'Le lac aux lucioles', ciel: ['#5d6d93', '#a9b3c9'], eau: ['#5a8fa6', '#356783'], ecume: '#d3e0ea', berge: ['#cbcfba', '#a0a590'], herbe: '#719884', roc: ['#8b97a0', '#56636e'], pilier: '#a8aa94', accent: '#f5dc7a',
+      rive: 'roseaux', loin: 'arbres', acc: ['lanterne', 'lanterne', 'roseaux', 'arbre', 'banc', 'barque'], nen: 1, flot: ['luciole', 'luciole', 'nenuphar'], semis: ['#fff1a8', 0.25, 1], mu: { ton: 6, mode: 'min', cordes: 0.4, harpe: 0.7, piano: 0.8, nappe: 0.9 } },
     { id: 'automne', nom: 'La brume d’automne', ciel: ['#e3d6c4', '#efe4cd'], eau: ['#79aeb0', '#4f8590'], ecume: '#efe9dc', berge: ['#ecdcb6', '#c9b07f'], herbe: '#c0ae78', roc: ['#aea99a', '#756f66'], pilier: '#c6ae80', accent: '#d9855a',
       acc: ['cabane', 'lanterne', 'barque', 'roseaux', 'ruine', 'rocherMousse'], nen: 0, mu: { ton: 5, mode: 'min', cordes: 0.7, harpe: 0.5, piano: 0.6, nappe: 0.7 } },
+    { id: 'givre', nom: 'Le fjord givré', ciel: ['#d6e6f2', '#f1f5f7'], eau: ['#7fb2c9', '#4f86a6'], ecume: '#f4fafd', berge: ['#f2f5f6', '#cdd6dc'], herbe: '#b7cdd0', roc: ['#c4d0d6', '#8395a0'], pilier: '#d5dbdc', accent: '#c94d4d',
+      rive: 'galet', loin: 'neige', acc: ['sapinNeige', 'sapinNeige', 'sapinNeige', 'cabane', 'barque', 'lanterne'], nen: 0, flot: ['glace', 'glace'], semis: ['#ffffff', 1], mu: { ton: 11, mode: 'min', cordes: 0.6, harpe: 0.6, piano: 0.7, nappe: 0.9 } },
   ];
   // Type de rive du lieu (bords du bassin) : quai (margelle, ponton, bittes, cordages), pierre (murets moussus, anneaux),
   // roseaux (rive naturelle, boue, roseaux, piquets), sable (plage, écume, ligne de bouées), galet (grève de galets,
@@ -55,7 +81,33 @@
   const RIVE = { port: 'quai', phare: 'quai', cabanes: 'quai', marais: 'roseaux', roseliere: 'roseaux', etang: 'roseaux', automne: 'roseaux', lagune: 'sable', lune: 'sable', ruines: 'pierre', jardin: 'pierre', crepuscule: 'pierre' };
   // Lointain par défaut, déduit de la rive (les lieux peuvent l'imposer par leur champ « loin »)
   const LOIN = { quai: 'toits', sable: 'mer', pierre: 'tours', roseaux: 'arbres', galet: 'foret' };
+  // Sol libre et bords de berge propres à un lieu (sinon : ceux de son type de rive, plus des arbres)
+  const SOL_LIEU = {
+    rizieres: ['pousseRiz', 'pousseRiz', 'pousseRiz', 'arbre', 'buisson', 'fleurs'],
+    bambous: ['bambou', 'bambou', 'bambou', 'rocherMousse', 'fougere', 'galets'],
+    cerisiers: ['cerisier', 'cerisier', 'cerisier', 'buisson', 'fleurs', 'banc'],
+    zen: ['rocherZen', 'rocherZen', 'pin', 'buisson', 'lanterne'],
+    mangrove: ['paletuvier', 'paletuvier', 'paletuvier', 'buisson', 'fougere', 'heron'],
+    moulin: ['botte', 'botte', 'arbre', 'fleurs', 'barriere', 'buisson'],
+    marche: ['etal', 'etal', 'caisse', 'tonneau', 'buisson', 'fleurs'],
+    venise: ['maison', 'maison', 'maison', 'lanterne', 'banc', 'fleurs'],
+    falaises: ['craie', 'craie', 'buisson', 'galets', 'fleurs', 'mouette'],
+    oasis: ['palmier', 'palmier', 'palmier', 'jarre', 'buisson', 'galets'],
+    givre: ['sapinNeige', 'sapinNeige', 'sapinNeige', 'galets', 'rocherMousse'],
+  };
+  const BORD_LIEU = {
+    bambous: ['galets', 'rocherMousse', 'fougere', 'bambou'],
+    cerisiers: ['lanterne', 'fleurs', 'rocherMousse', 'banc'],
+    zen: ['rocherZen', 'galets', 'lanterne'],
+    mangrove: ['roseaux', 'paletuvier', 'heron', 'piquet'],
+    venise: ['lanterne', 'cordage', 'bouee', 'banc'],
+    falaises: ['galets', 'galets', 'mouette', 'craie'],
+    oasis: ['palmier', 'jarre', 'coquillage', 'galets'],
+    givre: ['galets', 'rocherMousse', 'sapinNeige'],
+  };
   DECORS.forEach((d) => {
+    d.sols = SOL_LIEU[d.id];
+    d.bord = BORD_LIEU[d.id];
     d.rive = d.rive || RIVE[d.id] || 'pierre';
     d.loin = d.loin || LOIN[d.rive] || 'arbres';
   });
@@ -633,6 +685,464 @@
   });
 
   // Ce que chaque type de rive pose sur ses berges et autour du bassin (en plus des accessoires du décor)
+  // --- Objets propres aux lieux ajoutés (rizières, bambous, cerisiers, jardin de pierres, mangrove, moulin, marché,
+  // Venise, falaises, oasis, fjord givré) : même style (aplats doux, ombre portée, reflet clair en haut à gauche)
+  Object.assign(ACC, {
+    pousseRiz(g, x, y, u, a, d) {
+      // carré de rizière : eau claire bordée, jeunes pousses en rangs
+      const w = u * 0.8,
+        h = u * 0.42;
+      g.fillStyle = mel(d.berge[1], '#6b5a3a', 0.25);
+      rr(g, x - w / 2 - 2, y - h / 2 - 2, w + 4, h + 4, u * 0.08);
+      g.fill();
+      g.fillStyle = mel(d.eau[0], '#ffffff', 0.25);
+      rr(g, x - w / 2, y - h / 2, w, h, u * 0.06);
+      g.fill();
+      g.strokeStyle = mel(d.herbe, '#2f5a2a', 0.15);
+      g.lineWidth = Math.max(1, u * 0.035);
+      g.lineCap = 'round';
+      for (let i = 0; i < 4; i++)
+        for (let j = 0; j < 3; j++) {
+          const px = x - w * 0.38 + (i * w * 0.76) / 3,
+            py = y - h * 0.22 + (j * h * 0.44) / 2;
+          g.beginPath();
+          g.moveTo(px, py + u * 0.04);
+          g.lineTo(px - u * 0.03, py - u * 0.07);
+          g.moveTo(px, py + u * 0.04);
+          g.lineTo(px + u * 0.03, py - u * 0.08);
+          g.stroke();
+        }
+    },
+    heron(g, x, y, u, a, d) {
+      // héron cendré debout, une patte repliée
+      ombreSol(g, x + u * 0.06, y + u * 0.02, u * 0.16, u * 0.04);
+      g.strokeStyle = '#5c5a52';
+      g.lineWidth = Math.max(1, u * 0.025);
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x, y - u * 0.3);
+      g.stroke();
+      g.fillStyle = '#c9cfd2';
+      ell(g, x + u * 0.02, y - u * 0.38, u * 0.14, u * 0.08, -0.35);
+      g.fill();
+      g.fillStyle = '#8f989e';
+      ell(g, x + u * 0.06, y - u * 0.36, u * 0.1, u * 0.05, -0.3);
+      g.fill();
+      g.strokeStyle = '#d8dcde';
+      g.lineWidth = Math.max(1.2, u * 0.035);
+      g.beginPath();
+      g.moveTo(x - u * 0.08, y - u * 0.42);
+      g.quadraticCurveTo(x - u * 0.16, y - u * 0.55, x - u * 0.1, y - u * 0.64);
+      g.stroke();
+      g.fillStyle = '#e4e7e8';
+      ell(g, x - u * 0.1, y - u * 0.66, u * 0.045, u * 0.035);
+      g.fill();
+      g.fillStyle = '#d9a03f';
+      g.beginPath();
+      g.moveTo(x - u * 0.13, y - u * 0.67);
+      g.lineTo(x - u * 0.24, y - u * 0.65);
+      g.lineTo(x - u * 0.13, y - u * 0.64);
+      g.fill();
+    },
+    bambou(g, x, y, u, a, d) {
+      // bosquet de bambous : tiges à nœuds, feuilles en lames
+      ombreSol(g, x + u * 0.12, y + u * 0.06, u * 0.36, u * 0.08);
+      const n = 4 + Math.floor(a() * 3);
+      for (let i = 0; i < n; i++) {
+        const dx = (i - (n - 1) / 2) * u * 0.13 + (a() - 0.5) * u * 0.05,
+          h = u * (1.1 + a() * 0.8),
+          pe = (a() - 0.5) * u * 0.12,
+          c = mel(d.herbe, i % 2 ? '#5f8a3a' : '#c7d98a', 0.35);
+        g.strokeStyle = c;
+        g.lineWidth = Math.max(1.6, u * 0.06);
+        g.lineCap = 'butt';
+        g.beginPath();
+        g.moveTo(x + dx, y);
+        g.lineTo(x + dx + pe, y - h);
+        g.stroke();
+        g.strokeStyle = 'rgba(40,60,20,.35)';
+        g.lineWidth = 1;
+        for (let k = 1; k < 5; k++) {
+          const t = k / 5,
+            xx = x + dx + pe * t,
+            yy = y - h * t;
+          g.beginPath();
+          g.moveTo(xx - u * 0.035, yy);
+          g.lineTo(xx + u * 0.035, yy);
+          g.stroke();
+        }
+        g.fillStyle = mel(d.herbe, '#3f6a2e', 0.25);
+        for (let k = 0; k < 3; k++) {
+          const t = 0.55 + k * 0.17,
+            xx = x + dx + pe * t,
+            yy = y - h * t,
+            s = k % 2 ? 1 : -1;
+          ell(g, xx + s * u * 0.12, yy + u * 0.02, u * 0.13, u * 0.03, s * 0.35);
+          g.fill();
+        }
+      }
+    },
+    cerisier(g, x, y, u, a, d) {
+      // cerisier japonais : tronc sombre noueux, nuages de fleurs roses
+      const r = u * (0.48 + a() * 0.16);
+      ombreSol(g, x + u * 0.14, y + u * 0.24, r * 1.25, r * 0.34);
+      g.strokeStyle = '#5e4436';
+      g.lineCap = 'round';
+      g.lineWidth = u * 0.1;
+      g.beginPath();
+      g.moveTo(x, y + u * 0.2);
+      g.quadraticCurveTo(x - u * 0.08, y - u * 0.1, x + u * 0.05, y - u * 0.35);
+      g.stroke();
+      g.lineWidth = u * 0.05;
+      g.beginPath();
+      g.moveTo(x + u * 0.02, y - u * 0.2);
+      g.lineTo(x - u * 0.3, y - u * 0.45);
+      g.moveTo(x + u * 0.04, y - u * 0.3);
+      g.lineTo(x + u * 0.32, y - u * 0.5);
+      g.stroke();
+      for (const [dx, dy, k, t] of [
+        [-0.55, -0.7, 0.62, 0],
+        [0.55, -0.75, 0.6, 0.05],
+        [0, -0.95, 0.75, 0.15],
+        [-0.25, -1.2, 0.5, 0.3],
+        [0.3, -1.15, 0.48, 0.32],
+      ]) {
+        g.fillStyle = mel(mel(d.accent, '#e27e9c', 0.3), '#ffffff', t);
+        ell(g, x + dx * r, y + dy * r, r * k, r * k * 0.82);
+        g.fill();
+      }
+      g.fillStyle = 'rgba(255,255,255,.7)';
+      for (let i = 0; i < 9; i++) {
+        ell(g, x + (a() - 0.5) * r * 1.6, y - r * (0.6 + a() * 0.7), u * 0.025, u * 0.025);
+        g.fill();
+      }
+    },
+    rocherZen(g, x, y, u, a, d) {
+      // pierre polie au milieu de cercles ratissés dans le sable
+      g.strokeStyle = 'rgba(120,105,80,.28)';
+      g.lineWidth = 1;
+      for (let k = 1; k <= 3; k++) {
+        ell(g, x, y + u * 0.08, u * (0.3 + k * 0.14), u * (0.12 + k * 0.06));
+        g.stroke();
+      }
+      g.fillStyle = 'rgba(60,50,30,.18)';
+      ell(g, x + u * 0.05, y + u * 0.12, u * 0.3, u * 0.08);
+      g.fill();
+      const gr = g.createLinearGradient(x - u * 0.2, y - u * 0.3, x + u * 0.2, y + u * 0.1);
+      gr.addColorStop(0, mel(d.roc[0], '#ffffff', 0.2));
+      gr.addColorStop(1, d.roc[1]);
+      g.fillStyle = gr;
+      g.beginPath();
+      g.moveTo(x - u * 0.26, y + u * 0.1);
+      g.quadraticCurveTo(x - u * 0.24, y - u * 0.3, x + u * 0.02, y - u * 0.36);
+      g.quadraticCurveTo(x + u * 0.26, y - u * 0.2, x + u * 0.26, y + u * 0.1);
+      g.closePath();
+      g.fill();
+      g.fillStyle = d.herbe;
+      ell(g, x - u * 0.12, y + u * 0.08, u * 0.08, u * 0.03);
+      g.fill();
+    },
+    paletuvier(g, x, y, u, a, d) {
+      // palétuvier : racines en arceaux, feuillage dense et sombre
+      const r = u * (0.45 + a() * 0.12),
+        f = mel(d.herbe, '#1f4a32', 0.45);
+      ombreSol(g, x + u * 0.12, y + u * 0.2, r * 1.2, r * 0.3);
+      g.strokeStyle = '#6e5a42';
+      g.lineWidth = Math.max(1.2, u * 0.04);
+      g.lineCap = 'round';
+      for (let i = -3; i <= 3; i++) {
+        g.beginPath();
+        g.moveTo(x + i * u * 0.02, y - u * 0.28);
+        g.quadraticCurveTo(x + i * u * 0.1, y - u * 0.18, x + i * u * 0.13, y + u * 0.18);
+        g.stroke();
+      }
+      g.lineWidth = u * 0.07;
+      g.beginPath();
+      g.moveTo(x, y - u * 0.25);
+      g.lineTo(x, y - u * 0.5);
+      g.stroke();
+      for (const [dx, dy, k, t] of [
+        [-0.5, -1.1, 0.6, 0],
+        [0.5, -1.1, 0.62, 0.04],
+        [0, -1.35, 0.72, 0.14],
+      ]) {
+        g.fillStyle = mel(f, '#ffffff', t);
+        ell(g, x + dx * r, y + dy * r, r * k, r * k * 0.7);
+        g.fill();
+      }
+    },
+    moulin(g, x, y, u, a, d) {
+      // moulin à eau : maison de pierre, toit, grande roue à aubes
+      const w = u * 1.0,
+        h = u * 0.62;
+      ombreSol(g, x + u * 0.16, y + u * 0.14, w * 0.8, u * 0.12);
+      g.fillStyle = mel(d.roc[0], d.pilier, 0.4);
+      rr(g, x - w / 2, y - h, w, h, u * 0.04);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,.22)';
+      g.fillRect(x - w / 2, y - h, w * 0.18, h);
+      g.fillStyle = '#9c5a3c';
+      g.beginPath();
+      g.moveTo(x - w * 0.6, y - h);
+      g.lineTo(x - w * 0.1, y - h - u * 0.42);
+      g.lineTo(x + w * 0.6, y - h);
+      g.closePath();
+      g.fill();
+      g.fillStyle = '#5a4a3a';
+      rr(g, x - w * 0.12, y - h * 0.55, w * 0.18, h * 0.55, u * 0.03);
+      g.fill();
+      g.fillStyle = '#f3dfa0';
+      g.fillRect(x + w * 0.16, y - h * 0.75, w * 0.14, h * 0.22);
+      // roue
+      const rx = x + w * 0.55,
+        ry = y - h * 0.35,
+        R = u * 0.36;
+      g.strokeStyle = '#7a5838';
+      g.lineWidth = Math.max(1.5, u * 0.06);
+      ell(g, rx, ry, R, R);
+      g.stroke();
+      g.lineWidth = Math.max(1, u * 0.035);
+      for (let i = 0; i < 8; i++) {
+        const an = (i / 8) * Math.PI * 2;
+        g.beginPath();
+        g.moveTo(rx, ry);
+        g.lineTo(rx + Math.cos(an) * R * 1.12, ry + Math.sin(an) * R * 1.12);
+        g.stroke();
+      }
+      g.fillStyle = '#5a4030';
+      ell(g, rx, ry, u * 0.06, u * 0.06);
+      g.fill();
+    },
+    botte(g, x, y, u, a, d) {
+      // botte de foin ronde
+      ombreSol(g, x + u * 0.08, y + u * 0.12, u * 0.3, u * 0.07);
+      g.fillStyle = '#e2c26c';
+      ell(g, x, y - u * 0.08, u * 0.28, u * 0.22);
+      g.fill();
+      g.strokeStyle = 'rgba(150,110,40,.4)';
+      g.lineWidth = 1;
+      for (let k = 1; k < 3; k++) {
+        ell(g, x - u * 0.05, y - u * 0.08, u * 0.08 * k, u * 0.07 * k);
+        g.stroke();
+      }
+      g.fillStyle = 'rgba(255,255,255,.3)';
+      ell(g, x - u * 0.1, y - u * 0.2, u * 0.1, u * 0.04);
+      g.fill();
+    },
+    etal(g, x, y, u, a, d) {
+      // étal du marché : auvent rayé, paniers de fruits colorés
+      const w = u * 0.9;
+      ombreSol(g, x + u * 0.1, y + u * 0.1, w * 0.6, u * 0.08);
+      g.fillStyle = '#8a6a48';
+      g.fillRect(x - w / 2 + 2, y - u * 0.6, u * 0.05, u * 0.65);
+      g.fillRect(x + w / 2 - u * 0.07, y - u * 0.6, u * 0.05, u * 0.65);
+      g.fillStyle = '#c49a6c';
+      rr(g, x - w / 2, y - u * 0.15, w, u * 0.2, u * 0.03);
+      g.fill();
+      const cols = ['#e9634f', '#f2b33d', '#8bbf4f', '#c94f7a', '#f08a3c'];
+      for (let i = 0; i < 6; i++) {
+        g.fillStyle = cols[Math.floor(a() * cols.length)];
+        ell(g, x - w * 0.38 + (i * w * 0.76) / 5, y - u * 0.17, u * 0.06, u * 0.05);
+        g.fill();
+      }
+      for (let i = 0; i < 5; i++) {
+        g.fillStyle = i % 2 ? '#fbf1dc' : d.accent;
+        g.beginPath();
+        g.moveTo(x - w * 0.6 + (i * w * 1.2) / 5, y - u * 0.62);
+        g.lineTo(x - w * 0.6 + ((i + 1) * w * 1.2) / 5, y - u * 0.62);
+        g.lineTo(x - w * 0.55 + ((i + 1) * w * 1.1) / 5, y - u * 0.42);
+        g.lineTo(x - w * 0.55 + (i * w * 1.1) / 5, y - u * 0.42);
+        g.closePath();
+        g.fill();
+      }
+    },
+    maison(g, x, y, u, a, d) {
+      // façade vénitienne : crépi chaud, fenêtres en arc, volets
+      const w = u * (0.7 + a() * 0.25),
+        h = u * (0.9 + a() * 0.4),
+        c = ['#e3a66f', '#d9795f', '#ecc27f', '#d6957a', '#e9d2a8'][Math.floor(a() * 5)];
+      ombreSol(g, x + u * 0.12, y + u * 0.08, w * 0.62, u * 0.08);
+      g.fillStyle = c;
+      g.fillRect(x - w / 2, y - h, w, h);
+      g.fillStyle = 'rgba(255,255,255,.18)';
+      g.fillRect(x - w / 2, y - h, w * 0.14, h);
+      g.fillStyle = mel(c, '#5a3a2a', 0.45);
+      g.fillRect(x - w / 2 - u * 0.03, y - h - u * 0.06, w + u * 0.06, u * 0.07);
+      for (let r = 0; r < 2; r++)
+        for (let k = 0; k < 2; k++) {
+          const fx = x - w * 0.27 + k * w * 0.42,
+            fy = y - h * (0.78 - r * 0.38);
+          g.fillStyle = '#4a5a62';
+          rr(g, fx, fy, w * 0.16, h * 0.2, w * 0.08);
+          g.fill();
+          g.fillStyle = '#6b8e6a';
+          g.fillRect(fx - w * 0.06, fy, w * 0.05, h * 0.2);
+          g.fillRect(fx + w * 0.17, fy, w * 0.05, h * 0.2);
+        }
+    },
+    gondole(g, x, y, u, a, d) {
+      // gondole noire effilée, ferro argenté
+      g.fillStyle = 'rgba(20,40,50,.18)';
+      ell(g, x, y + u * 0.12, u * 0.6, u * 0.06);
+      g.fill();
+      g.fillStyle = '#26282c';
+      g.beginPath();
+      g.moveTo(x - u * 0.65, y - u * 0.2);
+      g.quadraticCurveTo(x - u * 0.3, y + u * 0.12, x + u * 0.1, y + u * 0.08);
+      g.quadraticCurveTo(x + u * 0.5, y + u * 0.04, x + u * 0.68, y - u * 0.22);
+      g.lineTo(x + u * 0.55, y - u * 0.05);
+      g.lineTo(x - u * 0.5, y - u * 0.05);
+      g.closePath();
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,.22)';
+      g.fillRect(x - u * 0.45, y - u * 0.06, u * 0.9, 1.2);
+      g.fillStyle = '#d8d8d2';
+      g.fillRect(x + u * 0.6, y - u * 0.3, u * 0.05, u * 0.12);
+      g.fillStyle = '#a8343a';
+      rr(g, x - u * 0.12, y - u * 0.13, u * 0.22, u * 0.08, u * 0.03);
+      g.fill();
+    },
+    craie(g, x, y, u, a, d) {
+      // rocher de craie arrondi par la mer : strates, coussin d'herbe
+      const w = u * (0.85 + a() * 0.35),
+        h = u * (0.32 + a() * 0.16);
+      ombreSol(g, x + u * 0.1, y + u * 0.08, w * 0.6, u * 0.08);
+      const gr = g.createLinearGradient(x - w / 2, y - h, x + w / 2, y);
+      gr.addColorStop(0, mel(d.roc[0], '#ffffff', 0.3));
+      gr.addColorStop(1, d.roc[1]);
+      g.fillStyle = gr;
+      g.beginPath();
+      g.moveTo(x - w / 2, y + u * 0.04);
+      g.quadraticCurveTo(x - w * 0.5, y - h, x - w * 0.1, y - h);
+      g.quadraticCurveTo(x + w * 0.45, y - h * 1.05, x + w / 2, y + u * 0.04);
+      g.closePath();
+      g.fill();
+      g.strokeStyle = 'rgba(120,110,90,.22)';
+      g.lineWidth = 1;
+      for (let k = 1; k < 3; k++) {
+        g.beginPath();
+        g.moveTo(x - w * 0.42, y - (h * k) / 3);
+        g.quadraticCurveTo(x, y - (h * k) / 3 - u * 0.03, x + w * 0.42, y - (h * k) / 3);
+        g.stroke();
+      }
+      g.fillStyle = d.herbe;
+      ell(g, x - w * 0.05, y - h * 0.98, w * 0.3, u * 0.06);
+      g.fill();
+    },
+    mouette(g, x, y, u, a, d) {
+      // mouette posée
+      g.fillStyle = 'rgba(40,50,60,.15)';
+      ell(g, x + u * 0.03, y + u * 0.03, u * 0.14, u * 0.03);
+      g.fill();
+      g.fillStyle = '#ffffff';
+      ell(g, x, y - u * 0.1, u * 0.14, u * 0.08);
+      g.fill();
+      ell(g, x - u * 0.12, y - u * 0.18, u * 0.06, u * 0.055);
+      g.fill();
+      g.fillStyle = '#9aa6ae';
+      ell(g, x + u * 0.03, y - u * 0.12, u * 0.1, u * 0.045, -0.15);
+      g.fill();
+      g.fillStyle = '#f0b43c';
+      g.beginPath();
+      g.moveTo(x - u * 0.17, y - u * 0.19);
+      g.lineTo(x - u * 0.24, y - u * 0.17);
+      g.lineTo(x - u * 0.17, y - u * 0.16);
+      g.fill();
+    },
+    palmier(g, x, y, u, a, d) {
+      // palmier : stipe courbé à anneaux, palmes en arc, dattes
+      const h = u * (1.2 + a() * 0.5),
+        pe = (a() < 0.5 ? -1 : 1) * u * (0.15 + a() * 0.15),
+        tx = x + pe,
+        ty = y - h;
+      ombreSol(g, x + u * 0.25, y + u * 0.08, u * 0.5, u * 0.1);
+      g.strokeStyle = '#a98656';
+      g.lineWidth = u * 0.09;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x, y - h * 0.6, tx, ty);
+      g.stroke();
+      g.strokeStyle = 'rgba(90,60,30,.35)';
+      g.lineWidth = 1;
+      for (let k = 1; k < 7; k++) {
+        const t = k / 7,
+          xx = (1 - t) * (1 - t) * x + 2 * (1 - t) * t * x + t * t * tx,
+          yy = y - h * (0.6 * 2 * (1 - t) * t + t * t);
+        g.beginPath();
+        g.moveTo(xx - u * 0.045, yy);
+        g.lineTo(xx + u * 0.045, yy);
+        g.stroke();
+      }
+      const f = mel(d.herbe, '#3f7a3a', 0.3);
+      for (let i = 0; i < 7; i++) {
+        const an = -Math.PI / 2 + (i / 6 - 0.5) * 3.4,
+          l = u * (0.55 + a() * 0.15),
+          ex = tx + Math.cos(an) * l,
+          ey = ty + Math.sin(an) * l * 0.55 + l * 0.25;
+        g.strokeStyle = mel(f, '#ffffff', (i % 2) * 0.1);
+        g.lineWidth = Math.max(2, u * 0.1);
+        g.beginPath();
+        g.moveTo(tx, ty);
+        g.quadraticCurveTo((tx + ex) / 2, ty - l * 0.25, ex, ey);
+        g.stroke();
+      }
+      g.fillStyle = '#b8642e';
+      for (let i = 0; i < 4; i++) {
+        ell(g, tx + (i - 1.5) * u * 0.05, ty + u * 0.06, u * 0.035, u * 0.035);
+        g.fill();
+      }
+    },
+    jarre(g, x, y, u, a, d) {
+      // jarre de terre cuite
+      ombreSol(g, x + u * 0.06, y + u * 0.06, u * 0.18, u * 0.05);
+      const gr = g.createLinearGradient(x - u * 0.15, 0, x + u * 0.15, 0);
+      gr.addColorStop(0, '#e0a26a');
+      gr.addColorStop(1, '#a8623a');
+      g.fillStyle = gr;
+      ell(g, x, y - u * 0.15, u * 0.15, u * 0.17);
+      g.fill();
+      g.fillRect(x - u * 0.06, y - u * 0.36, u * 0.12, u * 0.08);
+      g.fillStyle = 'rgba(255,255,255,.25)';
+      ell(g, x - u * 0.06, y - u * 0.2, u * 0.03, u * 0.07);
+      g.fill();
+    },
+    sapinNeige(g, x, y, u, a, d) {
+      // sapin chargé de neige
+      const h = u * (1.15 + a() * 0.45),
+        r = u * (0.32 + a() * 0.1),
+        f = '#2f5d4f';
+      ombreSol(g, x + u * 0.16, y + u * 0.2, r * 1.2, r * 0.3);
+      g.fillStyle = '#5d4632';
+      rr(g, x - u * 0.045, y - u * 0.05, u * 0.09, u * 0.26, u * 0.03);
+      g.fill();
+      for (let i = 0; i < 4; i++) {
+        const t = i / 3,
+          yb = y - u * 0.04 - h * 0.25 * i,
+          rw = r * (1 - t * 0.62);
+        g.fillStyle = mel(f, '#ffffff', t * 0.08);
+        g.beginPath();
+        g.moveTo(x - rw, yb);
+        g.lineTo(x, yb - h * 0.42);
+        g.lineTo(x + rw, yb);
+        g.closePath();
+        g.fill();
+        g.fillStyle = '#f7fbfd';
+        g.beginPath();
+        g.moveTo(x - rw * 0.95, yb);
+        g.quadraticCurveTo(x - rw * 0.4, yb - h * 0.08, x, yb - h * 0.04);
+        g.quadraticCurveTo(x + rw * 0.4, yb - h * 0.1, x + rw * 0.95, yb);
+        g.quadraticCurveTo(x, yb - h * 0.02, x - rw * 0.95, yb);
+        g.fill();
+      }
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.moveTo(x - r * 0.18, y - h * 0.86);
+      g.lineTo(x, y - h * 1.04);
+      g.lineTo(x + r * 0.18, y - h * 0.86);
+      g.fill();
+    },
+  });
   const BORD = {
     quai: ['tonneau', 'caisse', 'cordage', 'lanterne', 'bouee', 'banc', 'barriere'],
     pierre: ['lanterne', 'rocherMousse', 'arbre', 'ruine', 'buisson', 'fleurs', 'banc'],
@@ -669,7 +1179,7 @@
       lx = bx + w - CS * 0.08, // murs de l'écluse
       lw = M * 1.6,
       L = d.loin || 'arbres',
-      mer = L === 'mer' || L === 'toits',
+      mer = ['mer', 'toits', 'venise', 'pilotis', 'falaises'].includes(L),
       yh = Math.max(H * 0.05, OY - Math.max(M * 0.6, OY * 0.4)), // ligne d'horizon
       yg = yh + (mer ? M * 0.42 : M * 0.12), // début du sol
       xa = lx + lw * 0.6, // départ du canal aval (vers le lieu suivant)
@@ -829,6 +1339,252 @@
           g.fill();
         }
       }
+    } else if (kind === 'terrasses') {
+      // collines en gradins : bandes vertes en escalier, liserés d'eau qui brillent
+      const cc = (k, t) => mel(mel(mel(dd.herbe, k, t), dd.ciel[1], 0.3), d.ciel[1], fo);
+      for (let r = 0; r < 4; r++) {
+        const yb = yh + M * 0.2 - r * M * 0.28,
+          ph2 = a() * 6;
+        g.fillStyle = cc('#3c6a34', 0.08 + r * 0.06);
+        g.beginPath();
+        g.moveTo(x0 - M, yh + M * 0.3);
+        for (let x = x0 - M; x <= x1 + M; x += M * 0.3)
+          g.lineTo(x, yb - M * 0.35 * (0.5 + 0.5 * Math.sin(x * 0.004 + ph2)) * (1 - r * 0.15));
+        g.lineTo(x1 + M, yh + M * 0.3);
+        g.fill();
+        g.strokeStyle = mel(mel(dd.eau[0], '#ffffff', 0.5), d.ciel[1], fo);
+        g.lineWidth = 1;
+        g.beginPath();
+        for (let x = x0 - M; x <= x1 + M; x += M * 0.3) {
+          const yy = yb - M * 0.35 * (0.5 + 0.5 * Math.sin(x * 0.004 + ph2)) * (1 - r * 0.15) + 1.5;
+          x === x0 - M ? g.moveTo(x, yy) : g.lineTo(x, yy);
+        }
+        g.stroke();
+      }
+    } else if (kind === 'bambous') {
+      // bambouseraie : tiges serrées verticales, cimes plumeuses
+      for (const [rec, t] of [
+        [0.6, 0.45],
+        [1, 0.18],
+      ]) {
+        const c = mel(mel(dd.herbe, '#2f5a2a', 0.2 + rec * 0.15), d.ciel[1], t + fo);
+        g.strokeStyle = c;
+        g.fillStyle = c;
+        for (let x = x0 - M; x < x1 + M; x += M * (0.09 + a() * 0.08)) {
+          const hh = M * (0.9 + a() * 0.9) * rec;
+          g.lineWidth = Math.max(1, M * 0.035);
+          g.beginPath();
+          g.moveTo(x, yh + M * 0.25);
+          g.lineTo(x + M * 0.04, yh + M * 0.2 - hh);
+          g.stroke();
+          ell(g, x + M * 0.04, yh + M * 0.2 - hh, M * 0.14, M * 0.06);
+          g.fill();
+        }
+      }
+    } else if (kind === 'cerisiers') {
+      // coteau de cerisiers : boules roses, quelques verts, un toit de pagode
+      const n = (x1 - x0) / (M * 0.35);
+      for (let i = 0; i < n; i++) {
+        const x = x0 + (i + a() * 0.6) * M * 0.35,
+          r = M * (0.22 + a() * 0.22),
+          rose = a() < 0.75;
+        g.fillStyle = mel(mel(rose ? '#f0a8bf' : dd.herbe, dd.ciel[1], 0.35 + a() * 0.15), d.ciel[1], fo);
+        ell(g, x, yh + M * 0.12 - r * 0.6, r, r * 0.8);
+        g.fill();
+      }
+      const px = x0 + (x1 - x0) * (0.3 + a() * 0.4);
+      g.fillStyle = mel(mel('#8a3f3a', dd.ciel[1], 0.45), d.ciel[1], fo);
+      for (let k = 0; k < 3; k++) {
+        const yy = yh - M * (0.35 + k * 0.32),
+          ww = M * (0.55 - k * 0.12);
+        g.beginPath();
+        g.moveTo(px - ww, yy);
+        g.quadraticCurveTo(px, yy - M * 0.22, px + ww, yy);
+        g.fill();
+        g.fillRect(px - ww * 0.45, yy, ww * 0.9, M * 0.12);
+      }
+    } else if (kind === 'zen') {
+      // pins taillés en nuages et toits courbes d'un temple
+      const c = mel(mel(dd.herbe, '#2c4a3a', 0.45), dd.ciel[1], 0.35);
+      for (let x = x0 + a() * M; x < x1; x += M * (0.8 + a() * 0.8)) {
+        g.fillStyle = mel(c, d.ciel[1], fo);
+        for (let k = 0; k < 3; k++) {
+          ell(g, x + (k - 1) * M * 0.22, yh - M * (0.2 + (k % 2) * 0.25), M * 0.2, M * 0.08);
+          g.fill();
+        }
+      }
+      const px = x0 + (x1 - x0) * (0.4 + a() * 0.3);
+      g.fillStyle = mel(mel('#5a5050', dd.ciel[1], 0.4), d.ciel[1], fo);
+      g.fillRect(px - M * 0.35, yh - M * 0.45, M * 0.7, M * 0.6);
+      g.fillStyle = mel(mel('#3e3a3a', dd.ciel[1], 0.35), d.ciel[1], fo);
+      g.beginPath();
+      g.moveTo(px - M * 0.75, yh - M * 0.4);
+      g.quadraticCurveTo(px, yh - M * 0.95, px + M * 0.75, yh - M * 0.4);
+      g.quadraticCurveTo(px, yh - M * 0.6, px - M * 0.75, yh - M * 0.4);
+      g.fill();
+    } else if (kind === 'mangrove') {
+      // canopée basse et sombre posée sur des racines
+      const c = mel(mel(dd.herbe, '#1f4030', 0.5), dd.ciel[1], 0.3);
+      g.strokeStyle = mel(mel('#6e5a42', dd.ciel[1], 0.4), d.ciel[1], fo);
+      g.lineWidth = 1;
+      for (let x = x0; x < x1; x += M * 0.12) {
+        g.beginPath();
+        g.moveTo(x, yh + M * 0.22);
+        g.quadraticCurveTo(x + M * 0.05, yh, x + M * 0.12, yh - M * 0.08);
+        g.stroke();
+      }
+      g.fillStyle = mel(c, d.ciel[1], fo);
+      for (let x = x0 - M * 0.3; x < x1 + M * 0.3; x += M * (0.28 + a() * 0.2)) {
+        const r = M * (0.28 + a() * 0.2);
+        ell(g, x, yh - M * 0.15 - r * 0.3, r, r * 0.55);
+        g.fill();
+      }
+    } else if (kind === 'champs') {
+      // champs en bandes (blé, lavande, vert) et rangée de peupliers
+      const cols = ['#e6cf7a', '#b9a6d6', dd.herbe, '#d9b45a'];
+      for (let x = x0, i = 0; x < x1; i++) {
+        const ww = M * (1.2 + a() * 1.5);
+        g.fillStyle = mel(mel(cols[i % cols.length], dd.ciel[1], 0.35), d.ciel[1], fo);
+        g.beginPath();
+        g.moveTo(x, yh + M * 0.3);
+        g.lineTo(x + M * 0.2, yh - M * 0.15);
+        g.lineTo(x + ww + M * 0.2, yh - M * 0.15);
+        g.lineTo(x + ww, yh + M * 0.3);
+        g.fill();
+        x += ww;
+      }
+      g.fillStyle = mel(mel(dd.herbe, '#2c4a3a', 0.4), d.ciel[1], 0.3 + fo);
+      for (let x = x0 + a() * M; x < x1; x += M * (0.25 + a() * 1.2)) {
+        ell(g, x, yh - M * 0.45, M * 0.09, M * 0.32);
+        g.fill();
+      }
+    } else if (kind === 'pilotis' || kind === 'venise') {
+      // eau au loin, puis maisons sur pilotis (marché) ou façades et campanile (Venise)
+      const me = g.createLinearGradient(0, yh - 2, 0, yh + M * 0.45);
+      me.addColorStop(0, mel(mel(dd.eau[0], dd.ciel[1], 0.45), d.ciel[1], fo));
+      me.addColorStop(1, mel(mel(dd.eau[0], dd.ciel[1], 0.15), d.ciel[1], fo));
+      g.fillStyle = me;
+      g.fillRect(x0 - 4, yh - 2, x1 - x0 + 8, M * 0.5);
+      const ven = kind === 'venise',
+        cols = ven ? ['#e3a66f', '#d9795f', '#ecc27f', '#d6957a', '#e9d2a8'] : ['#c49a6c', '#a87a52', '#d8b080'];
+      for (let x = x0 + a() * M * 0.3; x < x1; x += M * (ven ? 0.42 + a() * 0.2 : 0.7 + a() * 0.6)) {
+        const ww = M * (ven ? 0.42 : 0.5),
+          hh = M * (ven ? 0.5 + a() * 0.45 : 0.32 + a() * 0.15),
+          yb = yh + M * (ven ? 0.08 : -0.02),
+          c = mel(mel(cols[Math.floor(a() * cols.length)], dd.ciel[1], 0.35), d.ciel[1], fo);
+        g.fillStyle = c;
+        g.fillRect(x, yb - hh, ww, hh);
+        if (!ven) {
+          g.fillRect(x + ww * 0.15, yb, M * 0.03, M * 0.15);
+          g.fillRect(x + ww * 0.75, yb, M * 0.03, M * 0.15);
+          g.fillStyle = mel(mel(dd.accent, dd.ciel[1], 0.35), d.ciel[1], fo);
+          g.beginPath();
+          g.moveTo(x - M * 0.06, yb - hh);
+          g.lineTo(x + ww / 2, yb - hh - M * 0.22);
+          g.lineTo(x + ww + M * 0.06, yb - hh);
+          g.fill();
+        } else {
+          g.fillStyle = mel(mel('#4a5a62', dd.ciel[1], 0.4), d.ciel[1], fo);
+          for (let k = 0; k < 2; k++) g.fillRect(x + ww * (0.2 + k * 0.42), yb - hh * 0.72, ww * 0.16, hh * 0.22);
+        }
+      }
+      if (ven) {
+        const cx = x0 + (x1 - x0) * (0.5 + (a() - 0.5) * 0.4);
+        g.fillStyle = mel(mel('#c96a4e', dd.ciel[1], 0.35), d.ciel[1], fo);
+        g.fillRect(cx, yh - M * 1.6, M * 0.24, M * 1.7);
+        g.beginPath();
+        g.moveTo(cx - M * 0.04, yh - M * 1.6);
+        g.lineTo(cx + M * 0.12, yh - M * 1.95);
+        g.lineTo(cx + M * 0.28, yh - M * 1.6);
+        g.fill();
+      }
+    } else if (kind === 'falaises') {
+      // falaises de craie qui tombent dans la mer, herbe sur le dessus
+      const me = g.createLinearGradient(0, yh - 2, 0, yh + M * 0.45);
+      me.addColorStop(0, mel(mel(dd.eau[0], dd.ciel[1], 0.45), d.ciel[1], fo));
+      me.addColorStop(1, mel(mel(dd.eau[0], dd.ciel[1], 0.15), d.ciel[1], fo));
+      g.fillStyle = me;
+      g.fillRect(x0 - 4, yh - 2, x1 - x0 + 8, M * 0.5);
+      let x = x0 - M;
+      while (x < x1 + M) {
+        const ww = M * (1.4 + a() * 1.6),
+          hh = M * (0.6 + a() * 0.5);
+        g.fillStyle = mel(mel('#f2efe6', dd.ciel[1], 0.2), d.ciel[1], fo);
+        g.beginPath();
+        g.moveTo(x, yh + M * 0.05);
+        g.lineTo(x + ww * 0.08, yh - hh);
+        g.lineTo(x + ww * 0.92, yh - hh * (0.85 + a() * 0.3));
+        g.lineTo(x + ww, yh + M * 0.05);
+        g.fill();
+        g.fillStyle = mel(mel(dd.herbe, dd.ciel[1], 0.3), d.ciel[1], fo);
+        g.fillRect(x + ww * 0.08, yh - hh - M * 0.06, ww * 0.84, M * 0.08);
+        g.fillStyle = mel(mel('#c9c4b4', dd.ciel[1], 0.3), d.ciel[1], fo);
+        g.fillRect(x + ww * 0.7, yh - hh * 0.9, ww * 0.25, hh * 0.9 + M * 0.05);
+        x += ww + M * (0.6 + a() * 1.2);
+      }
+    } else if (kind === 'dunes') {
+      // dunes ondulées dorées, silhouettes de palmiers
+      for (const [rec, t] of [
+        [0.7, 0.45],
+        [1, 0.22],
+      ]) {
+        g.fillStyle = mel(mel(dd.berge[rec < 1 ? 0 : 1], dd.ciel[1], t), d.ciel[1], fo);
+        g.beginPath();
+        g.moveTo(x0 - M, yh + M * 0.3);
+        const ph2 = a() * 6;
+        for (let x = x0 - M; x <= x1 + M; x += M * 0.25)
+          g.lineTo(x, yh + M * 0.1 - M * rec * (0.45 + 0.35 * Math.sin(x * 0.006 + ph2) + 0.15 * Math.sin(x * 0.017)));
+        g.lineTo(x1 + M, yh + M * 0.3);
+        g.fill();
+      }
+      g.strokeStyle = g.fillStyle = mel(mel(dd.herbe, '#2c4a3a', 0.3), d.ciel[1], 0.35 + fo);
+      g.lineWidth = Math.max(1, M * 0.04);
+      for (let x = x0 + a() * M; x < x1; x += M * (0.9 + a() * 1.5)) {
+        const hh = M * (0.5 + a() * 0.4);
+        g.beginPath();
+        g.moveTo(x, yh + M * 0.1);
+        g.quadraticCurveTo(x + M * 0.05, yh - hh * 0.5, x + M * 0.1, yh - hh);
+        g.stroke();
+        for (let k = 0; k < 5; k++) {
+          ell(g, x + M * 0.1 + Math.cos(k * 1.3) * M * 0.14, yh - hh + Math.sin(k * 1.3) * M * 0.05, M * 0.14, M * 0.035, k * 1.3);
+          g.fill();
+        }
+      }
+    } else if (kind === 'neige') {
+      // sommets enneigés et forêt de sapins blancs
+      for (const [rec, amp] of [
+        [0.55, 2.2],
+        [1, 1.4],
+      ]) {
+        g.fillStyle = mel(mel(rec < 1 ? '#dfe9f0' : '#b9cad6', dd.ciel[1], 0.35), d.ciel[1], fo);
+        let x = x0 - M;
+        g.beginPath();
+        g.moveTo(x, yh + M * 0.3);
+        while (x < x1 + M) {
+          const ww = M * (0.8 + a() * 0.9);
+          g.lineTo(x + ww * 0.5, yh + M * 0.2 - M * amp * (0.45 + a() * 0.55));
+          g.lineTo(x + ww, yh + M * 0.3);
+          x += ww;
+        }
+        g.lineTo(x, yh + M * 0.5);
+        g.lineTo(x0 - M, yh + M * 0.5);
+        g.fill();
+      }
+      for (let x = x0 - M; x < x1 + M; x += M * (0.16 + a() * 0.1)) {
+        const hh = M * (0.35 + a() * 0.4);
+        g.fillStyle = mel(mel('#3d6457', dd.ciel[1], 0.4), d.ciel[1], fo);
+        g.beginPath();
+        g.moveTo(x - M * 0.12, yh + M * 0.22);
+        g.lineTo(x, yh + M * 0.2 - hh);
+        g.lineTo(x + M * 0.12, yh + M * 0.22);
+        g.fill();
+        g.fillStyle = mel('#ffffff', d.ciel[1], fo);
+        g.beginPath();
+        g.moveTo(x - M * 0.05, yh + M * 0.2 - hh * 0.6);
+        g.lineTo(x, yh + M * 0.2 - hh);
+        g.lineTo(x + M * 0.05, yh + M * 0.2 - hh * 0.6);
+        g.fill();
+      }
     } else {
       const cb = mel(dd.herbe, '#2c4a3a', kind === 'arbres' ? 0.3 : 0.15);
       g.fillStyle = mel(mel(cb, dd.ciel[1], 0.35), d.ciel[1], fo);
@@ -874,14 +1630,281 @@
     if (d.suiv && d.suiv.id !== d.id) motif(d.suiv.loin, W - bord, W, 1, d.suiv);
   }
 
+  // --- Identité du sol de chaque lieu : teinte (SOL_TEINTE) et motif peint sur tout le terrain (MOTIF_SOL). ---------
+  // Le bassin, les biefs, le chemin et les berges sont dessinés par-dessus : rien ne gêne la lecture du plateau.
+  // objets du lieu plus nombreux là où ils font son identité (forêt de bambous, verger de cerisiers…)
+  const DENSE = { bambous: 1.7, cerisiers: 1.6, oasis: 1.3, givre: 1.5, mangrove: 1.4, venise: 1.3, marche: 1.3, automne: 1.3, lac: 1.2, ruisseau: 1.2 };
+  const SOL_TEINTE = {
+    ruisseau: ['#cfe0b8', '#a9c493'],
+    lac: ['#d7e6c9', '#b4cfa8'],
+    etang: ['#cfe3b6', '#a6c98e'],
+    rizieres: ['#c9e6a0', '#9fcf74'],
+    bambous: ['#bcd8a2', '#8fb978'],
+    cerisiers: ['#f3dde2', '#e7c3cf'],
+    jardin: ['#d4e8c0', '#b0d59c'],
+    zen: ['#efe9d8', '#ddd3b8'],
+    marais: ['#cfd8b4', '#a7b48a'],
+    mangrove: ['#c9cba0', '#9ea47a'],
+    roseliere: ['#ecdcab', '#d7bf80'],
+    moulin: ['#ecdc9e', '#d7c278'],
+    ruines: ['#ddd9c4', '#bdb8a0'],
+    crepuscule: ['#ecd2b4', '#d6b08c'],
+    cabanes: ['#e9dcbc', '#cdb88e'],
+    marche: ['#f0dbb2', '#d9b886'],
+    port: null,
+    venise: ['#ead2b8', '#d2ad8a'],
+    falaises: ['#e6eed6', '#c9d9b2'],
+    phare: ['#eee6c8', '#d8caa0'],
+    lagune: ['#f8eed2', '#ead8ae'],
+    oasis: ['#f5dfaa', '#e5c582'],
+    lune: ['#d0d4cc', '#aeb4ac'],
+    lucioles: ['#8ea898', '#6b8878'],
+    automne: ['#e7cf9e', '#cfa86e'],
+    givre: ['#f6f9fb', '#dfe8ee'],
+  };
+  const MOTIF_LIEU = {
+    ruisseau: 'mousse', lac: 'fleurs', etang: 'mousse', rizieres: 'riz', bambous: 'mousse', cerisiers: 'tapis', jardin: 'fleurs',
+    zen: 'rateau', marais: 'flaques', mangrove: 'flaques', roseliere: 'herbeHaute', moulin: 'sillons', ruines: 'dalles',
+    crepuscule: 'dalles', cabanes: 'planches', marche: 'planches', venise: 'paves', falaises: 'herbeHaute', phare: 'ondes',
+    lagune: 'ondes', oasis: 'ondes', lune: 'ondes', lucioles: 'fleurs', automne: 'tapis', givre: 'congere',
+  };
+  const MOTIF_SOL = {
+    // carrés de rizière inondés, rangées de pousses
+    riz(g, d, G, a) {
+      const { W, H, M, yg } = G,
+        pw = M * 1.5,
+        ph = M * 0.8;
+      for (let y = yg + M * 0.2, r = 0; y < H; y += ph, r++)
+        for (let x = -((r * pw) / 3) % pw; x < W; x += pw) {
+          g.fillStyle = mel(d.eau[0], '#ffffff', 0.35);
+          g.globalAlpha = 0.45;
+          rr(g, x + 3, y + 3, pw - 6, ph - 6, M * 0.12);
+          g.fill();
+          g.globalAlpha = 0.55;
+          g.strokeStyle = mel(d.herbe, '#3f6a2e', 0.2);
+          g.lineWidth = Math.max(1, M * 0.03);
+          for (let k = 1; k < 4; k++) {
+            const yy = y + (ph * k) / 4;
+            g.beginPath();
+            for (let xx = x + 8; xx < x + pw - 8; xx += M * 0.18) {
+              g.moveTo(xx, yy + M * 0.04);
+              g.lineTo(xx, yy - M * 0.06);
+            }
+            g.stroke();
+          }
+        }
+      g.globalAlpha = 1;
+    },
+    // sable ratissé : longues lignes parallèles qui ondulent
+    rateau(g, d, G, a) {
+      const { W, H, M, yg } = G;
+      g.strokeStyle = 'rgba(140,120,85,.22)';
+      g.lineWidth = 1;
+      for (let y = yg + M * 0.15; y < H; y += M * 0.16) {
+        g.beginPath();
+        for (let x = 0; x <= W; x += 16) {
+          const yy = y + Math.sin(x * 0.012 + y * 0.05) * M * 0.05;
+          x ? g.lineTo(x, yy) : g.moveTo(x, yy);
+        }
+        g.stroke();
+      }
+    },
+    // flaques de boue qui reflètent le ciel
+    flaques(g, d, G, a) {
+      const { W, H, M, yg } = G;
+      for (let i = 0, n = Math.min(60, ((W * (H - yg)) / (M * M)) * 0.25); i < n; i++) {
+        const x = a() * W,
+          y = yg + a() * (H - yg),
+          r = M * (0.3 + a() * 0.7);
+        g.fillStyle = 'rgba(90,80,50,.18)';
+        ell(g, x, y + 2, r * 1.05, r * 0.36);
+        g.fill();
+        g.fillStyle = mel(d.ciel[1], d.eau[0], 0.5);
+        g.globalAlpha = 0.6;
+        ell(g, x, y, r, r * 0.32);
+        g.fill();
+        g.globalAlpha = 1;
+        g.fillStyle = 'rgba(255,255,255,.35)';
+        ell(g, x - r * 0.3, y - r * 0.1, r * 0.3, r * 0.05);
+        g.fill();
+      }
+    },
+    // hautes herbes dorées en traits
+    herbeHaute(g, d, G, a) {
+      const { W, H, M, yg } = G;
+      g.lineCap = 'round';
+      for (let i = 0, n = Math.min(900, ((W * (H - yg)) / (M * M)) * 3); i < n; i++) {
+        const x = a() * W,
+          y = yg + a() * (H - yg),
+          h = M * (0.15 + a() * 0.25);
+        g.strokeStyle = mel(d.herbe, a() < 0.5 ? '#f3e3a8' : '#8a7a3a', 0.3 + a() * 0.3);
+        g.lineWidth = Math.max(1, M * 0.025);
+        g.beginPath();
+        g.moveTo(x, y);
+        g.quadraticCurveTo(x + h * 0.15, y - h * 0.5, x + h * 0.35, y - h);
+        g.stroke();
+      }
+    },
+    // bandes de champs (blé, lavande, vert) en diagonale
+    sillons(g, d, G, a) {
+      const { W, H, M, yg } = G,
+        cols = ['#e8cf6e', '#c4b3dc', '#b6c97a', '#ddb25a'],
+        bw = M * 2.2;
+      g.save();
+      g.beginPath();
+      g.rect(0, yg, W, H - yg);
+      g.clip();
+      for (let i = -Math.ceil(H / bw) - 2, k = 0; i * bw < W + H; i++, k++) {
+        g.fillStyle = cols[((i % 4) + 4) % 4];
+        g.globalAlpha = 0.5;
+        g.beginPath();
+        g.moveTo(i * bw, H);
+        g.lineTo(i * bw + bw, H);
+        g.lineTo(i * bw + bw + (H - yg) * 0.6, yg);
+        g.lineTo(i * bw + (H - yg) * 0.6, yg);
+        g.fill();
+        g.globalAlpha = 0.2;
+        g.strokeStyle = '#7a6a3a';
+        g.lineWidth = 1;
+        for (let k2 = 1; k2 < 4; k2++) {
+          const o = i * bw + (bw * k2) / 4;
+          g.beginPath();
+          g.moveTo(o, H);
+          g.lineTo(o + (H - yg) * 0.6, yg);
+          g.stroke();
+        }
+      }
+      g.globalAlpha = 1;
+      g.restore();
+    },
+    // dalles de pierre usées, joints herbeux
+    dalles(g, d, G, a) {
+      const { W, H, M, yg } = G,
+        p = M * 0.9;
+      for (let y = yg, r = 0; y < H; y += p * 0.7, r++)
+        for (let x = r % 2 ? -p / 2 : 0; x < W; x += p) {
+          if (a() < 0.25) continue;
+          g.fillStyle = mel(d.roc[0], d.berge[0], 0.3 + a() * 0.4);
+          g.globalAlpha = 0.5;
+          rr(g, x + 2, y + 2, p - 4, p * 0.7 - 4, M * 0.08);
+          g.fill();
+        }
+      g.globalAlpha = 1;
+    },
+    // planches de bois (passerelles, plancher de marché)
+    planches(g, d, G, a) {
+      const { W, H, M, yg } = G,
+        p = M * 0.32;
+      for (let y = yg + M * 0.1; y < H; y += p) {
+        g.fillStyle = mel('#c49a6c', d.berge[0], 0.35 + a() * 0.2);
+        g.globalAlpha = 0.55;
+        g.fillRect(0, y, W, p - 1.5);
+        g.globalAlpha = 0.25;
+        g.fillStyle = '#6b4a2a';
+        for (let x = a() * M * 3; x < W; x += M * (2 + a() * 2)) g.fillRect(x, y, 1.2, p - 1.5);
+      }
+      g.globalAlpha = 1;
+    },
+    // pavés serrés (Venise)
+    paves(g, d, G, a) {
+      const { W, H, M, yg } = G,
+        p = Math.max(7, M * 0.28);
+      g.strokeStyle = 'rgba(110,80,55,.18)';
+      g.lineWidth = 1;
+      for (let y = yg, r = 0; y < H; y += p, r++) {
+        g.beginPath();
+        g.moveTo(0, y);
+        g.lineTo(W, y);
+        for (let x = (r % 2) * p * 0.6; x < W; x += p * 1.2) {
+          g.moveTo(x, y);
+          g.lineTo(x, y + p);
+        }
+        g.stroke();
+      }
+      for (let i = 0, n = Math.min(80, (W * (H - yg)) / (M * M)); i < n; i++) {
+        g.fillStyle = a() < 0.5 ? 'rgba(200,90,60,.12)' : 'rgba(255,255,255,.18)';
+        g.fillRect(a() * W, yg + a() * (H - yg), p * 1.1, p * 0.9);
+      }
+    },
+    // rides du sable sous le vent
+    ondes(g, d, G, a) {
+      const { W, H, M, yg } = G;
+      g.strokeStyle = 'rgba(150,120,70,.2)';
+      g.lineWidth = 1.2;
+      for (let i = 0, n = Math.min(500, ((W * (H - yg)) / (M * M)) * 2); i < n; i++) {
+        const x = a() * W,
+          y = yg + a() * (H - yg),
+          l = M * (0.3 + a() * 0.5);
+        g.beginPath();
+        g.moveTo(x, y);
+        g.quadraticCurveTo(x + l / 2, y - M * 0.06, x + l, y);
+        g.stroke();
+      }
+    },
+    // congères : creux bleutés et bosses blanches
+    congere(g, d, G, a) {
+      const { W, H, M, yg } = G;
+      for (let i = 0, n = Math.min(70, ((W * (H - yg)) / (M * M)) * 0.3); i < n; i++) {
+        const x = a() * W,
+          y = yg + a() * (H - yg),
+          r = M * (0.6 + a() * 1.2);
+        g.fillStyle = 'rgba(150,180,210,.18)';
+        ell(g, x + r * 0.1, y + r * 0.12, r, r * 0.3);
+        g.fill();
+        g.fillStyle = 'rgba(255,255,255,.75)';
+        ell(g, x, y, r * 0.9, r * 0.24);
+        g.fill();
+      }
+    },
+    // coussins de mousse
+    mousse(g, d, G, a) {
+      const { W, H, M, yg } = G;
+      for (let i = 0, n = Math.min(90, ((W * (H - yg)) / (M * M)) * 0.5); i < n; i++) {
+        const x = a() * W,
+          y = yg + a() * (H - yg),
+          r = M * (0.3 + a() * 0.6);
+        g.fillStyle = mel(d.herbe, '#3f6a3a', 0.2 + a() * 0.2);
+        g.globalAlpha = 0.35;
+        ell(g, x, y, r, r * 0.45);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+    },
+    // prairie fleurie
+    fleurs(g, d, G, a) {
+      const { W, H, M, yg } = G,
+        cols = ['#f6f2f0', '#f3d35a', '#d98fc0', '#8fb3e6', d.accent];
+      for (let i = 0, n = Math.min(700, ((W * (H - yg)) / (M * M)) * 2.2); i < n; i++) {
+        g.fillStyle = cols[Math.floor(a() * cols.length)];
+        g.globalAlpha = 0.75;
+        ell(g, a() * W, yg + a() * (H - yg), M * 0.035, M * 0.03);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+    },
+    // tapis de pétales ou de feuilles mortes
+    tapis(g, d, G, a) {
+      const { W, H, M, yg } = G,
+        cols = d.id === 'automne' ? ['#d9744a', '#e7a548', '#b8483a', '#c98a3a'] : ['#f6b9cb', '#f9d3de', '#ee9db5', '#ffffff'];
+      for (let i = 0, n = Math.min(1600, ((W * (H - yg)) / (M * M)) * 5); i < n; i++) {
+        g.fillStyle = cols[Math.floor(a() * cols.length)];
+        g.globalAlpha = 0.55 + a() * 0.35;
+        ell(g, a() * W, yg + a() * (H - yg), M * (0.04 + a() * 0.04), M * 0.028, a() * 3);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+    },
+  };
+
   // --- Couche 3 : sol (herbe, sable, galets ou pavés selon le lieu) ----------------------------
   function sol(g, d, o, G, a) {
     const { W, H, M, S, CS, R, yh, yg, bx, by, w, libre } = G;
     const tSol = R === 'roseaux' ? 0.4 : R === 'pierre' ? 0.25 : R === 'sable' ? 0 : R === 'galet' ? 0.12 : 0.08;
-    const so = g.createLinearGradient(0, yg, 0, H);
-    so.addColorStop(0, mel(mel(d.berge[0], d.herbe, tSol), d.ciel[1], 0.15));
-    so.addColorStop(0.35, mel(d.berge[0], d.herbe, tSol));
-    so.addColorStop(1, mel(d.berge[1], d.herbe, tSol * 0.8));
+    const so = g.createLinearGradient(0, yg, 0, H),
+      st = SOL_TEINTE[d.id];
+    so.addColorStop(0, mel(st ? st[0] : mel(d.berge[0], d.herbe, tSol), d.ciel[1], 0.15));
+    so.addColorStop(0.35, st ? st[0] : mel(d.berge[0], d.herbe, tSol));
+    so.addColorStop(1, st ? st[1] : mel(d.berge[1], d.herbe, tSol * 0.8));
     g.fillStyle = so;
     g.fillRect(0, yg, W, H - yg);
     // pavés du port autour du bassin
@@ -917,6 +1940,9 @@
       g.fill();
       g.globalAlpha = 1;
     }
+    // motif propre au lieu (graine à part : ne décale pas le hasard du reste du sol)
+    const mo = MOTIF_SOL[MOTIF_LIEU[d.id]];
+    mo && (g.save(), mo(g, d, G, alea((d.graine ^ 0x2545f491) >>> 0)), g.restore());
     // touffes, cailloux, coquillages : texture fine du sol
     const nbT = Math.min(620, ((W * (H - yg)) / (M * M)) * 1.1);
     for (let i = 0; i < nbT; i++) {
@@ -938,6 +1964,29 @@
           g.lineTo(x + j * s * 0.55, y - s * (0.8 + a() * 0.4));
         }
         g.stroke();
+      }
+    }
+    // semis propre au lieu : pétales, neige, épis, lucioles (immobiles) posés sur le sol libre
+    if (d.semis) {
+      const [cs, dn, lu] = d.semis,
+        n = Math.min(420, ((W * (H - yg)) / (M * M)) * dn * 1.6);
+      for (let i = 0; i < n; i++) {
+        const x = a() * W,
+          y = yg + a() * (H - yg);
+        if (!libre(x, y, M * 0.08)) continue;
+        const sz = M * (0.035 + a() * 0.045);
+        if (lu) {
+          const q = g.createRadialGradient(x, y, 0, x, y, sz * 4);
+          q.addColorStop(0, 'rgba(255,240,160,.45)');
+          q.addColorStop(1, 'rgba(255,240,160,0)');
+          g.fillStyle = q;
+          g.fillRect(x - sz * 4, y - sz * 4, sz * 8, sz * 8);
+        }
+        g.fillStyle = cs;
+        g.globalAlpha = lu ? 1 : 0.55 + a() * 0.4;
+        ell(g, x, y, sz, sz * 0.65, a() * 3);
+        g.fill();
+        g.globalAlpha = 1;
       }
     }
   }
@@ -1379,15 +2428,15 @@
     const PLAT = ['galets', 'fleurs', 'coquillage', 'cordage'];
     const placeOk = (x, y, u, q) =>
       y + u * 0.42 < H && !(x > ui.x0 && x < ui.x1 && y > ui.y && y < ui.y2 && PLAT.indexOf(q) < 0);
-    const SOL = ['lanterne', 'cabane', 'phare', 'ruine', 'rocherMousse', 'pin'],
-      choixSol = d.acc.filter((x) => SOL.includes(x)).concat(['arbre'], SOLS[R] || []),
-      choixBord = (BORD[R] || []).concat(d.acc.filter((x) => x === 'barque' || x === 'bouee' || x === 'lanterne'));
+    const SOL = ['lanterne', 'cabane', 'phare', 'ruine', 'rocherMousse', 'pin', 'bambou', 'cerisier', 'rocherZen', 'paletuvier', 'moulin', 'botte', 'etal', 'maison', 'craie', 'palmier', 'jarre', 'sapinNeige', 'heron', 'mouette', 'pousseRiz', 'fleurs', 'arbre', 'barriere'],
+      choixSol = d.acc.filter((x) => SOL.includes(x)).concat(d.sols || ['arbre'].concat(SOLS[R] || [])),
+      choixBord = (d.bord || BORD[R] || []).concat(d.acc.filter((x) => ['barque', 'bouee', 'lanterne', 'gondole', 'heron', 'pousseRiz', 'mouette', 'jarre'].includes(x)));
     // après l'écluse, le sol libre se peuple déjà des objets du lieu suivant (à ses couleurs)
     const ds = lieuAval(d),
-      choixSolS = ds && ds.acc.filter((x) => SOL.includes(x)).concat(['arbre'], SOLS[ds.rive] || []);
+      choixSolS = ds && ds.acc.filter((x) => SOL.includes(x)).concat(ds.sols || ['arbre'].concat(SOLS[ds.rive] || []));
     let choix = choixBord;
     const pose = [],
-      MAX = { phare: 1, cabane: 2, ruine: 3, lanterne: 4, barque: 2, banc: 2, souche: 3, barriere: 4, pin: 8, arbre: 8, cordage: 3, tonneau: 4, caisse: 4 },
+      MAX = { phare: 1, moulin: 1, gondole: 2, etal: 4, maison: 5, heron: 2, mouette: 3, cabane: 2, ruine: 3, lanterne: 4, barque: 2, banc: 2, souche: 3, barriere: 4, pin: 8, arbre: 8, cordage: 3, tonneau: 4, caisse: 4 },
       nb = {};
     const tente = (n, zone, u0, place) => {
       const ok0 = place || libre;
@@ -1422,7 +2471,7 @@
     // sol libre autour : côtés, devant, derrière, et au-delà de l'écluse
     choix = choixSol;
     const aire = Math.max(0, W * (H - yg) - (S + M) * (S + M));
-    const cible = Math.max(4, Math.min(46, aire / (M * M * 6.5)));
+    const cible = Math.max(4, Math.min(60, (aire / (M * M * 6.5)) * (DENSE[d.id] || 1)));
     tente(cible, () => [a() * W, yg + a() * (H - yg)], M * 1.05);
     // une passe de plus dans les coins souvent vides : au-dessus du bassin et à droite de l'écluse
     if (by - marge - yg > M * 0.8) tente(Math.max(2, Math.min(10, W / (M * 3.5))), () => [a() * W, yg + a() * (by - marge - yg)], M * 0.8);
@@ -1612,10 +2661,92 @@
   }
   // Ce qui flotte sur l'eau d'un lieu pendant le voyage : nénuphars, bouées, feuilles d'automne (liste de types)
   const flottants = (d) =>
+    d.flot ||
     [].concat(d.nen ? ['nenuphar', 'nenuphar'] : [], d.acc.includes('bouee') ? ['bouee'] : [], /automne|roseliere/.test(d.id) ? ['feuille', 'feuille'] : []);
+  // objets flottants qui ne sont pas des accessoires de rive
+  const FLOT = {
+    feuilleV: (g, u, a, d) => {
+      g.fillStyle = mel(d.herbe, '#4f8a3a', 0.3);
+      ell(g, 0, 0, u * 0.2, u * 0.05);
+      g.fill();
+    },
+    petale: (g, u, a, d) => {
+      for (let i = 0; i < 3; i++) {
+        g.fillStyle = mel('#f6b9cb', '#ffffff', a() * 0.5);
+        ell(g, (a() - 0.5) * u * 0.4, (a() - 0.5) * u * 0.2, u * 0.06, u * 0.04, a() * 3);
+        g.fill();
+      }
+    },
+    canard: (g, u, a, d) => {
+      g.fillStyle = '#f1e3c2';
+      ell(g, 0, 0, u * 0.16, u * 0.08);
+      g.fill();
+      g.fillStyle = '#3e7a5a';
+      ell(g, -u * 0.12, -u * 0.08, u * 0.055, u * 0.05);
+      g.fill();
+      g.fillStyle = '#e8a33a';
+      g.fillRect(-u * 0.21, -u * 0.085, u * 0.05, u * 0.025);
+    },
+    fruit: (g, u, a, d) => {
+      g.fillStyle = ['#e9634f', '#f2b33d', '#8bbf4f'][Math.floor(a() * 3)];
+      ell(g, 0, 0, u * 0.07, u * 0.065);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,.4)';
+      ell(g, -u * 0.02, -u * 0.025, u * 0.025, u * 0.015);
+      g.fill();
+    },
+    barqueFruits: (g, u, a, d) => {
+      ACC.barque(g, 0, 0, u * 0.9, a, d);
+      for (let i = 0; i < 5; i++) {
+        g.fillStyle = ['#e9634f', '#f2b33d', '#8bbf4f', '#c94f7a'][i % 4];
+        ell(g, (i - 2) * u * 0.08, -u * 0.12, u * 0.05, u * 0.045);
+        g.fill();
+      }
+    },
+    paline: (g, u, a, d) => {
+      // poteaux d'amarrage rayés de Venise
+      for (let k = 0; k < 2; k++) {
+        const x = (k - 0.5) * u * 0.14;
+        g.fillStyle = '#f4ede0';
+        g.fillRect(x - u * 0.025, -u * 0.45, u * 0.05, u * 0.5);
+        g.fillStyle = d.accent;
+        for (let j = 0; j < 3; j++) g.fillRect(x - u * 0.025, -u * 0.42 + j * u * 0.12, u * 0.05, u * 0.05);
+      }
+    },
+    luciole: (g, u, a, d) => {
+      for (let i = 0; i < 3; i++) {
+        const x = (a() - 0.5) * u * 0.6,
+          y = (a() - 0.5) * u * 0.4 - u * 0.15,
+          q = g.createRadialGradient(x, y, 0, x, y, u * 0.12);
+        q.addColorStop(0, 'rgba(255,240,150,.9)');
+        q.addColorStop(1, 'rgba(255,240,150,0)');
+        g.fillStyle = q;
+        g.fillRect(x - u * 0.12, y - u * 0.12, u * 0.24, u * 0.24);
+      }
+    },
+    glace: (g, u, a, d) => {
+      g.fillStyle = 'rgba(255,255,255,.88)';
+      g.beginPath();
+      const n = 6;
+      for (let i = 0; i < n; i++) {
+        const an = (i / n) * 6.28,
+          r = u * (0.22 + a() * 0.14);
+        g.lineTo(Math.cos(an) * r, Math.sin(an) * r * 0.5);
+      }
+      g.closePath();
+      g.fill();
+      g.fillStyle = 'rgba(160,200,220,.5)';
+      g.fillRect(-u * 0.2, u * 0.02, u * 0.4, 1.5);
+    },
+  };
   function flottant(g, k, x, y, u, a, d) {
     g.save();
-    if (k === 'feuille') {
+    if (FLOT[k]) {
+      g.translate(x, y);
+      g.fillStyle = 'rgba(20,50,60,.13)';
+      k === 'paline' || k === 'luciole' || (ell(g, u * 0.03, u * 0.05, u * 0.2, u * 0.07), g.fill());
+      FLOT[k](g, u, a, d);
+    } else if (k === 'feuille') {
       g.translate(x, y);
       g.rotate(a() * 6.28);
       g.fillStyle = 'rgba(20,50,60,.15)';
