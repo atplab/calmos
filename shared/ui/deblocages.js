@@ -55,7 +55,8 @@ function gHid(e) {
 function gFresh() {
   const e = st.get("g:tap", []),
     t = Date.now();
-  return [...new Set([...Object.keys(GAV), ...Object.keys(GSTEP)])].filter(
+  // Badge « Nouveau ! » réservé aux nouveautés actuelles : Ricochets et Bouchons au ponton (canal)
+  return ["ricochets", "canal"].filter(
     (a) =>
       t >= gOpenAt(a) &&
       (GSTEP[a] || 0) <= gStepNow() &&
