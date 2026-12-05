@@ -10,7 +10,7 @@
 // API : const R = RCRendu.creer(canvas) ; R.ok ; R.lieu(L, objets, graine) (compile si besoin, peint le décor des lieux
 // « peint » avec la graine (peinture.js), renvoie vrai) ; R.preparer(L, objets, graine) → Promise : peint le décor dans
 // un worker et compile le programme sans bloquer (KHR_parallel_shader_compile), pendant le fondu ; R.lieu est alors
-// immédiat ; R.taille(l, h) ;
+// immédiat ; R.compiler(L, objets) → Promise (compilation seule, en arrière-plan) ; R.taille(l, h) ;
 // R.image(E) ; R.detruire(). RCRendu.bruit(u, v, canal) = même bruit que la texture uBruit (rive d'en face côté JS).
 // E (préparé par jeu.js) : t, cam {pos, m (9 nombres, colonnes droite/haut/avant), tan}, ciel {...},
 // pierre {on, pos, rot, roti, rad, col, mouil, graine}, ondes (Float32Array 64), bateaux (12), oiseaux (16),
@@ -2837,7 +2837,43 @@ void main(){
     };
     // compilation en deux temps : lancer (sans attendre le pilote), puis finir (vérifier, lire les uniformes)
     const PAR = gl.getExtension("KHR_parallel_shader_compile");
+    // En WebGL 2, les shaders sont compilés en GLSL 3 (même calcul, mêmes pixels) : sous Windows, le pilote Direct3D
+    // déroule entièrement les boucles qui lisent une texture (dérivées) ou dont la longueur est fixe, ce qui peut
+    // prendre des dizaines de secondes. Ici : bruit lu avec textureLod (sans dérivées ; il n'a pas de mipmaps),
+    // boucles des objets de longueur uNJo (non déroulables).
+    const ES3 = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext;
+    const es3 = (src, frag) => {
+      let s = src
+        .replace(/\battribute\b/g, "in")
+        .replace(/\bvarying\b/g, frag ? "in" : "out")
+        .replace(/for \(int i = 0; i < 12; i\+\+\) \{\s*if \(float\(i\) >= uNJo\) break;/g, "for (int i = 0; i < int(uNJo); i++) {");
+      // texture2D(uBruit, …) → textureLod(uBruit, …, 0.) (parenthèses équilibrées), les autres → texture(…)
+      let o = "",
+        i = 0;
+      for (;;) {
+        const j = s.indexOf("texture2D(", i);
+        if (j < 0) break;
+        o += s.slice(i, j);
+        let k = j + 10,
+          n = 1;
+        while (n && k < s.length) (s[k] === "(" ? n++ : s[k] === ")" ? n-- : 0), k++;
+        const arg = s.slice(j + 10, k - 1);
+        o += /^\s*uBruit\s*,/.test(arg) ? "textureLod(" + arg + ", 0.)" : "texture(" + arg + ")";
+        i = k;
+      }
+      s = o + s.slice(i);
+      if (frag) {
+        s = s.replace(/\bgl_FragColor\b/g, "oC");
+        const a = s.indexOf("\nuniform "),
+          b = s.indexOf("precision mediump float;");
+        const at = a >= 0 ? a : b + "precision mediump float;".length;
+        s = s.slice(0, at) + "\nout vec4 oC;" + s.slice(at);
+      }
+      return "#version 300 es\n" + s;
+    };
+    R.tempsCompil = {};
     const lancerProg = (v, f) => {
+      if (ES3) (v = es3(v, 0)), (f = es3(f, 1));
       const p = gl.createProgram(),
         a = gl.createShader(gl.VERTEX_SHADER),
         b = gl.createShader(gl.FRAGMENT_SHADER);
@@ -2851,8 +2887,11 @@ void main(){
       return { p, a, b, pret: () => !PAR || gl.getProgramParameter(p, PAR.COMPLETION_STATUS_KHR) };
     };
     const finirProg = (q) => {
-      const p = q.p;
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      const p = q.p,
+        t0 = performance.now();
+      const lie = gl.getProgramParameter(p, gl.LINK_STATUS);
+      R.tempsCompil[Object.keys(R.tempsCompil).length] = Math.round(performance.now() - t0);
+      if (!lie) {
         if (!gl.getShaderParameter(q.b, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q.b) || "shader");
         if (!gl.getShaderParameter(q.a, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q.a) || "shader");
         throw new Error(gl.getProgramInfoLog(p) || "link");
@@ -2983,6 +3022,27 @@ void main(){
           voir();
         });
       });
+    // compilation seule, en arrière-plan (sans peindre) ; R.parallele = le pilote compile sans bloquer la page
+    R.parallele = !!PAR;
+    R.compiler = (L, obj) => {
+      const peint = !!(L.peint && window.RCPeinture),
+        k = L.id + ":" + (obj ? 1 : 0) + (peint ? ":p" : "");
+      if (PROGS[k]) return Promise.resolve();
+      const q = ENCOURS[k] || (ENCOURS[k] = lancerProg(VS, defines(L, obj, peint) + FS));
+      return new Promise((res) => {
+        const voir = () => {
+          if (!q.pret()) return setTimeout(voir, 60);
+          if (ENCOURS[k] === q) {
+            delete ENCOURS[k];
+            try {
+              PROGS[k] = finirProg(q);
+            } catch (e) {}
+          }
+          res();
+        };
+        voir();
+      });
+    };
     R.lieu = (L, obj, graine) => {
       let pe = null;
       if (L.peint && window.RCPeinture) {

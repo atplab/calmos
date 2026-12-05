@@ -1369,7 +1369,7 @@ function RC_PEINTURE() {
   // 1 : la grande île au loin (aiguille de basalte, crêtes déchiquetées, végétation dense ; très voilée)
   function lagIle(g, A2) {
     const D = 7500,
-      G = geo(2048, 384, D, -40, 1000, A2),
+      G = geo(2048, 512, D, -40, 1000, A2),
       T = nouv(G),
       f = bruit(g + 23),
       brume = [196, 214, 226],
@@ -1578,7 +1578,7 @@ function RC_PEINTURE() {
   // 2 : collines couvertes de taïga enneigée (épicéas sombres serrés, givrés en haut), clairières blanches
   function givTaiga(g, A2) {
     const D = 750,
-      G = geo(2048, 384, D, -5, 150, A2),
+      G = geo(2048, 512, D, -5, 150, A2),
       T = nouv(G),
       r = alea(g + 31),
       f = bruit(g + 37),

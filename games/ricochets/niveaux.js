@@ -818,7 +818,15 @@
     N.lieu = RICO.lieuActuel().id;
     N.choix = choixDe(N.lieu);
     RICO.jeu.n = 0;
-    RICO.lieu(N.lieu, { obj: 1, direct: 1 });
+    // le programme avec les objets se compile d'abord en arrière-plan : la carte s'affiche sans attendre
+    const l0 = N.lieu;
+    RICO.compiler(l0, 1).then(() => RICO.etat.mode === "niveaux" && RICO.lieuActuel().id === l0 && RICO.lieu(l0, { obj: 1, direct: 1, graine: RICO.graine() }));
+    // puis, si le navigateur compile sans bloquer, les autres lieux ouverts, un par un : prêts quand on les choisit
+    if (RICO.parallele()) {
+      const L = RC_LIEUX.filter((x) => x.pret && x.id !== l0 && lieuOuvert(x.id)).map((x) => x.id);
+      const suite = () => L.length && RICO.etat.mode === "niveaux" && RICO.compiler(L.shift(), 1).then(() => setTimeout(suite, 200));
+      setTimeout(suite, 1500);
+    }
     document.body.classList.add("rcNiv");
     dom();
     ficheBrancher();
