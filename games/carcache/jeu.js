@@ -1080,6 +1080,9 @@
     const S = CC.S;
     return S && S.st === "play" && S.turn === CC.me && S.bot[CC.me] < 0 ? S : null;
   }
+  BTPS.suivre(() =>
+    CC.S && CC.S.st === "play" && !CC.on && document.querySelector("#app .vzf.game") ? "carcache" : "",
+  );
   function ccPay() {
     if (CC.paid) return;
     CC.paid = 1;
@@ -1103,6 +1106,7 @@
     } else if (CC.on) {
       g = won ? 6 : 2;
     }
+    won && !CC.on && !(M && M.free) && BTPS.verser("carcache", "carcache");
     if (g) scrGain(g);
     CC.gain = g;
   }

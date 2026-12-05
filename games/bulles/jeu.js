@@ -583,6 +583,7 @@
     S.FX = S.FX.filter((f) => (f.t += dt) < 0.4);
     S.mode === "r" && S.state === "play" && rkStep(dt);
     if (S.state === "play" && !S.B.length && S.mode !== "r") {
+      BTPS.verser(ID + ":" + S.mode + S.level, ID);
       try {
         [660, 880].forEach((f, i) => setTimeout(() => sfx(f, 0.2), i * 110));
       } catch (e) {}
@@ -1000,6 +1001,7 @@
     const dt = Math.min(0.05, (t - (LT || t)) / 1e3);
     LT = t;
     S.state === "play" && step(dt);
+    S.state === "play" && S.mode !== "r" && BTPS.tic(ID + ":" + S.mode + S.level, dt);
     S.state === "trans" && (S.tr -= dt) <= 0 && ((S.state = "play"), ov(""));
     draw(t);
   }

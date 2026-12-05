@@ -969,6 +969,7 @@ function unAfter(e) {
     }
 }
 function unPay(e) {
+  UN.loc && e.w === UN.me && BTPS.verser("hoho:loc", "hoho");
   if (UN.loc && void 0 !== e.sty) {
     const t = ckey("hoho") + ":" + e.sty,
       a = !st.get(t, !1);
@@ -987,6 +988,7 @@ function unPay(e) {
   }
   unPayN(e);
 }
+BTPS.suivre(() => (UN.loc && UN.g && void 0 === UN.g.w && document.querySelector("#app .ung") ? "hoho:loc" : ""));
 function unPayN(e) {
   const t = e.S.findIndex((e) => e.u === SO.uid);
   if (t < 0) return;

@@ -766,6 +766,7 @@ function ahEnd(e) {
     s = "";
   if ("lv" === AH.mode) {
     if (e) {
+      BTPS.verser("ah:" + AH.lv, "airhockey");
       const e = st.get("ah:d", []),
         t = !e.includes(AH.lv);
       (t && (e.push(AH.lv), st.set("ah:d", e)), (a = t ? Math.min(10, 2 + Math.floor(AH.lv / 5)) : 1));
@@ -987,3 +988,5 @@ function ahActs() {
       },
     }));
 }
+
+BTPS.suivre(() => ("lv" === AH.mode && !AH.ended && document.getElementById("ahc") ? "ah:" + AH.lv : ""));

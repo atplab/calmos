@@ -505,6 +505,7 @@
   }
   function win() {
     S.state = "trans";
+    S.rk || BTPS.verser(ID + ":" + S.level, ID);
     const n = S.level,
       bonus = Math.round(S.left) * 5;
     S.score += bonus;
@@ -1100,6 +1101,7 @@
     const dt = Math.min(0.05, (t - (LT || t)) / 1e3);
     LT = t;
     S.state === "play" && step(dt);
+    S.state === "play" && !S.rk && BTPS.tic(ID + ":" + S.level, dt);
     draw(t);
   }
   let BD = 0;

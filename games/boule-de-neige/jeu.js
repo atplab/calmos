@@ -722,6 +722,7 @@
 
   const win = () => {
     S.state = "win";
+    BTPS.verser("nb:" + (S.cl ? "c" : "b") + ":" + S.lv, ID);
     const n = S.lv,
       sv = clamp(S.lives, 1, 3),
       all = stars(),
@@ -2196,6 +2197,7 @@
     const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016);
     last = ts;
     update(dt);
+    S && S.state === "play" && !S.demo && !S.rk && BTPS.tic("nb:" + (S.cl ? "c" : "b") + ":" + S.lv, dt);
     if (S) draw(dt);
     RAF = requestAnimationFrame(loop);
   };

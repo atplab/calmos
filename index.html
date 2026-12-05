@@ -34379,39 +34379,97 @@ function win() {
 
 // Bulles de temps : +1 bulle par tranche de 30 s de jeu dans un niveau (pause et arrière-plan exclus).
 // Les bulles d'un niveau s'accumulent d'un essai à l'autre (clé bt:<jeu>:<niveau>, plafond 20)
-// et sont données à la victoire (win()), puis remises à zéro.
+// et sont données à la victoire, puis remises à zéro.
+// - jeux à niveaux génériques (frame/win) : comptés ici, versés par win() ;
+// - jeux à boucle propre (arcade, Galacfish, Boule de neige) : BTPS.tic(cle, dt) dans la boucle ;
+// - jeux de la Salle de jeux : BTPS.suivre(() => cle ou "") ;
+// puis BTPS.verser(cle, id) à la victoire (crédite et affiche « ⏱️ +N bulles de temps »).
 const BTPS = (() => {
-  const MAX = 20;
+  const MAX = 20,
+    AC = {},
+    SUI = [];
   let k = "",
     s = 0;
   const cle = (g, l) => "bt:" + g + ":" + l;
-  setInterval(() => {
-    let on = 0;
-    try {
-      on =
-        playing &&
-        !daily &&
-        !INFG &&
-        !document.hidden &&
-        !document.documentElement.classList.contains("pzon") &&
-        document.querySelector("#app .play");
-    } catch (e) {}
-    if (!on) return void ((k = ""), (s = 0));
-    const c = cle(cur, lv);
-    if (c !== k) ((k = c), (s = 0));
-    if (++s >= 30) {
-      s = 0;
-      const n = st.get(c, 0);
+  // inactivité : après 3 min sans toucher l'écran (ni clavier), on arrête de compter jusqu'au prochain appui
+  let idle = 0;
+  ["pointerdown", "touchstart", "keydown", "wheel"].forEach((e) =>
+    document.addEventListener(e, () => (idle = 0), { capture: !0, passive: !0 }),
+  );
+  const actif = () =>
+    idle < 180 && !document.hidden && !document.documentElement.classList.contains("pzon");
+  const tic = (c, dt) => {
+    if (!c || !(dt > 0) || dt > 2) return;
+    AC[c] = (AC[c] || 0) + dt;
+    if (AC[c] >= 30) {
+      AC[c] -= 30;
+      const n = st.get(c, 0) || 0;
       n < MAX && st.set(c, n + 1);
     }
+  };
+  setInterval(() => {
+    document.hidden || idle++;
+    if (!actif()) return;
+    let on = 0;
+    try {
+      on = playing && !daily && !INFG && document.querySelector("#app .play");
+    } catch (e) {}
+    if (!on) ((k = ""), (s = 0));
+    else {
+      const c = cle(cur, lv);
+      if (c !== k) ((k = c), (s = 0));
+      if (++s >= 30) {
+        s = 0;
+        const n = st.get(c, 0) || 0;
+        n < MAX && st.set(c, n + 1);
+      }
+    }
+    SUI.forEach((f) => {
+      try {
+        const c = f();
+        c && tic("bt:" + c, 1);
+      } catch (e) {}
+    });
   }, 1e3);
+  const prendreCle = (c) => {
+    const n = Math.min(MAX, st.get(c, 0) || 0);
+    return (st.set(c, null), delete AC[c], n);
+  };
+  const toast = (n) => {
+    const d = document.createElement("div");
+    d.textContent = "⏱️ +" + n + " bulle" + (n > 1 ? "s" : "") + " de temps";
+    d.style.cssText =
+      "position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);z-index:99999;padding:8px 16px;border-radius:999px;background:rgba(10,40,70,.88);color:#fff;font:600 15px system-ui,sans-serif;pointer-events:none;transition:opacity .5s;box-shadow:0 4px 16px rgba(0,0,0,.25)";
+    document.body.appendChild(d);
+    setTimeout(() => (d.style.opacity = "0"), 2600);
+    setTimeout(() => d.remove(), 3200);
+  };
   return {
     MAX,
-    // bulles accumulées pour ce niveau, remises à zéro
+    // jeux génériques : bulles accumulées pour ce niveau, remises à zéro
     prendre(g, l) {
-      const c = cle(g, l),
-        n = Math.min(MAX, st.get(c, 0) || 0);
-      return (st.set(c, null), (k = ""), (s = 0), n);
+      return ((k = ""), (s = 0), prendreCle(cle(g, l)));
+    },
+    tic(c, dt) {
+      actif() && tic("bt:" + c, dt);
+    },
+    suivre(f) {
+      SUI.push(f);
+    },
+    // victoire d'un jeu à boucle propre : crédite les bulles de temps de la clé et les affiche
+    verser(c, id) {
+      let n = 0;
+      try {
+        n = dmR(id, prendreCle("bt:" + c));
+        if (n > 0) {
+          ((fl += n), st.set("fl", fl));
+          typeof chip === "function"
+            ? chip()
+            : document.querySelectorAll(".chip").forEach((e) => (e.textContent = "🫧 " + FLX()));
+          toast(n);
+        }
+      } catch (e) {}
+      return n;
     },
   };
 })();
@@ -52123,6 +52181,7 @@ function gfGame() {
   }
   function win() {
     S.st = "won";
+    BTPS.verser("galac:" + SL, "galac");
     if (S.bs) {
       (burst(S.bs.x, S.bs.y, 140, ["#ffe9a8", "#ff8ad8", "#ffffff", "#7fe6ff"], 460),
         (S.pl = S.pl.filter((e) => !e.proj)),
@@ -54582,7 +54641,7 @@ function gfGame() {
     if (!GF.run) return;
     if (!document.body.contains(cv)) return gfStop();
     const t = Math.min(0.05, (e - (last || e)) / 1e3);
-    ((last = e), "pause" !== S.st && step(t), draw(), (GF.raf = requestAnimationFrame(loop)));
+    ((last = e), "pause" !== S.st && step(t), "play" === S.st && BTPS.tic("galac:" + SL, t), draw(), (GF.raf = requestAnimationFrame(loop)));
   }
   const pd = (e) => {
       if (LB || (e.target.closest && e.target.closest("button,.gfgo"))) return;
@@ -55740,11 +55799,17 @@ function scrIaSave(e, t) {
     e.e || e.t !== e.p.indexOf("ia") || scrIaTurn());
   return !0;
 }
+BTPS.suivre(() =>
+  SC.G && SC.G.ia && !SC.G.ia.e && document.getElementById("scbw") && /^IA/.test(($(".top .tl") || {}).textContent || "")
+    ? "scr:ia"
+    : "",
+);
 function scrIaEnd(e) {
   if (!e.e || st.get("scr:iap", "") === e.id) return;
   st.set("scr:iap", e.id);
   const m = e.p.indexOf("me");
   if (e.rs === m && e.n < 6) return;
+  e.w === m && BTPS.verser("scr:ia", "scrabble");
   if ((scrGain(scrReward(e.w, m)), e.w === m && !e.fr)) {
     const g = scrIaGl0(),
       w = Object.assign({}, st.get("scr:iaw", {}));
@@ -57737,6 +57802,7 @@ function chD(e) {
 }
 CH.sk = chSkin().cur;
 const chRes = (e) => e.r || chD(e).st;
+BTPS.suivre(() => (CH.g && "ai" === CH.g.k && !chRes(CH.g) && !document.hidden ? "chess:ai" : ""));
 const chTurn = (e) => chD(e).S.t;
 const chRun = (e) => !(!(e.tc && e.mv.length >= 2) || chRes(e));
 function chRem(e, t) {
@@ -57795,6 +57861,7 @@ function chPay(e) {
     t.w === e.me &&
     !e.ilw &&
     ((e.ilw = 1), st.get("ch:il", 1) <= e.il && st.set("ch:il", e.il + 1));
+  t && "ai" === e.k && t.w === e.me && BTPS.verser("chess:ai", "chess");
   if (!t || e.mv.length < 10 || e.paid) return;
   let a = 0;
   if ("loc" === e.k) a = 5;
@@ -58953,6 +59020,7 @@ function unAfter(e) {
     }
 }
 function unPay(e) {
+  UN.loc && e.w === UN.me && BTPS.verser("hoho:loc", "hoho");
   if (UN.loc && void 0 !== e.sty) {
     const t = ckey("hoho") + ":" + e.sty,
       a = !st.get(t, !1);
@@ -58971,6 +59039,7 @@ function unPay(e) {
   }
   unPayN(e);
 }
+BTPS.suivre(() => (UN.loc && UN.g && void 0 === UN.g.w && document.querySelector("#app .ung") ? "hoho:loc" : ""));
 function unPayN(e) {
   const t = e.S.findIndex((e) => e.u === SO.uid);
   if (t < 0) return;
@@ -59857,6 +59926,7 @@ const SOLV = [
   212, 18, 324, 234, 126, 162, 174, 107, 137, 308, 32, 207, 194, 138, 336, 225, 114,
 ];
 const SL = { g: null, mode: "", lv: 0, h: [], hint: null, m: "", el: {}, busy: !1, done: !1, t0: 0 };
+BTPS.suivre(() => (SL.g && !SL.done && document.querySelector("#app .sog") ? "solitaire" : ""));
 const soSave = () => {
   SL.g && !SL.done
     ? st.set("sol:sv", { g: SL.g, mode: SL.mode, lv: SL.lv, h: SL.h.slice(-60) })
@@ -60174,6 +60244,7 @@ function soWin() {
     SL.qs = q;
     SL.qr = infSave("solitaire", Math.max(1, 1e5 - q));
   }
+  BTPS.verser("solitaire", "solitaire");
   ((e = dmR("solitaire", e)), (fl += e), st.set("fl", fl));
   const t = $(".chip");
   (t && (t.textContent = "🫧 " + FLX()), sfx(784, 0.7), vib([20, 40, 20]));
@@ -60353,6 +60424,9 @@ BI.PK = [
   [1006, 2006, 54],
 ];
 let BG = null;
+BTPS.suivre(() =>
+  BG && BG.mode === "ai" && BG.st !== "over" && document.getElementById("bist") ? "billard:ai" : "",
+);
 let BIO = !1;
 const BISK = {
   std: {
@@ -60860,6 +60934,7 @@ function biEnd(w, txt) {
     st.set("fl", fl);
   }
   if (BG.mode === "ai" && w === 0) {
+    BTPS.verser("billard:ai", "billard");
     rw = dmR("billard", [2, 4, 7][BG.lv]);
     fl += rw;
     st.set("fl", fl);
@@ -64985,6 +65060,7 @@ function ahEnd(e) {
     s = "";
   if ("lv" === AH.mode) {
     if (e) {
+      BTPS.verser("ah:" + AH.lv, "airhockey");
       const e = st.get("ah:d", []),
         t = !e.includes(AH.lv);
       (t && (e.push(AH.lv), st.set("ah:d", e)), (a = t ? Math.min(10, 2 + Math.floor(AH.lv / 5)) : 1));
@@ -65206,6 +65282,8 @@ function ahActs() {
       },
     }));
 }
+
+BTPS.suivre(() => ("lv" === AH.mode && !AH.ended && document.getElementById("ahc") ? "ah:" + AH.lv : ""));
 
 // Coloriage (id « colorie ») : dessins CBP, coloriage par cases (cb*, CB), peinture par numéros (cd*, CD), album.
 const CBP = [
@@ -99699,7 +99777,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1612 · gs864${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1613 · gs865${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99708,7 +99786,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1612 · gs864 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1613 · gs865 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -109724,6 +109802,9 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
     const S = CC.S;
     return S && S.st === "play" && S.turn === CC.me && S.bot[CC.me] < 0 ? S : null;
   }
+  BTPS.suivre(() =>
+    CC.S && CC.S.st === "play" && !CC.on && document.querySelector("#app .vzf.game") ? "carcache" : "",
+  );
   function ccPay() {
     if (CC.paid) return;
     CC.paid = 1;
@@ -109747,6 +109828,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
     } else if (CC.on) {
       g = won ? 6 : 2;
     }
+    won && !CC.on && !(M && M.free) && BTPS.verser("carcache", "carcache");
     if (g) scrGain(g);
     CC.gain = g;
   }
@@ -115952,6 +116034,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
   function win() {
     if (G.state !== "play") return;
     G.state = "win";
+    G.rank || BTPS.verser("recif:" + G.n, ID);
     const n = G.n,
       first = !G.rank && n > lvMax();
     let gain = 0;
@@ -116002,6 +116085,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     LT = t;
     if (G.state === "play") {
       G.t += dt;
+      G.rank || BTPS.tic("recif:" + G.n, dt);
       G.pow > 0 &&
         ((G.pow = Math.max(0, G.pow - dt)),
         G.pow === 0 && G.P.forEach((p) => p.st === "scared" && (p.st = "chase")));
@@ -118900,6 +118984,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     S.FX = S.FX.filter((f) => (f.t += dt) < 0.4);
     S.mode === "r" && S.state === "play" && rkStep(dt);
     if (S.state === "play" && !S.B.length && S.mode !== "r") {
+      BTPS.verser(ID + ":" + S.mode + S.level, ID);
       try {
         [660, 880].forEach((f, i) => setTimeout(() => sfx(f, 0.2), i * 110));
       } catch (e) {}
@@ -119317,6 +119402,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     const dt = Math.min(0.05, (t - (LT || t)) / 1e3);
     LT = t;
     S.state === "play" && step(dt);
+    S.state === "play" && S.mode !== "r" && BTPS.tic(ID + ":" + S.mode + S.level, dt);
     S.state === "trans" && (S.tr -= dt) <= 0 && ((S.state = "play"), ov(""));
     draw(t);
   }
@@ -121646,6 +121732,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     S.FX = S.FX.filter((f) => (f.t += dt) < (f.txt ? 0.9 : 0.4));
     S.rk && S.state === "play" && rkTick(dt);
     if (S.state === "play" && !S.rk && !S.E.some((e) => !e.free)) {
+      BTPS.verser(ID + ":" + S.level, ID);
       add(50 * n);
       S.done++;
       try {
@@ -121999,6 +122086,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     const dt = Math.min(0.05, (t - (LT || t)) / 1e3);
     LT = t;
     S.state === "play" && step(dt);
+    S.state === "play" && !S.rk && BTPS.tic(ID + ":" + S.level, dt);
     S.state === "trans" && (S.tr -= dt) <= 0 && ((S.state = "play"), ov(""));
     draw(t);
   }
@@ -125315,9 +125403,11 @@ body.arhall .arw::after {
       (w === 0 ? "" : g.k === "loc" ? n + " gagnent." : n === "Toi" ? "Bravo, tu as gagné !" : n + " gagne.")
     ).trim();
   }
+  BTPS.suivre(() => (DM.g && DM.g.k === "ai" && !dmRes(DM.g) ? "draughts:ai" : ""));
   function dmPay(g) {
     const r = dmRes(g);
     if (!r) return;
+    g.k === "ai" && r.w === g.me && BTPS.verser("draughts:ai", "draughts");
     if (g.k === "ai" && g.il && r.w === g.me && !g.ilw) {
       g.ilw = 1;
       st.get("dm:il", 1) <= g.il && st.set("dm:il", g.il + 1);
@@ -131560,6 +131650,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
   }
   function win() {
     S.state = "trans";
+    S.rk || BTPS.verser(ID + ":" + S.level, ID);
     const n = S.level,
       bonus = Math.round(S.left) * 5;
     S.score += bonus;
@@ -132155,6 +132246,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     const dt = Math.min(0.05, (t - (LT || t)) / 1e3);
     LT = t;
     S.state === "play" && step(dt);
+    S.state === "play" && !S.rk && BTPS.tic(ID + ":" + S.level, dt);
     draw(t);
   }
   let BD = 0;
@@ -133295,6 +133387,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
 
   const win = () => {
     S.state = "win";
+    BTPS.verser("nb:" + (S.cl ? "c" : "b") + ":" + S.lv, ID);
     const n = S.lv,
       sv = clamp(S.lives, 1, 3),
       all = stars(),
@@ -134769,6 +134862,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     const dt = Math.min(0.05, last ? (ts - last) / 1000 : 0.016);
     last = ts;
     update(dt);
+    S && S.state === "play" && !S.demo && !S.rk && BTPS.tic("nb:" + (S.cl ? "c" : "b") + ":" + S.lv, dt);
     if (S) draw(dt);
     RAF = requestAnimationFrame(loop);
   };

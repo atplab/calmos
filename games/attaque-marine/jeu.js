@@ -914,6 +914,7 @@
     S.FX = S.FX.filter((f) => (f.t += dt) < (f.txt ? 0.9 : 0.4));
     S.rk && S.state === "play" && rkTick(dt);
     if (S.state === "play" && !S.rk && !S.E.some((e) => !e.free)) {
+      BTPS.verser(ID + ":" + S.level, ID);
       add(50 * n);
       S.done++;
       try {
@@ -1267,6 +1268,7 @@
     const dt = Math.min(0.05, (t - (LT || t)) / 1e3);
     LT = t;
     S.state === "play" && step(dt);
+    S.state === "play" && !S.rk && BTPS.tic(ID + ":" + S.level, dt);
     S.state === "trans" && (S.tr -= dt) <= 0 && ((S.state = "play"), ov(""));
     draw(t);
   }

@@ -3365,6 +3365,7 @@ function gfGame() {
   }
   function win() {
     S.st = "won";
+    BTPS.verser("galac:" + SL, "galac");
     if (S.bs) {
       (burst(S.bs.x, S.bs.y, 140, ["#ffe9a8", "#ff8ad8", "#ffffff", "#7fe6ff"], 460),
         (S.pl = S.pl.filter((e) => !e.proj)),
@@ -5824,7 +5825,7 @@ function gfGame() {
     if (!GF.run) return;
     if (!document.body.contains(cv)) return gfStop();
     const t = Math.min(0.05, (e - (last || e)) / 1e3);
-    ((last = e), "pause" !== S.st && step(t), draw(), (GF.raf = requestAnimationFrame(loop)));
+    ((last = e), "pause" !== S.st && step(t), "play" === S.st && BTPS.tic("galac:" + SL, t), draw(), (GF.raf = requestAnimationFrame(loop)));
   }
   const pd = (e) => {
       if (LB || (e.target.closest && e.target.closest("button,.gfgo"))) return;

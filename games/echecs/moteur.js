@@ -567,6 +567,7 @@ function chD(e) {
 }
 CH.sk = chSkin().cur;
 const chRes = (e) => e.r || chD(e).st;
+BTPS.suivre(() => (CH.g && "ai" === CH.g.k && !chRes(CH.g) && !document.hidden ? "chess:ai" : ""));
 const chTurn = (e) => chD(e).S.t;
 const chRun = (e) => !(!(e.tc && e.mv.length >= 2) || chRes(e));
 function chRem(e, t) {
@@ -625,6 +626,7 @@ function chPay(e) {
     t.w === e.me &&
     !e.ilw &&
     ((e.ilw = 1), st.get("ch:il", 1) <= e.il && st.set("ch:il", e.il + 1));
+  t && "ai" === e.k && t.w === e.me && BTPS.verser("chess:ai", "chess");
   if (!t || e.mv.length < 10 || e.paid) return;
   let a = 0;
   if ("loc" === e.k) a = 5;

@@ -40,6 +40,9 @@ BI.PK = [
   [1006, 2006, 54],
 ];
 let BG = null;
+BTPS.suivre(() =>
+  BG && BG.mode === "ai" && BG.st !== "over" && document.getElementById("bist") ? "billard:ai" : "",
+);
 let BIO = !1;
 const BISK = {
   std: {
@@ -547,6 +550,7 @@ function biEnd(w, txt) {
     st.set("fl", fl);
   }
   if (BG.mode === "ai" && w === 0) {
+    BTPS.verser("billard:ai", "billard");
     rw = dmR("billard", [2, 4, 7][BG.lv]);
     fl += rw;
     st.set("fl", fl);

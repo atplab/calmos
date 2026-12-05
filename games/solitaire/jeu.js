@@ -149,6 +149,7 @@ const SOLV = [
   212, 18, 324, 234, 126, 162, 174, 107, 137, 308, 32, 207, 194, 138, 336, 225, 114,
 ];
 const SL = { g: null, mode: "", lv: 0, h: [], hint: null, m: "", el: {}, busy: !1, done: !1, t0: 0 };
+BTPS.suivre(() => (SL.g && !SL.done && document.querySelector("#app .sog") ? "solitaire" : ""));
 const soSave = () => {
   SL.g && !SL.done
     ? st.set("sol:sv", { g: SL.g, mode: SL.mode, lv: SL.lv, h: SL.h.slice(-60) })
@@ -466,6 +467,7 @@ function soWin() {
     SL.qs = q;
     SL.qr = infSave("solitaire", Math.max(1, 1e5 - q));
   }
+  BTPS.verser("solitaire", "solitaire");
   ((e = dmR("solitaire", e)), (fl += e), st.set("fl", fl));
   const t = $(".chip");
   (t && (t.textContent = "🫧 " + FLX()), sfx(784, 0.7), vib([20, 40, 20]));

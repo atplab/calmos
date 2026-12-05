@@ -317,9 +317,11 @@
       (w === 0 ? "" : g.k === "loc" ? n + " gagnent." : n === "Toi" ? "Bravo, tu as gagné !" : n + " gagne.")
     ).trim();
   }
+  BTPS.suivre(() => (DM.g && DM.g.k === "ai" && !dmRes(DM.g) ? "draughts:ai" : ""));
   function dmPay(g) {
     const r = dmRes(g);
     if (!r) return;
+    g.k === "ai" && r.w === g.me && BTPS.verser("draughts:ai", "draughts");
     if (g.k === "ai" && g.il && r.w === g.me && !g.ilw) {
       g.ilw = 1;
       st.get("dm:il", 1) <= g.il && st.set("dm:il", g.il + 1);

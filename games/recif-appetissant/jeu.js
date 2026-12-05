@@ -1145,6 +1145,7 @@
   function win() {
     if (G.state !== "play") return;
     G.state = "win";
+    G.rank || BTPS.verser("recif:" + G.n, ID);
     const n = G.n,
       first = !G.rank && n > lvMax();
     let gain = 0;
@@ -1195,6 +1196,7 @@
     LT = t;
     if (G.state === "play") {
       G.t += dt;
+      G.rank || BTPS.tic("recif:" + G.n, dt);
       G.pow > 0 &&
         ((G.pow = Math.max(0, G.pow - dt)),
         G.pow === 0 && G.P.forEach((p) => p.st === "scared" && (p.st = "chase")));

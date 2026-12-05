@@ -611,11 +611,17 @@ function scrIaSave(e, t) {
     e.e || e.t !== e.p.indexOf("ia") || scrIaTurn());
   return !0;
 }
+BTPS.suivre(() =>
+  SC.G && SC.G.ia && !SC.G.ia.e && document.getElementById("scbw") && /^IA/.test(($(".top .tl") || {}).textContent || "")
+    ? "scr:ia"
+    : "",
+);
 function scrIaEnd(e) {
   if (!e.e || st.get("scr:iap", "") === e.id) return;
   st.set("scr:iap", e.id);
   const m = e.p.indexOf("me");
   if (e.rs === m && e.n < 6) return;
+  e.w === m && BTPS.verser("scr:ia", "scrabble");
   if ((scrGain(scrReward(e.w, m)), e.w === m && !e.fr)) {
     const g = scrIaGl0(),
       w = Object.assign({}, st.get("scr:iaw", {}));
