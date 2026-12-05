@@ -4,6 +4,7 @@ setTimeout(() =>
       if ("m" === e && !sdMOk()) return msg("Les motifs se débloquent quand tous les dessins sont terminés.");
       (st.set("sd:mode", e), hub("sudoku"));
     },
+    sdDd: () => document.querySelectorAll(".sddw").forEach((w) => w.classList.toggle("open")),
     sdDif: (e) => {
       (st.set("sd:dif", SDDF[e] ? e : "a"), hub("sudoku"));
     },
@@ -20,3 +21,6 @@ setTimeout(() =>
     },
   }),
 );
+document.addEventListener("click", (e) => {
+  e.target.closest && !e.target.closest(".sddw") && document.querySelectorAll(".sddw.open").forEach((w) => w.classList.remove("open"));
+});

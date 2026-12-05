@@ -44281,7 +44281,7 @@ function sdSeg() {
       d: "Peu de chiffres donnés",
       e: "Le moins de chiffres possible",
     },
-    dif = `<div class="rcx-m sddif"><div class="rcx-t"><small>Difficulté</small><span>${DT[D]}</span></div><select class="sddsel" aria-label="Difficulté" onchange="act.sdDif(this.value)">${Object.keys(DL).map((k) => `<option value="${k}"${k === D ? " selected" : ""}>${DL[k]}</option>`).join("")}</select></div>`;
+    dif = `<div class="rcx-m sddif"><div class="rcx-t"><small>Difficulté</small><span>${DT[D]}</span></div><div class="rfseg sddw"><button class="sddb" data-a="sdDd" aria-haspopup="listbox">${DL[D]}</button><div class="sddl" role="listbox"><div>${Object.keys(DL).map((k) => `<button class="${k === D ? "on" : ""}" role="option" data-a="sdDif" data-v="${k}">${DL[k]}<small>${DT[k]}</small></button>`).join("")}</div></div></div></div>`;
   return `<div class="rcx-b sdseg"><div class="rcx-m"><div class="rcx-t"><small>Mode de jeu</small><span>${B ? "Grilles classiques, sans image · niveaux infinis" : "Chaque grille fait apparaître une image"}</span></div><div class="plseg"><button class="${B ? "on" : ""}" data-a="sdMode" data-v="nb">Normal</button><button class="${B ? "" : "on"}" data-a="sdMode" data-v="">Images</button></div></div>${dif}${B ? `<div class="rcx-m sdch"><div class="rcx-t"><small>Chronomètre</small><span>${m ? m + " min pour finir chaque grille" : "Pas de limite de temps"}</span></div><div class="plseg"><button class="${m ? "" : "on"}" data-a="sdChr" data-v="0">Sans</button><button class="${m ? "on" : ""}" data-a="sdChr" data-v="on">Avec</button></div>${m ? `<div class="sdstp"><button data-a="sdChr" data-v="-" aria-label="Moins de temps"${m <= SDCH[0] ? " disabled" : ""}>−</button><b>${m} min</b><button data-a="sdChr" data-v="+" aria-label="Plus de temps"${m >= SDCH[SDCH.length - 1] ? " disabled" : ""}>+</button></div>` : ""}</div>` : ""}</div>`;
 }
 
@@ -44301,6 +44301,7 @@ setTimeout(() =>
       if ("m" === e && !sdMOk()) return msg("Les motifs se débloquent quand tous les dessins sont terminés.");
       (st.set("sd:mode", e), hub("sudoku"));
     },
+    sdDd: () => document.querySelectorAll(".sddw").forEach((w) => w.classList.toggle("open")),
     sdDif: (e) => {
       (st.set("sd:dif", SDDF[e] ? e : "a"), hub("sudoku"));
     },
@@ -44317,6 +44318,9 @@ setTimeout(() =>
     },
   }),
 );
+document.addEventListener("click", (e) => {
+  e.target.closest && !e.target.closest(".sddw") && document.querySelectorAll(".sddw.open").forEach((w) => w.classList.remove("open"));
+});
 
 const sdPc = {};
 function sdPic(t, z) {
@@ -99800,7 +99804,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1616 · gs868${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1618 · gs870${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99809,7 +99813,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1616 · gs868 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1618 · gs870 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -127964,54 +127968,92 @@ body[data-rfbg] #tint {
     radial-gradient(130% 55% at 50% 0, color-mix(in srgb, var(--a) 20%, transparent), transparent 72%),
     linear-gradient(0deg, color-mix(in srgb, var(--a) 6%, transparent), transparent 40%);
 }
-.sddsel {
-  appearance: none;
-  -webkit-appearance: none;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.14)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E")
-    no-repeat right 12px center / 16px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 999px;
-  padding: 9px 40px 9px 18px;
-  cursor: pointer;
-}
-.sddsel option {
-  color: #1d2350;
-  background: #fff;
-}
 .rfseg.sddw {
   display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
   position: relative;
   padding: 3px;
+  border-radius: 22px;
+  min-width: 230px;
+  transition: background 0.2s;
 }
 .rfseg.sddw::after {
   content: "";
   position: absolute;
-  right: 16px;
-  top: 50%;
+  right: 20px;
+  top: 21px;
   width: 7px;
   height: 7px;
   border: solid currentColor;
   border-width: 0 2px 2px 0;
   transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.2s;
   pointer-events: none;
   opacity: 0.8;
 }
-.rfseg.sddw .sddsel {
+.rfseg.sddw.open::after {
+  transform: translateY(-20%) rotate(225deg);
+}
+.sddw .sddb {
   background: none;
   border: 0;
   color: inherit;
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
-  padding: 8px 40px 8px 18px;
+  padding: 8px 42px;
   border-radius: 999px;
-  min-width: 150px;
-  text-align: center;
+  cursor: pointer;
+}
+.sddw .sddl {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.22s ease,
+    opacity 0.18s;
+}
+.sddw .sddl > div {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sddw.open .sddl {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.sddw.open .sddl > div {
+  padding-top: 4px;
+}
+.sddl button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 16px;
+  border-radius: 16px;
+  cursor: pointer;
+}
+.sddl button small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.sddl button.on {
+  background: rgba(255, 255, 255, 0.85);
+  color: #3a2f7a;
+}
+.sddw.open + small {
+  display: none;
+}
+.sddl button.on small {
+  color: #3a2f7a;
+  opacity: 0.7;
 }
 </style>
 <style>.rfsel {
@@ -128185,7 +128227,7 @@ body[data-rfbg] #tint {
       ch = a.querySelector(".opts .sdseg .sdch"),
       df = a.querySelector(".opts .sdseg .sddif"),
       dfH = df
-        ? `<div class="rfmd sdrfc"><small class="sdrfl">★ Difficulté</small><div class="rfseg sddw">${df.querySelector("select").outerHTML}</div><small>${(df.querySelector(".rcx-t span") || {}).textContent || ""}</small></div>`
+        ? `<div class="rfmd sdrfc"><small class="sdrfl">★ Difficulté</small>${df.querySelector(".sddw").outerHTML}<small>${(df.querySelector(".rcx-t span") || {}).textContent || ""}</small></div>`
         : "",
       chH = ch
         ? `<div class="rfmd sdrfc"><small class="sdrfl">⏱ Chronomètre</small><div class="rfseg">${ch.querySelector(".plseg").innerHTML}</div>${(ch.querySelector(".sdstp") || {}).outerHTML || ""}<small>${(ch.querySelector(".rcx-t span") || {}).textContent || ""}</small></div>`
