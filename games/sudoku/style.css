@@ -43,16 +43,16 @@ body[data-rfbg] #tint {
   flex-direction: column;
   align-items: stretch;
   position: relative;
-  padding: 3px;
-  border-radius: 20px;
+  padding: 2px;
+  border-radius: 16px;
   min-width: 0;
   transition: background 0.2s;
 }
 .rfseg.sddw::after {
   content: "";
   position: absolute;
-  right: 20px;
-  top: 21px;
+  right: 13px;
+  top: 16px;
   width: 7px;
   height: 7px;
   border: solid currentColor;
@@ -72,7 +72,7 @@ body[data-rfbg] #tint {
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
-  padding: 8px 38px 8px 20px;
+  padding: 5px 28px 5px 12px;
   text-align: left;
   border-radius: 999px;
   cursor: pointer;
