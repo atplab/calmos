@@ -99804,7 +99804,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1621 · gs873${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1622 · gs874${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99813,7 +99813,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1621 · gs873 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1622 · gs874 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -106616,8 +106616,11 @@ async function socInit() {
     }
   }
 }
+document.addEventListener("visibilitychange", () => {
+  document.hidden && SO.pt && (clearTimeout(SO.pt), (SO.pt = 0), socPush());
+});
 const socLater = () => {
-  (clearTimeout(SO.pt), (SO.pt = setTimeout(socPush, Math.max(300, (SO.lw || 0) + 5e3 - Date.now()))));
+  (clearTimeout(SO.pt), (SO.pt = setTimeout(socPush, Math.max(300, (SO.lw || 0) + 2e4 - Date.now()))));
 };
 async function socPush() {
   if (!SO.col || !SO.got || !SO.can) return;
@@ -106627,7 +106630,7 @@ async function socPush() {
     SO.busy = !0;
     SO.lw = Date.now();
     try {
-      (await SO.col.doc(SO.uid).set({
+      const D = {
         code: e.code,
         name: e.name,
         nt: e.nt,
@@ -106646,7 +106649,11 @@ async function socPush() {
         w: socWord(),
         q: socAq(),
         at: Date.now(),
-      }),
+      },
+        K = JSON.stringify(Object.assign({}, D, { g: Object.assign({}, D.g, { t: 0 }), at: 0 }));
+      if (K === SO.lk && !SO.we) return void ((SO.busy = !1), SO.again && ((SO.again = !1), socPush()));
+      (await SO.col.doc(SO.uid).set(D),
+        (SO.lk = K),
         (SO.we = !1),
         (SO.tries = 0));
     } catch (e) {

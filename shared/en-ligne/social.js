@@ -386,8 +386,11 @@ async function socInit() {
     }
   }
 }
+document.addEventListener("visibilitychange", () => {
+  document.hidden && SO.pt && (clearTimeout(SO.pt), (SO.pt = 0), socPush());
+});
 const socLater = () => {
-  (clearTimeout(SO.pt), (SO.pt = setTimeout(socPush, Math.max(300, (SO.lw || 0) + 5e3 - Date.now()))));
+  (clearTimeout(SO.pt), (SO.pt = setTimeout(socPush, Math.max(300, (SO.lw || 0) + 2e4 - Date.now()))));
 };
 async function socPush() {
   if (!SO.col || !SO.got || !SO.can) return;
@@ -397,7 +400,7 @@ async function socPush() {
     SO.busy = !0;
     SO.lw = Date.now();
     try {
-      (await SO.col.doc(SO.uid).set({
+      const D = {
         code: e.code,
         name: e.name,
         nt: e.nt,
@@ -416,7 +419,11 @@ async function socPush() {
         w: socWord(),
         q: socAq(),
         at: Date.now(),
-      }),
+      },
+        K = JSON.stringify(Object.assign({}, D, { g: Object.assign({}, D.g, { t: 0 }), at: 0 }));
+      if (K === SO.lk && !SO.we) return void ((SO.busy = !1), SO.again && ((SO.again = !1), socPush()));
+      (await SO.col.doc(SO.uid).set(D),
+        (SO.lk = K),
         (SO.we = !1),
         (SO.tries = 0));
     } catch (e) {
