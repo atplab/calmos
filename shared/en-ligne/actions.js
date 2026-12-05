@@ -78,6 +78,7 @@
         ((SO.m = e), (SO.merr = !0), socRefresh());
       };
     if (!(e && SO.can && SO.got && SO.col)) return a("Le Social n’est pas prêt : réessaie dans un instant.");
+    if (!(e.nt > 0)) return a("Choisis d’abord ton pseudo pour pouvoir ajouter un ami.");
     if (!t) return a("Saisis le code de ton ami.");
     if (!SOR.test(t))
       return a("Ce code n’est pas valide : il fait 8 lettres et chiffres, comme " + socFmt("KQ7M4XD2") + ".");
