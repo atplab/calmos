@@ -414,7 +414,12 @@ const AQ3 = (() => {
       g.ellipse(13, 13, 4, 2.5, 0.5, 0, TAU);
       g.fill();
     });
-    SF.add(new T.Points(nG, new T.PointsMaterial({ size: 0.12, map: flT, transparent: !0, depthWrite: !1 })));
+    {
+      /* les flocons bougent : pas de découpe par la sphère englobante calculée au départ (tous à -99) */
+      const pts = new T.Points(nG, new T.PointsMaterial({ size: 0.12, map: flT, transparent: !0, depthWrite: !1 }));
+      pts.frustumCulled = !1;
+      SF.add(pts);
+    }
     const EG = { bead: new T.SphereGeometry(0.072, 28, 18), hl: new T.SphereGeometry(0.024, 12, 10), hs: new T.SphereGeometry(0.011, 8, 6) };
     const EM = { bead: new T.MeshBasicMaterial({ color: 0x17141d }), hl: new T.MeshBasicMaterial({ color: 0xffffff }) };
     function eye(sd, x = 0.46, y = 0.08, z = 0.17) {
@@ -1129,7 +1134,7 @@ const AQ3 = (() => {
     const cx = T.MathUtils.clamp(L.reduce((a, f) => a + f.pos.x, 0) / L.length, -B.x * 0.7, B.x * 0.7),
       n = Math.min(K.NN - K.food.length, 4 * L.length + 2);
     for (let i = 0; i < n; i++)
-      K.food.push({ p: new V3(cx + rnd(-1.1, 1.1), B.y1 + rnd(0.5, 0.9), rnd(-1.6, 0.8)), v: rnd(0.22, 0.34), w: rnd(0, TAU), wait: i * 0.09 + rnd(0, 0.2), eat: 0, sol: 0 });
+      K.food.push({ p: new V3(cx + rnd(-1.1, 1.1), B.y1 + rnd(-0.15, 0.25), rnd(-1.6, 0.8)), v: rnd(0.22, 0.34), w: rnd(0, TAU), wait: i * 0.09 + rnd(0, 0.2), eat: 0, sol: 0 });
     L.forEach((f) => {
       f.mange = 1;
       f.faim = 3;
