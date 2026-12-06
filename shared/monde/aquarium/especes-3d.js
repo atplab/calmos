@@ -4669,7 +4669,16 @@ diffuseColor.rgb=pow(c,vec3(2.2));
     const mouth = bouche(K, g, 0xd07ab0, 0.56, -0.03);
     const trs = R.TR.map((geo, i) => {
       const p = pivot(K, g, 0, 0, 0);
-      p.add(new T.Mesh(geo, R.trM[i]));
+      /* les traînes suivent l'ondulation du corps (même vague que le shader du corps), plus ample au bout */
+      const mt = R.trM[i].clone();
+      mt.userData.ondule = 1;
+      mt.customProgramCacheKey = () => "etoileTraine";
+      mt.onBeforeCompile = (sh) => {
+        sh.uniforms.uA = U.uA;
+        sh.uniforms.uT = U.uT;
+        sh.vertexShader = "uniform float uA;\nuniform float uT;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>" + WAVE(0) + "transformed.y+=0.03*sin(uT*0.9-3.0*(1.0-position.x))*(-position.x);\n");
+      };
+      p.add(new T.Mesh(geo, mt));
       return p;
     });
     const st = new T.Mesh(etoile3D(K, 0.06, 0.027, 0.016), orM(K));
@@ -4730,7 +4739,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));
       if (!f.vis) U.uC.value += (0 - U.uC.value) * Math.min(1, dt * 0.5);
       U.uL.value = Math.max(0, U.uL.value - dt * 1.2);
       vol.upd(dt);
-      trs.forEach((p, i) => ((p.rotation.y = 0.25 * Math.sin(K.G.value * 2 - i * 0.6)), (p.rotation.z = 0.08 * Math.sin(K.G.value * 1.5 + i))));
+      trs.forEach((p, i) => (p.rotation.z = 0.03 * Math.sin(K.G.value * 1.5 + i)));
       st.rotation.y = 0.5 * Math.sin(K.G.value * 0.9);
       halo.material.opacity = 0.18 + 0.08 * Math.sin(K.G.value * 1.4) + 0.4 * U.uL.value;
       f.g.position.copy(f.pos);
