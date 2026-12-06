@@ -37,9 +37,9 @@ float fbm(vec3 p){return 0.6*vn(p)+0.3*vn(p*2.1)+0.1*vn(p*4.3);}
   const poisson = memo((K) => {
     const { T, TAU } = K;
     /* ox : décalage de l'axe quand la nageoire tourne autour d'un pivot (queue en éventail) */
-    function finShader(m, U, bx, by, ox = 0) {
+    function finShader(m, U, bx, by, ox = 0, av = !1) {
       const Bv = { value: new T.Vector2(bx, by) }, w = WAVE(ox);
-      m.customProgramCacheKey = () => "fin" + ox.toFixed(3);
+      m.customProgramCacheKey = () => "fin" + ox.toFixed(3) + (av ? "v" : "");
       m.onBeforeCompile = (s) => {
         s.uniforms.uT = U.uT;
         s.uniforms.uA = U.uA;
@@ -47,9 +47,14 @@ float fbm(vec3 p){return 0.6*vn(p)+0.3*vn(p*2.1)+0.1*vn(p*4.3);}
         s.vertexShader =
           HV +
           "uniform vec2 uB;\n" +
+          (av ? "attribute float aV;\n" : "") +
           s.vertexShader.replace(
             "#include <begin_vertex>",
-            "#include <begin_vertex>" + w + "float fd=length(position.xy-uB);transformed.z+=0.05*sin(uT*0.7+fd*7.0)*smoothstep(0.0,0.5,fd);\n",
+            "#include <begin_vertex>" +
+              w +
+              (av
+                ? "transformed.z+=0.06*aV*aV*sin(uT*0.7+position.x*6.0+aV*3.0);\n"
+                : "float fd=length(position.xy-uB);transformed.z+=0.05*sin(uT*0.7+fd*7.0)*smoothstep(0.0,0.5,fd);\n"),
           );
       };
     }
@@ -125,7 +130,7 @@ float fbm(vec3 p){return 0.6*vn(p)+0.3*vn(p*2.1)+0.1*vn(p*4.3);}
     }
     function fin(g, U, fn, ox = 0) {
       const m = new T.MeshToonMaterial({ map: fn.tex, gradientMap: K.GM, transparent: !0, depthWrite: !1, side: T.DoubleSide });
-      finShader(m, U, fn.b[0], fn.b[1], ox);
+      finShader(m, U, fn.b[0], fn.b[1], ox, !!fn.v);
       const me = new T.Mesh(fn.geo, m);
       g.add(me);
       return me;
@@ -155,7 +160,27 @@ float fbm(vec3 p){return 0.6*vn(p)+0.3*vn(p*2.1)+0.1*vn(p*4.3);}
         g.bezierCurveTo(40, 220, 180, 216, 256, 166);
       },
     };
-    return { finShader, bodyShader, bodyGeo, finT, fin, SH };
+    /* profil du corps (même formule que bodyGeo) */
+    const profil = (x0, x1, xc, H, pf, pb) => (x) => {
+      if (x < x0 || x > x1) return 0;
+      const f = x >= xc, u = Math.min(1, Math.abs(x - xc) / (f ? x1 - xc : xc - x0)), p = f ? pf : pb;
+      return H * Math.pow(Math.max(0, 1 - Math.pow(u, p)), 1 / p);
+    };
+    /* nageoire dont la base épouse le dos (bas = 0) ou le ventre (bas = 1), de xa (arrière) à xb (avant) ;
+       h(u) = hauteur libre, u = 0 à l'arrière, 1 à l'avant. Haut de la toile = bord libre. */
+    function finCorps(prof, xa, xb, h, bas, rentre = 0.78) {
+      const g = new T.PlaneGeometry(1, 1, 28, 6), p = g.attributes.position, V = [];
+      for (let i = 0; i < p.count; i++) {
+        const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5, X = xa + u * (xb - xa), base = prof(X) * (bas ? 0.92 : 1) * rentre;
+        const Y = base + v * h(u);
+        p.setXYZ(i, X, bas ? -Y : Y, 0);
+        V.push(v);
+      }
+      g.setAttribute("aV", new T.Float32BufferAttribute(V, 1));
+      g.computeVertexNormals();
+      return g;
+    }
+    return { finShader, bodyShader, bodyGeo, finT, fin, SH, profil, finCorps };
   });
   /* tube fin (barbillon) défini par des points relatifs */
   const tube = (K, pts, r) => new K.T.TubeGeometry(new K.T.CatmullRomCurve3(pts.map((p) => new K.V3(p[0], p[1], p[2]))), 10, r, 6);
@@ -1935,21 +1960,18 @@ diffuseColor.rgb=pow(c,vec3(2.2));
       g.bezierCurveTo(-8, 90, -8, 166, 14, 226);
       g.bezierCurveTo(60, 276, 170, 226, 256, 144);
     };
-    const dors = (g) => {
+    /* bord libre en haut de la toile, base (collée au corps) en bas sur toute la largeur */
+    const voileB = (g) => {
       g.moveTo(256, 256);
-      g.bezierCurveTo(230, 150, 160, 40, 60, 20);
-      g.bezierCurveTo(10, 40, 0, 140, 20, 230);
-      g.lineTo(256, 256);
+      g.lineTo(0, 256);
+      g.bezierCurveTo(-6, 150, 4, 40, 40, 8);
+      g.bezierCurveTo(110, 0, 200, 90, 256, 200);
     };
-    const anal = (g) => {
-      g.moveTo(256, 0);
-      g.bezierCurveTo(240, 110, 170, 230, 70, 250);
-      g.bezierCurveTo(10, 240, 0, 120, 30, 0);
-    };
+    const prB = P.profil(-0.62, 0.56, -0.04, 0.21, 1.6, 1.4);
     const FINS = [
       FP(K, finX(K, D, { ...vo, a0: 2.3, a1: 4.0 }), 0.95, 1.05, -0.98, 0, [-0.55, 0]),
-      FP(K, finX(K, dors, { ...vo, ax: 300, ay: 300, a0: 3.2, a1: 4.2 }), 0.6, 0.42, -0.28, 0.28, [-0.1, 0.12]),
-      FP(K, finX(K, anal, { ...vo, ax: 280, ay: -40, a0: 1.9, a1: 3.0 }), 0.74, 0.52, -0.24, -0.31, [-0.05, -0.1]),
+      { tex: finX(K, voileB, { ...vo, ax: 230, ay: 330, a0: -2.75, a1: -1.45 }), geo: P.finCorps(prB, -0.66, 0.0, (u) => 0.08 + 0.34 * Math.pow(1 - u, 0.7), 0), b: [0, 0], v: 1 },
+      { tex: finX(K, voileB, { ...vo, ax: 230, ay: 330, a0: -2.75, a1: -1.45 }), geo: P.finCorps(prB, -0.66, 0.16, (u) => 0.08 + 0.42 * Math.pow(1 - u, 0.6), 1), b: [0, 0], v: 1 },
       ...nageoires(K, P, { pal: ["rgba(240,230,250,.45)", "rgba(220,200,240,.2)", "rgba(255,255,255,.35)"], pec: [0.16, 0.1, 0.24, -0.08, 0.1] }),
     ];
     /* rubans ventraux */
@@ -2061,16 +2083,25 @@ diffuseColor.rgb=pow(c,vec3(2.2));
       g.bezierCurveTo(0, 128, 0, 160, 18, 190);
       g.bezierCurveTo(60, 250, 180, 216, 256, 156);
     };
+    /* bord libre en haut de la toile (frangé pour l'anale), base collée au corps en bas */
     const anale = (g) => {
-      g.moveTo(256, 0);
-      g.bezierCurveTo(230, 120, 140, 200, 20, 250);
-      for (let x = 20; x < 120; x += 16) g.lineTo(x + 8, 236), g.lineTo(x + 16, 252);
-      g.bezierCurveTo(100, 160, 40, 80, 0, 0);
+      g.moveTo(256, 256);
+      g.lineTo(0, 256);
+      g.lineTo(0, 30);
+      for (let x = 0; x < 110; x += 16) g.lineTo(x + 8, 6), g.lineTo(x + 16, 24);
+      g.bezierCurveTo(170, 40, 230, 120, 256, 210);
     };
+    const dorsG = (g) => {
+      g.moveTo(256, 256);
+      g.lineTo(0, 256);
+      g.bezierCurveTo(0, 120, 40, 20, 110, 14);
+      g.bezierCurveTo(190, 20, 240, 140, 256, 220);
+    };
+    const prG = P.profil(-0.62, 0.52, 0.0, 0.3, 1.5, 1.4);
     const FINS = [
       FP(K, finX(K, queue, { ...perle, ax: 300, ay: 128, a0: 2.45, a1: 3.85 }), 0.48, 0.52, -0.82, 0, [-0.58, 0]),
-      FP(K, finX(K, anale, { ...perle, ax: 300, ay: -60, a0: 1.9, a1: 2.9 }), 0.64, 0.32, -0.26, -0.34, [-0.1, -0.2]),
-      FP(K, finX(K, P.SH.dorsale, { ...perle, ax: 210, ay: 320, a0: -2.6, a1: -1.1 }), 0.24, 0.2, -0.32, 0.3, [-0.3, 0.22]),
+      { tex: finX(K, anale, { ...perle, ax: 200, ay: 330, a0: -2.8, a1: -1.5 }), geo: P.finCorps(prG, -0.66, 0.14, (u) => 0.1 + 0.18 * Math.pow(1 - u, 0.6), 1), b: [0, 0], v: 1 },
+      { tex: finX(K, dorsG, { ...perle, ax: 180, ay: 330, a0: -2.6, a1: -1.4 }), geo: P.finCorps(prG, -0.5, -0.16, () => 0.2, 0), b: [0, 0], v: 1 },
       ...nageoires(K, P, { pal: ["rgba(240,236,232,.4)", "rgba(210,200,196,.18)", "rgba(255,255,255,.3)"], pec: [0.18, 0.11, 0.22, -0.08, 0.1] }),
     ];
     /* filaments ventraux (longs « doigts » orangés) */
