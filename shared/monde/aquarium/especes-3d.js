@@ -60,8 +60,10 @@ float fbm(vec3 p){return 0.6*vn(p)+0.3*vn(p*2.1)+0.1*vn(p*4.3);}
         s.uniforms.uT = U.uT;
         s.uniforms.uA = U.uA;
         s.uniforms.uSeed = U.uSeed;
+        s.uniforms.uL = U.uL || { value: 0 };
+        s.uniforms.uW = U.uW || { value: -9 };
         s.vertexShader = HV + "varying vec3 vP;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvP=position;" + WAVE(0));
-        s.fragmentShader = "uniform float uT;\nvarying vec3 vP;\n" + NOISE + s.fragmentShader.replace("#include <color_fragment>", code);
+        s.fragmentShader = "uniform float uT;\nuniform float uL;\nuniform float uW;\nvarying vec3 vP;\n" + NOISE + s.fragmentShader.replace("#include <color_fragment>", code);
       };
     }
     function bodyGeo(x0 = -0.85, x1 = 0.7, xc = 0.08, H = 0.34, pf = 2.0, pb = 1.5, wz = 0.9, NU = 110, NV = 44) {
@@ -1087,6 +1089,705 @@ diffuseColor.rgb=pow(c,vec3(2.2));
       K.shadowUpd(f);
     };
     K.place(f, rnd(0.75, 0.85), 1.5, 0.9);
+    return f;
+  };
+
+  /* ---------- outils communs aux petits poissons (lot 2 et suivants) ---------- */
+  const UU = (K) => ({ uT: { value: K.rnd(0, 10) }, uA: { value: 0.1 }, uSeed: { value: K.rnd(0, 50) }, uL: { value: 0 }, uW: { value: -9 } });
+  /* corps + nageoires d'une espèce (R : géométries et textures partagées) */
+  const monter = (K, R, U, rim = "0.8,0.96,1.0") => {
+    const g = new K.T.Group();
+    g.rotation.order = "YZX";
+    const bm = new K.T.MeshToonMaterial({ gradientMap: K.GM });
+    R.P.bodyShader(bm, U, R.BODY);
+    K.addRim(bm, rim, "0.55");
+    const body = new K.T.Mesh(R.bodyG, bm);
+    g.add(body);
+    const fins = R.FINS.map((fn) => R.P.fin(g, U, fn));
+    return { g, bm, body, fins };
+  };
+  /* jeu de nageoires standard : o = { pal, queue:[w,h,x], dors:[w,h,x,y], anal:[w,h,x,y], pec:[w,h,x,y,z] } */
+  const nageoires = (K, P, o) => {
+    const { T } = K, L = [];
+    if (o.queue) L.push({ tex: P.finT(o.queueSh || P.SH.queue, 300, 128, 2.55, 3.73, o.spot || null, o.pal), geo: new T.PlaneGeometry(o.queue[0], o.queue[1]).translate(o.queue[2] - o.queue[0] / 2, 0, 0), b: [o.queue[2], 0] });
+    if (o.dors) L.push({ tex: P.finT(o.dorsSh || P.SH.dorsale, 210, 320, -2.6, -1.1, null, o.pal), geo: new T.PlaneGeometry(o.dors[0], o.dors[1]).translate(o.dors[2], o.dors[3], 0), b: [o.dors[2], o.dors[3] - o.dors[1] * 0.35] });
+    if (o.anal) L.push({ tex: P.finT(P.SH.anale, 200, -60, 1.0, 2.4, null, o.pal), geo: new T.PlaneGeometry(o.anal[0], o.anal[1]).translate(o.anal[2], o.anal[3], 0), b: [o.anal[2], o.anal[3] + o.anal[1] * 0.3] });
+    if (o.pec) {
+      const pt = P.finT(P.SH.pecto, 300, 128, 2.6, 3.7, null, o.pal);
+      [1, -1].forEach((sd) => {
+        const geo = new T.PlaneGeometry(o.pec[0], o.pec[1]).translate(-o.pec[0] / 2, 0, 0);
+        geo.rotateZ(-0.6);
+        geo.rotateY(sd * 0.75);
+        geo.translate(o.pec[2], o.pec[3], sd * o.pec[4]);
+        L.push({ tex: pt, geo, b: [o.pec[2], o.pec[3]] });
+      });
+    }
+    return L;
+  };
+  /* bouche : petite sphère aplatie */
+  const BOUCHE_G = memo((K) => new K.T.SphereGeometry(1, 14, 10));
+  const bouche = (K, g, col, x, y) => {
+    const m = new K.T.MeshToonMaterial({ color: col, gradientMap: K.GM });
+    m.color.convertSRGBToLinear();
+    const me = new K.T.Mesh(BOUCHE_G(K), m);
+    me.position.set(x, y, 0);
+    me.scale.set(0.014, 0.012, 0.03);
+    g.add(me);
+    return me;
+  };
+  /* nage commune : déplacement + ondulation du corps ; renvoie la vitesse de virage */
+  const nage = (K, f, dt, turn, vit = 1) => {
+    const dy = K.act(f, dt, turn), v = f.vel.length();
+    f.U.uT.value += dt * (3.2 + v * 5 + f.wig * 9) * vit;
+    f.U.uA.value = 0.07 + Math.min(0.12, Math.abs(dy) * 0.3) + v * 0.045 + f.wig * 0.18;
+    f.wig = Math.max(0, f.wig - dt * 1.1);
+    f.joy = Math.max(0, f.joy - dt * 0.6);
+    return dy;
+  };
+  /* reflet irisé (selon l'angle de vue) */
+  const IRIS = "float irs=abs(dot(normalize(vNormal),normalize(vViewPosition)));";
+
+  /* =====================================================================================
+     NÉON BLEU — banc de cinq : bande bleu électrique irisée, bande rouge à l'arrière, nageoires
+     presque transparentes. Repos : carrousel. Toucher : le banc éclate en étoile puis se reforme.
+     Repas : ballet en file indienne, chacun son flocon à tour de rôle.
+     Visite : le banc dessine un cœur, le meneur tape ; une bande s'allume par mot ; spirale au départ.
+     ===================================================================================== */
+  /* tétras (néon, cardinal) : dos olive sombre translucide, bande bleu électrique de l'œil à la nageoire
+     adipeuse, rouge profond dessous, ventre argenté ; red0 = début du rouge vers l'avant */
+  const corpsTetra = (red0) => `
+float kAng=vP.y/max(length(vP.yz),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(0.74,0.77,0.8),vec3(0.5,0.52,0.52),smoothstep(0.45,0.62,ht));
+c=mix(c,vec3(0.3,0.28,0.22),smoothstep(0.7,0.86,ht));
+float sc=1.0-smoothstep(0.03,0.07,abs(length(vec2(fract(vP.x*24.0),fract(kAng*6.0+mod(floor(vP.x*24.0),2.0)*0.5)-0.5))-0.5));
+c*=1.0-0.07*sc*smoothstep(0.66,0.8,ht);
+float bs=(1.0-smoothstep(0.06,0.085,abs(ht-0.64-0.03*vP.x)))*smoothstep(-0.5,-0.4,vP.x)*(1.0-smoothstep(0.4,0.46,vP.x));
+vec3 blu=mix(vec3(0.02,0.16,0.78),vec3(0.12,0.72,1.0),pow(irs,3.0))*(1.0+uL*1.2);
+float rs=smoothstep(0.16,0.26,ht)*(1.0-smoothstep(0.56,0.6,ht))*smoothstep(-0.64,-0.54,vP.x)*(1.0-smoothstep(${red0.toFixed(2)},${(red0 + 0.08).toFixed(2)},vP.x));
+c=mix(c,vec3(0.86,0.08,0.12)*(1.0+uL*0.25),rs);
+c=mix(c,blu,bs);
+float chx=(vP.x-0.4)/0.05,chy=(vP.y+0.05)/0.035;c=mix(c,vec3(1.0,0.66,0.7),0.35*exp(-(chx*chx+chy*chy)));
+float gd=abs(length(vec2(vP.x-0.4,vP.y*1.1))-0.12);c=mix(c,vec3(0.78,0.82,0.9),0.5*(1.0-smoothstep(0.003,0.01,gd))*step(vP.x,0.32)*(1.0-smoothstep(0.08,0.16,abs(vP.y))));
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+  /* tétras : petite nageoire adipeuse, œil cerclé de bleu */
+  const ADIP = (g) => {
+    g.moveTo(0, 256);
+    g.bezierCurveTo(40, 120, 200, 110, 256, 256);
+  };
+  const irisBleu = memo((K) => {
+    const geo = new K.T.TorusGeometry(0.074, 0.013, 8, 28), m = new K.T.MeshBasicMaterial({ color: 0x5fb2ff });
+    m.color.convertSRGBToLinear();
+    return { geo, m };
+  });
+  const cercler = (K, eyes) =>
+    eyes.forEach((e, i) => {
+      const r = new K.T.Mesh(irisBleu(K).geo, irisBleu(K).m);
+      r.position.z = (i ? -1 : 1) * 0.022;
+      e.g.add(r);
+    });
+
+  const neon = memo((K) => {
+    const P = poisson(K);
+    const BODY = corpsTetra(-0.06);
+    const bodyG = P.bodyGeo(-0.6, 0.5, -0.04, 0.19, 1.7, 1.4, 0.55, 60, 24);
+    const pal = ["rgba(228,234,242,.5)", "rgba(185,198,214,.2)", "rgba(160,176,196,.32)"];
+    const FINS = nageoires(K, P, { pal, queue: [0.36, 0.38, -0.5], dors: [0.16, 0.14, -0.04, 0.2], anal: [0.26, 0.1, -0.2, -0.16], pec: [0.13, 0.07, 0.22, -0.08, 0.08] });
+    FINS.push({ tex: P.finT(ADIP, 128, 300, -2.4, -1.4, null, pal), geo: new K.T.PlaneGeometry(0.08, 0.05).translate(-0.38, 0.115, 0), b: [-0.38, 0.1] });
+    return { P, BODY, bodyG, FINS };
+  });
+  E.neon = (K) => {
+    const { T, V3, rnd, TAU, bump, B } = K, R = neon(K), N = 5;
+    const g = new T.Group();
+    g.rotation.order = "YZX";
+    const f = { g, spd: rnd(0.36, 0.44), emo: [0.3, 0.4], bouche: 0.22, avant: 0.55, ancH: 0.78, bec: [0.53, -0.02, 0] };
+    const fish = [], eyes = [];
+    for (let i = 0; i < N; i++) {
+      const U = UU(K), m = monter(K, R, U);
+      m.g.matrixAutoUpdate = !1;
+      g.add(m.g);
+      const ey = [K.eye(1, 0.34, 0.05, 0.075), K.eye(-1, 0.34, 0.05, 0.075)];
+      cercler(K, ey);
+      ey.forEach((e) => (m.g.add(e.g), eyes.push(e)));
+      K.hitOn(m.body, f);
+      fish.push({ g: m.g, U, pos: new V3(), vel: new V3(), yaw: 0, pitch: 0, bank: 0, glow: 0 });
+    }
+    f.U = fish[0].U;
+    f.eyes = eyes;
+    const ord = [0, 1, 2, 3, 4], SL = [[0, 0, 0], [-0.32, 0.1, 0.2], [-0.34, -0.08, -0.22], [-0.66, 0.03, 0.05], [-0.92, 0.12, -0.1]];
+    const HEART = [[0, 0], [-0.27, 0.22], [0.27, 0.22], [-0.15, 0.42], [0.15, 0.42]];
+    let car = 0, cc = null, a0 = 0, eto = 0, ballet = 0, mw = new T.Matrix4(), eu = new T.Euler(0, 0, 0, "YZX"), qu = new T.Quaternion(), sv = new V3(), tmp = new V3();
+    const DIR = [...Array(N)].map((_, j) => new V3(Math.cos(j * 1.2566 + 0.3), 0.35 * Math.sin(j * 2.1), Math.sin(j * 1.2566 + 0.3)).normalize());
+    f.tap = () => {
+      eto = 1.9;
+      f.busy = 1.9;
+      f.pause = 1.9;
+      cc = f.pos.clone();
+      K.emote(f, "star");
+    };
+    /* repas en relais : le poisson qui vient de manger passe en queue de file, le suivant devient meneur */
+    f.repas = () => {
+      if (!ballet) (ballet = 1), (f.faim += 2);
+      const old = ord.shift();
+      ord.push(old);
+      fish[old].pos.copy(f.pos);
+      fish[old].vel.copy(f.vel);
+      fish[old].yaw = f.yaw;
+      const nl = fish[ord[0]];
+      f.pos.copy(nl.pos);
+      f.vel.copy(nl.vel);
+      f.yaw = f.ty = nl.yaw;
+      nl.glow = 1;
+    };
+    f.repasFin = () => ((ballet = 0), K.emote(f, "heart"));
+    f.vLire = (k) => (fish[ord[(k - 1) % N]].glow = 1);
+    const turnTo = (F, ty, dt, rate) => {
+      const d = Math.atan2(Math.sin(ty - F.yaw), Math.cos(ty - F.yaw));
+      F.yaw += T.MathUtils.clamp(d, -rate * dt, rate * dt);
+    };
+    f.update = (dt) => {
+      if (K.sigPret(f, dt, 15, 25)) (car = 4.6), (f.busy = 4.6), (f.pause = 4.6), (cc = f.pos.clone()), (a0 = rnd(0, TAU));
+      const dy = K.act(f, dt, 2.4), v = f.vel.length(), vis = f.vis;
+      /* meneur */
+      const L = fish[ord[0]];
+      let lead = f.pos.clone();
+      if (car > 0) {
+        car = Math.max(0, car - dt);
+        f.busy = car;
+        const q = 1 - car / 4.6, a = a0 + ease(q) * TAU * 1.5;
+        f.pos.lerp(tmp.set(cc.x + Math.cos(a) * 0.36, cc.y + 0.05 * Math.sin(a * 2), cc.z + Math.sin(a) * 0.36), 1 - Math.exp(-dt * 4));
+        lead.copy(f.pos);
+        turnTo(L, Math.atan2(-Math.cos(a), -Math.sin(a)), dt, 4);
+        f.yaw = L.yaw;
+      } else if (eto > 0) {
+        eto = Math.max(0, eto - dt);
+        f.busy = eto;
+        const q = 1 - eto / 1.9, k = q < 0.25 ? ease(q / 0.25) : q < 0.45 ? 1 : 1 - ease((q - 0.45) / 0.55);
+        lead.copy(cc).addScaledVector(DIR[0], 0.6 * k);
+        f.pos.copy(lead);
+        turnTo(L, q < 0.45 ? Math.atan2(-DIR[0].z, DIR[0].x) : Math.atan2(DIR[0].z, -DIR[0].x), dt, 6);
+        f.yaw = L.yaw;
+      } else L.yaw = f.yaw;
+      L.pos.copy(lead);
+      L.pitch = f.pitch;
+      L.bank = f.bank;
+      /* suiveurs */
+      const cy = Math.cos(f.yaw), sy = Math.sin(f.yaw), pha = vis ? vis.ph : "";
+      for (let j = 1; j < N; j++) {
+        const F = fish[ord[j]];
+        let tyaw = null, direct = 0;
+        if (car > 0) {
+          const q = 1 - car / 4.6, a = a0 + ease(q) * TAU * 1.5 + (j * TAU) / N;
+          tmp.set(cc.x + Math.cos(a) * 0.36, cc.y + 0.05 * Math.sin(a * 2), cc.z + Math.sin(a) * 0.36);
+          tyaw = Math.atan2(-Math.cos(a), -Math.sin(a));
+          direct = 4;
+        } else if (eto > 0) {
+          const q = 1 - eto / 1.9, k = q < 0.25 ? ease(q / 0.25) : q < 0.45 ? 1 : 1 - ease((q - 0.45) / 0.55);
+          tmp.copy(cc).addScaledVector(DIR[j], 0.6 * k);
+          tyaw = q < 0.45 ? Math.atan2(-DIR[j].z, DIR[j].x) : Math.atan2(DIR[j].z, -DIR[j].x);
+          direct = 8;
+        } else if (vis && pha !== "arr" && pha !== "dep") {
+          tmp.set(f.pos.x + HEART[j][0], f.pos.y + HEART[j][1], f.pos.z - 0.03 * j);
+          tyaw = -Math.PI / 2 + (vis.ang || 0);
+          direct = 3;
+        } else if (vis && pha === "dep") {
+          const q = Math.min(1, vis.t / 1.4), a = (j * TAU) / N + q * TAU * 1.2, r = 0.3 + q * 0.7;
+          tmp.set(f.pos.x + Math.cos(a) * r, f.pos.y + 0.25 + Math.sin(a) * r * 0.6, f.pos.z - q * 0.6);
+          tyaw = Math.atan2(-Math.cos(a), -Math.sin(a));
+          direct = 3;
+        } else {
+          const s = f.mange ? [-0.36 * j, 0, 0] : SL[j];
+          tmp.set(f.pos.x + s[0] * cy + s[2] * sy, f.pos.y + s[1], f.pos.z - s[0] * sy + s[2] * cy);
+        }
+        if (direct) {
+          F.pos.lerp(tmp, 1 - Math.exp(-dt * direct));
+          F.vel.set(0, 0, 0);
+          turnTo(F, tyaw, dt, 5);
+          F.pitch *= 0.9;
+        } else {
+          sv.copy(tmp).sub(F.pos).multiplyScalar(2.2);
+          if (sv.length() > 1.6) sv.setLength(1.6);
+          F.vel.lerp(sv, 1 - Math.exp(-dt * 3));
+          F.pos.addScaledVector(F.vel, dt);
+          const hz = Math.hypot(F.vel.x, F.vel.z);
+          turnTo(F, hz > 0.06 ? Math.atan2(-F.vel.z, F.vel.x) : f.yaw, dt, 2.6);
+          F.pitch += (Math.atan2(F.vel.y, Math.max(hz, 0.15)) * 0.5 - F.pitch) * Math.min(1, dt * 3);
+        }
+        F.bank = 0;
+      }
+      /* poses relatives au groupe du meneur */
+      g.position.copy(f.pos);
+      g.rotation.set(f.bank, f.yaw, f.pitch);
+      g.updateMatrix();
+      const gi = g.matrix.clone().invert();
+      fish.forEach((F, i) => {
+        qu.setFromEuler(eu.set(F.bank, F.yaw, F.pitch, "YZX"));
+        mw.compose(F.pos, qu, sv.setScalar(f.sc));
+        F.g.matrix.multiplyMatrices(gi, mw);
+        const sp = i === ord[0] ? v : F.vel.length();
+        F.U.uT.value += dt * (4 + sp * 6 + (car > 0 || eto > 0 ? 3 : 0) + i * 0.05);
+        F.U.uA.value = 0.08 + sp * 0.05 + (i === ord[0] ? Math.min(0.1, Math.abs(dy) * 0.3) : 0);
+        F.glow = Math.max(0, F.glow - dt * 1.1);
+        F.U.uL.value = Math.max(F.glow, vis && pha === "lire" ? 0.25 : 0);
+      });
+      f.joy = Math.max(0, f.joy - dt * 0.6);
+      K.blinkUpd(f, dt, 0.9);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.3, 0.34), 4, 2.2);
+    fish.forEach((F, j) => F.pos.set(f.pos.x + SL[j][0], f.pos.y + SL[j][1], f.pos.z + SL[j][2]));
+    return f;
+  };
+
+  /* =====================================================================================
+     DANIO ZÉBRÉ — fin et long, rayures bleu marine et argent, liserés clairs, deux barbillons.
+     Repos : course éclair le long de la vitre. Toucher : trois zigzags éclair avec traînée de bulles.
+     Repas : petits bonds vers les flocons près de la surface, éclaboussure.
+     Visite : arrive en sprint, dérape, trois petits coups ; se balance d'impatience ; repart en flèche.
+     ===================================================================================== */
+  const danio = memo((K) => {
+    const P = poisson(K), { T } = K;
+    const BODY = `
+float kAng=vP.y/max(length(vP.yz),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(0.76,0.77,0.76),vec3(0.42,0.43,0.38),smoothstep(0.6,0.88,ht));
+float zone=smoothstep(-0.9,-0.8,vP.x)*(1.0-smoothstep(0.26,0.34,vP.x))*smoothstep(0.16,0.22,ht)*(1.0-smoothstep(0.84,0.88,ht));
+float sp=fract(ht*5.0+0.1);float dk=smoothstep(0.03,0.08,sp)*(1.0-smoothstep(0.68,0.74,sp));
+vec3 nav=mix(vec3(0.09,0.09,0.32),vec3(0.2,0.26,0.7),irs);
+vec3 gold=vec3(0.9,0.86,0.68);
+c=mix(c,mix(gold,nav,dk),zone);
+float sc=1.0-smoothstep(0.03,0.07,abs(length(vec2(fract(vP.x*26.0),fract(kAng*6.0+mod(floor(vP.x*26.0),2.0)*0.5)-0.5))-0.5));
+c*=1.0-0.06*sc*smoothstep(0.5,0.8,ht);
+float op=exp(-pow((vP.x-0.36)/0.07,2.0)-pow((vP.y+0.02)/0.09,2.0));c=mix(c,mix(vec3(0.3,0.35,0.75),vec3(0.55,0.7,1.0),irs),0.5*op);
+float gd=abs(length(vec2(vP.x-0.46,vP.y*1.1))-0.12);c*=1.0-0.2*(1.0-smoothstep(0.003,0.009,gd))*step(vP.x,0.38)*(1.0-smoothstep(0.08,0.15,abs(vP.y)));
+float chx=(vP.x-0.48)/0.05,chy=(vP.y+0.05)/0.035;c=mix(c,vec3(1.0,0.68,0.68),0.35*exp(-(chx*chx+chy*chy)));
+c+=0.05*smoothstep(0.6,0.75,kAng)*(1.0-smoothstep(0.82,0.92,kAng));
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const bodyG = P.bodyGeo(-0.86, 0.6, -0.08, 0.2, 1.9, 1.4, 0.6, 80, 30);
+    /* nageoires rayées comme le corps (queue, anale), dorsale olive translucide */
+    const raye = (draw, ax, ay, a0, a1) =>
+      K.tex(256, 256, (g, w, h) => {
+        g.save();
+        g.beginPath();
+        draw(g);
+        g.closePath();
+        g.clip();
+        g.fillStyle = "rgba(205,212,190,.55)";
+        g.fillRect(0, 0, w, h);
+        for (let y = 18; y < h; y += 46) {
+          g.fillStyle = "rgba(40,48,130,.62)";
+          g.fillRect(0, y, w, 26);
+          g.fillStyle = "rgba(246,236,196,.55)";
+          g.fillRect(0, y + 28, w, 8);
+        }
+        g.strokeStyle = "rgba(255,255,240,.25)";
+        g.lineWidth = 2;
+        for (let i = 1; i < 9; i++) {
+          const a = a0 + ((a1 - a0) * i) / 9;
+          g.beginPath();
+          g.moveTo(ax + Math.cos(a) * 60, ay + Math.sin(a) * 60);
+          g.lineTo(ax + Math.cos(a) * 400, ay + Math.sin(a) * 400);
+          g.stroke();
+        }
+        g.restore();
+      });
+    const pal = ["rgba(214,214,170,.6)", "rgba(180,180,140,.25)", "rgba(250,245,215,.45)"];
+    const FINS = [
+      { tex: raye(P.SH.queue, 300, 128, 2.55, 3.73), geo: new T.PlaneGeometry(0.6, 0.6).translate(-0.98, 0, 0), b: [-0.72, 0] },
+      { tex: raye(P.SH.anale, 200, -60, 1.0, 2.4), geo: new T.PlaneGeometry(0.34, 0.16).translate(-0.28, -0.2, 0), b: [-0.28, -0.14] },
+      ...nageoires(K, P, { pal, dors: [0.24, 0.18, -0.2, 0.22], pec: [0.2, 0.1, 0.3, -0.1, 0.1] }),
+    ];
+    const barb = [1, -1].map((sd) => tube(K, [[0.58, -0.05, sd * 0.03], [0.62, -0.09, sd * 0.045], [0.59, -0.12, sd * 0.055]], 0.004));
+    return { P, BODY, bodyG, FINS, barb };
+  });
+  E.danio = (K) => {
+    const { T, V3, rnd, TAU, bump, B } = K, R = danio(K), U = UU(K), m = monter(K, R, U);
+    const g = m.g, bM = new T.MeshToonMaterial({ color: 0xe8e2d4, gradientMap: K.GM });
+    R.barb.forEach((b) => g.add(new T.Mesh(b, bM)));
+    const eyes = [K.eye(1, 0.44, 0.05, 0.09), K.eye(-1, 0.44, 0.05, 0.09)];
+    eyes.forEach((e) => g.add(e.g));
+    const mouth = bouche(K, g, 0xd88a86, 0.595, -0.03);
+    const base = rnd(0.42, 0.5);
+    const f = { g, U, eyes, spd: base, emo: [0.3, 0.4], bouche: 0.3, avant: 0.64, bec: [0.63, -0.03, 0], vVit: 2.2 };
+    K.hitOn(m.body, f);
+    let leg = 0, zig = 0, zk = 0, hop = 0, toc = 0, imp = 0, fl = 0;
+    f.tap = () => {
+      zig = 1.5;
+      f.busy = 1.5;
+      zk = 0;
+      K.emote(f, "bang");
+    };
+    f.repas = () => {
+      hop = 0.6;
+      const m2 = f.g.localToWorld(new V3(0.6, 0, 0));
+      K.burst(m2, 5);
+      if (f.pos.y > B.y1 - 0.6) K.poussiere(new V3(m2.x, m2.y + 0.15, m2.z), 3);
+    };
+    f.vTour = (q, v) => (v.dx = 0.35 * Math.sin(Math.PI * q) * (1 - q) * Math.sign(v.ang || 1));
+    f.vTocD = 1.2;
+    f.vToc = (q, v) => {
+      toc = bump(q, 0.05, 0.25) + bump(q, 0.3, 0.5) + bump(q, 0.55, 0.75);
+      v.dz = 0.08 * toc;
+      [0.15, 0.4, 0.65].forEach((t, i) => !v["o" + i] && q > t && ((v["o" + i] = 1), K.onde(f, [0.64, -0.03, 0], 0.55)));
+    };
+    f.vAdieu = (q) => q > 0.6 && (fl = 2.5);
+    f.update = (dt) => {
+      /* repos : course éclair d'un bout à l'autre de la vitre, aller-retour */
+      if (K.sigPret(f, dt, 16, 26)) (f.mode = "sig"), (leg = 1), f.tgt.set(-B.x * 0.85, T.MathUtils.clamp(f.pos.y, B.y0 + 0.5, B.y1 - 0.3), 1.5);
+      if (f.mode === "sig" && f.pos.distanceTo(f.tgt) < 0.4) {
+        if (leg < 3) (leg++), (f.tgt.x = -f.tgt.x);
+        else (f.mode = null), (leg = 0), K.pickT(f);
+      }
+      if (f.mode !== "sig") leg = 0;
+      f.spd = base * (leg ? 3.2 : fl > 0 ? 2.6 : 1);
+      fl = Math.max(0, fl - dt);
+      let dy;
+      if (zig > 0) {
+        /* toucher : trois zigzags éclair */
+        zig = Math.max(0, zig - dt);
+        f.busy = zig;
+        const k = Math.min(2, Math.floor((1 - zig / 1.5) * 3));
+        if (k >= zk) {
+          const a = f.yaw + (zk % 2 ? -0.8 : 0.8);
+          f.vel.set(Math.cos(a), rnd(-0.15, 0.15), -Math.sin(a)).multiplyScalar(1.5);
+          zk++;
+        }
+        f.vel.multiplyScalar(Math.exp(-dt * 1.5));
+        f.pos.addScaledVector(f.vel, dt);
+        f.pos.y = T.MathUtils.clamp(f.pos.y, B.y0, B.y1);
+        f.pos.x = T.MathUtils.clamp(f.pos.x, -B.x, B.x);
+        dy = K.face(f, dt, Math.atan2(-f.vel.z, f.vel.x), 6);
+        if (Math.random() < dt * 25) K.burst(f.g.localToWorld(new V3(-0.7, 0, 0)), 1);
+        f.wig = 1;
+        f.U.uT.value += dt * 14;
+      } else dy = nage(K, f, dt, 2.6, leg ? 1.8 : 1);
+      let hy = 0, hp = 0;
+      if (hop > 0) (hop = Math.max(0, hop - dt)), (hy = 0.18 * bump(1 - hop / 0.6, 0, 1)), (hp = 0.4 * bump(1 - hop / 0.6, 0, 0.7));
+      /* lecture : se balance d'impatience */
+      if (f.vis && f.vis.ph === "lire") (imp += dt), (f.bank = 0.16 * Math.sin(imp * 5));
+      f.g.position.copy(f.pos);
+      f.g.position.y += hy;
+      f.g.rotation.set(f.bank, f.yaw, f.pitch + hp);
+      mouth.scale.y = 0.012 + 0.01 * (hop > 0 ? 1 : 0) + (f.vis && f.vis.ph === "toc" ? 0.006 * toc : 0);
+      K.blinkUpd(f, dt, 1.05);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.62, 0.7), 1.8, 0.6);
+    return f;
+  };
+
+  /* =====================================================================================
+     TÉTRA CARDINAL — bande bleu néon sur toute la longueur, ventre rouge cardinal, liseré blanc.
+     Repos : s'arrête dans un rayon, sa bande s'illumine. Toucher : la bande clignote trois fois.
+     Repas : tourne autour du flocon puis le gobe en piqué.
+     Visite : le toc fait luire la vitre en bleu ; reflet bleu sur la carte ; la bande s'éteint en partant.
+     ===================================================================================== */
+  const cardinal = memo((K) => {
+    const P = poisson(K), { T } = K;
+    const BODY = corpsTetra(0.34);
+    const bodyG = P.bodyGeo(-0.66, 0.54, -0.04, 0.22, 1.7, 1.4, 0.55, 80, 30);
+    /* nageoires claires à liseré blanc, base rouge sur la queue */
+    const pal = ["rgba(240,242,250,.55)", "rgba(205,215,230,.22)", "rgba(255,255,255,.5)"];
+    const FINS = nageoires(K, P, { pal, spot: [250, 128, 70, "rgba(220,40,50,.75)"], queue: [0.44, 0.46, -0.56], dors: [0.2, 0.18, -0.04, 0.25], anal: [0.32, 0.12, -0.2, -0.19], pec: [0.16, 0.09, 0.26, -0.09, 0.1] });
+    FINS.push({ tex: P.finT(ADIP, 128, 300, -2.4, -1.4, null, pal), geo: new T.PlaneGeometry(0.09, 0.06).translate(-0.42, 0.135, 0), b: [-0.42, 0.12] });
+    const BEAM_G = new T.PlaneGeometry(0.5, 3.2).translate(0, 1.2, 0);
+    return { P, BODY, bodyG, FINS, BEAM_G };
+  });
+  E.cardinal = (K) => {
+    const { T, V3, rnd, TAU, bump, B, food } = K, R = cardinal(K), U = UU(K), m = monter(K, R, U);
+    const g = m.g, eyes = [K.eye(1, 0.38, 0.06, 0.085), K.eye(-1, 0.38, 0.06, 0.085)];
+    cercler(K, eyes);
+    eyes.forEach((e) => g.add(e.g));
+    const mouth = bouche(K, g, 0xd87c80, 0.535, -0.035);
+    /* rayon de lumière du repos */
+    const bmM = new T.MeshBasicMaterial({ map: K.tex(32, 128, (c, w, h) => {
+      const r = c.createLinearGradient(0, 0, w, 0);
+      r.addColorStop(0, "rgba(255,255,255,0)");
+      r.addColorStop(0.5, "rgba(255,255,240,1)");
+      r.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = r;
+      c.fillRect(0, 0, w, h);
+      c.globalCompositeOperation = "destination-in";
+      const v = c.createLinearGradient(0, 0, 0, h);
+      v.addColorStop(0, "rgba(0,0,0,0)");
+      v.addColorStop(0.4, "rgba(0,0,0,1)");
+      v.addColorStop(1, "rgba(0,0,0,.2)");
+      c.fillStyle = v;
+      c.fillRect(0, 0, w, h);
+    }), transparent: !0, depthWrite: !1, blending: T.AdditiveBlending, opacity: 0, side: T.DoubleSide });
+    const beam = new T.Mesh(R.BEAM_G, bmM);
+    beam.visible = !1;
+    K.SF.add(beam);
+    const f = { g, U, eyes, spd: rnd(0.3, 0.38), emo: [0.3, 0.42], bouche: 0.26, avant: 0.58, bec: [0.57, -0.04, 0] };
+    K.hitOn(m.body, f);
+    f.dispose = () => K.SF.remove(beam);
+    let ray = 0, fla = 0, orb = 0, on = null, oa = 0, dep = 0;
+    f.tap = () => {
+      fla = 1.4;
+      f.busy = 1.4;
+      K.emote(f, "star");
+    };
+    f.vToc = (q, v) => {
+      v.dz = 0.13 * bump(q, 0.2, 0.7);
+      U.uL.value = Math.max(U.uL.value, bump(q, 0.3, 1));
+      if (!v.o1 && q > 0.45) (v.o1 = 1), K.onde(f, [0.58, -0.02, 0], 1.3, "rgba(90,180,255,.95)");
+    };
+    f.vLire = (k) => k === 1 && f.vis.el && f.vis.el.classList.add("a3bleu");
+    f.vAdieu = (q) => (dep = 1 - q);
+    f.update = (dt) => {
+      /* repos : monte dans un rayon et s'y arrête, bande allumée */
+      if (K.sigPret(f, dt, 16, 26)) (f.mode = "sig"), f.tgt.set(T.MathUtils.clamp(f.pos.x, -B.x * 0.7, B.x * 0.7), B.y1 - 0.25, T.MathUtils.clamp(f.pos.z, -1.5, 0.5));
+      if (f.mode === "sig" && f.pos.distanceTo(f.tgt) < 0.3) (f.mode = null), (ray = 3.6), (f.pause = 3.6), beam.position.set(f.pos.x, f.pos.y - 0.8, f.pos.z - 0.1);
+      /* repas : choisit un flocon, tourne autour, puis piqué */
+      if (f.mange && !orb && !f.vis) {
+        for (const n of food)
+          if (n.wait <= 0 && !n.eat && !n.orb && n.p.distanceTo(f.pos) < 0.7) {
+            (on = n), (n.orb = 1), (orb = 1.6), (oa = Math.atan2(f.pos.z - n.p.z, f.pos.x - n.p.x));
+            break;
+          }
+      }
+      let dy;
+      if (orb > 0 && on && !on.eat) {
+        orb = Math.max(0, orb - dt);
+        const a = oa + (1 - orb / 1.6) * TAU * 1.1, r = 0.26;
+        const tp = new V3(on.p.x + Math.cos(a) * r, on.p.y + 0.06, on.p.z + Math.sin(a) * r);
+        f.vel.copy(tp).sub(f.pos).multiplyScalar(4);
+        f.pos.lerp(tp, 1 - Math.exp(-dt * 6));
+        dy = K.face(f, dt, Math.atan2(-Math.cos(a), -Math.sin(a)), 4);
+        if (orb <= 0) f.vel.copy(on.p).sub(f.pos).setLength(1.2), (f.boost = 0.6);
+        U.uT.value += dt * 6;
+      } else (orb = 0), (dy = nage(K, f, dt, 2.2));
+      f.g.position.copy(f.pos);
+      f.g.rotation.set(f.bank, f.yaw, f.pitch);
+      /* lumière de la bande */
+      let L = 0;
+      if (ray > 0) {
+        ray = Math.max(0, ray - dt);
+        const k = bump(1 - ray / 3.6, 0, 1);
+        L = k;
+        beam.visible = !0;
+        bmM.opacity = 0.22 * k;
+      } else beam.visible = !1;
+      if (fla > 0) (fla = Math.max(0, fla - dt)), (L = Math.max(L, Math.sin((1 - fla / 1.4) * Math.PI * 3) > 0.2 ? 1 : 0));
+      if (f.vis) L = Math.max(L, f.vis.ph === "dep" ? dep : f.vis.ph === "toc" ? U.uL.value : 0.7);
+      U.uL.value += (L - U.uL.value) * Math.min(1, dt * 10);
+      mouth.scale.y = 0.012 + (orb > 0 ? 0.006 : 0);
+      K.blinkUpd(f, dt, 1);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.52, 0.58), 1.5, 0.6);
+    return f;
+  };
+
+  /* =====================================================================================
+     PLATY CORAIL — petit et dodu, rouge corail vers rose pâle, points blancs nacrés, queue arrondie.
+     Repos : sautille sur le sable comme à la marelle. Toucher : rougit et se tortille, timide.
+     Repas : croque puis fait trois petits tours en mâchant.
+     Visite : se cogne, recule surpris, retape plus doucement ; se trémousse ; petit saut de joie.
+     ===================================================================================== */
+  const platy = memo((K) => {
+    const P = poisson(K);
+    const BODY = `
+float kAng=vP.y/max(length(vP.yz),0.0001);float ht=kAng*0.5+0.5;
+vec3 c=mix(vec3(1.0,0.84,0.8),vec3(1.0,0.42,0.32),smoothstep(0.18,0.6,ht));
+c=mix(c,vec3(0.9,0.28,0.22),smoothstep(0.75,0.97,ht));
+vec2 dq=vec2(vP.x*22.0,kAng*7.0);vec2 di=floor(dq);float dr=h3(vec3(di,3.0));vec2 dp=fract(dq)-0.5-0.25*vec2(h3(vec3(di,1.0))-0.5,h3(vec3(di,2.0))-0.5);
+float dot1=step(0.55,dr)*(1.0-smoothstep(0.1,0.16,length(dp)))*smoothstep(-0.5,-0.3,vP.x)*(1.0-smoothstep(0.25,0.35,vP.x))*smoothstep(0.35,0.5,ht);
+c=mix(c,vec3(1.0,0.97,0.95),dot1*0.85);
+float chx=(vP.x-0.42)/0.06,chy=(vP.y+0.07)/0.045;c=mix(c,vec3(1.0,0.5,0.55),(0.45+0.45*uL)*exp(-(chx*chx+chy*chy)));
+float gd=abs(length(vec2(vP.x-0.4,vP.y*1.05))-0.16);c*=1.0-0.18*(1.0-smoothstep(0.004,0.01,gd))*step(vP.x,0.32)*(1.0-smoothstep(0.12,0.22,abs(vP.y)));
+c+=0.07*smoothstep(0.5,0.7,kAng)*(1.0-smoothstep(0.78,0.9,kAng));
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const bodyG = P.bodyGeo(-0.6, 0.55, 0.0, 0.33, 1.6, 1.4, 0.72, 80, 32);
+    const pal = ["rgba(255,214,200,.92)", "rgba(255,110,90,.55)", "rgba(220,80,70,.38)"];
+    const rond = (g) => {
+      g.moveTo(256, 96);
+      g.bezierCurveTo(190, 40, 40, 10, 14, 110);
+      g.bezierCurveTo(0, 150, 30, 236, 110, 230);
+      g.bezierCurveTo(190, 222, 230, 180, 256, 160);
+    };
+    const FINS = nageoires(K, P, { pal, queue: [0.46, 0.5, -0.52], queueSh: rond, dors: [0.32, 0.22, -0.06, 0.38], anal: [0.22, 0.14, -0.22, -0.3], pec: [0.22, 0.13, 0.22, -0.13, 0.16] });
+    return { P, BODY, bodyG, FINS };
+  });
+  E.platy = (K) => {
+    const { T, V3, rnd, TAU, bump, B } = K, R = platy(K), U = UU(K), m = monter(K, R, U, "1.0,0.9,0.86");
+    const g = m.g, eyes = [K.eye(1, 0.38, 0.08, 0.15), K.eye(-1, 0.38, 0.08, 0.15)];
+    eyes.forEach((e) => g.add(e.g));
+    const mouth = bouche(K, g, 0xff8f8a, 0.55, -0.05);
+    const f = { g, U, eyes, spd: rnd(0.28, 0.36), emo: [0.3, 0.45], bouche: 0.3, avant: 0.56, bec: [0.56, -0.05, 0] };
+    K.hitOn(m.body, f);
+    let mar = 0, mc = null, mh = 0, tim = 0, tours = 0, tc = null, ta = 0, tr = 0, dance = 0, saut = 0;
+    f.tap = () => {
+      tim = 1.9;
+      f.busy = 1.9;
+      f.pause = 1.9;
+      K.emote(f, "heart");
+    };
+    f.repas = () => {
+      tours = 3.6;
+      f.pause = 3.6;
+      ta = f.yaw - Math.PI / 2;
+      tc = f.pos.clone().sub(new V3(Math.cos(ta) * 0.14, 0, -Math.sin(ta) * 0.14));
+    };
+    f.vTocD = 2;
+    f.vToc = (q, v) => {
+      v.dz = 0.16 * bump(q, 0.02, 0.22) - 0.14 * bump(q, 0.2, 0.6) + 0.06 * bump(q, 0.66, 0.86);
+      if (!v.o1 && q > 0.12) (v.o1 = 1), K.onde(f, [0.57, -0.03, 0], 1);
+      if (!v.o2 && q > 0.25) (v.o2 = 1), K.emote(f, "bang");
+      if (!v.o3 && q > 0.76) (v.o3 = 1), K.onde(f, [0.57, -0.03, 0], 0.45);
+    };
+    f.vAdieu = (q, v) => ((v.dy = 0.28 * bump(q, 0, 0.45)), q > 0.05 && !v.ah && ((v.ah = 1), K.emote(f, "note")));
+    f.update = (dt) => {
+      /* repos : marelle sur le sable */
+      if (K.sigPret(f, dt, 15, 26)) (f.mode = "sig"), f.tgt.set(T.MathUtils.clamp(f.pos.x, -B.x * 0.6, B.x * 0.6), B.sy + 0.36, T.MathUtils.clamp(f.pos.z, -1.6, 0.6));
+      if (f.mode === "sig" && f.pos.distanceTo(f.tgt) < 0.3) (f.mode = null), (mar = 3), (f.pause = 3), (f.busy = 3), (mc = f.pos.clone()), (mh = 0);
+      let hy = 0, rz = 0;
+      const dy = nage(K, f, dt, 2.2);
+      if (mar > 0) {
+        mar = Math.max(0, mar - dt);
+        f.busy = mar;
+        const q = 1 - mar / 3, hq = q * 3, k = Math.floor(hq);
+        hy = 0.26 * Math.sin(Math.PI * (hq - k));
+        f.pos.set(mc.x + Math.cos(f.yaw) * 0.22 * hq, mc.y, mc.z - Math.sin(f.yaw) * 0.22 * hq);
+        if (k > mh || (mar <= 0 && mh < 3)) (mh = k), K.poussiere(new V3(f.pos.x, B.sy + 0.1, f.pos.z), 3);
+        rz = -0.2 * Math.cos(Math.PI * (hq - k));
+      }
+      if (tours > 0) {
+        /* trois petits tours en mâchant */
+        tours = Math.max(0, tours - dt);
+        const q = 1 - tours / 3.6, a = ta + q * TAU * 3;
+        f.pos.lerp(tc.clone().add(new V3(Math.cos(a) * 0.14, 0.04 * Math.sin(q * 20), -Math.sin(a) * 0.14)), 1 - Math.exp(-dt * 6));
+        f.yaw = a + Math.PI / 2;
+        mouth.scale.y = 0.012 + 0.012 * Math.max(0, Math.sin(q * 40));
+      } else mouth.scale.y = 0.012;
+      let bank = f.bank;
+      if (tim > 0) {
+        /* timide : rougit et se tortille */
+        tim = Math.max(0, tim - dt);
+        const q = 1 - tim / 1.9;
+        U.uL.value = bump(q, 0, 1);
+        bank += 0.35 * Math.sin(q * TAU * 3) * bump(q, 0, 1);
+        f.wig = 0.6;
+      } else U.uL.value *= 0.9;
+      if (f.vis && f.vis.ph === "lire") (dance += dt), (bank += 0.12 * Math.sin(dance * 7)), (rz += 0.06 * Math.sin(dance * 3.5));
+      f.g.position.copy(f.pos);
+      f.g.position.y += hy;
+      f.g.rotation.set(bank, f.yaw, f.pitch + rz);
+      K.blinkUpd(f, dt, 1.1);
+      if (tim > 0) eyes.forEach((e) => (e.g.scale.y *= 0.35));
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.6, 0.68), 1.3, 0.8);
+    return f;
+  };
+
+  /* =====================================================================================
+     MOLLY NOIR — noir velouté bleuté, paillettes violettes, grande dorsale en voile, lèvres argentées.
+     Repos : racle les algues de la vitre, laisse un rond propre. Toucher : hisse sa dorsale, paillettes.
+     Repas : paillettes qui scintillent en vague. Visite : frotte un rond propre puis tape au milieu ;
+     dorsale qui s'ouvre à chaque phrase ; baisse la voile et recule.
+     ===================================================================================== */
+  const molly = memo((K) => {
+    const P = poisson(K), { T } = K;
+    const BODY = `
+float kAng=vP.y/max(length(vP.yz),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(0.2,0.22,0.3),vec3(0.1,0.11,0.17),smoothstep(0.3,0.85,ht));
+c+=vec3(0.16,0.22,0.4)*pow(1.0-irs,2.0);
+vec2 q2=vec2(vP.x*30.0,kAng*9.0);vec2 qi=floor(q2);float qh=h3(vec3(qi,7.0));
+float pa=step(0.7,qh)*(1.0-smoothstep(0.12,0.2,length(fract(q2)-0.5)))*smoothstep(-0.6,-0.4,vP.x)*(1.0-smoothstep(0.3,0.42,vP.x));
+float tw=0.45+0.55*sin(uT*0.7+qh*40.0);float wv=exp(-pow((vP.x-uW)*6.0,2.0));
+c+=vec3(0.62,0.5,0.95)*pa*(0.25*tw+uL*0.8+wv*1.2);
+float chx=(vP.x-0.44)/0.06,chy=(vP.y+0.06)/0.04;c=mix(c,vec3(0.75,0.45,0.6),0.4*exp(-(chx*chx+chy*chy)));
+float gd=abs(length(vec2(vP.x-0.42,vP.y*1.1))-0.16);c+=0.06*(1.0-smoothstep(0.004,0.011,gd))*step(vP.x,0.34)*(1.0-smoothstep(0.1,0.2,abs(vP.y)));
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const bodyG = P.bodyGeo(-0.72, 0.6, 0.02, 0.3, 1.7, 1.5, 0.65, 80, 32);
+    const pal = ["rgba(70,70,100,.85)", "rgba(40,40,70,.55)", "rgba(170,140,230,.5)"];
+    const FINS = nageoires(K, P, { pal, queue: [0.6, 0.6, -0.62], anal: [0.3, 0.18, -0.22, -0.28], pec: [0.24, 0.14, 0.26, -0.12, 0.15] });
+    /* grande dorsale en voile, base au pivot (0, 0) */
+    const voile = P.finT((g) => {
+      g.moveTo(0, 256);
+      g.bezierCurveTo(10, 120, 60, 30, 150, 20);
+      g.bezierCurveTo(230, 14, 256, 120, 256, 256);
+    }, 200, 320, -2.7, -1.0, null, ["rgba(80,70,120,.88)", "rgba(50,40,90,.5)", "rgba(190,160,255,.55)"]);
+    const VOILE_G = new T.PlaneGeometry(0.66, 0.44).translate(-0.06, 0.2, 0);
+    const lipM = new T.MeshToonMaterial({ color: 0xd6dbe6, gradientMap: K.GM });
+    lipM.color.convertSRGBToLinear();
+    return { P, BODY, bodyG, FINS, voile, VOILE_G, lipM };
+  });
+  E.molly = (K) => {
+    const { T, V3, rnd, TAU, bump, B } = K, R = molly(K), U = UU(K), m = monter(K, R, U, "0.6,0.7,1.0");
+    const g = m.g, eyes = [K.eye(1, 0.42, 0.08, 0.14), K.eye(-1, 0.42, 0.08, 0.14)];
+    eyes.forEach((e) => g.add(e.g));
+    const dv = new T.Group();
+    dv.position.set(-0.12, 0.2, 0);
+    R.P.fin(dv, U, { tex: R.voile, geo: R.VOILE_G, b: [0, 0] }, -0.12);
+    g.add(dv);
+    const lips = new T.Mesh(BOUCHE_G(K), R.lipM);
+    lips.position.set(0.6, -0.04, 0);
+    lips.scale.set(0.02, 0.016, 0.04);
+    g.add(lips);
+    const f = { g, U, eyes, spd: rnd(0.26, 0.34), emo: [0.3, 0.55], bouche: 0.3, avant: 0.62, bec: [0.62, -0.04, 0], ancH: 0.62 };
+    K.hitOn(m.body, f);
+    let rac = 0, rp = 0, voi = 0, wave = 0, phr = 0, recul = 0;
+    f.tap = () => {
+      voi = 2.2;
+      f.busy = 2.2;
+      K.emote(f, "star");
+    };
+    f.repas = () => (wave = 1.2);
+    f.vTocD = 2.4;
+    f.vToc = (q, v) => {
+      /* frotte un petit rond puis tape au milieu */
+      const r = bump(q, 0.02, 0.6), a = q * TAU * 3.2;
+      v.dz = 0.06 * r + 0.1 * bump(q, 0.66, 0.9);
+      v.dx = 0.05 * Math.cos(a) * r;
+      v.dy = 0.05 * Math.sin(a) * r;
+      if (!v.o0 && q > 0.12) (v.o0 = 1), K.propre(f, [0.63, -0.04, 0], 46);
+      if (!v.o1 && q > 0.78) (v.o1 = 1), K.onde(f, [0.63, -0.04, 0]);
+    };
+    f.vLire = (k) => {
+      const s = f.vis.sp[k - 1];
+      if (s && /[.,!?;:…]$/.test(s.textContent)) phr = 1;
+    };
+    f.vAdieu = (q, v) => ((v.dz = -0.45 * ease(q)), (recul = q));
+    f.update = (dt) => {
+      /* repos : vient racler les algues de la vitre */
+      if (K.sigPret(f, dt, 18, 30)) (f.mode = "sig"), f.tgt.set(rnd(-0.5, 0.5) * B.x, rnd(B.y0 + 0.6, B.y1 - 0.4), 2.2);
+      if (f.mode === "sig" && f.pos.distanceTo(f.tgt) < 0.3) (f.mode = null), (rac = 3.2), (f.pause = 3.2), (f.busy = 3.2), (rp = 0);
+      const dy = nage(K, f, dt, 2);
+      let ox = 0, oy = 0;
+      if (rac > 0) {
+        rac = Math.max(0, rac - dt);
+        f.busy = rac;
+        const q = 1 - rac / 3.2;
+        f.yaw += (-Math.PI / 2 - f.yaw) * Math.min(1, dt * 3);
+        f.pitch *= 0.9;
+        ox = 0.08 * Math.sin(q * TAU * 2.5) * bump(q, 0.1, 0.95);
+        oy = 0.03 * Math.sin(q * TAU * 5);
+        lips.scale.y = 0.016 + 0.01 * Math.max(0, Math.sin(q * 50));
+        if (q > 0.3 && !rp) (rp = 1), K.propre(f, [0.63, -0.04, 0], 54);
+      } else lips.scale.y = 0.016;
+      /* voile : hissée au toucher, ouverte à chaque phrase, baissée au départ */
+      let vs = 1;
+      if (voi > 0) (voi = Math.max(0, voi - dt)), (vs += 0.55 * bump(1 - voi / 2.2, 0, 1));
+      phr = Math.max(0, phr - dt * 1.2);
+      vs += 0.4 * phr;
+      if (f.vis && f.vis.ph === "dep") vs *= 1 - 0.45 * bump(recul, 0, 1);
+      dv.scale.set(1, vs, 1);
+      dv.rotation.z = 0.04 * Math.sin(K.G.value * 1.3);
+      U.uL.value = voi > 0 ? bump(1 - voi / 2.2, 0, 1) : 0;
+      if (wave > 0) (wave = Math.max(0, wave - dt)), (U.uW.value = 0.7 - 1.6 * (1 - wave / 1.2));
+      else U.uW.value = -9;
+      f.g.position.copy(f.pos);
+      f.g.position.x += ox;
+      f.g.position.y += oy;
+      f.g.rotation.set(f.bank, f.yaw, f.pitch);
+      K.blinkUpd(f, dt, 1.05);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.62, 0.7), 1.8, 0.7);
     return f;
   };
 }

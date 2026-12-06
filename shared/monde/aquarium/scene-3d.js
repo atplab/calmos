@@ -354,7 +354,7 @@ const AQ3 = (() => {
       color: 0xc4f4ff,
     });
     SB.add(new T.Points(mG, moteM));
-    K = boite(GM, bubT);
+    K = A.K = boite(GM, bubT);
     A.C = C; /* tests : caméra */
     A.ok = 1;
     return !0;
@@ -711,12 +711,12 @@ const AQ3 = (() => {
       return fxs.length + (vb ? 1 : 0);
     }
     /* onde sur la vitre, au point (local à l'animal) qui la touche */
-    function onde(f, lp, k = 1) {
+    function onde(f, lp, k = 1, c) {
       if (!tank) return;
       const [x, y] = proj(f.g.localToWorld(new V3(lp[0], lp[1], lp[2])));
       const o = document.createElement("i");
       o.className = "a3onde";
-      o.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--k:${k}`;
+      o.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--k:${k}` + (c ? `;--c:${c}` : "");
       tank.appendChild(o);
       setTimeout(() => o.remove(), 1400);
       try {
@@ -724,9 +724,20 @@ const AQ3 = (() => {
       } catch (x) {}
     }
 
+    /* rond propre laissé sur la vitre (algues raclées) */
+    function propre(f, lp, r = 34) {
+      if (!tank) return;
+      const [x, y] = proj(f.g.localToWorld(new V3(lp[0], lp[1], lp[2])));
+      const o = document.createElement("i");
+      o.className = "a3propre";
+      o.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--r:${r}px`;
+      tank.appendChild(o);
+      setTimeout(() => o.remove(), 9000);
+    }
     /* --- visite-citation : arrivée, toc toc, bulle → carte, lecture mot par mot, départ ---
        Variantes par espèce (toutes facultatives) : f.avant (distance centre → avant), f.bec (point de la bouche),
-       f.vToc(q, v) (pose le toc, appelle onde), f.vTocD (durée), f.vSouffle(q), f.vLire(k), f.vAdieu(q). */
+       f.vToc(q, v) (pose le toc, appelle onde), f.vTocD (durée), f.vSouffle(q), f.vLire(k), f.vAdieu(q),
+       f.vTour(q, v) (arrivée face à la vitre), f.vVit (vitesse d'arrivée), f.ancH (hauteur de la carte au-dessus de la bouche). */
     const ZV = 4.3;
     let vb = null;
     const vbT = tex(128, 128, (g) => {
@@ -818,7 +829,7 @@ const AQ3 = (() => {
       const v = f.vis, go = (ph) => ((v.ph = ph), (v.t = 0));
       v.t += dt;
       if (v.ph === "arr") {
-        const d = v.p.clone().sub(f.pos), dist = d.length(), sp = Math.max(0.32, f.spd || 0.3) * 1.25 * Math.min(1, 0.3 + dist);
+        const d = v.p.clone().sub(f.pos), dist = d.length(), sp = Math.max(0.32, f.spd || 0.3) * 1.25 * (f.vVit || 1) * Math.min(1, 0.3 + dist);
         f.vel.lerp(d.normalize().multiplyScalar(sp), 1 - Math.exp(-dt * 1.6));
         f.pos.addScaledVector(f.vel, dt);
         if (Math.hypot(f.vel.x, f.vel.z) > 0.05) f.ty = Math.atan2(-f.vel.z, f.vel.x);
@@ -830,8 +841,9 @@ const AQ3 = (() => {
       f.vel.set(0, 0, 0);
       const yr = face(f, dt, -Math.PI / 2 + v.ang, 2.4);
       f.pitch = 0;
-      v.dz = v.dy = 0;
+      v.dz = v.dy = v.dx = 0;
       if (v.ph === "tour") {
+        f.vTour && f.vTour(Math.min(1, v.t / 1.2), v);
         if (v.t > 1.2) (f.blink = 0), go(v.cl ? "bulle" : "toc");
       } else if (v.ph === "toc") {
         const D = f.vTocD || 1.3, q = Math.min(1, v.t / D);
@@ -847,7 +859,7 @@ const AQ3 = (() => {
           vb = v.bub = new T.Sprite(new T.SpriteMaterial({ map: vbT, transparent: !0, depthWrite: !1, fog: !1 }));
           SF.add(vb);
         }
-        v.anc = m.clone().add(new V3(0, 0.42 * (f.sc || 1) + 0.28, 0));
+        v.anc = m.clone().add(new V3(0, f.ancH || 0.42 * (f.sc || 1) + 0.28, 0));
         const e = q * q * (3 - 2 * q);
         v.bub.position.copy(m).lerp(v.anc, e);
         v.bub.scale.setScalar(0.03 + 0.3 * e);
@@ -855,7 +867,7 @@ const AQ3 = (() => {
         f.vSouffle && f.vSouffle(q, v);
         if (q >= 1) carte(f, v), go("bulle");
       } else if (v.ph === "bulle") {
-        if (!v.el) v.anc = v.anc || bec(f).add(new V3(0, 0.42 * (f.sc || 1) + 0.28, 0)), carte(f, v);
+        if (!v.el) v.anc = v.anc || bec(f).add(new V3(0, f.ancH || 0.42 * (f.sc || 1) + 0.28, 0)), carte(f, v);
         if (v.bub) {
           const q = Math.min(1, v.t / 0.35);
           v.bub.scale.setScalar(0.33 + 0.25 * q);
@@ -888,6 +900,7 @@ const AQ3 = (() => {
         }
       }
       f.pos.copy(v.b);
+      f.pos.x += v.dx;
       f.pos.z += v.dz;
       f.pos.y += v.dy;
       return yr;
@@ -895,7 +908,7 @@ const AQ3 = (() => {
     return {
       T, V3, tex, GM, rnd, TAU, G: Gt, B, eye, EG, EM, CHEEK_G, CHEEK_M, SMILE_G, SMILE_M, addRim, emote, burst, burstUpd,
       act, steer, face, pickT, rollAng, blinkUpd, shadowUpd, place, hitOn, food, np, nG, NN,
-      bump, libre, sigPret, poussiere, lueur, fxUpd, onde, visite, visUpd, depart, finVis, bec, SF, calme,
+      bump, libre, sigPret, poussiere, lueur, fxUpd, onde, propre, visite, visUpd, depart, finVis, bec, SF, calme,
     };
   }
 
@@ -906,6 +919,7 @@ const AQ3 = (() => {
       if (!on.has(id)) {
         const f = A.anim[id];
         K.finVis(f);
+        f.dispose && f.dispose();
         SF.remove(f.g);
         SF.remove(f.sh);
         for (let i = hits.length - 1; i >= 0; i--) if (hits[i].userData.c === f) hits.splice(i, 1);
