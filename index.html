@@ -99807,7 +99807,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1664 · gs916${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1665 · gs917${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99816,7 +99816,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1664 · gs916 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1665 · gs917 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -198983,7 +198983,14 @@ diffuseColor.rgb=pow(c,vec3(2.2));
 .dc .dpt-luc > g,
 .dc .dpt-flash,
 .dc .dpt-yeux,
-.dc .dpt-pai > g {
+.dc .dpt-pai > g,
+.dc .dpr-pou > g,
+.dc .dpr-flo > g,
+.dc .dpr-ref,
+.dc .dpt-cai > g,
+.dc .dpt-nei > g,
+.dc .dpt-poi,
+.dc .dpt-amp {
   opacity: 0;
 }
 
@@ -199255,6 +199262,188 @@ diffuseColor.rgb=pow(c,vec3(2.2));
   100% {
     transform: translate(var(--dx), var(--dy));
     opacity: 0.7;
+  }
+}
+/* ---------- lot 3 : repos ---------- */
+.tank .dc .dpr-pou > g {
+  animation: dpPou 5s ease-in-out infinite;
+}
+@keyframes dpPou {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  45% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -7px);
+  }
+}
+.tank .dc .dpr-sap {
+  animation: dpSap 6s ease-in-out infinite alternate;
+}
+@keyframes dpSap {
+  from {
+    transform: rotate(-0.8deg);
+  }
+  to {
+    transform: rotate(0.8deg);
+  }
+}
+.tank .dc .dpr-flo > g {
+  animation: dpFlo 7s linear infinite;
+}
+@keyframes dpFlo {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15%,
+  80% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(var(--dx), calc(var(--dy) * 0.5));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, var(--dy));
+  }
+}
+.tank .dc .dpr-bon {
+  animation: dpBon 2.8s ease-in-out infinite alternate;
+}
+@keyframes dpBon {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+.tank .dc .dpr-ech {
+  animation: dpEch 3.2s ease-in-out infinite alternate;
+}
+@keyframes dpEch {
+  from {
+    transform: rotate(-5deg) skewY(2deg);
+  }
+  to {
+    transform: rotate(4deg) skewY(-2deg);
+  }
+}
+.tank .dc .dpr-cli {
+  animation: dpCli 5.5s ease-in-out infinite;
+}
+@keyframes dpCli {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+.tank .dc .dpr-feu {
+  animation: dpFeu 3.2s ease-in-out infinite alternate;
+}
+@keyframes dpFeu {
+  from {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+.tank .dc .dpr-ref {
+  animation: dpRef 5s ease-in-out infinite;
+}
+@keyframes dpRef {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 0.8;
+  }
+  60% {
+    opacity: 0.6;
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+.tank .dc .dpr-sau {
+  animation: dpSau 7s ease-out infinite;
+}
+@keyframes dpSau {
+  0%,
+  86%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  89% {
+    transform: translate(0, -3px) rotate(-3deg);
+  }
+  92% {
+    transform: translate(0, 0) rotate(0);
+  }
+  94.5% {
+    transform: translate(0, -1.4px) rotate(2deg);
+  }
+  97% {
+    transform: translate(0, 0) rotate(0);
+  }
+}
+.tank .dc .dpr-rot {
+  animation: dpRot 60s linear infinite;
+}
+@keyframes dpRot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.tank .dc .dpr-hal {
+  animation: dpHal 4s ease-in-out infinite alternate;
+}
+@keyframes dpHal {
+  from {
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+.tank .dc .dpr-bal {
+  animation: dpBal 3s ease-in-out infinite alternate;
+}
+@keyframes dpBal {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+.tank .dc .dpr-amp {
+  animation: dpAmp 2.4s ease-in-out infinite;
+}
+@keyframes dpAmp {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
   }
 }
 body.calm .tank .dc [class^="dpr-"],
@@ -199687,6 +199876,247 @@ body.calm .tank .dc [class^="dpr-"] > g {
     transform: rotate(-35deg);
   }
 }
+
+/* ---------- lot 3 : toucher ---------- */
+.dc.dtap .dpt-cai > g {
+  animation: dpCai 1.9s ease-in both;
+}
+@keyframes dpCai {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  6% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(var(--x1), var(--y1)) rotate(200deg);
+  }
+  65% {
+    transform: translate(var(--x2), var(--y2)) rotate(420deg);
+  }
+  82% {
+    opacity: 1;
+    transform: translate(var(--x3), var(--y3)) rotate(540deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x3), var(--y3)) rotate(560deg);
+  }
+}
+.dc.dtap .dpt-nei > g {
+  animation: dpNei 1.5s ease-in both;
+}
+@keyframes dpNei {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.1);
+  }
+}
+.dc.dtap .dpt-sec {
+  animation: dpSec 1.6s ease-out both;
+}
+@keyframes dpSec {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  10% {
+    transform: rotate(-3deg);
+  }
+  25% {
+    transform: rotate(2.5deg);
+  }
+  40% {
+    transform: rotate(-1.8deg);
+  }
+  55% {
+    transform: rotate(1deg);
+  }
+  72% {
+    transform: rotate(-0.4deg);
+  }
+}
+.dc.dtap .dpt-bon {
+  animation: dpTbon 1.4s ease-in-out both;
+}
+@keyframes dpTbon {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  15% {
+    transform: translate(0, 0) scale(1.08, 0.9);
+  }
+  40% {
+    transform: translate(0, -7px) scale(0.95, 1.06);
+  }
+  60% {
+    transform: translate(0, 0) scale(1.07, 0.93);
+  }
+  78% {
+    transform: translate(0, 0) scale(0.98, 1.02);
+  }
+}
+.dc.dtap .dpt-chap {
+  animation: dpChap 1.4s ease-in-out both;
+}
+@keyframes dpChap {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  35% {
+    transform: translate(0, -6px) rotate(-12deg);
+  }
+  58% {
+    transform: translate(0, -3px) rotate(8deg);
+  }
+  76% {
+    transform: translate(0, 0) rotate(-2deg);
+  }
+}
+.dc.dtap .dpt-poi {
+  animation: dpPoi 2s ease-in-out both;
+}
+@keyframes dpPoi {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-3px, 0) scale(1);
+  }
+  38% {
+    transform: translate(-15px, -4px) rotate(-8deg);
+  }
+  52% {
+    transform: translate(-15px, -6px) rotate(8deg);
+  }
+  66% {
+    transform: translate(-15px, -4px) rotate(-6deg);
+  }
+  88% {
+    opacity: 1;
+    transform: translate(-2px, 0) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+}
+.dc.dtap .dpt-tin {
+  animation: dpTin 1.2s ease-out both;
+}
+@keyframes dpTin {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  10% {
+    transform: rotate(2.4deg);
+  }
+  20% {
+    transform: rotate(-2deg);
+  }
+  32% {
+    transform: rotate(1.4deg);
+  }
+  44% {
+    transform: rotate(-0.9deg);
+  }
+  58% {
+    transform: rotate(0.4deg);
+  }
+}
+.dc.dtap .dpt-cou {
+  animation: dpCou 1.8s ease-in-out both;
+}
+@keyframes dpCou {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  18% {
+    transform: translate(0, -11px) rotate(-9deg);
+  }
+  45% {
+    transform: translate(0, -8px) rotate(6deg);
+  }
+  68% {
+    transform: translate(0, 0) rotate(0);
+  }
+  78% {
+    transform: translate(0, -1.6px) rotate(0);
+  }
+}
+.dc.dtap .dpt-sau {
+  animation: dpTsau 1.4s ease-in-out both;
+}
+@keyframes dpTsau {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  25% {
+    transform: translate(0, -9px) rotate(-10deg);
+  }
+  50% {
+    transform: translate(0, 0) rotate(0);
+  }
+  65% {
+    transform: translate(0, -3px) rotate(5deg);
+  }
+  80% {
+    transform: translate(0, 0) rotate(0);
+  }
+}
+.dc.dtap .dpt-tour {
+  animation: dpTour 1.7s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+@keyframes dpTour {
+  0% {
+    transform: rotate(0) scale(1);
+  }
+  30% {
+    transform: rotate(160deg) scale(1.12);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+.dc.dtap .dpt-bal {
+  animation: dpTbal 1.8s ease-out both;
+}
+@keyframes dpTbal {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(16deg);
+  }
+  35% {
+    transform: rotate(-12deg);
+  }
+  55% {
+    transform: rotate(7deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+.dc.dtap .dpt-amp {
+  animation: dpTgl 1.2s ease-in-out both;
+}
 </style><script id="aqdpj">/* Décors 2D PEINTS de l'aquarium (étape 3 de la refonte, déc. 2026), dans le style du prototype 3D :
    formes douces, ombrage en aplats, reflet clair en haut à gauche, aucun contour noir.
    Couleurs plus ternes et bleutées que les animaux (ton() les mêle à l'eau), même lumière pour tous (LUM).
@@ -199852,9 +200282,9 @@ body.calm .tank .dc [class^="dpr-"] > g {
   const etincs = (L) =>
     `<g class="dpt-s">${L.map(([x, y, s, dl]) => `<g style="transform-origin:${x}px ${y}px;animation-delay:${dl}s">${etinc(x, y, s)}</g>`).join("")}</g>`;
   /* nuage de sable soulevé au toucher */
-  const poussiere = (cx, y, w) =>
+  const poussiere = (cx, y, w, d0 = 0) =>
     `<g class="dpt-p" fill="#b9b49c" fill-opacity=".35">${[-1, -0.4, 0.3, 1]
-      .map((k, i) => `<ellipse style="--dx:${f1(k * w * 0.5)}px;animation-delay:${i * 0.05}s;transform-origin:${f1(cx + k * w * 0.3)}px ${y}px" cx="${f1(cx + k * w * 0.3)}" cy="${y}" rx="${f1(w * 0.16)}" ry="${f1(w * 0.07)}"/>`)
+      .map((k, i) => `<ellipse style="--dx:${f1(k * w * 0.5)}px;animation-delay:${f1(d0 + i * 0.05)}s;transform-origin:${f1(cx + k * w * 0.3)}px ${y}px" cx="${f1(cx + k * w * 0.3)}" cy="${y}" rx="${f1(w * 0.16)}" ry="${f1(w * 0.07)}"/>`)
       .join("")}</g>`;
   const G = (cls, ox, oy, inner, st = "") =>
     `<g class="${cls}" style="transform-origin:${ox}px ${oy}px${st ? ";" + st : ""}">${inner}</g>`;
@@ -200813,6 +201243,568 @@ body.calm .tank .dc [class^="dpr-"] > g {
         [0, 1, 2, 3, 4].map((i) => [63, 69, 1.4 + (i % 2) * 0.6, (i % 2 ? 1 : -1) * (2 + i), -30 - i * 5, (0.3 + i * 0.08).toFixed(2)]),
       )
     );
+  };
+
+  /* ==================== Lot 3 : ruines et hiver ==================== */
+
+  /* petits éléments qui n'existent que pendant une animation : g animés avec variables CSS */
+  const anim = (c, L, f) =>
+    `<g class="${c}">${L.map((e, i) => `<g style="${e.st}">${f(e, i)}</g>`).join("")}</g>`;
+  const flocon = (x, y, r) =>
+    `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * 2.2)}" fill="#eaf6ff" fill-opacity=".18"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="#f4fbff" fill-opacity=".9"/>`;
+  /* neige qui tombe au repos (dpr-flo) */
+  const neige = (L) =>
+    anim(
+      "dpr-flo",
+      L.map(([x, y, r, dx, dy, du, dl]) => ({ x, y, r, st: `--dx:${dx}px;--dy:${dy}px;animation-duration:${du}s;animation-delay:-${dl}s` })),
+      (e) => flocon(e.x, e.y, e.r),
+    );
+  /* paquets de neige qui tombent au toucher (dpt-nei) */
+  const chute = (L, ns) =>
+    anim(
+      "dpt-nei",
+      L.map(([x, y, r, dx, dy, dl]) => ({ x, y, r, st: `--dx:${dx}px;--dy:${dy}px;animation-delay:${dl}s` })),
+      (e) => ombre(blob(e.x, e.y, e.r, e.r * 0.75, e.x, 1, 16), ns, { hk: 0.5 }),
+    );
+  /* neige : ombres plus légères que les autres matières */
+  const NEIGE = () => {
+    const b = mix("#f2f7fb", EAU, 0.12);
+    return { b, m: mix(b, NUIT, 0.17), d: mix(b, NUIT, 0.28), h: mix(b, CLAIR, 0.5) };
+  };
+
+  /* Colonnes et arche engloutie (Atlantide) : repos = de la poussière de sable scintille et dérive ;
+     toucher = des petits cailloux tombent du haut de la colonne, roulent sur le tambour et sur la dalle */
+  PEINT.ruines = () => {
+    const t = ton("#9aa6b2"),
+      t2 = ton("#8b98aa"),
+      t3 = ton("#a6b0bb"),
+      tm = ton("#6a9e72"),
+      ts = ton("#c2b48c", 0.05),
+      tc = ton("#d97f93"),
+      arcB = { box: [52, 4, 136, 50] };
+    let o = sol(70, 62, 86) + ombre(rrect(1, 75.5, 138, 9, 2.5), t2, { box: [1, 60, 139, 90] });
+    /* colonne cannelée brisée à gauche */
+    const col = [
+      [12.5, 76],
+      [12.5, 44],
+      [15, 39.5],
+      [18.5, 43],
+      [22, 36],
+      [25, 41],
+      [27.5, 38.5],
+      [27.5, 76],
+    ];
+    o += ombre(rrect(9, 71, 22, 5.5, 1.2), t2) + ombre(col, t, { box: [12.5, 36, 27.5, 76] });
+    for (let x = 15.5; x < 27; x += 3) o += `<path d="M${x} 46V70" stroke="${t.d}" stroke-opacity=".28" stroke-width=".9" stroke-linecap="round"/>`;
+    o += ombre(blob(19, 41.5, 5.5, 2, 1, 1, 22), tm, { hk: 0.5, ho: 0.4 });
+    /* tambour tombé contre sa base */
+    o += ombre(rrect(32, 65, 22, 11, 1.8), t3, { box: [32, 65, 54, 76] });
+    [67.8, 70.5, 73.2].forEach((y) => (o += `<path d="M34.5 ${y}H52" stroke="${t3.d}" stroke-opacity=".3" stroke-width=".9" stroke-linecap="round"/>`));
+    o += path(ell(32.6, 70.5, 3.2, 5.4, 0, 28), t3.h) + path(ell(32.6, 70.5, 1.8, 3.2, 0, 20), t3.b) + path(ell(33, 71, 0.8, 1.4, 0, 12), t3.m);
+    /* pilier et arche coupée net */
+    for (let i = 0; i < 4; i++) o += ombre(rrect(52.5, 48 + i * 7, 17, 6.7, 1.2), i % 2 ? t2 : t, arcB);
+    o += ombre(rrect(49, 72, 24, 4.5, 1.2), t2);
+    const A = [0, 0.27, 0.53, 0.8, 1.06, 1.33, 1.56];
+    for (let i = 0; i < A.length - 1; i++)
+      o += ombre(arc(94, 48, 24, 42, Math.PI + A[i] + 0.012, Math.PI + A[i + 1] - 0.012, 8), i % 2 ? t2 : t3, arcB);
+    /* cassure en dents au bout de l'arche */
+    o += ombre([[93.4, 6.1], [97.2, 8.6], [95.4, 12.2], [98.4, 15.6], [95.8, 19.2], [97.4, 22.4], [93.6, 24.1]], t3, { hi: 0 });
+    const pa = (a, r) => [94 + Math.cos(Math.PI + a) * r, 48 + Math.sin(Math.PI + a) * r];
+    [
+      [0.55, 3.4, 6.5],
+      [0.95, 2.8, 7],
+      [1.3, 2.4, 5.5],
+    ].forEach(([a, ry, rx], i) => {
+      const [x, y] = pa(a, 41.5);
+      o += ombre(blob(x, y, rx, ry, i + 2, 1, 22), tm, { hk: 0.5, ho: 0.4 });
+    });
+    /* souche à droite + gravats */
+    o += ombre(rrect(110, 71, 22, 5.5, 1.2), t2);
+    o += ombre([[113, 76], [113, 58], [117, 54], [120, 58], [124, 53], [128, 57], [128, 76]], t, { box: [113, 53, 128, 76] });
+    for (let x = 116; x < 127; x += 3) o += `<path d="M${x} 60V70" stroke="${t.d}" stroke-opacity=".28" stroke-width=".9" stroke-linecap="round"/>`;
+    o += ombre(blob(90, 72.5, 5, 3.5, 2, 1, 20), t2) + ombre(blob(99.5, 74, 4, 2.4, 4, 1, 18), t3) + ombre(blob(84.5, 74.6, 2.4, 1.6, 1, 1, 14), t);
+    /* petit corail sur la souche */
+    const cor = (x, y, a, l, w, d) => {
+      const x2 = x + Math.cos(a) * l,
+        y2 = y + Math.sin(a) * l;
+      let s = branche(x, y, x2, y2, w, tc).join("");
+      if (d) s += cor(x2, y2, a - 0.5, l * 0.72, w * 0.7, d - 1) + cor(x2, y2, a + 0.5, l * 0.72, w * 0.7, d - 1);
+      else s += `<circle cx="${f1(x2)}" cy="${f1(y2)}" r="${f1(w * 0.55)}" fill="${tc.h}"/>`;
+      return s;
+    };
+    o += cor(121, 55, -Math.PI / 2, 4, 2.6, 2);
+    /* algues : debout et pendues sous l'arche */
+    o +=
+      G("dpr-sw", 5, 80, algue(5, 80, 24, 3, 5, tm, 1.1), "animation-duration:3.6s") +
+      G("dpr-sw", 79, 80, algue(79, 80, 28, -3, 5.4, tm, 0.3), "animation-duration:3.2s") +
+      G("dpr-sw", 106, 80, algue(106, 80, 20, 2, 4.4, tm, 2.4), "animation-duration:3.9s;animation-delay:-1.2s") +
+      G("dpr-sw", 135, 80, algue(135, 80, 24, -3, 5, tm, 1.7), "animation-duration:3.4s;animation-delay:-.6s");
+    [
+      [0.9, 13, 1.5],
+      [1.22, 17, -2],
+    ].forEach(([a, h, p], i) => {
+      const [x, y] = pa(a, 24.5);
+      o += G("dpr-sw", f1(x), f1(y), algue(x, y, -h, p, 3.2, tm, i * 2 + 0.5, 1), `animation-duration:${3.3 + i * 0.5}s`);
+    });
+    /* sable devant */
+    o += `<path d="M0 90V84.5C25 81 55 86.5 85 83.5C110 81.5 128 84.5 140 82.5V90Z" fill="${ts.b}"/><path d="M0 90V87.5C30 85.5 60 89 90 86.8C115 85.5 130 87.5 140 86V90Z" fill="${ts.m}" fill-opacity=".5"/>`;
+    /* repos : poussière de sable qui scintille et dérive */
+    const R = rng(11),
+      pou = [];
+    for (let i = 0; i < 10; i++)
+      pou.push({ x: 8 + R() * 124, y: 62 + R() * 20, st: `--dx:${f1((R() - 0.5) * 12)}px;animation-duration:${f1(4 + R() * 3)}s;animation-delay:-${f1(R() * 7)}s` });
+    o += anim("dpr-pou", pou, (e) => `<circle cx="${f1(e.x)}" cy="${f1(e.y)}" r="1.8" fill="#fff2cf" fill-opacity=".25"/><circle cx="${f1(e.x)}" cy="${f1(e.y)}" r=".6" fill="#fff8e4"/>`);
+    /* toucher : cailloux qui roulent */
+    const cai = [
+      [24.5, 39, 2.2, 7.5, 23.5, 22, 23.5, 31, 35.5, 0],
+      [21.5, 36.5, 1.6, 10, 26, 28, 26, 38, 38, 0.18],
+      [26, 40.5, 1.8, 6.5, 22.5, 18, 22.5, 26, 34.5, 0.34],
+    ].map(([x, y, r, x1, y1, x2, y2, x3, y3, dl]) => ({
+      x,
+      y,
+      r,
+      st: `transform-origin:${x}px ${y}px;--x1:${x1}px;--y1:${y1}px;--x2:${x2}px;--y2:${y2}px;--x3:${x3}px;--y3:${y3}px;animation-delay:${dl}s`,
+    }));
+    o += anim("dpt-cai", cai, (e) => ombre(blob(e.x, e.y, e.r, e.r * 0.85, e.x, 1, 14), ton("#8a8f99"), { hk: 0.5 }));
+    return o + poussiere(60, 76, 20, 0.9) + poussiere(34, 77, 12, 0.5);
+  };
+
+  /* Sapin enneigé : repos = il se balance à peine, quelques flocons tombent ;
+     toucher = il frissonne et la neige glisse de ses branches */
+  PEINT.sapin = () => {
+    const tg = ton("#3f8a5e"),
+      tn = NEIGE(),
+      tt = ton("#7a5a44");
+    const cote = (y0, y1, hw, u, s) => [50 + s * hw * u, y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * 1.6];
+    const etage = (y0, y1, hw) => {
+      const P = [[50, y0]];
+      for (let i = 1; i <= 8; i++) P.push(cote(y0, y1, hw, i / 8, 1));
+      for (let i = 1; i < 24; i++) {
+        const u = i / 24;
+        P.push([50 + hw - 2 * hw * u, y1 - 0.6 + 2.8 * Math.abs(Math.sin(u * Math.PI * 3))]);
+      }
+      for (let i = 8; i >= 1; i--) P.push(cote(y0, y1, hw, i / 8, -1));
+      return P;
+    };
+    const calotte = (y0, y1, hw, f, k) => {
+      const P = [[50, y0]];
+      for (let i = 1; i <= 6; i++) P.push(cote(y0, y1, hw, (f * i) / 6, 1));
+      const [xr, yr] = cote(y0, y1, hw, f, 1);
+      for (let i = 1; i < 14; i++) {
+        const u = i / 14;
+        P.push([xr - 2 * (xr - 50) * u, yr + 0.6 + 1.9 * Math.sin(u * Math.PI * 2.6 + k) ** 2]);
+      }
+      for (let i = 6; i >= 1; i--) P.push(cote(y0, y1, hw, (f * i) / 6, -1));
+      return P;
+    };
+    const T = [
+      [40, 86, 36, 0.4, 0.3],
+      [24, 66, 28, 0.42, 1.2],
+      [8, 44, 19, 0.5, 2],
+    ];
+    let arbre = "";
+    T.forEach(([y0, y1, hw, f, k], i) => {
+      arbre += ombre(etage(y0, y1, hw), i ? tg : ton("#3a8058", 0.04));
+      arbre += ombre(calotte(y0, y1, hw, f, k), tn, { ho: 0.7 });
+      [1 / 6, 0.5, 5 / 6].forEach((u) => {
+        const x = 50 + hw - 2 * hw * u,
+          y = y1 + 1.6,
+          P = [];
+        for (let j = 0; j <= 12; j++) {
+          const a = Math.PI + (j / 12) * Math.PI;
+          P.push([x + Math.cos(a) * 4.2, y + Math.sin(a) * 2.2]);
+        }
+        arbre += path(P, tn.b) + path(cut(P, 0, 1, y - 0.7), tn.m) + path(ell(x - 1.2, y - 1.4, 1.6, 0.55, -0.15, 12), tn.h, 0.8);
+      });
+    });
+    const flo = neige([
+      [24, 14, 0.8, 4, 34, 7, 0],
+      [74, 8, 0.7, -3, 38, 8.5, 2.5],
+      [86, 34, 0.9, 3, 30, 6.5, 4],
+      [14, 40, 0.7, -2, 32, 7.5, 5.5],
+      [62, 2, 0.6, 4, 40, 9, 1.2],
+      [36, 24, 0.6, -3, 34, 8, 6.4],
+    ]);
+    const tombe = chute(
+      [
+        [27, 85, 2, -3, 9, 0.1],
+        [73, 85, 1.8, 3, 9, 0.18],
+        [30, 64, 1.7, -4, 26, 0.28],
+        [70, 64, 1.6, 4, 26, 0.36],
+        [40, 43, 1.4, -3, 44, 0.46],
+        [60, 43, 1.4, 3, 44, 0.54],
+      ],
+      tn,
+    );
+    return (
+      sol(50, 32) +
+      ombre(rrect(45.5, 82, 9, 12, 1.5), tt, { hk: 0.4 }) +
+      G("dpt-sec", 50, 92, G("dpr-sap", 50, 92, arbre)) +
+      ombre(blob(50, 96, 32, 5.5, 1, 0.7, 40), tn, { ho: 0.7 }) +
+      flo +
+      tombe
+    );
+  };
+
+  /* Bonhomme de neige : repos = il agite une main, son écharpe flotte, il cligne des yeux ;
+     toucher = il sautille en s'écrasant, sa tuque saute, la neige vole à ses pieds */
+  PEINT.bonhomme = () => {
+    const tn = NEIGE(),
+      ts = ton("#c95b5b"),
+      tq = ton("#5b7fc4"),
+      tb = ton("#7a5a44"),
+      tc = ton("#e2894a", -0.12),
+      noir = "#2b3644";
+    const bras = (x1, y1, x2, y2, tx, ty) => branche(x1, y1, x2, y2, 2.4, tb).join("") + branche(x1 + (x2 - x1) * 0.62, y1 + (y2 - y1) * 0.62, tx, ty, 1.6, tb).join("");
+    const brasG = G("dpr-bon", 37, 46, bras(37, 46, 17, 33, 16, 39));
+    const brasD = bras(63, 46, 83, 37, 84, 31);
+    const corps =
+      ombre(ell(50, 74, 23, 21, 0, 48), tn, { ho: 0.7 }) +
+      ombre(ell(50, 46.5, 16, 15, 0, 40), tn, { ho: 0.7 }) +
+      ombre(ell(50, 25, 11.5, 11, 0, 36), tn, { ho: 0.7 }) +
+      [43, 50, 66].map((y) => `<circle cx="50" cy="${y}" r="1.5" fill="${noir}" fill-opacity=".85"/>`).join("");
+    const echarpe =
+      G("dpr-ech", 58, 38, ombre([[56, 36.5], [62, 37], [66.5, 53], [60.6, 54.4]], ts, { hi: 0 }) + `<path d="M61 54.2L61.4 56.6M63.2 53.8L63.8 56.2M65.4 53.3L66 55.6" stroke="${ts.m}" stroke-width="1.1" stroke-linecap="round"/>`) +
+      ombre(rrect(37.5, 33.6, 25, 6.2, 3.1), ts, { hk: 0.5 });
+    const visage =
+      G("dpr-cli", 50, 23, path(ell(45.8, 22.6, 1.35, 1.7, 0, 14), noir) + path(ell(54.2, 22.6, 1.35, 1.7, 0, 14), noir) + `<circle cx="45.4" cy="22" r=".45" fill="#fff" fill-opacity=".7"/><circle cx="53.8" cy="22" r=".45" fill="#fff" fill-opacity=".7"/>`) +
+      `<path d="M49.4 25.4L59.5 27.6L49.4 29Z" fill="${tc.b}"/><path d="M49.4 27.4L59.5 27.6L49.4 29Z" fill="${tc.m}"/>` +
+      [
+        [44.6, 30],
+        [47.2, 31.3],
+        [50, 31.8],
+        [52.8, 31.3],
+        [55.4, 30],
+      ]
+        .map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".75" fill="${noir}" fill-opacity=".8"/>`)
+        .join("");
+    const dome = [];
+    for (let i = 0; i <= 24; i++) {
+      const a = Math.PI + (i / 24) * Math.PI;
+      dome.push([50 + Math.cos(a) * 11.2, 17.5 + Math.sin(a) * 9.5]);
+    }
+    const tuque = G(
+      "dpt-chap",
+      50,
+      17,
+      ombre(dome, tq) +
+        `<path d="M44 11.5Q50 9 56 11.5M42 14.6Q50 12 58 14.6" stroke="${tq.h}" stroke-opacity=".45" stroke-width="1" fill="none"/>` +
+        ombre(rrect(38.3, 15, 23.4, 5.2, 2.6), ton("#6e90d0"), { hk: 0.5 }) +
+        ombre(ell(50, 7.6, 3.6, 3.4, 0, 20), tn, { hk: 0.5 }),
+    );
+    const pieds = chute(
+      [
+        [34, 94, 1.8, -10, -12, 0.12],
+        [66, 94, 1.8, 10, -12, 0.12],
+        [42, 95, 1.4, -6, -16, 0.2],
+        [58, 95, 1.4, 6, -16, 0.2],
+      ],
+      tn,
+    );
+    return (
+      sol(50, 28) +
+      ombre(blob(50, 96, 30, 5, 2, 0.7, 40), tn, { ho: 0.7 }) +
+      G("dpt-bon", 50, 95, brasG + brasD + corps + echarpe + visage + tuque) +
+      pieds
+    );
+  };
+
+  /* Igloo : repos = la lueur de l'entrée respire, une bulle sort du sommet ;
+     toucher = la lueur s'allume, un petit poisson sort de l'entrée, fait signe et y retourne */
+  PEINT.igloo = () => {
+    const ti = ton("#e6f0f8", -0.16),
+      tn = NEIGE(),
+      tp = ton("#f0a04a", -0.1);
+    const dome = [];
+    for (let i = 0; i <= 48; i++) {
+      const a = Math.PI + (i / 48) * Math.PI;
+      dome.push([50 + Math.cos(a) * 40, 94 + Math.sin(a) * 44]);
+    }
+    const lw = (y) => 40 * Math.sqrt(Math.max(0, 1 - ((94 - y) / 44) ** 2));
+    const ligne = (d) => `<path d="${d}" stroke="${ti.d}" stroke-opacity=".32" stroke-width=".8" fill="none" stroke-linecap="round"/>`;
+    let joints = "";
+    const R = [94, 83, 72.5, 63, 55, 50.5];
+    R.slice(1, 5).forEach((y) => {
+      const w = lw(y);
+      joints += ligne(`M${f1(50 - w + 0.6)} ${y}Q50 ${f1(y + 3)} ${f1(50 + w - 0.6)} ${y}`);
+    });
+    for (let j = 0; j < 4; j++) {
+      const y0 = R[j],
+        y1 = R[j + 1],
+        w = lw((y0 + y1) / 2),
+        n = 5 - j;
+      for (let k = 0; k < n; k++) {
+        const u = (k + (j % 2 ? 0.5 : 0.25)) / n,
+          x = 50 - w + 2 * w * u;
+        if (Math.abs(x - 50) < 16 && j < 2) continue;
+        joints += ligne(`M${f1(x)} ${f1(y0 - 0.6)}L${f1(x + (x - 50) * 0.08)} ${f1(y1 + 1.6)}`);
+      }
+    }
+    const tun = [];
+    for (let i = 0; i <= 30; i++) {
+      const a = Math.PI + (i / 30) * Math.PI;
+      tun.push([50 + Math.cos(a) * 16, 95 + Math.sin(a) * 19]);
+    }
+    const porte = [];
+    for (let i = 0; i <= 24; i++) {
+      const a = Math.PI + (i / 24) * Math.PI;
+      porte.push([50 + Math.cos(a) * 8.6, 95 + Math.sin(a) * 12.4]);
+    }
+    const poisson =
+      path(ell(50, 89, 5, 3, 0, 24), tp.b) +
+      path([[54.2, 89], [59.6, 85.4], [58.4, 89], [59.6, 92.6]], tp.m) +
+      path(ell(50.8, 90.4, 3.4, 1.4, 0, 16), tp.m) +
+      path([[49.6, 86.3], [52.6, 83.8], [53.4, 86.6]], tp.m) +
+      `<circle cx="47.6" cy="88.2" r=".95" fill="#2b3644"/><circle cx="47.3" cy="87.9" r=".35" fill="#fff"/>`;
+    return (
+      sol(50, 42) +
+      ombre(dome, ti, { ho: 0.6 }) +
+      joints +
+      path(ell(50, 50.8, 3.2, 1.2, 0, 16), ti.d) +
+      ombre(tun, ti, { k: 0.55, ho: 0.5 }) +
+      ligne("M35.6 86Q50 83 64.4 86") +
+      ligne("M42 82.8V77.6M58 82.8V77.6M38.6 94V86.6M61.4 94V86.6") +
+      path(porte, "#2f3446") +
+      G("dpr-feu", 50, 92, `<ellipse cx="50" cy="91.5" rx="6.6" ry="5.2" fill="#ffc874" fill-opacity=".5"/><ellipse cx="50" cy="92.5" rx="3.6" ry="2.6" fill="#ffe2a8" fill-opacity=".55"/>`) +
+      G("dpt-ray", 50, 90, `<ellipse cx="50" cy="90" rx="12" ry="8" fill="#ffd98a" fill-opacity=".16"/><ellipse cx="50" cy="91.5" rx="6.6" ry="5.6" fill="#ffe7b0" fill-opacity=".35"/>`) +
+      G("dpt-poi", 50, 89, poisson) +
+      ombre(blob(50, 97.6, 46, 3, 3, 0.7, 48), tn, { ho: 0.7 }) +
+      bulles("dpr-b", [
+        [50, 48.5, 1.4, 2, -36, 0, 3.8],
+        [50, 48.5, 1, -2, -30, 1.9, 3.8],
+      ]) +
+      bulles("dpt-b", [
+        [47, 86, 1.6, -6, -26, 0.25],
+        [52, 84, 1.3, 4, -30, 0.4],
+        [49, 85, 1.1, -2, -34, 0.55],
+      ])
+    );
+  };
+
+  /* Cristaux de glace : repos = des reflets glissent le long des cristaux ;
+     toucher = les cristaux tintent l'un après l'autre, étincelles et flocons */
+  PEINT.glace = () => {
+    const tc = ton("#bfe4f4", -0.12),
+      tc2 = ton("#a9d4ee", -0.06),
+      tn = NEIGE();
+    const cri = (bx, by, a, L, w, t, i) => {
+      const u = [Math.sin(a), -Math.cos(a)],
+        n = [Math.cos(a), Math.sin(a)],
+        p = (s, k) => [bx + u[0] * s + n[0] * k, by + u[1] * s + n[1] * k],
+        sh = L * 0.76,
+        bl = p(0, -w / 2),
+        br = p(0, w / 2),
+        r1 = p(0, -w * 0.08),
+        r2 = p(0, w * 0.3),
+        sl = p(sh, -w / 2),
+        sr = p(sh, w / 2),
+        s1 = p(sh, -w * 0.08),
+        s2 = p(sh, w * 0.3),
+        tip = p(L, w * 0.02);
+      const g = `<path d="${D([bl, sl, tip, s1, r1])}" fill="${t.h}"/><path d="${D([r1, s1, tip, s2, r2])}" fill="${t.b}"/><path d="${D([r2, s2, tip, sr, br])}" fill="${t.m}"/>` + path([p(L * 0.1, -w * 0.4), p(sh * 0.9, -w * 0.4), p(sh * 0.9, -w * 0.3), p(L * 0.1, -w * 0.3)], "#f6fcff", 0.5);
+      const a0 = p(L * 0.12, -w * 0.47),
+        a1 = p(L * 0.12, -w * 0.12),
+        a2 = p(L * 0.12 + 4, -w * 0.12),
+        a3 = p(L * 0.12 + 4, -w * 0.47),
+        d = sh * 0.72;
+      const ref = `<g class="dpr-ref" style="--dx:${f1(u[0] * d)}px;--dy:${f1(u[1] * d)}px;animation-delay:-${f1(i * 1.3)}s;animation-duration:${f1(4.4 + i * 0.6)}s"><path d="${D([a0, a1, a2, a3])}" fill="#ffffff" fill-opacity=".7"/></g>`;
+      return G("dpt-tin", f1(bx), f1(by), g + ref, `animation-delay:${f1(i * 0.12)}s`);
+    };
+    const C = [
+      [24, 94, -0.72, 26, 9, tc2],
+      [70, 94, 0.52, 34, 10.5, tc2],
+      [33, 95, -0.34, 48, 12.5, tc],
+      [58, 95, 0.24, 52, 13, tc],
+      [46, 96, -0.06, 68, 15.5, tc],
+    ];
+    const tips = C.map(([bx, by, a, L]) => [bx + Math.sin(a) * L, by - Math.cos(a) * L]);
+    return (
+      sol(48, 36) +
+      C.map(([bx, by, a, L, w, t], i) => cri(bx, by, a, L, w, t, i)).join("") +
+      ombre(blob(47, 96, 36, 5, 2, 0.7, 40), tn, { ho: 0.7 }) +
+
+      etincs(tips.map(([x, y], i) => [f1(x), f1(y), 3 + (i % 2), f1(0.1 + i * 0.12)])) +
+      chute(
+        tips.slice(2).map(([x, y], i) => [f1(x), f1(y + 4), 1.2, (i - 1) * 4, 22 + i * 6, f1(0.3 + i * 0.15)]),
+        tn,
+      )
+    );
+  };
+
+  /* Paquets cadeaux : repos = le petit paquet du dessus sursaute de temps en temps ;
+     toucher = le couvercle du grand paquet saute sur une lueur, le petit bondit, étincelles et bulles colorées */
+  PEINT.cadeaux = () => {
+    const paquet = (x, y, w, h, d, c, cr) => {
+      const t = ton(c),
+        r = ton(cr, -0.08),
+        dy = d * 0.6,
+        rw = Math.max(1.6, w * 0.09),
+        cx = x + w / 2;
+      const face = [
+          [x, y],
+          [x + w, y],
+          [x + w, y + h],
+          [x, y + h],
+        ],
+        dessus = [
+          [x, y],
+          [x + d, y - dy],
+          [x + w + d, y - dy],
+          [x + w, y],
+        ],
+        cote = [
+          [x + w, y],
+          [x + w + d, y - dy],
+          [x + w + d, y + h - dy],
+          [x + w, y + h],
+        ];
+      const corps =
+        path(face, t.b) +
+        path([[x, y + h * 0.78], [x + w, y + h * 0.78], [x + w, y + h], [x, y + h]], t.m, 0.55) +
+        path(cote, t.d) +
+        path([[x + rw * 0.5, y + 1.2], [x + w * 0.36, y + 1.2], [x + rw * 0.5, y + h * 0.3]], t.h, 0.35) +
+        `<rect x="${f1(cx - rw / 2)}" y="${y}" width="${f1(rw)}" height="${h}" fill="${r.b}"/><rect x="${f1(cx + rw * 0.1)}" y="${y}" width="${f1(rw * 0.4)}" height="${h}" fill="${r.m}"/>` +
+        `<rect x="${x}" y="${f1(y + h / 2 - rw / 2)}" width="${w}" height="${f1(rw)}" fill="${r.b}"/>` +
+        path([[x + w, y + h / 2 - rw / 2], [x + w + d, y + h / 2 - rw / 2 - dy], [x + w + d, y + h / 2 + rw / 2 - dy], [x + w, y + h / 2 + rw / 2]], r.m);
+      const nx = cx + d / 2,
+        ny = y - dy / 2;
+      const noeud =
+        ombre(ell(nx - 3.6, ny - 2.6, 4.2, 2.6, -0.5, 24), r, { hk: 0.5 }) +
+        ombre(ell(nx + 3.6, ny - 2.6, 4.2, 2.6, 0.5, 24), r, { hk: 0.5 }) +
+        path([[nx - 0.8, ny], [nx - 4, ny + 4.6], [nx - 2, ny + 4]], r.m) +
+        path([[nx + 0.8, ny], [nx + 4.4, ny + 4.2], [nx + 2.4, ny + 4.2]], r.m) +
+        `<circle cx="${f1(nx)}" cy="${f1(ny - 1)}" r="1.7" fill="${r.b}"/>`;
+      const haut =
+        path(dessus, t.h) +
+        path([[cx - rw / 2, y], [cx - rw / 2 + d, y - dy], [cx + rw / 2 + d, y - dy], [cx + rw / 2, y]], r.h) +
+        path([[x + d / 2, y - dy / 2 - rw * 0.3], [x + w + d / 2, y - dy / 2 - rw * 0.3], [x + w + d / 2, y - dy / 2 + rw * 0.3], [x + d / 2, y - dy / 2 + rw * 0.3]], r.b, 0.85);
+      return { corps, haut, noeud, couv: [x, y, w, d, dy, t] };
+    };
+    const A = paquet(10, 62, 34, 34, 8, "#c9505a", "#e6c25a"),
+      B = paquet(56, 53, 25, 43, 7, "#5a9e6e", "#efe2c0"),
+      C = paquet(17, 41, 21, 19, 6, "#6f86c4", "#e9a0b0");
+    /* couvercle du paquet B : le dessus + une bande du haut */
+    const [bx, by, bw, bd, bdy, bt] = B.couv;
+    const bord = path([[bx - 0.8, by - 0.4], [bx + bw + 0.8, by - 0.4], [bx + bw + 0.8, by + 5], [bx - 0.8, by + 5]], bt.b) + path([[bx + bw + 0.8, by - 0.4], [bx + bw + bd + 0.8, by - bdy - 0.4], [bx + bw + bd + 0.8, by - bdy + 5], [bx + bw + 0.8, by + 5]], bt.d) + `<rect x="${f1(bx + bw / 2 - 1.3)}" y="${f1(by - 0.4)}" width="2.6" height="5.4" fill="${ton("#efe2c0", -0.08).b}"/>`;
+    const sautille = G("dpt-sau", 30, 60, G("dpr-sau", 30, 60, C.corps + C.haut + C.noeud));
+    return (
+      sol(48, 42) +
+      B.corps +
+      G("dpt-ray", 72, 48, `<ellipse cx="72" cy="47.5" rx="11" ry="4" fill="#ffe3a0" fill-opacity=".5"/>`) +
+      G("dpt-cou", 57, 53, B.haut + bord + B.noeud) +
+      A.corps +
+      A.haut +
+      A.noeud +
+      sautille +
+      etincs([
+        [66, 40, 3, 0.2],
+        [78, 36, 2.4, 0.32],
+        [72, 30, 3.4, 0.44],
+        [62, 32, 2.2, 0.56],
+      ]) +
+      bulles(
+        "dpt-b",
+        [
+          [70, 46, 1.5, -6, -30, 0.25],
+          [74, 46, 1.2, 5, -34, 0.35],
+          [72, 45, 1.8, 0, -40, 0.45],
+        ],
+      )
+    );
+  };
+
+  /* Flocon de glace flottant : repos = il tourne très lentement, son halo respire ;
+     toucher = il fait un tour complet en s'illuminant et lâche des petits flocons */
+  PEINT.cristal = () => {
+    const t = ton("#bfe6f8", -0.14),
+      dot = (x, y) => x * LUM[0] + y * LUM[1];
+    let o = "";
+    for (let k = 0; k < 6; k++) {
+      const a = -Math.PI / 2 + (k * Math.PI) / 3,
+        u = [Math.cos(a), Math.sin(a)],
+        n = [-u[1], u[0]],
+        p = (s, q) => [50 + u[0] * s + n[0] * q, 50 + u[1] * s + n[1] * q],
+        cg = dot(-n[0], -n[1]) < 0 ? t.h : t.m,
+        cd = dot(n[0], n[1]) < 0 ? t.h : t.m;
+      const moit = (sg, c) => path([p(5, 0), p(6, sg * 2.6), p(30, sg * 2.2), p(42, 0)], c);
+      o += moit(-1, cg) + moit(1, cd);
+      [
+        [17, 10, 2.2],
+        [27, 7.5, 1.8],
+      ].forEach(([s, l, w]) =>
+        [-1, 1].forEach((sg) => {
+          const b = Math.PI / 3,
+            vx = Math.cos(a + sg * b),
+            vy = Math.sin(a + sg * b),
+            [x0, y0] = p(s, 0),
+            m = [-vy, vx],
+            c = dot(vx, vy) < 0 ? t.h : dot(m[0] * sg, m[1] * sg) < 0 ? t.b : t.m;
+          o += path([[x0, y0], [x0 + vx * l * 0.45 + m[0] * w, y0 + vy * l * 0.45 + m[1] * w], [x0 + vx * l, y0 + vy * l], [x0 + vx * l * 0.45 - m[0] * w, y0 + vy * l * 0.45 - m[1] * w]], c);
+        }),
+      );
+      const [dx, dy] = p(36, 0);
+      o += path([[dx - u[0] * 2.6, dy - u[1] * 2.6], [dx + n[0] * 1.8, dy + n[1] * 1.8], [dx + u[0] * 2.6, dy + u[1] * 2.6], [dx - n[0] * 1.8, dy - n[1] * 1.8]], t.h, 0.8);
+    }
+    const hex = (r) => {
+      const P = [];
+      for (let i = 0; i < 6; i++) P.push([50 + Math.cos((i * Math.PI) / 3) * r, 50 + Math.sin((i * Math.PI) / 3) * r]);
+      return P;
+    };
+    o += ombre(hex(7.5), t) + path(hex(3.6), "#f6fcff", 0.7);
+    const eclats = anim(
+      "dpt-nei",
+      [0, 1, 2, 3, 4, 5].map((k) => {
+        const a = -Math.PI / 3 + (k * Math.PI) / 3;
+        return { st: `--dx:${f1(Math.cos(a) * 26)}px;--dy:${f1(Math.sin(a) * 26)}px;animation-delay:${f1(0.2 + k * 0.06)}s` };
+      }),
+      () => flocon(50, 50, 1.4),
+    );
+    return (
+      G("dpr-hal", 50, 50, `<circle cx="50" cy="50" r="44" fill="#cfefff" fill-opacity=".05"/><circle cx="50" cy="50" r="28" fill="#e2f6ff" fill-opacity=".08"/>`) +
+      G("dpt-flash", 50, 50, `<circle cx="50" cy="50" r="40" fill="#e6f7ff" fill-opacity=".1"/><circle cx="50" cy="50" r="20" fill="#ffffff" fill-opacity=".18"/>`) +
+      G("dpt-tour", 50, 50, G("dpr-rot", 50, 50, o)) +
+      eclats +
+      etincs([
+        [16, 30, 2.6, 0.3],
+        [84, 68, 2.8, 0.42],
+        [74, 14, 2.2, 0.55],
+        [24, 82, 2.4, 0.66],
+      ])
+    );
+  };
+
+  /* Guirlande lumineuse (au plafond) : repos = les ampoules se balancent et scintillent en chenillard ;
+     toucher = une vague de lumière parcourt la guirlande et les ampoules se balancent fort */
+  PEINT.guirlande = () => {
+    const tf = ton("#3d4a5e"),
+      C = ["#e06a6a", "#e8c25a", "#6cc4d8", "#7cc48a", "#b48ae0"];
+    let o = `<path d="M0 1Q12.5 15 25 2 37.5 15 50 2 62.5 15 75 2 87.5 15 100 1" stroke="${tf.b}" stroke-width=".8" fill="none"/>`;
+    let k = 0;
+    for (let s = 0; s < 4; s++)
+      [0.25, 0.5, 0.75].forEach((u) => {
+        const y0 = s ? 2 : 1,
+          y1 = s === 3 ? 1 : 2,
+          x = f1(25 * s + 2 * (1 - u) * u * 12.5 + u * u * 25),
+          y = f1((1 - u) ** 2 * y0 + 2 * (1 - u) * u * 15 + u * u * y1),
+          c = C[k % 5],
+          t = ton(c, -0.12),
+          by = f1(y + 3.6);
+        const amp =
+          `<rect x="${f1(x - 0.85)}" y="${f1(y - 0.2)}" width="1.7" height="1.6" rx=".4" fill="${tf.m}"/>` +
+          ombre(ell(x, by, 1.4, 2.1, 0, 18), t, { ho: 0.7 }) +
+          `<circle cx="${f1(x - 0.5)}" cy="${f1(by - 0.8)}" r=".42" fill="#fff" fill-opacity=".7"/>`;
+        const halo = G("dpr-amp", x, by, `<circle cx="${x}" cy="${by}" r="3.4" fill="${c}" fill-opacity=".22"/><circle cx="${x}" cy="${by}" r="2.2" fill="${c}" fill-opacity=".3"/>`, `animation-delay:-${f1((k % 4) * 0.6)}s`);
+        const flash = G("dpt-amp", x, by, `<circle cx="${x}" cy="${by}" r="3" fill="${mix(c, "#ffffff", 0.45)}" fill-opacity=".4"/>`, `animation-delay:${f1(k * 0.07)}s`);
+        o += G(
+          "dpt-bal",
+          x,
+          y,
+          G("dpr-bal", x, y, halo + flash + amp, `animation-duration:${f1(2.6 + (k % 3) * 0.5)}s;animation-delay:-${f1(k * 0.37)}s`),
+          `animation-delay:${f1(k * 0.07)}s`,
+        );
+        k++;
+      });
+    return o;
   };
 
   /* ---------- application ---------- */
