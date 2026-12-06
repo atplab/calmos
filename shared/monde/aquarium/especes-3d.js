@@ -9143,7 +9143,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));
       TRUF_G: sph(K, 0.045, 0.036, 0.055, 0.64, 0.04, 0, 14, 10),
       MAC_G: sph(K, 0.1, 0.035, 0.09, 0.08, -0.01, 0, 16, 10),
       ORE_G: new T.PlaneGeometry(0.12, 0.3).translate(0, -0.13, 0),
-      BAR_G: new T.ConeGeometry(0.035, 0.16, 8).rotateZ(Math.PI).translate(0, -0.07, 0),
+      BAR_G: sph(K, 1, 1, 1, 0, 0, 0, 12, 9),
       LAN_G: sph(K, 0.05, 0.012, 0.035, 0.05, 0, 0, 12, 8),
       MAN_G: sph(K, 0.07, 0.032, 0.12, 0, 0, 0, 18, 10),
       POI_G: sph(K, 0.055, 0.04, 0.05, 0, 0, 0, 12, 8),
@@ -9165,11 +9165,11 @@ diffuseColor.rgb=pow(c,vec3(2.2));
     lan.add(new T.Mesh(R.LAN_G, R.rose));
     lan.visible = !1;
     /* grande barbe noire : touffes sous la mâchoire */
-    [[0.08, 0, 1.2], [0.12, 0.05, 1], [0.12, -0.05, 1], [0.04, 0.07, 0.85], [0.04, -0.07, 0.85], [0.15, 0, 0.9]].forEach(([x, z, k]) => {
+    /* barbe : touffe de poils ronde et ébouriffée (boules qui se chevauchent) */
+    [[0.1, -0.06, 0, 0.075], [0.04, -0.05, 0.06, 0.06], [0.04, -0.05, -0.06, 0.06], [0.14, -0.04, 0.045, 0.05], [0.14, -0.04, -0.045, 0.05], [0.08, -0.11, 0.03, 0.05], [0.08, -0.11, -0.03, 0.05], [0.11, -0.15, 0, 0.04], [-0.01, -0.03, 0.08, 0.045], [-0.01, -0.03, -0.08, 0.045], [0.16, -0.08, 0, 0.045]].forEach(([x, y, z, r]) => {
       const b = new T.Mesh(R.BAR_G, R.noir);
-      b.position.set(x, -0.025, z);
-      b.scale.set(k, k * 1.2, k);
-      b.rotation.z = -0.25;
+      b.position.set(x, y, z);
+      b.scale.set(r, r * 1.1, r);
       mac.add(b);
     });
     const oreilles = [1, -1].map((sd) => {
