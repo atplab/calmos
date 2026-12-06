@@ -735,6 +735,16 @@ const AQ3 = (() => {
       tank.appendChild(o);
       setTimeout(() => o.remove(), 9000);
     }
+    /* marque laissée sur la vitre (empreinte de patte…) */
+    function marque(f, lp, cls, ms = 5000) {
+      if (!tank) return;
+      const [x, y] = proj(f.g.localToWorld(new V3(lp[0], lp[1], lp[2])));
+      const o = document.createElement("i");
+      o.className = cls;
+      o.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--d:${ms}ms`;
+      tank.appendChild(o);
+      setTimeout(() => o.remove(), ms);
+    }
     /* --- visite-citation : arrivée, toc toc, bulle → carte, lecture mot par mot, départ ---
        Variantes par espèce (toutes facultatives) : f.avant (distance centre → avant), f.bec (point de la bouche),
        f.vToc(q, v) (pose le toc, appelle onde), f.vTocD (durée), f.vSouffle(q), f.vLire(k), f.vAdieu(q),
@@ -909,7 +919,7 @@ const AQ3 = (() => {
     return {
       T, V3, tex, GM, rnd, TAU, G: Gt, B, eye, EG, EM, CHEEK_G, CHEEK_M, SMILE_G, SMILE_M, addRim, emote, burst, burstUpd,
       act, steer, face, pickT, rollAng, blinkUpd, shadowUpd, place, hitOn, food, np, nG, NN,
-      bump, libre, sigPret, poussiere, lueur, fxUpd, onde, propre, visite, visUpd, depart, finVis, bec, SF, calme,
+      bump, libre, sigPret, poussiere, lueur, fxUpd, onde, propre, marque, visite, visUpd, depart, finVis, bec, SF, calme,
     };
   }
 
