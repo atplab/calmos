@@ -192,3 +192,21 @@ body.calm .tank .aqb.a3q span {
   8% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(1.05); }
 }
+
+/* poisson archer : gouttes qui coulent sur la vitre */
+.tank > .a3goutte {
+  position: absolute;
+  z-index: 6;
+  width: 7px;
+  height: 10px;
+  margin: -5px 0 0 -3px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.9), rgba(190, 225, 255, 0.45) 60%, rgba(190, 225, 255, 0.15));
+  pointer-events: none;
+  animation: a3goutte var(--d, 4s) ease-in forwards;
+}
+@keyframes a3goutte {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  10% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(60px) scale(0.8, 1.3); }
+}

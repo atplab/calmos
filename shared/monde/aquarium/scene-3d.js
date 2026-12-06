@@ -1267,7 +1267,7 @@ const AQ3 = (() => {
         n.wait -= dt;
         continue;
       }
-      const bas = Math.max(B.sy + 0.12, B.y0 - 0.1), garde = n.own && n.own.mange && A.anim[n.own.cid];
+      const bas = n.p.z < -3.6 ? B.sy + 0.12 : Math.max(B.sy + 0.12, B.y0 - 0.1), garde = n.own && n.own.mange && A.anim[n.own.cid];
       if (n.eat || (n.sol += n.p.y <= bas && !garde ? dt : 0) > 7) {
         F.splice(i, 1);
         continue;
