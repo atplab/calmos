@@ -99807,7 +99807,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1639 · gs891${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1640 · gs892${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99816,7 +99816,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1639 · gs891 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1640 · gs892 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -189013,6 +189013,54 @@ const AQ3 = (() => {
       f.rest = !1;
     });
   };
+  /* tout ce qui est attaché au corps (bec, couronne, traînes, ailerons…) suit l'ondulation peinte dans le
+     shader du corps (WAVE de especes-3d.js) : décalage + inclinaison au point d'attache, posés juste avant le
+     rendu puis retirés, pour que le code des espèces garde ses propres positions. */
+  let cQ, cY, cBx;
+  const ondMat = (o) => {
+    let w = 0;
+    o.traverse((x) => x.material && x.material.userData && x.material.userData.ondule && (w = 1));
+    return w;
+  };
+  function coller(f, on) {
+    const g = f.g, U = f.U;
+    if (!g || !U || !U.uA || !U.uT) return;
+    if (!cQ) (cQ = new T.Quaternion()), (cY = new V3(0, 1, 0)), (cBx = new T.Box3());
+    if (g.userData.vague === undefined) g.userData.vague = ondMat(g);
+    if (!g.userData.vague) return;
+    const uA = U.uA.value, uT = U.uT.value;
+    for (const c of g.children) {
+      const u = c.userData;
+      if (u.ond === undefined) u.ond = ondMat(c);
+      if (u.ond) continue;
+      if (on) {
+        if (u.dx0 === undefined) {
+          g.matrixWorld.identity();
+          c.updateMatrixWorld(!0);
+          cBx.setFromObject(c);
+          g.updateMatrixWorld(!0);
+          const ok = isFinite(cBx.min.x);
+          u.dx0 = ok ? cBx.min.x - c.position.x : 0;
+          u.dx1 = ok ? cBx.max.x - c.position.x : 0;
+        }
+        const dx = Math.min(Math.max(0, u.dx0), u.dx1), xa = c.position.x + dx, kq = (1 - xa) * 0.5, ph = uT - 2.3 * (1 - xa);
+        const w = uA * kq * kq * Math.sin(ph), th = -Math.atan(uA * (kq * kq * 2.3 * Math.cos(ph) - kq * Math.sin(ph)));
+        cQ.setFromAxisAngle(cY, th);
+        c.quaternion.premultiply(cQ);
+        u.cz = w + dx * Math.sin(th);
+        u.cx = -dx * (Math.cos(th) - 1);
+        c.position.z += u.cz;
+        c.position.x += u.cx;
+        u.th = th;
+      } else if (u.th !== undefined) {
+        c.position.z -= u.cz;
+        c.position.x -= u.cx;
+        cQ.setFromAxisAngle(cY, -u.th);
+        c.quaternion.premultiply(cQ);
+        u.th = undefined;
+      }
+    }
+  }
   function foodUpd(dt) {
     const F = K.food, np = K.np;
     for (let i = F.length - 1; i >= 0; i--) {
@@ -189094,7 +189142,9 @@ const AQ3 = (() => {
     emoUpd(dt);
     const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);
     if (crs.length || emos.length || busy) {
+      crs.forEach((f) => coller(f, 1));
       RF.render(SF, C);
+      crs.forEach((f) => coller(f, 0));
       frontOn = 1;
       if (labs.firstChild)
         labs.querySelectorAll(".a3hg").forEach((s) => {
@@ -189211,6 +189261,7 @@ float fbm(vec3 p){return 0.6*vn(p)+0.3*vn(p*2.1)+0.1*vn(p*4.3);}
     /* ox : décalage de l'axe quand la nageoire tourne autour d'un pivot (queue en éventail) */
     function finShader(m, U, bx, by, ox = 0, av = !1) {
       const Bv = { value: new T.Vector2(bx, by) }, w = WAVE(ox);
+      m.userData.ondule = 1;
       m.customProgramCacheKey = () => "fin" + ox.toFixed(3) + (av ? "v" : "");
       m.onBeforeCompile = (s) => {
         s.uniforms.uT = U.uT;
@@ -189233,6 +189284,7 @@ float fbm(vec3 p){return 0.6*vn(p)+0.3*vn(p*2.1)+0.1*vn(p*4.3);}
     }
     function bodyShader(m, U, code) {
       const key = "b" + hash(code);
+      m.userData.ondule = 1;
       m.customProgramCacheKey = () => key;
       m.onBeforeCompile = (s) => {
         s.uniforms.uT = U.uT;

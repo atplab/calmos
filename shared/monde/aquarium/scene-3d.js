@@ -1137,6 +1137,54 @@ const AQ3 = (() => {
       f.rest = !1;
     });
   };
+  /* tout ce qui est attaché au corps (bec, couronne, traînes, ailerons…) suit l'ondulation peinte dans le
+     shader du corps (WAVE de especes-3d.js) : décalage + inclinaison au point d'attache, posés juste avant le
+     rendu puis retirés, pour que le code des espèces garde ses propres positions. */
+  let cQ, cY, cBx;
+  const ondMat = (o) => {
+    let w = 0;
+    o.traverse((x) => x.material && x.material.userData && x.material.userData.ondule && (w = 1));
+    return w;
+  };
+  function coller(f, on) {
+    const g = f.g, U = f.U;
+    if (!g || !U || !U.uA || !U.uT) return;
+    if (!cQ) (cQ = new T.Quaternion()), (cY = new V3(0, 1, 0)), (cBx = new T.Box3());
+    if (g.userData.vague === undefined) g.userData.vague = ondMat(g);
+    if (!g.userData.vague) return;
+    const uA = U.uA.value, uT = U.uT.value;
+    for (const c of g.children) {
+      const u = c.userData;
+      if (u.ond === undefined) u.ond = ondMat(c);
+      if (u.ond) continue;
+      if (on) {
+        if (u.dx0 === undefined) {
+          g.matrixWorld.identity();
+          c.updateMatrixWorld(!0);
+          cBx.setFromObject(c);
+          g.updateMatrixWorld(!0);
+          const ok = isFinite(cBx.min.x);
+          u.dx0 = ok ? cBx.min.x - c.position.x : 0;
+          u.dx1 = ok ? cBx.max.x - c.position.x : 0;
+        }
+        const dx = Math.min(Math.max(0, u.dx0), u.dx1), xa = c.position.x + dx, kq = (1 - xa) * 0.5, ph = uT - 2.3 * (1 - xa);
+        const w = uA * kq * kq * Math.sin(ph), th = -Math.atan(uA * (kq * kq * 2.3 * Math.cos(ph) - kq * Math.sin(ph)));
+        cQ.setFromAxisAngle(cY, th);
+        c.quaternion.premultiply(cQ);
+        u.cz = w + dx * Math.sin(th);
+        u.cx = -dx * (Math.cos(th) - 1);
+        c.position.z += u.cz;
+        c.position.x += u.cx;
+        u.th = th;
+      } else if (u.th !== undefined) {
+        c.position.z -= u.cz;
+        c.position.x -= u.cx;
+        cQ.setFromAxisAngle(cY, -u.th);
+        c.quaternion.premultiply(cQ);
+        u.th = undefined;
+      }
+    }
+  }
   function foodUpd(dt) {
     const F = K.food, np = K.np;
     for (let i = F.length - 1; i >= 0; i--) {
@@ -1218,7 +1266,9 @@ const AQ3 = (() => {
     emoUpd(dt);
     const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);
     if (crs.length || emos.length || busy) {
+      crs.forEach((f) => coller(f, 1));
       RF.render(SF, C);
+      crs.forEach((f) => coller(f, 0));
       frontOn = 1;
       if (labs.firstChild)
         labs.querySelectorAll(".a3hg").forEach((s) => {

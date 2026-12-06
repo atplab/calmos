@@ -39,6 +39,7 @@ float fbm(vec3 p){return 0.6*vn(p)+0.3*vn(p*2.1)+0.1*vn(p*4.3);}
     /* ox : décalage de l'axe quand la nageoire tourne autour d'un pivot (queue en éventail) */
     function finShader(m, U, bx, by, ox = 0, av = !1) {
       const Bv = { value: new T.Vector2(bx, by) }, w = WAVE(ox);
+      m.userData.ondule = 1;
       m.customProgramCacheKey = () => "fin" + ox.toFixed(3) + (av ? "v" : "");
       m.onBeforeCompile = (s) => {
         s.uniforms.uT = U.uT;
@@ -61,6 +62,7 @@ float fbm(vec3 p){return 0.6*vn(p)+0.3*vn(p*2.1)+0.1*vn(p*4.3);}
     }
     function bodyShader(m, U, code) {
       const key = "b" + hash(code);
+      m.userData.ondule = 1;
       m.customProgramCacheKey = () => key;
       m.onBeforeCompile = (s) => {
         s.uniforms.uT = U.uT;
