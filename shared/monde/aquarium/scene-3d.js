@@ -573,6 +573,7 @@ const AQ3 = (() => {
         const d = n.p.distanceTo(f.pos);
         if (d < bd) (bd = d), (best = n);
       }
+      if (f.cible && !f.cible.eat && f.cible.wait <= 0 && food.includes(f.cible)) (best = f.cible), (bd = best.p.distanceTo(f.pos));
       if (!best) {
         f.mange = 0;
         pickT(f);
