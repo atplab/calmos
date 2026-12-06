@@ -866,7 +866,7 @@ const AQ3 = (() => {
         if (q >= 1) go("souffle");
       } else if (v.ph === "souffle") {
         const q = Math.min(1, v.t / 1.25), m = bec(f);
-        if (!vb) {
+        if (!v.bub) {
           vb = v.bub = new T.Sprite(new T.SpriteMaterial({ map: vbT, transparent: !0, depthWrite: !1, fog: !1 }));
           SF.add(vb);
         }
