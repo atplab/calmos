@@ -1141,7 +1141,20 @@ const AQ3 = (() => {
     rc.r = rc.r || new T.Raycaster();
     rc.n = rc.n || new T.Vector2();
     ray(e);
-    const hs = rc.r.intersectObjects(hits, !1);
+    let hs = rc.r.intersectObjects(hits, !1);
+    if (!hs.length) {
+      /* toucher généreux : un doigt posé tout près d'un animal compte aussi (bords fins, nageoires, petits poissons) */
+      const r = tank.getBoundingClientRect(), v = new V3(), w = new V3();
+      let bf = null, bd = 1e9;
+      crs.forEach((f) => {
+        v.copy(f.pos).project(C);
+        w.copy(f.pos).add(new V3(0.45 * (f.sc || 1), 0, 0)).project(C);
+        const x = (v.x * 0.5 + 0.5) * r.width + r.left, y = (-v.y * 0.5 + 0.5) * r.height + r.top;
+        const R = Math.max(34, Math.abs(w.x - v.x) * 0.5 * r.width * 1.1), d = Math.hypot(e.clientX - x, e.clientY - y);
+        if (v.z < 1 && d < R && d < bd) (bd = d), (bf = f);
+      });
+      if (bf) hs = [{ object: { userData: { c: bf } } }];
+    }
     if (hs.length) {
       e.stopPropagation();
       e.preventDefault();
@@ -1150,8 +1163,9 @@ const AQ3 = (() => {
       setTimeout(() => removeEventListener("click", sw, !0), 700);
       const f = hs[0].object.userData.c;
       if (f.vis) return void (f.vis.ph === "lire" && K.depart(f));
-      if (f.pause > 0 || f.busy > 0) return;
-      f.tap();
+      /* occupé (geste, repas…) : il réagit tout de suite et fera son geste dès qu'il est libre */
+      if (f.pause > 0 || f.busy > 0) (f.tapQ = 3), (f.wig = 1), (f.joy = 1), K.emote(f, "heart");
+      else f.tap();
       try {
         sfx(560 + (hs_(f.cid) % 9) * 70, 0.18);
         vib(10);
@@ -1337,7 +1351,11 @@ const AQ3 = (() => {
     if (anim ? fr % 2 === 0 : dirtyB) RB.render(SB, C), (dirtyB = 0);
     /* devant : seulement s'il y a quelque chose à montrer */
     if (sale) return void (frontOn && (RF.clear(), (frontOn = 0)));
-    crs.forEach((f) => f.update(dt));
+    crs.forEach((f) => {
+      f.update(dt);
+      /* geste du toucher mis en attente pendant qu'il était occupé */
+      if (f.tapQ > 0 && (f.tapQ -= dt) > 0 && !(f.pause > 0 || f.busy > 0) && !f.vis && !f.mange) (f.tapQ = 0), f.tap();
+    });
     emoUpd(dt);
     const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);
     if (crs.length || emos.length || busy) {

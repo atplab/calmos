@@ -99807,7 +99807,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1645 · gs897${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1646 · gs898${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99816,7 +99816,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1645 · gs897 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1646 · gs898 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -189035,7 +189035,20 @@ const AQ3 = (() => {
     rc.r = rc.r || new T.Raycaster();
     rc.n = rc.n || new T.Vector2();
     ray(e);
-    const hs = rc.r.intersectObjects(hits, !1);
+    let hs = rc.r.intersectObjects(hits, !1);
+    if (!hs.length) {
+      /* toucher généreux : un doigt posé tout près d'un animal compte aussi (bords fins, nageoires, petits poissons) */
+      const r = tank.getBoundingClientRect(), v = new V3(), w = new V3();
+      let bf = null, bd = 1e9;
+      crs.forEach((f) => {
+        v.copy(f.pos).project(C);
+        w.copy(f.pos).add(new V3(0.45 * (f.sc || 1), 0, 0)).project(C);
+        const x = (v.x * 0.5 + 0.5) * r.width + r.left, y = (-v.y * 0.5 + 0.5) * r.height + r.top;
+        const R = Math.max(34, Math.abs(w.x - v.x) * 0.5 * r.width * 1.1), d = Math.hypot(e.clientX - x, e.clientY - y);
+        if (v.z < 1 && d < R && d < bd) (bd = d), (bf = f);
+      });
+      if (bf) hs = [{ object: { userData: { c: bf } } }];
+    }
     if (hs.length) {
       e.stopPropagation();
       e.preventDefault();
@@ -189044,8 +189057,9 @@ const AQ3 = (() => {
       setTimeout(() => removeEventListener("click", sw, !0), 700);
       const f = hs[0].object.userData.c;
       if (f.vis) return void (f.vis.ph === "lire" && K.depart(f));
-      if (f.pause > 0 || f.busy > 0) return;
-      f.tap();
+      /* occupé (geste, repas…) : il réagit tout de suite et fera son geste dès qu'il est libre */
+      if (f.pause > 0 || f.busy > 0) (f.tapQ = 3), (f.wig = 1), (f.joy = 1), K.emote(f, "heart");
+      else f.tap();
       try {
         sfx(560 + (hs_(f.cid) % 9) * 70, 0.18);
         vib(10);
@@ -189231,7 +189245,11 @@ const AQ3 = (() => {
     if (anim ? fr % 2 === 0 : dirtyB) RB.render(SB, C), (dirtyB = 0);
     /* devant : seulement s'il y a quelque chose à montrer */
     if (sale) return void (frontOn && (RF.clear(), (frontOn = 0)));
-    crs.forEach((f) => f.update(dt));
+    crs.forEach((f) => {
+      f.update(dt);
+      /* geste du toucher mis en attente pendant qu'il était occupé */
+      if (f.tapQ > 0 && (f.tapQ -= dt) > 0 && !(f.pause > 0 || f.busy > 0) && !f.vis && !f.mange) (f.tapQ = 0), f.tap();
+    });
     emoUpd(dt);
     const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);
     if (crs.length || emos.length || busy) {
@@ -189332,6 +189350,11 @@ const AQ3 = (() => {
     { id: "ancistrus", n: "Ancistrus", p: 190, sh: "zv_molly", b: "#5a4a3a", f: "#d8c8a0", sz: 0.9 },
     { id: "archer", n: "Poisson archer", p: 230, sh: "zv_danio", b: "#e8e8e0", f: "#1a1a1a", sz: 1 },
     { id: "hachette", n: "Poisson-hachette", p: 170, sh: "zv_cardinal", b: "#d8dde4", f: "#30343a", sz: 0.8 },
+    { id: "perroquet", n: "Poisson-perroquet", p: 420, sh: "zv_ange", b: "#3fc8b0", f: "#ff8a80", sz: 1.1 },
+    { id: "coffre", n: "Poisson-coffre jaune", p: 330, sh: "zv_globe", b: "#ffd020", f: "#1a1a1a", sz: 0.8 },
+    { id: "rascasse", n: "Rascasse volante", p: 560, sh: "zv_lune", b: "#a8382a", f: "#fbe8da", sz: 1.1 },
+    { id: "chirurgien", n: "Chirurgien bleu", p: 380, sh: "zv_devil", b: "#2050e0", f: "#ffd030", sz: 1 },
+    { id: "gramma", n: "Gramma royal", p: 260, sh: "zv_royal", b: "#b02ab8", f: "#ffd020", sz: 0.8 },
   ].map((e) => ({ ...e, nv: 1 }));
   AQ3.nv = () => typeof UNL === "function" && UNL() && NV.forEach((e) => FISH.some((x) => x.id === e.id) || FISH.push(e));
   try {
@@ -195957,6 +195980,522 @@ diffuseColor.rgb=pow(c,vec3(2.2));
     };
     K.place(f, rnd(0.6, 0.64), 1.4, 0.8);
     f.pos.y = B.y1 - 0.05;
+    return f;
+  };
+  /* ---------- lot 10 : nouvelles espèces de récif (d'après les vraies) ---------- */
+  /* voile libre (nageoire posée dans un pivot, sans l'ondulation du corps) */
+  const voileM = (K, tex) => {
+    const m = new K.T.MeshToonMaterial({ map: tex, transparent: !0, alphaTest: 0.04, side: K.T.DoubleSide, depthWrite: !1, gradientMap: K.GM });
+    return m;
+  };
+  const voile = (K, tex, w, h, ox = w / 2, oy = 0) => new K.T.Mesh(new K.T.PlaneGeometry(w, h).translate(ox, oy, 0), voileM(K, tex));
+  const crunch = () => {
+    try {
+      sfx(180 + Math.random() * 60, 0.05);
+      setTimeout(() => sfx(140 + Math.random() * 40, 0.04), 60);
+    } catch (x) {}
+  };
+
+  /* =====================================================================================
+     POISSON-PERROQUET — vert turquoise, chaque écaille bordée de rose orangé, bandes roses autour de la
+     bouche et de l'œil, bec soudé turquoise pâle, queue en croissant à bords roses ; nage aux pectorales.
+     Repos : dort dans une bulle de mucus. Toucher : croque un bout de décor et rejette du sable blanc.
+     Repas : croque le flocon au bec. Visite : crac crac du bec ; mâchonne en rythme, grains qui tombent ;
+     part en laissant un petit nuage.
+     ===================================================================================== */
+  const perroP = memo((K) => {
+    const P = poisson(K), { T } = K;
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.55)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(0.42,0.86,0.72),vec3(0.12,0.56,0.52),smoothstep(0.25,0.85,ht));
+c=mix(c,vec3(0.98,0.8,0.62),(1.0-smoothstep(0.08,0.3,ht))*0.6);
+float sx=vP.x*20.0,sy=kAng*6.0+mod(floor(sx),2.0)*0.5;vec2 sf=vec2(fract(sx),fract(sy)-0.5);
+float arc=1.0-smoothstep(0.05,0.13,abs(length(sf)-0.5));float zone=smoothstep(-0.5,-0.38,vP.x)*(1.0-smoothstep(0.18,0.28,vP.x));
+c=mix(c,vec3(1.0,0.52,0.5),arc*zone*0.75);
+float hd=smoothstep(0.24,0.3,vP.x);float bd=0.5+0.5*sin((vP.y*1.6-vP.x)*55.0);c=mix(c,mix(vec3(0.3,0.78,0.7),vec3(1.0,0.55,0.55),smoothstep(0.55,0.75,bd)),hd*0.9);
+c+=0.15*(1.0-irs)*vec3(0.6,1.0,0.9);
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const G = [-0.55, 0.5, 0.0, 0.28, 1.6, 1.5];
+    const bodyG = P.bodyGeo(...G, 0.55, 72, 30), prof = P.profil(...G);
+    const pal = ["rgba(90,210,190,.88)", "rgba(40,150,140,.5)", "rgba(255,140,140,.75)"];
+    const lune = (g) => {
+      g.moveTo(256, 100);
+      g.bezierCurveTo(160, 40, 60, 0, 0, 10);
+      g.bezierCurveTo(70, 90, 70, 166, 0, 246);
+      g.bezierCurveTo(60, 256, 160, 216, 256, 156);
+    };
+    const FINS = [
+      ...nageoires(K, P, { pal, prof, dors: [0.62, 0.11, -0.06, 0], dorsH: (u) => 0.11 + 0.02 * Math.sin(u * 9), anal: [0.36, 0.1, -0.2, 0], pec: [0.16, 0.09, 0.22, -0.08, 0.14] }),
+      FP(K, finX(K, lune, { cs: [[0, "rgba(80,200,180,.92)"], [1, "rgba(40,150,140,.7)"]], ray: "rgba(255,160,150,.6)", rw: 3, ax: 300, ay: 128, a0: 2.5, a1: 3.8, edge: "rgba(255,120,120,.9)", ew: 14 }), 0.36, 0.42, -0.72, 0, [-0.54, 0]),
+    ];
+    return { P, BODY, bodyG, FINS, BEC_G: sph(K, 0.055, 0.05, 0.065, 0, 0, 0, 18, 12), MUC_G: sph(K, 1, 1, 1, 0, 0, 0, 32, 20) };
+  });
+  E.perroquet = (K) => {
+    const { T, V3, rnd, bump } = K, R = perroP(K), U = UU(K), m = monter(K, R, U), PT = PLANCTON_T(K);
+    const g = m.g, eyes = [K.eye(1, 0.36, 0.07, 0.12), K.eye(-1, 0.36, 0.07, 0.12)];
+    cercler(K, eyes, 0xff8a7a);
+    eyes.forEach((e) => g.add(e.g));
+    const becM = toonM(K, 0xd6f2ea), bec = [0, 1].map((i) => {
+      const b = new T.Mesh(R.BEC_G, becM);
+      b.position.set(0.5, i ? -0.06 : -0.02, 0);
+      b.scale.y = 0.55;
+      g.add(b);
+      return b;
+    });
+    const mucM = new T.MeshToonMaterial({ color: 0xe8fff8, transparent: !0, opacity: 0, depthWrite: !1, gradientMap: K.GM });
+    K.addRim(mucM, "0.9,1.0,1.0", "0.9");
+    const muc = new T.Mesh(R.MUC_G, mucM);
+    muc.scale.set(0.001, 0.001, 0.001);
+    muc.position.x = -0.05;
+    g.add(muc);
+    const vol = volants(K);
+    const f = { g, U, eyes, spd: rnd(0.24, 0.28), emo: [0.25, 0.7], bouche: 0.36, avant: 0.58, bec: [0.56, -0.04, 0], ancH: 0.66 };
+    K.hitOn(m.body, f);
+    f.dispose = () => vol.vider();
+    let t = 0, dort = 0, cr = 0, crN = 0, jaw = 0, ch = 0, nb = 0;
+    const croque = () => ((jaw = 0.25), crunch(), vol.add(PT, K.bouchePt(f, new V3()), new V3(rnd(-0.2, 0.2), rnd(-0.1, 0.2), rnd(-0.2, 0.2)), 0.03, 0.6));
+    f.tap = () => ((cr = 2.2), (f.pause = f.busy = 2.2), (crN = 0));
+    f.repas = () => croque();
+    f.vTocD = 1.5;
+    f.vToc = (q, v) => {
+      v.dz = 0.07 * (bump(q, 0.1, 0.4) + bump(q, 0.5, 0.8));
+      if (!v.o1 && q > 0.25) (v.o1 = 1), K.onde(f, [0.56, -0.04, 0], 0.55), crunch(), (jaw = 0.25);
+      if (!v.o2 && q > 0.65) (v.o2 = 1), K.onde(f, [0.56, -0.04, 0], 0.55), crunch(), (jaw = 0.25);
+    };
+    f.vLire = () => ((ch = 0.3), vol.add(PT, K.bouchePt(f, new V3()), new V3(0, -0.25, 0), 0.025, 1));
+    f.vAdieu = (q, v) => !v.nu && q > 0.1 && ((v.nu = 1), K.poussiere(f.pos.clone(), 8));
+    f.update = (dt) => {
+      t += dt;
+      if (K.sigPret(f, dt, 16, 26)) (dort = 6), (f.pause = f.busy = 6);
+      const dy = nage(K, f, dt, 1.8, dort > 0 ? 0.2 : 0.9);
+      U.uA.value *= 0.6;
+      let mk = 0, op = 0;
+      if (dort > 0) {
+        /* dort dans sa bulle de mucus */
+        dort = Math.max(0, dort - dt);
+        f.busy = dort;
+        const q = 1 - dort / 6;
+        mk = Math.min(1, q / 0.18, (1 - q) / 0.12);
+        op = 0.28 * mk;
+      }
+      muc.scale.set(0.82 * mk + 0.001, 0.36 * mk + 0.001, 0.32 * mk + 0.001);
+      mucM.opacity = op;
+      if (cr > 0) {
+        /* croque un bout de décor, puis rejette du sable blanc */
+        cr = Math.max(0, cr - dt);
+        const q = 1 - cr / 2.2, k = Math.floor(q * 5);
+        if (k > crN && k < 4) (crN = k), croque();
+        if (q > 0.7 && crN < 5) (crN = 5), K.poussiere(f.g.localToWorld(new V3(-0.3, -0.12, 0)), 10);
+      }
+      if (ch > 0) (ch = Math.max(0, ch - dt)), (jaw = Math.max(jaw, ch));
+      if (jaw > 0) jaw = Math.max(0, jaw - dt);
+      const j = Math.sin(Math.min(1, jaw / 0.25) * Math.PI) * 0.025;
+      bec[0].position.y = -0.02 + j * 0.4;
+      bec[1].position.y = -0.06 - j;
+      vol.upd(dt);
+      f.g.position.copy(f.pos);
+      f.g.rotation.set(f.bank, f.yaw, f.pitch * 0.8);
+      K.blinkUpd(f, dt, 1);
+      if (mk > 0.5) eyes.forEach((e) => (e.g.scale.y *= 0.1));
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.74, 0.78), 1.8, 0.9);
+    return f;
+  };
+
+  /* =====================================================================================
+     POISSON-COFFRE JAUNE — cube jaune vif semé de pois noirs, plaques à peine visibles, petite bouche
+     en O, grands yeux hauts, nageoires minuscules qui tournent comme des hélices. Nage sur place.
+     Repos : fait du sur-place en tournant lentement. Toucher : petits rebonds carrés. Repas : souffle un jet
+     d'eau sur le sable pour déterrer le flocon. Visite : bonk bonk du front ; ses pois clignotent par mot ;
+     repart en marche arrière.
+     ===================================================================================== */
+  const coffreP = memo((K) => {
+    const P = poisson(K), { T } = K;
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.9)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(1.0,0.9,0.3),vec3(0.98,0.76,0.08),smoothstep(0.3,0.9,ht));
+vec2 hx=vec2(vP.x*16.0,vP.y*16.0+vP.z*10.0);vec2 hi=floor(hx);vec2 hf=fract(hx)-0.5;
+float pl=smoothstep(0.42,0.49,max(abs(hf.x),abs(hf.y)));c*=1.0-0.08*pl;
+float on=mix(1.0,step(0.5,fract((hi.x+hi.y)*0.5+uC)),step(0.01,uL));
+float sp=step(0.35,h3(vec3(hi,4.0)))*(1.0-smoothstep(0.12,0.2,length(hf)));
+c=mix(c,mix(vec3(0.05,0.05,0.07),vec3(1.0,1.0,0.9),uL*(1.0-on)),sp*0.95);
+c+=0.12*(1.0-irs)*vec3(1.0,0.95,0.6);
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const G = [-0.38, 0.4, 0.0, 0.25, 3.0, 2.6];
+    const bodyG = deform(P.bodyGeo(...G, 0.9, 56, 32), (x, y, z) => {
+      const a = Math.atan2(y, z / 0.9), k = 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));
+      const s = 1 + (Math.min(k, 1.35) - 1) * 0.75;
+      return [x, y * s, z * s];
+    });
+    const pal = ["rgba(255,225,90,.85)", "rgba(240,190,40,.5)", "rgba(255,250,210,.5)"];
+    const FINS = nageoires(K, P, { pal, queue: [0.24, 0.3, -0.38], dors: [0.1, 0.1, -0.26, 0.2], anal: [0.1, 0.1, -0.26, -0.2] });
+    return { P, BODY, bodyG, FINS, pecT: P.finT(P.SH.pecto, 300, 128, 2.6, 3.7, null, pal), BO_G: new T.TorusGeometry(0.025, 0.012, 8, 18).rotateY(Math.PI / 2) };
+  });
+  E.coffre = (K) => {
+    const { T, V3, rnd, TAU, bump, B, food } = K, R = coffreP(K), U = { ...UU(K), uC: { value: 0 } }, m = monter(K, R, U, "1.0,0.95,0.7"), PT = PLANCTON_T(K);
+    const g = m.g, eyes = [K.eye(1, 0.24, 0.12, 0.2), K.eye(-1, 0.24, 0.12, 0.2)];
+    eyes.forEach((e) => g.add(e.g));
+    const bo = new T.Mesh(R.BO_G, toonM(K, 0xe89a50));
+    bo.position.set(0.41, -0.06, 0);
+    g.add(bo);
+    const pecs = [1, -1].map((sd) => {
+      const p = pivot(K, g, 0.12, -0.04, sd * 0.24);
+      p.add(voile(K, R.pecT, 0.1, 0.06, -0.05));
+      return p;
+    });
+    const vol = volants(K);
+    const f = { g, U, eyes, spd: rnd(0.16, 0.19), emo: [0.3, 0.7], bouche: 0.3, avant: 0.44, bec: [0.43, -0.06, 0], ancH: 0.62 };
+    K.hitOn(m.body, f);
+    f.dispose = () => vol.vider();
+    let t = 0, tou = 0, ty0 = 0, reb = 0, so = 0, sn = null, bonk = 0, ld = 0, dep = 0, dy0 = null;
+    f.tap = () => ((reb = 1.5), (f.pause = f.busy = 1.5));
+    f.vTocD = 1.5;
+    f.vToc = (q, v) => {
+      bonk = bump(q, 0.1, 0.4) + bump(q, 0.5, 0.8);
+      v.dz = 0.08 * bonk;
+      if (!v.o1 && q > 0.25) (v.o1 = 1), K.onde(f, [0.42, 0.02, 0], 0.65), ding(330);
+      if (!v.o2 && q > 0.65) (v.o2 = 1), K.onde(f, [0.42, 0.02, 0], 0.65), ding(300);
+    };
+    f.vLire = () => ((U.uC.value += 0.5), (ld = 1));
+    f.vAdieu = (q) => (dep = q);
+    f.update = (dt) => {
+      t += dt;
+      if (K.sigPret(f, dt, 12, 20)) (tou = 5), (f.pause = f.busy = 5), (ty0 = f.yaw);
+      /* repas : souffle sur le sable pour déterrer le flocon */
+      if (f.mange && !so && !f.vis)
+        for (const n of food)
+          if (n.wait <= 0 && !n.eat && !n.souf && K.aMoi(f, n) && n.p.distanceTo(K.bouchePt(f, new V3())) < 0.5) {
+            (so = 0.9), (sn = n), (n.souf = 1), (f.pause = 0.9), (f.cible = n);
+            break;
+          }
+      nage(K, f, dt, 1.4, 0.7);
+      U.uA.value *= 0.25;
+      let oy = 0.03 * Math.sin(t * 3), sq = 0, yw = 0, hel = 1;
+      if (tou > 0) (tou = Math.max(0, tou - dt)), (f.busy = tou), (yw = TAU * ease(1 - tou / 5)), (hel = 2.5);
+      if (reb > 0) {
+        reb = Math.max(0, reb - dt);
+        const q = 1 - reb / 1.5, h = Math.abs(Math.sin(q * Math.PI * 3));
+        oy += 0.16 * h * (1 - q * 0.5);
+        sq = (1 - h) * 0.12 * (1 - q);
+      }
+      if (so > 0 && sn) {
+        so = Math.max(0, so - dt);
+        const q = 1 - so / 0.9, mo = K.bouchePt(f, new V3());
+        if (Math.random() < dt * 30) vol.add(PT, mo, sn.p.clone().sub(mo).normalize().multiplyScalar(1.6), 0.03, 0.3);
+        if (q > 0.4 && !sn.puf) (sn.puf = 1), K.poussiere(sn.p.clone(), 6);
+        sq = 0.06 * Math.sin(q * Math.PI);
+      }
+      if (f.vis) {
+        if (f.vis.ph === "toc") sq = 0.12 * bonk;
+        if (f.vis.ph === "dep") {
+          if (dy0 === null) dy0 = f.yaw + Math.PI;
+          yw = dy0 - f.yaw;
+        }
+      } else (dy0 = null), (U.uC.value = 0);
+      ld = Math.max(0, ld - dt * 2.5);
+      U.uL.value = f.vis && f.vis.ph === "lire" ? 0.5 + 0.5 * ld : 0;
+      pecs.forEach((p, i) => (p.rotation.x = t * 22 * hel * (i ? -1 : 1)));
+      vol.upd(dt);
+      f.g.position.copy(f.pos);
+      f.g.position.y += oy;
+      f.g.rotation.set(f.bank * 0.4, f.yaw + yw, f.pitch * 0.4);
+      m.body.scale.set(1 - sq, 1 + sq * 0.5, 1 + sq * 0.5);
+      K.blinkUpd(f, dt, 1.15);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.58, 0.62), 1.2, 1.1);
+    return f;
+  };
+
+  /* =====================================================================================
+     RASCASSE VOLANTE — rayures rouge brun et crème, grandes pectorales en éventails plumeux rayés,
+     longues épines dorsales séparées, tentacules au-dessus des yeux, queue ronde tachetée. Lente, majestueuse.
+     Repos : déploie ses éventails et ondule comme une danseuse. Toucher : hérisse ses épines, éventails
+     grand ouverts. Repas : rabat le flocon avec ses éventails puis l'avale d'un coup. Visite : arrive
+     éventails ouverts en rideau, toc d'une épine ; ses rayures ondulent par mot ; replie et s'éloigne.
+     ===================================================================================== */
+  const rascP = memo((K) => {
+    const P = poisson(K), { T } = K;
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.55)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+float s=vP.x*16.0+vP.y*4.0*sin(vP.x*3.0)+uW;float b=0.5+0.5*sin(s*3.1416);
+vec3 c=mix(vec3(0.98,0.9,0.82),vec3(0.62,0.16,0.1),smoothstep(0.35,0.65,b));
+c=mix(c,vec3(0.3,0.08,0.06),(1.0-smoothstep(0.02,0.06,abs(fract(s*0.5)-0.5)))*0.5);
+c=mix(c,vec3(1.0,0.94,0.88),(1.0-smoothstep(0.12,0.32,ht))*0.5);
+c+=0.12*(1.0-irs)*vec3(1.0,0.8,0.7);
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const G = [-0.5, 0.48, 0.0, 0.24, 1.6, 1.5];
+    const bodyG = P.bodyGeo(...G, 0.55, 64, 28), prof = P.profil(...G);
+    const pal = ["rgba(255,225,205,.75)", "rgba(200,90,70,.5)", "rgba(150,40,30,.7)"];
+    const ronde = (g) => {
+      g.moveTo(256, 96);
+      g.bezierCurveTo(140, 30, 20, 40, 10, 128);
+      g.bezierCurveTo(20, 216, 140, 226, 256, 160);
+    };
+    const FINS = [
+      ...nageoires(K, P, { pal, prof, dors: [0.24, 0.12, -0.3, 0], anal: [0.18, 0.12, -0.28, 0] }),
+      FP(K, finX(K, ronde, { cs: [[0, "rgba(255,235,220,.55)"], [1, "rgba(255,220,200,.3)"]], ray: "rgba(140,40,30,.7)", rw: 3, ax: 300, ay: 128, a0: 2.6, a1: 3.7, dots: 40, dc: "rgba(150,40,30,.7)", dr: 5 }), 0.32, 0.3, -0.62, 0, [-0.48, 0]),
+    ];
+    const fan = (g) => {
+      g.moveTo(0, 128);
+      g.lineTo(256, 0);
+      g.bezierCurveTo(270, 90, 270, 170, 256, 256);
+      g.closePath();
+    };
+    const fanT = finX(K, fan, {
+      cs: [[0, "rgba(255,240,230,.88)"], [1, "rgba(255,225,210,.5)"]],
+      ray: "rgba(120,30,25,.9)",
+      rw: 4,
+      n: 16,
+      ax: -40,
+      ay: 128,
+      a0: -0.5,
+      a1: 0.5,
+      R: 320,
+      post: 0,
+      pre: (g) => {
+        g.strokeStyle = "rgba(170,50,40,.55)";
+        g.lineWidth = 7;
+        for (let r = 60; r < 300; r += 34) g.beginPath(), g.arc(-40, 128, r, -0.6, 0.6), g.stroke();
+      },
+    });
+    const EP_G = tube(K, [[0, 0, 0], [-0.03, 0.12, 0], [-0.07, 0.24, 0]], 0.006);
+    const epM = matS(K, 0xffffff, "rascEpine", "#include <color_fragment>\nfloat b=step(0.5,fract(vS.y*28.0));vec3 c=mix(vec3(0.98,0.92,0.86),vec3(0.62,0.16,0.1),b);diffuseColor.rgb=pow(c,vec3(2.2));");
+    const TENT_G = tube(K, [[0, 0, 0], [0.01, 0.04, 0], [0.03, 0.07, 0]], 0.006);
+    return { P, BODY, bodyG, FINS, fanT, EP_G, epM, TENT_G };
+  });
+  E.rascasse = (K) => {
+    const { T, V3, rnd, bump, food } = K, R = rascP(K), U = { ...UU(K), uW: { value: 0 } }, m = monter(K, R, U, "1.0,0.85,0.8");
+    const g = m.g, eyes = [K.eye(1, 0.36, 0.07, 0.1), K.eye(-1, 0.36, 0.07, 0.1)];
+    cercler(K, eyes, 0xc84a3a);
+    eyes.forEach((e) => g.add(e.g));
+    bouche(K, g, 0xb05a50, 0.47, -0.04);
+    [1, -1].forEach((sd) => {
+      const tt = new T.Mesh(R.TENT_G, R.epM);
+      tt.position.set(0.37, 0.12, sd * 0.06);
+      g.add(tt);
+    });
+    const fans = [1, -1].map((sd) => {
+      const p = pivot(K, g, 0.18, -0.06, sd * 0.11);
+      p.add(voile(K, R.fanT, 0.48, 0.42, -0.24));
+      return { p, sd };
+    });
+    const eps = [];
+    for (let i = 0; i < 11; i++) {
+      const x = 0.24 - i * 0.042, p = pivot(K, g, x, 0.17 + 0.05 * Math.sin((i / 10) * Math.PI) - i * 0.002, 0);
+      p.add(new T.Mesh(R.EP_G, R.epM));
+      p.scale.setScalar(1 + 0.4 * Math.sin((i / 10) * Math.PI));
+      eps.push(p);
+    }
+    const f = { g, U, eyes, spd: rnd(0.15, 0.18), emo: [0.2, 0.6], bouche: 0.36, avant: 0.5, bec: [0.48, -0.04, 0], ancH: 0.78 };
+    K.hitOn(m.body, f);
+    let t = 0, dan = 0, her = 0, rab = 0, rn = null, r0 = new V3(), ouv = 0.35;
+    f.tap = () => ((her = 2.2), (f.pause = f.busy = 2.2), K.emote(f, "bang"));
+    f.vToc = (q, v) => {
+      v.dz = 0.1 * bump(q, 0.2, 0.7);
+      if (!v.o1 && q > 0.45) (v.o1 = 1), K.onde(f, [0.3, 0.38, 0], 0.55);
+    };
+    f.vLire = () => (U.uW.value += 0.6);
+    f.update = (dt) => {
+      t += dt;
+      if (K.sigPret(f, dt, 14, 24)) (dan = 5), (f.pause = f.busy = 5);
+      /* repas : rabat le flocon avec ses éventails */
+      if (f.mange && !rab && !f.vis)
+        for (const n of food)
+          if (n.wait <= 0 && !n.eat && K.aMoi(f, n) && n.p.distanceTo(K.bouchePt(f, new V3())) < 0.65) {
+            (rab = 1.2), (rn = n), (f.pause = 1.2), (f.cible = n), r0.copy(n.p);
+            break;
+          }
+      nage(K, f, dt, 1.2, 0.6);
+      U.uA.value *= 0.5;
+      let o = 0.35 + 0.08 * Math.sin(t * 1.2), sw = 0.08 * Math.sin(t * 1.4), er = 0, bk = 0, pa = 0;
+      if (dan > 0) (dan = Math.max(0, dan - dt)), (f.busy = dan), (o = 0.95), (sw = 0.3 * Math.sin(t * 2)), (bk = 0.15 * Math.sin(t * 1.3));
+      if (her > 0) (her = Math.max(0, her - dt)), (o = 1), (er = bump(1 - her / 2.2, 0, 1)), (pa = -0.25 * er);
+      if (rab > 0 && rn) {
+        rab = Math.max(0, rab - dt);
+        const q = 1 - rab / 1.2;
+        o = q < 0.5 ? 1 : 1 - (q - 0.5) * 1.6;
+        sw = q < 0.5 ? -0.4 * ease(q / 0.5) : 0.6 * ease((q - 0.5) / 0.5);
+        if (!rn.eat) rn.p.lerpVectors(r0, K.bouchePt(f, new V3()), q < 0.5 ? 0.3 * ease(q / 0.5) : 0.3 + 0.7 * ease((q - 0.5) / 0.5));
+      }
+      if (f.vis) {
+        const ph = f.vis.ph;
+        o = ph === "dep" ? 0.1 : 1;
+        if (ph === "toc") (er = 0.5), (pa = -0.15);
+      }
+      ouv += (o - ouv) * Math.min(1, dt * 3);
+      fans.forEach(({ p, sd }) => {
+        p.rotation.y = sd * (0.12 + 0.4 * ouv) + sw * 0.3;
+        p.rotation.z = 0.3 + 0.55 * ouv + 0.1 * Math.sin(t * 1.6 + sd) - sw * 0.3;
+        p.rotation.x = sd * 0.15;
+      });
+      eps.forEach((p, i) => (p.rotation.z = -0.15 + 0.5 * er + 0.04 * Math.sin(t * 1.5 + i * 0.5)));
+      f.g.position.copy(f.pos);
+      f.g.rotation.set(f.bank * 0.5 + bk, f.yaw, f.pitch * 0.6 + pa);
+      K.blinkUpd(f, dt, 0.9);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.74, 0.78), 2, 1);
+    return f;
+  };
+
+  /* =====================================================================================
+     CHIRURGIEN BLEU — bleu roi, palette noire (bande de l'œil à la queue qui entoure une tache bleue),
+     queue jaune bordée de noir, pectorales à bout jaune. Nage vive, en zigzag.
+     Repos : se couche sur le flanc et fait le mort. Toucher : zigzag éclair puis tourbillon. Repas : picore
+     en petits coups très rapides. Visite : arrive en zigzag, toc toc toc rapide ; queue qui frétille par
+     mot ; repart en flèche.
+     ===================================================================================== */
+  const chirP = memo((K) => {
+    const P = poisson(K);
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.45)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(0.3,0.56,1.0),vec3(0.12,0.3,0.92),smoothstep(0.25,0.8,ht));
+float e1=length(vec2((vP.x+0.05)/0.42,(vP.y-0.045)/0.17)),e2=length(vec2((vP.x+0.1)/0.24,(vP.y-0.06)/0.075));
+float nr=smoothstep(1.02,0.96,e1)*smoothstep(0.94,1.0,e2);
+float eye=(1.0-smoothstep(0.012,0.03,abs(vP.y-0.06-0.1*(vP.x-0.3))))*smoothstep(0.18,0.22,vP.x)*(1.0-smoothstep(0.36,0.4,vP.x));
+float tl=smoothstep(-0.36,-0.42,vP.x)*(1.0-smoothstep(0.05,0.11,abs(vP.y-0.0)));
+c=mix(c,vec3(0.03,0.04,0.09),clamp(nr+eye+tl,0.0,1.0)*0.95);
+c=mix(c,vec3(1.0,0.86,0.2),smoothstep(-0.44,-0.47,vP.x)*(1.0-smoothstep(0.04,0.06,abs(vP.y))));
+c+=0.14*(1.0-irs)*vec3(0.6,0.8,1.0);
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const G = [-0.5, 0.5, 0.0, 0.3, 1.7, 1.6];
+    const bodyG = P.bodyGeo(...G, 0.45, 64, 28), prof = P.profil(...G);
+    const pal = ["rgba(40,90,230,.9)", "rgba(20,40,120,.6)", "rgba(10,10,30,.85)"];
+    const palQ = ["rgba(255,220,60,.95)", "rgba(240,190,30,.7)", "rgba(10,10,30,.9)"];
+    const FINS = [
+      ...nageoires(K, P, { pal, prof, dors: [0.66, 0.1, -0.06, 0], anal: [0.46, 0.09, -0.14, 0] }),
+      ...nageoires(K, P, { pal: palQ, queue: [0.3, 0.42, -0.48], pec: [0.16, 0.08, 0.24, -0.06, 0.1] }),
+    ];
+    return { P, BODY, bodyG, FINS };
+  });
+  E.chirurgien = (K) => {
+    const { T, V3, rnd, TAU, bump, B } = K, R = chirP(K), U = UU(K), m = monter(K, R, U, "0.75,0.85,1.0");
+    const g = m.g, eyes = [K.eye(1, 0.36, 0.06, 0.1), K.eye(-1, 0.36, 0.06, 0.1)];
+    eyes.forEach((e) => g.add(e.g));
+    bouche(K, g, 0x2a3a8a, 0.49, -0.03);
+    const f = { g, U, eyes, spd: rnd(0.38, 0.44), emo: [0.3, 0.75], bouche: 0.34, avant: 0.5, bec: [0.5, -0.03, 0], ancH: 0.66, vVit: 1.6 };
+    K.hitOn(m.body, f);
+    let t = 0, mort = 0, p0 = new V3(), zz = 0, pk = 0, frt = 0;
+    f.tap = () => ((zz = 1.8), (f.pause = f.busy = 1.8));
+    f.repas = () => (pk = 0.5);
+    f.vTocD = 1.4;
+    f.vToc = (q, v) => {
+      const b = [0.15, 0.4, 0.65].reduce((a, c) => a + bump(q, c - 0.1, c + 0.1), 0);
+      v.dz = 0.06 * b;
+      [0.15, 0.4, 0.65].forEach((c, i) => !v["o" + i] && q > c && ((v["o" + i] = 1), K.onde(f, [0.5, -0.03, 0], 0.45)));
+    };
+    f.vLire = () => (frt = 1);
+    f.update = (dt) => {
+      t += dt;
+      if (K.sigPret(f, dt, 16, 26)) (mort = 5), (f.pause = f.busy = 5), p0.copy(f.pos);
+      const dy = nage(K, f, dt, 3, 1.1);
+      let bk = f.bank, yw = 0.1 * Math.sin(t * 7) * Math.min(1, f.vel.length() * 3), oy = 0;
+      if (mort > 0) {
+        /* fait le mort : couché sur le flanc, il coule doucement puis repart d'un coup */
+        mort = Math.max(0, mort - dt);
+        f.busy = mort;
+        const q = 1 - mort / 5;
+        bk = (Math.PI / 2) * Math.min(1, q / 0.12, (1 - q) / 0.06);
+        f.pos.y = p0.y - 0.35 * Math.min(1, q / 0.9) * (q < 0.94 ? 1 : (1 - q) / 0.06);
+        yw = 0;
+        if (q > 0.94) f.wig = 1;
+      }
+      if (zz > 0) {
+        zz = Math.max(0, zz - dt);
+        const q = 1 - zz / 1.8;
+        yw = q < 0.55 ? 0.7 * Math.sin(q * 40) : TAU * ease((q - 0.55) / 0.45);
+        oy = q < 0.55 ? 0.08 * Math.sin(q * 20) : 0;
+      }
+      if (pk > 0) pk = Math.max(0, pk - dt);
+      frt = Math.max(0, frt - dt * 2);
+      if (f.vis && f.vis.ph === "arr") yw = 0.5 * Math.sin(t * 10);
+      U.uA.value += frt * 0.35;
+      const pj = pk > 0 ? 0.06 * Math.abs(Math.sin((1 - pk / 0.5) * Math.PI * 4)) : 0;
+      f.g.position.copy(f.pos);
+      f.g.position.x += Math.cos(f.yaw) * pj;
+      f.g.position.z -= Math.sin(f.yaw) * pj;
+      f.g.position.y += oy;
+      f.g.rotation.set(bk, f.yaw + yw, f.pitch);
+      K.blinkUpd(f, dt, 1);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.66, 0.7), 1.6, 0.9);
+    return f;
+  };
+
+  /* =====================================================================================
+     GRAMMA ROYAL — moitié avant violet magenta, moitié arrière jaune, trait noir qui traverse l'œil,
+     tache noire à l'avant de la dorsale. Nage souvent la tête en bas (le ventre tourné vers un rocher).
+     Repos : se retourne la tête en bas et flotte. Toucher : file se cacher au fond puis ressort timidement.
+     Repas : attrape le flocon à l'envers. Visite : arrive la tête en bas et se redresse pour toquer ;
+     s'incline d'un côté à l'autre par mot ; repart à l'envers.
+     ===================================================================================== */
+  const grammaP = memo((K) => {
+    const P = poisson(K);
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.5)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+float m=smoothstep(-0.06,0.02,vP.x+0.12*vP.y);
+vec3 c=mix(vec3(1.0,0.82,0.12),vec3(0.72,0.18,0.72),m);
+c=mix(c,c*1.15,(1.0-smoothstep(0.2,0.45,ht))*0.3);
+c=mix(c,vec3(0.06,0.04,0.08),(1.0-smoothstep(0.006,0.014,abs(vP.y-0.04-0.35*(vP.x-0.36))))*smoothstep(0.3,0.33,vP.x)*0.9);
+c+=0.14*(1.0-irs)*vec3(1.0,0.7,1.0);
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const G = [-0.5, 0.5, 0.02, 0.24, 1.7, 1.5];
+    const bodyG = P.bodyGeo(...G, 0.5, 64, 26), prof = P.profil(...G);
+    const palV = ["rgba(200,70,210,.88)", "rgba(140,40,160,.5)", "rgba(255,200,255,.5)"];
+    const palJ = ["rgba(255,215,60,.9)", "rgba(240,180,30,.55)", "rgba(255,245,200,.5)"];
+    const dorsV = finX(K, (g) => (g.moveTo(256, 256), g.lineTo(0, 256), g.bezierCurveTo(10, 120, 80, 60, 256, 40)), { cs: [[0, "rgba(200,70,210,.9)"], [1, "rgba(150,40,170,.6)"]], ray: "rgba(255,200,255,.4)", ax: 128, ay: 400, a0: -2.2, a1: -1.0, pre: (g) => ((g.fillStyle = "rgba(10,5,15,.95)"), g.beginPath(), g.arc(70, 170, 46, 0, 7), g.fill()) });
+    const FINS = [
+      { tex: dorsV, geo: P.finCorps(prof, -0.02, 0.24, (u) => 0.12 + 0.02 * u, 0), b: [0, 0], v: 1 },
+      ...nageoires(K, P, { pal: palJ, prof, queue: [0.3, 0.36, -0.48], dors: [0.32, 0.13, -0.18, 0], anal: [0.3, 0.12, -0.2, 0] }),
+      ...nageoires(K, P, { pal: palV, pec: [0.15, 0.08, 0.24, -0.06, 0.1] }),
+    ];
+    return { P, BODY, bodyG, FINS };
+  });
+  E.gramma = (K) => {
+    const { T, V3, rnd, bump, B } = K, R = grammaP(K), U = UU(K), m = monter(K, R, U, "1.0,0.85,1.0");
+    const g = m.g, eyes = [K.eye(1, 0.36, 0.04, 0.08), K.eye(-1, 0.36, 0.04, 0.08)];
+    cercler(K, eyes, 0xffd040);
+    eyes.forEach((e) => g.add(e.g));
+    bouche(K, g, 0xa03090, 0.49, -0.02);
+    const f = { g, U, eyes, spd: rnd(0.26, 0.3), emo: [0.25, 0.7], bouche: 0.3, avant: 0.5, bec: [0.5, -0.02, 0], ancH: 0.66 };
+    K.hitOn(m.body, f);
+    let t = 0, env = 0, flot = 0, cache = 0, c0 = new V3(), cz = new V3(), inc = 0, incS = 1, rv = 1;
+    f.tap = () => ((cache = 3.4), (f.pause = f.busy = 3.4), c0.copy(f.pos), cz.set(f.pos.x * 0.7, B.y0 - 0.1, solZ(K)));
+    f.vTour = (q) => (rv = 1 - ease(q));
+    f.vLire = () => ((incS = -incS), (inc = 0.3 * incS));
+    f.vAdieu = (q) => (rv = ease(q));
+    f.update = (dt) => {
+      t += dt;
+      if (K.sigPret(f, dt, 12, 20)) (flot = 5), (f.pause = f.busy = 5);
+      nage(K, f, dt, 2, 0.9);
+      let want = f.mange ? 1 : 0, oy = 0;
+      if (flot > 0) (flot = Math.max(0, flot - dt)), (f.busy = flot), (want = flot > 0.6 ? 1 : 0), (oy = 0.04 * Math.sin(t * 1.5));
+      if (cache > 0) {
+        /* file se cacher au fond, puis ressort timidement */
+        cache = Math.max(0, cache - dt);
+        const q = 1 - cache / 3.4;
+        if (q < 0.25) f.pos.lerpVectors(c0, cz, ease(q / 0.25));
+        else if (q > 0.6) f.pos.lerpVectors(cz, c0, ease((q - 0.6) / 0.4));
+        if (q > 0.45 && q < 0.6) f.pos.x = cz.x + 0.06 * Math.sin((q - 0.45) * 40);
+      }
+      if (f.vis) want = rv;
+      env += (want - env) * Math.min(1, dt * (f.vis ? 20 : 3));
+      inc *= Math.exp(-dt * 1.5);
+      f.g.position.copy(f.pos);
+      f.g.position.y += oy;
+      f.g.rotation.set(f.bank + Math.PI * env + inc, f.yaw, f.pitch * (1 - 2 * env));
+      K.blinkUpd(f, dt, 0.95);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.5, 0.54), 1.2, 0.7);
     return f;
   };
 }
