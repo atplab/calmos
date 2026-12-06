@@ -1195,6 +1195,8 @@ const AQ3 = (() => {
     let place = K.NN - K.food.length, i = 0;
     const por = Math.max(1, Math.min(3, Math.floor(place / Math.max(1, L.reduce((a, f) => a + (f.portion || 3) / 3, 0)))));
     L.forEach((f) => {
+      /* animal qui ne mange pas de flocons (le poisson kombucha boit le sien) */
+      if (f.boisson) return void (f.faim = 0);
       const k = Math.min(place, Math.round(((f.portion || 3) * por) / 3));
       f.faim = Math.max(1, k);
       for (let j = 0; j < k; j++, place--)
@@ -1209,6 +1211,7 @@ const AQ3 = (() => {
         });
     });
     L.forEach((f) => {
+      if (f.boisson) return void f.boisson();
       f.mange = 1;
       f.mode = null;
       f.rest = !1;

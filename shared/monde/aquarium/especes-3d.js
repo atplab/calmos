@@ -28,10 +28,14 @@
     { id: "lamantin", n: "Lamantin", p: 900, sh: "zv_tortue", b: "#7a7268", f: "#b8b0a4", sz: 1.3, mar: 1 },
     { id: "requinb", n: "Bébé requin-baleine", p: 1100, sh: "zv_manta", b: "#3a5a78", f: "#e8f0f8", sz: 1.3, mar: 1 },
     { id: "seiche", n: "Seiche", p: 820, sh: "zv_meduse", b: "#8a5a50", f: "#e8d8c8", sz: 1.1, mar: 1 },
-    { id: "crabe", n: "Crabe", p: 210, sh: "zv_clown", b: "#e05a2a", f: "#fbe8d8", sz: 0.9 },
-    { id: "crevette", n: "Crevette nettoyeuse", p: 250, sh: "zv_hippo", b: "#ffc890", f: "#d8302a", sz: 0.8 },
-    { id: "bernard", n: "Bernard-l'ermite", p: 280, sh: "zv_globe", b: "#f2e6d0", f: "#d83a24", sz: 0.9 },
-    { id: "homard", n: "Homard bleu", p: 520, sh: "zv_lune", b: "#2a5aa8", f: "#e8603a", sz: 1.1 },
+    { id: "crabe", n: "Crabe", p: 210, sh: "zv_clown", b: "#e05a2a", f: "#fbe8d8", sz: 0.9 , pack: "crustaces" },
+    { id: "crevette", n: "Crevette nettoyeuse", p: 250, sh: "zv_hippo", b: "#ffc890", f: "#d8302a", sz: 0.8 , pack: "crustaces" },
+    { id: "bernard", n: "Bernard-l'ermite", p: 280, sh: "zv_globe", b: "#f2e6d0", f: "#d83a24", sz: 0.9 , pack: "crustaces" },
+    { id: "homard", n: "Homard bleu", p: 520, sh: "zv_lune", b: "#2a5aa8", f: "#e8603a", sz: 1.1 , pack: "crustaces" },
+    { id: "flowerhorn", n: "Flowerhorn", p: 640, sh: "zv_discus", b: "#e8485a", f: "#ffe0e0", sz: 1.1 },
+    { id: "channa", n: "Channa aristonei", p: 700, sh: "zv_danio", b: "#2a6ab0", f: "#ff8a30", sz: 1.1 },
+    { id: "mainrouge", n: "Poisson à main rouge", p: 360, sh: "zv_globe", b: "#e8505c", f: "#ffd0d0", sz: 0.8 },
+    { id: "kombucha", n: "Poisson kombucha", p: 580, sh: "zv_rouge", b: "#e0962e", f: "#ffe0a0", sz: 0.9 },
   ].map((e) => ({ ...e, nv: 1 }));
   AQ3.nv = () => typeof UNL === "function" && UNL() && NV.forEach((e) => FISH.some((x) => x.id === e.id) || FISH.push(e));
   try {
@@ -8381,6 +8385,459 @@ c+=vec3(0.5,0.3,0.5)*uR*0.25*sin(uT*3.0+vS.x*10.0);`;
       K.shadowUpd(f);
     };
     K.place(f, rnd(0.95, 1.0), 1.8, 0.8);
+    return f;
+  };
+  /* ---------- lot 13 : flowerhorn, channa aristonei, poisson à main rouge, poisson kombucha ---------- */
+  const AMBRE_T = memo((K) =>
+    K.tex(32, 32, (g) => {
+      const r = g.createRadialGradient(12, 11, 1, 16, 16, 15);
+      r.addColorStop(0, "rgba(255,240,190,1)");
+      r.addColorStop(0.35, "rgba(240,160,60,.95)");
+      r.addColorStop(1, "rgba(200,110,30,0)");
+      g.fillStyle = r;
+      g.fillRect(0, 0, 32, 32);
+    }),
+  );
+  const ronde = (g) => {
+    g.moveTo(256, 96);
+    g.bezierCurveTo(140, 20, 10, 30, 6, 128);
+    g.bezierCurveTo(10, 226, 140, 236, 256, 160);
+  };
+
+  /* =====================================================================================
+     FLOWERHORN — grosse bosse sur le front (le « kok »), corps rouge rosé semé de perles nacrées,
+     taches noires en ligne sur le flanc, yeux rouges, lèvres épaisses, nageoires perlées.
+     Repos : gonfle sa bosse qui se met à briller. Toucher : se pavane, nageoires dressées. Repas : gobe d'un
+     coup de tête. Visite : pose sa bosse contre la vitre, elle brille ; ses perles scintillent par mot ;
+     repart en se pavanant.
+     ===================================================================================== */
+  const flowP = memo((K) => {
+    const P = poisson(K);
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.5)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(1.0,0.72,0.62),vec3(0.92,0.32,0.36),smoothstep(0.3,0.8,ht));
+c=mix(c,vec3(0.95,0.2,0.28),smoothstep(0.15,0.3,vP.x));
+float bl=0.0;for(int i=0;i<6;i++){float xb=0.16-0.1*float(i);bl=max(bl,1.0-smoothstep(0.03,0.05,length(vec2((vP.x-xb)*1.2,(vP.y-0.01*sin(float(i)*2.0))*1.6))));}
+c=mix(c,vec3(0.12,0.05,0.08),bl*0.85*step(vP.x,0.2));
+vec2 q=vec2(vP.x*30.0,kAng*9.0);float pe=(1.0-smoothstep(0.12,0.22,length(fract(q)-0.5)))*step(0.45,h3(vec3(floor(q),2.0)))*step(vP.x,0.22);
+c=mix(c,vec3(0.85,1.0,1.0)*(1.0+uL),pe*0.7);
+c+=0.15*(1.0-irs)*vec3(1.0,0.7,0.8)+uL*0.25*vec3(1.0,0.5,0.6)*smoothstep(0.2,0.3,vP.x);
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const G = [-0.5, 0.5, 0.0, 0.3, 1.6, 1.5];
+    const bodyG = P.bodyGeo(...G, 0.5, 64, 30), prof = P.profil(...G);
+    const pal = ["rgba(240,90,100,.88)", "rgba(180,40,60,.55)", "rgba(220,255,255,.7)"];
+    const FINS = [
+      ...nageoires(K, P, { pal, prof, dors: [0.6, 0.14, -0.08, 0], dorsH: (u) => 0.12 + 0.08 * u, anal: [0.36, 0.13, -0.2, 0], pec: [0.15, 0.09, 0.24, -0.06, 0.12] }),
+      FP(K, finX(K, ronde, { cs: [[0, "rgba(240,90,100,.9)"], [1, "rgba(180,40,60,.6)"]], ray: "rgba(255,200,200,.4)", ax: 300, ay: 128, a0: 2.6, a1: 3.7, dots: 60, dc: "rgba(220,255,255,.8)", dr: 4 }), 0.34, 0.38, -0.65, 0, [-0.5, 0]),
+    ];
+    return { P, BODY, bodyG, FINS, KOK_G: sph(K, 0.17, 0.15, 0.12, 0.3, 0.2, 0, 28, 18) };
+  });
+  E.flowerhorn = (K) => {
+    const { T, V3, rnd, bump } = K, R = flowP(K), U = { ...UU(K), uE: { value: 0 } }, m = monter(K, R, U, "1.0,0.8,0.85");
+    const g = m.g, kok = new T.Mesh(R.KOK_G, m.bm);
+    g.add(kok);
+    const eyes = [K.eye(1, 0.38, 0.06, 0.11), K.eye(-1, 0.38, 0.06, 0.11)];
+    cercler(K, eyes, 0xd82020);
+    eyes.forEach((e) => g.add(e.g));
+    const mouth = bouche(K, g, 0xff9a9a, 0.5, -0.06);
+    const f = { g, U, eyes, spd: rnd(0.28, 0.32), emo: [0.3, 0.75], bouche: 0.34, avant: 0.5, bec: [0.5, -0.05, 0], ancH: 0.72 };
+    K.hitOn(m.body, f);
+    K.hitOn(kok, f);
+    let t = 0, gon = 0, pav = 0, snp = 0, bk = 0, per = 0;
+    f.tap = () => ((pav = 2.2), (f.pause = f.busy = 2.2), K.emote(f, "star"));
+    f.repas = () => (snp = 0.3);
+    f.vToc = (q, v) => {
+      bk = bump(q, 0.15, 0.85);
+      v.dz = 0.1 * bk;
+      if (!v.o1 && q > 0.45) (v.o1 = 1), K.onde(f, [0.42, 0.32, 0], 0.7, "rgba(255,170,190,.9)");
+    };
+    f.vLire = () => (per = 1);
+    f.update = (dt) => {
+      t += dt;
+      if (K.sigPret(f, dt, 12, 20)) (gon = 4), (f.pause = f.busy = 4);
+      nage(K, f, dt, 1.8, 0.9);
+      let ks = 1, L = 0, bank = 0, lo = 0;
+      if (gon > 0) (gon = Math.max(0, gon - dt)), (f.busy = gon), (ks = 1 + 0.18 * bump(1 - gon / 4, 0, 1) * (0.8 + 0.2 * Math.sin(t * 8))), (L = 0.8 * bump(1 - gon / 4, 0, 1));
+      if (pav > 0) (pav = Math.max(0, pav - dt)), (bank = 0.35 * Math.sin((1 - pav / 2.2) * Math.PI * 2)), U.uE && (U.uE.value = 0.15 * bump(1 - pav / 2.2, 0, 1)), (L = 0.4);
+      else U.uE.value *= 0.9;
+      if (snp > 0) (snp = Math.max(0, snp - dt)), (lo = 0.09 * Math.sin((1 - snp / 0.3) * Math.PI));
+      if (f.vis) {
+        if (f.vis.ph === "toc") (L = bk), (ks = 1 + 0.1 * bk);
+        if (f.vis.ph === "lire") (per = Math.max(0, per - dt * 2.5)), (L = 0.3 + 0.7 * per);
+        if (f.vis.ph === "dep") bank = 0.25 * Math.sin(t * 4);
+      }
+      U.uL.value += (L - U.uL.value) * Math.min(1, dt * 8);
+      kok.scale.setScalar(ks);
+      kok.position.set(-0.3 * (ks - 1), -0.2 * (ks - 1), 0);
+      mouth.scale.y = 0.012 + (snp > 0 ? 0.02 : 0);
+      f.g.position.copy(f.pos);
+      f.g.position.x += Math.cos(f.yaw) * lo;
+      f.g.position.z -= Math.sin(f.yaw) * lo;
+      f.g.rotation.set(f.bank + bank, f.yaw, f.pitch);
+      K.blinkUpd(f, dt, 1);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.82, 0.86), 1.8, 0.9);
+    return f;
+  };
+
+  /* =====================================================================================
+     CHANNA ARISTONEI (tête de serpent arc-en-ciel) — corps long et rond comme un serpent, bleu vert irisé
+     ponctué d'orange, longues dorsale et anale bleues bordées d'orange, caudale ronde, tête de serpent.
+     Repos : immobile, nageoires frémissantes, ses couleurs s'intensifient. Toucher : dresse toutes ses
+     nageoires dans un éclat arc-en-ciel. Repas : embuscade, attend sans bouger puis bondit sur le flocon.
+     Visite : serpente jusqu'à la vitre, toc du museau ; reflets arc-en-ciel par mot ; repart en ondulant.
+     ===================================================================================== */
+  const channaP = memo((K) => {
+    const P = poisson(K);
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.75)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(0.62,0.85,0.9),vec3(0.1,0.38,0.52),smoothstep(0.3,0.75,ht));
+c=mix(c,vec3(0.06,0.18,0.3),smoothstep(0.82,0.96,ht));
+vec3 ir=0.5+0.5*cos(6.2832*(vec3(0.0,0.33,0.67)+irs*1.5+vP.x*2.0+uT*0.05));c=mix(c,ir*0.8,(0.18+0.5*uL)*(1.0-irs));
+vec2 q=vec2(vP.x*22.0,kAng*6.0);float sp=(1.0-smoothstep(0.1,0.2,length(fract(q)-0.5)))*step(0.5,h3(vec3(floor(q),3.0)))*smoothstep(0.35,0.5,ht);
+c=mix(c,vec3(1.0,0.5,0.15),sp*0.85);
+c*=1.0-0.12*smoothstep(0.75,1.0,sin(vP.x*40.0))*smoothstep(0.4,0.6,ht);
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const G = [-0.7, 0.5, -0.05, 0.17, 1.6, 1.4];
+    const bodyG = P.bodyGeo(...G, 0.75, 80, 26), prof = P.profil(...G);
+    const pal = ["rgba(40,110,200,.88)", "rgba(20,60,140,.55)", "rgba(255,140,40,.9)"];
+    const FINS = [
+      ...nageoires(K, P, { pal, prof, dors: [0.92, 0.1, -0.2, 0], dorsH: (u) => 0.08 + 0.03 * u, anal: [0.64, 0.09, -0.34, 0], pec: [0.13, 0.08, 0.26, -0.06, 0.1] }),
+      FP(K, finX(K, ronde, { cs: [[0, "rgba(40,110,200,.9)"], [1, "rgba(20,60,140,.7)"]], ray: "rgba(255,160,80,.5)", ax: 300, ay: 128, a0: 2.6, a1: 3.7, edge: "rgba(255,140,40,.9)", ew: 12 }), 0.28, 0.3, -0.84, 0, [-0.68, 0]),
+    ];
+    return { P, BODY, bodyG, FINS };
+  });
+  E.channa = (K) => {
+    const { T, V3, rnd, bump, food } = K, R = channaP(K), U = { ...UU(K), uE: { value: 0 } }, m = monter(K, R, U, "0.7,0.9,1.0");
+    const g = m.g, eyes = [K.eye(1, 0.38, 0.05, 0.08), K.eye(-1, 0.38, 0.05, 0.08)];
+    cercler(K, eyes, 0xff8a30);
+    eyes.forEach((e) => g.add(e.g));
+    bouche(K, g, 0x3a6a8a, 0.5, -0.03);
+    const f = { g, U, eyes, spd: rnd(0.24, 0.28), emo: [0.25, 0.7], bouche: 0.34, avant: 0.5, bec: [0.5, -0.03, 0], ancH: 0.62 };
+    K.hitOn(m.body, f);
+    let t = 0, cal = 0, ecl = 0, emb = 0, en = null, p0 = new V3(), mot = 0;
+    f.tap = () => ((ecl = 1.8), (f.pause = f.busy = 1.8), K.emote(f, "star"));
+    f.vToc = (q, v) => {
+      v.dz = 0.1 * bump(q, 0.2, 0.7);
+      if (!v.o1 && q > 0.45) (v.o1 = 1), K.onde(f, [0.5, -0.03, 0], 0.6);
+    };
+    f.vLire = () => (mot = 1);
+    f.update = (dt) => {
+      t += dt;
+      if (K.sigPret(f, dt, 12, 20)) (cal = 4.5), (f.pause = f.busy = 4.5);
+      /* repas : embuscade, puis bond */
+      if (f.mange && !emb && !f.vis)
+        for (const n of food)
+          if (n.wait <= 0 && !n.eat && K.aMoi(f, n) && n.p.distanceTo(f.pos) < 1.1 && n.p.distanceTo(f.pos) > 0.35) {
+            (emb = 1.1), (en = n), (f.pause = 1.1), (f.cible = n), p0.copy(f.pos), f.vel.set(0, 0, 0);
+            break;
+          }
+      const dy = nage(K, f, dt, 2, 1);
+      let L = 0;
+      U.uA.value *= 1.3;
+      if (cal > 0) (cal = Math.max(0, cal - dt)), (f.busy = cal), (L = bump(1 - cal / 4.5, 0, 1)), (U.uA.value = 0.03);
+      if (ecl > 0) (ecl = Math.max(0, ecl - dt)), (L = 1.4 * bump(1 - ecl / 1.8, 0, 1)), U.uE && (U.uE.value = 0.18 * bump(1 - ecl / 1.8, 0, 1));
+      if (emb > 0 && en) {
+        emb = Math.max(0, emb - dt);
+        const q = 1 - emb / 1.1, mo = K.bouchePt(f, new V3()).sub(f.pos);
+        const d = en.p.clone().sub(f.pos);
+        f.yaw += Math.atan2(Math.sin(Math.atan2(-d.z, d.x) - f.yaw), Math.cos(Math.atan2(-d.z, d.x) - f.yaw)) * Math.min(1, dt * 6);
+        if (q < 0.75) (U.uA.value = 0.18), f.pos.copy(p0);
+        else f.pos.lerpVectors(p0, en.p.clone().sub(mo), ease((q - 0.75) / 0.25));
+      }
+      if (f.vis) {
+        if (f.vis.ph === "arr" || f.vis.ph === "dep") U.uA.value = 0.22;
+        mot = Math.max(0, mot - dt * 2);
+        L = Math.max(L, mot);
+      }
+      U.uL.value += (L - U.uL.value) * Math.min(1, dt * 6);
+      f.g.position.copy(f.pos);
+      f.g.rotation.set(f.bank, f.yaw, f.pitch);
+      K.blinkUpd(f, dt, 0.9);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.85, 0.9), 2, 0.8);
+    return f;
+  };
+
+  /* =====================================================================================
+     POISSON À MAIN ROUGE — petit poisson rose rouge à peau granuleuse, crête dorsale, leurre sur le front,
+     nageoires pectorales en petites mains pour marcher sur le sable, bouche boudeuse.
+     Repos : fait une petite promenade sur ses mains puis s'assoit. Toucher : lève une main et te salue.
+     Repas : marche jusqu'au flocon et le gobe. Visite : fait coucou, toc du leurre ; agite la main par
+     mot ; repart en marchant.
+     ===================================================================================== */
+  const mainP = memo((K) => {
+    const P = poisson(K), { T } = K;
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.85)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(1.0,0.72,0.72),vec3(0.9,0.3,0.34),smoothstep(0.25,0.75,ht));
+float wa=smoothstep(0.55,0.8,vn(vP*70.0));c=mix(c,c*1.18+vec3(0.06),wa*0.5);c*=1.0-0.12*smoothstep(0.6,0.85,vn(vP*25.0+4.0));
+c+=0.12*(1.0-irs)*vec3(1.0,0.7,0.7);
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const G = [-0.42, 0.4, 0.06, 0.24, 1.7, 1.4];
+    const bodyG = deform(P.bodyGeo(...G, 0.85, 56, 26), (x, y, z) => [x, y < 0 ? y * 0.7 : y, z]);
+    const prof = P.profil(...G);
+    const pal = ["rgba(255,120,130,.88)", "rgba(210,60,80,.55)", "rgba(255,210,210,.6)"];
+    const crete = (g) => {
+      g.moveTo(256, 256);
+      g.lineTo(0, 256);
+      for (let x = 0; x <= 256; x += 32) g.quadraticCurveTo(x + 16, 40 + 30 * Math.sin(x * 0.05), Math.min(256, x + 32), 110);
+    };
+    const FINS = [
+      { tex: finX(K, crete, { cs: [[0, "rgba(255,110,120,.92)"], [1, "rgba(220,60,80,.75)"]], ray: "rgba(255,220,220,.4)", ax: 128, ay: 400, a0: -2.2, a1: -1.0 }), geo: P.finCorps(prof, -0.34, 0.16, (u) => 0.1 + 0.04 * Math.sin(u * 7), 0), b: [0, 0], v: 1 },
+      FP(K, finX(K, ronde, { cs: [[0, "rgba(255,120,130,.9)"], [1, "rgba(210,60,80,.6)"]], ray: "rgba(255,220,220,.4)", ax: 300, ay: 128, a0: 2.6, a1: 3.7 }), 0.2, 0.22, -0.5, 0, [-0.4, 0]),
+    ];
+    const main = (g) => {
+      g.moveTo(0, 128);
+      g.bezierCurveTo(60, 20, 200, 0, 250, 60);
+      g.bezierCurveTo(256, 128, 256, 160, 240, 200);
+      g.bezierCurveTo(200, 250, 60, 236, 0, 128);
+    };
+    return {
+      P, BODY, bodyG, FINS,
+      mainT: finX(K, main, { cs: [[0, "rgba(255,130,140,.95)"], [1, "rgba(230,80,100,.85)"]], ray: "rgba(150,30,50,.6)", rw: 4, n: 7, ax: -20, ay: 128, a0: -0.6, a1: 0.6 }),
+      BRAS_G: tube(K, [[0, 0, 0], [0.02, -0.04, 0.04], [0.05, -0.08, 0.06]], 0.018),
+      LEU_G: tube(K, [[0, 0, 0], [0.03, 0.05, 0], [0.07, 0.07, 0]], 0.006),
+      BUL_G: sph(K, 0.018, 0.018, 0.018, 0, 0, 0, 10, 8),
+      cM: toonM(K, 0xe8505c),
+    };
+  });
+  E.mainrouge = (K) => {
+    const { T, V3, rnd, bump, B } = K, R = mainP(K), U = UU(K), m = monter(K, R, U, "1.0,0.8,0.8");
+    const g = m.g, eyes = [K.eye(1, 0.3, 0.08, 0.13), K.eye(-1, 0.3, 0.08, 0.13)];
+    cercler(K, eyes, 0xffd070);
+    eyes.forEach((e) => g.add(e.g));
+    const mouth = bouche(K, g, 0xc83848, 0.42, -0.03);
+    const leu = pivot(K, g, 0.3, 0.17, 0);
+    leu.add(new T.Mesh(R.LEU_G, R.cM));
+    const bul = new T.Mesh(R.BUL_G, R.cM);
+    bul.position.set(0.07, 0.07, 0);
+    leu.add(bul);
+    const mains = [1, -1].map((sd) => {
+      const p = pivot(K, g, 0.1, -0.06, sd * 0.15);
+      p.scale.setScalar(1.35);
+      const br = new T.Mesh(R.BRAS_G, R.cM);
+      br.scale.z = sd;
+      p.add(br);
+      const h = voile(K, R.mainT, 0.11, 0.08, 0.05);
+      h.position.set(0.05, -0.085, sd * 0.065);
+      h.rotation.x = -Math.PI / 2;
+      p.add(h);
+      return p;
+    });
+    const f = { g, U, eyes, spd: rnd(0.12, 0.14), emo: [0.3, 0.75], bouche: 0.3, avant: 0.42, bec: [0.43, -0.03, 0], ancH: 0.6 };
+    f.spd0 = f.spd;
+    K.hitOn(m.body, f);
+    let t = 0, prom = 0, sal = 0, gob = 0, wv = 0, assis = 0;
+    f.tap = () => ((sal = 2), (f.pause = f.busy = 2), K.emote(f, "heart"));
+    f.repas = () => (gob = 0.4);
+    f.vToc = (q, v) => {
+      v.dz = 0.08 * bump(q, 0.2, 0.6);
+      if (!v.o1 && q > 0.4) (v.o1 = 1), K.onde(f, [0.37, 0.24, 0], 0.45);
+    };
+    f.vLire = () => (wv = 1);
+    f.update = (dt) => {
+      t += dt;
+      const oy = fond(K, f, dt, 0.13 * f.sc);
+      f.spd = f.mange ? 0.26 : f.spd0;
+      if (K.sigPret(f, dt, 10, 18)) (prom = 5), (f.busy = 5);
+      nage(K, f, dt, 1.6, 0.6);
+      U.uA.value *= 0.3;
+      const v = Math.hypot(f.vel.x, f.vel.z);
+      let wk = Math.min(1, v * 8), pa = f.pitch * (1 - f.w), wh = 0;
+      if (prom > 0) {
+        prom = Math.max(0, prom - dt);
+        f.busy = prom;
+        const q = 1 - prom / 5;
+        if (q < 0.6) (f.pos.x += Math.cos(f.yaw) * 0.08 * dt), (f.pos.z -= Math.sin(f.yaw) * 0.08 * dt), (wk = 1);
+        else (assis = Math.min(1, (q - 0.6) / 0.15)), (wk = 0);
+      } else assis *= Math.exp(-dt * 3);
+      if (sal > 0) (sal = Math.max(0, sal - dt)), (wh = bump(1 - sal / 2, 0, 1));
+      if (gob > 0) gob = Math.max(0, gob - dt);
+      if (f.vis) {
+        wv = Math.max(0, wv - dt * 1.5);
+        wh = Math.max(wh, f.vis.ph === "tour" ? 0.8 : wv);
+        wk = f.vis.ph === "arr" || f.vis.ph === "dep" ? 1 : 0;
+      }
+      mains.forEach((p, i) => {
+        const a = t * 7 + i * Math.PI;
+        p.rotation.z = 0.5 * wk * Math.sin(a);
+        p.rotation.x = (i ? 1 : -1) * 0.25 * wk * Math.max(0, Math.cos(a));
+        if (i === 0 && wh > 0) (p.rotation.x = -1.6 * wh), (p.rotation.z = 0.4 * Math.sin(t * 12) * wh);
+      });
+      leu.rotation.z = 0.15 * Math.sin(t * 2);
+      mouth.scale.y = 0.014 + (gob > 0 ? 0.02 : 0);
+      f.g.position.copy(f.pos);
+      f.g.position.y += oy;
+      f.g.rotation.set(f.bank * (1 - f.w), f.yaw, pa + 0.25 * assis);
+      K.blinkUpd(f, dt, 0.85);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.74, 0.78), 1.1, 0.8);
+    f.pos.y = B.y0 - 0.2;
+    f.pos.z = solZ(K);
+    return f;
+  };
+
+  /* =====================================================================================
+     POISSON KOMBUCHA — un poisson inventé fait de kombucha : corps ambré translucide où montent des
+     bulles, voile de levure trouble au fond, éclats dorés, un bouchon doré sur la tête. Il ne mange pas
+     de flocons : il boit du kombucha.
+     Repos : pétille plus fort et lâche un petit rot de bulles. Toucher : se brasse, son bouchon s'ouvre et un
+     jet de kombucha jaillit, puis le bouchon se referme et le jet s'arrête. Repas : une petite bouteille de
+     kombucha lui verse à boire, il boit à grandes gorgées. Visite : toc du bouchon ; ça pétille à chaque mot ;
+     repart en laissant une traînée de bulles.
+     ===================================================================================== */
+  const kombuP = memo((K) => {
+    const P = poisson(K), { T } = K;
+    /* corps en bouteille couchée : fond arrondi, flancs droits, épaule, goulot ; le bouchon est au bout */
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(0.6,0.3,0.07),vec3(0.98,0.66,0.24),smoothstep(0.05,0.8,ht));
+float air=smoothstep(0.86,0.9,ht)*step(vP.x,0.2);c=mix(c,vec3(0.86,0.74,0.5),air*0.7);
+float tr=smoothstep(0.55,0.75,fbm(vec3(vP.x*8.0,vP.y*14.0-uT*0.1,vP.z*8.0)))*(1.0-smoothstep(0.15,0.35,ht));c=mix(c,vec3(0.45,0.26,0.1),tr*0.6);
+vec2 q=vec2(vP.x*11.0+vP.z*5.0,vP.y*11.0-uT*(0.6+uC*2.0));vec2 qi=floor(q);float hs=h3(vec3(qi,5.0));vec2 qc=fract(q)-0.5-vec2(hs-0.5,0.0)*0.3;float rr=0.08+0.14*h3(vec3(qi,6.0));
+float bu=step(0.6,hs)*(1.0-smoothstep(0.02,0.05,abs(length(qc)-rr)))*(1.0-air);float bh=step(0.6,hs)*(1.0-smoothstep(0.0,0.035,length(qc-vec2(-0.3,0.3)*rr)))*(1.0-air);
+c=mix(c,vec3(1.0,0.96,0.85),clamp(bu*0.8+bh,0.0,1.0));
+float lab=smoothstep(-0.3,-0.29,vP.x)*(1.0-smoothstep(0.03,0.04,vP.x))*smoothstep(0.2,0.24,ht)*(1.0-smoothstep(0.76,0.8,ht));
+vec3 lc=vec3(0.97,0.93,0.82);float lg=length(vec2((vP.x+0.13)/0.07,(vP.y)/0.07));lc=mix(lc,vec3(0.32,0.58,0.3),(1.0-smoothstep(0.85,1.0,lg))*0.85);
+lc=mix(lc,vec3(0.78,0.42,0.12),(1.0-smoothstep(0.004,0.009,abs(ht-0.3)))+(1.0-smoothstep(0.004,0.009,abs(ht-0.7))));
+lc=mix(lc,vec3(0.95,0.75,0.3),(1.0-smoothstep(0.35,0.5,lg))*0.9);
+c=mix(c,lc,lab);
+c+=0.5*pow(1.0-irs,2.0)*vec3(1.0,0.85,0.55);
+c+=vec3(1.0)*0.55*(1.0-smoothstep(0.015,0.03,abs(ht-0.74)))*(1.0-lab)*step(vP.x,0.3);
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const prof = [[0, -0.47], [0.1, -0.465], [0.17, -0.44], [0.2, -0.4], [0.2, 0.1], [0.19, 0.15], [0.15, 0.22], [0.1, 0.27], [0.075, 0.31], [0.07, 0.42], [0.08, 0.43], [0.08, 0.46], [0, 0.46]];
+    const bodyG = new T.LatheGeometry(prof.map(([r, x]) => new T.Vector2(r, x)), 40).rotateZ(-Math.PI / 2);
+    const pal = ["rgba(255,190,90,.75)", "rgba(230,140,40,.45)", "rgba(255,235,190,.55)"];
+    const FINS = nageoires(K, P, { pal, queue: [0.26, 0.32, -0.45], pec: [0.12, 0.07, 0.12, -0.08, 0.17] });
+    const capM = matS(K, 0xffffff, "kombuchaBouchon", "#include <color_fragment>\nfloat a=atan(vS.z,vS.x);vec3 c=mix(vec3(0.95,0.75,0.3),vec3(0.7,0.48,0.15),step(0.5,fract(a*3.183)));c=mix(c,vec3(1.0,0.88,0.5),smoothstep(0.012,0.018,vS.y));diffuseColor.rgb=pow(c,vec3(2.2));", null, null, "1.0,0.95,0.7", "0.6");
+    const verre = new T.MeshToonMaterial({ color: 0xd8902e, transparent: !0, opacity: 0.8, gradientMap: K.GM });
+    verre.color.convertSRGBToLinear();
+    K.addRim(verre, "1.0,0.9,0.6", "0.7");
+    const etq = toonM(K, 0xf4ecd8);
+    return {
+      P, BODY, bodyG, FINS, capM, verre, etq,
+      CAP_G: new T.CylinderGeometry(0.095, 0.095, 0.045, 28).rotateZ(-Math.PI / 2).translate(0.022, -0.09, 0),
+      BOUT_G: new T.LatheGeometry([[0, -0.2], [0.07, -0.2], [0.075, -0.18], [0.075, 0.04], [0.05, 0.1], [0.028, 0.13], [0.028, 0.17], [0, 0.17]].map(([x, y]) => new T.Vector2(x, y)), 24),
+      ETQ_G: new T.CylinderGeometry(0.077, 0.077, 0.1, 24, 1, !0).translate(0, -0.08, 0),
+      BCAP_G: new T.CylinderGeometry(0.032, 0.032, 0.02, 16).translate(0, 0.18, 0),
+    };
+  });
+  E.kombucha = (K) => {
+    const { T, V3, rnd, bump } = K, R = kombuP(K), U = { ...UU(K), uC: { value: 0 } }, m = monter(K, R, U, "1.0,0.9,0.6"), AT = AMBRE_T(K);
+    const g = m.g;
+    m.bm.transparent = !0;
+    m.bm.opacity = 0.84;
+    const eyes = [K.eye(1, 0.17, 0.07, 0.165), K.eye(-1, 0.17, 0.07, 0.165)];
+    cercler(K, eyes, 0xc87820);
+    eyes.forEach((e) => g.add(e.g));
+    const mouth = bouche(K, g, 0xa0581a, 0.3, -0.1);
+    /* bouchon sur la tête, monté sur une charnière à l'arrière */
+    const cap = pivot(K, g, 0.46, 0.09, 0);
+    cap.add(new T.Mesh(R.CAP_G, R.capM));
+    /* petite bouteille de kombucha pour le repas */
+    const bout = new T.Group();
+    bout.add(new T.Mesh(R.BOUT_G, R.verre), new T.Mesh(R.ETQ_G, R.etq), new T.Mesh(R.BCAP_G, R.capM));
+    bout.visible = !1;
+    K.SF.add(bout);
+    const vol = volants(K);
+    const f = { g, U, eyes, spd: rnd(0.24, 0.28), emo: [0.3, 0.75], bouche: 0.32, avant: 0.52, bec: [0.5, 0.0, 0], gueule: [0.31, -0.1, 0], ancH: 0.62 };
+    K.hitOn(m.body, f);
+    f.dispose = () => (vol.vider(), K.SF.remove(bout));
+    let t = 0, rot = 0, rb = 0, br = 0, jet = 0, ouv = 0, boit = 0, bo0 = new V3(), gor = 0, tocC = 0, fz = 0;
+    const capPt = () => f.g.localToWorld(new V3(0.49, 0.02, 0));
+    f.tap = () => ((br = 2.6), (f.pause = f.busy = 2.6));
+    f.boisson = () => {
+      if (f.vis) return;
+      boit = 4.2;
+      f.pause = f.busy = 4.2;
+      bo0.copy(f.pos);
+      bout.visible = !0;
+      f.wig = 1;
+      f.joy = 1;
+    };
+    f.vToc = (q, v) => {
+      tocC = bump(q, 0.15, 0.45) + bump(q, 0.5, 0.8);
+      v.dz = 0.06 * tocC;
+      if (!v.o1 && q > 0.3) (v.o1 = 1), K.onde(f, [0.5, 0.0, 0], 0.5, "rgba(255,210,120,.95)"), ding(1800);
+      if (!v.o2 && q > 0.65) (v.o2 = 1), K.onde(f, [0.5, 0.0, 0], 0.5, "rgba(255,210,120,.95)"), ding(1700);
+    };
+    f.vLire = () => ((fz = 1), bulleV(K, vol, capPt(), rnd(0.025, 0.04), new V3(rnd(-0.05, 0.05), 0.35, 0)));
+    f.update = (dt) => {
+      t += dt;
+      if (K.sigPret(f, dt, 12, 20)) (rot = 3), (f.busy = 3), (rb = 0);
+      nage(K, f, dt, 1.8, 0.9);
+      U.uA.value *= 0.25;
+      let C = 0.15, sh = 0, op = 0, pa = f.pitch, pop = 0;
+      /* toujours un peu pétillant : une bulle s'échappe du bouchon de temps en temps */
+      if (Math.random() < dt * 0.6) bulleV(K, vol, capPt(), 0.02, new V3(0, 0.25, 0));
+      if (rot > 0) {
+        rot = Math.max(0, rot - dt);
+        f.busy = rot;
+        C = 1;
+        const q = 1 - rot / 3;
+        if (q > 0.55 && !rb) {
+          rb = 1;
+          for (let i = 0; i < 7; i++) bulleV(K, vol, K.bouchePt(f, new V3()), rnd(0.03, 0.06), new V3(rnd(0.05, 0.2), rnd(0.25, 0.5), rnd(-0.1, 0.1)));
+          ding(210);
+          K.emote(f, "note");
+        }
+      }
+      if (br > 0) {
+        /* se brasse, le bouchon saute, le kombucha jaillit, puis le bouchon se referme */
+        br = Math.max(0, br - dt);
+        const q = 1 - br / 2.6;
+        sh = q < 0.35 ? 0.35 * Math.sin(q * 90) * (q / 0.35) : 0;
+        op = q < 0.35 ? 0 : q < 0.42 ? (q - 0.35) / 0.07 : q < 0.82 ? 1 : Math.max(0, 1 - (q - 0.82) / 0.08);
+        if (q > 0.35 && !f.pp) (f.pp = 1), ding(520), K.emote(f, "bang");
+        if (op > 0.6 && q < 0.82) for (let i = 0; i < 3; i++) vol.add(AT, capPt(), f.g.localToWorld(new V3(1, 0.9, 0)).sub(f.g.localToWorld(new V3())).normalize().multiplyScalar(rnd(1.2, 1.7)).add(new V3(rnd(-0.12, 0.12), 0, rnd(-0.12, 0.12))), rnd(0.035, 0.06), rnd(0.5, 0.8));
+        if (q > 0.9 && f.pp === 1) (f.pp = 2), ding(330);
+        C = 1.2;
+      } else f.pp = 0;
+      if (boit > 0) {
+        /* la bouteille lui verse à boire */
+        boit = Math.max(0, boit - dt);
+        f.busy = boit;
+        const q = 1 - boit / 4.2, mo = K.bouchePt(f, new V3());
+        const vis = Math.min(1, q / 0.12, (1 - q) / 0.1);
+        bout.scale.setScalar(Math.max(0.001, vis) * f.sc * 1.4);
+        bout.position.set(mo.x + 0.12, mo.y + 0.55 * f.sc, mo.z);
+        bout.rotation.set(0, 0, 0.3 + 1.7 * Math.min(1, Math.max(0, (q - 0.12) / 0.15)) * (q < 0.88 ? 1 : (1 - q) / 0.12));
+        const bec = bout.localToWorld(new V3(0, 0.19, 0));
+        if (q > 0.27 && q < 0.85) {
+          for (let i = 0; i < 2; i++) vol.add(AT, bec, mo.clone().sub(bec).normalize().multiplyScalar(1.6), rnd(0.03, 0.045), 0.32);
+          gor += dt;
+          if (gor > 0.45) (gor = 0), ding(380 + rnd(0, 60));
+        }
+        pa = 0.35 * Math.min(1, q / 0.2) * (q < 0.9 ? 1 : (1 - q) / 0.1);
+        mouth.scale.y = 0.02 + 0.012 * Math.abs(Math.sin(t * 9));
+        C = 0.8;
+        if (boit <= 0) (bout.visible = !1), K.emote(f, "heart"), burstCoeur();
+      } else mouth.scale.y = 0.012;
+      if (f.vis) {
+        if (f.vis.ph === "toc") pa = -0.12 * tocC;
+        fz = Math.max(0, fz - dt * 2);
+        C = 0.3 + fz;
+        if (f.vis.ph === "dep" && Math.random() < dt * 14) bulleV(K, vol, f.g.localToWorld(new V3(-0.35, 0, 0)), 0.03, new V3(0, 0.2, 0));
+      }
+      U.uC.value += (C - U.uC.value) * Math.min(1, dt * 4);
+      ouv += (op - ouv) * Math.min(1, dt * 20);
+      cap.rotation.z = 1.9 * ouv;
+      vol.upd(dt);
+      f.g.position.copy(f.pos);
+      f.g.rotation.set(f.bank + sh, f.yaw + sh * 0.5, pa);
+      K.blinkUpd(f, dt, 1);
+      K.shadowUpd(f);
+    };
+    const burstCoeur = () => K.burst(K.bouchePt(f, new V3()), 4);
+    K.place(f, rnd(0.7, 0.74), 1.6, 0.8);
     return f;
   };
 }
