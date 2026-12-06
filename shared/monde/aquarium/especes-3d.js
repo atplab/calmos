@@ -8814,7 +8814,11 @@ diffuseColor.rgb=pow(c,vec3(2.2));
         /* la bouteille lui verse à boire */
         boit = Math.max(0, boit - dt);
         f.busy = boit;
-        const q = 1 - boit / 4.2, mo = K.bouchePt(f, new V3());
+        /* il se cabre goulot en l'air, son bouchon s'ouvre vers le bas et la bouteille verse dans le goulot */
+        const q = 1 - boit / 4.2, mo = capPt();
+        op = q < 0.14 ? 0 : q < 0.22 ? (q - 0.14) / 0.08 : q < 0.86 ? 1 : Math.max(0, 1 - (q - 0.86) / 0.07);
+        if (q > 0.14 && !f.pb) (f.pb = 1), ding(520);
+        if (q > 0.92 && f.pb === 1) (f.pb = 2), ding(330);
         const vis = Math.min(1, q / 0.12, (1 - q) / 0.1);
         bout.scale.setScalar(Math.max(0.001, vis) * f.sc * 1.4);
         bout.position.set(mo.x + 0.12, mo.y + 0.55 * f.sc, mo.z);
@@ -8825,11 +8829,11 @@ diffuseColor.rgb=pow(c,vec3(2.2));
           gor += dt;
           if (gor > 0.45) (gor = 0), ding(380 + rnd(0, 60));
         }
-        pa = 0.35 * Math.min(1, q / 0.2) * (q < 0.9 ? 1 : (1 - q) / 0.1);
-        mouth.scale.y = 0.02 + 0.012 * Math.abs(Math.sin(t * 9));
+        pa = 1.15 * Math.min(1, q / 0.16) * (q < 0.9 ? 1 : (1 - q) / 0.1);
+        if (q > 0.3 && q < 0.85 && Math.random() < dt * 5) bulleV(K, vol, f.g.localToWorld(new V3(rnd(-0.2, 0.3), rnd(-0.08, 0.08), 0.12)), 0.015, new V3(0, 0.12, 0));
         C = 0.8;
-        if (boit <= 0) (bout.visible = !1), K.emote(f, "heart"), burstCoeur();
-      } else mouth.scale.y = 0.012;
+        if (boit <= 0) (bout.visible = !1), (f.pb = 0), K.emote(f, "heart"), burstCoeur();
+      }
       if (f.vis) {
         if (f.vis.ph === "toc") pa = -0.12 * tocC;
         fz = Math.max(0, fz - dt * 2);
@@ -8838,7 +8842,11 @@ diffuseColor.rgb=pow(c,vec3(2.2));
       }
       U.uC.value += (C - U.uC.value) * Math.min(1, dt * 4);
       ouv += (op - ouv) * Math.min(1, dt * 20);
-      cap.rotation.z = 1.9 * ouv;
+      /* charnière en haut quand il se brasse, en bas quand il boit (le bouchon s'ouvre vers le bas) */
+      const bas = boit > 0;
+      cap.position.y = bas ? -0.09 : 0.09;
+      cap.children[0].position.y = bas ? 0.18 : 0;
+      cap.rotation.z = (bas ? -1.9 : 1.9) * ouv;
       vol.upd(dt);
       f.g.position.copy(f.pos);
       f.g.rotation.set(f.bank + sh, f.yaw + sh * 0.5, pa);
