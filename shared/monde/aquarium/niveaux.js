@@ -13,6 +13,21 @@ const AQFG = [
   ["pol", "Pack Polaire"],
   ["ev", "Événements"],
 ];
+/* Ordre de déblocage des 50 paliers de l'aquarium (système d'XP à venir, pas encore branché) :
+   AQPAL[n - 1] = id de l'espèce débloquée au palier n. Un poisson par palier, un animal marin aux paliers 5, 10… 50.
+   Hors paliers : Pack Polaire, Pack Crustacés, poissons d'événement, récompenses de la pêche ; pieuvre gardée pour plus tard. */
+const AQPAL = [
+  "rouge", "danio", "clown", "neon", "hippo",  // 1–5
+  "platy", "archer", "cardinal", "molly", "loutre",  // 6–10
+  "betta", "cory", "globe", "hachette", "tortue",  // 11–15
+  "kombucha", "coffre", "ange", "gramma", "axolotl",  // 16–20
+  "rasbora", "lanterne", "limace", "devil", "raie",  // 21–25
+  "papillon", "gourami", "mandarin", "mainrouge", "meduse",  // 26–30
+  "chirurgien", "discus", "perroquet", "levres", "seiche",  // 31–35
+  "gardien", "volant", "rascasse", "ancistrus", "lamantin",  // 36–40
+  "lune", "pompidou", "flowerhorn", "channa", "manchot",  // 41–45
+  "scie", "hockey", "royal", "napoleon", "requinb",  // 46–50 (le lumignon se débloque par le mode histoire)
+];
 function aqSpent(e) {
   let t = 0,
     a = 0;

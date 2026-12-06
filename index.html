@@ -99807,7 +99807,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1657 · gs909${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1662 · gs914${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99816,7 +99816,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1657 · gs909 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1662 · gs914 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -103482,6 +103482,21 @@ const AQFG = [
   ["mar", "Animaux marins"],
   ["pol", "Pack Polaire"],
   ["ev", "Événements"],
+];
+/* Ordre de déblocage des 50 paliers de l'aquarium (système d'XP à venir, pas encore branché) :
+   AQPAL[n - 1] = id de l'espèce débloquée au palier n. Un poisson par palier, un animal marin aux paliers 5, 10… 50.
+   Hors paliers : Pack Polaire, Pack Crustacés, poissons d'événement, récompenses de la pêche ; pieuvre gardée pour plus tard. */
+const AQPAL = [
+  "rouge", "danio", "clown", "neon", "hippo",  // 1–5
+  "platy", "archer", "cardinal", "molly", "loutre",  // 6–10
+  "betta", "cory", "globe", "hachette", "tortue",  // 11–15
+  "kombucha", "coffre", "ange", "gramma", "axolotl",  // 16–20
+  "rasbora", "lanterne", "limace", "devil", "raie",  // 21–25
+  "papillon", "gourami", "mandarin", "mainrouge", "meduse",  // 26–30
+  "chirurgien", "discus", "perroquet", "levres", "seiche",  // 31–35
+  "gardien", "volant", "rascasse", "ancistrus", "lamantin",  // 36–40
+  "lune", "pompidou", "flowerhorn", "channa", "manchot",  // 41–45
+  "scie", "hockey", "royal", "napoleon", "requinb",  // 46–50 (le lumignon se débloque par le mode histoire)
 ];
 function aqSpent(e) {
   let t = 0,
@@ -189390,6 +189405,7 @@ const AQ3 = (() => {
     { id: "levres", n: "Poisson-chauve-souris à lèvres rouges", p: 440, sh: "zv_globe", b: "#8e7260", f: "#e82838", sz: 0.85 },
     { id: "pompidou", n: "Pompidou", p: 620, sh: "zv_rouge", b: "#d9a060", f: "#26201e", sz: 0.9 },
     { id: "scie", n: "Poisson-scie", p: 740, sh: "zv_danio", b: "#6a7e8c", f: "#f0ece0", sz: 1.2 },
+    { id: "napoleon", n: "Napoléon", p: 1150, sh: "zv_lune", b: "#2f8f86", f: "#8fd0b4", sz: 1.2 },
   ].map((e) => ({ ...e, nv: 1 }));
   AQ3.nv = () => typeof UNL === "function" && UNL() && NV.forEach((e) => FISH.some((x) => x.id === e.id) || FISH.push(e));
   try {
@@ -198826,6 +198842,120 @@ diffuseColor.rgb=pow(c,vec3(2.2));
     K.place(f, rnd(1.18, 1.22), 1.9, 0.9);
     f.pos.y = B.y0 - 0.2;
     f.pos.z = solZ(K);
+    return f;
+  };
+  /* =====================================================================================
+     NAPOLÉON (labre géant) — grand corps vert-bleu à écailles bordées plus sombres, bosse sur le front,
+     grosses lèvres épaisses, dédale de lignes bleu-vert ondulées sur la tête, deux traits sombres derrière
+     l'œil, caudale en éventail, longues dorsale et anale. Doux géant, curieux.
+     Repos : « station de nettoyage », s'arrête tête un peu levée, bouche grande ouverte, petites étincelles
+     autour des lèvres. Toucher : se tourne vers toi et fait une révérence de la bosse, deux fois.
+     Repas : croque, les lèvres s'avancent et la tête tremble à chaque bouchée. Visite : un gros bisou des
+     lèvres sur la vitre ; le dédale de sa tête s'illumine par mot ; repart en roulant doucement des épaules.
+     ===================================================================================== */
+  const napoP = memo((K) => {
+    const P = poisson(K);
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.46)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(0.55,0.78,0.62),vec3(0.16,0.52,0.5),smoothstep(0.25,0.7,ht));
+c=mix(c,vec3(0.1,0.3,0.36),smoothstep(0.8,0.97,ht));
+vec2 q=vec2(vP.x*16.0,kAng*4.5);q.x+=0.5*mod(floor(q.y),2.0);vec2 fq=fract(q)-0.5;
+float sc=smoothstep(0.36,0.52,length(vec2(fq.x,fq.y*1.15)))*(1.0-smoothstep(0.12,0.18,vP.x));
+c=mix(c,c*0.6,sc*0.75);
+float tete=smoothstep(0.1,0.2,vP.x);
+float dd=abs(sin(vP.x*34.0+2.6*sin(vP.y*20.0+vP.z*12.0)+0.8*sin(vP.y*45.0)));
+float li=(1.0-smoothstep(0.14,0.34,dd))*tete;
+c=mix(c,vec3(0.12,0.42,0.72),li*0.75);
+float tr=(1.0-smoothstep(0.006,0.014,abs(vP.y-0.05-0.6*(vP.x-0.3))))*smoothstep(0.17,0.2,vP.x)*(1.0-smoothstep(0.3,0.34,vP.x));
+tr+=(1.0-smoothstep(0.006,0.014,abs(vP.y+0.0-0.6*(vP.x-0.26))))*smoothstep(0.16,0.19,vP.x)*(1.0-smoothstep(0.28,0.32,vP.x));
+c=mix(c,vec3(0.06,0.12,0.14),min(1.0,tr)*0.85);
+c+=0.12*(1.0-irs)*vec3(0.5,1.0,0.9)+uL*0.45*vec3(0.3,1.0,0.95)*li;
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const G = [-0.6, 0.5, 0.0, 0.3, 1.6, 1.4];
+    const bodyG = P.bodyGeo(...G, 0.46, 72, 30), prof = P.profil(...G);
+    const pal = ["rgba(60,150,140,.88)", "rgba(20,80,90,.55)", "rgba(120,200,240,.7)"];
+    const FINS = [
+      ...nageoires(K, P, { pal, prof, dors: [0.8, 0.12, -0.12, 0], dorsH: (u) => 0.12 + 0.07 * u, anal: [0.42, 0.12, -0.26, 0], pec: [0.16, 0.1, 0.22, -0.08, 0.12] }),
+      FP(K, finX(K, ronde, { cs: [[0, "rgba(60,150,140,.9)"], [1, "rgba(20,80,90,.7)"]], ray: "rgba(150,220,240,.45)", ax: 300, ay: 128, a0: 2.6, a1: 3.7, edge: "rgba(90,180,230,.8)", ew: 8 }), 0.32, 0.4, -0.75, 0, [-0.6, 0]),
+    ];
+    return {
+      P, BODY, bodyG, FINS,
+      BOSSE_G: sph(K, 0.19, 0.15, 0.12, 0.24, 0.24, 0, 28, 18),
+      LEVH_G: sph(K, 0.07, 0.032, 0.075, 0.02, 0.018, 0, 20, 12),
+      LEVB_G: sph(K, 0.065, 0.03, 0.07, 0.015, -0.022, 0, 20, 12),
+      levM: toonM(K, 0x8fd0b4),
+      gueuleM: toonM(K, 0x3a1c22),
+    };
+  });
+  E.napoleon = (K) => {
+    const { T, V3, rnd, bump } = K, R = napoP(K), U = UU(K), m = monter(K, R, U, "0.85,1.0,0.95");
+    const g = m.g, bosse = new T.Mesh(R.BOSSE_G, m.bm);
+    g.add(bosse);
+    const eyes = [K.eye(1, 0.33, 0.08, 0.1), K.eye(-1, 0.33, 0.08, 0.1)];
+    cercler(K, eyes, 0x2a9a8a);
+    eyes.forEach((e) => g.add(e.g));
+    const lev = pivot(K, g, 0.47, -0.06, 0);
+    const levH = new T.Mesh(R.LEVH_G, R.levM), levB = new T.Mesh(R.LEVB_G, R.levM);
+    const gueule = new T.Mesh(sph(K, 0.04, 0.03, 0.05, 0.02, 0, 0, 14, 10), R.gueuleM);
+    lev.add(levH, levB, gueule);
+    const f = { g, U, eyes, spd: rnd(0.2, 0.23), emo: [0.3, 0.8], bouche: 0.32, avant: 0.52, bec: [0.53, -0.06, 0], ancH: 0.75 };
+    K.hitOn(m.body, f);
+    K.hitOn(bosse, f);
+    let t = 0, net = 0, rev = 0, crq = 0, bis = 0, lu = 0;
+    const NET = 4.5, REV = 2.6;
+    const ang = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    f.tap = () => ((rev = REV), (f.pause = f.busy = REV), K.emote(f, "heart"));
+    f.repas = () => (crq = 0.35);
+    f.vToc = (q, v) => {
+      bis = bump(q, 0.15, 0.8);
+      v.dz = 0.08 * bis;
+      if (!v.o1 && q > 0.45) (v.o1 = 1), ding(f), K.onde(f, [0.55, -0.06, 0], 0.55, "rgba(140,230,210,.9)");
+    };
+    f.vLire = () => (lu = 1);
+    f.update = (dt) => {
+      t += dt;
+      if (K.sigPret(f, dt, 12, 20)) (net = NET), (f.pause = f.busy = NET);
+      nage(K, f, dt, 1.4, 0.75);
+      let ouv = 0, pit = 0, dyaw = 0, roll = 0, av = 0, L = 0;
+      if (net > 0) {
+        net = Math.max(0, net - dt);
+        f.busy = net;
+        const e = bump(1 - net / NET, 0.12, 0.88);
+        ouv = e * (0.8 + 0.2 * Math.sin(t * 3));
+        pit = 0.22 * e;
+        if (e > 0.6 && Math.random() < dt * 3) K.burst(lev.localToWorld(new V3(0.07, 0, 0)), 1);
+      }
+      if (rev > 0) {
+        rev = Math.max(0, rev - dt);
+        const q = 1 - rev / REV, e = bump(q, 0.15, 0.85);
+        dyaw = ang(-Math.PI / 2 - f.yaw) * 0.65 * e;
+        pit = -0.28 * e * Math.max(0, Math.sin(q * Math.PI * 4 - 0.6));
+        L = 0.3 * e;
+      }
+      if (crq > 0) {
+        crq = Math.max(0, crq - dt);
+        const e = Math.sin((1 - crq / 0.35) * Math.PI);
+        av = 0.35 * e;
+        ouv = Math.max(ouv, 0.5 * e);
+        roll = 0.05 * e * Math.sin(t * 60);
+      }
+      if (f.vis) {
+        if (f.vis.ph === "toc") (av = 0.45 * bis), (ouv = 0.15 * bis);
+        if (f.vis.ph === "lire") (lu = Math.max(0, lu - dt * 2.2)), (L = 0.25 + 0.75 * lu);
+        if (f.vis.ph === "dep") roll = 0.12 * Math.sin(t * 2.5);
+      }
+      U.uL.value += (L - U.uL.value) * Math.min(1, dt * 8);
+      lev.scale.set(1 + av, 1, 1 + 0.25 * av);
+      levH.position.y = 0.02 * ouv;
+      levB.position.y = -0.035 * ouv;
+      gueule.scale.set(0.3 + ouv, 0.2 + 1.4 * ouv, 1);
+      f.g.position.copy(f.pos);
+      f.g.rotation.set(f.bank + roll, f.yaw + dyaw, f.pitch + pit);
+      K.blinkUpd(f, dt, 1);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.95, 1.0), 2, 1);
     return f;
   };
 }
