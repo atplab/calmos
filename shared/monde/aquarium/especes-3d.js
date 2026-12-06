@@ -7671,7 +7671,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
       K.blinkUpd(f, dt, 0.7);
       K.shadowUpd(f);
     };
-    K.place(f, rnd(1.0, 1.05), 2.4, 1.2);
+    K.place(f, rnd(1.25, 1.3), 2.8, 1.4);
     return f;
   };
 
