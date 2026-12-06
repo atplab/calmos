@@ -82,7 +82,7 @@ const FISH = [
   { id: "hippo", n: "Hippocampe", p: 350, sh: "zv_hippo", b: "#ff9f5a", f: "#ffd9a8", sc: "#d9692a", sz: 1 },
   {
     id: "discus",
-    n: "Discus turquoise",
+    n: "Discus pigeon blood",
     p: 400,
     sh: "zv_discus",
     b: "#2fd1c5",

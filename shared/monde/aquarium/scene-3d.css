@@ -160,3 +160,13 @@ body.calm .tank .aqb.a3q span {
   0%, 100% { box-shadow: -40px 0 26px -18px rgba(80, 170, 255, 0); }
   50% { box-shadow: 0 0 22px 0 rgba(80, 170, 255, 0.55); }
 }
+/* poisson cristal : reflet irisé sur la carte */
+.tank .aqb.a3q.a3iris {
+  animation: a3iris 3s linear infinite;
+}
+@keyframes a3iris {
+  0% { box-shadow: 0 0 18px 2px rgba(255, 120, 160, 0.45); }
+  33% { box-shadow: 0 0 18px 2px rgba(120, 220, 255, 0.45); }
+  66% { box-shadow: 0 0 18px 2px rgba(190, 255, 140, 0.45); }
+  100% { box-shadow: 0 0 18px 2px rgba(255, 120, 160, 0.45); }
+}
