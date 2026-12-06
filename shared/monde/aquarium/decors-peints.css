@@ -15,7 +15,14 @@
 .dc .dpt-s > g,
 .dc .dpt-p > ellipse,
 .dc .dpt-pl,
-.dc .dpt-gl {
+.dc .dpt-gl,
+.dc .dpt-ray,
+.dc .dpt-lum,
+.dc .dpt-lp,
+.dc .dpt-luc > g,
+.dc .dpt-flash,
+.dc .dpt-yeux,
+.dc .dpt-pai > g {
   opacity: 0;
 }
 
@@ -110,11 +117,11 @@
   55%,
   86%,
   100% {
-    transform: translateY(0) scaleY(1);
+    transform: rotate(0);
   }
   64%,
   76% {
-    transform: translateY(-9px) scaleY(0.94);
+    transform: rotate(-13deg);
   }
 }
 .tank .dc .dpr-cb > g {
@@ -169,6 +176,124 @@
   100% {
     opacity: 0;
     transform: translate(var(--dx), var(--dy)) scale(1.1);
+  }
+}
+/* lot 2 */
+.tank .dc .dpr-fan {
+  animation: dpFan 1.6s ease-in-out infinite alternate;
+}
+@keyframes dpFan {
+  from {
+    transform: scaleX(1) skewY(0);
+  }
+  to {
+    transform: scaleX(0.86) skewY(6deg);
+  }
+}
+.tank .dc .dpr-fen {
+  animation: dpFen 7s ease-in-out infinite;
+}
+@keyframes dpFen {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  40%,
+  60% {
+    opacity: 1;
+  }
+}
+.dc .dpr-fen {
+  opacity: 0.6;
+}
+.tank .dc .dpr-cl {
+  animation: dpCl 3.2s ease-in-out infinite;
+}
+@keyframes dpCl {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  35% {
+    transform: scale(0.9, 1.06);
+  }
+}
+.tank .dc .dpr-fil {
+  animation: dpFil 3.2s ease-in-out infinite alternate;
+}
+@keyframes dpFil {
+  from {
+    transform: skewX(-7deg);
+  }
+  to {
+    transform: skewX(7deg);
+  }
+}
+.tank .dc .dpr-lan {
+  animation: dpLan 4.4s ease-in-out infinite alternate;
+}
+@keyframes dpLan {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+.tank .dc .dpr-lum {
+  animation: dpLum 3.6s ease-in-out infinite alternate;
+}
+@keyframes dpLum {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.tank .dc .dpr-pom {
+  animation: dpLan 2.6s ease-in-out infinite alternate-reverse;
+}
+.tank .dc .dpr-lmp {
+  animation: dpLmp 3.6s ease-in-out infinite alternate;
+}
+@keyframes dpLmp {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+.tank .dc .dpr-run {
+  animation: dpRun 4.2s ease-in-out infinite;
+}
+@keyframes dpRun {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+.dc .dpr-run {
+  opacity: 0.5;
+}
+.tank .dc .dpr-luc {
+  animation: dpLuc 6s ease-in-out infinite alternate;
+}
+@keyframes dpLuc {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0.7;
   }
 }
 body.calm .tank .dc [class^="dpr-"],
@@ -294,11 +419,11 @@ body.calm .tank .dc [class^="dpr-"] > g {
 @keyframes dpTlid {
   0%,
   100% {
-    transform: translateY(0) scaleY(1);
+    transform: rotate(0);
   }
   18%,
   78% {
-    transform: translateY(-15px) scaleY(0.9);
+    transform: rotate(-32deg);
   }
 }
 .dc.dtap .dpt-pl {
@@ -466,5 +591,138 @@ body.calm .tank .dc [class^="dpr-"] > g {
   28%,
   70% {
     opacity: 1;
+  }
+}
+/* lot 2 : toucher */
+.dc.dtap .dpt-porte {
+  animation: dpPorte 2s ease-in-out both;
+}
+@keyframes dpPorte {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  18%,
+  75% {
+    transform: scaleX(0.12);
+  }
+}
+.dc.dtap .dpt-ray,
+.dc.dtap .dpt-lum,
+.dc.dtap .dpt-flash,
+.dc.dtap .dpt-yeux {
+  animation: dpTgl 2s ease-in-out both;
+}
+.dc.dtap .dpt-med {
+  animation: dpMed 1.6s ease-out both;
+}
+@keyframes dpMed {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  15% {
+    transform: translateY(0) scale(0.84, 1.1);
+  }
+  45% {
+    transform: translateY(-9px) scale(1.06, 0.95);
+  }
+  75% {
+    transform: translateY(-3px) scale(1);
+  }
+}
+.dc.dtap .dpt-lan {
+  animation: dpTlan 1.8s ease-in-out both;
+}
+@keyframes dpTlan {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  25% {
+    transform: scaleX(-1);
+  }
+  50% {
+    transform: scaleX(1);
+  }
+  75% {
+    transform: scaleX(-1);
+  }
+}
+.dc.dtap .dpt-pom {
+  animation: dpCh 1.8s ease-in-out both;
+}
+.dc.dtap .dpt-lp {
+  animation: dpTgl 1.6s ease-in-out both;
+}
+.dc.dtap .dpt-luc > g,
+.dc.dtap .dpt-or > g {
+  animation: dpTb 1.8s ease-out both;
+}
+.dc.dtap .dpt-run {
+  animation: dpTrun 1.5s ease-out both;
+}
+@keyframes dpTrun {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+  30% {
+    transform: scale(1.35);
+  }
+}
+.dc.dtap .dpr-run {
+  animation: dpTrunO 1.6s ease-out both;
+}
+@keyframes dpTrunO {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+}
+.dc.dtap .dpt-sp {
+  animation: dpSp 1.9s ease-in-out both;
+}
+@keyframes dpSp {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  45% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r));
+  }
+}
+.dc.dtap .dpt-pai > g {
+  animation: dpPai 1.9s ease-in both;
+}
+@keyframes dpPai {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(80px);
+  }
+}
+.dc.dtap .dpt-cof {
+  animation: dpCof 2s ease-in-out both;
+}
+@keyframes dpCof {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20%,
+  75% {
+    transform: rotate(-35deg);
   }
 }
