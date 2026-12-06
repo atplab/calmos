@@ -568,10 +568,10 @@ float vor(vec2 x){vec2 n=floor(x),f=fract(x);float m1=8.0,m2=8.0;for(int j=-1;j<
         f.vel.multiplyScalar(Math.exp(-dt * 0.9));
         (f.mange || f.mode) && K.act(f, 0, 0);
         const d = f.tgt.clone().sub(f.pos);
-        if (f.mange) f.vel.y += T.MathUtils.clamp(d.y, -1, 1) * dt * 0.8;
+        if (f.mange) f.vel.y += T.MathUtils.clamp(d.y, -1, 1) * dt * 2.2;
         d.y = 0;
         if (d.length() < 0.3 && f.boost <= 0 && !f.mange) K.pickT(f);
-        if (d.length() > 0.01) f.vel.addScaledVector(d.normalize(), dt * 0.09 * (f.boost > 0 || f.mange ? 3 : 1));
+        if (d.length() > 0.01) f.vel.addScaledVector(d.normalize(), dt * 0.09 * (f.mange ? 9 : f.boost > 0 ? 3 : 1));
         f.boost = Math.max(0, f.boost - dt);
         if (f.pos.y < B.y0) f.vel.y += dt * 1.2;
         if (f.pos.y > B.y1 + 0.3) f.vel.y -= dt * 1.2;
@@ -4679,7 +4679,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));
       /* repos : nageoires déployées, tourne sur lui-même en scintillant */
       if (K.sigPret(f, dt, 14, 24)) (tourn = 4.2), (f.pause = 4.2), (f.busy = 4.2);
       /* repas : le flocon tourne en orbite autour de lui avant d'être gobé */
-      if (f.mange && !orb && !f.vis)
+      if (f.mange && !orb && !f.vis && (!on || on.eat))
         for (const n of food)
           if (n.wait <= 0 && !n.eat && !n.orb && n.p.distanceTo(f.pos) < 0.55) {
             (n.orb = 1), (n.v = 0), (on = n), (f.cible = n), (orb = 1.5), (f.pause = 1.5), (oa = 0);
@@ -4692,7 +4692,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));
         oa += dt * 6;
         const c0 = f.g.localToWorld(new V3(0.1, 0, 0)), r = 0.35 * (orb / 1.5) + 0.05;
         on.p.set(c0.x + Math.cos(oa) * r, c0.y + Math.sin(oa) * r * 0.6, c0.z + Math.sin(oa) * r * 0.5);
-        if (orb <= 0) on.p.copy(f.g.localToWorld(new V3(0.55, 0, 0)));
+        if (orb <= 0) on.p.copy(f.g.localToWorld(new V3(0.25, 0, 0)));
       }
       if (tourn > 0) {
         tourn = Math.max(0, tourn - dt);
@@ -5098,7 +5098,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
     K.hitOn(parts[2], f);
     let t = 0, d = 1, plonge = 0, surfT = rnd(14, 24), toil = 0, joue = 0, roll = 0, mg = 0, mh = 0, toc = 0, fr = 0, vd = 0;
     f.tap = () => ((joue = 1.8), (f.pause = f.busy = 1.8), K.emote(f, "heart"));
-    f.repas = () => ((mg = 2.4), (f.pause = 2.4), (mh = 0));
+    f.repas = () => ((mg = 1.8), (f.pause = 1.8), (mh = 0));
     f.vTocD = 1.6;
     f.vToc = (q, v) => {
       toc = bump(q, 0.12, 0.42) + bump(q, 0.5, 0.8);
@@ -5141,7 +5141,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
       } else roll = 0;
       if (mg > 0) {
         mg = Math.max(0, mg - dt);
-        const q = 1 - mg / 2.4;
+        const q = 1 - mg / 1.8;
         cail.visible = q > 0.05 && q < 0.95;
         cail.position.set(0.06, -0.16, 0);
         const h = Math.max(0, Math.sin(q * Math.PI * 8));
@@ -5228,7 +5228,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));
     eyes.forEach((e) => g.add(e.g));
     const f = { g, U, eyes, spd: rnd(0.46, 0.52), emo: [0.15, 0.6], bouche: 0.42, avant: 0.72, bec: [0.71, -0.03, 0], ancH: 0.62 };
     K.hitOn(m.body, f);
-    let t = 0, up = 0, sab = 0, sal = 0, piq = 0, pn = null, p0 = new V3(), p1 = new V3(), gy = 0, gz = 0, toc = 0, nod = 0, bow = 0;
+    let t = 0, cool = 0, up = 0, sab = 0, sal = 0, piq = 0, pn = null, p0 = new V3(), p1 = new V3(), gy = 0, gz = 0, toc = 0, nod = 0, bow = 0;
     const chant = () => [784, 988, 1175].forEach((h, i) => setTimeout(() => ding(h), i * 220));
     f.tap = () => {
       sal = 2.6;
@@ -5256,10 +5256,12 @@ diffuseColor.rgb=pow(c,vec3(2.2));
         gz = solZ(K);
       }
       /* repas : remonte puis plonge en piqué sur le flocon */
-      if (f.mange && !piq && !f.vis && !sab)
+      cool = Math.max(0, cool - dt);
+      if (f.mange && !piq && !cool && !f.vis && !sab)
         for (const n of food)
-          if (n.wait <= 0 && !n.eat && n.p.distanceTo(f.pos) > 0.6) {
+          if (n.wait <= 0 && !n.eat && (!n.res || n.res === f) && n.p.distanceTo(f.pos) > 0.6) {
             pn = n;
+            cool = 2.4;
             piq = 1.6;
             f.pause = 1.6;
             f.cible = n;
@@ -5416,6 +5418,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));
     eyes.forEach((e) => g.add(e.g));
     const vol = volants(K), ring = BULLE_T(K);
     const f = { g, U, eyes, spd: rnd(0.12, 0.15), emo: [0.25, 0.65], bouche: 0.38, avant: 0.5, bec: [0.46, -0.03, 0], ancH: 0.55 };
+    f.spd0 = f.spd;
     K.hitOn(m.body, f);
     f.dispose = () => vol.vider();
     let t = 0, ph = 0, arr = 0, rose = 0, suc = 0, sn = null, sp0 = new V3(), gb = 0, pt = 0, w = 1;
@@ -5429,10 +5432,11 @@ diffuseColor.rgb=pow(c,vec3(2.2));
     f.vLire = () => (gb = 1);
     f.update = (dt) => {
       t += dt;
+      f.spd = f.mange ? 0.3 : f.spd0;
       if (!f.vis && !f.mange) (f.tgt.y = B.y0 - 0.2), f.tgt.z < -5.5 || f.tgt.z > -4.2 ? (f.tgt.z = solZ(K)) : 0;
       if (K.sigPret(f, dt, 10, 18)) (arr = 3.4), (f.pause = f.busy = 3.4);
       /* repas : aspiration éclair */
-      if (f.mange && !suc && !f.vis)
+      if (f.mange && !suc && !f.vis && (!sn || sn.eat))
         for (const n of food) {
           const mo = g.localToWorld(new V3(0.46, -0.03, 0));
           if (n.wait <= 0 && !n.eat && n.p.distanceTo(mo) < 0.75) {
@@ -5450,7 +5454,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));
         suc = Math.max(0, suc - dt);
         const q = 1 - suc / 0.45;
         ouv = bump(q, 0, 1);
-        if (sn && !sn.eat) sn.p.lerpVectors(sp0, g.localToWorld(new V3(0.47, -0.03, 0)), Math.min(1, q * 1.6));
+        if (sn && !sn.eat) q < 0.65 ? sn.p.lerpVectors(sp0, g.localToWorld(new V3(0.47, -0.03, 0)), Math.min(1, q * 1.6)) : sn.p.copy(f.pos);
       }
       /* marche */
       const k = f.vis ? (f.vis.ph === "arr" || f.vis.ph === "dep" ? 1 : 0) : Math.min(1, v / 0.07);

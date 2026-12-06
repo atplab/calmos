@@ -416,7 +416,7 @@ const AQ3 = (() => {
     });
     {
       /* les flocons bougent : pas de découpe par la sphère englobante calculée au départ (tous à -99) */
-      const pts = new T.Points(nG, new T.PointsMaterial({ size: 0.12, map: flT, transparent: !0, depthWrite: !1 }));
+      const pts = new T.Points(nG, new T.PointsMaterial({ size: 0.16, map: flT, transparent: !0, depthWrite: !1 }));
       pts.frustumCulled = !1;
       SF.add(pts);
     }
@@ -537,9 +537,10 @@ const AQ3 = (() => {
     function steer(f, dt, turn) {
       const d = f.tgt.clone().sub(f.pos), dist = d.length();
       if (dist < 0.35 && f.boost <= 0 && !f.mange && f.mode !== "sig") pickT(f);
-      const sp = f.spd * (f.boost > 0 ? 1.8 : 1);
+      /* repas : sprint, puis élan final sur le flocon */
+      const fon = f.mange && dist < 0.7, sp = f.spd * (f.boost > 0 ? (f.mange ? (fon ? 3.4 : 2.5) : 1.8) : 1);
       f.boost = Math.max(0, f.boost - dt);
-      if (dist > 0.01) f.vel.lerp(d.normalize().multiplyScalar(sp), 1 - Math.exp(-dt * 1.1));
+      if (dist > 0.01) f.vel.lerp(d.normalize().multiplyScalar(sp), 1 - Math.exp(-dt * (f.mange ? (fon ? 5 : 2.2) : 1.1)));
       f.pos.addScaledVector(f.vel, dt);
       f.pos.y = T.MathUtils.clamp(f.pos.y, B.y0 - 0.2, B.y1 + 0.4);
       if (Math.hypot(f.vel.x, f.vel.z) > 0.05) f.ty = Math.atan2(-f.vel.z, f.vel.x);
@@ -572,31 +573,65 @@ const AQ3 = (() => {
     /* repas : la nourriture la plus proche devient la cible ; renvoie vrai quand l'animal mange */
     function manger(f, dt) {
       if (!f.mange) return;
-      let best = null, bd = 1e9;
+      /* chaque animal vise son propre flocon (réservé) : personne ne reste sans manger */
+      let best = null, bd = 1e9, att = null, ad = 1e9;
       for (const n of food) {
-        if (n.wait > 0 || n.eat) continue;
-        const d = n.p.distanceTo(f.pos);
+        if (n.eat) continue;
+        const d = n.p.distanceTo(f.pos) + (n.res && n.res !== f && n.res.mange && !n.res.vis ? 1.4 : 0);
+        if (n.wait > 0) {
+          if (d < ad) (ad = d), (att = n);
+          continue;
+        }
         if (d < bd) (bd = d), (best = n);
       }
-      if (f.cible && !f.cible.eat && f.cible.wait <= 0 && food.includes(f.cible)) (best = f.cible), (bd = best.p.distanceTo(f.pos));
+      if (f.cible && !f.cible.eat && f.cible.wait <= 0 && food.includes(f.cible)) best = f.cible;
+      if (!best && att) {
+        /* les flocons tombent encore : on file dessous en les attendant */
+        f.tgt.set(att.p.x, Math.min(att.p.y, B.y1), att.p.z);
+        f.boost = Math.max(f.boost, 0.3);
+        return;
+      }
       if (!best) {
         f.mange = 0;
         pickT(f);
         return;
       }
+      if (f.vise && f.vise !== best && f.vise.res === f) f.vise.res = null;
+      best.res = f;
+      f.vise = best;
+      bd = best.p.distanceTo(f.pos);
       f.tgt.copy(best.p);
-      f.boost = Math.max(f.boost, 0.2);
+      f.boost = Math.max(f.boost, 0.3);
       if (f.mode) (f.mode = null), (f.rest = !1);
       if (bd < f.bouche) {
         best.eat = 1;
         f.faim--;
         f.joy = 1;
-        f.wig = 0.5;
-        burst(best.p, 3);
+        f.wig = 0.8;
+        f.popT = Gt.value;
+        burst(best.p, 4);
+        miam(best.p);
         f.repas && f.repas(best);
         if (f.lab) (f.lab = 0), etiquette(f);
-        if (f.faim <= 0) (f.mange = 0), f.repasFin ? f.repasFin() : emote(f, "heart"), pickT(f);
+        if (f.faim <= 0) (f.mange = 0), (f.vise = null), f.repasFin ? f.repasFin() : emote(f, "heart"), pickT(f);
       }
+    }
+    /* bouchée : éclair doré et étincelles qui jaillissent */
+    function miam(p) {
+      const fl = lueur("#ffe7a0");
+      fl.position.copy(p);
+      SF.add(fl);
+      fxs.push({ sp: fl, t: 0, L: 0.5, d: new V3(), s: 1.0, o: 1 });
+      for (let i = 0; i < 7; i++) {
+        const sp = lueur(i % 2 ? "#fff3c4" : "#ffc56a");
+        sp.position.copy(p);
+        SF.add(sp);
+        const a = (i / 7) * TAU + rnd(-0.3, 0.3), b = rnd(-0.6, 0.6);
+        fxs.push({ sp, t: 0, L: rnd(0.5, 0.8), d: new V3(Math.cos(a) * Math.cos(b), Math.sin(b) + 0.3, Math.sin(a) * Math.cos(b)).multiplyScalar(rnd(0.7, 1.1)), s: rnd(0.11, 0.17), o: 1 });
+      }
+      try {
+        sfx(700 + rnd(0, 260), 0.035);
+      } catch (x) {}
     }
     function behave(f, dt) {
       f.bt = (f.bt === undefined ? rnd(5, 12) : f.bt) - dt;
@@ -1131,15 +1166,21 @@ const AQ3 = (() => {
       if (f.lab) delete hung[f.cid], labs.querySelector('.a3hg[data-id="' + f.cid + '"]')?.remove();
     });
     if (calme()) return void L.forEach((f) => (K.emote(f, "heart"), f.lab && ((f.lab = 0), etiquette(f))));
-    const cx = T.MathUtils.clamp(L.reduce((a, f) => a + f.pos.x, 0) / L.length, -B.x * 0.7, B.x * 0.7),
-      n = Math.min(K.NN - K.food.length, 4 * L.length + 2);
-    for (let i = 0; i < n; i++)
-      K.food.push({ p: new V3(cx + rnd(-1.1, 1.1), B.y1 + rnd(-0.15, 0.25), rnd(-1.6, 0.8)), v: rnd(0.22, 0.34), w: rnd(0, TAU), wait: i * 0.09 + rnd(0, 0.2), eat: 0, sol: 0 });
+    const cx = T.MathUtils.clamp(L.reduce((a, f) => a + f.pos.x, 0) / L.length, -B.x * 0.7, B.x * 0.7);
+    let n = Math.min(K.NN - K.food.length, 4 * L.length + 2), i = 0;
+    const lache = (x, z, y = B.y1) => K.food.push({ p: new V3(T.MathUtils.clamp(x, -B.x, B.x), Math.min(y, B.y1) + rnd(-0.15, 0.25), T.MathUtils.clamp(z, -5.5, 1)), v: rnd(0.22, 0.34), w: rnd(0, TAU), wait: i++ * 0.07 + rnd(0, 0.15), eat: 0, sol: 0 });
+    /* une pincée au-dessus de chaque animal, le reste au milieu */
+    for (let k = 0; k < 3 && n > 0; k++) L.forEach((f) => n-- > 0 && lache(f.pos.x + rnd(-0.5, 0.5), f.pos.z + rnd(-0.4, 0.4), f.pos.y + 1.1));
+    while (n-- > 0) lache(cx + rnd(-1.1, 1.1), rnd(-1.6, 0.8));
     L.forEach((f) => {
       f.mange = 1;
       f.faim = 3;
       f.mode = null;
       f.rest = !1;
+      f.vise = null;
+      f.wig = 1;
+      f.joy = 1;
+      f.boost = 0.6;
     });
   };
   /* tout ce qui est attaché au corps (bec, couronne, traînes, ailerons…) suit l'ondulation peinte dans le
@@ -1153,6 +1194,13 @@ const AQ3 = (() => {
   };
   function coller(f, on) {
     const g = f.g, U = f.U;
+    if (g && f.popT !== undefined) {
+      if (on) {
+        const q = (Gt.value - f.popT) / 0.32;
+        f.popK = q >= 0 && q < 1 ? 1 + 0.16 * Math.sin(q * Math.PI) : 1;
+        g.scale.multiplyScalar(f.popK);
+      } else g.scale.multiplyScalar(1 / (f.popK || 1));
+    }
     if (!g || !U || !U.uA || !U.uT) return;
     if (!cQ) (cQ = new T.Quaternion()), (cY = new V3(0, 1, 0)), (cBx = new T.Box3());
     if (g.userData.vague === undefined) g.userData.vague = ondMat(g);
