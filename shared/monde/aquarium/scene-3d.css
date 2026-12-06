@@ -1,0 +1,89 @@
+/* Aquarium 3D (étape 1) : eau, sable et lumière en WebGL derrière les décors ; animaux 3D devant les poissons 2D */
+.tank.g3 {
+  background: #0d3552;
+}
+.tank > .aq3 {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.tank > .aq3b {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.tank.g3on > .aq3b {
+  opacity: 1;
+}
+.tank > .aq3t {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 82% 74% at 50% 46%, rgba(0, 0, 0, 0) 54%, rgba(4, 26, 46, 0.46) 100%),
+    linear-gradient(
+      180deg,
+      rgba(92, 168, 52, calc(var(--gr, 0) * 0.42)),
+      rgba(34, 102, 42, calc(var(--gr, 0) * 0.6))
+    ),
+    linear-gradient(
+      180deg,
+      rgba(150, 132, 84, calc(var(--dt, 0) * 0.3)),
+      rgba(100, 84, 50, calc(var(--dt, 0) * 0.44))
+    );
+}
+.tank > .aq3f {
+  z-index: 6;
+}
+.tank.g3 > .rays,
+.tank.g3 > .sand,
+.tank.g3 > .bubs,
+.tank.g3 .fx.x3 {
+  display: none !important;
+}
+/* lisibilité des poissons 2D sur le nouveau fond : léger liseré clair + ombre douce */
+.tank.g3on .fx .fi > svg {
+  filter: brightness(var(--br, 1)) saturate(calc(0.7 + 0.3 * var(--sun, 1)))
+    drop-shadow(0 0 1.2px rgba(235, 250, 255, 0.55)) drop-shadow(0 3px 4px rgba(0, 22, 40, 0.32));
+}
+.tank > .a3l {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+.a3l .a3hg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.a3l .a3hg i {
+  display: block;
+  font-style: normal;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #2a3a7a;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transform: translateX(-50%);
+  animation: hgp 1.4s ease-in-out infinite alternate;
+}
+body.calm .a3l .a3hg i {
+  animation: none;
+}
+.tank.a3sale > .aq3f,
+.tank.a3sale > .a3l {
+  visibility: hidden;
+}
+.aqfs.gdn .tank > .aq3,
+.aqfs.gdn .tank > .aq3t,
+.aqfs.gdn .tank > .a3l {
+  display: none;
+}
