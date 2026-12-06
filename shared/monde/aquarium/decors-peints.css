@@ -1,0 +1,470 @@
+/* Décors peints de l'aquarium (decors-peints.js). dpr-* = animation au repos (dans le bassin seulement,
+   coupée en mode calme) ; dpt-* = réaction au toucher (pendant .dtap, posée par act.aqdc pour 2,1 s). */
+.dc [class^="dpr-"],
+.dc [class^="dpt-"],
+.dc [class^="dpr-"] > g,
+.dc [class^="dpt-"] > g,
+.dc [class^="dpt-"] > ellipse {
+  transform-box: view-box;
+}
+/* éléments qui n'existent que pendant une animation */
+.dc .dpr-b > g,
+.dc .dpr-cb > g,
+.dc .dpr-cfb > g,
+.dc .dpt-b > g,
+.dc .dpt-s > g,
+.dc .dpt-p > ellipse,
+.dc .dpt-pl,
+.dc .dpt-gl {
+  opacity: 0;
+}
+
+/* ---------- repos ---------- */
+.tank .dc .dpr-sw {
+  animation: dpSw 3.4s ease-in-out infinite alternate;
+}
+@keyframes dpSw {
+  from {
+    transform: rotate(-2.5deg) skewX(2deg);
+  }
+  to {
+    transform: rotate(2.5deg) skewX(-2deg);
+  }
+}
+.tank .dc .dpr-sw2 {
+  animation: dpSw2 3.6s ease-in-out infinite alternate;
+}
+@keyframes dpSw2 {
+  from {
+    transform: skewX(-9deg);
+  }
+  to {
+    transform: skewX(9deg);
+  }
+}
+.tank .dc .dpr-b > g {
+  animation: dpBu 2.6s ease-in infinite;
+}
+@keyframes dpBu {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  12% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(calc(var(--dx) * -0.6), calc(var(--dy) * 0.35)) scale(0.85);
+  }
+  70% {
+    opacity: 0.9;
+    transform: translate(var(--dx), calc(var(--dy) * 0.7)) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 0.4), var(--dy)) scale(1.2);
+  }
+}
+.tank .dc .dpr-pol {
+  animation: dpPol 2.8s ease-in-out infinite alternate;
+}
+@keyframes dpPol {
+  from {
+    transform: scale(0.55);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+.tank .dc .dpr-bras {
+  animation: dpBras 4.6s ease-in-out infinite;
+}
+@keyframes dpBras {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(var(--r));
+  }
+}
+.tank .dc .dpr-ml {
+  animation: dpMl 3s ease-in-out infinite;
+}
+@keyframes dpMl {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+/* coquillage : s'entrouvre et laisse partir une grosse bulle (cycle de 11 s) */
+.tank .dc .dpr-lid {
+  animation: dpLid 11s ease-in-out infinite;
+}
+@keyframes dpLid {
+  0%,
+  55%,
+  86%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  64%,
+  76% {
+    transform: translateY(-9px) scaleY(0.94);
+  }
+}
+.tank .dc .dpr-cb > g {
+  animation: dpCb 11s ease-in infinite;
+}
+@keyframes dpCb {
+  0%,
+  62% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.9);
+  }
+  74% {
+    transform: translate(0, -4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.15);
+  }
+}
+/* coffre : le couvercle se soulève, quelques bulles s'échappent (cycle de 9 s) */
+.tank .dc .dpr-lid2 {
+  animation: dpLid2 9s ease-in-out infinite;
+}
+@keyframes dpLid2 {
+  0%,
+  60%,
+  84%,
+  100% {
+    transform: rotate(0);
+  }
+  68%,
+  76% {
+    transform: rotate(-7deg);
+  }
+}
+.tank .dc .dpr-cfb > g {
+  animation: dpCfb 9s ease-in infinite;
+}
+@keyframes dpCfb {
+  0%,
+  67% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  71% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.1);
+  }
+}
+body.calm .tank .dc [class^="dpr-"],
+body.calm .tank .dc [class^="dpr-"] > g {
+  animation: none !important;
+}
+
+/* ---------- toucher ---------- */
+.dc.dtap .dpt-b > g {
+  animation: dpTb 1.6s ease-out both;
+}
+@keyframes dpTb {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.25);
+  }
+}
+.dc.dtap .dpt-s > g {
+  animation: dpTs 1.2s ease-out both;
+}
+@keyframes dpTs {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.2) rotate(45deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(90deg);
+  }
+}
+.dc.dtap .dpt-p > ellipse {
+  animation: dpTp 1.3s ease-out both;
+}
+@keyframes dpTp {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -6px) scale(1.6);
+  }
+}
+/* algues : se plient puis reprennent leur forme */
+.dc.dtap .dpt-alg {
+  animation: dpAlg 1.9s cubic-bezier(0.3, 0.6, 0.4, 1) both;
+}
+@keyframes dpAlg {
+  0% {
+    transform: skewX(0);
+  }
+  16% {
+    transform: skewX(-22deg) scaleY(0.93);
+  }
+  38% {
+    transform: skewX(12deg) scaleY(1.01);
+  }
+  58% {
+    transform: skewX(-6deg);
+  }
+  78% {
+    transform: skewX(2.5deg);
+  }
+  100% {
+    transform: skewX(0);
+  }
+}
+/* rocher : se tasse et se redresse, la mousse frissonne */
+.dc.dtap .dpt-rk {
+  animation: dpRk 0.9s ease-out both;
+}
+@keyframes dpRk {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.03, 0.95);
+  }
+  38% {
+    transform: scale(0.985, 1.02);
+  }
+  60% {
+    transform: scale(1.005, 0.995);
+  }
+}
+.dc.dtap .dpt-tuf {
+  animation: dpTuf 1.2s ease-out both;
+}
+@keyframes dpTuf {
+  0%,
+  100% {
+    transform: skewX(0);
+  }
+  20% {
+    transform: skewX(14deg);
+  }
+  45% {
+    transform: skewX(-9deg);
+  }
+  70% {
+    transform: skewX(4deg);
+  }
+}
+/* coquillage : s'ouvre grand, la perle brille */
+.dc.dtap .dpt-lid {
+  animation: dpTlid 2s ease-in-out both;
+}
+@keyframes dpTlid {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  18%,
+  78% {
+    transform: translateY(-15px) scaleY(0.9);
+  }
+}
+.dc.dtap .dpt-pl {
+  animation: dpTpl 2s ease-in-out both;
+}
+@keyframes dpTpl {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  30%,
+  70% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+/* corail : se rétracte puis se rouvre */
+.dc.dtap .dpt-cor {
+  animation: dpCor 1.9s ease-in-out both;
+}
+@keyframes dpCor {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  20%,
+  50% {
+    transform: scale(0.93, 0.86);
+  }
+}
+.dc.dtap .dpt-pol {
+  animation: dpTpol 1.9s ease-in-out both;
+}
+.dc.dtap .dpt-pol .dpr-pol {
+  animation: none;
+}
+@keyframes dpTpol {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  14%,
+  58% {
+    opacity: 0;
+  }
+}
+/* étoile de mer : petit bond et tour sur elle-même */
+.dc.dtap .dpt-hop {
+  animation: dpHop 1.4s ease-out both;
+}
+@keyframes dpHop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  10% {
+    transform: translateY(1px) scale(1.04, 0.94);
+  }
+  35% {
+    transform: translateY(-10px) scale(0.98, 1.03);
+  }
+  70% {
+    transform: translateY(0) scale(1.03, 0.96);
+  }
+  85% {
+    transform: translateY(0) scale(1);
+  }
+}
+.dc.dtap .dpt-roue {
+  animation: dpRoue 1.4s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+@keyframes dpRoue {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* pierre à bulles : tremble */
+.dc.dtap .dpt-jig {
+  animation: dpJig 0.8s linear both;
+}
+@keyframes dpJig {
+  0%,
+  100% {
+    transform: translate(0);
+  }
+  15% {
+    transform: translate(-0.8px, 0);
+  }
+  30% {
+    transform: translate(0.8px, -0.4px);
+  }
+  45% {
+    transform: translate(-0.6px, 0);
+  }
+  60% {
+    transform: translate(0.5px, -0.2px);
+  }
+  75% {
+    transform: translate(-0.3px, 0);
+  }
+}
+/* ancre : se soulève puis retombe dans le sable */
+.dc.dtap .dpt-anc {
+  animation: dpAnc 1.3s ease-in both;
+}
+@keyframes dpAnc {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  32% {
+    transform: translateY(-7px) rotate(3deg);
+  }
+  58% {
+    transform: translateY(0.6px) rotate(-0.5deg) scaleY(0.98);
+  }
+  74% {
+    transform: translateY(-1.2px) rotate(0.6deg);
+  }
+}
+.dc.dtap .dpt-ch {
+  animation: dpCh 1.3s ease-in-out both;
+}
+@keyframes dpCh {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-6deg);
+  }
+  60% {
+    transform: rotate(4deg);
+  }
+  80% {
+    transform: rotate(-1.5deg);
+  }
+}
+/* coffre : s'ouvre grand, lueur dorée */
+.dc.dtap .dpt-lid2 {
+  animation: dpTlid2 2s ease-in-out both;
+}
+@keyframes dpTlid2 {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20%,
+  76% {
+    transform: rotate(-24deg);
+  }
+}
+.dc.dtap .dpt-gl {
+  animation: dpTgl 2s ease-in-out both;
+}
+@keyframes dpTgl {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  28%,
+  70% {
+    opacity: 1;
+  }
+}

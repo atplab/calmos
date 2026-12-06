@@ -46,13 +46,13 @@
   try {
     AQ3.nv();
   } catch (x) {}
-  /* vitrine temporaire : dans l'artifact (page en iframe), le poisson kombucha nage dans l'aquarium */
-  if (window.top !== window)
+  /* fin de la vitrine temporaire de l'artifact : le kombucha ajouté d'office est retiré (hors mode illimité) */
+  if (window.top !== window && !st.get("aq:vitk", 0))
     setTimeout(() => {
       try {
-        FISH.some((x) => x.id === "kombucha") || FISH.push(NV.find((e) => e.id === "kombucha"));
         const e = aqRead();
-        if (!e.f.kombucha) (e.f.kombucha = { t: Date.now() - HR, on: 1, n: "Kombu" }), st.set("aq", e);
+        if (!UNL() && e.f.kombucha) delete e.f.kombucha, st.set("aq", e);
+        st.set("aq:vitk", 1);
       } catch (x) {}
     }, 0);
   const memo = (f) => {
