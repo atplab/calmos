@@ -401,7 +401,7 @@ const AQ3 = (() => {
       return any;
     };
     /* nourriture : flocons qui coulent doucement */
-    const NN = 40, np = new Float32Array(NN * 3).fill(-99), food = [];
+    const NN = 64, np = new Float32Array(NN * 3).fill(-99), food = [];
     const nG = new T.BufferGeometry();
     nG.setAttribute("position", new T.BufferAttribute(np, 3));
     const flT = tex(32, 32, (g) => {
@@ -571,13 +571,25 @@ const AQ3 = (() => {
       f.sh.material.opacity = T.MathUtils.clamp(1.1 - (f.pos.y - y) * 0.22, 0.12, 0.85);
     }
     /* repas : la nourriture la plus proche devient la cible ; renvoie vrai quand l'animal mange */
+    /* point par lequel l'animal mange (bouche, ou f.gueule si la bouche de visite est ailleurs) */
+    const MO = new V3(), OFF = new V3();
+    function bouchePt(f, out) {
+      const b = f.gueule || f.bec;
+      if (f.bpos || !b || !f.g) return out.copy(f.pos);
+      return f.g.localToWorld(out.set(b[0], b[1], b[2]));
+    }
+    /* un flocon est « à moi » s'il m'est réservé, ou s'il n'a plus de propriétaire qui mange */
+    const aMoi = (f, n) => !n.own || n.own === f || !n.own.mange || !A.anim[n.own.cid];
     function manger(f, dt) {
       if (!f.mange) return;
-      /* chaque animal vise son propre flocon (réservé) : personne ne reste sans manger */
+      /* chaque animal mange sa portion : les flocons lâchés au-dessus de lui */
+      const mo = bouchePt(f, MO);
+      const pr = f.prise ? f.g.localToWorld(OFF.set(f.prise[0], f.prise[1], f.prise[2])) : OFF.copy(mo);
+      pr.sub(f.pos);
       let best = null, bd = 1e9, att = null, ad = 1e9;
       for (const n of food) {
-        if (n.eat) continue;
-        const d = n.p.distanceTo(f.pos) + (n.res && n.res !== f && n.res.mange && !n.res.vis ? 1.4 : 0);
+        if (n.eat || !aMoi(f, n)) continue;
+        const d = n.p.distanceTo(mo) + (n.own === f ? 0 : 0.6);
         if (n.wait > 0) {
           if (d < ad) (ad = d), (att = n);
           continue;
@@ -586,8 +598,8 @@ const AQ3 = (() => {
       }
       if (f.cible && !f.cible.eat && f.cible.wait <= 0 && food.includes(f.cible)) best = f.cible;
       if (!best && att) {
-        /* les flocons tombent encore : on file dessous en les attendant */
-        f.tgt.set(att.p.x, Math.min(att.p.y, B.y1), att.p.z);
+        /* ses flocons tombent encore : il file dessous en les attendant */
+        f.tgt.set(att.p.x, Math.min(att.p.y, B.y1), att.p.z).sub(pr);
         f.boost = Math.max(f.boost, 0.3);
         return;
       }
@@ -596,21 +608,20 @@ const AQ3 = (() => {
         pickT(f);
         return;
       }
-      if (f.vise && f.vise !== best && f.vise.res === f) f.vise.res = null;
-      best.res = f;
       f.vise = best;
-      bd = best.p.distanceTo(f.pos);
-      f.tgt.copy(best.p);
+      bd = best.p.distanceTo(mo);
+      /* on vise pour que la bouche (ou les tentacules) arrive sur le flocon */
+      f.tgt.copy(best.p).sub(pr);
       f.boost = Math.max(f.boost, 0.3);
       if (f.mode) (f.mode = null), (f.rest = !1);
-      if (bd < f.bouche) {
+      if (bd < (f.mord || 0.17)) {
         best.eat = 1;
         f.faim--;
         f.joy = 1;
         f.wig = 0.8;
         f.popT = Gt.value;
-        burst(best.p, 4);
-        miam(best.p);
+        burst(mo, 4);
+        miam(mo);
         f.repas && f.repas(best);
         if (f.lab) (f.lab = 0), etiquette(f);
         if (f.faim <= 0) (f.mange = 0), (f.vise = null), f.repasFin ? f.repasFin() : emote(f, "heart"), pickT(f);
@@ -959,7 +970,7 @@ const AQ3 = (() => {
     return {
       T, V3, tex, GM, rnd, TAU, G: Gt, B, eye, EG, EM, CHEEK_G, CHEEK_M, SMILE_G, SMILE_M, addRim, emote, burst, burstUpd,
       act, steer, face, pickT, rollAng, blinkUpd, shadowUpd, place, hitOn, food, np, nG, NN,
-      bump, libre, sigPret, poussiere, lueur, fxUpd, onde, propre, marque, visite, visUpd, depart, finVis, bec, SF, calme,
+      bump, libre, sigPret, bouchePt, aMoi, poussiere, lueur, fxUpd, onde, propre, marque, visite, visUpd, depart, finVis, bec, SF, calme,
     };
   }
 
@@ -1166,15 +1177,25 @@ const AQ3 = (() => {
       if (f.lab) delete hung[f.cid], labs.querySelector('.a3hg[data-id="' + f.cid + '"]')?.remove();
     });
     if (calme()) return void L.forEach((f) => (K.emote(f, "heart"), f.lab && ((f.lab = 0), etiquette(f))));
-    const cx = T.MathUtils.clamp(L.reduce((a, f) => a + f.pos.x, 0) / L.length, -B.x * 0.7, B.x * 0.7);
-    let n = Math.min(K.NN - K.food.length, 4 * L.length + 2), i = 0;
-    const lache = (x, z, y = B.y1) => K.food.push({ p: new V3(T.MathUtils.clamp(x, -B.x, B.x), Math.min(y, B.y1) + rnd(-0.15, 0.25), T.MathUtils.clamp(z, -5.5, 1)), v: rnd(0.22, 0.34), w: rnd(0, TAU), wait: i++ * 0.07 + rnd(0, 0.15), eat: 0, sol: 0 });
-    /* une pincée au-dessus de chaque animal, le reste au milieu */
-    for (let k = 0; k < 3 && n > 0; k++) L.forEach((f) => n-- > 0 && lache(f.pos.x + rnd(-0.5, 0.5), f.pos.z + rnd(-0.4, 0.4), f.pos.y + 1.1));
-    while (n-- > 0) lache(cx + rnd(-1.1, 1.1), rnd(-1.6, 0.8));
+    /* chaque animal reçoit sa portion, lâchée au-dessus de lui ; il la mangera en entier */
+    let place = K.NN - K.food.length, i = 0;
+    const por = Math.max(1, Math.min(3, Math.floor(place / Math.max(1, L.reduce((a, f) => a + (f.portion || 3) / 3, 0)))));
+    L.forEach((f) => {
+      const k = Math.min(place, Math.round(((f.portion || 3) * por) / 3));
+      f.faim = Math.max(1, k);
+      for (let j = 0; j < k; j++, place--)
+        K.food.push({
+          p: new V3(T.MathUtils.clamp(f.pos.x + rnd(-0.5, 0.5), -B.x, B.x), Math.min(f.pos.y + 1.1, B.y1) + rnd(-0.15, 0.25), T.MathUtils.clamp(f.pos.z + rnd(-0.4, 0.4), -5.5, 1)),
+          v: rnd(0.22, 0.34),
+          w: rnd(0, TAU),
+          wait: i++ * 0.07 + rnd(0, 0.15),
+          eat: 0,
+          sol: 0,
+          own: f,
+        });
+    });
     L.forEach((f) => {
       f.mange = 1;
-      f.faim = 3;
       f.mode = null;
       f.rest = !1;
       f.vise = null;
@@ -1246,11 +1267,12 @@ const AQ3 = (() => {
         n.wait -= dt;
         continue;
       }
-      if (n.eat || (n.sol += n.p.y <= B.sy + 0.12 ? dt : 0) > 7) {
+      const bas = Math.max(B.sy + 0.12, B.y0 - 0.1), garde = n.own && n.own.mange && A.anim[n.own.cid];
+      if (n.eat || (n.sol += n.p.y <= bas && !garde ? dt : 0) > 7) {
         F.splice(i, 1);
         continue;
       }
-      if (n.p.y > B.sy + 0.12) {
+      if (n.p.y > bas) {
         n.p.y -= n.v * dt;
         n.p.x += Math.sin(Gt.value * 1.3 + n.w) * 0.12 * dt;
       }
