@@ -531,7 +531,7 @@ const AQ3 = (() => {
     }
     function steer(f, dt, turn) {
       const d = f.tgt.clone().sub(f.pos), dist = d.length();
-      if (dist < 0.35 && f.boost <= 0 && !f.mange) pickT(f);
+      if (dist < 0.35 && f.boost <= 0 && !f.mange && f.mode !== "sig") pickT(f);
       const sp = f.spd * (f.boost > 0 ? 1.8 : 1);
       f.boost = Math.max(0, f.boost - dt);
       if (dist > 0.01) f.vel.lerp(d.normalize().multiplyScalar(sp), 1 - Math.exp(-dt * 1.1));
@@ -542,11 +542,6 @@ const AQ3 = (() => {
     }
     function rollAng(f, dt) {
       f.rollT -= dt;
-      if (f.rollT < 0 && f.roll <= 0 && !f.mode && !f.mange) {
-        f.roll = 1.4;
-        f.rollT = f.playful ? rnd(6, 12) : rnd(12, 24);
-        emote(f, f.emoRoll || "note");
-      }
       if (f.roll > 0) {
         f.roll = Math.max(0, f.roll - dt);
         const q = 1 - f.roll / 1.4;
@@ -592,8 +587,9 @@ const AQ3 = (() => {
         f.joy = 1;
         f.wig = 0.5;
         burst(best.p, 3);
+        f.repas && f.repas(best);
         if (f.lab) (f.lab = 0), etiquette(f);
-        if (f.faim <= 0) (f.mange = 0), emote(f, "heart"), pickT(f);
+        if (f.faim <= 0) (f.mange = 0), f.repasFin ? f.repasFin() : emote(f, "heart"), pickT(f);
       }
     }
     function behave(f, dt) {
@@ -621,6 +617,13 @@ const AQ3 = (() => {
       return !1;
     }
     function act(f, dt, turn) {
+      if (f.vis) return visUpd(f, dt);
+      if (f.pause > 0) {
+        f.pause -= dt;
+        f.vel.multiplyScalar(Math.exp(-dt * 4));
+        f.pos.addScaledVector(f.vel, dt);
+        return face(f, dt, f.yaw, 1);
+      }
       manger(f, dt);
       if (behave(f, dt)) {
         f.vel.multiplyScalar(Math.exp(-dt * 3));
@@ -657,9 +660,242 @@ const AQ3 = (() => {
       crs.push(f);
     }
     const hitOn = (m, f) => ((m.userData.c = f), hits.push(m));
+
+    /* --- outils des gestes propres à chaque espèce --- */
+    const bump = (q, a, b) => (q <= a || q >= b ? 0 : Math.sin((Math.PI * (q - a)) / (b - a)));
+    const libre = (f) => !f.vis && !f.mange && !f.mode && !(f.pause > 0) && !(f.busy > 0) && !(f.roll > 0);
+    /* signature au repos : vrai quand le minuteur tombe et que l'animal est libre */
+    function sigPret(f, dt, a, b) {
+      f.sigT = (f.sigT === undefined ? rnd(a * 0.5, b * 0.7) : f.sigT) - dt;
+      if (f.sigT > 0) return !1;
+      if (!libre(f)) return (f.sigT = 2), !1;
+      f.sigT = rnd(a, b);
+      return !0;
+    }
+    /* petits effets : poussière de sable, lueurs */
+    const softT = (rgb) =>
+      tex(64, 64, (g) => {
+        const r = g.createRadialGradient(32, 32, 1, 32, 32, 31);
+        r.addColorStop(0, `rgba(${rgb},.9)`);
+        r.addColorStop(0.45, `rgba(${rgb},.35)`);
+        r.addColorStop(1, `rgba(${rgb},0)`);
+        g.fillStyle = r;
+        g.fillRect(0, 0, 64, 64);
+      });
+    const dustT = softT("232,212,170"), glowT = softT("255,255,255");
+    const fxs = [];
+    function poussiere(p, n = 7) {
+      for (let i = 0; i < n; i++) {
+        const sp = new T.Sprite(new T.SpriteMaterial({ map: dustT, transparent: !0, depthWrite: !1, opacity: 0.8 }));
+        sp.position.copy(p);
+        sp.scale.setScalar(0.05);
+        SF.add(sp);
+        fxs.push({ sp, t: 0, L: 1.7, d: new V3(rnd(-0.45, 0.45), rnd(0.12, 0.45), rnd(-0.3, 0.3)), s: rnd(0.16, 0.3), o: 0.8 });
+      }
+    }
+    function lueur(col, add = !0) {
+      const c = new T.Color(col);
+      c.convertSRGBToLinear();
+      return new T.Sprite(new T.SpriteMaterial({ map: glowT, color: c, transparent: !0, depthWrite: !1, blending: add ? T.AdditiveBlending : T.NormalBlending, opacity: 0 }));
+    }
+    function fxUpd(dt) {
+      for (let i = fxs.length - 1; i >= 0; i--) {
+        const q = fxs[i];
+        q.t += dt;
+        const k = q.t / q.L;
+        q.sp.position.addScaledVector(q.d, dt * (1 - k));
+        q.sp.scale.setScalar(q.s * (0.3 + k));
+        q.sp.material.opacity = q.o * (1 - k);
+        if (k >= 1) SF.remove(q.sp), q.sp.material.dispose(), fxs.splice(i, 1);
+      }
+      return fxs.length + (vb ? 1 : 0);
+    }
+    /* onde sur la vitre, au point (local à l'animal) qui la touche */
+    function onde(f, lp, k = 1) {
+      if (!tank) return;
+      const [x, y] = proj(f.g.localToWorld(new V3(lp[0], lp[1], lp[2])));
+      const o = document.createElement("i");
+      o.className = "a3onde";
+      o.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--k:${k}`;
+      tank.appendChild(o);
+      setTimeout(() => o.remove(), 1400);
+      try {
+        sfx(880, 0.05);
+      } catch (x) {}
+    }
+
+    /* --- visite-citation : arrivée, toc toc, bulle → carte, lecture mot par mot, départ ---
+       Variantes par espèce (toutes facultatives) : f.avant (distance centre → avant), f.bec (point de la bouche),
+       f.vToc(q, v) (pose le toc, appelle onde), f.vTocD (durée), f.vSouffle(q), f.vLire(k), f.vAdieu(q). */
+    const ZV = 4.3;
+    let vb = null;
+    const vbT = tex(128, 128, (g) => {
+      const r = g.createRadialGradient(64, 64, 30, 64, 64, 62);
+      r.addColorStop(0, "rgba(255,255,255,.08)");
+      r.addColorStop(0.8, "rgba(220,245,255,.35)");
+      r.addColorStop(1, "rgba(255,255,255,.9)");
+      g.fillStyle = r;
+      g.beginPath();
+      g.arc(64, 64, 62, 0, TAU);
+      g.fill();
+      g.fillStyle = "rgba(255,255,255,.95)";
+      g.beginPath();
+      g.ellipse(44, 40, 13, 8, -0.6, 0, TAU);
+      g.fill();
+      g.fillStyle = "rgba(255,210,250,.35)";
+      g.beginPath();
+      g.ellipse(82, 90, 16, 6, -0.6, 0, TAU);
+      g.fill();
+    });
+    function visite(f, txt) {
+      if (f.vis) return;
+      const cl = calme(), sc = f.sc || 1;
+      f.mode = null;
+      f.rest = !1;
+      f.pause = 0;
+      f.busy = 0;
+      f.roll = 0;
+      /* point visé : sous le milieu de l'écran, contre la vitre (la carte aura la place au-dessus) */
+      const zt = ZV - (f.avant || 0.7) * sc, d = new V3(rnd(-0.25, 0.25), -0.2, 0.5).unproject(C).sub(C.position).normalize();
+      const p = C.position.clone().addScaledVector(d, (zt - C.position.z) / d.z);
+      f.vis = { ph: "arr", t: 0, p, txt, cl, k: 0, wt: 0.4, dz: 0, dy: 0, ang: p.x > 0 ? -0.42 : 0.42 };
+    }
+    function bec(f) {
+      const b = f.bec || [f.avant || 0.7, -0.03, 0];
+      return f.g.localToWorld(new V3(b[0], b[1], b[2]));
+    }
+    function carte(f, v) {
+      if (!tank) return;
+      const el = document.createElement("div"), mots = v.txt.split(/\s+/).filter(Boolean);
+      el.className = "aqb a3q";
+      if (v.txt.length > 90) el.style.fontSize = "13px";
+      mots.forEach((m, i) => {
+        const s = document.createElement("span");
+        s.textContent = m;
+        el.appendChild(s);
+        i < mots.length - 1 && el.appendChild(document.createTextNode(" "));
+      });
+      tank.appendChild(el);
+      const [x, y] = proj(v.anc), cw = el.offsetWidth, L = T.MathUtils.clamp(x, cw / 2 + 8, Math.max(cw / 2 + 8, W - cw / 2 - 8));
+      el.style.left = L.toFixed(1) + "px";
+      el.style.bottom = (H - y + 10).toFixed(1) + "px";
+      el.style.setProperty("--tl", (x - L).toFixed(1) + "px");
+      el.style.transformOrigin = `calc(50% + ${(x - L).toFixed(1)}px) calc(100% + 12px)`;
+      el.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        f.vis && f.vis.ph === "lire" && depart(f);
+      });
+      v.el = el;
+      v.sp = [...el.querySelectorAll("span")];
+      if (v.cl) v.sp.forEach((s) => s.classList.add("v")), (v.k = v.sp.length);
+      else el.classList.add("grow");
+      requestAnimationFrame(() => el.classList.add("on"));
+      v.fin = Math.max(8, mots.length * 0.55) + (v.cl ? 2 : 0);
+    }
+    function depart(f) {
+      const v = f.vis;
+      if (!v || v.ph === "dep") return;
+      if (v.el) {
+        const el = v.el;
+        el.classList.add("pop");
+        setTimeout(() => el.remove(), 380);
+        v.el = null;
+        v.anc && !v.cl && burst(v.anc, 10);
+      }
+      v.ph = "dep";
+      v.t = 0;
+    }
+    function finVis(f) {
+      const v = f.vis;
+      if (!v) return;
+      v.el && v.el.remove();
+      if (v.bub) SF.remove(v.bub), v.bub.material.dispose(), (vb = null);
+      f.vis = null;
+      f.vz = 0;
+    }
+    function visUpd(f, dt) {
+      const v = f.vis, go = (ph) => ((v.ph = ph), (v.t = 0));
+      v.t += dt;
+      if (v.ph === "arr") {
+        const d = v.p.clone().sub(f.pos), dist = d.length(), sp = Math.max(0.32, f.spd || 0.3) * 1.25 * Math.min(1, 0.3 + dist);
+        f.vel.lerp(d.normalize().multiplyScalar(sp), 1 - Math.exp(-dt * 1.6));
+        f.pos.addScaledVector(f.vel, dt);
+        if (Math.hypot(f.vel.x, f.vel.z) > 0.05) f.ty = Math.atan2(-f.vel.z, f.vel.x);
+        if (dist < 0.14 || v.t > 16) (v.b = f.pos.clone()), go("tour");
+        return face(f, dt, f.ty === undefined ? f.yaw : f.ty, 2);
+      }
+      /* sur place, face à la vitre : la base revient doucement vers le point visé ; dz/dy = gestes */
+      v.b.lerp(v.p, 1 - Math.exp(-dt * 1.5));
+      f.vel.set(0, 0, 0);
+      const yr = face(f, dt, -Math.PI / 2 + v.ang, 2.4);
+      f.pitch = 0;
+      v.dz = v.dy = 0;
+      if (v.ph === "tour") {
+        if (v.t > 1.2) (f.blink = 0), go(v.cl ? "bulle" : "toc");
+      } else if (v.ph === "toc") {
+        const D = f.vTocD || 1.3, q = Math.min(1, v.t / D);
+        if (f.vToc) f.vToc(q, v);
+        else {
+          v.dz = 0.15 * bump(q, 0.2, 0.7);
+          if (!v.o1 && q > 0.45) (v.o1 = 1), onde(f, [f.avant || 0.7, 0, 0]);
+        }
+        if (q >= 1) go("souffle");
+      } else if (v.ph === "souffle") {
+        const q = Math.min(1, v.t / 1.25), m = bec(f);
+        if (!vb) {
+          vb = v.bub = new T.Sprite(new T.SpriteMaterial({ map: vbT, transparent: !0, depthWrite: !1, fog: !1 }));
+          SF.add(vb);
+        }
+        v.anc = m.clone().add(new V3(0, 0.42 * (f.sc || 1) + 0.28, 0));
+        const e = q * q * (3 - 2 * q);
+        v.bub.position.copy(m).lerp(v.anc, e);
+        v.bub.scale.setScalar(0.03 + 0.3 * e);
+        v.bub.material.opacity = 0.95;
+        f.vSouffle && f.vSouffle(q, v);
+        if (q >= 1) carte(f, v), go("bulle");
+      } else if (v.ph === "bulle") {
+        if (!v.el) v.anc = v.anc || bec(f).add(new V3(0, 0.42 * (f.sc || 1) + 0.28, 0)), carte(f, v);
+        if (v.bub) {
+          const q = Math.min(1, v.t / 0.35);
+          v.bub.scale.setScalar(0.33 + 0.25 * q);
+          v.bub.material.opacity = 0.95 * (1 - q);
+          if (q >= 1) SF.remove(v.bub), v.bub.material.dispose(), (v.bub = vb = null);
+        }
+        if (v.t > 0.3) go("lire");
+      } else if (v.ph === "lire") {
+        f.pitch = 0.06 * Math.sin(v.t * 2.2);
+        if (v.k < v.sp.length) {
+          v.wt -= dt;
+          if (v.wt <= 0) {
+            const s = v.sp[v.k++];
+            s.classList.add("v");
+            v.wt = 0.24 + 0.028 * s.textContent.length;
+            f.vLire && f.vLire(v.k);
+            if (Math.random() < 0.12) f.blink = 0;
+          }
+        } else if ((v.fin -= dt) <= 0) depart(f);
+      } else if (v.ph === "dep") {
+        const q = Math.min(1, v.t / 1.4);
+        if (f.vAdieu) f.vAdieu(q, v);
+        else f.bank = 0.4 * Math.sin(q * TAU * 2) * (1 - q);
+        if (q >= 1) {
+          finVis(f);
+          f.tgt.set(Math.sign(f.pos.x || 1) * B.x * rnd(0.6, 1), rnd(B.y0 + 0.4, B.y1), rnd(-2.4, -0.6));
+          f.boost = 1;
+          f.bt = rnd(12, 22);
+          return yr;
+        }
+      }
+      f.pos.copy(v.b);
+      f.pos.z += v.dz;
+      f.pos.y += v.dy;
+      return yr;
+    }
     return {
       T, V3, tex, GM, rnd, TAU, G: Gt, B, eye, EG, EM, CHEEK_G, CHEEK_M, SMILE_G, SMILE_M, addRim, emote, burst, burstUpd,
       act, steer, face, pickT, rollAng, blinkUpd, shadowUpd, place, hitOn, food, np, nG, NN,
+      bump, libre, sigPret, poussiere, lueur, fxUpd, onde, visite, visUpd, depart, finVis, bec, SF, calme,
     };
   }
 
@@ -669,6 +905,7 @@ const AQ3 = (() => {
     for (const id in A.anim)
       if (!on.has(id)) {
         const f = A.anim[id];
+        K.finVis(f);
         SF.remove(f.g);
         SF.remove(f.sh);
         for (let i = hits.length - 1; i >= 0; i--) if (hits[i].userData.c === f) hits.splice(i, 1);
@@ -767,6 +1004,7 @@ const AQ3 = (() => {
     t.insertBefore(cvF, t.querySelector(".aqm-haze"));
     t.insertBefore(labs, cvF.nextSibling);
     t.querySelectorAll(".fx.x3").forEach((x) => x.remove());
+    crs.forEach((f) => K.finVis(f));
     t.addEventListener("pointerdown", down, !0);
     const e = aqRead();
     (e.w || "nuit") !== wId && theme(e.w || "nuit");
@@ -823,7 +1061,7 @@ const AQ3 = (() => {
   };
   function down(e) {
     if (!tank || !crs.length || sale || (typeof aqEd !== "undefined" && aqEd) || tank.closest(".gdn")) return;
-    if (e.target.closest("button,a,input,.aqstw")) return;
+    if (e.target.closest("button,a,input,.aqstw,.a3q")) return;
     rc.r = rc.r || new T.Raycaster();
     rc.n = rc.n || new T.Vector2();
     ray(e);
@@ -835,6 +1073,8 @@ const AQ3 = (() => {
       addEventListener("click", sw, { capture: !0, once: !0 });
       setTimeout(() => removeEventListener("click", sw, !0), 700);
       const f = hs[0].object.userData.c;
+      if (f.vis) return void (f.vis.ph === "lire" && K.depart(f));
+      if (f.pause > 0 || f.busy > 0) return;
       f.tap();
       try {
         sfx(560 + (hs_(f.cid) % 9) * 70, 0.18);
@@ -951,7 +1191,7 @@ const AQ3 = (() => {
     if (sale) return void (frontOn && (RF.clear(), (frontOn = 0)));
     crs.forEach((f) => f.update(dt));
     emoUpd(dt);
-    const busy = K.burstUpd(dt) + foodUpd(dt);
+    const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);
     if (crs.length || emos.length || busy) {
       RF.render(SF, C);
       frontOn = 1;
@@ -965,8 +1205,38 @@ const AQ3 = (() => {
     } else if (frontOn) RF.clear(), (frontOn = 0);
   }
 
+  /* ---------- visite-citation d'un animal 3D ---------- */
+  A.visite = (id, txt) => {
+    const f = A.anim[id];
+    if (!f || f.vis || !tank) return !1;
+    if (!txt) {
+      const hk = (id === "hockey" || id === "gardien") && typeof AQHK !== "undefined" && Math.random() < 0.75;
+      const L = hk ? AQHK : typeof Q !== "undefined" ? Q : ["Respire. Tout va bien."];
+      txt = L[Math.floor(Math.random() * L.length)];
+    }
+    K.visite(f, txt);
+    return !0;
+  };
+
   /* ---------- raccords avec l'aquarium existant ---------- */
   {
+    /* visite-citation : un animal 3D peut être choisi comme un poisson 2D */
+    if (typeof aqQuoteGo === "function") {
+      const qg = aqQuoteGo;
+      aqQuoteGo = function () {
+        const t = document.getElementById("tank");
+        if (!t || !A.ok || t !== tank || !crs.length) return qg.apply(this, arguments);
+        if (document.hidden || sale || t.classList.contains("ed") || t.querySelector(".aqq,.a3q") || t.closest(".gdn")) return;
+        try {
+          if (aqBusy > Date.now() || (AQS && Object.values(AQS.F || {}).some((e) => "done" !== e.mode))) return;
+        } catch (x) {}
+        if (crs.some((f) => f.vis)) return;
+        const L = crs.filter((f) => !f.mange && !(f.pause > 0) && !(f.busy > 0) && !f.mode);
+        const n2 = [...t.querySelectorAll(".fx")].filter((e) => !e._dsh && !e.classList.contains("x3") && e.querySelector(".fi svg")).length;
+        if (!L.length || Math.random() * (n2 + L.length) < n2) return qg.apply(this, arguments);
+        A.visite(L[Math.floor(Math.random() * L.length)].cid);
+      };
+    }
     const th = tankHTML;
     tankHTML = function () {
       let h = th.apply(this, arguments);

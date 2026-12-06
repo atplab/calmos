@@ -87,3 +87,52 @@ body.calm .a3l .a3hg i {
 .aqfs.gdn .tank > .a3l {
   display: none;
 }
+/* visite-citation 3D : onde sur la vitre, carte née de la bulle, texte mot par mot */
+.tank > .a3onde {
+  position: absolute;
+  z-index: 7;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  border: 2px solid rgba(225, 248, 255, 0.85);
+  box-shadow: 0 0 10px rgba(200, 240, 255, 0.5), inset 0 0 6px rgba(200, 240, 255, 0.4);
+  pointer-events: none;
+  animation: a3onde 1.3s ease-out forwards;
+}
+@keyframes a3onde {
+  0% { transform: scale(0.3); opacity: 0.95; }
+  100% { transform: scale(calc(5 * var(--k, 1))); opacity: 0; border-width: 0.5px; }
+}
+.tank .aqb.a3q {
+  left: 50%;
+  bottom: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  z-index: 22;
+}
+.tank .aqb.a3q.grow {
+  scale: 0.12;
+  opacity: 0.3;
+  transition: opacity 0.45s, scale 0.6s cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+.tank .aqb.a3q.grow.on {
+  scale: 1;
+  opacity: 1;
+}
+.tank .aqb.a3q span {
+  opacity: 0;
+  transition: opacity 0.55s;
+}
+.tank .aqb.a3q span.v {
+  opacity: 1;
+}
+.tank .aqb.a3q.pop {
+  transition: opacity 0.3s, scale 0.3s;
+  scale: 1.1;
+  opacity: 0;
+}
+body.calm .tank .aqb.a3q span {
+  transition: none;
+}
