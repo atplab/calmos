@@ -41,6 +41,15 @@
   try {
     AQ3.nv();
   } catch (x) {}
+  /* vitrine temporaire : dans l'artifact (page en iframe), le poisson kombucha nage dans l'aquarium */
+  if (window.top !== window)
+    setTimeout(() => {
+      try {
+        FISH.some((x) => x.id === "kombucha") || FISH.push(NV.find((e) => e.id === "kombucha"));
+        const e = aqRead();
+        if (!e.f.kombucha) (e.f.kombucha = { t: Date.now() - HR, on: 1, n: "Kombu" }), st.set("aq", e);
+      } catch (x) {}
+    }, 0);
   const memo = (f) => {
     let v;
     return (K) => v || (v = f(K));
