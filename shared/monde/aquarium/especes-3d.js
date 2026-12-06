@@ -4103,4 +4103,745 @@ diffuseColor.rgb=pow(c,vec3(2.2));diffuseColor.a=uC*(0.75+0.25*y);`,
     K.place(f, rnd(0.74, 0.8), 1.8, 0.7);
     return f;
   };
+  /* ---------- lot 6 : Noël, étoile, raie aurore (d'après leurs dessins) ---------- */
+  const ETOILE_G = {};
+  const etoile3D = (K, r1, r2, d) => {
+    const k = r1 + "," + r2 + "," + d;
+    if (ETOILE_G[k]) return ETOILE_G[k];
+    const sh = new K.T.Shape();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? r2 : r1;
+      i ? sh.lineTo(Math.cos(a) * r, -Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, -Math.sin(a) * r);
+    }
+    return (ETOILE_G[k] = new K.T.ExtrudeGeometry(sh, { depth: d, bevelEnabled: !0, bevelThickness: d * 0.4, bevelSize: d * 0.4, bevelSegments: 2 }).translate(0, 0, -d / 2));
+  };
+  const orM = memo((K) => {
+    const m = new K.T.MeshToonMaterial({ color: 0xffcf4a, gradientMap: K.GM, emissive: 0x8a5a00, emissiveIntensity: 0.35 });
+    m.color.convertSRGBToLinear();
+    return m;
+  });
+  /* sprites qui s'envolent (flocons de neige, paquet-cadeau, étincelles) */
+  const volants = (K) => {
+    const L = [];
+    return {
+      add(tex, p, v, s, life, spin = 0) {
+        const sp = new K.T.Sprite(new K.T.SpriteMaterial({ map: tex, transparent: !0, depthWrite: !1 }));
+        sp.position.copy(p);
+        sp.scale.setScalar(0.01);
+        K.SF.add(sp);
+        L.push({ sp, v: v.clone(), s, life, t: 0, spin });
+      },
+      upd(dt) {
+        for (let i = L.length - 1; i >= 0; i--) {
+          const o = L[i];
+          o.t += dt;
+          o.sp.position.addScaledVector(o.v, dt);
+          o.v.multiplyScalar(Math.exp(-dt * 0.8));
+          o.sp.material.rotation += o.spin * dt;
+          o.sp.scale.setScalar(o.s * Math.min(1, o.t * 5));
+          o.sp.material.opacity = Math.min(1, (o.life - o.t) / 0.6);
+          if (o.t >= o.life) K.SF.remove(o.sp), o.sp.material.dispose(), L.splice(i, 1);
+        }
+      },
+      vider() {
+        L.forEach((o) => (K.SF.remove(o.sp), o.sp.material.dispose()));
+        L.length = 0;
+      },
+    };
+  };
+  const NOEL_T = memo((K) => ({
+    flocon: K.tex(64, 64, (g) => {
+      g.strokeStyle = "rgba(255,255,255,.95)";
+      g.lineWidth = 4;
+      g.lineCap = "round";
+      g.translate(32, 32);
+      for (let i = 0; i < 6; i++) {
+        g.rotate(Math.PI / 3);
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(0, -26);
+        g.moveTo(0, -14);
+        g.lineTo(-7, -21);
+        g.moveTo(0, -14);
+        g.lineTo(7, -21);
+        g.stroke();
+      }
+    }),
+    cadeau: K.tex(64, 64, (g) => {
+      g.fillStyle = "#e23b3b";
+      g.fillRect(12, 22, 40, 34);
+      g.fillStyle = "#c22a2a";
+      g.fillRect(9, 16, 46, 10);
+      g.fillStyle = "#ffd54a";
+      g.fillRect(28, 16, 8, 40);
+      g.beginPath();
+      g.ellipse(24, 13, 8, 5, -0.5, 0, Math.PI * 2);
+      g.ellipse(40, 13, 8, 5, 0.5, 0, Math.PI * 2);
+      g.fill();
+    }),
+    eclat: K.tex(64, 64, (g) => {
+      const r = g.createRadialGradient(32, 32, 1, 32, 32, 30);
+      r.addColorStop(0, "rgba(255,255,240,1)");
+      r.addColorStop(0.3, "rgba(255,230,150,.8)");
+      r.addColorStop(1, "rgba(255,230,150,0)");
+      g.fillStyle = r;
+      g.beginPath();
+      g.moveTo(32, 2);
+      g.quadraticCurveTo(36, 28, 62, 32);
+      g.quadraticCurveTo(36, 36, 32, 62);
+      g.quadraticCurveTo(28, 36, 2, 32);
+      g.quadraticCurveTo(28, 28, 32, 2);
+      g.fill();
+    }),
+  }));
+  const ding = (f) => {
+    try {
+      sfx(f, 0.06);
+    } catch (x) {}
+  };
+
+  /* =====================================================================================
+     POISSON PÈRE NOËL — d'après son dessin : poisson rouge écaillé, bonnet rouge à rebord et pompon
+     blancs, petite barbe duveteuse, lèvres roses. Repos : rit « ho ho », ventre qui tressaute, bulles en
+     rythme. Toucher : lance une poignée de flocons de neige scintillants. Repas : goûte puis se tapote le
+     ventre. Visite : frappe comme à une porte (clochette) ; se lisse la barbe ; laisse un paquet-bulle.
+     ===================================================================================== */
+  const noel = memo((K) => {
+    const P = poisson(K), { T, TAU } = K;
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.6)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(1.0,0.86,0.86),vec3(0.86,0.12,0.14),smoothstep(0.12,0.5,ht));
+c=mix(c,vec3(0.64,0.06,0.1),smoothstep(0.82,0.98,ht));
+float sx=vP.x*26.0,sy=kAng*7.0+mod(floor(sx),2.0)*0.5;vec2 sf=vec2(fract(sx),fract(sy)-0.5);
+float arc=1.0-smoothstep(0.04,0.1,abs(length(sf)-0.5));float zone=smoothstep(-0.6,-0.4,vP.x)*(1.0-smoothstep(0.22,0.32,vP.x));
+c*=1.0-0.14*arc*zone;c+=0.07*arc*zone*smoothstep(0.4,0.8,ht);
+float gd=abs(length(vec2(vP.x-0.42,vP.y*1.1))-0.15);c*=1.0-0.25*(1.0-smoothstep(0.004,0.011,gd))*step(vP.x,0.34)*(1.0-smoothstep(0.1,0.18,abs(vP.y)));
+float chx=(vP.x-0.45)/0.05,chy=(vP.y+0.06)/0.035;c=mix(c,vec3(1.0,0.6,0.62),0.45*exp(-(chx*chx+chy*chy)));
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const G = [-0.62, 0.56, 0.02, 0.28, 1.7, 1.4];
+    const bodyG = P.bodyGeo(...G, 0.6, 80, 30), prof = P.profil(...G);
+    const pal = ["rgba(255,120,120,.9)", "rgba(220,40,50,.55)", "rgba(255,210,210,.5)"];
+    const FINS = nageoires(K, P, { pal, prof, queue: [0.5, 0.56, -0.56], dors: [0.38, 0.18, -0.16, 0.3], anal: [0.24, 0.13, -0.26, -0.26], pec: [0.2, 0.12, 0.24, -0.08, 0.14] });
+    /* bonnet : cône courbé rouge + rebord et pompon blancs */
+    const BON_G = new T.ConeGeometry(0.13, 0.34, 20, 8, !0).translate(0, 0.17, 0);
+    {
+      const p = BON_G.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const y = p.getY(i) / 0.34;
+        p.setX(i, p.getX(i) - 0.14 * y * y);
+      }
+      BON_G.computeVertexNormals();
+    }
+    const REB_G = new T.TorusGeometry(0.13, 0.04, 10, 28).rotateX(Math.PI / 2);
+    const POM_G = new T.SphereGeometry(0.05, 14, 10);
+    const BARBE_G = new T.SphereGeometry(1, 12, 8);
+    const rouge = toonM(K, 0xd8262e), blanc = toonM(K, 0xfbfaf6);
+    const fluff = (m) => {
+      m.customProgramCacheKey = () => "fluff";
+      m.onBeforeCompile = (s) => {
+        s.vertexShader = "varying vec3 vS;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvS=position;");
+        s.fragmentShader = "varying vec3 vS;\n" + NOISE + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb*=0.88+0.16*fbm(vS*26.0);");
+      };
+      return m;
+    };
+    fluff(blanc);
+    return { P, BODY, bodyG, FINS, BON_G, REB_G, POM_G, BARBE_G, rouge, blanc };
+  });
+  E.noel = (K) => {
+    const { T, V3, rnd, TAU, bump, B } = K, R = noel(K), U = UU(K), m = monter(K, R, U, "1.0,0.85,0.85"), TX = NOEL_T(K);
+    const g = m.g, eyes = [K.eye(1, 0.42, 0.06, 0.12), K.eye(-1, 0.42, 0.06, 0.12)];
+    cercler(K, eyes, 0x3a9a5a);
+    eyes.forEach((e) => g.add(e.g));
+    const mouth = bouche(K, g, 0xff9aa0, 0.56, -0.04);
+    const bon = new T.Group();
+    bon.position.set(0.3, 0.2, 0);
+    bon.rotation.z = -0.15;
+    bon.add(new T.Mesh(R.BON_G, R.rouge), new T.Mesh(R.REB_G, R.blanc));
+    const pom = new T.Mesh(R.POM_G, R.blanc);
+    pom.position.set(-0.14, 0.34, 0);
+    bon.add(pom);
+    g.add(bon);
+    const barbe = new T.Group();
+    [[0.5, -0.12, 0, 0.06], [0.46, -0.15, 0.05, 0.05], [0.46, -0.15, -0.05, 0.05], [0.42, -0.18, 0, 0.055]].forEach(([x, y, z, r]) => {
+      const b = new T.Mesh(R.BARBE_G, R.blanc);
+      b.position.set(x, y, z);
+      b.scale.setScalar(r);
+      barbe.add(b);
+    });
+    g.add(barbe);
+    const vol = volants(K);
+    const f = { g, U, eyes, spd: rnd(0.24, 0.3), emo: [0.3, 0.7], bouche: 0.32, avant: 0.6, bec: [0.57, -0.04, 0], ancH: 0.7 };
+    K.hitOn(m.body, f);
+    f.dispose = () => vol.vider();
+    let hoho = 0, hb = 0, tape = 0, toc = 0, lisse = 0;
+    f.tap = () => {
+      f.busy = 1.2;
+      for (let i = 0; i < 12; i++) {
+        const a = rnd(-0.6, 0.6) + Math.PI / 2;
+        vol.add(TX.flocon, f.g.localToWorld(new V3(0.3, 0.35, 0)), new V3(Math.cos(a) * rnd(0.3, 0.8), rnd(0.5, 1.1), rnd(-0.5, 0.5)), rnd(0.07, 0.12), rnd(2, 3), rnd(-2, 2));
+      }
+      K.emote(f, "star");
+    };
+    f.repasFin = () => ((tape = 1.6), (f.pause = 1.6));
+    f.vTocD = 1.6;
+    f.vToc = (q, v) => {
+      toc = bump(q, 0.08, 0.36) + bump(q, 0.42, 0.7);
+      v.dz = 0.08 * toc;
+      if (!v.o1 && q > 0.22) (v.o1 = 1), K.onde(f, [0.6, -0.02, 0], 0.7), ding(1320);
+      if (!v.o2 && q > 0.56) (v.o2 = 1), K.onde(f, [0.6, -0.02, 0], 0.7), ding(1568);
+    };
+    f.vLire = () => (lisse = 1);
+    f.vAdieu = (q, v) => !v.ca && q > 0.2 && ((v.ca = 1), vol.add(TX.cadeau, f.g.localToWorld(new V3(0.5, 0.2, 0)), new V3(0, 0.35, 0), 0.16, 4));
+    f.update = (dt) => {
+      /* repos : rit « ho ho » */
+      if (K.sigPret(f, dt, 14, 24)) (hoho = 2.8), (f.pause = 2.8), (f.busy = 2.8), (hb = 0);
+      const dy = nage(K, f, dt, 2);
+      let sq = 0, bz = 0, mo = 0;
+      if (hoho > 0) {
+        hoho = Math.max(0, hoho - dt);
+        f.busy = hoho;
+        const q = 1 - hoho / 2.8, k = Math.floor(q * 6);
+        sq = 0.06 * Math.abs(Math.sin(q * Math.PI * 6));
+        mo = Math.abs(Math.sin(q * Math.PI * 6));
+        if (k > hb) (hb = k), K.burst(f.g.localToWorld(new V3(0.6, 0, 0)), 1);
+        if (q > 0.1 && !f.hn) (f.hn = 1), K.emote(f, "note");
+        if (hoho <= 0) f.hn = 0;
+      }
+      if (tape > 0) (tape = Math.max(0, tape - dt)), (sq = 0.05 * Math.abs(Math.sin((1 - tape / 1.6) * Math.PI * 4))), (bz = 0.1 * Math.sin((1 - tape / 1.6) * Math.PI * 4)), tape < dt * 2 && K.emote(f, "heart");
+      lisse = Math.max(0, lisse - dt * 1.5);
+      vol.upd(dt);
+      f.g.position.copy(f.pos);
+      f.g.rotation.set(f.bank + bz, f.yaw, f.pitch + (f.vis && f.vis.ph === "toc" ? -0.05 * toc : 0));
+      m.body.scale.set(1, 1 - sq, 1 + sq);
+      barbe.rotation.x = 0.15 * Math.sin(lisse * 10) * lisse;
+      bon.rotation.x = 0.05 * Math.sin(K.G.value * 1.4);
+      pom.position.y = 0.34 + 0.01 * Math.sin(K.G.value * 2);
+      mouth.scale.y = 0.012 + 0.014 * mo;
+      K.blinkUpd(f, dt, 1);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.68, 0.74), 1.8, 0.9);
+    return f;
+  };
+
+  /* =====================================================================================
+     POISSON SAPIN DE NOËL — d'après son dessin : poisson vert à franges d'aiguilles de sapin, guirlande
+     dorée ondulée, boules de couleur, neige sur le dos, queue brune en tronc, étoile dorée au bout d'une
+     tige. Repos : ses boules clignotent en guirlande. Toucher : tourne sur lui-même comme un sapin musical,
+     l'étoile brille. Repas : le flocon devient une boule sur ses branches avant d'être mangé.
+     Visite : toc de l'étoile qui tinte ; une boule s'allume par mot ; l'étoile scintille au départ.
+     ===================================================================================== */
+  const sapin = memo((K) => {
+    const P = poisson(K), { T } = K;
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.6)),0.0001);float ht=kAng*0.5+0.5;
+vec3 c=mix(vec3(0.5,0.78,0.4),vec3(0.16,0.5,0.24),smoothstep(0.2,0.8,ht));
+float ai=abs(fract(vP.x*30.0+kAng*4.0)-0.5);c*=1.0-0.12*(1.0-smoothstep(0.05,0.15,ai));
+float gl=abs(ht-0.5-0.12*sin(vP.x*14.0));float gu=1.0-smoothstep(0.012,0.022,gl);
+float gl2=abs(ht-0.3-0.1*sin(vP.x*14.0+2.0));gu=max(gu,(1.0-smoothstep(0.012,0.022,gl2))*step(vP.x,0.25));
+c=mix(c,vec3(1.0,0.82,0.3)*(1.0+uL*0.5),gu*smoothstep(-0.6,-0.5,vP.x)*(1.0-smoothstep(0.3,0.38,vP.x)));
+float sn=smoothstep(0.84,0.92,ht+0.03*sin(vP.x*30.0))*smoothstep(-0.5,-0.3,vP.x)*(1.0-smoothstep(0.2,0.35,vP.x));c=mix(c,vec3(0.97,0.98,1.0),sn);
+float chx=(vP.x-0.44)/0.05,chy=(vP.y+0.06)/0.035;c=mix(c,vec3(1.0,0.66,0.62),0.4*exp(-(chx*chx+chy*chy)));
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const G = [-0.6, 0.56, 0.02, 0.27, 1.7, 1.4];
+    const bodyG = P.bodyGeo(...G, 0.6, 80, 30), prof = P.profil(...G);
+    /* franges d'aiguilles : bord en dents de scie, traits verts serrés, pointes enneigées */
+    const aig = (g) => {
+      g.moveTo(256, 256);
+      g.lineTo(0, 256);
+      g.lineTo(0, 110);
+      for (let x = 0; x < 256; x += 21) g.lineTo(x + 10, 18), g.lineTo(Math.min(256, x + 21), 110);
+    };
+    const aigT = finX(K, aig, {
+      cs: [[0, "rgba(60,150,70,.98)"], [1, "rgba(30,110,50,.95)"]],
+      ray: "rgba(20,80,35,.6)",
+      rw: 2,
+      n: 30,
+      ax: 128,
+      ay: 400,
+      a0: -2.1,
+      a1: -1.05,
+      post: (g) => {
+        g.fillStyle = "rgba(255,255,255,.9)";
+        for (let x = 0; x < 256; x += 21) g.beginPath(), g.arc(x + 10, 30, 6, 0, Math.PI * 2), g.fill();
+      },
+    });
+    const tronc = (g) => {
+      g.moveTo(256, 100);
+      g.bezierCurveTo(180, 60, 60, 20, 10, 40);
+      g.bezierCurveTo(40, 100, 40, 156, 10, 216);
+      g.bezierCurveTo(60, 236, 180, 196, 256, 156);
+    };
+    const FINS = [
+      { tex: aigT, geo: P.finCorps(prof, -0.58, 0.3, (u) => 0.2 * Math.sin(Math.PI * (0.1 + 0.9 * u)) + 0.05, 0), b: [0, 0], v: 1 },
+      { tex: aigT, geo: P.finCorps(prof, -0.58, 0.24, (u) => 0.17 * Math.sin(Math.PI * (0.1 + 0.9 * u)) + 0.05, 1), b: [0, 0], v: 1 },
+      FP(K, finX(K, tronc, { cs: [[0, "rgba(150,96,56,.97)"], [1, "rgba(110,66,36,.92)"]], ray: "rgba(80,44,20,.5)", rw: 3, ax: 300, ay: 128, a0: 2.5, a1: 3.8 }), 0.42, 0.42, -0.74, 0, [-0.54, 0]),
+      ...nageoires(K, P, { pal: ["rgba(80,170,90,.9)", "rgba(40,120,60,.6)", "rgba(220,255,220,.4)"], pec: [0.18, 0.1, 0.24, -0.08, 0.13] }),
+    ];
+    /* boules (positions sur la peau) */
+    const BOULES = [[-0.36, 0.1], [-0.22, -0.08], [-0.1, 0.14], [0.04, -0.04], [0.16, 0.1], [-0.3, -0.16], [-0.02, -0.18], [0.24, -0.06]].map(([x, y], i) => {
+      const hy = prof(x), z = 0.6 * hy * Math.sqrt(Math.max(0, 1 - (y / hy) ** 2));
+      return [x, y, z * 0.97, i];
+    });
+    const BOULE_G = new T.SphereGeometry(0.028, 12, 8);
+    const COL = [0xe8384a, 0x3a7aff, 0xb054e8, 0xffc83a];
+    const TIGE_G = tube(K, [[0, 0, 0], [-0.02, 0.12, 0], [0.06, 0.22, 0], [0.16, 0.24, 0]], 0.008);
+    return { P, BODY, bodyG, FINS, BOULES, BOULE_G, COL, TIGE_G };
+  });
+  E.sapin = (K) => {
+    const { T, V3, rnd, TAU, bump, B } = K, R = sapin(K), U = UU(K), m = monter(K, R, U, "0.85,1.0,0.85"), TX = NOEL_T(K);
+    const g = m.g, eyes = [K.eye(1, 0.42, 0.06, 0.12), K.eye(-1, 0.42, 0.06, 0.12)];
+    cercler(K, eyes, 0xf0b030);
+    eyes.forEach((e) => g.add(e.g));
+    const mouth = bouche(K, g, 0xd88a86, 0.56, -0.04);
+    /* boules colorées des deux côtés ; chacune a son matériau pour clignoter */
+    const boules = [];
+    R.BOULES.forEach(([x, y, z, i]) =>
+      [1, -1].forEach((sd) => {
+        const mt = new T.MeshToonMaterial({ color: R.COL[i % 4], gradientMap: K.GM, emissive: R.COL[i % 4], emissiveIntensity: 0.1 });
+        mt.color.convertSRGBToLinear();
+        mt.emissive.convertSRGBToLinear();
+        const b = new T.Mesh(R.BOULE_G, mt);
+        b.position.set(x, y, sd * z);
+        g.add(b);
+        boules.push({ b, mt, i });
+      }),
+    );
+    const tige = pivot(K, g, 0.26, 0.22, 0);
+    tige.add(new T.Mesh(R.TIGE_G, toonM(K, 0xc89a40)));
+    const star = new T.Mesh(etoile3D(K, 0.065, 0.03, 0.02), orM(K));
+    star.position.set(0.18, 0.24, 0);
+    tige.add(star);
+    const sg = K.lueur("#ffe38a");
+    sg.position.copy(star.position);
+    sg.scale.setScalar(0.3);
+    tige.add(sg);
+    /* boule-flocon du repas */
+    const bonus = new T.Mesh(R.BOULE_G, orM(K));
+    bonus.visible = !1;
+    g.add(bonus);
+    const f = { g, U, eyes, spd: rnd(0.24, 0.3), emo: [0.3, 0.7], bouche: 0.32, avant: 0.72, bec: [0.57, -0.04, 0], ancH: 0.66 };
+    K.hitOn(m.body, f);
+    let gui = 0, tour = 0, bn = 0, toc = 0, kk = -1, sc = 0;
+    f.tap = () => {
+      tour = 2.6;
+      f.busy = 2.6;
+      f.pause = 2.6;
+      ding(1568);
+    };
+    f.repas = () => {
+      bn = 1.4;
+      f.pause = 1.4;
+      bonus.position.set(rnd(-0.3, 0.1), rnd(-0.08, 0.12), 0.16);
+      bonus.visible = !0;
+    };
+    f.vTocD = 1.6;
+    f.vToc = (q, v) => {
+      toc = bump(q, 0.1, 0.45) + bump(q, 0.5, 0.85);
+      v.dz = 0.05 * toc;
+      if (!v.o1 && q > 0.28) (v.o1 = 1), K.onde(f, [0.5, 0.46, 0], 0.6, "rgba(255,220,120,.95)"), ding(2093);
+      if (!v.o2 && q > 0.68) (v.o2 = 1), K.onde(f, [0.5, 0.46, 0], 0.6, "rgba(255,220,120,.95)"), ding(2637);
+    };
+    f.vLire = (k) => (kk = (k - 1) % boules.length);
+    f.vAdieu = (q) => (sc = q);
+    f.update = (dt) => {
+      /* repos : guirlande qui clignote */
+      if (K.sigPret(f, dt, 12, 22)) (gui = 4), (f.busy = 4);
+      const dy = nage(K, f, dt, 2);
+      let spin = 0, tz = 0.06 * Math.sin(K.G.value * 1.2), L = 0.5 + 0.2 * Math.sin(K.G.value * 2);
+      if (gui > 0) (gui = Math.max(0, gui - dt)), (f.busy = gui);
+      if (tour > 0) {
+        /* sapin musical */
+        tour = Math.max(0, tour - dt);
+        const q = 1 - tour / 2.6;
+        spin = TAU * ease(q);
+        L = 1.3;
+        if (q > 0.2 && !f.tn) (f.tn = 1), K.emote(f, "note");
+        if (tour <= 0) f.tn = 0;
+      }
+      if (bn > 0) {
+        bn = Math.max(0, bn - dt);
+        const q = 1 - bn / 1.4;
+        bonus.scale.setScalar(q < 0.7 ? Math.min(2.4, q * 8) : 2.4 * (1 - (q - 0.7) / 0.3));
+        if (bn <= 0) bonus.visible = !1;
+      }
+      if (f.vis) {
+        if (f.vis.ph === "toc") (tz = -0.7 * toc), (L = 0.6 + toc);
+        else if (f.vis.ph === "dep") L = 1 + Math.abs(Math.sin(sc * 20));
+      } else kk = -1;
+      tige.rotation.z = tz;
+      star.rotation.y = K.G.value * 0.7 + spin;
+      sg.material.opacity = Math.min(1, 0.4 + 0.4 * L);
+      sg.scale.setScalar(0.25 + 0.15 * L);
+      U.uL.value = L * 0.5;
+      boules.forEach((o, j) => {
+        let e = 0.12;
+        if (gui > 0) e = 0.15 + 1.1 * Math.max(0, Math.sin(K.G.value * 6 - o.i * 0.9));
+        if (tour > 0) e = 0.9;
+        if (kk >= 0 && (o.i === kk % 8)) e = 1.4;
+        o.mt.emissiveIntensity += (e - o.mt.emissiveIntensity) * Math.min(1, dt * 10);
+      });
+      f.g.position.copy(f.pos);
+      f.g.rotation.set(f.bank, f.yaw + spin, f.pitch);
+      mouth.scale.y = 0.012 + (bn > 0 ? 0.01 : 0);
+      K.blinkUpd(f, dt, 1);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.68, 0.74), 1.8, 0.9);
+    return f;
+  };
+
+  /* =====================================================================================
+     POISSON BOULE DE NOËL — d'après son dessin : boule rouge brillante à bandes dorées, pois blancs, petite
+     étoile, attache dorée et crochet, queue et nageoires dorées. Repos : suspendu, se balance en pendule.
+     Toucher : tinte et tourne sur lui-même en reflétant la lumière. Repas : rebondit vers le flocon.
+     Visite : tinte contre la vitre comme un verre ; un reflet glisse pendant la lecture ; roule et s'en va.
+     ===================================================================================== */
+  const boule = memo((K) => {
+    const P = poisson(K), { T } = K;
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.95)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(0.95,0.32,0.36),vec3(0.72,0.08,0.14),smoothstep(0.3,0.95,ht));
+float b1=1.0-smoothstep(0.012,0.02,abs(ht-0.36)),b2=1.0-smoothstep(0.012,0.02,abs(ht-0.66)),b3=1.0-smoothstep(0.018,0.026,abs(vP.x-0.14));
+vec3 gold=vec3(1.0,0.82,0.36);c=mix(c,gold,max(max(b1,b2),b3));
+vec2 q=vec2(vP.x*12.0,kAng*4.0);vec2 qi=floor(q);float d=(1.0-smoothstep(0.1,0.15,length(fract(q)-0.5)))*step(0.55,h3(vec3(qi,2.0)))*(1.0-max(max(b1,b2),b3));
+c=mix(c,vec3(1.0,0.96,0.95),d);
+float sh=exp(-pow((vP.x-0.05-uW)/0.08,2.0)-pow((ht-0.78)/0.08,2.0));c+=vec3(1.0,0.95,0.95)*0.7*sh;
+c+=0.25*pow(1.0-irs,2.0)*vec3(1.0,0.7,0.7)+uL*0.3*vec3(1.0,0.9,0.8);
+float chx=(vP.x-0.34)/0.05,chy=(vP.y+0.06)/0.04;c=mix(c,vec3(1.0,0.6,0.62),0.3*exp(-(chx*chx+chy*chy)));
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const G = [-0.42, 0.44, 0.0, 0.42, 2.0, 2.0];
+    const bodyG = P.bodyGeo(...G, 0.95, 60, 40);
+    const pal = ["rgba(255,214,110,.95)", "rgba(235,170,60,.7)", "rgba(200,130,30,.5)"];
+    const FINS = nageoires(K, P, { pal, queue: [0.44, 0.5, -0.4], pec: [0.16, 0.12, 0.12, -0.1, 0.38] });
+    const CAP_G = new T.CylinderGeometry(0.075, 0.085, 0.07, 18).translate(0, 0.035, 0);
+    const CRO_G = new T.TorusGeometry(0.04, 0.012, 8, 20);
+    return { P, BODY, bodyG, FINS, CAP_G, CRO_G };
+  });
+  E.boule = (K) => {
+    const { T, V3, rnd, TAU, bump, B } = K, R = boule(K), U = UU(K), m = monter(K, R, U, "1.0,0.85,0.85");
+    const g = m.g, eyes = [K.eye(1, 0.3, 0.1, 0.27), K.eye(-1, 0.3, 0.1, 0.27)];
+    eyes.forEach((e) => g.add(e.g));
+    const mouth = bouche(K, g, 0x9a2030, 0.44, -0.06);
+    const cap = new T.Group();
+    cap.position.set(-0.02, 0.4, 0);
+    cap.add(new T.Mesh(R.CAP_G, orM(K)));
+    const cro = new T.Mesh(R.CRO_G, orM(K));
+    cro.position.y = 0.1;
+    cap.add(cro);
+    g.add(cap);
+    const st = new T.Mesh(etoile3D(K, 0.045, 0.02, 0.012), orM(K));
+    st.position.set(0.05, 0.28, 0.3);
+    st.rotation.y = 0.4;
+    g.add(st);
+    const f = { g, U, eyes, spd: rnd(0.22, 0.28), emo: [0.1, 0.75], bouche: 0.36, avant: 0.44, bec: [0.44, -0.06, 0], ancH: 0.72 };
+    K.hitOn(m.body, f);
+    let pend = 0, tin = 0, rebond = 0, roule = 0, refl = 0;
+    f.tap = () => {
+      tin = 1.8;
+      f.busy = 1.8;
+      f.pause = 1.8;
+      ding(2637);
+      setTimeout(() => ding(3136), 120);
+    };
+    f.vToc = (q, v) => {
+      v.dz = 0.12 * bump(q, 0.2, 0.6);
+      if (!v.o1 && q > 0.42) (v.o1 = 1), K.onde(f, [0.44, 0, 0], 0.8), ding(3136);
+    };
+    f.vLire = () => (refl = 1);
+    f.vAdieu = (q) => (roule = q);
+    f.update = (dt) => {
+      /* repos : suspendu à son crochet, en pendule */
+      if (K.sigPret(f, dt, 14, 24)) (pend = 5), (f.pause = 5), (f.busy = 5);
+      const dy = nage(K, f, dt, 1.6, 0.8);
+      let rz = 0, spin = 0, by = 0, bk = 0;
+      if (pend > 0) {
+        pend = Math.max(0, pend - dt);
+        f.busy = pend;
+        const q = 1 - pend / 5, a = 0.28 * Math.sin(q * TAU * 2.2) * bump(q, 0, 1);
+        bk = a;
+        by = 0.4 * (1 - Math.cos(a)) * 0.5;
+        f.pitch *= 0.9;
+      }
+      if (tin > 0) (tin = Math.max(0, tin - dt)), (spin = TAU * ease(1 - tin / 1.8)), (U.uL.value = bump(1 - tin / 1.8, 0, 1));
+      else U.uL.value *= 0.9;
+      /* repas : rebondit vers le flocon */
+      if (f.mange) (rebond += dt * 7), (by = 0.12 * Math.abs(Math.sin(rebond)));
+      if (f.vis && f.vis.ph === "lire") (refl = Math.max(0, refl - dt * 1.2)), (U.uW.value = -0.3 + 0.6 * (1 - refl));
+      else U.uW.value = 0.0 + 0.04 * Math.sin(K.G.value * 0.7);
+      if (f.vis && f.vis.ph === "dep") bk = TAU * ease(roule);
+      else if (!f.vis) roule = 0;
+      f.g.position.copy(f.pos);
+      f.g.position.y += by;
+      f.g.rotation.set(f.bank * 0.5 + bk, f.yaw + spin, f.pitch * 0.4);
+      mouth.scale.y = 0.012 + (f.mange ? 0.008 : 0);
+      K.blinkUpd(f, dt, 1.25);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.6, 0.66), 1.1, 1.1);
+    return f;
+  };
+
+  /* =====================================================================================
+     POISSON ÉTOILE — d'après son dessin : corps en dégradé rose-violet vers cyan givré, constellation
+     dessinée sur le flanc, grandes nageoires translucides lavande, longues traînes de comète rose et bleue,
+     étoile dorée sur la tête, halo. Repos : déploie ses nageoires et tourne lentement en scintillant.
+     Toucher : éclat d'étoile, cinq étincelles. Repas : fait tourner le flocon en orbite avant de le gober.
+     Visite : arrive en étoile filante, toc d'étincelle ; sa constellation s'allume au rythme des mots ;
+     repart en tournoyant.
+     ===================================================================================== */
+  const etoileP = memo((K) => {
+    const P = poisson(K), { T } = K;
+    const BODY = `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.6)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
+vec3 c=mix(vec3(0.78,0.42,1.0),vec3(0.75,0.95,1.0),smoothstep(-0.55,0.35,vP.x));
+c=mix(c,vec3(1.0,0.6,0.88),(1.0-smoothstep(-0.65,-0.35,vP.x))*0.6);
+c=mix(c,c*0.82,smoothstep(0.7,0.95,ht));c+=0.12*(1.0-irs)*vec3(0.8,0.9,1.0);
+vec2 p=vec2(vP.x,vP.y);float ln=0.0,dt=0.0;
+vec2 A=vec2(-0.36,0.04),Bp=vec2(-0.2,0.11),Cp=vec2(-0.04,0.03),D=vec2(0.1,0.1),E2=vec2(0.0,-0.09);
+float l1=length(p-A-clamp(dot(p-A,Bp-A)/dot(Bp-A,Bp-A),0.0,1.0)*(Bp-A));
+float l2=length(p-Bp-clamp(dot(p-Bp,Cp-Bp)/dot(Cp-Bp,Cp-Bp),0.0,1.0)*(Cp-Bp));
+float l3=length(p-Cp-clamp(dot(p-Cp,D-Cp)/dot(D-Cp,D-Cp),0.0,1.0)*(D-Cp));
+float l4=length(p-Cp-clamp(dot(p-Cp,E2-Cp)/dot(E2-Cp,E2-Cp),0.0,1.0)*(E2-Cp));
+float lit=0.4+0.6*uC;
+ln=(1.0-smoothstep(0.005,0.011,min(min(l1,l2),min(l3,l4))))*(0.55+0.45*uC);
+dt=max(max(1.0-smoothstep(0.016,0.026,length(p-A)),1.0-smoothstep(0.012,0.02,length(p-Bp))),max(max(1.0-smoothstep(0.012,0.02,length(p-Cp)),1.0-smoothstep(0.012,0.02,length(p-D))),1.0-smoothstep(0.012,0.02,length(p-E2))));
+float sid=step(0.1,abs(vP.z));c=mix(c,vec3(1.0,1.0,1.0)*(1.0+uL),clamp(ln+dt*lit*1.3,0.0,1.0)*sid);
+float chx=(vP.x-0.42)/0.05,chy=(vP.y+0.06)/0.035;c=mix(c,vec3(1.0,0.66,0.86),0.4*exp(-(chx*chx+chy*chy)));
+diffuseColor.rgb=pow(c,vec3(2.2));
+`;
+    const G = [-0.6, 0.56, 0.02, 0.24, 1.7, 1.4];
+    const bodyG = P.bodyGeo(...G, 0.6, 80, 30), prof = P.profil(...G);
+    const aile = (g) => {
+      g.moveTo(256, 256);
+      g.lineTo(0, 256);
+      g.bezierCurveTo(10, 140, 80, 20, 200, 10);
+      g.bezierCurveTo(220, 60, 240, 160, 256, 220);
+    };
+    const ai = { cs: [[0, "rgba(200,200,255,.75)"], [1, "rgba(150,170,255,.35)"]], ray: "rgba(255,255,255,.45)", rw: 2, ax: 300, ay: 330, a0: -2.6, a1: -1.4, edge: "rgba(255,255,255,.45)", ew: 6 };
+    const FINS = [
+      { tex: finX(K, aile, ai), geo: P.finCorps(prof, -0.32, 0.18, (u) => 0.34 * Math.sin(Math.PI * (0.1 + 0.85 * u)) + 0.04, 0), b: [0, 0], v: 1 },
+      { tex: finX(K, aile, ai), geo: P.finCorps(prof, -0.3, 0.16, (u) => 0.3 * Math.sin(Math.PI * (0.1 + 0.85 * u)) + 0.04, 1), b: [0, 0], v: 1 },
+      ...nageoires(K, P, { pal: ["rgba(230,220,255,.6)", "rgba(190,190,255,.25)", "rgba(255,255,255,.35)"], pec: [0.18, 0.11, 0.24, -0.06, 0.12] }),
+    ];
+    /* traînes de comète */
+    const TR = [0.16, 0.06, -0.06, -0.16].map((y, i) => tube(K, [[-0.5, y * 0.4, 0], [-0.8, y * 0.8, 0.01], [-1.1, y * 1.2, 0], [-1.45, y * 1.6, 0]], 0.012 - i * 0.001));
+    const trM = [0xff8ad8, 0x9ad8ff, 0xb89aff, 0x8ae8ff].map((c) => {
+      const m = new T.MeshBasicMaterial({ color: c, transparent: !0, opacity: 0.8, depthWrite: !1 });
+      m.color.convertSRGBToLinear();
+      return m;
+    });
+    return { P, BODY, bodyG, FINS, TR, trM };
+  });
+  E.etoile = (K) => {
+    const { T, V3, rnd, TAU, bump, B, food } = K, R = etoileP(K), U = { ...UU(K), uC: { value: 0 }, uE: { value: 0 } }, m = monter(K, R, U, "0.9,0.9,1.0"), TX = NOEL_T(K);
+    const g = m.g, eyes = [K.eye(1, 0.42, 0.05, 0.1), K.eye(-1, 0.42, 0.05, 0.1)];
+    cercler(K, eyes, 0x8a5aff);
+    eyes.forEach((e) => g.add(e.g));
+    const mouth = bouche(K, g, 0xd07ab0, 0.56, -0.03);
+    const trs = R.TR.map((geo, i) => {
+      const p = pivot(K, g, 0, 0, 0);
+      p.add(new T.Mesh(geo, R.trM[i]));
+      return p;
+    });
+    const st = new T.Mesh(etoile3D(K, 0.06, 0.027, 0.016), orM(K));
+    st.position.set(0.22, 0.3, 0);
+    g.add(st);
+    const halo = K.lueur("#d8c8ff");
+    halo.scale.setScalar(1.5);
+    g.add(halo);
+    const vol = volants(K);
+    const f = { g, U, eyes, spd: rnd(0.28, 0.34), emo: [0.3, 0.6], bouche: 0.3, avant: 0.6, bec: [0.57, -0.03, 0], vVit: 2.2 };
+    K.hitOn(m.body, f);
+    f.dispose = () => vol.vider();
+    let tourn = 0, orb = 0, on = null, oa = 0, dep = 0;
+    f.tap = () => {
+      f.busy = 1;
+      U.uL.value = 1;
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * TAU + 0.3;
+        vol.add(TX.eclat, f.g.localToWorld(new V3(0, 0.05, 0)), new V3(Math.cos(a) * 0.9, Math.sin(a) * 0.9, 0.2), 0.16, 1.1, 1.5);
+      }
+      ding(1976);
+    };
+    f.vToc = (q, v) => {
+      v.dz = 0.12 * bump(q, 0.2, 0.7);
+      if (!v.o1 && q > 0.45) (v.o1 = 1), K.onde(f, [0.58, -0.03, 0], 0.7, "rgba(255,230,150,.95)"), vol.add(TX.eclat, f.g.localToWorld(new V3(0.62, 0, 0)), new V3(0, 0.1, 0.1), 0.14, 0.9, 2);
+    };
+    f.vLire = (k) => (U.uC.value = Math.min(1, k / Math.max(1, f.vis.sp.length)));
+    f.vAdieu = (q) => (dep = q);
+    f.update = (dt) => {
+      /* repos : nageoires déployées, tourne sur lui-même en scintillant */
+      if (K.sigPret(f, dt, 14, 24)) (tourn = 4.2), (f.pause = 4.2), (f.busy = 4.2);
+      /* repas : le flocon tourne en orbite autour de lui avant d'être gobé */
+      if (f.mange && !orb && !f.vis)
+        for (const n of food)
+          if (n.wait <= 0 && !n.eat && !n.orb && n.p.distanceTo(f.pos) < 0.55) {
+            (n.orb = 1), (n.v = 0), (on = n), (f.cible = n), (orb = 1.5), (f.pause = 1.5), (oa = 0);
+            break;
+          }
+      const dy = nage(K, f, dt, 2.2, 1.1);
+      let bk = 0;
+      if (orb > 0 && on) {
+        orb = Math.max(0, orb - dt);
+        oa += dt * 6;
+        const c0 = f.g.localToWorld(new V3(0.1, 0, 0)), r = 0.35 * (orb / 1.5) + 0.05;
+        on.p.set(c0.x + Math.cos(oa) * r, c0.y + Math.sin(oa) * r * 0.6, c0.z + Math.sin(oa) * r * 0.5);
+        if (orb <= 0) on.p.copy(f.g.localToWorld(new V3(0.55, 0, 0)));
+      }
+      if (tourn > 0) {
+        tourn = Math.max(0, tourn - dt);
+        f.busy = tourn;
+        const q = 1 - tourn / 4.2;
+        bk = TAU * ease(q);
+        U.uE.value = 0.1 * bump(q, 0, 1);
+        if (Math.random() < dt * 10) vol.add(TX.eclat, f.g.localToWorld(new V3(rnd(-0.4, 0.4), rnd(-0.3, 0.3), rnd(-0.2, 0.2))), new V3(0, 0.05, 0), 0.07, 0.7, 2);
+      } else U.uE.value *= 0.9;
+      if (f.vis && f.vis.ph === "arr" && Math.random() < dt * 20) vol.add(TX.eclat, f.g.localToWorld(new V3(-0.6, 0, 0)), new V3(0, 0, 0), 0.08, 0.6, 1);
+      if (f.vis && f.vis.ph === "dep") bk = TAU * ease(dep);
+      if (!f.vis) U.uC.value += (0 - U.uC.value) * Math.min(1, dt * 0.5);
+      U.uL.value = Math.max(0, U.uL.value - dt * 1.2);
+      vol.upd(dt);
+      trs.forEach((p, i) => ((p.rotation.y = 0.25 * Math.sin(K.G.value * 2 - i * 0.6)), (p.rotation.z = 0.08 * Math.sin(K.G.value * 1.5 + i))));
+      st.rotation.y = 0.5 * Math.sin(K.G.value * 0.9);
+      halo.material.opacity = 0.18 + 0.08 * Math.sin(K.G.value * 1.4) + 0.4 * U.uL.value;
+      f.g.position.copy(f.pos);
+      f.g.rotation.set(f.bank + bk, f.yaw, f.pitch);
+      mouth.scale.y = 0.012 + (orb > 0 ? 0.008 : 0);
+      K.blinkUpd(f, dt, 1);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.66, 0.72), 1.6, 0.7);
+    return f;
+  };
+
+  /* =====================================================================================
+     RAIE AURORE — d'après son dessin : raie aux grandes ailes en dégradé turquoise → bleu → violet,
+     voiles d'aurore qui ondulent sur le dos, paillettes, ventre crème, cornes céphaliques, longue queue
+     fine au bout lumineux. Repos : des voiles d'aurore défilent sur son dos. Toucher : vague aurorale.
+     Repas : se pose sur le flocon, s'enfouit dans le sable et ressort en se secouant.
+     Visite : se dresse à la verticale, ailes ouvertes en rideau, toc du museau ; l'aurore change de couleur
+     à chaque phrase ; replie ses ailes et plonge.
+     ===================================================================================== */
+  const raie = memo((K) => {
+    const { T } = K;
+    /* corps : ellipsoïde aplati, ailes balayées vers l'arrière */
+    const geo = new T.SphereGeometry(1, 64, 24);
+    {
+      const p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const az = Math.abs(z);
+        const X = x * 0.42 - 0.42 * az * az + 0.08 * (1 - az);
+        const Y = y * 0.1 * (1 - 0.75 * az * az) + 0.02 * (1 - az);
+        p.setXYZ(i, X, Y, z * 1.05);
+      }
+      geo.computeVertexNormals();
+    }
+    const Ur = { uT: { value: 0 }, uF: { value: 0.1 }, uA: { value: 0 }, uW: { value: -9 }, uH: { value: 0 } };
+    const m = new T.MeshToonMaterial({ gradientMap: K.GM });
+    shaderSimple(
+      m,
+      "raieAurore",
+      `vec3 nf=normalize(vNormal);float irs=abs(dot(nf,normalize(vViewPosition)));
+float az=clamp(abs(vS.z)/1.05,0.0,1.0);
+vec3 c0=vec3(0.15,0.85,0.85),c1=vec3(0.15,0.5,0.95),c2=vec3(0.62,0.42,1.0);
+vec3 c=mix(mix(c0,c1,smoothstep(0.1,0.6,az)),c2,smoothstep(0.55,1.0,az));
+vec3 aur=0.55+0.45*cos(6.2832*(vec3(0.3,0.55,0.8)+uH+az*0.5));
+float cur=smoothstep(0.55,1.0,sin(vS.z*9.0+vS.x*3.0-uT*0.8*(1.0+uA*3.0))*0.5+0.5)*smoothstep(0.2,0.6,az);
+c=mix(c,aur,0.45*cur);
+float wv=exp(-pow((az-uW)*5.0,2.0));c+=aur*0.6*wv;
+float gl=step(0.9,h3(floor(vS*vec3(60.0,60.0,60.0))));c+=0.4*gl*(0.5+0.5*sin(uT*2.0+vS.z*20.0));
+float bel=1.0-smoothstep(-0.01,0.02,vS.y);c=mix(c,vec3(0.86,0.9,0.88),bel*0.7);
+c+=0.15*pow(1.0-irs,2.0)*vec3(0.6,0.9,1.0);
+float chx=(vS.x-0.36)/0.05,chz=(abs(vS.z)-0.16)/0.04;c=mix(c,vec3(1.0,0.66,0.76),0.3*exp(-(chx*chx+chz*chz))*(1.0-bel));
+diffuseColor.rgb=pow(c,vec3(2.2));`,
+      Ur,
+      "float zz=abs(position.z);transformed.y+=uF*sin(uT*1.6-zz*2.0)*zz*zz;",
+    );
+    K.addRim(m, "0.6,0.95,1.0", "0.6");
+    const CORNE_G = tube(K, [[0, 0, 0], [0.08, 0.0, 0.0], [0.13, -0.03, 0.02], [0.12, -0.07, 0.02]], 0.02);
+    const QUEUE_G = tube(K, [[-0.3, 0.02, 0], [-0.7, 0.02, 0], [-1.1, 0.04, 0], [-1.45, 0.06, 0]], 0.012);
+    const qM = toonM(K, 0x2aa8b8);
+    const corM = toonM(K, 0x2ab8b0);
+    return { geo, m, Ur, CORNE_G, QUEUE_G, qM, corM };
+  });
+  E.raieaur = (K) => {
+    const { T, V3, rnd, TAU, bump, B } = K, R = raie(K);
+    const g = new T.Group();
+    g.rotation.order = "YZX";
+    const inner = new T.Group();
+    g.add(inner);
+    const body = new T.Mesh(R.geo, R.m);
+    inner.add(body);
+    [1, -1].forEach((sd) => {
+      const c = new T.Mesh(R.CORNE_G, R.corM);
+      c.position.set(0.4, 0.0, sd * 0.13);
+      c.rotation.y = sd * -0.3;
+      if (sd < 0) c.scale.z = -1;
+      inner.add(c);
+    });
+    const queue = new T.Mesh(R.QUEUE_G, R.qM);
+    inner.add(queue);
+    const bout = K.lueur("#b8fff2");
+    bout.position.set(-1.45, 0.06, 0);
+    bout.scale.setScalar(0.18);
+    inner.add(bout);
+    const eyes = [K.eye(1, 0.36, 0.05, 0.16), K.eye(-1, 0.36, 0.05, 0.16)];
+    eyes.forEach((e) => inner.add(e.g));
+    const U = { uT: R.Ur.uT, uA: { value: 0 }, uSeed: { value: 0 } };
+    const f = { g, U, eyes, spd: rnd(0.24, 0.3), emo: [0, 0.4], bouche: 0.4, avant: 0.45, bec: [0.45, -0.02, 0], ancH: 0.6 };
+    K.hitOn(body, f);
+    let voi = 0, vag = 0, enf = 0, ep = 0, vert = 0;
+    f.tap = () => {
+      vag = 1.8;
+      f.busy = 1.8;
+      K.emote(f, "star");
+    };
+    f.repas = () => ((enf = 2.6), (f.pause = 2.6), (ep = 0));
+    f.vTour = (q, v) => (vert = ease(q));
+    f.vToc = (q, v) => {
+      v.dz = 0.1 * bump(q, 0.2, 0.7);
+      if (!v.o1 && q > 0.45) (v.o1 = 1), K.onde(f, [0.0, 0.08, 0], 1.5, "rgba(140,255,230,.9)");
+    };
+    f.vLire = (k) => {
+      const s = f.vis.sp[k - 1];
+      if (s && /[.,!?;:…]$/.test(s.textContent)) R.Ur.uH.value += 0.22;
+    };
+    f.vAdieu = (q, v) => ((vert = 1 - ease(q)), (v.dy = -0.4 * ease(q)));
+    f.update = (dt) => {
+      if (K.sigPret(f, dt, 14, 24)) (voi = 5), (f.busy = 5);
+      K.act(f, dt, 1.2);
+      const v = f.vel.length();
+      R.Ur.uT.value += dt * (1 + v * 2);
+      R.Ur.uF.value = 0.09 + v * 0.06 + (f.vis ? 0.03 : 0);
+      let oy = 0, sh = 0;
+      if (voi > 0) (voi = Math.max(0, voi - dt)), (f.busy = voi), (R.Ur.uA.value = bump(1 - voi / 5, 0, 1));
+      else R.Ur.uA.value *= 0.95;
+      if (vag > 0) (vag = Math.max(0, vag - dt)), (R.Ur.uW.value = -0.1 + 1.3 * (1 - vag / 1.8));
+      else R.Ur.uW.value = -9;
+      if (enf > 0) {
+        /* s'enfouit dans le sable puis ressort en se secouant */
+        enf = Math.max(0, enf - dt);
+        const q = 1 - enf / 2.6;
+        const sol = B.sy + 0.06 - f.pos.y;
+        oy = sol * bump(q, 0, 0.75) * 1.0;
+        if (q > 0.35 && ep < 1) (ep = 1), K.poussiere(new V3(f.pos.x, B.sy + 0.1, f.pos.z), 10);
+        if (q > 0.75) (sh = 0.12 * Math.sin(q * 70) * (1 - q) * 4), ep < 2 && ((ep = 2), K.poussiere(new V3(f.pos.x, B.sy + 0.12, f.pos.z), 6));
+      }
+      if (!f.vis) vert *= Math.exp(-dt * 3);
+      f.g.position.copy(f.pos);
+      f.g.position.y += oy;
+      f.g.rotation.set(f.bank * 1.2 + sh + vert * Math.PI, f.yaw, f.pitch * 0.6 + vert * (Math.PI / 2 - 0.15));
+      queue.rotation.y = 0.15 * Math.sin(K.G.value * 1.3);
+      bout.material.opacity = 0.6 + 0.3 * Math.sin(K.G.value * 2.5);
+      K.blinkUpd(f, dt, 0.9);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.72, 0.8), 2.2, 1.6);
+    return f;
+  };
 }
