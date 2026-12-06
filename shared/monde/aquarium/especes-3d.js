@@ -7543,7 +7543,7 @@ float a=uCu*s*s*3.2;float cx=transformed.x,cyv=transformed.y;transformed.x=cx*co
       K.blinkUpd(f, dt, 0.85);
       K.shadowUpd(f);
     };
-    K.place(f, rnd(1.15, 1.2), 2.2, 1.4);
+    K.place(f, rnd(1.4, 1.45), 2.6, 1.6);
     return f;
   };
 
@@ -7771,7 +7771,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));
       K.blinkUpd(f, dt, 0.6);
       K.shadowUpd(f);
     };
-    K.place(f, rnd(1.35, 1.4), 3.2, 1.4);
+    K.place(f, rnd(1.65, 1.7), 3.8, 1.6);
     return f;
   };
 }
