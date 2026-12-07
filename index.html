@@ -99818,7 +99818,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1704 · gs956${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1705 · gs957${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99827,7 +99827,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1704 · gs956 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1705 · gs957 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -215042,22 +215042,22 @@ body.calm .bqtb button.on i {
     const [ex, ey] = [+C.X(0.4), +C.Y(0.05)];
     D.zv_betta =
       "<defs>" +
-      deg("ZoBeT", [[0, "#d6b0f6", 0.95], [0.5, "#c696f0", 0.8], [1, "#f68cce", 0.6]], 1, 0) +
-      `<radialGradient id="ZoBeV" gradientUnits="userSpaceOnUse" cx="44" cy="25" r="26"><stop offset=".3" stop-color="#d6b0f6" stop-opacity=".95"/><stop offset=".65" stop-color="#c696f0" stop-opacity=".82"/><stop offset="1" stop-color="#f68cce" stop-opacity=".65"/></radialGradient>` +
-      deg("ZoBeC", [[0, "#8e6ccc"], [0.45, "#a888d8"], [0.8, "#d4c0ec"], [1, "#e8dcf4"]]) +
-      `<clipPath id="ZoBeK"><path d="${C.d}"/></clipPath>` +
-      `<pattern id="ZoBeS" width="1.6" height="1.5" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".5" r=".45" fill="#7f8ef4" opacity=".45"/><circle cx="0" cy="1.25" r=".45" fill="#c49eff" opacity=".45"/><circle cx="1.6" cy="1.25" r=".45" fill="#c49eff" opacity=".45"/></pattern>` +
-      ecl("ZoBeE", "#5a3a8a", 0.3, 1.6, 1.5) +
-      deg("ZoBeR", [[0, "#dc96f0", 0.9], [0.8, "#f696d2", 0.85], [1, "#fff0fa", 0.95]]) +
+      deg("ZoBtT", [[0, "#d6b0f6", 0.95], [0.5, "#c696f0", 0.8], [1, "#f68cce", 0.6]], 1, 0) +
+      `<radialGradient id="ZoBtV" gradientUnits="userSpaceOnUse" cx="44" cy="25" r="26"><stop offset=".3" stop-color="#d6b0f6" stop-opacity=".95"/><stop offset=".65" stop-color="#c696f0" stop-opacity=".82"/><stop offset="1" stop-color="#f68cce" stop-opacity=".65"/></radialGradient>` +
+      deg("ZoBtC", [[0, "#8e6ccc"], [0.45, "#a888d8"], [0.8, "#d4c0ec"], [1, "#e8dcf4"]]) +
+      `<clipPath id="ZoBtK"><path d="${C.d}"/></clipPath>` +
+      `<pattern id="ZoBtS" width="1.6" height="1.5" patternUnits="userSpaceOnUse"><circle cx=".8" cy=".5" r=".45" fill="#7f8ef4" opacity=".45"/><circle cx="0" cy="1.25" r=".45" fill="#c49eff" opacity=".45"/><circle cx="1.6" cy="1.25" r=".45" fill="#c49eff" opacity=".45"/></pattern>` +
+      ecl("ZoBtE", "#5a3a8a", 0.3, 1.6, 1.5) +
+      deg("ZoBtR", [[0, "#dc96f0", 0.9], [0.8, "#f696d2", 0.85], [1, "#fff0fa", 0.95]]) +
       "</defs>" +
       `<g class="zvW tFlare">` +
-      queue(QU.d, 1.6, "url(#ZoBeT)", rayons(+C.X(-0.505), 25, pts(QU.L, 1, 1, 1), "#8250b4", 0.35, 0.4) + `<path d="${QU.d}" stroke="#ffd6f6" stroke-width=".9" fill="none" opacity=".85"/>`) +
-      ondule(AN.d, "url(#ZoBeV)", 2.4, 0.5, "50% 0", voile(AN, +C.X(-0.2), +C.Y(-0.05))) +
-      ondule(DO.d, "url(#ZoBeV)", 2.4, 0, "50% 100%", voile(DO, +C.X(-0.3), +C.Y(0.05))) +
+      queue(QU.d, 1.6, "url(#ZoBtT)", rayons(+C.X(-0.505), 25, pts(QU.L, 1, 1, 1), "#8250b4", 0.35, 0.4) + `<path d="${QU.d}" stroke="#ffd6f6" stroke-width=".9" fill="none" opacity=".85"/>`) +
+      ondule(AN.d, "url(#ZoBtV)", 2.4, 0.5, "50% 0", voile(AN, +C.X(-0.2), +C.Y(-0.05))) +
+      ondule(DO.d, "url(#ZoBtV)", 2.4, 0, "50% 100%", voile(DO, +C.X(-0.3), +C.Y(0.05))) +
       /* rubans ventraux */
-      `<g class="zvPec" style="animation-duration:1.4s;transform-origin:50% 0"><path d="M${C.X(0.16)} ${C.Y(-0.16)}C65 35 64 41 63.4 45.4C63.6 46.6 65.2 46.6 65.4 45.2C66 41 66.6 35.4 ${f1(+C.X(0.16) + 1.6)} ${C.Y(-0.15)}Z" fill="url(#ZoBeR)"/></g>` +
-      `<path d="${C.d}" fill="url(#ZoBeC)"/><g clip-path="url(#ZoBeK)">` +
-      `<rect x="34" y="14" width="40" height="22" fill="url(#ZoBeS)"/><rect x="34" y="14" width="40" height="22" fill="url(#ZoBeE)"/>` +
+      `<g class="zvPec" style="animation-duration:1.4s;transform-origin:50% 0"><path d="M${C.X(0.16)} ${C.Y(-0.16)}C65 35 64 41 63.4 45.4C63.6 46.6 65.2 46.6 65.4 45.2C66 41 66.6 35.4 ${f1(+C.X(0.16) + 1.6)} ${C.Y(-0.15)}Z" fill="url(#ZoBtR)"/></g>` +
+      `<path d="${C.d}" fill="url(#ZoBtC)"/><g clip-path="url(#ZoBtK)">` +
+      `<rect x="34" y="14" width="40" height="22" fill="url(#ZoBtS)"/><rect x="34" y="14" width="40" height="22" fill="url(#ZoBtE)"/>` +
       `<path d="M72 14Q78 18 84 24V14Z" fill="#b48ee0" opacity=".5"/>` +
       points(pail, "#fff", 0.75) +
       `<path d="M34 30Q58 36 84 28V38H34Z" fill="#fff" opacity=".3"/></g>` +
@@ -215224,6 +215224,196 @@ body.calm .bqtb button.on i {
       `<ellipse cx="${C.X(0.695)}" cy="${C.Y(-0.03)}" rx="1.1" ry=".9" fill="#d07a74"/>` +
       `<g stroke="#f6e4d8" stroke-width=".8" fill="none" stroke-linecap="round"><path d="M${C.X(0.66)} ${C.Y(-0.06)}q.8 1.4 -.4 2.8"/><path d="M${f1(+C.X(0.66) - 0.8)} ${C.Y(-0.065)}q.6 1.2 -.6 2.4" opacity=".7"/></g>` +
       reflet(46, 15.6, 9, 1.4, -6, 0.6) +
+      `</g>`;
+  }
+
+  /* ---------- outils des crustacés ---------- */
+  const ell = (x, y, a, b, f, plus = "") => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(a)}" ry="${f1(b)}" fill="${f}"${plus}/>`;
+  /* patte en tube : points du dessin, épaisseur w, couleur c (bout plus fin) */
+  const membre = (L, w, c, o = 1) => `<path d="${cr(L, 0)}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
+  /* taches claires/sombres semées dans une ellipse */
+  const taches = (n, cx, cy, a, b, r0, r1, g, c, o) =>
+    `<g fill="${c}" opacity="${o}">${semis(n, cx - a, cx + a, cy - b, cy + b, r0, r1, g)
+      .filter(([x, y]) => Math.hypot((x - cx) / a, (y - cy) / b) < 0.95)
+      .map(([x, y, r], i) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${f1(r * (0.55 + (i % 3) * 0.2))}" transform="rotate(${(i * 47) % 180} ${x} ${y})"/>`)
+      .join("")}</g>`;
+
+  /* ---------- Crabe (vu de face, un peu d'en haut) : large carapace orange rouge tachetée de brun, dessous
+     crème, deux pinces levées, huit pattes articulées, yeux noirs sur pédoncules ---------- */
+  {
+    const leg = (i, m) => {
+      const X = (x) => (m ? 84 - x : x);
+      const L = [[24.8 + i * 0.4, 28.4 - i * 2.4], [17.4 - i * 0.6, 22.4 - i * 2.6], [13.6 - i * 1.1, 27 - i * 2.8], [11.2 - i * 1.4, 36.4 - i * 3.2]];
+      return membre(L.map(([x, y]) => [X(x), y]), 2.3 - i * 0.12, i > 1 ? "#b83e1c" : "#d8502a");
+    };
+    const pince = (m) => {
+      const X = (x) => (m ? 84 - x : x), s = m ? -1 : 1;
+      return (
+        membre([[X(31), 30], [X(26.6), 25.6], [X(25.6), 20.6]], 3.2, "#d8502a") +
+        `<g class="zvPec" style="animation-duration:${m ? 1.1 : 1.3}s;transform-origin:50% 100%">` +
+        `<path d="M${X(29.4)} 18.6C${X(30.2)} 14 ${X(27.6)} 10.4 ${X(24.6)} 10.8C${X(21.2)} 11.2 ${X(19.6)} 14.6 ${X(20.6)} 18C${X(21.6)} 21.4 ${X(28.6)} 22 ${X(29.4)} 18.6Z" fill="url(#ZoCbP)"/>` +
+        `<path d="M${X(21.6)} 12.6C${X(20)} 8.4 ${X(21)} 4.6 ${X(23.6)} 3.4C${X(24.4)} 6 ${X(24.2)} 9 ${X(23.8)} 11.4Z" fill="#e45a30"/>` +
+        `<path d="M${X(26.6)} 11.2C${X(26.8)} 7.4 ${X(28.8)} 4.8 ${X(31.2)} 4.6C${X(31.2)} 7.6 ${X(30)} 10.6 ${X(28.6)} 12.6Z" fill="#e45a30"/>` +
+        `<path d="M${X(22.4)} 7Q${X(23)} 5.4 ${X(23.6)} 4.2M${X(28.8)} 6.4Q${X(29.6)} 5.4 ${X(30.6)} 5" stroke="#ffb08a" stroke-width=".6" fill="none" stroke-linecap="round"/>` +
+        ell(X(23.6), 14, 2, 1.2, "#ffa07a", ` opacity=".7" transform="rotate(${-30 * s} ${X(23.6)} 14)"`) +
+        `</g>`
+      );
+    };
+    D.zv_crabe =
+      "<defs>" +
+      deg("ZoCbB", [[0, "#c8401e"], [0.5, "#e65c2e"], [0.68, "#ee8a5a"], [0.78, "#f8d0a4"], [1, "#f2c896"]]) +
+      `<clipPath id="ZoCbC"><ellipse cx="42" cy="25" rx="19.6" ry="10.4"/></clipPath>` +
+      rad("ZoCbP", [[0, "#ff8a5c"], [0.6, "#e0542a"], [1, "#b83e1c"]], 0.4, 0.3, 0.7) +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      [3, 2, 1, 0].map((i) => leg(i, 0) + leg(i, 1)).join("") +
+      /* yeux sur pédoncules (derrière la carapace) */
+      membre([[39.4, 18], [38.6, 13], [37.6, 9.4]], 1.6, "#d8502a") + membre([[44.6, 18], [45.4, 13], [46.4, 9.4]], 1.6, "#d8502a") +
+      /* carapace */
+      ell(42, 25, 19.6, 10.4, "url(#ZoCbB)") +
+      `<g clip-path="url(#ZoCbC)">${taches(26, 42, 20.4, 18, 6.4, 0.9, 2.2, 13, "#9e331a", 0.6)}` +
+      `<ellipse cx="36" cy="18.4" rx="9" ry="2.6" fill="#fff" opacity=".22"/><path d="M22 28Q42 33 62 28" stroke="#c8501e" stroke-width=".6" fill="none" opacity=".45"/></g>` +
+      `<ellipse cx="42" cy="25" rx="19.6" ry="10.4" fill="none" stroke="#a8381a" stroke-width=".5" opacity=".5"/>` +
+      `<path d="M39.2 31.2Q42 32.6 44.8 31.2" stroke="#8a2a14" stroke-width=".7" fill="none" stroke-linecap="round"/>` +
+      ell(33.4, 27.4, 2.2, 1.2, "#ff9a8c", ` opacity=".55"`) + ell(50.6, 27.4, 2.2, 1.2, "#ff9a8c", ` opacity=".55"`) +
+      pince(0) + pince(1) +
+      mignon(37.4, 8.2, 3) + mignon(46.6, 8.2, 3) +
+      `</g>`;
+  }
+
+  /* ---------- Crevette nettoyeuse (de profil) : corps segmenté jaune orangé translucide, dos rouge partagé
+     par une fine ligne blanche, queue en éventail (lobe central rouge, bouts blancs), longues antennes
+     blanches, petites pattes et pinces pâles, gros yeux noirs ---------- */
+  {
+    const X = (x) => f1(39 + x * 70), Y = (y) => f1(28 - y * 70);
+    const SEG = [[0.12, 0.03, 0.15, 0.075], [-0.04, 0.035, 0.06, 0.07], [-0.13, 0.03, 0.055, 0.062], [-0.21, 0.015, 0.05, 0.054], [-0.28, -0.005, 0.045, 0.045], [-0.34, -0.025, 0.04, 0.036]];
+    const ant = (a, k, o) => {
+      const L = [[0, 0], [0.12, 0.08], [0.3, 0.12], [0.55, 0.02], [0.7, -0.12]].map(([x, y]) => {
+        const c = Math.cos(a), s = Math.sin(a);
+        return [+X(0.25 + (x * c - y * s) * k), +Y(0.05 + (x * s + y * c) * k)];
+      });
+      return membre(L, 0.45, "#fdfcf8", o);
+    };
+    const lobe = (a, c) => {
+      const L = [[0, -0.012], [-0.07, -0.02], [-0.14, -0.01], [-0.15, 0.004], [-0.07, 0.016], [0, 0.012]].map(([x, y]) => {
+        const cs = Math.cos(a), s = Math.sin(a);
+        return [+X(-0.36 + x * cs - y * s), +Y(-0.03 + x * s + y * cs)];
+      });
+      return `<path d="${cr(L)}" fill="${c}"/>`;
+    };
+    const segs = SEG.slice().reverse().map(([x, y, a, b], i) => {
+      const cx = +X(x), cy = +Y(y), A = a * 70, B = b * 70, id = `ZoCvS${i}`;
+      return `<clipPath id="${id}"><ellipse cx="${cx}" cy="${cy}" rx="${f1(A)}" ry="${f1(B)}"/></clipPath>` + ell(cx, cy, A, B, "url(#ZoCvB)", ` opacity=".94"`) +
+        `<g clip-path="url(#${id})">${ell(cx, cy - B * 0.95, A * 1.1, B * 0.62, "#db2a22")}<path d="M${f1(cx - A)} ${f1(cy - B * 0.86)}Q${cx} ${f1(cy - B * 1.12)} ${f1(cx + A)} ${f1(cy - B * 0.86)}" stroke="#fff" stroke-width=".9" fill="none"/>${ell(cx - A * 0.2, cy + B * 0.2, A * 0.6, B * 0.35, "#fff", ` opacity=".25"`)}</g>`;
+    });
+    D.zv_crevette =
+      "<defs>" + deg("ZoCvB", [[0, "#ffc070"], [0.5, "#ffd18c"], [1, "#fff0d0"]]) + "</defs>" +
+      `<g class="zvW tBob">` +
+      /* antennes : derrière, puis devant */
+      `<g class="zvRip" style="animation-duration:2.6s;transform-origin:0 100%">${ant(0.55, 0.62, 0.75) + ant(0.35, 0.56, 0.8) + ant(0.15, 0.5, 0.85)}</g>` +
+      /* queue en éventail */
+      `<g class="zvTail" style="animation-duration:1s;transform-origin:100% 50%">${lobe(0.45, "#ffd890") + lobe(-0.45, "#ffd890") + lobe(0.22, "#ffe0a8") + lobe(-0.22, "#ffe0a8") + lobe(0, "#d8302a")}` +
+      `<g fill="#fff">${ell(+X(-0.49), +Y(-0.03), 1.2, 0.8, "#fff")}${ell(+X(-0.47), +Y(0.035), 1, 0.7, "#fff")}${ell(+X(-0.47), +Y(-0.095), 1, 0.7, "#fff")}</g></g>` +
+      /* pattes et petites pinces */
+      `<g class="zvRip" style="animation-duration:1.2s;transform-origin:50% 0">${[0, 1, 2, 3, 4].map((i) => membre([[+X(0.12 - i * 0.04), +Y(-0.04)], [+X(0.14 - i * 0.04), +Y(-0.08)], [+X(0.16 - i * 0.04), +Y(-0.14)]], 0.8, "#ffe2c8")).join("")}</g>` +
+      membre([[+X(0.2), +Y(-0.04)], [+X(0.26), +Y(-0.06)], [+X(0.32), +Y(-0.04)]], 0.8, "#ffe2c8") + membre([[+X(0.2), +Y(-0.05)], [+X(0.27), +Y(-0.08)], [+X(0.33), +Y(-0.07)]], 0.8, "#ffd8b8") +
+      segs.join("") +
+      `<ellipse cx="${X(0.16)}" cy="${Y(0.0)}" rx="2" ry="1.1" fill="#ff9a8c" opacity=".55"/>` +
+      `<g class="zvRip" style="animation-duration:2.2s;animation-delay:.4s;transform-origin:0 100%">${ant(-0.1, 0.5, 0.95) + ant(-0.25, 0.46, 0.9) + ant(0.05, 0.54, 0.95)}</g>` +
+      mignon(+X(0.22), +Y(0.06), 3) +
+      `</g>`;
+  }
+
+  /* ---------- Bernard-l'ermite (de profil) : grosse coquille d'escargot crème à bandes brunes en spirale,
+     tête, pattes et pinces rouges ponctuées de blanc (grosse pince droite), yeux noirs sur pédoncules ---------- */
+  {
+    const X = (x) => f1(41.6 + x * 80), Y = (y) => f1(32 - y * 80);
+    const COQ = [];
+    for (let i = 5; i >= 0; i--) {
+      const k = i / 5, a = k * 4.2, r = 0.17 * (1 - 0.75 * k) * 1.3;
+      COQ.push([-0.04 + 1.3 * (-0.12 - 0.12 * k + Math.cos(a) * 0.05 * k), 1.3 * (0.1 + 0.12 * k + Math.sin(a) * 0.04 * k), r, i]);
+    }
+    const bandes = (x, y, r, i) => {
+      const cx = +X(x), cy = +Y(y), R = r * 80;
+      return `<g stroke="#9e6b47" stroke-width="${f1(R * 0.2)}" fill="none" stroke-linecap="round" opacity=".9"><path d="M${f1(cx - R * 0.55)} ${f1(cy - R * 0.85)}Q${f1(cx + R * 0.25)} ${f1(cy - R * 0.1)} ${f1(cx - R * 0.15)} ${f1(cy + R * 0.95)}"/>${i ? "" : `<path d="M${f1(cx + R * 0.15)} ${f1(cy - R * 0.98)}Q${f1(cx + R * 0.95)} ${f1(cy - R * 0.1)} ${f1(cx + R * 0.5)} ${f1(cy + R * 0.85)}"/>`}</g>`;
+    };
+    const coq = COQ.map(([x, y, r, i]) => `<clipPath id="ZoBrK${i}"><circle cx="${X(x)}" cy="${Y(y)}" r="${f1(r * 80)}"/></clipPath><circle cx="${X(x)}" cy="${Y(y)}" r="${f1(r * 80)}" fill="url(#ZoBrC)"/><g clip-path="url(#ZoBrK${i})">${bandes(x, y, r, i)}</g><circle cx="${X(x)}" cy="${Y(y)}" r="${f1(r * 80)}" fill="none" stroke="#c8b08a" stroke-width="${i ? 0.8 : 0.4}" opacity="${i ? 0.35 : 0.6}" stroke-dasharray="${i ? f1(r * 80 * 2.4) + " 99" : "none"}" transform="rotate(${i ? 100 : 0} ${X(x)} ${Y(y)})"/>`).join("");
+    const leg = (x, o) => membre([[+X(x), +Y(0)], [+X(x + 0.015), +Y(0.053)], [+X(x + 0.035), +Y(0.015)], [+X(x + 0.045), +Y(-0.075)]], 2, "url(#ZoBrR)", o);
+    const pince = (s, dy, o) => {
+      const px = 0.08 + 0.17 * 0.96, py = 0.035 + dy, Xp = +X(px), Yp = +Y(py), a = 0.07 * s * 80, b = 0.045 * s * 80;
+      return `<g opacity="${o}">` + membre([[+X(0.06), +Y(0.01 + dy)], [+X(0.12), +Y(0.05 + dy)], [Xp - a * 0.6, Yp]], 2.4 * s, "#d23a22") +
+        ell(Xp, Yp, a, b, "url(#ZoBrR)") +
+        `<g class="zvPec" style="animation-duration:${s > 1 ? 1.2 : 1}s;transform-origin:0 50%"><path d="M${f1(Xp + a * 0.6)} ${f1(Yp - b * 0.7)}C${f1(Xp + a * 1.6)} ${f1(Yp - b * 1.1)} ${f1(Xp + a * 2.1)} ${f1(Yp - b * 0.4)} ${f1(Xp + a * 2)} ${f1(Yp - b * 0.1)}C${f1(Xp + a * 1.5)} ${f1(Yp - b * 0.3)} ${f1(Xp + a)} ${f1(Yp - b * 0.1)} ${f1(Xp + a * 0.7)} ${f1(Yp)}Z" fill="#e4442a"/></g>` +
+        `<path d="M${f1(Xp + a * 0.6)} ${f1(Yp + b * 0.6)}C${f1(Xp + a * 1.4)} ${f1(Yp + b * 0.9)} ${f1(Xp + a * 1.9)} ${f1(Yp + b * 0.5)} ${f1(Xp + a * 1.9)} ${f1(Yp + b * 0.2)}C${f1(Xp + a * 1.4)} ${f1(Yp + b * 0.3)} ${f1(Xp + a)} ${f1(Yp + b * 0.3)} ${f1(Xp + a * 0.7)} ${f1(Yp + b * 0.1)}Z" fill="#c8301e"/>` +
+        points(semis(7, Xp - a * 0.8, Xp + a * 0.8, Yp - b * 0.6, Yp + b * 0.6, 0.35, 0.6, s * 10), "#fff4ec", 0.9) + `</g>`;
+    };
+    D.zv_bernard =
+      "<defs>" +
+      `<radialGradient id="ZoBrC" gradientUnits="userSpaceOnUse" cx="${X(-0.24)}" cy="${Y(0.26)}" r="26"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#f5e6c7"/><stop offset="1" stop-color="#d8c4a0"/></radialGradient>` +
+      rad("ZoBrR", [[0, "#ff7050"], [0.6, "#db3824"], [1, "#a82414"]], 0.4, 0.3, 0.7) +
+      "</defs>" +
+      `<g class="zvW tShy">` +
+      /* antennes et yeux sur pédoncules (derrière la tête) */
+      membre([[+X(0.1), +Y(0.05)], [+X(0.18), +Y(0.1)], [+X(0.28), +Y(0.09)]], 0.5, "#d23a22") + membre([[+X(0.1), +Y(0.04)], [+X(0.2), +Y(0.07)], [+X(0.3), +Y(0.04)]], 0.5, "#d23a22") +
+      membre([[+X(0.11), +Y(0.06)], [+X(0.118), +Y(0.11)], [+X(0.125), +Y(0.14)]], 1.4, "#d23a22") + membre([[+X(0.09), +Y(0.06)], [+X(0.095), +Y(0.11)], [+X(0.1), +Y(0.135)]], 1.2, "#b82a18") +
+      mignon(+X(0.098), +Y(0.142), 2.4) +
+      /* pattes de l'autre côté et petite pince */
+      leg(-0.02, 0.8) + leg(0.05, 0.8) + pince(0.85, -0.02, 0.9) +
+      coq +
+      /* tête, pattes et grosse pince */
+      ell(+X(0.06), +Y(0.03), 5.6, 4, "url(#ZoBrR)") + points(semis(8, 39, 51, 26, 32, 0.35, 0.6, 3), "#fff4ec", 0.9) +
+      leg(-0.01, 1) + leg(0.06, 1) + pince(1.25, 0, 1) +
+      mignon(+X(0.125), +Y(0.148), 2.8) +
+      `</g>`;
+  }
+
+  /* ---------- Homard bleu (vu de dessus, tête à droite) : carapace bleu nuit mouchetée de clair, abdomen en
+     anneaux et queue en éventail, grosse pince broyeuse et pince fine, six pattes, longues antennes rouge orangé,
+     petits yeux noirs ---------- */
+  {
+    const S = 50, ox = 37.6, oy = 25, P = (x, z) => [f1(ox + x * S), f1(oy + z * S)];
+    const ry = (x, z, a) => [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)];
+    const ABD = [0, 1, 2, 3, 4].map((i) => [-0.14 - 0.068 * i, 0.07, 0.085 - 0.008 * i]);
+    const lobe = (a) => {
+      const L = [[0, -0.03], [-0.07, -0.04], [-0.15, -0.02], [-0.16, 0.01], [-0.08, 0.04], [0, 0.03]].map(([x, z]) => {
+        const [u, v] = ry(x, z, a);
+        return P(-0.482 + u, v).map(Number);
+      });
+      return `<path d="${cr(L)}" fill="url(#ZoHoB)"/><path d="${cr(L)}" fill="none" stroke="#5a8ad0" stroke-width=".4" opacity=".7"/>`;
+    };
+    const ant = (sd) => membre([[0, 0], [0.15, 0.04], [0.3, 0.12], [0.4, 0.25], [0.35, 0.45]].map(([x, z]) => P(0.3 + x * 0.95, sd * (0.03 + z)).map(Number)), 0.8, "#e8603a");
+    const patte = (x, z, sd) => membre([[0, 0], [0.02, 0.11], [0.04, 0.2], [0.05, 0.26]].map(([u, v]) => P(x + u * 0.75, sd * (z + v * 0.75)).map(Number)), 1.5, "#2a5aa8");
+    const pince = (sd, s) => {
+      const a = -0.15 * sd, T = (x, z) => {
+        const [u, v] = ry(x, sd * z, a);
+        return P(0.22 + u, sd * 0.08 + v).map(Number);
+      };
+      const [px, pz] = T(0.17, 0.08), rx = 0.07 * s * S, rz = 0.05 * s * S, [fx, fz] = T(0.2 + 0.11 * s, 0.08), [gx, gz] = T(0.2 + 0.1 * s, 0.08 + 0.025 * s);
+      return membre([T(0, 0), T(0.06, 0.06), T(0.13, 0.08)], 2.6 * s, "#24519c") +
+        ell(px, pz, rx, rz, "url(#ZoHoB)", ` transform="rotate(${f1(-a * 57.3 * sd * 0)} ${px} ${pz})"`) +
+        `<path d="M${f1(px + rx * 0.5)} ${f1(pz - rz * 0.55)}Q${f1((px + fx) / 2 + 1)} ${f1(pz - rz * 0.8)} ${f1(fx)} ${f1(fz - rz * 0.25)}Q${f1((px + fx) / 2 + 2)} ${f1(pz - rz * 0.05)} ${f1(px + rx * 0.7)} ${f1(pz)}Z" fill="#2a60b4"/>` +
+        `<g class="zvPec" style="animation-duration:${s > 1.4 ? 1.4 : 1.1}s;transform-origin:0 50%"><path d="M${f1(px + rx * 0.6)} ${f1(pz + rz * 0.1)}Q${f1((px + gx) / 2 + 2)} ${f1(pz + rz * 0.2)} ${f1(gx)} ${f1(gz + rz * 0.35 * sd)}Q${f1((px + gx) / 2)} ${f1(pz + rz * 0.85)} ${f1(px + rx * 0.4)} ${f1(pz + rz * 0.6)}Z" fill="#1f4d9e"/></g>` +
+        taches(9, px, pz, rx * 0.8, rz * 0.7, 0.4, 0.8, s * 7, "#b3d9ff", 0.55);
+    };
+    D.zv_homard =
+      "<defs>" + rad("ZoHoB", [[0, "#3a6cc0"], [0.6, "#1f4d9e"], [1, "#163a7a"]], 0.4, 0.35, 0.75) + "</defs>" +
+      `<g class="zvW tWiggle">` +
+      `<g class="zvRip" style="animation-duration:2.8s;transform-origin:0 50%">${ant(-1) + ant(1)}</g>` +
+      [[0.12, 0.08], [0.05, 0.09], [-0.02, 0.09]].map(([x, z]) => patte(x, z, -1) + patte(x, z, 1)).join("") +
+      `<g class="zvTail" style="animation-duration:1.6s;transform-origin:100% 50%">${lobe(0.95) + lobe(-0.95) + lobe(0.5) + lobe(-0.5) + lobe(0)}</g>` +
+      ABD.slice().reverse().map(([x, a, b]) => {
+        const [cx, cz] = P(x, 0);
+        return ell(cx, cz, a * S, b * S, "url(#ZoHoB)") + `<path d="M${f1(+cx + a * S * 0.55)} ${f1(+cz - b * S * 0.9)}Q${f1(+cx + a * S * 0.9)} ${cz} ${f1(+cx + a * S * 0.55)} ${f1(+cz + b * S * 0.9)}" stroke="#163a7a" stroke-width=".6" fill="none"/>`;
+      }).join("") +
+      taches(14, ...P(-0.28, 0).map(Number), 14, 3.6, 0.35, 0.7, 4, "#b3d9ff", 0.5) +
+      pince(1, 1.5) + pince(-1, 1.25) +
+      /* céphalothorax et rostre */
+      `<path d="M${P(0.3, -0.016).join(" ")}L${P(0.39, 0).join(" ")}L${P(0.3, 0.016).join(" ")}Z" fill="#24519c"/>` +
+      ell(...P(0.1, 0).map(Number), 0.2 * S, 0.1 * S, "url(#ZoHoB)") +
+      taches(16, ...P(0.08, 0).map(Number), 8.4, 4, 0.35, 0.8, 9, "#b3d9ff", 0.55) +
+      `<path d="M${P(-0.02, -0.07).join(" ")}Q${P(0.04, 0).join(" ")} ${P(-0.02, 0.07).join(" ")}" stroke="#163a7a" stroke-width=".6" fill="none" opacity=".7"/>` +
+      `<ellipse cx="${P(0.06, 0)[0]}" cy="${f1(oy - 2.4)}" rx="6" ry="1.2" fill="#fff" opacity=".25"/>` +
+      mignon(...P(0.285, -0.04).map(Number), 1.8) + mignon(...P(0.285, 0.04).map(Number), 1.8) +
       `</g>`;
   }
 
