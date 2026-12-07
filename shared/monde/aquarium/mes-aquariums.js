@@ -1,9 +1,10 @@
 /* Écran « Mes aquariums » (refonte étape 4, partie 4) : carrousel de tous les bassins.
-   - Une carte par aquarium (1 à 6, Polaire s'il est offert) puis les deux jardins.
+   - Liste verticale, deux cartes par écran : une carte par aquarium (1 à 6, Polaire s'il est offert) puis les deux
+     jardins ; toucher une carte ouvre ce bassin.
    - Vignette = le décor de fond peint du thème (AQFOND) recomposé en 2D, avec la même caméra que la scène 3D.
    - Aquarium verrouillé : vignette en silhouette, cadenas et niveau d'ouverture.
-   - Ouvert depuis le bouton en tête des onglets (jardins.js) ; « Ouvrir » change d'aquarium (AQJ.set).
-   - Mode calme : pas de mise à l'échelle des cartes, simple fondu. */
+   - Ouvert depuis le bouton en tête des onglets (jardins.js) ou le nom de l'aquarium ; AQJ.set change d'aquarium.
+   - Mode calme : simple fondu. */
 (() => {
   if (!window.AQJ || !window.AQTHEMES) return;
   const J = AQJ, TH = AQTHEMES;
@@ -187,10 +188,9 @@
       bas = `<p class="aqm-st"><span>${IC.f}<b>${r.nf}<i>/${r.mf}</i></b></span><span>${IC.d}<b>${r.nd}<i>/${r.mdc}</i></b></span><span class="${r.h ? "on" : ""}">${IC.h}<b>+${r.h} %</b></span></p>`;
     return `<article class="aqm-c${r.ok ? "" : " lk"}${r.ici ? " ici" : ""}${r.gd ? " gd" : ""}" data-v="${r.v}" aria-label="${r.n}${r.ok ? "" : " (verrouillé)"}">
       <div class="aqm-v"><canvas width="${W0}" height="${H0}" aria-hidden="true"></canvas>${r.ok ? "" : `<div class="aqm-sil">${IC.l}${r.niv ? `<b>Niveau ${r.niv}</b>` : ""}</div>`}${r.ici ? '<em class="aqm-ici">Tu es ici</em>' : ""}${!r.gd ? `<em class="aqm-tl">${fr(r.tl[0])} × ${fr(r.tl[1])}</em>` : ""}</div>
-      <div class="aqm-i"><small>${tag}</small><h3>${r.n}</h3><p class="aqm-t">${TXT[r.v] || ""}</p>${bas}
-      <button class="aqm-o" type="button"${r.ok && !r.ici ? "" : " disabled"}>${r.ici ? "Tu es ici" : r.ok ? "Ouvrir" : "Verrouillé"}</button></div></article>`;
+      <div class="aqm-i"><div class="aqm-r"><div><small>${tag}</small><h3>${r.n}</h3></div><span class="aqm-o">${r.ici ? "Ici" : r.ok ? "Ouvrir" : IC.l}</span></div><p class="aqm-t">${TXT[r.v] || ""}</p>${bas}</div></article>`;
   };
-  let el = null, raf = 0, bk = null;
+  let el = null, bk = null;
   function ouvrir() {
     if (el) return;
     bk = window.__calmosBack;
@@ -200,9 +200,9 @@
     el.className = "aqmes" + (calme() ? " clm" : "");
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-label", "Mes aquariums");
-    el.innerHTML = `<div class="aqm-h"><h2>Mes aquariums</h2><button class="aqm-x" type="button" aria-label="Fermer">×</button></div><div class="aqm-car">${L.map(carte).join("")}</div><div class="aqm-pts">${L.map((r) => `<i class="${r.gd ? "gd" : ""}"></i>`).join("")}</div>`;
+    el.innerHTML = `<div class="aqm-h"><h2>Mes aquariums</h2><button class="aqm-x" type="button" aria-label="Fermer">×</button></div><div class="aqm-car">${L.map(carte).join("")}</div>`;
     document.body.appendChild(el);
-    const car = el.querySelector(".aqm-car"), cs = [...car.children], pts = [...el.querySelectorAll(".aqm-pts i")];
+    const car = el.querySelector(".aqm-car"), cs = [...car.children];
     /* vignettes : une par image pour ne pas bloquer l'ouverture */
     cs.forEach((c, i) =>
       setTimeout(() => {
@@ -211,44 +211,34 @@
         c.classList.add("pr");
       }, 30 + i * 40),
     );
-    const maj = () => {
-      raf = 0;
-      const R = car.getBoundingClientRect(), m = R.left + R.width / 2;
-      let bi = 0, bd = 1e9;
-      cs.forEach((c, i) => {
-        const r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - m);
-        d < bd && ((bd = d), (bi = i));
-        calme() || c.style.setProperty("--k", Math.max(0, 1 - d / R.width).toFixed(3));
-      });
-      pts.forEach((p, i) => p.classList.toggle("on", i === bi));
-    };
-    car.addEventListener("scroll", () => raf || (raf = requestAnimationFrame(maj)), { passive: !0 });
+    /* l'aquarium ouvert en haut de la liste (sauf en fin de liste) */
     const i0 = Math.max(0, cs.findIndex((c) => c.classList.contains("ici")));
     requestAnimationFrame(() => {
-      car.scrollLeft = cs[i0].offsetLeft - (car.clientWidth - cs[i0].offsetWidth) / 2;
-      maj();
+      car.scrollTop = cs[i0].offsetTop - car.offsetTop - 4;
       el && el.classList.add("on");
     });
+    /* un toucher sur une carte ouvre l'aquarium (navigation rapide) */
     el.addEventListener("click", (e) => {
       const t = e.target;
       if (t.closest(".aqm-x") || t === el) return fermer();
       const c = t.closest(".aqm-c");
       if (!c) return;
-      /* toucher une carte de côté la ramène au centre ; « Ouvrir » sur la carte du centre */
-      const i = cs.indexOf(c);
-      if (!pts[i].classList.contains("on")) {
-        car.scrollTo({ left: c.offsetLeft - (car.clientWidth - c.offsetWidth) / 2, behavior: calme() ? "auto" : "smooth" });
-        return;
-      }
-      if (t.closest(".aqm-o") && !t.closest(".aqm-o").disabled) {
-        const v = c.dataset.v;
-        fermer();
-        setTimeout(() => J.set(v), calme() ? 0 : 120);
-      } else if (c.classList.contains("lk")) {
+      if (c.classList.contains("ici")) return fermer();
+      if (c.classList.contains("lk")) {
         c.classList.remove("shk");
         void c.offsetWidth;
         c.classList.add("shk");
+        try {
+          sfx(220, 0.12);
+        } catch (x) {}
+        return;
       }
+      const v = c.dataset.v;
+      c.classList.add("go");
+      setTimeout(() => {
+        fermer();
+        setTimeout(() => J.set(v), calme() ? 0 : 60);
+      }, calme() ? 0 : 140);
     });
     try {
       sfx(560, 0.08);

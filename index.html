@@ -99807,7 +99807,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1679 · gs931${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1680 · gs932${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99816,7 +99816,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1679 · gs931 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1680 · gs932 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -206668,8 +206668,7 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
   z-index: 60;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: calc(14px + env(safe-area-inset-top, 0px)) 0 calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 0 env(safe-area-inset-bottom, 0px);
   background: radial-gradient(120% 80% at 50% 0%, rgba(40, 110, 160, 0.78), rgba(6, 22, 52, 0.94));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -206685,7 +206684,7 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
   align-items: center;
   justify-content: space-between;
   padding: 0 22px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 .aqm-h h2 {
   margin: 0;
@@ -206708,46 +206707,64 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
   font-family: inherit;
 }
 .aqm-car {
+  --ch: calc((100dvh - 100px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2);
+  flex: 1;
+  min-height: 0;
   display: flex;
-  gap: 14px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 10px max(11vw, calc(50% - 170px)) 18px;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  scroll-snap-type: y proximity;
+  padding: 2px 16px 24px;
   scrollbar-width: none;
-  overscroll-behavior-x: contain;
+  overscroll-behavior: contain;
 }
 .aqm-car::-webkit-scrollbar {
   display: none;
 }
 .aqm-c {
-  --k: 1;
-  flex: 0 0 min(78vw, 340px);
-  scroll-snap-align: center;
-  border-radius: 30px;
+  position: relative;
+  flex: 0 0 calc(var(--ch) - 6px);
+  min-height: 210px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
+  scroll-margin-top: 2px;
+  border-radius: 28px;
   overflow: hidden;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 14px 34px rgba(0, 12, 40, 0.38);
-  transform: scale(calc(0.9 + 0.1 * var(--k)));
-  opacity: calc(0.62 + 0.38 * var(--k));
-  transition: box-shadow 0.3s;
+  background: rgba(14, 40, 78, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 26px rgba(0, 12, 40, 0.35);
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    border-color 0.3s;
+}
+.aqm-c:active,
+.aqm-c.go {
+  transform: scale(0.97);
 }
 .aqmes.clm .aqm-c {
+  transition: none;
   transform: none;
-  opacity: 1;
 }
 .aqm-c.ici {
-  border-color: rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.6);
 }
 .aqm-v {
   position: relative;
-  aspect-ratio: 480 / 330;
+  flex: 1;
+  min-height: 0;
   background: rgba(20, 70, 110, 0.6);
 }
 .aqm-v canvas {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
   opacity: 0;
   transition: opacity 0.5s ease;
 }
@@ -206764,6 +206781,7 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding-bottom: 70px;
   gap: 8px;
   color: rgba(255, 255, 255, 0.92);
   background: radial-gradient(60% 60% at 50% 50%, rgba(120, 170, 230, 0.22), transparent);
@@ -206805,43 +206823,56 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
   right: 10px;
 }
 .aqm-i {
-  padding: 14px 18px 18px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 34px 14px 12px;
+  background: linear-gradient(180deg, rgba(6, 22, 50, 0), rgba(6, 22, 50, 0.72) 38%, rgba(6, 22, 50, 0.9));
+}
+.aqm-r {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
 }
 .aqm-i small {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  opacity: 0.7;
+  opacity: 0.75;
 }
 .aqm-i h3 {
-  margin: 3px 0 4px;
+  margin: 2px 0 0;
   font-weight: 800;
-  font-size: 22px;
-  line-height: 1.15;
+  font-size: 21px;
+  line-height: 1.1;
   font-family: inherit;
 }
 .aqm-t {
-  margin: 0 0 12px;
-  font-size: 14px;
-  line-height: 1.35;
+  margin: 4px 0 8px;
+  font-size: 13px;
+  line-height: 1.3;
   opacity: 0.82;
-  min-height: 2.7em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .aqm-st,
 .aqm-lk {
   display: flex;
-  gap: 8px;
-  margin: 0 0 14px;
-  font-size: 14px;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
 }
 .aqm-st span {
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.15);
 }
 .aqm-st b i {
   font-style: normal;
@@ -206860,52 +206891,35 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
 }
 .aqm-lk {
   align-items: center;
-  padding: 8px 12px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.1);
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
 }
 .aqm-o {
-  width: 100%;
-  border: 0;
+  flex: none;
+  display: flex;
+  align-items: center;
   border-radius: 999px;
-  padding: 13px;
+  padding: 10px 18px;
   font-weight: 800;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1;
-  font-family: inherit;
   color: #0b2a4a;
   background: linear-gradient(180deg, #fff, #cfeeff);
-  box-shadow: 0 4px 14px rgba(0, 20, 60, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 20, 60, 0.3);
 }
-.aqm-c.gd .aqm-o:not(:disabled) {
+.aqm-c.gd .aqm-o {
   background: linear-gradient(180deg, #f2fff0, #b8f0c8);
 }
-.aqm-o:disabled {
-  color: rgba(255, 255, 255, 0.75);
-  background: rgba(255, 255, 255, 0.14);
+.aqm-c.ici .aqm-o,
+.aqm-c.lk .aqm-o {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
   box-shadow: none;
 }
-.aqm-pts {
-  display: flex;
-  justify-content: center;
-  gap: 7px;
-}
-.aqm-pts i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.32);
-  transition:
-    width 0.3s,
-    background 0.3s;
-}
-.aqm-pts i.gd {
-  background: rgba(184, 240, 200, 0.38);
-}
-.aqm-pts i.on {
-  width: 20px;
-  border-radius: 4px;
-  background: #fff;
+.aqm-o svg {
+  width: 16px;
+  height: 16px;
 }
 .aqm-c.shk {
   animation: aqmshk 0.45s;
@@ -206921,17 +206935,18 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
 .aqmes.clm .aqm-c.shk {
   animation: none;
 }
-@media (max-height: 700px) {
+@media (max-height: 640px) {
   .aqm-t {
     display: none;
   }
 }
 </style><script id="aqmesj">/* Écran « Mes aquariums » (refonte étape 4, partie 4) : carrousel de tous les bassins.
-   - Une carte par aquarium (1 à 6, Polaire s'il est offert) puis les deux jardins.
+   - Liste verticale, deux cartes par écran : une carte par aquarium (1 à 6, Polaire s'il est offert) puis les deux
+     jardins ; toucher une carte ouvre ce bassin.
    - Vignette = le décor de fond peint du thème (AQFOND) recomposé en 2D, avec la même caméra que la scène 3D.
    - Aquarium verrouillé : vignette en silhouette, cadenas et niveau d'ouverture.
-   - Ouvert depuis le bouton en tête des onglets (jardins.js) ; « Ouvrir » change d'aquarium (AQJ.set).
-   - Mode calme : pas de mise à l'échelle des cartes, simple fondu. */
+   - Ouvert depuis le bouton en tête des onglets (jardins.js) ou le nom de l'aquarium ; AQJ.set change d'aquarium.
+   - Mode calme : simple fondu. */
 (() => {
   if (!window.AQJ || !window.AQTHEMES) return;
   const J = AQJ, TH = AQTHEMES;
@@ -207115,10 +207130,9 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
       bas = `<p class="aqm-st"><span>${IC.f}<b>${r.nf}<i>/${r.mf}</i></b></span><span>${IC.d}<b>${r.nd}<i>/${r.mdc}</i></b></span><span class="${r.h ? "on" : ""}">${IC.h}<b>+${r.h} %</b></span></p>`;
     return `<article class="aqm-c${r.ok ? "" : " lk"}${r.ici ? " ici" : ""}${r.gd ? " gd" : ""}" data-v="${r.v}" aria-label="${r.n}${r.ok ? "" : " (verrouillé)"}">
       <div class="aqm-v"><canvas width="${W0}" height="${H0}" aria-hidden="true"></canvas>${r.ok ? "" : `<div class="aqm-sil">${IC.l}${r.niv ? `<b>Niveau ${r.niv}</b>` : ""}</div>`}${r.ici ? '<em class="aqm-ici">Tu es ici</em>' : ""}${!r.gd ? `<em class="aqm-tl">${fr(r.tl[0])} × ${fr(r.tl[1])}</em>` : ""}</div>
-      <div class="aqm-i"><small>${tag}</small><h3>${r.n}</h3><p class="aqm-t">${TXT[r.v] || ""}</p>${bas}
-      <button class="aqm-o" type="button"${r.ok && !r.ici ? "" : " disabled"}>${r.ici ? "Tu es ici" : r.ok ? "Ouvrir" : "Verrouillé"}</button></div></article>`;
+      <div class="aqm-i"><div class="aqm-r"><div><small>${tag}</small><h3>${r.n}</h3></div><span class="aqm-o">${r.ici ? "Ici" : r.ok ? "Ouvrir" : IC.l}</span></div><p class="aqm-t">${TXT[r.v] || ""}</p>${bas}</div></article>`;
   };
-  let el = null, raf = 0, bk = null;
+  let el = null, bk = null;
   function ouvrir() {
     if (el) return;
     bk = window.__calmosBack;
@@ -207128,9 +207142,9 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
     el.className = "aqmes" + (calme() ? " clm" : "");
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-label", "Mes aquariums");
-    el.innerHTML = `<div class="aqm-h"><h2>Mes aquariums</h2><button class="aqm-x" type="button" aria-label="Fermer">×</button></div><div class="aqm-car">${L.map(carte).join("")}</div><div class="aqm-pts">${L.map((r) => `<i class="${r.gd ? "gd" : ""}"></i>`).join("")}</div>`;
+    el.innerHTML = `<div class="aqm-h"><h2>Mes aquariums</h2><button class="aqm-x" type="button" aria-label="Fermer">×</button></div><div class="aqm-car">${L.map(carte).join("")}</div>`;
     document.body.appendChild(el);
-    const car = el.querySelector(".aqm-car"), cs = [...car.children], pts = [...el.querySelectorAll(".aqm-pts i")];
+    const car = el.querySelector(".aqm-car"), cs = [...car.children];
     /* vignettes : une par image pour ne pas bloquer l'ouverture */
     cs.forEach((c, i) =>
       setTimeout(() => {
@@ -207139,44 +207153,34 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
         c.classList.add("pr");
       }, 30 + i * 40),
     );
-    const maj = () => {
-      raf = 0;
-      const R = car.getBoundingClientRect(), m = R.left + R.width / 2;
-      let bi = 0, bd = 1e9;
-      cs.forEach((c, i) => {
-        const r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - m);
-        d < bd && ((bd = d), (bi = i));
-        calme() || c.style.setProperty("--k", Math.max(0, 1 - d / R.width).toFixed(3));
-      });
-      pts.forEach((p, i) => p.classList.toggle("on", i === bi));
-    };
-    car.addEventListener("scroll", () => raf || (raf = requestAnimationFrame(maj)), { passive: !0 });
+    /* l'aquarium ouvert en haut de la liste (sauf en fin de liste) */
     const i0 = Math.max(0, cs.findIndex((c) => c.classList.contains("ici")));
     requestAnimationFrame(() => {
-      car.scrollLeft = cs[i0].offsetLeft - (car.clientWidth - cs[i0].offsetWidth) / 2;
-      maj();
+      car.scrollTop = cs[i0].offsetTop - car.offsetTop - 4;
       el && el.classList.add("on");
     });
+    /* un toucher sur une carte ouvre l'aquarium (navigation rapide) */
     el.addEventListener("click", (e) => {
       const t = e.target;
       if (t.closest(".aqm-x") || t === el) return fermer();
       const c = t.closest(".aqm-c");
       if (!c) return;
-      /* toucher une carte de côté la ramène au centre ; « Ouvrir » sur la carte du centre */
-      const i = cs.indexOf(c);
-      if (!pts[i].classList.contains("on")) {
-        car.scrollTo({ left: c.offsetLeft - (car.clientWidth - c.offsetWidth) / 2, behavior: calme() ? "auto" : "smooth" });
-        return;
-      }
-      if (t.closest(".aqm-o") && !t.closest(".aqm-o").disabled) {
-        const v = c.dataset.v;
-        fermer();
-        setTimeout(() => J.set(v), calme() ? 0 : 120);
-      } else if (c.classList.contains("lk")) {
+      if (c.classList.contains("ici")) return fermer();
+      if (c.classList.contains("lk")) {
         c.classList.remove("shk");
         void c.offsetWidth;
         c.classList.add("shk");
+        try {
+          sfx(220, 0.12);
+        } catch (x) {}
+        return;
       }
+      const v = c.dataset.v;
+      c.classList.add("go");
+      setTimeout(() => {
+        fermer();
+        setTimeout(() => J.set(v), calme() ? 0 : 60);
+      }, calme() ? 0 : 140);
     });
     try {
       sfx(560, 0.08);
