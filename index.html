@@ -99807,7 +99807,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1670 · gs922${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1671 · gs923${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99816,7 +99816,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1670 · gs922 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1671 · gs923 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -101849,12 +101849,15 @@ const DECO = [
     svg: '<defs><radialGradient id="DlpR" cx="0.45" cy="0.4" r="0.65"><stop offset="0" stop-color="#ffe0b0"/><stop offset="0.5" stop-color="#ff5a3a"/><stop offset="1" stop-color="#b81e1e"/></radialGradient><radialGradient id="DlpY" cx="0.45" cy="0.4" r="0.65"><stop offset="0" stop-color="#fff8d0"/><stop offset="0.5" stop-color="#ffc83a"/><stop offset="1" stop-color="#d8781a"/></radialGradient><radialGradient id="DlpP" cx="0.45" cy="0.4" r="0.65"><stop offset="0" stop-color="#ffe0f4"/><stop offset="0.5" stop-color="#ff6ab8"/><stop offset="1" stop-color="#b82a7a"/></radialGradient></defs><g class="dqSwing2" style="animation-delay:0s;transform-origin:14px 0"><path d="M14 0V8" stroke="#4a3a2a" stroke-width=".8"/><rect x="10" y="8" width="8" height="2" rx=".8" fill="#3a2a1a"/><ellipse class="dqFlick2" cx="14" cy="18" rx="9" ry="9.5" fill="url(#DlpR)"/><path d="M9 10.4Q6 18 9 25.6M14 10V26M19 10.4Q22 18 19 25.6" stroke="#000" stroke-opacity=".18" stroke-width=".7" fill="none"/><ellipse cx="11" cy="14" rx="2.4" ry="3.4" fill="#fff" opacity=".35"/><rect x="10" y="26.6" width="8" height="2" rx=".8" fill="#3a2a1a"/><path d="M14 28.6v6" stroke="url(#DlpR)" stroke-width="1.4"/></g><g class="dqSwing2" style="animation-delay:0.4s;transform-origin:38px 0"><path d="M38 0V20" stroke="#4a3a2a" stroke-width=".8"/><rect x="34" y="20" width="8" height="2" rx=".8" fill="#3a2a1a"/><ellipse class="dqFlick2" cx="38" cy="30" rx="9" ry="9.5" fill="url(#DlpY)"/><path d="M33 22.4Q30 30 33 37.6M38 22V38M43 22.4Q46 30 43 37.6" stroke="#000" stroke-opacity=".18" stroke-width=".7" fill="none"/><ellipse cx="35" cy="26" rx="2.4" ry="3.4" fill="#fff" opacity=".35"/><rect x="34" y="38.6" width="8" height="2" rx=".8" fill="#3a2a1a"/><path d="M38 40.6v6" stroke="url(#DlpY)" stroke-width="1.4"/></g><g class="dqSwing2" style="animation-delay:0.8s;transform-origin:62px 0"><path d="M62 0V12" stroke="#4a3a2a" stroke-width=".8"/><rect x="58" y="12" width="8" height="2" rx=".8" fill="#3a2a1a"/><ellipse class="dqFlick2" cx="62" cy="22" rx="9" ry="9.5" fill="url(#DlpP)"/><path d="M57 14.4Q54 22 57 29.6M62 14V30M67 14.4Q70 22 67 29.6" stroke="#000" stroke-opacity=".18" stroke-width=".7" fill="none"/><ellipse cx="59" cy="18" rx="2.4" ry="3.4" fill="#fff" opacity=".35"/><rect x="58" y="30.6" width="8" height="2" rx=".8" fill="#3a2a1a"/><path d="M62 32.6v6" stroke="url(#DlpP)" stroke-width="1.4"/></g><g class="dqSwing2" style="animation-delay:1.2s;transform-origin:86px 0"><path d="M86 0V22" stroke="#4a3a2a" stroke-width=".8"/><rect x="82" y="22" width="8" height="2" rx=".8" fill="#3a2a1a"/><ellipse class="dqFlick2" cx="86" cy="32" rx="9" ry="9.5" fill="url(#DlpR)"/><path d="M81 24.4Q78 32 81 39.6M86 24V40M91 24.4Q94 32 91 39.6" stroke="#000" stroke-opacity=".18" stroke-width=".7" fill="none"/><ellipse cx="83" cy="28" rx="2.4" ry="3.4" fill="#fff" opacity=".35"/><rect x="82" y="40.6" width="8" height="2" rx=".8" fill="#3a2a1a"/><path d="M86 42.6v6" stroke="url(#DlpR)" stroke-width="1.4"/></g>',
   },
 ];
+/* Thèmes d'eau. Les fonds ne s'achètent plus (v1671) : chaque aquarium a son thème fixe (aqThemeW, aquariums.js).
+   old = ancien fond achetable, gardé seulement pour la synchro et le remboursement ; th = thème interne, jamais listé. */
 const WATER = [
-  { id: "nuit", n: "Nuit bleue", p: 0, c1: "#2f56a8", c2: "#0f2552" },
-  { id: "turquoise", n: "Lagon turquoise", p: 75, c1: "#33bfd0", c2: "#0d5a78" },
-  { id: "foret", n: "Eau de forêt", p: 160, c1: "#43b88a", c2: "#0f5648" },
-  { id: "aurore", n: "Aurore violette", p: 380, c1: "#9a78e0", c2: "#35297a" },
-  { id: "spatial", n: "Spatial", p: 850, c1: "#4a3a9c", c2: "#0a0626", sd: "Poussière d’étoile" },
+  { id: "lagon", n: "Lagon", p: 0, c1: "#46c6d6", c2: "#0f6584", th: 1 },
+  { id: "nuit", n: "Nuit bleue", p: 0, c1: "#2f56a8", c2: "#0f2552", old: 1 },
+  { id: "turquoise", n: "Lagon turquoise", p: 75, c1: "#33bfd0", c2: "#0d5a78", old: 1 },
+  { id: "foret", n: "Eau de forêt", p: 160, c1: "#43b88a", c2: "#0f5648", old: 1 },
+  { id: "aurore", n: "Aurore violette", p: 380, c1: "#9a78e0", c2: "#35297a", old: 1 },
+  { id: "spatial", n: "Spatial", p: 850, c1: "#4a3a9c", c2: "#0a0626", sd: "Poussière d’étoile", old: 1 },
 ];
 (DECO_G.splice(DECO_G.findIndex((e) => "winter" === e[0]) + 1, 0, ["xmas", "Noël"]),
   ["sapin", "cadeaux"].forEach((e) => {
@@ -102023,7 +102026,7 @@ const WATER = [
     w: 13,
     svg: '<defs><linearGradient id="DmaA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a7a46"/><stop offset="1" stop-color="#2e3a1e"/></linearGradient><linearGradient id="DmaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9455"/><stop offset="1" stop-color="#3f5028"/></linearGradient><radialGradient id="DmaG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9affc8" stop-opacity=".8"/><stop offset="1" stop-color="#3affb0" stop-opacity="0"/></radialGradient></defs><ellipse class="dqGlow" cx="50" cy="62" rx="44" ry="26" fill="url(#DmaG)"/><ellipse cx="50" cy="86" rx="38" ry="6" fill="#06201a" opacity=".45"/><path d="M14 52h72v31a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="url(#DmaA)" stroke="#1e2a14" stroke-width="1.2"/><path d="M14 52Q14 27 50 27Q86 27 86 52Z" fill="url(#DmaB)" stroke="#1e2a14" stroke-width="1.2"/><rect x="14" y="50" width="72" height="5" fill="#46603a"/><path d="M30 28v24M70 28v24" stroke="#46603a" stroke-width="4"/><rect x="43" y="47" width="14" height="16" rx="3" fill="#d8c86a" stroke="#8a7a2a" stroke-width="1"/><circle cx="50" cy="53" r="2.4" fill="#2e3a1e"/><path d="M50 54v5" stroke="#2e3a1e" stroke-width="2" stroke-linecap="round"/><path d="M16 34q6-8 14-3q5-5 11-1q-2 7-11 6q-7 4-14-2zM60 30q6-5 12 0q6-3 11 4q-8 5-13 1q-6 1-10-5z" fill="#4ca85a"/><path d="M22 86q-2-10 2-14M78 86q3-9-1-14" stroke="#3a9a4a" stroke-width="3" stroke-linecap="round" fill="none"/><circle class="dqBub" style="animation-duration:3.6s" cx="38" cy="30" r="2" fill="#dffff0" fill-opacity=".6"/><circle class="dqBub" style="animation-duration:4.4s;animation-delay:1.2s" cx="62" cy="26" r="1.6" fill="#dffff0" fill-opacity=".6"/>',
   }),
-  WATER.push({ id: "noel", n: "Nuit de Noël", p: 0, c1: "#1f7a4c", c2: "#7a1626", lk: 30 }));
+  WATER.push({ id: "noel", n: "Nuit de Noël", p: 0, c1: "#1f7a4c", c2: "#7a1626", th: 1 }));
 
 const XMBG = `<div class="xmbg" aria-hidden="true"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet"><defs><radialGradient id="xmau"><stop offset="0" stop-color="#7affc8" stop-opacity=".35"/><stop offset="1" stop-color="#7affc8" stop-opacity="0"/></radialGradient><radialGradient id="xmau2"><stop offset="0" stop-color="#ff8ab0" stop-opacity=".25"/><stop offset="1" stop-color="#ff8ab0" stop-opacity="0"/></radialGradient></defs>${[
   [20, 248, 46],
@@ -102683,12 +102686,7 @@ function aqPanel0() {
             DECO.filter((t) => (t.g || "sea") === e)
               .map(a)
               .join(""),
-        ).join("") +
-        '<h3 class="aqh">Thème d’aquarium</h3>' +
-        WATER.map((t) => {
-          const a = e.ws.includes(t.id);
-          return `<div class="ai"><div class="ap sw${t.sd ? " sdw" : ""}" data-w="${t.id}" style="--w1:${t.c1};--w2:${t.c2}"></div><div class="atx"><b>${t.n}</b><small>${(a ? (e.w === t.id ? "Actuelle" : "Débloquée") : "À débloquer") + (t.sd ? " · Sable : " + t.sd.toLowerCase() : "")}</small></div>${a ? `<button class="sb" data-a="aqws" data-v="${t.id}" ${e.w === t.id ? "disabled" : ""}>${e.w === t.id ? "Choisie" : "Choisir"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="w:${t.id}">Acheter · ${t.p} 🫧</button>`}</div>`;
-        }).join("");
+        ).join("");
     }
 }
 const AQI = {
@@ -105784,7 +105782,8 @@ function aqMerge(e, t) {
   const LR = {},
     PL = {},
     PL2 = {};
-  let LT = 0;
+  let LT = 0,
+    RB = 0;
   for (const e of a)
     ([
       ["pl", PL],
@@ -105803,6 +105802,7 @@ function aqMerge(e, t) {
           e.lr[t] && (LR[t] = 1);
         }),
       (LT = Math.max(LT, +e.lt || 0)),
+      (RB = Math.max(RB, +e.rb || 0)),
       Object.entries(e.f).forEach(([e, t]) => {
         if (FISH.some((t) => t.id === e) && t && "object" == typeof t) {
           const a = s[e],
@@ -105847,6 +105847,7 @@ function aqMerge(e, t) {
     ...(f > 0 ? { r: f } : {}),
     ...(Object.keys(LR).length ? { lr: LR } : {}),
     ...(LT ? { lt: LT } : {}),
+    ...(RB ? { rb: RB } : {}),
     ...(Object.keys(PL).length ? { pl: PL } : {}),
     ...(Object.keys(PL2).length ? { pl2: PL2 } : {}),
   };
@@ -185634,7 +185635,7 @@ body:not(#zz) .ccgh.on {
       svg: `<defs><linearGradient id="DpcA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6fdff"/><stop offset=".5" stop-color="#cdeaf8"/><stop offset="1" stop-color="#8ec6e6"/></linearGradient><radialGradient id="DpcI" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="#0b2a4a"/><stop offset=".7" stop-color="#16466e"/><stop offset="1" stop-color="#2d6c98"/></radialGradient><linearGradient id="DpcG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfefff" stop-opacity=".0"/><stop offset="1" stop-color="#bfefff" stop-opacity=".35"/></linearGradient></defs><ellipse cx="50" cy="67" rx="48" ry="2.6" fill="#06203a" opacity=".22"/><path d="M2 67C2 40 12 20 30 10C40 4 60 4 70 10C88 20 98 40 98 67Z" fill="url(#DpcA)" stroke="#eefaff" stroke-width="1"/><path d="M14 40C20 26 32 16 46 13M60 13C72 16 84 26 88 38" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/><path d="M8 52L20 46L30 52M70 50L82 44L92 52M36 22L48 26L58 20" stroke="#9fd2ee" stroke-width=".9" fill="none" opacity=".8"/><path d="M26 67C26 48 36 36 50 36C64 36 74 48 74 67Z" fill="url(#DpcI)"/><path d="M26 67C26 48 36 36 50 36C64 36 74 48 74 67Z" fill="url(#DpcG)"/><g class="dqCvE"><g class="dqCvB"><ellipse cx="45" cy="56" rx="2.2" ry="2.6" fill="#fff"/><ellipse cx="55" cy="56" rx="2.2" ry="2.6" fill="#fff"/><circle cx="45.4" cy="56.4" r="1.3" fill="#0a0f1c"/><circle cx="55.4" cy="56.4" r="1.3" fill="#0a0f1c"/></g></g><path d="M30 46l2 6 1.6-6.4M38 38.6l1.8 6 1.6-6.6M47 36l1.6 7 1.6-7M56 36.4l1.6 6 1.4-6.2M65 40l1.6 5.4 1.2-5.8" fill="#e8f8ff" stroke="#bfe6f8" stroke-width=".4"/><path d="M0 67Q10 61 22 64Q34 60 46 65Q60 60 74 64Q88 61 100 67Z" fill="#ffffff"/>`,
     },
   );
-  WATER.push({ id: "polaire", n: "Fond nordique", p: 0, c1: "#e6f4fc", c2: "#7aa9cc", pk: "polaire", sd: "Neige" });
+  WATER.push({ id: "polaire", n: "Fond nordique", p: 0, c1: "#e6f4fc", c2: "#7aa9cc", pk: "polaire", sd: "Neige", th: 1 });
 
   /* ---------- Identifiants uniques par dessin (sinon un dessin caché, ex. jardin, casse les dégradés des autres) ---------- */
   {
@@ -185856,10 +185857,10 @@ body:not(#zz) .ccgh.on {
       },
       F = FISH.filter((x) => e.f[x.id] && !isPk(x)),
       D = DECO.filter((x) => void 0 !== e.d[x.id] && !isPk(x)),
-      W = WATER.filter((w) => e.ws.includes(w.id) && !isPk(w)),
+      W = [],
       pf = FISH.filter((x) => isPk(x) && e.f[x.id]),
       pd = DECO.filter((x) => isPk(x) && void 0 !== e.d[x.id]),
-      pw = WATER.filter((w) => isPk(w) && e.ws.includes(w.id)),
+      pw = [],
       nd = DECO.filter((x) => void 0 !== e.d[x.id]);
     ((t.innerHTML =
       `<p class="aqc">Poissons dans l’aquarium : <b>${aqOn(e).length} / ${MAXF}</b> · décors : <b>${nd.filter((x) => e.d[x.id]).length} / ${nd.length}</b><br>Bonus de bulles des décors : <b>×${frN(aqM(e) / 1e3)}</b></p><div class="aqf aqed"><div><b>Placer les décors</b><small>Déplace tes décors où tu veux dans l’aquarium.</small></div><button class="btn" data-a="aqed">Déplacer</button></div>` +
@@ -185872,11 +185873,8 @@ body:not(#zz) .ccgh.on {
       '<h3 class="aqh">Décors</h3>' +
       (D.map(dRow).join("") ||
         '<p class="aqc">Aucun décor pour l’instant : va faire un tour à la boutique.</p>') +
-      '<h3 class="aqh">Fonds</h3>' +
-      W.map(wRow).join("") +
       (pf.length || pd.length || pw.length
         ? '<h3 class="aqh aqhpol">❄ Polaire</h3><div class="aqpol">' +
-          pw.map(wRow).join("") +
           pf.map(fRow).join("") +
           pd.map(dRow).join("") +
           "</div>"
@@ -186899,7 +186897,7 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
             ),
           };
         }),
-        bg: WATER.filter((w) => e.ws.includes(w.id)).map((w) => {
+        bg: [].map((w) => {
           const on = e.w === w.id;
           return {
             s: on ? "here" : "stored",
@@ -186918,7 +186916,6 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
       TABS = [
         ["fish", "🐟", "Poissons", items.fish.length],
         ["deco", "🌿", "Décors", nd],
-        ["bg", "🎨", "Fonds", items.bg.length],
       ];
     hasPl && TABS.push(["pl", "🌱", "Plantes", AQPT.filter((p) => pl[p.id]).length]);
     TABS.some((x) => x[0] === tab) || (tab = "fish");
@@ -204479,6 +204476,90 @@ body.calm .tank .pl .cpk [class^="dpr-"] > g {
     window.AQPAT = { match: () => ((enCours = 0), match()) };
   }
   window.AQPEINT = { PEINT, fait, ton, ombre, blob, PK, KOR };
+})();
+
+/* Aquariums à thème fixe (refonte étape 4).
+   - aqThemeW() : thème d'eau imposé à l'aquarium ouvert ; « noel » partout en mode Noël de l'app (sxOn).
+     Les fonds ne s'achètent plus : aqRead() renvoie toujours e.w = aqThemeW().
+   - Remboursement unique des anciens fonds payés en bulles (turquoise, forêt, aurore, spatial), une fois par joueur
+     sur l'ensemble de ses aquariums ; drapeau e.rb dans chaque bassin (synchronisé) + clé locale aq:rb. */
+(() => {
+  if (typeof aqRead !== "function") return;
+  const PRIX = { turquoise: 75, foret: 160, aurore: 380, spatial: 850 },
+    CLES = ["aq", "aq2", "aq3"];
+
+  window.aqThemeW = () => (xOnS() ? "noel" : "lagon");
+
+  const _rd = aqRead;
+  aqRead = function () {
+    const e = _rd.apply(this, arguments);
+    return (e && "object" == typeof e && (e.w = aqThemeW()), e);
+  };
+
+  const lire = (k) => {
+    const e = st.get(k, null);
+    return e && "object" == typeof e && e.f ? e : null;
+  };
+  function rembourser() {
+    if (st.get("aq:rb", 0)) return 0;
+    const S = CLES.map(lire);
+    if (!S.some(Boolean)) return 0;
+    let n = 0;
+    if (!S.some((e) => e && e.rb)) {
+      const ids = new Set();
+      S.forEach((e) => e && (e.ws || []).forEach((w) => PRIX[w] && ids.add(w)));
+      ids.forEach((w) => (n += PRIX[w]));
+    }
+    CLES.forEach((k, i) => S[i] && ((S[i].rb = 1), st.set(k, S[i])));
+    st.set("aq:rb", 1);
+    if (n > 0) {
+      fl += n;
+      st.set("fl", fl);
+      const c = $(".chip");
+      c && (c.textContent = "🫧 " + FLX());
+    }
+    return n;
+  }
+  window.AQRB = { rembourser, PRIX };
+
+  const carte = (n) => {
+    if ($("#aqrb")) return;
+    const d = document.createElement("div");
+    d.id = "aqrb";
+    d.innerHTML =
+      `<div class="aqrbc glass" role="dialog" aria-live="polite"><div class="aqrbi">🫧</div>` +
+      `<b>Chaque aquarium a maintenant son propre décor</b>` +
+      `<p>Les fonds ne s’achètent plus : chaque aquarium a son thème, et d’autres s’ouvriront en jouant.<br>Les fonds que tu avais achetés te sont rendus : <b>+${n} 🫧</b></p>` +
+      `<button class="sb">Merci</button></div>`;
+    const fermer = () => (d.classList.remove("on"), setTimeout(() => d.remove(), 450));
+    d.querySelector("button").onclick = fermer;
+    d.onclick = (e) => e.target === d && fermer();
+    document.body.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on")));
+  };
+
+  const css = document.createElement("style");
+  css.textContent = `#aqrb{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(6,20,40,.35);opacity:0;transition:opacity .45s ease}
+#aqrb.on{opacity:1}
+#aqrb .aqrbc{max-width:340px;padding:22px 22px 18px;border-radius:26px;text-align:center;transform:translateY(10px) scale(.97);transition:transform .45s cubic-bezier(.2,.8,.3,1)}
+#aqrb.on .aqrbc{transform:none}
+#aqrb .aqrbi{font-size:34px;line-height:1;margin-bottom:8px}
+#aqrb b{display:block;font-size:17px;margin-bottom:6px}
+#aqrb p{margin:0 0 14px;font-size:14px;line-height:1.45;opacity:.9}
+#aqrb p b{display:inline;font-size:inherit}
+body.calm #aqrb,body.calm #aqrb .aqrbc{transition-property:opacity}
+body.calm #aqrb .aqrbc{transform:none}`;
+  document.head.appendChild(css);
+
+  const _as = aquaScreen;
+  aquaScreen = function () {
+    const r = _as.apply(this, arguments);
+    setTimeout(() => {
+      const n = rembourser();
+      n > 0 && carte(n);
+    }, 700);
+    return r;
+  };
 })();
 </script></body>
 </html>

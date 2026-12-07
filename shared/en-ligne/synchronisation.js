@@ -156,7 +156,8 @@ function aqMerge(e, t) {
   const LR = {},
     PL = {},
     PL2 = {};
-  let LT = 0;
+  let LT = 0,
+    RB = 0;
   for (const e of a)
     ([
       ["pl", PL],
@@ -175,6 +176,7 @@ function aqMerge(e, t) {
           e.lr[t] && (LR[t] = 1);
         }),
       (LT = Math.max(LT, +e.lt || 0)),
+      (RB = Math.max(RB, +e.rb || 0)),
       Object.entries(e.f).forEach(([e, t]) => {
         if (FISH.some((t) => t.id === e) && t && "object" == typeof t) {
           const a = s[e],
@@ -219,6 +221,7 @@ function aqMerge(e, t) {
     ...(f > 0 ? { r: f } : {}),
     ...(Object.keys(LR).length ? { lr: LR } : {}),
     ...(LT ? { lt: LT } : {}),
+    ...(RB ? { rb: RB } : {}),
     ...(Object.keys(PL).length ? { pl: PL } : {}),
     ...(Object.keys(PL2).length ? { pl2: PL2 } : {}),
   };

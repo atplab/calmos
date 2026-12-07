@@ -192,7 +192,7 @@
             ),
           };
         }),
-        bg: WATER.filter((w) => e.ws.includes(w.id)).map((w) => {
+        bg: [].map((w) => {
           const on = e.w === w.id;
           return {
             s: on ? "here" : "stored",
@@ -211,7 +211,6 @@
       TABS = [
         ["fish", "🐟", "Poissons", items.fish.length],
         ["deco", "🌿", "Décors", nd],
-        ["bg", "🎨", "Fonds", items.bg.length],
       ];
     hasPl && TABS.push(["pl", "🌱", "Plantes", AQPT.filter((p) => pl[p.id]).length]);
     TABS.some((x) => x[0] === tab) || (tab = "fish");

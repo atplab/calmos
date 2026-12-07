@@ -137,12 +137,7 @@ function aqPanel0() {
             DECO.filter((t) => (t.g || "sea") === e)
               .map(a)
               .join(""),
-        ).join("") +
-        '<h3 class="aqh">Thème d’aquarium</h3>' +
-        WATER.map((t) => {
-          const a = e.ws.includes(t.id);
-          return `<div class="ai"><div class="ap sw${t.sd ? " sdw" : ""}" data-w="${t.id}" style="--w1:${t.c1};--w2:${t.c2}"></div><div class="atx"><b>${t.n}</b><small>${(a ? (e.w === t.id ? "Actuelle" : "Débloquée") : "À débloquer") + (t.sd ? " · Sable : " + t.sd.toLowerCase() : "")}</small></div>${a ? `<button class="sb" data-a="aqws" data-v="${t.id}" ${e.w === t.id ? "disabled" : ""}>${e.w === t.id ? "Choisie" : "Choisir"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="w:${t.id}">Acheter · ${t.p} 🫧</button>`}</div>`;
-        }).join("");
+        ).join("");
     }
 }
 const AQI = {
