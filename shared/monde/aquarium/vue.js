@@ -130,6 +130,8 @@
     setTimeout(() => removeEventListener("click", sw, !0), 500);
   };
   const lacher3D = () => typeof AQ3 !== "undefined" && AQ3.lacher && AQ3.lacher();
+  /* la vue va plus vite que le doigt : on traverse le bassin d'un geste */
+  const VITE = 1.9;
   function deplacer(dx, dy) {
     const v = S(), F = fen();
     v.ox -= dx / (F.w * v.s);
@@ -166,14 +168,14 @@
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
       p.x = e.clientX;
       p.y = e.clientY;
-      p.vx = dx;
-      p.vy = dy;
+      p.vx = 0.5 * (p.vx || 0) + 0.5 * dx;
+      p.vy = 0.5 * (p.vy || 0) + 0.5 * dy;
       const ed = typeof aqEd !== "undefined" && aqEd;
       if (g && g.type === "pince" && P.size >= 2) {
         const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
         if (!g.fait && d / g.d0 < 0.78 && S().z === 0) (g.fait = 1), zoom(1);
         else if (!g.fait && d / g.d0 > 1.28 && S().z === 1) (g.fait = 1), zoom(0);
-        else if (!g.fait && peutDefiler()) deplacer(mx - g.mx, my - g.my);
+        else if (!g.fait && peutDefiler()) deplacer((mx - g.mx) * VITE, (my - g.my) * VITE);
         g.mx = mx;
         g.my = my;
         return;
@@ -187,7 +189,7 @@
         lacher3D();
         bloquerClic();
       }
-      if (g && g.type === "glisse") deplacer(dx, dy);
+      if (g && g.type === "glisse") deplacer(dx * VITE, dy * VITE);
     },
     !0,
   );
@@ -199,10 +201,10 @@
     const court = performance.now() - p.t0 < 260 && Math.hypot(p.x - p.x0, p.y - p.y0) < 12;
     if (g && g.type === "glisse" && !calme()) {
       /* petit élan amorti */
-      let vx = p.vx || 0, vy = p.vy || 0;
+      let vx = (p.vx || 0) * VITE, vy = (p.vy || 0) * VITE;
       const pas = () => {
-        vx *= 0.9;
-        vy *= 0.9;
+        vx *= 0.93;
+        vy *= 0.93;
         if (Math.abs(vx) + Math.abs(vy) < 0.4) return;
         deplacer(vx, vy);
         inert = requestAnimationFrame(pas);
@@ -224,7 +226,7 @@
     (e) => {
       if (!dansBassin(e)) return;
       if (e.ctrlKey) return e.preventDefault(), Math.abs(e.deltaY) > 2 && zoom(e.deltaY > 0 ? 1 : 0);
-      if (peutDefiler()) e.preventDefault(), deplacer(-e.deltaX, -e.deltaY);
+      if (peutDefiler()) e.preventDefault(), deplacer(-e.deltaX * 1.5, -e.deltaY * 1.5);
     },
     { passive: !1 },
   );
@@ -242,7 +244,7 @@
         vy = ky < m ? (m - ky) / m : ky > 1 - m ? -(ky - 1 + m) / m : 0;
       if (!vx && !vy) return;
       const v = S(), a = { ox: v.ox, oy: v.oy };
-      deplacer(vx * 9, vy * 9);
+      deplacer(vx * 16, vy * 16);
       if (v.ox !== a.ox || v.oy !== a.oy)
         /* le décor tenu suit le doigt pendant que la vue défile */
         document.dispatchEvent(new PointerEvent("pointermove", { clientX: dernier.x, clientY: dernier.y, pointerId: dernier.id, bubbles: !0, pointerType: "touch", isPrimary: !0 }));
