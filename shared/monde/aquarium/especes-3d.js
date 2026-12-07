@@ -24,9 +24,9 @@
     { id: "papillon", n: "Poisson-papillon", p: 300, sh: "zn_papillon", b: "#ffd21a", f: "#111111", sz: 0.9 },
     { id: "volant", n: "Poisson volant", p: 480, sh: "zn_volant", b: "#1a3a80", f: "#dfe8ff", sz: 1 },
     { id: "pieuvre", n: "Pieuvre", p: 760, sh: "zv_meduse", b: "#e8603a", f: "#ffd8c8", sz: 1.2, mar: 1 },
-    { id: "lamantin", n: "Lamantin", p: 900, sh: "zv_tortue", b: "#7a7268", f: "#b8b0a4", sz: 1.3, mar: 1 },
-    { id: "requinb", n: "Bébé requin-baleine", p: 1100, sh: "zv_manta", b: "#3a5a78", f: "#e8f0f8", sz: 1.3, mar: 1 },
-    { id: "seiche", n: "Seiche", p: 820, sh: "zv_meduse", b: "#8a5a50", f: "#e8d8c8", sz: 1.1, mar: 1 },
+    { id: "lamantin", n: "Lamantin", p: 900, sh: "zn_lamantin", b: "#7a7268", f: "#b8b0a4", sz: 1.3, mar: 1 },
+    { id: "requinb", n: "Bébé requin-baleine", p: 1100, sh: "zn_requinb", b: "#3a5a78", f: "#e8f0f8", sz: 1.3, mar: 1 },
+    { id: "seiche", n: "Seiche", p: 820, sh: "zn_seiche", b: "#8a5a50", f: "#e8d8c8", sz: 1.1, mar: 1 },
     { id: "crabe", n: "Crabe", p: 210, sh: "zv_clown", b: "#e05a2a", f: "#fbe8d8", sz: 0.9 , pack: "crustaces" },
     { id: "crevette", n: "Crevette nettoyeuse", p: 250, sh: "zv_hippo", b: "#ffc890", f: "#d8302a", sz: 0.8 , pack: "crustaces" },
     { id: "bernard", n: "Bernard-l'ermite", p: 280, sh: "zv_globe", b: "#f2e6d0", f: "#d83a24", sz: 0.9 , pack: "crustaces" },
@@ -37,9 +37,9 @@
     { id: "kombucha", n: "Poisson kombucha", p: 580, sh: "zn_kombucha", b: "#e0962e", f: "#ffe0a0", sz: 0.9 },
     { id: "limace", n: "Poisson-limace bosselé", p: 270, sh: "zn_limace", b: "#f4a0b0", f: "#ffd8e0", sz: 0.75 },
     { id: "levres", n: "Poisson-chauve-souris à lèvres rouges", p: 440, sh: "zn_levres", b: "#8e7260", f: "#e82838", sz: 0.85 },
-    { id: "pompidou", n: "Pompidou", p: 620, sh: "zv_rouge", b: "#d9a060", f: "#26201e", sz: 0.9 },
-    { id: "scie", n: "Poisson-scie", p: 740, sh: "zv_danio", b: "#6a7e8c", f: "#f0ece0", sz: 1.2 },
-    { id: "napoleon", n: "Napoléon", p: 1150, sh: "zv_lune", b: "#2f8f86", f: "#8fd0b4", sz: 1.2 },
+    { id: "pompidou", n: "Pompidou", p: 620, sh: "zn_pompidou", b: "#d9a060", f: "#26201e", sz: 0.9 },
+    { id: "scie", n: "Poisson-scie", p: 740, sh: "zn_scie", b: "#6a7e8c", f: "#f0ece0", sz: 1.2 },
+    { id: "napoleon", n: "Napoléon", p: 1150, sh: "zn_napoleon", b: "#2f8f86", f: "#8fd0b4", sz: 1.2 },
   ].map((e) => ({ ...e, nv: 1 }));
   /* étape 5 : les nouvelles espèces sont dans la progression (AQPAL) ; pieuvre et Pack Crustacés seulement en mode illimité */
   AQ3.nv = () =>

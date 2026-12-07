@@ -628,5 +628,228 @@
       `</g>`;
   }
 
+  /* ---------- Pompidou : poisson-chien doré au pelage doux, tache brune, museau de chien, truffe noire, oreille tombante, barbe noire ---------- */
+  {
+    const K = "M70 27C69 18 60 13.5 48 13.5C37 13.5 27 20 21 25.6L21 30.4C27 36 37 42 48 42C60 42 69 36.4 70 27Z";
+    const poils = [];
+    for (let i = 0; i < 15; i++) {
+      const y = 15.5 + i * 1.8, x0 = 23 + Math.abs(i - 7) * 1.4;
+      poils.push(`M${x0} ${f1(27 + (y - 27) * 0.4)}Q${f1(44)} ${f1(y - 0.8)} ${f1(68 - Math.abs(i - 7) * 0.9)} ${f1(y + (i - 7) * 0.15)}`);
+    }
+    D.zn_pompidou =
+      "<defs>" +
+      deg("ZpoB", [[0, "#c07a30"], [0.4, "#e8a454"], [0.72, "#f8d49a"], [1, "#fff4e0"]]) +
+      `<clipPath id="ZpoK"><path d="${K}"/></clipPath>` +
+      deg("ZpoT", [[0, "#ffe0a8"], [0.6, "#f0b060"], [1, "#d08a3a"]], 1, 0) +
+      deg("ZpoM", [[0, "#ffd8a0"], [1, "#e8a860"]]) +
+      iris("ZpoI", "#5a5a6a", "#1a1a26", "#07070c") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue(
+        "M22.5 25.4C17 19 10 16.4 6 17.4C8.6 21.6 10 24.8 10.4 27.8C10 30.8 8.6 34 6 38.2C10 39.2 17 36.6 22.5 30.6Z",
+        0.45,
+        "url(#ZpoT)",
+        rayons(22, 28, [[7, 18], [9, 22.6], [10.4, 27.8], [9, 33], [7, 37.4]], "#c08040", 0.45),
+      ) +
+      ondule("M40 14.2C41.6 10.6 45 9.4 48 9.8C48.6 11.2 48.8 12.6 48.8 13.8Z", "#e8a454", 2, 0) +
+      `<path d="${K}" fill="url(#ZpoB)"/><g clip-path="url(#ZpoK)">` +
+      `<g stroke="#a86420" stroke-width=".45" fill="none" opacity=".35" stroke-linecap="round">${poils.map((d) => `<path d="${d}"/>`).join("")}</g>` +
+      `<g stroke="#fff6e0" stroke-width=".35" fill="none" opacity=".45" stroke-linecap="round">${poils.slice(8).map((d) => `<path d="${d}" transform="translate(0 .9)"/>`).join("")}</g>` +
+      `<ellipse cx="41" cy="22.4" rx="7.4" ry="5" fill="#a8641e" opacity=".45"/>` +
+      `<path d="M21 33Q44 44 70 32V44H21Z" fill="#fffaf0" opacity=".45"/></g>` +
+      `<path class="zvGill" d="M57.6 17.6Q56 25.6 57.4 34" stroke="#b06a24" stroke-width="1" fill="none" stroke-linecap="round" opacity=".7"/>` +
+      pec("M53 31.6C50 32.6 47.6 35 47.2 37.4C49.8 36.6 52 34.8 53.6 33Z", "#f0b060", 0.5) +
+      /* oreille tombante */
+      `<path d="M61.4 14.6C63.6 12.6 67.2 13 68.4 15.6C69.4 18.4 68.2 22.6 66.4 24.4C64.6 22.6 62.4 19.6 61.4 17Z" fill="#3a2a22"/><path d="M62.6 15C64.4 13.8 66.6 14.2 67.4 16" stroke="#6a4a3a" stroke-width=".7" fill="none" opacity=".7"/>` +
+      /* barbe noire en touffes */
+      `<g fill="#26201e"><circle cx="66.4" cy="33" r="2.6"/><circle cx="70" cy="34.6" r="2.8"/><circle cx="73.6" cy="33.4" r="2.5"/><circle cx="68" cy="37" r="2.4"/><circle cx="71.6" cy="38.2" r="2.3"/><circle cx="65" cy="36.2" r="1.8"/></g>` +
+      `<g fill="#4a3e3a" opacity=".8"><circle cx="69.4" cy="33.6" r="1"/><circle cx="72.8" cy="32.8" r=".9"/><circle cx="70.6" cy="37.2" r=".8"/></g>` +
+      /* museau de chien */
+      `<path d="M66 23.4C68 20.4 73 19.6 76.4 21.4C79.6 23 80 27.6 77.6 30.4C75 32.8 69.4 32.8 67 30.6C65.2 28.8 64.8 25.4 66 23.4Z" fill="url(#ZpoM)"/>` +
+      `<ellipse cx="72" cy="23.2" rx="3.4" ry="1.2" fill="#fff" opacity=".45"/>` +
+      `<path d="M78.6 27.2Q76 29.8 72.6 29.4" stroke="#8a5424" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".8"/>` +
+      `<ellipse cx="79.4" cy="24.2" rx="2.6" ry="2.2" fill="#26201e"/><ellipse cx="78.8" cy="23.4" rx="1" ry=".6" fill="#fff" opacity=".55"/>` +
+      `<circle cx="61.6" cy="22.2" r="5.2" fill="#8a5a2a"/>` +
+      oeil(61.6, 22.2, 4.2, "ZpoI", "#5a3818") +
+      reflet(44, 17, 9, 1.8, -8, 0.7) +
+      `</g>`;
+  }
+
+  /* ---------- Poisson-scie : corps de requin gris ardoise, ventre crème, deux dorsales, larges pectorales, long rostre plat à dents ---------- */
+  {
+    const K = "M58 25.4C54 20 44 18.4 34 19.6C26 20.6 19 23 13 25.2L13 28.8C19 30.6 26 33.6 34 34.2C44 35 54 33.4 58.6 29.8C59.6 28.2 59.4 26.6 58 25.6Z";
+    let dents = "";
+    for (let x = 61.6; x < 82; x += 1.9) dents += `M${f1(x)} 25.6l.5 -1.3l.5 1.3M${f1(x)} 28.8l.5 1.3l.5 -1.3`;
+    D.zn_scie =
+      "<defs>" +
+      deg("ZscB", [[0, "#4e606e"], [0.45, "#7a8e9c"], [0.62, "#b8c6ce"], [0.7, "#f4f0e4"], [1, "#fffaf0"]]) +
+      `<clipPath id="ZscK"><path d="${K}"/></clipPath>` +
+      deg("ZscF", [[0, "#8a9eac"], [1, "#5a6e7c"]]) +
+      deg("ZscR", [[0, "#8a9cab"], [0.5, "#b4c2cc"], [1, "#e8e6dc"]]) +
+      iris("ZscI", "#5a5a66", "#1a1a24", "#07070c") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue("M14 25.4C10 20 6 13 3.4 9.6C4 15 5.2 21 6.4 26C6 28.4 5.6 30.4 5 32.6C8 31.4 11.4 30 14 28.8Z", 0.8, "url(#ZscF)", rayons(13.4, 27, [[4.2, 11], [5.4, 18], [6.4, 26], [5.4, 31.6]], "#3a4a56", 0.35)) +
+      ondule("M38 20.8C40 16 43.4 10.6 46.4 9.2C46.8 13 46.6 17.6 46.2 20.4Z", "url(#ZscF)", 2.4, 0, "30% 100%", rayons(39, 20.6, [[45.6, 10.6], [46.2, 15], [46.2, 19.6]], "#4a5a66", 0.35)) +
+      ondule("M22.6 23C24 19.6 26.4 16.6 28.4 15.8C28.8 18.4 28.6 20.8 28.2 22.4Z", "url(#ZscF)", 2.4, 0.3) +
+      `<path d="M22 31.6C23 34 25 35.6 27.4 36C27.4 34.4 27 33 26.4 32Z" fill="#6a7e8c"/>` +
+      `<path d="${K}" fill="url(#ZscB)"/><g clip-path="url(#ZscK)"><path d="M13 27.4Q34 26.4 60 27.8" stroke="#fff" stroke-width=".5" fill="none" opacity=".35"/></g>` +
+      /* rostre plat bordé de dents */
+      `<path d="${dents}" fill="#fffaf0" stroke="#e8e4d6" stroke-width=".25" stroke-linejoin="round"/>` +
+      `<path d="M56.8 25.6C60 25.8 70 26 82.6 26.2C83.4 26.4 83.4 28.2 82.6 28.4C70 28.6 60 28.8 56.8 29.2Z" fill="url(#ZscR)"/>` +
+      `<path d="M58 26.8L82 27" stroke="#fff" stroke-width=".35" opacity=".6"/>` +
+      `<g stroke="#5a6a76" stroke-width=".55" stroke-linecap="round" opacity=".7"><path d="M50.2 26.2v4.2M51.8 25.8v4.4M53.4 25.6v4.2"/></g>` +
+      ondule("M45.4 30.8C43 33.6 39.6 36.4 34.4 37.8C36.6 35 38.6 32.8 40.6 31.4Z", "#7a8e9c", 2, 0.2, "100% 0", rayons(44.8, 31, [[35.6, 37.2], [38.4, 35], [41, 32.6]], "#4a5a66", 0.35)) +
+      `<circle cx="55.4" cy="23.6" r="2.7" fill="#c89a3a"/>` +
+      oeil(55.4, 23.6, 2.2, "ZscI", "#c89a3a") +
+      `<circle cx="57.8" cy="29.8" r=".6" fill="#fff" opacity=".8"/>` +
+      reflet(38, 22.4, 10, 1.2, -3, 0.5) +
+      `</g>`;
+  }
+
+  /* ---------- Napoléon : grand corps vert-bleu à écailles bordées, bosse, grosses lèvres, dédale bleu sur la tête ---------- */
+  {
+    const K = "M78 29C78.6 24 77 20.6 74.4 17.4C74 11 69 5.6 61 6.4C50 7.6 36 14 24 22.6L24 31.4C34 39.6 46 45.4 57 46C67 46.4 75 39 78 29Z";
+    const ec = [];
+    for (let r = 0; r < 9; r++)
+      for (let i = 0; i < 9; i++) {
+        const x = 27 + i * 4 + (r % 2) * 2, y = 11 + r * 4;
+        x < 62 && ec.push([x, y]);
+      }
+    D.zn_napoleon =
+      "<defs>" +
+      deg("ZnaB", [[0, "#1e6a6a"], [0.4, "#2f8f86"], [0.75, "#58b49c"], [1, "#9ad8b8"]]) +
+      `<linearGradient id="ZnaH" gradientUnits="userSpaceOnUse" x1="55" y1="0" x2="68" y2="0"><stop offset="0" stop-color="#7ad4b4" stop-opacity="0"/><stop offset="1" stop-color="#9ae0c4"/></linearGradient>` +
+      `<clipPath id="ZnaK"><path d="${K}"/></clipPath>` +
+      deg("ZnaT", [[0, "#9adcc8"], [0.55, "#4aa89a"], [1, "#2a7a7a"]], 1, 0) +
+      deg("ZnaF", [[0, "#5ab8a8", 0.85], [1, "#2a8a86", 0.85]]) +
+      iris("ZnaI", "#f0e8a0", "#c87a2a", "#2a1206") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue(
+        "M25 22.6C20 17 13 14 8 14C10.6 20 11.6 24.4 11.8 27C11.6 29.6 10.6 34 8 40C13 40 20 37 25 31.4Z",
+        1.1,
+        "url(#ZnaT)",
+        rayons(24.6, 27, [[9, 15.4], [10.6, 20.6], [11.8, 27], [10.6, 33.4], [9, 38.6]], "#1e6a6a", 0.45),
+      ) +
+      ondule("M25.4 21.8C31 14.2 41 7.8 53 4L60.4 5.8C49 7.6 37 13 28 22.8Z", "url(#ZnaF)", 2.6, 0, "50% 100%", rayons(56, 7, [[28.6, 19.6], [34, 14], [41, 9.6], [48, 6.4]], "#1e5a5a", 0.4)) +
+      ondule("M29 34C35 41 43 45.4 54 46.4L52 49.6C42 48.8 33 44.4 27.4 36.4Z", "url(#ZnaF)", 2.6, 0.4, "50% 0", rayons(53, 48, [[29, 36], [35, 41.6], [43, 46]], "#1e5a5a", 0.4)) +
+      `<path d="${K}" fill="url(#ZnaB)"/><g clip-path="url(#ZnaK)">` +
+      `<g fill="#7ad0b4" stroke="#14504e" stroke-width=".55" opacity=".45">${ec.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7"/>`).join("")}</g>` +
+      `<rect x="50" y="4" width="34" height="46" fill="url(#ZnaH)"/>` +
+      `<g stroke="#2a6ad0" stroke-width=".8" fill="none" opacity=".75" stroke-linecap="round"><path d="M62 12Q66 14 64 18T66 24T63 30"/><path d="M66 10Q70 12.4 68 16"/><path d="M68.6 27Q72 29 70 33T73 38"/><path d="M63 34Q66 37 64 41"/><path d="M72 16Q75 17 74.6 20"/></g>` +
+      `<path d="M24 34Q48 46 78 34V48H24Z" fill="#c8f0dc" opacity=".3"/></g>` +
+      `<path d="M58.4 9.4C64 6 71 7.4 73.6 13.4" stroke="#b8ecd0" stroke-width="1.2" fill="none" opacity=".6" stroke-linecap="round"/>` +
+      `<path class="zvGill" d="M59.6 15Q56 27 59.4 39" stroke="#14504e" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".55"/>` +
+      `<g stroke="#1a3a3a" stroke-width="1" stroke-linecap="round" opacity=".8"><path d="M64.8 20.6L60.4 20"/><path d="M64.8 24L60.6 24.6"/></g>` +
+      pec("M58 30.6C54 31.6 50.6 34.6 50 37.8C53.6 37 56.6 34.4 58.8 32.2Z", "#6ac4ac", 0.7) +
+      oeil(68.4, 22.2, 3, "ZnaI", "#14302e") +
+      /* grosses lèvres */
+      `<path d="M76.6 27.4C79.6 26.4 82.6 27.4 82.6 29.4C82.6 31.2 79.6 32.2 76.6 31.6C75.4 30.6 75.4 28.4 76.6 27.4Z" fill="#7ad4c0"/><path d="M76.8 29.6Q79.6 30.2 82.4 29.6" stroke="#2a7a6a" stroke-width=".7" fill="none"/><ellipse cx="79.4" cy="28.2" rx="1.6" ry=".5" fill="#fff" opacity=".55"/>` +
+      reflet(44, 15, 10, 2, -14, 0.5) +
+      `</g>`;
+  }
+
+  /* ---------- Lamantin : énorme, gris brun velouté, plis et algues, queue en pagaie, museau moustachu, nageoire à ongles ---------- */
+  {
+    const K = "M78 30C78.6 24.6 76 20 72 18.6C66 13 56 10.4 44 10.6C30 11 20 17 16 24.6L16 31.4C20 38 30 43.6 44 44C56 44.2 66 41.4 72 38.6C76 37 77.6 33.6 78 30Z";
+    D.zn_lamantin =
+      "<defs>" +
+      deg("ZlaB", [[0, "#6a645c"], [0.45, "#8e877c"], [0.8, "#aaa398"], [1, "#c4beb2"]]) +
+      `<clipPath id="ZlaK"><path d="${K}"/></clipPath>` +
+      deg("ZlaT", [[0, "#a8a296"], [1, "#7a7468"]], 1, 0) +
+      iris("ZlaI", "#5a5a66", "#1a1a24", "#07070c") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue("M17 24.6C13 22.4 8 20.6 4.4 21.6C1.6 23 1 27.6 1.6 29.6C2.4 33.6 7.4 35 11.6 33.6C14 32.8 16 31.8 17 31Z", 2, "url(#ZlaT)", `<path d="M5 24Q3.6 27.6 5.4 31.4" stroke="#6a645c" stroke-width=".6" fill="none" opacity=".5"/>`) +
+      `<path d="${K}" fill="url(#ZlaB)"/><g clip-path="url(#ZlaK)">` +
+      `<g stroke="#5a544c" stroke-width=".8" fill="none" opacity=".3" stroke-linecap="round">${[22, 28, 34, 40, 46, 52, 58, 64]
+        .map((x, i) => `<path d="M${x} 9Q${x + 2.4} ${17 + (i % 2)} ${x - 0.6} 26T${x + 1} 45"/>`)
+        .join("")}</g>` +
+      `<g fill="#8aaa5a" opacity=".45"><ellipse cx="38" cy="15.4" rx="4" ry="2"/><ellipse cx="54" cy="14.6" rx="2.6" ry="1.6"/><ellipse cx="29" cy="20" rx="2" ry="1.4"/></g>` +
+      points(semis(16, 22, 68, 14, 38, 0.3, 0.55, 41), "#4e4840", 0.35) +
+      `<path d="M16 33Q44 46 78 33V46H16Z" fill="#d8d2c6" opacity=".4"/></g>` +
+      `<path d="M66 18.6Q63.4 26 65.6 33" stroke="#5a544c" stroke-width=".8" fill="none" opacity=".35"/>` +
+      /* nageoire à ongles */
+      ondule("M60 33.4C58 37 57.6 41 59.4 44C62 46 66 45.8 67.4 44.4C66 41.4 64 37.4 62.6 33.8Z", "#8e877c", 2.4, 0, "50% 0", `<g fill="#f4efe4"><ellipse cx="61.6" cy="44.8" rx=".8" ry=".55"/><ellipse cx="63.6" cy="45.3" rx=".8" ry=".55"/><ellipse cx="65.6" cy="45.1" rx=".8" ry=".55"/></g>`) +
+      /* museau moustachu */
+      `<path d="M72 21.6C76.4 21 80.4 23.4 81 27.4C81.6 31.4 79.6 34.6 75.8 35C72.6 35.4 70 33 69.6 29.8C69.2 26.2 69.8 22.4 72 21.6Z" fill="#a49e92"/>` +
+      `<path d="M74 34.4Q77.6 36.6 80.4 33.4" stroke="#6a645c" stroke-width=".8" fill="none" stroke-linecap="round"/>` +
+      points([[75.4, 28.6, 0.35], [77, 28, 0.35], [78.6, 28.6, 0.35], [76, 30.4, 0.35], [77.8, 30.2, 0.35], [79.4, 30.6, 0.35], [76.8, 32, 0.35], [78.6, 32.2, 0.35]], "#3e3a34", 0.8) +
+      `<g stroke="#ece6da" stroke-width=".35" opacity=".8" stroke-linecap="round"><path d="M79.6 30.2l3 -.8M79.8 31.4l3 .4M79.2 32.6l2.6 1.2"/></g>` +
+      `<ellipse cx="79" cy="23.6" rx=".9" ry=".5" fill="#3e3a34"/>` +
+      oeil(70.2, 23.2, 2.4, "ZlaI", "#2a2620") +
+      `<ellipse cx="74.8" cy="25" rx="3" ry="1" fill="#fff" opacity=".3"/>` +
+      reflet(44, 15.6, 12, 2.2, -4, 0.45) +
+      `</g>`;
+  }
+
+  /* ---------- Bébé requin-baleine : bleu gris, pois blancs et fin quadrillage, ventre blanc, tête plate, grande bouche, fentes ---------- */
+  {
+    const K = "M80 27C80 21 76 17.4 69 15.6C58 12.8 42 13.8 30 18.6C25 20.6 21 23.4 18 25.6L18 29.4C22 32.6 28 36 36 38C48 40.8 64 40.4 73 37.6C78.4 35.6 80 31.6 80 27Z";
+    const pois = [];
+    for (let r = 0; r < 5; r++) for (let i = 0; i < 13; i++) pois.push([f1(23 + i * 4.3 + (r % 2) * 2.1), f1(16.4 + r * 3.6), 0.62]);
+    D.zn_requinb =
+      "<defs>" +
+      deg("ZrqB", [[0, "#24405a"], [0.45, "#3a5a78"], [0.66, "#6a8aa4"], [0.7, "#f2f6fa"], [1, "#ffffff"]]) +
+      `<clipPath id="ZrqK"><path d="${K}"/></clipPath>` +
+      deg("ZrqT", [[0, "#5a7a96"], [1, "#2a4660"]], 1, 0) +
+      iris("ZrqI", "#5a5a66", "#1a1a24", "#07070c") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue(
+        "M19 25.6C15 20 10 12 6 6.6C5.4 12 6.6 19 8.6 25.4C8.6 28.4 7.4 32 5.4 36.6C9.4 35.2 14.6 32.4 19 29.4Z",
+        1.4,
+        "url(#ZrqT)",
+        points([[8, 10, 0.5], [9.4, 14.6, 0.5], [11.6, 19, 0.5], [9, 20.4, 0.45], [13.4, 23.4, 0.5], [9, 31.4, 0.5], [11.4, 29.4, 0.45], [7.4, 34, 0.45]], "#fff", 0.85),
+      ) +
+      ondule("M42 14.4C44.4 9.6 48.4 5.6 51.6 4.6C51.8 8.6 51.4 12 50.8 14Z", "#3a5a78", 2.6, 0, "30% 100%", rayons(43, 14.4, [[51, 6], [51.2, 10], [50.8, 13.6]], "#9ab8d0", 0.4)) +
+      `<path d="M27 33C26 35.4 24.6 37.2 22.6 38C24 35.6 24.6 34 24.8 32.4Z" fill="#3a5a78"/>` +
+      `<path d="${K}" fill="url(#ZrqB)"/><g clip-path="url(#ZrqK)">` +
+      `<g stroke="#c8daea" stroke-width=".3" fill="none" opacity=".45">${[17, 20.6, 24.2, 27.8, 31.4].map((y) => `<path d="M18 ${y}Q50 ${y - 1.4} 80 ${y}"/>`).join("")}${[26, 32, 38, 44, 50, 56, 62, 68].map((x) => `<path d="M${x} 12V32"/>`).join("")}</g>` +
+      `<g stroke="#9ab8d0" stroke-width=".7" fill="none" opacity=".6" stroke-linecap="round"><path d="M24 22Q46 17 74 18.4"/><path d="M22 26.4Q46 23 70 24.4"/></g>` +
+      points(pois.filter(([x, y]) => y < 30 || x < 60), "#fff", 0.92) +
+      `</g>` +
+      `<g stroke="#1e3048" stroke-width=".9" stroke-linecap="round" opacity=".75"><path d="M58 26.6Q57.4 29.6 58.2 32.4"/><path d="M60.2 26.4Q59.6 29.6 60.4 32.6"/><path d="M62.4 26.4Q61.8 29.6 62.6 32.6"/><path d="M64.6 26.6Q64 29.6 64.8 32.4"/></g>` +
+      ondule("M57 33.4C54.6 36.6 51 39.4 46.6 41C47.6 38.4 49.6 35.4 52.4 33.6Z", "#4a6a88", 2.2, 0.2, "100% 0", rayons(56.4, 33.6, [[47.6, 40.4], [50, 37.6], [52.8, 35]], "#c8daea", 0.4)) +
+      /* grande bouche droite à l'avant */
+      `<path d="M80 27.2C80.4 29.4 79.6 31.4 77.6 32.6L71 32.8C74.6 31.6 78.4 30 80 27.2Z" fill="#1a2838"/><path d="M71.4 32.6Q76 32 79.4 29.6" stroke="#f2f6fa" stroke-width=".5" fill="none" opacity=".6"/>` +
+      oeil(73.6, 25.2, 2.4, "ZrqI", "#1a2838") +
+      reflet(48, 16.2, 13, 1.6, -3, 0.45) +
+      `</g>`;
+  }
+
+  /* ---------- Seiche : manteau ovale brun rosé, nageoire-jupe ondulante crème, gros œil cerclé d'or, bras courts vers l'avant ---------- */
+  {
+    const K = "M66 26.6C66 20 60 16.4 48 16.4C36 16.4 22 18.6 15 22.6C12.4 24.4 12.4 28.8 15 30.6C22 34.6 36 37 48 37C60 37 66 33.2 66 26.6Z";
+    let jupe = "M14 30.4";
+    for (let i = 0; i < 12; i++) {
+      const x = 15 + i * 4.2, y = 33.4 + (i < 6 ? i * 0.55 : (12 - i) * 0.45), y2 = 33.4 + (i + 1 < 6 ? (i + 1) * 0.55 : (11 - i) * 0.45);
+      jupe += `Q${f1(x + 2.1)} ${f1(y + 4.6)} ${f1(x + 4.2)} ${f1(y2)}`;
+    }
+    const zig = Array.from({ length: 11 }, (_, i) => `${i ? "L" : "M"}${f1(17 + i * 4.4)} ${i % 2 ? 34.6 : 32.2}`).join("");
+    D.zn_seiche =
+      "<defs>" +
+      deg("ZseB", [[0, "#7a4a42"], [0.45, "#a8706a"], [0.8, "#c89c90"], [1, "#e8d0c4"]]) +
+      `<clipPath id="ZseK"><path d="${K}"/></clipPath>` +
+      deg("ZseA", [[0, "#f6e8da"], [1, "#d8b8a4"]], 1, 0) +
+      iris("ZseI", "#5a5a66", "#1a1a24", "#07070c") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      ondule(jupe + "L66 32L66 30Z", "#f0e2d2", 1.4, 0, "50% 0", `<path d="${jupe}" stroke="#d8c0ac" stroke-width=".5" fill="none" opacity=".7"/>`) +
+      ondule("M17 21.4C24 16.6 36 14 48 14C56 14 61 15.4 63 18L60 18.4C52 16.6 34 16.6 18 22.6Z", "#f0e2d4", 1.6, 0.3, "50% 100%") +
+      `<path d="${K}" fill="url(#ZseB)"/><g clip-path="url(#ZseK)">` +
+      `<g fill="#5e3630" opacity=".3"><path d="M22 20.6Q26 24 30 20.6Q34 24 38 20.4Q42 24 46 20.2Q50 23.6 54 20.4"/></g>` +
+      points(semis(22, 18, 60, 18, 32, 0.35, 0.8, 47), "#f4dcd0", 0.5) +
+      `<path d="M14 30Q38 38 66 30V40H14Z" fill="#f0dcd0" opacity=".55"/><path d="${zig}" stroke="#fff" stroke-width="1.6" fill="none" opacity=".75" stroke-linejoin="round"/></g>` +
+      /* bras courts vers l'avant */
+      `<g class="zvRip" style="animation-duration:1.8s;transform-origin:0 50%"><path d="M68 23.6L82.6 21.6L69.4 25.6L83.4 24.8L69.6 27.4L83 28.6L69.2 29.4L81.6 32L68 31Z" fill="url(#ZseA)" stroke="#e8d0bc" stroke-width=".4" stroke-linejoin="round"/></g>` +
+      `<path d="M62 21.6C66 20.6 70 22.6 70.4 26.6C70.6 30.6 67 32.6 62.6 32C60 31.6 59 21.8 62 21.6Z" fill="#b88078"/>` +
+      `<circle cx="64.6" cy="25.6" r="4" fill="#d8a83a"/>` +
+      oeil(64.6, 25.6, 3.2, "ZseI", "#d8a83a") +
+      reflet(40, 19.2, 11, 1.4, -3, 0.5) +
+      `</g>`;
+  }
+
   Object.assign(FSH, Object.fromEntries(Object.entries(D).map(([k, s]) => [k, () => s])));
 })();
