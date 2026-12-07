@@ -1161,6 +1161,12 @@
       const el = document.querySelector('.tank .dc[data-id="' + e + '"]:not(.lgo)'),
         t = tk();
       if (!el || !t || !["pglace", "psapin", "pgrotte"].includes(e)) return _dc(e);
+      /* décors peints (decors-peints.js) : leur réaction au toucher est dans le dessin (.dtap) ;
+         la grotte libère en plus le poisson caché */
+      if (window.AQPEINT && AQPEINT.fait[e]) {
+        "pgrotte" === e && CV && CV.c === el && aqCaveOut();
+        return _dc(e);
+      }
       const r = el.getBoundingClientRect(),
         q = t.getBoundingClientRect(),
         x = r.left - q.left,

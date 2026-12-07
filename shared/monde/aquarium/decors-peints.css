@@ -1528,3 +1528,120 @@ body.calm .tank .dc .dpr-gli {
     transform: scale(1);
   }
 }
+
+/* ---------- lot 5 : Pack Polaire ---------- */
+.dc .dpr-gou {
+  opacity: 0;
+}
+.tank .dc .dpr-glis {
+  animation: dpGlis 9s ease-in infinite;
+}
+@keyframes dpGlis {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  8%,
+  70% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(3px, 1px) rotate(8deg);
+  }
+  96% {
+    opacity: 0;
+    transform: translate(7px, 16px) rotate(30deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+}
+.tank .dc .dpr-gou {
+  animation: dpGou 5.5s ease-in infinite;
+}
+@keyframes dpGou {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.3);
+  }
+  20% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  92% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.9, 1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.dc.dtap .dpt-gla {
+  animation: dpGla 1s ease-out both;
+}
+@keyframes dpGla {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10%,
+  30%,
+  50% {
+    transform: translateX(-1.2px) rotate(-0.6deg);
+  }
+  20%,
+  40% {
+    transform: translateX(1.2px) rotate(0.6deg);
+  }
+  65% {
+    transform: translateX(-0.4px);
+  }
+}
+.dc.dtap .dpt-fre {
+  animation: dpFre 1.6s ease-in-out both;
+}
+@keyframes dpFre {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20%,
+  60% {
+    transform: rotate(-12deg) scaleX(0.95);
+  }
+  40%,
+  80% {
+    transform: rotate(10deg);
+  }
+}
+.dc.dtap .dpt-psa {
+  animation: dpPsa 1.6s ease-out both;
+}
+@keyframes dpPsa {
+  0%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+  10% {
+    transform: rotate(0) scale(1.04, 0.92);
+  }
+  26% {
+    transform: rotate(-5deg) scale(0.98, 1.05);
+  }
+  44% {
+    transform: rotate(4deg);
+  }
+  62% {
+    transform: rotate(-2deg);
+  }
+  80% {
+    transform: rotate(0.8deg);
+  }
+}
