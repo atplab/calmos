@@ -99818,7 +99818,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1690 · gs942${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1691 · gs943${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99827,7 +99827,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1690 · gs942 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1691 · gs943 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -212041,41 +212041,6 @@ body.calm .bqtb button.on i {
   opacity: 0.8;
   text-align: center;
 }
-
-/* petites cartes (écran peu haut) et en-tête plus compact */
-.bqg.pt .bqc {
-  padding: 5px 6px 7px;
-  border-radius: 20px;
-}
-.bqg.pt .bqn {
-  font-size: 12px;
-}
-.bqg.pt .bqp {
-  margin-top: 3px;
-  padding: 3px 11px;
-  font-size: 14px;
-}
-@media (max-height: 820px) {
-  .bqhd {
-    margin: 2px 18px 8px;
-  }
-  .bqtb {
-    padding-bottom: 8px;
-  }
-  .bqtb button i {
-    width: 44px;
-    height: 44px;
-  }
-  .bqgw {
-    margin-top: 8px;
-  }
-  .bqrl {
-    padding: 8px 12px 10px;
-  }
-  .bqbar {
-    margin-bottom: 8px;
-  }
-}
 </style><script id="aqbq2j">/* Nouvelle boutique de l'aquarium (étape 6, déc. 2026 ; maquette validée par l'utilisateur : mélange A + C).
    Feuille qui monte du bas, 5 sections en bulles illustrées (Poissons, Décors, Plantes et coraux, Spéciaux, Packs),
    fond qui change de teinte et de motif selon la section, cartes sur 3 rangées (2 en tablette) qui défilent
@@ -212437,12 +212402,11 @@ body.calm .bqtb button.on i {
     if (!g) return;
     const H = g.clientHeight,
       gap = 10,
-      r = H >= 3 * 92 + 2 * gap ? 3 : 2,
+      r = H >= 3 * 104 + 2 * gap ? 3 : 2,
       h = Math.min(r === 3 ? 170 : 150, Math.floor((H - gap * (r - 1)) / r));
     g.style.setProperty("--r", r);
     g.style.setProperty("--ch", h + "px");
-    g.style.setProperty("--cw", Math.round(Math.max(h, 112) * 1.14) + "px");
-    g.classList.toggle("pt", h < 120);
+    g.style.setProperty("--cw", Math.round(h * 1.14) + "px");
   }
   /* se placer sur les derniers objets débloqués (niveau courant) */
   function derniers(g) {

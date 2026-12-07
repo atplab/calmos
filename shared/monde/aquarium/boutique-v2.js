@@ -359,12 +359,11 @@
     if (!g) return;
     const H = g.clientHeight,
       gap = 10,
-      r = H >= 3 * 92 + 2 * gap ? 3 : 2,
+      r = H >= 3 * 104 + 2 * gap ? 3 : 2,
       h = Math.min(r === 3 ? 170 : 150, Math.floor((H - gap * (r - 1)) / r));
     g.style.setProperty("--r", r);
     g.style.setProperty("--ch", h + "px");
-    g.style.setProperty("--cw", Math.round(Math.max(h, 112) * 1.14) + "px");
-    g.classList.toggle("pt", h < 120);
+    g.style.setProperty("--cw", Math.round(h * 1.14) + "px");
   }
   /* se placer sur les derniers objets débloqués (niveau courant) */
   function derniers(g) {

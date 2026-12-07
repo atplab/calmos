@@ -728,38 +728,3 @@ body.calm .bqtb button.on i {
   opacity: 0.8;
   text-align: center;
 }
-
-/* petites cartes (écran peu haut) et en-tête plus compact */
-.bqg.pt .bqc {
-  padding: 5px 6px 7px;
-  border-radius: 20px;
-}
-.bqg.pt .bqn {
-  font-size: 12px;
-}
-.bqg.pt .bqp {
-  margin-top: 3px;
-  padding: 3px 11px;
-  font-size: 14px;
-}
-@media (max-height: 820px) {
-  .bqhd {
-    margin: 2px 18px 8px;
-  }
-  .bqtb {
-    padding-bottom: 8px;
-  }
-  .bqtb button i {
-    width: 44px;
-    height: 44px;
-  }
-  .bqgw {
-    margin-top: 8px;
-  }
-  .bqrl {
-    padding: 8px 12px 10px;
-  }
-  .bqbar {
-    margin-bottom: 8px;
-  }
-}
