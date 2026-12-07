@@ -99807,7 +99807,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1671 · gs923${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1672 · gs924${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99816,7 +99816,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1671 · gs923 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1672 · gs924 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -101852,7 +101852,7 @@ const DECO = [
 /* Thèmes d'eau. Les fonds ne s'achètent plus (v1671) : chaque aquarium a son thème fixe (aqThemeW, aquariums.js).
    old = ancien fond achetable, gardé seulement pour la synchro et le remboursement ; th = thème interne, jamais listé. */
 const WATER = [
-  { id: "lagon", n: "Lagon", p: 0, c1: "#46c6d6", c2: "#0f6584", th: 1 },
+  { id: "lagon", n: "Lagon", p: 0, c1: "#5ad6dc", c2: "#127897", th: 1 },
   { id: "nuit", n: "Nuit bleue", p: 0, c1: "#2f56a8", c2: "#0f2552", old: 1 },
   { id: "turquoise", n: "Lagon turquoise", p: 75, c1: "#33bfd0", c2: "#0d5a78", old: 1 },
   { id: "foret", n: "Eau de forêt", p: 160, c1: "#43b88a", c2: "#0f5648", old: 1 },
@@ -188016,11 +188016,13 @@ const AQ3 = (() => {
     noel: { c1: "#2c6d8c", c2: "#0c2742", s: "noel" },
     polaire: { s: "neige" },
     spatial: { s: "etoile" },
+    lagon: { s: "lagon", ray: 1.8 },
   };
   const SAND = {
     def: { b: "#c6a675", d: "rgba(190,155,100,.55)", l: "rgba(245,228,190,.8)", h: "rgba(240,215,165,.4)", m: [0.62, 0.6, 0.6], k: 1 },
     neige: { b: "#dce9f2", d: "rgba(160,190,214,.5)", l: "rgba(255,255,255,.95)", h: "rgba(255,255,255,.45)", m: [0.74, 0.76, 0.8], k: 0.8 },
     noel: { b: "#dce9f2", d: "rgba(160,190,214,.5)", l: "rgba(255,255,255,.95)", h: "rgba(255,255,255,.45)", m: [0.74, 0.76, 0.8], k: 0.8, dots: ["#d94a4a", "#3f9e5a", "#e8c25a"] },
+    lagon: { b: "#f1e6cd", d: "rgba(214,190,150,.45)", l: "rgba(255,255,255,.95)", h: "rgba(255,250,230,.55)", m: [0.98, 0.97, 0.94], k: 1.6, dots: ["#f4a9a0", "#ffffff", "#f3cf8f"], shells: 1 },
     etoile: { b: "#3b2f70", d: "rgba(18,12,48,.6)", l: "rgba(190,180,255,.6)", h: "rgba(120,100,220,.35)", m: [0.95, 0.92, 1], k: 0.7, stars: 1 },
   };
   /* texture de sable raccordable : tout ce qui touche un bord est redessiné du côté opposé (±largeur, ±hauteur) */
@@ -188055,6 +188057,30 @@ const AQ3 = (() => {
       for (let i = 0; i < 14; i++) glow(Math.random() * w, Math.random() * h, 2, 50, S.h, "rgba(0,0,0,0)");
       for (let i = 0; i < 500; i++) dot(Math.random() * w, Math.random() * h, Math.random() * 1.6 + 0.6, Math.random() < 0.55 ? S.d : S.l);
       if (S.dots) for (let i = 0; i < 46; i++) dot(Math.random() * w, Math.random() * h, 1.4 + Math.random() * 1.4, S.dots[i % 3]);
+      /* lagon : petits coquillages en éventail et éclats de corail (loin des bords : pas de raccord à faire) */
+      if (S.shells)
+        for (let i = 0; i < 9; i++) {
+          const x = 24 + Math.random() * (w - 48), y = 24 + Math.random() * (h - 48), sz = 5 + Math.random() * 4, a = Math.random() * 6.28;
+          g.save();
+          g.translate(x, y);
+          g.rotate(a);
+          g.fillStyle = ["#fbe3d6", "#f6c6b4", "#fff4e4"][i % 3];
+          g.beginPath();
+          g.moveTo(0, sz * 0.5);
+          g.arc(0, sz * 0.5, sz, -Math.PI * 0.85, -Math.PI * 0.15);
+          g.closePath();
+          g.fill();
+          g.strokeStyle = "rgba(200,150,130,.55)";
+          g.lineWidth = 0.7;
+          for (let k = -2; k <= 2; k++) {
+            const t = -Math.PI / 2 + k * 0.26;
+            g.beginPath();
+            g.moveTo(0, sz * 0.5);
+            g.lineTo(Math.cos(t) * sz * 0.95, sz * 0.5 + Math.sin(t) * sz * 0.95);
+            g.stroke();
+          }
+          g.restore();
+        }
       if (S.stars)
         for (let i = 0; i < 70; i++) {
           const r = 1 + Math.random() * 2.2;
@@ -188124,7 +188150,7 @@ const AQ3 = (() => {
       g.fillRect(0, 0, w, h);
     });
     SB.fog.color.copy(fog);
-    const f1 = Lp(fog, c2, 0.1), f2 = Lp(fog, wh, 0.05);
+    const f1 = Lp(fog, top, 0.22), f2 = Lp(fog, top, 0.34); /* reliefs lointains : un peu plus clairs que la brume (v1672) */
     [f1, f2].forEach((c, i) => {
       const m = farM[i];
       m.map && m.map.dispose();
@@ -188136,11 +188162,12 @@ const AQ3 = (() => {
     sandM.color.setRGB(S.m[0], S.m[1], S.m[2]);
     sandM.needsUpdate = true;
     causM.forEach((m, i) => (m.opacity = [0.12, 0.08][i] * S.k));
+    rayK = P.ray || 1;
     dirtyB = 1;
   }
 
   /* ---------- scène ---------- */
-  let cA, cB, surfT, rays = [], NB = 90, bp, bv, bG, NM = 140, mp, mph, mG, moteM, surf, lightsF = [];
+  let rayK = 1, cA, cB, surfT, rays = [], NB = 90, bp, bv, bG, NM = 140, mp, mph, mG, moteM, surf, lightsF = [];
   function init() {
     T = THREE;
     V3 = T.Vector3;
@@ -189283,7 +189310,7 @@ const AQ3 = (() => {
       cB.offset.y += dt * 0.005;
       surfT.offset.x += dt * 0.01;
       surfT.offset.y -= dt * 0.006;
-      rays.forEach((r) => ((r.m.material.opacity = 0.07 + 0.05 * Math.sin(g * 0.4 + r.ph)), (r.m.rotation.z = -0.22 + 0.04 * Math.sin(g * 0.15 + r.ph))));
+      rays.forEach((r) => ((r.m.material.opacity = (0.07 + 0.05 * Math.sin(g * 0.4 + r.ph)) * rayK), (r.m.rotation.z = -0.22 + 0.04 * Math.sin(g * 0.15 + r.ph))));
       for (let i = 0; i < NM; i++) (mp[i * 3] += Math.sin(g * 0.3 + mph[i]) * 0.0025), (mp[i * 3 + 1] += Math.sin(g * 0.22 + mph[i] * 1.3) * 0.002);
       mG.attributes.position.needsUpdate = !0;
       moteM.opacity = 0.55 + 0.25 * Math.sin(g * 0.7);

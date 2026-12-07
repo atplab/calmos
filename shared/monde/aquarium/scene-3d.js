@@ -80,11 +80,13 @@ const AQ3 = (() => {
     noel: { c1: "#2c6d8c", c2: "#0c2742", s: "noel" },
     polaire: { s: "neige" },
     spatial: { s: "etoile" },
+    lagon: { s: "lagon", ray: 1.8 },
   };
   const SAND = {
     def: { b: "#c6a675", d: "rgba(190,155,100,.55)", l: "rgba(245,228,190,.8)", h: "rgba(240,215,165,.4)", m: [0.62, 0.6, 0.6], k: 1 },
     neige: { b: "#dce9f2", d: "rgba(160,190,214,.5)", l: "rgba(255,255,255,.95)", h: "rgba(255,255,255,.45)", m: [0.74, 0.76, 0.8], k: 0.8 },
     noel: { b: "#dce9f2", d: "rgba(160,190,214,.5)", l: "rgba(255,255,255,.95)", h: "rgba(255,255,255,.45)", m: [0.74, 0.76, 0.8], k: 0.8, dots: ["#d94a4a", "#3f9e5a", "#e8c25a"] },
+    lagon: { b: "#f1e6cd", d: "rgba(214,190,150,.45)", l: "rgba(255,255,255,.95)", h: "rgba(255,250,230,.55)", m: [0.98, 0.97, 0.94], k: 1.6, dots: ["#f4a9a0", "#ffffff", "#f3cf8f"], shells: 1 },
     etoile: { b: "#3b2f70", d: "rgba(18,12,48,.6)", l: "rgba(190,180,255,.6)", h: "rgba(120,100,220,.35)", m: [0.95, 0.92, 1], k: 0.7, stars: 1 },
   };
   /* texture de sable raccordable : tout ce qui touche un bord est redessiné du côté opposé (±largeur, ±hauteur) */
@@ -119,6 +121,30 @@ const AQ3 = (() => {
       for (let i = 0; i < 14; i++) glow(Math.random() * w, Math.random() * h, 2, 50, S.h, "rgba(0,0,0,0)");
       for (let i = 0; i < 500; i++) dot(Math.random() * w, Math.random() * h, Math.random() * 1.6 + 0.6, Math.random() < 0.55 ? S.d : S.l);
       if (S.dots) for (let i = 0; i < 46; i++) dot(Math.random() * w, Math.random() * h, 1.4 + Math.random() * 1.4, S.dots[i % 3]);
+      /* lagon : petits coquillages en éventail et éclats de corail (loin des bords : pas de raccord à faire) */
+      if (S.shells)
+        for (let i = 0; i < 9; i++) {
+          const x = 24 + Math.random() * (w - 48), y = 24 + Math.random() * (h - 48), sz = 5 + Math.random() * 4, a = Math.random() * 6.28;
+          g.save();
+          g.translate(x, y);
+          g.rotate(a);
+          g.fillStyle = ["#fbe3d6", "#f6c6b4", "#fff4e4"][i % 3];
+          g.beginPath();
+          g.moveTo(0, sz * 0.5);
+          g.arc(0, sz * 0.5, sz, -Math.PI * 0.85, -Math.PI * 0.15);
+          g.closePath();
+          g.fill();
+          g.strokeStyle = "rgba(200,150,130,.55)";
+          g.lineWidth = 0.7;
+          for (let k = -2; k <= 2; k++) {
+            const t = -Math.PI / 2 + k * 0.26;
+            g.beginPath();
+            g.moveTo(0, sz * 0.5);
+            g.lineTo(Math.cos(t) * sz * 0.95, sz * 0.5 + Math.sin(t) * sz * 0.95);
+            g.stroke();
+          }
+          g.restore();
+        }
       if (S.stars)
         for (let i = 0; i < 70; i++) {
           const r = 1 + Math.random() * 2.2;
@@ -188,7 +214,7 @@ const AQ3 = (() => {
       g.fillRect(0, 0, w, h);
     });
     SB.fog.color.copy(fog);
-    const f1 = Lp(fog, c2, 0.1), f2 = Lp(fog, wh, 0.05);
+    const f1 = Lp(fog, top, 0.22), f2 = Lp(fog, top, 0.34); /* reliefs lointains : un peu plus clairs que la brume (v1672) */
     [f1, f2].forEach((c, i) => {
       const m = farM[i];
       m.map && m.map.dispose();
@@ -200,11 +226,12 @@ const AQ3 = (() => {
     sandM.color.setRGB(S.m[0], S.m[1], S.m[2]);
     sandM.needsUpdate = true;
     causM.forEach((m, i) => (m.opacity = [0.12, 0.08][i] * S.k));
+    rayK = P.ray || 1;
     dirtyB = 1;
   }
 
   /* ---------- scène ---------- */
-  let cA, cB, surfT, rays = [], NB = 90, bp, bv, bG, NM = 140, mp, mph, mG, moteM, surf, lightsF = [];
+  let rayK = 1, cA, cB, surfT, rays = [], NB = 90, bp, bv, bG, NM = 140, mp, mph, mG, moteM, surf, lightsF = [];
   function init() {
     T = THREE;
     V3 = T.Vector3;
@@ -1347,7 +1374,7 @@ const AQ3 = (() => {
       cB.offset.y += dt * 0.005;
       surfT.offset.x += dt * 0.01;
       surfT.offset.y -= dt * 0.006;
-      rays.forEach((r) => ((r.m.material.opacity = 0.07 + 0.05 * Math.sin(g * 0.4 + r.ph)), (r.m.rotation.z = -0.22 + 0.04 * Math.sin(g * 0.15 + r.ph))));
+      rays.forEach((r) => ((r.m.material.opacity = (0.07 + 0.05 * Math.sin(g * 0.4 + r.ph)) * rayK), (r.m.rotation.z = -0.22 + 0.04 * Math.sin(g * 0.15 + r.ph))));
       for (let i = 0; i < NM; i++) (mp[i * 3] += Math.sin(g * 0.3 + mph[i]) * 0.0025), (mp[i * 3 + 1] += Math.sin(g * 0.22 + mph[i] * 1.3) * 0.002);
       mG.attributes.position.needsUpdate = !0;
       moteM.opacity = 0.55 + 0.25 * Math.sin(g * 0.7);

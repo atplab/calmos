@@ -204,7 +204,7 @@ const DECO = [
 /* Thèmes d'eau. Les fonds ne s'achètent plus (v1671) : chaque aquarium a son thème fixe (aqThemeW, aquariums.js).
    old = ancien fond achetable, gardé seulement pour la synchro et le remboursement ; th = thème interne, jamais listé. */
 const WATER = [
-  { id: "lagon", n: "Lagon", p: 0, c1: "#46c6d6", c2: "#0f6584", th: 1 },
+  { id: "lagon", n: "Lagon", p: 0, c1: "#5ad6dc", c2: "#127897", th: 1 },
   { id: "nuit", n: "Nuit bleue", p: 0, c1: "#2f56a8", c2: "#0f2552", old: 1 },
   { id: "turquoise", n: "Lagon turquoise", p: 75, c1: "#33bfd0", c2: "#0d5a78", old: 1 },
   { id: "foret", n: "Eau de forêt", p: 160, c1: "#43b88a", c2: "#0f5648", old: 1 },
