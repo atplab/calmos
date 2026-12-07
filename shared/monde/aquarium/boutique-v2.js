@@ -46,7 +46,7 @@
     injCru();
   } catch (x) {}
   if (window.PKS && !PKS.crustaces)
-    PKS.crustaces = { n: "Pack Crustacés", px: "2,99 $", fl: 150, f: CRU.map((c) => c.id), d: [], w: null, dt: 0 };
+    PKS.crustaces = { n: "Pack Crustacés", px: "2,99 $", fl: 150, f: CRU.map((c) => c.id), d: [], w: null, dt: new Date(2026, 11, 12).getTime() }; /* en vente le samedi 12 déc. 2026 (demandé) */
   if (window.aqPkGrant) {
     const _g = aqPkGrant;
     window.aqPkGrant = function (k) {

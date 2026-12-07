@@ -11,12 +11,12 @@
   const E = AQ3.especes;
   /* nouvelles espèces (leurs dessins 2D viendront avec la nouvelle boutique) */
   const NV = [
-    { id: "rasbora", n: "Rasbora arlequin", p: 120, sh: "zv_neon", b: "#e8875a", f: "#2a1a2e", sz: 0.7 },
-    { id: "cory", n: "Corydoras", p: 150, sh: "zv_platy", b: "#c9b48a", f: "#3a3024", sz: 0.8 },
-    { id: "ancistrus", n: "Ancistrus", p: 190, sh: "zv_molly", b: "#5a4a3a", f: "#d8c8a0", sz: 0.9 },
-    { id: "archer", n: "Poisson archer", p: 230, sh: "zv_danio", b: "#e8e8e0", f: "#1a1a1a", sz: 1 },
-    { id: "hachette", n: "Poisson-hachette", p: 170, sh: "zv_cardinal", b: "#d8dde4", f: "#30343a", sz: 0.8 },
-    { id: "perroquet", n: "Poisson-perroquet", p: 420, sh: "zv_ange", b: "#3fc8b0", f: "#ff8a80", sz: 1.1 },
+    { id: "rasbora", n: "Rasbora arlequin", p: 120, sh: "zn_rasbora", b: "#e8875a", f: "#2a1a2e", sz: 0.7 },
+    { id: "cory", n: "Corydoras", p: 150, sh: "zn_cory", b: "#c9b48a", f: "#3a3024", sz: 0.8 },
+    { id: "ancistrus", n: "Ancistrus", p: 190, sh: "zn_ancistrus", b: "#5a4a3a", f: "#d8c8a0", sz: 0.9 },
+    { id: "archer", n: "Poisson archer", p: 230, sh: "zn_archer", b: "#e8e8e0", f: "#1a1a1a", sz: 1 },
+    { id: "hachette", n: "Poisson-hachette", p: 170, sh: "zn_hachette", b: "#d8dde4", f: "#30343a", sz: 0.8 },
+    { id: "perroquet", n: "Poisson-perroquet", p: 420, sh: "zn_perroquet", b: "#3fc8b0", f: "#ff8a80", sz: 1.1 },
     { id: "coffre", n: "Poisson-coffre jaune", p: 330, sh: "zv_globe", b: "#ffd020", f: "#1a1a1a", sz: 0.8 },
     { id: "rascasse", n: "Rascasse volante", p: 560, sh: "zv_lune", b: "#a8382a", f: "#fbe8da", sz: 1.1 },
     { id: "chirurgien", n: "Chirurgien bleu", p: 380, sh: "zv_devil", b: "#2050e0", f: "#ffd030", sz: 1 },
