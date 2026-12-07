@@ -99818,7 +99818,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1702 · gs954${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1703 · gs955${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99827,7 +99827,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1702 · gs954 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1703 · gs955 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -214546,6 +214546,342 @@ body.calm .bqtb button.on i {
       oeil(68.2, 18.8, 3.4, "ZoGoI", "#141010") +
       `<ellipse cx="74.6" cy="23.6" rx=".9" ry=".7" fill="#ff9aa0"/>` +
       reflet(48, 14.4, 9, 1.6, -6, 0.35) +
+      `</g>`;
+  }
+
+  /* ---------- outils du lot 3 ---------- */
+  /* contour d'un corps de poisson d'après profil() de especes-3d.js : G = [x0, x1, xc, H, pf, pb] (unités 3D),
+     échelle s, origine (ox, oy) ; dessous × 0,92 comme bodyGeo. X(x), Y(y) = passage en coordonnées du dessin. */
+  const corps = (G, s, ox, oy, n = 40) => {
+    const [x0, x1, xc, H, pf, pb] = G;
+    const pr = (x) => {
+      if (x < x0 || x > x1) return 0;
+      const fr = x >= xc, u = Math.min(1, Math.abs(x - xc) / (fr ? x1 - xc : xc - x0)), p = fr ? pf : pb;
+      return H * Math.pow(Math.max(0, 1 - Math.pow(u, p)), 1 / p);
+    };
+    const T = [], B = [];
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + (x1 - x0) * (0.5 - 0.5 * Math.cos((Math.PI * i) / n)), h = pr(x);
+      T.push(f1(ox + x * s) + " " + f1(oy - h * s));
+      B.push(f1(ox + x * s) + " " + f1(oy + h * 0.92 * s));
+    }
+    return { d: "M" + T.join("L") + "L" + B.reverse().join("L") + "Z", pr, X: (x) => f1(ox + x * s), Y: (y) => f1(oy - y * s) };
+  };
+  /* courbe lisse (Catmull-Rom → Bézier) par des points, fermée ou non */
+  const cr = (P, z = 1) => {
+    const n = P.length, q = (v) => f1(v[0]) + " " + f1(v[1]), g = (i) => P[z ? (i + n) % n : Math.max(0, Math.min(n - 1, i))];
+    let d = "M" + q(P[0]);
+    for (let i = 0; i < (z ? n : n - 1); i++) {
+      const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
+      d += "C" + q([p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6]) + " " + q([p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6]) + " " + q(p2);
+    }
+    return d + (z ? "Z" : "");
+  };
+  /* point d'une Bézier cubique */
+  const bz = (a, b, c, d, t) => [0, 1].map((j) => (1 - t) ** 3 * a[j] + 3 * (1 - t) ** 2 * t * b[j] + 3 * (1 - t) * t * t * c[j] + t ** 3 * d[j]);
+  /* gros yeux noirs brillants des bébés et des mammifères (K.eye) */
+  const mignon = (x, y, r) =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="#0b0d16"/><circle cx="${x}" cy="${y}" r="${f1(r * 0.74)}" fill="#1c2236"/><g class="zvLook"><circle cx="${f1(x + r * 0.08)}" cy="${f1(y + r * 0.08)}" r="${f1(r * 0.5)}" fill="#05060c"/></g><ellipse cx="${f1(x + r * 0.3)}" cy="${f1(y - r * 0.36)}" rx="${f1(r * 0.36)}" ry="${f1(r * 0.28)}" fill="#fff" transform="rotate(-25 ${f1(x + r * 0.3)} ${f1(y - r * 0.36)})"/><circle cx="${f1(x - r * 0.36)}" cy="${f1(y + r * 0.38)}" r="${f1(r * 0.14)}" fill="#fff" opacity=".85"/>`;
+
+  /* ---------- Bébé pingouin : gros corps en œuf de duvet gris argenté, tête noire posée dessus, masque blanc
+     autour de l'œil jusqu'au bec, petit bec noir entrouvert, aileron court, petites pattes sombres ---------- */
+  {
+    const B = [];
+    for (let k = 0; k < 72; k++) {
+      const a = (k / 72) * Math.PI * 2, s = Math.sin(a), rx = s > 0 ? 16.2 : 15, f = 1 + 0.008 * Math.sin(a * 17) + 0.005 * Math.sin(a * 29 + 1);
+      B.push([42 + Math.cos(a) * rx * f, 31 + s * 17.4 * f]);
+    }
+    const duvet = semis(46, 28, 57, 16, 47, 0.7, 1.6, 33).filter(([x, y]) => Math.hypot((x - 42) / 15, (y - 31) / 17) < 0.92);
+    D.zv_bebeping =
+      "<defs>" +
+      rad("ZoBpB", [[0, "#e4eaf2"], [0.45, "#bcc6d4"], [0.85, "#97a3b6"], [1, "#7e8aa0"]], 0.64, 0.3, 0.78) +
+      `<clipPath id="ZoBpK"><path d="${cr(B)}"/></clipPath>` +
+      rad("ZoBpH", [[0, "#4a4a56"], [0.5, "#1c1c24"], [1, "#0c0c10"]], 0.66, 0.26, 0.7) +
+      `<clipPath id="ZoBpT"><ellipse cx="43.8" cy="11.2" rx="10.2" ry="9.6"/></clipPath>` +
+      rad("ZoBpM", [[0, "#ffffff"], [0.7, "#f4f4f2"], [1, "#d8dadf"]], 0.55, 0.4, 0.65) +
+      "</defs>" +
+      `<g class="zvW tBob">` +
+      /* pattes */
+      `<ellipse cx="44.4" cy="48.8" rx="3.6" ry="1.1" fill="#26262c"/><ellipse cx="47.8" cy="48.5" rx="3.8" ry="1.2" fill="#3a3a42"/>` +
+      /* corps de duvet */
+      `<path d="${cr(B)}" fill="url(#ZoBpB)"/><g clip-path="url(#ZoBpK)">` +
+      `<g fill="#f2f5fa" opacity=".13">${duvet.map(([x, y, r], i) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${f1(r * 0.7)}" transform="rotate(${(i * 37) % 60 - 30} ${x} ${y})"/>`).join("")}</g>` +
+      
+      `<g stroke="#f4f6fa" stroke-width=".45" fill="none" opacity=".3" stroke-linecap="round">${semis(18, 34, 56, 18, 44, 0, 1, 5).map(([x, y]) => `<path d="M${x} ${y}q1 -.9 2 0"/>`).join("")}</g>` +
+      `<path d="M26 40Q42 54 58 40V50H26Z" fill="#5a6070" opacity=".22"/></g>` +
+      `<path d="${cr(B)}" stroke="#7c8290" stroke-width=".5" fill="none" opacity=".5"/>` +
+      /* aileron */
+      pec("M41 22.6C38.2 26 37.6 31.6 39 37.2C39.6 38.6 40.8 38.4 41.2 37C42.4 32 42.8 26.6 42.4 23Z", "#aab4c4", 1.4, "50% 0") +
+      `<path d="M38.6 27Q38 32 39.4 37" stroke="#8a96aa" stroke-width=".5" fill="none" opacity=".6"/>` +
+      /* tête noire et masque blanc */
+      `<ellipse cx="43.8" cy="11.2" rx="10.2" ry="9.6" fill="url(#ZoBpH)"/><g clip-path="url(#ZoBpT)">` +
+      `<path d="M42 12.4C42.4 8 46.4 5.4 50.6 5.8C54.2 6.2 55.4 9 55.4 11.4C55.4 14.6 53.4 17.2 49.4 17.4C45.4 17.6 41.8 16 42 12.4Z" fill="url(#ZoBpM)"/>` +
+      `<path d="M36 4Q44 1 52 4" stroke="#6a6a78" stroke-width="1.4" fill="none" opacity=".35" stroke-linecap="round"/></g>` +
+      /* bec entrouvert */
+      `<path d="M52.8 11.4L57.8 12.3L52.9 13.3Z" fill="#15161a"/><path d="M52.9 13.5L57 13.9L52.7 14.6Z" fill="#2a2b32"/>` +
+      `<ellipse cx="47.4" cy="14.6" rx="2" ry="1.1" fill="#ffb4c4" opacity=".55"/>` +
+      mignon(50.4, 10.6, 3.5) +
+      `</g>`;
+  }
+
+  /* ---------- Bébé phoque : blanchon tout rond, fourrure blanche duveteuse (ventre bleuté), grosse tête ronde,
+     grands yeux noirs humides, coussinets de moustaches, truffe noire, nageoire avant griffue, nageoires arrière ---------- */
+  {
+    const X = (x) => f1(47.2 + x * 68), Y = (y) => f1(27 - y * 68);
+    const poils = semis(40, 18, 76, 15, 38, 0, 1, 17).filter(([x, y]) => Math.hypot((x - 40.4) / 24, (y - 27) / 13) < 0.9 || Math.hypot((x - 66.2) / 12, (y - 24.6) / 11.4) < 0.85);
+    const arr = (y2, o) => `<path d="M21 ${f1(25.6 + o)}C16 ${f1(25 + o)} 10.6 ${f1(y2 - 2.2)} 6.6 ${y2}C9.4 ${f1(y2 + 2.6 * Math.sign(o))} 15 ${f1(28.6 + o)} 21 ${f1(28.4 + o)}Z" fill="url(#ZoPhN)" stroke="#c4d0e0" stroke-width=".5"/><path d="M19 ${f1(26.9 + o)}L9.6 ${f1(y2 + 0.2 * Math.sign(o))}" stroke="#c4d0e0" stroke-width=".45" opacity=".8"/>`;
+    D.zv_phoque =
+      "<defs>" +
+      `<linearGradient id="ZoPhB" gradientUnits="userSpaceOnUse" x1="0" y1="11" x2="0" y2="41"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f4f4f0"/><stop offset=".78" stop-color="#e2e8f2"/><stop offset="1" stop-color="#c8d4e8"/></linearGradient>` +
+      `<clipPath id="ZoPhK"><ellipse cx="40.4" cy="27" rx="24.5" ry="13.6"/><ellipse cx="66.2" cy="24.6" rx="12.9" ry="12.2"/></clipPath>` +
+      deg("ZoPhN", [[0, "#f4f6fa"], [1, "#d4dde9"]]) +
+      rad("ZoPhP", [[0, "#ffffff"], [0.7, "#eef0f2"], [1, "#d6dbe2"]], 0.4, 0.35, 0.7) +
+      "</defs>" +
+      `<g class="zvW tRoll">` +
+      /* nageoires arrière en éventail */
+      `<g class="zvTail" style="animation-duration:1.4s;transform-origin:100% 50%">${arr(21.6, -0.8) + arr(31.6, 0.8)}</g>` +
+      /* corps et tête */
+      `<g stroke="#c4d0e0" stroke-width="1.2"><ellipse cx="40.4" cy="27" rx="24.5" ry="13.6"/><ellipse cx="66.2" cy="24.6" rx="12.9" ry="12.2"/></g>` +
+      `<g fill="url(#ZoPhB)"><ellipse cx="40.4" cy="27" rx="24.5" ry="13.6"/><ellipse cx="66.2" cy="24.6" rx="12.9" ry="12.2"/></g>` +
+      `<g clip-path="url(#ZoPhK)">` +
+      `<g stroke="#b8c6da" stroke-width=".5" fill="none" opacity=".45" stroke-linecap="round">${poils.map(([x, y], i) => `<path d="M${x} ${y}q-1.4 ${i % 2 ? 0.5 : -0.5} -2.6 0"/>`).join("")}</g>` +
+      `<g fill="#fff" opacity=".6"><ellipse cx="36" cy="17.4" rx="10" ry="2.4" transform="rotate(-4 36 17.4)"/><ellipse cx="63" cy="15.6" rx="5" ry="2" transform="rotate(-14 63 15.6)"/></g>` +
+      `<path d="M18 33Q44 46 72 33V44H18Z" fill="#a8b8d4" opacity=".25"/></g>` +
+      /* nageoire avant griffue */
+      pec(`M${X(0.1)} 34.6C58.6 34.4 63.4 35.6 66.6 37.4C67.4 38.2 67 39.4 65.8 39.4C62 39.2 57.8 37.8 ${X(0.1)} 37Z`, "url(#ZoPhN)", 1.1, "0 30%") +
+      `<g fill="#4a4240"><ellipse cx="66.6" cy="38.6" rx=".55" ry=".45"/><ellipse cx="65.4" cy="39.2" rx=".55" ry=".45"/><ellipse cx="64.2" cy="39.3" rx=".5" ry=".42"/></g>` +
+      /* museau : coussinets, truffe, moustaches */
+      `<ellipse cx="75.8" cy="28.2" rx="3.6" ry="2.8" fill="url(#ZoPhP)"/><ellipse cx="${X(0.44)}" cy="${Y(-0.01)}" rx="3.7" ry="2.9" fill="url(#ZoPhP)"/>` +
+      `<g fill="#8a8480" opacity=".7"><circle cx="76.4" cy="27.6" r=".3"/><circle cx="77.8" cy="28.6" r=".3"/><circle cx="76.8" cy="29.2" r=".3"/><circle cx="78.6" cy="27.2" r=".3"/></g>` +
+      `<g stroke="#cfcac2" stroke-width=".38" fill="none" stroke-linecap="round"><path d="M78.6 26.9Q81 26 83.6 25.4"/><path d="M79 28Q81.4 27.9 83.8 28.2"/><path d="M78.6 29Q81 29.8 83.2 30.8"/></g>` +
+      `<ellipse cx="${X(0.488)}" cy="${Y(0.024)}" rx="1.9" ry="1.4" fill="#1d1a1c"/><ellipse cx="80" cy="24.9" rx=".6" ry=".35" fill="#fff" opacity=".7"/>` +
+      `<path class="zvM" d="M80.4 26.8Q80.6 29 79 30" stroke="#8a8480" stroke-width=".45" fill="none" stroke-linecap="round"/>` +
+      `<ellipse cx="72" cy="27" rx="2.4" ry="1.3" fill="#ffb4c4" opacity=".5"/>` +
+      `<ellipse cx="74.6" cy="20.6" rx="5" ry="4.6" fill="#dde4ee" opacity=".6"/>` +
+      mignon(+X(0.41), +Y(0.1), 3.9) +
+      `</g>`;
+  }
+
+  /* ---------- Béluga : blanc nacré (ventre bleuté), melon rond qui déborde du front, court rostre, sourire,
+     crête dorsale à peine marquée, pectorales en palette, caudale horizontale ---------- */
+  {
+    const C = corps([-0.78, 0.46, -0.06, 0.25, 1.7, 1.5], 50, 52.5, 25);
+    let crete = "";
+    for (let x = -0.55; x <= 0.12; x += 0.05) crete += (crete ? "L" : "M") + C.X(x) + " " + f1(+C.Y(C.pr(x)) + 1.4);
+    const fl = (y2, o) => `<path d="M17.4 ${f1(25 + o * 0.6)}C13 ${f1(25 + o * 2.4)} 8.6 ${f1(y2 - o * 2.4)} 4.6 ${y2}C8 ${f1(y2 + o * 2.6)} 13 ${f1(25 + o * 3)} 17.4 ${f1(25 + o * 1.6)}Z" fill="#e2eaf2" stroke="#b0c2d2" stroke-width=".5"/>`;
+    D.zv_beluga =
+      "<defs>" +
+      `<linearGradient id="ZoBeB" gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="0" y2="37"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f7f8f6"/><stop offset=".68" stop-color="#e4ecf4"/><stop offset="1" stop-color="#c2d4e8"/></linearGradient>` +
+      `<clipPath id="ZoBeK"><path d="${C.d}"/><ellipse cx="69" cy="22" rx="10" ry="8.5"/><ellipse cx="76.5" cy="28" rx="4" ry="2.5"/></clipPath>` +
+      deg("ZoBeN", [[0, "#ffe6f4", 0], [0.5, "#ffe6f4", 0.5], [1, "#e6f0ff", 0]], 1, 0) +
+      "</defs>" +
+      `<g class="zvW tBob">` +
+      `<g class="zvTail" style="animation-duration:2.2s;transform-origin:100% 50%">${fl(20.4, -1) + fl(29.6, 1)}</g>` +
+      /* contour puis corps, melon et rostre d'un seul blanc */
+      `<g stroke="#a8bccd" stroke-width="1.3"><path d="${C.d}"/><ellipse cx="69" cy="22" rx="10" ry="8.5"/><ellipse cx="76.5" cy="28" rx="4" ry="2.5"/></g>` +
+      `<g fill="url(#ZoBeB)"><path d="${C.d}"/><ellipse cx="69" cy="22" rx="10" ry="8.5"/><ellipse cx="76.5" cy="28" rx="4" ry="2.5"/></g>` +
+      `<g clip-path="url(#ZoBeK)">` +
+      `<path d="M14 20Q40 12 66 15L66 22Q40 19 14 26Z" fill="url(#ZoBeN)"/>` +
+      `<path d="${crete}" stroke="#d2dde8" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".7"/>` +
+      `<path d="M58 15.6C62 12.6 68 12.4 72 14.6C68 13.8 63 14.2 58 17Z" fill="#fff" opacity=".9"/>` +
+      `<path d="M14 30Q44 41 80 30V40H14Z" fill="#9fb2c6" opacity=".25"/></g>` +
+      /* pectorale en palette */
+      pec("M63 31C60.6 33.8 56.4 36.8 52.6 38.4C51 39 50.4 37.8 51.4 36.8C54.4 34 58 31.6 61.6 30.2Z", "#d6e4f0", 1.4, "100% 0") +
+      `<path d="M63 31C60.6 33.8 56.4 36.8 52.6 38.4C51 39 50.4 37.8 51.4 36.8" stroke="#a8bccd" stroke-width=".5" fill="none"/>` +
+      /* sourire et joue */
+      `<path class="zvM" d="M71.8 29Q75.4 30.8 79 28.2" stroke="#8a98a8" stroke-width=".9" fill="none" stroke-linecap="round"/>` +
+      `<ellipse cx="72.4" cy="27.6" rx="2.2" ry="1.1" fill="#ffb4c8" opacity=".55"/>` +
+      mignon(+C.X(0.37), +C.Y(0), 2.8) +
+      reflet(50, 15.4, 10, 1.4, -4, 0.6) +
+      `</g>`;
+  }
+
+  /* ---------- Diable bleu du Sud : ovale bleu roi (dos bleu nuit, ventre clair) à écailles nettes, trait sombre
+     dans l'œil cerclé d'or, dorsale translucide aux pointes orangées, ventrale pointue liserée de blanc,
+     anale ronde et queue fourchue translucides à rayons clairs ---------- */
+  {
+    const s = 44, C = corps([-0.62, 0.56, 0, 0.3, 1.6, 1.4], s, 53.5, 25), P = (x, y) => [+C.X(x), +C.Y(y)];
+    const hf = (u) => 0.14 + 0.12 * (1 - Math.abs(u - 0.35)), dp = (tx, ty) => {
+      const u = tx / 256, x = -0.6 + 0.78 * u;
+      return P(x, C.pr(x) * 0.78 + hf(u) * (1 - ty / 256));
+    };
+    /* dorsale : bord arrière arrondi puis épines (texture dorsE) */
+    const DO = [];
+    for (let k = 0; k <= 6; k++) DO.push(dp(...bz([0, 256], [0, 120], [20, 40], [60, 30], k / 6)));
+    const tips = [], bases = [];
+    for (let x = 60; x < 250; x += 24) {
+      DO.push(dp(x + 12, 6 + (x / 256) * 40), dp(x + 24, 40 + (x / 256) * 50));
+      tips.push([dp(x + 4, 30 + (x / 256) * 44), dp(x + 12, 6 + (x / 256) * 40), dp(x + 20, 30 + (x / 256) * 46)]);
+      bases.push(dp(x + 12, 14 + (x / 256) * 40));
+    }
+    DO.push(dp(256, 230), dp(256, 256));
+    const q = (v) => f1(v[0]) + " " + f1(v[1]);
+    const dors = "M" + DO.map(q).join("L") + "Z";
+    /* anale : lobe rond sous l'arrière du ventre */
+    const AN = [[0, 0], [0.08, 0.75], [0.3, 1], [0.6, 0.85], [0.85, 0.5], [1, 0]].map(([u, h]) => {
+      const x = -0.48 + 0.36 * u;
+      return P(x, -(C.pr(x) * 0.92 * 0.78 + 0.2 * h));
+    });
+    /* queue fourchue (texture fourche) : x 0 = bout, 256 = base ; y 0 = haut */
+    const Q = (tx, ty) => P(-1.08 + (tx / 256) * 0.5, 0.28 - (ty / 256) * 0.56);
+    const qq = (...a) => q(Q(...a));
+    const queueD = `M${qq(256, 104)}C${qq(200, 60)} ${qq(80, 4)} ${qq(6, 2)}C${qq(60, 70)} ${qq(90, 110)} ${qq(104, 128)}C${qq(90, 146)} ${qq(60, 186)} ${qq(6, 254)}C${qq(80, 252)} ${qq(200, 196)} ${qq(256, 152)}Z`;
+    const base = Q(256, 128), [ex, ey] = P(0.4, 0.06);
+    D.zv_devil =
+      "<defs>" +
+      deg("ZoDvB", [[0, "#0a22a0"], [0.32, "#1238c8"], [0.62, "#2a6ae8"], [0.85, "#3c90f6"], [1, "#62bcff"]]) +
+      `<clipPath id="ZoDvK"><path d="${C.d}"/></clipPath>` +
+      ecl("ZoDvS", "#071a70", 0.55, 1.9, 1.7) +
+      `<pattern id="ZoDvC" width="1.9" height="1.7" patternUnits="userSpaceOnUse"><circle cx=".95" cy=".55" r=".5" fill="#6ab8ff" opacity=".45"/><circle cx="0" cy="1.4" r=".5" fill="#6ab8ff" opacity=".45"/><circle cx="1.9" cy="1.4" r=".5" fill="#6ab8ff" opacity=".45"/></pattern>` +
+      deg("ZoDvF", [[0, "#5a96ee", 0.8], [1, "#3a6ad8", 0.5]]) +
+      deg("ZoDvT", [[0, "#cfe8ff", 0.6], [1, "#5aaaf0", 0.75]], 1, 0) +
+      iris("ZoDvI", "#2a2a44", "#0c0c18", "#05050a") +
+      "</defs>" +
+      `<g class="zvW tDart">` +
+      queue(queueD, 0.8, "url(#ZoDvT)", rayons(f1(base[0]), f1(base[1]), [[80, 8], [40, 24], [30, 60], [104, 128], [30, 196], [40, 232], [80, 248]].map(([a, b]) => Q(a, b).map(f1)), "#eaf6ff", 0.55, 0.35)) +
+      ondule(dors, "url(#ZoDvF)", 1.8, 0, "50% 100%", rayons(...P(-0.2, 0.04).map(f1), [dp(14, 150), dp(36, 60), ...bases].map((v) => v.map(f1)), "#e0f0ff", 0.55, 0.35) + `<g fill="#ffaa3c">${tips.map((t) => `<path d="M${t.map(q).join("L")}Z"/>`).join("")}</g>`) +
+      ondule(cr(AN, 0) + "Z", "url(#ZoDvF)", 1.8, 0.5, "50% 0", rayons(...P(-0.3, -0.18).map(f1), AN.slice(1, -1).map((v) => v.map(f1)), "#d8ecff", 0.5, 0.35)) +
+      `<path d="${C.d}" fill="url(#ZoDvB)"/><g clip-path="url(#ZoDvK)">` +
+      `<path d="M20 4H64.4C67 14 67 36 64.4 46H20Z" fill="url(#ZoDvC)"/><path d="M20 4H64.4C67 14 67 36 64.4 46H20Z" fill="url(#ZoDvS)"/>` +
+      `<path d="M${q(P(0.36, 0.064))}L${q(P(0.6, -0.02))}" stroke="#091558" stroke-width="1.5" stroke-linecap="round"/>` +
+      `<path d="M20 34Q50 44 80 32V44H20Z" fill="#8ad0ff" opacity=".3"/></g>` +
+      `<path d="M66.2 20.4Q63.6 25 66.2 29.6" stroke="#0a1c80" stroke-width=".7" fill="none" opacity=".55" stroke-linecap="round"/>` +
+      pec("M66 27.6C63.2 28.2 61 30 60.4 32C62.8 31.8 64.8 30.4 66.4 28.6Z", "#9cd0ff", 0.5) +
+      /* ventrale pointue liserée de blanc */
+      `<g class="zvPec" style="animation-duration:1.2s;transform-origin:50% 0"><path d="M60 33.2L63.4 33.6L63.8 47.6Z" fill="#2864dc"/><path d="M60 33.2L63.8 47.6" stroke="#ecfaff" stroke-width=".55" stroke-linecap="round"/></g>` +
+      `<ellipse cx="73.6" cy="28.2" rx="2.2" ry="1.4" fill="#b39af2" opacity=".45"/>` +
+      `<circle cx="${f1(ex)}" cy="${f1(ey)}" r="4.1" fill="#f2c14a"/><circle cx="${f1(ex)}" cy="${f1(ey)}" r="4.1" fill="none" stroke="#c88a1a" stroke-width=".4"/>` +
+      oeil(f1(ex), f1(ey), 3.1, "ZoDvI", "#06060c") +
+      `<ellipse cx="78" cy="26" rx=".9" ry=".7" fill="#9fb8f0"/>` +
+      reflet(48, 15, 9, 1.6, -8, 0.4) +
+      `</g>`;
+  }
+
+  /* ---------- Mandarin : corps orange parcouru de lignes bleu turquoise cernées de noir, visage jaune-vert,
+     œil cerclé de rouge orangé, 1re dorsale noire liserée de bleu, 2e dorsale, anale et queue ronde orange
+     à rayons et bord bleu, pectorale translucide en éventail, ventrale bleue ---------- */
+  {
+    const s = 48, C = corps([-0.62, 0.55, 0.12, 0.26, 1.8, 1.3], s, 55.4, 24), P = (x, y) => [+C.X(x), +C.Y(y)];
+    const q = (v) => f1(v[0]) + " " + f1(v[1]);
+    /* nageoire collée au corps (texture d1) : de xa (arrière) à xb, hauteur h, en haut ou en bas */
+    const d1 = (xa, xb, h, bas) => {
+      const m = (tx, ty) => {
+        const x = xa + ((xb - xa) * tx) / 256, y = C.pr(x) * (bas ? 0.92 : 1) * 0.78 + h * (1 - ty / 256);
+        return P(x, bas ? -y : y);
+      };
+      const L = [m(256, 256), m(0, 256)];
+      for (let k = 1; k <= 8; k++) L.push(m(...bz([0, 256], [0, 100], [40, 10], [120, 10], k / 8)));
+      for (let k = 1; k <= 8; k++) L.push(m(...bz([120, 10], [200, 10], [250, 100], [256, 240], k / 8)));
+      return { d: "M" + L.map(q).join("L") + "Z", m, L };
+    };
+    const D1 = d1(-0.02, 0.16, 0.2, 0), D2 = d1(-0.52, -0.08, 0.16, 0), A = d1(-0.52, -0.04, 0.14, 1);
+    const ray = (F, n, c, o, w) => rayons(...F.m(128, 330).map(f1), F.L.slice(3, -1).filter((_, i) => i % Math.max(1, Math.round(14 / n)) === 0).map((v) => v.map(f1)), c, o, w);
+    const QP = (tx, ty) => P(-1.07 + (tx / 256) * 0.5, 0.26 - (ty / 256) * 0.52), Q = (tx, ty) => q(QP(tx, ty)), qb = QP(256, 128);
+    const QB = [[[256, 96], [180, 20], [40, 10], [10, 90]], [[10, 90], [0, 140], [10, 200], [40, 240]], [[40, 240], [140, 250], [220, 200], [256, 160]]]
+      .flatMap((c, j) => [0.25, 0.5, 0.75, 1].slice(0, j === 2 ? 2 : 4).map((t) => QP(...bz(...c, t))))
+      .slice(1)
+      .map(([x, y]) => [f1(qb[0] + (x - qb[0]) * 0.9), f1(qb[1] + (y - qb[1]) * 0.9)]);
+    const queueD = `M${Q(256, 96)}C${Q(180, 20)} ${Q(40, 10)} ${Q(10, 90)}C${Q(0, 140)} ${Q(10, 200)} ${Q(40, 240)}C${Q(140, 250)} ${Q(220, 200)} ${Q(256, 160)}Z`;
+    const [ex, ey] = P(0.36, 0.12);
+    /* lignes sinueuses du corps */
+    const L1 = [[24, 22], [32, 19], [40, 21.6], [47, 18], [55, 17.4], [62, 14.6]], L2 = [[25, 27], [33, 25], [40, 27.4], [48, 24], [56, 25.6], [63, 21], [69, 22.4]],
+      L3 = [[28, 31.4], [36, 30.4], [44, 33], [51, 30], [58, 32.6], [66, 28.4], [73, 30.4]], L4 = [[38, 35.6], [47, 37], [55, 35.8], [62, 36.8]], L5 = [[44, 14.6], [50, 12.4], [57, 11.6]];
+    const bou = [[42, 22.6, 2.8, 1.6, -20], [53, 21.4, 2.6, 1.5, 15], [60, 30, 2.4, 1.4, -10], [34, 34, 2.2, 1.2, 10], [64, 17.4, 2.2, 1.3, -25], [49, 28.4, 1.8, 1.1, 0], [30, 25, 1.6, 1, 20], [57, 36.6, 2, 1, 0]];
+    const lignes = (c, w, f) =>
+      `<g stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round">${[L1, L2, L3, L4, L5].map((L) => `<path d="${cr(L, 0)}"/>`).join("")}</g><g fill="${f || c}" stroke="${c}" stroke-width="${f1(w * 0.45)}">${bou.map(([x, y, a, b, r]) => `<ellipse cx="${x}" cy="${y}" rx="${f1(a + (f ? 0 : w * 0.3))}" ry="${f1(b + (f ? 0 : w * 0.3))}" transform="rotate(${r} ${x} ${y})"/>`).join("")}</g>`;
+    D.zv_mandarin =
+      "<defs>" +
+      deg("ZoMaB", [[0, "#f26014"], [0.45, "#fb7a20"], [1, "#ff9a40"]]) +
+      `<clipPath id="ZoMaK"><path d="${C.d}"/></clipPath>` +
+      rad("ZoMaV", [[0, "#d8f040", 0.95], [0.55, "#a8e040", 0.85], [1, "#a8e040", 0]], 0.5, 0.5, 0.5) +
+      deg("ZoMaO", [[0, "#ff6e1e", 0.95], [1, "#fa5a14", 0.85]]) +
+      deg("ZoMaN", [[0, "#2a2a3c"], [1, "#14141e"]]) +
+      deg("ZoMaP", [[0, "#9ad8f4", 0.35], [1, "#4a8ed8", 0.2]], 1, 0) +
+      iris("ZoMaI", "#3a2a2a", "#140e10", "#07070c") +
+      "</defs>" +
+      `<g class="zvW tBob">` +
+      queue(queueD, 0.9, "url(#ZoMaO)", rayons(f1(qb[0]), f1(qb[1]), QB, "#e8380e", 0.6, 0.5) + `<path d="${queueD}" stroke="#1e5ae6" stroke-width="1.5" fill="none" stroke-linejoin="round"/>`) +
+      /* anale et 2e dorsale orange à lignes bleues */
+      ondule(A.d, "url(#ZoMaO)", 2, 0.4, "50% 0", ray(A, 7, "#e8380e", 0.5, 0.4) + `<g stroke="#2896ff" stroke-width=".7" fill="none" opacity=".9"><path d="${cr([A.m(30, 120), A.m(110, 150), A.m(190, 110), A.m(240, 140)], 0)}"/><path d="${cr([A.m(40, 200), A.m(120, 215), A.m(230, 200)], 0)}"/></g><path d="${A.d}" stroke="#1e5ae6" stroke-width=".9" fill="none"/>`) +
+      ondule(D2.d, "url(#ZoMaO)", 2, 0, "50% 100%", ray(D2, 8, "#e8380e", 0.5, 0.4) + `<g stroke="#2896ff" stroke-width=".7" fill="none" opacity=".9"><path d="${cr([D2.m(20, 160), D2.m(90, 130), D2.m(170, 160), D2.m(240, 130)], 0)}"/><path d="${cr([D2.m(40, 90), D2.m(120, 60), D2.m(200, 90)], 0)}"/><path d="${cr([D2.m(20, 225), D2.m(130, 210), D2.m(240, 225)], 0)}"/></g><path d="${D2.d}" stroke="#1e5ae6" stroke-width=".9" fill="none"/>`) +
+      /* 1re dorsale noire liserée de bleu */
+      ondule(D1.d, "url(#ZoMaN)", 1.6, 0.2, "50% 100%", ray(D1, 5, "#ff8c28", 0.5, 0.35) + `<path d="${D1.d}" stroke="#1e6ef0" stroke-width="1" fill="none"/>`) +
+      `<path d="${C.d}" fill="url(#ZoMaB)"/><g clip-path="url(#ZoMaK)">` +
+      `<ellipse cx="74" cy="29" rx="11" ry="8" fill="url(#ZoMaV)"/>` +
+      lignes("#0c0e1e", 3.4) + lignes("#1e90f4", 1.9, "#2aa8f0") +
+      `<g stroke="#3ad8d0" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".9"><path d="M69 26Q73 24.6 77 26.4"/><path d="M70 31Q74.4 29.4 79 31.2"/><path d="M75.4 22Q78.4 21.6 80.6 23.6"/></g>` +
+      `<path d="M24 32Q52 42 82 30V40H24Z" fill="#c83a0a" opacity=".25"/></g>` +
+      `<path d="${C.d}" stroke="#c84a10" stroke-width=".4" fill="none" opacity=".5"/>` +
+      /* pectorale translucide en éventail et ventrale bleue */
+      pec(`M${q(P(0.16, 0.06))}C52 14.6 44.6 18 44.4 24.4C44.6 30 50.4 33.6 ${q(P(0.16, -0.12))}Z`, "url(#ZoMaP)", 0.4, "100% 50%") +
+      `<g stroke="#1e3c8c" stroke-width=".35" opacity=".45" fill="none">${[17.6, 21, 24.4, 27.8, 31].map((y) => `<path d="M62.6 24.6L45.6 ${y}"/>`).join("")}</g>` +
+      `<g class="zvPec" style="animation-duration:.9s;transform-origin:30% 0"><path d="M63 33.2C61.4 36.6 61.6 39.6 63.4 41.6C64.8 39.2 66.2 36.4 66.4 33.6Z" fill="#1e5ae6"/><path d="M64 34.4L63.4 40.4M65.2 34.4L64.4 39.4" stroke="#ff8c28" stroke-width=".5" opacity=".9"/></g>` +
+      `<ellipse cx="76.4" cy="26" rx="2" ry="1.3" fill="#ff9a80" opacity=".45"/>` +
+      `<circle cx="${f1(ex)}" cy="${f1(ey)}" r="4.3" fill="#e2401a"/>` +
+      oeil(f1(ex), f1(ey), 3.3, "ZoMaI", "#0c0c14") +
+      `<ellipse cx="81.6" cy="25.6" rx=".9" ry=".7" fill="#7fc0ff"/>` +
+      reflet(52, 14.6, 8, 1.4, -6, 0.45) +
+      `</g>`;
+  }
+
+  /* ---------- Raie manta (vue de dessus, tête à droite) : dos noir bleuté, taches blanches en chevron sur les
+     épaules, ailes triangulaires pointues, lobes céphaliques enroulés devant la bouche, petits yeux sur les côtés,
+     longue queue fine ---------- */
+  {
+    const S = 20, ox = 45, oy = 25, P = (x, z) => [ox + x * S, oy + z * 1.25 * S];
+    const av = (z, sg) => {
+      const az = Math.abs(z);
+      return sg * 0.4 * Math.sqrt(Math.max(0, 1 - z * z)) * (1 - 0.9 * Math.pow(az, 1.6)) - 0.36 * Math.pow(az, 1.8) + 0.06;
+    };
+    const aile = (sd) => {
+      const L = [];
+      for (let k = 0; k <= 24; k++) {
+        const z = sd * Math.sin(((k / 24) * Math.PI) / 2);
+        L.push(P(av(z, 1), z));
+      }
+      for (let k = 24; k >= 0; k--) {
+        const z = sd * Math.sin(((k / 24) * Math.PI) / 2);
+        L.push(P(av(z, -1), z));
+      }
+      return "M" + L.map((v) => f1(v[0]) + " " + f1(v[1])).join("L") + "Z";
+    };
+    /* tache en chevron : du point (0,2 ; 0,15) vers (-0,1 ; 0,51), plus fine au bout */
+    const chev = (sd) => {
+      const a = P(0.2, sd * 0.15), b = P(-0.1, sd * 0.51), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l;
+      const w0 = 1.5, w1 = 0.9;
+      return cr([[a[0] + nx * w0, a[1] + ny * w0], [(a[0] + b[0]) / 2 + nx * 1.3, (a[1] + b[1]) / 2 + ny * 1.3], [b[0] + nx * w1, b[1] + ny * w1], [b[0] + dx / l * 0.8, b[1] + dy / l * 0.8], [b[0] - nx * w1, b[1] - ny * w1], [(a[0] + b[0]) / 2 - nx * 1.2, (a[1] + b[1]) / 2 - ny * 1.2], [a[0] - nx * w0, a[1] - ny * w0], [a[0] - dx / l * 0.9, a[1] - dy / l * 0.9]]);
+    };
+    const bande = (() => {
+      const L = [];
+      for (let k = -6; k <= 6; k++) L.push(P(av(k / 60, 1), k / 60));
+      for (let k = 6; k >= -6; k--) L.push(P(av(k / 60, -1), k / 60));
+      return "M" + L.map((v) => f1(v[0]) + " " + f1(v[1])).join("L") + "Z";
+    })();
+    const moit = (sd) =>
+      `<g class="zvFlap" style="animation-duration:2.6s;transform-origin:50% ${sd < 0 ? "100%" : "0"}"><path d="${aile(sd)}" fill="url(#ZoMtB)"/>` +
+      `<path d="${aile(sd)}" fill="url(#ZoMtM)" opacity=".5"/><path d="${aile(sd)}" stroke="#3a4c8a" stroke-width=".45" fill="none" opacity=".6"/>` +
+      `<path d="${chev(sd)}" fill="#dfe7f2"/><path d="${chev(sd)}" fill="url(#ZoMtM)" opacity=".25"/></g>`;
+    const [hx, hy] = P(0.46, 0);
+    D.zv_manta =
+      "<defs>" +
+      `<radialGradient id="ZoMtB" gradientUnits="userSpaceOnUse" cx="${f1(ox + 0.2 * S)}" cy="${oy}" r="26"><stop offset="0" stop-color="#28345f"/><stop offset=".45" stop-color="#151d3a"/><stop offset="1" stop-color="#0a0e1e"/></radialGradient>` +
+      `<pattern id="ZoMtM" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="2" r="1.1" fill="#5a78c0" opacity=".35"/><circle cx="5.2" cy="5.4" r=".8" fill="#5a78c0" opacity=".3"/><circle cx="5.6" cy="1.2" r=".3" fill="#bcd0ff" opacity=".6"/></pattern>` +
+      iris("ZoMtI", "#3a4470", "#10142a", "#05050c") +
+      "</defs>" +
+      `<g class="zvW tLoop">` +
+      /* longue queue fine */
+      `<path class="zvWhip" style="animation-duration:2.2s;transform-origin:100% 50%" d="M${f1(ox - 0.28 * S)} 24.4Q${f1(ox - 0.6 * S)} 25.4 ${f1(ox - 0.96 * S)} 25.6L${f1(ox - 0.96 * S)} 25.9Q${f1(ox - 0.6 * S)} 25.9 ${f1(ox - 0.28 * S)} 25.6Z" fill="#16203a"/>` +
+      moit(-1) + moit(1) +
+      `<path d="${bande}" fill="url(#ZoMtB)"/>` +
+      /* lobes céphaliques enroulés et bouche */
+      `<path d="M${f1(hx - 1)} 21.6C${f1(hx + 2.6)} 20.8 ${f1(hx + 4.4)} 21.6 ${f1(hx + 4.2)} 23C${f1(hx + 4)} 24 ${f1(hx + 2.6)} 24 ${f1(hx + 2.4)} 23.2C${f1(hx + 1.6)} 22.6 ${f1(hx)} 22.8 ${f1(hx - 1)} 23.2Z" fill="#16203a"/>` +
+      `<path d="M${f1(hx - 1)} 28.4C${f1(hx + 2.6)} 29.2 ${f1(hx + 4.4)} 28.4 ${f1(hx + 4.2)} 27C${f1(hx + 4)} 26 ${f1(hx + 2.6)} 26 ${f1(hx + 2.4)} 26.8C${f1(hx + 1.6)} 27.4 ${f1(hx)} 27.2 ${f1(hx - 1)} 26.8Z" fill="#16203a"/>` +
+      `<path class="zvM" d="M${f1(hx + 0.4)} 23.4Q${f1(hx + 1.4)} 25 ${f1(hx + 0.4)} 26.6" stroke="#05070e" stroke-width="1" fill="none" stroke-linecap="round"/>` +
+      `<g stroke="#2a3a6a" stroke-width=".4" fill="none"><path d="M${f1(hx + 2.8)} 22.2q.8 .5 .4 1.2"/><path d="M${f1(hx + 2.8)} 27.8q.8 -.5 .4 -1.2"/></g>` +
+      /* petits yeux sur les côtés de la tête */
+      `<circle cx="${P(0.37, -0.128).map(f1).join('" cy="')}" r="1.75" fill="#2e3a66"/>` + oeil(...P(0.37, -0.128).map(f1), 1.4, "ZoMtI", "#05050c") +
+      `<circle cx="${P(0.37, 0.128).map(f1).join('" cy="')}" r="1.75" fill="#2e3a66"/>` + oeil(...P(0.37, 0.128).map(f1), 1.4, "ZoMtI", "#05050c") +
+      reflet(f1(ox + 0.1 * S), 19.6, 4.6, 0.9, -40, 0.25) +
       `</g>`;
   }
 
