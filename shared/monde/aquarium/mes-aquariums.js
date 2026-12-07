@@ -165,7 +165,9 @@
       });
     } catch (x) {}
     const tl = (window.AQVUE && AQVUE.TAILLES[v]) || [1, 1];
-    Object.assign(r, { nf, nd, mf: T.f, mdc: T.d, h: Math.min(20, h), tl, niv: NIV[v] });
+    Object.assign(r, { nf, nd, mf: T.f, mdc: T.d, h: Math.min(20, h), tl, niv: (J.ACH && J.ACH.niv[v]) || NIV[v] });
+    r.ach = !ok && !!(J.dispo && J.dispo(v));
+    r.px = J.ACH && J.ACH.prix[v];
     return r;
   };
   const liste = () =>
@@ -176,19 +178,22 @@
     l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
     f: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5-4.5 7-6 11.5-3.2L19.5 6v12l-5-2.8C10 18 5.5 16.5 3 12z"/></svg>',
     d: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9M12 12c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6zM12 15c0-3-2.2-5-5.5-5 0 3 2.2 5 5.5 5z"/></svg>',
+    s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
     h: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/></svg>',
   };
   const carte = (r) => {
     const tag = r.gd ? "Jardin" : r.v === "po" ? "Pack Polaire" : "Aquarium " + r.num;
     let bas;
-    if (!r.ok)
-      bas = `<p class="aqm-lk">${IC.l}<span>${r.niv ? "S’ouvre au <b>niveau " + r.niv + "</b>" : r.v === "g2" ? "S’ouvre en décorant l’aquarium 1" : "Pas encore ouvert"}</span></p>`;
+    const PX = (n) => n.toLocaleString("fr-FR") + " 🫧";
+    if (r.ach) bas = `<p class="aqm-lk aqm-ach">${IC.s}<span>Niveau ${r.niv} atteint · <b>${PX(r.px)}</b></span></p>`;
+    else if (!r.ok)
+      bas = `<p class="aqm-lk">${IC.l}<span>${r.niv ? (r.px ? "À acheter dès le <b>niveau " + r.niv + "</b>" : "S’ouvre au <b>niveau " + r.niv + "</b>") : r.v === "g2" ? "S’ouvre en décorant l’aquarium 1" : "Pas encore ouvert"}</span></p>`;
     else if (r.gd) bas = `<p class="aqm-st"><span>${IC.d}<b>${r.pl}</b> plante${r.pl > 1 ? "s" : ""}</span></p>`;
     else
       bas = `<p class="aqm-st"><span>${IC.f}<b>${r.nf}<i>/${r.mf}</i></b></span><span>${IC.d}<b>${r.nd}<i>/${r.mdc}</i></b></span><span class="${r.h ? "on" : ""}">${IC.h}<b>+${r.h} %</b></span></p>`;
-    return `<article class="aqm-c${r.ok ? "" : " lk"}${r.ici ? " ici" : ""}${r.gd ? " gd" : ""}" data-v="${r.v}" aria-label="${r.n}${r.ok ? "" : " (verrouillé)"}">
-      <div class="aqm-v"><canvas width="${W0}" height="${H0}" aria-hidden="true"></canvas>${r.ok ? "" : `<div class="aqm-sil">${IC.l}${r.niv ? `<b>Niveau ${r.niv}</b>` : ""}</div>`}${r.ici ? '<em class="aqm-ici">Tu es ici</em>' : ""}${!r.gd ? `<em class="aqm-tl">${fr(r.tl[0])} × ${fr(r.tl[1])}</em>` : ""}</div>
-      <div class="aqm-i"><div class="aqm-r"><div><small>${tag}</small><h3>${r.n}</h3></div><span class="aqm-o">${r.ici ? "Ici" : r.ok ? "Ouvrir" : IC.l}</span></div><p class="aqm-t">${TXT[r.v] || ""}</p>${bas}</div></article>`;
+    return `<article class="aqm-c${r.ok ? "" : r.ach ? " lk ach" : " lk"}${r.ici ? " ici" : ""}${r.gd ? " gd" : ""}" data-v="${r.v}" aria-label="${r.n}${r.ok ? "" : " (verrouillé)"}">
+      <div class="aqm-v"><canvas width="${W0}" height="${H0}" aria-hidden="true"></canvas>${r.ok ? "" : `<div class="aqm-sil${r.ach ? " ach" : ""}">${r.ach ? IC.s : IC.l}${r.ach ? `<b>${PX(r.px)}</b>` : r.niv ? `<b>Niveau ${r.niv}</b>` : ""}</div>`}${r.ici ? '<em class="aqm-ici">Tu es ici</em>' : ""}${!r.gd ? `<em class="aqm-tl">${fr(r.tl[0])} × ${fr(r.tl[1])}</em>` : ""}</div>
+      <div class="aqm-i"><div class="aqm-r"><div><small>${tag}</small><h3>${r.n}</h3></div><span class="aqm-o${r.ach ? " ach" : ""}">${r.ici ? "Ici" : r.ok ? "Ouvrir" : r.ach ? "Acheter" : IC.l}</span></div><p class="aqm-t">${TXT[r.v] || ""}</p>${bas}</div></article>`;
   };
   let el = null, bk = null;
   function ouvrir() {
@@ -224,6 +229,11 @@
       const c = t.closest(".aqm-c");
       if (!c) return;
       if (c.classList.contains("ici")) return fermer();
+      if (c.classList.contains("ach")) {
+        fermer();
+        setTimeout(() => J.set(c.dataset.v), calme() ? 0 : 60);
+        return;
+      }
       if (c.classList.contains("lk")) {
         c.classList.remove("shk");
         void c.offsetWidth;

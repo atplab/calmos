@@ -47,6 +47,87 @@
       st.set(k, e);
     };
   }
+  /* étape 6 (demandé) : aquariums 2 à 6 = le niveau débloque l'achat, puis on les achète en bulles ;
+     l'achat donne 65 % de l'XP habituelle (1 XP par bulle). Achat gardé dans « aq ».ach (synchronisé) + clés aq:u*.
+     Avant cette version, atteindre le niveau ouvrait l'aquarium : ceux qui l'avaient déjà atteint le gardent (aq:achm). */
+  const ACH = {
+    prix: { b: 1200, c: 1850, d: 2300, e: 2870, f: 3200 },
+    niv: { b: 10, c: 20, d: 30, e: 40, f: 50 },
+    cle: { b: "aq:ub", c: "aq:uc2", d: "aq:ud", e: "aq:ue", f: "aq:uf" },
+    xp: 0.65,
+  };
+  const ach = (v) => {
+    if (!st.get("aq:achm", 0) && st.get("aq:xm", 0) && typeof window.AQNIV === "function") {
+      const n = AQNIV();
+      Object.keys(ACH.niv).forEach((w) => n >= ACH.niv[w] && st.set(ACH.cle[w], 1));
+      st.set("aq:achm", 1);
+    }
+    const e = st.get("aq", null);
+    return !!(e && e.ach && e.ach[v]);
+  };
+  /* achetable maintenant : niveau atteint mais pas encore acheté */
+  const dispo = (v) => !!ACH.prix[v] && OK[v] && !OK[v]() && (typeof window.AQNIV === "function" ? AQNIV() : 0) >= ACH.niv[v];
+  function acheter(v) {
+    const px = ACH.prix[v];
+    if (!dispo(v)) return !1;
+    if (!UNL() && fl < px) return msg("Il te manque " + (px - fl) + " bulles pour " + NM[v] + "."), !1;
+    if (!UNL()) {
+      fl -= px;
+      st.set("fl", fl);
+      const c = $(".chip");
+      c && (c.textContent = "🫧 " + FLX());
+    }
+    const e = st.get("aq", null) || aqRead();
+    e.ach = Object.assign({}, e.ach, { [v]: 1 });
+    e.at = Date.now();
+    st.set("aq", e);
+    st.set(ACH.cle[v], 1);
+    try {
+      SO.col && SO.got && SO.can && socLater();
+    } catch (x) {}
+    try {
+      UNL() || (window.AQXP && AQXP.gagner(Math.round(px * ACH.xp)));
+    } catch (x) {}
+    return !0;
+  }
+  /* fiche d'achat (style de la carte « Niveau N ») */
+  function ficheAchat(v) {
+    document.querySelectorAll(".aqach").forEach((o) => o.remove());
+    const px = ACH.prix[v],
+      tl = (window.AQVUE && AQVUE.TAILLES[v]) || [1, 1],
+      T = (window.AQTHEMES && AQTHEMES[v]) || {},
+      peu = !UNL() && fl < px,
+      fr = (n) => String(n).replace(".", ",");
+    const o = document.createElement("div");
+    o.className = "aqnv aqach" + (document.body.classList.contains("calm") ? " clm" : "");
+    o.innerHTML = `<div class="aqnc" role="dialog" aria-modal="true" aria-labelledby="aqah"><div class="aqav"><canvas width="336" height="224"></canvas><em>${fr(tl[0])} × ${fr(tl[1])}</em></div><small class="aqak">Aquarium ${NUM[v] || ""} · niveau ${ACH.niv[v]} atteint</small><h2 id="aqah">${NM[v]}</h2><p class="aqas">${T.f ? T.f + " poissons · " + T.d + " décors" : ""}</p><p class="aqax">+${Math.round(px * ACH.xp)} XP</p><button class="btn aqa-b"${peu ? " disabled" : ""}>Acheter · ${px.toLocaleString("fr-FR")} 🫧</button>${peu ? `<p class="aqam">Il te manque ${(px - fl).toLocaleString("fr-FR")} bulles.</p>` : ""}<button class="lnk aqa-c">Plus tard</button></div>`;
+    document.body.appendChild(o);
+    try {
+      const cv = o.querySelector("canvas");
+      cv.getContext("2d").drawImage(AQMES.vignette(v), 0, 0, cv.width, cv.height);
+    } catch (x) {}
+    const bk = window.__calmosBack,
+      fin = () => {
+        o.classList.remove("on");
+        setTimeout(() => o.remove(), 420);
+        window.__calmosBack === bk2 && (window.__calmosBack = bk);
+      },
+      bk2 = () => (fin(), !0);
+    window.__calmosBack = bk2;
+    requestAnimationFrame(() => o.classList.add("on"));
+    o.addEventListener("click", (ev) => {
+      if (ev.target === o || ev.target.closest(".aqa-c")) return fin();
+      if (!ev.target.closest(".aqa-b")) return;
+      if (!acheter(v)) return;
+      fin();
+      try {
+        sfx(660, 0.12);
+      } catch (x) {}
+      const sw = $(".aqfs .aqsw3");
+      sw && (sw.innerHTML = swH());
+      setTimeout(() => set(v), 60);
+    });
+  }
   const vv = (k, K, F) => {
       const e = st.get(k, null);
       return e && e[K]
@@ -84,13 +165,11 @@
     /* étape 5 : Atlantide au niveau 10, Jardin zen au niveau 20 ; l'ancienne règle (barres de progression)
        ne compte plus après la migration vers l'XP (aq:xm), les aquariums déjà ouverts le restent (stk) */
     old = () => !st.get("aq:xm", 0),
-    okb = () => stk("aq:ub", UNL() || niv() >= 10 || (old() && (at("aq", 0) || nf("aq") >= 6)) || nf("aq2") > 0),
-    okc = () =>
-      stk("aq:uc2", UNL() || niv() >= 20 || (old() && (at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715))) || nf("aq3") > 0);
+    okb = () => stk("aq:ub", UNL() || ach("b") || (old() && (at("aq", 0) || nf("aq") >= 6)) || nf("aq2") > 0),
+    okc = () => stk("aq:uc2", UNL() || ach("c") || (old() && (at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715))) || nf("aq3") > 0);
   /* aquariums 4 à 6 : niveaux 30, 40, 50 de l'aquarium (système d'XP de l'étape 5 : AQNIV) ; Polaire = Pack Polaire */
   const niv = () => (typeof window.AQNIV === "function" ? AQNIV() : 0),
-    NIV = { d: 30, e: 40, f: 50 },
-    okN = (v) => () => stk("aq:u" + v, UNL() || niv() >= NIV[v] || nf(AKF(v)) > 0),
+    okN = (v) => () => stk("aq:u" + v, UNL() || ach(v) || nf(AKF(v)) > 0),
     okpo = () => UNL() || !!st.get("pk:polaire", 0);
   const OK = { b: okb, c: okc, d: okN("d"), e: okN("e"), f: okN("f"), po: okpo, g2: ok2 },
     /* onglets : aquariums ouverts + le prochain à ouvrir (en silhouette) ; le Polaire seulement s'il est offert */
@@ -104,7 +183,7 @@
     },
     sg = () =>
       SH()
-        .map((v) => v + (OK[v] && !OK[v]() ? "x" : ""))
+        .map((v) => v + (OK[v] && !OK[v]() ? (dispo(v) ? "a" : "x") : ""))
         .join();
   const IC = {
     a: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5-4.5 7-6 11.5-3.2L19.5 6v12l-5-2.8C10 18 5.5 16.5 3 12z"/></svg>',
@@ -121,8 +200,9 @@
     const m = md();
     return (window.AQMES ? ALL : "") + SH()
       .map((v) => {
-        const lk = OK[v] && !OK[v]();
-        return `<button role="tab" data-a="aqmd" data-v="${v}" aria-selected="${v === m}"${lk ? ' class="lk"' : ""}>${lk ? IC.l : v === "g" || v === "g2" ? IC.g : v === "po" ? IC.po : IC.a}${NUM[v] ? `<em class="aqn">${NUM[v]}</em>` : ""}<span>${NM[v]}</span></button>`;
+        const lk = OK[v] && !OK[v](),
+          ab = lk && dispo(v);
+        return `<button role="tab" data-a="aqmd" data-v="${v}" aria-selected="${v === m}"${lk ? ` class="lk${ab ? " ach" : ""}"` : ""}>${ab ? IC.s : lk ? IC.l : v === "g" || v === "g2" ? IC.g : v === "po" ? IC.po : IC.a}${NUM[v] ? `<em class="aqn">${NUM[v]}</em>` : ""}<span>${NM[v]}</span></button>`;
       })
       .join("");
   };
@@ -203,11 +283,12 @@
     const m = md();
     if (m === v) return;
     if (OK[v] && !OK[v]()) {
+      if (dispo(v)) return ficheAchat(v);
       mt = "m-aq";
-      const lv = { d: 30, e: 40, f: 50 }[v];
+      const lv = !old() || /[def]/.test(v) ? ACH.niv[v] : 0;
       msg(
         lv
-          ? "🔒 " + NM[v] + " : s’ouvre au niveau " + lv + " de l’aquarium."
+          ? "🔒 " + NM[v] + " : à acheter dès le niveau " + lv + " de l’aquarium (" + ACH.prix[v].toLocaleString("fr-FR") + " 🫧)."
           : v === "po"
             ? "🔒 Aquarium polaire : offert avec le Pack Polaire."
             : v === "g2"
@@ -447,7 +528,7 @@
     0,
   );
   /* pour l'écran « Mes aquariums » */
-  window.AQJ = { MD, NM, NUM, OK, AKF, md, set: (v) => set(v) };
+  window.AQJ = { MD, NM, NUM, OK, AKF, md, set: (v) => set(v), ACH, dispo, acheter };
   const _tt = aqTabTo;
   aqTabTo = function (e) {
     if (!gd() && e === "plant") e = "fish";

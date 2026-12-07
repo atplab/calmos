@@ -177,7 +177,7 @@
     cad.forEach((d) => (h += `<div class="aqnx"><div class="aqni">${dsvg(d)}</div><span><small>Décor spécial</small><b>${d.n}</b></span></div>`));
     const aq = [];
     for (let l = v + 1; l <= L; l++) OUV[l] && aq.push(l);
-    aq.forEach((l) => (h += `<div class="aqna"><canvas width="168" height="112" data-m="${OUVM[l]}"></canvas><span><small>Nouvel aquarium</small><b>${OUV[l]}</b></span></div>`));
+    aq.forEach((l) => (h += `<div class="aqna"><canvas width="168" height="112" data-m="${OUVM[l]}"></canvas><span><small>Aquarium à acheter${window.AQJ && AQJ.ACH ? " · " + AQJ.ACH.prix[OUVM[l]].toLocaleString("fr-FR") + " 🫧" : ""}</small><b>${OUV[l]}</b></span></div>`));
     h += `<button class="btn aqnv-b">Voir dans la boutique</button><button class="lnk aqnv-c">Continuer</button></div>`;
     const o = document.createElement("div");
     o.className = "aqnv" + (calme() ? " clm" : "");
