@@ -263,5 +263,212 @@
       `</g>`;
   }
 
+  /* ---------- Poisson-coffre jaune : corps en boîte arrondie, jaune vif à pois noirs, petite queue ---------- */
+  {
+    const K = "M70 24C70 15 63 12.5 52 12.5C41 12.5 34 15 33 22L33 32C34 39 41 41.5 52 41.5C63 41.5 70 38 70 31Z";
+    const pois = [];
+    for (let r = 0; r < 6; r++)
+      for (let i = 0; i < 8; i++) {
+        const x = 36 + i * 4.4 + (r % 2) * 2.2, y = 15.5 + r * 4.6;
+        x < 68 && pois.push([x, y, 0.75]);
+      }
+    D.zn_coffre =
+      "<defs>" +
+      deg("ZcfB", [[0, "#e8b000"], [0.35, "#ffd21a"], [0.8, "#ffe46a"], [1, "#fff2b0"]]) +
+      `<clipPath id="ZcfK"><path d="${K}"/></clipPath>` +
+      deg("ZcfT", [[0, "#f4f8a8"], [1, "#d8e070"]], 1, 0) +
+      iris("ZcfI", "#d8e8ff", "#3a4a8a", "#0a0e1e") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue(
+        "M33.5 24C28 19 22 17 18.5 18C20.5 22 21 25 21 27C21 29 20.5 32 18.5 36C22 37 28 35 33.5 30Z",
+        0.6,
+        "url(#ZcfT)",
+        rayons(33, 27, [[19, 18.6], [20.6, 23], [21, 27], [20.6, 31], [19, 35.4]], "#a8a840", 0.4),
+      ) +
+      ondule("M44 13C46 9.4 49.6 8.6 52.6 9.2L53 12.6Z", "#f8e880", 1.4) +
+      ondule("M44 41C46 44.6 49.6 45.4 52.6 44.8L53 41.4Z", "#f8e880", 1.4, 0.3, "30% 0") +
+      `<path d="${K}" fill="url(#ZcfB)"/><g clip-path="url(#ZcfK)">` +
+      `<path d="M33 21Q51 17 70 21M33 33Q51 37 70 33" stroke="#e0a000" stroke-width=".9" fill="none" opacity=".55"/>` +
+      points(pois, "#1a1a14", 0.9) +
+      `<path d="M34 37Q52 44 70 37V44H34Z" fill="#fff6c8" opacity=".6"/></g>` +
+      pec("M62 28C59.4 29.4 57.6 31.4 57.4 33.4C59.6 32.8 61.4 31 62.6 29.4Z", "#f8f0a0", 0.35) +
+      `<ellipse cx="70.6" cy="30.4" rx="2.4" ry="2" fill="#ff9a6a"/><ellipse cx="71" cy="30.4" rx="1" ry=".8" fill="#7a2a1a"/>` +
+      oeil(63.4, 20.6, 4.4, "ZcfI", "#14141e") +
+      reflet(46, 16, 9, 2.2, -4, 0.65) +
+      `</g>`;
+  }
+
+  /* ---------- Rascasse volante : rayée rouge et blanc, épines en plumes, grandes pectorales en éventail ---------- */
+  {
+    const K = "M77 27C76 18 66 14 54 14C43 14 35 20 31 22.5L31 31.5C35 34 43 39.5 54 39.5C66 39.5 76 35 77 27Z";
+    const epines = [];
+    for (let i = 0; i < 9; i++) {
+      const x = 40 + i * 3.6, h = 15 + Math.sin((i / 8) * Math.PI) * 9 - i * 0.6;
+      epines.push(
+        `<path d="M${x} 16Q${f1(x - 1.6)} ${f1(16 - h * 0.6)} ${f1(x - 3)} ${f1(16 - h)}" stroke="#f4ece4" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M${x} 16Q${f1(x - 1.6)} ${f1(16 - h * 0.6)} ${f1(x - 3)} ${f1(16 - h)}" stroke="#b02a1e" stroke-width="1.1" stroke-dasharray="1.4 1.3" fill="none"/>`,
+      );
+    }
+    /* pectorale en éventail : secteur autour de l'attache, rayons rouges posés dessus */
+    const P0 = [58, 28], A = (a, r) => [f1(P0[0] - Math.cos(a) * r), f1(P0[1] + Math.sin(a) * r)];
+    const arc = [], pect = [];
+    for (let i = 0; i <= 8; i++) {
+      const a = 0.3 + i * 0.16, r = 21 + Math.sin(i * 1.7) * 1.4;
+      arc.push(A(a, r));
+      pect.push(`M${P0[0]} ${P0[1]}L${A(a, r - 0.6).join(" ")}`);
+    }
+    const fan = `M${P0.join(" ")}L${arc.map((p) => p.join(" ")).join("L")}Z`;
+    D.zn_rascasse =
+      "<defs>" +
+      deg("ZrcB", [[0, "#9a2418"], [0.45, "#c8402c"], [0.8, "#e8765a"], [1, "#f6b8a0"]]) +
+      `<clipPath id="ZrcK"><path d="${K}"/></clipPath>` +
+      deg("ZrcW", [[0, "#fff2ec", 0.85], [1, "#f4c8b8", 0.55]], 1, 0) +
+      iris("ZrcI", "#ffd0b0", "#c8301a", "#3a0606") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue(
+        "M32 23C27 19 20 17.5 16 18C17.6 22 18 25 18 27C18 29 17.6 32 16 36C20 36.5 27 35 32 31Z",
+        1.2,
+        "#f6ece4",
+        points([[20, 21, 0.5], [23, 23, 0.5], [21, 27, 0.5], [24, 29, 0.5], [20, 33, 0.5], [26, 25, 0.45], [26, 31, 0.45]], "#b02a1e", 0.75),
+      ) +
+      `<g class="zvSail" style="animation-duration:3s;transform-origin:50% 100%">${epines.join("")}</g>` +
+      `<path d="${K}" fill="url(#ZrcB)"/><g clip-path="url(#ZrcK)">` +
+      `<g fill="#fbf2ea"><path d="M66 12H70.6L67.4 42H63Z"/><path d="M57.4 12H61.6L58.6 42H54.4Z"/><path d="M49 12H53L50.4 42H46.4Z"/><path d="M41 12H44.6L42.6 42H39Z"/><path d="M33.6 12H37L35.6 42H32.4Z"/></g>` +
+      `<path d="M31 35Q54 42 77 30V42H31Z" fill="#fff" opacity=".2"/></g>` +
+      `<g class="zvRip" style="animation-duration:2.6s;transform-origin:95% 10%"><path d="${fan}" fill="url(#ZrcW)"/><path d="${pect.join("")}" stroke="#c0341e" stroke-width="1.1" fill="none" stroke-dasharray="3 1.4" opacity=".85"/></g>` +
+      `<path class="zvGill" d="M69 18Q65.6 25 68.4 33" stroke="#7a1a10" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".55"/>` +
+      `<path d="M73.4 19.4l2.4-3.6M70.4 18.6l.8-4" stroke="#b02a1e" stroke-width=".9" stroke-linecap="round"/>` +
+      oeil(71.4, 22.4, 3.2, "ZrcI", "#2a0806") +
+      bouche("M76.8 27.6q-1.4 1 -3 .4", "#5a0a0a") +
+      reflet(51, 17, 9, 1.8, -6, 0.5) +
+      `</g>`;
+  }
+
+  /* ---------- Chirurgien bleu : bleu roi, palette noire avec ovale bleu, queue jaune bordée de noir ---------- */
+  {
+    const K = "M76 27C75 16 63 11 50 11C38 11 31 20 28 22L28 32C31 34 38 43 50 43C63 43 75 38 76 27Z";
+    D.zn_chirurgien =
+      "<defs>" +
+      deg("ZchB", [[0, "#1838b8"], [0.45, "#2a5ae8"], [0.85, "#4a8af4"], [1, "#8ab8ff"]]) +
+      ecl("ZchS", "#a8c8ff", 0.14) +
+      `<clipPath id="ZchK"><path d="${K}"/></clipPath>` +
+      deg("ZchT", [[0, "#ffe050"], [1, "#ffc81a"]], 1, 0) +
+      iris("ZchI", "#c8e0ff", "#2a4aa8", "#060a1e") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue(
+        "M29 22.5C24 15 17 11.5 12 11C14.4 18 15.6 23 15.8 27C15.6 31 14.4 36 12 43C17 42.5 24 39 29 31.5Z",
+        1,
+        "url(#ZchT)",
+        `<path d="M29 22.5C24 15 17 11.5 12 11M29 31.5C24 39 17 42.5 12 43" stroke="#14141e" stroke-width="2.2" fill="none" stroke-linecap="round"/>` +
+          rayons(28.5, 27, [[13, 13], [15, 20], [15.8, 27], [15, 34], [13, 41]], "#c89a10", 0.5),
+      ) +
+      ondule("M33 16C40 8 54 6.5 66 10L63 14C53 11.5 42 12 35 19Z", "#1a2a8a", 2.4, 0, "30% 100%", `<path d="M33 16C40 8 54 6.5 66 10" stroke="#101420" stroke-width="1.2" fill="none" stroke-linecap="round"/>`) +
+      ondule("M35 38C42 46 52 47 60 44.4L58.6 41.4C51 42.4 43 40.6 37 35.6Z", "#1a2a8a", 2.4, 0.5, "30% 0", `<path d="M35 38C42 46 52 47 60 44.4" stroke="#101420" stroke-width="1.2" fill="none" stroke-linecap="round"/>`) +
+      `<path d="${K}" fill="url(#ZchB)"/><g clip-path="url(#ZchK)"><rect x="26" y="9" width="52" height="36" fill="url(#ZchS)"/>` +
+      `<path d="M66 15C58 12 44 12.5 36 17C32 20 29.5 24 28 27C32 25 34 24.6 37 25.6C42 30 50 33 60 32C68 31 70 26 69 21C68.5 18 67.6 16 66 15Z" fill="#0e1430"/>` +
+      `<ellipse cx="51" cy="22.6" rx="10" ry="4.6" fill="#3a78ff" transform="rotate(3 51 22.6)"/><ellipse cx="49" cy="21.4" rx="5" ry="1.4" fill="#fff" opacity=".25"/>` +
+      `<path d="M30 35Q52 46 76 31V46H30Z" fill="#7ab0ff" opacity=".45"/></g>` +
+      `<path d="M31.6 26.4l3.2 -1.2 1 1.8 -3.4 1.2Z" fill="#ffd21a"/>` +
+      pec("M62 29C58 31 55 34 54.4 37C57.6 36.2 60.6 33.6 62.6 30.8Z", "#ffd84a", 0.6) +
+      oeil(67.4, 21.4, 3.4, "ZchI", "#060a1e") +
+      bouche("M75.6 28.6q-1.4 .9 -2.8 .2", "#0a1440") +
+      reflet(46, 14.6, 9, 1.8, -8, 0.5) +
+      `</g>`;
+  }
+
+  /* ---------- Gramma royal : avant magenta, arrière jaune, point noir sur la dorsale, trait à travers l'œil ---------- */
+  {
+    const K = "M75 26C74 18 64 14.5 52 14.5C41 14.5 33 20 30 22L30 31C33 33 41 38.5 52 38.5C64 38.5 74 34 75 26Z";
+    D.zn_gramma =
+      "<defs>" +
+      deg("ZgrM", [[0, "#ffd21a"], [0.42, "#ffe02a"], [0.5, "#d43ac8"], [1, "#b42ab8"]], 1, 0) +
+      deg("ZgrO", [[0, "#000", 0.18], [0.5, "#000", 0], [1, "#fff", 0.22]]) +
+      ecl("ZgrS", "#fff", 0.15) +
+      `<clipPath id="ZgrK"><path d="${K}"/></clipPath>` +
+      deg("ZgrT", [[0, "#fff38a"], [1, "#ffd21a"]], 1, 0) +
+      iris("ZgrI", "#fff6b0", "#e8b81a", "#3a2a06") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue(
+        "M31 22C25.6 16.6 18.6 15 15 15.6C16.8 20 17.4 24 17.4 26.5C17.4 29 16.8 33 15 37.4C18.6 38 25.6 36.4 31 31Z",
+        0.8,
+        "url(#ZgrT)",
+        rayons(30.5, 26.5, [[15.5, 16], [17, 21], [17.4, 26.5], [17, 32], [15.5, 37]], "#c8a010", 0.45),
+      ) +
+      ondule("M38 16.4C42 10.6 52 9 63 11.6L61 15.6C53 13.6 45 14 40 18.6Z", "#e8c81a", 2.2, 0, "30% 100%", `<path d="M58 11.4C60 10.8 62 11 63 11.6L61.6 14.8C60 14.2 58.6 14 57.6 14.2Z" fill="#c83ac0"/><circle cx="57" cy="13.2" r="1.7" fill="#16101e"/>`) +
+      ondule("M38 36.6C42 42 48 43.4 54 42.4L53.4 38.6C48 39.4 43 38.6 40 35.4Z", "#f0d020", 2.2, 0.4, "30% 0") +
+      `<path d="${K}" fill="url(#ZgrM)"/><g clip-path="url(#ZgrK)"><rect x="28" y="12" width="50" height="29" fill="url(#ZgrS)"/><rect x="28" y="12" width="50" height="29" fill="url(#ZgrO)"/>` +
+      `<path d="M78 21.6L60 18.4" stroke="#1a0e24" stroke-width="1.3" opacity=".85"/></g>` +
+      pec("M62 29C59 30.6 56.6 33 56 35.4C58.8 34.6 61 32.6 62.6 30.4Z", "#e85ae0", 0.5) +
+      oeil(67.6, 21.2, 3.2, "ZgrI", "#1a0e24") +
+      bouche("M74.8 27q-1.4 .9 -2.8 .2", "#4a0a40") +
+      reflet(48, 17, 8, 1.6, -6, 0.6) +
+      `</g>`;
+  }
+
+  /* ---------- Poisson-papillon : disque jaune, bande noire dans l'œil, faux œil près de la queue, museau pointu ---------- */
+  {
+    const K = "M70 25C70 15 60 8.5 48 8.5C37 8.5 31 17 29.5 22L29.5 31C31 36 37 44.5 48 44.5C60 44.5 70 36 70 28L76.6 26.6Z";
+    D.zn_papillon =
+      "<defs>" +
+      deg("ZppB", [[0, "#f0b800"], [0.35, "#ffd21a"], [0.8, "#ffe560"], [1, "#fff2b0"]]) +
+      ecl("ZppS", "#c89a00", 0.16) +
+      `<clipPath id="ZppK"><path d="${K}"/></clipPath>` +
+      deg("ZppT", [[0, "#fff4a0"], [1, "#f2d040"]], 1, 0) +
+      iris("ZppI", "#fff", "#c8c0a0", "#2a2410") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue(
+        "M30.5 21.6C26 18 21 17 18 17.4C19.4 21 19.8 24.4 19.8 26.5C19.8 28.6 19.4 32 18 35.6C21 36 26 35 30.5 31.4Z",
+        0.9,
+        "url(#ZppT)",
+        rayons(30, 26.5, [[18.5, 18], [19.5, 22.5], [19.8, 26.5], [19.5, 30.5], [18.5, 35]], "#b89a10", 0.45),
+      ) +
+      ondule("M32 18C34 8 44 2 54 2.6C60 3.4 64 6.4 65.6 10.4C58 8 46 9 36 21Z", "#ffd21a", 2.6, 0, "30% 100%", `<path d="M36 13.6C40 7.4 48 4.4 55 5" stroke="#1a1a14" stroke-width="1.2" fill="none" opacity=".75"/>`) +
+      ondule("M32 35C34 45 42 50.4 52 50C58 49.6 62 47 63.6 43C56 45 45 44 36 32Z", "#ffd21a", 2.6, 0.5, "30% 0", `<path d="M36 40C40 46 47 48.6 54 48.2" stroke="#1a1a14" stroke-width="1.2" fill="none" opacity=".75"/>`) +
+      `<path d="${K}" fill="url(#ZppB)"/><g clip-path="url(#ZppK)"><rect x="28" y="6" width="50" height="41" fill="url(#ZppS)"/>` +
+      `<path d="M64.6 4L68.6 4L64.4 46H60.4Z" fill="#16140e"/><path d="M68.6 4L69.8 4L65.6 46H64.4Z" fill="#fff" opacity=".9"/>` +
+      `<path d="M30 33Q48 48 70 32V48H30Z" fill="#fff6c8" opacity=".5"/></g>` +
+      `<circle cx="37.6" cy="21.6" r="3.6" fill="#16140e"/><circle cx="37.6" cy="21.6" r="4.6" fill="none" stroke="#fff" stroke-width="1" opacity=".9"/><circle cx="38.4" cy="20.6" r=".8" fill="#fff" opacity=".6"/>` +
+      `<path d="M70 25.6L76.6 26.6L70 27.8Z" fill="#f0c000"/>` +
+      pec("M58 30C55 31.6 52.6 34 52 36.4C54.8 35.6 57 33.6 58.6 31.4Z", "#fff0a0", 0.5) +
+      oeil(66.6, 21.8, 3, "ZppI", "#16140e") +
+      reflet(46, 12, 9, 2, -10, 0.55) +
+      `</g>`;
+  }
+
+  /* ---------- Poisson volant : dos bleu nuit, ventre argent, grandes pectorales en ailes déployées ---------- */
+  {
+    const K = "M79 25.6C78 21 67 18.6 54 18.6C42 18.6 33 22 29 23.6L29 28.4C33 30 42 33.4 54 33.4C67 33.4 78 30 79 25.6Z";
+    const ail = [];
+    [[51, 14.6], [46, 10.4], [41, 7], [36, 4.4], [31.4, 2.8]].forEach(([x, y]) => ail.push(`M60 25L${x} ${y}`));
+    D.zn_volant =
+      "<defs>" +
+      deg("ZvoB", [[0, "#0e2460"], [0.42, "#1a3a80"], [0.56, "#9ab0d8"], [1, "#f2f6fc"]]) +
+      ecl("ZvoS", "#8aa8e8", 0.16) +
+      `<clipPath id="ZvoK"><path d="${K}"/></clipPath>` +
+      deg("ZvoW", [[0, "#dfe8ff", 0.92], [0.6, "#a8c4f0", 0.75], [1, "#6a8ad0", 0.55]], 1, 0) +
+      deg("ZvoT", [[0, "#7aa0e8"], [1, "#2a4a9a"]], 1, 0) +
+      iris("ZvoI", "#d8e4ff", "#2a3a7a", "#060a1a") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue(
+        "M30 24C24 18 17 14 12 13C14.4 18.6 16 22.6 16.6 26C15.6 30 13 34.6 9 40C15 39.4 24 34 30 28Z",
+        0.6,
+        "url(#ZvoT)",
+        rayons(29.5, 26, [[12.5, 14], [15, 20], [16.4, 26], [14, 33], [10, 39]], "#0e2460", 0.4),
+      ) +
+      `<g class="zvRip" style="animation-duration:2.2s;transform-origin:100% 100%"><path d="M61 24.6C52 14 40 4 28 1.6C26 6 34 14 44 20.6C49 23.4 55 25 61 26Z" fill="url(#ZvoW)"/><path d="${ail.join("")}" stroke="#4a6ab8" stroke-width=".6" fill="none" opacity=".7"/></g>` +
+      `<path d="${K}" fill="url(#ZvoB)"/><g clip-path="url(#ZvoK)"><rect x="27" y="17" width="54" height="18" fill="url(#ZvoS)"/>` +
+      `<path d="M30 25.4Q54 23 79 25" stroke="#c8d8f4" stroke-width=".8" fill="none" opacity=".6"/></g>` +
+      `<path d="M44 32.6C40 37 34 40 29 40.6C33 36 38 33.6 44 32Z" fill="#a8c0ec" opacity=".9"/>` +
+      oeil(71.6, 24, 3.2, "ZvoI", "#060a1a") +
+      bouche("M78.8 26.2q-1.3 .8 -2.6 .1", "#0a1a40") +
+      reflet(52, 20.4, 10, 1.2, -2, 0.5) +
+      `</g>`;
+  }
+
   Object.assign(FSH, Object.fromEntries(Object.entries(D).map(([k, s]) => [k, () => s])));
 })();
