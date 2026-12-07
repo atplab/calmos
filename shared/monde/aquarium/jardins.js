@@ -246,7 +246,8 @@
       "touchstart",
       (e) => {
         const t = e.touches[0];
-        ok = !aqEd && !e.target.closest(".aqsh,.aqbar,.aqsw,.plb") && e.touches.length === 1;
+        /* dans un aquarium, glisser déplace la vue (vue.js) : on change d'aquarium par les onglets, plus en glissant */
+        ok = !aqEd && gd() && !e.target.closest(".aqsh,.aqbar,.aqsw,.plb") && e.touches.length === 1;
         x0 = t.clientX;
         y0 = t.clientY;
       },
