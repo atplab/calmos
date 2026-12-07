@@ -86,7 +86,7 @@ const AQ3 = (() => {
     def: { b: "#c6a675", d: "rgba(190,155,100,.55)", l: "rgba(245,228,190,.8)", h: "rgba(240,215,165,.4)", m: [0.62, 0.6, 0.6], k: 1 },
     neige: { b: "#dce9f2", d: "rgba(160,190,214,.5)", l: "rgba(255,255,255,.95)", h: "rgba(255,255,255,.45)", m: [0.74, 0.76, 0.8], k: 0.8 },
     noel: { b: "#dce9f2", d: "rgba(160,190,214,.5)", l: "rgba(255,255,255,.95)", h: "rgba(255,255,255,.45)", m: [0.74, 0.76, 0.8], k: 0.8, dots: ["#d94a4a", "#3f9e5a", "#e8c25a"] },
-    lagon: { b: "#f1e6cd", d: "rgba(214,190,150,.45)", l: "rgba(255,255,255,.95)", h: "rgba(255,250,230,.55)", m: [0.98, 0.97, 0.94], k: 1.6, dots: ["#f4a9a0", "#ffffff", "#f3cf8f"], shells: 1 },
+    lagon: { b: "#f1e6cd", d: "rgba(214,190,150,.45)", l: "rgba(255,255,255,.95)", h: "rgba(255,250,230,.55)", m: [0.9, 0.89, 0.85], k: 1.2, dots: ["#f4a9a0", "#ffffff", "#f3cf8f"], shells: 1 },
     etoile: { b: "#3b2f70", d: "rgba(18,12,48,.6)", l: "rgba(190,180,255,.6)", h: "rgba(120,100,220,.35)", m: [0.95, 0.92, 1], k: 0.7, stars: 1 },
   };
   /* texture de sable raccordable : tout ce qui touche un bord est redessiné du côté opposé (±largeur, ±hauteur) */
@@ -157,6 +157,115 @@ const AQ3 = (() => {
     t.offset.set(0.37, 0.21);
     return t;
   }
+  const rgb = (c) => [c.r * 255, c.g * 255, c.b * 255];
+  function canTex(c) {
+    const t = new T.CanvasTexture(c);
+    t.encoding = T.sRGBEncoding;
+    t.anisotropy = Math.min(4, RB.capabilities.getMaxAnisotropy());
+    return t;
+  }
+  function tuileTex(c) {
+    const t = canTex(c);
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.repeat.set(9.33, 4.5);
+    t.offset.set(0.37, 0.21);
+    return t;
+  }
+  /* décor de fond peint du thème (fonds-3d.js) : plans lointains, massifs des côtés, sol détaillé, rochers 3D, soleil */
+  function fondTheme(F) {
+    if (fondG) {
+      BG.remove(fondG);
+      fondG.traverse((o) => {
+        if (o.material) o.material.map && o.material.map.dispose(), o.material.dispose();
+        o.geometry && o.geometry.dispose();
+      });
+    }
+    fondG = null;
+    fondCotes = [];
+    farMe.forEach((m) => (m.visible = !F));
+    if (!F) return;
+    fondG = new T.Group();
+    BG.add(fondG);
+    const plan = (c, w, h, ordre, o = {}) => {
+      const m = new T.MeshBasicMaterial({ map: canTex(c), transparent: !0, depthWrite: !1, fog: !1, side: T.DoubleSide, ...o }),
+        me = new T.Mesh(new T.PlaneGeometry(w, h).translate(0, h / 2, 0), m);
+      me.renderOrder = ordre;
+      fondG.add(me);
+      return me;
+    };
+    /* le sol peint (F.sol, en unités de toile) est posé juste sous le sable : le bord bas de la toile reste caché */
+    const pied = (k) => -2.55 - (F.sol || 0) * k;
+    F.plans.forEach((P) => plan(P.c, P.w * (P.k || 1), P.h * (P.k || 1), P.ordre).position.set(0, pied(P.k || 1), P.z));
+    (F.cotes || []).forEach((c, i) => {
+      const me = plan(c, 4, 3.4, -2);
+      me.position.set(0, pied(1), F.cz - i * 0.35);
+      me.userData.cote = i ? 1 : -1;
+      me.userData.sol = F.sol || 0;
+      fondCotes.push(me);
+    });
+    if (F.macro) {
+      const g = new T.PlaneGeometry(28, 30, 56, 60), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) p.setZ(i, dune(p.getX(i), -p.getY(i) - 8));
+      const me = new T.Mesh(g, new T.MeshBasicMaterial({ map: canTex(F.macro), transparent: !0, depthWrite: !1, polygonOffset: !0, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+      me.rotation.x = -Math.PI / 2;
+      me.position.set(0, -2.44, -8);
+      me.renderOrder = -10; /* avant les plans peints (qui n'écrivent pas la profondeur) */
+      fondG.add(me);
+    }
+    (F.roches || []).forEach(([x, z, k, col], i) => {
+      const g = new T.SphereGeometry(1, 22, 14), p = g.attributes.position;
+      for (let j = 0; j < p.count; j++) {
+        const vx = p.getX(j), vy = p.getY(j), vz = p.getZ(j),
+          n = 1 + 0.16 * Math.sin(vx * 3.1 + i) * Math.cos(vz * 2.7 + i * 2) + 0.08 * Math.sin(vy * 5.3 + vx * 2 + i * 3);
+        p.setXYZ(j, vx * n, Math.max(-0.35, vy * n), vz * n);
+      }
+      g.computeVertexNormals();
+      /* couleurs par sommet : dessus clair, dessous dans l'ombre, taches d'algues et de corail encroûtant */
+      const base = new T.Color(col).convertSRGBToLinear(), nn = g.attributes.normal, cols = new Float32Array(p.count * 3),
+        haut = base.clone().lerp(new T.Color(1, 0.98, 0.92), 0.35), bas = base.clone().multiplyScalar(0.55),
+        algue = new T.Color("#7fae86").convertSRGBToLinear(), rose = new T.Color("#e2a2b4").convertSRGBToLinear();
+      for (let j = 0; j < p.count; j++) {
+        const ny = nn.getY(j), c = ny > 0 ? base.clone().lerp(haut, ny) : base.clone().lerp(bas, -ny),
+          t = Math.sin(p.getX(j) * 4.1 + i) * Math.sin(p.getZ(j) * 3.7 + i * 2) * Math.sin(p.getY(j) * 2.3);
+        if (ny > 0.35 && t > 0.25) c.lerp(algue, 0.55);
+        else if (t < -0.42) c.lerp(rose, 0.5);
+        cols.set([c.r, c.g, c.b], j * 3);
+      }
+      g.setAttribute("color", new T.BufferAttribute(cols, 3));
+      const me = new T.Mesh(g, new T.MeshToonMaterial({ gradientMap: GMt, vertexColors: !0 }));
+      me.scale.set(k * 1.25, k * 0.72, k * 0.95);
+      me.rotation.y = i * 1.3;
+      me.position.set(x, -2.45 + dune(x, z) + k * 0.12, z);
+      fondG.add(me);
+    });
+    if (F.soleil) {
+      const st = tex(256, 256, (g, w, h) => {
+        const q = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+        q.addColorStop(0, "rgba(255,252,225,.9)");
+        q.addColorStop(0.25, "rgba(255,248,215,.45)");
+        q.addColorStop(1, "rgba(255,248,215,0)");
+        g.fillStyle = q;
+        g.fillRect(0, 0, w, h);
+      });
+      const me = new T.Mesh(new T.PlaneGeometry(26, 14), new T.MeshBasicMaterial({ map: st, transparent: !0, depthWrite: !1, fog: !1, blending: T.AdditiveBlending, opacity: 0.55 }));
+      me.position.set(2.2, 10.5, -21.5);
+      me.renderOrder = -5;
+      fondG.add(me);
+    }
+    placeCotes();
+  }
+  /* massifs des côtés calés sur les bords de l'écran (leur masse peinte est du côté extérieur) */
+  function placeCotes() {
+    if (!fondCotes.length || !W) return;
+    fondCotes.forEach((me) => {
+      const s = me.userData.cote, z = me.position.z, d = new V3(s, -0.6, 0.5).unproject(C).sub(C.position).normalize(),
+        t = (z - C.position.z) / d.z, xb = C.position.x + d.x * t,
+        k = Math.max(0.42, Math.min(1.25, Math.abs(xb) * 0.11)); /* étroit en portrait, plein en paysage */
+      me.scale.set(s > 0 ? -k : k, k, k);
+      me.position.y = -2.55 - (me.userData.sol || 0) * k;
+      me.position.x = xb + s * 0.3 * k - s * 2 * k;
+    });
+  }
   function farTex(col, hi) {
     return tex(1024, 256, (g, w, h) => {
       g.fillStyle = col;
@@ -222,7 +331,10 @@ const AQ3 = (() => {
       m.needsUpdate = true;
     });
     sandM.map && sandM.map.dispose();
-    sandM.map = sandTex(S);
+    const F = window.AQFOND && AQFOND[id] ? AQFOND[id]({ eau: rgb(fog), haut: rgb(top), bas: rgb(c2) }) : null;
+    sandM.map = F && F.tuile ? tuileTex(F.tuile) : sandTex(S);
+    fondTheme(F);
+    [SB.fog, SF.fog].forEach((f) => ((f.near = F && F.brouillard ? F.brouillard[0] : 8), (f.far = F && F.brouillard ? F.brouillard[1] : 26)));
     sandM.color.setRGB(S.m[0], S.m[1], S.m[2]);
     sandM.needsUpdate = true;
     causM.forEach((m, i) => (m.opacity = [0.12, 0.08][i] * S.k));
@@ -231,7 +343,7 @@ const AQ3 = (() => {
   }
 
   /* ---------- scène ---------- */
-  let rayK = 1, cA, cB, surfT, rays = [], NB = 90, bp, bv, bG, NM = 140, mp, mph, mG, moteM, surf, lightsF = [];
+  let GMt, SG, farMe = [], fondG = null, fondCotes = [], rayK = 1, cA, cB, surfT, rays = [], NB = 90, bp, bv, bG, NM = 140, mp, mph, mG, moteM, surf, lightsF = [];
   function init() {
     T = THREE;
     V3 = T.Vector3;
@@ -277,6 +389,7 @@ const AQ3 = (() => {
     })();
     BG = new T.Group();
     SB.add(BG);
+    GMt = GM;
     cA = caustTex(26, 256, 0.04);
     cB = caustTex(14, 256, 0.05);
     [cA, cB].forEach((t) => (t.wrapS = t.wrapT = T.RepeatWrapping));
@@ -289,6 +402,7 @@ const AQ3 = (() => {
       }
       sandG.computeVertexNormals();
     }
+    SG = sandG;
     sandM = new T.MeshToonMaterial({ gradientMap: GM, color: new T.Color(0.62, 0.6, 0.6) });
     const sand = new T.Mesh(sandG, sandM);
     sand.rotation.x = -Math.PI / 2;
@@ -319,6 +433,7 @@ const AQ3 = (() => {
       const m = new T.MeshBasicMaterial({ transparent: !0, alphaTest: 0.3 });
       farM.push(m);
       const me = new T.Mesh(new T.PlaneGeometry(l[0], l[1]).translate(0, l[1] / 2, 0), m);
+      farMe.push(me);
       me.position.set(0, -2.6, l[2]);
       BG.add(me);
     });
@@ -1085,6 +1200,7 @@ const AQ3 = (() => {
     B.sy = sy;
     B.x = Math.max(0.5, at(1, 0, 0).x - 0.6);
     B.y0 = sy + 0.55;
+    placeCotes();
     B.y1 = Math.max(B.y0 + 1, at(0, 1 - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35);
     surf.position.y = Math.max(sy + 6, at(0, 1, -6).y + 0.4);
     if (!A.bq) {
