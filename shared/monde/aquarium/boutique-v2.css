@@ -939,3 +939,70 @@ body.calm .bqtb button.on i {
   --h1: #2f8a6a;
   --h2: #22645a;
 }
+
+/* v1699 (demandé) : bulles des onglets avec le contour des boutons ronds de l'aquarium (.aqri),
+   pastilles « Ici » et prix plus lisibles */
+.bqtb button i {
+  border: 3px solid #fff;
+  box-shadow: 0 6px 16px rgba(0, 20, 60, 0.4);
+  opacity: 0.92;
+}
+.bqtb button.on i {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35), 0 8px 18px rgba(0, 20, 60, 0.45);
+}
+.bqft button b {
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 20, 60, 0.35);
+}
+.bqb {
+  top: 6px;
+  left: 6px;
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 3px 9px;
+  background: rgba(8, 18, 50, 0.82);
+  box-shadow: 0 2px 5px rgba(0, 10, 40, 0.35);
+  letter-spacing: 0.2px;
+}
+.bqb.here {
+  background: #17944f;
+  color: #fff;
+  border: 1.5px solid #fff;
+  text-shadow: 0 1px 1px rgba(0, 40, 20, 0.4);
+}
+.bqp {
+  padding: 5px 15px;
+  font-size: 16.5px;
+  color: #0a1240;
+  border: 2px solid #fff;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgba(10, 22, 60, 0.45), 0 3px 8px rgba(10, 20, 60, 0.4);
+  -webkit-font-smoothing: antialiased;
+}
+.bqp .bqbu {
+  width: 1em;
+  height: 1em;
+}
+.bqp.low {
+  color: #4a5486;
+}
+.bqp.own,
+.bqp.lkp,
+.bqp.off,
+.bqp.iv-here {
+  border-color: transparent;
+  background: rgba(8, 18, 50, 0.78);
+  box-shadow: 0 2px 5px rgba(0, 10, 40, 0.3);
+  color: #fff;
+  font-size: 13px;
+}
+.bqp.pk,
+.bqp.iv-stored,
+.bqp.iv-away {
+  font-size: 13.5px;
+}
+.bqp.low {
+  color: #0a1240;
+  background: #dfe4f2;
+  border-color: #dfe4f2;
+}
