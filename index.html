@@ -99818,7 +99818,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1701 · gs953${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1702 · gs954${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99827,7 +99827,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1701 · gs953 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1702 · gs954 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -214309,6 +214309,247 @@ body.calm .bqtb button.on i {
       `</g></g>`;
   }
 
+  /* petite étoile à 4 branches (scintillement) */
+  const scint = (x, y, r, c, o = 0.9) =>
+    `<path d="M${x} ${f1(y - r)}Q${f1(x + r * 0.18)} ${f1(y - r * 0.18)} ${f1(x + r)} ${y}Q${f1(x + r * 0.18)} ${f1(y + r * 0.18)} ${x} ${f1(y + r)}Q${f1(x - r * 0.18)} ${f1(y + r * 0.18)} ${f1(x - r)} ${y}Q${f1(x - r * 0.18)} ${f1(y - r * 0.18)} ${x} ${f1(y - r)}Z" fill="${c}" opacity="${o}"/>`;
+  /* étoile à 5 branches */
+  const etoile5 = (x, y, R, r, a0 = -Math.PI / 2) => {
+    let d = "";
+    for (let k = 0; k < 10; k++) {
+      const a = a0 + (k * Math.PI) / 5, q = k % 2 ? r : R;
+      d += (k ? "L" : "M") + f1(x + Math.cos(a) * q) + " " + f1(y + Math.sin(a) * q);
+    }
+    return d + "Z";
+  };
+
+  /* ---------- Betta royal : petit corps bleu nuit semé de points bleu clair, immense voile en demi-lune
+     (dorsale + queue + anale) bleu roi à rayons et bord festonné, longues pelviennes bleu clair ---------- */
+  {
+    const cx = 37, cy = 25.6;
+    let bord = "";
+    const N = 64;
+    for (let k = 0; k <= N; k++) {
+      const a = (0.62 - (k / N) * 1.24) * Math.PI + Math.PI, fest = 1 + 0.035 * Math.cos(k * 1.05);
+      const x = cx + Math.cos(a) * 32 * fest, y = cy + Math.sin(a) * 25.4 * fest;
+      bord += (k ? "L" : "") + f1(x) + " " + f1(y);
+    }
+    const voile = `M58 20C52 10 46 4.8 40 3.4L${bord}C44 48.4 52 42 60 32.6Z`;
+    const rays = [];
+    for (let k = 0; k < 26; k++) {
+      const a = (-0.6 + (k / 25) * 1.2) * Math.PI + Math.PI;
+      rays.push([f1(cx + Math.cos(a) * 30), f1(cy + Math.sin(a) * 24)]);
+    }
+    const K = "M75.4 25.4C74.6 20.4 68.6 17.4 58.6 17.8C48 18.2 40 21.4 34.4 25.4C40 29.4 48 32.8 58.6 33.2C68.6 33.6 74.6 30.4 75.4 25.4Z";
+    const pts = [];
+    for (let r = 0; r < 6; r++) for (let i = 0; i < 13; i++) pts.push([f1(37 + i * 2.6 + (r % 2) * 1.3), f1(19.6 + r * 2.4), 0.42]);
+    D.zv_royal =
+      "<defs>" +
+      rad("ZoRoV", [[0, "#1e3cc8"], [0.55, "#2c56e4"], [0.9, "#3a6af0"], [1, "#5a8cff"]], 0.62, 0.5, 0.62) +
+      deg("ZoRoB", [[0, "#121c5a"], [0.5, "#1c2e8a"], [1, "#2e4cb8"]]) +
+      `<clipPath id="ZoRoK"><path d="${K}"/></clipPath>` +
+      deg("ZoRoP", [[0, "#5aa8ff"], [1, "#a8dcff"]]) +
+      iris("ZoRoI", "#3a3a4a", "#121218", "#07070c") +
+      "</defs>" +
+      `<g class="zvW tFlare">` +
+      ondule(voile, "url(#ZoRoV)", 2.6, 0, "75% 50%", rayons(cx, cy, rays, "#8ab8ff", 0.5, 0.4) + `<path d="M${bord}" stroke="#7aa4ff" stroke-width=".8" fill="none" opacity=".6"/><path d="M38 4Q35 26 38 48" stroke="#1a34b0" stroke-width="1.4" fill="none" opacity=".45"/>`) +
+      /* longues pelviennes */
+      ondule("M57.6 32C58.6 38 59 44 60.6 48.6C61.4 49 62 48.6 61.8 47.6C61 42.6 60.6 37.4 60 32Z", "url(#ZoRoP)", 1.6, 0.3, "50% 0") +
+      `<path d="${K}" fill="url(#ZoRoB)"/><g clip-path="url(#ZoRoK)">` +
+      points(pts, "#7ad4ff", 0.85) +
+      `<path d="M62 17Q71 18 76 25.4L76 17Z" fill="#0e1648" opacity=".6"/>` +
+      `<path d="M34 30.4Q55 36 76 28V35H34Z" fill="#4a6ad8" opacity=".35"/></g>` +
+      `<path class="zvGill" d="M65.6 19.4Q62.8 25.6 65.4 31.4" stroke="#d8303e" stroke-width="1.1" fill="none" stroke-linecap="round"/>` +
+      oeil(69.6, 23.6, 3, "ZoRoI", "#0a0a12") +
+      `<ellipse cx="75.6" cy="25.8" rx=".8" ry=".6" fill="#ff7a9a"/>` +
+      reflet(52, 20, 8, 1.2, -4, 0.35) +
+      `</g>`;
+  }
+
+  /* ---------- Poisson cristal : corps translucide irisé (rose, blanc, cyan) qui luit, hérissé d'éclats de cristal
+     roses et cyan sur le dos, le ventre et la queue, œil cerclé de lavande, petite pointe rose sur la tête ---------- */
+  {
+    const K = "M77 26C75.4 19.6 68 15.4 56 15C44 14.6 34 18.6 27.4 24.4L27.4 28C34 33.6 44 37.6 56 37.4C68 37.2 75.4 32.4 77 26Z";
+    const eclat = (x, y, a, h, w, c) => {
+      const ca = Math.cos(a), sa = Math.sin(a), nx = -sa, ny = ca;
+      return `<path d="M${f1(x + nx * w)} ${f1(y + ny * w)}L${f1(x + ca * h)} ${f1(y + sa * h)}L${f1(x - nx * w)} ${f1(y - ny * w)}Z" fill="${c}"/><path d="M${f1(x + nx * w * 0.2)} ${f1(y + ny * w * 0.2)}L${f1(x + ca * h)} ${f1(y + sa * h)}" stroke="#fff" stroke-width=".45" opacity=".8"/>`;
+    };
+    const R = "#ff9ee2", C = "#8eeaff", L = "#c8b8ff";
+    const dos = [[36, 19.6, -1.95, 11, 2.2, C], [40.6, 17.6, -1.85, 15, 2.4, R], [45.6, 16.2, -1.75, 13, 2.3, C], [50.6, 15.6, -1.68, 16, 2.4, R], [55.6, 15.4, -1.62, 12, 2.2, L], [60.6, 15.8, -1.55, 13, 2.2, R], [65, 16.8, -1.45, 8, 1.8, C]];
+    const ventre = [[38, 33.4, 1.95, 8, 1.8, R], [44, 35.6, 1.85, 10, 2, C], [50, 36.8, 1.78, 9, 2, R], [56, 37.2, 1.7, 7, 1.8, L], [62, 36, 1.6, 5.4, 1.5, C]];
+    const queue_ = [[28, 26, -2.55, 21, 2.2, R], [28, 26, -2.8, 19, 2, C], [28, 26, -3.0, 20, 2.1, L], [28, 26, 3.14, 18, 2, R], [28, 26, 2.95, 20, 2.1, C], [28, 26, 2.75, 19, 2, R], [28, 26, 2.5, 21, 2.2, L]];
+    const face = (pts, c, o) => `<path d="M${pts.map(([x, y]) => x + " " + y).join("L")}Z" fill="${c}" opacity="${o}"/>`;
+    D.zv_cristalf = "";
+    D.crys =
+      "<defs>" +
+      rad("ZoCrH", [[0, "#ffffff", 0.9], [0.5, "#e8f8ff", 0.5], [1, "#c8f0ff", 0]]) +
+      deg("ZoCrB", [[0, "#ffc6ec"], [0.3, "#fff4fb"], [0.55, "#d8fbff"], [0.8, "#b8f0ff"], [1, "#e8d4ff"]], 1, 0) +
+      `<clipPath id="ZoCrK"><path d="${K}"/></clipPath>` +
+      iris("ZoCrI", "#4a3a7a", "#16122a", "#07070c") +
+      "</defs>" +
+      `<g class="zvW tFlare">` +
+      `<ellipse cx="54" cy="26" rx="30" ry="17" fill="url(#ZoCrH)"/>` +
+      queue("M28 24C24 24 22 25 22 26C22 27 24 28 28 28Z", 1, "#ffd8f2", queue_.map((e) => eclat(...e)).join("")) +
+      ondule("M0 0Z", "none", 1.8, 0, "50% 100%", dos.map((e) => eclat(...e)).join("")) +
+      ondule("M0 0Z", "none", 1.8, 0.5, "50% 0", ventre.map((e) => eclat(...e)).join("")) +
+      `<path d="${K}" fill="url(#ZoCrB)"/><g clip-path="url(#ZoCrK)">` +
+      face([[34, 16], [44, 15], [40, 26]], "#fff", 0.5) +
+      face([[44, 15], [56, 14.4], [50, 25]], "#ffb8e8", 0.45) +
+      face([[56, 14.4], [68, 16.4], [60, 25]], "#a8f0ff", 0.45) +
+      face([[30, 26], [40, 26], [36, 36]], "#a8ecff", 0.5) +
+      face([[40, 26], [50, 25], [48, 38]], "#ffffff", 0.55) +
+      face([[50, 25], [60, 25], [58, 38]], "#ffc8ee", 0.5) +
+      face([[60, 25], [70, 22], [68, 36]], "#e0d0ff", 0.45) +
+      `<path d="M30 26L40 26L50 25L60 25L70 22" stroke="#fff" stroke-width=".7" fill="none" opacity=".8"/>` +
+      `<path d="M27 31Q52 42 78 30V40H27Z" fill="#ffe0f6" opacity=".45"/></g>` +
+      `<path d="${K}" stroke="#ffffff" stroke-width=".7" fill="none" opacity=".75"/>` +
+      eclat(64.4, 16.4, -1.4, 5.4, 1.4, "#ff7ad2") +
+      pec("M58 28.6C55 29.6 53 31.8 52.6 34C55 33.4 57.2 31.6 58.6 29.6Z", "#c8f4ff", 0.5) +
+      `<circle cx="69" cy="23.8" r="4.4" fill="#9a8af0"/>` +
+      oeil(69, 23.8, 3.5, "ZoCrI", "#2a2050") +
+      `<path d="M76.4 27.2q-1.2 .9 -2.4 .2" stroke="#c84aa0" stroke-width=".7" fill="none" stroke-linecap="round"/>` +
+      scint(18, 6, 2.6, "#fff") + scint(76, 8, 2, "#fff", 0.8) + scint(70, 44, 2.2, "#fff", 0.8) +
+      reflet(50, 18, 10, 1.6, -4, 0.7) +
+      `</g>`;
+  }
+
+  /* ---------- Poisson-lanterne : corps rond brun violacé semé de points pâles, grande bouche aux petites dents,
+     œil cerclé de vert menthe, leurre au bout d'une tige recourbée qui luit, nageoires grises translucides ---------- */
+  {
+    const K = "M70.6 27C70.6 15 61 6.6 47.4 7C36 7.4 27.4 17 21.4 26.2L21.4 28.6C27.4 37.6 36 45.4 47.6 45.8C61 46.2 70.6 39 70.6 27Z";
+    const pts = [];
+    for (let r = 0; r < 7; r++)
+      for (let i = 0; i < 9; i++) {
+        const x = 28 + i * 4.6 + (r % 2) * 2.3, y = 12 + r * 4.6 + Math.sin(i * 0.7) * 0.6;
+        Math.hypot((x - 47) / 23, (y - 26.6) / 18.6) < 0.92 && pts.push([f1(x), f1(y), 0.42]);
+      }
+    const dents = [60, 62, 64, 66, 68].map((x, i) => `<path d="M${x} ${f1(33.2 - i * 0.35)}l.9 1.5l.9 -1.6Z"/>`).join("");
+    D.zv_lanterne =
+      "<defs>" +
+      deg("ZoLaB", [[0, "#3e3248"], [0.3, "#54443e"], [0.7, "#7a5e50"], [1, "#94766a"]]) +
+      `<clipPath id="ZoLaK"><path d="${K}"/></clipPath>` +
+      deg("ZoLaF", [[0, "#a8acb4", 0.85], [1, "#7a8088", 0.85]], 1, 0) +
+      rad("ZoLaL", [[0, "#d8fff2", 0.95], [0.35, "#9af0d6", 0.55], [1, "#9af0d6", 0]]) +
+      iris("ZoLaI", "#3a3a3a", "#121212", "#07070c") +
+      "</defs>" +
+      `<g transform="${cadre(0.92)}"><g class="zvW tPuff">` +
+      queue("M22 25C17 20 11 17 6.6 17.6C9 22 9.6 25 9.6 27.4C9.6 29.8 9 32.8 6.6 37.2C11 37.8 17 34.8 22 30Z", 0.9, "url(#ZoLaF)", rayons(21.6, 27.4, [[8, 18.6], [9.4, 23], [9.6, 27.4], [9.4, 31.8], [8, 36.2]], "#5a5e66", 0.45)) +
+      ondule("M30 12.6C27.6 7.6 28.4 3 31.2 1.6C33 4.6 35 8 36.4 10.4Z", "url(#ZoLaF)", 2, 0, "70% 100%") +
+      ondule("M32 42C29.6 46.6 30.4 50.2 33.4 51C34.6 48.4 36.4 45.6 37.6 43.6Z", "url(#ZoLaF)", 2, 0.4, "70% 0") +
+      /* tige du leurre et lumière */
+      `<path d="M51.4 7.4C51.4 0 56 -5 61 -5C65.4 -5 67.8 -2 68 1.4" stroke="#4a3a34" stroke-width="1.2" fill="none" stroke-linecap="round"/>` +
+      `<circle cx="68.2" cy="3.4" r="11" fill="url(#ZoLaL)"/><circle cx="68.2" cy="3.4" r="2.8" fill="#9af0d8"/><circle cx="67.4" cy="2.6" r=".8" fill="#fff" opacity=".9"/>` +
+      `<path d="${K}" fill="url(#ZoLaB)"/><g clip-path="url(#ZoLaK)">` +
+      `<path d="M26 18C36 9 54 6 70 16L70 8H26Z" fill="#6a5a9a" opacity=".35"/>` +
+      points(pts, "#e0d0c0", 0.55) +
+      `<path d="M21 34Q46 50 72 34V48H21Z" fill="#a8887a" opacity=".35"/></g>` +
+      pec("M47.6 30C44.6 30.8 42.6 33 42.4 35.4C45 35 47.2 33.2 48.4 31Z", "#8a8e96", 0.6) +
+      /* grande bouche et petites dents */
+      `<path d="M57.6 33.4Q64 34.6 70.4 31.4Q64 36.6 57.6 33.4Z" fill="#2a1a1a"/>` +
+      `<g fill="#fff">${dents}</g>` +
+      `<ellipse cx="60.2" cy="30" rx="2.4" ry="1.3" fill="#c87a7a" opacity=".55"/>` +
+      `<circle cx="61.6" cy="20.6" r="4.6" fill="#8ae8cc"/>` +
+      oeil(61.6, 20.6, 3.7, "ZoLaI", "#141414") +
+      reflet(42, 12.6, 10, 2, -12, 0.25) +
+      `</g></g>`;
+  }
+
+  /* ---------- Lumignon étoilé : petit poisson rond tout blanc qui luit, paillettes dorées, nageoires lavande,
+     leurre lavande au bout duquel brille une étoile jaune, grand œil noir, petite bouche rose ---------- */
+  {
+    const pail = semis(22, 41, 70, 13, 43, 0.5, 0.9, 61).filter(([x, y]) => Math.hypot(x - 55, y - 28) < 16.4 && Math.hypot(x - 64.6, y - 25.6) > 5.4);
+    D.lumignon =
+      "<defs>" +
+      rad("ZoLmH", [[0, "#ffffff", 0.95], [0.55, "#f4f8ff", 0.55], [1, "#e8f0ff", 0]]) +
+      rad("ZoLmB", [[0, "#ffffff"], [0.75, "#fbfaff"], [1, "#ece8fb"]], 0.42, 0.38, 0.62) +
+      deg("ZoLmT", [[0, "#efe8ff"], [1, "#c8b8f4"]], 1, 0) +
+      rad("ZoLmS", [[0, "#fff8c8", 0.9], [1, "#fff8c8", 0]]) +
+      iris("ZoLmI", "#3a3a4a", "#121218", "#07070c") +
+      "</defs>" +
+      `<g transform="${cadre(0.9)}"><g class="zvW tFlare">` +
+      `<circle cx="54" cy="28" r="26" fill="url(#ZoLmH)"/>` +
+      queue("M39 23C33 15 24 11 17 12C20.4 18 21.4 24 21.4 28C21.4 32 20.4 38 17 44C24 45 33 41 39 33Z", 1, "url(#ZoLmT)", rayons(38.6, 28, [[18.4, 13], [20.4, 18.6], [21.4, 24], [21.6, 28], [21.4, 32], [20.4, 37.4], [18.4, 43]], "#a898e0", 0.5)) +
+      ondule("M50 11C51.4 7.6 54.4 6.4 57 7C57 8.6 57.2 10 57.4 11.4Z", "#d8ccf8", 1.6, 0, "30% 100%") +
+      ondule("M49 44.6C50.4 48 53.4 49.4 56 48.8C56 47.2 56.2 45.8 56.4 44.6Z", "#d8ccf8", 1.6, 0.4, "30% 0") +
+      `<path d="M57 10.4C57 3 60 -1.6 64.6 -2.6" stroke="#d0c4f6" stroke-width="1.1" fill="none" stroke-linecap="round"/>` +
+      `<circle cx="66" cy="-3" r="6" fill="url(#ZoLmS)"/>` +
+      `<path d="${etoile5(66, -3, 3.4, 1.5)}" fill="#ffd84a" stroke="#f0b828" stroke-width=".4" stroke-linejoin="round"/>` +
+      `<circle cx="55" cy="28" r="17.6" fill="url(#ZoLmB)"/>` +
+      `<g fill="#ffe27a">${pail.map(([x, y, r]) => scint(x, y, r, "#ffe27a", 0.85)).join("")}</g>` +
+      `<path d="M52.6 23.6Q49.6 28.6 52.4 34" stroke="#d8d0f4" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".8"/>` +
+      pec("M58.4 30.4C56.4 32.4 55.6 34.8 56.2 36.8C58.2 35.6 59.4 33.4 59.4 31Z", "#d0c4f6", 0.6) +
+      `<ellipse cx="67.6" cy="32.4" rx="2.2" ry="1.2" fill="#ffb4c8" opacity=".55"/>` +
+      oeil(65, 25.6, 4.1, "ZoLmI", "#0c0c12") +
+      `<ellipse cx="72.4" cy="29.6" rx="1" ry=".8" fill="#ff8aa8"/>` +
+      scint(30, 8, 2, "#fff", 0.9) + scint(76, 44, 1.8, "#fff", 0.8) +
+      `</g></g>`;
+  }
+
+  /* ---------- Platy corail : rouge corail sur le dos, crème au ventre, tirets blancs, queue en éventail rose pâle,
+     petites nageoires pâles, grand œil noir ---------- */
+  {
+    const K = "M75 27C74 19 65 13.4 53 13.4C42 13.4 34 19 29 25L29 30C34 35.4 42 40.6 53 40.6C65 40.6 74 35 75 27Z";
+    const tirets = semis(34, 34, 70, 16, 31, 0.6, 1.1, 13).filter(([x, y]) => y < 33 - (x - 34) * 0.1 && Math.hypot(x - 66, y - 23) > 5.6);
+    D.zv_platy =
+      "<defs>" +
+      deg("ZoPlB", [[0, "#ec4630"], [0.32, "#ff6e4e"], [0.62, "#ffb898"], [0.85, "#fff0e2"], [1, "#fff8f0"]]) +
+      `<clipPath id="ZoPlK"><path d="${K}"/></clipPath>` +
+      deg("ZoPlT", [[0, "#ffe6e0"], [1, "#ffc4b8"]], 1, 0) +
+      iris("ZoPlI", "#3a3a40", "#121216", "#07070c") +
+      "</defs>" +
+      `<g class="zvW tRoll">` +
+      queue("M30 24.6C25 18 17 14 11 15C8.4 20 7.6 24 7.6 27.6C7.6 31.2 8.4 35 11 40C17 41 25 37 30 30.4Z", 0.8, "url(#ZoPlT)", rayons(29.6, 27.5, [[11.4, 16], [9, 20.6], [8, 25], [8, 30], [9, 34.4], [11.4, 39]], "#f08a80", 0.5)) +
+      ondule("M47 14C48.6 9.4 52 6.6 54.6 6.4C55.4 8.6 56 11.4 56.4 13.6Z", "#ffc8bc", 1.8, 0, "30% 100%", `<path d="M50 13L52.6 8.4M53 13.4L54.4 8" stroke="#f08a80" stroke-width=".4" opacity=".5"/>`) +
+      ondule("M44 39.4C45 43 47.4 44.6 49.8 44.4C50 42.8 50.2 41.4 50.4 40.2Z", "#ffd4c8", 1.8, 0.3, "30% 0") +
+      `<path d="${K}" fill="url(#ZoPlB)"/><g clip-path="url(#ZoPlK)">` +
+      `<g fill="#fff" opacity=".85">${tirets.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${f1(r * 0.6)}" ry=".32"/>`).join("")}</g>` +
+      `<path d="M29 33Q52 44 76 32V42H29Z" fill="#fff6ee" opacity=".5"/></g>` +
+      `<path class="zvGill" d="M62 19Q58.4 26.6 61.6 34" stroke="#e86a50" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".55"/>` +
+      pec("M60.4 30C57.6 31.2 55.6 33.6 55.4 35.8C58 35.2 60 33.2 61.2 31.2Z", "#ffd8cc", 0.5) +
+      `<ellipse cx="66.6" cy="30.6" rx="2" ry="1.1" fill="#ff9a9a" opacity=".5"/>` +
+      oeil(66.4, 23.2, 4, "ZoPlI", "#0c0c12") +
+      `<ellipse cx="75" cy="27.8" rx=".9" ry=".7" fill="#ff8a96"/>` +
+      reflet(48, 17.4, 9, 2, -6, 0.5) +
+      `</g>`;
+  }
+
+  /* ---------- Gourami perlé : gris brun semé de perles blanches, ligne noire ondulée, gorge et ventre orange,
+     grandes nageoires grises translucides perlées, œil cerclé d'orange, longs filaments jaune orangé ---------- */
+  {
+    const K = "M74.4 21.6C72.6 14.6 64.6 10.4 52.6 10.8C42 11.2 34 15.6 30 21L30 29.6C34 34.6 42 38 52.6 38.2C64.6 38.4 72.6 33 74.4 26Z";
+    const perles = [];
+    for (let r = 0; r < 10; r++)
+      for (let i = 0; i < 17; i++) perles.push([f1(31.4 + i * 2.6 + (r % 2) * 1.3), f1(12.4 + r * 2.6), 0.42]);
+    let ligne = "M32 23.4";
+    for (let x = 32, k = 0; x < 70; x += 2.4, k++) ligne += `Q${f1(x + 1.2)} ${f1(23.4 - (x - 32) * 0.08 + (k % 2 ? 1 : -1))} ${f1(x + 2.4)} ${f1(23.4 - (x + 2.4 - 32) * 0.08)}`;
+    D.zv_gourami =
+      "<defs>" +
+      deg("ZoGoB", [[0, "#6e645c"], [0.35, "#8e847c"], [0.7, "#bdb6b0"], [1, "#e4e0dc"]]) +
+      `<clipPath id="ZoGoK"><path d="${K}"/></clipPath>` +
+      rad("ZoGoO", [[0, "#ffa860", 0.95], [0.6, "#ffb878", 0.6], [1, "#ffc890", 0]], 0.5, 0.5, 0.5) +
+      deg("ZoGoF", [[0, "#d4d4d2", 0.9], [1, "#a8a6a4", 0.85]]) +
+      iris("ZoGoI", "#3a3030", "#121010", "#07070c") +
+      "</defs>" +
+      `<g class="zvW tRoll">` +
+      queue("M31 21.6C25 15.6 17 13 11 14C8 19 7.4 23 7.4 26C7.4 29 8 33 11 38C17 39 25 36 31 30Z", 0.9, "url(#ZoGoF)", points(semis(14, 10, 28, 16, 36, 0.35, 0.6, 5), "#fff", 0.8) + rayons(30.6, 26, [[11, 15], [8.6, 20], [7.8, 26], [8.6, 32], [11, 37]], "#8a8884", 0.35)) +
+      ondule("M40 13C40 6 45 2.6 51 2.8C55 3 57.4 6 57.4 11L52 11Z", "url(#ZoGoF)", 2.2, 0, "50% 100%", points(semis(8, 42, 56, 4, 11, 0.3, 0.5, 9), "#fff", 0.75)) +
+      ondule("M31 30C36 36 44 41 52 43.4C56 44.4 60 43.4 62 37.4L52 37.6Z", "url(#ZoGoF)", 2.2, 0.4, "50% 0", `<path d="M33 32Q44 42 60 41" stroke="#8a8884" stroke-width=".4" fill="none" opacity=".5"/>` + points(semis(9, 36, 58, 37, 42, 0.3, 0.5, 11), "#fff", 0.75)) +
+      `<path d="${K}" fill="url(#ZoGoB)"/><g clip-path="url(#ZoGoK)">` +
+      `<ellipse cx="62" cy="34" rx="15" ry="9" fill="url(#ZoGoO)"/>` +
+      points(perles, "#fff", 0.8) +
+      `<path d="${ligne}" stroke="#3a322e" stroke-width="1" fill="none" stroke-linecap="round" opacity=".85"/>` +
+      `<path d="M30 33Q52 41 76 31V40H30Z" fill="#f4f0ec" opacity=".3"/></g>` +
+      `<path class="zvGill" d="M63 15Q59.6 23 62.6 32" stroke="#5a504a" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".5"/>` +
+      /* longs filaments (pelviennes) */
+      ondule("M0 0Z", "none", 2, 0.2, "0 0", `<g stroke="#ffc060" stroke-width=".8" fill="none" stroke-linecap="round"><path d="M55.4 35.4C57 41 60 46 66.4 50.4"/><path d="M56.4 35.2C58.6 40.6 62 45 68.6 48.6"/></g>`) +
+      pec("M59 26.4C56 27.4 54 29.8 53.8 32C56.4 31.4 58.4 29.4 59.6 27.4Z", "#cfcac4", 0.5) +
+      `<circle cx="68.2" cy="18.8" r="4.4" fill="#e0782e"/>` +
+      oeil(68.2, 18.8, 3.4, "ZoGoI", "#141010") +
+      `<ellipse cx="74.6" cy="23.6" rx=".9" ry=".7" fill="#ff9aa0"/>` +
+      reflet(48, 14.4, 9, 1.6, -6, 0.35) +
+      `</g>`;
+  }
+
+  delete D.zv_cristalf;
   Object.assign(FSH, Object.fromEntries(Object.entries(D).map(([k, s]) => [k, () => s])));
 })();
 </script></body>
