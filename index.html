@@ -99807,7 +99807,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1667 · gs919${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1668 · gs920${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99816,7 +99816,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1667 · gs919 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1668 · gs920 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -200612,6 +200612,166 @@ body.calm .tank .dc .dpr-gli {
     transform: rotate(0.8deg);
   }
 }
+
+/* ---------- lot 6 : Pêche ---------- */
+.dc .dpt-psn {
+  opacity: 0;
+}
+.tank .dc .dpr-flt {
+  animation: dpFlt 2.8s ease-in-out infinite alternate;
+}
+@keyframes dpFlt {
+  from {
+    transform: translateY(-0.8px) rotate(-4deg);
+  }
+  to {
+    transform: translateY(0.8px) rotate(4deg);
+  }
+}
+.tank .dc .dpr-luc {
+  animation: dpLuc 9s ease-in-out infinite;
+}
+@keyframes dpLuc {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: translate(0, 0);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(18px, -6px);
+  }
+  50% {
+    opacity: 0.6;
+    transform: translate(40px, 4px);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(18px, 10px);
+  }
+}
+.dc.dtap .dpt-bch {
+  animation: dpBch 1.8s ease-in-out both;
+}
+@keyframes dpBch {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  15%,
+  35% {
+    transform: translateY(6px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+  70% {
+    transform: translateY(1px);
+  }
+}
+.dc.dtap .dpt-cn2 {
+  animation: dpCn2 1.8s ease-in-out both;
+}
+@keyframes dpCn2 {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15%,
+  35% {
+    transform: rotate(5deg);
+  }
+  52% {
+    transform: rotate(-2deg);
+  }
+  70% {
+    transform: rotate(1deg);
+  }
+}
+.dc.dtap .dpt-psn {
+  animation: dpPsn 1.6s ease-in-out both;
+}
+@keyframes dpPsn {
+  0%,
+  30% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  36% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+    transform: translate(4px, -26px) rotate(-30deg);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(9px, -6px) rotate(40deg);
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: translate(10px, 4px) rotate(60deg);
+  }
+}
+.dc.dtap .dpt-ros {
+  animation: dpRos 1.8s ease-out both;
+}
+@keyframes dpRos {
+  0%,
+  100% {
+    transform: skewX(0);
+  }
+  18% {
+    transform: skewX(-12deg);
+  }
+  38% {
+    transform: skewX(8deg);
+  }
+  58% {
+    transform: skewX(-4deg);
+  }
+  78% {
+    transform: skewX(1.5deg);
+  }
+}
+.dc.dtap .dpt-lid3 {
+  animation: dpLid3 2s ease-in-out both;
+}
+@keyframes dpLid3 {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  10% {
+    transform: rotate(-2deg);
+  }
+  25%,
+  72% {
+    transform: rotate(28deg);
+  }
+  86% {
+    transform: rotate(-1.5deg);
+  }
+}
+.dc.dtap .dpt-gre {
+  animation: dpGre 2s ease-in-out both;
+}
+@keyframes dpGre {
+  0%,
+  20%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  35%,
+  65% {
+    transform: translateY(-13px);
+  }
+  50% {
+    transform: translateY(-15px) scale(1.04, 0.96);
+  }
+}
 </style><script id="aqdpj">/* Décors 2D PEINTS de l'aquarium (étape 3 de la refonte, déc. 2026), dans le style du prototype 3D :
    formes douces, ombrage en aplats, reflet clair en haut à gauche, aucun contour noir.
    Couleurs plus ternes et bleutées que les animaux (ton() les mêle à l'eau), même lumière pour tous (LUM).
@@ -203147,6 +203307,185 @@ body.calm .tank .dc .dpr-gli {
       tn,
     );
     return o;
+  };
+
+  /* ==================== Lot 6 : Pêche ==================== */
+  /* Ponton de pêche : repos = la lanterne se balance et luit, le bouchon flotte ;
+     toucher = le bouchon plonge, la canne plie, un petit poisson saute hors de l'eau puis replonge */
+  PEINT.pontonpeche = () => {
+    const tw = ton("#a87c52"),
+      tw2 = ton("#94693f", 0.04),
+      tm = ton("#5e9a6a"),
+      tl = ton("#e8c25a", -0.1),
+      tr = ton("#d9454f", -0.08),
+      tf = ton("#7a5232");
+    let o = sol(48, 40);
+    /* poteaux avec algues */
+    [
+      [17, 1],
+      [73, 2],
+    ].forEach(([x, k]) => {
+      o += ombre(rrect(x, 48, 8, 49, 2), tw2, { hk: 0.4 }) + grain(rrect(x, 48, 8, 49, 2), tw2, 6, k, 0.8);
+      o += G("dpr-sw", x + 4, 97, algue(x + 3, 97, 16 + k * 3, 2, 4, tm, k * 1.3), `animation-duration:${3 + k * 0.4}s`);
+    });
+    /* tablier */
+    o += ombre(rrect(6, 44, 88, 5.6, 1.2), tw, { box: [6, 40, 94, 52] }) + path([[6.6, 49], [93.4, 49], [93, 53], [7, 53]], tw2.d);
+    for (let x = 18; x < 92; x += 12) o += `<path d="M${x} 44.6V48.8" stroke="${tw.d}" stroke-opacity=".6" stroke-width=".7"/>`;
+    o += `<path d="M8 45.2H92" stroke="${tw.h}" stroke-opacity=".5" stroke-width=".7"/>`;
+    /* lanterne sur sa perche */
+    o += ombre(rrect(80.5, 12, 3, 33, 1), tf, { hi: 0 }) + `<path d="M82 14H74" stroke="${tf.b}" stroke-width="1.6" stroke-linecap="round"/>`;
+    const lan =
+      `<path d="M75 14V19" stroke="${tf.m}" stroke-width=".7"/>` +
+      G("dpr-amp", 75, 26, `<circle cx="75" cy="26" r="11" fill="#ffd27a" fill-opacity=".16"/><circle cx="75" cy="26" r="6" fill="#ffe2a0" fill-opacity=".25"/>`, "animation-duration:3.4s") +
+      ombre(rrect(71, 19, 8, 3, 1), tf, { hi: 0 }) +
+      ombre(rrect(71.5, 21.5, 7, 9, 1.4), tl, { ho: 0.75 }) +
+      `<path d="M73.8 22V30M76.2 22V30" stroke="${tf.m}" stroke-width=".5" stroke-opacity=".7"/>` +
+      ombre(rrect(71, 30, 8, 2, 0.8), tf, { hi: 0 }) +
+      G("dpt-flash", 75, 26, `<circle cx="75" cy="26" r="9" fill="#fff2c8" fill-opacity=".4"/>`);
+    o += G("dpr-bal", 75, 14, lan, "animation-duration:3.8s");
+    /* canne, fil et bouchon */
+    const can =
+      branche(22, 44, 44, 12, 2.2, tf).join("") +
+      `<circle cx="27" cy="37" r="1.8" fill="${tf.d}"/>` +
+      G("dpt-bch", 44, 72, `<path d="M44 12Q47.5 42 44 70.5" stroke="#e8eef6" stroke-opacity=".75" stroke-width=".5" fill="none"/>` + G("dpr-flt", 44, 72, boule(44, 72.6, 2.3, "#d9454f") + `<path d="M41.7 72.6H46.3" stroke="#f2ece6" stroke-width=".9"/>`));
+    o += G("dpt-cn2", 22, 44, can);
+    /* petit poisson qui saute */
+    const tp = ton("#e8955a");
+    o += G(
+      "dpt-psn",
+      56,
+      80,
+      ombre(ell(56, 80, 4.6, 2.4, -0.3, 18), tp, { ho: 0.6 }) + path([[51.6, 81.4], [48, 79], [48.6, 84]], tp.m) + `<circle cx="58.6" cy="79" r=".6" fill="${tp.d}"/>`,
+    );
+    return (
+      o +
+      bulles("dpr-b", [[30, 70, 1.4, 2, -40, 0, 6]]) +
+      bulles("dpt-b", [
+        [44, 74, 1.6, -4, -26, 0.15],
+        [46, 74, 1.2, 4, -30, 0.25],
+        [56, 84, 1.4, 3, -24, 0.8],
+      ])
+    );
+  };
+
+  /* Roseaux lumineux : repos = ils se balancent, leurs épis luisent tour à tour ;
+     toucher = ils se courbent, les épis s'illuminent et lâchent des spores de lumière qui montent */
+  PEINT.roseaulum = () => {
+    const ts = ton("#4f9a6c", 0.04),
+      tf = ton("#6ab27a"),
+      tb = ton("#a8f0d8", -0.25),
+      R = [
+        [30, 70, -6, 3.4, 3.6, 0],
+        [44, 84, 3, 3.6, 4.2, 1.2],
+        [55, 76, 1, 3.4, 3.8, 0.6],
+        [68, 62, 7, 3.2, 4.6, 1.8],
+      ];
+    let o = sol(50, 30);
+    let tout = "";
+    R.forEach(([x, h, pen, w, du, dl], i) => {
+      const tx = x + pen,
+        ty = 97 - h;
+      const epi =
+        G("dpr-amp", tx, ty + 4, `<circle cx="${tx}" cy="${ty + 4}" r="6.5" fill="#9ff0d4" fill-opacity=".2"/><circle cx="${tx}" cy="${ty + 4}" r="4" fill="#c8fff0" fill-opacity=".25"/>`, `animation-duration:3s;animation-delay:-${f1(i * 0.75)}s`) +
+        ombre(rrect(tx - 2.1, ty, 4.2, 10, 2), tb, { ho: 0.8 }) +
+        `<path d="M${tx} ${ty}V${ty - 3.5}" stroke="${ts.b}" stroke-width=".8" stroke-linecap="round"/>` +
+        G("dpt-amp", tx, ty + 4, `<circle cx="${tx}" cy="${ty + 4}" r="7" fill="#e6fff6" fill-opacity=".55"/>`, `animation-delay:${f1(0.1 + i * 0.1)}s`);
+      const tige = algue(x, 97, h - 8, pen, w, ts, i * 1.7, 1);
+      tout += G("dpr-sw", x, 97, tige + epi, `animation-duration:${du}s;animation-delay:-${dl}s`);
+    });
+    /* feuilles */
+    const feu = [
+      [24, 40, -9, 6, 0.3],
+      [38, 34, 8, 5.4, 1.4],
+      [50, 44, -6, 6, 2.2],
+      [62, 36, 10, 5.6, 0.9],
+      [74, 30, 8, 5, 2.6],
+    ]
+      .map(([x, h, p, w, k]) => G("dpr-sw2", x, 97, algue(x, 97, h, p, w, tf, k * 2), `animation-duration:${f1(3.4 + k * 0.5)}s;animation-delay:-${k}s`))
+      .join("");
+    const spores = anim(
+      "dpt-nei",
+      R.flatMap(([x, h, pen], i) =>
+        [0, 1].map((j) => ({ x: x + pen, y: 97 - h + 4, st: `--dx:${(j ? 6 : -5) + i}px;--dy:-${22 + j * 10}px;animation-delay:${f1(0.3 + i * 0.1 + j * 0.15)}s` })),
+      ),
+      (e) => `<circle cx="${f1(e.x)}" cy="${f1(e.y)}" r="2.4" fill="#9ff0d4" fill-opacity=".35"/><circle cx="${f1(e.x)}" cy="${f1(e.y)}" r="1" fill="#f0fff8"/>`,
+    );
+    o += G("dpt-ros", 50, 97, tout) + feu;
+    o += ombre(blob(50, 97, 24, 3.6, 2, 0.7, 30), ton("#4a6a4a", 0.05), { ho: 0.3 });
+    return o + spores;
+  };
+
+  /* Coffre des marais : repos = une lueur verte filtre sous le couvercle, une luciole tourne autour, bulles dans la mousse ;
+     toucher = le couvercle se soulève, la lumière jaillit, une petite grenouille sort la tête et des lucioles s'envolent */
+  PEINT.coffremarais = () => {
+    const tb = ton("#7a6a48", 0.04),
+      tl = ton("#83744c"),
+      tfe = ton("#5a6a5a", 0.05),
+      tm = ton("#5ea05e"),
+      tor = ton("#c9b45a", -0.04),
+      tg = ton("#6cbf6a", -0.05);
+    let o = sol(50, 40, 90);
+    /* intérieur lumineux et grenouille (cachés derrière la face avant) */
+    o += G("dpr-hal", 50, 52, `<ellipse cx="50" cy="52" rx="38" ry="8" fill="#9affc8" fill-opacity=".18"/>`);
+    o += path(ell(50, 53, 34, 4, 0, 30), mix(NUIT, "#1e4a2a", 0.4));
+    o += G("dpt-ray", 50, 50, [-0.4, 0, 0.4].map((a) => path([[50 - 12 + a * 20, 52], [50 + 12 + a * 20, 52], [50 + a * 60 + 6, 18], [50 + a * 60 - 6, 18]], "#c8ffe0", 0.13)).join(""));
+    o += G(
+      "dpt-gre",
+      50,
+      62,
+      ombre(ell(50, 63, 9, 7, 0, 24), tg, { ho: 0.6 }) +
+        ombre(ell(45, 56.5, 3, 3, 0, 14), tg, { hi: 0 }) +
+        ombre(ell(55, 56.5, 3, 3, 0, 14), tg, { hi: 0 }) +
+        `<circle cx="45" cy="56.4" r="1.6" fill="#f4f0e0"/><circle cx="55" cy="56.4" r="1.6" fill="#f4f0e0"/><circle cx="45.3" cy="56.6" r=".9" fill="#1a2418"/><circle cx="55.3" cy="56.6" r=".9" fill="#1a2418"/><path d="M45 61.6Q50 64 55 61.6" stroke="${tg.d}" stroke-width=".7" fill="none" stroke-linecap="round"/>`,
+    );
+    /* face avant */
+    const caisse = rrect(14, 52, 72, 35, 3);
+    o += ombre(caisse, tb, { box: [14, 44, 86, 92] }) + grain(caisse, tb, 16, 3, 1);
+    [60, 69, 78].forEach((y) => (o += `<path d="M16 ${y}H84" stroke="${tb.d}" stroke-opacity=".4" stroke-width=".7"/>`));
+    [26, 70].forEach((x) => (o += ombre(rrect(x, 52, 5, 35, 0.8), tfe, { hi: 0 })));
+    o += ombre(rrect(43, 50, 14, 15, 2.4), tor, { ho: 0.7 }) + `<circle cx="50" cy="55.6" r="2" fill="${tor.d}"/><path d="M50 56.6V60.6" stroke="${tor.d}" stroke-width="1.6" stroke-linecap="round"/>`;
+    /* couvercle */
+    const dome = [];
+    for (let i = 0; i <= 24; i++) {
+      const a = Math.PI + (i / 24) * Math.PI;
+      dome.push([50 + Math.cos(a) * 36, 52 + Math.sin(a) * 22]);
+    }
+    let cv = ombre(dome, tl, { box: [14, 30, 86, 52] }) + `<path d="M14.5 50.5H85.5" stroke="${tl.d}" stroke-width="2"/>`;
+    [28.5, 72.5].forEach((x) => {
+      const yt = 52 - 22 * Math.sqrt(Math.max(0, 1 - ((x - 50) / 36) ** 2));
+      cv += `<path d="M${x} ${f1(yt + 0.6)}V51" stroke="${tfe.b}" stroke-width="5"/><path d="M${x + 1.2} ${f1(yt + 0.8)}V51" stroke="${tfe.m}" stroke-width="2"/>`;
+    });
+    /* mousse qui pend du couvercle */
+    const mou = [];
+    for (let i = 0; i <= 30; i++) {
+      const a = Math.PI * 1.08 + (i / 30) * Math.PI * 0.62,
+        r = 22.6 + 1.2 * Math.sin(i * 1.7);
+      mou.push([50 + Math.cos(a) * 36 * (r / 22), 52 + Math.sin(a) * r]);
+    }
+    for (let i = 30; i >= 0; i--) {
+      const a = Math.PI * 1.08 + (i / 30) * Math.PI * 0.62,
+        r = 18.4 - 2.4 * Math.max(0, Math.sin(i * 1.3 + 0.4)) ** 3;
+      mou.push([50 + Math.cos(a) * 36 * (r / 22), 52 + Math.sin(a) * r]);
+    }
+    cv += ombre(mou, tm, { ho: 0.4, box: [14, 30, 86, 52] });
+    cv += `<path d="M22 40Q21 45 22.6 48M37 33.4Q36.4 38 37.6 40.6M58 32.6Q58.6 36 57.6 38.4" stroke="${tm.m}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+    o += G("dpt-lid3", 86, 52, cv);
+    /* herbes au pied */
+    o += G("dpr-sw2", 16, 90, algue(16, 90, 14, -3, 4, tm, 1), "animation-duration:3.6s") + G("dpr-sw2", 84, 90, algue(84, 90, 12, 3, 4, tm, 2.4), "animation-duration:4.1s");
+    /* luciole qui tourne */
+    o += G("dpr-luc", 50, 40, `<circle cx="30" cy="24" r="3" fill="#c8ff9a" fill-opacity=".25"/><circle cx="30" cy="24" r="1" fill="#f0ffd8"/>`);
+    const luc = anim(
+      "dpt-nei",
+      [
+        [-24, -30],
+        [-8, -40],
+        [10, -38],
+        [26, -28],
+        [0, -46],
+      ].map(([dx, dy], i) => ({ st: `--dx:${dx}px;--dy:${dy}px;animation-delay:${f1(0.35 + i * 0.08)}s` })),
+      () => `<circle cx="50" cy="50" r="2.8" fill="#c8ff9a" fill-opacity=".3"/><circle cx="50" cy="50" r="1.1" fill="#f0ffd8"/>`,
+    );
+    return o + luc + bulles("dpr-b", [[42, 30, 1.6, -2, -40, 0, 5], [66, 32, 1.3, 2, -36, 2.4, 6]]);
   };
 
   /* ---------- application ---------- */
