@@ -470,5 +470,163 @@
       `</g>`;
   }
 
+  /* ---------- Flowerhorn : bosse rouge sur le front (kok), corps rose à perles, ventre crème, ligne de taches noires ---------- */
+  {
+    const K = "M76 30C76.6 24 75 17 70 13C64 9.6 58 12 52 13.6C42 14.4 34 20 30 22.6L30 33C34 36 42 42 53 42C65 42 75.4 37 76 30Z";
+    D.zn_flowerhorn =
+      "<defs>" +
+      deg("ZflB", [[0, "#d83a52"], [0.45, "#f0647a"], [0.72, "#ffc0b0"], [1, "#fff0e0"]]) +
+      `<clipPath id="ZflK"><path d="${K}"/></clipPath>` +
+      deg("ZflT", [[0, "#ffd0d8"], [1, "#e8607a"]], 1, 0) +
+      `<radialGradient id="ZflH" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#ff7a8a"/><stop offset=".7" stop-color="#ee2e48"/><stop offset="1" stop-color="#c41a34"/></radialGradient>` +
+      iris("ZflI", "#ffe0e0", "#c82a3a", "#2a0608") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue(
+        "M31 23C24 16 15 16 12.6 26.5C15 37 24 38 31 32.4Z",
+        1.2,
+        "url(#ZflT)",
+        points(semis(9, 15, 28, 20, 34, 0.35, 0.55, 7), "#fff", 0.8) + rayons(30.5, 27.6, [[14, 19], [12.8, 24], [12.8, 30], [14, 35]], "#c83a52", 0.4),
+      ) +
+      ondule("M36 18C40 11 50 9.6 58 11.8L55.6 15.6C49 14.4 42 15.6 38 20Z", "#e8607a", 2.2, 0, "30% 100%", points([[44, 14, 0.4], [49, 12.6, 0.4], [53, 12.8, 0.4]], "#fff", 0.8)) +
+      ondule("M38 38C42 44.6 50 46 57 44L56 40.4C50 41.4 44 40.4 40 36Z", "#f0748a", 2.2, 0.4, "30% 0") +
+      `<path d="${K}" fill="url(#ZflB)"/><g clip-path="url(#ZflK)">` +
+      points(semis(46, 32, 72, 15, 33, 0.3, 0.5, 11), "#fff", 0.85) +
+      `<g fill="#1e1018"><ellipse cx="38" cy="28" rx="1.4" ry="1.1"/><ellipse cx="43.4" cy="27.6" rx="1.6" ry="1.3"/><ellipse cx="49" cy="27.4" rx="1.7" ry="1.4"/><ellipse cx="54.6" cy="27.6" rx="1.6" ry="1.3"/><ellipse cx="60" cy="28" rx="1.4" ry="1.1"/></g>` +
+      `<path d="M30 36Q53 46 76 32V46H30Z" fill="#fff6ea" opacity=".5"/></g>` +
+      `<path d="M58 15C58 7 64 2.6 70 3.2C76 3.8 78.4 9.6 77.4 15.6C76.6 20 73 22 68 21.6C62 21 58 19 58 15Z" fill="url(#ZflH)"/><ellipse cx="66" cy="7.4" rx="4.6" ry="2" fill="#fff" opacity=".35" transform="rotate(-14 66 7.4)"/>` +
+      pec("M64 31C60.6 32.6 58 35.4 57.4 38C60.4 37.2 62.8 35 64.6 32.4Z", "#ffb0b8", 0.6) +
+      oeil(70.4, 24, 3.3, "ZflI", "#1e0608") +
+      bouche("M76 30.4q-1.5 1 -3 .3", "#7a1020") +
+      reflet(46, 17.6, 8, 1.6, -8, 0.5) +
+      `</g>`;
+  }
+
+  /* ---------- Channa aristonei : long corps bleu moucheté, longues dorsale et anale, œil cerclé d'orange ---------- */
+  {
+    const K = "M80 25.6C79.6 21.6 72 18.6 60 18.4C46 18.2 34 21 26 23.6L26 29C34 31.6 46 34 60 33.6C72 33.4 79.6 30 80 25.6Z";
+    D.zn_channa =
+      "<defs>" +
+      deg("ZcnB", [[0, "#0e2a50"], [0.4, "#1e5a96"], [0.68, "#5aa0d0"], [1, "#d8ecf6"]]) +
+      `<clipPath id="ZcnK"><path d="${K}"/></clipPath>` +
+      deg("ZcnF", [[0, "#2a6ab0"], [1, "#163e7a"]]) +
+      iris("ZcnI", "#fff0c8", "#ff8a30", "#3a1404") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue(
+        "M27 23.6C21 18.6 13 17.6 9 20.6C7.6 24 7.6 29 9 32.4C13 35.4 21 34 27 29Z",
+        1.3,
+        "url(#ZcnF)",
+        `<path d="M9 20.6C7.6 24 7.6 29 9 32.4" stroke="#ff8a30" stroke-width="1.4" fill="none" stroke-linecap="round"/>` + rayons(26.5, 26.4, [[10, 20.4], [8.6, 24], [8.6, 29], [10, 32.6]], "#0a2040", 0.4),
+      ) +
+      ondule("M27 23C32 15.6 48 13.6 66 16.4L64 19C48 17.6 34 19.4 28 24Z", "url(#ZcnF)", 2.6, 0, "30% 100%", `<path d="M27 23C32 15.6 48 13.6 66 16.4" stroke="#ff9a4a" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".85"/>`) +
+      ondule("M27 29.6C33 36.4 45 38 57 36.4L56 33.4C45 34 35 32.6 28 28.6Z", "url(#ZcnF)", 2.6, 0.5, "30% 0", `<path d="M27 29.6C33 36.4 45 38 57 36.4" stroke="#ff9a4a" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".85"/>`) +
+      `<path d="${K}" fill="url(#ZcnB)"/><g clip-path="url(#ZcnK)">` +
+      points(semis(60, 28, 76, 18.6, 29, 0.25, 0.5, 5), "#0a1a30", 0.75) +
+      points(semis(26, 30, 74, 19, 26, 0.25, 0.4, 9), "#9ad0ff", 0.7) +
+      `<path d="M27 30.6Q52 36 80 27.6V36H27Z" fill="#f0f8ff" opacity=".4"/></g>` +
+      pec("M66 28C62.6 29.6 60 32 59.4 34.6C62.6 33.8 65 31.6 66.6 29.4Z", "#3a7ac0", 0.6) +
+      oeil(73.4, 23.2, 2.9, "ZcnI", "#2a1004") +
+      `<circle cx="73.4" cy="23.2" r="2.9" fill="none" stroke="#ff8a30" stroke-width=".9"/>` +
+      bouche("M80 26.4q-1.5 .8 -3 .1", "#06142a") +
+      reflet(54, 20.4, 12, 1.2, -2, 0.45) +
+      `</g>`;
+  }
+
+  /* ---------- Poisson à main rouge : rouge grumeleux, nageoires-mains qui « marchent », leurre sur le front ---------- */
+  {
+    const K = "M72 27C72 18 64 13 54 13.6C45 14 38 19 34 23L34 31C38 34.6 45 38.4 54 38.4C64 38.4 72 35 72 27Z";
+    D.zn_mainrouge =
+      "<defs>" +
+      `<radialGradient id="ZmrB" cx=".55" cy=".35" r=".8"><stop offset="0" stop-color="#ff9aa0"/><stop offset=".55" stop-color="#ec5a64"/><stop offset="1" stop-color="#b8303e"/></radialGradient>` +
+      `<clipPath id="ZmrK"><path d="${K}"/></clipPath>` +
+      iris("ZmrI", "#fff2c0", "#e0a020", "#2a1a04") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue("M35 24C30 20.6 23 20.6 20 23C18.6 25.4 18.6 28.6 20 31C23 33.4 30 33.4 35 30Z", 1.4, "#ec6a74", rayons(34.5, 27, [[21, 23], [19.6, 25.6], [19.6, 28.4], [21, 31]], "#a8202e", 0.4)) +
+      ondule("M42 17C44 11 52 8.6 60 10.6L58.6 14.4C53 13.4 47 14.6 44 18.6Z", "#e85a66", 2.4) +
+      `<path d="${K}" fill="url(#ZmrB)"/><g clip-path="url(#ZmrK)">` +
+      points(semis(40, 36, 71, 15, 37, 0.5, 1.1, 13), "#c83a48", 0.55) +
+      points(semis(24, 36, 71, 15, 30, 0.35, 0.7, 17), "#ffc8c8", 0.6) +
+      `</g>` +
+      `<g class="zvRip" style="animation-duration:1.6s;transform-origin:50% 0"><path d="M50 36C49 41 47 44.6 44 46.4M54 36.6C54 41 53 44.6 51 46.8" stroke="#d83a48" stroke-width="2.4" fill="none" stroke-linecap="round"/><g fill="#d83a48"><path d="M41.4 46.6l2.6-1.6 2.4 1.6-1.6 1.2z"/><path d="M48.4 47l2.6-1.6 2.4 1.6-1.6 1.2z"/></g></g>` +
+      `<path d="M63 16C64 11 67 8.4 70 8.6" stroke="#d83a48" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="70.6" cy="8.4" r="1.6" fill="#ff8a90"/>` +
+      oeil(66.6, 22.4, 3.6, "ZmrI", "#2a0a0e") +
+      `<path d="M71.6 29.4q-1.4 1 -3 .5" stroke="#7a1420" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M71.6 29.4l1.4-.4" stroke="#7a1420" stroke-width=".9" stroke-linecap="round"/>` +
+      reflet(52, 17, 7, 1.6, -10, 0.45) +
+      `</g>`;
+  }
+
+  /* ---------- Poisson kombucha : une bouteille dorée qui nage, étiquette, bouchon à la place de la bouche ---------- */
+  {
+    const K = "M70 22C70 18 66 15.4 60 15.4H40C35 15.4 31 19 31 23V31C31 35 35 38.6 40 38.6H60C66 38.6 70 36 70 32Z";
+    D.zn_kombucha =
+      "<defs>" +
+      deg("ZkbB", [[0, "#b8761a"], [0.3, "#e0962e"], [0.55, "#f4c060"], [0.8, "#e8a23a"], [1, "#b8701a"]]) +
+      `<clipPath id="ZkbK"><path d="${K}"/></clipPath>` +
+      deg("ZkbT", [[0, "#fff0b0"], [1, "#d8d06a"]], 1, 0) +
+      iris("ZkbI", "#ffe8b8", "#8a5a1a", "#1a0e04") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue("M32 23C26 18 19 16 15.6 17C17.4 21 18 24.6 18 27C18 29.4 17.4 33 15.6 37C19 38 26 36 32 31Z", 0.9, "url(#ZkbT)", rayons(31.5, 27, [[16, 17.6], [17.6, 22], [18, 27], [17.6, 32], [16, 36.4]], "#a89a2a", 0.4)) +
+      `<path d="${K}" fill="url(#ZkbB)"/><g clip-path="url(#ZkbK)">` +
+      points(semis(14, 33, 68, 18, 36, 0.4, 0.9, 21), "#fff6d0", 0.45) +
+      `<path d="M32 20.6Q50 17.4 69 20.4" stroke="#fff6d8" stroke-width="2.2" fill="none" opacity=".55"/></g>` +
+      `<rect x="40" y="21" width="15" height="12" rx="1.6" fill="#f8f4e6"/><rect x="40" y="21" width="15" height="2.2" fill="#d8c8a0" opacity=".6"/><circle cx="47.5" cy="27.4" r="3.4" fill="#7ab84a"/><circle cx="47.5" cy="27.4" r="1.6" fill="#f8f4e6"/><path d="M42 31.4h11" stroke="#c8b890" stroke-width=".7"/>` +
+      `<path d="M70 21.6H75.6C76.6 21.6 77.4 22.4 77.4 23.4V30.6C77.4 31.6 76.6 32.4 75.6 32.4H70Z" fill="#d89a34"/><rect x="76.6" y="20.4" width="4" height="13.2" rx="1.2" fill="#c8a04a"/><path d="M77.6 22v10M79.4 22v10" stroke="#9a7428" stroke-width=".6"/>` +
+      pec("M61 31C58.6 32.4 56.8 34.4 56.4 36.4C58.6 35.8 60.4 34 61.6 32.2Z", "#f4d080", 0.5) +
+      oeil(64.6, 23.6, 3.4, "ZkbI", "#1a0e04") +
+      reflet(48, 17.6, 12, 1.4, 0, 0.6) +
+      `</g>`;
+  }
+
+  /* ---------- Poisson-limace bosselé : grosse tête rose, corps qui s'effile, yeux cerclés de bleu ---------- */
+  {
+    const K = "M74 27C74 17 66 13 58 13C50 13 44 18 38 22C32 24.6 22 25.6 14 26.6C22 28.4 32 29.6 38 32C44 36 50 40 58 40C66 40 74 36 74 27Z";
+    D.zn_limace =
+      "<defs>" +
+      `<radialGradient id="ZlmB" cx=".7" cy=".38" r=".75"><stop offset="0" stop-color="#ffe4ec"/><stop offset=".5" stop-color="#f8b0c0"/><stop offset="1" stop-color="#e488a0"/></radialGradient>` +
+      `<clipPath id="ZlmK"><path d="${K}"/></clipPath>` +
+      iris("ZlmI", "#e0f0ff", "#4a7ac8", "#081028") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      `<g class="zvTail" style="animation-duration:1.6s;transform-origin:100% 50%"><path d="M16 26.6C12 24 8 24 6 25.6C8 26.6 8 27.4 6 28.4C8 29.6 12 29.6 16 27.4Z" fill="#f4b8c8"/></g>` +
+      `<path d="${K}" fill="url(#ZlmB)"/><g clip-path="url(#ZlmK)">` +
+      `<g fill="#fff" opacity=".35"><circle cx="56" cy="18" r="2.6"/><circle cx="62" cy="16.6" r="2"/><circle cx="50" cy="22" r="2.2"/><circle cx="47" cy="30" r="1.8"/><circle cx="58" cy="34" r="2.4"/></g>` +
+      `<path d="M38 32C46 38 58 41 74 33V42H38Z" fill="#ffd8e0" opacity=".5"/></g>` +
+      pec("M58 30C54 31 51 33.6 50.4 36.4C53.6 35.6 56.6 33.4 58.6 31.4Z", "#ffc8d4", 0.7) +
+      `<circle cx="66" cy="22.6" r="5.6" fill="#7ab0e8" opacity=".9"/>` +
+      oeil(66, 22.6, 4.2, "ZlmI", "#0a1430") +
+      `<ellipse cx="72.6" cy="30.4" rx="2.4" ry="1.6" fill="#f088a4"/><path d="M73.6 31q-1.4 .9 -2.8 .2" stroke="#a83a5a" stroke-width=".9" fill="none" stroke-linecap="round"/>` +
+      `<ellipse cx="61" cy="29.6" rx="2.6" ry="1.4" fill="#ff8aa8" opacity=".5"/>` +
+      reflet(60, 16, 7, 2, -14, 0.6) +
+      `</g>`;
+  }
+
+  /* ---------- Poisson-chauve-souris à lèvres rouges : corps plat brun moucheté, pattes-nageoires, corne, lèvres rouges ---------- */
+  {
+    const K = "M74 28C74 22 70 19 63 18.6C54 18 44 20 36 23C30 25 24 26 18 26.6C24 27.6 30 29 36 31C44 34 54 36 63 35.6C70 35.2 74 33 74 28Z";
+    D.zn_levres =
+      "<defs>" +
+      deg("ZlvB", [[0, "#6a5240"], [0.5, "#8e7260"], [1, "#c8b09a"]]) +
+      `<clipPath id="ZlvK"><path d="${K}"/></clipPath>` +
+      iris("ZlvI", "#f0ffe0", "#4aa04a", "#0a1a06") +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      `<g class="zvTail" style="animation-duration:1.4s;transform-origin:100% 50%"><path d="M19 26.6C15 23 10 22.6 8 24.6C9.4 26 9.4 27.6 8 29C10 31 15 30.6 19 27.6Z" fill="#7a6250"/></g>` +
+      `<g class="zvRip" style="animation-duration:1.6s;transform-origin:50% 0"><path d="M52 34L50 42.6L56 43.4M60 34.6L60.6 42.6L66 42.6" stroke="#6a5240" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 33L41 38.6" stroke="#6a5240" stroke-width="2.2" stroke-linecap="round"/></g>` +
+      `<path d="${K}" fill="url(#ZlvB)"/><g clip-path="url(#ZlvK)">` +
+      points(semis(34, 22, 72, 19, 34, 0.35, 0.8, 23), "#f4eade", 0.75) +
+      points(semis(18, 26, 70, 20, 33, 0.3, 0.6, 29), "#3a2a1e", 0.5) +
+      `</g>` +
+      `<path d="M72 24.6L79 21.6L74 27Z" fill="#8e7260"/>` +
+      `<circle cx="66" cy="21.6" r="4.4" fill="#2a2a1a"/>` +
+      oeil(66, 21.6, 3.4, "ZlvI", "#2a2a1a") +
+      `<circle cx="66" cy="21.6" r="3.4" fill="none" stroke="#5ad05a" stroke-width=".8"/>` +
+      `<path d="M73.4 28.6C76.4 27.6 78.6 28.6 78.4 30.4C78.2 32.2 75.6 32.8 73.2 31.8C72.4 31 72.4 29.4 73.4 28.6Z" fill="#e82838"/><path d="M73.4 30.2Q75.6 30.8 78.2 30.2" stroke="#8a0a14" stroke-width=".7" fill="none"/><ellipse cx="75.2" cy="29.2" rx="1.4" ry=".5" fill="#fff" opacity=".6"/>` +
+      reflet(54, 21, 9, 1.4, -4, 0.45) +
+      `</g>`;
+  }
+
   Object.assign(FSH, Object.fromEntries(Object.entries(D).map(([k, s]) => [k, () => s])));
 })();
