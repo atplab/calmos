@@ -99818,7 +99818,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1705 · gs957${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1706 · gs958${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99827,7 +99827,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1705 · gs957 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1706 · gs958 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -103188,6 +103188,7 @@ async function aqQuoteGo() {
     h.style.setProperty("--tl", l * n.width * c * 0.22 + "px"),
     e.appendChild(u),
     e.appendChild(h),
+    window.AQCIT && AQCIT.orner(h, a.dataset.id),
     (a._qt = 1),
     (a.style.visibility = "hidden"));
   const g = () => e.isConnected && u.isConnected;
@@ -190511,6 +190512,7 @@ const AQ3 = (() => {
         i < mots.length - 1 && el.appendChild(document.createTextNode(" "));
       });
       fenL.appendChild(el);
+      window.AQCIT && AQCIT.orner(el, f.cid);
       const [x, y] = proj(v.anc), cw = el.offsetWidth, L = T.MathUtils.clamp(x, cw / 2 + 8, Math.max(cw / 2 + 8, W - cw / 2 - 8));
       el.style.left = L.toFixed(1) + "px";
       el.style.bottom = (H - y + 10).toFixed(1) + "px";
@@ -190523,10 +190525,12 @@ const AQ3 = (() => {
       });
       v.el = el;
       v.sp = [...el.querySelectorAll("span")];
-      if (v.cl) v.sp.forEach((s) => s.classList.add("v")), (v.k = v.sp.length);
-      else el.classList.add("grow");
+      /* le texte entier apparaît avec la bulle (plus de lecture mot par mot, demandé) */
+      v.sp.forEach((s) => s.classList.add("v")), (v.k = v.sp.length);
+      if (!v.cl) el.classList.add("grow");
       requestAnimationFrame(() => el.classList.add("on"));
       v.fin = Math.max(8, mots.length * 0.55) + (v.cl ? 2 : 0);
+      window.AQCIT && AQCIT.cote(el);
     }
     function depart(f) {
       const v = f.vis;
@@ -215419,6 +215423,149 @@ body.calm .bqtb button.on i {
 
   delete D.zv_cristalf;
   Object.assign(FSH, Object.fromEntries(Object.entries(D).map(([k, s]) => [k, () => s])));
+})();
+</script><style id="aqcitc">/* Carte de citation (étape 6) : la bulle actuelle (forme, position, pointe, apparition, lecture mot par mot)
+   dans le style de la maquette C : fond blanc nacré, bord irisé, contour blanc, nom en pastille, médaillon du poisson. */
+@property --aqci {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 200deg;
+}
+.tank .aqb.aqci {
+  width: min(88%, 330px);
+  padding: 20px 22px 17px;
+  border-radius: 30px;
+  background:
+    radial-gradient(ellipse 34% 26% at 15% 16%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 120% 140% at 50% 45%, #fff 0 52%, #f3faff 78%, #e7f4ff);
+  color: #121a4e;
+  font-size: 16px;
+  line-height: 1.38;
+  border: 3px solid #fff;
+  box-shadow: 0 10px 26px rgba(0, 30, 80, 0.32);
+  overflow: visible;
+}
+.tank .aqb.aqci.lg {
+  font-size: 14.5px;
+}
+/* bord irisé, juste à l'intérieur du contour blanc */
+.tank .aqb.aqci::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 27px;
+  padding: 4px;
+  background: conic-gradient(from var(--aqci), #ffb3d9, #a8e6ff, #c7ffb8, #fff1a8, #ffb3d9);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.9;
+  pointer-events: none;
+  animation: aqci 14s linear infinite;
+}
+@keyframes aqci {
+  to { --aqci: 560deg; }
+}
+body.calm .tank .aqb.aqci::before {
+  animation: none;
+}
+/* pointe : blanche, bordée comme la carte */
+.tank .aqb.aqci::after {
+  margin-top: 2px;
+  margin-left: -11px;
+  border-width: 11px;
+  border-top: 14px solid #fff;
+  border-bottom: 0;
+  filter: drop-shadow(0 3px 2px rgba(0, 30, 80, 0.18));
+}
+/* nom du poisson : pastille blanche à cheval sur le bord du haut */
+.tank .aqb.aqci > .aqcn {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  translate: -50% 0;
+  max-width: 72%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 15px;
+  border-radius: 99px;
+  background: #fff;
+  color: #121a4e;
+  font: 900 13.5px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  box-shadow: 0 0 0 2px rgba(10, 18, 64, 0.14), 0 3px 8px rgba(0, 30, 80, 0.22);
+}
+/* médaillon du poisson : bulle bordée de blanc posée sur un coin du bas (côté opposé à la pointe) */
+.tank .aqb.aqci > .aqcm {
+  position: absolute;
+  bottom: -20px;
+  right: -14px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: radial-gradient(circle at 35% 30%, #e6fbff, #7fc8ec 60%, #3a86c8);
+  box-shadow: 0 4px 10px rgba(0, 30, 80, 0.32);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.tank .aqb.aqci.mg > .aqcm {
+  right: auto;
+  left: -14px;
+}
+.tank .aqb.aqci > .aqcm svg {
+  width: 58px;
+  height: auto;
+  margin-top: 5px;
+  overflow: visible;
+}
+.tank .aqb.aqci.mg > .aqcm svg {
+  scale: -1 1;
+}
+</style><script id="aqcitj">/* Carte de citation (étape 6) : orne la bulle actuelle (3D : carte() de scene-3d.js ; 2D : aqQuoteGo d'animations.js)
+   d'une pastille avec le nom du poisson et d'un médaillon de son dessin 2D. Styles dans citation.css (.aqci).
+   Ne jamais ajouter de <span> : scene-3d.js révèle les mots de la carte par ses spans. */
+window.AQCIT = (() => {
+  function nom(id) {
+    let n = "";
+    try {
+      const e = aqRead().f[id];
+      n = e && typeof e.n === "string" ? e.n.trim() : "";
+    } catch (x) {}
+    const sp = typeof FISH !== "undefined" ? FISH.find((f) => f.id === id) : null;
+    if (!n || n === id) n = sp ? sp.n : "";
+    return { n, sp };
+  }
+  function orner(el, id) {
+    if (!el || el.classList.contains("aqci")) return;
+    const { n, sp } = nom(id);
+    el.classList.add("aqci");
+    if ((el.textContent || "").length > 90) el.classList.add("lg"), (el.style.fontSize = "");
+    if (n) {
+      const b = document.createElement("b");
+      b.className = "aqcn";
+      b.textContent = n;
+      el.appendChild(b);
+    }
+    let svg = "";
+    try {
+      svg = sp ? fishSVG(sp) : "";
+    } catch (x) {}
+    if (svg) {
+      const m = document.createElement("i");
+      m.className = "aqcm";
+      m.setAttribute("aria-hidden", "true");
+      m.innerHTML = svg;
+      el.appendChild(m);
+    }
+    cote(el);
+  }
+  /* médaillon du côté opposé à la pointe (à rappeler une fois --tl posé) */
+  function cote(el) {
+    el && el.classList.toggle("mg", parseFloat(el.style.getPropertyValue("--tl")) > 30);
+  }
+  return { orner, cote };
 })();
 </script></body>
 </html>

@@ -328,6 +328,7 @@ async function aqQuoteGo() {
     h.style.setProperty("--tl", l * n.width * c * 0.22 + "px"),
     e.appendChild(u),
     e.appendChild(h),
+    window.AQCIT && AQCIT.orner(h, a.dataset.id),
     (a._qt = 1),
     (a.style.visibility = "hidden"));
   const g = () => e.isConnected && u.isConnected;

@@ -1226,6 +1226,7 @@ const AQ3 = (() => {
         i < mots.length - 1 && el.appendChild(document.createTextNode(" "));
       });
       fenL.appendChild(el);
+      window.AQCIT && AQCIT.orner(el, f.cid);
       const [x, y] = proj(v.anc), cw = el.offsetWidth, L = T.MathUtils.clamp(x, cw / 2 + 8, Math.max(cw / 2 + 8, W - cw / 2 - 8));
       el.style.left = L.toFixed(1) + "px";
       el.style.bottom = (H - y + 10).toFixed(1) + "px";
@@ -1238,10 +1239,12 @@ const AQ3 = (() => {
       });
       v.el = el;
       v.sp = [...el.querySelectorAll("span")];
-      if (v.cl) v.sp.forEach((s) => s.classList.add("v")), (v.k = v.sp.length);
-      else el.classList.add("grow");
+      /* le texte entier apparaît avec la bulle (plus de lecture mot par mot, demandé) */
+      v.sp.forEach((s) => s.classList.add("v")), (v.k = v.sp.length);
+      if (!v.cl) el.classList.add("grow");
       requestAnimationFrame(() => el.classList.add("on"));
       v.fin = Math.max(8, mots.length * 0.55) + (v.cl ? 2 : 0);
+      window.AQCIT && AQCIT.cote(el);
     }
     function depart(f) {
       const v = f.vis;
