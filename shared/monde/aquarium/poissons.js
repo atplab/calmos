@@ -104,7 +104,7 @@ const FISH = [
   },
   {
     id: "lune",
-    n: "Poisson-lune doré",
+    n: "Poisson-lune argenté",
     p: 600,
     sh: "zv_lune",
     b: "#ffd34d",

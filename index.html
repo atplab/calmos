@@ -99818,7 +99818,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1706 · gs958${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1707 · gs959${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99827,7 +99827,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1706 · gs958 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1707 · gs959 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -101594,7 +101594,7 @@ const FISH = [
   },
   {
     id: "lune",
-    n: "Poisson-lune doré",
+    n: "Poisson-lune argenté",
     p: 600,
     sh: "zv_lune",
     b: "#ffd34d",
@@ -215495,32 +215495,36 @@ body.calm .tank .aqb.aqci::before {
   font: 900 13.5px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   box-shadow: 0 0 0 2px rgba(10, 18, 64, 0.14), 0 3px 8px rgba(0, 30, 80, 0.22);
 }
-/* médaillon du poisson : bulle bordée de blanc posée sur un coin du bas (côté opposé à la pointe) */
+/* médaillon du poisson : la tête dans la bulle bordée de blanc, le corps qui en sort (demandé) ;
+   posé sur un coin du bas, du côté opposé à la pointe. Dessins tournés vers la droite : tête ≈ 82 % de la largeur. */
 .tank .aqb.aqci > .aqcm {
   position: absolute;
-  bottom: -20px;
-  right: -14px;
+  bottom: -22px;
+  right: -12px;
   width: 50px;
   height: 50px;
   border-radius: 50%;
   border: 3px solid #fff;
   background: radial-gradient(circle at 35% 30%, #e6fbff, #7fc8ec 60%, #3a86c8);
   box-shadow: 0 4px 10px rgba(0, 30, 80, 0.32);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
+  overflow: visible;
 }
 .tank .aqb.aqci.mg > .aqcm {
   right: auto;
-  left: -14px;
+  left: -12px;
 }
 .tank .aqb.aqci > .aqcm svg {
-  width: 58px;
+  position: absolute;
+  width: 100px;
   height: auto;
-  margin-top: 5px;
+  left: calc(22px - var(--hx, 82px));
+  top: 50%;
+  translate: 0 -50%;
   overflow: visible;
+  filter: drop-shadow(0 2px 2px rgba(0, 30, 80, 0.3));
 }
 .tank .aqb.aqci.mg > .aqcm svg {
+  left: calc(var(--hx, 82px) - 78px);
   scale: -1 1;
 }
 </style><script id="aqcitj">/* Carte de citation (étape 6) : orne la bulle actuelle (3D : carte() de scene-3d.js ; 2D : aqQuoteGo d'animations.js)
@@ -215558,8 +215562,22 @@ window.AQCIT = (() => {
       m.setAttribute("aria-hidden", "true");
       m.innerHTML = svg;
       el.appendChild(m);
+      tete(m);
     }
     cote(el);
+  }
+  /* place la tête (80 % de la largeur du dessin, tourné vers la droite) au centre de la bulle ; le corps en sort */
+  function tete(m) {
+    const sv = m.querySelector("svg");
+    if (!sv) return;
+    try {
+      const bb = sv.getBBox(), vb = sv.viewBox.baseVal, k = 100 / (vb.width || 84);
+      if (!bb.width) return;
+      const hx = (bb.x - vb.x + 0.8 * bb.width) * k, hy = (bb.y - vb.y + 0.45 * bb.height) * k;
+      sv.style.setProperty("--hx", hx.toFixed(1) + "px");
+      sv.style.top = (22 - hy).toFixed(1) + "px";
+      sv.style.translate = "0 0";
+    } catch (x) {}
   }
   /* médaillon du côté opposé à la pointe (à rappeler une fois --tl posé) */
   function cote(el) {

@@ -69,31 +69,35 @@ body.calm .tank .aqb.aqci::before {
   font: 900 13.5px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   box-shadow: 0 0 0 2px rgba(10, 18, 64, 0.14), 0 3px 8px rgba(0, 30, 80, 0.22);
 }
-/* médaillon du poisson : bulle bordée de blanc posée sur un coin du bas (côté opposé à la pointe) */
+/* médaillon du poisson : la tête dans la bulle bordée de blanc, le corps qui en sort (demandé) ;
+   posé sur un coin du bas, du côté opposé à la pointe. Dessins tournés vers la droite : tête ≈ 82 % de la largeur. */
 .tank .aqb.aqci > .aqcm {
   position: absolute;
-  bottom: -20px;
-  right: -14px;
+  bottom: -22px;
+  right: -12px;
   width: 50px;
   height: 50px;
   border-radius: 50%;
   border: 3px solid #fff;
   background: radial-gradient(circle at 35% 30%, #e6fbff, #7fc8ec 60%, #3a86c8);
   box-shadow: 0 4px 10px rgba(0, 30, 80, 0.32);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
+  overflow: visible;
 }
 .tank .aqb.aqci.mg > .aqcm {
   right: auto;
-  left: -14px;
+  left: -12px;
 }
 .tank .aqb.aqci > .aqcm svg {
-  width: 58px;
+  position: absolute;
+  width: 100px;
   height: auto;
-  margin-top: 5px;
+  left: calc(22px - var(--hx, 82px));
+  top: 50%;
+  translate: 0 -50%;
   overflow: visible;
+  filter: drop-shadow(0 2px 2px rgba(0, 30, 80, 0.3));
 }
 .tank .aqb.aqci.mg > .aqcm svg {
+  left: calc(var(--hx, 82px) - 78px);
   scale: -1 1;
 }
