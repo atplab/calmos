@@ -508,7 +508,7 @@ function cbScreen() {
   }
   const e = CB.G;
   (CB.l,
-    (app.innerHTML = `<div class="cbs"><div class="top stk"><button class="back" data-a="cbBk">‹ Retour</button><button class="tl tlk" data-a="cSkip" data-v="cb" aria-label="Niveau ${CB.l + 1} : toucher pour passer ce niveau"><span class="tlf">Niveau</span><span class="tls">Niv.</span>&nbsp;${CB.l + 1}<i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" data-a="cbHint" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div id="skw" class="skw"></div>\n <div class="cbpal" role="radiogroup" aria-label="Couleurs">${e.pal.map((e, t) => `<button class="cbsw${cbLight(e) ? " lt" : ""}" role="radio" data-a="cbSel" data-v="${t + 1}" style="--c:${e}" aria-label="Couleur ${t + 1}"><b>${t + 1}</b><i></i></button>`).join("")}</div>\n <div class="cbw"><canvas id="cbc" aria-label="Dessin à colorier"></canvas></div>\n <p class="m" id="m" role="status" aria-live="polite"></p>\n </div>`));
+    (app.innerHTML = `<div class="cbs"><div class="top stk"><button class="back" data-a="cbBk">‹ Retour</button><button class="tl tlk" data-a="cSkip" data-v="cb" aria-label="Niveau ${CB.l + 1} : toucher pour passer ce niveau"><span class="tlf">Niveau</span><span class="tls">Niv.</span>&nbsp;${CB.l + 1}<i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" data-a="cbHint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div id="skw" class="skw"></div>\n <div class="cbpal" role="radiogroup" aria-label="Couleurs">${e.pal.map((e, t) => `<button class="cbsw${cbLight(e) ? " lt" : ""}" role="radio" data-a="cbSel" data-v="${t + 1}" style="--c:${e}" aria-label="Couleur ${t + 1}"><b>${t + 1}</b><i></i></button>`).join("")}</div>\n <div class="cbw"><canvas id="cbc" aria-label="Dessin à colorier"></canvas></div>\n <p class="m" id="m" role="status" aria-live="polite"></p>\n </div>`));
   const t = (CB.cv = $("#cbc"));
   ((CB.x = t.getContext("2d")),
     cbSizeC(),
@@ -706,11 +706,11 @@ function cbActs() {
       cbHint: () => {
         if (!CB.ok && cbLeft(CB.sel)) {
           if (!UNL()) {
-            if (fl < 1) {
+            if (fl < PXI) {
               const e = $("#m");
-              return void (e && (e.textContent = "Il te manque une bulle pour un indice."));
+              return void (e && (e.textContent = "Il te manque des bulles pour un indice."));
             }
-            ((fl -= 1), st.set("fl", fl));
+            ((fl -= PXI), st.set("fl", fl));
             const e = $(".chip:not(.hintb)");
             e && (e.textContent = "🫧 " + FLX());
           }
@@ -2181,7 +2181,7 @@ function cdScreen() {
     e && (e.hidden = !0);
   }
   const e = CD.M;
-  app.innerHTML = `<div class="cds"><div class="top stk"><button class="back" data-a="cdBk">‹ Retour</button><button class="tl tlk" data-a="cSkip" data-v="cd" aria-label="Niveau ${CDPOS[CD.l] + 1} : toucher pour passer ce niveau"><span class="tlf">Niveau</span><span class="tls">Niv.</span>&nbsp;${(CD.l >= 1e3 ? CD.l - 999 : CDPOS[CD.l] + 1)}<i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" data-a="cdHint" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div id="skw" class="skw"></div>\n <div class="cdw" id="cdw"><canvas id="cdc" aria-label="Dessin à colorier : glisse pour te déplacer, pince pour zoomer, touche une zone pour la colorier"></canvas><div class="cdz"><button data-a="cdZ" data-v="1" aria-label="Zoomer">+</button><button data-a="cdZ" data-v="-1" aria-label="Dézoomer">−</button></div></div>\n <div class="cdpal" id="cdpal" role="radiogroup" aria-label="Couleurs">${e.pal.map((e, t) => `<button class="cdsw${cbLight(e) ? " lt" : ""}" role="radio" data-a="cdSel" data-v="${t + 1}" style="--c:${e}" aria-label="Couleur ${t + 1}"><b>${t + 1}</b></button>`).join("")}</div>\n <p class="m" id="m" role="status" aria-live="polite"></p></div>`;
+  app.innerHTML = `<div class="cds"><div class="top stk"><button class="back" data-a="cdBk">‹ Retour</button><button class="tl tlk" data-a="cSkip" data-v="cd" aria-label="Niveau ${CDPOS[CD.l] + 1} : toucher pour passer ce niveau"><span class="tlf">Niveau</span><span class="tls">Niv.</span>&nbsp;${(CD.l >= 1e3 ? CD.l - 999 : CDPOS[CD.l] + 1)}<i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" data-a="cdHint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div id="skw" class="skw"></div>\n <div class="cdw" id="cdw"><canvas id="cdc" aria-label="Dessin à colorier : glisse pour te déplacer, pince pour zoomer, touche une zone pour la colorier"></canvas><div class="cdz"><button data-a="cdZ" data-v="1" aria-label="Zoomer">+</button><button data-a="cdZ" data-v="-1" aria-label="Dézoomer">−</button></div></div>\n <div class="cdpal" id="cdpal" role="radiogroup" aria-label="Couleurs">${e.pal.map((e, t) => `<button class="cdsw${cbLight(e) ? " lt" : ""}" role="radio" data-a="cdSel" data-v="${t + 1}" style="--c:${e}" aria-label="Couleur ${t + 1}"><b>${t + 1}</b></button>`).join("")}</div>\n <p class="m" id="m" role="status" aria-live="polite"></p></div>`;
   const t = (CD.cv = $("#cdc"));
   CD.x = t.getContext("2d");
   const a = document.createElement("canvas");
@@ -2534,11 +2534,11 @@ setTimeout(() =>
         t = CD.M.R.map((e, t) => t).filter((t) => CD.M.R[t].c === e && !CD.f[t]);
       if (!t.length) return;
       if (!UNL()) {
-        if (fl < 1) {
+        if (fl < PXI) {
           const e = $("#m");
-          return void (e && (e.textContent = "Il te manque une bulle pour un indice."));
+          return void (e && (e.textContent = "Il te manque des bulles pour un indice."));
         }
-        ((fl -= 1), st.set("fl", fl));
+        ((fl -= PXI), st.set("fl", fl));
         const e = $(".chip:not(.hintb)");
         e && (e.textContent = "🫧 " + FLX());
       }

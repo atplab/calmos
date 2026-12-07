@@ -235,7 +235,7 @@ function pSudoku(e) {
     }),
     (act.hint = () => {
       let e = n >= 0 && !t[n] && s[n] !== a[n] ? n : s.findIndex((e, t) => e !== a[t]);
-      e < 0 || !spend(1) || (H.push([e, s[e], N.slice()]), (s[e] = a[e]), (n = e), r(), l());
+      e < 0 || !spend(PXI) || (H.push([e, s[e], N.slice()]), (s[e] = a[e]), (n = e), r(), l());
     }),
     r(),
     T &&

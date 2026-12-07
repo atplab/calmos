@@ -689,7 +689,7 @@ function pCasc(e) {
               e.filter((e) => e !== t),
             )
           ) {
-            if (!spend(1)) return;
+            if (!spend(PXI)) return;
             return ((m = S(a[0][1]) + "," + a[0][0]), void x());
           }
     }),
@@ -859,7 +859,7 @@ function pSearch0(e) {
   }),
     (act.hint = () => {
       const e = a.filter((e) => !i.includes(e));
-      e.length && spend(1) && ((c = n[e[0]][0]), h());
+      e.length && spend(PXI) && ((c = n[e[0]][0]), h());
     }),
     // tutoriel (games/mots-caches/tuto.js) : cases ("ligne,colonne") d'un mot encore caché, mots trouvés
     (window.MCTU = () => ({

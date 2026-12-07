@@ -397,7 +397,7 @@ function p2048(e) {
         }
         i > s && ((s = i), (t = n));
       }
-      if (t < 0 || !spend(1)) return;
+      if (t < 0 || !spend(PXI)) return;
       const n = $("#g2ar");
       ((n.className = "g2ar"),
         n.offsetWidth,

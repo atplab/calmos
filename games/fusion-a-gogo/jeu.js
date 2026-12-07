@@ -1177,7 +1177,7 @@ function pPlan(e) {
       I ||
         O ||
         !v.length ||
-        (spend(1) &&
+        (spend(PXI) &&
           (v
             .slice()
             .sort((e, t) => e.k - t.k || t.y - e.y)

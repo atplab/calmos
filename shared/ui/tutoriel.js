@@ -119,7 +119,7 @@
           });
         } catch (e) {}
       },
-      t: "Déjà 4 mots trouvés ! Je t’offre 2 🫧. S’il te manque un mot, touche l’<b>ampoule</b> : un indice coûte 1 bulle et te révèle des lettres.",
+      t: "Déjà 4 mots trouvés ! Je t’offre 2 🫧. S’il te manque un mot, touche l’<b>ampoule</b> : un indice coûte 5 bulles et te révèle des lettres.",
     },
     {
       m: "f",

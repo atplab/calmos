@@ -34333,6 +34333,8 @@ const msg = (e) => {
         t && t.textContent === e && (t.textContent = "");
       }, 5e3))));
 };
+/* prix d'un indice dans tous les jeux (étape 5 de l'aquarium : on gagne ~4 × plus de bulles) */
+const PXI = 5;
 const spend = (e) => {
   if (UNL()) return !0;
   if (fl < e) return (msg("Il te manque quelques bulles."), !1);
@@ -34360,7 +34362,7 @@ const frame = (e, t) => {
       return daily || INFG || "quiz" === cur || "match3" === cur
         ? `<span class="tl">${e}</span>`
         : `<button class="tl tlk" data-a="skip" aria-label="${e} : toucher pour passer ce niveau">${isX(cur, lv) ? e : '<span class="tlf">Niveau&nbsp;' + (lv + 1) + '</span><span class="tls">Niv.' + (lv + 1) + "</span>"}<i aria-hidden="true">⏭</i></button>`;
-    })()}<div class="tr">${t ? `<button class="hb hintb" data-a="hint" aria-label="Indice : coûte ${t} bulle${t > 1 ? "s" : ""}">${HBI(t)}</button>` : ""}<div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-${cur}" aria-label="${ALL.find((e) => e.id === cur).n}"><p class="m" id="m" role="status" aria-live="polite"></p>${e}</section>${daily ? "" : '<div class="skw" id="skw"></div>'}`));
+    })()}<div class="tr">${t ? `<button class="hb hintb" data-a="hint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button>` : ""}<div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-${cur}" aria-label="${ALL.find((e) => e.id === cur).n}"><p class="m" id="m" role="status" aria-live="polite"></p>${e}</section>${daily ? "" : '<div class="skw" id="skw"></div>'}`));
 };
 const favs = () => {
   const e = st.get("fav", null);
@@ -34645,7 +34647,7 @@ function pCherche(e) {
   (($("#nav").hidden = !0),
     (mt = "m"),
     keep(),
-    (app.innerHTML = `<div class="hf" id="hf" style="--bc1:${a.bc[0]};--bc2:${a.bc[1]};--bink:${a.bc[2]};--bem:'${[...a.ge.filter((e) => e.length <= 4).slice(0, 7)].join(" ")}  '"><div class="hv" id="hv"><div class="hw" id="hw" style="width:1000px;height:1400px">${n.html}</div></div>\n<div class="htb"></div>\n<div class="hhd"><button class="back" data-a="back" data-v="hub">‹ Retour</button><span class="hsp"></span><button class="hb skh" data-a="skip">Passer</button><button class="hb hintb" data-a="hint" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${FLX()}</div></div>\n<p class="m hmsg" id="m" role="status" aria-live="polite"></p>\n<div class="skw" id="skw"></div>\n<div class="hbar"><button class="hzb" data-a="chz" data-v="-1" aria-label="Rétrécir">−</button><div class="htr" id="htr" aria-label="À trouver">${d()}</div><button class="hzb" data-a="chz" data-v="1" aria-label="Agrandir">+</button></div>\n${r ? `<div class="hov" id="hov"><div class="hcd glass"><h2>${a.n}</h2><p>${a.s}</p><div class="hli">${o.map((e) => `<span>${"g" === e.k ? '<i class="hg">' + qzGuy("ask") + "</i>" : "<i>" + e.e + "</i>"}<em>${e.n}</em></span>`).join("")}</div><button class="btn" data-a="chgo">C’est parti</button></div></div>` : ""}</div>`));
+    (app.innerHTML = `<div class="hf" id="hf" style="--bc1:${a.bc[0]};--bc2:${a.bc[1]};--bink:${a.bc[2]};--bem:'${[...a.ge.filter((e) => e.length <= 4).slice(0, 7)].join(" ")}  '"><div class="hv" id="hv"><div class="hw" id="hw" style="width:1000px;height:1400px">${n.html}</div></div>\n<div class="htb"></div>\n<div class="hhd"><button class="back" data-a="back" data-v="hub">‹ Retour</button><span class="hsp"></span><button class="hb skh" data-a="skip">Passer</button><button class="hb hintb" data-a="hint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button><div class="chip">🫧 ${FLX()}</div></div>\n<p class="m hmsg" id="m" role="status" aria-live="polite"></p>\n<div class="skw" id="skw"></div>\n<div class="hbar"><button class="hzb" data-a="chz" data-v="-1" aria-label="Rétrécir">−</button><div class="htr" id="htr" aria-label="À trouver">${d()}</div><button class="hzb" data-a="chz" data-v="1" aria-label="Agrandir">+</button></div>\n${r ? `<div class="hov" id="hov"><div class="hcd glass"><h2>${a.n}</h2><p>${a.s}</p><div class="hli">${o.map((e) => `<span>${"g" === e.k ? '<i class="hg">' + qzGuy("ask") + "</i>" : "<i>" + e.e + "</i>"}<em>${e.n}</em></span>`).join("")}</div><button class="btn" data-a="chgo">C’est parti</button></div></div>` : ""}</div>`));
   const f = $("#hv"),
     u = $("#hw");
   let h = 1,
@@ -34866,7 +34868,7 @@ function pCherche(e) {
     (act.hint = () => {
       if (r || l) return;
       const e = o.map((e, t) => t).filter((e) => !i.includes(e));
-      if (!e.length || !spend(1)) return;
+      if (!e.length || !spend(PXI)) return;
       const t = e[Math.floor(Math.random() * e.length)],
         a = o[t];
       (u.classList.add("sm"),
@@ -38801,7 +38803,7 @@ function pPhrase(e) {
     }),
     (act.hint = () => {
       const e = p();
-      e < 0 || !spend(1) || b(e);
+      e < 0 || !spend(PXI) || b(e);
     }),
     // tutoriel (games/phrases-mysteres/tuto.js) : mot attendu dans le trou choisi, mots placés
     (window.PHTU = () => ({ mot: d >= 0 && !c.includes(d) ? s(d) : "", F: c.length })),
@@ -39786,7 +39788,7 @@ function pCross(e) {
         const t = a[e];
         return !i(t) && t.v !== t.ch;
       });
-      e && spend(1) && ((f = e), E(a[e].ch, 1));
+      e && spend(PXI) && ((f = e), E(a[e].ch, 1));
     }),
     // tutoriel (games/mots-croises/tuto.js) : lettre attendue dans la case en cours, mots trouvés
     (window.CWTU = () => ({ lettre: a[f] && !i(a[f]) ? a[f].ch : "", ok: s.size, fini: s.has(d), mots: t.map((e) => (s.has(e.i) ? 99 : e.w.length)) })),
@@ -41285,7 +41287,7 @@ function pCasc(e) {
               e.filter((e) => e !== t),
             )
           ) {
-            if (!spend(1)) return;
+            if (!spend(PXI)) return;
             return ((m = S(a[0][1]) + "," + a[0][0]), void x());
           }
     }),
@@ -41455,7 +41457,7 @@ function pSearch0(e) {
   }),
     (act.hint = () => {
       const e = a.filter((e) => !i.includes(e));
-      e.length && spend(1) && ((c = n[e[0]][0]), h());
+      e.length && spend(PXI) && ((c = n[e[0]][0]), h());
     }),
     // tutoriel (games/mots-caches/tuto.js) : cases ("ligne,colonne") d'un mot encore caché, mots trouvés
     (window.MCTU = () => ({
@@ -41840,7 +41842,7 @@ function pSudoku(e) {
     }),
     (act.hint = () => {
       let e = n >= 0 && !t[n] && s[n] !== a[n] ? n : s.findIndex((e, t) => e !== a[t]);
-      e < 0 || !spend(1) || (H.push([e, s[e], N.slice()]), (s[e] = a[e]), (n = e), r(), l());
+      e < 0 || !spend(PXI) || (H.push([e, s[e], N.slice()]), (s[e] = a[e]), (n = e), r(), l());
     }),
     r(),
     T &&
@@ -44448,7 +44450,7 @@ function pMemo(e) {
   };
   ((act.hint = () => {
     !r &&
-      spend(1) &&
+      spend(PXI) &&
       ((r = !0),
       (o = n.map((e, t) => t)),
       up(),
@@ -46481,7 +46483,7 @@ function pMatch(e) {
         t >= 0 && (e = [t]);
       }
       e &&
-        spend(5) &&
+        spend(PXI) &&
         (e.forEach((e) => p[e] && p[e].el.classList.add("hint")),
         clearTimeout(x),
         (x = setTimeout(() => p.forEach((e) => e && e.el.classList.remove("hint")), 2200)));
@@ -48106,7 +48108,7 @@ function pDemen(e) {
     }),
     (act.hint = () => {
       const e = r || E()[0] || [...d][0];
-      if (!e || !spend(1)) return;
+      if (!e || !spend(PXI)) return;
       const t = $("#dmh");
       t &&
         ((t.innerHTML =
@@ -60007,7 +60009,7 @@ function soNew(e, t) {
 function soScreen() {
   (soActs(), (cur = "solitaire"), nv("games"), theme("solitaire"), (SL.el = {}));
   const e = "lv" === SL.mode ? "Niveau " + (SL.lv + 1) : 'Rapide · <span id="sotm">0:00</span>';
-  ((app.innerHTML = `<div id="sog" class="sog"><div class="top stk"><button class="back" data-a="soBk">‹ Solitaire</button><b class="sott">${e}</b><div class="tr"><button class="hb hintb" data-a="soHint" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div class="sob" id="sob"></div><p class="m somsg" id="m" role="status" aria-live="polite"></p><div class="sobt"><button class="btn alt" data-a="soUndo">Annuler</button><button class="btn alt" data-a="soRe">${"lv" === SL.mode ? "Recommencer" : "Nouvelle donne"}</button></div></div>`),
+  ((app.innerHTML = `<div id="sog" class="sog"><div class="top stk"><button class="back" data-a="soBk">‹ Solitaire</button><b class="sott">${e}</b><div class="tr"><button class="hb hintb" data-a="soHint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div class="sob" id="sob"></div><p class="m somsg" id="m" role="status" aria-live="polite"></p><div class="sobt"><button class="btn alt" data-a="soUndo">Annuler</button><button class="btn alt" data-a="soRe">${"lv" === SL.mode ? "Recommencer" : "Nouvelle donne"}</button></div></div>`),
     $("#sob").addEventListener("click", soTap),
     soLay(),
     window.scrollTo(0, 0),
@@ -60401,11 +60403,11 @@ function soActs() {
       soHint: () => {
         if (SL.busy || SL.done) return;
         if (!UNL()) {
-          if (fl < 1) {
+          if (fl < PXI) {
             const e = $("#m");
-            return void (e && (e.textContent = "Il te manque une bulle pour un indice."));
+            return void (e && (e.textContent = "Il te manque des bulles pour un indice."));
           }
-          ((fl -= 1), st.set("fl", fl));
+          ((fl -= PXI), st.set("fl", fl));
           const e = $(".chip:not(.hintb)");
           e && (e.textContent = "🫧 " + FLX());
         }
@@ -65834,7 +65836,7 @@ function cbScreen() {
   }
   const e = CB.G;
   (CB.l,
-    (app.innerHTML = `<div class="cbs"><div class="top stk"><button class="back" data-a="cbBk">‹ Retour</button><button class="tl tlk" data-a="cSkip" data-v="cb" aria-label="Niveau ${CB.l + 1} : toucher pour passer ce niveau"><span class="tlf">Niveau</span><span class="tls">Niv.</span>&nbsp;${CB.l + 1}<i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" data-a="cbHint" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div id="skw" class="skw"></div>\n <div class="cbpal" role="radiogroup" aria-label="Couleurs">${e.pal.map((e, t) => `<button class="cbsw${cbLight(e) ? " lt" : ""}" role="radio" data-a="cbSel" data-v="${t + 1}" style="--c:${e}" aria-label="Couleur ${t + 1}"><b>${t + 1}</b><i></i></button>`).join("")}</div>\n <div class="cbw"><canvas id="cbc" aria-label="Dessin à colorier"></canvas></div>\n <p class="m" id="m" role="status" aria-live="polite"></p>\n </div>`));
+    (app.innerHTML = `<div class="cbs"><div class="top stk"><button class="back" data-a="cbBk">‹ Retour</button><button class="tl tlk" data-a="cSkip" data-v="cb" aria-label="Niveau ${CB.l + 1} : toucher pour passer ce niveau"><span class="tlf">Niveau</span><span class="tls">Niv.</span>&nbsp;${CB.l + 1}<i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" data-a="cbHint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div id="skw" class="skw"></div>\n <div class="cbpal" role="radiogroup" aria-label="Couleurs">${e.pal.map((e, t) => `<button class="cbsw${cbLight(e) ? " lt" : ""}" role="radio" data-a="cbSel" data-v="${t + 1}" style="--c:${e}" aria-label="Couleur ${t + 1}"><b>${t + 1}</b><i></i></button>`).join("")}</div>\n <div class="cbw"><canvas id="cbc" aria-label="Dessin à colorier"></canvas></div>\n <p class="m" id="m" role="status" aria-live="polite"></p>\n </div>`));
   const t = (CB.cv = $("#cbc"));
   ((CB.x = t.getContext("2d")),
     cbSizeC(),
@@ -66032,11 +66034,11 @@ function cbActs() {
       cbHint: () => {
         if (!CB.ok && cbLeft(CB.sel)) {
           if (!UNL()) {
-            if (fl < 1) {
+            if (fl < PXI) {
               const e = $("#m");
-              return void (e && (e.textContent = "Il te manque une bulle pour un indice."));
+              return void (e && (e.textContent = "Il te manque des bulles pour un indice."));
             }
-            ((fl -= 1), st.set("fl", fl));
+            ((fl -= PXI), st.set("fl", fl));
             const e = $(".chip:not(.hintb)");
             e && (e.textContent = "🫧 " + FLX());
           }
@@ -67507,7 +67509,7 @@ function cdScreen() {
     e && (e.hidden = !0);
   }
   const e = CD.M;
-  app.innerHTML = `<div class="cds"><div class="top stk"><button class="back" data-a="cdBk">‹ Retour</button><button class="tl tlk" data-a="cSkip" data-v="cd" aria-label="Niveau ${CDPOS[CD.l] + 1} : toucher pour passer ce niveau"><span class="tlf">Niveau</span><span class="tls">Niv.</span>&nbsp;${(CD.l >= 1e3 ? CD.l - 999 : CDPOS[CD.l] + 1)}<i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" data-a="cdHint" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div id="skw" class="skw"></div>\n <div class="cdw" id="cdw"><canvas id="cdc" aria-label="Dessin à colorier : glisse pour te déplacer, pince pour zoomer, touche une zone pour la colorier"></canvas><div class="cdz"><button data-a="cdZ" data-v="1" aria-label="Zoomer">+</button><button data-a="cdZ" data-v="-1" aria-label="Dézoomer">−</button></div></div>\n <div class="cdpal" id="cdpal" role="radiogroup" aria-label="Couleurs">${e.pal.map((e, t) => `<button class="cdsw${cbLight(e) ? " lt" : ""}" role="radio" data-a="cdSel" data-v="${t + 1}" style="--c:${e}" aria-label="Couleur ${t + 1}"><b>${t + 1}</b></button>`).join("")}</div>\n <p class="m" id="m" role="status" aria-live="polite"></p></div>`;
+  app.innerHTML = `<div class="cds"><div class="top stk"><button class="back" data-a="cdBk">‹ Retour</button><button class="tl tlk" data-a="cSkip" data-v="cd" aria-label="Niveau ${CDPOS[CD.l] + 1} : toucher pour passer ce niveau"><span class="tlf">Niveau</span><span class="tls">Niv.</span>&nbsp;${(CD.l >= 1e3 ? CD.l - 999 : CDPOS[CD.l] + 1)}<i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" data-a="cdHint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div id="skw" class="skw"></div>\n <div class="cdw" id="cdw"><canvas id="cdc" aria-label="Dessin à colorier : glisse pour te déplacer, pince pour zoomer, touche une zone pour la colorier"></canvas><div class="cdz"><button data-a="cdZ" data-v="1" aria-label="Zoomer">+</button><button data-a="cdZ" data-v="-1" aria-label="Dézoomer">−</button></div></div>\n <div class="cdpal" id="cdpal" role="radiogroup" aria-label="Couleurs">${e.pal.map((e, t) => `<button class="cdsw${cbLight(e) ? " lt" : ""}" role="radio" data-a="cdSel" data-v="${t + 1}" style="--c:${e}" aria-label="Couleur ${t + 1}"><b>${t + 1}</b></button>`).join("")}</div>\n <p class="m" id="m" role="status" aria-live="polite"></p></div>`;
   const t = (CD.cv = $("#cdc"));
   CD.x = t.getContext("2d");
   const a = document.createElement("canvas");
@@ -67860,11 +67862,11 @@ setTimeout(() =>
         t = CD.M.R.map((e, t) => t).filter((t) => CD.M.R[t].c === e && !CD.f[t]);
       if (!t.length) return;
       if (!UNL()) {
-        if (fl < 1) {
+        if (fl < PXI) {
           const e = $("#m");
-          return void (e && (e.textContent = "Il te manque une bulle pour un indice."));
+          return void (e && (e.textContent = "Il te manque des bulles pour un indice."));
         }
-        ((fl -= 1), st.set("fl", fl));
+        ((fl -= PXI), st.set("fl", fl));
         const e = $(".chip:not(.hintb)");
         e && (e.textContent = "🫧 " + FLX());
       }
@@ -70958,7 +70960,7 @@ function pDemen2(e) {
         t = C ? f.filter((e) => D(e) < 2).map((e) => e.id) : [],
         a = w || t[0] || e[0];
       if (!a) return void (P().length && msg("Ouvre un carton pour découvrir les objets."));
-      if (!spend(3)) return;
+      if (!spend(PXI)) return;
       const s = $("#dmh");
       if (!s) return;
       const n = DIT[a][2];
@@ -73261,7 +73263,7 @@ function pRoue(e) {
     }),
     (act.hint = () => {
       const e = i.map((e, t) => t).filter((e) => !r.includes(e));
-      if (!e.length || !spend(1)) return;
+      if (!e.length || !spend(PXI)) return;
       const t = e[(Math.random() * e.length) | 0];
       ((l[t] = (l[t] || 0) + 1), l[t] >= i[t].k.length && r.push(t), m(), sv(), p() && setTimeout(win, 900));
     }),
@@ -73441,7 +73443,7 @@ function pAna(e) {
     }),
     (act.hint = () => {
       const e = a.map((e, t) => t).filter((e) => !l.includes(e));
-      if (!e.length || !spend(1)) return;
+      if (!e.length || !spend(PXI)) return;
       const t = e[(Math.random() * e.length) | 0];
       ((c[t] = (c[t] || 0) + 1), c[t] >= a[t].k.length && l.push(t), b(), sv(), m() && setTimeout(win, 900));
     }),
@@ -73660,7 +73662,7 @@ function pAna2(e) {
     }),
     (act.hint = () => {
       const e = a.map((e, t) => t).filter((e) => !u.includes(e));
-      if (!e.length || !spend(1)) return;
+      if (!e.length || !spend(PXI)) return;
       const t = e[(Math.random() * e.length) | 0],
         s = C(t).filter((e) => !v(e)),
         n = s[(Math.random() * s.length) | 0];
@@ -73971,7 +73973,7 @@ function pFlow(e) {
     const e = r.findIndex(
       (e, a) => e.join() !== t.S[a].join() && e.join() !== t.S[a].slice().reverse().join(),
     );
-    if (e < 0 || !spend(1)) return;
+    if (e < 0 || !spend(PXI)) return;
     const a = new Set(t.S[e]);
     r = r.map((s, n) => {
       if (n === e) return t.S[e].slice();
@@ -74383,7 +74385,7 @@ function p2048(e) {
         }
         i > s && ((s = i), (t = n));
       }
-      if (t < 0 || !spend(1)) return;
+      if (t < 0 || !spend(PXI)) return;
       const n = $("#g2ar");
       ((n.className = "g2ar"),
         n.offsetWidth,
@@ -75077,7 +75079,7 @@ function pTeconta(e) {
           (!e || b > e.sc) && (e = { sc: b, ro: t, x: a, y: o });
         }
       e &&
-        spend(1) &&
+        spend(PXI) &&
         ((D = { k: p.k, r: e.ro, x: e.x, y: e.y, t: performance.now() }),
         msg("La place dorée est la plus douce pour cette pièce."));
     }));
@@ -76293,7 +76295,7 @@ function pBrick(e) {
         : se();
     }),
     (act.hint = () => {
-      A || v || S || (spend(1) && ((S = !0), msg("Un filet de neige protège le sol pour un rebond.")));
+      A || v || S || (spend(PXI) && ((S = !0), msg("Un filet de neige protège le sol pour un rebond.")));
     }));
   const ne = () => {
     const e = t.v,
@@ -81175,7 +81177,7 @@ function pPlan(e) {
       I ||
         O ||
         !v.length ||
-        (spend(1) &&
+        (spend(PXI) &&
           (v
             .slice()
             .sort((e, t) => e.k - t.k || t.y - e.y)
@@ -82612,7 +82614,7 @@ function pCuis(e) {
       if (i) return;
       const e = y();
       if (!e) return msg("Tout est en route : patiente un instant.");
-      spend(1) && ((o = e), v());
+      spend(PXI) && ((o = e), v());
     },
   });
   const y = () => {
@@ -82696,7 +82698,7 @@ function pCuis(e) {
         return { k: "W" };
       },
     };
-  ((app.innerHTML = `<div class="kzg ${["bu", "hd", "su"][t.rs]}" id="kzg"><div class="kzt"><button class="back" data-a="back" data-v="hub">‹ Cuisine</button><b>Niveau ${t.L + 1}</b><div class="kztr"><button class="hb hintb" data-a="hint" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div class="kzsc">${kzBg(t.rs)}${kzAmb(t.rs, 3 * t.L)}<div class="kzcu" id="kzcu"></div><div class="kzct"></div></div><p class="m kzm" id="m" role="status" aria-live="polite"></p><div class="kzk" id="kzk"></div><div class="kzov" id="kzov" hidden></div></div>`),
+  ((app.innerHTML = `<div class="kzg ${["bu", "hd", "su"][t.rs]}" id="kzg"><div class="kzt"><button class="back" data-a="back" data-v="hub">‹ Cuisine</button><b>Niveau ${t.L + 1}</b><div class="kztr"><button class="hb hintb" data-a="hint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div class="kzsc">${kzBg(t.rs)}${kzAmb(t.rs, 3 * t.L)}<div class="kzcu" id="kzcu"></div><div class="kzct"></div></div><p class="m kzm" id="m" role="status" aria-live="polite"></p><div class="kzk" id="kzk"></div><div class="kzov" id="kzov" hidden></div></div>`),
     ($("#nav").hidden = !0),
     (mt = "m"));
   const v = () => {
@@ -85361,7 +85363,7 @@ function pBlocs(e) {
           for (let s = 0; s < 8; s++)
             for (let o = 0; o < 8; o++)
               if (h(n, t.s, s, o) && b(m(n, t.s, s, o, 0).H, a)) {
-                if (!spend(1)) return;
+                if (!spend(PXI)) return;
                 return ((u = { i: e, r: s, c: o }), L(), void msg("Essaie de poser cette pièce ici."));
               }
         }
@@ -85957,7 +85959,7 @@ function pTourne(e) {
     (act.hint = () => {
       if (m) return;
       const e = n.map((e, t) => t).filter((e) => n[e] && d(e) !== n[e]);
-      if (!e.length || !spend(1)) return;
+      if (!e.length || !spend(PXI)) return;
       const t = e[Math.floor(Math.random() * e.length)],
         a = g(t);
       ((c[t] += (r[t] - (3 & c[t]) + 4) & 3),
@@ -86387,7 +86389,7 @@ function pMaze(e) {
       const e = mzPath(t, l[l.length - 1], t.e, n);
       e &&
         e.length &&
-        spend(1) &&
+        spend(PXI) &&
         (E.setAttribute("points", h([l[l.length - 1], ...e.slice(0, 6)])),
         E.classList.remove("on"),
         E.getBoundingClientRect(),
@@ -99816,7 +99818,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1681 · gs933${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1682 · gs934${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99825,7 +99827,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1681 · gs933 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1682 · gs934 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -103522,9 +103524,9 @@ const AQPAL = [
   "rasbora", "lanterne", "limace", "devil", "raie",  // 21–25
   "papillon", "gourami", "mandarin", "mainrouge", "meduse",  // 26–30
   "chirurgien", "discus", "perroquet", "levres", "seiche",  // 31–35
-  "gardien", "volant", "rascasse", "ancistrus", "lamantin",  // 36–40
+  "hockey", "volant", "rascasse", "ancistrus", "lamantin",  // 36–40
   "lune", "pompidou", "flowerhorn", "channa", "manchot",  // 41–45
-  "scie", "hockey", "royal", "napoleon", "requinb",  // 46–50 (le lumignon se débloque par le mode histoire)
+  "scie", "gardien", "royal", "napoleon", "requinb",  // 46–50 (hockeyeur au 36 et gardien au 47 : le gardien a besoin du hockeyeur) (le lumignon se débloque par le mode histoire)
 ];
 function aqSpent(e) {
   let t = 0,
@@ -107069,7 +107071,7 @@ const ZNQ = [
     [
       [
         "Comment avoir un indice ?",
-        "Dans la plupart des jeux, un bouton d’indice t’aide quand tu bloques. Chaque indice coûte une bulle. Motuiles, lui, se joue sans indice.",
+        "Dans la plupart des jeux, un bouton d’indice t’aide quand tu bloques. Chaque indice coûte 5 bulles. Motuiles, lui, se joue sans indice.",
       ],
       [
         "Les niveaux ont-ils une fin ?",
@@ -141597,8 +141599,8 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     C.restore();
   }
   // spend() écrit « Il te manque quelques bulles. » dans #m : on l'efface après un moment
-  const payer = () => {
-    if (spend(1)) return true;
+  const payer = (n = 1) => {
+    if (spend(n)) return true;
     clearTimeout(payer.t);
     payer.t = setTimeout(() => {
       const m = $("#m");
@@ -141613,7 +141615,7 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     theme(ID);
     const nav = $("#nav");
     nav && (nav.hidden = true);
-    app.innerHTML = `<div class="cnl" id="cnl"><div class="top stk cnlLt">${bk("cnl")}<button class="tl tlk" data-a="cnlS" aria-label="Niveau : toucher pour passer ce niveau"><span class="tlf">Niveau&nbsp;<span class="cnlnv"></span></span><span class="tls">Niv.<span class="cnlnv"></span></span><i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" id="cnlin" data-a="cnlI" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</div></div></div>
+    app.innerHTML = `<div class="cnl" id="cnl"><div class="top stk cnlLt">${bk("cnl")}<button class="tl tlk" data-a="cnlS" aria-label="Niveau : toucher pour passer ce niveau"><span class="tlf">Niveau&nbsp;<span class="cnlnv"></span></span><span class="tls">Niv.<span class="cnlnv"></span></span><i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" id="cnlin" data-a="cnlI" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button><div class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</div></div></div>
 <div class="skw cnlsk" id="skw"></div><p class="m cnlmg" id="m" role="status" aria-live="polite"></p>
 <canvas id="cnlc" aria-label="Plateau : fais glisser les bateaux pour libérer Zeni"></canvas>
 <div class="cnlb" id="cnlb"><div class="cnlw" id="cnlw" hidden></div></div>
@@ -141656,7 +141658,7 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
       if (!P || P.fin || TR || !P.pl) return;
       const r = N.resoudre(N.etat(P.pl));
       if (!r || r.depasse || !r.solution.length) return;
-      if (!payer()) return;
+      if (!payer(PXI)) return;
       const m = r.solution[0];
       P.ind = { i: m.b, v: m.vers, t: 0 };
       veut();
@@ -163798,7 +163800,7 @@ body.calm.xs-medit .znvw::after {
           }
         }
       if (!bad.length) return;
-      if (!spend(1)) return;
+      if (!spend(PXI)) return;
       const y = bad[(Math.random() * bad.length) | 0];
       for (let x = 0; x < W; x++) {
         const i = y * W + x;
@@ -166806,7 +166808,7 @@ body.calm #tuc.blk .tup.tunu {
           });
         } catch (e) {}
       },
-      t: "Déjà 4 mots trouvés ! Je t’offre 2 🫧. S’il te manque un mot, touche l’<b>ampoule</b> : un indice coûte 1 bulle et te révèle des lettres.",
+      t: "Déjà 4 mots trouvés ! Je t’offre 2 🫧. S’il te manque un mot, touche l’<b>ampoule</b> : un indice coûte 5 bulles et te révèle des lettres.",
     },
     {
       m: "f",
@@ -171213,7 +171215,7 @@ body.calm #tuc.blk .tup.tunu {
       {
         sel: "#sog .hintb",
         pre: sansZone,
-        t: "Bloqué ? L’<b>ampoule</b> te montre un coup (1 🫧).",
+        t: "Bloqué ? L’<b>ampoule</b> te montre un coup (5 🫧).",
       },
       {
         sel: '#sog [data-a="soUndo"]',
@@ -207337,8 +207339,8 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
     "algues", "rocher", "coquillage", "herbier", "benitier", "bulleur", "oursins", "cocotier", "pirogue",
     "arche", "ancre", "coffre", "lucioles", "amphores", "chateau", "ruines", "mosaique", "statue", "epave",
     "portique", "lanterne", "bambous", "lotus", "lampions", "cairn", "ratisse", "pagode", "grenouille", "cerisier",
-    "cheminee", "meduse", "tubicoles", "champis", "eponge", "cristaux", "plumes", "ammonite", "geode", "phospho",
-    "grotterec", "corail", "gorgone", "etoile", "cerveau", "acropora", "tubes", "patinoire", "mous", "patate",
+    "cheminee", "meduse", "tubicoles", "champis", "eponge", "cristaux", "patinoire", "ammonite", "geode", "phospho",
+    "grotterec", "corail", "gorgone", "etoile", "cerveau", "acropora", "tubes", "plumes", "mous", "patate",
     "fusee",
   ];
   const r5 = (x) => 5 * Math.round(x / 5),

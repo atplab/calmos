@@ -191,7 +191,7 @@ function soNew(e, t) {
 function soScreen() {
   (soActs(), (cur = "solitaire"), nv("games"), theme("solitaire"), (SL.el = {}));
   const e = "lv" === SL.mode ? "Niveau " + (SL.lv + 1) : 'Rapide · <span id="sotm">0:00</span>';
-  ((app.innerHTML = `<div id="sog" class="sog"><div class="top stk"><button class="back" data-a="soBk">‹ Solitaire</button><b class="sott">${e}</b><div class="tr"><button class="hb hintb" data-a="soHint" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div class="sob" id="sob"></div><p class="m somsg" id="m" role="status" aria-live="polite"></p><div class="sobt"><button class="btn alt" data-a="soUndo">Annuler</button><button class="btn alt" data-a="soRe">${"lv" === SL.mode ? "Recommencer" : "Nouvelle donne"}</button></div></div>`),
+  ((app.innerHTML = `<div id="sog" class="sog"><div class="top stk"><button class="back" data-a="soBk">‹ Solitaire</button><b class="sott">${e}</b><div class="tr"><button class="hb hintb" data-a="soHint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div class="sob" id="sob"></div><p class="m somsg" id="m" role="status" aria-live="polite"></p><div class="sobt"><button class="btn alt" data-a="soUndo">Annuler</button><button class="btn alt" data-a="soRe">${"lv" === SL.mode ? "Recommencer" : "Nouvelle donne"}</button></div></div>`),
     $("#sob").addEventListener("click", soTap),
     soLay(),
     window.scrollTo(0, 0),
@@ -585,11 +585,11 @@ function soActs() {
       soHint: () => {
         if (SL.busy || SL.done) return;
         if (!UNL()) {
-          if (fl < 1) {
+          if (fl < PXI) {
             const e = $("#m");
-            return void (e && (e.textContent = "Il te manque une bulle pour un indice."));
+            return void (e && (e.textContent = "Il te manque des bulles pour un indice."));
           }
-          ((fl -= 1), st.set("fl", fl));
+          ((fl -= PXI), st.set("fl", fl));
           const e = $(".chip:not(.hintb)");
           e && (e.textContent = "🫧 " + FLX());
         }

@@ -82,8 +82,8 @@
     "algues", "rocher", "coquillage", "herbier", "benitier", "bulleur", "oursins", "cocotier", "pirogue",
     "arche", "ancre", "coffre", "lucioles", "amphores", "chateau", "ruines", "mosaique", "statue", "epave",
     "portique", "lanterne", "bambous", "lotus", "lampions", "cairn", "ratisse", "pagode", "grenouille", "cerisier",
-    "cheminee", "meduse", "tubicoles", "champis", "eponge", "cristaux", "plumes", "ammonite", "geode", "phospho",
-    "grotterec", "corail", "gorgone", "etoile", "cerveau", "acropora", "tubes", "patinoire", "mous", "patate",
+    "cheminee", "meduse", "tubicoles", "champis", "eponge", "cristaux", "patinoire", "ammonite", "geode", "phospho",
+    "grotterec", "corail", "gorgone", "etoile", "cerveau", "acropora", "tubes", "plumes", "mous", "patate",
     "fusee",
   ];
   const r5 = (x) => 5 * Math.round(x / 5),

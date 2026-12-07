@@ -110,7 +110,7 @@ function pRoue(e) {
     }),
     (act.hint = () => {
       const e = i.map((e, t) => t).filter((e) => !r.includes(e));
-      if (!e.length || !spend(1)) return;
+      if (!e.length || !spend(PXI)) return;
       const t = e[(Math.random() * e.length) | 0];
       ((l[t] = (l[t] || 0) + 1), l[t] >= i[t].k.length && r.push(t), m(), sv(), p() && setTimeout(win, 900));
     }),

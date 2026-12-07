@@ -624,7 +624,7 @@ function pTeconta(e) {
           (!e || b > e.sc) && (e = { sc: b, ro: t, x: a, y: o });
         }
       e &&
-        spend(1) &&
+        spend(PXI) &&
         ((D = { k: p.k, r: e.ro, x: e.x, y: e.y, t: performance.now() }),
         msg("La place dorée est la plus douce pour cette pièce."));
     }));

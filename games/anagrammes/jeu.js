@@ -159,7 +159,7 @@ function pAna(e) {
     }),
     (act.hint = () => {
       const e = a.map((e, t) => t).filter((e) => !l.includes(e));
-      if (!e.length || !spend(1)) return;
+      if (!e.length || !spend(PXI)) return;
       const t = e[(Math.random() * e.length) | 0];
       ((c[t] = (c[t] || 0) + 1), c[t] >= a[t].k.length && l.push(t), b(), sv(), m() && setTimeout(win, 900));
     }),
@@ -378,7 +378,7 @@ function pAna2(e) {
     }),
     (act.hint = () => {
       const e = a.map((e, t) => t).filter((e) => !u.includes(e));
-      if (!e.length || !spend(1)) return;
+      if (!e.length || !spend(PXI)) return;
       const t = e[(Math.random() * e.length) | 0],
         s = C(t).filter((e) => !v(e)),
         n = s[(Math.random() * s.length) | 0];

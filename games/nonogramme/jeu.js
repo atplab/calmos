@@ -2376,7 +2376,7 @@
           }
         }
       if (!bad.length) return;
-      if (!spend(1)) return;
+      if (!spend(PXI)) return;
       const y = bad[(Math.random() * bad.length) | 0];
       for (let x = 0; x < W; x++) {
         const i = y * W + x;

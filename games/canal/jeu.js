@@ -1486,8 +1486,8 @@
     C.restore();
   }
   // spend() écrit « Il te manque quelques bulles. » dans #m : on l'efface après un moment
-  const payer = () => {
-    if (spend(1)) return true;
+  const payer = (n = 1) => {
+    if (spend(n)) return true;
     clearTimeout(payer.t);
     payer.t = setTimeout(() => {
       const m = $("#m");
@@ -1502,7 +1502,7 @@
     theme(ID);
     const nav = $("#nav");
     nav && (nav.hidden = true);
-    app.innerHTML = `<div class="cnl" id="cnl"><div class="top stk cnlLt">${bk("cnl")}<button class="tl tlk" data-a="cnlS" aria-label="Niveau : toucher pour passer ce niveau"><span class="tlf">Niveau&nbsp;<span class="cnlnv"></span></span><span class="tls">Niv.<span class="cnlnv"></span></span><i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" id="cnlin" data-a="cnlI" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</div></div></div>
+    app.innerHTML = `<div class="cnl" id="cnl"><div class="top stk cnlLt">${bk("cnl")}<button class="tl tlk" data-a="cnlS" aria-label="Niveau : toucher pour passer ce niveau"><span class="tlf">Niveau&nbsp;<span class="cnlnv"></span></span><span class="tls">Niv.<span class="cnlnv"></span></span><i aria-hidden="true">⏭</i></button><div class="tr"><button class="hb hintb" id="cnlin" data-a="cnlI" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button><div class="chip">🫧 ${typeof FLX === "function" ? FLX() : ""}</div></div></div>
 <div class="skw cnlsk" id="skw"></div><p class="m cnlmg" id="m" role="status" aria-live="polite"></p>
 <canvas id="cnlc" aria-label="Plateau : fais glisser les bateaux pour libérer Zeni"></canvas>
 <div class="cnlb" id="cnlb"><div class="cnlw" id="cnlw" hidden></div></div>
@@ -1545,7 +1545,7 @@
       if (!P || P.fin || TR || !P.pl) return;
       const r = N.resoudre(N.etat(P.pl));
       if (!r || r.depasse || !r.solution.length) return;
-      if (!payer()) return;
+      if (!payer(PXI)) return;
       const m = r.solution[0];
       P.ind = { i: m.b, v: m.vers, t: 0 };
       veut();

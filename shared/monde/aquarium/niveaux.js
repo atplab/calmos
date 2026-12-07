@@ -24,9 +24,9 @@ const AQPAL = [
   "rasbora", "lanterne", "limace", "devil", "raie",  // 21–25
   "papillon", "gourami", "mandarin", "mainrouge", "meduse",  // 26–30
   "chirurgien", "discus", "perroquet", "levres", "seiche",  // 31–35
-  "gardien", "volant", "rascasse", "ancistrus", "lamantin",  // 36–40
+  "hockey", "volant", "rascasse", "ancistrus", "lamantin",  // 36–40
   "lune", "pompidou", "flowerhorn", "channa", "manchot",  // 41–45
-  "scie", "hockey", "royal", "napoleon", "requinb",  // 46–50 (le lumignon se débloque par le mode histoire)
+  "scie", "gardien", "royal", "napoleon", "requinb",  // 46–50 (hockeyeur au 36 et gardien au 47 : le gardien a besoin du hockeyeur) (le lumignon se débloque par le mode histoire)
 ];
 function aqSpent(e) {
   let t = 0,

@@ -433,7 +433,7 @@ function pBlocs(e) {
           for (let s = 0; s < 8; s++)
             for (let o = 0; o < 8; o++)
               if (h(n, t.s, s, o) && b(m(n, t.s, s, o, 0).H, a)) {
-                if (!spend(1)) return;
+                if (!spend(PXI)) return;
                 return ((u = { i: e, r: s, c: o }), L(), void msg("Essaie de poser cette pièce ici."));
               }
         }

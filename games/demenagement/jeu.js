@@ -820,7 +820,7 @@ function pDemen2(e) {
         t = C ? f.filter((e) => D(e) < 2).map((e) => e.id) : [],
         a = w || t[0] || e[0];
       if (!a) return void (P().length && msg("Ouvre un carton pour découvrir les objets."));
-      if (!spend(3)) return;
+      if (!spend(PXI)) return;
       const s = $("#dmh");
       if (!s) return;
       const n = DIT[a][2];

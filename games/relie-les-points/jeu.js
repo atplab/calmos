@@ -263,7 +263,7 @@ function pFlow(e) {
     const e = r.findIndex(
       (e, a) => e.join() !== t.S[a].join() && e.join() !== t.S[a].slice().reverse().join(),
     );
-    if (e < 0 || !spend(1)) return;
+    if (e < 0 || !spend(PXI)) return;
     const a = new Set(t.S[e]);
     r = r.map((s, n) => {
       if (n === e) return t.S[e].slice();

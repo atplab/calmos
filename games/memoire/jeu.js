@@ -63,7 +63,7 @@ function pMemo(e) {
   };
   ((act.hint = () => {
     !r &&
-      spend(1) &&
+      spend(PXI) &&
       ((r = !0),
       (o = n.map((e, t) => t)),
       up(),

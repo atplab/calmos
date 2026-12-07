@@ -435,7 +435,7 @@ function pTourne(e) {
     (act.hint = () => {
       if (m) return;
       const e = n.map((e, t) => t).filter((e) => n[e] && d(e) !== n[e]);
-      if (!e.length || !spend(1)) return;
+      if (!e.length || !spend(PXI)) return;
       const t = e[Math.floor(Math.random() * e.length)],
         a = g(t);
       ((c[t] += (r[t] - (3 & c[t]) + 4) & 3),

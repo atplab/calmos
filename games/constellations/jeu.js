@@ -2020,7 +2020,7 @@ function pMatch(e) {
         t >= 0 && (e = [t]);
       }
       e &&
-        spend(5) &&
+        spend(PXI) &&
         (e.forEach((e) => p[e] && p[e].el.classList.add("hint")),
         clearTimeout(x),
         (x = setTimeout(() => p.forEach((e) => e && e.el.classList.remove("hint")), 2200)));

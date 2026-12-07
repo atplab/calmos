@@ -400,7 +400,7 @@ function pMaze(e) {
       const e = mzPath(t, l[l.length - 1], t.e, n);
       e &&
         e.length &&
-        spend(1) &&
+        spend(PXI) &&
         (E.setAttribute("points", h([l[l.length - 1], ...e.slice(0, 6)])),
         E.classList.remove("on"),
         E.getBoundingClientRect(),

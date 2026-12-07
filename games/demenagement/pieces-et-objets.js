@@ -1548,7 +1548,7 @@ function pDemen(e) {
     }),
     (act.hint = () => {
       const e = r || E()[0] || [...d][0];
-      if (!e || !spend(1)) return;
+      if (!e || !spend(PXI)) return;
       const t = $("#dmh");
       t &&
         ((t.innerHTML =

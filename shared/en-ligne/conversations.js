@@ -140,7 +140,7 @@ const ZNQ = [
     [
       [
         "Comment avoir un indice ?",
-        "Dans la plupart des jeux, un bouton d’indice t’aide quand tu bloques. Chaque indice coûte une bulle. Motuiles, lui, se joue sans indice.",
+        "Dans la plupart des jeux, un bouton d’indice t’aide quand tu bloques. Chaque indice coûte 5 bulles. Motuiles, lui, se joue sans indice.",
       ],
       [
         "Les niveaux ont-ils une fin ?",

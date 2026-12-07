@@ -126,7 +126,7 @@ function pPhrase(e) {
     }),
     (act.hint = () => {
       const e = p();
-      e < 0 || !spend(1) || b(e);
+      e < 0 || !spend(PXI) || b(e);
     }),
     // tutoriel (games/phrases-mysteres/tuto.js) : mot attendu dans le trou choisi, mots placés
     (window.PHTU = () => ({ mot: d >= 0 && !c.includes(d) ? s(d) : "", F: c.length })),

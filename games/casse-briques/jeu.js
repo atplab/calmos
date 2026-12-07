@@ -803,7 +803,7 @@ function pBrick(e) {
         : se();
     }),
     (act.hint = () => {
-      A || v || S || (spend(1) && ((S = !0), msg("Un filet de neige protège le sol pour un rebond.")));
+      A || v || S || (spend(PXI) && ((S = !0), msg("Un filet de neige protège le sol pour un rebond.")));
     }));
   const ne = () => {
     const e = t.v,

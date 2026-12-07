@@ -150,7 +150,7 @@ function pCherche(e) {
   (($("#nav").hidden = !0),
     (mt = "m"),
     keep(),
-    (app.innerHTML = `<div class="hf" id="hf" style="--bc1:${a.bc[0]};--bc2:${a.bc[1]};--bink:${a.bc[2]};--bem:'${[...a.ge.filter((e) => e.length <= 4).slice(0, 7)].join(" ")}  '"><div class="hv" id="hv"><div class="hw" id="hw" style="width:1000px;height:1400px">${n.html}</div></div>\n<div class="htb"></div>\n<div class="hhd"><button class="back" data-a="back" data-v="hub">‹ Retour</button><span class="hsp"></span><button class="hb skh" data-a="skip">Passer</button><button class="hb hintb" data-a="hint" aria-label="Indice : coûte 1 bulle">${HBI(1)}</button><div class="chip">🫧 ${FLX()}</div></div>\n<p class="m hmsg" id="m" role="status" aria-live="polite"></p>\n<div class="skw" id="skw"></div>\n<div class="hbar"><button class="hzb" data-a="chz" data-v="-1" aria-label="Rétrécir">−</button><div class="htr" id="htr" aria-label="À trouver">${d()}</div><button class="hzb" data-a="chz" data-v="1" aria-label="Agrandir">+</button></div>\n${r ? `<div class="hov" id="hov"><div class="hcd glass"><h2>${a.n}</h2><p>${a.s}</p><div class="hli">${o.map((e) => `<span>${"g" === e.k ? '<i class="hg">' + qzGuy("ask") + "</i>" : "<i>" + e.e + "</i>"}<em>${e.n}</em></span>`).join("")}</div><button class="btn" data-a="chgo">C’est parti</button></div></div>` : ""}</div>`));
+    (app.innerHTML = `<div class="hf" id="hf" style="--bc1:${a.bc[0]};--bc2:${a.bc[1]};--bink:${a.bc[2]};--bem:'${[...a.ge.filter((e) => e.length <= 4).slice(0, 7)].join(" ")}  '"><div class="hv" id="hv"><div class="hw" id="hw" style="width:1000px;height:1400px">${n.html}</div></div>\n<div class="htb"></div>\n<div class="hhd"><button class="back" data-a="back" data-v="hub">‹ Retour</button><span class="hsp"></span><button class="hb skh" data-a="skip">Passer</button><button class="hb hintb" data-a="hint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button><div class="chip">🫧 ${FLX()}</div></div>\n<p class="m hmsg" id="m" role="status" aria-live="polite"></p>\n<div class="skw" id="skw"></div>\n<div class="hbar"><button class="hzb" data-a="chz" data-v="-1" aria-label="Rétrécir">−</button><div class="htr" id="htr" aria-label="À trouver">${d()}</div><button class="hzb" data-a="chz" data-v="1" aria-label="Agrandir">+</button></div>\n${r ? `<div class="hov" id="hov"><div class="hcd glass"><h2>${a.n}</h2><p>${a.s}</p><div class="hli">${o.map((e) => `<span>${"g" === e.k ? '<i class="hg">' + qzGuy("ask") + "</i>" : "<i>" + e.e + "</i>"}<em>${e.n}</em></span>`).join("")}</div><button class="btn" data-a="chgo">C’est parti</button></div></div>` : ""}</div>`));
   const f = $("#hv"),
     u = $("#hw");
   let h = 1,
@@ -371,7 +371,7 @@ function pCherche(e) {
     (act.hint = () => {
       if (r || l) return;
       const e = o.map((e, t) => t).filter((e) => !i.includes(e));
-      if (!e.length || !spend(1)) return;
+      if (!e.length || !spend(PXI)) return;
       const t = e[Math.floor(Math.random() * e.length)],
         a = o[t];
       (u.classList.add("sm"),
