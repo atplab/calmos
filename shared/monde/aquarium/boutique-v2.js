@@ -315,10 +315,11 @@
     const e = aqRead(),
       tab = S.tab;
     sh.classList.add("bq2");
-    let bq = sh.querySelector(".bq");
+    sh.dataset.bqm = "shop";
+    let bq = sh.querySelector(".bq.bqs");
     if (!bq) {
       bq = document.createElement("div");
-      bq.className = "bq";
+      bq.className = "bq bqs";
       bq.innerHTML =
         `<div class="bqfd">${TABS.map(([k]) => `<div class="bqbg t-${k}"><div class="bqtop">${TOP[k]()}</div><div class="bqmot">${MOT[k]()}</div></div>`).join("")}</div>` +
         `<div class="bqh aqsht"><i class="bqgr"></i><div class="bqhd"><h2>Boutique</h2><span class="bqsol"></span><span class="bqsp"></span><button class="bqx" data-a="aqclose" aria-label="Fermer">${XI}</button></div>` +
@@ -327,6 +328,7 @@
       sh.appendChild(bq);
     }
     bq.dataset.tab = tab;
+    vis(sh, bq);
     bq.querySelector(".bqsol").innerHTML = `${FLX()} ${BUL}`;
     bq.querySelectorAll(".bqtb button").forEach((b) => b.classList.toggle("on", b.dataset.v === tab));
     bq.querySelectorAll(".bqbg").forEach((b) => b.classList.toggle("on", b.classList.contains("t-" + tab)));
@@ -360,8 +362,16 @@
   function taille(g) {
     if (!g) return;
     const H = g.clientHeight,
-      gap = 10,
-      r = H >= 3 * 104 + 2 * gap ? 3 : 2,
+      gap = 10;
+    if (g.classList.contains("r2")) {
+      const r = H >= 2 * 200 + gap ? 2 : 1,
+        h = Math.min(250, Math.floor((H - gap * (r - 1)) / r));
+      g.style.setProperty("--r", r);
+      g.style.setProperty("--ch", h + "px");
+      g.style.setProperty("--cw", Math.round(Math.min(190, h * 0.82)) + "px");
+      return;
+    }
+    const r = H >= 3 * 104 + 2 * gap ? 3 : 2,
       h = Math.min(r === 3 ? 170 : 150, Math.floor((H - gap * (r - 1)) / r));
     g.style.setProperty("--r", r);
     g.style.setProperty("--ch", h + "px");
@@ -393,7 +403,181 @@
   }
   const quitter = () => {
     const sh = $("#aqsh");
-    sh && sh.classList.remove("bq2");
+    sh && (sh.classList.remove("bq2"), delete sh.dataset.bqm);
+  };
+  const vis = (sh, bq) => sh.querySelectorAll(":scope > .bq").forEach((b) => b.classList.toggle("vis", b === bq));
+  const gVis = () => $("#aqsh .bq.vis .bqg");
+
+  /* ---------- coque commune (inventaire, jardins) : fonds, en-tête, bulles illustrées ---------- */
+  function coque(cls, titre, tabs, cur) {
+    const sh = $("#aqsh");
+    sh.classList.add("bq2");
+    sh.dataset.bqm = cls;
+    let bq = sh.querySelector(".bq." + cls);
+    const sig = tabs.map((t) => t[0]).join();
+    if (!bq || bq.dataset.sig !== sig) {
+      bq && bq.remove();
+      bq = document.createElement("div");
+      bq.className = "bq " + cls;
+      bq.dataset.sig = sig;
+      bq.innerHTML =
+        `<div class="bqfd">${tabs.map(([k, , , , f]) => `<div class="bqbg t-${f}" data-k="${k}"><div class="bqtop">${TOP[f]()}</div><div class="bqmot">${MOT[f]()}</div></div>`).join("")}</div>` +
+        `<div class="bqh aqsht"><i class="bqgr"></i><div class="bqhd"><h2>${titre}</h2><span class="bqsol"></span><span class="bqsp"></span><button class="bqx" data-a="aqclose" aria-label="Fermer">${XI}</button></div>` +
+        `<div class="bqtb">${tabs.map(([k, nm, ic, c, , a]) => `<button data-a="${a}" data-v="${k}" data-k="${k}"><i style="--c1:${c[0]};--c2:${c[1]}">${ic()}</i><span>${nm}</span></button>`).join("")}</div></div>` +
+        '<div class="bqcorps"></div>';
+      sh.appendChild(bq);
+    }
+    vis(sh, bq);
+    bq.dataset.tab = cur;
+    bq.querySelector(".bqsol").innerHTML = `${FLX()} ${BUL}`;
+    bq.querySelectorAll(".bqtb button").forEach((b) => b.classList.toggle("on", b.dataset.k === cur));
+    bq.querySelectorAll(".bqbg").forEach((b) => b.classList.toggle("on", b.dataset.k === cur));
+    return bq.querySelector(".bqcorps");
+  }
+  /* grille + barre + tri en bas ; garde la position si la même vue est redessinée */
+  function grille(C, v, cartesH, F, fk, act2, vide, r2) {
+    const old = C.querySelector(".bqg"),
+      sx = old && old.dataset.v === v ? old.scrollLeft : 0;
+    const haut = C.querySelector(".bqhaut"),
+      hh = haut ? haut.outerHTML : "";
+    C.innerHTML =
+      hh +
+      `<div class="bqgw"><div class="bqg${r2 ? " r2" : ""}" data-v="${v}">${cartesH || `<p class="bqvide">${vide}</p>`}</div><button class="bqar g" data-a="bqar" data-v="-1" aria-label="Précédent">${FL(0)}</button><button class="bqar d" data-a="bqar" data-v="1" aria-label="Suivant">${FL(1)}</button></div>` +
+      `<div class="bqrl"><div class="bqbar"><i></i></div>${F.length > 1 ? `<div class="bqft tx">${F.map(([k, nm, n]) => `<button data-a="${act2}" data-v="${k}" class="${k === fk ? "on" : ""}" aria-label="${nm}">${k === "all" ? '<b class="all"></b>' : ""}<span>${nm}</span>${null != n ? `<i>${n}</i>` : ""}</button>`).join("")}</div>` : ""}</div>`;
+    const g = C.querySelector(".bqg");
+    taille(g);
+    g.scrollLeft = sx;
+    g.onscroll = () => barre(g);
+    barre(g);
+    return g;
+  }
+
+  /* ---------- Inventaire (même style que la boutique) ---------- */
+  const KS = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"],
+    KN = { aq: "Lagon", aq2: "Atlantide", aq3: "Jardin zen", aq4: "Abysses", aq5: "Récif", aq6: "Étoiles", aqpo: "Polaire" },
+    curK = () => ({ b: "aq2", c: "aq3", d: "aq4", e: "aq5", f: "aq6", po: "aqpo" })[window.AQMD && AQMD()] || "aq";
+  const ailleurs = (kind, id) => {
+    const k = curK();
+    for (const o of KS) {
+      if (o === k) continue;
+      const x = st.get(o, null);
+      if (x && x[kind] && ("f" === kind ? x.f[id] && x.f[id].on : x.d[id] === 1)) return o;
+    }
+    return null;
+  };
+  const IVT = [
+    ["fish", "Poissons", () => FS("rouge"), ["#ffe08a", "#f39a3a"], "fish", "bqit"],
+    ["deco", "Décors", () => DS("chateau"), ["#9fe0ff", "#3a86d6"], "deco", "bqit"],
+    ["pco", "Plantes et coraux", () => DS("corail"), ["#b9f0a8", "#3fae6a"], "pco", "bqit"],
+  ];
+  const IV = { tab: "fish", f: "all", arm: null };
+  window.BQI = IV;
+  const BT = { here: "Ranger", stored: "Mettre ici", away: "Déplacer ici" };
+  function rendreInv() {
+    const e = aqRead(),
+      nm = aqNames(e),
+      tous = { fish: [], deco: [], pco: [] };
+    FISH.filter((x) => e.f[x.id]).forEach((x) => {
+      const aw = e.f[x.id].on ? null : ailleurs("f", x.id),
+        s = e.f[x.id].on ? "here" : aw ? "away" : "stored";
+      tous.fish.push({ x, t: "f", s, aw, nom: nm[x.id] || x.n, m: speF(x) ? "s-" + cat(x) : "m-" + theme(x, "f") });
+    });
+    DECO.filter((x) => void 0 !== e.d[x.id]).forEach((x) => {
+      const aw = e.d[x.id] ? null : ailleurs("d", x.id),
+        s = e.d[x.id] ? "here" : aw ? "away" : "stored";
+      tous[PLANTES.has(x.id) ? "pco" : "deco"].push({ x, t: "d", s, aw, nom: x.n, c: (e.dc && e.dc[x.id]) || 0, m: speD(x) ? "s-" + cat(x) : "m-" + theme(x, "d") });
+    });
+    tous[IV.tab] || (IV.tab = "fish");
+    const C = coque("bqi", "Inventaire", IVT, IV.tab),
+      L = tous[IV.tab],
+      n = (s) => L.filter((o) => o.s === s).length,
+      F = [
+        ["all", "Tout", L.length],
+        ["here", "Ici", n("here")],
+        ["stored", "Rangés", n("stored")],
+        ["away", "Ailleurs", n("away")],
+      ].filter((f) => f[0] === "all" || f[2] > 0);
+    F.some((f) => f[0] === IV.f) || (IV.f = "all");
+    const O = { here: 0, stored: 1, away: 2 },
+      vus = L.filter((o) => "all" === IV.f || o.s === IV.f).sort((a, b) => O[a.s] - O[b.s]);
+    /* en-tête : places, bonus, harmonie ; décors : déplacer / remettre */
+    const deco = "fish" !== IV.tab,
+      haut =
+        `<div class="bqhaut"><div class="bqis"><span><b>${aqOn(e).length}<i>/${aqMaxF()}</i></b>poissons ici</span><span><b>${aqDecN(e)}<i>/${aqMaxD()}</i></b>décors ici</span><span><b>×${frN(aqM(e) / 1e3)}</b>bonus</span>${window.aqHarm ? `<span class="${aqHarm(e) ? "on" : ""}"><b>+${aqHarm(e)} %</b>harmonie</span>` : ""}</div>` +
+        (deco
+          ? `<div class="bqia"><button class="bqib" data-a="aqed">${MV} Déplacer les décors</button>${Object.keys(e.p || {}).length ? '<button class="bqil" data-a="aqpr">Remettre à leur place</button>' : ""}</div>`
+          : "") +
+        "</div>";
+    C.querySelector(".bqhaut") ? (C.querySelector(".bqhaut").outerHTML = haut) : C.insertAdjacentHTML("afterbegin", haut);
+    const cartesH = vus
+      .map((o) => {
+        const { x, t, s, aw } = o,
+          art = "f" === t ? fishSVG(x) : dsvg(x),
+          bad = "here" === s ? "✓ Ici" : "away" === s ? KN[aw] : "Rangé",
+          cp = o.c
+            ? `<button class="bqcp${IV.arm === x.id ? " arm" : ""}" data-a="bqdrm" data-v="${x.id}" aria-label="Retirer une copie">${IV.arm === x.id ? "Retirer ?" : "×" + (o.c + 1)}</button>`
+            : "",
+          th = "d" === t && window.aqDecoIci && aqDecoIci(x.id) ? '<i class="bqth" title="Thème de cet aquarium">✦</i>' : "";
+        return `<div class="bqc iv ${o.m} ${s}" data-a="${"f" === t ? "aqtg" : "aqdt"}" data-v="${x.id}" data-k="${t}:${x.id}" role="button" tabindex="0" aria-label="${esc(o.nom)}"><span class="bqb ${s}">${esc(bad)}</span>${cp}<div class="bqart${"d" === t ? " dq" : ""}">${art}</div><b class="bqn">${th}${esc(o.nom)}</b><span class="bqp iv-${s}">${BT[s]}</span></div>`;
+      })
+      .join("");
+    grille(C, "inv:" + IV.tab + ":" + IV.f, cartesH, F, "bqif", L.length ? "Rien dans cette catégorie." : "Rien pour l’instant : va faire un tour à la boutique.");
+    const l = $("#aql");
+    l && (typeof aqpO === "function" && Object.keys(aqpO(e)).length ? (l.dataset.ps = aqpSig(e)) : delete l.dataset.ps);
+  }
+  const MV = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* ---------- Jardins : boutique des plantes et « Mes plantes » ---------- */
+  /* l'ancien panneau (#aql, caché) est rempli comme avant, puis recopié en cartes : toute la logique reste la sienne */
+  const POUSSE =
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="88" rx="28" ry="5" fill="#0e2a1c" opacity=".2"/><path d="M50 86V46" stroke="#3a8a4a" stroke-width="6" stroke-linecap="round"/><path d="M50 56C50 36 64 24 84 22c0 20-14 34-34 34z" fill="#7ed36a"/><path d="M50 56c2-12 12-22 26-26" stroke="#c8f2a8" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/><path d="M50 66C50 50 38 40 20 40c0 16 12 26 30 26z" fill="#5ab85a"/><path d="M48 64c-4-8-12-14-22-16" stroke="#b6eaa0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg>';
+  const POT =
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 56V34" stroke="#3a8a4a" stroke-width="5" stroke-linecap="round"/><path d="M50 40c0-14 10-22 24-22 0 14-10 22-24 22zM50 46c0-12-9-18-21-18 0 12 9 18 21 18z" fill="#7ed36a"/><path d="M24 54h52l-6 34a6 6 0 0 1-6 5H36a6 6 0 0 1-6-5z" fill="#e2865a"/><path d="M22 50h56a3 3 0 0 1 3 3v5H19v-5a3 3 0 0 1 3-3z" fill="#f2a172"/><path d="M30 62l3 24" stroke="#ffc9a8" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>';
+  const JDT = [
+    ["plant", "Boutique", () => POUSSE, ["#c8f5b0", "#3f9e5a"], "pco", "aqtab"],
+    ["gpl", "Mes plantes", () => POT, ["#ffd2b0", "#d0704a"], "deco", "aqtab"],
+  ];
+  const txt = (n) => (n ? n.textContent.trim() : "");
+  const bul = (s) => esc(s).replace(/🫧/g, BUL);
+  function rendreJardin() {
+    const l = $("#aql");
+    if (!l) return;
+    const C = coque("bqj", jardinNom(), JDT, aqTab);
+    const nAi = l.querySelectorAll(".ai").length,
+      infos = [...l.querySelectorAll(":scope > p.aqc")].map(txt).filter((t) => t && (nAi || !/^Aucune plante/.test(t))),
+      btns = [...l.querySelectorAll(":scope > button")].map((b) => {
+        const c = b.cloneNode(!0);
+        c.className = "bqib";
+        return c.outerHTML.replace(/🫧/g, BUL);
+      });
+    const haut =
+      `<div class="bqhaut">${infos.length ? `<p class="bqinfo">${infos.map(esc).join("<br>")}</p>` : ""}` +
+      (btns.length ? `<div class="bqia">${btns.join("")}</div>` : "") +
+      "</div>";
+    C.querySelector(".bqhaut") ? (C.querySelector(".bqhaut").outerHTML = haut) : C.insertAdjacentHTML("afterbegin", haut);
+    const cartesH = [...l.querySelectorAll(".ai")]
+      .map((ai) => {
+        const ap = ai.querySelector(".ap"),
+          b = txt(ai.querySelector(".atx b")),
+          sm = txt(ai.querySelector(".atx small")),
+          bar = ai.querySelector(".aqm-bar"),
+          bt = ai.querySelector("button");
+        let pill = "", a = "";
+        if (bt) {
+          const v = bt.dataset.v ? ` data-v="${esc(bt.dataset.v)}"` : "";
+          bt.disabled
+            ? (pill = `<span class="bqp off">${bul(txt(bt))}</span>`)
+            : ((a = ` data-a="${esc(bt.dataset.a || "")}"${v}`),
+              (pill = `<span class="bqp${bt.classList.contains("low") ? " low" : ""}">${bul(txt(bt).replace(/^Acheter · /, ""))}</span>`));
+        }
+        return `<div class="bqc jd${ai.classList.contains("plh") ? " faim" : ""}"${a} role="button" tabindex="0" aria-label="${esc(b)}"><div class="bqart dq">${ap ? ap.innerHTML : ""}</div><b class="bqn">${esc(b)}</b>${sm ? `<small class="bqd">${bul(sm)}</small>` : ""}${bar ? bar.outerHTML : ""}${pill}</div>`;
+      })
+      .join("");
+    grille(C, "jd:" + aqTab, cartesH, [], "", "", "gpl" === aqTab ? "Aucune plante ici pour l’instant : va faire un tour à la boutique." : "Tu as toutes les plantes.", 1);
+  }
+  const jardinNom = () => {
+    const J = window.AQJ;
+    return J && J.NM ? J.NM[J.md()] || "Jardin" : "Jardin";
   };
 
   /* ---------- branchements ---------- */
@@ -403,8 +587,30 @@
       S.frais = 1;
       rendre();
     },
+    bqit: (k) => {
+      IV.tab = k;
+      IV.f = "all";
+      IV.arm = null;
+      rendreInv();
+    },
+    bqif: (k) => {
+      IV.f = k;
+      rendreInv();
+    },
+    bqdrm: (v) => {
+      if (IV.arm !== v) return (IV.arm = v), rendreInv();
+      IV.arm = null;
+      const s = aqRead(),
+        n = (s.dc && s.dc[v]) || 0;
+      if (!n) return rendreInv();
+      s.p && delete s.p[v + "#" + n];
+      n > 1 ? (s.dc[v] = n - 1) : delete s.dc[v];
+      aqSave(s);
+      aquaRefresh();
+      rendreInv();
+    },
     bqar: (d) => {
-      const g = $("#aqsh .bqg");
+      const g = gVis();
       if (!g) return;
       const c = g.querySelector(".bqc"),
         cw = c ? c.offsetWidth + 10 : 160,
@@ -436,8 +642,30 @@
           console.error(x);
         }
       }
+      if (jardin() && ("plant" === aqTab || "gpl" === aqTab)) {
+        const r = _p.apply(this, arguments);
+        try {
+          rendreJardin();
+          return r;
+        } catch (x) {
+          console.error(x);
+        }
+      }
       quitter();
       return _p.apply(this, arguments);
+    };
+  }
+  {
+    const _iv = aqInv;
+    aqInv = function () {
+      if (!jardin() && $("#aqsh"))
+        try {
+          return rendreInv();
+        } catch (x) {
+          console.error(x);
+        }
+      quitter();
+      return _iv.apply(this, arguments);
     };
   }
   /* le doigt (souris) fait glisser la grille sur ordinateur ; un vrai glissement n'achète rien */
@@ -462,7 +690,7 @@
       d = null;
     });
     addEventListener("resize", () => {
-      const g = $("#aqsh .bqg");
+      const g = gVis();
       g && (taille(g), barre(g));
     });
     document.addEventListener("keydown", (e) => {

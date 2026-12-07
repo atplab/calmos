@@ -728,3 +728,214 @@ body.calm .bqtb button.on i {
   opacity: 0.8;
   text-align: center;
 }
+
+/* ---------- Inventaire et jardins dans le style de la boutique (lot 4) ---------- */
+#aqsh.bq2 > .bq:not(.vis) {
+  display: none;
+}
+.bqhaut {
+  flex: none;
+  padding: 10px 14px 0;
+}
+.bqis {
+  display: flex;
+  gap: 6px;
+}
+.bqis span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 4px;
+  border-radius: 14px;
+  background: rgba(10, 22, 60, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #c4d2f2;
+  white-space: nowrap;
+}
+.bqis b {
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.bqis b i {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.bqis span.on b {
+  color: #ffe9a8;
+}
+.bqia {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.bqib {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  color: #1d2f6e;
+  font: inherit;
+  font-weight: 900;
+  font-size: 13.5px;
+  box-shadow: 0 3px 8px rgba(10, 20, 60, 0.3);
+  cursor: pointer;
+}
+.bqib[disabled] {
+  opacity: 0.5;
+}
+.bqil {
+  border: 0;
+  background: none;
+  color: #dfe8ff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.bqinfo {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #e4ecff;
+}
+.bqb {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  z-index: 2;
+  max-width: 70%;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(10, 22, 60, 0.55);
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bqb.here {
+  background: #fff;
+  color: #1f7a4a;
+}
+.bqcp {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  z-index: 2;
+  padding: 2px 7px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #1d2f6e;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.bqcp.arm {
+  background: #ffd16a;
+  color: #4a2a00;
+}
+.bqth {
+  font-style: normal;
+  color: #ffe08a;
+  margin-right: 3px;
+}
+.bqc.iv.here {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85), 0 6px 14px rgba(0, 0, 0, 0.18);
+}
+.bqc.iv.away .bqart {
+  opacity: 0.75;
+}
+.bqp.iv-here {
+  background: rgba(10, 22, 60, 0.55);
+  color: #fff;
+  box-shadow: none;
+  font-size: 12.5px;
+}
+.bqp.iv-stored,
+.bqp.iv-away {
+  font-size: 12.5px;
+}
+.bqp.off {
+  background: rgba(10, 22, 60, 0.5);
+  box-shadow: none;
+  color: #e4ecff;
+  font-size: 12px;
+  font-weight: 800;
+}
+/* tri en texte (inventaire) */
+.bqft.tx button {
+  padding: 4px 12px 4px 4px;
+  font-weight: 800;
+  font-size: 13px;
+}
+.bqft.tx button:not(:has(b)) {
+  padding-left: 12px;
+}
+.bqft.tx button b {
+  width: 24px;
+  height: 24px;
+}
+.bqft.tx button b.all::after {
+  inset: 7px;
+}
+.bqft.tx button i {
+  font-style: normal;
+  font-size: 11px;
+  opacity: 0.7;
+}
+/* jardins : 2 rangées de grandes cartes avec description */
+.bqc.jd {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 20%, rgba(8, 40, 30, 0.55)), linear-gradient(165deg, #4fae7a, #1f5a54);
+  padding: 10px 10px 11px;
+}
+.bqc.jd.faim {
+  box-shadow: inset 0 0 0 2px #ffd16a, 0 6px 14px rgba(0, 0, 0, 0.18);
+}
+.bqc.jd .bqart {
+  width: 92%;
+}
+.bqc.jd .bqart svg {
+  transform: none;
+  overflow: visible;
+}
+.bqc.jd .bqn {
+  white-space: normal;
+  line-height: 1.15;
+}
+.bqd {
+  position: relative;
+  z-index: 1;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.25;
+  color: #e4f4ea;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bqc.jd .aqm-bar {
+  width: 80%;
+  margin: 5px auto 0;
+}
+.bqj .bqbg.t-pco,
+.bqj .bqbg.t-deco {
+  --h1: #2f8a6a;
+  --h2: #22645a;
+}

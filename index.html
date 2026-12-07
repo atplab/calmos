@@ -99818,7 +99818,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1697 · gs949${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1698 · gs950${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99827,7 +99827,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1697 · gs949 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1698 · gs950 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -212217,6 +212217,217 @@ body.calm .bqtb button.on i {
   opacity: 0.8;
   text-align: center;
 }
+
+/* ---------- Inventaire et jardins dans le style de la boutique (lot 4) ---------- */
+#aqsh.bq2 > .bq:not(.vis) {
+  display: none;
+}
+.bqhaut {
+  flex: none;
+  padding: 10px 14px 0;
+}
+.bqis {
+  display: flex;
+  gap: 6px;
+}
+.bqis span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 4px;
+  border-radius: 14px;
+  background: rgba(10, 22, 60, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #c4d2f2;
+  white-space: nowrap;
+}
+.bqis b {
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.bqis b i {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.bqis span.on b {
+  color: #ffe9a8;
+}
+.bqia {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.bqib {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  color: #1d2f6e;
+  font: inherit;
+  font-weight: 900;
+  font-size: 13.5px;
+  box-shadow: 0 3px 8px rgba(10, 20, 60, 0.3);
+  cursor: pointer;
+}
+.bqib[disabled] {
+  opacity: 0.5;
+}
+.bqil {
+  border: 0;
+  background: none;
+  color: #dfe8ff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.bqinfo {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #e4ecff;
+}
+.bqb {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  z-index: 2;
+  max-width: 70%;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(10, 22, 60, 0.55);
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bqb.here {
+  background: #fff;
+  color: #1f7a4a;
+}
+.bqcp {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  z-index: 2;
+  padding: 2px 7px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #1d2f6e;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.bqcp.arm {
+  background: #ffd16a;
+  color: #4a2a00;
+}
+.bqth {
+  font-style: normal;
+  color: #ffe08a;
+  margin-right: 3px;
+}
+.bqc.iv.here {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85), 0 6px 14px rgba(0, 0, 0, 0.18);
+}
+.bqc.iv.away .bqart {
+  opacity: 0.75;
+}
+.bqp.iv-here {
+  background: rgba(10, 22, 60, 0.55);
+  color: #fff;
+  box-shadow: none;
+  font-size: 12.5px;
+}
+.bqp.iv-stored,
+.bqp.iv-away {
+  font-size: 12.5px;
+}
+.bqp.off {
+  background: rgba(10, 22, 60, 0.5);
+  box-shadow: none;
+  color: #e4ecff;
+  font-size: 12px;
+  font-weight: 800;
+}
+/* tri en texte (inventaire) */
+.bqft.tx button {
+  padding: 4px 12px 4px 4px;
+  font-weight: 800;
+  font-size: 13px;
+}
+.bqft.tx button:not(:has(b)) {
+  padding-left: 12px;
+}
+.bqft.tx button b {
+  width: 24px;
+  height: 24px;
+}
+.bqft.tx button b.all::after {
+  inset: 7px;
+}
+.bqft.tx button i {
+  font-style: normal;
+  font-size: 11px;
+  opacity: 0.7;
+}
+/* jardins : 2 rangées de grandes cartes avec description */
+.bqc.jd {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 20%, rgba(8, 40, 30, 0.55)), linear-gradient(165deg, #4fae7a, #1f5a54);
+  padding: 10px 10px 11px;
+}
+.bqc.jd.faim {
+  box-shadow: inset 0 0 0 2px #ffd16a, 0 6px 14px rgba(0, 0, 0, 0.18);
+}
+.bqc.jd .bqart {
+  width: 92%;
+}
+.bqc.jd .bqart svg {
+  transform: none;
+  overflow: visible;
+}
+.bqc.jd .bqn {
+  white-space: normal;
+  line-height: 1.15;
+}
+.bqd {
+  position: relative;
+  z-index: 1;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.25;
+  color: #e4f4ea;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bqc.jd .aqm-bar {
+  width: 80%;
+  margin: 5px auto 0;
+}
+.bqj .bqbg.t-pco,
+.bqj .bqbg.t-deco {
+  --h1: #2f8a6a;
+  --h2: #22645a;
+}
 </style><script id="aqbq2j">/* Nouvelle boutique de l'aquarium (étape 6, déc. 2026 ; maquette validée par l'utilisateur : mélange A + C).
    Feuille qui monte du bas, 5 sections en bulles illustrées (Poissons, Décors, Plantes et coraux, Spéciaux, Packs),
    fond qui change de teinte et de motif selon la section, cartes sur 3 rangées (2 en tablette) qui défilent
@@ -212534,10 +212745,11 @@ body.calm .bqtb button.on i {
     const e = aqRead(),
       tab = S.tab;
     sh.classList.add("bq2");
-    let bq = sh.querySelector(".bq");
+    sh.dataset.bqm = "shop";
+    let bq = sh.querySelector(".bq.bqs");
     if (!bq) {
       bq = document.createElement("div");
-      bq.className = "bq";
+      bq.className = "bq bqs";
       bq.innerHTML =
         `<div class="bqfd">${TABS.map(([k]) => `<div class="bqbg t-${k}"><div class="bqtop">${TOP[k]()}</div><div class="bqmot">${MOT[k]()}</div></div>`).join("")}</div>` +
         `<div class="bqh aqsht"><i class="bqgr"></i><div class="bqhd"><h2>Boutique</h2><span class="bqsol"></span><span class="bqsp"></span><button class="bqx" data-a="aqclose" aria-label="Fermer">${XI}</button></div>` +
@@ -212546,6 +212758,7 @@ body.calm .bqtb button.on i {
       sh.appendChild(bq);
     }
     bq.dataset.tab = tab;
+    vis(sh, bq);
     bq.querySelector(".bqsol").innerHTML = `${FLX()} ${BUL}`;
     bq.querySelectorAll(".bqtb button").forEach((b) => b.classList.toggle("on", b.dataset.v === tab));
     bq.querySelectorAll(".bqbg").forEach((b) => b.classList.toggle("on", b.classList.contains("t-" + tab)));
@@ -212579,8 +212792,16 @@ body.calm .bqtb button.on i {
   function taille(g) {
     if (!g) return;
     const H = g.clientHeight,
-      gap = 10,
-      r = H >= 3 * 104 + 2 * gap ? 3 : 2,
+      gap = 10;
+    if (g.classList.contains("r2")) {
+      const r = H >= 2 * 200 + gap ? 2 : 1,
+        h = Math.min(250, Math.floor((H - gap * (r - 1)) / r));
+      g.style.setProperty("--r", r);
+      g.style.setProperty("--ch", h + "px");
+      g.style.setProperty("--cw", Math.round(Math.min(190, h * 0.82)) + "px");
+      return;
+    }
+    const r = H >= 3 * 104 + 2 * gap ? 3 : 2,
       h = Math.min(r === 3 ? 170 : 150, Math.floor((H - gap * (r - 1)) / r));
     g.style.setProperty("--r", r);
     g.style.setProperty("--ch", h + "px");
@@ -212612,7 +212833,181 @@ body.calm .bqtb button.on i {
   }
   const quitter = () => {
     const sh = $("#aqsh");
-    sh && sh.classList.remove("bq2");
+    sh && (sh.classList.remove("bq2"), delete sh.dataset.bqm);
+  };
+  const vis = (sh, bq) => sh.querySelectorAll(":scope > .bq").forEach((b) => b.classList.toggle("vis", b === bq));
+  const gVis = () => $("#aqsh .bq.vis .bqg");
+
+  /* ---------- coque commune (inventaire, jardins) : fonds, en-tête, bulles illustrées ---------- */
+  function coque(cls, titre, tabs, cur) {
+    const sh = $("#aqsh");
+    sh.classList.add("bq2");
+    sh.dataset.bqm = cls;
+    let bq = sh.querySelector(".bq." + cls);
+    const sig = tabs.map((t) => t[0]).join();
+    if (!bq || bq.dataset.sig !== sig) {
+      bq && bq.remove();
+      bq = document.createElement("div");
+      bq.className = "bq " + cls;
+      bq.dataset.sig = sig;
+      bq.innerHTML =
+        `<div class="bqfd">${tabs.map(([k, , , , f]) => `<div class="bqbg t-${f}" data-k="${k}"><div class="bqtop">${TOP[f]()}</div><div class="bqmot">${MOT[f]()}</div></div>`).join("")}</div>` +
+        `<div class="bqh aqsht"><i class="bqgr"></i><div class="bqhd"><h2>${titre}</h2><span class="bqsol"></span><span class="bqsp"></span><button class="bqx" data-a="aqclose" aria-label="Fermer">${XI}</button></div>` +
+        `<div class="bqtb">${tabs.map(([k, nm, ic, c, , a]) => `<button data-a="${a}" data-v="${k}" data-k="${k}"><i style="--c1:${c[0]};--c2:${c[1]}">${ic()}</i><span>${nm}</span></button>`).join("")}</div></div>` +
+        '<div class="bqcorps"></div>';
+      sh.appendChild(bq);
+    }
+    vis(sh, bq);
+    bq.dataset.tab = cur;
+    bq.querySelector(".bqsol").innerHTML = `${FLX()} ${BUL}`;
+    bq.querySelectorAll(".bqtb button").forEach((b) => b.classList.toggle("on", b.dataset.k === cur));
+    bq.querySelectorAll(".bqbg").forEach((b) => b.classList.toggle("on", b.dataset.k === cur));
+    return bq.querySelector(".bqcorps");
+  }
+  /* grille + barre + tri en bas ; garde la position si la même vue est redessinée */
+  function grille(C, v, cartesH, F, fk, act2, vide, r2) {
+    const old = C.querySelector(".bqg"),
+      sx = old && old.dataset.v === v ? old.scrollLeft : 0;
+    const haut = C.querySelector(".bqhaut"),
+      hh = haut ? haut.outerHTML : "";
+    C.innerHTML =
+      hh +
+      `<div class="bqgw"><div class="bqg${r2 ? " r2" : ""}" data-v="${v}">${cartesH || `<p class="bqvide">${vide}</p>`}</div><button class="bqar g" data-a="bqar" data-v="-1" aria-label="Précédent">${FL(0)}</button><button class="bqar d" data-a="bqar" data-v="1" aria-label="Suivant">${FL(1)}</button></div>` +
+      `<div class="bqrl"><div class="bqbar"><i></i></div>${F.length > 1 ? `<div class="bqft tx">${F.map(([k, nm, n]) => `<button data-a="${act2}" data-v="${k}" class="${k === fk ? "on" : ""}" aria-label="${nm}">${k === "all" ? '<b class="all"></b>' : ""}<span>${nm}</span>${null != n ? `<i>${n}</i>` : ""}</button>`).join("")}</div>` : ""}</div>`;
+    const g = C.querySelector(".bqg");
+    taille(g);
+    g.scrollLeft = sx;
+    g.onscroll = () => barre(g);
+    barre(g);
+    return g;
+  }
+
+  /* ---------- Inventaire (même style que la boutique) ---------- */
+  const KS = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"],
+    KN = { aq: "Lagon", aq2: "Atlantide", aq3: "Jardin zen", aq4: "Abysses", aq5: "Récif", aq6: "Étoiles", aqpo: "Polaire" },
+    curK = () => ({ b: "aq2", c: "aq3", d: "aq4", e: "aq5", f: "aq6", po: "aqpo" })[window.AQMD && AQMD()] || "aq";
+  const ailleurs = (kind, id) => {
+    const k = curK();
+    for (const o of KS) {
+      if (o === k) continue;
+      const x = st.get(o, null);
+      if (x && x[kind] && ("f" === kind ? x.f[id] && x.f[id].on : x.d[id] === 1)) return o;
+    }
+    return null;
+  };
+  const IVT = [
+    ["fish", "Poissons", () => FS("rouge"), ["#ffe08a", "#f39a3a"], "fish", "bqit"],
+    ["deco", "Décors", () => DS("chateau"), ["#9fe0ff", "#3a86d6"], "deco", "bqit"],
+    ["pco", "Plantes et coraux", () => DS("corail"), ["#b9f0a8", "#3fae6a"], "pco", "bqit"],
+  ];
+  const IV = { tab: "fish", f: "all", arm: null };
+  window.BQI = IV;
+  const BT = { here: "Ranger", stored: "Mettre ici", away: "Déplacer ici" };
+  function rendreInv() {
+    const e = aqRead(),
+      nm = aqNames(e),
+      tous = { fish: [], deco: [], pco: [] };
+    FISH.filter((x) => e.f[x.id]).forEach((x) => {
+      const aw = e.f[x.id].on ? null : ailleurs("f", x.id),
+        s = e.f[x.id].on ? "here" : aw ? "away" : "stored";
+      tous.fish.push({ x, t: "f", s, aw, nom: nm[x.id] || x.n, m: speF(x) ? "s-" + cat(x) : "m-" + theme(x, "f") });
+    });
+    DECO.filter((x) => void 0 !== e.d[x.id]).forEach((x) => {
+      const aw = e.d[x.id] ? null : ailleurs("d", x.id),
+        s = e.d[x.id] ? "here" : aw ? "away" : "stored";
+      tous[PLANTES.has(x.id) ? "pco" : "deco"].push({ x, t: "d", s, aw, nom: x.n, c: (e.dc && e.dc[x.id]) || 0, m: speD(x) ? "s-" + cat(x) : "m-" + theme(x, "d") });
+    });
+    tous[IV.tab] || (IV.tab = "fish");
+    const C = coque("bqi", "Inventaire", IVT, IV.tab),
+      L = tous[IV.tab],
+      n = (s) => L.filter((o) => o.s === s).length,
+      F = [
+        ["all", "Tout", L.length],
+        ["here", "Ici", n("here")],
+        ["stored", "Rangés", n("stored")],
+        ["away", "Ailleurs", n("away")],
+      ].filter((f) => f[0] === "all" || f[2] > 0);
+    F.some((f) => f[0] === IV.f) || (IV.f = "all");
+    const O = { here: 0, stored: 1, away: 2 },
+      vus = L.filter((o) => "all" === IV.f || o.s === IV.f).sort((a, b) => O[a.s] - O[b.s]);
+    /* en-tête : places, bonus, harmonie ; décors : déplacer / remettre */
+    const deco = "fish" !== IV.tab,
+      haut =
+        `<div class="bqhaut"><div class="bqis"><span><b>${aqOn(e).length}<i>/${aqMaxF()}</i></b>poissons ici</span><span><b>${aqDecN(e)}<i>/${aqMaxD()}</i></b>décors ici</span><span><b>×${frN(aqM(e) / 1e3)}</b>bonus</span>${window.aqHarm ? `<span class="${aqHarm(e) ? "on" : ""}"><b>+${aqHarm(e)} %</b>harmonie</span>` : ""}</div>` +
+        (deco
+          ? `<div class="bqia"><button class="bqib" data-a="aqed">${MV} Déplacer les décors</button>${Object.keys(e.p || {}).length ? '<button class="bqil" data-a="aqpr">Remettre à leur place</button>' : ""}</div>`
+          : "") +
+        "</div>";
+    C.querySelector(".bqhaut") ? (C.querySelector(".bqhaut").outerHTML = haut) : C.insertAdjacentHTML("afterbegin", haut);
+    const cartesH = vus
+      .map((o) => {
+        const { x, t, s, aw } = o,
+          art = "f" === t ? fishSVG(x) : dsvg(x),
+          bad = "here" === s ? "✓ Ici" : "away" === s ? KN[aw] : "Rangé",
+          cp = o.c
+            ? `<button class="bqcp${IV.arm === x.id ? " arm" : ""}" data-a="bqdrm" data-v="${x.id}" aria-label="Retirer une copie">${IV.arm === x.id ? "Retirer ?" : "×" + (o.c + 1)}</button>`
+            : "",
+          th = "d" === t && window.aqDecoIci && aqDecoIci(x.id) ? '<i class="bqth" title="Thème de cet aquarium">✦</i>' : "";
+        return `<div class="bqc iv ${o.m} ${s}" data-a="${"f" === t ? "aqtg" : "aqdt"}" data-v="${x.id}" data-k="${t}:${x.id}" role="button" tabindex="0" aria-label="${esc(o.nom)}"><span class="bqb ${s}">${esc(bad)}</span>${cp}<div class="bqart${"d" === t ? " dq" : ""}">${art}</div><b class="bqn">${th}${esc(o.nom)}</b><span class="bqp iv-${s}">${BT[s]}</span></div>`;
+      })
+      .join("");
+    grille(C, "inv:" + IV.tab + ":" + IV.f, cartesH, F, "bqif", L.length ? "Rien dans cette catégorie." : "Rien pour l’instant : va faire un tour à la boutique.");
+    const l = $("#aql");
+    l && (typeof aqpO === "function" && Object.keys(aqpO(e)).length ? (l.dataset.ps = aqpSig(e)) : delete l.dataset.ps);
+  }
+  const MV = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* ---------- Jardins : boutique des plantes et « Mes plantes » ---------- */
+  /* l'ancien panneau (#aql, caché) est rempli comme avant, puis recopié en cartes : toute la logique reste la sienne */
+  const POUSSE =
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="88" rx="28" ry="5" fill="#0e2a1c" opacity=".2"/><path d="M50 86V46" stroke="#3a8a4a" stroke-width="6" stroke-linecap="round"/><path d="M50 56C50 36 64 24 84 22c0 20-14 34-34 34z" fill="#7ed36a"/><path d="M50 56c2-12 12-22 26-26" stroke="#c8f2a8" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/><path d="M50 66C50 50 38 40 20 40c0 16 12 26 30 26z" fill="#5ab85a"/><path d="M48 64c-4-8-12-14-22-16" stroke="#b6eaa0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg>';
+  const POT =
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 56V34" stroke="#3a8a4a" stroke-width="5" stroke-linecap="round"/><path d="M50 40c0-14 10-22 24-22 0 14-10 22-24 22zM50 46c0-12-9-18-21-18 0 12 9 18 21 18z" fill="#7ed36a"/><path d="M24 54h52l-6 34a6 6 0 0 1-6 5H36a6 6 0 0 1-6-5z" fill="#e2865a"/><path d="M22 50h56a3 3 0 0 1 3 3v5H19v-5a3 3 0 0 1 3-3z" fill="#f2a172"/><path d="M30 62l3 24" stroke="#ffc9a8" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>';
+  const JDT = [
+    ["plant", "Boutique", () => POUSSE, ["#c8f5b0", "#3f9e5a"], "pco", "aqtab"],
+    ["gpl", "Mes plantes", () => POT, ["#ffd2b0", "#d0704a"], "deco", "aqtab"],
+  ];
+  const txt = (n) => (n ? n.textContent.trim() : "");
+  const bul = (s) => esc(s).replace(/🫧/g, BUL);
+  function rendreJardin() {
+    const l = $("#aql");
+    if (!l) return;
+    const C = coque("bqj", jardinNom(), JDT, aqTab);
+    const nAi = l.querySelectorAll(".ai").length,
+      infos = [...l.querySelectorAll(":scope > p.aqc")].map(txt).filter((t) => t && (nAi || !/^Aucune plante/.test(t))),
+      btns = [...l.querySelectorAll(":scope > button")].map((b) => {
+        const c = b.cloneNode(!0);
+        c.className = "bqib";
+        return c.outerHTML.replace(/🫧/g, BUL);
+      });
+    const haut =
+      `<div class="bqhaut">${infos.length ? `<p class="bqinfo">${infos.map(esc).join("<br>")}</p>` : ""}` +
+      (btns.length ? `<div class="bqia">${btns.join("")}</div>` : "") +
+      "</div>";
+    C.querySelector(".bqhaut") ? (C.querySelector(".bqhaut").outerHTML = haut) : C.insertAdjacentHTML("afterbegin", haut);
+    const cartesH = [...l.querySelectorAll(".ai")]
+      .map((ai) => {
+        const ap = ai.querySelector(".ap"),
+          b = txt(ai.querySelector(".atx b")),
+          sm = txt(ai.querySelector(".atx small")),
+          bar = ai.querySelector(".aqm-bar"),
+          bt = ai.querySelector("button");
+        let pill = "", a = "";
+        if (bt) {
+          const v = bt.dataset.v ? ` data-v="${esc(bt.dataset.v)}"` : "";
+          bt.disabled
+            ? (pill = `<span class="bqp off">${bul(txt(bt))}</span>`)
+            : ((a = ` data-a="${esc(bt.dataset.a || "")}"${v}`),
+              (pill = `<span class="bqp${bt.classList.contains("low") ? " low" : ""}">${bul(txt(bt).replace(/^Acheter · /, ""))}</span>`));
+        }
+        return `<div class="bqc jd${ai.classList.contains("plh") ? " faim" : ""}"${a} role="button" tabindex="0" aria-label="${esc(b)}"><div class="bqart dq">${ap ? ap.innerHTML : ""}</div><b class="bqn">${esc(b)}</b>${sm ? `<small class="bqd">${bul(sm)}</small>` : ""}${bar ? bar.outerHTML : ""}${pill}</div>`;
+      })
+      .join("");
+    grille(C, "jd:" + aqTab, cartesH, [], "", "", "gpl" === aqTab ? "Aucune plante ici pour l’instant : va faire un tour à la boutique." : "Tu as toutes les plantes.", 1);
+  }
+  const jardinNom = () => {
+    const J = window.AQJ;
+    return J && J.NM ? J.NM[J.md()] || "Jardin" : "Jardin";
   };
 
   /* ---------- branchements ---------- */
@@ -212622,8 +213017,30 @@ body.calm .bqtb button.on i {
       S.frais = 1;
       rendre();
     },
+    bqit: (k) => {
+      IV.tab = k;
+      IV.f = "all";
+      IV.arm = null;
+      rendreInv();
+    },
+    bqif: (k) => {
+      IV.f = k;
+      rendreInv();
+    },
+    bqdrm: (v) => {
+      if (IV.arm !== v) return (IV.arm = v), rendreInv();
+      IV.arm = null;
+      const s = aqRead(),
+        n = (s.dc && s.dc[v]) || 0;
+      if (!n) return rendreInv();
+      s.p && delete s.p[v + "#" + n];
+      n > 1 ? (s.dc[v] = n - 1) : delete s.dc[v];
+      aqSave(s);
+      aquaRefresh();
+      rendreInv();
+    },
     bqar: (d) => {
-      const g = $("#aqsh .bqg");
+      const g = gVis();
       if (!g) return;
       const c = g.querySelector(".bqc"),
         cw = c ? c.offsetWidth + 10 : 160,
@@ -212655,8 +213072,30 @@ body.calm .bqtb button.on i {
           console.error(x);
         }
       }
+      if (jardin() && ("plant" === aqTab || "gpl" === aqTab)) {
+        const r = _p.apply(this, arguments);
+        try {
+          rendreJardin();
+          return r;
+        } catch (x) {
+          console.error(x);
+        }
+      }
       quitter();
       return _p.apply(this, arguments);
+    };
+  }
+  {
+    const _iv = aqInv;
+    aqInv = function () {
+      if (!jardin() && $("#aqsh"))
+        try {
+          return rendreInv();
+        } catch (x) {
+          console.error(x);
+        }
+      quitter();
+      return _iv.apply(this, arguments);
     };
   }
   /* le doigt (souris) fait glisser la grille sur ordinateur ; un vrai glissement n'achète rien */
@@ -212681,7 +213120,7 @@ body.calm .bqtb button.on i {
       d = null;
     });
     addEventListener("resize", () => {
-      const g = $("#aqsh .bqg");
+      const g = gVis();
       g && (taille(g), barre(g));
     });
     document.addEventListener("keydown", (e) => {
