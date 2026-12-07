@@ -2714,6 +2714,121 @@
     return o + luc + bulles("dpr-b", [[42, 30, 1.6, -2, -40, 0, 5], [66, 32, 1.3, 2, -36, 2.4, 6]]);
   };
 
+  /* ==================== Patinoire du hockeyeur (dernier décor) ==================== */
+  /* Patinoire vue de 3/4 (vue 0 0 160 100) : glace, lignes, but et filet à droite, lampe de but, bandes.
+     Repos = un reflet glisse sur la glace, la rondelle dérive à peine ; toucher (.dtap) = la rondelle file au fond
+     du filet, le filet se gonfle, la lampe de but clignote, étincelles ; .dbut = même but sans la rondelle 2D
+     (posé quand le poisson hockeyeur tire, voir plus bas). .pbut = repère invisible de l'entrée du but. */
+  PEINT.patinoire = () => {
+    const tg = ton("#e2f0f8", -0.12),
+      tb = ton("#eef4f8", -0.05),
+      tr = ton("#3f6fb0"),
+      tro = ton("#d8505a"),
+      tk = ton("#2a3038", 0.05),
+      tw = ton("#9a6a45"),
+      ns = NEIGE();
+    /* plan de la glace (u, v dans 0..1) → vue de 3/4 */
+    const pl = (u, v) => [80 + (u - 0.5) * (112 + 32 * v), 58 + 31 * v];
+    const tour = (h = 0) => {
+      const P = [],
+        r = 0.16,
+        c = [
+          [1 - r, r, -Math.PI / 2],
+          [1 - r, 1 - r, 0],
+          [r, 1 - r, Math.PI / 2],
+          [r, r, Math.PI],
+        ];
+      c.forEach(([cu, cv, a0]) => {
+        for (let i = 0; i <= 8; i++) {
+          const a = a0 + ((Math.PI / 2) * i) / 8,
+            [x, y] = pl(cu + Math.cos(a) * r * 0.62, cv + Math.sin(a) * r * 2);
+          P.push([x, y - h]);
+        }
+      });
+      return P;
+    };
+    const G0 = tour(0),
+      L = (u0, v0, u1, v1, c, w, o = 0.5) => {
+        const [a, b] = pl(u0, v0),
+          [x, y] = pl(u1, v1);
+        return `<path d="M${f1(a)} ${f1(b)}L${f1(x)} ${f1(y)}" stroke="${c}" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round"/>`;
+      },
+      cercle = (cu, cv, ru, rv, c, w, o = 0.5, a0 = 0, a1 = TAU) => {
+        const P = [];
+        for (let i = 0; i <= 28; i++) {
+          const a = a0 + ((a1 - a0) * i) / 28;
+          P.push(pl(cu + Math.cos(a) * ru, cv + Math.sin(a) * rv));
+        }
+        return `<path d="M${P.map((p) => f1(p[0]) + " " + f1(p[1])).join("L")}" fill="none" stroke="${c}" stroke-opacity="${o}" stroke-width="${w}"/>`;
+      };
+    let o = `<ellipse cx="80" cy="93" rx="76" ry="6" fill="#0b1d2e" fill-opacity=".22"/>`;
+    /* bandes du fond et des côtés (le mur monte de 6) */
+    const G1 = G0.slice(18).concat(G0.slice(0, 18)),
+      fond = G1.filter((p) => p[1] < 86);
+    const mur = [...fond, ...fond.slice().reverse().map(([x, y]) => [x, y - 6])];
+    o += path(mur, tb.m) + path(fond.map(([x, y]) => [x, y - 6]).concat(fond.slice().reverse().map(([x, y]) => [x, y - 7.6])), tr.b);
+    o += fond.filter((p, i) => i % 4 === 2).map(([x, y]) => `<path d="M${f1(x)} ${f1(y - 0.6)}V${f1(y - 5.4)}" stroke="${tb.d}" stroke-opacity=".35" stroke-width=".5"/>`).join("");
+    o += `<path d="M${fond.map(([x, y]) => f1(x) + " " + f1(y - 1.2)).join("L")}" fill="none" stroke="#e8c14a" stroke-opacity=".55" stroke-width="1.1"/>`;
+    /* glace */
+    o += ombre(G0, { b: tg.b, m: mix(tg.b, NUIT, 0.08), d: mix(tg.b, NUIT, 0.14), h: tg.h }, { ho: 0.5, k: 0.7 });
+    o += cercle(0.5, 0.5, 0.075, 0.24, tr.b, 0.7) + L(0.5, 0.02, 0.5, 0.98, tro.b, 1.3, 0.45) + L(0.33, 0.02, 0.33, 0.98, tr.b, 1.2, 0.45) + L(0.67, 0.02, 0.67, 0.98, tr.b, 1.2, 0.45);
+    o += L(0.13, 0.04, 0.13, 0.96, tro.b, 0.6, 0.4) + L(0.86, 0.04, 0.86, 0.96, tro.b, 0.6, 0.4);
+    o += [[0.22, 0.3], [0.22, 0.7], [0.76, 0.3], [0.76, 0.7]].map(([u, v]) => cercle(u, v, 0.045, 0.15, tro.b, 0.5, 0.35)).join("");
+    o += [[0.5, 0.5], [0.22, 0.3], [0.22, 0.7], [0.76, 0.3], [0.76, 0.7]].map(([u, v]) => { const [x, y] = pl(u, v); return `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="1.2" ry=".55" fill="${u === 0.5 ? tr.b : tro.b}" fill-opacity=".55"/>`; }).join("");
+    /* zone du gardien, bleu pâle */
+    {
+      const P = [pl(0.86, 0.36)];
+      for (let i = 0; i <= 16; i++) {
+        const a = -Math.PI / 2 + (Math.PI * i) / 16;
+        P.push(pl(0.86 - Math.cos(a) * 0.06, 0.5 + Math.sin(a) * 0.15));
+      }
+      o += path(P, "#9cc8ec", 0.45);
+    }
+    /* reflet qui glisse sur la glace (repos) */
+    const ref = [pl(0.36, 0.1), pl(0.42, 0.1), pl(0.36, 0.9), pl(0.3, 0.9)];
+    o += G("dpr-pgl", 80, 75, path(ref, "#ffffff", 0.18) + path([pl(0.44, 0.1), pl(0.46, 0.1), pl(0.4, 0.9), pl(0.38, 0.9)], "#ffffff", 0.12));
+    o += path(cut(G0, 0, -1, -64), "#ffffff", 0.12);
+    /* rondelle (repos : dérive à peine ; toucher : file au fond du filet) */
+    const [px, py] = pl(0.42, 0.56),
+      [gx, gy] = pl(0.91, 0.5),
+      rond = `<ellipse cx="${f1(px + 0.6)}" cy="${f1(py + 1)}" rx="3.6" ry="1.2" fill="#0b1d2e" fill-opacity=".22"/><ellipse cx="${f1(px)}" cy="${f1(py + 0.9)}" rx="3.1" ry="1.3" fill="${tk.d}"/><rect x="${f1(px - 3.1)}" y="${f1(py - 0.4)}" width="6.2" height="1.3" fill="${tk.m}"/><ellipse cx="${f1(px)}" cy="${f1(py - 0.4)}" rx="3.1" ry="1.3" fill="${tk.b}"/><ellipse cx="${f1(px - 0.9)}" cy="${f1(py - 0.7)}" rx="1.2" ry=".4" fill="${tk.h}" fill-opacity=".6"/>`;
+    o += G("dpr-ppk", px, py, G("dpt-ppk", px, py, rond, `--dx:${f1(gx - px)}px;--dy:${f1(gy - py)}px`));
+    /* but : filet (se gonfle), montants rouges, lampe derrière */
+    const [ax, ay] = pl(0.86, 0.38),
+      [bx, by] = pl(0.86, 0.62),
+      [cx1, cy1] = pl(0.93, 0.42),
+      [dx1, dy1] = pl(0.93, 0.58),
+      H = 11;
+    let filet = path([[ax, ay - H], [cx1, cy1 - H * 0.55], [cx1, cy1], [dx1, dy1], [bx, by], [bx, by - H]], "#eef6fb", 0.16);
+    for (let k = 1; k < 6; k++) {
+      const t = k / 6;
+      filet += `<path d="M${f1(ax + (bx - ax) * t)} ${f1(ay + (by - ay) * t - H)}L${f1(cx1 + (dx1 - cx1) * t)} ${f1(cy1 + (dy1 - cy1) * t - H * 0.55)}L${f1(cx1 + (dx1 - cx1) * t)} ${f1(cy1 + (dy1 - cy1) * t)}" fill="none" stroke="#f4fbff" stroke-opacity=".55" stroke-width=".35"/>`;
+    }
+    for (let k = 1; k < 4; k++) {
+      const t = k / 4;
+      filet += `<path d="M${f1(ax + (cx1 - ax) * t)} ${f1(ay - H + (cy1 - H * 0.55 - ay + H) * t)}L${f1(bx + (dx1 - bx) * t)} ${f1(by - H + (dy1 - H * 0.55 - by + H) * t)}L${f1(bx + (dx1 - bx) * t)} ${f1(by + (dy1 - by) * t)}" fill="none" stroke="#f4fbff" stroke-opacity=".5" stroke-width=".35"/>`;
+    }
+    o += G("dpt-pnet", ax, (ay + by) / 2, filet);
+    const tige = (x1, y1, x2, y2, w) => `<path d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}" stroke="${tro.m}" stroke-width="${w}" stroke-linecap="round"/><path d="M${f1(x1 - 0.3)} ${f1(y1)}L${f1(x2 - 0.3)} ${f1(y2)}" stroke="${tro.h}" stroke-opacity=".5" stroke-width="${w * 0.35}" stroke-linecap="round"/>`;
+    o += tige(cx1, cy1, cx1, cy1 - H * 0.55, 1) + tige(ax, ay - H, cx1, cy1 - H * 0.55, 0.9) + tige(ax, ay, cx1, cy1, 0.8);
+    o += tige(ax, ay, ax, ay - H, 1.6) + tige(ax, ay - H, bx, by - H, 1.6) + tige(bx, by, bx, by - H, 1.7) + tige(bx, by, dx1, dy1, 0.9) + tige(bx, by - H, dx1, dy1 - H * 0.55, 0.9) + tige(dx1, dy1, dx1, dy1 - H * 0.55, 1);
+    {
+      const [mx, my] = pl(0.86, 0.5);
+      o += `<rect class="pbut" x="${f1(mx - 1)}" y="${f1(my - 2)}" width="2" height="2" fill="none"/>`;
+    }
+    const [lx, ly] = pl(0.95, 0.02);
+    o += `<rect x="${f1(lx - 2.6)}" y="${f1(ly - 10.5)}" width="5.2" height="3" rx=".8" fill="${tk.b}"/><path d="M${f1(lx - 2.2)} ${f1(ly - 10.5)}A2.2 2.6 0 0 1 ${f1(lx + 2.2)} ${f1(ly - 10.5)}Z" fill="${tro.d}"/>`;
+    o += G("dpt-plamp", lx, ly - 11, `<circle cx="${f1(lx)}" cy="${f1(ly - 11.5)}" r="9" fill="#ff5a5a" fill-opacity=".28"/><circle cx="${f1(lx)}" cy="${f1(ly - 11.5)}" r="4.5" fill="#ff8a7a" fill-opacity=".45"/><path d="M${f1(lx - 2.2)} ${f1(ly - 10.5)}A2.2 2.6 0 0 1 ${f1(lx + 2.2)} ${f1(ly - 10.5)}Z" fill="#ffd0c0"/>`);
+    /* bande de devant (basse) + neige raclée dans les coins + bâton appuyé à gauche */
+    const devant = G0.filter((p) => p[1] > 76);
+    o += path([...devant, ...devant.slice().reverse().map(([x, y]) => [x, y + 3.6])], tb.b) + path(devant.slice().reverse().map(([x, y]) => [x, y + 3.6]).concat(devant.map(([x, y]) => [x, y + 2.4])), "#e8c14a", 0.45);
+    o += `<path d="M${devant.map(([x, y]) => f1(x) + " " + f1(y)).join("L")}" fill="none" stroke="${tr.b}" stroke-width="1.2" stroke-linecap="round"/>`;
+    o += ombre(blob(18, 86, 7, 3, 1, 0.8, 20), ns, { ho: 0.4 }) + ombre(blob(144, 86, 6, 2.6, 2, 0.8, 20), ns, { ho: 0.4 }) + ombre(blob(30, 62, 5, 2, 3, 0.8, 18), ns, { ho: 0.4 });
+    o += branche(22, 66, 32, 46, 1.6, tw).join("") + `<path d="M21.2 66.6Q20 69 23.6 69.2L29 68.6" stroke="${tk.b}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    /* étincelles au but */
+    return o + etincs([[gx - 2, gy - 8, 2.2, 0.72], [gx + 4, gy - 4, 1.8, 0.8], [gx - 6, gy - 2, 1.6, 0.88], [lx, ly - 15, 2, 0.76]]);
+  };
+
   /* ==================== Lot 7 : coraux du Lagon (Jardin 2) ==================== */
   /* Les coraux ne sont pas des entrées DECO : ce sont les plantes du Jardin 2 (AQX.D[id](y) → {base, front, sway, seats}).
      On ne remplace que le dessin : pousse, bulles à récolter (seats) et récolte restent ceux de coraux-et-plantes.js.
@@ -3192,5 +3307,73 @@
   appliquer();
   setTimeout(appliquer, 0);
   setTimeout(appliquer, 1500);
+  /* Patinoire : de temps en temps, le poisson hockeyeur (3D) vient se placer devant le but et marque.
+     Pas en mode calme, ni en placement, ni pendant une visite ou un repas. */
+  {
+    const rink = () => [...document.querySelectorAll('#tank .dc[data-id^="patinoire"]')].filter((e) => e.getBoundingClientRect().width > 40);
+    const libre = (f) => f && !f.vis && !f.mange && !f.mode && !(f.pause > 0) && !(f.busy > 0) && !(f.roll > 0) && !(f.shot > 0);
+    const occupe = () => {
+      const t = document.querySelector("#tank");
+      return !t || t.classList.contains("ed") || document.hidden || document.body.classList.contains("calm") || !!document.querySelector("#aqsh.open") || t.dataset.dirty === "1";
+    };
+    let enCours = 0;
+    const but = (r) => {
+      r.classList.remove("dbut");
+      r.getBoundingClientRect();
+      r.classList.add("dbut");
+      clearTimeout(r._db);
+      r._db = setTimeout(() => r.classList.remove("dbut"), 2100);
+    };
+    const match = () => {
+      setTimeout(match, 26000 + Math.random() * 22000);
+      if (enCours || occupe() || typeof AQ3 === "undefined" || !AQ3.monde) return;
+      const f = AQ3.anim && AQ3.anim.hockey,
+        R = rink();
+      if (!libre(f) || !R.length) return;
+      const r = R[Math.floor(Math.random() * R.length)],
+        q = r.getBoundingClientRect(),
+        m = r.querySelector(".pbut"),
+        g = m && m.getBoundingClientRect();
+      if (!g) return;
+      const sens = g.left + g.width / 2 > q.left + q.width / 2 ? 1 : -1,
+        B = AQ3.bornes(),
+        sc = f.sc || 1,
+        z = -1.4,
+        P = AQ3.monde(g.left + g.width / 2 - sens * q.width * 0.3, g.top + g.height / 2, z),
+        cible = P && P.clone().add({ x: -sens * 0.75 * sc, y: 0.5 * sc, z: -0.17 * sc });
+      if (!cible) return;
+      cible.y = Math.max(cible.y, B.y0 - 0.15);
+      cible.x = Math.max(-B.x, Math.min(B.x, cible.x));
+      enCours = 1;
+      f.mode = "sig";
+      f.tgt.copy(cible);
+      f.boost = 1;
+      const t0 = Date.now(),
+        h = setInterval(() => {
+          if (!f.g || !f.g.parent || f.mode !== "sig" || occupe()) return clearInterval(h), (enCours = 0), f.mode === "sig" && (f.mode = null);
+          if (Date.now() - t0 > 12000) return clearInterval(h), (enCours = 0), (f.mode = null);
+          if (f.pos.distanceTo(cible) > 0.22) return void (f.boost = Math.max(f.boost, 0.4));
+          clearInterval(h);
+          f.mode = null;
+          f.vel.set(0, 0, 0);
+          f.yaw = sens > 0 ? 0 : Math.PI;
+          f.yr = 0;
+          f.pause = 2.4;
+          setTimeout(() => {
+            f.shot = 0;
+            f.tap && f.tap();
+            setTimeout(() => {
+              but(r);
+              try {
+                typeof sfx === "function" && (sfx(660, 0.12), setTimeout(() => sfx(880, 0.14), 120), setTimeout(() => sfx(1175, 0.18), 260));
+              } catch (x) {}
+            }, 120);
+            setTimeout(() => ((f.pause = 0), f.repas && f.repas(), (enCours = 0)), 1700);
+          }, 450);
+        }, 100);
+    };
+    setTimeout(match, 15000);
+    window.AQPAT = { match: () => ((enCours = 0), match()) };
+  }
   window.AQPEINT = { PEINT, fait, ton, ombre, blob, PK, KOR };
 })();

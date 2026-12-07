@@ -180,6 +180,16 @@ const DECO = [
     svg: '<path d="M0 1Q12.5 15 25 2 37.5 15 50 2 62.5 15 75 2 87.5 15 100 1" stroke="#243058" stroke-width=".9" fill="none"/><g><path d="M6 5.6v1.6" stroke="#243058" stroke-width=".8"/><ellipse class="dqBulb" style="animation-delay:0.00s" cx="6" cy="9" rx="1.8" ry="2.6" fill="#ff5a6a"/></g><g><path d="M14 10.4v1.6" stroke="#243058" stroke-width=".8"/><ellipse class="dqBulb" style="animation-delay:0.18s" cx="14" cy="13.8" rx="1.8" ry="2.6" fill="#ffd23a"/></g><g><path d="M22 4v1.6" stroke="#243058" stroke-width=".8"/><ellipse class="dqBulb" style="animation-delay:0.36s" cx="22" cy="7.4" rx="1.8" ry="2.6" fill="#5ae07a"/></g><g><path d="M31 6.5v1.6" stroke="#243058" stroke-width=".8"/><ellipse class="dqBulb" style="animation-delay:0.54s" cx="31" cy="9.9" rx="1.8" ry="2.6" fill="#5ab8ff"/></g><g><path d="M40 10.8v1.6" stroke="#243058" stroke-width=".8"/><ellipse class="dqBulb" style="animation-delay:0.72s" cx="40" cy="14.2" rx="1.8" ry="2.6" fill="#ff8af0"/></g><g><path d="M47 4.6v1.6" stroke="#243058" stroke-width=".8"/><ellipse class="dqBulb" style="animation-delay:0.90s" cx="47" cy="8" rx="1.8" ry="2.6" fill="#ffd23a"/></g><g><path d="M56 5.2v1.6" stroke="#243058" stroke-width=".8"/><ellipse class="dqBulb" style="animation-delay:1.08s" cx="56" cy="8.6" rx="1.8" ry="2.6" fill="#ff5a6a"/></g><g><path d="M64 10.4v1.6" stroke="#243058" stroke-width=".8"/><ellipse class="dqBulb" style="animation-delay:1.26s" cx="64" cy="13.8" rx="1.8" ry="2.6" fill="#5ae07a"/></g><g><path d="M72 4v1.6" stroke="#243058" stroke-width=".8"/><ellipse class="dqBulb" style="animation-delay:1.44s" cx="72" cy="7.4" rx="1.8" ry="2.6" fill="#5ab8ff"/></g><g><path d="M81 6.6v1.6" stroke="#243058" stroke-width=".8"/><ellipse class="dqBulb" style="animation-delay:1.62s" cx="81" cy="10" rx="1.8" ry="2.6" fill="#ff8af0"/></g><g><path d="M90 10.6v1.6" stroke="#243058" stroke-width=".8"/><ellipse class="dqBulb" style="animation-delay:1.80s" cx="90" cy="14" rx="1.8" ry="2.6" fill="#ffd23a"/></g><g><path d="M97 4v1.6" stroke="#243058" stroke-width=".8"/><ellipse class="dqBulb" style="animation-delay:1.98s" cx="97" cy="7.4" rx="1.8" ry="2.6" fill="#ff5a6a"/></g>',
   },
   {
+    id: "patinoire",
+    n: "Patinoire du hockeyeur",
+    p: 450,
+    x: 34,
+    w: 38,
+    ar: 1.6,
+    vb: "0 0 160 100",
+    svg: '<rect x="10" y="56" width="140" height="36" rx="14" fill="#cfe4f0"/>',
+  },
+  {
     id: "lampions",
     k: "ceil",
     n: "Lampions suspendus",

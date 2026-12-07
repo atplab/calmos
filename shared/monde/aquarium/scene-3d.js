@@ -1007,6 +1007,14 @@ const AQ3 = (() => {
       .map((id) => `<span class="a3hg" data-id="${id}"><i>+${hung[id]} 🫧</i></span>`)
       .join("");
   }
+  /* point du monde (profondeur z) sous un point de l'écran (px CSS) ; bornes de nage (décor Patinoire) */
+  A.monde = (x, y, z = 0) => {
+    if (!tank || !C) return null;
+    const r = tank.getBoundingClientRect(),
+      d = new V3(((x - r.left) / r.width) * 2 - 1, -(((y - r.top) / r.height) * 2 - 1), 0.5).unproject(C).sub(C.position).normalize();
+    return C.position.clone().addScaledVector(d, (z - C.position.z) / d.z);
+  };
+  A.bornes = () => B;
   const proj = (p) => {
     const v = p.clone().project(C);
     return [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * H, v.z];

@@ -2002,3 +2002,117 @@ body.calm .tank .pl .cpk [class^="dpr-"],
 body.calm .tank .pl .cpk [class^="dpr-"] > g {
   animation: none;
 }
+
+/* ---------- Patinoire du hockeyeur : .dtap = toucher (rondelle 2D au but), .dbut = but du poisson hockeyeur ---------- */
+.dc .dpt-plamp {
+  opacity: 0;
+}
+.tank .dc .dpr-pgl {
+  animation: dpPgl 7s ease-in-out infinite;
+}
+@keyframes dpPgl {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  20% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0;
+    transform: translateX(46px);
+  }
+}
+.tank .dc .dpr-ppk {
+  animation: dpPpk 5s ease-in-out infinite alternate;
+}
+@keyframes dpPpk {
+  from {
+    transform: translate(-1.5px, 0.3px);
+  }
+  to {
+    transform: translate(1.5px, -0.3px);
+  }
+}
+.dc.dtap .dpt-ppk {
+  animation: dpTppk 2s ease-in-out both;
+}
+@keyframes dpTppk {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  12% {
+    transform: translate(-3px, 0.4px);
+  }
+  34%,
+  72% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  82%,
+  86% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+  87% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+.dc.dtap .dpt-pnet,
+.dc.dbut .dpt-pnet {
+  animation: dpTpnet 2s ease-out both;
+}
+@keyframes dpTpnet {
+  0%,
+  33%,
+  100% {
+    transform: scale(1, 1);
+  }
+  40% {
+    transform: scale(1.2, 1.04);
+  }
+  52% {
+    transform: scale(0.94, 1);
+  }
+  64% {
+    transform: scale(1.05, 1);
+  }
+}
+.dc.dtap .dpt-plamp,
+.dc.dbut .dpt-plamp {
+  animation: dpTplamp 2s linear both;
+}
+@keyframes dpTplamp {
+  0%,
+  34% {
+    opacity: 0;
+  }
+  38%,
+  48%,
+  60%,
+  72%,
+  84% {
+    opacity: 1;
+  }
+  43%,
+  54%,
+  66%,
+  78%,
+  100% {
+    opacity: 0.25;
+  }
+}
+.dc.dbut .dpt-s > g {
+  animation: dpTs 1.2s ease-out both;
+}
