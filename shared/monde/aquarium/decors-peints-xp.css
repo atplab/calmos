@@ -496,3 +496,165 @@ body.calm .tank .dc [class^="dpv-"] > g {
     transform: translate(var(--dx), var(--dy)) rotate(240deg);
   }
 }
+
+/* ---------- Lot 3 : Grotte abyssale ---------- */
+.dc .dpr-xfum > g,
+.dc .dpt-xfu2 > g,
+.dc .dpr-xmo > g,
+.dc .dpr-xvit > g,
+.dc .dpt-xfl > g,
+.dc .dpt-xfl1 {
+  opacity: 0;
+}
+/* fumée de la cheminée : volutes qui montent et s'élargissent */
+.tank .dc .dpr-xfum > g {
+  animation: dpxFum 4s ease-out infinite;
+}
+.dc.dtap .dpt-xfu2 > g {
+  animation: dpxFum 1.8s ease-out both;
+}
+@keyframes dpxFum {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.35);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.8);
+  }
+}
+/* lueurs qui respirent (dpr-xpu : chaque enfant à son rythme) */
+.tank .dc .dpr-xpu,
+.tank .dc .dpr-xpu > g {
+  animation: dpxPu 3s ease-in-out infinite alternate;
+}
+.tank .dc .dpr-xpu:has(> g) {
+  animation: none;
+}
+@keyframes dpxPu {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* particules qui montent lentement (spores, reflets) */
+.tank .dc .dpr-xmo > g {
+  animation: dpxMo 8s ease-in-out infinite;
+}
+@keyframes dpxMo {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20%,
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+/* reflet qui monte le long de l'éponge de verre */
+.tank .dc .dpr-xvit > g {
+  animation: dpxVit 4.2s ease-in-out infinite;
+}
+@keyframes dpxVit {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  26% {
+    opacity: 0;
+  }
+}
+/* toucher : éléments qui s'allument l'un après l'autre, lueur d'ensemble */
+.dc.dtap .dpt-xfl > g {
+  animation: dpxFl 1.2s ease-out both;
+}
+.dc.dtap .dpt-xfl1 {
+  animation: dpxFl 1.9s ease-out both;
+}
+@keyframes dpxFl {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* tubicoles : les panaches rentrent dans le tube puis ressortent */
+.dc.dtap .dpt-xtub {
+  animation: dpxTub 1.9s ease-in-out both;
+}
+@keyframes dpxTub {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  12%,
+  45% {
+    transform: translateY(2px) scale(0.05, 0.1);
+  }
+  75% {
+    transform: scale(1.06);
+  }
+}
+/* champignons : les chapeaux rebondissent */
+.dc.dtap .dpt-xcha {
+  animation: dpxCha 1.2s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes dpxCha {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.08, 0.86);
+  }
+  45% {
+    transform: scale(0.95, 1.08);
+  }
+  70% {
+    transform: scale(1.02, 0.97);
+  }
+}
+/* éponge : les crevettes changent de place */
+.dc.dtap .dpt-xshr {
+  animation: dpxShr 2s ease-in-out both;
+}
+@keyframes dpxShr {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  35%,
+  60% {
+    transform: translate(1.5px, -6px) rotate(-6deg);
+  }
+}
+/* plumes de mer : se rétractent un peu pendant la vague de lumière */
+.dc.dtap .dpt-xplu {
+  animation: dpxPlu 1.8s ease-in-out both;
+}
+@keyframes dpxPlu {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  30%,
+  55% {
+    transform: scale(0.94, 0.86);
+  }
+}
