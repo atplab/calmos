@@ -99807,7 +99807,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1673 · gs925${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1674 · gs926${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99816,7 +99816,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1673 · gs925 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1674 · gs926 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -187798,7 +187798,7 @@ body.calm .a3l .a3hg i {
   display: none;
 }
 /* visite-citation 3D : onde sur la vitre, carte née de la bulle, texte mot par mot */
-.tank > .a3onde {
+.tank .a3onde {
   position: absolute;
   z-index: 7;
   width: 18px;
@@ -187846,7 +187846,7 @@ body.calm .a3l .a3hg i {
 body.calm .tank .aqb.a3q span {
   transition: none;
 }
-.tank > .a3propre {
+.tank .a3propre {
   position: absolute;
   z-index: 6;
   width: var(--r);
@@ -187882,7 +187882,7 @@ body.calm .tank .aqb.a3q span {
 }
 
 /* axolotl : empreinte de patte sur la vitre */
-.tank > .a3patte {
+.tank .a3patte {
   position: absolute;
   z-index: 6;
   width: 26px;
@@ -187904,7 +187904,7 @@ body.calm .tank .aqb.a3q span {
 }
 
 /* poisson archer : gouttes qui coulent sur la vitre */
-.tank > .a3goutte {
+.tank .a3goutte {
   position: absolute;
   z-index: 6;
   width: 7px;
@@ -187922,7 +187922,7 @@ body.calm .tank .aqb.a3q span {
 }
 
 /* poisson-chauve-souris à lèvres rouges : bisou laissé sur la vitre */
-.tank > .a3levres {
+.tank .a3levres {
   position: absolute;
   z-index: 6;
   width: 30px;
@@ -188427,7 +188427,7 @@ body.calm .tank .aqb.a3q span {
    Mode calme / mouvement réduit : le fond ne bouge plus (une seule image), les animaux nagent toujours. */
 const AQ3 = (() => {
   const A = { especes: {}, anim: {}, ok: 0, ko: 0, p: null };
-  let T, V3, K, RB, RF, C, SB, SF, BG, tank = null, cvB, cvF, tint, labs, raf = 0, last = 0, fr = 0;
+  let T, V3, K, RB, RF, C, SB, SF, BG, tank = null, cvB, cvF, tint, labs, fenL, raf = 0, last = 0, fr = 0;
   let W = 0, H = 0, wId = null, dirtyB = 1, sale = 0, frontOn = 0, hung = {};
   const crs = [], hits = [], emos = [], TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
   const B = { x: 2, y0: -1.5, y1: 2, sy: -2.45 };
@@ -188753,7 +188753,8 @@ const AQ3 = (() => {
     const F = window.AQFOND && AQFOND[id] ? AQFOND[id]({ eau: rgb(fog), haut: rgb(top), bas: rgb(c2) }) : null;
     sandM.map = F && F.tuile ? tuileTex(F.tuile) : sandTex(S);
     fondTheme(F);
-    [SB.fog, SF.fog].forEach((f) => ((f.near = F && F.brouillard ? F.brouillard[0] : 8), (f.far = F && F.brouillard ? F.brouillard[1] : 26)));
+    [SB.fog, SF.fog].forEach((f) => (f.userData = { b: F && F.brouillard ? F.brouillard : [8, 26] }));
+    brouillard();
     sandM.color.setRGB(S.m[0], S.m[1], S.m[2]);
     sandM.needsUpdate = true;
     causM.forEach((m, i) => (m.opacity = [0.12, 0.08][i] * S.k));
@@ -188785,6 +188786,9 @@ const AQ3 = (() => {
     tint.className = "aq3t";
     labs = document.createElement("div");
     labs.className = "a3l";
+    /* calque « fenêtre » : ce qui est collé à la vitre (ondes, cartes, gains) suit l'écran, pas le bassin agrandi */
+    fenL = document.createElement("div");
+    fenL.className = "a3fen";
     C = new T.PerspectiveCamera(45, 1, 0.1, 60);
     C.position.set(0, 2.2, 10);
     C.lookAt(0, -0.4, 0);
@@ -189330,7 +189334,7 @@ const AQ3 = (() => {
       const o = document.createElement("i");
       o.className = "a3onde";
       o.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--k:${k}` + (c ? `;--c:${c}` : "");
-      tank.appendChild(o);
+      fenL.appendChild(o);
       setTimeout(() => o.remove(), 1400);
       try {
         sfx(880, 0.05);
@@ -189344,7 +189348,7 @@ const AQ3 = (() => {
       const o = document.createElement("i");
       o.className = "a3propre";
       o.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--r:${r}px`;
-      tank.appendChild(o);
+      fenL.appendChild(o);
       setTimeout(() => o.remove(), 9000);
     }
     /* marque laissée sur la vitre (empreinte de patte…) */
@@ -189354,7 +189358,7 @@ const AQ3 = (() => {
       const o = document.createElement("i");
       o.className = cls;
       o.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--d:${ms}ms`;
-      tank.appendChild(o);
+      fenL.appendChild(o);
       setTimeout(() => o.remove(), ms);
     }
     /* --- visite-citation : arrivée, toc toc, bulle → carte, lecture mot par mot, départ ---
@@ -189409,7 +189413,7 @@ const AQ3 = (() => {
         el.appendChild(s);
         i < mots.length - 1 && el.appendChild(document.createTextNode(" "));
       });
-      tank.appendChild(el);
+      fenL.appendChild(el);
       const [x, y] = proj(v.anc), cw = el.offsetWidth, L = T.MathUtils.clamp(x, cw / 2 + 8, Math.max(cw / 2 + 8, W - cw / 2 - 8));
       el.style.left = L.toFixed(1) + "px";
       el.style.bottom = (H - y + 10).toFixed(1) + "px";
@@ -189571,7 +189575,7 @@ const AQ3 = (() => {
   /* point du monde (profondeur z) sous un point de l'écran (px CSS) ; bornes de nage (décor Patinoire) */
   A.monde = (x, y, z = 0) => {
     if (!tank || !C) return null;
-    const r = tank.getBoundingClientRect(),
+    const r = fenR(),
       d = new V3(((x - r.left) / r.width) * 2 - 1, -(((y - r.top) / r.height) * 2 - 1), 0.5).unproject(C).sub(C.position).normalize();
     return C.position.clone().addScaledVector(d, (z - C.position.z) / d.z);
   };
@@ -189588,13 +189592,46 @@ const AQ3 = (() => {
     o.textContent = "+" + ((typeof AQG !== "undefined" && AQG[f.cid]) ?? 1) + " 🫧";
     o.style.left = x + "px";
     o.style.top = y + "px";
-    tank.appendChild(o);
+    fenL.appendChild(o);
     setTimeout(() => o.remove(), 1900);
   }
 
   /* ---------- mise en page : le sable arrive là où les décors 2D sont posés ---------- */
+  const tailleFen = () => {
+    const v = window.AQVUE && AQVUE.fen(tank);
+    return v ? [v.w, v.h] : [tank.clientWidth, tank.clientHeight];
+  };
+  /* vue : caméra de base (fenêtre au repos, en bas au centre) puis décalage et recul de AQVUE */
+  const CAM0 = [0, 2.2, 10], VISE0 = [0, -0.4, 0], ZP = -8.5,
+    KP = (CAM0[2] - ZP) / (CAM0[2] - VISE0[2]),
+    ANC = [0, CAM0[1] + (VISE0[1] - CAM0[1]) * KP, ZP]; /* point de l'axe sur le plan du pied des décors */
+  let U = { w: 1, h: 1 }, recul = 0, fov0 = 45;
+  function brouillard() {
+    [SB.fog, SF.fog].forEach((f) => {
+      const b = (f.userData && f.userData.b) || [8, 26];
+      f.near = b[0] + recul;
+      f.far = b[1] + recul;
+    });
+  }
+  function camBase() {
+    C.position.set(...CAM0);
+    C.lookAt(...VISE0);
+    C.updateMatrixWorld();
+  }
+  function camVue() {
+    /* déplacement = caméra translatée (unités du plan du pied des décors) ; zoom = champ de vision élargi autour du
+       centre de l'écran : tout rapetisse de s, exactement comme le bassin 2D (pas de décalage entre 3D et décors) */
+    const v = (window.AQVUE && AQVUE.etat()) || { ox: 0, oy: 0, s: 1 }, s = v.s || 1,
+      dx = v.ox * U.w, dy = v.oy * U.h;
+    C.position.set(CAM0[0] + dx, CAM0[1] + dy, CAM0[2]);
+    C.lookAt(VISE0[0] + dx, VISE0[1] + dy, VISE0[2]);
+    C.fov = (2 * Math.atan(Math.tan((fov0 * Math.PI) / 360) / s) * 180) / Math.PI;
+    C.updateProjectionMatrix();
+    C.updateMatrixWorld();
+    dirtyB = 1;
+  }
   function fit() {
-    const w = tank.clientWidth, h = tank.clientHeight;
+    const [w, h] = tailleFen();
     if (!w || !h) return;
     W = w;
     H = h;
@@ -189605,9 +189642,9 @@ const AQ3 = (() => {
     RF.setSize(w, h, !1);
     C.aspect = w / h;
     /* écran large (tablette en paysage) : on resserre le champ pour que les animaux gardent leur taille */
-    C.fov = C.aspect > 1 ? 45 / Math.min(1.7, Math.sqrt(C.aspect)) : 45;
+    C.fov = fov0 = C.aspect > 1 ? 45 / Math.min(1.7, Math.sqrt(C.aspect)) : 45;
     C.updateProjectionMatrix();
-    C.updateMatrixWorld();
+    camBase();
     const at = (nx, ny, z) => {
       const d = new V3(nx, ny, 0.5).unproject(C).sub(C.position).normalize(), t = (z - C.position.z) / d.z;
       return C.position.clone().addScaledVector(d, t);
@@ -189617,11 +189654,14 @@ const AQ3 = (() => {
       sy = at(0, -1 + 2 * hf, -8.5).y - 0.02;
     BG.position.y = sy + 2.45;
     B.sy = sy;
-    B.x = Math.max(0.5, at(1, 0, 0).x - 0.6);
+    /* bassin agrandi (AQVUE.taille) : la nage couvre tout le bassin, pas seulement l'écran */
+    const tl = (window.AQVUE && AQVUE.taille()) || [1, 1];
+    U = { w: 2 * at(1, 0, ZP).x, h: at(0, 1, ZP).y - at(0, -1, ZP).y };
+    B.x = Math.max(0.5, at(1, 0, 0).x + ((tl[0] - 1) / 2) * U.w - 0.6);
     B.y0 = sy + 0.55;
     placeCotes();
-    B.y1 = Math.max(B.y0 + 1, at(0, 1 - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35);
-    surf.position.y = Math.max(sy + 6, at(0, 1, -6).y + 0.4);
+    B.y1 = Math.max(B.y0 + 1, at(0, 1 - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35) + (tl[1] - 1) * U.h;
+    surf.position.y = Math.max(sy + 6, at(0, 1, -6).y + 0.4) + (tl[1] - 1) * U.h;
     if (!A.bq) {
       A.bq = 1;
       for (let i = 0; i < NB; i++) bp[i * 3 + 1] = rnd(sy, sy + 7);
@@ -189630,8 +189670,12 @@ const AQ3 = (() => {
       f.pos.x = T.MathUtils.clamp(f.pos.x, -B.x, B.x);
       f.pos.y = T.MathUtils.clamp(f.pos.y, B.y0, B.y1);
     });
+    camVue();
     dirtyB = 1;
   }
+  A.vue = () => C && tank && camVue();
+  A.refit = () => C && tank && fit();
+  A.lacher = () => drag && up();
   let jour = -1;
   function lumiere() {
     const g = typeof GS === "number" ? GS : 1;
@@ -189649,6 +189693,7 @@ const AQ3 = (() => {
     t.prepend(cvB);
     t.insertBefore(cvF, t.querySelector(".aqm-haze"));
     t.insertBefore(labs, cvF.nextSibling);
+    t.appendChild(fenL);
     t.querySelectorAll(".fx.x3").forEach((x) => x.remove());
     crs.forEach((f) => K.finVis(f));
     t.addEventListener("pointerdown", down, !0);
@@ -189679,8 +189724,9 @@ const AQ3 = (() => {
   /* ---------- toucher : réaction, appel en glissant le doigt ---------- */
   const rc = { r: null, n: null };
   let drag = 0, lastCall = null;
+  const fenR = () => (cvF && cvF.isConnected ? cvF : tank).getBoundingClientRect();
   function ray(e) {
-    const r = tank.getBoundingClientRect();
+    const r = fenR();
     rc.n.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     rc.r.setFromCamera(rc.n, C);
   }
@@ -189714,7 +189760,7 @@ const AQ3 = (() => {
     let hs = rc.r.intersectObjects(hits, !1);
     if (!hs.length) {
       /* toucher généreux : un doigt posé tout près d'un animal compte aussi (bords fins, nageoires, petits poissons) */
-      const r = tank.getBoundingClientRect(), v = new V3(), w = new V3();
+      const r = fenR(), v = new V3(), w = new V3();
       let bf = null, bd = 1e9;
       crs.forEach((f) => {
         v.copy(f.pos).project(C);
@@ -189893,7 +189939,10 @@ const AQ3 = (() => {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
     last = now;
     fr++;
-    if (t.clientWidth !== W || t.clientHeight !== H) fit();
+    {
+      const [fw, fh] = tailleFen();
+      if (fw !== W || fh !== H) fit();
+    }
     if (fr % 15 === 0) {
       const s = !!t.querySelector("#aqstw");
       s !== sale && ((sale = s), t.classList.toggle("a3sale", s));
@@ -205186,6 +205235,274 @@ body.calm #aqrb .aqrbc{transform:none}`;
     }, 700);
     return r;
   };
+})();
+
+/* Vue de l'aquarium (refonte étape 4, partie 2) : bassins plus grands que l'écran, deux niveaux de zoom, déplacement.
+   - AQVUE.taille() = [largeur, hauteur] du bassin ouvert en écrans (Aquarium 1 = 1 × 1).
+   - #tank (classe aqv) = le bassin entier, posé en translate + scale ; les calques collés à la vitre (canvas 3D, voile,
+     vitre sale, ondes…) sont recalés sur la fenêtre visible par --fx/--fy/--fw/--fh. La caméra 3D suit (AQ3.vue()).
+   - Vue normale (s = 1) : un doigt déplace la vue (deux doigts pendant le nettoyage) ; en placement, la vue défile près
+     des bords. Vue d'ensemble : tout le bassin, rien à toucher. Pincer ou toucher deux fois pour passer de l'une à l'autre.
+   - Mouvements amortis ; en mode calme, fondu au lieu du mouvement. */
+(() => {
+  if (typeof tankHTML !== "function") return;
+  const TAILLES = { a: [1, 1], b: [1.5, 1], c: [1.5, 1.5] },
+    ETATS = {},
+    calme = () => document.body.classList.contains("calm");
+  const mode = () => (typeof window.AQMD === "function" ? AQMD() : "a"),
+    taille = () => TAILLES[mode()] || [1, 1],
+    st0 = () => ({ ox: 0, oy: 0, s: 1, z: 0, n: null }),
+    S = () => ETATS[mode()] || (ETATS[mode()] = st0());
+  const fenEl = (t) => (t && t.closest(".aqfs")) || (t && t.parentElement);
+  function fen(t) {
+    const e = fenEl(t || $("#tank"));
+    return e && e.clientWidth ? { w: e.clientWidth, h: e.clientHeight } : { w: innerWidth, h: innerHeight };
+  }
+  const sOv = () => {
+    const [sx, sy] = taille();
+    return Math.min(0.82, 0.98 / Math.max(sx, sy));
+  };
+  /* bornes : la fenêtre reste dans le bassin (centrée s'il est plus petit qu'elle) */
+  function borner(v, F) {
+    const [sx, sy] = taille(), hw = F.w / (2 * v.s), hh = F.h / (2 * v.s);
+    const bx = (sx * F.w) / 2 - hw, by = (sy * F.h) / 2 - hh; /* demi-course autour du centre du bassin */
+    let cx = v.ox * F.w, cy = ((sy - 1) / 2 - v.oy) * F.h; /* centre de la fenêtre / centre du bassin (px, y vers le bas) */
+    cx = bx > 0 ? Math.max(-bx, Math.min(bx, cx)) : 0;
+    cy = by > 0 ? Math.max(-by, Math.min(by, cy)) : 0;
+    v.ox = cx / F.w;
+    v.oy = (sy - 1) / 2 - cy / F.h;
+    return v;
+  }
+  const peutDefiler = () => {
+    const [sx, sy] = taille();
+    return S().z === 0 && (sx > 1 || sy > 1);
+  };
+  /* style du bassin pour l'état courant */
+  function style(F) {
+    const [sx, sy] = taille(), v = borner(S(), F), W = sx * F.w, H = sy * F.h,
+      wcx = W / 2 + v.ox * F.w, wcy = H - F.h / 2 - v.oy * F.h,
+      tx = F.w / 2 - v.s * wcx, ty = F.h / 2 - v.s * wcy;
+    return {
+      css: `left:0;top:0;right:auto;bottom:auto;width:${W}px;height:${H}px;transform-origin:0 0;transform:translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${v.s.toFixed(4)});--fx:${(-tx / v.s).toFixed(1)}px;--fy:${(-ty / v.s).toFixed(1)}px;--fw:${(F.w / v.s).toFixed(1)}px;--fh:${(F.h / v.s).toFixed(1)}px;`,
+      ratio: W / H,
+    };
+  }
+  function appliquer() {
+    const t = $("#tank");
+    if (!t) return;
+    const F = fen(t), y = style(F);
+    t.classList.add("aqv");
+    t.style.cssText = t.style.cssText.replace(/left:[^;]*;top:[^;]*;right:auto;bottom:auto;width:[^;]*;height:[^;]*;transform-origin:[^;]*;transform:[^;]*;--fx:[^;]*;--fy:[^;]*;--fw:[^;]*;--fh:[^;]*;/, "") + y.css;
+    t.classList.toggle("aqov", S().z === 1);
+    document.body.classList.toggle("aqovw", S().z === 1 && !!t.closest(".aqfs"));
+    typeof AQ3 !== "undefined" && AQ3.vue && AQ3.vue();
+  }
+  /* le bassin est rendu déjà calé (pas d'image de travers au rafraîchissement) */
+  const _th = tankHTML;
+  tankHTML = function (e) {
+    const F = { w: innerWidth, h: innerHeight }, y = style(F);
+    AQR = y.ratio;
+    const h = _th.apply(this, arguments);
+    return h.replace('id="tank" style="', 'id="tank" style="' + y.css).replace('class="tank', 'class="tank aqv' + (S().z === 1 ? " aqov" : ""));
+  };
+  let vu = null;
+  setInterval(() => {
+    const t = $("#tank");
+    if (t && t !== vu) {
+      vu = t;
+      const [sx, sy] = taille(), sz = sx + "x" + sy;
+      if (t.dataset.vt !== sz) (t.dataset.vt = sz), typeof AQ3 !== "undefined" && AQ3.refit && AQ3.refit();
+      appliquer();
+    }
+  }, 120);
+  addEventListener("resize", () => setTimeout(appliquer, 60));
+
+  /* ---------- transitions amorties ---------- */
+  let anim = 0;
+  const lisse = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  function vers(cible, ms = 480) {
+    const v = S(), a = { ox: v.ox, oy: v.oy, s: v.s }, t0 = performance.now();
+    cancelAnimationFrame(anim);
+    if (calme()) {
+      const t = $("#tank"), f = fenEl(t);
+      f && (f.style.transition = "opacity .22s", (f.style.opacity = 0));
+      setTimeout(() => {
+        Object.assign(v, cible);
+        appliquer();
+        f && (f.style.opacity = "");
+        setTimeout(() => f && (f.style.transition = ""), 260);
+      }, 230);
+      return;
+    }
+    const pas = (n) => {
+      const k = Math.min(1, (n - t0) / ms), e = lisse(k);
+      v.ox = a.ox + (cible.ox - a.ox) * e;
+      v.oy = a.oy + (cible.oy - a.oy) * e;
+      v.s = a.s + (cible.s - a.s) * e;
+      appliquer();
+      if (k < 1) anim = requestAnimationFrame(pas);
+    };
+    anim = requestAnimationFrame(pas);
+  }
+  function zoom(z) {
+    const v = S();
+    if (v.z === z) return;
+    const [, sy] = taille();
+    if (z === 1) (v.n = { ox: v.ox, oy: v.oy }), (v.z = 1), vers({ ox: 0, oy: (sy - 1) / 2, s: sOv() });
+    else (v.z = 0), vers(Object.assign({ s: 1 }, v.n || { ox: 0, oy: 0 }));
+    try {
+      sfx(z ? 520 : 660, 0.12);
+    } catch (x) {}
+  }
+  const basculer = () => zoom(S().z ? 0 : 1);
+
+  /* ---------- gestes ---------- */
+  const P = new Map();
+  let g = null, tap = null, inert = 0;
+  const dansBassin = (e) => {
+    const t = $("#tank");
+    return t && e.target instanceof Element && t.contains(e.target) && !e.target.closest("button,a,input,.a3q,.aqb");
+  };
+  const bloquerClic = () => {
+    const sw = (ev) => (ev.stopPropagation(), ev.preventDefault());
+    addEventListener("click", sw, { capture: !0, once: !0 });
+    setTimeout(() => removeEventListener("click", sw, !0), 500);
+  };
+  const lacher3D = () => typeof AQ3 !== "undefined" && AQ3.lacher && AQ3.lacher();
+  function deplacer(dx, dy) {
+    const v = S(), F = fen();
+    v.ox -= dx / (F.w * v.s);
+    v.oy += dy / (F.h * v.s);
+    appliquer();
+  }
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!dansBassin(e)) return;
+      cancelAnimationFrame(inert);
+      P.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), dc: !!e.target.closest(".dc.mv") });
+      const ed = typeof aqEd !== "undefined" && aqEd;
+      if (S().z === 1) {
+        /* vue d'ensemble : on admire, rien à toucher */
+        e.stopPropagation();
+        bloquerClic();
+      }
+      if (P.size === 2 && !ed) {
+        const [a, b] = [...P.values()];
+        lacher3D();
+        g = { type: "pince", d0: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, fait: 0 };
+        e.stopPropagation();
+        bloquerClic();
+      }
+    },
+    !0,
+  );
+  document.addEventListener(
+    "pointermove",
+    (e) => {
+      const p = P.get(e.pointerId);
+      if (!p) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      p.x = e.clientX;
+      p.y = e.clientY;
+      p.vx = dx;
+      p.vy = dy;
+      const ed = typeof aqEd !== "undefined" && aqEd;
+      if (g && g.type === "pince" && P.size >= 2) {
+        const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        if (!g.fait && d / g.d0 < 0.78 && S().z === 0) (g.fait = 1), zoom(1);
+        else if (!g.fait && d / g.d0 > 1.28 && S().z === 1) (g.fait = 1), zoom(0);
+        else if (!g.fait && peutDefiler()) deplacer(mx - g.mx, my - g.my);
+        g.mx = mx;
+        g.my = my;
+        return;
+      }
+      if (ed) {
+        if (p.dc) bord(e);
+        return;
+      }
+      if (!g && P.size === 1 && peutDefiler() && !$("#aqstw") && Math.hypot(p.x - p.x0, p.y - p.y0) > 9) {
+        g = { type: "glisse" };
+        lacher3D();
+        bloquerClic();
+      }
+      if (g && g.type === "glisse") deplacer(dx, dy);
+    },
+    !0,
+  );
+  const fin = (e) => {
+    const p = P.get(e.pointerId);
+    if (!p) return;
+    P.delete(e.pointerId);
+    arretBord();
+    const court = performance.now() - p.t0 < 260 && Math.hypot(p.x - p.x0, p.y - p.y0) < 12;
+    if (g && g.type === "glisse" && !calme()) {
+      /* petit élan amorti */
+      let vx = p.vx || 0, vy = p.vy || 0;
+      const pas = () => {
+        vx *= 0.9;
+        vy *= 0.9;
+        if (Math.abs(vx) + Math.abs(vy) < 0.4) return;
+        deplacer(vx, vy);
+        inert = requestAnimationFrame(pas);
+      };
+      inert = requestAnimationFrame(pas);
+    }
+    if (!g && court && e.type === "pointerup" && !(typeof aqEd !== "undefined" && aqEd)) {
+      const n = performance.now();
+      if (tap && n - tap.t < 330 && Math.hypot(p.x - tap.x, p.y - tap.y) < 40) (tap = null), basculer();
+      else tap = { t: n, x: p.x, y: p.y };
+    }
+    if (!P.size) g = null;
+  };
+  document.addEventListener("pointerup", fin, !0);
+  document.addEventListener("pointercancel", fin, !0);
+  /* ordinateur : molette = déplacement, Ctrl + molette (ou pincement du pavé) = zoom */
+  addEventListener(
+    "wheel",
+    (e) => {
+      if (!dansBassin(e)) return;
+      if (e.ctrlKey) return e.preventDefault(), Math.abs(e.deltaY) > 2 && zoom(e.deltaY > 0 ? 1 : 0);
+      if (peutDefiler()) e.preventDefault(), deplacer(-e.deltaX, -e.deltaY);
+    },
+    { passive: !1 },
+  );
+
+  /* ---------- placement : la vue défile toute seule près des bords ---------- */
+  let bordR = 0, dernier = null;
+  function bord(e) {
+    dernier = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    if (bordR || !peutDefiler()) return;
+    const pas = () => {
+      bordR = 0;
+      if (!dernier || !P.has(dernier.id)) return;
+      const F = fen(), m = 0.1, kx = dernier.x / F.w, ky = dernier.y / F.h,
+        vx = kx < m ? (m - kx) / m : kx > 1 - m ? -(kx - 1 + m) / m : 0,
+        vy = ky < m ? (m - ky) / m : ky > 1 - m ? -(ky - 1 + m) / m : 0;
+      if (!vx && !vy) return;
+      const v = S(), a = { ox: v.ox, oy: v.oy };
+      deplacer(vx * 9, vy * 9);
+      if (v.ox !== a.ox || v.oy !== a.oy)
+        /* le décor tenu suit le doigt pendant que la vue défile */
+        document.dispatchEvent(new PointerEvent("pointermove", { clientX: dernier.x, clientY: dernier.y, pointerId: dernier.id, bubbles: !0, pointerType: "touch", isPrimary: !0 }));
+      bordR = requestAnimationFrame(pas);
+    };
+    bordR = requestAnimationFrame(pas);
+  }
+  const arretBord = () => (cancelAnimationFrame(bordR), (bordR = 0));
+
+  const css = document.createElement("style");
+  css.textContent = `.tank.aqv.g3{overflow:visible;background:transparent}
+.aqfs:has(.tank.aqv){background:#0d3552;overflow:hidden}
+.tank.aqv>.aq3,.tank.aqv>.aq3t,.tank.aqv>.a3l,.tank.aqv>.a3fen,.tank.aqv>.aqm-haze,.tank.aqv>.aqstw,.tank.aqv>.sky,.tank.aqv>.rays,.tank.aqv>.skn{inset:auto;left:var(--fx,0)!important;top:var(--fy,0)!important;width:var(--fw,100%)!important;height:var(--fh,100%)!important;right:auto!important;bottom:auto!important}
+.tank>.a3fen{position:absolute;inset:0;z-index:7;pointer-events:none}
+.a3fen>.a3q{pointer-events:auto}
+.tank.aqov .dc,.tank.aqov .pl{pointer-events:none}
+body.aqovw .aqfs>:not(.tank):not(script):not(style){opacity:0;pointer-events:none;transition:opacity .35s}
+body.aqovw .aqhd,body.aqovw .aqbar{opacity:0!important;pointer-events:none!important}`;
+  document.head.appendChild(css);
+
+  window.AQVUE = { taille, fen, etat: () => S(), appliquer, zoom, basculer, TAILLES };
 })();
 </script></body>
 </html>

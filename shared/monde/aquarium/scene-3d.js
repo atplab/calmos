@@ -8,7 +8,7 @@
    Mode calme / mouvement réduit : le fond ne bouge plus (une seule image), les animaux nagent toujours. */
 const AQ3 = (() => {
   const A = { especes: {}, anim: {}, ok: 0, ko: 0, p: null };
-  let T, V3, K, RB, RF, C, SB, SF, BG, tank = null, cvB, cvF, tint, labs, raf = 0, last = 0, fr = 0;
+  let T, V3, K, RB, RF, C, SB, SF, BG, tank = null, cvB, cvF, tint, labs, fenL, raf = 0, last = 0, fr = 0;
   let W = 0, H = 0, wId = null, dirtyB = 1, sale = 0, frontOn = 0, hung = {};
   const crs = [], hits = [], emos = [], TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
   const B = { x: 2, y0: -1.5, y1: 2, sy: -2.45 };
@@ -334,7 +334,8 @@ const AQ3 = (() => {
     const F = window.AQFOND && AQFOND[id] ? AQFOND[id]({ eau: rgb(fog), haut: rgb(top), bas: rgb(c2) }) : null;
     sandM.map = F && F.tuile ? tuileTex(F.tuile) : sandTex(S);
     fondTheme(F);
-    [SB.fog, SF.fog].forEach((f) => ((f.near = F && F.brouillard ? F.brouillard[0] : 8), (f.far = F && F.brouillard ? F.brouillard[1] : 26)));
+    [SB.fog, SF.fog].forEach((f) => (f.userData = { b: F && F.brouillard ? F.brouillard : [8, 26] }));
+    brouillard();
     sandM.color.setRGB(S.m[0], S.m[1], S.m[2]);
     sandM.needsUpdate = true;
     causM.forEach((m, i) => (m.opacity = [0.12, 0.08][i] * S.k));
@@ -366,6 +367,9 @@ const AQ3 = (() => {
     tint.className = "aq3t";
     labs = document.createElement("div");
     labs.className = "a3l";
+    /* calque « fenêtre » : ce qui est collé à la vitre (ondes, cartes, gains) suit l'écran, pas le bassin agrandi */
+    fenL = document.createElement("div");
+    fenL.className = "a3fen";
     C = new T.PerspectiveCamera(45, 1, 0.1, 60);
     C.position.set(0, 2.2, 10);
     C.lookAt(0, -0.4, 0);
@@ -911,7 +915,7 @@ const AQ3 = (() => {
       const o = document.createElement("i");
       o.className = "a3onde";
       o.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--k:${k}` + (c ? `;--c:${c}` : "");
-      tank.appendChild(o);
+      fenL.appendChild(o);
       setTimeout(() => o.remove(), 1400);
       try {
         sfx(880, 0.05);
@@ -925,7 +929,7 @@ const AQ3 = (() => {
       const o = document.createElement("i");
       o.className = "a3propre";
       o.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--r:${r}px`;
-      tank.appendChild(o);
+      fenL.appendChild(o);
       setTimeout(() => o.remove(), 9000);
     }
     /* marque laissée sur la vitre (empreinte de patte…) */
@@ -935,7 +939,7 @@ const AQ3 = (() => {
       const o = document.createElement("i");
       o.className = cls;
       o.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--d:${ms}ms`;
-      tank.appendChild(o);
+      fenL.appendChild(o);
       setTimeout(() => o.remove(), ms);
     }
     /* --- visite-citation : arrivée, toc toc, bulle → carte, lecture mot par mot, départ ---
@@ -990,7 +994,7 @@ const AQ3 = (() => {
         el.appendChild(s);
         i < mots.length - 1 && el.appendChild(document.createTextNode(" "));
       });
-      tank.appendChild(el);
+      fenL.appendChild(el);
       const [x, y] = proj(v.anc), cw = el.offsetWidth, L = T.MathUtils.clamp(x, cw / 2 + 8, Math.max(cw / 2 + 8, W - cw / 2 - 8));
       el.style.left = L.toFixed(1) + "px";
       el.style.bottom = (H - y + 10).toFixed(1) + "px";
@@ -1152,7 +1156,7 @@ const AQ3 = (() => {
   /* point du monde (profondeur z) sous un point de l'écran (px CSS) ; bornes de nage (décor Patinoire) */
   A.monde = (x, y, z = 0) => {
     if (!tank || !C) return null;
-    const r = tank.getBoundingClientRect(),
+    const r = fenR(),
       d = new V3(((x - r.left) / r.width) * 2 - 1, -(((y - r.top) / r.height) * 2 - 1), 0.5).unproject(C).sub(C.position).normalize();
     return C.position.clone().addScaledVector(d, (z - C.position.z) / d.z);
   };
@@ -1169,13 +1173,46 @@ const AQ3 = (() => {
     o.textContent = "+" + ((typeof AQG !== "undefined" && AQG[f.cid]) ?? 1) + " 🫧";
     o.style.left = x + "px";
     o.style.top = y + "px";
-    tank.appendChild(o);
+    fenL.appendChild(o);
     setTimeout(() => o.remove(), 1900);
   }
 
   /* ---------- mise en page : le sable arrive là où les décors 2D sont posés ---------- */
+  const tailleFen = () => {
+    const v = window.AQVUE && AQVUE.fen(tank);
+    return v ? [v.w, v.h] : [tank.clientWidth, tank.clientHeight];
+  };
+  /* vue : caméra de base (fenêtre au repos, en bas au centre) puis décalage et recul de AQVUE */
+  const CAM0 = [0, 2.2, 10], VISE0 = [0, -0.4, 0], ZP = -8.5,
+    KP = (CAM0[2] - ZP) / (CAM0[2] - VISE0[2]),
+    ANC = [0, CAM0[1] + (VISE0[1] - CAM0[1]) * KP, ZP]; /* point de l'axe sur le plan du pied des décors */
+  let U = { w: 1, h: 1 }, recul = 0, fov0 = 45;
+  function brouillard() {
+    [SB.fog, SF.fog].forEach((f) => {
+      const b = (f.userData && f.userData.b) || [8, 26];
+      f.near = b[0] + recul;
+      f.far = b[1] + recul;
+    });
+  }
+  function camBase() {
+    C.position.set(...CAM0);
+    C.lookAt(...VISE0);
+    C.updateMatrixWorld();
+  }
+  function camVue() {
+    /* déplacement = caméra translatée (unités du plan du pied des décors) ; zoom = champ de vision élargi autour du
+       centre de l'écran : tout rapetisse de s, exactement comme le bassin 2D (pas de décalage entre 3D et décors) */
+    const v = (window.AQVUE && AQVUE.etat()) || { ox: 0, oy: 0, s: 1 }, s = v.s || 1,
+      dx = v.ox * U.w, dy = v.oy * U.h;
+    C.position.set(CAM0[0] + dx, CAM0[1] + dy, CAM0[2]);
+    C.lookAt(VISE0[0] + dx, VISE0[1] + dy, VISE0[2]);
+    C.fov = (2 * Math.atan(Math.tan((fov0 * Math.PI) / 360) / s) * 180) / Math.PI;
+    C.updateProjectionMatrix();
+    C.updateMatrixWorld();
+    dirtyB = 1;
+  }
   function fit() {
-    const w = tank.clientWidth, h = tank.clientHeight;
+    const [w, h] = tailleFen();
     if (!w || !h) return;
     W = w;
     H = h;
@@ -1186,9 +1223,9 @@ const AQ3 = (() => {
     RF.setSize(w, h, !1);
     C.aspect = w / h;
     /* écran large (tablette en paysage) : on resserre le champ pour que les animaux gardent leur taille */
-    C.fov = C.aspect > 1 ? 45 / Math.min(1.7, Math.sqrt(C.aspect)) : 45;
+    C.fov = fov0 = C.aspect > 1 ? 45 / Math.min(1.7, Math.sqrt(C.aspect)) : 45;
     C.updateProjectionMatrix();
-    C.updateMatrixWorld();
+    camBase();
     const at = (nx, ny, z) => {
       const d = new V3(nx, ny, 0.5).unproject(C).sub(C.position).normalize(), t = (z - C.position.z) / d.z;
       return C.position.clone().addScaledVector(d, t);
@@ -1198,11 +1235,14 @@ const AQ3 = (() => {
       sy = at(0, -1 + 2 * hf, -8.5).y - 0.02;
     BG.position.y = sy + 2.45;
     B.sy = sy;
-    B.x = Math.max(0.5, at(1, 0, 0).x - 0.6);
+    /* bassin agrandi (AQVUE.taille) : la nage couvre tout le bassin, pas seulement l'écran */
+    const tl = (window.AQVUE && AQVUE.taille()) || [1, 1];
+    U = { w: 2 * at(1, 0, ZP).x, h: at(0, 1, ZP).y - at(0, -1, ZP).y };
+    B.x = Math.max(0.5, at(1, 0, 0).x + ((tl[0] - 1) / 2) * U.w - 0.6);
     B.y0 = sy + 0.55;
     placeCotes();
-    B.y1 = Math.max(B.y0 + 1, at(0, 1 - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35);
-    surf.position.y = Math.max(sy + 6, at(0, 1, -6).y + 0.4);
+    B.y1 = Math.max(B.y0 + 1, at(0, 1 - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35) + (tl[1] - 1) * U.h;
+    surf.position.y = Math.max(sy + 6, at(0, 1, -6).y + 0.4) + (tl[1] - 1) * U.h;
     if (!A.bq) {
       A.bq = 1;
       for (let i = 0; i < NB; i++) bp[i * 3 + 1] = rnd(sy, sy + 7);
@@ -1211,8 +1251,12 @@ const AQ3 = (() => {
       f.pos.x = T.MathUtils.clamp(f.pos.x, -B.x, B.x);
       f.pos.y = T.MathUtils.clamp(f.pos.y, B.y0, B.y1);
     });
+    camVue();
     dirtyB = 1;
   }
+  A.vue = () => C && tank && camVue();
+  A.refit = () => C && tank && fit();
+  A.lacher = () => drag && up();
   let jour = -1;
   function lumiere() {
     const g = typeof GS === "number" ? GS : 1;
@@ -1230,6 +1274,7 @@ const AQ3 = (() => {
     t.prepend(cvB);
     t.insertBefore(cvF, t.querySelector(".aqm-haze"));
     t.insertBefore(labs, cvF.nextSibling);
+    t.appendChild(fenL);
     t.querySelectorAll(".fx.x3").forEach((x) => x.remove());
     crs.forEach((f) => K.finVis(f));
     t.addEventListener("pointerdown", down, !0);
@@ -1260,8 +1305,9 @@ const AQ3 = (() => {
   /* ---------- toucher : réaction, appel en glissant le doigt ---------- */
   const rc = { r: null, n: null };
   let drag = 0, lastCall = null;
+  const fenR = () => (cvF && cvF.isConnected ? cvF : tank).getBoundingClientRect();
   function ray(e) {
-    const r = tank.getBoundingClientRect();
+    const r = fenR();
     rc.n.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     rc.r.setFromCamera(rc.n, C);
   }
@@ -1295,7 +1341,7 @@ const AQ3 = (() => {
     let hs = rc.r.intersectObjects(hits, !1);
     if (!hs.length) {
       /* toucher généreux : un doigt posé tout près d'un animal compte aussi (bords fins, nageoires, petits poissons) */
-      const r = tank.getBoundingClientRect(), v = new V3(), w = new V3();
+      const r = fenR(), v = new V3(), w = new V3();
       let bf = null, bd = 1e9;
       crs.forEach((f) => {
         v.copy(f.pos).project(C);
@@ -1474,7 +1520,10 @@ const AQ3 = (() => {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
     last = now;
     fr++;
-    if (t.clientWidth !== W || t.clientHeight !== H) fit();
+    {
+      const [fw, fh] = tailleFen();
+      if (fw !== W || fh !== H) fit();
+    }
     if (fr % 15 === 0) {
       const s = !!t.querySelector("#aqstw");
       s !== sale && ((sale = s), t.classList.toggle("a3sale", s));

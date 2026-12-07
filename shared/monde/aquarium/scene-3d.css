@@ -88,7 +88,7 @@ body.calm .a3l .a3hg i {
   display: none;
 }
 /* visite-citation 3D : onde sur la vitre, carte née de la bulle, texte mot par mot */
-.tank > .a3onde {
+.tank .a3onde {
   position: absolute;
   z-index: 7;
   width: 18px;
@@ -136,7 +136,7 @@ body.calm .a3l .a3hg i {
 body.calm .tank .aqb.a3q span {
   transition: none;
 }
-.tank > .a3propre {
+.tank .a3propre {
   position: absolute;
   z-index: 6;
   width: var(--r);
@@ -172,7 +172,7 @@ body.calm .tank .aqb.a3q span {
 }
 
 /* axolotl : empreinte de patte sur la vitre */
-.tank > .a3patte {
+.tank .a3patte {
   position: absolute;
   z-index: 6;
   width: 26px;
@@ -194,7 +194,7 @@ body.calm .tank .aqb.a3q span {
 }
 
 /* poisson archer : gouttes qui coulent sur la vitre */
-.tank > .a3goutte {
+.tank .a3goutte {
   position: absolute;
   z-index: 6;
   width: 7px;
@@ -212,7 +212,7 @@ body.calm .tank .aqb.a3q span {
 }
 
 /* poisson-chauve-souris à lèvres rouges : bisou laissé sur la vitre */
-.tank > .a3levres {
+.tank .a3levres {
   position: absolute;
   z-index: 6;
   width: 30px;
