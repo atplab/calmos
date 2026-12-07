@@ -479,4 +479,6 @@
   }
 
   window.AQFOND = { lagon };
+  /* outils partagés avec les autres thèmes (fonds-themes.js) */
+  window.AQPEINT = { TAU, RNG, hx, mx, css, BLANC, toile, blob, ombrer, voile, dome, branches, corne, eventail, table, herbe, rocher, brume, pied, tuileSable, macroSol };
 })();

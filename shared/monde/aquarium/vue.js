@@ -7,7 +7,8 @@
    - Mouvements amortis ; en mode calme, fondu au lieu du mouvement. */
 (() => {
   if (typeof tankHTML !== "function") return;
-  const TAILLES = { a: [1, 1], b: [1.5, 1], c: [1.5, 1.5] },
+  /* tailles des bassins (largeur × hauteur, en écrans) ; Polaire un peu plus grand que 1,5 × 1 */
+  const TAILLES = { a: [1, 1], b: [1.5, 1], c: [1.5, 1.5], d: [2, 1.5], e: [2, 2], f: [2.5, 2.5], po: [1.7, 1.15] },
     ETATS = {},
     calme = () => document.body.classList.contains("calm");
   const mode = () => (typeof window.AQMD === "function" ? AQMD() : "a"),

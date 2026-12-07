@@ -2,7 +2,7 @@ const cfGive = () => {
   if (!st.get("cf:gift", !1)) return;
   const a = aqRead();
   if (a.f.cristalf) return;
-  a.f.cristalf = { t: Date.now(), on: aqOn(a).length < MAXF ? 1 : 0, n: "Poisson cristal" };
+  a.f.cristalf = { t: Date.now(), on: aqOn(a).length < aqMaxF() ? 1 : 0, n: "Poisson cristal" };
   aqSave(a);
   try {
     aquaRefresh();

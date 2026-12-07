@@ -33,7 +33,7 @@ function aqGlowEl(e, t) {
   if (!a) return "";
   const s = a(),
     n = [...new Set(s.map((e) => e[3]))];
-  return `<svg class="dc lgo ${e.k || ""}" viewBox="${e.vb || "0 0 100 100"}" style="left:${t.x}%;width:${e.w * (t.z || 1)}%;bottom:${t.b}%;aspect-ratio:${e.ar || 1};${t.r ? "rotate:" + t.r + "deg;" : ""}${"float" === e.k ? "animation-delay:" + (-hs(e.id) % 7) + "s" : ""}" aria-hidden="true"><defs>${n.map((e) => `<radialGradient id="lg${e.slice(1)}"><stop offset="0" stop-color="${e}" stop-opacity=".62"/><stop offset=".4" stop-color="${e}" stop-opacity=".22"/><stop offset="1" stop-color="${e}" stop-opacity="0"/></radialGradient>`).join("")}</defs>${s.map(([e, t, a, s]) => `<circle cx="${e.toFixed(1)}" cy="${t.toFixed(1)}" r="${a}" fill="url(#lg${s.slice(1)})"/>`).join("")}</svg>`;
+  return `<svg class="dc lgo ${e.k || ""}" viewBox="${e.vb || "0 0 100 100"}" style="left:${t.x}%;width:${dW(e, t.z)}%;bottom:${t.b}%;aspect-ratio:${e.ar || 1};${t.r ? "rotate:" + t.r + "deg;" : ""}${"float" === e.k ? "animation-delay:" + (-hs(e.id) % 7) + "s" : ""}" aria-hidden="true"><defs>${n.map((e) => `<radialGradient id="lg${e.slice(1)}"><stop offset="0" stop-color="${e}" stop-opacity=".62"/><stop offset=".4" stop-color="${e}" stop-opacity=".22"/><stop offset="1" stop-color="${e}" stop-opacity="0"/></radialGradient>`).join("")}</defs>${s.map(([e, t, a, s]) => `<circle cx="${e.toFixed(1)}" cy="${t.toFixed(1)}" r="${a}" fill="url(#lg${s.slice(1)})"/>`).join("")}</svg>`;
 }
 function aqLit() {
   if (document.hidden || document.querySelector("#aqsh.open")) return;
@@ -100,7 +100,7 @@ function aqInv() {
       })
       .join("");
   ((t.innerHTML =
-    `<p class="aqc">Poissons dans l’aquarium : <b>${aqOn(e).length} / ${MAXF}</b> · décors : <b>${n.filter((t) => e.d[t.id]).length} / ${n.length}</b><br>Bonus de bulles des décors : <b>×${frN(aqM(e) / 1e3)}</b></p><div class="aqf aqed"><div><b>Placer les décors</b><small>Déplace tes décors où tu veux dans l’aquarium.</small></div><button class="btn" data-a="aqed">Déplacer</button></div>` +
+    `<p class="aqc">Poissons dans l’aquarium : <b>${aqOn(e).length} / ${aqMaxF()}</b> · décors : <b>${n.filter((t) => e.d[t.id]).length} / ${n.length}</b><br>Bonus de bulles des décors : <b>×${frN(aqM(e) / 1e3)}</b></p><div class="aqf aqed"><div><b>Placer les décors</b><small>Déplace tes décors où tu veux dans l’aquarium.</small></div><button class="btn" data-a="aqed">Déplacer</button></div>` +
     (Object.keys(e.p).length
       ? '<button class="lnk" data-a="aqpr">Remettre les décors à leur place</button>'
       : "") +

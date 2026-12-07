@@ -42,7 +42,7 @@ function aqAdopt(e, t) {
   if (!a || s.f[e]) return void aqNameClose();
   if (!spend(a.p)) return void aqNameClose();
   const n = "gardien" === e && !(s.f.hockey && s.f.hockey.on),
-    o = aqOn(s).length < MAXF && !n ? 1 : 0;
+    o = aqOn(s).length < aqMaxF() && !n ? 1 : 0;
   ((s.f[e] = { t: Date.now() - HR, on: o, n: t }), aqSave(s), aqNameClose(), aqShut(), aquaRefresh());
   const i = o
     ? "✦ " + t + " rejoint l’aquarium."
@@ -208,9 +208,9 @@ function aqAdopt(e, t) {
       if (a) {
         if (a.on) a.on = 0;
         else {
-          if (aqOn(t).length >= MAXF)
+          if (aqOn(t).length >= aqMaxF())
             return msg(
-              "L’aquarium est complet (" + MAXF + " / " + MAXF + ") : mets d’abord un poisson en réserve.",
+              "L’aquarium est complet (" + aqMaxF() + " / " + aqMaxF() + ") : mets d’abord un poisson en réserve.",
             );
           a.on = 1;
         }

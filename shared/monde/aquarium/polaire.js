@@ -232,7 +232,7 @@
     const P = PKS[k];
     if (!P || has(k)) return;
     st.set("pk:" + k, 1);
-    ["aq", "aq2", "aq3"].forEach((K) => {
+    ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"].forEach((K) => {
       const e = st.get(K, null);
       e && e.f && (fill(e), st.set(K, e));
     });
@@ -399,7 +399,7 @@
       pw = [],
       nd = DECO.filter((x) => void 0 !== e.d[x.id]);
     ((t.innerHTML =
-      `<p class="aqc">Poissons dans l’aquarium : <b>${aqOn(e).length} / ${MAXF}</b> · décors : <b>${nd.filter((x) => e.d[x.id]).length} / ${nd.length}</b><br>Bonus de bulles des décors : <b>×${frN(aqM(e) / 1e3)}</b></p><div class="aqf aqed"><div><b>Placer les décors</b><small>Déplace tes décors où tu veux dans l’aquarium.</small></div><button class="btn" data-a="aqed">Déplacer</button></div>` +
+      `<p class="aqc">Poissons dans l’aquarium : <b>${aqOn(e).length} / ${aqMaxF()}</b> · décors : <b>${nd.filter((x) => e.d[x.id]).length} / ${nd.length}</b><br>Bonus de bulles des décors : <b>×${frN(aqM(e) / 1e3)}</b></p><div class="aqf aqed"><div><b>Placer les décors</b><small>Déplace tes décors où tu veux dans l’aquarium.</small></div><button class="btn" data-a="aqed">Déplacer</button></div>` +
       (Object.keys(e.p).length
         ? '<button class="lnk" data-a="aqpr">Remettre les décors à leur place</button>'
         : "") +

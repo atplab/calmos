@@ -16,6 +16,13 @@ const Sy = {
   done: "",
   cp: "",
 };
+/* aquariums 4 à 6 et Polaire (refonte étape 4) : champ synchronisé → clé locale */
+const SYAQX = [
+  ["a4", "aq4"],
+  ["a5", "aq5"],
+  ["a6", "aq6"],
+  ["ap", "aqpo"],
+];
 let quiet = !1;
 const esc = (e) =>
   String(e).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]);
@@ -258,6 +265,7 @@ function applyState(e) {
       e.aq && st.set("aq", e.aq),
       e.a2 && st.set("aq2", e.a2),
       e.a3 && st.set("aq3", e.a3),
+      SYAQX.forEach(([c, k]) => e[c] && st.set(k, e[c])),
       e.fav && st.set("fav", e.fav),
       e.wd && st.set("wd", e.wd),
       e.sty && st.set("sty", e.sty),
@@ -419,6 +427,7 @@ function onSnap(e) {
       l ? null : st.get("aq3", null),
       o.map((e) => e.a3),
     ),
+    ax = Object.fromEntries(SYAQX.map(([c, k]) => [c, aqMerge(l ? null : st.get(k, null), o.map((e) => e[c]))])),
     u = fvMerge(
       l ? null : st.get("fav", null),
       o.map((e) => e.fv),
@@ -445,12 +454,13 @@ function onSnap(e) {
         return null;
       }
     })(),
-    m = { ep: n, fl: d, lv: c, rep: l, aq: f, a2, a3, fav: u, wd: h, sty: p, pe: pe };
+    m = { ep: n, fl: d, lv: c, rep: l, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe };
   ((!l &&
     same(m, r) &&
     JSON.stringify(f) === JSON.stringify(st.get("aq", null)) &&
     JSON.stringify(a2) === JSON.stringify(st.get("aq2", null)) &&
     JSON.stringify(a3) === JSON.stringify(st.get("aq3", null)) &&
+    SYAQX.every(([c, k]) => JSON.stringify(ax[c]) === JSON.stringify(st.get(k, null))) &&
     JSON.stringify(u) === JSON.stringify(st.get("fav", null)) &&
     JSON.stringify(h) === JSON.stringify(wdClean(st.get("wd", null))) &&
     JSON.stringify(p) === JSON.stringify(styClean(st.get("sty", null))) &&
@@ -519,6 +529,10 @@ async function push() {
     const x = st.get("aq2", null),
       y = st.get("aq3", null);
     (x && x.f && (t.a2 = x), y && y.f && (t.a3 = y));
+    SYAQX.forEach(([c, k]) => {
+      const z = st.get(k, null);
+      z && z.f && (t[c] = z);
+    });
   }
   (o && (t.fv = o), i && (t.wd = i));
   try {
@@ -558,7 +572,7 @@ function syncHTML() {
   return `<h2 class="s">Sauvegarde</h2><section class="glass play sy"><p class="note">Ta sauvegarde suit ton compte : connecte-toi sur un autre appareil pour retrouver tes niveaux et tes bulles.</p><button class="tg ${e ? "on" : ""}" role="switch" aria-checked="${e}" data-a="syAcc"><span>Synchroniser avec mon compte</span><i></i></button><p class="note" id="accs" style="margin-top:8px">${accText()}</p>${window.__fb ? `<button class="btn alt" data-a="${window.__fb.u ? "fbOut" : "fbIn"}">${window.__fb.u ? "Me déconnecter (" + esc(window.__fb.u) + ")" : "Se connecter ou créer un compte"}</button>` : ""}</section>`;
 }
 ((onSet = (e) => {
-  !quiet && /^(fl|c:|k:|aq$|aq2$|aq3$|fav$|wd$|sty$|pe:seen$)/.test(e) && schedulePush();
+  !quiet && /^(fl|c:|k:|aq$|aq2$|aq3$|aq4$|aq5$|aq6$|aqpo$|fav$|wd$|sty$|pe:seen$)/.test(e) && schedulePush();
 }),
   Object.assign(act, {
     fbIn: () => window.__fb && window.__fb.open(),

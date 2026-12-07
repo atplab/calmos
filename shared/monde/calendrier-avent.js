@@ -158,7 +158,7 @@ function advDo(d) {
   } else if ("fish" === dt) {
     const e = aqRead();
     (e.f.boule ||
-      ((e.f.boule = { t: Date.now() - HR, on: aqOn(e).length < MAXF ? 1 : 0, n: aqRnd(e) }), aqSave(e)),
+      ((e.f.boule = { t: Date.now() - HR, on: aqOn(e).length < aqMaxF() ? 1 : 0, n: aqRnd(e) }), aqSave(e)),
       (ti = "Poisson boule de Noël"),
       (tx = "Un poisson spécial rejoint ton aquarium !"));
   } else if ("fw" === dt) {

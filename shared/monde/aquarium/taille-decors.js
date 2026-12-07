@@ -26,7 +26,7 @@
     s.p[id] = { x: +i.x.toFixed(2), b: +i.b.toFixed(2), t: Date.now(), z: z, r: o.r };
     aqSave(s);
     document.querySelectorAll('#tank .dc[data-id="' + id + '"]').forEach((el) => {
-      el.style.width = n.w * z + "%";
+      el.style.width = dW(n, z) + "%";
       el.style.left = i.x + "%";
       "ceil" !== n.k && (el.style.bottom = i.b + "%");
     });
@@ -60,7 +60,7 @@
       const z = DR.z || 1,
         x = DR.x === undefined ? dpos(n, aqRead()).x : DR.x,
         b = DR.b === undefined ? dpos(n, aqRead()).b : DR.b;
-      pin = { n, d0: dist(), z0: z, cx: x + (n.w * z) / 2, cb: b + dH(n, z) / 2 };
+      pin = { n, d0: dist(), z0: z, cx: x + dW(n, z) / 2, cb: b + dH(n, z) / 2 };
       window.__aqPinch = 1;
     }
   });
@@ -70,11 +70,11 @@
     if (!pin || pts.size < 2 || !DR) return;
     const z = Math.min(ZMAX, Math.max(ZMIN, +(pin.z0 * (dist() / pin.d0)).toFixed(3))),
       n = pin.n,
-      i = dcl(n, pin.cx - (n.w * z) / 2, pin.cb - dH(n, z) / 2, z);
+      i = dcl(n, pin.cx - dW(n, z) / 2, pin.cb - dH(n, z) / 2, z);
     DR.z = z;
     DR.x = i.x;
     DR.b = i.b;
-    DR.d.style.width = n.w * z + "%";
+    DR.d.style.width = dW(n, z) + "%";
     DR.d.style.left = i.x + "%";
     "ceil" !== n.k && (DR.d.style.bottom = i.b + "%");
   });

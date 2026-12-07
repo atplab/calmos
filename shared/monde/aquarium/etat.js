@@ -94,6 +94,10 @@ function aqRnd(e, t) {
   return n[Math.floor(Math.random() * n.length)];
 }
 const aqOn = (e) => FISH.filter((t) => e.f[t.id] && e.f[t.id].on);
+/* places de l'aquarium ouvert (poissons, décors) et harmonie du thème : themes.js (refonte étape 4) */
+const aqMaxF = () => (typeof window.AQCAP === "function" ? AQCAP().f : MAXF);
+const aqMaxD = () => (typeof window.AQCAP === "function" ? AQCAP().d : 30);
+const aqHarmK = (e) => (typeof window.aqHarm === "function" ? 1 + aqHarm(e) / 100 : 1);
 const aqHg = (e, t = Date.now()) => (aqMt(e, t).late ? [] : aqOn(e).filter((a) => t - e.f[a.id].t >= HR));
 const aqM = (e) =>
   1e3 +
@@ -103,7 +107,7 @@ const aqM = (e) =>
   );
 const aqGain = (e, t) => {
   let a = Math.min(999, Math.max(0, +e.r || 0));
-  const s = aqM(e) * (aqMt(e).slow ? 0.5 : 1);
+  const s = aqM(e) * (aqMt(e).slow ? 0.5 : 1) * aqHarmK(e);
   return {
     g: t.map((e) => {
       a += fv(e) * s;

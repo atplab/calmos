@@ -82,7 +82,7 @@
           k = 7 & s,
           sec = b >> 3,
           bi = 7 & b,
-          E = 0.3,
+          E = this.E || 0.3, /* tempo du thème de l’aquarium (themes.js) */
           i = Math.max(A.currentTime + 0.01, this.t + (k % 2 ? 0.012 : 0)),
           [bs, pd] = (2 === sec ? this.PB : this.PA)[bi],
           h = () => 0.9 + 0.2 * Math.random();

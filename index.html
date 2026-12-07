@@ -84826,7 +84826,7 @@ function pePlay() {
         if (!(a && t[e] > 0)) return;
         const s = aqRead();
         if (s.f[e]) return msg("Ce poisson nage déjà dans ton aquarium.");
-        const n = "function" != typeof aqOn || void 0 === MAXF || aqOn(s).length < MAXF;
+        const n = "function" != typeof aqOn || typeof aqMaxF !== "function" || aqOn(s).length < aqMaxF();
         ((s.f[e] = { t: Date.now(), on: n ? 1 : 0, n: a.n }),
           aqSave(s),
           t[e]--,
@@ -94593,7 +94593,7 @@ function advDo(d) {
   } else if ("fish" === dt) {
     const e = aqRead();
     (e.f.boule ||
-      ((e.f.boule = { t: Date.now() - HR, on: aqOn(e).length < MAXF ? 1 : 0, n: aqRnd(e) }), aqSave(e)),
+      ((e.f.boule = { t: Date.now() - HR, on: aqOn(e).length < aqMaxF() ? 1 : 0, n: aqRnd(e) }), aqSave(e)),
       (ti = "Poisson boule de Noël"),
       (tx = "Un poisson spécial rejoint ton aquarium !"));
   } else if ("fw" === dt) {
@@ -99807,7 +99807,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1677 · gs929${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1678 · gs930${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99816,7 +99816,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1677 · gs929 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1678 · gs930 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -102365,6 +102365,10 @@ function aqRnd(e, t) {
   return n[Math.floor(Math.random() * n.length)];
 }
 const aqOn = (e) => FISH.filter((t) => e.f[t.id] && e.f[t.id].on);
+/* places de l'aquarium ouvert (poissons, décors) et harmonie du thème : themes.js (refonte étape 4) */
+const aqMaxF = () => (typeof window.AQCAP === "function" ? AQCAP().f : MAXF);
+const aqMaxD = () => (typeof window.AQCAP === "function" ? AQCAP().d : 30);
+const aqHarmK = (e) => (typeof window.aqHarm === "function" ? 1 + aqHarm(e) / 100 : 1);
 const aqHg = (e, t = Date.now()) => (aqMt(e, t).late ? [] : aqOn(e).filter((a) => t - e.f[a.id].t >= HR));
 const aqM = (e) =>
   1e3 +
@@ -102374,7 +102378,7 @@ const aqM = (e) =>
   );
 const aqGain = (e, t) => {
   let a = Math.min(999, Math.max(0, +e.r || 0));
-  const s = aqM(e) * (aqMt(e).slow ? 0.5 : 1);
+  const s = aqM(e) * (aqMt(e).slow ? 0.5 : 1) * aqHarmK(e);
   return {
     g: t.map((e) => {
       a += fv(e) * s;
@@ -102576,20 +102580,23 @@ const aqDecList = (e) => {
   });
   return l;
 };
-const dH = (e, z) => (e.w * (z || 1) * AQR) / (e.ar || 1);
+/* bassin agrandi (vue.js) : un décor garde sa taille à l'écran ; e.w est en % de la largeur d'un écran */
+const aqTl = () => (window.AQVUE && document.querySelector(".aqfs") ? AQVUE.taille() : [1, 1]);
+const dW = (e, z) => (e.w * (z || 1)) / aqTl()[0];
+const dH = (e, z) => (dW(e, z) * AQR) / (e.ar || 1);
 function dpos(e, t) {
   const a = t.p && t.p[e.id],
     o =
       a && "number" == typeof a.x && "number" == typeof a.b
         ? { x: a.x, b: a.b }
-        : { x: e.x, b: "ceil" === e.k ? 100 - dH(e) : void 0 === e.b ? 7 : e.b },
+        : { x: e.x, b: "ceil" === e.k ? 100 - dH(e) : (void 0 === e.b ? 7 : e.b) / aqTl()[1] },
     z = a && a.z > 0 ? a.z : 1;
   /* un décor peut sortir du cadre : il reste au moins un quart visible */
-  return ((o.z = z), (o.r = (a && +a.r) || 0), (o.x = Math.max(-0.75 * e.w * z, Math.min(100 - 0.25 * e.w * z, o.x))), o);
+  return ((o.z = z), (o.r = (a && +a.r) || 0), (o.x = Math.max(-0.75 * dW(e, z), Math.min(100 - 0.25 * dW(e, z), o.x))), o);
 }
 function dcl(e, t, a, z) {
   const s = 100 - dH(e, z);
-  const w = e.w * (z || 1),
+  const w = dW(e, z),
     h = dH(e, z);
   return {
     x: Math.max(-0.75 * w, Math.min(100 - 0.25 * w, t)),
@@ -102643,7 +102650,7 @@ function tankHTML(e) {
     .map((t) => {
       const a = dpos(t, e),
         s = aqEd && !t.fix;
-      return `<svg class="dc ${t.k || ""}${s ? " mv" : ""}" data-id="${t.id}"${aqEd ? "" : ` data-a="aqdc" data-v="${t.id}"`} viewBox="${t.vb || "0 0 100 100"}" style="left:${a.x}%;width:${t.w * a.z}%;${"ceil" === t.k ? "top:0;bottom:auto" : "bottom:" + a.b + "%"};aspect-ratio:${t.ar || 1};${a.r ? "rotate:" + a.r + "deg;" : ""}${"float" === t.k ? "animation-delay:" + (-hs(t.id) % 7) + "s" : ""}" role="img" aria-label="${t.n}"${s ? ' tabindex="0"' : ""}><rect width="100%" height="100%" fill="transparent"/>${t.svg}</svg>${aqGlowEl(t, a)}`;
+      return `<svg class="dc ${t.k || ""}${s ? " mv" : ""}" data-id="${t.id}"${aqEd ? "" : ` data-a="aqdc" data-v="${t.id}"`} viewBox="${t.vb || "0 0 100 100"}" style="left:${a.x}%;width:${dW(t, a.z)}%;${"ceil" === t.k ? "top:0;bottom:auto" : "bottom:" + a.b + "%"};aspect-ratio:${t.ar || 1};${a.r ? "rotate:" + a.r + "deg;" : ""}${"float" === t.k ? "animation-delay:" + (-hs(t.id) % 7) + "s" : ""}" role="img" aria-label="${t.n}"${s ? ' tabindex="0"' : ""}><rect width="100%" height="100%" fill="transparent"/>${t.svg}</svg>${aqGlowEl(t, a)}`;
     })
     .join("")}${aqOn(e)
     .map((t, a) => {
@@ -102663,7 +102670,7 @@ function aqPanel0() {
         s = FISH.filter((t) => e.f[t.id]).length,
         n = aqNames(e);
       t.innerHTML =
-        `<p class="aqc">Dans l’aquarium : <b id="aqc">${a} / ${MAXF}</b> · ${s} débloqués sur ${FISH.length}</p>` +
+        `<p class="aqc">Dans l’aquarium : <b id="aqc">${a} / ${aqMaxF()}</b> · ${s} débloqués sur ${FISH.length}</p>` +
         FISH.map((t) => {
           const a = e.f[t.id],
             s = a && a.on,
@@ -102676,7 +102683,7 @@ function aqPanel0() {
         const a = void 0 !== e.d[t.id],
           c = (e.dc && e.dc[t.id]) || 0,
           dup = a && aqDup(t);
-        return `<div class="ai ${a ? "" : "lock"}"><div class="ap sq"><svg viewBox="${t.vb || "0 0 100 100"}" aria-hidden="true">${t.svg}</svg></div><div class="atx"><b>${t.n}</b><small>${a ? (e.d[t.id] ? "Dans l’aquarium" : "Rangé") + (c ? " · ×" + (c + 1) : "") : "À débloquer"} · +${frN(t.p / 10)} % de bulles</small></div>${a && !dup ? `<button class="sb" data-a="aqdt" data-v="${t.id}">${e.d[t.id] ? "Ranger" : "Remettre"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="d:${t.id}">${a ? "Racheter" : "Acheter"} · ${t.p} 🫧</button>`}</div>`;
+        return `<div class="ai ${a ? "" : "lock"}"><div class="ap sq"><svg viewBox="${t.vb || "0 0 100 100"}" aria-hidden="true">${t.svg}</svg></div><div class="atx"><b>${t.n}</b><small>${a ? (e.d[t.id] ? "Dans l’aquarium" : "Rangé") + (c ? " · ×" + (c + 1) : "") : "À débloquer"} · +${frN(t.p / 10)} % de bulles${window.aqDecoIci && aqDecoIci(t.id) ? ' · <span class="aqth">✦ thème</span>' : ""}</small></div>${a && !dup ? `<button class="sb" data-a="aqdt" data-v="${t.id}">${e.d[t.id] ? "Ranger" : "Remettre"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="d:${t.id}">${a ? "Racheter" : "Acheter"} · ${t.p} 🫧</button>`}</div>`;
       };
       t.innerHTML =
         `<p class="aqc">Les poissons sont plus heureux avec des décorations !</p><div class="aqf aqed"><div><b>${aqEd ? "Mode placement" : "Placer les décors"}</b><small>${aqEd ? "Glisse un décor dans l’aquarium, puis appuie sur Terminer." : "Déplace tes décors où tu veux."}</small></div><button class="btn" data-a="aqed">${aqEd ? "Terminer" : "Déplacer"}</button></div>${aqEd && Object.keys(e.p).length ? '<button class="lnk" data-a="aqpr">Remettre les décors à leur place</button>' : ""}` +
@@ -102774,7 +102781,7 @@ function aqStatus() {
               : "Nourrir"));
   }
   const c = $("#aqc");
-  c && (c.textContent = a.length + " / " + MAXF);
+  c && (c.textContent = a.length + " / " + aqMaxF());
   const d = $("#aqm-pt");
   (d && (d.hidden = !aqMt(e, t).slow), $("#aqm-f") && aqCare(e, t), aqDot(0));
 }
@@ -103273,7 +103280,7 @@ function aqGlowEl(e, t) {
   if (!a) return "";
   const s = a(),
     n = [...new Set(s.map((e) => e[3]))];
-  return `<svg class="dc lgo ${e.k || ""}" viewBox="${e.vb || "0 0 100 100"}" style="left:${t.x}%;width:${e.w * (t.z || 1)}%;bottom:${t.b}%;aspect-ratio:${e.ar || 1};${t.r ? "rotate:" + t.r + "deg;" : ""}${"float" === e.k ? "animation-delay:" + (-hs(e.id) % 7) + "s" : ""}" aria-hidden="true"><defs>${n.map((e) => `<radialGradient id="lg${e.slice(1)}"><stop offset="0" stop-color="${e}" stop-opacity=".62"/><stop offset=".4" stop-color="${e}" stop-opacity=".22"/><stop offset="1" stop-color="${e}" stop-opacity="0"/></radialGradient>`).join("")}</defs>${s.map(([e, t, a, s]) => `<circle cx="${e.toFixed(1)}" cy="${t.toFixed(1)}" r="${a}" fill="url(#lg${s.slice(1)})"/>`).join("")}</svg>`;
+  return `<svg class="dc lgo ${e.k || ""}" viewBox="${e.vb || "0 0 100 100"}" style="left:${t.x}%;width:${dW(e, t.z)}%;bottom:${t.b}%;aspect-ratio:${e.ar || 1};${t.r ? "rotate:" + t.r + "deg;" : ""}${"float" === e.k ? "animation-delay:" + (-hs(e.id) % 7) + "s" : ""}" aria-hidden="true"><defs>${n.map((e) => `<radialGradient id="lg${e.slice(1)}"><stop offset="0" stop-color="${e}" stop-opacity=".62"/><stop offset=".4" stop-color="${e}" stop-opacity=".22"/><stop offset="1" stop-color="${e}" stop-opacity="0"/></radialGradient>`).join("")}</defs>${s.map(([e, t, a, s]) => `<circle cx="${e.toFixed(1)}" cy="${t.toFixed(1)}" r="${a}" fill="url(#lg${s.slice(1)})"/>`).join("")}</svg>`;
 }
 function aqLit() {
   if (document.hidden || document.querySelector("#aqsh.open")) return;
@@ -103340,7 +103347,7 @@ function aqInv() {
       })
       .join("");
   ((t.innerHTML =
-    `<p class="aqc">Poissons dans l’aquarium : <b>${aqOn(e).length} / ${MAXF}</b> · décors : <b>${n.filter((t) => e.d[t.id]).length} / ${n.length}</b><br>Bonus de bulles des décors : <b>×${frN(aqM(e) / 1e3)}</b></p><div class="aqf aqed"><div><b>Placer les décors</b><small>Déplace tes décors où tu veux dans l’aquarium.</small></div><button class="btn" data-a="aqed">Déplacer</button></div>` +
+    `<p class="aqc">Poissons dans l’aquarium : <b>${aqOn(e).length} / ${aqMaxF()}</b> · décors : <b>${n.filter((t) => e.d[t.id]).length} / ${n.length}</b><br>Bonus de bulles des décors : <b>×${frN(aqM(e) / 1e3)}</b></p><div class="aqf aqed"><div><b>Placer les décors</b><small>Déplace tes décors où tu veux dans l’aquarium.</small></div><button class="btn" data-a="aqed">Déplacer</button></div>` +
     (Object.keys(e.p).length
       ? '<button class="lnk" data-a="aqpr">Remettre les décors à leur place</button>'
       : "") +
@@ -104844,12 +104851,12 @@ function aqBuy(e) {
     if (!e) return;
     if (void 0 !== s.d[a]) {
       if (!aqDup(e)) return msg("Tu as déjà ce décor.");
-      if (aqDecN(s) >= 30) return msg("L’aquarium est plein (30 décors max) : retire d’abord un décor.");
+      if (aqDecN(s) >= aqMaxD()) return msg("L’aquarium est plein (" + aqMaxD() + " décors max) : retire d’abord un décor.");
       if (!spend(e.p)) return;
       return ((s.dc = s.dc || {}), (s.dc[a] = (s.dc[a] || 0) + 1), aqSave(s), aquaRefresh(), msg("✦ " + e.n + " : une copie de plus."), sfx(740, 0.3));
     }
     if (!spend(e.p)) return;
-    ((s.d[a] = aqDecN(s) >= 30 ? 0 : 1), aqSave(s), aquaRefresh(), msg("✦ " + e.n + " ajouté" + (s.d[a] ? "." : " (aquarium plein : 30 décors max, il est en réserve).")));
+    ((s.d[a] = aqDecN(s) >= aqMaxD() ? 0 : 1), aqSave(s), aquaRefresh(), msg("✦ " + e.n + " ajouté" + (s.d[a] ? "." : " (aquarium plein : " + aqMaxD() + " décors max, il est en réserve).")));
   } else if ("w" === t) {
     const e = WATER.find((e) => e.id === a);
     if (!e) return;
@@ -104904,7 +104911,7 @@ function aqAdopt(e, t) {
   if (!a || s.f[e]) return void aqNameClose();
   if (!spend(a.p)) return void aqNameClose();
   const n = "gardien" === e && !(s.f.hockey && s.f.hockey.on),
-    o = aqOn(s).length < MAXF && !n ? 1 : 0;
+    o = aqOn(s).length < aqMaxF() && !n ? 1 : 0;
   ((s.f[e] = { t: Date.now() - HR, on: o, n: t }), aqSave(s), aqNameClose(), aqShut(), aquaRefresh());
   const i = o
     ? "✦ " + t + " rejoint l’aquarium."
@@ -105070,9 +105077,9 @@ function aqAdopt(e, t) {
       if (a) {
         if (a.on) a.on = 0;
         else {
-          if (aqOn(t).length >= MAXF)
+          if (aqOn(t).length >= aqMaxF())
             return msg(
-              "L’aquarium est complet (" + MAXF + " / " + MAXF + ") : mets d’abord un poisson en réserve.",
+              "L’aquarium est complet (" + aqMaxF() + " / " + aqMaxF() + ") : mets d’abord un poisson en réserve.",
             );
           a.on = 1;
         }
@@ -105642,6 +105649,13 @@ const Sy = {
   done: "",
   cp: "",
 };
+/* aquariums 4 à 6 et Polaire (refonte étape 4) : champ synchronisé → clé locale */
+const SYAQX = [
+  ["a4", "aq4"],
+  ["a5", "aq5"],
+  ["a6", "aq6"],
+  ["ap", "aqpo"],
+];
 let quiet = !1;
 const esc = (e) =>
   String(e).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]);
@@ -105884,6 +105898,7 @@ function applyState(e) {
       e.aq && st.set("aq", e.aq),
       e.a2 && st.set("aq2", e.a2),
       e.a3 && st.set("aq3", e.a3),
+      SYAQX.forEach(([c, k]) => e[c] && st.set(k, e[c])),
       e.fav && st.set("fav", e.fav),
       e.wd && st.set("wd", e.wd),
       e.sty && st.set("sty", e.sty),
@@ -106045,6 +106060,7 @@ function onSnap(e) {
       l ? null : st.get("aq3", null),
       o.map((e) => e.a3),
     ),
+    ax = Object.fromEntries(SYAQX.map(([c, k]) => [c, aqMerge(l ? null : st.get(k, null), o.map((e) => e[c]))])),
     u = fvMerge(
       l ? null : st.get("fav", null),
       o.map((e) => e.fv),
@@ -106071,12 +106087,13 @@ function onSnap(e) {
         return null;
       }
     })(),
-    m = { ep: n, fl: d, lv: c, rep: l, aq: f, a2, a3, fav: u, wd: h, sty: p, pe: pe };
+    m = { ep: n, fl: d, lv: c, rep: l, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe };
   ((!l &&
     same(m, r) &&
     JSON.stringify(f) === JSON.stringify(st.get("aq", null)) &&
     JSON.stringify(a2) === JSON.stringify(st.get("aq2", null)) &&
     JSON.stringify(a3) === JSON.stringify(st.get("aq3", null)) &&
+    SYAQX.every(([c, k]) => JSON.stringify(ax[c]) === JSON.stringify(st.get(k, null))) &&
     JSON.stringify(u) === JSON.stringify(st.get("fav", null)) &&
     JSON.stringify(h) === JSON.stringify(wdClean(st.get("wd", null))) &&
     JSON.stringify(p) === JSON.stringify(styClean(st.get("sty", null))) &&
@@ -106145,6 +106162,10 @@ async function push() {
     const x = st.get("aq2", null),
       y = st.get("aq3", null);
     (x && x.f && (t.a2 = x), y && y.f && (t.a3 = y));
+    SYAQX.forEach(([c, k]) => {
+      const z = st.get(k, null);
+      z && z.f && (t[c] = z);
+    });
   }
   (o && (t.fv = o), i && (t.wd = i));
   try {
@@ -106184,7 +106205,7 @@ function syncHTML() {
   return `<h2 class="s">Sauvegarde</h2><section class="glass play sy"><p class="note">Ta sauvegarde suit ton compte : connecte-toi sur un autre appareil pour retrouver tes niveaux et tes bulles.</p><button class="tg ${e ? "on" : ""}" role="switch" aria-checked="${e}" data-a="syAcc"><span>Synchroniser avec mon compte</span><i></i></button><p class="note" id="accs" style="margin-top:8px">${accText()}</p>${window.__fb ? `<button class="btn alt" data-a="${window.__fb.u ? "fbOut" : "fbIn"}">${window.__fb.u ? "Me déconnecter (" + esc(window.__fb.u) + ")" : "Se connecter ou créer un compte"}</button>` : ""}</section>`;
 }
 ((onSet = (e) => {
-  !quiet && /^(fl|c:|k:|aq$|aq2$|aq3$|fav$|wd$|sty$|pe:seen$)/.test(e) && schedulePush();
+  !quiet && /^(fl|c:|k:|aq$|aq2$|aq3$|aq4$|aq5$|aq6$|aqpo$|fav$|wd$|sty$|pe:seen$)/.test(e) && schedulePush();
 }),
   Object.assign(act, {
     fbIn: () => window.__fb && window.__fb.open(),
@@ -112067,7 +112088,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
           k = 7 & s,
           sec = b >> 3,
           bi = 7 & b,
-          E = 0.3,
+          E = this.E || 0.3, /* tempo du thème de l’aquarium (themes.js) */
           i = Math.max(A.currentTime + 0.01, this.t + (k % 2 ? 0.012 : 0)),
           [bs, pd] = (2 === sec ? this.PB : this.PA)[bi],
           h = () => 0.9 + 0.2 * Math.random();
@@ -113291,8 +113312,10 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
 })();
 </script><script>(() => {
   if (typeof aquaScreen !== "function") return;
-  const MD = ["a", "b", "c", "g", "g2"],
-    NM = { a: "Aquarium", b: "Aquarium 2", c: "Aquarium 3", g: "Jardin", g2: "Jardin 2" },
+  /* aquariums 1 à 6 (a…f), aquarium Polaire (po, offert avec le Pack Polaire), jardins 1 et 2 */
+  const MD = ["a", "b", "c", "d", "e", "f", "po", "g", "g2"],
+    NM = { a: "Lagon", b: "Atlantide", c: "Jardin zen", d: "Grotte abyssale", e: "Grand récif", f: "Aquarium des étoiles", po: "Aquarium polaire", g: "Jardin", g2: "Jardin 2" },
+    NUM = { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 1, g2: 2 },
     md = () => {
       const v = st.get("aq:md", "a");
       return MD.includes(v) ? v : "a";
@@ -113302,7 +113325,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       return m === "g" || m === "g2";
     };
   window.AQMD = md;
-  const AKF = (x) => (x === "b" ? "aq2" : x === "c" ? "aq3" : "aq"),
+  const AKF = (x) => ({ b: "aq2", c: "aq3", d: "aq4", e: "aq5", f: "aq6", po: "aqpo" })[x] || "aq",
     AK = () => ($(".aqfs") || window.__aqin ? AKF(md()) : "aq");
   window.AQG2 = md() === "g2";
   {
@@ -113372,8 +113395,21 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     stk = (k, r) => (r && !st.get(k, 0) && st.set(k, 1), !!(r || st.get(k, 0))),
     okb = () => stk("aq:ub", UNL() || at("aq", 0) || nf("aq") >= 6 || nf("aq2") > 0),
     okc = () => stk("aq:uc2", UNL() || at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0);
-  const OK = { b: okb, c: okc, g2: ok2 },
-    SH = () => MD.filter((v) => !OK[v] || OK[v]() || v === md()),
+  /* aquariums 4 à 6 : niveaux 30, 40, 50 de l'aquarium (système d'XP de l'étape 5 : AQNIV) ; Polaire = Pack Polaire */
+  const niv = () => (typeof window.AQNIV === "function" ? AQNIV() : 0),
+    NIV = { d: 30, e: 40, f: 50 },
+    okN = (v) => () => stk("aq:u" + v, UNL() || niv() >= NIV[v] || nf(AKF(v)) > 0),
+    okpo = () => UNL() || !!st.get("pk:polaire", 0);
+  const OK = { b: okb, c: okc, d: okN("d"), e: okN("e"), f: okN("f"), po: okpo, g2: ok2 },
+    /* onglets : aquariums ouverts + le prochain à ouvrir (en silhouette) ; le Polaire seulement s'il est offert */
+    SH = () => {
+      let sv = 0;
+      return MD.filter((v) => {
+        if (v === md() || !OK[v] || OK[v]()) return !0;
+        if (v === "po" || v === "g2") return v === "g2";
+        return sv ? !1 : (sv = 1);
+      });
+    },
     sg = () =>
       SH()
         .map((v) => v + (OK[v] && !OK[v]() ? "x" : ""))
@@ -113383,6 +113419,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     g: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/></svg>',
     l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
     s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
+    po: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>',
     p: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10M9 21l-1-6h8l-1 6"/><path d="M12 15V9"/><path d="M12 9c0-3 2-5 5-5 0 3-2 5-5 5zM12 11c0-2.4-1.8-4-4.5-4 0 2.4 1.8 4 4.5 4z"/></svg>',
     h: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="10" r="5"/><circle cx="17" cy="15" r="3.5"/><path d="M7 8.5a2 2 0 0 1 2-1.5"/></svg>',
   };
@@ -113391,7 +113428,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     return SH()
       .map((v) => {
         const lk = OK[v] && !OK[v]();
-        return `<button role="tab" data-a="aqmd" data-v="${v}" aria-selected="${v === m}"${lk ? ' class="lk"' : ""}>${lk ? IC.l : v === "g" || v === "g2" ? IC.g : IC.a}<em class="aqn">${{ a: 1, b: 2, c: 3, g: 1, g2: 2 }[v]}</em><span>${NM[v]}</span></button>`;
+        return `<button role="tab" data-a="aqmd" data-v="${v}" aria-selected="${v === m}"${lk ? ' class="lk"' : ""}>${lk ? IC.l : v === "g" || v === "g2" ? IC.g : v === "po" ? IC.po : IC.a}${NUM[v] ? `<em class="aqn">${NUM[v]}</em>` : ""}<span>${NM[v]}</span></button>`;
       })
       .join("");
   };
@@ -113402,6 +113439,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     fs.classList.toggle("g2", md() === "g2");
     fs.classList.toggle("t2", md() === "b");
     fs.classList.toggle("t3", md() === "c");
+    fs.dataset.aq = md();
   };
   const ui = () => {
     const fs = $(".aqfs");
@@ -113472,8 +113510,13 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     if (m === v) return;
     if (OK[v] && !OK[v]()) {
       mt = "m-aq";
+      const lv = { d: 30, e: 40, f: 50 }[v];
       msg(
-        v === "g2"
+        lv
+          ? "🔒 " + NM[v] + " : s’ouvre au niveau " + lv + " de l’aquarium."
+          : v === "po"
+            ? "🔒 Aquarium polaire : offert avec le Pack Polaire."
+            : v === "g2"
           ? "🔒 Jardin 2 : possède 7 plantes dans le Jardin pour le débloquer (" + n1() + "/7)."
           : v === "c"
             ? "🔒 Aquarium 3 : remplis la barre de progression de l’Aquarium 2 (" +
@@ -113721,14 +113764,14 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       const r = _tr.apply(this, arguments);
       if (!$(".aqfs")) return r;
       const m = md();
-      return Math.max(r, m === "b" ? 2 : m === "c" ? 3 : 1);
+      return Math.max(r, m === "b" ? 2 : m === "a" || m === "g" || m === "g2" ? 1 : 3);
     };
     const _r2 = aqRead;
     aqRead = function () {
       const e = _r2.apply(this, arguments);
       try {
         const k = AK();
-        k !== "aq" && e && e.lt === undefined && (e.lt = k === "aq3" ? 3 : 2);
+        k !== "aq" && e && e.lt === undefined && (e.lt = k === "aq2" ? 2 : 3);
       } catch (x) {}
       return e;
     };
@@ -165693,7 +165736,7 @@ const cfGive = () => {
   if (!st.get("cf:gift", !1)) return;
   const a = aqRead();
   if (a.f.cristalf) return;
-  a.f.cristalf = { t: Date.now(), on: aqOn(a).length < MAXF ? 1 : 0, n: "Poisson cristal" };
+  a.f.cristalf = { t: Date.now(), on: aqOn(a).length < aqMaxF() ? 1 : 0, n: "Poisson cristal" };
   aqSave(a);
   try {
     aquaRefresh();
@@ -165829,7 +165872,7 @@ function peGive(k, mar) {
       }
       return fb(f.n + " nage déjà chez toi");
     }
-    a.f[id] = { t: Date.now(), on: aqOn(a).length < MAXF ? 1 : 0, n: f.n };
+    a.f[id] = { t: Date.now(), on: aqOn(a).length < aqMaxF() ? 1 : 0, n: f.n };
     aqSave(a);
     try {
       aquaRefresh();
@@ -185697,7 +185740,7 @@ body:not(#zz) .ccgh.on {
     const P = PKS[k];
     if (!P || has(k)) return;
     st.set("pk:" + k, 1);
-    ["aq", "aq2", "aq3"].forEach((K) => {
+    ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"].forEach((K) => {
       const e = st.get(K, null);
       e && e.f && (fill(e), st.set(K, e));
     });
@@ -185864,7 +185907,7 @@ body:not(#zz) .ccgh.on {
       pw = [],
       nd = DECO.filter((x) => void 0 !== e.d[x.id]);
     ((t.innerHTML =
-      `<p class="aqc">Poissons dans l’aquarium : <b>${aqOn(e).length} / ${MAXF}</b> · décors : <b>${nd.filter((x) => e.d[x.id]).length} / ${nd.length}</b><br>Bonus de bulles des décors : <b>×${frN(aqM(e) / 1e3)}</b></p><div class="aqf aqed"><div><b>Placer les décors</b><small>Déplace tes décors où tu veux dans l’aquarium.</small></div><button class="btn" data-a="aqed">Déplacer</button></div>` +
+      `<p class="aqc">Poissons dans l’aquarium : <b>${aqOn(e).length} / ${aqMaxF()}</b> · décors : <b>${nd.filter((x) => e.d[x.id]).length} / ${nd.length}</b><br>Bonus de bulles des décors : <b>×${frN(aqM(e) / 1e3)}</b></p><div class="aqf aqed"><div><b>Placer les décors</b><small>Déplace tes décors où tu veux dans l’aquarium.</small></div><button class="btn" data-a="aqed">Déplacer</button></div>` +
       (Object.keys(e.p).length
         ? '<button class="lnk" data-a="aqpr">Remettre les décors à leur place</button>'
         : "") +
@@ -186710,9 +186753,9 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
    que dans un seul bassin à la fois. Interface en cartes : onglets, filtres, grille. */
 (() => {
   if (typeof aqRead !== "function" || typeof aqInv !== "function") return;
-  const KS = ["aq", "aq2", "aq3"],
-    NM = { aq: "Aquarium", aq2: "Aquarium 2", aq3: "Aquarium 3" },
-    cur = () => ($(".aqfs") || window.__aqin ? { b: "aq2", c: "aq3" }[window.AQMD && AQMD()] || "aq" : "aq");
+  const KS = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"],
+    NM = { aq: "Lagon", aq2: "Atlantide", aq3: "Jardin zen", aq4: "Grotte abyssale", aq5: "Grand récif", aq6: "Aquarium des étoiles", aqpo: "Aquarium polaire" },
+    cur = () => ($(".aqfs") || window.__aqin ? { b: "aq2", c: "aq3", d: "aq4", e: "aq5", f: "aq6", po: "aqpo" }[window.AQMD && AQMD()] || "aq" : "aq");
 
   /* ---------- Synchronisation des copies entre bassins ---------- */
   /* une seule fois : un même objet actif dans plusieurs bassins reste actif dans le premier seulement */
@@ -186824,7 +186867,7 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
     };
     act.aqdt = function (id) {
       const was = aqRead().d[id];
-      if (!was && aqDecN(aqRead()) >= 30)
+      if (!was && aqDecN(aqRead()) >= aqMaxD())
         return msg("L’aquarium est plein (30 / 30 décors) : range d’abord un décor.");
       const r = _dt.apply(this, arguments),
         b = aqRead();
@@ -186890,7 +186933,7 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
               x.pk && "here" !== s ? "❄ " + (aw ? NM[aw] : "Rangé") : "away" === s ? NM[aw] : BADGE[s],
               `<div class="ivp"><svg viewBox="${x.vb || "0 0 100 100"}" aria-hidden="true">${x.svg}</svg></div>`,
               x.n,
-              (x.pk ? "Pack Polaire" : "Décor") + (c ? " · ×" + (c + 1) : ""),
+              (x.pk ? "Pack Polaire" : "Décor") + (c ? " · ×" + (c + 1) : "") + (window.aqDecoIci && aqDecoIci(x.id) ? ' · <span class="aqth">✦ thème</span>' : ""),
               `<button class="sb" data-a="aqdt" data-v="${x.id}">${btnTxt[s]}</button>` +
                 (c
                   ? `<button class="sb ivrm" data-a="aqdrm" data-v="${x.id}">${arm === x.id ? "Confirmer ?" : "Retirer 1 copie"}</button>`
@@ -186920,7 +186963,7 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
       ];
     hasPl && TABS.push(["pl", "🌱", "Plantes", AQPT.filter((p) => pl[p.id]).length]);
     TABS.some((x) => x[0] === tab) || (tab = "fish");
-    const sum = `<div class="ivs"><div><b>${aqOn(e).length} / ${MAXF}</b><small>poissons ici</small></div><div><b>${aqDecN(e)} / 30</b><small>décors ici</small></div><div><b>×${frN(aqM(e) / 1e3)}</b><small>bonus de bulles</small></div></div>`,
+    const sum = `<div class="ivs"><div><b>${aqOn(e).length} / ${aqMaxF()}</b><small>poissons ici</small></div><div><b>${aqDecN(e)} / ${aqMaxD()}</b><small>décors ici</small></div><div><b>×${frN(aqM(e) / 1e3)}</b><small>bonus de bulles</small></div>${window.aqHarm ? `<div class="ivh"><b>+${aqHarm(e)} %</b><small>harmonie</small></div>` : ""}</div>`,
       tabs = `<div class="ivt" role="tablist">${TABS.map(([k, ic, n, c]) => `<button role="tab" aria-selected="${k === tab}" data-a="ivt" data-v="${k}"><span>${ic}</span>${n}<em>${c}</em></button>`).join("")}</div>`;
     let body = "";
     if ("pl" === tab) body = aqPlInv(e);
@@ -187001,7 +187044,7 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
     s.p[id] = { x: +i.x.toFixed(2), b: +i.b.toFixed(2), t: Date.now(), z: z, r: o.r };
     aqSave(s);
     document.querySelectorAll('#tank .dc[data-id="' + id + '"]').forEach((el) => {
-      el.style.width = n.w * z + "%";
+      el.style.width = dW(n, z) + "%";
       el.style.left = i.x + "%";
       "ceil" !== n.k && (el.style.bottom = i.b + "%");
     });
@@ -187035,7 +187078,7 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
       const z = DR.z || 1,
         x = DR.x === undefined ? dpos(n, aqRead()).x : DR.x,
         b = DR.b === undefined ? dpos(n, aqRead()).b : DR.b;
-      pin = { n, d0: dist(), z0: z, cx: x + (n.w * z) / 2, cb: b + dH(n, z) / 2 };
+      pin = { n, d0: dist(), z0: z, cx: x + dW(n, z) / 2, cb: b + dH(n, z) / 2 };
       window.__aqPinch = 1;
     }
   });
@@ -187045,11 +187088,11 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
     if (!pin || pts.size < 2 || !DR) return;
     const z = Math.min(ZMAX, Math.max(ZMIN, +(pin.z0 * (dist() / pin.d0)).toFixed(3))),
       n = pin.n,
-      i = dcl(n, pin.cx - (n.w * z) / 2, pin.cb - dH(n, z) / 2, z);
+      i = dcl(n, pin.cx - dW(n, z) / 2, pin.cb - dH(n, z) / 2, z);
     DR.z = z;
     DR.x = i.x;
     DR.b = i.b;
-    DR.d.style.width = n.w * z + "%";
+    DR.d.style.width = dW(n, z) + "%";
     DR.d.style.left = i.x + "%";
     "ceil" !== n.k && (DR.d.style.bottom = i.b + "%");
   });
@@ -188416,6 +188459,708 @@ body.calm .tank .aqb.a3q span {
   }
 
   window.AQFOND = { lagon };
+  /* outils partagés avec les autres thèmes (fonds-themes.js) */
+  window.AQPEINT = { TAU, RNG, hx, mx, css, BLANC, toile, blob, ombrer, voile, dome, branches, corne, eventail, table, herbe, rocher, brume, pied, tuileSable, macroSol };
+})();
+
+/* Décors de fond peints des aquariums 2 à 6 et de l'aquarium Polaire (refonte étape 4, partie 3).
+   Même principe que le Lagon (fonds-3d.js) : des toiles 2D en unités du monde posées dans la scène 3D. Chaque aquarium a
+   son paysage ET sa disposition : rien n'est repris d'un autre thème (seulement les outils de peinture).
+   Le fond est fait de paysage (ruines, berge, grotte, tombant de récif, dunes, banquise), jamais d'objets qui ressemblent
+   à des décorations achetables. */
+(() => {
+  if (!window.AQFOND || !window.AQPEINT) return;
+  const { TAU, RNG, hx, mx, css, BLANC, toile, blob, ombrer, voile, dome, corne, eventail, table, herbe, rocher, brume, tuileSable, macroSol } = AQPEINT;
+
+  /* ---------- outils communs à ces thèmes ---------- */
+  const lueur = (g, x, y, rr, col, al) => {
+    const q = g.createRadialGradient(x, y, 0, x, y, rr);
+    q.addColorStop(0, css(col, al));
+    q.addColorStop(0.4, css(col, al * 0.35));
+    q.addColorStop(1, css(col, 0));
+    g.fillStyle = q;
+    g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
+  };
+  /* profil continu : g.lineTo de x0 à x1 sur f(x), fermé jusqu'au pied (y = 0) */
+  const profil = (g, x0, x1, f, pas = 0.1) => {
+    g.beginPath();
+    g.moveTo(x0, 0);
+    for (let x = x0; x <= x1 + 1e-6; x += pas) g.lineTo(x, f(x));
+    g.lineTo(x1, 0);
+    g.closePath();
+  };
+  /* aplat + bas dans l'ombre + liseré éclairé, pour un profil déjà tracé */
+  const masse = (g, c, P, f, x0, x1, kOmbre = 0.42, al = 1) => {
+    g.fillStyle = css(c, al);
+    g.fill();
+    g.save();
+    g.clip();
+    g.fillStyle = css(mx(c, P.bas, 0.32), al);
+    profil(g, x0, x1, (x) => f(x) * kOmbre, 0.2);
+    g.fill();
+    g.fillStyle = css(mx(c, BLANC, 0.28), al * 0.8);
+    for (let x = x0; x <= x1; x += 0.16) {
+      g.beginPath();
+      g.ellipse(x, f(x) - 0.05, 0.16, 0.06, 0, 0, TAU);
+      g.fill();
+    }
+    g.restore();
+  };
+
+  /* =================== 2 · ATLANTIDE : ruines englouties =================== */
+  function atlantide(P) {
+    const SOL = 0.22;
+    const colonne = (g, r, V, x, s, h, w, col, casse) => {
+      const c = V(col), cs = mx(c, P.bas, 0.34), cl = mx(c, BLANC, 0.25);
+      g.beginPath();
+      g.moveTo(x - w / 2, s);
+      g.lineTo(x - w * 0.46, s + h);
+      if (casse) for (let k = 0; k <= 4; k++) g.lineTo(x - w * 0.46 + (k * w * 0.92) / 4, s + h + (k % 2 ? -1 : 1) * w * 0.22 * r());
+      else g.lineTo(x + w * 0.46, s + h);
+      g.lineTo(x + w / 2, s);
+      g.closePath();
+      g.fillStyle = css(c);
+      g.fill();
+      g.save();
+      g.clip();
+      g.fillStyle = css(cs);
+      g.fillRect(x + w * 0.12, s, w * 0.5, h + w);
+      g.strokeStyle = css(mx(c, P.bas, 0.2), 0.7);
+      g.lineWidth = w * 0.06;
+      for (let k = -2; k <= 2; k++) {
+        g.beginPath();
+        g.moveTo(x + k * w * 0.18, s);
+        g.lineTo(x + k * w * 0.17, s + h + w);
+        g.stroke();
+      }
+      g.fillStyle = css(cl, 0.7);
+      g.fillRect(x - w * 0.42, s, w * 0.12, h + w);
+      g.restore();
+      if (!casse) {
+        blob(g, r, x, s + h + w * 0.18, w * 0.75, w * 0.2, { n: 8, irr: 0.05 });
+        ombrer(g, c, x, s + h + w * 0.18, w * 0.75, w * 0.2, P, 0.8);
+      }
+      blob(g, r, x, s + w * 0.12, w * 0.72, w * 0.16, { n: 8, irr: 0.06 });
+      ombrer(g, c, x, s + w * 0.12, w * 0.72, w * 0.16, P, 0.8);
+    };
+    /* très loin : la cité engloutie (temple à coupole, gradins, tour), à peine visible dans l'eau */
+    const loin = toile(2048, 640, 34, 11, -17, (g) => {
+      const r = RNG(21), V = voile(P, 0.5), c = V("#b9cdc8");
+      /* terrasses en gradins sur toute la largeur */
+      g.fillStyle = css(mx(c, P.eau, 0.15));
+      profil(g, -17, 17, (x) => SOL + 0.8 + 0.5 * Math.floor(1.6 + Math.sin(x * 0.35) * 1.4) + 0.12 * Math.sin(x * 1.7), 0.08);
+      g.fill();
+      /* grand temple à coupole, à gauche du centre */
+      const tx = -4.5;
+      for (let k = 0; k < 4; k++) {
+        g.fillStyle = css(mx(c, BLANC, 0.05 * k));
+        g.fillRect(tx - 3.4 + k * 0.45, SOL + 1.6 + k * 0.45, 6.8 - k * 0.9, 0.46);
+      }
+      g.fillStyle = css(c);
+      g.fillRect(tx - 2.2, SOL + 3.4, 4.4, 2.1);
+      g.fillStyle = css(mx(c, P.bas, 0.25));
+      for (let k = 0; k < 6; k++) g.fillRect(tx - 2 + k * 0.78, SOL + 3.5, 0.28, 1.9);
+      g.fillStyle = css(mx(c, BLANC, 0.12));
+      g.beginPath();
+      g.ellipse(tx, SOL + 5.5, 2.1, 1.75, 0, 0, Math.PI);
+      g.fill();
+      g.fillRect(tx - 0.12, SOL + 7.2, 0.24, 0.6);
+      /* tour élancée à droite, sommet brisé */
+      const rx = 6.8;
+      g.fillStyle = css(c);
+      g.beginPath();
+      g.moveTo(rx - 1, SOL + 1.2);
+      g.lineTo(rx - 0.7, SOL + 8.2);
+      g.lineTo(rx - 0.2, SOL + 8.6);
+      g.lineTo(rx + 0.15, SOL + 7.9);
+      g.lineTo(rx + 0.7, SOL + 8.3);
+      g.lineTo(rx + 1, SOL + 1.2);
+      g.fill();
+      g.fillStyle = css(mx(c, P.bas, 0.3));
+      g.fillRect(rx + 0.2, SOL + 1.2, 0.8, 7);
+      for (let k = 0; k < 3; k++) {
+        g.fillStyle = css(mx(c, P.bas, 0.45));
+        g.beginPath();
+        g.ellipse(rx - 0.15, SOL + 3 + k * 1.7, 0.18, 0.32, 0, 0, TAU);
+        g.fill();
+      }
+      /* rangées de colonnes lointaines */
+      for (let x = -15.5; x < 15.5; x += 0.9 + r() * 0.5) {
+        if (Math.abs(x - tx) < 3.8 || Math.abs(x - rx) < 1.6) continue;
+        colonne(g, r, voile(P, 0.55), x, SOL + 0.9, 1.4 + r() * 2.2, 0.36, "#c4d4cf", r() < 0.5);
+      }
+      brume(g, P, -17, 17, 2.4, 0.6);
+    });
+    /* plan moyen : colonnade brisée à gauche, grand escalier et fronton effondré à droite */
+    const moyen = toile(2048, 560, 28, 7.5, -14, (g) => {
+      const r = RNG(23), V = voile(P, 0.16), pierre = V("#c7cfc4");
+      /* socle : dallage effondré qui suit le sol */
+      const sol = (x) => SOL + 0.35 + 0.15 * Math.sin(x * 0.8) + (x > 2 ? Math.min(2.2, (x - 2) * 0.55) : 0);
+      profil(g, -14, 14, sol, 0.1);
+      masse(g, pierre, P, sol, -14, 14, 0.5);
+      /* marches du grand escalier */
+      g.strokeStyle = css(mx(pierre, P.bas, 0.3), 0.8);
+      g.lineWidth = 0.05;
+      for (let k = 0; k < 9; k++) {
+        const x = 2.4 + k * 0.48;
+        g.beginPath();
+        g.moveTo(x, SOL + 0.3);
+        g.lineTo(x, sol(x));
+        g.stroke();
+      }
+      /* colonnade : hauteurs inégales, une colonne tombée */
+      [-11.5, -9.8, -8.1, -6.4, -4.7].forEach((x, i) => colonne(g, r, V, x, sol(x) - 0.05, [3.2, 2.1, 3.6, 1.2, 2.8][i], 0.62, "#ccd4c8", i % 2 === 1));
+      g.save();
+      g.translate(-2.4, SOL + 0.42);
+      g.rotate(-0.08);
+      g.fillStyle = css(pierre);
+      g.fillRect(-1.6, 0, 3.4, 0.55);
+      g.fillStyle = css(mx(pierre, P.bas, 0.3));
+      g.fillRect(-1.6, 0, 3.4, 0.2);
+      g.restore();
+      /* fronton effondré en haut de l'escalier */
+      const fx = 8.6, fy = sol(fx);
+      [7.2, 8.2, 9.2, 10.2].forEach((x, i) => colonne(g, r, V, x, fy - 0.05, i === 2 ? 1.1 : 2.6, 0.5, "#d0d6ca", i === 2));
+      g.fillStyle = css(mx(pierre, BLANC, 0.08));
+      g.beginPath();
+      g.moveTo(6.6, fy + 2.85);
+      g.lineTo(8.7, fy + 3.9);
+      g.lineTo(9.6, fy + 3.45);
+      g.lineTo(9.35, fy + 3.1);
+      g.lineTo(10.2, fy + 2.85);
+      g.closePath();
+      g.fill();
+      /* algues et éclats de marbre sur le dallage */
+      for (let i = 0; i < 9; i++) herbe(g, r, P, V, (r() - 0.5) * 26, SOL + 0.3, 0.5 + r() * 0.35, "#6fae8c", 7);
+      brume(g, P, -14, 14, 0.9, 0.38);
+    });
+    return {
+      plans: [
+        { c: loin, w: 34, h: 11, k: 2, z: -22, ordre: -4 },
+        { c: moyen, w: 28, h: 7.5, k: 2.4, z: -16, ordre: -3 },
+      ],
+      sol: SOL,
+      tuile: tuileSable({
+        graine: 9,
+        b: "#e3dcc5",
+        clair: "rgba(255,252,240,.5)",
+        fonce: "rgba(170,165,140,.3)",
+        creux: "rgba(160,152,120,.28)",
+        crete: "rgba(255,255,248,.45)",
+        grain1: "rgba(150,150,130,.45)",
+        grain2: "rgba(255,255,255,.7)",
+        eclats: ["#f4f2ea", "#d9ded8", "#c7d3cf", "#e8e1cf"],
+      }),
+      macro: macroSol(P, { graine: 13, humide: "#a9a58a", algue: "#5f9e80", debris: ["#eeeee6", "#dfe3dc", "#cbd3cf", "#b7c3c0", "#e5dcc6"], coquilles: ["#f2efe6", "#e4ddd0", "#f6eadc"] }),
+      soleil: 1,
+      brouillard: [9, 40],
+    };
+  }
+
+  /* =================== 3 · JARDIN ZEN : koï, bambous, lanternes =================== */
+  function zen(P) {
+    const SOL = 0.2;
+    const bambou = (g, r, c, x, s, h, w) => {
+      const lean = (r() - 0.5) * 0.06, cs = mx(c, P.bas, 0.3), cl = mx(c, BLANC, 0.3);
+      g.save();
+      g.translate(x, s);
+      g.transform(1, 0, lean, 1, 0, 0);
+      g.fillStyle = css(c);
+      g.fillRect(-w / 2, 0, w, h);
+      g.fillStyle = css(cs);
+      g.fillRect(w * 0.12, 0, w * 0.38, h);
+      g.fillStyle = css(cl, 0.7);
+      g.fillRect(-w * 0.38, 0, w * 0.12, h);
+      for (let y = 0.6 + r() * 0.5; y < h; y += 1.1 + r() * 0.5) {
+        g.fillStyle = css(mx(c, P.bas, 0.42));
+        g.fillRect(-w * 0.56, y, w * 1.12, w * 0.16);
+        g.fillStyle = css(cl, 0.8);
+        g.fillRect(-w * 0.5, y + w * 0.16, w, w * 0.07);
+      }
+      g.restore();
+    };
+    /* loin : berge moussue de l'étang et bosquet de bambous qui sortent de l'eau ; lueurs chaudes des lanternes au-dessus */
+    const loin = toile(2048, 820, 30, 12, -15, (g) => {
+      const r = RNG(31), V = voile(P, 0.42), berge = (x) => SOL + 1.3 + 0.5 * Math.sin(x * 0.42 + 0.6) + 0.25 * Math.sin(x * 1.3);
+      for (let i = 0; i < 70; i++) {
+        const x = -14.6 + r() * 29.2, w = 0.16 + r() * 0.16;
+        bambou(g, r, V(["#7fae6a", "#93b874", "#6c9f62"][i % 3]), x, berge(x) - 0.4, 6 + r() * 6, w);
+      }
+      profil(g, -15, 15, berge, 0.1);
+      masse(g, V("#7c8e66"), P, berge, -15, 15, 0.5);
+      for (let x = -14.5; x < 14.5; x += 0.7 + r() * 0.9) {
+        const k = 0.35 + r() * 0.55;
+        rocher(g, r, P, voile(P, 0.4), x, berge(x) - k * 0.6, k * 1.6, k, ["#8f9488", "#a3a493", "#7f8a7c"][Math.floor(r() * 3)]);
+      }
+      [-9, -2.5, 4, 10.5].forEach((x) => lueur(g, x, 11.2, 1.6, hx("#ffd79a"), 0.55));
+      brume(g, P, -15, 15, 2.2, 0.55);
+    });
+    /* plan moyen : terrasse de galets ronds et piliers de pierres empilées (pas japonais) qui montent vers la surface */
+    const moyen = toile(2048, 720, 26, 8, -13, (g) => {
+      const r = RNG(33), V = voile(P, 0.14), sol = (x) => SOL + 0.25 + 0.2 * Math.sin(x * 0.6 + 2) + 0.12 * Math.sin(x * 1.9);
+      profil(g, -13, 13, sol, 0.1);
+      masse(g, V("#9b9c8a"), P, sol, -13, 13, 0.55);
+      const piliers = [[-8.2, 7.4], [-6.1, 5.6], [5.2, 6.6], [7.4, 7.8], [9.6, 4.8]];
+      piliers.forEach(([x, h]) => {
+        let y = sol(x) - 0.1;
+        while (y < h) {
+          const rw = 0.75 + r() * 0.35, rh = 0.36 + r() * 0.16, cx = x + (r() - 0.5) * 0.18;
+          blob(g, r, cx, y + rh / 2, rw, rh / 2, { n: 10, irr: 0.07 });
+          ombrer(g, V(["#a7a594", "#959a8a", "#b3ae9c"][Math.floor(r() * 3)]), cx, y + rh / 2, rw, rh / 2, P);
+          if (r() < 0.45) {
+            blob(g, r, cx - rw * 0.2, y + rh * 0.92, rw * 0.55, rh * 0.16, { n: 8, irr: 0.1 });
+            g.fillStyle = css(V("#6f9a5a"), 0.85);
+            g.fill();
+          }
+          y += rh * 0.92;
+        }
+      });
+      for (let x = -12.6; x < 12.6; x += 0.45 + r() * 0.6) {
+        if (piliers.some(([p]) => Math.abs(p - x) < 0.9)) continue;
+        const k = 0.2 + r() * 0.3;
+        blob(g, r, x, sol(x) + k * 0.25, k * 1.3, k * 0.55, { n: 9, irr: 0.08 });
+        ombrer(g, V(["#b4b1a0", "#9fa396", "#c2bdab"][Math.floor(r() * 3)]), x, sol(x) + k * 0.25, k * 1.3, k * 0.55, P);
+      }
+      for (let i = 0; i < 12; i++) herbe(g, r, P, V, (r() - 0.5) * 24, SOL + 0.25, 0.7 + r() * 0.5, "#6aa070", 8);
+      brume(g, P, -13, 13, 0.8, 0.35);
+    });
+    return {
+      plans: [
+        { c: loin, w: 30, h: 12, k: 1.9, z: -20, ordre: -4 },
+        { c: moyen, w: 26, h: 8, k: 2.3, z: -15, ordre: -3 },
+      ],
+      sol: SOL,
+      tuile: tuileSable({
+        graine: 17,
+        b: "#cbc6b3",
+        clair: "rgba(245,243,230,.45)",
+        fonce: "rgba(120,118,100,.3)",
+        creux: "rgba(130,126,108,.16)",
+        crete: "rgba(250,250,240,.25)",
+        grain1: "rgba(90,92,84,.55)",
+        grain2: "rgba(248,246,236,.8)",
+        eclats: ["#8d9088", "#efece2", "#5f625c", "#b9b3a2"],
+      }),
+      macro: macroSol(P, { graine: 19, humide: "#8f8c78", algue: "#5f9a5e", debris: ["#e9e6dc", "#a9aaa2", "#6b6e68", "#c8c3b2", "#8d9488"], coquilles: ["#e7e2d4", "#d4d0c2", "#f0ece0"] }),
+      soleil: 1,
+      brouillard: [9, 38],
+    };
+  }
+
+  /* =================== 4 · GROTTE ABYSSALE : lumières bioluminescentes =================== */
+  function abysses(P) {
+    const SOL = 0.2, BLEU = hx("#5ff4e4"), MAUVE = hx("#b58cff"), ROSE = hx("#ff8ccf");
+    /* loin : la grande caverne (parois, voûte et stalactites), points lumineux dans la roche */
+    const loin = toile(2048, 1024, 34, 15, -17, (g) => {
+      const r = RNG(41), roche = mx(hx("#2a3c66"), P.eau, 0.3),
+        paroi = (x) => {
+          const t = Math.max(0, Math.min(1, (Math.abs(x) - 2.6) / 7));
+          return SOL + 1.2 + 11.5 * t * t * (3 - 2 * t) + 0.6 * Math.sin(x * 0.9) + 0.3 * Math.sin(x * 2.3);
+        };
+      profil(g, -17, 17, paroi, 0.08);
+      masse(g, roche, P, paroi, -17, 17, 0.6);
+      /* voûte et stalactites */
+      g.fillStyle = css(roche);
+      g.beginPath();
+      g.moveTo(-17, 15);
+      for (let x = -17; x <= 17; x += 0.1) g.lineTo(x, 13.2 - 0.5 * Math.sin(x * 0.5) - 0.3 * Math.sin(x * 1.7));
+      g.lineTo(17, 15);
+      g.fill();
+      for (let x = -16.5; x < 16.5; x += 0.5 + r() * 1.1) {
+        const L = 0.8 + r() * 2.6, w = 0.18 + r() * 0.3, y0 = 13.3 - 0.5 * Math.sin(x * 0.5);
+        g.fillStyle = css(mx(roche, r() < 0.5 ? P.bas : BLANC, 0.12));
+        g.beginPath();
+        g.moveTo(x - w, y0);
+        g.quadraticCurveTo(x - w * 0.3, y0 - L * 0.6, x, y0 - L);
+        g.quadraticCurveTo(x + w * 0.3, y0 - L * 0.6, x + w, y0);
+        g.fill();
+      }
+      /* lumières bioluminescentes dans la roche */
+      for (let i = 0; i < 90; i++) {
+        const x = (r() - 0.5) * 33, y = r() < 0.6 ? SOL + r() * (paroi(x) - SOL) : 10.5 + r() * 2.8;
+        if (y > paroi(x) && y < 10.5) continue;
+        const c = [BLEU, MAUVE, ROSE][i % 3];
+        lueur(g, x, y, 0.25 + r() * 0.5, c, 0.55);
+        g.fillStyle = css(mx(c, BLANC, 0.6), 0.9);
+        g.beginPath();
+        g.arc(x, y, 0.04 + r() * 0.05, 0, TAU);
+        g.fill();
+      }
+      brume(g, P, -17, 17, 2.2, 0.5);
+    });
+    /* plan moyen : crête rocheuse couverte de jardins lumineux (tubes, panaches, flèches de cristal pâle) */
+    const moyen = toile(2048, 600, 28, 7, -14, (g) => {
+      const r = RNG(43), roche = mx(hx("#33466e"), P.eau, 0.1), sol = (x) => SOL + 0.6 + 0.55 * Math.sin(x * 0.45 + 1) + 0.25 * Math.sin(x * 1.4) + (Math.abs(x) > 8 ? (Math.abs(x) - 8) * 0.35 : 0);
+      /* flèches de cristal derrière la crête */
+      [[-6.5, 3.6], [-5.8, 2.4], [3.2, 4.4], [3.9, 2.9], [10.2, 3.2]].forEach(([x, h]) => {
+        const w = 0.32 + h * 0.06, y = sol(x) - 0.2;
+        lueur(g, x, y + h * 0.6, h * 0.55, BLEU, 0.28);
+        g.fillStyle = css(mx(hx("#9fe9f2"), P.eau, 0.25), 0.9);
+        g.beginPath();
+        g.moveTo(x - w, y);
+        g.lineTo(x - w * 0.6, y + h * 0.85);
+        g.lineTo(x, y + h);
+        g.lineTo(x + w * 0.6, y + h * 0.85);
+        g.lineTo(x + w, y);
+        g.fill();
+        g.fillStyle = css(BLANC, 0.35);
+        g.beginPath();
+        g.moveTo(x - w * 0.5, y);
+        g.lineTo(x - w * 0.3, y + h * 0.8);
+        g.lineTo(x, y + h * 0.95);
+        g.lineTo(x - w * 0.05, y);
+        g.fill();
+      });
+      profil(g, -14, 14, sol, 0.1);
+      masse(g, roche, P, sol, -14, 14, 0.6);
+      /* tubes lumineux et panaches */
+      for (let x = -13.6; x < 13.6; x += 0.25 + r() * 0.5) {
+        const s = sol(x) - 0.05, c = [BLEU, MAUVE, ROSE][Math.floor(r() * 3)];
+        if (r() < 0.55) {
+          const n = 2 + Math.floor(r() * 3);
+          for (let k = 0; k < n; k++) {
+            const xx = x + (k - n / 2) * 0.09, h = 0.3 + r() * 0.7;
+            g.strokeStyle = css(mx(roche, BLANC, 0.18));
+            g.lineWidth = 0.07;
+            g.beginPath();
+            g.moveTo(xx, s);
+            g.quadraticCurveTo(xx + (r() - 0.5) * 0.2, s + h * 0.6, xx, s + h);
+            g.stroke();
+            lueur(g, xx, s + h, 0.22, c, 0.75);
+            g.fillStyle = css(mx(c, BLANC, 0.5));
+            g.beginPath();
+            g.arc(xx, s + h, 0.05, 0, TAU);
+            g.fill();
+          }
+        } else if (r() < 0.5) {
+          const h = 0.5 + r() * 0.6;
+          lueur(g, x, s + h * 0.5, h * 0.8, c, 0.35);
+          for (let k = 0; k < 7; k++) {
+            const a = Math.PI / 2 + (k - 3) * 0.2;
+            g.strokeStyle = css(mx(c, P.eau, 0.2), 0.8);
+            g.lineWidth = 0.05;
+            g.beginPath();
+            g.moveTo(x, s);
+            g.quadraticCurveTo(x + Math.cos(a) * h * 0.3, s + h * 0.5, x + Math.cos(a) * h * 0.55, s + Math.sin(a) * h);
+            g.stroke();
+          }
+        }
+      }
+      brume(g, P, -14, 14, 0.8, 0.35);
+    });
+    return {
+      plans: [
+        { c: loin, w: 34, h: 15, k: 2.1, z: -22, ordre: -4 },
+        { c: moyen, w: 28, h: 7, k: 2.3, z: -15, ordre: -3 },
+      ],
+      sol: SOL,
+      tuile: tuileSable({
+        graine: 23,
+        b: "#2c3a58",
+        clair: "rgba(90,130,170,.25)",
+        fonce: "rgba(10,16,34,.4)",
+        creux: "rgba(12,18,38,.35)",
+        crete: "rgba(120,170,200,.2)",
+        grain1: "rgba(14,20,40,.6)",
+        grain2: "rgba(140,220,230,.35)",
+        eclats: ["#5ff4e4", "#b58cff", "#6fa8d8", "#ff8ccf"],
+      }),
+      macro: macroSol(P, { graine: 29, humide: "#18223c", algue: "#3a8f9a", debris: ["#4a5a7e", "#3c4b6c", "#5e7096", "#2f3c5a", "#6aa0b8"], coquilles: ["#7a8cb8", "#8f86c8", "#6fb0c0"] }),
+      brouillard: [6, 30],
+    };
+  }
+
+  /* =================== 5 · GRAND RÉCIF : corail tropical =================== */
+  function recif(P) {
+    const SOL = 0.24, T = ["#f2a28e", "#f7c66b", "#b79be6", "#7fc9a0", "#f28fb5", "#79c6e6", "#f4d9a0"];
+    /* loin : tombant du récif (grande paroi à gauche) et hautes tours de corail lointaines */
+    const loin = toile(2048, 700, 34, 11, -17, (g) => {
+      const r = RNG(51), V = voile(P, 0.42), c = V("#c8b8a4"),
+        paroi = (x) => SOL + (x < -6 ? 3 + Math.min(7.5, (-6 - x) * 1.1) : 0.6) + 0.3 * Math.sin(x * 1.6);
+      profil(g, -17, 17, paroi, 0.08);
+      masse(g, c, P, paroi, -17, 17, 0.5);
+      /* corail en terrasses sur la paroi */
+      for (let i = 0; i < 70; i++) {
+        const x = -16.8 + r() * 10.5, y = SOL + r() * (paroi(x) - SOL);
+        blob(g, r, x, y, 0.25 + r() * 0.35, 0.12 + r() * 0.12, { n: 8, irr: 0.2 });
+        g.fillStyle = css(voile(P, 0.4)(T[i % T.length]), 0.85);
+        g.fill();
+      }
+      /* tours (pinacles) de corail : silhouettes hautes, de largeurs variées */
+      [[-1.5, 5.8, 1.4], [2.4, 7.6, 1.8], [5.2, 4.2, 1.1], [9.4, 6.6, 1.6], [13, 3.6, 1.2]].forEach(([x, h, w]) => {
+        const f = (xx) => SOL + 0.5 + h * Math.max(0, 1 - Math.pow((xx - x) / w, 2)) * (1 + 0.06 * Math.sin(xx * 9));
+        profil(g, x - w, x + w, f, 0.05);
+        masse(g, voile(P, 0.45)(["#c9b3c0", "#bfc3a6", "#c7b49c"][Math.floor(r() * 3)]), P, f, x - w, x + w, 0.45);
+        for (let k = 0; k < 9; k++) {
+          const xx = x + (r() - 0.5) * w * 1.4, yy = f(xx) - 0.2;
+          if (yy < SOL + 0.8) continue;
+          dome(g, r, P, voile(P, 0.42), xx, yy - 0.05, 0.5 + r() * 0.5, 0.25 + r() * 0.25, T[Math.floor(r() * T.length)]);
+        }
+      });
+      brume(g, P, -17, 17, 2.2, 0.55);
+    });
+    /* plan moyen : jardin de corail dense et coloré, en butte continue (éventails, cornes, tables, cerveaux) */
+    const moyen = toile(2048, 560, 28, 6.5, -14, (g) => {
+      const r = RNG(53), V = voile(P, 0.12), sol = (x) => SOL + 0.55 + 0.35 * Math.sin(x * 0.55) + 0.2 * Math.sin(x * 1.6 + 1);
+      profil(g, -14, 14, sol, 0.1);
+      masse(g, V("#d8c4a8"), P, sol, -14, 14, 0.5);
+      for (let x = -13.6; x < 13.6; x += 0.45 + r() * 0.5) {
+        const s = sol(x) - 0.08, t = r(), c = T[Math.floor(r() * T.length)], k = 0.7 + r() * 0.7;
+        if (t < 0.2) eventail(g, r, P, V, x, s, 1.2 * k, c);
+        else if (t < 0.42) corne(g, r, P, V, x, s, 1.1 * k, c);
+        else if (t < 0.55) table(g, r, P, V, x, s, 1.1 * k, c);
+        else if (t < 0.85) dome(g, r, P, V, x, s, 0.9 * k, 0.5 * k, c, { cerveau: r() < 0.5 });
+        else herbe(g, r, P, V, x, s, 0.8 * k, "#6fbf9a", 8);
+      }
+      brume(g, P, -14, 14, 0.7, 0.3);
+    });
+    return {
+      plans: [
+        { c: loin, w: 34, h: 11, k: 2, z: -22, ordre: -4 },
+        { c: moyen, w: 28, h: 6.5, k: 2.4, z: -16, ordre: -3 },
+      ],
+      sol: SOL,
+      tuile: tuileSable({
+        graine: 31,
+        b: "#f5e6c9",
+        clair: "rgba(255,250,236,.55)",
+        fonce: "rgba(230,190,150,.3)",
+        creux: "rgba(214,176,128,.3)",
+        crete: "rgba(255,255,250,.55)",
+        grain1: "rgba(226,170,140,.45)",
+        grain2: "rgba(255,255,255,.85)",
+        eclats: ["#f7a99a", "#c9a8ee", "#ffe08a", "#8fd6b4", "#ffffff"],
+      }),
+      macro: macroSol(P, { graine: 37, humide: "#d4b48c", algue: "#6fbf9a", debris: ["#f7d4c8", "#e8d3f2", "#fff1c9", "#cfeadf", "#ffffff"], coquilles: ["#ffd9cc", "#f9c3d6", "#fff2e0"] }),
+      soleil: 1,
+      brouillard: [11, 52],
+    };
+  }
+
+  /* =================== 6 · AQUARIUM DES ÉTOILES : spatial =================== */
+  function etoiles(P) {
+    const SOL = 0.2, OR = hx("#fff0c0");
+    /* ciel : champ d'étoiles, nébuleuse et grande planète à anneau, tout en haut du bassin */
+    const ciel = toile(2048, 1024, 34, 18, -17, (g) => {
+      const r = RNG(61);
+      [[-6, 8, 5, "#b48cff"], [4, 11, 6, "#7fb2ff"], [11, 6.5, 4, "#ff9fd6"], [-12, 5.5, 3.5, "#8fe0ff"], [-2, 15, 6, "#c9a3ff"]].forEach(([x, y, rr, c]) => lueur(g, x, y, rr, mx(hx(c), P.eau, 0.25), 0.32));
+      for (let i = 0; i < 700; i++) {
+        const x = (r() - 0.5) * 34, y = 1.6 + r() * 16.4, rr = 0.025 + r() * r() * 0.09;
+        g.fillStyle = css(mx(OR, BLANC, r()), 0.5 + r() * 0.5);
+        g.beginPath();
+        g.arc(x, y, rr, 0, TAU);
+        g.fill();
+        if (rr > 0.07) lueur(g, x, y, rr * 6, OR, 0.35);
+      }
+      /* planète à anneau */
+      const px = 0.9, py = 4.3, pr = 1.35, pc = mx(hx("#c9a3ff"), P.eau, 0.15);
+      g.save();
+      g.translate(px, py);
+      g.rotate(-0.32);
+      g.strokeStyle = css(mx(OR, P.eau, 0.3), 0.55);
+      g.lineWidth = 0.22;
+      g.beginPath();
+      g.ellipse(0, 0, pr * 1.9, pr * 0.42, 0, Math.PI, TAU);
+      g.stroke();
+      g.restore();
+      blob(g, r, px, py, pr, pr, { n: 16, irr: 0 });
+      ombrer(g, pc, px, py, pr, pr, P, 1.2);
+      g.save();
+      blob(g, r, px, py, pr, pr, { n: 16, irr: 0 });
+      g.clip();
+      g.strokeStyle = css(mx(pc, BLANC, 0.2), 0.45);
+      g.lineWidth = 0.18;
+      for (let k = -2; k <= 2; k++) {
+        g.beginPath();
+        g.moveTo(px - pr, py + k * 0.55);
+        g.quadraticCurveTo(px, py + k * 0.55 - 0.25, px + pr, py + k * 0.55);
+        g.stroke();
+      }
+      g.restore();
+      g.save();
+      g.translate(px, py);
+      g.rotate(-0.32);
+      g.strokeStyle = css(mx(OR, P.eau, 0.2), 0.7);
+      g.lineWidth = 0.22;
+      g.beginPath();
+      g.ellipse(0, 0, pr * 1.9, pr * 0.42, 0, 0, Math.PI);
+      g.stroke();
+      g.restore();
+      /* petite lune lointaine */
+      blob(g, r, -4.5, 13.5, 0.6, 0.6, { n: 12, irr: 0 });
+      ombrer(g, mx(hx("#f4ecff"), P.eau, 0.3), -4.5, 13.5, 0.6, 0.6, P, 1.3);
+    });
+    /* loin : dunes lunaires à cratères, lisses et lavande */
+    const loin = toile(2048, 420, 30, 5, -15, (g) => {
+      const r = RNG(63), c = voile(P, 0.35)("#b7a8e6"), dune = (x) => SOL + 1.2 + 0.9 * Math.sin(x * 0.32 + 1) + 0.45 * Math.sin(x * 0.81) + 0.15 * Math.sin(x * 2.2);
+      profil(g, -15, 15, dune, 0.08);
+      masse(g, c, P, dune, -15, 15, 0.45);
+      for (let i = 0; i < 16; i++) {
+        const x = (r() - 0.5) * 28, y = SOL + 0.3 + r() * (dune(x) - SOL - 0.5), rx = 0.3 + r() * 0.6;
+        g.fillStyle = css(mx(c, P.bas, 0.3), 0.8);
+        g.beginPath();
+        g.ellipse(x, y, rx, rx * 0.3, 0, 0, TAU);
+        g.fill();
+        g.fillStyle = css(mx(c, BLANC, 0.3), 0.7);
+        g.beginPath();
+        g.ellipse(x, y - rx * 0.12, rx * 0.8, rx * 0.16, 0, 0, Math.PI);
+        g.fill();
+      }
+      brume(g, P, -15, 15, 1.6, 0.5);
+    });
+    /* plan moyen : roches de cristal violet, en amas sur un long relief bas */
+    const moyen = toile(2048, 520, 26, 5.5, -13, (g) => {
+      const r = RNG(65), roche = voile(P, 0.12)("#5d4f9a"), sol = (x) => SOL + 0.3 + 0.25 * Math.sin(x * 0.7) + 0.12 * Math.sin(x * 2.1);
+      const amas = [[-9.5, 2.6], [-3.2, 1.6], [4.6, 3.2], [10.4, 1.9]];
+      amas.forEach(([cx, H]) => {
+        lueur(g, cx, sol(cx) + H * 0.4, H * 1.1, hx("#c9a3ff"), 0.3);
+        for (let k = 0; k < 7; k++) {
+          const x = cx + (k - 3) * 0.32 + (r() - 0.5) * 0.15, h = H * (0.35 + r() * 0.65) * (1 - Math.abs(k - 3) * 0.12), w = 0.16 + r() * 0.12, a = (k - 3) * 0.13 + (r() - 0.5) * 0.1, y = sol(x) - 0.1;
+          g.save();
+          g.translate(x, y);
+          g.rotate(-a);
+          const c = voile(P, 0.12)(["#c9a3ff", "#a98bff", "#e2c8ff", "#8fb2ff"][Math.floor(r() * 4)]);
+          g.fillStyle = css(c, 0.92);
+          g.beginPath();
+          g.moveTo(-w, 0);
+          g.lineTo(-w * 0.8, h * 0.82);
+          g.lineTo(0, h);
+          g.lineTo(w * 0.8, h * 0.82);
+          g.lineTo(w, 0);
+          g.fill();
+          g.fillStyle = css(mx(c, P.bas, 0.35), 0.9);
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.lineTo(0, h);
+          g.lineTo(w * 0.8, h * 0.82);
+          g.lineTo(w, 0);
+          g.fill();
+          g.fillStyle = css(BLANC, 0.4);
+          g.fillRect(-w * 0.6, h * 0.1, w * 0.18, h * 0.6);
+          g.restore();
+        }
+      });
+      profil(g, -13, 13, sol, 0.1);
+      masse(g, roche, P, sol, -13, 13, 0.55);
+      for (let i = 0; i < 60; i++) {
+        const x = (r() - 0.5) * 25, y = SOL + r() * (sol(x) - SOL);
+        g.fillStyle = css(OR, 0.6 + r() * 0.4);
+        g.beginPath();
+        g.arc(x, y, 0.025 + r() * 0.03, 0, TAU);
+        g.fill();
+      }
+      brume(g, P, -13, 13, 0.7, 0.3);
+    });
+    return {
+      plans: [
+        { c: ciel, w: 34, h: 18, k: 2.4, z: -24, ordre: -5 },
+        { c: loin, w: 30, h: 5, k: 1.9, z: -20, ordre: -4 },
+        { c: moyen, w: 26, h: 5.5, k: 2.2, z: -15, ordre: -3 },
+      ],
+      sol: SOL,
+      tuile: tuileSable({
+        graine: 41,
+        b: "#3d3274",
+        clair: "rgba(150,130,230,.3)",
+        fonce: "rgba(16,10,44,.45)",
+        creux: "rgba(20,14,50,.3)",
+        crete: "rgba(190,175,255,.25)",
+        grain1: "rgba(255,236,190,.5)",
+        grain2: "rgba(200,190,255,.55)",
+        eclats: ["#fff0c0", "#ffffff", "#c9a3ff", "#8fb2ff"],
+      }),
+      macro: macroSol(P, { graine: 43, humide: "#221a4a", algue: "#7f6bd6", debris: ["#8f7fd6", "#6f5fb8", "#b7a8ff", "#fff0c0", "#4a3c8a"], coquilles: ["#d9c8ff", "#c0d4ff", "#fff0d0"] }),
+      brouillard: [9, 46],
+    };
+  }
+
+  /* =================== POLAIRE : banquise (offert avec le Pack Polaire) =================== */
+  function polaire(P) {
+    const SOL = 0.22;
+    /* loin : dessous de la banquise (plafond de glace et quilles d'icebergs) au-dessus de collines enneigées */
+    const loin = toile(2048, 720, 32, 11, -16, (g) => {
+      const r = RNG(71), neige = voile(P, 0.4)("#eef6fb"), glace = mx(hx("#bfe4f6"), P.eau, 0.25),
+        coll = (x) => SOL + 1.1 + 0.9 * Math.sin(x * 0.28 + 2) + 0.4 * Math.sin(x * 0.9);
+      profil(g, -16, 16, coll, 0.08);
+      masse(g, neige, P, coll, -16, 16, 0.45);
+      /* plafond de glace et quilles (formes pendantes, translucides) */
+      g.fillStyle = css(glace, 0.9);
+      g.beginPath();
+      g.moveTo(-16, 11);
+      for (let x = -16; x <= 16; x += 0.1) g.lineTo(x, 6.5 - 0.35 * Math.sin(x * 0.7) - 0.2 * Math.sin(x * 2.1));
+      g.lineTo(16, 11);
+      g.fill();
+      [[-9, 2.6, 2], [-2.6, 1.5, 1.4], [3.2, 3.2, 2.4], [11.5, 2, 1.7]].forEach(([x, L, w]) => {
+        const y0 = 6.6;
+        g.fillStyle = css(glace, 0.92);
+        g.beginPath();
+        g.moveTo(x - w, y0);
+        g.bezierCurveTo(x - w * 0.9, y0 - L * 0.5, x - w * 0.35, y0 - L, x + w * 0.1, y0 - L);
+        g.bezierCurveTo(x + w * 0.6, y0 - L * 0.9, x + w, y0 - L * 0.4, x + w * 1.05, y0);
+        g.fill();
+        g.fillStyle = css(mx(glace, P.bas, 0.25), 0.8);
+        g.beginPath();
+        g.moveTo(x + w * 0.1, y0 - L);
+        g.bezierCurveTo(x + w * 0.6, y0 - L * 0.9, x + w, y0 - L * 0.4, x + w * 1.05, y0);
+        g.lineTo(x + w * 0.3, y0);
+        g.fill();
+        g.fillStyle = css(BLANC, 0.35);
+        g.beginPath();
+        g.ellipse(x - w * 0.45, y0 - L * 0.4, w * 0.12, L * 0.25, 0.2, 0, TAU);
+        g.fill();
+      });
+      brume(g, P, -16, 16, 2, 0.5);
+    });
+    /* plan moyen : rochers coiffés de neige et congères, avec des aiguilles de glace */
+    const moyen = toile(2048, 520, 26, 5.5, -13, (g) => {
+      const r = RNG(73), V = voile(P, 0.14), sol = (x) => SOL + 0.35 + 0.3 * Math.sin(x * 0.5 + 0.4) + 0.15 * Math.sin(x * 1.7);
+      for (let x = -12.5; x < 12.5; x += 1.2 + r() * 1.6) {
+        const w = 1 + r() * 1.4, h = 0.6 + r() * 1.1, s = sol(x) - 0.1;
+        rocher(g, r, P, V, x, s, w, h, ["#6c8db0", "#7a98b6", "#5f7ea4"][Math.floor(r() * 3)]);
+        blob(g, r, x - w * 0.05, s + h * 0.82, w * 0.46, h * 0.22, { n: 10, irr: 0.1 });
+        ombrer(g, V("#f4fbff"), x - w * 0.05, s + h * 0.82, w * 0.46, h * 0.22, P, 0.6);
+      }
+      [[-7.2, 1.6], [2.2, 2.1], [9.4, 1.3]].forEach(([x, H]) => {
+        for (let k = 0; k < 5; k++) {
+          const xx = x + (k - 2) * 0.22, h = H * (0.5 + r() * 0.5), w = 0.09 + r() * 0.06, y = sol(xx);
+          g.fillStyle = css(V("#d6f1ff"), 0.9);
+          g.beginPath();
+          g.moveTo(xx - w, y);
+          g.lineTo(xx, y + h);
+          g.lineTo(xx + w, y);
+          g.fill();
+          g.fillStyle = css(BLANC, 0.5);
+          g.fillRect(xx - w * 0.5, y, w * 0.25, h * 0.7);
+        }
+      });
+      profil(g, -13, 13, sol, 0.1);
+      masse(g, V("#eaf4fa"), P, sol, -13, 13, 0.4);
+      brume(g, P, -13, 13, 0.8, 0.35);
+    });
+    return {
+      plans: [
+        { c: loin, w: 32, h: 11, k: 1.9, z: -21, ordre: -4 },
+        { c: moyen, w: 26, h: 5.5, k: 2.3, z: -15, ordre: -3 },
+      ],
+      sol: SOL,
+      tuile: tuileSable({
+        graine: 47,
+        b: "#e6f0f6",
+        clair: "rgba(255,255,255,.6)",
+        fonce: "rgba(160,190,214,.3)",
+        creux: "rgba(170,196,216,.3)",
+        crete: "rgba(255,255,255,.7)",
+        grain1: "rgba(180,206,226,.5)",
+        grain2: "rgba(255,255,255,.9)",
+        eclats: ["#ffffff", "#d6ecfa", "#bfe0f4", "#f4fbff"],
+      }),
+      macro: macroSol(P, { graine: 53, humide: "#b8ccdc", algue: "#8fb8c8", debris: ["#ffffff", "#e2eef6", "#a8b8c6", "#8a9aa8", "#d0e4f0"], coquilles: ["#ffffff", "#e8f2fa", "#f4f8ff"] }),
+      soleil: 1,
+      brouillard: [9, 44],
+    };
+  }
+
+  Object.assign(AQFOND, { atlantide, zen, abysses, recif, etoiles, polaire });
 })();
 
 /* Aquarium 3D — étape 1 (déc. 2026, d'après le prototype validé).
@@ -188496,17 +189241,29 @@ const AQ3 = (() => {
   const dune = (x, z) => 0.18 * Math.sin(x * 0.7) * Math.cos(-(z + 4) * 1.1) + 0.08 * Math.sin(x * 1.9 + z);
 
   /* ---------- thèmes : couleurs de l'eau (WATER) et sable ---------- */
+  /* lum = lumières [ciel, soleil, contre-jour] (couleur c, intensité k × la valeur de base) ; mote = particules ;
+     caus = reflets au sol ; glow = halo des animaux ; scint = sable qui scintille ; banc = bancs de poissons au loin ;
+     arche = arche que les poissons traversent */
   const PAL = {
     noel: { c1: "#2c6d8c", c2: "#0c2742", s: "noel" },
-    polaire: { s: "neige" },
     spatial: { s: "etoile" },
     lagon: { s: "lagon", ray: 1.8 },
+    atlantide: { s: "atl", ray: 1.5, lum: { c: ["#cfeee6", "#eef6dc", "#8fd6cc"], k: [0.95, 0.95, 0.55] }, mote: "#d2f6e8", arche: 1 },
+    zen: { s: "zen", ray: 1.15, lum: { c: ["#e4f4e2", "#fff0d2", "#b4dcc2"], k: [0.95, 1, 0.45] }, mote: "#eef8dc" },
+    abysses: { s: "abys", ray: 0, caus: 0.2, lum: { c: ["#6f97d8", "#9ab8ff", "#56f0da"], k: [0.6, 0.5, 1.2] }, mote: "#7af6e2", moteK: 1.6, glow: "#62f2e2" },
+    recif: { s: "recif", ray: 1.6, lum: { c: ["#d6f6ff", "#fff2d8", "#94e2ff"], k: [1, 1.05, 0.5] }, mote: "#dafaff", banc: 1 },
+    etoiles: { s: "etoile", ray: 0.3, caus: 0.35, lum: { c: ["#bdb4ff", "#f4e4ff", "#93a4ff"], k: [0.85, 0.85, 0.9] }, mote: "#fff0c0", moteK: 1.4, scint: 1 },
+    polaire: { c1: "#68b4e2", c2: "#154c80", s: "neige", ray: 1.1, lum: { c: ["#e8f6ff", "#f4fbff", "#aee2ff"], k: [1, 0.95, 0.55] }, mote: "#ffffff" },
   };
   const SAND = {
     def: { b: "#c6a675", d: "rgba(190,155,100,.55)", l: "rgba(245,228,190,.8)", h: "rgba(240,215,165,.4)", m: [0.62, 0.6, 0.6], k: 1 },
-    neige: { b: "#dce9f2", d: "rgba(160,190,214,.5)", l: "rgba(255,255,255,.95)", h: "rgba(255,255,255,.45)", m: [0.74, 0.76, 0.8], k: 0.8 },
+    neige: { b: "#dce9f2", d: "rgba(160,190,214,.5)", l: "rgba(255,255,255,.95)", h: "rgba(255,255,255,.45)", m: [0.8, 0.87, 0.96], k: 0.9 },
     noel: { b: "#dce9f2", d: "rgba(160,190,214,.5)", l: "rgba(255,255,255,.95)", h: "rgba(255,255,255,.45)", m: [0.74, 0.76, 0.8], k: 0.8, dots: ["#d94a4a", "#3f9e5a", "#e8c25a"] },
     lagon: { b: "#f1e6cd", d: "rgba(214,190,150,.45)", l: "rgba(255,255,255,.95)", h: "rgba(255,250,230,.55)", m: [0.9, 0.89, 0.85], k: 1.2, dots: ["#f4a9a0", "#ffffff", "#f3cf8f"], shells: 1 },
+    atl: { b: "#e2dcc6", d: "rgba(170,160,130,.45)", l: "rgba(255,255,245,.9)", h: "rgba(245,240,220,.45)", m: [0.82, 0.84, 0.82], k: 1.1 },
+    zen: { b: "#cfc9b6", d: "rgba(130,125,110,.45)", l: "rgba(250,248,236,.8)", h: "rgba(235,230,210,.4)", m: [0.8, 0.83, 0.78], k: 0.9 },
+    abys: { b: "#2b3550", d: "rgba(10,16,34,.5)", l: "rgba(120,200,220,.5)", h: "rgba(80,140,180,.3)", m: [0.55, 0.6, 0.72], k: 0.4 },
+    recif: { b: "#f4e2c2", d: "rgba(220,180,130,.45)", l: "rgba(255,255,250,.9)", h: "rgba(255,240,210,.5)", m: [0.92, 0.9, 0.85], k: 1.25 },
     etoile: { b: "#3b2f70", d: "rgba(18,12,48,.6)", l: "rgba(190,180,255,.6)", h: "rgba(120,100,220,.35)", m: [0.95, 0.92, 1], k: 0.7, stars: 1 },
   };
   /* texture de sable raccordable : tout ce qui touche un bord est redessiné du côté opposé (±largeur, ±hauteur) */
@@ -188758,9 +189515,228 @@ const AQ3 = (() => {
     brouillard();
     sandM.color.setRGB(S.m[0], S.m[1], S.m[2]);
     sandM.needsUpdate = true;
-    causM.forEach((m, i) => (m.opacity = [0.12, 0.08][i] * S.k));
-    rayK = P.ray || 1;
+    causM.forEach((m, i) => (m.opacity = [0.12, 0.08][i] * S.k * (P.caus == null ? 1 : P.caus)));
+    rayK = P.ray == null ? 1 : P.ray;
+    lumTheme(P.lum);
+    moteM.color.set(P.mote || 0xc4f4ff);
+    moteK = P.moteK || 1;
+    glowC = P.glow || null;
+    halos();
+    scintTheme(!!P.scint);
+    bancTheme(!!P.banc);
+    archeTheme(!!P.arche);
     dirtyB = 1;
+  }
+  /* ---------- particularités des thèmes ---------- */
+  const LUM0 = ["#d6f2ff", "#fff4e2", "#9fdcff"];
+  let lightsB = [], lightsF0 = [], jour = -1, moteK = 1, glowC = null, haloT = null, haloL = [], scintP = [], bancs = [], arche = null, archeT = 0;
+  function lumTheme(L) {
+    const c = (k) => (L && L.c ? L.c[k] : LUM0[k]), q = (k) => (L && L.k ? L.k[k] : 1);
+    lightsB.forEach(([l, i], k) => (l.color.set(c(k)), (l.intensity = i * q(k))));
+    lightsF = lightsF0.map(([l, i], k) => (l.color.set(c(k)), [l, i * q(k)]));
+    jour = -1;
+  }
+  /* grotte abyssale : chaque animal brille doucement (halo qui le suit) */
+  function halos(garder) {
+    haloL = haloL.filter((h) => {
+      if (garder && garder(h)) return !0;
+      SF.remove(h.sp);
+      h.sp.material.dispose();
+      h.f.halo = null;
+      return !1;
+    });
+  }
+  function haloUpd() {
+    if (haloL.length) halos((h) => glowC && crs.includes(h.f));
+    if (!glowC) return;
+    haloT =
+      haloT ||
+      tex(64, 64, (g) => {
+        const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        r.addColorStop(0, "rgba(255,255,255,.75)");
+        r.addColorStop(0.35, "rgba(255,255,255,.28)");
+        r.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = r;
+        g.fillRect(0, 0, 64, 64);
+      });
+    const g = Gt.value;
+    crs.forEach((f, i) => {
+      if (!f.halo) {
+        f.halo = new T.Sprite(new T.SpriteMaterial({ map: haloT, color: new T.Color(glowC), transparent: !0, depthWrite: !1, blending: T.AdditiveBlending, opacity: 0.5 }));
+        f.halo.renderOrder = -2;
+        SF.add(f.halo);
+        haloL.push({ f, sp: f.halo });
+      }
+      f.halo.position.copy(f.pos);
+      f.halo.scale.setScalar(1.25 * (f.sz || 1));
+      f.halo.material.opacity = calme() ? 0.42 : 0.36 + 0.12 * Math.sin(g * 1.3 + i * 1.7);
+    });
+  }
+  /* aquarium des étoiles : poussière d'étoile qui scintille sur le sable */
+  function scintTheme(on) {
+    scintP.forEach((p) => (BG.remove(p), p.geometry.dispose(), p.material.dispose()));
+    scintP = [];
+    if (!on) return;
+    const st = tex(32, 32, (g) => {
+      const r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      r.addColorStop(0, "rgba(255,255,255,1)");
+      r.addColorStop(0.25, "rgba(255,246,214,.7)");
+      r.addColorStop(1, "rgba(255,240,200,0)");
+      g.fillStyle = r;
+      g.fillRect(0, 0, 32, 32);
+      g.fillStyle = "rgba(255,255,255,.9)";
+      g.fillRect(15, 3, 2, 26);
+      g.fillRect(3, 15, 26, 2);
+    });
+    for (let k = 0; k < 2; k++) {
+      const n = 160, p = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const x = rnd(-15, 15), z = rnd(-15, 3);
+        p.set([x, -2.43 + dune(x, z) + 0.03, z], i * 3);
+      }
+      const ge = new T.BufferGeometry();
+      ge.setAttribute("position", new T.BufferAttribute(p, 3));
+      const me = new T.Points(ge, new T.PointsMaterial({ size: 0.11, map: st, transparent: !0, depthWrite: !1, blending: T.AdditiveBlending, opacity: 0.6, color: k ? 0xfff0c8 : 0xd8d0ff }));
+      me.userData.ph = k * Math.PI;
+      BG.add(me);
+      scintP.push(me);
+    }
+  }
+  /* grand récif : bancs de petits poissons au loin (silhouettes douces) */
+  function bancTheme(on) {
+    bancs.forEach((b) => (SB.remove(b.g), b.g.children.forEach((m) => m.material.dispose())));
+    bancs = [];
+    if (!on) return;
+    const pt = tex(64, 32, (g) => {
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.moveTo(58, 16);
+      g.quadraticCurveTo(44, 3, 20, 10);
+      g.lineTo(6, 3);
+      g.lineTo(11, 16);
+      g.lineTo(6, 29);
+      g.lineTo(20, 22);
+      g.quadraticCurveTo(44, 29, 58, 16);
+      g.fill();
+    });
+    const geo = new T.PlaneGeometry(0.46, 0.23);
+    [["#ffe08a", -10.5, 0.9, 22, 0.05], ["#a9e9ff", -12.5, 2.3, 26, 0.04], ["#ffb3a8", -9, 3.4, 16, 0.065]].forEach(([c, z, y, n, w], j) => {
+      const g = new T.Group(), col = new T.Color(c).lerp(new T.Color("#7fcfe6"), 0.35), L = [];
+      for (let i = 0; i < n; i++) {
+        const m = new T.Mesh(geo, new T.MeshBasicMaterial({ map: pt, color: col, transparent: !0, depthWrite: !1, opacity: 0.92, fog: !1 }));
+        const o = [rnd(-1.1, 1.1), rnd(-0.45, 0.45), rnd(-0.5, 0.5)];
+        m.position.set(...o);
+        m.scale.setScalar(rnd(0.75, 1.15));
+        g.add(m);
+        L.push({ m, o, ph: rnd(0, TAU) });
+      }
+      SB.add(g);
+      bancs.push({ g, L, z, y, w, ph: j * 2.1, d: 1 });
+    });
+  }
+  function bancUpd(g) {
+    bancs.forEach((b) => {
+      const A = B.x * 0.85 + 1, t = g * b.w + b.ph, x = A * Math.sin(t), vx = Math.cos(t), y = B.sy + b.y + 0.5 * Math.sin(t * 2.3), d = vx >= 0 ? 1 : -1;
+      b.g.position.set(x, y, b.z);
+      b.L.forEach((f) => {
+        f.m.position.set(f.o[0] + 0.12 * Math.sin(g * 1.1 + f.ph), f.o[1] + 0.08 * Math.sin(g * 1.7 + f.ph), f.o[2]);
+        f.m.scale.x = Math.abs(f.m.scale.y) * d * (1 + 0.06 * Math.sin(g * 9 + f.ph));
+      });
+    });
+  }
+  /* Atlantide : grande arche de pierre ; les poissons passent dessous (dessinée derrière et devant les animaux) */
+  function archeTex() {
+    return tex(512, 512, (g, w, h) => {
+      const P0 = ["#b8c7c0", "#8ea19c", "#647a78"], u = w / 100;
+      g.scale(u, u);
+      const pierre = (x, y, ww, hh) => {
+        const q = g.createLinearGradient(x, 0, x + ww, 0);
+        q.addColorStop(0, P0[0]);
+        q.addColorStop(0.55, P0[1]);
+        q.addColorStop(1, P0[2]);
+        g.fillStyle = q;
+        g.fillRect(x, y, ww, hh);
+      };
+      /* piliers en tambours, chapiteaux, linteau cintré */
+      [12, 70].forEach((x) => {
+        for (let k = 0; k < 6; k++) pierre(x + (k % 2 ? 0.6 : 0), 30 + k * 11.5, 18 - (k % 2 ? 1.2 : 0), 11);
+        pierre(x - 3, 25, 24, 6);
+        pierre(x - 4, 92, 26, 8);
+      });
+      g.fillStyle = P0[1];
+      g.beginPath();
+      g.moveTo(6, 25);
+      g.lineTo(6, 14);
+      g.quadraticCurveTo(50, -6, 94, 14);
+      g.lineTo(94, 25);
+      g.lineTo(76, 25);
+      g.quadraticCurveTo(50, 12, 24, 25);
+      g.closePath();
+      g.fill();
+      g.fillStyle = P0[0];
+      g.beginPath();
+      g.moveTo(6, 14);
+      g.quadraticCurveTo(50, -6, 94, 14);
+      g.quadraticCurveTo(50, -1, 6, 17);
+      g.fill();
+      g.strokeStyle = "rgba(60,80,80,.35)";
+      g.lineWidth = 0.8;
+      [22, 38, 50, 62, 78].forEach((x) => {
+        g.beginPath();
+        g.moveTo(x, x < 50 ? 25 - (50 - x) * 0.05 : 25 - (x - 50) * 0.05);
+        g.lineTo(x + (x - 50) * 0.08, 9 + Math.abs(x - 50) * 0.08);
+        g.stroke();
+      });
+      /* fissures, algues et mousse */
+      g.fillStyle = "rgba(255,255,255,.18)";
+      [14, 72].forEach((x) => g.fillRect(x + 1.5, 32, 3, 58));
+      g.fillStyle = "#5f9e74";
+      [[18, 26], [74, 26], [44, 9], [60, 11]].forEach(([x, y]) => {
+        g.beginPath();
+        g.ellipse(x, y, 5, 1.6, 0, 0, TAU);
+        g.fill();
+      });
+      g.strokeStyle = "#4f9a6c";
+      g.lineWidth = 1.4;
+      [[30, 18, 16], [66, 18, 20], [88, 16, 12], [9, 16, 18]].forEach(([x, y, l]) => {
+        g.beginPath();
+        g.moveTo(x, y);
+        g.bezierCurveTo(x - 3, y + l * 0.4, x + 3, y + l * 0.7, x - 1, y + l);
+        g.stroke();
+      });
+      g.fillStyle = "#e7dcc0";
+      g.beginPath();
+      g.ellipse(21, 100, 17, 4, 0, 0, TAU);
+      g.ellipse(79, 100, 17, 4, 0, 0, TAU);
+      g.fill();
+    });
+  }
+  function archeTheme(on) {
+    if (arche) [arche.b, arche.f].forEach((m) => (m.parent && m.parent.remove(m), m.material.dispose()));
+    arche = null;
+    if (!on) return;
+    const t = archeTex(), geo = new T.PlaneGeometry(3.5, 3.5).translate(0, 1.75, 0),
+      mk = (dw) => new T.Mesh(geo, new T.MeshBasicMaterial({ map: t, transparent: !0, alphaTest: 0.5, depthWrite: dw, color: new T.Color("#d6e6e2") }));
+    arche = { b: mk(!1), f: mk(!0), z: -1.7 };
+    SB.add(arche.b);
+    SF.add(arche.f);
+    placeArche();
+  }
+  function placeArche() {
+    if (!arche) return;
+    const x = Math.min(B.x - 1.6, 1.1);
+    [arche.b, arche.f].forEach((m) => m.position.set(x, B.sy - 0.12, arche.z));
+    arche.x = x;
+  }
+  /* de temps en temps, un poisson libre passe sous l'arche */
+  function archeUpd(dt) {
+    if (!arche || (archeT -= dt) > 0) return;
+    archeT = rnd(7, 12);
+    const L = crs.filter((f) => !f.vis && !f.mange && !(f.pause > 0) && !(f.busy > 0) && !f.mode && f.tgt && Math.abs(f.pos.x - arche.x) < 3.2);
+    if (!L.length) return;
+    const f = L[Math.floor(Math.random() * L.length)], av = f.pos.z > arche.z;
+    f.tgt.set(arche.x + rnd(-0.35, 0.35), B.sy + rnd(0.9, 1.9), av ? arche.z - rnd(1, 1.6) : arche.z + rnd(1, 1.6));
+    f.bt = rnd(7, 10);
   }
 
   /* ---------- scène ---------- */
@@ -188803,8 +189779,8 @@ const AQ3 = (() => {
       S.add(a, s, r);
       return [a, s, r];
     };
-    lights(SB);
-    lightsF = lights(SF).map((l) => [l, l.intensity]);
+    lightsB = lights(SB).map((l) => [l, l.intensity]);
+    lightsF0 = lightsF = lights(SF).map((l) => [l, l.intensity]);
     const GM = (() => {
       const t = new T.DataTexture(new Uint8Array([110, 110, 110, 160, 160, 160, 205, 205, 205, 230, 230, 230]), 4, 1, T.RGBFormat);
       t.minFilter = t.magFilter = T.LinearFilter;
@@ -189661,6 +190637,7 @@ const AQ3 = (() => {
     B.x = Math.max(0.5, at(1, 0, 0).x + ((tl[0] - 1) / 2) * U.w - 0.6);
     B.y0 = sy + 0.55;
     placeCotes();
+    placeArche();
     B.y1 = Math.max(B.y0 + 1, at(0, 1 - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35) + (tl[1] - 1) * U.h;
     surf.position.y = Math.max(sy + 6, at(0, 1, -6).y + 0.4) + (tl[1] - 1) * U.h;
     if (!A.bq) {
@@ -189677,7 +190654,6 @@ const AQ3 = (() => {
   A.vue = () => C && tank && camVue();
   A.refit = () => C && tank && fit();
   A.lacher = () => drag && up();
-  let jour = -1;
   function lumiere() {
     const g = typeof GS === "number" ? GS : 1;
     if (Math.abs(g - jour) < 0.01) return;
@@ -189962,7 +190938,9 @@ const AQ3 = (() => {
       rays.forEach((r) => ((r.m.material.opacity = (0.07 + 0.05 * Math.sin(g * 0.4 + r.ph)) * rayK), (r.m.rotation.z = -0.22 + 0.04 * Math.sin(g * 0.15 + r.ph))));
       for (let i = 0; i < NM; i++) (mp[i * 3] += Math.sin(g * 0.3 + mph[i]) * 0.0025), (mp[i * 3 + 1] += Math.sin(g * 0.22 + mph[i] * 1.3) * 0.002);
       mG.attributes.position.needsUpdate = !0;
-      moteM.opacity = 0.55 + 0.25 * Math.sin(g * 0.7);
+      moteM.opacity = Math.min(1, (0.55 + 0.25 * Math.sin(g * 0.7)) * moteK);
+      scintP.forEach((p) => (p.material.opacity = 0.25 + 0.55 * Math.max(0, Math.sin(g * 0.9 + p.userData.ph))));
+      bancs.length && bancUpd(g);
       for (let i = 0; i < NB; i++) {
         const b = bv[i];
         bp[i * 3 + 1] += b.s * dt;
@@ -189980,8 +190958,10 @@ const AQ3 = (() => {
       if (f.tapQ > 0 && (f.tapQ -= dt) > 0 && !(f.pause > 0 || f.busy > 0) && !f.vis && !f.mange) (f.tapQ = 0), f.tap();
     });
     emoUpd(dt);
+    haloUpd();
+    anim && archeUpd(dt);
     const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);
-    if (crs.length || emos.length || busy) {
+    if (crs.length || emos.length || busy || arche) {
       crs.forEach((f) => coller(f, 1));
       RF.render(SF, C);
       crs.forEach((f) => coller(f, 0));
@@ -205162,7 +206142,7 @@ body.calm .tank .pl .cpk [class^="dpr-"] > g {
 (() => {
   if (typeof aqRead !== "function") return;
   const PRIX = { turquoise: 75, foret: 160, aurore: 380, spatial: 850 },
-    CLES = ["aq", "aq2", "aq3"];
+    CLES = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"];
 
   window.aqThemeW = () => (xOnS() ? "noel" : "lagon");
 
@@ -205247,7 +206227,8 @@ body.calm #aqrb .aqrbc{transform:none}`;
    - Mouvements amortis ; en mode calme, fondu au lieu du mouvement. */
 (() => {
   if (typeof tankHTML !== "function") return;
-  const TAILLES = { a: [1, 1], b: [1.5, 1], c: [1.5, 1.5] },
+  /* tailles des bassins (largeur × hauteur, en écrans) ; Polaire un peu plus grand que 1,5 × 1 */
+  const TAILLES = { a: [1, 1], b: [1.5, 1], c: [1.5, 1.5], d: [2, 1.5], e: [2, 2], f: [2.5, 2.5], po: [1.7, 1.15] },
     ETATS = {},
     calme = () => document.body.classList.contains("calm");
   const mode = () => (typeof window.AQMD === "function" ? AQMD() : "a"),
@@ -205506,6 +206487,155 @@ body.aqovw .aqhd,body.aqovw .aqbar{opacity:0!important;pointer-events:none!impor
   document.head.appendChild(css);
 
   window.AQVUE = { taille, fen, etat: () => S(), appliquer, zoom, basculer, TAILLES };
+})();
+
+/* Thèmes des aquariums (refonte étape 4, partie 3) : chaque aquarium a un thème fixe et unique.
+   - AQTHEMES[mode] = { id du thème (WATER / PAL / AQFOND), places de poissons f et de décors d, musique mu }
+     Tailles des bassins : vue.js (TAILLES). Décor de fond : fonds-3d.js (Lagon) et fonds-themes.js (les autres).
+     Lumière, particules et particularités 3D (arche, halos, bancs, poussière d'étoile) : PAL de scene-3d.js.
+   - aqThemeW() : thème de l'aquarium ouvert ; l'ambiance de Noël remplace le Lagon seulement en mode Noël de l'app.
+   - Harmonie du thème : chaque décor du thème posé dans son aquarium = +1 % de bulles, jusqu'à +20 % (aqHarm).
+   - Particularités en 2D (calque du bassin, derrière les décors) : pont de bois, nénuphars, lanternes et pluie douce
+     du Jardin zen. */
+(() => {
+  if (typeof aqRead !== "function" || typeof WATER === "undefined") return;
+  const TH = {
+    a: { id: "lagon", n: "Lagon", f: 10, d: 30, mu: { E: 0.3, tr: 0 } },
+    b: { id: "atlantide", n: "Atlantide", f: 12, d: 38, mu: { E: 0.34, tr: -3 } },
+    c: { id: "zen", n: "Jardin zen", f: 13, d: 45, mu: { E: 0.4, tr: 2, pent: 1 } },
+    d: { id: "abysses", n: "Grotte abyssale", f: 15, d: 52, mu: { E: 0.46, tr: -7 } },
+    e: { id: "recif", n: "Grand récif", f: 16, d: 60, mu: { E: 0.27, tr: 4 } },
+    f: { id: "etoiles", n: "Aquarium des étoiles", f: 18, d: 75, mu: { E: 0.37, tr: 7, pent: 1 } },
+    po: { id: "polaire", n: "Aquarium polaire", f: 12, d: 40, mu: { E: 0.33, tr: 5 } },
+  };
+  /* décors de chaque thème (harmonie) ; un décor n'appartient qu'à un thème. Les décors débloqués par niveau (étape 5)
+     viendront compléter ces listes jusqu'à 20 par thème. */
+  const HARM = {
+    lagon: ["algues", "rocher", "coquillage", "bulleur"],
+    atlantide: ["arche", "lucioles", "statue", "epave", "ruines", "ancre", "coffre", "chateau"],
+    zen: ["lanterne", "lampions", "pontonpeche"],
+    abysses: ["meduse", "roseaulum", "coffremarais"],
+    recif: ["corail", "etoile"],
+    etoiles: [],
+    polaire: ["pglace", "psapin", "pgrotte", "bonhomme", "igloo", "glace", "cristal", "patinoire"],
+  };
+  WATER.push(
+    { id: "atlantide", n: "Atlantide", p: 0, c1: "#52b4bd", c2: "#0f4760", th: 1 },
+    { id: "zen", n: "Jardin zen", p: 0, c1: "#86d0b2", c2: "#1d5e55", th: 1 },
+    { id: "abysses", n: "Grotte abyssale", p: 0, c1: "#25508c", c2: "#030a20", th: 1 },
+    { id: "recif", n: "Grand récif", p: 0, c1: "#43d2ec", c2: "#0a5e94", th: 1 },
+    { id: "etoiles", n: "Aquarium des étoiles", p: 0, c1: "#5b47b2", c2: "#0a0630", sd: "Poussière d’étoile", th: 1 },
+  );
+  /* eau de l'aquarium Polaire : plus profonde que l'ancien fond nordique (calques 2D et 3D accordés) */
+  Object.assign(WATER.find((w) => w.id === "polaire") || {}, { c1: "#68b4e2", c2: "#154c80" });
+  const dedans = () => !!(document.querySelector(".aqfs") || window.__aqin);
+  const mode = () => (dedans() && typeof window.AQMD === "function" ? AQMD() : "a");
+  const th = () => TH[mode()] || TH.a;
+  window.AQTHEMES = TH;
+  window.AQCAP = () => th();
+  window.aqThemeW = () => (mode() === "a" && typeof xOnS === "function" && xOnS() ? "noel" : th().id);
+
+  /* ---------- harmonie du thème ---------- */
+  window.aqDecoIci = (id) => HARM[th().id].includes(String(id).split("#")[0]);
+  window.aqHarm = (e) => {
+    if (!e || !e.d) return 0;
+    const L = HARM[th().id];
+    let n = 0;
+    L.forEach((id) => {
+      e.d[id] === 1 && n++;
+      n += (e.dc && e.dc[id]) || 0;
+    });
+    return Math.min(20, n);
+  };
+  /* message doux quand on pose un décor du thème */
+  setTimeout(() => {
+    if (typeof act !== "object" || !act.aqdt) return;
+    const _dt = act.aqdt;
+    act.aqdt = function (v) {
+      const h0 = aqHarm(aqRead()), r = _dt.apply(this, arguments), h1 = aqHarm(aqRead());
+      h1 > h0 && setTimeout(() => ((mt = "m-aq"), msg("✦ Harmonie du thème : +" + h1 + " % de bulles dans cet aquarium.")), 30);
+      return r;
+    };
+  }, 0);
+
+  /* ---------- musique propre à chaque thème (tempo, tonalité, gamme) ---------- */
+  const mf0 = (n) => 440 * Math.pow(2, (n - 69) / 12),
+    PENT = [0, 0, 2, 2, 4, 4, 7, 7, 7, 9, 9, 12];
+  function musique() {
+    if (typeof aqMu !== "object") return;
+    const m = th().mu;
+    aqMu.E = m.E;
+    aqMu.mf = (n) => {
+      if (m.pent && n >= 70) n = n - (n % 12) + PENT[n % 12];
+      return mf0(n + m.tr);
+    };
+  }
+
+  /* ---------- Jardin zen : pont de bois, nénuphars et lanternes à la surface, pluie douce ---------- */
+  const R = (a) => () => ((a = (a * 16807) % 2147483647) / 2147483647);
+  function zenHTML() {
+    const [sx, sy] = window.AQVUE ? AQVUE.taille() : [1, 1], r = R(7), hb = 9 / sy;
+    let p = "";
+    for (let i = 0; i < 16; i++) {
+      const x = ((i * 6.3 + r() * 5) % 100).toFixed(1), s = (0.7 + r() * 0.6).toFixed(2), d = (3.2 + r() * 2.4).toFixed(1);
+      p += `<i style="left:${x}%;--s:${s};--d:${d}s;--dl:${(-r() * 6).toFixed(1)}s"></i>`;
+    }
+    let n = "";
+    [[6, 1.1, 0.4], [14, 0.8, 2.6], [31, 1.3, 1.2], [63, 0.9, 5.1], [90, 1.15, 3.4], [97, 0.75, 0.9]].forEach(([x, s, a]) => {
+      n += `<svg class="aqzn" style="left:${x}%;--s:${s};--a:${a}rad" viewBox="0 0 60 20"><ellipse cx="30" cy="9" rx="28" ry="7" fill="#2f5e3c" opacity=".8"/><path d="M30 9 L58 6 A28 7 0 0 1 56 12Z" fill="#7cb08a" opacity=".55"/><ellipse cx="22" cy="7.5" rx="12" ry="2.4" fill="#a6d8a4" opacity=".35"/></svg>`;
+    });
+    /* pont : tablier vu de dessous, poteaux qui descendent dans l'eau, lanternes au-dessus des poteaux */
+    const pont = `<svg class="aqzp" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="aqzpB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4e37"/><stop offset="1" stop-color="#6b4e37" stop-opacity="0"/></linearGradient><radialGradient id="aqzpL"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".8"/><stop offset=".35" stop-color="#ffc878" stop-opacity=".3"/><stop offset="1" stop-color="#ffc878" stop-opacity="0"/></radialGradient></defs>${[40, 140, 260, 360]
+      .map((x) => `<rect x="${x - 7}" y="18" width="14" height="282" fill="url(#aqzpB)"/><rect x="${x - 7}" y="18" width="4" height="200" fill="#a88566" opacity=".35"/>`)
+      .join("")}<path d="M0 26 Q200 -4 400 26 L400 40 Q200 10 0 40Z" fill="#5a412e"/><path d="M0 26 Q200 -4 400 26" stroke="#c49a72" stroke-width="3" fill="none" opacity=".6"/>${[...Array(20)]
+      .map((_, k) => `<path d="M${k * 20 + 4} ${30 - Math.sin((k / 19) * Math.PI) * 15} v8" stroke="#2e2118" stroke-width="2" opacity=".55"/>`)
+      .join("")}${[40, 140, 260, 360].map((x) => `<circle cx="${x}" cy="12" r="46" fill="url(#aqzpL)"/>`).join("")}</svg>`;
+    return `<div class="aqzen" aria-hidden="true" style="--hb:${hb.toFixed(2)}%;--zy:${(100 / sy).toFixed(2)}%"><div class="aqzpl">${pont}</div>${n}<div class="aqzr">${p}</div></div>`;
+  }
+  const _th = tankHTML;
+  tankHTML = function (e) {
+    const h = _th.apply(this, arguments);
+    if (!dedans() || mode() !== "c") return h;
+    return h.replace(/(<div[^>]*id="tank"[^>]*>)/, "$1" + zenHTML());
+  };
+  const css = document.createElement("style");
+  css.textContent = `.aqzen{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.aqzen .aqzpl{position:absolute;left:52%;width:30%;top:0;height:calc(var(--zy) * .55)}
+.aqzen .aqzp{width:100%;height:100%;display:block;opacity:.85}
+.aqzen .aqzn{position:absolute;top:calc(var(--hb) * .05);width:calc(9% * var(--s));transform:rotate(var(--a)) scaleY(.55);opacity:.85;filter:blur(.3px)}
+.aqzen .aqzr{position:absolute;left:0;right:0;top:0;height:var(--hb)}
+.aqzen .aqzr i{position:absolute;top:35%;width:calc(34px * var(--s));height:calc(9px * var(--s));margin-left:calc(-17px * var(--s));border-radius:50%;border:1.5px solid rgba(235,255,245,.55);opacity:0;animation:aqzR var(--d) ease-out infinite;animation-delay:var(--dl)}
+@keyframes aqzR{0%{transform:scale(.1);opacity:0}12%{opacity:.75}100%{transform:scale(1.6);opacity:0}}
+body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
+.aqsw3{max-width:calc(100vw - 132px);overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
+.aqsw3::-webkit-scrollbar{display:none}
+.aqsw3 button{flex:0 0 auto}
+.aqsw3 button:not([aria-selected="true"]){padding:7px 8px}
+.aqth{color:#ffe7a6;font-weight:600}
+.ivs .ivh b{color:#ffe7a6}`;
+  document.head.appendChild(css);
+
+  /* ---------- branchements ---------- */
+  /* onglets : l'aquarium ouvert reste visible dans la barre (elle défile si elle déborde) */
+  const montrer = () =>
+    requestAnimationFrame(() => {
+      const b = document.querySelector('.aqsw3 [aria-selected="true"]'), w = b && b.parentElement;
+      w && w.scrollWidth > w.clientWidth && (w.scrollLeft = b.offsetLeft - (w.clientWidth - b.offsetWidth) / 2);
+    });
+  const _as = aquaScreen;
+  aquaScreen = function () {
+    const r = _as.apply(this, arguments);
+    musique();
+    montrer();
+    return r;
+  };
+  const _ar = aquaRefresh;
+  aquaRefresh = function () {
+    const r = _ar.apply(this, arguments);
+    musique();
+    montrer();
+    return r;
+  };
 })();
 </script></body>
 </html>

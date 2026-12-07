@@ -27,20 +27,23 @@ const aqDecList = (e) => {
   });
   return l;
 };
-const dH = (e, z) => (e.w * (z || 1) * AQR) / (e.ar || 1);
+/* bassin agrandi (vue.js) : un décor garde sa taille à l'écran ; e.w est en % de la largeur d'un écran */
+const aqTl = () => (window.AQVUE && document.querySelector(".aqfs") ? AQVUE.taille() : [1, 1]);
+const dW = (e, z) => (e.w * (z || 1)) / aqTl()[0];
+const dH = (e, z) => (dW(e, z) * AQR) / (e.ar || 1);
 function dpos(e, t) {
   const a = t.p && t.p[e.id],
     o =
       a && "number" == typeof a.x && "number" == typeof a.b
         ? { x: a.x, b: a.b }
-        : { x: e.x, b: "ceil" === e.k ? 100 - dH(e) : void 0 === e.b ? 7 : e.b },
+        : { x: e.x, b: "ceil" === e.k ? 100 - dH(e) : (void 0 === e.b ? 7 : e.b) / aqTl()[1] },
     z = a && a.z > 0 ? a.z : 1;
   /* un décor peut sortir du cadre : il reste au moins un quart visible */
-  return ((o.z = z), (o.r = (a && +a.r) || 0), (o.x = Math.max(-0.75 * e.w * z, Math.min(100 - 0.25 * e.w * z, o.x))), o);
+  return ((o.z = z), (o.r = (a && +a.r) || 0), (o.x = Math.max(-0.75 * dW(e, z), Math.min(100 - 0.25 * dW(e, z), o.x))), o);
 }
 function dcl(e, t, a, z) {
   const s = 100 - dH(e, z);
-  const w = e.w * (z || 1),
+  const w = dW(e, z),
     h = dH(e, z);
   return {
     x: Math.max(-0.75 * w, Math.min(100 - 0.25 * w, t)),
@@ -94,7 +97,7 @@ function tankHTML(e) {
     .map((t) => {
       const a = dpos(t, e),
         s = aqEd && !t.fix;
-      return `<svg class="dc ${t.k || ""}${s ? " mv" : ""}" data-id="${t.id}"${aqEd ? "" : ` data-a="aqdc" data-v="${t.id}"`} viewBox="${t.vb || "0 0 100 100"}" style="left:${a.x}%;width:${t.w * a.z}%;${"ceil" === t.k ? "top:0;bottom:auto" : "bottom:" + a.b + "%"};aspect-ratio:${t.ar || 1};${a.r ? "rotate:" + a.r + "deg;" : ""}${"float" === t.k ? "animation-delay:" + (-hs(t.id) % 7) + "s" : ""}" role="img" aria-label="${t.n}"${s ? ' tabindex="0"' : ""}><rect width="100%" height="100%" fill="transparent"/>${t.svg}</svg>${aqGlowEl(t, a)}`;
+      return `<svg class="dc ${t.k || ""}${s ? " mv" : ""}" data-id="${t.id}"${aqEd ? "" : ` data-a="aqdc" data-v="${t.id}"`} viewBox="${t.vb || "0 0 100 100"}" style="left:${a.x}%;width:${dW(t, a.z)}%;${"ceil" === t.k ? "top:0;bottom:auto" : "bottom:" + a.b + "%"};aspect-ratio:${t.ar || 1};${a.r ? "rotate:" + a.r + "deg;" : ""}${"float" === t.k ? "animation-delay:" + (-hs(t.id) % 7) + "s" : ""}" role="img" aria-label="${t.n}"${s ? ' tabindex="0"' : ""}><rect width="100%" height="100%" fill="transparent"/>${t.svg}</svg>${aqGlowEl(t, a)}`;
     })
     .join("")}${aqOn(e)
     .map((t, a) => {
@@ -114,7 +117,7 @@ function aqPanel0() {
         s = FISH.filter((t) => e.f[t.id]).length,
         n = aqNames(e);
       t.innerHTML =
-        `<p class="aqc">Dans l’aquarium : <b id="aqc">${a} / ${MAXF}</b> · ${s} débloqués sur ${FISH.length}</p>` +
+        `<p class="aqc">Dans l’aquarium : <b id="aqc">${a} / ${aqMaxF()}</b> · ${s} débloqués sur ${FISH.length}</p>` +
         FISH.map((t) => {
           const a = e.f[t.id],
             s = a && a.on,
@@ -127,7 +130,7 @@ function aqPanel0() {
         const a = void 0 !== e.d[t.id],
           c = (e.dc && e.dc[t.id]) || 0,
           dup = a && aqDup(t);
-        return `<div class="ai ${a ? "" : "lock"}"><div class="ap sq"><svg viewBox="${t.vb || "0 0 100 100"}" aria-hidden="true">${t.svg}</svg></div><div class="atx"><b>${t.n}</b><small>${a ? (e.d[t.id] ? "Dans l’aquarium" : "Rangé") + (c ? " · ×" + (c + 1) : "") : "À débloquer"} · +${frN(t.p / 10)} % de bulles</small></div>${a && !dup ? `<button class="sb" data-a="aqdt" data-v="${t.id}">${e.d[t.id] ? "Ranger" : "Remettre"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="d:${t.id}">${a ? "Racheter" : "Acheter"} · ${t.p} 🫧</button>`}</div>`;
+        return `<div class="ai ${a ? "" : "lock"}"><div class="ap sq"><svg viewBox="${t.vb || "0 0 100 100"}" aria-hidden="true">${t.svg}</svg></div><div class="atx"><b>${t.n}</b><small>${a ? (e.d[t.id] ? "Dans l’aquarium" : "Rangé") + (c ? " · ×" + (c + 1) : "") : "À débloquer"} · +${frN(t.p / 10)} % de bulles${window.aqDecoIci && aqDecoIci(t.id) ? ' · <span class="aqth">✦ thème</span>' : ""}</small></div>${a && !dup ? `<button class="sb" data-a="aqdt" data-v="${t.id}">${e.d[t.id] ? "Ranger" : "Remettre"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="d:${t.id}">${a ? "Racheter" : "Acheter"} · ${t.p} 🫧</button>`}</div>`;
       };
       t.innerHTML =
         `<p class="aqc">Les poissons sont plus heureux avec des décorations !</p><div class="aqf aqed"><div><b>${aqEd ? "Mode placement" : "Placer les décors"}</b><small>${aqEd ? "Glisse un décor dans l’aquarium, puis appuie sur Terminer." : "Déplace tes décors où tu veux."}</small></div><button class="btn" data-a="aqed">${aqEd ? "Terminer" : "Déplacer"}</button></div>${aqEd && Object.keys(e.p).length ? '<button class="lnk" data-a="aqpr">Remettre les décors à leur place</button>' : ""}` +
@@ -225,7 +228,7 @@ function aqStatus() {
               : "Nourrir"));
   }
   const c = $("#aqc");
-  c && (c.textContent = a.length + " / " + MAXF);
+  c && (c.textContent = a.length + " / " + aqMaxF());
   const d = $("#aqm-pt");
   (d && (d.hidden = !aqMt(e, t).slow), $("#aqm-f") && aqCare(e, t), aqDot(0));
 }

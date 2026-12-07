@@ -100,7 +100,7 @@ function peGive(k, mar) {
       }
       return fb(f.n + " nage déjà chez toi");
     }
-    a.f[id] = { t: Date.now(), on: aqOn(a).length < MAXF ? 1 : 0, n: f.n };
+    a.f[id] = { t: Date.now(), on: aqOn(a).length < aqMaxF() ? 1 : 0, n: f.n };
     aqSave(a);
     try {
       aquaRefresh();

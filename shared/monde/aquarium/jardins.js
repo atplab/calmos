@@ -1,7 +1,9 @@
 (() => {
   if (typeof aquaScreen !== "function") return;
-  const MD = ["a", "b", "c", "g", "g2"],
-    NM = { a: "Aquarium", b: "Aquarium 2", c: "Aquarium 3", g: "Jardin", g2: "Jardin 2" },
+  /* aquariums 1 à 6 (a…f), aquarium Polaire (po, offert avec le Pack Polaire), jardins 1 et 2 */
+  const MD = ["a", "b", "c", "d", "e", "f", "po", "g", "g2"],
+    NM = { a: "Lagon", b: "Atlantide", c: "Jardin zen", d: "Grotte abyssale", e: "Grand récif", f: "Aquarium des étoiles", po: "Aquarium polaire", g: "Jardin", g2: "Jardin 2" },
+    NUM = { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 1, g2: 2 },
     md = () => {
       const v = st.get("aq:md", "a");
       return MD.includes(v) ? v : "a";
@@ -11,7 +13,7 @@
       return m === "g" || m === "g2";
     };
   window.AQMD = md;
-  const AKF = (x) => (x === "b" ? "aq2" : x === "c" ? "aq3" : "aq"),
+  const AKF = (x) => ({ b: "aq2", c: "aq3", d: "aq4", e: "aq5", f: "aq6", po: "aqpo" })[x] || "aq",
     AK = () => ($(".aqfs") || window.__aqin ? AKF(md()) : "aq");
   window.AQG2 = md() === "g2";
   {
@@ -81,8 +83,21 @@
     stk = (k, r) => (r && !st.get(k, 0) && st.set(k, 1), !!(r || st.get(k, 0))),
     okb = () => stk("aq:ub", UNL() || at("aq", 0) || nf("aq") >= 6 || nf("aq2") > 0),
     okc = () => stk("aq:uc2", UNL() || at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0);
-  const OK = { b: okb, c: okc, g2: ok2 },
-    SH = () => MD.filter((v) => !OK[v] || OK[v]() || v === md()),
+  /* aquariums 4 à 6 : niveaux 30, 40, 50 de l'aquarium (système d'XP de l'étape 5 : AQNIV) ; Polaire = Pack Polaire */
+  const niv = () => (typeof window.AQNIV === "function" ? AQNIV() : 0),
+    NIV = { d: 30, e: 40, f: 50 },
+    okN = (v) => () => stk("aq:u" + v, UNL() || niv() >= NIV[v] || nf(AKF(v)) > 0),
+    okpo = () => UNL() || !!st.get("pk:polaire", 0);
+  const OK = { b: okb, c: okc, d: okN("d"), e: okN("e"), f: okN("f"), po: okpo, g2: ok2 },
+    /* onglets : aquariums ouverts + le prochain à ouvrir (en silhouette) ; le Polaire seulement s'il est offert */
+    SH = () => {
+      let sv = 0;
+      return MD.filter((v) => {
+        if (v === md() || !OK[v] || OK[v]()) return !0;
+        if (v === "po" || v === "g2") return v === "g2";
+        return sv ? !1 : (sv = 1);
+      });
+    },
     sg = () =>
       SH()
         .map((v) => v + (OK[v] && !OK[v]() ? "x" : ""))
@@ -92,6 +107,7 @@
     g: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/></svg>',
     l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
     s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
+    po: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>',
     p: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10M9 21l-1-6h8l-1 6"/><path d="M12 15V9"/><path d="M12 9c0-3 2-5 5-5 0 3-2 5-5 5zM12 11c0-2.4-1.8-4-4.5-4 0 2.4 1.8 4 4.5 4z"/></svg>',
     h: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="10" r="5"/><circle cx="17" cy="15" r="3.5"/><path d="M7 8.5a2 2 0 0 1 2-1.5"/></svg>',
   };
@@ -100,7 +116,7 @@
     return SH()
       .map((v) => {
         const lk = OK[v] && !OK[v]();
-        return `<button role="tab" data-a="aqmd" data-v="${v}" aria-selected="${v === m}"${lk ? ' class="lk"' : ""}>${lk ? IC.l : v === "g" || v === "g2" ? IC.g : IC.a}<em class="aqn">${{ a: 1, b: 2, c: 3, g: 1, g2: 2 }[v]}</em><span>${NM[v]}</span></button>`;
+        return `<button role="tab" data-a="aqmd" data-v="${v}" aria-selected="${v === m}"${lk ? ' class="lk"' : ""}>${lk ? IC.l : v === "g" || v === "g2" ? IC.g : v === "po" ? IC.po : IC.a}${NUM[v] ? `<em class="aqn">${NUM[v]}</em>` : ""}<span>${NM[v]}</span></button>`;
       })
       .join("");
   };
@@ -111,6 +127,7 @@
     fs.classList.toggle("g2", md() === "g2");
     fs.classList.toggle("t2", md() === "b");
     fs.classList.toggle("t3", md() === "c");
+    fs.dataset.aq = md();
   };
   const ui = () => {
     const fs = $(".aqfs");
@@ -181,8 +198,13 @@
     if (m === v) return;
     if (OK[v] && !OK[v]()) {
       mt = "m-aq";
+      const lv = { d: 30, e: 40, f: 50 }[v];
       msg(
-        v === "g2"
+        lv
+          ? "🔒 " + NM[v] + " : s’ouvre au niveau " + lv + " de l’aquarium."
+          : v === "po"
+            ? "🔒 Aquarium polaire : offert avec le Pack Polaire."
+            : v === "g2"
           ? "🔒 Jardin 2 : possède 7 plantes dans le Jardin pour le débloquer (" + n1() + "/7)."
           : v === "c"
             ? "🔒 Aquarium 3 : remplis la barre de progression de l’Aquarium 2 (" +
@@ -430,14 +452,14 @@
       const r = _tr.apply(this, arguments);
       if (!$(".aqfs")) return r;
       const m = md();
-      return Math.max(r, m === "b" ? 2 : m === "c" ? 3 : 1);
+      return Math.max(r, m === "b" ? 2 : m === "a" || m === "g" || m === "g2" ? 1 : 3);
     };
     const _r2 = aqRead;
     aqRead = function () {
       const e = _r2.apply(this, arguments);
       try {
         const k = AK();
-        k !== "aq" && e && e.lt === undefined && (e.lt = k === "aq3" ? 3 : 2);
+        k !== "aq" && e && e.lt === undefined && (e.lt = k === "aq2" ? 2 : 3);
       } catch (x) {}
       return e;
     };

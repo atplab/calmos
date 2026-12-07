@@ -4,9 +4,9 @@
    que dans un seul bassin à la fois. Interface en cartes : onglets, filtres, grille. */
 (() => {
   if (typeof aqRead !== "function" || typeof aqInv !== "function") return;
-  const KS = ["aq", "aq2", "aq3"],
-    NM = { aq: "Aquarium", aq2: "Aquarium 2", aq3: "Aquarium 3" },
-    cur = () => ($(".aqfs") || window.__aqin ? { b: "aq2", c: "aq3" }[window.AQMD && AQMD()] || "aq" : "aq");
+  const KS = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"],
+    NM = { aq: "Lagon", aq2: "Atlantide", aq3: "Jardin zen", aq4: "Grotte abyssale", aq5: "Grand récif", aq6: "Aquarium des étoiles", aqpo: "Aquarium polaire" },
+    cur = () => ($(".aqfs") || window.__aqin ? { b: "aq2", c: "aq3", d: "aq4", e: "aq5", f: "aq6", po: "aqpo" }[window.AQMD && AQMD()] || "aq" : "aq");
 
   /* ---------- Synchronisation des copies entre bassins ---------- */
   /* une seule fois : un même objet actif dans plusieurs bassins reste actif dans le premier seulement */
@@ -118,7 +118,7 @@
     };
     act.aqdt = function (id) {
       const was = aqRead().d[id];
-      if (!was && aqDecN(aqRead()) >= 30)
+      if (!was && aqDecN(aqRead()) >= aqMaxD())
         return msg("L’aquarium est plein (30 / 30 décors) : range d’abord un décor.");
       const r = _dt.apply(this, arguments),
         b = aqRead();
@@ -184,7 +184,7 @@
               x.pk && "here" !== s ? "❄ " + (aw ? NM[aw] : "Rangé") : "away" === s ? NM[aw] : BADGE[s],
               `<div class="ivp"><svg viewBox="${x.vb || "0 0 100 100"}" aria-hidden="true">${x.svg}</svg></div>`,
               x.n,
-              (x.pk ? "Pack Polaire" : "Décor") + (c ? " · ×" + (c + 1) : ""),
+              (x.pk ? "Pack Polaire" : "Décor") + (c ? " · ×" + (c + 1) : "") + (window.aqDecoIci && aqDecoIci(x.id) ? ' · <span class="aqth">✦ thème</span>' : ""),
               `<button class="sb" data-a="aqdt" data-v="${x.id}">${btnTxt[s]}</button>` +
                 (c
                   ? `<button class="sb ivrm" data-a="aqdrm" data-v="${x.id}">${arm === x.id ? "Confirmer ?" : "Retirer 1 copie"}</button>`
@@ -214,7 +214,7 @@
       ];
     hasPl && TABS.push(["pl", "🌱", "Plantes", AQPT.filter((p) => pl[p.id]).length]);
     TABS.some((x) => x[0] === tab) || (tab = "fish");
-    const sum = `<div class="ivs"><div><b>${aqOn(e).length} / ${MAXF}</b><small>poissons ici</small></div><div><b>${aqDecN(e)} / 30</b><small>décors ici</small></div><div><b>×${frN(aqM(e) / 1e3)}</b><small>bonus de bulles</small></div></div>`,
+    const sum = `<div class="ivs"><div><b>${aqOn(e).length} / ${aqMaxF()}</b><small>poissons ici</small></div><div><b>${aqDecN(e)} / ${aqMaxD()}</b><small>décors ici</small></div><div><b>×${frN(aqM(e) / 1e3)}</b><small>bonus de bulles</small></div>${window.aqHarm ? `<div class="ivh"><b>+${aqHarm(e)} %</b><small>harmonie</small></div>` : ""}</div>`,
       tabs = `<div class="ivt" role="tablist">${TABS.map(([k, ic, n, c]) => `<button role="tab" aria-selected="${k === tab}" data-a="ivt" data-v="${k}"><span>${ic}</span>${n}<em>${c}</em></button>`).join("")}</div>`;
     let body = "";
     if ("pl" === tab) body = aqPlInv(e);

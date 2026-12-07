@@ -76,17 +76,29 @@ const AQ3 = (() => {
   const dune = (x, z) => 0.18 * Math.sin(x * 0.7) * Math.cos(-(z + 4) * 1.1) + 0.08 * Math.sin(x * 1.9 + z);
 
   /* ---------- thèmes : couleurs de l'eau (WATER) et sable ---------- */
+  /* lum = lumières [ciel, soleil, contre-jour] (couleur c, intensité k × la valeur de base) ; mote = particules ;
+     caus = reflets au sol ; glow = halo des animaux ; scint = sable qui scintille ; banc = bancs de poissons au loin ;
+     arche = arche que les poissons traversent */
   const PAL = {
     noel: { c1: "#2c6d8c", c2: "#0c2742", s: "noel" },
-    polaire: { s: "neige" },
     spatial: { s: "etoile" },
     lagon: { s: "lagon", ray: 1.8 },
+    atlantide: { s: "atl", ray: 1.5, lum: { c: ["#cfeee6", "#eef6dc", "#8fd6cc"], k: [0.95, 0.95, 0.55] }, mote: "#d2f6e8", arche: 1 },
+    zen: { s: "zen", ray: 1.15, lum: { c: ["#e4f4e2", "#fff0d2", "#b4dcc2"], k: [0.95, 1, 0.45] }, mote: "#eef8dc" },
+    abysses: { s: "abys", ray: 0, caus: 0.2, lum: { c: ["#6f97d8", "#9ab8ff", "#56f0da"], k: [0.6, 0.5, 1.2] }, mote: "#7af6e2", moteK: 1.6, glow: "#62f2e2" },
+    recif: { s: "recif", ray: 1.6, lum: { c: ["#d6f6ff", "#fff2d8", "#94e2ff"], k: [1, 1.05, 0.5] }, mote: "#dafaff", banc: 1 },
+    etoiles: { s: "etoile", ray: 0.3, caus: 0.35, lum: { c: ["#bdb4ff", "#f4e4ff", "#93a4ff"], k: [0.85, 0.85, 0.9] }, mote: "#fff0c0", moteK: 1.4, scint: 1 },
+    polaire: { c1: "#68b4e2", c2: "#154c80", s: "neige", ray: 1.1, lum: { c: ["#e8f6ff", "#f4fbff", "#aee2ff"], k: [1, 0.95, 0.55] }, mote: "#ffffff" },
   };
   const SAND = {
     def: { b: "#c6a675", d: "rgba(190,155,100,.55)", l: "rgba(245,228,190,.8)", h: "rgba(240,215,165,.4)", m: [0.62, 0.6, 0.6], k: 1 },
-    neige: { b: "#dce9f2", d: "rgba(160,190,214,.5)", l: "rgba(255,255,255,.95)", h: "rgba(255,255,255,.45)", m: [0.74, 0.76, 0.8], k: 0.8 },
+    neige: { b: "#dce9f2", d: "rgba(160,190,214,.5)", l: "rgba(255,255,255,.95)", h: "rgba(255,255,255,.45)", m: [0.8, 0.87, 0.96], k: 0.9 },
     noel: { b: "#dce9f2", d: "rgba(160,190,214,.5)", l: "rgba(255,255,255,.95)", h: "rgba(255,255,255,.45)", m: [0.74, 0.76, 0.8], k: 0.8, dots: ["#d94a4a", "#3f9e5a", "#e8c25a"] },
     lagon: { b: "#f1e6cd", d: "rgba(214,190,150,.45)", l: "rgba(255,255,255,.95)", h: "rgba(255,250,230,.55)", m: [0.9, 0.89, 0.85], k: 1.2, dots: ["#f4a9a0", "#ffffff", "#f3cf8f"], shells: 1 },
+    atl: { b: "#e2dcc6", d: "rgba(170,160,130,.45)", l: "rgba(255,255,245,.9)", h: "rgba(245,240,220,.45)", m: [0.82, 0.84, 0.82], k: 1.1 },
+    zen: { b: "#cfc9b6", d: "rgba(130,125,110,.45)", l: "rgba(250,248,236,.8)", h: "rgba(235,230,210,.4)", m: [0.8, 0.83, 0.78], k: 0.9 },
+    abys: { b: "#2b3550", d: "rgba(10,16,34,.5)", l: "rgba(120,200,220,.5)", h: "rgba(80,140,180,.3)", m: [0.55, 0.6, 0.72], k: 0.4 },
+    recif: { b: "#f4e2c2", d: "rgba(220,180,130,.45)", l: "rgba(255,255,250,.9)", h: "rgba(255,240,210,.5)", m: [0.92, 0.9, 0.85], k: 1.25 },
     etoile: { b: "#3b2f70", d: "rgba(18,12,48,.6)", l: "rgba(190,180,255,.6)", h: "rgba(120,100,220,.35)", m: [0.95, 0.92, 1], k: 0.7, stars: 1 },
   };
   /* texture de sable raccordable : tout ce qui touche un bord est redessiné du côté opposé (±largeur, ±hauteur) */
@@ -338,9 +350,228 @@ const AQ3 = (() => {
     brouillard();
     sandM.color.setRGB(S.m[0], S.m[1], S.m[2]);
     sandM.needsUpdate = true;
-    causM.forEach((m, i) => (m.opacity = [0.12, 0.08][i] * S.k));
-    rayK = P.ray || 1;
+    causM.forEach((m, i) => (m.opacity = [0.12, 0.08][i] * S.k * (P.caus == null ? 1 : P.caus)));
+    rayK = P.ray == null ? 1 : P.ray;
+    lumTheme(P.lum);
+    moteM.color.set(P.mote || 0xc4f4ff);
+    moteK = P.moteK || 1;
+    glowC = P.glow || null;
+    halos();
+    scintTheme(!!P.scint);
+    bancTheme(!!P.banc);
+    archeTheme(!!P.arche);
     dirtyB = 1;
+  }
+  /* ---------- particularités des thèmes ---------- */
+  const LUM0 = ["#d6f2ff", "#fff4e2", "#9fdcff"];
+  let lightsB = [], lightsF0 = [], jour = -1, moteK = 1, glowC = null, haloT = null, haloL = [], scintP = [], bancs = [], arche = null, archeT = 0;
+  function lumTheme(L) {
+    const c = (k) => (L && L.c ? L.c[k] : LUM0[k]), q = (k) => (L && L.k ? L.k[k] : 1);
+    lightsB.forEach(([l, i], k) => (l.color.set(c(k)), (l.intensity = i * q(k))));
+    lightsF = lightsF0.map(([l, i], k) => (l.color.set(c(k)), [l, i * q(k)]));
+    jour = -1;
+  }
+  /* grotte abyssale : chaque animal brille doucement (halo qui le suit) */
+  function halos(garder) {
+    haloL = haloL.filter((h) => {
+      if (garder && garder(h)) return !0;
+      SF.remove(h.sp);
+      h.sp.material.dispose();
+      h.f.halo = null;
+      return !1;
+    });
+  }
+  function haloUpd() {
+    if (haloL.length) halos((h) => glowC && crs.includes(h.f));
+    if (!glowC) return;
+    haloT =
+      haloT ||
+      tex(64, 64, (g) => {
+        const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        r.addColorStop(0, "rgba(255,255,255,.75)");
+        r.addColorStop(0.35, "rgba(255,255,255,.28)");
+        r.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = r;
+        g.fillRect(0, 0, 64, 64);
+      });
+    const g = Gt.value;
+    crs.forEach((f, i) => {
+      if (!f.halo) {
+        f.halo = new T.Sprite(new T.SpriteMaterial({ map: haloT, color: new T.Color(glowC), transparent: !0, depthWrite: !1, blending: T.AdditiveBlending, opacity: 0.5 }));
+        f.halo.renderOrder = -2;
+        SF.add(f.halo);
+        haloL.push({ f, sp: f.halo });
+      }
+      f.halo.position.copy(f.pos);
+      f.halo.scale.setScalar(1.25 * (f.sz || 1));
+      f.halo.material.opacity = calme() ? 0.42 : 0.36 + 0.12 * Math.sin(g * 1.3 + i * 1.7);
+    });
+  }
+  /* aquarium des étoiles : poussière d'étoile qui scintille sur le sable */
+  function scintTheme(on) {
+    scintP.forEach((p) => (BG.remove(p), p.geometry.dispose(), p.material.dispose()));
+    scintP = [];
+    if (!on) return;
+    const st = tex(32, 32, (g) => {
+      const r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      r.addColorStop(0, "rgba(255,255,255,1)");
+      r.addColorStop(0.25, "rgba(255,246,214,.7)");
+      r.addColorStop(1, "rgba(255,240,200,0)");
+      g.fillStyle = r;
+      g.fillRect(0, 0, 32, 32);
+      g.fillStyle = "rgba(255,255,255,.9)";
+      g.fillRect(15, 3, 2, 26);
+      g.fillRect(3, 15, 26, 2);
+    });
+    for (let k = 0; k < 2; k++) {
+      const n = 160, p = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const x = rnd(-15, 15), z = rnd(-15, 3);
+        p.set([x, -2.43 + dune(x, z) + 0.03, z], i * 3);
+      }
+      const ge = new T.BufferGeometry();
+      ge.setAttribute("position", new T.BufferAttribute(p, 3));
+      const me = new T.Points(ge, new T.PointsMaterial({ size: 0.11, map: st, transparent: !0, depthWrite: !1, blending: T.AdditiveBlending, opacity: 0.6, color: k ? 0xfff0c8 : 0xd8d0ff }));
+      me.userData.ph = k * Math.PI;
+      BG.add(me);
+      scintP.push(me);
+    }
+  }
+  /* grand récif : bancs de petits poissons au loin (silhouettes douces) */
+  function bancTheme(on) {
+    bancs.forEach((b) => (SB.remove(b.g), b.g.children.forEach((m) => m.material.dispose())));
+    bancs = [];
+    if (!on) return;
+    const pt = tex(64, 32, (g) => {
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.moveTo(58, 16);
+      g.quadraticCurveTo(44, 3, 20, 10);
+      g.lineTo(6, 3);
+      g.lineTo(11, 16);
+      g.lineTo(6, 29);
+      g.lineTo(20, 22);
+      g.quadraticCurveTo(44, 29, 58, 16);
+      g.fill();
+    });
+    const geo = new T.PlaneGeometry(0.46, 0.23);
+    [["#ffe08a", -10.5, 0.9, 22, 0.05], ["#a9e9ff", -12.5, 2.3, 26, 0.04], ["#ffb3a8", -9, 3.4, 16, 0.065]].forEach(([c, z, y, n, w], j) => {
+      const g = new T.Group(), col = new T.Color(c).lerp(new T.Color("#7fcfe6"), 0.35), L = [];
+      for (let i = 0; i < n; i++) {
+        const m = new T.Mesh(geo, new T.MeshBasicMaterial({ map: pt, color: col, transparent: !0, depthWrite: !1, opacity: 0.92, fog: !1 }));
+        const o = [rnd(-1.1, 1.1), rnd(-0.45, 0.45), rnd(-0.5, 0.5)];
+        m.position.set(...o);
+        m.scale.setScalar(rnd(0.75, 1.15));
+        g.add(m);
+        L.push({ m, o, ph: rnd(0, TAU) });
+      }
+      SB.add(g);
+      bancs.push({ g, L, z, y, w, ph: j * 2.1, d: 1 });
+    });
+  }
+  function bancUpd(g) {
+    bancs.forEach((b) => {
+      const A = B.x * 0.85 + 1, t = g * b.w + b.ph, x = A * Math.sin(t), vx = Math.cos(t), y = B.sy + b.y + 0.5 * Math.sin(t * 2.3), d = vx >= 0 ? 1 : -1;
+      b.g.position.set(x, y, b.z);
+      b.L.forEach((f) => {
+        f.m.position.set(f.o[0] + 0.12 * Math.sin(g * 1.1 + f.ph), f.o[1] + 0.08 * Math.sin(g * 1.7 + f.ph), f.o[2]);
+        f.m.scale.x = Math.abs(f.m.scale.y) * d * (1 + 0.06 * Math.sin(g * 9 + f.ph));
+      });
+    });
+  }
+  /* Atlantide : grande arche de pierre ; les poissons passent dessous (dessinée derrière et devant les animaux) */
+  function archeTex() {
+    return tex(512, 512, (g, w, h) => {
+      const P0 = ["#b8c7c0", "#8ea19c", "#647a78"], u = w / 100;
+      g.scale(u, u);
+      const pierre = (x, y, ww, hh) => {
+        const q = g.createLinearGradient(x, 0, x + ww, 0);
+        q.addColorStop(0, P0[0]);
+        q.addColorStop(0.55, P0[1]);
+        q.addColorStop(1, P0[2]);
+        g.fillStyle = q;
+        g.fillRect(x, y, ww, hh);
+      };
+      /* piliers en tambours, chapiteaux, linteau cintré */
+      [12, 70].forEach((x) => {
+        for (let k = 0; k < 6; k++) pierre(x + (k % 2 ? 0.6 : 0), 30 + k * 11.5, 18 - (k % 2 ? 1.2 : 0), 11);
+        pierre(x - 3, 25, 24, 6);
+        pierre(x - 4, 92, 26, 8);
+      });
+      g.fillStyle = P0[1];
+      g.beginPath();
+      g.moveTo(6, 25);
+      g.lineTo(6, 14);
+      g.quadraticCurveTo(50, -6, 94, 14);
+      g.lineTo(94, 25);
+      g.lineTo(76, 25);
+      g.quadraticCurveTo(50, 12, 24, 25);
+      g.closePath();
+      g.fill();
+      g.fillStyle = P0[0];
+      g.beginPath();
+      g.moveTo(6, 14);
+      g.quadraticCurveTo(50, -6, 94, 14);
+      g.quadraticCurveTo(50, -1, 6, 17);
+      g.fill();
+      g.strokeStyle = "rgba(60,80,80,.35)";
+      g.lineWidth = 0.8;
+      [22, 38, 50, 62, 78].forEach((x) => {
+        g.beginPath();
+        g.moveTo(x, x < 50 ? 25 - (50 - x) * 0.05 : 25 - (x - 50) * 0.05);
+        g.lineTo(x + (x - 50) * 0.08, 9 + Math.abs(x - 50) * 0.08);
+        g.stroke();
+      });
+      /* fissures, algues et mousse */
+      g.fillStyle = "rgba(255,255,255,.18)";
+      [14, 72].forEach((x) => g.fillRect(x + 1.5, 32, 3, 58));
+      g.fillStyle = "#5f9e74";
+      [[18, 26], [74, 26], [44, 9], [60, 11]].forEach(([x, y]) => {
+        g.beginPath();
+        g.ellipse(x, y, 5, 1.6, 0, 0, TAU);
+        g.fill();
+      });
+      g.strokeStyle = "#4f9a6c";
+      g.lineWidth = 1.4;
+      [[30, 18, 16], [66, 18, 20], [88, 16, 12], [9, 16, 18]].forEach(([x, y, l]) => {
+        g.beginPath();
+        g.moveTo(x, y);
+        g.bezierCurveTo(x - 3, y + l * 0.4, x + 3, y + l * 0.7, x - 1, y + l);
+        g.stroke();
+      });
+      g.fillStyle = "#e7dcc0";
+      g.beginPath();
+      g.ellipse(21, 100, 17, 4, 0, 0, TAU);
+      g.ellipse(79, 100, 17, 4, 0, 0, TAU);
+      g.fill();
+    });
+  }
+  function archeTheme(on) {
+    if (arche) [arche.b, arche.f].forEach((m) => (m.parent && m.parent.remove(m), m.material.dispose()));
+    arche = null;
+    if (!on) return;
+    const t = archeTex(), geo = new T.PlaneGeometry(3.5, 3.5).translate(0, 1.75, 0),
+      mk = (dw) => new T.Mesh(geo, new T.MeshBasicMaterial({ map: t, transparent: !0, alphaTest: 0.5, depthWrite: dw, color: new T.Color("#d6e6e2") }));
+    arche = { b: mk(!1), f: mk(!0), z: -1.7 };
+    SB.add(arche.b);
+    SF.add(arche.f);
+    placeArche();
+  }
+  function placeArche() {
+    if (!arche) return;
+    const x = Math.min(B.x - 1.6, 1.1);
+    [arche.b, arche.f].forEach((m) => m.position.set(x, B.sy - 0.12, arche.z));
+    arche.x = x;
+  }
+  /* de temps en temps, un poisson libre passe sous l'arche */
+  function archeUpd(dt) {
+    if (!arche || (archeT -= dt) > 0) return;
+    archeT = rnd(7, 12);
+    const L = crs.filter((f) => !f.vis && !f.mange && !(f.pause > 0) && !(f.busy > 0) && !f.mode && f.tgt && Math.abs(f.pos.x - arche.x) < 3.2);
+    if (!L.length) return;
+    const f = L[Math.floor(Math.random() * L.length)], av = f.pos.z > arche.z;
+    f.tgt.set(arche.x + rnd(-0.35, 0.35), B.sy + rnd(0.9, 1.9), av ? arche.z - rnd(1, 1.6) : arche.z + rnd(1, 1.6));
+    f.bt = rnd(7, 10);
   }
 
   /* ---------- scène ---------- */
@@ -383,8 +614,8 @@ const AQ3 = (() => {
       S.add(a, s, r);
       return [a, s, r];
     };
-    lights(SB);
-    lightsF = lights(SF).map((l) => [l, l.intensity]);
+    lightsB = lights(SB).map((l) => [l, l.intensity]);
+    lightsF0 = lightsF = lights(SF).map((l) => [l, l.intensity]);
     const GM = (() => {
       const t = new T.DataTexture(new Uint8Array([110, 110, 110, 160, 160, 160, 205, 205, 205, 230, 230, 230]), 4, 1, T.RGBFormat);
       t.minFilter = t.magFilter = T.LinearFilter;
@@ -1241,6 +1472,7 @@ const AQ3 = (() => {
     B.x = Math.max(0.5, at(1, 0, 0).x + ((tl[0] - 1) / 2) * U.w - 0.6);
     B.y0 = sy + 0.55;
     placeCotes();
+    placeArche();
     B.y1 = Math.max(B.y0 + 1, at(0, 1 - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35) + (tl[1] - 1) * U.h;
     surf.position.y = Math.max(sy + 6, at(0, 1, -6).y + 0.4) + (tl[1] - 1) * U.h;
     if (!A.bq) {
@@ -1257,7 +1489,6 @@ const AQ3 = (() => {
   A.vue = () => C && tank && camVue();
   A.refit = () => C && tank && fit();
   A.lacher = () => drag && up();
-  let jour = -1;
   function lumiere() {
     const g = typeof GS === "number" ? GS : 1;
     if (Math.abs(g - jour) < 0.01) return;
@@ -1542,7 +1773,9 @@ const AQ3 = (() => {
       rays.forEach((r) => ((r.m.material.opacity = (0.07 + 0.05 * Math.sin(g * 0.4 + r.ph)) * rayK), (r.m.rotation.z = -0.22 + 0.04 * Math.sin(g * 0.15 + r.ph))));
       for (let i = 0; i < NM; i++) (mp[i * 3] += Math.sin(g * 0.3 + mph[i]) * 0.0025), (mp[i * 3 + 1] += Math.sin(g * 0.22 + mph[i] * 1.3) * 0.002);
       mG.attributes.position.needsUpdate = !0;
-      moteM.opacity = 0.55 + 0.25 * Math.sin(g * 0.7);
+      moteM.opacity = Math.min(1, (0.55 + 0.25 * Math.sin(g * 0.7)) * moteK);
+      scintP.forEach((p) => (p.material.opacity = 0.25 + 0.55 * Math.max(0, Math.sin(g * 0.9 + p.userData.ph))));
+      bancs.length && bancUpd(g);
       for (let i = 0; i < NB; i++) {
         const b = bv[i];
         bp[i * 3 + 1] += b.s * dt;
@@ -1560,8 +1793,10 @@ const AQ3 = (() => {
       if (f.tapQ > 0 && (f.tapQ -= dt) > 0 && !(f.pause > 0 || f.busy > 0) && !f.vis && !f.mange) (f.tapQ = 0), f.tap();
     });
     emoUpd(dt);
+    haloUpd();
+    anim && archeUpd(dt);
     const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);
-    if (crs.length || emos.length || busy) {
+    if (crs.length || emos.length || busy || arche) {
       crs.forEach((f) => coller(f, 1));
       RF.render(SF, C);
       crs.forEach((f) => coller(f, 0));

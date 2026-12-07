@@ -660,7 +660,7 @@ function pePlay() {
         if (!(a && t[e] > 0)) return;
         const s = aqRead();
         if (s.f[e]) return msg("Ce poisson nage déjà dans ton aquarium.");
-        const n = "function" != typeof aqOn || void 0 === MAXF || aqOn(s).length < MAXF;
+        const n = "function" != typeof aqOn || typeof aqMaxF !== "function" || aqOn(s).length < aqMaxF();
         ((s.f[e] = { t: Date.now(), on: n ? 1 : 0, n: a.n }),
           aqSave(s),
           t[e]--,
