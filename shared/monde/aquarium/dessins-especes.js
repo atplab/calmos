@@ -852,4 +852,6 @@
   }
 
   Object.assign(FSH, Object.fromEntries(Object.entries(D).map(([k, s]) => [k, () => s])));
+  /* outils partagés avec dessins-origine.js (espèces d'origine redessinées) */
+  window.ZDES = { f1, deg, ecl, iris, oeil, rayons, bouche, reflet, queue, ondule, pec, points, semis };
 })();
