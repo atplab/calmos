@@ -156,32 +156,114 @@
       D = DECO.find((d) => d.id === DN[L - 1]);
     return [F && F.n, D && D.n].filter(Boolean);
   };
-  const OUV = { 10: "Atlantide", 20: "Jardin zen", 30: "Grotte abyssale", 40: "Grand récif", 50: "Aquarium des étoiles" };
-  /* montée de niveau (la carte « Niveau N » viendra avec l'interface de l'étape 6) */
+  const OUV = { 10: "Atlantide", 20: "Jardin zen", 30: "Grotte abyssale", 40: "Grand récif", 50: "Aquarium des étoiles" },
+    OUVM = { 10: "b", 20: "c", 30: "d", 40: "e", 50: "f" };
+  const calme = () => document.body.classList.contains("calm");
+  /* coquillage du niveau (badge et carte) */
+  const COQ = (n) =>
+    `<span class="aqxc"><svg viewBox="0 0 40 38" aria-hidden="true"><path class="c0" d="M15 31.5h10l-1.6 4.6h-6.8z"/><path class="c1" d="M20 33.5C11 30.5 2.5 23 3.6 14.2 4.8 6.4 12 2 20 2s15.2 4.4 16.4 12.2C37.5 23 29 30.5 20 33.5z"/><path class="c4" d="M20 33.5C11 30.5 2.5 23 3.6 14.2 9 22 31 22 36.4 14.2 37.5 23 29 30.5 20 33.5z"/><path class="c2" d="M20 32 7.5 9.5M20 32 13.5 4.6M20 32V3.2M20 32 26.5 4.6M20 32 32.5 9.5M20 32 4.4 17M20 32 35.6 17"/><ellipse class="c3" cx="12.5" cy="8.6" rx="5" ry="2.4" transform="rotate(-28 12.5 8.6)"/></svg><b>${n}</b></span>`;
+  const dsvg = (d) => `<svg viewBox="${d.vb || "0 0 100 100"}" aria-hidden="true">${d.svg}</svg>`;
+  /* carte « Niveau N » (remplace l'ancien message) */
+  const fermerCarte = () => {
+    const o = document.querySelector(".aqnv");
+    if (!o) return;
+    o.classList.remove("on");
+    setTimeout(() => o.remove(), 420);
+    window.__calmosBack === o.__bk2 && (window.__calmosBack = o.__bk);
+  };
+  const carte = (L, v, cad) => {
+    try {
+      aqShut();
+    } catch (x) {}
+    document.querySelectorAll(".aqnv").forEach((e) => e.remove());
+    const F = FISH.find((f) => f.id === AQPAL[L - 1]),
+      D = DECO.find((d) => d.id === DN[L - 1]),
+      tuile = (svg, n, k) => `<div class="aqnt"><div class="aqni">${svg}</div><b>${n}</b><small>${k}</small></div>`;
+    let h = `<div class="aqnc" role="dialog" aria-modal="true" aria-labelledby="aqnh"><div class="aqnb">${COQ(L)}</div><h2 id="aqnh">Niveau ${L}</h2><p class="aqns">Nouveau dans la boutique</p><div class="aqng">`;
+    F && (h += tuile(fishSVG(F), F.n, L % 5 ? "Poisson" : "Animal marin"));
+    D && (h += tuile(dsvg(D), D.n, "Décor"));
+    h += "</div>";
+    cad.forEach((d) => (h += `<div class="aqnx"><div class="aqni">${dsvg(d)}</div><span><small>Cadeau</small><b>${d.n}</b></span></div>`));
+    const aq = [];
+    for (let l = v + 1; l <= L; l++) OUV[l] && aq.push(l);
+    aq.forEach((l) => (h += `<div class="aqna"><canvas width="168" height="112" data-m="${OUVM[l]}"></canvas><span><small>Nouvel aquarium</small><b>${OUV[l]}</b></span></div>`));
+    h += `<button class="btn aqnv-b">Voir dans la boutique</button><button class="lnk aqnv-c">Continuer</button></div>`;
+    const o = document.createElement("div");
+    o.className = "aqnv" + (calme() ? " clm" : "");
+    o.innerHTML = h;
+    document.body.appendChild(o);
+    o.addEventListener("click", (e) => {
+      if (e.target === o || e.target.closest(".aqnv-c")) return fermerCarte();
+      if (!e.target.closest(".aqnv-b")) return;
+      fermerCarte();
+      try {
+        $(".aqfs") || aquaScreen();
+        aqTabTo("fish");
+        setTimeout(() => {
+          const b = F && document.querySelector(`#aql [data-v="f:${F.id}"]`),
+            i = b && b.closest(".ai");
+          i && (i.scrollIntoView({ block: "center", behavior: calme() ? "auto" : "smooth" }), i.classList.add("aqhl"));
+        }, 380);
+      } catch (x) {}
+    });
+    o.__bk = window.__calmosBack;
+    o.__bk2 = window.__calmosBack = () => (fermerCarte(), !0);
+    /* vignettes des aquariums qui s'ouvrent */
+    o.querySelectorAll("canvas[data-m]").forEach((c) => {
+      try {
+        const s = AQMES.vignette(c.dataset.m),
+          k = Math.max(c.width / s.width, c.height / s.height),
+          w = s.width * k,
+          hh = s.height * k;
+        c.getContext("2d").drawImage(s, (c.width - w) / 2, (c.height - hh) / 2, w, hh);
+      } catch (x) {}
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
+    try {
+      (sfx(880, 0.3), setTimeout(() => sfx(1175, 0.4), 140), vib([15, 30, 15]));
+    } catch (x) {}
+  };
   const monter = () => {
     const n = niveau(),
       v = +st.get("aq:nv", 1) || 1;
     if (n.L <= v) return;
     st.set("aq:nv", n.L);
-    const cad = offrir(n.L).map((id) => DECO.find((d) => d.id === id).n);
-    let t = "✦ Niveau " + n.L + " ! Nouveau : " + nom(n.L).join(" et ");
-    for (let l = v + 1; l <= n.L; l++) OUV[l] && (t += " · Aquarium " + OUV[l] + " ouvert");
-    cad.length && (t += " · Cadeau : " + cad.join(", "));
-    mt = "m-aq";
-    msg(t + ".");
-    try {
-      (sfx(880, 0.3), setTimeout(() => sfx(1175, 0.4), 140), vib([15, 30, 15]));
-    } catch (x) {}
+    const cad = offrir(n.L)
+      .map((id) => DECO.find((d) => d.id === id))
+      .filter(Boolean);
     try {
       $(".aqfs") && aquaRefresh();
     } catch (x) {}
+    badge();
+    setTimeout(() => carte(n.L, v, cad), 120);
+  };
+  /* « +120 XP » qui monte doucement vers le badge */
+  const flotter = (x) => {
+    const b = document.querySelector(".aqfs .aqhd .aqxp");
+    if (!b) return;
+    const r = b.getBoundingClientRect(),
+      f = document.createElement("span");
+    f.className = "aqxf" + (calme() ? " clm" : "");
+    f.textContent = "+" + x + " XP";
+    f.style.left = r.left + r.width / 2 + "px";
+    f.style.top = r.bottom + 6 + "px";
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 2e3);
+  };
+  const remplir = (p) => {
+    const i = document.querySelector(".aqfs .aqhd .aqxt i");
+    i && i.style.setProperty("--p", p);
   };
   const gagner = (x) => {
     if (!(x > 0) || UNL()) return 0;
     x = Math.round(x);
     ecrire(lire() + x);
-    monter();
-    badge();
+    flotter(x);
+    if (niveau().L > (+st.get("aq:nv", 1) || 1)) {
+      remplir(1);
+      clearTimeout(gagner.t);
+      gagner.t = setTimeout(monter, calme() ? 200 : 850);
+    } else badge();
     return x;
   };
   /* XP des soins : pourcentage du niveau en cours */
@@ -236,10 +318,9 @@
   aqRewards = function () {
     monter();
   };
+  /* l'ancien panneau du niveau est remplacé par le badge et la barre de l'en-tête */
   aqLvHTML = function () {
-    const n = niveau(),
-      p = Math.max(0, Math.min(1, n.dans / n.besoin));
-    return `<div class="aqxpl"><b>Niveau ${n.L}</b><div class="aqlt"><span style="width:${(100 * p).toFixed(1)}%"></span></div><small>${n.dans} / ${n.besoin} XP</small></div>`;
+    return "";
   };
   /* bulles dépensées dans l'aquarium = XP */
   const compte = (f) =>
@@ -319,21 +400,47 @@
       return _set.call(this, k, v);
     };
   }
-  /* badge provisoire du niveau dans l'en-tête de l'aquarium (refait à l'étape 6) */
-  const badge = () => {
+  /* badge du niveau (coquillage) et barre d'XP fine, près du solde de bulles */
+  function badge() {
     const h = document.querySelector(".aqfs .aqhd");
-    if (!h || UNL()) return;
-    let b = h.querySelector(".aqxb");
-    if (!b) {
-      b = document.createElement("span");
-      b.className = "aqxb";
+    if (!h) return;
+    /* titres courts dans l'en-tête (les noms complets restent dans « Mes aquariums » et les cartes) */
+    const t1 = h.querySelector(".aqh1"),
+      CT = { "Grotte abyssale": "Abysses", "Grand récif": "Récif", "Aquarium des étoiles": "Étoiles", "Aquarium polaire": "Polaire" };
+    t1 && t1.childNodes.forEach((c) => 3 === c.nodeType && CT[c.textContent.trim()] && (c.textContent = CT[c.textContent.trim()]));
+    t1 && t1.classList.toggle("lg", t1.textContent.trim().length > 13);
+    let b = h.querySelector(".aqxp");
+    if (UNL()) return void (b && b.remove());
+    const n = niveau(),
+      p = Math.max(0, Math.min(1, n.dans / n.besoin)).toFixed(3);
+    if (!b || b.dataset.l != n.L) {
+      b && b.remove();
+      b = document.createElement("button");
+      b.className = "aqxp";
+      b.dataset.a = "aqxpt";
+      b.dataset.l = n.L;
+      b.innerHTML = COQ(n.L) + `<span class="aqxt"><i style="--p:${p}"></i></span>`;
       const c = h.querySelector(".chip");
       c ? c.before(b) : h.appendChild(b);
     }
-    const n = niveau();
-    b.textContent = "Niv. " + n.L;
-    b.title = n.dans + " / " + n.besoin + " XP";
-    b.style.setProperty("--p", Math.max(0, Math.min(1, n.dans / n.besoin)).toFixed(3));
+    b.setAttribute("aria-label", "Niveau " + n.L + " · " + n.dans + " sur " + n.besoin + " XP");
+    b.querySelector(".aqxt i").style.setProperty("--p", p);
+  }
+  /* un toucher : « 120 / 230 XP » pendant 2 s */
+  act.aqxpt = () => {
+    const b = document.querySelector(".aqfs .aqhd .aqxp");
+    if (!b) return;
+    badge();
+    const n = niveau(),
+      r = b.getBoundingClientRect();
+    let t = document.querySelector(".aqxtip");
+    t || ((t = document.createElement("span")), (t.className = "aqxtip"), document.body.appendChild(t));
+    t.textContent = n.dans + " / " + n.besoin + " XP";
+    t.style.right = innerWidth - r.right + "px";
+    t.style.top = r.bottom + 8 + "px";
+    requestAnimationFrame(() => t.classList.add("on"));
+    clearTimeout(act.aqxpt.t);
+    act.aqxpt.t = setTimeout(() => (t.classList.remove("on"), setTimeout(() => t.classList.contains("on") || t.remove(), 350)), 2e3);
   };
   if (typeof aqStatus === "function") {
     const _st = aqStatus;

@@ -1,21 +1,344 @@
-/* niveau d'aquarium (étape 5, provisoire : badge et barre refaits à l'étape 6) */
-.aqhd .aqxb {
+/* niveau d'aquarium (étape 5) : badge coquillage, barre d'XP, « +N XP », carte « Niveau N » */
+.aqfs:not(.gdn) .aqst,
+.aqfs:not(.gdn) .aqst:not(.open) {
+  display: none !important;
+}
+.aqhd .aqxp {
+  position: relative;
+  z-index: 6;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin-left: auto;
-  margin-right: 6px;
-  padding: 4px 10px;
+  margin-right: 8px;
+  padding: 2px 12px 2px 3px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
-  font: 700 13px system-ui, sans-serif;
+  background: rgba(10, 40, 70, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: #fff;
-  background:
-    linear-gradient(90deg, rgba(120, 230, 220, 0.55) calc(var(--p, 0) * 100%), transparent 0),
-    rgba(10, 40, 70, 0.55);
+  cursor: pointer;
+}
+.aqhd .aqgn ~ .aqxp {
+  margin-left: 0;
+}
+.aqxc {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 34px;
+  height: 32px;
+}
+.aqxc svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(0, 20, 60, 0.35));
+}
+.aqxc .c0 {
+  fill: #e3a08f;
+}
+.aqxc .c1 {
+  fill: #ffe0d0;
+}
+.aqxc .c4 {
+  fill: #f8c4b2;
+}
+.aqxc .c2 {
+  fill: none;
+  stroke: #ebac9b;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.aqxc .c3 {
+  fill: #fff;
+  opacity: 0.6;
+}
+.aqxc b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 33%;
+  text-align: center;
+  font: 800 13px/1 system-ui, sans-serif;
+  color: #6a3347;
+}
+.aqxt {
+  display: block;
+  width: 68px;
+  height: 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+.aqxt i {
+  display: block;
+  width: calc(var(--p, 0) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8fe9df, #ffe39a);
+  transition: width 0.75s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.aqxtip {
+  position: fixed;
+  z-index: 80;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: rgba(10, 40, 70, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font: 700 13px/1 system-ui, sans-serif;
   white-space: nowrap;
+  opacity: 0;
+  translate: 0 -4px;
+  transition:
+    opacity 0.3s,
+    translate 0.3s;
+  pointer-events: none;
 }
-.aqxpl {
+.aqxtip.on {
+  opacity: 1;
+  translate: 0 0;
+}
+.aqfs .aqhd .aqh1 {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 8px;
+}
+.aqfs .aqhd .aqh1.lg {
+  font-size: 20px;
+}
+@media (max-width: 400px) {
+  .aqxt {
+    width: 56px;
+  }
+}
+/* « +120 XP » */
+.aqxf {
+  position: fixed;
+  z-index: 80;
+  translate: -50% 0;
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+  font: 700 14px/1 system-ui, sans-serif;
+  text-shadow: 0 1px 3px rgba(0, 20, 60, 0.5);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: aqxf 1.9s ease-out forwards;
+}
+.aqxf.clm {
+  animation-name: aqxff;
+}
+@keyframes aqxf {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  22% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes aqxff {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  70% {
+    opacity: 1;
+  }
+}
+/* carte « Niveau N » */
+.aqnv {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
   display: grid;
-  gap: 4px;
-  padding: 4px 2px;
+  place-items: center;
+  padding: 20px;
+  background: rgba(4, 18, 44, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
-.aqxpl small {
+.aqnv.on {
+  opacity: 1;
+}
+.aqnc {
+  width: min(340px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 26px 20px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 30px;
+  background: radial-gradient(130% 90% at 50% 0%, rgba(74, 152, 192, 0.95), rgba(14, 44, 86, 0.97));
+  box-shadow: 0 20px 50px rgba(0, 10, 40, 0.45);
+  color: #fff;
+  text-align: center;
+  transform: translateY(16px) scale(0.94);
+  transition: transform 0.6s cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+.aqnv.on .aqnc,
+.aqnv.clm .aqnc {
+  transform: none;
+}
+.aqnb {
+  position: relative;
+}
+.aqnb::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140px;
+  height: 140px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(rgba(255, 228, 200, 0.42), transparent 65%);
+  animation: aqnglow 3.4s ease-in-out infinite;
+}
+.aqnv.clm .aqnb::before {
+  animation: none;
+}
+.aqnb .aqxc {
+  width: 80px;
+  height: 76px;
+  margin: 0 auto 2px;
+}
+.aqnb .aqxc b {
+  font-size: 28px;
+}
+.aqnv.on:not(.clm) .aqnb .aqxc {
+  animation: aqnin 0.8s cubic-bezier(0.3, 1.35, 0.5, 1) both;
+}
+@keyframes aqnin {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-8deg);
+  }
+}
+@keyframes aqnglow {
+  50% {
+    opacity: 0.55;
+    scale: 1.08;
+  }
+}
+.aqnc h2 {
+  margin: 0;
+  font-size: 27px;
+}
+.aqns {
+  margin: 3px 0 14px;
+  font-size: 14px;
+  opacity: 0.8;
+}
+.aqng {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.aqng .aqnt:only-child {
+  grid-column: 1 / -1;
+}
+.aqnt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 12px 8px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.aqni {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 66px;
+  margin-bottom: 4px;
+}
+.aqni svg {
+  max-width: 100%;
+  max-height: 100%;
+}
+.aqnt b {
+  font-size: 14px;
+  line-height: 1.2;
+}
+.aqnt small {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.aqnx,
+.aqna {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid rgba(255, 226, 160, 0.32);
+  border-radius: 22px;
+  background: rgba(255, 226, 160, 0.13);
+  text-align: left;
+}
+.aqna {
+  border-color: rgba(150, 220, 255, 0.32);
+  background: rgba(150, 220, 255, 0.12);
+}
+.aqnx .aqni {
+  width: 56px;
+  height: 46px;
+  margin: 0;
+}
+.aqna canvas {
+  flex: none;
+  width: 84px;
+  height: 56px;
+  border-radius: 15px;
+}
+.aqnx span,
+.aqna span {
+  display: grid;
+  gap: 1px;
+}
+.aqnx small,
+.aqna small {
+  font-size: 12px;
   opacity: 0.75;
+}
+.aqnc .btn {
+  width: 100%;
+  margin-top: 16px;
+}
+.aqnc .lnk {
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.8);
+}
+/* objet mis en avant dans la boutique après « Voir dans la boutique » */
+#aql .ai.aqhl {
+  animation: aqhl 1.5s ease-in-out 2;
+}
+@keyframes aqhl {
+  50% {
+    box-shadow: 0 0 0 3px rgba(255, 228, 160, 0.7), 0 0 22px rgba(255, 228, 160, 0.5);
+  }
 }
