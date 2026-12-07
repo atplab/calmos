@@ -1673,6 +1673,554 @@
     );
   };
 
+  /* ==================== Lot 4 : Grand récif et Étoiles ==================== */
+  const { dans } = AQPEINT.O;
+  /* petit poisson de récif (corps en goutte, queue en V), tourné vers la droite si d = 1 */
+  const poissonP = (x, y, s, c, d = 1) => {
+    const t = ton(c, -0.1),
+      P = [];
+    for (let i = 0; i <= 14; i++) {
+      const a = (i / 14) * TAU;
+      P.push([x + d * Math.cos(a) * 2.6 * s * (Math.cos(a) > 0 ? 1 : 0.85), y + Math.sin(a) * 1.15 * s]);
+    }
+    return (
+      path([[x - d * 2 * s, y], [x - d * 3.5 * s, y - 1.3 * s], [x - d * 3.2 * s, y], [x - d * 3.5 * s, y + 1.3 * s]], t.m) +
+      path(P, t.b) +
+      path(P.slice(8, 15).concat([[x, y]]), t.h, 0.5) +
+      `<circle cx="${f1(x + d * 1.6 * s)}" cy="${f1(y - 0.25 * s)}" r="${f1(0.38 * s)}" fill="#14202c"/>`
+    );
+  };
+  /* banc : poissons qui vont et viennent au repos (dpr-xban) et se dispersent au toucher (dpt-xsca) */
+  const banc = (L, c) =>
+    L.map(([x, y, s, d, dx, dy, i]) => G("dpt-xsca", x, y, G("dpr-xban", x, y, poissonP(x, y, s, c, d), `animation-duration:${f1(3.2 + (i % 3) * 0.7)}s;animation-delay:-${f1(i * 0.9)}s`), `--dx:${dx}px;--dy:${dy}px;animation-delay:${f1(i * 0.05)}s`)).join("");
+
+  /* Grotte de récif : bloc de récif percé d'une grotte sombre, coraux sur le dessus, petits poissons devant ;
+     repos = le banc va et vient devant l'entrée ; toucher = une murène sort la tête puis rentre */
+  FORME.grotterec = { w: 28, ar: 1.33, vb: "0 0 120 90" };
+  P2.grotterec = () => {
+    const tr = ton("#9a8a78", 0.02),
+      tr2 = ton("#8c7f74", 0.05);
+    const roc = blob(60, 60, 50, 30, 1.2, 0.95, 56),
+      roc2 = blob(96, 70, 18, 16, 2.4, 0.95, 30);
+    const ouv = [];
+    for (let i = 0; i <= 24; i++) {
+      const a = Math.PI + (i / 24) * Math.PI;
+      ouv.push([56 + Math.cos(a) * 17 * (1 + 0.06 * Math.sin(a * 5)), 87 + Math.sin(a) * 26]);
+    }
+    const ouvF = ouv.map(([x, y]) => [x + (x - 56) * -0.15, y + (87 - y) * 0.12]);
+    /* murène : tête jaune-vert tachetée, bouche entrouverte */
+    const tm = ton("#a8a24a", -0.06),
+      tete = blob(56, 72, 7, 5, 1, 1, 22);
+    const murene = G(
+      "dpt-xmur",
+      56,
+      84,
+      path([[51, 86.5], [51, 74], [61, 74], [61, 86.5]], tm.m) +
+        ombre(tete, tm, { hk: 0.5, ho: 0.5 }) +
+        `<circle cx="58.6" cy="69.6" r="1.1" fill="#f3f0d8"/><circle cx="58.9" cy="69.6" r=".6" fill="#14202c"/><path d="M57 74.6Q60 75.6 63 73.8" stroke="${tm.d}" stroke-width=".8" fill="none"/>` +
+        [[52, 76], [55, 79], [59, 77], [53, 82], [60, 83]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".8" fill="${tm.d}" fill-opacity=".6"/>`).join(""),
+    );
+    /* coraux sur le dessus */
+    const tc = [ton("#d98a8a", -0.06), ton("#e0b060", -0.06), ton("#9c7ac8", -0.08), ton("#6fb5a0", -0.04)];
+    let cor = "";
+    [[34, 34, 0], [52, 31, 1], [70, 32, 2], [86, 40, 3], [22, 44, 1]].forEach(([x, y, k], i) => {
+      const t = tc[k];
+      if (k === 0 || k === 2)
+        for (let j = 0; j < 4; j++) cor += branche(x, y + 2, x + (j - 1.5) * 3.4, y - 7 - (j % 2) * 3, 2.2, t).join("");
+      else cor += ombre(blob(x, y, 6, 4.2, i, 0.9, 20), t, { hk: 0.4, ho: 0.5 }) + grain(blob(x, y, 6, 4.2, i, 0.9, 20), t, 6, i + 3, 0.6);
+    });
+    return (
+      sol(60, 52, 89) +
+      ombre(roc, tr, { hk: 0.5, ho: 0.35 }) +
+      grain(roc, tr, 22, 11) +
+      ombre(roc2, tr2, { hk: 0.5, ho: 0.35 }) +
+      path(ouv, "#16222e") +
+      path(ouvF, "#0c141c") +
+      murene +
+      path(cut(ouv, 0, -1, -70), tr.d, 0.35) +
+      cor +
+      touffe(104, 56, 5, ton("#6aa06a"), 3, "dpr-sw2", 3.2, 0.3) +
+      banc(
+        [
+          [40, 70, 1, 1, -14, -10, 0],
+          [46, 64, 0.9, 1, -6, -16, 1],
+          [72, 68, 1, -1, 16, -8, 2],
+          [66, 74, 0.85, -1, 12, -14, 3],
+        ],
+        "#c8d8e8",
+      ) +
+      bulles("dpt-b", [
+        [56, 66, 1.6, 2, -36, 0.4],
+        [58, 64, 1.2, -1, -40, 0.55],
+      ])
+    );
+  };
+
+  /* Gorgone éventail : grand éventail de branches pourpres en filet ; repos = il ondule lentement ;
+     toucher = il se plie dans le courant et ses polypes s'allument de la base vers le bord */
+  FORME.gorgone = { w: 26, ar: 1.05, vb: "0 0 105 100" };
+  P2.gorgone = () => {
+    const t = ton("#b0507a", -0.12),
+      R = rng(63),
+      pts = [[], [], [], [], [], [], [], []];
+    let br = "",
+      pol = ["", "", "", "", "", "", "", ""];
+    const pousse = (x, y, a, l, w, d) => {
+      const x2 = x + Math.cos(a) * l,
+        y2 = y + Math.sin(a) * l;
+      br += branche(x, y, x2, y2, w, t).join("");
+      pts[d].push([x2, y2, a]);
+      for (let k = 0; k < 2; k++) {
+        const u = 0.3 + k * 0.4;
+        pol[d] += `<circle cx="${f1(x + (x2 - x) * u)}" cy="${f1(y + (y2 - y) * u)}" r=".5" fill="#f0c8e8" fill-opacity=".85"/>`;
+      }
+      if (d < 6) {
+        const sp = 0.2 + R() * 0.08,
+          b = a + (-Math.PI / 2 - a) * 0.15;
+        pousse(x2, y2, b - sp, l * 0.86, w * 0.74, d + 1);
+        pousse(x2, y2, b + sp, l * 0.86, w * 0.74, d + 1);
+      }
+    };
+    br += branche(52, 96, 52, 86, 4.4, t).join("");
+    [-1.05, -0.35, 0.35, 1.05].forEach((da) => pousse(52, 86, -Math.PI / 2 + da, 10, 2.8, 1));
+    /* filet : relie les points voisins d'un même niveau */
+    let filet = "";
+    pts.forEach((L, d) => {
+      if (d < 2) return;
+      L.sort((a, b) => a[2] - b[2]);
+      for (let i = 0; i < L.length - 1; i++)
+        if (Math.hypot(L[i][0] - L[i + 1][0], L[i][1] - L[i + 1][1]) < 11)
+          filet += `<path d="M${f1(L[i][0])} ${f1(L[i][1])}Q${f1((L[i][0] + L[i + 1][0]) / 2)} ${f1((L[i][1] + L[i + 1][1]) / 2 + 1.5)} ${f1(L[i + 1][0])} ${f1(L[i + 1][1])}" stroke="${t.m}" stroke-width=".7" fill="none"/>`;
+    });
+    return (
+      sol(52, 20) +
+      G("dpr-sw", 52, 96, G("dpt-xgor", 52, 96, filet + br + pol.join("") + serie("dpt-xfl", pol.map((s, d) => [s.replace(/r="\.5" fill="#f0c8e8" fill-opacity="\.85"/g, 'r="1.1" fill="#fff4f8"'), f1(d * 0.12)]), 1)), "animation-duration:5.2s") +
+      bulles("dpt-b", [[60, 30, 1.4, 3, -20, 0.5]])
+    );
+  };
+
+  /* Corail cerveau : dôme aux sillons sinueux ; repos = des reflets de lumière glissent dessus ;
+     toucher = les sillons s'allument du sommet vers la base, une bulle s'échappe */
+  FORME.cerveau = { w: 24, ar: 1.4, vb: "0 0 112 80" };
+  P2.cerveau = () => {
+    const t = ton("#a8b070", -0.04),
+      cx = 56,
+      cy = 76,
+      rx = 46,
+      ry = 40;
+    const dome = [];
+    for (let i = 0; i <= 48; i++) {
+      const a = Math.PI + (i / 48) * Math.PI,
+        m = 1 + 0.03 * Math.sin(a * 7);
+      dome.push([cx + Math.cos(a) * rx * m, cy + Math.sin(a) * ry * m]);
+    }
+    const sil = [];
+    for (let k = 0; k <= 10; k++) {
+      const v = k / 11.5;
+      let d = "",
+        r2 = "",
+        on = 0;
+      const rk = rx * (1 - v * 0.92),
+        hk = ry * (1 - v);
+      for (let x = cx - rk; x <= cx + rk; x += 1.2) {
+        const q = (x - cx) / rk,
+          h = Math.sqrt(Math.max(0, 1 - q * q)),
+          y = cy - h * hk + 1.05 * Math.sin(x * 0.34 + k * 0.8 + 1.8 * Math.sin(x * 0.06 + k * 0.5)) * Math.min(1, h * 3);
+        if (dans(dome, x, y) && dans(dome, x, y - 1.5)) (d += (on ? "L" : "M") + f1(x) + " " + f1(y)), (r2 += (on ? "L" : "M") + f1(x) + " " + f1(y - 1.1)), (on = 1);
+        else on = 0;
+      }
+      sil.push([d, r2]);
+    }
+    const sillons = sil.map(([d, r2]) => `<path d="${r2}" stroke="${t.h}" stroke-opacity=".55" stroke-width="1" fill="none"/><path d="${d}" stroke="${t.d}" stroke-opacity=".6" stroke-width=".9" fill="none"/>`).join("");
+    const cau = flottent("dpr-xcau", [[36, 50, 20, 2, 9, -1], [70, 58, 16, -1, 11, -5]], (e) => `<ellipse cx="${e.x}" cy="${e.y}" rx="8" ry="2" fill="#f4fbff" fill-opacity=".16"/>`);
+    return (
+      sol(56, 46, 77.6) +
+      ombre(dome, t, { hk: 0.45, ho: 0.35 }) +
+      sillons +
+      cau +
+      serie("dpt-xfl", sil.map(([d], i) => [`<path d="${d}" stroke="#f6ffd8" stroke-opacity=".8" stroke-width="1.3" fill="none"/>`, f1(i * 0.07)]), 0.9) +
+      bulles("dpr-b", [[60, 36, 1.2, 1, -40, 0, 8]]) +
+      bulles("dpt-b", [[56, 36, 1.8, 2, -36, 0.6]])
+    );
+  };
+
+  /* Acropora tabulaire : grande table de corail sur un pied court, chromis bleu-vert au-dessus ;
+     repos = les chromis vont et viennent ; toucher = ils plongent se cacher sous la table puis ressortent */
+  FORME.acropora = { w: 30, ar: 1.55, vb: "0 0 140 90" };
+  P2.acropora = () => {
+    const t = ton("#c0a878", -0.06),
+      R = rng(88);
+    const pied = bande([66, 88], [67, 78], [69, 66], [70, 56], (u) => 5.4 - u * 2, 14);
+    const dessous = blob(70, 54, 56, 9, 1.6, 1, 56),
+      dessus = blob(70, 50, 55, 8.5, 1.6, 1, 56);
+    let grains = "";
+    for (let i = 0; i < 90; i++) {
+      const a = R() * TAU,
+        q = Math.sqrt(R()),
+        x = 70 + Math.cos(a) * 52 * q,
+        y = 50 + Math.sin(a) * 7.6 * q;
+      grains += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(0.5 + R() * 0.6)}" fill="${R() < 0.6 ? t.h : t.d}" fill-opacity=".5"/>`;
+    }
+    let bord = "";
+    for (let i = 0; i < 30; i++) {
+      const a = (i / 30) * Math.PI,
+        x = 70 + Math.cos(a) * 55,
+        y = 55 + Math.sin(a) * 8.5;
+      bord += `<path d="M${f1(x)} ${f1(y - 1)}l${f1(Math.cos(a) * 1.5)} 2.6" stroke="${t.m}" stroke-width="1.4" stroke-linecap="round"/>`;
+    }
+    const chromis = (L) =>
+      L.map(([x, y, s, d, i]) => G("dpt-xdive", x, y, G("dpr-xban", x, y, poissonP(x, y, s, "#6fd0c0", d), `animation-duration:${f1(3 + (i % 3) * 0.8)}s;animation-delay:-${f1(i * 0.7)}s`), `animation-delay:${f1(i * 0.06)}s`)).join("");
+    return (
+      sol(70, 30, 89) +
+      peint3(pied, t, 0.35) +
+      path(dessous, t.d) +
+      path(cut(dessous, 0, 1, 54), t.m) +
+      bord +
+      ombre(dessus, t, { hk: 0.35, ho: 0.4 }) +
+      grains +
+      chromis([
+        [44, 34, 1.1, 1, 0],
+        [60, 28, 1, 1, 1],
+        [78, 32, 1.1, -1, 2],
+        [94, 26, 0.95, -1, 3],
+        [52, 22, 0.9, 1, 4],
+        [86, 38, 1, -1, 5],
+      ]) +
+      bulles("dpt-b", [[70, 40, 1.4, 2, -26, 0.6]])
+    );
+  };
+
+  /* Éponges tubes : tubes jaunes et violets aux bords ouverts ; repos = de fines particules sortent des tubes ;
+     toucher = les tubes se contractent et soufflent un petit nuage */
+  FORME.tubes = { w: 18, ar: 0.8, vb: "0 0 80 100" };
+  P2.tubes = () => {
+    const T = [ton("#e8b040", -0.08), ton("#e8903a", -0.06), ton("#9a70c0", -0.08)];
+    let o = "",
+      sorties = [];
+    [
+      [26, 54, -4, 8, 0],
+      [40, 78, 1, 9.5, 1],
+      [54, 62, 4, 8.5, 0],
+      [32, 38, -7, 6.5, 2],
+      [62, 40, 8, 6.5, 1],
+    ].forEach(([x, h, p, w, k], i) => {
+      const t = T[k],
+        y0 = 96,
+        [E, Dr, Rf, C] = bande([x, y0], [x + p * 0.2, y0 - h * 0.4], [x + p * 0.7, y0 - h * 0.8], [x + p, y0 - h], (u) => (w / 2) * (0.85 + 0.25 * u), 18);
+      const [xt, yt] = C[18];
+      sorties.push([xt, yt]);
+      o += G(
+        "dpt-xtbs",
+        x,
+        y0,
+        peint3([E, Dr, Rf], t, 0.4) +
+          grain(E, t, 10, i + 20, 0.6) +
+          `<ellipse cx="${f1(xt)}" cy="${f1(yt)}" rx="${f1(w * 0.56)}" ry="${f1(w * 0.2)}" fill="${t.h}"/><ellipse cx="${f1(xt)}" cy="${f1(yt + 0.3)}" rx="${f1(w * 0.42)}" ry="${f1(w * 0.13)}" fill="${t.d}"/>`,
+        `animation-delay:${f1(i * 0.07)}s`,
+      );
+    });
+    const part = (e) => `<circle cx="${f1(e.x)}" cy="${f1(e.y)}" r=".7" fill="#fff6dc" fill-opacity=".8"/>`;
+    const nuage = (cls, L) =>
+      anim(cls, L, (e, i) => path(blob(e.x, e.y, e.r, e.r * 0.8, i, 1, 16), "#e8eef2", 0.35));
+    return (
+      sol(44, 26) +
+      o +
+      flottent("dpr-xmo", sorties.slice(0, 3).map(([x, y], i) => [x, y - 2, (i - 1) * 3, -22, 6 + i, -i * 2]), part) +
+      nuage(
+        "dpt-xfu2",
+        sorties.map(([x, y], i) => ({ x, y: y - 2, r: 3 + (i % 2), st: `--dx:${(i - 2) * 2}px;--dy:-18px;animation-duration:1.6s;animation-delay:${f1(0.15 + i * 0.06)}s;transform-origin:${f1(x)}px ${f1(y)}px` })),
+      )
+    );
+  };
+
+  /* Coraux mous : trois arbres de polypes roses et lilas aux troncs translucides ; repos = ils respirent et
+     se balancent ; toucher = ils se dégonflent puis se regonflent doucement */
+  FORME.mous = { w: 24, ar: 1.1, vb: "0 0 100 90" };
+  P2.mous = () => {
+    const C = [ton("#e890b0", -0.12), ton("#c8a0e0", -0.12), ton("#f0a880", -0.12)],
+      R = rng(31);
+    const arbre = (x, h, s, k, i) => {
+      const t = C[k],
+        y0 = 87,
+        [E, Dr, Rf, Cc] = bande([x, y0], [x - 2, y0 - h * 0.4], [x + 2, y0 - h * 0.75], [x, y0 - h], (u) => s * (3.6 - u * 1.6), 16);
+      let br = "",
+        pol = "";
+      const bouts = [];
+      const pousse = (px, py, a, l, w, d) => {
+        const x2 = px + Math.cos(a) * l,
+          y2 = py + Math.sin(a) * l;
+        br += `<path d="M${f1(px)} ${f1(py)}L${f1(x2)} ${f1(y2)}" stroke="${mix(t.h, "#ffffff", 0.2)}" stroke-opacity=".6" stroke-width="${f1(w)}" stroke-linecap="round"/>`;
+        if (d) {
+          pousse(x2, y2, a - 0.5 - R() * 0.2, l * 0.75, w * 0.7, d - 1);
+          pousse(x2, y2, a + 0.5 + R() * 0.2, l * 0.75, w * 0.7, d - 1);
+        } else bouts.push([x2, y2]);
+      };
+      const [xt, yt] = Cc[16];
+      pousse(xt, yt, -Math.PI / 2 - 0.5, 9 * s, 2.4 * s, 2);
+      pousse(xt, yt, -Math.PI / 2 + 0.5, 9 * s, 2.4 * s, 2);
+      pousse(Cc[10][0], Cc[10][1], Math.PI + 0.6, 8 * s, 2 * s, 1);
+      pousse(Cc[9][0], Cc[9][1], -0.6, 8 * s, 2 * s, 1);
+      bouts.forEach(([bx, by], j) => {
+        pol += ombre(blob(bx, by, 4.6 * s, 3.8 * s, j + i, 1, 18), t, { hk: 0.45, ho: 0.5 });
+        for (let q = 0; q < 6; q++) pol += `<circle cx="${f1(bx + (R() - 0.5) * 7 * s)}" cy="${f1(by + (R() - 0.6) * 5 * s)}" r="${f1(0.7 * s)}" fill="#fff0f6" fill-opacity=".75"/>`;
+      });
+      return G("dpr-sw", x, y0, G("dpt-xdef", x, y0, G("dpr-xres", x, y0, path(E, mix(t.b, "#ffffff", 0.25), 0.7) + path(Dr, t.m, 0.5) + br + pol, `animation-duration:${f1(4 + i)}s;animation-delay:-${f1(i * 1.4)}s`), `animation-delay:${f1(i * 0.12)}s`), `animation-duration:${f1(4.6 + i * 0.6)}s;animation-delay:-${f1(i * 1.1)}s`);
+    };
+    return sol(50, 34, 87.6) + arbre(28, 32, 0.85, 1, 1) + arbre(74, 28, 0.8, 2, 2) + arbre(50, 44, 1.05, 0, 0) + bulles("dpt-b", [[50, 30, 1.4, 2, -22, 0.4]]);
+  };
+
+  /* Patate de corail : gros pâté de récif où poussent corail cerveau, branches, assiette et éponge,
+     anthias orangés autour ; repos = les anthias nagent ; toucher = ils s'éparpillent puis reviennent */
+  FORME.patate = { w: 28, ar: 1.33, vb: "0 0 120 90" };
+  P2.patate = () => {
+    const tb = ton("#a89478", 0.02),
+      tc = ton("#b4b872", -0.04),
+      tbr = ton("#d88a9a", -0.08),
+      tp = ton("#8fa8d0", -0.06),
+      tv = ton("#9070b8", -0.06);
+    const masse = blob(60, 62, 46, 26, 0.7, 0.95, 56);
+    const cerv = blob(42, 52, 16, 11, 2, 1, 32);
+    let sil = "";
+    for (let k = 1; k < 5; k++) {
+      let d = "";
+      for (let x = 28; x <= 56; x += 1) {
+        const y = 52 - Math.sqrt(Math.max(0, 1 - ((x - 42) / 16) ** 2)) * 11 * (1 - k / 5) + 1.2 * Math.sin(x * 0.5 + k * 2);
+        if (dans(cerv, x, y)) d += (d ? "L" : "M") + f1(x) + " " + f1(y);
+      }
+      sil += `<path d="${d}" stroke="${tc.d}" stroke-opacity=".5" stroke-width=".8" fill="none"/>`;
+    }
+    let bran = "";
+    [[70, 42, -0.7], [74, 40, -0.2], [78, 41, 0.3], [82, 43, 0.8], [76, 44, 0]].forEach(([x, y, a]) => {
+      const x2 = x + Math.sin(a) * 12,
+        y2 = y - Math.cos(a) * 12;
+      bran += branche(x, y, x2, y2, 2.6, tbr).join("") + branche(x2 - Math.sin(a) * 5, y2 + Math.cos(a) * 5, x2 + 3, y2 - 2, 1.8, tbr).join("");
+    });
+    const assiette = blob(96, 56, 14, 3.6, 1, 1, 28);
+    const eponge = bande([24, 70], [22, 62], [24, 56], [22, 50], () => 3.2, 12);
+    return (
+      sol(60, 48, 88) +
+      ombre(masse, tb, { hk: 0.5, ho: 0.35 }) +
+      grain(masse, tb, 24, 5) +
+      bran +
+      ombre(cerv, tc, { hk: 0.45, ho: 0.4 }) +
+      sil +
+      ombre(assiette, tp, { hk: 0.4, ho: 0.5 }) +
+      peint3(eponge, tv, 0.4) +
+      `<ellipse cx="22" cy="50" rx="2.6" ry="1" fill="${tv.d}"/>` +
+      touffe(58, 40, 4, ton("#6aa06a"), 3, "dpr-sw2", 3.3, 0.4) +
+      banc(
+        [
+          [34, 30, 1, 1, -18, -10, 0],
+          [50, 24, 0.9, 1, -8, -18, 1],
+          [86, 28, 1, -1, 18, -12, 2],
+          [100, 38, 0.9, -1, 20, -6, 3],
+          [64, 20, 0.85, 1, 4, -20, 4],
+        ],
+        "#f0a070",
+      ) +
+      bulles("dpt-b", [[60, 36, 1.5, 2, -30, 0.3]])
+    );
+  };
+
+  /* Fusée échouée : vieille fusée rouge et crème couchée sur ses ailerons, hublot allumé, algues ;
+     repos = le hublot clignote, des bulles s'échappent d'une fissure ; toucher = le moteur tousse : la fusée
+     tremble, une flamme et un nuage de bulles sortent de la tuyère */
+  FORME.fusee = { w: 30, ar: 1.2, vb: "0 0 120 100" };
+  P2.fusee = () => {
+    const a = -0.42,
+      ox = 30,
+      oy = 73,
+      ca = Math.cos(a),
+      sa = Math.sin(a),
+      W = (lx, ly) => [ox + lx * ca - ly * sa, oy + lx * sa + ly * ca],
+      Lg = 82,
+      r = (u) => 11 * (u < 0.1 ? 0.82 + u * 1.8 : u > 0.62 ? Math.sqrt(Math.max(0, 1 - ((u - 0.62) / 0.38) ** 2)) : 1),
+      tc = ton("#e8dcc4", -0.06),
+      tr = ton("#c8484a", -0.08),
+      tm = ton("#8a96a4");
+    const corps = [];
+    for (let i = 0; i <= 40; i++) corps.push(W((i / 40) * Lg, -r(i / 40)));
+    for (let i = 40; i >= 0; i--) corps.push(W((i / 40) * Lg, r(i / 40)));
+    const bandeR = (u0, u1) => {
+      const P = [];
+      for (let i = 0; i <= 8; i++) {
+        const u = u0 + ((u1 - u0) * i) / 8;
+        P.push(W(u * Lg, -r(u)));
+      }
+      for (let i = 8; i >= 0; i--) {
+        const u = u0 + ((u1 - u0) * i) / 8;
+        P.push(W(u * Lg, r(u)));
+      }
+      return P;
+    };
+    const nez = bandeR(0.78, 1);
+    const aileron = (sd) => [W(4, sd * 9), W(18, sd * 10.5), W(4, sd * 22), W(-6, sd * 22)];
+    const aileronC = [W(2, -1.5), W(16, -1.5), W(4, 1.5), W(-4, 1.5)];
+    const tuy = [W(0, -7), W(0, 7), W(-7, 9.5), W(-7, -9.5)];
+    const [hx, hy] = W(Lg * 0.5, -1.5);
+    const hublot = `<circle cx="${f1(hx)}" cy="${f1(hy)}" r="6" fill="${tm.m}"/><circle cx="${f1(hx)}" cy="${f1(hy)}" r="4.4" fill="#ffe8a0"/>`;
+    const lum = `<g class="dpr-xpu" style="animation-duration:1.8s">${lueur(hx, hy, 10, "#ffe08a", 0.16)}<circle cx="${f1(hx - 1.2)}" cy="${f1(hy - 1.3)}" r="1.4" fill="#fffbe8"/></g>`;
+    const rivets = [0.2, 0.3, 0.4, 0.6, 0.7].map((u) => W(u * Lg, -r(u) * 0.75)).map(([x, y]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r=".6" fill="${tc.d}"/>`).join("");
+    const rouille = [[0.35, 0.4], [0.58, -0.2], [0.24, -0.5]].map(([u, v], i) => {
+      const [x, y] = W(u * Lg, v * r(u));
+      return path(blob(x, y, 3 + i, 2, i, 1, 14), "#a0704a", 0.4);
+    }).join("");
+    const [nx, ny] = W(-8, 0);
+    const [fx, fy] = W(Lg * 0.66, -r(0.66) * 0.6);
+    const algue1 = G("dpr-sw", fx, fy, path([[fx - 1, fy], [fx - 2, fy - 10], [fx + 1, fy - 16], [fx + 0.5, fy - 8], [fx + 1.5, fy]], ton("#6aa06a").b), "animation-duration:3.4s");
+    const nuage = anim(
+      "dpt-xfu2",
+      [[-3, 2, 3.5], [-8, -6, 4.5], [-14, 0, 4], [-10, -12, 3.6]].map(([dx, dy, rr], i) => ({ x: nx, y: ny, r: rr, st: `--dx:${dx * 1.6}px;--dy:${dy * 1.4 - 10}px;animation-duration:1.5s;animation-delay:${f1(0.2 + i * 0.12)}s;transform-origin:${f1(nx)}px ${f1(ny)}px` })),
+      (e, i) => path(blob(e.x, e.y, e.r, e.r * 0.85, i, 1, 16), "#e6eef4", 0.45),
+    );
+    const flamme = `<g class="dpt-xfl1">${lueur(nx, ny, 12, "#ffb060", 0.2)}${path([W(-6, -5), W(-20, 0), W(-6, 5)], "#ffc870", 0.9)}${path([W(-6, -2.6), W(-13, 0), W(-6, 2.6)], "#fff2c0")}</g>`;
+    return (
+      sol(62, 42, 92) +
+      path(aileron(1), tr.m) +
+      G(
+        "dpt-xfus",
+        44,
+        86,
+        path(tuy, tm.m) +
+          path(cut(tuy, -sa, ca, -sa * ox + ca * oy), tm.d) +
+          ombre(corps, tc, { hk: 0.4, ho: 0.45 }) +
+          path(bandeR(0.12, 0.2), tr.b) +
+          path(nez, tr.b) +
+          voile(corps, 0.18) +
+          rouille +
+          rivets +
+          hublot +
+          lum +
+          path(aileronC, tr.b) +
+          path(aileron(-1), tr.b) +
+          path(aileron(-1).slice(1, 3).concat([W(6, -12)]), tr.h, 0.4) +
+          algue1 +
+          flamme,
+      ) +
+      bulles("dpr-b", [[fx + 4, fy + 2, 1.2, 2, -46, 0, 6]]) +
+      nuage +
+      bulles("dpt-b", [
+        [nx, ny - 2, 1.6, -4, -34, 0.3],
+        [nx + 2, ny - 4, 1.2, 2, -40, 0.45],
+      ]) +
+      poussiere(40, 92, 30, 0.15)
+    );
+  };
+
+  /* Météorite : roche sombre à facettes, fissures qui luisent violet et bleu ; repos = les fissures respirent,
+     de la poussière d'étoile scintille ; toucher = les fissures s'embrasent, étincelles ; visite = la seiche se
+     pose dessus en prenant la couleur de la roche (.pmet ; dpv-met : les fissures s'atténuent) */
+  FORME.meteorite = { w: 24, ar: 1.25, vb: "0 0 100 80" };
+  P2.meteorite = () => {
+    const t = ton("#4a4652", 0.02),
+      t2 = ton("#5a5460", 0.02),
+      R = rng(19);
+    const roc = [];
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * TAU,
+        rr = 1 + (R() - 0.5) * 0.18;
+      roc.push([50 + Math.cos(a) * 38 * rr, Math.min(76, 52 + Math.sin(a) * 24 * rr)]);
+    }
+    /* facettes : triangles depuis un point haut à gauche, éclairées selon leur direction */
+    let fac = "";
+    const c0 = [44, 44];
+    for (let i = 0; i < roc.length; i++) {
+      const p = roc[i],
+        q = roc[(i + 1) % roc.length],
+        mx = (p[0] + q[0]) / 2 - c0[0],
+        my = (p[1] + q[1]) / 2 - c0[1],
+        l = Math.hypot(mx, my) || 1,
+        lum = -(mx / l) * 0.62 - (my / l) * 0.78;
+      fac += path([c0, p, q], lum > 0.3 ? t.h : lum > -0.2 ? t2.b : lum > -0.6 ? t.m : t.d, lum > 0.3 ? 0.55 : 1);
+    }
+    let crat = "";
+    [[34, 52, 5, 2.4], [62, 44, 4, 2], [56, 62, 3.4, 1.6], [72, 58, 2.6, 1.3]].forEach(([x, y, rx, ry]) => (crat += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${t.d}" fill-opacity=".7"/><path d="M${x - rx} ${y}Q${x} ${y + ry * 1.6} ${x + rx} ${y}" stroke="${t.h}" stroke-opacity=".5" stroke-width=".7" fill="none"/>`));
+    const fis = ["M30 44L38 50L36 58L44 64", "M56 34L60 42L70 46L74 54", "M48 70L54 62L62 66"];
+    const fisS = (c, w) => fis.map((d) => `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`).join("");
+    const lueurs = `<g class="dpv-met"><g class="dpr-xpu" style="animation-duration:3.2s">${lueur(40, 54, 12, "#b48cff", 0.12)}${lueur(66, 46, 11, "#7ad0ff", 0.12)}${fisS("#b89cff", 1.8)}${fisS("#f2eaff", 0.6)}</g></g>`;
+    const sc = anim(
+      "dpr-xsc",
+      [[24, 36], [80, 40], [50, 26], [86, 62]].map(([x, y], i) => ({ x, y, st: `transform-origin:${x}px ${y}px;animation-delay:-${f1(i * 1.3)}s;animation-duration:${f1(4.5 + (i % 2))}s` })),
+      (e) => `<circle cx="${e.x}" cy="${e.y}" r="1" fill="#f4eaff"/>`,
+    );
+    const part = (e) => `<circle cx="${e.x}" cy="${e.y}" r=".9" fill="#f4eaff"/><circle cx="${e.x}" cy="${e.y}" r="2.2" fill="#b48cff" fill-opacity=".3"/>`;
+    return (
+      sol(50, 38, 77) +
+      path(roc, t.b) +
+      fac +
+      crat +
+      grain(roc, t, 14, 3, 0.8) +
+      lueurs +
+      `<g class="dpt-xfl1">${lueur(52, 52, 30, "#c8a8ff", 0.14)}${fisS("#ffffff", 1.4)}</g>` +
+      repere("pmet", 50, 34) +
+      sc +
+      flottent("dpt-xpol", [[38, 50, -8, -26, 1.5, 0.15], [66, 44, 8, -28, 1.6, 0.25], [54, 64, 2, -32, 1.7, 0.35]], part) +
+      etincs([
+        [36, 48, 2.4, 0.1],
+        [70, 50, 2.2, 0.25],
+      ])
+    );
+  };
+
+  /* Petite lune de glace : boule de glace bleutée aux cratères givrés, éclats de glace autour ; repos = du givre
+     scintille ; toucher = elle s'illumine et lâche des flocons ; visite = le manchot glisse sur le ventre
+     par-dessus (.plun1 → .plun2 → .plun3 ; dpv-gli : traînée de givre qui brille) */
+  FORME.luneglace = { w: 28, ar: 1.1, vb: "0 0 100 90" };
+  P2.luneglace = () => {
+    const t = ton("#cfe4f2", -0.12),
+      cx = 50,
+      cy = 56,
+      r0 = 31;
+    const boule = ell(cx, cy, r0, r0, 0, 64);
+    let crat = "";
+    [[40, 46, 6, 0.4], [62, 60, 4.6, -0.2], [48, 70, 3.6, 0.1], [66, 42, 3, 0.3], [32, 62, 3.4, 0]].forEach(([x, y, rr, a]) => {
+      const d = Math.hypot(x - cx, y - cy) / r0,
+        ry = rr * Math.sqrt(Math.max(0.2, 1 - d * d));
+      crat += path(ell(x, y, rr, ry, Math.atan2(y - cy, x - cx) + Math.PI / 2, 20), t.m, 0.7) + path(cut(ell(x, y, rr, ry, Math.atan2(y - cy, x - cx) + Math.PI / 2, 20), 0.6, 0.8, 0.6 * x + 0.8 * y + rr * 0.3), t.h, 0.7);
+    });
+    let fissures = `<path d="M30 48L38 54L36 62M58 32L62 40L70 42" stroke="${t.h}" stroke-opacity=".7" stroke-width=".8" fill="none"/>`;
+    const eclat = (x, y, w, h, a, k) => prisme(x, y, w, h, a, ton(k ? "#bfe0f4" : "#e2f0fa", -0.1), 0.7).s;
+    const sc = anim(
+      "dpr-xsc",
+      [[38, 36], [60, 32], [72, 54], [44, 60], [30, 52]].map(([x, y], i) => ({ x, y, st: `transform-origin:${x}px ${y}px;animation-delay:-${f1(i * 1.1)}s;animation-duration:${f1(4 + (i % 3))}s` })),
+      (e) => `<circle cx="${e.x}" cy="${e.y}" r="1.1" fill="#ffffff"/>`,
+    );
+    /* traînée de givre le long du dessus (visite du manchot) */
+    const trace = [];
+    for (let i = 0; i <= 8; i++) {
+      const a = Math.PI * (1.18 + (i / 8) * 0.64),
+        x = cx + Math.cos(a) * (r0 - 1),
+        y = cy + Math.sin(a) * (r0 - 1);
+      trace.push([`<circle cx="${f1(x)}" cy="${f1(y)}" r="1.5" fill="#ffffff" fill-opacity=".9"/>`, f1(i * 0.6)]);
+    }
+    const flo = flottent("dpt-xpol", [[40, 40, -10, -24, 1.6, 0.15], [58, 36, 8, -26, 1.7, 0.25], [50, 30, 0, -30, 1.8, 0.3], [66, 46, 12, -20, 1.5, 0.35]], (e) => `<circle cx="${e.x}" cy="${e.y}" r="1.1" fill="#ffffff"/><circle cx="${e.x}" cy="${e.y}" r="2.4" fill="#e6f6ff" fill-opacity=".3"/>`);
+    return (
+      sol(50, 30, 88) +
+      eclat(80, 88, 5, 7, 0.5, 1) +
+      path(boule, t.d) +
+      [
+        [3, 2.4, t.m, 1],
+        [6, 7, t.b, 1],
+        [10, 13, mix(t.b, t.h, 0.4), 0.9],
+        [13, 19, t.h, 0.6],
+      ]
+        .map(([d, k, c, o]) => `<circle cx="${f1(cx - d * 0.62)}" cy="${f1(cy - d * 0.78)}" r="${f1(r0 - d - k * 0.3)}" fill="${c}" fill-opacity="${o}"/>`)
+        .join("") +
+      crat +
+      fissures +
+      eclat(18, 88, 6, 8, -0.4, 0) +
+      eclat(26, 89, 4, 5, 0.2, 1) +
+      eclat(74, 89, 4, 5, -0.3, 0) +
+      `<g class="dpt-xfl1">${lueur(cx, cy, 34, "#e6f6ff", 0.14)}</g>` +
+      `<g class="dpv-gli">${trace.map(([s, d]) => `<g style="animation-delay:${d}s">${s}</g>`).join("")}</g>` +
+      repere("plun1", 26, 40) +
+      repere("plun2", 50, 25) +
+      repere("plun3", 74, 40) +
+      sc +
+      flo
+    );
+  };
+
   /* ---------- application : dessin peint + forme ---------- */
   const fait = AQPEINT.fait;
   const appliquer = () =>
@@ -1718,6 +2266,23 @@
         dur: 7.5,
         go: (f) => f.broute && f.broute(7.5),
       },
+      meteorite: {
+        bete: "seiche",
+        m: ".pmet",
+        off: [0, 0.12, 0.15],
+        cls: "dvsei",
+        dur: 9,
+        go: (f, P) => f.camoufle && f.camoufle(P, 9),
+      },
+      luneglace: {
+        bete: "manchot",
+        m: ".plun1",
+        pts: [".plun1", ".plun2", ".plun3"],
+        off: [0, 0.14, 0.15],
+        cls: "dvman",
+        dur: 4.5,
+        go: (f, P, PS) => f.glisse && f.glisse(PS, 4.5),
+      },
     };
     const enCours = {};
     const visite = (id, force) => {
@@ -1734,7 +2299,12 @@
         sc = f.sc || 1,
         P = AQ3.monde(g.left + g.width / 2, g.top + g.height / 2, -1.4);
       if (!P) return;
-      const cible = P.clone().add({ x: V.off[0] * sc, y: V.off[1] * sc, z: V.off[2] * sc });
+      const dec = (Q) => Q.clone().add({ x: V.off[0] * sc, y: V.off[1] * sc, z: V.off[2] * sc }),
+        cible = dec(P),
+        PS = (V.pts || []).map((q) => {
+          const e = r.querySelector(q).getBoundingClientRect();
+          return dec(AQ3.monde(e.left + e.width / 2, e.top + e.height / 2, -1.4));
+        });
       cible.y = Math.max(cible.y, B.y0 - 0.15);
       cible.x = Math.max(-B.x, Math.min(B.x, cible.x));
       enCours[id] = 1;
@@ -1749,7 +2319,7 @@
           clearInterval(h);
           f.mode = null;
           f.vel.set(0, 0, 0);
-          V.go(f, cible);
+          V.go(f, cible, PS);
           r.classList.add(V.cls);
           clearTimeout(r["_" + V.cls]);
           r["_" + V.cls] = setTimeout(() => r.classList.remove(V.cls), V.dur * 1000);

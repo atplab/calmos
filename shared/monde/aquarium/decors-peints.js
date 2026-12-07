@@ -149,8 +149,24 @@
     return s;
   };
   /* ombre de contact sur le sable */
-  const sol = (cx, rx, y = 97.6) =>
-    `<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${f1(rx * 0.12 + 1)}" fill="#0b1d2e" fill-opacity=".22"/><ellipse cx="${cx}" cy="${y}" rx="${f1(rx * 0.7)}" ry="${f1(rx * 0.08 + 0.6)}" fill="#0b1d2e" fill-opacity=".22"/>`;
+  /* ombre portée douce (couches empilées, bord fondu, un peu décalée vers la droite : lumière en haut à gauche)
+     + ombre de contact sombre et serrée sous la base, pour que l'objet repose sur le sable */
+  const sol = (cx, rx, y = 97.6) => {
+    const yc = y - 0.7,
+      ry = rx * 0.07 + 0.9;
+    let o = "";
+    for (let i = 0; i < 8; i++) {
+      const k = 0.98 - i * 0.07;
+      o += `<ellipse cx="${f1(cx + rx * 0.06 * k)}" cy="${f1(yc + 0.15 * k)}" rx="${f1(rx * k)}" ry="${f1(ry * k)}" fill="#0e1f2c" fill-opacity=".04"/>`;
+    }
+    for (let i = 0; i < 3; i++) {
+      const k = 0.72 - i * 0.14;
+      o += `<ellipse cx="${f1(cx + rx * 0.02)}" cy="${f1(yc - 0.1)}" rx="${f1(rx * k)}" ry="${f1(Math.min(1.2, ry * 0.45) * (0.6 + k * 0.5))}" fill="#06111b" fill-opacity=".07"/>`;
+    }
+    return o;
+  };
+
+
   /* bulle douce (anneau clair très léger + point de lumière), dans un groupe animé */
   const bulle = (x, y, r) =>
     `<circle cx="${x}" cy="${y}" r="${r}" fill="#dff1fb" fill-opacity=".14"/><circle cx="${x}" cy="${y}" r="${f1(r * 0.86)}" fill="none" stroke="#eaf7ff" stroke-opacity=".5" stroke-width="${f1(Math.max(0.35, r * 0.16))}"/><circle cx="${f1(x - r * 0.35)}" cy="${f1(y - r * 0.38)}" r="${f1(r * 0.24)}" fill="#fff" fill-opacity=".75"/>`;

@@ -5328,7 +5328,15 @@ diffuseColor.rgb=pow(c,vec3(2.2));
     eyes.forEach((e) => g.add(e.g));
     const f = { g, U, eyes, spd: rnd(0.46, 0.52), emo: [0.15, 0.6], bouche: 0.42, avant: 0.72, bec: [0.71, -0.03, 0], ancH: 0.62 };
     K.hitOn(m.body, f);
-    let t = 0, cool = 0, up = 0, sab = 0, sal = 0, piq = 0, pn = null, p0 = new V3(), p1 = new V3(), gy = 0, gz = 0, toc = 0, nod = 0, bow = 0;
+    let t = 0, cool = 0, up = 0, sab = 0, sal = 0, piq = 0, pn = null, p0 = new V3(), p1 = new V3(), gy = 0, gz = 0, toc = 0, nod = 0, bow = 0, gl = 0, glD = 1, GP = null;
+    /* visite de la Petite lune de glace (decors-peints-xp.js) : glisse sur le ventre par-dessus, de P[0] à P[2] en passant par P[1] */
+    f.glisse = (P, d = 4) => {
+      GP = P.map((p) => p.clone());
+      glD = gl = d;
+      f.mode = null;
+      f.pause = f.busy = d;
+      f.vel.set(0, 0, 0);
+    };
     const chant = () => [784, 988, 1175].forEach((h, i) => setTimeout(() => ding(h), i * 220));
     f.tap = () => {
       sal = 2.6;
@@ -5406,6 +5414,29 @@ diffuseColor.rgb=pow(c,vec3(2.2));
         pa = q < 0.6 ? 0.6 : -1.25;
         beat = 1;
         if (piq <= 0) f.vel.set(0, -0.3, 0);
+      }
+      if (gl > 0 && GP) {
+        gl = Math.max(0, gl - dt);
+        f.busy = gl;
+        const q = 1 - gl / glD,
+          u = q < 0.12 ? 0 : Math.min(1, (q - 0.12) / 0.8),
+          e = u * u * (3 - 2 * u),
+          B = (a, b, c, k) => (1 - e) * (1 - e) * a[k] + 2 * (1 - e) * e * b[k] + e * e * c[k];
+        const x = B(GP[0], GP[1], GP[2], "x"),
+          y = B(GP[0], GP[1], GP[2], "y"),
+          z = B(GP[0], GP[1], GP[2], "z");
+        if (q < 0.12) f.pos.lerp(GP[0], 1 - Math.exp(-dt * 6));
+        else f.pos.set(x, y, z);
+        const dx = 2 * (1 - e) * (GP[1].x - GP[0].x) + 2 * e * (GP[2].x - GP[1].x),
+          dyy = 2 * (1 - e) * (GP[1].y - GP[0].y) + 2 * e * (GP[2].y - GP[1].y);
+        f.yaw += ((dx >= 0 ? 0 : Math.PI) - f.yaw) * Math.min(1, dt * 6);
+        pa = Math.atan2(dyy, Math.abs(dx) || 0.001) * 0.9;
+        wantUp = 0;
+        ailY = 0.05;
+        ailX = -0.35;
+        beat = 0;
+        bk = 0.05 * Math.sin(t * 5);
+        if (!gl) f.vel.set(dx >= 0 ? 0.3 : -0.3, 0, 0);
       }
       up += (wantUp - up) * Math.min(1, dt * (f.vis ? 20 : 4));
       if (f.vis) {
@@ -8326,7 +8357,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
      ===================================================================================== */
   const seicheP = memo((K) => {
     const { T } = K;
-    const U = { uT: { value: 0 }, uV: { value: 0 }, uB: { value: 0 }, uZ: { value: 0 }, uR: { value: 0 } };
+    const U = { uT: { value: 0 }, uV: { value: 0 }, uB: { value: 0 }, uZ: { value: 0 }, uR: { value: 0 }, uC: { value: 0 } };
     const PEAU = `
 vec3 c=mix(vec3(0.86,0.74,0.62),vec3(0.52,0.36,0.32),smoothstep(-0.02,0.06,vS.y));
 c*=0.85+0.25*fbm(vS*26.0);
@@ -8334,9 +8365,11 @@ float vg=0.5+0.5*sin(vS.x*14.0-uT*4.0+vS.z*6.0);c=mix(c,mix(vec3(0.3,0.16,0.2),v
 float zb=step(0.5,fract(vS.z*9.0+vS.x*2.0));c=mix(c,mix(vec3(0.95,0.92,0.88),vec3(0.12,0.08,0.08),zb),uZ*smoothstep(0.0,0.05,vS.y));
 c=mix(c,vec3(0.97,0.96,0.94),uB);
 float oc=length(vec2((vS.x+0.02)/0.06,(abs(vS.z)-0.09)/0.045));c=mix(c,vec3(0.06,0.05,0.07),uB*(1.0-smoothstep(0.8,1.0,oc))*smoothstep(0.0,0.04,vS.y));
-c+=vec3(0.5,0.3,0.5)*uR*0.25*sin(uT*3.0+vS.x*10.0);`;
+c+=vec3(0.5,0.3,0.5)*uR*0.25*sin(uT*3.0+vS.x*10.0);
+vec3 rk=vec3(0.3,0.28,0.33)*(0.75+0.5*fbm(vS*34.0));rk=mix(rk,vec3(0.46,0.42,0.5),smoothstep(0.55,0.75,fbm(vS*12.0+3.0))*0.7);rk=mix(rk,vec3(0.55,0.42,0.85),smoothstep(0.86,0.96,fbm(vS*20.0+7.0))*0.6);
+c=mix(c,rk,uC);`;
     const peau = matS(K, 0xffffff, "seichePeau", "#include <color_fragment>" + PEAU + "\ndiffuseColor.rgb=pow(c,vec3(2.2));", U, null, "0.9,0.85,0.8", "0.45");
-    const jupe = matS(K, 0xffffff, "seicheJupe", "#include <color_fragment>\nvec3 c=vec3(0.92,0.86,0.8);c=mix(c,vec3(1.0,1.0,1.0),uB);diffuseColor.rgb=pow(c,vec3(2.2));", U, "float a=atan(position.z,position.x);transformed.y+=0.025*sin(a*9.0-uT*6.0);", "0.95,0.9,0.85", "0.5");
+    const jupe = matS(K, 0xffffff, "seicheJupe", "#include <color_fragment>\nvec3 c=vec3(0.92,0.86,0.8);c=mix(c,vec3(1.0,1.0,1.0),uB);c=mix(c,vec3(0.32,0.3,0.36),uC*0.85);diffuseColor.rgb=pow(c,vec3(2.2));", U, "float a=atan(position.z,position.x);transformed.y+=0.025*sin(a*9.0-uT*6.0);", "0.95,0.9,0.85", "0.5");
     jupe.transparent = !0;
     jupe.opacity = 0.75;
     jupe.side = T.DoubleSide;
@@ -8373,7 +8406,14 @@ c+=vec3(0.5,0.3,0.5)*uR*0.25*sin(uT*3.0+vS.x*10.0);`;
     eyes.forEach((e) => g.add(e.g));
     const f = { g, U: { uT: U.uT, uA: { value: 0 }, uSeed: { value: 0 } }, eyes, spd: rnd(0.2, 0.24), emo: [0.25, 0.7], bouche: 0.4, avant: 0.5, bec: [0.5, 0.02, 0], gueule: [0.4, 0.0, 0], ancH: 0.55, mord: 0.2 };
     K.hitOn(man, f);
-    let t = 0, vag = 0, bl = 0, st = 0, sn = null, s0 = new V3(), tl = 0.12, zb = 0, rc = 0, tocB = 0;
+    let t = 0, vag = 0, bl = 0, st = 0, sn = null, s0 = new V3(), tl = 0.12, zb = 0, rc = 0, tocB = 0, cam = 0, camD = 1, cp = null;
+    /* visite de la Météorite (decors-peints-xp.js) : se pose sur la roche et en prend la couleur pendant d secondes */
+    f.camoufle = (p, d = 9) => {
+      cp = p.clone();
+      camD = cam = d;
+      f.mode = null;
+      f.pause = f.busy = d;
+    };
     f.tap = () => ((bl = 2.2), (f.busy = 2.2), K.emote(f, "bang"));
     f.vToc = (q, v) => {
       tocB = bump(q, 0.2, 0.7);
@@ -8403,6 +8443,17 @@ c+=vec3(0.5,0.3,0.5)*uR*0.25*sin(uT*3.0+vS.x*10.0);`;
       zb = Math.max(0, zb - dt * 1.5);
       U.uZ.value = zb;
       U.uR.value = f.vis && f.vis.ph === "dep" ? rc : 0;
+      let uC = 0;
+      if (cam > 0) {
+        cam = Math.max(0, cam - dt);
+        f.busy = cam;
+        const q = 1 - cam / camD;
+        f.pos.lerp(cp, 1 - Math.exp(-dt * 2.5));
+        f.vel.set(0, 0, 0);
+        f.pitch *= 0.9;
+        uC = Math.min(1, q / 0.18, (1 - q) / 0.15);
+      }
+      U.uC.value += (uC - U.uC.value) * Math.min(1, dt * 2.5);
       let tlen = 0.12;
       if (st > 0 && sn) {
         st = Math.max(0, st - dt);

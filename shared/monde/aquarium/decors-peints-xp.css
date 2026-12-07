@@ -658,3 +658,188 @@ body.calm .tank .dc [class^="dpv-"] > g {
     transform: scale(0.94, 0.86);
   }
 }
+
+/* ---------- Lot 4 : Grand récif et Étoiles ---------- */
+.dc .dpt-xmur,
+.dc .dpv-gli > g {
+  opacity: 0;
+}
+/* petits poissons qui vont et viennent */
+.tank .dc .dpr-xban {
+  animation: dpxBan 3.6s ease-in-out infinite alternate;
+}
+@keyframes dpxBan {
+  from {
+    transform: translate(-2.5px, 0.6px);
+  }
+  to {
+    transform: translate(2.5px, -0.6px);
+  }
+}
+/* banc qui se disperse puis revient */
+.dc.dtap .dpt-xsca {
+  animation: dpxSca 2s ease-in-out both;
+}
+@keyframes dpxSca {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25%,
+  55% {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+/* chromis qui plongent sous la table */
+.dc.dtap .dpt-xdive {
+  animation: dpxDiv 2s ease-in-out both;
+}
+@keyframes dpxDiv {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(0, 18px);
+    opacity: 0.7;
+  }
+  40%,
+  60% {
+    transform: translate(0, 26px);
+    opacity: 0;
+  }
+  80% {
+    opacity: 1;
+  }
+}
+/* murène qui sort la tête */
+.dc.dtap .dpt-xmur {
+  animation: dpxMur 2s ease-in-out both;
+}
+@keyframes dpxMur {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px);
+  }
+  20%,
+  70% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(-4deg);
+  }
+  45% {
+    transform: translate(0, -1px) rotate(3deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 6px);
+  }
+}
+/* gorgone pliée par le courant */
+.dc.dtap .dpt-xgor {
+  animation: dpxGor 1.9s ease-in-out both;
+}
+@keyframes dpxGor {
+  0%,
+  100% {
+    transform: skewX(0);
+  }
+  30% {
+    transform: skewX(-8deg) scaleY(0.97);
+  }
+  65% {
+    transform: skewX(4deg);
+  }
+}
+/* éponges tubes qui se contractent */
+.dc.dtap .dpt-xtbs {
+  animation: dpxTbs 1.4s ease-in-out both;
+}
+@keyframes dpxTbs {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.06, 0.9);
+  }
+  55% {
+    transform: scale(0.97, 1.04);
+  }
+}
+/* coraux mous : respirent, se dégonflent au toucher */
+.tank .dc .dpr-xres {
+  animation: dpxRes 4s ease-in-out infinite alternate;
+}
+@keyframes dpxRes {
+  from {
+    transform: scale(0.97);
+  }
+  to {
+    transform: scale(1.03);
+  }
+}
+.dc.dtap .dpt-xdef {
+  animation: dpxDef 2s ease-in-out both;
+}
+@keyframes dpxDef {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  30%,
+  50% {
+    transform: scale(0.78, 0.7);
+  }
+}
+/* fusée : le moteur tousse */
+.dc.dtap .dpt-xfus {
+  animation: dpxFus 1.3s linear both;
+}
+@keyframes dpxFus {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  10%,
+  30%,
+  50% {
+    transform: translate(-0.8px, 0.4px) rotate(-0.8deg);
+  }
+  20%,
+  40%,
+  60% {
+    transform: translate(0.8px, -0.4px) rotate(0.8deg);
+  }
+  75% {
+    transform: translate(0, 0) rotate(0.3deg);
+  }
+}
+/* visites : la météorite s'éteint pendant que la seiche se camoufle, le givre brille derrière le manchot */
+.dc.dvsei .dpv-met {
+  animation: dpxMet 9s ease-in-out both;
+}
+@keyframes dpxMet {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  80% {
+    opacity: 0.35;
+  }
+}
+.dc.dvman .dpv-gli > g {
+  animation: dpxGli 4s ease-out both;
+}
+@keyframes dpxGli {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
