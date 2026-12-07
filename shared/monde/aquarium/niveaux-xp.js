@@ -191,9 +191,9 @@
         $(".aqfs") || aquaScreen();
         aqTabTo("fish");
         setTimeout(() => {
-          const b = F && document.querySelector(`#aql [data-v="f:${F.id}"]`),
-            i = b && b.closest(".ai");
-          i && (i.scrollIntoView({ block: "center", behavior: calme() ? "auto" : "smooth" }), i.classList.add("aqhl"));
+          const b = F && (document.querySelector(`#aqsh.bq2 .bqc[data-k="f:${F.id}"]`) || document.querySelector(`#aql [data-v="f:${F.id}"]`)),
+            i = b && b.closest(".bqc,.ai");
+          i && (i.scrollIntoView({ block: "nearest", inline: "center", behavior: calme() ? "auto" : "smooth" }), i.classList.add("aqhl"));
         }, 380);
       } catch (x) {}
     });

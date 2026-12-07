@@ -1,0 +1,471 @@
+/* Nouvelle boutique de l'aquarium (étape 6, déc. 2026 ; maquette validée par l'utilisateur : mélange A + C).
+   Feuille qui monte du bas, 5 sections en bulles illustrées (Poissons, Décors, Plantes et coraux, Spéciaux, Packs),
+   fond qui change de teinte et de motif selon la section, cartes sur 3 rangées (2 en tablette) qui défilent
+   vers la droite sans pages, fond de l'aquarium d'origine derrière chaque carte, tri en bas par aquarium
+   (ou par catégorie dans Spéciaux). À l'ouverture, la boutique se place sur les derniers objets débloqués.
+   Toute la logique d'achat reste celle d'avant (aqBuy, aqTL, aqGLk, aqXL, pkbuy…) : ici, seulement l'affichage.
+   Les jardins gardent l'ancienne boutique. Mode calme : fondus seulement, motifs immobiles. */
+(() => {
+  if (typeof aqPanel !== "function") return;
+  const SHOP = ["fish", "deco", "pco", "spe", "pack"];
+  const calme = () => document.body.classList.contains("calm");
+  const jardin = () => !!document.querySelector(".aqfs.gdn");
+
+  /* ---------- Pack Crustacés : dessins 2D et objets du catalogue ---------- */
+  const W = (s) => `<svg x="-8" y="-12" width="100" height="70" viewBox="0 0 100 70" overflow="visible">${s}</svg>`;
+  const DES = {
+    zv_crabe: W(
+      '<ellipse cx="50" cy="62" rx="30" ry="4" fill="#0e1f2c" opacity=".14"/><g stroke="#b8401c" stroke-width="4" stroke-linecap="round" fill="none"><path d="M31 47l-12 8M33 51l-9 10M69 47l12 8M67 51l9 10M35 41l-13-7M65 41l13-7"/></g><path d="M22 31c-8-2-12-10-8-17 4 2 8 0 10-4 7 4 7 15-2 21z" fill="#e2582a"/><path d="M78 31c8-2 12-10 8-17-4 2-8 0-10-4-7 4-7 15 2 21z" fill="#e2582a"/><path d="M15 17c2 3 5 3 8 1" stroke="#ff9a6a" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="43" rx="25" ry="15.5" fill="#ef6d33"/><path d="M25 46c6 8 16 12 25 12s19-4 25-12c-6 4-15 6-25 6s-19-2-25-6z" fill="#c8461e"/><ellipse cx="43" cy="36" rx="12" ry="5" fill="#ffb08a" opacity=".6"/><circle cx="36" cy="44" r="1.6" fill="#ffc2a0"/><circle cx="62" cy="42" r="1.8" fill="#ffc2a0"/><path d="M42 29v-9M58 29v-9" stroke="#c8461e" stroke-width="2.6" stroke-linecap="round"/><circle cx="42" cy="19" r="3.6" fill="#fff"/><circle cx="58" cy="19" r="3.6" fill="#fff"/><circle cx="42.6" cy="19.5" r="1.9" fill="#1a2240"/><circle cx="58.6" cy="19.5" r="1.9" fill="#1a2240"/><circle cx="43.2" cy="18.6" r=".7" fill="#fff"/><circle cx="59.2" cy="18.6" r=".7" fill="#fff"/><path d="M45 48q5 3 10 0" stroke="#9a3214" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    ),
+    zv_crevette: W(
+      '<path d="M76 24q-24-20-58-6" stroke="#fff" stroke-width="1.6" fill="none" opacity=".9"/><path d="M74 28q-22-10-52 2" stroke="#fff" stroke-width="1.2" fill="none" opacity=".8"/><path d="M70 32c6 10-2 24-16 26-14 2-26-4-30-12 8 2 14-2 18-8 6-8 20-14 28-6z" fill="#ffcf9e"/><path d="M70 32c4 7 1 16-6 21 3-7 3-14 0-19z" fill="#f0a878"/><path d="M47 30c4 6 2 16-4 22M57 28c4 6 4 16-2 24" stroke="#d8302a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M52 29v25" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/><path d="M24 46l-11 7 4-11z" fill="#ffb98a"/><path d="M24 46l-9 2" stroke="#d8302a" stroke-width="2" stroke-linecap="round"/><circle cx="71" cy="30" r="3.2" fill="#1a2240"/><circle cx="71.8" cy="29.2" r="1" fill="#fff"/><path d="M60 54l-2 8M52 56l-2 8M44 55l-3 7M66 50l1 9" stroke="#e8a47a" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="58" cy="35" rx="8" ry="3" fill="#fff" opacity=".35"/>',
+    ),
+    zv_bernard: W(
+      '<ellipse cx="52" cy="62" rx="30" ry="4" fill="#0e1f2c" opacity=".14"/><path d="M31 57c-7-21 8-43 30-41 17 2 23 18 17 31-4 8-12 12-21 12z" fill="#f2e6d0"/><path d="M31 57c-3-8-2-16 2-22 2 10 9 18 20 21-8 3-16 3-22 1z" fill="#d9c6a4"/><path d="M39 52c-2-14 8-26 20-24 10 2 12 12 8 18" stroke="#d2b88e" stroke-width="5" fill="none"/><path d="M51 44c0-6 6-8 8-4" stroke="#c4a67a" stroke-width="4" fill="none"/><ellipse cx="46" cy="25" rx="9" ry="4" fill="#fff" opacity=".7"/><path d="M27 50c-7-4-9-12-3-15 4-1 7 2 9 6z" fill="#e04a2c"/><path d="M24 38c3-1 5 0 6 2" stroke="#ff8a6a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M28 55l-10 6M32 57l-6 8" stroke="#d83a24" stroke-width="4" stroke-linecap="round"/><path d="M25 40v-9M32 40v-8" stroke="#d83a24" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="30" r="3.2" fill="#fff"/><circle cx="32" cy="31" r="3.2" fill="#fff"/><circle cx="25.6" cy="30.4" r="1.7" fill="#1a2240"/><circle cx="32.6" cy="31.4" r="1.7" fill="#1a2240"/>',
+    ),
+    zv_homard: W(
+      '<path d="M86 36l9-6-2 10 2 10-9-6z" fill="#e8603a"/><path d="M29 36c0-8 10-12 25-12h20c8 0 14 6 14 12s-6 12-14 12H54c-15 0-25-4-25-12z" fill="#2f63b4"/><path d="M29 38c0 7 10 10 25 10h20c8 0 14-5 14-10-5 4-11 6-17 6H52c-10 0-18-2-23-6z" fill="#21498c"/><path d="M58 26v20M68 26v20M78 28v16" stroke="#1d4280" stroke-width="2.4"/><ellipse cx="49" cy="30" rx="14" ry="3.5" fill="#8ab4ee" opacity=".6"/><path d="M30 32c-8-4-14-2-18-8 8-4 14-2 18 4M30 40c-8 4-14 2-18 8 8 4 14 2 18-4" fill="#2a5aa8"/><path d="M14 22c-8-4-10-10-6-12 4 2 8 4 10 10zM14 50c-8 4-10 10-6 12 4-2 8-4 10-10z" fill="#e8603a"/><path d="M32 30L8 12M32 42L8 60" stroke="#e8603a" stroke-width="1.2"/><circle cx="34" cy="32" r="2.8" fill="#1a2240"/><circle cx="34.8" cy="31.2" r=".9" fill="#fff"/><path d="M44 48l-3 8M52 48l-2 9M60 48l-1 9" stroke="#1d4280" stroke-width="2" stroke-linecap="round"/>',
+    ),
+  };
+  try {
+    Object.assign(FSH, Object.fromEntries(Object.entries(DES).map(([k, s]) => [k, () => s])));
+  } catch (x) {}
+  const CRU = [
+    { id: "crabe", n: "Crabe", p: 210, sh: "zv_crabe", b: "#e05a2a", f: "#fbe8d8", sz: 0.9 },
+    { id: "crevette", n: "Crevette nettoyeuse", p: 250, sh: "zv_crevette", b: "#ffc890", f: "#d8302a", sz: 0.8 },
+    { id: "bernard", n: "Bernard-l'ermite", p: 280, sh: "zv_bernard", b: "#f2e6d0", f: "#d83a24", sz: 0.9 },
+    { id: "homard", n: "Homard bleu", p: 520, sh: "zv_homard", b: "#2a5aa8", f: "#e8603a", sz: 1.1 },
+  ].map((e) => ({ ...e, pk: "crustaces", pack: "crustaces", nv: 1 }));
+  const cru = (id) => FISH.find((x) => x.id === id) || CRU.find((x) => x.id === id);
+  const injCru = () =>
+    CRU.forEach((c) => {
+      const f = FISH.find((x) => x.id === c.id);
+      f ? Object.assign(f, { sh: c.sh, pk: c.pk, pack: c.pack }) : (window.aqPkHas && aqPkHas("crustaces")) || UNL() ? FISH.push(c) : 0;
+    });
+  try {
+    injCru();
+  } catch (x) {}
+  if (window.PKS && !PKS.crustaces)
+    PKS.crustaces = { n: "Pack Crustacés", px: "2,99 $", fl: 150, f: CRU.map((c) => c.id), d: [], w: null, dt: 0 };
+  if (window.aqPkGrant) {
+    const _g = aqPkGrant;
+    window.aqPkGrant = function (k) {
+      "crustaces" === k && (st.set("pk:crustaces", 1), injCru(), st.set("pk:crustaces", 0));
+      return _g.apply(this, arguments);
+    };
+  }
+
+  /* ---------- classement ---------- */
+  const PLANTES = new Set(
+    "algues corail herbier varech herbtortue bambous lotus cerisier cocotier gorgone cerveau acropora tubes mous patate tubicoles champis plumes eponge phospho".split(" "),
+  );
+  const TH = [
+    ["a", "Lagon"],
+    ["b", "Atlantide"],
+    ["c", "Zen"],
+    ["d", "Abysses"],
+    ["e", "Récif"],
+    ["f", "Étoiles"],
+  ];
+  const NMT = Object.fromEntries(TH);
+  const GTH = { sea: "a", atl: "b", zen: "c", aby: "d", rec: "e", eto: "f" };
+  const SPC = [
+    ["no", "Noël", "noel", ["#d85a6a", "#2c6a5a"]],
+    ["pe", "Pêche", "koiciel", ["#6fae86", "#2a5a6a"]],
+    ["ga", "Galacfish", "etoile", ["#7a62d8", "#221c64"]],
+    ["hi", "Histoire", "lumignon", ["#e8b45a", "#9a5a36"]],
+    ["pk", "Packs", "beluga", ["#7ec8ee", "#3463b0"]],
+  ];
+  const NIVF = () => (window.AQXP && AQXP.NIVF) || {};
+  const NIVD = () => (window.AQXP && AQXP.NIVD) || {};
+  const lvl = (x, t) => ("f" === t ? NIVF() : NIVD())[x.id] || 1;
+  const bande = (L) => "abcdef"[Math.min(5, Math.floor(L / 10))];
+  const theme = (x, t) => ("d" === t && GTH[x.g]) || bande(lvl(x, t));
+  const speF = (x) => !!(x.pk || x.lk || x.ev || x.ad || x.pe || x.gl || x.sl || x.xx);
+  const speD = (x) => !!(x.pk || x.lk || x.ad || x.ch || ["xmas", "winter", "pol"].includes(x.g));
+  const cat = (x) =>
+    x.pk ? "pk" : x.pe || x.ch ? "pe" : x.lk || x.ev || x.ad || ["xmas", "winter"].includes(x.g) ? "no" : x.sl ? "hi" : x.gl || x.xx ? "ga" : "no";
+  const niveau = () => (window.AQXP ? AQXP.niveau().L : 1);
+
+  /* état d'un objet : null = caché ; sinon {k: buy|own|lk|pack, txt, sil, nom} */
+  function etat(x, t, e) {
+    const own = "f" === t ? !!e.f[x.id] : void 0 !== e.d[x.id];
+    if ("d" === t && aqHid(x, t, e)) return null;
+    if (x.pk && !(window.aqPkHas && aqPkHas(x.pk))) {
+      if (!(window.pkOpen && pkOpen(x.pk))) return null;
+      return { k: "pack" };
+    }
+    if (own && !("d" === t && aqDup(x))) return { k: "own" };
+    if (aqXL(x)) return { k: "lk", txt: "Étape " + XM(x.lk), msg: "Se débloque à l’étape " + XM(x.lk) + " d’« Un noël pour Zeni »." };
+    if (x.pe && "f" === t && !UNL()) return { k: "lk", txt: "Pêche", sil: 1, nom: "???", msg: "Se pêche dans le jeu Pêche." };
+    if (aqGLk(x))
+      return x.ad
+        ? { k: "lk", txt: x.ad + " déc.", msg: "Offert par le calendrier de l’avent, le " + x.ad + " décembre." }
+        : x.xx
+          ? { k: "lk", txt: "???", sil: 1, nom: "???", msg: "Se débloquera plus tard." }
+          : x.sl
+            ? { k: "lk", txt: "Étape " + x.sl, msg: "Atteins l’étape " + x.sl + " de l’histoire pour le débloquer." }
+            : { k: "lk", txt: "Galacfish " + x.gl, msg: "Termine le niveau " + x.gl + " de Galacfish pour le débloquer." };
+    const r = aqTL(x, t, e);
+    if (r) {
+      if (window.AQXP && AQXP.loin(r)) return null;
+      return { k: "lk", txt: "Niveau " + r, L: r, msg: "Se débloque au niveau " + r + " de l’aquarium." };
+    }
+    if ("f" === t && "gardien" === x.id && !e.f.hockey && !own)
+      return { k: "lk", txt: "???", sil: 1, nom: "???", msg: "Se débloque après ???" };
+    return { k: "buy" };
+  }
+
+  /* ---------- dessins ---------- */
+  const dsvg = (d) => (d ? `<svg viewBox="${d.vb || "0 0 100 100"}" aria-hidden="true">${d.svg}</svg>` : "");
+  const DS = (id) => dsvg(DECO.find((x) => x.id === id));
+  const FS = (id) => {
+    const f = cru(id);
+    return f ? fishSVG(f) : "";
+  };
+  const BUL = '<i class="bqbu" aria-hidden="true"></i>';
+  const GIFT =
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="90" rx="32" ry="5" fill="#0e1f2c" opacity=".15"/><path d="M18 44h64v40a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z" fill="#e86a8a"/><path d="M18 44h64v10H18z" fill="#c94f72"/><rect x="13" y="32" width="74" height="16" rx="5" fill="#f689a6"/><rect x="13" y="32" width="74" height="6" rx="3" fill="#ffb3c6" opacity=".7"/><path d="M43 32h14v58H43z" fill="#ffd36b"/><path d="M43 32h5v58h-5z" fill="#fff0b8" opacity=".7"/><path d="M50 32c-8-14-26-18-28-8-2 9 16 9 28 8zM50 32c8-14 26-18 28-8 2 9-16 9-28 8z" fill="#ffc94a"/><path d="M50 32c-6-9-17-12-19-7" stroke="#fff0b8" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="50" cy="31" r="6" fill="#f5b43a"/><path d="M26 58v22" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35"/></svg>';
+  const STAR =
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8l10 26 28 2-21 18 7 28-24-15-24 15 7-28-21-18 28-2z" fill="#ffd45a"/><path d="M50 8l10 26 28 2-21 18 7 28-24-15z" fill="#f3b432"/><path d="M50 18l6 18-6 4z" fill="#fff4c2" opacity=".85"/><path d="M84 4v16M76 12h16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M16 74v12M10 80h12" stroke="#bfe8ff" stroke-width="2.5" stroke-linecap="round"/><circle cx="86" cy="80" r="3" fill="#bfe8ff"/></svg>';
+  const XI = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  const FL = (s) =>
+    `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${s ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const LOCK =
+    '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+  const TABS = [
+    ["fish", "Poissons", () => FS("rouge"), ["#ffe08a", "#f39a3a"]],
+    ["deco", "Décors", () => DS("chateau"), ["#9fe0ff", "#3a86d6"]],
+    ["pco", "Plantes et coraux", () => DS("corail"), ["#b9f0a8", "#3fae6a"]],
+    ["spe", "Spéciaux", () => STAR, ["#e0c6ff", "#8a5ee0"]],
+    ["pack", "Packs", () => GIFT, ["#ffc2d4", "#e2587e"]],
+  ];
+
+  /* motifs du fond (un par section) et lumière du haut */
+  const R = (a, f) => a.map(f).join("");
+  const MOT = {
+    fish: () =>
+      `<svg viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice"><g class="bqm-nage">${R(
+        [[250, 18, 0.75], [175, 98, 0.55], [330, 612, 0.85], [200, 650, 0.6], [8, 640, 0.6]],
+        ([x, y, k]) =>
+          `<g transform="translate(${x} ${y}) scale(${k})" fill="#fff3d6" opacity=".26"><path d="M0 0c8-8 22-8 30 0l8-6v12l-8-6c-8 8-22 8-30 0z"/><path d="M-18 14c6-6 16-6 22 0l6-4v8l-6-4c-6 6-16 6-22 0z" opacity=".8"/><path d="M14 22c5-5 13-5 18 0l5-4v8l-5-4c-5 5-13 5-18 0z" opacity=".6"/></g>`,
+      )}</g></svg>`,
+    deco: () =>
+      `<svg viewBox="0 0 390 700" preserveAspectRatio="xMidYMax slice"><g fill="#d8f4ff" opacity=".16"><path d="M0 700V560c40-10 70 6 110-4s80-30 130-14 90 10 150-6V700z"/><path d="M-10 640h40v-90a20 20 0 0 1 40 0v90h30v-60h20v60"/><rect x="300" y="520" width="16" height="130" rx="3"/><rect x="340" y="545" width="16" height="105" rx="3"/><path d="M292 520h72v-12h-72z"/></g><g stroke="#e8f8ff" stroke-width="1.4" fill="none" opacity=".1"><path d="M0 610c60-14 120 10 190-2s130-16 200 0"/><path d="M0 650c70-12 130 10 200 0s120-12 190 2"/></g></svg>`,
+    pco: () =>
+      `<svg viewBox="0 0 390 700" preserveAspectRatio="xMidYMax slice"><g fill="none" stroke="#c8f5d6" stroke-linecap="round" opacity=".24">${R(
+        [[12, 4], [30, 3], [48, 5], [340, 4], [358, 6], [378, 3]],
+        ([x, w], i) => `<g class="bqm-alg" style="transform-origin:${x}px 700px;animation-delay:${-i * 1.3}s"><path stroke-width="${w}" d="M${x} 700c${i % 2 ? 14 : -14}-60 ${i % 2 ? -16 : 16}-110 0-${170 + i * 25}"/></g>`,
+      )}</g><g fill="#c8f5d6" opacity=".1"><circle cx="70" cy="690" r="26"/><circle cx="320" cy="694" r="30"/></g></svg>`,
+    spe: () =>
+      `<svg viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice">${R(
+        [[250, 22, 7], [330, 64, 5], [190, 96, 4], [372, 330, 6], [10, 300, 5], [110, 640, 7], [300, 630, 9], [200, 676, 5], [30, 600, 4]],
+        ([x, y, r], i) =>
+          `<g class="bqm-sc" style="animation-delay:${-i * 0.9}s"><path d="M${x} ${y - r}q1 ${r - 1} ${r} ${r}q-${r - 1} 1-${r} ${r}q-1-${r - 1}-${r}-${r}q${r - 1}-1 ${r}-${r}z" fill="#fff4c8" opacity=".45"/></g>`,
+      )}</svg>`,
+    pack: () =>
+      `<svg viewBox="0 0 390 700" preserveAspectRatio="none"><g opacity=".14" fill="#ffe2ec"><path d="M-20 0h70L170 700H60z"/><path d="M150 0h40l140 700h-60z"/><path d="M300 0h60l60 700h-50z"/></g><g fill="#fff" opacity=".18"><circle cx="40" cy="500" r="3"/><circle cx="360" cy="420" r="4"/><circle cx="330" cy="610" r="2.5"/><circle cx="60" cy="640" r="3.5"/></g></svg>`,
+  };
+  const TOP = {
+    fish: () =>
+      `<svg viewBox="0 0 390 260" preserveAspectRatio="xMidYMid slice"><g fill="#fff6dc">${R(
+        [[60, 60, 26, 0.18], [120, 30, 14, 0.22], [300, 50, 34, 0.14], [350, 120, 16, 0.18], [200, 110, 10, 0.2], [30, 150, 12, 0.15], [250, 170, 20, 0.1]],
+        ([x, y, r, o]) => `<circle cx="${x}" cy="${y}" r="${r}" opacity="${o}"/>`,
+      )}</g></svg>`,
+    deco: () =>
+      `<svg viewBox="0 0 390 260" preserveAspectRatio="none"><g fill="#e6f8ff">${R(
+        [[20, 60, 0.16], [110, 40, 0.12], [210, 70, 0.15], [300, 45, 0.11]],
+        ([x, w, o]) => `<path d="M${x} -10h${w}l${w * 1.6} 280h-${w}z" opacity="${o}"/>`,
+      )}</g></svg>`,
+    pco: () =>
+      `<svg viewBox="0 0 390 260" preserveAspectRatio="xMidYMid slice"><g fill="#eaffd8">${R(
+        [[40, 40, 30, 22, 0.16], [150, 20, 24, 16, 0.13], [260, 60, 36, 24, 0.15], [350, 30, 20, 14, 0.14], [90, 140, 22, 14, 0.1], [220, 160, 28, 18, 0.09], [330, 150, 18, 12, 0.1]],
+        ([x, y, a, b, o]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" opacity="${o}"/>`,
+      )}</g></svg>`,
+    spe: () =>
+      `<svg viewBox="0 0 390 260" preserveAspectRatio="xMidYMid slice"><ellipse cx="120" cy="40" rx="160" ry="70" fill="#d9c6ff" opacity=".16"/><ellipse cx="320" cy="90" rx="110" ry="50" fill="#ffd9f2" opacity=".1"/><g fill="#fff">${Array.from(
+        { length: 34 },
+        (_, i) => `<circle cx="${(i * 97) % 390}" cy="${(i * 53) % 230}" r="${i % 5 ? 0.9 : 1.6}" opacity="${0.35 + (i % 3) * 0.15}"/>`,
+      ).join("")}</g></svg>`,
+    pack: () =>
+      `<svg viewBox="0 0 390 260" preserveAspectRatio="xMidYMid slice"><g fill="#ffe4ee">${R(
+        [[50, 50, 28, 0.16], [140, 90, 18, 0.12], [230, 30, 22, 0.14], [320, 80, 32, 0.12], [370, 20, 12, 0.18], [90, 180, 14, 0.1], [280, 190, 20, 0.08]],
+        ([x, y, r, o]) => `<circle cx="${x}" cy="${y}" r="${r}" opacity="${o}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="1.2" opacity="${o * 1.2}"/>`,
+      )}</g></svg>`,
+  };
+
+  /* vignettes des aquariums (fond des cartes et puces du tri) : une feuille de style, une seule fois */
+  let VG = 0;
+  const vignettes = () => {
+    if (VG || !window.AQMES) return;
+    VG = 1;
+    const css = TH.map(([m]) => {
+      try {
+        const v = AQMES.vignette(m),
+          c = document.createElement("canvas");
+        c.width = 220;
+        c.height = Math.round((220 * v.height) / v.width);
+        c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+        const u = c.toDataURL("image/jpeg", 0.72);
+        return `.bq .m-${m}{--vg:url(${u})}`;
+      } catch (x) {
+        return "";
+      }
+    }).join("");
+    const s = document.createElement("style");
+    s.id = "bqvg";
+    s.textContent = css;
+    document.head.appendChild(s);
+  };
+
+  /* ---------- état de la boutique ---------- */
+  const S = { tab: "fish", f: { fish: "t", deco: "t", pco: "t", spe: "t" }, sx: {}, frais: 0 };
+  window.BQ = S;
+
+  function cartes(tab, e) {
+    const L = [];
+    const add = (x, t, et, m, tag, lv) => et && L.push({ x, t, et, m, tag, lv });
+    if ("spe" === tab) {
+      SPC.forEach(([k, nm]) => {
+        FISH.filter((x) => speF(x) && cat(x) === k).forEach((x) => add(x, "f", etat(x, "f", e), "s-" + k, nm, 0));
+        "pk" === k &&
+          Object.keys(window.PKS || {}).forEach((p) =>
+            PKS[p].f.forEach((id) => FISH.some((y) => y.id === id) || add(cru(id), "f", etat(cru(id), "f", e), "s-pk", nm, 0)),
+          );
+        DECO.filter((x) => speD(x) && cat(x) === k).forEach((x) => add(x, "d", etat(x, "d", e), "s-" + k, nm, 0));
+      });
+      return L;
+    }
+    if ("fish" === tab)
+      FISH.filter((x) => !speF(x))
+        .sort((a, b) => lvl(a, "f") - lvl(b, "f"))
+        .forEach((x) => add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f")));
+    else
+      DECO.filter((x) => !speD(x) && ("pco" === tab) === PLANTES.has(x.id))
+        .sort((a, b) => lvl(a, "d") - lvl(b, "d"))
+        .forEach((x) => add(x, "d", etat(x, "d", e), "m-" + theme(x, "d"), NMT[theme(x, "d")], lvl(x, "d")));
+    return L;
+  }
+  function carte(o) {
+    const { x, t, et } = o,
+      art = "f" === t ? fishSVG(x) : dsvg(x),
+      nom = et.nom || x.n;
+    let pill, a = "";
+    if ("own" === et.k) pill = '<span class="bqp own">✓ Possédé</span>';
+    else if ("pack" === et.k) ((pill = '<span class="bqp pk">Voir le pack</span>'), (a = ' data-a="aqtab" data-v="pack"'));
+    else if ("lk" === et.k)
+      ((pill = `<span class="bqp lkp">${LOCK} ${esc(et.txt)}</span>`), (a = ` data-a="bqlk" data-v="${esc(et.msg || "")}"`));
+    else
+      ((pill = `<span class="bqp${!UNL() && fl < x.p ? " low" : ""}">${x.p ? x.p + " " + BUL : "Obtenir"}</span>`),
+        (a = ` data-a="aqbuy" data-v="${t}:${x.id}"`));
+    return `<div class="bqc ${o.m}${"lk" === et.k ? " lk" : ""}${et.sil ? " sil" : ""}${"own" === et.k ? " own" : ""}"${a} data-l="${o.lv || 0}" data-k="${t}:${x.id}" role="button" tabindex="0" aria-label="${esc(nom)}"><div class="bqart${"d" === t ? " dq" : ""}">${art}</div><b class="bqn">${esc(nom)}</b>${pill}</div>`;
+  }
+  function filtres(tab, L) {
+    if ("spe" === tab) {
+      const ks = SPC.filter(([k]) => L.some((o) => o.m === "s-" + k));
+      return [["t", "Tout", '<b class="all"></b>']].concat(
+        ks.map(([k, nm, f, c]) => [k, nm, `<b class="spc" style="--c1:${c[0]};--c2:${c[1]}">${FS(f)}</b>`]),
+      );
+    }
+    const ms = TH.filter(([m]) => L.some((o) => o.m === "m-" + m));
+    return [["t", "Tout", '<b class="all"></b>']].concat(ms.map(([m, nm]) => [m, nm, `<b class="vg m-${m}"></b>`]));
+  }
+
+  /* ---------- Packs ---------- */
+  const PKV = {
+    polaire: {
+      c: ["#7ec8ee", "#3463b0"],
+      cont: "4 bébés animaux · Aquarium Polaire · 3 décors",
+      sc: () =>
+        `<div class="a" style="left:3%;bottom:4%;width:34%;height:62%">${DS("pglace")}</div><div class="a" style="right:3%;bottom:4%;width:30%;height:58%">${DS("psapin")}</div><div class="a" style="left:29%;top:20%;width:42%;height:42%">${FS("beluga")}</div><div class="a" style="left:51%;bottom:6%;width:26%;height:36%">${FS("bebeping")}</div>`,
+    },
+    crustaces: {
+      c: ["#ffb08a", "#c0504a"],
+      cont: "4 crustacés pour tous tes aquariums",
+      sc: () =>
+        `<div class="a" style="left:4%;bottom:4%;width:34%;height:46%">${FS("crabe")}</div><div class="a" style="left:31%;top:14%;width:40%;height:46%">${FS("homard")}</div><div class="a" style="right:4%;bottom:4%;width:30%;height:46%">${FS("bernard")}</div><div class="a" style="left:46%;bottom:2%;width:22%;height:32%">${FS("crevette")}</div>`,
+    },
+  };
+  function packs() {
+    const ks = Object.keys(window.PKS || {}).filter((k) => PKV[k] && ((window.pkOpen && pkOpen(k)) || (window.aqPkHas && aqPkHas(k))));
+    if (!ks.length) return '<p class="bqvide">Les packs arriveront prochainement !</p>';
+    const mag = typeof shopOn === "function" && shopOn() ? (typeof inStore === "function" && inStore() ? " · Google Play" : " · Stripe") : "";
+    return (
+      '<div class="bqpk">' +
+      ks
+        .map((k) => {
+          const P = PKS[k],
+            V = PKV[k],
+            own = window.aqPkHas && aqPkHas(k),
+            tiles = P.f.map((id) => `<li><span>${FS(id)}</span>${esc(cru(id).n.replace(/^Bébé /, "").replace(/ nettoyeuse| bleu|-l'ermite/, ""))}</li>`).join("");
+          return `<div class="bqpc${own ? " own" : ""}" style="--a:${V.c[0]};--b:${V.c[1]}"><div class="sc">${V.sc()}<span class="rib">${own ? "Acheté ✓" : "Nouveau"}</span><div class="bon">+${P.fl} ${BUL}<small>bulles offertes</small></div></div><div class="bd"><h3>${P.n}</h3><ul>${tiles}</ul>${own ? '<button class="go" data-a="pkinv">Voir dans l’inventaire</button>' : `<button class="go" data-a="pkbuy" data-v="${k}">${P.px}</button>`}<small class="nt">À vie · ${V.cont}${mag} · CAD, taxes en sus</small></div></div>`;
+        })
+        .join("") +
+      "</div><p class=\"bqnote\">Achat unique, gardé à vie dans tous tes aquariums</p>"
+    );
+  }
+
+  /* ---------- rendu ---------- */
+  function rendre() {
+    const sh = $("#aqsh");
+    if (!sh) return;
+    vignettes();
+    const e = aqRead(),
+      tab = S.tab;
+    sh.classList.add("bq2");
+    let bq = sh.querySelector(".bq");
+    if (!bq) {
+      bq = document.createElement("div");
+      bq.className = "bq";
+      bq.innerHTML =
+        `<div class="bqfd">${TABS.map(([k]) => `<div class="bqbg t-${k}"><div class="bqtop">${TOP[k]()}</div><div class="bqmot">${MOT[k]()}</div></div>`).join("")}</div>` +
+        `<div class="bqh aqsht"><i class="bqgr"></i><div class="bqhd"><h2>Boutique</h2><span class="bqsol"></span><span class="bqsp"></span><button class="bqx" data-a="aqclose" aria-label="Fermer">${XI}</button></div>` +
+        `<div class="bqtb">${TABS.map(([k, nm, ic, c]) => `<button data-a="aqtab" data-v="${k}" class="t-${k}"><i style="--c1:${c[0]};--c2:${c[1]}">${ic()}</i><span>${nm}</span></button>`).join("")}</div></div>` +
+        '<div class="bqcorps"></div>';
+      sh.appendChild(bq);
+    }
+    bq.dataset.tab = tab;
+    bq.querySelector(".bqsol").innerHTML = `${FLX()} ${BUL}`;
+    bq.querySelectorAll(".bqtb button").forEach((b) => b.classList.toggle("on", b.dataset.v === tab));
+    bq.querySelectorAll(".bqbg").forEach((b) => b.classList.toggle("on", b.classList.contains("t-" + tab)));
+    const C = bq.querySelector(".bqcorps");
+    if ("pack" === tab) {
+      C.innerHTML = packs();
+      return;
+    }
+    const tous = cartes(tab, e),
+      F = filtres(tab, tous);
+    F.some(([k]) => k === S.f[tab]) || (S.f[tab] = "t");
+    const fk = S.f[tab],
+      L = "t" === fk ? tous : tous.filter((o) => o.m === ("spe" === tab ? "s-" : "m-") + fk);
+    const old = C.querySelector(".bqg"),
+      memeVue = old && old.dataset.v === tab + ":" + fk && !S.frais,
+      sx = memeVue ? old.scrollLeft : 0;
+    C.innerHTML =
+      `<div class="bqgw"><div class="bqg" data-v="${tab}:${fk}">${L.length ? L.map(carte).join("") : '<p class="bqvide">Rien ici pour l’instant.</p>'}</div><button class="bqar g" data-a="bqar" data-v="-1" aria-label="Précédent">${FL(0)}</button><button class="bqar d" data-a="bqar" data-v="1" aria-label="Suivant">${FL(1)}</button></div>` +
+      `<div class="bqrl"><div class="bqbar"><i></i></div><div class="bqft">${F.map(([k, nm, im]) => `<button data-a="bqf" data-v="${k}" class="${k === fk ? "on" : ""}" aria-label="${nm}">${im}<em>${nm}</em></button>`).join("")}</div></div>`;
+    const g = C.querySelector(".bqg");
+    taille(g);
+    if (memeVue) g.scrollLeft = sx;
+    else derniers(g);
+    S.frais = 0;
+    g.onscroll = () => barre(g);
+    barre(g);
+    const ft = C.querySelector(".bqft .on");
+    ft && ft.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }
+  /* rangées : 3 sur téléphone, 2 si la place manque (tablette en paysage) */
+  function taille(g) {
+    if (!g) return;
+    const H = g.clientHeight,
+      gap = 10,
+      r = H >= 3 * 128 + 2 * gap ? 3 : 2,
+      h = Math.min(170, Math.floor((H - gap * (r - 1)) / r));
+    g.style.setProperty("--r", r);
+    g.style.setProperty("--ch", h + "px");
+    g.style.setProperty("--cw", Math.round(h * 1.14) + "px");
+  }
+  /* se placer sur les derniers objets débloqués (niveau courant) */
+  function derniers(g) {
+    const L = niveau();
+    let c = null;
+    g.querySelectorAll(".bqc").forEach((x) => {
+      const l = +x.dataset.l;
+      l && l <= L && !x.classList.contains("lk") && (!c || l >= +c.dataset.l) && (c = x);
+    });
+    if (!c) return (g.scrollLeft = 0);
+    const cw = c.offsetWidth + 10;
+    g.scrollLeft = Math.max(0, c.offsetLeft - g.offsetLeft - 16 - cw);
+  }
+  function barre(g) {
+    const C = g.closest(".bqcorps"),
+      i = C && C.querySelector(".bqbar i"),
+      max = g.scrollWidth - g.clientWidth;
+    if (!i) return;
+    const w = Math.min(1, g.clientWidth / Math.max(1, g.scrollWidth));
+    i.style.width = w * 100 + "%";
+    i.style.left = (max > 0 ? (g.scrollLeft / max) * (1 - w) : 0) * 100 + "%";
+    C.querySelector(".bqar.g").classList.toggle("off", g.scrollLeft < 4);
+    C.querySelector(".bqar.d").classList.toggle("off", g.scrollLeft > max - 4);
+    C.querySelector(".bqbar").classList.toggle("off", max < 4);
+  }
+  const quitter = () => {
+    const sh = $("#aqsh");
+    sh && sh.classList.remove("bq2");
+  };
+
+  /* ---------- branchements ---------- */
+  Object.assign(act, {
+    bqf: (k) => {
+      S.f[S.tab] = k;
+      S.frais = 1;
+      rendre();
+    },
+    bqar: (d) => {
+      const g = $("#aqsh .bqg");
+      if (!g) return;
+      const c = g.querySelector(".bqc"),
+        cw = c ? c.offsetWidth + 10 : 160,
+        n = Math.max(1, Math.floor((g.clientWidth - 16) / cw) - 1);
+      g.scrollBy({ left: +d * n * cw, behavior: calme() ? "auto" : "smooth" });
+    },
+    bqlk: (m) => {
+      m && (typeof shToast === "function" ? shToast(m) : msg(m));
+      const c = document.activeElement && document.activeElement.closest && document.activeElement.closest(".bqc");
+      c && !calme() && (c.classList.remove("nope"), void c.offsetWidth, c.classList.add("nope"));
+    },
+  });
+  {
+    const _o = aqOpenSh;
+    aqOpenSh = function (k) {
+      const sh = $("#aqsh");
+      sh && !sh.classList.contains("open") && SHOP.includes(k) && ((S.frais = 1), (S.f = { fish: "t", deco: "t", pco: "t", spe: "t" }));
+      return _o.apply(this, arguments);
+    };
+  }
+  {
+    const _p = aqPanel;
+    aqPanel = function () {
+      if (SHOP.includes(aqTab) && !jardin()) {
+        S.tab = aqTab;
+        try {
+          return rendre();
+        } catch (x) {
+          console.error(x);
+        }
+      }
+      quitter();
+      return _p.apply(this, arguments);
+    };
+  }
+  /* le doigt (souris) fait glisser la grille sur ordinateur ; un vrai glissement n'achète rien */
+  {
+    let d = null;
+    document.addEventListener("pointerdown", (e) => {
+      const g = e.pointerType === "mouse" && e.target.closest && e.target.closest("#aqsh .bqg");
+      d = g ? { g, x: e.clientX, s: g.scrollLeft, m: 0 } : null;
+    });
+    document.addEventListener("pointermove", (e) => {
+      if (!d) return;
+      const dx = e.clientX - d.x;
+      Math.abs(dx) > 6 && (d.m = 1);
+      d.m && (d.g.scrollLeft = d.s - dx);
+    });
+    document.addEventListener("pointerup", () => {
+      if (d && d.m) {
+        const sw = (ev) => (ev.stopPropagation(), ev.preventDefault());
+        addEventListener("click", sw, { capture: !0, once: !0 });
+        setTimeout(() => removeEventListener("click", sw, !0), 50);
+      }
+      d = null;
+    });
+    addEventListener("resize", () => {
+      const g = $("#aqsh .bqg");
+      g && (taille(g), barre(g));
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!$("#aqsh.open.bq2") || !["ArrowLeft", "ArrowRight"].includes(e.key) || e.target.closest("input,textarea")) return;
+      act.bqar("ArrowRight" === e.key ? 1 : -1);
+    });
+  }
+})();

@@ -190,7 +190,8 @@
     };
   }
   /* Le Pack Polaire n'apparaît qu'à partir du 27 décembre 2026 */
-  const pkOpen = () => UNL() || Date.now() >= new Date(2026, 11, 27).getTime();
+  /* chaque pack a sa date d'ouverture (dt) ; sans argument = Pack Polaire */
+  const pkOpen = (k) => UNL() || Date.now() >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 27).getTime());
   window.pkOpen = pkOpen;
 
   /* ---------- Pack Polaire : possession, injection dans chaque aquarium ---------- */
@@ -202,6 +203,7 @@
       f: ["phoque", "bebeping", "beluga", "narval"],
       d: ["pglace", "psapin", "pgrotte"],
       w: "polaire",
+      dt: new Date(2026, 11, 27).getTime(),
     },
   };
   window.PKS = PKS;
@@ -214,7 +216,7 @@
       const P = PKS[k];
       P.f.forEach((id) => e.f[id] || (e.f[id] = { t: Date.now() - HR, on: 0 }));
       P.d.forEach((id) => void 0 === e.d[id] && (e.d[id] = 0));
-      (e.ws = e.ws || ["nuit"]).includes(P.w) || e.ws.push(P.w);
+      P.w && ((e.ws = e.ws || ["nuit"]).includes(P.w) || e.ws.push(P.w));
     });
     return e;
   };
@@ -243,7 +245,7 @@
       $("#pkcard") && ($("#pkcard").outerHTML = pkCard(k, 1));
     } catch (x) {}
     if (!quiet) {
-      const t = "❄ " + P.n + " débloqué ! Retrouve-le dans l’Inventaire, section Polaire.";
+      const t = "❄ " + P.n + " débloqué ! Retrouve-le dans l’Inventaire.";
       ((mt = "m-aq"), "function" == typeof gToast ? gToast(t) : msg(t));
       try {
         (sfx(880, 0.3), setTimeout(() => sfx(1320, 0.4), 160));
@@ -272,7 +274,7 @@
     '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="rgba(160,220,255,.25)" stroke="#bfe8ff" stroke-width="1.4"/><ellipse cx="9" cy="8.6" rx="2.6" ry="1.6" fill="#fff" opacity=".85" transform="rotate(-30 9 8.6)"/></svg>';
   window.pkCard = (k, small) => {
     const P = PKS[k];
-    if (!P || (!pkOpen() && !has(k))) return "";
+    if (!P || (!pkOpen(k) && !has(k))) return "";
     const own = has(k),
       tile = (svg, n, c = "") => `<li class="${c}"><span class="pqi">${svg}</span><em>${n}</em></li>`,
       an = P.f
@@ -295,7 +297,7 @@
       const P = PKS[k];
       if (!P) return;
       if (has(k)) return shToast("Tu as déjà le " + P.n + ".");
-      if (!pkOpen()) return shToast("Les packs arriveront prochainement !");
+      if (!pkOpen(k)) return shToast("Les packs arriveront prochainement !");
       if (UNL()) {
         ((fl += P.fl), st.set("fl", fl));
         try {
@@ -349,7 +351,7 @@
             o = ("f" === k ? FISH : "d" === k ? DECO : WATER).find((x) => x.id === id);
           if (!isPk(o) || has(o.pk)) return;
           const row = b.closest(".ai");
-          if (!pkOpen()) return void (row && row.remove());
+          if (!pkOpen(o.pk)) return void (row && row.remove());
           const sm = row && row.querySelector("small");
           (sm && (sm.textContent = "Inclus dans le " + PKS[o.pk].n),
             row && row.classList.add("pqrow"),
@@ -368,7 +370,7 @@
     aqBuy = function (e) {
       const [k, id] = String(e).split(":"),
         o = ("f" === k ? FISH : "d" === k ? DECO : WATER).find((x) => x.id === id);
-      if (isPk(o) && !has(o.pk)) return pkOpen() ? aqTabTo("pack") : void 0;
+      if (isPk(o) && !has(o.pk)) return pkOpen(o.pk) ? aqTabTo("pack") : void 0;
       return _by.apply(this, arguments);
     };
   }

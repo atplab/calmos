@@ -12,7 +12,8 @@ const SITE='https://atplab.github.io/calmos/';
 const ORIGINS=['https://atplab.github.io'];
 const PACKS={p1:{f:100,c:99},p2:{f:350,c:299},p3:{f:700,c:499},p4:{f:2000,c:999},p5:{f:4500,c:1999},
   /* packs à vie (non consommables) : bulles offertes + contenu débloqué (buys/<uid>.pk.<id> = 1) */
-  polaire:{f:200,c:350,pk:'polaire',nm:'Pack Polaire',play:'pack_polaire'}};
+  polaire:{f:200,c:350,pk:'polaire',nm:'Pack Polaire',play:'pack_polaire'},
+  crustaces:{f:150,c:299,pk:'crustaces',nm:'Pack Crustacés',play:'pack_crustaces'}};
 
 /* 1. Créer une session de paiement (joueur connecté obligatoire) */
 exports.createCheckout=onRequest({secrets:[STRIPE_KEY],cors:ORIGINS,region:'us-central1'},async(req,res)=>{
@@ -60,7 +61,7 @@ exports.stripeWebhook=onRequest({secrets:[STRIPE_KEY,STRIPE_WH],region:'us-centr
 });
 
 /* 3. Google Play Billing : l'app envoie le jeton d'achat ; on le vérifie auprès de Google puis on crédite (une seule fois par jeton).
-   Produits Play (consommables) : bulles_p1 … bulles_p5, mêmes paquets que ci-dessus ; pack_polaire = produit unique (non consommable). */
+   Produits Play (consommables) : bulles_p1 … bulles_p5, mêmes paquets que ci-dessus ; pack_polaire et pack_crustaces = produits uniques (non consommables). */
 const PLAY_PKG='com.nextonset.calmos';
 exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1'},async(req,res)=>{
   if(req.method!=='POST')return res.status(405).send('');
