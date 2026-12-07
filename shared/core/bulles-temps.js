@@ -1,14 +1,30 @@
-// Bulles de temps : +1 bulle par tranche de 30 s de jeu dans un niveau (pause et arrière-plan exclus).
-// Les bulles d'un niveau s'accumulent d'un essai à l'autre (clé bt:<jeu>:<niveau>, plafond 20)
+// Bulles de temps : +1 bulle par tranche de 5 s de jeu dans un niveau (pause et arrière-plan exclus).
+// Les bulles d'un niveau s'accumulent d'un essai à l'autre (clé bt:<jeu>:<niveau>, plafond 120 = 10 min ;
+// première partie du jour : ×2 pendant 15 min, plafond 240 ; clé bt:j = {d jour, t début})
 // et sont données à la victoire, puis remises à zéro.
 // - jeux à niveaux génériques (frame/win) : comptés ici, versés par win() ;
 // - jeux à boucle propre (arcade, Galacfish, Boule de neige) : BTPS.tic(cle, dt) dans la boucle ;
 // - jeux de la Salle de jeux : BTPS.suivre(() => cle ou "") ;
 // puis BTPS.verser(cle, id) à la victoire (crédite et affiche « ⏱️ +N bulles de temps »).
 const BTPS = (() => {
-  const MAX = 20,
+  const MAX = 120,
+    PAS = 5,
     AC = {},
     SUI = [];
+  /* ×2 pendant les 15 premières minutes de la première partie du jour */
+  const jour = () => {
+    const d = new Date().toDateString();
+    let j = st.get("bt:j", null);
+    if (!j || j.d !== d) ((j = { d: d, t: Date.now() }), st.set("bt:j", j));
+    return j;
+  };
+  const x2 = () => Date.now() - jour().t < 9e5;
+  const plaf = () => (x2() ? 2 * MAX : MAX);
+  const un = (c) => {
+    const n = st.get(c, 0) || 0,
+      p = plaf();
+    n < p && st.set(c, Math.min(p, n + (x2() ? 2 : 1)));
+  };
   let k = "",
     s = 0;
   const cle = (g, l) => "bt:" + g + ":" + l;
@@ -22,11 +38,7 @@ const BTPS = (() => {
   const tic = (c, dt) => {
     if (!c || !(dt > 0) || dt > 2) return;
     AC[c] = (AC[c] || 0) + dt;
-    if (AC[c] >= 30) {
-      AC[c] -= 30;
-      const n = st.get(c, 0) || 0;
-      n < MAX && st.set(c, n + 1);
-    }
+    for (; AC[c] >= PAS; ) ((AC[c] -= PAS), un(c));
   };
   setInterval(() => {
     document.hidden || idle++;
@@ -39,11 +51,7 @@ const BTPS = (() => {
     else {
       const c = cle(cur, lv);
       if (c !== k) ((k = c), (s = 0));
-      if (++s >= 30) {
-        s = 0;
-        const n = st.get(c, 0) || 0;
-        n < MAX && st.set(c, n + 1);
-      }
+      if (++s >= PAS) ((s = 0), un(c));
     }
     SUI.forEach((f) => {
       try {
@@ -53,7 +61,7 @@ const BTPS = (() => {
     });
   }, 1e3);
   const prendreCle = (c) => {
-    const n = Math.min(MAX, st.get(c, 0) || 0);
+    const n = Math.min(2 * MAX, st.get(c, 0) || 0);
     return (st.set(c, null), delete AC[c], n);
   };
   const toast = (n) => {
@@ -67,6 +75,7 @@ const BTPS = (() => {
   };
   return {
     MAX,
+    x2,
     // jeux génériques : bulles accumulées pour ce niveau, remises à zéro
     prendre(g, l) {
       return ((k = ""), (s = 0), prendreCle(cle(g, l)));

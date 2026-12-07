@@ -51,8 +51,8 @@
       const e = st.get(k, null);
       return e && e[K]
         ? K === "f"
-          ? FISH.reduce((a, t) => a + (e.f[t.id] && !(e.vf && e.vf[t.id]) ? t.p || 0 : 0), 0)
-          : DECO.reduce((a, t) => a + (e.d[t.id] && !(e.vd && e.vd[t.id]) ? t.p || 0 : 0), 0)
+          ? FISH.reduce((a, t) => a + (e.f[t.id] && !(e.vf && e.vf[t.id]) ? (t.p0 ?? t.p) || 0 : 0), 0)
+          : DECO.reduce((a, t) => a + (e.d[t.id] && !(e.vd && e.vd[t.id]) ? (t.p0 ?? t.p) || 0 : 0), 0)
         : 0;
     },
     vf = (k) => vv(k, "f"),
@@ -81,8 +81,12 @@
     },
     /* déblocage définitif : déplacer des objets d'un bassin à l'autre ne reverrouille rien */
     stk = (k, r) => (r && !st.get(k, 0) && st.set(k, 1), !!(r || st.get(k, 0))),
-    okb = () => stk("aq:ub", UNL() || at("aq", 0) || nf("aq") >= 6 || nf("aq2") > 0),
-    okc = () => stk("aq:uc2", UNL() || at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0);
+    /* étape 5 : Atlantide au niveau 10, Jardin zen au niveau 20 ; l'ancienne règle (barres de progression)
+       ne compte plus après la migration vers l'XP (aq:xm), les aquariums déjà ouverts le restent (stk) */
+    old = () => !st.get("aq:xm", 0),
+    okb = () => stk("aq:ub", UNL() || niv() >= 10 || (old() && (at("aq", 0) || nf("aq") >= 6)) || nf("aq2") > 0),
+    okc = () =>
+      stk("aq:uc2", UNL() || niv() >= 20 || (old() && (at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715))) || nf("aq3") > 0);
   /* aquariums 4 à 6 : niveaux 30, 40, 50 de l'aquarium (système d'XP de l'étape 5 : AQNIV) ; Polaire = Pack Polaire */
   const niv = () => (typeof window.AQNIV === "function" ? AQNIV() : 0),
     NIV = { d: 30, e: 40, f: 50 },

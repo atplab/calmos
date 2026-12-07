@@ -17,15 +17,15 @@
     f: { id: "etoiles", n: "Aquarium des étoiles", f: 18, d: 75, mu: { E: 0.37, tr: 7, pent: 1 } },
     po: { id: "polaire", n: "Aquarium polaire", f: 12, d: 40, mu: { E: 0.33, tr: 5 } },
   };
-  /* décors de chaque thème (harmonie) ; un décor n'appartient qu'à un thème. Les décors débloqués par niveau (étape 5)
-     viendront compléter ces listes jusqu'à 20 par thème. */
+  /* décors de chaque thème (harmonie) ; un décor n'appartient qu'à un thème. Décors des niveaux 1–50 et des paliers :
+     niveaux-xp.js ; les niveaux 51 et suivants compléteront ces listes jusqu'à 20 par thème (Étoiles d'abord). */
   const HARM = {
-    lagon: ["algues", "rocher", "coquillage", "bulleur"],
-    atlantide: ["arche", "lucioles", "statue", "epave", "ruines", "ancre", "coffre", "chateau"],
-    zen: ["lanterne", "lampions", "pontonpeche"],
-    abysses: ["meduse", "roseaulum", "coffremarais"],
-    recif: ["corail", "etoile"],
-    etoiles: [],
+    lagon: ["algues", "rocher", "coquillage", "bulleur", "herbier", "benitier", "oursins", "cocotier", "pirogue", "varech"],
+    atlantide: ["arche", "lucioles", "statue", "epave", "ruines", "ancre", "coffre", "chateau", "amphores", "mosaique"],
+    zen: ["lanterne", "lampions", "pontonpeche", "portique", "bambous", "lotus", "cairn", "ratisse", "pagode", "grenouille", "cerisier"],
+    abysses: ["meduse", "roseaulum", "coffremarais", "cheminee", "tubicoles", "champis", "eponge", "cristaux", "plumes", "ammonite", "geode", "phospho"],
+    recif: ["corail", "etoile", "grotterec", "gorgone", "cerveau", "acropora", "tubes", "mous", "patate", "herbtortue"],
+    etoiles: ["fusee", "meteorite", "luneglace"],
     polaire: ["pglace", "psapin", "pgrotte", "bonhomme", "igloo", "glace", "cristal", "patinoire"],
   };
   WATER.push(

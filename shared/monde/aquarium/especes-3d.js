@@ -9,8 +9,7 @@
    Les autres espèces restent en 2D tant qu'elles ne sont pas enregistrées ici. */
 {
   const E = AQ3.especes;
-  /* nouvelles espèces : pas encore en boutique (leurs dessins 2D viendront avec la nouvelle boutique) ;
-     ajoutées au catalogue seulement en mode débloqué, pour les essayer */
+  /* nouvelles espèces (leurs dessins 2D viendront avec la nouvelle boutique) */
   const NV = [
     { id: "rasbora", n: "Rasbora arlequin", p: 120, sh: "zv_neon", b: "#e8875a", f: "#2a1a2e", sz: 0.7 },
     { id: "cory", n: "Corydoras", p: 150, sh: "zv_platy", b: "#c9b48a", f: "#3a3024", sz: 0.8 },
@@ -42,7 +41,11 @@
     { id: "scie", n: "Poisson-scie", p: 740, sh: "zv_danio", b: "#6a7e8c", f: "#f0ece0", sz: 1.2 },
     { id: "napoleon", n: "Napoléon", p: 1150, sh: "zv_lune", b: "#2f8f86", f: "#8fd0b4", sz: 1.2 },
   ].map((e) => ({ ...e, nv: 1 }));
-  AQ3.nv = () => typeof UNL === "function" && UNL() && NV.forEach((e) => FISH.some((x) => x.id === e.id) || FISH.push(e));
+  /* étape 5 : les nouvelles espèces sont dans la progression (AQPAL) ; pieuvre et Pack Crustacés seulement en mode illimité */
+  AQ3.nv = () =>
+    NV.forEach(
+      (e) => ((e.pack || "pieuvre" === e.id) && !(typeof UNL === "function" && UNL())) || FISH.some((x) => x.id === e.id) || FISH.push(e),
+    );
   try {
     AQ3.nv();
   } catch (x) {}

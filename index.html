@@ -34385,17 +34385,33 @@ function win() {
     "caches" !== cur || (66 !== lv && 166 !== lv) || s67());
 }
 
-// Bulles de temps : +1 bulle par tranche de 30 s de jeu dans un niveau (pause et arrière-plan exclus).
-// Les bulles d'un niveau s'accumulent d'un essai à l'autre (clé bt:<jeu>:<niveau>, plafond 20)
+// Bulles de temps : +1 bulle par tranche de 5 s de jeu dans un niveau (pause et arrière-plan exclus).
+// Les bulles d'un niveau s'accumulent d'un essai à l'autre (clé bt:<jeu>:<niveau>, plafond 120 = 10 min ;
+// première partie du jour : ×2 pendant 15 min, plafond 240 ; clé bt:j = {d jour, t début})
 // et sont données à la victoire, puis remises à zéro.
 // - jeux à niveaux génériques (frame/win) : comptés ici, versés par win() ;
 // - jeux à boucle propre (arcade, Galacfish, Boule de neige) : BTPS.tic(cle, dt) dans la boucle ;
 // - jeux de la Salle de jeux : BTPS.suivre(() => cle ou "") ;
 // puis BTPS.verser(cle, id) à la victoire (crédite et affiche « ⏱️ +N bulles de temps »).
 const BTPS = (() => {
-  const MAX = 20,
+  const MAX = 120,
+    PAS = 5,
     AC = {},
     SUI = [];
+  /* ×2 pendant les 15 premières minutes de la première partie du jour */
+  const jour = () => {
+    const d = new Date().toDateString();
+    let j = st.get("bt:j", null);
+    if (!j || j.d !== d) ((j = { d: d, t: Date.now() }), st.set("bt:j", j));
+    return j;
+  };
+  const x2 = () => Date.now() - jour().t < 9e5;
+  const plaf = () => (x2() ? 2 * MAX : MAX);
+  const un = (c) => {
+    const n = st.get(c, 0) || 0,
+      p = plaf();
+    n < p && st.set(c, Math.min(p, n + (x2() ? 2 : 1)));
+  };
   let k = "",
     s = 0;
   const cle = (g, l) => "bt:" + g + ":" + l;
@@ -34409,11 +34425,7 @@ const BTPS = (() => {
   const tic = (c, dt) => {
     if (!c || !(dt > 0) || dt > 2) return;
     AC[c] = (AC[c] || 0) + dt;
-    if (AC[c] >= 30) {
-      AC[c] -= 30;
-      const n = st.get(c, 0) || 0;
-      n < MAX && st.set(c, n + 1);
-    }
+    for (; AC[c] >= PAS; ) ((AC[c] -= PAS), un(c));
   };
   setInterval(() => {
     document.hidden || idle++;
@@ -34426,11 +34438,7 @@ const BTPS = (() => {
     else {
       const c = cle(cur, lv);
       if (c !== k) ((k = c), (s = 0));
-      if (++s >= 30) {
-        s = 0;
-        const n = st.get(c, 0) || 0;
-        n < MAX && st.set(c, n + 1);
-      }
+      if (++s >= PAS) ((s = 0), un(c));
     }
     SUI.forEach((f) => {
       try {
@@ -34440,7 +34448,7 @@ const BTPS = (() => {
     });
   }, 1e3);
   const prendreCle = (c) => {
-    const n = Math.min(MAX, st.get(c, 0) || 0);
+    const n = Math.min(2 * MAX, st.get(c, 0) || 0);
     return (st.set(c, null), delete AC[c], n);
   };
   const toast = (n) => {
@@ -34454,6 +34462,7 @@ const BTPS = (() => {
   };
   return {
     MAX,
+    x2,
     // jeux génériques : bulles accumulées pour ce niveau, remises à zéro
     prendre(g, l) {
       return ((k = ""), (s = 0), prendreCle(cle(g, l)));
@@ -99807,7 +99816,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1680 · gs932${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1681 · gs933${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99816,7 +99825,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1680 · gs932 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1681 · gs933 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -102683,7 +102692,7 @@ function aqPanel0() {
         const a = void 0 !== e.d[t.id],
           c = (e.dc && e.dc[t.id]) || 0,
           dup = a && aqDup(t);
-        return `<div class="ai ${a ? "" : "lock"}"><div class="ap sq"><svg viewBox="${t.vb || "0 0 100 100"}" aria-hidden="true">${t.svg}</svg></div><div class="atx"><b>${t.n}</b><small>${a ? (e.d[t.id] ? "Dans l’aquarium" : "Rangé") + (c ? " · ×" + (c + 1) : "") : "À débloquer"} · +${frN(t.p / 10)} % de bulles${window.aqDecoIci && aqDecoIci(t.id) ? ' · <span class="aqth">✦ thème</span>' : ""}</small></div>${a && !dup ? `<button class="sb" data-a="aqdt" data-v="${t.id}">${e.d[t.id] ? "Ranger" : "Remettre"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="d:${t.id}">${a ? "Racheter" : "Acheter"} · ${t.p} 🫧</button>`}</div>`;
+        return `<div class="ai ${a ? "" : "lock"}"><div class="ap sq"><svg viewBox="${t.vb || "0 0 100 100"}" aria-hidden="true">${t.svg}</svg></div><div class="atx"><b>${t.n}</b><small>${a ? (e.d[t.id] ? "Dans l’aquarium" : "Rangé") + (c ? " · ×" + (c + 1) : "") : "À débloquer"} · +${frN((t.pb || t.p) / 10)} % de bulles${window.aqDecoIci && aqDecoIci(t.id) ? ' · <span class="aqth">✦ thème</span>' : ""}</small></div>${a && !dup ? `<button class="sb" data-a="aqdt" data-v="${t.id}">${e.d[t.id] ? "Ranger" : "Remettre"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="d:${t.id}">${a ? "Racheter" : "Acheter"} · ${t.p} 🫧</button>`}</div>`;
       };
       t.innerHTML =
         `<p class="aqc">Les poissons sont plus heureux avec des décorations !</p><div class="aqf aqed"><div><b>${aqEd ? "Mode placement" : "Placer les décors"}</b><small>${aqEd ? "Glisse un décor dans l’aquarium, puis appuie sur Terminer." : "Déplace tes décors où tu veux."}</small></div><button class="btn" data-a="aqed">${aqEd ? "Terminer" : "Déplacer"}</button></div>${aqEd && Object.keys(e.p).length ? '<button class="lnk" data-a="aqpr">Remettre les décors à leur place</button>' : ""}` +
@@ -103397,10 +103406,13 @@ function aqPanel() {
       const r = aqTL(n, t, a);
       if ("f" !== t || "gardien" !== s || a.f.hockey)
         if (r) {
+          /* niveaux d'aquarium (niveaux-xp.js) : seuls les 2 prochains niveaux sont montrés, en silhouette */
+          if (window.AQXP && AQXP.loin(r)) return void (o && o.remove());
           i();
           const t = o && o.querySelector("small");
-          (t && (t.textContent = "Se débloque avec l’aquarium " + r),
-            (e.outerHTML = '<button class="sb lkb" disabled>🔒 Aquarium ' + r + "</button>"));
+          (t && (t.textContent = window.AQXP ? AQXP.txt(n, r) : "Se débloque avec l’aquarium " + r),
+            (e.outerHTML =
+              '<button class="sb lkb" disabled>' + (window.AQXP ? AQXP.btn(n, r) : "🔒 Aquarium " + r) + "</button>"));
         } else if (aqXL(n)) {
           i();
           const t = o && o.querySelector("small");
@@ -103424,9 +103436,10 @@ function aqPanel() {
                   : "Se débloque avec Galacfish, niveau " + n.gl),
             (e.outerHTML =
               '<button class="sb lkb" disabled>🔒 ' +
-              (n.ad ? "🎁 " + n.ad + " déc." : n.xx ? "???" : n.sl ? "Étape " + n.sl : "Niveau " + n.gl) +
+              (n.ad ? "🎁 " + n.ad + " déc." : n.xx ? "???" : n.sl ? "Étape " + n.sl : "Galacfish " + n.gl) +
               "</button>"));
-        } else n.p || (e.textContent = "Obtenir");
+        } else if (window.AQXP && AQXP.spe(n)) e.outerHTML = '<button class="sb lkb" disabled>🎁 Offert</button>';
+        else n.p || (e.textContent = "Obtenir");
       else {
         i();
         const t = o && o.querySelector("small");
@@ -103498,7 +103511,7 @@ const AQFG = [
   ["pol", "Pack Polaire"],
   ["ev", "Événements"],
 ];
-/* Ordre de déblocage des 50 paliers de l'aquarium (système d'XP à venir, pas encore branché) :
+/* Ordre de déblocage des 50 paliers de l'aquarium (système d'XP : niveaux-xp.js) :
    AQPAL[n - 1] = id de l'espèce débloquée au palier n. Un poisson par palier, un animal marin aux paliers 5, 10… 50.
    Hors paliers : Pack Polaire, Pack Crustacés, poissons d'événement, récompenses de la pêche ; pieuvre gardée pour plus tard. */
 const AQPAL = [
@@ -103518,10 +103531,10 @@ function aqSpent(e) {
     a = 0;
   return (
     FISH.forEach((a) => {
-      e && e.f && e.f[a.id] && !(e.vf && e.vf[a.id]) && (t += +a.p || 0);
+      e && e.f && e.f[a.id] && !(e.vf && e.vf[a.id]) && (t += +(a.p0 ?? a.p) || 0);
     }),
     DECO.forEach((t) => {
-      e && e.d && void 0 !== e.d[t.id] && !(e.vd && e.vd[t.id]) && (a += +t.p || 0);
+      e && e.d && void 0 !== e.d[t.id] && !(e.vd && e.vd[t.id]) && (a += +(t.p0 ?? t.p) || 0);
     }),
     { f: t, d: a }
   );
@@ -104108,7 +104121,8 @@ const aqBuy0 = aqBuy;
   if (((mt = "m-aq"), n && aqHid(n, t, s))) return;
   if ("f" === t && "gardien" === a && !s.f.hockey) return msg("Se débloque après ???.");
   const o = n && aqTL(n, t, s);
-  if (o) return msg("Se débloque avec l’aquarium " + o + ".");
+  if (o) return msg(window.AQXP ? AQXP.txt(n, o) + "." : "Se débloque avec l’aquarium " + o + ".");
+  if (n && window.AQXP && AQXP.spe(n)) return msg("Offert au niveau " + AQXP.spe(n) + ".");
   aqBuy0(e);
 }),
   (window.aqMedGl = (e) => {
@@ -105797,7 +105811,8 @@ function aqMerge(e, t) {
     PL = {},
     PL2 = {};
   let LT = 0,
-    RB = 0;
+    RB = 0,
+    XP = 0;
   for (const e of a)
     ([
       ["pl", PL],
@@ -105817,6 +105832,7 @@ function aqMerge(e, t) {
         }),
       (LT = Math.max(LT, +e.lt || 0)),
       (RB = Math.max(RB, +e.rb || 0)),
+      (XP = Math.max(XP, +e.xp || 0)),
       Object.entries(e.f).forEach(([e, t]) => {
         if (FISH.some((t) => t.id === e) && t && "object" == typeof t) {
           const a = s[e],
@@ -105862,6 +105878,7 @@ function aqMerge(e, t) {
     ...(Object.keys(LR).length ? { lr: LR } : {}),
     ...(LT ? { lt: LT } : {}),
     ...(RB ? { rb: RB } : {}),
+    ...(XP ? { xp: XP } : {}),
     ...(Object.keys(PL).length ? { pl: PL } : {}),
     ...(Object.keys(PL2).length ? { pl2: PL2 } : {}),
   };
@@ -105893,7 +105910,9 @@ function applyState(e) {
       }),
     ),
       (fl = e.fl),
+      (window.__flBrut = 1),
       st.set("fl", fl),
+      (window.__flBrut = 0),
       st.set("sync:ep", e.ep),
       e.aq && st.set("aq", e.aq),
       e.a2 && st.set("aq2", e.a2),
@@ -113363,8 +113382,8 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       const e = st.get(k, null);
       return e && e[K]
         ? K === "f"
-          ? FISH.reduce((a, t) => a + (e.f[t.id] && !(e.vf && e.vf[t.id]) ? t.p || 0 : 0), 0)
-          : DECO.reduce((a, t) => a + (e.d[t.id] && !(e.vd && e.vd[t.id]) ? t.p || 0 : 0), 0)
+          ? FISH.reduce((a, t) => a + (e.f[t.id] && !(e.vf && e.vf[t.id]) ? (t.p0 ?? t.p) || 0 : 0), 0)
+          : DECO.reduce((a, t) => a + (e.d[t.id] && !(e.vd && e.vd[t.id]) ? (t.p0 ?? t.p) || 0 : 0), 0)
         : 0;
     },
     vf = (k) => vv(k, "f"),
@@ -113393,8 +113412,12 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     },
     /* déblocage définitif : déplacer des objets d'un bassin à l'autre ne reverrouille rien */
     stk = (k, r) => (r && !st.get(k, 0) && st.set(k, 1), !!(r || st.get(k, 0))),
-    okb = () => stk("aq:ub", UNL() || at("aq", 0) || nf("aq") >= 6 || nf("aq2") > 0),
-    okc = () => stk("aq:uc2", UNL() || at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715) || nf("aq3") > 0);
+    /* étape 5 : Atlantide au niveau 10, Jardin zen au niveau 20 ; l'ancienne règle (barres de progression)
+       ne compte plus après la migration vers l'XP (aq:xm), les aquariums déjà ouverts le restent (stk) */
+    old = () => !st.get("aq:xm", 0),
+    okb = () => stk("aq:ub", UNL() || niv() >= 10 || (old() && (at("aq", 0) || nf("aq") >= 6)) || nf("aq2") > 0),
+    okc = () =>
+      stk("aq:uc2", UNL() || niv() >= 20 || (old() && (at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715))) || nf("aq3") > 0);
   /* aquariums 4 à 6 : niveaux 30, 40, 50 de l'aquarium (système d'XP de l'étape 5 : AQNIV) ; Polaire = Pack Polaire */
   const niv = () => (typeof window.AQNIV === "function" ? AQNIV() : 0),
     NIV = { d: 30, e: 40, f: 50 },
@@ -191055,8 +191078,7 @@ const AQ3 = (() => {
    Les autres espèces restent en 2D tant qu'elles ne sont pas enregistrées ici. */
 {
   const E = AQ3.especes;
-  /* nouvelles espèces : pas encore en boutique (leurs dessins 2D viendront avec la nouvelle boutique) ;
-     ajoutées au catalogue seulement en mode débloqué, pour les essayer */
+  /* nouvelles espèces (leurs dessins 2D viendront avec la nouvelle boutique) */
   const NV = [
     { id: "rasbora", n: "Rasbora arlequin", p: 120, sh: "zv_neon", b: "#e8875a", f: "#2a1a2e", sz: 0.7 },
     { id: "cory", n: "Corydoras", p: 150, sh: "zv_platy", b: "#c9b48a", f: "#3a3024", sz: 0.8 },
@@ -191088,7 +191110,11 @@ const AQ3 = (() => {
     { id: "scie", n: "Poisson-scie", p: 740, sh: "zv_danio", b: "#6a7e8c", f: "#f0ece0", sz: 1.2 },
     { id: "napoleon", n: "Napoléon", p: 1150, sh: "zv_lune", b: "#2f8f86", f: "#8fd0b4", sz: 1.2 },
   ].map((e) => ({ ...e, nv: 1 }));
-  AQ3.nv = () => typeof UNL === "function" && UNL() && NV.forEach((e) => FISH.some((x) => x.id === e.id) || FISH.push(e));
+  /* étape 5 : les nouvelles espèces sont dans la progression (AQPAL) ; pieuvre et Pack Crustacés seulement en mode illimité */
+  AQ3.nv = () =>
+    NV.forEach(
+      (e) => ((e.pack || "pieuvre" === e.id) && !(typeof UNL === "function" && UNL())) || FISH.some((x) => x.id === e.id) || FISH.push(e),
+    );
   try {
     AQ3.nv();
   } catch (x) {}
@@ -206512,15 +206538,15 @@ body.aqovw .aqhd,body.aqovw .aqbar{opacity:0!important;pointer-events:none!impor
     f: { id: "etoiles", n: "Aquarium des étoiles", f: 18, d: 75, mu: { E: 0.37, tr: 7, pent: 1 } },
     po: { id: "polaire", n: "Aquarium polaire", f: 12, d: 40, mu: { E: 0.33, tr: 5 } },
   };
-  /* décors de chaque thème (harmonie) ; un décor n'appartient qu'à un thème. Les décors débloqués par niveau (étape 5)
-     viendront compléter ces listes jusqu'à 20 par thème. */
+  /* décors de chaque thème (harmonie) ; un décor n'appartient qu'à un thème. Décors des niveaux 1–50 et des paliers :
+     niveaux-xp.js ; les niveaux 51 et suivants compléteront ces listes jusqu'à 20 par thème (Étoiles d'abord). */
   const HARM = {
-    lagon: ["algues", "rocher", "coquillage", "bulleur"],
-    atlantide: ["arche", "lucioles", "statue", "epave", "ruines", "ancre", "coffre", "chateau"],
-    zen: ["lanterne", "lampions", "pontonpeche"],
-    abysses: ["meduse", "roseaulum", "coffremarais"],
-    recif: ["corail", "etoile"],
-    etoiles: [],
+    lagon: ["algues", "rocher", "coquillage", "bulleur", "herbier", "benitier", "oursins", "cocotier", "pirogue", "varech"],
+    atlantide: ["arche", "lucioles", "statue", "epave", "ruines", "ancre", "coffre", "chateau", "amphores", "mosaique"],
+    zen: ["lanterne", "lampions", "pontonpeche", "portique", "bambous", "lotus", "cairn", "ratisse", "pagode", "grenouille", "cerisier"],
+    abysses: ["meduse", "roseaulum", "coffremarais", "cheminee", "tubicoles", "champis", "eponge", "cristaux", "plumes", "ammonite", "geode", "phospho"],
+    recif: ["corail", "etoile", "grotterec", "gorgone", "cerveau", "acropora", "tubes", "mous", "patate", "herbtortue"],
+    etoiles: ["fusee", "meteorite", "luneglace"],
     polaire: ["pglace", "psapin", "pgrotte", "bonhomme", "igloo", "glace", "cristal", "patinoire"],
   };
   WATER.push(
@@ -207205,6 +207231,393 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
   addEventListener("keydown", (e) => e.key === "Escape" && el && fermer());
   /* quitter l'aquarium ferme l'écran */
   new MutationObserver(() => el && !document.querySelector(".aqfs") && fermer()).observe(document.getElementById("app") || document.body, { childList: !0 });
+})();
+</script><style id="aqxpc">/* niveau d'aquarium (étape 5, provisoire : badge et barre refaits à l'étape 6) */
+.aqhd .aqxb {
+  margin-left: auto;
+  margin-right: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 700 13px system-ui, sans-serif;
+  color: #fff;
+  background:
+    linear-gradient(90deg, rgba(120, 230, 220, 0.55) calc(var(--p, 0) * 100%), transparent 0),
+    rgba(10, 40, 70, 0.55);
+  white-space: nowrap;
+}
+.aqxpl {
+  display: grid;
+  gap: 4px;
+  padding: 4px 2px;
+}
+.aqxpl small {
+  opacity: 0.75;
+}
+</style><script id="aqxpj">/* Système d'XP de l'aquarium (refonte étape 5).
+   - 1 bulle dépensée dans l'aquarium (poissons, décors, copies) = 1 XP ; soins : nourrir 2 % du niveau en cours
+     (5 repas par jour), vitre 5 % (tous les 3 jours), filtre 10 % (tous les 7 jours). Pas d'XP en mode illimité.
+   - XP(L) = 720 × (1 + 0,02 (L − 1)) × min(45, 6 + 3 (L − 1)) / 60, arrondie à 10 ; 50 niveaux (AQPAL).
+   - Chaque niveau débloque le poisson AQPAL[L − 1] (animal marin aux niveaux 5, 10… 50) et le décor DN[L − 1] ;
+     prix = 80 % de l'XP du niveau (poisson), 160 % (animal marin), 50 % (décor). Anciens prix gardés en p0 (règles
+     d'avant) ; gains d'un poisson et bonus d'un décor suivent le nouveau prix. Décors spéciaux offerts aux niveaux 5, 15, 35, 45.
+   - Total d'XP : champ xp de l'objet « aq » (synchronisé, max) + copie locale aq:xp ; migration unique (aq:xm) =
+     valeur aux nouveaux prix de tout ce que le joueur possède
+     parmi les 50 niveaux (cadeaux, événements, pêche et packs n'ont pas de prix de niveau).
+   - Bonus du niveau : +2 % par niveau sur toutes les bulles gagnées (enrobage de st.set("fl"), sauf synchro).
+   - Places de poissons de l'Aquarium 1 : 6, +1 aux niveaux 5, 10, 15, 20 (10 au plus).
+   window.AQXP (niveau, gagner, prix…) et window.AQNIV (niveau courant, lu par jardins.js). */
+(() => {
+  if (typeof DECO === "undefined" || typeof FISH === "undefined" || typeof AQPAL === "undefined") return;
+  const NMAX = AQPAL.length;
+  const KS = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"];
+
+  /* ---------- nouveaux décors : dessins provisoires (peints plus tard par lots) ---------- */
+  const TEINTE = { sea: "#8fc9c4", atl: "#9fb8c2", zen: "#a9c7a0", aby: "#6d7fb8", rec: "#e0a493", eto: "#9a8bd0" };
+  const NOUV = [
+    ["herbier", "Herbier marin", "sea", "🌿"],
+    ["benitier", "Bénitier géant", "sea", "🦪"],
+    ["oursins", "Oursins violets", "sea", "🟣"],
+    ["cocotier", "Tronc de cocotier", "sea", "🌴"],
+    ["pirogue", "Pirogue engloutie", "sea", "🛶"],
+    ["amphores", "Amphores", "atl", "🏺"],
+    ["mosaique", "Mosaïque engloutie", "atl", "🔷"],
+    ["portique", "Portique rouge", "zen", "⛩️"],
+    ["bambous", "Touffe de bambous", "zen", "🎋"],
+    ["lotus", "Fleurs de lotus", "zen", "🪷"],
+    ["cairn", "Pierres en équilibre", "zen", "🪨"],
+    ["ratisse", "Sable ratissé", "zen", "〰️"],
+    ["pagode", "Petite pagode", "zen", "🏯"],
+    ["grenouille", "Grenouille de pierre", "zen", "🐸"],
+    ["cerisier", "Cerisier en fleurs", "zen", "🌸"],
+    ["cheminee", "Cheminée hydrothermale", "aby", "🌋"],
+    ["tubicoles", "Vers tubicoles", "aby", "🪱"],
+    ["champis", "Champignons lumineux", "aby", "🍄"],
+    ["eponge", "Éponge de verre", "aby", "🧽"],
+    ["cristaux", "Grappe de cristaux", "aby", "💎"],
+    ["plumes", "Plumes de mer", "aby", "🪶"],
+    ["ammonite", "Ammonite géante", "aby", "🐚"],
+    ["geode", "Géode bleue", "aby", "🔮"],
+    ["phospho", "Rocher phosphorescent", "aby", "✨"],
+    ["grotterec", "Grotte de récif", "rec", "🕳️"],
+    ["gorgone", "Gorgone éventail", "rec", "🪸"],
+    ["cerveau", "Corail cerveau", "rec", "🧠"],
+    ["acropora", "Acropora tabulaire", "rec", "🪸"],
+    ["tubes", "Éponges tubes", "rec", "🟠"],
+    ["mous", "Coraux mous", "rec", "🌺"],
+    ["patate", "Patate de corail", "rec", "🪸"],
+    ["fusee", "Fusée échouée", "eto", "🚀"],
+    /* décors spéciaux des paliers (offerts) */
+    ["varech", "Forêt de varech", "sea", "🌿", 5],
+    ["herbtortue", "Herbier des tortues", "rec", "🐢", 15],
+    ["meteorite", "Météorite", "eto", "☄️", 35],
+    ["luneglace", "Petite lune de glace", "eto", "🌙", 45],
+  ];
+  const prov = (ic, c) =>
+    `<ellipse cx="50" cy="95" rx="40" ry="4.5" fill="#0a2a40" opacity=".16"/><path d="M12 95C12 70 29 56 50 56S88 70 88 95Z" fill="${c}" opacity=".6"/><path d="M24 80C28 68 38 62 48 61" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/><text x="50" y="66" font-size="42" text-anchor="middle" dominant-baseline="middle">${ic}</text>`;
+  NOUV.forEach(([id, n, g, ic, spe]) => {
+    if (DECO.some((d) => d.id === id)) return;
+    DECO.push({ id, n, p: 0, x: 40, w: 22, g, svg: prov(ic, TEINTE[g]), prov: 1, ...(spe ? { spe } : {}) });
+  });
+  /* boutique et inventaire rangés par thème */
+  {
+    const G = [
+      ["zen", "Jardin zen"],
+      ["aby", "Grotte abyssale"],
+      ["rec", "Grand récif"],
+      ["eto", "Aquarium des étoiles"],
+    ];
+    const i = DECO_G.findIndex((g) => "atl" === g[0]);
+    DECO_G.splice(i < 0 ? 1 : i + 1, 0, ...G.filter((x) => !DECO_G.some((g) => g[0] === x[0])));
+    const RG = { corail: "rec", etoile: "rec", meduse: "aby", lanterne: "zen", lampions: "zen" };
+    DECO.forEach((d) => RG[d.id] && (d.g = RG[d.id]));
+  }
+
+  /* ---------- courbe, niveaux et prix ---------- */
+  const DN = [
+    "algues", "rocher", "coquillage", "herbier", "benitier", "bulleur", "oursins", "cocotier", "pirogue",
+    "arche", "ancre", "coffre", "lucioles", "amphores", "chateau", "ruines", "mosaique", "statue", "epave",
+    "portique", "lanterne", "bambous", "lotus", "lampions", "cairn", "ratisse", "pagode", "grenouille", "cerisier",
+    "cheminee", "meduse", "tubicoles", "champis", "eponge", "cristaux", "plumes", "ammonite", "geode", "phospho",
+    "grotterec", "corail", "gorgone", "etoile", "cerveau", "acropora", "tubes", "patinoire", "mous", "patate",
+    "fusee",
+  ];
+  const r5 = (x) => 5 * Math.round(x / 5),
+    r10 = (x) => 10 * Math.round(x / 10);
+  const xpN = (L) => r10(12 * (1 + 0.02 * (L - 1)) * Math.min(45, 3 * L + 3));
+  const NIVF = {},
+    NIVD = {},
+    SPE = {};
+  AQPAL.forEach((id, i) => {
+    const L = i + 1,
+      F = FISH.find((f) => f.id === id);
+    NIVF[id] = L;
+    if (!F) return;
+    F.p0 === undefined && (F.p0 = F.p);
+    F.p = L % 5 ? r5(0.8 * xpN(L)) : r10(1.6 * xpN(L));
+  });
+  DN.forEach((id, i) => {
+    const L = i + 1,
+      D = DECO.find((d) => d.id === id);
+    NIVD[id] = L;
+    if (!D) return;
+    D.p0 === undefined && !D.prov && (D.p0 = D.p);
+    D.p = r5(0.5 * xpN(L));
+  });
+  DECO.forEach((d) => d.spe && ((NIVD[d.id] = d.spe), (SPE[d.id] = d.spe)));
+
+  /* ---------- XP du joueur ---------- */
+  const lire = () => {
+    const a = st.get("aq", null);
+    return Math.max(+(a && a.xp) || 0, +st.get("aq:xp", 0) || 0);
+  };
+  const base = () => {
+    let a = st.get("aq", null);
+    if (!a || !a.f || "object" != typeof a.f) {
+      const t = Date.now();
+      a = { f: {}, d: {}, p: {}, ws: ["nuit"], w: "nuit", at: 0, fc: t, wc: t };
+    }
+    a.d = a.d || {};
+    return a;
+  };
+  const ecrire = (x) => {
+    x = Math.round(x);
+    st.set("aq:xp", x);
+    const a = base();
+    ((a.xp = x), (a.at = Date.now()), st.set("aq", a));
+  };
+  const niveau = (x = lire()) => {
+    let L = 1,
+      s = 0;
+    for (; L < NMAX && x >= s + xpN(L); ) ((s += xpN(L)), L++);
+    return { L, dans: x - s, besoin: xpN(L), x };
+  };
+  const possede = (id) =>
+    KS.some((k) => {
+      const e = st.get(k, null);
+      return e && e.d && void 0 !== e.d[id] && !(e.vd && e.vd[id]);
+    });
+  /* décor spécial offert : rangé dans la réserve de l'Aquarium 1, recopié ailleurs par l'inventaire commun */
+  const offrir = (L) => {
+    const r = [];
+    Object.entries(SPE).forEach(([id, l]) => {
+      if (l > L || possede(id)) return;
+      const a = base();
+      ((a.d[id] = 0), (a.at = Date.now()), st.set("aq", a), r.push(id));
+    });
+    return r;
+  };
+  const nom = (L) => {
+    const F = FISH.find((f) => f.id === AQPAL[L - 1]),
+      D = DECO.find((d) => d.id === DN[L - 1]);
+    return [F && F.n, D && D.n].filter(Boolean);
+  };
+  const OUV = { 10: "Atlantide", 20: "Jardin zen", 30: "Grotte abyssale", 40: "Grand récif", 50: "Aquarium des étoiles" };
+  /* montée de niveau (la carte « Niveau N » viendra avec l'interface de l'étape 6) */
+  const monter = () => {
+    const n = niveau(),
+      v = +st.get("aq:nv", 1) || 1;
+    if (n.L <= v) return;
+    st.set("aq:nv", n.L);
+    const cad = offrir(n.L).map((id) => DECO.find((d) => d.id === id).n);
+    let t = "✦ Niveau " + n.L + " ! Nouveau : " + nom(n.L).join(" et ");
+    for (let l = v + 1; l <= n.L; l++) OUV[l] && (t += " · Aquarium " + OUV[l] + " ouvert");
+    cad.length && (t += " · Cadeau : " + cad.join(", "));
+    mt = "m-aq";
+    msg(t + ".");
+    try {
+      (sfx(880, 0.3), setTimeout(() => sfx(1175, 0.4), 140), vib([15, 30, 15]));
+    } catch (x) {}
+    try {
+      $(".aqfs") && aquaRefresh();
+    } catch (x) {}
+  };
+  const gagner = (x) => {
+    if (!(x > 0) || UNL()) return 0;
+    x = Math.round(x);
+    ecrire(lire() + x);
+    monter();
+    badge();
+    return x;
+  };
+  /* XP des soins : pourcentage du niveau en cours */
+  const soin = (k) => gagner(niveau().besoin * k);
+
+  /* ---------- migration (une seule fois) ---------- */
+  const migrer = () => {
+    if (st.get("aq:xm", 0)) return;
+    try {
+      window.AQJ && (AQJ.OK.b(), AQJ.OK.c());
+    } catch (x) {}
+    const vu = { f: {}, d: {} };
+    let x = 0;
+    KS.forEach((k) => {
+      const e = st.get(k, null);
+      if (!e || !e.f) return;
+      Object.keys(e.f).forEach((id) => {
+        if (!e.f[id] || (e.vf && e.vf[id]) || vu.f[id]) return;
+        vu.f[id] = 1;
+        const F = NIVF[id] && FISH.find((f) => f.id === id);
+        F && (x += +F.p || 0);
+      });
+      Object.keys(e.d || {}).forEach((id) => {
+        if (void 0 === e.d[id] || (e.vd && e.vd[id]) || vu.d[id]) return;
+        vu.d[id] = 1;
+        const D = NIVD[id] && DECO.find((d) => d.id === id);
+        D && (x += +D.p || 0);
+      });
+      Object.entries(e.dc || {}).forEach(([id, c]) => {
+        const D = NIVD[id] && DECO.find((d) => d.id === id);
+        D && (x += (+c || 0) * (+D.p || 0));
+      });
+    });
+    x > lire() && ecrire(x);
+    st.set("aq:xm", 1);
+    const L = niveau().L;
+    st.set("aq:nv", L);
+    offrir(L);
+  };
+
+  /* ---------- branchements ---------- */
+  window.AQNIV = () => niveau().L;
+  /* verrous de la boutique : niveau requis (aqTL = niveau requis si pas encore atteint) */
+  aqNeed = function (e, t) {
+    if (!e || UNL()) return 0;
+    const n = ("f" === t ? NIVF : "d" === t ? NIVD : {})[e.id] || 0;
+    return n > 1 ? n : 0;
+  };
+  aqTier = function () {
+    return niveau().L;
+  };
+  aqRewards = function () {
+    monter();
+  };
+  aqLvHTML = function () {
+    const n = niveau(),
+      p = Math.max(0, Math.min(1, n.dans / n.besoin));
+    return `<div class="aqxpl"><b>Niveau ${n.L}</b><div class="aqlt"><span style="width:${(100 * p).toFixed(1)}%"></span></div><small>${n.dans} / ${n.besoin} XP</small></div>`;
+  };
+  /* bulles dépensées dans l'aquarium = XP */
+  const compte = (f) =>
+    function () {
+      const f0 = fl,
+        r = f.apply(this, arguments);
+      try {
+        fl < f0 && gagner(f0 - fl);
+      } catch (x) {}
+      return r;
+    };
+  aqBuy = compte(aqBuy);
+  aqAdopt = compte(aqAdopt);
+  /* soins */
+  {
+    const _fd = aqFeed;
+    aqFeed = function () {
+      const r = _fd.apply(this, arguments);
+      try {
+        if (r && !UNL()) {
+          const d = new Date().toDateString();
+          let j = st.get("aq:xpr", null);
+          (!j || j.d !== d) && (j = { d, n: 0 });
+          j.n < 5 && (j.n++, st.set("aq:xpr", j), soin(0.02));
+        }
+      } catch (x) {}
+      return r;
+    };
+    const tous = (k, j, f) => {
+      const t = +st.get(k, 0) || 0;
+      Date.now() - t >= j * 864e5 - 36e5 && (st.set(k, Date.now()), soin(f));
+    };
+    const _sd = aqStainDone;
+    aqStainDone = function () {
+      const a = AQST.done,
+        r = _sd.apply(this, arguments);
+      try {
+        !a && AQST.done && tous("aq:xpw", 3, 0.05);
+      } catch (x) {}
+      return r;
+    };
+    const _pw = ppWin;
+    ppWin = function () {
+      const a = PPS.fixed,
+        r = _pw.apply(this, arguments);
+      try {
+        !a && PPS.fixed && tous("aq:xpf", 7, 0.1);
+      } catch (x) {}
+      return r;
+    };
+  }
+  /* places de poissons de l'Aquarium 1 selon le niveau */
+  if (typeof window.AQCAP === "function") {
+    const _cap = window.AQCAP;
+    window.AQCAP = () => {
+      const c = _cap();
+      return c && "lagon" === c.id && !UNL() ? { ...c, f: Math.min(c.f, 6 + Math.min(4, Math.floor(niveau().L / 5))) } : c;
+    };
+  }
+  /* bonus du niveau sur toutes les bulles gagnées */
+  {
+    const _set = st.set;
+    let reste = 0;
+    st.set = function (k, v) {
+      if ("fl" === k && !window.__flBrut && "number" == typeof v) {
+        try {
+          const d = v - (+st.get("fl", 0) || 0),
+            L = niveau().L;
+          if (d > 0 && d < 1e5 && L > 1 && !UNL()) {
+            const b = d * 0.02 * (L - 1) + reste,
+              e = Math.floor(b);
+            reste = b - e;
+            e > 0 && ((v += e), (fl = v));
+          }
+        } catch (x) {}
+      }
+      return _set.call(this, k, v);
+    };
+  }
+  /* badge provisoire du niveau dans l'en-tête de l'aquarium (refait à l'étape 6) */
+  const badge = () => {
+    const h = document.querySelector(".aqfs .aqhd");
+    if (!h || UNL()) return;
+    let b = h.querySelector(".aqxb");
+    if (!b) {
+      b = document.createElement("span");
+      b.className = "aqxb";
+      const c = h.querySelector(".chip");
+      c ? c.before(b) : h.appendChild(b);
+    }
+    const n = niveau();
+    b.textContent = "Niv. " + n.L;
+    b.title = n.dans + " / " + n.besoin + " XP";
+    b.style.setProperty("--p", Math.max(0, Math.min(1, n.dans / n.besoin)).toFixed(3));
+  };
+  if (typeof aqStatus === "function") {
+    const _st = aqStatus;
+    aqStatus = function () {
+      const r = _st.apply(this, arguments);
+      try {
+        badge();
+      } catch (x) {}
+      return r;
+    };
+  }
+
+  window.AQXP = {
+    xpN,
+    niveau,
+    gagner,
+    lire,
+    DN,
+    NIVF,
+    NIVD,
+    nv: (t, id) => ("f" === t ? NIVF : NIVD)[id] || 0,
+    spe: (d) => (d && SPE[d.id]) || 0,
+    loin: (r) => r > niveau().L + 2,
+    txt: (d, r) => (SPE[d.id] ? "Offert au niveau " : "Se débloque au niveau ") + r,
+    btn: (d, r) => (SPE[d.id] ? "🎁 Niveau " : "🔒 Niveau ") + r,
+  };
+  try {
+    migrer();
+  } catch (x) {}
 })();
 </script></body>
 </html>

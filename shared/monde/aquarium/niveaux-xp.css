@@ -1,0 +1,21 @@
+/* niveau d'aquarium (étape 5, provisoire : badge et barre refaits à l'étape 6) */
+.aqhd .aqxb {
+  margin-left: auto;
+  margin-right: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 700 13px system-ui, sans-serif;
+  color: #fff;
+  background:
+    linear-gradient(90deg, rgba(120, 230, 220, 0.55) calc(var(--p, 0) * 100%), transparent 0),
+    rgba(10, 40, 70, 0.55);
+  white-space: nowrap;
+}
+.aqxpl {
+  display: grid;
+  gap: 4px;
+  padding: 4px 2px;
+}
+.aqxpl small {
+  opacity: 0.75;
+}

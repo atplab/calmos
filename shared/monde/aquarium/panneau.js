@@ -150,10 +150,13 @@ function aqPanel() {
       const r = aqTL(n, t, a);
       if ("f" !== t || "gardien" !== s || a.f.hockey)
         if (r) {
+          /* niveaux d'aquarium (niveaux-xp.js) : seuls les 2 prochains niveaux sont montrés, en silhouette */
+          if (window.AQXP && AQXP.loin(r)) return void (o && o.remove());
           i();
           const t = o && o.querySelector("small");
-          (t && (t.textContent = "Se débloque avec l’aquarium " + r),
-            (e.outerHTML = '<button class="sb lkb" disabled>🔒 Aquarium ' + r + "</button>"));
+          (t && (t.textContent = window.AQXP ? AQXP.txt(n, r) : "Se débloque avec l’aquarium " + r),
+            (e.outerHTML =
+              '<button class="sb lkb" disabled>' + (window.AQXP ? AQXP.btn(n, r) : "🔒 Aquarium " + r) + "</button>"));
         } else if (aqXL(n)) {
           i();
           const t = o && o.querySelector("small");
@@ -177,9 +180,10 @@ function aqPanel() {
                   : "Se débloque avec Galacfish, niveau " + n.gl),
             (e.outerHTML =
               '<button class="sb lkb" disabled>🔒 ' +
-              (n.ad ? "🎁 " + n.ad + " déc." : n.xx ? "???" : n.sl ? "Étape " + n.sl : "Niveau " + n.gl) +
+              (n.ad ? "🎁 " + n.ad + " déc." : n.xx ? "???" : n.sl ? "Étape " + n.sl : "Galacfish " + n.gl) +
               "</button>"));
-        } else n.p || (e.textContent = "Obtenir");
+        } else if (window.AQXP && AQXP.spe(n)) e.outerHTML = '<button class="sb lkb" disabled>🎁 Offert</button>';
+        else n.p || (e.textContent = "Obtenir");
       else {
         i();
         const t = o && o.querySelector("small");

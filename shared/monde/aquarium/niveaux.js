@@ -13,7 +13,7 @@ const AQFG = [
   ["pol", "Pack Polaire"],
   ["ev", "Événements"],
 ];
-/* Ordre de déblocage des 50 paliers de l'aquarium (système d'XP à venir, pas encore branché) :
+/* Ordre de déblocage des 50 paliers de l'aquarium (système d'XP : niveaux-xp.js) :
    AQPAL[n - 1] = id de l'espèce débloquée au palier n. Un poisson par palier, un animal marin aux paliers 5, 10… 50.
    Hors paliers : Pack Polaire, Pack Crustacés, poissons d'événement, récompenses de la pêche ; pieuvre gardée pour plus tard. */
 const AQPAL = [
@@ -33,10 +33,10 @@ function aqSpent(e) {
     a = 0;
   return (
     FISH.forEach((a) => {
-      e && e.f && e.f[a.id] && !(e.vf && e.vf[a.id]) && (t += +a.p || 0);
+      e && e.f && e.f[a.id] && !(e.vf && e.vf[a.id]) && (t += +(a.p0 ?? a.p) || 0);
     }),
     DECO.forEach((t) => {
-      e && e.d && void 0 !== e.d[t.id] && !(e.vd && e.vd[t.id]) && (a += +t.p || 0);
+      e && e.d && void 0 !== e.d[t.id] && !(e.vd && e.vd[t.id]) && (a += +(t.p0 ?? t.p) || 0);
     }),
     { f: t, d: a }
   );
