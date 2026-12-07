@@ -99807,7 +99807,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1668 · gs920${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1669 · gs921${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99816,7 +99816,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1668 · gs920 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1669 · gs921 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -200772,6 +200772,203 @@ body.calm .tank .dc .dpr-gli {
     transform: translateY(-15px) scale(1.04, 0.96);
   }
 }
+
+/* ---------- Lot 7 : coraux du Lagon (Jardin 2, .tank .pl) : dessin dans <g class="cpk">, toucher = .pl.dtap ---------- */
+.cpk [class^="dpr-"],
+.cpk [class^="dpt-"],
+.cpk [class^="dpr-"] > g,
+.cpk [class^="dpt-"] > g,
+.cpk .dpt-p > ellipse {
+  transform-box: view-box;
+}
+.cpk .dpt-gl,
+.cpk .dpt-rip,
+.cpk .dpt-b > g,
+.cpk .dpt-s > g,
+.cpk .dpt-pf > g,
+.cpk .dpt-p > ellipse,
+.cpk .dpr-b > g {
+  opacity: 0;
+}
+.aqfs.g2 .tank .pl:has(.cpk) {
+  filter: none;
+}
+/* le svg .pl laisse passer les touchers : seul le dessin du corail les reçoit (réaction .dtap) */
+.aqfs.gdn .tank .pl .cpk {
+  pointer-events: visiblePainted;
+}
+.aqfs.g2 .tank .pl.hg:has(.cpk) {
+  filter: saturate(0.5) brightness(0.86);
+}
+.tank .pl .cpk .dpr-osc {
+  animation: dpkOsc var(--du, 4s) ease-in-out var(--dl, 0s) infinite alternate;
+}
+@keyframes dpkOsc {
+  from {
+    transform: rotate(calc(var(--r, 3deg) * -1));
+  }
+  to {
+    transform: rotate(var(--r, 3deg));
+  }
+}
+.tank .pl .cpk .dpr-sky {
+  animation: dpkSky var(--du, 5s) ease-in-out var(--dl, 0s) infinite alternate;
+}
+@keyframes dpkSky {
+  from {
+    transform: skewX(calc(var(--k, 3deg) * -1));
+  }
+  to {
+    transform: skewX(var(--k, 3deg));
+  }
+}
+.tank .pl .cpk .dpr-pls {
+  animation: dpkPls var(--du, 4s) ease-in-out var(--dl, 0s) infinite alternate;
+}
+@keyframes dpkPls {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(var(--s, 1.05));
+  }
+}
+.tank .pl .cpk .dpr-tw {
+  animation: dpkTw var(--du, 3s) ease-in-out var(--dl, 0s) infinite alternate;
+}
+@keyframes dpkTw {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.tank .pl .cpk .dpr-b > g {
+  animation: dpBu 6s ease-in infinite;
+}
+.tank .pl.dtap .cpk .dpt-sq {
+  animation: dpkSq 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) var(--dl, 0s) both;
+}
+@keyframes dpkSq {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(var(--sx, 1.08), var(--sy, 0.88));
+  }
+  55% {
+    transform: scale(0.97, 1.05);
+  }
+}
+.tank .pl.dtap .cpk .dpt-rt {
+  animation: dpkRt 1.8s ease-in-out var(--dl, 0s) both;
+}
+@keyframes dpkRt {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  20%,
+  45% {
+    transform: scale(var(--s, 0.4));
+  }
+  78% {
+    transform: scale(1.05);
+  }
+}
+.tank .pl.dtap .cpk .dpt-hd {
+  animation: dpkHd 1.8s ease-in-out both;
+}
+@keyframes dpkHd {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  18%,
+  55% {
+    opacity: 0;
+  }
+}
+.tank .pl.dtap .cpk .dpt-gl {
+  animation: dpkGl 1.3s ease-in-out var(--dl, 0s) both;
+}
+@keyframes dpkGl {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+.tank .pl.dtap .cpk .dpt-wb {
+  animation: dpkWb 1.6s ease-out var(--dl, 0s) both;
+}
+@keyframes dpkWb {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(var(--r, 4deg));
+  }
+  35% {
+    transform: rotate(calc(var(--r, 4deg) * -0.7));
+  }
+  55% {
+    transform: rotate(calc(var(--r, 4deg) * 0.4));
+  }
+  75% {
+    transform: rotate(calc(var(--r, 4deg) * -0.15));
+  }
+}
+.tank .pl.dtap .cpk .dpt-rip {
+  animation: dpkRip 1.3s ease-out var(--dl, 0s) both;
+}
+@keyframes dpkRip {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+.tank .pl.dtap .cpk .dpt-pf > g {
+  animation: dpkPf 1.4s ease-out both;
+}
+@keyframes dpkPf {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.5);
+  }
+}
+.tank .pl.dtap .cpk .dpt-b > g {
+  animation: dpTb 1.6s ease-out both;
+}
+.tank .pl.dtap .cpk .dpt-s > g {
+  animation: dpTs 1.2s ease-out both;
+}
+.tank .pl.dtap .cpk .dpt-p > ellipse {
+  animation: dpTp 1.3s ease-out both;
+}
+body.calm .tank .pl .cpk [class^="dpr-"],
+body.calm .tank .pl .cpk [class^="dpr-"] > g {
+  animation: none;
+}
 </style><script id="aqdpj">/* Décors 2D PEINTS de l'aquarium (étape 3 de la refonte, déc. 2026), dans le style du prototype 3D :
    formes douces, ombrage en aplats, reflet clair en haut à gauche, aucun contour noir.
    Couleurs plus ternes et bleutées que les animaux (ton() les mêle à l'eau), même lumière pour tous (LUM).
@@ -203488,6 +203685,468 @@ body.calm .tank .dc .dpr-gli {
     return o + luc + bulles("dpr-b", [[42, 30, 1.6, -2, -40, 0, 5], [66, 32, 1.3, 2, -36, 2.4, 6]]);
   };
 
+  /* ==================== Lot 7 : coraux du Lagon (Jardin 2) ==================== */
+  /* Les coraux ne sont pas des entrées DECO : ce sont les plantes du Jardin 2 (AQX.D[id](y) → {base, front, sway, seats}).
+     On ne remplace que le dessin : pousse, bulles à récolter (seats) et récolte restent ceux de coraux-et-plantes.js.
+     y = ligne du sol dans la vue 0 0 100 H. Tout est dans <g class="cpk"> (règles de decors-peints.css, section coraux) ;
+     toucher = .dtap posé sur le svg .pl par l'écouteur plus bas. */
+  const PK = {};
+  /* tige effilée le long d'une courbe quadratique : [contour, moitié droite (ombre)] */
+  const tige = (x0, y0, cx, cy, x1, y1, w0, w1, n = 14) => {
+    const L = [],
+      R = [],
+      C = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n,
+        q = (a, b, c) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c,
+        x = q(x0, cx, x1),
+        y = q(y0, cy, y1),
+        dx = 2 * (1 - t) * (cx - x0) + 2 * t * (x1 - cx),
+        dy = 2 * (1 - t) * (cy - y0) + 2 * t * (y1 - cy),
+        l = Math.hypot(dx, dy) || 1,
+        w = (w0 + (w1 - w0) * t) / 2;
+      C.push([x, y]);
+      L.push([x + (dy / l) * w, y - (dx / l) * w]);
+      R.push([x - (dy / l) * w, y + (dx / l) * w]);
+    }
+    const g = L[0][0] < R[0][0] ? R : L;
+    return [[...L, ...R.reverse()], [...C, ...g.slice().reverse()]];
+  };
+  const tigeP = (T, t, o = 1) => path(T[0], t.b, o < 1 ? o : null) + path(T[1], t.m, o < 1 ? o : null);
+  const perle = (x, y, r, t, o = 0.9) =>
+    `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${t.b}" fill-opacity="${o}"/>` +
+    path(inter(ell(x, y, r, r, 0, 28), ell(x + r * 0.45, y + r * 0.5, r * 1.05, r * 0.9, 0, 28)), t.m, o) +
+    `<ellipse cx="${f1(x - r * 0.34)}" cy="${f1(y - r * 0.4)}" rx="${f1(r * 0.36)}" ry="${f1(r * 0.2)}" fill="${t.h}" fill-opacity=".75"/>`;
+  const V = (o) => Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(";");
+
+  /* Corail cerveau : repos = le dôme respire ; toucher = il se tasse, ses sillons s'allument du bord vers le sommet, bulles */
+  PK.cerveau = (Y) => {
+    const t = ton("#e0a462"),
+      tr = ton("#7d8699", 0.05);
+    let o = sol(50, 36, Y) + ombre(blob(50, Y - 3, 36, 6, 1.1, 0.7, 40), tr, { hi: 0 });
+    const cy = Y - 18,
+      D = blob(50, cy, 31, 25, 0.7, 0.72, 64);
+    let d = ombre(D, t, { ho: 0.5 }),
+      gl = "";
+    for (let k = 0; k < 6; k++) {
+      const s = 0.93 - k * 0.15,
+        P = [];
+      for (let i = 0; i <= 48; i++) {
+        const a = Math.PI + 0.06 + (i / 48) * (Math.PI - 0.12),
+          w = 1 + 0.045 * Math.sin(i * 0.75 + k * 1.7) + 0.025 * Math.sin(i * 1.6 + k);
+        P.push([50 + Math.cos(a) * 29 * s * w, cy + 3 + Math.sin(a) * 23 * s * w]);
+      }
+      const dd = "M" + P.map((p) => f1(p[0]) + " " + f1(p[1])).join("L");
+      d += `<path d="${dd}" fill="none" stroke="${t.d}" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="${t.h}" stroke-opacity=".35" stroke-width=".6" transform="translate(-.5 -.8)"/>`;
+      gl += G("dpt-gl", 50, cy, `<path d="${dd}" fill="none" stroke="#ffe6b8" stroke-opacity=".85" stroke-width="1.5" stroke-linecap="round"/>`, `--dl:${f1(0.15 + k * 0.1)}s`);
+    }
+    o += G("dpr-pls", 50, Y, G("dpt-sq", 50, Y, d + gl), V({ s: 1.025, du: "4.5s" }));
+    return o + bulles("dpt-b", [[46, Y - 44, 1.6, -3, -34, 0.35], [55, Y - 42, 1.2, 3, -30, 0.55], [50, Y - 45, 1, 0, -40, 0.75]]);
+  };
+
+  /* Corail champignon : repos = les deux disques basculent doucement ; toucher = ils frémissent, leurs lamelles s'illuminent */
+  PK.champi = (Y) => {
+    const t = ton("#4cc4bc"),
+      tr = ton("#7f8ea0", 0.05);
+    const disque = (cx, cy, rx, ry, rot, i) => {
+      const P = ell(cx, cy, rx, ry, rot, 48);
+      let s = path(ell(cx + 0.5, cy + 2.6, rx * 0.98, ry * 0.95, rot, 40), t.d) + ombre(P, t, { ho: 0.45 }),
+        g = "";
+      for (let k = 0; k < 24; k++) {
+        const a = (k / 24) * TAU,
+          c = Math.cos(rot),
+          sn = Math.sin(rot),
+          ex = Math.cos(a) * rx * 0.92,
+          ey = Math.sin(a) * ry * 0.92,
+          x2 = cx + ex * c - ey * sn,
+          y2 = cy + ex * sn + ey * c;
+        s += `<path d="M${f1(cx)} ${f1(cy)}L${f1(x2)} ${f1(y2)}" stroke="${t.m}" stroke-opacity=".5" stroke-width=".6"/>`;
+        g += `<path d="M${f1(cx)} ${f1(cy)}L${f1(x2)} ${f1(y2)}" stroke="#d8fff8" stroke-width=".7"/>`;
+      }
+      s += path(ell(cx, cy, rx * 0.16, ry * 0.32, rot, 16), t.d) + `<ellipse cx="${f1(cx - 0.6)}" cy="${f1(cy - 0.5)}" rx="1.2" ry=".5" fill="${t.h}"/>`;
+      s += G("dpt-gl", cx, cy, g + path(ell(cx, cy, rx * 0.5, ry * 0.5, rot, 20), "#e8fffb", 0.35), `--dl:${0.1 + i * 0.15}s`);
+      return G("dpr-osc", cx, cy + ry, G("dpt-sq", cx, cy + ry, s, V({ sx: 1.1, sy: 0.78, dl: i * 0.12 + "s" })), V({ r: "3deg", du: 4 + i * 1.3 + "s", dl: -i * 1.7 + "s" }));
+    };
+    let o = sol(50, 34, Y);
+    o += ombre(blob(64, Y - 20, 15, 22, 2.1, 0.92), tr) + ombre(blob(32, Y - 12, 15, 13, 0.4, 0.92), tr);
+    o += disque(66, Y - 44, 17, 6.5, 0.14, 1) + disque(33, Y - 29, 19, 7, -0.1, 0);
+    return o + etincs([[22, Y - 40, 2.2, 0.3], [78, Y - 56, 2, 0.45], [50, Y - 52, 1.6, 0.6]]);
+  };
+
+  /* Zoanthes : repos = les petites fleurs s'ouvrent et se ferment chacune à son rythme ;
+     toucher = elles se referment toutes en vague de gauche à droite puis se rouvrent, une bulle part */
+  PK.zoanthe = (Y) => {
+    const tr = ton("#6f7a8c", 0.05),
+      tt = ton("#a8806a"),
+      C = [
+        ["#ff8a3a", "#6fe8c0"],
+        ["#f06aa8", "#ffd86a"],
+        ["#9a7aff", "#7affd0"],
+        ["#5fd0ff", "#ffb04a"],
+      ];
+    let o = sol(50, 40, Y) + ombre(blob(50, Y - 2, 40, 22, 2, 0.12, 60), tr);
+    const R = rng(7),
+      pts = [];
+    for (let r = 0; r < 2; r++)
+      for (let i = 0; i < 7 - r; i++) {
+        const x = 19 + r * 5 + i * 10 + (R() - 0.5) * 3,
+          h = 22 * Math.sqrt(Math.max(0, 1 - ((x - 50) / 40) ** 2));
+        pts.push([x, Y - 2 - h + 1.5 + r * 5 + R() * 2, r]);
+      }
+    pts.sort((a, b) => a[1] - b[1]);
+    pts.forEach(([x, y, r], i) => {
+      const [c1, c2] = C[i % 4],
+        tf = ton(c1, -0.05),
+        tc = ton(c2, -0.05),
+        k = (x - 19) / 62;
+      const fleur =
+        `<ellipse cx="${f1(x)}" cy="${f1(y - 8)}" rx="6.4" ry="2.9" fill="${tf.b}"/>` +
+        [-5, -2.8, 0, 2.8, 5].map((dx) => `<ellipse cx="${f1(x + dx)}" cy="${f1(y - 8.6 - Math.cos(dx / 3.3) * 1.2)}" rx="1.8" ry=".9" fill="${tf.h}" fill-opacity=".7"/>`).join("") +
+        `<ellipse cx="${f1(x + 0.5)}" cy="${f1(y - 7.4)}" rx="3.4" ry="1.4" fill="${tf.m}"/><ellipse cx="${f1(x)}" cy="${f1(y - 8)}" rx="2.1" ry="1" fill="${tc.b}"/>`;
+      const pied = ombre(rrect(x - 2.6, y - 8, 5.2, 9, 2), tt, { hi: 0 });
+      o += G("dpt-rt", x, y, pied + G("dpr-pls", x, y - 8, fleur, V({ s: 0.72, du: f1(2.6 + R() * 2) + "s", dl: -f1(R() * 3) + "s" })), V({ s: 0.25, dl: f1(k * 0.5) + "s" }));
+    });
+    return o + bulles("dpt-b", [[52, Y - 26, 1.8, -2, -36, 0.9]]);
+  };
+
+  /* Corail bulle : repos = les perles gonflent et dégonflent doucement ; toucher = elles se dégonflent d'un coup,
+     regonflent une à une, bulles qui montent */
+  PK.bulle = (Y) => {
+    const t = ton("#d6eedc", -0.08),
+      tr = ton("#7a8a8c", 0.05);
+    let o = sol(50, 26, Y) + ombre(blob(50, Y - 4, 24, 7, 0.3, 0.8, 40), tr, { hi: 0 });
+    const P = [
+      [45, Y - 48, 6.5], [57, Y - 47, 6], [38, Y - 37, 7.5], [51, Y - 38, 8], [63, Y - 36, 7],
+      [32, Y - 25, 7], [44, Y - 26, 8.5], [57, Y - 27, 8.5], [68, Y - 25, 6.5],
+      [38, Y - 13, 8], [50, Y - 12, 8.5], [62, Y - 14, 7.5],
+    ];
+    const R = rng(3);
+    o += `<path d="M44 ${Y - 4}Q48 ${Y - 30} 47 ${Y - 44}M56 ${Y - 4}Q54 ${Y - 28} 57 ${Y - 42}" stroke="${t.d}" stroke-opacity=".35" stroke-width="2" fill="none"/>`;
+    P.forEach(([x, y, r], i) => {
+      o += G("dpt-rt", x, y + r, G("dpr-pls", x, y + r, perle(x, y, r, t, 0.86), V({ s: 1.07, du: f1(2.8 + R() * 2) + "s", dl: -f1(R() * 3) + "s" })), V({ s: 0.62, dl: f1(0.05 * (P.length - i)) + "s" }));
+    });
+    return o + bulles("dpt-b", [[44, Y - 50, 1.6, -3, -38, 0.5], [58, Y - 48, 1.3, 2, -34, 0.7], [50, Y - 46, 1.1, 0, -42, 0.95]]) + bulles("dpr-b", [[52, Y - 52, 1.1, 2, -36, 0, 7]]);
+  };
+
+  /* Anémone : repos = les tentacules ondulent chacun à son rythme ; toucher = ils se replient vers le disque,
+     les pointes violettes s'illuminent, puis ils se redéploient */
+  PK.anemone = (Y) => {
+    const tc = ton("#d99a86"),
+      tt = ton("#ebb2c6", -0.04),
+      tp = ton("#b57ad8", -0.04),
+      dy = Y - 38;
+    let o = sol(50, 22, Y);
+    const col = tige(50, Y, 50, Y - 20, 50, dy, 22, 26, 10);
+    const pied = ombre([...col[0]], tc, { box: [37, dy, 63, Y] }) + [0.3, 0.55, 0.8].map((k) => `<path d="M${f1(39 - k)} ${f1(Y - 38 * k)}Q50 ${f1(Y - 38 * k + 2.4)} ${f1(61 + k)} ${f1(Y - 38 * k)}" stroke="${tc.d}" stroke-opacity=".35" stroke-width=".8" fill="none"/>`).join("");
+    const R = rng(13),
+      ten = (k, n, L, by, w, rang) => {
+        const a = -1.2 + (2.4 * k) / (n - 1) + (R() - 0.5) * 0.12,
+          bx = 50 + Math.sin(a) * 11,
+          x1 = bx + Math.sin(a) * L * 0.95,
+          y1 = by - Math.cos(a) * L,
+          c = (R() - 0.5) * 12;
+        const T = tige(bx, by, bx + Math.sin(a) * L * 0.4 + c, by - Math.cos(a) * L * 0.6, x1, y1, w, w * 0.55, 12);
+        const s = tigeP(T, rang ? tt : { b: tt.m, m: tt.d }) + `<circle cx="${f1(x1)}" cy="${f1(y1)}" r="${f1(w * 0.62)}" fill="${rang ? tp.b : tp.m}"/><circle cx="${f1(x1 - w * 0.2)}" cy="${f1(y1 - w * 0.22)}" r="${f1(w * 0.22)}" fill="${tp.h}" fill-opacity=".7"/>`;
+        const g = G("dpt-gl", x1, y1, `<circle cx="${f1(x1)}" cy="${f1(y1)}" r="${f1(w * 1.8)}" fill="#f0c8ff" fill-opacity=".35"/><circle cx="${f1(x1)}" cy="${f1(y1)}" r="${f1(w * 0.7)}" fill="#fbeaff"/>`, `--dl:${f1(0.45 + R() * 0.2)}s`);
+        return G("dpr-osc", bx, by, s + g, V({ r: f1(3 + R() * 4) + "deg", du: f1(2.6 + R() * 2.2) + "s", dl: -f1(R() * 3) + "s" }));
+      };
+    let fond = "",
+      avant = "";
+    for (let k = 0; k < 9; k++) fond += ten(k, 9, 36 + R() * 9, dy - 0.5, 4.4, 0);
+    for (let k = 0; k < 8; k++) avant += ten(k + 0.5, 9, 30 + R() * 8, dy + 1.2, 4.8, 1);
+    const disque = path(ell(50, dy, 14, 4.2, 0, 32), tc.b) + path(ell(50, dy + 0.4, 5, 1.6, 0, 18), tc.d) + `<ellipse cx="46" cy="${f1(dy - 1.2)}" rx="5" ry="1.2" fill="${tc.h}" fill-opacity=".5"/>`;
+    o += pied + G("dpt-rt", 50, dy, fond, V({ s: 0.5 })) + disque + G("dpt-rt", 50, dy, avant, V({ s: 0.5, dl: "0.06s" }));
+    return o + bulles("dpt-b", [[48, Y - 70, 1.6, -3, -30, 0.9], [54, Y - 66, 1.2, 3, -28, 1.05]]);
+  };
+
+  /* Corail soleil : repos = les couronnes dorées s'ouvrent et se ferment ; toucher = elles rentrent dans leurs coupes,
+     les coupes rougeoient puis les couronnes ressortent avec des étincelles */
+  PK.soleil = (Y) => {
+    const tr = ton("#5a4a6a", 0.04),
+      tu = ton("#f08a3a"),
+      tg = ton("#ffd23a", -0.06);
+    let o = sol(50, 36, Y) + ombre(blob(50, Y - 4, 36, 14, 0.5, 0.3, 50), tr);
+    const C = [[36, Y - 32], [62, Y - 36], [48, Y - 40], [42, Y - 22], [56, Y - 24], [30, Y - 14], [68, Y - 16]],
+      R = rng(21);
+    C.sort((a, b) => a[1] - b[1]).forEach(([x, y], i) => {
+      const tube = [[x - 5.2, y], [x + 5.2, y], [x + 4.2, y + 10], [x - 4.2, y + 10]];
+      let s = ombre(tube, tu, { box: [x - 6, y - 2, x + 6, y + 10] }) + path(ell(x, y, 5.4, 2.1, 0, 20), tu.h) + path(ell(x, y + 0.3, 4, 1.4, 0, 18), tu.d);
+      let cr = "";
+      for (let q = 0; q < 11; q++) {
+        const g = -Math.PI + 0.15 + (q * (Math.PI - 0.3)) / 10,
+          L = 6.5 + (q % 2) * 1.5;
+        cr += `<path d="M${f1(x + Math.cos(g) * 3)} ${f1(y)}L${f1(x + Math.cos(g) * L)} ${f1(y + Math.sin(g) * L * 0.8 - 1.5)}" stroke="${q % 2 ? tg.b : tg.m}" stroke-width="1.3" stroke-linecap="round"/><circle cx="${f1(x + Math.cos(g) * L)}" cy="${f1(y + Math.sin(g) * L * 0.8 - 1.5)}" r=".8" fill="${tg.h}"/>`;
+      }
+      s += G("dpt-gl", x, y, path(ell(x, y + 4, 6, 6, 0, 18), "#ffb070", 0.45), `--dl:${f1(0.3 + i * 0.05)}s`);
+      o += s + G("dpt-rt", x, y, G("dpr-pls", x, y, cr, V({ s: 0.7, du: f1(2.8 + R() * 2) + "s", dl: -f1(R() * 3) + "s" })), V({ s: 0.1, dl: f1(i * 0.06) + "s" }));
+    });
+    return o + etincs([[48, Y - 50, 2.2, 0.95], [34, Y - 42, 1.8, 1.05], [64, Y - 46, 1.8, 1.1]]);
+  };
+
+  /* Corne de cerf : repos = les polypes au bout des branches scintillent ; toucher = une lumière monte du pied
+     jusqu'au bout des branches, étincelles aux pointes */
+  PK.cornecerf = (Y) => {
+    const t = ton("#f0a07c"),
+      tr = ton("#7d8699", 0.05),
+      S = [],
+      B = [];
+    const br = (x, y, a, l, w, d) => {
+      const x2 = x + Math.sin(a) * l,
+        y2 = y - Math.cos(a) * l;
+      S.push([x, y, x2, y2, w, d]);
+      if (d < 3) {
+        br(x2, y2, a - 0.42 - d * 0.05, l * 0.74, w * 0.72, d + 1);
+        br(x2, y2, a + 0.38 + d * 0.04, l * 0.7, w * 0.72, d + 1);
+      } else B.push([x2, y2, w]);
+    };
+    br(50, Y - 2, -0.06, 30, 12, 0);
+    let o = sol(50, 22, Y) + ombre(blob(50, Y - 3, 16, 5, 0.6, 0.7, 30), tr, { hi: 0 });
+    const P = S.map((s) => branche(...s.slice(0, 5), t));
+    o += P.map((p) => p[0]).join("") + P.map((p) => p[1]).join("") + P.map((p) => p[2]).join("");
+    o += S.filter((s) => s[5] > 0)
+      .map(([x1, y1, x2, y2, w], i) => [0.35, 0.7].map((u, j) => {
+        const sd = (i + j) % 2 ? 1 : -1, l = Math.hypot(x2 - x1, y2 - y1) || 1, px = x1 + (x2 - x1) * u + ((y2 - y1) / l) * w * 0.45 * sd, py = y1 + (y2 - y1) * u - ((x2 - x1) / l) * w * 0.45 * sd;
+        return `<circle cx="${f1(px)}" cy="${f1(py)}" r="${f1(w * 0.28)}" fill="${sd < 0 ? t.b : t.m}"/>`;
+      }).join(""))
+      .join("");
+    o += G("dpr-tw", 50, Y - 60, B.map(([x, y, w], i) => (i % 2 ? "" : `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(w * 0.55)}" fill="${t.h}"/>`)).join(""), V({ du: "2.6s" }));
+    o += G("dpr-tw", 50, Y - 60, B.map(([x, y, w], i) => (i % 2 ? `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(w * 0.55)}" fill="${t.h}"/>` : "")).join(""), V({ du: "3.4s", dl: "-1.3s" }));
+    o += S.map(([x1, y1, x2, y2, w, d]) => G("dpt-gl", x1, y1, `<path d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}" stroke="#ffe6d6" stroke-opacity=".75" stroke-width="${f1(w * 0.45)}" stroke-linecap="round"/>`, `--dl:${f1(d * 0.16)}s`)).join("");
+    return o + etincs(B.filter((b, i) => i % 2 === 0).map(([x, y], i) => [f1(x), f1(y - 2), 1.8, f1(0.6 + i * 0.05)]));
+  };
+
+  /* Éponge tubulaire : repos = du plancton doré s'échappe des tubes ; toucher = les tubes s'étirent l'un après
+     l'autre et soufflent un nuage doré */
+  PK.eponge = (Y) => {
+    const t = ton("#e2b452"),
+      tr = ton("#7d8699", 0.05);
+    let o = sol(50, 32, Y) + ombre(blob(50, Y - 2, 30, 5, 0.6, 0.7, 30), tr, { hi: 0 });
+    const T = [[46, 110, 9.5], [61, 86, 9], [31, 68, 8.5], [72, 54, 7.5]];
+    T.forEach(([x, h, w], i) => {
+      const P = [];
+      for (let k = 0; k <= 12; k++) {
+        const u = k / 12;
+        P.push([x - w * (0.82 + 0.18 * u) - 0.7 * Math.sin(u * 9 + i), Y - h * u]);
+      }
+      for (let k = 12; k >= 0; k--) {
+        const u = k / 12;
+        P.push([x + w * (0.82 + 0.18 * u) + 0.7 * Math.sin(u * 8 + i * 2), Y - h * u]);
+      }
+      let s = ombre(P, t, { box: [x - w, Y - h, x + w, Y] });
+      for (let k = 1; k < h / 9; k++) s += `<path d="M${f1(x - w * 0.9)} ${f1(Y - k * 9)}Q${x} ${f1(Y - k * 9 + 2)} ${f1(x + w * 0.9)} ${f1(Y - k * 9)}" stroke="${t.d}" stroke-opacity=".28" stroke-width=".8" fill="none"/>`;
+      s += grain(P, t, Math.round(h / 4), 5 + i, 0.9);
+      s += path(ell(x, Y - h, w, w * 0.36, 0, 30), t.h) + path(ell(x + 0.4, Y - h + 0.5, w * 0.74, w * 0.24, 0, 24), mix(t.d, NUIT, 0.4));
+      const pf = anim(
+        "dpt-pf",
+        [-1, 0, 1, 0.5].map((k, j) => ({ st: `--dx:${f1(k * 7)}px;--dy:-${18 + j * 5}px;animation-delay:${f1(0.25 + i * 0.12 + j * 0.06)}s` })),
+        () => `<circle cx="${x}" cy="${f1(Y - h)}" r="${f1(w * 0.45)}" fill="#ffe9a8" fill-opacity=".35"/><circle cx="${x}" cy="${f1(Y - h)}" r="1" fill="#fff6d6"/>`,
+      );
+      o += G("dpt-sq", x, Y, s, V({ sx: 0.9, sy: 1.1, dl: f1(i * 0.12) + "s" })) + pf;
+    });
+    return o + anim(
+      "dpr-b",
+      T.map(([x, h], i) => ({ st: `--dx:${i % 2 ? 4 : -4}px;--dy:-28px;animation-duration:${6 + i}s;animation-delay:-${i * 1.7}s` })),
+      (e, i) => `<circle cx="${T[i][0]}" cy="${f1(Y - T[i][1] - 1)}" r=".9" fill="#ffe9a8"/><circle cx="${T[i][0] + 1.5}" cy="${f1(Y - T[i][1] - 3)}" r=".6" fill="#fff2c4"/>`,
+    );
+  };
+
+  /* Corail cuir : repos = les doigts se balancent, les polypes scintillent ; toucher = il se dégonfle,
+     polypes rentrés, puis se regonfle */
+  PK.cuir = (Y) => {
+    const t = ton("#d6cf92"),
+      tr = ton("#7d8699", 0.05);
+    let o = sol(50, 22, Y) + ombre(blob(50, Y - 3, 18, 5, 0.6, 0.7, 30), tr, { hi: 0 });
+    const tronc = tige(50, Y, 49, Y - 26, 50, Y - 50, 22, 15, 10);
+    let c = ombre(tronc[0], t, { box: [38, Y - 50, 62, Y] });
+    const F = [[-1.05, 34], [-0.6, 40], [-0.2, 42], [0.22, 41], [0.62, 39], [1.05, 33]],
+      R = rng(9),
+      dots = [[], [], []];
+    let doigts = "";
+    F.forEach(([a, L], i) => {
+      const bx = 50 + a * 5,
+        by = Y - 48,
+        x1 = bx + Math.sin(a) * L,
+        y1 = by - Math.cos(a) * L * 0.95;
+      const T = tige(bx, by, bx + Math.sin(a) * L * 0.25, by - L * 0.6, x1, y1, 12, 8, 12);
+      let s = ombre(T[0], t, { box: [Math.min(bx, x1) - 6, y1 - 4, Math.max(bx, x1) + 6, by] }) + path(ell(x1, y1, 4, 4, 0, 18), t.b) + `<ellipse cx="${f1(x1 - 1.2)}" cy="${f1(y1 - 1.4)}" rx="1.6" ry="1" fill="${t.h}" fill-opacity=".6"/>`;
+      for (let k = 0; k < 6; k++) {
+        const u = 0.3 + 0.7 * R();
+        dots[k % 3].push([bx + (x1 - bx) * u + (R() - 0.5) * 5, by + (y1 - by) * u + (R() - 0.5) * 4]);
+      }
+      doigts += G("dpr-osc", bx, by, s, V({ r: f1(1.5 + R() * 1.5) + "deg", du: f1(3.6 + R() * 2) + "s", dl: -f1(R() * 3) + "s" }));
+    });
+    const pol = dots
+      .map((L, j) => G("dpr-tw", 50, Y - 70, L.map(([x, y]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r=".9" fill="#fbf8e0"/><circle cx="${f1(x)}" cy="${f1(y)}" r="2" fill="#fbf8e0" fill-opacity=".18"/>`).join(""), V({ du: f1(2.2 + j * 0.7) + "s", dl: -j + "s" })))
+      .join("");
+    c += doigts + G("dpt-hd", 50, Y - 70, pol);
+    return o + G("dpt-rt", 50, Y, c, V({ s: 0.84 }));
+  };
+
+  /* Corail table : repos = les polypes du plateau scintillent en vague ; toucher = le plateau vibre comme une cloche,
+     des ondes de lumière s'élargissent dessus, sable soulevé au pied */
+  PK.table = (Y) => {
+    const t = ton("#a894d8"),
+      tr = ton("#7d8699", 0.05),
+      py = Y - 70;
+    let o = sol(50, 22, Y) + ombre(blob(50, Y - 3, 16, 5, 0.6, 0.7, 30), tr, { hi: 0 });
+    const pied = tige(50, Y, 51, Y - 30, 50, py + 2, 13, 8, 10);
+    let p = ombre(pied[0], t, { box: [42, py, 58, Y], hi: 0 });
+    p += [[-1, 30], [1, 28], [-0.4, 18], [0.5, 20]].map(([k, l]) => branche(50, py + 6, 50 + k * l, py + 1.5, 3, t).join("")).join("");
+    const E = [];
+    for (let i = 0; i < 64; i++) {
+      const a = (i / 64) * TAU;
+      E.push([50 + Math.cos(a) * 38, py + Math.sin(a) * 6.5 * (0.86 + 0.14 * Math.cos(a * 9))]);
+    }
+    const bas = E.filter((q) => q[1] >= py - 0.01).sort((u, v) => v[0] - u[0]);
+    p += path([...bas, ...bas.slice().reverse().map(([x, y]) => [x, y + 4])], t.d) + path(bas.map(([x, y]) => [x, y + 1.5]).concat(bas.slice().reverse().map(([x, y]) => [x, y + 4])), NUIT, 0.25);
+    p += ombre(E, t, { ho: 0.45 });
+    const R = rng(4),
+      ond = [[], [], []];
+    for (let i = 0; i < 30; i++) {
+      const a = R() * TAU,
+        r = Math.sqrt(R()) * 0.9,
+        x = 50 + Math.cos(a) * 36 * r,
+        y = py - 2.5 + Math.sin(a) * 4.5 * r;
+      ond[Math.min(2, Math.floor(Math.abs(x - 50) / 13))].push(`<circle cx="${f1(x)}" cy="${f1(y)}" r=".7" fill="${t.h}"/>`);
+    }
+    p += ond.map((L, j) => G("dpr-tw", 50, py, L.join(""), V({ du: "2.4s", dl: f1(-2.4 + j * 0.6) + "s" }))).join("");
+    p += [0, 1, 2].map((k) => G("dpt-rip", 50, py - 2.5, `<ellipse cx="50" cy="${f1(py - 2.5)}" rx="36" ry="5" fill="none" stroke="#f2ecff" stroke-width="1.2"/>`, `--dl:${f1(0.1 + k * 0.28)}s`)).join("");
+    return o + G("dpt-wb", 50, Y, p, V({ r: "2.5deg" })) + poussiere(50, Y - 1, 30, 0.1);
+  };
+
+  /* Gorgone éventail : repos = l'éventail se balance dans le courant ; toucher = il ploie fort d'un côté et de l'autre,
+     ses polypes blancs s'allument */
+  PK.gorgone = (Y) => {
+    const t = ton("#e05a72"),
+      tr = ton("#7d8699", 0.05),
+      bx = 50,
+      by = Y - 16,
+      R = rng(17),
+      S = [],
+      N = [];
+    /* ramification en éventail (dichotomique), puis des ponts entre rameaux voisins = la dentelle */
+    const br = (x, y, a, l, w, d, id) => {
+      const c = (R() - 0.5) * 0.18,
+        x2 = x + Math.sin(a + c) * l,
+        y2 = y - Math.cos(a + c) * l;
+      S.push([x, y, x2, y2, w, d]);
+      N.push([x2, y2, d, id]);
+      if (d < 5) {
+        const e = 0.17 + R() * 0.12;
+        br(x2, y2, a - e, l * (0.8 + R() * 0.12), w * 0.74, d + 1, id * 2);
+        br(x2, y2, a + e, l * (0.8 + R() * 0.12), w * 0.74, d + 1, id * 2 + 1);
+      }
+    };
+    [-0.82, -0.27, 0.27, 0.82].forEach((a, i) => br(bx, by, a, 22 - Math.abs(a) * 5, 3.6, 1, 4 + i));
+    let o = sol(50, 18, Y) + ombre(blob(50, Y - 3, 14, 5, 0.6, 0.7, 30), tr, { hi: 0 });
+    const bouts = N.filter((n) => n[2] === 5).sort((u, v) => Math.atan2(u[0] - bx, by - u[1]) - Math.atan2(v[0] - bx, by - v[1]));
+    let f = path([[bx, by], ...bouts.map((n) => [n[0], n[1]])], t.b, 0.2);
+    let maille = "",
+      pol = "";
+    N.filter((n) => n[2] >= 3).forEach((n, i, A) => {
+      let m = null,
+        dm = 9.5;
+      A.forEach((q) => {
+        const d = Math.hypot(q[0] - n[0], q[1] - n[1]);
+        q !== n && q[3] >> 1 !== n[3] >> 1 && d < dm && q[0] > n[0] && ((m = q), (dm = d));
+      });
+      if (m) maille += `<path d="M${f1(n[0])} ${f1(n[1])}Q${f1((n[0] + m[0]) / 2 + (R() - 0.5) * 2)} ${f1((n[1] + m[1]) / 2 + 1.5)} ${f1(m[0])} ${f1(m[1])}" stroke="${n[0] > 52 ? t.m : t.b}" stroke-width=".8" fill="none" stroke-linecap="round"/>`;
+      R() < 0.55 && (pol += `<circle cx="${f1(n[0])}" cy="${f1(n[1])}" r=".9" fill="#fff0f4"/>`);
+    });
+    S.slice().sort((u, v) => u[5] - v[5]).reverse().forEach(([x1, y1, x2, y2, w]) => {
+      const c = (x1 + x2) / 2 > 52 ? t.m : t.b;
+      f += `<path d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}" stroke="${c}" stroke-width="${f1(w * 0.55 + 0.4)}" stroke-linecap="round"/>`;
+      (x1 + x2) / 2 <= 52 && w > 1.5 && (f += `<path d="M${f1(x1 - 0.5)} ${f1(y1 - 0.3)}L${f1(x2 - 0.5)} ${f1(y2 - 0.3)}" stroke="${t.h}" stroke-opacity=".45" stroke-width=".5" stroke-linecap="round"/>`);
+    });
+    f = f.replace(/^(<path[^>]*\/>)/, "$1" + maille);
+    f += G("dpt-gl", bx, by, pol.replace(/r="\.9"/g, 'r="2.2"').replace(/#fff0f4/g, "#ffe0ea") + pol, "--dl:.25s");
+    const tronc = branche(bx, Y - 2, bx, by, 5, t).join("");
+    return o + tronc + G("dpr-sky", bx, by, G("dpt-wb", bx, by, f, V({ r: "6deg" })), V({ k: "3deg", du: "5.2s" }));
+  };
+
+  /* Plume de mer : repos = la plume ondoie ; toucher = elle plie, et ses barbes s'illuminent du pied jusqu'au sommet
+     (les vraies plumes de mer sont bioluminescentes) */
+  PK.plume = (Y) => {
+    const t = ton("#e8b85c"),
+      tl = ton("#f0c870"),
+      ts = ton("#a89070", 0.05),
+      top = Y - 118;
+    let o = sol(50, 12, Y) + ombre(ell(50, Y - 2, 7, 5, 0, 24), ts, { hi: 0 });
+    const ax = (u) => [50 + Math.sin(u * 3.2) * 2.2, Y - 4 - (Y - 4 - top) * u];
+    const T = tige(50, Y - 4, 53, Y - 60, 50, top, 4.4, 1.6, 16);
+    let p = "",
+      gl = "";
+    for (let i = 0; i < 22; i++) {
+      const u = 0.22 + (i / 21) * 0.74,
+        [x, y] = ax(u),
+        s = i % 2 ? 1 : -1,
+        L = 17 * Math.sin(Math.PI * (0.18 + u * 0.82)) + 3,
+        x1 = x + s * L,
+        y1 = y - L * 0.55,
+        W = 3.6 * (1 - u * 0.4);
+      const Pf = [];
+      for (let k = 0; k <= 10; k++) {
+        const v = k / 10;
+        Pf.push([x + (x1 - x) * v, y + (y1 - y) * v - Math.sin(Math.PI * v) * W]);
+      }
+      for (let k = 10; k >= 0; k--) {
+        const v = k / 10;
+        Pf.push([x + (x1 - x) * v, y + (y1 - y) * v + Math.sin(Math.PI * v) * W * 0.6]);
+      }
+      const tt = s < 0 ? tl : { b: t.m, m: t.d, h: t.b };
+      p += path(Pf, tt.b) + path(Pf.slice(11), tt.m, 0.8) + `<path d="M${f1(x + (x1 - x) * 0.15)} ${f1(y + (y1 - y) * 0.15 - W * 0.5)}L${f1(x + (x1 - x) * 0.85)} ${f1(y + (y1 - y) * 0.85 - W * 0.4)}" stroke="${tt.h}" stroke-opacity=".55" stroke-width=".6"/>`;
+      gl += G("dpt-gl", x, y, path(Pf, "#c8fff0", 0.7), `--dl:${f1(0.15 + (i / 21) * 0.8)}s`);
+    }
+    p = tigeP(T, t) + p + gl;
+    return o + G("dpr-osc", 50, Y, G("dpt-wb", 50, Y, p, V({ r: "5deg" })), V({ r: "2.2deg", du: "5s" }));
+  };
+
+  /* application aux coraux du jardin : seats (bulles à récolter) et taille du dessin d'origine */
+  const KOR = (() => {
+    const X = window.AQX;
+    if (!X || !X.D) return {};
+    const fait = {};
+    Object.keys(PK).forEach((id) => {
+      const o = X.D[id];
+      if (typeof o !== "function") return;
+      try {
+        PK[id](157);
+      } catch (e) {
+        return;
+      }
+      X.D[id] = (y) => ({ base: `<g class="cpk" data-k="${id}">${PK[id](y)}</g>`, front: "", sway: "", seats: o(y).seats });
+      fait[id] = 1;
+    });
+    return fait;
+  })();
+  /* toucher d'un corail (hors bulles à récolter) : .dtap pendant 2,1 s */
+  {
+    let d0 = null;
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        const p = e.target && e.target.closest && e.target.closest(".tank .pl");
+        d0 = p && KOR[p.dataset.id] && !e.target.closest(".plb") ? [p, e.clientX, e.clientY, Date.now()] : null;
+      },
+      true,
+    );
+    document.addEventListener(
+      "pointerup",
+      (e) => {
+        if (!d0) return;
+        const [p, x, y, t] = d0;
+        d0 = null;
+        if (Math.hypot(e.clientX - x, e.clientY - y) > 12 || Date.now() - t > 600) return;
+        p.classList.remove("dtap");
+        void p.getBoundingClientRect();
+        p.classList.add("dtap");
+        clearTimeout(p._dt);
+        p._dt = setTimeout(() => p.classList.remove("dtap"), 2100);
+      },
+      true,
+    );
+  }
+
   /* ---------- application ---------- */
   /* certains décors (xfeu, xcouronne du calendrier) sont ajoutés à DECO plus tard, dans un setTimeout : on repasse */
   const fait = {};
@@ -203504,7 +204163,7 @@ body.calm .tank .dc .dpr-gli {
   appliquer();
   setTimeout(appliquer, 0);
   setTimeout(appliquer, 1500);
-  window.AQPEINT = { PEINT, fait, ton, ombre, blob };
+  window.AQPEINT = { PEINT, fait, ton, ombre, blob, PK, KOR };
 })();
 </script></body>
 </html>

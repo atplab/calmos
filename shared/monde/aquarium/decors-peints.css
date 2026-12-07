@@ -1805,3 +1805,200 @@ body.calm .tank .dc .dpr-gli {
     transform: translateY(-15px) scale(1.04, 0.96);
   }
 }
+
+/* ---------- Lot 7 : coraux du Lagon (Jardin 2, .tank .pl) : dessin dans <g class="cpk">, toucher = .pl.dtap ---------- */
+.cpk [class^="dpr-"],
+.cpk [class^="dpt-"],
+.cpk [class^="dpr-"] > g,
+.cpk [class^="dpt-"] > g,
+.cpk .dpt-p > ellipse {
+  transform-box: view-box;
+}
+.cpk .dpt-gl,
+.cpk .dpt-rip,
+.cpk .dpt-b > g,
+.cpk .dpt-s > g,
+.cpk .dpt-pf > g,
+.cpk .dpt-p > ellipse,
+.cpk .dpr-b > g {
+  opacity: 0;
+}
+.aqfs.g2 .tank .pl:has(.cpk) {
+  filter: none;
+}
+/* le svg .pl laisse passer les touchers : seul le dessin du corail les reçoit (réaction .dtap) */
+.aqfs.gdn .tank .pl .cpk {
+  pointer-events: visiblePainted;
+}
+.aqfs.g2 .tank .pl.hg:has(.cpk) {
+  filter: saturate(0.5) brightness(0.86);
+}
+.tank .pl .cpk .dpr-osc {
+  animation: dpkOsc var(--du, 4s) ease-in-out var(--dl, 0s) infinite alternate;
+}
+@keyframes dpkOsc {
+  from {
+    transform: rotate(calc(var(--r, 3deg) * -1));
+  }
+  to {
+    transform: rotate(var(--r, 3deg));
+  }
+}
+.tank .pl .cpk .dpr-sky {
+  animation: dpkSky var(--du, 5s) ease-in-out var(--dl, 0s) infinite alternate;
+}
+@keyframes dpkSky {
+  from {
+    transform: skewX(calc(var(--k, 3deg) * -1));
+  }
+  to {
+    transform: skewX(var(--k, 3deg));
+  }
+}
+.tank .pl .cpk .dpr-pls {
+  animation: dpkPls var(--du, 4s) ease-in-out var(--dl, 0s) infinite alternate;
+}
+@keyframes dpkPls {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(var(--s, 1.05));
+  }
+}
+.tank .pl .cpk .dpr-tw {
+  animation: dpkTw var(--du, 3s) ease-in-out var(--dl, 0s) infinite alternate;
+}
+@keyframes dpkTw {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.tank .pl .cpk .dpr-b > g {
+  animation: dpBu 6s ease-in infinite;
+}
+.tank .pl.dtap .cpk .dpt-sq {
+  animation: dpkSq 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) var(--dl, 0s) both;
+}
+@keyframes dpkSq {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(var(--sx, 1.08), var(--sy, 0.88));
+  }
+  55% {
+    transform: scale(0.97, 1.05);
+  }
+}
+.tank .pl.dtap .cpk .dpt-rt {
+  animation: dpkRt 1.8s ease-in-out var(--dl, 0s) both;
+}
+@keyframes dpkRt {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  20%,
+  45% {
+    transform: scale(var(--s, 0.4));
+  }
+  78% {
+    transform: scale(1.05);
+  }
+}
+.tank .pl.dtap .cpk .dpt-hd {
+  animation: dpkHd 1.8s ease-in-out both;
+}
+@keyframes dpkHd {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  18%,
+  55% {
+    opacity: 0;
+  }
+}
+.tank .pl.dtap .cpk .dpt-gl {
+  animation: dpkGl 1.3s ease-in-out var(--dl, 0s) both;
+}
+@keyframes dpkGl {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+.tank .pl.dtap .cpk .dpt-wb {
+  animation: dpkWb 1.6s ease-out var(--dl, 0s) both;
+}
+@keyframes dpkWb {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(var(--r, 4deg));
+  }
+  35% {
+    transform: rotate(calc(var(--r, 4deg) * -0.7));
+  }
+  55% {
+    transform: rotate(calc(var(--r, 4deg) * 0.4));
+  }
+  75% {
+    transform: rotate(calc(var(--r, 4deg) * -0.15));
+  }
+}
+.tank .pl.dtap .cpk .dpt-rip {
+  animation: dpkRip 1.3s ease-out var(--dl, 0s) both;
+}
+@keyframes dpkRip {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+.tank .pl.dtap .cpk .dpt-pf > g {
+  animation: dpkPf 1.4s ease-out both;
+}
+@keyframes dpkPf {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.5);
+  }
+}
+.tank .pl.dtap .cpk .dpt-b > g {
+  animation: dpTb 1.6s ease-out both;
+}
+.tank .pl.dtap .cpk .dpt-s > g {
+  animation: dpTs 1.2s ease-out both;
+}
+.tank .pl.dtap .cpk .dpt-p > ellipse {
+  animation: dpTp 1.3s ease-out both;
+}
+body.calm .tank .pl .cpk [class^="dpr-"],
+body.calm .tank .pl .cpk [class^="dpr-"] > g {
+  animation: none;
+}
