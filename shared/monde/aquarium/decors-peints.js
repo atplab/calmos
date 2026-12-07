@@ -3375,5 +3375,9 @@
     setTimeout(match, 15000);
     window.AQPAT = { match: () => ((enCours = 0), match()) };
   }
-  window.AQPEINT = { PEINT, fait, ton, ombre, blob, PK, KOR };
+  window.AQPEINT = {
+    PEINT, fait, ton, ombre, blob, PK, KOR,
+    /* outils pour les autres fichiers de décors peints (decors-peints-xp.js) */
+    O: { TAU, f1, mix, EAU, NUIT, CLAIR, LUM, rng, D, path, cut, proj, dans, inter, ell, zones, voile, grain, sol, bulle, bulles, etinc, etincs, poussiere, G, ruban, algue, arc, rrect, branche, anim, flocon, neige, chute, NEIGE, etoile5, boule },
+  };
 })();

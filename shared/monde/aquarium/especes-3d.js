@@ -363,7 +363,13 @@ float vor(vec2 x){vec2 n=floor(x),f=fract(x);float m1=8.0,m2=8.0;for(int j=-1;j<
     const f = { g, eyes, spd: rnd(0.26, 0.34), ph: rnd(0, TAU), sieste: 0.55, emo: [0.35, 0.45], bouche: 0.36, avant: 0.8, bec: [0.84, -0.04, 0] };
     K.hitOn(shell, f);
     K.hitOn(head, f);
-    let cache = 0, croq = 0, bi = 0, toc = 0, adieu = -1, coeur = 0;
+    let cache = 0, croq = 0, bi = 0, toc = 0, adieu = -1, coeur = 0, br = 0, brD = 1;
+    /* visite de l'Herbier des tortues (decors-peints-xp.js) : broute pendant d secondes, tête vers les feuilles */
+    f.broute = (d = 7.5) => {
+      brD = br = d;
+      f.mode = null;
+      f.pause = f.busy = d;
+    };
     f.tap = () => {
       cache = 2;
       f.pause = 2;
@@ -415,6 +421,12 @@ float vor(vec2 x){vec2 n=floor(x),f=fract(x);float m1=8.0,m2=8.0;for(int j=-1;j<
         else if (f.vis.ph === "dep" && adieu >= 0) (fl[0].rotation.y += 0.7), (fl[0].rotation.x = -0.35 - 0.6 * Math.sin(adieu * TAU * 2.5) * (1 - adieu));
         else if (f.vis.ph === "lire") hg.rotation.y = 0.12 * Math.sin(f.vis.t * 0.9);
       } else (toc = 0), (adieu = -1), (hg.rotation.y *= 0.9);
+      if (br > 0) {
+        br = Math.max(0, br - dt);
+        f.busy = br;
+        if (croq <= 0 && br > 1.6) (croq = 2.4), (bi = 0), (leaf.visible = !0), leaf.scale.setScalar(1);
+        f.g.rotation.z -= 0.4 * Math.min(1, (brD - br) / 0.6, br / 0.6);
+      }
       /* repas : trois bouchées dans la feuille, puis mâchouille */
       hg.rotation.z = 0.06 * Math.sin(f.ph * 0.5);
       if (croq > 0) {
@@ -3268,7 +3280,14 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
     K.hitOn(body, f);
     K.hitOn(head, f);
     f.dispose = () => K.SF.remove(hb);
-    let acc = 0, spi = 0, c0 = null, saut = 0, curl = 0, kick = 0, rise = 0;
+    let acc = 0, spi = 0, c0 = null, saut = 0, curl = 0, kick = 0, rise = 0, pr = prise, accD = 6;
+    /* visite de la Forêt de varech (decors-peints-xp.js) : s'enroule autour d'une tige au point p pendant d secondes */
+    f.accroche = (p, d = 8) => {
+      pr = p.clone();
+      accD = acc = d;
+      f.mode = null;
+      f.pause = f.busy = d;
+    };
     f.tap = () => {
       spi = 3.2;
       f.busy = 3.2;
@@ -3291,16 +3310,16 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
       R.Ug.uT.value += dt * 0.5;
       /* repos : s'accroche à l'herbier et se balance */
       if (K.sigPret(f, dt, 16, 28)) (f.mode = "sig"), f.tgt.copy(prise);
-      if (f.mode === "sig" && f.pos.distanceTo(prise) < 0.25) (f.mode = null), (acc = 6), (f.pause = 6), (f.busy = 6);
+      if (f.mode === "sig" && f.pos.distanceTo(prise) < 0.25) (f.mode = null), (pr = prise), (accD = acc = 6), (f.pause = 6), (f.busy = 6);
       const dy = K.act(f, dt, 1.2);
       f.joy = Math.max(0, f.joy - dt * 0.6);
       let rz = 0.05 * Math.sin(K.G.value * 0.9), hop = 0, tc = 0.15;
       if (acc > 0) {
         acc = Math.max(0, acc - dt);
         f.busy = acc;
-        f.pos.lerp(prise, 1 - Math.exp(-dt * 2));
-        rz = 0.18 * Math.sin(K.G.value * 1.3) * bump(1 - acc / 6, 0, 1);
-        tc = 0.9 * bump(1 - acc / 6, 0, 1);
+        f.pos.lerp(pr, 1 - Math.exp(-dt * 2));
+        rz = 0.18 * Math.sin(K.G.value * 1.3) * bump(1 - acc / accD, 0, 1);
+        tc = 0.9 * bump(1 - acc / accD, 0, 1);
       }
       if (spi > 0) {
         /* danse en spirale */
