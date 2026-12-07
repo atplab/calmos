@@ -131,7 +131,7 @@
   };
   const lacher3D = () => typeof AQ3 !== "undefined" && AQ3.lacher && AQ3.lacher();
   /* la vue va plus vite que le doigt : on traverse le bassin d'un geste */
-  const VITE = 1.9;
+  const VITE = 2.3;
   function deplacer(dx, dy) {
     const v = S(), F = fen();
     v.ox -= dx / (F.w * v.s);
@@ -203,8 +203,8 @@
       /* petit élan amorti */
       let vx = (p.vx || 0) * VITE, vy = (p.vy || 0) * VITE;
       const pas = () => {
-        vx *= 0.93;
-        vy *= 0.93;
+        vx *= 0.95;
+        vy *= 0.95;
         if (Math.abs(vx) + Math.abs(vy) < 0.4) return;
         deplacer(vx, vy);
         inert = requestAnimationFrame(pas);
