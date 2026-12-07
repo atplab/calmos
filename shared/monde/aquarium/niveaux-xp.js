@@ -108,7 +108,8 @@
     D.p0 === undefined && !D.prov && (D.p0 = D.p);
     D.p = r5(0.5 * xpN(L));
   });
-  DECO.forEach((d) => d.spe && ((NIVD[d.id] = d.spe), (SPE[d.id] = d.spe)));
+  /* décors spéciaux (avec leur animal) : achetés au niveau spe, 65 % de l'XP du niveau (plus offerts) */
+  DECO.forEach((d) => d.spe && ((NIVD[d.id] = d.spe), (SPE[d.id] = d.spe), (d.p = r5(0.65 * xpN(d.spe)))));
 
   /* ---------- XP du joueur ---------- */
   const lire = () => {
@@ -141,16 +142,6 @@
       const e = st.get(k, null);
       return e && e.d && void 0 !== e.d[id] && !(e.vd && e.vd[id]);
     });
-  /* décor spécial offert : rangé dans la réserve de l'Aquarium 1, recopié ailleurs par l'inventaire commun */
-  const offrir = (L) => {
-    const r = [];
-    Object.entries(SPE).forEach(([id, l]) => {
-      if (l > L || possede(id)) return;
-      const a = base();
-      ((a.d[id] = 0), (a.at = Date.now()), st.set("aq", a), r.push(id));
-    });
-    return r;
-  };
   const nom = (L) => {
     const F = FISH.find((f) => f.id === AQPAL[L - 1]),
       D = DECO.find((d) => d.id === DN[L - 1]);
@@ -183,7 +174,7 @@
     F && (h += tuile(fishSVG(F), F.n, L % 5 ? "Poisson" : "Animal marin"));
     D && (h += tuile(dsvg(D), D.n, "Décor"));
     h += "</div>";
-    cad.forEach((d) => (h += `<div class="aqnx"><div class="aqni">${dsvg(d)}</div><span><small>Cadeau</small><b>${d.n}</b></span></div>`));
+    cad.forEach((d) => (h += `<div class="aqnx"><div class="aqni">${dsvg(d)}</div><span><small>Décor spécial</small><b>${d.n}</b></span></div>`));
     const aq = [];
     for (let l = v + 1; l <= L; l++) OUV[l] && aq.push(l);
     aq.forEach((l) => (h += `<div class="aqna"><canvas width="168" height="112" data-m="${OUVM[l]}"></canvas><span><small>Nouvel aquarium</small><b>${OUV[l]}</b></span></div>`));
@@ -228,9 +219,7 @@
       v = +st.get("aq:nv", 1) || 1;
     if (n.L <= v) return;
     st.set("aq:nv", n.L);
-    const cad = offrir(n.L)
-      .map((id) => DECO.find((d) => d.id === id))
-      .filter(Boolean);
+    const cad = DECO.filter((d) => d.spe && d.spe > v && d.spe <= n.L);
     try {
       $(".aqfs") && aquaRefresh();
     } catch (x) {}
@@ -289,7 +278,7 @@
       Object.keys(e.d || {}).forEach((id) => {
         if (void 0 === e.d[id] || (e.vd && e.vd[id]) || vu.d[id]) return;
         vu.d[id] = 1;
-        const D = NIVD[id] && DECO.find((d) => d.id === id);
+        const D = NIVD[id] && !SPE[id] && DECO.find((d) => d.id === id);
         D && (x += +D.p || 0);
       });
       Object.entries(e.dc || {}).forEach(([id, c]) => {
@@ -301,7 +290,6 @@
     st.set("aq:xm", 1);
     const L = niveau().L;
     st.set("aq:nv", L);
-    offrir(L);
   };
 
   /* ---------- branchements ---------- */
@@ -462,10 +450,10 @@
     NIVF,
     NIVD,
     nv: (t, id) => ("f" === t ? NIVF : NIVD)[id] || 0,
-    spe: (d) => (d && SPE[d.id]) || 0,
+    spe: () => 0,
     loin: (r) => r > niveau().L + 2,
-    txt: (d, r) => (SPE[d.id] ? "Offert au niveau " : "Se débloque au niveau ") + r,
-    btn: (d, r) => (SPE[d.id] ? "🎁 Niveau " : "🔒 Niveau ") + r,
+    txt: (d, r) => "Se débloque au niveau " + r,
+    btn: (d, r) => "🔒 Niveau " + r,
   };
   try {
     migrer();
