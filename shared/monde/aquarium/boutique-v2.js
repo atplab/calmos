@@ -96,7 +96,7 @@
       return { k: "pack" };
     }
     if (own && !("d" === t && aqDup(x))) return { k: "own" };
-    if (aqXL(x)) return { k: "lk", txt: "Étape " + XM(x.lk), msg: "Se débloque à l’étape " + XM(x.lk) + " d’« Un noël pour Zeni »." };
+    if (aqXL(x)) return { k: "lk", txt: "Noël " + XM(x.lk), msg: "Se débloque à l’étape " + XM(x.lk) + " d’« Un noël pour Zeni »." };
     if (x.pe && "f" === t && !UNL()) return { k: "lk", txt: "Pêche", sil: 1, nom: "???", msg: "Se pêche dans le jeu Pêche." };
     if (aqGLk(x))
       return x.ad
@@ -234,7 +234,9 @@
           );
         DECO.filter((x) => speD(x) && cat(x) === k).forEach((x) => add(x, "d", etat(x, "d", e), "s-" + k, nm, 0));
       });
-      return L;
+      /* demandé : les objets débloqués d'abord (à acheter, puis possédés), ensuite les packs, puis les verrouillés */
+      const RG = { buy: 0, own: 1, pack: 2, lk: 3 };
+      return L.map((o, i) => [o, i]).sort((a, b) => RG[a[0].et.k] - RG[b[0].et.k] || a[1] - b[1]).map(([o]) => o);
     }
     if ("fish" === tab)
       FISH.filter((x) => !speF(x))
