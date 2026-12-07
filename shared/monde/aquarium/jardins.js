@@ -111,9 +111,11 @@
     p: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10M9 21l-1-6h8l-1 6"/><path d="M12 15V9"/><path d="M12 9c0-3 2-5 5-5 0 3-2 5-5 5zM12 11c0-2.4-1.8-4-4.5-4 0 2.4 1.8 4 4.5 4z"/></svg>',
     h: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="10" r="5"/><circle cx="17" cy="15" r="3.5"/><path d="M7 8.5a2 2 0 0 1 2-1.5"/></svg>',
   };
+  /* bouton « Mes aquariums » en tête des onglets (mes-aquariums.js) */
+  const ALL = '<button class="aqall" data-a="aqmes" aria-label="Mes aquariums"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="7" height="7" rx="2"/><rect x="13.5" y="4" width="7" height="7" rx="2"/><rect x="3.5" y="14" width="7" height="6" rx="2"/><rect x="13.5" y="14" width="7" height="6" rx="2"/></svg></button>';
   const swH = () => {
     const m = md();
-    return SH()
+    return (window.AQMES ? ALL : "") + SH()
       .map((v) => {
         const lk = OK[v] && !OK[v]();
         return `<button role="tab" data-a="aqmd" data-v="${v}" aria-selected="${v === m}"${lk ? ' class="lk"' : ""}>${lk ? IC.l : v === "g" || v === "g2" ? IC.g : v === "po" ? IC.po : IC.a}${NUM[v] ? `<em class="aqn">${NUM[v]}</em>` : ""}<span>${NM[v]}</span></button>`;
@@ -440,6 +442,8 @@
       }),
     0,
   );
+  /* pour l'écran « Mes aquariums » */
+  window.AQJ = { MD, NM, NUM, OK, AKF, md, set: (v) => set(v) };
   const _tt = aqTabTo;
   aqTabTo = function (e) {
     if (!gd() && e === "plant") e = "fish";

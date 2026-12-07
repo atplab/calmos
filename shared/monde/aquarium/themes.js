@@ -41,6 +41,7 @@
   const mode = () => (dedans() && typeof window.AQMD === "function" ? AQMD() : "a");
   const th = () => TH[mode()] || TH.a;
   window.AQTHEMES = TH;
+  window.AQHARM = HARM;
   window.AQCAP = () => th();
   window.aqThemeW = () => (mode() === "a" && typeof xOnS === "function" && xOnS() ? "noel" : th().id);
 
