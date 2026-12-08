@@ -10,7 +10,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "build:www": "node scripts/build-www.js",
     "android": "node scripts/build-www.js && cap sync android && cap open android",
-    "update": "node scripts/build-update.js"
+    "update": "node scripts/build-update.js",
+    "play": "node scripts/publier-play.js"
   },
   "repository": {
     "type": "git",

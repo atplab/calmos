@@ -108,7 +108,7 @@
   getStore().catch(function () {}); // démarre tôt pour relivrer les achats en attente
 
   /* ---- Mises à jour du contenu sans passer par le Play Store (Capgo, mode manuel) ----
-     Le zip et latest.json sont publiés sur GitHub Pages par `npm run update` (dépôt atplab/calmos-updates). Vérifié et appliqué dès l'ouverture (écran de chargement), avant d'utiliser l'app. */
+     Le zip et latest-<versionName>.json sont publiés sur GitHub Pages par `npm run update` (dépôt atplab/calmos-updates). Vérifié et appliqué dès l'ouverture (écran de chargement), avant d'utiliser l'app. */
   var U = PL.CapacitorUpdater;
   if (U) {
     U.notifyAppReady().catch(function () {});
@@ -200,6 +200,8 @@
         } catch (e) { res(true); }
       });
     };
+    /* un manifeste par version native (latest-1.0.8.json…) : latest.json reste figé pour les anciennes versions (scripts/build-update.js) */
+    var MAN = function (nat) { return 'https://atplab.github.io/calmos-updates/latest-' + encodeURIComponent(nat) + '.json'; };
     var tmo = function (p, ms) { return Promise.race([p, new Promise(function (_, rj) { setTimeout(function () { rj(new Error('délai dépassé')); }, ms); })]); };
     /* Vérification manuelle (bouton dans les Réglages) : cb(texte) reçoit l'état ; l'app se recharge si une mise à jour est installée. */
     window.CalmosUpdate = {
@@ -207,8 +209,8 @@
         var say = function (t) { try { cb && cb(t); } catch (e) {} };
         try {
           say('Vérification…');
-          var m = await tmo(fetch('https://atplab.github.io/calmos-updates/latest.json', { cache: 'no-store' }).then(function (r) { return r.json(); }), 8000);
           var nat = (await tmo(U.getBuiltinVersion(), 5000)).version, cur = await tmo(U.current(), 5000);
+          var m = await tmo(fetch(MAN(nat), { cache: 'no-store' }).then(function (r) { return r.json(); }), 8000);
           if (!m.version) return say('Fichier de mise à jour illisible.');
           if (m.native !== nat) return say('Cette mise à jour demande une nouvelle version de l’application (Play Store).');
           if (cur && cur.bundle && cur.bundle.version === m.version) return say('Tu as déjà la dernière version ✓');
@@ -228,8 +230,8 @@
       try {
         ota('vérif…');
         var first = false; try { first = !localStorage.getItem('ota:ran'); localStorage.setItem('ota:ran', '1'); } catch (e) {} // 1er démarrage : 8 s, ensuite 4 s
-        var m = await tmo(fetch('https://atplab.github.io/calmos-updates/latest.json', { cache: 'no-store' }).then(function (r) { return r.json(); }), first ? 8000 : 4000);
         var nat = (await tmo(U.getBuiltinVersion(), 5000)).version, cur = await tmo(U.current(), 5000);
+        var m = await tmo(fetch(MAN(nat), { cache: 'no-store' }).then(function (r) { return r.json(); }), first ? 8000 : 4000);
         if (!m.version) return ota('fichier illisible');
         if (m.native !== nat) return ota('app ' + nat + ' ≠ ' + m.native);
         if (cur && cur.bundle && cur.bundle.version === m.version) return ota('à jour');
