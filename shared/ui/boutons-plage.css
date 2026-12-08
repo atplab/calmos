@@ -1,0 +1,247 @@
+/* Boutons « galets de sable » (piste A de la maquette « Calmos – Boutons façon plage ») : même sable à grain
+   irrégulier, même encre brune et même ombre dorée que la barre de navigation (barre-plage.css).
+   Barre du haut des jeux et des lobbies, boutons de la page Jeux, boutons du lobby de Fusion à gogo.
+   Les icônes de bulles (🫧) et la pastille de notification restent celles de l'app. */
+body:not(#zz):not(#zy) :is(.back, .chip, .hb, .tl.tlk, .rlb, .rmkb, .pealb, .wlsm, .rfpl, .ntb, .fv, .mplk, .gfl-i, .gfl-b, .vzb),
+body:not(#zz):not(#zy) .wcard .wh > svg {
+  background:
+    radial-gradient(circle at 16% 30%, rgba(138, 74, 34, 0.4) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 64% 74%, rgba(255, 246, 226, 0.95) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 84% 24%, rgba(196, 116, 62, 0.45) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 38% 82%, rgba(138, 74, 34, 0.3) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 30% 52%, rgba(255, 246, 226, 0.85) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 74% 44%, rgba(138, 74, 34, 0.28) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 52% 16%, rgba(196, 116, 62, 0.35) 0 0.8px, transparent 1.4px),
+    linear-gradient(180deg, #ffe8c9, #f5be92) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1.6px solid #4a2210 !important;
+  border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 3px 0 #c97a2a,
+    0 5px 8px rgba(40, 16, 6, 0.28) !important;
+  color: #4e2410 !important;
+  text-shadow: none !important;
+  font-weight: 900 !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+/* grain placé différemment d'un bouton à l'autre : pas de motif répété */
+body:not(#zz):not(#zy) :is(.chip, .hb, .rlb, .gfl-b, .vzb:nth-of-type(2), .fv:nth-of-type(even)) {
+  background-position:
+    11% 8%, -9% 14%, 6% -12%, 17% 3%, -14% 9%, 4% 18%, -6% -4%, 0 0 !important;
+}
+body:not(#zz):not(#zy) :is(.back, .chip, .hb, .tl.tlk, .rlb, .rmkb, .pealb, .wlsm, .rfpl, .ntb, .fv, .mplk, .gfl-i, .gfl-b, .vzb):active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 1px 0 #c97a2a,
+    0 2px 4px rgba(40, 16, 6, 0.25) !important;
+}
+/* icônes au trait (flèche retour, cloche, étoile, flèches) en encre brune */
+body:not(#zz):not(#zy) :is(.ntb, .fv, .mplk, .gfl-i, .gfl-b, .vzb, .rlb, .rfpl) svg {
+  color: #4a2210 !important;
+  stroke: #4a2210 !important;
+}
+/* cloche : remplie de jaune comme les icônes de la barre */
+body:not(#zz):not(#zy) .ntb svg path:first-child {
+  fill: #ffd16a !important;
+}
+/* étoile des catégories : petit galet ; favori = étoile jaune */
+body:not(#zz):not(#zy) .fv svg path {
+  fill: none !important;
+  stroke-width: 1.9 !important;
+  stroke-linejoin: round;
+}
+body:not(#zz):not(#zy) .fv[aria-pressed="true"] svg path {
+  fill: #ffd16a !important;
+}
+/* badge « Nouveau ! » : pastille brique, comme l'onglet actif */
+body:not(#zz):not(#zy) .gnwb {
+  background: #9a3420 !important;
+  background-image: none !important;
+  color: #fff !important;
+  border: 1.4px solid #4a2210 !important;
+  border-radius: 10px 13px 11px 14px !important;
+  box-shadow: 0 2px 0 #5e1d10 !important;
+  text-shadow: none !important;
+}
+/* bouton du mode Noël : contour brun et ombre des galets */
+body:not(#zz):not(#zy) .xmtg {
+  border: 1.6px solid #4a2210 !important;
+  border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+    0 3px 0 #5e2f14,
+    0 5px 8px rgba(40, 16, 6, 0.25) !important;
+}
+/* Mot du jour : la flèche devient un petit galet rond */
+body:not(#zz):not(#zy) .wcard .wh > svg {
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px;
+  padding: 8px;
+  box-sizing: border-box;
+  fill: none !important;
+  stroke: #4a2210 !important;
+  stroke-width: 3 !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 1 !important;
+}
+/* lobby de Fusion à gogo : onglets de mode comme les genres de la barre, « Jouer » doré */
+body:not(#zz):not(#zy) .pltabs > button {
+  background: rgba(255, 250, 240, 0.78) !important;
+  border: 1.6px solid #4a2210 !important;
+  border-radius: 14px 18px 15px 19px / 16px 13px 18px 14px !important;
+  box-shadow: none !important;
+  color: #4e2410 !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy) .pltabs > button.on {
+  background: linear-gradient(180deg, #ffe39a, #ffb35c) !important;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 3px 0 #c97a2a !important;
+}
+body:not(#zz):not(#zy) .pltabs > button.lk {
+  background: rgba(255, 250, 240, 0.12) !important;
+  border: 1.4px dashed rgba(255, 250, 240, 0.45) !important;
+  color: #f3e6d6 !important;
+}
+body:not(#zz):not(#zy) .pltabs > button :is(b, small, span, i) {
+  color: inherit !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy) .gfl-p {
+  background: linear-gradient(180deg, #ffe39a, #ff9f55) !important;
+  border: 1.6px solid #4a2210 !important;
+  border-radius: 22px 26px 23px 27px / 24px 21px 26px 22px !important;
+  box-shadow:
+    inset 0 1.5px 0 #fff,
+    0 4px 0 #b8611f,
+    0 8px 16px rgba(255, 160, 90, 0.3) !important;
+  color: #4e2410 !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy) .gfl-p:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1.5px 0 #fff,
+    0 2px 0 #b8611f !important;
+}
+body:not(#zz):not(#zy) :is(.gfl-i, .gfl-b, .vzb) :is(b, small, span, em) {
+  color: inherit !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy) :is(.gfl-i, .gfl-b, .vzb)::after {
+  display: none !important;
+}
+/* ---- v1724 : sélecteur d'aquarium, panneau et bandeau de notifications ---- */
+body:not(#zz):not(#zy) :is(.aqsw, .ntps, #ntt) {
+  background:
+    radial-gradient(circle at 7% 28%, rgba(138, 74, 34, 0.4) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 23% 76%, rgba(255, 246, 226, 0.95) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 41% 18%, rgba(196, 116, 62, 0.45) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 58% 64%, rgba(138, 74, 34, 0.3) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 73% 30%, rgba(255, 246, 226, 0.85) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 88% 72%, rgba(138, 74, 34, 0.32) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 34% 46%, rgba(196, 116, 62, 0.35) 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 95% 12%, rgba(138, 74, 34, 0.28) 0 0.8px, transparent 1.4px),
+    linear-gradient(180deg, #ffe8c9, #f5be92) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1.6px solid #4a2210 !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 3px 0 #c97a2a,
+    0 8px 18px rgba(40, 16, 6, 0.3) !important;
+  color: #4e2410 !important;
+  text-shadow: none !important;
+}
+/* sélecteur d'aquarium : bande de sable, aquarium choisi en doré */
+body:not(#zz):not(#zy) .aqsw {
+  border-radius: 20px 24px 21px 25px / 22px 19px 24px 20px !important;
+}
+body:not(#zz):not(#zy) .aqsw button {
+  color: #4e2410 !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy) .aqsw button svg {
+  color: #4a2210 !important;
+}
+body:not(#zz):not(#zy) .aqsw button[aria-selected="true"] {
+  background: linear-gradient(180deg, #ffe39a, #ffb35c) !important;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 2px 0 #c97a2a !important;
+  border-radius: 14px 18px 15px 19px / 16px 13px 18px 14px !important;
+}
+body:not(#zz):not(#zy) .aqsw button.lk {
+  opacity: 0.5 !important;
+}
+body:not(#zz):not(#zy) .aqsw .aqall {
+  background: #9a3420 !important;
+  color: #fff !important;
+  border-radius: 14px 18px 15px 19px / 16px 13px 18px 14px !important;
+  box-shadow: 0 2px 0 #5e1d10 !important;
+}
+body:not(#zz):not(#zy) .aqsw .aqall svg {
+  color: #fff !important;
+}
+/* panneau des notifications */
+body:not(#zz):not(#zy) .ntps {
+  border-radius: 24px 28px 25px 29px / 26px 23px 28px 24px !important;
+}
+body:not(#zz):not(#zy) .ntph h2 {
+  color: #4e2410 !important;
+  font-family: Fraunces, Georgia, serif !important;
+}
+body:not(#zz):not(#zy) .ntph .lnk {
+  color: #9a3420 !important;
+  font-weight: 900 !important;
+}
+body:not(#zz):not(#zy) .ntph .shb {
+  width: 38px;
+  height: 38px;
+  padding: 0 !important;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 250, 240, 0.85) !important;
+  border: 1.6px solid #4a2210 !important;
+  border-radius: 50% !important;
+  box-shadow: 0 2px 0 #c97a2a !important;
+  color: #4a2210 !important;
+}
+body:not(#zz):not(#zy) .ntph .shb svg {
+  stroke: #4a2210 !important;
+}
+body:not(#zz):not(#zy) .nti {
+  color: #4e2410 !important;
+  border-top: 1.5px dashed rgba(78, 36, 16, 0.25) !important;
+}
+body:not(#zz):not(#zy) .nti.nw {
+  background: rgba(255, 250, 240, 0.62) !important;
+}
+body:not(#zz):not(#zy) .nti.nw b::after {
+  background: radial-gradient(circle at 36% 30%, #fff 0 12%, #b9f3ee 32%, #4fc9c0 78%, #1f9a98) !important;
+  border: 1px solid #0f6f74;
+  width: 9px !important;
+  height: 9px !important;
+}
+body:not(#zz):not(#zy) :is(.nti, #ntt) i {
+  background: rgba(255, 250, 240, 0.8) !important;
+  border: 1.4px solid rgba(74, 34, 16, 0.55);
+}
+body:not(#zz):not(#zy) :is(.nti, #ntt) :is(small, em) {
+  color: #6b3a20 !important;
+  opacity: 1 !important;
+}
+body:not(#zz):not(#zy) .ntps .note {
+  color: #6b3a20 !important;
+}
+/* bandeau d'une notification reçue */
+body:not(#zz):not(#zy) #ntt {
+  border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px !important;
+}

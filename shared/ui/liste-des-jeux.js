@@ -164,23 +164,12 @@ setTimeout(
     }),
   0,
 );
+// Rangée des genres (« Catégories », « Autres jeux »…) retirée de la barre de navigation (v1724, demande de l'utilisateur).
 function gNavSync() {
   const n = document.getElementById("nav");
   if (!n) return;
-  let w = document.querySelector("#navcw:not(.out)");
-  const A = document.getElementById("app");
-  if (!A || !A.querySelector("#gcmark")) {
-    w && (w.remove(), n.classList.remove("hasc"));
-    return;
-  }
-  if (!w || w.dataset.k !== window.GCK) {
-    w && w.remove();
-    n.insertAdjacentHTML("afterbegin", window.GCH);
-    w = document.querySelector("#navcw:not(.out)");
-    w.dataset.k = window.GCK;
-    n.classList.add("hasc");
-  }
-  gCatOn();
+  document.querySelectorAll("#navcw").forEach((w) => w.remove());
+  n.classList.remove("hasc");
 }
 setTimeout(function g() {
   const a = document.getElementById("app");
