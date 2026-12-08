@@ -1593,3 +1593,11 @@ body.calm .rcCabLu.on,
 body.calm .rcCnB {
   animation: none;
 }
+/* première ouverture : voile de chargement sous la barre du haut (Accueil reste accessible) */
+.rcFondu.rcCh {
+  z-index: 4;
+}
+body.rcCharge .rcModes {
+  pointer-events: none;
+  opacity: 0.5;
+}

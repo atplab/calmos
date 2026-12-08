@@ -1854,20 +1854,22 @@ float pierre(vec3 ro, vec3 rd, out vec3 nW, out vec3 q){
   float sq = sqrt(h), t = max((-b - sq) / a, 0.), t1 = (-b + sq) / a;
   if (t1 < 0.) return -1.;
   float ep = uPRad.y * .02;
+  // normale calculée hors de la boucle : le pilote ne la recopie pas à chaque pas
+  bool tr = false;
+  vec3 p;
   for (int i = 0; i < 36; i++) {
-    vec3 p = o + dd * t;
+    p = o + dd * t;
     float ds = pSdf(p);
-    if (ds < ep) {
-      vec2 e = vec2(uPRad.y * .08, 0.);
-      vec3 nl = normalize(vec3(pSdf(p + e.xyy) - pSdf(p - e.xyy), pSdf(p + e.yxy) - pSdf(p - e.yxy), pSdf(p + e.yyx) - pSdf(p - e.yyx)));
-      q = p / uPRad;
-      nW = normalize(uPRi * nl);
-      return t;
-    }
+    if (ds < ep) { tr = true; break; }
     t += max(ds * .85, ep * .5);
     if (t > t1) break;
   }
-  return -1.;
+  if (!tr) return -1.;
+  vec2 e = vec2(uPRad.y * .08, 0.);
+  vec3 nl = normalize(vec3(pSdf(p + e.xyy) - pSdf(p - e.xyy), pSdf(p + e.yxy) - pSdf(p - e.yxy), pSdf(p + e.yyx) - pSdf(p - e.yyx)));
+  q = p / uPRad;
+  nW = normalize(uPRi * nl);
+  return t;
 }
 vec3 pierreCoul(vec3 q, vec3 n, vec3 rd){
   vec3 s = q * 2.2 + uPGraine;
@@ -2780,18 +2782,19 @@ float eMarche(vec3 o, vec3 dd, vec3 r, vec4 A, vec4 B, float g, out vec3 nl){
   float sq = sqrt(h), t = max((-b - sq) / a, 0.), t1 = (-b + sq) / a;
   if (t1 < 0.) return -1.;
   float ep = r.y * .02;
+  bool tr = false;
+  vec3 p;
   for (int i = 0; i < 40; i++) {
-    vec3 p = o + dd * t;
+    p = o + dd * t;
     float ds = eSdf(p, r, A, B, g);
-    if (ds < ep) {
-      vec2 e = vec2(r.y * .08, 0.);
-      nl = normalize(vec3(eSdf(p + e.xyy, r, A, B, g) - eSdf(p - e.xyy, r, A, B, g), eSdf(p + e.yxy, r, A, B, g) - eSdf(p - e.yxy, r, A, B, g), eSdf(p + e.yyx, r, A, B, g) - eSdf(p - e.yyx, r, A, B, g)));
-      return t;
-    }
+    if (ds < ep) { tr = true; break; }
     t += max(ds * .85, ep * .5);
     if (t > t1) break;
   }
-  return -1.;
+  if (!tr) return -1.;
+  vec2 e = vec2(r.y * .08, 0.);
+  nl = normalize(vec3(eSdf(p + e.xyy, r, A, B, g) - eSdf(p - e.xyy, r, A, B, g), eSdf(p + e.yxy, r, A, B, g) - eSdf(p - e.yxy, r, A, B, g), eSdf(p + e.yyx, r, A, B, g) - eSdf(p - e.yyx, r, A, B, g)));
+  return t;
 }
 // ombre douce d'une pierre sur un rayon p → L (1 = au soleil), d'après son ellipsoïde
 float eOmb(vec3 p, vec3 L, vec4 e0, vec4 e1, vec4 e2){
@@ -3051,7 +3054,7 @@ void main(){
     return d.join("\n") + "\n";
   }
 
-  function creer(cv) {
+  function creer(cv, oc) {
     const opt = {
       antialias: !1,
       alpha: !1,
@@ -3108,7 +3111,12 @@ void main(){
         const at = a >= 0 ? a : b + "precision mediump float;".length;
         s = s.slice(0, at) + "\nout vec4 oC;" + s.slice(at);
       }
-      return "#version 300 es\n" + s;
+      // boucles de 4 tours ou plus : borne lue dans un uniforme toujours nul (uZ), pour que le pilote ne les déroule
+      // pas (sur téléphone, le dérouler multipliait la taille du programme et figeait le navigateur à l'ouverture)
+      s = s.replace(/for \((int (\w+) = (-?\d+); \2 (<=?) )(\d+);/g, (m, a, v, d, op, b) =>
+        +b - +d + (op === "<=" ? 1 : 0) >= 4 ? "for (" + a + "(" + b + " + uZ);" : m,
+      );
+      return "#version 300 es\n" + (/\buZ\b/.test(s) ? "uniform int uZ;\n" : "") + s;
     };
     R.tempsCompil = {};
     const lancerProg = (v, f) => {
@@ -3328,13 +3336,19 @@ void main(){
     };
     try {
       Q = Q0 = prog(VSP, FSP);
-      if (
-        !R.lieu(
-          window.RC_LIEUX ? RC_LIEUX[0] : { id: 1, decor: "zeni", plage: "gravier", elements: ["ponton"] },
-          !1,
-        )
-      )
-        throw new Error(R.erreur);
+      const L0 = window.RC_LIEUX ? RC_LIEUX[0] : { id: 1, decor: "zeni", plage: "gravier", elements: ["ponton"] };
+      // oc.attendre : le programme du lac se compile sans figer la page (le pilote du téléphone peut y passer
+      // de longues secondes) ; R.pret passe à vrai quand R.attente est résolue (jeu.js montre un voile en attendant)
+      if (oc && oc.attendre && PAR) {
+        R.pret = !1;
+        R.attente = R.preparer(L0, 0).then(() => {
+          if (gl.isContextLost()) return !1;
+          const ok = R.lieu(L0, !1);
+          R.pret = ok;
+          return ok;
+        });
+      } else if (!R.lieu(L0, !1)) throw new Error(R.erreur);
+      else R.pret = !0;
     } catch (e) {
       R.erreur = String(e && e.message);
       return R;
@@ -3365,6 +3379,7 @@ void main(){
     const v3 = (l, a) => l && gl.uniform3f(l, a[0], a[1], a[2]);
     const mul = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
     R.image = (E) => {
+      if (!P) return;
       const W = cv.width,
         H = cv.height,
         u = P.u,

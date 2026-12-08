@@ -1112,7 +1112,8 @@ const RC_NIVEAUX = [];
   function image(now) {
     RAF = 0;
     if (!vivant()) return arreter();
-    const dt = Math.min(0.05, Math.max(0, (now - (TP || now)) / 1000));
+    const vrai = Math.min(1, Math.max(0, (now - (TP || now)) / 1000)),
+      dt = Math.min(0.05, vrai);
     TP = now;
     T += dt;
     if (passage) {
@@ -1183,7 +1184,8 @@ const RC_NIVEAUX = [];
       cadre: cadreGL(),
     });
     if (P.s === "vol" || P.s === "glisse") hud(0);
-    qualite(dt);
+    // temps réel de l'image (dt est plafonné pour la physique) : sur un appareil lent, la résolution baisse vite
+    R.pret !== !1 && qualite(vrai);
     RAF = requestAnimationFrame(image);
   }
   // cadre de la fenêtre de la Cabane (px CSS, origine en haut) → pixels du canvas (origine en bas)
@@ -1460,12 +1462,53 @@ const RC_NIVEAUX = [];
     ARR = [];
     clearInterval(IV);
     IV = 0;
-    document.body.classList.remove("rcOn", "rcRepli");
-    R && R.detruire && R.detruire();
+    document.body.classList.remove("rcOn", "rcRepli", "rcCharge");
+    // on garde la scène (RP, CVP) pour la prochaine ouverture ; seule l'image est réduite pour libérer la mémoire
+    R && R.ok && R.taille && R.taille(1, 1);
     R = CV = null;
     PARTS.length = 0;
     PILE.n = 0;
     etat.vol = !1;
+  }
+
+  // scène gardée entre deux ouvertures
+  let RP = null,
+    CVP = null;
+  // première ouverture : voile (barque) tant que le programme du lac se compile, sans figer la page ;
+  // la barre du haut reste au-dessus du voile (on peut quitter)
+  function chargement() {
+    const f = $id("rcFondu"),
+      L0 = RC_LIEUX[0];
+    const lier = () => {
+      if (R.pret || !R.attente) R.lieu(L0, 0, null);
+    };
+    if (R.pret !== !1 || !R.attente || !f) return lier();
+    FADE = 1;
+    f.innerHTML = `<div class="rcFoB"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="rcFoS" d="M2 31q30-3 58 0t58 0"/><g class="rcFoBa"><path d="M30 25h40l-6 7H37z"/><path d="M50 25V8M50 9l13 13H50" class="rcFoV"/></g></svg><b>${esc(L0.nom)}</b></div>`;
+    f.classList.add("on", "rcCh");
+    document.body.classList.add("rcCharge");
+    const moi = R;
+    R.attente.then((ok) => {
+      if (R !== moi || !vivant()) return;
+      if (!ok) {
+        f.classList.remove("on", "rcCh");
+        document.body.classList.remove("rcCharge");
+        FADE = 0;
+        const er = $id("rcErr");
+        er && ((er.hidden = !1), (er.textContent = "Ton appareil n’arrive pas à afficher le lac en 3D."));
+        return;
+      }
+      // une image dessinée derrière le voile avant de l'ouvrir
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (R !== moi || !vivant()) return;
+          f.classList.remove("on");
+          setTimeout(() => f.classList.remove("rcCh"), 650);
+          document.body.classList.remove("rcCharge");
+          FADE = 0;
+        }),
+      );
+    });
   }
 
   function rcOuvrir() {
@@ -1481,21 +1524,39 @@ const RC_NIVEAUX = [];
     OBJ = 0;
     FADE = 0;
     JEU.n = 0;
+    GRAINE = null;
     rendre();
     document.body.classList.add("rcOn");
-    CV = $id("rcCv");
-    try {
-      R = RCRendu.creer(CV);
-    } catch (e) {
-      R = { ok: !1, erreur: String(e) };
+    // la scène du lac (contexte WebGL, programmes compilés, textures) est gardée d'une ouverture à l'autre :
+    // rouvrir ne recompile rien, et quitter ne détruit rien (détruire le contexte figeait le navigateur)
+    if (RP && RP.ok && CVP && !RP.gl.isContextLost()) {
+      const n = $id("rcCv");
+      n && n.replaceWith(CVP);
+      CV = CVP;
+      R = RP;
+    } else {
+      RP = CVP = null;
+      CV = $id("rcCv");
+      try {
+        R = RCRendu.creer(CV, { attendre: 1 });
+      } catch (e) {
+        R = { ok: !1, erreur: String(e) };
+      }
+      if (!R.ok) {
+        const er = $id("rcErr");
+        er && ((er.hidden = !1), (er.textContent = "Ton appareil n’arrive pas à afficher le lac en 3D."));
+        return;
+      }
+      const moi = R;
+      CV.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+        RP === moi && (RP = CVP = null);
+      });
+      CV.addEventListener("webglcontextrestored", () => vivant() && R === moi && rcOuvrir());
+      RP = R;
+      CVP = CV;
     }
-    if (!R.ok) {
-      const er = $id("rcErr");
-      er && ((er.hidden = !1), (er.textContent = "Ton appareil n’arrive pas à afficher le lac en 3D."));
-      return;
-    }
-    CV.addEventListener("webglcontextlost", (e) => e.preventDefault());
-    CV.addEventListener("webglcontextrestored", () => vivant() && rcOuvrir());
+    chargement();
     const rg = sauve.get("reglages"),
       mo = MOMENTS[rg.moment] ? rg.moment : "auto";
     repli(rg.repli);

@@ -27,7 +27,7 @@
   };
   let n0 = 0;
   TJ.ajouter("ricochets", {
-    ecran: () => ok() && RICO.etat.mode === "libre" && RICO.phase() === "main" && !q("#rcPan.on"),
+    ecran: () => ok() && RICO.etat.mode === "libre" && RICO.phase() === "main" && !q("#rcPan.on") && !RICO.fondu(),
     garde: () => ok() && RICO.etat.mode === "libre",
     etapes: [
       { t: "Bienvenue au bord du lac ! Ici, on fait des <b>ricochets</b>." },

@@ -99819,7 +99819,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1714 · gs966${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1716 · gs968${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99828,7 +99828,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1714 · gs966 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1716 · gs968 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -149062,20 +149062,22 @@ float pierre(vec3 ro, vec3 rd, out vec3 nW, out vec3 q){
   float sq = sqrt(h), t = max((-b - sq) / a, 0.), t1 = (-b + sq) / a;
   if (t1 < 0.) return -1.;
   float ep = uPRad.y * .02;
+  // normale calculée hors de la boucle : le pilote ne la recopie pas à chaque pas
+  bool tr = false;
+  vec3 p;
   for (int i = 0; i < 36; i++) {
-    vec3 p = o + dd * t;
+    p = o + dd * t;
     float ds = pSdf(p);
-    if (ds < ep) {
-      vec2 e = vec2(uPRad.y * .08, 0.);
-      vec3 nl = normalize(vec3(pSdf(p + e.xyy) - pSdf(p - e.xyy), pSdf(p + e.yxy) - pSdf(p - e.yxy), pSdf(p + e.yyx) - pSdf(p - e.yyx)));
-      q = p / uPRad;
-      nW = normalize(uPRi * nl);
-      return t;
-    }
+    if (ds < ep) { tr = true; break; }
     t += max(ds * .85, ep * .5);
     if (t > t1) break;
   }
-  return -1.;
+  if (!tr) return -1.;
+  vec2 e = vec2(uPRad.y * .08, 0.);
+  vec3 nl = normalize(vec3(pSdf(p + e.xyy) - pSdf(p - e.xyy), pSdf(p + e.yxy) - pSdf(p - e.yxy), pSdf(p + e.yyx) - pSdf(p - e.yyx)));
+  q = p / uPRad;
+  nW = normalize(uPRi * nl);
+  return t;
 }
 vec3 pierreCoul(vec3 q, vec3 n, vec3 rd){
   vec3 s = q * 2.2 + uPGraine;
@@ -149988,18 +149990,19 @@ float eMarche(vec3 o, vec3 dd, vec3 r, vec4 A, vec4 B, float g, out vec3 nl){
   float sq = sqrt(h), t = max((-b - sq) / a, 0.), t1 = (-b + sq) / a;
   if (t1 < 0.) return -1.;
   float ep = r.y * .02;
+  bool tr = false;
+  vec3 p;
   for (int i = 0; i < 40; i++) {
-    vec3 p = o + dd * t;
+    p = o + dd * t;
     float ds = eSdf(p, r, A, B, g);
-    if (ds < ep) {
-      vec2 e = vec2(r.y * .08, 0.);
-      nl = normalize(vec3(eSdf(p + e.xyy, r, A, B, g) - eSdf(p - e.xyy, r, A, B, g), eSdf(p + e.yxy, r, A, B, g) - eSdf(p - e.yxy, r, A, B, g), eSdf(p + e.yyx, r, A, B, g) - eSdf(p - e.yyx, r, A, B, g)));
-      return t;
-    }
+    if (ds < ep) { tr = true; break; }
     t += max(ds * .85, ep * .5);
     if (t > t1) break;
   }
-  return -1.;
+  if (!tr) return -1.;
+  vec2 e = vec2(r.y * .08, 0.);
+  nl = normalize(vec3(eSdf(p + e.xyy, r, A, B, g) - eSdf(p - e.xyy, r, A, B, g), eSdf(p + e.yxy, r, A, B, g) - eSdf(p - e.yxy, r, A, B, g), eSdf(p + e.yyx, r, A, B, g) - eSdf(p - e.yyx, r, A, B, g)));
+  return t;
 }
 // ombre douce d'une pierre sur un rayon p → L (1 = au soleil), d'après son ellipsoïde
 float eOmb(vec3 p, vec3 L, vec4 e0, vec4 e1, vec4 e2){
@@ -150259,7 +150262,7 @@ void main(){
     return d.join("\n") + "\n";
   }
 
-  function creer(cv) {
+  function creer(cv, oc) {
     const opt = {
       antialias: !1,
       alpha: !1,
@@ -150316,7 +150319,12 @@ void main(){
         const at = a >= 0 ? a : b + "precision mediump float;".length;
         s = s.slice(0, at) + "\nout vec4 oC;" + s.slice(at);
       }
-      return "#version 300 es\n" + s;
+      // boucles de 4 tours ou plus : borne lue dans un uniforme toujours nul (uZ), pour que le pilote ne les déroule
+      // pas (sur téléphone, le dérouler multipliait la taille du programme et figeait le navigateur à l'ouverture)
+      s = s.replace(/for \((int (\w+) = (-?\d+); \2 (<=?) )(\d+);/g, (m, a, v, d, op, b) =>
+        +b - +d + (op === "<=" ? 1 : 0) >= 4 ? "for (" + a + "(" + b + " + uZ);" : m,
+      );
+      return "#version 300 es\n" + (/\buZ\b/.test(s) ? "uniform int uZ;\n" : "") + s;
     };
     R.tempsCompil = {};
     const lancerProg = (v, f) => {
@@ -150536,13 +150544,19 @@ void main(){
     };
     try {
       Q = Q0 = prog(VSP, FSP);
-      if (
-        !R.lieu(
-          window.RC_LIEUX ? RC_LIEUX[0] : { id: 1, decor: "zeni", plage: "gravier", elements: ["ponton"] },
-          !1,
-        )
-      )
-        throw new Error(R.erreur);
+      const L0 = window.RC_LIEUX ? RC_LIEUX[0] : { id: 1, decor: "zeni", plage: "gravier", elements: ["ponton"] };
+      // oc.attendre : le programme du lac se compile sans figer la page (le pilote du téléphone peut y passer
+      // de longues secondes) ; R.pret passe à vrai quand R.attente est résolue (jeu.js montre un voile en attendant)
+      if (oc && oc.attendre && PAR) {
+        R.pret = !1;
+        R.attente = R.preparer(L0, 0).then(() => {
+          if (gl.isContextLost()) return !1;
+          const ok = R.lieu(L0, !1);
+          R.pret = ok;
+          return ok;
+        });
+      } else if (!R.lieu(L0, !1)) throw new Error(R.erreur);
+      else R.pret = !0;
     } catch (e) {
       R.erreur = String(e && e.message);
       return R;
@@ -150573,6 +150587,7 @@ void main(){
     const v3 = (l, a) => l && gl.uniform3f(l, a[0], a[1], a[2]);
     const mul = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
     R.image = (E) => {
+      if (!P) return;
       const W = cv.width,
         H = cv.height,
         u = P.u,
@@ -152077,7 +152092,8 @@ const RC_NIVEAUX = [];
   function image(now) {
     RAF = 0;
     if (!vivant()) return arreter();
-    const dt = Math.min(0.05, Math.max(0, (now - (TP || now)) / 1000));
+    const vrai = Math.min(1, Math.max(0, (now - (TP || now)) / 1000)),
+      dt = Math.min(0.05, vrai);
     TP = now;
     T += dt;
     if (passage) {
@@ -152148,7 +152164,8 @@ const RC_NIVEAUX = [];
       cadre: cadreGL(),
     });
     if (P.s === "vol" || P.s === "glisse") hud(0);
-    qualite(dt);
+    // temps réel de l'image (dt est plafonné pour la physique) : sur un appareil lent, la résolution baisse vite
+    R.pret !== !1 && qualite(vrai);
     RAF = requestAnimationFrame(image);
   }
   // cadre de la fenêtre de la Cabane (px CSS, origine en haut) → pixels du canvas (origine en bas)
@@ -152425,12 +152442,53 @@ const RC_NIVEAUX = [];
     ARR = [];
     clearInterval(IV);
     IV = 0;
-    document.body.classList.remove("rcOn", "rcRepli");
-    R && R.detruire && R.detruire();
+    document.body.classList.remove("rcOn", "rcRepli", "rcCharge");
+    // on garde la scène (RP, CVP) pour la prochaine ouverture ; seule l'image est réduite pour libérer la mémoire
+    R && R.ok && R.taille && R.taille(1, 1);
     R = CV = null;
     PARTS.length = 0;
     PILE.n = 0;
     etat.vol = !1;
+  }
+
+  // scène gardée entre deux ouvertures
+  let RP = null,
+    CVP = null;
+  // première ouverture : voile (barque) tant que le programme du lac se compile, sans figer la page ;
+  // la barre du haut reste au-dessus du voile (on peut quitter)
+  function chargement() {
+    const f = $id("rcFondu"),
+      L0 = RC_LIEUX[0];
+    const lier = () => {
+      if (R.pret || !R.attente) R.lieu(L0, 0, null);
+    };
+    if (R.pret !== !1 || !R.attente || !f) return lier();
+    FADE = 1;
+    f.innerHTML = `<div class="rcFoB"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="rcFoS" d="M2 31q30-3 58 0t58 0"/><g class="rcFoBa"><path d="M30 25h40l-6 7H37z"/><path d="M50 25V8M50 9l13 13H50" class="rcFoV"/></g></svg><b>${esc(L0.nom)}</b></div>`;
+    f.classList.add("on", "rcCh");
+    document.body.classList.add("rcCharge");
+    const moi = R;
+    R.attente.then((ok) => {
+      if (R !== moi || !vivant()) return;
+      if (!ok) {
+        f.classList.remove("on", "rcCh");
+        document.body.classList.remove("rcCharge");
+        FADE = 0;
+        const er = $id("rcErr");
+        er && ((er.hidden = !1), (er.textContent = "Ton appareil n’arrive pas à afficher le lac en 3D."));
+        return;
+      }
+      // une image dessinée derrière le voile avant de l'ouvrir
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (R !== moi || !vivant()) return;
+          f.classList.remove("on");
+          setTimeout(() => f.classList.remove("rcCh"), 650);
+          document.body.classList.remove("rcCharge");
+          FADE = 0;
+        }),
+      );
+    });
   }
 
   function rcOuvrir() {
@@ -152446,21 +152504,39 @@ const RC_NIVEAUX = [];
     OBJ = 0;
     FADE = 0;
     JEU.n = 0;
+    GRAINE = null;
     rendre();
     document.body.classList.add("rcOn");
-    CV = $id("rcCv");
-    try {
-      R = RCRendu.creer(CV);
-    } catch (e) {
-      R = { ok: !1, erreur: String(e) };
+    // la scène du lac (contexte WebGL, programmes compilés, textures) est gardée d'une ouverture à l'autre :
+    // rouvrir ne recompile rien, et quitter ne détruit rien (détruire le contexte figeait le navigateur)
+    if (RP && RP.ok && CVP && !RP.gl.isContextLost()) {
+      const n = $id("rcCv");
+      n && n.replaceWith(CVP);
+      CV = CVP;
+      R = RP;
+    } else {
+      RP = CVP = null;
+      CV = $id("rcCv");
+      try {
+        R = RCRendu.creer(CV, { attendre: 1 });
+      } catch (e) {
+        R = { ok: !1, erreur: String(e) };
+      }
+      if (!R.ok) {
+        const er = $id("rcErr");
+        er && ((er.hidden = !1), (er.textContent = "Ton appareil n’arrive pas à afficher le lac en 3D."));
+        return;
+      }
+      const moi = R;
+      CV.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+        RP === moi && (RP = CVP = null);
+      });
+      CV.addEventListener("webglcontextrestored", () => vivant() && R === moi && rcOuvrir());
+      RP = R;
+      CVP = CV;
     }
-    if (!R.ok) {
-      const er = $id("rcErr");
-      er && ((er.hidden = !1), (er.textContent = "Ton appareil n’arrive pas à afficher le lac en 3D."));
-      return;
-    }
-    CV.addEventListener("webglcontextlost", (e) => e.preventDefault());
-    CV.addEventListener("webglcontextrestored", () => vivant() && rcOuvrir());
+    chargement();
     const rg = sauve.get("reglages"),
       mo = MOMENTS[rg.moment] ? rg.moment : "auto";
     repli(rg.repli);
@@ -157844,6 +157920,14 @@ body.calm .rcCabF {
 body.calm .rcCabLu.on,
 body.calm .rcCnB {
   animation: none;
+}
+/* première ouverture : voile de chargement sous la barre du haut (Accueil reste accessible) */
+.rcFondu.rcCh {
+  z-index: 4;
+}
+body.rcCharge .rcModes {
+  pointer-events: none;
+  opacity: 0.5;
 }
 </style><style>/* Bouchons au ponton : écran de jeu. La scène (#cnlc) couvre tout l'écran ; l'interface DOM flotte par-dessus. */
 .cnl {
@@ -170092,7 +170176,7 @@ body.calm #tuc.blk .tup.tunu {
   };
   let n0 = 0;
   TJ.ajouter("ricochets", {
-    ecran: () => ok() && RICO.etat.mode === "libre" && RICO.phase() === "main" && !q("#rcPan.on"),
+    ecran: () => ok() && RICO.etat.mode === "libre" && RICO.phase() === "main" && !q("#rcPan.on") && !RICO.fondu(),
     garde: () => ok() && RICO.etat.mode === "libre",
     etapes: [
       { t: "Bienvenue au bord du lac ! Ici, on fait des <b>ricochets</b>." },
