@@ -11,7 +11,7 @@
   transform: none !important;
   justify-content: center;
   gap: 0 !important;
-  padding: 8px max(10px, calc(50% - 260px)) calc(14px + var(--nb, 0px)) !important;
+  padding: 6px max(10px, calc(50% - 260px)) calc(10px + var(--nb, 0px)) !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: none !important;
@@ -58,7 +58,7 @@
   z-index: 1;
   flex: 1 1 0;
   max-width: 104px;
-  min-height: 60px;
+  min-height: 56px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -185,7 +185,7 @@
 }
 /* les boutons de l'aquarium (Nourrir…) passent au-dessus de la vague et des décors */
 .aqbar {
-  bottom: calc(132px + var(--nb, 0px));
+  bottom: calc(122px + var(--nb, 0px));
 }
 @media (max-width: 359px) {
   #nav.plage > button {
