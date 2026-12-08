@@ -63,10 +63,14 @@
           PL = [];
         }, 450);
     };
-    const CU = { m: new Map(), lc: -1e9, hn: 0, hd: 0 };
-    const cull = (g, c) => {
+    // Masquage hors écran (v1718) : changer display dans la grande carte la fait repeindre en entier ; pendant un
+    // glissement ça faisait clignoter les décors (Noël) et saccader la carte (normal). On ne touche donc à rien
+    // tant que la carte bouge, sauf si elle sort de la zone déjà préparée (fenêtre large : 1,6 écran au-dessus,
+    // 2,6 en dessous) ; on recentre quand elle s'arrête.
+    const CU = { m: new Map(), lc: -1e9, hn: 0, hd: 0, t: 0 };
+    const cull = (g, c, k) => {
       const i = g.i;
-      if (Math.abs(c - CU.lc) < 0.1 * i && !CU.nw) return;
+      if (Math.abs(c - CU.lc) < k * i && !CU.nw) return;
       CU.nw = 0;
       const nr = g.n.getBoundingClientRect(),
         o = -nr.top + g.a.getBoundingClientRect().top;
@@ -75,7 +79,7 @@
         if (!u) {
           const sr = sv.getBoundingClientRect();
           if (!sr.height) {
-            CU.nw = 1;
+            getComputedStyle(sv).display !== "none" && (CU.nw = 1);
             return;
           }
           u = [];
@@ -105,8 +109,8 @@
           for (const [k] of CU.m) k.isConnected || CU.m.delete(k);
         }
         const off = sv.classList.contains("smn") ? CU.hn : CU.hd,
-          lo = c - 1.3 * i,
-          hi = c + 2.3 * i;
+          lo = c - 1.6 * i,
+          hi = c + 2.6 * i;
         for (const e of u) {
           const v = !off && e[2] > lo && e[1] < hi ? 1 : 0;
           if (v !== e[3]) {
@@ -149,7 +153,12 @@
           }
         }
       }
-      cull(g, c);
+      {
+        const bouge = !!(dr && mv) || IN;
+        cull(g, c, bouge ? 1.3 : 0.4);
+        clearTimeout(CU.t);
+        bouge && (CU.t = setTimeout(sch, 260));
+      }
       if (Math.abs(c - (apply.lc || 0)) > 0.5) {
         apply.lc = c;
         pz(1);
