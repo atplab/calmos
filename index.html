@@ -99841,7 +99841,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1724 · gs976${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1725 · gs977${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99850,7 +99850,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1724 · gs976 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1725 · gs977 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -217799,6 +217799,172 @@ body:not(#zz):not(#zy) .ntps .note {
 /* bandeau d'une notification reçue */
 body:not(#zz):not(#zy) #ntt {
   border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px !important;
+}
+/* ---- v1725 : icônes « passer » et « indice » lisibles, code multijoueur, boutons de l'Histoire ---- */
+body:not(#zz):not(#zy) .tl.tlk > i {
+  display: inline-grid !important;
+  place-items: center;
+  width: 24px !important;
+  height: 24px !important;
+  margin-left: 6px;
+  border-radius: 50% !important;
+  background: #9a3420 !important;
+  border: 1.4px solid #4a2210 !important;
+  box-shadow: 0 1.5px 0 #5e1d10 !important;
+  font-size: 0 !important;
+  color: transparent !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+/* l'emoji ⏭ est remplacé par un pictogramme blanc dessiné en CSS */
+body:not(#zz):not(#zy) .tl.tlk > i::before {
+  content: "";
+  width: 14px;
+  height: 10px;
+  background: #fff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10'%3E%3Cpath d='M0 0l6 5-6 5zM6 0l6 5-6 5z'/%3E%3Crect x='12' y='0' width='2' height='10'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10'%3E%3Cpath d='M0 0l6 5-6 5zM6 0l6 5-6 5z'/%3E%3Crect x='12' y='0' width='2' height='10'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+body:not(#zz):not(#zy) .tl.tlk > i > * {
+  display: none !important;
+}
+body:not(#zz):not(#zy) .hb .hbi {
+  width: 20px;
+  height: 20px;
+  fill: #ffd16a !important;
+  stroke: #4a2210 !important;
+  stroke-width: 1.8 !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 1 !important;
+  filter: none !important;
+}
+/* code multijoueur */
+body:not(#zz):not(#zy) #rmov .ccbox {
+  background:
+    radial-gradient(circle at 9% 14%, rgba(138, 74, 34, 0.35) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 82% 22%, rgba(255, 246, 226, 0.95) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 63% 78%, rgba(196, 116, 62, 0.4) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 24% 66%, rgba(255, 246, 226, 0.85) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 93% 61%, rgba(138, 74, 34, 0.3) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 44% 38%, rgba(138, 74, 34, 0.22) 0 0.9px, transparent 1.6px),
+    linear-gradient(180deg, #ffe8c9, #f5be92) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1.8px solid #4a2210 !important;
+  border-radius: 26px 30px 27px 31px / 28px 25px 30px 26px !important;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.8),
+    0 4px 0 #c97a2a,
+    0 14px 30px rgba(20, 8, 4, 0.35) !important;
+  color: #4e2410 !important;
+}
+body:not(#zz):not(#zy) #rmov .ccbox :is(h2, .note) {
+  color: #4e2410 !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy) #rmov .ccbox h2 {
+  font-family: Fraunces, Georgia, serif !important;
+}
+body:not(#zz):not(#zy) #rmov #rmerr {
+  color: #a3261a !important;
+  font-weight: 800;
+}
+body:not(#zz):not(#zy) #rmov .rmin {
+  background: rgba(255, 250, 240, 0.92) !important;
+  border: 1.8px solid #4a2210 !important;
+  border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px !important;
+  box-shadow: inset 0 2px 4px rgba(74, 34, 16, 0.18) !important;
+  color: #4e2410 !important;
+  caret-color: #9a3420;
+  outline: none !important;
+}
+body:not(#zz):not(#zy) #rmov .rmin::placeholder {
+  color: rgba(78, 36, 16, 0.4) !important;
+}
+body:not(#zz):not(#zy) #rmov .rmin:focus {
+  border-color: #9a3420 !important;
+  box-shadow:
+    inset 0 2px 4px rgba(74, 34, 16, 0.18),
+    0 0 0 3px rgba(255, 179, 92, 0.55) !important;
+}
+body:not(#zz):not(#zy) #rmov #rmgo,
+body:not(#zz):not(#zy) .sbar .btn {
+  background: linear-gradient(180deg, #ffe39a, #ff9f55) !important;
+  border: 1.6px solid #4a2210 !important;
+  border-radius: 22px 26px 23px 27px / 24px 21px 26px 22px !important;
+  box-shadow:
+    inset 0 1.5px 0 #fff,
+    0 4px 0 #b8611f !important;
+  color: #4e2410 !important;
+  text-shadow: none !important;
+  font-weight: 900 !important;
+}
+body:not(#zz):not(#zy) #rmov #rmno {
+  background: rgba(255, 250, 240, 0.7) !important;
+  border: 1.6px solid #4a2210 !important;
+  border-radius: 22px 26px 23px 27px / 24px 21px 26px 22px !important;
+  box-shadow: 0 3px 0 #c97a2a !important;
+  color: #4e2410 !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy) #rmov :is(#rmgo, #rmno):active,
+body:not(#zz):not(#zy) .sbar .btn:active {
+  transform: translateY(2px);
+}
+/* Histoire : carnet, musique, barre « Avancer », en-tête */
+body:not(#zz):not(#zy) .sht > :is(.shb, .plfab) {
+  background:
+    radial-gradient(circle at 22% 30%, rgba(138, 74, 34, 0.4) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 70% 72%, rgba(255, 246, 226, 0.95) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 78% 28%, rgba(196, 116, 62, 0.45) 0 1px, transparent 1.7px),
+    linear-gradient(180deg, #ffe8c9, #f5be92) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1.6px solid #4a2210 !important;
+  border-radius: 50% !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 3px 0 #c97a2a,
+    0 5px 8px rgba(40, 16, 6, 0.25) !important;
+  color: #4a2210 !important;
+}
+body:not(#zz):not(#zy) .sht > :is(.shb, .plfab) svg {
+  color: #4a2210 !important;
+  stroke: #4a2210 !important;
+  opacity: 1 !important;
+}
+body:not(#zz):not(#zy) .sbar {
+  background:
+    radial-gradient(circle at 12% 30%, rgba(138, 74, 34, 0.4) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 38% 74%, rgba(255, 246, 226, 0.95) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 57% 24%, rgba(196, 116, 62, 0.45) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 86% 64%, rgba(138, 74, 34, 0.3) 0 0.9px, transparent 1.5px),
+    linear-gradient(180deg, #ffe8c9, #f5be92) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1.6px solid #4a2210 !important;
+  border-radius: 22px 26px 23px 27px / 24px 21px 26px 22px !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 3px 0 #c97a2a,
+    0 6px 12px rgba(40, 16, 6, 0.25) !important;
+  color: #4e2410 !important;
+}
+body:not(#zz):not(#zy) .sbar :not(.btn) {
+  color: #4e2410 !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy) .sbar .btn.low {
+  background: rgba(255, 250, 240, 0.6) !important;
+  box-shadow: 0 2px 0 #c97a2a !important;
+  color: rgba(78, 36, 16, 0.55) !important;
+}
+body:not(#zz):not(#zy) .xmfl.xmmd {
+  border: 1.6px solid #4a2210 !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+    0 3px 0 #5e2f14 !important;
 }
 </style></body>
 </html>
