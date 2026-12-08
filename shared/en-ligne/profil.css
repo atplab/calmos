@@ -890,3 +890,10 @@ body.calm .pf2-shp {
 body:has(.pf2-sh) #nav {
   display: none;
 }
+/* sur le profil, la barre « Social » de l'app est masquée : le profil commence en haut de l'écran */
+body:has(#soc .pf2) #app > header.top {
+  display: none;
+}
+.pf2 {
+  padding-top: max(10px, env(safe-area-inset-top));
+}

@@ -79,10 +79,14 @@ function socMerge(e, t) {
           f: Math.min(99, t(e.g.f)),
           t: +e.g.t || 0,
           x: Math.min(999, t(e.g.x)),
-          j: (Array.isArray(e.g.j) ? e.g.j : [])
-            .filter((e) => Array.isArray(e) && "string" == typeof e[0] && /^[a-z0-9]{1,16}$/.test(e[0]) && +e[1] > 0)
-            .slice(0, 10)
-            .map((e) => [e[0], Math.min(99999, t(e[1])), Math.min(99999, t(e[2]))]),
+          ...(Array.isArray(e.g.j)
+            ? {
+                j: e.g.j
+                  .filter((e) => Array.isArray(e) && "string" == typeof e[0] && /^[a-z0-9]{1,16}$/.test(e[0]) && +e[1] > 0)
+                  .slice(0, 10)
+                  .map((e) => [e[0], Math.min(99999, t(e[1])), Math.min(99999, t(e[2]))]),
+              }
+            : {}),
         };
       }
       if (e.q && "object" == typeof e.q && WATER.some((t) => t.id === e.q.w)) {
