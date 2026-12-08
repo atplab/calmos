@@ -85,6 +85,9 @@
     }</div>`;
     /* identité */
     h += `<div class="pf2-id"><div class="pf2-av">${s(e)}${g && g.x ? coq(g.x) : ""}</div><h2 class="pf2-nm">${esc(nom)}</h2><span class="pf2-pill">${esc(sous)}</span></div>`;
+    h += g
+      ? `<div class="pf2-st"><div class="pf2-cd c1"><b>${g.n}</b><small>niveaux terminés</small></div><div class="pf2-cd c3"><b>${g.p}<span>/${SMX}</span></b><small>étapes du conte</small></div></div>`
+      : `<p class="pf2-vide">Pas encore de progression : ${o ? "elle apparaîtra dans un instant." : "ton ami doit ouvrir Calmos avec la dernière version."}</p>`;
     /* actions */
     if (o) h += `<button class="pf2-mod" data-a="pfEd">${SV.pen}Modifier mon profil</button>`;
     else {
@@ -93,10 +96,6 @@
         u ? `<span class="pf2-perle" aria-label="${u} message${u > 1 ? "s" : ""} non lu${u > 1 ? "s" : ""}">${u > 9 ? "9+" : u}</span><i class="pf2-bu1"></i><i class="pf2-bu2"></i>` : ""
       }</button><button class="pf2-cp" disabled>${SV.lock}Carte · bientôt</button></div></div>`;
     }
-    /* progression (sous les boutons : ils restent visibles dès l’arrivée) */
-    h += g
-      ? `<div class="pf2-st"><div class="pf2-cd c1"><b>${g.n}</b><small>niveaux terminés</small></div><div class="pf2-cd c3"><b>${g.p}<span>/${SMX}</span></b><small>étapes du conte</small></div></div>`
-      : `<p class="pf2-vide">Pas encore de progression : ${o ? "elle apparaîtra dans un instant." : "ton ami doit ouvrir Calmos avec la dernière version."}</p>`;
     /* jeux préférés */
     h += `<section class="pf2-sec"><h3>${o ? "Mes" : "Ses"} jeux préférés</h3>`;
     if (!J.length)

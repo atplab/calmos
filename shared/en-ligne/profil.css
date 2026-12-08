@@ -894,6 +894,8 @@ body:has(.pf2-sh) #nav {
 body:has(#soc .pf2) #app > header.top {
   display: none;
 }
-.pf2 {
-  padding-top: max(10px, env(safe-area-inset-top));
+/* la zone sûre du haut est déjà dans le padding du body : on ne la compte pas deux fois, et on retire le
+   padding de #app pour que le haut du profil (retour, ⋯, avatar) soit collé sous la barre d'état */
+body:has(#soc .pf2) #app {
+  padding-top: 6px;
 }

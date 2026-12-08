@@ -99819,7 +99819,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1719 · gs971${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1720 · gs972${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99828,7 +99828,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1719 · gs971 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1720 · gs972 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -216900,8 +216900,10 @@ body:has(.pf2-sh) #nav {
 body:has(#soc .pf2) #app > header.top {
   display: none;
 }
-.pf2 {
-  padding-top: max(10px, env(safe-area-inset-top));
+/* la zone sûre du haut est déjà dans le padding du body : on ne la compte pas deux fois, et on retire le
+   padding de #app pour que le haut du profil (retour, ⋯, avatar) soit collé sous la barre d'état */
+body:has(#soc .pf2) #app {
+  padding-top: 6px;
 }
 </style><script id="pf2j">/* Profil Social (refonte déc. 2026, étape 2 : maquette « D · Style aquarium ») — remplace socProfile (social.js).
    - Fond = décor peint d'un aquarium (AQMES.vignette, peint après le rendu par peindre()) + eau du thème ;
@@ -216990,6 +216992,9 @@ body:has(#soc .pf2) #app > header.top {
     }</div>`;
     /* identité */
     h += `<div class="pf2-id"><div class="pf2-av">${s(e)}${g && g.x ? coq(g.x) : ""}</div><h2 class="pf2-nm">${esc(nom)}</h2><span class="pf2-pill">${esc(sous)}</span></div>`;
+    h += g
+      ? `<div class="pf2-st"><div class="pf2-cd c1"><b>${g.n}</b><small>niveaux terminés</small></div><div class="pf2-cd c3"><b>${g.p}<span>/${SMX}</span></b><small>étapes du conte</small></div></div>`
+      : `<p class="pf2-vide">Pas encore de progression : ${o ? "elle apparaîtra dans un instant." : "ton ami doit ouvrir Calmos avec la dernière version."}</p>`;
     /* actions */
     if (o) h += `<button class="pf2-mod" data-a="pfEd">${SV.pen}Modifier mon profil</button>`;
     else {
@@ -216998,10 +217003,6 @@ body:has(#soc .pf2) #app > header.top {
         u ? `<span class="pf2-perle" aria-label="${u} message${u > 1 ? "s" : ""} non lu${u > 1 ? "s" : ""}">${u > 9 ? "9+" : u}</span><i class="pf2-bu1"></i><i class="pf2-bu2"></i>` : ""
       }</button><button class="pf2-cp" disabled>${SV.lock}Carte · bientôt</button></div></div>`;
     }
-    /* progression (sous les boutons : ils restent visibles dès l’arrivée) */
-    h += g
-      ? `<div class="pf2-st"><div class="pf2-cd c1"><b>${g.n}</b><small>niveaux terminés</small></div><div class="pf2-cd c3"><b>${g.p}<span>/${SMX}</span></b><small>étapes du conte</small></div></div>`
-      : `<p class="pf2-vide">Pas encore de progression : ${o ? "elle apparaîtra dans un instant." : "ton ami doit ouvrir Calmos avec la dernière version."}</p>`;
     /* jeux préférés */
     h += `<section class="pf2-sec"><h3>${o ? "Mes" : "Ses"} jeux préférés</h3>`;
     if (!J.length)
