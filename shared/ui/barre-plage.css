@@ -1,0 +1,202 @@
+/* Barre de navigation « plage au coucher du soleil » (v1722). Décor injecté par barre-plage.js.
+   La bande de sable est collée en bas de l'écran : avec une barre de navigation du téléphone (--nb),
+   le sable descend dessous et seuls les onglets restent au-dessus. Les !important battent les anciens
+   styles de #nav (verre, pilule centrée, encre de l'onglet actif, thème sombre…). */
+#nav.plage {
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  transform: none !important;
+  justify-content: center;
+  gap: 0 !important;
+  padding: 8px max(10px, calc(50% - 260px)) calc(14px + var(--nb, 0px)) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  text-shadow: none !important;
+  overflow: visible;
+}
+/* annule « #nav svg { fill: none; stroke: currentColor } » des anciens styles */
+#nav.plage :is(.nvsable, .nvcoq, .nvetoile) {
+  fill: initial !important;
+  stroke: none !important;
+  stroke-width: initial !important;
+  margin: 0 !important;
+}
+#nav.plage .nvsable {
+  position: absolute;
+  left: 0;
+  top: -17px;
+  width: 100%;
+  height: calc(100% + 17px);
+  pointer-events: none;
+}
+#nav.plage .nvcoq,
+#nav.plage .nvetoile {
+  position: absolute;
+  pointer-events: none;
+}
+#nav.plage .nvcoq {
+  left: 2px;
+  top: -41px;
+  width: 56px;
+  height: 47px;
+}
+#nav.plage .nvetoile {
+  right: 4px;
+  top: -38px;
+  width: 52px;
+  height: 44px;
+}
+#nav.plage > button {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  max-width: 104px;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+  color: #4e2410 !important;
+  font:
+    900 12px/1.25 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  text-shadow: none !important;
+}
+#nav.plage .ic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 42px;
+}
+#nav.plage .ic svg {
+  width: 30px !important;
+  height: 30px !important;
+  fill: none !important;
+  stroke: none !important;
+  animation: none !important;
+  filter: drop-shadow(0 1px 0 rgba(255, 248, 232, 0.95)) drop-shadow(0 0 2px rgba(255, 248, 232, 0.75));
+  transition:
+    width 0.35s cubic-bezier(0.3, 1.5, 0.5, 1),
+    height 0.35s cubic-bezier(0.3, 1.5, 0.5, 1),
+    transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+#nav.plage > button.on .ic svg {
+  width: 38px !important;
+  height: 38px !important;
+  transform: translateY(-12px) rotate(-6deg);
+  filter: drop-shadow(0 0 6px #ffeaa8) drop-shadow(0 0 2px #fff7e0);
+}
+#nav.plage > button.on .ic::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  width: 34px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(110, 45, 15, 0.32);
+}
+#nav.plage > button > span:not(.ic) {
+  padding: 1px 10px;
+  border-radius: 999px;
+}
+#nav.plage > button.on > span:not(.ic) {
+  background: #9a3420;
+  color: #fff;
+}
+/* notification : petite bulle turquoise qui flotte, et qui suit l'icône de l'onglet actif */
+#nav.plage .ndot {
+  top: 2px !important;
+  left: calc(50% + 7px) !important;
+  right: auto !important;
+  width: 15px !important;
+  height: 15px !important;
+  border-radius: 50% !important;
+  border: 1.4px solid #0f6f74 !important;
+  background: radial-gradient(circle at 38% 32%, #fff 0 10%, #b9f3ee 30%, #4fc9c0 78%, #1f9a98) !important;
+  box-shadow: 0 2px 3px rgba(74, 34, 16, 0.3) !important;
+  animation: plBul 2.6s ease-in-out infinite !important;
+  transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+#nav.plage .ndot::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2.5px;
+  width: 5px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  transform: rotate(-35deg);
+}
+#nav.plage > button.on .ndot {
+  translate: 3px -16px;
+}
+@keyframes plBul {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+/* rangée des genres de jeux (onglet Jeux) */
+#nav.plage #navcw {
+  position: relative;
+  z-index: 1;
+  border-bottom: 1.5px dashed rgba(78, 36, 16, 0.3) !important;
+}
+#nav.plage #navcw .gcats {
+  gap: 6px !important;
+}
+#nav.plage #navcw button {
+  padding: 6px 13px !important;
+  border-radius: 14px 18px 15px 19px / 16px 13px 18px 14px !important;
+  background: rgba(255, 250, 240, 0.72) !important;
+  color: #4e2410 !important;
+  font:
+    900 12.5px/1.1 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+#nav.plage #navcw button.on {
+  background: linear-gradient(180deg, #ffe39a, #ffb35c) !important;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 2px 0 #c97a2a !important;
+}
+#nav.plage #navcw .gcx,
+#nav.plage #navcw .gcx svg {
+  color: #4e2410 !important;
+  stroke: #4e2410 !important;
+}
+/* les boutons de l'aquarium (Nourrir…) passent au-dessus de la vague et des décors */
+.aqbar {
+  bottom: calc(132px + var(--nb, 0px));
+}
+@media (max-width: 359px) {
+  #nav.plage > button {
+    font-size: 10.5px !important;
+  }
+  #nav.plage > button > span:not(.ic) {
+    padding: 1px 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #nav.plage .ndot {
+    animation: none !important;
+  }
+}
