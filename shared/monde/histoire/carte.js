@@ -502,15 +502,31 @@ function sMapSVG(e, t) {
 function sSky() {
   const e = $("#stg");
   if (!e) return;
-  const t = aqSky();
-  (e.style.setProperty("--sun", t.s.toFixed(3)),
-    document.body.style.setProperty("--gs", t.s.toFixed(3)),
-    (e.dataset.ph = t.ph));
+  const t = aqSky(),
+    v = t.s.toFixed(3);
+  // seulement ce qui change : chaque écriture sur body ou #stg refait le style des ~8 600 éléments de la carte
+  (e.style.getPropertyValue("--sun") !== v && e.style.setProperty("--sun", v),
+    document.body.style.getPropertyValue("--gs") !== v && document.body.style.setProperty("--gs", v),
+    e.dataset.ph !== t.ph && (e.dataset.ph = t.ph));
+  // carte laissée vide (data-lz) parce qu'elle ne se voyait pas : remplie quand l'heure la rend visible
+  let f = 0;
+  e.querySelectorAll("svg[data-lz]").forEach((g) => {
+    const n = g.id === "smapn";
+    if ((n ? "day" : "night") === t.ph || "undefined" == typeof sCa || !sCa || !sCa.lz) return;
+    const h = sCa.lz[g.id];
+    h && ((g.outerHTML = h), (f = 1));
+  });
+  const m = f && $("#smv");
+  m && ((m.dataset.wk = ""), sWide());
 }
 function sWide() {
   const m = $("#smv"),
     g = $("#stg");
   if (!m || !g) return;
+  // même fenêtre que la dernière fois : bandes de côté déjà posées
+  const wk = innerWidth + "x" + innerHeight + (sxOn() ? "x" : "");
+  if (m.dataset.wk === wk) return;
+  m.dataset.wk = wk;
   m.querySelectorAll(".smx").forEach((e) => e.remove());
   g.classList.remove("wd");
   const W = g.clientWidth,
@@ -607,12 +623,16 @@ function sWide() {
   }
 }
 function sHudPos() {
+  const B = document.body.style,
+    P = (k, v) => B.getPropertyValue(k) !== v && B.setProperty(k, v);
+  let y = null;
   try {
     const e = $(".shb[data-a=sbook]");
-    e && document.body.style.setProperty("--pby", e.getBoundingClientRect().top.toFixed(0) + "px");
+    e && (y = e.getBoundingClientRect().top.toFixed(0) + "px");
   } catch (e) {}
-  const e = $(".shc");
-  e && document.body.style.setProperty("--rt", (e.getBoundingClientRect().bottom + 7).toFixed(0) + "px");
+  const e = $(".shc"),
+    z = e ? (e.getBoundingClientRect().bottom + 7).toFixed(0) + "px" : null;
+  (y && P("--pby", y), z && P("--rt", z));
 }
 function sPlace(e, t) {
   const a = $("#stg"),
@@ -628,7 +648,7 @@ function sPlace(e, t) {
     r = o / 390,
     l = (SGY.R * SH + 440) * r;
   ((SGY.cur = [e, t]),
-    a.style.setProperty("--k", r.toFixed(4)),
+    s.style.getPropertyValue("--k") !== r.toFixed(4) && s.style.setProperty("--k", r.toFixed(4)),
     (s.style.transform =
       "translate3d(" + ((e - 100) * r).toFixed(1) + "px," + ((t - 72 - SGY.vb0) * r).toFixed(1) + "px,0)"));
   const c = Math.max(0, Math.min(l - i + 230, (t - SGY.vb0) * r - 0.46 * i));

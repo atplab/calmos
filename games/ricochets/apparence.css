@@ -1597,6 +1597,13 @@ body.calm .rcCnB {
 .rcFondu.rcCh {
   z-index: 4;
 }
+/* il ne paraît que si l'attente dépasse 0,5 s (en sortant : transition normale, sans délai) */
+.rcFondu.rcCh.on {
+  transition: opacity 0.35s ease 0.5s;
+}
+.rcFondu.rcCh.on .rcFoBa {
+  animation-delay: 0.5s;
+}
 body.rcCharge .rcModes {
   pointer-events: none;
   opacity: 0.5;

@@ -96386,15 +96386,31 @@ function sMapSVG(e, t) {
 function sSky() {
   const e = $("#stg");
   if (!e) return;
-  const t = aqSky();
-  (e.style.setProperty("--sun", t.s.toFixed(3)),
-    document.body.style.setProperty("--gs", t.s.toFixed(3)),
-    (e.dataset.ph = t.ph));
+  const t = aqSky(),
+    v = t.s.toFixed(3);
+  // seulement ce qui change : chaque écriture sur body ou #stg refait le style des ~8 600 éléments de la carte
+  (e.style.getPropertyValue("--sun") !== v && e.style.setProperty("--sun", v),
+    document.body.style.getPropertyValue("--gs") !== v && document.body.style.setProperty("--gs", v),
+    e.dataset.ph !== t.ph && (e.dataset.ph = t.ph));
+  // carte laissée vide (data-lz) parce qu'elle ne se voyait pas : remplie quand l'heure la rend visible
+  let f = 0;
+  e.querySelectorAll("svg[data-lz]").forEach((g) => {
+    const n = g.id === "smapn";
+    if ((n ? "day" : "night") === t.ph || "undefined" == typeof sCa || !sCa || !sCa.lz) return;
+    const h = sCa.lz[g.id];
+    h && ((g.outerHTML = h), (f = 1));
+  });
+  const m = f && $("#smv");
+  m && ((m.dataset.wk = ""), sWide());
 }
 function sWide() {
   const m = $("#smv"),
     g = $("#stg");
   if (!m || !g) return;
+  // même fenêtre que la dernière fois : bandes de côté déjà posées
+  const wk = innerWidth + "x" + innerHeight + (sxOn() ? "x" : "");
+  if (m.dataset.wk === wk) return;
+  m.dataset.wk = wk;
   m.querySelectorAll(".smx").forEach((e) => e.remove());
   g.classList.remove("wd");
   const W = g.clientWidth,
@@ -96491,12 +96507,16 @@ function sWide() {
   }
 }
 function sHudPos() {
+  const B = document.body.style,
+    P = (k, v) => B.getPropertyValue(k) !== v && B.setProperty(k, v);
+  let y = null;
   try {
     const e = $(".shb[data-a=sbook]");
-    e && document.body.style.setProperty("--pby", e.getBoundingClientRect().top.toFixed(0) + "px");
+    e && (y = e.getBoundingClientRect().top.toFixed(0) + "px");
   } catch (e) {}
-  const e = $(".shc");
-  e && document.body.style.setProperty("--rt", (e.getBoundingClientRect().bottom + 7).toFixed(0) + "px");
+  const e = $(".shc"),
+    z = e ? (e.getBoundingClientRect().bottom + 7).toFixed(0) + "px" : null;
+  (y && P("--pby", y), z && P("--rt", z));
 }
 function sPlace(e, t) {
   const a = $("#stg"),
@@ -96512,7 +96532,7 @@ function sPlace(e, t) {
     r = o / 390,
     l = (SGY.R * SH + 440) * r;
   ((SGY.cur = [e, t]),
-    a.style.setProperty("--k", r.toFixed(4)),
+    s.style.getPropertyValue("--k") !== r.toFixed(4) && s.style.setProperty("--k", r.toFixed(4)),
     (s.style.transform =
       "translate3d(" + ((e - 100) * r).toFixed(1) + "px," + ((t - 72 - SGY.vb0) * r).toFixed(1) + "px,0)"));
   const c = Math.max(0, Math.min(l - i + 230, (t - SGY.vb0) * r - 0.46 * i));
@@ -98765,6 +98785,7 @@ const xPro = () => sBk(xPages(0), { k: 0, end: "Commencer", lb: "Prologue : Un n
     }, 2500),
   );
 
+var sCa = null; // carte de l’histoire gardée entre deux ouvertures (dayScreen, sSky)
 function dayScreen() {
   ((cur = null), (origin = "day"), nv("daily"), (mt = "m"), (sBusy = !1), clearTimeout(sMT));
   const e = styRead(),
@@ -98776,13 +98797,25 @@ function dayScreen() {
   try {
     skyChap();
   } catch (e) {}
-  app.innerHTML = `<div class="stg" id="stg" data-ph="day"${t ? ' data-x="1"' : ""}><div class="smv" id="smv">${t ? xMapSVG(e, "d") : sMapSVG(e, "d")}${t ? xMapSVG(e, "n") : sMapSVG(e, "n")}<div class="sgy" id="guy"><svg viewBox="-100 -68 130 100" aria-hidden="true">${t ? GUYSVG : GUYAQ}</svg></div></div></div>${t ? xHud(e) : sHud(e)}${aquaRemind()}${xmasOn() && sxOk(e) ? `<button class="xmfl xmmd${t ? " on" : ""}" data-a="xmTog"><span aria-hidden="true">🎄</span>${t ? "Mode normal" : "Mode Noël"}</button>` : ""}<div class="xmfw">${advOn() ? advBtn() : ""}</div><p class="m shm" id="m" role="status" aria-live="polite"></p>${t ? xBar(e) : sBar(e)}`;
+  // Carte gardée entre deux ouvertures (v1721) : les deux cartes (jour, nuit) font ~8 600 éléments SVG, longues à
+  // construire et à mettre en page sur téléphone. Si leur code n'a pas changé, on reprend les mêmes nœuds. La carte
+  // qui ne se voit pas à cette heure (nuit en plein jour, jour en pleine nuit) n'est remplie qu'au besoin (sSky).
+  const md = t ? xMapSVG(e, "d") : sMapSVG(e, "d"),
+    mn = t ? xMapSVG(e, "n") : sMapSVG(e, "n"),
+    sk = aqSky(),
+    re = sCa && sCa.d === md && sCa.n === mn && sCa.el ? sCa.el : null,
+    coq = (v) => v.slice(0, v.indexOf(">")) + ' data-lz="1"></svg>';
+  app.innerHTML = `${re ? '<div id="stg"></div>' : `<div class="stg" id="stg" data-ph="${sk.ph}" style="--sun:${sk.s.toFixed(3)}"${t ? ' data-x="1"' : ""}><div class="smv" id="smv">${"night" === sk.ph ? coq(md) : md}${"day" === sk.ph ? coq(mn) : mn}<div class="sgy" id="guy"><svg viewBox="-100 -68 130 100" aria-hidden="true">${t ? GUYSVG : GUYAQ}</svg></div></div></div>`}${t ? xHud(e) : sHud(e)}${aquaRemind()}${xmasOn() && sxOk(e) ? `<button class="xmfl xmmd${t ? " on" : ""}" data-a="xmTog"><span aria-hidden="true">🎄</span>${t ? "Mode normal" : "Mode Noël"}</button>` : ""}<div class="xmfw">${advOn() ? advBtn() : ""}</div><p class="m shm" id="m" role="status" aria-live="polite"></p>${t ? xBar(e) : sBar(e)}`;
+  re ? $("#stg").replaceWith(re) : (sCa = { d: md, n: mn, el: $("#stg") });
+  sCa.lz = { smap: md, smapn: mn };
   const a = $("#stg"),
     s = SGY.NXY[t ? e.xp || 0 : e.p];
   if (
-    (["touchmove", "wheel", "gesturestart"].forEach((e) =>
-      a.addEventListener(e, (e) => e.preventDefault(), { passive: !1 }),
-    ),
+    (a.__pd ||
+      ((a.__pd = 1),
+      ["touchmove", "wheel", "gesturestart"].forEach((e) =>
+        a.addEventListener(e, (e) => e.preventDefault(), { passive: !1 }),
+      )),
     sSky(),
     sHudPos(),
     sPlace(s[0], s[1]),
@@ -99819,7 +99852,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1720 · gs972${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1721 · gs973${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99828,7 +99861,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1720 · gs972 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1721 · gs973 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -152456,17 +152489,39 @@ const RC_NIVEAUX = [];
     CVP = null;
   // première ouverture : voile (barque) tant que le programme du lac se compile, sans figer la page ;
   // la barre du haut reste au-dessus du voile (on peut quitter)
+  // voile de chargement (barque) ; avec .rcCh, il ne paraît que si l'attente dépasse 0,5 s (transition retardée)
+  function voile(f, L0) {
+    f.innerHTML = `<div class="rcFoB"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="rcFoS" d="M2 31q30-3 58 0t58 0"/><g class="rcFoBa"><path d="M30 25h40l-6 7H37z"/><path d="M50 25V8M50 9l13 13H50" class="rcFoV"/></g></svg><b>${esc(L0.nom)}</b></div>`;
+    f.classList.add("on", "rcCh");
+    document.body.classList.add("rcCharge");
+  }
+  // une image dessinée derrière le voile avant de l'ouvrir
+  function ouvrirVoile(moi) {
+    const f = $id("rcFondu");
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (R !== moi || !vivant() || !f) return;
+        f.classList.remove("on");
+        setTimeout(() => f.classList.remove("rcCh"), 650);
+        document.body.classList.remove("rcCharge");
+        FADE = 0;
+      }),
+    );
+  }
   function chargement() {
     const f = $id("rcFondu"),
       L0 = RC_LIEUX[0];
     const lier = () => {
       if (R.pret || !R.attente) R.lieu(L0, 0, null);
     };
-    if (R.pret !== !1 || !R.attente || !f) return lier();
+    if (R.pret !== !1 || !R.attente || !f) {
+      lier();
+      // voile posé pendant la création (1re ouverture) : à ouvrir maintenant
+      f && f.classList.contains("rcCh") && ((FADE = 1), ouvrirVoile(R));
+      return;
+    }
     FADE = 1;
-    f.innerHTML = `<div class="rcFoB"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="rcFoS" d="M2 31q30-3 58 0t58 0"/><g class="rcFoBa"><path d="M30 25h40l-6 7H37z"/><path d="M50 25V8M50 9l13 13H50" class="rcFoV"/></g></svg><b>${esc(L0.nom)}</b></div>`;
-    f.classList.add("on", "rcCh");
-    document.body.classList.add("rcCharge");
+    f.classList.contains("on") || voile(f, L0);
     const moi = R;
     R.attente.then((ok) => {
       if (R !== moi || !vivant()) return;
@@ -152478,16 +152533,7 @@ const RC_NIVEAUX = [];
         er && ((er.hidden = !1), (er.textContent = "Ton appareil n’arrive pas à afficher le lac en 3D."));
         return;
       }
-      // une image dessinée derrière le voile avant de l'ouvrir
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          if (R !== moi || !vivant()) return;
-          f.classList.remove("on");
-          setTimeout(() => f.classList.remove("rcCh"), 650);
-          document.body.classList.remove("rcCharge");
-          FADE = 0;
-        }),
-      );
+      ouvrirVoile(moi);
     });
   }
 
@@ -152515,17 +152561,39 @@ const RC_NIVEAUX = [];
       CV = CVP;
       R = RP;
     } else {
+      // 1re ouverture (ou contexte perdu) : créer la scène compile le programme du lac, ce qui peut prendre
+      // quelques secondes sur téléphone. L'écran du jeu s'affiche d'abord, avec le voile de chargement qui ne
+      // paraît que si la création dure plus de 0,5 s ; la création attend que cet écran soit dessiné.
       RP = CVP = null;
-      CV = $id("rcCv");
+      const f = $id("rcFondu"),
+        jeton = (OUV = {}),
+        cv = $id("rcCv");
+      f && voile(f, RC_LIEUX[0]);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (OUV !== jeton || cur !== ID || !cv || !cv.isConnected) return;
+          creerScene(cv, f) && suiteOuvrir();
+        }),
+      );
+      return;
+    }
+    suiteOuvrir();
+  }
+  let OUV = null;
+  function creerScene(cv, f) {
+    {
+      CV = cv;
       try {
         R = RCRendu.creer(CV, { attendre: 1 });
       } catch (e) {
         R = { ok: !1, erreur: String(e) };
       }
       if (!R.ok) {
+        f && f.classList.remove("on", "rcCh");
+        document.body.classList.remove("rcCharge");
         const er = $id("rcErr");
         er && ((er.hidden = !1), (er.textContent = "Ton appareil n’arrive pas à afficher le lac en 3D."));
-        return;
+        return !1;
       }
       const moi = R;
       CV.addEventListener("webglcontextlost", (e) => {
@@ -152536,6 +152604,9 @@ const RC_NIVEAUX = [];
       RP = R;
       CVP = CV;
     }
+    return !0;
+  }
+  function suiteOuvrir() {
     chargement();
     const rg = sauve.get("reglages"),
       mo = MOMENTS[rg.moment] ? rg.moment : "auto";
@@ -157924,6 +157995,13 @@ body.calm .rcCnB {
 /* première ouverture : voile de chargement sous la barre du haut (Accueil reste accessible) */
 .rcFondu.rcCh {
   z-index: 4;
+}
+/* il ne paraît que si l'attente dépasse 0,5 s (en sortant : transition normale, sans délai) */
+.rcFondu.rcCh.on {
+  transition: opacity 0.35s ease 0.5s;
+}
+.rcFondu.rcCh.on .rcFoBa {
+  animation-delay: 0.5s;
 }
 body.rcCharge .rcModes {
   pointer-events: none;

@@ -1,3 +1,4 @@
+var sCa = null; // carte de l’histoire gardée entre deux ouvertures (dayScreen, sSky)
 function dayScreen() {
   ((cur = null), (origin = "day"), nv("daily"), (mt = "m"), (sBusy = !1), clearTimeout(sMT));
   const e = styRead(),
@@ -9,13 +10,25 @@ function dayScreen() {
   try {
     skyChap();
   } catch (e) {}
-  app.innerHTML = `<div class="stg" id="stg" data-ph="day"${t ? ' data-x="1"' : ""}><div class="smv" id="smv">${t ? xMapSVG(e, "d") : sMapSVG(e, "d")}${t ? xMapSVG(e, "n") : sMapSVG(e, "n")}<div class="sgy" id="guy"><svg viewBox="-100 -68 130 100" aria-hidden="true">${t ? GUYSVG : GUYAQ}</svg></div></div></div>${t ? xHud(e) : sHud(e)}${aquaRemind()}${xmasOn() && sxOk(e) ? `<button class="xmfl xmmd${t ? " on" : ""}" data-a="xmTog"><span aria-hidden="true">🎄</span>${t ? "Mode normal" : "Mode Noël"}</button>` : ""}<div class="xmfw">${advOn() ? advBtn() : ""}</div><p class="m shm" id="m" role="status" aria-live="polite"></p>${t ? xBar(e) : sBar(e)}`;
+  // Carte gardée entre deux ouvertures (v1721) : les deux cartes (jour, nuit) font ~8 600 éléments SVG, longues à
+  // construire et à mettre en page sur téléphone. Si leur code n'a pas changé, on reprend les mêmes nœuds. La carte
+  // qui ne se voit pas à cette heure (nuit en plein jour, jour en pleine nuit) n'est remplie qu'au besoin (sSky).
+  const md = t ? xMapSVG(e, "d") : sMapSVG(e, "d"),
+    mn = t ? xMapSVG(e, "n") : sMapSVG(e, "n"),
+    sk = aqSky(),
+    re = sCa && sCa.d === md && sCa.n === mn && sCa.el ? sCa.el : null,
+    coq = (v) => v.slice(0, v.indexOf(">")) + ' data-lz="1"></svg>';
+  app.innerHTML = `${re ? '<div id="stg"></div>' : `<div class="stg" id="stg" data-ph="${sk.ph}" style="--sun:${sk.s.toFixed(3)}"${t ? ' data-x="1"' : ""}><div class="smv" id="smv">${"night" === sk.ph ? coq(md) : md}${"day" === sk.ph ? coq(mn) : mn}<div class="sgy" id="guy"><svg viewBox="-100 -68 130 100" aria-hidden="true">${t ? GUYSVG : GUYAQ}</svg></div></div></div>`}${t ? xHud(e) : sHud(e)}${aquaRemind()}${xmasOn() && sxOk(e) ? `<button class="xmfl xmmd${t ? " on" : ""}" data-a="xmTog"><span aria-hidden="true">🎄</span>${t ? "Mode normal" : "Mode Noël"}</button>` : ""}<div class="xmfw">${advOn() ? advBtn() : ""}</div><p class="m shm" id="m" role="status" aria-live="polite"></p>${t ? xBar(e) : sBar(e)}`;
+  re ? $("#stg").replaceWith(re) : (sCa = { d: md, n: mn, el: $("#stg") });
+  sCa.lz = { smap: md, smapn: mn };
   const a = $("#stg"),
     s = SGY.NXY[t ? e.xp || 0 : e.p];
   if (
-    (["touchmove", "wheel", "gesturestart"].forEach((e) =>
-      a.addEventListener(e, (e) => e.preventDefault(), { passive: !1 }),
-    ),
+    (a.__pd ||
+      ((a.__pd = 1),
+      ["touchmove", "wheel", "gesturestart"].forEach((e) =>
+        a.addEventListener(e, (e) => e.preventDefault(), { passive: !1 }),
+      )),
     sSky(),
     sHudPos(),
     sPlace(s[0], s[1]),

@@ -1476,17 +1476,39 @@ const RC_NIVEAUX = [];
     CVP = null;
   // première ouverture : voile (barque) tant que le programme du lac se compile, sans figer la page ;
   // la barre du haut reste au-dessus du voile (on peut quitter)
+  // voile de chargement (barque) ; avec .rcCh, il ne paraît que si l'attente dépasse 0,5 s (transition retardée)
+  function voile(f, L0) {
+    f.innerHTML = `<div class="rcFoB"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="rcFoS" d="M2 31q30-3 58 0t58 0"/><g class="rcFoBa"><path d="M30 25h40l-6 7H37z"/><path d="M50 25V8M50 9l13 13H50" class="rcFoV"/></g></svg><b>${esc(L0.nom)}</b></div>`;
+    f.classList.add("on", "rcCh");
+    document.body.classList.add("rcCharge");
+  }
+  // une image dessinée derrière le voile avant de l'ouvrir
+  function ouvrirVoile(moi) {
+    const f = $id("rcFondu");
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (R !== moi || !vivant() || !f) return;
+        f.classList.remove("on");
+        setTimeout(() => f.classList.remove("rcCh"), 650);
+        document.body.classList.remove("rcCharge");
+        FADE = 0;
+      }),
+    );
+  }
   function chargement() {
     const f = $id("rcFondu"),
       L0 = RC_LIEUX[0];
     const lier = () => {
       if (R.pret || !R.attente) R.lieu(L0, 0, null);
     };
-    if (R.pret !== !1 || !R.attente || !f) return lier();
+    if (R.pret !== !1 || !R.attente || !f) {
+      lier();
+      // voile posé pendant la création (1re ouverture) : à ouvrir maintenant
+      f && f.classList.contains("rcCh") && ((FADE = 1), ouvrirVoile(R));
+      return;
+    }
     FADE = 1;
-    f.innerHTML = `<div class="rcFoB"><svg viewBox="0 0 120 40" aria-hidden="true"><path class="rcFoS" d="M2 31q30-3 58 0t58 0"/><g class="rcFoBa"><path d="M30 25h40l-6 7H37z"/><path d="M50 25V8M50 9l13 13H50" class="rcFoV"/></g></svg><b>${esc(L0.nom)}</b></div>`;
-    f.classList.add("on", "rcCh");
-    document.body.classList.add("rcCharge");
+    f.classList.contains("on") || voile(f, L0);
     const moi = R;
     R.attente.then((ok) => {
       if (R !== moi || !vivant()) return;
@@ -1498,16 +1520,7 @@ const RC_NIVEAUX = [];
         er && ((er.hidden = !1), (er.textContent = "Ton appareil n’arrive pas à afficher le lac en 3D."));
         return;
       }
-      // une image dessinée derrière le voile avant de l'ouvrir
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          if (R !== moi || !vivant()) return;
-          f.classList.remove("on");
-          setTimeout(() => f.classList.remove("rcCh"), 650);
-          document.body.classList.remove("rcCharge");
-          FADE = 0;
-        }),
-      );
+      ouvrirVoile(moi);
     });
   }
 
@@ -1535,17 +1548,39 @@ const RC_NIVEAUX = [];
       CV = CVP;
       R = RP;
     } else {
+      // 1re ouverture (ou contexte perdu) : créer la scène compile le programme du lac, ce qui peut prendre
+      // quelques secondes sur téléphone. L'écran du jeu s'affiche d'abord, avec le voile de chargement qui ne
+      // paraît que si la création dure plus de 0,5 s ; la création attend que cet écran soit dessiné.
       RP = CVP = null;
-      CV = $id("rcCv");
+      const f = $id("rcFondu"),
+        jeton = (OUV = {}),
+        cv = $id("rcCv");
+      f && voile(f, RC_LIEUX[0]);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (OUV !== jeton || cur !== ID || !cv || !cv.isConnected) return;
+          creerScene(cv, f) && suiteOuvrir();
+        }),
+      );
+      return;
+    }
+    suiteOuvrir();
+  }
+  let OUV = null;
+  function creerScene(cv, f) {
+    {
+      CV = cv;
       try {
         R = RCRendu.creer(CV, { attendre: 1 });
       } catch (e) {
         R = { ok: !1, erreur: String(e) };
       }
       if (!R.ok) {
+        f && f.classList.remove("on", "rcCh");
+        document.body.classList.remove("rcCharge");
         const er = $id("rcErr");
         er && ((er.hidden = !1), (er.textContent = "Ton appareil n’arrive pas à afficher le lac en 3D."));
-        return;
+        return !1;
       }
       const moi = R;
       CV.addEventListener("webglcontextlost", (e) => {
@@ -1556,6 +1591,9 @@ const RC_NIVEAUX = [];
       RP = R;
       CVP = CV;
     }
+    return !0;
+  }
+  function suiteOuvrir() {
     chargement();
     const rg = sauve.get("reglages"),
       mo = MOMENTS[rg.moment] ? rg.moment : "auto";
