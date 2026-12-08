@@ -2,6 +2,10 @@
 .tank.g3 {
   background: #0d3552;
 }
+/* en attendant la 3D (fondu de .aq3b) : l'eau du thème plutôt qu'un bleu sombre */
+.aqfs:not(.gdn) .tank.g3 {
+  background: linear-gradient(180deg, var(--w1, #2a7fae), var(--w2, #0d3552));
+}
 .tank > .aq3 {
   position: absolute;
   inset: 0;

@@ -194,28 +194,37 @@
       )}</g></svg>`,
   };
 
-  /* vignettes des aquariums (fond des cartes et puces du tri) : une feuille de style, une seule fois */
-  let VG = 0;
-  const vignettes = () => {
-    if (VG || !window.AQMES) return;
-    VG = 1;
-    const css = TH.map(([m]) => {
-      try {
-        const v = AQMES.vignette(m),
-          c = document.createElement("canvas");
-        c.width = 220;
-        c.height = Math.round((220 * v.height) / v.width);
-        c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-        const u = c.toDataURL("image/jpeg", 0.72);
-        return `.bq .m-${m}{--vg:url(${u})}`;
-      } catch (x) {
-        return "";
-      }
-    }).join("");
-    const s = document.createElement("style");
-    s.id = "bqvg";
-    s.textContent = css;
-    document.head.appendChild(s);
+  /* vignettes des aquariums (fond des cartes et puces du tri) : une règle de style par aquarium, une seule fois.
+     Coûteuses (décor peint recomposé) : faites au calme après l'ouverture de l'aquarium, une à la fois,
+     ou toutes d'un coup quand la boutique ou l'inventaire s'ouvre (tout = 1) */
+  let VG = 0, VGo = 0;
+  const une = () => {
+    const m = TH[VG++][0];
+    try {
+      const v = AQMES.vignette(m),
+        c = document.createElement("canvas");
+      c.width = 220;
+      c.height = Math.round((220 * v.height) / v.width);
+      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+      let s = $("#bqvg");
+      s || ((s = document.createElement("style")), (s.id = "bqvg"), document.head.appendChild(s));
+      s.textContent += `.bq .m-${m}{--vg:url(${c.toDataURL("image/jpeg", 0.72)})}`;
+    } catch (x) {}
+  };
+  const vignettes = (tout) => {
+    if (VG >= TH.length || !window.AQMES) return;
+    if (tout) {
+      while (VG < TH.length) une();
+      return;
+    }
+    if (VGo) return;
+    VGo = 1;
+    const calme = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 200));
+    const pas = () => {
+      if (VG < TH.length) une();
+      VG < TH.length ? calme(pas) : (VGo = 0);
+    };
+    setTimeout(() => calme(pas), 2500);
   };
 
   /* ---------- état de la boutique ---------- */
@@ -311,7 +320,7 @@
   function rendre() {
     const sh = $("#aqsh");
     if (!sh) return;
-    vignettes();
+    vignettes(sh.classList.contains("open"));
     const e = aqRead(),
       tab = S.tab;
     sh.classList.add("bq2");
@@ -474,6 +483,7 @@
   window.BQI = IV;
   const BT = { here: "Ranger", stored: "Mettre ici", away: "Déplacer ici" };
   function rendreInv() {
+    vignettes(1);
     const e = aqRead(),
       nm = aqNames(e),
       tous = { fish: [], deco: [], pco: [] };
@@ -628,6 +638,7 @@
     aqOpenSh = function (k) {
       const sh = $("#aqsh");
       sh && !sh.classList.contains("open") && SHOP.includes(k) && ((S.frais = 1), (S.f = { fish: "t", deco: "t", pco: "t", spe: "t" }));
+      SHOP.includes(k) && !jardin() && vignettes(1);
       return _o.apply(this, arguments);
     };
   }

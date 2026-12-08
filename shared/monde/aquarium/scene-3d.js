@@ -1501,7 +1501,7 @@ const AQ3 = (() => {
   }
 
   /* ---------- branchement sur #tank (survit aux rafraîchissements de l'aquarium) ---------- */
-  function attach(t) {
+  function attach(t, on) {
     tank = t;
     t.classList.add("g3");
     t.prepend(tint);
@@ -1521,20 +1521,30 @@ const AQ3 = (() => {
     jour = -1;
     lumiere();
     dirtyB = 1;
-    requestAnimationFrame(() => t.classList.add("g3on"));
+    /* bassin redessiné (aquaRefresh) alors que la 3D était déjà là : pas de nouveau fondu */
+    on ? t.classList.add("g3on") : requestAnimationFrame(() => t.classList.add("g3on"));
   }
-  function start() {
+  function start(on) {
     const t = document.getElementById("tank");
     if (!t || !A.ok) return;
-    t !== tank && attach(t);
+    t !== tank && attach(t, on);
     raf || (last = 0, (raf = requestAnimationFrame(loop)));
   }
-  A.ouvrir = () => {
-    if (A.ko) return;
-    charger()
-      .then(() => (A.ok || init()) && start())
-      .catch(() => {});
+  /* 3D impossible : l'ancien bassin 2D reprend sa place (le #tank avait reçu g3 dès l'ouverture) */
+  const rate = () => {
+    const t = document.getElementById("tank");
+    t && t !== tank && t.classList.remove("g3");
   };
+  A.ouvrir = () => {
+    if (A.ko) return rate();
+    charger()
+      .then(() => ((A.ok || init()) ? start() : rate()))
+      .catch(rate);
+  };
+  /* Three.js chargé en avance, au calme, quelques secondes après le démarrage : l'aquarium s'ouvre plus vite */
+  addEventListener("load", () =>
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => window.THREE || A.ko || charger().catch(() => {})), 4000),
+  );
 
   /* ---------- toucher : réaction, appel en glissant le doigt ---------- */
   const rc = { r: null, n: null };
@@ -1787,7 +1797,7 @@ const AQ3 = (() => {
       }
       bG.attributes.position.needsUpdate = !0;
     }
-    if (anim ? fr % 2 === 0 : dirtyB) RB.render(SB, C), (dirtyB = 0);
+    if (dirtyB || (anim && fr % 2 === 0)) RB.render(SB, C), (dirtyB = 0);
     /* devant : seulement s'il y a quelque chose à montrer */
     if (sale) return void (frontOn && (RF.clear(), (frontOn = 0)));
     crs.forEach((f) => {
@@ -1847,21 +1857,32 @@ const AQ3 = (() => {
       };
     }
     const th = tankHTML;
+    let ouvre = 0;
     tankHTML = function () {
       let h = th.apply(this, arguments);
+      /* à l'ouverture, le bassin naît en mode 3D (g3) : ni l'ancien fond 2D ni les poissons 2D ne s'affichent
+         le temps que la scène se prépare ; on voit l'eau du thème, puis la 3D en fondu */
+      if (ouvre && !A.ko) h = h.replace('class="tank', 'class="tank g3');
       for (const id in A.especes) h = h.replace(new RegExp('<div class="fx ([^"]*)" data-id="' + id + '"'), '<div class="fx x3 $1" data-id="' + id + '"');
       return h;
     };
     const as = aquaScreen;
     aquaScreen = function () {
-      const r = as.apply(this, arguments);
+      ouvre = 1;
+      let r;
+      try {
+        r = as.apply(this, arguments);
+      } finally {
+        ouvre = 0;
+      }
       A.ouvrir();
       return r;
     };
     const ar = aquaRefresh;
     aquaRefresh = function () {
+      const on = !!(tank && tank.classList.contains("g3on"));
       const r = ar.apply(this, arguments);
-      A.ok && start();
+      A.ok && start(on);
       return r;
     };
     const fx = aqFx;

@@ -99819,7 +99819,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1716 · gs968${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1717 · gs969${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99828,7 +99828,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1716 · gs968 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1717 · gs969 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -188098,6 +188098,10 @@ body.calm .tank[data-w="spatial"] .sand::after { animation: none; opacity: 0.7; 
 .tank.g3 {
   background: #0d3552;
 }
+/* en attendant la 3D (fondu de .aq3b) : l'eau du thème plutôt qu'un bleu sombre */
+.aqfs:not(.gdn) .tank.g3 {
+  background: linear-gradient(180deg, var(--w1, #2a7fae), var(--w2, #0d3552));
+}
 .tank > .aq3 {
   position: absolute;
   inset: 0;
@@ -191008,7 +191012,7 @@ const AQ3 = (() => {
   }
 
   /* ---------- branchement sur #tank (survit aux rafraîchissements de l'aquarium) ---------- */
-  function attach(t) {
+  function attach(t, on) {
     tank = t;
     t.classList.add("g3");
     t.prepend(tint);
@@ -191028,20 +191032,30 @@ const AQ3 = (() => {
     jour = -1;
     lumiere();
     dirtyB = 1;
-    requestAnimationFrame(() => t.classList.add("g3on"));
+    /* bassin redessiné (aquaRefresh) alors que la 3D était déjà là : pas de nouveau fondu */
+    on ? t.classList.add("g3on") : requestAnimationFrame(() => t.classList.add("g3on"));
   }
-  function start() {
+  function start(on) {
     const t = document.getElementById("tank");
     if (!t || !A.ok) return;
-    t !== tank && attach(t);
+    t !== tank && attach(t, on);
     raf || (last = 0, (raf = requestAnimationFrame(loop)));
   }
-  A.ouvrir = () => {
-    if (A.ko) return;
-    charger()
-      .then(() => (A.ok || init()) && start())
-      .catch(() => {});
+  /* 3D impossible : l'ancien bassin 2D reprend sa place (le #tank avait reçu g3 dès l'ouverture) */
+  const rate = () => {
+    const t = document.getElementById("tank");
+    t && t !== tank && t.classList.remove("g3");
   };
+  A.ouvrir = () => {
+    if (A.ko) return rate();
+    charger()
+      .then(() => ((A.ok || init()) ? start() : rate()))
+      .catch(rate);
+  };
+  /* Three.js chargé en avance, au calme, quelques secondes après le démarrage : l'aquarium s'ouvre plus vite */
+  addEventListener("load", () =>
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => window.THREE || A.ko || charger().catch(() => {})), 4000),
+  );
 
   /* ---------- toucher : réaction, appel en glissant le doigt ---------- */
   const rc = { r: null, n: null };
@@ -191294,7 +191308,7 @@ const AQ3 = (() => {
       }
       bG.attributes.position.needsUpdate = !0;
     }
-    if (anim ? fr % 2 === 0 : dirtyB) RB.render(SB, C), (dirtyB = 0);
+    if (dirtyB || (anim && fr % 2 === 0)) RB.render(SB, C), (dirtyB = 0);
     /* devant : seulement s'il y a quelque chose à montrer */
     if (sale) return void (frontOn && (RF.clear(), (frontOn = 0)));
     crs.forEach((f) => {
@@ -191354,21 +191368,32 @@ const AQ3 = (() => {
       };
     }
     const th = tankHTML;
+    let ouvre = 0;
     tankHTML = function () {
       let h = th.apply(this, arguments);
+      /* à l'ouverture, le bassin naît en mode 3D (g3) : ni l'ancien fond 2D ni les poissons 2D ne s'affichent
+         le temps que la scène se prépare ; on voit l'eau du thème, puis la 3D en fondu */
+      if (ouvre && !A.ko) h = h.replace('class="tank', 'class="tank g3');
       for (const id in A.especes) h = h.replace(new RegExp('<div class="fx ([^"]*)" data-id="' + id + '"'), '<div class="fx x3 $1" data-id="' + id + '"');
       return h;
     };
     const as = aquaScreen;
     aquaScreen = function () {
-      const r = as.apply(this, arguments);
+      ouvre = 1;
+      let r;
+      try {
+        r = as.apply(this, arguments);
+      } finally {
+        ouvre = 0;
+      }
       A.ouvrir();
       return r;
     };
     const ar = aquaRefresh;
     aquaRefresh = function () {
+      const on = !!(tank && tank.classList.contains("g3on"));
       const r = ar.apply(this, arguments);
-      A.ok && start();
+      A.ok && start(on);
       return r;
     };
     const fx = aqFx;
@@ -212884,28 +212909,37 @@ body.calm .bqtb button.on i {
       )}</g></svg>`,
   };
 
-  /* vignettes des aquariums (fond des cartes et puces du tri) : une feuille de style, une seule fois */
-  let VG = 0;
-  const vignettes = () => {
-    if (VG || !window.AQMES) return;
-    VG = 1;
-    const css = TH.map(([m]) => {
-      try {
-        const v = AQMES.vignette(m),
-          c = document.createElement("canvas");
-        c.width = 220;
-        c.height = Math.round((220 * v.height) / v.width);
-        c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-        const u = c.toDataURL("image/jpeg", 0.72);
-        return `.bq .m-${m}{--vg:url(${u})}`;
-      } catch (x) {
-        return "";
-      }
-    }).join("");
-    const s = document.createElement("style");
-    s.id = "bqvg";
-    s.textContent = css;
-    document.head.appendChild(s);
+  /* vignettes des aquariums (fond des cartes et puces du tri) : une règle de style par aquarium, une seule fois.
+     Coûteuses (décor peint recomposé) : faites au calme après l'ouverture de l'aquarium, une à la fois,
+     ou toutes d'un coup quand la boutique ou l'inventaire s'ouvre (tout = 1) */
+  let VG = 0, VGo = 0;
+  const une = () => {
+    const m = TH[VG++][0];
+    try {
+      const v = AQMES.vignette(m),
+        c = document.createElement("canvas");
+      c.width = 220;
+      c.height = Math.round((220 * v.height) / v.width);
+      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+      let s = $("#bqvg");
+      s || ((s = document.createElement("style")), (s.id = "bqvg"), document.head.appendChild(s));
+      s.textContent += `.bq .m-${m}{--vg:url(${c.toDataURL("image/jpeg", 0.72)})}`;
+    } catch (x) {}
+  };
+  const vignettes = (tout) => {
+    if (VG >= TH.length || !window.AQMES) return;
+    if (tout) {
+      while (VG < TH.length) une();
+      return;
+    }
+    if (VGo) return;
+    VGo = 1;
+    const calme = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 200));
+    const pas = () => {
+      if (VG < TH.length) une();
+      VG < TH.length ? calme(pas) : (VGo = 0);
+    };
+    setTimeout(() => calme(pas), 2500);
   };
 
   /* ---------- état de la boutique ---------- */
@@ -213001,7 +213035,7 @@ body.calm .bqtb button.on i {
   function rendre() {
     const sh = $("#aqsh");
     if (!sh) return;
-    vignettes();
+    vignettes(sh.classList.contains("open"));
     const e = aqRead(),
       tab = S.tab;
     sh.classList.add("bq2");
@@ -213164,6 +213198,7 @@ body.calm .bqtb button.on i {
   window.BQI = IV;
   const BT = { here: "Ranger", stored: "Mettre ici", away: "Déplacer ici" };
   function rendreInv() {
+    vignettes(1);
     const e = aqRead(),
       nm = aqNames(e),
       tous = { fish: [], deco: [], pco: [] };
@@ -213318,6 +213353,7 @@ body.calm .bqtb button.on i {
     aqOpenSh = function (k) {
       const sh = $("#aqsh");
       sh && !sh.classList.contains("open") && SHOP.includes(k) && ((S.frais = 1), (S.f = { fish: "t", deco: "t", pco: "t", spe: "t" }));
+      SHOP.includes(k) && !jardin() && vignettes(1);
       return _o.apply(this, arguments);
     };
   }
