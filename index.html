@@ -99841,7 +99841,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1726 · gs978${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1727 · gs979${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99850,7 +99850,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1726 · gs978 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1727 · gs979 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -217191,9 +217191,10 @@ body:has(#soc .pf2) #app {
   });
 })();
 </script><style id="nbarc">/* Barre de navigation du téléphone (v1712) : seul le fond de la page passe dessous, tout le reste s'arrête 1 px au-dessus.
-   --nb = hauteur de la barre (env() de la WebView, ou variable posée par Capacitor), --nb1 = --nb + 1 px (0 sans barre). */
+   --nb = hauteur de la barre (env() de la WebView, ou variable posée par Capacitor), --nb1 = --nb + 1 px (0 sans barre).
+   --nbk = 0 quand la page s'arrête au-dessus de la barre (barres du téléphone opaques) : sinon la place serait comptée 2 fois (v1727). */
 :root {
-  --nb: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --nb: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) * var(--nbk, 1));
   --nb1: calc(var(--nb) + min(1px, var(--nb) * 1000));
   padding-bottom: 0;
 }
@@ -217222,6 +217223,20 @@ body {
 //  - s'il est dans un écran plein (fixed/absolute qui touche le bas) : cet écran reçoit un padding-bottom en plus.
 // Les éléments qui débordent volontairement sous l'écran (tiroirs, cartes qui dépassent) ne sont pas touchés.
 (() => {
+  // v1727 : sur Android, si la page ne descend pas jusqu'en bas de l'écran (WebView arrêtée au-dessus de la barre du
+  // téléphone), l'encart signalé par env()/Capacitor est déjà hors de la page : --nbk = 0 pour ne pas le compter 2 fois.
+  const brut = document.createElement("div");
+  brut.style.cssText =
+    "position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))";
+  const dessous = () => {
+    if (!/Android/i.test(navigator.userAgent)) return;
+    if (!brut.isConnected) document.body.appendChild(brut);
+    const b = brut.getBoundingClientRect().height,
+      hors = b > 0 && screen.height - innerHeight >= b - 2;
+    const v = hors ? "0" : "";
+    if (document.documentElement.style.getPropertyValue("--nbk") !== v)
+      v ? document.documentElement.style.setProperty("--nbk", v) : document.documentElement.style.removeProperty("--nbk");
+  };
   const SEL = 'button,[data-a],input,select,textarea,a[href],[role="button"],.chip';
   const sonde = document.createElement("div");
   sonde.style.cssText = "position:fixed;left:0;top:0;width:0;height:var(--nb1);visibility:hidden;pointer-events:none";
@@ -217259,6 +217274,7 @@ body {
   };
   let ecrit = 0;
   const scan = () => {
+    dessous();
     const n = nb();
     ecrit = 1;
     try {

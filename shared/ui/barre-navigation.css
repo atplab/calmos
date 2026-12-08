@@ -1,7 +1,8 @@
 /* Barre de navigation du téléphone (v1712) : seul le fond de la page passe dessous, tout le reste s'arrête 1 px au-dessus.
-   --nb = hauteur de la barre (env() de la WebView, ou variable posée par Capacitor), --nb1 = --nb + 1 px (0 sans barre). */
+   --nb = hauteur de la barre (env() de la WebView, ou variable posée par Capacitor), --nb1 = --nb + 1 px (0 sans barre).
+   --nbk = 0 quand la page s'arrête au-dessus de la barre (barres du téléphone opaques) : sinon la place serait comptée 2 fois (v1727). */
 :root {
-  --nb: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --nb: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) * var(--nbk, 1));
   --nb1: calc(var(--nb) + min(1px, var(--nb) * 1000));
   padding-bottom: 0;
 }
