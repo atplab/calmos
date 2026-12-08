@@ -1,0 +1,26 @@
+/* Barre de navigation du téléphone (v1712) : seul le fond de la page passe dessous, tout le reste s'arrête 1 px au-dessus.
+   --nb = hauteur de la barre (env() de la WebView, ou variable posée par Capacitor), --nb1 = --nb + 1 px (0 sans barre). */
+:root {
+  --nb: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --nb1: calc(var(--nb) + min(1px, var(--nb) * 1000));
+  padding-bottom: 0;
+}
+/* le fond du body descend jusqu'en bas de l'écran ; c'est son contenu qui garde la place de la barre */
+body {
+  min-height: calc(100vh - env(safe-area-inset-top, 0px));
+  padding-bottom: var(--nb1);
+}
+/* Canal : barre de boutons du lobby */
+.cnlLf {
+  padding-bottom: calc(12px + var(--nb1));
+}
+/* Boule de neige : la scène s'arrête au-dessus de la barre ; la bande du bas = la neige du sol + un reflet léger de la scène */
+.nbg,
+.nbl {
+  background: linear-gradient(0deg, #cfd9f0 var(--nb1), #22235a var(--nb1));
+}
+.nbg canvas,
+.nbl canvas {
+  height: calc(100% - var(--nb1));
+  -webkit-box-reflect: below 0 linear-gradient(rgba(0, 0, 0, 0.4), transparent 65%);
+}
