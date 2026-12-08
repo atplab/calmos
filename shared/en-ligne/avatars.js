@@ -42,6 +42,7 @@ const socSelf = (e) =>
     g: Object.assign(socProg(), { t: Date.now() }),
     w: socWord(),
     q: socAq(),
+    qs: socAqs(),
   });
 function socAvEd(e) {
   const t = e.av && e.av.k ? e.av : null;

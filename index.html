@@ -56702,6 +56702,7 @@ const socSelf = (e) =>
     g: Object.assign(socProg(), { t: Date.now() }),
     w: socWord(),
     q: socAq(),
+    qs: socAqs(),
   });
 function socAvEd(e) {
   const t = e.av && e.av.k ? e.av : null;
@@ -99818,7 +99819,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1708 · gs960${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1709 · gs961${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99827,7 +99828,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1708 · gs960 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1709 · gs961 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -106384,9 +106385,14 @@ function socMerge(e, t) {
         const t = (e) => Math.max(0, Math.floor(+e) || 0);
         a.g = {
           p: Math.min(SMX, t(e.g.p)),
-          n: Math.min(999, t(e.g.n)),
+          n: Math.min(99999, t(e.g.n)),
           f: Math.min(99, t(e.g.f)),
           t: +e.g.t || 0,
+          x: Math.min(999, t(e.g.x)),
+          j: (Array.isArray(e.g.j) ? e.g.j : [])
+            .filter((e) => Array.isArray(e) && "string" == typeof e[0] && /^[a-z0-9]{1,16}$/.test(e[0]) && +e[1] > 0)
+            .slice(0, 10)
+            .map((e) => [e[0], Math.min(99999, t(e[1])), Math.min(99999, t(e[2]))]),
         };
       }
       if (e.q && "object" == typeof e.q && WATER.some((t) => t.id === e.q.w)) {
@@ -106405,6 +106411,20 @@ function socMerge(e, t) {
           }),
           (a.q = { f: t, d: s, p: n, w: e.q.w }));
       }
+      /* profil (déc. 2026) : aquariums ouverts (qs) et fond du profil choisi (pf) */
+      Array.isArray(e.qs) &&
+        (a.qs = e.qs
+          .filter((e) => e && "object" == typeof e && /^(a|b|c|d|e|f|po)$/.test(e.v))
+          .slice(0, 7)
+          .map((e) => ({
+            v: e.v,
+            n: Math.max(0, Math.min(999, Math.floor(+e.n) || 0)),
+            f: (Array.isArray(e.f) ? e.f : []).filter((e) => "string" == typeof e && FISH.some((t) => t.id === e)).slice(0, 6),
+          })));
+      e.pf &&
+        "object" == typeof e.pf &&
+        (+e.pf.t || 0) >= ((a.pf && a.pf.t) || 0) &&
+        (a.pf = { v: /^(a|b|c|d|e|f|po)$/.test(e.pf.v) ? e.pf.v : "", t: +e.pf.t || 0 });
       if (e.w && "object" == typeof e.w && /^\d{4}-\d{2}-\d{2}$/.test(e.w.d) && (!a.w || e.w.d >= a.w.d)) {
         const t = (Array.isArray(e.w.p) ? e.w.p : []).filter((e) => /^[012]{5}$/.test(e)).slice(0, 6);
         a.w = { d: e.w.d, r: 1 === e.w.r || 2 === e.w.r ? e.w.r : 0, n: t.length, p: t };
@@ -106520,7 +106540,9 @@ const socKey = (e) =>
     e.code,
     e.name,
     e.nt,
-    e.g && [e.g.p, e.g.n, e.g.f],
+    e.g && [e.g.p, e.g.n, e.g.f, e.g.x, JSON.stringify(e.g.j || [])],
+    e.qs ? JSON.stringify(e.qs) : 0,
+    e.pf ? [e.pf.v, e.pf.t] : 0,
     e.w,
     e.q,
     e.av,
@@ -106541,7 +106563,7 @@ function socMine() {
   if (!SO.got || "na" === SO.st) return;
   const e = socMerge(SO.R, st.get("soc:me", null));
   if (SO.got) {
-    ((e.g = Object.assign(socProg(), { t: Date.now() })), (e.w = socWord()), (e.q = socAq()));
+    ((e.g = Object.assign(socProg(), { t: Date.now() })), (e.w = socWord()), (e.q = socAq()), (e.qs = socAqs()));
     {
       const t = favs().slice(0, 12);
       (e.fv && JSON.stringify(e.fv.l) === JSON.stringify(t)) || (e.fv = { l: t, t: Date.now() });
@@ -106727,6 +106749,8 @@ async function socPush() {
         g: Object.assign(socProg(), { t: Date.now() }),
         w: socWord(),
         q: socAq(),
+        qs: socAqs(),
+        pf: e.pf || { v: "", t: 0 },
         at: Date.now(),
       },
         K = JSON.stringify(Object.assign({}, D, { g: Object.assign({}, D.g, { t: 0 }), at: 0 }));
@@ -106744,20 +106768,38 @@ async function socPush() {
     ((SO.busy = !1), SO.again && ((SO.again = !1), socPush()), socRefresh());
   }
 }
+/* progression publiée : n = niveaux terminés de tous les jeux, j = 10 jeux les plus avancés [id, faits, total],
+   x = niveau de l'aquarium (profil-donnees.js : pjJeux) */
 const socProg = () => {
-  let e = 0;
+  let e = 0,
+    j = [];
   try {
-    readState().lv.forEach((t) =>
-      t.forEach((t) => {
-        t && e++;
-      }),
-    );
+    if ("function" == typeof pjJeux) {
+      const l = pjJeux();
+      (l.forEach((t) => (e += t[1])), (j = l.slice(0, 10)));
+    } else
+      readState().lv.forEach((t) =>
+        t.forEach((t) => {
+          t && e++;
+        }),
+      );
   } catch (e) {}
   let t = 0;
   try {
     t = Object.keys(aqRead().f || {}).length;
   } catch (e) {}
-  return { p: styRead().p, n: e, f: t };
+  let x = 0;
+  try {
+    x = (window.AQXP && AQXP.niveau().L) || 0;
+  } catch (e) {}
+  return { p: styRead().p, n: e, f: t, j: j, x: x };
+};
+const socAqs = () => {
+  try {
+    return "function" == typeof pjAqs ? pjAqs() : [];
+  } catch (e) {
+    return [];
+  }
 };
 const socAq = () => {
   const e = aqRead(),
@@ -106908,7 +106950,7 @@ function socBody() {
         ? `<section class="glass play soc-i"><div class="sy-h" style="margin-top:0">Mon code ami</div><div class="sadd"><div class="code" id="soc-code" aria-label="Mon code ami">${socFmt(e.code)}</div><button class="btn alt" data-a="socCp" id="soc-cp">Copier</button></div><div class="sy-h">Mon pseudo</div><div class="sadd"><input class="ci nm" id="soc-nm" type="text" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Mon pseudo" value="${esc(null === SO.nm ? e.name : SO.nm)}"><button class="btn alt" data-a="socNm"${SO.can ? "" : " disabled"}>Enregistrer</button></div><p class="note" style="margin:10px 0 0">Ton pseudo et ton code sont visibles par les personnes qui ont accès à cette page.</p></section>`
         : `<section class="glass play soc-i"><div class="sy-h" style="margin-top:0">① Choisis ton pseudo</div><div class="sadd"><input class="ci nm" id="soc-nm" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Ton pseudo" aria-label="Choisis ton pseudo" value="${esc(SO.nm || "")}"><button class="btn" data-a="socNm"${SO.can ? "" : " disabled"}>Valider</button></div><div class="sy-h">② Ton code ami</div><div class="sadd"><div class="code lock" aria-label="Code ami verrouillé">🔒 ••••-••••</div><button class="btn alt" disabled>Copier</button></div><p class="note" style="margin:10px 0 0"><b>Choisis d’abord ton pseudo</b> : ton code ami se débloque dès que tu l’as validé. Il sera visible, avec ton pseudo, par les personnes qui ont accès à cette page.</p></section>`,
     d = e.nt > 0 ? `<h2 class="s">Ajouter un ami</h2><section class="glass play soc-i"><div class="sadd"><input class="ci" id="soc-in" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code de ton ami" aria-label="Code ami à ajouter" value="${esc(SO.in)}"><button class="btn" data-a="socAdd"${n ? "" : " disabled"}>Ajouter</button></div><p class="m${SO.merr ? " err" : ""}" id="soc-m" role="status" aria-live="polite">${esc(SO.m)}</p></section>` : `<h2 class="s">Ajouter un ami</h2><section class="glass play soc-i"><div class="sadd"><input class="ci" type="text" disabled placeholder="🔒 Code de ton ami" aria-label="Ajouter un ami : verrouillé"><button class="btn" disabled>Ajouter</button></div><p class="note" style="margin:10px 0 0"><b>Choisis d’abord ton pseudo</b> pour pouvoir ajouter un ami.</p></section>`,
-    f = `<h2 class="s">Mes amis · ${r.length + 1}</h2><section class="glass play soc-i">${znRow()}${
+    f = `<h2 class="s">Mes amis · ${r.length} / 30</h2><section class="glass play soc-i">${znRow()}${
       r.length
         ? `${r
             .map((t) => {
@@ -215584,6 +215626,1269 @@ window.AQCIT = (() => {
     el && el.classList.toggle("mg", parseFloat(el.style.getPropertyValue("--tl")) > 30);
   }
   return { orner, cote };
+})();
+</script><script id="pfdon">/* Profil Social (refonte déc. 2026, étape 1) : données publiées sur le profil.
+   - pjJeux() : progression de chaque jeu [id, faits, total] (total 0 = inconnu ou sans fin), du plus avancé au moins.
+     Niveaux « génériques » = clés c:<id>:<n> (tous les modes : Fusion, Mots cachés, Sudoku), sinon la sauvegarde
+     propre du jeu (SPEC). Mot du jour = parties finies (trouvé ou 6 lignes), Méditation = séances finies,
+     Pêche = espèces pêchées, Billard = victoires contre l'ordinateur.
+   - pjAqs() : aquariums ouverts {v, n poissons, f 6 premiers poissons}, dans l'ordre (Lagon → Étoiles, Polaire).
+   - Mise à jour en arrière-plan : socMine() toutes les 90 s et à la mise en arrière-plan de l'app.
+   - Dernier jeu joué avec un ami (soc:lg) pour « Jouer ensemble » (Carcaché par défaut). */
+(() => {
+  const n0 = (v) => Math.max(0, Math.floor(+v) || 0);
+  const arr = (k) => {
+    const v = st.get(k, []);
+    return Array.isArray(v) ? v : [];
+  };
+  const ALIAS = { planetes_o: "planetes", planetes_n: "planetes", planetes_e: "planetes", caches_c: "caches", sudoku_nb: "sudoku", sudoku_m: "sudoku" };
+  function generiques() {
+    const k = new Set(Object.keys(mem)),
+      r = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) k.add(localStorage.key(i));
+    } catch (e) {}
+    k.forEach((c) => {
+      const m = /^c:([a-z0-9_]+):(\d+)$/.exec(c);
+      if (!m || !st.get(c, !1)) return;
+      const id = ALIAS[m[1]] || m[1];
+      r[id] = (r[id] || 0) + 1;
+    });
+    return r;
+  }
+  const SPEC = {
+    peche: () => arr("pe:seen").length,
+    scrabble: () => n0(st.get("scr:ialv", 1)) - 1,
+    chess: () => n0(st.get("ch:il", 1)) - 1,
+    draughts: () => n0(st.get("dm:il", 1)) - 1,
+    hoho: () => {
+      let k = 0;
+      for (let e = 0; e < UNN; e++) unSDone(e) && k++;
+      return k;
+    },
+    solitaire: () => arr("sol:d").length,
+    colorie: () => arr("cd:d").length + arr("cb:d").length,
+    medit: () => n0((st.get("zn:st", null) || {}).n),
+    billard: () => arr("bi:w").reduce((a, b) => a + n0(b), 0),
+    airhockey: () => arr("ah:d").length,
+    galac: () => n0(st.get("gf:lv", 0)),
+    neige: () => n0(st.get("nb:lv", 1)) - 1 + Math.max(0, n0(st.get("nb:clv", 1)) - 1),
+    carcache: () => n0(st.get("cc:p", 0)),
+    canal: () => n0(st.get("cn:lv", 1)) - 1,
+    ricochets: () => {
+      const o = st.get("rc:niv", {}) || {},
+        f = st.get("rc:inf", {}) || {};
+      return Object.keys(o).filter((k) => +o[k] > 0).length + Object.values(f).reduce((a, b) => a + n0(b), 0);
+    },
+    wordle: () => n0(st.get("wd:fin", 0)),
+  };
+  const TOT = { hoho: () => UNN, galac: () => 100 };
+  function total(id, d) {
+    let t = 0;
+    try {
+      if (G.some((g) => g.id === id) || "ana" === id) t = nl(id);
+      else if (TOT[id]) t = TOT[id]();
+    } catch (e) {}
+    t = n0(t);
+    return t >= 1e6 || t < d ? 0 : t;
+  }
+  window.PJ_U = { wordle: "parties", medit: "séances", peche: "poissons", billard: "victoires" };
+  window.pjJeux = function () {
+    const gen = generiques(),
+      vu = new Set(),
+      out = [];
+    ALL.forEach((g) => {
+      if (!g || !g.id || g.soon || vu.has(g.id)) return;
+      vu.add(g.id);
+      let d = gen[g.id] || 0;
+      if (SPEC[g.id])
+        try {
+          d = Math.max(d, n0(SPEC[g.id]()));
+        } catch (e) {}
+      d > 0 && out.push([g.id, d, total(g.id, d)]);
+    });
+    return out.sort((a, b) => b[1] - a[1]);
+  };
+
+  /* aquariums ouverts */
+  const AQV = ["a", "b", "c", "d", "e", "f", "po"];
+  window.pjAqs = function () {
+    if (!window.AQJ) return [];
+    const J = AQJ,
+      out = [];
+    AQV.forEach((v) => {
+      try {
+        if ("a" !== v && !(J.OK[v] && J.OK[v]())) return;
+        const e = "a" === v ? aqRead() : st.get(J.AKF(v), null) || { f: {}, d: {} },
+          on = e && e.f ? aqOn(e) : [];
+        out.push({ v, n: on.length, f: on.slice(0, 6).map((x) => x.id) });
+      } catch (x) {}
+    });
+    return out;
+  };
+  /* fond du profil : celui choisi s'il est encore ouvert, sinon le dernier aquarium débloqué (hors Polaire) */
+  window.pjFond = function (p) {
+    const qs = (p && p.qs) || [],
+      ok = qs.map((q) => q.v),
+      v = p && p.pf && p.pf.v;
+    if (v && ok.includes(v)) return v;
+    const l = ok.filter((x) => "po" !== x);
+    return l.length ? l[l.length - 1] : "a";
+  };
+
+  /* Mot du jour : une partie finie (mot trouvé ou 6 lignes) = un niveau (wd:fin, wd:fd = dernier jour compté) */
+  const wdCompte = () => {
+    try {
+      const w = wdRead();
+      w.r && st.get("wd:fd", "") !== w.d && (st.set("wd:fin", n0(st.get("wd:fin", 0)) + 1), st.set("wd:fd", w.d));
+    } catch (e) {}
+  };
+  if ("function" == typeof wdSave) {
+    const _w = wdSave;
+    wdSave = function () {
+      const r = _w.apply(this, arguments);
+      return (wdCompte(), r);
+    };
+  }
+  wdCompte();
+
+  /* mise à jour du profil en arrière-plan */
+  const majP = () => {
+    try {
+      SO.col && SO.got && SO.can && socMine();
+    } catch (e) {}
+  };
+  setInterval(majP, 9e4);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return;
+    majP();
+    try {
+      SO.pt && (clearTimeout(SO.pt), (SO.pt = 0), socPush());
+    } catch (e) {}
+  });
+
+  /* dernier jeu joué avec chaque ami */
+  if (window.act && act.socPlay) {
+    const _p = act.socPlay;
+    act.socPlay = function (e) {
+      const [g, f] = String(e).split(":");
+      if (g && f && /^[a-z0-9]{1,16}$/.test(g)) {
+        const m = Object.assign({}, st.get("soc:lg", {}) || {});
+        ((m[f] = g), st.set("soc:lg", m));
+      }
+      return _p.apply(this, arguments);
+    };
+  }
+})();
+</script><style id="pf2c">/* Profil Social (refonte déc. 2026) : style de l'aquarium (voir profil.js) */
+.pf2 {
+  --gl: radial-gradient(circle at 35% 28%, #fff 0 30%, #dfe9ff 100%);
+  position: relative;
+  color: #f2f0fa;
+  padding-bottom: 30px;
+}
+.pf2-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--w1) 0%, color-mix(in srgb, var(--w1) 45%, var(--w2)) 45%, var(--w2) 100%);
+}
+.pf2-fd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 62vh;
+  -webkit-mask: linear-gradient(180deg, #000 55%, transparent);
+  mask: linear-gradient(180deg, #000 55%, transparent);
+}
+.pf2-fd canvas,
+.pf2-vi canvas,
+.pf2-fv canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pf2-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 22, 60, 0.12), rgba(10, 22, 60, 0.35) 70%);
+}
+.pf2-bg i {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  width: 10px;
+  height: 10px;
+  left: 5%;
+  top: 58%;
+}
+.pf2-bg i:nth-child(3) {
+  left: auto;
+  right: 6%;
+  top: 72%;
+  width: 12px;
+  height: 12px;
+}
+.pf2-bg i:nth-child(4) {
+  left: 8%;
+  top: 88%;
+  width: 6px;
+  height: 6px;
+}
+.pf2-c {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.pf2-gl {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #24357a;
+  background: var(--gl);
+  box-shadow: inset 0 -2px 4px rgba(40, 60, 140, 0.18), 0 3px 8px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+.pf2-gl svg {
+  width: 45%;
+  height: 45%;
+  fill: currentColor;
+}
+.pf2-hd {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pf2-hd .pf2-gl svg {
+  width: 18px;
+  height: 18px;
+}
+.pf2-tt {
+  flex: 1;
+  font-weight: 800;
+  font-size: 15px;
+  color: #dfe7fb;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.pf2-pill {
+  padding: 5px 13px;
+  border-radius: 99px;
+  background: rgba(10, 20, 60, 0.5);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+}
+.pf2-mn {
+  position: absolute;
+  z-index: 5;
+  top: 48px;
+  right: 0;
+  width: 210px;
+  padding: 6px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(5, 15, 50, 0.45);
+  display: flex;
+  flex-direction: column;
+}
+.pf2-mn button {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  color: #121a4e;
+  cursor: pointer;
+}
+.pf2-mn button:hover,
+.pf2-mn button:focus-visible {
+  background: #eef2ff;
+}
+.pf2-mn .rg {
+  color: #b3263a;
+}
+.pf2-id {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.pf2-av {
+  position: relative;
+}
+.pf2-av .fr-av {
+  width: 108px;
+  height: 108px;
+  font-size: 2.8rem;
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.18), inset 0 2px 3px rgba(255, 255, 255, 0.6), 0 0 0 4px #fff,
+    0 8px 18px rgba(0, 0, 0, 0.3);
+}
+.pf2-av .fr-av.em {
+  font-size: 3.2rem;
+}
+.pf2-coq {
+  position: absolute;
+  right: -10px;
+  bottom: -4px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.pf2-coq svg {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+}
+.pf2-coq b {
+  position: relative;
+  margin-top: -4px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #6a3d10;
+}
+.pf2-nm {
+  margin: 6px 0 0;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  overflow-wrap: anywhere;
+}
+.pf2-st {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pf2-cd,
+.pf2-t1,
+.pf2-t2 {
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 14px rgba(0, 0, 0, 0.18);
+}
+.pf2-cd {
+  padding: 12px 6px;
+  text-align: center;
+}
+.pf2-cd.c1 {
+  background: linear-gradient(165deg, #e8b45a, #9a5a36);
+}
+.pf2-cd.c3 {
+  background: linear-gradient(165deg, #6fae86, #2a5a6a);
+}
+.pf2-cd b {
+  display: block;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.pf2-cd b span {
+  font-size: 14px;
+}
+.pf2-cd small {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.pf2-vide {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: rgba(10, 22, 60, 0.45);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #dfe7fb;
+}
+/* actions */
+.pf2-ac,
+.pf2-ac2 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pf2-ac2 {
+  flex-direction: row;
+}
+.pf2-ac button,
+.pf2-mod {
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pf2-ac button:active:not(:disabled),
+.pf2-mod:active {
+  transform: scale(0.98);
+}
+.pf2-je {
+  min-height: 76px;
+  border-radius: 26px;
+  color: #fff;
+  background: radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1.5px) 0 0 / 18px 18px,
+    linear-gradient(165deg, #8a72e8, #3a3f9e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 3px rgba(255, 255, 255, 0.85), 0 8px 18px rgba(10, 10, 60, 0.4);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px 0 14px;
+  text-align: left;
+}
+.pf2-je::before,
+.pf2-di::before {
+  content: "";
+  position: absolute;
+  top: -30px;
+  right: 60px;
+  width: 120px;
+  height: 70px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+.pf2-je b {
+  position: relative;
+  flex: 1;
+  font-size: 19px;
+  font-weight: 900;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+.pf2-duo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.pf2-duo .fr-av {
+  width: 40px;
+  height: 40px;
+  font-size: 1.1rem;
+  box-shadow: 0 0 0 3px #fff;
+}
+.pf2-duo .fr-av + .fr-av {
+  margin-left: -12px;
+}
+.pf2-pad {
+  position: absolute;
+  left: 22px;
+  bottom: -12px;
+  width: 30px;
+  height: 30px;
+}
+.pf2-pad svg,
+.pf2-di .pf2-gl svg {
+  width: 68%;
+  height: 68%;
+}
+.pf2-go {
+  position: relative;
+  color: #4a3aa8;
+}
+.pf2-go svg {
+  fill: none;
+}
+.pf2-di,
+.pf2-cp {
+  flex: 1;
+  min-height: 58px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+}
+.pf2-di {
+  color: #fff;
+  background: linear-gradient(165deg, #5fd0b4, #1f7a86);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 2px rgba(255, 255, 255, 0.7), 0 6px 14px rgba(5, 30, 50, 0.35);
+}
+.pf2-di::before {
+  top: -22px;
+  right: auto;
+  left: 30px;
+  width: 80px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.pf2-di .pf2-gl {
+  position: relative;
+  width: 38px;
+  height: 38px;
+}
+.pf2-di b {
+  position: relative;
+  font-size: 16px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.pf2-perle {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 34% 28%, #fff 0 16%, #ffe9a8 34%, #f2b04a 72%, #c97d1f 100%);
+  box-shadow: inset 0 -2px 3px rgba(120, 60, 0, 0.35), 0 2px 5px rgba(0, 30, 40, 0.35);
+  color: #5a3208;
+  font-size: 12px;
+  font-weight: 900;
+}
+.pf2-bu1,
+.pf2-bu2 {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  width: 8px;
+  height: 8px;
+  top: 6px;
+  right: 36px;
+}
+.pf2-bu2 {
+  width: 5px;
+  height: 5px;
+  top: 30px;
+  right: 34px;
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.pf2-cp {
+  justify-content: center;
+  border: 1.5px dashed rgba(255, 255, 255, 0.4) !important;
+  background: rgba(10, 22, 60, 0.45);
+  color: #c4d2f2;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: default !important;
+}
+.pf2-cp svg,
+.pf2-mod svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.pf2-mod {
+  min-height: 52px;
+  border-radius: 99px;
+  background: #fff;
+  color: #121a4e;
+  font-weight: 900;
+  font-size: 16px;
+  box-shadow: 0 4px 12px rgba(10, 20, 60, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+/* jeux préférés */
+.pf2-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pf2-sec h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.pf2-nb {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: rgba(10, 20, 60, 0.5);
+  font-size: 13px;
+  vertical-align: 3px;
+}
+.pf2-rk {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 900;
+  color: #121a4e;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.75) 0 8%, var(--r1, #eef6ff) 30%, var(--r2, #a9c4e8) 100%);
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.18), inset 0 2px 3px rgba(255, 255, 255, 0.6), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.pf2-gi {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.pf2-gi svg {
+  width: 100%;
+  height: 100%;
+}
+.pf2-pr {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 99px;
+  background: #fff;
+  color: #121a4e;
+  font-weight: 900;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pf2-t1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.45) 0 1.5px, transparent 2px) 0 0 / 22px 22px,
+    linear-gradient(165deg, #e8b45a, #9a5a36);
+}
+.pf2-t1 .pf2-rk {
+  --r1: #ffe9a8;
+  --r2: #d99a3a;
+  width: 58px;
+  height: 58px;
+  font-size: 28px;
+  color: #6a3d10;
+}
+.pf2-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.pf2-gn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.pf2-t1 b,
+.pf2-t2 b {
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.pf2-t1 b {
+  font-size: 19px;
+}
+.pf2-t1 .pf2-pr {
+  font-size: 14px;
+}
+.pf2-t23 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pf2-t2 {
+  padding: 12px 10px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  background: linear-gradient(165deg, #7ec8ee, #3463b0);
+}
+.pf2-t2.k3 {
+  background: linear-gradient(165deg, #6fae86, #2a5a6a);
+}
+.pf2-t2.k3 .pf2-rk {
+  --r1: #ffd2b0;
+  --r2: #c98455;
+}
+.pf2-t2 b {
+  font-size: 15px;
+  line-height: 1.15;
+}
+.pf2-t2 .pf2-gi {
+  margin: -2px 0 -4px;
+}
+.pf2-tg {
+  min-height: 48px;
+  padding: 0 8px 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(10, 22, 60, 0.5);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.pf2-tg.on {
+  border-radius: 24px 24px 0 0;
+}
+.pf2-ch {
+  width: 34px;
+  height: 34px;
+}
+.pf2-ch svg {
+  fill: none;
+  width: 14px;
+  height: 14px;
+  transition: transform 0.25s;
+}
+.pf2-tg.on .pf2-ch svg {
+  transform: rotate(180deg);
+}
+.pf2-ls {
+  margin-top: -10px;
+  padding: 2px 14px 6px;
+  border-radius: 0 0 24px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 22, 60, 0.5);
+  animation: pf2Ls 0.25s ease;
+}
+@keyframes pf2Ls {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+body.calm .pf2-ls {
+  animation: none;
+}
+.pf2-li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.pf2-li:last-child {
+  border-bottom: 0;
+}
+.pf2-li .pf2-rk {
+  --r1: #9ad8ff;
+  --r2: #3a7fd0;
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
+  color: #fff;
+}
+.pf2-li .pf2-gi {
+  width: 22px;
+  height: 22px;
+}
+.pf2-li b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 800;
+  font-size: 15px;
+  color: #fff;
+}
+.pf2-li > span:last-child {
+  font-size: 13px;
+  font-weight: 800;
+  color: #c4d2f2;
+  white-space: nowrap;
+}
+/* hublots */
+.pf2-hbs {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  margin: 0 -14px;
+  padding: 6px 14px 10px;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+.pf2-hbs::-webkit-scrollbar {
+  display: none;
+}
+.pf2-hb {
+  flex: none;
+  width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  scroll-snap-align: start;
+  text-align: center;
+}
+.pf2-hb b {
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.pf2-hb .pf2-pr {
+  margin-top: -3px;
+  font-size: 12.5px;
+}
+.pf2-hub {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #2f6aa8;
+  box-shadow: inset 0 0 0 7px #b9792e, inset 0 0 0 10px #ffe9a8, inset 0 0 0 13px #c98a3a, 0 6px 10px rgba(0, 0, 0, 0.3);
+}
+.pf2-vi {
+  position: absolute;
+  inset: 0;
+}
+.pf2-fi {
+  position: absolute;
+  width: 34%;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.pf2-fi svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pf2-rf {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 7px #b9792e, inset 0 0 0 10px #ffe9a8, inset 0 0 0 13px #c98a3a, inset 0 0 18px 13px rgba(10, 30, 60, 0.35);
+  background: radial-gradient(70% 40% at 32% 22%, rgba(255, 255, 255, 0.35), transparent 60%);
+}
+/* panneau « Modifier mon profil » */
+.pf2-sh {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(5, 12, 40, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.pf2-shp {
+  width: min(520px, 100%);
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 10px 18px 26px;
+  border-radius: 30px 30px 0 0;
+  background: #1d417f;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #f2f0fa;
+  animation: pf2Sh 0.3s ease;
+}
+@keyframes pf2Sh {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+body.calm .pf2-shp {
+  animation: none;
+}
+.pf2-gr {
+  display: block;
+  width: 46px;
+  height: 5px;
+  margin: 0 auto;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fff, #dfe9ff);
+}
+.pf2-shh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pf2-shh h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  color: #fff;
+}
+.pf2-shh .pf2-gl {
+  width: 36px;
+  height: 36px;
+}
+.pf2-shh .pf2-gl svg {
+  fill: none;
+  width: 14px;
+  height: 14px;
+}
+.pf2-lb {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #c4d2f2;
+}
+.pf2-row {
+  display: flex;
+  gap: 8px;
+}
+.pf2-in {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #121a4e;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+}
+.pf2-ok,
+.pf2-fin {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  color: #121a4e;
+  font: inherit;
+  font-weight: 900;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(10, 20, 60, 0.4);
+  cursor: pointer;
+}
+.pf2-fin {
+  min-height: 52px;
+  margin-top: 8px;
+  font-size: 16px;
+}
+.pf2-fds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.pf2-ft {
+  position: relative;
+  height: 92px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #2f6aa8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 14px rgba(0, 0, 0, 0.18);
+  font: inherit;
+  cursor: pointer;
+}
+.pf2-ft.on {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.pf2-ft:disabled {
+  cursor: default;
+}
+.pf2-ft:disabled .pf2-fv {
+  filter: grayscale(0.7) brightness(0.55);
+}
+.pf2-fv {
+  position: absolute;
+  inset: 0;
+}
+.pf2-ft em {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(10, 22, 60, 0.55);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  font-style: normal;
+}
+.pf2-lk {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 22px;
+  color: #fff;
+}
+.pf2-lk svg {
+  width: 100%;
+  height: 100%;
+}
+.pf2-ft b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 4px 2px 5px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #121a4e;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pf2-note {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #c4d2f2;
+}
+.pf2-ave {
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(10, 22, 60, 0.45);
+}
+.pf2-ave .sy-h:first-child {
+  margin-top: 0;
+}
+/* le panneau passe devant la barre du bas (#soc crée son propre empilement) */
+body:has(.pf2-sh) #nav {
+  display: none;
+}
+</style><script id="pf2j">/* Profil Social (refonte déc. 2026, étape 2 : maquette « D · Style aquarium ») — remplace socProfile (social.js).
+   - Fond = décor peint d'un aquarium (AQMES.vignette, peint après le rendu par peindre()) + eau du thème ;
+     par défaut le dernier aquarium débloqué, sinon celui choisi dans « Modifier mon profil » (soc:me.pf).
+   - Ami : menu ⋯ (retirer, signaler, bloquer), Jouer ensemble (dernier jeu joué ensemble, Carcaché par défaut),
+     Discuter (perle = messages non lus), Carte postale verrouillée (bientôt).
+   - Top 3 des jeux (niveaux terminés) + les 7 suivants dans un panneau collé au bouton ; aquariums en hublots.
+   - État : SO.pm (menu ouvert pour ce profil), SO.ptop (7 suivants), SO.ped (panneau de modification). */
+(() => {
+  const AQV = ["a", "b", "c", "d", "e", "f", "po"];
+  const COURT = { a: "Lagon", b: "Atlantide", c: "Jardin zen", d: "Abysses", e: "Récif", f: "Étoiles", po: "Polaire" };
+  const nomAq = (v) => (window.AQJ && AQJ.NM[v]) || "Aquarium";
+  const eau = (v) => {
+    const T = window.AQTHEMES && AQTHEMES[v],
+      w = T && "undefined" != typeof WATER && WATER.find((x) => x.id === T.id);
+    return w ? [w.c1, w.c2] : ["#2f7fb4", "#18295f"];
+  };
+  const jeu = (id) => ALL.find((x) => x.id === id);
+  const nomJ = (id) => {
+    const g = jeu(id);
+    return (g && (g.n || g.t)) || id;
+  };
+  const icJ = (id) => {
+    try {
+      const g = jeu(id);
+      return g ? gSv(g) : "";
+    } catch (e) {
+      return "";
+    }
+  };
+  const lab = (j, court) => {
+    const u = window.PJ_U && PJ_U[j[0]];
+    return u ? j[1] + " " + u : j[2] ? j[1] + " / " + j[2] + (court ? " niv." : " niveaux") : j[1] + " niv.";
+  };
+  const SV = {
+    bk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    dots: '<svg viewBox="0 0 18 4" aria-hidden="true"><circle cx="2" cy="2" r="2"/><circle cx="9" cy="2" r="2"/><circle cx="16" cy="2" r="2"/></svg>',
+    ch: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    go: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    pad: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7h9c2.6 0 4.2 2 4.7 5l.7 4c.3 1.9-1.6 3.1-3.1 1.9L16.5 16h-9l-2.3 1.9C3.7 19.1 1.8 17.9 2.1 16l.7-4c.5-3 2.1-5 4.7-5z" fill="#6a4ec0"/><path d="M7.5 9.6v3.6M5.7 11.4h3.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="15.6" cy="10.4" r="1.05" fill="#fff"/><circle cx="17.6" cy="12.4" r="1.05" fill="#fff"/></svg>',
+    bul: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c4.8 0 8.5 3 8.5 7s-3.7 7-8.5 7c-1 0-2-.1-2.9-.4L5 20l1.1-3.6C4.5 15.1 3.5 13.2 3.5 11c0-4 3.7-7 8.5-7z" fill="#1f8a86"/><circle cx="8.6" cy="11" r="1.2" fill="#fff"/><circle cx="12" cy="11" r="1.2" fill="#fff"/><circle cx="15.4" cy="11" r="1.2" fill="#fff"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z M14 7l3 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  };
+  const coq = (n) =>
+    `<span class="pf2-coq" role="img" aria-label="Niveau d’aquarium ${n}"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 4C10 4 4 14 5 24l3 8h26l3-8c1-10-5-20-16-20z" fill="#ffe9a8" stroke="#c98a3a" stroke-width="2"/><path d="M21 6v26M13 9l4 23M29 9l-4 23M8 15l5 17M34 15l-5 17" stroke="#c98a3a" stroke-width="1.4" opacity=".7"/><rect x="11" y="31" width="20" height="7" rx="3" fill="#c98a3a"/></svg><b>${n}</b></span>`;
+  const vu = (t) => {
+    const j = Math.floor((Date.now() - t) / 864e5);
+    return !t ? "" : j <= 0 ? "Actif aujourd’hui" : 1 === j ? "Actif hier" : "Actif il y a " + j + " jours";
+  };
+  const amis = (ms) =>
+    ms > 1e12 ? "Amis depuis " + new Date(ms).toLocaleDateString("fr", { month: "long", year: "numeric" }) : "";
+  const POS = [
+    [26, 34, 0.9],
+    [58, 52, 0.75],
+    [34, 64, 0.6],
+    [62, 28, 0.55],
+  ];
+
+  socProfile = function (e, t, a, s, n) {
+    SO.pfVu !== e && ((SO.pfVu = e), (SO.pm = ""), (SO.ptop = !1), (SO.ped = 0));
+    const o = e === SO.uid,
+      g = (a && a.g) || null,
+      nom = o ? t.name || "Moi" : n(e),
+      Q = (a && a.qs) || [],
+      fd = pjFond(a),
+      [c1, c2] = eau(fd),
+      J = ((g && g.j) || []).filter((j) => jeu(j[0])),
+      nAm = Object.values(t.fr || {}).filter((x) => x > 0).length,
+      sous = o
+        ? "Mon profil · " + nAm + " / 30 amis"
+        : [amis(Math.abs((t.fr || {})[e] || 0)), g && vu(g.t)].filter(Boolean).join(" · ") || "Ami";
+    let h = `<div class="pf2" style="--w1:${c1};--w2:${c2}"><div class="pf2-bg" aria-hidden="true"><div class="pf2-fd" data-pv="${fd}"></div><i></i><i></i><i></i></div><div class="pf2-c">`;
+    /* en-tête */
+    h += `<div class="pf2-hd"><button class="pf2-gl" data-a="socPb" aria-label="${o ? "Retour au Social" : "Retour à mes amis"}">${SV.bk}</button><span class="pf2-tt">${o ? "Social" : "Mes amis"}</span>${
+      o
+        ? t.code && t.nt > 0
+          ? `<span class="pf2-pill">Code ami · ${socFmt(t.code)}</span>`
+          : ""
+        : `<button class="pf2-gl" data-a="pfMenu" aria-label="Options" aria-haspopup="menu" aria-expanded="${SO.pm === e}">${SV.dots}</button>${
+            SO.pm === e
+              ? `<div class="pf2-mn" role="menu"><button role="menuitem" data-a="socRm" data-v="${esc(e)}">${SO.rm === e ? "Confirmer le retrait" : "Retirer cet ami"}</button><button role="menuitem" data-a="cvRep" data-v="${esc(e)}">Signaler</button><button role="menuitem" class="rg" data-a="cvBlk" data-v="${esc(e)}">${cvBk(e) ? "Débloquer" : "Bloquer"}</button></div>`
+              : ""
+          }`
+    }</div>`;
+    /* identité */
+    h += `<div class="pf2-id"><div class="pf2-av">${s(e)}${g && g.x ? coq(g.x) : ""}</div><h2 class="pf2-nm">${esc(nom)}</h2><span class="pf2-pill">${esc(sous)}</span></div>`;
+    h += g
+      ? `<div class="pf2-st"><div class="pf2-cd c1"><b>${g.n}</b><small>niveaux terminés</small></div><div class="pf2-cd c3"><b>${g.p}<span>/${SMX}</span></b><small>étapes du conte</small></div></div>`
+      : `<p class="pf2-vide">Pas encore de progression : ${o ? "elle apparaîtra dans un instant." : "ton ami doit ouvrir Calmos avec la dernière version."}</p>`;
+    /* actions */
+    if (o) h += `<button class="pf2-mod" data-a="pfEd">${SV.pen}Modifier mon profil</button>`;
+    else {
+      const u = cvUnread(e);
+      h += `<div class="pf2-ac"><button class="pf2-je" data-a="socJe" data-v="${esc(e)}"><span class="pf2-duo">${s(SO.uid)}${s(e)}<span class="pf2-gl pf2-pad">${SV.pad}</span></span><b>Jouer ensemble</b><span class="pf2-gl pf2-go">${SV.go}</span></button><div class="pf2-ac2"><button class="pf2-di" data-a="cvOpen" data-v="${esc(e)}"><span class="pf2-gl">${SV.bul}</span><b>Discuter</b>${
+        u ? `<span class="pf2-perle" aria-label="${u} message${u > 1 ? "s" : ""} non lu${u > 1 ? "s" : ""}">${u > 9 ? "9+" : u}</span><i class="pf2-bu1"></i><i class="pf2-bu2"></i>` : ""
+      }</button><button class="pf2-cp" disabled>${SV.lock}Carte · bientôt</button></div></div>`;
+    }
+    /* jeux préférés */
+    h += `<section class="pf2-sec"><h3>${o ? "Mes" : "Ses"} jeux préférés</h3>`;
+    if (!J.length)
+      h += `<p class="pf2-vide">${g && !g.j && !o ? "Ton ami doit mettre à jour Calmos pour afficher ses jeux." : "Aucun niveau terminé pour l’instant."}</p>`;
+    else {
+      const j1 = J[0];
+      h += `<div class="pf2-t1"><span class="pf2-rk">1</span><span class="pf2-tx"><span class="pf2-gn"><i class="pf2-gi">${icJ(j1[0])}</i><b>${esc(nomJ(j1[0]))}</b></span><span class="pf2-pr">${lab(j1)}</span></span></div>`;
+      J.length > 1 &&
+        (h += `<div class="pf2-t23">${J.slice(1, 3)
+          .map(
+            (j, i) =>
+              `<div class="pf2-t2 k${i + 2}"><span class="pf2-rk">${i + 2}</span><i class="pf2-gi">${icJ(j[0])}</i><b>${esc(nomJ(j[0]))}</b><span class="pf2-pr">${lab(j, 1)}</span></div>`,
+          )
+          .join("")}</div>`);
+      if (J.length > 3) {
+        const op = !!SO.ptop;
+        h += `<button class="pf2-tg${op ? " on" : ""}" data-a="pfTop" aria-expanded="${op}"><span>${op ? "Masquer" : "Voir les " + (J.length - 3) + " suivants"}</span><span class="pf2-gl pf2-ch">${SV.ch}</span></button>`;
+        op &&
+          (h += `<div class="pf2-ls">${J.slice(3)
+            .map(
+              (j, i) =>
+                `<div class="pf2-li"><span class="pf2-rk">${i + 4}</span><i class="pf2-gi">${icJ(j[0])}</i><b>${esc(nomJ(j[0]))}</b><span>${lab(j, 1)}</span></div>`,
+            )
+            .join("")}</div>`);
+      }
+    }
+    h += "</section>";
+    /* aquariums en hublots */
+    h += `<section class="pf2-sec"><h3>${o ? "Mes" : "Ses"} aquariums${Q.length ? ` <span class="pf2-nb">${Q.length}</span>` : ""}</h3>`;
+    h += Q.length
+      ? `<div class="pf2-hbs">${Q.map((q) => {
+          const fi = q.f
+            .slice(0, 4)
+            .map((id, i) => {
+              const F = FISH.find((x) => x.id === id);
+              return F
+                ? `<i class="pf2-fi" style="left:${POS[i][0]}%;top:${POS[i][1]}%;--s:${POS[i][2]}">${fishSVG(F)}</i>`
+                : "";
+            })
+            .join("");
+          return `<div class="pf2-hb"><div class="pf2-hub"><div class="pf2-vi" data-pv="${q.v}"></div>${fi}<i class="pf2-rf"></i></div><b>${esc(nomAq(q.v))}</b><span class="pf2-pr">${q.n} poisson${q.n > 1 ? "s" : ""}</span></div>`;
+        }).join("")}</div>`
+      : `<p class="pf2-vide">${o ? "Tes aquariums apparaîtront ici." : "Ton ami doit mettre à jour Calmos pour montrer ses aquariums."}</p>`;
+    h += "</section></div>";
+    /* panneau « Modifier mon profil » */
+    if (o && SO.ped) {
+      const ok = Q.map((q) => q.v),
+        def = pjFond({ qs: Q });
+      h += `<div class="pf2-sh" role="dialog" aria-modal="true" aria-label="Modifier mon profil"><div class="pf2-shp"><span class="pf2-gr"></span><div class="pf2-shh"><h2>Modifier mon profil</h2><button class="pf2-gl" data-a="pfEdX" aria-label="Fermer">${SV.x}</button></div><label class="pf2-lb" for="soc-nm">Pseudo</label><div class="pf2-row"><input class="pf2-in" id="soc-nm" type="text" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(null === SO.nm ? t.name : SO.nm)}"><button class="pf2-ok" data-a="socNm"${SO.can ? "" : " disabled"}>Enregistrer</button></div><div class="pf2-lb">Fond du profil</div><div class="pf2-fds">${AQV.map((v) => {
+        const lk = !ok.includes(v),
+          on = v === fd,
+          tag = "po" === v ? "Pack Polaire" : v === def ? "Dernier" : "";
+        return `<button class="pf2-ft${on ? " on" : ""}" data-a="pfFd" data-v="${v}" aria-pressed="${on}"${lk ? " disabled" : ""}><span class="pf2-fv" data-pv="${v}"></span>${tag || lk ? `<em>${lk && "po" !== v ? "Verrouillé" : tag}</em>` : ""}${lk ? `<i class="pf2-lk">${SV.lock}</i>` : ""}<b>${COURT[v]}</b></button>`;
+      }).join("")}</div><p class="pf2-note">Par défaut : le fond de ton dernier aquarium débloqué. D’autres fonds à acheter avec les bulles arrivent bientôt.</p><div class="pf2-lb">Avatar</div><div class="pf2-ave">${socAvEd(t)}</div><button class="pf2-fin" data-a="pfEdX">Terminé</button></div></div>`;
+    }
+    return h + "</div>";
+  };
+
+  /* décors peints (canvas) posés après chaque rendu */
+  function peindre() {
+    if (!window.AQMES || !AQMES.vignette) return;
+    document.querySelectorAll("#soc [data-pv]:not([data-ok])").forEach((el) => {
+      let src;
+      try {
+        src = AQMES.vignette(el.dataset.pv);
+      } catch (e) {
+        return;
+      }
+      const r = el.getBoundingClientRect(),
+        d = Math.min(2, window.devicePixelRatio || 1),
+        w = Math.max(1, Math.round(r.width * d)),
+        hh = Math.max(1, Math.round(r.height * d));
+      if (!src || r.width < 2) return;
+      const c = document.createElement("canvas"),
+        k = Math.max(w / src.width, hh / src.height),
+        sw = w / k,
+        sh = hh / k;
+      ((c.width = w), (c.height = hh));
+      try {
+        c.getContext("2d").drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, 0, 0, w, hh);
+      } catch (e) {
+        return;
+      }
+      (el.appendChild(c), (el.dataset.ok = 1));
+    });
+  }
+  const _r = socRefresh;
+  socRefresh = function () {
+    const r = _r.apply(this, arguments);
+    return (peindre(), r);
+  };
+
+  Object.assign(act, {
+    pfMenu: () => {
+      ((SO.pm = SO.pm === SO.pf ? "" : SO.pf), (SO.rm = ""), socRefresh());
+    },
+    pfTop: () => {
+      ((SO.ptop = !SO.ptop), socRefresh());
+    },
+    pfEd: () => {
+      ((SO.ped = 1), (SO.nm = null), (SO.ms = ""), socRefresh());
+    },
+    pfEdX: () => {
+      ((SO.ped = 0), (SO.ms = ""), socRefresh());
+    },
+    pfFd: (v) => {
+      const m = st.get("soc:me", null);
+      if (!m || !pjAqs().some((q) => q.v === v)) return;
+      ((m.pf = { v, t: Math.max(Date.now(), ((m.pf && m.pf.t) || 0) + 1) }), st.set("soc:me", m), socLater(), socRefresh());
+    },
+    socJe: (f) => {
+      ((SO.pm = ""), act.socPlay(((st.get("soc:lg", {}) || {})[f] || "carcache") + ":" + f));
+    },
+  });
+  /* menu ⋯ : se ferme en touchant ailleurs */
+  document.addEventListener("click", (e) => {
+    if (!SO.pm || e.target.closest(".pf2-mn,[data-a='pfMenu']")) return;
+    ((SO.pm = ""), socRefresh());
+  });
 })();
 </script></body>
 </html>

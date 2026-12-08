@@ -75,9 +75,14 @@ function socMerge(e, t) {
         const t = (e) => Math.max(0, Math.floor(+e) || 0);
         a.g = {
           p: Math.min(SMX, t(e.g.p)),
-          n: Math.min(999, t(e.g.n)),
+          n: Math.min(99999, t(e.g.n)),
           f: Math.min(99, t(e.g.f)),
           t: +e.g.t || 0,
+          x: Math.min(999, t(e.g.x)),
+          j: (Array.isArray(e.g.j) ? e.g.j : [])
+            .filter((e) => Array.isArray(e) && "string" == typeof e[0] && /^[a-z0-9]{1,16}$/.test(e[0]) && +e[1] > 0)
+            .slice(0, 10)
+            .map((e) => [e[0], Math.min(99999, t(e[1])), Math.min(99999, t(e[2]))]),
         };
       }
       if (e.q && "object" == typeof e.q && WATER.some((t) => t.id === e.q.w)) {
@@ -96,6 +101,20 @@ function socMerge(e, t) {
           }),
           (a.q = { f: t, d: s, p: n, w: e.q.w }));
       }
+      /* profil (déc. 2026) : aquariums ouverts (qs) et fond du profil choisi (pf) */
+      Array.isArray(e.qs) &&
+        (a.qs = e.qs
+          .filter((e) => e && "object" == typeof e && /^(a|b|c|d|e|f|po)$/.test(e.v))
+          .slice(0, 7)
+          .map((e) => ({
+            v: e.v,
+            n: Math.max(0, Math.min(999, Math.floor(+e.n) || 0)),
+            f: (Array.isArray(e.f) ? e.f : []).filter((e) => "string" == typeof e && FISH.some((t) => t.id === e)).slice(0, 6),
+          })));
+      e.pf &&
+        "object" == typeof e.pf &&
+        (+e.pf.t || 0) >= ((a.pf && a.pf.t) || 0) &&
+        (a.pf = { v: /^(a|b|c|d|e|f|po)$/.test(e.pf.v) ? e.pf.v : "", t: +e.pf.t || 0 });
       if (e.w && "object" == typeof e.w && /^\d{4}-\d{2}-\d{2}$/.test(e.w.d) && (!a.w || e.w.d >= a.w.d)) {
         const t = (Array.isArray(e.w.p) ? e.w.p : []).filter((e) => /^[012]{5}$/.test(e)).slice(0, 6);
         a.w = { d: e.w.d, r: 1 === e.w.r || 2 === e.w.r ? e.w.r : 0, n: t.length, p: t };
@@ -211,7 +230,9 @@ const socKey = (e) =>
     e.code,
     e.name,
     e.nt,
-    e.g && [e.g.p, e.g.n, e.g.f],
+    e.g && [e.g.p, e.g.n, e.g.f, e.g.x, JSON.stringify(e.g.j || [])],
+    e.qs ? JSON.stringify(e.qs) : 0,
+    e.pf ? [e.pf.v, e.pf.t] : 0,
     e.w,
     e.q,
     e.av,
@@ -232,7 +253,7 @@ function socMine() {
   if (!SO.got || "na" === SO.st) return;
   const e = socMerge(SO.R, st.get("soc:me", null));
   if (SO.got) {
-    ((e.g = Object.assign(socProg(), { t: Date.now() })), (e.w = socWord()), (e.q = socAq()));
+    ((e.g = Object.assign(socProg(), { t: Date.now() })), (e.w = socWord()), (e.q = socAq()), (e.qs = socAqs()));
     {
       const t = favs().slice(0, 12);
       (e.fv && JSON.stringify(e.fv.l) === JSON.stringify(t)) || (e.fv = { l: t, t: Date.now() });
@@ -418,6 +439,8 @@ async function socPush() {
         g: Object.assign(socProg(), { t: Date.now() }),
         w: socWord(),
         q: socAq(),
+        qs: socAqs(),
+        pf: e.pf || { v: "", t: 0 },
         at: Date.now(),
       },
         K = JSON.stringify(Object.assign({}, D, { g: Object.assign({}, D.g, { t: 0 }), at: 0 }));
@@ -435,20 +458,38 @@ async function socPush() {
     ((SO.busy = !1), SO.again && ((SO.again = !1), socPush()), socRefresh());
   }
 }
+/* progression publiée : n = niveaux terminés de tous les jeux, j = 10 jeux les plus avancés [id, faits, total],
+   x = niveau de l'aquarium (profil-donnees.js : pjJeux) */
 const socProg = () => {
-  let e = 0;
+  let e = 0,
+    j = [];
   try {
-    readState().lv.forEach((t) =>
-      t.forEach((t) => {
-        t && e++;
-      }),
-    );
+    if ("function" == typeof pjJeux) {
+      const l = pjJeux();
+      (l.forEach((t) => (e += t[1])), (j = l.slice(0, 10)));
+    } else
+      readState().lv.forEach((t) =>
+        t.forEach((t) => {
+          t && e++;
+        }),
+      );
   } catch (e) {}
   let t = 0;
   try {
     t = Object.keys(aqRead().f || {}).length;
   } catch (e) {}
-  return { p: styRead().p, n: e, f: t };
+  let x = 0;
+  try {
+    x = (window.AQXP && AQXP.niveau().L) || 0;
+  } catch (e) {}
+  return { p: styRead().p, n: e, f: t, j: j, x: x };
+};
+const socAqs = () => {
+  try {
+    return "function" == typeof pjAqs ? pjAqs() : [];
+  } catch (e) {
+    return [];
+  }
 };
 const socAq = () => {
   const e = aqRead(),
@@ -599,7 +640,7 @@ function socBody() {
         ? `<section class="glass play soc-i"><div class="sy-h" style="margin-top:0">Mon code ami</div><div class="sadd"><div class="code" id="soc-code" aria-label="Mon code ami">${socFmt(e.code)}</div><button class="btn alt" data-a="socCp" id="soc-cp">Copier</button></div><div class="sy-h">Mon pseudo</div><div class="sadd"><input class="ci nm" id="soc-nm" type="text" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Mon pseudo" value="${esc(null === SO.nm ? e.name : SO.nm)}"><button class="btn alt" data-a="socNm"${SO.can ? "" : " disabled"}>Enregistrer</button></div><p class="note" style="margin:10px 0 0">Ton pseudo et ton code sont visibles par les personnes qui ont accès à cette page.</p></section>`
         : `<section class="glass play soc-i"><div class="sy-h" style="margin-top:0">① Choisis ton pseudo</div><div class="sadd"><input class="ci nm" id="soc-nm" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Ton pseudo" aria-label="Choisis ton pseudo" value="${esc(SO.nm || "")}"><button class="btn" data-a="socNm"${SO.can ? "" : " disabled"}>Valider</button></div><div class="sy-h">② Ton code ami</div><div class="sadd"><div class="code lock" aria-label="Code ami verrouillé">🔒 ••••-••••</div><button class="btn alt" disabled>Copier</button></div><p class="note" style="margin:10px 0 0"><b>Choisis d’abord ton pseudo</b> : ton code ami se débloque dès que tu l’as validé. Il sera visible, avec ton pseudo, par les personnes qui ont accès à cette page.</p></section>`,
     d = e.nt > 0 ? `<h2 class="s">Ajouter un ami</h2><section class="glass play soc-i"><div class="sadd"><input class="ci" id="soc-in" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code de ton ami" aria-label="Code ami à ajouter" value="${esc(SO.in)}"><button class="btn" data-a="socAdd"${n ? "" : " disabled"}>Ajouter</button></div><p class="m${SO.merr ? " err" : ""}" id="soc-m" role="status" aria-live="polite">${esc(SO.m)}</p></section>` : `<h2 class="s">Ajouter un ami</h2><section class="glass play soc-i"><div class="sadd"><input class="ci" type="text" disabled placeholder="🔒 Code de ton ami" aria-label="Ajouter un ami : verrouillé"><button class="btn" disabled>Ajouter</button></div><p class="note" style="margin:10px 0 0"><b>Choisis d’abord ton pseudo</b> pour pouvoir ajouter un ami.</p></section>`,
-    f = `<h2 class="s">Mes amis · ${r.length + 1}</h2><section class="glass play soc-i">${znRow()}${
+    f = `<h2 class="s">Mes amis · ${r.length} / 30</h2><section class="glass play soc-i">${znRow()}${
       r.length
         ? `${r
             .map((t) => {

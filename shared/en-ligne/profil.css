@@ -1,0 +1,892 @@
+/* Profil Social (refonte déc. 2026) : style de l'aquarium (voir profil.js) */
+.pf2 {
+  --gl: radial-gradient(circle at 35% 28%, #fff 0 30%, #dfe9ff 100%);
+  position: relative;
+  color: #f2f0fa;
+  padding-bottom: 30px;
+}
+.pf2-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--w1) 0%, color-mix(in srgb, var(--w1) 45%, var(--w2)) 45%, var(--w2) 100%);
+}
+.pf2-fd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 62vh;
+  -webkit-mask: linear-gradient(180deg, #000 55%, transparent);
+  mask: linear-gradient(180deg, #000 55%, transparent);
+}
+.pf2-fd canvas,
+.pf2-vi canvas,
+.pf2-fv canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pf2-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 22, 60, 0.12), rgba(10, 22, 60, 0.35) 70%);
+}
+.pf2-bg i {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  width: 10px;
+  height: 10px;
+  left: 5%;
+  top: 58%;
+}
+.pf2-bg i:nth-child(3) {
+  left: auto;
+  right: 6%;
+  top: 72%;
+  width: 12px;
+  height: 12px;
+}
+.pf2-bg i:nth-child(4) {
+  left: 8%;
+  top: 88%;
+  width: 6px;
+  height: 6px;
+}
+.pf2-c {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.pf2-gl {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #24357a;
+  background: var(--gl);
+  box-shadow: inset 0 -2px 4px rgba(40, 60, 140, 0.18), 0 3px 8px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+.pf2-gl svg {
+  width: 45%;
+  height: 45%;
+  fill: currentColor;
+}
+.pf2-hd {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pf2-hd .pf2-gl svg {
+  width: 18px;
+  height: 18px;
+}
+.pf2-tt {
+  flex: 1;
+  font-weight: 800;
+  font-size: 15px;
+  color: #dfe7fb;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.pf2-pill {
+  padding: 5px 13px;
+  border-radius: 99px;
+  background: rgba(10, 20, 60, 0.5);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+}
+.pf2-mn {
+  position: absolute;
+  z-index: 5;
+  top: 48px;
+  right: 0;
+  width: 210px;
+  padding: 6px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(5, 15, 50, 0.45);
+  display: flex;
+  flex-direction: column;
+}
+.pf2-mn button {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  color: #121a4e;
+  cursor: pointer;
+}
+.pf2-mn button:hover,
+.pf2-mn button:focus-visible {
+  background: #eef2ff;
+}
+.pf2-mn .rg {
+  color: #b3263a;
+}
+.pf2-id {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.pf2-av {
+  position: relative;
+}
+.pf2-av .fr-av {
+  width: 108px;
+  height: 108px;
+  font-size: 2.8rem;
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.18), inset 0 2px 3px rgba(255, 255, 255, 0.6), 0 0 0 4px #fff,
+    0 8px 18px rgba(0, 0, 0, 0.3);
+}
+.pf2-av .fr-av.em {
+  font-size: 3.2rem;
+}
+.pf2-coq {
+  position: absolute;
+  right: -10px;
+  bottom: -4px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.pf2-coq svg {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+}
+.pf2-coq b {
+  position: relative;
+  margin-top: -4px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #6a3d10;
+}
+.pf2-nm {
+  margin: 6px 0 0;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  overflow-wrap: anywhere;
+}
+.pf2-st {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pf2-cd,
+.pf2-t1,
+.pf2-t2 {
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 14px rgba(0, 0, 0, 0.18);
+}
+.pf2-cd {
+  padding: 12px 6px;
+  text-align: center;
+}
+.pf2-cd.c1 {
+  background: linear-gradient(165deg, #e8b45a, #9a5a36);
+}
+.pf2-cd.c3 {
+  background: linear-gradient(165deg, #6fae86, #2a5a6a);
+}
+.pf2-cd b {
+  display: block;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.pf2-cd b span {
+  font-size: 14px;
+}
+.pf2-cd small {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.pf2-vide {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: rgba(10, 22, 60, 0.45);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #dfe7fb;
+}
+/* actions */
+.pf2-ac,
+.pf2-ac2 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pf2-ac2 {
+  flex-direction: row;
+}
+.pf2-ac button,
+.pf2-mod {
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pf2-ac button:active:not(:disabled),
+.pf2-mod:active {
+  transform: scale(0.98);
+}
+.pf2-je {
+  min-height: 76px;
+  border-radius: 26px;
+  color: #fff;
+  background: radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1.5px) 0 0 / 18px 18px,
+    linear-gradient(165deg, #8a72e8, #3a3f9e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 3px rgba(255, 255, 255, 0.85), 0 8px 18px rgba(10, 10, 60, 0.4);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px 0 14px;
+  text-align: left;
+}
+.pf2-je::before,
+.pf2-di::before {
+  content: "";
+  position: absolute;
+  top: -30px;
+  right: 60px;
+  width: 120px;
+  height: 70px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+.pf2-je b {
+  position: relative;
+  flex: 1;
+  font-size: 19px;
+  font-weight: 900;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+.pf2-duo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.pf2-duo .fr-av {
+  width: 40px;
+  height: 40px;
+  font-size: 1.1rem;
+  box-shadow: 0 0 0 3px #fff;
+}
+.pf2-duo .fr-av + .fr-av {
+  margin-left: -12px;
+}
+.pf2-pad {
+  position: absolute;
+  left: 22px;
+  bottom: -12px;
+  width: 30px;
+  height: 30px;
+}
+.pf2-pad svg,
+.pf2-di .pf2-gl svg {
+  width: 68%;
+  height: 68%;
+}
+.pf2-go {
+  position: relative;
+  color: #4a3aa8;
+}
+.pf2-go svg {
+  fill: none;
+}
+.pf2-di,
+.pf2-cp {
+  flex: 1;
+  min-height: 58px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+}
+.pf2-di {
+  color: #fff;
+  background: linear-gradient(165deg, #5fd0b4, #1f7a86);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 2px rgba(255, 255, 255, 0.7), 0 6px 14px rgba(5, 30, 50, 0.35);
+}
+.pf2-di::before {
+  top: -22px;
+  right: auto;
+  left: 30px;
+  width: 80px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.pf2-di .pf2-gl {
+  position: relative;
+  width: 38px;
+  height: 38px;
+}
+.pf2-di b {
+  position: relative;
+  font-size: 16px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.pf2-perle {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 34% 28%, #fff 0 16%, #ffe9a8 34%, #f2b04a 72%, #c97d1f 100%);
+  box-shadow: inset 0 -2px 3px rgba(120, 60, 0, 0.35), 0 2px 5px rgba(0, 30, 40, 0.35);
+  color: #5a3208;
+  font-size: 12px;
+  font-weight: 900;
+}
+.pf2-bu1,
+.pf2-bu2 {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  width: 8px;
+  height: 8px;
+  top: 6px;
+  right: 36px;
+}
+.pf2-bu2 {
+  width: 5px;
+  height: 5px;
+  top: 30px;
+  right: 34px;
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.pf2-cp {
+  justify-content: center;
+  border: 1.5px dashed rgba(255, 255, 255, 0.4) !important;
+  background: rgba(10, 22, 60, 0.45);
+  color: #c4d2f2;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: default !important;
+}
+.pf2-cp svg,
+.pf2-mod svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.pf2-mod {
+  min-height: 52px;
+  border-radius: 99px;
+  background: #fff;
+  color: #121a4e;
+  font-weight: 900;
+  font-size: 16px;
+  box-shadow: 0 4px 12px rgba(10, 20, 60, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+/* jeux préférés */
+.pf2-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pf2-sec h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.pf2-nb {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: rgba(10, 20, 60, 0.5);
+  font-size: 13px;
+  vertical-align: 3px;
+}
+.pf2-rk {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 900;
+  color: #121a4e;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.75) 0 8%, var(--r1, #eef6ff) 30%, var(--r2, #a9c4e8) 100%);
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.18), inset 0 2px 3px rgba(255, 255, 255, 0.6), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.pf2-gi {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.pf2-gi svg {
+  width: 100%;
+  height: 100%;
+}
+.pf2-pr {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 99px;
+  background: #fff;
+  color: #121a4e;
+  font-weight: 900;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pf2-t1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.45) 0 1.5px, transparent 2px) 0 0 / 22px 22px,
+    linear-gradient(165deg, #e8b45a, #9a5a36);
+}
+.pf2-t1 .pf2-rk {
+  --r1: #ffe9a8;
+  --r2: #d99a3a;
+  width: 58px;
+  height: 58px;
+  font-size: 28px;
+  color: #6a3d10;
+}
+.pf2-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.pf2-gn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.pf2-t1 b,
+.pf2-t2 b {
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.pf2-t1 b {
+  font-size: 19px;
+}
+.pf2-t1 .pf2-pr {
+  font-size: 14px;
+}
+.pf2-t23 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pf2-t2 {
+  padding: 12px 10px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  background: linear-gradient(165deg, #7ec8ee, #3463b0);
+}
+.pf2-t2.k3 {
+  background: linear-gradient(165deg, #6fae86, #2a5a6a);
+}
+.pf2-t2.k3 .pf2-rk {
+  --r1: #ffd2b0;
+  --r2: #c98455;
+}
+.pf2-t2 b {
+  font-size: 15px;
+  line-height: 1.15;
+}
+.pf2-t2 .pf2-gi {
+  margin: -2px 0 -4px;
+}
+.pf2-tg {
+  min-height: 48px;
+  padding: 0 8px 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(10, 22, 60, 0.5);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.pf2-tg.on {
+  border-radius: 24px 24px 0 0;
+}
+.pf2-ch {
+  width: 34px;
+  height: 34px;
+}
+.pf2-ch svg {
+  fill: none;
+  width: 14px;
+  height: 14px;
+  transition: transform 0.25s;
+}
+.pf2-tg.on .pf2-ch svg {
+  transform: rotate(180deg);
+}
+.pf2-ls {
+  margin-top: -10px;
+  padding: 2px 14px 6px;
+  border-radius: 0 0 24px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 22, 60, 0.5);
+  animation: pf2Ls 0.25s ease;
+}
+@keyframes pf2Ls {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+body.calm .pf2-ls {
+  animation: none;
+}
+.pf2-li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.pf2-li:last-child {
+  border-bottom: 0;
+}
+.pf2-li .pf2-rk {
+  --r1: #9ad8ff;
+  --r2: #3a7fd0;
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
+  color: #fff;
+}
+.pf2-li .pf2-gi {
+  width: 22px;
+  height: 22px;
+}
+.pf2-li b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 800;
+  font-size: 15px;
+  color: #fff;
+}
+.pf2-li > span:last-child {
+  font-size: 13px;
+  font-weight: 800;
+  color: #c4d2f2;
+  white-space: nowrap;
+}
+/* hublots */
+.pf2-hbs {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  margin: 0 -14px;
+  padding: 6px 14px 10px;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+.pf2-hbs::-webkit-scrollbar {
+  display: none;
+}
+.pf2-hb {
+  flex: none;
+  width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  scroll-snap-align: start;
+  text-align: center;
+}
+.pf2-hb b {
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.pf2-hb .pf2-pr {
+  margin-top: -3px;
+  font-size: 12.5px;
+}
+.pf2-hub {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #2f6aa8;
+  box-shadow: inset 0 0 0 7px #b9792e, inset 0 0 0 10px #ffe9a8, inset 0 0 0 13px #c98a3a, 0 6px 10px rgba(0, 0, 0, 0.3);
+}
+.pf2-vi {
+  position: absolute;
+  inset: 0;
+}
+.pf2-fi {
+  position: absolute;
+  width: 34%;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.pf2-fi svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pf2-rf {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 7px #b9792e, inset 0 0 0 10px #ffe9a8, inset 0 0 0 13px #c98a3a, inset 0 0 18px 13px rgba(10, 30, 60, 0.35);
+  background: radial-gradient(70% 40% at 32% 22%, rgba(255, 255, 255, 0.35), transparent 60%);
+}
+/* panneau « Modifier mon profil » */
+.pf2-sh {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(5, 12, 40, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.pf2-shp {
+  width: min(520px, 100%);
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 10px 18px 26px;
+  border-radius: 30px 30px 0 0;
+  background: #1d417f;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #f2f0fa;
+  animation: pf2Sh 0.3s ease;
+}
+@keyframes pf2Sh {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+body.calm .pf2-shp {
+  animation: none;
+}
+.pf2-gr {
+  display: block;
+  width: 46px;
+  height: 5px;
+  margin: 0 auto;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fff, #dfe9ff);
+}
+.pf2-shh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pf2-shh h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  color: #fff;
+}
+.pf2-shh .pf2-gl {
+  width: 36px;
+  height: 36px;
+}
+.pf2-shh .pf2-gl svg {
+  fill: none;
+  width: 14px;
+  height: 14px;
+}
+.pf2-lb {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #c4d2f2;
+}
+.pf2-row {
+  display: flex;
+  gap: 8px;
+}
+.pf2-in {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #121a4e;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+}
+.pf2-ok,
+.pf2-fin {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  color: #121a4e;
+  font: inherit;
+  font-weight: 900;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(10, 20, 60, 0.4);
+  cursor: pointer;
+}
+.pf2-fin {
+  min-height: 52px;
+  margin-top: 8px;
+  font-size: 16px;
+}
+.pf2-fds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.pf2-ft {
+  position: relative;
+  height: 92px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #2f6aa8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 14px rgba(0, 0, 0, 0.18);
+  font: inherit;
+  cursor: pointer;
+}
+.pf2-ft.on {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.pf2-ft:disabled {
+  cursor: default;
+}
+.pf2-ft:disabled .pf2-fv {
+  filter: grayscale(0.7) brightness(0.55);
+}
+.pf2-fv {
+  position: absolute;
+  inset: 0;
+}
+.pf2-ft em {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(10, 22, 60, 0.55);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  font-style: normal;
+}
+.pf2-lk {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 22px;
+  color: #fff;
+}
+.pf2-lk svg {
+  width: 100%;
+  height: 100%;
+}
+.pf2-ft b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 4px 2px 5px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #121a4e;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pf2-note {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #c4d2f2;
+}
+.pf2-ave {
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(10, 22, 60, 0.45);
+}
+.pf2-ave .sy-h:first-child {
+  margin-top: 0;
+}
+/* le panneau passe devant la barre du bas (#soc crée son propre empilement) */
+body:has(.pf2-sh) #nav {
+  display: none;
+}
