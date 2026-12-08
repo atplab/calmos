@@ -99819,7 +99819,7 @@ function prefScreen() {
     )
     .join(
       "",
-    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1710 · gs962${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
+    )}</div></div><button class="tg" data-a="kbl"><span>Clavier du mot du jour</span><b>${"azerty" === e.kbd ? "AZERTY" : "QWERTY"}</b></button></section>${syncHTML()}<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="ntSet"><span>Notifications<small>Choisir celles reçues hors de l’appli</small></span><b>›</b></button></section>${window.CalmosUpdate ? '<section class="glass play pf" style="margin:0 0 12px"><button class="tg" data-a="otaCheck"><span>Mettre à jour l’application<small id="otas">Vérifier si une nouvelle version est disponible</small></span><b>↻</b></button></section>' : ""}<section class="glass play pf"><button class="tg" data-a="oth"><span>Autres paramètres et informations<small>Âge et protection familiale, publicité, à propos, compte</small></span><b>›</b></button></section><p id="appv" style="text-align:center;font-size:12px;opacity:.55;margin:18px 0 6px">Version v1711 · gs963${window.__ota ? " · maj : " + window.__ota : ""}</p>`),
     (() => {
       try {
         caches.keys().then((k) => {
@@ -99828,7 +99828,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version v1710 · gs962 · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = "Version v1711 · gs963 · cache actif : " + c.replace("nds-", ""));
         });
       } catch (e) {}
     })());
@@ -105678,13 +105678,43 @@ let quiet = !1;
 const esc = (e) =>
   String(e).replace(/[&<>"]/g, (e) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[e]);
 const cnt = (e) => e.lv.reduce((e, t) => e + t.filter(Boolean).length, 0);
+/* Niveaux par mode (déc. 2026) : la ligne lv d'un jeu = toujours sa clé de base (c:planetes = Fruits…),
+   jamais le mode ouvert ; les autres modes voyagent à part dans lm (une chaîne de 0/1 par clé).
+   Avant, lv suivait ckey() = mode ouvert : les niveaux d'un mode étaient recopiés dans un autre.
+   Les documents sans v2 (anciennes versions) ne sont plus lus pour les jeux à modes. */
+const LMV = ["planetes_e", "planetes_o", "planetes_n", "caches_c", "sudoku_nb", "sudoku_m"];
+const LMJ = new Set(["planetes", "caches", "sudoku"]);
+const lmRead = () =>
+  Object.fromEntries(LMV.map((k) => [k, Array.from({ length: NLM }, (t, a) => !!st.get("c:" + k + ":" + a, !1))]));
+/* Remise à 0 unique du mode Sous l'eau (niveaux recopiés par l'ancien bug), avant toute synchro */
+(() => {
+  try {
+    if (st.get("mig:eau0", !1)) return;
+    const re = /^(c|k):planetes_e:\d+$/;
+    Object.keys(localStorage)
+      .filter((k) => re.test(k))
+      .forEach((k) => localStorage.removeItem(k));
+    Object.keys(mem)
+      .filter((k) => re.test(k))
+      .forEach((k) => delete mem[k]);
+    quiet = !0;
+    st.set("mig:eau0", 1);
+  } catch (e) {
+  } finally {
+    quiet = !1;
+  }
+})();
 function readState() {
   return {
     ep: 15 & st.get("sync:ep", 0),
     fl: Math.max(0, Math.min(1e8, 0 | fl)),
     lv: G.map((e) =>
-      Array.from({ length: NLM }, (t, a) => a < nl(e.id) && !!st.get(ckey(e.id) + ":" + a, !1)),
+      Array.from(
+        { length: NLM },
+        (t, a) => (LMJ.has(e.id) || a < nl(e.id)) && !!st.get("c:" + e.id + ":" + a, !1),
+      ),
     ),
+    lm: lmRead(),
   };
 }
 const LSN = { match3: 20, memo: 20, maze: 20, cherche: 12, phrase: 20, caches: 20, tournade: 8, sudoku: 8 };
@@ -105797,7 +105827,7 @@ function merge(e, t) {
     lv: a,
   });
 }
-const same = (e, t) => JSON.stringify([e.ep, e.fl, e.lv]) === JSON.stringify([t.ep, t.fl, t.lv]);
+const same = (e, t) => JSON.stringify([e.ep, e.fl, e.lv, e.lm || null]) === JSON.stringify([t.ep, t.fl, t.lv, t.lm || null]);
 function aqMerge(e, t) {
   const a = [e].concat(t || []).filter((e) => e && "object" == typeof e && e.f && "object" == typeof e.f);
   if (!a.length) return null;
@@ -105917,9 +105947,15 @@ function applyState(e) {
     }
     (G.forEach((t, a) =>
       e.lv[a].forEach((e, a) => {
-        e && st.set(ckey(t.id) + ":" + a, !0);
+        e && st.set("c:" + t.id + ":" + a, !0);
       }),
     ),
+      e.lm &&
+        LMV.forEach((k) =>
+          (e.lm[k] || []).forEach((v, a) => {
+            v && st.set("c:" + k + ":" + a, !0);
+          }),
+        ),
       (fl = e.fl),
       (window.__flBrut = 1),
       st.set("fl", fl),
@@ -106063,13 +106099,30 @@ function onSnap(e) {
     i = o.reduce((e, t) => e + (+t.n || 0), 0),
     r = readState(),
     l = n !== a,
-    c = G.map((e, t) =>
+    c = G.map((g, t) =>
       Array.from(
         { length: NLM },
         (e, a) =>
           (!l && r.lv[t][a]) ||
-          o.some((e) => "string" == typeof e.lv && e.nl > a && "1" === e.lv[t * e.nl + a]),
+          o.some(
+            (s) =>
+              "string" == typeof s.lv &&
+              s.nl > a &&
+              (s.v2 || !LMJ.has(g.id)) &&
+              "1" === s.lv[t * s.nl + a],
+          ),
       ),
+    ),
+    lm = Object.fromEntries(
+      LMV.map((k) => [
+        k,
+        Array.from(
+          { length: NLM },
+          (e, a) =>
+            (!l && r.lm[k][a]) ||
+            o.some((s) => s.v2 && s.lm && "string" == typeof s.lm[k] && "1" === s.lm[k][a]),
+        ),
+      ]),
     );
   l &&
     (st.set("sync:gb", Math.max(0, ...o.map((e) => +e.gb || 0))),
@@ -106117,7 +106170,7 @@ function onSnap(e) {
         return null;
       }
     })(),
-    m = { ep: n, fl: d, lv: c, rep: l, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe };
+    m = { ep: n, fl: d, lv: c, lm, rep: l, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe };
   ((!l &&
     same(m, r) &&
     JSON.stringify(f) === JSON.stringify(st.get("aq", null)) &&
@@ -106172,6 +106225,8 @@ async function push() {
         .flat()
         .map((e) => (e ? 1 : 0))
         .join(""),
+      v2: 1,
+      lm: Object.fromEntries(Object.entries(e.lm).map(([k, v]) => [k, v.map((x) => (x ? 1 : 0)).join("")])),
       n:
         e.fl -
         (+st.get("sync:b", 0) || 0) -
