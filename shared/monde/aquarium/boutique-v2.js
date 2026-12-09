@@ -703,7 +703,7 @@ ${pkAchat(k, 1)}
         return `<div class="bqc iv ${o.m} ${s}" data-a="${"f" === t ? "aqtg" : "aqdt"}" data-v="${x.id}" data-k="${t}:${x.id}" role="button" tabindex="0" aria-label="${esc(o.nom)}"><span class="bqb ${s}">${esc(bad)}</span>${cp}<div class="bqart${"d" === t ? " dq" : ""}">${art}</div><b class="bqn">${th}${esc(o.nom)}</b><span class="bqp iv-${s}">${BT[s]}</span></div>`;
       })
       .join("");
-    grille(C, "inv:" + IV.tab + ":" + IV.f, cartesH, F, "bqif", L.length ? "Rien dans cette catégorie." : "Rien pour l’instant : va faire un tour à la boutique.");
+    grille(C, "inv:" + IV.tab + ":" + IV.f, cartesH, F, "bqif", "", L.length ? "Rien dans cette catégorie." : "Rien pour l’instant : va faire un tour à la boutique.");
     const l = $("#aql");
     l && (typeof aqpO === "function" && Object.keys(aqpO(e)).length ? (l.dataset.ps = aqpSig(e)) : delete l.dataset.ps);
   }

@@ -115,7 +115,8 @@ function aqAdopt(e, t) {
     aqinv: () => aqTabTo("inv"),
     aqclose: () => aqShut(),
     aqed: () => {
-      ((aqEd = !aqEd), aqEd && aqShut(), aquaRefresh(), aqEd || aqTabTo("inv"));
+      /* fin du placement : on reste dans l’aquarium (plus d’ouverture de l’inventaire) */
+      ((aqEd = !aqEd), aqEd && aqShut(), aquaRefresh());
     },
     aqpr: () => {
       const e = aqRead();

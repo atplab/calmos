@@ -43,7 +43,9 @@
     document.querySelectorAll('#tank .dc[data-id="' + sel + '"]').forEach((el) => (el.style.rotate = r + "deg"));
     aqPanel();
   };
-  Object.assign(act, { aqzm: (v) => zoom(+v), aqrt: (v) => rot(+v) });
+  Object.assign(act, { aqzm: (v) => (zoom(+v), window.AQDD && AQDD.caler()), aqrt: (v) => (rot(+v), window.AQDD && AQDD.caler()) });
+  /* déplacement direct (deplacer-direct.js) : choisit le décor que visent − / + / ↺ / ↻ */
+  window.AQTD = { choisir: (id) => (sel = id) };
   /* pincer à deux doigts pendant un déplacement : agrandit / rétrécit (centre conservé) */
   const pts = new Map();
   let pin = null;

@@ -99834,7 +99834,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1750 · gs1002";
+const APPV = "v1760 · gs1012";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -105059,7 +105059,8 @@ function aqAdopt(e, t) {
     aqinv: () => aqTabTo("inv"),
     aqclose: () => aqShut(),
     aqed: () => {
-      ((aqEd = !aqEd), aqEd && aqShut(), aquaRefresh(), aqEd || aqTabTo("inv"));
+      /* fin du placement : on reste dans l’aquarium (plus d’ouverture de l’inventaire) */
+      ((aqEd = !aqEd), aqEd && aqShut(), aquaRefresh());
     },
     aqpr: () => {
       const e = aqRead();
@@ -187538,7 +187539,9 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
     document.querySelectorAll('#tank .dc[data-id="' + sel + '"]').forEach((el) => (el.style.rotate = r + "deg"));
     aqPanel();
   };
-  Object.assign(act, { aqzm: (v) => zoom(+v), aqrt: (v) => rot(+v) });
+  Object.assign(act, { aqzm: (v) => (zoom(+v), window.AQDD && AQDD.caler()), aqrt: (v) => (rot(+v), window.AQDD && AQDD.caler()) });
+  /* déplacement direct (deplacer-direct.js) : choisit le décor que visent − / + / ↺ / ↻ */
+  window.AQTD = { choisir: (id) => (sel = id) };
   /* pincer à deux doigts pendant un déplacement : agrandit / rétrécit (centre conservé) */
   const pts = new Map();
   let pin = null;
@@ -191400,6 +191403,147 @@ const AQ3 = (() => {
     }
   }
 
+  /* ---------- aperçu d'adoption (déc. 2026) : un seul animal, nageant sur place, dans un petit rendu à part.
+     Pour chauffer le moins possible : l'aquarium (caché sous la fiche) est figé tant que l'aperçu est ouvert,
+     30 images/s au plus, résolution ≤ 2×, une seule image en mode calme ; tout est libéré à la fermeture. ---------- */
+  let PV = null;
+  A.apercu = (cv, id) => {
+    A.finApercu();
+    if (!A.ok || !A.especes[id] || !cv) return !1;
+    let f, R;
+    const avant = new Set(SF.children);
+    try {
+      f = A.especes[id](K);
+    } catch (x) {
+      console.warn("AQ3 apercu", id, x);
+      return !1;
+    }
+    /* l'animal ne doit pas vivre dans le bassin : on retire ce que sa création y a ajouté */
+    SF.children.filter((o) => !avant.has(o)).forEach((o) => SF.remove(o));
+    const i = crs.indexOf(f);
+    i >= 0 && crs.splice(i, 1);
+    for (let j = hits.length - 1; j >= 0; j--) if (hits[j].userData.c === f) hits.splice(j, 1);
+    try {
+      R = new T.WebGLRenderer({ canvas: cv, antialias: !0, alpha: !0, powerPreference: "low-power" });
+    } catch (x) {
+      return !1;
+    }
+    R.outputEncoding = T.sRGBEncoding;
+    R.setClearColor(0, 0);
+    const S = new T.Scene(), Cp = new T.PerspectiveCamera(30, 1, 0.1, 80);
+    const a = new T.HemisphereLight(0xd6f2ff, 0x4a6a58, 0.9), d = new T.DirectionalLight(0xfff4e2, 1.1), r = new T.DirectionalLight(0x9fdcff, 0.5);
+    d.position.set(2, 7, 5);
+    r.position.set(-4, 3, -5);
+    S.add(a, d, r, f.g);
+    /* cadrage : boîte de l'animal de profil, centrée, qui remplit ~70 % du cadre */
+    f.pos.set(0, 0, 0);
+    f.vel.set(0, 0, 0);
+    f.yaw = 0;
+    f.bank = f.pitch = 0;
+    /* une image de mise à jour avant de mesurer (bancs : les poissons se placent dans update) */
+    try {
+      f.pause = 9;
+      for (let k = 0; k < 90; k++) (f.vel.set(0, 0, 0), f.pos.set(0, 0, 0), f.update(0.033));
+    } catch (x) {}
+    f.pos.set(0, 0, 0);
+    f.g.position.set(0, 0, 0);
+    f.g.rotation.set(0, 0, 0);
+    f.g.updateMatrixWorld(!0);
+    const bx = new T.Box3().setFromObject(f.g), c = bx.getCenter(new V3()), sz = bx.getSize(new V3());
+    PV = { cv, R, S, Cp, f, c, sz, t: 0, last: 0, raf: 0, n: 0, w: 0, h: 0 };
+    const taille = () => {
+      const w = cv.clientWidth || 300, h = cv.clientHeight || 200;
+      if (w === PV.w && h === PV.h) return;
+      PV.w = w;
+      PV.h = h;
+      R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      R.setSize(w, h, !1);
+      Cp.aspect = w / h;
+      const fov = (Cp.fov * Math.PI) / 180, larg = Math.max(sz.x, sz.z) * 1.3, haut = sz.y * 1.2;
+      const dist = Math.max(haut / 0.7 / (2 * Math.tan(fov / 2)), larg / 0.72 / (2 * Math.tan(fov / 2) * Cp.aspect));
+      Cp.position.set(0, dist * 0.12, dist);
+      Cp.lookAt(0, 0, 0);
+      Cp.near = dist / 20;
+      Cp.far = dist * 4;
+      Cp.updateProjectionMatrix();
+    };
+    const image = (dt) => {
+      const P = PV, f = P.f, lent = calme();
+      P.t += dt;
+      /* geste du toucher : pendant ~3 s l'animal fait SON geste (moteur laissé libre), sinon il nage sur place */
+      const libreT = P.joie > 0;
+      if (!libreT) {
+        f.pause = 9;
+        f.vel.set(0, 0, 0);
+        f.pos.set(0, 0, 0);
+        f.mode = 0;
+      }
+      try {
+        f.update(lent ? 0 : dt);
+      } catch (x) {}
+      /* nage sur place : léger balancement de profil, petite houle, un peu de trois quarts */
+      const k = lent ? 0 : 1, t = P.t;
+      /* toucher : joie visible quelle que soit l'espèce (petit bond + tour sur lui-même), en plus de son geste */
+      const rx = 0.05 * Math.sin(t * 0.8) * k, ry = -0.32 + 0.22 * Math.sin(t * 0.45) * k, rz = 0.04 * Math.sin(t * 0.9 + 1) * k;
+      const bx = -c.x, by = -c.y + 0.04 * sz.y * Math.sin(t * 1.1) * k, bz = -c.z;
+      if (libreT) {
+        P.joie = Math.max(0, P.joie - dt);
+        /* fondu d'entrée et de sortie (0,35 s) ; ses déplacements restent dans le cadre */
+        const w = Math.min(1, (3 - P.joie) / 0.35, P.joie / 0.35), L = 0.22 * Math.max(sz.x, sz.y);
+        const cl = (v) => Math.max(-L, Math.min(L, v * 0.45));
+        const r = f.g.rotation;
+        f.g.position.set(bx + cl(f.pos.x) * w, by + cl(f.pos.y) * w, bz + cl(f.pos.z) * 0.5 * w);
+        f.g.rotation.set(rx + (r.x - rx) * w, ry + (r.y - P.y0) * w, rz + (r.z - rz) * w);
+        if (!P.joie) f.pos.set(0, 0, 0);
+      } else {
+        f.g.position.set(bx, by, bz);
+        f.g.rotation.set(rx, ry, rz);
+      }
+      R.render(S, Cp);
+    };
+    const boucle = (now) => {
+      if (!PV) return;
+      PV.raf = requestAnimationFrame(boucle);
+      if (document.hidden || !cv.isConnected) return void (PV.last = 0);
+      if (now - PV.last < 32) return;
+      const dt = PV.last ? Math.min(0.05, (now - PV.last) / 1000) : 0.016;
+      PV.last = now;
+      taille();
+      image(dt);
+      /* mode calme : une seule image, puis plus rien */
+      if (calme() && ++PV.n > 1) cancelAnimationFrame(PV.raf), (PV.raf = 0);
+    };
+    PV.raf = requestAnimationFrame(boucle);
+    PV.toucher = () => {
+      if (!PV || calme() || PV.joie > 0.5) return !1;
+      PV.joie = 3;
+      /* le moteur repart de sa position et de son cap actuels */
+      PV.f.pause = 0;
+      PV.f.pos.set(0, 0, 0);
+      PV.f.yaw = 0;
+      PV.y0 = 0;
+      /* son propre geste (ex. le globe gonfle) ; ce qui le ferait partir ailleurs est neutralisé à chaque image */
+      try {
+        PV.f.tap && PV.f.tap();
+      } catch (x) {}
+      return !0;
+    };
+    return !0;
+  };
+  A.toucherApercu = () => PV && PV.toucher && PV.toucher();
+  A.finApercu = () => {
+    if (!PV) return;
+    const P = PV;
+    PV = null;
+    cancelAnimationFrame(P.raf);
+    try {
+      P.S.remove(P.f.g);
+      P.R.dispose();
+      P.R.forceContextLoss();
+    } catch (x) {}
+    dirtyB = 1;
+  };
+
   /* ---------- boucle ---------- */
   function loop(now) {
     raf = 0;
@@ -191407,7 +191551,8 @@ const AQ3 = (() => {
     if (!t) return void (tank = null);
     if (t !== tank) attach(t);
     raf = requestAnimationFrame(loop);
-    if (document.hidden || t.closest(".gdn")) return void (last = 0);
+    /* aperçu d'adoption ouvert : le bassin, caché dessous, ne calcule plus rien */
+    if (PV || document.hidden || t.closest(".gdn")) return void (last = 0);
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
     last = now;
     fr++;
@@ -207489,14 +207634,14 @@ body.calm #aqrb .aqrbc{transform:none}`;
     (e) => {
       if (!dansBassin(e)) return;
       cancelAnimationFrame(inert);
-      P.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), dc: !!e.target.closest(".dc.mv") });
+      P.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), dc: !!e.target.closest(".dc.mv"), dd: !!(window.AQDD && AQDD.sur(e)) });
       const ed = typeof aqEd !== "undefined" && aqEd;
       if (S().z === 1) {
         /* vue d'ensemble : on admire, rien à toucher */
         e.stopPropagation();
         bloquerClic();
       }
-      if (P.size === 2 && !ed) {
+      if (P.size === 2 && !ed && !(window.AQDD && AQDD.tient())) {
         const [a, b] = [...P.values()];
         lacher3D();
         g = { type: "pince", d0: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, fait: 0 };
@@ -207526,8 +207671,8 @@ body.calm #aqrb .aqrbc{transform:none}`;
         g.my = my;
         return;
       }
-      if (ed) {
-        if (p.dc) bord(e);
+      if (ed || p.dd) {
+        if (p.dc || (p.dd && AQDD.tient())) bord(e);
         return;
       }
       if (!g && P.size === 1 && peutDefiler() && !$("#aqstw") && Math.hypot(p.x - p.x0, p.y - p.y0) > 9) {
@@ -214041,6 +214186,22 @@ body:has(.bqkpop) #gtoast {
   margin-top: 12px;
   justify-content: center;
 }
+
+/* v1753 (demandé) : comme les packs, les grilles de la boutique et de l'inventaire défilent jusqu'à la ligne sous les onglets */
+#aqsh .bqcorps > .bqgw:first-child,
+#aqsh .bqcorps > .bqhaut:first-child,
+#aqsh .bqcorps > .bqaq:first-child {
+  margin-top: -24px;
+}
+#aqsh .bqcorps > .bqgw:first-child > .bqg {
+  padding-top: 12px;
+}
+#aqsh .bqcorps > .bqhaut:first-child {
+  padding-top: 10px;
+}
+#aqsh .bqcorps > .bqhaut + .bqgw {
+  margin-top: 6px;
+}
 </style><script id="aqbq2j">/* Nouvelle boutique de l'aquarium (étape 6, déc. 2026 ; maquette validée par l'utilisateur : mélange A + C).
    Feuille qui monte du bas, 5 sections en bulles illustrées (Poissons, Décors, Plantes et coraux, Spéciaux, Packs),
    fond qui change de teinte et de motif selon la section, cartes sur 3 rangées (2 en tablette) qui défilent
@@ -214746,7 +214907,7 @@ ${pkAchat(k, 1)}
         return `<div class="bqc iv ${o.m} ${s}" data-a="${"f" === t ? "aqtg" : "aqdt"}" data-v="${x.id}" data-k="${t}:${x.id}" role="button" tabindex="0" aria-label="${esc(o.nom)}"><span class="bqb ${s}">${esc(bad)}</span>${cp}<div class="bqart${"d" === t ? " dq" : ""}">${art}</div><b class="bqn">${th}${esc(o.nom)}</b><span class="bqp iv-${s}">${BT[s]}</span></div>`;
       })
       .join("");
-    grille(C, "inv:" + IV.tab + ":" + IV.f, cartesH, F, "bqif", L.length ? "Rien dans cette catégorie." : "Rien pour l’instant : va faire un tour à la boutique.");
+    grille(C, "inv:" + IV.tab + ":" + IV.f, cartesH, F, "bqif", "", L.length ? "Rien dans cette catégorie." : "Rien pour l’instant : va faire un tour à la boutique.");
     const l = $("#aql");
     l && (typeof aqpO === "function" && Object.keys(aqpO(e)).length ? (l.dataset.ps = aqpSig(e)) : delete l.dataset.ps);
   }
@@ -218927,6 +219088,1162 @@ body.calm .pou-cad {
   };
   setTimeout(boucle, 12000 + Math.random() * 8000);
   window.AQPOU = { visite: (id, b) => ((enCours = 0), visite(id, b, 1)), groupe: (id) => ((enCours = 0), groupe(id, 1)), cadeau: () => cadeau(1) };
+})();
+</script><style id="aqddc">/* Déplacement direct des décors : halo du décor choisi + barre flottante (style des boutons ronds de l'aquarium) */
+.tank .dc.ddsel,
+.tank .dc.drag {
+  z-index: 50;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px rgba(255, 255, 255, 0.75)) !important;
+}
+.tank .dc.drag {
+  cursor: grabbing;
+  touch-action: none;
+}
+#aqdd {
+  display: none;
+  position: fixed;
+  z-index: 60;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(20, 70, 120, 0.92), rgba(10, 40, 80, 0.94));
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 22px rgba(0, 20, 50, 0.45);
+  animation: aqddIn 0.22s ease-out;
+}
+body.aqdd #aqdd {
+  display: flex;
+}
+#aqdd button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  background: linear-gradient(180deg, #3aa3e0, #1c6fb8);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+#aqdd button:active {
+  transform: scale(0.92);
+}
+#aqdd button.ok {
+  background: linear-gradient(180deg, #5fd07a, #2c9a4c);
+}
+#aqdd svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes aqddIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+}
+body.calm #aqdd {
+  animation: none;
+}
+</style><script id="aqddj">/* Déplacement direct des décors (déc. 2026, demandé) : hors du mode placement, toucher un décor puis glisser
+   le déplace ; une fois lâché, une barre flottante (− / + / ↺ / ↻ / ✓) apparaît au-dessus de lui.
+   Simple toucher sans glisser = animation habituelle (act.aqdc). Toucher ailleurs ou ✓ = fin.
+   Taille et rotation = taille-decors.js (AQTD.choisir + act.aqzm / act.aqrt). vue.js lit AQDD.sur/tient
+   pour ne pas faire glisser la vue pendant qu'on tient un décor (et défiler près des bords). */
+(() => {
+  const SEUIL = 8;
+  let T = null, /* décor touché : {id, el, x0, y0, pid, go} */
+    sel = null; /* décor choisi après un déplacement */
+  const vue = () => (typeof AQVUE !== "undefined" && AQVUE.etat ? AQVUE.etat() : { z: 0 });
+  const cible = (e) => {
+    if (typeof aqEd !== "undefined" && aqEd) return null;
+    const el = e.target instanceof Element && e.target.closest("#tank .dc[data-id]");
+    if (!el || el.closest(".gdn") || !el.closest("#app .aqfs") || el.classList.contains("lgo")) return null;
+    const n = dget(el.dataset.id);
+    return n && !n.fix && vue().z !== 1 ? el : null;
+  };
+  const barre = () => {
+    let b = document.getElementById("aqdd");
+    if (!b) {
+      b = document.createElement("div");
+      b.id = "aqdd";
+      b.innerHTML =
+        '<button data-a="aqzm" data-v="-1" aria-label="Rétrécir"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>' +
+        '<button data-a="aqzm" data-v="1" aria-label="Agrandir"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>' +
+        '<button data-a="aqrt" data-v="-1" aria-label="Tourner à gauche"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M4 4v5h5"/></svg></button>' +
+        '<button data-a="aqrt" data-v="1" aria-label="Tourner à droite"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M20 4v5h-5"/></svg></button>' +
+        '<button class="ok" data-a="aqddok" aria-label="Terminé"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>';
+      document.body.appendChild(b);
+    }
+    return b;
+  };
+  const elSel = () => sel && document.querySelector('#tank .dc[data-id="' + sel + '"]');
+  const caler = () => {
+    const b = document.getElementById("aqdd"), el = elSel();
+    if (!b || !sel) return;
+    if (!el) return fin();
+    const r = el.getBoundingClientRect(), W = innerWidth, bw = b.offsetWidth || 260, bh = b.offsetHeight || 54;
+    let x = r.left + r.width / 2 - bw / 2, y = r.top - bh - 12;
+    if (y < 70) y = r.bottom + 12;
+    y = Math.min(y, innerHeight - bh - 150);
+    x = Math.max(8, Math.min(W - bw - 8, x));
+    b.style.left = x + "px";
+    b.style.top = Math.max(70, y) + "px";
+  };
+  const choisir = (id) => {
+    document.querySelectorAll("#tank .dc.ddsel").forEach((x) => x.classList.remove("ddsel"));
+    sel = id;
+    window.AQTD && AQTD.choisir(id);
+    const el = elSel();
+    el && el.classList.add("ddsel");
+    const b = barre();
+    document.body.classList.add("aqdd");
+    requestAnimationFrame(caler);
+    clearInterval(b._iv);
+    b._iv = setInterval(() => {
+      if (!document.querySelector("#app .aqfs") || (typeof aqEd !== "undefined" && aqEd) || document.querySelector("#aqsh.open")) return fin();
+      const e = elSel();
+      if (e && !e.classList.contains("ddsel")) e.classList.add("ddsel"); /* l'aquarium a été redessiné */
+      caler();
+    }, 400);
+  };
+  const fin = () => {
+    const b = document.getElementById("aqdd");
+    b && clearInterval(b._iv);
+    document.querySelectorAll("#tank .dc.ddsel").forEach((x) => x.classList.remove("ddsel"));
+    document.body.classList.remove("aqdd");
+    sel = null;
+  };
+  const avaler = () => {
+    const sw = (ev) => (ev.stopPropagation(), ev.preventDefault());
+    addEventListener("click", sw, { capture: !0, once: !0 });
+    setTimeout(() => removeEventListener("click", sw, !0), 400);
+  };
+  const poser = (e) => {
+    const n = dget(T.id), r = $("#tank").getBoundingClientRect();
+    if (!n || !r.width) return;
+    r.height && (AQR = r.width / r.height);
+    const a = dcl(n, ((e.clientX - T.gx - r.left) / r.width) * 100, ((r.bottom - e.clientY - T.gy) / r.height) * 100, T.z);
+    T.x = a.x;
+    T.b = a.b;
+    T.el.style.left = a.x + "%";
+    "ceil" !== n.k && (T.el.style.bottom = a.b + "%");
+  };
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (e.target.closest && e.target.closest("#aqdd")) return;
+      const el = cible(e);
+      if (sel && (!el || el.dataset.id !== sel)) fin();
+      if (!el || T) return;
+      const o = dpos(dget(el.dataset.id), aqRead());
+      /* décalage du doigt dans le décor, en px « sans zoom » comme le calcul de poser() */
+      const r = $("#tank").getBoundingClientRect();
+      T = { id: el.dataset.id, el, pid: e.pointerId, x0: e.clientX, y0: e.clientY, go: 0, z: o.z, rt: o.r, gx: e.clientX - r.left - (o.x / 100) * r.width, gy: r.bottom - e.clientY - (o.b / 100) * r.height };
+      "ceil" === dget(T.id).k && (T.gy = 0);
+    },
+    !0,
+  );
+  document.addEventListener(
+    "pointermove",
+    (e) => {
+      if (!T || e.pointerId !== T.pid) return;
+      if (!T.go) {
+        if (Math.hypot(e.clientX - T.x0, e.clientY - T.y0) < SEUIL) return;
+        T.go = 1;
+        typeof AQ3 !== "undefined" && AQ3.lacher && AQ3.lacher();
+        T.el.classList.add("drag", "ddsel");
+        document.body.classList.remove("aqdd");
+        try {
+          T.el.setPointerCapture(e.pointerId);
+        } catch (x) {}
+      }
+      e.cancelable && e.preventDefault();
+      poser(e);
+    },
+    { capture: !0, passive: !1 },
+  );
+  const lacher = (e) => {
+    if (!T || (e && e.pointerId !== T.pid)) return;
+    const t = T;
+    T = null;
+    if (!t.go) return;
+    t.el.classList.remove("drag");
+    avaler();
+    if (t.x !== undefined) {
+      const s = aqRead();
+      s.p[t.id] = { x: +t.x.toFixed(2), b: +t.b.toFixed(2), t: Date.now(), z: t.z, r: t.rt };
+      aqSave(s);
+    }
+    typeof vib === "function" && vib(8);
+    choisir(t.id);
+  };
+  document.addEventListener("pointerup", lacher, !0);
+  document.addEventListener("pointercancel", lacher, !0);
+  addEventListener("resize", () => sel && caler());
+  Object.assign(act, { aqddok: () => fin() });
+  window.AQDD = { sur: (e) => !!cible(e), tient: () => !!(T && T.go), caler, fin, choisir };
+})();
+</script><script id="aqfij">/* Fiches des espèces pour l'écran d'adoption (déc. 2026, demandé) : window.AQFICHE[id] =
+   { l: où il vit dans la vraie vie, la: nom latin, d: description, t: taille, e: eau, m: ce qu'il mange }.
+   Espèces inventées : { inv: 1, d: "" } → « Né dans Calmos » ; la description est à écrire par l'utilisateur (d).
+   Les bébés de la Pouponnière sont de vraies espèces (faits réels sur les petits). */
+window.AQFICHE = {
+  rouge: { l: "Étangs et bassins du monde entier, venu de Chine", la: "Carassius auratus", d: "Il descend d’une carpe sauvage de Chine élevée depuis plus de mille ans. Contrairement à la légende, sa mémoire dure des mois, pas trois secondes.", t: "20 à 30 cm", e: "Douce", m: "Plantes, insectes" },
+  neon: { l: "Rivières de l’Amazonie (Pérou, Colombie, Brésil)", la: "Paracheirodon innesi", d: "Sa bande bleue brillante aide ses compagnons à se retrouver dans les eaux sombres de la forêt. Il vit toujours en banc.", t: "4 cm", e: "Douce", m: "Petits invertébrés" },
+  danio: { l: "Rivières et rizières d’Inde et du Bangladesh", la: "Danio rerio", d: "Rapide et joueur, il nage en banc près de la surface. Les scientifiques l’étudient beaucoup : il sait réparer ses nageoires et même son cœur.", t: "4 cm", e: "Douce", m: "Insectes, algues" },
+  cardinal: { l: "Rio Negro et Orénoque, en Amazonie", la: "Paracheirodon axelrodi", d: "Cousin du néon, sa bande rouge court tout le long du ventre. Il vit dans une eau couleur thé, teintée par les feuilles mortes.", t: "5 cm", e: "Douce", m: "Vers, petits crustacés" },
+  platy: { l: "Rivières du Mexique et d’Amérique centrale", la: "Xiphophorus maculatus", d: "La maman ne pond pas d’œufs : ses bébés naissent déjà capables de nager. Ses couleurs vives, comme ce corail, ont été créées par des éleveurs.", t: "6 cm", e: "Douce", m: "Algues, insectes" },
+  molly: { l: "Côtes et rivières, du Mexique à la Colombie", la: "Poecilia sphenops", d: "Il vit aussi bien en eau douce que dans l’eau un peu salée des estuaires. Il passe la journée à grignoter les algues sur les pierres.", t: "8 cm", e: "Douce ou saumâtre", m: "Algues" },
+  betta: { l: "Rizières et marais de Thaïlande et du Cambodge", la: "Betta splendens", d: "Il respire aussi l’air de la surface grâce à un organe spécial. Le mâle construit un nid de bulles pour protéger ses œufs.", t: "6 cm", e: "Douce", m: "Larves d’insectes" },
+  royal: { l: "Élevé à partir du combattant de Thaïlande", la: "Betta splendens", d: "Ses immenses nageoires en voile ont été sélectionnées par des éleveurs. Elles sont si lourdes qu’il aime se reposer sur une feuille près de la surface.", t: "6 cm", e: "Douce", m: "Larves d’insectes" },
+  gourami: { l: "Marais et forêts inondées de Malaisie, Sumatra et Bornéo", la: "Trichopodus leeri", d: "Ses nageoires du ventre, fines comme des fils, lui servent à toucher et à goûter autour de lui. Comme le betta, il respire l’air de la surface.", t: "12 cm", e: "Douce", m: "Insectes, plancton" },
+  globe: { l: "Récifs et lagons des mers chaudes", la: "Tetraodontidae", d: "Quand il a peur, il avale de l’eau et gonfle comme un ballon pour décourager les prédateurs. Ses dents soudées forment un bec qui croque les coquillages.", t: "20 à 50 cm", e: "Salée", m: "Coquillages, crabes" },
+  ange: { l: "Rivières calmes de l’Amazonie", la: "Pterophyllum scalare", d: "Son corps plat et haut lui permet de se glisser entre les tiges des plantes. Les parents gardent leurs œufs à tour de rôle.", t: "15 cm", e: "Douce", m: "Larves, petits crustacés" },
+  clown: { l: "Récifs de l’océan Indien et du Pacifique ouest", la: "Amphiprion ocellaris", d: "Il vit caché dans une anémone de mer. Une couche de mucus le protège des tentacules qui piquent tous les autres poissons. Tous naissent mâles : le plus grand du groupe devient la femelle.", t: "11 cm", e: "Salée", m: "Plancton, algues" },
+  hippo: { l: "Herbiers et récifs des mers chaudes et tempérées", la: "Hippocampus", d: "C’est le papa qui porte les œufs dans une poche sur son ventre, puis met au monde des centaines de bébés. Il s’accroche aux algues avec sa queue.", t: "Jusqu’à 35 cm", e: "Salée", m: "Minuscules crevettes" },
+  discus: { l: "Rivières de l’Amazonie", la: "Symphysodon", d: "Les premiers jours, les bébés se nourrissent d’un mucus produit par la peau de leurs parents. La couleur « pigeon blood » a été créée en élevage.", t: "15 à 20 cm", e: "Douce", m: "Vers, petits crustacés" },
+  raie: { l: "Océans tropicaux du monde entier", la: "Mobula birostris", d: "La plus grande raie du monde peut mesurer 7 mètres d’une aile à l’autre. Sans danger, elle filtre le plancton en nageant bouche grande ouverte.", t: "Jusqu’à 7 m", e: "Salée", m: "Plancton" },
+  lune: { l: "Océans tempérés et tropicaux", la: "Mola mola", d: "C’est le plus lourd des poissons osseux : plus de 2 tonnes. Il aime se coucher sur le côté à la surface pour se réchauffer au soleil.", t: "Jusqu’à 3 m", e: "Salée", m: "Méduses" },
+  tortue: { l: "Mers tropicales du monde entier", la: "Chelonia mydas", d: "Elle nage parfois des milliers de kilomètres pour revenir pondre sur la plage où elle est née. Adulte, elle broute les herbiers marins.", t: "1 à 1,2 m", e: "Salée", m: "Herbes marines, algues" },
+  meduse: { l: "Tous les océans", la: "Aurelia aurita", d: "Elle n’a ni cerveau, ni cœur, ni os, et son corps contient plus de 95 % d’eau. Elle avance en serrant son ombrelle comme un parapluie qu’on referme.", t: "5 à 40 cm", e: "Salée", m: "Plancton" },
+  lanterne: { l: "Profondeurs de tous les océans", la: "Myctophidae", d: "De petites lumières sur son corps le cachent en imitant la lueur venue de la surface. La nuit, ses semblables remontent par milliards pour manger.", t: "2 à 15 cm", e: "Salée", m: "Plancton" },
+  devil: { l: "Récifs rocheux du sud de l’Australie", la: "Paraplesiops meleagris", d: "Timide, il passe ses journées caché dans les grottes et les fissures des rochers. Son corps est couvert de petites taches bleues lumineuses.", t: "35 cm", e: "Salée", m: "Crabes, petits poissons" },
+  mandarin: { l: "Récifs du Pacifique ouest", la: "Synchiropus splendidus", d: "C’est l’un des rares animaux à fabriquer un vrai pigment bleu. Au coucher du soleil, les couples dansent ensemble vers la surface.", t: "6 cm", e: "Salée", m: "Minuscules crustacés" },
+  axolotl: { l: "Lacs de Xochimilco, près de Mexico", la: "Ambystoma mexicanum", d: "Cet amphibien garde toute sa vie ses branchies roses en plumeau. Il peut faire repousser une patte, sa queue et même une partie de son cœur.", t: "25 cm", e: "Douce", m: "Vers, petits poissons" },
+  loutre: { l: "Côtes du Pacifique nord (Alaska, Californie, Russie)", la: "Enhydra lutris", d: "Elle dort sur le dos en tenant la patte d’une autre loutre pour ne pas dériver. Elle casse les coquillages avec une pierre posée sur son ventre.", t: "1,2 m", e: "Salée", m: "Oursins, crabes" },
+  manchot: { l: "Antarctique", la: "Aptenodytes forsteri", d: "Le plus grand des manchots plonge à plus de 500 mètres de profondeur. Le papa garde l’œuf au chaud sur ses pattes pendant tout l’hiver.", t: "1,2 m", e: "Salée et froide", m: "Poissons, calmars" },
+  phoque: { l: "Banquise de l’Atlantique nord et de l’Arctique", la: "Pagophilus groenlandicus", d: "À la naissance, son pelage blanc le cache sur la glace. Après quelques semaines, il devient gris tacheté et apprend à nager.", t: "1,7 m adulte", e: "Salée et froide", m: "Poissons, crevettes" },
+  bebeping: { l: "Antarctique", la: "Spheniscidae", d: "Les petits naissent couverts d’un duvet gris tout doux qui ne protège pas de l’eau. Ils restent serrés les uns contre les autres sur la glace en attendant leurs vraies plumes.", t: "40 cm", e: "Salée et froide", m: "Krill, poissons" },
+  beluga: { l: "Arctique et fleuve Saint-Laurent", la: "Delphinapterus leucas", d: "On l’appelle le canari des mers : il siffle, claque et chante. La bosse sur son front change de forme quand il fait des sons.", t: "4 à 5 m", e: "Salée et froide", m: "Poissons, calmars" },
+  narval: { l: "Arctique (Canada, Groenland)", la: "Monodon monoceros", d: "Sa « corne » est une dent qui pousse en spirale et peut mesurer 3 mètres. Les bébés naissent sans elle : elle pousse plus tard.", t: "4 à 5 m adulte", e: "Salée et froide", m: "Poissons, calmars" },
+  rasbora: { l: "Ruisseaux de forêt de Malaisie, Thaïlande et Sumatra", la: "Trigonostigma heteromorpha", d: "On le reconnaît à sa tache noire en forme de triangle. Il vit en grands bancs qui changent de direction tous ensemble.", t: "5 cm", e: "Douce", m: "Petits insectes" },
+  cory: { l: "Rivières d’Amérique du Sud", la: "Corydoras", d: "Il fouille le sable avec les petits barbillons autour de sa bouche. De temps en temps, il file à la surface avaler une bulle d’air, puis replonge.", t: "5 cm", e: "Douce", m: "Petits vers" },
+  ancistrus: { l: "Rivières de l’Amazonie", la: "Ancistrus", d: "Sa bouche en ventouse lui sert à s’accrocher aux pierres et à racler les algues. Le mâle porte de petites antennes molles sur le museau.", t: "13 cm", e: "Douce", m: "Algues, bois" },
+  archer: { l: "Mangroves d’Asie du Sud-Est et du nord de l’Australie", la: "Toxotes jaculatrix", d: "Il crache un jet d’eau pour faire tomber les insectes posés sur les feuilles, jusqu’à 2 mètres au-dessus de l’eau.", t: "20 à 30 cm", e: "Saumâtre", m: "Insectes" },
+  hachette: { l: "Ruisseaux de l’Amazonie", la: "Carnegiella strigata", d: "Son ventre bombé comme une lame de hache cache de gros muscles. Il peut bondir hors de l’eau et planer quelques mètres pour fuir.", t: "4 cm", e: "Douce", m: "Insectes de surface" },
+  perroquet: { l: "Récifs coralliens des mers chaudes", la: "Scaridae", d: "Son bec broie le corail pour manger les algues, puis il rejette du sable fin : une partie du sable blanc des plages vient de lui ! La nuit, certains dorment dans un cocon de mucus.", t: "30 cm à 1,3 m", e: "Salée", m: "Algues" },
+  coffre: { l: "Récifs de l’océan Indien et du Pacifique", la: "Ostracion cubicus", d: "Son corps est enfermé dans une boîte rigide faite de plaques d’os. Il nage en agitant seulement ses petites nageoires, comme un hélicoptère.", t: "Jusqu’à 45 cm", e: "Salée", m: "Algues, petits invertébrés" },
+  rascasse: { l: "Récifs de l’océan Indien et du Pacifique", la: "Pterois volitans", d: "Ses rayures préviennent les autres : les épines de ses nageoires sont venimeuses. Elle les déploie en éventail pour rabattre les petits poissons.", t: "38 cm", e: "Salée", m: "Petits poissons, crevettes" },
+  chirurgien: { l: "Récifs de l’océan Indien et du Pacifique", la: "Paracanthurus hepatus", d: "Il doit son nom à la petite lame tranchante cachée près de sa queue. Quand il a peur, il se cale dans une branche de corail.", t: "30 cm", e: "Salée", m: "Plancton, algues" },
+  gramma: { l: "Récifs des Caraïbes", la: "Gramma loreto", d: "Mi-violet, mi-jaune, il vit souvent la tête en bas, collé au plafond des grottes et des surplombs.", t: "8 cm", e: "Salée", m: "Plancton" },
+  papillon: { l: "Récifs coralliens des mers chaudes", la: "Chaetodontidae", d: "Beaucoup portent une fausse tache en forme d’œil près de la queue pour tromper les prédateurs. Les couples restent souvent ensemble toute leur vie.", t: "12 à 22 cm", e: "Salée", m: "Polypes de corail" },
+  volant: { l: "Océans chauds, en pleine mer", la: "Exocoetidae", d: "Pour fuir un prédateur, il jaillit hors de l’eau et plane avec ses grandes nageoires comme des ailes, parfois sur plus de 200 mètres.", t: "30 cm", e: "Salée", m: "Plancton" },
+  lamantin: { l: "Côtes et rivières de Floride, des Caraïbes et d’Amérique du Sud", la: "Trichechus manatus", d: "Ce géant calme passe jusqu’à 8 heures par jour à brouter des herbes. Son plus proche cousin sur terre est l’éléphant.", t: "3 m", e: "Douce ou salée", m: "Plantes aquatiques" },
+  requinb: { l: "Mers tropicales du monde entier", la: "Rhincodon typus", d: "Le plus grand poisson du monde dépasse 12 mètres, mais il ne mange que du plancton. Ses taches blanches sont uniques à chaque requin, comme des empreintes digitales.", t: "12 m adulte", e: "Salée", m: "Plancton" },
+  seiche: { l: "Côtes d’Europe, Méditerranée et Afrique", la: "Sepia officinalis", d: "Elle change de couleur et de texture en une fraction de seconde pour se cacher ou parler aux autres seiches. Elle a trois cœurs et du sang bleu.", t: "45 cm", e: "Salée", m: "Crevettes, crabes" },
+  pieuvre: { l: "Mers tempérées et chaudes", la: "Octopus vulgaris", d: "Elle a trois cœurs, du sang bleu et huit bras qui goûtent ce qu’ils touchent. Très maline, elle sait ouvrir un bocal.", t: "1 m", e: "Salée", m: "Crabes, coquillages" },
+  crabe: { l: "Côtes et plages du monde entier", la: "Brachyura", d: "Il marche de côté parce que ses pattes se plient mieux vers les côtés. Pour grandir, il quitte sa carapace et s’en fabrique une nouvelle.", t: "10 cm", e: "Salée", m: "Un peu de tout" },
+  crevette: { l: "Récifs de l’océan Indien et du Pacifique", la: "Lysmata amboinensis", d: "Elle tient une « station de nettoyage » : les poissons font la queue et ouvrent la bouche pour qu’elle retire leurs parasites.", t: "6 cm", e: "Salée", m: "Parasites, restes" },
+  bernard: { l: "Côtes du monde entier", la: "Paguroidea", d: "Son ventre est tout mou, alors il l’abrite dans une coquille vide. Quand il grandit, il cherche une coquille plus grande et déménage.", t: "3 à 10 cm", e: "Salée", m: "Un peu de tout" },
+  homard: { l: "Fonds rocheux de l’Atlantique nord (Canada, États-Unis)", la: "Homarus americanus", d: "Ses deux pinces sont différentes : une grosse pour broyer, une fine pour couper. Il peut vivre plus de 50 ans.", t: "50 cm", e: "Salée et froide", m: "Crabes, coquillages" },
+  flowerhorn: { l: "Créé par des éleveurs en Malaisie et à Taïwan", la: "Hybride de cichlidés", d: "Il n’existe pas dans la nature. La grosse bosse sur son front, le « kok », grandit avec l’âge. Il reconnaît la personne qui le nourrit.", t: "30 cm", e: "Douce", m: "Crevettes, insectes" },
+  channa: { l: "Ruisseaux de l’Arunachal Pradesh, en Inde", la: "Channa aristonei", d: "Ce petit poisson-tête-de-serpent respire l’air de la surface. Le papa garde les œufs dans sa bouche jusqu’à l’éclosion.", t: "15 cm", e: "Douce", m: "Insectes, petits poissons" },
+  mainrouge: { l: "Côte est de la Tasmanie (Australie)", la: "Thymichthys politus", d: "Au lieu de nager, il marche au fond de la mer sur des nageoires en forme de mains. C’est l’un des poissons les plus rares du monde.", t: "10 cm", e: "Salée", m: "Petits crustacés, vers" },
+  limace: { l: "Fosse des Aléoutiennes (Alaska), à plus de 3 000 m de fond", la: "Careproctus colliculi", d: "Découvert en 2019, ce petit poisson rose translucide vit dans le noir complet. Il se colle aux rochers grâce à une ventouse sous son ventre.", t: "10 cm", e: "Salée, abysses", m: "Petits crustacés" },
+  levres: { l: "Îles Galápagos et côtes du Pérou", la: "Ogcocephalus darwini", d: "Il nage mal et préfère marcher au fond sur ses nageoires. On pense que ses lèvres rouge vif aident les poissons de son espèce à se reconnaître.", t: "25 cm", e: "Salée", m: "Petits poissons, crustacés" },
+  scie: { l: "Eaux côtières chaudes de l’Atlantique", la: "Pristis pectinata", d: "Malgré son air de requin, c’est une raie. Sa longue scie, bordée de dents et couverte de capteurs, sent les proies cachées dans le sable. Elle est en danger.", t: "Jusqu’à 5,5 m", e: "Salée", m: "Poissons, crustacés" },
+  napoleon: { l: "Récifs de l’océan Indien et du Pacifique", la: "Cheilinus undulatus", d: "Ce géant du récif peut dépasser 2 mètres. Il mange les étoiles de mer qui abîment les coraux. Il naît femelle, et certains deviennent mâles.", t: "Jusqu’à 2 m", e: "Salée", m: "Coquillages, oursins" },
+  bclown: { l: "Récifs de l’océan Indien et du Pacifique ouest", la: "Amphiprion ocellaris", d: "Les bébés clowns sortent d’œufs pondus près de l’anémone, puis dérivent quelques jours dans le plancton avant de trouver leur propre anémone.", t: "1 cm à la naissance", e: "Salée", m: "Plancton" },
+  bglobe: { l: "Récifs et lagons des mers chaudes", la: "Tetraodontidae", d: "Les bébés poissons-globes sortent d’œufs pondus au fond. Si petits qu’on les voit à peine, ils dérivent avec le plancton avant de rejoindre le récif.", t: "Quelques mm à la naissance", e: "Salée", m: "Plancton" },
+  bhippo: { l: "Herbiers et récifs des mers chaudes et tempérées", la: "Hippocampus", d: "À la naissance, un bébé hippocampe mesure à peine 1 cm. Le papa en met au monde des centaines d’un coup, et ils se débrouillent tout seuls.", t: "1 cm à la naissance", e: "Salée", m: "Minuscules crevettes" },
+  braie: { l: "Océans tropicaux du monde entier", la: "Mobula birostris", d: "Un bébé manta naît enroulé sur lui-même, puis se déplie et nage aussitôt. Il mesure déjà plus d’un mètre d’une aile à l’autre.", t: "1 m à la naissance", e: "Salée", m: "Plancton" },
+};
+/* espèces inventées pour Calmos : descriptions à écrire (d) */
+["etoile", "etoile2d", "boule", "noel", "sapin", "gardien", "hockey", "lumignon", "koiciel", "raieaur", "cristalf", "kombucha", "pompidou"].forEach(
+  (id) => (window.AQFICHE[id] = window.AQFICHE[id] || { inv: 1, d: "" }),
+);
+</script><script id="aqfdj">/* Descriptions des décorations pour la fiche d'achat (déc. 2026, demandé : tantôt drôles, tantôt mystérieuses,
+   tantôt calmes). window.AQDECOTXT[id] = texte. */
+window.AQDECOTXT = {
+  algues: "Elles dansent toute la journée sans jamais se fatiguer. Personne ne sait qui a lancé la musique.",
+  rocher: "Un rocher très patient. Il attend quelque chose depuis trois cents ans et refuse de dire quoi.",
+  coquillage: "Approche ton oreille : on dit qu’on y entend la mer. Ce qui est un peu étrange, puisqu’on est déjà dedans.",
+  corail: "Un corail rose et tranquille, où les petits poissons viennent faire la sieste.",
+  etoile: "Elle a cinq bras et aucune envie de se presser. Une vraie spécialiste de la détente.",
+  bulleur: "Une pierre qui fait des bulles en continu. Les poissons la soupçonnent de rire en cachette.",
+  ancre: "Le bateau est parti depuis longtemps. L’ancre, elle, a décidé que c’était ici chez elle.",
+  coffre: "Fermé à double tour. Certains soirs, on jurerait entendre des pièces tinter à l’intérieur…",
+  chateau: "Un petit château avec une porte juste assez grande pour un poisson courageux.",
+  sapin: "Un sapin qui a pris l’eau, mais qui garde toute sa bonne humeur des fêtes.",
+  bonhomme: "Il ne fond pas sous l’eau. Il ne dit pas comment il fait. C’est son secret.",
+  igloo: "Petit, rond et douillet. On y rentre à deux nageoires, en se serrant un peu.",
+  glace: "Des cristaux qui scintillent doucement, comme un hiver qui aurait décidé de rester.",
+  cadeaux: "Personne n’a le droit de les ouvrir avant le grand jour. Le poisson-globe a déjà secoué le plus gros.",
+  meduse: "Elle s’allume toute seule quand l’eau devient sombre. Elle ne dit jamais pour qui.",
+  cristal: "Un flocon qui flotte sans jamais toucher le sol. Il tourne lentement, rien que pour toi.",
+  lanterne: "Une lanterne qui flotte entre deux eaux. Sa lumière douce invite à ralentir.",
+  guirlande: "Elle clignote à son rythme. Les poissons ont essayé de danser dessus, sans succès.",
+  patinoire: "La glace est parfaite et le but est prêt. Le hockeyeur jure qu’il ne rate jamais. Il rate souvent.",
+  lampions: "Des lampions de papier qui se balancent doucement, comme un soir d’été sous l’eau.",
+  xsapin: "Le plus beau sapin du récif. Les boules sont vraies, les guirlandes aussi, la neige un peu moins.",
+  sucre: "Des sucres d’orge géants. Interdiction de les lécher, même pour l’hippocampe.",
+  couronne: "Une couronne de houx accrochée à rien du tout. Elle tient quand même, par pure magie de Noël.",
+  traineau: "Le traîneau du Père Noël, garé ici pour l’été. Les rennes, eux, n’aiment pas l’eau.",
+  pain: "Une maison en pain d’épices qui sent bon la cannelle. Il manque un bout de toit : enquête en cours.",
+  xboule: "Une boule si grande qu’on peut voir tout l’aquarium dedans, un peu déformé et très joyeux.",
+  xetoile: "Elle brille au sommet de la nuit d’hiver et guide les poissons qui cherchent leur chemin.",
+  pontonpeche: "Un vieux ponton de bois. Un pêcheur y a oublié son chapeau, et son poisson de compagnie a gardé le chapeau.",
+  roseaulum: "Des roseaux qui s’éclairent au crépuscule. On ne sait pas s’ils dorment ou s’ils rêvent.",
+  coffremarais: "Couvert de vase et de mousse. Ce qu’il cache est remonté une seule fois, puis a disparu.",
+  xfeu: "Un petit feu d’artifice qui éclate sans bruit. Les poissons applaudissent avec leurs nageoires.",
+  xcouronne: "Une couronne de fête, ronde comme un câlin de Noël.",
+  pglace: "Un bloc de glace très froid, très lisse et très fier de l’être.",
+  psapin: "Un sapin couvert de neige qui ne tombe jamais. Le calme du grand Nord, en petit.",
+  pgrotte: "Une grotte de glace bleutée. Il paraît que quelqu’un y fait la sieste en ce moment même.",
+  arche: "Une arche de pierre où passent les poissons pressés. Les poissons calmes font le tour.",
+  lucioles: "De minuscules lumières qui voyagent ensemble. Elles viennent d’Atlantide, mais refusent d’y retourner.",
+  statue: "On ne sait pas qui elle représente. Elle sourit comme quelqu’un qui le sait très bien.",
+  epave: "Une épave couverte de coraux. L’équipage est parti, les coraux ont gardé la barre.",
+  ruines: "Des colonnes et une arche venues d’une ville engloutie. Les poissons y jouent à cache-cache depuis des siècles.",
+  herbier: "Un herbier doux qui ondule avec le courant. Les petits y trouvent toujours un coin tranquille.",
+  benitier: "Un coquillage géant qui s’ouvre et se referme très lentement. Ne lui demande pas de se dépêcher.",
+  oursins: "Ils ont l’air piquants. Ils le sont. Mais ils ont bon cœur, promis.",
+  cocotier: "Un tronc de cocotier tombé à l’eau. Il rêve encore de plage et de soleil.",
+  pirogue: "Une pirogue engloutie, encore toute colorée. Quelqu’un a dû rentrer à la nage.",
+  amphores: "Des amphores anciennes, couchées dans le sable. L’une d’elles sent encore un peu l’huile d’olive.",
+  mosaique: "Les carreaux dessinent une image qu’on ne voit qu’en nageant tout en haut. Personne n’est encore monté assez haut.",
+  portique: "Un portique rouge qui marque l’entrée du jardin. On le traverse en ralentissant, par respect.",
+  bambous: "Une touffe de bambous qui se balance doucement. Écoute : ça sonne presque comme une flûte.",
+  lotus: "Des fleurs de lotus qui s’ouvrent au matin. Rien ne presse ici.",
+  cairn: "Des pierres en équilibre. Personne ne sait qui les a posées, ni comment elles tiennent encore.",
+  ratisse: "Du sable ratissé en vagues parfaites. Le premier poisson qui nage au travers sera grondé (gentiment).",
+  pagode: "Une petite pagode de pierre à cinq toits. Touche-la : sa lanterne s’allume doucement.",
+  grenouille: "Une grenouille de pierre très sage. Elle ne bouge jamais, sauf quand personne ne regarde.",
+  cerisier: "Un cerisier en fleurs, sous l’eau. Ses pétales tombent si lentement qu’on a le temps de les compter.",
+  cheminee: "Elle souffle de l’eau chaude venue du fond de la Terre. Les crevettes adorent s’y réchauffer les pattes.",
+  tubicoles: "Des vers rouges qui vivent dans des tubes. Au moindre bruit, hop, ils rentrent à la maison.",
+  champis: "Des champignons qui brillent dans le noir. Ils ne sont pas comestibles, mais ils sont très jolis.",
+  eponge: "Une éponge en dentelle de verre. Elle filtre l’eau sans jamais se plaindre.",
+  cristaux: "Une grappe de cristaux qui renvoie la moindre lueur. Certains disent qu’elle se souvient de chaque lumière.",
+  plumes: "On dirait des plumes, mais ce sont des animaux. Elles s’illuminent quand on les frôle.",
+  ammonite: "Une coquille enroulée vieille de millions d’années. Elle a vu passer les dinosaures, et elle ne s’en vante pas.",
+  geode: "Fendue en deux, elle cache une forêt de cristaux bleus. Qui l’a ouverte ? Mystère.",
+  phospho: "Un rocher qui luit doucement, comme une veilleuse posée au fond de la mer.",
+  grotterec: "Une grotte de récif. Une murène y habite et adore surprendre les visiteurs.",
+  gorgone: "Un grand éventail de corail tourné vers le courant. Il attrape le plancton qui passe.",
+  cerveau: "Un corail cerveau. Il pense beaucoup, très lentement, et uniquement à des choses agréables.",
+  acropora: "Une table de corail toute plate. Les petits poissons s’y abritent comme sous un parasol.",
+  tubes: "Des éponges en forme de tubes. Souffle dedans : elles ne feront aucune musique, mais c’est drôle d’essayer.",
+  mous: "Des coraux mous qui se balancent comme des herbes au vent. Tout doux, tout calmes.",
+  patate: "Une grosse patate de corail où vit tout un petit quartier de poissons colorés.",
+  fusee: "Une fusée échouée au fond de l’eau. Elle visait la Lune. Elle a trouvé mieux.",
+  varech: "Une forêt de varech haute comme une maison. Un hippocampe y vient parfois s’enrouler.",
+  herbtortue: "Un herbier tendre et bien vert. Les tortues y viennent grignoter en prenant tout leur temps.",
+  meteorite: "Tombée du ciel il y a très longtemps. Ses fissures brillent parfois, comme si elle se souvenait d’où elle vient.",
+  luneglace: "Une petite lune de glace. Les manchots l’utilisent comme toboggan, sans demander la permission.",
+  casier: "Un casier à homard. Le homard entre, le homard sort : il trouve ça très amusant.",
+  coqvide: "Des coquilles vides de toutes les tailles. Pour un bernard-l’ermite, c’est une agence immobilière.",
+  merou: "Un mérou de pierre à la bouche grande ouverte. Une crevette nettoyeuse s’y est installée comme dentiste.",
+  seau: "Un seau de plage tombé à l’eau. Le crabe l’a adopté et ne le prêtera à personne.",
+  berceau: "Un berceau en coquillage, tout doux. On y fait de très longues siestes.",
+  mobile: "Un mobile de bulles qui tourne lentement au-dessus des tout-petits. Parfait pour s’endormir.",
+  biberon: "Un biberon rempli de plancton. Les bébés poissons font la queue, plus ou moins sagement.",
+  toboggan: "Un toboggan de corail. On glisse, on rit, on remonte, et on recommence.",
+};
+</script><style id="aqadc">/* Écran d'adoption (maquette B « fiche plein bassin ») */
+#aqnm.aqad {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  justify-content: center;
+  background: rgba(4, 22, 40, 0.55);
+  padding: 0;
+  font-family: Nunito, system-ui, sans-serif;
+}
+.aqadw {
+  position: relative;
+  width: min(100%, 520px);
+  height: 100%;
+  overflow: hidden;
+  background: #0b3f66;
+  display: flex;
+  flex-direction: column;
+}
+.aqadv {
+  position: relative;
+  flex: 0 0 auto;
+  height: min(46vh, 400px);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--w1) 0%, var(--w2) 100%);
+}
+/* fond basique d'aquarium : rayons doux + sable */
+.aqadr {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.13) 30%, transparent 38%, rgba(255, 255, 255, 0.09) 52%, transparent 60%);
+}
+.aqads {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -14%;
+  height: 34%;
+  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+  background: linear-gradient(180deg, #f3e6c8, #e2cfa2);
+  box-shadow: 0 -6px 18px rgba(255, 255, 255, 0.18);
+}
+.aqad3,
+.aqad2 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12%;
+  bottom: 18%;
+  width: 100%;
+  height: 70%;
+}
+.aqad3 {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.aqad2 {
+  display: grid;
+  place-items: center;
+}
+.aqad2 svg {
+  width: 62%;
+  max-height: 100%;
+}
+.aqad.a3 .aqad2 {
+  display: none;
+}
+.aqad:not(.a3) .aqad3 {
+  display: none;
+}
+.aqadx {
+  position: absolute;
+  left: 16px;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px 6px 7px;
+  border-radius: 999px;
+  background: #fff7ee;
+  border: 2.5px solid #fff;
+  color: #8a3f22;
+  font-weight: 900;
+  font-size: 15px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.aqadx svg {
+  width: 22px;
+  height: 22px;
+}
+.aqadf {
+  position: absolute;
+  right: 16px;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  background: rgba(8, 42, 74, 0.35);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+.aqadf svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.aqadp {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: -30px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  border-radius: 30px 30px 0 0;
+  background: linear-gradient(180deg, #fffaf2, #f6ecdc);
+  border-top: 3px solid #fff;
+  box-shadow: 0 -10px 30px rgba(0, 20, 50, 0.35);
+  padding: 14px 22px calc(20px + var(--nb, 0px));
+  display: flex;
+  flex-direction: column;
+  color: #24405a;
+}
+.aqadh {
+  align-self: center;
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: #e3d3bb;
+  flex: none;
+}
+.aqadp h2 {
+  margin: 10px 0 0;
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 700;
+  font-size: 27px;
+  line-height: 1.1;
+  color: #0b3557;
+}
+.aqadl {
+  margin: 5px 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #6a5a3e;
+}
+.aqadl svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  fill: none;
+  stroke: #a07c45;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aqadl b {
+  font-weight: 800;
+}
+.aqadd {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  line-height: 1.42;
+  color: #2c4861;
+}
+.aqadc {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.aqadc div {
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1.5px solid #efe2cd;
+  text-align: center;
+}
+.aqadc small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #7a8ea0;
+}
+.aqadc b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #0b3557;
+  line-height: 1.2;
+}
+.aqadn {
+  margin-top: 16px;
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 600;
+  font-size: 17px;
+  color: #0b3557;
+}
+.aqadi {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+}
+#aqnm.aqad #aqni {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 2px solid #cfe3f2;
+  background: #fff;
+  padding: 0 18px;
+  font: 800 17px Nunito, system-ui, sans-serif;
+  color: #0b3557;
+  text-align: left;
+}
+#aqnm.aqad #aqni::placeholder {
+  color: #8aa2b6;
+}
+.aqadz {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  background: linear-gradient(180deg, #3aa3e0, #1c6fb8);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  box-shadow: 0 2px 6px rgba(28, 111, 184, 0.35);
+  cursor: pointer;
+}
+.aqadz svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aqadz:active svg {
+  transform: rotate(180deg);
+  transition: transform 0.3s;
+}
+.aqadk {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #6b8296;
+}
+.aqadg {
+  margin-top: auto;
+  padding-top: 16px;
+  display: flex;
+  gap: 10px;
+}
+.aqadc0,
+.aqady {
+  height: 54px;
+  border-radius: 999px;
+  font: 900 17px Nunito, system-ui, sans-serif;
+  cursor: pointer;
+}
+.aqadc0 {
+  flex: 0 0 110px;
+  border: 2px solid #cfe3f2;
+  background: #fff;
+  color: #1c6fb8;
+}
+.aqady {
+  flex: 1;
+  border: 3px solid #fff;
+  background: linear-gradient(180deg, #3fc4a0, #16926f);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: 0 5px 0 #0d6b51;
+}
+.aqady:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #0d6b51;
+}
+.aqadb {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, #c6ecff 32%, #6fb8ea 78%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+}
+/* écrans bas (tablette en paysage) : aquarium plus petit, la fiche défile */
+@media (max-height: 640px) {
+  .aqadv {
+    height: 38vh;
+  }
+  .aqadd {
+    font-size: 14px;
+  }
+}
+/* v1753 : nom latin à droite du nom */
+.aqadt {
+  margin-top: 10px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  row-gap: 2px;
+}
+.aqadt h2 {
+  margin: 0 !important;
+}
+.aqadla {
+  font-size: 14px;
+  color: #6b7f90;
+}
+
+/* v1754 : B2 (fiche baissable pour observer) + décor de fond du lieu de vie */
+#aqnm.aqad .aqadv {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+.aqadfd {
+  position: absolute;
+  inset: 0;
+  background: center bottom / cover no-repeat;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.aqadfd.on {
+  opacity: 1;
+}
+.aqads {
+  display: none;
+}
+#aqnm.aqad .aqad3,
+#aqnm.aqad .aqad2 {
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  height: calc(var(--st, 340px) - 76px - env(safe-area-inset-top, 0px));
+  transition: height 0.35s ease;
+}
+#aqnm.aqad .aqadp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  transition: top 0.35s ease;
+}
+body.calm #aqnm.aqad .aqadp,
+body.calm #aqnm.aqad .aqad3 {
+  transition: none;
+}
+.aqadhb {
+  align-self: center;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  background: none;
+  padding: 0 28px 6px;
+  margin-top: -4px;
+  cursor: grab;
+  touch-action: none;
+}
+.aqadhb svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #b9a07a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(180deg);
+  transition: transform 0.3s;
+}
+#aqnm.obs .aqadhb svg {
+  transform: none;
+}
+#aqnm.obs .aqadd,
+#aqnm.obs .aqadc,
+#aqnm.obs .aqadn,
+#aqnm.obs .aqadi {
+  display: none;
+}
+#aqnm.obs .aqadg {
+  margin-top: 14px;
+  padding-top: 0;
+}
+.aqadtip {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--st, 340px) - 44px);
+  translate: -50% 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(8, 42, 74, 0.38);
+  color: #eaf7ff;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+#aqnm.obs.a3 .aqadtip {
+  opacity: 1;
+}
+.aqadco {
+  position: absolute;
+  width: 30px;
+  height: 27px;
+  margin: -14px 0 0 -15px;
+  pointer-events: none;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21s-9-5.6-9-12.2A5 5 0 0 1 12 6a5 5 0 0 1 9 2.8C21 15.4 12 21 12 21Z' fill='%23ff7a9a' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E");
+  animation: aqadco 1.2s ease-out forwards;
+}
+@keyframes aqadco {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-70px) scale(0.9);
+    opacity: 0;
+  }
+}
+/* fiche d'achat d'une décoration */
+.aqadtk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  height: calc(var(--st, 340px) - 70px - env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: height 0.35s ease;
+}
+body.calm .aqadtk {
+  transition: none;
+}
+#aqnm .aqadtk.tank {
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.aqadtk .dc {
+  position: relative;
+  display: block;
+  height: 60%;
+  width: auto;
+  cursor: pointer;
+}
+.aqadom {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 64%;
+  height: 26px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(10, 30, 40, 0.35), rgba(10, 30, 40, 0));
+}
+.aqdeco .aqadpo {
+  margin: 14px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #eaf4fb;
+  font-size: 13px;
+  font-weight: 700;
+  color: #2c5a7e;
+}
+.aqdeco .aqadpo svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #2c6fa8;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#aqnm.obs .aqadpo {
+  display: none;
+}
+.aqadla:not(i) {
+  font-size: 13px;
+  font-weight: 800;
+}
+/* la boutique ouverte met en pause les animations du bassin (.tank *) : pas celles de la fiche */
+body:has(.aqsh.open) #aqnm .aqadtk * {
+  animation-play-state: running !important;
+}
+</style><script id="aqadj">/* Écran d'adoption refait (déc. 2026, maquette B validée « fiche plein bassin ») : l'animal en 3D nage sur place
+   dans un petit aquarium en haut (AQ3.apercu ; dessin 2D si la 3D n'est pas prête), fiche nacrée qui remonte :
+   nom, lieu de vie réel + nom latin (ou « Né dans Calmos »), description (AQFICHE), taille / eau / repas,
+   nom à choisir (flèches = un autre nom au hasard), Annuler / Adopter. Ids et actions d'origine gardés :
+   #aqnm (data-f, data-s), #aqni, act.aqnr / aqny / aqnc. */
+(() => {
+  if (typeof aqNameOpen !== "function") return;
+  const COQ =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 3 3 7 3 12c0 3 1.5 5.5 3.5 7h11c2-1.5 3.5-4 3.5-7 0-5-4-9-9-9Z" fill="#f6c9a8" stroke="#c9775a" stroke-width="1.2"/><path d="M12 4v15M8.3 5 9.6 19M15.7 5 14.4 19M5.2 8.3l2.5 10.6M18.8 8.3l-2.5 10.6" stroke="#c9775a" stroke-width="1" fill="none"/></svg>';
+  const GLOBE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5Z"/></svg>';
+  const ETOILE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.3 5.2 5.6.5-4.2 3.7 1.3 5.5L12 15.5l-5 2.9 1.3-5.5-4.2-3.7 5.6-.5Z"/></svg>';
+  const FLECHES =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 8.5A8 8 0 0 0 5 7.2"/><path d="M19.8 4v4.6h-4.6"/><path d="M4.5 15.5A8 8 0 0 0 19 16.8"/><path d="M4.2 20v-4.6h4.6"/></svg>';
+  const BUL = '<i class="aqadb" aria-hidden="true"></i>';
+  const fr = (n) => Number(n || 0).toLocaleString("fr-FR");
+  const _close = aqNameClose;
+  aqNameClose = function () {
+    typeof AQ3 !== "undefined" && AQ3.finApercu && AQ3.finApercu();
+    return _close.apply(this, arguments);
+  };
+  aqNameOpen = function (e) {
+    const t = aqRead(),
+      a = $("#aqnm");
+    a && a.remove();
+    typeof AQ3 !== "undefined" && AQ3.finApercu && AQ3.finApercu();
+    const nav = $("#nav");
+    nav && (nav.hidden = !0);
+    const n = aqRnd(t),
+      F = (window.AQFICHE && AQFICHE[e.id]) || null,
+      tk = $("#tank"),
+      cs = tk && getComputedStyle(tk),
+      w1 = (cs && cs.getPropertyValue("--w1").trim()) || "#5ad6dc",
+      w2 = (cs && cs.getPropertyValue("--w2").trim()) || "#127897";
+    const ligne = !F
+      ? ""
+      : F.inv
+        ? `<p class="aqadl">${ETOILE}<span><b>Né dans Calmos</b></span></p>`
+        : `<p class="aqadl">${GLOBE}<span><b>${esc(F.l)}</b></span></p>`;
+    const cases =
+      F && !F.inv && F.t
+        ? `<div class="aqadc"><div><small>Taille</small><b>${esc(F.t)}</b></div><div><small>Eau</small><b>${esc(F.e)}</b></div><div><small>Mange</small><b>${esc(F.m)}</b></div></div>`
+        : "";
+    const o = document.createElement("div");
+    o.className = "sfr aqad";
+    o.id = "aqnm";
+    o.dataset.f = e.id;
+    o.dataset.s = n;
+    o.setAttribute("role", "dialog");
+    o.setAttribute("aria-modal", "true");
+    o.setAttribute("aria-labelledby", "aqnt");
+    o.style.setProperty("--w1", w1);
+    o.style.setProperty("--w2", w2);
+    o.innerHTML =
+      `<div class="aqadw"><div class="aqadv"><i class="aqadfd" aria-hidden="true"></i><i class="aqadr" aria-hidden="true"></i><div class="aqad2">${fishSVG(e)}</div><canvas class="aqad3" aria-label="${esc(e.n)} en 3D"></canvas>` +
+      `<span class="aqadx">${COQ}+${fr(e.p)} XP</span><button class="aqadf" data-a="aqnc" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` +
+      `<span class="aqadtip" aria-hidden="true">Touche-le pour le voir réagir</span><div class="aqadp"><button class="aqadhb" aria-label="Baisser la fiche pour observer"><i class="aqadh" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button><div class="aqadt"><h2 id="aqnt">${esc(e.n)}</h2>${F && F.la ? `<i class="aqadla">${esc(F.la)}</i>` : ""}</div>${ligne}` +
+      (F && F.d ? `<p class="aqadd">${esc(F.d)}</p>` : "") +
+      cases +
+      `<label class="aqadn" for="aqni">Comment l’appeler ?</label><div class="aqadi"><input class="ci nm" id="aqni" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="${esc(n)}"><button class="aqadz" data-a="aqnr" aria-label="Un autre nom au hasard">${FLECHES}</button></div>` +
+      `<div class="aqadg"><button class="aqadc0" data-a="aqnc">Annuler</button><button class="aqady" data-a="aqny">Adopter · ${fr(e.p)} ${BUL}</button></div></div></div>`;
+    app.appendChild(o);
+    o.addEventListener("click", (x) => {
+      x.target === o && aqNameClose();
+    });
+    o.addEventListener("keydown", (x) => {
+      "Escape" === x.key
+        ? (x.preventDefault(), aqNameClose())
+        : "Enter" === x.key && "aqni" === x.target.id && (x.preventDefault(), act.aqny());
+    });
+    const cv = o.querySelector(".aqad3");
+    /* 3D : seulement si la scène de l'aquarium est prête (même Three.js, mêmes modèles) */
+    const ok = typeof AQ3 !== "undefined" && AQ3.apercu && AQ3.apercu(cv, e.id);
+    o.classList.toggle("a3", !!ok);
+    cv.addEventListener("pointerdown", (x) => {
+      if (!(typeof AQ3 !== "undefined" && AQ3.toucherApercu && AQ3.toucherApercu())) return;
+      /* petit cœur qui monte là où on a touché */
+      const r = o.querySelector(".aqadv").getBoundingClientRect(), h = document.createElement("i");
+      h.className = "aqadco";
+      h.setAttribute("aria-hidden", "true");
+      h.style.left = x.clientX - r.left + "px";
+      h.style.top = x.clientY - r.top + "px";
+      o.querySelector(".aqadv").appendChild(h);
+      setTimeout(() => h.remove(), 1300);
+      typeof vib === "function" && vib(10);
+      typeof sfx === "function" && sfx(620, 0.2);
+    });
+    const y = o.querySelector("[data-a=aqny]");
+    y && y.focus({ preventScroll: !0 });
+    fond(o, e);
+    fiche(o);
+  };
+  /* décor de fond peint de l'aquarium où l'animal vit dans le jeu (thème de son niveau ; Pack Polaire = Polaire) */
+  const FD = {};
+  function lieuJeu(e) {
+    if (e.pk === "polaire") return "po";
+    const L = (window.AQXP && AQXP.NIVF && AQXP.NIVF[e.id]) || 1;
+    return "abcdef"[Math.min(5, Math.floor(L / 10))];
+  }
+  function fond(o, e) {
+    const v = lieuJeu(e), el = o.querySelector(".aqadfd");
+    const poser = () => {
+      if (!el.isConnected) return;
+      try {
+        FD[v] = FD[v] || AQMES.vignette(v).toDataURL("image/jpeg", 0.82);
+        el.style.backgroundImage = "url(" + FD[v] + ")";
+        el.classList.add("on");
+      } catch (x) {}
+    };
+    if (!window.AQMES || !AQMES.vignette) return;
+    FD[v] ? poser() : setTimeout(poser, 60); /* la 1re peinture du thème (~0,3 s) après l'apparition de la fiche */
+  }
+  /* fiche baissée (B2) : on observe l'animal en grand ; poignée = toucher ou glisser */
+  function fiche(o) {
+    const W = o.querySelector(".aqadw"), P = o.querySelector(".aqadp"), b = o.querySelector(".aqadhb");
+    const haut = () => Math.min(innerHeight * 0.46, 400) - 30;
+    const bas = () => {
+      /* hauteur repliée : poignée, nom, lieu, boutons */
+      const g = P.querySelector(".aqadg"), l = P.querySelector(".aqadl") || P.querySelector(".aqadt");
+      const pb = parseFloat(getComputedStyle(P).paddingBottom) || 20;
+      return W.clientHeight - (l.offsetTop + l.offsetHeight + 14 + g.offsetHeight + pb);
+    };
+    const placer = (obs) => {
+      o.classList.toggle("obs", obs);
+      b.setAttribute("aria-label", obs ? "Remonter la fiche" : "Baisser la fiche pour observer");
+      const t = obs ? bas() : haut();
+      P.style.top = Math.round(t) + "px";
+      o.style.setProperty("--st", Math.round(t) + "px");
+    };
+    placer(!1);
+    b.addEventListener("click", () => {
+      if (b._g) return (b._g = 0);
+      placer(!o.classList.contains("obs"));
+    });
+    let y0 = null;
+    b.addEventListener("pointerdown", (x) => ((y0 = x.clientY), (b._g = 0)));
+    b.addEventListener("pointermove", (x) => {
+      if (y0 === null) return;
+      const d = x.clientY - y0;
+      if (Math.abs(d) > 28) {
+        b._g = 1;
+        placer(d > 0);
+        y0 = null;
+      }
+    });
+    ["pointerup", "pointercancel"].forEach((k) => b.addEventListener(k, () => (y0 = null)));
+    const rs = () => (o.isConnected ? placer(o.classList.contains("obs")) : removeEventListener("resize", rs));
+    addEventListener("resize", rs);
+  }
+  /* ---------- fiche d'achat d'une décoration (mêmes fiche et fiche baissée que les poissons) ---------- */
+  const THN = {
+    lagon: ["a", "du Lagon", "Lagon"],
+    atlantide: ["b", "de l’Atlantide", "Atlantide"],
+    zen: ["c", "du Jardin zen", "Jardin zen"],
+    abysses: ["d", "des Abysses", "Abysses"],
+    recif: ["e", "du Grand récif", "Grand récif"],
+    etoiles: ["f", "de l’Aquarium des étoiles", "Étoiles"],
+    polaire: ["po", "de l’aquarium Polaire", "Polaire"],
+  };
+  const BOITE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 12 5l8 4.5v8.5l-8 3.5-8-3.5Z"/><path d="M4 9.5 12 14l8-4.5M12 14v7"/></svg>';
+  function origine(d) {
+    const H = window.AQHARM || {};
+    for (const k in H) if (H[k].includes(d.id) && THN[k]) return { m: THN[k][0], de: "Vient " + THN[k][1], h: THN[k][2] };
+    if (d.pk === "crustaces") return { m: "a", de: "Vient du Pack Crustacés" };
+    if (d.pk === "pouponniere") return { m: "a", de: "Vient du Pack Pouponnière" };
+    if (["xmas", "winter"].includes(d.g)) return { m: "a", de: "Une décoration de Noël" };
+    const L = (window.AQXP && AQXP.NIVD && AQXP.NIVD[d.id]) || 1, m = "abcdef"[Math.min(5, Math.floor(L / 10))];
+    const k = Object.keys(THN).find((x) => THN[x][0] === m) || "lagon";
+    return { m, de: "Vient " + THN[k][1] };
+  }
+  window.aqDecoOpen = function (v) {
+    const id = String(v).split(":")[1], d = (typeof dget === "function" && dget(id)) || DECO.find((x) => x.id === id);
+    if (!d) return aqBuy(v);
+    const e = aqRead(), O = origine(d), a = $("#aqnm");
+    a && a.remove();
+    typeof AQ3 !== "undefined" && AQ3.finApercu && AQ3.finApercu();
+    const nav = $("#nav");
+    nav && (nav.hidden = !0);
+    const ici = Object.keys(e.d || {}).filter((k) => 1 === e.d[k]).length,
+      max = typeof aqMaxD === "function" ? aqMaxD() : 30,
+      bonus = Math.round((d.pb || d.p || 0) / 10),
+      txt = (window.AQDECOTXT && AQDECOTXT[d.id]) || "",
+      tk = $("#tank"),
+      cs = tk && getComputedStyle(tk);
+    const o = document.createElement("div");
+    o.className = "sfr aqad aqdeco";
+    o.id = "aqnm";
+    o.dataset.f = d.id;
+    o.dataset.v = v;
+    o.setAttribute("role", "dialog");
+    o.setAttribute("aria-modal", "true");
+    o.setAttribute("aria-labelledby", "aqnt");
+    o.style.setProperty("--w1", (cs && cs.getPropertyValue("--w1").trim()) || "#5ad6dc");
+    o.style.setProperty("--w2", (cs && cs.getPropertyValue("--w2").trim()) || "#127897");
+    o.innerHTML =
+      `<div class="aqadw"><div class="aqadv"><i class="aqadfd" aria-hidden="true"></i><i class="aqadr" aria-hidden="true"></i>` +
+      `<div class="tank aqadtk"><i class="aqadom" aria-hidden="true"></i><svg class="dc ${d.k === "float" ? "" : d.k || ""}" data-id="${d.id}" viewBox="${d.vb || "0 0 100 100"}" style="aspect-ratio:${d.ar || 1};--ar:${d.ar || 1}" role="img" aria-label="${esc(d.n)}"><rect width="100%" height="100%" fill="transparent"/>${d.svg}</svg></div>` +
+      `<span class="aqadx">${COQ}+${fr(d.p)} XP</span><button class="aqadf" data-a="aqnc" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` +
+      `<span class="aqadtip" aria-hidden="true">Touche-la pour la voir s’animer</span>` +
+      `<div class="aqadp"><button class="aqadhb" aria-label="Baisser la fiche pour observer"><i class="aqadh" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>` +
+      `<div class="aqadt"><h2 id="aqnt">${esc(d.n)}</h2><span class="aqadla">Décoration</span></div><p class="aqadl aqadb2">${BOITE}<span><b>${esc(O.de)}</b></span></p>` +
+      (txt ? `<p class="aqadd">${esc(txt)}</p>` : "") +
+      `<div class="aqadc"><div><small>Bonus</small><b>+${bonus} % bulles</b></div><div><small>Harmonie</small><b>${O.h ? "✦ " + esc(O.h) : "Partout"}</b></div><div><small>Places</small><b>${ici} / ${max}</b></div></div>` +
+      `<p class="aqadpo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Après l’achat, tu la poses où tu veux dans l’aquarium.</p>` +
+      `<div class="aqadg"><button class="aqadc0" data-a="aqnc">Annuler</button><button class="aqady" data-a="aqdcok">Acheter · ${fr(d.p)} ${BUL}</button></div></div></div>`;
+    app.appendChild(o);
+    o.addEventListener("click", (x) => {
+      x.target === o && aqNameClose();
+    });
+    o.addEventListener("keydown", (x) => "Escape" === x.key && (x.preventDefault(), aqNameClose()));
+    const sv = o.querySelector(".aqadtk .dc");
+    /* taille du dessin calculée ici (sans container queries : Firefox ne rejouait pas les animations du toucher) */
+    const tk2 = o.querySelector(".aqadtk"), ar = d.ar || 1;
+    const taille = () => (sv.style.height = Math.max(40, Math.min(tk2.clientHeight * 0.86, (tk2.clientWidth * 0.88) / ar)) + "px");
+    "ResizeObserver" in window ? new ResizeObserver(taille).observe(tk2) : addEventListener("resize", taille);
+    taille();
+    /* toute la zone de l'aquarium répond (les décors ne captent le doigt que sur leurs formes peintes) */
+    o.querySelector(".aqadv").addEventListener("pointerdown", (x) => {
+      if (document.body.classList.contains("calm") || x.target.closest("button,.aqadx")) return;
+      sv.classList.remove("dtap");
+      sv.getBoundingClientRect();
+      sv.classList.add("dtap");
+      clearTimeout(sv._dt);
+      sv._dt = setTimeout(() => sv.classList.remove("dtap"), 2100);
+      const r = o.querySelector(".aqadv").getBoundingClientRect(), h = document.createElement("i");
+      h.className = "aqadco";
+      h.setAttribute("aria-hidden", "true");
+      h.style.left = x.clientX - r.left + "px";
+      h.style.top = x.clientY - r.top + "px";
+      o.querySelector(".aqadv").appendChild(h);
+      setTimeout(() => h.remove(), 1300);
+      typeof sfx === "function" && sfx(520 + (hs(d.id) % 7) * 90, 0.25);
+      typeof vib === "function" && vib(10);
+    });
+    o.classList.add("a3");
+    const y = o.querySelector("[data-a=aqdcok]");
+    y && y.focus({ preventScroll: !0 });
+    fondM(o, O.m);
+    fiche(o);
+  };
+  function fondM(o, v) {
+    const el = o.querySelector(".aqadfd");
+    const poser = () => {
+      if (!el.isConnected) return;
+      try {
+        FD[v] = FD[v] || AQMES.vignette(v).toDataURL("image/jpeg", 0.82);
+        el.style.backgroundImage = "url(" + FD[v] + ")";
+        el.classList.add("on");
+      } catch (x) {}
+    };
+    if (!window.AQMES || !AQMES.vignette) return;
+    FD[v] ? poser() : setTimeout(poser, 60);
+  }
+  /* achat d'une décoration depuis la boutique : la fiche d'abord (les achats internes gardent aqBuy direct) */
+  const _ab = act.aqbuy;
+  act.aqbuy = (v) => {
+    if (/^d:/.test(String(v)) && !$("#aqnm")) return aqDecoOpen(v);
+    return _ab(v);
+  };
+  act.aqdcok = () => {
+    const o = $("#aqnm"), v = o && o.dataset.v;
+    if (!v) return;
+    aqNameClose();
+    aqBuy(v);
+  };
+  /* retour Android : ferme la fiche */
+  const back = window.__calmosBack;
+  window.__calmosBack = function () {
+    if ($("#aqnm.aqad")) return aqNameClose(), !0;
+    return typeof back === "function" ? back.apply(this, arguments) : !1;
+  };
 })();
 </script><script id="pfdon">/* Profil Social (refonte déc. 2026, étape 1) : données publiées sur le profil.
    - pjJeux() : progression de chaque jeu [id, faits, total] (total 0 = inconnu ou sans fin), du plus avancé au moins.

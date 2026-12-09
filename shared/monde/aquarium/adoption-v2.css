@@ -1,0 +1,526 @@
+/* Écran d'adoption (maquette B « fiche plein bassin ») */
+#aqnm.aqad {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  justify-content: center;
+  background: rgba(4, 22, 40, 0.55);
+  padding: 0;
+  font-family: Nunito, system-ui, sans-serif;
+}
+.aqadw {
+  position: relative;
+  width: min(100%, 520px);
+  height: 100%;
+  overflow: hidden;
+  background: #0b3f66;
+  display: flex;
+  flex-direction: column;
+}
+.aqadv {
+  position: relative;
+  flex: 0 0 auto;
+  height: min(46vh, 400px);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--w1) 0%, var(--w2) 100%);
+}
+/* fond basique d'aquarium : rayons doux + sable */
+.aqadr {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.13) 30%, transparent 38%, rgba(255, 255, 255, 0.09) 52%, transparent 60%);
+}
+.aqads {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -14%;
+  height: 34%;
+  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+  background: linear-gradient(180deg, #f3e6c8, #e2cfa2);
+  box-shadow: 0 -6px 18px rgba(255, 255, 255, 0.18);
+}
+.aqad3,
+.aqad2 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12%;
+  bottom: 18%;
+  width: 100%;
+  height: 70%;
+}
+.aqad3 {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.aqad2 {
+  display: grid;
+  place-items: center;
+}
+.aqad2 svg {
+  width: 62%;
+  max-height: 100%;
+}
+.aqad.a3 .aqad2 {
+  display: none;
+}
+.aqad:not(.a3) .aqad3 {
+  display: none;
+}
+.aqadx {
+  position: absolute;
+  left: 16px;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px 6px 7px;
+  border-radius: 999px;
+  background: #fff7ee;
+  border: 2.5px solid #fff;
+  color: #8a3f22;
+  font-weight: 900;
+  font-size: 15px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.aqadx svg {
+  width: 22px;
+  height: 22px;
+}
+.aqadf {
+  position: absolute;
+  right: 16px;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  background: rgba(8, 42, 74, 0.35);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+.aqadf svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.aqadp {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: -30px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  border-radius: 30px 30px 0 0;
+  background: linear-gradient(180deg, #fffaf2, #f6ecdc);
+  border-top: 3px solid #fff;
+  box-shadow: 0 -10px 30px rgba(0, 20, 50, 0.35);
+  padding: 14px 22px calc(20px + var(--nb, 0px));
+  display: flex;
+  flex-direction: column;
+  color: #24405a;
+}
+.aqadh {
+  align-self: center;
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: #e3d3bb;
+  flex: none;
+}
+.aqadp h2 {
+  margin: 10px 0 0;
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 700;
+  font-size: 27px;
+  line-height: 1.1;
+  color: #0b3557;
+}
+.aqadl {
+  margin: 5px 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #6a5a3e;
+}
+.aqadl svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  fill: none;
+  stroke: #a07c45;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aqadl b {
+  font-weight: 800;
+}
+.aqadd {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  line-height: 1.42;
+  color: #2c4861;
+}
+.aqadc {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.aqadc div {
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1.5px solid #efe2cd;
+  text-align: center;
+}
+.aqadc small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #7a8ea0;
+}
+.aqadc b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #0b3557;
+  line-height: 1.2;
+}
+.aqadn {
+  margin-top: 16px;
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 600;
+  font-size: 17px;
+  color: #0b3557;
+}
+.aqadi {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+}
+#aqnm.aqad #aqni {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 2px solid #cfe3f2;
+  background: #fff;
+  padding: 0 18px;
+  font: 800 17px Nunito, system-ui, sans-serif;
+  color: #0b3557;
+  text-align: left;
+}
+#aqnm.aqad #aqni::placeholder {
+  color: #8aa2b6;
+}
+.aqadz {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  background: linear-gradient(180deg, #3aa3e0, #1c6fb8);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  box-shadow: 0 2px 6px rgba(28, 111, 184, 0.35);
+  cursor: pointer;
+}
+.aqadz svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.aqadz:active svg {
+  transform: rotate(180deg);
+  transition: transform 0.3s;
+}
+.aqadk {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #6b8296;
+}
+.aqadg {
+  margin-top: auto;
+  padding-top: 16px;
+  display: flex;
+  gap: 10px;
+}
+.aqadc0,
+.aqady {
+  height: 54px;
+  border-radius: 999px;
+  font: 900 17px Nunito, system-ui, sans-serif;
+  cursor: pointer;
+}
+.aqadc0 {
+  flex: 0 0 110px;
+  border: 2px solid #cfe3f2;
+  background: #fff;
+  color: #1c6fb8;
+}
+.aqady {
+  flex: 1;
+  border: 3px solid #fff;
+  background: linear-gradient(180deg, #3fc4a0, #16926f);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: 0 5px 0 #0d6b51;
+}
+.aqady:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #0d6b51;
+}
+.aqadb {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, #c6ecff 32%, #6fb8ea 78%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+}
+/* écrans bas (tablette en paysage) : aquarium plus petit, la fiche défile */
+@media (max-height: 640px) {
+  .aqadv {
+    height: 38vh;
+  }
+  .aqadd {
+    font-size: 14px;
+  }
+}
+/* v1753 : nom latin à droite du nom */
+.aqadt {
+  margin-top: 10px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  row-gap: 2px;
+}
+.aqadt h2 {
+  margin: 0 !important;
+}
+.aqadla {
+  font-size: 14px;
+  color: #6b7f90;
+}
+
+/* v1754 : B2 (fiche baissable pour observer) + décor de fond du lieu de vie */
+#aqnm.aqad .aqadv {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+.aqadfd {
+  position: absolute;
+  inset: 0;
+  background: center bottom / cover no-repeat;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.aqadfd.on {
+  opacity: 1;
+}
+.aqads {
+  display: none;
+}
+#aqnm.aqad .aqad3,
+#aqnm.aqad .aqad2 {
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  height: calc(var(--st, 340px) - 76px - env(safe-area-inset-top, 0px));
+  transition: height 0.35s ease;
+}
+#aqnm.aqad .aqadp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  transition: top 0.35s ease;
+}
+body.calm #aqnm.aqad .aqadp,
+body.calm #aqnm.aqad .aqad3 {
+  transition: none;
+}
+.aqadhb {
+  align-self: center;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  background: none;
+  padding: 0 28px 6px;
+  margin-top: -4px;
+  cursor: grab;
+  touch-action: none;
+}
+.aqadhb svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #b9a07a;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(180deg);
+  transition: transform 0.3s;
+}
+#aqnm.obs .aqadhb svg {
+  transform: none;
+}
+#aqnm.obs .aqadd,
+#aqnm.obs .aqadc,
+#aqnm.obs .aqadn,
+#aqnm.obs .aqadi {
+  display: none;
+}
+#aqnm.obs .aqadg {
+  margin-top: 14px;
+  padding-top: 0;
+}
+.aqadtip {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--st, 340px) - 44px);
+  translate: -50% 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(8, 42, 74, 0.38);
+  color: #eaf7ff;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+#aqnm.obs.a3 .aqadtip {
+  opacity: 1;
+}
+.aqadco {
+  position: absolute;
+  width: 30px;
+  height: 27px;
+  margin: -14px 0 0 -15px;
+  pointer-events: none;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21s-9-5.6-9-12.2A5 5 0 0 1 12 6a5 5 0 0 1 9 2.8C21 15.4 12 21 12 21Z' fill='%23ff7a9a' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E");
+  animation: aqadco 1.2s ease-out forwards;
+}
+@keyframes aqadco {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-70px) scale(0.9);
+    opacity: 0;
+  }
+}
+/* fiche d'achat d'une décoration */
+.aqadtk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(64px + env(safe-area-inset-top, 0px));
+  height: calc(var(--st, 340px) - 70px - env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: height 0.35s ease;
+}
+body.calm .aqadtk {
+  transition: none;
+}
+#aqnm .aqadtk.tank {
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.aqadtk .dc {
+  position: relative;
+  display: block;
+  height: 60%;
+  width: auto;
+  cursor: pointer;
+}
+.aqadom {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 64%;
+  height: 26px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(10, 30, 40, 0.35), rgba(10, 30, 40, 0));
+}
+.aqdeco .aqadpo {
+  margin: 14px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #eaf4fb;
+  font-size: 13px;
+  font-weight: 700;
+  color: #2c5a7e;
+}
+.aqdeco .aqadpo svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #2c6fa8;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#aqnm.obs .aqadpo {
+  display: none;
+}
+.aqadla:not(i) {
+  font-size: 13px;
+  font-weight: 800;
+}
+/* la boutique ouverte met en pause les animations du bassin (.tank *) : pas celles de la fiche */
+body:has(.aqsh.open) #aqnm .aqadtk * {
+  animation-play-state: running !important;
+}

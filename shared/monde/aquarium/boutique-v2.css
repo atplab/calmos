@@ -1638,3 +1638,19 @@ body:has(.bqkpop) #gtoast {
   margin-top: 12px;
   justify-content: center;
 }
+
+/* v1753 (demandé) : comme les packs, les grilles de la boutique et de l'inventaire défilent jusqu'à la ligne sous les onglets */
+#aqsh .bqcorps > .bqgw:first-child,
+#aqsh .bqcorps > .bqhaut:first-child,
+#aqsh .bqcorps > .bqaq:first-child {
+  margin-top: -24px;
+}
+#aqsh .bqcorps > .bqgw:first-child > .bqg {
+  padding-top: 12px;
+}
+#aqsh .bqcorps > .bqhaut:first-child {
+  padding-top: 10px;
+}
+#aqsh .bqcorps > .bqhaut + .bqgw {
+  margin-top: 6px;
+}

@@ -144,14 +144,14 @@
     (e) => {
       if (!dansBassin(e)) return;
       cancelAnimationFrame(inert);
-      P.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), dc: !!e.target.closest(".dc.mv") });
+      P.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), dc: !!e.target.closest(".dc.mv"), dd: !!(window.AQDD && AQDD.sur(e)) });
       const ed = typeof aqEd !== "undefined" && aqEd;
       if (S().z === 1) {
         /* vue d'ensemble : on admire, rien à toucher */
         e.stopPropagation();
         bloquerClic();
       }
-      if (P.size === 2 && !ed) {
+      if (P.size === 2 && !ed && !(window.AQDD && AQDD.tient())) {
         const [a, b] = [...P.values()];
         lacher3D();
         g = { type: "pince", d0: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, fait: 0 };
@@ -181,8 +181,8 @@
         g.my = my;
         return;
       }
-      if (ed) {
-        if (p.dc) bord(e);
+      if (ed || p.dd) {
+        if (p.dc || (p.dd && AQDD.tient())) bord(e);
         return;
       }
       if (!g && P.size === 1 && peutDefiler() && !$("#aqstw") && Math.hypot(p.x - p.x0, p.y - p.y0) > 9) {

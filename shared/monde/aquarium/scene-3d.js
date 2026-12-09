@@ -1753,6 +1753,147 @@ const AQ3 = (() => {
     }
   }
 
+  /* ---------- aperçu d'adoption (déc. 2026) : un seul animal, nageant sur place, dans un petit rendu à part.
+     Pour chauffer le moins possible : l'aquarium (caché sous la fiche) est figé tant que l'aperçu est ouvert,
+     30 images/s au plus, résolution ≤ 2×, une seule image en mode calme ; tout est libéré à la fermeture. ---------- */
+  let PV = null;
+  A.apercu = (cv, id) => {
+    A.finApercu();
+    if (!A.ok || !A.especes[id] || !cv) return !1;
+    let f, R;
+    const avant = new Set(SF.children);
+    try {
+      f = A.especes[id](K);
+    } catch (x) {
+      console.warn("AQ3 apercu", id, x);
+      return !1;
+    }
+    /* l'animal ne doit pas vivre dans le bassin : on retire ce que sa création y a ajouté */
+    SF.children.filter((o) => !avant.has(o)).forEach((o) => SF.remove(o));
+    const i = crs.indexOf(f);
+    i >= 0 && crs.splice(i, 1);
+    for (let j = hits.length - 1; j >= 0; j--) if (hits[j].userData.c === f) hits.splice(j, 1);
+    try {
+      R = new T.WebGLRenderer({ canvas: cv, antialias: !0, alpha: !0, powerPreference: "low-power" });
+    } catch (x) {
+      return !1;
+    }
+    R.outputEncoding = T.sRGBEncoding;
+    R.setClearColor(0, 0);
+    const S = new T.Scene(), Cp = new T.PerspectiveCamera(30, 1, 0.1, 80);
+    const a = new T.HemisphereLight(0xd6f2ff, 0x4a6a58, 0.9), d = new T.DirectionalLight(0xfff4e2, 1.1), r = new T.DirectionalLight(0x9fdcff, 0.5);
+    d.position.set(2, 7, 5);
+    r.position.set(-4, 3, -5);
+    S.add(a, d, r, f.g);
+    /* cadrage : boîte de l'animal de profil, centrée, qui remplit ~70 % du cadre */
+    f.pos.set(0, 0, 0);
+    f.vel.set(0, 0, 0);
+    f.yaw = 0;
+    f.bank = f.pitch = 0;
+    /* une image de mise à jour avant de mesurer (bancs : les poissons se placent dans update) */
+    try {
+      f.pause = 9;
+      for (let k = 0; k < 90; k++) (f.vel.set(0, 0, 0), f.pos.set(0, 0, 0), f.update(0.033));
+    } catch (x) {}
+    f.pos.set(0, 0, 0);
+    f.g.position.set(0, 0, 0);
+    f.g.rotation.set(0, 0, 0);
+    f.g.updateMatrixWorld(!0);
+    const bx = new T.Box3().setFromObject(f.g), c = bx.getCenter(new V3()), sz = bx.getSize(new V3());
+    PV = { cv, R, S, Cp, f, c, sz, t: 0, last: 0, raf: 0, n: 0, w: 0, h: 0 };
+    const taille = () => {
+      const w = cv.clientWidth || 300, h = cv.clientHeight || 200;
+      if (w === PV.w && h === PV.h) return;
+      PV.w = w;
+      PV.h = h;
+      R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      R.setSize(w, h, !1);
+      Cp.aspect = w / h;
+      const fov = (Cp.fov * Math.PI) / 180, larg = Math.max(sz.x, sz.z) * 1.3, haut = sz.y * 1.2;
+      const dist = Math.max(haut / 0.7 / (2 * Math.tan(fov / 2)), larg / 0.72 / (2 * Math.tan(fov / 2) * Cp.aspect));
+      Cp.position.set(0, dist * 0.12, dist);
+      Cp.lookAt(0, 0, 0);
+      Cp.near = dist / 20;
+      Cp.far = dist * 4;
+      Cp.updateProjectionMatrix();
+    };
+    const image = (dt) => {
+      const P = PV, f = P.f, lent = calme();
+      P.t += dt;
+      /* geste du toucher : pendant ~3 s l'animal fait SON geste (moteur laissé libre), sinon il nage sur place */
+      const libreT = P.joie > 0;
+      if (!libreT) {
+        f.pause = 9;
+        f.vel.set(0, 0, 0);
+        f.pos.set(0, 0, 0);
+        f.mode = 0;
+      }
+      try {
+        f.update(lent ? 0 : dt);
+      } catch (x) {}
+      /* nage sur place : léger balancement de profil, petite houle, un peu de trois quarts */
+      const k = lent ? 0 : 1, t = P.t;
+      /* toucher : joie visible quelle que soit l'espèce (petit bond + tour sur lui-même), en plus de son geste */
+      const rx = 0.05 * Math.sin(t * 0.8) * k, ry = -0.32 + 0.22 * Math.sin(t * 0.45) * k, rz = 0.04 * Math.sin(t * 0.9 + 1) * k;
+      const bx = -c.x, by = -c.y + 0.04 * sz.y * Math.sin(t * 1.1) * k, bz = -c.z;
+      if (libreT) {
+        P.joie = Math.max(0, P.joie - dt);
+        /* fondu d'entrée et de sortie (0,35 s) ; ses déplacements restent dans le cadre */
+        const w = Math.min(1, (3 - P.joie) / 0.35, P.joie / 0.35), L = 0.22 * Math.max(sz.x, sz.y);
+        const cl = (v) => Math.max(-L, Math.min(L, v * 0.45));
+        const r = f.g.rotation;
+        f.g.position.set(bx + cl(f.pos.x) * w, by + cl(f.pos.y) * w, bz + cl(f.pos.z) * 0.5 * w);
+        f.g.rotation.set(rx + (r.x - rx) * w, ry + (r.y - P.y0) * w, rz + (r.z - rz) * w);
+        if (!P.joie) f.pos.set(0, 0, 0);
+      } else {
+        f.g.position.set(bx, by, bz);
+        f.g.rotation.set(rx, ry, rz);
+      }
+      R.render(S, Cp);
+    };
+    const boucle = (now) => {
+      if (!PV) return;
+      PV.raf = requestAnimationFrame(boucle);
+      if (document.hidden || !cv.isConnected) return void (PV.last = 0);
+      if (now - PV.last < 32) return;
+      const dt = PV.last ? Math.min(0.05, (now - PV.last) / 1000) : 0.016;
+      PV.last = now;
+      taille();
+      image(dt);
+      /* mode calme : une seule image, puis plus rien */
+      if (calme() && ++PV.n > 1) cancelAnimationFrame(PV.raf), (PV.raf = 0);
+    };
+    PV.raf = requestAnimationFrame(boucle);
+    PV.toucher = () => {
+      if (!PV || calme() || PV.joie > 0.5) return !1;
+      PV.joie = 3;
+      /* le moteur repart de sa position et de son cap actuels */
+      PV.f.pause = 0;
+      PV.f.pos.set(0, 0, 0);
+      PV.f.yaw = 0;
+      PV.y0 = 0;
+      /* son propre geste (ex. le globe gonfle) ; ce qui le ferait partir ailleurs est neutralisé à chaque image */
+      try {
+        PV.f.tap && PV.f.tap();
+      } catch (x) {}
+      return !0;
+    };
+    return !0;
+  };
+  A.toucherApercu = () => PV && PV.toucher && PV.toucher();
+  A.finApercu = () => {
+    if (!PV) return;
+    const P = PV;
+    PV = null;
+    cancelAnimationFrame(P.raf);
+    try {
+      P.S.remove(P.f.g);
+      P.R.dispose();
+      P.R.forceContextLoss();
+    } catch (x) {}
+    dirtyB = 1;
+  };
+
   /* ---------- boucle ---------- */
   function loop(now) {
     raf = 0;
@@ -1760,7 +1901,8 @@ const AQ3 = (() => {
     if (!t) return void (tank = null);
     if (t !== tank) attach(t);
     raf = requestAnimationFrame(loop);
-    if (document.hidden || t.closest(".gdn")) return void (last = 0);
+    /* aperçu d'adoption ouvert : le bassin, caché dessous, ne calcule plus rien */
+    if (PV || document.hidden || t.closest(".gdn")) return void (last = 0);
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
     last = now;
     fr++;
