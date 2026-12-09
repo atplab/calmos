@@ -308,7 +308,8 @@
   const cadeau = (force) => {
     if (document.querySelector(".pou-cad")) return;
     if (!force && 1 !== st.get("cad:pou", 0)) return;
-    if (window.aqPkHas && aqPkHas("pouponniere")) return void st.set("cad:pou", 2);
+    /* cad:pour = 1 : cadeau redonné par le compte (gifts.json, liste packs) : carte montrée même si le pack est déjà là */
+    if (window.aqPkHas && aqPkHas("pouponniere") && !st.get("cad:pour", 0)) return void st.set("cad:pou", 2);
     /* pas par-dessus l'accueil, la fenêtre d'âge, un tutoriel ou une autre carte : on réessaie un peu plus tard */
     const gene = [...document.querySelectorAll("#famlock,.sfr,#apm,#apsc,#tubk,.aqnv")].some((e) => e.getClientRects().length);
     if (!force && gene) return void setTimeout(cadeau, 4000);
@@ -328,6 +329,7 @@
       window.aqPkGrant && aqPkGrant("pouponniere", 1);
     } catch (x) {}
     st.set("cad:pou", 2);
+    st.set("cad:pour", 0);
     el && el.remove();
     try {
       "function" == typeof gToast && gToast("Pack Pouponnière ajouté à ton inventaire !");
@@ -438,5 +440,5 @@
     } catch (x) {}
   };
   setTimeout(boucle, 12000 + Math.random() * 8000);
-  window.AQPOU = { visite: (id, b) => ((enCours = 0), visite(id, b, 1)), groupe: (id) => ((enCours = 0), groupe(id, 1)), cadeau: () => cadeau(1) };
+  window.AQPOU = { visite: (id, b) => ((enCours = 0), visite(id, b, 1)), groupe: (id) => ((enCours = 0), groupe(id, 1)), cadeau: () => cadeau(1), redonner: () => (st.set("cad:pou", 1), st.set("cad:pour", 1), cadeau()) };
 })();

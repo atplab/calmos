@@ -99836,7 +99836,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1767 · gs1019";
+const APPV = "v1768 · gs1020";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -180110,6 +180110,22 @@ window.SAB = () => {
       if (!j || !Array.isArray(j.gifts)) return;
       const h = await sha(String(u).trim().toLowerCase()),
         d = st.get("gift:done", []);
+      /* Packs offerts à un compte (déc. 2026) : liste à part « packs » [{id, h, pk, m}], que les anciennes versions
+         ignorent (sinon elles marqueraient le cadeau comme reçu sans savoir le donner). Pouponnière = sa carte de
+         cadeau, montrée même si le pack est déjà possédé ; autre pack = aqPkGrant + carte générique. */
+      for (const g of Array.isArray(j.packs) ? j.packs : []) {
+        if (!g || g.h !== h || !g.pk || d.includes(g.id)) continue;
+        d.push(g.id);
+        st.set("gift:done", d.slice(-50));
+        if ("pouponniere" === g.pk && window.AQPOU && AQPOU.redonner) AQPOU.redonner();
+        else {
+          try {
+            window.aqPkGrant && aqPkGrant(g.pk, 1);
+          } catch (e) {}
+          show(g);
+        }
+        return;
+      }
       for (const g of j.gifts) {
         if (!g || g.h !== h || d.includes(g.id)) continue;
         d.push(g.id);
@@ -219188,7 +219204,8 @@ body.calm .pou-cad {
   const cadeau = (force) => {
     if (document.querySelector(".pou-cad")) return;
     if (!force && 1 !== st.get("cad:pou", 0)) return;
-    if (window.aqPkHas && aqPkHas("pouponniere")) return void st.set("cad:pou", 2);
+    /* cad:pour = 1 : cadeau redonné par le compte (gifts.json, liste packs) : carte montrée même si le pack est déjà là */
+    if (window.aqPkHas && aqPkHas("pouponniere") && !st.get("cad:pour", 0)) return void st.set("cad:pou", 2);
     /* pas par-dessus l'accueil, la fenêtre d'âge, un tutoriel ou une autre carte : on réessaie un peu plus tard */
     const gene = [...document.querySelectorAll("#famlock,.sfr,#apm,#apsc,#tubk,.aqnv")].some((e) => e.getClientRects().length);
     if (!force && gene) return void setTimeout(cadeau, 4000);
@@ -219208,6 +219225,7 @@ body.calm .pou-cad {
       window.aqPkGrant && aqPkGrant("pouponniere", 1);
     } catch (x) {}
     st.set("cad:pou", 2);
+    st.set("cad:pour", 0);
     el && el.remove();
     try {
       "function" == typeof gToast && gToast("Pack Pouponnière ajouté à ton inventaire !");
@@ -219318,7 +219336,7 @@ body.calm .pou-cad {
     } catch (x) {}
   };
   setTimeout(boucle, 12000 + Math.random() * 8000);
-  window.AQPOU = { visite: (id, b) => ((enCours = 0), visite(id, b, 1)), groupe: (id) => ((enCours = 0), groupe(id, 1)), cadeau: () => cadeau(1) };
+  window.AQPOU = { visite: (id, b) => ((enCours = 0), visite(id, b, 1)), groupe: (id) => ((enCours = 0), groupe(id, 1)), cadeau: () => cadeau(1), redonner: () => (st.set("cad:pou", 1), st.set("cad:pour", 1), cadeau()) };
 })();
 </script><style id="aqddc">/* Déplacement direct des décors : halo du décor choisi + barre flottante (style des boutons ronds de l'aquarium) */
 .tank .dc.ddsel,

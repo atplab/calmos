@@ -41,6 +41,22 @@
       if (!j || !Array.isArray(j.gifts)) return;
       const h = await sha(String(u).trim().toLowerCase()),
         d = st.get("gift:done", []);
+      /* Packs offerts à un compte (déc. 2026) : liste à part « packs » [{id, h, pk, m}], que les anciennes versions
+         ignorent (sinon elles marqueraient le cadeau comme reçu sans savoir le donner). Pouponnière = sa carte de
+         cadeau, montrée même si le pack est déjà possédé ; autre pack = aqPkGrant + carte générique. */
+      for (const g of Array.isArray(j.packs) ? j.packs : []) {
+        if (!g || g.h !== h || !g.pk || d.includes(g.id)) continue;
+        d.push(g.id);
+        st.set("gift:done", d.slice(-50));
+        if ("pouponniere" === g.pk && window.AQPOU && AQPOU.redonner) AQPOU.redonner();
+        else {
+          try {
+            window.aqPkGrant && aqPkGrant(g.pk, 1);
+          } catch (e) {}
+          show(g);
+        }
+        return;
+      }
       for (const g of j.gifts) {
         if (!g || g.h !== h || d.includes(g.id)) continue;
         d.push(g.id);
