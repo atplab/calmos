@@ -1,0 +1,360 @@
+/* Décors du Pack Pouponnière (decors-pouponniere.js). dpr-* repos (coupé en mode calme), dpt-* toucher (.dtap),
+   dpv-* visite d'un bébé (.dvp), dpg = cœurs de la visite de groupe (.dvgrp). */
+.dc .dpg > g,
+.dc .dpv-z text,
+.dc .dpv-b > g,
+.dc .dpv-spl > g {
+  opacity: 0;
+}
+.dc .dpg > g,
+.dc .dpv-z text,
+.dc .dpv-spl > g,
+.dc .dpr-xpla > g {
+  transform-box: view-box;
+}
+
+/* ---------- repos ---------- */
+.tank .dc .dpr-xber {
+  animation: dpoBer 4.2s ease-in-out infinite alternate;
+}
+@keyframes dpoBer {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+.tank .dc .dpr-xmob {
+  animation: dpoMob 3.6s ease-in-out infinite alternate;
+}
+@keyframes dpoMob {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+.tank .dc .dpr-xpla > g {
+  animation: dpoPla 3.2s ease-in-out infinite alternate;
+}
+@keyframes dpoPla {
+  from {
+    transform: translate(-0.8px, 1.4px);
+  }
+  to {
+    transform: translate(0.8px, -2px);
+  }
+}
+.tank .dc .dpr-xgl {
+  animation: dpoGl 4.5s linear infinite;
+}
+@keyframes dpoGl {
+  0% {
+    stroke-dashoffset: 6;
+  }
+  60%,
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+body.calm .dc [class*="dpr-x"],
+body.calm .dc [class*="dpr-x"] > g {
+  animation: none !important;
+}
+
+/* ---------- toucher ---------- */
+.dc.dtap .dpt-xber {
+  animation: dpoBerT 1.8s ease-in-out both;
+}
+@keyframes dpoBerT {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30%,
+  65% {
+    transform: rotate(-12deg);
+  }
+}
+.dc.dtap .dpt-xmob {
+  animation: dpoMobT 1.8s ease-out both;
+}
+@keyframes dpoMobT {
+  0% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(13deg);
+  }
+  35% {
+    transform: rotate(-9deg);
+  }
+  55% {
+    transform: rotate(5deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.dc.dtap .dpt-xmb {
+  animation: dpoMb 0.5s ease-in-out 2 both;
+}
+@keyframes dpoMb {
+  50% {
+    transform: scale(1.14);
+  }
+}
+.dc.dtap .dpt-xperle {
+  animation: dpoPerle 1.5s ease-in both;
+}
+@keyframes dpoPerle {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* ---------- visite d'un bébé ---------- */
+.dc .dpv-xber {
+  transition: transform 1.2s ease-in-out;
+}
+.dc.dvp .dpv-xber {
+  transform: rotate(6deg);
+}
+.dc.dvp .dpv-z text {
+  animation: dpoZ 2.4s ease-out infinite;
+}
+@keyframes dpoZ {
+  0% {
+    opacity: 0;
+    transform: translate(0, 2px);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3px, -6px);
+  }
+}
+.dc.dvp .dpv-xmob {
+  animation: dpoMobV 1.5s ease-in-out infinite alternate;
+}
+@keyframes dpoMobV {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+.dc.dvp .dpv-xmb {
+  animation: dpoMb 0.75s ease-in-out infinite;
+}
+.dc .dpv-xliq {
+  transition: transform 5s ease-in-out;
+}
+.dc.dvp .dpv-xliq {
+  transform: scaleY(0.62);
+}
+.dc.dvp .dpv-b > g {
+  animation: dpTb 1.6s ease-out infinite;
+}
+.dc.dvp .dpv-spl > g {
+  animation: dpoSpl 1.7s ease-out infinite;
+}
+@keyframes dpoSpl {
+  0%,
+  45% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  55% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -5px);
+  }
+}
+
+/* ---------- visite de groupe : cœurs et étoiles qui montent ---------- */
+.dc.dvgrp .dpg > g {
+  animation: dpoFete 2.6s ease-out infinite;
+}
+@keyframes dpoFete {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(2px, -10px) scale(0.9);
+  }
+}
+body.calm .dc .dpg > g {
+  animation-duration: 5s;
+}
+
+/* ---------- carte « Un cadeau pour toi » (joueurs actuels, à l'ouverture de l'appli) ---------- */
+.pou-cad {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px calc(20px + var(--nb1, 0px));
+  background: rgba(8, 26, 48, 0.62);
+  animation: pouIn 0.35s ease-out both;
+}
+@keyframes pouIn {
+  from {
+    opacity: 0;
+  }
+}
+.pou-cc {
+  width: min(380px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 16px 18px 18px;
+  border-radius: 26px;
+  border: 3px solid #fff;
+  background: linear-gradient(180deg, #fff3f8 0%, #eaf6ff 100%);
+  box-shadow: 0 18px 50px rgba(0, 20, 50, 0.45);
+  text-align: center;
+  color: #23324f;
+  animation: pouPop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes pouPop {
+  from {
+    transform: scale(0.82) translateY(16px);
+  }
+}
+.pou-sc {
+  position: relative;
+  height: 170px;
+  margin: 0 0 8px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 30% 20%, #bfeaf6 0%, #6fc3d8 55%, #3f8fae 100%);
+  overflow: hidden;
+}
+.pou-sc::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  background: linear-gradient(180deg, transparent, #e7d9b0 55%);
+}
+.pou-d {
+  position: absolute;
+  left: 24%;
+  bottom: 4%;
+  width: 52%;
+  z-index: 1;
+}
+.pou-d svg,
+.pou-f svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pou-f {
+  position: absolute;
+  z-index: 2;
+  width: 26%;
+  height: 30%;
+  animation: pouBob 2.6s ease-in-out infinite alternate;
+}
+.pou-f.f0 {
+  left: 4%;
+  top: 18%;
+}
+.pou-f.f1 {
+  right: 5%;
+  top: 14%;
+  animation-delay: -0.8s;
+}
+.pou-f.f2 {
+  left: 6%;
+  bottom: 14%;
+  width: 18%;
+  height: 40%;
+  animation-delay: -1.4s;
+}
+.pou-f.f3 {
+  right: 4%;
+  bottom: 18%;
+  animation-delay: -2s;
+}
+@keyframes pouBob {
+  to {
+    transform: translateY(-6px);
+  }
+}
+.pou-t {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #d2557e;
+}
+.pou-cc h2 {
+  margin: 2px 0 6px;
+  font-size: 24px;
+}
+.pou-m {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.pou-ok,
+.pou-plt {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pou-ok {
+  border: 3px solid #fff;
+  background: #ff8fb0;
+  color: #fff;
+  font-size: 17px;
+  box-shadow: 0 4px 0 #d2557e;
+}
+.pou-plt {
+  margin-top: 8px;
+  border: 0;
+  background: none;
+  color: #4a5f80;
+  font-size: 15px;
+}
+body.calm .pou-f,
+body.calm .pou-cc,
+body.calm .pou-cad {
+  animation: none;
+}
+.pou-inv {
+  margin: -6px 0 14px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #d2557e;
+}

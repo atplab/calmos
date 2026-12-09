@@ -974,3 +974,19 @@ body.calm .bqtb button.on i {
 .bqp {
   text-shadow: none;
 }
+/* valeur du pack en bulles (v1741) */
+.bqpc .bqval {
+  margin: -2px 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  opacity: 0.95;
+}
+.bqpc .bqval svg {
+  width: 16px;
+  height: 16px;
+}

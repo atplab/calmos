@@ -200,7 +200,7 @@
     polaire: {
       n: "Pack Polaire",
       px: "3,50 $",
-      fl: 200,
+      fl: 350,
       f: ["phoque", "bebeping", "beluga", "narval"],
       d: ["pglace", "psapin", "pgrotte"],
       w: "polaire",

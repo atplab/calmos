@@ -33658,6 +33658,21 @@ const st = {
   },
 };
 
+/* Cadeau aux joueurs actuels (déc. 2026, demandé) : le Pack Pouponnière est offert à ceux qui avaient DÉJÀ Calmos
+   avant cette mise à jour, jamais aux nouveaux joueurs. Décidé une seule fois, au tout premier lancement de cette
+   version, AVANT que l'appli n'écrive quoi que ce soit : des données de jeu déjà présentes = joueur actuel.
+   cad:pou = 1 (à offrir), 0 (nouveau joueur), 2 (offert). Remis à l'ouverture de l'appli à partir du 19 déc. 2026
+   (shared/monde/aquarium/decors-pouponniere.js). */
+(() => {
+  try {
+    if (null !== localStorage.getItem("cad:pou")) return;
+    const ancien = Object.keys(localStorage).some(
+      (k) => /^(fl|aq|aq2|aq3|tu:done|soc:me|wd:fin|zn:st|pe:seen|bi:w)$/.test(k) || /^c:[a-z0-9_]+/.test(k),
+    );
+    localStorage.setItem("cad:pou", ancien ? "1" : "0");
+  } catch (x) {}
+})();
+
 // Petits outils communs : $ (querySelector), app (#app), sh (mélange), today / di (date du jour), dkey / ckey (clés de sauvegarde).
 const $ = (e) => document.querySelector(e);
 const app = $("#app");
@@ -99817,7 +99832,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1735 · gs987";
+const APPV = "v1743 · gs995";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -102615,7 +102630,8 @@ let aqTab = "fish";
 let aqEd = !1;
 let AQR = 4 / 3;
 /* copies d'un décor racheté dans le même aquarium : e.dc[id] = nombre de copies, leur état dans e.p[id + "#k"] */
-const aqDup = (t) => !!(t.p > 0 && !t.pk);
+/* décors rachetables à l'infini ; ceux d'un pack seulement si le pack est possédé (v1741, demandé) */
+const aqDup = (t) => !!(t.p > 0 && (!t.pk || (window.aqPkHas && aqPkHas(t.pk))));
 const aqDecN = (e) => Object.values(e.d || {}).filter((v) => 1 === v).length + Object.values(e.dc || {}).reduce((a, n) => a + n, 0);
 const dget = (id) => {
   const [b, k] = String(id).split("#"),
@@ -103213,7 +103229,9 @@ async function aqQuoteGo() {
     p =
       ["hockey", "gardien"].includes(a.dataset.id) && Math.random() < 0.75
         ? AQHK[Math.floor(Math.random() * AQHK.length)]
-        : Q[Math.floor(Math.random() * Q.length)];
+        : window.AQCITE && AQCITE[a.dataset.id] && Math.random() < 0.7
+          ? AQCITE[a.dataset.id][Math.floor(Math.random() * AQCITE[a.dataset.id].length)]
+          : Q[Math.floor(Math.random() * Q.length)];
   ((u.className = "aqq"),
     (u.style.cssText = `left:${n.left - s.left}px;top:${n.top - s.top}px;width:${n.width}px;height:${n.height}px`),
     (u.innerHTML = `<div style="transform:scaleX(${l})">${a.querySelector(".fi svg").outerHTML}</div>`),
@@ -186162,7 +186180,7 @@ body:not(#zz) .ccgh.on {
     polaire: {
       n: "Pack Polaire",
       px: "3,50 $",
-      fl: 200,
+      fl: 350,
       f: ["phoque", "bebeping", "beluga", "narval"],
       d: ["pglace", "psapin", "pgrotte"],
       w: "polaire",
@@ -191457,7 +191475,9 @@ const AQ3 = (() => {
     if (!f || f.vis || !tank) return !1;
     if (!txt) {
       const hk = (id === "hockey" || id === "gardien") && typeof AQHK !== "undefined" && Math.random() < 0.75;
-      const L = hk ? AQHK : typeof Q !== "undefined" ? Q : ["Respire. Tout va bien."];
+      /* citations propres à une espèce (window.AQCITE[id], ex. les bébés de la Pouponnière) */
+      const pr = !hk && window.AQCITE && AQCITE[id] && Math.random() < 0.7;
+      const L = hk ? AQHK : pr ? AQCITE[id] : typeof Q !== "undefined" ? Q : ["Respire. Tout va bien."];
       txt = L[Math.floor(Math.random() * L.length)];
     }
     K.visite(f, txt);
@@ -201192,6 +201212,530 @@ diffuseColor.rgb=pow(c,vec3(2.2));
       K.shadowUpd(f);
     };
     K.place(f, rnd(0.95, 1.0), 2, 1);
+    return f;
+  };
+
+  /* =====================================================================================
+     PACK POUPONNIÈRE — quatre bébés (maquette validée, canevas « Calmos – Pack Pouponnière ») : plus
+     petits, plus ronds, très grands yeux, couleurs plus douces que les adultes. Chacun a sa personnalité :
+     Pépite (bébé clown) curieuse, Boulette (bébé globe) peureux, Sieste (bébé hippocampe) paresseux,
+     Frisbee (bébé raie) joueuse. Visibles seulement en mode illimité tant que le pack n'est pas en vente.
+     Leurs réactions aux 4 décors du pack (berceau, mobile, biberon, toboggan) viendront avec les décors.
+     ===================================================================================== */
+  const BEBES = [
+    { id: "bclown", n: "Pépite, bébé clown", p: 180, sh: "zn_bclown", b: "#ffb27a", f: "#fff8f0", sz: 0.6 },
+    { id: "bglobe", n: "Boulette, bébé globe", p: 190, sh: "zn_bglobe", b: "#f4d35e", f: "#fff4c7", sz: 0.6 },
+    { id: "bhippo", n: "Sieste, bébé hippocampe", p: 220, sh: "zn_bhippo", b: "#f7a1c4", f: "#ffd1e3", sz: 0.6 },
+    { id: "braie", n: "Frisbee, bébé raie", p: 240, sh: "zn_braie", b: "#7fb7d6", f: "#b9ddf0", sz: 0.7 },
+  ].map((e) => ({ ...e, nv: 1, pack: "pouponniere", pk: "pouponniere", bebe: 1 }));
+  NV.push(...BEBES);
+  AQ3.bebes = () => BEBES;
+  try {
+    AQ3.nv();
+  } catch (x) {}
+  window.AQCITE = Object.assign(window.AQCITE || {}, {
+    bclown: ["C'est quoi, ça ? Et ça ? Et ÇA ?", "Tu as vu ? Moi j'ai tout vu !", "Je peux toucher ? Juste un peu ?", "Un jour, j'aurai trois bandes. Pour l'instant, une, c'est bien."],
+    bglobe: ["J'ai pas peur… je suis juste un peu rond.", "Chut… on se cache ?", "Si je gonfle, c'est pas exprès.", "Tu restes avec moi encore un peu ?"],
+    bhippo: ["Je nage… dans ma tête.", "Encore cinq minutes…", "Une sieste, c'est déjà une activité.", "Réveille-moi pour le goûter."],
+    braie: ["Attrape-moi si tu peux !", "Un looping ? Deux loopings !", "Je vole sous l'eau, regarde !", "On joue ? On joue !"],
+  });
+  const tour = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  /* proportions de bébé : tout le corps dans un groupe intérieur plus court et plus rond */
+  const poupon = (K, g, sx, sy, sz) => {
+    const bg = new K.T.Group();
+    while (g.children.length) bg.add(g.children[0]);
+    bg.scale.set(sx, sy, sz);
+    g.add(bg);
+    return bg;
+  };
+  /* yeux fermés (sieste) après blinkUpd */
+  const dormir = (f, sc, k) => f.eyes.forEach((e) => (e.g.scale.y = Math.min(e.g.scale.y, sc * (1 - 0.88 * k))));
+  /* réactions aux 4 décors de la Pouponnière (decors-pouponniere.js) : f.deco(k, dur, PS) avec
+     k = dodo (berceau), mobile, biberon, toboggan ; PS = repères du toboggan (haut, milieu, bas).
+     Chaque image, rendu(dt) renvoie {o: décalage, r: [x, y, z] ajoutés à la rotation, gon: gonflement,
+     dort: yeux fermés, flap: battement en plus, curl: queue enroulée, on} ; chaque bébé l'applique à sa façon. */
+  const decoBebe = (K, f, qui) => {
+    const { V3, TAU, bump } = K;
+    let S = null;
+    f.deco = (k, d, PS) => {
+      S = { k, d, t: 0, PS: PS || [], p0: f.pos.clone(), e: 0 };
+      f.mode = null;
+      f.rest = !1;
+      f.vel.set(0, 0, 0);
+      f.pause = f.busy = d;
+    };
+    f.decoOn = () => !!S;
+    const une = (n, cb) => S.e & (1 << n) || ((S.e |= 1 << n), cb());
+    const pouls = (q, L, w = 0.06) => L.reduce((a, c) => Math.max(a, bump(q, c - w, c + w)), 0);
+    return (dt) => {
+      const R = { o: new V3(), r: [0, 0, 0], gon: 0, dort: 0, flap: 0, curl: 0, on: !!S };
+      if (!S) return R;
+      S.t += dt;
+      const q = Math.min(1, S.t / S.d), k = S.k;
+      f.pause = f.busy = Math.max(f.pause, 0.2);
+      f.vel.set(0, 0, 0);
+      if (q >= 1) return (S = null), (f.pause = f.busy = 0), K.pickT(f), (R.on = !1), R;
+      const sp = Math.sin(K.G.value * 1.6) * 0.02;
+      if ("dodo" === k) {
+        /* berceau : tout le monde fait la sieste ; « zzz » qui montent */
+        const s = bump(q, 0.22, 0.9);
+        R.dort = s;
+        R.o.y = -0.05 * s + sp * s;
+        q > 0.35 && une(0, () => K.emote(f, "zzz"));
+        q > 0.65 && une(1, () => K.emote(f, "zzz"));
+        if ("bclown" === qui) R.r[1] = TAU * 3 * ease(Math.min(1, q / 0.24)), (R.dort = bump(q, 0.3, 0.9));
+        if ("bglobe" === qui) R.gon = 0.75 * bump(q, 0.32, 0.94);
+        if ("bhippo" === qui) (R.dort = bump(q, 0.05, 0.94)), (R.curl = 1), q > 0.2 && une(2, () => K.emote(f, "zzz")), q > 0.5 && une(3, () => K.emote(f, "zzz"));
+        if ("braie" === qui) (R.o.y = -0.1 * s), (R.flap = -0.1 * s);
+      } else if ("mobile" === k) {
+        /* mobile : on tape les bulles qui tintent */
+        const P = [0.2, 0.45, 0.7];
+        if ("bclown" === qui) {
+          const p = pouls(q, P);
+          R.o.set(Math.cos(f.yaw) * 0.09 * p, 0.04 * p, -Math.sin(f.yaw) * 0.09 * p);
+          P.forEach((c, i) => q > c && une(i, () => K.emote(f, "note")));
+        }
+        if ("bglobe" === qui) {
+          const p = pouls(q, P, 0.05);
+          R.o.y = 0.14 * p;
+          R.gon = 0.35 * p;
+          q > 0.2 && une(0, () => K.emote(f, "bang"));
+        }
+        if ("bhippo" === qui) (R.o.x = 0.1 * Math.sin(q * TAU * 3) * bump(q, 0, 1)), (R.r[2] = 0.35 * Math.sin(q * TAU * 3) * bump(q, 0, 1)), q > 0.5 && une(0, () => K.emote(f, "note"));
+        if ("braie" === qui) (R.o.y = 0.16 * Math.abs(Math.sin(q * Math.PI * 4))), (R.flap = 0.15), q > 0.3 && une(0, () => K.emote(f, "star"));
+      } else if ("biberon" === k) {
+        /* biberon : on boit à tour de rôle */
+        if ("bclown" === qui) {
+          const av = 0.16 * bump(q, 0.05, 0.4) - 0.12 * bump(q, 0.4, 0.8);
+          R.o.set(Math.cos(f.yaw) * av, 0, -Math.sin(f.yaw) * av);
+          q > 0.5 && une(0, () => K.emote(f, "heart"));
+        }
+        if ("bglobe" === qui) (R.gon = Math.min(1, ease(Math.min(1, q / 0.55))) * (1 - ease(Math.max(0, (q - 0.75) / 0.25)))), q > 0.55 && une(0, () => K.emote(f, "bang"));
+        if ("bhippo" === qui) (R.dort = bump(q, 0.3, 0.95)), q > 0.5 && une(0, () => K.emote(f, "zzz"));
+        if ("braie" === qui) (R.flap = 0.1), Math.random() < dt * 6 && K.burst(f.g.localToWorld(new V3(f.bec[0], f.bec[1], 0)), 1);
+        "braie" !== qui && Math.random() < dt * 2 && K.burst(f.g.localToWorld(new V3(f.bec[0], f.bec[1], 0)), 1);
+      } else if ("toboggan" === k && S.PS.length > 2) {
+        /* toboggan : on monte en haut, on glisse jusqu'au sable */
+        const [A, M, Bq] = S.PS, lent = "bhippo" === qui;
+        const u1 = 0.25, u2 = lent ? 0.95 : 0.85;
+        if (q < u1) f.pos.lerpVectors(S.p0, A, ease(q / u1));
+        else if (q < u2) {
+          const u = (q - u1) / (u2 - u1), t = lent ? u : u * u * (3 - 2 * u), a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
+          f.pos.set(a * A.x + b * M.x + c * Bq.x, a * A.y + b * M.y + c * Bq.y, a * A.z + b * M.z + c * Bq.z);
+          const vx = Bq.x - A.x;
+          f.yaw = (vx >= 0 ? 0 : Math.PI) + (lent ? Math.PI : 0);
+          if ("bclown" === qui) R.r[2] = -0.6 * bump(u, 0, 1);
+          if ("bglobe" === qui) (R.gon = 1), (R.r[2] = -TAU * 2 * t);
+          if ("braie" === qui) (R.o.y = 0.18 * Math.sin(Math.PI * u)), (R.flap = 0.2);
+          if (lent) R.r[2] = 0.15;
+        } else q > u2 && une(0, () => (K.onde(f, [0, -0.1, 0], 0.6), K.emote(f, "bclown" === qui || "braie" === qui ? "star" : "heart")));
+      }
+      return R;
+    };
+  };
+
+  /* ---------- PÉPITE — bébé poisson-clown : orange pâle, UNE seule bande blanche (comme les vrais
+     juvéniles), tête ronde, joues roses. Curieuse : vient voir de près, penche la tête.
+     Toucher : pirouette et cœur. Repas : zigzag joyeux. ---------- */
+  const bclownR = memo((K) => ({
+    ...clown(K),
+    BODY: `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.55)),0.0001);float ht=kAng*0.5+0.5;
+vec3 c=mix(vec3(1.0,0.64,0.2),vec3(1.0,0.5,0.1),smoothstep(0.3,0.9,ht));
+float d1=abs(vP.x-0.26+0.5*(ht-0.5)*(ht-0.5));
+float bd=1.0-smoothstep(0.065,0.085,d1);float wh=1.0-smoothstep(0.044,0.054,d1);
+c=mix(c,vec3(0.62,0.36,0.22),bd*0.35);c=mix(c,vec3(1.0,0.98,0.95),wh);
+c=mix(c,vec3(1.0,0.82,0.55),0.55*(1.0-smoothstep(0.0,0.42,ht)));
+float chx=(vP.x-0.44)/0.06,chy=(vP.y+0.07)/0.045;c=mix(c,vec3(1.0,0.56,0.56),0.45*exp(-(chx*chx+chy*chy)));
+diffuseColor.rgb=pow(c,vec3(2.2));
+`,
+  }));
+  E.bclown = (K) => {
+    const { V3, rnd, TAU, bump, B } = K, R = bclownR(K), U = UU(K), m = monter(K, R, U, "1.0,0.92,0.82");
+    const g = m.g, bg = poupon(K, g, 0.82, 1.08, 1.14);
+    const mouth = bouche(K, bg, 0xf09060, 0.55, -0.05);
+    const eyes = [K.eye(1, 0.36, 0.075, 0.135), K.eye(-1, 0.36, 0.075, 0.135)];
+    eyes.forEach((e) => g.add(e.g));
+    const f = { g, U, eyes, spd: rnd(0.34, 0.42), emo: [0.22, 0.42], bouche: 0.3, avant: 0.48, bec: [0.47, -0.05, 0], ancH: 0.32 };
+    K.hitOn(m.body, f);
+    const deco = decoBebe(K, f, "bclown");
+    let va = 0, reg = 0, pir = 0, zz = 0, frot = 0, regX = 0;
+    f.tap = () => ((pir = 1.4), (f.pause = f.busy = 1.4), (va = 0), K.emote(f, "heart"));
+    f.repasFin = () => K.emote(f, "note");
+    f.vTour = (q, v) => (v.dx = 0.1 * Math.sin(q * TAU * 2) * (1 - q));
+    f.vLire = (k) => k % 3 === 1 && (frot = 1);
+    f.update = (dt) => {
+      U.uW.value = -9;
+      /* repos : vient voir de tout près (vers la vitre), penche la tête d'un côté puis de l'autre */
+      const D = deco(dt);
+      if (!D.on && K.sigPret(f, dt, 10, 18)) (va = 1), (f.mode = "sig"), f.tgt.set(rnd(-0.6, 0.6) * B.x, f.pos.y * 0.5 + rnd(-0.2, 0.3), 1.6), (f.boost = 0.6);
+      if (va && f.mode === "sig" && f.pos.distanceTo(f.tgt) < 0.35) (va = 0), (f.mode = null), (reg = 3.6), (f.pause = f.busy = 3.6), K.emote(f, "star");
+      if (va && f.mode !== "sig") va = 0;
+      const dy = nage(K, f, dt, 2.4, 1.2);
+      let sp = 0, dyH = 0, tilt = 0, spin = 0;
+      if (reg > 0) {
+        reg = Math.max(0, reg - dt);
+        f.busy = reg;
+        const q = 1 - reg / 3.6;
+        f.yaw += tour(-Math.PI / 2 - f.yaw) * Math.min(1, dt * 3);
+        tilt = 0.4 * Math.sin(q * TAU * 1.5) * bump(q, 0, 1);
+        regX = 0.02 * Math.sin(q * TAU * 2);
+        if (reg <= 0) K.pickT(f);
+      } else regX *= Math.exp(-dt * 4);
+      if (pir > 0) {
+        /* pirouette */
+        pir = Math.max(0, pir - dt);
+        const q = 1 - pir / 1.4;
+        spin = TAU * ease(q);
+        dyH = 0.18 * Math.sin(Math.PI * q);
+        f.joy = 1;
+      }
+      if (f.mange) (zz += dt * 10), (sp = 0.12 * Math.sin(zz));
+      if (f.vis && f.vis.ph === "lire") (frot = Math.max(0, frot - dt)), (sp = 0.05 * Math.sin(frot * 14) * (frot > 0 ? 1 : 0));
+      f.g.position.copy(f.pos);
+      f.g.position.add(new V3(Math.sin(f.yaw) * sp, dyH, Math.cos(f.yaw) * sp)).add(D.o);
+      f.g.rotation.set(f.bank + sp * 1.5 + tilt + D.r[0], f.yaw + spin + D.r[1], f.pitch + D.r[2]);
+      mouth.scale.y = 0.012 + (f.mange ? 0.008 : 0) + (reg > 0 ? 0.006 : 0);
+      K.blinkUpd(f, dt, 1.55);
+      dormir(f, 1.55, D.dort);
+      eyes.forEach((e, i) => e.p.position.set(regX, 0, 0));
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.4, 0.44), 1.2, 0.7);
+    f.curious = !0;
+    return f;
+  };
+
+  /* ---------- BOULETTE — bébé poisson-globe : jaune doux, ventre crème, quelques points, sourcils
+     inquiets. Peureux : s'arrête, regarde partout en tremblant, puis file se cacher près du sable.
+     Toucher : se gonfle en boule (les piquants sortent) et se dégonfle doucement. Repas : gonfle un peu. ---------- */
+  const bglobeR = memo((K) => ({
+    ...globe(K),
+    BODY: `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.95)),0.0001);float ht=kAng*0.5+0.5;
+vec3 c=mix(vec3(1.0,0.96,0.8),vec3(1.0,0.86,0.17),smoothstep(0.36,0.52,ht));
+c=mix(c,vec3(1.0,0.8,0.06),smoothstep(0.78,1.0,ht));
+vec2 q=vec2(vP.x*9.0,kAng*4.0);vec2 qi=floor(q);vec2 qf=fract(q)-0.5-0.25*(vec2(h3(vec3(qi,1.0)),h3(vec3(qi,2.0)))-0.5);
+float sp=(1.0-smoothstep(0.12,0.17,length(qf)))*smoothstep(0.55,0.62,ht)*step(0.55,h3(vec3(qi,5.0)))*(1.0-smoothstep(0.3,0.38,vP.x));
+c=mix(c,vec3(1.0,0.6,0.12),0.7*sp);
+float chx=(vP.x-0.36)/0.07,chy=(vP.y+0.07)/0.05;c=mix(c,vec3(1.0,0.62,0.6),0.5*exp(-(chx*chx+chy*chy)));
+c=mix(c,c*1.06+0.04,uL);
+diffuseColor.rgb=pow(c,vec3(2.2));
+`,
+  }));
+  const SOURCIL_G = memo((K) => tube(K, [[0, 0, 0], [-0.03, 0.012, 0], [-0.06, 0.018, 0]], 0.008));
+  E.bglobe = (K) => {
+    const { T, V3, rnd, TAU, bump, B } = K, R = bglobeR(K), U = UU(K), m = monter(K, R, U, "1.0,0.96,0.82");
+    const g = m.g, bg = new T.Group();
+    while (g.children.length) bg.add(g.children[0]);
+    g.add(bg);
+    const sp = new T.InstancedMesh(R.SP_G, R.spM, R.M.length);
+    R.M.forEach((mx, i) => sp.setMatrixAt(i, mx));
+    sp.visible = !1;
+    bg.add(sp);
+    const bec = new T.Mesh(R.BEC_G, R.becM);
+    bec.position.set(0.5, -0.04, 0);
+    bec.scale.set(0.018, 0.01, 0.032);
+    bg.add(bec);
+    const eyes = [K.eye(1, 0.3, 0.1, 0.21), K.eye(-1, 0.3, 0.1, 0.21)];
+    eyes.forEach((e) => bg.add(e.g));
+    /* sourcils inquiets */
+    const sM = toonM(K, 0xb86a10), src = [1, -1].map((sd) => {
+      const s = new T.Mesh(SOURCIL_G(K), sM);
+      s.position.set(0.36, 0.22, sd * 0.2);
+      s.rotation.z = -0.35;
+      bg.add(s);
+      return s;
+    });
+    const f = { g, U, eyes, spd: rnd(0.22, 0.28), emo: [0.2, 0.48], bouche: 0.36, avant: 0.5, bec: [0.5, -0.04, 0] };
+    K.hitOn(m.body, f);
+    const deco = decoBebe(K, f, "bglobe");
+    let gon = 0, repu = 0, peur = 0, tremble = 0;
+    f.tap = () => ((gon = 3), (f.busy = f.pause = 3), (peur = 0), K.emote(f, "bang"));
+    f.repas = () => (repu = Math.min(0.3, repu + 0.1));
+    f.repasFin = () => K.emote(f, "heart");
+    f.vToc = (q, v) => {
+      v.dz = 0.1 * bump(q, 0.25, 0.7);
+      if (!v.o1 && q > 0.45) (v.o1 = 1), K.onde(f, [0.5, 0, 0], 0.5);
+    };
+    f.vAdieu = (q, v) => (v.dy = -0.25 * ease(q));
+    f.update = (dt) => {
+      /* repos : peur de rien — s'arrête, regarde partout en tremblant, puis file se cacher en bas */
+      const D = deco(dt);
+      if (!D.on && K.sigPret(f, dt, 12, 20)) (peur = 2.2), (f.pause = f.busy = 2.2);
+      const dy = nage(K, f, dt, 1.6, 1.5);
+      let k = repu, ex = 0, ey = 0, spin = 0;
+      tremble = 0;
+      if (peur > 0) {
+        peur = Math.max(0, peur - dt);
+        f.busy = peur;
+        const q = 1 - peur / 2.2;
+        ex = 0.03 * Math.sign(Math.sin(q * TAU * 2.5));
+        tremble = 0.05 * Math.sin(K.G.value * 60) * bump(q, 0, 1);
+        if (peur <= 0) (f.mode = "sig"), f.tgt.set(T.MathUtils.clamp(f.pos.x + rnd(-1, 1), -B.x, B.x), B.y0 - 0.2, rnd(-1.8, -0.4)), (f.boost = 1.4), K.emote(f, "bang");
+      }
+      if (f.mode === "sig" && f.pos.distanceTo(f.tgt) < 0.35) (f.mode = null), (f.pause = 1.5), K.pickT(f);
+      if (gon > 0) {
+        gon = Math.max(0, gon - dt);
+        f.busy = gon;
+        const q = 1 - gon / 3;
+        k = Math.max(k, q < 0.2 ? ease(q / 0.2) : q < 0.6 ? 1 : 1 - ease((q - 0.6) / 0.4));
+        spin = q > 0.6 ? 0.3 * Math.sin((q - 0.6) * 30) * (1 - q) : 0;
+        if (q > 0.6 && Math.random() < dt * 8) K.burst(f.g.localToWorld(new V3(0.5, -0.04, 0)), 1);
+      }
+      if (!f.mange) repu = Math.max(0, repu - dt * 0.08);
+      k = Math.max(k, D.gon);
+      bg.scale.set(0.9 * (1 + 0.16 * k), 1.04 * (1 + 0.7 * k), 1.04 * (1 + 0.7 * k));
+      sp.visible = k > 0.5;
+      R.spM.opacity = T.MathUtils.clamp((k - 0.5) * 3, 0, 1);
+      U.uL.value = k;
+      src.forEach((s) => (s.rotation.z = -0.35 - 0.25 * Math.max(k, peur > 0 ? 1 : 0)));
+      f.g.position.copy(f.pos).add(D.o);
+      f.g.rotation.set(f.bank + tremble + D.r[0], f.yaw + spin + D.r[1], f.pitch + D.r[2]);
+      K.blinkUpd(f, dt, 1.45);
+      dormir(f, 1.45, D.dort);
+      eyes.forEach((e, i) => {
+        e.p.position.set(i ? -ex : ex, ey, 0);
+        e.g.scale.set(e.g.scale.x / bg.scale.x, e.g.scale.y / bg.scale.y, e.g.scale.z / bg.scale.z);
+      });
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.42, 0.46), 1.0, 0.8);
+    return f;
+  };
+
+  /* ---------- SIESTE — bébé hippocampe : rose doux, grosse tête, petite couronne, queue enroulée.
+     Paresseux : fait souvent la sieste au fond (yeux fermés, « zzz »), bâille. Toucher : sursaute,
+     ouvre grand les yeux, puis redescend tout doucement. Repas : aspire lentement. ---------- */
+  const bhippoR = memo((K) => {
+    const { T } = K, R = hippo(K);
+    const U0 = { uC: { value: 0 } };
+    const bm = new T.MeshToonMaterial({ gradientMap: K.GM });
+    shaderSimple(
+      bm,
+      "bhippo",
+      `vec3 c=vec3(0.97,0.64,0.77);
+float rg=1.0-smoothstep(0.08,0.2,abs(fract(vU.x*30.0)-0.5));c*=1.0-0.12*rg;
+float bel=smoothstep(0.0,0.4,vS.x-0.02)*step(vU.x,0.45);c=mix(c,vec3(1.0,0.86,0.9),0.5*bel);
+float sp=step(0.9,h3(floor(vS*vec3(60.0,60.0,60.0))));c=mix(c,vec3(1.0,0.94,0.96),0.6*sp);
+diffuseColor.rgb=pow(c,vec3(2.2));`,
+      U0,
+      "float tq=smoothstep(0.55,1.0,uv.x);vec2 ce=vec2(0.06,-0.5);vec2 d=transformed.xy-ce;float an=uC*tq*1.6;transformed.xy=ce+vec2(d.x*cos(an)-d.y*sin(an),d.x*sin(an)+d.y*cos(an))*(1.0+0.25*uC*tq);",
+    );
+    K.addRim(bm, "1.0,0.9,0.95", "0.45");
+    return { ...R, bm, U0, headM: toonM(K, 0xf08cb4), spM: toonM(K, 0xffb8d2) };
+  });
+  E.bhippo = (K) => {
+    const { T, V3, rnd, TAU, bump } = K, R = bhippoR(K);
+    const g = new T.Group();
+    g.rotation.order = "YZX";
+    const body = new T.Mesh(R.BODY_G, R.bm), head = new T.Mesh(R.HEAD_G, R.headM);
+    head.position.set(0.03, 0.57, 0);
+    head.scale.setScalar(1.45);
+    const snout = new T.Mesh(R.SNOUT_G, R.headM), tip = new T.Mesh(R.TIP_G, R.headM);
+    snout.scale.set(0.75, 1, 1);
+    snout.position.x = 0.03;
+    tip.position.set(0.24, 0.54, 0);
+    tip.scale.set(0.7, 1.1, 1.1);
+    const spk = new T.InstancedMesh(R.SPIKE_G, R.spM, R.sp.length);
+    R.sp.forEach((mx, i) => spk.setMatrixAt(i, mx));
+    spk.scale.set(1, 1, 1);
+    body.scale.set(1.15, 0.84, 1.15);
+    body.position.set(-0.01, 0.07, 0);
+    g.add(body, head, snout, tip, spk);
+    const U = { uT: { value: 0 }, uA: { value: 0.02 }, uSeed: { value: 0 } };
+    const dors = pivot(K, g, -0.08, 0.16, 0);
+    P0(K).fin(dors, U, { tex: R.dorsT, geo: R.DORS_G, b: [0, 0] }, -0.08);
+    dors.rotation.z = 2.2;
+    dors.scale.setScalar(0.8);
+    const eyes = [K.eye(1, 0.09, 0.62, 0.125), K.eye(-1, 0.09, 0.62, 0.125)];
+    eyes.forEach((e) => g.add(e.g));
+    [1, -1].forEach((sd) => {
+      const ck = new T.Mesh(K.CHEEK_G, K.CHEEK_M);
+      ck.scale.set(0.035, 0.024, 0.01);
+      ck.position.set(0.1, 0.52, sd * 0.11);
+      g.add(ck);
+    });
+    const f = { g, U, eyes, spd: rnd(0.12, 0.15), emo: [0.12, 0.9], bouche: 0.36, avant: 0.28, bec: [0.27, 0.54, 0], ancH: 0.5 };
+    K.hitOn(body, f);
+    K.hitOn(head, f);
+    const deco = decoBebe(K, f, "bhippo");
+    let bai = 0, sur = 0, saut = 0, curl = 0.6, kick = 0, rise = 0, yeux = 0, c0 = null;
+    f.tap = () => {
+      sur = 2.6;
+      f.busy = f.pause = 2.6;
+      f.mode = null;
+      f.rest = !1;
+      c0 = f.pos.clone();
+      K.emote(f, "bang");
+    };
+    f.repas = () => ((saut = 1.4), (f.pause = 1.4), K.burst(f.g.localToWorld(new V3(0.27, 0.54, 0)), 2));
+    f.repasFin = () => ((bai = 2.4), (f.pause = f.busy = 2.4));
+    f.vToc = (q, v) => {
+      v.dz = 0.1 * bump(q, 0.2, 0.7);
+      if (!v.o1 && q > 0.45) (v.o1 = 1), K.onde(f, [0.27, 0.54, 0], 0.5);
+    };
+    f.vLire = () => (kick = 1);
+    f.vAdieu = (q, v) => ((v.dy = -0.3 * ease(q)), (rise = q));
+    f.update = (dt) => {
+      /* repos : bâille, et la sieste au fond (moteur : f.sieste) */
+      const D = deco(dt);
+      if (!D.on && K.sigPret(f, dt, 12, 22)) (bai = 2.4), (f.pause = f.busy = 2.4);
+      const dy = K.act(f, dt, 1);
+      f.joy = Math.max(0, f.joy - dt * 0.6);
+      let rz = 0.05 * Math.sin(K.G.value * 0.6), hop = 0, tc = 0.6, st = 1, tipK = 1, ouvre = 1;
+      const dort = f.mode === "hold" && f.rest;
+      yeux += ((dort ? 1 : 0) - yeux) * Math.min(1, dt * 2);
+      if (dort) (rz = 0.12 + 0.03 * Math.sin(K.G.value * 0.8)), (tc = 0.95);
+      if (bai > 0) {
+        /* bâillement : s'étire, museau qui s'ouvre */
+        bai = Math.max(0, bai - dt);
+        f.busy = bai;
+        const q = 1 - bai / 2.4, e = bump(q, 0.1, 0.8);
+        st = 1 + 0.1 * e;
+        tipK = 1 + 0.6 * e;
+        yeux = Math.max(yeux, 0.8 * e);
+        if (!f.zz && q > 0.5) (f.zz = 1), K.emote(f, "zzz");
+        if (bai <= 0) f.zz = 0;
+      }
+      if (sur > 0) {
+        /* sursaut : bond, yeux grands ouverts, puis redescend doucement */
+        sur = Math.max(0, sur - dt);
+        const q = 1 - sur / 2.6;
+        f.pos.y = c0.y + 0.35 * (q < 0.15 ? ease(q / 0.15) : 1 - ease((q - 0.15) / 0.85));
+        ouvre = 1 + 0.35 * bump(q, 0, 0.6);
+        rz = -0.2 * bump(q, 0, 0.3);
+        yeux = 0;
+      }
+      if (saut > 0) (saut = Math.max(0, saut - dt)), (hop = 0.03 * Math.abs(Math.sin((1 - saut / 1.4) * Math.PI * 2)));
+      if (f.vis) {
+        kick = Math.max(0, kick - dt * 2);
+        tc = f.vis.ph === "lire" ? 0.5 + 0.4 * kick : f.vis.ph === "dep" ? -0.3 * rise : tc;
+      }
+      yeux = Math.max(yeux, D.dort);
+      tc = Math.max(tc, D.curl);
+      curl += (tc - curl) * Math.min(1, dt * 3);
+      R.U0.uC.value = curl;
+      U.uT.value += dt * (dort ? 4 : 10);
+      tip.scale.set(0.7 * tipK, 1.1 * tipK, 1.1 * tipK);
+      g.scale.y = f.sc * st;
+      f.g.position.copy(f.pos);
+      f.g.position.y += hop + 0.03 * Math.sin(K.G.value * 1.1);
+      f.g.position.add(D.o);
+      f.g.rotation.set(D.r[0], f.yaw + D.r[1], rz + f.pitch * 0.3 + D.r[2]);
+      dors.rotation.y = (dort ? 0.08 : 0.3) * Math.sin(K.G.value * (dort ? 6 : 16));
+      K.blinkUpd(f, dt, 1.35 * ouvre);
+      dormir(f, 1.35, yeux);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.6, 0.66), 0.6, 0.45);
+    f.sieste = 0.75;
+    return f;
+  };
+
+  /* ---------- FRISBEE — bébé raie : disque rond bleu ciel semé de taches claires, ventre blanc, petite
+     queue, yeux sur le dessus. Joueuse : loopings et tonneaux. Toucher : salto vif et étoiles.
+     Repas : pique du nez en battant vite des ailes. ---------- */
+  const braieR = memo((K) => {
+    const { T } = K;
+    const geo = new T.SphereGeometry(1, 56, 24);
+    {
+      const p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), az = Math.abs(z);
+        p.setXYZ(i, x * 0.34 * (1 - 0.5 * az * az) - 0.1 * az * az + 0.03, y * 0.17 * (1 - 0.6 * az) + 0.03 * (1 - az * az), z * 0.62);
+      }
+      geo.computeVertexNormals();
+    }
+    const U = { uT: { value: 0 }, uF: { value: 0.12 } };
+    const m = matS(
+      K,
+      0xffffff,
+      "braie",
+      `#include <color_fragment>
+float az=clamp(abs(vS.z)/0.62,0.0,1.0);float yb=vS.y-0.03*(1.0-az*az);float top=smoothstep(-0.006,0.006,yb);
+vec3 dos=mix(vec3(0.52,0.76,0.88),vec3(0.36,0.6,0.79),smoothstep(0.2,1.0,az));
+vec2 sg=vec2(vS.x*15.0,vS.z*15.0);vec2 qi=floor(sg);float sp=step(0.68,h3(vec3(qi,4.0)))*(1.0-smoothstep(0.15,0.24,length(fract(sg)-0.5)));
+dos=mix(dos,vec3(0.86,0.95,0.99),sp*0.8);
+vec3 c=mix(vec3(0.95,0.97,0.98),dos,top);
+float chx=(vS.x-0.2)/0.05,chz=(abs(vS.z)-0.14)/0.05;c=mix(c,vec3(1.0,0.62,0.7),0.4*exp(-(chx*chx+chz*chz))*top);
+diffuseColor.rgb=pow(c,vec3(2.2));`,
+      U,
+      "float zz=abs(position.z);transformed.y+=uF*sin(uT-zz*2.6)*zz*zz*1.6;",
+      "0.7,0.92,1.0",
+      "0.5",
+    );
+    const QUEUE_G = tube(K, [[-0.24, 0.01, 0], [-0.4, 0.02, 0], [-0.54, 0.05, 0], [-0.62, 0.09, 0]], 0.014);
+    return { geo, m, U, QUEUE_G, qM: toonM(K, 0x4e8db0), iM: toonM(K, 0x2f5a76), BOUCHE_G: sph(K, 1, 1, 1, 0, 0, 0, 14, 8) };
+  });
+  E.braie = (K) => {
+    const { T, V3, rnd, TAU, bump } = K, R = braieR(K);
+    const g = new T.Group();
+    g.rotation.order = "YZX";
+    const body = new T.Mesh(R.geo, R.m);
+    g.add(body, new T.Mesh(R.QUEUE_G, R.qM));
+    const bou = new T.Mesh(R.BOUCHE_G, R.iM);
+    bou.position.set(0.36, -0.02, 0);
+    g.add(bou);
+    const eyes = [K.eye(1, 0.24, 0.12, 0.1), K.eye(-1, 0.24, 0.12, 0.1)];
+    eyes.forEach((e) => ((e.g.rotation.z = 0.5), g.add(e.g)));
+    const f = { g, U: { uT: R.U.uT, uA: { value: 0 }, uSeed: { value: 0 } }, eyes, spd: rnd(0.34, 0.42), emo: [0, 0.32], bouche: 0.4, avant: 0.37, bec: [0.37, -0.02, 0], ancH: 0.4 };
+    K.hitOn(body, f);
+    const deco = decoBebe(K, f, "braie");
+    let lp = 0, lpD = 2.4, lpR = 0.35, ton = 0, sal = 0, mg = 0, fl = 0;
+    f.tap = () => {
+      sal = 1.3;
+      f.pause = f.busy = 1.3;
+      K.emote(f, "star");
+      K.burst(f.g.localToWorld(new V3(0, 0.1, 0)), 5);
+    };
+    f.repas = () => ((mg = 1.2), (f.pause = 1.2));
+    f.repasFin = () => ((ton = 1.6), (f.busy = 1.6), K.emote(f, "heart"));
+    f.vToc = (q, v) => {
+      fl = bump(q, 0.2, 0.6);
+      v.dz = 0.08 * fl;
+      if (!v.o1 && q > 0.4) (v.o1 = 1), K.onde(f, [0.3, 0, 0.5], 0.6);
+    };
+    f.vAdieu = (q, v) => (v.dy = 0.8 * ease(q));
+    f.update = (dt) => {
+      /* repos : joue — un looping ou un tonneau, au hasard */
+      const D = deco(dt);
+      if (!D.on && K.sigPret(f, dt, 9, 15)) Math.random() < 0.55 ? ((lp = lpD = 2.4), (f.pause = f.busy = 2.4)) : ((ton = 1.6), (f.busy = 1.6));
+      K.act(f, dt, 1.2);
+      const v = f.vel.length();
+      R.U.uT.value += dt * (2.4 + v * 3 + fl * 6 + (mg > 0 ? 8 : 0));
+      let uF = 0.12 + v * 0.25 + fl * 0.15, la = 0, roll = 0, pit = 0;
+      const off = new V3();
+      if (lp > 0) {
+        lp = Math.max(0, lp - dt);
+        f.busy = lp;
+        const a = TAU * ease(1 - lp / lpD);
+        la = a;
+        off.set(Math.cos(f.yaw) * Math.sin(a) * lpR, (1 - Math.cos(a)) * lpR, -Math.sin(f.yaw) * Math.sin(a) * lpR);
+        uF += 0.1;
+      }
+      if (ton > 0) (ton = Math.max(0, ton - dt)), (roll = TAU * ease(1 - ton / 1.6)), (f.joy = 1);
+      if (sal > 0) {
+        /* salto vif sur place */
+        sal = Math.max(0, sal - dt);
+        const q = 1 - sal / 1.3;
+        la = -TAU * ease(q);
+        off.y = 0.25 * Math.sin(Math.PI * q);
+        uF += 0.15;
+      }
+      if (mg > 0) (mg = Math.max(0, mg - dt)), (pit = -0.4 * bump(1 - mg / 1.2, 0, 1)), (uF += 0.12);
+      if (f.vis && f.vis.ph === "lire") uF = 0.08;
+      uF = Math.max(0.02, uF + D.flap);
+      R.U.uF.value += (uF - R.U.uF.value) * Math.min(1, dt * 4);
+      bou.scale.set(0.02, 0.01 + (f.mange ? 0.02 : 0), 0.05);
+      f.g.position.copy(f.pos).add(off).add(D.o);
+      f.g.rotation.set(f.bank * 1.2 + roll + D.r[0], f.yaw + D.r[1], f.pitch * 0.6 + la + pit + D.r[2]);
+      K.blinkUpd(f, dt, 1.4);
+      dormir(f, 1.4, D.dort);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.55, 0.6), 1.4, 1.2);
+    f.playful = !0;
     return f;
   };
 }
@@ -212831,6 +213375,22 @@ body.calm .bqtb button.on i {
 .bqp {
   text-shadow: none;
 }
+/* valeur du pack en bulles (v1741) */
+.bqpc .bqval {
+  margin: -2px 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  opacity: 0.95;
+}
+.bqpc .bqval svg {
+  width: 16px;
+  height: 16px;
+}
 </style><script id="aqbq2j">/* Nouvelle boutique de l'aquarium (étape 6, déc. 2026 ; maquette validée par l'utilisateur : mélange A + C).
    Feuille qui monte du bas, 5 sections en bulles illustrées (Poissons, Décors, Plantes et coraux, Spéciaux, Packs),
    fond qui change de teinte et de motif selon la section, cartes sur 3 rangées (2 en tablette) qui défilent
@@ -212864,12 +213424,12 @@ body.calm .bqtb button.on i {
     Object.assign(FSH, Object.fromEntries(Object.entries(DES).map(([k, s]) => [k, () => s])));
   } catch (x) {}
   const CRU = [
-    { id: "crabe", n: "Crabe", p: 210, sh: "zv_crabe", b: "#e05a2a", f: "#fbe8d8", sz: 0.9 },
-    { id: "crevette", n: "Crevette nettoyeuse", p: 250, sh: "zv_crevette", b: "#ffc890", f: "#d8302a", sz: 0.8 },
-    { id: "bernard", n: "Bernard-l'ermite", p: 280, sh: "zv_bernard", b: "#f2e6d0", f: "#d83a24", sz: 0.9 },
-    { id: "homard", n: "Homard", p: 520, sh: "zv_homard", b: "#6b5228", f: "#d8582a", sz: 1.1 },
+    { id: "crabe", n: "Crabe", p: 280, sh: "zv_crabe", b: "#e05a2a", f: "#fbe8d8", sz: 0.9 },
+    { id: "crevette", n: "Crevette nettoyeuse", p: 230, sh: "zv_crevette", b: "#ffc890", f: "#d8302a", sz: 0.8 },
+    { id: "bernard", n: "Bernard-l'ermite", p: 310, sh: "zv_bernard", b: "#f2e6d0", f: "#d83a24", sz: 0.9 },
+    { id: "homard", n: "Homard", p: 430, sh: "zv_homard", b: "#6b5228", f: "#d8582a", sz: 1.1 },
   ].map((e) => ({ ...e, pk: "crustaces", pack: "crustaces", nv: 1 }));
-  const cru = (id) => FISH.find((x) => x.id === id) || CRU.find((x) => x.id === id);
+  const cru = (id) => FISH.find((x) => x.id === id) || CRU.find((x) => x.id === id) || (window.PKFISH || []).find((x) => x.id === id);
   const injCru = () =>
     CRU.forEach((c) => {
       const f = FISH.find((x) => x.id === c.id);
@@ -212879,7 +213439,7 @@ body.calm .bqtb button.on i {
     injCru();
   } catch (x) {}
   if (window.PKS && !PKS.crustaces)
-    PKS.crustaces = { n: "Pack Crustacés", px: "2,99 $", fl: 150, f: CRU.map((c) => c.id), d: [], w: null, dt: new Date(2026, 11, 12).getTime() }; /* en vente le samedi 12 déc. 2026 (demandé) */
+    PKS.crustaces = { n: "Pack Crustacés", px: "2,99 $", fl: 300, f: CRU.map((c) => c.id), d: [], w: null, dt: new Date(2026, 11, 12).getTime() }; /* en vente le samedi 12 déc. 2026 (demandé) */
   if (window.aqPkGrant) {
     const _g = aqPkGrant;
     window.aqPkGrant = function (k) {
@@ -213129,6 +213689,12 @@ body.calm .bqtb button.on i {
       sc: () =>
         `<div class="a" style="left:4%;bottom:4%;width:34%;height:46%">${FS("crabe")}</div><div class="a" style="left:31%;top:14%;width:40%;height:46%">${FS("homard")}</div><div class="a" style="right:4%;bottom:4%;width:30%;height:46%">${FS("bernard")}</div><div class="a" style="left:46%;bottom:2%;width:22%;height:32%">${FS("crevette")}</div>`,
     },
+    pouponniere: {
+      c: ["#ffc6d8", "#5f9ccf"],
+      cont: "4 bébés poissons · 4 décors pour jouer ensemble",
+      sc: () =>
+        `<div class="a" style="left:2%;bottom:4%;width:44%;height:40%">${DS("berceau")}</div><div class="a" style="right:3%;bottom:4%;width:40%;height:44%">${DS("toboggan")}</div><div class="a" style="left:8%;top:12%;width:30%;height:32%">${FS("bclown")}</div><div class="a" style="left:40%;top:6%;width:26%;height:30%">${FS("braie")}</div><div class="a" style="right:6%;top:14%;width:28%;height:30%">${FS("bglobe")}</div><div class="a" style="left:42%;bottom:6%;width:18%;height:44%">${FS("bhippo")}</div>`,
+    },
   };
   function packs() {
     const ks = Object.keys(window.PKS || {}).filter((k) => PKV[k] && ((window.pkOpen && pkOpen(k)) || (window.aqPkHas && aqPkHas(k))));
@@ -213141,8 +213707,9 @@ body.calm .bqtb button.on i {
           const P = PKS[k],
             V = PKV[k],
             own = window.aqPkHas && aqPkHas(k),
-            tiles = P.f.map((id) => `<li><span>${FS(id)}</span>${esc(cru(id).n.replace(/^Bébé /, "").replace(/ nettoyeuse| bleu|-l'ermite/, ""))}</li>`).join("");
-          return `<div class="bqpc${own ? " own" : ""}" style="--a:${V.c[0]};--b:${V.c[1]}"><div class="sc">${V.sc()}<span class="rib">${own ? "Acheté ✓" : "Nouveau"}</span><div class="bon">+${P.fl} ${BUL}<small>bulles offertes</small></div></div><div class="bd"><h3>${P.n}</h3><ul>${tiles}</ul>${own ? '<button class="go" data-a="pkinv">Voir dans l’inventaire</button>' : `<button class="go" data-a="pkbuy" data-v="${k}">${P.px}</button>`}<small class="nt">À vie · ${V.cont}${mag} · CAD, taxes en sus</small></div></div>`;
+            val = (window.AQPXB ? P.f.concat(P.d || []).reduce((t, id) => t + (AQPXB[id] || 0), 0) : 0) + ((window.AQPXP || {})[k] || 0) + (P.fl || 0),
+            tiles = P.f.map((id) => `<li><span>${FS(id)}</span>${esc(cru(id).n.replace(/^Bébé /, "").replace(/,.*$/, "").replace(/ nettoyeuse| bleu|-l'ermite/, ""))}</li>`).join("");
+          return `<div class="bqpc${own ? " own" : ""}" style="--a:${V.c[0]};--b:${V.c[1]}"><div class="sc">${V.sc()}<span class="rib">${own ? "Acheté ✓" : "Nouveau"}</span><div class="bon">+${P.fl} ${BUL}<small>bulles offertes</small></div></div><div class="bd"><h3>${P.n}</h3>${val ? `<p class="bqval">Valeur : ${val.toLocaleString("fr-CA")} ${BUL}</p>` : ""}<ul>${tiles}</ul>${own ? '<button class="go" data-a="pkinv">Voir dans l’inventaire</button>' : `<button class="go" data-a="pkbuy" data-v="${k}">${P.px}</button>`}<small class="nt">À vie · ${V.cont}${mag} · CAD, taxes en sus</small></div></div>`;
         })
         .join("") +
       "</div><p class=\"bqnote\">Achat unique, gardé à vie dans tous tes aquariums</p>"
@@ -215796,6 +216363,140 @@ body.calm .bqtb button.on i {
       `</g>`;
   }
 
+
+  /* =====================================================================================
+     PACK POUPONNIÈRE — dessins 2D des 4 bébés, d'après leurs modèles 3D (bébés de especes-3d.js) :
+     même construction que les adultes, gros yeux mignon(), couleurs enfantines. Clés FSH.zn_b* (defs « Zb »).
+     ===================================================================================== */
+  /* Pépite, bébé clown : orange vif bonbon, corps court et rond, UNE bande blanche derrière la tête,
+     nageoires rondes au bord sombre, ventre pêche, joue rose */
+  {
+    const C = corps([-0.49, 0.45, 0.016, 0.33, 2.1, 1.9], 56, 46, 25);
+    const band = (w) => {
+      const Lg = [], Rg = [];
+      for (let k = 0; k <= 16; k++) {
+        const ht = 1 - k / 16, x = 0.2 - 0.42 * (ht - 0.5) ** 2, y = (2 * ht - 1) * C.pr(x) * (ht < 0.5 ? 0.92 : 1);
+        Lg.push([+C.X(x - w), +C.Y(y * 1.12)]);
+        Rg.push([+C.X(x + w), +C.Y(y * 1.12)]);
+      }
+      return cr([...Lg, ...Rg.reverse()]);
+    };
+    const DO = toile(C, -0.4, 0.1, () => 0.17, 0, [[256, 256], [0, 256], [[0, 80], [80, 0], [160, 16]], [[220, 36], [252, 120], [256, 200]]]);
+    const AN = toile(C, -0.36, -0.08, () => 0.13, 1, [[256, 256], [0, 256], [[0, 80], [80, 10], [150, 30]], [[220, 50], [250, 150], [256, 210]]]);
+    const QU = plane(C, -0.76, -0.44, -0.2, 0.2, [[256, 100], [[180, 30], [40, 10], [14, 110]], [[2, 150], [30, 240], [110, 236]], [[190, 230], [230, 180], [256, 156]]]);
+    const bord = (d) => `<path d="${d}" stroke="#4a220c" stroke-width="1.1" fill="none" stroke-linejoin="round" opacity=".85"/>`;
+    const pecD = `M${C.X(0.12)} ${C.Y(-0.04)}C${f1(+C.X(0.12) - 4)} ${f1(+C.Y(-0.04) - 1)} ${f1(+C.X(0.12) - 7.6)} ${f1(+C.Y(-0.04) + 2.6)} ${f1(+C.X(0.12) - 6.4)} ${f1(+C.Y(-0.04) + 5)}C${f1(+C.X(0.12) - 3)} ${f1(+C.Y(-0.04) + 5.6)} ${f1(+C.X(0.12) + 0.4)} ${f1(+C.Y(-0.04) + 3)} ${C.X(0.12)} ${C.Y(-0.04)}Z`;
+    const [ex, ey] = [+C.X(0.31), +C.Y(0.07)];
+    D.zn_bclown =
+      "<defs>" +
+      deg("ZbClB", [[0, "#ff7608"], [0.4, "#ff9220"], [0.72, "#ffb050"], [1, "#ffd8a4"]]) +
+      `<clipPath id="ZbClK"><path d="${C.d}"/></clipPath>` +
+      deg("ZbClF", [[0, "#ff9a2a"], [1, "#ff8418"]]) +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue(QU.d, 0.6, "url(#ZbClF)", rayons(+C.X(-0.46), 25, pts(QU.L, 2, 2, 1), "#c85000", 0.3, 0.4) + bord(QU.d)) +
+      ondule(DO.d, "url(#ZbClF)", 1.4, 0, "50% 100%", bord(DO.d)) +
+      ondule(AN.d, "url(#ZbClF)", 1.4, 0.4, "50% 0", bord(AN.d)) +
+      `<path d="${C.d}" fill="url(#ZbClB)"/><g clip-path="url(#ZbClK)">` +
+      `<path d="${band(0.072)}" fill="#7a3410" opacity=".35"/><path d="${band(0.05)}" fill="#fffaf2"/>` +
+      `<path d="M14 34Q48 44 82 32V46H14Z" fill="#ffe6c4" opacity=".35"/></g>` +
+      `<path d="${C.d}" stroke="#4a220c" stroke-width=".5" fill="none" opacity=".3"/>` +
+      pec(pecD, "#ff9426", 0.5, "100% 20%") + `<path d="${pecD}" stroke="#4a220c" stroke-width=".7" fill="none" opacity=".8"/>` +
+      `<ellipse cx="${C.X(0.36)}" cy="${C.Y(-0.13)}" rx="2.6" ry="1.6" fill="#ff7c8c" opacity=".55"/>` +
+      mignon(ex, ey, 5.2) +
+      bouche(`M${f1(+C.X(0.44) - 0.2)} ${C.Y(-0.06)}q-1.4 1.1 -2.8 .3`, "#b0441c") +
+      reflet(40, 12.4, 8, 1.8, -10, 0.5) +
+      `</g>`;
+  }
+
+  /* Boulette, bébé globe : jaune canard bien vif, ventre crème, quelques taches orangées, grands yeux noirs,
+     petit sourcil inquiet, nageoires pâles translucides, petites lèvres */
+  {
+    const K = "M70.4 26C70.4 14.6 60.6 8.4 47.6 8.4C35.6 8.4 26.6 15.4 22.4 24.6L22.4 28C26.6 36.8 35.6 43.6 47.8 43.6C60.6 43.6 70.4 37.4 70.4 26Z";
+    const taches = semis(14, 30, 62, 11, 22, 0.7, 1.2, 33).filter(([x, y]) => Math.hypot(x - 58, y - 18.4) > 7.4);
+    D.zn_bglobe =
+      "<defs>" +
+      deg("ZbGlB", [[0, "#ffcc10"], [0.35, "#ffdc2a"], [0.58, "#ffe25a"], [0.7, "#fff4cc"], [1, "#fffbe8"]]) +
+      `<clipPath id="ZbGlK"><path d="${K}"/></clipPath>` +
+      deg("ZbGlT", [[0, "#fff6b8", 0.95], [1, "#f2e070", 0.8]], 1, 0) +
+      "</defs>" +
+      `<g class="zvW tPuff">` +
+      queue("M23.4 25C19.4 20.4 14.6 18.4 11 19C13.2 22.4 13.8 24.8 13.8 26.6C13.8 28.4 13.2 30.8 11 34.2C14.6 34.8 19.4 32.8 23.4 28.4Z", 0.7, "url(#ZbGlT)", rayons(23, 26.6, [[11.8, 19.8], [13.2, 23], [13.8, 26.6], [13.2, 30.2], [11.8, 33.4]], "#d0b840", 0.45)) +
+      ondule("M38 12C38.8 9.4 40.8 8 43 8.2C43.2 9.4 43.4 10.4 43.4 11.2Z", "#fff0a0", 1.4, 0, "30% 100%") +
+      ondule("M38.6 41.6C39.6 45 42 46.8 44.6 46.8C44.8 45.2 44.8 43.6 44.8 42.6Z", "#fff6c8", 1.4, 0.3, "30% 0") +
+      `<path d="${K}" fill="url(#ZbGlB)"/><g clip-path="url(#ZbGlK)">` +
+      points(taches, "#ff9a1e", 0.7) +
+      `<path d="M22 36Q48 47 72 35V46H22Z" fill="#fff" opacity=".45"/></g>` +
+      pec("M54.6 29C51.4 29.6 49.2 31.8 48.8 34C51.4 33.6 53.8 32 55.4 30Z", "#fff2a8", 0.4) +
+      `<ellipse cx="63.4" cy="27.8" rx="2.6" ry="1.6" fill="#ff8c8c" opacity=".5"/>` +
+      mignon(58, 18.4, 5.6) +
+      `<path d="M54 10.6Q57.4 9.2 61 11" stroke="#c4740e" stroke-width="1.2" fill="none" stroke-linecap="round"/>` +
+      `<path d="M69.4 24.8C71.6 24.6 72.6 26 72.4 27.2C72.2 28.6 70.8 29 69.4 28.6Z" fill="#fff4de" stroke="#e8c48c" stroke-width=".4"/>` +
+      reflet(42, 13.4, 9, 2.2, -8, 0.6) +
+      `</g>`;
+  }
+
+  /* Sieste, bébé hippocampe : rose bonbon, grosse tête ronde, très grand œil, museau court au bout rond,
+     petite couronne, corps dodu annelé semé de points blancs et de petites épines, queue enroulée */
+  {
+    const T = tube(
+      [[47, 13], [42.4, 19.6], [41, 27.6], [43.6, 34.6], [44, 40.6], [42.4, 45.6], [43, 50.2], [46.8, 52.4], [50, 50.2], [49, 47.2], [46.6, 48.2]],
+      [5.6, 7.6, 8.4, 7.8, 6.2, 4.6, 3.6, 3, 2.4, 1.8, 1.2],
+    );
+    const anneaux = T.P.map((p, i) => (i % 3 || i > T.P.length - 6 ? "" : `<path d="M${f1(T.L[i][0])} ${f1(T.L[i][1])}Q${f1(p[0] + T.N[i][1] * 1.2)} ${f1(p[1] - T.N[i][0] * 1.2)} ${f1(T.R[i][0])} ${f1(T.R[i][1])}"/>`)).join("");
+    const duvet = T.P.map((p, i) => {
+      if (i % 3 || i < 2 || i > 56) return "";
+      const [nx, ny] = T.N[i], b = T.L[i], h = 1.6;
+      return `<path d="M${f1(b[0])} ${f1(b[1])}l${f1(nx * h)} ${f1(ny * h)}"/>`;
+    }).join("");
+    const pts2 = semis(26, 36, 52, 16, 46, 0.25, 0.45, 7);
+    D.zn_bhippo =
+      "<defs>" +
+      deg("ZbHiB", [[0, "#f48cb8"], [0.6, "#f9a8ca"], [1, "#ffd0e2"]], 1, 0) +
+      `<clipPath id="ZbHiK"><path d="${T.d}"/></clipPath>` +
+      "</defs>" +
+      `<g class="zvW tBob">` +
+      `<g stroke="#ffc6dc" stroke-width=".7" stroke-linecap="round">${duvet}</g>` +
+      ondule("M42 24C36.6 22.6 34.4 26.4 36 30.6C38 30.4 40.6 29.4 42 27.6Z", "#ffd6e6", 1.2, 0, "100% 50%") +
+      `<path d="${T.d}" fill="url(#ZbHiB)"/><g clip-path="url(#ZbHiK)">` +
+      `<g stroke="#e078a4" stroke-width=".55" fill="none" opacity=".6">${anneaux}</g>` +
+      points(pts2, "#fff", 0.75) +
+      `<path d="M46 18Q52 30 48 44" stroke="#ffe2ee" stroke-width="2.4" fill="none" opacity=".5"/></g>` +
+      /* couronne, tête, museau */
+      `<path d="M45 0.4L46.6 -4.4L48.4 -0.2L50.6 -4L51.6 0.6Z" fill="#f48cb8"/>` +
+      `<path d="M56 6.4L65.6 5.8C66.6 5.8 66.6 9.8 65.6 9.8L56 10.6Z" fill="#f290bc"/>` +
+      `<circle cx="66.4" cy="7.8" r="2.6" fill="#f290bc"/>` +
+      `<circle cx="50" cy="7.6" r="8.6" fill="#f69ac2"/>` +
+      `<ellipse cx="47.6" cy="4.4" rx="4" ry="2" fill="#fff" opacity=".35" transform="rotate(-20 47.6 4.4)"/>` +
+      `<ellipse cx="54.6" cy="12.4" rx="2.4" ry="1.5" fill="#ff6f8e" opacity=".45"/>` +
+      mignon(52.4, 6.6, 4.4) +
+      `</g>`;
+  }
+
+  /* Frisbee, bébé raie : disque rond bleu ciel semé de taches blanches, vu de trois quarts (dessus + ventre
+     blanc), deux grands yeux sur le dessus, joues roses, sourire, longue queue fine */
+  {
+    const H = "M8 27C13 17.4 27 11.6 43 11.6C59 11.6 72 16.6 77 25.4C72.6 30.6 59.4 33.6 43 33.6C26.8 33.6 13.2 31.6 8 27Z";
+    const V = "M8 27C13.2 31.6 26.8 33.6 43 33.6C59.4 33.6 72.6 30.6 77 25.4C76.6 30.4 62 37.6 43 37.6C24.6 37.6 10.4 33.4 8 27Z";
+    const taches = semis(30, 14, 70, 14, 31, 0.6, 1.2, 12).filter(([x, y]) => Math.hypot(x - 58, y - 19) > 5.4 && Math.hypot(x - 66.4, y - 20.4) > 4.4);
+    D.zn_braie =
+      "<defs>" +
+      `<radialGradient id="ZbRaB" gradientUnits="userSpaceOnUse" cx="50" cy="20" r="38"><stop offset="0" stop-color="#a6dcf6"/><stop offset=".55" stop-color="#78b8e2"/><stop offset="1" stop-color="#5694c6"/></radialGradient>` +
+      `<clipPath id="ZbRaK"><path d="${H}"/></clipPath>` +
+      "</defs>" +
+      `<g class="zvW tBob">` +
+      `<path class="zvWhip" style="animation-duration:2s;transform-origin:100% 50%" d="M12 28.4Q4 30.4 -1 36.6L-.2 37.2Q5 31.6 12.6 30Z" fill="#4e88b4"/>` +
+      `<path d="${V}" fill="#f4f8fb"/><path d="${V}" fill="#c8dcea" opacity=".35"/>` +
+      `<path d="${H}" fill="url(#ZbRaB)"/><g clip-path="url(#ZbRaK)">` +
+      points(taches, "#f2fbff", 0.85) +
+      `<path d="M20 16Q44 8 70 16" stroke="#cdeefc" stroke-width="2" fill="none" opacity=".45"/></g>` +
+      `<ellipse cx="55" cy="26.6" rx="2.6" ry="1.4" fill="#ff8ca8" opacity=".5"/><ellipse cx="70.6" cy="26.2" rx="2" ry="1.2" fill="#ff8ca8" opacity=".5"/>` +
+      bouche("M60.8 29.4q2.6 1.8 5.4 .2", "#2c5a7c") +
+      mignon(58, 19, 4.4) + mignon(66.4, 20.4, 3.6) +
+      reflet(36, 15.4, 9, 1.6, -6, 0.5) +
+      `</g>`;
+  }
+
   delete D.zv_cristalf;
   Object.assign(FSH, Object.fromEntries(Object.entries(D).map(([k, s]) => [k, () => s])));
 })();
@@ -216575,6 +217276,808 @@ window.AQCIT = (() => {
     });
     ["casier", "coqvide", "merou", "seau"].forEach((id) => AQVIS.planifier(id));
   }
+})();
+</script><style id="aqpouc">/* Décors du Pack Pouponnière (decors-pouponniere.js). dpr-* repos (coupé en mode calme), dpt-* toucher (.dtap),
+   dpv-* visite d'un bébé (.dvp), dpg = cœurs de la visite de groupe (.dvgrp). */
+.dc .dpg > g,
+.dc .dpv-z text,
+.dc .dpv-b > g,
+.dc .dpv-spl > g {
+  opacity: 0;
+}
+.dc .dpg > g,
+.dc .dpv-z text,
+.dc .dpv-spl > g,
+.dc .dpr-xpla > g {
+  transform-box: view-box;
+}
+
+/* ---------- repos ---------- */
+.tank .dc .dpr-xber {
+  animation: dpoBer 4.2s ease-in-out infinite alternate;
+}
+@keyframes dpoBer {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+.tank .dc .dpr-xmob {
+  animation: dpoMob 3.6s ease-in-out infinite alternate;
+}
+@keyframes dpoMob {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+.tank .dc .dpr-xpla > g {
+  animation: dpoPla 3.2s ease-in-out infinite alternate;
+}
+@keyframes dpoPla {
+  from {
+    transform: translate(-0.8px, 1.4px);
+  }
+  to {
+    transform: translate(0.8px, -2px);
+  }
+}
+.tank .dc .dpr-xgl {
+  animation: dpoGl 4.5s linear infinite;
+}
+@keyframes dpoGl {
+  0% {
+    stroke-dashoffset: 6;
+  }
+  60%,
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+body.calm .dc [class*="dpr-x"],
+body.calm .dc [class*="dpr-x"] > g {
+  animation: none !important;
+}
+
+/* ---------- toucher ---------- */
+.dc.dtap .dpt-xber {
+  animation: dpoBerT 1.8s ease-in-out both;
+}
+@keyframes dpoBerT {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30%,
+  65% {
+    transform: rotate(-12deg);
+  }
+}
+.dc.dtap .dpt-xmob {
+  animation: dpoMobT 1.8s ease-out both;
+}
+@keyframes dpoMobT {
+  0% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(13deg);
+  }
+  35% {
+    transform: rotate(-9deg);
+  }
+  55% {
+    transform: rotate(5deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.dc.dtap .dpt-xmb {
+  animation: dpoMb 0.5s ease-in-out 2 both;
+}
+@keyframes dpoMb {
+  50% {
+    transform: scale(1.14);
+  }
+}
+.dc.dtap .dpt-xperle {
+  animation: dpoPerle 1.5s ease-in both;
+}
+@keyframes dpoPerle {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* ---------- visite d'un bébé ---------- */
+.dc .dpv-xber {
+  transition: transform 1.2s ease-in-out;
+}
+.dc.dvp .dpv-xber {
+  transform: rotate(6deg);
+}
+.dc.dvp .dpv-z text {
+  animation: dpoZ 2.4s ease-out infinite;
+}
+@keyframes dpoZ {
+  0% {
+    opacity: 0;
+    transform: translate(0, 2px);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3px, -6px);
+  }
+}
+.dc.dvp .dpv-xmob {
+  animation: dpoMobV 1.5s ease-in-out infinite alternate;
+}
+@keyframes dpoMobV {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+.dc.dvp .dpv-xmb {
+  animation: dpoMb 0.75s ease-in-out infinite;
+}
+.dc .dpv-xliq {
+  transition: transform 5s ease-in-out;
+}
+.dc.dvp .dpv-xliq {
+  transform: scaleY(0.62);
+}
+.dc.dvp .dpv-b > g {
+  animation: dpTb 1.6s ease-out infinite;
+}
+.dc.dvp .dpv-spl > g {
+  animation: dpoSpl 1.7s ease-out infinite;
+}
+@keyframes dpoSpl {
+  0%,
+  45% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  55% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -5px);
+  }
+}
+
+/* ---------- visite de groupe : cœurs et étoiles qui montent ---------- */
+.dc.dvgrp .dpg > g {
+  animation: dpoFete 2.6s ease-out infinite;
+}
+@keyframes dpoFete {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(2px, -10px) scale(0.9);
+  }
+}
+body.calm .dc .dpg > g {
+  animation-duration: 5s;
+}
+
+/* ---------- carte « Un cadeau pour toi » (joueurs actuels, à l'ouverture de l'appli) ---------- */
+.pou-cad {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px calc(20px + var(--nb1, 0px));
+  background: rgba(8, 26, 48, 0.62);
+  animation: pouIn 0.35s ease-out both;
+}
+@keyframes pouIn {
+  from {
+    opacity: 0;
+  }
+}
+.pou-cc {
+  width: min(380px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 16px 18px 18px;
+  border-radius: 26px;
+  border: 3px solid #fff;
+  background: linear-gradient(180deg, #fff3f8 0%, #eaf6ff 100%);
+  box-shadow: 0 18px 50px rgba(0, 20, 50, 0.45);
+  text-align: center;
+  color: #23324f;
+  animation: pouPop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes pouPop {
+  from {
+    transform: scale(0.82) translateY(16px);
+  }
+}
+.pou-sc {
+  position: relative;
+  height: 170px;
+  margin: 0 0 8px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 30% 20%, #bfeaf6 0%, #6fc3d8 55%, #3f8fae 100%);
+  overflow: hidden;
+}
+.pou-sc::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30%;
+  background: linear-gradient(180deg, transparent, #e7d9b0 55%);
+}
+.pou-d {
+  position: absolute;
+  left: 24%;
+  bottom: 4%;
+  width: 52%;
+  z-index: 1;
+}
+.pou-d svg,
+.pou-f svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pou-f {
+  position: absolute;
+  z-index: 2;
+  width: 26%;
+  height: 30%;
+  animation: pouBob 2.6s ease-in-out infinite alternate;
+}
+.pou-f.f0 {
+  left: 4%;
+  top: 18%;
+}
+.pou-f.f1 {
+  right: 5%;
+  top: 14%;
+  animation-delay: -0.8s;
+}
+.pou-f.f2 {
+  left: 6%;
+  bottom: 14%;
+  width: 18%;
+  height: 40%;
+  animation-delay: -1.4s;
+}
+.pou-f.f3 {
+  right: 4%;
+  bottom: 18%;
+  animation-delay: -2s;
+}
+@keyframes pouBob {
+  to {
+    transform: translateY(-6px);
+  }
+}
+.pou-t {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #d2557e;
+}
+.pou-cc h2 {
+  margin: 2px 0 6px;
+  font-size: 24px;
+}
+.pou-m {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.pou-ok,
+.pou-plt {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pou-ok {
+  border: 3px solid #fff;
+  background: #ff8fb0;
+  color: #fff;
+  font-size: 17px;
+  box-shadow: 0 4px 0 #d2557e;
+}
+.pou-plt {
+  margin-top: 8px;
+  border: 0;
+  background: none;
+  color: #4a5f80;
+  font-size: 15px;
+}
+body.calm .pou-f,
+body.calm .pou-cc,
+body.calm .pou-cad {
+  animation: none;
+}
+.pou-inv {
+  margin: -6px 0 14px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #d2557e;
+}
+</style><script id="aqpouj">/* Décors du Pack Pouponnière (déc. 2026, maquette validée : canevas « Calmos – Pack Pouponnière ») :
+   quatre décors peints avec les outils AQPEINT.O, chacun utilisé par les QUATRE bébés (16 réactions, côté 3D
+   dans especes-3d.js : decoBebe / f.deco(k, dur, PS)).
+   berceau  = Berceau-coquillage : repos = la valve respire ; toucher = elle s'ouvre, bulles ; visite = sieste (« z »).
+   mobile   = Mobile de bulles   : repos = il se balance ; toucher = il tinte ; visite = les bulles carillonnent.
+   biberon  = Biberon de plancton : repos = le plancton flotte ; toucher = bulles à la tétine ; visite = le niveau baisse.
+   toboggan = Toboggan de corail : repos = reflet qui glisse ; toucher = une perle dévale ; visite = éclaboussure en bas.
+   Visites : toutes les 22–40 s, un bébé libre va à un décor posé et y fait SA réaction (classe dvp sur le décor) ;
+   une fois sur quatre, si les 4 bébés sont là et libres, ils y vont ENSEMBLE (classe dvgrp : cœurs et étincelles).
+   Pack (v1740, demandé) : 2,99 $ + 150 bulles, en vente le 19 déc. 2026 (PKS.pouponniere, play pack_pouponniere) ;
+   bébés et décors portent pk « pouponniere » (bébés ajoutés à FISH si le pack est possédé ou en mode illimité).
+   Cadeau : offert aux joueurs ACTUELS (cad:pou = 1, décidé par shared/core/cadeaux-anciens.js) dans une carte à
+   l'ouverture de l'appli, à partir du 19 déc. ; cad:pou = 2 une fois offert.
+   window.AQPOU = {visite(id, bebe), groupe(id), cadeau()} pour les tests.
+   Classes : dpr-* repos, dpt-* toucher (.dtap), dpv-* visite (.dvp), dpg-* visite de groupe (.dvgrp). */
+(() => {
+  if (typeof DECO === "undefined" || !window.AQPEINT || !AQPEINT.O) return;
+  const { ton, blob, ombre } = AQPEINT,
+    { TAU, f1, path, ell, grain, sol, bulles, poussiere, G, rrect } = AQPEINT.O;
+  const ln = (x1, y1, x2, y2, c, w, o = 1) =>
+    `<path d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}" fill="none"/>`;
+  const crv = (d, c, w, o = 1, plus = "") =>
+    `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="${o}"${plus}/>`;
+  const rep = (cls, x, y) => `<circle class="${cls}" cx="${x}" cy="${y}" r=".2" fill="none"/>`;
+  const butte = (cx, y, rx, ry, k = 1) => {
+    const P = blob(cx, y, rx, ry, k, 0);
+    return path(P, "#d4c59a", 0.95) + path(blob(cx - rx * 0.15, y - ry * 0.35, rx * 0.6, ry * 0.4, k + 1, 0.5), "#e6d9b4", 0.8) + grain(P, { h: "#efe4c4", d: "#b9a97e" }, 12, 3 + k, 0.7);
+  };
+  const coeur = (x, y, s, c = "#ff8fb0") =>
+    `<path d="M${f1(x)} ${f1(y + s * 0.9)}C${f1(x - s * 1.4)} ${f1(y)} ${f1(x - s * 0.7)} ${f1(y - s * 0.9)} ${f1(x)} ${f1(y - s * 0.25)}C${f1(x + s * 0.7)} ${f1(y - s * 0.9)} ${f1(x + s * 1.4)} ${f1(y)} ${f1(x)} ${f1(y + s * 0.9)}Z" fill="${c}"/>`;
+  /* cœurs et étincelles de la visite de groupe (cachés sinon) */
+  const fete = (L) =>
+    `<g class="dpg">${L.map(([x, y, s, dl], i) => `<g style="animation-delay:${dl}s;transform-origin:${x}px ${y}px">${i % 2 ? coeur(x, y, s) : coeur(x, y, s, "#ffd36a")}</g>`).join("")}</g>`;
+  const zzz = (x, y) =>
+    `<g class="dpv-z" fill="#e8f6ff" font-family="Fredoka, Nunito, sans-serif" font-weight="700">${[0, 1, 2].map((i) => `<text x="${x + i * 4}" y="${y - i * 4}" font-size="${6 + i * 1.6}" style="animation-delay:${(i * 0.7).toFixed(1)}s">z</text>`).join("")}</g>`;
+
+  /* ---------- Berceau-coquillage : grande valve dressée (éventail festonné), valve du bas en coupe,
+     oreiller crème, petite perle ---------- */
+  const berceau = () => {
+    const C = ton("#ffb4cc", -0.12),
+      Cd = ton("#ff98b8", -0.12),
+      cx = 55,
+      hy = 62,
+      R = 34;
+    let o = sol(cx, 44, 74);
+    /* valve dressée : éventail de 200° à 340°, bord festonné */
+    const V = [[cx, hy]];
+    for (let i = 0; i <= 60; i++) {
+      const a = Math.PI * (1.06 + 0.88 * (i / 60)),
+        r = R * (1 + 0.035 * Math.cos(i * 1.3));
+      V.push([cx + Math.cos(a) * r * 1.12, hy + Math.sin(a) * r]);
+    }
+    let v = ombre(V, C, { ho: 0.45 });
+    for (let i = 0; i <= 8; i++) {
+      const a = Math.PI * (1.1 + 0.8 * (i / 8));
+      v += ln(cx, hy - 2, cx + Math.cos(a) * R * 1.05, hy + Math.sin(a) * R * 0.95, Cd.m, 1.4, 0.55);
+      v += ln(cx - 0.6, hy - 2.6, cx + Math.cos(a) * R * 1.02 - 0.6, hy + Math.sin(a) * R * 0.92 - 0.6, C.h, 0.5, 0.5);
+    }
+    o += G("dpr-xber", cx, hy, G("dpt-xber", cx, hy, G("dpv-xber", cx, hy, v)));
+    /* oreiller et couverture */
+    const Or = blob(cx - 4, hy - 4, 15, 5.4, 2, 0.9);
+    o += ombre(Or, ton("#fbf4e8"), { ho: 0.6 });
+    o += crv(`M${cx - 14} ${hy - 2}q6 -2.4 12 0`, "#e8dccb", 0.8, 0.8);
+    /* valve du bas (coupe) */
+    const B = [];
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40,
+        x = cx - 40 + 80 * t;
+      B.push([x, hy - 2 + 2.4 * Math.sin(t * Math.PI * 9) * 0.25]);
+    }
+    for (let i = 40; i >= 0; i--) {
+      const t = i / 40;
+      B.push([cx - 38 + 76 * t, hy + 9 - 2 * Math.sin(t * Math.PI)]);
+    }
+    o += ombre(B, Cd, { ho: 0.5 });
+    for (let i = 1; i < 9; i++) o += ln(cx - 36 + i * 8.6, hy, cx - 34 + i * 8.2, hy + 7.4, Cd.d, 0.9, 0.45);
+    o += path(ell(cx + 26, hy - 4.6, 3, 3), ton("#f2eef6").h) + path(ell(cx + 25, hy - 5.6, 1, 0.8), "#fff", 0.9);
+    o += zzz(cx + 8, hy - 30);
+    o += bulles("dpt-b", [
+      [cx - 6, hy - 14, 1.8, -2, -30, 0.1],
+      [cx + 4, hy - 18, 1.4, 2, -34, 0.3],
+      [cx - 1, hy - 20, 1.1, 0, -40, 0.5],
+    ]);
+    o += fete([
+      [cx - 24, hy - 30, 2.6, 0],
+      [cx + 20, hy - 34, 2.2, 0.4],
+      [cx - 6, hy - 40, 2, 0.8],
+      [cx + 30, hy - 20, 1.8, 1.2],
+    ]);
+    o += rep("pou", cx - 4, hy - 9);
+    return o;
+  };
+
+  /* ---------- Mobile de bulles : branche de corail en potence, quatre bulles nacrées et une étoile
+     suspendues à une barrette ---------- */
+  const mobile = () => {
+    const K = ton("#ff7f96", -0.12),
+      cx = 50,
+      ay = 16;
+    let o = sol(22, 12, 96);
+    /* potence de corail */
+    o +=
+      crv(`M20 96C18 70 24 44 18 26C16 18 22 10 32 10L50 10`, K.m, 5.2) +
+      crv(`M20 96C18 70 24 44 18 26C16 18 22 10 32 10L50 10`, K.b, 3.6) +
+      crv(`M19 90C17 66 22 44 16.6 27`, K.h, 1, 0.6) +
+      crv(`M21 60q-7 -3 -8 -10`, K.b, 2.4) +
+      crv(`M20 44q6 -2 8 -9`, K.b, 2);
+    o += path(ell(18, 95, 9, 3), "#d4c59a");
+    /* partie suspendue (se balance autour du crochet) */
+    const fil = (x, y) => ln(x, ay, x, y, "#e8f2f6", 0.5, 0.8);
+    const B = [
+      [30, 46, 6.4],
+      [44, 60, 8.2],
+      [58, 50, 6],
+      [70, 40, 5],
+    ];
+    let h = ln(50, 10, 50, ay, "#e8f2f6", 0.6) + ln(26, ay, 74, ay, ton("#cfb27a").b, 1.8) + ln(26, ay - 0.5, 74, ay - 0.5, ton("#cfb27a").h, 0.5, 0.7);
+    B.forEach(([x, y, r], i) => {
+      h += fil(x, y - r);
+      h += G(
+        "dpv-xmb",
+        x,
+        y - r,
+        `<g style="animation-delay:${(i * 0.18).toFixed(2)}s;transform-origin:${x}px ${y - r}px" class="dpt-xmb">` +
+          path(ell(x, y, r, r), "#cfeefa", 0.35) +
+          `<circle cx="${x}" cy="${y}" r="${f1(r * 0.92)}" fill="none" stroke="#f2fbff" stroke-width="${f1(r * 0.14)}" stroke-opacity=".75"/>` +
+          path(ell(x + r * 0.2, y + r * 0.25, r * 0.55, r * 0.4), ["#ffc8de", "#c8f0d8", "#fff0b8", "#d8d0ff"][i], 0.35) +
+          path(ell(x - r * 0.38, y - r * 0.4, r * 0.28, r * 0.2, -0.5), "#fff", 0.85) +
+          "</g>",
+      );
+    });
+    /* étoile au bout */
+    const S = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5,
+        r = i % 2 ? 2 : 4.4;
+      S.push([36 + Math.cos(a) * r, 34 + Math.sin(a) * r]);
+    }
+    h += fil(36, 30) + ombre(S, ton("#ffd23a", -0.14), { ho: 0.6 });
+    o += G("dpr-xmob", 50, 10, G("dpt-xmob", 50, 10, G("dpv-xmob", 50, 10, h)));
+    o += fete([
+      [34, 74, 2.4, 0],
+      [62, 72, 2, 0.5],
+      [48, 80, 2.2, 1],
+    ]);
+    o += rep("pou", 46, 76);
+    return o;
+  };
+
+  /* ---------- Biberon de plancton : biberon debout dans le sable, eau verte pleine de plancton,
+     bague corail, tétine pêche ---------- */
+  const biberon = () => {
+    const cx = 35,
+      top = 28,
+      bot = 92;
+    let o = sol(cx, 22, 95);
+    const Bt = rrect(cx - 15, top, 30, bot - top, 7);
+    o += path(Bt, "#e8f6f2", 0.55);
+    /* liquide (le niveau baisse pendant une visite) */
+    let liq = path(rrect(cx - 13, top + 14, 26, bot - top - 16, 5.4), ton("#6ee08e", -0.12).b, 0.95) + path(rrect(cx - 13, top + 14, 26, 3, 1.4), ton("#6ee08e", -0.12).h, 0.8);
+    o += G("dpv-xliq", cx, bot - 2, liq);
+    /* plancton qui flotte */
+    o += `<g class="dpr-xpla">${[
+      [cx - 7, 56, 1.4],
+      [cx + 5, 64, 1.1],
+      [cx - 2, 74, 1.5],
+      [cx + 8, 80, 1],
+      [cx - 9, 84, 1.2],
+      [cx + 2, 50, 0.9],
+    ]
+      .map(([x, y, r], i) => `<g style="animation-delay:${(i * 0.5).toFixed(1)}s"><circle cx="${x}" cy="${y}" r="${r}" fill="${i % 2 ? "#3e9e63" : "#f6e27a"}" fill-opacity=".85"/></g>`)
+      .join("")}</g>`;
+    o += path(Bt, "#ffffff", 0.12);
+    o += crv(`M${cx - 11} ${top + 8}L${cx - 11} ${bot - 8}`, "#fff", 1.6, 0.5);
+    for (let i = 0; i < 4; i++) o += ln(cx + 8, top + 22 + i * 12, cx + 12, top + 22 + i * 12, "#9cc7bc", 0.8, 0.8);
+    /* bague et tétine */
+    o += ombre(rrect(cx - 17, top - 8, 34, 10, 3), ton("#ff8a6a", -0.12), { ho: 0.5 });
+    /* tétine : base pêche, côté droit plus sombre, reflet */
+    const Tt = [
+      [cx - 9, top - 8],
+      [cx - 7, top - 15],
+      [cx - 4, top - 17.6],
+      [cx - 3.4, top - 23.6],
+      [cx - 1.6, top - 27],
+      [cx + 1.6, top - 27],
+      [cx + 3.4, top - 23.6],
+      [cx + 4, top - 17.6],
+      [cx + 7, top - 15],
+      [cx + 9, top - 8],
+    ];
+    const Tn = ton("#ffc8a8", -0.12);
+    o += path(Tt, Tn.b) + path([[cx + 2, top - 26], [cx + 3.4, top - 23.6], [cx + 4, top - 17.6], [cx + 7, top - 15], [cx + 9, top - 8], [cx + 3, top - 8]], Tn.m, 0.7);
+    o += path(ell(cx - 1.6, top - 22, 0.9, 2.6, 0.2), "#fff", 0.55) + path(ell(cx - 4.6, top - 12, 2.2, 1, -0.3), "#fff", 0.4);
+    o += butte(cx, 94, 26, 4, 2);
+    o += bulles("dpt-b", [
+      [cx, top - 28, 1.6, -2, -24, 0.1],
+      [cx + 2, top - 30, 1.2, 2, -30, 0.3],
+      [cx - 1, top - 30, 0.9, 0, -34, 0.5],
+    ]);
+    o += bulles("dpv-b", [
+      [cx + 3, top - 28, 1.3, 2, -22, 0.2],
+      [cx - 2, top - 29, 1, -1, -28, 0.9],
+    ]);
+    o += fete([
+      [cx - 18, top - 14, 2.2, 0],
+      [cx + 19, top - 18, 2, 0.5],
+      [cx, top - 38, 2.4, 1],
+    ]);
+    o += rep("pou", cx + 7, top - 24);
+    return o;
+  };
+
+  /* ---------- Toboggan de corail : échelle de corail, plateforme, glissière rose qui finit sur le sable ---------- */
+  const toboggan = () => {
+    const P = ton("#ff6f8a", -0.14),
+      L = ton("#ffc0a8", -0.1),
+      d = "M32 22C58 22 66 30 74 46C82 62 90 74 108 78";
+    let o = sol(64, 52, 86);
+    /* échelle */
+    o += ln(18, 22, 16, 86, L.m, 2.6) + ln(30, 22, 30, 86, L.m, 2.6) + ln(17.6, 22, 15.6, 86, L.h, 0.6, 0.6);
+    for (let y = 32; y < 86; y += 10) o += ln(16.6, y, 30, y, L.b, 1.8);
+    o += ombre(rrect(14, 18, 22, 6, 2), ton("#ff9e7a"), { ho: 0.5 });
+    /* glissière : bord sombre, piste, reflet */
+    o += crv(d, P.d, 13) + crv(d, P.b, 10) + crv(d, P.h, 3.2, 0.6, ` transform="translate(-.8 -2.2)"`);
+    /* reflet qui glisse (repos) et perle qui dévale (toucher) : tirets animés le long de la piste */
+    o += `<path class="dpr-xgl" d="${d}" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" stroke-opacity=".55" pathLength="100" stroke-dasharray="6 194"/>`;
+    o += `<path class="dpt-xperle" d="${d}" stroke="#f4f0ff" stroke-width="4.6" stroke-linecap="round" fill="none" pathLength="100" stroke-dasharray=".01 200" stroke-dashoffset="2"/>`;
+    /* pieds de corail */
+    o += crv("M58 30L58 86", P.m, 2.4) + crv("M82 62L82 86", P.m, 2.4) + crv("M58 60q-6 -4 -7 -10M82 74q6 -3 7 -9", P.b, 1.8);
+    o += butte(104, 86, 18, 4, 3) + butte(30, 87, 24, 3.4, 1);
+    /* éclaboussure de sable en bas (visite) */
+    o += `<g class="dpv-spl" fill="#e6d9b4">${[-5, -2, 2, 5].map((k, i) => `<g style="--dx:${k * 1.6}px;animation-delay:${(i * 0.06).toFixed(2)}s"><circle cx="${108 + k}" cy="80" r="${f1(1.2 - Math.abs(k) * 0.08)}"/></g>`).join("")}</g>`;
+    o += poussiere(104, 84, 18);
+    o += fete([
+      [24, 10, 2.2, 0],
+      [70, 26, 2, 0.4],
+      [100, 62, 2.4, 0.8],
+      [46, 14, 1.8, 1.2],
+    ]);
+    o += rep("pt1", 26, 14) + rep("pt2", 68, 34) + rep("pt3", 104, 72) + rep("pou", 26, 14);
+    return o;
+  };
+
+  /* ---------- entrées DECO du pack ---------- */
+  const L = [
+    ["berceau", "Berceau-coquillage", berceau, { x: 20, w: 28, ar: 1.375, vb: "0 0 110 80" }],
+    ["mobile", "Mobile de bulles", mobile, { x: 46, w: 21, ar: 0.9, vb: "0 0 90 100" }],
+    ["biberon", "Biberon de plancton", biberon, { x: 66, w: 13, ar: 0.7, vb: "0 0 70 100" }],
+    ["toboggan", "Toboggan de corail", toboggan, { x: 70, w: 31, ar: 1.333, vb: "0 0 120 90" }],
+  ];
+  typeof DECO_G !== "undefined" && !DECO_G.some((g) => g[0] === "pou") && DECO_G.push(["pou", "Pack Pouponnière"]);
+  L.forEach(([id, n, fn, F]) => {
+    if (DECO.some((d) => d.id === id)) return;
+    try {
+      DECO.push(Object.assign({ id, g: "pou", pk: "pouponniere", n, p: 0, pb: 120, svg: fn(), peint: 1 }, F));
+      AQPEINT.fait && (AQPEINT.fait[id] = 1);
+    } catch (x) {
+      console.warn("décor pouponnière", id, x);
+    }
+  });
+
+  /* ---------- le pack : bébés (catalogue NV de especes-3d.js), PKS, achat ---------- */
+  const BEB = typeof AQ3 !== "undefined" && AQ3.bebes ? AQ3.bebes() : [];
+  window.PKFISH = BEB;
+  const injPou = () =>
+    BEB.forEach((c) => {
+      c.pk = c.pack = "pouponniere";
+      const f = FISH.find((x) => x.id === c.id);
+      f ? Object.assign(f, { pk: c.pk, pack: c.pack }) : (window.aqPkHas && aqPkHas("pouponniere")) || UNL() ? FISH.push(c) : 0;
+    });
+  try {
+    injPou();
+  } catch (x) {}
+  if (window.PKS && !PKS.pouponniere)
+    PKS.pouponniere = { n: "Pack Pouponnière", px: "2,99 $", fl: 300, f: BEB.map((c) => c.id), d: L.map((e) => e[0]), w: null, dt: new Date(2026, 11, 19).getTime() }; /* en vente le 19 déc. 2026 (demandé) */
+  if (window.aqPkGrant) {
+    const _g = aqPkGrant;
+    window.aqPkGrant = function (k) {
+      "pouponniere" === k && (st.set("pk:pouponniere", 1), injPou(), st.set("pk:pouponniere", 0));
+      return _g.apply(this, arguments);
+    };
+  }
+
+  /* ---------- prix en bulles des objets de packs (v1741, demandé) : rachat des décors à l'infini une fois le
+     pack possédé (aqDup), et valeur du pack affichée sur sa carte (somme des prix) ---------- */
+  const PXB = {
+    phoque: 610, bebeping: 520, beluga: 750, narval: 1100, pglace: 260, psapin: 220, pgrotte: 380,
+    crabe: 280, crevette: 230, bernard: 310, homard: 430, casier: 320, coqvide: 240, merou: 300, seau: 200,
+    bclown: 300, bglobe: 300, bhippo: 340, braie: 360, berceau: 280, mobile: 240, biberon: 200, toboggan: 320,
+  };
+  /* en plus dans la valeur affichée d'un pack (pas un objet) : l'aquarium Polaire */
+  const PXP = { polaire: 1200 };
+  window.AQPXP = PXP;
+  const prix = (L) => L.forEach((x) => x && x.pk && PXB[x.id] && (x.p = PXB[x.id]));
+  const prixTout = () => (prix(FISH), prix(DECO), prix(BEB));
+  prixTout();
+  window.AQPXB = PXB;
+  if (window.aqPkGrant) {
+    const _g2 = aqPkGrant;
+    window.aqPkGrant = function () {
+      const r = _g2.apply(this, arguments);
+      prixTout();
+      return r;
+    };
+  }
+
+  /* ---------- cadeau aux joueurs actuels, à l'ouverture de l'appli (à partir du 19 déc.) ---------- */
+  const cadeau = (force) => {
+    if (document.querySelector(".pou-cad")) return;
+    if (!force && 1 !== st.get("cad:pou", 0)) return;
+    if (window.aqPkHas && aqPkHas("pouponniere")) return void st.set("cad:pou", 2);
+    /* pas par-dessus l'accueil, la fenêtre d'âge, un tutoriel ou une autre carte : on réessaie un peu plus tard */
+    const gene = [...document.querySelectorAll("#famlock,.sfr,#apm,#apsc,#tubk,.aqnv")].some((e) => e.getClientRects().length);
+    if (!force && gene) return void setTimeout(cadeau, 4000);
+    const fs = (id) => {
+      const f = BEB.find((x) => x.id === id);
+      return f ? fishSVG(f) : "";
+    };
+    const d = DECO.find((x) => x.id === "berceau");
+    const el = document.createElement("div");
+    el.className = "pou-cad";
+    el.innerHTML = `<div class="pou-cc" role="dialog" aria-label="Cadeau"><div class="pou-sc"><div class="pou-d">${d ? `<svg viewBox="${d.vb}" aria-hidden="true">${d.svg}</svg>` : ""}</div>${["bclown", "bglobe", "bhippo", "braie"].map((id, i) => `<div class="pou-f f${i}">${fs(id)}</div>`).join("")}</div><p class="pou-t">Un cadeau pour toi</p><h2>Pack Pouponnière</h2><p class="pou-m">Merci à tous pour votre soutien, l’application est désormais sur le Play Store !! 🤗 Le Pack Pouponnière est désormais dans votre inventaire.</p><p class="pou-inv">Trouvez-les dans l’inventaire</p><button class="pou-ok" data-a="pouCad" data-v="aq">Voir dans l’inventaire</button><button class="pou-plt" data-a="pouCad">Merci !</button></div>`;
+    document.body.appendChild(el);
+  };
+  act.pouCad = (v) => {
+    const el = document.querySelector(".pou-cad");
+    try {
+      window.aqPkGrant && aqPkGrant("pouponniere", 1);
+    } catch (x) {}
+    st.set("cad:pou", 2);
+    el && el.remove();
+    try {
+      "function" == typeof gToast && gToast("Pack Pouponnière ajouté à ton inventaire !");
+    } catch (x) {}
+    /* « Voir dans l'inventaire » : ouvre l'aquarium sur son inventaire (comme act.pkinv) */
+    if ("aq" === v)
+      try {
+        $("#tank") ? aqTabTo("inv") : (aquaScreen(), setTimeout(() => aqTabTo("inv"), 60));
+      } catch (x) {}
+  };
+  setTimeout(cadeau, 3500);
+
+  /* ---------- visites : un bébé (ou les quatre ensemble) vient au décor et fait sa réaction ---------- */
+  const BB = ["bclown", "bglobe", "bhippo", "braie"];
+  const K = { berceau: "dodo", mobile: "mobile", biberon: "biberon", toboggan: "toboggan" };
+  const DUR = { dodo: 8, mobile: 6, biberon: 6, toboggan: 5.5 };
+  const libre = (f) => f && f.g && f.g.parent && !f.vis && !f.mange && !(f.mode && "sig" !== f.mode) && !(f.decoOn && f.decoOn()) && !(f.pause > 0) && !(f.busy > 0);
+  const occupe = () => {
+    const t = document.querySelector("#tank");
+    return !t || t.classList.contains("ed") || document.hidden || document.body.classList.contains("calm") || !!document.querySelector("#aqsh.open") || t.dataset.dirty === "1";
+  };
+  const decos = (id) => [...document.querySelectorAll(`#tank .dc[data-id="${id}"]`)].filter((e) => e.getBoundingClientRect().width > 30);
+  const pt = (r, q) => {
+    const e = r.querySelector(q),
+      g = e && e.getBoundingClientRect();
+    return g && AQ3.monde(g.left + g.width / 2, g.top + g.height / 2, -1.4);
+  };
+  let enCours = 0;
+  /* envoie les bébés L au décor id ; dx = écart entre eux (groupe) */
+  const aller = (id, L, grp) => {
+    if (enCours || typeof AQ3 === "undefined" || !AQ3.monde || !AQ3.anim) return 0;
+    const D = decos(id);
+    if (!D.length || !L.length) return 0;
+    const r = D[Math.floor(Math.random() * D.length)],
+      k = K[id],
+      P0 = pt(r, ".pou");
+    if (!P0) return 0;
+    const PS = "toboggan" === k ? [".pt1", ".pt2", ".pt3"].map((q) => pt(r, q)) : [];
+    const B = AQ3.bornes();
+    enCours = 1;
+    const cls = grp ? ["dvp", "dvgrp"] : ["dvp"],
+      arrives = new Set(),
+      t0 = Date.now();
+    L.forEach((f, i) => {
+      const sc = f.sc || 1,
+        c = P0.clone().add({ x: (i - (L.length - 1) / 2) * (grp && "toboggan" !== k ? 0.42 : 0) * sc * 2, y: 0.12 * sc, z: 0.25 });
+      c.y = Math.max(c.y, B.y0 - 0.15);
+      c.x = Math.max(-B.x, Math.min(B.x, c.x));
+      f.mode = "sig";
+      f.tgt.copy(c);
+      f.boost = "bhippo" === f.id || f.spd < 0.2 ? 2.4 : 1.2;
+      f._pou = c;
+    });
+    const go = (f, dl) =>
+      setTimeout(() => {
+        if (!f.g || !f.g.parent) return;
+        f.mode = null;
+        f.vel.set(0, 0, 0);
+        f.deco(k, DUR[k], PS);
+      }, dl);
+    const fin = (d) =>
+      setTimeout(() => {
+        cls.forEach((c) => r.classList.remove(c));
+        enCours = 0;
+      }, d);
+    const h = setInterval(() => {
+      const tard = Date.now() - t0 > (grp ? 20000 : 30000);
+      if (occupe() && !grp) return clearInterval(h), L.forEach((f) => "sig" === f.mode && (f.mode = null)), (enCours = 0);
+      L.forEach((f) => {
+        if (arrives.has(f)) return;
+        if (f.pos.distanceTo(f._pou) < 0.22) arrives.add(f), (f.mode = null), f.vel.set(0, 0, 0), (f.pause = 30);
+        else (f.mode !== "sig" && ((f.mode = "sig"), f.tgt.copy(f._pou))), (f.boost = Math.max(f.boost || 0, f.spd < 0.2 ? 2 : 0.6));
+      });
+      if (arrives.size < L.length && !tard) return;
+      clearInterval(h);
+      if (!arrives.size) return L.forEach((f) => (f.pause = 0)), (enCours = 0);
+      const A = L.filter((f) => arrives.has(f));
+      L.forEach((f) => arrives.has(f) || ((f.mode = null), (f.pause = 0)));
+      cls.forEach((c) => r.classList.add(c));
+      const pas = "toboggan" === k ? 1100 : 0;
+      A.forEach((f, i) => ((f.pause = 0), go(f, i * pas)));
+      grp && A.forEach((f, i) => setTimeout(() => AQ3.K && f.g && f.g.parent && AQ3.K.emote && AQ3.K.emote(f, i % 2 ? "heart" : "star"), 600 + i * 250));
+      fin(DUR[k] * 1000 + (A.length - 1) * pas + 400);
+    }, 100);
+    return 1;
+  };
+  const presents = () => BB.map((b) => AQ3.anim[b]).filter(Boolean);
+  const visite = (id, b, force) => {
+    if ((!force && occupe()) || typeof AQ3 === "undefined" || !AQ3.anim) return 0;
+    const ids = id ? [id] : Object.keys(K).filter((i) => decos(i).length);
+    if (!ids.length) return 0;
+    const d = ids[Math.floor(Math.random() * ids.length)],
+      Lb = presents().filter((f) => (b ? f === AQ3.anim[b] : 1) && (force || libre(f)));
+    if (!Lb.length) return 0;
+    return aller(d, [Lb[Math.floor(Math.random() * Lb.length)]]);
+  };
+  const groupe = (id, force) => {
+    if ((!force && occupe()) || typeof AQ3 === "undefined" || !AQ3.anim) return 0;
+    const L = presents();
+    if (L.length < 4 || (!force && !L.every(libre))) return 0;
+    const ids = id ? [id] : Object.keys(K).filter((i) => decos(i).length);
+    return ids.length ? aller(ids[Math.floor(Math.random() * ids.length)], L, 1) : 0;
+  };
+  const boucle = () => {
+    setTimeout(boucle, 22000 + Math.random() * 18000);
+    try {
+      (Math.random() < 0.25 && groupe()) || visite();
+    } catch (x) {}
+  };
+  setTimeout(boucle, 12000 + Math.random() * 8000);
+  window.AQPOU = { visite: (id, b) => ((enCours = 0), visite(id, b, 1)), groupe: (id) => ((enCours = 0), groupe(id, 1)), cadeau: () => cadeau(1) };
 })();
 </script><script id="pfdon">/* Profil Social (refonte déc. 2026, étape 1) : données publiées sur le profil.
    - pjJeux() : progression de chaque jeu [id, faits, total] (total 0 = inconnu ou sans fin), du plus avancé au moins.

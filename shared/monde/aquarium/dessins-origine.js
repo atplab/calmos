@@ -1394,6 +1394,140 @@
       `</g>`;
   }
 
+
+  /* =====================================================================================
+     PACK POUPONNIÈRE — dessins 2D des 4 bébés, d'après leurs modèles 3D (bébés de especes-3d.js) :
+     même construction que les adultes, gros yeux mignon(), couleurs enfantines. Clés FSH.zn_b* (defs « Zb »).
+     ===================================================================================== */
+  /* Pépite, bébé clown : orange vif bonbon, corps court et rond, UNE bande blanche derrière la tête,
+     nageoires rondes au bord sombre, ventre pêche, joue rose */
+  {
+    const C = corps([-0.49, 0.45, 0.016, 0.33, 2.1, 1.9], 56, 46, 25);
+    const band = (w) => {
+      const Lg = [], Rg = [];
+      for (let k = 0; k <= 16; k++) {
+        const ht = 1 - k / 16, x = 0.2 - 0.42 * (ht - 0.5) ** 2, y = (2 * ht - 1) * C.pr(x) * (ht < 0.5 ? 0.92 : 1);
+        Lg.push([+C.X(x - w), +C.Y(y * 1.12)]);
+        Rg.push([+C.X(x + w), +C.Y(y * 1.12)]);
+      }
+      return cr([...Lg, ...Rg.reverse()]);
+    };
+    const DO = toile(C, -0.4, 0.1, () => 0.17, 0, [[256, 256], [0, 256], [[0, 80], [80, 0], [160, 16]], [[220, 36], [252, 120], [256, 200]]]);
+    const AN = toile(C, -0.36, -0.08, () => 0.13, 1, [[256, 256], [0, 256], [[0, 80], [80, 10], [150, 30]], [[220, 50], [250, 150], [256, 210]]]);
+    const QU = plane(C, -0.76, -0.44, -0.2, 0.2, [[256, 100], [[180, 30], [40, 10], [14, 110]], [[2, 150], [30, 240], [110, 236]], [[190, 230], [230, 180], [256, 156]]]);
+    const bord = (d) => `<path d="${d}" stroke="#4a220c" stroke-width="1.1" fill="none" stroke-linejoin="round" opacity=".85"/>`;
+    const pecD = `M${C.X(0.12)} ${C.Y(-0.04)}C${f1(+C.X(0.12) - 4)} ${f1(+C.Y(-0.04) - 1)} ${f1(+C.X(0.12) - 7.6)} ${f1(+C.Y(-0.04) + 2.6)} ${f1(+C.X(0.12) - 6.4)} ${f1(+C.Y(-0.04) + 5)}C${f1(+C.X(0.12) - 3)} ${f1(+C.Y(-0.04) + 5.6)} ${f1(+C.X(0.12) + 0.4)} ${f1(+C.Y(-0.04) + 3)} ${C.X(0.12)} ${C.Y(-0.04)}Z`;
+    const [ex, ey] = [+C.X(0.31), +C.Y(0.07)];
+    D.zn_bclown =
+      "<defs>" +
+      deg("ZbClB", [[0, "#ff7608"], [0.4, "#ff9220"], [0.72, "#ffb050"], [1, "#ffd8a4"]]) +
+      `<clipPath id="ZbClK"><path d="${C.d}"/></clipPath>` +
+      deg("ZbClF", [[0, "#ff9a2a"], [1, "#ff8418"]]) +
+      "</defs>" +
+      `<g class="zvW tWiggle">` +
+      queue(QU.d, 0.6, "url(#ZbClF)", rayons(+C.X(-0.46), 25, pts(QU.L, 2, 2, 1), "#c85000", 0.3, 0.4) + bord(QU.d)) +
+      ondule(DO.d, "url(#ZbClF)", 1.4, 0, "50% 100%", bord(DO.d)) +
+      ondule(AN.d, "url(#ZbClF)", 1.4, 0.4, "50% 0", bord(AN.d)) +
+      `<path d="${C.d}" fill="url(#ZbClB)"/><g clip-path="url(#ZbClK)">` +
+      `<path d="${band(0.072)}" fill="#7a3410" opacity=".35"/><path d="${band(0.05)}" fill="#fffaf2"/>` +
+      `<path d="M14 34Q48 44 82 32V46H14Z" fill="#ffe6c4" opacity=".35"/></g>` +
+      `<path d="${C.d}" stroke="#4a220c" stroke-width=".5" fill="none" opacity=".3"/>` +
+      pec(pecD, "#ff9426", 0.5, "100% 20%") + `<path d="${pecD}" stroke="#4a220c" stroke-width=".7" fill="none" opacity=".8"/>` +
+      `<ellipse cx="${C.X(0.36)}" cy="${C.Y(-0.13)}" rx="2.6" ry="1.6" fill="#ff7c8c" opacity=".55"/>` +
+      mignon(ex, ey, 5.2) +
+      bouche(`M${f1(+C.X(0.44) - 0.2)} ${C.Y(-0.06)}q-1.4 1.1 -2.8 .3`, "#b0441c") +
+      reflet(40, 12.4, 8, 1.8, -10, 0.5) +
+      `</g>`;
+  }
+
+  /* Boulette, bébé globe : jaune canard bien vif, ventre crème, quelques taches orangées, grands yeux noirs,
+     petit sourcil inquiet, nageoires pâles translucides, petites lèvres */
+  {
+    const K = "M70.4 26C70.4 14.6 60.6 8.4 47.6 8.4C35.6 8.4 26.6 15.4 22.4 24.6L22.4 28C26.6 36.8 35.6 43.6 47.8 43.6C60.6 43.6 70.4 37.4 70.4 26Z";
+    const taches = semis(14, 30, 62, 11, 22, 0.7, 1.2, 33).filter(([x, y]) => Math.hypot(x - 58, y - 18.4) > 7.4);
+    D.zn_bglobe =
+      "<defs>" +
+      deg("ZbGlB", [[0, "#ffcc10"], [0.35, "#ffdc2a"], [0.58, "#ffe25a"], [0.7, "#fff4cc"], [1, "#fffbe8"]]) +
+      `<clipPath id="ZbGlK"><path d="${K}"/></clipPath>` +
+      deg("ZbGlT", [[0, "#fff6b8", 0.95], [1, "#f2e070", 0.8]], 1, 0) +
+      "</defs>" +
+      `<g class="zvW tPuff">` +
+      queue("M23.4 25C19.4 20.4 14.6 18.4 11 19C13.2 22.4 13.8 24.8 13.8 26.6C13.8 28.4 13.2 30.8 11 34.2C14.6 34.8 19.4 32.8 23.4 28.4Z", 0.7, "url(#ZbGlT)", rayons(23, 26.6, [[11.8, 19.8], [13.2, 23], [13.8, 26.6], [13.2, 30.2], [11.8, 33.4]], "#d0b840", 0.45)) +
+      ondule("M38 12C38.8 9.4 40.8 8 43 8.2C43.2 9.4 43.4 10.4 43.4 11.2Z", "#fff0a0", 1.4, 0, "30% 100%") +
+      ondule("M38.6 41.6C39.6 45 42 46.8 44.6 46.8C44.8 45.2 44.8 43.6 44.8 42.6Z", "#fff6c8", 1.4, 0.3, "30% 0") +
+      `<path d="${K}" fill="url(#ZbGlB)"/><g clip-path="url(#ZbGlK)">` +
+      points(taches, "#ff9a1e", 0.7) +
+      `<path d="M22 36Q48 47 72 35V46H22Z" fill="#fff" opacity=".45"/></g>` +
+      pec("M54.6 29C51.4 29.6 49.2 31.8 48.8 34C51.4 33.6 53.8 32 55.4 30Z", "#fff2a8", 0.4) +
+      `<ellipse cx="63.4" cy="27.8" rx="2.6" ry="1.6" fill="#ff8c8c" opacity=".5"/>` +
+      mignon(58, 18.4, 5.6) +
+      `<path d="M54 10.6Q57.4 9.2 61 11" stroke="#c4740e" stroke-width="1.2" fill="none" stroke-linecap="round"/>` +
+      `<path d="M69.4 24.8C71.6 24.6 72.6 26 72.4 27.2C72.2 28.6 70.8 29 69.4 28.6Z" fill="#fff4de" stroke="#e8c48c" stroke-width=".4"/>` +
+      reflet(42, 13.4, 9, 2.2, -8, 0.6) +
+      `</g>`;
+  }
+
+  /* Sieste, bébé hippocampe : rose bonbon, grosse tête ronde, très grand œil, museau court au bout rond,
+     petite couronne, corps dodu annelé semé de points blancs et de petites épines, queue enroulée */
+  {
+    const T = tube(
+      [[47, 13], [42.4, 19.6], [41, 27.6], [43.6, 34.6], [44, 40.6], [42.4, 45.6], [43, 50.2], [46.8, 52.4], [50, 50.2], [49, 47.2], [46.6, 48.2]],
+      [5.6, 7.6, 8.4, 7.8, 6.2, 4.6, 3.6, 3, 2.4, 1.8, 1.2],
+    );
+    const anneaux = T.P.map((p, i) => (i % 3 || i > T.P.length - 6 ? "" : `<path d="M${f1(T.L[i][0])} ${f1(T.L[i][1])}Q${f1(p[0] + T.N[i][1] * 1.2)} ${f1(p[1] - T.N[i][0] * 1.2)} ${f1(T.R[i][0])} ${f1(T.R[i][1])}"/>`)).join("");
+    const duvet = T.P.map((p, i) => {
+      if (i % 3 || i < 2 || i > 56) return "";
+      const [nx, ny] = T.N[i], b = T.L[i], h = 1.6;
+      return `<path d="M${f1(b[0])} ${f1(b[1])}l${f1(nx * h)} ${f1(ny * h)}"/>`;
+    }).join("");
+    const pts2 = semis(26, 36, 52, 16, 46, 0.25, 0.45, 7);
+    D.zn_bhippo =
+      "<defs>" +
+      deg("ZbHiB", [[0, "#f48cb8"], [0.6, "#f9a8ca"], [1, "#ffd0e2"]], 1, 0) +
+      `<clipPath id="ZbHiK"><path d="${T.d}"/></clipPath>` +
+      "</defs>" +
+      `<g class="zvW tBob">` +
+      `<g stroke="#ffc6dc" stroke-width=".7" stroke-linecap="round">${duvet}</g>` +
+      ondule("M42 24C36.6 22.6 34.4 26.4 36 30.6C38 30.4 40.6 29.4 42 27.6Z", "#ffd6e6", 1.2, 0, "100% 50%") +
+      `<path d="${T.d}" fill="url(#ZbHiB)"/><g clip-path="url(#ZbHiK)">` +
+      `<g stroke="#e078a4" stroke-width=".55" fill="none" opacity=".6">${anneaux}</g>` +
+      points(pts2, "#fff", 0.75) +
+      `<path d="M46 18Q52 30 48 44" stroke="#ffe2ee" stroke-width="2.4" fill="none" opacity=".5"/></g>` +
+      /* couronne, tête, museau */
+      `<path d="M45 0.4L46.6 -4.4L48.4 -0.2L50.6 -4L51.6 0.6Z" fill="#f48cb8"/>` +
+      `<path d="M56 6.4L65.6 5.8C66.6 5.8 66.6 9.8 65.6 9.8L56 10.6Z" fill="#f290bc"/>` +
+      `<circle cx="66.4" cy="7.8" r="2.6" fill="#f290bc"/>` +
+      `<circle cx="50" cy="7.6" r="8.6" fill="#f69ac2"/>` +
+      `<ellipse cx="47.6" cy="4.4" rx="4" ry="2" fill="#fff" opacity=".35" transform="rotate(-20 47.6 4.4)"/>` +
+      `<ellipse cx="54.6" cy="12.4" rx="2.4" ry="1.5" fill="#ff6f8e" opacity=".45"/>` +
+      mignon(52.4, 6.6, 4.4) +
+      `</g>`;
+  }
+
+  /* Frisbee, bébé raie : disque rond bleu ciel semé de taches blanches, vu de trois quarts (dessus + ventre
+     blanc), deux grands yeux sur le dessus, joues roses, sourire, longue queue fine */
+  {
+    const H = "M8 27C13 17.4 27 11.6 43 11.6C59 11.6 72 16.6 77 25.4C72.6 30.6 59.4 33.6 43 33.6C26.8 33.6 13.2 31.6 8 27Z";
+    const V = "M8 27C13.2 31.6 26.8 33.6 43 33.6C59.4 33.6 72.6 30.6 77 25.4C76.6 30.4 62 37.6 43 37.6C24.6 37.6 10.4 33.4 8 27Z";
+    const taches = semis(30, 14, 70, 14, 31, 0.6, 1.2, 12).filter(([x, y]) => Math.hypot(x - 58, y - 19) > 5.4 && Math.hypot(x - 66.4, y - 20.4) > 4.4);
+    D.zn_braie =
+      "<defs>" +
+      `<radialGradient id="ZbRaB" gradientUnits="userSpaceOnUse" cx="50" cy="20" r="38"><stop offset="0" stop-color="#a6dcf6"/><stop offset=".55" stop-color="#78b8e2"/><stop offset="1" stop-color="#5694c6"/></radialGradient>` +
+      `<clipPath id="ZbRaK"><path d="${H}"/></clipPath>` +
+      "</defs>" +
+      `<g class="zvW tBob">` +
+      `<path class="zvWhip" style="animation-duration:2s;transform-origin:100% 50%" d="M12 28.4Q4 30.4 -1 36.6L-.2 37.2Q5 31.6 12.6 30Z" fill="#4e88b4"/>` +
+      `<path d="${V}" fill="#f4f8fb"/><path d="${V}" fill="#c8dcea" opacity=".35"/>` +
+      `<path d="${H}" fill="url(#ZbRaB)"/><g clip-path="url(#ZbRaK)">` +
+      points(taches, "#f2fbff", 0.85) +
+      `<path d="M20 16Q44 8 70 16" stroke="#cdeefc" stroke-width="2" fill="none" opacity=".45"/></g>` +
+      `<ellipse cx="55" cy="26.6" rx="2.6" ry="1.4" fill="#ff8ca8" opacity=".5"/><ellipse cx="70.6" cy="26.2" rx="2" ry="1.2" fill="#ff8ca8" opacity=".5"/>` +
+      bouche("M60.8 29.4q2.6 1.8 5.4 .2", "#2c5a7c") +
+      mignon(58, 19, 4.4) + mignon(66.4, 20.4, 3.6) +
+      reflet(36, 15.4, 9, 1.6, -6, 0.5) +
+      `</g>`;
+  }
+
   delete D.zv_cristalf;
   Object.assign(FSH, Object.fromEntries(Object.entries(D).map(([k, s]) => [k, () => s])));
 })();

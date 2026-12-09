@@ -9666,4 +9666,528 @@ diffuseColor.rgb=pow(c,vec3(2.2));
     K.place(f, rnd(0.95, 1.0), 2, 1);
     return f;
   };
+
+  /* =====================================================================================
+     PACK POUPONNIÈRE — quatre bébés (maquette validée, canevas « Calmos – Pack Pouponnière ») : plus
+     petits, plus ronds, très grands yeux, couleurs plus douces que les adultes. Chacun a sa personnalité :
+     Pépite (bébé clown) curieuse, Boulette (bébé globe) peureux, Sieste (bébé hippocampe) paresseux,
+     Frisbee (bébé raie) joueuse. Visibles seulement en mode illimité tant que le pack n'est pas en vente.
+     Leurs réactions aux 4 décors du pack (berceau, mobile, biberon, toboggan) viendront avec les décors.
+     ===================================================================================== */
+  const BEBES = [
+    { id: "bclown", n: "Pépite, bébé clown", p: 180, sh: "zn_bclown", b: "#ffb27a", f: "#fff8f0", sz: 0.6 },
+    { id: "bglobe", n: "Boulette, bébé globe", p: 190, sh: "zn_bglobe", b: "#f4d35e", f: "#fff4c7", sz: 0.6 },
+    { id: "bhippo", n: "Sieste, bébé hippocampe", p: 220, sh: "zn_bhippo", b: "#f7a1c4", f: "#ffd1e3", sz: 0.6 },
+    { id: "braie", n: "Frisbee, bébé raie", p: 240, sh: "zn_braie", b: "#7fb7d6", f: "#b9ddf0", sz: 0.7 },
+  ].map((e) => ({ ...e, nv: 1, pack: "pouponniere", pk: "pouponniere", bebe: 1 }));
+  NV.push(...BEBES);
+  AQ3.bebes = () => BEBES;
+  try {
+    AQ3.nv();
+  } catch (x) {}
+  window.AQCITE = Object.assign(window.AQCITE || {}, {
+    bclown: ["C'est quoi, ça ? Et ça ? Et ÇA ?", "Tu as vu ? Moi j'ai tout vu !", "Je peux toucher ? Juste un peu ?", "Un jour, j'aurai trois bandes. Pour l'instant, une, c'est bien."],
+    bglobe: ["J'ai pas peur… je suis juste un peu rond.", "Chut… on se cache ?", "Si je gonfle, c'est pas exprès.", "Tu restes avec moi encore un peu ?"],
+    bhippo: ["Je nage… dans ma tête.", "Encore cinq minutes…", "Une sieste, c'est déjà une activité.", "Réveille-moi pour le goûter."],
+    braie: ["Attrape-moi si tu peux !", "Un looping ? Deux loopings !", "Je vole sous l'eau, regarde !", "On joue ? On joue !"],
+  });
+  const tour = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  /* proportions de bébé : tout le corps dans un groupe intérieur plus court et plus rond */
+  const poupon = (K, g, sx, sy, sz) => {
+    const bg = new K.T.Group();
+    while (g.children.length) bg.add(g.children[0]);
+    bg.scale.set(sx, sy, sz);
+    g.add(bg);
+    return bg;
+  };
+  /* yeux fermés (sieste) après blinkUpd */
+  const dormir = (f, sc, k) => f.eyes.forEach((e) => (e.g.scale.y = Math.min(e.g.scale.y, sc * (1 - 0.88 * k))));
+  /* réactions aux 4 décors de la Pouponnière (decors-pouponniere.js) : f.deco(k, dur, PS) avec
+     k = dodo (berceau), mobile, biberon, toboggan ; PS = repères du toboggan (haut, milieu, bas).
+     Chaque image, rendu(dt) renvoie {o: décalage, r: [x, y, z] ajoutés à la rotation, gon: gonflement,
+     dort: yeux fermés, flap: battement en plus, curl: queue enroulée, on} ; chaque bébé l'applique à sa façon. */
+  const decoBebe = (K, f, qui) => {
+    const { V3, TAU, bump } = K;
+    let S = null;
+    f.deco = (k, d, PS) => {
+      S = { k, d, t: 0, PS: PS || [], p0: f.pos.clone(), e: 0 };
+      f.mode = null;
+      f.rest = !1;
+      f.vel.set(0, 0, 0);
+      f.pause = f.busy = d;
+    };
+    f.decoOn = () => !!S;
+    const une = (n, cb) => S.e & (1 << n) || ((S.e |= 1 << n), cb());
+    const pouls = (q, L, w = 0.06) => L.reduce((a, c) => Math.max(a, bump(q, c - w, c + w)), 0);
+    return (dt) => {
+      const R = { o: new V3(), r: [0, 0, 0], gon: 0, dort: 0, flap: 0, curl: 0, on: !!S };
+      if (!S) return R;
+      S.t += dt;
+      const q = Math.min(1, S.t / S.d), k = S.k;
+      f.pause = f.busy = Math.max(f.pause, 0.2);
+      f.vel.set(0, 0, 0);
+      if (q >= 1) return (S = null), (f.pause = f.busy = 0), K.pickT(f), (R.on = !1), R;
+      const sp = Math.sin(K.G.value * 1.6) * 0.02;
+      if ("dodo" === k) {
+        /* berceau : tout le monde fait la sieste ; « zzz » qui montent */
+        const s = bump(q, 0.22, 0.9);
+        R.dort = s;
+        R.o.y = -0.05 * s + sp * s;
+        q > 0.35 && une(0, () => K.emote(f, "zzz"));
+        q > 0.65 && une(1, () => K.emote(f, "zzz"));
+        if ("bclown" === qui) R.r[1] = TAU * 3 * ease(Math.min(1, q / 0.24)), (R.dort = bump(q, 0.3, 0.9));
+        if ("bglobe" === qui) R.gon = 0.75 * bump(q, 0.32, 0.94);
+        if ("bhippo" === qui) (R.dort = bump(q, 0.05, 0.94)), (R.curl = 1), q > 0.2 && une(2, () => K.emote(f, "zzz")), q > 0.5 && une(3, () => K.emote(f, "zzz"));
+        if ("braie" === qui) (R.o.y = -0.1 * s), (R.flap = -0.1 * s);
+      } else if ("mobile" === k) {
+        /* mobile : on tape les bulles qui tintent */
+        const P = [0.2, 0.45, 0.7];
+        if ("bclown" === qui) {
+          const p = pouls(q, P);
+          R.o.set(Math.cos(f.yaw) * 0.09 * p, 0.04 * p, -Math.sin(f.yaw) * 0.09 * p);
+          P.forEach((c, i) => q > c && une(i, () => K.emote(f, "note")));
+        }
+        if ("bglobe" === qui) {
+          const p = pouls(q, P, 0.05);
+          R.o.y = 0.14 * p;
+          R.gon = 0.35 * p;
+          q > 0.2 && une(0, () => K.emote(f, "bang"));
+        }
+        if ("bhippo" === qui) (R.o.x = 0.1 * Math.sin(q * TAU * 3) * bump(q, 0, 1)), (R.r[2] = 0.35 * Math.sin(q * TAU * 3) * bump(q, 0, 1)), q > 0.5 && une(0, () => K.emote(f, "note"));
+        if ("braie" === qui) (R.o.y = 0.16 * Math.abs(Math.sin(q * Math.PI * 4))), (R.flap = 0.15), q > 0.3 && une(0, () => K.emote(f, "star"));
+      } else if ("biberon" === k) {
+        /* biberon : on boit à tour de rôle */
+        if ("bclown" === qui) {
+          const av = 0.16 * bump(q, 0.05, 0.4) - 0.12 * bump(q, 0.4, 0.8);
+          R.o.set(Math.cos(f.yaw) * av, 0, -Math.sin(f.yaw) * av);
+          q > 0.5 && une(0, () => K.emote(f, "heart"));
+        }
+        if ("bglobe" === qui) (R.gon = Math.min(1, ease(Math.min(1, q / 0.55))) * (1 - ease(Math.max(0, (q - 0.75) / 0.25)))), q > 0.55 && une(0, () => K.emote(f, "bang"));
+        if ("bhippo" === qui) (R.dort = bump(q, 0.3, 0.95)), q > 0.5 && une(0, () => K.emote(f, "zzz"));
+        if ("braie" === qui) (R.flap = 0.1), Math.random() < dt * 6 && K.burst(f.g.localToWorld(new V3(f.bec[0], f.bec[1], 0)), 1);
+        "braie" !== qui && Math.random() < dt * 2 && K.burst(f.g.localToWorld(new V3(f.bec[0], f.bec[1], 0)), 1);
+      } else if ("toboggan" === k && S.PS.length > 2) {
+        /* toboggan : on monte en haut, on glisse jusqu'au sable */
+        const [A, M, Bq] = S.PS, lent = "bhippo" === qui;
+        const u1 = 0.25, u2 = lent ? 0.95 : 0.85;
+        if (q < u1) f.pos.lerpVectors(S.p0, A, ease(q / u1));
+        else if (q < u2) {
+          const u = (q - u1) / (u2 - u1), t = lent ? u : u * u * (3 - 2 * u), a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
+          f.pos.set(a * A.x + b * M.x + c * Bq.x, a * A.y + b * M.y + c * Bq.y, a * A.z + b * M.z + c * Bq.z);
+          const vx = Bq.x - A.x;
+          f.yaw = (vx >= 0 ? 0 : Math.PI) + (lent ? Math.PI : 0);
+          if ("bclown" === qui) R.r[2] = -0.6 * bump(u, 0, 1);
+          if ("bglobe" === qui) (R.gon = 1), (R.r[2] = -TAU * 2 * t);
+          if ("braie" === qui) (R.o.y = 0.18 * Math.sin(Math.PI * u)), (R.flap = 0.2);
+          if (lent) R.r[2] = 0.15;
+        } else q > u2 && une(0, () => (K.onde(f, [0, -0.1, 0], 0.6), K.emote(f, "bclown" === qui || "braie" === qui ? "star" : "heart")));
+      }
+      return R;
+    };
+  };
+
+  /* ---------- PÉPITE — bébé poisson-clown : orange pâle, UNE seule bande blanche (comme les vrais
+     juvéniles), tête ronde, joues roses. Curieuse : vient voir de près, penche la tête.
+     Toucher : pirouette et cœur. Repas : zigzag joyeux. ---------- */
+  const bclownR = memo((K) => ({
+    ...clown(K),
+    BODY: `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.55)),0.0001);float ht=kAng*0.5+0.5;
+vec3 c=mix(vec3(1.0,0.64,0.2),vec3(1.0,0.5,0.1),smoothstep(0.3,0.9,ht));
+float d1=abs(vP.x-0.26+0.5*(ht-0.5)*(ht-0.5));
+float bd=1.0-smoothstep(0.065,0.085,d1);float wh=1.0-smoothstep(0.044,0.054,d1);
+c=mix(c,vec3(0.62,0.36,0.22),bd*0.35);c=mix(c,vec3(1.0,0.98,0.95),wh);
+c=mix(c,vec3(1.0,0.82,0.55),0.55*(1.0-smoothstep(0.0,0.42,ht)));
+float chx=(vP.x-0.44)/0.06,chy=(vP.y+0.07)/0.045;c=mix(c,vec3(1.0,0.56,0.56),0.45*exp(-(chx*chx+chy*chy)));
+diffuseColor.rgb=pow(c,vec3(2.2));
+`,
+  }));
+  E.bclown = (K) => {
+    const { V3, rnd, TAU, bump, B } = K, R = bclownR(K), U = UU(K), m = monter(K, R, U, "1.0,0.92,0.82");
+    const g = m.g, bg = poupon(K, g, 0.82, 1.08, 1.14);
+    const mouth = bouche(K, bg, 0xf09060, 0.55, -0.05);
+    const eyes = [K.eye(1, 0.36, 0.075, 0.135), K.eye(-1, 0.36, 0.075, 0.135)];
+    eyes.forEach((e) => g.add(e.g));
+    const f = { g, U, eyes, spd: rnd(0.34, 0.42), emo: [0.22, 0.42], bouche: 0.3, avant: 0.48, bec: [0.47, -0.05, 0], ancH: 0.32 };
+    K.hitOn(m.body, f);
+    const deco = decoBebe(K, f, "bclown");
+    let va = 0, reg = 0, pir = 0, zz = 0, frot = 0, regX = 0;
+    f.tap = () => ((pir = 1.4), (f.pause = f.busy = 1.4), (va = 0), K.emote(f, "heart"));
+    f.repasFin = () => K.emote(f, "note");
+    f.vTour = (q, v) => (v.dx = 0.1 * Math.sin(q * TAU * 2) * (1 - q));
+    f.vLire = (k) => k % 3 === 1 && (frot = 1);
+    f.update = (dt) => {
+      U.uW.value = -9;
+      /* repos : vient voir de tout près (vers la vitre), penche la tête d'un côté puis de l'autre */
+      const D = deco(dt);
+      if (!D.on && K.sigPret(f, dt, 10, 18)) (va = 1), (f.mode = "sig"), f.tgt.set(rnd(-0.6, 0.6) * B.x, f.pos.y * 0.5 + rnd(-0.2, 0.3), 1.6), (f.boost = 0.6);
+      if (va && f.mode === "sig" && f.pos.distanceTo(f.tgt) < 0.35) (va = 0), (f.mode = null), (reg = 3.6), (f.pause = f.busy = 3.6), K.emote(f, "star");
+      if (va && f.mode !== "sig") va = 0;
+      const dy = nage(K, f, dt, 2.4, 1.2);
+      let sp = 0, dyH = 0, tilt = 0, spin = 0;
+      if (reg > 0) {
+        reg = Math.max(0, reg - dt);
+        f.busy = reg;
+        const q = 1 - reg / 3.6;
+        f.yaw += tour(-Math.PI / 2 - f.yaw) * Math.min(1, dt * 3);
+        tilt = 0.4 * Math.sin(q * TAU * 1.5) * bump(q, 0, 1);
+        regX = 0.02 * Math.sin(q * TAU * 2);
+        if (reg <= 0) K.pickT(f);
+      } else regX *= Math.exp(-dt * 4);
+      if (pir > 0) {
+        /* pirouette */
+        pir = Math.max(0, pir - dt);
+        const q = 1 - pir / 1.4;
+        spin = TAU * ease(q);
+        dyH = 0.18 * Math.sin(Math.PI * q);
+        f.joy = 1;
+      }
+      if (f.mange) (zz += dt * 10), (sp = 0.12 * Math.sin(zz));
+      if (f.vis && f.vis.ph === "lire") (frot = Math.max(0, frot - dt)), (sp = 0.05 * Math.sin(frot * 14) * (frot > 0 ? 1 : 0));
+      f.g.position.copy(f.pos);
+      f.g.position.add(new V3(Math.sin(f.yaw) * sp, dyH, Math.cos(f.yaw) * sp)).add(D.o);
+      f.g.rotation.set(f.bank + sp * 1.5 + tilt + D.r[0], f.yaw + spin + D.r[1], f.pitch + D.r[2]);
+      mouth.scale.y = 0.012 + (f.mange ? 0.008 : 0) + (reg > 0 ? 0.006 : 0);
+      K.blinkUpd(f, dt, 1.55);
+      dormir(f, 1.55, D.dort);
+      eyes.forEach((e, i) => e.p.position.set(regX, 0, 0));
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.4, 0.44), 1.2, 0.7);
+    f.curious = !0;
+    return f;
+  };
+
+  /* ---------- BOULETTE — bébé poisson-globe : jaune doux, ventre crème, quelques points, sourcils
+     inquiets. Peureux : s'arrête, regarde partout en tremblant, puis file se cacher près du sable.
+     Toucher : se gonfle en boule (les piquants sortent) et se dégonfle doucement. Repas : gonfle un peu. ---------- */
+  const bglobeR = memo((K) => ({
+    ...globe(K),
+    BODY: `
+float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.95)),0.0001);float ht=kAng*0.5+0.5;
+vec3 c=mix(vec3(1.0,0.96,0.8),vec3(1.0,0.86,0.17),smoothstep(0.36,0.52,ht));
+c=mix(c,vec3(1.0,0.8,0.06),smoothstep(0.78,1.0,ht));
+vec2 q=vec2(vP.x*9.0,kAng*4.0);vec2 qi=floor(q);vec2 qf=fract(q)-0.5-0.25*(vec2(h3(vec3(qi,1.0)),h3(vec3(qi,2.0)))-0.5);
+float sp=(1.0-smoothstep(0.12,0.17,length(qf)))*smoothstep(0.55,0.62,ht)*step(0.55,h3(vec3(qi,5.0)))*(1.0-smoothstep(0.3,0.38,vP.x));
+c=mix(c,vec3(1.0,0.6,0.12),0.7*sp);
+float chx=(vP.x-0.36)/0.07,chy=(vP.y+0.07)/0.05;c=mix(c,vec3(1.0,0.62,0.6),0.5*exp(-(chx*chx+chy*chy)));
+c=mix(c,c*1.06+0.04,uL);
+diffuseColor.rgb=pow(c,vec3(2.2));
+`,
+  }));
+  const SOURCIL_G = memo((K) => tube(K, [[0, 0, 0], [-0.03, 0.012, 0], [-0.06, 0.018, 0]], 0.008));
+  E.bglobe = (K) => {
+    const { T, V3, rnd, TAU, bump, B } = K, R = bglobeR(K), U = UU(K), m = monter(K, R, U, "1.0,0.96,0.82");
+    const g = m.g, bg = new T.Group();
+    while (g.children.length) bg.add(g.children[0]);
+    g.add(bg);
+    const sp = new T.InstancedMesh(R.SP_G, R.spM, R.M.length);
+    R.M.forEach((mx, i) => sp.setMatrixAt(i, mx));
+    sp.visible = !1;
+    bg.add(sp);
+    const bec = new T.Mesh(R.BEC_G, R.becM);
+    bec.position.set(0.5, -0.04, 0);
+    bec.scale.set(0.018, 0.01, 0.032);
+    bg.add(bec);
+    const eyes = [K.eye(1, 0.3, 0.1, 0.21), K.eye(-1, 0.3, 0.1, 0.21)];
+    eyes.forEach((e) => bg.add(e.g));
+    /* sourcils inquiets */
+    const sM = toonM(K, 0xb86a10), src = [1, -1].map((sd) => {
+      const s = new T.Mesh(SOURCIL_G(K), sM);
+      s.position.set(0.36, 0.22, sd * 0.2);
+      s.rotation.z = -0.35;
+      bg.add(s);
+      return s;
+    });
+    const f = { g, U, eyes, spd: rnd(0.22, 0.28), emo: [0.2, 0.48], bouche: 0.36, avant: 0.5, bec: [0.5, -0.04, 0] };
+    K.hitOn(m.body, f);
+    const deco = decoBebe(K, f, "bglobe");
+    let gon = 0, repu = 0, peur = 0, tremble = 0;
+    f.tap = () => ((gon = 3), (f.busy = f.pause = 3), (peur = 0), K.emote(f, "bang"));
+    f.repas = () => (repu = Math.min(0.3, repu + 0.1));
+    f.repasFin = () => K.emote(f, "heart");
+    f.vToc = (q, v) => {
+      v.dz = 0.1 * bump(q, 0.25, 0.7);
+      if (!v.o1 && q > 0.45) (v.o1 = 1), K.onde(f, [0.5, 0, 0], 0.5);
+    };
+    f.vAdieu = (q, v) => (v.dy = -0.25 * ease(q));
+    f.update = (dt) => {
+      /* repos : peur de rien — s'arrête, regarde partout en tremblant, puis file se cacher en bas */
+      const D = deco(dt);
+      if (!D.on && K.sigPret(f, dt, 12, 20)) (peur = 2.2), (f.pause = f.busy = 2.2);
+      const dy = nage(K, f, dt, 1.6, 1.5);
+      let k = repu, ex = 0, ey = 0, spin = 0;
+      tremble = 0;
+      if (peur > 0) {
+        peur = Math.max(0, peur - dt);
+        f.busy = peur;
+        const q = 1 - peur / 2.2;
+        ex = 0.03 * Math.sign(Math.sin(q * TAU * 2.5));
+        tremble = 0.05 * Math.sin(K.G.value * 60) * bump(q, 0, 1);
+        if (peur <= 0) (f.mode = "sig"), f.tgt.set(T.MathUtils.clamp(f.pos.x + rnd(-1, 1), -B.x, B.x), B.y0 - 0.2, rnd(-1.8, -0.4)), (f.boost = 1.4), K.emote(f, "bang");
+      }
+      if (f.mode === "sig" && f.pos.distanceTo(f.tgt) < 0.35) (f.mode = null), (f.pause = 1.5), K.pickT(f);
+      if (gon > 0) {
+        gon = Math.max(0, gon - dt);
+        f.busy = gon;
+        const q = 1 - gon / 3;
+        k = Math.max(k, q < 0.2 ? ease(q / 0.2) : q < 0.6 ? 1 : 1 - ease((q - 0.6) / 0.4));
+        spin = q > 0.6 ? 0.3 * Math.sin((q - 0.6) * 30) * (1 - q) : 0;
+        if (q > 0.6 && Math.random() < dt * 8) K.burst(f.g.localToWorld(new V3(0.5, -0.04, 0)), 1);
+      }
+      if (!f.mange) repu = Math.max(0, repu - dt * 0.08);
+      k = Math.max(k, D.gon);
+      bg.scale.set(0.9 * (1 + 0.16 * k), 1.04 * (1 + 0.7 * k), 1.04 * (1 + 0.7 * k));
+      sp.visible = k > 0.5;
+      R.spM.opacity = T.MathUtils.clamp((k - 0.5) * 3, 0, 1);
+      U.uL.value = k;
+      src.forEach((s) => (s.rotation.z = -0.35 - 0.25 * Math.max(k, peur > 0 ? 1 : 0)));
+      f.g.position.copy(f.pos).add(D.o);
+      f.g.rotation.set(f.bank + tremble + D.r[0], f.yaw + spin + D.r[1], f.pitch + D.r[2]);
+      K.blinkUpd(f, dt, 1.45);
+      dormir(f, 1.45, D.dort);
+      eyes.forEach((e, i) => {
+        e.p.position.set(i ? -ex : ex, ey, 0);
+        e.g.scale.set(e.g.scale.x / bg.scale.x, e.g.scale.y / bg.scale.y, e.g.scale.z / bg.scale.z);
+      });
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.42, 0.46), 1.0, 0.8);
+    return f;
+  };
+
+  /* ---------- SIESTE — bébé hippocampe : rose doux, grosse tête, petite couronne, queue enroulée.
+     Paresseux : fait souvent la sieste au fond (yeux fermés, « zzz »), bâille. Toucher : sursaute,
+     ouvre grand les yeux, puis redescend tout doucement. Repas : aspire lentement. ---------- */
+  const bhippoR = memo((K) => {
+    const { T } = K, R = hippo(K);
+    const U0 = { uC: { value: 0 } };
+    const bm = new T.MeshToonMaterial({ gradientMap: K.GM });
+    shaderSimple(
+      bm,
+      "bhippo",
+      `vec3 c=vec3(0.97,0.64,0.77);
+float rg=1.0-smoothstep(0.08,0.2,abs(fract(vU.x*30.0)-0.5));c*=1.0-0.12*rg;
+float bel=smoothstep(0.0,0.4,vS.x-0.02)*step(vU.x,0.45);c=mix(c,vec3(1.0,0.86,0.9),0.5*bel);
+float sp=step(0.9,h3(floor(vS*vec3(60.0,60.0,60.0))));c=mix(c,vec3(1.0,0.94,0.96),0.6*sp);
+diffuseColor.rgb=pow(c,vec3(2.2));`,
+      U0,
+      "float tq=smoothstep(0.55,1.0,uv.x);vec2 ce=vec2(0.06,-0.5);vec2 d=transformed.xy-ce;float an=uC*tq*1.6;transformed.xy=ce+vec2(d.x*cos(an)-d.y*sin(an),d.x*sin(an)+d.y*cos(an))*(1.0+0.25*uC*tq);",
+    );
+    K.addRim(bm, "1.0,0.9,0.95", "0.45");
+    return { ...R, bm, U0, headM: toonM(K, 0xf08cb4), spM: toonM(K, 0xffb8d2) };
+  });
+  E.bhippo = (K) => {
+    const { T, V3, rnd, TAU, bump } = K, R = bhippoR(K);
+    const g = new T.Group();
+    g.rotation.order = "YZX";
+    const body = new T.Mesh(R.BODY_G, R.bm), head = new T.Mesh(R.HEAD_G, R.headM);
+    head.position.set(0.03, 0.57, 0);
+    head.scale.setScalar(1.45);
+    const snout = new T.Mesh(R.SNOUT_G, R.headM), tip = new T.Mesh(R.TIP_G, R.headM);
+    snout.scale.set(0.75, 1, 1);
+    snout.position.x = 0.03;
+    tip.position.set(0.24, 0.54, 0);
+    tip.scale.set(0.7, 1.1, 1.1);
+    const spk = new T.InstancedMesh(R.SPIKE_G, R.spM, R.sp.length);
+    R.sp.forEach((mx, i) => spk.setMatrixAt(i, mx));
+    spk.scale.set(1, 1, 1);
+    body.scale.set(1.15, 0.84, 1.15);
+    body.position.set(-0.01, 0.07, 0);
+    g.add(body, head, snout, tip, spk);
+    const U = { uT: { value: 0 }, uA: { value: 0.02 }, uSeed: { value: 0 } };
+    const dors = pivot(K, g, -0.08, 0.16, 0);
+    P0(K).fin(dors, U, { tex: R.dorsT, geo: R.DORS_G, b: [0, 0] }, -0.08);
+    dors.rotation.z = 2.2;
+    dors.scale.setScalar(0.8);
+    const eyes = [K.eye(1, 0.09, 0.62, 0.125), K.eye(-1, 0.09, 0.62, 0.125)];
+    eyes.forEach((e) => g.add(e.g));
+    [1, -1].forEach((sd) => {
+      const ck = new T.Mesh(K.CHEEK_G, K.CHEEK_M);
+      ck.scale.set(0.035, 0.024, 0.01);
+      ck.position.set(0.1, 0.52, sd * 0.11);
+      g.add(ck);
+    });
+    const f = { g, U, eyes, spd: rnd(0.12, 0.15), emo: [0.12, 0.9], bouche: 0.36, avant: 0.28, bec: [0.27, 0.54, 0], ancH: 0.5 };
+    K.hitOn(body, f);
+    K.hitOn(head, f);
+    const deco = decoBebe(K, f, "bhippo");
+    let bai = 0, sur = 0, saut = 0, curl = 0.6, kick = 0, rise = 0, yeux = 0, c0 = null;
+    f.tap = () => {
+      sur = 2.6;
+      f.busy = f.pause = 2.6;
+      f.mode = null;
+      f.rest = !1;
+      c0 = f.pos.clone();
+      K.emote(f, "bang");
+    };
+    f.repas = () => ((saut = 1.4), (f.pause = 1.4), K.burst(f.g.localToWorld(new V3(0.27, 0.54, 0)), 2));
+    f.repasFin = () => ((bai = 2.4), (f.pause = f.busy = 2.4));
+    f.vToc = (q, v) => {
+      v.dz = 0.1 * bump(q, 0.2, 0.7);
+      if (!v.o1 && q > 0.45) (v.o1 = 1), K.onde(f, [0.27, 0.54, 0], 0.5);
+    };
+    f.vLire = () => (kick = 1);
+    f.vAdieu = (q, v) => ((v.dy = -0.3 * ease(q)), (rise = q));
+    f.update = (dt) => {
+      /* repos : bâille, et la sieste au fond (moteur : f.sieste) */
+      const D = deco(dt);
+      if (!D.on && K.sigPret(f, dt, 12, 22)) (bai = 2.4), (f.pause = f.busy = 2.4);
+      const dy = K.act(f, dt, 1);
+      f.joy = Math.max(0, f.joy - dt * 0.6);
+      let rz = 0.05 * Math.sin(K.G.value * 0.6), hop = 0, tc = 0.6, st = 1, tipK = 1, ouvre = 1;
+      const dort = f.mode === "hold" && f.rest;
+      yeux += ((dort ? 1 : 0) - yeux) * Math.min(1, dt * 2);
+      if (dort) (rz = 0.12 + 0.03 * Math.sin(K.G.value * 0.8)), (tc = 0.95);
+      if (bai > 0) {
+        /* bâillement : s'étire, museau qui s'ouvre */
+        bai = Math.max(0, bai - dt);
+        f.busy = bai;
+        const q = 1 - bai / 2.4, e = bump(q, 0.1, 0.8);
+        st = 1 + 0.1 * e;
+        tipK = 1 + 0.6 * e;
+        yeux = Math.max(yeux, 0.8 * e);
+        if (!f.zz && q > 0.5) (f.zz = 1), K.emote(f, "zzz");
+        if (bai <= 0) f.zz = 0;
+      }
+      if (sur > 0) {
+        /* sursaut : bond, yeux grands ouverts, puis redescend doucement */
+        sur = Math.max(0, sur - dt);
+        const q = 1 - sur / 2.6;
+        f.pos.y = c0.y + 0.35 * (q < 0.15 ? ease(q / 0.15) : 1 - ease((q - 0.15) / 0.85));
+        ouvre = 1 + 0.35 * bump(q, 0, 0.6);
+        rz = -0.2 * bump(q, 0, 0.3);
+        yeux = 0;
+      }
+      if (saut > 0) (saut = Math.max(0, saut - dt)), (hop = 0.03 * Math.abs(Math.sin((1 - saut / 1.4) * Math.PI * 2)));
+      if (f.vis) {
+        kick = Math.max(0, kick - dt * 2);
+        tc = f.vis.ph === "lire" ? 0.5 + 0.4 * kick : f.vis.ph === "dep" ? -0.3 * rise : tc;
+      }
+      yeux = Math.max(yeux, D.dort);
+      tc = Math.max(tc, D.curl);
+      curl += (tc - curl) * Math.min(1, dt * 3);
+      R.U0.uC.value = curl;
+      U.uT.value += dt * (dort ? 4 : 10);
+      tip.scale.set(0.7 * tipK, 1.1 * tipK, 1.1 * tipK);
+      g.scale.y = f.sc * st;
+      f.g.position.copy(f.pos);
+      f.g.position.y += hop + 0.03 * Math.sin(K.G.value * 1.1);
+      f.g.position.add(D.o);
+      f.g.rotation.set(D.r[0], f.yaw + D.r[1], rz + f.pitch * 0.3 + D.r[2]);
+      dors.rotation.y = (dort ? 0.08 : 0.3) * Math.sin(K.G.value * (dort ? 6 : 16));
+      K.blinkUpd(f, dt, 1.35 * ouvre);
+      dormir(f, 1.35, yeux);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.6, 0.66), 0.6, 0.45);
+    f.sieste = 0.75;
+    return f;
+  };
+
+  /* ---------- FRISBEE — bébé raie : disque rond bleu ciel semé de taches claires, ventre blanc, petite
+     queue, yeux sur le dessus. Joueuse : loopings et tonneaux. Toucher : salto vif et étoiles.
+     Repas : pique du nez en battant vite des ailes. ---------- */
+  const braieR = memo((K) => {
+    const { T } = K;
+    const geo = new T.SphereGeometry(1, 56, 24);
+    {
+      const p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), az = Math.abs(z);
+        p.setXYZ(i, x * 0.34 * (1 - 0.5 * az * az) - 0.1 * az * az + 0.03, y * 0.17 * (1 - 0.6 * az) + 0.03 * (1 - az * az), z * 0.62);
+      }
+      geo.computeVertexNormals();
+    }
+    const U = { uT: { value: 0 }, uF: { value: 0.12 } };
+    const m = matS(
+      K,
+      0xffffff,
+      "braie",
+      `#include <color_fragment>
+float az=clamp(abs(vS.z)/0.62,0.0,1.0);float yb=vS.y-0.03*(1.0-az*az);float top=smoothstep(-0.006,0.006,yb);
+vec3 dos=mix(vec3(0.52,0.76,0.88),vec3(0.36,0.6,0.79),smoothstep(0.2,1.0,az));
+vec2 sg=vec2(vS.x*15.0,vS.z*15.0);vec2 qi=floor(sg);float sp=step(0.68,h3(vec3(qi,4.0)))*(1.0-smoothstep(0.15,0.24,length(fract(sg)-0.5)));
+dos=mix(dos,vec3(0.86,0.95,0.99),sp*0.8);
+vec3 c=mix(vec3(0.95,0.97,0.98),dos,top);
+float chx=(vS.x-0.2)/0.05,chz=(abs(vS.z)-0.14)/0.05;c=mix(c,vec3(1.0,0.62,0.7),0.4*exp(-(chx*chx+chz*chz))*top);
+diffuseColor.rgb=pow(c,vec3(2.2));`,
+      U,
+      "float zz=abs(position.z);transformed.y+=uF*sin(uT-zz*2.6)*zz*zz*1.6;",
+      "0.7,0.92,1.0",
+      "0.5",
+    );
+    const QUEUE_G = tube(K, [[-0.24, 0.01, 0], [-0.4, 0.02, 0], [-0.54, 0.05, 0], [-0.62, 0.09, 0]], 0.014);
+    return { geo, m, U, QUEUE_G, qM: toonM(K, 0x4e8db0), iM: toonM(K, 0x2f5a76), BOUCHE_G: sph(K, 1, 1, 1, 0, 0, 0, 14, 8) };
+  });
+  E.braie = (K) => {
+    const { T, V3, rnd, TAU, bump } = K, R = braieR(K);
+    const g = new T.Group();
+    g.rotation.order = "YZX";
+    const body = new T.Mesh(R.geo, R.m);
+    g.add(body, new T.Mesh(R.QUEUE_G, R.qM));
+    const bou = new T.Mesh(R.BOUCHE_G, R.iM);
+    bou.position.set(0.36, -0.02, 0);
+    g.add(bou);
+    const eyes = [K.eye(1, 0.24, 0.12, 0.1), K.eye(-1, 0.24, 0.12, 0.1)];
+    eyes.forEach((e) => ((e.g.rotation.z = 0.5), g.add(e.g)));
+    const f = { g, U: { uT: R.U.uT, uA: { value: 0 }, uSeed: { value: 0 } }, eyes, spd: rnd(0.34, 0.42), emo: [0, 0.32], bouche: 0.4, avant: 0.37, bec: [0.37, -0.02, 0], ancH: 0.4 };
+    K.hitOn(body, f);
+    const deco = decoBebe(K, f, "braie");
+    let lp = 0, lpD = 2.4, lpR = 0.35, ton = 0, sal = 0, mg = 0, fl = 0;
+    f.tap = () => {
+      sal = 1.3;
+      f.pause = f.busy = 1.3;
+      K.emote(f, "star");
+      K.burst(f.g.localToWorld(new V3(0, 0.1, 0)), 5);
+    };
+    f.repas = () => ((mg = 1.2), (f.pause = 1.2));
+    f.repasFin = () => ((ton = 1.6), (f.busy = 1.6), K.emote(f, "heart"));
+    f.vToc = (q, v) => {
+      fl = bump(q, 0.2, 0.6);
+      v.dz = 0.08 * fl;
+      if (!v.o1 && q > 0.4) (v.o1 = 1), K.onde(f, [0.3, 0, 0.5], 0.6);
+    };
+    f.vAdieu = (q, v) => (v.dy = 0.8 * ease(q));
+    f.update = (dt) => {
+      /* repos : joue — un looping ou un tonneau, au hasard */
+      const D = deco(dt);
+      if (!D.on && K.sigPret(f, dt, 9, 15)) Math.random() < 0.55 ? ((lp = lpD = 2.4), (f.pause = f.busy = 2.4)) : ((ton = 1.6), (f.busy = 1.6));
+      K.act(f, dt, 1.2);
+      const v = f.vel.length();
+      R.U.uT.value += dt * (2.4 + v * 3 + fl * 6 + (mg > 0 ? 8 : 0));
+      let uF = 0.12 + v * 0.25 + fl * 0.15, la = 0, roll = 0, pit = 0;
+      const off = new V3();
+      if (lp > 0) {
+        lp = Math.max(0, lp - dt);
+        f.busy = lp;
+        const a = TAU * ease(1 - lp / lpD);
+        la = a;
+        off.set(Math.cos(f.yaw) * Math.sin(a) * lpR, (1 - Math.cos(a)) * lpR, -Math.sin(f.yaw) * Math.sin(a) * lpR);
+        uF += 0.1;
+      }
+      if (ton > 0) (ton = Math.max(0, ton - dt)), (roll = TAU * ease(1 - ton / 1.6)), (f.joy = 1);
+      if (sal > 0) {
+        /* salto vif sur place */
+        sal = Math.max(0, sal - dt);
+        const q = 1 - sal / 1.3;
+        la = -TAU * ease(q);
+        off.y = 0.25 * Math.sin(Math.PI * q);
+        uF += 0.15;
+      }
+      if (mg > 0) (mg = Math.max(0, mg - dt)), (pit = -0.4 * bump(1 - mg / 1.2, 0, 1)), (uF += 0.12);
+      if (f.vis && f.vis.ph === "lire") uF = 0.08;
+      uF = Math.max(0.02, uF + D.flap);
+      R.U.uF.value += (uF - R.U.uF.value) * Math.min(1, dt * 4);
+      bou.scale.set(0.02, 0.01 + (f.mange ? 0.02 : 0), 0.05);
+      f.g.position.copy(f.pos).add(off).add(D.o);
+      f.g.rotation.set(f.bank * 1.2 + roll + D.r[0], f.yaw + D.r[1], f.pitch * 0.6 + la + pit + D.r[2]);
+      K.blinkUpd(f, dt, 1.4);
+      dormir(f, 1.4, D.dort);
+      K.shadowUpd(f);
+    };
+    K.place(f, rnd(0.55, 0.6), 1.4, 1.2);
+    f.playful = !0;
+    return f;
+  };
 }

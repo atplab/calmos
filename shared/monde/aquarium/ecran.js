@@ -13,7 +13,8 @@ let aqTab = "fish";
 let aqEd = !1;
 let AQR = 4 / 3;
 /* copies d'un décor racheté dans le même aquarium : e.dc[id] = nombre de copies, leur état dans e.p[id + "#k"] */
-const aqDup = (t) => !!(t.p > 0 && !t.pk);
+/* décors rachetables à l'infini ; ceux d'un pack seulement si le pack est possédé (v1741, demandé) */
+const aqDup = (t) => !!(t.p > 0 && (!t.pk || (window.aqPkHas && aqPkHas(t.pk))));
 const aqDecN = (e) => Object.values(e.d || {}).filter((v) => 1 === v).length + Object.values(e.dc || {}).reduce((a, n) => a + n, 0);
 const dget = (id) => {
   const [b, k] = String(id).split("#"),

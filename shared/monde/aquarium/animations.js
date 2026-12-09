@@ -315,7 +315,9 @@ async function aqQuoteGo() {
     p =
       ["hockey", "gardien"].includes(a.dataset.id) && Math.random() < 0.75
         ? AQHK[Math.floor(Math.random() * AQHK.length)]
-        : Q[Math.floor(Math.random() * Q.length)];
+        : window.AQCITE && AQCITE[a.dataset.id] && Math.random() < 0.7
+          ? AQCITE[a.dataset.id][Math.floor(Math.random() * AQCITE[a.dataset.id].length)]
+          : Q[Math.floor(Math.random() * Q.length)];
   ((u.className = "aqq"),
     (u.style.cssText = `left:${n.left - s.left}px;top:${n.top - s.top}px;width:${n.width}px;height:${n.height}px`),
     (u.innerHTML = `<div style="transform:scaleX(${l})">${a.querySelector(".fi svg").outerHTML}</div>`),

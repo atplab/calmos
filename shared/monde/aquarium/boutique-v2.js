@@ -31,12 +31,12 @@
     Object.assign(FSH, Object.fromEntries(Object.entries(DES).map(([k, s]) => [k, () => s])));
   } catch (x) {}
   const CRU = [
-    { id: "crabe", n: "Crabe", p: 210, sh: "zv_crabe", b: "#e05a2a", f: "#fbe8d8", sz: 0.9 },
-    { id: "crevette", n: "Crevette nettoyeuse", p: 250, sh: "zv_crevette", b: "#ffc890", f: "#d8302a", sz: 0.8 },
-    { id: "bernard", n: "Bernard-l'ermite", p: 280, sh: "zv_bernard", b: "#f2e6d0", f: "#d83a24", sz: 0.9 },
-    { id: "homard", n: "Homard", p: 520, sh: "zv_homard", b: "#6b5228", f: "#d8582a", sz: 1.1 },
+    { id: "crabe", n: "Crabe", p: 280, sh: "zv_crabe", b: "#e05a2a", f: "#fbe8d8", sz: 0.9 },
+    { id: "crevette", n: "Crevette nettoyeuse", p: 230, sh: "zv_crevette", b: "#ffc890", f: "#d8302a", sz: 0.8 },
+    { id: "bernard", n: "Bernard-l'ermite", p: 310, sh: "zv_bernard", b: "#f2e6d0", f: "#d83a24", sz: 0.9 },
+    { id: "homard", n: "Homard", p: 430, sh: "zv_homard", b: "#6b5228", f: "#d8582a", sz: 1.1 },
   ].map((e) => ({ ...e, pk: "crustaces", pack: "crustaces", nv: 1 }));
-  const cru = (id) => FISH.find((x) => x.id === id) || CRU.find((x) => x.id === id);
+  const cru = (id) => FISH.find((x) => x.id === id) || CRU.find((x) => x.id === id) || (window.PKFISH || []).find((x) => x.id === id);
   const injCru = () =>
     CRU.forEach((c) => {
       const f = FISH.find((x) => x.id === c.id);
@@ -46,7 +46,7 @@
     injCru();
   } catch (x) {}
   if (window.PKS && !PKS.crustaces)
-    PKS.crustaces = { n: "Pack Crustacés", px: "2,99 $", fl: 150, f: CRU.map((c) => c.id), d: [], w: null, dt: new Date(2026, 11, 12).getTime() }; /* en vente le samedi 12 déc. 2026 (demandé) */
+    PKS.crustaces = { n: "Pack Crustacés", px: "2,99 $", fl: 300, f: CRU.map((c) => c.id), d: [], w: null, dt: new Date(2026, 11, 12).getTime() }; /* en vente le samedi 12 déc. 2026 (demandé) */
   if (window.aqPkGrant) {
     const _g = aqPkGrant;
     window.aqPkGrant = function (k) {
@@ -296,6 +296,12 @@
       sc: () =>
         `<div class="a" style="left:4%;bottom:4%;width:34%;height:46%">${FS("crabe")}</div><div class="a" style="left:31%;top:14%;width:40%;height:46%">${FS("homard")}</div><div class="a" style="right:4%;bottom:4%;width:30%;height:46%">${FS("bernard")}</div><div class="a" style="left:46%;bottom:2%;width:22%;height:32%">${FS("crevette")}</div>`,
     },
+    pouponniere: {
+      c: ["#ffc6d8", "#5f9ccf"],
+      cont: "4 bébés poissons · 4 décors pour jouer ensemble",
+      sc: () =>
+        `<div class="a" style="left:2%;bottom:4%;width:44%;height:40%">${DS("berceau")}</div><div class="a" style="right:3%;bottom:4%;width:40%;height:44%">${DS("toboggan")}</div><div class="a" style="left:8%;top:12%;width:30%;height:32%">${FS("bclown")}</div><div class="a" style="left:40%;top:6%;width:26%;height:30%">${FS("braie")}</div><div class="a" style="right:6%;top:14%;width:28%;height:30%">${FS("bglobe")}</div><div class="a" style="left:42%;bottom:6%;width:18%;height:44%">${FS("bhippo")}</div>`,
+    },
   };
   function packs() {
     const ks = Object.keys(window.PKS || {}).filter((k) => PKV[k] && ((window.pkOpen && pkOpen(k)) || (window.aqPkHas && aqPkHas(k))));
@@ -308,8 +314,9 @@
           const P = PKS[k],
             V = PKV[k],
             own = window.aqPkHas && aqPkHas(k),
-            tiles = P.f.map((id) => `<li><span>${FS(id)}</span>${esc(cru(id).n.replace(/^Bébé /, "").replace(/ nettoyeuse| bleu|-l'ermite/, ""))}</li>`).join("");
-          return `<div class="bqpc${own ? " own" : ""}" style="--a:${V.c[0]};--b:${V.c[1]}"><div class="sc">${V.sc()}<span class="rib">${own ? "Acheté ✓" : "Nouveau"}</span><div class="bon">+${P.fl} ${BUL}<small>bulles offertes</small></div></div><div class="bd"><h3>${P.n}</h3><ul>${tiles}</ul>${own ? '<button class="go" data-a="pkinv">Voir dans l’inventaire</button>' : `<button class="go" data-a="pkbuy" data-v="${k}">${P.px}</button>`}<small class="nt">À vie · ${V.cont}${mag} · CAD, taxes en sus</small></div></div>`;
+            val = (window.AQPXB ? P.f.concat(P.d || []).reduce((t, id) => t + (AQPXB[id] || 0), 0) : 0) + ((window.AQPXP || {})[k] || 0) + (P.fl || 0),
+            tiles = P.f.map((id) => `<li><span>${FS(id)}</span>${esc(cru(id).n.replace(/^Bébé /, "").replace(/,.*$/, "").replace(/ nettoyeuse| bleu|-l'ermite/, ""))}</li>`).join("");
+          return `<div class="bqpc${own ? " own" : ""}" style="--a:${V.c[0]};--b:${V.c[1]}"><div class="sc">${V.sc()}<span class="rib">${own ? "Acheté ✓" : "Nouveau"}</span><div class="bon">+${P.fl} ${BUL}<small>bulles offertes</small></div></div><div class="bd"><h3>${P.n}</h3>${val ? `<p class="bqval">Valeur : ${val.toLocaleString("fr-CA")} ${BUL}</p>` : ""}<ul>${tiles}</ul>${own ? '<button class="go" data-a="pkinv">Voir dans l’inventaire</button>' : `<button class="go" data-a="pkbuy" data-v="${k}">${P.px}</button>`}<small class="nt">À vie · ${V.cont}${mag} · CAD, taxes en sus</small></div></div>`;
         })
         .join("") +
       "</div><p class=\"bqnote\">Achat unique, gardé à vie dans tous tes aquariums</p>"

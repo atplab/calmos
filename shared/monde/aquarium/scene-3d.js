@@ -1830,7 +1830,9 @@ const AQ3 = (() => {
     if (!f || f.vis || !tank) return !1;
     if (!txt) {
       const hk = (id === "hockey" || id === "gardien") && typeof AQHK !== "undefined" && Math.random() < 0.75;
-      const L = hk ? AQHK : typeof Q !== "undefined" ? Q : ["Respire. Tout va bien."];
+      /* citations propres à une espèce (window.AQCITE[id], ex. les bébés de la Pouponnière) */
+      const pr = !hk && window.AQCITE && AQCITE[id] && Math.random() < 0.7;
+      const L = hk ? AQHK : pr ? AQCITE[id] : typeof Q !== "undefined" ? Q : ["Respire. Tout va bien."];
       txt = L[Math.floor(Math.random() * L.length)];
     }
     K.visite(f, txt);

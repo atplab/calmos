@@ -71,7 +71,7 @@
   }
 
   /* ---- Achats de bulles (Google Play Billing, produits consommables bulles_p1 … bulles_p5) ---- */
-  var packs = ['p1', 'p2', 'p3', 'p4', 'p5'], lifePacks = ['polaire', 'crustaces'], storeP = null;
+  var packs = ['p1', 'p2', 'p3', 'p4', 'p5'], lifePacks = ['polaire', 'crustaces', 'pouponniere'], storeP = null;
   var pid = function (k) { return (lifePacks.indexOf(k) >= 0 ? 'pack_' : 'bulles_') + k; };
   function getStore() {
     if (storeP) return storeP;
