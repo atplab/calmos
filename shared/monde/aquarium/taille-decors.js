@@ -28,7 +28,7 @@
     document.querySelectorAll('#tank .dc[data-id="' + id + '"]').forEach((el) => {
       el.style.width = dW(n, z) + "%";
       el.style.left = i.x + "%";
-      "ceil" !== n.k && (el.style.bottom = i.b + "%");
+      (el.style.bottom = i.b + "%");
     });
     aqPanel();
   };
@@ -78,7 +78,7 @@
     DR.b = i.b;
     DR.d.style.width = dW(n, z) + "%";
     DR.d.style.left = i.x + "%";
-    "ceil" !== n.k && (DR.d.style.bottom = i.b + "%");
+    (DR.d.style.bottom = i.b + "%");
   });
   const up = (e) => {
     pts.delete(e.pointerId);

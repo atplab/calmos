@@ -80,7 +80,7 @@
     T.x = a.x;
     T.b = a.b;
     T.el.style.left = a.x + "%";
-    "ceil" !== n.k && (T.el.style.bottom = a.b + "%");
+    (T.el.style.bottom = a.b + "%");
   };
   document.addEventListener(
     "pointerdown",
@@ -93,7 +93,6 @@
       /* décalage du doigt dans le décor, en px « sans zoom » comme le calcul de poser() */
       const r = $("#tank").getBoundingClientRect();
       T = { id: el.dataset.id, el, pid: e.pointerId, x0: e.clientX, y0: e.clientY, go: 0, z: o.z, rt: o.r, gx: e.clientX - r.left - (o.x / 100) * r.width, gy: r.bottom - e.clientY - (o.b / 100) * r.height };
-      "ceil" === dget(T.id).k && (T.gy = 0);
     },
     !0,
   );

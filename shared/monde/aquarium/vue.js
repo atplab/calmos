@@ -22,7 +22,8 @@
   }
   const sOv = () => {
     const [sx, sy] = taille();
-    return Math.min(0.82, 0.98 / Math.max(sx, sy));
+    /* le dézoom s'arrête à la taille du bassin : rien d'inaccessible autour */
+    return Math.min(1, 1 / Math.min(sx, sy));
   };
   /* bornes : la fenêtre reste dans le bassin (centrée s'il est plus petit qu'elle) */
   function borner(v, F) {
@@ -36,8 +37,8 @@
     return v;
   }
   const peutDefiler = () => {
-    const [sx, sy] = taille();
-    return S().z === 0 && (sx > 1 || sy > 1);
+    const [sx, sy] = taille(), s = S().s;
+    return sx * s > 1.001 || sy * s > 1.001;
   };
   /* style du bassin pour l'état courant */
   function style(F) {
@@ -109,6 +110,7 @@
   function zoom(z) {
     const v = S();
     if (v.z === z) return;
+    if (z === 1 && sOv() > 0.999) return;
     const [, sy] = taille();
     if (z === 1) (v.n = { ox: v.ox, oy: v.oy }), (v.z = 1), vers({ ox: 0, oy: (sy - 1) / 2, s: sOv() });
     else (v.z = 0), vers(Object.assign({ s: 1 }, v.n || { ox: 0, oy: 0 }));

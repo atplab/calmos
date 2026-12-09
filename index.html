@@ -94786,7 +94786,7 @@ setTimeout(() => {
     setTimeout(
       () =>
         DECO.forEach((d) => {
-          d.fix || d.__s || ((d.w = +(1.4 * d.w).toFixed(1)), (d.__s = 1));
+          d.fix || d.id === "guirlande" || d.__s || ((d.w = +(1.4 * d.w).toFixed(1)), (d.__s = 1));
         }),
       0,
     );
@@ -99836,7 +99836,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1764 · gs1016";
+const APPV = "v1766 · gs1018";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -101886,7 +101886,6 @@ const DECO = [
     id: "guirlande",
     g: "xmas",
     k: "ceil",
-    fix: 1,
     n: "Guirlande lumineuse",
     p: 120,
     x: 0,
@@ -102669,7 +102668,7 @@ function dcl(e, t, a, z) {
     h = dH(e, z);
   return {
     x: Math.max(-0.75 * w, Math.min(100 - 0.25 * w, t)),
-    b: "ceil" === e.k ? s : Math.max(-0.75 * h, Math.min(100 - 0.25 * h, a)),
+    b: Math.max(-0.75 * h, Math.min(100 - 0.25 * h, a)),
   };
 }
 const aqSig = (e) => {
@@ -102719,7 +102718,7 @@ function tankHTML(e) {
     .map((t) => {
       const a = dpos(t, e),
         s = aqEd && !t.fix;
-      return `<svg class="dc ${t.k || ""}${s ? " mv" : ""}" data-id="${t.id}"${aqEd ? "" : ` data-a="aqdc" data-v="${t.id}"`} viewBox="${t.vb || "0 0 100 100"}" style="left:${a.x}%;width:${dW(t, a.z)}%;${"ceil" === t.k ? "top:0;bottom:auto" : "bottom:" + a.b + "%"};aspect-ratio:${t.ar || 1};${a.r ? "rotate:" + a.r + "deg;" : ""}${"float" === t.k ? "animation-delay:" + (-hs(t.id) % 7) + "s" : ""}" role="img" aria-label="${t.n}"${s ? ' tabindex="0"' : ""}><rect width="100%" height="100%" fill="transparent"/>${t.svg}</svg>${aqGlowEl(t, a)}`;
+      return `<svg class="dc ${t.k || ""}${s ? " mv" : ""}" data-id="${t.id}"${aqEd ? "" : ` data-a="aqdc" data-v="${t.id}"`} viewBox="${t.vb || "0 0 100 100"}" style="left:${a.x}%;width:${dW(t, a.z)}%;${"bottom:" + a.b + "%"};aspect-ratio:${t.ar || 1};${a.r ? "rotate:" + a.r + "deg;" : ""}${"float" === t.k ? "animation-delay:" + (-hs(t.id) % 7) + "s" : ""}" role="img" aria-label="${t.n}"${s ? ' tabindex="0"' : ""}><rect width="100%" height="100%" fill="transparent"/>${t.svg}</svg>${aqGlowEl(t, a)}`;
     })
     .join("")}${aqOn(e)
     .map((t, a) => {
@@ -105214,7 +105213,7 @@ let DR = null;
           100,
         DR.z,
       );
-    ((DR.x = a.x), (DR.b = a.b), (DR.d.style.left = a.x + "%"), "ceil" !== t.k && (DR.d.style.bottom = a.b + "%"));
+    ((DR.x = a.x), (DR.b = a.b), (DR.d.style.left = a.x + "%"), (DR.d.style.bottom = a.b + "%"));
   }));
 const drEnd = () => {
   if (!DR) return;
@@ -187710,7 +187709,7 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
     document.querySelectorAll('#tank .dc[data-id="' + id + '"]').forEach((el) => {
       el.style.width = dW(n, z) + "%";
       el.style.left = i.x + "%";
-      "ceil" !== n.k && (el.style.bottom = i.b + "%");
+      (el.style.bottom = i.b + "%");
     });
     aqPanel();
   };
@@ -187760,7 +187759,7 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
     DR.b = i.b;
     DR.d.style.width = dW(n, z) + "%";
     DR.d.style.left = i.x + "%";
-    "ceil" !== n.k && (DR.d.style.bottom = i.b + "%");
+    (DR.d.style.bottom = i.b + "%");
   });
   const up = (e) => {
     pts.delete(e.pointerId);
@@ -207699,7 +207698,8 @@ body.calm #aqrb .aqrbc{transform:none}`;
   }
   const sOv = () => {
     const [sx, sy] = taille();
-    return Math.min(0.82, 0.98 / Math.max(sx, sy));
+    /* le dézoom s'arrête à la taille du bassin : rien d'inaccessible autour */
+    return Math.min(1, 1 / Math.min(sx, sy));
   };
   /* bornes : la fenêtre reste dans le bassin (centrée s'il est plus petit qu'elle) */
   function borner(v, F) {
@@ -207713,8 +207713,8 @@ body.calm #aqrb .aqrbc{transform:none}`;
     return v;
   }
   const peutDefiler = () => {
-    const [sx, sy] = taille();
-    return S().z === 0 && (sx > 1 || sy > 1);
+    const [sx, sy] = taille(), s = S().s;
+    return sx * s > 1.001 || sy * s > 1.001;
   };
   /* style du bassin pour l'état courant */
   function style(F) {
@@ -207786,6 +207786,7 @@ body.calm #aqrb .aqrbc{transform:none}`;
   function zoom(z) {
     const v = S();
     if (v.z === z) return;
+    if (z === 1 && sOv() > 0.999) return;
     const [, sy] = taille();
     if (z === 1) (v.n = { ox: v.ox, oy: v.oy }), (v.z = 1), vers({ ox: 0, oy: (sy - 1) / 2, s: sOv() });
     else (v.z = 0), vers(Object.assign({ s: 1 }, v.n || { ox: 0, oy: 0 }));
@@ -219419,7 +219420,7 @@ body.calm #aqdd {
     T.x = a.x;
     T.b = a.b;
     T.el.style.left = a.x + "%";
-    "ceil" !== n.k && (T.el.style.bottom = a.b + "%");
+    (T.el.style.bottom = a.b + "%");
   };
   document.addEventListener(
     "pointerdown",
@@ -219432,7 +219433,6 @@ body.calm #aqdd {
       /* décalage du doigt dans le décor, en px « sans zoom » comme le calcul de poser() */
       const r = $("#tank").getBoundingClientRect();
       T = { id: el.dataset.id, el, pid: e.pointerId, x0: e.clientX, y0: e.clientY, go: 0, z: o.z, rt: o.r, gx: e.clientX - r.left - (o.x / 100) * r.width, gy: r.bottom - e.clientY - (o.b / 100) * r.height };
-      "ceil" === dget(T.id).k && (T.gy = 0);
     },
     !0,
   );

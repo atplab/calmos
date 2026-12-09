@@ -170,7 +170,6 @@ const DECO = [
     id: "guirlande",
     g: "xmas",
     k: "ceil",
-    fix: 1,
     n: "Guirlande lumineuse",
     p: 120,
     x: 0,

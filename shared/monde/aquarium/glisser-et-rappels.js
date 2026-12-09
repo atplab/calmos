@@ -22,7 +22,7 @@ let DR = null;
           100,
         DR.z,
       );
-    ((DR.x = a.x), (DR.b = a.b), (DR.d.style.left = a.x + "%"), "ceil" !== t.k && (DR.d.style.bottom = a.b + "%"));
+    ((DR.x = a.x), (DR.b = a.b), (DR.d.style.left = a.x + "%"), (DR.d.style.bottom = a.b + "%"));
   }));
 const drEnd = () => {
   if (!DR) return;

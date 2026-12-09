@@ -323,7 +323,7 @@ setTimeout(() => {
     setTimeout(
       () =>
         DECO.forEach((d) => {
-          d.fix || d.__s || ((d.w = +(1.4 * d.w).toFixed(1)), (d.__s = 1));
+          d.fix || d.id === "guirlande" || d.__s || ((d.w = +(1.4 * d.w).toFixed(1)), (d.__s = 1));
         }),
       0,
     );
