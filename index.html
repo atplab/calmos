@@ -38592,7 +38592,7 @@ function apR() {
   if (!e) return;
   if (APT)
     return void (e.innerHTML =
-      '<div class="glass sfc apmc"><h2>Conditions d’utilisation</h2><p class="apd2">En utilisant le jeu, tu acceptes ces conditions.</p><ul class="apl apt2"><li><div><span>Calmos s’adresse aux personnes de 14 ans et plus. Si tu as moins de 14 ans, demande l’accord d’un parent ou d’un tuteur avant de créer un compte, d’acheter ou d’utiliser les fonctions sociales.</span></div></li><li><div><span>Le jeu est fourni pour un usage personnel, tel quel, sans garantie de disponibilité continue.</span></div></li><li><div><span>Pas de triche ni d’abus qui fausseraient les classements ou perturberaient les autres joueurs. Nextonset peut suspendre un compte en cas d’abus.</span></div></li><li><div><span>Les bulles 🫧 sont une monnaie virtuelle du jeu : ils n’ont aucune valeur réelle, ne sont ni échangeables contre de l’argent, ni transférables entre comptes.</span></div></li><li><div><span>Nextonset peut modifier le jeu, ses niveaux et ces conditions. L’utilisation continue du jeu vaut acceptation.</span></div></li><li><div><span>Ces conditions sont régies par les lois du Québec et les lois fédérales du Canada qui s’y appliquent. Si tu es consommateur, tu conserves les droits que la loi t’accorde, y compris celui d’agir devant le tribunal de ton lieu de résidence.</span></div></li></ul><p class="note">Les achats, remboursements et la confidentialité sont détaillés dans Réglages › À propos.</p><button class="btn" data-a="apTermsBack">Retour</button></div>');
+      '<div class="glass sfc apmc"><h2>Conditions d’utilisation</h2><p class="apd2">En utilisant le jeu, tu acceptes ces conditions.</p><ul class="apl apt2"><li><div><span>Calmos s’adresse aux personnes de 14 ans et plus. Si tu as moins de 14 ans, demande l’accord d’un parent ou d’un tuteur avant de créer un compte, d’acheter ou d’utiliser les fonctions sociales.</span></div></li><li><div><span>Le jeu est fourni pour un usage personnel, tel quel, sans garantie de disponibilité continue.</span></div></li><li><div><span>Pas de triche ni d’abus qui fausseraient les classements ou perturberaient les autres joueurs. Nextonset peut suspendre un compte en cas d’abus.</span></div></li><li><div><span>Les bulles 🫧 sont une monnaie virtuelle du jeu : ils n’ont aucune valeur réelle, ne sont ni échangeables contre de l’argent, ni transférables entre comptes.</span></div></li><li><div><span>Nextonset peut modifier le jeu, ses niveaux, ses contenus (y compris les packs et les contenus achetés) et ces conditions, en tout temps. L’utilisation continue du jeu vaut acceptation.</span></div></li><li><div><span>Un achat (bulles, packs) te donne une licence d’utilisation dans le jeu, pas la propriété du contenu. Nextonset peut, en tout temps, modifier, retirer ou révoquer un pack, son contenu ou un contenu acheté ; en achetant, tu l’acceptes.</span></div></li><li><div><span>Ces conditions sont régies par les lois du Québec et les lois fédérales du Canada qui s’y appliquent. Si tu es consommateur, tu conserves les droits que la loi t’accorde, y compris celui d’agir devant le tribunal de ton lieu de résidence.</span></div></li></ul><p class="note">Les achats, les packs, les remboursements et la confidentialité sont détaillés dans Réglages › À propos.</p><button class="btn" data-a="apTermsBack">Retour</button></div>');
   const t = APS && APD[APS],
     a = []
       .map(
@@ -99708,7 +99708,7 @@ function shopOpen() {
 }
 ((act.shopTerms = () => {
   const e = document.getElementById("shpo");
-  (e && e.remove(), aboutScreen());
+  (e && e.remove(), aboutScreen(), setTimeout(() => { const h = document.getElementById("abAch"); h && h.scrollIntoView({ block: "start" }); }, 60));
 }),
   (act.shopX = () => {
     const e = document.getElementById("shpo");
@@ -99834,13 +99834,13 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1744 · gs996";
+const APPV = "v1749 · gs1001";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
     nv("set"),
     (app.innerHTML =
-      '<header class="top pfh"><h1>À propos</h1></header><section class="glass play pf ab">\n<h2>Nextonset · Atplab</h2><p>« Calmos » est un jeu de détente en français, édité par <b>Nextonset</b> (Atplab). Le jeu est gratuit ; les achats de bulles sont facultatifs.</p>\n<h2>Conditions d’utilisation</h2>\n<p>En utilisant le jeu, tu acceptes ces conditions.</p>\n<ul><li>Calmos s’adresse aux personnes de 14 ans et plus. Si tu as moins de 14 ans, demande l’accord d’un parent ou d’un tuteur avant de créer un compte, d’acheter ou d’utiliser les fonctions sociales.</li><li>Le jeu est fourni pour un usage personnel, tel quel, sans garantie de disponibilité continue.</li><li>Pas de triche ni d’abus qui fausseraient les classements ou perturberaient les autres joueurs. Nextonset peut suspendre un compte en cas d’abus.</li><li>Les bulles 🫧 sont une monnaie virtuelle du jeu : ils n’ont aucune valeur réelle, ne sont ni échangeables contre de l’argent, ni transférables entre comptes.</li><li>Nextonset peut modifier le jeu, ses niveaux et ces conditions. L’utilisation continue du jeu vaut acceptation.</li><li>Ces conditions sont régies par les lois du Québec et les lois fédérales du Canada qui s’y appliquent. Si tu es consommateur, tu conserves les droits que la loi t’accorde, y compris celui d’agir devant le tribunal de ton lieu de résidence.</li></ul>\n<h2>Achats et remboursements</h2>\n<ul><li>Les achats de bulles se font sur la version web, en dollars canadiens (CAD), par carte, via le service de paiement sécurisé Stripe. Les taxes applicables peuvent s’ajouter.</li><li>Il faut être connecté à un compte. Les bulles sont ajoutées automatiquement après confirmation du paiement, en quelques secondes.</li><li>Les bulles sont un contenu numérique livré immédiatement : les achats sont finaux et non remboursables, sauf en cas d’erreur de facturation, de paiement en double ou de bulles non reçues. Dans ces cas, contacte-nous : nous corrigerons ou rembourserons.</li><li>Les bulles n’expirent pas tant que ton compte existe.</li></ul>\n<h2>Politique de confidentialité</h2>\n<p>La politique de confidentialité de Calmos est disponible sur une page publique distincte. Elle explique quelles données sont traitées, pourquoi elles le sont, avec quels fournisseurs et comment exercer tes droits.</p>\n<p><a class="btn" href="./politique-confidentialite/" target="_blank" rel="noopener">Consulter la politique de confidentialité</a></p>\n<button class="btn alt" data-a="adOff">Retirer mon consentement aux pubs</button>\n<h2>Bien-être et santé</h2><p>Calmos est un jeu de détente. Les séances guidées, les sons et la respiration ne remplacent pas un avis, un diagnostic ou un traitement médical. Si tu ne te sens pas bien, parles-en à un professionnel de la santé.</p>\n<h2>Crédits et marques</h2><ul><li>Polices Fraunces et Nunito Sans (licence SIL Open Font), chargées depuis Google Fonts.</li><li>Voix SIWIS de Piper (licence CC-BY 4.0), décrite plus bas.</li><li>Calmos n’est affilié à aucun éditeur de jeux ni à aucune marque. Les noms cités appartiennent à leurs propriétaires.</li></ul>\n<h2>Transparence sur l’utilisation de l’IA</h2><p>Calmos est imaginé, dirigé et testé par une personne, avec l’aide d’outils d’intelligence artificielle. Voici où l’IA intervient :</p><ul><li><b>Code et design :</b> une grande partie du code, des graphismes dessinés en code (poissons, décors, icônes, plateaux de jeu) et des animations a été écrite avec Claude, un assistant IA d’Anthropic, à partir des idées, des choix et des retours de Nextonset.</li><li><b>Textes :</b> certains textes (histoires, règles et consignes, séances de méditation, descriptions) ont été rédigés ou retravaillés avec l’aide de l’IA, puis relus.</li><li><b>Musiques et sons :</b> les musiques et les sons d’ambiance sont produits en direct par le code de l’application, conçu avec l’aide de l’IA.</li><li><b>Voix :</b> la « Voix Calmos » des méditations est une voix de synthèse (TTS) générée avec le logiciel libre Piper (voix SIWIS, licence CC-BY 4.0). Les autres voix guidées proviennent de la synthèse vocale de ton appareil. Les voix du salon de HoHo ont été générées avec ElevenLabs, un service de voix par IA.</li><li><b>Pendant que tu joues :</b> aucune IA ne fonctionne dans l’application. Rien ne lit tes parties ni n’analyse tes données ; les bots adverses suivent de simples règles programmées.</li></ul><p>Je suis un passionné de jeux vidéo. La plupart des jeux mobiles sont remplis de pubs, de transactions et semblent incomplets. Les jeux ne sont pas faits pour être appréciés, mais pour dépenser. Mon entourage et moi-même n’avons jamais aimé nous faire interrompre une partie par une pub, ou rester bloqués à un niveau pendant des jours. Derrière mon jeu, je voulais créer une expérience mémorable, amusante et addictive, pour que tout le monde puisse s’amuser, se relaxer avant d’aller dormir ou faire réfléchir ses neurones.</p><p>À la base, ce ne devait être qu’une application compilant des jeux de mots pour ma mère, puis je l’ai développée en application regroupant tous les jeux relaxants que j’aime. Puis, plusieurs personnes de mon entourage voulaient l’installer, et c’est là que l’idée de la commercialiser m’est venue.</p><p>Malheureusement, je n’ai pas les compétences pour créer un jeu avec du code, sans intelligence artificielle. Je l’utilise pour faire prendre vie à mes idées, pas pour me remplacer. Étant designer interactif, je m’assure que l’expérience soit la plus agréable possible, car la frustration d’avoir un bouton qui ne fonctionne pas irait à l’encontre du but de Calmos.</p><p>Mon seul objectif : que Calmos soit le jeu principal que je veux ouvrir pour me reposer, me changer les idées, m’amuser et passer un bon moment, en espérant que tu l’apprécies tout autant que moi. Chaque nouveauté, je l’essaie, la refais, la peaufine jusqu’à ce qu’elle me convienne totalement. Une question, une idée, un coup de cœur ? N’hésite pas à me contacter.</p>\n<h2>Contact</h2><p>Courriel : <b>nextonset@pm.me</b><br>Projet : github.com/atplab/calmonos</p>\n<h2>Mentions légales</h2>\n<p><b>Éditeur :</b> Emmanuel Ricard, qui exploite « Calmos » sous les noms Nextonset et Atplab (Québec, Canada).<br><b>Courriel :</b> nextonset@pm.me<br><b>Responsable de la protection des renseignements personnels :</b> Emmanuel Ricard, nextonset@pm.me</p>\n<p class="ab-s">© 2026 Nextonset · Atplab. Tous droits réservés.</p></section><button class="btn alt" data-a="aboutBack">Retour aux réglages</button>'),
+      '<header class="top pfh"><h1>À propos</h1></header><section class="glass play pf ab">\n<h2>Nextonset · Atplab</h2><p>« Calmos » est un jeu de détente en français, édité par <b>Nextonset</b> (Atplab). Le jeu est gratuit ; les achats de bulles sont facultatifs.</p>\n<h2>Conditions d’utilisation</h2>\n<p>En utilisant le jeu, tu acceptes ces conditions.</p>\n<ul><li>Calmos s’adresse aux personnes de 14 ans et plus. Si tu as moins de 14 ans, demande l’accord d’un parent ou d’un tuteur avant de créer un compte, d’acheter ou d’utiliser les fonctions sociales.</li><li>Le jeu est fourni pour un usage personnel, tel quel, sans garantie de disponibilité continue.</li><li>Pas de triche ni d’abus qui fausseraient les classements ou perturberaient les autres joueurs. Nextonset peut suspendre un compte en cas d’abus.</li><li>Les bulles 🫧 sont une monnaie virtuelle du jeu : ils n’ont aucune valeur réelle, ne sont ni échangeables contre de l’argent, ni transférables entre comptes.</li><li>Nextonset peut modifier le jeu, ses niveaux, ses contenus (y compris les packs et les contenus achetés) et ces conditions, en tout temps. L’utilisation continue du jeu vaut acceptation.</li><li>Ces conditions sont régies par les lois du Québec et les lois fédérales du Canada qui s’y appliquent. Si tu es consommateur, tu conserves les droits que la loi t’accorde, y compris celui d’agir devant le tribunal de ton lieu de résidence.</li></ul>\n<h2 id="abAch">Achats, packs et contenus achetés</h2>\n<ul><li>Les achats (bulles, packs et autres contenus) se font dans l’application Android par Google Play, ou sur la version web par le service de paiement sécurisé Stripe, en dollars canadiens (CAD). Les taxes applicables peuvent s’ajouter.</li><li>Il faut être connecté à un compte. Le contenu acheté est ajouté automatiquement après la confirmation du paiement, en quelques secondes.</li><li>Un achat te donne seulement une licence personnelle, limitée, non exclusive, non transférable et révocable d’utiliser le contenu dans Calmos. Il ne te donne aucun droit de propriété sur ce contenu, qui n’a aucune valeur en dehors du jeu.</li><li>Nextonset peut, en tout temps, modifier, mettre à jour, remplacer, rééquilibrer, renommer, retirer ou cesser d’offrir un pack ou tout contenu acheté ou obtenu avec des bulles : son contenu (poissons, animaux, décorations, aquariums, bulles offertes), son apparence, ses animations, son prix, sa disponibilité et sa date de vente.</li><li>Nextonset peut, en tout temps, suspendre ou révoquer l’accès à un achat ou à un contenu acheté, notamment en cas de remboursement, de rétrofacturation, de fraude, de triche, d’abus, d’erreur de prix ou de livraison, d’obligation légale, ou d’arrêt du jeu ou d’un de ses services.</li><li>En effectuant un achat, tu reconnais avoir lu et accepté ces conditions, y compris le fait que les packs, les contenus achetés et les achats peuvent être modifiés, retirés ou révoqués en tout temps.</li><li>Les achats sont finaux et non remboursables, sauf en cas d’erreur de facturation, de paiement en double ou de contenu non reçu. Dans ces cas, contacte-nous (nextonset@pm.me) : nous corrigerons ou rembourserons. Sur Android, les règles de remboursement de Google Play s’appliquent aussi.</li><li>Les bulles n’expirent pas tant que ton compte existe et que le jeu est offert.</li><li>Ces clauses s’appliquent dans la mesure permise par la loi : elles ne retirent aucun droit que la loi applicable t’accorde comme consommateur.</li></ul>\n<h2>Politique de confidentialité</h2>\n<p>La politique de confidentialité de Calmos est disponible sur une page publique distincte. Elle explique quelles données sont traitées, pourquoi elles le sont, avec quels fournisseurs et comment exercer tes droits.</p>\n<p><a class="btn" href="./politique-confidentialite/" target="_blank" rel="noopener">Consulter la politique de confidentialité</a></p>\n<button class="btn alt" data-a="adOff">Retirer mon consentement aux pubs</button>\n<h2>Bien-être et santé</h2><p>Calmos est un jeu de détente. Les séances guidées, les sons et la respiration ne remplacent pas un avis, un diagnostic ou un traitement médical. Si tu ne te sens pas bien, parles-en à un professionnel de la santé.</p>\n<h2>Crédits et marques</h2><ul><li>Polices Fraunces et Nunito Sans (licence SIL Open Font), chargées depuis Google Fonts.</li><li>Voix SIWIS de Piper (licence CC-BY 4.0), décrite plus bas.</li><li>Calmos n’est affilié à aucun éditeur de jeux ni à aucune marque. Les noms cités appartiennent à leurs propriétaires.</li></ul>\n<h2>Transparence sur l’utilisation de l’IA</h2><p>Calmos est imaginé, dirigé et testé par une personne, avec l’aide d’outils d’intelligence artificielle. Voici où l’IA intervient :</p><ul><li><b>Code et design :</b> une grande partie du code, des graphismes dessinés en code (poissons, décors, icônes, plateaux de jeu) et des animations a été écrite avec Claude, un assistant IA d’Anthropic, à partir des idées, des choix et des retours de Nextonset.</li><li><b>Textes :</b> certains textes (histoires, règles et consignes, séances de méditation, descriptions) ont été rédigés ou retravaillés avec l’aide de l’IA, puis relus.</li><li><b>Musiques et sons :</b> les musiques et les sons d’ambiance sont produits en direct par le code de l’application, conçu avec l’aide de l’IA.</li><li><b>Voix :</b> la « Voix Calmos » des méditations est une voix de synthèse (TTS) générée avec le logiciel libre Piper (voix SIWIS, licence CC-BY 4.0). Les autres voix guidées proviennent de la synthèse vocale de ton appareil. Les voix du salon de HoHo ont été générées avec ElevenLabs, un service de voix par IA.</li><li><b>Pendant que tu joues :</b> aucune IA ne fonctionne dans l’application. Rien ne lit tes parties ni n’analyse tes données ; les bots adverses suivent de simples règles programmées.</li></ul><p>Je suis un passionné de jeux vidéo. La plupart des jeux mobiles sont remplis de pubs, de transactions et semblent incomplets. Les jeux ne sont pas faits pour être appréciés, mais pour dépenser. Mon entourage et moi-même n’avons jamais aimé nous faire interrompre une partie par une pub, ou rester bloqués à un niveau pendant des jours. Derrière mon jeu, je voulais créer une expérience mémorable, amusante et addictive, pour que tout le monde puisse s’amuser, se relaxer avant d’aller dormir ou faire réfléchir ses neurones.</p><p>À la base, ce ne devait être qu’une application compilant des jeux de mots pour ma mère, puis je l’ai développée en application regroupant tous les jeux relaxants que j’aime. Puis, plusieurs personnes de mon entourage voulaient l’installer, et c’est là que l’idée de la commercialiser m’est venue.</p><p>Malheureusement, je n’ai pas les compétences pour créer un jeu avec du code, sans intelligence artificielle. Je l’utilise pour faire prendre vie à mes idées, pas pour me remplacer. Étant designer interactif, je m’assure que l’expérience soit la plus agréable possible, car la frustration d’avoir un bouton qui ne fonctionne pas irait à l’encontre du but de Calmos.</p><p>Mon seul objectif : que Calmos soit le jeu principal que je veux ouvrir pour me reposer, me changer les idées, m’amuser et passer un bon moment, en espérant que tu l’apprécies tout autant que moi. Chaque nouveauté, je l’essaie, la refais, la peaufine jusqu’à ce qu’elle me convienne totalement. Une question, une idée, un coup de cœur ? N’hésite pas à me contacter.</p>\n<h2>Contact</h2><p>Courriel : <b>nextonset@pm.me</b><br>Projet : github.com/atplab/calmonos</p>\n<h2>Mentions légales</h2>\n<p><b>Éditeur :</b> Emmanuel Ricard, qui exploite « Calmos » sous les noms Nextonset et Atplab (Québec, Canada).<br><b>Courriel :</b> nextonset@pm.me<br><b>Responsable de la protection des renseignements personnels :</b> Emmanuel Ricard, nextonset@pm.me</p>\n<p class="ab-s">© 2026 Nextonset · Atplab. Tous droits réservés.</p></section><button class="btn alt" data-a="aboutBack">Retour aux réglages</button>'),
     window.scrollTo(0, 0));
 }
 function prefScreen() {
@@ -186174,7 +186174,7 @@ body:not(#zz) .ccgh.on {
   /* Le Pack Polaire n'apparaît qu'à partir du 27 décembre 2026 */
   /* chaque pack a sa date d'ouverture (dt) ; sans argument = Pack Polaire */
   /* demandé (déc. 2026) : les packs restent cachés avant leur date, même en mode illimité */
-  const pkOpen = (k) => Date.now() >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 27).getTime());
+  const pkOpen = (k) => (typeof UNL === "function" && UNL()) || Date.now() >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 27).getTime()); /* mode illimité : tous les packs visibles (demandé) */
   window.pkOpen = pkOpen;
 
   /* ---------- Pack Polaire : possession, injection dans chaque aquarium ---------- */
@@ -186273,7 +186273,7 @@ body:not(#zz) .ccgh.on {
         P.d
           .map((id) => tile(decoSVG(id), DECO.find((d) => d.id === id).n.replace(/ de glace| enneigé/, "")))
           .join("");
-    return `<div class="pqc${small ? " pqs" : ""}${own ? " own" : ""}" id="${small ? "pkcard" : "pkcard2"}"><div class="pqrib">${own ? "Acheté ✓" : "Offre"}</div><div class="pqbon"><span class="pqbb">🫧</span><b>+${P.fl}</b><small>bulles offertes</small></div>${pkScene()}<div class="pqb"><div class="pqh"><h3>❄ ${P.n}</h3><span class="pqpr">${P.px}</span></div><p class="pqk">4 bébés animaux</p><ul class="pql">${an}</ul><p class="pqk">Fond nordique + 3 décors</p><ul class="pql">${dc}</ul>${own ? `<button class="btn pqgo pqin" data-a="pkinv">Voir dans l’inventaire</button>` : `<button class="btn pqgo" data-a="pkbuy" data-v="${k}"><span>Acheter · ${P.px}</span></button>`}<small class="pqnt">Achat unique, à vie, pour tous tes aquariums${shopOn() ? (inStore() ? " · Google Play" : " · Stripe") : ""} · CAD, taxes en sus</small></div></div>`;
+    return `<div class="pqc${small ? " pqs" : ""}${own ? " own" : ""}" id="${small ? "pkcard" : "pkcard2"}"><div class="pqrib">${own ? "Acheté ✓" : "Offre"}</div><div class="pqbon"><span class="pqbb">🫧</span><b>+${P.fl}</b><small>bulles offertes</small></div>${pkScene()}<div class="pqb"><div class="pqh"><h3>❄ ${P.n}</h3><span class="pqpr">${P.px}</span></div><p class="pqk">4 bébés animaux</p><ul class="pql">${an}</ul><p class="pqk">Fond nordique + 3 décors</p><ul class="pql">${dc}</ul>${own ? `<button class="btn pqgo pqin" data-a="pkinv">Voir dans l’inventaire</button>` : `<button class="btn pqgo" data-a="pkbuy" data-v="${k}"><span>Acheter · ${P.px}</span></button>`}<small class="pqnt">Achat unique, pour tous tes aquariums${shopOn() ? (inStore() ? " · Google Play" : " · Stripe") : ""} · CAD, taxes en sus<br>En achetant, tu acceptes les <button class="bqtrm" data-a="shopTerms">conditions d’achat</button></small></div></div>`;
   };
   Object.assign(act, {
     pkbuy: async (k) => {
@@ -186321,7 +186321,7 @@ body:not(#zz) .ccgh.on {
         t &&
           (t.innerHTML =
             pkOpen() || has("polaire")
-              ? `<p class="aqc">Des packs à thème, achetés une seule fois et gardés à vie.</p>${pkCard("polaire")}`
+              ? `<p class="aqc">Des packs à thème, achetés une seule fois.</p>${pkCard("polaire")}`
               : '<p class="aqc pqsoon">❄ Les packs arriveront prochainement !</p>');
         return;
       }
@@ -212432,7 +212432,8 @@ body.calm .tank .dc [class^="dpv-"] > g {
   flex-direction: column;
   color: #f2f0fa;
 }
-.bq .bqbu {
+.bq .bqbu,
+.bqkpop .bqbu {
   display: inline-block;
   width: 0.9em;
   height: 0.9em;
@@ -213393,6 +213394,528 @@ body.calm .bqtb button.on i {
   width: 16px;
   height: 16px;
 }
+.bqtrm {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Packs v1747 : cartes compactes + fiche « Voir le pack » ---------- */
+.bqk {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 12px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scrollbar-width: none;
+}
+.bqk::-webkit-scrollbar {
+  display: none;
+}
+.bqk > * {
+  flex: none;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+}
+.bqkc {
+  border-radius: 26px;
+  overflow: hidden;
+  color: var(--ink);
+  box-shadow: 0 14px 30px rgba(8, 14, 50, 0.32);
+}
+.bqksc {
+  position: relative;
+  height: 132px;
+  overflow: hidden;
+}
+.bqksc.g {
+  height: 236px;
+}
+.bqkf {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.bqkf img,
+.bqkaq img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bqkray {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 18%, rgba(255, 255, 255, 0.22) 22%, transparent 30%, transparent 46%, rgba(255, 255, 255, 0.16) 50%, transparent 57%, transparent 70%, rgba(255, 255, 255, 0.12) 73%, transparent 79%);
+}
+.bqksab {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -24%;
+  height: 58%;
+  border-radius: 50%;
+}
+.bqksc.g .bqksab {
+  bottom: -13%;
+  height: 33%;
+}
+.bqko {
+  position: absolute;
+}
+.bqko svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.bqko *,
+.bqkl *,
+.bqkg * {
+  animation: none !important;
+}
+.bqkfl {
+  animation: bqkfl 7s ease-in-out infinite alternate !important;
+}
+.bqko.bqkw {
+  animation: bqkwk 11s ease-in-out infinite alternate !important;
+}
+.bqkn {
+  left: -30%;
+  animation: bqknage var(--d, 30s) linear infinite !important;
+  animation-delay: var(--r, 0s) !important;
+}
+@keyframes bqkfl {
+  to {
+    transform: translateY(-6px);
+  }
+}
+@keyframes bqkwk {
+  to {
+    transform: translateX(40px);
+  }
+}
+@keyframes bqknage {
+  from {
+    left: -30%;
+  }
+  to {
+    left: 105%;
+  }
+}
+.bqkbu {
+  position: absolute;
+  bottom: 22%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  opacity: 0;
+  animation: bqkbul 9s linear infinite;
+  animation-delay: var(--r, 0s);
+}
+@keyframes bqkbul {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-140px);
+    opacity: 0;
+  }
+}
+.bqkpan {
+  animation: bqkpan 36s ease-in-out infinite alternate;
+}
+@keyframes bqkpan {
+  from {
+    transform: scale(1.14) translateX(-5%);
+  }
+  to {
+    transform: scale(1.14) translateX(5%);
+  }
+}
+body.calm .bqk *,
+body.calm .bqk *::before {
+  animation: none !important;
+}
+body.calm .bqkn {
+  left: 40%;
+}
+body.calm .bqkbu {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bqk * {
+    animation: none !important;
+  }
+  .bqkn {
+    left: 40%;
+  }
+  .bqkbu {
+    display: none;
+  }
+}
+.bqkrib {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 3;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 99px;
+}
+.bqkaqt {
+  position: absolute;
+  left: 12px;
+  top: 42px;
+  z-index: 3;
+  background: rgba(15, 35, 90, 0.62);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 99px;
+}
+.bqkbon {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  z-index: 3;
+  color: #fff;
+  border-radius: 15px;
+  padding: 5px 10px;
+  text-align: center;
+  line-height: 1.1;
+}
+.bqkbon b {
+  display: block;
+  font-size: 15px;
+  font-weight: 900;
+}
+.bqkbon small {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+.bqkb {
+  padding: 12px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bqkc.g .bqkb {
+  padding: 16px 18px 18px;
+  gap: 16px;
+}
+.bqkc h3 {
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 21px;
+  color: var(--ink);
+  line-height: 1.15;
+}
+.bqkc.g h3 {
+  font-size: 26px;
+}
+.bqkc p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--mut);
+}
+.bqkc p.tg {
+  font-size: 14px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+.bqkt {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bqkv {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.bqkv small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mut);
+}
+.bqkv b {
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.bqkl,
+.bqkg {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.bqkl li {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  position: relative;
+}
+.bqkl li svg {
+  position: absolute;
+  inset: 10% 8%;
+  width: 84%;
+  height: 80%;
+}
+.bqkl li.aq {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: -2px;
+}
+.bqkl li.aq img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bqkbt {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.bqkvoir,
+.bqkach,
+.bqkret {
+  min-height: 46px;
+  border: 0;
+  border-radius: 99px;
+  font: inherit;
+  font-weight: 900;
+  font-size: 14px;
+  cursor: pointer;
+}
+.bqkvoir {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--acc) 22%, transparent);
+}
+.bqkvoir span {
+  font-size: 18px;
+  line-height: 0;
+}
+.bqkach {
+  color: #fff;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(30, 40, 90, 0.25);
+}
+.bqkach.own {
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--acc) 22%, transparent);
+}
+.bqkc.g .bqkach {
+  min-height: 54px;
+  font-size: 20px;
+}
+.bqkc.g .bqkach.own {
+  font-size: 15px;
+}
+.bqknt {
+  margin: 0;
+  font-size: 12.5px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.85);
+}
+.bqkret {
+  align-self: flex-start;
+  width: auto !important;
+  margin-inline: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 18px 0 12px;
+  background: #fff;
+  color: #1d2a66;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(8, 14, 50, 0.3);
+}
+.bqkc section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bqkc h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.bqkc .nt {
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0;
+}
+.bqkg {
+  gap: 8px;
+}
+.bqkg li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.bqkg li span {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 18px;
+}
+.bqkg li svg {
+  position: absolute;
+  inset: 14% 11%;
+  width: 78%;
+  height: 72%;
+}
+.bqkg li b {
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.2;
+}
+.bqkaq {
+  position: relative;
+  height: 160px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.8), 0 6px 16px rgba(30, 60, 120, 0.18);
+}
+.bqkaq .nm,
+.bqkaq .inc {
+  position: absolute;
+  z-index: 2;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 99px;
+}
+.bqkaq .nm {
+  left: 10px;
+  bottom: 10px;
+  background: rgba(15, 35, 90, 0.62);
+  color: #fff;
+}
+.bqkaq .inc {
+  right: 10px;
+  top: 10px;
+  background: #fff;
+  font-size: 11px;
+}
+.bqkval {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(120, 140, 190, 0.12);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+.bqkval span {
+  font-size: 13px;
+  color: var(--mut);
+}
+.bqkval b {
+  font-size: 15px;
+  font-weight: 900;
+}
+.bqkcg {
+  font-size: 11px;
+  color: var(--mut);
+  text-align: center;
+  line-height: 1.5;
+}
+.bqk,
+.bqk * {
+  text-shadow: none !important;
+}
+.bqk .bqkcg,
+.bqk .bqknt {
+  opacity: 1;
+}
+.bqk .bqkcg {
+  color: var(--mut) !important;
+}
+.bqk .bqtrm {
+  display: inline !important;
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font: inherit !important;
+  font-weight: 800 !important;
+  text-decoration: underline !important;
+}
+/* v1748 : la liste défile jusque sous les onglets ; fiche en fenêtre plein écran */
+#aqsh .bqcorps > .bqk:not(.fi) {
+  margin-top: -24px; /* bord du haut = la ligne sous les onglets (bordure de .bqtb) */
+  padding-top: 10px;
+}
+.bqkpop {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #3d4fa8 0%, #2a3a86 40%, #1d2a66 100%);
+  color: #f2f0fa;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.26s ease, transform 0.26s ease;
+}
+.bqkpop.on {
+  opacity: 1;
+  transform: none;
+}
+body.calm .bqkpop {
+  transition: none;
+}
+.bqkpop > .bqk {
+  padding: max(14px, env(safe-area-inset-top, 0px)) 14px max(22px, env(safe-area-inset-bottom, 0px));
+}
+.bqkpop .bqkret {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+body:has(.bqkpop) #gtoast {
+  z-index: 9100;
+}
 </style><script id="aqbq2j">/* Nouvelle boutique de l'aquarium (étape 6, déc. 2026 ; maquette validée par l'utilisateur : mélange A + C).
    Feuille qui monte du bas, 5 sections en bulles illustrées (Poissons, Décors, Plantes et coraux, Spéciaux, Packs),
    fond qui change de teinte et de motif selon la section, cartes sur 3 rangées (2 en tablette) qui défilent
@@ -213677,45 +214200,214 @@ body.calm .bqtb button.on i {
     return [["t", "Tout", '<b class="all"></b>']].concat(ms.map(([m, nm]) => [m, nm, `<b class="vg m-${m}"></b>`]));
   }
 
-  /* ---------- Packs ---------- */
+  /* ---------- Packs (v1747, maquettes validées : canevas « Calmos – Refonte des cartes de packs », piste A) ----------
+     Liste : cartes compactes animées (scène, contenu complet, valeur, « Voir le pack » + « Acheter · prix »).
+     Fiche (POP, fenêtre plein écran depuis v1748) : bouton Retour, grande scène, aquarium inclus (Polaire), animaux et décorations (noms seuls),
+     valeur, achat, conditions d'achat. Animations coupées en mode calme et en mouvement réduit. */
+  /* scènes : [id, "f" poisson | "d" décor, style, classe (n nage, f flotte, w marche)] */
   const PKV = {
     polaire: {
-      c: ["#7ec8ee", "#3463b0"],
-      cont: "4 bébés animaux · Aquarium Polaire · 3 décors",
-      sc: () =>
-        `<div class="a" style="left:3%;bottom:4%;width:34%;height:62%">${DS("pglace")}</div><div class="a" style="right:3%;bottom:4%;width:30%;height:58%">${DS("psapin")}</div><div class="a" style="left:29%;top:20%;width:42%;height:42%">${FS("beluga")}</div><div class="a" style="left:51%;bottom:6%;width:26%;height:36%">${FS("bebeping")}</div>`,
+      th: "po", aq: "Aquarium Polaire", aqd: "Un nouveau bassin à part, sous la banquise, plus grand que ton premier aquarium.",
+      tag: "Un aquarium entier sous la banquise, avec ses bébés animaux et ses décors.",
+      som: "1 aquarium · 4 bébés animaux · 3 décorations", tf: "Les bébés animaux", note: "Les décorations vont aussi dans tes autres aquariums.",
+      nm: { phoque: "Phoque", bebeping: "Pingouin", beluga: "Béluga", narval: "Narval", pglace: "Bloc de glace", psapin: "Sapin enneigé", pgrotte: "Grotte de glace" },
+      v: { card: "#f7fbff", ink: "#1b2c55", mut: "#4f6385", acc: "#2c5fb0", acc2: "#3a7fb8", b1: "#5f9fe0", b2: "#3d78c4", tint: "#e6f0fa", bon: "rgba(15,35,90,.55)",
+        ciel: "linear-gradient(180deg,#bfe3f7 0%,#7fb7e6 60%,#4f86c8 100%)", sable: "radial-gradient(ellipse at 50% 30%,#fff 0%,#dceaf6 70%)" },
+      mini: [
+        ["pgrotte", "d", "left:1.5%;bottom:3%;width:23%"], ["pglace", "d", "left:43%;bottom:4%;width:15%"], ["psapin", "d", "right:3%;bottom:3%;width:12%"],
+        ["phoque", "f", "left:26%;bottom:6%;width:15%", "f"], ["bebeping", "f", "left:69%;bottom:6%;width:7%", "w"],
+        ["beluga", "f", "top:26%;width:24%;--d:38s", "n"], ["narval", "f", "top:48%;width:22%;--d:30s;--r:-16s", "n"],
+      ],
+      grand: [
+        ["pgrotte", "d", "left:1%;bottom:4%;width:30%"], ["pglace", "d", "left:59%;bottom:5%;width:17%"], ["psapin", "d", "right:3%;bottom:4%;width:16%"],
+        ["phoque", "f", "left:32%;bottom:7%;width:22%", "f"], ["bebeping", "f", "left:52%;bottom:7%;width:7%", "w"],
+        ["beluga", "f", "top:13%;width:30%;--d:36s", "n"], ["narval", "f", "top:33%;width:28%;--d:28s;--r:-15s", "n"],
+      ],
     },
     crustaces: {
-      c: ["#ffb08a", "#c0504a"],
-      cont: "4 crustacés · 4 décors pour tous tes aquariums",
-      sc: () =>
-        `<div class="a" style="left:4%;bottom:4%;width:34%;height:46%">${FS("crabe")}</div><div class="a" style="left:31%;top:14%;width:40%;height:46%">${FS("homard")}</div><div class="a" style="right:4%;bottom:4%;width:30%;height:46%">${FS("bernard")}</div><div class="a" style="left:46%;bottom:2%;width:22%;height:32%">${FS("crevette")}</div>`,
+      tag: "4 crustacés et leurs cachettes, pour tous tes aquariums.", som: "4 crustacés · 4 décorations", tf: "Les crustacés",
+      note: "Chaque crustacé vient rendre visite à sa décoration.",
+      nm: { crabe: "Crabe", crevette: "Crevette", bernard: "Bernard", homard: "Homard", casier: "Casier", coqvide: "Coquilles", merou: "Mérou", seau: "Seau" },
+      v: { card: "#fff7f1", ink: "#4a1f1b", mut: "#7d5a52", acc: "#b5443b", acc2: "#a0603a", b1: "#e9826e", b2: "#cc5f4f", tint: "#fbe9df", bon: "rgba(140,60,50,.5)",
+        ciel: "linear-gradient(180deg,#ffd9c2 0%,#f7b9a0 50%,#e98f7a 100%)", sable: "radial-gradient(ellipse at 50% 30%,#fff1df 0%,#f3d3b4 70%)" },
+      mini: [
+        ["casier", "d", "left:1.5%;bottom:4%;width:23%"], ["coqvide", "d", "left:26.5%;bottom:4%;width:15.5%"], ["merou", "d", "left:44%;bottom:4%;width:20.5%"], ["seau", "d", "right:2%;bottom:4%;width:19%"],
+        ["homard", "f", "left:4%;bottom:30%;width:18%", "f"], ["crevette", "f", "left:59%;top:47%;width:10.5%", "f"],
+        ["crabe", "f", "left:25%;bottom:4%;width:11%", "w"], ["bernard", "f", "left:65%;bottom:4%;width:8.5%", "w"],
+      ],
+      grand: [
+        ["casier", "d", "left:1.5%;bottom:6%;width:27%"], ["coqvide", "d", "left:27%;bottom:5%;width:15%"], ["merou", "d", "left:43%;bottom:6%;width:25%"], ["seau", "d", "right:1.5%;bottom:5%;width:24%"],
+        ["homard", "f", "left:3%;bottom:40%;width:26%", "f"], ["crevette", "f", "left:61%;top:33%;width:14%", "f"],
+        ["crabe", "f", "left:62%;bottom:6%;width:13%", "w"], ["bernard", "f", "left:30%;bottom:6%;width:9%", "w"],
+      ],
     },
     pouponniere: {
-      c: ["#ffc6d8", "#5f9ccf"],
-      cont: "4 bébés poissons · 4 décors pour jouer ensemble",
-      sc: () =>
-        `<div class="a" style="left:2%;bottom:4%;width:44%;height:40%">${DS("berceau")}</div><div class="a" style="right:3%;bottom:4%;width:40%;height:44%">${DS("toboggan")}</div><div class="a" style="left:8%;top:12%;width:30%;height:32%">${FS("bclown")}</div><div class="a" style="left:40%;top:6%;width:26%;height:30%">${FS("braie")}</div><div class="a" style="right:6%;top:14%;width:28%;height:30%">${FS("bglobe")}</div><div class="a" style="left:42%;bottom:6%;width:18%;height:44%">${FS("bhippo")}</div>`,
+      tag: "4 bébés poissons et leur coin de jeux, à mettre dans tous tes aquariums.", som: "4 bébés poissons · 4 décorations", tf: "Les bébés",
+      note: "Les bébés viennent jouer avec chaque décoration, parfois tous ensemble.",
+      nm: { berceau: "Berceau", mobile: "Mobile", biberon: "Biberon", toboggan: "Toboggan" },
+      v: { card: "#fffafc", ink: "#1e2a55", mut: "#55607f", acc: "#c0406c", acc2: "#3f78b5", b1: "#6aa6dc", b2: "#4c86c4", tint: "#fdeef3", bon: "rgba(70,90,160,.55)",
+        ciel: "linear-gradient(180deg,#ffdbe6 0%,#d7e3f6 52%,#a8cbeb 100%)", sable: "radial-gradient(ellipse at 50% 30%,#fff3e6 0%,#f4dcc6 70%)" },
+      mini: [
+        ["berceau", "d", "left:2%;bottom:6%;width:24%"], ["biberon", "d", "left:28%;bottom:8%;width:6%"], ["mobile", "d", "left:59%;bottom:6%;width:13%"], ["toboggan", "d", "right:2%;bottom:5%;width:24%"],
+        ["bglobe", "f", "left:12%;top:44%;width:8.5%", "f"], ["bhippo", "f", "left:51%;top:40%;width:5.5%", "f"],
+        ["bclown", "f", "top:58%;width:10.5%;--d:26s", "n"], ["braie", "f", "top:38%;width:13%;--d:36s;--r:-18s", "n"],
+      ],
+      grand: [
+        ["berceau", "d", "left:2%;bottom:6%;width:29%"], ["biberon", "d", "left:33%;bottom:8%;width:10.5%"], ["mobile", "d", "left:45%;bottom:7%;width:18%"], ["toboggan", "d", "right:2%;bottom:6%;width:33%"],
+        ["braie", "f", "left:39%;top:22%;width:19%", "f"], ["bglobe", "f", "right:19%;top:36%;width:14%", "f"],
+        ["bhippo", "f", "left:65%;top:41%;width:7%", "f"], ["bclown", "f", "top:28%;width:17%;--d:26s", "n"],
+      ],
     },
   };
+  let VIGPO = "";
+  const vigAq = (th) => {
+    if (VIGPO) return VIGPO;
+    try {
+      VIGPO = window.AQMES && AQMES.vignette ? AQMES.vignette(th).toDataURL("image/jpeg", 0.85) : "";
+    } catch (x) {}
+    return VIGPO;
+  };
+  const pkNom = (k, id) => {
+    const V = PKV[k];
+    if (V.nm[id]) return V.nm[id];
+    const f = cru(id);
+    return f ? f.n.replace(/^Bébé /, "").replace(/,.*$/, "") : id;
+  };
+  const pkDessin = (t, id) => (t === "d" ? DS(id) : FS(id));
+  const scene = (k, L, grand) => {
+    const V = PKV[k],
+      P = PKS[k],
+      aq = V.th ? vigAq(V.th) : "";
+    const fond = aq
+      ? `<div class="bqkf"><img class="bqkpan" src="${aq}" alt="" aria-hidden="true"></div>`
+      : `<div class="bqkf" style="background:${V.v.ciel}"><i class="bqkray"></i><i class="bqksab" style="background:${V.v.sable}"></i></div>`;
+    const objets = L.map(([id, t, s, c]) =>
+      "n" === c
+        ? `<div class="bqko bqkn" style="${s}"><div class="bqkfl">${pkDessin(t, id)}</div></div>`
+        : `<div class="bqko${c ? " " + { f: "bqkfl", w: "bqkw" }[c] : ""}" style="${s}">${pkDessin(t, id)}</div>`,
+    ).join("");
+    const bul = [8, 52, 80].map((x, i) => `<i class="bqkbu" style="left:${x}%;--r:${-i * 3}s"></i>`).join("");
+    const own = window.aqPkHas && aqPkHas(k);
+    return `<div class="bqksc${grand ? " g" : ""}">${fond}${bul}${objets}<span class="bqkrib" style="color:${V.v.acc}">${own ? "Acheté ✓" : "Nouveau"}</span>${aq && !grand ? '<span class="bqkaqt">Aquarium inclus</span>' : ""}<div class="bqkbon" style="background:${V.v.bon}"><b>+${P.fl} ${BUL}</b><small>bulles offertes</small></div></div>`;
+  };
+  const pkVal = (k) => {
+    const P = PKS[k];
+    return (window.AQPXB ? P.f.concat(P.d || []).reduce((t, id) => t + (AQPXB[id] || 0), 0) : 0) + ((window.AQPXP || {})[k] || 0) + (P.fl || 0);
+  };
+  const pkMag = () => (typeof shopOn === "function" && shopOn() ? (typeof inStore === "function" && inStore() ? "Google Play · " : "Stripe · ") : "");
+  const pkAchat = (k, grand) => {
+    const P = PKS[k],
+      V = PKV[k];
+    return window.aqPkHas && aqPkHas(k)
+      ? `<button class="bqkach own" data-a="pkinv">Voir dans l’inventaire</button>`
+      : `<button class="bqkach" data-a="pkbuy" data-v="${k}" style="background:linear-gradient(180deg,${V.v.b1},${V.v.b2})">${grand ? "" : "Acheter · "}${P.px}</button>`;
+  };
+  const CGV = `<button class="bqtrm" data-a="shopTerms">conditions d’achat</button>`;
   function packs() {
     const ks = Object.keys(window.PKS || {}).filter((k) => PKV[k] && ((window.pkOpen && pkOpen(k)) || (window.aqPkHas && aqPkHas(k))));
     if (!ks.length) return '<p class="bqvide">Les packs arriveront prochainement !</p>';
-    const mag = typeof shopOn === "function" && shopOn() ? (typeof inStore === "function" && inStore() ? " · Google Play" : " · Stripe") : "";
     return (
-      '<div class="bqpk">' +
+      '<div class="bqk">' +
       ks
         .map((k) => {
           const P = PKS[k],
             V = PKV[k],
-            own = window.aqPkHas && aqPkHas(k),
-            val = (window.AQPXB ? P.f.concat(P.d || []).reduce((t, id) => t + (AQPXB[id] || 0), 0) : 0) + ((window.AQPXP || {})[k] || 0) + (P.fl || 0),
-            tiles = P.f.map((id) => `<li><span>${FS(id)}</span>${esc(cru(id).n.replace(/^Bébé /, "").replace(/,.*$/, "").replace(/ nettoyeuse| bleu|-l'ermite/, ""))}</li>`).join("");
-          return `<div class="bqpc${own ? " own" : ""}" style="--a:${V.c[0]};--b:${V.c[1]}"><div class="sc">${V.sc()}<span class="rib">${own ? "Acheté ✓" : "Nouveau"}</span><div class="bon">+${P.fl} ${BUL}<small>bulles offertes</small></div></div><div class="bd"><h3>${P.n}</h3>${val ? `<p class="bqval">Valeur : ${val.toLocaleString("fr-CA")} ${BUL}</p>` : ""}<ul>${tiles}</ul>${own ? '<button class="go" data-a="pkinv">Voir dans l’inventaire</button>' : `<button class="go" data-a="pkbuy" data-v="${k}">${P.px}</button>`}<small class="nt">À vie · ${V.cont}${mag} · CAD, taxes en sus</small></div></div>`;
+            ids = P.f.map((id) => ["f", id]).concat((P.d || []).map((id) => ["d", id])),
+            cases =
+              (V.th ? `<li class="aq"><img src="${vigAq(V.th)}" alt="${esc(V.aq)}"></li>` : "") +
+              ids.map(([t, id]) => `<li style="background:${V.v.tint}" title="${esc(pkNom(k, id))}">${pkDessin(t, id)}</li>`).join(""),
+            n = ids.length + (V.th ? 1 : 0);
+          return `<article class="bqkc" style="background:${V.v.card};--ink:${V.v.ink};--mut:${V.v.mut};--acc:${V.v.acc}">${scene(k, V.mini)}<div class="bqkb"><div class="bqkt"><div><h3>${esc(P.n)}</h3><p>${esc(V.som)}</p></div><div class="bqkv"><small>Valeur</small><b>${pkVal(k).toLocaleString("fr-CA")} ${BUL}</b></div></div><ul class="bqkl" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-label="Contenu du pack">${cases}</ul><div class="bqkbt"><button class="bqkvoir" data-a="bqpkv" data-v="${k}">Voir le pack <span aria-hidden="true">›</span></button>${pkAchat(k)}</div></div></article>`;
         })
         .join("") +
-      "</div><p class=\"bqnote\">Achat unique, gardé à vie dans tous tes aquariums</p>"
+      `<p class="bqknt">En achetant, tu acceptes les ${CGV} de Calmos.</p></div>`
     );
+  }
+  /* fiche « Voir le pack » : fenêtre plein écran par-dessus l'aquarium (v1748, demandé) */
+  const POP = {
+    el: null,
+    k: null,
+    bk: null,
+    rendre() {
+      if (!POP.el) return;
+      const L = POP.el.querySelector(".bqk"),
+        y = L ? L.scrollTop : 0;
+      POP.el.innerHTML = fiche(POP.k);
+      const L2 = POP.el.querySelector(".bqk");
+      L2 && (L2.scrollTop = y);
+    },
+    ouvrir(k) {
+      if (!(window.PKS || {})[k] || !PKV[k]) return;
+      POP.k = k;
+      if (!POP.el) {
+        POP.bk = window.__calmosBack;
+        window.__calmosBack = POP.fn = () => (POP.fermer(), !0);
+        const e = (POP.el = document.createElement("div"));
+        e.className = "bqkpop";
+        e.setAttribute("role", "dialog");
+        e.setAttribute("aria-modal", "true");
+        e.setAttribute("aria-label", PKS[k].n);
+        /* conditions d'achat, inventaire : on ferme la fenêtre avant d'y aller */
+        e.addEventListener(
+          "click",
+          (ev) => {
+            const a = ev.target.closest && ev.target.closest("[data-a]");
+            a && ("shopTerms" === a.dataset.a || "pkinv" === a.dataset.a) && POP.fermer();
+          },
+          !0,
+        );
+        document.body.appendChild(e);
+      }
+      POP.rendre();
+      const L = POP.el.querySelector(".bqk");
+      L && (L.scrollTop = 0);
+      requestAnimationFrame(() => POP.el && POP.el.classList.add("on"));
+      try {
+        sfx(560, 0.06);
+      } catch (x) {}
+    },
+    fermer() {
+      if (!POP.el) return;
+      const e = POP.el;
+      POP.el = null;
+      POP.k = null;
+      window.__calmosBack === POP.fn && (window.__calmosBack = POP.bk);
+      e.classList.remove("on");
+      setTimeout(() => e.remove(), calme() ? 0 : 260);
+    },
+  };
+  window.BQPOP = POP;
+  /* achat depuis la fenêtre ou la liste : on rafraîchit l'affichage quand le pack arrive */
+  if (act.pkbuy) {
+    const _b = act.pkbuy;
+    act.pkbuy = async function (k) {
+      const r = await _b.apply(this, arguments);
+      const maj = () => {
+        POP.el && POP.rendre();
+        const sh = $("#aqsh");
+        sh && sh.classList.contains("open") && "pack" === S.tab && rendre();
+      };
+      maj();
+      setTimeout(maj, 1500);
+      return r;
+    };
+  }
+  function fiche(k) {
+    const P = PKS[k],
+      V = PKV[k],
+      aq = V.th ? vigAq(V.th) : "",
+      tuile = (t, id) => `<li><span style="background:${V.v.tint}">${pkDessin(t, id)}</span><b>${esc(pkNom(k, id))}</b></li>`,
+      nd = (P.d || []).length;
+    return `<div class="bqk fi"><button class="bqkret" data-a="bqpkr" aria-label="Retour aux packs"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Retour</button>
+<article class="bqkc g" style="background:${V.v.card};--ink:${V.v.ink};--mut:${V.v.mut};--acc:${V.v.acc}">${scene(k, V.grand, 1)}<div class="bqkb">
+<div><h3>${esc(P.n)}</h3><p class="tg">${esc(V.tag)}</p></div>
+${aq ? `<section><h4 style="color:${V.v.acc}">L’aquarium · 1</h4><div class="bqkaq"><img class="bqkpan" src="${aq}" alt="${esc(V.aq)}"><i class="bqkbu" style="left:12%"></i><i class="bqkbu" style="left:70%;--r:-4s"></i><div class="bqko bqkn" style="top:24%;width:22%;--d:30s;--r:-9s"><div class="bqkfl">${FS("beluga")}</div></div><span class="nm">${esc(V.aq)}</span><span class="inc" style="color:${V.v.acc}">Inclus</span></div><p class="nt">${esc(V.aqd)}</p></section>` : ""}
+<section><h4 style="color:${V.v.acc}">${esc(V.tf)} · ${P.f.length}</h4><ul class="bqkg" style="grid-template-columns:repeat(${P.f.length},minmax(0,1fr))">${P.f.map((id) => tuile("f", id)).join("")}</ul></section>
+${nd ? `<section><h4 style="color:${V.v.acc2}">Les décorations · ${nd}</h4><ul class="bqkg" style="grid-template-columns:repeat(${nd},minmax(0,1fr))">${P.d.map((id) => tuile("d", id)).join("")}</ul><p class="nt">${esc(V.note)}</p></section>` : ""}
+<div class="bqkval"><span>Valeur du contenu</span><b>${pkVal(k).toLocaleString("fr-CA")} ${BUL}</b></div>
+${pkAchat(k, 1)}
+<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en sus<br>En achetant, tu acceptes les ${CGV}</small>
+</div></article></div>`;
   }
 
   /* ---------- rendu ---------- */
@@ -213745,7 +214437,12 @@ body.calm .bqtb button.on i {
     bq.querySelectorAll(".bqbg").forEach((b) => b.classList.toggle("on", b.classList.contains("t-" + tab)));
     const C = bq.querySelector(".bqcorps");
     if ("pack" === tab) {
+      const L0 = C.querySelector(".bqk"),
+        y = L0 ? L0.scrollTop : 0;
       C.innerHTML = packs();
+      const L = C.querySelector(".bqk");
+      L && (L.scrollTop = y);
+      POP.el && POP.k && (window.PKS || {})[POP.k] && POP.rendre();
       return;
     }
     const tous = cartes(tab, e),
@@ -213994,6 +214691,8 @@ body.calm .bqtb button.on i {
 
   /* ---------- branchements ---------- */
   Object.assign(act, {
+    bqpkv: (k) => POP.ouvrir(k),
+    bqpkr: () => POP.fermer(),
     bqf: (k) => {
       S.f[S.tab] = k;
       S.frais = 1;

@@ -282,45 +282,214 @@
     return [["t", "Tout", '<b class="all"></b>']].concat(ms.map(([m, nm]) => [m, nm, `<b class="vg m-${m}"></b>`]));
   }
 
-  /* ---------- Packs ---------- */
+  /* ---------- Packs (v1747, maquettes validées : canevas « Calmos – Refonte des cartes de packs », piste A) ----------
+     Liste : cartes compactes animées (scène, contenu complet, valeur, « Voir le pack » + « Acheter · prix »).
+     Fiche (POP, fenêtre plein écran depuis v1748) : bouton Retour, grande scène, aquarium inclus (Polaire), animaux et décorations (noms seuls),
+     valeur, achat, conditions d'achat. Animations coupées en mode calme et en mouvement réduit. */
+  /* scènes : [id, "f" poisson | "d" décor, style, classe (n nage, f flotte, w marche)] */
   const PKV = {
     polaire: {
-      c: ["#7ec8ee", "#3463b0"],
-      cont: "4 bébés animaux · Aquarium Polaire · 3 décors",
-      sc: () =>
-        `<div class="a" style="left:3%;bottom:4%;width:34%;height:62%">${DS("pglace")}</div><div class="a" style="right:3%;bottom:4%;width:30%;height:58%">${DS("psapin")}</div><div class="a" style="left:29%;top:20%;width:42%;height:42%">${FS("beluga")}</div><div class="a" style="left:51%;bottom:6%;width:26%;height:36%">${FS("bebeping")}</div>`,
+      th: "po", aq: "Aquarium Polaire", aqd: "Un nouveau bassin à part, sous la banquise, plus grand que ton premier aquarium.",
+      tag: "Un aquarium entier sous la banquise, avec ses bébés animaux et ses décors.",
+      som: "1 aquarium · 4 bébés animaux · 3 décorations", tf: "Les bébés animaux", note: "Les décorations vont aussi dans tes autres aquariums.",
+      nm: { phoque: "Phoque", bebeping: "Pingouin", beluga: "Béluga", narval: "Narval", pglace: "Bloc de glace", psapin: "Sapin enneigé", pgrotte: "Grotte de glace" },
+      v: { card: "#f7fbff", ink: "#1b2c55", mut: "#4f6385", acc: "#2c5fb0", acc2: "#3a7fb8", b1: "#5f9fe0", b2: "#3d78c4", tint: "#e6f0fa", bon: "rgba(15,35,90,.55)",
+        ciel: "linear-gradient(180deg,#bfe3f7 0%,#7fb7e6 60%,#4f86c8 100%)", sable: "radial-gradient(ellipse at 50% 30%,#fff 0%,#dceaf6 70%)" },
+      mini: [
+        ["pgrotte", "d", "left:1.5%;bottom:3%;width:23%"], ["pglace", "d", "left:43%;bottom:4%;width:15%"], ["psapin", "d", "right:3%;bottom:3%;width:12%"],
+        ["phoque", "f", "left:26%;bottom:6%;width:15%", "f"], ["bebeping", "f", "left:69%;bottom:6%;width:7%", "w"],
+        ["beluga", "f", "top:26%;width:24%;--d:38s", "n"], ["narval", "f", "top:48%;width:22%;--d:30s;--r:-16s", "n"],
+      ],
+      grand: [
+        ["pgrotte", "d", "left:1%;bottom:4%;width:30%"], ["pglace", "d", "left:59%;bottom:5%;width:17%"], ["psapin", "d", "right:3%;bottom:4%;width:16%"],
+        ["phoque", "f", "left:32%;bottom:7%;width:22%", "f"], ["bebeping", "f", "left:52%;bottom:7%;width:7%", "w"],
+        ["beluga", "f", "top:13%;width:30%;--d:36s", "n"], ["narval", "f", "top:33%;width:28%;--d:28s;--r:-15s", "n"],
+      ],
     },
     crustaces: {
-      c: ["#ffb08a", "#c0504a"],
-      cont: "4 crustacés · 4 décors pour tous tes aquariums",
-      sc: () =>
-        `<div class="a" style="left:4%;bottom:4%;width:34%;height:46%">${FS("crabe")}</div><div class="a" style="left:31%;top:14%;width:40%;height:46%">${FS("homard")}</div><div class="a" style="right:4%;bottom:4%;width:30%;height:46%">${FS("bernard")}</div><div class="a" style="left:46%;bottom:2%;width:22%;height:32%">${FS("crevette")}</div>`,
+      tag: "4 crustacés et leurs cachettes, pour tous tes aquariums.", som: "4 crustacés · 4 décorations", tf: "Les crustacés",
+      note: "Chaque crustacé vient rendre visite à sa décoration.",
+      nm: { crabe: "Crabe", crevette: "Crevette", bernard: "Bernard", homard: "Homard", casier: "Casier", coqvide: "Coquilles", merou: "Mérou", seau: "Seau" },
+      v: { card: "#fff7f1", ink: "#4a1f1b", mut: "#7d5a52", acc: "#b5443b", acc2: "#a0603a", b1: "#e9826e", b2: "#cc5f4f", tint: "#fbe9df", bon: "rgba(140,60,50,.5)",
+        ciel: "linear-gradient(180deg,#ffd9c2 0%,#f7b9a0 50%,#e98f7a 100%)", sable: "radial-gradient(ellipse at 50% 30%,#fff1df 0%,#f3d3b4 70%)" },
+      mini: [
+        ["casier", "d", "left:1.5%;bottom:4%;width:23%"], ["coqvide", "d", "left:26.5%;bottom:4%;width:15.5%"], ["merou", "d", "left:44%;bottom:4%;width:20.5%"], ["seau", "d", "right:2%;bottom:4%;width:19%"],
+        ["homard", "f", "left:4%;bottom:30%;width:18%", "f"], ["crevette", "f", "left:59%;top:47%;width:10.5%", "f"],
+        ["crabe", "f", "left:25%;bottom:4%;width:11%", "w"], ["bernard", "f", "left:65%;bottom:4%;width:8.5%", "w"],
+      ],
+      grand: [
+        ["casier", "d", "left:1.5%;bottom:6%;width:27%"], ["coqvide", "d", "left:27%;bottom:5%;width:15%"], ["merou", "d", "left:43%;bottom:6%;width:25%"], ["seau", "d", "right:1.5%;bottom:5%;width:24%"],
+        ["homard", "f", "left:3%;bottom:40%;width:26%", "f"], ["crevette", "f", "left:61%;top:33%;width:14%", "f"],
+        ["crabe", "f", "left:62%;bottom:6%;width:13%", "w"], ["bernard", "f", "left:30%;bottom:6%;width:9%", "w"],
+      ],
     },
     pouponniere: {
-      c: ["#ffc6d8", "#5f9ccf"],
-      cont: "4 bébés poissons · 4 décors pour jouer ensemble",
-      sc: () =>
-        `<div class="a" style="left:2%;bottom:4%;width:44%;height:40%">${DS("berceau")}</div><div class="a" style="right:3%;bottom:4%;width:40%;height:44%">${DS("toboggan")}</div><div class="a" style="left:8%;top:12%;width:30%;height:32%">${FS("bclown")}</div><div class="a" style="left:40%;top:6%;width:26%;height:30%">${FS("braie")}</div><div class="a" style="right:6%;top:14%;width:28%;height:30%">${FS("bglobe")}</div><div class="a" style="left:42%;bottom:6%;width:18%;height:44%">${FS("bhippo")}</div>`,
+      tag: "4 bébés poissons et leur coin de jeux, à mettre dans tous tes aquariums.", som: "4 bébés poissons · 4 décorations", tf: "Les bébés",
+      note: "Les bébés viennent jouer avec chaque décoration, parfois tous ensemble.",
+      nm: { berceau: "Berceau", mobile: "Mobile", biberon: "Biberon", toboggan: "Toboggan" },
+      v: { card: "#fffafc", ink: "#1e2a55", mut: "#55607f", acc: "#c0406c", acc2: "#3f78b5", b1: "#6aa6dc", b2: "#4c86c4", tint: "#fdeef3", bon: "rgba(70,90,160,.55)",
+        ciel: "linear-gradient(180deg,#ffdbe6 0%,#d7e3f6 52%,#a8cbeb 100%)", sable: "radial-gradient(ellipse at 50% 30%,#fff3e6 0%,#f4dcc6 70%)" },
+      mini: [
+        ["berceau", "d", "left:2%;bottom:6%;width:24%"], ["biberon", "d", "left:28%;bottom:8%;width:6%"], ["mobile", "d", "left:59%;bottom:6%;width:13%"], ["toboggan", "d", "right:2%;bottom:5%;width:24%"],
+        ["bglobe", "f", "left:12%;top:44%;width:8.5%", "f"], ["bhippo", "f", "left:51%;top:40%;width:5.5%", "f"],
+        ["bclown", "f", "top:58%;width:10.5%;--d:26s", "n"], ["braie", "f", "top:38%;width:13%;--d:36s;--r:-18s", "n"],
+      ],
+      grand: [
+        ["berceau", "d", "left:2%;bottom:6%;width:29%"], ["biberon", "d", "left:33%;bottom:8%;width:10.5%"], ["mobile", "d", "left:45%;bottom:7%;width:18%"], ["toboggan", "d", "right:2%;bottom:6%;width:33%"],
+        ["braie", "f", "left:39%;top:22%;width:19%", "f"], ["bglobe", "f", "right:19%;top:36%;width:14%", "f"],
+        ["bhippo", "f", "left:65%;top:41%;width:7%", "f"], ["bclown", "f", "top:28%;width:17%;--d:26s", "n"],
+      ],
     },
   };
+  let VIGPO = "";
+  const vigAq = (th) => {
+    if (VIGPO) return VIGPO;
+    try {
+      VIGPO = window.AQMES && AQMES.vignette ? AQMES.vignette(th).toDataURL("image/jpeg", 0.85) : "";
+    } catch (x) {}
+    return VIGPO;
+  };
+  const pkNom = (k, id) => {
+    const V = PKV[k];
+    if (V.nm[id]) return V.nm[id];
+    const f = cru(id);
+    return f ? f.n.replace(/^Bébé /, "").replace(/,.*$/, "") : id;
+  };
+  const pkDessin = (t, id) => (t === "d" ? DS(id) : FS(id));
+  const scene = (k, L, grand) => {
+    const V = PKV[k],
+      P = PKS[k],
+      aq = V.th ? vigAq(V.th) : "";
+    const fond = aq
+      ? `<div class="bqkf"><img class="bqkpan" src="${aq}" alt="" aria-hidden="true"></div>`
+      : `<div class="bqkf" style="background:${V.v.ciel}"><i class="bqkray"></i><i class="bqksab" style="background:${V.v.sable}"></i></div>`;
+    const objets = L.map(([id, t, s, c]) =>
+      "n" === c
+        ? `<div class="bqko bqkn" style="${s}"><div class="bqkfl">${pkDessin(t, id)}</div></div>`
+        : `<div class="bqko${c ? " " + { f: "bqkfl", w: "bqkw" }[c] : ""}" style="${s}">${pkDessin(t, id)}</div>`,
+    ).join("");
+    const bul = [8, 52, 80].map((x, i) => `<i class="bqkbu" style="left:${x}%;--r:${-i * 3}s"></i>`).join("");
+    const own = window.aqPkHas && aqPkHas(k);
+    return `<div class="bqksc${grand ? " g" : ""}">${fond}${bul}${objets}<span class="bqkrib" style="color:${V.v.acc}">${own ? "Acheté ✓" : "Nouveau"}</span>${aq && !grand ? '<span class="bqkaqt">Aquarium inclus</span>' : ""}<div class="bqkbon" style="background:${V.v.bon}"><b>+${P.fl} ${BUL}</b><small>bulles offertes</small></div></div>`;
+  };
+  const pkVal = (k) => {
+    const P = PKS[k];
+    return (window.AQPXB ? P.f.concat(P.d || []).reduce((t, id) => t + (AQPXB[id] || 0), 0) : 0) + ((window.AQPXP || {})[k] || 0) + (P.fl || 0);
+  };
+  const pkMag = () => (typeof shopOn === "function" && shopOn() ? (typeof inStore === "function" && inStore() ? "Google Play · " : "Stripe · ") : "");
+  const pkAchat = (k, grand) => {
+    const P = PKS[k],
+      V = PKV[k];
+    return window.aqPkHas && aqPkHas(k)
+      ? `<button class="bqkach own" data-a="pkinv">Voir dans l’inventaire</button>`
+      : `<button class="bqkach" data-a="pkbuy" data-v="${k}" style="background:linear-gradient(180deg,${V.v.b1},${V.v.b2})">${grand ? "" : "Acheter · "}${P.px}</button>`;
+  };
+  const CGV = `<button class="bqtrm" data-a="shopTerms">conditions d’achat</button>`;
   function packs() {
     const ks = Object.keys(window.PKS || {}).filter((k) => PKV[k] && ((window.pkOpen && pkOpen(k)) || (window.aqPkHas && aqPkHas(k))));
     if (!ks.length) return '<p class="bqvide">Les packs arriveront prochainement !</p>';
-    const mag = typeof shopOn === "function" && shopOn() ? (typeof inStore === "function" && inStore() ? " · Google Play" : " · Stripe") : "";
     return (
-      '<div class="bqpk">' +
+      '<div class="bqk">' +
       ks
         .map((k) => {
           const P = PKS[k],
             V = PKV[k],
-            own = window.aqPkHas && aqPkHas(k),
-            val = (window.AQPXB ? P.f.concat(P.d || []).reduce((t, id) => t + (AQPXB[id] || 0), 0) : 0) + ((window.AQPXP || {})[k] || 0) + (P.fl || 0),
-            tiles = P.f.map((id) => `<li><span>${FS(id)}</span>${esc(cru(id).n.replace(/^Bébé /, "").replace(/,.*$/, "").replace(/ nettoyeuse| bleu|-l'ermite/, ""))}</li>`).join("");
-          return `<div class="bqpc${own ? " own" : ""}" style="--a:${V.c[0]};--b:${V.c[1]}"><div class="sc">${V.sc()}<span class="rib">${own ? "Acheté ✓" : "Nouveau"}</span><div class="bon">+${P.fl} ${BUL}<small>bulles offertes</small></div></div><div class="bd"><h3>${P.n}</h3>${val ? `<p class="bqval">Valeur : ${val.toLocaleString("fr-CA")} ${BUL}</p>` : ""}<ul>${tiles}</ul>${own ? '<button class="go" data-a="pkinv">Voir dans l’inventaire</button>' : `<button class="go" data-a="pkbuy" data-v="${k}">${P.px}</button>`}<small class="nt">À vie · ${V.cont}${mag} · CAD, taxes en sus</small></div></div>`;
+            ids = P.f.map((id) => ["f", id]).concat((P.d || []).map((id) => ["d", id])),
+            cases =
+              (V.th ? `<li class="aq"><img src="${vigAq(V.th)}" alt="${esc(V.aq)}"></li>` : "") +
+              ids.map(([t, id]) => `<li style="background:${V.v.tint}" title="${esc(pkNom(k, id))}">${pkDessin(t, id)}</li>`).join(""),
+            n = ids.length + (V.th ? 1 : 0);
+          return `<article class="bqkc" style="background:${V.v.card};--ink:${V.v.ink};--mut:${V.v.mut};--acc:${V.v.acc}">${scene(k, V.mini)}<div class="bqkb"><div class="bqkt"><div><h3>${esc(P.n)}</h3><p>${esc(V.som)}</p></div><div class="bqkv"><small>Valeur</small><b>${pkVal(k).toLocaleString("fr-CA")} ${BUL}</b></div></div><ul class="bqkl" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-label="Contenu du pack">${cases}</ul><div class="bqkbt"><button class="bqkvoir" data-a="bqpkv" data-v="${k}">Voir le pack <span aria-hidden="true">›</span></button>${pkAchat(k)}</div></div></article>`;
         })
         .join("") +
-      "</div><p class=\"bqnote\">Achat unique, gardé à vie dans tous tes aquariums</p>"
+      `<p class="bqknt">En achetant, tu acceptes les ${CGV} de Calmos.</p></div>`
     );
+  }
+  /* fiche « Voir le pack » : fenêtre plein écran par-dessus l'aquarium (v1748, demandé) */
+  const POP = {
+    el: null,
+    k: null,
+    bk: null,
+    rendre() {
+      if (!POP.el) return;
+      const L = POP.el.querySelector(".bqk"),
+        y = L ? L.scrollTop : 0;
+      POP.el.innerHTML = fiche(POP.k);
+      const L2 = POP.el.querySelector(".bqk");
+      L2 && (L2.scrollTop = y);
+    },
+    ouvrir(k) {
+      if (!(window.PKS || {})[k] || !PKV[k]) return;
+      POP.k = k;
+      if (!POP.el) {
+        POP.bk = window.__calmosBack;
+        window.__calmosBack = POP.fn = () => (POP.fermer(), !0);
+        const e = (POP.el = document.createElement("div"));
+        e.className = "bqkpop";
+        e.setAttribute("role", "dialog");
+        e.setAttribute("aria-modal", "true");
+        e.setAttribute("aria-label", PKS[k].n);
+        /* conditions d'achat, inventaire : on ferme la fenêtre avant d'y aller */
+        e.addEventListener(
+          "click",
+          (ev) => {
+            const a = ev.target.closest && ev.target.closest("[data-a]");
+            a && ("shopTerms" === a.dataset.a || "pkinv" === a.dataset.a) && POP.fermer();
+          },
+          !0,
+        );
+        document.body.appendChild(e);
+      }
+      POP.rendre();
+      const L = POP.el.querySelector(".bqk");
+      L && (L.scrollTop = 0);
+      requestAnimationFrame(() => POP.el && POP.el.classList.add("on"));
+      try {
+        sfx(560, 0.06);
+      } catch (x) {}
+    },
+    fermer() {
+      if (!POP.el) return;
+      const e = POP.el;
+      POP.el = null;
+      POP.k = null;
+      window.__calmosBack === POP.fn && (window.__calmosBack = POP.bk);
+      e.classList.remove("on");
+      setTimeout(() => e.remove(), calme() ? 0 : 260);
+    },
+  };
+  window.BQPOP = POP;
+  /* achat depuis la fenêtre ou la liste : on rafraîchit l'affichage quand le pack arrive */
+  if (act.pkbuy) {
+    const _b = act.pkbuy;
+    act.pkbuy = async function (k) {
+      const r = await _b.apply(this, arguments);
+      const maj = () => {
+        POP.el && POP.rendre();
+        const sh = $("#aqsh");
+        sh && sh.classList.contains("open") && "pack" === S.tab && rendre();
+      };
+      maj();
+      setTimeout(maj, 1500);
+      return r;
+    };
+  }
+  function fiche(k) {
+    const P = PKS[k],
+      V = PKV[k],
+      aq = V.th ? vigAq(V.th) : "",
+      tuile = (t, id) => `<li><span style="background:${V.v.tint}">${pkDessin(t, id)}</span><b>${esc(pkNom(k, id))}</b></li>`,
+      nd = (P.d || []).length;
+    return `<div class="bqk fi"><button class="bqkret" data-a="bqpkr" aria-label="Retour aux packs"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Retour</button>
+<article class="bqkc g" style="background:${V.v.card};--ink:${V.v.ink};--mut:${V.v.mut};--acc:${V.v.acc}">${scene(k, V.grand, 1)}<div class="bqkb">
+<div><h3>${esc(P.n)}</h3><p class="tg">${esc(V.tag)}</p></div>
+${aq ? `<section><h4 style="color:${V.v.acc}">L’aquarium · 1</h4><div class="bqkaq"><img class="bqkpan" src="${aq}" alt="${esc(V.aq)}"><i class="bqkbu" style="left:12%"></i><i class="bqkbu" style="left:70%;--r:-4s"></i><div class="bqko bqkn" style="top:24%;width:22%;--d:30s;--r:-9s"><div class="bqkfl">${FS("beluga")}</div></div><span class="nm">${esc(V.aq)}</span><span class="inc" style="color:${V.v.acc}">Inclus</span></div><p class="nt">${esc(V.aqd)}</p></section>` : ""}
+<section><h4 style="color:${V.v.acc}">${esc(V.tf)} · ${P.f.length}</h4><ul class="bqkg" style="grid-template-columns:repeat(${P.f.length},minmax(0,1fr))">${P.f.map((id) => tuile("f", id)).join("")}</ul></section>
+${nd ? `<section><h4 style="color:${V.v.acc2}">Les décorations · ${nd}</h4><ul class="bqkg" style="grid-template-columns:repeat(${nd},minmax(0,1fr))">${P.d.map((id) => tuile("d", id)).join("")}</ul><p class="nt">${esc(V.note)}</p></section>` : ""}
+<div class="bqkval"><span>Valeur du contenu</span><b>${pkVal(k).toLocaleString("fr-CA")} ${BUL}</b></div>
+${pkAchat(k, 1)}
+<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en sus<br>En achetant, tu acceptes les ${CGV}</small>
+</div></article></div>`;
   }
 
   /* ---------- rendu ---------- */
@@ -350,7 +519,12 @@
     bq.querySelectorAll(".bqbg").forEach((b) => b.classList.toggle("on", b.classList.contains("t-" + tab)));
     const C = bq.querySelector(".bqcorps");
     if ("pack" === tab) {
+      const L0 = C.querySelector(".bqk"),
+        y = L0 ? L0.scrollTop : 0;
       C.innerHTML = packs();
+      const L = C.querySelector(".bqk");
+      L && (L.scrollTop = y);
+      POP.el && POP.k && (window.PKS || {})[POP.k] && POP.rendre();
       return;
     }
     const tous = cartes(tab, e),
@@ -599,6 +773,8 @@
 
   /* ---------- branchements ---------- */
   Object.assign(act, {
+    bqpkv: (k) => POP.ouvrir(k),
+    bqpkr: () => POP.fermer(),
     bqf: (k) => {
       S.f[S.tab] = k;
       S.frais = 1;

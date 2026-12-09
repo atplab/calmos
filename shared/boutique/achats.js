@@ -16,7 +16,7 @@ function shopOpen() {
 }
 ((act.shopTerms = () => {
   const e = document.getElementById("shpo");
-  (e && e.remove(), aboutScreen());
+  (e && e.remove(), aboutScreen(), setTimeout(() => { const h = document.getElementById("abAch"); h && h.scrollIntoView({ block: "start" }); }, 60));
 }),
   (act.shopX = () => {
     const e = document.getElementById("shpo");

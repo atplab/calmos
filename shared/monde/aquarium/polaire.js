@@ -192,7 +192,7 @@
   /* Le Pack Polaire n'apparaît qu'à partir du 27 décembre 2026 */
   /* chaque pack a sa date d'ouverture (dt) ; sans argument = Pack Polaire */
   /* demandé (déc. 2026) : les packs restent cachés avant leur date, même en mode illimité */
-  const pkOpen = (k) => Date.now() >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 27).getTime());
+  const pkOpen = (k) => (typeof UNL === "function" && UNL()) || Date.now() >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 27).getTime()); /* mode illimité : tous les packs visibles (demandé) */
   window.pkOpen = pkOpen;
 
   /* ---------- Pack Polaire : possession, injection dans chaque aquarium ---------- */
@@ -291,7 +291,7 @@
         P.d
           .map((id) => tile(decoSVG(id), DECO.find((d) => d.id === id).n.replace(/ de glace| enneigé/, "")))
           .join("");
-    return `<div class="pqc${small ? " pqs" : ""}${own ? " own" : ""}" id="${small ? "pkcard" : "pkcard2"}"><div class="pqrib">${own ? "Acheté ✓" : "Offre"}</div><div class="pqbon"><span class="pqbb">🫧</span><b>+${P.fl}</b><small>bulles offertes</small></div>${pkScene()}<div class="pqb"><div class="pqh"><h3>❄ ${P.n}</h3><span class="pqpr">${P.px}</span></div><p class="pqk">4 bébés animaux</p><ul class="pql">${an}</ul><p class="pqk">Fond nordique + 3 décors</p><ul class="pql">${dc}</ul>${own ? `<button class="btn pqgo pqin" data-a="pkinv">Voir dans l’inventaire</button>` : `<button class="btn pqgo" data-a="pkbuy" data-v="${k}"><span>Acheter · ${P.px}</span></button>`}<small class="pqnt">Achat unique, à vie, pour tous tes aquariums${shopOn() ? (inStore() ? " · Google Play" : " · Stripe") : ""} · CAD, taxes en sus</small></div></div>`;
+    return `<div class="pqc${small ? " pqs" : ""}${own ? " own" : ""}" id="${small ? "pkcard" : "pkcard2"}"><div class="pqrib">${own ? "Acheté ✓" : "Offre"}</div><div class="pqbon"><span class="pqbb">🫧</span><b>+${P.fl}</b><small>bulles offertes</small></div>${pkScene()}<div class="pqb"><div class="pqh"><h3>❄ ${P.n}</h3><span class="pqpr">${P.px}</span></div><p class="pqk">4 bébés animaux</p><ul class="pql">${an}</ul><p class="pqk">Fond nordique + 3 décors</p><ul class="pql">${dc}</ul>${own ? `<button class="btn pqgo pqin" data-a="pkinv">Voir dans l’inventaire</button>` : `<button class="btn pqgo" data-a="pkbuy" data-v="${k}"><span>Acheter · ${P.px}</span></button>`}<small class="pqnt">Achat unique, pour tous tes aquariums${shopOn() ? (inStore() ? " · Google Play" : " · Stripe") : ""} · CAD, taxes en sus<br>En achetant, tu acceptes les <button class="bqtrm" data-a="shopTerms">conditions d’achat</button></small></div></div>`;
   };
   Object.assign(act, {
     pkbuy: async (k) => {
@@ -339,7 +339,7 @@
         t &&
           (t.innerHTML =
             pkOpen() || has("polaire")
-              ? `<p class="aqc">Des packs à thème, achetés une seule fois et gardés à vie.</p>${pkCard("polaire")}`
+              ? `<p class="aqc">Des packs à thème, achetés une seule fois.</p>${pkCard("polaire")}`
               : '<p class="aqc pqsoon">❄ Les packs arriveront prochainement !</p>');
         return;
       }
