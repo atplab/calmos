@@ -20,12 +20,17 @@ const vieux = lire('latest.json');
 if (native !== HERITAGE && vieux && vieux.native === HERITAGE) {
   garder.add('latest.json'); garder.add('latest-' + HERITAGE + '.json'); garder.add(path.basename(vieux.url));
 }
+// Autres versions natives récentes déjà publiées (ex. 1.0.8 quand on publie en 1.0.9) : elles reçoivent le même
+// contenu, sinon leurs joueurs (Play Store pas encore à jour) ne recevraient plus aucune mise à jour.
+const autres = fs.readdirSync(up).map(f => /^latest-(.+)\.json$/.exec(f)).filter(m => m && m[1] !== native && m[1] !== HERITAGE).map(m => m[1]);
 for (const f of fs.readdirSync(up)) if (!garder.has(f)) fs.rmSync(path.join(up, f), { recursive: true, force: true });
 const zip = 'bundle-' + ver + '.zip';
 const z = new AdmZip(); z.addLocalFolder(path.join(root, 'www')); z.writeZip(path.join(up, zip));
 const checksum = crypto.createHash('sha256').update(fs.readFileSync(path.join(up, zip))).digest('hex');
 const man = JSON.stringify({ version: ver, native, checksum, size: fs.statSync(path.join(up, zip)).size, url: SITE + zip });
 fs.writeFileSync(path.join(up, 'latest-' + native + '.json'), man);
+for (const n of autres) fs.writeFileSync(path.join(up, 'latest-' + n + '.json'), JSON.stringify({ ...JSON.parse(man), native: n }));
+if (autres.length) console.log('Aussi pour les versions natives :', autres.join(', '));
 if (native === HERITAGE) fs.writeFileSync(path.join(up, 'latest.json'), man);
 console.log('Mise à jour prête :', ver, native === HERITAGE ? '(aussi dans latest.json)' : '(latest.json gardé pour les ' + HERITAGE + ')');
 // Publie dans le dépôt séparé atplab/calmos-updates (un seul commit, remplacé à chaque fois : l'historique ne grossit pas)
