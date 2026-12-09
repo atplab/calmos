@@ -77,6 +77,7 @@
             `<button role="radio" aria-checked="${kb === v}" class="${kb === v ? "on" : ""}"${kb === v ? "" : ' data-a="kbl"'}>${l}</button>`,
         )
         .join("")}</div></div>` +
+      bande('data-a="ntSet"', "Notifications", ["Choisir celles reçues hors de l’appli"]) +
       bande('data-a="tuStart"', "Visite guidée avec Zeni", ["Revoir le tour de l’app"])
     );
   }
@@ -116,8 +117,7 @@
         "Bulles animées",
         "Les bulles qui montent derrière les pages",
         sw(p.snow, 'data-a="tg" data-v="snow"', "Bulles animées"),
-      ) +
-      bande('data-a="ntSet"', "Notifications", ["Choisir celles reçues hors de l’appli"])
+      )
     );
   }
 
