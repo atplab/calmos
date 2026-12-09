@@ -7,7 +7,7 @@
    Les jardins gardent l'ancienne boutique. Mode calme : fondus seulement, motifs immobiles. */
 (() => {
   if (typeof aqPanel !== "function") return;
-  const SHOP = ["fish", "deco", "pco", "spe", "pack"];
+  const SHOP = ["fish", "deco", "mar", "spe", "pack"]; /* v1750 : plantes et coraux fusionnés dans Décorations, onglet Animaux marins */
   const calme = () => document.body.classList.contains("calm");
   const jardin = () => !!document.querySelector(".aqfs.gdn");
 
@@ -86,6 +86,7 @@
   const cat = (x) =>
     x.pk ? "pk" : x.pe || x.ch ? "pe" : x.lk || x.ev || x.ad || ["xmas", "winter"].includes(x.g) ? "no" : x.sl ? "hi" : x.gl || x.xx ? "ga" : "no";
   const niveau = () => (window.AQXP ? AQXP.niveau().L : 1);
+  const marin = (x) => (typeof aqFC === "function" ? "mar" === aqFC(x) : !!x.mar);
 
   /* état d'un objet : null = caché ; sinon {k: buy|own|lk|pack, txt, sil, nom} */
   function etat(x, t, e) {
@@ -135,8 +136,8 @@
     '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
   const TABS = [
     ["fish", "Poissons", () => FS("rouge"), ["#ffe08a", "#f39a3a"]],
-    ["deco", "Décors", () => DS("chateau"), ["#9fe0ff", "#3a86d6"]],
-    ["pco", "Plantes et coraux", () => DS("corail"), ["#b9f0a8", "#3fae6a"]],
+    ["deco", "Décorations", () => DS("chateau"), ["#9fe0ff", "#3a86d6"]],
+    ["mar", "Animaux marins", () => FS("tortue"), ["#a8f0e0", "#2aa08e"]],
     ["spe", "Spéciaux", () => STAR, ["#e0c6ff", "#8a5ee0"]],
     ["pack", "Packs", () => GIFT, ["#ffc2d4", "#e2587e"]],
   ];
@@ -194,6 +195,11 @@
       )}</g></svg>`,
   };
 
+  MOT.mar = MOT.pco;
+  TOP.mar = TOP.pco;
+  MOT.aq = MOT.deco;
+  TOP.aq = TOP.fish;
+
   /* vignettes des aquariums (fond des cartes et puces du tri) : une règle de style par aquarium, une seule fois.
      Coûteuses (décor peint recomposé) : faites au calme après l'ouverture de l'aquarium, une à la fois,
      ou toutes d'un coup quand la boutique ou l'inventaire s'ouvre (tout = 1) */
@@ -228,7 +234,7 @@
   };
 
   /* ---------- état de la boutique ---------- */
-  const S = { tab: "fish", f: { fish: "t", deco: "t", pco: "t", spe: "t" }, sx: {}, frais: 0 };
+  const S = { tab: "fish", f: { fish: "t", deco: "t", mar: "t", spe: "t" }, sx: {}, frais: 0 };
   window.BQ = S;
 
   function cartes(tab, e) {
@@ -247,15 +253,20 @@
       const RG = { buy: 0, own: 1, pack: 2, lk: 3 };
       return L.map((o, i) => [o, i]).sort((a, b) => RG[a[0].et.k] - RG[b[0].et.k] || a[1] - b[1]).map(([o]) => o);
     }
-    if ("fish" === tab)
-      FISH.filter((x) => !speF(x))
-        .sort((a, b) => lvl(a, "f") - lvl(b, "f"))
-        .forEach((x) => add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f")));
-    else
-      DECO.filter((x) => !speD(x) && ("pco" === tab) === PLANTES.has(x.id))
-        .sort((a, b) => lvl(a, "d") - lvl(b, "d"))
-        .forEach((x) => add(x, "d", etat(x, "d", e), "m-" + theme(x, "d"), NMT[theme(x, "d")], lvl(x, "d")));
-    return L;
+    if ("fish" === tab || "mar" === tab)
+      FISH.filter((x) => !speF(x) && ("mar" === tab) === marin(x)).forEach((x) => add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f")));
+    else DECO.filter((x) => !speD(x)).forEach((x) => add(x, "d", etat(x, "d", e), "m-" + theme(x, "d"), NMT[theme(x, "d")], lvl(x, "d")));
+    return ordre(L);
+  }
+  /* v1750 (demandé) : en haut, les derniers objets débloqués puis les 1 à 3 à venir (verrouillés, niveau + 2 au plus),
+     ensuite tous les autres du plus récent au plus ancien */
+  function ordre(L) {
+    const lk = (o) => "lk" === o.et.k,
+      top = Math.max(0, ...L.filter((o) => !lk(o)).map((o) => o.lv || 0));
+    return L.filter((o) => !lk(o) && o.lv === top).concat(
+      L.filter(lk).sort((a, b) => a.lv - b.lv),
+      L.filter((o) => !lk(o) && o.lv !== top).sort((a, b) => b.lv - a.lv),
+    );
   }
   function carte(o) {
     const { x, t, et } = o,
@@ -534,50 +545,30 @@ ${pkAchat(k, 1)}
       L = "t" === fk ? tous : tous.filter((o) => o.m === ("spe" === tab ? "s-" : "m-") + fk);
     const old = C.querySelector(".bqg"),
       memeVue = old && old.dataset.v === tab + ":" + fk && !S.frais,
-      sx = memeVue ? old.scrollLeft : 0;
+      sx = memeVue ? old.scrollTop : 0;
     C.innerHTML =
       `<div class="bqgw"><div class="bqg" data-v="${tab}:${fk}">${L.length ? L.map(carte).join("") : '<p class="bqvide">Rien ici pour l’instant.</p>'}</div><button class="bqar g" data-a="bqar" data-v="-1" aria-label="Précédent">${FL(0)}</button><button class="bqar d" data-a="bqar" data-v="1" aria-label="Suivant">${FL(1)}</button></div>` +
       `<div class="bqrl"><div class="bqbar"><i></i></div><div class="bqft">${F.map(([k, nm, im]) => `<button data-a="bqf" data-v="${k}" class="${k === fk ? "on" : ""}" aria-label="${nm}">${im}<em>${nm}</em></button>`).join("")}</div></div>`;
     const g = C.querySelector(".bqg");
     taille(g);
-    if (memeVue) g.scrollLeft = sx;
-    else derniers(g);
+    g.scrollTop = memeVue ? sx : 0;
     S.frais = 0;
     g.onscroll = () => barre(g);
     barre(g);
     const ft = C.querySelector(".bqft .on");
     ft && ft.scrollIntoView({ inline: "nearest", block: "nearest" });
   }
-  /* rangées : 3 sur téléphone, 2 si la place manque (tablette en paysage) */
+  /* v1750 (demandé) : défilement vertical ; colonnes selon la largeur (3 sur téléphone), cartes un peu plus hautes que larges.
+     Jardins (r2) : grandes cartes avec description, 2 colonnes sur téléphone */
   function taille(g) {
     if (!g) return;
-    const H = g.clientHeight,
-      gap = 10;
-    if (g.classList.contains("r2")) {
-      const r = H >= 2 * 200 + gap ? 2 : 1,
-        h = Math.min(250, Math.floor((H - gap * (r - 1)) / r));
-      g.style.setProperty("--r", r);
-      g.style.setProperty("--ch", h + "px");
-      g.style.setProperty("--cw", Math.round(Math.min(190, h * 0.82)) + "px");
-      return;
-    }
-    const r = H >= 3 * 104 + 2 * gap ? 3 : 2,
-      h = Math.min(r === 3 ? 170 : 150, Math.floor((H - gap * (r - 1)) / r));
-    g.style.setProperty("--r", r);
-    g.style.setProperty("--ch", h + "px");
-    g.style.setProperty("--cw", Math.round(h * 1.14) + "px");
-  }
-  /* se placer sur les derniers objets débloqués (niveau courant) */
-  function derniers(g) {
-    const L = niveau();
-    let c = null;
-    g.querySelectorAll(".bqc").forEach((x) => {
-      const l = +x.dataset.l;
-      l && l <= L && !x.classList.contains("lk") && (!c || l >= +c.dataset.l) && (c = x);
-    });
-    if (!c) return (g.scrollLeft = 0);
-    const cw = c.offsetWidth + 10;
-    g.scrollLeft = Math.max(0, c.offsetLeft - g.offsetLeft - 16 - cw);
+    const W = g.clientWidth - 28,
+      gap = 10,
+      r2 = g.classList.contains("r2"),
+      c = Math.max(r2 ? 2 : 3, Math.ceil((W + gap) / ((r2 ? 210 : 160) + gap))),
+      cw = (W - gap * (c - 1)) / c;
+    g.style.setProperty("--c", c);
+    g.style.setProperty("--ch", Math.round(r2 ? Math.min(270, Math.max(210, cw * 1.3)) : Math.min(196, Math.max(140, cw * 1.2))) + "px");
   }
   function barre(g) {
     const C = g.closest(".bqcorps"),
@@ -627,7 +618,7 @@ ${pkAchat(k, 1)}
   /* grille + barre + tri en bas ; garde la position si la même vue est redessinée */
   function grille(C, v, cartesH, F, fk, act2, vide, r2) {
     const old = C.querySelector(".bqg"),
-      sx = old && old.dataset.v === v ? old.scrollLeft : 0;
+      sx = old && old.dataset.v === v ? old.scrollTop : 0;
     const haut = C.querySelector(".bqhaut"),
       hh = haut ? haut.outerHTML : "";
     C.innerHTML =
@@ -636,7 +627,7 @@ ${pkAchat(k, 1)}
       `<div class="bqrl"><div class="bqbar"><i></i></div>${F.length > 1 ? `<div class="bqft tx">${F.map(([k, nm, n]) => `<button data-a="${act2}" data-v="${k}" class="${k === fk ? "on" : ""}" aria-label="${nm}">${k === "all" ? '<b class="all"></b>' : ""}<span>${nm}</span>${null != n ? `<i>${n}</i>` : ""}</button>`).join("")}</div>` : ""}</div>`;
     const g = C.querySelector(".bqg");
     taille(g);
-    g.scrollLeft = sx;
+    g.scrollTop = sx;
     g.onscroll = () => barre(g);
     barre(g);
     return g;
@@ -657,9 +648,13 @@ ${pkAchat(k, 1)}
   };
   const IVT = [
     ["fish", "Poissons", () => FS("rouge"), ["#ffe08a", "#f39a3a"], "fish", "bqit"],
-    ["deco", "Décors", () => DS("chateau"), ["#9fe0ff", "#3a86d6"], "deco", "bqit"],
-    ["pco", "Plantes et coraux", () => DS("corail"), ["#b9f0a8", "#3fae6a"], "pco", "bqit"],
+    ["deco", "Décorations", () => DS("chateau"), ["#9fe0ff", "#3a86d6"], "deco", "bqit"],
+    ["mar", "Animaux marins", () => FS("tortue"), ["#a8f0e0", "#2aa08e"], "mar", "bqit"],
+    ["spe", "Spécial", () => STAR, ["#e0c6ff", "#8a5ee0"], "spe", "bqit"],
+    ["aq", "Mon aquarium", () => HUB, ["#bfe6ff", "#3f7fcf"], "aq", "bqit"],
   ];
+  const HUB =
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="90" rx="34" ry="5" fill="#0e1f2c" opacity=".15"/><circle cx="50" cy="48" r="38" fill="#dfe8f2"/><circle cx="50" cy="48" r="38" fill="none" stroke="#9fb2c8" stroke-width="3"/><circle cx="50" cy="48" r="29" fill="#2f8fd0"/><path d="M21 56c8-4 14 2 22-2s14-6 22-2 10 4 14 2v6a29 29 0 0 1-58 0z" fill="#e8d6a8"/><path d="M38 40c5-5 13-5 18 0l6-5v10l-6-5c-5 5-13 5-18 0z" fill="#ffa63a"/><circle cx="42" cy="39" r="1.6" fill="#1a2240"/><circle cx="64" cy="30" r="3" fill="#fff" opacity=".7"/><circle cx="58" cy="24" r="2" fill="#fff" opacity=".6"/><path d="M30 30a24 24 0 0 1 14-10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/><g fill="#9fb2c8"><circle cx="50" cy="12" r="3"/><circle cx="86" cy="48" r="3"/><circle cx="50" cy="84" r="3"/><circle cx="14" cy="48" r="3"/></g></svg>';
   const IV = { tab: "fish", f: "all", arm: null };
   window.BQI = IV;
   const BT = { here: "Ranger", stored: "Mettre ici", away: "Déplacer ici" };
@@ -667,20 +662,21 @@ ${pkAchat(k, 1)}
     vignettes(1);
     const e = aqRead(),
       nm = aqNames(e),
-      tous = { fish: [], deco: [], pco: [] };
+      tous = { fish: [], deco: [], mar: [], spe: [], aq: [] };
     FISH.filter((x) => e.f[x.id]).forEach((x) => {
       const aw = e.f[x.id].on ? null : ailleurs("f", x.id),
         s = e.f[x.id].on ? "here" : aw ? "away" : "stored";
-      tous.fish.push({ x, t: "f", s, aw, nom: nm[x.id] || x.n, m: speF(x) ? "s-" + cat(x) : "m-" + theme(x, "f") });
+      tous[speF(x) ? "spe" : marin(x) ? "mar" : "fish"].push({ x, t: "f", s, aw, nom: nm[x.id] || x.n, m: speF(x) ? "s-" + cat(x) : "m-" + theme(x, "f"), lv: lvl(x, "f") });
     });
     DECO.filter((x) => void 0 !== e.d[x.id]).forEach((x) => {
       const aw = e.d[x.id] ? null : ailleurs("d", x.id),
         s = e.d[x.id] ? "here" : aw ? "away" : "stored";
-      tous[PLANTES.has(x.id) ? "pco" : "deco"].push({ x, t: "d", s, aw, nom: x.n, c: (e.dc && e.dc[x.id]) || 0, m: speD(x) ? "s-" + cat(x) : "m-" + theme(x, "d") });
+      tous[speD(x) ? "spe" : "deco"].push({ x, t: "d", s, aw, nom: x.n, c: (e.dc && e.dc[x.id]) || 0, m: speD(x) ? "s-" + cat(x) : "m-" + theme(x, "d"), lv: lvl(x, "d") });
     });
     tous[IV.tab] || (IV.tab = "fish");
-    const C = coque("bqi", "Inventaire", IVT, IV.tab),
-      L = tous[IV.tab],
+    const C = coque("bqi", "Inventaire", IVT, IV.tab);
+    if ("aq" === IV.tab) return monAquarium(C, e);
+    const L = tous[IV.tab],
       n = (s) => L.filter((o) => o.s === s).length,
       F = [
         ["all", "Tout", L.length],
@@ -690,16 +686,11 @@ ${pkAchat(k, 1)}
       ].filter((f) => f[0] === "all" || f[2] > 0);
     F.some((f) => f[0] === IV.f) || (IV.f = "all");
     const O = { here: 0, stored: 1, away: 2 },
-      vus = L.filter((o) => "all" === IV.f || o.s === IV.f).sort((a, b) => O[a.s] - O[b.s]);
-    /* en-tête : places, bonus, harmonie ; décors : déplacer / remettre */
-    const deco = "fish" !== IV.tab,
-      haut =
-        `<div class="bqhaut"><div class="bqis"><span><b>${aqOn(e).length}<i>/${aqMaxF()}</i></b>poissons ici</span><span><b>${aqDecN(e)}<i>/${aqMaxD()}</i></b>décors ici</span><span><b>×${frN(aqM(e) / 1e3)}</b>bonus</span>${window.aqHarm ? `<span class="${aqHarm(e) ? "on" : ""}"><b>+${aqHarm(e)} %</b>harmonie</span>` : ""}</div>` +
-        (deco
-          ? `<div class="bqia"><button class="bqib" data-a="aqed">${MV} Déplacer les décors</button>${Object.keys(e.p || {}).length ? '<button class="bqil" data-a="aqpr">Remettre à leur place</button>' : ""}</div>`
-          : "") +
-        "</div>";
-    C.querySelector(".bqhaut") ? (C.querySelector(".bqhaut").outerHTML = haut) : C.insertAdjacentHTML("afterbegin", haut);
+      vus = L.filter((o) => "all" === IV.f || o.s === IV.f).sort((a, b) => O[a.s] - O[b.s] || b.lv - a.lv);
+    /* décorations : déplacer / remettre (les chiffres de l'aquarium sont dans l'onglet « Mon aquarium ») */
+    const haut = "deco" === IV.tab ? `<div class="bqhaut"><div class="bqia">${DEPL(e)}</div></div>` : "",
+      h0 = C.querySelector(".bqhaut");
+    h0 ? (haut ? (h0.outerHTML = haut) : h0.remove()) : haut && C.insertAdjacentHTML("afterbegin", haut);
     const cartesH = vus
       .map((o) => {
         const { x, t, s, aw } = o,
@@ -715,6 +706,39 @@ ${pkAchat(k, 1)}
     grille(C, "inv:" + IV.tab + ":" + IV.f, cartesH, F, "bqif", L.length ? "Rien dans cette catégorie." : "Rien pour l’instant : va faire un tour à la boutique.");
     const l = $("#aql");
     l && (typeof aqpO === "function" && Object.keys(aqpO(e)).length ? (l.dataset.ps = aqpSig(e)) : delete l.dataset.ps);
+  }
+  const DEPL = (e) =>
+    `<button class="bqib" data-a="aqed">${MV} Déplacer les décors</button>${Object.keys(e.p || {}).length ? '<button class="bqil" data-a="aqpr">Remettre à leur place</button>' : ""}`;
+  /* onglet « Mon aquarium » (v1750, demandé, à la place de Packs) : vignette, places, bonus, harmonie */
+  function monAquarium(C, e) {
+    const J = window.AQJ,
+      md = (J && J.md()) || "a",
+      nom = (J && J.NM && J.NM[md]) || "Aquarium",
+      nF = aqOn(e).length,
+      nD = aqDecN(e),
+      mF = aqMaxF(),
+      mD = aqMaxD(),
+      h = window.aqHarm ? aqHarm(e) : 0,
+      b = aqM(e) / 1e3,
+      rg = FISH.filter((x) => e.f[x.id] && !e.f[x.id].on).length,
+      dr = DECO.filter((x) => 0 === e.d[x.id]).length,
+      tuile = (v, m, t, on) => `<div class="bqat${on ? " on" : ""}"><b>${v}${null != m ? `<i>/${m}</i>` : ""}</b><span>${t}</span></div>`;
+    C.innerHTML =
+      `<div class="bqaq"><div class="bqav"><span class="bqavn">${esc(nom)}</span></div>` +
+      `<div class="bqag">${tuile(nF, mF, "poissons ici", nF >= mF)}${tuile(nD, mD, "décors ici", nD >= mD)}${tuile("×" + frN(b), null, "bonus des décors", b > 1)}${window.aqHarm ? tuile("+" + h + " %", null, "harmonie", h > 0) : ""}</div>` +
+      `<ul class="bqal">` +
+      `<li><b>Bonus des décors</b> : chaque décor posé fait gagner plus de bulles à tes poissons.</li>` +
+      (window.aqHarm ? `<li><b>Harmonie</b> : +1 % de bulles par décor du thème de cet aquarium (✦), jusqu’à +20 %.</li>` : "") +
+      `<li><b>Rangés</b> : ${rg} poisson${rg > 1 ? "s" : ""} et ${dr} décor${dr > 1 ? "s" : ""} dans ta réserve.</li></ul>` +
+      `<div class="bqia">${DEPL(e)}</div></div>`;
+    try {
+      const v = AQMES.vignette(md),
+        c = document.createElement("canvas");
+      c.width = 440;
+      c.height = Math.round((440 * v.height) / v.width);
+      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+      C.querySelector(".bqav").prepend(c);
+    } catch (x) {}
   }
   const MV = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -806,9 +830,8 @@ ${pkAchat(k, 1)}
       const g = gVis();
       if (!g) return;
       const c = g.querySelector(".bqc"),
-        cw = c ? c.offsetWidth + 10 : 160,
-        n = Math.max(1, Math.floor((g.clientWidth - 16) / cw) - 1);
-      g.scrollBy({ left: +d * n * cw, behavior: calme() ? "auto" : "smooth" });
+        ch = c ? c.offsetHeight + 10 : 160;
+      g.scrollBy({ top: +d * ch, behavior: calme() ? "auto" : "smooth" });
     },
     bqlk: (m) => {
       m && (typeof shToast === "function" ? shToast(m) : msg(m));
@@ -820,7 +843,7 @@ ${pkAchat(k, 1)}
     const _o = aqOpenSh;
     aqOpenSh = function (k) {
       const sh = $("#aqsh");
-      sh && !sh.classList.contains("open") && SHOP.includes(k) && ((S.frais = 1), (S.f = { fish: "t", deco: "t", pco: "t", spe: "t" }));
+      sh && !sh.classList.contains("open") && SHOP.includes(k) && ((S.frais = 1), (S.f = { fish: "t", deco: "t", mar: "t", spe: "t" }));
       SHOP.includes(k) && !jardin() && vignettes(1);
       return _o.apply(this, arguments);
     };
@@ -867,13 +890,13 @@ ${pkAchat(k, 1)}
     let d = null;
     document.addEventListener("pointerdown", (e) => {
       const g = e.pointerType === "mouse" && e.target.closest && e.target.closest("#aqsh .bqg");
-      d = g ? { g, x: e.clientX, s: g.scrollLeft, m: 0 } : null;
+      d = g ? { g, y: e.clientY, s: g.scrollTop, m: 0 } : null;
     });
     document.addEventListener("pointermove", (e) => {
       if (!d) return;
-      const dx = e.clientX - d.x;
-      Math.abs(dx) > 6 && (d.m = 1);
-      d.m && (d.g.scrollLeft = d.s - dx);
+      const dy = e.clientY - d.y;
+      Math.abs(dy) > 6 && (d.m = 1);
+      d.m && (d.g.scrollTop = d.s - dy);
     });
     document.addEventListener("pointerup", () => {
       if (d && d.m) {
@@ -888,8 +911,8 @@ ${pkAchat(k, 1)}
       g && (taille(g), barre(g));
     });
     document.addEventListener("keydown", (e) => {
-      if (!$("#aqsh.open.bq2") || !["ArrowLeft", "ArrowRight"].includes(e.key) || e.target.closest("input,textarea")) return;
-      act.bqar("ArrowRight" === e.key ? 1 : -1);
+      if (!$("#aqsh.open.bq2") || !["ArrowUp", "ArrowDown"].includes(e.key) || e.target.closest("input,textarea")) return;
+      (e.preventDefault(), act.bqar("ArrowDown" === e.key ? 1 : -1));
     });
   }
 })();

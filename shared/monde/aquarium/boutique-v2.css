@@ -1513,3 +1513,128 @@ body.calm .bqkpop {
 body:has(.bqkpop) #gtoast {
   z-index: 9100;
 }
+
+/* v1750 (demandé) : grilles en défilement vertical (boutique, inventaire, jardins), onglets Animaux marins et Mon aquarium */
+.bq .bqg {
+  grid-auto-flow: row;
+  grid-template-rows: none;
+  grid-template-columns: repeat(var(--c, 3), minmax(0, 1fr));
+  grid-auto-rows: var(--ch, 150px);
+  grid-auto-columns: auto;
+  padding: 2px 14px 18px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-snap-type: none;
+  scroll-padding: 8px 0;
+  touch-action: pan-y;
+}
+.bq .bqar,
+.bq .bqbar {
+  display: none;
+}
+.bq .bqrl {
+  padding-top: 8px;
+}
+.bq .bqrl:not(:has(.bqft)) {
+  padding: 0;
+}
+.bqbg.t-mar {
+  --l: 170, 250, 225;
+  --h1: #23879a;
+  --h2: #1f6490;
+}
+.bqbg.t-aq {
+  --l: 200, 230, 255;
+  --h1: #3478b0;
+  --h2: #275a9c;
+}
+.bqaq {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 20px;
+}
+.bqav {
+  position: relative;
+  height: 150px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #2f6aa8;
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    0 6px 16px rgba(0, 20, 60, 0.3);
+}
+.bqav canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bqavn {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: #fff;
+  color: #1d2f6e;
+  font-weight: 900;
+  font-size: 15px;
+  box-shadow: 0 3px 8px rgba(10, 20, 60, 0.3);
+}
+.bqag {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.bqat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 6px;
+  border-radius: 20px;
+  background: rgba(10, 22, 60, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.bqat b {
+  font-size: 24px;
+  font-weight: 900;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.bqat b i {
+  font-style: normal;
+  font-size: 15px;
+  opacity: 0.7;
+}
+.bqat span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #c4d2f2;
+}
+.bqat.on b {
+  color: #ffe9a8;
+}
+.bqal {
+  margin: 14px 2px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #e2ecff;
+}
+.bqal li {
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.bqal b {
+  color: #fff;
+}
+.bqaq .bqia {
+  margin-top: 12px;
+  justify-content: center;
+}

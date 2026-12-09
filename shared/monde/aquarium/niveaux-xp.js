@@ -189,11 +189,11 @@
       fermerCarte();
       try {
         $(".aqfs") || aquaScreen();
-        aqTabTo("fish");
+        aqTabTo(F && typeof aqFC === "function" && "mar" === aqFC(F) ? "mar" : "fish"); /* v1750 : animaux marins dans leur onglet */
         setTimeout(() => {
           const b = F && (document.querySelector(`#aqsh.bq2 .bqc[data-k="f:${F.id}"]`) || document.querySelector(`#aql [data-v="f:${F.id}"]`)),
             i = b && b.closest(".bqc,.ai");
-          i && (i.scrollIntoView({ block: "nearest", inline: "center", behavior: calme() ? "auto" : "smooth" }), i.classList.add("aqhl"));
+          i && (i.scrollIntoView({ block: "center", inline: "nearest", behavior: calme() ? "auto" : "smooth" }), i.classList.add("aqhl"));
         }, 380);
       } catch (x) {}
     });
