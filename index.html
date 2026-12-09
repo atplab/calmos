@@ -99834,7 +99834,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1760 · gs1012";
+const APPV = "v1761 · gs1013";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -214250,7 +214250,7 @@ body:has(.bqkpop) #gtoast {
     injCru();
   } catch (x) {}
   if (window.PKS && !PKS.crustaces)
-    PKS.crustaces = { n: "Pack Crustacés", px: "2,99 $", fl: 300, f: CRU.map((c) => c.id), d: [], w: null, dt: new Date(2026, 11, 12).getTime() }; /* en vente le samedi 12 déc. 2026 (demandé) */
+    PKS.crustaces = { n: "Pack Crustacés", px: "2,99 $", fl: 300, f: CRU.map((c) => c.id), d: [], w: null, dt: 0 }; /* en vente dès maintenant (demandé le 9 déc. 2026, avant le 12) */
   if (window.aqPkGrant) {
     const _g = aqPkGrant;
     window.aqPkGrant = function (k) {
