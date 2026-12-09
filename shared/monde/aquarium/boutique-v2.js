@@ -24,7 +24,7 @@
       '<ellipse cx="52" cy="62" rx="30" ry="4" fill="#0e1f2c" opacity=".14"/><path d="M31 57c-7-21 8-43 30-41 17 2 23 18 17 31-4 8-12 12-21 12z" fill="#f2e6d0"/><path d="M31 57c-3-8-2-16 2-22 2 10 9 18 20 21-8 3-16 3-22 1z" fill="#d9c6a4"/><path d="M39 52c-2-14 8-26 20-24 10 2 12 12 8 18" stroke="#d2b88e" stroke-width="5" fill="none"/><path d="M51 44c0-6 6-8 8-4" stroke="#c4a67a" stroke-width="4" fill="none"/><ellipse cx="46" cy="25" rx="9" ry="4" fill="#fff" opacity=".7"/><path d="M27 50c-7-4-9-12-3-15 4-1 7 2 9 6z" fill="#e04a2c"/><path d="M24 38c3-1 5 0 6 2" stroke="#ff8a6a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M28 55l-10 6M32 57l-6 8" stroke="#d83a24" stroke-width="4" stroke-linecap="round"/><path d="M25 40v-9M32 40v-8" stroke="#d83a24" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="30" r="3.2" fill="#fff"/><circle cx="32" cy="31" r="3.2" fill="#fff"/><circle cx="25.6" cy="30.4" r="1.7" fill="#1a2240"/><circle cx="32.6" cy="31.4" r="1.7" fill="#1a2240"/>',
     ),
     zv_homard: W(
-      '<path d="M86 36l9-6-2 10 2 10-9-6z" fill="#e8603a"/><path d="M29 36c0-8 10-12 25-12h20c8 0 14 6 14 12s-6 12-14 12H54c-15 0-25-4-25-12z" fill="#2f63b4"/><path d="M29 38c0 7 10 10 25 10h20c8 0 14-5 14-10-5 4-11 6-17 6H52c-10 0-18-2-23-6z" fill="#21498c"/><path d="M58 26v20M68 26v20M78 28v16" stroke="#1d4280" stroke-width="2.4"/><ellipse cx="49" cy="30" rx="14" ry="3.5" fill="#8ab4ee" opacity=".6"/><path d="M30 32c-8-4-14-2-18-8 8-4 14-2 18 4M30 40c-8 4-14 2-18 8 8 4 14 2 18-4" fill="#2a5aa8"/><path d="M14 22c-8-4-10-10-6-12 4 2 8 4 10 10zM14 50c-8 4-10 10-6 12 4-2 8-4 10-10z" fill="#e8603a"/><path d="M32 30L8 12M32 42L8 60" stroke="#e8603a" stroke-width="1.2"/><circle cx="34" cy="32" r="2.8" fill="#1a2240"/><circle cx="34.8" cy="31.2" r=".9" fill="#fff"/><path d="M44 48l-3 8M52 48l-2 9M60 48l-1 9" stroke="#1d4280" stroke-width="2" stroke-linecap="round"/>',
+      '<path d="M86 36l9-6-2 10 2 10-9-6z" fill="#e8603a"/><path d="M29 36c0-8 10-12 25-12h20c8 0 14 6 14 12s-6 12-14 12H54c-15 0-25-4-25-12z" fill="#6b5228"/><path d="M29 38c0 7 10 10 25 10h20c8 0 14-5 14-10-5 4-11 6-17 6H52c-10 0-18-2-23-6z" fill="#5a4220"/><path d="M58 26v20M68 26v20M78 28v16" stroke="#4a3818" stroke-width="2.4"/><ellipse cx="49" cy="30" rx="14" ry="3.5" fill="#a8844c" opacity=".6"/><path d="M30 32c-8-4-14-2-18-8 8-4 14-2 18 4M30 40c-8 4-14 2-18 8 8 4 14 2 18-4" fill="#9a4a22"/><path d="M14 22c-8-4-10-10-6-12 4 2 8 4 10 10zM14 50c-8 4-10 10-6 12 4-2 8-4 10-10z" fill="#e8603a"/><path d="M32 30L8 12M32 42L8 60" stroke="#e8603a" stroke-width="1.2"/><circle cx="34" cy="32" r="2.8" fill="#1a2240"/><circle cx="34.8" cy="31.2" r=".9" fill="#fff"/><path d="M44 48l-3 8M52 48l-2 9M60 48l-1 9" stroke="#4a3818" stroke-width="2" stroke-linecap="round"/>',
     ),
   };
   try {
@@ -34,7 +34,7 @@
     { id: "crabe", n: "Crabe", p: 210, sh: "zv_crabe", b: "#e05a2a", f: "#fbe8d8", sz: 0.9 },
     { id: "crevette", n: "Crevette nettoyeuse", p: 250, sh: "zv_crevette", b: "#ffc890", f: "#d8302a", sz: 0.8 },
     { id: "bernard", n: "Bernard-l'ermite", p: 280, sh: "zv_bernard", b: "#f2e6d0", f: "#d83a24", sz: 0.9 },
-    { id: "homard", n: "Homard bleu", p: 520, sh: "zv_homard", b: "#2a5aa8", f: "#e8603a", sz: 1.1 },
+    { id: "homard", n: "Homard", p: 520, sh: "zv_homard", b: "#6b5228", f: "#d8582a", sz: 1.1 },
   ].map((e) => ({ ...e, pk: "crustaces", pack: "crustaces", nv: 1 }));
   const cru = (id) => FISH.find((x) => x.id === id) || CRU.find((x) => x.id === id);
   const injCru = () =>
@@ -292,7 +292,7 @@
     },
     crustaces: {
       c: ["#ffb08a", "#c0504a"],
-      cont: "4 crustacés pour tous tes aquariums",
+      cont: "4 crustacés · 4 décors pour tous tes aquariums",
       sc: () =>
         `<div class="a" style="left:4%;bottom:4%;width:34%;height:46%">${FS("crabe")}</div><div class="a" style="left:31%;top:14%;width:40%;height:46%">${FS("homard")}</div><div class="a" style="right:4%;bottom:4%;width:30%;height:46%">${FS("bernard")}</div><div class="a" style="left:46%;bottom:2%;width:22%;height:32%">${FS("crevette")}</div>`,
     },

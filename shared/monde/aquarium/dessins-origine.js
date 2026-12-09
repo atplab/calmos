@@ -1344,9 +1344,9 @@
       `</g>`;
   }
 
-  /* ---------- Homard bleu (vu de dessus, tête à droite) : carapace bleu nuit mouchetée de clair, abdomen en
+  /* ---------- Homard (vu de dessus, tête à droite) : carapace brun olive mouchetée de sombre, abdomen en
      anneaux et queue en éventail, grosse pince broyeuse et pince fine, six pattes, longues antennes rouge orangé,
-     petits yeux noirs ---------- */
+     pinces et pattes orangées, petits yeux noirs ---------- */
   {
     const S = 50, ox = 37.6, oy = 25, P = (x, z) => [f1(ox + x * S), f1(oy + z * S)];
     const ry = (x, z, a) => [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)];
@@ -1356,39 +1356,39 @@
         const [u, v] = ry(x, z, a);
         return P(-0.482 + u, v).map(Number);
       });
-      return `<path d="${cr(L)}" fill="url(#ZoHoB)"/><path d="${cr(L)}" fill="none" stroke="#5a8ad0" stroke-width=".4" opacity=".7"/>`;
+      return `<path d="${cr(L)}" fill="url(#ZoHoB)"/><path d="${cr(L)}" fill="none" stroke="#a8844c" stroke-width=".4" opacity=".7"/>`;
     };
     const ant = (sd) => membre([[0, 0], [0.15, 0.04], [0.3, 0.12], [0.4, 0.25], [0.35, 0.45]].map(([x, z]) => P(0.3 + x * 0.95, sd * (0.03 + z)).map(Number)), 0.8, "#e8603a");
-    const patte = (x, z, sd) => membre([[0, 0], [0.02, 0.11], [0.04, 0.2], [0.05, 0.26]].map(([u, v]) => P(x + u * 0.75, sd * (z + v * 0.75)).map(Number)), 1.5, "#2a5aa8");
+    const patte = (x, z, sd) => membre([[0, 0], [0.02, 0.11], [0.04, 0.2], [0.05, 0.26]].map(([u, v]) => P(x + u * 0.75, sd * (z + v * 0.75)).map(Number)), 1.5, "#9a4a22");
     const pince = (sd, s) => {
       const a = -0.15 * sd, T = (x, z) => {
         const [u, v] = ry(x, sd * z, a);
         return P(0.22 + u, sd * 0.08 + v).map(Number);
       };
       const [px, pz] = T(0.17, 0.08), rx = 0.07 * s * S, rz = 0.05 * s * S, [fx, fz] = T(0.2 + 0.11 * s, 0.08), [gx, gz] = T(0.2 + 0.1 * s, 0.08 + 0.025 * s);
-      return membre([T(0, 0), T(0.06, 0.06), T(0.13, 0.08)], 2.6 * s, "#24519c") +
+      return membre([T(0, 0), T(0.06, 0.06), T(0.13, 0.08)], 2.6 * s, "#5a4220") +
         ell(px, pz, rx, rz, "url(#ZoHoB)", ` transform="rotate(${f1(-a * 57.3 * sd * 0)} ${px} ${pz})"`) +
-        `<path d="M${f1(px + rx * 0.5)} ${f1(pz - rz * 0.55)}Q${f1((px + fx) / 2 + 1)} ${f1(pz - rz * 0.8)} ${f1(fx)} ${f1(fz - rz * 0.25)}Q${f1((px + fx) / 2 + 2)} ${f1(pz - rz * 0.05)} ${f1(px + rx * 0.7)} ${f1(pz)}Z" fill="#2a60b4"/>` +
-        `<g class="zvPec" style="animation-duration:${s > 1.4 ? 1.4 : 1.1}s;transform-origin:0 50%"><path d="M${f1(px + rx * 0.6)} ${f1(pz + rz * 0.1)}Q${f1((px + gx) / 2 + 2)} ${f1(pz + rz * 0.2)} ${f1(gx)} ${f1(gz + rz * 0.35 * sd)}Q${f1((px + gx) / 2)} ${f1(pz + rz * 0.85)} ${f1(px + rx * 0.4)} ${f1(pz + rz * 0.6)}Z" fill="#1f4d9e"/></g>` +
-        taches(9, px, pz, rx * 0.8, rz * 0.7, 0.4, 0.8, s * 7, "#b3d9ff", 0.55);
+        `<path d="M${f1(px + rx * 0.5)} ${f1(pz - rz * 0.55)}Q${f1((px + fx) / 2 + 1)} ${f1(pz - rz * 0.8)} ${f1(fx)} ${f1(fz - rz * 0.25)}Q${f1((px + fx) / 2 + 2)} ${f1(pz - rz * 0.05)} ${f1(px + rx * 0.7)} ${f1(pz)}Z" fill="#c0562a"/>` +
+        `<g class="zvPec" style="animation-duration:${s > 1.4 ? 1.4 : 1.1}s;transform-origin:0 50%"><path d="M${f1(px + rx * 0.6)} ${f1(pz + rz * 0.1)}Q${f1((px + gx) / 2 + 2)} ${f1(pz + rz * 0.2)} ${f1(gx)} ${f1(gz + rz * 0.35 * sd)}Q${f1((px + gx) / 2)} ${f1(pz + rz * 0.85)} ${f1(px + rx * 0.4)} ${f1(pz + rz * 0.6)}Z" fill="#a8461e"/></g>` +
+        taches(9, px, pz, rx * 0.8, rz * 0.7, 0.4, 0.8, s * 7, "#2a1f0c", 0.55);
     };
     D.zv_homard =
-      "<defs>" + rad("ZoHoB", [[0, "#3a6cc0"], [0.6, "#1f4d9e"], [1, "#163a7a"]], 0.4, 0.35, 0.75) + "</defs>" +
+      "<defs>" + rad("ZoHoB", [[0, "#8a6c36"], [0.6, "#5e4822"], [1, "#3a2c12"]], 0.4, 0.35, 0.75) + "</defs>" +
       `<g class="zvW tWiggle">` +
       `<g class="zvRip" style="animation-duration:2.8s;transform-origin:0 50%">${ant(-1) + ant(1)}</g>` +
       [[0.12, 0.08], [0.05, 0.09], [-0.02, 0.09]].map(([x, z]) => patte(x, z, -1) + patte(x, z, 1)).join("") +
       `<g class="zvTail" style="animation-duration:1.6s;transform-origin:100% 50%">${lobe(0.95) + lobe(-0.95) + lobe(0.5) + lobe(-0.5) + lobe(0)}</g>` +
       ABD.slice().reverse().map(([x, a, b]) => {
         const [cx, cz] = P(x, 0);
-        return ell(cx, cz, a * S, b * S, "url(#ZoHoB)") + `<path d="M${f1(+cx + a * S * 0.55)} ${f1(+cz - b * S * 0.9)}Q${f1(+cx + a * S * 0.9)} ${cz} ${f1(+cx + a * S * 0.55)} ${f1(+cz + b * S * 0.9)}" stroke="#163a7a" stroke-width=".6" fill="none"/>`;
+        return ell(cx, cz, a * S, b * S, "url(#ZoHoB)") + `<path d="M${f1(+cx + a * S * 0.55)} ${f1(+cz - b * S * 0.9)}Q${f1(+cx + a * S * 0.9)} ${cz} ${f1(+cx + a * S * 0.55)} ${f1(+cz + b * S * 0.9)}" stroke="#3a2c12" stroke-width=".6" fill="none"/>`;
       }).join("") +
-      taches(14, ...P(-0.28, 0).map(Number), 14, 3.6, 0.35, 0.7, 4, "#b3d9ff", 0.5) +
+      taches(14, ...P(-0.28, 0).map(Number), 14, 3.6, 0.35, 0.7, 4, "#2a1f0c", 0.5) +
       pince(1, 1.5) + pince(-1, 1.25) +
       /* céphalothorax et rostre */
-      `<path d="M${P(0.3, -0.016).join(" ")}L${P(0.39, 0).join(" ")}L${P(0.3, 0.016).join(" ")}Z" fill="#24519c"/>` +
+      `<path d="M${P(0.3, -0.016).join(" ")}L${P(0.39, 0).join(" ")}L${P(0.3, 0.016).join(" ")}Z" fill="#5a4220"/>` +
       ell(...P(0.1, 0).map(Number), 0.2 * S, 0.1 * S, "url(#ZoHoB)") +
-      taches(16, ...P(0.08, 0).map(Number), 8.4, 4, 0.35, 0.8, 9, "#b3d9ff", 0.55) +
-      `<path d="M${P(-0.02, -0.07).join(" ")}Q${P(0.04, 0).join(" ")} ${P(-0.02, 0.07).join(" ")}" stroke="#163a7a" stroke-width=".6" fill="none" opacity=".7"/>` +
+      taches(16, ...P(0.08, 0).map(Number), 8.4, 4, 0.35, 0.8, 9, "#2a1f0c", 0.55) +
+      `<path d="M${P(-0.02, -0.07).join(" ")}Q${P(0.04, 0).join(" ")} ${P(-0.02, 0.07).join(" ")}" stroke="#3a2c12" stroke-width=".6" fill="none" opacity=".7"/>` +
       `<ellipse cx="${P(0.06, 0)[0]}" cy="${f1(oy - 2.4)}" rx="6" ry="1.2" fill="#fff" opacity=".25"/>` +
       mignon(...P(0.285, -0.04).map(Number), 1.8) + mignon(...P(0.285, 0.04).map(Number), 1.8) +
       `</g>`;

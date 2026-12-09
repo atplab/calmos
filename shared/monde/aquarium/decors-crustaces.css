@@ -1,0 +1,178 @@
+/* Décors du Pack Crustacés (decors-crustaces.js). dpr-* repos, dpt-* toucher (.dtap), dpv-* visite
+   (.dvcas homard, .dvcoq bernard-l'ermite, .dvmer crevette, .dvsea crabe) ; dpx-* = pose au repos (sans animation). */
+.dc .dpx-cq,
+.dc .dpx-sea {
+  transform-box: view-box;
+}
+.dc .dpr-xsab > g {
+  opacity: 0;
+}
+
+/* ---------- repos ---------- */
+.tank .dc .dpr-xbou {
+  animation: dcrBou 3.4s ease-in-out infinite alternate;
+}
+@keyframes dcrBou {
+  from {
+    transform: translate(0, 0) rotate(-3deg);
+  }
+  to {
+    transform: translate(-0.8px, 1.6px) rotate(4deg);
+  }
+}
+.tank .dc .dpr-xsab > g {
+  animation: dcrSab 2.1s ease-in infinite;
+}
+@keyframes dcrSab {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-0.6px, 7px);
+  }
+}
+/* coquilles posées en désordre (rangées par taille pendant le toucher et la visite) */
+.dc .dpx-cq {
+  transform: translate(var(--tx), 0) rotate(var(--r));
+}
+/* seau un peu penché au repos */
+.dc .dpx-sea {
+  transform: rotate(-6deg);
+}
+
+/* ---------- toucher ---------- */
+.dc.dtap .dpt-xtra {
+  animation: dcrTra 2.1s ease-in-out both;
+}
+@keyframes dcrTra {
+  0% {
+    transform: rotate(0);
+  }
+  22%,
+  70% {
+    transform: rotate(-62deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.dc.dtap .dpx-cq {
+  animation: dcrCq 2.1s ease-in-out var(--dl) both;
+}
+@keyframes dcrCq {
+  0% {
+    transform: translate(var(--tx), 0) rotate(var(--r));
+  }
+  10% {
+    transform: translate(var(--tx), -3px) rotate(var(--r));
+  }
+  38%,
+  78% {
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    transform: translate(var(--tx), 0) rotate(var(--r));
+  }
+}
+.dc.dtap .dpt-xmjo {
+  animation: dcrMjo 2.1s ease-in-out both;
+}
+@keyframes dcrMjo {
+  0% {
+    transform: rotate(0);
+  }
+  25%,
+  65% {
+    transform: rotate(12deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.dc.dtap .dpt-xsea {
+  animation: dcrSea 1.9s ease-in-out both;
+}
+@keyframes dcrSea {
+  0% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-12deg);
+  }
+  55% {
+    transform: rotate(2deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+/* ---------- visites ---------- */
+.dc.dvcas .dpv-xtra {
+  animation: dcrTraV 5s ease-in-out both;
+}
+@keyframes dcrTraV {
+  0% {
+    transform: rotate(0);
+  }
+  12%,
+  82% {
+    transform: rotate(-58deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.dc.dvcoq .dpx-cq {
+  animation: dcrCqV 5s ease-in-out var(--dl) both;
+}
+@keyframes dcrCqV {
+  0% {
+    transform: translate(var(--tx), 0) rotate(var(--r));
+  }
+  18%,
+  84% {
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    transform: translate(var(--tx), 0) rotate(var(--r));
+  }
+}
+.dc.dvmer .dpv-xmjo {
+  animation: dcrMjoV 5s ease-in-out both;
+}
+@keyframes dcrMjoV {
+  0% {
+    transform: rotate(0);
+  }
+  12%,
+  86% {
+    transform: rotate(10deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.dc.dvsea .dpv-xsea {
+  animation: dcrSeaV 5s ease-in-out both;
+}
+@keyframes dcrSeaV {
+  0% {
+    transform: rotate(0);
+  }
+  14%,
+  84% {
+    transform: rotate(-9deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}

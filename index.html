@@ -99817,7 +99817,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1733 · gs985";
+const APPV = "v1735 · gs987";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -191558,7 +191558,7 @@ const AQ3 = (() => {
     { id: "crabe", n: "Crabe", p: 210, sh: "zv_clown", b: "#e05a2a", f: "#fbe8d8", sz: 0.9 , pack: "crustaces" },
     { id: "crevette", n: "Crevette nettoyeuse", p: 250, sh: "zv_hippo", b: "#ffc890", f: "#d8302a", sz: 0.8 , pack: "crustaces" },
     { id: "bernard", n: "Bernard-l'ermite", p: 280, sh: "zv_globe", b: "#f2e6d0", f: "#d83a24", sz: 0.9 , pack: "crustaces" },
-    { id: "homard", n: "Homard bleu", p: 520, sh: "zv_lune", b: "#2a5aa8", f: "#e8603a", sz: 1.1 , pack: "crustaces" },
+    { id: "homard", n: "Homard", p: 520, sh: "zv_lune", b: "#6b5228", f: "#d8582a", sz: 1.1 , pack: "crustaces" },
     { id: "flowerhorn", n: "Flowerhorn", p: 640, sh: "zn_flowerhorn", b: "#e8485a", f: "#ffe0e0", sz: 1.1 },
     { id: "channa", n: "Channa aristonei", p: 700, sh: "zn_channa", b: "#2a6ab0", f: "#ff8a30", sz: 1.1 },
     { id: "mainrouge", n: "Poisson à main rouge", p: 360, sh: "zn_mainrouge", b: "#e8505c", f: "#ffd0d0", sz: 0.8 },
@@ -199763,7 +199763,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
   };
 
   /* =====================================================================================
-     HOMARD — bleu (le rare homard bleu) moucheté de clair, grosse pince broyeuse et pince fine, longues
+     HOMARD — brun olive moucheté de sombre, dessous et pinces orangés, grosse pince broyeuse et pince fine, longues
      antennes rouge orangé, abdomen en anneaux et queue en éventail, petites pattes. Marche au fond.
      Repos : agite ses longues antennes. Toucher : lève ses grosses pinces grandes ouvertes et les claque.
      Repas : casse le flocon avec sa grosse pince avant de le manger. Visite : toc d'une antenne ; antennes
@@ -199776,12 +199776,12 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
       0xffffff,
       "homardCar",
       `#include <color_fragment>
-vec3 c=mix(vec3(0.5,0.68,0.9),vec3(0.12,0.3,0.62),smoothstep(-0.03,0.04,vS.y));
-c=mix(c,vec3(0.7,0.85,1.0),step(0.7,vn(vS*50.0))*0.4);c*=0.9+0.15*fbm(vS*22.0);
+vec3 c=mix(vec3(0.82,0.46,0.2),vec3(0.34,0.27,0.12),smoothstep(-0.03,0.04,vS.y));
+c=mix(c,vec3(0.14,0.1,0.04),step(0.7,vn(vS*50.0))*0.45);c*=0.9+0.15*fbm(vS*22.0);
 diffuseColor.rgb=pow(c,vec3(2.2));`,
       null,
       null,
-      "0.8,0.9,1.0",
+      "1.0,0.9,0.75",
       "0.45",
     );
     const ABD = [];
@@ -211846,11 +211846,13 @@ body.calm .tank .dc [class^="dpv-"] > g {
           setTimeout(() => (enCours[id] = 0), V.dur * 1000 + 500);
         }, 100);
     };
-    Object.keys(VISITES).forEach((id) => {
+    /* planifier(id) : une visite toutes les 30–56 s (aussi pour les décors ajoutés ailleurs, ex. Pack Crustacés) */
+    const planifier = (id) => {
       const boucle = () => (setTimeout(boucle, 30000 + Math.random() * 26000), visite(id));
       setTimeout(boucle, 14000 + Math.random() * 12000);
-    });
-    window.AQVIS = { lancer: (id) => ((enCours[id] = 0), visite(id, 1)), VISITES };
+    };
+    Object.keys(VISITES).forEach(planifier);
+    window.AQVIS = { lancer: (id) => ((enCours[id] = 0), visite(id, 1)), VISITES, planifier };
   }
 })();
 </script><style id="aqbq2c">/* Nouvelle boutique de l'aquarium (boutique-v2.js) */
@@ -212855,7 +212857,7 @@ body.calm .bqtb button.on i {
       '<ellipse cx="52" cy="62" rx="30" ry="4" fill="#0e1f2c" opacity=".14"/><path d="M31 57c-7-21 8-43 30-41 17 2 23 18 17 31-4 8-12 12-21 12z" fill="#f2e6d0"/><path d="M31 57c-3-8-2-16 2-22 2 10 9 18 20 21-8 3-16 3-22 1z" fill="#d9c6a4"/><path d="M39 52c-2-14 8-26 20-24 10 2 12 12 8 18" stroke="#d2b88e" stroke-width="5" fill="none"/><path d="M51 44c0-6 6-8 8-4" stroke="#c4a67a" stroke-width="4" fill="none"/><ellipse cx="46" cy="25" rx="9" ry="4" fill="#fff" opacity=".7"/><path d="M27 50c-7-4-9-12-3-15 4-1 7 2 9 6z" fill="#e04a2c"/><path d="M24 38c3-1 5 0 6 2" stroke="#ff8a6a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M28 55l-10 6M32 57l-6 8" stroke="#d83a24" stroke-width="4" stroke-linecap="round"/><path d="M25 40v-9M32 40v-8" stroke="#d83a24" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="30" r="3.2" fill="#fff"/><circle cx="32" cy="31" r="3.2" fill="#fff"/><circle cx="25.6" cy="30.4" r="1.7" fill="#1a2240"/><circle cx="32.6" cy="31.4" r="1.7" fill="#1a2240"/>',
     ),
     zv_homard: W(
-      '<path d="M86 36l9-6-2 10 2 10-9-6z" fill="#e8603a"/><path d="M29 36c0-8 10-12 25-12h20c8 0 14 6 14 12s-6 12-14 12H54c-15 0-25-4-25-12z" fill="#2f63b4"/><path d="M29 38c0 7 10 10 25 10h20c8 0 14-5 14-10-5 4-11 6-17 6H52c-10 0-18-2-23-6z" fill="#21498c"/><path d="M58 26v20M68 26v20M78 28v16" stroke="#1d4280" stroke-width="2.4"/><ellipse cx="49" cy="30" rx="14" ry="3.5" fill="#8ab4ee" opacity=".6"/><path d="M30 32c-8-4-14-2-18-8 8-4 14-2 18 4M30 40c-8 4-14 2-18 8 8 4 14 2 18-4" fill="#2a5aa8"/><path d="M14 22c-8-4-10-10-6-12 4 2 8 4 10 10zM14 50c-8 4-10 10-6 12 4-2 8-4 10-10z" fill="#e8603a"/><path d="M32 30L8 12M32 42L8 60" stroke="#e8603a" stroke-width="1.2"/><circle cx="34" cy="32" r="2.8" fill="#1a2240"/><circle cx="34.8" cy="31.2" r=".9" fill="#fff"/><path d="M44 48l-3 8M52 48l-2 9M60 48l-1 9" stroke="#1d4280" stroke-width="2" stroke-linecap="round"/>',
+      '<path d="M86 36l9-6-2 10 2 10-9-6z" fill="#e8603a"/><path d="M29 36c0-8 10-12 25-12h20c8 0 14 6 14 12s-6 12-14 12H54c-15 0-25-4-25-12z" fill="#6b5228"/><path d="M29 38c0 7 10 10 25 10h20c8 0 14-5 14-10-5 4-11 6-17 6H52c-10 0-18-2-23-6z" fill="#5a4220"/><path d="M58 26v20M68 26v20M78 28v16" stroke="#4a3818" stroke-width="2.4"/><ellipse cx="49" cy="30" rx="14" ry="3.5" fill="#a8844c" opacity=".6"/><path d="M30 32c-8-4-14-2-18-8 8-4 14-2 18 4M30 40c-8 4-14 2-18 8 8 4 14 2 18-4" fill="#9a4a22"/><path d="M14 22c-8-4-10-10-6-12 4 2 8 4 10 10zM14 50c-8 4-10 10-6 12 4-2 8-4 10-10z" fill="#e8603a"/><path d="M32 30L8 12M32 42L8 60" stroke="#e8603a" stroke-width="1.2"/><circle cx="34" cy="32" r="2.8" fill="#1a2240"/><circle cx="34.8" cy="31.2" r=".9" fill="#fff"/><path d="M44 48l-3 8M52 48l-2 9M60 48l-1 9" stroke="#4a3818" stroke-width="2" stroke-linecap="round"/>',
     ),
   };
   try {
@@ -212865,7 +212867,7 @@ body.calm .bqtb button.on i {
     { id: "crabe", n: "Crabe", p: 210, sh: "zv_crabe", b: "#e05a2a", f: "#fbe8d8", sz: 0.9 },
     { id: "crevette", n: "Crevette nettoyeuse", p: 250, sh: "zv_crevette", b: "#ffc890", f: "#d8302a", sz: 0.8 },
     { id: "bernard", n: "Bernard-l'ermite", p: 280, sh: "zv_bernard", b: "#f2e6d0", f: "#d83a24", sz: 0.9 },
-    { id: "homard", n: "Homard bleu", p: 520, sh: "zv_homard", b: "#2a5aa8", f: "#e8603a", sz: 1.1 },
+    { id: "homard", n: "Homard", p: 520, sh: "zv_homard", b: "#6b5228", f: "#d8582a", sz: 1.1 },
   ].map((e) => ({ ...e, pk: "crustaces", pack: "crustaces", nv: 1 }));
   const cru = (id) => FISH.find((x) => x.id === id) || CRU.find((x) => x.id === id);
   const injCru = () =>
@@ -213123,7 +213125,7 @@ body.calm .bqtb button.on i {
     },
     crustaces: {
       c: ["#ffb08a", "#c0504a"],
-      cont: "4 crustacés pour tous tes aquariums",
+      cont: "4 crustacés · 4 décors pour tous tes aquariums",
       sc: () =>
         `<div class="a" style="left:4%;bottom:4%;width:34%;height:46%">${FS("crabe")}</div><div class="a" style="left:31%;top:14%;width:40%;height:46%">${FS("homard")}</div><div class="a" style="right:4%;bottom:4%;width:30%;height:46%">${FS("bernard")}</div><div class="a" style="left:46%;bottom:2%;width:22%;height:32%">${FS("crevette")}</div>`,
     },
@@ -215744,9 +215746,9 @@ body.calm .bqtb button.on i {
       `</g>`;
   }
 
-  /* ---------- Homard bleu (vu de dessus, tête à droite) : carapace bleu nuit mouchetée de clair, abdomen en
+  /* ---------- Homard (vu de dessus, tête à droite) : carapace brun olive mouchetée de sombre, abdomen en
      anneaux et queue en éventail, grosse pince broyeuse et pince fine, six pattes, longues antennes rouge orangé,
-     petits yeux noirs ---------- */
+     pinces et pattes orangées, petits yeux noirs ---------- */
   {
     const S = 50, ox = 37.6, oy = 25, P = (x, z) => [f1(ox + x * S), f1(oy + z * S)];
     const ry = (x, z, a) => [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)];
@@ -215756,39 +215758,39 @@ body.calm .bqtb button.on i {
         const [u, v] = ry(x, z, a);
         return P(-0.482 + u, v).map(Number);
       });
-      return `<path d="${cr(L)}" fill="url(#ZoHoB)"/><path d="${cr(L)}" fill="none" stroke="#5a8ad0" stroke-width=".4" opacity=".7"/>`;
+      return `<path d="${cr(L)}" fill="url(#ZoHoB)"/><path d="${cr(L)}" fill="none" stroke="#a8844c" stroke-width=".4" opacity=".7"/>`;
     };
     const ant = (sd) => membre([[0, 0], [0.15, 0.04], [0.3, 0.12], [0.4, 0.25], [0.35, 0.45]].map(([x, z]) => P(0.3 + x * 0.95, sd * (0.03 + z)).map(Number)), 0.8, "#e8603a");
-    const patte = (x, z, sd) => membre([[0, 0], [0.02, 0.11], [0.04, 0.2], [0.05, 0.26]].map(([u, v]) => P(x + u * 0.75, sd * (z + v * 0.75)).map(Number)), 1.5, "#2a5aa8");
+    const patte = (x, z, sd) => membre([[0, 0], [0.02, 0.11], [0.04, 0.2], [0.05, 0.26]].map(([u, v]) => P(x + u * 0.75, sd * (z + v * 0.75)).map(Number)), 1.5, "#9a4a22");
     const pince = (sd, s) => {
       const a = -0.15 * sd, T = (x, z) => {
         const [u, v] = ry(x, sd * z, a);
         return P(0.22 + u, sd * 0.08 + v).map(Number);
       };
       const [px, pz] = T(0.17, 0.08), rx = 0.07 * s * S, rz = 0.05 * s * S, [fx, fz] = T(0.2 + 0.11 * s, 0.08), [gx, gz] = T(0.2 + 0.1 * s, 0.08 + 0.025 * s);
-      return membre([T(0, 0), T(0.06, 0.06), T(0.13, 0.08)], 2.6 * s, "#24519c") +
+      return membre([T(0, 0), T(0.06, 0.06), T(0.13, 0.08)], 2.6 * s, "#5a4220") +
         ell(px, pz, rx, rz, "url(#ZoHoB)", ` transform="rotate(${f1(-a * 57.3 * sd * 0)} ${px} ${pz})"`) +
-        `<path d="M${f1(px + rx * 0.5)} ${f1(pz - rz * 0.55)}Q${f1((px + fx) / 2 + 1)} ${f1(pz - rz * 0.8)} ${f1(fx)} ${f1(fz - rz * 0.25)}Q${f1((px + fx) / 2 + 2)} ${f1(pz - rz * 0.05)} ${f1(px + rx * 0.7)} ${f1(pz)}Z" fill="#2a60b4"/>` +
-        `<g class="zvPec" style="animation-duration:${s > 1.4 ? 1.4 : 1.1}s;transform-origin:0 50%"><path d="M${f1(px + rx * 0.6)} ${f1(pz + rz * 0.1)}Q${f1((px + gx) / 2 + 2)} ${f1(pz + rz * 0.2)} ${f1(gx)} ${f1(gz + rz * 0.35 * sd)}Q${f1((px + gx) / 2)} ${f1(pz + rz * 0.85)} ${f1(px + rx * 0.4)} ${f1(pz + rz * 0.6)}Z" fill="#1f4d9e"/></g>` +
-        taches(9, px, pz, rx * 0.8, rz * 0.7, 0.4, 0.8, s * 7, "#b3d9ff", 0.55);
+        `<path d="M${f1(px + rx * 0.5)} ${f1(pz - rz * 0.55)}Q${f1((px + fx) / 2 + 1)} ${f1(pz - rz * 0.8)} ${f1(fx)} ${f1(fz - rz * 0.25)}Q${f1((px + fx) / 2 + 2)} ${f1(pz - rz * 0.05)} ${f1(px + rx * 0.7)} ${f1(pz)}Z" fill="#c0562a"/>` +
+        `<g class="zvPec" style="animation-duration:${s > 1.4 ? 1.4 : 1.1}s;transform-origin:0 50%"><path d="M${f1(px + rx * 0.6)} ${f1(pz + rz * 0.1)}Q${f1((px + gx) / 2 + 2)} ${f1(pz + rz * 0.2)} ${f1(gx)} ${f1(gz + rz * 0.35 * sd)}Q${f1((px + gx) / 2)} ${f1(pz + rz * 0.85)} ${f1(px + rx * 0.4)} ${f1(pz + rz * 0.6)}Z" fill="#a8461e"/></g>` +
+        taches(9, px, pz, rx * 0.8, rz * 0.7, 0.4, 0.8, s * 7, "#2a1f0c", 0.55);
     };
     D.zv_homard =
-      "<defs>" + rad("ZoHoB", [[0, "#3a6cc0"], [0.6, "#1f4d9e"], [1, "#163a7a"]], 0.4, 0.35, 0.75) + "</defs>" +
+      "<defs>" + rad("ZoHoB", [[0, "#8a6c36"], [0.6, "#5e4822"], [1, "#3a2c12"]], 0.4, 0.35, 0.75) + "</defs>" +
       `<g class="zvW tWiggle">` +
       `<g class="zvRip" style="animation-duration:2.8s;transform-origin:0 50%">${ant(-1) + ant(1)}</g>` +
       [[0.12, 0.08], [0.05, 0.09], [-0.02, 0.09]].map(([x, z]) => patte(x, z, -1) + patte(x, z, 1)).join("") +
       `<g class="zvTail" style="animation-duration:1.6s;transform-origin:100% 50%">${lobe(0.95) + lobe(-0.95) + lobe(0.5) + lobe(-0.5) + lobe(0)}</g>` +
       ABD.slice().reverse().map(([x, a, b]) => {
         const [cx, cz] = P(x, 0);
-        return ell(cx, cz, a * S, b * S, "url(#ZoHoB)") + `<path d="M${f1(+cx + a * S * 0.55)} ${f1(+cz - b * S * 0.9)}Q${f1(+cx + a * S * 0.9)} ${cz} ${f1(+cx + a * S * 0.55)} ${f1(+cz + b * S * 0.9)}" stroke="#163a7a" stroke-width=".6" fill="none"/>`;
+        return ell(cx, cz, a * S, b * S, "url(#ZoHoB)") + `<path d="M${f1(+cx + a * S * 0.55)} ${f1(+cz - b * S * 0.9)}Q${f1(+cx + a * S * 0.9)} ${cz} ${f1(+cx + a * S * 0.55)} ${f1(+cz + b * S * 0.9)}" stroke="#3a2c12" stroke-width=".6" fill="none"/>`;
       }).join("") +
-      taches(14, ...P(-0.28, 0).map(Number), 14, 3.6, 0.35, 0.7, 4, "#b3d9ff", 0.5) +
+      taches(14, ...P(-0.28, 0).map(Number), 14, 3.6, 0.35, 0.7, 4, "#2a1f0c", 0.5) +
       pince(1, 1.5) + pince(-1, 1.25) +
       /* céphalothorax et rostre */
-      `<path d="M${P(0.3, -0.016).join(" ")}L${P(0.39, 0).join(" ")}L${P(0.3, 0.016).join(" ")}Z" fill="#24519c"/>` +
+      `<path d="M${P(0.3, -0.016).join(" ")}L${P(0.39, 0).join(" ")}L${P(0.3, 0.016).join(" ")}Z" fill="#5a4220"/>` +
       ell(...P(0.1, 0).map(Number), 0.2 * S, 0.1 * S, "url(#ZoHoB)") +
-      taches(16, ...P(0.08, 0).map(Number), 8.4, 4, 0.35, 0.8, 9, "#b3d9ff", 0.55) +
-      `<path d="M${P(-0.02, -0.07).join(" ")}Q${P(0.04, 0).join(" ")} ${P(-0.02, 0.07).join(" ")}" stroke="#163a7a" stroke-width=".6" fill="none" opacity=".7"/>` +
+      taches(16, ...P(0.08, 0).map(Number), 8.4, 4, 0.35, 0.8, 9, "#2a1f0c", 0.55) +
+      `<path d="M${P(-0.02, -0.07).join(" ")}Q${P(0.04, 0).join(" ")} ${P(-0.02, 0.07).join(" ")}" stroke="#3a2c12" stroke-width=".6" fill="none" opacity=".7"/>` +
       `<ellipse cx="${P(0.06, 0)[0]}" cy="${f1(oy - 2.4)}" rx="6" ry="1.2" fill="#fff" opacity=".25"/>` +
       mignon(...P(0.285, -0.04).map(Number), 1.8) + mignon(...P(0.285, 0.04).map(Number), 1.8) +
       `</g>`;
@@ -215957,6 +215959,622 @@ window.AQCIT = (() => {
     el && el.classList.toggle("mg", parseFloat(el.style.getPropertyValue("--tl")) > 30);
   }
   return { orner, cote };
+})();
+</script><style id="aqcruc">/* Décors du Pack Crustacés (decors-crustaces.js). dpr-* repos, dpt-* toucher (.dtap), dpv-* visite
+   (.dvcas homard, .dvcoq bernard-l'ermite, .dvmer crevette, .dvsea crabe) ; dpx-* = pose au repos (sans animation). */
+.dc .dpx-cq,
+.dc .dpx-sea {
+  transform-box: view-box;
+}
+.dc .dpr-xsab > g {
+  opacity: 0;
+}
+
+/* ---------- repos ---------- */
+.tank .dc .dpr-xbou {
+  animation: dcrBou 3.4s ease-in-out infinite alternate;
+}
+@keyframes dcrBou {
+  from {
+    transform: translate(0, 0) rotate(-3deg);
+  }
+  to {
+    transform: translate(-0.8px, 1.6px) rotate(4deg);
+  }
+}
+.tank .dc .dpr-xsab > g {
+  animation: dcrSab 2.1s ease-in infinite;
+}
+@keyframes dcrSab {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-0.6px, 7px);
+  }
+}
+/* coquilles posées en désordre (rangées par taille pendant le toucher et la visite) */
+.dc .dpx-cq {
+  transform: translate(var(--tx), 0) rotate(var(--r));
+}
+/* seau un peu penché au repos */
+.dc .dpx-sea {
+  transform: rotate(-6deg);
+}
+
+/* ---------- toucher ---------- */
+.dc.dtap .dpt-xtra {
+  animation: dcrTra 2.1s ease-in-out both;
+}
+@keyframes dcrTra {
+  0% {
+    transform: rotate(0);
+  }
+  22%,
+  70% {
+    transform: rotate(-62deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.dc.dtap .dpx-cq {
+  animation: dcrCq 2.1s ease-in-out var(--dl) both;
+}
+@keyframes dcrCq {
+  0% {
+    transform: translate(var(--tx), 0) rotate(var(--r));
+  }
+  10% {
+    transform: translate(var(--tx), -3px) rotate(var(--r));
+  }
+  38%,
+  78% {
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    transform: translate(var(--tx), 0) rotate(var(--r));
+  }
+}
+.dc.dtap .dpt-xmjo {
+  animation: dcrMjo 2.1s ease-in-out both;
+}
+@keyframes dcrMjo {
+  0% {
+    transform: rotate(0);
+  }
+  25%,
+  65% {
+    transform: rotate(12deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.dc.dtap .dpt-xsea {
+  animation: dcrSea 1.9s ease-in-out both;
+}
+@keyframes dcrSea {
+  0% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-12deg);
+  }
+  55% {
+    transform: rotate(2deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+/* ---------- visites ---------- */
+.dc.dvcas .dpv-xtra {
+  animation: dcrTraV 5s ease-in-out both;
+}
+@keyframes dcrTraV {
+  0% {
+    transform: rotate(0);
+  }
+  12%,
+  82% {
+    transform: rotate(-58deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.dc.dvcoq .dpx-cq {
+  animation: dcrCqV 5s ease-in-out var(--dl) both;
+}
+@keyframes dcrCqV {
+  0% {
+    transform: translate(var(--tx), 0) rotate(var(--r));
+  }
+  18%,
+  84% {
+    transform: translate(0, 0) rotate(0);
+  }
+  100% {
+    transform: translate(var(--tx), 0) rotate(var(--r));
+  }
+}
+.dc.dvmer .dpv-xmjo {
+  animation: dcrMjoV 5s ease-in-out both;
+}
+@keyframes dcrMjoV {
+  0% {
+    transform: rotate(0);
+  }
+  12%,
+  86% {
+    transform: rotate(10deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.dc.dvsea .dpv-xsea {
+  animation: dcrSeaV 5s ease-in-out both;
+}
+@keyframes dcrSeaV {
+  0% {
+    transform: rotate(0);
+  }
+  14%,
+  84% {
+    transform: rotate(-9deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+</style><script id="aqcruj">/* Décors du Pack Crustacés (déc. 2026, maquettes validées : canevas « Calmos – Décors du Pack Crustacés ») :
+   un décor par crustacé, peint avec les outils AQPEINT.O comme decors-peints-xp.js.
+   casier  = Casier à homard : repos = la bouée tire sur sa corde ; toucher = la trappe s'ouvre, bulles, sable ;
+             visite = le homard vient à l'entrée (la trappe s'ouvre).
+   coqvide = Coquilles à louer : repos = 4 coquilles en désordre ; toucher = elles se rangent par taille ;
+             visite = le bernard-l'ermite vient près de la plus grande (elles se rangent).
+   merou   = Mérou de pierre : repos = bulles de la bouche ; toucher = la mâchoire s'ouvre en grand ;
+             visite = la crevette nettoyeuse vient à la bouche (mâchoire ouverte).
+   seau    = Seau de plage : repos = un filet de sable glisse du bord ; toucher = le seau bascule, nuage de sable ;
+             visite = le crabe vient au bord du seau (le seau se soulève).
+   Classes : dpr-* repos, dpt-* toucher (.dtap), dpv-* visite (.dvcas/.dvcoq/.dvmer/.dvsea, posée par AQVIS). */
+(() => {
+  if (typeof DECO === "undefined" || !window.AQPEINT || !AQPEINT.O) return;
+  const { ton, blob, ombre } = AQPEINT,
+    { TAU, f1, rng, path, ell, grain, sol, bulles, poussiere, G, rrect } = AQPEINT.O;
+  const ln = (x1, y1, x2, y2, c, w, o = 1) =>
+    `<path d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}" fill="none"/>`;
+  const crv = (d, c, w, o = 1) =>
+    `<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none" opacity="${o}"/>`;
+  const pl = (P) => "M" + P.map((p) => f1(p[0]) + " " + f1(p[1])).join("L");
+  const butte = (cx, y, rx, ry, k = 1) => {
+    const P = blob(cx, y, rx, ry, k, 0);
+    return (
+      path(P, "#d4c59a", 0.95) +
+      path(blob(cx - rx * 0.15, y - ry * 0.35, rx * 0.6, ry * 0.4, k + 1, 0.5), "#e6d9b4", 0.8) +
+      grain(P, { h: "#efe4c4", d: "#b9a97e" }, 14, 3 + k, 0.7)
+    );
+  };
+  const rep = (cls, x, y) => `<circle class="${cls}" cx="${x}" cy="${y}" r=".2" fill="none"/>`;
+  const rot = (P, cx, cy, a) => {
+    const c = Math.cos(a),
+      s = Math.sin(a);
+    return P.map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c]);
+  };
+
+  /* ---------- Casier à homard (3/4 avant) ---------- */
+  const casier = () => {
+    const W = ton("#9a7448"),
+      Wd = ton("#6e5434"),
+      cx = 66,
+      by = 70,
+      r = 22,
+      dx = -30,
+      dy = -11;
+    const archP = (ox, oy) => {
+      const P = [[ox - r, oy]];
+      for (let i = 0; i <= 24; i++) {
+        const a = Math.PI + (i / 24) * Math.PI;
+        P.push([ox + Math.cos(a) * r, oy - 9 + Math.sin(a) * r]);
+      }
+      P.push([ox + r, oy]);
+      return P;
+    };
+    const F = archP(cx, by),
+      B = archP(cx + dx, by + dy);
+    let o = sol(cx - 12, 46, 73);
+    /* corde et bouée (la bouée flotte : dpr-xbou) */
+    const bx = 100,
+      byy = 7;
+    o += crv(`M${cx - 6} ${by - 9 - r}Q${cx + 14} ${by - 40} ${bx - 2} ${byy + 8}`, "#c9b48a", 1.3);
+    const BO = ell(bx, byy, 7.5, 6.2);
+    o += G(
+      "dpr-xbou",
+      bx,
+      byy,
+      ombre(BO, ton("#e0503a")) +
+        path(ell(bx, byy + 0.6, 7.6, 1.6), ton("#f4efe6").b) +
+        path(ell(bx - 2.4, byy - 2.6, 2.4, 1.1, -0.3), "#fff", 0.45) +
+        ln(bx, byy - 6, bx, byy - 9, "#7a6a50", 1.4),
+    );
+    /* filet du fond, arceau du fond, lattes */
+    const hull = [...B.slice(0, 13), ...F.slice(13), ...F.slice(0, 1)];
+    o += path(hull, ton("#46606a", 0.1).b, 0.55);
+    o += crv(pl(B), Wd.m, 2.4);
+    for (let i = 1; i < 25; i += 3) {
+      const [x1, y1] = B[i],
+        [x2, y2] = F[i];
+      o +=
+        ln(x1, y1, x2, y2, W.m, 2.6) +
+        ln(x1 - 0.3, y1 - 0.5, x2 - 0.3, y2 - 0.5, W.b, 1.8) +
+        ln(x1 - 0.5, y1 - 0.8, x2 - 0.5, y2 - 0.8, W.h, 0.5, 0.6);
+    }
+    /* trappe sur le dessus (charnière à gauche) */
+    const hx = cx - 15,
+      hy = by - 9 - r + 1.5,
+      a = (-12 * Math.PI) / 180,
+      [Hx, Hy] = rot([[-7, 0]], hx, hy, a)[0];
+    const trappe =
+      ombre(rot(rrect(-7, -3, 14, 6, 1.2), hx, hy, a), W, { ho: 0.4 }) +
+      (([p, q]) => ln(p[0], p[1], q[0], q[1], W.d, 0.6))(
+        rot(
+          [
+            [-5, 0],
+            [5, 0],
+          ],
+          hx,
+          hy,
+          a,
+        ),
+      ) +
+      (([p]) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r=".8" fill="#3a3a3a"/>`)(
+        rot([[5, 0]], hx, hy, a),
+      );
+    o += G("dpv-xtra", f1(Hx), f1(Hy), G("dpt-xtra", f1(Hx), f1(Hy), trappe));
+    /* rails du bas */
+    o += ombre(rrect(cx + dx - r - 2, by + dy - 2, 4, 14, 1.5), Wd, { ho: 0.3 });
+    o += ombre(
+      [
+        [cx + dx - r - 1, by + dy + 9],
+        [cx - r, by + 1],
+        [cx + r + 2, by + 1],
+        [cx + r + 2, by + 4],
+        [cx - r - 2, by + 4],
+        [cx + dx - r - 2, by + dy + 12],
+      ],
+      Wd,
+      { ho: 0.3 },
+    );
+    /* face avant : filet + entrée en entonnoir */
+    o += path(F, ton("#5a7680", 0.05).b, 0.35);
+    for (let k = 0; k < 16; k++) {
+      const t = (k / 16) * TAU;
+      o += ln(
+        cx + Math.cos(t) * 6.5,
+        by - 12 + Math.sin(t) * 6.5,
+        cx + Math.cos(t) * (r - 1),
+        by - 12 + Math.sin(t) * (r - 3) * 0.9,
+        "#e8f0ea",
+        0.4,
+        0.5,
+      );
+    }
+    o +=
+      path(ell(cx, by - 12, 7.7, 7.7), ton("#c9b48a").m) +
+      path(ell(cx, by - 12, 6.5, 6.5), "#16262c") +
+      path(ell(cx - 1.5, by - 14, 3.9, 2.9), "#24404a", 0.7);
+    /* arceau avant et socle */
+    o +=
+      crv(pl(F), W.m, 3.2) +
+      crv(pl(F.slice(1, -1).map(([x, y]) => [x - 0.4, y - 0.5])), W.b, 2.1) +
+      crv(pl(F.slice(4, 14).map(([x, y]) => [x - 0.6, y - 0.9])), W.h, 0.6, 0.6);
+    o += ombre(rrect(cx - r - 2, by - 2, 2 * r + 4, 5, 1.5), Wd, { ho: 0.35 });
+    o +=
+      crv(`M${cx + r - 2} ${by + 2}q4 -8 -1 -15q-3 -6 2 -12`, ton("#4f8a4a").b, 2.2) +
+      crv(`M${cx + r} ${by + 2}q-3 -6 1 -11`, ton("#6aa055").b, 1.6);
+    o += bulles("dpr-b", [[cx + 1, by - 22, 1.5, 2, -40, 0, 3.2]]);
+    o += bulles("dpt-b", [
+      [cx, by - 18, 2.2, -2, -30, 0.1],
+      [cx + 3, by - 22, 1.6, 3, -36, 0.25],
+      [cx - 2, by - 20, 1.2, -1, -42, 0.4],
+      [hx + 2, hy - 2, 1.8, 2, -26, 0.35],
+      [hx - 1, hy - 4, 1.3, -2, -30, 0.5],
+    ]);
+    o += poussiere(cx - 6, by + 2, 34);
+    o += rep("pcas", cx - 4, by - 4);
+    return o;
+  };
+
+  /* ---------- Coquilles à louer : rangées par taille, posées en désordre au repos (dpx-cq) ---------- */
+  const coq = (cx, by, r, c1, c2, kind, ap) => {
+    const t = ton(c1),
+      tb = ton(c2);
+    const dir =
+      kind === "turban" ? -Math.PI / 2 - 0.15 : kind === "buccin" ? -Math.PI / 2 - 0.55 : -Math.PI * 0.78;
+    const W = [];
+    let x = cx,
+      y = by - r * 0.9,
+      rr = r;
+    for (let k = 0; k < 5; k++) {
+      W.push([x, y, rr]);
+      const st = kind === "escargot" ? 0.62 : 0.7;
+      x += Math.cos(dir) * rr * st;
+      y += Math.sin(dir) * rr * st;
+      rr *= kind === "escargot" ? 0.6 : kind === "buccin" ? 0.68 : 0.64;
+    }
+    let o = "";
+    W.slice()
+      .reverse()
+      .forEach(([x, y, rr]) => {
+        o += ombre(ell(x, y, rr, rr * (kind === "escargot" ? 0.9 : 0.78), kind === "buccin" ? -0.5 : 0), t, {
+          ho: 0.5,
+        });
+        for (let b = 0, n = kind === "turban" ? 3 : 2; b < n; b++) {
+          const yy = y - rr * 0.15 + b * rr * 0.35;
+          o += crv(
+            `M${f1(x - rr * 0.86)} ${f1(yy)}Q${f1(x)} ${f1(yy + rr * 0.25)} ${f1(x + rr * 0.86)} ${f1(yy - rr * 0.1)}`,
+            tb.b,
+            f1(rr * (kind === "turban" ? 0.16 : 0.22)),
+            0.85,
+          );
+        }
+      });
+    const ax = cx + r * 0.42,
+      ay = by - r * 0.55;
+    o +=
+      path(ell(ax, ay, r * 0.46, r * 0.55, 0.5), ton(ap || "#f0d8c0").h) +
+      path(ell(ax + 0.6, ay + 0.6, r * 0.32, r * 0.42, 0.5), ton(ap || "#e8b898").d) +
+      path(ell(ax + 1, ay + 1.2, r * 0.18, r * 0.28, 0.5), "#2a1c18", 0.8);
+    o += path(ell(cx - r * 0.35, by - r * 1.25, r * 0.28, r * 0.12, -0.5), "#fff", 0.4);
+    return sol(cx, r * 1.1, by + 0.6) + o;
+  };
+  const coqvide = () => {
+    /* [x rangé, rayon, couleurs, sorte, ouverture, x au repos, angle au repos] */
+    const C = [
+      [16, 5, "#f2a08a", "#d86a5a", "turban", "#ffd8c8", 64, -18],
+      [35, 7, "#efe4cc", "#9a6a44", "escargot", null, 16, 14],
+      [58, 9.2, "#f6f2ea", "#d8c8b0", "buccin", "#f0a060", 86, 8],
+      [86, 12, "#f0e2c6", "#8a5a36", "escargot", null, 42, -6],
+    ];
+    let o = butte(55, 56, 52, 5, 2);
+    C.forEach(([x, r, c1, c2, k, ap, xr, ar], i) => {
+      o += `<g class="dpx-cq" style="--tx:${xr - x}px;--r:${ar}deg;--dl:${(i * 0.08).toFixed(2)}s;transform-origin:${x}px 52px">${coq(x, 52, r, c1, c2, k, ap)}</g>`;
+    });
+    o += bulles("dpr-b", [[44, 34, 1.4, 1, -34, 0, 3.4]]);
+    o += poussiere(52, 56, 60, 0.1);
+    o += rep("pcoq", 70, 50);
+    return o;
+  };
+
+  /* ---------- Mérou de pierre (station de nettoyage) ---------- */
+  const merou = () => {
+    const P = ton("#a49a86"),
+      Pd = ton("#7e7766");
+    const tete = [
+      [12, 74],
+      [11, 56],
+      [16, 40],
+      [26, 28],
+      [40, 22],
+      [56, 22],
+      [70, 26],
+      [82, 34],
+      [90, 42],
+      [93, 48],
+      [91, 51],
+      [66, 54],
+      [80, 64],
+      [80, 72],
+      [60, 75],
+    ];
+    let o = sol(52, 48, 76);
+    o += ombre(tete, P, { ho: 0.45 }) + grain(tete, P, 40, 7, 1.2);
+    /* gueule (fond sombre, découvert quand la mâchoire s'ouvre) */
+    o +=
+      path(
+        [
+          [92, 50.5],
+          [66, 53.5],
+          [91, 66],
+        ],
+        "#16242a",
+      ) +
+      path(
+        [
+          [86, 52],
+          [68, 54.2],
+          [86, 62],
+        ],
+        "#28404a",
+        0.8,
+      );
+    o += crv(`M66 53.6Q80 49.5 92.5 50`, P.h, 2.6, 0.9);
+    for (let i = 0; i < 5; i++)
+      o += path(
+        [
+          [72 + i * 4, 52],
+          [73.5 + i * 4, 54.2],
+          [75 + i * 4, 51.8],
+        ],
+        "#ece4d2",
+        0.8,
+      );
+    /* mâchoire du bas : tourne autour du coin de la bouche */
+    const mac = [
+      [66, 53.6],
+      [93, 59.6],
+      [96, 62.4],
+      [93, 66.6],
+      [82, 69.4],
+      [70, 63],
+    ];
+    const machoire =
+      ombre(mac, Pd, { ho: 0.3 }) +
+      crv(`M66 54.4L93 60`, P.h, 2.6, 0.8) +
+      [0, 1, 2, 3]
+        .map((i) =>
+          path(
+            [
+              [75 + i * 4.6, 57.2 + i * 1.05],
+              [76.6 + i * 4.6, 55 + i * 1.05],
+              [78.2 + i * 4.6, 57.7 + i * 1.05],
+            ],
+            "#ece4d2",
+            0.75,
+          ),
+        )
+        .join("");
+    o += G("dpv-xmjo", 66, 54, G("dpt-xmjo", 66, 54, machoire));
+    /* œil sculpté */
+    o +=
+      path(ell(71, 36, 6, 5.4), Pd.d) +
+      path(ell(70.6, 35.6, 4.6, 4.2), Pd.b) +
+      path(ell(71.4, 36.4, 2.4, 2.2), "#3c4a50") +
+      path(ell(69.8, 34.6, 1.2, 0.9), "#e8eef0", 0.5);
+    /* opercule, écailles gravées, taches, mousse, anatifes */
+    o += crv(`M48 26Q38 46 46 72`, Pd.d, 1.4, 0.8) + crv(`M48.6 26Q38.8 46 46.8 72`, P.h, 0.6, 0.6);
+    const R = rng(11);
+    for (let i = 0; i < 26; i++) {
+      const x = 18 + R() * 26,
+        y = 36 + R() * 32;
+      o += crv(`M${f1(x)} ${f1(y)}q2.2 -2.4 4.4 0`, Pd.m, 0.7, 0.7);
+    }
+    for (let i = 0; i < 9; i++)
+      o += path(ell(55 + R() * 24, 30 + R() * 16, 1.6 + R(), 1.1 + R() * 0.8, R() * 3), Pd.m, 0.45);
+    o +=
+      path(blob(36, 24, 14, 4, 3, 0.6), ton("#5f9050").b, 0.9) +
+      path(blob(30, 23, 6, 2.5, 5, 0.7), ton("#7ab060").b, 0.8);
+    for (let i = 0; i < 5; i++)
+      o +=
+        path(ell(20 + i * 4, 58 + (i % 2) * 5, 1.6, 1.3), "#e6e0cc") +
+        path(ell(20 + i * 4, 58 + (i % 2) * 5, 0.6, 0.5), "#6a6050");
+    o += butte(40, 77, 40, 5, 1);
+    o += bulles("dpr-b", [
+      [94, 49, 1.6, 3, -30, 0, 2.8],
+      [95, 47, 1.1, 1, -34, 1.4, 2.8],
+    ]);
+    o += bulles("dpt-b", [
+      [95, 52, 2.4, 4, -36, 0.2],
+      [96, 50, 1.8, 1, -42, 0.35],
+      [94, 54, 1.4, 6, -30, 0.5],
+      [97, 51, 1.1, -1, -46, 0.62],
+      [95, 53, 0.9, 3, -50, 0.75],
+    ]);
+    o += rep("pmer", 88, 58);
+    return o;
+  };
+
+  /* ---------- Seau de plage renversé ---------- */
+  const seau = () => {
+    const T = ton("#3fb6c8"),
+      J = ton("#f2c640"),
+      cx = 46,
+      cy = 48;
+    let o = sol(52, 40, 66);
+    /* pelle plantée */
+    o +=
+      ombre(
+        [
+          [78, 28],
+          [81, 27],
+          [74, 60],
+          [71, 60],
+        ],
+        J,
+        { ho: 0.5 },
+      ) +
+      ombre(rrect(73.4, 22.6, 9, 4.2, 2), J) +
+      ombre(
+        [
+          [69, 58],
+          [77, 59],
+          [76, 66],
+          [70, 66],
+        ],
+        ton("#f0a030"),
+      );
+    /* seau couché (tronc de cône), ouverture à gauche */
+    let b = ombre(
+      [
+        [cx - 18, cy - 15],
+        [cx + 15, cy - 10],
+        [cx + 15, cy + 10],
+        [cx - 18, cy + 15],
+      ],
+      T,
+      { ho: 0.5 },
+    );
+    b += path(ell(cx + 15, cy, 3.2, 10), T.d) + path(ell(cx + 14.6, cy, 2.2, 8.6), T.m);
+    for (let i = 0; i < 4; i++)
+      b += ln(cx - 10 + i * 6.5, cy - 13.5 + i * 1.2, cx - 10 + i * 6.5, cy + 13.5 - i * 1.2, T.h, 0.8, 0.35);
+    b +=
+      path(rrect(cx - 7, cy - 6, 12, 8, 2), ton("#fff4dc").b, 0.85) +
+      path(ell(cx - 1, cy - 2, 3, 2.4), ton("#f08060").b) +
+      path(ell(cx - 3.5, cy - 0.4, 1.4, 1.1), ton("#f08060").b);
+    b +=
+      path(ell(cx - 18, cy, 5.5, 15.6), T.h) +
+      path(ell(cx - 17.6, cy, 4.2, 14), "#163038") +
+      path(ell(cx - 16.6, cy + 4, 2.6, 8), "#2a4c52", 0.7);
+    b +=
+      crv(`M${cx - 10} ${cy - 14}Q${cx - 2} ${cy - 30} ${cx + 8} ${cy - 11}`, J.m, 1.8) +
+      crv(`M${cx - 10} ${cy - 14.4}Q${cx - 2.4} ${cy - 30.4} ${cx + 8} ${cy - 11.4}`, J.h, 0.6, 0.7);
+    o += `<g class="dpx-sea" style="transform-origin:${cx + 8}px ${cy + 12}px"><g class="dpv-xsea" style="transform-origin:${cx + 8}px ${cy + 12}px"><g class="dpt-xsea" style="transform-origin:${cx + 8}px ${cy + 12}px">${b}</g></g></g>`;
+    o += butte(50, 66, 42, 6, 4);
+    /* filet de sable qui glisse du bord */
+    o += `<g class="dpr-xsab" fill="#e2d4a8">${[0, 1, 2, 3, 4].map((i) => `<g style="animation-delay:${(i * 0.42).toFixed(2)}s"><circle cx="${f1(cx - 20.5 - i * 0.3)}" cy="${f1(cy + 6)}" r="${f1(0.7 - i * 0.06)}"/></g>`).join("")}</g>`;
+    o += poussiere(36, 66, 46);
+    o += bulles("dpt-b", [
+      [26, 40, 1.6, -2, -26, 0.3],
+      [24, 44, 1.1, 1, -32, 0.45],
+    ]);
+    o += rep("psea", 22, 60);
+    return o;
+  };
+
+  /* ---------- entrées DECO du pack ---------- */
+  const L = [
+    ["casier", "Casier à homard", casier, { x: 8, w: 27, ar: 1.5, vb: "0 0 120 80" }],
+    ["coqvide", "Coquilles à louer", coqvide, { x: 40, w: 26, ar: 1.72, vb: "0 0 110 64" }],
+    ["merou", "Mérou de pierre", merou, { x: 66, w: 25, ar: 1.34, vb: "0 0 110 82" }],
+    ["seau", "Seau de plage", seau, { x: 26, w: 21, ar: 1.39, vb: "0 0 100 72" }],
+  ];
+  typeof DECO_G !== "undefined" &&
+    !DECO_G.some((g) => g[0] === "cru") &&
+    DECO_G.push(["cru", "Pack Crustacés"]);
+  L.forEach(([id, n, fn, F]) => {
+    if (DECO.some((d) => d.id === id)) return;
+    try {
+      DECO.push(Object.assign({ id, g: "cru", pk: "crustaces", n, p: 0, pb: 120, svg: fn(), peint: 1 }, F));
+      AQPEINT.fait && (AQPEINT.fait[id] = 1);
+    } catch (x) {
+      console.warn("décor crustacé", id, x);
+    }
+  });
+  if (window.PKS && PKS.crustaces) PKS.crustaces.d = L.map((e) => e[0]);
+
+  /* ---------- visites : chaque crustacé vient à son décor et fait son geste ---------- */
+  const V = window.AQVIS && AQVIS.VISITES;
+  if (V && AQVIS.planifier) {
+    const geste = (f) => f.tap && f.tap();
+    Object.assign(V, {
+      casier: { bete: "homard", m: ".pcas", off: [0, 0.08, 0.2], cls: "dvcas", dur: 5, go: geste },
+      coqvide: { bete: "bernard", m: ".pcoq", off: [0, 0.08, 0.2], cls: "dvcoq", dur: 5, go: geste },
+      merou: { bete: "crevette", m: ".pmer", off: [0.05, 0.06, 0.2], cls: "dvmer", dur: 5, go: geste },
+      seau: { bete: "crabe", m: ".psea", off: [0, 0.08, 0.2], cls: "dvsea", dur: 5, go: geste },
+    });
+    ["casier", "coqvide", "merou", "seau"].forEach((id) => AQVIS.planifier(id));
+  }
 })();
 </script><script id="pfdon">/* Profil Social (refonte déc. 2026, étape 1) : données publiées sur le profil.
    - pjJeux() : progression de chaque jeu [id, faits, total] (total 0 = inconnu ou sans fin), du plus avancé au moins.

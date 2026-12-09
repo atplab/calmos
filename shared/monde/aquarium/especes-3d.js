@@ -30,7 +30,7 @@
     { id: "crabe", n: "Crabe", p: 210, sh: "zv_clown", b: "#e05a2a", f: "#fbe8d8", sz: 0.9 , pack: "crustaces" },
     { id: "crevette", n: "Crevette nettoyeuse", p: 250, sh: "zv_hippo", b: "#ffc890", f: "#d8302a", sz: 0.8 , pack: "crustaces" },
     { id: "bernard", n: "Bernard-l'ermite", p: 280, sh: "zv_globe", b: "#f2e6d0", f: "#d83a24", sz: 0.9 , pack: "crustaces" },
-    { id: "homard", n: "Homard bleu", p: 520, sh: "zv_lune", b: "#2a5aa8", f: "#e8603a", sz: 1.1 , pack: "crustaces" },
+    { id: "homard", n: "Homard", p: 520, sh: "zv_lune", b: "#6b5228", f: "#d8582a", sz: 1.1 , pack: "crustaces" },
     { id: "flowerhorn", n: "Flowerhorn", p: 640, sh: "zn_flowerhorn", b: "#e8485a", f: "#ffe0e0", sz: 1.1 },
     { id: "channa", n: "Channa aristonei", p: 700, sh: "zn_channa", b: "#2a6ab0", f: "#ff8a30", sz: 1.1 },
     { id: "mainrouge", n: "Poisson à main rouge", p: 360, sh: "zn_mainrouge", b: "#e8505c", f: "#ffd0d0", sz: 0.8 },
@@ -8235,7 +8235,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
   };
 
   /* =====================================================================================
-     HOMARD — bleu (le rare homard bleu) moucheté de clair, grosse pince broyeuse et pince fine, longues
+     HOMARD — brun olive moucheté de sombre, dessous et pinces orangés, grosse pince broyeuse et pince fine, longues
      antennes rouge orangé, abdomen en anneaux et queue en éventail, petites pattes. Marche au fond.
      Repos : agite ses longues antennes. Toucher : lève ses grosses pinces grandes ouvertes et les claque.
      Repas : casse le flocon avec sa grosse pince avant de le manger. Visite : toc d'une antenne ; antennes
@@ -8248,12 +8248,12 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
       0xffffff,
       "homardCar",
       `#include <color_fragment>
-vec3 c=mix(vec3(0.5,0.68,0.9),vec3(0.12,0.3,0.62),smoothstep(-0.03,0.04,vS.y));
-c=mix(c,vec3(0.7,0.85,1.0),step(0.7,vn(vS*50.0))*0.4);c*=0.9+0.15*fbm(vS*22.0);
+vec3 c=mix(vec3(0.82,0.46,0.2),vec3(0.34,0.27,0.12),smoothstep(-0.03,0.04,vS.y));
+c=mix(c,vec3(0.14,0.1,0.04),step(0.7,vn(vS*50.0))*0.45);c*=0.9+0.15*fbm(vS*22.0);
 diffuseColor.rgb=pow(c,vec3(2.2));`,
       null,
       null,
-      "0.8,0.9,1.0",
+      "1.0,0.9,0.75",
       "0.45",
     );
     const ABD = [];

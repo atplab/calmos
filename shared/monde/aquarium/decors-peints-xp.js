@@ -2326,10 +2326,12 @@
           setTimeout(() => (enCours[id] = 0), V.dur * 1000 + 500);
         }, 100);
     };
-    Object.keys(VISITES).forEach((id) => {
+    /* planifier(id) : une visite toutes les 30–56 s (aussi pour les décors ajoutés ailleurs, ex. Pack Crustacés) */
+    const planifier = (id) => {
       const boucle = () => (setTimeout(boucle, 30000 + Math.random() * 26000), visite(id));
       setTimeout(boucle, 14000 + Math.random() * 12000);
-    });
-    window.AQVIS = { lancer: (id) => ((enCours[id] = 0), visite(id, 1)), VISITES };
+    };
+    Object.keys(VISITES).forEach(planifier);
+    window.AQVIS = { lancer: (id) => ((enCours[id] = 0), visite(id, 1)), VISITES, planifier };
   }
 })();
