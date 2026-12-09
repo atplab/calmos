@@ -5,8 +5,8 @@
    mobile   = Mobile de bulles   : repos = il se balance ; toucher = il tinte ; visite = les bulles carillonnent.
    biberon  = Biberon de plancton : repos = le plancton flotte ; toucher = bulles à la tétine ; visite = le niveau baisse.
    toboggan = Toboggan de corail : repos = reflet qui glisse ; toucher = une perle dévale ; visite = éclaboussure en bas.
-   Visites : toutes les 22–40 s, un bébé libre va à un décor posé et y fait SA réaction (classe dvp sur le décor) ;
-   une fois sur quatre, si les 4 bébés sont là et libres, ils y vont ENSEMBLE (classe dvgrp : cœurs et étincelles).
+   Visites : toutes les 8–15 s (v1770, avant 22–40 s), un bébé libre (même en balade) va à un décor posé et y fait SA réaction (classe dvp sur le décor) ;
+   une fois sur trois, si les 4 bébés sont là et libres, ils y vont ENSEMBLE (classe dvgrp : cœurs et étincelles).
    Pack (v1740, demandé) : 2,99 $ + 150 bulles, en vente le 19 déc. 2026 (PKS.pouponniere, play pack_pouponniere) ;
    bébés et décors portent pk « pouponniere » (bébés ajoutés à FISH si le pack est possédé ou en mode illimité).
    Cadeau : offert aux joueurs ACTUELS (cad:pou = 1, décidé par shared/core/cadeaux-anciens.js) dans une carte à
@@ -346,7 +346,7 @@
   const BB = ["bclown", "bglobe", "bhippo", "braie"];
   const K = { berceau: "dodo", mobile: "mobile", biberon: "biberon", toboggan: "toboggan" };
   const DUR = { dodo: 8, mobile: 6, biberon: 6, toboggan: 5.5 };
-  const libre = (f) => f && f.g && f.g.parent && !f.vis && !f.mange && !(f.mode && "sig" !== f.mode) && !(f.decoOn && f.decoOn()) && !(f.pause > 0) && !(f.busy > 0);
+  const libre = (f) => f && f.g && f.g.parent && !f.vis && !f.mange && !(f.mode && !["sig", "go", "hold"].includes(f.mode)) && !(f.mode && f.rest && Math.random() < 0.5) && !(f.decoOn && f.decoOn()) && !(f.pause > 0) && !(f.busy > 0);
   const occupe = () => {
     const t = document.querySelector("#tank");
     return !t || t.classList.contains("ed") || document.hidden || document.body.classList.contains("calm") || !!document.querySelector("#aqsh.open") || t.dataset.dirty === "1";
@@ -379,6 +379,7 @@
       c.y = Math.max(c.y, B.y0 - 0.15);
       c.x = Math.max(-B.x, Math.min(B.x, c.x));
       f.mode = "sig";
+      f.rest = !1;
       f.tgt.copy(c);
       f.boost = "bhippo" === f.id || f.spd < 0.2 ? 2.4 : 1.2;
       f._pou = c;
@@ -434,11 +435,11 @@
     return ids.length ? aller(ids[Math.floor(Math.random() * ids.length)], L, 1) : 0;
   };
   const boucle = () => {
-    setTimeout(boucle, 22000 + Math.random() * 18000);
+    setTimeout(boucle, 8000 + Math.random() * 7000);
     try {
-      (Math.random() < 0.25 && groupe()) || visite();
+      (Math.random() < 0.33 && groupe()) || visite();
     } catch (x) {}
   };
-  setTimeout(boucle, 12000 + Math.random() * 8000);
+  setTimeout(boucle, 5000 + Math.random() * 4000);
   window.AQPOU = { visite: (id, b) => ((enCours = 0), visite(id, b, 1)), groupe: (id) => ((enCours = 0), groupe(id, 1)), cadeau: () => cadeau(1), redonner: () => (st.set("cad:pou", 1), st.set("cad:pour", 1), cadeau()) };
 })();

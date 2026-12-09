@@ -9717,10 +9717,13 @@ diffuseColor.rgb=pow(c,vec3(2.2));
       f.pause = f.busy = d;
     };
     f.decoOn = () => !!S;
+    /* bébés actifs (v1770, demandé) : changent d'idée souvent (prochaine balade dans 3 à 7 s au lieu de 10 à 32 s) */
+    f.curious = 1;
     const une = (n, cb) => S.e & (1 << n) || ((S.e |= 1 << n), cb());
     const pouls = (q, L, w = 0.06) => L.reduce((a, c) => Math.max(a, bump(q, c - w, c + w)), 0);
     return (dt) => {
       const R = { o: new V3(), r: [0, 0, 0], gon: 0, dort: 0, flap: 0, curl: 0, on: !!S };
+      if (f.bt > 7) f.bt = K.rnd(3, 7);
       if (!S) return R;
       S.t += dt;
       const q = Math.min(1, S.t / S.d), k = S.k;
@@ -9808,7 +9811,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));
     const mouth = bouche(K, bg, 0xf09060, 0.55, -0.05);
     const eyes = [K.eye(1, 0.36, 0.075, 0.135), K.eye(-1, 0.36, 0.075, 0.135)];
     eyes.forEach((e) => g.add(e.g));
-    const f = { g, U, eyes, spd: rnd(0.34, 0.42), emo: [0.22, 0.42], bouche: 0.3, avant: 0.48, bec: [0.47, -0.05, 0], ancH: 0.32 };
+    const f = { g, U, eyes, spd: rnd(0.46, 0.54), emo: [0.22, 0.42], bouche: 0.3, avant: 0.48, bec: [0.47, -0.05, 0], ancH: 0.32 };
     K.hitOn(m.body, f);
     const deco = decoBebe(K, f, "bclown");
     let va = 0, reg = 0, pir = 0, zz = 0, frot = 0, regX = 0;
@@ -9820,7 +9823,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));
       U.uW.value = -9;
       /* repos : vient voir de tout près (vers la vitre), penche la tête d'un côté puis de l'autre */
       const D = deco(dt);
-      if (!D.on && K.sigPret(f, dt, 10, 18)) (va = 1), (f.mode = "sig"), f.tgt.set(rnd(-0.6, 0.6) * B.x, f.pos.y * 0.5 + rnd(-0.2, 0.3), 1.6), (f.boost = 0.6);
+      if (!D.on && K.sigPret(f, dt, 6, 11)) (va = 1), (f.mode = "sig"), f.tgt.set(rnd(-0.6, 0.6) * B.x, f.pos.y * 0.5 + rnd(-0.2, 0.3), 1.6), (f.boost = 0.6);
       if (va && f.mode === "sig" && f.pos.distanceTo(f.tgt) < 0.35) (va = 0), (f.mode = null), (reg = 3.6), (f.pause = f.busy = 3.6), K.emote(f, "star");
       if (va && f.mode !== "sig") va = 0;
       const dy = nage(K, f, dt, 2.4, 1.2);
@@ -9899,7 +9902,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));
       bg.add(s);
       return s;
     });
-    const f = { g, U, eyes, spd: rnd(0.22, 0.28), emo: [0.2, 0.48], bouche: 0.36, avant: 0.5, bec: [0.5, -0.04, 0] };
+    const f = { g, U, eyes, spd: rnd(0.31, 0.37), emo: [0.2, 0.48], bouche: 0.36, avant: 0.5, bec: [0.5, -0.04, 0] };
     K.hitOn(m.body, f);
     const deco = decoBebe(K, f, "bglobe");
     let gon = 0, repu = 0, peur = 0, tremble = 0;
@@ -9914,7 +9917,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));
     f.update = (dt) => {
       /* repos : peur de rien — s'arrête, regarde partout en tremblant, puis file se cacher en bas */
       const D = deco(dt);
-      if (!D.on && K.sigPret(f, dt, 12, 20)) (peur = 2.2), (f.pause = f.busy = 2.2);
+      if (!D.on && K.sigPret(f, dt, 7, 12)) (peur = 2.2), (f.pause = f.busy = 2.2);
       const dy = nage(K, f, dt, 1.6, 1.5);
       let k = repu, ex = 0, ey = 0, spin = 0;
       tremble = 0;
@@ -10008,7 +10011,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
       ck.position.set(0.1, 0.52, sd * 0.11);
       g.add(ck);
     });
-    const f = { g, U, eyes, spd: rnd(0.12, 0.15), emo: [0.12, 0.9], bouche: 0.36, avant: 0.28, bec: [0.27, 0.54, 0], ancH: 0.5 };
+    const f = { g, U, eyes, spd: rnd(0.17, 0.21), emo: [0.12, 0.9], bouche: 0.36, avant: 0.28, bec: [0.27, 0.54, 0], ancH: 0.5 };
     K.hitOn(body, f);
     K.hitOn(head, f);
     const deco = decoBebe(K, f, "bhippo");
@@ -10032,7 +10035,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
     f.update = (dt) => {
       /* repos : bâille, et la sieste au fond (moteur : f.sieste) */
       const D = deco(dt);
-      if (!D.on && K.sigPret(f, dt, 12, 22)) (bai = 2.4), (f.pause = f.busy = 2.4);
+      if (!D.on && K.sigPret(f, dt, 8, 14)) (bai = 2.4), (f.pause = f.busy = 2.4);
       const dy = K.act(f, dt, 1);
       f.joy = Math.max(0, f.joy - dt * 0.6);
       let rz = 0.05 * Math.sin(K.G.value * 0.6), hop = 0, tc = 0.6, st = 1, tipK = 1, ouvre = 1;
@@ -10081,7 +10084,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
       K.shadowUpd(f);
     };
     K.place(f, rnd(0.6, 0.66), 0.6, 0.45);
-    f.sieste = 0.75;
+    f.sieste = 0.4;
     return f;
   };
 
@@ -10131,7 +10134,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
     g.add(bou);
     const eyes = [K.eye(1, 0.24, 0.12, 0.1), K.eye(-1, 0.24, 0.12, 0.1)];
     eyes.forEach((e) => ((e.g.rotation.z = 0.5), g.add(e.g)));
-    const f = { g, U: { uT: R.U.uT, uA: { value: 0 }, uSeed: { value: 0 } }, eyes, spd: rnd(0.34, 0.42), emo: [0, 0.32], bouche: 0.4, avant: 0.37, bec: [0.37, -0.02, 0], ancH: 0.4 };
+    const f = { g, U: { uT: R.U.uT, uA: { value: 0 }, uSeed: { value: 0 } }, eyes, spd: rnd(0.46, 0.56), emo: [0, 0.32], bouche: 0.4, avant: 0.37, bec: [0.37, -0.02, 0], ancH: 0.4 };
     K.hitOn(body, f);
     const deco = decoBebe(K, f, "braie");
     let lp = 0, lpD = 2.4, lpR = 0.35, ton = 0, sal = 0, mg = 0, fl = 0;
@@ -10152,7 +10155,7 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
     f.update = (dt) => {
       /* repos : joue — un looping ou un tonneau, au hasard */
       const D = deco(dt);
-      if (!D.on && K.sigPret(f, dt, 9, 15)) Math.random() < 0.55 ? ((lp = lpD = 2.4), (f.pause = f.busy = 2.4)) : ((ton = 1.6), (f.busy = 1.6));
+      if (!D.on && K.sigPret(f, dt, 5, 9)) Math.random() < 0.55 ? ((lp = lpD = 2.4), (f.pause = f.busy = 2.4)) : ((ton = 1.6), (f.busy = 1.6));
       K.act(f, dt, 1.2);
       const v = f.vel.length();
       R.U.uT.value += dt * (2.4 + v * 3 + fl * 6 + (mg > 0 ? 8 : 0));
