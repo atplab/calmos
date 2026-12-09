@@ -99836,7 +99836,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1766 · gs1018";
+const APPV = "v1767 · gs1019";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -181451,19 +181451,43 @@ body:has(#stg) .smav {
       QOV = null;
     // positions mesurées seulement pour les éléments affichés (la carte masque ce qui est loin : cull) ; on ne
     // remesure que si la fenêtre voulue sort des zones déjà mesurées (u.cov)
-    const qListe = (sv, nr, lo, hi, i) => {
+    // v1767 : toutes les animations lues en UNE fois (document.getAnimations) et rangées par élément. Avant,
+    // el.getAnimations({ subtree: true }) et p.getAnimations() parcouraient les ~1 800 animations à chaque appel :
+    // ~7 s à la première ouverture de l'histoire (et à chaque retour quand la carte changeait).
+    const qAnims = () => {
+      const M = new Map();
+      for (const a of document.getAnimations()) {
+        const t = a.effect && a.effect.target;
+        if (!t) continue;
+        let l = M.get(t);
+        l || M.set(t, (l = []));
+        l.push(a);
+      }
+      return M;
+    };
+    // animations d'un élément et de ses descendants, dans l'ordre du document (comme getAnimations({ subtree: true }))
+    const qSous = (M, el) => {
+      const r = (M.get(el) || []).slice();
+      for (const x of el.querySelectorAll("*")) {
+        const l = M.get(x);
+        l && r.push(...l);
+      }
+      return r;
+    };
+    const qListe = (sv, nr, lo, hi, i, M) => {
       let u = QA.get(sv);
       if (u && u.cov.some((z) => z[0] <= lo && z[1] >= hi)) return u;
       const vus = new Set(u ? u.l.map((x) => x[0]) : []);
       u = u || { l: [], cov: [] };
-      for (const an of document.getAnimations()) {
-        const el = an.effect && an.effect.target;
-        if (!el || !el.ownerSVGElement || vus.has(el) || !sv.contains(el)) continue;
+      M = M || qAnims();
+      for (const [el, la] of M) {
+        const an = la[0];
+        if (!el.ownerSVGElement || vus.has(el) || !sv.contains(el)) continue;
         // un élément animé dans un autre élément animé : seul le plus haut est recopié (il emporte l'autre)
         let p = el.parentNode,
           dans = 0;
         while (p && p !== sv) {
-          if (p.getAnimations && p.getAnimations().length) {
+          if (M.has(p)) {
             dans = 1;
             break;
           }
@@ -181499,9 +181523,10 @@ body:has(#stg) .smav {
       }
       QL.length = 0;
     };
-    const qVider = () => {
+    const qVider = (M) => {
+      if (QW.size) M = M || qAnims();
       for (const [el, w] of QW) {
-        qPose(w, el);
+        qPose(w, el, M);
         el.style.removeProperty("visibility");
         w.remove();
       }
@@ -181511,9 +181536,9 @@ body:has(#stg) .smav {
     };
     // v1764 : passage original ↔ copie sans saut : la copie reprend la pose figée de l'original, et l'original
     // (figé) reprend la pose de la copie quand elle disparaît (avant, un poisson « se téléportait »).
-    const qPose = (de, vers) => {
-      const A = de.getAnimations({ subtree: true }),
-        B = vers.getAnimations({ subtree: true });
+    const qPose = (de, vers, M) => {
+      const A = qSous(M, de),
+        B = qSous(M, vers);
       for (let i = 0; i < Math.min(A.length, B.length); i++)
         try {
           A[i].currentTime != null && (B[i].currentTime = A[i].currentTime);
@@ -181533,13 +181558,14 @@ body:has(#stg) .smav {
         ov && ov.remove();
         return;
       }
+      const M = qAnims();
       if (!ov || ov !== QOV || sv !== QSV) {
-        qVider();
+        qVider(M);
         ov && ov.replaceChildren();
       }
       const lo = c - 0.1 * g.i,
         hi = c + 1.1 * g.i,
-        cand = qListe(sv, nr, lo, hi, g.i).l.filter(
+        cand = qListe(sv, nr, lo, hi, g.i, M).l.filter(
           (e) =>
             e[2] > lo && e[1] < hi && e[0].isConnected && e[0].getClientRects().length && !qBrume(e[0], sv),
         );
@@ -181559,53 +181585,70 @@ body:has(#stg) .smav {
       QSV = sv;
       for (const [el, w] of QW)
         if (!garde.has(el)) {
-          qPose(w, el);
+          qPose(w, el, M);
           el.style.removeProperty("visibility");
           w.remove();
           QW.delete(el);
         }
       qTitres();
+      // v1767 : toutes les mesures (matrices, opacités, titres) AVANT de toucher au document : chaque insertion
+      // obligeait le navigateur à recalculer toute la carte à la mesure suivante (~5 s pour 40 copies).
       const inv = sv.getScreenCTM().inverse();
       // copies dans l'ordre du document (même ordre d'empilement que dans la carte) ; une copie gardée ne bouge pas
       pris.sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
+      const mes = new Map();
+      for (const el of pris) {
+        if (QW.get(el)) continue;
+        const m = inv.multiply(el.parentNode.getScreenCTM());
+        let op = 1,
+          p = el.parentNode;
+        while (p && p !== sv) {
+          op *= parseFloat(getComputedStyle(p).opacity) || 0;
+          p = p.parentNode;
+        }
+        mes.set(el, [m, op]);
+      }
+      // titres des chapitres (dessinés en dernier dans la carte) recopiés par-dessus : un poisson passe dessous
+      const tit = [];
+      if (pris.length)
+        for (const r of sv.querySelectorAll(':scope > g > rect[width="266"]')) {
+          const b = r.getBoundingClientRect(),
+            t = b.top - nr.top;
+          if (!b.height || t + b.height < lo || t > hi) continue;
+          tit.push(r.parentNode);
+        }
       let ref = null;
+      const nouv = [];
       for (const el of pris) {
         let w = QW.get(el);
         if (!w) {
-          const m = inv.multiply(el.parentNode.getScreenCTM());
+          const [m, op] = mes.get(el);
           w = document.createElementNS("http://www.w3.org/2000/svg", "g");
           w.setAttribute("transform", `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
-          let op = 1,
-            p = el.parentNode;
-          while (p && p !== sv) {
-            op *= parseFloat(getComputedStyle(p).opacity) || 0;
-            p = p.parentNode;
-          }
           op < 1 && w.setAttribute("opacity", op.toFixed(3));
           const k = el.cloneNode(true);
           k.removeAttribute("id");
           k.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
           w.appendChild(k);
           ref ? ref.after(w) : ov.prepend(w);
-          qPose(el, w);
+          nouv.push([el, w]);
           el.style.visibility = "hidden";
           QW.set(el, w);
         }
         ref = w;
       }
-      // titres des chapitres (dessinés en dernier dans la carte) recopiés par-dessus : un poisson passe dessous
-      if (pris.length)
-        for (const r of sv.querySelectorAll(':scope > g > rect[width="266"]')) {
-          const b = r.getBoundingClientRect(),
-            t = b.top - nr.top;
-          if (!b.height || t + b.height < lo || t > hi) continue;
-          const o = r.parentNode,
-            t0 = o.cloneNode(true);
-          t0.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
-          ov.appendChild(t0);
-          o.style.visibility = "hidden";
-          QL.push([o, t0]);
-        }
+      for (const o of tit) {
+        const t0 = o.cloneNode(true);
+        t0.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
+        ov.appendChild(t0);
+        o.style.visibility = "hidden";
+        QL.push([o, t0]);
+      }
+      // les animations des nouvelles copies n'existent qu'après leur insertion : une seule relecture pour toutes
+      if (nouv.length) {
+        const M2 = qAnims();
+        for (const [el, w] of nouv) qPose(el, w, M2);
+      }
     };
     const QC = { c: -1e9, sv: null, t: 0 };
     const qMaj = (g, c, bouge) => {
