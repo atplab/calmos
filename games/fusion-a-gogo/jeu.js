@@ -258,8 +258,6 @@ function plOr(e, o) {
                           ch("Collection : garde ces planètes ensemble."))
                         : "jg" === k
                           ? (sp("j", 0.08), ch("Étoile arc-en-ciel : un astre qui n’existe pas, il fusionne avec tout."))
-                          : "wd" === k
-                            ? ((o.wd = 1), ch("Vent solaire : il pousse les planètes."))
                             : "my" === k
                               ? (sp("m", 0.16), ch("Planète mystère ? : elle se dévoile en tombant."))
                               : "bm" === k
