@@ -1,0 +1,207 @@
+/* Page Réglages refaite (déc. 2026, maquette « E · Catégories en onglets reliés », canevas Design
+   « Calmos – Maquettes des Réglages ») — remplace prefScreen (ecrans.js ; l'ajout de la visite de tutoriel.js
+   n'est plus utilisé : la visite est dans Jeux).
+   - 3 catégories : Jeux, Son et affichage, Compte (RG2.tab, gardée en mémoire et dans reg:tab).
+   - Fond de la page et couleur du panneau par catégorie ; le panneau descend jusque sous la barre de navigation.
+   - Toutes les actions d'origine sont reprises telles quelles (tg, infSet, kbl, sky, ntSet, otaCheck, oth, syAcc,
+     fbIn/fbOut, tuStart) ; ids gardés : #vv, #accs, #otas, #appv. */
+(() => {
+  const CATS = [
+    ["jeu", "Jeux"],
+    ["son", "Son et affichage"],
+    ["compte", "Compte"],
+  ];
+  let TAB = "jeu";
+  try {
+    const t = st.get("reg:tab", "jeu");
+    CATS.some((c) => c[0] === t) && (TAB = t);
+  } catch (e) {}
+
+  const IC = {
+    jeu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15q-1-8 6-8h6q7 0 6 8-1 4-4 2l-3-2h-4l-3 2q-3 2-4-2Z" fill="#3cc0b8" stroke="#4a2210" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 11h3M8.5 9.5v3" stroke="#4a2210" stroke-width="1.5"/><circle cx="15.5" cy="10.5" r="1.1" fill="#ef6b5a"/><circle cx="17.5" cy="12.5" r="1.1" fill="#ffd16a"/></svg>',
+    son: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9Z" fill="#7cc4f5" stroke="#1f5fa8" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 9a4 4 0 0 1 0 6" fill="none" stroke="#1f5fa8" stroke-width="1.8" stroke-linecap="round"/><path d="M22 12.5a3.4 3.4 0 1 1-3.4-4 2.7 2.7 0 0 0 3.4 4Z" fill="#ffd16a" stroke="#c97a2a" stroke-width="1"/></svg>',
+    compte: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17Q2 7 12 5q10 2 7 12Z" fill="#e8b45a" stroke="#7a4426" stroke-width="1.5"/><path d="M4 17h16" stroke="#7a4426" stroke-width="1.6"/><circle cx="12" cy="11" r="2" fill="#fff3cf"/></svg>',
+  };
+  const GO =
+    '<span class="rg2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>';
+  const HUB = {
+    auto: '<svg viewBox="0 0 58 58"><rect width="29" height="58" fill="#8fd0f2"/><rect x="29" width="29" height="58" fill="#1d2a6b"/><circle cx="17" cy="29" r="7" fill="#ffd16a"/><path d="M44 23a7 7 0 1 0 0 12 5 5 0 0 1 0-12Z" fill="#fff3cf"/></svg>',
+    day: '<svg viewBox="0 0 58 58"><rect width="58" height="58" fill="#8fd3f4"/><circle cx="29" cy="25" r="10" fill="#ffd16a"/><path d="M0 44q14-8 29 0t29 0V58H0Z" fill="#4aa6d8"/></svg>',
+    night:
+      '<svg viewBox="0 0 58 58"><rect width="58" height="58" fill="#1f2a74"/><path d="M35 17a11 11 0 1 0 6 18 9 9 0 0 1-6-18Z" fill="#fff3cf"/><circle cx="15" cy="18" r="1.3" fill="#fff"/><circle cx="20" cy="40" r="1" fill="#fff"/><circle cx="45" cy="14" r="1.1" fill="#fff"/></svg>',
+    sys: '<svg viewBox="0 0 58 58"><rect width="58" height="58" fill="#3f8f8c"/><rect x="21" y="13" width="16" height="30" rx="4" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M26 38h6" stroke="#fff" stroke-width="2.4"/></svg>',
+  };
+  const sw = (on, attrs, label) =>
+    `<button class="rg2-sw${on ? " on" : ""}" role="switch" aria-checked="${!!on}" aria-label="${label}" ${attrs}><i></i></button>`;
+  const ligne = (titre, sous, ctrl) =>
+    `<div class="rg2-r"><div class="rg2-t"><b>${titre}</b>${sous ? `<small>${sous}</small>` : ""}</div>${ctrl}</div>`;
+  const bande = (attrs, titre, sous, fin) =>
+    `<button class="rg2-st" ${attrs}><span class="rg2-t"><b>${titre}</b>${sous ? `<small${sous[1] ? ` id="${sous[1]}"` : ""}>${sous[0]}</small>` : ""}</span>${fin || GO}</button>`;
+
+  function jeux(p) {
+    const sh = (() => {
+      try {
+        return infShr() || "n";
+      } catch (e) {
+        return "n";
+      }
+    })();
+    const kb = "azerty" === p.kbd ? "azerty" : "qwerty";
+    return (
+      ligne(
+        "Mode calme",
+        "Animations adoucies et moins de distractions. Les jeux plus dynamiques demandent une confirmation avant de s’ouvrir.",
+        sw(p.calm, 'data-a="tg" data-v="calm"', "Mode calme"),
+      ) +
+      ligne(
+        "Respiration entre les niveaux",
+        "Inspire 4 s, retiens 2 s, expire 4 s",
+        sw(p.breath, 'data-a="tg" data-v="breath"', "Respiration entre les niveaux"),
+      ) +
+      `<div class="rg2-r rg2-bl"><div class="rg2-t"><b>Scores du mode infini</b><small>Qui peut voir tes records</small></div><div class="rg2-pls" role="radiogroup" aria-label="Partage des scores">${[
+        ["p", "Global"],
+        ["f", "Amis"],
+        ["n", "Privé"],
+      ]
+        .map(
+          ([v, l]) =>
+            `<button role="radio" aria-checked="${sh === v}" class="${sh === v ? "on" : ""}" data-a="infSet" data-v="${v}">${l}</button>`,
+        )
+        .join("")}</div></div>` +
+      `<div class="rg2-r rg2-bl"><div class="rg2-t"><b>Clavier du mot du jour</b></div><div class="rg2-pls" role="radiogroup" aria-label="Clavier du mot du jour">${[
+        ["azerty", "AZERTY"],
+        ["qwerty", "QWERTY"],
+      ]
+        .map(
+          ([v, l]) =>
+            `<button role="radio" aria-checked="${kb === v}" class="${kb === v ? "on" : ""}"${kb === v ? "" : ' data-a="kbl"'}>${l}</button>`,
+        )
+        .join("")}</div></div>` +
+      bande('data-a="tuStart"', "Visite guidée avec Zeni", ["Revoir le tour de l’app"])
+    );
+  }
+
+  function son(p) {
+    const bu = (k, l, ic) =>
+      `<button class="rg2-bu${p[k] ? "" : " off"}" aria-pressed="${!!p[k]}" data-a="tg" data-v="${k}"><span>${ic}</span>${l}</button>`;
+    return (
+      `<p class="rg2-lb">Son</p>` +
+      `<div class="rg2-r rg2-vol"><div class="rg2-t"><b>Volume</b></div><b class="rg2-pc" id="vv">${p.vol} %</b><input type="range" min="0" max="100" value="${p.vol}" data-r="vol" aria-label="Volume" style="--p:${p.vol}%"></div>` +
+      `<div class="rg2-bus">${bu(
+        "music",
+        "Musique",
+        '<svg viewBox="0 0 24 24" style="stroke:#d9488a"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3ZM19 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></svg>',
+      )}${bu(
+        "sfx",
+        "Effets sonores",
+        '<svg viewBox="0 0 24 24" style="stroke:#e07a2a"><path d="M4 9v6h4l5 4V5L8 9ZM16.5 8.5a5 5 0 0 1 0 7"/></svg>',
+      )}${bu(
+        "vib",
+        "Vibrations",
+        '<svg viewBox="0 0 24 24" style="stroke:#6a4fd0"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/></svg>',
+      )}</div><p class="rg2-aide">Touche une bulle pour l’allumer ou l’éteindre.</p>` +
+      `<p class="rg2-lb">Affichage</p>` +
+      `<div class="rg2-r rg2-bl" style="border-top:0"><div class="rg2-t"><b>Jour et nuit</b><small>Aquarium et histoire</small></div><div class="rg2-hbs" role="radiogroup" aria-label="Jour et nuit">${[
+        ["auto", "Auto"],
+        ["day", "Jour"],
+        ["night", "Nuit"],
+        ["sys", "Système"],
+      ]
+        .map(
+          ([v, l]) =>
+            `<button class="rg2-hb${p.sky === v ? " on" : ""}" role="radio" aria-checked="${p.sky === v}" data-a="sky" data-v="${v}"><span>${HUB[v]}</span><em>${l}</em></button>`,
+        )
+        .join("")}</div></div>` +
+      ligne(
+        "Bulles animées",
+        "Les bulles qui montent derrière les pages",
+        sw(p.snow, 'data-a="tg" data-v="snow"', "Bulles animées"),
+      ) +
+      bande('data-a="ntSet"', "Notifications", ["Choisir celles reçues hors de l’appli"])
+    );
+  }
+
+  function compte() {
+    const acc = st.get("sync:acc", !1);
+    let h = ligne(
+      "Synchroniser avec mon compte",
+      "Ta sauvegarde suit ton compte : connecte-toi sur un autre appareil pour retrouver tes niveaux et tes bulles.",
+      sw(acc, 'data-a="syAcc"', "Synchroniser avec mon compte"),
+    );
+    h += `<p class="rg2-aide rg2-acc" id="accs">${accText()}</p>`;
+    window.__fb &&
+      (h += `<button class="rg2-bt" data-a="${window.__fb.u ? "fbOut" : "fbIn"}">${window.__fb.u ? "Me déconnecter (" + esc(window.__fb.u) + ")" : "Se connecter ou créer un compte"}</button>`);
+    window.CalmosUpdate &&
+      (h += bande(
+        'data-a="otaCheck"',
+        "Mettre à jour l’application",
+        ["Vérifier si une nouvelle version est disponible", "otas"],
+        '<span class="rg2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></span>',
+      ));
+    h += bande('data-a="oth"', "Autres paramètres et informations", [
+      "Âge et protection familiale, publicité, à propos, compte",
+    ]);
+    h += `<p id="appv" class="rg2-v">Version ${APPV}${window.__ota ? " · maj : " + window.__ota : ""}</p>`;
+    return h;
+  }
+
+  const CONT = { jeu: jeux, son: son, compte: compte };
+
+  function rendre() {
+    ((cur = null), nv("set"));
+    const p = prefs(),
+      k = CATS.findIndex((c) => c[0] === TAB),
+      vieux = document.querySelector("#app .rg2"),
+      memeTab = vieux && vieux.dataset.t === TAB,
+      y = window.scrollY;
+    app.innerHTML =
+      `<header class="top pfh"><h1>Réglages</h1></header><div class="rg2 t-${TAB}" data-t="${TAB}"><div class="rg2-bg" aria-hidden="true"><i></i><i></i><i></i></div>` +
+      `<div class="rg2-cat"><span>Catégories</span><i></i></div>` +
+      `<div class="rg2-rail" role="tablist" aria-label="Catégories de réglages">${CATS.map(
+        ([id, nom]) =>
+          `<button class="rg2-tab c-${id}${id === TAB ? " on" : ""}" role="tab" aria-selected="${id === TAB}" data-a="rg2Tab" data-v="${id}"><span>${IC[id]}</span><b>${nom}</b></button>`,
+      ).join("")}</div>` +
+      `<div class="rg2-ptr" aria-hidden="true" style="--k:${k}"></div>` +
+      `<section class="rg2-p" role="tabpanel" aria-label="${CATS[k][1]}">${CONT[TAB](p)}</section></div>`;
+    caler();
+    memeTab ? window.scrollTo(0, y) : window.scrollTo(0, 0);
+    try {
+      caches.keys().then((ks) => {
+        const c = ks
+            .filter((x) => /^nds-gs/.test(x))
+            .sort()
+            .pop(),
+          e = document.getElementById("appv");
+        e && c && (e.textContent = "Version " + APPV + " · cache actif : " + c.replace("nds-", ""));
+      });
+    } catch (e) {}
+  }
+  /* le panneau descend jusqu'en bas de l'écran (sous la barre de navigation) */
+  function caler() {
+    const P = document.querySelector("#app .rg2-p");
+    if (!P) return;
+    const top = P.getBoundingClientRect().top + window.scrollY;
+    P.style.minHeight = Math.max(0, window.innerHeight - top) + "px";
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(caler));
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    "vol" === (t.dataset && t.dataset.r) && t.closest(".rg2") && t.style.setProperty("--p", t.value + "%");
+  });
+
+  act.rg2Tab = (v) => {
+    if (!CATS.some((c) => c[0] === v) || v === TAB) return;
+    TAB = v;
+    try {
+      st.set("reg:tab", v);
+    } catch (e) {}
+    rendre();
+  };
+  prefScreen = rendre;
+  window.RG2 = {
+    get tab() {
+      return TAB;
+    },
+    rendre,
+  };
+})();
