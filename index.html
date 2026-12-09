@@ -99556,7 +99556,7 @@ const SHOPP = [
 ];
 const SHOPL = {};
 
-const ADS = { client: "", reward: 50, limit: 6, window: 6 * 60 * 60 * 1e3 };
+const ADS = { off: 1, client: "", reward: 50, limit: 6, window: 6 * 60 * 60 * 1e3 };
 let ADSL = 0;
 function adsWindow() {
   const now = Date.now(),
@@ -99579,6 +99579,7 @@ function adsWait() {
   return h ? h + " h" + (m ? " " + m + " min" : "") : m + " min";
 }
 function adsMode() {
+  if (ADS.off) return "";
   if (window.CalmosAds && typeof window.CalmosAds.showRewarded === "function") return "native";
   if (inStore()) return "";
   return ADS.client ? "web" : "";
@@ -99623,6 +99624,7 @@ function adsGrant() {
 function adsCard() {
   const e = document.getElementById("shad");
   if (!e) return;
+  if (ADS.off) return void (e.style.display = "none");
   const m = adsMode(),
     l = adsLeft();
   e.innerHTML = `<span class="shai">🎬</span><span class="shat"><b>Regarder une pub</b><small>${m ? (l ? "+" + ADS.reward + " 🫧 · " + l + " pub" + (l > 1 ? "s" : "") + " disponible" + (l > 1 ? "s" : "") + " sur 6 h" : "Limite atteinte · de nouveau dans " + adsWait()) : "Bientôt disponible"}</small></span><button class="shab" data-a="adWatch" data-net${m && l ? "" : " disabled"}>${m ? (l ? "+" + ADS.reward + " 🫧" : "Reviens plus tard") : "Bientôt"}</button>`;
@@ -99832,7 +99834,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1743 · gs995";
+const APPV = "v1744 · gs996";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
