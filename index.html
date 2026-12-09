@@ -99817,7 +99817,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1732 · gs984";
+const APPV = "v1733 · gs985";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -188297,10 +188297,11 @@ body.calm .a3l .a3hg i {
 .tank.a3sale > .a3l {
   visibility: hidden;
 }
-.aqfs.gdn .tank > .aq3,
+/* jardin : plus de poissons 3D (la boucle est en pause, ils restaient figés) ; !important car Three.js pose display:block en style inline */
+.aqfs.gdn .tank > .aq3f,
 .aqfs.gdn .tank > .aq3t,
 .aqfs.gdn .tank > .a3l {
-  display: none;
+  display: none !important;
 }
 /* visite-citation 3D : onde sur la vitre, carte née de la bulle, texte mot par mot */
 .tank .a3onde {
