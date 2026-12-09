@@ -1902,7 +1902,8 @@ const AQ3 = (() => {
     if (t !== tank) attach(t);
     raf = requestAnimationFrame(loop);
     /* aperçu d'adoption ouvert : le bassin, caché dessous, ne calcule plus rien */
-    if (PV || document.hidden || t.closest(".gdn")) return void (last = 0);
+    if (PV || document.hidden || t.closest(".gdn") || document.getElementById("aqpp")) return void (last = 0); // v1762 : minijeu du filtre ouvert par-dessus
+
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
     last = now;
     fr++;

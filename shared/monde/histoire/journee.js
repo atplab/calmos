@@ -1,4 +1,5 @@
-var sCa = null; // carte de l’histoire gardée entre deux ouvertures (dayScreen, sSky)
+var sCa = null, // carte de l’histoire gardée entre deux ouvertures (dayScreen, sSky)
+  sCaK = {}; // v1762 : une carte gardée par mode (s = normal, x = Noël) : passer de l’un à l’autre ne la reconstruit plus
 function dayScreen() {
   ((cur = null), (origin = "day"), nv("daily"), (mt = "m"), (sBusy = !1), clearTimeout(sMT));
   const e = styRead(),
@@ -16,10 +17,13 @@ function dayScreen() {
   const md = t ? xMapSVG(e, "d") : sMapSVG(e, "d"),
     mn = t ? xMapSVG(e, "n") : sMapSVG(e, "n"),
     sk = aqSky(),
-    re = sCa && sCa.d === md && sCa.n === mn && sCa.el ? sCa.el : null,
+    ck = t ? "x" : "s",
+    ca = sCaK[ck],
+    re = ca && ca.d === md && ca.n === mn && ca.el ? ca.el : null,
     coq = (v) => v.slice(0, v.indexOf(">")) + ' data-lz="1"></svg>';
   app.innerHTML = `${re ? '<div id="stg"></div>' : `<div class="stg" id="stg" data-ph="${sk.ph}" style="--sun:${sk.s.toFixed(3)}"${t ? ' data-x="1"' : ""}><div class="smv" id="smv">${"night" === sk.ph ? coq(md) : md}${"day" === sk.ph ? coq(mn) : mn}<div class="sgy" id="guy"><svg viewBox="-100 -68 130 100" aria-hidden="true">${t ? GUYSVG : GUYAQ}</svg></div></div></div>`}${t ? xHud(e) : sHud(e)}${aquaRemind()}${xmasOn() && sxOk(e) ? `<button class="xmfl xmmd${t ? " on" : ""}" data-a="xmTog"><span aria-hidden="true">🎄</span>${t ? "Mode normal" : "Mode Noël"}</button>` : ""}<div class="xmfw">${advOn() ? advBtn() : ""}</div><p class="m shm" id="m" role="status" aria-live="polite"></p>${t ? xBar(e) : sBar(e)}`;
-  re ? $("#stg").replaceWith(re) : (sCa = { d: md, n: mn, el: $("#stg") });
+  re ? $("#stg").replaceWith(re) : (sCaK[ck] = { d: md, n: mn, el: $("#stg") });
+  sCa = sCaK[ck];
   sCa.lz = { smap: md, smapn: mn };
   const a = $("#stg"),
     s = SGY.NXY[t ? e.xp || 0 : e.p];
@@ -50,8 +54,7 @@ function dayScreen() {
   ) {
     const e = xFr;
     ((xFr = 0), xChOpen(e));
-  } else if (t && !st.get("stx:i", 0))
-    (st.set("stx:i", 1), xPro());
+  } else if (t && !st.get("stx:i", 0)) (st.set("stx:i", 1), xPro());
   else if (!t && sFrag) {
     const e = sFrag;
     ((sFrag = 0), sChap(e / 10));

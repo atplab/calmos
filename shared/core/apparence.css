@@ -132,10 +132,9 @@
   font-size: 13px;
   color: #fff;
   text-align: center;
-  background: var(--gb);
+  /* v1762 : pas de flou d’arrière-plan au-dessus de la carte (sur téléphone, il faisait disparaître le bas de l’écran) */
+  background: color-mix(in srgb, var(--gb) 55%, #1d2350 45%);
   border: 1px solid var(--gbd);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
   box-shadow: 0 8px 24px var(--gsh);
 }
 :root {

@@ -47,32 +47,190 @@
         cLo = fog ? Math.max(0, Math.min(c0, yl - 0.42 * i)) : 0;
       return { a, n, i, r, c0, cHi, cLo, fog, yl };
     };
-    let PZ = 0,
-      pzT = 0,
-      PL = [];
-    const pz = (on) => {
-      clearTimeout(pzT);
-      if (on) {
-        if (!PZ) {
-          PZ = 1;
-          const n = document.getElementById("smv");
-          if (n) {
-            for (const a of document.getAnimations()) {
-              const t = a.effect && a.effect.target;
-              t && a.playState === "running" && n.contains(t) && PL.push(a);
-            }
-            for (const a of PL) a.pause();
+    // v1762 : les deux cartes (jour, nuit) ont ~1 800 animations CSS sur des éléments SVG. Une seule animation dans un
+    // SVG fait repeindre TOUT ce SVG à chaque image (~9 000 éléments) : sur téléphone, des morceaux de l'écran
+    // disparaissaient (carte, barre du bas). Les grandes cartes sont donc figées (CSS : #smv > svg:not(.sqa) *) et
+    // ne sont plus jamais repeintes en continu. Ce qui bouge à l'écran (QMAX éléments visibles de la carte dominante)
+    // est recopié dans un petit calque à part (svg.sqa, même viewBox) : seules ces copies s'animent ; l'original est
+    // caché. Le calque est refait quand la carte s'arrête ailleurs. Toute nouvelle animation de la carte est prise en compte.
+    const QMAX = 40,
+      QA = new Map(),
+      QNUL = 0;
+    let SUN = 1,
+      QOV = null;
+    // positions mesurées seulement pour les éléments affichés (la carte masque ce qui est loin : cull) ; on ne
+    // remesure que si la fenêtre voulue sort des zones déjà mesurées (u.cov)
+    const qListe = (sv, nr, lo, hi, i) => {
+      let u = QA.get(sv);
+      if (u && u.cov.some((z) => z[0] <= lo && z[1] >= hi)) return u;
+      const vus = new Set(u ? u.l.map((x) => x[0]) : []);
+      u = u || { l: [], cov: [] };
+      for (const an of document.getAnimations()) {
+        const el = an.effect && an.effect.target;
+        if (!el || !el.ownerSVGElement || vus.has(el) || !sv.contains(el)) continue;
+        // un élément animé dans un autre élément animé : seul le plus haut est recopié (il emporte l'autre)
+        let p = el.parentNode,
+          dans = 0;
+        while (p && p !== sv) {
+          if (p.getAnimations && p.getAnimations().length) {
+            dans = 1;
+            break;
           }
+          p = p.parentNode;
         }
-      } else
-        pzT = setTimeout(() => {
-          PZ = 0;
-          for (const a of PL)
-            try {
-              a.play();
-            } catch (e) {}
-          PL = [];
-        }, 450);
+        if (dans) continue;
+        const b = el.getBoundingClientRect();
+        if (!b.height && !b.width) continue;
+        vus.add(el);
+        const nm = an.animationName || "";
+        u.l.push([el, b.top - nr.top, b.bottom - nr.top, nm === "qsw" ? 2 : nm === "qrise" ? 1 : 0]);
+      }
+      // zone affichée par cull() au moment de la mesure
+      u.cov.push([CU.lc - 1.5 * i, CU.lc + 2.5 * i]);
+      QA.set(sv, u);
+      for (const [k] of QA) k.isConnected || QA.delete(k);
+      return u;
+    };
+    // chapitre encore dans la brume (rect url(#syfg…) posé par-dessus le décor) : ses animations restent figées
+    const qBrume = (el, sv) => {
+      let p = el;
+      while (p.parentNode && p.parentNode !== sv) p = p.parentNode;
+      return !!(p.querySelector && p.querySelector(':scope > rect[fill^="url(#syfg"]'));
+    };
+    // v1763 : les copies qui restent à l'écran ne sont plus refaites (elles repartaient de zéro à chaque arrêt).
+    const QW = new Map(),
+      QL = [];
+    let QSV = null;
+    const qTitres = () => {
+      for (const [o, t] of QL) {
+        o.style.removeProperty("visibility");
+        t.remove();
+      }
+      QL.length = 0;
+    };
+    const qVider = () => {
+      for (const [el, w] of QW) {
+        qPose(w, el);
+        el.style.removeProperty("visibility");
+        w.remove();
+      }
+      QW.clear();
+      qTitres();
+      QSV = null;
+    };
+    // v1764 : passage original ↔ copie sans saut : la copie reprend la pose figée de l'original, et l'original
+    // (figé) reprend la pose de la copie quand elle disparaît (avant, un poisson « se téléportait »).
+    const qPose = (de, vers) => {
+      const A = de.getAnimations({ subtree: true }),
+        B = vers.getAnimations({ subtree: true });
+      for (let i = 0; i < Math.min(A.length, B.length); i++)
+        try {
+          A[i].currentTime != null && (B[i].currentTime = A[i].currentTime);
+        } catch (e) {}
+    };
+    const qChoix = (g, c) => {
+      const nr = g.n.getBoundingClientRect(),
+        nuit = SUN < 0.5,
+        sv = g.n.querySelector(nuit ? "svg.smn" : "svg.smd");
+      let ov = g.a.querySelector(":scope > svg.sqa");
+      if (
+        !sv ||
+        document.body.classList.contains("calm") ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        qVider();
+        ov && ov.remove();
+        return;
+      }
+      if (!ov || ov !== QOV || sv !== QSV) {
+        qVider();
+        ov && ov.replaceChildren();
+      }
+      const lo = c - 0.1 * g.i,
+        hi = c + 1.1 * g.i,
+        cand = qListe(sv, nr, lo, hi, g.i).l.filter(
+          (e) =>
+            e[2] > lo && e[1] < hi && e[0].isConnected && e[0].getClientRects().length && !qBrume(e[0], sv),
+        );
+      cand.sort((a, b) => a[3] - b[3] || a[1] - b[1]);
+      const pris = cand.slice(0, QMAX).map((e) => e[0]),
+        garde = new Set(pris);
+      if (!ov) {
+        ov = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        ov.setAttribute("class", "sqa");
+        ov.setAttribute("aria-hidden", "true");
+      }
+      ov.setAttribute("viewBox", sv.getAttribute("viewBox"));
+      ov.classList.toggle("nuit", nuit);
+      ov.parentNode !== g.a && g.n.after(ov);
+      ov.style.transform = g.n.style.transform;
+      QOV = ov;
+      QSV = sv;
+      for (const [el, w] of QW)
+        if (!garde.has(el)) {
+          qPose(w, el);
+          el.style.removeProperty("visibility");
+          w.remove();
+          QW.delete(el);
+        }
+      qTitres();
+      const inv = sv.getScreenCTM().inverse();
+      // copies dans l'ordre du document (même ordre d'empilement que dans la carte) ; une copie gardée ne bouge pas
+      pris.sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
+      let ref = null;
+      for (const el of pris) {
+        let w = QW.get(el);
+        if (!w) {
+          const m = inv.multiply(el.parentNode.getScreenCTM());
+          w = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          w.setAttribute("transform", `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
+          let op = 1,
+            p = el.parentNode;
+          while (p && p !== sv) {
+            op *= parseFloat(getComputedStyle(p).opacity) || 0;
+            p = p.parentNode;
+          }
+          op < 1 && w.setAttribute("opacity", op.toFixed(3));
+          const k = el.cloneNode(true);
+          k.removeAttribute("id");
+          k.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
+          w.appendChild(k);
+          ref ? ref.after(w) : ov.prepend(w);
+          qPose(el, w);
+          el.style.visibility = "hidden";
+          QW.set(el, w);
+        }
+        ref = w;
+      }
+      // titres des chapitres (dessinés en dernier dans la carte) recopiés par-dessus : un poisson passe dessous
+      if (pris.length)
+        for (const r of sv.querySelectorAll(':scope > g > rect[width="266"]')) {
+          const b = r.getBoundingClientRect(),
+            t = b.top - nr.top;
+          if (!b.height || t + b.height < lo || t > hi) continue;
+          const o = r.parentNode,
+            t0 = o.cloneNode(true);
+          t0.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
+          ov.appendChild(t0);
+          o.style.visibility = "hidden";
+          QL.push([o, t0]);
+        }
+    };
+    const QC = { c: -1e9, sv: null, t: 0 };
+    const qMaj = (g, c, bouge) => {
+      if (bouge) return;
+      const sv = g.n.querySelector(SUN >= 0.5 ? "svg.smd" : "svg.smn"),
+        nw = Date.now();
+      if (Math.abs(c - QC.c) > 0.15 * g.i || sv !== QC.sv || nw - QC.t > 3e4) {
+        QC.c = c;
+        QC.sv = sv;
+        QC.t = nw;
+        try {
+          qChoix(g, c);
+        } catch (x) {
+          qVider();
+        }
+      }
     };
     // Masquage hors écran (v1718) : changer display dans la grande carte la fait repeindre en entier ; pendant un
     // glissement ça faisait clignoter les décors (Noël) et saccader la carte (normal). On ne touche donc à rien
@@ -152,6 +310,7 @@
           const sun = parseFloat(getComputedStyle(g.a).getPropertyValue("--sun")),
             d = g.n.querySelector("svg.smd"),
             nn = g.n.querySelector("svg.smn");
+          isNaN(sun) || (SUN = sun);
           if (d && nn && !isNaN(sun)) {
             const hn = sun > 0.995,
               hd = sun < 0.005;
@@ -168,15 +327,12 @@
       {
         const bouge = !!(dr && mv) || IN;
         cull(g, c, bouge ? 1.3 : 0.4);
+        qMaj(g, c, bouge);
         clearTimeout(CU.t);
         bouge && (CU.t = setTimeout(sch, 260));
       }
-      if (Math.abs(c - (apply.lc || 0)) > 0.5) {
-        apply.lc = c;
-        pz(1);
-        dr || pz(0);
-      }
       g.n.style.transform = "translate3d(0," + (-c).toFixed(1) + "px,0)";
+      QOV && QOV.parentNode === g.a && (QOV.style.transform = g.n.style.transform);
       if (EL.n !== g.n || EL.a !== g.a) {
         EL.n = g.n;
         EL.a = g.a;
@@ -285,7 +441,6 @@
           return;
         }
         dr = { y: e.clientY, p: PAN };
-        pz(1);
         mv = 0;
         vel = 0;
         lp = PAN;
@@ -314,7 +469,6 @@
     );
     const up = () => {
       const had = dr && mv;
-      dr && pz(0);
       dr = null;
       mv = 0;
       if (had) {

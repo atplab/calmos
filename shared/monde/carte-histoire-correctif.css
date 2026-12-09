@@ -7,3 +7,8 @@ body:not(#zz) .smrc {
   box-shadow: 0 4px 16px rgba(8, 6, 40, 0.22) !important;
   z-index: 6 !important;
 }
+/* v1762 : « Mode Noël » au-dessus de la bulle « Un gardien bloque le chemin » (ils se chevauchaient) */
+body:not(#zz):not(#zy) .xmfl.xmmd:has(~ .sgt),
+body:not(#zz):not(#zy):has(.sgt) .xmfl.xmmd {
+  bottom: calc(190px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+}

@@ -194,3 +194,28 @@ body:has(#stg) .smav {
     animation: none;
   }
 }
+
+/* v1762 : grandes cartes figées ; seules les copies du calque svg.sqa s'animent (voir carte-histoire.js) */
+#smv > svg:not(.sqa) * {
+  animation-play-state: paused !important;
+}
+#stg > svg.sqa {
+  position: absolute;
+  will-change: transform;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+/* calque au-dessus des deux cartes : jour = opacité --sun, nuit = 1 - --sun (fondu de l'aube et du soir) */
+#stg > svg.sqa {
+  opacity: var(--sun, 1);
+}
+#stg > svg.sqa.nuit {
+  opacity: calc(1 - var(--sun, 1));
+}
+#stg > svg.sqa text {
+  font-family: "Nunito Sans", system-ui, sans-serif;
+}
