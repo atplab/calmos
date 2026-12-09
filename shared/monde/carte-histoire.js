@@ -18,12 +18,23 @@
       PAN = 0;
       return _sw.apply(this, arguments);
     };
+    // v1732 : tailles gardées en cache (lire clientHeight à chaque image forçait un recalcul de la page)
+    let TA = null,
+      TV = 0,
+      TH = 0,
+      TW = 0;
+    addEventListener("resize", () => (TA = null));
     const geo = () => {
-      const a = $$("#stg"),
-        n = $$("#smv");
+      const a = document.getElementById("stg"),
+        n = document.getElementById("smv");
       if (!a || !n || typeof SGY === "undefined" || !SGY || !SGY.NXY) return null;
-      const i = a.clientHeight,
-        r = a.clientWidth / 390,
+      if (TA !== a || !TH) {
+        TA = a;
+        TH = a.clientHeight;
+        TW = a.clientWidth;
+      }
+      const i = TH,
+        r = TW / 390,
         l = (SGY.R * SH + 440) * r,
         t = SGY.cur[1],
         c0 = Math.max(0, Math.min(l - i + 230, (t - SGY.vb0) * r - 0.46 * i)),
@@ -44,7 +55,7 @@
       if (on) {
         if (!PZ) {
           PZ = 1;
-          const n = $$("#smv");
+          const n = document.getElementById("smv");
           if (n) {
             for (const a of document.getAnimations()) {
               const t = a.effect && a.effect.target;
@@ -124,6 +135,7 @@
     setInterval(() => {
       document.getElementById("stg") && !document.hidden && sch();
     }, 2500);
+    const EL = {};
     const apply = () => {
       const g = geo();
       if (!g) return;
@@ -165,8 +177,15 @@
         dr || pz(0);
       }
       g.n.style.transform = "translate3d(0," + (-c).toFixed(1) + "px,0)";
-      g.n.querySelectorAll(".smfog").forEach((x) => x.remove());
-      let f = g.a.querySelector(".smfog");
+      if (EL.n !== g.n || EL.a !== g.a) {
+        EL.n = g.n;
+        EL.a = g.a;
+        g.n.querySelectorAll(".smfog").forEach((x) => x.remove());
+        EL.f = g.a.querySelector(".smfog");
+        EL.v = g.a.querySelector(".smav");
+        EL.b = g.a.querySelector(".smrc");
+      }
+      let f = EL.f && EL.f.isConnected ? EL.f : (EL.f = null);
       if (g.fog) {
         if (!f) {
           f = document.createElement("div");
@@ -175,10 +194,11 @@
           f.innerHTML =
             '<i class="l ln"></i><i class="l ld"></i><i class="fd fdn"></i><i class="fd fdd"></i><svg class="wv" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path class="n" d="M0 0V26Q50 58 100 26T200 26T300 26T400 26V0Z"/><path class="d" d="M0 0V26Q50 58 100 26T200 26T300 26T400 26V0Z"/></svg><svg class="wv b" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path class="n" d="M0 0V26Q50 58 100 26T200 26T300 26T400 26V0Z"/><path class="d" d="M0 0V26Q50 58 100 26T200 26T300 26T400 26V0Z"/></svg>';
           g.a.appendChild(f);
+          EL.f = f;
         }
         f.style.transform = "translate3d(0," + (g.yl - c - 110 - 1e3).toFixed(1) + "px,0)";
-      } else f && f.remove();
-      let v = g.a.querySelector(".smav");
+      } else f && (f.remove(), (EL.f = null));
+      let v = EL.v && EL.v.isConnected ? EL.v : (EL.v = null);
       if (g.fog) {
         if (!v) {
           v = document.createElement("div");
@@ -186,10 +206,12 @@
           v.setAttribute("aria-hidden", "true");
           v.innerHTML = "À venir !<small>Continue ton voyage</small>";
           g.a.appendChild(v);
+          EL.v = v;
         }
-        v.style.opacity = Math.max(0, Math.min(1, 1 - (c - g.cLo) / 300)).toFixed(2);
-      } else v && v.remove();
-      let b = g.a.querySelector(".smrc");
+        const op = Math.max(0, Math.min(1, 1 - (c - g.cLo) / 300)).toFixed(2);
+        v.__op !== op && ((v.__op = op), (v.style.opacity = op));
+      } else v && (v.remove(), (EL.v = null));
+      let b = EL.b && EL.b.isConnected ? EL.b : (EL.b = null);
       if (!b) {
         b = document.createElement("button");
         b.className = "smrc";
@@ -200,8 +222,10 @@
           apply();
         };
         g.a.appendChild(b);
+        EL.b = b;
       }
-      b.classList.toggle("on", Math.abs(PAN) > 40);
+      const on = Math.abs(PAN) > 40;
+      b.__on !== on && ((b.__on = on), b.classList.toggle("on", on));
     };
     let q = 0;
     const sch = () => {
