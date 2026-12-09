@@ -79,8 +79,23 @@ body.xmd #xdeco {
     opacity: 1;
   }
 }
+/* Entrée de la guirlande sans flou (v1730) : le filter: blur animé de cdIn sur ces petits calques faisait
+   clignoter la grande carte de l'histoire de Noël sur téléphone (tuiles perdues pendant ≈ 1,3 s). */
 .xdn .xde {
-  animation: cdIn 0.9s var(--eas) both;
+  animation: xdIn 0.9s var(--eas) both;
+}
+@keyframes xdIn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--dx, 0));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+#xdeco {
+  contain: layout paint;
 }
 @media (prefers-reduced-motion: reduce) {
   .xdn .xde {
