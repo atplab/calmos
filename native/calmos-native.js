@@ -225,42 +225,58 @@
       }
     };
     var cancelFn = null, closed = false, ovT = setTimeout(showOv, 600), capT = setTimeout(function () { closed = true; hideOv(); }, (function () { try { return localStorage.getItem('ota:ran') ? 20000 : 60000; } catch (e) { return 20000; } })()); // plafond : 60 s au 1er démarrage, sinon 20 s // l'écran n'apparaît que si la vérification traîne
-    (async function () {
+    var verif = async function (essai) {
       var reloading = false;
       try {
         ota('vérif…');
         var first = false; try { first = !localStorage.getItem('ota:ran'); localStorage.setItem('ota:ran', '1'); } catch (e) {} // 1er démarrage : 8 s, ensuite 4 s
-        var nat = (await tmo(U.getBuiltinVersion(), 5000)).version, cur = await tmo(U.current(), 5000);
-        var m = await tmo(fetch(MAN(nat), { cache: 'no-store' }).then(function (r) { return r.json(); }), first ? 8000 : 4000);
+        var nat = (await tmo(U.getBuiltinVersion(), 8000)).version, cur = await tmo(U.current(), 8000);
+        /* 1re ouverture après l'installation ou une mise à jour du Play Store : on attend la mise à jour du contenu
+           (l'écran de Zeni reste jusqu'à la fin, sauf ✕), au lieu de la garder pour la prochaine ouverture */
+        var neuf = first; try { neuf = neuf || localStorage.getItem('ota:nat') !== nat; } catch (e) {}
+        if (neuf) { first = true; try { localStorage.removeItem('ota:last'); } catch (e) {} clearTimeout(capT); capT = setTimeout(function () { closed = true; hideOv(); }, 300000); }
+        var lire = function () { return tmo(fetch(MAN(nat), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), first ? 10000 : 4000); };
+        var m, k;
+        for (k = 0; ; k++) { // réseau parfois pas encore prêt au tout premier lancement : on réessaie
+          try { m = await lire(); break; } catch (e) { if (!first || k >= 3) throw e; await new Promise(function (r) { setTimeout(r, 1500); }); }
+        }
+        var okNat = function () { try { localStorage.setItem('ota:nat', nat); } catch (e) {} };
         if (!m.version) return ota('fichier illisible');
         if (m.native !== nat) return ota('app ' + nat + ' ≠ ' + m.native);
-        if (cur && cur.bundle && cur.bundle.version === m.version) return ota('à jour');
+        if (cur && cur.bundle && cur.bundle.version === m.version) { okNat(); return ota('à jour'); }
         var LK = 'ota:last', lt = null;
         try { lt = JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) {}
         if (lt && lt.v === m.version && Date.now() - lt.t < 6e5) return ota('déjà installée ou tentée récemment'); // anti-boucle de rechargement
         if (m.size > 13 * 1048576 && cell()) {
           clearTimeout(ovT); clearTimeout(capT); closed = false; showOv();
           var yes = ov && await ask(m.size); cancelFn = null;
-          if (!yes) { hideOv(); return ota('refusée (données mobiles)'); }
-          capT = setTimeout(function () { closed = true; hideOv(); }, 60000);
+          if (!yes) { hideOv(); okNat(); return ota('refusée (données mobiles)'); }
+          capT = setTimeout(function () { closed = true; hideOv(); }, first ? 300000 : 60000);
         }
         ota('téléchargement…');
         clearTimeout(ovT); if (!closed) { showOv(); if (ov) prog(0, 'Zeni prépare la nouveauté… 0 %'); }
         var cp = new Promise(function (r) { cancelFn = function () { r('x'); }; });
-        var b = await tmo(Promise.race([U.download({ url: m.url, version: m.version, checksum: m.checksum }), cp]), 60000);
-        cancelFn = null; if (b === 'x') return ota('annulée par l’utilisateur');
+        var b = await tmo(Promise.race([U.download({ url: m.url, version: m.version, checksum: m.checksum }), cp]), first ? 280000 : 60000);
+        cancelFn = null; if (b === 'x') { okNat(); return ota('annulée par l’utilisateur'); }
         prog(100, 'Installation…');
         await tmo(U.next({ id: b.id }), 5000);
         ota('installation…');
         var l = await tmo(U.list(), 5000), keep = [b.id, cur && cur.bundle && cur.bundle.id];
         for (var i = 0; i < l.bundles.length; i++) if (keep.indexOf(l.bundles[i].id) < 0) await U.delete({ id: l.bundles[i].id }).catch(function () {});
-        if (closed) return ota('prête, relance l’app');
+        okNat();
+        if (closed && !first) return ota('prête, relance l’app');
         try { localStorage.setItem('ota:last', JSON.stringify({ v: m.version, t: Date.now() })); } catch (e) {}
         reloading = true;
         await U.set({ id: b.id }); // recharge l'app avec la nouvelle version, avant qu'on ne l'utilise
-      } catch (e) { ota('échec : ' + String(e && (e.message || e)).slice(0, 60)); }
+      } catch (e) {
+        ota('échec : ' + String(e && (e.message || e)).slice(0, 60));
+        /* 1re ouverture (installation ou mise à jour Play Store) : on ne remet pas à la prochaine ouverture, on réessaie pendant la session */
+        var nv = false; try { nv = localStorage.getItem('ota:nat') !== (await U.getBuiltinVersion()).version; } catch (x) { nv = true; }
+        if (nv && essai < 3 && !cancelFn) setTimeout(function () { closed = false; verif(essai + 1); }, 12000 * (essai + 1));
+      }
       finally { clearTimeout(ovT); if (!reloading) hideOv(); else setTimeout(hideOv, 8000); }
-    })();
+    };
+    verif(0);
   }
 })();
 
