@@ -349,7 +349,7 @@
   const libre = (f) => f && f.g && f.g.parent && !f.vis && !f.mange && !(f.mode && !["sig", "go", "hold"].includes(f.mode)) && !(f.mode && f.rest && Math.random() < 0.5) && !(f.decoOn && f.decoOn()) && !(f.pause > 0) && !(f.busy > 0);
   const occupe = () => {
     const t = document.querySelector("#tank");
-    return !t || t.classList.contains("ed") || document.hidden || document.body.classList.contains("calm") || !!document.querySelector("#aqsh.open") || t.dataset.dirty === "1";
+    return !t || t.classList.contains("ed") || document.hidden || document.body.classList.contains("calm") || !!document.querySelector("#aqsh.open");
   };
   const decos = (id) => [...document.querySelectorAll(`#tank .dc[data-id="${id}"]`)].filter((e) => e.getBoundingClientRect().width > 30);
   const pt = (r, q) => {

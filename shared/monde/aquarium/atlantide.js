@@ -287,7 +287,7 @@
   const calm = () => document.body.classList.contains("calm");
   const busy = () => {
     const t = tk();
-    return !t || t.classList.contains("ed") || document.hidden || !!document.querySelector("#aqsh.open") || t.dataset.dirty === "1" || (typeof AQS !== "undefined" && AQS && Object.values(AQS.F).some((e) => "done" !== e.mode));
+    return !t || t.classList.contains("ed") || document.hidden || !!document.querySelector("#aqsh.open") || (typeof AQS !== "undefined" && AQS && Object.values(AQS.F).some((e) => "done" !== e.mode));
   };
   const cool = new WeakMap();
   const emo = ["✨", "💙", "🫧", "⭐"];

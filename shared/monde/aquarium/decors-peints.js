@@ -3330,7 +3330,7 @@
     const libre = (f) => f && !f.vis && !f.mange && !f.mode && !(f.pause > 0) && !(f.busy > 0) && !(f.roll > 0) && !(f.shot > 0);
     const occupe = () => {
       const t = document.querySelector("#tank");
-      return !t || t.classList.contains("ed") || document.hidden || document.body.classList.contains("calm") || !!document.querySelector("#aqsh.open") || t.dataset.dirty === "1";
+      return !t || t.classList.contains("ed") || document.hidden || document.body.classList.contains("calm") || !!document.querySelector("#aqsh.open");
     };
     let enCours = 0;
     const but = (r) => {

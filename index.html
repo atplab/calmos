@@ -99838,7 +99838,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1780 · gs1032";
+const APPV = "v1782 · gs1034";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -188209,7 +188209,7 @@ body.calm .atSw,body.calm .atF,body.calm .atFl,body.calm .atGl,body.calm .tank .
   const calm = () => document.body.classList.contains("calm");
   const busy = () => {
     const t = tk();
-    return !t || t.classList.contains("ed") || document.hidden || !!document.querySelector("#aqsh.open") || t.dataset.dirty === "1" || (typeof AQS !== "undefined" && AQS && Object.values(AQS.F).some((e) => "done" !== e.mode));
+    return !t || t.classList.contains("ed") || document.hidden || !!document.querySelector("#aqsh.open") || (typeof AQS !== "undefined" && AQS && Object.values(AQS.F).some((e) => "done" !== e.mode));
   };
   const cool = new WeakMap();
   const emo = ["✨", "💙", "🫧", "⭐"];
@@ -190812,8 +190812,34 @@ const AQ3 = (() => {
       SF.add(sp);
       emos.push({ sp, t: 0, dx: rnd(-0.15, 0.15) });
     }
+    /* v1782 (demandé) : la nage libre évite le bas de l'écran caché par les boutons et la barre de navigation
+       (1 fois sur 10 seulement) ; les visites de décors, les repas et les animaux du fond ne passent pas par ici. */
+    let zbY = 0, zbT = -1e9;
+    const zbP = new V3();
+    const zoneBas = () => {
+      const n = performance.now();
+      if (n - zbT > 1500) {
+        zbT = n;
+        let y = innerHeight;
+        [".aqfs .aqbar", "#nav"].forEach((q) => {
+          const e = document.querySelector(q), r = e && e.getBoundingClientRect();
+          if (r && r.height > 0 && r.top > innerHeight * 0.4) y = Math.min(y, r.top);
+        });
+        zbY = y - 24;
+      }
+      return zbY;
+    };
     function pickT(f) {
-      f.tgt.set(rnd(-B.x, B.x), rnd(B.y0, B.y1), rnd(-2.6, 1));
+      const lim = Math.random() < 0.1 ? 0 : zoneBas();
+      let y0 = B.y0;
+      for (let i = 0; i < 8; i++) {
+        f.tgt.set(rnd(-B.x, B.x), rnd(y0, B.y1), rnd(-2.6, 1));
+        if (!lim || !C) return;
+        const r = fenR();
+        zbP.copy(f.tgt).project(C);
+        if (r.top + ((1 - zbP.y) / 2) * r.height < lim) return;
+        y0 = Math.min(B.y1, y0 + (B.y1 - B.y0) * 0.15);
+      }
     }
     function face(f, dt, ty, turn) {
       let dy = Math.atan2(Math.sin(ty - f.yaw), Math.cos(ty - f.yaw));
@@ -207606,7 +207632,7 @@ body.calm .tank .pl .cpk [class^="dpr-"] > g {
     const libre = (f) => f && !f.vis && !f.mange && !f.mode && !(f.pause > 0) && !(f.busy > 0) && !(f.roll > 0) && !(f.shot > 0);
     const occupe = () => {
       const t = document.querySelector("#tank");
-      return !t || t.classList.contains("ed") || document.hidden || document.body.classList.contains("calm") || !!document.querySelector("#aqsh.open") || t.dataset.dirty === "1";
+      return !t || t.classList.contains("ed") || document.hidden || document.body.classList.contains("calm") || !!document.querySelector("#aqsh.open");
     };
     let enCours = 0;
     const but = (r) => {
@@ -212971,7 +212997,7 @@ body.calm .tank .dc [class^="dpv-"] > g {
     const libre = (f) => f && f.g && f.g.parent && !f.vis && !f.mange && !f.mode && !(f.pause > 0) && !(f.busy > 0);
     const occupe = () => {
       const t = document.querySelector("#tank");
-      return !t || t.classList.contains("ed") || document.hidden || document.body.classList.contains("calm") || !!document.querySelector("#aqsh.open") || t.dataset.dirty === "1";
+      return !t || t.classList.contains("ed") || document.hidden || document.body.classList.contains("calm") || !!document.querySelector("#aqsh.open");
     };
     const decos = (id) => [...document.querySelectorAll(`#tank .dc[data-id="${id}"]`)].filter((e) => e.getBoundingClientRect().width > 30);
     /* off = décalage (en unités du monde × taille de l'animal) entre le repère et le centre de l'animal */
@@ -219513,7 +219539,7 @@ body.calm .pou-cad {
   const libre = (f) => f && f.g && f.g.parent && !f.vis && !f.mange && !(f.mode && !["sig", "go", "hold"].includes(f.mode)) && !(f.mode && f.rest && Math.random() < 0.5) && !(f.decoOn && f.decoOn()) && !(f.pause > 0) && !(f.busy > 0);
   const occupe = () => {
     const t = document.querySelector("#tank");
-    return !t || t.classList.contains("ed") || document.hidden || document.body.classList.contains("calm") || !!document.querySelector("#aqsh.open") || t.dataset.dirty === "1";
+    return !t || t.classList.contains("ed") || document.hidden || document.body.classList.contains("calm") || !!document.querySelector("#aqsh.open");
   };
   const decos = (id) => [...document.querySelectorAll(`#tank .dc[data-id="${id}"]`)].filter((e) => e.getBoundingClientRect().width > 30);
   const pt = (r, q) => {

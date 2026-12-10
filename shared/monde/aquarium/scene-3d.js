@@ -896,8 +896,34 @@ const AQ3 = (() => {
       SF.add(sp);
       emos.push({ sp, t: 0, dx: rnd(-0.15, 0.15) });
     }
+    /* v1782 (demandé) : la nage libre évite le bas de l'écran caché par les boutons et la barre de navigation
+       (1 fois sur 10 seulement) ; les visites de décors, les repas et les animaux du fond ne passent pas par ici. */
+    let zbY = 0, zbT = -1e9;
+    const zbP = new V3();
+    const zoneBas = () => {
+      const n = performance.now();
+      if (n - zbT > 1500) {
+        zbT = n;
+        let y = innerHeight;
+        [".aqfs .aqbar", "#nav"].forEach((q) => {
+          const e = document.querySelector(q), r = e && e.getBoundingClientRect();
+          if (r && r.height > 0 && r.top > innerHeight * 0.4) y = Math.min(y, r.top);
+        });
+        zbY = y - 24;
+      }
+      return zbY;
+    };
     function pickT(f) {
-      f.tgt.set(rnd(-B.x, B.x), rnd(B.y0, B.y1), rnd(-2.6, 1));
+      const lim = Math.random() < 0.1 ? 0 : zoneBas();
+      let y0 = B.y0;
+      for (let i = 0; i < 8; i++) {
+        f.tgt.set(rnd(-B.x, B.x), rnd(y0, B.y1), rnd(-2.6, 1));
+        if (!lim || !C) return;
+        const r = fenR();
+        zbP.copy(f.tgt).project(C);
+        if (r.top + ((1 - zbP.y) / 2) * r.height < lim) return;
+        y0 = Math.min(B.y1, y0 + (B.y1 - B.y0) * 0.15);
+      }
     }
     function face(f, dt, ty, turn) {
       let dy = Math.atan2(Math.sin(ty - f.yaw), Math.cos(ty - f.yaw));
