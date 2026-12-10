@@ -5,6 +5,7 @@
     NM = { a: "Lagon", b: "Atlantide", c: "Jardin zen", d: "Grotte abyssale", e: "Grand récif", f: "Aquarium des étoiles", po: "Aquarium polaire", g: "Jardin", g2: "Jardin 2" },
     NUM = { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 1, g2: 2 },
     md = () => {
+      st.get("aq:unl0", 0) || UNL() || typeof window.AQNIV !== "function" || rv("a");
       const v = st.get("aq:md", "a");
       return MD.includes(v) ? v : "a";
     },
@@ -165,11 +166,28 @@
     /* étape 5 : Atlantide au niveau 10, Jardin zen au niveau 20 ; l'ancienne règle (barres de progression)
        ne compte plus après la migration vers l'XP (aq:xm), les aquariums déjà ouverts le restent (stk) */
     old = () => !st.get("aq:xm", 0),
-    okb = () => stk("aq:ub", UNL() || ach("b") || (old() && (at("aq", 0) || nf("aq") >= 6)) || nf("aq2") > 0),
-    okc = () => stk("aq:uc2", UNL() || ach("c") || (old() && (at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715))) || nf("aq3") > 0);
+    /* v1774 (demandé) : le mode illimité ouvre les aquariums sans les enregistrer ; nettoyage unique (aq:unl0) des
+       aquariums 2 à 6 ouverts par lui : gardés seulement si achetés ou si le niveau requis est atteint ;
+       les autres (aq:unlr) ne se rouvrent plus parce qu'un poisson y est resté, seulement par l'achat */
+    rv = (v) => {
+      if (!st.get("aq:unl0", 0) && !UNL()) {
+        const r = {};
+        Object.keys(ACH.cle).forEach((w) => {
+          if (!st.get(ACH.cle[w], 0) || ach(w) || niv() >= ACH.niv[w]) return;
+          st.set(ACH.cle[w], 0);
+          r[w] = 1;
+        });
+        r[st.get("aq:md", "a")] && st.set("aq:md", "a");
+        st.set("aq:unlr", r);
+        st.set("aq:unl0", 1);
+      }
+      return !ach(v) && !!(st.get("aq:unlr", {}) || {})[v];
+    },
+    okb = () => UNL() || stk("aq:ub", ach("b") || (old() && (at("aq", 0) || nf("aq") >= 6)) || (!rv("b") && nf("aq2") > 0)),
+    okc = () => UNL() || stk("aq:uc2", ach("c") || (old() && (at("aq2", 1) || (vf("aq2") > 3125 && vd("aq2") > 1715))) || (!rv("c") && nf("aq3") > 0));
   /* aquariums 4 à 6 : niveaux 30, 40, 50 de l'aquarium (système d'XP de l'étape 5 : AQNIV) ; Polaire = Pack Polaire */
   const niv = () => (typeof window.AQNIV === "function" ? AQNIV() : 0),
-    okN = (v) => () => stk("aq:u" + v, UNL() || ach(v) || nf(AKF(v)) > 0),
+    okN = (v) => () => UNL() || stk("aq:u" + v, ach(v) || (!rv(v) && nf(AKF(v)) > 0)),
     okpo = () => UNL() || !!st.get("pk:polaire", 0);
   const OK = { b: okb, c: okc, d: okN("d"), e: okN("e"), f: okN("f"), po: okpo, g2: ok2 },
     /* onglets : aquariums ouverts + le prochain à ouvrir (en silhouette) ; le Polaire seulement s'il est offert */
