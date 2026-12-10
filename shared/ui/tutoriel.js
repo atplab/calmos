@@ -36,12 +36,12 @@
     {
       go: "games",
       sel: nv_("games"),
-      t: "Ici, les <b>Jeux</b> : mots, énigmes, cartes, arcade… Chaque niveau terminé te donne des bulles et des fragments de nacre.",
+      t: "Ici, les <b>Jeux</b> : mots, énigmes, cartes, arcade… Chaque niveau terminé te donne des bulles.",
     },
     {
       go: "daily",
       sel: nv_("daily"),
-      t: "Là, l’<b>Histoire</b> : mon grand voyage dans les profondeurs. Dix fragments de nacre font une <b>perle</b>, et chaque perle me fait avancer.",
+      t: "Là, l’<b>Histoire</b> : mon grand voyage dans les profondeurs. Elle est en reconstruction, reviens bientôt !",
     },
     {
       go: "soc",
@@ -90,7 +90,7 @@
       click: 1,
       g: 1,
       until: () => !qv(".nxb") && !!qv("#whl") && now() - S.t0 > 1500,
-      t: "Bravo ! Tu gagnes des <b>bulles</b> 🫧 et des <b>fragments de nacre</b>. Passe au niveau suivant.",
+      t: "Bravo ! Tu gagnes des <b>bulles</b> 🫧. Passe au niveau suivant.",
     },
     {
       m: "f",
@@ -130,25 +130,7 @@
     {
       m: "f",
       wait: 1200,
-      t: "Bien joué ! Ça fait 10 fragments de nacre : ta première <b>perle</b> ! Allons m’aider à avancer dans l’histoire.",
-    },
-    {
-      m: "f",
-      go: "daily",
-      sel: "#sbar button[data-a=sgo]",
-      click: 1,
-      t: "Appuie sur <b>Avancer</b> : ta perle m’emmène un peu plus loin.",
-    },
-    {
-      m: "f",
-      until: () => {
-        try {
-          return styRead().p >= 1 && !sBusy;
-        } catch (e) {
-          return !0;
-        }
-      },
-      nocard: 1,
+      t: "Bien joué ! Allons maintenant voir l’aquarium.",
     },
     {
       m: "f",
@@ -172,7 +154,7 @@
           return !1;
         }
       },
-      t: "Merci ! Avec tes bulles, achetons mon premier compagnon. Ouvre la <b>boutique</b>.",
+      t: "Avec tes bulles, achetons mon premier compagnon. Ouvre la <b>boutique</b>.",
     },
     {
       m: "f",
@@ -679,12 +661,12 @@
             sT(offer, 700);
             return;
           }
-          if ((q("#stg") && n > 6) || n > 40) {
+          if ((q("#stg, #srec") && n > 6) || n > 40) {
             clearInterval(w);
             offer();
             return;
           }
-          if (!q("#stg") && tr < 5 && n % 4 === 1) {
+          if (!q("#stg, #srec") && tr < 5 && n % 4 === 1) {
             tr++;
             dayScreen();
           }

@@ -663,6 +663,12 @@ ${pkAchat(k, 1)}
     const e = aqRead(),
       nm = aqNames(e),
       tous = { fish: [], deco: [], mar: [], spe: [], aq: [] };
+    /* v1794 : un poisson de pack possédé mais absent du catalogue (pack non encore reconnu au chargement) y est remis */
+    Object.keys(e.f).forEach((id) => {
+      if (!e.f[id] || FISH.some((x) => x.id === id)) return;
+      const c = CRU.find((x) => x.id === id) || (window.PKFISH || []).find((x) => x.id === id);
+      c && FISH.push(c);
+    });
     FISH.filter((x) => e.f[x.id]).forEach((x) => {
       const aw = e.f[x.id].on ? null : ailleurs("f", x.id),
         s = e.f[x.id].on ? "here" : aw ? "away" : "stored";
@@ -844,6 +850,8 @@ ${pkAchat(k, 1)}
     aqOpenSh = function (k) {
       const sh = $("#aqsh");
       sh && !sh.classList.contains("open") && SHOP.includes(k) && ((S.frais = 1), (S.f = { fish: "t", deco: "t", mar: "t", spe: "t" }));
+      /* v1794 : l'inventaire rouvre sur « Tout » (un tri « Ici » gardé cachait des poissons possédés) */
+      sh && !sh.classList.contains("open") && "inv" === k && ((IV.f = "all"), (IV.arm = null));
       SHOP.includes(k) && !jardin() && vignettes(1);
       return _o.apply(this, arguments);
     };
@@ -851,6 +859,11 @@ ${pkAchat(k, 1)}
   {
     const _p = aqPanel;
     aqPanel = function () {
+      /* v1794 : un onglet des jardins (« Mes plantes », boutique des plantes) gardé en revenant dans un aquarium
+         affichait le texte du jardin à la place de la boutique ; l'inverse dans les jardins */
+      const sh0 = $("#aqsh");
+      if (!jardin() && ("plant" === aqTab || "gpl" === aqTab || "pco" === aqTab)) (aqTab = "fish"), sh0 && (sh0.dataset.tab = "fish");
+      else if (jardin() && SHOP.includes(aqTab)) (aqTab = "plant"), sh0 && (sh0.dataset.tab = "plant");
       if (SHOP.includes(aqTab) && !jardin()) {
         S.tab = aqTab;
         try {

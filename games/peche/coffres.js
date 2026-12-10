@@ -6,7 +6,7 @@ const PECT = [
     ["b20", "20 🫧", 30],
     ["b35", "35 🫧", 20],
     ["b50", "50 🫧", 15],
-    ["perle", "Une perle", 24.9],
+    ["perle", "50 bulles", 24.9],
     ["cristalf", "Poisson cristal", 0.05],
     ["marais", "Coffre des marais (décoration)", 0.05],
   ],
@@ -17,7 +17,7 @@ const PECT = [
     ["b20", "20 🫧", 15],
     ["b25", "25 🫧", 15],
     ["b30", "30 🫧", 10],
-    ["perle", "Une perle", 15],
+    ["perle", "50 bulles", 15],
     ["mdeco", "Décoration aléatoire", 3],
     ["fish", "Poisson aléatoire", 1],
     ["mplant", "Plante aléatoire", 1],
@@ -76,12 +76,7 @@ function peGive(k, mar) {
     };
   if (/^b\d+$/.test(k)) return bl(+k.slice(1));
   if ("perle" === k) {
-    styGain(10);
-    return {
-      v: '<span class="peem">🦪</span>',
-      t: "Une perle !",
-      d: "10 fragments de nacre pour l’histoire",
-    };
+    return bl(50);
   }
   const a = aqRead();
   const fish = (id) => {
@@ -181,7 +176,7 @@ const peIco = (k) => {
     );
     if (d) return `<svg viewBox="0 0 100 100">${d.svg}</svg>`;
   } catch (e) {}
-  return /^b\d/.test(k) ? "🫧" : "perle" === k ? "🦪" : { mdeco: "🪸", fish: "🐟", mplant: "🌿" }[k] || "?";
+  return /^b\d/.test(k) ? "🫧" : "perle" === k ? "🫧" : { mdeco: "🪸", fish: "🐟", mplant: "🌿" }[k] || "?";
 };
 function peOddsH() {
   const row = (i, n, p) =>

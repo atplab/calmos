@@ -1,0 +1,162 @@
+/* Histoire en reconstruction (v1794) : chantier sous l'eau à la place de la carte */
+body:has(#srec),
+html:has(#srec) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.srec {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  background: linear-gradient(#7fd3e0, #3d9fc2 28%, #1f6d9e 58%, #123f6e);
+}
+.srec[data-x] {
+  background: linear-gradient(#8fb6e6, #4f7fc0 30%, #2c4f8e 60%, #1a2c5e);
+}
+.srsv {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(100%, 440px);
+  height: 100%;
+  transform: translateX(-50%);
+}
+/* rayons de lumière depuis la surface */
+.srray {
+  position: absolute;
+  inset: -10% -20% 30%;
+  background: repeating-linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0 46px,
+    rgba(255, 255, 255, 0.13) 52px 70px,
+    rgba(255, 255, 255, 0) 80px 130px
+  );
+  -webkit-mask-image: linear-gradient(#000, transparent);
+  mask-image: linear-gradient(#000, transparent);
+  animation: srRay 14s ease-in-out infinite alternate;
+}
+@keyframes srRay {
+  to {
+    transform: translateX(40px);
+  }
+}
+.srcr {
+  animation: srSw 5.5s ease-in-out infinite alternate;
+}
+@keyframes srSw {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+.srag {
+  animation: srAg 6s ease-in-out infinite alternate;
+}
+@keyframes srAg {
+  from {
+    transform: skewX(-4deg);
+  }
+  to {
+    transform: skewX(5deg);
+  }
+}
+.srpo {
+  animation: srPo 18s linear infinite;
+}
+@keyframes srPo {
+  from {
+    transform: translate(-60px, var(--y));
+  }
+  to {
+    transform: translate(460px, calc(var(--y) - 30px));
+  }
+}
+.srxm {
+  display: none;
+}
+.srec[data-x] .srxm {
+  display: inline;
+  animation: srXm 1.6s steps(2) infinite;
+}
+@keyframes srXm {
+  50% {
+    opacity: 0.45;
+  }
+}
+.srbu span {
+  position: absolute;
+  bottom: -20px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.08) 55%);
+  animation: srBu var(--t) linear infinite;
+  animation-delay: calc(-1 * var(--d));
+}
+@keyframes srBu {
+  to {
+    transform: translate(12px, -105vh);
+  }
+}
+/* Carte « Reconstruction en cours… » */
+.srcd {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + 112px);
+  transform: translateX(-50%);
+  width: min(86vw, 340px);
+  padding: 16px 18px 15px;
+  border-radius: 22px;
+  background: rgba(255, 252, 244, 0.94);
+  border: 3px solid #fff;
+  box-shadow:
+    0 3px 0 #c97a2a,
+    0 10px 26px rgba(8, 30, 60, 0.28);
+  text-align: center;
+  color: #4e2410;
+}
+.srcd b {
+  display: block;
+  font: 800 21px/1.2 var(--fd, "Fraunces", serif);
+  letter-spacing: 0.01em;
+}
+.srcd span {
+  display: block;
+  margin-top: 6px;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: #7a4a2a;
+}
+.srcd::before {
+  content: "";
+  display: block;
+  height: 8px;
+  margin: -4px auto 10px;
+  width: 64%;
+  border-radius: 4px;
+  background: repeating-linear-gradient(-45deg, #f47a35 0 10px, #fff3e2 10px 20px);
+}
+.srhd .shc {
+  cursor: default;
+}
+body.calm .srec *,
+body.calm .srec,
+.srec * {
+  will-change: auto;
+}
+body.calm .srec *,
+body.calm .srec *::before {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .srec * {
+    animation-play-state: paused !important;
+  }
+}

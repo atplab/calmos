@@ -484,7 +484,6 @@ function pePlay() {
         (s.push(e.id), st.set("pe:seen", s));
         try {
           styGain(1);
-          msg("🦪 +1 fragment de nacre");
         } catch (x) {}
       }
       (h(),

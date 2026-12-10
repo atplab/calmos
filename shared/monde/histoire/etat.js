@@ -51,10 +51,8 @@ function styMerge(e, t) {
   const s = (e) => Math.max(...a.map((t) => t[e]));
   return styClean({ e: s("e"), p: s("p"), bw: s("bw"), v: s("v"), xe: s("xe"), xp: s("xp") });
 }
-const styGain = (e = 1) => {
-  const t = styRead();
-  return ((t.e += Math.max(1, 0 | e)), styWrite(t), styDust(t));
-};
+// Fragments de nacre retirés (déc. 2026, histoire en reconstruction) : plus aucun gain.
+const styGain = (e = 1) => styDust(styRead());
 const scHex = (e) => (
   3 === (e = e.replace("#", "")).length && (e = e.replace(/./g, "$&$&")),
   [0, 2, 4].map((t) => parseInt(e.substr(t, 2), 16))

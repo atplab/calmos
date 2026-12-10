@@ -2590,7 +2590,7 @@
     st.set("nb:rbest", bestAll);
     n >= rBest() && st.set("nb:rlv", n + 1);
     const amt = L.dur >= 480 ? 15 : st.get("nb:r10", 0) ? 6 : 5;
-    L.frag = amt;
+    L.frag = xOnS() ? amt : 0;
     let g = 0,
       titre = "";
     try {
@@ -2605,7 +2605,7 @@
     const m = Math.floor(RS.t / 60),
       sec = Math.round(RS.t % 60);
     ov(
-      `<div class="nbot win"><small>Séance ${n} · ${L.th[0]}</small><b>Séance terminée</b><span>${m} min${sec ? " " + sec + " s" : ""}</span><span>${L.frag ? "🦪 +" + L.frag + " fragment" + (L.frag > 1 ? "s" : "") + " de nacre" : ""}${g ? " · +" + g + " 🫧" : ""}</span>${titre ? `<p class="nbhelp">${titre}</p>` : ""}<div class="nbob"><button class="nbbig" data-a="nbBr" data-v="${n + 1}">Séance ${n + 1}</button><button class="nbpill" data-a="nbBr" data-v="${n}">Refaire</button><button class="nbpill" data-a="nbQ">Retour</button></div></div>`,
+      `<div class="nbot win"><small>Séance ${n} · ${L.th[0]}</small><b>Séance terminée</b><span>${m} min${sec ? " " + sec + " s" : ""}</span><span>${L.frag ? "🎄 +" + L.frag + " boule" + (L.frag > 1 ? "s" : "") + " de Noël" : ""}${g ? (L.frag ? " · " : "") + "+" + g + " 🫧" : ""}</span>${titre ? `<p class="nbhelp">${titre}</p>` : ""}<div class="nbob"><button class="nbbig" data-a="nbBr" data-v="${n + 1}">Séance ${n + 1}</button><button class="nbpill" data-a="nbBr" data-v="${n}">Refaire</button><button class="nbpill" data-a="nbQ">Retour</button></div></div>`,
     );
     [659, 784, 988, 1318].forEach((fr, i) => bell(fr, 0.045, 2, i * 0.18));
   };
