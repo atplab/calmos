@@ -83,16 +83,7 @@ function ahHub() {
     l = t,
     c = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     d = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  ((app.innerHTML = `<div class="top stk">${bk("home")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story pt-airhockey"><i>${gSv(i)}</i><h2>${i.t}</h2><p>Glisse ton maillet du bout du doigt et envoie la rondelle dans le but d’en face. Contre l’IA, le premier à 5 buts gagne. Dès certains niveaux, des obstacles apparaissent, et une cible dorée touchée donne la victoire directe (la rouge, celle de l’IA, la défaite) ; à deux ou en ligne, le premier à 7.</p></section>\n <div class="opts">${n.map((e) => `<section class="rc pt-airhockey" data-g="🏒"><div class="rc-ic">${socAv(e.id)}</div><div class="rc-t"><small>Invitation</small><b>${esc(e.nm)}</b><span>t’invite à une partie en ligne</span></div><button class="rc-go" data-a="ahJoin" data-v="${esc(e.g)}">Jouer${c}</button><button class="ahx" data-a="ahNo" data-v="${esc(e.g)}" aria-label="Refuser l’invitation de ${esc(e.nm)}">✕</button></section>`).join("")}\n <section class="rc rcx pt-airhockey" data-g="🏒"><div class="rc-ic">🏒</div><div class="rc-t"><small>${r ? "Continuer" : "Commencer"}</small><b>Niveau ${l + 1}</b><span>${r} gagné${r > 1 ? "s" : ""} · niveaux infinis · contre l’IA</span></div><button class="rc-go" data-a="ahLv" data-v="${l}">Jouer${c}</button><div class="dd pt-airhockey${lvOpen ? " open" : ""}" id="ahdd"><button class="dd-h" data-a="ahDd" aria-expanded="${lvOpen}" aria-controls="lvl"><span><b>Choisir un niveau</b><small>${r} gagné${r > 1 ? "s" : ""}</small></span>${d}</button><div class="dd-l" id="lvl"><div class="dd-i"><div class="lvg">${[
-    ...Array(N).keys(),
-  ]
-    .map((a) => {
-      const s = e.includes(a);
-      return `<button class="lv ${s ? "d" : a === t ? "nx" : "far"}" data-a="ahLv" data-v="${a}" aria-label="Niveau ${a + 1}${s ? ", gagné" : ""}">${a + 1}</button>`;
-    })
-    .join(
-      "",
-    )}</div></div></div></div></section>\n <section class="rc" data-g="⇅"><div class="rc-ic">👥</div><div class="rc-t"><small>Sur cet écran</small><b>À deux</b><span>Posez le téléphone à plat entre vous</span></div><button class="rc-go" data-a="ahLoc">Jouer${c}</button></section>\n <div class="dd pt-airhockey${AH.onOpen ? " open" : ""}" id="ahdd2"><button class="dd-h" data-a="ahOnT" aria-expanded="${!!AH.onOpen}" aria-controls="ahonl"><span><b>En ligne avec un ami</b><small>${n.length ? n.length + " invitation" + (n.length > 1 ? "s" : "") : "Invite un ami à jouer"}</small></span>${d}</button><div class="dd-l" id="ahonl"><div class="dd-i soc-i">${o}</div></div></div>\n ${ahSkSec()}</div>`),
+  ((app.innerHTML = `<div class="top stk">${bk("home")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story pt-airhockey"><i>${gSv(i)}</i><h2>${i.t}</h2><p>Glisse ton maillet du bout du doigt et envoie la rondelle dans le but d’en face. Contre l’IA, le premier à 5 buts gagne. Dès certains niveaux, des obstacles apparaissent ; à deux ou en ligne, le premier à 7.</p></section>\n <div class="opts">${n.map((e) => `<section class="rc pt-airhockey" data-g="🏒"><div class="rc-ic">${socAv(e.id)}</div><div class="rc-t"><small>Invitation</small><b>${esc(e.nm)}</b><span>t’invite à une partie en ligne</span></div><button class="rc-go" data-a="ahJoin" data-v="${esc(e.g)}">Jouer${c}</button><button class="ahx" data-a="ahNo" data-v="${esc(e.g)}" aria-label="Refuser l’invitation de ${esc(e.nm)}">✕</button></section>`).join("")}\n <section class="rc rcx pt-airhockey" data-g="🏒"><div class="rc-ic">🏒</div><div class="rc-t"><small>${r ? "Continuer" : "Commencer"}</small><b>Niveau ${l + 1}</b><span>${r} gagné${r > 1 ? "s" : ""} · niveaux infinis · contre l’IA</span></div><button class="rc-go" data-a="ahLv" data-v="${l}">Jouer${c}</button></section>\n <section class="rc" data-g="⇅"><div class="rc-ic">👥</div><div class="rc-t"><small>Sur cet écran</small><b>À deux</b><span>Posez le téléphone à plat entre vous</span></div><button class="rc-go" data-a="ahLoc">Jouer${c}</button></section>\n <div class="dd pt-airhockey${AH.onOpen ? " open" : ""}" id="ahdd2"><button class="dd-h" data-a="ahOnT" aria-expanded="${!!AH.onOpen}" aria-controls="ahonl"><span><b>En ligne avec un ami</b><small>${n.length ? n.length + " invitation" + (n.length > 1 ? "s" : "") : "Invite un ami à jouer"}</small></span>${d}</button><div class="dd-l" id="ahonl"><div class="dd-i soc-i">${o}</div></div></div>\n ${ahSkSec()}</div>`),
     window.scrollTo(0, 0));
 }
 function ahMod(e) {
@@ -136,7 +127,7 @@ function ahMod(e) {
       i(0.5, 0.46),
       i(0.12, 0.8)),
     e >= 20 && ahGen(e, o, i),
-    { o: s, t: n }
+    { o: s, t: [] }
   );
 }
 function ahGen(e, o, i) {

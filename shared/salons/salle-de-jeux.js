@@ -311,7 +311,7 @@ body.sjhall #app{overflow:visible}
     setTimeout(() => {
       const t =
         m === "lv"
-          ? bd.querySelector("[data-a=ahDd],[data-a=biGo]")
+          ? bd.querySelector("[data-a=ahLv],[data-a=biGo]")
           : m === "on"
             ? bd.querySelector("[data-a=ahOnT],[data-a=rmNew],#bonl")
             : m === "sk"
