@@ -59,3 +59,10 @@ body.aqdd #aqdd {
 body.calm #aqdd {
   animation: none;
 }
+/* le style .dc.drag du mode placement (shared/boutique/apparence.css : contour plein + fond) s'appliquait aussi ici
+   et le halo le faisait briller → carré lumineux autour du décor (v1787). Hors mode placement : seul le dessin brille. */
+.tank:not(.ed) .dc.drag,
+.tank:not(.ed) .dc.ddsel {
+  outline: none !important;
+  background: none !important;
+}

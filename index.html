@@ -99838,7 +99838,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1782 · gs1034";
+const APPV = "v1787 · gs1039";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -191380,11 +191380,45 @@ const AQ3 = (() => {
        centre de l'écran : tout rapetisse de s, exactement comme le bassin 2D (pas de décalage entre 3D et décors) */
     const v = (window.AQVUE && AQVUE.etat()) || { ox: 0, oy: 0, s: 1 }, s = v.s || 1,
       dx = v.ox * U.w, dy = v.oy * U.h;
-    C.position.set(CAM0[0] + dx, CAM0[1] + dy, CAM0[2]);
-    C.lookAt(VISE0[0] + dx, VISE0[1] + dy, VISE0[2]);
-    C.fov = (2 * Math.atan(Math.tan((fov0 * Math.PI) / 360) / s) * 180) / Math.PI;
-    C.updateProjectionMatrix();
-    C.updateMatrixWorld();
+    const pose = (r, e) => {
+      C.position.set(CAM0[0] + dx, CAM0[1] + dy + e, CAM0[2]);
+      C.lookAt(VISE0[0] + dx, VISE0[1] + dy + e, VISE0[2]);
+      C.updateMatrixWorld();
+      r && C.position.addScaledVector(C.getWorldDirection(new V3()), -r);
+      C.updateMatrixWorld();
+    };
+    let r = 0;
+    if (s < 0.999) {
+      /* vue d'ensemble (v1784) : la caméra RECULE au lieu d'élargir le champ. Avec le champ élargi, le fond lointain
+         (moins de parallaxe) montrait au-delà de ce qu'on atteint en glissant ; en reculant, chaque profondeur montre
+         exactement la partie accessible. Recul et hauteur calés pour que le sol des décors (plan ZP, ligne B.sy)
+         tombe là où le bassin 2D le met : centre du sol (y) et bord droit du bassin (x). */
+      const tl = (window.AQVUE && AQVUE.taille()) || [1, 1], R = (tl[0] * U.w) / 2,
+        pA = new V3(dx, B.sy, ZP), pB = new V3(dx + R, B.sy, ZP);
+      pose(0, 0);
+      C.fov = (2 * Math.atan(Math.tan((fov0 * Math.PI) / 360) / s) * 180) / Math.PI;
+      C.updateProjectionMatrix();
+      const yA = pA.clone().project(C).y, xB = pB.clone().project(C).x;
+      C.fov = fov0;
+      C.updateProjectionMatrix();
+      let e = 0;
+      r = 18 * (1 / s - 1);
+      for (let i = 0; i < 12; i++) {
+        pose(r, e);
+        const xb = pB.clone().project(C).x, ya = pA.clone().project(C).y;
+        /* x ∝ 1 / distance ; y : décalage vertical proportionnel à la distance */
+        const L = C.position.distanceTo(pA);
+        r += L * (xb / xB - 1);
+        e += ((ya - yA) * L * Math.tan((fov0 * Math.PI) / 360)) / 1;
+        if (Math.abs(xb - xB) < 1e-4 && Math.abs(ya - yA) < 1e-4) break;
+      }
+      pose(r, e);
+    } else {
+      pose(0, 0);
+      C.fov = fov0;
+      C.updateProjectionMatrix();
+    }
+    if (Math.abs(r - recul) > 0.01) (recul = r), brouillard();
     dirtyB = 1;
   }
   function fit() {
@@ -207793,8 +207827,8 @@ body.calm #aqrb .aqrbc{transform:none}`;
    - Mouvements amortis ; en mode calme, fondu au lieu du mouvement. */
 (() => {
   if (typeof tankHTML !== "function") return;
-  /* tailles des bassins (largeur × hauteur, en écrans) ; Polaire un peu plus grand que 1,5 × 1 */
-  const TAILLES = { a: [1, 1], b: [1.5, 1], c: [1.5, 1.5], d: [2, 1.5], e: [2, 2], f: [2.5, 2.5], po: [1.7, 1.15] },
+  /* tailles des bassins (largeur × hauteur, en écrans) ; toujours carrées depuis v1784 (demandé) */
+  const TAILLES = { a: [1, 1], b: [1.2, 1.2], c: [1.4, 1.4], d: [1.6, 1.6], e: [1.8, 1.8], f: [2, 2], po: [1.5, 1.5] },
     ETATS = {},
     calme = () => document.body.classList.contains("calm");
   const mode = () => (typeof window.AQMD === "function" ? AQMD() : "a"),
@@ -207808,8 +207842,8 @@ body.calm #aqrb .aqrbc{transform:none}`;
   }
   const sOv = () => {
     const [sx, sy] = taille();
-    /* le dézoom s'arrête à la taille du bassin : rien d'inaccessible autour */
-    return Math.min(1, 1 / Math.min(sx, sy));
+    /* vue d'ensemble = le bassin entier à l'écran (v1783, demandé) : bandes d'eau autour s'il est plus large que haut */
+    return Math.min(1, 1 / sx, 1 / sy);
   };
   /* bornes : la fenêtre reste dans le bassin (centrée s'il est plus petit qu'elle) */
   function borner(v, F) {
@@ -207896,7 +207930,6 @@ body.calm #aqrb .aqrbc{transform:none}`;
   function zoom(z) {
     const v = S();
     if (v.z === z) return;
-    if (z === 1 && sOv() > 0.999) return;
     const [, sy] = taille();
     if (z === 1) (v.n = { ox: v.ox, oy: v.oy }), (v.z = 1), vers({ ox: 0, oy: (sy - 1) / 2, s: sOv() });
     else (v.z = 0), vers(Object.assign({ s: 1 }, v.n || { ox: 0, oy: 0 }));
@@ -207934,8 +207967,8 @@ body.calm #aqrb .aqrbc{transform:none}`;
       cancelAnimationFrame(inert);
       P.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), dc: !!e.target.closest(".dc.mv"), dd: !!(window.AQDD && AQDD.sur(e)) });
       const ed = typeof aqEd !== "undefined" && aqEd;
-      if (S().z === 1) {
-        /* vue d'ensemble : on admire, rien à toucher */
+      if (S().z === 1 && !P.get(e.pointerId).dd) {
+        /* vue d'ensemble : rien à toucher, sauf les décors qu'on peut déplacer (v1786, demandé) */
         e.stopPropagation();
         bloquerClic();
       }
@@ -207957,8 +207990,10 @@ body.calm #aqrb .aqrbc{transform:none}`;
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
       p.x = e.clientX;
       p.y = e.clientY;
-      p.vx = 0.5 * (p.vx || 0) + 0.5 * dx;
-      p.vy = 0.5 * (p.vy || 0) + 0.5 * dy;
+      /* historique des 120 dernières ms pour l'élan (vitesse réelle, en px/ms) */
+      const tn = performance.now();
+      (p.h = p.h || []).push([tn, p.x, p.y]);
+      while (p.h.length > 2 && tn - p.h[0][0] > 120) p.h.shift();
       const ed = typeof aqEd !== "undefined" && aqEd;
       if (g && g.type === "pince" && P.size >= 2) {
         const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -207989,20 +208024,33 @@ body.calm #aqrb .aqrbc{transform:none}`;
     arretBord();
     const court = performance.now() - p.t0 < 260 && Math.hypot(p.x - p.x0, p.y - p.y0) < 12;
     if (g && g.type === "glisse" && !calme()) {
-      /* petit élan amorti */
-      let vx = (p.vx || 0) * VITE, vy = (p.vy || 0) * VITE;
-      const pas = () => {
-        vx *= 0.95;
-        vy *= 0.95;
-        if (Math.abs(vx) + Math.abs(vy) < 0.4) return;
-        deplacer(vx, vy);
+      /* petit élan amorti, d'après la vitesse des 100 dernières ms (v1785) : avant, la dernière vitesse était gardée
+         même si le doigt s'était arrêté avant d'être levé → la vue partait d'un coup jusqu'au bord (« téléportation ») */
+      const h = p.h || [], n0 = performance.now(), d = h[h.length - 1];
+      let vx = 0, vy = 0;
+      if (d && n0 - d[0] < 60) {
+        const a = h.find((q) => d[0] - q[0] <= 100) || d, dt = d[0] - a[0];
+        if (dt > 8) (vx = ((d[1] - a[1]) / dt) * VITE), (vy = ((d[2] - a[2]) / dt) * VITE);
+      }
+      const V = Math.hypot(vx, vy), VMAX = 4.5; /* px/ms */
+      V > VMAX && ((vx *= VMAX / V), (vy *= VMAX / V));
+      let t0 = performance.now();
+      const pas = (t) => {
+        const dt = Math.min(40, Math.max(1, t - t0));
+        t0 = t;
+        const k = Math.exp(-dt / 280);
+        vx *= k;
+        vy *= k;
+        if (Math.hypot(vx, vy) < 0.02) return;
+        deplacer(vx * dt, vy * dt);
         inert = requestAnimationFrame(pas);
       };
-      inert = requestAnimationFrame(pas);
+      if (V > 0.05) inert = requestAnimationFrame(pas);
     }
     if (!g && court && e.type === "pointerup" && !(typeof aqEd !== "undefined" && aqEd)) {
       const n = performance.now();
-      if (tap && n - tap.t < 330 && Math.hypot(p.x - tap.x, p.y - tap.y) < 40) (tap = null), basculer();
+      /* délai entre le 1er lâcher et le 2e appui (comme Android), pas entre les deux lâchers */
+      if (tap && p.t0 - tap.t < 330 && Math.hypot(p.x - tap.x, p.y - tap.y) < 40) (tap = null), basculer();
       else tap = { t: n, x: p.x, y: p.y };
     }
     if (!P.size) g = null;
@@ -208049,9 +208097,20 @@ body.calm #aqrb .aqrbc{transform:none}`;
 .tank.aqv>.aq3,.tank.aqv>.aq3t,.tank.aqv>.a3l,.tank.aqv>.a3fen,.tank.aqv>.aqm-haze,.tank.aqv>.aqstw,.tank.aqv>.sky,.tank.aqv>.rays,.tank.aqv>.skn{inset:auto;left:var(--fx,0)!important;top:var(--fy,0)!important;width:var(--fw,100%)!important;height:var(--fh,100%)!important;right:auto!important;bottom:auto!important}
 .tank>.a3fen{position:absolute;inset:0;z-index:7;pointer-events:none}
 .a3fen>.a3q{pointer-events:auto}
-.tank.aqov .dc,.tank.aqov .pl{pointer-events:none}
+.tank.aqov .pl,.tank.aqov .dc.lgo{pointer-events:none}
 body.aqovw .aqfs>:not(.tank):not(script):not(style){opacity:0;pointer-events:none;transition:opacity .35s}
-body.aqovw .aqhd,body.aqovw .aqbar{opacity:0!important;pointer-events:none!important}`;
+body.aqovw .aqhd,body.aqovw .aqbar{opacity:0!important;pointer-events:none!important}
+/* vue d'ensemble : la barre de navigation descend et disparaît (double toucher ou pincer pour revenir) */
+#nav{transition:transform .35s ease,opacity .35s ease}
+body.aqovw #nav{transform:translateY(110%)!important;opacity:0;pointer-events:none}
+body.calm.aqovw #nav{transform:none!important}
+/* tous les gestes du bassin sont gérés ici (glisser, pincer, déplacer un décor) : sans ça, le téléphone
+   prend le geste pour un défilement et annule le glisser (pointercancel) après deux mouvements */
+.aqfs .tank.aqv{touch-action:none;-webkit-tap-highlight-color:transparent}
+.aqfs .tank.aqv *{-webkit-tap-highlight-color:transparent}
+/* appui long dans l'aquarium : pas de sélection de texte ni de menu Copier */
+.aqfs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.aqfs input,.aqfs textarea,.aqfs [contenteditable]{-webkit-user-select:text;user-select:text}`;
   document.head.appendChild(css);
 
   window.AQVUE = { taille, fen, etat: () => S(), appliquer, zoom, basculer, TAILLES };
@@ -219694,6 +219753,13 @@ body.aqdd #aqdd {
 body.calm #aqdd {
   animation: none;
 }
+/* le style .dc.drag du mode placement (shared/boutique/apparence.css : contour plein + fond) s'appliquait aussi ici
+   et le halo le faisait briller → carré lumineux autour du décor (v1787). Hors mode placement : seul le dessin brille. */
+.tank:not(.ed) .dc.drag,
+.tank:not(.ed) .dc.ddsel {
+  outline: none !important;
+  background: none !important;
+}
 </style><script id="aqddj">/* Déplacement direct des décors (déc. 2026, demandé) : hors du mode placement, toucher un décor puis glisser
    le déplace ; une fois lâché, une barre flottante (− / + / ↺ / ↻ / ✓) apparaît au-dessus de lui.
    Simple toucher sans glisser = animation habituelle (act.aqdc). Toucher ailleurs ou ✓ = fin.
@@ -219709,7 +219775,7 @@ body.calm #aqdd {
     const el = e.target instanceof Element && e.target.closest("#tank .dc[data-id]");
     if (!el || el.closest(".gdn") || !el.closest("#app .aqfs") || el.classList.contains("lgo")) return null;
     const n = dget(el.dataset.id);
-    return n && !n.fix && vue().z !== 1 ? el : null;
+    return n && !n.fix ? el : null; /* aussi en vue d'ensemble (v1786) */
   };
   const barre = () => {
     let b = document.getElementById("aqdd");

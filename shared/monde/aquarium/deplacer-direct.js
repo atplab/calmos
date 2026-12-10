@@ -13,7 +13,7 @@
     const el = e.target instanceof Element && e.target.closest("#tank .dc[data-id]");
     if (!el || el.closest(".gdn") || !el.closest("#app .aqfs") || el.classList.contains("lgo")) return null;
     const n = dget(el.dataset.id);
-    return n && !n.fix && vue().z !== 1 ? el : null;
+    return n && !n.fix ? el : null; /* aussi en vue d'ensemble (v1786) */
   };
   const barre = () => {
     let b = document.getElementById("aqdd");

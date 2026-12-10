@@ -7,8 +7,8 @@
    - Mouvements amortis ; en mode calme, fondu au lieu du mouvement. */
 (() => {
   if (typeof tankHTML !== "function") return;
-  /* tailles des bassins (largeur × hauteur, en écrans) ; Polaire un peu plus grand que 1,5 × 1 */
-  const TAILLES = { a: [1, 1], b: [1.5, 1], c: [1.5, 1.5], d: [2, 1.5], e: [2, 2], f: [2.5, 2.5], po: [1.7, 1.15] },
+  /* tailles des bassins (largeur × hauteur, en écrans) ; toujours carrées depuis v1784 (demandé) */
+  const TAILLES = { a: [1, 1], b: [1.2, 1.2], c: [1.4, 1.4], d: [1.6, 1.6], e: [1.8, 1.8], f: [2, 2], po: [1.5, 1.5] },
     ETATS = {},
     calme = () => document.body.classList.contains("calm");
   const mode = () => (typeof window.AQMD === "function" ? AQMD() : "a"),
@@ -22,8 +22,8 @@
   }
   const sOv = () => {
     const [sx, sy] = taille();
-    /* le dézoom s'arrête à la taille du bassin : rien d'inaccessible autour */
-    return Math.min(1, 1 / Math.min(sx, sy));
+    /* vue d'ensemble = le bassin entier à l'écran (v1783, demandé) : bandes d'eau autour s'il est plus large que haut */
+    return Math.min(1, 1 / sx, 1 / sy);
   };
   /* bornes : la fenêtre reste dans le bassin (centrée s'il est plus petit qu'elle) */
   function borner(v, F) {
@@ -110,7 +110,6 @@
   function zoom(z) {
     const v = S();
     if (v.z === z) return;
-    if (z === 1 && sOv() > 0.999) return;
     const [, sy] = taille();
     if (z === 1) (v.n = { ox: v.ox, oy: v.oy }), (v.z = 1), vers({ ox: 0, oy: (sy - 1) / 2, s: sOv() });
     else (v.z = 0), vers(Object.assign({ s: 1 }, v.n || { ox: 0, oy: 0 }));
@@ -148,8 +147,8 @@
       cancelAnimationFrame(inert);
       P.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), dc: !!e.target.closest(".dc.mv"), dd: !!(window.AQDD && AQDD.sur(e)) });
       const ed = typeof aqEd !== "undefined" && aqEd;
-      if (S().z === 1) {
-        /* vue d'ensemble : on admire, rien à toucher */
+      if (S().z === 1 && !P.get(e.pointerId).dd) {
+        /* vue d'ensemble : rien à toucher, sauf les décors qu'on peut déplacer (v1786, demandé) */
         e.stopPropagation();
         bloquerClic();
       }
@@ -171,8 +170,10 @@
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
       p.x = e.clientX;
       p.y = e.clientY;
-      p.vx = 0.5 * (p.vx || 0) + 0.5 * dx;
-      p.vy = 0.5 * (p.vy || 0) + 0.5 * dy;
+      /* historique des 120 dernières ms pour l'élan (vitesse réelle, en px/ms) */
+      const tn = performance.now();
+      (p.h = p.h || []).push([tn, p.x, p.y]);
+      while (p.h.length > 2 && tn - p.h[0][0] > 120) p.h.shift();
       const ed = typeof aqEd !== "undefined" && aqEd;
       if (g && g.type === "pince" && P.size >= 2) {
         const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -203,20 +204,33 @@
     arretBord();
     const court = performance.now() - p.t0 < 260 && Math.hypot(p.x - p.x0, p.y - p.y0) < 12;
     if (g && g.type === "glisse" && !calme()) {
-      /* petit élan amorti */
-      let vx = (p.vx || 0) * VITE, vy = (p.vy || 0) * VITE;
-      const pas = () => {
-        vx *= 0.95;
-        vy *= 0.95;
-        if (Math.abs(vx) + Math.abs(vy) < 0.4) return;
-        deplacer(vx, vy);
+      /* petit élan amorti, d'après la vitesse des 100 dernières ms (v1785) : avant, la dernière vitesse était gardée
+         même si le doigt s'était arrêté avant d'être levé → la vue partait d'un coup jusqu'au bord (« téléportation ») */
+      const h = p.h || [], n0 = performance.now(), d = h[h.length - 1];
+      let vx = 0, vy = 0;
+      if (d && n0 - d[0] < 60) {
+        const a = h.find((q) => d[0] - q[0] <= 100) || d, dt = d[0] - a[0];
+        if (dt > 8) (vx = ((d[1] - a[1]) / dt) * VITE), (vy = ((d[2] - a[2]) / dt) * VITE);
+      }
+      const V = Math.hypot(vx, vy), VMAX = 4.5; /* px/ms */
+      V > VMAX && ((vx *= VMAX / V), (vy *= VMAX / V));
+      let t0 = performance.now();
+      const pas = (t) => {
+        const dt = Math.min(40, Math.max(1, t - t0));
+        t0 = t;
+        const k = Math.exp(-dt / 280);
+        vx *= k;
+        vy *= k;
+        if (Math.hypot(vx, vy) < 0.02) return;
+        deplacer(vx * dt, vy * dt);
         inert = requestAnimationFrame(pas);
       };
-      inert = requestAnimationFrame(pas);
+      if (V > 0.05) inert = requestAnimationFrame(pas);
     }
     if (!g && court && e.type === "pointerup" && !(typeof aqEd !== "undefined" && aqEd)) {
       const n = performance.now();
-      if (tap && n - tap.t < 330 && Math.hypot(p.x - tap.x, p.y - tap.y) < 40) (tap = null), basculer();
+      /* délai entre le 1er lâcher et le 2e appui (comme Android), pas entre les deux lâchers */
+      if (tap && p.t0 - tap.t < 330 && Math.hypot(p.x - tap.x, p.y - tap.y) < 40) (tap = null), basculer();
       else tap = { t: n, x: p.x, y: p.y };
     }
     if (!P.size) g = null;
@@ -263,9 +277,20 @@
 .tank.aqv>.aq3,.tank.aqv>.aq3t,.tank.aqv>.a3l,.tank.aqv>.a3fen,.tank.aqv>.aqm-haze,.tank.aqv>.aqstw,.tank.aqv>.sky,.tank.aqv>.rays,.tank.aqv>.skn{inset:auto;left:var(--fx,0)!important;top:var(--fy,0)!important;width:var(--fw,100%)!important;height:var(--fh,100%)!important;right:auto!important;bottom:auto!important}
 .tank>.a3fen{position:absolute;inset:0;z-index:7;pointer-events:none}
 .a3fen>.a3q{pointer-events:auto}
-.tank.aqov .dc,.tank.aqov .pl{pointer-events:none}
+.tank.aqov .pl,.tank.aqov .dc.lgo{pointer-events:none}
 body.aqovw .aqfs>:not(.tank):not(script):not(style){opacity:0;pointer-events:none;transition:opacity .35s}
-body.aqovw .aqhd,body.aqovw .aqbar{opacity:0!important;pointer-events:none!important}`;
+body.aqovw .aqhd,body.aqovw .aqbar{opacity:0!important;pointer-events:none!important}
+/* vue d'ensemble : la barre de navigation descend et disparaît (double toucher ou pincer pour revenir) */
+#nav{transition:transform .35s ease,opacity .35s ease}
+body.aqovw #nav{transform:translateY(110%)!important;opacity:0;pointer-events:none}
+body.calm.aqovw #nav{transform:none!important}
+/* tous les gestes du bassin sont gérés ici (glisser, pincer, déplacer un décor) : sans ça, le téléphone
+   prend le geste pour un défilement et annule le glisser (pointercancel) après deux mouvements */
+.aqfs .tank.aqv{touch-action:none;-webkit-tap-highlight-color:transparent}
+.aqfs .tank.aqv *{-webkit-tap-highlight-color:transparent}
+/* appui long dans l'aquarium : pas de sélection de texte ni de menu Copier */
+.aqfs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.aqfs input,.aqfs textarea,.aqfs [contenteditable]{-webkit-user-select:text;user-select:text}`;
   document.head.appendChild(css);
 
   window.AQVUE = { taille, fen, etat: () => S(), appliquer, zoom, basculer, TAILLES };

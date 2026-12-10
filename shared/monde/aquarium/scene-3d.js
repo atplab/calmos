@@ -1464,11 +1464,45 @@ const AQ3 = (() => {
        centre de l'écran : tout rapetisse de s, exactement comme le bassin 2D (pas de décalage entre 3D et décors) */
     const v = (window.AQVUE && AQVUE.etat()) || { ox: 0, oy: 0, s: 1 }, s = v.s || 1,
       dx = v.ox * U.w, dy = v.oy * U.h;
-    C.position.set(CAM0[0] + dx, CAM0[1] + dy, CAM0[2]);
-    C.lookAt(VISE0[0] + dx, VISE0[1] + dy, VISE0[2]);
-    C.fov = (2 * Math.atan(Math.tan((fov0 * Math.PI) / 360) / s) * 180) / Math.PI;
-    C.updateProjectionMatrix();
-    C.updateMatrixWorld();
+    const pose = (r, e) => {
+      C.position.set(CAM0[0] + dx, CAM0[1] + dy + e, CAM0[2]);
+      C.lookAt(VISE0[0] + dx, VISE0[1] + dy + e, VISE0[2]);
+      C.updateMatrixWorld();
+      r && C.position.addScaledVector(C.getWorldDirection(new V3()), -r);
+      C.updateMatrixWorld();
+    };
+    let r = 0;
+    if (s < 0.999) {
+      /* vue d'ensemble (v1784) : la caméra RECULE au lieu d'élargir le champ. Avec le champ élargi, le fond lointain
+         (moins de parallaxe) montrait au-delà de ce qu'on atteint en glissant ; en reculant, chaque profondeur montre
+         exactement la partie accessible. Recul et hauteur calés pour que le sol des décors (plan ZP, ligne B.sy)
+         tombe là où le bassin 2D le met : centre du sol (y) et bord droit du bassin (x). */
+      const tl = (window.AQVUE && AQVUE.taille()) || [1, 1], R = (tl[0] * U.w) / 2,
+        pA = new V3(dx, B.sy, ZP), pB = new V3(dx + R, B.sy, ZP);
+      pose(0, 0);
+      C.fov = (2 * Math.atan(Math.tan((fov0 * Math.PI) / 360) / s) * 180) / Math.PI;
+      C.updateProjectionMatrix();
+      const yA = pA.clone().project(C).y, xB = pB.clone().project(C).x;
+      C.fov = fov0;
+      C.updateProjectionMatrix();
+      let e = 0;
+      r = 18 * (1 / s - 1);
+      for (let i = 0; i < 12; i++) {
+        pose(r, e);
+        const xb = pB.clone().project(C).x, ya = pA.clone().project(C).y;
+        /* x ∝ 1 / distance ; y : décalage vertical proportionnel à la distance */
+        const L = C.position.distanceTo(pA);
+        r += L * (xb / xB - 1);
+        e += ((ya - yA) * L * Math.tan((fov0 * Math.PI) / 360)) / 1;
+        if (Math.abs(xb - xB) < 1e-4 && Math.abs(ya - yA) < 1e-4) break;
+      }
+      pose(r, e);
+    } else {
+      pose(0, 0);
+      C.fov = fov0;
+      C.updateProjectionMatrix();
+    }
+    if (Math.abs(r - recul) > 0.01) (recul = r), brouillard();
     dirtyB = 1;
   }
   function fit() {
