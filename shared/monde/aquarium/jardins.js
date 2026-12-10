@@ -262,32 +262,34 @@
       s = $("#gdn"),
       b = $("#gdb"),
       h = $(".gdh");
+    /* v1792 : appelé chaque seconde → n'écrire que ce qui change (voir aqTx dans ecran.js) */
+    const tx = (el, v) => el.textContent !== v && (el.textContent = v);
     if (s)
-      s.textContent = L.length
+      tx(s, L.length
         ? L.length +
           " plante" +
           (L.length > 1 ? "s" : "") +
           (bb ? " · " + bb + " bulle" + (bb > 1 ? "s" : "") : "") +
           (hg ? " · " + hg + " affamée" + (hg > 1 ? "s" : "") : "")
-        : "Achète ta première plante à la boutique";
+        : "Achète ta première plante à la boutique");
     if (b) {
       let nx = Infinity;
       L.forEach((P) => {
         aqpG(o[P.id], P, t) < 1 && (nx = Math.min(nx, o[P.id].f + AQPD - AQPW - t));
       });
       b.classList.toggle("uf", !!hg);
-      b.disabled = !n.length;
-      b.textContent = !L.length
+      b.disabled !== !n.length && (b.disabled = !n.length);
+      tx(b, !L.length
         ? "Nourrir"
         : nx === Infinity
           ? "Nourrir"
           : n.length
           ? "Nourrir" + (n.length > 1 ? " (" + n.length + ")" : "")
-          : "Dans " + aqFmtD(Math.max(6e4, nx));
+          : "Dans " + aqFmtD(Math.max(6e4, nx)));
     }
     if (h) {
       h.classList.toggle("on", bb > 0);
-      h.dataset.n = bb || "";
+      h.dataset.n !== String(bb || "") && (h.dataset.n = bb || "");
     }
     const sw = $(".aqsw3");
     if (sw && sw.dataset.sg !== sg()) {

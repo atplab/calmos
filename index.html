@@ -99934,7 +99934,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1791 · gs1043";
+const APPV = "v1792 · gs1044";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -102657,15 +102657,19 @@ const aqSkyStyle = (e) =>
   Object.entries(aqSkyV(aqSky(e)))
     .map(([e, t]) => e + ":" + t)
     .join(";");
+/* v1792 : appelé chaque seconde par aqStatus → on ne touche au style et aux attributs du bassin que si la valeur change
+   (une variable posée sur #tank fait recalculer tout ce qu'il contient) */
 const aqVars = (e, t, a = Date.now()) => {
   const s = aqLv(t, a),
-    n = aqSky(a);
-  (Object.entries(aqSkyV(n)).forEach(([t, a]) => e.style.setProperty(t, a)),
-    (e.dataset.ph = n.ph),
-    e.style.setProperty("--dt", s.dt.toFixed(3)),
-    e.style.setProperty("--gr", s.gr.toFixed(3)),
-    (e.dataset.late = s.late ? "1" : "0"),
-    (e.dataset.dirty = s.dt > 0.01 ? "1" : "0"));
+    n = aqSky(a),
+    v = (k, x) => e.style.getPropertyValue(k) !== x && e.style.setProperty(k, x),
+    d = (k, x) => e.dataset[k] !== x && (e.dataset[k] = x);
+  (Object.entries(aqSkyV(n)).forEach(([t, a]) => v(t, a)),
+    d("ph", n.ph),
+    v("--dt", s.dt.toFixed(3)),
+    v("--gr", s.gr.toFixed(3)),
+    d("late", s.late ? "1" : "0"),
+    d("dirty", s.dt > 0.01 ? "1" : "0"));
 };
 function aqVortex() {
   let e = "",
@@ -102889,7 +102893,12 @@ function aqCare(e, t = Date.now()) {
 }
 function aqDot(e) {
   const t = $("#nav .ndot");
-  t && (t.hidden = !e);
+  t && t.hidden !== !e && (t.hidden = !e);
+}
+/* v1792 (vidéo : micro-gels chaque seconde) : n'écrire dans la page que si le texte change ; réécrire un texte
+   identique toutes les secondes forçait un recalcul de la page et réveillait l'observateur des lueurs (panneau.js) */
+function aqTx(el, s) {
+  el && el.textContent !== s && (el.textContent = s);
 }
 function aqStatus() {
   const e = aqRead(),
@@ -102912,7 +102921,7 @@ function aqStatus() {
     r = !a.length || s.length || i ? 0 : Math.min(...a.map((t) => e.f[t.id].t + HR)) - t,
     l = $("#aqs");
   if (l) {
-    ((l.textContent = a.length
+    (aqTx(l, a.length
       ? i
         ? "Aquarium sale"
         : s.length
@@ -102923,7 +102932,7 @@ function aqStatus() {
       : FISH.some((t) => e.f[t.id])
         ? "Aucun poisson dans l’aquarium"
         : "Ton aquarium est vide"),
-      ($("#aqn").textContent = a.length
+      aqTx($("#aqn"), a.length
         ? i
           ? "Essuie-le pour récupérer des bulles"
           : s.length
@@ -102936,9 +102945,9 @@ function aqStatus() {
           : "Ton premier poisson coûte " + FISH[0].p + " 🫧."));
     const t = $("#aqb"),
       n = UNL() && a.length && !s.length;
-    ((t.disabled = !i && !s.length && !n),
+    (((dis) => t.disabled !== dis && (t.disabled = dis))(!i && !s.length && !n),
       t.classList.toggle("uf", !!n),
-      (t.textContent = i
+      aqTx(t, i
         ? "Nourrir"
         : n
           ? "Nourrir"
@@ -102949,9 +102958,9 @@ function aqStatus() {
               : "Nourrir"));
   }
   const c = $("#aqc");
-  c && (c.textContent = a.length + " / " + aqMaxF());
+  aqTx(c, a.length + " / " + aqMaxF());
   const d = $("#aqm-pt");
-  (d && (d.hidden = !aqMt(e, t).slow), $("#aqm-f") && aqCare(e, t), aqDot(0));
+  (d && d.hidden !== !aqMt(e, t).slow && (d.hidden = !aqMt(e, t).slow), $("#aqm-f") && aqCare(e, t), aqDot(0));
 }
 function aquaRefresh() {
   const e = $("#tank");
@@ -103457,7 +103466,9 @@ function aqLit() {
   if (document.hidden || document.querySelector("#aqsh.open")) return;
   const e = document.querySelector("#tank");
   if (!e) return;
-  const t = parseFloat(getComputedStyle(e).getPropertyValue("--sun")),
+  /* v1792 : --sun est posée sur #tank par aqVars : la lire dans le style du bassin ne force aucun recalcul
+     (getComputedStyle, 3 fois par seconde, recalculait toute la page) */
+  const t = parseFloat(e.style.getPropertyValue("--sun") || getComputedStyle(e).getPropertyValue("--sun")),
     a = [...e.querySelectorAll(".fx")],
     s =
       isNaN(t) || t > 0.97
@@ -103634,27 +103645,44 @@ function aqPanel() {
       }));
   }
 }
-/* économie de batterie : les lueurs animées par `filter` (drop-shadow, hue-rotate, blur…) forcent un repeint à chaque image ; on les fige dans le bassin */
+/* économie de batterie : les lueurs animées par `filter` (drop-shadow, hue-rotate, blur…) forcent un repeint à chaque image ; on les fige dans le bassin.
+   v1792 (vidéo : micro-gels chaque seconde) : avant, chaque changement de la page (même un texte de l'en-tête réécrit
+   chaque seconde) relançait, 0,8 s plus tard, l'examen de TOUTES les animations du bassin (getAnimations + getKeyframes).
+   Maintenant seuls les éléments ajoutés DANS le bassin (ou un nouveau bassin) sont examinés. */
 {
   let q = 0;
-  const frz = () => {
-    q = 0;
+  const N = new Set(),
+    frz = () => {
+      q = 0;
+      const t = document.querySelector("#tank"),
+        L = [...N];
+      N.clear();
+      if (!t || document.hidden) return;
+      try {
+        L.forEach((el) => {
+          if (!el.isConnected || !t.contains(el)) return;
+          el.getAnimations({ subtree: !0 }).forEach((a) => {
+            if (a.__fz || a.playState !== "running" || !a.effect) return;
+            const c = a.effect.getComputedTiming && a.effect.getComputedTiming();
+            if (!c || c.iterations !== Infinity) return;
+            if (a.effect.getKeyframes().some((k) => k.filter && "none" !== k.filter)) {
+              a.__fz = 1;
+              a.pause();
+            }
+          });
+        });
+      } catch (e) {}
+    };
+  new MutationObserver((R) => {
     const t = document.querySelector("#tank");
-    if (!t || document.hidden) return;
-    try {
-      t.getAnimations({ subtree: !0 }).forEach((a) => {
-        if (a.__fz || a.playState !== "running" || !a.effect) return;
-        const c = a.effect.getComputedTiming && a.effect.getComputedTiming();
-        if (!c || c.iterations !== Infinity) return;
-        if (a.effect.getKeyframes().some((k) => k.filter && "none" !== k.filter)) {
-          a.__fz = 1;
-          a.pause();
-        }
-      });
-    } catch (e) {}
-  };
-  new MutationObserver(() => {
-    q || (q = setTimeout(frz, 800));
+    if (!t) return;
+    for (const r of R)
+      for (const n of r.addedNodes) {
+        if (1 !== n.nodeType) continue;
+        if (n === t || n.contains(t)) N.add(t);
+        else if (t.contains(n)) N.add(n);
+      }
+    N.size && !q && (q = setTimeout(frz, 800));
   }).observe(document.body, { childList: !0, subtree: !0 });
 }
 
@@ -104260,7 +104288,8 @@ const aqStatus1 = (aqStatus = function () {
     const e = $(".aqh1");
     e &&
       (e.classList.toggle("on", !!window.AQLV),
-      e.setAttribute("aria-expanded", window.AQLV ? "true" : "false"));
+      e.getAttribute("aria-expanded") !== (window.AQLV ? "true" : "false") &&
+        e.setAttribute("aria-expanded", window.AQLV ? "true" : "false"));
   }
   let a = t.querySelector(".aqlv");
   a || ((a = document.createElement("div")), (a.className = "aqlv"), t.appendChild(a));
@@ -108665,7 +108694,7 @@ const snow = (e) => {
         (e ||
           (a.insertAdjacentHTML("beforeend", '<i class="ndot tdot" hidden></i>'),
           (e = a.querySelector(".tdot"))),
-          (e.hidden = !t.size));
+          e.hidden !== !t.size && (e.hidden = !t.size));
       }
       ["scrabble", "chess", "hoho"].forEach((e) =>
         document.querySelectorAll(".tile.pt-" + e).forEach((a) => {
@@ -113869,32 +113898,34 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       s = $("#gdn"),
       b = $("#gdb"),
       h = $(".gdh");
+    /* v1792 : appelé chaque seconde → n'écrire que ce qui change (voir aqTx dans ecran.js) */
+    const tx = (el, v) => el.textContent !== v && (el.textContent = v);
     if (s)
-      s.textContent = L.length
+      tx(s, L.length
         ? L.length +
           " plante" +
           (L.length > 1 ? "s" : "") +
           (bb ? " · " + bb + " bulle" + (bb > 1 ? "s" : "") : "") +
           (hg ? " · " + hg + " affamée" + (hg > 1 ? "s" : "") : "")
-        : "Achète ta première plante à la boutique";
+        : "Achète ta première plante à la boutique");
     if (b) {
       let nx = Infinity;
       L.forEach((P) => {
         aqpG(o[P.id], P, t) < 1 && (nx = Math.min(nx, o[P.id].f + AQPD - AQPW - t));
       });
       b.classList.toggle("uf", !!hg);
-      b.disabled = !n.length;
-      b.textContent = !L.length
+      b.disabled !== !n.length && (b.disabled = !n.length);
+      tx(b, !L.length
         ? "Nourrir"
         : nx === Infinity
           ? "Nourrir"
           : n.length
           ? "Nourrir" + (n.length > 1 ? " (" + n.length + ")" : "")
-          : "Dans " + aqFmtD(Math.max(6e4, nx));
+          : "Dans " + aqFmtD(Math.max(6e4, nx)));
     }
     if (h) {
       h.classList.toggle("on", bb > 0);
-      h.dataset.n = bb || "";
+      h.dataset.n !== String(bb || "") && (h.dataset.n = bb || "");
     }
     const sw = $(".aqsw3");
     if (sw && sw.dataset.sg !== sg()) {
@@ -210090,8 +210121,11 @@ var aqMT = {
       const c = h.querySelector(".chip");
       c ? c.before(b) : h.appendChild(b);
     }
-    b.setAttribute("aria-label", "Niveau " + n.L + " · " + n.dans + " sur " + n.besoin + " XP");
-    b.querySelector(".aqxt i").style.setProperty("--p", p);
+    /* v1792 : badge() suit aqStatus (chaque seconde) → n'écrire que ce qui change */
+    const al = "Niveau " + n.L + " · " + n.dans + " sur " + n.besoin + " XP",
+      bi = b.querySelector(".aqxt i");
+    b.getAttribute("aria-label") !== al && b.setAttribute("aria-label", al);
+    bi.style.getPropertyValue("--p") !== p && bi.style.setProperty("--p", p);
   }
   /* un toucher : « 120 / 230 XP » pendant 2 s */
   act.aqxpt = () => {

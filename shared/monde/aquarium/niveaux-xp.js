@@ -411,8 +411,11 @@
       const c = h.querySelector(".chip");
       c ? c.before(b) : h.appendChild(b);
     }
-    b.setAttribute("aria-label", "Niveau " + n.L + " · " + n.dans + " sur " + n.besoin + " XP");
-    b.querySelector(".aqxt i").style.setProperty("--p", p);
+    /* v1792 : badge() suit aqStatus (chaque seconde) → n'écrire que ce qui change */
+    const al = "Niveau " + n.L + " · " + n.dans + " sur " + n.besoin + " XP",
+      bi = b.querySelector(".aqxt i");
+    b.getAttribute("aria-label") !== al && b.setAttribute("aria-label", al);
+    bi.style.getPropertyValue("--p") !== p && bi.style.setProperty("--p", p);
   }
   /* un toucher : « 120 / 230 XP » pendant 2 s */
   act.aqxpt = () => {

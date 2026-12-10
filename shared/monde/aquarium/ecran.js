@@ -169,7 +169,12 @@ function aqCare(e, t = Date.now()) {
 }
 function aqDot(e) {
   const t = $("#nav .ndot");
-  t && (t.hidden = !e);
+  t && t.hidden !== !e && (t.hidden = !e);
+}
+/* v1792 (vidéo : micro-gels chaque seconde) : n'écrire dans la page que si le texte change ; réécrire un texte
+   identique toutes les secondes forçait un recalcul de la page et réveillait l'observateur des lueurs (panneau.js) */
+function aqTx(el, s) {
+  el && el.textContent !== s && (el.textContent = s);
 }
 function aqStatus() {
   const e = aqRead(),
@@ -192,7 +197,7 @@ function aqStatus() {
     r = !a.length || s.length || i ? 0 : Math.min(...a.map((t) => e.f[t.id].t + HR)) - t,
     l = $("#aqs");
   if (l) {
-    ((l.textContent = a.length
+    (aqTx(l, a.length
       ? i
         ? "Aquarium sale"
         : s.length
@@ -203,7 +208,7 @@ function aqStatus() {
       : FISH.some((t) => e.f[t.id])
         ? "Aucun poisson dans l’aquarium"
         : "Ton aquarium est vide"),
-      ($("#aqn").textContent = a.length
+      aqTx($("#aqn"), a.length
         ? i
           ? "Essuie-le pour récupérer des bulles"
           : s.length
@@ -216,9 +221,9 @@ function aqStatus() {
           : "Ton premier poisson coûte " + FISH[0].p + " 🫧."));
     const t = $("#aqb"),
       n = UNL() && a.length && !s.length;
-    ((t.disabled = !i && !s.length && !n),
+    (((dis) => t.disabled !== dis && (t.disabled = dis))(!i && !s.length && !n),
       t.classList.toggle("uf", !!n),
-      (t.textContent = i
+      aqTx(t, i
         ? "Nourrir"
         : n
           ? "Nourrir"
@@ -229,9 +234,9 @@ function aqStatus() {
               : "Nourrir"));
   }
   const c = $("#aqc");
-  c && (c.textContent = a.length + " / " + aqMaxF());
+  aqTx(c, a.length + " / " + aqMaxF());
   const d = $("#aqm-pt");
-  (d && (d.hidden = !aqMt(e, t).slow), $("#aqm-f") && aqCare(e, t), aqDot(0));
+  (d && d.hidden !== !aqMt(e, t).slow && (d.hidden = !aqMt(e, t).slow), $("#aqm-f") && aqCare(e, t), aqDot(0));
 }
 function aquaRefresh() {
   const e = $("#tank");

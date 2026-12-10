@@ -470,7 +470,8 @@ const aqStatus1 = (aqStatus = function () {
     const e = $(".aqh1");
     e &&
       (e.classList.toggle("on", !!window.AQLV),
-      e.setAttribute("aria-expanded", window.AQLV ? "true" : "false"));
+      e.getAttribute("aria-expanded") !== (window.AQLV ? "true" : "false") &&
+        e.setAttribute("aria-expanded", window.AQLV ? "true" : "false"));
   }
   let a = t.querySelector(".aqlv");
   a || ((a = document.createElement("div")), (a.className = "aqlv"), t.appendChild(a));

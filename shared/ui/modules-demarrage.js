@@ -352,7 +352,7 @@
         (e ||
           (a.insertAdjacentHTML("beforeend", '<i class="ndot tdot" hidden></i>'),
           (e = a.querySelector(".tdot"))),
-          (e.hidden = !t.size));
+          e.hidden !== !t.size && (e.hidden = !t.size));
       }
       ["scrabble", "chess", "hoho"].forEach((e) =>
         document.querySelectorAll(".tile.pt-" + e).forEach((a) => {

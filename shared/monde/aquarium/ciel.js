@@ -85,15 +85,19 @@ const aqSkyStyle = (e) =>
   Object.entries(aqSkyV(aqSky(e)))
     .map(([e, t]) => e + ":" + t)
     .join(";");
+/* v1792 : appelé chaque seconde par aqStatus → on ne touche au style et aux attributs du bassin que si la valeur change
+   (une variable posée sur #tank fait recalculer tout ce qu'il contient) */
 const aqVars = (e, t, a = Date.now()) => {
   const s = aqLv(t, a),
-    n = aqSky(a);
-  (Object.entries(aqSkyV(n)).forEach(([t, a]) => e.style.setProperty(t, a)),
-    (e.dataset.ph = n.ph),
-    e.style.setProperty("--dt", s.dt.toFixed(3)),
-    e.style.setProperty("--gr", s.gr.toFixed(3)),
-    (e.dataset.late = s.late ? "1" : "0"),
-    (e.dataset.dirty = s.dt > 0.01 ? "1" : "0"));
+    n = aqSky(a),
+    v = (k, x) => e.style.getPropertyValue(k) !== x && e.style.setProperty(k, x),
+    d = (k, x) => e.dataset[k] !== x && (e.dataset[k] = x);
+  (Object.entries(aqSkyV(n)).forEach(([t, a]) => v(t, a)),
+    d("ph", n.ph),
+    v("--dt", s.dt.toFixed(3)),
+    v("--gr", s.gr.toFixed(3)),
+    d("late", s.late ? "1" : "0"),
+    d("dirty", s.dt > 0.01 ? "1" : "0"));
 };
 function aqVortex() {
   let e = "",

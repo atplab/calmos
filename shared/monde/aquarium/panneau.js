@@ -39,7 +39,9 @@ function aqLit() {
   if (document.hidden || document.querySelector("#aqsh.open")) return;
   const e = document.querySelector("#tank");
   if (!e) return;
-  const t = parseFloat(getComputedStyle(e).getPropertyValue("--sun")),
+  /* v1792 : --sun est posée sur #tank par aqVars : la lire dans le style du bassin ne force aucun recalcul
+     (getComputedStyle, 3 fois par seconde, recalculait toute la page) */
+  const t = parseFloat(e.style.getPropertyValue("--sun") || getComputedStyle(e).getPropertyValue("--sun")),
     a = [...e.querySelectorAll(".fx")],
     s =
       isNaN(t) || t > 0.97
@@ -216,26 +218,43 @@ function aqPanel() {
       }));
   }
 }
-/* économie de batterie : les lueurs animées par `filter` (drop-shadow, hue-rotate, blur…) forcent un repeint à chaque image ; on les fige dans le bassin */
+/* économie de batterie : les lueurs animées par `filter` (drop-shadow, hue-rotate, blur…) forcent un repeint à chaque image ; on les fige dans le bassin.
+   v1792 (vidéo : micro-gels chaque seconde) : avant, chaque changement de la page (même un texte de l'en-tête réécrit
+   chaque seconde) relançait, 0,8 s plus tard, l'examen de TOUTES les animations du bassin (getAnimations + getKeyframes).
+   Maintenant seuls les éléments ajoutés DANS le bassin (ou un nouveau bassin) sont examinés. */
 {
   let q = 0;
-  const frz = () => {
-    q = 0;
+  const N = new Set(),
+    frz = () => {
+      q = 0;
+      const t = document.querySelector("#tank"),
+        L = [...N];
+      N.clear();
+      if (!t || document.hidden) return;
+      try {
+        L.forEach((el) => {
+          if (!el.isConnected || !t.contains(el)) return;
+          el.getAnimations({ subtree: !0 }).forEach((a) => {
+            if (a.__fz || a.playState !== "running" || !a.effect) return;
+            const c = a.effect.getComputedTiming && a.effect.getComputedTiming();
+            if (!c || c.iterations !== Infinity) return;
+            if (a.effect.getKeyframes().some((k) => k.filter && "none" !== k.filter)) {
+              a.__fz = 1;
+              a.pause();
+            }
+          });
+        });
+      } catch (e) {}
+    };
+  new MutationObserver((R) => {
     const t = document.querySelector("#tank");
-    if (!t || document.hidden) return;
-    try {
-      t.getAnimations({ subtree: !0 }).forEach((a) => {
-        if (a.__fz || a.playState !== "running" || !a.effect) return;
-        const c = a.effect.getComputedTiming && a.effect.getComputedTiming();
-        if (!c || c.iterations !== Infinity) return;
-        if (a.effect.getKeyframes().some((k) => k.filter && "none" !== k.filter)) {
-          a.__fz = 1;
-          a.pause();
-        }
-      });
-    } catch (e) {}
-  };
-  new MutationObserver(() => {
-    q || (q = setTimeout(frz, 800));
+    if (!t) return;
+    for (const r of R)
+      for (const n of r.addedNodes) {
+        if (1 !== n.nodeType) continue;
+        if (n === t || n.contains(t)) N.add(t);
+        else if (t.contains(n)) N.add(n);
+      }
+    N.size && !q && (q = setTimeout(frz, 800));
   }).observe(document.body, { childList: !0, subtree: !0 });
 }
