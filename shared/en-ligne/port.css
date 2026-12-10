@@ -1309,3 +1309,535 @@ body.calm .pt-bul {
   background: rgba(255, 255, 255, 0.3);
   transform: rotate(-24deg);
 }
+
+/* ---------- « Modifier mon profil » (étape 4) ---------- */
+.pt-mod2 {
+  gap: 18px;
+}
+.pt-mhd {
+  gap: 12px;
+}
+.pt-mti {
+  margin: 0;
+  flex: 1;
+  font: 600 24px Fraunces, Georgia, serif;
+  color: #123a63;
+}
+.m-nuit .pt-mti,
+.m-couchant .pt-mti {
+  color: #fff;
+}
+.pt-mgb .pt-av.g.pt-mav {
+  width: 84px;
+  height: 84px;
+  box-shadow: 0 0 0 5px #fff, 0 6px 14px rgba(0, 30, 60, 0.3);
+}
+.pt-mgb > .pt-bq {
+  width: 140px;
+  height: 70px;
+  margin-top: -26px;
+}
+.pt-msec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pt-mh2 {
+  font-size: 18px;
+  margin: 0;
+}
+.pt-mh2 label {
+  font: inherit;
+  color: inherit;
+}
+.pt-min {
+  height: 46px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 18px;
+  font: 800 16px "Nunito Sans", system-ui, sans-serif;
+  color: #123a63;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(0, 30, 70, 0.2);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.pt-mnote {
+  color: #d6e6f4;
+  font: 700 12.5px "Nunito Sans", system-ui, sans-serif;
+  margin-top: -4px;
+}
+.pt-mtabs {
+  display: flex;
+  gap: 4px;
+  background: rgba(10, 22, 60, 0.45);
+  border-radius: 999px;
+  padding: 4px;
+}
+.pt-mtab {
+  flex: 1;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  font: 900 13px "Nunito Sans", system-ui, sans-serif;
+  background: transparent;
+  color: #fff;
+}
+.pt-mtab.on {
+  background: #fff;
+  color: #123a63;
+}
+.pt-mfi {
+  padding: 14px 10px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  justify-items: center;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.pt-mch {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--w1, #5ad6dc), var(--w2, #127897));
+  box-shadow: 0 0 0 2.5px #fff, 0 3px 8px rgba(0, 30, 60, 0.25);
+  flex: none;
+}
+.pt-mch > svg {
+  width: 80%;
+  height: auto;
+}
+.pt-mch > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pt-mch.on {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ffd16a, 0 3px 8px rgba(0, 30, 60, 0.25);
+}
+.pt-mch.pt-mvid {
+  background: rgba(255, 255, 255, 0.18);
+}
+.pt-mch.pt-mvid > svg {
+  width: 44%;
+}
+.pt-mph {
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pt-mph .pt-mch {
+  width: 72px;
+  height: 72px;
+}
+.pt-mpb {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.pt-mlab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  align-self: flex-start;
+  padding: 0 16px;
+  cursor: pointer;
+}
+.pt-mpb .pt-mnote {
+  margin: 0;
+}
+.pt-mfd {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 8px;
+  justify-items: center;
+}
+.pt-mfb {
+  border: 0;
+  background: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font: 900 13px "Nunito Sans", system-ui, sans-serif;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.pt-mhb {
+  width: 76px;
+  height: 76px;
+}
+.pt-mhb .pt-hr {
+  box-shadow:
+    inset 0 0 0 5px #b9792e,
+    inset 0 0 0 7px #ffe9a8,
+    inset 0 0 0 9px #c98a3a,
+    0 6px 14px rgba(0, 20, 50, 0.35);
+}
+.pt-mfb.on .pt-mhb {
+  box-shadow: 0 0 0 4px #ffd16a;
+}
+.pt-mbq {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.pt-mbb {
+  border: 0;
+  background: rgba(10, 22, 60, 0.35);
+  border-radius: 16px;
+  padding: 8px 4px 4px;
+  display: flex;
+  justify-content: center;
+}
+.pt-mbb > .pt-bq {
+  width: 100%;
+  max-width: 84px;
+  height: auto;
+  aspect-ratio: 2;
+}
+.pt-mbb.on {
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 0 0 2px #ffd16a;
+}
+.pt-mms {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(10, 22, 60, 0.45);
+  color: #dff6ff;
+  font: 800 13px "Nunito Sans", system-ui, sans-serif;
+}
+.pt-mms.err {
+  color: #ffd0c4;
+}
+.pt-mact {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.pt-mact .pt-mann {
+  flex: 1;
+  height: 52px;
+  font-size: 15px;
+}
+.pt-mact .pt-mok {
+  flex: 1.4;
+  height: 52px;
+  font-size: 16px;
+}
+.pt-mok:disabled {
+  opacity: 0.55;
+}
+
+/* ---------- étape 5 : Discussion ---------- */
+.pt-cvc {
+  margin-top: 4px;
+}
+.port .pt-cvw {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 420px;
+}
+.pt-cvh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 4;
+}
+.pt-cvp {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  color: #123a63;
+  cursor: pointer;
+}
+.pt-cvp > span:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pt-cvp b {
+  font: 600 20px Fraunces, Georgia, serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pt-cvp small {
+  font: 900 12.5px "Nunito Sans", system-ui, sans-serif;
+  opacity: 0.8;
+}
+.pt-cvp small.on {
+  color: #0f6b57;
+  opacity: 1;
+}
+.m-nuit .pt-cvp,
+.m-couchant .pt-cvp {
+  color: #fff;
+}
+.m-nuit .pt-cvp small.on,
+.m-couchant .pt-cvp small.on {
+  color: #8ff0c8;
+}
+.port .pt-cvl {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 2px 8px;
+  overscroll-behavior: contain;
+}
+.pt-cvj {
+  margin: 4px 0 2px;
+  text-align: center;
+}
+.pt-cvj span {
+  font: 900 12px "Nunito Sans", system-ui, sans-serif;
+  color: #fff;
+  background: rgba(10, 22, 60, 0.4);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.pt-cvv {
+  margin: auto 0;
+  text-align: center;
+  color: #d6e6f4;
+  font: 800 14px "Nunito Sans", system-ui, sans-serif;
+}
+.pt-cm {
+  align-self: flex-start;
+  max-width: 78%;
+  background: #fff;
+  color: #123a63;
+  border-radius: 18px 18px 18px 6px;
+  padding: 9px 13px 6px;
+  box-shadow: 0 3px 8px rgba(0, 30, 60, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pt-cm p {
+  margin: 0;
+  font: 700 14px/1.35 "Nunito Sans", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.pt-cm small {
+  align-self: flex-end;
+  font: 800 10.5px "Nunito Sans", system-ui, sans-serif;
+  opacity: 0.55;
+}
+.pt-cm.me {
+  align-self: flex-end;
+  background: linear-gradient(165deg, #e8b45a, #9a5a36);
+  color: #fff;
+  border-radius: 18px 18px 6px 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 8px rgba(0, 30, 60, 0.2);
+}
+.pt-cm.me p {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.pt-cm.me small {
+  opacity: 0.8;
+}
+.pt-cm .pt-wh {
+  align-self: flex-start;
+  height: 30px;
+}
+.pt-cm.nw {
+  animation: cvL 0.42s cubic-bezier(0.22, 1.2, 0.36, 1) var(--d, 0ms) both;
+  transform-origin: 0 100%;
+}
+.pt-cm.me.nw {
+  animation-name: cvR;
+  transform-origin: 100% 100%;
+}
+.port .pt-cs {
+  background: radial-gradient(circle at 35% 28%, #fff 0 30%, #dfe9ff 100%);
+  border-radius: 18px;
+  padding: 6px 8px 4px;
+  box-shadow: 0 3px 8px rgba(0, 30, 60, 0.18);
+  max-width: 44%;
+}
+.port .pt-cs .stkv {
+  width: min(120px, 32vw);
+  filter: none;
+}
+.port .pt-cs small {
+  color: #123a63;
+  opacity: 0.55;
+  font-weight: 800;
+}
+.pt-ci2 {
+  border-radius: 20px;
+  padding: 10px 12px;
+  align-self: stretch;
+}
+.pt-ci2 p {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font: 900 14px/1.3 "Nunito Sans", system-ui, sans-serif;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.pt-ci2 small {
+  font-weight: 700;
+  font-size: 12px;
+}
+.pt-ci2 .pt-wh {
+  color: #4b43a6;
+}
+.pt-ci2.nw {
+  animation: cvI 0.55s cubic-bezier(0.22, 1.3, 0.36, 1) var(--d, 0ms) both;
+}
+.port .pt-cvbt {
+  margin: 0 -14px;
+  background: linear-gradient(180deg, #1f7aa6, #125a8a);
+  box-shadow: 0 -6px 18px rgba(0, 20, 50, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  border-radius: 24px 24px 0 0;
+  padding: 12px 14px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pt-cvpn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pt-cvf {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.pt-cvin {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 16px;
+  font: 700 15px "Nunito Sans", system-ui, sans-serif;
+  color: #123a63;
+  background: #fff;
+}
+.port .pt-cvsend {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.pt-cvsend svg {
+  width: 26px;
+  height: 26px;
+}
+.pt-cvsk {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 168px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.pt-cvsb {
+  height: 76px;
+  border: 0;
+  border-radius: 16px;
+  padding: 2px;
+  background: radial-gradient(circle at 35% 28%, #fff 0 30%, #dfe9ff 100%);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(0, 30, 60, 0.25);
+}
+.pt-cvsb .stkv {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pt-cvsb:active {
+  transform: scale(0.94);
+}
+.pt-cvt {
+  font: 900 13px "Nunito Sans", system-ui, sans-serif;
+  color: #fff;
+}
+.pt-cvg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.port .pt-cvgb {
+  height: 46px;
+  border-radius: 14px;
+  justify-content: center;
+  padding: 0 4px;
+  font: 900 12px "Nunito Sans", system-ui, sans-serif;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.pt-cvds {
+  border-radius: 16px;
+  padding: 8px 12px;
+  font: 900 13px "Nunito Sans", system-ui, sans-serif;
+}
+.pt-cvcr {
+  padding: 12px 14px;
+}
+.pt-cvcr p {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.pt-cvcr small {
+  font-weight: 700;
+}
+.pt-cvtabs {
+  display: flex;
+  gap: 4px;
+}
+.pt-cvtb {
+  flex: 1;
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font: 900 11px "Nunito Sans", system-ui, sans-serif;
+  color: #fff;
+  padding: 6px 0;
+  border-radius: 16px;
+}
+.pt-cvtb.on {
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+.port .pt-cvl > * {
+  flex: none;
+}

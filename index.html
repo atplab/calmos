@@ -56805,22 +56805,26 @@ const SOAV = [
   "🐳",
   "🧸",
 ];
+/* avatar d'un joueur : sa photo, sinon son poisson (le poisson rouge par défaut, plus de lettres ni d'emojis),
+   devant l'eau de l'arrière-plan choisi (déc. 2026, Social étape 4) */
+const SOEAU = { a: ["#5ad6dc", "#127897"], b: ["#3f9fd0", "#173f7a"], c: ["#6cc7b0", "#1d5c63"], d: ["#2b4f8a", "#0a1530"], e: ["#3fb6d6", "#0e4f86"], f: ["#5a4fb0", "#120d3a"], po: ["#9cd4f0", "#2d5f9a"] };
+function socFondDe(e, a) {
+  try {
+    return e === SO.uid ? pjFond({ qs: pjAqs(), pf: a && a.pf }) : pjFond(a);
+  } catch (x) {
+    return "a";
+  }
+}
 function socAv(e) {
   const t = st.get("soc:me", null),
     a = e === SO.uid ? t : SO.P[e],
-    s = a && a.av,
-    n = (a && a.name) || "?";
-  let o = 0;
-  for (const t of e) o = (31 * o + t.charCodeAt(0)) % 360;
+    s = a && a.av;
   if (s && "p" === s.k) return `<span class="fr-av ph" aria-hidden="true"><img src="${s.v}" alt=""></span>`;
-  if (s && "f" === s.k) {
-    const e = FISH.find((e) => e.id === s.v);
-    if (e)
-      return `<span class="fr-av fi" style="--h:${o};--fb:${e.b}" aria-hidden="true">${fishSVG(e)}</span>`;
-  }
-  return s && "e" === s.k
-    ? `<span class="fr-av em" style="--h:${o}" aria-hidden="true">${s.v}</span>`
-    : `<span class="fr-av" style="--h:${o}" aria-hidden="true">${esc(([...n][0] || "?").toUpperCase())}</span>`;
+  const f = (s && "f" === s.k && FISH.find((e) => e.id === s.v)) || FISH.find((e) => "rouge" === e.id),
+    w = SOEAU[socFondDe(e, a)] || SOEAU.a;
+  return f
+    ? `<span class="fr-av fi" style="--fb:${f.b};background:linear-gradient(170deg,${w[0]},${w[1]})" aria-hidden="true">${fishSVG(f)}</span>`
+    : `<span class="fr-av" aria-hidden="true"></span>`;
 }
 const socSelf = (e) =>
   Object.assign(socMerge(e, null), {
@@ -56831,7 +56835,7 @@ const socSelf = (e) =>
   });
 function socAvEd(e) {
   const t = e.av && e.av.k ? e.av : null;
-  return `<div class="sy-h">Photo de profil</div><div class="pf-ed"><div class="pf-big">${socAv(SO.uid)}</div><div class="pf-eb"><label class="btn alt" for="soc-ph" role="button">Choisir une photo</label><input type="file" id="soc-ph" accept="image/*" hidden>${t ? '<button class="lnk" data-a="socAvX">Revenir à l’initiale</button>' : ""}</div></div><p class="note" style="margin:12px 0 8px">Ou choisis un personnage :</p><div class="pf-em" role="group" aria-label="Personnages">${SOAV.map((e) => `<button class="pf-e${t && "e" === t.k && t.v === e ? " on" : ""}" data-a="socAvE" data-v="${e}" aria-pressed="${!(!t || "e" !== t.k || t.v !== e)}" aria-label="Personnage ${e}">${e}</button>`).join("")}</div>${socFishAv(t)}${SO.ms ? `<p class="m${SO.mse ? " err" : ""}" role="status">${esc(SO.ms)}</p>` : ""}`;
+  return `<div class="sy-h">Photo de profil</div><div class="pf-ed"><div class="pf-big">${socAv(SO.uid)}</div><div class="pf-eb"><label class="btn alt" for="soc-ph" role="button">Choisir une photo</label><input type="file" id="soc-ph" accept="image/*" hidden>${t ? '<button class="lnk" data-a="socAvX">Revenir au poisson rouge</button>' : ""}</div></div>${socFishAv(t)}${SO.ms ? `<p class="m${SO.mse ? " err" : ""}" role="status">${esc(SO.ms)}</p>` : ""}`;
 }
 function socFishAv(e) {
   const t = aqRead();
@@ -99931,7 +99935,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1798 · gs1050";
+const APPV = "v1800 · gs1052";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -223597,6 +223601,538 @@ body.calm .pt-bul {
   background: rgba(255, 255, 255, 0.3);
   transform: rotate(-24deg);
 }
+
+/* ---------- « Modifier mon profil » (étape 4) ---------- */
+.pt-mod2 {
+  gap: 18px;
+}
+.pt-mhd {
+  gap: 12px;
+}
+.pt-mti {
+  margin: 0;
+  flex: 1;
+  font: 600 24px Fraunces, Georgia, serif;
+  color: #123a63;
+}
+.m-nuit .pt-mti,
+.m-couchant .pt-mti {
+  color: #fff;
+}
+.pt-mgb .pt-av.g.pt-mav {
+  width: 84px;
+  height: 84px;
+  box-shadow: 0 0 0 5px #fff, 0 6px 14px rgba(0, 30, 60, 0.3);
+}
+.pt-mgb > .pt-bq {
+  width: 140px;
+  height: 70px;
+  margin-top: -26px;
+}
+.pt-msec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pt-mh2 {
+  font-size: 18px;
+  margin: 0;
+}
+.pt-mh2 label {
+  font: inherit;
+  color: inherit;
+}
+.pt-min {
+  height: 46px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 18px;
+  font: 800 16px "Nunito Sans", system-ui, sans-serif;
+  color: #123a63;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(0, 30, 70, 0.2);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.pt-mnote {
+  color: #d6e6f4;
+  font: 700 12.5px "Nunito Sans", system-ui, sans-serif;
+  margin-top: -4px;
+}
+.pt-mtabs {
+  display: flex;
+  gap: 4px;
+  background: rgba(10, 22, 60, 0.45);
+  border-radius: 999px;
+  padding: 4px;
+}
+.pt-mtab {
+  flex: 1;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  font: 900 13px "Nunito Sans", system-ui, sans-serif;
+  background: transparent;
+  color: #fff;
+}
+.pt-mtab.on {
+  background: #fff;
+  color: #123a63;
+}
+.pt-mfi {
+  padding: 14px 10px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  justify-items: center;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.pt-mch {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--w1, #5ad6dc), var(--w2, #127897));
+  box-shadow: 0 0 0 2.5px #fff, 0 3px 8px rgba(0, 30, 60, 0.25);
+  flex: none;
+}
+.pt-mch > svg {
+  width: 80%;
+  height: auto;
+}
+.pt-mch > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pt-mch.on {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ffd16a, 0 3px 8px rgba(0, 30, 60, 0.25);
+}
+.pt-mch.pt-mvid {
+  background: rgba(255, 255, 255, 0.18);
+}
+.pt-mch.pt-mvid > svg {
+  width: 44%;
+}
+.pt-mph {
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pt-mph .pt-mch {
+  width: 72px;
+  height: 72px;
+}
+.pt-mpb {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.pt-mlab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  align-self: flex-start;
+  padding: 0 16px;
+  cursor: pointer;
+}
+.pt-mpb .pt-mnote {
+  margin: 0;
+}
+.pt-mfd {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 8px;
+  justify-items: center;
+}
+.pt-mfb {
+  border: 0;
+  background: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font: 900 13px "Nunito Sans", system-ui, sans-serif;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.pt-mhb {
+  width: 76px;
+  height: 76px;
+}
+.pt-mhb .pt-hr {
+  box-shadow:
+    inset 0 0 0 5px #b9792e,
+    inset 0 0 0 7px #ffe9a8,
+    inset 0 0 0 9px #c98a3a,
+    0 6px 14px rgba(0, 20, 50, 0.35);
+}
+.pt-mfb.on .pt-mhb {
+  box-shadow: 0 0 0 4px #ffd16a;
+}
+.pt-mbq {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.pt-mbb {
+  border: 0;
+  background: rgba(10, 22, 60, 0.35);
+  border-radius: 16px;
+  padding: 8px 4px 4px;
+  display: flex;
+  justify-content: center;
+}
+.pt-mbb > .pt-bq {
+  width: 100%;
+  max-width: 84px;
+  height: auto;
+  aspect-ratio: 2;
+}
+.pt-mbb.on {
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 0 0 2px #ffd16a;
+}
+.pt-mms {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(10, 22, 60, 0.45);
+  color: #dff6ff;
+  font: 800 13px "Nunito Sans", system-ui, sans-serif;
+}
+.pt-mms.err {
+  color: #ffd0c4;
+}
+.pt-mact {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.pt-mact .pt-mann {
+  flex: 1;
+  height: 52px;
+  font-size: 15px;
+}
+.pt-mact .pt-mok {
+  flex: 1.4;
+  height: 52px;
+  font-size: 16px;
+}
+.pt-mok:disabled {
+  opacity: 0.55;
+}
+
+/* ---------- étape 5 : Discussion ---------- */
+.pt-cvc {
+  margin-top: 4px;
+}
+.port .pt-cvw {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 420px;
+}
+.pt-cvh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 4;
+}
+.pt-cvp {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  color: #123a63;
+  cursor: pointer;
+}
+.pt-cvp > span:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pt-cvp b {
+  font: 600 20px Fraunces, Georgia, serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pt-cvp small {
+  font: 900 12.5px "Nunito Sans", system-ui, sans-serif;
+  opacity: 0.8;
+}
+.pt-cvp small.on {
+  color: #0f6b57;
+  opacity: 1;
+}
+.m-nuit .pt-cvp,
+.m-couchant .pt-cvp {
+  color: #fff;
+}
+.m-nuit .pt-cvp small.on,
+.m-couchant .pt-cvp small.on {
+  color: #8ff0c8;
+}
+.port .pt-cvl {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 2px 8px;
+  overscroll-behavior: contain;
+}
+.pt-cvj {
+  margin: 4px 0 2px;
+  text-align: center;
+}
+.pt-cvj span {
+  font: 900 12px "Nunito Sans", system-ui, sans-serif;
+  color: #fff;
+  background: rgba(10, 22, 60, 0.4);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.pt-cvv {
+  margin: auto 0;
+  text-align: center;
+  color: #d6e6f4;
+  font: 800 14px "Nunito Sans", system-ui, sans-serif;
+}
+.pt-cm {
+  align-self: flex-start;
+  max-width: 78%;
+  background: #fff;
+  color: #123a63;
+  border-radius: 18px 18px 18px 6px;
+  padding: 9px 13px 6px;
+  box-shadow: 0 3px 8px rgba(0, 30, 60, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pt-cm p {
+  margin: 0;
+  font: 700 14px/1.35 "Nunito Sans", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.pt-cm small {
+  align-self: flex-end;
+  font: 800 10.5px "Nunito Sans", system-ui, sans-serif;
+  opacity: 0.55;
+}
+.pt-cm.me {
+  align-self: flex-end;
+  background: linear-gradient(165deg, #e8b45a, #9a5a36);
+  color: #fff;
+  border-radius: 18px 18px 6px 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 8px rgba(0, 30, 60, 0.2);
+}
+.pt-cm.me p {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.pt-cm.me small {
+  opacity: 0.8;
+}
+.pt-cm .pt-wh {
+  align-self: flex-start;
+  height: 30px;
+}
+.pt-cm.nw {
+  animation: cvL 0.42s cubic-bezier(0.22, 1.2, 0.36, 1) var(--d, 0ms) both;
+  transform-origin: 0 100%;
+}
+.pt-cm.me.nw {
+  animation-name: cvR;
+  transform-origin: 100% 100%;
+}
+.port .pt-cs {
+  background: radial-gradient(circle at 35% 28%, #fff 0 30%, #dfe9ff 100%);
+  border-radius: 18px;
+  padding: 6px 8px 4px;
+  box-shadow: 0 3px 8px rgba(0, 30, 60, 0.18);
+  max-width: 44%;
+}
+.port .pt-cs .stkv {
+  width: min(120px, 32vw);
+  filter: none;
+}
+.port .pt-cs small {
+  color: #123a63;
+  opacity: 0.55;
+  font-weight: 800;
+}
+.pt-ci2 {
+  border-radius: 20px;
+  padding: 10px 12px;
+  align-self: stretch;
+}
+.pt-ci2 p {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font: 900 14px/1.3 "Nunito Sans", system-ui, sans-serif;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.pt-ci2 small {
+  font-weight: 700;
+  font-size: 12px;
+}
+.pt-ci2 .pt-wh {
+  color: #4b43a6;
+}
+.pt-ci2.nw {
+  animation: cvI 0.55s cubic-bezier(0.22, 1.3, 0.36, 1) var(--d, 0ms) both;
+}
+.port .pt-cvbt {
+  margin: 0 -14px;
+  background: linear-gradient(180deg, #1f7aa6, #125a8a);
+  box-shadow: 0 -6px 18px rgba(0, 20, 50, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  border-radius: 24px 24px 0 0;
+  padding: 12px 14px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pt-cvpn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pt-cvf {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.pt-cvin {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 16px;
+  font: 700 15px "Nunito Sans", system-ui, sans-serif;
+  color: #123a63;
+  background: #fff;
+}
+.port .pt-cvsend {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.pt-cvsend svg {
+  width: 26px;
+  height: 26px;
+}
+.pt-cvsk {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 168px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.pt-cvsb {
+  height: 76px;
+  border: 0;
+  border-radius: 16px;
+  padding: 2px;
+  background: radial-gradient(circle at 35% 28%, #fff 0 30%, #dfe9ff 100%);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(0, 30, 60, 0.25);
+}
+.pt-cvsb .stkv {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pt-cvsb:active {
+  transform: scale(0.94);
+}
+.pt-cvt {
+  font: 900 13px "Nunito Sans", system-ui, sans-serif;
+  color: #fff;
+}
+.pt-cvg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.port .pt-cvgb {
+  height: 46px;
+  border-radius: 14px;
+  justify-content: center;
+  padding: 0 4px;
+  font: 900 12px "Nunito Sans", system-ui, sans-serif;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.pt-cvds {
+  border-radius: 16px;
+  padding: 8px 12px;
+  font: 900 13px "Nunito Sans", system-ui, sans-serif;
+}
+.pt-cvcr {
+  padding: 12px 14px;
+}
+.pt-cvcr p {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.pt-cvcr small {
+  font-weight: 700;
+}
+.pt-cvtabs {
+  display: flex;
+  gap: 4px;
+}
+.pt-cvtb {
+  flex: 1;
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font: 900 11px "Nunito Sans", system-ui, sans-serif;
+  color: #fff;
+  padding: 6px 0;
+  border-radius: 16px;
+}
+.pt-cvtb.on {
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+.port .pt-cvl > * {
+  flex: none;
+}
 </style><script id="portj">/* Social, refonte « Le port des amis » (maquettes E3 développé, déc. 2026) — étape 1 : accueil du port.
    - Scène : ciel selon l'heure (aube 5–8 h, jour 8–18 h, couchant 18–20 h, nuit 20–5 h ; réglage « Jour et nuit »
      = prefs().sky lu par skyP()), eau en dégradé doux, fond marin peint (outils AQPEINT), plancton et bulles.
@@ -223952,12 +224488,13 @@ body.calm .pt-bul {
   /* ---------- avatar : photo, poisson choisi, sinon le poisson rouge, devant l'arrière-plan choisi ---------- */
   const ROUGE = () => ("undefined" != typeof FISH && FISH.find((x) => "rouge" === x.id)) || null;
   const EAU = { a: ["#5ad6dc", "#127897"], b: ["#3f9fd0", "#173f7a"], c: ["#6cc7b0", "#1d5c63"], d: ["#2b4f8a", "#0a1530"], e: ["#3fb6d6", "#0e4f86"], f: ["#5a4fb0", "#120d3a"], po: ["#9cd4f0", "#2d5f9a"] };
-  function avatar(uid, p, cls = "") {
+  function avatar(uid, p, cls = "", vf) {
     const a = p && p.av;
-    let v = "a";
-    try {
-      v = pjFond(uid === SO.uid ? socSelf(p) : p) || "a";
-    } catch (e) {}
+    let v = vf || "a";
+    if (!vf)
+      try {
+        v = pjFond(uid === SO.uid ? socSelf(p) : p) || "a";
+      } catch (e) {}
     const w = EAU[v] || EAU.a;
     let int = "";
     if (a && "p" === a.k) int = `<img class="ph" src="${a.v}" alt="">`;
@@ -224210,7 +224747,7 @@ body.calm .pt-bul {
     else
       h +=
         `<button class="pt-btn vio pt-big" data-a="socJe" data-v="${esc2(e)}"><span class="pt-duo">${avatar(SO.uid, me, " d")}${avatar(e, p, " d")}</span><span class="pt-bt">Jouer ensemble</span><span class="pt-go">${IC2.go}</span></button>` +
-        `<div class="pt-row"><span class="pt-ndw"><button class="pt-btn tea pt-mid" data-a="cvOpen" data-v="${esc2(e)}">${ci(IC2.ecrire)}Écrire</button>${u ? '<i class="ndot pt-nd"></i>' : ""}</span><button class="pt-btn ora pt-mid" data-a="cvOpen" data-v="${esc2(e)}">${ci(IC.defi)}Défier</button></div>` +
+        `<div class="pt-row"><span class="pt-ndw"><button class="pt-btn tea pt-mid" data-a="cvOpen" data-v="${esc2(e)}">${ci(IC2.ecrire)}Écrire</button>${u ? '<i class="ndot pt-nd"></i>' : ""}</span><button class="pt-btn ora pt-mid" data-a="ptDefi" data-v="${esc2(e)}">${ci(IC.defi)}Défier</button></div>` +
         `<div class="pt-row"><div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC2.aquarium, 32)}<span class="pt-sm">Son aquarium · bientôt</span></div><div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC.cadenas, 32)}<span class="pt-sm">Bouteille · bientôt</span></div></div>`;
     /* jeux préférés */
     h += `<h2 class="pt-h2 pt-h2s">${moi ? "Mes" : "Ses"} jeux préférés</h2>`;
@@ -224273,17 +224810,281 @@ body.calm .pt-bul {
     return `<div class="pt-bande" role="list" aria-label="Mes amis au port">${bande(me)}</div><div class="pt-corps">${pourToi()}<p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p></div>`;
   }
 
+
+
+  /* ---------- Discussion (étape 5) : onglets Écrire, Autocollants, Défier, Cartes (bientôt) ---------- */
+  const ICV = {
+    msg: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h10a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5h-.5v2.5l-3-2.5H9A2.5 2.5 0 0 1 6.5 11V6A2.5 2.5 0 0 1 9 3.5z" fill="#5fc0ec" ${K}/><path d="M4.5 9h9a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-3.5 3v-3h-1a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z" fill="#fff1c9" ${K}/><circle cx="6.6" cy="13.5" r="1" fill="#4a2210"/><circle cx="9" cy="13.5" r="1" fill="#4a2210"/><circle cx="11.4" cy="13.5" r="1" fill="#4a2210"/></svg>`,
+    stk: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v9.5l-6 6H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5z" fill="#ff8fb1" ${K}/><path d="M20.5 14.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5z" fill="#ffd6e2" ${K}/><path d="M12 15.6s-4-2.4-4-5.2a2.2 2.2 0 0 1 4-1.3 2.2 2.2 0 0 1 4 1.3c0 2.8-4 5.2-4 5.2z" fill="#fff" ${K}/></svg>`,
+    def: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7.5h9.6c2.6 0 4.4 2.2 4.8 5l.6 3.6c.3 2-1.6 3.4-3.2 2.2L16 16.2H8l-3 2.1c-1.6 1.2-3.5-.2-3.2-2.2l.6-3.6c.4-2.8 2.2-5 4.8-5z" fill="#8a72e8" ${K}/><path d="M7.5 10.4v3.6M5.7 12.2h3.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="15.8" cy="11" r="1.2" fill="#ff6b5a" stroke="#4a2210" stroke-width=".9"/><circle cx="18" cy="13.2" r="1.2" fill="#ffd16a" stroke="#4a2210" stroke-width=".9"/></svg>`,
+    crd: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="11" height="15" rx="2" fill="#b9a4ff" ${K} transform="rotate(-10 9 12.5)"/><rect x="9.5" y="4" width="11" height="15" rx="2" fill="#7fd8a5" ${K}/><path d="M15 8.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z" fill="#fff"/></svg>`,
+    env: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 4l-5.5 16.5-3.8-6.4z" fill="#5fc0ec" ${K}/><path d="M11.7 14.1L21 4" ${K}/></svg>`,
+  };
+  const JEUX2 = [
+    ["carcache", "Carcaché"],
+    ["chess", "Échecs"],
+    ["scrabble", "Motuiles"],
+    ["draughts", "Dames"],
+    ["hoho", "HoHo"],
+    ["airhockey", "Air hockey"],
+    ["galac", "Galacfish"],
+    ["billard", "Billard"],
+  ];
+  const actif = (f) => SO.cv === f && f && "zeni" !== f && "__av" !== f && !!document.querySelector("#soc .port.v-cv");
+  const jour = (t) => {
+    const a = new Date(t),
+      n = new Date(),
+      j = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+    return j <= 0 ? "Aujourd'hui" : 1 === j ? "Hier" : a.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+  };
+  const heure = (t) => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  function liste(f) {
+    const nm = cvNm(f),
+      M = cvMsgs(f),
+      S = CV.seen[f] || (CV.seen[f] = new Map()),
+      N = performance.now();
+    let q = 0,
+      dj = "";
+    const A = (x) => {
+      const k = x.t + ":" + x.me;
+      S.has(k) || S.set(k, N + 55 * Math.min(q++, 8));
+      const el = N - S.get(k);
+      return el > 650 ? "" : ` nw" style="--d:${Math.round(-el)}ms`;
+    };
+    const h = M.map((x) => {
+      const j = jour(x.t);
+      let o = j !== dj ? `<p class="pt-cvj"><span>${esc2(j)}</span></p>` : "";
+      dj = j;
+      if ("stk" === x.k) return o + `<div class="cvs pt-cs${x.me ? " me" : ""}${A(x)}">${stkSvg(x.s)}<small>${heure(x.t)}</small></div>`;
+      if ("inv" === x.k) {
+        const live = x.me && cvLive(x.g, f);
+        return (
+          o +
+          `<div class="pt-btn vio pt-ci2${x.me ? " me" : ""}${A(x)}">${ci(ICV.def)}<p><b>${esc2(cvTxt(x, nm))}</b><small>${x.me ? (live ? "partie en cours" : "invitation envoyée") : "à toi de jouer"} · ${heure(x.t)}</small></p>${
+            x.me ? (live ? `<button class="pt-wh" data-a="cvRes" data-v="${esc2(x.g)}">Revenir</button>` : "") : `<button class="pt-wh" data-a="cvGo" data-v="${esc2(x.g)}">Jouer</button>`
+          }</div>`
+        );
+      }
+      const code = !x.me && /Code\s*:\s*([A-Z0-9]{5})/.exec(x.x || "");
+      return o + `<div class="pt-cm${x.me ? " me" : ""}${A(x)}"><p>${esc2(x.x)}</p>${code ? `<button class="pt-wh" data-a="rmJoinMsg" data-v="${code[1]}">Rejoindre le salon</button>` : ""}<small>${heure(x.t)}</small></div>`;
+    }).join("");
+    return {
+      k: M.map((x) => x.t + ":" + x.me).join(",") + "|0|" + M.length,
+      h: h || `<p class="pt-cvv">Aucun message pour l'instant. Dis bonjour à ${esc2(nm)} !</p>`,
+    };
+  }
+  function bas(f) {
+    const nm = cvNm(f),
+      P = SO.cvPn || "msg";
+    let pn = "";
+    if ("msg" === P)
+      pn = `<div class="pt-cvf"><input class="pt-cvin" id="soc-cvin" type="text" maxlength="300" autocomplete="off" placeholder="Écris un message…" aria-label="Écrire à ${esc2(nm)}" value="${esc2(SO.cvIn || "")}" enterkeyhint="send"><button class="pt-gal pt-cvsend" data-a="cvSendB" aria-label="Envoyer">${ICV.env}</button></div>`;
+    else if ("stk" === P)
+      pn = `<div class="pt-cvsk">${Object.keys(STK)
+        .map((k) => `<button class="pt-cvsb" data-a="stkSend" data-v="${k}" aria-label="Envoyer l'autocollant ${esc2(STK[k].t || STK[k].l)}">${stkSvg(k)}</button>`)
+        .join("")}</div>`;
+    else if ("def" === P)
+      pn = `<small class="pt-cvt">Inviter ${esc2(nm)} à une partie</small><div class="pt-cvg">${JEUX2.map(([g, n]) => `<button class="pt-btn vio pt-cvgb" data-a="cvPg" data-v="${g}:${esc2(f)}">${n}</button>`).join("")}</div><div class="pt-btn soon pt-cvds" aria-disabled="true">${ci(IC.defi, 32)}<span>Défi de score sur un niveau · bientôt</span></div>`;
+    else pn = `<div class="pt-btn soon pt-cvds pt-cvcr" aria-disabled="true">${ci(IC.cadenas)}<p><b>Bouteilles de cartes · bientôt</b><small>Tu pourras envoyer une carte en double à ${esc2(nm)}.</small></p></div>`;
+    const T = (k, t) => `<button role="tab" class="pt-cvtb${P === k ? " on" : ""}" aria-selected="${P === k}" data-a="ptCvT" data-v="${k}">${ci(ICV[k], 34)}${t}</button>`;
+    return `${SO.cvErr ? `<p class="pt-mms err">${esc2(SO.cvErr)}</p>` : ""}<div class="pt-cvpn">${pn}</div><div class="pt-cvtabs" role="tablist">${T("msg", "Écrire")}${T("stk", "Autocollants")}${T("def", "Défier")}${T("crd", "Cartes")}</div>`;
+  }
+  function discussion(f, me) {
+    const p = SO.P[f] || {},
+      nm = cvNm(f),
+      et = etat(f, p),
+      fv = fav(f),
+      L = liste(f),
+      sta = et.on ? "En ligne" + (et.joue ? " · " + et.joue : "") : et.der ? (/^(hier|longtemps)$/.test(depuis(et.der)) ? "Vu " + depuis(et.der) : "Vu il y a " + depuis(et.der)) : "";
+    return `<div class="pt-corps pt-cvc"><section class="cvw pt-cvw" data-f="${esc2(f)}"><div class="pt-cvh"><button class="pt-ret" data-a="cvBack" aria-label="Retour">${RET}</button><button class="pt-cvp" data-a="cvProf" data-v="${esc2(f)}" aria-label="Voir le profil de ${esc2(nm)}">${avatar(f, p, " m")}<span><b>${esc2(nm)}</b>${sta ? `<small${et.on ? ' class="on"' : ""}>${esc2(sta)}</small>` : ""}</span></button><button class="pt-ib${fv ? " on" : ""}" data-a="cvFav" data-v="${esc2(f)}" aria-pressed="${fv}" aria-label="${fv ? "Retirer " + esc2(nm) + " des favoris" : "Mettre " + esc2(nm) + " en favori"}">${fv ? IC2.etoile : IC2.etoileV}</button></div><i class="pt-eau" style="top:62px"></i><div class="cvl pt-cvl" id="cvl" data-k="${esc2(L.k)}">${L.h}</div><div class="cvbt pt-cvbt" id="cvbt">${bas(f)}</div></section></div>`;
+  }
+  const _cvList = window.cvList;
+  window.cvList = cvList = function (f) {
+    return actif(f) ? liste(f) : _cvList.apply(this, arguments);
+  };
+  const _cvBottom = window.cvBottom;
+  window.cvBottom = cvBottom = function (f) {
+    return actif(f) ? bas(f) : _cvBottom.apply(this, arguments);
+  };
+  const _cvOpen = act.cvOpen,
+    _cvBack = act.cvBack,
+    _stk = act.stkSend;
+  Object.assign(act, {
+    cvOpen: (f) => {
+      const de = SO.pf;
+      (_cvOpen(f), (SO.cvDe = de && de !== SO.uid ? de : ""));
+    },
+    cvBack: () => {
+      const de = SO.cvDe;
+      ((SO.cvDe = ""), de && SO.P[de] ? ((SO.cv = ""), (SO.pf = de), (SO.h = ""), socRefresh(), window.scrollTo(0, 0)) : _cvBack());
+    },
+    ptDefi: (f) => {
+      (act.cvOpen(f), (SO.cvPn = "def"), (SO.h = ""), socRefresh(), cvScroll());
+    },
+    ptCvT: (k) => {
+      ((SO.cvPn = k), (SO.cvPt = performance.now()), cvBot() || ((SO.h = ""), socRefresh()), cvScroll());
+      "msg" === k &&
+        setTimeout(() => {
+          const i = document.getElementById("soc-cvin");
+          i && i.focus();
+        }, 60);
+    },
+    stkSend: (k) => {
+      const garde = actif(SO.cv);
+      (_stk(k), garde && ((SO.cvPn = "stk"), cvBot()));
+    },
+  });
+
+  /* ---------- « Modifier mon profil » (étape 4) : brouillon SO.pe, enregistré d'un coup ---------- */
+  const NOMC = { "#c0547a": "framboise", "#8a72e8": "mauve", "#3fa7c9": "bleu", "#4fb38a": "vert", "#e8a23c": "jaune", "#d8643c": "rouge", "#6b7fd6": "indigo", "#b0a28a": "bois" };
+  const avDe = (m) => (m && m.av && ("p" === m.av.k || ("f" === m.av.k && "rouge" !== m.av.v)) ? { k: m.av.k, v: m.av.v } : { k: "", v: "" });
+  function brouillon(me) {
+    let pf = "a";
+    try {
+      pf = pjFond({ qs: pjAqs(), pf: me.pf });
+    } catch (e) {}
+    const av = avDe(me);
+    return { nm: me.nt > 0 ? me.name || "" : "", av, ph: "p" === av.k ? av.v : "", tab: "p" === av.k ? "p" : "f", pf, bc: couleur(SO.uid, me) };
+  }
+  function modifier(me) {
+    const d = SO.pe || (SO.pe = brouillon(me));
+    let Q = [];
+    try {
+      Q = pjAqs();
+    } catch (e) {}
+    Q.some((q) => q.v === d.pf) || Q.unshift({ v: d.pf });
+    let h = `<div class="pt-phd pt-mhd"><button class="pt-ret" data-a="pfEdX" aria-label="Retour à mon profil">${RET}</button><h1 class="pt-mti">Modifier mon profil</h1></div>`;
+    /* aperçu */
+    h += `<div class="pt-id"><div class="pt-gb pt-mgb"><span class="pt-gav">${avatar(SO.uid, { av: d.av }, " g pt-mav", d.pf)}</span>${barque(d.bc, 0)}<i class="pt-eau" style="top:${84 - 26 + 70 * 0.78}px"></i></div></div>`;
+    /* pseudo */
+    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2"><label for="pt-nm">Mon pseudo</label></h2><input class="pt-min" id="pt-nm" type="text" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done" value="${esc2(d.nm)}" placeholder="Ton pseudo"><small class="pt-mnote">20 caractères au plus · visible par tes amis</small></section>`;
+    /* photo : Photo ou Poisson */
+    const tab = (k, t) => `<button role="tab" class="pt-mtab${d.tab === k ? " on" : ""}" aria-selected="${d.tab === k}" data-a="ptMt" data-v="${k}">${t}</button>`;
+    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Ma photo</h2><div class="pt-mtabs" role="tablist">${tab("p", "Photo")}${tab("f", "Poisson")}</div>`;
+    if ("p" === d.tab) {
+      const a = "p" === d.av.k;
+      h += `<div class="pt-gl pt-mph">${d.ph ? `<button class="pt-mch${a ? " on" : ""}" data-a="ptMp" aria-pressed="${a}" aria-label="Ma photo"><img src="${d.ph}" alt=""></button>` : `<span class="pt-mch pt-mvid" aria-hidden="true">${IC2.crayon || ""}</span>`}<div class="pt-mpb"><label class="pt-gal pt-mlab" for="soc-ph" role="button">${d.ph ? "Choisir une autre photo" : "Choisir une photo"}</label><input type="file" id="soc-ph" accept="image/*" hidden><small class="pt-mnote">Une photo carrée, visible par tes amis.</small></div></div>`;
+    } else {
+      let f = [];
+      try {
+        const o = aqRead().f || {};
+        f = FISH.filter((x) => o[x.id] && "rouge" !== x.id);
+      } catch (e) {}
+      const R = ROUGE(),
+        L = (R ? [R] : []).concat(f),
+        w = EAU[d.pf] || EAU.a;
+      h += `<div class="pt-gl pt-mfi" role="group" aria-label="Poissons">${L.map((x) => {
+        const on = "rouge" === x.id ? "f" === d.tab && !d.av.k : "f" === d.av.k && d.av.v === x.id;
+        let sv = "";
+        try {
+          sv = fishSVG(x);
+        } catch (e) {}
+        return `<button class="pt-mch${on ? " on" : ""}" style="--w1:${w[0]};--w2:${w[1]}" data-a="ptMf" data-v="${esc2(x.id)}" aria-pressed="${on}" aria-label="${esc2(x.n)}${"rouge" === x.id ? " (par défaut)" : ""}">${sv}</button>`;
+      }).join("")}</div><small class="pt-mnote">Les poissons de tes aquariums. Le poisson rouge est celui de tout le monde.</small>`;
+    }
+    h += `</section>`;
+    /* arrière-plan : vignette d'un aquarium débloqué */
+    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Arrière-plan</h2><div class="pt-mfd">${Q.map((q) => {
+      const on = q.v === d.pf,
+        w = EAU[q.v] || EAU.a;
+      return `<button class="pt-mfb${on ? " on" : ""}" data-a="ptMd" data-v="${q.v}" aria-pressed="${on}"><span class="pt-hb pt-mhb"><span class="pt-hv" data-pv2="${q.v}" data-z="1" style="--w1:${w[0]};--w2:${w[1]}"></span><i class="pt-hr"></i></span>${esc2(COURTAQ[q.v] || NOMAQ[q.v] || "Aquarium")}</button>`;
+    }).join("")}</div><small class="pt-mnote">Les aquariums que tu as débloqués, derrière ton poisson.</small></section>`;
+    /* barque */
+    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Ma barque</h2><div class="pt-mbq">${COUL.map((c) => `<button class="pt-mbb${c === d.bc ? " on" : ""}" data-a="ptMb" data-v="${c}" aria-pressed="${c === d.bc}" aria-label="Barque ${NOMC[c] || ""}">${barque(c, 0)}</button>`).join("")}</div></section>`;
+    SO.ms && (h += `<p class="pt-mms${SO.mse ? " err" : ""}" role="status">${esc2(SO.ms)}</p>`);
+    SO.can || (h += `<p class="pt-mms err" role="status">Connexion au port impossible pour l'instant : réessaie dans un moment.</p>`);
+    h += `<div class="pt-mact"><button class="pt-wh pt-mann" data-a="pfEdX">Annuler</button><button class="pt-gal pt-mok" data-a="ptMok"${SO.can ? "" : " disabled"}>Enregistrer</button></div>`;
+    return `<div class="pt-corps pt-pf pt-mod2">${h}</div>`;
+  }
+  const COURTAQ = { a: "Lagon", b: "Atlantide", c: "Zen", d: "Abysses", e: "Récif", f: "Étoiles", po: "Polaire" };
+  /* la photo choisie va dans le brouillon tant que l'éditeur est ouvert */
+  const _setAv = window.socSetAv;
+  window.socSetAv = socSetAv = function (k, v) {
+    if (SO.ped && SO.pe && SO.pf === SO.uid) {
+      "p" === k ? ((SO.pe.ph = v), (SO.pe.av = { k, v }), (SO.pe.tab = "p")) : (SO.pe.av = { k: k || "", v: v || "" });
+      return ((SO.ms = ""), (SO.mse = !1), socRefresh());
+    }
+    return _setAv.apply(this, arguments);
+  };
+  function enregistrer() {
+    const m = st.get("soc:me", null),
+      d = SO.pe;
+    if (!m || !d || !SO.can) return;
+    const nm = String(d.nm || "").replace(/\s+/g, " ").trim().slice(0, 20);
+    if (!nm) return ((SO.ms = "Choisis un pseudo (20 caractères au plus)."), (SO.mse = !0), socRefresh());
+    const now = Date.now(),
+      t = (o) => Math.max(now, ((o && +o.t) || 0) + 1),
+      a0 = avDe(m);
+    nm !== m.name && ((m.name = nm), (m.nt = Math.max(now, (+m.nt || 0) + 1)));
+    (a0.k !== d.av.k || a0.v !== d.av.v) && (m.av = { k: d.av.k, v: d.av.v, t: t(m.av) });
+    let pf0 = "";
+    try {
+      pf0 = pjFond({ qs: pjAqs(), pf: m.pf });
+    } catch (e) {}
+    d.pf !== pf0 && (m.pf = { v: d.pf, t: t(m.pf) });
+    COUL.includes(d.bc) && d.bc !== m.bc && (m.bc = d.bc);
+    st.set("soc:me", m);
+    ((SO.ped = 0), (SO.pe = null), (SO.ms = ""), (SO.mse = !1), (SO.h = ""), socLater(), socRefresh(), window.scrollTo(0, 0));
+    try {
+      shToast("Profil enregistré ✓");
+    } catch (e) {}
+  }
+  Object.assign(act, {
+    pfEd: () => {
+      const m = st.get("soc:me", null);
+      m && ((SO.ped = 1), (SO.pe = brouillon(m)), (SO.ms = ""), (SO.mse = !1), socRefresh(), window.scrollTo(0, 0));
+    },
+    pfEdX: () => {
+      ((SO.ped = 0), (SO.pe = null), (SO.ms = ""), (SO.mse = !1), socRefresh(), window.scrollTo(0, 0));
+    },
+    ptMt: (k) => {
+      SO.pe && ((SO.pe.tab = "p" === k ? "p" : "f"), socRefresh());
+    },
+    ptMp: () => {
+      SO.pe && SO.pe.ph && ((SO.pe.av = { k: "p", v: SO.pe.ph }), socRefresh());
+    },
+    ptMf: (v) => {
+      if (!SO.pe) return;
+      let ok = "rouge" === v;
+      try {
+        ok = ok || (FISH.some((x) => x.id === v) && !!aqRead().f[v]);
+      } catch (e) {}
+      ok && ((SO.pe.av = "rouge" === v ? { k: "", v: "" } : { k: "f", v }), socRefresh());
+    },
+    ptMd: (v) => {
+      if (!SO.pe) return;
+      let ok = !1;
+      try {
+        ok = pjAqs().some((q) => q.v === v);
+      } catch (e) {}
+      ok && ((SO.pe.pf = v), socRefresh());
+    },
+    ptMb: (c) => {
+      SO.pe && COUL.includes(c) && ((SO.pe.bc = c), socRefresh());
+    },
+    ptMok: enregistrer,
+  });
+  document.addEventListener("input", (e) => {
+    e.target && "pt-nm" === e.target.id && SO.pe && (SO.pe.nm = e.target.value);
+  });
+  document.addEventListener("keydown", (e) => {
+    e.target && "pt-nm" === e.target.id && "Enter" === e.key && (e.preventDefault(), enregistrer());
+  });
+
   /* ---------- branchement sur socBody / socScreen / socRefresh ---------- */
   const _body = window.socBody;
   window.socBody = socBody = function () {
     const m = moment();
     if (ferme()) return scene(m, calme(), " v-calme");
-    if (SO.cv) return _body.apply(this, arguments);
+    if (SO.cv) {
+      const me = st.get("soc:me", null);
+      return "zeni" !== SO.cv && "__av" !== SO.cv && me && me.fr && me.fr[SO.cv] > 0 ? scene(m, discussion(SO.cv, me), " v-cv") : _body.apply(this, arguments);
+    }
     if (SO.pf) {
       const me = st.get("soc:me", null);
-      /* « Modifier mon profil » : ancien panneau en attendant l'étape 4 */
-      if (!me || SO.ped || !(SO.pf === SO.uid || me.fr[SO.pf] > 0)) return _body.apply(this, arguments);
-      SO.pfVu !== SO.pf && ((SO.pfVu = SO.pf), (SO.pm = ""), (SO.ptop = !1), (SO.ped = 0));
+      if (!me || !(SO.pf === SO.uid || me.fr[SO.pf] > 0)) return _body.apply(this, arguments);
+      SO.pfVu !== SO.pf && ((SO.pfVu = SO.pf), (SO.pm = ""), (SO.ptop = !1), (SO.ped = 0), (SO.pe = null));
+      if (SO.ped && SO.pf === SO.uid) return scene(m, modifier(me), " v-pf v-mod");
       return scene(m, profil(SO.pf, me, SO.pf === SO.uid ? socSelf(me) : SO.P[SO.pf]), " v-pf");
     }
     const me = st.get("soc:me", null),
@@ -224314,7 +225115,7 @@ body.calm .pt-bul {
     a && !b && ((b = document.createElement("button")), (b.className = "pt-ret"), (b.dataset.a = "ptPort"), b.setAttribute("aria-label", "Retour au port"), (b.innerHTML = RET), h.insertBefore(b, t));
     !a && b && b.remove();
     h.classList.toggle("pt-hamis", a);
-    h.classList.toggle("pt-hpf", !!document.querySelector("#soc .port.v-pf"));
+    h.classList.toggle("pt-hpf", !!document.querySelector("#soc .port.v-pf, #soc .port.v-cv"));
   }
   /* peinture des arrière-plans d'avatar (vignette de l'aquarium), une par image, sans bloquer */
   let file = [],
