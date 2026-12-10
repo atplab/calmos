@@ -21,13 +21,14 @@ const snow = (e) => {
   // v1789 : sous l'aquarium 3D ou Ricochets (plein écran opaque), la neige ne se voit pas : on ne la dessine pas
   if (!prefs().snow || document.hidden || document.querySelector(".aqfs:not(.gdn) .tank.g3on, #rcCv"))
     return (sOn && (x.clearRect(0, 0, W, H), (sOn = 0)), (sT = 0), setTimeout(snow, 300));
-  if (sT && e - sT < 32) return requestAnimationFrame(snow);
+  // v1790 : 20 images/s au lieu de 30 (flocons et bulles lents : même rendu, moitié moins de travail)
+  if (sT && e - sT < 48) return requestAnimationFrame(snow);
   {
     const ov = document.querySelector(".peg,.kzg"),
       tg = ov || document.body;
     cv.parentNode !== tg && (ov ? ov.prepend(cv) : document.body.insertBefore(cv, $("#app")));
   }
-  const t = (sT && Math.min(3, (e - sT) / 16.67)) || 1;
+  const t = (sT && Math.min(4.5, (e - sT) / 16.67)) || 1;
   ((sT = e || 0),
     (sOn = 1),
     x.clearRect(0, 0, W, H),

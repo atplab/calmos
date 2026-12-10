@@ -15,9 +15,8 @@
   padding: 2px 12px 2px 3px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
-  background: rgba(10, 40, 70, 0.42);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  /* v1790 : fond un peu plus soutenu au lieu du flou d'arrière-plan (au-dessus du bassin 3D animé : recalculé à chaque image) */
+  background: rgba(10, 40, 70, 0.56);
   color: #fff;
   cursor: pointer;
 }

@@ -1031,3 +1031,9 @@
 .sof .vzhr .vzb span {
   font-size: 10.5px;
 }
+/* v1790 (chauffe) : animations figées quand elles ne se voient pas. Boutique/inventaire fermés (cachés, mais leurs SVG animés
+   faisaient recalculer la mise en page à chaque image) et effets des jardins hors des jardins (opacité 0). */
+.aqsh:not(.open) *,
+.aqfs:not(.gdn) .gdfx * {
+  animation-play-state: paused !important;
+}

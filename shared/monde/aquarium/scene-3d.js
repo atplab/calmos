@@ -1561,8 +1561,16 @@ const AQ3 = (() => {
   }
 
   /* ---------- branchement sur #tank (survit aux rafraîchissements de l'aquarium) ---------- */
+  let fenSale = 1, fenRO = null;
   function attach(t, on) {
     tank = t;
+    fenSale = 1;
+    if (window.ResizeObserver) {
+      fenRO || (fenRO = new ResizeObserver(() => (fenSale = 1)));
+      fenRO.disconnect();
+      const fe = t.closest(".aqfs") || t.parentElement;
+      fe && fenRO.observe(fe);
+    }
     t.classList.add("g3");
     t.prepend(tint);
     t.prepend(cvB);
@@ -1977,7 +1985,10 @@ const AQ3 = (() => {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
     last = now;
     fr++;
-    {
+    /* v1790 : lire la taille de la fenêtre forçait une mise en page complète à chaque image (SVG des décors animés compris) ;
+       maintenant seulement quand elle change (ResizeObserver) ou une fois par seconde par sécurité */
+    if (fenSale || fr % 30 === 0) {
+      fenSale = 0;
       const [fw, fh] = tailleFen();
       if (fw !== W || fh !== H) fit();
     }
