@@ -99934,7 +99934,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1792 · gs1044";
+const APPV = "v1793 · gs1045";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -222965,8 +222965,15 @@ body:not(#zz):not(#zy) .tl.tlk > i {
   display: inline-grid !important;
   place-items: center;
   box-sizing: border-box !important;
+  position: relative;
+  flex: 0 0 24px !important;
   width: 24px !important;
+  min-width: 24px !important;
+  max-width: 24px !important;
   height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  aspect-ratio: 1;
   padding: 0 !important;
   margin-left: 6px;
   line-height: 0 !important;
@@ -222982,14 +222989,12 @@ body:not(#zz):not(#zy) .tl.tlk > i {
 /* l'emoji ⏭ est remplacé par un pictogramme blanc dessiné en CSS */
 body:not(#zz):not(#zy) .tl.tlk > i::before {
   content: "";
-  display: block;
+  position: absolute;
+  inset: 0;
   margin: 0;
-  width: 14px;
-  height: 10px;
-  transform: translateX(0.5px);
   background: #fff;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10'%3E%3Cpath d='M0 0l6 5-6 5zM6 0l6 5-6 5z'/%3E%3Crect x='12' y='0' width='2' height='10'/%3E%3C/svg%3E") center/contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10'%3E%3Cpath d='M0 0l6 5-6 5zM6 0l6 5-6 5z'/%3E%3Crect x='12' y='0' width='2' height='10'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10'%3E%3Cpath d='M0 0l6 5-6 5zM6 0l6 5-6 5z'/%3E%3Crect x='12' y='0' width='2' height='10'/%3E%3C/svg%3E") calc(50% + 0.5px) 50% / 13px 9.3px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10'%3E%3Cpath d='M0 0l6 5-6 5zM6 0l6 5-6 5z'/%3E%3Crect x='12' y='0' width='2' height='10'/%3E%3C/svg%3E") calc(50% + 0.5px) 50% / 13px 9.3px no-repeat;
 }
 body:not(#zz):not(#zy) .tl.tlk > i > * {
   display: none !important;
@@ -223131,6 +223136,25 @@ body:not(#zz):not(#zy) .xmfl.xmmd {
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
     0 3px 0 #5e2f14 !important;
+}
+/* v1793 : le bouton « Niveau N ⏭ » ne rétrécit pas sous son contenu (le rond rouge débordait ou s'écrasait) */
+body:not(#zz):not(#zy) .tl.tlk {
+  flex-shrink: 0 !important;
+  min-width: max-content !important;
+}
+@media (max-width: 380px) {
+  body:not(#zz):not(#zy) .top.stk > .tl.tlk {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 4px !important;
+  }
+  body:not(#zz):not(#zy) .tl.tlk > i {
+    margin-left: 2px;
+  }
+  body:not(#zz):not(#zy) .top.stk {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
 }
 </style><style id="rg2c">/* Page Réglages refaite (reglages-v2.js) : catégories en onglets reliés, style aquarium/profil */
 body:has(#app .rg2) {
