@@ -1557,12 +1557,12 @@
         !P.fin &&
         !TR &&
         (w.innerHTML =
-          '<span>Passer ce niveau pour 1 🫧 ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="cnlSY">Passer</button><button class="skp" data-a="skipn">Rester</button></div>');
+          `<span>Passer ce niveau pour ${PXS} 🫧 ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="cnlSY">Passer</button><button class="skp" data-a="skipn">Rester</button></div>`);
     },
     cnlSY: () => {
       const w = $("#skw");
       w && (w.innerHTML = "");
-      if (!P || P.fin || !payer()) return;
+      if (!P || P.fin || !payer(PXS)) return;
       st.set("cn:lv", Math.max(lvSave(), P.n + 1));
       charger(P.n + 1);
     },

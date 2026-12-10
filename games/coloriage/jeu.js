@@ -2507,10 +2507,10 @@ setTimeout(() =>
     cSkip: (e) => {
       const t = $("#skw");
       t &&
-        (t.innerHTML = `<span>Passer ce ${"cd" === e ? "dessin" : "pixel art"} pour 1 🫧, sans récompense ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="cSkipY" data-v="${e}">Passer</button><button class="skp" data-a="skipn">Rester</button></div>`);
+        (t.innerHTML = `<span>Passer ce ${"cd" === e ? "dessin" : "pixel art"} pour ${PXS} 🫧, sans récompense ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="cSkipY" data-v="${e}">Passer</button><button class="skp" data-a="skipn">Rester</button></div>`);
     },
     cSkipY: (e) => {
-      if (!spend(1)) return;
+      if (!spend(PXS)) return;
       "cd" === e
         ? (cdSave(),
           cdP(CD.l) >= 0 && cdP(CD.l) < cdNN() - 1

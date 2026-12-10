@@ -182,7 +182,7 @@
         ["cnlGlisse", "Fais glisser les bateaux", "Chaque bateau avance ou recule dans son sens, jamais de côté."],
         ["cnlBloc", "Contourne les obstacles", "Les rochers ne bougent pas et les bateaux ne se traversent pas."],
         ["cnlEcluse", "Libère Zeni", "Quand plus rien ne bloque sa route, Zeni file tout seul vers l’écluse."],
-        ["cnlIndice", "Un coup de pouce", "L’ampoule montre le prochain bateau à bouger et où le poser, pour 1 bulle."],
+        ["cnlIndice", "Un coup de pouce", "L’ampoule montre le prochain bateau à bouger et où le poser, pour 8 bulles."],
       ],
       t: "Pas de chrono ni de score : annule ou recommence autant que tu veux.",
     },

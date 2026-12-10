@@ -34372,7 +34372,9 @@ const msg = (e) => {
       }, 5e3))));
 };
 /* prix d'un indice dans tous les jeux (étape 5 de l'aquarium : on gagne ~4 × plus de bulles) */
-const PXI = 5;
+const PXI = 8;
+/* prix pour passer un niveau (tous les jeux) */
+const PXS = 10;
 const spend = (e) => {
   if (UNL()) return !0;
   if (fl < e) return (msg("Il te manque quelques bulles."), !1);
@@ -67854,10 +67856,10 @@ setTimeout(() =>
     cSkip: (e) => {
       const t = $("#skw");
       t &&
-        (t.innerHTML = `<span>Passer ce ${"cd" === e ? "dessin" : "pixel art"} pour 1 🫧, sans récompense ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="cSkipY" data-v="${e}">Passer</button><button class="skp" data-a="skipn">Rester</button></div>`);
+        (t.innerHTML = `<span>Passer ce ${"cd" === e ? "dessin" : "pixel art"} pour ${PXS} 🫧, sans récompense ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="cSkipY" data-v="${e}">Passer</button><button class="skp" data-a="skipn">Rester</button></div>`);
     },
     cSkipY: (e) => {
-      if (!spend(1)) return;
+      if (!spend(PXS)) return;
       "cd" === e
         ? (cdSave(),
           cdP(CD.l) >= 0 && cdP(CD.l) < cdNN() - 1
@@ -94997,7 +94999,7 @@ function resume() {
   const e = $("#skw");
   e &&
     (e.innerHTML =
-      '<span>Passer ce niveau pour 1 🫧, sans récompense ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="skipy">Passer</button><button class="skp" data-a="skipn">Rester</button></div>');
+      `<span>Passer ce niveau pour ${PXS} 🫧, sans récompense ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="skipy">Passer</button><button class="skp" data-a="skipn">Rester</button></div>`);
 }),
   (act.skipn = () => {
     const e = $("#skw");
@@ -95008,7 +95010,7 @@ function resume() {
       t = lv;
     e &&
       !daily &&
-      spend(1) &&
+      spend(PXS) &&
       (1e9 <= nl(e) && st.set("ski:" + e, st.get("ski:" + e, 0) + 1),
       st.set("k:" + ckey(e).slice(2) + ":" + t, !0),
       st.set("last", { g: e, daily: !1, lv: t, date: today, done: 1 }),
@@ -99836,7 +99838,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1772 · gs1024";
+const APPV = "v1773 · gs1025";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -107239,7 +107241,7 @@ const ZNQ = [
     [
       [
         "Comment avoir un indice ?",
-        "Dans la plupart des jeux, un bouton d’indice t’aide quand tu bloques. Chaque indice coûte 5 bulles. Motuiles, lui, se joue sans indice.",
+        "Dans la plupart des jeux, un bouton d’indice t’aide quand tu bloques. Chaque indice coûte 8 bulles. Motuiles, lui, se joue sans indice.",
       ],
       [
         "Les niveaux ont-ils une fin ?",
@@ -128883,7 +128885,7 @@ body[data-rfbg] #tint {
         ["cnlGlisse", "Fais glisser les bateaux", "Chaque bateau avance ou recule dans son sens, jamais de côté."],
         ["cnlBloc", "Contourne les obstacles", "Les rochers ne bougent pas et les bateaux ne se traversent pas."],
         ["cnlEcluse", "Libère Zeni", "Quand plus rien ne bloque sa route, Zeni file tout seul vers l’écluse."],
-        ["cnlIndice", "Un coup de pouce", "L’ampoule montre le prochain bateau à bouger et où le poser, pour 1 bulle."],
+        ["cnlIndice", "Un coup de pouce", "L’ampoule montre le prochain bateau à bouger et où le poser, pour 8 bulles."],
       ],
       t: "Pas de chrono ni de score : annule ou recommence autant que tu veux.",
     },
@@ -141919,12 +141921,12 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
         !P.fin &&
         !TR &&
         (w.innerHTML =
-          '<span>Passer ce niveau pour 1 🫧 ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="cnlSY">Passer</button><button class="skp" data-a="skipn">Rester</button></div>');
+          `<span>Passer ce niveau pour ${PXS} 🫧 ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="cnlSY">Passer</button><button class="skp" data-a="skipn">Rester</button></div>`);
     },
     cnlSY: () => {
       const w = $("#skw");
       w && (w.innerHTML = "");
-      if (!P || P.fin || !payer()) return;
+      if (!P || P.fin || !payer(PXS)) return;
       st.set("cn:lv", Math.max(lvSave(), P.n + 1));
       charger(P.n + 1);
     },
@@ -167186,7 +167188,7 @@ body.calm #tuc.blk .tup.tunu {
           });
         } catch (e) {}
       },
-      t: "Déjà 4 mots trouvés ! Je t’offre 2 🫧. S’il te manque un mot, touche l’<b>ampoule</b> : un indice coûte 5 bulles et te révèle des lettres.",
+      t: "Déjà 4 mots trouvés ! Je t’offre 2 🫧. S’il te manque un mot, touche l’<b>ampoule</b> : un indice coûte 8 bulles et te révèle des lettres.",
     },
     {
       m: "f",
@@ -171593,7 +171595,7 @@ body.calm #tuc.blk .tup.tunu {
       {
         sel: "#sog .hintb",
         pre: sansZone,
-        t: "Bloqué ? L’<b>ampoule</b> te montre un coup (5 🫧).",
+        t: "Bloqué ? L’<b>ampoule</b> te montre un coup (8 🫧).",
       },
       {
         sel: '#sog [data-a="soUndo"]',

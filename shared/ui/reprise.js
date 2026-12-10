@@ -14,7 +14,7 @@ function resume() {
   const e = $("#skw");
   e &&
     (e.innerHTML =
-      '<span>Passer ce niveau pour 1 🫧, sans récompense ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="skipy">Passer</button><button class="skp" data-a="skipn">Rester</button></div>');
+      `<span>Passer ce niveau pour ${PXS} 🫧, sans récompense ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="skipy">Passer</button><button class="skp" data-a="skipn">Rester</button></div>`);
 }),
   (act.skipn = () => {
     const e = $("#skw");
@@ -25,7 +25,7 @@ function resume() {
       t = lv;
     e &&
       !daily &&
-      spend(1) &&
+      spend(PXS) &&
       (1e9 <= nl(e) && st.set("ski:" + e, st.get("ski:" + e, 0) + 1),
       st.set("k:" + ckey(e).slice(2) + ":" + t, !0),
       st.set("last", { g: e, daily: !1, lv: t, date: today, done: 1 }),

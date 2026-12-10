@@ -70,7 +70,9 @@ const msg = (e) => {
       }, 5e3))));
 };
 /* prix d'un indice dans tous les jeux (étape 5 de l'aquarium : on gagne ~4 × plus de bulles) */
-const PXI = 5;
+const PXI = 8;
+/* prix pour passer un niveau (tous les jeux) */
+const PXS = 10;
 const spend = (e) => {
   if (UNL()) return !0;
   if (fl < e) return (msg("Il te manque quelques bulles."), !1);

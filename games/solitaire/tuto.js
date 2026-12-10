@@ -133,7 +133,7 @@
       {
         sel: "#sog .hintb",
         pre: sansZone,
-        t: "Bloqué ? L’<b>ampoule</b> te montre un coup (5 🫧).",
+        t: "Bloqué ? L’<b>ampoule</b> te montre un coup (8 🫧).",
       },
       {
         sel: '#sog [data-a="soUndo"]',
