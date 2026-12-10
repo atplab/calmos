@@ -99838,7 +99838,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1777 · gs1029";
+const APPV = "v1778 · gs1030";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -101108,6 +101108,7 @@ function apply() {
         ? 0
         : e.music && (!PLK || ("base" === PLK && !PLPA) || (PLPA && !document.hidden))
           ? ("object" == typeof prMu && prMu.on) ||
+            ("object" == typeof aqMT && aqMT.on) ||
             ("object" == typeof aqMu && aqMu.on) ||
             ("object" == typeof xmMu && xmMu.on) ||
             ("object" == typeof ttMu && ttMu.on) ||
@@ -101149,6 +101150,7 @@ function apply() {
       1.2,
     ),
     "object" == typeof aqMu && aqMu.vol(e.music),
+    "object" == typeof aqMT && aqMT.vol(),
     "object" == typeof xmMu && xmMu.vol(e.music),
     "object" == typeof ttMu && ttMu.vol(e.music),
     "object" == typeof g2Mu && g2Mu.vol(e.music),
@@ -208177,6 +208179,218 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
     montrer();
     return r;
   };
+})();
+
+/* Musiques des aquariums (déc. 2026, choisies par l'utilisateur) : une musique enregistrée par thème,
+   musiques/aquarium/<thème>.ogg (Opus 48 kHz, boucle exacte : la fin se recolle au début sans saut).
+   - Jouée dans l'aquarium ouvert (les Jardins prennent celle du Lagon), aussi en mode Noël (au lieu de la
+     musique de Noël) ; fondu enchaîné en changeant d'aquarium.
+   - Respecte « Musique » des réglages, le lecteur (une playlist choisie passe avant), ZNON, et se tait
+     quand l'appli est en arrière-plan.
+   - Pendant qu'elle joue : fond de l'appli baissé comme dans les jeux (aqMT.on lu par apply()), houle bsMu
+     et musique de Noël coupées. Tant que le fichier n'est pas prêt (ou si le navigateur ne le lit pas),
+     l'ancienne ambiance reste.
+   - Un seul morceau décodé gardé en mémoire (≈ 55 Mo en PCM) ; libéré 60 s après la sortie de l'aquarium.
+   - Sur le web, les fichiers sont gardés dans le cache « aq-musique-1 » (hors ligne). */
+var aqMT = {
+  on: !1,
+  V: 1,
+  B: {},
+  cur: null,
+  src: null,
+  out: null,
+  libre: 0,
+  T: 0,
+  ici: !1,
+  ko: {},
+  url(id) {
+    return "musiques/aquarium/" + id + ".ogg?v=" + this.V;
+  },
+  dedans() {
+    return !!document.querySelector(".aqfs") && document.body.dataset.xt === "aqua";
+  },
+  theme() {
+    try {
+      return (window.AQCAP && AQCAP().id) || "lagon";
+    } catch (e) {
+      return "lagon";
+    }
+  },
+  peut() {
+    return (
+      typeof AC !== "undefined" &&
+      !!AC &&
+      typeof mg !== "undefined" &&
+      !!mg &&
+      prefs().music &&
+      !window.ZNON &&
+      !(typeof PLK !== "undefined" && PLK && !PLPA) &&
+      !document.hidden
+    );
+  },
+  async charger(id) {
+    if (this.B[id]) return this.B[id];
+    if (this.B[id] === 0) return null;
+    this.B[id] = 0;
+    const u = this.url(id),
+      natif = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform();
+    try {
+      let r = null,
+        c = null;
+      if (!natif && window.caches) {
+        try {
+          c = await caches.open("aq-musique-1");
+          r = await c.match(u);
+        } catch (e) {}
+      }
+      if (!r) {
+        r = await fetch(u);
+        if (!r.ok) throw 0;
+        c && c.put(u, r.clone()).catch(() => {});
+      }
+      const ab = await r.arrayBuffer(),
+        buf = await new Promise((ok, ko) => AC.decodeAudioData(ab, ok, ko));
+      /* un seul morceau en mémoire : on garde celui qui joue */
+      Object.keys(this.B).forEach((k) => k !== id && this.B[k] && k !== this.cur && delete this.B[k]);
+      this.B[id] = buf;
+      return buf;
+    } catch (e) {
+      delete this.B[id];
+      this.ko[id] = (this.ko[id] || 0) + 1;
+      this.ko[id] > 2 && this.maj();
+      return null;
+    }
+  },
+  sortie() {
+    if (!this.out) {
+      this.out = AC.createGain();
+      this.out.gain.value = 0;
+      this.out.connect(mg);
+    }
+    return this.out;
+  },
+  jouer(id, buf) {
+    const A = AC,
+      t = A.currentTime,
+      o = this.sortie();
+    this.arreter(1.6);
+    const g = A.createGain(),
+      s = A.createBufferSource();
+    s.buffer = buf;
+    s.loop = !0;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(1, t + 1.6);
+    s.connect(g);
+    g.connect(o);
+    s.start(t + 0.02);
+    this.src = { s, g, id };
+    this.cur = id;
+  },
+  arreter(d) {
+    const x = this.src;
+    if (!x) return;
+    this.src = null;
+    try {
+      const t = AC.currentTime;
+      x.g.gain.cancelScheduledValues(t);
+      x.g.gain.setValueAtTime(x.g.gain.value, t);
+      x.g.gain.linearRampToValueAtTime(0, t + d);
+      x.s.stop(t + d + 0.05);
+    } catch (e) {}
+  },
+  /* appelée à l'ouverture et au changement d'aquarium, en sortant, et toutes les secondes */
+  maj() {
+    clearTimeout(this.T);
+    const ici = this.dedans();
+    if (ici || this.src) this.T = setTimeout(() => this.maj(), 1000);
+    if (!ici) {
+      if (this.src || this.on) {
+        this.arreter(1.2);
+        this.cur = null;
+        this.etat(!1);
+      }
+      this.libre ||
+        (this.libre = setTimeout(() => {
+          this.libre = 0;
+          this.dedans() || (this.B = {});
+        }, 6e4));
+      return;
+    }
+    clearTimeout(this.libre);
+    this.libre = 0;
+    const id = this.theme();
+    if (typeof AC === "undefined" || !AC) return;
+    if ((this.ko[id] || 0) > 2) return this.etat(!1);
+    const
+      buf = this.B[id];
+    if (!buf) {
+      buf !== 0 && this.charger(id).then((b) => b && this.maj());
+      return;
+    }
+    (!this.src || this.src.id !== id) && this.jouer(id, buf);
+    this.etat(!0);
+  },
+  /* volume selon les réglages ; on = notre musique s'entend vraiment */
+  etat(veut) {
+    const on = !!(veut && this.src && this.peut());
+    if (this.out) {
+      const t = AC.currentTime;
+      this.out.gain.cancelScheduledValues(t);
+      this.out.gain.setTargetAtTime(on ? 0.9 : 0, t, on ? 0.5 : 0.35);
+    }
+    if (on === this.on) return;
+    this.on = on;
+    try {
+      typeof bsMu === "object" && bsMu.set(!on && this.dedans());
+    } catch (e) {}
+    try {
+      this.bloqueNoel() && typeof xmMu === "object" && xmMu.on && xmMu.set(!1);
+      !on && !this.bloqueNoel() && this.dedans() && typeof xmMu === "object" && xmMu.want && !xmMu.on && xmMus(!0);
+    } catch (e) {}
+    try {
+      typeof apply === "function" && typeof AC !== "undefined" && AC && apply();
+    } catch (e) {}
+  },
+  /* en mode Noël, la musique de Noël ne joue pas dans l'aquarium (sauf si notre fichier ne se lit pas) */
+  bloqueNoel() {
+    return this.ici && (this.ko[this.theme()] || 0) <= 2;
+  },
+  vol() {
+    this.src && this.etat(this.dedans());
+  },
+};
+(() => {
+  /* entrée et changement d'aquarium (themes.js enrobe déjà ces fonctions ; on passe après) */
+  const _as = aquaScreen;
+  aquaScreen = function () {
+    const r = _as.apply(this, arguments);
+    aqMT.maj();
+    return r;
+  };
+  const _ar = aquaRefresh;
+  aquaRefresh = function () {
+    const r = _ar.apply(this, arguments);
+    aqMT.maj();
+    return r;
+  };
+  /* sortie de l'aquarium : nv() vers un autre écran */
+  const _nv = nv;
+  nv = function (e) {
+    aqMT.ici = "aqua" === e;
+    const r = _nv.apply(this, arguments);
+    "aqua" !== e && setTimeout(() => aqMT.maj(), 0);
+    return r;
+  };
+  /* la musique de Noël ne repart pas par-dessus (lecteur arrêté, histoire…) tant que la nôtre joue */
+  if (typeof xmMus === "function") {
+    const _xm = xmMus;
+    xmMus = function (e) {
+      const r = _xm.apply(this, arguments);
+      aqMT.bloqueNoel() && typeof xmMu === "object" && xmMu.on && xmMu.set(!1);
+      return r;
+    };
+  }
+  document.addEventListener("visibilitychange", () => aqMT.src && aqMT.etat(aqMT.dedans()));
 })();
 </script><style id="aqmesc">/* Écran « Mes aquariums » (mes-aquariums.js) */
 .aqsw3 .aqall {

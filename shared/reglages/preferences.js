@@ -60,6 +60,7 @@ function apply() {
         ? 0
         : e.music && (!PLK || ("base" === PLK && !PLPA) || (PLPA && !document.hidden))
           ? ("object" == typeof prMu && prMu.on) ||
+            ("object" == typeof aqMT && aqMT.on) ||
             ("object" == typeof aqMu && aqMu.on) ||
             ("object" == typeof xmMu && xmMu.on) ||
             ("object" == typeof ttMu && ttMu.on) ||
@@ -101,6 +102,7 @@ function apply() {
       1.2,
     ),
     "object" == typeof aqMu && aqMu.vol(e.music),
+    "object" == typeof aqMT && aqMT.vol(),
     "object" == typeof xmMu && xmMu.vol(e.music),
     "object" == typeof ttMu && ttMu.vol(e.music),
     "object" == typeof g2Mu && g2Mu.vol(e.music),
