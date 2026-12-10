@@ -292,10 +292,13 @@
     }
     tip("🎮 Mode " + MN[n]);
   }
+  // v1789 : la boucle ne tourne que quand une manette est branchée (avant : 120 fois par seconde, même sans manette)
+  let gpRaf = 0;
   function loop(ts) {
-    requestAnimationFrame(loop);
+    gpRaf = 0;
     const pad = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find((g) => g && g.connected);
-    if (!pad) return;
+    if (!pad) return void (GP.t = 0);
+    gpRaf = requestAnimationFrame(loop);
     const dt = Math.min(0.05, (ts - (GP.t || ts)) / 1e3);
     GP.t = ts;
     const b = (i) => !!(pad.buttons[i] && pad.buttons[i].pressed),
@@ -450,6 +453,7 @@
     },
     !0,
   );
-  requestAnimationFrame(loop);
+  addEventListener("gamepadconnected", () => gpRaf || (gpRaf = requestAnimationFrame(loop)));
+  gpRaf = requestAnimationFrame(loop);
   window.__GP = GP;
 })();

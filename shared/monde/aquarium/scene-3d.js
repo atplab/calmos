@@ -1513,7 +1513,7 @@ const AQ3 = (() => {
     const dpr = window.devicePixelRatio || 1;
     RB.setPixelRatio(Math.min(dpr, 1.25));
     RB.setSize(w, h, !1);
-    RF.setPixelRatio(Math.min(dpr, 2));
+    RF.setPixelRatio(Math.min(dpr, window.CalmosIPS ? CalmosIPS.net() : 2));
     RF.setSize(w, h, !1);
     C.aspect = w / h;
     /* écran large (tablette en paysage) : on resserre le champ pour que les animaux gardent leur taille */
@@ -1955,6 +1955,14 @@ const AQ3 = (() => {
   };
 
   /* ---------- boucle ---------- */
+  /* v1789 (moins de chaleur) : au repos (aucun toucher depuis 2,5 s, ni repas, ni visite, ni effet), le bassin
+     passe à 30 images par seconde ; il revient tout de suite au réglage (CalmosIPS) dès qu'il se passe quelque chose */
+  let doigt = 1, actT = 0, agite = 0;
+  {
+    const vu = () => (doigt = 1);
+    ["pointerdown", "pointermove", "wheel", "keydown"].forEach((k) => addEventListener(k, vu, { capture: !0, passive: !0 }));
+    addEventListener("calmos-ips", () => (W = 0));
+  }
   function loop(now) {
     raf = 0;
     const t = document.getElementById("tank");
@@ -1963,6 +1971,8 @@ const AQ3 = (() => {
     raf = requestAnimationFrame(loop);
     /* aperçu d'adoption ouvert : le bassin, caché dessous, ne calcule plus rien */
     if (PV || document.hidden || t.closest(".gdn") || document.getElementById("aqpp")) return void (last = 0); // v1762 : minijeu du filtre ouvert par-dessus
+    if (doigt || agite || dirtyB) (doigt = 0), (actT = now);
+    if (last && now - actT > 2500 && now - last < 1000 / 30 - 2) return;
 
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
     last = now;
@@ -2012,6 +2022,7 @@ const AQ3 = (() => {
     haloUpd();
     anim && archeUpd(dt);
     const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);
+    agite = busy || emos.length || crs.some((f) => f.vis || f.mange || f.mode || f.busy > 0 || f.tapQ > 0);
     if (crs.length || emos.length || busy || arche) {
       crs.forEach((f) => coller(f, 1));
       RF.render(SF, C);

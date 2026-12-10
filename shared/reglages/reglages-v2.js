@@ -117,8 +117,20 @@
         "Bulles animées",
         "Les bulles qui montent derrière les pages",
         sw(p.snow, 'data-a="tg" data-v="snow"', "Bulles animées"),
-      )
+      ) +
+      ips()
     );
+  }
+
+  /* v1789 : images par seconde (CalmosIPS, shared/core/images-par-seconde.js) */
+  function ips() {
+    const I = window.CalmosIPS;
+    if (!I) return "";
+    const v = I.get();
+    return `<div class="rg2-r rg2-bl"><div class="rg2-t"><b>Images par seconde</b><small>Moins d’images : le téléphone chauffe moins et la batterie dure plus longtemps. Plus d’images : animations plus fluides.</small></div><div class="rg2-ips" role="radiogroup" aria-label="Images par seconde">${I.CH.map(
+      (n) =>
+        `<button class="${n === v ? "on" : ""}" role="radio" aria-checked="${n === v}" data-a="rg2Ips" data-v="${n}"><b>${n}</b>${n === 60 ? "<small>conseillé</small>" : ""}</button>`,
+    ).join("")}</div></div>`;
   }
 
   function compte() {
@@ -189,6 +201,9 @@
     "vol" === (t.dataset && t.dataset.r) && t.closest(".rg2") && t.style.setProperty("--p", t.value + "%");
   });
 
+  act.rg2Ips = (v) => {
+    window.CalmosIPS && (CalmosIPS.set(v), rendre());
+  };
   act.rg2Tab = (v) => {
     if (!CATS.some((c) => c[0] === v) || v === TAB) return;
     TAB = v;

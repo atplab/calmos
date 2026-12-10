@@ -18,7 +18,8 @@ for (let e = 0; e < 130; e++)
 let sOn = 0;
 let sT = 0;
 const snow = (e) => {
-  if (!prefs().snow || document.hidden)
+  // v1789 : sous l'aquarium 3D ou Ricochets (plein écran opaque), la neige ne se voit pas : on ne la dessine pas
+  if (!prefs().snow || document.hidden || document.querySelector(".aqfs:not(.gdn) .tank.g3on, #rcCv"))
     return (sOn && (x.clearRect(0, 0, W, H), (sOn = 0)), (sT = 0), setTimeout(snow, 300));
   if (sT && e - sT < 32) return requestAnimationFrame(snow);
   {

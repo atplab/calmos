@@ -1109,9 +1109,26 @@ const RC_NIVEAUX = [];
     ROT.set([X[0], u1[0], Z[0], X[1], u1[1], Z[1], X[2], u1[2], Z[2]]);
   }
   let perf = { ms: 16.7, n: 0, t: 0, bon: 0 };
+  /* v1789 (moins de chaleur) : pierre en main, personne ne touche l'écran depuis 2,5 s → 30 images par seconde
+     (l'eau bouge lentement) ; tout le reste (lancer, vol, Empilement, passage de l'heure) suit le réglage CalmosIPS */
+  let doigtR = 1,
+    actR = 0,
+    lentR = 0;
+  ["pointerdown", "pointermove", "wheel", "keydown"].forEach((k) =>
+    addEventListener(k, () => (doigtR = 1), { capture: !0, passive: !0 }),
+  );
+  addEventListener("calmos-ips", () => ((aRetailler = 1), (perf.t = 0)));
+  const ipsR = () => (window.CalmosIPS ? CalmosIPS.get() : 60);
   function image(now) {
     RAF = 0;
     if (!vivant()) return arreter();
+    {
+      const calmeR = P.s === "main" && !P.g && !passage && etat.mode !== "empilement";
+      if (doigtR || !calmeR) (doigtR = 0), (actR = now);
+      const l = ipsR() > 30 && now - actR > 2500;
+      if (l !== lentR) ((lentR = l), (perf.t = 0), (perf.ms = 1000 / (l ? 30 : Math.min(60, ipsR()))));
+      if (l && TP && now - TP < 1000 / 30 - 2) return void (RAF = requestAnimationFrame(image));
+    }
     const vrai = Math.min(1, Math.max(0, (now - (TP || now)) / 1000)),
       dt = Math.min(0.05, vrai);
     TP = now;
@@ -1185,7 +1202,7 @@ const RC_NIVEAUX = [];
     });
     if (P.s === "vol" || P.s === "glisse") hud(0);
     // temps réel de l'image (dt est plafonné pour la physique) : sur un appareil lent, la résolution baisse vite
-    R.pret !== !1 && qualite(vrai);
+    R.pret !== !1 && !lentR && qualite(vrai);
     RAF = requestAnimationFrame(image);
   }
   // cadre de la fenêtre de la Cabane (px CSS, origine en haut) → pixels du canvas (origine en bas)
@@ -1283,9 +1300,11 @@ const RC_NIVEAUX = [];
     if (perf.t < 1.2) return;
     perf.t = 0;
     if (QF != null) return;
-    const fps = 1000 / perf.ms;
-    if (fps < 52 && Q > 0.4) ((Q = Math.max(0.4, Q * 0.86)), (perf.bon = 0), (aRetailler = 1));
-    else if (fps > 58 && Q < 1 && ++perf.bon >= 3)
+    // v1789 : la cible suit le réglage d'images par seconde (avant : 60 fixe, le téléphone était poussé à fond)
+    const fps = 1000 / perf.ms,
+      cib = Math.min(60, ipsR());
+    if (fps < cib * 0.87 && Q > 0.4) ((Q = Math.max(0.4, Q * 0.86)), (perf.bon = 0), (aRetailler = 1));
+    else if (fps > cib * 0.96 && Q < 1 && ++perf.bon >= 3)
       ((Q = Math.min(1, Q * 1.07)), (perf.bon = 0), (aRetailler = 1));
   }
   // Changer la taille du canvas l'efface : on ne le fait qu'au début d'une image, juste avant de dessiner
@@ -1295,7 +1314,7 @@ const RC_NIVEAUX = [];
     if (!CV || !R) return;
     W = innerWidth;
     H = innerHeight;
-    DPR = Math.min(2, window.devicePixelRatio || 1);
+    DPR = Math.min(window.CalmosIPS ? CalmosIPS.net() : 2, window.devicePixelRatio || 1);
     const q = QF != null ? QF : Q;
     CV.style.width = W + "px";
     CV.style.height = H + "px";

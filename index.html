@@ -1,6 +1,96 @@
 <!doctype html>
 <html lang="fr">
-<head><script>// Catalogue des actions abstraites. La logique des jeux ne parle QUE de ces actions, jamais du clavier,
+<head><script>/* Images par seconde (v1789, demandé : « le jeu fait chauffer mon téléphone »).
+   Les écrans à 120 Hz (Galaxy S25 Ultra…) appellent requestAnimationFrame 120 fois par seconde : tout ce qui
+   s'anime (aquarium 3D, Ricochets, jeux) travaillait deux fois plus que sur un écran à 60 Hz, sans différence
+   visible dans des jeux calmes. Ce module remplace requestAnimationFrame (avant pause.js, qui l'enrobe à son tour) :
+   les rappels sont gardés et rendus ensemble, au plus IPS fois par seconde (30, 45, 60, 90 ou 120 ; 60 par défaut).
+   Réglage propre à l'appareil (clé calmos-ips, non synchronisée), choisi dans Réglages > Son et affichage.
+   window.CalmosIPS = { get(), set(v), CH, net() = netteté maximale (× pixels CSS) des scènes 3D }.
+   Événement « calmos-ips » sur window quand le réglage change. Dans l'app Android (nouvel AAB), le plugin natif
+   CalmosEcran baisse aussi la fréquence de l'écran à 60 Hz pour 30, 45 et 60 (les animations CSS suivent). */
+(() => {
+  const K = "calmos-ips",
+    CH = [30, 45, 60, 90, 120];
+  let IPS = 60;
+  try {
+    const v = +localStorage.getItem(K);
+    CH.includes(v) && (IPS = v);
+  } catch (e) {}
+  const raw = window.requestAnimationFrame.bind(window),
+    rawC = window.cancelAnimationFrame.bind(window);
+  let F = new Map(),
+    cours = null,
+    n = 0,
+    tick = 0,
+    dern = 0;
+  const signaler = (e) => (window.reportError ? window.reportError(e) : setTimeout(() => { throw e; }));
+  function boucle(now) {
+    tick = 0;
+    if (!F.size) return;
+    if (IPS < 120 && dern) {
+      const iv = 1000 / IPS,
+        e = now - dern;
+      // 2 ms de marge : l'horloge des images tremble un peu
+      if (e < iv - 2) return void (tick = raw(boucle));
+      dern = e > 2 * iv ? now : dern + iv;
+    } else dern = now;
+    const L = (cours = F);
+    F = new Map();
+    for (const [id, cb] of L) {
+      if (!L.has(id)) continue;
+      L.delete(id);
+      try {
+        cb(now);
+      } catch (e) {
+        signaler(e);
+      }
+    }
+    cours = null;
+  }
+  window.requestAnimationFrame = (cb) => {
+    F.set(++n, cb);
+    tick || (tick = raw(boucle));
+    return n;
+  };
+  window.cancelAnimationFrame = (id) => {
+    F.delete(id);
+    cours && cours.delete(id);
+    if (!F.size && tick && !cours) rawC(tick), (tick = 0);
+  };
+  function natif() {
+    try {
+      const C = window.Capacitor,
+        P = C && C.Plugins && C.Plugins.CalmosEcran;
+      if (P && P.frequence) {
+        const r = P.frequence({ hz: IPS });
+        r && r.catch && r.catch(() => {});
+      }
+    } catch (e) {}
+  }
+  window.CalmosIPS = {
+    CH,
+    get: () => IPS,
+    // netteté des grandes scènes 3D : 1,5 × suffit à 60 i/s et moins (invisible sur un téléphone), 2 au-delà
+    net: () => (IPS <= 60 ? 1.5 : 2),
+    set(v) {
+      v = +v;
+      if (!CH.includes(v) || v === IPS) return;
+      IPS = v;
+      dern = 0;
+      try {
+        localStorage.setItem(K, String(v));
+      } catch (e) {}
+      natif();
+      try {
+        window.dispatchEvent(new Event("calmos-ips"));
+      } catch (e) {}
+    },
+  };
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", natif) : natif();
+})();
+
+// Catalogue des actions abstraites. La logique des jeux ne parle QUE de ces actions, jamais du clavier,
 // de la souris, du tactile ou de la manette. Chaque jeu peut en ajouter (ex. « tourner ») au moment de s'abonner.
 const InputActions = {
   liste: {
@@ -99838,7 +99928,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1788 · gs1040";
+const APPV = "v1789 · gs1041";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -108160,7 +108250,8 @@ for (let e = 0; e < 130; e++)
 let sOn = 0;
 let sT = 0;
 const snow = (e) => {
-  if (!prefs().snow || document.hidden)
+  // v1789 : sous l'aquarium 3D ou Ricochets (plein écran opaque), la neige ne se voit pas : on ne la dessine pas
+  if (!prefs().snow || document.hidden || document.querySelector(".aqfs:not(.gdn) .tank.g3on, #rcCv"))
     return (sOn && (x.clearRect(0, 0, W, H), (sOn = 0)), (sT = 0), setTimeout(snow, 300));
   if (sT && e - sT < 32) return requestAnimationFrame(snow);
   {
@@ -111731,10 +111822,13 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     }
     tip("🎮 Mode " + MN[n]);
   }
+  // v1789 : la boucle ne tourne que quand une manette est branchée (avant : 120 fois par seconde, même sans manette)
+  let gpRaf = 0;
   function loop(ts) {
-    requestAnimationFrame(loop);
+    gpRaf = 0;
     const pad = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find((g) => g && g.connected);
-    if (!pad) return;
+    if (!pad) return void (GP.t = 0);
+    gpRaf = requestAnimationFrame(loop);
     const dt = Math.min(0.05, (ts - (GP.t || ts)) / 1e3);
     GP.t = ts;
     const b = (i) => !!(pad.buttons[i] && pad.buttons[i].pressed),
@@ -111889,7 +111983,8 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     },
     !0,
   );
-  requestAnimationFrame(loop);
+  addEventListener("gamepadconnected", () => gpRaf || (gpRaf = requestAnimationFrame(loop)));
+  gpRaf = requestAnimationFrame(loop);
   window.__GP = GP;
 })();
 </script>
@@ -152170,9 +152265,26 @@ const RC_NIVEAUX = [];
     ROT.set([X[0], u1[0], Z[0], X[1], u1[1], Z[1], X[2], u1[2], Z[2]]);
   }
   let perf = { ms: 16.7, n: 0, t: 0, bon: 0 };
+  /* v1789 (moins de chaleur) : pierre en main, personne ne touche l'écran depuis 2,5 s → 30 images par seconde
+     (l'eau bouge lentement) ; tout le reste (lancer, vol, Empilement, passage de l'heure) suit le réglage CalmosIPS */
+  let doigtR = 1,
+    actR = 0,
+    lentR = 0;
+  ["pointerdown", "pointermove", "wheel", "keydown"].forEach((k) =>
+    addEventListener(k, () => (doigtR = 1), { capture: !0, passive: !0 }),
+  );
+  addEventListener("calmos-ips", () => ((aRetailler = 1), (perf.t = 0)));
+  const ipsR = () => (window.CalmosIPS ? CalmosIPS.get() : 60);
   function image(now) {
     RAF = 0;
     if (!vivant()) return arreter();
+    {
+      const calmeR = P.s === "main" && !P.g && !passage && etat.mode !== "empilement";
+      if (doigtR || !calmeR) (doigtR = 0), (actR = now);
+      const l = ipsR() > 30 && now - actR > 2500;
+      if (l !== lentR) ((lentR = l), (perf.t = 0), (perf.ms = 1000 / (l ? 30 : Math.min(60, ipsR()))));
+      if (l && TP && now - TP < 1000 / 30 - 2) return void (RAF = requestAnimationFrame(image));
+    }
     const vrai = Math.min(1, Math.max(0, (now - (TP || now)) / 1000)),
       dt = Math.min(0.05, vrai);
     TP = now;
@@ -152246,7 +152358,7 @@ const RC_NIVEAUX = [];
     });
     if (P.s === "vol" || P.s === "glisse") hud(0);
     // temps réel de l'image (dt est plafonné pour la physique) : sur un appareil lent, la résolution baisse vite
-    R.pret !== !1 && qualite(vrai);
+    R.pret !== !1 && !lentR && qualite(vrai);
     RAF = requestAnimationFrame(image);
   }
   // cadre de la fenêtre de la Cabane (px CSS, origine en haut) → pixels du canvas (origine en bas)
@@ -152344,9 +152456,11 @@ const RC_NIVEAUX = [];
     if (perf.t < 1.2) return;
     perf.t = 0;
     if (QF != null) return;
-    const fps = 1000 / perf.ms;
-    if (fps < 52 && Q > 0.4) ((Q = Math.max(0.4, Q * 0.86)), (perf.bon = 0), (aRetailler = 1));
-    else if (fps > 58 && Q < 1 && ++perf.bon >= 3)
+    // v1789 : la cible suit le réglage d'images par seconde (avant : 60 fixe, le téléphone était poussé à fond)
+    const fps = 1000 / perf.ms,
+      cib = Math.min(60, ipsR());
+    if (fps < cib * 0.87 && Q > 0.4) ((Q = Math.max(0.4, Q * 0.86)), (perf.bon = 0), (aRetailler = 1));
+    else if (fps > cib * 0.96 && Q < 1 && ++perf.bon >= 3)
       ((Q = Math.min(1, Q * 1.07)), (perf.bon = 0), (aRetailler = 1));
   }
   // Changer la taille du canvas l'efface : on ne le fait qu'au début d'une image, juste avant de dessiner
@@ -152356,7 +152470,7 @@ const RC_NIVEAUX = [];
     if (!CV || !R) return;
     W = innerWidth;
     H = innerHeight;
-    DPR = Math.min(2, window.devicePixelRatio || 1);
+    DPR = Math.min(window.CalmosIPS ? CalmosIPS.net() : 2, window.devicePixelRatio || 1);
     const q = QF != null ? QF : Q;
     CV.style.width = W + "px";
     CV.style.height = H + "px";
@@ -191429,7 +191543,7 @@ const AQ3 = (() => {
     const dpr = window.devicePixelRatio || 1;
     RB.setPixelRatio(Math.min(dpr, 1.25));
     RB.setSize(w, h, !1);
-    RF.setPixelRatio(Math.min(dpr, 2));
+    RF.setPixelRatio(Math.min(dpr, window.CalmosIPS ? CalmosIPS.net() : 2));
     RF.setSize(w, h, !1);
     C.aspect = w / h;
     /* écran large (tablette en paysage) : on resserre le champ pour que les animaux gardent leur taille */
@@ -191871,6 +191985,14 @@ const AQ3 = (() => {
   };
 
   /* ---------- boucle ---------- */
+  /* v1789 (moins de chaleur) : au repos (aucun toucher depuis 2,5 s, ni repas, ni visite, ni effet), le bassin
+     passe à 30 images par seconde ; il revient tout de suite au réglage (CalmosIPS) dès qu'il se passe quelque chose */
+  let doigt = 1, actT = 0, agite = 0;
+  {
+    const vu = () => (doigt = 1);
+    ["pointerdown", "pointermove", "wheel", "keydown"].forEach((k) => addEventListener(k, vu, { capture: !0, passive: !0 }));
+    addEventListener("calmos-ips", () => (W = 0));
+  }
   function loop(now) {
     raf = 0;
     const t = document.getElementById("tank");
@@ -191879,6 +192001,8 @@ const AQ3 = (() => {
     raf = requestAnimationFrame(loop);
     /* aperçu d'adoption ouvert : le bassin, caché dessous, ne calcule plus rien */
     if (PV || document.hidden || t.closest(".gdn") || document.getElementById("aqpp")) return void (last = 0); // v1762 : minijeu du filtre ouvert par-dessus
+    if (doigt || agite || dirtyB) (doigt = 0), (actT = now);
+    if (last && now - actT > 2500 && now - last < 1000 / 30 - 2) return;
 
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
     last = now;
@@ -191928,6 +192052,7 @@ const AQ3 = (() => {
     haloUpd();
     anim && archeUpd(dt);
     const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);
+    agite = busy || emos.length || crs.some((f) => f.vis || f.mange || f.mode || f.busy > 0 || f.tapQ > 0);
     if (crs.length || emos.length || busy || arche) {
       crs.forEach((f) => coller(f, 1));
       RF.render(SF, C);
@@ -223402,6 +223527,46 @@ body.calm .rg2 *,
 body.calm:has(#app .rg2) {
   transition: none !important;
 }
+/* v1789 : images par seconde (5 galets, celui choisi en blanc comme les hublots) */
+.rg2-ips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.rg2 .rg2-ips button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 4px 0;
+  border: 3px solid #e8b45a;
+  border-radius: 18px;
+  background: rgba(8, 20, 50, 0.3);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 243, 207, 0.55), 0 3px 8px rgba(8, 20, 50, 0.3);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+.rg2-ips b {
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1;
+}
+.rg2-ips small {
+  color: inherit;
+  font-size: 9.5px;
+  font-weight: 800;
+  margin-top: 3px;
+  opacity: 0.85;
+}
+.rg2 .rg2-ips button.on {
+  background: #fff;
+  border-color: #ffd16a;
+  color: #121a4e;
+  text-shadow: none;
+}
 </style><script id="rg2j">/* Page Réglages refaite (déc. 2026, maquette « E · Catégories en onglets reliés », canevas Design
    « Calmos – Maquettes des Réglages ») — remplace prefScreen (ecrans.js ; l'ajout de la visite de tutoriel.js
    n'est plus utilisé : la visite est dans Jeux).
@@ -223521,8 +223686,20 @@ body.calm:has(#app .rg2) {
         "Bulles animées",
         "Les bulles qui montent derrière les pages",
         sw(p.snow, 'data-a="tg" data-v="snow"', "Bulles animées"),
-      )
+      ) +
+      ips()
     );
+  }
+
+  /* v1789 : images par seconde (CalmosIPS, shared/core/images-par-seconde.js) */
+  function ips() {
+    const I = window.CalmosIPS;
+    if (!I) return "";
+    const v = I.get();
+    return `<div class="rg2-r rg2-bl"><div class="rg2-t"><b>Images par seconde</b><small>Moins d’images : le téléphone chauffe moins et la batterie dure plus longtemps. Plus d’images : animations plus fluides.</small></div><div class="rg2-ips" role="radiogroup" aria-label="Images par seconde">${I.CH.map(
+      (n) =>
+        `<button class="${n === v ? "on" : ""}" role="radio" aria-checked="${n === v}" data-a="rg2Ips" data-v="${n}"><b>${n}</b>${n === 60 ? "<small>conseillé</small>" : ""}</button>`,
+    ).join("")}</div></div>`;
   }
 
   function compte() {
@@ -223593,6 +223770,9 @@ body.calm:has(#app .rg2) {
     "vol" === (t.dataset && t.dataset.r) && t.closest(".rg2") && t.style.setProperty("--p", t.value + "%");
   });
 
+  act.rg2Ips = (v) => {
+    window.CalmosIPS && (CalmosIPS.set(v), rendre());
+  };
   act.rg2Tab = (v) => {
     if (!CATS.some((c) => c[0] === v) || v === TAB) return;
     TAB = v;
