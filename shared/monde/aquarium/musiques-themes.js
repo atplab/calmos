@@ -8,7 +8,8 @@
    - Pendant qu'elle joue : fond de l'appli baissé comme dans les jeux (aqMT.on lu par apply()), houle bsMu
      et musique de Noël coupées. Tant que le fichier n'est pas prêt (ou si le navigateur ne le lit pas),
      l'ancienne ambiance reste.
-   - Un seul morceau décodé gardé en mémoire (≈ 55 Mo en PCM) ; libéré 60 s après la sortie de l'aquarium.
+   - Un seul morceau décodé gardé en mémoire (≈ 55 Mo en PCM) ; libéré 3 min après la sortie de l'aquarium.
+   - Revenir dans un aquarium dans les 3 minutes : sa musique reprend là où elle était (aqMT.P).
    - Sur le web, les fichiers sont gardés dans le cache « aq-musique-1 » (hors ligne). */
 var aqMT = {
   on: !1,
@@ -22,6 +23,7 @@ var aqMT = {
   ici: !1,
   ko: {},
   Z: {},
+  P: {},
   url(id) {
     return "musiques/aquarium/" + id + ".ogg?v=" + this.V;
   },
@@ -122,8 +124,11 @@ var aqMT = {
     g.gain.linearRampToValueAtTime(1, t + 0.7);
     s.connect(g);
     g.connect(o);
-    s.start(t + 0.02);
-    this.src = { s, g, id };
+    /* reprise là où elle était si on revient dans les 3 minutes */
+    const q = this.P[id],
+      off = q && Date.now() - q.t < 18e4 ? q.p % buf.duration : 0;
+    s.start(t + 0.02, off);
+    this.src = { s, g, id, t0: t + 0.02 - off, d: buf.duration };
     this.cur = id;
   },
   arreter(d) {
@@ -132,6 +137,7 @@ var aqMT = {
     this.src = null;
     try {
       const t = AC.currentTime;
+      this.P[x.id] = { p: (t - x.t0) % x.d, t: Date.now() };
       x.g.gain.cancelScheduledValues(t);
       x.g.gain.setValueAtTime(x.g.gain.value, t);
       x.g.gain.linearRampToValueAtTime(0, t + d);
@@ -153,7 +159,7 @@ var aqMT = {
         (this.libre = setTimeout(() => {
           this.libre = 0;
           this.dedans() || (this.B = {});
-        }, 6e4));
+        }, 18e4));
       return;
     }
     clearTimeout(this.libre);
