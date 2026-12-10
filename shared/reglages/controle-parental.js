@@ -180,6 +180,9 @@
         write({ ...state, parent: true, parentAt: Date.now() });
         close();
         toast("Autorisation parentale enregistrée sur cet appareil.");
+        try {
+          socOn() && socScreen();
+        } catch (e) {}
       }
     },
     true,
@@ -190,7 +193,7 @@
       if (socialAllowed()) return;
       const b =
         e.target.closest &&
-        e.target.closest('[data-a="tab"][data-v="soc"],[data-net],.scso button,.cvmn button');
+        e.target.closest('[data-net],.scso button,.cvmn button');
       if (!b) return;
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -202,7 +205,8 @@
     act.famAge = () => ageGate(true);
     const oldTab = act.tab;
     act.tab = function (v) {
-      if (v === "soc" && !socialAllowed()) return restricted();
+      /* Social fermé : sans âge choisi = fenêtre d'âge ; sinon page « Le port est calme » (port.js) */
+      if (v === "soc" && !socialAllowed() && !state) return restricted();
       return oldTab.apply(this, arguments);
     };
   } catch (e) {}

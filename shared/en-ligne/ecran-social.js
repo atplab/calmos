@@ -12,7 +12,7 @@ setTimeout(
             st.set("soc:me", m),
             socLater());
         }
-        (shToast(on ? "Conversation mise en favori." : "Favori retiré."), (SO.h = ""), socRefresh());
+        (shToast(on ? "Ami mis en favori ⭐" : "Favori retiré."), (SO.h = ""), socRefresh());
       },
       cvRep: (f) => {
         const n = cvNm(f);
@@ -262,7 +262,7 @@ function socScreen() {
     (SO.rm = ""),
     (SO.pf = ""),
     (SO.h = ""),
-    (app.innerHTML = `<header class="top"><h1>Social</h1><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></header><div id="soc" class="soc"></div>`),
+    (app.innerHTML = `<header class="top"><h1>Social</h1><div class="tr"><button class="hb pt-aide" data-a="ptAide" aria-label="Lire un bateau">?</button><div class="chip">🫧 ${FLX()}</div></div></header><div id="soc" class="soc"></div>`),
     (SO.ms = ""),
     (SO.cv = ""),
     (SO.cvPn = ""),

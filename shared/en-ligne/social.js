@@ -115,6 +115,12 @@ function socMerge(e, t) {
             n: Math.max(0, Math.min(999, Math.floor(+e.n) || 0)),
             f: (Array.isArray(e.f) ? e.f : []).filter((e) => "string" == typeof e && FISH.some((t) => t.id === e)).slice(0, 6),
           })));
+      /* présence légère (port.js) : pr = { g: jeu en cours, t: heure } ; bc = couleur de la barque */
+      e.pr &&
+        "object" == typeof e.pr &&
+        (+e.pr.t || 0) > ((a.pr && a.pr.t) || 0) &&
+        (a.pr = { g: "string" == typeof e.pr.g && /^[a-z0-9]{0,16}$/.test(e.pr.g) ? e.pr.g : "", t: +e.pr.t || 0 });
+      "string" == typeof e.bc && /^#[0-9a-f]{6}$/.test(e.bc) && (a.bc = e.bc);
       e.pf &&
         "object" == typeof e.pf &&
         (+e.pf.t || 0) >= ((a.pf && a.pf.t) || 0) &&
@@ -237,6 +243,8 @@ const socKey = (e) =>
     e.g && [e.g.p, e.g.n, e.g.f, e.g.x, JSON.stringify(e.g.j || [])],
     e.qs ? JSON.stringify(e.qs) : 0,
     e.pf ? [e.pf.v, e.pf.t] : 0,
+    e.pr ? [e.pr.g, e.pr.t] : 0,
+    e.bc || 0,
     e.w,
     e.q,
     e.av,
@@ -296,21 +304,9 @@ function socCredit() {
   const a = e - t;
   return (st.set("sync:g", e), (fl = Math.min(1e8, fl + a)), st.set("fl", fl), chip(), a);
 }
+/* bulles offertes entre amis retirées (port, étape 2) : plus de message « t’a offert » */
 function socNews() {
-  const e = st.get("soc:seen", {}),
-    t = [];
-  let a = 0;
-  return (
-    Object.entries(SO.rec).forEach(([s, n]) => {
-      const o = n - (+e[s] || 0);
-      o > 0 && (t.push((SO.P[s] && SO.P[s].name) || "Un ami"), (a += o));
-    }),
-    t.length
-      ? 1 === t.length
-        ? t[0] + " t’a offert " + a + " 🫧 ✨"
-        : a + " 🫧 reçues de " + t.join(", ") + " ✨"
-      : ""
-  );
+  return "";
 }
 function socSeen() {
   const e = Object.assign({}, st.get("soc:seen", {}));
@@ -325,10 +321,7 @@ function socDot() {
   if (!e) return;
   const t = st.get("soc:seen", {});
   let a = 0;
-  (Object.entries(SO.rec).forEach(([e, s]) => {
-    a += Math.max(0, s - (+t[e] || 0));
-  }),
-    (e.hidden = !(a || cvUnreadAll()) || socOn()));
+  e.hidden = !(a || cvUnreadAll()) || socOn();
 }
 function socSnap(e) {
   const t = e.metadata || {};
@@ -445,6 +438,8 @@ async function socPush() {
         q: socAq(),
         qs: socAqs(),
         pf: e.pf || { v: "", t: 0 },
+        ...(e.pr ? { pr: e.pr } : {}),
+        ...(e.bc ? { bc: e.bc } : {}),
         at: Date.now(),
       },
         K = JSON.stringify(Object.assign({}, D, { g: Object.assign({}, D.g, { t: 0 }), at: 0 }));

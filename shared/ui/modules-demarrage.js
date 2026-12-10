@@ -503,19 +503,6 @@
             "chg",
           );
           try {
-            const e = st.get("soc:seen", {});
-            Object.entries(SO.rec || {}).forEach(([a, s]) => {
-              s > (+e[a] || 0) &&
-                t(
-                  "gift:" + a + ":" + s,
-                  "🎁",
-                  "Cadeau",
-                  ((SO.P[a] && SO.P[a].name) || "Un ami") + " t’a offert des 🫧",
-                  "soc",
-                );
-            });
-          } catch (e) {}
-          try {
             Object.entries(SC.G || {}).forEach(([e, a]) => {
               a &&
                 !a.e &&

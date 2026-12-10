@@ -141,27 +141,6 @@
         window.scrollTo(0, 0));
     }
   },
-  socSend: (e) => {
-    const t = st.get("soc:me", null),
-      a = SO.P[e];
-    if (!(t && SO.can && SO.got && SO.col))
-      return socFail("Le Social n’est pas prêt : réessaie dans un instant.");
-    if (!(t.fr[e] > 0 && a)) return socFail("Cet ami n’est plus dans ta liste.");
-    if (((t.d = t.d || {}), (t.d[e] || "") >= socDay()))
-      return socFail("Tu as déjà offert un cadeau à " + a.name + " aujourd’hui. Reviens demain !");
-    const s = socDev(),
-      n = t.s[s] || (t.s[s] = {});
-    if ((n[e] || 0) + 5 > SCAP) return socFail("Tu as déjà beaucoup gâté cet ami !");
-    ((n[e] = (n[e] || 0) + 5),
-      (t.d[e] = socDay()),
-      st.set("soc:me", t),
-      (SO.ms = ""),
-      (SO.mse = !1),
-      sfx(660, 0.4),
-      vib(20),
-      socLater(),
-      socRefresh());
-  },
 }),
   document.addEventListener("input", (e) => {
     const t = e.target;
