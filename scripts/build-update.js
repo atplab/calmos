@@ -3,7 +3,7 @@
 // versions (≤ HERITAGE, qui ne savent lire que lui) : il est figé sur le dernier bundle compatible, qui contient le
 // message « Installe la nouvelle version » (mobile/mise-a-jour-play.js). play.json (npm run play) n'est jamais effacé.
 const fs = require('fs'), path = require('path'), cp = require('child_process'), AdmZip = require('adm-zip');
-const crypto = require('crypto');
+const crypto = require('crypto'), zlib = require('zlib');
 const HERITAGE = '1.0.7'; // dernière version native dont le code OTA ne lit que latest.json
 const REPO = 'https://github.com/atplab/calmos-updates.git', SITE = 'https://atplab.github.io/calmos-updates/';
 const root = path.join(__dirname, '..'), up = path.join(root, 'update');
@@ -27,7 +27,29 @@ for (const f of fs.readdirSync(up)) if (!garder.has(f)) fs.rmSync(path.join(up, 
 const zip = 'bundle-' + ver + '.zip';
 const z = new AdmZip(); z.addLocalFolder(path.join(root, 'www')); z.writeZip(path.join(up, zip));
 const checksum = crypto.createHash('sha256').update(fs.readFileSync(path.join(up, zip))).digest('hex');
-const man = JSON.stringify({ version: ver, native, checksum, size: fs.statSync(path.join(up, zip)).size, url: SITE + zip });
+// Mise à jour PAR FICHIER (Capgo, manifest) : chaque fichier de www/ est publié une fois sous f/<sha256>
+// (textes compressés en Brotli : f/<sha256>.br). Le téléphone ne télécharge que les fichiers qu'il n'a pas déjà
+// (fichiers de l'APK, ou gardés en cache par une mise à jour précédente). Le zip reste : anciennes versions du code
+// de mise à jour, et secours si le téléchargement par fichier échoue. tailles = octets à télécharger par empreinte.
+const lister = (d, r = '') => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? lister(path.join(d, e.name), r + e.name + '/') : [r + e.name]);
+const TEXTE = /\.(html|js|mjs|css|json|webmanifest|svg|txt|xml)$/i, BR = zlib.constants;
+fs.mkdirSync(path.join(up, 'f'), { recursive: true });
+const manifest = [], tailles = {};
+for (const rel of lister(path.join(root, 'www'))) { // rel avec des « / », même sous Windows
+  const buf = fs.readFileSync(path.join(root, 'www', ...rel.split('/')));
+  const h = crypto.createHash('sha256').update(buf).digest('hex');
+  let data = buf, nom = rel, f = h;
+  if (TEXTE.test(rel)) {
+    const br = zlib.brotliCompressSync(buf, { params: { [BR.BROTLI_PARAM_QUALITY]: 11, [BR.BROTLI_PARAM_LGWIN]: 24, [BR.BROTLI_PARAM_SIZE_HINT]: buf.length } });
+    if (br.length < buf.length * 0.9) { data = br; nom = rel + '.br'; f = h + '.br'; }
+  }
+  if (!fs.existsSync(path.join(up, 'f', f))) fs.writeFileSync(path.join(up, 'f', f), data);
+  manifest.push({ file_name: nom, file_hash: h, download_url: SITE + 'f/' + f });
+  tailles[h] = data.length;
+}
+const parFichier = Object.values(tailles).reduce((a, b) => a + b, 0);
+console.log('Par fichier :', manifest.length, 'fichiers,', (parFichier / 1048576).toFixed(1), 'Mo au total (seuls les fichiers changés seront téléchargés)');
+const man = JSON.stringify({ version: ver, native, checksum, size: fs.statSync(path.join(up, zip)).size, url: SITE + zip, manifest, tailles });
 fs.writeFileSync(path.join(up, 'latest-' + native + '.json'), man);
 for (const n of autres) fs.writeFileSync(path.join(up, 'latest-' + n + '.json'), JSON.stringify({ ...JSON.parse(man), native: n }));
 if (autres.length) console.log('Aussi pour les versions natives :', autres.join(', '));

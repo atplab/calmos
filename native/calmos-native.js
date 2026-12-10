@@ -203,6 +203,26 @@
     /* un manifeste par version native (latest-1.0.8.json…) : latest.json reste figé pour les anciennes versions (scripts/build-update.js) */
     var MAN = function (nat) { return 'https://atplab.github.io/calmos-updates/latest-' + encodeURIComponent(nat) + '.json'; };
     var tmo = function (p, ms) { return Promise.race([p, new Promise(function (_, rj) { setTimeout(function () { rj(new Error('délai dépassé')); }, ms); })]); };
+    /* Mise à jour PAR FICHIER (m.manifest, scripts/build-update.js) : seuls les fichiers changés sont téléchargés
+       (les autres viennent de l'APK ou du cache des mises à jour précédentes) ; secours : le zip entier.
+       cp = promesse d'annulation (résolue par 'x'). */
+    var telecharger = async function (m, ms, cp) {
+      var stop = cp || new Promise(function () {});
+      if (m.manifest && m.manifest.length) {
+        try { return await tmo(Promise.race([U.download({ url: m.url, version: m.version, manifest: m.manifest }), stop]), ms); }
+        catch (e) { if (/délai/.test(String(e && e.message))) throw e; ota('par fichier : ' + String(e && (e.message || e)).slice(0, 40)); }
+      }
+      return tmo(Promise.race([U.download({ url: m.url, version: m.version, checksum: m.checksum }), stop]), ms);
+    };
+    /* octets vraiment à télécharger (fichiers absents du téléphone) ; sinon taille du zip */
+    var aTelecharger = async function (m) {
+      if (!m.manifest || !m.tailles || !U.getMissingBundleFiles) return m.size;
+      try {
+        var r = await tmo(U.getMissingBundleFiles({ manifest: m.manifest, version: m.version }), 8000), n = 0;
+        (r.missing || []).forEach(function (e) { n += m.tailles[e.file_hash] || 0; });
+        return n;
+      } catch (e) { return m.size; }
+    };
     /* Vérification manuelle (bouton dans les Réglages) : cb(texte) reçoit l'état ; l'app se recharge si une mise à jour est installée. */
     window.CalmosUpdate = {
       check: async function (cb) {
@@ -215,7 +235,7 @@
           if (m.native !== nat) return say('Cette mise à jour demande une nouvelle version de l’application (Play Store).');
           if (cur && cur.bundle && cur.bundle.version === m.version) return say('Tu as déjà la dernière version ✓');
           say('Téléchargement…');
-          var b = await tmo(U.download({ url: m.url, version: m.version, checksum: m.checksum }), 60000);
+          var b = await telecharger(m, 60000);
           await tmo(U.next({ id: b.id }), 5000);
           say('Installation… l’app va redémarrer.');
           var l = await tmo(U.list(), 5000), keep = [b.id, cur && cur.bundle && cur.bundle.id];
@@ -247,16 +267,17 @@
         var LK = 'ota:last', lt = null;
         try { lt = JSON.parse(localStorage.getItem(LK) || 'null'); } catch (e) {}
         if (lt && lt.v === m.version && Date.now() - lt.t < 6e5) return ota('déjà installée ou tentée récemment'); // anti-boucle de rechargement
-        if (m.size > 13 * 1048576 && cell()) {
+        var sz = cell() ? await aTelecharger(m) : 0;
+        if (sz > 13 * 1048576) {
           clearTimeout(ovT); clearTimeout(capT); closed = false; showOv();
-          var yes = ov && await ask(m.size); cancelFn = null;
+          var yes = ov && await ask(sz); cancelFn = null;
           if (!yes) { hideOv(); okNat(); return ota('refusée (données mobiles)'); }
           capT = setTimeout(function () { closed = true; hideOv(); }, first ? 300000 : 60000);
         }
         ota('téléchargement…');
         clearTimeout(ovT); if (!closed) { showOv(); if (ov) prog(0, 'Zeni prépare la nouveauté… 0 %'); }
         var cp = new Promise(function (r) { cancelFn = function () { r('x'); }; });
-        var b = await tmo(Promise.race([U.download({ url: m.url, version: m.version, checksum: m.checksum }), cp]), first ? 280000 : 60000);
+        var b = await telecharger(m, first ? 280000 : 60000, cp);
         cancelFn = null; if (b === 'x') { okNat(); return ota('annulée par l’utilisateur'); }
         prog(100, 'Installation…');
         await tmo(U.next({ id: b.id }), 5000);
