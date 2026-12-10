@@ -253,15 +253,19 @@
   function bord(e) {
     dernier = { x: e.clientX, y: e.clientY, id: e.pointerId };
     if (bordR || !peutDefiler()) return;
-    const pas = () => {
+    let tb = 0;
+    // v1791 : vitesse en temps réel (16 px toutes les 1/120 s, rythme d'avant à 120 Hz), plus par image
+    const pas = (t) => {
       bordR = 0;
+      const k = tb ? Math.min(4, (t - tb) / (1000 / 120)) : 1;
+      tb = t;
       if (!dernier || !P.has(dernier.id)) return;
       const F = fen(), m = 0.1, kx = dernier.x / F.w, ky = dernier.y / F.h,
         vx = kx < m ? (m - kx) / m : kx > 1 - m ? -(kx - 1 + m) / m : 0,
         vy = ky < m ? (m - ky) / m : ky > 1 - m ? -(ky - 1 + m) / m : 0;
       if (!vx && !vy) return;
       const v = S(), a = { ox: v.ox, oy: v.oy };
-      deplacer(vx * 16, vy * 16);
+      deplacer(vx * 16 * k, vy * 16 * k);
       if (v.ox !== a.ox || v.oy !== a.oy)
         /* le décor tenu suit le doigt pendant que la vue défile */
         document.dispatchEvent(new PointerEvent("pointermove", { clientX: dernier.x, clientY: dernier.y, pointerId: dernier.id, bubbles: !0, pointerType: "touch", isPrimary: !0 }));

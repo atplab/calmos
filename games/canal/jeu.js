@@ -1004,9 +1004,11 @@
     indiceDessin();
     C.restore();
   }
-  function veut() {
+  // suite = la boucle continue (garder last) ; sinon reprise après un arrêt
+  const VIT = 2; // vitesse des animations (2 = rythme d'origine vu à 120 Hz)
+  function veut(suite) {
     if (!RAF && vivant()) {
-      last = 0;
+      suite || (last = 0);
       RAF = requestAnimationFrame(boucle);
     }
   }
@@ -1014,11 +1016,14 @@
     RAF = 0;
     if (!vivant()) return stop();
     recaler();
-    const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
+    // v1791 : avant, veut() remettait last à 0 à chaque image → dt = 0,016 par image : le jeu allait 2 × plus vite
+    // à 120 Hz (rythme réglé et validé sur le S25 Ultra) et 2 × plus lentement dès la limite à 60 i/s (v1789).
+    // Maintenant temps réel × VIT : même vitesse qu'avant à 120 Hz, quel que soit l'écran ou le réglage.
+    const dt = (last ? Math.min(0.05, (ts - last) / 1000) : 1 / 60) * VIT;
     last = ts;
     if (TR) {
       TR.t = TR.gel != null ? TR.gel : TR.t + dt; // gel : instant figé (tests)
-      if (TR.t < VOY.total) return voyageDessin(dt), veut();
+      if (TR.t < VOY.total) return voyageDessin(dt), veut(1);
       TR = null; // arrivée : le nouveau niveau devient jouable
       BGP = null;
       FT = 1;
@@ -1053,7 +1058,7 @@
       rm || (actif = true); // balancement permanent
     }
     dessiner();
-    actif && veut();
+    actif && veut(1);
   }
 
   // ---------- Partie ----------

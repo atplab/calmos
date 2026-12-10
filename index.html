@@ -99934,7 +99934,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1790 · gs1042";
+const APPV = "v1791 · gs1043";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -141490,9 +141490,11 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     indiceDessin();
     C.restore();
   }
-  function veut() {
+  // suite = la boucle continue (garder last) ; sinon reprise après un arrêt
+  const VIT = 2; // vitesse des animations (2 = rythme d'origine vu à 120 Hz)
+  function veut(suite) {
     if (!RAF && vivant()) {
-      last = 0;
+      suite || (last = 0);
       RAF = requestAnimationFrame(boucle);
     }
   }
@@ -141500,11 +141502,14 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     RAF = 0;
     if (!vivant()) return stop();
     recaler();
-    const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
+    // v1791 : avant, veut() remettait last à 0 à chaque image → dt = 0,016 par image : le jeu allait 2 × plus vite
+    // à 120 Hz (rythme réglé et validé sur le S25 Ultra) et 2 × plus lentement dès la limite à 60 i/s (v1789).
+    // Maintenant temps réel × VIT : même vitesse qu'avant à 120 Hz, quel que soit l'écran ou le réglage.
+    const dt = (last ? Math.min(0.05, (ts - last) / 1000) : 1 / 60) * VIT;
     last = ts;
     if (TR) {
       TR.t = TR.gel != null ? TR.gel : TR.t + dt; // gel : instant figé (tests)
-      if (TR.t < VOY.total) return voyageDessin(dt), veut();
+      if (TR.t < VOY.total) return voyageDessin(dt), veut(1);
       TR = null; // arrivée : le nouveau niveau devient jouable
       BGP = null;
       FT = 1;
@@ -141539,7 +141544,7 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
       rm || (actif = true); // balancement permanent
     }
     dessiner();
-    actif && veut();
+    actif && veut(1);
   }
 
   // ---------- Partie ----------
@@ -208216,15 +208221,19 @@ body.calm #aqrb .aqrbc{transform:none}`;
   function bord(e) {
     dernier = { x: e.clientX, y: e.clientY, id: e.pointerId };
     if (bordR || !peutDefiler()) return;
-    const pas = () => {
+    let tb = 0;
+    // v1791 : vitesse en temps réel (16 px toutes les 1/120 s, rythme d'avant à 120 Hz), plus par image
+    const pas = (t) => {
       bordR = 0;
+      const k = tb ? Math.min(4, (t - tb) / (1000 / 120)) : 1;
+      tb = t;
       if (!dernier || !P.has(dernier.id)) return;
       const F = fen(), m = 0.1, kx = dernier.x / F.w, ky = dernier.y / F.h,
         vx = kx < m ? (m - kx) / m : kx > 1 - m ? -(kx - 1 + m) / m : 0,
         vy = ky < m ? (m - ky) / m : ky > 1 - m ? -(ky - 1 + m) / m : 0;
       if (!vx && !vy) return;
       const v = S(), a = { ox: v.ox, oy: v.oy };
-      deplacer(vx * 16, vy * 16);
+      deplacer(vx * 16 * k, vy * 16 * k);
       if (v.ox !== a.ox || v.oy !== a.oy)
         /* le décor tenu suit le doigt pendant que la vue défile */
         document.dispatchEvent(new PointerEvent("pointermove", { clientX: dernier.x, clientY: dernier.y, pointerId: dernier.id, bubbles: !0, pointerType: "touch", isPrimary: !0 }));
