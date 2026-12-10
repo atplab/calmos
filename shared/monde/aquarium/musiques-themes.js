@@ -1,7 +1,8 @@
 /* Musiques des aquariums (déc. 2026, choisies par l'utilisateur) : une musique enregistrée par thème,
    musiques/aquarium/<thème>.ogg (Opus 48 kHz, boucle exacte : la fin se recolle au début sans saut).
    - Jouée dans l'aquarium ouvert (les Jardins prennent celle du Lagon), aussi en mode Noël (au lieu de la
-     musique de Noël) ; fondu enchaîné en changeant d'aquarium.
+     musique de Noël) ; fondu court en changeant d'aquarium (≈ 0,6 s) ; les fichiers des autres aquariums sont préchargés
+     (compressés, ≈ 9 Mo) pour ne plus avoir qu'à décoder.
    - Respecte « Musique » des réglages, le lecteur (une playlist choisie passe avant), ZNON, et se tait
      quand l'appli est en arrière-plan.
    - Pendant qu'elle joue : fond de l'appli baissé comme dans les jeux (aqMT.on lu par apply()), houle bsMu
@@ -20,6 +21,7 @@ var aqMT = {
   T: 0,
   ici: !1,
   ko: {},
+  Z: {},
   url(id) {
     return "musiques/aquarium/" + id + ".ogg?v=" + this.V;
   },
@@ -52,6 +54,27 @@ var aqMT = {
     const u = this.url(id),
       natif = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform();
     try {
+      let ab = this.Z[id];
+      if (!ab) ab = await this.octets(id);
+      if (!ab) throw 0;
+      const buf = await new Promise((ok, ko) => AC.decodeAudioData(ab.slice(0), ok, ko));
+      /* un seul morceau en mémoire : on garde celui qui joue */
+      Object.keys(this.B).forEach((k) => k !== id && this.B[k] && k !== this.cur && delete this.B[k]);
+      this.B[id] = buf;
+      return buf;
+    } catch (e) {
+      delete this.B[id];
+      this.ko[id] = (this.ko[id] || 0) + 1;
+      this.ko[id] > 2 && this.maj();
+      return null;
+    }
+  },
+  /* fichier compressé (≈ 1,3 Mo), gardé pour décoder vite au changement d'aquarium */
+  async octets(id) {
+    if (this.Z[id]) return this.Z[id];
+    const u = this.url(id),
+      natif = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform();
+    try {
       let r = null,
         c = null;
       if (!natif && window.caches) {
@@ -65,18 +88,18 @@ var aqMT = {
         if (!r.ok) throw 0;
         c && c.put(u, r.clone()).catch(() => {});
       }
-      const ab = await r.arrayBuffer(),
-        buf = await new Promise((ok, ko) => AC.decodeAudioData(ab, ok, ko));
-      /* un seul morceau en mémoire : on garde celui qui joue */
-      Object.keys(this.B).forEach((k) => k !== id && this.B[k] && k !== this.cur && delete this.B[k]);
-      this.B[id] = buf;
-      return buf;
+      return (this.Z[id] = await r.arrayBuffer());
     } catch (e) {
-      delete this.B[id];
-      this.ko[id] = (this.ko[id] || 0) + 1;
-      this.ko[id] > 2 && this.maj();
       return null;
     }
+  },
+  /* précharge (sans décoder) les musiques des autres aquariums, une par une, au calme */
+  precharger() {
+    if (this.pre) return;
+    this.pre = 1;
+    const L = ["lagon", "atlantide", "zen", "abysses", "recif", "etoiles", "polaire"];
+    const un = (i) => i < L.length && setTimeout(() => this.octets(L[i]).then(() => un(i + 1)), 400);
+    setTimeout(() => un(0), 3000);
   },
   sortie() {
     if (!this.out) {
@@ -90,13 +113,13 @@ var aqMT = {
     const A = AC,
       t = A.currentTime,
       o = this.sortie();
-    this.arreter(1.6);
+    this.arreter(0.6);
     const g = A.createGain(),
       s = A.createBufferSource();
     s.buffer = buf;
     s.loop = !0;
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(1, t + 1.6);
+    g.gain.linearRampToValueAtTime(1, t + 0.7);
     s.connect(g);
     g.connect(o);
     s.start(t + 0.02);
@@ -141,11 +164,13 @@ var aqMT = {
     const
       buf = this.B[id];
     if (!buf) {
+      this.src && this.src.id !== id && this.arreter(0.5);
       buf !== 0 && this.charger(id).then((b) => b && this.maj());
       return;
     }
     (!this.src || this.src.id !== id) && this.jouer(id, buf);
     this.etat(!0);
+    this.precharger();
   },
   /* volume selon les réglages ; on = notre musique s'entend vraiment */
   etat(veut) {
