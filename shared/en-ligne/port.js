@@ -619,7 +619,8 @@
     window.NOUV && (h += NOUV.profil(e, moi, nom));
     /* jeux préférés */
     h += `<h2 class="pt-h2 pt-h2s">${moi ? "Mes" : "Ses"} jeux préférés</h2>`;
-    if (!J.length) h += `<p class="pt-vide">${g && !g.j && !moi ? "Ton ami doit mettre à jour Calmos pour afficher ses jeux." : "Aucun niveau terminé pour l'instant."}</p>`;
+    if (!moi && p && p.pv && 0 === p.pv.j) h += `<p class="pt-vide">${esc2(nom)} garde ses jeux préférés pour lui.</p>`;
+    else if (!J.length) h += `<p class="pt-vide">${g && !g.j && !moi ? "Ton ami doit mettre à jour Calmos pour afficher ses jeux." : "Aucun niveau terminé pour l'instant."}</p>`;
     else {
       const j1 = J[0];
       h += `<div class="pt-btn ora pt-j1"><span class="pt-rk r1">1</span><div class="pt-j1t"><b><i class="pt-gi">${icJeu(j1[0])}</i>${esc2(nomJeu(j1[0]))}</b><span class="pt-wh pt-niv">${esc2(niv(j1))}</span></div></div>`;
@@ -685,28 +686,28 @@
      (accueil et mon profil). Brouillon SO.pvD, enregistré d'un coup. Masqué = rien n'est publié (social.js). */
   function pvSheet(me) {
     if (!me || (me.pv && !SO.pvO)) return "";
-    const d = SO.pvD || (SO.pvD = { s: me.pv ? me.pv.s : 1, n: me.pv ? me.pv.n : 1 });
+    const d = SO.pvD || (SO.pvD = { s: me.pv ? me.pv.s : 1, n: me.pv ? me.pv.n : 1, j: me.pv && 0 === me.pv.j ? 0 : 1 });
     const ligne = (k, t, s) =>
       `<button class="pv-r${d[k] ? " on" : ""}" role="switch" aria-checked="${d[k] ? "true" : "false"}" data-a="pvT" data-v="${k}"><span class="pv-tx"><b>${t}</b><small>${s}</small></span><i class="pv-sw" aria-hidden="true"></i></button>`;
     /* la feuille s'arrête au-dessus de la barre de navigation (sinon « Valider » passe dessous) */
     const nv = document.getElementById("nav"),
       bas = nv ? Math.max(0, Math.round(window.innerHeight - nv.getBoundingClientRect().top)) + 6 : 0;
-    return `<div class="pv-ov" style="bottom:${bas}px" role="dialog" aria-modal="true" aria-labelledby="pv-t"><div class="pv-p"><h2 id="pv-t">Ta confidentialité</h2><p class="pv-i">Choisis ce que tes amis peuvent voir de toi. Tu pourras changer d'avis quand tu veux, avec le bouton « Confidentialité ».</p>${ligne("s", "Mon statut en ligne", "Tes amis voient quand tu es en ligne, à quel jeu tu joues et ta dernière visite.")}${ligne("n", "Mes nouvelles dans le fil", "Ton niveau atteint et tes nouveaux animaux apparaissent dans « Quoi de neuf » chez tes amis.")}<div class="pv-ac2">${me.pv ? '<button class="pt-wh" data-a="pvX">Annuler</button>' : ""}<button class="pt-gal pt-gal2" data-a="pvOk">Valider</button></div></div></div>`;
+    return `<div class="pv-ov" style="bottom:${bas}px" role="dialog" aria-modal="true" aria-labelledby="pv-t"><div class="pv-p"><h2 id="pv-t">Ta confidentialité</h2><p class="pv-i">Choisis ce que tes amis peuvent voir de toi. <b>Seuls tes amis peuvent voir ces 3 informations.</b> Tu pourras changer d'avis quand tu veux, avec le bouton « Confidentialité ».</p>${ligne("s", "Mon statut en ligne", "Tes amis voient quand tu es en ligne, à quel jeu tu joues et ta dernière visite.")}${ligne("n", "Mes nouvelles dans le fil", "Ton niveau atteint et tes nouveaux animaux apparaissent dans « Quoi de neuf » chez tes amis.")}${ligne("j", "Mes jeux préférés", "Tes 10 jeux les plus joués, avec ton nombre de niveaux terminés, apparaissent sur ton profil.")}<div class="pv-ac2">${me.pv ? '<button class="pt-wh" data-a="pvX">Annuler</button>' : ""}<button class="pt-gal pt-gal2" data-a="pvOk">Valider</button></div></div></div>`;
   }
   Object.assign(act, {
     pvOpen: () => {
       const m = st.get("soc:me", null);
-      ((SO.pvO = 1), (SO.pvD = { s: m && m.pv ? m.pv.s : 1, n: m && m.pv ? m.pv.n : 1 }), socRefresh());
+      ((SO.pvO = 1), (SO.pvD = { s: m && m.pv ? m.pv.s : 1, n: m && m.pv ? m.pv.n : 1, j: m && m.pv && 0 === m.pv.j ? 0 : 1 }), socRefresh());
     },
     pvX: () => ((SO.pvO = 0), (SO.pvD = null), socRefresh()),
     pvT: (k) => {
-      SO.pvD && ("s" === k || "n" === k) && ((SO.pvD[k] = SO.pvD[k] ? 0 : 1), socRefresh());
+      SO.pvD && ("s" === k || "n" === k || "j" === k) && ((SO.pvD[k] = SO.pvD[k] ? 0 : 1), socRefresh());
     },
     pvOk: () => {
       const m = st.get("soc:me", null),
         d = SO.pvD;
       if (!m || !d) return;
-      m.pv = { s: d.s ? 1 : 0, n: d.n ? 1 : 0, t: Math.max(Date.now(), ((m.pv && +m.pv.t) || 0) + 1) };
+      m.pv = { s: d.s ? 1 : 0, n: d.n ? 1 : 0, j: d.j ? 1 : 0, t: Math.max(Date.now(), ((m.pv && +m.pv.t) || 0) + 1) };
       (m.pv.s || delete m.pr, m.pv.n || (m.nw = []));
       st.set("soc:me", m);
       ((SO.pvO = 0), (SO.pvD = null), socLater(), socRefresh());

@@ -99935,7 +99935,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1804 · gs1056";
+const APPV = "v1805 · gs1057";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -106675,11 +106675,11 @@ function socMerge(e, t) {
         (+e.pr.t || 0) > ((a.pr && a.pr.t) || 0) &&
         (a.pr = { g: "string" == typeof e.pr.g && /^[a-z0-9]{0,16}$/.test(e.pr.g) ? e.pr.g : "", t: +e.pr.t || 0 });
       "string" == typeof e.bc && /^#[0-9a-f]{6}$/.test(e.bc) && (a.bc = e.bc);
-      /* confidentialité (confidentialite.js) : pv = { s: 1|0 statut en ligne visible, n: 1|0 nouvelles dans le fil, t: heure du choix } */
+      /* confidentialité (confidentialite.js) : pv = { s: 1|0 statut en ligne visible, n: 1|0 nouvelles dans le fil, j: 1|0 jeux préférés visibles, t: heure du choix } */
       e.pv &&
         "object" == typeof e.pv &&
         (+e.pv.t || 0) > ((a.pv && a.pv.t) || 0) &&
-        (a.pv = { s: e.pv.s ? 1 : 0, n: e.pv.n ? 1 : 0, t: +e.pv.t || 0 });
+        (a.pv = { s: e.pv.s ? 1 : 0, n: e.pv.n ? 1 : 0, j: 0 === e.pv.j ? 0 : 1, t: +e.pv.t || 0 });
       /* Quoi de neuf (nouvelles.js) : nw = mes nouvelles [{i, k "n" niveau | "f" poisson, g, n, f, t}] (14 j, ≤ 10) ;
          bv = mes bravos {"<auteur>~<id>": heure} (21 j, ≤ 60) */
       Array.isArray(e.nw) &&
@@ -106848,7 +106848,7 @@ const socKey = (e) =>
     e.pf ? [e.pf.v, e.pf.t] : 0,
     e.pr ? [e.pr.g, e.pr.t] : 0,
     e.bc || 0,
-    e.pv ? [e.pv.s, e.pv.n, e.pv.t] : 0,
+    e.pv ? [e.pv.s, e.pv.n, e.pv.j, e.pv.t] : 0,
     e.df ? JSON.stringify(e.df) : 0,
     e.nw ? JSON.stringify(e.nw) : 0,
     e.bv ? JSON.stringify(Object.entries(e.bv).sort()) : 0,
@@ -107040,7 +107040,7 @@ async function socPush() {
         hs: e.hs || { v: "", t: 0, k: {} },
         ...(e.un ? { un: e.un } : {}),
         ...(e.ah ? { ah: e.ah } : {}),
-        g: Object.assign(socProg(), { t: e.pv && 0 === e.pv.s ? 0 : Date.now() }),
+        g: Object.assign(socProg(), { t: e.pv && 0 === e.pv.s ? 0 : Date.now() }, e.pv && 0 === e.pv.j ? { j: [] } : {}),
         w: socWord(),
         q: socAq(),
         qs: socAqs(),
@@ -224233,7 +224233,10 @@ body.calm .pt-bul {
   margin: 0 0 14px;
   font-size: 14px;
   line-height: 1.4;
-  opacity: 0.85;
+  color: #1d3b5c;
+}
+.pv-i b {
+  font-weight: 900;
 }
 .pv-r {
   display: flex;
@@ -224262,9 +224265,10 @@ body.calm .pt-bul {
 .pv-tx small {
   display: block;
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.35;
-  opacity: 0.8;
+  font-weight: 600;
+  color: #2f4560;
 }
 .pv-sw {
   position: relative;
@@ -224923,7 +224927,8 @@ body.calm .pt-bul {
     window.NOUV && (h += NOUV.profil(e, moi, nom));
     /* jeux préférés */
     h += `<h2 class="pt-h2 pt-h2s">${moi ? "Mes" : "Ses"} jeux préférés</h2>`;
-    if (!J.length) h += `<p class="pt-vide">${g && !g.j && !moi ? "Ton ami doit mettre à jour Calmos pour afficher ses jeux." : "Aucun niveau terminé pour l'instant."}</p>`;
+    if (!moi && p && p.pv && 0 === p.pv.j) h += `<p class="pt-vide">${esc2(nom)} garde ses jeux préférés pour lui.</p>`;
+    else if (!J.length) h += `<p class="pt-vide">${g && !g.j && !moi ? "Ton ami doit mettre à jour Calmos pour afficher ses jeux." : "Aucun niveau terminé pour l'instant."}</p>`;
     else {
       const j1 = J[0];
       h += `<div class="pt-btn ora pt-j1"><span class="pt-rk r1">1</span><div class="pt-j1t"><b><i class="pt-gi">${icJeu(j1[0])}</i>${esc2(nomJeu(j1[0]))}</b><span class="pt-wh pt-niv">${esc2(niv(j1))}</span></div></div>`;
@@ -224989,28 +224994,28 @@ body.calm .pt-bul {
      (accueil et mon profil). Brouillon SO.pvD, enregistré d'un coup. Masqué = rien n'est publié (social.js). */
   function pvSheet(me) {
     if (!me || (me.pv && !SO.pvO)) return "";
-    const d = SO.pvD || (SO.pvD = { s: me.pv ? me.pv.s : 1, n: me.pv ? me.pv.n : 1 });
+    const d = SO.pvD || (SO.pvD = { s: me.pv ? me.pv.s : 1, n: me.pv ? me.pv.n : 1, j: me.pv && 0 === me.pv.j ? 0 : 1 });
     const ligne = (k, t, s) =>
       `<button class="pv-r${d[k] ? " on" : ""}" role="switch" aria-checked="${d[k] ? "true" : "false"}" data-a="pvT" data-v="${k}"><span class="pv-tx"><b>${t}</b><small>${s}</small></span><i class="pv-sw" aria-hidden="true"></i></button>`;
     /* la feuille s'arrête au-dessus de la barre de navigation (sinon « Valider » passe dessous) */
     const nv = document.getElementById("nav"),
       bas = nv ? Math.max(0, Math.round(window.innerHeight - nv.getBoundingClientRect().top)) + 6 : 0;
-    return `<div class="pv-ov" style="bottom:${bas}px" role="dialog" aria-modal="true" aria-labelledby="pv-t"><div class="pv-p"><h2 id="pv-t">Ta confidentialité</h2><p class="pv-i">Choisis ce que tes amis peuvent voir de toi. Tu pourras changer d'avis quand tu veux, avec le bouton « Confidentialité ».</p>${ligne("s", "Mon statut en ligne", "Tes amis voient quand tu es en ligne, à quel jeu tu joues et ta dernière visite.")}${ligne("n", "Mes nouvelles dans le fil", "Ton niveau atteint et tes nouveaux animaux apparaissent dans « Quoi de neuf » chez tes amis.")}<div class="pv-ac2">${me.pv ? '<button class="pt-wh" data-a="pvX">Annuler</button>' : ""}<button class="pt-gal pt-gal2" data-a="pvOk">Valider</button></div></div></div>`;
+    return `<div class="pv-ov" style="bottom:${bas}px" role="dialog" aria-modal="true" aria-labelledby="pv-t"><div class="pv-p"><h2 id="pv-t">Ta confidentialité</h2><p class="pv-i">Choisis ce que tes amis peuvent voir de toi. <b>Seuls tes amis peuvent voir ces 3 informations.</b> Tu pourras changer d'avis quand tu veux, avec le bouton « Confidentialité ».</p>${ligne("s", "Mon statut en ligne", "Tes amis voient quand tu es en ligne, à quel jeu tu joues et ta dernière visite.")}${ligne("n", "Mes nouvelles dans le fil", "Ton niveau atteint et tes nouveaux animaux apparaissent dans « Quoi de neuf » chez tes amis.")}${ligne("j", "Mes jeux préférés", "Tes 10 jeux les plus joués, avec ton nombre de niveaux terminés, apparaissent sur ton profil.")}<div class="pv-ac2">${me.pv ? '<button class="pt-wh" data-a="pvX">Annuler</button>' : ""}<button class="pt-gal pt-gal2" data-a="pvOk">Valider</button></div></div></div>`;
   }
   Object.assign(act, {
     pvOpen: () => {
       const m = st.get("soc:me", null);
-      ((SO.pvO = 1), (SO.pvD = { s: m && m.pv ? m.pv.s : 1, n: m && m.pv ? m.pv.n : 1 }), socRefresh());
+      ((SO.pvO = 1), (SO.pvD = { s: m && m.pv ? m.pv.s : 1, n: m && m.pv ? m.pv.n : 1, j: m && m.pv && 0 === m.pv.j ? 0 : 1 }), socRefresh());
     },
     pvX: () => ((SO.pvO = 0), (SO.pvD = null), socRefresh()),
     pvT: (k) => {
-      SO.pvD && ("s" === k || "n" === k) && ((SO.pvD[k] = SO.pvD[k] ? 0 : 1), socRefresh());
+      SO.pvD && ("s" === k || "n" === k || "j" === k) && ((SO.pvD[k] = SO.pvD[k] ? 0 : 1), socRefresh());
     },
     pvOk: () => {
       const m = st.get("soc:me", null),
         d = SO.pvD;
       if (!m || !d) return;
-      m.pv = { s: d.s ? 1 : 0, n: d.n ? 1 : 0, t: Math.max(Date.now(), ((m.pv && +m.pv.t) || 0) + 1) };
+      m.pv = { s: d.s ? 1 : 0, n: d.n ? 1 : 0, j: d.j ? 1 : 0, t: Math.max(Date.now(), ((m.pv && +m.pv.t) || 0) + 1) };
       (m.pv.s || delete m.pr, m.pv.n || (m.nw = []));
       st.set("soc:me", m);
       ((SO.pvO = 0), (SO.pvD = null), socLater(), socRefresh());

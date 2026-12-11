@@ -1884,7 +1884,10 @@ body.calm .pt-bul {
   margin: 0 0 14px;
   font-size: 14px;
   line-height: 1.4;
-  opacity: 0.85;
+  color: #1d3b5c;
+}
+.pv-i b {
+  font-weight: 900;
 }
 .pv-r {
   display: flex;
@@ -1913,9 +1916,10 @@ body.calm .pt-bul {
 .pv-tx small {
   display: block;
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.35;
-  opacity: 0.8;
+  font-weight: 600;
+  color: #2f4560;
 }
 .pv-sw {
   position: relative;
