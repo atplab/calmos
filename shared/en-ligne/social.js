@@ -121,6 +121,11 @@ function socMerge(e, t) {
         (+e.pr.t || 0) > ((a.pr && a.pr.t) || 0) &&
         (a.pr = { g: "string" == typeof e.pr.g && /^[a-z0-9]{0,16}$/.test(e.pr.g) ? e.pr.g : "", t: +e.pr.t || 0 });
       "string" == typeof e.bc && /^#[0-9a-f]{6}$/.test(e.bc) && (a.bc = e.bc);
+      /* confidentialité (confidentialite.js) : pv = { s: 1|0 statut en ligne visible, n: 1|0 nouvelles dans le fil, t: heure du choix } */
+      e.pv &&
+        "object" == typeof e.pv &&
+        (+e.pv.t || 0) > ((a.pv && a.pv.t) || 0) &&
+        (a.pv = { s: e.pv.s ? 1 : 0, n: e.pv.n ? 1 : 0, t: +e.pv.t || 0 });
       /* Quoi de neuf (nouvelles.js) : nw = mes nouvelles [{i, k "n" niveau | "f" poisson, g, n, f, t}] (14 j, ≤ 10) ;
          bv = mes bravos {"<auteur>~<id>": heure} (21 j, ≤ 60) */
       Array.isArray(e.nw) &&
@@ -289,6 +294,7 @@ const socKey = (e) =>
     e.pf ? [e.pf.v, e.pf.t] : 0,
     e.pr ? [e.pr.g, e.pr.t] : 0,
     e.bc || 0,
+    e.pv ? [e.pv.s, e.pv.n, e.pv.t] : 0,
     e.df ? JSON.stringify(e.df) : 0,
     e.nw ? JSON.stringify(e.nw) : 0,
     e.bv ? JSON.stringify(Object.entries(e.bv).sort()) : 0,
@@ -480,15 +486,16 @@ async function socPush() {
         hs: e.hs || { v: "", t: 0, k: {} },
         ...(e.un ? { un: e.un } : {}),
         ...(e.ah ? { ah: e.ah } : {}),
-        g: Object.assign(socProg(), { t: Date.now() }),
+        g: Object.assign(socProg(), { t: e.pv && 0 === e.pv.s ? 0 : Date.now() }),
         w: socWord(),
         q: socAq(),
         qs: socAqs(),
         pf: e.pf || { v: "", t: 0 },
-        ...(e.pr ? { pr: e.pr } : {}),
+        ...(e.pr && !(e.pv && 0 === e.pv.s) ? { pr: e.pr } : {}),
+        ...(e.pv ? { pv: e.pv } : {}),
         ...(e.bc ? { bc: e.bc } : {}),
         ...(e.df && e.df.length ? { df: e.df } : {}),
-        ...(e.nw && e.nw.length ? { nw: e.nw } : {}),
+        ...(e.nw && e.nw.length && !(e.pv && 0 === e.pv.n) ? { nw: e.nw } : {}),
         ...(e.bv && Object.keys(e.bv).length ? { bv: e.bv } : {}),
         at: Date.now(),
       },

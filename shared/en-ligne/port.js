@@ -295,7 +295,7 @@
   function presence() {
     if (document.hidden || !SO.got || !SO.can) return;
     const m = st.get("soc:me", null);
-    if (!m || !m.code) return;
+    if (!m || !m.code || (m.pv && 0 === m.pv.s)) return; /* statut masqué : aucune présence publiée */
     const g = jeuEnCours(),
       p = m.pr || { g: "", t: 0 },
       now = Date.now();
@@ -326,14 +326,15 @@
   function etat(uid, p) {
     const now = Date.now(),
       pr = (p && p.pr) || {},
-      der = Math.max(+pr.t || 0, (p && p.g && +p.g.t) || 0),
+      masque = !!(p && p.pv && 0 === p.pv.s),
+      der = masque ? 0 : Math.max(+pr.t || 0, (p && p.g && +p.g.t) || 0),
       on = der && now - der < EN_LIGNE,
       joue = on && pr.g && now - pr.t < EN_LIGNE ? nomJeu(pr.g) : "",
       libre =
         p &&
         ((p.ah && p.ah.w === SO.uid && p.ah.g && now - (+p.ah.t || 0) < 15 * MIN) ||
           (p.un && p.un.g && now - (+p.un.t || 0) < 15 * MIN));
-    return { der, on: !!on, joue, libre: !!libre };
+    return { der, on: !!on, joue, libre: !!libre, masque };
   }
   const nonLus = (f) => {
     try {
@@ -598,7 +599,7 @@
     })() : ""}</span>${barque(couleur(e, moi ? me : p), et.on)}<i class="pt-eau" style="top:${112 - 34 + 90 * 0.78}px"></i></div><h1 class="pt-nom">${esc2(nom)}</h1>`;
     if (moi) h += `<span class="pt-pil2">Mon profil · ${nAm} / 30 amis</span>`;
     else {
-      h += `<div class="pt-pils">${et.on ? '<span class="pt-enl"><i></i>En ligne</span>' : `<span class="pt-pil2">${esc2(et.der ? "Dernière visite : " + (/^(hier|longtemps)$/.test(depuis(et.der)) ? depuis(et.der) : "il y a " + depuis(et.der)) : "Pas encore venu au port")}</span>`}${et.joue ? `<span class="pt-wh pt-jo"><i>${icJeu((p.pr || {}).g)}</i>joue à ${esc2(et.joue)}</span>` : ""}</div>`;
+      h += `<div class="pt-pils">${et.on ? '<span class="pt-enl"><i></i>En ligne</span>' : `<span class="pt-pil2">${esc2(et.masque ? "Statut masqué" : et.der ? "Dernière visite : " + (/^(hier|longtemps)$/.test(depuis(et.der)) ? depuis(et.der) : "il y a " + depuis(et.der)) : "Pas encore venu au port")}</span>`}${et.joue ? `<span class="pt-wh pt-jo"><i>${icJeu((p.pr || {}).g)}</i>joue à ${esc2(et.joue)}</span>` : ""}</div>`;
       const dp = MOIS(Math.abs((me.fr || {})[e] || 0));
       dp && (h += `<small class="pt-dep">${dp}</small>`);
     }
@@ -608,7 +609,7 @@
       ? `<div class="pt-st"><div class="pt-btn ora pt-st2"><b>${g.n}</b><small>niveaux terminés</small></div><div class="pt-btn ver pt-st2"><b>${g.p}<span>/${"undefined" != typeof SMX ? SMX : 100}</span></b><small>étapes du conte</small></div></div>`
       : `<p class="pt-vide">Pas encore de progression : ${moi ? "elle apparaîtra dans un instant." : "ton ami doit ouvrir Calmos avec la dernière version."}</p>`;
     /* actions */
-    if (moi) h += `<button class="pt-wh pt-mod" data-a="pfEd">${ci(IC2.crayon, 34)}Modifier mon profil</button>`;
+    if (moi) h += `<button class="pt-wh pt-mod" data-a="pfEd">${ci(IC2.crayon, 34)}Modifier mon profil</button><button class="pt-wh pt-mod pv-bt" data-a="pvOpen">${ci(IC.cadenas, 34)}Confidentialité</button>`;
     else
       h +=
         `<button class="pt-btn vio pt-big" data-a="socJe" data-v="${esc2(e)}"><span class="pt-duo">${avatar(SO.uid, me, " d")}${avatar(e, p, " d")}</span><span class="pt-bt">Jouer ensemble</span><span class="pt-go">${IC2.go}</span></button>` +
@@ -674,10 +675,43 @@
   }
 
   function accueil(me) {
-    return `<div class="pt-bande" role="list" aria-label="Mes amis au port">${bande(me)}</div><div class="pt-corps">${pourToi()}${window.NOUV ? NOUV.accueil() : ""}<p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p></div>`;
+    return `<div class="pt-bande" role="list" aria-label="Mes amis au port">${bande(me)}</div><div class="pt-corps">${pourToi()}${window.NOUV ? NOUV.accueil() : ""}<button class="pt-wh pv-bt pv-ac" data-a="pvOpen">${ci(IC.cadenas, 30)}Confidentialité</button><p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p></div>${pvSheet(me)}`;
   }
 
 
+
+  /* ---------- Confidentialité : statut en ligne (s) et nouvelles dans le fil (n), me.pv = {s, n, t} ----------
+     Affichée d'office à la première arrivée sur Social (me.pv absent), puis via le bouton « Confidentialité »
+     (accueil et mon profil). Brouillon SO.pvD, enregistré d'un coup. Masqué = rien n'est publié (social.js). */
+  function pvSheet(me) {
+    if (!me || (me.pv && !SO.pvO)) return "";
+    const d = SO.pvD || (SO.pvD = { s: me.pv ? me.pv.s : 1, n: me.pv ? me.pv.n : 1 });
+    const ligne = (k, t, s) =>
+      `<button class="pv-r${d[k] ? " on" : ""}" role="switch" aria-checked="${d[k] ? "true" : "false"}" data-a="pvT" data-v="${k}"><span class="pv-tx"><b>${t}</b><small>${s}</small></span><i class="pv-sw" aria-hidden="true"></i></button>`;
+    return `<div class="pv-ov" role="dialog" aria-modal="true" aria-labelledby="pv-t"><div class="pv-p"><h2 id="pv-t">Ta confidentialité</h2><p class="pv-i">Choisis ce que tes amis peuvent voir de toi. Tu pourras changer d'avis quand tu veux, avec le bouton « Confidentialité ».</p>${ligne("s", "Mon statut en ligne", "Tes amis voient quand tu es en ligne, à quel jeu tu joues et ta dernière visite.")}${ligne("n", "Mes nouvelles dans le fil", "Ton niveau atteint et tes nouveaux animaux apparaissent dans « Quoi de neuf » chez tes amis.")}<div class="pv-ac2">${me.pv ? '<button class="pt-wh" data-a="pvX">Annuler</button>' : ""}<button class="pt-gal pt-gal2" data-a="pvOk">Valider</button></div></div></div>`;
+  }
+  Object.assign(act, {
+    pvOpen: () => {
+      const m = st.get("soc:me", null);
+      ((SO.pvO = 1), (SO.pvD = { s: m && m.pv ? m.pv.s : 1, n: m && m.pv ? m.pv.n : 1 }), socRefresh());
+    },
+    pvX: () => ((SO.pvO = 0), (SO.pvD = null), socRefresh()),
+    pvT: (k) => {
+      SO.pvD && ("s" === k || "n" === k) && ((SO.pvD[k] = SO.pvD[k] ? 0 : 1), socRefresh());
+    },
+    pvOk: () => {
+      const m = st.get("soc:me", null),
+        d = SO.pvD;
+      if (!m || !d) return;
+      m.pv = { s: d.s ? 1 : 0, n: d.n ? 1 : 0, t: Math.max(Date.now(), ((m.pv && +m.pv.t) || 0) + 1) };
+      (m.pv.s || delete m.pr, m.pv.n || (m.nw = []));
+      st.set("soc:me", m);
+      ((SO.pvO = 0), (SO.pvD = null), socLater(), socRefresh());
+      try {
+        shToast("Confidentialité enregistrée ✓");
+      } catch (e) {}
+    },
+  });
 
   /* ---------- Discussion (étape 5) : onglets Écrire, Autocollants, Défier, Cartes (bientôt) ---------- */
   const ICV = {
@@ -952,7 +986,7 @@
       if (!me || !(SO.pf === SO.uid || me.fr[SO.pf] > 0)) return _body.apply(this, arguments);
       SO.pfVu !== SO.pf && ((SO.pfVu = SO.pf), (SO.pm = ""), (SO.ptop = !1), (SO.ped = 0), (SO.pe = null));
       if (SO.ped && SO.pf === SO.uid) return scene(m, modifier(me), " v-pf v-mod");
-      return scene(m, profil(SO.pf, me, SO.pf === SO.uid ? socSelf(me) : SO.P[SO.pf]), " v-pf");
+      return scene(m, profil(SO.pf, me, SO.pf === SO.uid ? socSelf(me) : SO.P[SO.pf]) + (SO.pf === SO.uid ? pvSheet(me) : ""), " v-pf");
     }
     const me = st.get("soc:me", null),
       pret = "na" !== SO.st && (SO.can || (me && me.code)) && SO.got && me && me.code && me.nt > 0;

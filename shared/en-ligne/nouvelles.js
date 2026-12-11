@@ -85,7 +85,7 @@
         (!fx || nv.length) && st.set("nw:fx", [...new Set([...vu, ...A])].slice(-400));
       }
     } catch (e) {}
-    if (!L.length) return;
+    if (!L.length || (me.pv && 0 === me.pv.n)) return; /* fil masqué : rien n'est publié */
     ((me.nw = L.concat(me.nw || []).slice(0, 10)), st.set("soc:me", me));
   }
   const _mine = window.socMine;
@@ -167,7 +167,7 @@
   }
   const ligne = (f, x, nom) =>
     `<div class="pt-rw nw-rw">${nom ? avatar(f, SO.P[f] || {}, " nw-av") : ""}<div class="nw-t"><p>${nom ? `<b>${esc2(nomAmi(f))}</b> ` : ""}${texte(x)} <small class="mu">· ${ilya(x.t)}</small></p>${"n" === x.k ? bravo(f, x) : ""}</div></div>`;
-  const nouvellesDe = (f) => ((SO.P[f] && SO.P[f].nw) || []).filter((x) => Date.now() - x.t < 14 * JOUR);
+  const nouvellesDe = (f) => ((SO.P[f] && SO.P[f].nw && !(SO.P[f].pv && 0 === SO.P[f].pv.n) && SO.P[f].nw) || []).filter((x) => Date.now() - x.t < 14 * JOUR);
   function accueil() {
     const L = [];
     amis().forEach((f) => nouvellesDe(f).forEach((x) => L.push([f, x])));
