@@ -688,7 +688,10 @@
     const d = SO.pvD || (SO.pvD = { s: me.pv ? me.pv.s : 1, n: me.pv ? me.pv.n : 1 });
     const ligne = (k, t, s) =>
       `<button class="pv-r${d[k] ? " on" : ""}" role="switch" aria-checked="${d[k] ? "true" : "false"}" data-a="pvT" data-v="${k}"><span class="pv-tx"><b>${t}</b><small>${s}</small></span><i class="pv-sw" aria-hidden="true"></i></button>`;
-    return `<div class="pv-ov" role="dialog" aria-modal="true" aria-labelledby="pv-t"><div class="pv-p"><h2 id="pv-t">Ta confidentialité</h2><p class="pv-i">Choisis ce que tes amis peuvent voir de toi. Tu pourras changer d'avis quand tu veux, avec le bouton « Confidentialité ».</p>${ligne("s", "Mon statut en ligne", "Tes amis voient quand tu es en ligne, à quel jeu tu joues et ta dernière visite.")}${ligne("n", "Mes nouvelles dans le fil", "Ton niveau atteint et tes nouveaux animaux apparaissent dans « Quoi de neuf » chez tes amis.")}<div class="pv-ac2">${me.pv ? '<button class="pt-wh" data-a="pvX">Annuler</button>' : ""}<button class="pt-gal pt-gal2" data-a="pvOk">Valider</button></div></div></div>`;
+    /* la feuille s'arrête au-dessus de la barre de navigation (sinon « Valider » passe dessous) */
+    const nv = document.getElementById("nav"),
+      bas = nv ? Math.max(0, Math.round(window.innerHeight - nv.getBoundingClientRect().top)) + 6 : 0;
+    return `<div class="pv-ov" style="bottom:${bas}px" role="dialog" aria-modal="true" aria-labelledby="pv-t"><div class="pv-p"><h2 id="pv-t">Ta confidentialité</h2><p class="pv-i">Choisis ce que tes amis peuvent voir de toi. Tu pourras changer d'avis quand tu veux, avec le bouton « Confidentialité ».</p>${ligne("s", "Mon statut en ligne", "Tes amis voient quand tu es en ligne, à quel jeu tu joues et ta dernière visite.")}${ligne("n", "Mes nouvelles dans le fil", "Ton niveau atteint et tes nouveaux animaux apparaissent dans « Quoi de neuf » chez tes amis.")}<div class="pv-ac2">${me.pv ? '<button class="pt-wh" data-a="pvX">Annuler</button>' : ""}<button class="pt-gal pt-gal2" data-a="pvOk">Valider</button></div></div></div>`;
   }
   Object.assign(act, {
     pvOpen: () => {

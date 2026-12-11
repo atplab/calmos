@@ -99935,7 +99935,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1803 · gs1055";
+const APPV = "v1804 · gs1056";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -224203,7 +224203,9 @@ body.calm .pt-bul {
 }
 .pv-ov {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  top: 0;
+  bottom: 0;
   z-index: 60;
   display: flex;
   align-items: flex-end;
@@ -224213,10 +224215,11 @@ body.calm .pt-bul {
 .pv-p {
   width: min(520px, 100%);
   box-sizing: border-box;
-  max-height: 92dvh;
+  max-height: 100%;
   overflow: auto;
-  padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
-  border-radius: 26px 26px 0 0;
+  padding: 22px 18px 18px;
+  border-radius: 26px;
+  margin: 0 8px;
   background: linear-gradient(180deg, #fff7e8, #ffe9c8);
   color: #123a63;
   font-family: "Nunito Sans", system-ui, sans-serif;
@@ -224989,7 +224992,10 @@ body.calm .pt-bul {
     const d = SO.pvD || (SO.pvD = { s: me.pv ? me.pv.s : 1, n: me.pv ? me.pv.n : 1 });
     const ligne = (k, t, s) =>
       `<button class="pv-r${d[k] ? " on" : ""}" role="switch" aria-checked="${d[k] ? "true" : "false"}" data-a="pvT" data-v="${k}"><span class="pv-tx"><b>${t}</b><small>${s}</small></span><i class="pv-sw" aria-hidden="true"></i></button>`;
-    return `<div class="pv-ov" role="dialog" aria-modal="true" aria-labelledby="pv-t"><div class="pv-p"><h2 id="pv-t">Ta confidentialité</h2><p class="pv-i">Choisis ce que tes amis peuvent voir de toi. Tu pourras changer d'avis quand tu veux, avec le bouton « Confidentialité ».</p>${ligne("s", "Mon statut en ligne", "Tes amis voient quand tu es en ligne, à quel jeu tu joues et ta dernière visite.")}${ligne("n", "Mes nouvelles dans le fil", "Ton niveau atteint et tes nouveaux animaux apparaissent dans « Quoi de neuf » chez tes amis.")}<div class="pv-ac2">${me.pv ? '<button class="pt-wh" data-a="pvX">Annuler</button>' : ""}<button class="pt-gal pt-gal2" data-a="pvOk">Valider</button></div></div></div>`;
+    /* la feuille s'arrête au-dessus de la barre de navigation (sinon « Valider » passe dessous) */
+    const nv = document.getElementById("nav"),
+      bas = nv ? Math.max(0, Math.round(window.innerHeight - nv.getBoundingClientRect().top)) + 6 : 0;
+    return `<div class="pv-ov" style="bottom:${bas}px" role="dialog" aria-modal="true" aria-labelledby="pv-t"><div class="pv-p"><h2 id="pv-t">Ta confidentialité</h2><p class="pv-i">Choisis ce que tes amis peuvent voir de toi. Tu pourras changer d'avis quand tu veux, avec le bouton « Confidentialité ».</p>${ligne("s", "Mon statut en ligne", "Tes amis voient quand tu es en ligne, à quel jeu tu joues et ta dernière visite.")}${ligne("n", "Mes nouvelles dans le fil", "Ton niveau atteint et tes nouveaux animaux apparaissent dans « Quoi de neuf » chez tes amis.")}<div class="pv-ac2">${me.pv ? '<button class="pt-wh" data-a="pvX">Annuler</button>' : ""}<button class="pt-gal pt-gal2" data-a="pvOk">Valider</button></div></div></div>`;
   }
   Object.assign(act, {
     pvOpen: () => {

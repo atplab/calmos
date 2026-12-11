@@ -1854,7 +1854,9 @@ body.calm .pt-bul {
 }
 .pv-ov {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  top: 0;
+  bottom: 0;
   z-index: 60;
   display: flex;
   align-items: flex-end;
@@ -1864,10 +1866,11 @@ body.calm .pt-bul {
 .pv-p {
   width: min(520px, 100%);
   box-sizing: border-box;
-  max-height: 92dvh;
+  max-height: 100%;
   overflow: auto;
-  padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
-  border-radius: 26px 26px 0 0;
+  padding: 22px 18px 18px;
+  border-radius: 26px;
+  margin: 0 8px;
   background: linear-gradient(180deg, #fff7e8, #ffe9c8);
   color: #123a63;
   font-family: "Nunito Sans", system-ui, sans-serif;
