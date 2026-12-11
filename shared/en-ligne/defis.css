@@ -1,0 +1,312 @@
+/* Social étape 6 : défis entre amis (defis.js) */
+.df-tw {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.df-tw > .pt-tl {
+  flex: 1;
+}
+.df-tw > .pt-nd {
+  top: -6px !important;
+  right: -4px !important;
+}
+.df {
+  gap: 14px;
+}
+/* carte d'un défi à jouer (maquette Defi : « Maëlle te défie ») */
+.df-c {
+  background: rgba(10, 22, 60, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 24px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #fff;
+}
+.df-ey {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font:
+    800 12px "Nunito Sans",
+    system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+.df-ey span {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.df-ti {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font:
+    600 22px Fraunces,
+    Georgia,
+    serif;
+  line-height: 1.2;
+}
+.df-ti i {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+.df-ti i svg {
+  width: 100%;
+  height: 100%;
+}
+.df-vs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.df-bx {
+  flex: 1;
+  min-width: 0;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 18px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+.df-bx b {
+  font:
+    600 20px Fraunces,
+    Georgia,
+    serif;
+}
+.df-bx small {
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.9;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.df-co {
+  font:
+    600 16px Fraunces,
+    Georgia,
+    serif;
+  opacity: 0.8;
+}
+.df-rg {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #e6f0fa;
+}
+.df-rg2 {
+  margin-top: 4px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.df-go {
+  height: 48px;
+  font-size: 15px;
+}
+.df-cf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 800;
+}
+.df-cf > span {
+  flex: 1 1 100%;
+  text-align: center;
+}
+.df-non {
+  background: rgba(255, 255, 255, 0.85);
+}
+.df-gn {
+  flex: none;
+  font:
+    900 13px "Nunito Sans",
+    system-ui,
+    sans-serif;
+  color: #ffe9a8;
+}
+/* nouveau défi */
+.df-qui {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(10, 22, 60, 0.42);
+  border-radius: 20px;
+  padding: 10px 12px;
+}
+.df-qui p {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+}
+.df-jx {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 8px;
+}
+.df-j {
+  border: 0;
+  border-radius: 16px;
+  background: rgba(10, 22, 60, 0.42);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px 8px;
+  font:
+    800 11.5px "Nunito Sans",
+    system-ui,
+    sans-serif;
+  line-height: 1.15;
+  text-align: center;
+}
+.df-j i {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+.df-j i svg {
+  width: 100%;
+  height: 100%;
+}
+.df-j.on {
+  background: rgba(95, 208, 180, 0.45);
+  box-shadow: inset 0 0 0 2.5px #fff;
+}
+.df-nv {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(10, 22, 60, 0.42);
+  border-radius: 20px;
+  padding: 10px 12px;
+}
+.df-nv p {
+  flex: 1;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.df-nv b {
+  font:
+    600 22px Fraunces,
+    Georgia,
+    serif;
+}
+.df-nv small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #d6e6f4;
+}
+.df-pm {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #123a63;
+  font:
+    900 24px/1 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  box-shadow: 0 3px 10px rgba(0, 30, 70, 0.2);
+}
+.df-pm:disabled {
+  opacity: 0.45;
+}
+.df .pt-rwb:disabled {
+  opacity: 0.55;
+}
+.df-la {
+  border-radius: 22px;
+  padding: 12px 14px;
+  gap: 12px;
+  margin-top: 4px;
+}
+.df-la > span:nth-child(2) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.df-la b {
+  font:
+    900 15px "Nunito Sans",
+    system-ui,
+    sans-serif;
+}
+.df-la small {
+  font-size: 12px;
+  font-weight: 700;
+}
+.df-fl {
+  font:
+    900 22px "Nunito Sans",
+    system-ui,
+    sans-serif;
+}
+.df-cvb {
+  width: 100%;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.df-cvb > span:nth-child(2) {
+  flex: 1;
+  text-align: left;
+}
+/* écran de fin d'un essai */
+.dffin .dfey {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-weight: 800;
+}
+.dffin .dfey .pt-ci {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff 0 30%, #dfe9ff 100%);
+  display: grid;
+  place-items: center;
+}
+.dffin .dfey .pt-ci svg {
+  width: 68%;
+  height: 68%;
+}
+.dffin .dfj {
+  margin: 0;
+  font-weight: 700;
+}
+.dffin .dflui {
+  font-weight: 700;
+}
+.df-tw > .pt-tl {
+  text-align: left;
+}
+.df-tw > .pt-tl small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

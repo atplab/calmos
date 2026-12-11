@@ -121,6 +121,47 @@ function socMerge(e, t) {
         (+e.pr.t || 0) > ((a.pr && a.pr.t) || 0) &&
         (a.pr = { g: "string" == typeof e.pr.g && /^[a-z0-9]{0,16}$/.test(e.pr.g) ? e.pr.g : "", t: +e.pr.t || 0 });
       "string" == typeof e.bc && /^#[0-9a-f]{6}$/.test(e.bc) && (a.bc = e.bc);
+      /* Quoi de neuf (nouvelles.js) : nw = mes nouvelles [{i, k "n" niveau | "f" poisson, g, n, f, t}] (14 j, ≤ 10) ;
+         bv = mes bravos {"<auteur>~<id>": heure} (21 j, ≤ 60) */
+      Array.isArray(e.nw) &&
+        e.nw.forEach((d) => {
+          if (!d || "object" != typeof d || "string" != typeof d.i || !/^[a-z0-9]{4,16}$/.test(d.i) || ("n" !== d.k && "f" !== d.k)) return;
+          const t = Math.max(0, Math.min(1e13, Math.floor(+d.t) || 0));
+          if (Date.now() - t > 12096e5) return;
+          const x = { i: d.i, k: d.k, t };
+          if ("n" === d.k) {
+            if ("string" != typeof d.g || !/^[a-z0-9]{1,16}$/.test(d.g)) return;
+            ((x.g = d.g), (x.n = Math.max(0, Math.min(1e6, Math.floor(+d.n) || 0))));
+          } else {
+            if ("string" != typeof d.f || !/^[a-z0-9_]{1,24}$/.test(d.f)) return;
+            x.f = d.f;
+          }
+          const m = a.nw || (a.nw = []);
+          m.some((y) => y.i === x.i) || m.push(x);
+        });
+      e.bv &&
+        "object" == typeof e.bv &&
+        !Array.isArray(e.bv) &&
+        Object.entries(e.bv).forEach(([k, t]) => {
+          const q = /^([A-Za-z0-9_-]{1,128})~([a-z0-9]{4,16})$/.exec(k);
+          if (!q || !SOK.test(q[1])) return;
+          t = Math.max(0, Math.min(1e13, Math.floor(+t) || 0));
+          if (!t || Date.now() - t > 18144e5) return;
+          const b = a.bv || (a.bv = {});
+          t > (b[k] || 0) && (b[k] = t);
+        });
+      /* défis entre amis (defis.js) : df = [{i, a, g, l, o, t, e, b, z, r, p, u}], le plus récent (u) gagne par défi */
+      Array.isArray(e.df) &&
+        e.df.forEach((d) => {
+          if (!d || "object" != typeof d || "string" != typeof d.i || !/^[a-z0-9]{4,16}$/.test(d.i) || !SOK.test(d.a)) return;
+          if ("string" != typeof d.g || !/^[a-z0-9]{1,16}$/.test(d.g)) return;
+          const n = (x, m) => Math.max(0, Math.min(m, Math.floor(+x) || 0)),
+            x = { i: d.i, a: d.a, g: d.g, l: n(d.l, 1e6), o: d.o ? 1 : 0, t: n(d.t, 1e13), e: n(d.e, 3), b: n(d.b, 36e7), z: d.z ? 1 : 0, r: d.r ? 1 : 0, p: d.p ? 1 : 0, u: n(d.u, 1e13) };
+          if (Date.now() - x.t > 18144e5) return;
+          const m = a.df || (a.df = []),
+            k = m.findIndex((y) => y.i === x.i);
+          k < 0 ? m.push(x) : x.u > m[k].u && (m[k] = x);
+        });
       e.pf &&
         "object" == typeof e.pf &&
         (+e.pf.t || 0) >= ((a.pf && a.pf.t) || 0) &&
@@ -232,6 +273,9 @@ function socMerge(e, t) {
         });
     }),
     a.nt < 0 && (a.nt = 0),
+    a.df && (a.df = a.df.sort((x, y) => y.t - x.t).slice(0, 12)),
+    a.nw && (a.nw = a.nw.sort((x, y) => y.t - x.t).slice(0, 10)),
+    a.bv && (a.bv = Object.fromEntries(Object.entries(a.bv).sort((x, y) => y[1] - x[1]).slice(0, 60))),
     a
   );
 }
@@ -245,6 +289,9 @@ const socKey = (e) =>
     e.pf ? [e.pf.v, e.pf.t] : 0,
     e.pr ? [e.pr.g, e.pr.t] : 0,
     e.bc || 0,
+    e.df ? JSON.stringify(e.df) : 0,
+    e.nw ? JSON.stringify(e.nw) : 0,
+    e.bv ? JSON.stringify(Object.entries(e.bv).sort()) : 0,
     e.w,
     e.q,
     e.av,
@@ -440,6 +487,9 @@ async function socPush() {
         pf: e.pf || { v: "", t: 0 },
         ...(e.pr ? { pr: e.pr } : {}),
         ...(e.bc ? { bc: e.bc } : {}),
+        ...(e.df && e.df.length ? { df: e.df } : {}),
+        ...(e.nw && e.nw.length ? { nw: e.nw } : {}),
+        ...(e.bv && Object.keys(e.bv).length ? { bv: e.bv } : {}),
         at: Date.now(),
       },
         K = JSON.stringify(Object.assign({}, D, { g: Object.assign({}, D.g, { t: 0 }), at: 0 }));

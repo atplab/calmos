@@ -464,7 +464,7 @@
   }
   function pourToi() {
     return `<div class="pt-h2r"><h2 class="pt-h2">Pour toi</h2><button class="pt-btn tea pt-mes" data-a="ptAmis">${ci(IC.amis, 32)}Mes amis</button></div>
-<div class="pt-row"><div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.defi, 32)}<span><b>Défis</b><small>bientôt</small></span></div><div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.cadenas, 32)}<span><b>Bouteilles</b><small>bientôt</small></span></div></div>
+<div class="pt-row">${window.DEFIS ? DEFIS.tuile() : `<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.defi, 32)}<span><b>Défis</b><small>bientôt</small></span></div>`}<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.cadenas, 32)}<span><b>Bouteilles</b><small>bientôt</small></span></div></div>
 <div class="pt-btn soon pt-deco" aria-disabled="true">${ci(IC.deco, 44)}<span><b>La déco de la semaine</b><small>bientôt</small></span></div>
 <div class="pt-row"><button class="pt-btn vio pt-gr" data-a="rmNewS">${ci(IC.salon, 36)}Créer un salon</button><button class="pt-btn tea pt-gr" data-a="rmCodeS">${ci(IC.code, 36)}Entrer un code</button></div>`;
   }
@@ -614,6 +614,8 @@
         `<button class="pt-btn vio pt-big" data-a="socJe" data-v="${esc2(e)}"><span class="pt-duo">${avatar(SO.uid, me, " d")}${avatar(e, p, " d")}</span><span class="pt-bt">Jouer ensemble</span><span class="pt-go">${IC2.go}</span></button>` +
         `<div class="pt-row"><span class="pt-ndw"><button class="pt-btn tea pt-mid" data-a="cvOpen" data-v="${esc2(e)}">${ci(IC2.ecrire)}Écrire</button>${u ? '<i class="ndot pt-nd"></i>' : ""}</span><button class="pt-btn ora pt-mid" data-a="ptDefi" data-v="${esc2(e)}">${ci(IC.defi)}Défier</button></div>` +
         `<div class="pt-row"><div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC2.aquarium, 32)}<span class="pt-sm">Son aquarium · bientôt</span></div><div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC.cadenas, 32)}<span class="pt-sm">Bouteille · bientôt</span></div></div>`;
+    /* nouvelles (étape 7) : celles de l'ami, ou mes bravos reçus */
+    window.NOUV && (h += NOUV.profil(e, moi, nom));
     /* jeux préférés */
     h += `<h2 class="pt-h2 pt-h2s">${moi ? "Mes" : "Ses"} jeux préférés</h2>`;
     if (!J.length) h += `<p class="pt-vide">${g && !g.j && !moi ? "Ton ami doit mettre à jour Calmos pour afficher ses jeux." : "Aucun niveau terminé pour l'instant."}</p>`;
@@ -672,7 +674,7 @@
   }
 
   function accueil(me) {
-    return `<div class="pt-bande" role="list" aria-label="Mes amis au port">${bande(me)}</div><div class="pt-corps">${pourToi()}<p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p></div>`;
+    return `<div class="pt-bande" role="list" aria-label="Mes amis au port">${bande(me)}</div><div class="pt-corps">${pourToi()}${window.NOUV ? NOUV.accueil() : ""}<p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p></div>`;
   }
 
 
@@ -749,7 +751,7 @@
         .map((k) => `<button class="pt-cvsb" data-a="stkSend" data-v="${k}" aria-label="Envoyer l'autocollant ${esc2(STK[k].t || STK[k].l)}">${stkSvg(k)}</button>`)
         .join("")}</div>`;
     else if ("def" === P)
-      pn = `<small class="pt-cvt">Inviter ${esc2(nm)} à une partie</small><div class="pt-cvg">${JEUX2.map(([g, n]) => `<button class="pt-btn vio pt-cvgb" data-a="cvPg" data-v="${g}:${esc2(f)}">${n}</button>`).join("")}</div><div class="pt-btn soon pt-cvds" aria-disabled="true">${ci(IC.defi, 32)}<span>Défi de score sur un niveau · bientôt</span></div>`;
+      pn = `<small class="pt-cvt">Inviter ${esc2(nm)} à une partie</small><div class="pt-cvg">${JEUX2.map(([g, n]) => `<button class="pt-btn vio pt-cvgb" data-a="cvPg" data-v="${g}:${esc2(f)}">${n}</button>`).join("")}</div>${window.DEFIS ? DEFIS.bouton(f) : `<div class="pt-btn soon pt-cvds" aria-disabled="true">${ci(IC.defi, 32)}<span>Défi de score sur un niveau · bientôt</span></div>`}`;
     else pn = `<div class="pt-btn soon pt-cvds pt-cvcr" aria-disabled="true">${ci(IC.cadenas)}<p><b>Bouteilles de cartes · bientôt</b><small>Tu pourras envoyer une carte en double à ${esc2(nm)}.</small></p></div>`;
     const T = (k, t) => `<button role="tab" class="pt-cvtb${P === k ? " on" : ""}" aria-selected="${P === k}" data-a="ptCvT" data-v="${k}">${ci(ICV[k], 34)}${t}</button>`;
     return `${SO.cvErr ? `<p class="pt-mms err">${esc2(SO.cvErr)}</p>` : ""}<div class="pt-cvpn">${pn}</div><div class="pt-cvtabs" role="tablist">${T("msg", "Écrire")}${T("stk", "Autocollants")}${T("def", "Défier")}${T("crd", "Cartes")}</div>`;
@@ -955,6 +957,7 @@
     const me = st.get("soc:me", null),
       pret = "na" !== SO.st && (SO.can || (me && me.code)) && SO.got && me && me.code && me.nt > 0;
     if (!pret) return scene(m, `<div class="pt-corps pt-att">${_body.apply(this, arguments)}</div>`);
+    if ("defis" === SO.vw && window.DEFIS) return scene(m, DEFIS.page(me), " v-amis v-defis");
     return "amis" === SO.vw ? scene(m, amis(me), " v-amis") : scene(m, accueil(me));
   };
   const _scr = window.socScreen;
@@ -973,8 +976,8 @@
     const h = document.querySelector("#app > header.top"),
       t = h && h.querySelector("h1");
     if (!t) return;
-    const a = "amis" === SO.vw && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
-      x = a ? "Mes amis" : "Social";
+    const a = ("amis" === SO.vw || "defis" === SO.vw) && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
+      x = a ? ("defis" === SO.vw ? "Défis" : "Mes amis") : "Social";
     t.textContent !== x && (t.textContent = x);
     let b = h.querySelector(".pt-ret");
     a && !b && ((b = document.createElement("button")), (b.className = "pt-ret"), (b.dataset.a = "ptPort"), b.setAttribute("aria-label", "Retour au port"), (b.innerHTML = RET), h.insertBefore(b, t));
@@ -1125,5 +1128,5 @@
       }, 60);
     },
   });
-  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme };
+  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, esc2, icJeu, jeuDe, fondDe, NOMAQ };
 })();

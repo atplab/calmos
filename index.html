@@ -99935,7 +99935,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1800 · gs1052";
+const APPV = "v1802 · gs1054";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -106675,6 +106675,47 @@ function socMerge(e, t) {
         (+e.pr.t || 0) > ((a.pr && a.pr.t) || 0) &&
         (a.pr = { g: "string" == typeof e.pr.g && /^[a-z0-9]{0,16}$/.test(e.pr.g) ? e.pr.g : "", t: +e.pr.t || 0 });
       "string" == typeof e.bc && /^#[0-9a-f]{6}$/.test(e.bc) && (a.bc = e.bc);
+      /* Quoi de neuf (nouvelles.js) : nw = mes nouvelles [{i, k "n" niveau | "f" poisson, g, n, f, t}] (14 j, ≤ 10) ;
+         bv = mes bravos {"<auteur>~<id>": heure} (21 j, ≤ 60) */
+      Array.isArray(e.nw) &&
+        e.nw.forEach((d) => {
+          if (!d || "object" != typeof d || "string" != typeof d.i || !/^[a-z0-9]{4,16}$/.test(d.i) || ("n" !== d.k && "f" !== d.k)) return;
+          const t = Math.max(0, Math.min(1e13, Math.floor(+d.t) || 0));
+          if (Date.now() - t > 12096e5) return;
+          const x = { i: d.i, k: d.k, t };
+          if ("n" === d.k) {
+            if ("string" != typeof d.g || !/^[a-z0-9]{1,16}$/.test(d.g)) return;
+            ((x.g = d.g), (x.n = Math.max(0, Math.min(1e6, Math.floor(+d.n) || 0))));
+          } else {
+            if ("string" != typeof d.f || !/^[a-z0-9_]{1,24}$/.test(d.f)) return;
+            x.f = d.f;
+          }
+          const m = a.nw || (a.nw = []);
+          m.some((y) => y.i === x.i) || m.push(x);
+        });
+      e.bv &&
+        "object" == typeof e.bv &&
+        !Array.isArray(e.bv) &&
+        Object.entries(e.bv).forEach(([k, t]) => {
+          const q = /^([A-Za-z0-9_-]{1,128})~([a-z0-9]{4,16})$/.exec(k);
+          if (!q || !SOK.test(q[1])) return;
+          t = Math.max(0, Math.min(1e13, Math.floor(+t) || 0));
+          if (!t || Date.now() - t > 18144e5) return;
+          const b = a.bv || (a.bv = {});
+          t > (b[k] || 0) && (b[k] = t);
+        });
+      /* défis entre amis (defis.js) : df = [{i, a, g, l, o, t, e, b, z, r, p, u}], le plus récent (u) gagne par défi */
+      Array.isArray(e.df) &&
+        e.df.forEach((d) => {
+          if (!d || "object" != typeof d || "string" != typeof d.i || !/^[a-z0-9]{4,16}$/.test(d.i) || !SOK.test(d.a)) return;
+          if ("string" != typeof d.g || !/^[a-z0-9]{1,16}$/.test(d.g)) return;
+          const n = (x, m) => Math.max(0, Math.min(m, Math.floor(+x) || 0)),
+            x = { i: d.i, a: d.a, g: d.g, l: n(d.l, 1e6), o: d.o ? 1 : 0, t: n(d.t, 1e13), e: n(d.e, 3), b: n(d.b, 36e7), z: d.z ? 1 : 0, r: d.r ? 1 : 0, p: d.p ? 1 : 0, u: n(d.u, 1e13) };
+          if (Date.now() - x.t > 18144e5) return;
+          const m = a.df || (a.df = []),
+            k = m.findIndex((y) => y.i === x.i);
+          k < 0 ? m.push(x) : x.u > m[k].u && (m[k] = x);
+        });
       e.pf &&
         "object" == typeof e.pf &&
         (+e.pf.t || 0) >= ((a.pf && a.pf.t) || 0) &&
@@ -106786,6 +106827,9 @@ function socMerge(e, t) {
         });
     }),
     a.nt < 0 && (a.nt = 0),
+    a.df && (a.df = a.df.sort((x, y) => y.t - x.t).slice(0, 12)),
+    a.nw && (a.nw = a.nw.sort((x, y) => y.t - x.t).slice(0, 10)),
+    a.bv && (a.bv = Object.fromEntries(Object.entries(a.bv).sort((x, y) => y[1] - x[1]).slice(0, 60))),
     a
   );
 }
@@ -106799,6 +106843,9 @@ const socKey = (e) =>
     e.pf ? [e.pf.v, e.pf.t] : 0,
     e.pr ? [e.pr.g, e.pr.t] : 0,
     e.bc || 0,
+    e.df ? JSON.stringify(e.df) : 0,
+    e.nw ? JSON.stringify(e.nw) : 0,
+    e.bv ? JSON.stringify(Object.entries(e.bv).sort()) : 0,
     e.w,
     e.q,
     e.av,
@@ -106994,6 +107041,9 @@ async function socPush() {
         pf: e.pf || { v: "", t: 0 },
         ...(e.pr ? { pr: e.pr } : {}),
         ...(e.bc ? { bc: e.bc } : {}),
+        ...(e.df && e.df.length ? { df: e.df } : {}),
+        ...(e.nw && e.nw.length ? { nw: e.nw } : {}),
+        ...(e.bv && Object.keys(e.bv).length ? { bv: e.bv } : {}),
         at: Date.now(),
       },
         K = JSON.stringify(Object.assign({}, D, { g: Object.assign({}, D.g, { t: 0 }), at: 0 }));
@@ -224599,7 +224649,7 @@ body.calm .pt-bul {
   }
   function pourToi() {
     return `<div class="pt-h2r"><h2 class="pt-h2">Pour toi</h2><button class="pt-btn tea pt-mes" data-a="ptAmis">${ci(IC.amis, 32)}Mes amis</button></div>
-<div class="pt-row"><div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.defi, 32)}<span><b>Défis</b><small>bientôt</small></span></div><div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.cadenas, 32)}<span><b>Bouteilles</b><small>bientôt</small></span></div></div>
+<div class="pt-row">${window.DEFIS ? DEFIS.tuile() : `<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.defi, 32)}<span><b>Défis</b><small>bientôt</small></span></div>`}<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.cadenas, 32)}<span><b>Bouteilles</b><small>bientôt</small></span></div></div>
 <div class="pt-btn soon pt-deco" aria-disabled="true">${ci(IC.deco, 44)}<span><b>La déco de la semaine</b><small>bientôt</small></span></div>
 <div class="pt-row"><button class="pt-btn vio pt-gr" data-a="rmNewS">${ci(IC.salon, 36)}Créer un salon</button><button class="pt-btn tea pt-gr" data-a="rmCodeS">${ci(IC.code, 36)}Entrer un code</button></div>`;
   }
@@ -224749,6 +224799,8 @@ body.calm .pt-bul {
         `<button class="pt-btn vio pt-big" data-a="socJe" data-v="${esc2(e)}"><span class="pt-duo">${avatar(SO.uid, me, " d")}${avatar(e, p, " d")}</span><span class="pt-bt">Jouer ensemble</span><span class="pt-go">${IC2.go}</span></button>` +
         `<div class="pt-row"><span class="pt-ndw"><button class="pt-btn tea pt-mid" data-a="cvOpen" data-v="${esc2(e)}">${ci(IC2.ecrire)}Écrire</button>${u ? '<i class="ndot pt-nd"></i>' : ""}</span><button class="pt-btn ora pt-mid" data-a="ptDefi" data-v="${esc2(e)}">${ci(IC.defi)}Défier</button></div>` +
         `<div class="pt-row"><div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC2.aquarium, 32)}<span class="pt-sm">Son aquarium · bientôt</span></div><div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC.cadenas, 32)}<span class="pt-sm">Bouteille · bientôt</span></div></div>`;
+    /* nouvelles (étape 7) : celles de l'ami, ou mes bravos reçus */
+    window.NOUV && (h += NOUV.profil(e, moi, nom));
     /* jeux préférés */
     h += `<h2 class="pt-h2 pt-h2s">${moi ? "Mes" : "Ses"} jeux préférés</h2>`;
     if (!J.length) h += `<p class="pt-vide">${g && !g.j && !moi ? "Ton ami doit mettre à jour Calmos pour afficher ses jeux." : "Aucun niveau terminé pour l'instant."}</p>`;
@@ -224807,7 +224859,7 @@ body.calm .pt-bul {
   }
 
   function accueil(me) {
-    return `<div class="pt-bande" role="list" aria-label="Mes amis au port">${bande(me)}</div><div class="pt-corps">${pourToi()}<p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p></div>`;
+    return `<div class="pt-bande" role="list" aria-label="Mes amis au port">${bande(me)}</div><div class="pt-corps">${pourToi()}${window.NOUV ? NOUV.accueil() : ""}<p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p></div>`;
   }
 
 
@@ -224884,7 +224936,7 @@ body.calm .pt-bul {
         .map((k) => `<button class="pt-cvsb" data-a="stkSend" data-v="${k}" aria-label="Envoyer l'autocollant ${esc2(STK[k].t || STK[k].l)}">${stkSvg(k)}</button>`)
         .join("")}</div>`;
     else if ("def" === P)
-      pn = `<small class="pt-cvt">Inviter ${esc2(nm)} à une partie</small><div class="pt-cvg">${JEUX2.map(([g, n]) => `<button class="pt-btn vio pt-cvgb" data-a="cvPg" data-v="${g}:${esc2(f)}">${n}</button>`).join("")}</div><div class="pt-btn soon pt-cvds" aria-disabled="true">${ci(IC.defi, 32)}<span>Défi de score sur un niveau · bientôt</span></div>`;
+      pn = `<small class="pt-cvt">Inviter ${esc2(nm)} à une partie</small><div class="pt-cvg">${JEUX2.map(([g, n]) => `<button class="pt-btn vio pt-cvgb" data-a="cvPg" data-v="${g}:${esc2(f)}">${n}</button>`).join("")}</div>${window.DEFIS ? DEFIS.bouton(f) : `<div class="pt-btn soon pt-cvds" aria-disabled="true">${ci(IC.defi, 32)}<span>Défi de score sur un niveau · bientôt</span></div>`}`;
     else pn = `<div class="pt-btn soon pt-cvds pt-cvcr" aria-disabled="true">${ci(IC.cadenas)}<p><b>Bouteilles de cartes · bientôt</b><small>Tu pourras envoyer une carte en double à ${esc2(nm)}.</small></p></div>`;
     const T = (k, t) => `<button role="tab" class="pt-cvtb${P === k ? " on" : ""}" aria-selected="${P === k}" data-a="ptCvT" data-v="${k}">${ci(ICV[k], 34)}${t}</button>`;
     return `${SO.cvErr ? `<p class="pt-mms err">${esc2(SO.cvErr)}</p>` : ""}<div class="pt-cvpn">${pn}</div><div class="pt-cvtabs" role="tablist">${T("msg", "Écrire")}${T("stk", "Autocollants")}${T("def", "Défier")}${T("crd", "Cartes")}</div>`;
@@ -225090,6 +225142,7 @@ body.calm .pt-bul {
     const me = st.get("soc:me", null),
       pret = "na" !== SO.st && (SO.can || (me && me.code)) && SO.got && me && me.code && me.nt > 0;
     if (!pret) return scene(m, `<div class="pt-corps pt-att">${_body.apply(this, arguments)}</div>`);
+    if ("defis" === SO.vw && window.DEFIS) return scene(m, DEFIS.page(me), " v-amis v-defis");
     return "amis" === SO.vw ? scene(m, amis(me), " v-amis") : scene(m, accueil(me));
   };
   const _scr = window.socScreen;
@@ -225108,8 +225161,8 @@ body.calm .pt-bul {
     const h = document.querySelector("#app > header.top"),
       t = h && h.querySelector("h1");
     if (!t) return;
-    const a = "amis" === SO.vw && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
-      x = a ? "Mes amis" : "Social";
+    const a = ("amis" === SO.vw || "defis" === SO.vw) && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
+      x = a ? ("defis" === SO.vw ? "Défis" : "Mes amis") : "Social";
     t.textContent !== x && (t.textContent = x);
     let b = h.querySelector(".pt-ret");
     a && !b && ((b = document.createElement("button")), (b.className = "pt-ret"), (b.dataset.a = "ptPort"), b.setAttribute("aria-label", "Retour au port"), (b.innerHTML = RET), h.insertBefore(b, t));
@@ -225260,7 +225313,1127 @@ body.calm .pt-bul {
       }, 60);
     },
   });
-  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme };
+  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, esc2, icJeu, jeuDe, fondDe, NOMAQ };
+})();
+</script><style id="dfc">/* Social étape 6 : défis entre amis (defis.js) */
+.df-tw {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.df-tw > .pt-tl {
+  flex: 1;
+}
+.df-tw > .pt-nd {
+  top: -6px !important;
+  right: -4px !important;
+}
+.df {
+  gap: 14px;
+}
+/* carte d'un défi à jouer (maquette Defi : « Maëlle te défie ») */
+.df-c {
+  background: rgba(10, 22, 60, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 24px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #fff;
+}
+.df-ey {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font:
+    800 12px "Nunito Sans",
+    system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+.df-ey span {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.df-ti {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font:
+    600 22px Fraunces,
+    Georgia,
+    serif;
+  line-height: 1.2;
+}
+.df-ti i {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+.df-ti i svg {
+  width: 100%;
+  height: 100%;
+}
+.df-vs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.df-bx {
+  flex: 1;
+  min-width: 0;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 18px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+.df-bx b {
+  font:
+    600 20px Fraunces,
+    Georgia,
+    serif;
+}
+.df-bx small {
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.9;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.df-co {
+  font:
+    600 16px Fraunces,
+    Georgia,
+    serif;
+  opacity: 0.8;
+}
+.df-rg {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #e6f0fa;
+}
+.df-rg2 {
+  margin-top: 4px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.df-go {
+  height: 48px;
+  font-size: 15px;
+}
+.df-cf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 800;
+}
+.df-cf > span {
+  flex: 1 1 100%;
+  text-align: center;
+}
+.df-non {
+  background: rgba(255, 255, 255, 0.85);
+}
+.df-gn {
+  flex: none;
+  font:
+    900 13px "Nunito Sans",
+    system-ui,
+    sans-serif;
+  color: #ffe9a8;
+}
+/* nouveau défi */
+.df-qui {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(10, 22, 60, 0.42);
+  border-radius: 20px;
+  padding: 10px 12px;
+}
+.df-qui p {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+}
+.df-jx {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 8px;
+}
+.df-j {
+  border: 0;
+  border-radius: 16px;
+  background: rgba(10, 22, 60, 0.42);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px 8px;
+  font:
+    800 11.5px "Nunito Sans",
+    system-ui,
+    sans-serif;
+  line-height: 1.15;
+  text-align: center;
+}
+.df-j i {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+.df-j i svg {
+  width: 100%;
+  height: 100%;
+}
+.df-j.on {
+  background: rgba(95, 208, 180, 0.45);
+  box-shadow: inset 0 0 0 2.5px #fff;
+}
+.df-nv {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(10, 22, 60, 0.42);
+  border-radius: 20px;
+  padding: 10px 12px;
+}
+.df-nv p {
+  flex: 1;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.df-nv b {
+  font:
+    600 22px Fraunces,
+    Georgia,
+    serif;
+}
+.df-nv small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #d6e6f4;
+}
+.df-pm {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #123a63;
+  font:
+    900 24px/1 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  box-shadow: 0 3px 10px rgba(0, 30, 70, 0.2);
+}
+.df-pm:disabled {
+  opacity: 0.45;
+}
+.df .pt-rwb:disabled {
+  opacity: 0.55;
+}
+.df-la {
+  border-radius: 22px;
+  padding: 12px 14px;
+  gap: 12px;
+  margin-top: 4px;
+}
+.df-la > span:nth-child(2) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.df-la b {
+  font:
+    900 15px "Nunito Sans",
+    system-ui,
+    sans-serif;
+}
+.df-la small {
+  font-size: 12px;
+  font-weight: 700;
+}
+.df-fl {
+  font:
+    900 22px "Nunito Sans",
+    system-ui,
+    sans-serif;
+}
+.df-cvb {
+  width: 100%;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.df-cvb > span:nth-child(2) {
+  flex: 1;
+  text-align: left;
+}
+/* écran de fin d'un essai */
+.dffin .dfey {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-weight: 800;
+}
+.dffin .dfey .pt-ci {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff 0 30%, #dfe9ff 100%);
+  display: grid;
+  place-items: center;
+}
+.dffin .dfey .pt-ci svg {
+  width: 68%;
+  height: 68%;
+}
+.dffin .dfj {
+  margin: 0;
+  font-weight: 700;
+}
+.dffin .dflui {
+  font-weight: 700;
+}
+.df-tw > .pt-tl {
+  text-align: left;
+}
+.df-tw > .pt-tl small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style><script id="dfj">/* Social, refonte « Le port des amis » — étape 6 : défis entre amis.
+   - Lancement : onglet Défier de la discussion (« Défi de score sur un niveau »), tuile « Défis » de « Pour toi »,
+     ou « Lancer un défi » de la page Défis (SO.vw = "defis" ; SO.dfN = brouillon {f, g, l}).
+   - Règle : même niveau pour les deux, 3 essais, sans limite de temps. Celui qui finit le niveau gagne ; si les deux
+     le finissent, le plus rapide gagne (temps actif : pause et appli cachée exclues). Gagnant 30 bulles, l'autre 10
+     (égalité parfaite : 20 chacun ; personne n'a fini : 10 chacun). Fin du défi après 7 jours.
+   - Données : champ df du profil (social.js : socMerge/socKey/socPush), une entrée par défi et par joueur
+     {i id, a ami, g jeu, l niveau, o 1 = créateur, t création, e essais, b meilleur temps ms, z « garder mon temps »,
+     r refusé/annulé, p essai en cours, u mise à jour}. Rien d'autre n'est écrit : l'ami lit mon profil, déjà suivi.
+   - Un essai = start(jeu, 0, niveau) avec une partie neuve : la sauvegarde du niveau (p:<jeu>:<niv>), « last » et le
+     mode de Mots cachés sont mis de côté (df:run) puis remis. win() est enrobé : pendant un défi, pas de récompense
+     de niveau ni de progression, seulement l'écran du défi. « Passer le niveau » est bloqué pendant un défi.
+   - Bulles versées une seule fois par défi (df:pay), quand le défi est clos et que le profil de l'ami est lu. */
+(() => {
+  const P = window.PORT;
+  if (!P) return;
+  const { avatar, ci, IC, esc2, icJeu, jeuDe } = P;
+  const JOUR = 864e5,
+    DUREE = 7 * JOUR,
+    ESSAIS = 3,
+    GAIN = { g: 30, p: 10, eg: 20 };
+  /* jeux à niveaux lancés par start() dont le niveau est le même pour tous (sans Sudoku, Fusion, Cuisine, Quiz) */
+  const JEUX = [
+    "mots",
+    "croises",
+    "phrase",
+    "tournade",
+    "caches",
+    "memo",
+    "maze",
+    "match3",
+    "flow",
+    "nono",
+    "g2048",
+    "tetris",
+    "blocs",
+    "brick",
+    "cherche",
+    "demenage",
+  ];
+  const nomJeu = (g) => (jeuDe(g) || {}).n || g;
+  const nomAmi = (f) => {
+    try {
+      return cvNm(f);
+    } catch (e) {
+      return (SO.P[f] && SO.P[f].name) || "Ton ami";
+    }
+  };
+  const moi = () => st.get("soc:me", null);
+  const toast = (t) => {
+    try {
+      shToast(t);
+    } catch (e) {}
+  };
+  const fmt = (ms) => {
+    const s = Math.max(1, Math.round(ms / 1e3));
+    if (s < 60) return s + " s";
+    const m = Math.floor(s / 60);
+    return m < 60
+      ? m + " min " + String(s % 60).padStart(2, "0") + " s"
+      : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min";
+  };
+
+  /* ---------- données ---------- */
+  const VIDE = { e: 0, b: 0, z: 0, r: 0, p: 0 };
+  const fini = (d) => !d.p && (d.z || d.e >= ESSAIS);
+  function gain(m, o) {
+    if (!m.e) return 0;
+    const a = m.b > 0,
+      b = o.b > 0;
+    return a && b ? (m.b < o.b ? GAIN.g : m.b > o.b ? GAIN.p : GAIN.eg) : a ? GAIN.g : GAIN.p;
+  }
+  function etat(x) {
+    x.ref = !!(x.m.r || x.o.r);
+    x.exp = Date.now() - x.t > DUREE;
+    x.clos = x.ref || x.exp || (fini(x.m) && fini(x.o));
+    x.aMoi = !x.clos && !fini(x.m);
+    x.gain = x.clos && !x.ref ? gain(x.m, x.o) : 0;
+    return x;
+  }
+  /* tous les défis où je suis : les miens (df de mon profil) et ceux qu'un ami m'a lancés (df de son profil) */
+  function liste() {
+    const me = moi(),
+      uid = SO.uid;
+    if (!me || !uid) return [];
+    const out = new Map();
+    (me.df || []).forEach((d) => out.set(d.i, { i: d.i, f: d.a, g: d.g, l: d.l, t: d.t, cree: !!d.o, m: d }));
+    Object.entries(SO.P || {}).forEach(([f, p]) => {
+      if (f === uid || !p || !Array.isArray(p.df) || !(me.fr && me.fr[f] > 0)) return;
+      let bk = !1;
+      try {
+        bk = cvBk(f);
+      } catch (e) {}
+      p.df.forEach((d) => {
+        if (d.a !== uid) return;
+        const x = out.get(d.i);
+        if (x) x.f === f && (x.o = d);
+        else d.o && !bk && out.set(d.i, { i: d.i, f, g: d.g, l: d.l, t: d.t, cree: !1, o: d });
+      });
+    });
+    return [...out.values()]
+      .filter((x) => JEUX.includes(x.g))
+      .map((x) => ((x.m = x.m || VIDE), (x.o = x.o || VIDE), etat(x)))
+      .sort((a, b) => b.t - a.t);
+  }
+  /* écrit mon entrée du défi x (créée au besoin) puis publie le profil */
+  function ecrire(x, ch) {
+    const me = moi();
+    if (!me) return null;
+    const L = (me.df || []).slice(),
+      k = L.findIndex((d) => d.i === x.i),
+      base =
+        k >= 0
+          ? L[k]
+          : { i: x.i, a: x.f, g: x.g, l: x.l, o: x.cree ? 1 : 0, t: x.t, e: 0, b: 0, z: 0, r: 0, p: 0 },
+      d = Object.assign({}, base, ch, { u: Date.now() });
+    k >= 0 ? (L[k] = d) : L.unshift(d);
+    ((me.df = L), st.set("soc:me", me));
+    try {
+      SO.got && socMine();
+    } catch (e) {}
+    return d;
+  }
+  const ouverts = () => liste().filter((x) => !x.clos);
+  const aJouer = () => liste().filter((x) => x.aMoi);
+  const nouveaux = () => aJouer().filter((x) => !x.cree && !x.m.e).length;
+
+  /* bulles du défi, une seule fois, quand il est clos et que le profil de l'ami est lu */
+  function regler() {
+    if (!SO.got || !SO.uid) return;
+    const pay = Object.assign({}, st.get("df:pay", {}) || {});
+    let ch = 0;
+    liste().forEach((x) => {
+      if (!x.clos || x.i in pay || !SO.P[x.f]) return;
+      ((pay[x.i] = x.gain), (ch = 1));
+      if (x.gain > 0) {
+        ((fl = Math.min(1e8, fl + x.gain)), st.set("fl", fl));
+        try {
+          chip();
+        } catch (e) {}
+        const nm = nomAmi(x.f);
+        toast(
+          (x.gain === GAIN.g
+            ? "Défi gagné contre " + nm
+            : x.gain === GAIN.eg
+              ? "Égalité avec " + nm
+              : "Défi terminé avec " + nm) +
+            " : +" +
+            x.gain +
+            " 🫧",
+        );
+      }
+    });
+    ch && st.set("df:pay", pay);
+  }
+
+  /* ---------- un essai ---------- */
+  let RUN = null,
+    TK = 0,
+    DERN = null;
+  function remettre(S) {
+    try {
+      (st.set(S.k, S.v), st.set("last", S.last), "ca" in S && st.set("ca:mode", S.ca));
+    } catch (e) {}
+    st.set("df:run", null);
+  }
+  /* appli fermée pendant un essai : on remet la sauvegarde et l'essai n'est plus « en cours » */
+  try {
+    const r = st.get("df:run", null);
+    if (r && r.S) {
+      remettre(r.S);
+      const me = moi(),
+        d = me && (me.df || []).find((y) => y.i === r.i);
+      d && d.p && ((d.p = 0), (d.u = Date.now()), st.set("soc:me", me));
+    }
+  } catch (e) {}
+  const enJeu = () => RUN && playing && cur === RUN.g && lv === RUN.l;
+  function tic() {
+    if (!RUN) return clearInterval(TK);
+    const n = performance.now(),
+      dt = n - RUN.t;
+    RUN.t = n;
+    if (!enJeu()) {
+      /* un jeu qui recommence le niveau passe un court instant hors partie */
+      RUN.hors = (RUN.hors || 0) + dt;
+      return void (RUN.hors > 1500 && finir(!1));
+    }
+    RUN.hors = 0;
+    dt < 2e3 && !document.hidden && !document.documentElement.classList.contains("pzon") && (RUN.ms += dt);
+  }
+  function jouer(i) {
+    if (RUN) return;
+    const x = liste().find((y) => y.i === i);
+    if (!x || !x.aMoi || x.m.p) return void toast("Ce défi n'est plus ouvert.");
+    const n = x.m.e + 1,
+      k = "p:" + x.g + ":" + x.l,
+      S = { k, v: st.get(k, null), last: st.get("last", null) };
+    "caches" === x.g && ((S.ca = st.get("ca:mode", "")), st.set("ca:mode", ""));
+    (st.set(k, null), st.set("df:run", { i, S }));
+    ecrire(x, { e: n, p: 1 });
+    RUN = { i, g: x.g, l: x.l, f: x.f, n, ms: 0, t: performance.now(), S };
+    try {
+      start(x.g, !1, x.l);
+    } catch (e) {}
+    if (!(playing && cur === x.g && lv === x.l)) {
+      /* le niveau n'a pas pu s'ouvrir : l'essai n'est pas compté */
+      ((RUN = null), remettre(S), ecrire(x, { e: n - 1, p: 0 }));
+      return void toast("Ce niveau ne peut pas s'ouvrir pour l'instant.");
+    }
+    (document.body.classList.add("dfon"),
+      msg("Défi avec " + nomAmi(x.f) + " · essai " + n + "/" + ESSAIS),
+      clearInterval(TK),
+      (TK = setInterval(tic, 250)));
+  }
+  function finir(ok) {
+    const R = RUN;
+    if (!R) return;
+    ((RUN = null),
+      clearInterval(TK),
+      (DERN = { g: R.g, l: R.l, t: Date.now() }),
+      document.body.classList.remove("dfon"),
+      remettre(R.S));
+    const ms = Math.max(1e3, Math.round(R.ms)),
+      x = liste().find((y) => y.i === R.i),
+      m = (x && x.m) || VIDE,
+      b = ok && (!m.b || ms < m.b) ? ms : m.b;
+    x && ecrire(x, { b, p: 0 });
+    if (!ok) return void toast("Défi : essai " + R.n + "/" + ESSAIS + " compté, niveau pas fini.");
+    (nv("games"), theme(R.g, !1));
+    try {
+      ([523, 659, 784].forEach((e, t) => setTimeout(() => sfx(e, 0.7), 200 * t)), vib([30, 60, 30]));
+    } catch (e) {}
+    const y = liste().find((z) => z.i === R.i),
+      reste = y ? ESSAIS - y.m.e : 0,
+      nm = nomAmi(R.f),
+      lui =
+        y && y.o.b
+          ? b < y.o.b
+            ? "Tu es devant " + nm + " (" + fmt(y.o.b) + ")."
+            : b > y.o.b
+              ? nm + " est devant (" + fmt(y.o.b) + ")."
+              : "Même temps que " + nm + "."
+          : nm + " n'a pas encore fini ce niveau.";
+    app.innerHTML = `<div class="top"><span></span><div class="chip">🫧 ${FLX()}</div></div><section class="glass story dffin"><p class="dfey">${ci(IC.defi, 30)}Défi avec ${esc2(nm)}</p><h2>Niveau fini !</h2><p class="dfj">${esc2(nomJeu(R.g))} · niveau ${R.l + 1}</p><p class="big">${fmt(ms)}</p><p>Essai ${R.n}/${ESSAIS}${b < ms ? " · ton meilleur : " + fmt(b) : ms === b && R.n > 1 ? " · nouveau meilleur temps" : ""}</p><p class="dflui">${esc2(lui)}</p>${
+      reste > 0 && y && y.aMoi
+        ? `<button class="nxb" data-a="dfJouer" data-v="${esc2(R.i)}"><span>Réessayer · ${reste} essai${reste > 1 ? "s" : ""}</span><span class="nxi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button><button class="pkb" data-a="dfGarder" data-v="${esc2(R.i)}">Garder ce temps</button>`
+        : ""
+    }<button class="hmb" data-a="dfVoir"><span class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4c0 3 1.5 4.5 3.2 5M17 6h3c0 3-1.5 4.5-3.2 5M12 13v4M8 20h8l-1-3H9z"/></svg></span>Voir le défi</button></section>`;
+    window.scrollTo(0, 0);
+  }
+  /* pendant un défi : pas de récompense de niveau, seulement l'écran du défi */
+  const _win = window.win;
+  win = function () {
+    if (RUN && cur === RUN.g && lv === RUN.l) return finir(!0);
+    if (DERN && cur === DERN.g && lv === DERN.l && Date.now() - DERN.t < 6e3) return;
+    return _win.apply(this, arguments);
+  };
+  const _skip = act.skip;
+  act.skip = function () {
+    if (RUN) return msg("Pas de « passer » pendant un défi.");
+    return _skip && _skip.apply(this, arguments);
+  };
+
+  /* ---------- niveau atteint dans un jeu (mode de base) ---------- */
+  const fait = (g, i) => st.get("c:" + g + ":" + i, !1) || st.get("k:" + g + ":" + i, !1);
+  function atteint(g) {
+    let d = -1;
+    for (let i = 0; i < 2e4 && i - d <= 24; i++) fait(g, i) && (d = i);
+    return d + 1;
+  }
+  const plafond = (g) => {
+    let n = 1e6;
+    try {
+      n = "caches" === g ? NLS.caches : nl(g);
+    } catch (e) {}
+    return Math.max(0, Math.min(n, 1e6) - 1);
+  };
+  const maxNiv = (g) => Math.min(plafond(g), atteint(g));
+
+  /* ---------- page Défis ---------- */
+  const RAPPEL = `Même niveau pour vous deux, ${ESSAIS} essais, sans limite de temps. Celui qui finit gagne ; si vous finissez tous les deux, le plus rapide gagne. Gagnant : ${GAIN.g} bulles, l'autre : ${GAIN.p}.`;
+  const moiP = (me) => {
+    try {
+      return socSelf(me);
+    } catch (e) {
+      return me;
+    }
+  };
+  const resteJ = (x) => {
+    const j = Math.ceil((x.t + DUREE - Date.now()) / JOUR);
+    return j <= 1 ? "Dernier jour" : "Encore " + j + " jours";
+  };
+  const val = (d) => (d.b ? fmt(d.b) : d.p ? "en jeu" : d.e ? "pas fini" : "—");
+  function carte(x, me) {
+    const nm = nomAmi(x.f),
+      p = SO.P[x.f] || {},
+      c = SO.dfC === x.i;
+    const bo = (av, v, n) => `<div class="df-bx">${av}<b>${esc2(v)}</b><small>${esc2(n)}</small></div>`;
+    let bas = "";
+    if (c)
+      bas = `<div class="df-cf"><span>${x.cree ? "Annuler ce défi ?" : "Refuser ce défi ?"}</span><button class="pt-wh" data-a="dfNonOk" data-v="${esc2(x.i)}">Oui</button><button class="pt-wh" data-a="dfNonX">Non</button></div>`;
+    else {
+      const l = [];
+      x.m.b &&
+        x.m.e < ESSAIS &&
+        l.push(`<button class="pt-wh" data-a="dfGarder" data-v="${esc2(x.i)}">Garder mon temps</button>`);
+      ((!x.cree && !x.m.e) || (x.cree && !x.o.e && !x.m.e)) &&
+        l.push(
+          `<button class="pt-wh df-non" data-a="dfNon" data-v="${esc2(x.i)}">${x.cree ? "Annuler" : "Refuser"}</button>`,
+        );
+      l.length && (bas = `<div class="df-cf">${l.join("")}</div>`);
+    }
+    return `<section class="df-c"><p class="df-ey">${esc2(x.cree ? "Tu défies " + nm : nm + " te défie")}<span>${esc2(resteJ(x))}</span></p><h3 class="df-ti">${icJeu(x.g) ? `<i>${icJeu(x.g)}</i>` : ""}${esc2(nomJeu(x.g))} · niveau ${x.l + 1}</h3><div class="df-vs">${bo(
+      avatar(x.f, p, " m"),
+      val(x.o),
+      nm + " · " + x.o.e + "/" + ESSAIS,
+    )}<span class="df-co">contre</span>${bo(avatar(SO.uid, moiP(me), " m"), val(x.m), "toi · " + x.m.e + "/" + ESSAIS)}</div><p class="df-rg">${esc2(RAPPEL)}</p><button class="pt-gal df-go" data-a="dfJouer" data-v="${esc2(x.i)}">${x.m.e ? "Réessayer" : "Jouer le défi"} · essai ${x.m.e + 1}/${ESSAIS}</button>${bas}</section>`;
+  }
+  function resultat(x) {
+    const nm = nomAmi(x.f);
+    if (x.ref)
+      return x.m.r
+        ? x.cree
+          ? "Tu as annulé le défi"
+          : "Tu as refusé le défi"
+        : x.cree
+          ? nm + " a refusé le défi"
+          : nm + " a annulé le défi";
+    if (!x.m.e) return "Défi terminé sans toi";
+    const t =
+      x.m.b || x.o.b
+        ? " · " + (x.m.b ? fmt(x.m.b) : "pas fini") + " contre " + (x.o.b ? fmt(x.o.b) : "pas fini")
+        : "";
+    return (
+      (x.gain === GAIN.g
+        ? "Tu as gagné"
+        : x.gain === GAIN.eg
+          ? "Égalité"
+          : x.o.b
+            ? nm + " a gagné"
+            : "Personne n'a fini") + t
+    );
+  }
+  function ligne(x, txt, g) {
+    const p = SO.P[x.f] || {};
+    return `<div class="pt-rw"><span class="pt-rwb">${avatar(x.f, p, " m")}<span class="pt-rt"><b>${esc2(nomAmi(x.f))} · ${esc2(nomJeu(x.g))} ${x.l + 1}</b><small class="mu">${esc2(txt)}</small></span></span>${g ? `<span class="df-gn">+${g} 🫧</span>` : ""}</div>`;
+  }
+  function nouveau(me) {
+    const N = SO.dfN,
+      bloc = (t, h) => `<h2 class="pt-h2 pt-h2s">${t}</h2>${h}`;
+    if (!N.f) {
+      const pris = new Set(ouverts().map((x) => x.f)),
+        L = Object.entries(me.fr || {})
+          .filter(([f, v]) => v > 0 && SO.P[f])
+          .map(([f]) => f)
+          .sort((a, b) => nomAmi(a).localeCompare(nomAmi(b), "fr"));
+      return bloc(
+        "Qui veux-tu défier ?",
+        L.length
+          ? `<div class="pt-gl">${L.map(
+              (f) =>
+                `<div class="pt-rw"><button class="pt-rwb" data-a="dfAmi" data-v="${esc2(f)}"${pris.has(f) ? " disabled" : ""}>${avatar(f, SO.P[f], " m")}<span class="pt-rt"><b>${esc2(nomAmi(f))}</b><small class="mu">${pris.has(f) ? "Un défi est déjà en cours" : "Choisir"}</small></span></button></div>`,
+            ).join("")}</div>`
+          : `<p class="pt-vide">Ajoute d'abord un ami au port pour le défier.</p>`,
+      );
+    }
+    const nm = nomAmi(N.f);
+    let h = `<div class="df-qui">${avatar(N.f, SO.P[N.f] || {}, " m")}<p>Défi avec <b>${esc2(nm)}</b></p><button class="pt-wh" data-a="dfAmiX">Changer</button></div>`;
+    h += bloc(
+      "Choisis un jeu",
+      `<div class="df-jx">${JEUX.filter((g) => jeuDe(g))
+        .map(
+          (g) =>
+            `<button class="df-j${N.g === g ? " on" : ""}" data-a="dfJeu" data-v="${g}" aria-pressed="${N.g === g}"><i>${icJeu(g)}</i><span>${esc2(nomJeu(g))}</span></button>`,
+        )
+        .join("")}</div>`,
+    );
+    if (N.g) {
+      const mx = maxNiv(N.g),
+        f = fait(N.g, N.l);
+      h += bloc(
+        "Choisis un niveau",
+        `<div class="df-nv"><button class="df-pm" data-a="dfNiv" data-v="-1" aria-label="Niveau précédent"${N.l <= 0 ? " disabled" : ""}>−</button><p><b>Niveau ${N.l + 1}</b><small>${f ? "Tu l'as déjà fini" : "Pas encore fini"}</small></p><button class="df-pm" data-a="dfNiv" data-v="1" aria-label="Niveau suivant"${N.l >= mx ? " disabled" : ""}>+</button></div>`,
+      );
+      h += `<p class="df-rg df-rg2">${esc2(RAPPEL)} Ton premier essai commence tout de suite.</p><button class="pt-gal pt-gal2 df-go" data-a="dfLancer">Lancer le défi</button>`;
+    }
+    return h;
+  }
+  function page(me) {
+    if (SO.dfN) return `<div class="pt-corps pt-amis df">${nouveau(me)}</div>`;
+    const L = liste(),
+      a = L.filter((x) => x.aMoi),
+      w = L.filter((x) => !x.clos && !x.aMoi),
+      c = L.filter((x) => x.clos).slice(0, 8);
+    let h = a.map((x) => carte(x, me)).join("");
+    w.length &&
+      (h += `<h2 class="pt-h2 pt-h2s">En cours</h2><div class="pt-gl">${w
+        .map((x) =>
+          ligne(
+            x,
+            "À " +
+              nomAmi(x.f) +
+              " de jouer · " +
+              x.o.e +
+              "/" +
+              ESSAIS +
+              (x.m.b ? " · ton temps : " + fmt(x.m.b) : ""),
+          ),
+        )
+        .join("")}</div>`);
+    c.length &&
+      (h += `<h2 class="pt-h2 pt-h2s">Terminés</h2><div class="pt-gl">${c.map((x) => ligne(x, resultat(x), x.gain)).join("")}</div>`);
+    L.length ||
+      (h += `<p class="pt-vide">Aucun défi pour l'instant. Défie un ami sur un niveau : le plus rapide à le finir gagne ${GAIN.g} bulles.</p>`);
+    h += `<button class="pt-btn ora df-la" data-a="dfNouveau">${ci(IC.defi, 40)}<span><b>Lancer un défi</b><small>Un ami, un jeu, un niveau</small></span><span class="df-fl" aria-hidden="true">›</span></button>`;
+    return `<div class="pt-corps pt-amis df">${h}<p class="m" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p></div>`;
+  }
+  function tuile() {
+    const a = aJouer(),
+      n = a.length,
+      nd = nouveaux() > 0;
+    return `<span class="df-tw"><button class="pt-btn vio pt-tl" data-a="ptDefis">${ci(IC.defi, 32)}<span><b>${n ? n + (n > 1 ? " défis" : " défi") : "Défis"}</b><small>${n ? esc2(nomAmi(a[0].f) + " · " + nomJeu(a[0].g)) : "Lancer un défi"}</small></span></button>${nd ? '<i class="ndot pt-nd" aria-label="Nouveau défi"></i>' : ""}</span>`;
+  }
+  function bouton(f) {
+    const x = ouverts().find((y) => y.f === f);
+    if (x)
+      return `<button class="pt-btn ora pt-cvds df-cvb" data-a="ptDefis">${ci(IC.defi, 32)}<span>${esc2(nomJeu(x.g))} ${x.l + 1} · ${x.aMoi ? "à toi de jouer" : "à " + esc2(nomAmi(f)) + " de jouer"}</span><span aria-hidden="true">›</span></button>`;
+    return `<button class="pt-btn ora pt-cvds df-cvb" data-a="dfNouveau" data-v="${esc2(f)}">${ci(IC.defi, 32)}<span>Défi de score sur un niveau</span><span aria-hidden="true">›</span></button>`;
+  }
+
+  /* ---------- actions ---------- */
+  const voir = (dfN) => {
+    ((SO.vw = "defis"),
+      (SO.cv = ""),
+      (SO.pf = ""),
+      (SO.dfN = dfN || null),
+      (SO.dfC = ""),
+      (SO.h = ""),
+      socRefresh(),
+      window.scrollTo(0, 0));
+  };
+  const trouver = (i) => liste().find((y) => y.i === i);
+  const _port = act.ptPort;
+  Object.assign(act, {
+    ptDefis: () => voir(null),
+    ptPort: () => (SO.dfN && "defis" === SO.vw ? voir(null) : ((SO.dfN = null), _port())),
+    dfNouveau: (f) => {
+      if (f && ouverts().some((x) => x.f === f)) return voir(null);
+      voir({ f: f && SO.P[f] ? f : "", g: "", l: 0 });
+    },
+    dfAmi: (f) => {
+      SO.dfN && ((SO.dfN.f = f), (SO.h = ""), socRefresh(), window.scrollTo(0, 0));
+    },
+    dfAmiX: () => {
+      SO.dfN && ((SO.dfN.f = ""), (SO.h = ""), socRefresh());
+    },
+    dfJeu: (g) => {
+      SO.dfN &&
+        JEUX.includes(g) &&
+        ((SO.dfN.g = g),
+        (SO.dfN.l = Math.max(0, Math.min(maxNiv(g), atteint(g) - 1))),
+        (SO.h = ""),
+        socRefresh());
+    },
+    dfNiv: (d) => {
+      const N = SO.dfN;
+      N && N.g && ((N.l = Math.max(0, Math.min(maxNiv(N.g), N.l + +d))), (SO.h = ""), socRefresh());
+    },
+    dfLancer: () => {
+      const N = SO.dfN,
+        me = moi();
+      if (!N || !N.f || !N.g || !me || !SO.uid) return;
+      if (!SO.got || !SO.can) return toast("Connexion au port nécessaire pour lancer un défi.");
+      if (ouverts().some((x) => x.f === N.f)) return voir(null);
+      const i = (Date.now().toString(36) + Math.random().toString(36).slice(2, 5)).slice(0, 16),
+        x = { i, f: N.f, g: N.g, l: N.l, t: Date.now(), cree: !0 };
+      (ecrire(x, {}), (SO.dfN = null), (SO.vw = "defis"), jouer(i));
+    },
+    dfJouer: (i) => jouer(i),
+    dfGarder: (i) => {
+      const x = trouver(i);
+      x && x.m.b && !x.clos && (ecrire(x, { z: 1 }), toast("Ton temps est gardé : " + fmt(x.m.b) + "."));
+      "soc" === document.body.dataset.xt ? ((SO.h = ""), socRefresh()) : act.dfVoir();
+    },
+    dfNon: (i) => {
+      ((SO.dfC = i), (SO.h = ""), socRefresh());
+    },
+    dfNonX: () => {
+      ((SO.dfC = ""), (SO.h = ""), socRefresh());
+    },
+    dfNonOk: (i) => {
+      const x = trouver(i);
+      (x && !x.clos && ecrire(x, { r: 1, z: 1 }), (SO.dfC = ""), (SO.h = ""), socRefresh());
+    },
+    dfVoir: () => {
+      try {
+        socScreen();
+      } catch (e) {}
+      voir(null);
+    },
+  });
+  /* pastille de l'onglet Social : nouveaux défis reçus ; règlement des défis clos */
+  const _dot = window.socDot;
+  socDot = function () {
+    const r = _dot.apply(this, arguments);
+    try {
+      regler();
+      const e = document.querySelector("#nav .sdot");
+      e && e.hidden && !socOn() && nouveaux() > 0 && (e.hidden = !1);
+    } catch (e) {}
+    return r;
+  };
+  window.DEFIS = { page, tuile, bouton, liste, jouer, regler, fmt, JEUX, enCours: () => RUN };
+})();
+</script><style id="nwc">/* Social étape 7 : Quoi de neuf (nouvelles.js) */
+.nw-h2 {
+  margin-top: 6px;
+}
+.nw-rw {
+  align-items: flex-start;
+  padding: 10px 0;
+}
+.nw-av {
+  width: 36px !important;
+  height: 36px !important;
+  flex: none;
+}
+.nw-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+.nw-t p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #fff;
+}
+.nw-t small {
+  font-size: 12px;
+  font-weight: 700;
+}
+.nw-re {
+  border: 0;
+  background: #fff;
+  color: #123a63;
+  border-radius: 999px;
+  font: 800 12px "Nunito Sans", system-ui, sans-serif;
+  padding: 4px 10px 4px 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 2px 6px rgba(0, 30, 60, 0.2);
+}
+.nw-re svg {
+  width: 20px;
+  height: 20px;
+}
+.nw-re.on {
+  box-shadow:
+    0 0 0 2px #ffd16a,
+    0 2px 6px rgba(0, 30, 60, 0.2);
+}
+button.nw-re:active {
+  transform: translateY(1px);
+}
+.nw-vide {
+  margin: 0;
+}
+.nw-br {
+  border-radius: 20px;
+  padding: 10px 14px;
+  gap: 12px;
+}
+.nw-br > span:last-child {
+  display: flex;
+  flex-direction: column;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.nw-br b {
+  font-size: 18px;
+  font-weight: 900;
+}
+.nw-br small {
+  font-size: 12px;
+  font-weight: 800;
+}
+</style><script id="nwj">/* Social, refonte « Le port des amis » — étape 7 : Quoi de neuf.
+   - Nouvelles : seulement quand je passe un multiple de 50 dans un jeu (pjJeux : niveaux finis, ou parties/séances…
+     pour les jeux à unité PJ_U ; pas le Mot du jour) et quand un nouvel animal arrive dans un de mes aquariums.
+     Calculées dans l'enrobage de socMine (toutes les 90 s et à chaque lecture du port) par rapport à un état de
+     départ gardé sur l'appareil (nw:jx = palier annoncé par jeu, nw:fx = animaux déjà vus ; le premier passage ne
+     fait que noter l'état, sans nouvelle). Publiées dans mon profil : nw = [{i, k "n"|"f", g, n, f, t}], 14 jours.
+   - Seule réaction : Bravo, une fois par nouvelle, sans retour en arrière. Mes bravos = bv {"<auteur>~<id>": heure}
+     dans mon profil ; l'auteur les lit dans les profils de ses amis. Total des bravos reçus gardé sur l'appareil
+     (nw:br = {"<ami>|<id>": heure}) pour « N bravos reçus · dont N cette semaine ».
+   - Affichage : accueil (« Quoi de neuf », 6 dernières nouvelles des amis), profil d'un ami (« Les nouvelles de … »),
+     mon profil (carte des bravos reçus). Aucun document Firebase de plus. */
+(() => {
+  const P = window.PORT;
+  if (!P) return;
+  const { avatar, ci, esc2, jeuDe } = P;
+  const JOUR = 864e5,
+    PAS = 50,
+    K = 'stroke="#4a2210" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"',
+    POUCE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5h2.6l2.6-6.2c1.7 0 2.7 1.2 2.4 2.9l-.6 3.3h4.6c1.3 0 2.2 1.2 1.9 2.4l-1.6 6.6c-.2 1-1.1 1.7-2.1 1.7H7.5z" fill="#ffd16a" ${K}/><rect x="2.8" y="10" width="4.4" height="11" rx="1.2" fill="#5fc0ec" ${K}/></svg>`;
+  const moi = () => st.get("soc:me", null);
+  const nomJeu = (g) => (jeuDe(g) || {}).n || g;
+  const nomAmi = (f) => {
+    try {
+      return cvNm(f);
+    } catch (e) {
+      return (SO.P[f] && SO.P[f].name) || "Ton ami";
+    }
+  };
+  const id = (k) => (Date.now().toString(36) + k + Math.random().toString(36).slice(2, 4)).slice(0, 16);
+  const ilya = (t) => {
+    const m = Math.max(0, Date.now() - t) / 6e4;
+    return m < 2
+      ? "à l'instant"
+      : m < 60
+        ? Math.round(m) + " min"
+        : m < 1440
+          ? Math.round(m / 60) + " h"
+          : m < 2880
+            ? "hier"
+            : Math.round(m / 1440) + " j";
+  };
+
+  /* ---------- mes nouvelles ---------- */
+  function animaux() {
+    const s = new Set();
+    try {
+      const J = window.AQJ;
+      ["a", "b", "c", "d", "e", "f", "po"].forEach((v) => {
+        try {
+          if (J && "a" !== v && !(J.OK[v] && J.OK[v]())) return;
+          const e = "a" === v ? aqRead() : st.get(J.AKF(v), null);
+          e && e.f && Object.keys(e.f).forEach((x) => s.add(x));
+        } catch (x) {}
+      });
+    } catch (e) {}
+    return s;
+  }
+  function calculer() {
+    const me = moi();
+    if (!me || !me.code) return;
+    const L = [];
+    /* paliers de 50 dans les jeux */
+    try {
+      const jx = st.get("nw:jx", null),
+        neuf = {};
+      pjJeux().forEach(([g, n]) => {
+        if ("wordle" === g) return;
+        const p = Math.floor(n / PAS) * PAS;
+        neuf[g] = p;
+        jx && p >= PAS && p > (jx[g] || 0) && L.push({ i: id("n"), k: "n", g, n: p, t: Date.now() });
+      });
+      (!jx || L.length || Object.keys(neuf).some((g) => neuf[g] !== jx[g])) &&
+        st.set("nw:jx", Object.assign({}, jx || {}, neuf));
+    } catch (e) {}
+    /* nouveaux animaux (au plus 3 d'un coup : un achat en lot ne remplit pas tout le fil) */
+    try {
+      const fx = st.get("nw:fx", null),
+        A = animaux();
+      if (A.size) {
+        const vu = new Set(fx || []),
+          nv = fx
+            ? [...A].filter((x) => !vu.has(x) && "undefined" != typeof FISH && FISH.some((y) => y.id === x))
+            : [];
+        nv.slice(0, 3).forEach((f) => L.push({ i: id("f"), k: "f", f, t: Date.now() }));
+        (!fx || nv.length) && st.set("nw:fx", [...new Set([...vu, ...A])].slice(-400));
+      }
+    } catch (e) {}
+    if (!L.length) return;
+    ((me.nw = L.concat(me.nw || []).slice(0, 10)), st.set("soc:me", me));
+  }
+  const _mine = window.socMine;
+  socMine = function () {
+    try {
+      SO.got && calculer();
+    } catch (e) {}
+    return _mine.apply(this, arguments);
+  };
+
+  /* ---------- bravos ---------- */
+  const tous = () => {
+    const me = moi(),
+      L = Object.entries(SO.P || {}).filter(([f]) => f !== SO.uid);
+    return me ? L.concat([[SO.uid, me]]) : L;
+  };
+  const cle = (f, i) => f + "~" + i;
+  const donne = (k) => {
+    const me = moi();
+    return !!(me && me.bv && me.bv[k]);
+  };
+  const compte = (k) => tous().filter(([, p]) => p && p.bv && p.bv[k]).length;
+  function recus() {
+    const uid = SO.uid,
+      vu = Object.assign({}, st.get("nw:br", {}) || {});
+    let ch = 0;
+    uid &&
+      Object.entries(SO.P || {}).forEach(([f, p]) => {
+        if (f === uid || !p || !p.bv) return;
+        Object.entries(p.bv).forEach(([k, t]) => {
+          if (k.indexOf(uid + "~")) return;
+          const c = f + "|" + k.slice(uid.length + 1);
+          c in vu || ((vu[c] = t), (ch = 1));
+        });
+      });
+    if (ch) {
+      const E = Object.entries(vu)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 2e3);
+      st.set("nw:br", Object.fromEntries(E));
+      return E;
+    }
+    return Object.entries(vu);
+  }
+
+  /* ---------- affichage ---------- */
+  const amis = () => {
+    const me = moi() || {};
+    return Object.keys(me.fr || {}).filter(
+      (f) =>
+        me.fr[f] > 0 &&
+        SO.P[f] &&
+        !(() => {
+          try {
+            return cvBk(f);
+          } catch (e) {
+            return !1;
+          }
+        })(),
+    );
+  };
+  function texte(x) {
+    if ("f" === x.k) {
+      const F = "undefined" != typeof FISH && FISH.find((y) => y.id === x.f);
+      return `a accueilli <b>${esc2(F ? F.n : "un nouvel animal")}</b> dans son aquarium`;
+    }
+    const u = window.PJ_U && PJ_U[x.g];
+    return u
+      ? `a atteint ${x.n} ${esc2(u)} à ${esc2(nomJeu(x.g))}`
+      : `a atteint le niveau ${x.n} de ${esc2(nomJeu(x.g))}`;
+  }
+  function bravo(f, x) {
+    const k = cle(f, x.i),
+      d = donne(k),
+      n = compte(k);
+    return d
+      ? `<span class="nw-re on" aria-label="Bravo envoyé">${POUCE}Bravo${n > 1 ? " · " + n : ""}</span>`
+      : `<button class="nw-re" data-a="nwBravo" data-v="${esc2(k)}" aria-label="Dire bravo à ${esc2(nomAmi(f))}">${POUCE}Bravo${n ? " · " + n : ""}</button>`;
+  }
+  const ligne = (f, x, nom) =>
+    `<div class="pt-rw nw-rw">${nom ? avatar(f, SO.P[f] || {}, " nw-av") : ""}<div class="nw-t"><p>${nom ? `<b>${esc2(nomAmi(f))}</b> ` : ""}${texte(x)} <small class="mu">· ${ilya(x.t)}</small></p>${"n" === x.k ? bravo(f, x) : ""}</div></div>`;
+  const nouvellesDe = (f) => ((SO.P[f] && SO.P[f].nw) || []).filter((x) => Date.now() - x.t < 14 * JOUR);
+  function accueil() {
+    const L = [];
+    amis().forEach((f) => nouvellesDe(f).forEach((x) => L.push([f, x])));
+    L.sort((a, b) => b[1].t - a[1].t);
+    return `<h2 class="pt-h2 nw-h2">Quoi de neuf</h2>${
+      L.length
+        ? `<div class="pt-gl nw">${L.slice(0, 6)
+            .map(([f, x]) => ligne(f, x, 1))
+            .join("")}</div>`
+        : `<p class="pt-vide nw-vide">Rien de neuf pour l'instant. Les nouvelles arrivent quand un ami passe un cap de ${PAS} niveaux ou accueille un nouvel animal.</p>`
+    }`;
+  }
+  function profil(e, estMoi, nom) {
+    if (estMoi) {
+      const R = recus(),
+        n = R.length,
+        s = R.filter(([, t]) => Date.now() - t < 7 * JOUR).length;
+      return `<div class="pt-btn vio nw-br">${ci(POUCE, 44)}<span><b>${n ? n + (n > 1 ? " bravos reçus" : " bravo reçu") : "Pas encore de bravo"}</b><small>${n ? (s ? "dont " + s + " cette semaine" : "aucun cette semaine") : "Tes amis pourront te féliciter ici"}</small></span></div>`;
+    }
+    const L = nouvellesDe(e);
+    return `<h2 class="pt-h2 pt-h2s">Les nouvelles de ${esc2(nom)}</h2>${
+      L.length
+        ? `<div class="pt-gl nw">${L.slice(0, 5)
+            .map((x) => ligne(e, x, 0))
+            .join("")}</div>`
+        : `<p class="pt-vide nw-vide">Rien de neuf ces derniers jours.</p>`
+    }`;
+  }
+
+  Object.assign(act, {
+    nwBravo: (k) => {
+      const me = moi();
+      if (!me || !/^[A-Za-z0-9_-]{1,128}~[a-z0-9]{4,16}$/.test(k) || (me.bv && me.bv[k])) return;
+      if (!SO.got || !SO.can) {
+        try {
+          shToast("Connexion au port nécessaire.");
+        } catch (e) {}
+        return;
+      }
+      ((me.bv = Object.assign({}, me.bv || {}, { [k]: Date.now() })), st.set("soc:me", me));
+      try {
+        socMine();
+      } catch (e) {}
+      (vib && vib(15), (SO.h = ""), socRefresh());
+    },
+  });
+  window.NOUV = { accueil, profil, calculer, recus };
 })();
 </script><style id="nbarc">/* Barre de navigation du téléphone (v1712) : seul le fond de la page passe dessous, tout le reste s'arrête 1 px au-dessus.
    --nb = hauteur de la barre (env() de la WebView, ou variable posée par Capacitor), --nb1 = --nb + 1 px (0 sans barre).
