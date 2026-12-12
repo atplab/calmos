@@ -12,7 +12,9 @@
 (() => {
   const K = "calmos-ips",
     CH = [30, 45, 60, 90, 120];
-  let IPS = 60;
+  let IPS = 60,
+    LIB = 0; // v1806 : jeu d'action en cours (Boule de neige) = sans limite, comme avant v1789
+  const cap = () => (LIB ? 120 : IPS);
   try {
     const v = +localStorage.getItem(K);
     CH.includes(v) && (IPS = v);
@@ -28,8 +30,8 @@
   function boucle(now) {
     tick = 0;
     if (!F.size) return;
-    if (IPS < 120 && dern) {
-      const iv = 1000 / IPS,
+    if (cap() < 120 && dern) {
+      const iv = 1000 / cap(),
         e = now - dern;
       // 2 ms de marge : l'horloge des images tremble un peu
       if (e < iv - 2) return void (tick = raw(boucle));
@@ -48,12 +50,17 @@
     }
     cours = null;
   }
+  // v1808 : sans limite (120 ou jeu d'action en cours), on n'intercepte rien : requestAnimationFrame du navigateur,
+  // exactement comme avant v1789. Les rappels gardés par le module ont des numéros à partir de 1e9.
+  n = 1e9;
   window.requestAnimationFrame = (cb) => {
+    if (cap() >= 120) return raw(cb);
     F.set(++n, cb);
     tick || (tick = raw(boucle));
     return n;
   };
   window.cancelAnimationFrame = (id) => {
+    if (id < 1e9) return rawC(id);
     F.delete(id);
     cours && cours.delete(id);
     if (!F.size && tick && !cours) rawC(tick), (tick = 0);
@@ -63,7 +70,7 @@
       const C = window.Capacitor,
         P = C && C.Plugins && C.Plugins.CalmosEcran;
       if (P && P.frequence) {
-        const r = P.frequence({ hz: IPS });
+        const r = P.frequence({ hz: cap() });
         r && r.catch && r.catch(() => {});
       }
     } catch (e) {}
@@ -71,6 +78,14 @@
   window.CalmosIPS = {
     CH,
     get: () => IPS,
+    // libre(1) : pendant une partie d'un jeu d'action, toutes les images de l'écran (le réglage reste inchangé)
+    libre(on) {
+      on = on ? 1 : 0;
+      if (on === LIB) return;
+      LIB = on;
+      dern = 0;
+      natif();
+    },
     // netteté des grandes scènes 3D : 1,5 × suffit à 60 i/s et moins (invisible sur un téléphone), 2 au-delà
     net: () => (IPS <= 60 ? 1.5 : 2),
     set(v) {
@@ -99935,7 +99950,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1805 · gs1057";
+const APPV = "v1814 · gs1066";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -108318,7 +108333,7 @@ let sOn = 0;
 let sT = 0;
 const snow = (e) => {
   // v1789 : sous l'aquarium 3D ou Ricochets (plein écran opaque), la neige ne se voit pas : on ne la dessine pas
-  if (!prefs().snow || document.hidden || document.querySelector(".aqfs:not(.gdn) .tank.g3on, #rcCv"))
+  if (!prefs().snow || document.hidden || document.querySelector(".aqfs:not(.gdn) .tank.g3on, #rcCv, body.nbjeu"))
     return (sOn && (x.clearRect(0, 0, W, H), (sOn = 0)), (sT = 0), setTimeout(snow, 300));
   // v1790 : 20 images/s au lieu de 30 (flocons et bulles lents : même rendu, moitié moins de travail)
   if (sT && e - sT < 48) return requestAnimationFrame(snow);
@@ -133495,7 +133510,11 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
   let RS = null; // séance de « Respiration de neige » en cours
   let S = null, CV = null, C = null, W = 0, H = 0, DPR = 1, RAF = 0, ARR = [], BG = null, FLK = [];
 
+  // v1806 : la partie tourne à toutes les images de l'écran (la limite d'i/s la rendait saccadée, ~25 i/s)
+  const libre = (on) => window.CalmosIPS && CalmosIPS.libre && CalmosIPS.libre(on);
   const stop = () => {
+    libre(0);
+    document.body.classList.remove("nbjeu");
     cancelAnimationFrame(RAF);
     RAF = 0;
     ARR.forEach((f) => f());
@@ -133972,7 +133991,18 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     hud();
     const full = power >= CH1;
     const side = exposed() || 1;
-    S.pb.push({ x0: W / 2 + side * W * 0.18, y0: H * 0.95, tx: S.ax, ty: S.ay, t: 0, dur: 0.34, full, r0: Math.min(W, H) * (full ? 0.05 : 0.035), cx: S.camX, cy: S.camY, lock: enemyAt(S.ax, S.ay, tactile() ? 1.35 : 1.15) });
+    // v1812 : le bonhomme touché du doigt reste la cible, même si la caméra a bougé entre le toucher et le lancer
+    let tx = S.ax,
+      ty = S.ay,
+      lk = null;
+    const T = S.tLock;
+    S.tLock = null;
+    if (T && S.en.includes(T) && T.st !== "pouf" && !hid(T)) {
+      const bb = body(T),
+        ok = S.cl || !exposed() || (exposed() < 0 ? bb.x <= W * REACH + bb.rx : bb.x >= W * (1 - REACH) - bb.rx);
+      ok && ((tx = bb.x), (ty = bb.y), (lk = T));
+    }
+    S.pb.push({ x0: W / 2 + side * W * 0.18, y0: H * 0.95, tx, ty, t: 0, dur: 0.34, full, r0: Math.min(W, H) * (full ? 0.05 : 0.035), cx: S.camX, cy: S.camY, lock: lk || enemyAt(tx, ty, tactile() ? 1.35 : 1.15) });
     S.reload = RELOAD;
     S.lastSide = side;
     SND.lance();
@@ -134000,6 +134030,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
   };
   const dive = () => {
     if (!S || S.state !== "play" || S.cl) return;
+    S.tLock = null;
     if (Math.abs(S.pos) > 0.05) ((S.mode = "dive"), (S.lock = DIVE + DIVEREC));
     S.ch = -1;
     S.pend = -1;
@@ -135155,6 +135186,84 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     C.restore();
   };
 
+  const WIMG = new Map();
+  const wallImg = (q) => {
+    // une image par taille de mur (pleine hauteur) ; un mur qui monte ou s'abîme est la même image, tassée
+    const r = Math.round(q.r * 2) / 2,
+      hw = r * 1.55,
+      h = r * 1.75,
+      key = r + "," + DPR;
+    let cv = WIMG.get(key);
+    if (cv) return cv;
+    if (WIMG.size > 40) WIMG.clear();
+    cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(hw * 2 * DPR));
+    cv.height = Math.max(1, Math.round(h * DPR));
+    const c = cv.getContext("2d");
+    c.scale(DPR, DPR);
+    const rows = Math.max(1, Math.round((h / r) * 1.4)),
+      bh = h / rows,
+      cols = 4,
+      bw = (hw * 2) / cols;
+    c.strokeStyle = "rgba(140,160,210,.5)";
+    c.lineWidth = 1;
+    for (let rI = 0; rI < rows; rI++) {
+      const y = h - (rI + 1) * bh;
+      const g = c.createLinearGradient(0, y, 0, y + bh);
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(1, "#d6e0f4");
+      c.fillStyle = g;
+      for (let k = -0.5 * (rI % 2); k < cols; k++) {
+        const x0 = Math.max(0, k * bw),
+          x1 = Math.min(hw * 2, (k + 1) * bw);
+        if (x1 - x0 < 2) continue;
+        c.beginPath();
+        c.roundRect ? c.roundRect(x0 + 1, y + 1, x1 - x0 - 2, bh - 2, bh * 0.3) : c.rect(x0 + 1, y + 1, x1 - x0 - 2, bh - 2);
+        c.fill();
+        c.stroke();
+      }
+    }
+    WIMG.set(key, cv);
+    return cv;
+  };
+  // Moitié du fort (briques comprises), dessinée une fois par taille d'écran ; le haut de l'image = le haut du mur
+  let FIMG = null;
+  const fortImg = (bw, bh) => {
+    const fw = W * 0.55 + 1,
+      key = W + "," + H + "," + DPR;
+    if (FIMG && FIMG.key === key) return FIMG.cv;
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(fw * DPR);
+    cv.height = Math.round(H * DPR);
+    const c = cv.getContext("2d");
+    c.scale(DPR, DPR);
+    const g = c.createLinearGradient(0, 0, 0, H * 0.54);
+    g.addColorStop(0, "#f7faff");
+    g.addColorStop(1, "#c9d6f0");
+    c.fillStyle = g;
+    c.fillRect(0, bh * 0.5, fw, H);
+    c.strokeStyle = "rgba(150,170,215,.45)";
+    c.lineWidth = 1.5;
+    const x1 = fw - 1;
+    for (let row = 0; row < 16; row++) {
+      const y = row * bh;
+      if (y > H) break;
+      const g2 = c.createLinearGradient(0, y, 0, y + bh);
+      g2.addColorStop(0, "#ffffff");
+      g2.addColorStop(1, "#dbe4f6");
+      c.fillStyle = g2;
+      for (let x = -((row % 2) * bw) / 2; x < x1; x += bw) {
+        const xa = Math.max(x, 0);
+        c.beginPath();
+        c.roundRect ? c.roundRect(xa, y, Math.min(bw - 3, x1 - xa), bh - 3, bh * 0.3) : c.rect(x, y, bw - 3, bh - 3);
+        c.fill();
+        c.stroke();
+      }
+    }
+    FIMG = { key, cv };
+    return cv;
+  };
+
   const drawWall = (w) => {
     const q = wallRect(w),
       sx = w.sh > 0 ? Math.sin(S.t * 70) * 3 * (w.sh / 0.3) : 0,
@@ -135168,29 +135277,9 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
       for (let i = -2; i <= 2; i++) (C.beginPath(), C.ellipse(x + i * q.hw * 0.35, q.y - q.r * 0.08, q.r * 0.32, q.r * 0.18, 0, 0, 7), C.fill());
       return;
     }
-    const top = q.y - q.h,
-      rows = Math.max(1, Math.round((q.h / q.r) * 1.4)),
-      bh = q.h / rows,
-      cols = 4,
-      bw = (q.hw * 2) / cols;
-    for (let rI = 0; rI < rows; rI++) {
-      const y = q.y - (rI + 1) * bh;
-      for (let c = -0.5 * (rI % 2); c < cols; c++) {
-        const x0 = Math.max(x - q.hw, x - q.hw + c * bw),
-          x1 = Math.min(x + q.hw, x - q.hw + (c + 1) * bw);
-        if (x1 - x0 < 2) continue;
-        const g = C.createLinearGradient(0, y, 0, y + bh);
-        g.addColorStop(0, "#ffffff");
-        g.addColorStop(1, "#d6e0f4");
-        C.fillStyle = g;
-        C.strokeStyle = "rgba(140,160,210,.5)";
-        C.lineWidth = 1;
-        C.beginPath();
-        C.roundRect ? C.roundRect(x0 + 1, y + 1, x1 - x0 - 2, bh - 2, bh * 0.3) : C.rect(x0 + 1, y + 1, x1 - x0 - 2, bh - 2);
-        C.fill();
-        C.stroke();
-      }
-    }
+    const top = q.y - q.h;
+    // v1807 : briques dessinées une fois dans une image (avant : un dégradé par brique à chaque image = jeu saccadé)
+    C.drawImage(wallImg(q), x - q.hw, top, q.hw * 2, q.h);
     // chapeau de neige
     C.fillStyle = "#ffffff";
     C.beginPath();
@@ -135219,28 +135308,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
         x1 = i ? W * 1.05 + off : W / 2 + off,
         top = fortTop(i),
         shake = S.fortHit[i] > 0 ? Math.sin(S.t * 60) * 3 * S.fortHit[i] * 3 : 0;
-      const g = C.createLinearGradient(0, top, 0, H);
-      g.addColorStop(0, "#f7faff");
-      g.addColorStop(1, "#c9d6f0");
-      C.fillStyle = g;
-      C.fillRect(x0, top + bh * 0.5 + shake, x1 - x0 + 1, H - top);
-      // briques de neige
-      for (let row = 0; row < 16; row++) {
-        const y = top + row * bh + shake;
-        if (y > H) break;
-        for (let x = x0 - ((row % 2) * bw) / 2; x < x1; x += bw) {
-          const g2 = C.createLinearGradient(0, y, 0, y + bh);
-          g2.addColorStop(0, "#ffffff");
-          g2.addColorStop(1, "#dbe4f6");
-          C.fillStyle = g2;
-          C.strokeStyle = "rgba(150,170,215,.45)";
-          C.lineWidth = 1.5;
-          C.beginPath();
-          C.roundRect ? C.roundRect(Math.max(x, x0), y, Math.min(bw - 3, x1 - Math.max(x, x0)), bh - 3, bh * 0.3) : C.rect(x, y, bw - 3, bh - 3);
-          C.fill();
-          C.stroke();
-        }
-      }
+      C.drawImage(fortImg(bw, bh), x0, top + shake, W * 0.55 + 1, H);
       if (S.fort[i] < S.fmax) {
         C.strokeStyle = "rgba(120,140,190,.5)";
         C.lineWidth = 2;
@@ -135636,6 +135704,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
           S.aimPtr && !S.aimPtr.peek && endCharge("touch");
           S.aimPtr = { id, x0: x, y0: y, t0: S.t, tm: S.t };
           S.aimSrc = "ptr";
+          S.tLock = enemyAt(x, y, 1.35);
           S.rx = clamp(x, 0, W);
           S.ry = clamp(y, H * 0.08, H);
           const ex = exposed() || (S.pad && S.pad.side) || (S.outT > 0 && Math.abs(S.pos) > 0.3 ? S.tSide : 0);
@@ -135666,6 +135735,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
           }
           // dehors : glisser vers le bas, ou vers le centre, = rentrer à l'abri
           if (!S.cl && fast && ((dy > 55 && dy > Math.abs(dx) * 1.2) || (side && -dx * side > 60 && Math.abs(dx) > Math.abs(dy) * 1.2))) return hideNow();
+          S.tLock = enemyAt(x, y, 1.35);
           S.rx = clamp(x, 0, W);
           S.ry = clamp(y, H * 0.08, H);
         } else if (a === "lacher") {
@@ -135696,7 +135766,9 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     const L0 = rk ? rankWave(0) : genLv(n);
     app.innerHTML = `<div class="nbg"><div class="nbtp"><button class="back" data-a="nbQ">‹ Retour</button><div class="nbti"><b>${rk ? "Mode Rank" : (cl ? "Classique · " : "Niveau ") + n}</b><small id="nbwv"></small></div><div class="nbbl" id="nbam2" aria-label="Réserve de boules"></div><div class="nblf" id="nblf"></div></div><div class="nbpr"><i id="nbbar"></i></div><div class="nbbb" hidden><b>Gros Père Bonhomme</b><i><u id="nbbbf"></u></i></div><canvas id="nbc" aria-label="Bataille de neige, niveau ${n}"></canvas><div class="nbtu" id="nbtu"></div><div class="nbbn" id="nbbn"></div>${tactile() ? '<div class="nbpad l" data-s="-1" role="button" aria-label="Sortir à gauche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div><div class="nbpad r" data-s="1" role="button" aria-label="Sortir à droite"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>' : ""}<div class="nbov" id="nbov"></div></div>`;
     CV = $$("#nbc");
-    C = CV.getContext("2d");
+    // v1812 : canvas opaque (le navigateur ne redessine plus ce qu'il y a dessous) ; fonds de l'app masqués pendant la partie
+    C = CV.getContext("2d", { alpha: false });
+    document.body.classList.add("nbjeu");
     const root = $$(".nbg");
     root.addEventListener("contextmenu", (e) => e.preventDefault());
     size();
@@ -135710,6 +135782,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
       : banner(L0.boss ? `Niveau ${n} · Boss` : `Niveau ${n}`, `${DECOR[L0.pal]} ${TODN[L0.tod]} · ${L0.n} bonshommes${L0.repit ? " · niveau de répit" : ""}`);
     bindInput(root);
     last = 0;
+    libre(1);
     RAF = requestAnimationFrame(loop);
   }
 
@@ -135789,7 +135862,9 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     const L = rLv(n);
     app.innerHTML = `<div class="nbg rsp"><div class="nbtp"><button class="back" data-a="nbQ">‹ Retour</button><div class="nbti"><b>Séance ${n}</b><small id="nbwv">${L.th[0]}</small></div><div class="nbrs" id="nbrs"></div></div><div class="nbpr"><i id="nbbar"></i></div><canvas id="nbc" aria-label="Respiration de neige, séance ${n}"></canvas><div class="nbtu" id="nbtu"></div><div class="nbbn" id="nbbn"></div><div class="nbov" id="nbov"></div></div>`;
     CV = $$("#nbc");
-    C = CV.getContext("2d");
+    // v1812 : canvas opaque (le navigateur ne redessine plus ce qu'il y a dessous) ; fonds de l'app masqués pendant la partie
+    C = CV.getContext("2d", { alpha: false });
+    document.body.classList.add("nbjeu");
     const root = $$(".nbg");
     root.addEventListener("contextmenu", (e) => e.preventDefault());
     size();
@@ -159949,6 +160024,10 @@ body.calm .nblh b {
   background: linear-gradient(180deg, rgba(22, 92, 160, 0.9), rgba(7, 36, 88, 0.94));
   border-color: rgba(170, 236, 255, 0.5);
   color: #fff;
+}
+/* v1812 : pendant une partie, les fonds plein écran de l'app (dont un flou) sont cachés sous un jeu opaque */
+body.nbjeu :is(#snow, #pat, #tint) {
+  display: none !important;
 }
 </style><script>(() => {
   /* Lobby « Salle de jeux » : les tables (air hockey, billard…) dans une salle animée. Ajouter un jeu : son id dans SJ + sa config dans CF + son dessin dans TB. */

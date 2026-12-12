@@ -1094,3 +1094,7 @@ body.calm .nblh b {
   border-color: rgba(170, 236, 255, 0.5);
   color: #fff;
 }
+/* v1812 : pendant une partie, les fonds plein écran de l'app (dont un flou) sont cachés sous un jeu opaque */
+body.nbjeu :is(#snow, #pat, #tint) {
+  display: none !important;
+}

@@ -10,7 +10,9 @@
 (() => {
   const K = "calmos-ips",
     CH = [30, 45, 60, 90, 120];
-  let IPS = 60;
+  let IPS = 60,
+    LIB = 0; // v1806 : jeu d'action en cours (Boule de neige) = sans limite, comme avant v1789
+  const cap = () => (LIB ? 120 : IPS);
   try {
     const v = +localStorage.getItem(K);
     CH.includes(v) && (IPS = v);
@@ -26,8 +28,8 @@
   function boucle(now) {
     tick = 0;
     if (!F.size) return;
-    if (IPS < 120 && dern) {
-      const iv = 1000 / IPS,
+    if (cap() < 120 && dern) {
+      const iv = 1000 / cap(),
         e = now - dern;
       // 2 ms de marge : l'horloge des images tremble un peu
       if (e < iv - 2) return void (tick = raw(boucle));
@@ -46,12 +48,17 @@
     }
     cours = null;
   }
+  // v1808 : sans limite (120 ou jeu d'action en cours), on n'intercepte rien : requestAnimationFrame du navigateur,
+  // exactement comme avant v1789. Les rappels gardés par le module ont des numéros à partir de 1e9.
+  n = 1e9;
   window.requestAnimationFrame = (cb) => {
+    if (cap() >= 120) return raw(cb);
     F.set(++n, cb);
     tick || (tick = raw(boucle));
     return n;
   };
   window.cancelAnimationFrame = (id) => {
+    if (id < 1e9) return rawC(id);
     F.delete(id);
     cours && cours.delete(id);
     if (!F.size && tick && !cours) rawC(tick), (tick = 0);
@@ -61,7 +68,7 @@
       const C = window.Capacitor,
         P = C && C.Plugins && C.Plugins.CalmosEcran;
       if (P && P.frequence) {
-        const r = P.frequence({ hz: IPS });
+        const r = P.frequence({ hz: cap() });
         r && r.catch && r.catch(() => {});
       }
     } catch (e) {}
@@ -69,6 +76,14 @@
   window.CalmosIPS = {
     CH,
     get: () => IPS,
+    // libre(1) : pendant une partie d'un jeu d'action, toutes les images de l'écran (le réglage reste inchangé)
+    libre(on) {
+      on = on ? 1 : 0;
+      if (on === LIB) return;
+      LIB = on;
+      dern = 0;
+      natif();
+    },
     // netteté des grandes scènes 3D : 1,5 × suffit à 60 i/s et moins (invisible sur un téléphone), 2 au-delà
     net: () => (IPS <= 60 ? 1.5 : 2),
     set(v) {
