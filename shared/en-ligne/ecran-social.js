@@ -238,6 +238,10 @@ function socRefresh() {
   }
   const t = socBody();
   if (t === SO.h) return;
+  /* les dessins de poissons reçoivent des identifiants neufs à chaque rendu (_1, _2…) :
+     on les ignore pour comparer, sinon tout l'écran était réécrit à chaque appel et les fonds clignotaient */
+  const sansIds = (h) => h.replace(/(\bid="[^"]*|url\(#[^)]*|href="#[^"]*)_[0-9a-z]+(?=[")])/g, "$1");
+  if (SO.h && sansIds(t) === sansIds(SO.h)) return;
   SO.h = t;
   const a = document.activeElement,
     s = a && e.contains(a) ? a.id : "",

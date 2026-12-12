@@ -99971,7 +99971,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1821 · gs1073";
+const APPV = "v1822 · gs1074";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -108253,6 +108253,10 @@ function socRefresh() {
   }
   const t = socBody();
   if (t === SO.h) return;
+  /* les dessins de poissons reçoivent des identifiants neufs à chaque rendu (_1, _2…) :
+     on les ignore pour comparer, sinon tout l'écran était réécrit à chaque appel et les fonds clignotaient */
+  const sansIds = (h) => h.replace(/(\bid="[^"]*|url\(#[^)]*|href="#[^"]*)_[0-9a-z]+(?=[")])/g, "$1");
+  if (SO.h && sansIds(t) === sansIds(SO.h)) return;
   SO.h = t;
   const a = document.activeElement,
     s = a && e.contains(a) ? a.id : "",
@@ -225766,29 +225770,58 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     h.classList.toggle("pt-hdeco", a && "deco" === SO.vw);
     h.classList.toggle("pt-hpf", !!document.querySelector("#soc .port.v-pf, #soc .port.v-cv"));
   }
-  /* peinture des arrière-plans d'avatar (vignette de l'aquarium), une par image, sans bloquer */
+  /* peinture des arrière-plans d'avatar (vignette de l'aquarium), une par image, sans bloquer ;
+     chaque peinture est gardée en cache (fond|taille|zoom) et recopiée tout de suite au rendu suivant :
+     sinon chaque socRefresh remettait l'eau unie une image avant de repeindre (clignotement) */
   let file = [],
     tf = 0;
+  const CVC = new Map();
+  const cle = (el) => {
+    const d = Math.min(2, window.devicePixelRatio || 1),
+      w = Math.round(Math.max(40, el.getBoundingClientRect().width || 40) * d);
+    return [el.dataset.pv2 + "|" + w + "|" + (el.dataset.z || ""), w];
+  };
+  const coller = (el, src, w) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = w;
+    try {
+      c.getContext("2d").drawImage(src, 0, 0);
+    } catch (e) {
+      return !1;
+    }
+    (el.insertBefore(c, el.firstChild), (el.dataset.ok = 1));
+    return !0;
+  };
+  /* recopie immédiate des fonds déjà peints ; renvoie ceux qui restent à peindre */
+  const depuisCache = (L) =>
+    L.filter((el) => {
+      const [k, w] = cle(el),
+        c = CVC.get(k);
+      return !(c && coller(el, c, w));
+    });
   const peindre = () => {
     tf = 0;
     const el = file.shift();
     if (el && el.isConnected && !el.dataset.ok && window.AQMES) {
-      let src;
-      try {
-        src = AQMES.vignette(el.dataset.pv2);
-      } catch (e) {}
-      if (src) {
-        const d = Math.min(2, window.devicePixelRatio || 1),
-          w = Math.round(Math.max(40, el.getBoundingClientRect().width || 40) * d),
-          c = document.createElement("canvas"),
-          k = Math.max(w / src.width, w / src.height) * (el.dataset.z ? +el.dataset.z : 1.35),
-          sw = w / k,
-          sh = w / k;
-        c.width = c.height = w;
+      const [k, w] = cle(el);
+      let src = CVC.get(k);
+      if (src) coller(el, src, w);
+      else {
         try {
-          c.getContext("2d").drawImage(src, (src.width - sw) / 2, (src.height - sh) * 0.7, sw, sh, 0, 0, w, w);
-          (el.insertBefore(c, el.firstChild), (el.dataset.ok = 1));
+          src = AQMES.vignette(el.dataset.pv2);
         } catch (e) {}
+        if (src) {
+          const c = document.createElement("canvas"),
+            z = Math.max(w / src.width, w / src.height) * (el.dataset.z ? +el.dataset.z : 1.35),
+            sw = w / z,
+            sh = w / z;
+          c.width = c.height = w;
+          try {
+            c.getContext("2d").drawImage(src, (src.width - sw) / 2, (src.height - sh) * 0.7, sw, sh, 0, 0, w, w);
+            (CVC.size > 80 && CVC.clear(), CVC.set(k, c));
+            coller(el, c, w);
+          } catch (e) {}
+        }
       }
     }
     file.length && (tf = requestAnimationFrame(peindre));
@@ -225815,7 +225848,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       calerNav(p);
       const b2 = p.querySelector(".pt-bande");
       b2 && b2 !== b && x && (b2.scrollLeft = x);
-      file = [...p.querySelectorAll("[data-pv2]:not([data-ok])")];
+      file = depuisCache([...p.querySelectorAll("[data-pv2]:not([data-ok])")]);
       file.length && !tf && (tf = requestAnimationFrame(peindre));
     }
     return r;
