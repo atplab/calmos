@@ -466,7 +466,7 @@
   function pourToi() {
     return `<div class="pt-h2r"><h2 class="pt-h2">Pour toi</h2><button class="pt-btn tea pt-mes" data-a="ptAmis">${ci(IC.amis, 32)}Mes amis</button></div>
 <div class="pt-row">${window.DEFIS ? DEFIS.tuile() : `<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.defi, 32)}<span><b>Défis</b><small>bientôt</small></span></div>`}<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.cadenas, 32)}<span><b>Bouteilles</b><small>bientôt</small></span></div></div>
-<div class="pt-btn soon pt-deco" aria-disabled="true">${ci(IC.deco, 44)}<span><b>La déco de la semaine</b><small>bientôt</small></span></div>
+${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="true">${ci(IC.deco, 44)}<span><b>La déco de la semaine</b><small>bientôt</small></span></div>`}
 <div class="pt-row"><button class="pt-btn vio pt-gr" data-a="rmNewS">${ci(IC.salon, 36)}Créer un salon</button><button class="pt-btn tea pt-gr" data-a="rmCodeS">${ci(IC.code, 36)}Entrer un code</button></div>`;
   }
   /* ---------- Mes amis (étape 2) : demandes, En ligne, Favoris, Amis, Ajouter un ami ---------- */
@@ -617,6 +617,8 @@
         `<div class="pt-row">${window.VITRINE ? `<button class="pt-btn ver pt-mid" data-a="vtOpen" data-v="${esc2(e)}">${ci(IC2.aquarium, 32)}<span class="pt-sm">Son aquarium</span></button>` : `<div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC2.aquarium, 32)}<span class="pt-sm">Son aquarium · bientôt</span></div>`}<div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC.cadenas, 32)}<span class="pt-sm">Bouteille · bientôt</span></div></div>`;
     /* nouvelles (étape 7) : celles de l'ami, ou mes bravos reçus */
     window.NOUV && (h += NOUV.profil(e, moi, nom));
+    /* ma part de la déco de la semaine (étape 9) */
+    moi && window.DSEM && (h += DSEM.profil());
     /* jeux préférés */
     h += `<h2 class="pt-h2 pt-h2s">${moi ? "Mes" : "Ses"} jeux préférés</h2>`;
     if (!moi && p && p.pv && 0 === p.pv.j) h += `<p class="pt-vide">${esc2(nom)} garde ses jeux préférés pour lui.</p>`;
@@ -996,6 +998,7 @@
       pret = "na" !== SO.st && (SO.can || (me && me.code)) && SO.got && me && me.code && me.nt > 0;
     if (!pret) return scene(m, `<div class="pt-corps pt-att">${_body.apply(this, arguments)}</div>`);
     if ("defis" === SO.vw && window.DEFIS) return scene(m, DEFIS.page(me), " v-amis v-defis");
+    if ("deco" === SO.vw && window.DSEM) return scene(m, DSEM.page(me), " v-amis v-deco");
     return "amis" === SO.vw ? scene(m, amis(me), " v-amis") : scene(m, accueil(me));
   };
   const _scr = window.socScreen;
@@ -1014,13 +1017,14 @@
     const h = document.querySelector("#app > header.top"),
       t = h && h.querySelector("h1");
     if (!t) return;
-    const a = ("amis" === SO.vw || "defis" === SO.vw) && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
-      x = a ? ("defis" === SO.vw ? "Défis" : "Mes amis") : "Social";
+    const a = ("amis" === SO.vw || "defis" === SO.vw || "deco" === SO.vw) && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
+      x = a ? ("defis" === SO.vw ? "Défis" : "deco" === SO.vw ? "La déco de la semaine" : "Mes amis") : "Social";
     t.textContent !== x && (t.textContent = x);
     let b = h.querySelector(".pt-ret");
     a && !b && ((b = document.createElement("button")), (b.className = "pt-ret"), (b.dataset.a = "ptPort"), b.setAttribute("aria-label", "Retour au port"), (b.innerHTML = RET), h.insertBefore(b, t));
     !a && b && b.remove();
     h.classList.toggle("pt-hamis", a);
+    h.classList.toggle("pt-hdeco", a && "deco" === SO.vw);
     h.classList.toggle("pt-hpf", !!document.querySelector("#soc .port.v-pf, #soc .port.v-cv"));
   }
   /* peinture des arrière-plans d'avatar (vignette de l'aquarium), une par image, sans bloquer */

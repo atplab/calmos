@@ -24,6 +24,22 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Déco de la semaine : deco/<samedi AAAA-MM-JJ> = { n: niveaux finis par tous, p: joueurs }. Ajouts seulement
+    // (FieldValue.increment), au plus 500 niveaux et 1 joueur par écriture ; lecture un par un.
+    match /deco/{w} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && w.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['n', 'p'])
+        && request.resource.data.n is int && request.resource.data.p is int
+        && request.resource.data.n >= 0 && request.resource.data.n <= 500
+        && request.resource.data.p >= 0 && request.resource.data.p <= 1;
+      allow update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['n', 'p'])
+        && request.resource.data.n is int && request.resource.data.p is int
+        && request.resource.data.n >= resource.data.n && request.resource.data.n <= resource.data.n + 500
+        && request.resource.data.p >= resource.data.p && request.resource.data.p <= resource.data.p + 1;
+    }
+
     // Codes amis : codes/<CODE> = { u: identifiant }. Lecture un par un seulement ; chacun ne peut écrire que son propre code.
     match /codes/{code} {
       allow get: if request.auth != null;

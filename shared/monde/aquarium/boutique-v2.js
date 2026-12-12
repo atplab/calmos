@@ -75,6 +75,7 @@
     ["ga", "Galacfish", "etoile", ["#7a62d8", "#221c64"]],
     ["hi", "Histoire", "lumignon", ["#e8b45a", "#9a5a36"]],
     ["pk", "Packs", "beluga", ["#7ec8ee", "#3463b0"]],
+    ["se", "Déco de la semaine", "d:corailae", ["#9ff5dc", "#2a8a7a"]],
   ];
   const NIVF = () => (window.AQXP && AQXP.NIVF) || {};
   const NIVD = () => (window.AQXP && AQXP.NIVD) || {};
@@ -82,9 +83,9 @@
   const bande = (L) => "abcdef"[Math.min(5, Math.floor(L / 10))];
   const theme = (x, t) => ("d" === t && GTH[x.g]) || bande(lvl(x, t));
   const speF = (x) => !!(x.pk || x.lk || x.ev || x.ad || x.pe || x.gl || x.sl || x.xx);
-  const speD = (x) => !!(x.pk || x.lk || x.ad || x.ch || ["xmas", "winter", "pol"].includes(x.g));
+  const speD = (x) => !!(x.sem || x.pk || x.lk || x.ad || x.ch || ["xmas", "winter", "pol"].includes(x.g));
   const cat = (x) =>
-    x.pk ? "pk" : x.pe || x.ch ? "pe" : x.lk || x.ev || x.ad || ["xmas", "winter"].includes(x.g) ? "no" : x.sl ? "hi" : x.gl || x.xx ? "ga" : "no";
+    x.sem ? "se" : x.pk ? "pk" : x.pe || x.ch ? "pe" : x.lk || x.ev || x.ad || ["xmas", "winter"].includes(x.g) ? "no" : x.sl ? "hi" : x.gl || x.xx ? "ga" : "no";
   const niveau = () => (window.AQXP ? AQXP.niveau().L : 1);
   const marin = (x) => (typeof aqFC === "function" ? "mar" === aqFC(x) : !!x.mar);
 
@@ -92,6 +93,8 @@
   function etat(x, t, e) {
     const own = "f" === t ? !!e.f[x.id] : void 0 !== e.d[x.id];
     if ("d" === t && aqHid(x, t, e)) return null;
+    /* déco de la semaine (étape 9 du Social) : achetable seulement par ceux qui l'ont gagnée (objectif atteint + participé) */
+    if (x.sem && !(window.DSEM && DSEM.gagne(x))) return own ? { k: "own" } : null;
     if (x.pk && !(window.aqPkHas && aqPkHas(x.pk))) {
       if (!(window.pkOpen && pkOpen(x.pk))) return null;
       return { k: "pack" };
@@ -286,7 +289,7 @@
     if ("spe" === tab) {
       const ks = SPC.filter(([k]) => L.some((o) => o.m === "s-" + k));
       return [["t", "Tout", '<b class="all"></b>']].concat(
-        ks.map(([k, nm, f, c]) => [k, nm, `<b class="spc" style="--c1:${c[0]};--c2:${c[1]}">${FS(f)}</b>`]),
+        ks.map(([k, nm, f, c]) => [k, nm, `<b class="spc" style="--c1:${c[0]};--c2:${c[1]}">${f.indexOf("d:") ? FS(f) : DS(f.slice(2))}</b>`]),
       );
     }
     const ms = TH.filter(([m]) => L.some((o) => o.m === "m-" + m));

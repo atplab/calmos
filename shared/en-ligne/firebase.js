@@ -527,6 +527,21 @@ try {
         return { id: e.id, n: o.n || "", m: Array.isArray(o.m) ? o.m : [] };
       });
     }),
+    /* déco de la semaine (deco-semaine.js) : compteur commun deco/<samedi> = {n niveaux, p joueurs}, ajouts groupés */
+    (a.dsLire = async (w) => {
+      const t = await n(),
+        F = t.Fs;
+      if (!t.auth.currentUser || !/^\d{4}-\d\d-\d\d$/.test(w)) return null;
+      const o = await F.getDoc(F.doc(t.db, "deco/" + w)),
+        d = (o.exists() && o.data()) || {};
+      return { n: Math.max(0, Math.floor(+d.n) || 0), p: Math.max(0, Math.floor(+d.p) || 0) };
+    }),
+    (a.dsAjout = async (w, k, j) => {
+      const t = await n(),
+        F = t.Fs;
+      if (!t.auth.currentUser || !/^\d{4}-\d\d-\d\d$/.test(w)) throw new Error("x");
+      await F.setDoc(F.doc(t.db, "deco/" + w), { n: F.increment(Math.max(0, Math.min(500, k | 0))), p: F.increment(j ? 1 : 0) }, { merge: !0 });
+    }),
     (a.lookup = async (e) => {
       const t = await n(),
         { Fs: a, db: o, auth: s } = t;

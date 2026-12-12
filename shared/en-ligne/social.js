@@ -172,6 +172,11 @@ function socMerge(e, t) {
           const m = a.va || (a.va = {});
           m[k] = [...new Set(((m[k] || "") + v).split(""))].sort().join("");
         });
+      /* déco de la semaine (deco-semaine.js) : dk = {w: semaine "AAAA-MM-JJ" (samedi, heure de l'Est), n: ma part} */
+      if (e.dk && "object" == typeof e.dk && "string" == typeof e.dk.w && /^\d{4}-\d\d-\d\d$/.test(e.dk.w)) {
+        const n = Math.max(0, Math.min(1e5, Math.floor(+e.dk.n) || 0));
+        (!a.dk || e.dk.w > a.dk.w || (e.dk.w === a.dk.w && n > a.dk.n)) && (a.dk = { w: e.dk.w, n });
+      }
       /* défis entre amis (defis.js) : df = [{i, a, g, l, o, t, e, b, z, r, p, u}], le plus récent (u) gagne par défi */
       Array.isArray(e.df) &&
         e.df.forEach((d) => {
@@ -319,6 +324,7 @@ const socKey = (e) =>
     e.bv ? JSON.stringify(Object.entries(e.bv).sort()) : 0,
     e.nr ? JSON.stringify(Object.entries(e.nr).sort()) : 0,
     e.va ? JSON.stringify(Object.entries(e.va).sort()) : 0,
+    e.dk ? [e.dk.w, e.dk.n] : 0,
     e.w,
     e.q,
     e.av,
@@ -520,6 +526,7 @@ async function socPush() {
         ...(e.bv && Object.keys(e.bv).length ? { bv: e.bv } : {}),
         ...(e.nr && Object.keys(e.nr).length ? { nr: e.nr } : {}),
         ...(e.va && Object.keys(e.va).length ? { va: e.va } : {}),
+        ...(e.dk && e.dk.n ? { dk: e.dk } : {}),
         at: Date.now(),
       },
         K = JSON.stringify(Object.assign({}, D, { g: Object.assign({}, D.g, { t: 0 }), at: 0 }));

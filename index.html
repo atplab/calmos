@@ -33250,6 +33250,21 @@ body {
         return { id: e.id, n: o.n || "", m: Array.isArray(o.m) ? o.m : [] };
       });
     }),
+    /* déco de la semaine (deco-semaine.js) : compteur commun deco/<samedi> = {n niveaux, p joueurs}, ajouts groupés */
+    (a.dsLire = async (w) => {
+      const t = await n(),
+        F = t.Fs;
+      if (!t.auth.currentUser || !/^\d{4}-\d\d-\d\d$/.test(w)) return null;
+      const o = await F.getDoc(F.doc(t.db, "deco/" + w)),
+        d = (o.exists() && o.data()) || {};
+      return { n: Math.max(0, Math.floor(+d.n) || 0), p: Math.max(0, Math.floor(+d.p) || 0) };
+    }),
+    (a.dsAjout = async (w, k, j) => {
+      const t = await n(),
+        F = t.Fs;
+      if (!t.auth.currentUser || !/^\d{4}-\d\d-\d\d$/.test(w)) throw new Error("x");
+      await F.setDoc(F.doc(t.db, "deco/" + w), { n: F.increment(Math.max(0, Math.min(500, k | 0))), p: F.increment(j ? 1 : 0) }, { merge: !0 });
+    }),
     (a.lookup = async (e) => {
       const t = await n(),
         { Fs: a, db: o, auth: s } = t;
@@ -99950,7 +99965,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1815 · gs1067";
+const APPV = "v1818 · gs1070";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -106741,6 +106756,11 @@ function socMerge(e, t) {
           const m = a.va || (a.va = {});
           m[k] = [...new Set(((m[k] || "") + v).split(""))].sort().join("");
         });
+      /* déco de la semaine (deco-semaine.js) : dk = {w: semaine "AAAA-MM-JJ" (samedi, heure de l'Est), n: ma part} */
+      if (e.dk && "object" == typeof e.dk && "string" == typeof e.dk.w && /^\d{4}-\d\d-\d\d$/.test(e.dk.w)) {
+        const n = Math.max(0, Math.min(1e5, Math.floor(+e.dk.n) || 0));
+        (!a.dk || e.dk.w > a.dk.w || (e.dk.w === a.dk.w && n > a.dk.n)) && (a.dk = { w: e.dk.w, n });
+      }
       /* défis entre amis (defis.js) : df = [{i, a, g, l, o, t, e, b, z, r, p, u}], le plus récent (u) gagne par défi */
       Array.isArray(e.df) &&
         e.df.forEach((d) => {
@@ -106888,6 +106908,7 @@ const socKey = (e) =>
     e.bv ? JSON.stringify(Object.entries(e.bv).sort()) : 0,
     e.nr ? JSON.stringify(Object.entries(e.nr).sort()) : 0,
     e.va ? JSON.stringify(Object.entries(e.va).sort()) : 0,
+    e.dk ? [e.dk.w, e.dk.n] : 0,
     e.w,
     e.q,
     e.av,
@@ -107089,6 +107110,7 @@ async function socPush() {
         ...(e.bv && Object.keys(e.bv).length ? { bv: e.bv } : {}),
         ...(e.nr && Object.keys(e.nr).length ? { nr: e.nr } : {}),
         ...(e.va && Object.keys(e.va).length ? { va: e.va } : {}),
+        ...(e.dk && e.dk.n ? { dk: e.dk } : {}),
         at: Date.now(),
       },
         K = JSON.stringify(Object.assign({}, D, { g: Object.assign({}, D.g, { t: 0 }), at: 0 }));
@@ -215189,6 +215211,7 @@ body:has(.bqkpop) #gtoast {
     ["ga", "Galacfish", "etoile", ["#7a62d8", "#221c64"]],
     ["hi", "Histoire", "lumignon", ["#e8b45a", "#9a5a36"]],
     ["pk", "Packs", "beluga", ["#7ec8ee", "#3463b0"]],
+    ["se", "Déco de la semaine", "d:corailae", ["#9ff5dc", "#2a8a7a"]],
   ];
   const NIVF = () => (window.AQXP && AQXP.NIVF) || {};
   const NIVD = () => (window.AQXP && AQXP.NIVD) || {};
@@ -215196,9 +215219,9 @@ body:has(.bqkpop) #gtoast {
   const bande = (L) => "abcdef"[Math.min(5, Math.floor(L / 10))];
   const theme = (x, t) => ("d" === t && GTH[x.g]) || bande(lvl(x, t));
   const speF = (x) => !!(x.pk || x.lk || x.ev || x.ad || x.pe || x.gl || x.sl || x.xx);
-  const speD = (x) => !!(x.pk || x.lk || x.ad || x.ch || ["xmas", "winter", "pol"].includes(x.g));
+  const speD = (x) => !!(x.sem || x.pk || x.lk || x.ad || x.ch || ["xmas", "winter", "pol"].includes(x.g));
   const cat = (x) =>
-    x.pk ? "pk" : x.pe || x.ch ? "pe" : x.lk || x.ev || x.ad || ["xmas", "winter"].includes(x.g) ? "no" : x.sl ? "hi" : x.gl || x.xx ? "ga" : "no";
+    x.sem ? "se" : x.pk ? "pk" : x.pe || x.ch ? "pe" : x.lk || x.ev || x.ad || ["xmas", "winter"].includes(x.g) ? "no" : x.sl ? "hi" : x.gl || x.xx ? "ga" : "no";
   const niveau = () => (window.AQXP ? AQXP.niveau().L : 1);
   const marin = (x) => (typeof aqFC === "function" ? "mar" === aqFC(x) : !!x.mar);
 
@@ -215206,6 +215229,8 @@ body:has(.bqkpop) #gtoast {
   function etat(x, t, e) {
     const own = "f" === t ? !!e.f[x.id] : void 0 !== e.d[x.id];
     if ("d" === t && aqHid(x, t, e)) return null;
+    /* déco de la semaine (étape 9 du Social) : achetable seulement par ceux qui l'ont gagnée (objectif atteint + participé) */
+    if (x.sem && !(window.DSEM && DSEM.gagne(x))) return own ? { k: "own" } : null;
     if (x.pk && !(window.aqPkHas && aqPkHas(x.pk))) {
       if (!(window.pkOpen && pkOpen(x.pk))) return null;
       return { k: "pack" };
@@ -215400,7 +215425,7 @@ body:has(.bqkpop) #gtoast {
     if ("spe" === tab) {
       const ks = SPC.filter(([k]) => L.some((o) => o.m === "s-" + k));
       return [["t", "Tout", '<b class="all"></b>']].concat(
-        ks.map(([k, nm, f, c]) => [k, nm, `<b class="spc" style="--c1:${c[0]};--c2:${c[1]}">${FS(f)}</b>`]),
+        ks.map(([k, nm, f, c]) => [k, nm, `<b class="spc" style="--c1:${c[0]};--c2:${c[1]}">${f.indexOf("d:") ? FS(f) : DS(f.slice(2))}</b>`]),
       );
     }
     const ms = TH.filter(([m]) => L.some((o) => o.m === "m-" + m));
@@ -220014,6 +220039,195 @@ body.calm .pou-cad {
   };
   setTimeout(boucle, 5000 + Math.random() * 4000);
   window.AQPOU = { visite: (id, b) => ((enCours = 0), visite(id, b, 1)), groupe: (id) => ((enCours = 0), groupe(id, 1)), cadeau: () => cadeau(1), redonner: () => (st.set("cad:pou", 1), st.set("cad:pour", 1), cadeau()) };
+})();
+</script><style id="aqsemc">/* Déco de la semaine (decors-semaine.js). dpr-* repos (bassin seulement), dpt-* toucher (.dtap). */
+/* hors du bassin aussi (boutique, Social) : les traits de lumière restent cachés */
+.dpr-xlu > g,
+.dpt-xae > g {
+  opacity: 0;
+}
+.dc .dpt-xbo > g {
+  transform-box: view-box;
+}
+
+/* ---------- repos : une lumière douce remonte les couleurs, de la base aux pointes ---------- */
+.tank .dc .dpr-xlu > g {
+  animation: dsLu 6.4s ease-in-out infinite;
+}
+@keyframes dsLu {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.75;
+  }
+  40% {
+    opacity: 0;
+  }
+}
+
+/* ---------- toucher : vague de lumière rapide, pointes qui s'arrondissent ---------- */
+.dc.dtap .dpt-xae > g {
+  animation: dsAe 1.3s ease-out both;
+}
+@keyframes dsAe {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.dc.dtap .dpt-xbo > g {
+  animation: dsBo 0.9s ease-in-out both;
+}
+@keyframes dsBo {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.45);
+  }
+}
+body.calm .tank .dc .dpr-xlu > g {
+  animation: none;
+}
+</style><script id="aqsemj">/* Déco de la semaine (Social, refonte « Le port des amis », étape 9) : décors communs à tous les joueurs, gagnés
+   ensemble (shared/en-ligne/deco-semaine.js). Chaque décor est un vrai décor peint (outils AQPEINT.O), rangé dans
+   « Spécial » (boutique et inventaire, catégorie « Déco de la semaine ») grâce au champ sem = semaine (samedi 10 h,
+   heure de l'Est). Gagné si l'objectif (obj niveaux au total) est atteint et qu'on a fini au moins 1 niveau ; seuls
+   ces joueurs peuvent en racheter (300 bulles, copies aqDup).
+   corailae = Corail arc-en-ciel : coraux branchus aux bandes de l'arc-en-ciel sur un galet ;
+              repos = il se balance et une lumière douce remonte ses couleurs, de la base aux pointes ;
+              toucher = une vague de lumière monte vite, les pointes s'arrondissent, étincelles et bulles.
+   Classes : dpr-* repos (bassin seulement, coupé en mode calme), dpt-* toucher (.dtap). */
+(() => {
+  if (typeof DECO === "undefined" || !window.AQPEINT || !AQPEINT.O) return;
+  const { ton, ombre, blob } = AQPEINT,
+    { f1, rng, path, ell, grain, sol, bulles, etinc, G, branche } = AQPEINT.O;
+
+  /* ---------- Corail arc-en-ciel ---------- */
+  const corailae = () => {
+    const R = rng(4127);
+    /* une couleur par génération de branches : rose, orange, jaune, vert, bleu, violet */
+    const T = ["#f0708e", "#f59a4c", "#f2cf52", "#6fcf8c", "#5aaee8", "#a17ae6"].map((c) => ton(c, -0.2)),
+      segs = [[], [], [], [], [], []],
+      bouts = [];
+    let br = "";
+    /* bandes de l'arc-en-ciel le long de chaque bras : la couleur suit la distance depuis la base (BANDE unités) */
+    const BANDE = 8.5,
+      coul = (dist) => Math.min(5, Math.floor(dist / BANDE));
+    const trait = (x1, y1, x2, y2, w1, w2, d0) => {
+      const l = Math.hypot(x2 - x1, y2 - y1) || 1,
+        cuts = [0];
+      /* un morceau par bande de couleur (coupé seulement aux changements de couleur : pas de bourrelets) */
+      for (let k = Math.floor(d0 / BANDE) + 1; k * BANDE < d0 + l; k++) cuts.push((k * BANDE - d0) / l);
+      cuts.push(1);
+      for (let i = 0; i < cuts.length - 1; i++) {
+        const u0 = cuts[i],
+          u1 = cuts[i + 1],
+          k = coul(d0 + l * (u0 + u1) * 0.5),
+          w = w1 + (w2 - w1) * (u0 + u1) * 0.5,
+          P = [x1 + (x2 - x1) * u0, y1 + (y2 - y1) * u0, x1 + (x2 - x1) * u1, y1 + (y2 - y1) * u1];
+        br += branche(...P, w, T[k]).join("");
+        segs[k].push([...P, w]);
+      }
+      return l;
+    };
+    const pousse = (x, y, a, l, w, d, d0) => {
+      const c = Math.sin(a + Math.PI / 2) * l * 0.18,
+        xm = x + Math.cos(a) * l * 0.5 + Math.cos(a + Math.PI / 2) * c * 0.3,
+        ym = y + Math.sin(a) * l * 0.5,
+        x2 = x + Math.cos(a) * l,
+        y2 = y + Math.sin(a) * l;
+      const l1 = trait(x, y, xm, ym, w, w * 0.92, d0),
+        l2 = trait(xm, ym, x2, y2, w * 0.92, w * 0.84, d0 + l1);
+      const dd = d0 + l1 + l2;
+      if (d >= 3 || (d >= 2 && R() < 0.35)) return bouts.push([x2, y2, w * 0.84, coul(dd)]);
+      const sp = 0.36 + R() * 0.1,
+        b = a + (-Math.PI / 2 - a) * 0.35;
+      pousse(x2, y2, b - sp, l * (0.74 + R() * 0.08), w * 0.78, d + 1, dd);
+      pousse(x2, y2, b + sp, l * (0.74 + R() * 0.08), w * 0.78, d + 1, dd);
+    };
+    /* pied court qui sort du galet, puis trois bras (comme sur la maquette : un Y avec un bras au milieu) */
+    const d0 = trait(55, 87, 55, 76, 8, 7.4, 0);
+    pousse(55, 76, -Math.PI / 2 - 0.6, 17, 6.4, 1, d0);
+    pousse(55, 76, -Math.PI / 2 + 0.04, 19, 6.2, 1, d0);
+    pousse(55, 76, -Math.PI / 2 + 0.62, 17, 6.4, 1, d0);
+    /* pointes arrondies (polypes) : petite boule claire de la couleur de la branche */
+    const pointe = ([x, y, w, d], k = 1) => {
+      const t = T[d],
+        r = Math.max(1.5, w * 0.62) * k;
+      return ombre(ell(x, y, r, r, 0, 16), t, { ho: 0.7 }) + `<circle cx="${f1(x - r * 0.35)}" cy="${f1(y - r * 0.38)}" r="${f1(r * 0.28)}" fill="#fff" fill-opacity=".7"/>`;
+    };
+    const boules = bouts.map((b, i) => `<g style="transform-origin:${f1(b[0])}px ${f1(b[1])}px;animation-delay:${f1(0.5 + b[3] * 0.08 + (i % 3) * 0.04)}s">${pointe(b)}</g>`).join("");
+    /* petits polypes clairs le long des branches */
+    let pol = "";
+    segs.forEach((L, d) =>
+      L.forEach(([x1, y1, x2, y2, w], i) => {
+        for (let q = 0; q < 2; q++) {
+          const u = 0.3 + q * 0.4,
+            s = (R() < 0.5 ? -1 : 1) * w * 0.3;
+          pol += `<circle cx="${f1(x1 + (x2 - x1) * u + s)}" cy="${f1(y1 + (y2 - y1) * u)}" r="${f1(Math.max(0.35, w * 0.11))}" fill="${T[d].h}" fill-opacity=".9"/>`;
+        }
+      }),
+    );
+    /* lumière qui remonte les couleurs : un trait clair par génération (repos lent, toucher rapide) */
+    const lum = (cls, o, k) =>
+      `<g class="${cls}">${segs
+        .map(
+          (L, d) =>
+            `<g style="animation-delay:${f1(d * k)}s">${L.map(([x1, y1, x2, y2, w]) => `<path d="M${f1(x1 - w * 0.12)} ${f1(y1 - w * 0.1)}L${f1(x2 - w * 0.12)} ${f1(y2 - w * 0.1)}" stroke="#fffbea" stroke-opacity="${o}" stroke-width="${f1(w * 0.42)}" stroke-linecap="round" fill="none"/>`).join("")}</g>`,
+        )
+        .join("")}</g>`;
+    /* galet gris-bleu sous le pied, petit caillou à côté */
+    const Gt = ton("#8f9aa6", 0.02),
+      GP = blob(55, 90, 17, 7, 2, 0.7),
+      cai = blob(80, 94, 5.4, 3, 1, 0.6),
+      Ct = ton("#b8a98a", 0.02);
+    const etoiles = `<g class="dpt-s">${bouts
+      .filter((_, i) => i % 3 === 0)
+      .slice(0, 5)
+      .map(([x, y], i) => `<g style="transform-origin:${f1(x)}px ${f1(y)}px;animation-delay:${f1(0.55 + i * 0.09)}s">${etinc(f1(x + 2), f1(y - 3), 2.4)}</g>`)
+      .join("")}</g>`;
+    return (
+      sol(55, 30) +
+      ombre(cai, Ct, { ho: 0.4 }) +
+      G(
+        "dpr-sw",
+        55,
+        86,
+        br + pol + lum("dpr-xlu", 0.55, 0.38) + lum("dpt-xae", 0.85, 0.11) + `<g class="dpt-xbo">${boules}</g>`,
+        "animation-duration:5.6s",
+      ) +
+      ombre(GP, Gt, { hk: 0.5, ho: 0.45 }) +
+      grain(GP, Gt, 16, 9, 0.8) +
+      path(ell(49, 85.6, 6, 1.2, -0.1), "#fff", 0.18) +
+      etoiles +
+      bulles("dpr-b", [[62, 30, 1.1, 2, -30, 0, 7]]) +
+      bulles("dpt-b", [
+        [50, 34, 1.6, -2, -28, 0.4],
+        [64, 30, 1.2, 2, -32, 0.6],
+      ])
+    );
+  };
+
+  /* ---------- entrées DECO ---------- */
+  const L = [["corailae", "Corail arc-en-ciel", corailae, { sem: "2026-12-12", obj: 200, x: 50, w: 22, ar: 1.1, vb: "0 0 110 100" }]];
+  L.forEach(([id, n, fn, F]) => {
+    if (DECO.some((d) => d.id === id)) return;
+    try {
+      DECO.push(Object.assign({ id, g: "sem", n, p: 300, p0: 0, svg: fn(), peint: 1 }, F));
+      AQPEINT.fait && (AQPEINT.fait[id] = 1);
+    } catch (x) {
+      console.warn("déco de la semaine", id, x);
+    }
+  });
 })();
 </script><style id="aqddc">/* Déplacement direct des décors : halo du décor choisi + barre flottante (style des boutons ronds de l'aquarium) */
 .tank .dc.ddsel,
@@ -224876,7 +225090,7 @@ body.calm .pt-bul {
   function pourToi() {
     return `<div class="pt-h2r"><h2 class="pt-h2">Pour toi</h2><button class="pt-btn tea pt-mes" data-a="ptAmis">${ci(IC.amis, 32)}Mes amis</button></div>
 <div class="pt-row">${window.DEFIS ? DEFIS.tuile() : `<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.defi, 32)}<span><b>Défis</b><small>bientôt</small></span></div>`}<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.cadenas, 32)}<span><b>Bouteilles</b><small>bientôt</small></span></div></div>
-<div class="pt-btn soon pt-deco" aria-disabled="true">${ci(IC.deco, 44)}<span><b>La déco de la semaine</b><small>bientôt</small></span></div>
+${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="true">${ci(IC.deco, 44)}<span><b>La déco de la semaine</b><small>bientôt</small></span></div>`}
 <div class="pt-row"><button class="pt-btn vio pt-gr" data-a="rmNewS">${ci(IC.salon, 36)}Créer un salon</button><button class="pt-btn tea pt-gr" data-a="rmCodeS">${ci(IC.code, 36)}Entrer un code</button></div>`;
   }
   /* ---------- Mes amis (étape 2) : demandes, En ligne, Favoris, Amis, Ajouter un ami ---------- */
@@ -225027,6 +225241,8 @@ body.calm .pt-bul {
         `<div class="pt-row">${window.VITRINE ? `<button class="pt-btn ver pt-mid" data-a="vtOpen" data-v="${esc2(e)}">${ci(IC2.aquarium, 32)}<span class="pt-sm">Son aquarium</span></button>` : `<div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC2.aquarium, 32)}<span class="pt-sm">Son aquarium · bientôt</span></div>`}<div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC.cadenas, 32)}<span class="pt-sm">Bouteille · bientôt</span></div></div>`;
     /* nouvelles (étape 7) : celles de l'ami, ou mes bravos reçus */
     window.NOUV && (h += NOUV.profil(e, moi, nom));
+    /* ma part de la déco de la semaine (étape 9) */
+    moi && window.DSEM && (h += DSEM.profil());
     /* jeux préférés */
     h += `<h2 class="pt-h2 pt-h2s">${moi ? "Mes" : "Ses"} jeux préférés</h2>`;
     if (!moi && p && p.pv && 0 === p.pv.j) h += `<p class="pt-vide">${esc2(nom)} garde ses jeux préférés pour lui.</p>`;
@@ -225406,6 +225622,7 @@ body.calm .pt-bul {
       pret = "na" !== SO.st && (SO.can || (me && me.code)) && SO.got && me && me.code && me.nt > 0;
     if (!pret) return scene(m, `<div class="pt-corps pt-att">${_body.apply(this, arguments)}</div>`);
     if ("defis" === SO.vw && window.DEFIS) return scene(m, DEFIS.page(me), " v-amis v-defis");
+    if ("deco" === SO.vw && window.DSEM) return scene(m, DSEM.page(me), " v-amis v-deco");
     return "amis" === SO.vw ? scene(m, amis(me), " v-amis") : scene(m, accueil(me));
   };
   const _scr = window.socScreen;
@@ -225424,13 +225641,14 @@ body.calm .pt-bul {
     const h = document.querySelector("#app > header.top"),
       t = h && h.querySelector("h1");
     if (!t) return;
-    const a = ("amis" === SO.vw || "defis" === SO.vw) && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
-      x = a ? ("defis" === SO.vw ? "Défis" : "Mes amis") : "Social";
+    const a = ("amis" === SO.vw || "defis" === SO.vw || "deco" === SO.vw) && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
+      x = a ? ("defis" === SO.vw ? "Défis" : "deco" === SO.vw ? "La déco de la semaine" : "Mes amis") : "Social";
     t.textContent !== x && (t.textContent = x);
     let b = h.querySelector(".pt-ret");
     a && !b && ((b = document.createElement("button")), (b.className = "pt-ret"), (b.dataset.a = "ptPort"), b.setAttribute("aria-label", "Retour au port"), (b.innerHTML = RET), h.insertBefore(b, t));
     !a && b && b.remove();
     h.classList.toggle("pt-hamis", a);
+    h.classList.toggle("pt-hdeco", a && "deco" === SO.vw);
     h.classList.toggle("pt-hpf", !!document.querySelector("#soc .port.v-pf, #soc .port.v-cv"));
   }
   /* peinture des arrière-plans d'avatar (vignette de l'aquarium), une par image, sans bloquer */
@@ -227400,6 +227618,767 @@ button.pt-hbw:active .pt-hb {
     },
   });
   window.VITRINE = { ouvrir, quitter, publier, monDoc, aquariums, lire, actif: () => !!V, test: null, ICON: VIS };
+})();
+</script><style id="dsc">/* Social, étape 9 : la déco de la semaine (deco-semaine.js), d'après la maquette « La déco de la semaine ». */
+.ds-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.ds-art svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform: translateY(3%) scale(1.12);
+}
+/* image fixe : pas de bulles ni d'étincelles hors du bassin */
+.ds-art .dpt-s,
+.ds-art .dpt-b,
+.ds-art .dpr-b,
+.ds-art .dpt-p {
+  display: none;
+}
+.ds-ci {
+  overflow: hidden;
+}
+.ds-bar {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(0, 30, 40, 0.3);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+.ds-bar > i {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9ff5dc, #ffe29a, #ffb3c8);
+  transition: width 0.6s ease;
+}
+
+/* ---------- carte de l'accueil ---------- */
+.pt-btn.ds-c {
+  width: 100%;
+  text-align: left;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+.ds-ct {
+  flex: 1;
+  min-width: 0;
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.ds-l {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.pt-deco .ds-pc {
+  font: 900 13px "Nunito Sans", system-ui, sans-serif;
+}
+.ds-c small {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---------- mon profil : ma part ---------- */
+.pt-btn.ds-pf {
+  border-radius: 20px;
+  padding: 10px 14px;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+.ds-pf > span:last-child {
+  display: flex;
+  flex-direction: column;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.ds-pf b {
+  font-size: 18px;
+  font-weight: 900;
+}
+.ds-pf small {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* ---------- page ---------- */
+#app > header.top.pt-hdeco h1 {
+  font-size: 24px;
+  line-height: 1.15;
+}
+#app > header.top.pt-hdeco .tr {
+  display: none;
+}
+.pt-corps.ds {
+  gap: 12px;
+}
+.ds-big {
+  border-radius: 24px;
+  padding: 12px 14px;
+  gap: 12px;
+}
+.ds-bt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.ds-nm {
+  font: 600 19px Fraunces, Georgia, serif;
+}
+.ds-bt p {
+  margin: 0;
+}
+.ds-ch {
+  font-size: 13px;
+  font-weight: 900;
+}
+.ds-big .ds-bar {
+  height: 10px;
+}
+.ds-fin {
+  font-size: 12px;
+  font-weight: 700;
+}
+.ds-am {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ds-amh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ds-h3 {
+  font-size: 17px;
+}
+.ds-re {
+  border: 0;
+  background: #fff;
+  color: #123a63;
+  border-radius: 999px;
+  font: 800 12px "Nunito Sans", system-ui, sans-serif;
+  padding: 4px 10px 4px 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 2px 6px rgba(0, 30, 60, 0.2);
+  max-width: 62%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-re svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.ds-pers {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px 2px 2px;
+}
+.ds-pers::-webkit-scrollbar {
+  display: none;
+}
+.ds-p {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  min-width: 52px;
+}
+.ds-p.z {
+  opacity: 0.6;
+}
+.ds-p b {
+  font-size: 12px;
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-av {
+  width: 38px !important;
+  height: 38px !important;
+}
+.ds-n {
+  font: 900 11px "Nunito Sans", system-ui, sans-serif;
+  background: #fff;
+  color: #123a63;
+  border-radius: 999px;
+  padding: 0 8px;
+}
+.ds-seul {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.ds-rg {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ds-st {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.ds-st b {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff 0 30%, #dfe9ff 100%);
+  color: #123a63;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  flex: none;
+}
+.ds-ph {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 4px;
+}
+.ds-ph small {
+  font-weight: 800;
+}
+.ds-pr {
+  margin-top: -4px;
+}
+.ds-rw {
+  padding: 10px 0;
+}
+.ds-rt {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.ds-rt small {
+  font-weight: 700;
+}
+.ds-pil {
+  font: 900 11px "Nunito Sans", system-ui, sans-serif;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+.ds-pil.ok {
+  background: #8ff5d4;
+  color: #0d3b2c;
+}
+.ds-mp {
+  font: 900 15px "Nunito Sans", system-ui, sans-serif;
+  white-space: nowrap;
+}
+</style><script id="dsj">/* Social, refonte « Le port des amis » — étape 9 : la déco de la semaine (décision 10).
+   - Une déco commune à tous les joueurs par semaine, du samedi 10 h au samedi suivant 9 h 59 (heure de l'Est).
+     Les décors sont dans shared/monde/aquarium/decors-semaine.js (DECO avec sem = date du samedi) ; une semaine
+     sans décor = « bientôt ».
+   - Chaque niveau fini compte (même total que « niveaux terminés » du profil : pjJeux). Ma part = total − total
+     au début de la semaine (ds:b {w, t0, lt, f, p}) ; un saut de plus de SAUT niveaux d'un coup (synchro, nouvel
+     appareil) n'est pas compté, ni les niveaux finis sans accès au port (moins de 14 ans, 14–17 sans accord).
+   - Compteur commun : un document deco/<samedi> = {n niveaux, p joueurs} (firebase.js dsLire/dsAjout : increment,
+     au plus 500 par écriture ; sur l'artifact, repli lecture-écriture dans la base de l'artifact). Écritures
+     groupées : au plus toutes les 10 min (ou à l'ouverture de la page, ou quand l'appli passe en arrière-plan
+     après 3 min). Lecture mise en cache 10 min (2 min sur la page).
+   - Objectif = obj du décor (corailae : 200 niveaux au total), sinon max(OMIN, PAR niveaux par joueur), arrondi
+     à la dizaine. Fin de semaine (30 min de grâce pour les derniers envois) : si n ≥ objectif, la déco va dans
+     l'onglet Spécial de l'inventaire (tous mes aquariums) de ceux qui ont fini au moins MINP niveau ; eux seuls
+     peuvent ensuite en racheter en boutique (300 bulles, gagne()). Objectif raté ou aucun niveau : pas de déco.
+   - Ma part est publiée dans mon profil (dk = {w, n}, champ court) : mes amis la voient sans lecture de plus.
+     Historique de mes parts sur l'appareil (ds:h), résultats des semaines passées (ds:r), coucous (ds:cc).
+   - Affichage : carte de l'accueil (« Pour toi »), « Ma part de la déco » sur mon profil, page SO.vw = "deco"
+     (progression, toi et tes amis + bouton coucou, règles, semaines précédentes avec ma part). */
+(() => {
+  const JOUR = 864e5,
+    MIN = 6e4,
+    OMIN = 300,
+    PAR = 12,
+    SAUT = 40,
+    MINP = 1 /* niveaux finis au minimum pour participer et recevoir la déco */,
+    TZ = "America/New_York",
+    AQK = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"];
+
+  /* ---------- semaines (heure de l'Est) ---------- */
+  let FMT = null;
+  try {
+    FMT = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" });
+  } catch (e) {}
+  /* heure murale de l'Est − UTC, en ms */
+  const decal = (t) => {
+    if (FMT)
+      try {
+        const o = {};
+        FMT.formatToParts(new Date(t)).forEach((p) => (o[p.type] = +p.value));
+        if (o.year) return Date.UTC(o.year, o.month - 1, o.day, o.hour % 24, o.minute) - Math.floor(t / MIN) * MIN;
+      } catch (e) {}
+    return -5 * 36e5;
+  };
+  const instant = (mur) => mur - decal(mur - decal(mur));
+  const iso = (mur) => new Date(mur).toISOString().slice(0, 10);
+  function semaine(t = Date.now()) {
+    const mur = t + decal(t),
+      D = new Date(mur);
+    let m0 = Date.UTC(D.getUTCFullYear(), D.getUTCMonth(), D.getUTCDate() - ((D.getUTCDay() + 1) % 7), 10, 0);
+    m0 > mur && (m0 -= 7 * JOUR);
+    return { w: iso(m0), d: instant(m0), f: instant(m0 + 7 * JOUR) };
+  }
+  const bornes = (w) => {
+    const m0 = Date.parse(w + "T10:00:00Z");
+    return { w, d: instant(m0), f: instant(m0 + 7 * JOUR) };
+  };
+  const decos = () => ("undefined" != typeof DECO ? DECO.filter((d) => d.sem) : []);
+  const decoDe = (w) => decos().find((d) => d.sem === w) || null;
+  /* objectif : fixé par le décor (obj, ex. 200 niveaux au total) sinon PAR niveaux par joueur, au moins OMIN */
+  const objectif = (p, w) => {
+    const d = w && decoDe(w);
+    return d && d.obj > 0 ? d.obj : Math.max(OMIN, Math.ceil(((+p || 0) * PAR) / 10) * 10);
+  };
+  /* ---------- ma part ---------- */
+  const total = () => {
+    try {
+      return pjJeux().reduce((a, x) => a + (+x[1] || 0), 0);
+    } catch (e) {
+      return -1;
+    }
+  };
+  const ouvert = () => {
+    try {
+      return !(window.PORT && PORT.ferme());
+    } catch (e) {
+      return !1;
+    }
+  };
+  const base = () => st.get("ds:b", null);
+  const hist = () => st.get("ds:h", {}) || {};
+  function finir(b) {
+    const part = Math.max(b.f || 0, (b.lt || 0) - (b.t0 || 0)),
+      H = Object.assign({}, hist(), { [b.w]: part });
+    st.set("ds:h", Object.fromEntries(Object.entries(H).sort().slice(-60)));
+    const reste = part - (b.f || 0);
+    reste > 0 && st.set("ds:po", (st.get("ds:po", []) || []).concat([{ w: b.w, n: reste, p: b.p ? 0 : 1 }]).slice(-6));
+  }
+  function calculer() {
+    const tot = total();
+    if (tot < 0) return;
+    const S = semaine();
+    let b = base();
+    if (!b || b.w !== S.w) {
+      b && b.w < S.w && finir(b);
+      st.set("ds:b", { w: S.w, t0: tot, lt: tot, f: 0, p: 0 });
+      publier(0);
+      return;
+    }
+    const dj = tot - b.lt;
+    if (!dj) return;
+    /* recul (données remises) ou saut (synchro, nouvel appareil), port fermé, semaine sans déco : pas compté */
+    (dj < 0 || dj > SAUT || !ouvert() || !decoDe(S.w)) && (b.t0 += dj);
+    b.lt = tot;
+    b.t0 > b.lt && (b.t0 = b.lt);
+    st.set("ds:b", b);
+    publier(part());
+  }
+  const part = () => {
+    const b = base();
+    return b && b.w === semaine().w ? Math.max(0, b.lt - b.t0) : 0;
+  };
+  /* dk = ma part dans mon profil (envoyée avec le reste du profil) */
+  function publier(n) {
+    try {
+      const me = st.get("soc:me", null);
+      if (!me || !me.code) return;
+      const w = semaine().w;
+      if (me.dk && me.dk.w === w && me.dk.n === n) return;
+      ((me.dk = { w, n }), st.set("soc:me", me));
+    } catch (e) {}
+  }
+
+  /* ---------- compteur commun ---------- */
+  const co = () => {
+    try {
+      return !!(SO.uid && SO.got && SO.can);
+    } catch (e) {
+      return !1;
+    }
+  };
+  let bdd = null;
+  const artifact = async () => bdd || (bdd = await window.claude.use("db"));
+  async function lireDoc(w) {
+    if (window.DSEM && DSEM.test) return DSEM.test(w);
+    if (window.__fb && __fb.dsLire) return __fb.dsLire(w);
+    if (!window.claude) return null;
+    const b = await artifact(),
+      r = b && (await b.collection("deco").doc(w).get()),
+      d = (r && r.exists && r.data()) || {};
+    return b ? { n: Math.max(0, +d.n || 0), p: Math.max(0, +d.p || 0) } : null;
+  }
+  async function ajouter(w, n, p) {
+    if (window.DSEM && DSEM.test) return;
+    if (window.__fb && __fb.dsAjout) return __fb.dsAjout(w, n, p);
+    if (!window.claude) throw new Error("x");
+    const b = await artifact(),
+      c = b.collection("deco").doc(w),
+      r = await c.get(),
+      d = (r && r.exists && r.data()) || {};
+    await c.set({ n: (+d.n || 0) + n, p: (+d.p || 0) + (p ? 1 : 0) });
+  }
+  let envoi = 0;
+  async function envoyer(force) {
+    if (envoi || !co()) return;
+    const now = Date.now();
+    envoi = 1;
+    try {
+      /* restes des semaines finies (3 h au plus après la fin) */
+      let po = st.get("ds:po", []) || [];
+      for (const x of po.slice()) {
+        if (now - bornes(x.w).f < 3 * 36e5) await ajouter(x.w, Math.min(500, x.n), x.p);
+        po = po.filter((y) => y !== x);
+        st.set("ds:po", po);
+      }
+      const b = base(),
+        n = Math.min(500, part() - ((b && b.f) || 0));
+      if (!b || n <= 0 || !decoDe(b.w)) return;
+      if (now - (+st.get("ds:t", 0) || 0) < (force ? 30e3 : 10 * MIN)) return;
+      const nouveau = !b.p;
+      await ajouter(b.w, n, nouveau);
+      const b2 = base();
+      b2 && b2.w === b.w && ((b2.f = (b2.f || 0) + n), (b2.p = 1), st.set("ds:b", b2));
+      st.set("ds:t", now);
+      const c = st.get("ds:c", null);
+      c && c.w === b.w && ((c.n += n), nouveau && c.p++, st.set("ds:c", c));
+    } catch (e) {
+    } finally {
+      envoi = 0;
+    }
+  }
+  /* lecture du compteur de la semaine (cache) */
+  let lec = 0;
+  async function lire(age = 10 * MIN) {
+    const S = semaine(),
+      c = st.get("ds:c", null);
+    if (lec || !co() || !decoDe(S.w) || (c && c.w === S.w && Date.now() - c.t < age)) return;
+    lec = 1;
+    try {
+      const r = await lireDoc(S.w);
+      if (r) {
+        st.set("ds:c", { w: S.w, n: r.n, p: r.p, t: Date.now() });
+        vue() && ((SO.h = ""), socRefresh());
+      }
+    } catch (e) {
+    } finally {
+      lec = 0;
+    }
+  }
+  const compteur = () => {
+    const S = semaine(),
+      c = st.get("ds:c", null);
+    return c && c.w === S.w ? c : null;
+  };
+  const vue = () => !!document.querySelector("#soc .port");
+
+  /* ---------- fin de semaine : résultat et déco offerte ---------- */
+  const resultats = () => st.get("ds:r", {}) || {};
+  let ver = 0,
+    verT = 0;
+  async function verifier(toutes) {
+    if (ver || !co() || Date.now() - verT < 6e4) return;
+    ((ver = 1), (verT = Date.now()));
+    try {
+      const now = Date.now(),
+        H = hist();
+      let ch = 0;
+      for (const d of decos()) {
+        const w = d.sem,
+          R = resultats();
+        if (R[w] || now < bornes(w).f + 30 * MIN || !(toutes || (H[w] || 0) >= MINP)) continue;
+        const r = await lireDoc(w);
+        if (!r) continue;
+        const o = objectif(r.p, w),
+          ok = r.n >= o;
+        st.set("ds:r", Object.assign({}, resultats(), { [w]: { n: r.n, p: r.p, o, ok: ok ? 1 : 0 } }));
+        ok && (H[w] || 0) >= MINP && donner(d);
+        ch = 1;
+      }
+      ch && vue() && ((SO.h = ""), socRefresh());
+    } catch (e) {
+    } finally {
+      ver = 0;
+    }
+  }
+  const possedes = () => st.get("ds:own", []) || [];
+  function remplir(e) {
+    if (!e || !e.d) return e;
+    possedes().forEach((id) => void 0 === e.d[id] && DECO.some((x) => x.id === id) && (e.d[id] = 0));
+    return e;
+  }
+  function donner(d) {
+    if (possedes().includes(d.id)) return;
+    st.set("ds:own", possedes().concat([d.id]));
+    AQK.forEach((K) => {
+      const e = st.get(K, null);
+      e && e.f && e.d && void 0 === e.d[d.id] && ((e.d[d.id] = 0), st.set(K, e));
+    });
+    try {
+      document.getElementById("tank") && aquaRefresh();
+    } catch (e) {}
+    const t = "🪸 Objectif atteint ! « " + d.n + " » est dans ton inventaire (Spécial).";
+    try {
+      "function" == typeof gToast ? gToast(t) : shToast(t);
+    } catch (e) {}
+  }
+  /* mes aquariums reçoivent les décos gagnées (comme les packs : aussi les aquariums ouverts plus tard) */
+  if ("function" == typeof aqRead) {
+    const _rd = aqRead;
+    aqRead = function () {
+      const e = _rd.apply(this, arguments);
+      try {
+        remplir(e);
+      } catch (x) {}
+      return e;
+    };
+  }
+  /* gagnée = objectif atteint et au moins MINP niveau(x) fini(s) : seuls ces joueurs peuvent en racheter en boutique */
+  const gagne = (x) => {
+    if (!x || !x.sem) return !1;
+    if (possedes().includes(x.id)) return !0;
+    const r = resultats()[x.sem];
+    return !!(r && r.ok && (hist()[x.sem] || 0) >= MINP);
+  };
+  const possede = (id) => {
+    try {
+      return void 0 !== aqRead().d[id] || possedes().includes(id);
+    } catch (e) {
+      return possedes().includes(id);
+    }
+  };
+
+  /* ---------- branchements ---------- */
+  if ("function" == typeof socMine) {
+    const _mine = socMine;
+    socMine = function () {
+      try {
+        calculer();
+        envoyer(0);
+        lire();
+        verifier(0);
+      } catch (e) {}
+      return _mine.apply(this, arguments);
+    };
+  }
+  setTimeout(() => {
+    try {
+      calculer();
+    } catch (e) {}
+  }, 1500);
+  setInterval(() => {
+    try {
+      calculer();
+    } catch (e) {}
+  }, MIN);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return;
+    try {
+      calculer();
+      Date.now() - (+st.get("ds:t", 0) || 0) > 3 * MIN && envoyer(1);
+    } catch (e) {}
+  });
+
+  /* ---------- affichage ---------- */
+  const P = () => window.PORT || {};
+  const esc3 = (s) => (P().esc2 ? P().esc2(s) : String(s || "").replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";"));
+  const nb = (n) => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const art = (d, cls = "") => (d ? `<span class="ds-art${cls}"><svg viewBox="${d.vb || "0 0 100 100"}" aria-hidden="true">${d.svg}</svg></span>` : "");
+  const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
+    MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  /* « Fin samedi à 9 h 59 » (heure de l'appareil) */
+  function fin(f) {
+    const d = new Date(f - MIN),
+      a = new Date(),
+      j0 = new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime(),
+      jd = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - j0) / JOUR),
+      h = d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0");
+    return "Fin " + (jd === 0 ? "aujourd'hui" : jd === 1 ? "demain" : JOURS[d.getDay()]) + " à " + h;
+  }
+  /* « 29 nov. – 6 déc. » / « 22 – 29 nov. » (dates de l'Est) */
+  function periode(w) {
+    const a = new Date(Date.parse(w + "T12:00:00Z")),
+      b = new Date(a.getTime() + 7 * JOUR),
+      ma = a.getUTCMonth(),
+      mb = b.getUTCMonth();
+    return ma === mb ? `${a.getUTCDate()} – ${b.getUTCDate()} ${MOIS[mb]}` : `${a.getUTCDate()} ${MOIS[ma]} – ${b.getUTCDate()} ${MOIS[mb]}`;
+  }
+  const IC = {
+    coucou: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#ffd16a" stroke="#4a2210" stroke-width="1.4"/><circle cx="9" cy="10" r="1.2" fill="#4a2210"/><circle cx="15" cy="10" r="1.2" fill="#4a2210"/><path d="M8 14c2.2 2.6 5.8 2.6 8 0" stroke="#4a2210" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>`,
+  };
+  const barre = (q) => `<div class="ds-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${q}"><i style="width:${q}%"></i></div>`;
+  function etat() {
+    const S = semaine(),
+      d = decoDe(S.w),
+      c0 = compteur(),
+      b = base(),
+      /* ma part pas encore envoyée compte déjà à l'écran */
+      c = c0 && { n: c0.n + Math.max(0, part() - ((b && b.w === S.w && b.f) || 0)), p: c0.p + (b && b.w === S.w && !b.p && part() > 0 ? 1 : 0) },
+      o = c ? objectif(c.p, S.w) : 0,
+      q = c ? Math.min(100, Math.floor((100 * c.n) / o)) : 0;
+    return { S, d, c, o, q, ok: !!c && c.n >= o };
+  }
+  /* carte de l'accueil (« Pour toi ») */
+  function carte() {
+    try {
+      calculer();
+    } catch (e) {}
+    lire();
+    const { S, d, c, q, ok } = etat();
+    if (!d)
+      return `<button class="pt-btn soon pt-deco ds-c" data-a="dsOpen">${P().ci ? P().ci(P().IC.deco, 44) : ""}<span><b>La déco de la semaine</b><small>La prochaine arrive bientôt</small></span></button>`;
+    return `<button class="pt-btn ver pt-deco ds-c" data-a="dsOpen" aria-label="La déco de la semaine : ${esc3(d.n)}"><span class="pt-ci ds-ci" style="width:56px;height:56px">${art(d)}</span><span class="ds-ct"><span class="ds-l"><b>La déco de la semaine</b><b class="ds-pc">${c ? (ok ? "✓" : q + " %") : ""}</b></span>${barre(c ? q : 0)}<small>${esc3(d.n)} · ${ok ? "objectif atteint" : fin(S.f).replace(/^Fin/, "fin")}</small></span></button>`;
+  }
+  /* « Ma part de la déco » sur mon profil */
+  function profil() {
+    const { d } = etat(),
+      n = part();
+    return `<button class="pt-btn ver ds-pf" data-a="dsOpen">${P().ci ? `<span class="pt-ci ds-ci" style="width:44px;height:44px">${d ? art(d) : P().IC.deco}</span>` : ""}<span><b>Ma part de la déco</b><small>${d ? (n ? n + (n > 1 ? " niveaux" : " niveau") + " cette semaine" : "Finis un niveau pour participer") : "La prochaine déco arrive bientôt"}</small></span></button>`;
+  }
+  /* amis visibles (non bloqués) et leur part de la semaine */
+  function amis(me) {
+    const w = semaine().w;
+    return Object.keys((me && me.fr) || {})
+      .filter((f) => me.fr[f] > 0 && SO.P[f] && !(() => {
+        try {
+          return cvBk(f);
+        } catch (e) {
+          return !1;
+        }
+      })())
+      .map((f) => {
+        const p = SO.P[f],
+          k = p.dk && p.dk.w === w ? Math.max(0, Math.min(1e5, Math.floor(+p.dk.n) || 0)) : 0;
+        return { f, p, n: k, nom: (() => {
+          try {
+            return cvNm(f);
+          } catch (e) {
+            return p.name || "Ami";
+          }
+        })() };
+      });
+  }
+  function page(me) {
+    try {
+      calculer();
+    } catch (e) {}
+    lire(2 * MIN);
+    envoyer(1);
+    verifier(1);
+    const { S, d, c, o, q, ok } = etat(),
+      moi = part();
+    let h = `<div class="pt-corps ds">`;
+    /* la déco en cours */
+    h += d
+      ? `<section class="pt-btn ver ds-big"><span class="pt-ci ds-ci" style="width:104px;height:104px">${art(d)}</span><div class="ds-bt"><b class="ds-nm">${esc3(d.n)}</b><p class="ds-ch">${c ? `${nb(c.n)} / ${nb(o)} niveaux` : co() ? "Chargement…" : "Connexion au port nécessaire"}</p>${barre(c ? q : 0)}<p class="ds-fin">${ok ? (moi ? "Objectif atteint ! Elle sera dans ton inventaire samedi." : "Objectif atteint ! Finis un niveau avant samedi pour la recevoir.") : fin(S.f)}</p></div></section>`
+      : `<section class="pt-btn soon ds-big ds-vide">${P().ci ? P().ci(P().IC.deco, 64) : ""}<div class="ds-bt"><b class="ds-nm">Bientôt</b><p class="ds-fin">La prochaine déco de la semaine arrive bientôt.</p></div></section>`;
+    /* toi et tes amis */
+    if (d) {
+      const A = amis(me).sort((x, y) => y.n - x.n || x.nom.localeCompare(y.nom)),
+        cc = st.get("ds:cc", null),
+        deja = cc && cc.w === S.w ? cc.l : [],
+        zero = A.find((x) => !x.n && !deja.includes(x.f));
+      const pers = [{ f: SO.uid, p: me, n: moi, nom: "Toi" }].concat(A);
+      h += `<section class="pt-gl ds-am"><div class="ds-amh"><h2 class="pt-h2 ds-h3">Toi et tes amis</h2>${zero ? `<button class="ds-re" data-a="dsCoucou" data-v="${esc3(zero.f)}">${IC.coucou}Coucou à ${esc3(zero.nom)}</button>` : ""}</div><div class="ds-pers">${pers
+        .map((x) => `<div class="ds-p${x.n ? "" : " z"}">${P().avatar ? P().avatar(x.f, x.p || {}, " ds-av") : ""}<b>${esc3(x.nom)}</b><span class="ds-n">${nb(x.n)}</span></div>`)
+        .join("")}</div>${A.length ? "" : `<p class="mu ds-seul">Ajoute des amis pour voir leur part ici.</p>`}</section>`;
+    }
+    /* règles */
+    h += `<section class="pt-dp ds-rg"><div class="ds-st"><b>1</b><span>Une nouvelle déco chaque semaine, du samedi 10 h au samedi suivant 9 h 59 (heure de l'Est). Rien à activer.</span></div><div class="ds-st"><b>2</b><span>Chaque niveau fini par un joueur la fait avancer. ${d && d.obj > 0 ? `Objectif de la semaine : ${nb(d.obj)} niveaux, tous ensemble.` : `L'objectif grandit avec le nombre de joueurs (${PAR} niveaux chacun).`}</span></div><div class="ds-st"><b>3</b><span>Objectif atteint et au moins ${MINP} niveau fini : elle arrive dans l'onglet Spécial de ton inventaire, et tu pourras en racheter dans la boutique (Spécial, 300 bulles). Sinon, pas de déco.</span></div></section>`;
+    /* semaines précédentes */
+    const H = hist(),
+      R = resultats(),
+      L = decos()
+        .filter((x) => x.sem < S.w)
+        .sort((a, b) => (a.sem < b.sem ? 1 : -1))
+        .slice(0, 8);
+    h += `<div class="ds-ph"><h2 class="pt-h2 pt-h2s">Semaines précédentes</h2><small class="mu">ma part</small></div>`;
+    h += L.length
+      ? `<div class="pt-gl ds-pr">${L.map((x) => {
+          const r = R[x.sem],
+            a = possede(x.id),
+            pill = a ? `<span class="ds-pil ok">obtenue</span>` : r ? (r.ok ? `<span class="ds-pil">atteinte</span>` : `<span class="ds-pil">pas atteinte</span>`) : "";
+          return `<div class="pt-rw ds-rw"><span class="pt-ci ds-ci" style="width:44px;height:44px">${art(x)}</span><span class="ds-rt"><b>${esc3(x.n)}</b><br><small class="mu">${periode(x.sem)}</small> ${pill}</span><b class="ds-mp">${nb(H[x.sem] || 0)} niv.</b></div>`;
+        }).join("")}</div>`
+      : `<p class="pt-vide">Les semaines passées apparaîtront ici, avec ta part.</p>`;
+    return h + `</div>`;
+  }
+
+  /* ---------- coucou : un petit message à un ami qui n'a pas encore participé ---------- */
+  async function coucou(f) {
+    const me = st.get("soc:me", null);
+    if (!me || !me.fr || !(me.fr[f] > 0) || !co()) {
+      try {
+        shToast("Connexion au port nécessaire.");
+      } catch (e) {}
+      return;
+    }
+    const w = semaine().w,
+      cc = st.get("ds:cc", null),
+      l = cc && cc.w === w ? cc.l : [];
+    if (l.includes(f)) return;
+    st.set("ds:cc", { w, l: l.concat([f]).slice(-40) });
+    ((SO.h = ""), socRefresh());
+    let ok = !1;
+    try {
+      /* conversation pas encore suivie : on relit d'abord mes messages pour ne pas les écraser */
+      if (!CV.subs[f]) {
+        const db = await scrDb(),
+          s = db && (await db.collection("cv").doc(cvId(f, SO.uid)).get()),
+          m = s && s.exists && s.data() && s.data().m;
+        const D = CV.D[f] || (CV.D[f] = { a: [], b: [] });
+        !D.a.length && Array.isArray(m) && (D.a = m.filter((x) => x && +x.t > 0));
+      }
+      const d = decoDe(w);
+      ok = await cvSend(f, { t: Date.now(), x: "Coucou ! On fait avancer la déco de la semaine" + (d ? " (" + d.n + ")" : "") + " ensemble ? Chaque niveau compte 🪸" });
+    } catch (e) {}
+    try {
+      shToast(ok ? "Coucou envoyé ✓" : "Coucou non envoyé.");
+    } catch (e) {}
+    if (!ok) {
+      const c2 = st.get("ds:cc", null);
+      c2 && c2.w === w && ((c2.l = c2.l.filter((x) => x !== f)), st.set("ds:cc", c2), (SO.h = ""), socRefresh());
+    }
+  }
+
+  Object.assign(act, {
+    dsOpen: () => {
+      ((SO.pf = ""), (SO.cv = ""), (SO.vw = "deco"), (SO.h = ""), socRefresh(), window.scrollTo(0, 0));
+    },
+    dsCoucou: (f) => SOK.test(f) && coucou(f),
+  });
+  window.DSEM = { semaine, bornes, objectif, gagne, part, carte, profil, page, calculer, envoyer, lire, verifier, donner, decoDe, test: null, PAR, OMIN, MINP };
 })();
 </script><style id="nbarc">/* Barre de navigation du téléphone (v1712) : seul le fond de la page passe dessous, tout le reste s'arrête 1 px au-dessus.
    --nb = hauteur de la barre (env() de la WebView, ou variable posée par Capacitor), --nb1 = --nb + 1 px (0 sans barre).

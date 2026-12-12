@@ -1,0 +1,57 @@
+/* Déco de la semaine (decors-semaine.js). dpr-* repos (bassin seulement), dpt-* toucher (.dtap). */
+/* hors du bassin aussi (boutique, Social) : les traits de lumière restent cachés */
+.dpr-xlu > g,
+.dpt-xae > g {
+  opacity: 0;
+}
+.dc .dpt-xbo > g {
+  transform-box: view-box;
+}
+
+/* ---------- repos : une lumière douce remonte les couleurs, de la base aux pointes ---------- */
+.tank .dc .dpr-xlu > g {
+  animation: dsLu 6.4s ease-in-out infinite;
+}
+@keyframes dsLu {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.75;
+  }
+  40% {
+    opacity: 0;
+  }
+}
+
+/* ---------- toucher : vague de lumière rapide, pointes qui s'arrondissent ---------- */
+.dc.dtap .dpt-xae > g {
+  animation: dsAe 1.3s ease-out both;
+}
+@keyframes dsAe {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.dc.dtap .dpt-xbo > g {
+  animation: dsBo 0.9s ease-in-out both;
+}
+@keyframes dsBo {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.45);
+  }
+}
+body.calm .tank .dc .dpr-xlu > g {
+  animation: none;
+}
