@@ -45,6 +45,7 @@ setTimeout(
           (SO.cvIn = ""),
           (SO.pf = ""),
           cvWatch(f),
+          "zeni" === f && znAvLoad(),
           cvRead(f),
           (SO.h = ""),
           socRefresh(),

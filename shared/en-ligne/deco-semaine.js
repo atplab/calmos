@@ -287,8 +287,7 @@
       try {
         calculer();
         envoyer(0);
-        lire();
-        verifier(0);
+        verifier(0); /* le total commun n'est lu que quand le port l'affiche (carte(), page()) */
       } catch (e) {}
       return _mine.apply(this, arguments);
     };

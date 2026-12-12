@@ -95,7 +95,7 @@ try {
                               const t = new Error((e && e.message) || "x");
                               throw ((t.code = s(e)), t);
                             }
-                            o === n && p(e, n, r).catch(() => {});
+                            o === n && (p(e, n, r).catch(() => {}), l && l.mien && l.mien(r));
                           },
                           get: async () => {
                             try {
@@ -173,38 +173,35 @@ try {
                                 }),
                                 h && h.sg && "object" == typeof h.sg && Object.keys(h.sg).forEach(t),
                                 f.forEach(t),
-                                b.forEach(t));
+                                /* boîte d'arrivée : pas les anciens amis retirés depuis plus de 30 jours */
+                                b.forEach((x) => {
+                                  const q = h && h.fr && +h.fr[x];
+                                  (q < 0 && Date.now() + q > 2592e6) || t(x);
+                                }));
                               const a = new Set(e.slice(0, 80));
                               (a.forEach(k),
                                 d.forEach((e, t) => {
                                   a.has(t) || (e(), d.delete(t), i.delete(t), u.delete(t));
                                 }));
                             },
-                            C = t.onSnapshot(
-                              t.doc(a, "profiles/" + n),
-                              { includeMetadataChanges: !0 },
-                              (t) => {
-                                if (!y && (!t.metadata.fromCache || t.exists())) {
-                                  if (
-                                    ((h = t.exists() ? r(t.data()) : null),
+                            /* économie Firebase : mon propre profil est lu une fois (et à chaque reprise du suivi), plus
+                               suivi en continu ; après chacune de mes écritures, mien() le remplace par ce qui a été écrit */
+                            mienLu = () =>
+                              t.getDoc(t.doc(a, "profiles/" + n)).then(
+                                (d) => {
+                                  y ||
+                                    ((h = d.exists() ? r(d.data()) : null),
                                     h ? i.set(n, h) : i.delete(n),
                                     (m = !0),
                                     j(),
-                                    t.metadata.hasPendingWrites)
-                                  )
-                                    return (
-                                      clearTimeout(v),
-                                      void (v = setTimeout(() => {
-                                        y || E();
-                                      }, 6e3))
-                                    );
-                                  (clearTimeout(v), E(), h && p(e, n, h).catch(() => {}));
-                                }
-                              },
-                              (e) => {
-                                !y && s && s(e);
-                              },
-                            ),
+                                    E(),
+                                    h && p(e, n, h).catch(() => {}));
+                                },
+                                () => {
+                                  y || (v = setTimeout(mienLu, 15e3));
+                                },
+                              ),
+                            C = (mienLu(), () => {}),
                             A = t.onSnapshot(
                               t.doc(a, "inbox/" + n),
                               (e) => {
@@ -220,6 +217,15 @@ try {
                               ((g = !0), E());
                             }, 3e3),
                             P = {
+                              mien: (x) => {
+                                if (y || !x) return;
+                                try {
+                                  h = JSON.parse(JSON.stringify(x));
+                                } catch (er) {
+                                  return;
+                                }
+                                (i.set(n, h), (m = !0), j(), S());
+                              },
                               addExtra: (e, t) => {
                                 (f.add(e), i.set(e, t), u.add(e), j(), m && S());
                               },

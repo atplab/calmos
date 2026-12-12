@@ -32818,7 +32818,7 @@ body {
                               const t = new Error((e && e.message) || "x");
                               throw ((t.code = s(e)), t);
                             }
-                            o === n && p(e, n, r).catch(() => {});
+                            o === n && (p(e, n, r).catch(() => {}), l && l.mien && l.mien(r));
                           },
                           get: async () => {
                             try {
@@ -32896,38 +32896,35 @@ body {
                                 }),
                                 h && h.sg && "object" == typeof h.sg && Object.keys(h.sg).forEach(t),
                                 f.forEach(t),
-                                b.forEach(t));
+                                /* boîte d'arrivée : pas les anciens amis retirés depuis plus de 30 jours */
+                                b.forEach((x) => {
+                                  const q = h && h.fr && +h.fr[x];
+                                  (q < 0 && Date.now() + q > 2592e6) || t(x);
+                                }));
                               const a = new Set(e.slice(0, 80));
                               (a.forEach(k),
                                 d.forEach((e, t) => {
                                   a.has(t) || (e(), d.delete(t), i.delete(t), u.delete(t));
                                 }));
                             },
-                            C = t.onSnapshot(
-                              t.doc(a, "profiles/" + n),
-                              { includeMetadataChanges: !0 },
-                              (t) => {
-                                if (!y && (!t.metadata.fromCache || t.exists())) {
-                                  if (
-                                    ((h = t.exists() ? r(t.data()) : null),
+                            /* économie Firebase : mon propre profil est lu une fois (et à chaque reprise du suivi), plus
+                               suivi en continu ; après chacune de mes écritures, mien() le remplace par ce qui a été écrit */
+                            mienLu = () =>
+                              t.getDoc(t.doc(a, "profiles/" + n)).then(
+                                (d) => {
+                                  y ||
+                                    ((h = d.exists() ? r(d.data()) : null),
                                     h ? i.set(n, h) : i.delete(n),
                                     (m = !0),
                                     j(),
-                                    t.metadata.hasPendingWrites)
-                                  )
-                                    return (
-                                      clearTimeout(v),
-                                      void (v = setTimeout(() => {
-                                        y || E();
-                                      }, 6e3))
-                                    );
-                                  (clearTimeout(v), E(), h && p(e, n, h).catch(() => {}));
-                                }
-                              },
-                              (e) => {
-                                !y && s && s(e);
-                              },
-                            ),
+                                    E(),
+                                    h && p(e, n, h).catch(() => {}));
+                                },
+                                () => {
+                                  y || (v = setTimeout(mienLu, 15e3));
+                                },
+                              ),
+                            C = (mienLu(), () => {}),
                             A = t.onSnapshot(
                               t.doc(a, "inbox/" + n),
                               (e) => {
@@ -32943,6 +32940,15 @@ body {
                               ((g = !0), E());
                             }, 3e3),
                             P = {
+                              mien: (x) => {
+                                if (y || !x) return;
+                                try {
+                                  h = JSON.parse(JSON.stringify(x));
+                                } catch (er) {
+                                  return;
+                                }
+                                (i.set(n, h), (m = !0), j(), S());
+                              },
                               addExtra: (e, t) => {
                                 (f.add(e), i.set(e, t), u.add(e), j(), m && S());
                               },
@@ -99965,7 +99971,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1818 · gs1070";
+const APPV = "v1821 · gs1073";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -106756,6 +106762,18 @@ function socMerge(e, t) {
           const m = a.va || (a.va = {});
           m[k] = [...new Set(((m[k] || "") + v).split(""))].sort().join("");
         });
+      /* conversations (conversations.js) : cm = {"<ami>": heure de mon dernier message} ; l'ami ouvre le suivi de notre
+         discussion s'il voit une heure récente pour lui (sinon seules les discussions actives sont suivies) */
+      e.cm &&
+        "object" == typeof e.cm &&
+        !Array.isArray(e.cm) &&
+        Object.entries(e.cm).forEach(([k, t]) => {
+          if (!SOK.test(k)) return;
+          t = Math.max(0, Math.min(1e13, Math.floor(+t) || 0));
+          if (!t || Date.now() - t > 2592e6) return;
+          const m = a.cm || (a.cm = {});
+          t > (m[k] || 0) && (m[k] = t);
+        });
       /* déco de la semaine (deco-semaine.js) : dk = {w: semaine "AAAA-MM-JJ" (samedi, heure de l'Est), n: ma part} */
       if (e.dk && "object" == typeof e.dk && "string" == typeof e.dk.w && /^\d{4}-\d\d-\d\d$/.test(e.dk.w)) {
         const n = Math.max(0, Math.min(1e5, Math.floor(+e.dk.n) || 0));
@@ -106889,9 +106907,12 @@ function socMerge(e, t) {
     a.bv && (a.bv = Object.fromEntries(Object.entries(a.bv).sort((x, y) => y[1] - x[1]).slice(0, 60))),
     a.nr && (a.nr = Object.fromEntries(Object.entries(a.nr).sort((x, y) => y[1] - x[1]).slice(0, 30))),
     a.va && (a.va = Object.fromEntries(Object.entries(a.va).slice(0, 40))),
+    a.cm && (a.cm = Object.fromEntries(Object.entries(a.cm).sort((x, y) => y[1] - x[1]).slice(0, 30))),
     a
   );
 }
+/* clé sans la progression (g, dk) : un changement ici est publié tout de suite */
+const socKeyP = (e) => socKey(Object.assign({}, e, { g: null, dk: null }));
 const socKey = (e) =>
   JSON.stringify([
     e.code,
@@ -106958,7 +106979,7 @@ function socMine() {
     (e.name || (e.name = "Veilleur " + (100 + Math.floor(900 * Math.random()))),
     st.set("soc:me", e),
     st.set("soc:on", !0),
-    SO.can && socKey(e) !== SO.rk && socLater());
+    SO.can && socKey(e) !== SO.rk && (socKeyP(e) !== SO.rk2 ? socLater() : socPlusTard()));
 }
 function socCredit() {
   if (!SO.got) return 0;
@@ -107004,6 +107025,7 @@ function socSnap(e) {
     (SO.R = s),
     (SO.got = !0),
     (SO.rk = s ? socKey(socMerge(s, null)) : ""),
+    (SO.rk2 = s ? socKeyP(socMerge(s, null)) : ""),
     ("conn" !== SO.st && "slow" !== SO.st && "err" !== SO.st) || (SO.st = SO.can ? "ok" : "ro"));
   const n = {};
   let o = 0;
@@ -107029,6 +107051,33 @@ function socSnap(e) {
   }
   (socDot(), socRefresh(), scrOnProfiles(), chOnProfiles(), unOnProfiles());
 }
+function socErr(e) {
+  (clearTimeout(SO.t10),
+    (SO.unsub = null),
+    (SO.col = null),
+    (SO.got = !1),
+    (SO.st = "err"),
+    (SO.ec = String((e && (e.code || e.message)) || "").slice(0, 40)),
+    socRefresh());
+}
+/* économie Firebase : après 2 min en arrière-plan, le suivi des profils (et des discussions) est coupé ; il reprend
+   au retour (cache local : seuls les profils qui ont changé sont relus si le retour a lieu dans les 30 min) */
+let socPz = 0;
+document.addEventListener("visibilitychange", () => {
+  clearTimeout(socPz);
+  if (document.hidden)
+    socPz = setTimeout(() => {
+      if (!document.hidden || !SO.unsub) return;
+      try {
+        SO.unsub();
+      } catch (e) {}
+      ((SO.unsub = null), (SO.pause = 1));
+      try {
+        "function" == typeof cvPause && cvPause();
+      } catch (e) {}
+    }, 12e4);
+  else if (SO.pause && SO.col) ((SO.pause = 0), (SO.unsub = SO.col.onSnapshot(socSnap, socErr)));
+});
 async function socInit() {
   if (!SO.col && "conn" !== SO.st) {
     ((SO.st = "conn"), socRefresh());
@@ -107054,15 +107103,7 @@ async function socInit() {
         (SO.t10 = setTimeout(() => {
           SO.got || ((SO.st = "slow"), socRefresh());
         }, 1e4)),
-        (SO.unsub = SO.col.onSnapshot(socSnap, (e) => {
-          (clearTimeout(SO.t10),
-            (SO.unsub = null),
-            (SO.col = null),
-            (SO.got = !1),
-            (SO.st = "err"),
-            (SO.ec = String((e && (e.code || e.message)) || "").slice(0, 40)),
-            socRefresh());
-        })));
+        (SO.unsub = SO.col.onSnapshot(socSnap, socErr)));
     } catch (e) {
       ((SO.st = "na"), (SO.col = null), socRefresh());
     }
@@ -107072,7 +107113,13 @@ document.addEventListener("visibilitychange", () => {
   document.hidden && SO.pt && (clearTimeout(SO.pt), (SO.pt = 0), socPush());
 });
 const socLater = () => {
-  (clearTimeout(SO.pt), (SO.pt = setTimeout(socPush, Math.max(300, (SO.lw || 0) + 2e4 - Date.now()))));
+  (clearTimeout(SO.pt),
+    (SO.pt = setTimeout(() => ((SO.pt = 0), socPush()), Math.max(300, (SO.lw || 0) + 2e4 - Date.now()))));
+};
+/* seule la progression a changé (niveaux, jeux préférés, part de la déco) : publiée au plus toutes les 5 min
+   (et tout de suite quand l'appli passe en arrière-plan) */
+const socPlusTard = () => {
+  SO.pt || (SO.pt = setTimeout(() => ((SO.pt = 0), socPush()), Math.max(300, (SO.lw || 0) + 3e5 - Date.now())));
 };
 async function socPush() {
   if (!SO.col || !SO.got || !SO.can) return;
@@ -107111,6 +107158,7 @@ async function socPush() {
         ...(e.nr && Object.keys(e.nr).length ? { nr: e.nr } : {}),
         ...(e.va && Object.keys(e.va).length ? { va: e.va } : {}),
         ...(e.dk && e.dk.n ? { dk: e.dk } : {}),
+        ...(e.cm && Object.keys(e.cm).length ? { cm: e.cm } : {}),
         at: Date.now(),
       },
         K = JSON.stringify(Object.assign({}, D, { g: Object.assign({}, D.g, { t: 0 }), at: 0 }));
@@ -107339,7 +107387,7 @@ function socBody() {
   );
 }
 
-const CV = { subs: {}, D: {}, seen: {} };
+const CV = { subs: {}, D: {}, seen: {}, un: {}, ok: {}, tk: 0 };
 const CVG = {
   carcache: "à Carcaché",
   draughts: "aux dames",
@@ -107351,22 +107399,46 @@ const CVG = {
   billard: "au billard",
 };
 const cvId = (f, w) => [SO.uid, f].sort().join("_") + "_" + w;
+/* économie Firebase : une discussion n'est suivie que si elle a servi depuis 30 jours (cv:act), si l'ami vient de
+   m'écrire (son profil porte cm[moi]) ou si elle est ouverte. CV.ok[f] = promesse « mes messages sont chargés »
+   (cvSend l'attend, sinon il écraserait l'historique). cvPause() coupe tous les suivis (appli en arrière-plan). */
+function cvAct(f, t) {
+  const d = CV.D[f];
+  t = t || (d ? Math.max(0, ...d.a.map((x) => +x.t || 0), ...d.b.map((x) => +x.t || 0)) : 0);
+  if (!t) return;
+  const m = st.get("cv:act", null) || {};
+  t > (m[f] || 0) && ((m[f] = t), st.set("cv:act", m));
+}
+function cvPause() {
+  Object.values(CV.un).forEach((L) =>
+    L.forEach((u) => {
+      try {
+        "function" == typeof u && u();
+      } catch (e) {}
+    }),
+  );
+  ((CV.un = {}), (CV.subs = {}), (CV.ok = {}));
+}
 function cvWatch(f) {
   if (CV.subs[f] || !SO.uid || !SOK.test(f) || f === SO.uid) return;
-  ((CV.subs[f] = 1),
+  const tk = ++CV.tk;
+  let fin;
+  ((CV.ok[f] = new Promise((r) => ((fin = r), setTimeout(r, 5e3)))), (CV.un[f] = []));
+  ((CV.subs[f] = tk),
     (CV.D[f] = CV.D[f] || { a: [], b: [] }),
     scrDb()
       .then((db) => {
-        if (!db) return;
+        if (!db || CV.subs[f] !== tk) return fin();
         const c = db.collection("cv");
         [
           [SO.uid, "a"],
           [f, "b"],
         ].forEach(([w, k]) => {
           try {
-            c.doc(cvId(f, w)).onSnapshot(
+            const u = c.doc(cvId(f, w)).onSnapshot(
               (s) => {
                 if ((s.metadata || {}).fromCache && !s.exists) return;
+                "a" === k && fin();
                 let m = [];
                 try {
                   const d = s.exists && s.data();
@@ -107386,14 +107458,18 @@ function cvWatch(f) {
                   CV.D[f].a.length > m.length &&
                   CV.D[f].a.slice(-1)[0].t > (m.slice(-1)[0] || { t: 0 }).t) ||
                   (CV.D[f][k] = m),
+                  cvAct(f),
                   cvUpd(f));
               },
-              () => {},
+              () => "a" === k && fin(),
             );
-          } catch (e) {}
+            CV.un[f] && CV.un[f].push(u);
+          } catch (e) {
+            "a" === k && fin();
+          }
         });
       })
-      .catch(() => {}));
+      .catch(() => fin()));
 }
 const ZEN = { m: [], av: [], sub: 0, L: null, ld: 0 };
 const znAdm = () => !!(window.__fb && __fb.u && "ffxvi@pm.me" === String(__fb.u).toLowerCase());
@@ -107406,13 +107482,22 @@ function znInit() {
   ((ZEN.sub = 1),
     __fb.znSub((m) => {
       ((ZEN.m = (m || []).filter((x) => x && +x.t > 0 && "string" == typeof x.x).slice(-80)), cvUpd("zeni"));
-    }),
-    __fb
+    }));
+}
+/* mes avis envoyés à Zeni (av/<uid>) : lus seulement en ouvrant la discussion avec Zeni ou avant d'en envoyer un */
+function znAvLoad() {
+  if (!window.__fb || !__fb.avGet || !SO.uid) return Promise.resolve();
+  return (
+    ZEN.avP ||
+    (ZEN.avP = __fb
       .avGet()
       .then((m) => {
         ((ZEN.av = (m || []).filter((x) => x && +x.t > 0).slice(-60)), cvUpd("zeni"));
       })
-      .catch(() => {}));
+      .catch(() => {
+        ZEN.avP = null;
+      }))
+  );
 }
 function cvPv(t, d) {
   const M = cvMsgs(t),
@@ -107635,12 +107720,23 @@ function cvSync() {
   znInit();
   if (!SO.uid || !SO.got) return;
   const e = st.get("soc:me", null);
-  e &&
-    e.fr &&
-    Object.keys(e.fr)
-      .filter((t) => e.fr[t] > 0)
-      .slice(0, 24)
-      .forEach(cvWatch);
+  if (!e || !e.fr) return;
+  /* 1re fois sur cet appareil : toutes les discussions, pour remplir cv:act */
+  const A = st.get("cv:act", null) || {},
+    tout = !st.get("cv:sd", 0),
+    now = Date.now(),
+    J30 = 2592e6,
+    ecrit = (t) => {
+      const p = SO.P[t],
+        c = p && p.cm && +p.cm[SO.uid];
+      return c > 0 && now - c < J30;
+    };
+  Object.keys(e.fr)
+    .filter((t) => e.fr[t] > 0 && (tout || now - (A[t] || 0) < J30 || ecrit(t)))
+    .slice(0, 24)
+    .forEach(cvWatch);
+  tout && st.set("cv:sd", 1);
+  SO.cv && "zeni" !== SO.cv && "__av" !== SO.cv && cvWatch(SO.cv);
 }
 const ZNR = {
   avis: { i: "💬", n: "Avis", p: "Ton avis sur Calmos…" },
@@ -107704,7 +107800,7 @@ async function cvSend(f, o) {
     if (!window.__fb || !__fb.avPut)
       return ((SO.cvErr = "Disponible dans l’application Calmos, avec un compte."), cvBot(), !1);
     const A = znAdm() && "all" === znRt();
-    A || (o = Object.assign({}, o, { r: znRt() }));
+    A || ((o = Object.assign({}, o, { r: znRt() })), await znAvLoad());
     const m = (A ? ZEN.m : ZEN.av).concat([o]).slice(A ? -80 : -60);
     (A ? (ZEN.m = m) : (ZEN.av = m), socRefresh(), cvScroll());
     try {
@@ -107714,13 +107810,31 @@ async function cvSend(f, o) {
     }
   }
   cvWatch(f);
+  try {
+    await CV.ok[f];
+  } catch (e) {}
   const d = CV.D[f] || (CV.D[f] = { a: [], b: [] }),
-    m = d.a.concat([o]).slice(-60);
+    m = d.a.concat([o]).slice(-60),
+    der = Math.max(0, ...d.a.map((x) => +x.t || 0), ...d.b.map((x) => +x.t || 0)),
+    t = +o.t || Date.now();
+  /* cm[ami] = heure de mon dernier message, publiée avec mon profil ; après 7 jours de silence, tout de suite
+     (l'ami ne suit peut-être plus cette discussion) */
+  {
+    const me = st.get("soc:me", null);
+    me &&
+      ((me.cm = Object.assign({}, me.cm, { [f]: t })),
+      st.set("soc:me", me),
+      Date.now() - der > 6048e5 && socLater());
+  }
+  cvAct(f, t);
   ((d.a = m), socRefresh(), cvScroll());
   try {
     const db = await scrDb();
     if (!db) throw 0;
-    return (await db.collection("cv").doc(cvId(f, SO.uid)).set({ m: m }), !0);
+    /* le nom de l'auteur voyage avec le dernier message : la fonction pushCv n'a plus à relire son profil */
+    const nm = String((st.get("soc:me", {}) || {}).name || "").slice(0, 24),
+      w = nm ? m.map((x, i) => (i === m.length - 1 ? Object.assign({}, x, { n: nm }) : x)) : m;
+    return (await db.collection("cv").doc(cvId(f, SO.uid)).set({ m: w }), !0);
   } catch (e) {
     return ((SO.cvErr = "Message non envoyé. " + scrWhy(e)), cvBot(), !1);
   }
@@ -107946,6 +108060,7 @@ setTimeout(
           (SO.cvIn = ""),
           (SO.pf = ""),
           cvWatch(f),
+          "zeni" === f && znAvLoad(),
           cvRead(f),
           (SO.h = ""),
           socRefresh(),
@@ -224629,7 +224744,7 @@ body.calm .pt-bul {
      « Ajouter un ami ». Barques peintes de la couleur du joueur (soc:me.bc, sinon couleur tirée de son uid).
      Lanterne allumée = en ligne ; étiquette verte = jeu en cours, jaune = place libre, grise = dernière visite ;
      pastille .ndot = messages non lus.
-   - Présence légère : soc:me.pr = {g: jeu en cours, t: heure}, réécrite au changement de jeu ou toutes les 10 min
+   - Présence légère : soc:me.pr = {g: jeu en cours, t: heure}, réécrite au changement de jeu ou toutes les 15 min (en ligne < 17 min)
      quand l'appli est visible (en ligne = moins de 12 min).
    - « Pour toi » : Mes amis (SO.vw = "amis" : ancienne liste en attendant l'étape 2), tuiles à venir,
      Créer un salon / Entrer un code (act.rmNewS / act.rmCodeS de Carcaché).
@@ -224641,7 +224756,7 @@ body.calm .pt-bul {
   const { f1, mix, path, ell, rng, inter, algue, branche, etoile5, sol, rrect } = O;
   const { ton, ombre, blob } = AP;
   const MIN = 60e3,
-    EN_LIGNE = 12 * MIN;
+    EN_LIGNE = 17 * MIN;
 
   /* ---------- moment de la journée ---------- */
   function moment() {
@@ -224923,7 +225038,7 @@ body.calm .pt-bul {
     const g = jeuEnCours(),
       p = m.pr || { g: "", t: 0 },
       now = Date.now();
-    if (p.g === g && now - p.t < 10 * MIN) return;
+    if (p.g === g && now - p.t < 15 * MIN) return;
     ((m.pr = { g, t: now }), st.set("soc:me", m), socLater());
   }
   setInterval(presence, 30e3);
@@ -228186,8 +228301,7 @@ button.pt-hbw:active .pt-hb {
       try {
         calculer();
         envoyer(0);
-        lire();
-        verifier(0);
+        verifier(0); /* le total commun n'est lu que quand le port l'affiche (carte(), page()) */
       } catch (e) {}
       return _mine.apply(this, arguments);
     };
@@ -228379,6 +228493,284 @@ button.pt-hbw:active .pt-hb {
     dsCoucou: (f) => SOK.test(f) && coucou(f),
   });
   window.DSEM = { semaine, bornes, objectif, gagne, part, carte, profil, page, calculer, envoyer, lire, verifier, donner, decoDe, test: null, PAR, OMIN, MINP };
+})();
+</script><script id="tpj">/* Tutoriels du port des amis (Social, étape 10 ; moteur : shared/ui/tutoriels-jeux.js).
+   Un tutoriel par nouveauté, chacun avec son id TJ (« Passer » l'un ne marque pas les autres) :
+   social-port (accueil + « Lire un bateau »), social-amis, social-profil, social-cv (Discussion),
+   social-defis, social-nouvelles (Quoi de neuf, après social-port), social-vitrine (visite d'aquarium),
+   social-deco (déco de la semaine). Lancés seuls quand leur écran est affiché, une fois.
+   Zeni guide, textes courts, tutoiement. */
+(() => {
+  const q = (s) => [...document.querySelectorAll(s)].find((e) => e.getClientRects().length) || null;
+  const SOv = () => (typeof SO !== "undefined" ? SO : {});
+  /* rien par-dessus : feuille de confidentialité, « Lire un bateau », carte de niveau, cadeau… */
+  const libre = () => !document.querySelector(".pv-ov, #ptleg, .aqnv, .pou-cad, .bqkpop");
+  const port = (v) => {
+    const p = q("#soc .port");
+    return (
+      !!p &&
+      !p.classList.contains("v-calme") &&
+      (v ? p.classList.contains(v) : !/\bv-(amis|pf|cv|mod)\b/.test(p.className))
+    );
+  };
+  const vu = (id) => window.TJ && TJ.vu(id) > 0;
+  const fin = { t: "À toi de jouer ! 🌿", btn: "C’est parti", end: 1 };
+
+  /* 1. Accueil du port et « Lire un bateau » (au premier passage, Zeni le montre) */
+  TJ.ajouter("social-port", {
+    ecran: () => port() && !!q("#soc .pt-bande .pt-b") && libre(),
+    garde: () => port() || !!q("#ptleg"),
+    etapes: [
+      { sel: "#soc .pt-bande", t: "Bienvenue au <b>port des amis</b> ! Chaque barque, c’est un ami." },
+      {
+        sel: "#soc .pt-bande .pt-b",
+        t: "La première, c’est la tienne. Touche une barque pour voir son profil.",
+      },
+      {
+        sel: ".pt-aide",
+        geste: "toucher",
+        click: 1,
+        until: () => !!q("#ptleg"),
+        t: "Pour lire les barques d’un coup d’œil, touche <b>?</b>",
+      },
+      {
+        sel: "#ptleg .pt-legc",
+        t: "<b>Lanterne allumée</b> : en ligne. Étiquette <b>verte</b> : son jeu du moment. <b>Jaune</b> : une place libre pour toi.",
+      },
+      {
+        sel: "#ptleg .pt-legc",
+        t: "<b>Bulle turquoise</b> : messages pas lus. <b>Étoile</b> : un favori. <b>Gris</b> : sa dernière visite.",
+      },
+      {
+        pre: () => {
+          try {
+            act.ptAideX();
+          } catch (e) {}
+        },
+        sel: "#soc .pt-mes",
+        t: "<b>Mes amis</b> : la liste complète, et ton code pour en ajouter.",
+      },
+      {
+        sel: "#soc .df-tw, #soc .pt-row .pt-tl",
+        skip: () => !q("#soc .df-tw, #soc .pt-row .pt-tl"),
+        t: "Les <b>défis</b> : le même niveau pour vous deux, le plus rapide gagne.",
+      },
+      {
+        sel: "#soc .ds-c, #soc .pt-deco",
+        skip: () => !q("#soc .ds-c, #soc .pt-deco"),
+        t: "La <b>déco de la semaine</b> : tous ensemble pour gagner un décor.",
+      },
+      { t: "Le <b>?</b> reste en haut si tu oublies. Bon port ! 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+
+  /* 2. Mes amis */
+  TJ.ajouter("social-amis", {
+    ecran: () => SOv().vw === "amis" && port("v-amis") && !!q("#soc .pt-amis .pt-add") && libre(),
+    garde: () => SOv().vw === "amis" && port("v-amis"),
+    etapes: [
+      {
+        sel: "#soc .pt-amis > :first-child",
+        t: "Voici <b>tous tes amis</b> : en ligne d’abord, puis tes favoris.",
+      },
+      {
+        sel: "#soc .pt-dem",
+        skip: () => !q("#soc .pt-dem"),
+        t: "Quelqu’un <b>veut accoster</b> : à toi d’accepter ou non.",
+      },
+      {
+        sel: '#soc [data-a="ptRej"]',
+        skip: () => !q('#soc [data-a="ptRej"]'),
+        t: "Une place libre ? <b>Rejoindre</b> t’emmène dans sa partie.",
+      },
+      {
+        sel: '#soc .pt-amis [data-a="socProf"]',
+        skip: () => !q('#soc .pt-amis [data-a="socProf"]'),
+        t: "Touche un ami pour ouvrir son <b>profil</b>.",
+      },
+      { sel: "#soc .pt-add .pt-addl", t: "Pour ajouter un ami, saisis <b>son code</b> ici." },
+      { sel: "#soc .pt-moncode", t: "Ou donne-lui <b>ton code</b>. Jusqu’à 30 amis." },
+      fin,
+    ],
+  });
+
+  /* 3. Profil d'un ami */
+  TJ.ajouter("social-profil", {
+    ecran: () =>
+      port("v-pf") &&
+      !port("v-mod") &&
+      SOv().pf &&
+      SOv().pf !== SOv().uid &&
+      !!q('#soc [data-a="socJe"]') &&
+      libre(),
+    garde: () => port("v-pf") && !port("v-mod"),
+    etapes: [
+      { sel: "#soc .pt-id", t: "Le <b>profil</b> de ton ami : sa barque et son niveau d’aquarium." },
+      { sel: '#soc [data-a="socJe"]', t: "<b>Jouer ensemble</b> crée un salon pour vous deux." },
+      { sel: '#soc .pt-pf [data-a="cvOpen"]', t: "<b>Écrire</b> ouvre votre discussion." },
+      { sel: '#soc [data-a="ptDefi"]', t: "<b>Défier</b> : le même niveau, le plus rapide gagne." },
+      {
+        sel: '#soc [data-a="vtOpen"]',
+        skip: () => !q('#soc [data-a="vtOpen"]'),
+        t: "<b>Son aquarium</b> : va le visiter, nourrir ses poissons et lui dire bravo.",
+      },
+      {
+        sel: '#soc .pt-phd [data-a="cvFav"]',
+        skip: () => !q('#soc .pt-phd [data-a="cvFav"]'),
+        t: "L’<b>étoile</b> en fait un favori : il reste devant au port.",
+      },
+      {
+        sel: '#soc [data-a="pfMenu"]',
+        skip: () => !q('#soc [data-a="pfMenu"]'),
+        t: "Retirer, signaler ou bloquer : c’est dans ce menu.",
+      },
+      fin,
+    ],
+  });
+
+  /* 4. Discussion */
+  const onglet = (k) => `#soc .pt-cvtb[data-v="${k}"]`;
+  TJ.ajouter("social-cv", {
+    ecran: () => port("v-cv") && !!q("#soc .pt-cvw") && !!q(onglet("stk")) && libre(),
+    garde: () => port("v-cv") && !!q("#soc .pt-cvw"),
+    etapes: [
+      { sel: "#soc #cvl", t: "Votre <b>discussion</b> : tes messages à droite, les siens à gauche." },
+      {
+        sel: onglet("stk"),
+        geste: "toucher",
+        click: 1,
+        until: () => !!q("#soc .pt-cvsk"),
+        t: "Touche <b>Autocollants</b>.",
+      },
+      { sel: "#soc .pt-cvpn", t: "Un toucher sur un autocollant, et il part tout de suite." },
+      {
+        sel: onglet("def"),
+        geste: "toucher",
+        click: 1,
+        until: () => !!q("#soc .pt-cvg"),
+        t: "Touche <b>Défier</b>.",
+      },
+      { sel: "#soc .pt-cvpn", t: "Invite-le à une partie, ou lance un <b>défi de score</b>." },
+      {
+        pre: () => {
+          try {
+            act.ptCvT("msg");
+          } catch (e) {}
+        },
+        sel: "#soc #soc-cvin",
+        t: "Et pour <b>écrire</b>, c’est ici. Reste gentil 🌿",
+        btn: "Compris",
+        end: 1,
+      },
+    ],
+  });
+
+  /* 5. Défis */
+  TJ.ajouter("social-defis", {
+    ecran: () => SOv().vw === "defis" && !SOv().dfN && port("v-defis") && !!q("#soc .df-la") && libre(),
+    garde: () => SOv().vw === "defis" && port("v-defis"),
+    etapes: [
+      {
+        sel: "#soc .df-c",
+        skip: () => !q("#soc .df-c"),
+        t: "Un ami t’a <b>défié</b> ! Joue le même niveau que lui.",
+      },
+      { sel: "#soc .df-la", t: "<b>Lancer un défi</b> : un ami, un jeu, un niveau." },
+      {
+        t: "Chacun a <b>3 essais</b>, sans limite de temps. Celui qui finit gagne ; si vous finissez tous les deux, le plus rapide.",
+      },
+      { t: "Gagnant : <b>30 bulles</b> 🫧, l’autre : 10. Un défi dure 7 jours.", btn: "C’est parti", end: 1 },
+    ],
+  });
+
+  /* 6. Quoi de neuf et Bravo (après l'accueil) */
+  TJ.ajouter("social-nouvelles", {
+    ecran: () => vu("social-port") && port() && !!q("#soc .nw .nw-rw") && libre(),
+    garde: () => port(),
+    etapes: [
+      {
+        sel: "#soc .nw-h2",
+        t: "<b>Quoi de neuf</b> : quand un ami passe un cap de 50 niveaux ou accueille un animal.",
+      },
+      {
+        sel: '#soc .nw [data-a="nwBravo"]',
+        skip: () => !q('#soc .nw [data-a="nwBravo"]'),
+        geste: "toucher",
+        t: "Touche <b>Bravo</b> pour le féliciter. Un seul par nouvelle.",
+      },
+      {
+        sel: "#soc .nw .nw-vi",
+        skip: () => !q("#soc .nw .nw-vi"),
+        t: "<b>Visiter</b> t’emmène voir son nouvel animal.",
+      },
+      { t: "Les bravos que tu reçois s’affichent sur <b>ton profil</b>.", btn: "Compris", end: 1 },
+    ],
+  });
+
+  /* 7. Visite d'un aquarium */
+  const vit = () => !!q(".aqfs.vt .vt-ui .vt-bas");
+  TJ.ajouter("social-vitrine", {
+    ecran: () => vit() && libre(),
+    garde: vit,
+    etapes: [
+      { sel: ".vt-ui .vt-hd", t: "Tu visites l’<b>aquarium</b> de ton ami. Regarde ses poissons !" },
+      {
+        sel: ".vt-ui .vt-tabs",
+        skip: () => !q(".vt-ui .vt-tabs"),
+        t: "Il a plusieurs aquariums : change ici.",
+      },
+      {
+        sel: ".vt-bas .vt-b:first-child",
+        t: "<b>Nourrir</b>, une fois par jour : ton ami gagne un peu d’XP.",
+      },
+      { sel: ".vt-bas .vt-b:last-child", t: "<b>Bravo</b>, une fois par aquarium, pour le féliciter." },
+      { sel: ".vt-ui .vt-ret", t: "La flèche te ramène au port.", btn: "Compris", end: 1 },
+    ],
+  });
+
+  /* 8. Déco de la semaine */
+  const deco = () => SOv().vw === "deco" && port("v-deco");
+  const obj = () => {
+    try {
+      const d = DSEM.decoDe(DSEM.semaine().w);
+      return d && d.obj > 0 ? d.obj : 0;
+    } catch (e) {
+      return 0;
+    }
+  };
+  const sans = () => !q("#soc .ds-big") || !!q("#soc .ds-vide");
+  TJ.ajouter("social-deco", {
+    ecran: () => deco() && !!q("#soc .ds-big") && libre(),
+    garde: deco,
+    etapes: [
+      { sel: "#soc .ds-big", t: "La <b>déco de la semaine</b> : tous les joueurs la gagnent ensemble." },
+      {
+        sel: "#soc .ds-big",
+        skip: sans,
+        pre: function () {
+          const o = obj();
+          this.t = `Chaque niveau fini la fait avancer.${o ? ` Objectif : <b>${o} niveaux</b> au total.` : ""}`;
+        },
+        t: "Chaque niveau fini la fait avancer.",
+      },
+      {
+        sel: "#soc .ds-am",
+        skip: () => sans() || !q("#soc .ds-am"),
+        t: "Finis <b>au moins 1 niveau</b> pour la recevoir. Ta part est ici.",
+      },
+      {
+        sel: "#soc .ds-re",
+        skip: () => !q("#soc .ds-re"),
+        t: "Un ami n’a pas encore joué ? Envoie-lui un <b>coucou</b>.",
+      },
+      {
+        sel: "#soc .ds-rg",
+        skip: () => !q("#soc .ds-rg"),
+        t: "Objectif atteint : elle arrive dans ton inventaire. Seuls ceux qui l’ont gagnée peuvent la racheter.",
+      },
+      { t: "Une nouvelle déco chaque samedi. Bon jeu ! 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
 })();
 </script><style id="nbarc">/* Barre de navigation du téléphone (v1712) : seul le fond de la page passe dessous, tout le reste s'arrête 1 px au-dessus.
    --nb = hauteur de la barre (env() de la WebView, ou variable posée par Capacitor), --nb1 = --nb + 1 px (0 sans barre).

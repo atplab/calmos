@@ -5,7 +5,7 @@
      « Ajouter un ami ». Barques peintes de la couleur du joueur (soc:me.bc, sinon couleur tirée de son uid).
      Lanterne allumée = en ligne ; étiquette verte = jeu en cours, jaune = place libre, grise = dernière visite ;
      pastille .ndot = messages non lus.
-   - Présence légère : soc:me.pr = {g: jeu en cours, t: heure}, réécrite au changement de jeu ou toutes les 10 min
+   - Présence légère : soc:me.pr = {g: jeu en cours, t: heure}, réécrite au changement de jeu ou toutes les 15 min (en ligne < 17 min)
      quand l'appli est visible (en ligne = moins de 12 min).
    - « Pour toi » : Mes amis (SO.vw = "amis" : ancienne liste en attendant l'étape 2), tuiles à venir,
      Créer un salon / Entrer un code (act.rmNewS / act.rmCodeS de Carcaché).
@@ -17,7 +17,7 @@
   const { f1, mix, path, ell, rng, inter, algue, branche, etoile5, sol, rrect } = O;
   const { ton, ombre, blob } = AP;
   const MIN = 60e3,
-    EN_LIGNE = 12 * MIN;
+    EN_LIGNE = 17 * MIN;
 
   /* ---------- moment de la journée ---------- */
   function moment() {
@@ -299,7 +299,7 @@
     const g = jeuEnCours(),
       p = m.pr || { g: "", t: 0 },
       now = Date.now();
-    if (p.g === g && now - p.t < 10 * MIN) return;
+    if (p.g === g && now - p.t < 15 * MIN) return;
     ((m.pr = { g, t: now }), st.set("soc:me", m), socLater());
   }
   setInterval(presence, 30e3);

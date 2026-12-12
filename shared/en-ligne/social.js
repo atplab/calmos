@@ -172,6 +172,18 @@ function socMerge(e, t) {
           const m = a.va || (a.va = {});
           m[k] = [...new Set(((m[k] || "") + v).split(""))].sort().join("");
         });
+      /* conversations (conversations.js) : cm = {"<ami>": heure de mon dernier message} ; l'ami ouvre le suivi de notre
+         discussion s'il voit une heure récente pour lui (sinon seules les discussions actives sont suivies) */
+      e.cm &&
+        "object" == typeof e.cm &&
+        !Array.isArray(e.cm) &&
+        Object.entries(e.cm).forEach(([k, t]) => {
+          if (!SOK.test(k)) return;
+          t = Math.max(0, Math.min(1e13, Math.floor(+t) || 0));
+          if (!t || Date.now() - t > 2592e6) return;
+          const m = a.cm || (a.cm = {});
+          t > (m[k] || 0) && (m[k] = t);
+        });
       /* déco de la semaine (deco-semaine.js) : dk = {w: semaine "AAAA-MM-JJ" (samedi, heure de l'Est), n: ma part} */
       if (e.dk && "object" == typeof e.dk && "string" == typeof e.dk.w && /^\d{4}-\d\d-\d\d$/.test(e.dk.w)) {
         const n = Math.max(0, Math.min(1e5, Math.floor(+e.dk.n) || 0));
@@ -305,9 +317,12 @@ function socMerge(e, t) {
     a.bv && (a.bv = Object.fromEntries(Object.entries(a.bv).sort((x, y) => y[1] - x[1]).slice(0, 60))),
     a.nr && (a.nr = Object.fromEntries(Object.entries(a.nr).sort((x, y) => y[1] - x[1]).slice(0, 30))),
     a.va && (a.va = Object.fromEntries(Object.entries(a.va).slice(0, 40))),
+    a.cm && (a.cm = Object.fromEntries(Object.entries(a.cm).sort((x, y) => y[1] - x[1]).slice(0, 30))),
     a
   );
 }
+/* clé sans la progression (g, dk) : un changement ici est publié tout de suite */
+const socKeyP = (e) => socKey(Object.assign({}, e, { g: null, dk: null }));
 const socKey = (e) =>
   JSON.stringify([
     e.code,
@@ -374,7 +389,7 @@ function socMine() {
     (e.name || (e.name = "Veilleur " + (100 + Math.floor(900 * Math.random()))),
     st.set("soc:me", e),
     st.set("soc:on", !0),
-    SO.can && socKey(e) !== SO.rk && socLater());
+    SO.can && socKey(e) !== SO.rk && (socKeyP(e) !== SO.rk2 ? socLater() : socPlusTard()));
 }
 function socCredit() {
   if (!SO.got) return 0;
@@ -420,6 +435,7 @@ function socSnap(e) {
     (SO.R = s),
     (SO.got = !0),
     (SO.rk = s ? socKey(socMerge(s, null)) : ""),
+    (SO.rk2 = s ? socKeyP(socMerge(s, null)) : ""),
     ("conn" !== SO.st && "slow" !== SO.st && "err" !== SO.st) || (SO.st = SO.can ? "ok" : "ro"));
   const n = {};
   let o = 0;
@@ -445,6 +461,33 @@ function socSnap(e) {
   }
   (socDot(), socRefresh(), scrOnProfiles(), chOnProfiles(), unOnProfiles());
 }
+function socErr(e) {
+  (clearTimeout(SO.t10),
+    (SO.unsub = null),
+    (SO.col = null),
+    (SO.got = !1),
+    (SO.st = "err"),
+    (SO.ec = String((e && (e.code || e.message)) || "").slice(0, 40)),
+    socRefresh());
+}
+/* économie Firebase : après 2 min en arrière-plan, le suivi des profils (et des discussions) est coupé ; il reprend
+   au retour (cache local : seuls les profils qui ont changé sont relus si le retour a lieu dans les 30 min) */
+let socPz = 0;
+document.addEventListener("visibilitychange", () => {
+  clearTimeout(socPz);
+  if (document.hidden)
+    socPz = setTimeout(() => {
+      if (!document.hidden || !SO.unsub) return;
+      try {
+        SO.unsub();
+      } catch (e) {}
+      ((SO.unsub = null), (SO.pause = 1));
+      try {
+        "function" == typeof cvPause && cvPause();
+      } catch (e) {}
+    }, 12e4);
+  else if (SO.pause && SO.col) ((SO.pause = 0), (SO.unsub = SO.col.onSnapshot(socSnap, socErr)));
+});
 async function socInit() {
   if (!SO.col && "conn" !== SO.st) {
     ((SO.st = "conn"), socRefresh());
@@ -470,15 +513,7 @@ async function socInit() {
         (SO.t10 = setTimeout(() => {
           SO.got || ((SO.st = "slow"), socRefresh());
         }, 1e4)),
-        (SO.unsub = SO.col.onSnapshot(socSnap, (e) => {
-          (clearTimeout(SO.t10),
-            (SO.unsub = null),
-            (SO.col = null),
-            (SO.got = !1),
-            (SO.st = "err"),
-            (SO.ec = String((e && (e.code || e.message)) || "").slice(0, 40)),
-            socRefresh());
-        })));
+        (SO.unsub = SO.col.onSnapshot(socSnap, socErr)));
     } catch (e) {
       ((SO.st = "na"), (SO.col = null), socRefresh());
     }
@@ -488,7 +523,13 @@ document.addEventListener("visibilitychange", () => {
   document.hidden && SO.pt && (clearTimeout(SO.pt), (SO.pt = 0), socPush());
 });
 const socLater = () => {
-  (clearTimeout(SO.pt), (SO.pt = setTimeout(socPush, Math.max(300, (SO.lw || 0) + 2e4 - Date.now()))));
+  (clearTimeout(SO.pt),
+    (SO.pt = setTimeout(() => ((SO.pt = 0), socPush()), Math.max(300, (SO.lw || 0) + 2e4 - Date.now()))));
+};
+/* seule la progression a changé (niveaux, jeux préférés, part de la déco) : publiée au plus toutes les 5 min
+   (et tout de suite quand l'appli passe en arrière-plan) */
+const socPlusTard = () => {
+  SO.pt || (SO.pt = setTimeout(() => ((SO.pt = 0), socPush()), Math.max(300, (SO.lw || 0) + 3e5 - Date.now())));
 };
 async function socPush() {
   if (!SO.col || !SO.got || !SO.can) return;
@@ -527,6 +568,7 @@ async function socPush() {
         ...(e.nr && Object.keys(e.nr).length ? { nr: e.nr } : {}),
         ...(e.va && Object.keys(e.va).length ? { va: e.va } : {}),
         ...(e.dk && e.dk.n ? { dk: e.dk } : {}),
+        ...(e.cm && Object.keys(e.cm).length ? { cm: e.cm } : {}),
         at: Date.now(),
       },
         K = JSON.stringify(Object.assign({}, D, { g: Object.assign({}, D.g, { t: 0 }), at: 0 }));

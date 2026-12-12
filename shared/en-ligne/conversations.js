@@ -1,4 +1,4 @@
-const CV = { subs: {}, D: {}, seen: {} };
+const CV = { subs: {}, D: {}, seen: {}, un: {}, ok: {}, tk: 0 };
 const CVG = {
   carcache: "à Carcaché",
   draughts: "aux dames",
@@ -10,22 +10,46 @@ const CVG = {
   billard: "au billard",
 };
 const cvId = (f, w) => [SO.uid, f].sort().join("_") + "_" + w;
+/* économie Firebase : une discussion n'est suivie que si elle a servi depuis 30 jours (cv:act), si l'ami vient de
+   m'écrire (son profil porte cm[moi]) ou si elle est ouverte. CV.ok[f] = promesse « mes messages sont chargés »
+   (cvSend l'attend, sinon il écraserait l'historique). cvPause() coupe tous les suivis (appli en arrière-plan). */
+function cvAct(f, t) {
+  const d = CV.D[f];
+  t = t || (d ? Math.max(0, ...d.a.map((x) => +x.t || 0), ...d.b.map((x) => +x.t || 0)) : 0);
+  if (!t) return;
+  const m = st.get("cv:act", null) || {};
+  t > (m[f] || 0) && ((m[f] = t), st.set("cv:act", m));
+}
+function cvPause() {
+  Object.values(CV.un).forEach((L) =>
+    L.forEach((u) => {
+      try {
+        "function" == typeof u && u();
+      } catch (e) {}
+    }),
+  );
+  ((CV.un = {}), (CV.subs = {}), (CV.ok = {}));
+}
 function cvWatch(f) {
   if (CV.subs[f] || !SO.uid || !SOK.test(f) || f === SO.uid) return;
-  ((CV.subs[f] = 1),
+  const tk = ++CV.tk;
+  let fin;
+  ((CV.ok[f] = new Promise((r) => ((fin = r), setTimeout(r, 5e3)))), (CV.un[f] = []));
+  ((CV.subs[f] = tk),
     (CV.D[f] = CV.D[f] || { a: [], b: [] }),
     scrDb()
       .then((db) => {
-        if (!db) return;
+        if (!db || CV.subs[f] !== tk) return fin();
         const c = db.collection("cv");
         [
           [SO.uid, "a"],
           [f, "b"],
         ].forEach(([w, k]) => {
           try {
-            c.doc(cvId(f, w)).onSnapshot(
+            const u = c.doc(cvId(f, w)).onSnapshot(
               (s) => {
                 if ((s.metadata || {}).fromCache && !s.exists) return;
+                "a" === k && fin();
                 let m = [];
                 try {
                   const d = s.exists && s.data();
@@ -45,14 +69,18 @@ function cvWatch(f) {
                   CV.D[f].a.length > m.length &&
                   CV.D[f].a.slice(-1)[0].t > (m.slice(-1)[0] || { t: 0 }).t) ||
                   (CV.D[f][k] = m),
+                  cvAct(f),
                   cvUpd(f));
               },
-              () => {},
+              () => "a" === k && fin(),
             );
-          } catch (e) {}
+            CV.un[f] && CV.un[f].push(u);
+          } catch (e) {
+            "a" === k && fin();
+          }
         });
       })
-      .catch(() => {}));
+      .catch(() => fin()));
 }
 const ZEN = { m: [], av: [], sub: 0, L: null, ld: 0 };
 const znAdm = () => !!(window.__fb && __fb.u && "ffxvi@pm.me" === String(__fb.u).toLowerCase());
@@ -65,13 +93,22 @@ function znInit() {
   ((ZEN.sub = 1),
     __fb.znSub((m) => {
       ((ZEN.m = (m || []).filter((x) => x && +x.t > 0 && "string" == typeof x.x).slice(-80)), cvUpd("zeni"));
-    }),
-    __fb
+    }));
+}
+/* mes avis envoyés à Zeni (av/<uid>) : lus seulement en ouvrant la discussion avec Zeni ou avant d'en envoyer un */
+function znAvLoad() {
+  if (!window.__fb || !__fb.avGet || !SO.uid) return Promise.resolve();
+  return (
+    ZEN.avP ||
+    (ZEN.avP = __fb
       .avGet()
       .then((m) => {
         ((ZEN.av = (m || []).filter((x) => x && +x.t > 0).slice(-60)), cvUpd("zeni"));
       })
-      .catch(() => {}));
+      .catch(() => {
+        ZEN.avP = null;
+      }))
+  );
 }
 function cvPv(t, d) {
   const M = cvMsgs(t),
@@ -294,12 +331,23 @@ function cvSync() {
   znInit();
   if (!SO.uid || !SO.got) return;
   const e = st.get("soc:me", null);
-  e &&
-    e.fr &&
-    Object.keys(e.fr)
-      .filter((t) => e.fr[t] > 0)
-      .slice(0, 24)
-      .forEach(cvWatch);
+  if (!e || !e.fr) return;
+  /* 1re fois sur cet appareil : toutes les discussions, pour remplir cv:act */
+  const A = st.get("cv:act", null) || {},
+    tout = !st.get("cv:sd", 0),
+    now = Date.now(),
+    J30 = 2592e6,
+    ecrit = (t) => {
+      const p = SO.P[t],
+        c = p && p.cm && +p.cm[SO.uid];
+      return c > 0 && now - c < J30;
+    };
+  Object.keys(e.fr)
+    .filter((t) => e.fr[t] > 0 && (tout || now - (A[t] || 0) < J30 || ecrit(t)))
+    .slice(0, 24)
+    .forEach(cvWatch);
+  tout && st.set("cv:sd", 1);
+  SO.cv && "zeni" !== SO.cv && "__av" !== SO.cv && cvWatch(SO.cv);
 }
 const ZNR = {
   avis: { i: "💬", n: "Avis", p: "Ton avis sur Calmos…" },
@@ -363,7 +411,7 @@ async function cvSend(f, o) {
     if (!window.__fb || !__fb.avPut)
       return ((SO.cvErr = "Disponible dans l’application Calmos, avec un compte."), cvBot(), !1);
     const A = znAdm() && "all" === znRt();
-    A || (o = Object.assign({}, o, { r: znRt() }));
+    A || ((o = Object.assign({}, o, { r: znRt() })), await znAvLoad());
     const m = (A ? ZEN.m : ZEN.av).concat([o]).slice(A ? -80 : -60);
     (A ? (ZEN.m = m) : (ZEN.av = m), socRefresh(), cvScroll());
     try {
@@ -373,13 +421,31 @@ async function cvSend(f, o) {
     }
   }
   cvWatch(f);
+  try {
+    await CV.ok[f];
+  } catch (e) {}
   const d = CV.D[f] || (CV.D[f] = { a: [], b: [] }),
-    m = d.a.concat([o]).slice(-60);
+    m = d.a.concat([o]).slice(-60),
+    der = Math.max(0, ...d.a.map((x) => +x.t || 0), ...d.b.map((x) => +x.t || 0)),
+    t = +o.t || Date.now();
+  /* cm[ami] = heure de mon dernier message, publiée avec mon profil ; après 7 jours de silence, tout de suite
+     (l'ami ne suit peut-être plus cette discussion) */
+  {
+    const me = st.get("soc:me", null);
+    me &&
+      ((me.cm = Object.assign({}, me.cm, { [f]: t })),
+      st.set("soc:me", me),
+      Date.now() - der > 6048e5 && socLater());
+  }
+  cvAct(f, t);
   ((d.a = m), socRefresh(), cvScroll());
   try {
     const db = await scrDb();
     if (!db) throw 0;
-    return (await db.collection("cv").doc(cvId(f, SO.uid)).set({ m: m }), !0);
+    /* le nom de l'auteur voyage avec le dernier message : la fonction pushCv n'a plus à relire son profil */
+    const nm = String((st.get("soc:me", {}) || {}).name || "").slice(0, 24),
+      w = nm ? m.map((x, i) => (i === m.length - 1 ? Object.assign({}, x, { n: nm }) : x)) : m;
+    return (await db.collection("cv").doc(cvId(f, SO.uid)).set({ m: w }), !0);
   } catch (e) {
     return ((SO.cvErr = "Message non envoyé. " + scrWhy(e)), cvBot(), !1);
   }

@@ -106,7 +106,7 @@ exports.pushCv=onDocumentWritten(Object.assign({document:'cv/{id}'},REG),async e
   const [a,b,au]=ev.params.id.split('_');if(!au)return;
   const to=a===au?b:a,B=(PJ(ev.data.before)||{}).m||[],A=(PJ(ev.data.after)||{}).m||[];
   const t0=B.length?+B[B.length-1].t||0:0,nw=A.filter(x=>x&&+x.t>t0);if(!nw.length||Date.now()-nw[nw.length-1].t>6e4)return;
-  const l=nw[nw.length-1],nm=await pName(au);
+  const l=nw[nw.length-1],nm=(typeof l.n==='string'&&l.n.trim())?l.n.trim().slice(0,24):await pName(au);
   if(l.k==='inv')return push(to,'rm',nm,'t’invite dans un salon',{v:au});
   push(to,'msg',nm,l.k==='stk'?'Sticker':String(l.x||'Nouveau message'),{v:au});
 });
