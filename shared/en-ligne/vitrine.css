@@ -1,0 +1,203 @@
+/* Social étape 8 : visite d'aquarium en plein écran (vitrine.js) */
+body.vitr #nav {
+  display: none !important;
+}
+body.vitr .aqfs > :not(#tank):not(.vt-ui) {
+  display: none !important;
+}
+body.vt-att,
+body.vt-att * {
+  cursor: progress;
+}
+.vt-ui {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  color: #fff;
+}
+.vt-ui > * {
+  pointer-events: auto;
+}
+body.aqovw .vt-tabs,
+body.aqovw .vt-bas {
+  opacity: 0;
+  pointer-events: none;
+}
+.vt-hd {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vt-ret {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(0, 30, 70, 0.3);
+}
+.vt-ret svg {
+  width: 20px;
+  height: 20px;
+}
+.vt-id {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 16px 4px 4px;
+  border-radius: 999px;
+  background: rgba(8, 26, 64, 0.62);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.55),
+    0 4px 12px rgba(0, 20, 50, 0.3);
+}
+.vt-id .vt-av {
+  width: 40px !important;
+  height: 40px !important;
+  flex: none;
+}
+.vt-id span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.vt-id b,
+.vt-id small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vt-id b {
+  font-size: 15px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.vt-id small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #d6e6f4;
+}
+.vt-tabs {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 66px);
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 8px;
+  padding: 2px 12px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  transition: opacity 0.3s;
+}
+.vt-tabs::-webkit-scrollbar {
+  display: none;
+}
+.vt-tabs button {
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font: 800 13px "Nunito Sans", system-ui, sans-serif;
+  color: #fff;
+  background: rgba(8, 26, 64, 0.55);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45);
+}
+.vt-tabs button.on {
+  background: #fff;
+  color: #123a63;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 3px 8px rgba(0, 20, 50, 0.3);
+}
+.vt-bas {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--nb, 0px) + 16px);
+  display: flex;
+  gap: 10px;
+  max-width: 560px;
+  margin: 0 auto;
+  transition: opacity 0.3s;
+}
+.vt-b {
+  flex: 1;
+  min-width: 0;
+  min-height: 62px;
+  border-radius: 24px;
+  padding: 0 12px 0 8px;
+  gap: 8px;
+  box-sizing: border-box;
+  font-family: inherit;
+  text-align: left;
+}
+.vt-b span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.vt-b b,
+.vt-b small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vt-b b {
+  font-size: 16px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.vt-b small {
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+.vt-fait {
+  background: rgba(8, 26, 64, 0.6);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
+  color: #e4eef8;
+}
+.vt-fait::before {
+  display: none;
+}
+.vt-fait .pt-ci {
+  opacity: 0.75;
+}
+.vt-fait.vt-bvo {
+  box-shadow:
+    0 0 0 2px #ffd16a,
+    0 4px 12px rgba(0, 20, 50, 0.25);
+}
+@media (max-width: 360px) {
+  .vt-b small {
+    display: none;
+  }
+}
+/* profil : hublots qui s'ouvrent */
+button.pt-hbw {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button.pt-hbw:active .pt-hb {
+  transform: scale(0.97);
+}
+/* nouvelles : Visiter */
+.nw-vi {
+  color: #1f6a5a;
+}

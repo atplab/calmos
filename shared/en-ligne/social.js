@@ -155,6 +155,23 @@ function socMerge(e, t) {
           const b = a.bv || (a.bv = {});
           t > (b[k] || 0) && (b[k] = t);
         });
+      /* visite d'aquarium (vitrine.js) : nr = {"<propriétaire>": jour où je l'ai nourri} ; va = {"<propriétaire>": aquariums applaudis, lettres abcdefp} */
+      e.nr &&
+        "object" == typeof e.nr &&
+        !Array.isArray(e.nr) &&
+        Object.entries(e.nr).forEach(([k, d]) => {
+          if (!SOK.test(k) || !(d = Math.max(0, Math.min(1e6, Math.floor(+d) || 0)))) return;
+          const m = a.nr || (a.nr = {});
+          d > (m[k] || 0) && (m[k] = d);
+        });
+      e.va &&
+        "object" == typeof e.va &&
+        !Array.isArray(e.va) &&
+        Object.entries(e.va).forEach(([k, v]) => {
+          if (!SOK.test(k) || "string" != typeof v || !(v = v.replace(/[^abcdefp]/g, ""))) return;
+          const m = a.va || (a.va = {});
+          m[k] = [...new Set(((m[k] || "") + v).split(""))].sort().join("");
+        });
       /* défis entre amis (defis.js) : df = [{i, a, g, l, o, t, e, b, z, r, p, u}], le plus récent (u) gagne par défi */
       Array.isArray(e.df) &&
         e.df.forEach((d) => {
@@ -281,6 +298,8 @@ function socMerge(e, t) {
     a.df && (a.df = a.df.sort((x, y) => y.t - x.t).slice(0, 12)),
     a.nw && (a.nw = a.nw.sort((x, y) => y.t - x.t).slice(0, 10)),
     a.bv && (a.bv = Object.fromEntries(Object.entries(a.bv).sort((x, y) => y[1] - x[1]).slice(0, 60))),
+    a.nr && (a.nr = Object.fromEntries(Object.entries(a.nr).sort((x, y) => y[1] - x[1]).slice(0, 30))),
+    a.va && (a.va = Object.fromEntries(Object.entries(a.va).slice(0, 40))),
     a
   );
 }
@@ -298,6 +317,8 @@ const socKey = (e) =>
     e.df ? JSON.stringify(e.df) : 0,
     e.nw ? JSON.stringify(e.nw) : 0,
     e.bv ? JSON.stringify(Object.entries(e.bv).sort()) : 0,
+    e.nr ? JSON.stringify(Object.entries(e.nr).sort()) : 0,
+    e.va ? JSON.stringify(Object.entries(e.va).sort()) : 0,
     e.w,
     e.q,
     e.av,
@@ -497,6 +518,8 @@ async function socPush() {
         ...(e.df && e.df.length ? { df: e.df } : {}),
         ...(e.nw && e.nw.length && !(e.pv && 0 === e.pv.n) ? { nw: e.nw } : {}),
         ...(e.bv && Object.keys(e.bv).length ? { bv: e.bv } : {}),
+        ...(e.nr && Object.keys(e.nr).length ? { nr: e.nr } : {}),
+        ...(e.va && Object.keys(e.va).length ? { va: e.va } : {}),
         at: Date.now(),
       },
         K = JSON.stringify(Object.assign({}, D, { g: Object.assign({}, D.g, { t: 0 }), at: 0 }));

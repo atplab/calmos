@@ -166,7 +166,7 @@
       : `<button class="nw-re" data-a="nwBravo" data-v="${esc2(k)}" aria-label="Dire bravo à ${esc2(nomAmi(f))}">${POUCE}Bravo${n ? " · " + n : ""}</button>`;
   }
   const ligne = (f, x, nom) =>
-    `<div class="pt-rw nw-rw">${nom ? avatar(f, SO.P[f] || {}, " nw-av") : ""}<div class="nw-t"><p>${nom ? `<b>${esc2(nomAmi(f))}</b> ` : ""}${texte(x)} <small class="mu">· ${ilya(x.t)}</small></p>${"n" === x.k ? bravo(f, x) : ""}</div></div>`;
+    `<div class="pt-rw nw-rw">${nom ? avatar(f, SO.P[f] || {}, " nw-av") : ""}<div class="nw-t"><p>${nom ? `<b>${esc2(nomAmi(f))}</b> ` : ""}${texte(x)} <small class="mu">· ${ilya(x.t)}</small></p>${"n" === x.k ? bravo(f, x) : window.VITRINE ? `<button class="nw-re nw-vi" data-a="vtOpen" data-v="${esc2(f)}|f:${esc2(x.f)}" aria-label="Visiter l'aquarium de ${esc2(nomAmi(f))}">${VITRINE.ICON}Visiter</button>` : ""}</div></div>`;
   const nouvellesDe = (f) => ((SO.P[f] && SO.P[f].nw && !(SO.P[f].pv && 0 === SO.P[f].pv.n) && SO.P[f].nw) || []).filter((x) => Date.now() - x.t < 14 * JOUR);
   function accueil() {
     const L = [];

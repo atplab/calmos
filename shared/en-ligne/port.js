@@ -614,7 +614,7 @@
       h +=
         `<button class="pt-btn vio pt-big" data-a="socJe" data-v="${esc2(e)}"><span class="pt-duo">${avatar(SO.uid, me, " d")}${avatar(e, p, " d")}</span><span class="pt-bt">Jouer ensemble</span><span class="pt-go">${IC2.go}</span></button>` +
         `<div class="pt-row"><span class="pt-ndw"><button class="pt-btn tea pt-mid" data-a="cvOpen" data-v="${esc2(e)}">${ci(IC2.ecrire)}Écrire</button>${u ? '<i class="ndot pt-nd"></i>' : ""}</span><button class="pt-btn ora pt-mid" data-a="ptDefi" data-v="${esc2(e)}">${ci(IC.defi)}Défier</button></div>` +
-        `<div class="pt-row"><div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC2.aquarium, 32)}<span class="pt-sm">Son aquarium · bientôt</span></div><div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC.cadenas, 32)}<span class="pt-sm">Bouteille · bientôt</span></div></div>`;
+        `<div class="pt-row">${window.VITRINE ? `<button class="pt-btn ver pt-mid" data-a="vtOpen" data-v="${esc2(e)}">${ci(IC2.aquarium, 32)}<span class="pt-sm">Son aquarium</span></button>` : `<div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC2.aquarium, 32)}<span class="pt-sm">Son aquarium · bientôt</span></div>`}<div class="pt-btn soon pt-mid" aria-disabled="true">${ci(IC.cadenas, 32)}<span class="pt-sm">Bouteille · bientôt</span></div></div>`;
     /* nouvelles (étape 7) : celles de l'ami, ou mes bravos reçus */
     window.NOUV && (h += NOUV.profil(e, moi, nom));
     /* jeux préférés */
@@ -647,7 +647,7 @@
                 }
               })
               .join("");
-          return `<div class="pt-hbw"><span class="pt-hb"><span class="pt-hv" data-pv2="${q.v}" data-z="1" style="--w1:${w[0]};--w2:${w[1]}"></span>${fi}<i class="pt-hr"></i></span><b>${esc2(NOMAQ[q.v] || "Aquarium")}</b><span class="pt-wh pt-niv">${q.n} poisson${q.n > 1 ? "s" : ""}</span></div>`;
+          return `<button class="pt-hbw" data-a="${moi ? "vtMoi" : "vtOpen"}" data-v="${moi ? q.v : esc2(e) + "|" + q.v}" aria-label="${moi ? "Ouvrir" : "Visiter"} ${esc2(NOMAQ[q.v] || "Aquarium")}"><span class="pt-hb"><span class="pt-hv" data-pv2="${q.v}" data-z="1" style="--w1:${w[0]};--w2:${w[1]}"></span>${fi}<i class="pt-hr"></i></span><b>${esc2(NOMAQ[q.v] || "Aquarium")}</b><span class="pt-wh pt-niv">${q.n} poisson${q.n > 1 ? "s" : ""}</span></button>`;
         }).join("")}</div>`
       : `<p class="pt-vide">${moi ? "Tes aquariums apparaîtront ici." : "Ton ami doit mettre à jour Calmos pour montrer ses aquariums."}</p>`;
     return `<div class="pt-corps pt-pf">${h}</div>`;
