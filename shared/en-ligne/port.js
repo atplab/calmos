@@ -1090,7 +1090,22 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     const q = p.querySelector(".pt-eau") || p.querySelector(".pt-b"),
       a = document.getElementById("app");
     if (q && a) {
-      const h = Math.round(q.getBoundingClientRect().top + (q.classList.contains("pt-eau") ? 0 : 52) - a.getBoundingClientRect().top);
+      /* position SANS les transformations : le repère est dans le grand bateau qui se balance (ptBob, ±4 px et ±2°) ;
+         getBoundingClientRect donnait une hauteur différente à chaque socRefresh et le ciel sautait */
+      let y = 0,
+        e = q;
+      for (;;) {
+        const o = e.offsetParent;
+        y += e.offsetTop;
+        if (!o) break;
+        const cs = getComputedStyle(o);
+        if ("none" === cs.transform && "none" === cs.animationName) {
+          y += o.getBoundingClientRect().top + o.clientTop - o.scrollTop;
+          break;
+        }
+        e = o;
+      }
+      const h = Math.round(y + (q.classList.contains("pt-eau") ? 0 : 52) - a.getBoundingClientRect().top);
       h > 40 && p.style.getPropertyValue("--pciel") !== h + "px" && p.style.setProperty("--pciel", h + "px");
     }
   };
