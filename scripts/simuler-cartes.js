@@ -1,0 +1,129 @@
+// Simulation du rythme des cartes à collectionner (étape 1). node scripts/simuler-cartes.js [parties=400] [jours=365]
+// Profils de joueurs : niveaux joués par jour, jours joués, niveaux d'aquarium par semaine, dons reçus, Kiosque.
+const D = require("../shared/cartes/donnees.js");
+const T = require("../shared/cartes/tirage.js");
+const N = +process.argv[2] || 400,
+  JOURS = +process.argv[3] || 365;
+const DEBUT = new Date(2026, 11, 14); // lundi
+
+function mulberry(a) {
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const PROFILS = [
+  { nom: "Petit joueur", niv: [3, 8], pJour: 0.7, aqSem: 1, dons: 0, kiosque: true },
+  { nom: "Joueur moyen", niv: [8, 16], pJour: 0.85, aqSem: 2.5, dons: 0.3, kiosque: true },
+  { nom: "Assidu", niv: [18, 30], pJour: 0.97, aqSem: 4, dons: 0.8, kiosque: true },
+  { nom: "Moyen sans Kiosque ni dons", niv: [8, 16], pJour: 0.85, aqSem: 2.5, dons: 0, kiosque: false },
+];
+const PERM = D.COLL.filter((c) => !c.fin);
+
+function partie(P, graine) {
+  const rng = mulberry(graine),
+    e = T.nouvelEtat();
+  let reserve = 0,
+    aqNiv = 1,
+    aqXp = 0,
+    filet = 0,
+    bout = 0,
+    cartes = 0,
+    achats = 0,
+    bulles = 0;
+  const parR = [0, 0, 0, 0, 0],
+    fini = {},
+    srcs = { jeu: 0, jour: 0, aq: 0, coffre: 0 };
+  let toutPerm = null;
+  const recoit = (c, s, jour) => {
+    const f0 = e.f;
+    const b = T.recevoir(e, c, s, { rng, jour, t: 0 });
+    if (!b) return;
+    bout++;
+    srcs[s]++;
+    if (f0 >= D.REGLES.filet && e.f === 0) filet++;
+  };
+  for (let d = 0; d < JOURS; d++) {
+    const dt = new Date(DEBUT.getTime() + d * 864e5),
+      jour = T.jourDe(dt),
+      dim = dt.getDay() === 0,
+      sam = dt.getDay() === 6;
+    reserve = Math.min(D.REGLES.reserve, reserve + 1);
+    if (rng() > P.pJour) continue;
+    // Cadeau du jour (réserve de 3 jours ; on suppose les jours de réserve en petites).
+    for (; reserve > 0; reserve--) recoit(reserve === 1 && dim ? "v" : "p", "jour", jour);
+    // En jouant.
+    const niv = P.niv[0] + Math.floor(rng() * (P.niv[1] - P.niv[0] + 1));
+    for (let i = 0; i < Math.min(D.REGLES.jeuMax, Math.floor(niv / D.REGLES.jeuPas)); i++) recoit(T.couleurJeu(rng), "jeu", jour);
+    // Aquarium.
+    aqXp += P.aqSem / 7 / P.pJour;
+    while (aqXp >= 1) {
+      aqXp--;
+      aqNiv++;
+      recoit(aqNiv === 50 ? "o" : aqNiv % 10 === 0 ? "m" : aqNiv % 5 === 0 ? "b" : "v", "aq", jour);
+    }
+    // Ouvre tout.
+    while (e.b.length) {
+      const r = T.ouvrir(e, e.b[0].i);
+      bulles += r.bulles;
+      for (const c of r.cartes) cartes++, parR[D.CARTES[c.id].r]++;
+      for (const id of r.finies) {
+        fini[id] = d + 1;
+        const bt = D.RECOMP[D.COLL.find((c) => c.id === id).r].bt;
+        if (bt) recoit(bt, "coffre", jour);
+      }
+    }
+    // Dons d'amis : une carte manquante de « Je cherche » (épiques et légendaires le samedi seulement).
+    if (rng() < P.dons) {
+      const m = Object.keys(D.CARTES).filter((id) => !e.n[id] && T.parRarete(jour)[D.CARTES[id].r].includes(id) && (D.CARTES[id].r < 3 || sam));
+      if (m.length) {
+        m.sort((a, b) => D.CARTES[a].r - D.CARTES[b].r);
+        const id = m[Math.floor(rng() * Math.min(3, m.length))];
+        e.n[id] = 1;
+        cartes++;
+        parR[D.CARTES[id].r]++;
+      }
+    }
+    // Kiosque : achète les cartes manquantes de la vitrine, paie avec les doublons les moins rares.
+    if (P.kiosque)
+      for (const id of T.kiosque({ rng, jour })) {
+        const prix = D.KIOSQUE.prix[D.CARTES[id].r];
+        if (e.n[id] || T.doublons(e) < prix) continue;
+        let reste = prix;
+        const ds = Object.keys(e.n)
+          .filter((x) => e.n[x] > 1)
+          .sort((a, b) => D.CARTES[a].r - D.CARTES[b].r);
+        for (const x of ds) while (reste && e.n[x] > 1) e.n[x]--, reste--;
+        e.n[id] = 1;
+        achats++;
+      }
+    for (const c of D.COLL) if (!fini[c.id] && c.ids.every((id) => e.n[id])) fini[c.id] = d + 1;
+    if (!toutPerm && PERM.every((c) => fini[c.id])) toutPerm = d + 1;
+  }
+  return { bulles, bout, cartes, parR, fini, toutPerm, filet, achats, srcs, doublons: T.doublons(e), poss: T.possedees(e) };
+}
+
+const med = (a) => {
+  const s = a.filter((x) => x != null).sort((x, y) => x - y);
+  return s.length < a.length / 2 ? null : s[Math.floor(a.length / 2)];
+};
+const j = (x) => (x == null ? "> " + JOURS + " j" : x + " j");
+for (const P of PROFILS) {
+  const R = Array.from({ length: N }, (_, i) => partie(P, 1234 + i * 7919));
+  const moy = (f) => R.reduce((s, r) => s + f(r), 0) / N;
+  const sem = JOURS / 7;
+  console.log(`\n== ${P.nom} (${P.niv.join("–")} niveaux/jour, ${Math.round(P.pJour * 100)} % des jours, aquarium ${P.aqSem} niv./sem.)`);
+  console.log(`bouteilles/sem. ${(moy((r) => r.bout) / sem).toFixed(1)} (jeu ${(moy((r) => r.srcs.jeu) / sem).toFixed(1)}, jour ${(moy((r) => r.srcs.jour) / sem).toFixed(1)}, aquarium ${(moy((r) => r.srcs.aq) / sem).toFixed(1)}, coffres ${(moy((r) => r.srcs.coffre) / sem).toFixed(1)}) · cartes/sem. ${(moy((r) => r.cartes) / sem).toFixed(1)}`);
+  const tot = moy((r) => r.cartes);
+  console.log("raretés reçues : " + D.RAR.map((x, i) => `${x.nom} ${((100 * moy((r) => r.parR[i])) / tot).toFixed(1)} %`).join(", "));
+  console.log(`filet : ${((100 * moy((r) => r.filet)) / moy((r) => r.bout)).toFixed(1)} bouteilles sur 100 · achats au Kiosque ${moy((r) => r.achats).toFixed(1)} · doublons restants ${moy((r) => r.doublons).toFixed(0)} · bulles du surplus ${(moy((r) => r.bulles) / sem).toFixed(0)}/sem. · cartes possédées à la fin ${moy((r) => r.poss).toFixed(1)}/90`);
+  for (const c of D.COLL) {
+    const t = R.map((r) => r.fini[c.id]);
+    const pct = (100 * t.filter((x) => x).length) / N;
+    console.log(`  ${D.RAR[c.r].nom.padEnd(12)} ${c.nom.padEnd(30)} médiane ${j(med(t)).padStart(9)} · terminée par ${pct.toFixed(0)} %`);
+  }
+  console.log(`  toutes les permanentes : médiane ${j(med(R.map((r) => r.toutPerm)))}`);
+}
