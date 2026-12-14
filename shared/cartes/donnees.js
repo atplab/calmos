@@ -36,7 +36,7 @@
     donsRecus: 5,
   };
   // Kiosque de Zeni : 3 places par jour, rareté de chaque place (%), prix en doublons.
-  const KIOSQUE = { places: 3, poids: [55, 25, 13, 6, 1], prix: [2, 4, 8, 15, 30] };
+  const KIOSQUE = { places: 3, poids: [55, 25, 13, 6, 1], prix: [4, 8, 16, 30, 60] };
   // Bulles d'un exemplaire en trop (au-delà de maxDoublons), selon la rareté.
   const SURPLUS = [1, 2, 4, 8, 15];
   // Récompense d'une collection terminée, selon sa rareté.

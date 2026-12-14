@@ -36,7 +36,7 @@
   const ICO = {
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     g: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
-    dbl: '<i class="ct-dbl" aria-hidden="true"></i>',
+    dbl: '<svg class="ct-dbl" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="3.4" width="9.6" height="12.6" rx="1.8" transform="rotate(-14 7 9.7)" fill="#cbb98f" stroke="#7a5a2c" stroke-width="1.4"/><rect x="7.6" y="3.2" width="9.6" height="12.6" rx="1.8" transform="rotate(10 12.4 9.5)" fill="#f1e6c8" stroke="#7a5a2c" stroke-width="1.4"/><rect x="9.5" y="5.4" width="5.8" height="5" rx=".8" transform="rotate(10 12.4 9.5)" fill="#7cc6d6"/><path d="M12.1 12.2l.55 1.1 1.2.18-.87.85.2 1.2-1.08-.57-1.08.57.2-1.2-.87-.85 1.2-.18z" transform="rotate(10 12.4 9.5)" fill="#3fa98f"/></svg>',
   };
   const toast = (t) => typeof gToast === "function" && gToast(t);
 

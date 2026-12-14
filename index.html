@@ -99971,7 +99971,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1851 · gs1103";
+const APPV = "v1852 · gs1104";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -229733,7 +229733,7 @@ body:not(#zz):not(#zy) .tl.tlk {
     donsRecus: 5,
   };
   // Kiosque de Zeni : 3 places par jour, rareté de chaque place (%), prix en doublons.
-  const KIOSQUE = { places: 3, poids: [55, 25, 13, 6, 1], prix: [2, 4, 8, 15, 30] };
+  const KIOSQUE = { places: 3, poids: [55, 25, 13, 6, 1], prix: [4, 8, 16, 30, 60] };
   // Bulles d'un exemplaire en trop (au-delà de maxDoublons), selon la rareté.
   const SURPLUS = [1, 2, 4, 8, 15];
   // Récompense d'une collection terminée, selon sa rareté.
@@ -234731,15 +234731,13 @@ body:has(.cte, .ctk) #gtoast { z-index: 9150; }
 .ct-vg .cta-c {
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
+/* Doublons : deux cartes empilées. */
 .ct-dbl {
   display: inline-block;
   flex: none;
-  width: 9px;
-  height: 12px;
-  border-radius: 2.5px;
-  background: #e8dcbf;
-  border: 1.5px solid #8a6a3a;
-  vertical-align: -1px;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em;
 }
 
 /* ---------- Échanger ---------- */
@@ -235029,7 +235027,6 @@ body:has(.cte, .ctk) #gtoast { z-index: 9150; }
   font-weight: 900;
   box-shadow: 0 3px 0 #d08a45, 0 3px 0 2px #3a1f10, 0 4px 8px rgba(0, 0, 0, 0.3);
 }
-.ctk-nb .ct-dbl { width: 11px; height: 14px; }
 /* Scène 390 × 540 (maquette), réduite si l'écran est bas. */
 .ctk-sc {
   position: relative;
@@ -235128,7 +235125,6 @@ body:has(.cte, .ctk) #gtoast { z-index: 9150; }
   font-size: max(11px, 3.1cqw);
   font-weight: 900;
 }
-.ctk-px .ct-dbl { width: 7px; height: 9px; border-width: 1px; }
 .ctk-pl.vendue { pointer-events: none; }
 .ctk-c.vide { border: 0; background: none; box-shadow: none; display: grid; place-items: center; }
 .ctk-vd {
@@ -235367,7 +235363,7 @@ body.calm .ctk-zeni, body.calm .ctk-scint { animation: none; }
   const ICO = {
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     g: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
-    dbl: '<i class="ct-dbl" aria-hidden="true"></i>',
+    dbl: '<svg class="ct-dbl" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="3.4" width="9.6" height="12.6" rx="1.8" transform="rotate(-14 7 9.7)" fill="#cbb98f" stroke="#7a5a2c" stroke-width="1.4"/><rect x="7.6" y="3.2" width="9.6" height="12.6" rx="1.8" transform="rotate(10 12.4 9.5)" fill="#f1e6c8" stroke="#7a5a2c" stroke-width="1.4"/><rect x="9.5" y="5.4" width="5.8" height="5" rx=".8" transform="rotate(10 12.4 9.5)" fill="#7cc6d6"/><path d="M12.1 12.2l.55 1.1 1.2.18-.87.85.2 1.2-1.08-.57-1.08.57.2-1.2-.87-.85 1.2-.18z" transform="rotate(10 12.4 9.5)" fill="#3fa98f"/></svg>',
   };
   const toast = (t) => typeof gToast === "function" && gToast(t);
 
@@ -235861,7 +235857,7 @@ body.calm .ctk-zeni, body.calm .ctk-scint { animation: none; }
     etapes: [
       { sel: ".ctk-sc", t: "Bienvenue à mon <b>kiosque</b> ! Chaque jour, trois cartes à troquer." },
       { sel: ".ctk-nb", t: "Tu paies avec tes <b>doublons</b> : les cartes que tu as en double." },
-      { sel: ".ctk-pl:not(.vendue)", skip: () => !q(".ctk-pl:not(.vendue)"), t: "Commune 2, peu commune 4, rare 8, épique 15, légendaire 30 doublons. Touche une carte pour la voir en grand et la troquer." },
+      { sel: ".ctk-pl:not(.vendue)", skip: () => !q(".ctk-pl:not(.vendue)"), t: "Commune 4, peu commune 8, rare 16, épique 30, légendaire 60 doublons. Touche une carte pour la voir en grand et la troquer." },
       { t: "Je choisis les doublons pour toi (je garde ceux que tes amis cherchent). Tu peux les changer." },
       fin("De nouveaux trésors chaque jour ! 🐠"),
     ],

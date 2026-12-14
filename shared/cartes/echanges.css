@@ -15,15 +15,13 @@ body:has(.cte, .ctk) #gtoast { z-index: 9150; }
 .ct-vg .cta-c {
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
+/* Doublons : deux cartes empilées. */
 .ct-dbl {
   display: inline-block;
   flex: none;
-  width: 9px;
-  height: 12px;
-  border-radius: 2.5px;
-  background: #e8dcbf;
-  border: 1.5px solid #8a6a3a;
-  vertical-align: -1px;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em;
 }
 
 /* ---------- Échanger ---------- */
@@ -313,7 +311,6 @@ body:has(.cte, .ctk) #gtoast { z-index: 9150; }
   font-weight: 900;
   box-shadow: 0 3px 0 #d08a45, 0 3px 0 2px #3a1f10, 0 4px 8px rgba(0, 0, 0, 0.3);
 }
-.ctk-nb .ct-dbl { width: 11px; height: 14px; }
 /* Scène 390 × 540 (maquette), réduite si l'écran est bas. */
 .ctk-sc {
   position: relative;
@@ -412,7 +409,6 @@ body:has(.cte, .ctk) #gtoast { z-index: 9150; }
   font-size: max(11px, 3.1cqw);
   font-weight: 900;
 }
-.ctk-px .ct-dbl { width: 7px; height: 9px; border-width: 1px; }
 .ctk-pl.vendue { pointer-events: none; }
 .ctk-c.vide { border: 0; background: none; box-shadow: none; display: grid; place-items: center; }
 .ctk-vd {

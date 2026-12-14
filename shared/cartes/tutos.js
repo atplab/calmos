@@ -50,7 +50,7 @@
     etapes: [
       { sel: ".ctk-sc", t: "Bienvenue à mon <b>kiosque</b> ! Chaque jour, trois cartes à troquer." },
       { sel: ".ctk-nb", t: "Tu paies avec tes <b>doublons</b> : les cartes que tu as en double." },
-      { sel: ".ctk-pl:not(.vendue)", skip: () => !q(".ctk-pl:not(.vendue)"), t: "Commune 2, peu commune 4, rare 8, épique 15, légendaire 30 doublons. Touche une carte pour la voir en grand et la troquer." },
+      { sel: ".ctk-pl:not(.vendue)", skip: () => !q(".ctk-pl:not(.vendue)"), t: "Commune 4, peu commune 8, rare 16, épique 30, légendaire 60 doublons. Touche une carte pour la voir en grand et la troquer." },
       { t: "Je choisis les doublons pour toi (je garde ceux que tes amis cherchent). Tu peux les changer." },
       fin("De nouveaux trésors chaque jour ! 🐠"),
     ],
