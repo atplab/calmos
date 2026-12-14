@@ -1259,12 +1259,18 @@
     } else if (O.ph === "fondu" || O.ph === "xfondu") {
       O.t0 = M.tr - 2;
     } else if (O.ph === "carte") {
-      if (O.k >= O.n - 1) return M.serie ? serieSuivante() : finOuv();
+      if (O.k >= O.n - 1) return M.serie ? serieSuivante() : seuleFin();
       if (O.douce) (O.ph = "xfondu"), (O.t0 = M.tr), (O.de = O.k), tramerUne(O.k + 1), (O.k = O.k + 1), (O.vu = null);
       else (O.ph = "enroule"), (O.t0 = M.tr);
     }
     O.bouge = true;
     relancer();
+  }
+  // Une seule bouteille : ses cartes sont montrées dans le récapitulatif (comme après « Tout ouvrir »).
+  function seuleFin() {
+    const O = M.ouv;
+    M.serie = { ids: [O.prise.i], cs: [O.c], k: 0, res: [O.r], seule: true };
+    serieFin();
   }
   function finOuv() {
     const O = M && M.ouv;
@@ -1606,6 +1612,15 @@
     el.setAttribute("role", "region");
     el.setAttribute("aria-label", "Récapitulatif");
     el.innerHTML = recapHtml(S);
+    // Toucher l'écran ferme le récapitulatif ; glisser fait défiler les cartes (un toucher qui arrête le défilement ne ferme pas).
+    const rin = el.querySelector(".ctm-rin");
+    let defile = 0, x0 = 0, y0 = 0;
+    rin.addEventListener("scroll", () => (defile = performance.now()), { passive: true });
+    el.addEventListener("pointerdown", (e) => ((x0 = e.clientX), (y0 = e.clientY)));
+    el.addEventListener("click", (e) => {
+      if (e.target.closest("button,a") || performance.now() - defile < 250 || Math.hypot(e.clientX - x0, e.clientY - y0) > 12) return;
+      M && M.serie === S && recapFin();
+    });
     el.style.setProperty("--haut", M.el.querySelector(".ctm-haut").getBoundingClientRect().bottom - M.el.getBoundingClientRect().top + "px");
     M.el.appendChild(el);
     S.el = el;
@@ -1625,24 +1640,25 @@
       e = CT.etat(),
       img = (id, o) =>
         window.ctCarte ? ctCarte(id, o) : `<img src="cartes/img/${encodeURIComponent(id)}.webp" alt="" style="border-color:${BORD[CTD.CARTES[id].r]}" loading="lazy" decoding="async">`; // cadre usé (albums.js)
-    // Nouvelles : les plus rares d'abord, 10 vignettes au plus.
-    const nv = nouv.slice().sort((a, b) => CTD.CARTES[b.id].r - CTD.CARTES[a.id].r),
-      vis = nv.length > 10 ? nv.slice(0, 9) : nv;
-    let h = `<div class="ctm-rin"><div class="ctm-rtete"><h2 class="ctm-rh" tabindex="-1">${pl(S.res.length, "bouteille ouverte", "bouteilles ouvertes")}</h2><div>${pl(tout.length, "carte")} · ${pl(nouv.length, "nouvelle")}${reste ? ` · ${pl(reste, "bouteille reste", "bouteilles restent")} sur la marée` : ""}</div></div>`;
-    if (nv.length)
-      h += `<section><h3>Nouvelles · ${nv.length}</h3><div class="ctm-rgr">${vis
-        .map((c) => `<div class="ctm-rv" role="img" aria-label="${CTD.CARTES[c.id].nom}">${img(c.id, { nom: false })}</div>`)
-        .join("")}${nv.length > vis.length ? `<div class="ctm-rv ctm-rplus">+${nv.length - vis.length}</div>` : ""}</div></section>`;
-    if (dbl.length) {
-      const par = [0, 1, 2, 3, 4].map((r) => dbl.filter((c) => CTD.CARTES[c.id].r === r)).filter((l) => l.length);
-      const court = [["Commune", "Communes"], ["Peu com.", "Peu com."], ["Rare", "Rares"], ["Épique", "Épiques"], ["Légend.", "Légend."]];
-      h += `<section class="ctm-rdbl"><h3>Doublons · ${dbl.length} <small>${CT.echanges() ? "prêts à offrir" : "pour le Kiosque de Zeni"}</small></h3><div class="ctm-rdl">${par
-        .map((l) => {
-          const r = CTD.CARTES[l[0].id].r;
-          return `<div>${img(l[0].id, { mini: true })}<span><small>${court[r][l.length > 1 ? 1 : 0]}</small><b>×${l.length}</b></span></div>`;
-        })
-        .join("")}</div>${bul ? `<div class="ctm-rbul">+${bul} bulle${bul > 1 ? "s" : ""} pour les cartes en trop</div>` : ""}</section>`;
-    } else if (bul) h += `<div class="ctm-rbul">+${bul} bulle${bul > 1 ? "s" : ""} pour les cartes en trop</div>`;
+    let h = `<div class="ctm-rin"><div class="ctm-rtete"><h2 class="ctm-rh" tabindex="-1">${S.seule ? `${NOMS[S.cs[0]] || "Bouteille"} ouverte` : pl(S.res.length, "bouteille ouverte", "bouteilles ouvertes")}</h2><div>${pl(tout.length, "carte")} · ${pl(nouv.length, "nouvelle")}${reste ? ` · ${pl(reste, "bouteille reste", "bouteilles restent")} sur la marée` : ""}</div></div>`;
+    // Toutes les cartes pigées, en parchemins, une seule fois par carte (×N = pigée N fois) : nouvelles d'abord, puis les plus rares.
+    const grp = new Map();
+    for (const c of tout) {
+      const g = grp.get(c.id) || grp.set(c.id, { id: c.id, n: 0, nouveau: false, bulles: 0, tropTout: true }).get(c.id);
+      g.n++;
+      g.nouveau = g.nouveau || !!c.nouveau;
+      g.bulles += c.bulles || 0;
+      g.tropTout = g.tropTout && !!c.bulles;
+    }
+    const ord = [...grp.values()].sort((a, b) => b.nouveau - a.nouveau || CTD.CARTES[b.id].r - CTD.CARTES[a.id].r || b.n - a.n);
+    const pastille = (g) =>
+      g.nouveau ? `<b class="cta-nv">Nouvelle${g.n > 1 ? ` ×${g.n}` : ""}</b>` : g.tropTout ? `<b class="cta-x ctm-rbx">+${g.bulles}</b>` : g.n > 1 ? `<b class="cta-x">×${g.n}</b>` : "";
+    h += `<section><h3>Tes cartes · ${tout.length}${dbl.length ? ` <small>${pl(dbl.length, "doublon")} ${CT.echanges() ? "prêts à offrir" : "pour le Kiosque de Zeni"}</small>` : ""}</h3><div class="ctm-rgr">${ord
+      .map((g) => {
+        const C = CTD.CARTES[g.id];
+        return `<div class="ctm-rv${g.nouveau ? " nv" : ""}" role="img" aria-label="${C.nom}${g.nouveau ? ", nouvelle" : ""}${g.n > 1 ? `, pigée ${g.n} fois` : ""}${g.bulles ? `, en trop : +${g.bulles} bulles` : ""}">${img(g.id, { extra: pastille(g) })}</div>`;
+      })
+      .join("")}</div>${bul ? `<div class="ctm-rbul">+${bul} bulle${bul > 1 ? "s" : ""} pour les cartes en trop</div>` : ""}</section>`;
     // Collections qui avancent (nouvelles cartes), les plus avancées d'abord.
     const cols = {};
     for (const c of nouv) {
@@ -1669,7 +1685,7 @@
         .join("")}</section>`;
     return (
       h +
-      `</div><div class="ctm-rbts"><button class="ctm-pap ctm-pouv" data-a="ctmAlbums">Voir mes collections</button><button class="ctm-pre" data-a="ctmRecapFin">Retour à la marée</button></div>`
+      `</div><div class="ctm-rbts"><button class="ctm-pap ctm-pouv" data-a="ctmAlbums">Voir mes collections</button><button class="ctm-pre ctm-rferm" data-a="ctmRecapFin">Touche l’écran pour revenir à la marée</button></div>`
     );
   }
   const BORD = ["#e8dcbf", "#6fd39b", "#8cc1ff", "#c5a6ff", "#ffd77a"]; // bord des vignettes (maquette OuvertureMulti)

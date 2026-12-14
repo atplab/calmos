@@ -79,7 +79,7 @@
   // Carte décorative pour les autres écrans (récapitulatif, Échanger, Kiosque) : ctCarte(id, {a, im, nom, mini}).
   window.ctCarte = (id, o = {}) => {
     const C = CTD.CARTES[id];
-    return C ? `<span class="${classes(C, o.a !== false)}${o.mini ? " mini" : ""}" aria-hidden="true">${face(id, o.a !== false, o)}</span>` : "";
+    return C ? `<span class="${classes(C, o.a !== false)}${o.mini ? " mini" : ""}" aria-hidden="true">${face(id, o.a !== false, o, o.extra || "")}</span>` : "";
   };
   // Une carte de l'album (possédée ou non). vu = pastille « Nouveau » absente.
   function carte(id, e, vu, grand) {
