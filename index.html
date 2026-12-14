@@ -99971,7 +99971,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1847 · gs1099";
+const APPV = "v1848 · gs1100";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -229746,17 +229746,18 @@ body:not(#zz):not(#zy) .tl.tlk {
   ];
 
   // fin : dernier jour inclus (AAAA-MM-JJ), la collection quitte ensuite les tirages.
+  // debut : premier jour (AAAA-MM-JJ) ; avant, la collection est cachée et hors des tirages (sorties un samedi après l'autre).
   const COLL = [
     { id: "rec", nom: "Le récif qui joue", r: 0, cartes: ["Le mot du poisson-lune", "Duel de crabes", "La seiche peintre", "Tortue zen", "Le poisson-clown du 2048", "Les néons en Tèconta", "Les méduses fusionnent", "Le cavalier hippocampe", "Zeni guide le banc"] },
     { id: "bal", nom: "Balade des aquariums", r: 0, cartes: ["Matin au Lagon", "Les colonnes d’Atlantide", "Sieste au Jardin zen", "Couleurs du Grand récif", "Glissade polaire", "Cache-cache au jardin", "La lanterne des abysses", "Nuit aux étoiles", "Le bal des bettas"] },
-    { id: "prt", nom: "Le port des amis", r: 0, cartes: ["Lanternes au couchant", "Visite au hublot", "La course des barques", "Sous la barque", "Zeni monte à bord", "Les lanternes flottantes", "La bouteille du matin", "Le grand rassemblement", "Un message pour toi"] },
+    { id: "prt", nom: "Le port des amis", r: 0, debut: "2026-12-19", cartes: ["Lanternes au couchant", "Visite au hublot", "La course des barques", "Sous la barque", "Zeni monte à bord", "Les lanternes flottantes", "La bouteille du matin", "Le grand rassemblement", "Un message pour toi"] },
     { id: "pou", nom: "Les bébés de la Pouponnière", r: 0, cartes: ["Le toboggan de Frisbee", "Cache-cache dans le coquillage", "La balade en file", "Les petits espions", "Bonne nuit, Sieste", "La ronde des bulles", "Le goûter de plancton", "Une visite chez les grands", "Tous ensemble !"] },
-    { id: "gar", nom: "Les gardiens de l’océan", r: 1, cartes: ["Le Doute souffle ses questions", "Le Regret traîne sa coquille", "La Colère monte en bulles", "La Peur sort ses ombres", "L’Envie regarde les autres briller", "La Honte souffle son encre", "La Solitude tend sa perle-miroir", "Le Découragement tire son ancre", "Le Vacarme fait gronder l’eau"] },
+    { id: "gar", nom: "Les gardiens de l’océan", r: 1, debut: "2027-01-02", cartes: ["Le Doute souffle ses questions", "Le Regret traîne sa coquille", "La Colère monte en bulles", "La Peur sort ses ombres", "L’Envie regarde les autres briller", "La Honte souffle son encre", "La Solitude tend sa perle-miroir", "Le Découragement tire son ancre", "Le Vacarme fait gronder l’eau"] },
     { id: "noe", nom: "Un Noël pour Zeni", r: 1, fin: "2027-01-06", cartes: ["Le sapin tordu", "Le petit pain chaud", "L’ange de neige", "Le plus beau cadeau", "Le matin blanc", "La boulangerie", "Le sapin de tout le monde", "Toc, toc ! Entre vite", "Une année à vivre"] },
     { id: "ric", nom: "Ricochets", r: 2, cartes: ["Le lac de Zeni", "Brume sur l’étang", "Le lac de montagne", "La crique", "Le fjord", "Feuilles d’automne", "Le volcan qui dort", "La lagune", "Le lac gelé"] },
     { id: "mer", nom: "Les merveilles de l’aquarium", r: 3, cartes: ["Le bébé narval", "La tortue de mer", "L’axolotl", "La raie manta", "Le bébé requin-baleine", "Le lumignon étoilé", "La koï céleste", "La raie aurore", "Le poisson cristal"] },
-    { id: "arc", nom: "La salle d’arcade", r: 3, cartes: ["Le pro du casse-briques", "Pépite file vers l’anémone", "Sieste joue à cache-cache", "La tortue et le trésor en pixels", "Boulette s’endort sur la borne", "La courte échelle", "La raie aurore et la reine des méduses", "Le lumignon éclaire les abysses", "Toute la bande à l’arcade"] },
-    { id: "aby", nom: "Les trésors des abysses", r: 4, rec: "dragon", cartes: ["La lanterne guide Pépite", "Frisbee se cache sous le sable", "Sieste dort contre l’ammonite", "La cheminée réchauffe la bande", "La tortue passe sous l’arche", "Boulette et le bénitier", "Zeni trouve le trésor", "Le poisson cristal dans la géode", "Le poisson‑dragon des abysses"] },
+    { id: "arc", nom: "La salle d’arcade", r: 3, debut: "2027-01-09", cartes: ["Le pro du casse-briques", "Pépite file vers l’anémone", "Sieste joue à cache-cache", "La tortue et le trésor en pixels", "Boulette s’endort sur la borne", "La courte échelle", "La raie aurore et la reine des méduses", "Le lumignon éclaire les abysses", "Toute la bande à l’arcade"] },
+    { id: "aby", nom: "Les trésors des abysses", r: 4, rec: "dragon", debut: "2026-12-26", cartes: ["La lanterne guide Pépite", "Frisbee se cache sous le sable", "Sieste dort contre l’ammonite", "La cheminée réchauffe la bande", "La tortue passe sous l’arche", "Boulette et le bénitier", "Zeni trouve le trésor", "Le poisson cristal dans la géode", "Le poisson‑dragon des abysses"] },
   ];
 
   // Cartes à plat : id = collection + numéro (rec1…rec9).
@@ -229903,7 +229904,7 @@ body:not(#zz):not(#zy) .tl.tlk {
     return r;
   }
   const egal = (a, b) => JSON.stringify(propre(a)) === JSON.stringify(propre(b));
-  const collActive = (c, jour) => !c.fin || jour <= c.fin;
+  const collActive = (c, jour) => (!c.debut || jour >= c.debut) && (!c.fin || jour <= c.fin);
   // Cartes en jeu ce jour-là, rangées par rareté.
   function parRarete(jour) {
     const t = [[], [], [], [], []];
@@ -230181,8 +230182,29 @@ body:not(#zz):not(#zy) .tl.tlk {
         return {};
       }
     };
+    // Bouteilles reçues avant le report d'une collection (debut) : ses cartes sont remplacées par une carte de même
+    // rareté déjà sortie, choisie à partir de l'id de la bouteille (même résultat sur tous les appareils).
+    const avancer = (e) => {
+      const jour = jourDe(Date.now()),
+        T = parRarete(jour);
+      let ch = false;
+      for (const b of e.b)
+        b.k = b.k.map((id, n) => {
+          const C = COLL.find((c) => c.id === CARTES[id].col);
+          if (!C || !C.debut || jour >= C.debut) return id;
+          let r = CARTES[id].r,
+            h = n + 1;
+          while (r > 0 && !T[r].length) r--;
+          for (const ch2 of String(b.i)) h = (h * 31 + ch2.charCodeAt(0)) >>> 0;
+          ch = true;
+          return T[r][h % T[r].length];
+        });
+      return ch;
+    };
     const etat = () => {
-      return propre(st.get(K, null)) || nouvelEtat();
+      const e = propre(st.get(K, null)) || nouvelEtat();
+      if (avancer(e)) st.set(K, e);
+      return e;
     };
     G.CT = {
       etat,
@@ -233847,11 +233869,9 @@ body:has(.cta) #gtoast {
   height: 100%;
   object-fit: cover;
 }
+/* Dos des cartes : le coquillage à la perle (maquettes, dos-carte.png). */
 .cta-dos {
-  background:
-    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.18) 0 14%, transparent 15%),
-    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--rc, #7fa6d8) 35%, transparent), rgba(10, 20, 60, 0.6)),
-    #13285a;
+  background: #13285a url("cartes/img/_dos.webp") center / cover no-repeat;
 }
 .cta-tet {
   position: absolute;

@@ -205,11 +205,9 @@ body:has(.cta) #gtoast {
   height: 100%;
   object-fit: cover;
 }
+/* Dos des cartes : le coquillage à la perle (maquettes, dos-carte.png). */
 .cta-dos {
-  background:
-    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.18) 0 14%, transparent 15%),
-    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--rc, #7fa6d8) 35%, transparent), rgba(10, 20, 60, 0.6)),
-    #13285a;
+  background: #13285a url("cartes/img/_dos.webp") center / cover no-repeat;
 }
 .cta-tet {
   position: absolute;

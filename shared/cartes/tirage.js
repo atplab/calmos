@@ -128,7 +128,7 @@
     return r;
   }
   const egal = (a, b) => JSON.stringify(propre(a)) === JSON.stringify(propre(b));
-  const collActive = (c, jour) => !c.fin || jour <= c.fin;
+  const collActive = (c, jour) => (!c.debut || jour >= c.debut) && (!c.fin || jour <= c.fin);
   // Cartes en jeu ce jour-là, rangées par rareté.
   function parRarete(jour) {
     const t = [[], [], [], [], []];
@@ -406,8 +406,29 @@
         return {};
       }
     };
+    // Bouteilles reçues avant le report d'une collection (debut) : ses cartes sont remplacées par une carte de même
+    // rareté déjà sortie, choisie à partir de l'id de la bouteille (même résultat sur tous les appareils).
+    const avancer = (e) => {
+      const jour = jourDe(Date.now()),
+        T = parRarete(jour);
+      let ch = false;
+      for (const b of e.b)
+        b.k = b.k.map((id, n) => {
+          const C = COLL.find((c) => c.id === CARTES[id].col);
+          if (!C || !C.debut || jour >= C.debut) return id;
+          let r = CARTES[id].r,
+            h = n + 1;
+          while (r > 0 && !T[r].length) r--;
+          for (const ch2 of String(b.i)) h = (h * 31 + ch2.charCodeAt(0)) >>> 0;
+          ch = true;
+          return T[r][h % T[r].length];
+        });
+      return ch;
+    };
     const etat = () => {
-      return propre(st.get(K, null)) || nouvelEtat();
+      const e = propre(st.get(K, null)) || nouvelEtat();
+      if (avancer(e)) st.set(K, e);
+      return e;
     };
     G.CT = {
       etat,
