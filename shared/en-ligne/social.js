@@ -184,6 +184,32 @@ function socMerge(e, t) {
           const m = a.cm || (a.cm = {});
           t > (m[k] || 0) && (m[k] = t);
         });
+      /* cartes à collectionner (shared/cartes/echanges.js) : ct = {t, d: [cartes que je cherche], o: {"<ami>": [[don, carte,
+         heure]]} = mes dons pas encore confirmés, a: [dons reçus]} ; le plus récent (t) gagne */
+      if (e.ct && "object" == typeof e.ct && (+e.ct.t || 0) > ((a.ct && a.ct.t) || 0)) {
+        const C = /^[a-z]{3}[1-9]$/,
+          G = /^[a-z0-9]{6,20}$/,
+          o = {};
+        e.ct.o &&
+          "object" == typeof e.ct.o &&
+          !Array.isArray(e.ct.o) &&
+          Object.entries(e.ct.o)
+            .slice(0, 40)
+            .forEach(([k, l]) => {
+              if (!SOK.test(k) || !Array.isArray(l)) return;
+              const m = l
+                .filter((x) => Array.isArray(x) && G.test(x[0]) && C.test(x[1]) && +x[2] > 0 && Date.now() - x[2] < 1296e6)
+                .slice(0, 10)
+                .map((x) => [x[0], x[1], +x[2]]);
+              m.length && (o[k] = m);
+            });
+        a.ct = {
+          t: +e.ct.t || 0,
+          d: (Array.isArray(e.ct.d) ? e.ct.d : []).filter((x) => "string" == typeof x && C.test(x)).slice(0, 3),
+          o,
+          a: (Array.isArray(e.ct.a) ? e.ct.a : []).filter((x) => "string" == typeof x && G.test(x)).slice(-40),
+        };
+      }
       /* déco de la semaine (deco-semaine.js) : dk = {w: semaine "AAAA-MM-JJ" (samedi, heure de l'Est), n: ma part} */
       if (e.dk && "object" == typeof e.dk && "string" == typeof e.dk.w && /^\d{4}-\d\d-\d\d$/.test(e.dk.w)) {
         const n = Math.max(0, Math.min(1e5, Math.floor(+e.dk.n) || 0));
@@ -328,6 +354,7 @@ const socKey = (e) =>
     e.code,
     e.name,
     e.nt,
+    e.ct ? JSON.stringify([e.ct.d, e.ct.o, e.ct.a]) : 0,
     e.g && [e.g.p, e.g.n, e.g.f, e.g.x, JSON.stringify(e.g.j || [])],
     e.qs ? JSON.stringify(e.qs) : 0,
     e.pf ? [e.pf.v, e.pf.t] : 0,
@@ -377,6 +404,13 @@ function socMine() {
         (e.hs = { v: a, t: Date.now(), k: s, m: n });
     }
   }
+  /* cartes : demandes, dons envoyés et reçus (echanges.js ; null = pas d'échanges pour ce compte) */
+  try {
+    if (window.ctProfil) {
+      const c = ctProfil(e.ct);
+      c ? (e.ct = c) : delete e.ct;
+    }
+  } catch (x) {}
   if (!e.code && SO.want && SO.can) {
     const t = new Set(Object.values(SO.P).map((e) => e.code));
     let a;
@@ -569,6 +603,7 @@ async function socPush() {
         ...(e.va && Object.keys(e.va).length ? { va: e.va } : {}),
         ...(e.dk && e.dk.n ? { dk: e.dk } : {}),
         ...(e.cm && Object.keys(e.cm).length ? { cm: e.cm } : {}),
+        ...(e.ct ? { ct: e.ct } : {}),
         at: Date.now(),
       },
         K = JSON.stringify(Object.assign({}, D, { g: Object.assign({}, D.g, { t: 0 }), at: 0 }));

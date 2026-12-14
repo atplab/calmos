@@ -35,9 +35,17 @@
   // Remet un état lu (ancien ou venu d'un autre appareil) dans la forme attendue ; null si inutilisable.
   function propre(e) {
     if (!e || typeof e !== "object" || !e.v) return null;
-    const n = {};
+    // Étape 8 : u = exemplaires partis (dons, Kiosque) ; n = exemplaires gagnés. Les deux ne font que monter (fusion
+    // au maximum entre appareils) ; exemplaires possédés = n - u (nb), jamais moins de 1 une fois la carte trouvée.
+    const n = {},
+      u = {};
     if (e.n && typeof e.n === "object")
-      for (const id of Object.keys(e.n).sort()) if (CARTES[id] && e.n[id] > 0) n[id] = Math.min(1 + REGLES.maxDoublons, e.n[id] | 0);
+      for (const id of Object.keys(e.n).sort())
+        if (CARTES[id] && e.n[id] > 0) {
+          const x = e.u && e.u[id] > 0 ? Math.min((e.n[id] | 0) - 1, e.u[id] | 0) : 0;
+          if (x > 0) u[id] = x;
+          n[id] = Math.min(1 + REGLES.maxDoublons + x, e.n[id] | 0);
+        }
     const b = (Array.isArray(e.b) ? e.b : []).filter(
       (x) => x && x.i != null && BOUT[x.c] && Array.isArray(x.k) && x.k.every((id) => CARTES[id]),
     );
@@ -50,6 +58,22 @@
     // Étape 7 : c = collections dont le coffre a été donné (une seule fois, tous appareils confondus).
     const cs = (Array.isArray(e.c) ? e.c : []).filter((id) => COLL.some((c) => c.id === id));
     if (cs.length) r.c = [...new Set(cs)].sort();
+    // Étape 8 : u (voir plus haut) ; s = dons envoyés pas encore confirmés [{g: id du don, f: ami, k: carte, t}] ;
+    // sx = dons terminés (reçus ou rendus, pour qu'un autre appareil ne les fasse pas revenir) ; r = dons reçus ;
+    // dj = { d: jour, s: envoyés, r: reçus } ; dm = { t, l: [cartes demandées] } ; k = Kiosque du jour
+    // { d, v: [3 cartes], x: [places vendues] }.
+    if (Object.keys(u).length) r.u = u;
+    const gid = (x) => typeof x === "string" && /^[a-z0-9]{6,20}$/.test(x);
+    const sx = (Array.isArray(e.sx) ? e.sx : []).filter(gid).slice(-OUVBOUT);
+    if (sx.length) r.sx = sx;
+    const ss = (Array.isArray(e.s) ? e.s : []).filter((x) => x && gid(x.g) && !sx.includes(x.g) && typeof x.f === "string" && x.f.length < 80 && CARTES[x.k] && x.t > 0);
+    if (ss.length) r.s = ss.slice(-60).map((x) => ({ g: x.g, f: x.f, k: x.k, t: +x.t }));
+    const rr = (Array.isArray(e.r) ? e.r : []).filter(gid).slice(-OUVBOUT * 1.5);
+    if (rr.length) r.r = rr;
+    if (e.dj && JOUR.test(e.dj.d)) r.dj = { d: e.dj.d, s: Math.max(0, e.dj.s | 0), r: Math.max(0, e.dj.r | 0) };
+    if (e.dm && Array.isArray(e.dm.l)) r.dm = { t: +e.dm.t || 0, l: [...new Set(e.dm.l.filter((id) => CARTES[id]))].slice(0, REGLES.demandes) };
+    if (e.k && JOUR.test(e.k.d) && Array.isArray(e.k.v) && e.k.v.length === KIOSQUE.places && e.k.v.every((id) => CARTES[id]))
+      r.k = { d: e.k.d, v: e.k.v.slice(), x: [...new Set((Array.isArray(e.k.x) ? e.k.x : []).filter((i) => i >= 0 && i < KIOSQUE.places))].sort() };
     return r;
   }
   const JOUR = /^\d{4}-\d{2}-\d{2}$/;
@@ -78,6 +102,29 @@
     }
     if (a.a || b.a) r.a = Math.max(a.a || 0, b.a || 0);
     if (a.c || b.c) r.c = [...new Set([...(a.c || []), ...(b.c || [])])].sort();
+    // Étape 8.
+    if (a.u || b.u) {
+      r.u = Object.assign({}, a.u);
+      for (const id in b.u || {}) r.u[id] = Math.max(r.u[id] || 0, b.u[id]);
+    }
+    const sx = [...new Set([...(a.sx || []), ...(b.sx || [])])];
+    if (sx.length) r.sx = sx.sort().slice(-OUVBOUT);
+    const s = [];
+    for (const x of [...(a.s || []), ...(b.s || [])]) if (!sx.includes(x.g) && !s.some((y) => y.g === x.g)) s.push(x);
+    if (s.length) r.s = s.sort((x, y) => x.t - y.t);
+    const rr = [...new Set([...(a.r || []), ...(b.r || [])])];
+    if (rr.length) r.r = rr.sort().slice(-OUVBOUT * 1.5);
+    if (a.dj || b.dj) {
+      const x = a.dj, y = b.dj;
+      r.dj = !x || !y ? Object.assign({}, x || y) : x.d !== y.d ? Object.assign({}, x.d > y.d ? x : y) : { d: x.d, s: Math.max(x.s, y.s), r: Math.max(x.r, y.r) };
+    }
+    if (a.dm || b.dm) r.dm = Object.assign({}, !b.dm || (a.dm && a.dm.t >= b.dm.t) ? a.dm : b.dm);
+    if (a.k || b.k) {
+      const x = a.k, y = b.k;
+      if (!x || !y || x.d !== y.d) r.k = Object.assign({}, !y || (x && x.d > y.d) ? x : y);
+      else if (x.v.join() === y.v.join()) r.k = { d: x.d, v: x.v, x: [...new Set([...x.x, ...y.x])].sort() };
+      else r.k = Object.assign({}, x.x.length >= y.x.length ? x : y);
+    }
     return r;
   }
   const egal = (a, b) => JSON.stringify(propre(a)) === JSON.stringify(propre(b));
@@ -156,17 +203,24 @@
     const b = e.b.splice(j, 1)[0];
     (e.o = e.o || []).push(b.i);
     if (e.o.length > OUVBOUT) e.o.splice(0, e.o.length - OUVBOUT);
-    const
-      avant = new Set(COLL.filter((c) => c.ids.every((id) => e.n[id])).map((c) => c.id));
+    return Object.assign({ bouteille: b }, gagner(e, b.k, opt));
+  }
+
+  // Exemplaires possédés d'une carte (gagnés moins partis).
+  const nb = (e, id) => Math.max(0, (e.n[id] || 0) - ((e.u && e.u[id]) || 0));
+  // Ajoute des cartes (bouteille, don d'un ami, Kiosque) : au plus 1 + maxDoublons exemplaires, le surplus donne des
+  // bulles ; coffre de chaque collection terminée. Renvoie { cartes, bulles, finies, coffres } (comme ouvrir).
+  function gagner(e, ids, opt = {}) {
+    const avant = new Set(COLL.filter((c) => c.ids.every((id) => e.n[id])).map((c) => c.id));
     let bulles = 0;
-    const cartes = b.k.map((id) => {
+    const cartes = ids.map((id) => {
       const nouveau = !e.n[id];
-      if ((e.n[id] || 0) > REGLES.maxDoublons) {
+      if (nb(e, id) > REGLES.maxDoublons) {
         bulles += SURPLUS[CARTES[id].r];
-        return { id, nouveau, n: e.n[id], bulles: SURPLUS[CARTES[id].r] };
+        return { id, nouveau, n: nb(e, id), bulles: SURPLUS[CARTES[id].r] };
       }
       e.n[id] = (e.n[id] || 0) + 1;
-      return { id, nouveau, n: e.n[id], bulles: 0 };
+      return { id, nouveau, n: nb(e, id), bulles: 0 };
     });
     const finies = COLL.filter((c) => !avant.has(c.id) && c.ids.every((id) => e.n[id])).map((c) => c.id);
     // Coffre de chaque collection terminée, donné tout de suite (bulles + bouteille de la rareté au-dessus, source
@@ -181,7 +235,7 @@
       coffres.push({ col: id, bulles: R.b, bouteille: bt, rec: C.rec || null });
     }
     if (e.c) e.c.sort();
-    return { bouteille: b, cartes, bulles, finies, coffres };
+    return { cartes, bulles, finies, coffres };
   }
 
   // ---------- étape 6 : sources ----------
@@ -233,7 +287,7 @@
   }
 
   // Doublons = exemplaires en plus du premier.
-  const doublons = (e) => Object.values(e.n).reduce((s, x) => s + Math.max(0, x - 1), 0);
+  const doublons = (e) => Object.keys(e.n).reduce((s, id) => s + Math.max(0, nb(e, id) - 1), 0);
   const possedees = (e, col) => (col ? D.COLL.find((c) => c.id === col).ids : Object.keys(CARTES)).filter((id) => e.n[id]).length;
 
   // Vitrine du Kiosque : 3 cartes différentes, rareté de chaque place selon KIOSQUE.poids.
@@ -250,7 +304,93 @@
     return v;
   }
 
-  const CTT = { collActive, alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque, cadeau, prendreCadeau, couleurCadeau, aquarium, couleurAq };
+  // ---------- étape 8 : dons entre amis et Kiosque de Zeni ----------
+  const samedi = (d) => new Date(d + "T12:00:00").getDay() === 6;
+  // Une carte se donne-t-elle ce jour-là ? (épiques et légendaires : le samedi seulement)
+  const donnable = (id, d) => CARTES[id].r < 3 || samedi(d);
+  // Compteurs du jour (dons envoyés et reçus), remis à zéro chaque jour.
+  function jourDons(e, d) {
+    if (!e.dj || e.dj.d !== d) e.dj = { d, s: 0, r: 0 };
+    return e.dj;
+  }
+  // Donne un doublon à un ami. Renvoie le don, ou une raison : "limite", "doublon", "samedi", "deja".
+  function donner(e, f, id, opt = {}) {
+    const d = opt.jour || jourDe(opt.t || Date.now()),
+      j = jourDons(e, d);
+    if (j.s >= REGLES.donsEnvoyes) return "limite";
+    if (nb(e, id) < 2) return "doublon";
+    if (!donnable(id, d)) return "samedi";
+    if ((e.s || []).some((x) => x.f === f && x.k === id)) return "deja";
+    const t = opt.t || Date.now(),
+      g = { g: idBout(t, opt.rng || alea), f, k: id, t };
+    (e.u = e.u || {})[id] = ((e.u && e.u[id]) || 0) + 1;
+    (e.s = e.s || []).push(g);
+    j.s++;
+    return g;
+  }
+  // Range un don reçu ({ g, k }) : la carte va dans l'album. Renvoie le résultat de gagner, ou "limite" / null (déjà reçu).
+  function ranger(e, don, opt = {}) {
+    if (!don || !CARTES[don.k] || (e.r || []).includes(don.g)) return null;
+    const j = jourDons(e, opt.jour || jourDe(Date.now()));
+    if (j.r >= REGLES.donsRecus) return "limite";
+    j.r++;
+    (e.r = e.r || []).push(don.g);
+    if (e.r.length > OUVBOUT * 1.5) e.r.splice(0, e.r.length - OUVBOUT * 1.5);
+    return gagner(e, [don.k], opt);
+  }
+  // Fin d'un don envoyé : confirmé par l'ami (rendu = false) ou jamais reçu à temps (rendu = true, la carte revient).
+  function finDon(e, g, rendu) {
+    const i = (e.s || []).findIndex((x) => x.g === g);
+    if (i < 0) return null;
+    const x = e.s.splice(i, 1)[0];
+    (e.sx = e.sx || []).push(g);
+    if (e.sx.length > OUVBOUT) e.sx.splice(0, e.sx.length - OUVBOUT);
+    if (rendu && e.u && e.u[x.k] > 0) e.u[x.k]--;
+    return x;
+  }
+  // Vitrine du jour (tirée une fois par jour, gardée dans l'état).
+  function kiosqueJour(e, d, opt = {}) {
+    if (!e.k || e.k.d !== d) e.k = { d, v: kiosque({ rng: opt.rng, jour: d }), x: [] };
+    return e.k;
+  }
+  // Troc d'une place du Kiosque. pay = { idCarte: doublons donnés } (somme = prix, doublons seulement).
+  // Renvoie le résultat de gagner (+ place, prix), ou une raison : "vendue", "prix", "doublon".
+  function troquer(e, place, pay, opt = {}) {
+    const K = kiosqueJour(e, opt.jour || jourDe(Date.now()), opt),
+      id = K.v[place];
+    if (!id || K.x.includes(place)) return "vendue";
+    const prix = KIOSQUE.prix[CARTES[id].r];
+    let tot = 0;
+    for (const k in pay) {
+      if (!CARTES[k] || !(pay[k] > 0)) return "doublon";
+      if (pay[k] > nb(e, k) - 1) return "doublon";
+      tot += pay[k] | 0;
+    }
+    if (tot !== prix) return "prix";
+    e.u = e.u || {};
+    for (const k in pay) e.u[k] = (e.u[k] || 0) + (pay[k] | 0);
+    K.x.push(place);
+    K.x.sort();
+    return Object.assign({ place, prix, id }, gagner(e, [id], opt));
+  }
+  // Doublons que Zeni propose pour un prix : jamais ceux des cartes à garder (cherchées par les amis) ni les rares et
+  // plus ; les moins rares et les plus nombreux d'abord. Renvoie { pay, tot } (tot < prix = pas assez).
+  function proposer(e, prix, garder) {
+    const L = Object.keys(e.n)
+      .filter((id) => nb(e, id) > 1 && CARTES[id].r < 2 && !(garder && garder.has(id)))
+      .sort((a, b) => CARTES[a].r - CARTES[b].r || nb(e, b) - nb(e, a) || (a < b ? -1 : 1));
+    const pay = {};
+    let tot = 0;
+    for (const id of L) {
+      if (tot >= prix) break;
+      const x = Math.min(nb(e, id) - 1, prix - tot);
+      pay[id] = x;
+      tot += x;
+    }
+    return { pay, tot };
+  }
+
+  const CTT = { nb, gagner, samedi, donnable, jourDons, donner, ranger, finDon, kiosqueJour, troquer, proposer, collActive, alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque, cadeau, prendreCadeau, couleurCadeau, aquarium, couleurAq };
   G.CTT = CTT;
   if (typeof module !== "undefined") module.exports = CTT;
 
@@ -358,6 +498,20 @@
         }
         return r;
       },
+      // Étape 8 : modifie l'état (fn(e) renvoie le résultat) et l'enregistre ; verse les bulles d'un résultat de gagner.
+      maj(fn) {
+        const e = etat(),
+          av = JSON.stringify(e),
+          r = fn(e);
+        JSON.stringify(e) !== av && st.set(K, e); // rien de changé = rien d'écrit (pas de synchro pour rien)
+        if (r && typeof r === "object" && "bulles" in r) {
+          const tot = r.bulles + (r.coffres || []).reduce((t, c) => t + c.bulles, 0);
+          if (tot && typeof fl !== "undefined") (fl += tot), st.set("fl", fl);
+        }
+        return r;
+      },
+      nb: (id) => nb(etat(), id),
+      doublons: () => doublons(etat()),
       recevoir(couleur, source) {
         const e = etat(),
           b = recevoir(e, couleur, source);

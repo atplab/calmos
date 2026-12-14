@@ -1771,14 +1771,17 @@
       j = CT.jour(),
       max = (window.CTD && CTD.REGLES.jeuMax) || 4;
     const aide = aideHtml();
-    const bt = (a, ico, nom) => `<button class="ctm-bt ctm-pap" data-a="${a === "col" ? "ctmAlbums" : "ctmBientot"}" data-v="${a}"><i>${ico}</i><span>${nom}</span></button>`;
+    const bt = (a, ico, nom) => `<button class="ctm-bt ctm-pap" data-a="${{ col: "ctmAlbums", ech: "ctmEchanger", kio: "ctmKiosque" }[a]}" data-v="${a}"><i>${ico}</i><span>${nom}</span></button>`;
     return `<canvas class="ctm-cv" aria-hidden="true"></canvas><div class="ctm-haut"><button class="ctm-ret ctm-pap" data-a="ctmRetour" aria-label="Retour">${ICO.ret}</button><h1>Bouteilles à la mer</h1><div class="ctm-nb ctm-pap" role="img" aria-label="${n} bouteille${n > 1 ? "s" : ""}">${mini}${n}</div></div><div class="ctm-aide">${aide}</div><div class="ctm-lst">${M.liste
       .map((b) => `<button data-a="ctmPrendre" data-v="${b.i}">${NOMS[b.c] || "Bouteille"} : la ramasser</button>`)
-      .join("")}</div><div class="ctm-bas">${cadeauHtml()}${n > 1 ? `<button class="ctm-pap ctm-tout" data-a="ctmTout" aria-label="Tout ouvrir : ${n} bouteilles">${toutHtml()}</button>` : ""}<div class="ctm-rang">${bt("col", ICO.col, "Collections")}${CT.echanges() ? bt("ech", ICO.ech, "Échanger") : ""}${bt("kio", ICO.kio, "Kiosque")}</div><div class="ctm-pied"><button class="ctm-lien" data-a="ctmChances">Les chances</button><span></span>${typeof UNL === "function" && UNL() ? '<button class="ctm-test" data-a="ctmTest">+ Test</button>' : ""}En jouant : ${Math.min(j.g, max)} / ${max} aujourd’hui</div></div>`;
+      .join("")}</div><div class="ctm-bas">${n > 1 ? `<button class="ctm-pap ctm-tout" data-a="ctmTout" aria-label="Tout ouvrir : ${n} bouteilles">${toutHtml()}</button>` : ""}<div class="ctm-rang">${bt("col", ICO.col, "Collections")}${CT.echanges() ? bt("ech", ICO.ech, "Échanger") : ""}${bt("kio", ICO.kio, "Kiosque")}</div><div class="ctm-pied"><button class="ctm-lien" data-a="ctmChances">Les chances</button><span></span>${typeof UNL === "function" && UNL() ? '<button class="ctm-test" data-a="ctmTest">+ Test</button>' : ""}En jouant : ${Math.min(j.g, max)} / ${max} aujourd’hui</div></div>`;
   }
 
   function ouvrirPage() {
     if (typeof CT === "undefined" || !CT.visible() || M) return;
+    // Cadeau du jour (jusqu'à 3 jours en réserve) : posé directement sur la marée à l'ouverture (v1844). Marée pleine :
+    // il reste en réserve jusqu'à la prochaine ouverture.
+    const cad = CT.prendreCadeau();
     const el = document.createElement("div");
     el.className = "ctm";
     el.setAttribute("role", "dialog");
@@ -1797,6 +1800,7 @@
     dessiner();
     relancer();
     requestAnimationFrame(() => M && M.el === el && el.classList.add("on"));
+    cad.length && gToast(cad.length > 1 ? `Tes ${cad.length} cadeaux du jour sont sur la marée` : "Ton cadeau du jour est sur la marée");
     M.ro =
       typeof ResizeObserver === "function" &&
       new ResizeObserver(() => {
@@ -1831,14 +1835,15 @@
     gToast(`+${n} bouteille${n > 1 ? "s" : ""} de test`);
   }
 
-  // Étape 7 : les albums par-dessus la marée (boucle d'animation arrêtée pendant ce temps).
-  function albums() {
-    if (!M || !window.ctAlbums || document.querySelector(".cta")) return;
+  // Étapes 7 et 8 : albums, Échanger, Kiosque par-dessus la marée (boucle d'animation arrêtée pendant ce temps).
+  function couvrir(ouvre, sel) {
+    if (!M || typeof ouvre !== "function" || document.querySelector(".cta,.cte,.ctk")) return;
     if (M.serie && M.serie.recap) recapFin();
+    if (M.ouv || M.prise || M.serie) return;
     M.album = true;
     M.raf && (cancelAnimationFrame(M.raf), (M.raf = 0));
     const m = M;
-    ctAlbums(null, {
+    ouvre({
       ferme: () => {
         if (M !== m) return;
         M.album = false;
@@ -1847,8 +1852,9 @@
         relancer();
       },
     });
-    document.querySelector(".cta") || ((M.album = false), relancer());
+    document.querySelector(sel) || ((M.album = false), relancer());
   }
+  const albums = () => window.ctAlbums && couvrir((o) => ctAlbums(null, o), ".cta");
   // Bouteilles arrivées pendant que la marée est ouverte (coffre rattrapé depuis l'album…).
   addEventListener("calmos-bouteilles", () => {
     if (!M) return;
@@ -1892,8 +1898,8 @@
         ctmCadeau: prendreCadeau,
         ctmPrendre: (id) => M && toucher(M.bt.find((b) => b.i === id)),
         ctmAlbums: albums,
-        ctmBientot: (v) =>
-          gToast({ col: "Les collections arrivent bientôt", ech: "Les échanges arrivent bientôt", kio: "Le Kiosque de Zeni arrive bientôt" }[v] || "Bientôt"),
+        ctmEchanger: () => window.ctEchanger && couvrir((o) => ctEchanger(o), ".cte"),
+        ctmKiosque: () => window.ctKiosque && couvrir((o) => ctKiosque(o), ".ctk"),
       }),
     0,
   );

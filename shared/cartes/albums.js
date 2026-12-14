@@ -73,7 +73,7 @@
   // Une carte de l'album (possédée ou non). vu = pastille « Nouveau » absente.
   function carte(id, e, vu, grand) {
     const C = CTD.CARTES[id],
-      n = e.n[id] || 0,
+      n = CTT.nb(e, id),
       a = n > 0,
       std2 = STD2.has(C.col),
       long = C.nom.length > 22,
@@ -127,9 +127,9 @@
     const coffre = fini
       ? `<div class="cta-cof fini"><img src="${art("coffre")}" alt=""><div><b>Collection terminée !</b><span>Coffre reçu : ${recompense(C)}${C.rec ? " <small>(bientôt dans ton aquarium)</small>" : ""}</span></div></div>`
       : `<div class="cta-cof"><img src="${art("coffre")}" alt=""><div><small>Termine la collection pour gagner</small><span>${recompense(C)}</span><i><b style="width:${((100 * a) / 9).toFixed(1)}%"></b></i></div></div>`;
-    const html = `<div class="cta-in cta-col" data-col="${C.id}"><div class="cta-haut"><button class="cta-rond" data-a="ctaRetour" aria-label="Retour à l’album">${ICO.g}</button><div class="cta-sur">Mon album</div><div class="cta-chip${fini ? " or" : ""}">${a} / 9</div></div><div class="cta-gauche"><div class="cta-nav"><button class="cta-rond" data-a="ctaPrec" aria-label="Collection précédente"${k ? "" : " disabled"}>${ICO.g}</button><div class="cta-titre"><span class="cta-rar" style="color:${COUL[C.r]}">${etoilesRar(C.r, "")}${rar}</span><h1>${esc(C.nom)}</h1><span class="cta-pts">${L.map((x, j) => `<i${j === k ? ` class="on" style="background:${COUL[C.r]}"` : ""}></i>`).join("")}</span>${bandeauFin(C)}</div><button class="cta-rond" data-a="ctaSuiv" aria-label="Collection suivante"${k < L.length - 1 ? "" : " disabled"}>${ICO.d}</button></div>${coffre}</div><div class="cta-grille">${C.ids
+    const html = `<div class="cta-in cta-col" data-col="${C.id}"><div class="cta-haut"><button class="cta-rond" data-a="ctaRetour" aria-label="Retour à l’album">${ICO.g}</button><div class="cta-sur">Mon album</div><div class="cta-chip${fini ? " or" : ""}">${a} / 9</div></div><div class="cta-gauche"><div class="cta-nav"><button class="cta-rond" data-a="ctaPrec" aria-label="Collection précédente"${k ? "" : " disabled"}>${ICO.g}</button><div class="cta-titre"><span class="cta-rar" style="color:${COUL[C.r]}">${etoilesRar(C.r, "")}${rar}</span><h1>${esc(C.nom)}</h1><span class="cta-pts">${L.map((x, j) => `<i${j === k ? ` class="on" style="background:${COUL[C.r]}"` : ""}></i>`).join("")}</span>${bandeauFin(C)}</div><button class="cta-rond" data-a="ctaSuiv" aria-label="Collection suivante"${k < L.length - 1 ? "" : " disabled"}>${ICO.d}</button></div></div><div class="cta-grille">${C.ids
       .map((x) => carte(x, e, vu.has(x)))
-      .join("")}</div></div>`;
+      .join("")}</div>${coffre}</div>`;
     return { html, C, L, k };
   }
 
@@ -176,7 +176,7 @@
     if (!A || A.zoom) return;
     const e = CT.etat(),
       C = CTD.CARTES[id],
-      n = e.n[id] || 0,
+      n = CTT.nb(e, id),
       d = document.createElement("div");
     d.className = "cta-zoom";
     d.setAttribute("role", "dialog");

@@ -32,7 +32,7 @@
       sous = "Ton cadeau du jour t’attend";
       label = "Bouteilles à la mer : ton cadeau du jour t’attend";
     } else if (n) {
-      sous = cad ? "Cadeau du jour à prendre" : CT.echanges() ? "Collections · échanges" : "Collections";
+      sous = cad ? "Ton cadeau du jour t’attend" : CT.echanges() ? "Collections · échanges" : "Collections";
       label = `Bouteilles à la mer : ${n} à ouvrir`;
     } else {
       const k = CT.prochaine();
