@@ -99971,7 +99971,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1825 · gs1077";
+const APPV = "v1828 · gs1080";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -106160,7 +106160,7 @@ function applyState(e) {
   quiet = !0;
   try {
     if (e.rep) {
-      const e = /^(c|d|p):|^(aq|fav|wd|sty|sty:i)$/;
+      const e = /^(c|d|p):|^(aq|fav|wd|sty|sty:i|ct:e)$/;
       try {
         Object.keys(localStorage)
           .filter((t) => e.test(t))
@@ -106193,7 +106193,8 @@ function applyState(e) {
       e.fav && st.set("fav", e.fav),
       e.wd && st.set("wd", e.wd),
       e.sty && st.set("sty", e.sty),
-      e.pe && st.set("pe:seen", e.pe));
+      e.pe && st.set("pe:seen", e.pe),
+      e.ct && st.set("ct:e", e.ct));
   } finally {
     quiet = !1;
   }
@@ -106395,7 +106396,19 @@ function onSnap(e) {
         return null;
       }
     })(),
-    m = { ep: n, fl: d, lv: c, lm, rep: l, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe };
+    ct = (() => {
+      // Cartes à collectionner (ct:e) : fusion sans perte avec chaque appareil (CTT.fusionner, tirage.js).
+      try {
+        if (!window.CTT) return null;
+        const loc = l ? null : st.get("ct:e", null);
+        let r = loc ? CTT.propre(loc) : null;
+        o.forEach((e) => e.ct && (r = r ? CTT.fusionner(r, e.ct) : CTT.propre(e.ct)));
+        return r && !CTT.egal(r, loc) ? r : null;
+      } catch (e) {
+        return null;
+      }
+    })(),
+    m = { ep: n, fl: d, lv: c, lm, rep: l, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe, ct };
   ((!l &&
     same(m, r) &&
     JSON.stringify(f) === JSON.stringify(st.get("aq", null)) &&
@@ -106405,7 +106418,8 @@ function onSnap(e) {
     JSON.stringify(u) === JSON.stringify(st.get("fav", null)) &&
     JSON.stringify(h) === JSON.stringify(wdClean(st.get("wd", null))) &&
     JSON.stringify(p) === JSON.stringify(styClean(st.get("sty", null))) &&
-    !pe) ||
+    !pe &&
+    !ct) ||
     applyState(m),
     (() => {
       quiet = !0;
@@ -106487,6 +106501,10 @@ async function push() {
     const q = st.get("pe:seen", []);
     Array.isArray(q) && q.length && (t.pe = q.filter((e) => "string" == typeof e).slice(0, 300));
   } catch (e) {}
+  try {
+    const c = window.CTT && CTT.propre(st.get("ct:e", null));
+    c && (c.b.length || c.o.length || Object.keys(c.n).length) && (t.ct = c);
+  } catch (e) {}
   const k = JSON.stringify(Object.assign({}, t, { at: 0 }));
   if (k === Sy.lastK && Sy.state === "ok") return void ((Sy.busy = !1), Sy.again && ((Sy.again = !1), push()));
   try {
@@ -106515,7 +106533,7 @@ function syncHTML() {
   return `<h2 class="s">Sauvegarde</h2><section class="glass play sy"><p class="note">Ta sauvegarde suit ton compte : connecte-toi sur un autre appareil pour retrouver tes niveaux et tes bulles.</p><button class="tg ${e ? "on" : ""}" role="switch" aria-checked="${e}" data-a="syAcc"><span>Synchroniser avec mon compte</span><i></i></button><p class="note" id="accs" style="margin-top:8px">${accText()}</p>${window.__fb ? `<button class="btn alt" data-a="${window.__fb.u ? "fbOut" : "fbIn"}">${window.__fb.u ? "Me déconnecter (" + esc(window.__fb.u) + ")" : "Se connecter ou créer un compte"}</button>` : ""}</section>`;
 }
 ((onSet = (e) => {
-  !quiet && /^(fl|c:|k:|aq$|aq2$|aq3$|aq4$|aq5$|aq6$|aqpo$|fav$|wd$|sty$|pe:seen$)/.test(e) && schedulePush();
+  !quiet && /^(fl|c:|k:|aq$|aq2$|aq3$|aq4$|aq5$|aq6$|aqpo$|fav$|wd$|sty$|pe:seen$|ct:e$)/.test(e) && schedulePush();
 }),
   Object.assign(act, {
     fbIn: () => window.__fb && window.__fb.open(),
@@ -229724,8 +229742,10 @@ body:not(#zz):not(#zy) .tl.tlk {
    cryptographique), gardées dans la bouteille jusqu'à son ouverture. Filet de sécurité local : après REGLES.filet
    bouteilles sans carte nouvelle, la suivante en apporte une (la moins rare qui manque, jusqu'à la rareté garantie
    de la bouteille, au moins peu commune). « Nouvelle » = ni possédée, ni déjà dans une bouteille fermée.
-   État (clé ct:e, synchronisée à l'étape 2) : { v, q: compteur d'ids, f: bouteilles sans nouveauté,
-   b: [{ i, c: couleur, s: source, t: date, k: [ids des cartes] }], n: { idCarte: exemplaires } }.
+   État (clé ct:e, synchronisée avec le compte) : { v: 2, f: bouteilles sans nouveauté,
+   b: [{ i: id unique (texte), c: couleur, s: source, t: date, k: [ids des cartes] }], n: { idCarte: exemplaires },
+   o: [ids des OUVBOUT dernières bouteilles ouvertes, pour qu'un autre appareil ne les fasse pas revenir] }.
+   Fusion entre appareils (fusionner) : bouteilles fermées réunies par id, exemplaires et filet au maximum.
    CTT = fonctions pures (aussi pour Node / la simulation) ; CT = version de l'appli, sauvegardée avec st. */
 (function (G) {
   const D = G.CTD || (typeof require !== "undefined" ? require("./donnees.js") : null);
@@ -229747,7 +229767,43 @@ body:not(#zz):not(#zy) .tl.tlk {
     return Array.isArray(poids) ? +ks[ks.length - 1] : ks[ks.length - 1];
   }
 
-  const nouvelEtat = () => ({ v: 1, q: 0, f: 0, b: [], n: {} });
+  const nouvelEtat = () => ({ v: 2, f: 0, b: [], n: {}, o: [] });
+  const OUVBOUT = 100;
+  // Id de bouteille unique entre appareils : date en base 36 + 6 caractères au hasard.
+  const idBout = (t, rng) =>
+    t.toString(36) + Array.from({ length: 6 }, () => Math.floor(rng() * 36).toString(36)).join("");
+  // Remet un état lu (ancien ou venu d'un autre appareil) dans la forme attendue ; null si inutilisable.
+  function propre(e) {
+    if (!e || typeof e !== "object" || !e.v) return null;
+    const n = {};
+    if (e.n && typeof e.n === "object")
+      for (const id of Object.keys(e.n).sort()) if (CARTES[id] && e.n[id] > 0) n[id] = Math.min(1 + REGLES.maxDoublons, e.n[id] | 0);
+    const b = (Array.isArray(e.b) ? e.b : []).filter(
+      (x) => x && x.i != null && BOUT[x.c] && Array.isArray(x.k) && x.k.every((id) => CARTES[id]),
+    );
+    const o = (Array.isArray(e.o) ? e.o : []).filter((x) => x != null).slice(-OUVBOUT);
+    return { v: 2, f: Math.max(0, +e.f || 0), b, n, o };
+  }
+  // Fusion de deux états sans perte : pure, ne modifie ni a ni b. Aucune bouteille coupée : la somme peut dépasser
+  // REGLES.max (recevoir refuse alors les suivantes jusqu'à ce qu'on en ouvre).
+  function fusionner(a, b) {
+    a = propre(a);
+    b = propre(b);
+    if (!a || !b) return a || b || nouvelEtat();
+    const o = a.o.slice();
+    for (const x of b.o) if (!o.includes(x)) o.push(x);
+    const ouv = new Set(o),
+      vu = new Set(),
+      bt = [];
+    for (const x of [...a.b, ...b.b])
+      if (!ouv.has(x.i) && !vu.has(x.i)) vu.add(x.i), bt.push(x);
+    bt.sort((x, y) => x.t - y.t || (String(x.i) < String(y.i) ? -1 : 1));
+    o.sort((x, y) => (String(x) < String(y) ? -1 : String(x) > String(y) ? 1 : 0)); // ids = date d'abord
+    const n = Object.assign({}, a.n);
+    for (const id in b.n) n[id] = Math.max(n[id] || 0, b.n[id]);
+    return { v: 2, f: Math.max(a.f, b.f), b: bt, n, o: o.slice(-OUVBOUT) };
+  }
+  const egal = (a, b) => JSON.stringify(propre(a)) === JSON.stringify(propre(b));
   const collActive = (c, jour) => !c.fin || jour <= c.fin;
   // Cartes en jeu ce jour-là, rangées par rareté.
   function parRarete(jour) {
@@ -229809,7 +229865,7 @@ body:not(#zz):not(#zy) .tl.tlk {
   function recevoir(e, couleur, source, opt = {}) {
     if (!BOUT[couleur] || e.b.length >= REGLES.max) return null;
     const t = opt.t || Date.now();
-    const b = { i: ++e.q, c: couleur, s: source || "", t, k: tirer(e, couleur, { rng: opt.rng, jour: opt.jour || jourDe(t) }) };
+    const b = { i: idBout(t, opt.rng || alea), c: couleur, s: source || "", t, k: tirer(e, couleur, { rng: opt.rng, jour: opt.jour || jourDe(t) }) };
     e.b.push(b);
     return b;
   }
@@ -229819,7 +229875,10 @@ body:not(#zz):not(#zy) .tl.tlk {
   function ouvrir(e, i) {
     const j = e.b.findIndex((b) => b.i === i);
     if (j < 0) return null;
-    const b = e.b.splice(j, 1)[0],
+    const b = e.b.splice(j, 1)[0];
+    (e.o = e.o || []).push(b.i);
+    if (e.o.length > OUVBOUT) e.o.splice(0, e.o.length - OUVBOUT);
+    const
       avant = new Set(COLL.filter((c) => c.ids.every((id) => e.n[id])).map((c) => c.id));
     let bulles = 0;
     const cartes = b.k.map((id) => {
@@ -229853,19 +229912,45 @@ body:not(#zz):not(#zy) .tl.tlk {
     return v;
   }
 
-  const CTT = { alea, pondere, jourDe, nouvelEtat, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque };
+  const CTT = { alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque };
   G.CTT = CTT;
   if (typeof module !== "undefined") module.exports = CTT;
 
   // Version de l'appli (navigateur seulement).
+  // Réglage « Cartes à collectionner » (Réglages > Jeux) : activé par défaut ; ct:off = masqué sur cet appareil.
+  // Masqué : les bouteilles continuent d'arriver et restent de côté, sans notification, pastille ni écran.
   if (typeof st !== "undefined") {
     const K = "ct:e";
+    const famille = () => {
+      try {
+        return JSON.parse(localStorage.getItem("calmos-family-v1") || "null") || {};
+      } catch (e) {
+        return {};
+      }
+    };
     const etat = () => {
-      const e = st.get(K, null);
-      return e && e.v ? e : nouvelEtat();
+      return propre(st.get(K, null)) || nouvelEtat();
     };
     G.CT = {
       etat,
+      visible: () => !st.get("ct:off", false),
+      montrer(on) {
+        st.set("ct:off", !on);
+        try {
+          G.dispatchEvent(new CustomEvent("calmos-cartes", { detail: { visible: !!on } }));
+        } catch (e) {}
+      },
+      // Animations douces : mode calme (body.calm) ou mouvement réduit du système (matchMedia suit aussi le mode calme).
+      calme: () =>
+        !!(G.document && G.document.body && G.document.body.classList.contains("calm")) ||
+        !!(G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches),
+      // Âge du compte (maquette Comptes) : "adult", "teen" ou "child".
+      age: () => (["adult", "teen", "child"].includes(famille().band) ? famille().band : "child"),
+      // Dons et demandes entre amis : adultes, et ados avec l'accord parental (comme le Social).
+      echanges() {
+        const f = famille();
+        return f.band === "adult" || (f.band === "teen" && f.parent === true);
+      },
       nombre: () => etat().b.length,
       recevoir(couleur, source) {
         const e = etat(),
@@ -230380,6 +230465,17 @@ body.calm:has(#app .rg2) {
   color: #121a4e;
   text-shadow: none;
 }
+/* Cartes à collectionner (v1828) : dernière ligne de Jeux, fond sable léger (maquette « Reglage »). */
+.rg2-r.rg2-ct {
+  margin: 4px -12px 0;
+  padding: 13px 12px;
+  border-radius: 14px;
+  background: rgba(232, 207, 152, 0.14);
+  border-top-color: transparent;
+}
+.rg2-r.rg2-ct + * {
+  border-top: 0;
+}
 </style><script id="rg2j">/* Page Réglages refaite (déc. 2026, maquette « E · Catégories en onglets reliés », canevas Design
    « Calmos – Maquettes des Réglages ») — remplace prefScreen (ecrans.js ; l'ajout de la visite de tutoriel.js
    n'est plus utilisé : la visite est dans Jeux).
@@ -230420,6 +230516,12 @@ body.calm:has(#app .rg2) {
   const bande = (attrs, titre, sous, fin) =>
     `<button class="rg2-st" ${attrs}><span class="rg2-t"><b>${titre}</b>${sous ? `<small${sous[1] ? ` id="${sous[1]}"` : ""}>${sous[0]}</small>` : ""}</span>${fin || GO}</button>`;
 
+  // Cartes à collectionner (maquette « Reglage », canevas Cartes) : activé par défaut, désactivable.
+  function cartes() {
+    if (!window.CT) return "";
+    const on = CT.visible();
+    return `<div class="rg2-r rg2-ct">${`<div class="rg2-t"><b>Cartes à collectionner</b><small>Désactivé : l’album, les bouteilles et la ligne de l’écran de victoire disparaissent. Tes bouteilles restent de côté si tu changes d’avis.</small></div>`}${sw(on, 'data-a="ctVis"', "Cartes à collectionner")}</div>`;
+  }
   function jeux(p) {
     const sh = (() => {
       try {
@@ -230460,7 +230562,8 @@ body.calm:has(#app .rg2) {
         )
         .join("")}</div></div>` +
       bande('data-a="ntSet"', "Notifications", ["Choisir celles reçues hors de l’appli"]) +
-      bande('data-a="tuStart"', "Visite guidée avec Zeni", ["Revoir le tour de l’app"])
+      bande('data-a="tuStart"', "Visite guidée avec Zeni", ["Revoir le tour de l’app"]) +
+      cartes()
     );
   }
 
@@ -230585,6 +230688,9 @@ body.calm:has(#app .rg2) {
 
   act.rg2Ips = (v) => {
     window.CalmosIPS && (CalmosIPS.set(v), rendre());
+  };
+  act.ctVis = () => {
+    window.CT && (CT.montrer(!CT.visible()), rendre());
   };
   act.rg2Tab = (v) => {
     if (!CATS.some((c) => c[0] === v) || v === TAB) return;

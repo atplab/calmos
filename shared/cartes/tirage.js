@@ -2,8 +2,10 @@
    cryptographique), gardées dans la bouteille jusqu'à son ouverture. Filet de sécurité local : après REGLES.filet
    bouteilles sans carte nouvelle, la suivante en apporte une (la moins rare qui manque, jusqu'à la rareté garantie
    de la bouteille, au moins peu commune). « Nouvelle » = ni possédée, ni déjà dans une bouteille fermée.
-   État (clé ct:e, synchronisée à l'étape 2) : { v, q: compteur d'ids, f: bouteilles sans nouveauté,
-   b: [{ i, c: couleur, s: source, t: date, k: [ids des cartes] }], n: { idCarte: exemplaires } }.
+   État (clé ct:e, synchronisée avec le compte) : { v: 2, f: bouteilles sans nouveauté,
+   b: [{ i: id unique (texte), c: couleur, s: source, t: date, k: [ids des cartes] }], n: { idCarte: exemplaires },
+   o: [ids des OUVBOUT dernières bouteilles ouvertes, pour qu'un autre appareil ne les fasse pas revenir] }.
+   Fusion entre appareils (fusionner) : bouteilles fermées réunies par id, exemplaires et filet au maximum.
    CTT = fonctions pures (aussi pour Node / la simulation) ; CT = version de l'appli, sauvegardée avec st. */
 (function (G) {
   const D = G.CTD || (typeof require !== "undefined" ? require("./donnees.js") : null);
@@ -25,7 +27,43 @@
     return Array.isArray(poids) ? +ks[ks.length - 1] : ks[ks.length - 1];
   }
 
-  const nouvelEtat = () => ({ v: 1, q: 0, f: 0, b: [], n: {} });
+  const nouvelEtat = () => ({ v: 2, f: 0, b: [], n: {}, o: [] });
+  const OUVBOUT = 100;
+  // Id de bouteille unique entre appareils : date en base 36 + 6 caractères au hasard.
+  const idBout = (t, rng) =>
+    t.toString(36) + Array.from({ length: 6 }, () => Math.floor(rng() * 36).toString(36)).join("");
+  // Remet un état lu (ancien ou venu d'un autre appareil) dans la forme attendue ; null si inutilisable.
+  function propre(e) {
+    if (!e || typeof e !== "object" || !e.v) return null;
+    const n = {};
+    if (e.n && typeof e.n === "object")
+      for (const id of Object.keys(e.n).sort()) if (CARTES[id] && e.n[id] > 0) n[id] = Math.min(1 + REGLES.maxDoublons, e.n[id] | 0);
+    const b = (Array.isArray(e.b) ? e.b : []).filter(
+      (x) => x && x.i != null && BOUT[x.c] && Array.isArray(x.k) && x.k.every((id) => CARTES[id]),
+    );
+    const o = (Array.isArray(e.o) ? e.o : []).filter((x) => x != null).slice(-OUVBOUT);
+    return { v: 2, f: Math.max(0, +e.f || 0), b, n, o };
+  }
+  // Fusion de deux états sans perte : pure, ne modifie ni a ni b. Aucune bouteille coupée : la somme peut dépasser
+  // REGLES.max (recevoir refuse alors les suivantes jusqu'à ce qu'on en ouvre).
+  function fusionner(a, b) {
+    a = propre(a);
+    b = propre(b);
+    if (!a || !b) return a || b || nouvelEtat();
+    const o = a.o.slice();
+    for (const x of b.o) if (!o.includes(x)) o.push(x);
+    const ouv = new Set(o),
+      vu = new Set(),
+      bt = [];
+    for (const x of [...a.b, ...b.b])
+      if (!ouv.has(x.i) && !vu.has(x.i)) vu.add(x.i), bt.push(x);
+    bt.sort((x, y) => x.t - y.t || (String(x.i) < String(y.i) ? -1 : 1));
+    o.sort((x, y) => (String(x) < String(y) ? -1 : String(x) > String(y) ? 1 : 0)); // ids = date d'abord
+    const n = Object.assign({}, a.n);
+    for (const id in b.n) n[id] = Math.max(n[id] || 0, b.n[id]);
+    return { v: 2, f: Math.max(a.f, b.f), b: bt, n, o: o.slice(-OUVBOUT) };
+  }
+  const egal = (a, b) => JSON.stringify(propre(a)) === JSON.stringify(propre(b));
   const collActive = (c, jour) => !c.fin || jour <= c.fin;
   // Cartes en jeu ce jour-là, rangées par rareté.
   function parRarete(jour) {
@@ -87,7 +125,7 @@
   function recevoir(e, couleur, source, opt = {}) {
     if (!BOUT[couleur] || e.b.length >= REGLES.max) return null;
     const t = opt.t || Date.now();
-    const b = { i: ++e.q, c: couleur, s: source || "", t, k: tirer(e, couleur, { rng: opt.rng, jour: opt.jour || jourDe(t) }) };
+    const b = { i: idBout(t, opt.rng || alea), c: couleur, s: source || "", t, k: tirer(e, couleur, { rng: opt.rng, jour: opt.jour || jourDe(t) }) };
     e.b.push(b);
     return b;
   }
@@ -97,7 +135,10 @@
   function ouvrir(e, i) {
     const j = e.b.findIndex((b) => b.i === i);
     if (j < 0) return null;
-    const b = e.b.splice(j, 1)[0],
+    const b = e.b.splice(j, 1)[0];
+    (e.o = e.o || []).push(b.i);
+    if (e.o.length > OUVBOUT) e.o.splice(0, e.o.length - OUVBOUT);
+    const
       avant = new Set(COLL.filter((c) => c.ids.every((id) => e.n[id])).map((c) => c.id));
     let bulles = 0;
     const cartes = b.k.map((id) => {
@@ -131,19 +172,45 @@
     return v;
   }
 
-  const CTT = { alea, pondere, jourDe, nouvelEtat, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque };
+  const CTT = { alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque };
   G.CTT = CTT;
   if (typeof module !== "undefined") module.exports = CTT;
 
   // Version de l'appli (navigateur seulement).
+  // Réglage « Cartes à collectionner » (Réglages > Jeux) : activé par défaut ; ct:off = masqué sur cet appareil.
+  // Masqué : les bouteilles continuent d'arriver et restent de côté, sans notification, pastille ni écran.
   if (typeof st !== "undefined") {
     const K = "ct:e";
+    const famille = () => {
+      try {
+        return JSON.parse(localStorage.getItem("calmos-family-v1") || "null") || {};
+      } catch (e) {
+        return {};
+      }
+    };
     const etat = () => {
-      const e = st.get(K, null);
-      return e && e.v ? e : nouvelEtat();
+      return propre(st.get(K, null)) || nouvelEtat();
     };
     G.CT = {
       etat,
+      visible: () => !st.get("ct:off", false),
+      montrer(on) {
+        st.set("ct:off", !on);
+        try {
+          G.dispatchEvent(new CustomEvent("calmos-cartes", { detail: { visible: !!on } }));
+        } catch (e) {}
+      },
+      // Animations douces : mode calme (body.calm) ou mouvement réduit du système (matchMedia suit aussi le mode calme).
+      calme: () =>
+        !!(G.document && G.document.body && G.document.body.classList.contains("calm")) ||
+        !!(G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches),
+      // Âge du compte (maquette Comptes) : "adult", "teen" ou "child".
+      age: () => (["adult", "teen", "child"].includes(famille().band) ? famille().band : "child"),
+      // Dons et demandes entre amis : adultes, et ados avec l'accord parental (comme le Social).
+      echanges() {
+        const f = famille();
+        return f.band === "adult" || (f.band === "teen" && f.parent === true);
+      },
       nombre: () => etat().b.length,
       recevoir(couleur, source) {
         const e = etat(),

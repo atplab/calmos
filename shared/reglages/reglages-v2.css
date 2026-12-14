@@ -493,3 +493,14 @@ body.calm:has(#app .rg2) {
   color: #121a4e;
   text-shadow: none;
 }
+/* Cartes à collectionner (v1828) : dernière ligne de Jeux, fond sable léger (maquette « Reglage »). */
+.rg2-r.rg2-ct {
+  margin: 4px -12px 0;
+  padding: 13px 12px;
+  border-radius: 14px;
+  background: rgba(232, 207, 152, 0.14);
+  border-top-color: transparent;
+}
+.rg2-r.rg2-ct + * {
+  border-top: 0;
+}

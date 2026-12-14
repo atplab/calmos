@@ -38,6 +38,12 @@
   const bande = (attrs, titre, sous, fin) =>
     `<button class="rg2-st" ${attrs}><span class="rg2-t"><b>${titre}</b>${sous ? `<small${sous[1] ? ` id="${sous[1]}"` : ""}>${sous[0]}</small>` : ""}</span>${fin || GO}</button>`;
 
+  // Cartes à collectionner (maquette « Reglage », canevas Cartes) : activé par défaut, désactivable.
+  function cartes() {
+    if (!window.CT) return "";
+    const on = CT.visible();
+    return `<div class="rg2-r rg2-ct">${`<div class="rg2-t"><b>Cartes à collectionner</b><small>Désactivé : l’album, les bouteilles et la ligne de l’écran de victoire disparaissent. Tes bouteilles restent de côté si tu changes d’avis.</small></div>`}${sw(on, 'data-a="ctVis"', "Cartes à collectionner")}</div>`;
+  }
   function jeux(p) {
     const sh = (() => {
       try {
@@ -78,7 +84,8 @@
         )
         .join("")}</div></div>` +
       bande('data-a="ntSet"', "Notifications", ["Choisir celles reçues hors de l’appli"]) +
-      bande('data-a="tuStart"', "Visite guidée avec Zeni", ["Revoir le tour de l’app"])
+      bande('data-a="tuStart"', "Visite guidée avec Zeni", ["Revoir le tour de l’app"]) +
+      cartes()
     );
   }
 
@@ -203,6 +210,9 @@
 
   act.rg2Ips = (v) => {
     window.CalmosIPS && (CalmosIPS.set(v), rendre());
+  };
+  act.ctVis = () => {
+    window.CT && (CT.montrer(!CT.visible()), rendre());
   };
   act.rg2Tab = (v) => {
     if (!CATS.some((c) => c[0] === v) || v === TAB) return;

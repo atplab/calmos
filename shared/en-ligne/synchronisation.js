@@ -284,7 +284,7 @@ function applyState(e) {
   quiet = !0;
   try {
     if (e.rep) {
-      const e = /^(c|d|p):|^(aq|fav|wd|sty|sty:i)$/;
+      const e = /^(c|d|p):|^(aq|fav|wd|sty|sty:i|ct:e)$/;
       try {
         Object.keys(localStorage)
           .filter((t) => e.test(t))
@@ -317,7 +317,8 @@ function applyState(e) {
       e.fav && st.set("fav", e.fav),
       e.wd && st.set("wd", e.wd),
       e.sty && st.set("sty", e.sty),
-      e.pe && st.set("pe:seen", e.pe));
+      e.pe && st.set("pe:seen", e.pe),
+      e.ct && st.set("ct:e", e.ct));
   } finally {
     quiet = !1;
   }
@@ -519,7 +520,19 @@ function onSnap(e) {
         return null;
       }
     })(),
-    m = { ep: n, fl: d, lv: c, lm, rep: l, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe };
+    ct = (() => {
+      // Cartes à collectionner (ct:e) : fusion sans perte avec chaque appareil (CTT.fusionner, tirage.js).
+      try {
+        if (!window.CTT) return null;
+        const loc = l ? null : st.get("ct:e", null);
+        let r = loc ? CTT.propre(loc) : null;
+        o.forEach((e) => e.ct && (r = r ? CTT.fusionner(r, e.ct) : CTT.propre(e.ct)));
+        return r && !CTT.egal(r, loc) ? r : null;
+      } catch (e) {
+        return null;
+      }
+    })(),
+    m = { ep: n, fl: d, lv: c, lm, rep: l, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe, ct };
   ((!l &&
     same(m, r) &&
     JSON.stringify(f) === JSON.stringify(st.get("aq", null)) &&
@@ -529,7 +542,8 @@ function onSnap(e) {
     JSON.stringify(u) === JSON.stringify(st.get("fav", null)) &&
     JSON.stringify(h) === JSON.stringify(wdClean(st.get("wd", null))) &&
     JSON.stringify(p) === JSON.stringify(styClean(st.get("sty", null))) &&
-    !pe) ||
+    !pe &&
+    !ct) ||
     applyState(m),
     (() => {
       quiet = !0;
@@ -611,6 +625,10 @@ async function push() {
     const q = st.get("pe:seen", []);
     Array.isArray(q) && q.length && (t.pe = q.filter((e) => "string" == typeof e).slice(0, 300));
   } catch (e) {}
+  try {
+    const c = window.CTT && CTT.propre(st.get("ct:e", null));
+    c && (c.b.length || c.o.length || Object.keys(c.n).length) && (t.ct = c);
+  } catch (e) {}
   const k = JSON.stringify(Object.assign({}, t, { at: 0 }));
   if (k === Sy.lastK && Sy.state === "ok") return void ((Sy.busy = !1), Sy.again && ((Sy.again = !1), push()));
   try {
@@ -639,7 +657,7 @@ function syncHTML() {
   return `<h2 class="s">Sauvegarde</h2><section class="glass play sy"><p class="note">Ta sauvegarde suit ton compte : connecte-toi sur un autre appareil pour retrouver tes niveaux et tes bulles.</p><button class="tg ${e ? "on" : ""}" role="switch" aria-checked="${e}" data-a="syAcc"><span>Synchroniser avec mon compte</span><i></i></button><p class="note" id="accs" style="margin-top:8px">${accText()}</p>${window.__fb ? `<button class="btn alt" data-a="${window.__fb.u ? "fbOut" : "fbIn"}">${window.__fb.u ? "Me déconnecter (" + esc(window.__fb.u) + ")" : "Se connecter ou créer un compte"}</button>` : ""}</section>`;
 }
 ((onSet = (e) => {
-  !quiet && /^(fl|c:|k:|aq$|aq2$|aq3$|aq4$|aq5$|aq6$|aqpo$|fav$|wd$|sty$|pe:seen$)/.test(e) && schedulePush();
+  !quiet && /^(fl|c:|k:|aq$|aq2$|aq3$|aq4$|aq5$|aq6$|aqpo$|fav$|wd$|sty$|pe:seen$|ct:e$)/.test(e) && schedulePush();
 }),
   Object.assign(act, {
     fbIn: () => window.__fb && window.__fb.open(),

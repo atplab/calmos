@@ -127,3 +127,48 @@ for (const P of PROFILS) {
   }
   console.log(`  toutes les permanentes : médiane ${j(med(R.map((r) => r.toutPerm)))}`);
 }
+
+// Fusion entre deux appareils (étape 2) : réceptions et ouvertures au hasard, synchro de temps en temps.
+// Vérifie : mêmes états après synchro, aucune bouteille perdue ni revenue, aucune carte perdue.
+(function fusion() {
+  let erreurs = 0,
+    doubles = 0;
+  const E = {};
+  const err = (k) => (erreurs++, (E[k] = (E[k] || 0) + 1));
+  for (let p = 0; p < 300; p++) {
+    const rng = mulberry(99 + p * 31);
+    let A = T.nouvelEtat(),
+      B = T.nouvelEtat();
+    const recues = new Set(),
+      ouvertes = new Set(),
+      maxN = {};
+    const cols = Object.keys(D.BOUT);
+    for (let k = 0; k < 400; k++) {
+      const e = rng() < 0.5 ? A : B,
+        x = rng();
+      if (x < 0.45) {
+        const b = T.recevoir(e, cols[Math.floor(rng() * cols.length)], "jeu", { rng, t: 1e12 + k });
+        if (b) recues.add(b.i);
+      } else if (x < 0.85 && e.b.length) {
+        const b = e.b[Math.floor(rng() * e.b.length)];
+        if (ouvertes.has(b.i)) doubles++; // ouverte sur les 2 appareils avant une synchro (normal hors ligne)
+        ouvertes.add(b.i);
+        T.ouvrir(e, b.i);
+      } else {
+        const m = T.fusionner(A, B);
+        A = JSON.parse(JSON.stringify(m));
+        B = JSON.parse(JSON.stringify(m));
+      }
+      for (const s of [A, B]) for (const id in s.n) maxN[id] = Math.max(maxN[id] || 0, s.n[id]);
+    }
+    const M = T.fusionner(A, B);
+    if (!T.egal(M, T.fusionner(B, A))) err("ordre");
+    const fermees = M.b.map((b) => b.i);
+    if (new Set(fermees).size !== fermees.length) err("double");
+    for (const i of fermees) if (ouvertes.has(i)) err("revenue");
+    for (const i of recues) if (!ouvertes.has(i) && !fermees.includes(i) ) err("perdue");
+    for (const id in maxN) if ((M.n[id] || 0) < maxN[id]) err("carte");
+  }
+  console.log(`\n== Fusion entre 2 appareils : 300 parties, ${erreurs ? "ERREURS " + JSON.stringify(E) : "aucune perte ni bouteille revenue"} · bouteille ouverte sur les 2 avant synchro : ${doubles}`);
+  if (erreurs) process.exitCode = 1;
+})();
