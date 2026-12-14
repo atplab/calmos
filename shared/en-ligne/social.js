@@ -84,7 +84,7 @@ function socMerge(e, t) {
                 j: e.g.j
                   .filter((e) => Array.isArray(e) && "string" == typeof e[0] && /^[a-z0-9]{1,16}$/.test(e[0]) && +e[1] > 0)
                   .slice(0, 10)
-                  .map((e) => [e[0], Math.min(99999, t(e[1])), Math.min(99999, t(e[2]))]),
+                  .map((e) => [e[0], Math.min(99999, t(e[1])), Math.min(99999, t(e[2]))].concat(+e[3] > 0 ? [Math.min(99999, t(e[3]))] : [])),
               }
             : {}),
         };

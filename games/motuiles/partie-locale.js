@@ -2,6 +2,7 @@
   /* Motuiles à deux sur le même appareil : joueurs « j1 » et « j2 », lettres cachées entre les tours */
   window.scrLocSave = (e) => {
     SC.G.loc = e;
+    e.e && !(e.rs >= 0 && e.n < 6) && scrPartieFinie("loc:" + e.id);
     try {
       st.set("scr:loc", e.e ? null : e);
     } catch (x) {}

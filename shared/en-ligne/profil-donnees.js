@@ -29,7 +29,7 @@
   }
   const SPEC = {
     peche: () => arr("pe:seen").length,
-    scrabble: () => n0(st.get("scr:ialv", 1)) - 1,
+    scrabble: () => n0(st.get("scr:cp", 0)), // coups (mots posés), pas les niveaux contre l'IA
     chess: () => n0(st.get("ch:il", 1)) - 1,
     draughts: () => n0(st.get("dm:il", 1)) - 1,
     hoho: () => {
@@ -63,7 +63,14 @@
     t = n0(t);
     return t >= 1e6 || t < d ? 0 : t;
   }
-  window.PJ_U = { wordle: "parties", medit: "séances", peche: "poissons", billard: "victoires" };
+  window.PJ_U = { wordle: "parties", medit: "séances", peche: "poissons", billard: "victoires", scrabble: "coups" };
+  // 4e valeur publiée : parties finies (Motuiles), affichée à côté des coups par pjLab.
+  const PARTIES = { scrabble: () => n0(st.get("scr:pf", 0)) };
+  window.pjLab = (j, court) => {
+    const u = PJ_U[j[0]],
+      p = +j[3] > 0 ? " · " + j[3] + " partie" + (j[3] > 1 ? "s" : "") : "";
+    return (u ? j[1] + " " + u : j[2] ? j[1] + " / " + j[2] + (court ? " niv." : " niveaux") : j[1] + " niv.") + p;
+  };
   window.pjJeux = function () {
     const gen = generiques(),
       vu = new Set(),
@@ -76,7 +83,12 @@
         try {
           d = Math.max(d, n0(SPEC[g.id]()));
         } catch (e) {}
-      d > 0 && out.push([g.id, d, total(g.id, d)]);
+      if (!(d > 0)) return;
+      const r = [g.id, d, total(g.id, d)];
+      try {
+        PARTIES[g.id] && r.push(n0(PARTIES[g.id]()));
+      } catch (e) {}
+      out.push(r);
     });
     return out.sort((a, b) => b[1] - a[1]);
   };

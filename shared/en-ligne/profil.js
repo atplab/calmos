@@ -28,6 +28,7 @@
     }
   };
   const lab = (j, court) => {
+    if (window.pjLab) return pjLab(j, court);
     const u = window.PJ_U && PJ_U[j[0]];
     return u ? j[1] + " " + u : j[2] ? j[1] + " / " + j[2] + (court ? " niv." : " niveaux") : j[1] + " niv.";
   };

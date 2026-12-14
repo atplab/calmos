@@ -551,6 +551,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     }
   };
   const niv = (j) => {
+    if (window.pjLab) return pjLab(j, 1);
     const u = window.PJ_U && PJ_U[j[0]];
     return u ? j[1] + " " + u : j[1] + " niv.";
   };

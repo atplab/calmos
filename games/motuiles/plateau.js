@@ -621,6 +621,7 @@ function scrIaEnd(e) {
   st.set("scr:iap", e.id);
   const m = e.p.indexOf("me");
   if (e.rs === m && e.n < 6) return;
+  scrPartieFinie("ia:" + e.id);
   e.w === m && BTPS.verser("scr:ia", "scrabble");
   if ((scrGain(scrReward(e.w, m)), e.w === m && !e.fr)) {
     const g = scrIaGl0(),
@@ -1278,7 +1279,7 @@ const SCA = {
       (SC.sel = -1),
       (SC.m = ""),
       (await scrSend(n, 1))
-        ? ((SC.m = a.words[0].w + " · +" + a.total + " pts · +2 🫧"), sfx(660, 0.4), vib(20))
+        ? ((SC.m = a.words[0].w + " · +" + a.total + " pts · +2 🫧"), sfx(660, 0.4), vib(20), scrCoup())
         : (SC.pend = s),
       scrDraw());
   },

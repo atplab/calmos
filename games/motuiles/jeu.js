@@ -458,6 +458,23 @@ function scrResign(e, t) {
   );
 }
 const scrReward = (e, t) => (e < 0 ? 6 : e === t ? 10 : 2);
+/* Compteurs du profil (déc. 2026) : chaque mot posé = 1 coup, qui compte comme un niveau joué (bouteilles à la mer,
+   déco de la semaine, « niveaux terminés » du profil) ; scr:cp = coups, scr:pf = parties finies (scr:pfi = ids déjà comptés). */
+function scrCoup() {
+  st.set("scr:cp", (Math.floor(+st.get("scr:cp", 0)) || 0) + 1);
+  try {
+    const b = window.CT && CT.niveauJoue();
+    b && CT.visible() && "function" == typeof gToast && gToast("Une bouteille a rejoint tes bouteilles");
+  } catch (e) {}
+}
+function scrPartieFinie(id) {
+  const l = st.get("scr:pfi", []),
+    L = Array.isArray(l) ? l.slice() : [];
+  if (!id || L.includes(id)) return;
+  L.push(id);
+  st.set("scr:pfi", L.slice(-80));
+  st.set("scr:pf", (Math.floor(+st.get("scr:pf", 0)) || 0) + 1);
+}
 let scrDic = null;
 let scrDicP = null;
 function scrLoad() {
@@ -554,6 +571,7 @@ function scrPaid(e, t) {
     const d = n + ":" + e;
     if (s[d]) return;
     if (((s[d] = 1), (i = !0), l >= 0 && c < 6)) return;
+    scrPartieFinie(d);
     const f = scrReward(t, a);
     ((o += f), (r = f));
   };
