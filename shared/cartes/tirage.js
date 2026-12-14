@@ -212,6 +212,20 @@
         return f.band === "adult" || (f.band === "teen" && f.parent === true);
       },
       nombre: () => etat().b.length,
+      // Bouteilles fermées, de la plus ancienne à la plus récente (couleurs pour le bouton de la page Jeux).
+      bouteilles: () => etat().b.slice(),
+      // Niveaux joués aujourd'hui (clé ct:j = { d: jour, n: niveaux, g: bouteilles gagnées en jouant }, propre à
+      // l'appareil). Compté à partir de l'étape 6 (sources) ; d'ici là, n reste à 0.
+      jour() {
+        const j = st.get("ct:j", null),
+          d = jourDe(Date.now());
+        return j && j.d === d ? { d, n: j.n | 0, g: j.g | 0 } : { d, n: 0, g: 0 };
+      },
+      // Niveaux avant la prochaine bouteille gagnée en jouant ; 0 = plafond du jour atteint (« demain »).
+      prochaine() {
+        const j = G.CT.jour();
+        return j.g >= REGLES.jeuMax ? 0 : REGLES.jeuPas - (j.n % REGLES.jeuPas);
+      },
       recevoir(couleur, source) {
         const e = etat(),
           b = recevoir(e, couleur, source);
