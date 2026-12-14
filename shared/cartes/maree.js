@@ -8,7 +8,7 @@
 (function () {
   const NOMS = { p: "Petite bouteille", v: "Bouteille verte", b: "Bouteille bleue", m: "Bouteille violette", o: "Bouteille dorée" };
   const ART = { p: "bouteille-cadeau-mer", v: "bouteille-verte-mer", b: "bouteille-bleue-mer", m: "bouteille-violette-mer", o: "bouteille-doree-mer" };
-  const LARG = 26; // largeur d'une bouteille (px CSS) à mi-distance, avant perspective et échelle de l'écran
+  const LARG = 30; // largeur d'une bouteille (px CSS) à mi-distance, avant perspective et échelle de l'écran
   const RAPPORT = 168 / 100; // hauteur / largeur des dessins de bouteille (viewBox 0 -6 100 168)
   const TAU = Math.PI * 2;
   const CONTRASTE = 1.1; // écart du bruit autour de 0,5 (réglé pour ressembler aux feTurbulence de la maquette)
@@ -149,6 +149,8 @@
         d = (y - ciel) / S;
       M.etin.push({ x: pres ? L.lune[0] + (r() - 0.5) * 120 : r() * W, y, r: 0.6 + d * 1.1, T: 2.9 + r() * 2.9, ph: r() });
     }
+    M.eclats = [];
+    for (let i = 0; i < Math.round(90 + S / 4); i++) M.eclats.push({ i: i + 1, T: 1.4 + r() * 1.8, ph: r() });
     // Deux étoiles qui clignotent.
     M.clig = [0, 1].map(() => ({ x: 20 + r() * (W - 40), y: 14 + r() * (ciel - 40), T: 4 + r() * 2, ph: r() }));
   }
@@ -177,25 +179,7 @@
         ],
       };
     });
-    // Reflet de la lune : traits de lumière qui glissent sous un masque fixe (maquette rf / mrf2).
-    const rw = 92,
-      rh = Math.round(S * 0.76),
-      gl = couche(rw + 40, rh, 0.02, 0.16, 21, [255, 245, 217], (v) => 4 * v - 2.3),
-      masque = toile(rw, rh),
-      mx = masque.getContext("2d");
-    // Masque en ellipse au fondu doux (dégradé radial dessiné dans le repère étiré de l'ellipse).
-    mx.translate(rw / 2, rh * 0.4);
-    mx.scale(1, rh / rw);
-    // Le dégradé s'éteint avant le bord de l'ellipse et du rectangle : aucun bord net (v1832).
-    const gr = mx.createRadialGradient(0, -0.1 * rw, 0, 0, -0.1 * rw, rw * 0.46);
-    gr.addColorStop(0, "#fff");
-    gr.addColorStop(0.55, "rgba(255,255,255,.85)");
-    gr.addColorStop(1, "rgba(255,255,255,0)");
-    mx.fillStyle = gr;
-    mx.beginPath();
-    mx.arc(0, 0, rw / 2, 0, TAU);
-    mx.fill();
-    return { cle, bandes, marge, reflet: { gl, masque, rw, rh, tmp: toile(rw, rh) } };
+    return { cle, bandes, marge };
   }
 
   function decor(L) {
@@ -254,7 +238,7 @@
       x.translate(lx, cy);
       x.scale(1, ry / rx);
       const q = x.createRadialGradient(0, 0, 0, 0, 0, rx);
-      q.addColorStop(0, "rgba(233,228,200,.16)");
+      q.addColorStop(0, "rgba(233,228,200,.22)");
       q.addColorStop(1, "rgba(233,228,200,0)");
       x.fillStyle = q;
       x.beginPath();
@@ -445,14 +429,8 @@
         const p = doux(t / l.T);
         c.drawImage(l.cv, -E.marge + l.ax * p, b.y + l.ay * p, l.cv.width, b.h);
       }
-    // Reflet de la lune.
-    const R = E.reflet,
-      rx = R.tmp.getContext("2d");
-    rx.globalCompositeOperation = "copy";
-    rx.drawImage(R.gl, -20 - 14 * doux(t / 9), 0);
-    rx.globalCompositeOperation = "destination-in";
-    rx.drawImage(R.masque, 0, 0);
-    c.drawImage(R.tmp, M.L.lune[0] - R.rw / 2, ciel, R.rw, R.rh);
+    // Reflet de la lune : petits éclats fins qui s'allument et s'éteignent (v1834).
+    reflet(c, t);
     // Scintillements et étoiles qui clignotent.
     c.fillStyle = "#fff8e6";
     for (const s of M.etin) {
@@ -513,6 +491,37 @@
         }
       c.globalAlpha = 1;
     }
+  }
+
+  // Éclats du reflet : colonne étroite à l'horizon, plus large près de la plage, plus dense au centre. Chaque éclat
+  // vit une période (1,4 à 3,2 s) puis renaît ailleurs dans la colonne (position tirée d'après son numéro de vie).
+  const hache = (a, b) => {
+    const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  function reflet(c, t) {
+    const { ciel, rive, lune } = M.L,
+      S = rive - ciel;
+    c.fillStyle = "#fff3d6";
+    for (const g of M.eclats) {
+      const v = t / g.T + g.ph,
+        k = Math.floor(v),
+        p = v - k,
+        a = Math.sin(Math.PI * p);
+      if (a < 0.05) continue;
+      const u = Math.pow(hache(g.i, k), 1.4),
+        e = (hache(g.i + 0.5, k) + hache(g.i + 0.7, k) + hache(g.i + 0.9, k) - 1.5) * 1.3, // ≈ gaussienne
+        hw = 8 + 46 * u,
+        x = lune[0] + e * hw + 3 * Math.sin(t * 0.6 + g.i),
+        y = ciel + 3 + u * S * 0.86,
+        l = (4 + 18 * u) * (0.6 + hache(g.i + 0.3, k) * 0.9),
+        h = 0.6 + 1.1 * u;
+      c.globalAlpha = Math.min(1, a * (1 - Math.min(0.7, Math.abs(e) * 0.4)) * (1.1 - 0.4 * u));
+      c.fillRect(x - l / 2, y, l, h);
+      c.globalAlpha *= 0.3;
+      c.fillRect(x - l * 0.8, y - h * 0.6, l * 1.6, h * 2.2);
+    }
+    c.globalAlpha = 1;
   }
 
   function boucle(now) {
