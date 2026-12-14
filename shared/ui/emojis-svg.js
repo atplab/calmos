@@ -82,12 +82,24 @@
       n.parentNode.replaceChild(f, n);
     });
   };
-  let q = 0;
-  const run = () => {
-    q = 0;
-    document.querySelectorAll(ROOT).forEach(conv);
+  /* v1865 : conversion tout de suite dans le rappel du MutationObserver (avant le dessin de l'écran), et plus dans
+     un requestAnimationFrame : depuis la limite d'images par seconde (v1789), le rappel arrivait une image plus
+     tard, et l'emoji brut s'affichait un instant à chaque nouveau rendu des cartes (cartes qui « sautent »). */
+  const dans = (n) => {
+    const e = n.nodeType === 1 ? n : n.parentElement;
+    if (!e || !e.isConnected) return;
+    const r = e.closest(ROOT);
+    if (r) return conv(e);
+    e.querySelectorAll && e.querySelectorAll(ROOT).forEach(conv);
   };
-  new MutationObserver(() => {
-    q || (q = requestAnimationFrame(run));
+  new MutationObserver((L) => {
+    const vus = new Set();
+    for (const m of L) {
+      const t = m.type === "characterData" ? m.target.parentElement : m.target;
+      if (!t || vus.has(t)) continue;
+      vus.add(t);
+      dans(t);
+    }
   }).observe(document.body, { childList: !0, subtree: !0, characterData: !0 });
+  document.querySelectorAll(ROOT).forEach(conv);
 })();
