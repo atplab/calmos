@@ -52,6 +52,15 @@
       cur === null && document.querySelector(".tile") && home();
     } catch (e) {}
   });
+  // Ce script est inclus en fin de page : l'accueil a souvent déjà été dessiné sans le bouton. On le redessine une
+  // fois s'il est affiché (et dès que la page a fini de charger).
+  const rattraper = () => {
+    try {
+      cur === null && document.querySelector(".tile") && !document.querySelector(".ctb") && ctBouton() && home();
+    } catch (e) {}
+  };
+  setTimeout(rattraper, 0);
+  addEventListener("load", rattraper);
   setTimeout(
     () =>
       Object.assign(act, {
