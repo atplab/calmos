@@ -254,7 +254,7 @@
           sont utilisées et comment exercer vos droits.
         </p>
         <div class="meta">
-          <span>Dernière mise à jour : 23 novembre 2026</span>
+          <span>Dernière mise à jour : 14 décembre 2026</span>
           <span>Application destinée aux personnes de 14 ans et plus</span>
         </div>
       </header>
@@ -307,20 +307,30 @@
             <li>Progression, bulles, scores et classements.</li>
             <li>Liste d’amis, messages entre amis et invitations.</li>
             <li>Parties sociales de Motuiles et avis envoyés depuis l’application.</li>
+            <li>
+              Cartes à collectionner : collection, bouteilles reçues et ouvertes, dons de cartes et
+              demandes de cartes entre amis.
+            </li>
           </ul>
 
           <h3>Achats facultatifs</h3>
           <p>
-            Sur la version Web, les paiements sont traités par Stripe. Nous ne voyons ni ne
-            conservons le numéro de carte. Nous conservons uniquement les informations nécessaires
-            au suivi de l’achat, comme sa référence, son montant et son état.
+            Sur Android, les achats de bulles sont traités par Google Play. Sur la version Web, ils
+            sont traités par Stripe. Dans les deux cas, nous ne voyons ni ne conservons le numéro
+            de carte bancaire. Nous conservons uniquement les informations nécessaires au suivi de
+            l’achat, comme sa référence, son montant et son état.
+          </p>
+          <p>
+            Les bouteilles de cartes à collectionner ne peuvent pas être achetées, ni en argent
+            réel ni avec des bulles.
           </p>
 
           <h3>Publicités récompensées facultatives</h3>
           <p>
             Aucune publicité n’interrompt les parties. Une publicité récompensée peut être lancée
             volontairement par un utilisateur adulte depuis la boutique. Chaque publicité terminée
-            rapporte 20 bulles, dans la limite de six publicités sur une fenêtre glissante de six
+            peut rapporter 50 bulles ou une bouteille de cartes à collectionner au contenu
+            aléatoire, dans la limite de six publicités sur une fenêtre glissante de six
             heures. Les publicités sont désactivées pour tous les utilisateurs de moins de 18 ans.
             Pour un adulte, Google peut traiter des données techniques et un identifiant publicitaire
             selon le consentement donné sur l’appareil. Dans l’Espace économique européen, au Royaume-Uni et en Suisse, un formulaire de
@@ -363,7 +373,8 @@
               <h3>Progression et fonctions sociales</h3>
               <p>
                 <b>Données :</b> progression, réglages synchronisés, bulles, scores, pseudonyme,
-                amis, messages entre amis, invitations, parties sociales et avis.
+                amis, messages entre amis, invitations, parties sociales, avis, cartes à
+                collectionner, bouteilles, dons et demandes de cartes.
               </p>
               <p>
                 <b>Finalité :</b> sauvegarde multiappareil, classements et fonctions sociales choisies.
@@ -392,6 +403,19 @@
             </article>
 
             <article class="data-card">
+              <h3>Achat de bulles sur Android</h3>
+              <p>
+                <b>Données :</b> données de paiement traitées directement par Google Play ;
+                référence, produit et état de l’achat transmis à Calmos pour vérification.
+              </p>
+              <p><b>Finalité :</b> vérifier l’achat et créditer les bulles.</p>
+              <p>
+                <b>Destinataires :</b> Google Play (paiement) et Google Firebase Cloud Functions
+                (vérification).
+              </p>
+            </article>
+
+            <article class="data-card">
               <h3>Achat de bulles sur le Web</h3>
               <p>
                 <b>Données :</b> données de paiement transmises directement à Stripe ; référence,
@@ -402,8 +426,8 @@
               <p>
                 <b>Mineurs :</b> les achats sont désactivés avant 14 ans. De 14 à 17 ans, ils sont
                 disponibles uniquement après l’autorisation explicite du parent ou du tuteur. Stripe
-                reste désactivé dans la version Google Play ; les achats Android ne seront proposés
-                qu’après intégration de Google Play Billing.
+                reste désactivé dans la version Google Play, où les achats passent par Google Play
+                Billing.
               </p>
             </article>
 
