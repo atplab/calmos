@@ -186,8 +186,10 @@
     // Masque en ellipse au fondu doux (dégradé radial dessiné dans le repère étiré de l'ellipse).
     mx.translate(rw / 2, rh * 0.4);
     mx.scale(1, rh / rw);
-    const gr = mx.createRadialGradient(0, -0.1 * rw, 0, 0, -0.1 * rw, rw * 0.6);
+    // Le dégradé s'éteint avant le bord de l'ellipse et du rectangle : aucun bord net (v1832).
+    const gr = mx.createRadialGradient(0, -0.1 * rw, 0, 0, -0.1 * rw, rw * 0.46);
     gr.addColorStop(0, "#fff");
+    gr.addColorStop(0.55, "rgba(255,255,255,.85)");
     gr.addColorStop(1, "rgba(255,255,255,0)");
     mx.fillStyle = gr;
     mx.beginPath();
