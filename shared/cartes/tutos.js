@@ -27,20 +27,13 @@
   });
 
   TJ.ajouter("cartes-echanger", {
-    ecran: () => ok() && !!q(".cte.on .cte-tabs") && window.ctEchanger && ctEchanger.etat() && ctEchanger.etat().onglet === "ils",
+    ecran: () => ok() && !!q(".cte.on .cte-liege") && window.ctEchanger && ctEchanger.etat() && !ctEchanger.etat().vue,
     garde: () => !!q(".cte.on"),
     etapes: [
-      { sel: ".cte-chips", t: "Ici, on s’offre des <b>doublons</b> entre amis : 3 dons et 5 cadeaux par jour." },
-      { sel: '.cte-tabs [data-v="ils"]', t: "<b>Ils cherchent</b> : les cartes que tes amis demandent. Touche <b>Donner</b> si tu as un doublon." },
-      {
-        sel: '.cte-tabs [data-v="je"]',
-        geste: "toucher",
-        click: 1,
-        until: () => ctEchanger.etat() && ctEchanger.etat().onglet === "je",
-        t: "<b>Je cherche</b> : demande jusqu’à 3 cartes qui te manquent.",
-      },
-      { sel: ".cte-c", t: "Touche une carte qui te manque, puis <b>Demander</b>. Tes amis la verront." },
-      fin("Les épiques et légendaires se donnent le samedi. Bons échanges ! 🎁"),
+      { sel: ".cte-liege", t: "<b>Il me manque</b> : épingle jusqu’à 3 cartes qui te manquent. Tes amis les verront." },
+      { sel: ".cte-amis", t: "<b>Mes amis cherchent</b> : touche <b>Donner</b> si tu as un doublon de leur carte." },
+      { sel: ".cte-regles", t: "On s’offre des <b>doublons</b> : 3 dons et 5 cadeaux par jour, épiques et légendaires le samedi." },
+      fin("Bons échanges ! 🎁"),
     ],
   });
 

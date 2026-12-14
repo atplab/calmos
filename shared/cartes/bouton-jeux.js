@@ -15,12 +15,20 @@
     const [v, r] = VERRE[c] || VERRE.p;
     return `<svg viewBox="0 0 15 26" aria-hidden="true"><rect x="5" y="0.6" width="5" height="3.6" rx="1" fill="#b98a52" stroke="#3a1f10" stroke-width=".8"/><path d="M5.6 4.2h3.8v3.4c2.6 1 3.9 2.8 3.9 5.6v9.4c0 1.4-1 2.4-2.4 2.4H4.1c-1.4 0-2.4-1-2.4-2.4v-9.4c0-2.8 1.3-4.6 3.9-5.6z" fill="${v}" stroke="#3a1f10" stroke-width=".9"/><rect x="4.4" y="13" width="6.2" height="6.4" rx=".8" fill="#fbf1d8" opacity=".9"/><path d="M3.7 12.4v8.4" stroke="${r}" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></svg>`;
   };
-  // Places des 3 bouteilles dans le hublot (maquette) : gauche, haut, rotation.
+  // 2e et 3e bouteilles reçues, qui dérivent près de la plage (maquette Logo 3A) : centre x, y (dessin 54 × 40), rotation.
   const PLACES = [
-    [4, 6, -58],
-    [21, 3, 64],
-    [34, 12, -78],
+    [8, 20, -72],
+    [47, 21, 70],
   ];
+  const plantee = (c) => {
+    if (!c) return "";
+    const [v, r] = VERRE[c] || VERRE.p;
+    return `<g transform="translate(33 31) rotate(-35) translate(-7.5 -20)"><rect x="5" y="0.6" width="5" height="3.6" rx="1" fill="#b98a52" stroke="#3a1f10" stroke-width=".8"/><path d="M5.6 4.2h3.8v3.4c2.6 1 3.9 2.8 3.9 5.6v9.4c0 1.4-1 2.4-2.4 2.4H4.1c-1.4 0-2.4-1-2.4-2.4v-9.4c0-2.8 1.3-4.6 3.9-5.6z" fill="${v}" stroke="#3a1f10" stroke-width=".9"/><rect x="4.4" y="12" width="6.2" height="6.4" rx=".8" fill="#fbf1d8"/><path d="M3.7 11.4v7" stroke="${r}" stroke-width="1.2" stroke-linecap="round"/></g><ellipse cx="34" cy="36.5" rx="8" ry="2.6" fill="#ddb57c"/>`;
+  };
+  // Plage de nuit (maquette Logo 3A) : la 1re bouteille reçue est plantée dans le sable sous la lune, de sa couleur ;
+  // sans bouteille, la plage reste vide.
+  // viewBox décalé de 2 : mêmes coordonnées que la maquette (58 × 44, bordure comprise), la bordure étant en CSS.
+  const plage = (c) => `<svg class="ctb-fd" viewBox="2 2 54 40" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ctbCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173f78"/><stop offset="1" stop-color="#2f86b8"/></linearGradient></defs><rect width="58" height="44" fill="url(#ctbCiel)"/><circle cx="46" cy="9" r="4.2" fill="#fff3c4"/><circle class="ctb-et" cx="12" cy="7" r=".8" fill="#fff"/><circle class="ctb-et" cx="25" cy="4.5" r=".6" fill="#fff" style="animation-delay:-2s"/><path d="M0 29 Q15 26 30 29 T58 28 V44 H0Z" fill="#e9c896"/><g class="ctb-ec"><path d="M-14 27.5 Q-7 25.5 0 27.5 T14 27.5 T28 27.5 T42 27.5 T56 27.5 T70 27.5" stroke="#fff" stroke-width="1.6" fill="none" opacity=".85"/></g>${plantee(c)}<path d="M12 35l1 2.2 2.4.2-1.8 1.6.6 2.3-2.2-1.2-2.1 1.2.5-2.3-1.8-1.6 2.4-.2z" fill="#f08a5d"/></svg>`;
   function ctBouton() {
     if (typeof CT === "undefined" || !CT.visible()) return "";
     const b = CT.bouteilles(),
@@ -40,13 +48,13 @@
       label = `Bouteilles à la mer : ${sous.toLowerCase()}`;
     }
     const fl = b
-      .slice(0, 3)
+      .slice(1, 3)
       .map(
         (x, i) =>
-          `<span class="ctb-bt" style="left:${PLACES[i][0]}px;top:${PLACES[i][1]}px;--r:${PLACES[i][2]}deg;--d:${-i * 1.3}s">${bouteille(x.c)}</span>`,
+          `<span class="ctb-bt" style="left:${PLACES[i][0] - 7.5}px;top:${PLACES[i][1] - 13}px;--r:${PLACES[i][2]}deg;--d:${-i * 1.7}s">${bouteille(x.c)}</span>`,
       )
       .join("");
-    return `<button class="ctb${fixe}" data-a="ctMaree" aria-label="${label}"><span class="ctb-hub" aria-hidden="true"><svg class="ctb-vg" width="110" height="40" viewBox="0 0 110 40"><path d="M0 22 Q7 19 14 22 T28 22 T42 22 T56 22 T70 22 T84 22 T98 22 T112 22" fill="none" stroke="#bfe6ff" stroke-width="1.6" stroke-opacity=".8"/><path d="M0 24.5 Q7 22.2 14 24.5 T28 24.5 T42 24.5 T56 24.5 T70 24.5 T84 24.5 T98 24.5 T112 24.5 V27 H0 Z" fill="#fff" fill-opacity=".75"/></svg>${fl}</span><span class="ctb-tx"><b>Bouteilles à la mer</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
+    return `<button class="ctb${fixe}" data-a="ctMaree" aria-label="${label}"><span class="ctb-hub" aria-hidden="true">${plage(b[0] && b[0].c)}${fl}</span><span class="ctb-tx"><b>Bouteilles à la mer</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
   }
   window.ctBouton = ctBouton;
   window.ctMiniBouteille = bouteille; // aussi pour le compteur de la marée

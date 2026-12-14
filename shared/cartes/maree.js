@@ -1755,8 +1755,15 @@
   };
   function aideHtml() {
     if (M.liste.length) return "Touche une bouteille pour la ramasser";
-    const k = CT.prochaine();
-    return `Aucune bouteille pour l'instant<small>${k ? `Prochaine dans ${k} niveau${k > 1 ? "x" : ""}` : "Prochaine demain"}</small>`;
+    // Rien à ramasser (maquette Mention 4C) : une bouteille en pointillés qui se remplit à chaque niveau joué.
+    const k = CT.prochaine(),
+      pas = (window.CTD && CTD.REGLES.jeuPas) || 6,
+      fait = Math.max(0, Math.min(pas, (CT.jour().n | 0))),
+      h = (21 * fait) / pas,
+      corps = "M5.6 4.2h3.8v3.4c2.6 1 3.9 2.8 3.9 5.6v9.4c0 1.4-1 2.4-2.4 2.4H4.1c-1.4 0-2.4-1-2.4-2.4v-9.4c0-2.8 1.3-4.6 3.9-5.6z",
+      svg = `<svg class="ctm-vbt" viewBox="0 0 15 26" aria-hidden="true"><defs><clipPath id="ctmVc"><path d="${corps}"/></clipPath></defs>${h ? `<rect x="0" y="${(25.2 - h).toFixed(2)}" width="15" height="${(h + 1).toFixed(2)}" fill="#3fbf86" clip-path="url(#ctmVc)" opacity=".85"/>` : ""}<path d="${corps}" fill="none" stroke="#bfe6ff" stroke-width=".7" stroke-dasharray="1.4 1"/><rect x="5" y="0.6" width="5" height="3.6" rx="1" fill="none" stroke="#bfe6ff" stroke-width=".6" stroke-dasharray="1 .8"/></svg><i class="ctm-vvg"></i>`;
+    if (!k) return `<span class="ctm-vide">${svg}<b>La marée se repose</b><small>Prochaine bouteille demain · ${fait} / ${pas}</small></span>`;
+    return `<span class="ctm-vide">${svg}<b>Une bouteille dérive vers toi</b><small>Encore ${k} niveau${k > 1 ? "x" : ""} · ${fait} / ${pas}</small></span>`;
   }
   // Étape 6 : carte « Ton cadeau du jour » (maquette Sources, 2), au-dessus des boutons, tant qu'il y a une réserve.
   function cadeauHtml() {

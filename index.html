@@ -99971,7 +99971,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1858 · gs1110";
+const APPV = "v1863 · gs1115";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -230399,7 +230399,7 @@ body:not(#zz):not(#zy) .tl.tlk {
     };
   }
 })(typeof window !== "undefined" ? window : globalThis);
-</script><style id="ctbc">/* Cartes, étape 3 : bouton « Bouteilles à la mer » de la page Jeux (maquettes JeuxBouton / JeuxBoutonVide). */
+</script><style id="ctbc">/* Cartes, étape 3 : bouton « Bouteilles à la mer » de la page Jeux (maquettes JeuxBouton / JeuxBoutonVide ; dessin = Logo 3A). */
 .ctb {
   position: relative;
   display: flex;
@@ -230451,24 +230451,37 @@ body:not(#zz):not(#zy) .tl.tlk {
   border-radius: 13px;
   overflow: hidden;
   border: 2px solid #3a1f10;
-  background: linear-gradient(180deg, #1d5f97 0%, #2f86b8 60%, #e9c896 60%, #e2bb84 100%);
+  background: #1f5f93;
 }
-.ctb-vg {
+/* Plage de nuit (maquette Logo 3A), toujours pleine : la bouteille plantée ne part jamais. */
+.ctb-fd {
   position: absolute;
-  left: 0;
-  top: 0;
-  animation: ctbVague 7s linear infinite;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-@keyframes ctbVague {
+.ctb-ec {
+  animation: ctbEcume 5s ease-in-out infinite alternate;
+}
+@keyframes ctbEcume {
   to {
-    transform: translateX(-28px);
+    transform: translateX(4px);
   }
 }
+.ctb-et {
+  animation: ctbEtoile 4s ease-in-out infinite;
+}
+@keyframes ctbEtoile {
+  50% {
+    opacity: 0.35;
+  }
+}
+/* Bouteilles reçues : elles dérivent à côté de la bouteille plantée. */
 .ctb-bt {
   position: absolute;
   width: 15px;
   height: 26px;
-  transform: rotate(var(--r));
+  transform: rotate(var(--r)) scale(0.62);
   animation: ctbFlotte 4.2s ease-in-out var(--d) infinite;
 }
 .ctb-bt svg {
@@ -230478,7 +230491,7 @@ body:not(#zz):not(#zy) .tl.tlk {
 }
 @keyframes ctbFlotte {
   50% {
-    transform: translateY(1.5px) rotate(calc(var(--r) + 4deg));
+    transform: translateY(1.2px) rotate(calc(var(--r) + 5deg)) scale(0.62);
   }
 }
 .ctb-tx {
@@ -230549,12 +230562,20 @@ body.calm .ctb * {
     const [v, r] = VERRE[c] || VERRE.p;
     return `<svg viewBox="0 0 15 26" aria-hidden="true"><rect x="5" y="0.6" width="5" height="3.6" rx="1" fill="#b98a52" stroke="#3a1f10" stroke-width=".8"/><path d="M5.6 4.2h3.8v3.4c2.6 1 3.9 2.8 3.9 5.6v9.4c0 1.4-1 2.4-2.4 2.4H4.1c-1.4 0-2.4-1-2.4-2.4v-9.4c0-2.8 1.3-4.6 3.9-5.6z" fill="${v}" stroke="#3a1f10" stroke-width=".9"/><rect x="4.4" y="13" width="6.2" height="6.4" rx=".8" fill="#fbf1d8" opacity=".9"/><path d="M3.7 12.4v8.4" stroke="${r}" stroke-width="1.2" stroke-linecap="round" opacity=".9"/></svg>`;
   };
-  // Places des 3 bouteilles dans le hublot (maquette) : gauche, haut, rotation.
+  // 2e et 3e bouteilles reçues, qui dérivent près de la plage (maquette Logo 3A) : centre x, y (dessin 54 × 40), rotation.
   const PLACES = [
-    [4, 6, -58],
-    [21, 3, 64],
-    [34, 12, -78],
+    [8, 20, -72],
+    [47, 21, 70],
   ];
+  const plantee = (c) => {
+    if (!c) return "";
+    const [v, r] = VERRE[c] || VERRE.p;
+    return `<g transform="translate(33 31) rotate(-35) translate(-7.5 -20)"><rect x="5" y="0.6" width="5" height="3.6" rx="1" fill="#b98a52" stroke="#3a1f10" stroke-width=".8"/><path d="M5.6 4.2h3.8v3.4c2.6 1 3.9 2.8 3.9 5.6v9.4c0 1.4-1 2.4-2.4 2.4H4.1c-1.4 0-2.4-1-2.4-2.4v-9.4c0-2.8 1.3-4.6 3.9-5.6z" fill="${v}" stroke="#3a1f10" stroke-width=".9"/><rect x="4.4" y="12" width="6.2" height="6.4" rx=".8" fill="#fbf1d8"/><path d="M3.7 11.4v7" stroke="${r}" stroke-width="1.2" stroke-linecap="round"/></g><ellipse cx="34" cy="36.5" rx="8" ry="2.6" fill="#ddb57c"/>`;
+  };
+  // Plage de nuit (maquette Logo 3A) : la 1re bouteille reçue est plantée dans le sable sous la lune, de sa couleur ;
+  // sans bouteille, la plage reste vide.
+  // viewBox décalé de 2 : mêmes coordonnées que la maquette (58 × 44, bordure comprise), la bordure étant en CSS.
+  const plage = (c) => `<svg class="ctb-fd" viewBox="2 2 54 40" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ctbCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173f78"/><stop offset="1" stop-color="#2f86b8"/></linearGradient></defs><rect width="58" height="44" fill="url(#ctbCiel)"/><circle cx="46" cy="9" r="4.2" fill="#fff3c4"/><circle class="ctb-et" cx="12" cy="7" r=".8" fill="#fff"/><circle class="ctb-et" cx="25" cy="4.5" r=".6" fill="#fff" style="animation-delay:-2s"/><path d="M0 29 Q15 26 30 29 T58 28 V44 H0Z" fill="#e9c896"/><g class="ctb-ec"><path d="M-14 27.5 Q-7 25.5 0 27.5 T14 27.5 T28 27.5 T42 27.5 T56 27.5 T70 27.5" stroke="#fff" stroke-width="1.6" fill="none" opacity=".85"/></g>${plantee(c)}<path d="M12 35l1 2.2 2.4.2-1.8 1.6.6 2.3-2.2-1.2-2.1 1.2.5-2.3-1.8-1.6 2.4-.2z" fill="#f08a5d"/></svg>`;
   function ctBouton() {
     if (typeof CT === "undefined" || !CT.visible()) return "";
     const b = CT.bouteilles(),
@@ -230574,13 +230595,13 @@ body.calm .ctb * {
       label = `Bouteilles à la mer : ${sous.toLowerCase()}`;
     }
     const fl = b
-      .slice(0, 3)
+      .slice(1, 3)
       .map(
         (x, i) =>
-          `<span class="ctb-bt" style="left:${PLACES[i][0]}px;top:${PLACES[i][1]}px;--r:${PLACES[i][2]}deg;--d:${-i * 1.3}s">${bouteille(x.c)}</span>`,
+          `<span class="ctb-bt" style="left:${PLACES[i][0] - 7.5}px;top:${PLACES[i][1] - 13}px;--r:${PLACES[i][2]}deg;--d:${-i * 1.7}s">${bouteille(x.c)}</span>`,
       )
       .join("");
-    return `<button class="ctb${fixe}" data-a="ctMaree" aria-label="${label}"><span class="ctb-hub" aria-hidden="true"><svg class="ctb-vg" width="110" height="40" viewBox="0 0 110 40"><path d="M0 22 Q7 19 14 22 T28 22 T42 22 T56 22 T70 22 T84 22 T98 22 T112 22" fill="none" stroke="#bfe6ff" stroke-width="1.6" stroke-opacity=".8"/><path d="M0 24.5 Q7 22.2 14 24.5 T28 24.5 T42 24.5 T56 24.5 T70 24.5 T84 24.5 T98 24.5 T112 24.5 V27 H0 Z" fill="#fff" fill-opacity=".75"/></svg>${fl}</span><span class="ctb-tx"><b>Bouteilles à la mer</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
+    return `<button class="ctb${fixe}" data-a="ctMaree" aria-label="${label}"><span class="ctb-hub" aria-hidden="true">${plage(b[0] && b[0].c)}${fl}</span><span class="ctb-tx"><b>Bouteilles à la mer</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
   }
   window.ctBouton = ctBouton;
   window.ctMiniBouteille = bouteille; // aussi pour le compteur de la marée
@@ -230825,6 +230846,57 @@ button.ctm-pap:focus-visible {
   display: block;
   font-size: 12px;
   color: #b9c3ea;
+}
+/* Rien à ramasser (maquette Mention 4C) : bouteille en pointillés qui se remplit, sans pastille sombre. */
+.ctm-aide:has(.ctm-vide) {
+  top: calc(max(14px, env(safe-area-inset-top, 0px)) + 96px);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.ctm-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ctm-vbt {
+  display: block;
+  width: 40px;
+  height: 70px;
+  transform: rotate(-14deg);
+  animation: ctmVDerive 5s ease-in-out infinite;
+}
+@keyframes ctmVDerive {
+  50% {
+    transform: translateY(3px) rotate(-10deg);
+  }
+}
+.ctm-vvg {
+  display: block;
+  width: 70px;
+  height: 3px;
+  margin: 6px 0 16px;
+  border-radius: 9px;
+  background: rgba(191, 230, 255, 0.5);
+}
+.ctm-vide b {
+  font: italic 700 19px/1.2 Fraunces, Georgia, serif;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+.ctm-vide small {
+  margin-top: 4px;
+  font: 700 13.5px/1.3 "Nunito Sans", system-ui, sans-serif;
+  color: #c6d0f2;
+}
+body.calm .ctm-vbt {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctm-vbt {
+    animation: none;
+  }
 }
 .ctm-bas {
   position: absolute;
@@ -233505,8 +233577,15 @@ body.calm .ctm-ouv.on .ctm-oruban {
   };
   function aideHtml() {
     if (M.liste.length) return "Touche une bouteille pour la ramasser";
-    const k = CT.prochaine();
-    return `Aucune bouteille pour l'instant<small>${k ? `Prochaine dans ${k} niveau${k > 1 ? "x" : ""}` : "Prochaine demain"}</small>`;
+    // Rien à ramasser (maquette Mention 4C) : une bouteille en pointillés qui se remplit à chaque niveau joué.
+    const k = CT.prochaine(),
+      pas = (window.CTD && CTD.REGLES.jeuPas) || 6,
+      fait = Math.max(0, Math.min(pas, (CT.jour().n | 0))),
+      h = (21 * fait) / pas,
+      corps = "M5.6 4.2h3.8v3.4c2.6 1 3.9 2.8 3.9 5.6v9.4c0 1.4-1 2.4-2.4 2.4H4.1c-1.4 0-2.4-1-2.4-2.4v-9.4c0-2.8 1.3-4.6 3.9-5.6z",
+      svg = `<svg class="ctm-vbt" viewBox="0 0 15 26" aria-hidden="true"><defs><clipPath id="ctmVc"><path d="${corps}"/></clipPath></defs>${h ? `<rect x="0" y="${(25.2 - h).toFixed(2)}" width="15" height="${(h + 1).toFixed(2)}" fill="#3fbf86" clip-path="url(#ctmVc)" opacity=".85"/>` : ""}<path d="${corps}" fill="none" stroke="#bfe6ff" stroke-width=".7" stroke-dasharray="1.4 1"/><rect x="5" y="0.6" width="5" height="3.6" rx="1" fill="none" stroke="#bfe6ff" stroke-width=".6" stroke-dasharray="1 .8"/></svg><i class="ctm-vvg"></i>`;
+    if (!k) return `<span class="ctm-vide">${svg}<b>La marée se repose</b><small>Prochaine bouteille demain · ${fait} / ${pas}</small></span>`;
+    return `<span class="ctm-vide">${svg}<b>Une bouteille dérive vers toi</b><small>Encore ${k} niveau${k > 1 ? "x" : ""} · ${fait} / ${pas}</small></span>`;
   }
   // Étape 6 : carte « Ton cadeau du jour » (maquette Sources, 2), au-dessus des boutons, tant qu'il y a une réserve.
   function cadeauHtml() {
@@ -234970,9 +235049,12 @@ body:has(.cte, .ctk) #gtoast { z-index: 9150; }
   margin: 0 auto;
   box-sizing: border-box;
   padding: 10px 18px calc(14px + env(safe-area-inset-bottom, 0px));
-  border-radius: 26px 26px 0 0;
-  background: linear-gradient(180deg, #212862 0%, #141842 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 28px 28px 0 0;
+  /* Bois du port (maquette RetenueEchanger) : planches et leurs joints. */
+  background: repeating-linear-gradient(180deg, #6e4526 0 46px, #5d3a1f 46px 48px);
+  border-top: 3px solid #3a1f10;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+  color: #fde8d2;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -234985,15 +235067,18 @@ body:has(.cte, .ctk) #gtoast { z-index: 9150; }
   width: 44px;
   height: 5px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(253, 232, 210, 0.35);
 }
 .cte-h { display: flex; align-items: center; gap: 12px; }
 .cte-h h2 {
   flex: 1;
   margin: 0;
   font-family: Fraunces, Georgia, serif;
-  font-size: 25px;
+  font-size: 30px;
   font-weight: 700;
+  line-height: 1;
+  color: #fde8d2;
+  text-shadow: 0 2px 0 #3a1f10;
 }
 .cte-x {
   width: 44px;
@@ -235006,34 +235091,6 @@ body:has(.cte, .ctk) #gtoast { z-index: 9150; }
   box-shadow: 0 3px 0 #d08a45, 0 3px 0 2px #3a1f10;
 }
 .cte-x svg { width: 18px; height: 18px; }
-.cte-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.cte-chips span {
-  padding: 4px 9px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 12px;
-  font-weight: 700;
-  color: #dfe3fb;
-}
-.cte-tabs { display: flex; gap: 8px; }
-.cte-tabs button {
-  flex: 1;
-  height: 40px;
-  border-radius: 99px;
-  font-size: 14.5px !important;
-  font-weight: 900;
-  color: #c9cbe8;
-}
-.cte-tabs button:not(.on) {
-  background: none;
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-}
-.cte-tabs button.on {
-  color: #3d1f0c !important;
-  border: 2px solid #3a1f10;
-  box-shadow: 0 3px 0 #d08a45, 0 3px 0 2px #3a1f10, 0 4px 8px rgba(0, 0, 0, 0.3);
-}
 .cte-c {
   flex: 1;
   min-height: 0;
@@ -235158,6 +235215,167 @@ body:has(.cte, .ctk) #gtoast { z-index: 9150; }
 .cte-dem:disabled { opacity: 0.6; cursor: default; }
 .cte button:focus-visible, .ctk button:focus-visible { outline: 3px solid #fde8d2; outline-offset: 3px; }
 
+/* ---------- Échanger sur le bois du port (maquette RetenueEchanger : 5B dans le style 5C) ---------- */
+.cte-f .cte-st {
+  margin-top: 6px;
+  font: 700 19px/1.1 Fraunces, Georgia, serif;
+  color: #fde8d2;
+  text-shadow: 0 2px 0 #3a1f10;
+}
+.cte-f .cte-vide {
+  padding: 2px 2px 0;
+  background: none;
+  border-radius: 0;
+  font: italic 700 13.5px/1.35 Fraunces, Georgia, serif;
+  color: #f1d7ae;
+  text-align: left;
+}
+.cte-liege {
+  flex: none;
+  border-radius: 14px;
+  border: 6px solid #4a2b16;
+  background:
+    radial-gradient(circle at 20% 30%, #d2a46a 0 2px, transparent 3px),
+    radial-gradient(circle at 75% 65%, #b98a52 0 2px, transparent 3px),
+    radial-gradient(circle at 48% 82%, #b98a52 0 1.6px, transparent 2.6px),
+    #c79a62;
+  background-size: 46px 38px, 52px 44px, 40px 34px, auto;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.35), 0 3px 0 #3a1f10;
+  padding: 10px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cte-lh { display: flex; align-items: baseline; justify-content: space-between; color: #3d1f0c; }
+.cte-lh b { font: italic 700 16px Fraunces, Georgia, serif; }
+.cte-lh span { font-size: 12.5px; font-weight: 900; color: #5a3416; }
+.cte-lg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cte-pin {
+  position: relative;
+  min-height: 124px;
+  display: flex;
+  flex-direction: column;
+  background: #fbf1d8;
+  border: 2px solid #3a1f10;
+  border-radius: 4px;
+  box-shadow: 0 5px 8px rgba(0, 0, 0, 0.3);
+  color: #3d1f0c;
+}
+.cte-pun {
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  z-index: 1;
+  margin-left: -7px;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff7c8c, #d9364a 60%);
+  border: 2px solid #3a1f10;
+}
+.cte-f .cte-pinb {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 6px 8px !important;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: #3d1f0c !important;
+}
+.cte-pinb img {
+  display: block;
+  width: 100%;
+  height: 66px;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1.5px var(--rc);
+}
+.cte-pinb b { font-size: 11.5px; line-height: 1.2; font-weight: 900; }
+.cte-pinb small { font-size: 10.5px; line-height: 1.2; font-weight: 800; color: #7a4a28; }
+.cte-f .cte-dec {
+  margin: 0 6px 7px;
+  height: 30px;
+  border-radius: 99px;
+  border: 2px solid #3a1f10;
+  background: #d9364a;
+  color: #fff !important;
+  font-size: 12px !important;
+  font-weight: 900;
+}
+.cte-f .cte-libre {
+  min-height: 124px;
+  border-radius: 4px;
+  border: 2px dashed #6e4526;
+  background: rgba(251, 241, 216, 0.25);
+  color: #4a2b16 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12.5px !important;
+  font-weight: 900;
+}
+.cte-f .cte-libre span { font-size: 26px; line-height: 1; font-weight: 700; }
+.cte-f .cte-libre:disabled { opacity: 0.6; cursor: default; }
+.cte-amis { display: flex; flex-direction: column; gap: 8px; }
+.cte-ami {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fbf1d8, #ecd3a0);
+  border: 2px solid #3a1f10;
+  box-shadow: 0 3px 0 #3a1f10;
+  color: #3d1f0c;
+}
+.cte-ami .cte-av { align-self: flex-start; }
+.cte-ami .cte-av .fr-av { width: 38px; height: 38px; border: 2px solid #3a1f10; box-sizing: border-box; }
+.cte-an { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cte-an > b { font-size: 14.5px; font-weight: 900; }
+.cte-an > small { font-size: 12px; font-weight: 800; color: #a0561c; }
+.cte-ar { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.cte-at { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700; line-height: 1.3; color: #7a4a28; }
+.cte-at b { font-weight: 900; color: #3d1f0c; box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--rc) 55%, transparent); }
+.cte-f .cte-don {
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 2px solid #3a1f10;
+  background: #23306e;
+  color: #fde8d2 !important;
+  font-size: 13.5px !important;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #3a1f10;
+}
+.cte-f .cte-don:active { transform: translateY(2px); box-shadow: 0 1px 0 #3a1f10; }
+.cte-ami .cte-et { color: #8a5a32; }
+.cte-ami .cte-et.ok { color: #2f8a55; }
+.cte-ami.cad { background: linear-gradient(180deg, #fff4cf, #f0d48a); }
+.cte-regles { flex: none; display: flex; gap: 8px; }
+.cte-regles span {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 4px;
+  border-radius: 8px;
+  background: #f4e6c4;
+  border: 2px solid #3a1f10;
+  color: #3d1f0c;
+  text-align: center;
+}
+.cte-regles b { display: block; font-size: 15px; font-weight: 900; }
+.cte-regles small { display: block; font-size: 10.5px; font-weight: 800; color: #7a4a28; }
+.cte-f .cte-pied { color: #f1d7ae; font-weight: 700; }
+.cte-f .cte-col { color: #f1d7ae; font-weight: 900; }
+.cte-f .cte-choix { color: #fde8d2; }
+.cte-f .cte-lien { color: #fde8d2; }
+.cte-f.ep .cte-h h2 { font-size: 24px; }
+.cte-f .cte-x { color: #3d1f0c; }
 /* ---------- Kiosque de Zeni ---------- */
 .ctk {
   position: fixed;
@@ -235350,6 +235568,66 @@ body:has(.cte, .ctk) #gtoast { z-index: 9150; }
   animation: ctkScint 1.6s ease-in-out infinite alternate;
 }
 @keyframes ctkScint { from { opacity: 0.3; } to { opacity: 1; } }
+/* Ardoise « Les prix de Zeni » (maquette KiosqueB, 6B) : sous le comptoir, cachée si l'écran est trop bas. */
+.ctk-ardz {
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.ctk-ard {
+  height: 100%;
+  max-height: 230px;
+  box-sizing: border-box;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@container (max-height: 196px) {
+  .ctk-ard { display: none; }
+}
+.ctk-ardo {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 7px 16px;
+  border-radius: 10px;
+  border: 7px solid #8a5a2b;
+  outline: 2px solid #3a1f10;
+  background: radial-gradient(ellipse at 30% 20%, #3c4b42, #26322b 70%);
+  box-shadow: 0 6px 0 #3a1f10, inset 0 0 18px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ctk-ardo b {
+  margin-bottom: 4px;
+  text-align: center;
+  font: italic 700 18px/1.2 Fraunces, Georgia, serif;
+  color: #f3efe2;
+}
+.ctk-ardo ul { margin: 0; padding: 0; list-style: none; }
+.ctk-ardo li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 0;
+  border-bottom: 1.5px dashed rgba(243, 239, 226, 0.22);
+}
+.ctk-ardo li:last-child { border-bottom: 0; }
+.ctk-arde { width: 66px; display: flex; flex: none; }
+.ctk-arde img { width: 12px; height: 12px; }
+.ctk-ardn { flex: 1; font-size: 14px; font-weight: 800; color: #f3efe2; }
+.ctk-ardp { display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 900; color: #fff6d8; }
+.ctk-ardp .ct-dbl { width: 16px; height: 16px; }
+.ctk-ard > span {
+  text-align: center;
+  font: italic 700 13.5px Fraunces, Georgia, serif;
+  color: #f1d7ae;
+}
 /* Après un troc : fiche par-dessus le bas de la scène. */
 .ctk-bas {
   position: absolute;
@@ -235689,6 +235967,9 @@ body.calm .ctk-zeni, body.calm .ctk-scint { animation: none; }
   }
 
   // ================= Échanger =================
+  // Une seule page sur le bois du port (maquette RetenueEchanger, 5B dans le style 5C) : tableau de liège « Il me manque »
+  // (3 demandes épinglées), cadeaux reçus, « Mes amis cherchent » (une note en parchemin par ami), règles sur 3 étiquettes.
+  // vue « epingler » : choisir une carte qui manque pour l'épingler.
   let E = null;
   function ctEchanger(opt = {}) {
     if (typeof CT === "undefined" || !CT.visible() || E) return;
@@ -235697,100 +235978,133 @@ body.calm .ctk-zeni, body.calm .ctk-scint { animation: none; }
     const el = document.createElement("div");
     el.className = "cte";
     el.innerHTML = '<div class="cte-voile" data-a="cteFin"></div><div class="cte-f" role="dialog" aria-modal="true" aria-labelledby="cte-t"></div>';
-    E = { el, onglet: "ils", sel: null };
+    E = { el, vue: null, sel: null, dec: null };
     E.fermer = poser(el, retourE, opt.ferme);
     rendreE();
   }
   function retourE() {
     if (!E) return;
+    if (E.vue) return (E.vue = null), (E.sel = null), rendreE(true);
     const f = E.fermer;
     E = null;
     f();
   }
-  function chipsE(e) {
-    const j = e.dj && e.dj.d === jour() ? e.dj : { s: 0, r: 0 },
-      R = CTD.REGLES;
-    return `<div class="cte-chips"><span>Dons ${j.s} / ${R.donsEnvoyes} aujourd’hui</span><span>Reçus ${j.r} / ${R.donsRecus}</span><span>${CTT.samedi(jour()) ? "C’est samedi : épiques et légendaires permis" : "Épiques et légendaires : le samedi"}</span></div>`;
-  }
-  // Lignes « Tes amis cherchent ».
-  function lignesIls(e, A) {
-    const j = e.dj && e.dj.d === jour() ? e.dj : { s: 0 },
-      L = [];
-    for (const a of A) {
-      if (!a.ok) continue;
-      for (const id of a.p.ct.d) {
-        const n = CTT.nb(e, id),
-          deja = (e.s || []).some((x) => x.f === a.f && x.k === id);
-        let act = "";
-        if (deja) act = '<span class="cte-et ok">Offerte</span>';
-        else if (n < 2) act = '<span class="cte-et">Pas de doublon</span>';
-        else if (!CTT.donnable(id, jour())) act = '<span class="cte-et">Samedi seulement</span>';
-        else if (j.s >= CTD.REGLES.donsEnvoyes) act = '<span class="cte-et">Demain</span>';
-        else act = `<button class="ctm-pap cte-bt" data-a="cteDonner" data-v="${esc(a.f)}|${id}">Donner</button>`;
-        L.push({
-          peut: act.includes("cteDonner"),
-          h: `<div class="cte-l"><span class="cte-av">${typeof socAv === "function" ? socAv(a.f) : ""}</span>${vign(id)}<div class="cte-tx"><small>${esc(a.nom)} cherche</small><b>${esc(C(id).nom)}</b><small style="color:${COUL[C(id).r]}">${RNOM[C(id).r]} · ${n > 1 ? "tu en as " + (n - 1) : n ? "pas de doublon chez toi" : "pas encore chez toi"}</small></div>${act}</div>`,
-        });
-      }
+  const ROT = [-2, 1.5, -1];
+  // Tableau de liège : les demandes épinglées puis les places libres.
+  function liegeE(e) {
+    const D = demandes(e),
+      R = CTD.REGLES.demandes,
+      manque = CTD.COLL.some((c) => CTT.collActive(c, jour()) && c.ids.some((id) => !CTT.nb(e, id)));
+    let g = "";
+    for (let i = 0; i < R; i++) {
+      const id = D[i],
+        r = `transform:rotate(${ROT[i % 3]}deg)`;
+      if (id) {
+        const dec = E.dec === id;
+        g += `<div class="cte-pin" style="${r};--rc:${COUL[C(id).r]}"><i class="cte-pun" aria-hidden="true"></i><button class="cte-pinb" data-a="ctePin" data-v="${id}" aria-label="${esc(C(id).nom)}, épinglée pour tes amis${dec ? "" : " : toucher pour la décrocher"}">${img(id)}<b>${esc(C(id).nom)}</b>${dec ? "" : "<small>Épinglée pour tes amis</small>"}</button>${dec ? `<button class="cte-dec" data-a="cteRetirer" data-v="${id}">Décrocher</button>` : ""}</div>`;
+      } else
+        g += `<button class="cte-libre" style="${r}" data-a="cteEpingler" ${manque ? "" : "disabled"}><span aria-hidden="true">+</span>${manque ? "Épingler" : "Rien ne manque"}</button>`;
     }
-    return L;
+    return `<div class="cte-liege"><div class="cte-lh"><b>Il me manque</b><span>${D.length} / ${R} demande${R > 1 ? "s" : ""}</span></div><div class="cte-lg">${g}</div></div>`;
   }
-  function rendreE() {
+  const avE = (a) => `<span class="cte-av">${typeof socAv === "function" ? socAv(a.f) : esc(a.nom.charAt(0))}</span>`;
+  // Notes « Mes amis cherchent » : une par ami (depuis 24 h) qui cherche quelque chose.
+  function amisE(e, A) {
+    const j = e.dj && e.dj.d === jour() ? e.dj : { s: 0 },
+      ok = A.filter((a) => a.ok),
+      avec = ok.filter((a) => a.p.ct.d.length);
+    let h = "";
+    for (const a of avec) {
+      const lignes = a.p.ct.d
+        .filter((id) => C(id))
+        .map((id) => {
+          const n = CTT.nb(e, id),
+            deja = (e.s || []).some((x) => x.f === a.f && x.k === id);
+          let act = "";
+          if (deja) act = '<span class="cte-et ok">Offerte</span>';
+          else if (n >= 2 && !CTT.donnable(id, jour())) act = '<span class="cte-et">Samedi seulement</span>';
+          else if (n >= 2 && j.s >= CTD.REGLES.donsEnvoyes) act = '<span class="cte-et">Demain</span>';
+          else if (n >= 2) act = `<button class="cte-don" data-a="cteDonner" data-v="${esc(a.f)}|${id}">Donner</button>`;
+          const ch = n > 1 ? `tu en as ${n - 1}` : n ? "pas en double chez toi" : "pas encore chez toi";
+          return `<span class="cte-ar"><span class="cte-at">cherche <b style="--rc:${COUL[C(id).r]}">${esc(C(id).nom)}</b> · ${ch}</span>${act}</span>`;
+        })
+        .join("");
+      h += `<div class="cte-ami">${avE(a)}<span class="cte-an"><b>${esc(a.nom)}</b>${lignes}</span></div>`;
+    }
+    let vide = "";
+    if (!SOk()) vide = "Ouvre le port des amis (onglet Social) pour voir ce que tes amis cherchent.";
+    else if (!A.length) vide = "Aucun ami ne peut encore échanger. Ajoute des amis dans le port des amis !";
+    else if (!ok.length) vide = "Tes nouveaux amis pourront échanger 24 h après être devenus amis.";
+    else if (!avec.length) vide = ok.length > 1 ? `Tes ${ok.length} amis ne cherchent rien pour l’instant.` : "Ton ami ne cherche rien pour l’instant.";
+    else if (ok.length > avec.length) {
+      const k = ok.length - avec.length;
+      vide = k > 1 ? `Tes ${k} autres amis ne cherchent rien pour l’instant.` : "Ton autre ami ne cherche rien pour l’instant.";
+    }
+    const nv = A.length - ok.length;
+    if (nv && ok.length) vide += `${vide ? " " : ""}${nv > 1 ? `${nv} nouveaux amis pourront échanger` : "Un nouvel ami pourra échanger"} 24 h après être devenus amis.`;
+    return `<div class="cte-amis"><div class="cte-st">Mes amis cherchent</div>${h}${vide ? `<div class="cte-vide">${vide}</div>` : ""}</div>`;
+  }
+  // Cadeaux reçus pas encore rangés (5 par jour).
+  function recusE(e) {
+    const R = recus(e);
+    if (!R.length) return "";
+    const j = e.dj && e.dj.d === jour() ? e.dj : { r: 0 },
+      place = Math.max(0, CTD.REGLES.donsRecus - j.r);
+    return `<div class="cte-st">${R.length > 1 ? "Cadeaux reçus" : "Cadeau reçu"}</div>${R.map(
+      (x, i) =>
+        `<div class="cte-ami cad">${vign(x.k)}<span class="cte-an"><small>${esc(x.nom)} t’a offert</small><b>${esc(C(x.k).nom)}</b></span>${
+          i < place ? `<button class="cte-don" data-a="cteRanger" data-v="${x.g}">Ranger</button>` : '<span class="cte-et">Demain</span>'
+        }</div>`,
+    ).join("")}${R.length > place ? `<div class="cte-vide">${place ? "Les autres" : "Ils"} t’attendront demain (${CTD.REGLES.donsRecus} par jour).</div>` : ""}`;
+  }
+  // Les règles sur 3 étiquettes en parchemin.
+  function reglesE(e) {
+    const j = e.dj && e.dj.d === jour() ? e.dj : { s: 0, r: 0 },
+      R = CTD.REGLES,
+      sam = CTT.samedi(jour());
+    return `<div class="cte-regles"><span style="transform:rotate(-1.5deg)"><b>${j.s} / ${R.donsEnvoyes}</b><small>dons aujourd’hui</small></span><span style="transform:rotate(1deg)"><b>${j.r} / ${R.donsRecus}</b><small>reçus</small></span><span style="transform:rotate(-.8deg)"><b>${sam ? "Samedi !" : "Samedi"}</b><small>${sam ? "épiques permises" : "épiques, légendaires"}</small></span></div><div class="cte-pied">Amis depuis au moins 24 h · aucune notification</div>`;
+  }
+  // Choisir une carte à épingler.
+  function epinglerE(e) {
+    const D = demandes(e),
+      R = CTD.REGLES.demandes,
+      sam = CTT.samedi(jour()),
+      cols = CTD.COLL.filter((c) => CTT.collActive(c, jour()) && c.ids.some((id) => !CTT.nb(e, id)));
+    const corps = cols.length
+      ? cols
+          .map(
+            (c) =>
+              `<div class="cte-col">${esc(c.nom)}</div><div class="cte-gr">${c.ids
+                .filter((id) => !CTT.nb(e, id))
+                .map((id) => {
+                  const dem = D.includes(id),
+                    sa = C(id).r >= 3 && !sam;
+                  return `<button class="cte-m${dem ? " dem" : ""}${E.sel === id ? " sel" : ""}${sa ? " sam" : ""}" style="--rc:${COUL[C(id).r]}" data-a="cteSel" data-v="${id}" aria-label="${esc(C(id).nom)}, ${RNOM[C(id).r]}${dem ? ", épinglée" : sa ? ", le samedi seulement" : ""}" ${sa || dem ? "disabled" : ""}>${carteH(id, { a: false, im: true, nom: false })}<i>?</i>${dem ? "<em>Épinglée</em>" : sa ? "<em>Samedi</em>" : ""}</button>`;
+                })
+                .join("")}</div>`,
+          )
+          .join("") + `<button class="cte-lien" data-a="cteAlbums">Voir toutes mes collections</button>`
+      : `<div class="cte-vide">Il ne te manque aucune carte. Bravo !</div>`;
+    const s = E.sel && !D.includes(E.sel) && !CTT.nb(e, E.sel) ? E.sel : null;
+    const bas = `<div class="cte-bas">${s ? `<div class="cte-choix">« ${esc(C(s).nom)} » · ${RNOM[C(s).r]}</div>` : '<div class="cte-choix">Touche une carte qui te manque</div>'}<button class="ctm-pap cte-dem" data-a="cteDemander" ${!s || D.length >= R ? "disabled" : ""}>${D.length >= R ? `Tableau complet · ${R} / ${R}` : `Épingler cette carte · ${D.length + (s ? 1 : 0)} / ${R}`}</button></div>`;
+    return { corps, bas };
+  }
+  function rendreE(haut0) {
     if (!E) return;
     const e = CT.etat(),
-      A = amis(),
-      ils = lignesIls(e, A),
       f = E.el.querySelector(".cte-f");
-    const haut = `<div class="cte-poi"></div><div class="cte-h"><h2 id="cte-t">Échanger</h2><button class="ctm-pap cte-x" data-a="cteFin" aria-label="Fermer">${ICO.x}</button></div>${chipsE(e)}<div class="cte-tabs" role="tablist"><button role="tab" aria-selected="${E.onglet === "ils"}" class="${E.onglet === "ils" ? "ctm-pap on" : ""}" data-a="cteTab" data-v="ils">Ils cherchent${ils.some((l) => l.peut) ? " · " + ils.filter((l) => l.peut).length : ""}</button><button role="tab" aria-selected="${E.onglet === "je"}" class="${E.onglet === "je" ? "ctm-pap on" : ""}" data-a="cteTab" data-v="je">Je cherche</button></div>`;
-    let corps = "",
-      bas = "";
-    if (E.onglet === "ils") {
-      const R = recus(e),
-        j = e.dj && e.dj.d === jour() ? e.dj : { r: 0 },
-        place = Math.max(0, CTD.REGLES.donsRecus - j.r);
-      if (R.length)
-        corps += `<div class="cte-st">${R.length > 1 ? "Cadeaux reçus" : "Cadeau reçu"}</div>${R.map(
-          (x, i) =>
-            `<div class="cte-l cad">${vign(x.k)}<div class="cte-tx"><small class="or">${esc(x.nom)} t’a offert</small><b>${esc(C(x.k).nom)}</b></div>${
-              i < place ? `<button class="ctm-pap cte-bt" data-a="cteRanger" data-v="${x.g}">Ranger</button>` : '<span class="cte-et">Demain</span>'
-            }</div>`,
-        ).join("")}${R.length > place ? `<div class="cte-note">${place ? "Les autres" : "Ils"} t’attendront demain (${CTD.REGLES.donsRecus} par jour).</div>` : ""}`;
-      corps += `<div class="cte-st">Tes amis cherchent <small>seuls tes doublons se donnent</small></div>`;
-      if (!SOk()) corps += `<div class="cte-vide">Ouvre le port des amis (onglet Social) pour voir ce que tes amis cherchent.</div>`;
-      else if (!A.length) corps += `<div class="cte-vide">Aucun ami ne peut encore échanger. Ajoute des amis dans le port des amis !</div>`;
-      else if (!ils.length) corps += `<div class="cte-vide">${A.some((a) => a.ok) ? "Tes amis ne cherchent aucune carte pour l’instant." : "Tes nouveaux amis pourront échanger 24 h après être devenus amis."}</div>`;
-      else corps += ils.map((l) => l.h).join("");
-      bas = `<div class="cte-pied">Amis depuis au moins 24 h · aucune notification : tout attend ici.</div>`;
+    let haut, corps, bas;
+    if (E.vue === "epingler") {
+      haut = `<div class="cte-poi"></div><div class="cte-h"><button class="ctm-pap cte-x" data-a="cteVueFin" aria-label="Retour">${ICO.g}</button><h2 id="cte-t">Épingler une carte</h2></div>`;
+      ({ corps, bas } = epinglerE(e));
     } else {
-      const D = demandes(e),
-        R = CTD.REGLES.demandes,
-        sam = CTT.samedi(jour());
-      corps += `<div class="cte-st">Mes demandes · ${D.length} / ${R} <small>visibles par tes amis</small></div>`;
-      corps += D.length
-        ? D.map((id) => `<div class="cte-l">${vign(id)}<div class="cte-tx"><b>${esc(C(id).nom)}</b><small style="color:${COUL[C(id).r]}">${RNOM[C(id).r]}</small></div><button class="ctm-pap cte-bt" data-a="cteRetirer" data-v="${id}">Retirer</button></div>`).join("")
-        : `<div class="cte-vide">Aucune demande. Choisis une carte qui te manque ci-dessous.</div>`;
-      corps += `<div class="cte-st">Cartes qui te manquent <small>touche pour la demander</small></div>`;
-      const cols = CTD.COLL.filter((c) => CTT.collActive(c, jour()) && c.ids.some((id) => !CTT.nb(e, id)));
-      corps += cols.length
-        ? cols
-            .map(
-              (c) =>
-                `<div class="cte-col">${esc(c.nom)}</div><div class="cte-gr">${c.ids
-                  .filter((id) => !CTT.nb(e, id))
-                  .map((id) => {
-                    const dem = D.includes(id),
-                      sa = C(id).r >= 3 && !sam;
-                    return `<button class="cte-m${dem ? " dem" : ""}${E.sel === id ? " sel" : ""}${sa ? " sam" : ""}" style="--rc:${COUL[C(id).r]}" data-a="cteSel" data-v="${id}" aria-label="${esc(C(id).nom)}, ${RNOM[C(id).r]}${dem ? ", demandée" : sa ? ", le samedi seulement" : ""}" ${sa || dem ? "disabled" : ""}>${carteH(id, { a: false, im: true, nom: false })}<i>?</i>${dem ? "<em>Demandée</em>" : sa ? "<em>Samedi</em>" : ""}</button>`;
-                  })
-                  .join("")}</div>`,
-            )
-            .join("")
-        : `<div class="cte-vide">Il ne te manque aucune carte. Bravo !</div>`;
-      corps += `<button class="cte-lien" data-a="cteAlbums">Voir toutes mes collections</button>`;
-      const s = E.sel && !D.includes(E.sel) && !CTT.nb(e, E.sel) ? E.sel : null;
-      bas = `<div class="cte-bas">${s ? `<div class="cte-choix">« ${esc(C(s).nom)} » · ${RNOM[C(s).r]}</div>` : ""}<button class="ctm-pap cte-dem" data-a="cteDemander" ${!s || D.length >= R ? "disabled" : ""}>${D.length >= R ? `Demandes au complet · ${R} / ${R}` : `Demander cette carte · ${D.length + (s ? 1 : 0)} / ${R}`}</button></div>`;
+      haut = `<div class="cte-poi"></div><div class="cte-h"><h2 id="cte-t">Échanger</h2><button class="ctm-pap cte-x" data-a="cteFin" aria-label="Fermer">${ICO.x}</button></div>`;
+      corps = liegeE(e) + recusE(e) + amisE(e, amis());
+      bas = reglesE(e);
     }
-    const y = f.querySelector(".cte-c") ? f.querySelector(".cte-c").scrollTop : 0;
+    const c0 = f.querySelector(".cte-c"),
+      y = haut0 || !c0 ? 0 : c0.scrollTop;
+    f.classList.toggle("ep", E.vue === "epingler");
     f.innerHTML = `${haut}<div class="cte-c">${corps}</div>${bas}`;
     f.querySelector(".cte-c").scrollTop = y;
   }
@@ -235821,12 +236135,14 @@ body.calm .ctk-zeni, body.calm .ctk-scint { animation: none; }
       if (D.length < CTD.REGLES.demandes && !D.includes(id) && !CTT.nb(e, id)) e.dm = { t: Date.now(), l: D.concat(id) };
     });
     E.sel = null;
-    toast(`Demande envoyée à tes amis : « ${C(id).nom} »`);
+    E.vue = null;
+    toast(`« ${C(id).nom} » est épinglée : tes amis la verront`);
     publier();
-    rendreE();
+    rendreE(true);
   }
   function retirerE(id) {
     CT.maj((e) => (e.dm = { t: Date.now(), l: demandes(e).filter((x) => x !== id) }));
+    E && (E.dec = null);
     publier();
     rendreE();
   }
@@ -235889,7 +236205,16 @@ body.calm .ctk-zeni, body.calm .ctk-scint { animation: none; }
     if (K.vue === "zoom") feuille = zoomK(k, e, d);
     else if (K.vue === "conf") feuille = confK(k, e, d);
     else if (K.vue === "choix") feuille = choixK(k, e);
-    K.el.innerHTML = `<div class="ctk-in"><div class="ctk-haut"><button class="ctm-pap ctk-rond" data-a="ctkRetour" aria-label="Retour">${ICO.g}</button><h1>Le kiosque de Zeni</h1><div class="ctm-pap ctk-nb" aria-label="${d} doublons">${ICO.dbl}${d}</div></div><div class="ctk-sc"><img class="ctk-fond" src="${art("kiosque-fond")}" alt=""><img class="ctk-zeni${M ? " ravi" : ""}" src="${art(M ? "zeni-ravi" : "zeni-content")}" alt="Zeni"><img class="ctk-fond" src="${art("kiosque-comptoir")}" alt="">${[0, 1, 2].map((i) => carteK(k, i, e)).join("")}<img class="ctk-fond" src="${art("kiosque-cadre")}" alt=""><div class="ctk-bul" role="status">${bulle}</div>${M ? '<i class="ctk-scint" aria-hidden="true"></i>' : ""}</div>${panneau ? `<div class="ctk-bas">${panneau}</div>` : ""}</div>${feuille}`;
+    K.el.innerHTML = `<div class="ctk-in"><div class="ctk-haut"><button class="ctm-pap ctk-rond" data-a="ctkRetour" aria-label="Retour">${ICO.g}</button><h1>Le kiosque de Zeni</h1><div class="ctm-pap ctk-nb" aria-label="${d} doublons">${ICO.dbl}${d}</div></div><div class="ctk-sc"><img class="ctk-fond" src="${art("kiosque-fond")}" alt=""><img class="ctk-zeni${M ? " ravi" : ""}" src="${art(M ? "zeni-ravi" : "zeni-content")}" alt="Zeni"><img class="ctk-fond" src="${art("kiosque-comptoir")}" alt="">${[0, 1, 2].map((i) => carteK(k, i, e)).join("")}<img class="ctk-fond" src="${art("kiosque-cadre")}" alt=""><div class="ctk-bul" role="status">${bulle}</div>${M ? '<i class="ctk-scint" aria-hidden="true"></i>' : ""}</div>${M ? "" : ardoiseK()}${panneau ? `<div class="ctk-bas">${panneau}</div>` : ""}</div>${feuille}`;
+  }
+  // Ardoise « Les prix de Zeni » sous le comptoir (maquette KiosqueB, 6B) ; cachée en CSS s'il n'y a pas la place.
+  function ardoiseK() {
+    const et = `<img src="${art("etoile-verre")}" alt="">`;
+    const l = RNOM.map(
+      (n, r) =>
+        `<li><span class="ctk-arde" aria-hidden="true">${et.repeat(r + 1)}</span><span class="ctk-ardn">${n}</span><span class="ctk-ardp">${CTD.KIOSQUE.prix[r]}${ICO.dbl}</span></li>`,
+    ).join("");
+    return `<div class="ctk-ardz"><div class="ctk-ard"><div class="ctk-ardo"><b>Les prix de Zeni</b><ul aria-label="Prix en doublons">${l}</ul></div><span>La vitrine change chaque matin</span></div></div>`;
   }
   function zoomK(k, e, d) {
     const id = k.v[K.place],
@@ -235979,7 +236304,7 @@ body.calm .ctk-zeni, body.calm .ctk-scint { animation: none; }
 
   window.ctEchanger = ctEchanger;
   window.ctKiosque = ctKiosque;
-  ctEchanger.etat = () => E && { onglet: E.onglet, sel: E.sel };
+  ctEchanger.etat = () => E && { vue: E.vue, sel: E.sel };
   ctKiosque.etat = () => K && { place: K.place, vue: K.vue, merci: !!K.merci, pay: K.pay };
   // Pour les tests et le tutoriel.
   window.ctEchanges = { amis, recus, cherchees, suivre: () => ((dernierP = null), suivre()) };
@@ -235987,7 +236312,9 @@ body.calm .ctk-zeni, body.calm .ctk-scint { animation: none; }
     accroche();
     Object.assign(act, {
       cteFin: retourE,
-      cteTab: (v) => E && ((E.onglet = v), (E.sel = null), rendreE(), (E.el.querySelector(".cte-c").scrollTop = 0)),
+      cteEpingler: () => E && ((E.vue = "epingler"), (E.sel = null), (E.dec = null), rendreE(true)),
+      cteVueFin: () => E && ((E.vue = null), (E.sel = null), rendreE(true)),
+      ctePin: (id) => E && ((E.dec = E.dec === id ? null : id), rendreE()),
       cteDonner: donnerE,
       cteRanger: rangerE,
       cteSel: (id) => E && ((E.sel = E.sel === id ? null : id), rendreE()),
@@ -236036,20 +236363,13 @@ body.calm .ctk-zeni, body.calm .ctk-scint { animation: none; }
   });
 
   TJ.ajouter("cartes-echanger", {
-    ecran: () => ok() && !!q(".cte.on .cte-tabs") && window.ctEchanger && ctEchanger.etat() && ctEchanger.etat().onglet === "ils",
+    ecran: () => ok() && !!q(".cte.on .cte-liege") && window.ctEchanger && ctEchanger.etat() && !ctEchanger.etat().vue,
     garde: () => !!q(".cte.on"),
     etapes: [
-      { sel: ".cte-chips", t: "Ici, on s’offre des <b>doublons</b> entre amis : 3 dons et 5 cadeaux par jour." },
-      { sel: '.cte-tabs [data-v="ils"]', t: "<b>Ils cherchent</b> : les cartes que tes amis demandent. Touche <b>Donner</b> si tu as un doublon." },
-      {
-        sel: '.cte-tabs [data-v="je"]',
-        geste: "toucher",
-        click: 1,
-        until: () => ctEchanger.etat() && ctEchanger.etat().onglet === "je",
-        t: "<b>Je cherche</b> : demande jusqu’à 3 cartes qui te manquent.",
-      },
-      { sel: ".cte-c", t: "Touche une carte qui te manque, puis <b>Demander</b>. Tes amis la verront." },
-      fin("Les épiques et légendaires se donnent le samedi. Bons échanges ! 🎁"),
+      { sel: ".cte-liege", t: "<b>Il me manque</b> : épingle jusqu’à 3 cartes qui te manquent. Tes amis les verront." },
+      { sel: ".cte-amis", t: "<b>Mes amis cherchent</b> : touche <b>Donner</b> si tu as un doublon de leur carte." },
+      { sel: ".cte-regles", t: "On s’offre des <b>doublons</b> : 3 dons et 5 cadeaux par jour, épiques et légendaires le samedi." },
+      fin("Bons échanges ! 🎁"),
     ],
   });
 

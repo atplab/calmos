@@ -160,6 +160,9 @@
   }
 
   // ================= Échanger =================
+  // Une seule page sur le bois du port (maquette RetenueEchanger, 5B dans le style 5C) : tableau de liège « Il me manque »
+  // (3 demandes épinglées), cadeaux reçus, « Mes amis cherchent » (une note en parchemin par ami), règles sur 3 étiquettes.
+  // vue « epingler » : choisir une carte qui manque pour l'épingler.
   let E = null;
   function ctEchanger(opt = {}) {
     if (typeof CT === "undefined" || !CT.visible() || E) return;
@@ -168,100 +171,133 @@
     const el = document.createElement("div");
     el.className = "cte";
     el.innerHTML = '<div class="cte-voile" data-a="cteFin"></div><div class="cte-f" role="dialog" aria-modal="true" aria-labelledby="cte-t"></div>';
-    E = { el, onglet: "ils", sel: null };
+    E = { el, vue: null, sel: null, dec: null };
     E.fermer = poser(el, retourE, opt.ferme);
     rendreE();
   }
   function retourE() {
     if (!E) return;
+    if (E.vue) return (E.vue = null), (E.sel = null), rendreE(true);
     const f = E.fermer;
     E = null;
     f();
   }
-  function chipsE(e) {
-    const j = e.dj && e.dj.d === jour() ? e.dj : { s: 0, r: 0 },
-      R = CTD.REGLES;
-    return `<div class="cte-chips"><span>Dons ${j.s} / ${R.donsEnvoyes} aujourd’hui</span><span>Reçus ${j.r} / ${R.donsRecus}</span><span>${CTT.samedi(jour()) ? "C’est samedi : épiques et légendaires permis" : "Épiques et légendaires : le samedi"}</span></div>`;
-  }
-  // Lignes « Tes amis cherchent ».
-  function lignesIls(e, A) {
-    const j = e.dj && e.dj.d === jour() ? e.dj : { s: 0 },
-      L = [];
-    for (const a of A) {
-      if (!a.ok) continue;
-      for (const id of a.p.ct.d) {
-        const n = CTT.nb(e, id),
-          deja = (e.s || []).some((x) => x.f === a.f && x.k === id);
-        let act = "";
-        if (deja) act = '<span class="cte-et ok">Offerte</span>';
-        else if (n < 2) act = '<span class="cte-et">Pas de doublon</span>';
-        else if (!CTT.donnable(id, jour())) act = '<span class="cte-et">Samedi seulement</span>';
-        else if (j.s >= CTD.REGLES.donsEnvoyes) act = '<span class="cte-et">Demain</span>';
-        else act = `<button class="ctm-pap cte-bt" data-a="cteDonner" data-v="${esc(a.f)}|${id}">Donner</button>`;
-        L.push({
-          peut: act.includes("cteDonner"),
-          h: `<div class="cte-l"><span class="cte-av">${typeof socAv === "function" ? socAv(a.f) : ""}</span>${vign(id)}<div class="cte-tx"><small>${esc(a.nom)} cherche</small><b>${esc(C(id).nom)}</b><small style="color:${COUL[C(id).r]}">${RNOM[C(id).r]} · ${n > 1 ? "tu en as " + (n - 1) : n ? "pas de doublon chez toi" : "pas encore chez toi"}</small></div>${act}</div>`,
-        });
-      }
+  const ROT = [-2, 1.5, -1];
+  // Tableau de liège : les demandes épinglées puis les places libres.
+  function liegeE(e) {
+    const D = demandes(e),
+      R = CTD.REGLES.demandes,
+      manque = CTD.COLL.some((c) => CTT.collActive(c, jour()) && c.ids.some((id) => !CTT.nb(e, id)));
+    let g = "";
+    for (let i = 0; i < R; i++) {
+      const id = D[i],
+        r = `transform:rotate(${ROT[i % 3]}deg)`;
+      if (id) {
+        const dec = E.dec === id;
+        g += `<div class="cte-pin" style="${r};--rc:${COUL[C(id).r]}"><i class="cte-pun" aria-hidden="true"></i><button class="cte-pinb" data-a="ctePin" data-v="${id}" aria-label="${esc(C(id).nom)}, épinglée pour tes amis${dec ? "" : " : toucher pour la décrocher"}">${img(id)}<b>${esc(C(id).nom)}</b>${dec ? "" : "<small>Épinglée pour tes amis</small>"}</button>${dec ? `<button class="cte-dec" data-a="cteRetirer" data-v="${id}">Décrocher</button>` : ""}</div>`;
+      } else
+        g += `<button class="cte-libre" style="${r}" data-a="cteEpingler" ${manque ? "" : "disabled"}><span aria-hidden="true">+</span>${manque ? "Épingler" : "Rien ne manque"}</button>`;
     }
-    return L;
+    return `<div class="cte-liege"><div class="cte-lh"><b>Il me manque</b><span>${D.length} / ${R} demande${R > 1 ? "s" : ""}</span></div><div class="cte-lg">${g}</div></div>`;
   }
-  function rendreE() {
+  const avE = (a) => `<span class="cte-av">${typeof socAv === "function" ? socAv(a.f) : esc(a.nom.charAt(0))}</span>`;
+  // Notes « Mes amis cherchent » : une par ami (depuis 24 h) qui cherche quelque chose.
+  function amisE(e, A) {
+    const j = e.dj && e.dj.d === jour() ? e.dj : { s: 0 },
+      ok = A.filter((a) => a.ok),
+      avec = ok.filter((a) => a.p.ct.d.length);
+    let h = "";
+    for (const a of avec) {
+      const lignes = a.p.ct.d
+        .filter((id) => C(id))
+        .map((id) => {
+          const n = CTT.nb(e, id),
+            deja = (e.s || []).some((x) => x.f === a.f && x.k === id);
+          let act = "";
+          if (deja) act = '<span class="cte-et ok">Offerte</span>';
+          else if (n >= 2 && !CTT.donnable(id, jour())) act = '<span class="cte-et">Samedi seulement</span>';
+          else if (n >= 2 && j.s >= CTD.REGLES.donsEnvoyes) act = '<span class="cte-et">Demain</span>';
+          else if (n >= 2) act = `<button class="cte-don" data-a="cteDonner" data-v="${esc(a.f)}|${id}">Donner</button>`;
+          const ch = n > 1 ? `tu en as ${n - 1}` : n ? "pas en double chez toi" : "pas encore chez toi";
+          return `<span class="cte-ar"><span class="cte-at">cherche <b style="--rc:${COUL[C(id).r]}">${esc(C(id).nom)}</b> · ${ch}</span>${act}</span>`;
+        })
+        .join("");
+      h += `<div class="cte-ami">${avE(a)}<span class="cte-an"><b>${esc(a.nom)}</b>${lignes}</span></div>`;
+    }
+    let vide = "";
+    if (!SOk()) vide = "Ouvre le port des amis (onglet Social) pour voir ce que tes amis cherchent.";
+    else if (!A.length) vide = "Aucun ami ne peut encore échanger. Ajoute des amis dans le port des amis !";
+    else if (!ok.length) vide = "Tes nouveaux amis pourront échanger 24 h après être devenus amis.";
+    else if (!avec.length) vide = ok.length > 1 ? `Tes ${ok.length} amis ne cherchent rien pour l’instant.` : "Ton ami ne cherche rien pour l’instant.";
+    else if (ok.length > avec.length) {
+      const k = ok.length - avec.length;
+      vide = k > 1 ? `Tes ${k} autres amis ne cherchent rien pour l’instant.` : "Ton autre ami ne cherche rien pour l’instant.";
+    }
+    const nv = A.length - ok.length;
+    if (nv && ok.length) vide += `${vide ? " " : ""}${nv > 1 ? `${nv} nouveaux amis pourront échanger` : "Un nouvel ami pourra échanger"} 24 h après être devenus amis.`;
+    return `<div class="cte-amis"><div class="cte-st">Mes amis cherchent</div>${h}${vide ? `<div class="cte-vide">${vide}</div>` : ""}</div>`;
+  }
+  // Cadeaux reçus pas encore rangés (5 par jour).
+  function recusE(e) {
+    const R = recus(e);
+    if (!R.length) return "";
+    const j = e.dj && e.dj.d === jour() ? e.dj : { r: 0 },
+      place = Math.max(0, CTD.REGLES.donsRecus - j.r);
+    return `<div class="cte-st">${R.length > 1 ? "Cadeaux reçus" : "Cadeau reçu"}</div>${R.map(
+      (x, i) =>
+        `<div class="cte-ami cad">${vign(x.k)}<span class="cte-an"><small>${esc(x.nom)} t’a offert</small><b>${esc(C(x.k).nom)}</b></span>${
+          i < place ? `<button class="cte-don" data-a="cteRanger" data-v="${x.g}">Ranger</button>` : '<span class="cte-et">Demain</span>'
+        }</div>`,
+    ).join("")}${R.length > place ? `<div class="cte-vide">${place ? "Les autres" : "Ils"} t’attendront demain (${CTD.REGLES.donsRecus} par jour).</div>` : ""}`;
+  }
+  // Les règles sur 3 étiquettes en parchemin.
+  function reglesE(e) {
+    const j = e.dj && e.dj.d === jour() ? e.dj : { s: 0, r: 0 },
+      R = CTD.REGLES,
+      sam = CTT.samedi(jour());
+    return `<div class="cte-regles"><span style="transform:rotate(-1.5deg)"><b>${j.s} / ${R.donsEnvoyes}</b><small>dons aujourd’hui</small></span><span style="transform:rotate(1deg)"><b>${j.r} / ${R.donsRecus}</b><small>reçus</small></span><span style="transform:rotate(-.8deg)"><b>${sam ? "Samedi !" : "Samedi"}</b><small>${sam ? "épiques permises" : "épiques, légendaires"}</small></span></div><div class="cte-pied">Amis depuis au moins 24 h · aucune notification</div>`;
+  }
+  // Choisir une carte à épingler.
+  function epinglerE(e) {
+    const D = demandes(e),
+      R = CTD.REGLES.demandes,
+      sam = CTT.samedi(jour()),
+      cols = CTD.COLL.filter((c) => CTT.collActive(c, jour()) && c.ids.some((id) => !CTT.nb(e, id)));
+    const corps = cols.length
+      ? cols
+          .map(
+            (c) =>
+              `<div class="cte-col">${esc(c.nom)}</div><div class="cte-gr">${c.ids
+                .filter((id) => !CTT.nb(e, id))
+                .map((id) => {
+                  const dem = D.includes(id),
+                    sa = C(id).r >= 3 && !sam;
+                  return `<button class="cte-m${dem ? " dem" : ""}${E.sel === id ? " sel" : ""}${sa ? " sam" : ""}" style="--rc:${COUL[C(id).r]}" data-a="cteSel" data-v="${id}" aria-label="${esc(C(id).nom)}, ${RNOM[C(id).r]}${dem ? ", épinglée" : sa ? ", le samedi seulement" : ""}" ${sa || dem ? "disabled" : ""}>${carteH(id, { a: false, im: true, nom: false })}<i>?</i>${dem ? "<em>Épinglée</em>" : sa ? "<em>Samedi</em>" : ""}</button>`;
+                })
+                .join("")}</div>`,
+          )
+          .join("") + `<button class="cte-lien" data-a="cteAlbums">Voir toutes mes collections</button>`
+      : `<div class="cte-vide">Il ne te manque aucune carte. Bravo !</div>`;
+    const s = E.sel && !D.includes(E.sel) && !CTT.nb(e, E.sel) ? E.sel : null;
+    const bas = `<div class="cte-bas">${s ? `<div class="cte-choix">« ${esc(C(s).nom)} » · ${RNOM[C(s).r]}</div>` : '<div class="cte-choix">Touche une carte qui te manque</div>'}<button class="ctm-pap cte-dem" data-a="cteDemander" ${!s || D.length >= R ? "disabled" : ""}>${D.length >= R ? `Tableau complet · ${R} / ${R}` : `Épingler cette carte · ${D.length + (s ? 1 : 0)} / ${R}`}</button></div>`;
+    return { corps, bas };
+  }
+  function rendreE(haut0) {
     if (!E) return;
     const e = CT.etat(),
-      A = amis(),
-      ils = lignesIls(e, A),
       f = E.el.querySelector(".cte-f");
-    const haut = `<div class="cte-poi"></div><div class="cte-h"><h2 id="cte-t">Échanger</h2><button class="ctm-pap cte-x" data-a="cteFin" aria-label="Fermer">${ICO.x}</button></div>${chipsE(e)}<div class="cte-tabs" role="tablist"><button role="tab" aria-selected="${E.onglet === "ils"}" class="${E.onglet === "ils" ? "ctm-pap on" : ""}" data-a="cteTab" data-v="ils">Ils cherchent${ils.some((l) => l.peut) ? " · " + ils.filter((l) => l.peut).length : ""}</button><button role="tab" aria-selected="${E.onglet === "je"}" class="${E.onglet === "je" ? "ctm-pap on" : ""}" data-a="cteTab" data-v="je">Je cherche</button></div>`;
-    let corps = "",
-      bas = "";
-    if (E.onglet === "ils") {
-      const R = recus(e),
-        j = e.dj && e.dj.d === jour() ? e.dj : { r: 0 },
-        place = Math.max(0, CTD.REGLES.donsRecus - j.r);
-      if (R.length)
-        corps += `<div class="cte-st">${R.length > 1 ? "Cadeaux reçus" : "Cadeau reçu"}</div>${R.map(
-          (x, i) =>
-            `<div class="cte-l cad">${vign(x.k)}<div class="cte-tx"><small class="or">${esc(x.nom)} t’a offert</small><b>${esc(C(x.k).nom)}</b></div>${
-              i < place ? `<button class="ctm-pap cte-bt" data-a="cteRanger" data-v="${x.g}">Ranger</button>` : '<span class="cte-et">Demain</span>'
-            }</div>`,
-        ).join("")}${R.length > place ? `<div class="cte-note">${place ? "Les autres" : "Ils"} t’attendront demain (${CTD.REGLES.donsRecus} par jour).</div>` : ""}`;
-      corps += `<div class="cte-st">Tes amis cherchent <small>seuls tes doublons se donnent</small></div>`;
-      if (!SOk()) corps += `<div class="cte-vide">Ouvre le port des amis (onglet Social) pour voir ce que tes amis cherchent.</div>`;
-      else if (!A.length) corps += `<div class="cte-vide">Aucun ami ne peut encore échanger. Ajoute des amis dans le port des amis !</div>`;
-      else if (!ils.length) corps += `<div class="cte-vide">${A.some((a) => a.ok) ? "Tes amis ne cherchent aucune carte pour l’instant." : "Tes nouveaux amis pourront échanger 24 h après être devenus amis."}</div>`;
-      else corps += ils.map((l) => l.h).join("");
-      bas = `<div class="cte-pied">Amis depuis au moins 24 h · aucune notification : tout attend ici.</div>`;
+    let haut, corps, bas;
+    if (E.vue === "epingler") {
+      haut = `<div class="cte-poi"></div><div class="cte-h"><button class="ctm-pap cte-x" data-a="cteVueFin" aria-label="Retour">${ICO.g}</button><h2 id="cte-t">Épingler une carte</h2></div>`;
+      ({ corps, bas } = epinglerE(e));
     } else {
-      const D = demandes(e),
-        R = CTD.REGLES.demandes,
-        sam = CTT.samedi(jour());
-      corps += `<div class="cte-st">Mes demandes · ${D.length} / ${R} <small>visibles par tes amis</small></div>`;
-      corps += D.length
-        ? D.map((id) => `<div class="cte-l">${vign(id)}<div class="cte-tx"><b>${esc(C(id).nom)}</b><small style="color:${COUL[C(id).r]}">${RNOM[C(id).r]}</small></div><button class="ctm-pap cte-bt" data-a="cteRetirer" data-v="${id}">Retirer</button></div>`).join("")
-        : `<div class="cte-vide">Aucune demande. Choisis une carte qui te manque ci-dessous.</div>`;
-      corps += `<div class="cte-st">Cartes qui te manquent <small>touche pour la demander</small></div>`;
-      const cols = CTD.COLL.filter((c) => CTT.collActive(c, jour()) && c.ids.some((id) => !CTT.nb(e, id)));
-      corps += cols.length
-        ? cols
-            .map(
-              (c) =>
-                `<div class="cte-col">${esc(c.nom)}</div><div class="cte-gr">${c.ids
-                  .filter((id) => !CTT.nb(e, id))
-                  .map((id) => {
-                    const dem = D.includes(id),
-                      sa = C(id).r >= 3 && !sam;
-                    return `<button class="cte-m${dem ? " dem" : ""}${E.sel === id ? " sel" : ""}${sa ? " sam" : ""}" style="--rc:${COUL[C(id).r]}" data-a="cteSel" data-v="${id}" aria-label="${esc(C(id).nom)}, ${RNOM[C(id).r]}${dem ? ", demandée" : sa ? ", le samedi seulement" : ""}" ${sa || dem ? "disabled" : ""}>${carteH(id, { a: false, im: true, nom: false })}<i>?</i>${dem ? "<em>Demandée</em>" : sa ? "<em>Samedi</em>" : ""}</button>`;
-                  })
-                  .join("")}</div>`,
-            )
-            .join("")
-        : `<div class="cte-vide">Il ne te manque aucune carte. Bravo !</div>`;
-      corps += `<button class="cte-lien" data-a="cteAlbums">Voir toutes mes collections</button>`;
-      const s = E.sel && !D.includes(E.sel) && !CTT.nb(e, E.sel) ? E.sel : null;
-      bas = `<div class="cte-bas">${s ? `<div class="cte-choix">« ${esc(C(s).nom)} » · ${RNOM[C(s).r]}</div>` : ""}<button class="ctm-pap cte-dem" data-a="cteDemander" ${!s || D.length >= R ? "disabled" : ""}>${D.length >= R ? `Demandes au complet · ${R} / ${R}` : `Demander cette carte · ${D.length + (s ? 1 : 0)} / ${R}`}</button></div>`;
+      haut = `<div class="cte-poi"></div><div class="cte-h"><h2 id="cte-t">Échanger</h2><button class="ctm-pap cte-x" data-a="cteFin" aria-label="Fermer">${ICO.x}</button></div>`;
+      corps = liegeE(e) + recusE(e) + amisE(e, amis());
+      bas = reglesE(e);
     }
-    const y = f.querySelector(".cte-c") ? f.querySelector(".cte-c").scrollTop : 0;
+    const c0 = f.querySelector(".cte-c"),
+      y = haut0 || !c0 ? 0 : c0.scrollTop;
+    f.classList.toggle("ep", E.vue === "epingler");
     f.innerHTML = `${haut}<div class="cte-c">${corps}</div>${bas}`;
     f.querySelector(".cte-c").scrollTop = y;
   }
@@ -292,12 +328,14 @@
       if (D.length < CTD.REGLES.demandes && !D.includes(id) && !CTT.nb(e, id)) e.dm = { t: Date.now(), l: D.concat(id) };
     });
     E.sel = null;
-    toast(`Demande envoyée à tes amis : « ${C(id).nom} »`);
+    E.vue = null;
+    toast(`« ${C(id).nom} » est épinglée : tes amis la verront`);
     publier();
-    rendreE();
+    rendreE(true);
   }
   function retirerE(id) {
     CT.maj((e) => (e.dm = { t: Date.now(), l: demandes(e).filter((x) => x !== id) }));
+    E && (E.dec = null);
     publier();
     rendreE();
   }
@@ -360,7 +398,16 @@
     if (K.vue === "zoom") feuille = zoomK(k, e, d);
     else if (K.vue === "conf") feuille = confK(k, e, d);
     else if (K.vue === "choix") feuille = choixK(k, e);
-    K.el.innerHTML = `<div class="ctk-in"><div class="ctk-haut"><button class="ctm-pap ctk-rond" data-a="ctkRetour" aria-label="Retour">${ICO.g}</button><h1>Le kiosque de Zeni</h1><div class="ctm-pap ctk-nb" aria-label="${d} doublons">${ICO.dbl}${d}</div></div><div class="ctk-sc"><img class="ctk-fond" src="${art("kiosque-fond")}" alt=""><img class="ctk-zeni${M ? " ravi" : ""}" src="${art(M ? "zeni-ravi" : "zeni-content")}" alt="Zeni"><img class="ctk-fond" src="${art("kiosque-comptoir")}" alt="">${[0, 1, 2].map((i) => carteK(k, i, e)).join("")}<img class="ctk-fond" src="${art("kiosque-cadre")}" alt=""><div class="ctk-bul" role="status">${bulle}</div>${M ? '<i class="ctk-scint" aria-hidden="true"></i>' : ""}</div>${panneau ? `<div class="ctk-bas">${panneau}</div>` : ""}</div>${feuille}`;
+    K.el.innerHTML = `<div class="ctk-in"><div class="ctk-haut"><button class="ctm-pap ctk-rond" data-a="ctkRetour" aria-label="Retour">${ICO.g}</button><h1>Le kiosque de Zeni</h1><div class="ctm-pap ctk-nb" aria-label="${d} doublons">${ICO.dbl}${d}</div></div><div class="ctk-sc"><img class="ctk-fond" src="${art("kiosque-fond")}" alt=""><img class="ctk-zeni${M ? " ravi" : ""}" src="${art(M ? "zeni-ravi" : "zeni-content")}" alt="Zeni"><img class="ctk-fond" src="${art("kiosque-comptoir")}" alt="">${[0, 1, 2].map((i) => carteK(k, i, e)).join("")}<img class="ctk-fond" src="${art("kiosque-cadre")}" alt=""><div class="ctk-bul" role="status">${bulle}</div>${M ? '<i class="ctk-scint" aria-hidden="true"></i>' : ""}</div>${M ? "" : ardoiseK()}${panneau ? `<div class="ctk-bas">${panneau}</div>` : ""}</div>${feuille}`;
+  }
+  // Ardoise « Les prix de Zeni » sous le comptoir (maquette KiosqueB, 6B) ; cachée en CSS s'il n'y a pas la place.
+  function ardoiseK() {
+    const et = `<img src="${art("etoile-verre")}" alt="">`;
+    const l = RNOM.map(
+      (n, r) =>
+        `<li><span class="ctk-arde" aria-hidden="true">${et.repeat(r + 1)}</span><span class="ctk-ardn">${n}</span><span class="ctk-ardp">${CTD.KIOSQUE.prix[r]}${ICO.dbl}</span></li>`,
+    ).join("");
+    return `<div class="ctk-ardz"><div class="ctk-ard"><div class="ctk-ardo"><b>Les prix de Zeni</b><ul aria-label="Prix en doublons">${l}</ul></div><span>La vitrine change chaque matin</span></div></div>`;
   }
   function zoomK(k, e, d) {
     const id = k.v[K.place],
@@ -450,7 +497,7 @@
 
   window.ctEchanger = ctEchanger;
   window.ctKiosque = ctKiosque;
-  ctEchanger.etat = () => E && { onglet: E.onglet, sel: E.sel };
+  ctEchanger.etat = () => E && { vue: E.vue, sel: E.sel };
   ctKiosque.etat = () => K && { place: K.place, vue: K.vue, merci: !!K.merci, pay: K.pay };
   // Pour les tests et le tutoriel.
   window.ctEchanges = { amis, recus, cherchees, suivre: () => ((dernierP = null), suivre()) };
@@ -458,7 +505,9 @@
     accroche();
     Object.assign(act, {
       cteFin: retourE,
-      cteTab: (v) => E && ((E.onglet = v), (E.sel = null), rendreE(), (E.el.querySelector(".cte-c").scrollTop = 0)),
+      cteEpingler: () => E && ((E.vue = "epingler"), (E.sel = null), (E.dec = null), rendreE(true)),
+      cteVueFin: () => E && ((E.vue = null), (E.sel = null), rendreE(true)),
+      ctePin: (id) => E && ((E.dec = E.dec === id ? null : id), rendreE()),
       cteDonner: donnerE,
       cteRanger: rangerE,
       cteSel: (id) => E && ((E.sel = E.sel === id ? null : id), rendreE()),
