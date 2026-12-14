@@ -432,9 +432,13 @@
     };
     G.CT = {
       etat,
-      visible: () => !st.get("ct:off", false),
+      // Mode calme : bouteilles masquées tant que l'avertissement n'est pas accepté (ct:calm = 1 ; 0 = refusé).
+      visible: () =>
+        !st.get("ct:off", false) &&
+        !(G.document && G.document.body && G.document.body.classList.contains("calm") && st.get("ct:calm", null) !== 1),
       montrer(on) {
         st.set("ct:off", !on);
+        on && st.set("ct:calm", 1);
         try {
           G.dispatchEvent(new CustomEvent("calmos-cartes", { detail: { visible: !!on } }));
         } catch (e) {}

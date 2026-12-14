@@ -199,3 +199,5 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1852 · gs1104 (cartes) : Kiosque, prix ×2 (4, 8, 16, 30, 60 doublons ; tuto mis à jour) ; icône doublons = deux cartes empilées en SVG (ICO.dbl, taille en em).
 - v1853 · gs1105 (cartes) : albums, étoiles de rareté (tuiles de Mon album, pastille de rareté d'une collection) en verre de mer (etoile-verre) au lieu de l'ancienne étoile de mer ; pastille des tuiles en parchemin.
 - v1850 · gs1102 (cartes) : ordre des sorties changé, gardiens le 26/12 avant les abysses le 02/01.
+- v1854 · gs1106 (cartes) : mode calme, avertissement « Les bouteilles à la mer » à la 1re visite de la page Jeux (ct:calm 1 gardées / 0 cachées) ; tant que non accepté, bouteilles, bouton et lignes de victoire masqués en mode calme ; le réglage Cartes à collectionner les réactive.
+- v1855 · gs1107 (cartes) : texte de l'avertissement des bouteilles en mode calme adouci.

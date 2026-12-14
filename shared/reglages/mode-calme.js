@@ -22,7 +22,41 @@
     }
   };
   window.CALM = on;
-  const sync = () => document.body.classList.toggle("calm", on());
+  let avant = null;
+  const sync = () => {
+    const c = on();
+    document.body.classList.toggle("calm", c);
+    // Changement de mode : les bouteilles peuvent apparaître ou disparaître (CT.visible).
+    if (avant !== null && avant !== c)
+      try {
+        dispatchEvent(new CustomEvent("calmos-cartes", { detail: { visible: window.CT ? CT.visible() : !1 } }));
+      } catch (e) {}
+    avant = c;
+    c && bouteilles();
+  };
+  /* Bouteilles à la mer : 1re fois en mode calme (page Jeux), on demande si on les garde. */
+  const bouteilles = () => {
+    try {
+      if (!window.CT || st.get("ct:off", !1) || st.get("ct:calm", null) !== null) return;
+      if (typeof cur !== "undefined" && cur !== null) return;
+      if (!document.querySelector(".tile") || document.querySelector(".cmq,#apm,.sfr")) return;
+    } catch (e) {
+      return;
+    }
+    const o = document.createElement("div");
+    o.className = "cmq";
+    o.innerHTML = `<div class="cmqp" role="dialog" aria-label="Bouteilles à la mer"><div style="font-size:30px">🍾</div><h2>Les bouteilles à la mer</h2><p>En jouant, tu reçois parfois des bouteilles remplies de cartes à collectionner : une petite surprise à ouvrir. Certains aiment cette attente, d’autres préfèrent un mode calme sans compteur ni récompense, car compléter les albums peut donner envie de jouer « encore un peu ».</p><button class="btn" data-x="y">Garder les bouteilles</button><button class="btn alt" data-x="n">Les cacher en mode calme</button><p class="cmn" style="margin:6px 0 0">Tes bouteilles restent de côté. Tu pourras changer d’avis dans Réglages › Cartes à collectionner.</p></div>`;
+    document.body.appendChild(o);
+    o.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-x]");
+      if (!b) return;
+      st.set("ct:calm", b.dataset.x === "y" ? 1 : 0);
+      o.remove();
+      try {
+        dispatchEvent(new CustomEvent("calmos-cartes", { detail: { visible: CT.visible() } }));
+      } catch (e) {}
+    });
+  };
   sync();
   setInterval(sync, 1500);
   /* les vérifications « mouvement réduit » existantes suivent le mode calme */
