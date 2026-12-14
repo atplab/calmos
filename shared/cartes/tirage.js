@@ -4,7 +4,8 @@
    de la bouteille, au moins peu commune). « Nouvelle » = ni possédée, ni déjà dans une bouteille fermée.
    État (clé ct:e, synchronisée avec le compte) : { v: 2, f: bouteilles sans nouveauté,
    b: [{ i: id unique (texte), c: couleur, s: source, t: date, k: [ids des cartes] }], n: { idCarte: exemplaires },
-   o: [ids des OUVBOUT dernières bouteilles ouvertes, pour qu'un autre appareil ne les fasse pas revenir] }.
+   o: [ids des OUVBOUT dernières bouteilles ouvertes, pour qu'un autre appareil ne les fasse pas revenir],
+   p: compteur des niveaux joués (jouer) }.
    Fusion entre appareils (fusionner) : bouteilles fermées réunies par id, exemplaires et filet au maximum.
    CTT = fonctions pures (aussi pour Node / la simulation) ; CT = version de l'appli, sauvegardée avec st. */
 (function (G) {
@@ -55,6 +56,9 @@
     // d'aquarium récompensé (absent = pas encore initialisé).
     if (e.j && JOUR.test(e.j.d)) r.j = { d: e.j.d, p: (Array.isArray(e.j.p) ? e.j.p : []).filter((x) => JOUR.test(x) && x <= e.j.d).sort().slice(-REGLES.reserve) };
     if (e.a > 0) r.a = e.a | 0;
+    // p = compteur des niveaux joués { d: dernier jour compté, n: niveaux vers la prochaine bouteille (gardés d'un jour
+    // à l'autre), g: bouteilles gagnées en jouant ce jour-là }.
+    if (e.p && JOUR.test(e.p.d)) r.p = { d: e.p.d, n: Math.min(REGLES.jeuPas - 1, Math.max(0, e.p.n | 0)), g: Math.min(REGLES.jeuMax, Math.max(0, e.p.g | 0)) };
     // Étape 7 : c = collections dont le coffre a été donné (une seule fois, tous appareils confondus).
     const cs = (Array.isArray(e.c) ? e.c : []).filter((id) => COLL.some((c) => c.id === id));
     if (cs.length) r.c = [...new Set(cs)].sort();
@@ -101,6 +105,11 @@
       r.j = !x || !y ? Object.assign({}, x || y) : x.d !== y.d ? Object.assign({}, x.d > y.d ? x : y) : { d: x.d, p: x.p.filter((d) => y.p.includes(d)) };
     }
     if (a.a || b.a) r.a = Math.max(a.a || 0, b.a || 0);
+    // Compteur des niveaux : le jour le plus récent gagne ; même jour = celui qui est allé le plus loin.
+    if (a.p || b.p) {
+      const x = a.p, y = b.p, loin = (q) => q.g * REGLES.jeuPas + q.n;
+      r.p = Object.assign({}, !x || !y ? x || y : x.d !== y.d ? (x.d > y.d ? x : y) : loin(x) >= loin(y) ? x : y);
+    }
     if (a.c || b.c) r.c = [...new Set([...(a.c || []), ...(b.c || [])])].sort();
     // Étape 8.
     if (a.u || b.u) {
@@ -126,6 +135,26 @@
       else r.k = Object.assign({}, x.x.length >= y.x.length ? x : y);
     }
     return r;
+  }
+  // Compteur des niveaux joués (synchronisé) : niveaux vers la prochaine bouteille gardés d'un jour à l'autre ;
+  // g (bouteilles gagnées en jouant) repart à 0 chaque jour. Plafond jeuMax atteint : les niveaux ne comptent plus.
+  const progres = (e, d) => (e.p ? { d, n: e.p.n, g: e.p.d === d ? e.p.g : 0 } : { d, n: 0, g: 0 });
+  const prochaine = (e, d) => {
+    const p = progres(e, d);
+    return p.g >= REGLES.jeuMax ? 0 : REGLES.jeuPas - p.n;
+  };
+  // Un niveau réussi le jour d : renvoie la bouteille gagnée ou null. opt : { rng, t } (pour recevoir).
+  function jouer(e, d, opt = {}) {
+    const p = progres(e, d);
+    if (p.g >= REGLES.jeuMax) return null;
+    let b = null;
+    if (++p.n >= REGLES.jeuPas) {
+      p.n = 0;
+      b = recevoir(e, couleurJeu(opt.rng), "jeu", Object.assign({ jour: d }, opt));
+      if (b) p.g++; // marée pleine (REGLES.max) : bouteille perdue, comme avant
+    }
+    e.p = p;
+    return b;
   }
   const egal = (a, b) => JSON.stringify(propre(a)) === JSON.stringify(propre(b));
   const collActive = (c, jour) => (!c.debut || jour >= c.debut) && (!c.fin || jour <= c.fin);
@@ -390,7 +419,7 @@
     return { pay, tot };
   }
 
-  const CTT = { nb, gagner, samedi, donnable, jourDons, donner, ranger, finDon, kiosqueJour, troquer, proposer, collActive, alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque, cadeau, prendreCadeau, couleurCadeau, aquarium, couleurAq };
+  const CTT = { progres, prochaine, jouer, nb, gagner, samedi, donnable, jourDons, donner, ranger, finDon, kiosqueJour, troquer, proposer, collActive, alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque, cadeau, prendreCadeau, couleurCadeau, aquarium, couleurAq };
   G.CTT = CTT;
   if (typeof module !== "undefined") module.exports = CTT;
 
@@ -457,29 +486,33 @@
       nombre: () => etat().b.length,
       // Bouteilles fermées, de la plus ancienne à la plus récente (couleurs pour le bouton de la page Jeux).
       bouteilles: () => etat().b.slice(),
-      // Niveaux joués aujourd'hui (clé ct:j = { d: jour, n: niveaux, g: bouteilles gagnées en jouant }, propre à
-      // l'appareil).
+      // Compteur des niveaux joués (e.p, synchronisé ; voir jouer). Ancienne clé ct:j (propre à l'appareil, remise à
+      // zéro chaque jour) reprise une fois : ce qui restait ce jour-là continue.
       jour() {
-        const j = st.get("ct:j", null),
+        const e = etat(),
           d = jourDe(Date.now());
-        return j && j.d === d ? { d, n: j.n | 0, g: j.g | 0 } : { d, n: 0, g: 0 };
+        if (!e.p) {
+          const j = st.get("ct:j", null);
+          if (j && JOUR.test(j.d) && (j.n | 0) > 0) {
+            const g = Math.min(REGLES.jeuMax, j.g | 0);
+            e.p = { d: j.d, n: g >= REGLES.jeuMax ? 0 : (j.n | 0) % REGLES.jeuPas, g };
+            st.set(K, e);
+          }
+        }
+        return progres(e, d);
       },
       // Niveaux avant la prochaine bouteille gagnée en jouant ; 0 = plafond du jour atteint (« demain »).
       prochaine() {
-        const j = G.CT.jour();
-        return j.g >= REGLES.jeuMax ? 0 : REGLES.jeuPas - (j.n % REGLES.jeuPas);
+        G.CT.jour();
+        return prochaine(etat(), jourDe(Date.now()));
       },
       // Un niveau réussi (n'importe quel jeu) : 1 bouteille tous les jeuPas niveaux, jeuMax par jour.
       niveauJoue() {
-        const j = G.CT.jour();
-        j.n++;
-        let b = null;
-        if (j.g < REGLES.jeuMax && j.n % REGLES.jeuPas === 0) {
-          const e = etat();
-          b = recevoir(e, couleurJeu(), "jeu");
-          if (b) st.set(K, e), j.g++;
-        }
-        st.set("ct:j", j);
+        G.CT.jour();
+        const e = etat(),
+          av = JSON.stringify(e.p),
+          b = jouer(e, jourDe(Date.now()));
+        if (b || JSON.stringify(e.p) !== av) st.set(K, e);
         return b;
       },
       // Cadeau du jour : jours en réserve (couleurs) ; prendreCadeau() les reçoit.

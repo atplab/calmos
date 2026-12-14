@@ -57,7 +57,12 @@ function partie(P, graine) {
     for (; reserve > 0; reserve--) recoit(reserve === 1 && dim ? "v" : "p", "jour", jour);
     // En jouant.
     const niv = P.niv[0] + Math.floor(rng() * (P.niv[1] - P.niv[0] + 1));
-    for (let i = 0; i < Math.min(D.REGLES.jeuMax, Math.floor(niv / D.REGLES.jeuPas)); i++) recoit(T.couleurJeu(rng), "jeu", jour);
+    // En jouant : compteur gardé d'un jour à l'autre (T.jouer).
+    for (let i = 0; i < niv; i++) {
+      const f0 = e.f,
+        b = T.jouer(e, jour, { rng, t: 1 });
+      if (b) bout++, srcs.jeu++, f0 >= D.REGLES.filet && e.f === 0 && filet++;
+    }
     // Aquarium.
     aqXp += P.aqSem / 7 / P.pJour;
     while (aqXp >= 1) {
@@ -166,5 +171,87 @@ for (const P of PROFILS) {
     for (const id in maxN) if ((M.n[id] || 0) < maxN[id]) err("carte");
   }
   console.log(`\n== Fusion entre 2 appareils : 300 parties, ${erreurs ? "ERREURS " + JSON.stringify(E) : "aucune perte ni bouteille revenue"} · bouteille ouverte sur les 2 avant synchro : ${doubles}`);
+  if (erreurs) process.exitCode = 1;
+})();
+
+// Compteur des niveaux joués (retouches, étape 1) : gardé d'un jour à l'autre, plafond par jour, synchro entre appareils.
+(function compteur() {
+  const R = D.REGLES,
+    E = {};
+  let erreurs = 0;
+  const err = (k) => (erreurs++, (E[k] = (E[k] || 0) + 1));
+  const jourN = (n) => T.jourDe(new Date(2026, 11, 14 + n, 12));
+  const jouerN = (e, d, n, rng) => {
+    let b = 0;
+    for (let i = 0; i < n; i++) if (T.jouer(e, d, { rng, t: 1 })) b++;
+    return b;
+  };
+  // Cas demandé : 4 niveaux hier → il en reste 2 aujourd'hui ; 2 de plus → une bouteille.
+  let e = T.nouvelEtat(),
+    rng = mulberry(7);
+  jouerN(e, jourN(0), R.jeuPas - 2, rng);
+  if (T.prochaine(e, jourN(0)) !== 2) err("hier");
+  if (T.prochaine(e, jourN(1)) !== 2) err("gardé");
+  if (jouerN(e, jourN(1), 2, rng) !== 1 || T.prochaine(e, jourN(1)) !== R.jeuPas) err("bouteille");
+  // Plafond : 40 niveaux = jeuMax bouteilles, les suivants ne comptent pas, le lendemain reprend où il s'était arrêté.
+  e = T.nouvelEtat();
+  if (jouerN(e, jourN(0), 40, rng) !== R.jeuMax || T.prochaine(e, jourN(0)) !== 0) err("plafond");
+  const p0 = JSON.stringify(e.p);
+  jouerN(e, jourN(0), 10, rng);
+  if (JSON.stringify(e.p) !== p0) err("après plafond");
+  if (T.prochaine(e, jourN(1)) !== R.jeuPas || jouerN(e, jourN(1), R.jeuPas, rng) !== 1) err("lendemain");
+  // Plafond atteint avec un reste de la veille : 3 la veille → la 1re bouteille du jour après 3 niveaux.
+  e = T.nouvelEtat();
+  jouerN(e, jourN(0), 3, rng);
+  if (jouerN(e, jourN(1), 3, rng) !== 1) err("reste");
+  // Marée pleine : bouteille perdue (comme avant), le compteur repart quand même.
+  e = T.nouvelEtat();
+  for (let i = 0; i < R.max; i++) T.recevoir(e, "p", "jour", { rng, t: 1 });
+  if (jouerN(e, jourN(0), R.jeuPas, rng) !== 0 || e.p.n !== 0 || e.p.g !== 0) err("pleine");
+  // Au hasard : 2 000 parties de 120 jours, niveaux et jours sautés au hasard, comparées à un modèle simple.
+  for (let p = 0; p < 2000; p++) {
+    rng = mulberry(500 + p * 13);
+    e = T.nouvelEtat();
+    let n = 0,
+      tot = 0;
+    for (let d = 0; d < 120; d++) {
+      if (rng() < 0.3) continue;
+      const niv = Math.floor(rng() * 40),
+        j = jourN(d);
+      let g = 0;
+      for (let i = 0; i < niv && g < R.jeuMax; i++) if (++n === R.jeuPas) (n = 0), g++;
+      const b = jouerN(e, j, niv, rng);
+      tot += b;
+      if (b !== g) err("modèle");
+      if (b > R.jeuMax) err("max");
+      if (T.prochaine(e, j) !== (g >= R.jeuMax ? 0 : R.jeuPas - n)) err("prochaine");
+      if (((T.propre(e).p || {}).n | 0) !== n) err("propre");
+      while (e.b.length) T.ouvrir(e, e.b[0].i, { rng });
+    }
+  }
+  // Deux appareils (téléphone, tablette) : synchro de temps en temps ; la fusion garde le compteur le plus récent, sans
+  // dépendre de l'ordre, et un appareil synchronisé reprend le compte de l'autre.
+  for (let p = 0; p < 500; p++) {
+    rng = mulberry(77 + p * 101);
+    let A = T.nouvelEtat(),
+      B = T.nouvelEtat(),
+      d = 0;
+    for (let k = 0; k < 300; k++) {
+      if (rng() < 0.05) d++;
+      const x = rng();
+      if (x < 0.8) T.jouer(rng() < 0.5 ? A : B, jourN(d), { rng, t: 1 });
+      else {
+        const m = T.fusionner(A, B);
+        if (!T.egal(m, T.fusionner(B, A))) err("ordre");
+        const reste = T.prochaine(m, jourN(d));
+        A = JSON.parse(JSON.stringify(m));
+        B = JSON.parse(JSON.stringify(m));
+        if (T.prochaine(A, jourN(d + 1)) !== (m.p ? R.jeuPas - m.p.n : R.jeuPas)) err("synchro lendemain");
+        if (reste && T.prochaine(B, jourN(d)) !== reste) err("synchro");
+      }
+      for (const s of [A, B]) if (s.p && s.p.g > R.jeuMax) err("max 2");
+    }
+  }
+  console.log(`\n== Compteur des niveaux (gardé d'un jour à l'autre, ${R.jeuMax} par jour, synchro) : ${erreurs ? "ERREURS " + JSON.stringify(E) : "tout est juste"}`);
   if (erreurs) process.exitCode = 1;
 })();

@@ -93,6 +93,20 @@
     const R = CTD.RECOMP[C.r];
     return `${ICO.bulle}${R.b} bulles <i>+</i> ${R.bt ? `${mini(R.bt)}${NOMBT[R.bt]}` : `${ICO.poisson}${REC[C.rec] || "Poisson rare"}`}`;
   };
+  // Récompense 2A1-3 (retouches) : barre de 9 cases avec le coffre au bout, plaque de laiton rivetée qui pend au coffre
+  // par une chaînette ; « Dans ce coffre » puis les récompenses en grand sur un cartouche crème.
+  const BUL2 = '<svg class="cta-pbul" viewBox="0 0 44 36" aria-hidden="true"><g fill="#bcd6f5" fill-opacity=".8" stroke="#35557f" stroke-width="2.4"><circle cx="13" cy="22" r="10"/><circle cx="30" cy="24" r="8"/><circle cx="26" cy="9" r="6.5"/></g><g fill="#fff" opacity=".8"><ellipse cx="9.5" cy="18" rx="3" ry="2" transform="rotate(-35 9.5 18)"/><ellipse cx="27.5" cy="21" rx="2.4" ry="1.5" transform="rotate(-35 27.5 21)"/></g></svg>';
+  const CHAINE = `<svg class="cta-chn" viewBox="0 0 20 46" aria-hidden="true">${[4, 11, 18, 25, 32, 39].map((y, i) => `<ellipse cx="${10 + (i % 2)}" cy="${y}" rx="3.2" ry="4.2"/>`).join("")}</svg>`;
+  function coffreHtml(C, a, fini) {
+    const R = CTD.RECOMP[C.r],
+      lot = `<span>${BUL2}${R.b} bulles</span><span>${
+        R.bt ? `<i class="cta-pbt">${mini(R.bt)}</i>1 ${NOMBT[R.bt].toLowerCase()}` : `<i class="cta-pbt">${ICO.poisson}</i>${REC[C.rec] || "Poisson rare"}${fini && C.rec ? " <small>(bientôt dans ton aquarium)</small>" : ""}`
+      }</span>`;
+    return `<div class="cta-cof${fini ? " fini" : ""}" style="--rc:${COUL[C.r]}"><span class="cta-cft">${fini ? "Collection terminée !" : `Coffre de la collection · ${a} / 9`}</span><div class="cta-cbar" role="img" aria-label="${a} cartes sur 9"><span>${Array.from({ length: 9 }, (_, i) => `<i${i < a ? ' class="on"' : ""}></i>`).join("")}</span><img src="${art("coffre")}" alt=""></div><div class="cta-plw">${CHAINE}<div class="cta-plq"><i class="cta-riv"></i><i class="cta-riv"></i><i class="cta-riv"></i><i class="cta-riv"></i><i class="cta-anse"></i><span class="cta-plt">${fini ? "Coffre reçu" : "Dans ce coffre"}</span><div class="cta-crt">${lot}</div></div></div></div>`;
+  }
+  // Badge 1B (retouches) : 5 étoiles en verre de mer, pleines selon la rareté, les autres en creux ; le mot dessous.
+  const MOT = ["#f1dcae", "#8fe3b6", "#9cc9ff", "#cfb2ff", "#ffe2a0"];
+  const badge5 = (r) => [0, 1, 2, 3, 4].map((i) => `<img src="${art(i <= r ? "etoile-verre" : "etoile-vide")}"${i <= r ? "" : ' class="creux"'} alt="">`).join("");
   const etoilesRar = (r, cls) => `<span class="${cls}">${`<img src="${art("etoile-verre")}" alt="">`.repeat(r + 1)}</span>`;
   const bandeauFin = (C) => (C.fin && CTT.collActive(C, jour()) ? `<span class="cta-fin">Jusqu’au ${new Date(C.fin + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</span>` : "");
 
@@ -131,10 +145,8 @@
       fini = a === 9,
       vu = vues(e),
       rar = CTD.RAR[C.r].nom;
-    const coffre = fini
-      ? `<div class="cta-cof fini"><img src="${art("coffre")}" alt=""><div><b>Collection terminée !</b><span>Coffre reçu : ${recompense(C)}${C.rec ? " <small>(bientôt dans ton aquarium)</small>" : ""}</span></div></div>`
-      : `<div class="cta-cof"><img src="${art("coffre")}" alt=""><div><small>Termine la collection pour gagner</small><span>${recompense(C)}</span><i><b style="width:${((100 * a) / 9).toFixed(1)}%"></b></i></div></div>`;
-    const html = `<div class="cta-in cta-col" data-col="${C.id}"><div class="cta-haut"><button class="cta-rond" data-a="ctaRetour" aria-label="Retour à l’album">${ICO.g}</button><div class="cta-sur">Mon album</div><div class="cta-chip${fini ? " or" : ""}">${a} / 9</div></div><div class="cta-gauche"><div class="cta-nav"><button class="cta-rond" data-a="ctaPrec" aria-label="Collection précédente"${k ? "" : " disabled"}>${ICO.g}</button><div class="cta-titre"><span class="cta-rar" style="color:${COUL[C.r]}">${etoilesRar(C.r, "")}${rar}</span><h1>${esc(C.nom)}</h1><span class="cta-pts">${L.map((x, j) => `<i${j === k ? ` class="on" style="background:${COUL[C.r]}"` : ""}></i>`).join("")}</span>${bandeauFin(C)}</div><button class="cta-rond" data-a="ctaSuiv" aria-label="Collection suivante"${k < L.length - 1 ? "" : " disabled"}>${ICO.d}</button></div></div><div class="cta-grille">${C.ids
+    const coffre = coffreHtml(C, a, fini);
+    const html = `<div class="cta-in cta-col" data-col="${C.id}"><div class="cta-haut"><button class="cta-rond" data-a="ctaRetour" aria-label="Retour à l’album">${ICO.g}</button><div class="cta-sur">Mon album</div><div class="cta-chip${fini ? " or" : ""}">${a} / 9</div></div><div class="cta-gauche"><div class="cta-nav"><button class="cta-rond" data-a="ctaPrec" aria-label="Collection précédente"${k ? "" : " disabled"}>${ICO.g}</button><div class="cta-titre"><span class="cta-rar" role="img" aria-label="${rar} : ${C.r + 1} étoile${C.r ? "s" : ""} sur 5">${badge5(C.r)}</span><h1>${esc(C.nom)}</h1><span class="cta-rmot" style="color:${MOT[C.r]}">Collection ${rar.toLowerCase()}</span><span class="cta-pts">${L.map((x, j) => `<i${j === k ? ` class="on" style="background:${COUL[C.r]}"` : ""}></i>`).join("")}</span>${bandeauFin(C)}</div><button class="cta-rond" data-a="ctaSuiv" aria-label="Collection suivante"${k < L.length - 1 ? "" : " disabled"}>${ICO.d}</button></div></div><div class="cta-grille">${C.ids
       .map((x) => carte(x, e, vu.has(x)))
       .join("")}</div>${coffre}</div>`;
     return { html, C, L, k };

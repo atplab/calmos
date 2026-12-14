@@ -256,16 +256,14 @@ body:has(.cta) #gtoast {
   font-weight: 900;
   color: #fff;
 }
-.cta-tpr i,
-.cta-cof i {
+.cta-tpr i {
   flex: 1;
   height: 7px;
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.16);
   overflow: hidden;
 }
-.cta-tpr b,
-.cta-cof i b {
+.cta-tpr b {
   display: block;
   height: 100%;
   border-radius: 99px;
@@ -349,18 +347,22 @@ body:has(.cta) #gtoast {
   color: #fff;
 }
 .cta-rar {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.13);
-  font-size: 12px;
-  font-weight: 800;
+  display: flex;
+  gap: 3px;
 }
 .cta-rar img {
-  width: 15px;
-  height: 15px;
+  width: 20px;
+  height: 20px;
+}
+.cta-rar img.creux {
+  opacity: 0.45;
+}
+.cta-rmot {
+  margin-top: -2px;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
 }
 .cta-pts {
   display: flex;
@@ -375,54 +377,6 @@ body:has(.cta) #gtoast {
 .cta-pts i.on {
   width: 22px;
 }
-.cta-cof {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px 10px 10px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  --rc: linear-gradient(90deg, #f1dcae, #ffe9b8);
-}
-.cta-cof i b {
-  background: linear-gradient(90deg, #f1dcae, #ffe9b8);
-}
-.cta-cof > img {
-  width: 66px;
-  height: 60px;
-  flex: none;
-}
-.cta-cof > div {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.cta-cof small {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #cfe0f6;
-}
-.cta-cof span {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 5px;
-  font-size: 14px;
-  font-weight: 900;
-  color: #fff;
-}
-.cta-cof span > i {
-  flex: none;
-  height: auto;
-  background: none;
-  font-style: normal;
-  font-weight: 700;
-  color: #9fb8db;
-}
-.cta-cof span svg,
 .cta-tre svg {
   flex: none;
 }
@@ -434,31 +388,177 @@ body:has(.cta) #gtoast {
   width: 22px;
   height: 14px;
 }
-.cta-cof span > svg:not(.cta-bul):not(.cta-poi) {
+/* Récompense 2A1-3 : barre de 9 cases + coffre, plaque de laiton suspendue par une chaînette. */
+.cta-cof {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 16px 20px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #0c326a, #07193f);
+  overflow: hidden;
+}
+.cta-cft {
+  font: italic 600 15px Fraunces, Georgia, serif;
+  color: #e9dcc0;
+}
+.cta-cbar {
+  position: relative;
+  margin-top: 30px;
+  padding-right: 54px;
+}
+.cta-cbar > span {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.cta-cbar i {
+  height: 12px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.cta-cbar i.on {
+  background: var(--rc, #e8cf98);
+}
+.cta-cbar img {
+  position: absolute;
+  right: -6px;
+  top: -26px;
+  width: 70px;
+  height: 64px;
+}
+.cta-plw {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 32px;
+}
+.cta-chn {
+  position: absolute;
+  right: 18px;
+  top: 4px;
+  width: 20px;
+  height: 46px;
+  fill: none;
+  stroke: #e0b75a;
+  stroke-width: 1.6;
+}
+.cta-plq {
+  position: relative;
+  width: min(262px, 100%);
+  box-sizing: border-box;
+  transform: rotate(-1.5deg);
+  transform-origin: 85% 0;
+  padding: 12px 18px 14px;
+  border-radius: 10px;
+  background: linear-gradient(170deg, #fde9a8 0%, #eec468 55%, #d9a443 100%);
+  border: 2px solid #5a3a12;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 5px rgba(90, 58, 18, 0.35);
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+  color: #2a1604;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cta-riv {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8a6420;
+  box-shadow: inset 1px 1px 0 #fbe39a;
+  top: 7px;
+  left: 7px;
+}
+.cta-riv:nth-child(2) {
+  left: auto;
+  right: 7px;
+}
+.cta-riv:nth-child(3) {
+  top: auto;
+  bottom: 7px;
+}
+.cta-riv:nth-child(4) {
+  top: auto;
+  bottom: 7px;
+  left: auto;
+  right: 7px;
+}
+.cta-anse {
+  position: absolute;
+  right: 28px;
+  top: -9px;
+  width: 16px;
+  height: 12px;
+  border-radius: 8px 8px 0 0;
+  border: 2.5px solid #e0b75a;
+  border-bottom: 0;
+  box-sizing: border-box;
+}
+.cta-plt {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #4a2b0c;
+}
+.cta-crt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: #fff4d6;
+  border: 1.5px solid #a8782e;
+  box-shadow: inset 0 1px 3px rgba(90, 58, 18, 0.3);
+  font: 800 17px/1.1 "Nunito Sans", system-ui, sans-serif;
+  color: #2a1604;
+}
+.cta-crt > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.cta-crt small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6a4a1c;
+}
+.cta-pbul {
+  width: 26px;
+  height: 21px;
+  flex: none;
+}
+.cta-pbt {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cta-pbt svg {
+  max-width: 26px;
+  max-height: 26px;
   width: auto;
-  height: 18px;
+  height: 26px;
+}
+.cta-pbt .cta-poi {
+  width: 24px;
+  height: 15px;
+}
+.cta-cof.fini .cta-cft {
+  color: #ffe2a0;
 }
 .cta-cof.fini {
-  background: linear-gradient(90deg, rgba(255, 216, 106, 0.28), rgba(255, 255, 255, 0.1));
-  border-color: rgba(255, 226, 150, 0.6);
   box-shadow: 0 0 24px rgba(255, 216, 106, 0.25);
-}
-.cta-cof.fini b {
-  font-size: 16px;
-  font-weight: 900;
-  color: #fff;
-}
-.cta-cof.fini span {
-  font-size: 13px;
-  font-weight: 800;
-  color: #ffe9b8;
-}
-.cta-cof.fini span > i {
-  color: #e6d3a8;
-}
-.cta-cof.fini span small {
-  font-size: 11.5px;
-  color: #e6d3a8;
 }
 .cta-grille {
   display: grid;
@@ -705,6 +805,23 @@ button.cta-c:active {
     grid-column: 1;
     grid-row: 4;
     align-self: start;
+  }
+  .cta-col .cta-cof {
+    padding: 12px 14px 14px;
+  }
+  .cta-col .cta-cbar {
+    margin-top: 24px;
+  }
+  .cta-col .cta-plw {
+    padding-top: 26px;
+  }
+  .cta-col .cta-chn {
+    top: 0;
+    height: 40px;
+  }
+  .cta-col .cta-crt {
+    font-size: 16px;
+    padding: 6px 12px;
   }
   .cta-col .cta-grille {
     grid-column: 2;

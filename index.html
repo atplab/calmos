@@ -99971,7 +99971,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1855 · gs1107";
+const APPV = "v1858 · gs1110";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -229814,7 +229814,8 @@ body:not(#zz):not(#zy) .tl.tlk {
    de la bouteille, au moins peu commune). « Nouvelle » = ni possédée, ni déjà dans une bouteille fermée.
    État (clé ct:e, synchronisée avec le compte) : { v: 2, f: bouteilles sans nouveauté,
    b: [{ i: id unique (texte), c: couleur, s: source, t: date, k: [ids des cartes] }], n: { idCarte: exemplaires },
-   o: [ids des OUVBOUT dernières bouteilles ouvertes, pour qu'un autre appareil ne les fasse pas revenir] }.
+   o: [ids des OUVBOUT dernières bouteilles ouvertes, pour qu'un autre appareil ne les fasse pas revenir],
+   p: compteur des niveaux joués (jouer) }.
    Fusion entre appareils (fusionner) : bouteilles fermées réunies par id, exemplaires et filet au maximum.
    CTT = fonctions pures (aussi pour Node / la simulation) ; CT = version de l'appli, sauvegardée avec st. */
 (function (G) {
@@ -229865,6 +229866,9 @@ body:not(#zz):not(#zy) .tl.tlk {
     // d'aquarium récompensé (absent = pas encore initialisé).
     if (e.j && JOUR.test(e.j.d)) r.j = { d: e.j.d, p: (Array.isArray(e.j.p) ? e.j.p : []).filter((x) => JOUR.test(x) && x <= e.j.d).sort().slice(-REGLES.reserve) };
     if (e.a > 0) r.a = e.a | 0;
+    // p = compteur des niveaux joués { d: dernier jour compté, n: niveaux vers la prochaine bouteille (gardés d'un jour
+    // à l'autre), g: bouteilles gagnées en jouant ce jour-là }.
+    if (e.p && JOUR.test(e.p.d)) r.p = { d: e.p.d, n: Math.min(REGLES.jeuPas - 1, Math.max(0, e.p.n | 0)), g: Math.min(REGLES.jeuMax, Math.max(0, e.p.g | 0)) };
     // Étape 7 : c = collections dont le coffre a été donné (une seule fois, tous appareils confondus).
     const cs = (Array.isArray(e.c) ? e.c : []).filter((id) => COLL.some((c) => c.id === id));
     if (cs.length) r.c = [...new Set(cs)].sort();
@@ -229911,6 +229915,11 @@ body:not(#zz):not(#zy) .tl.tlk {
       r.j = !x || !y ? Object.assign({}, x || y) : x.d !== y.d ? Object.assign({}, x.d > y.d ? x : y) : { d: x.d, p: x.p.filter((d) => y.p.includes(d)) };
     }
     if (a.a || b.a) r.a = Math.max(a.a || 0, b.a || 0);
+    // Compteur des niveaux : le jour le plus récent gagne ; même jour = celui qui est allé le plus loin.
+    if (a.p || b.p) {
+      const x = a.p, y = b.p, loin = (q) => q.g * REGLES.jeuPas + q.n;
+      r.p = Object.assign({}, !x || !y ? x || y : x.d !== y.d ? (x.d > y.d ? x : y) : loin(x) >= loin(y) ? x : y);
+    }
     if (a.c || b.c) r.c = [...new Set([...(a.c || []), ...(b.c || [])])].sort();
     // Étape 8.
     if (a.u || b.u) {
@@ -229936,6 +229945,26 @@ body:not(#zz):not(#zy) .tl.tlk {
       else r.k = Object.assign({}, x.x.length >= y.x.length ? x : y);
     }
     return r;
+  }
+  // Compteur des niveaux joués (synchronisé) : niveaux vers la prochaine bouteille gardés d'un jour à l'autre ;
+  // g (bouteilles gagnées en jouant) repart à 0 chaque jour. Plafond jeuMax atteint : les niveaux ne comptent plus.
+  const progres = (e, d) => (e.p ? { d, n: e.p.n, g: e.p.d === d ? e.p.g : 0 } : { d, n: 0, g: 0 });
+  const prochaine = (e, d) => {
+    const p = progres(e, d);
+    return p.g >= REGLES.jeuMax ? 0 : REGLES.jeuPas - p.n;
+  };
+  // Un niveau réussi le jour d : renvoie la bouteille gagnée ou null. opt : { rng, t } (pour recevoir).
+  function jouer(e, d, opt = {}) {
+    const p = progres(e, d);
+    if (p.g >= REGLES.jeuMax) return null;
+    let b = null;
+    if (++p.n >= REGLES.jeuPas) {
+      p.n = 0;
+      b = recevoir(e, couleurJeu(opt.rng), "jeu", Object.assign({ jour: d }, opt));
+      if (b) p.g++; // marée pleine (REGLES.max) : bouteille perdue, comme avant
+    }
+    e.p = p;
+    return b;
   }
   const egal = (a, b) => JSON.stringify(propre(a)) === JSON.stringify(propre(b));
   const collActive = (c, jour) => (!c.debut || jour >= c.debut) && (!c.fin || jour <= c.fin);
@@ -230200,7 +230229,7 @@ body:not(#zz):not(#zy) .tl.tlk {
     return { pay, tot };
   }
 
-  const CTT = { nb, gagner, samedi, donnable, jourDons, donner, ranger, finDon, kiosqueJour, troquer, proposer, collActive, alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque, cadeau, prendreCadeau, couleurCadeau, aquarium, couleurAq };
+  const CTT = { progres, prochaine, jouer, nb, gagner, samedi, donnable, jourDons, donner, ranger, finDon, kiosqueJour, troquer, proposer, collActive, alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque, cadeau, prendreCadeau, couleurCadeau, aquarium, couleurAq };
   G.CTT = CTT;
   if (typeof module !== "undefined") module.exports = CTT;
 
@@ -230267,29 +230296,33 @@ body:not(#zz):not(#zy) .tl.tlk {
       nombre: () => etat().b.length,
       // Bouteilles fermées, de la plus ancienne à la plus récente (couleurs pour le bouton de la page Jeux).
       bouteilles: () => etat().b.slice(),
-      // Niveaux joués aujourd'hui (clé ct:j = { d: jour, n: niveaux, g: bouteilles gagnées en jouant }, propre à
-      // l'appareil).
+      // Compteur des niveaux joués (e.p, synchronisé ; voir jouer). Ancienne clé ct:j (propre à l'appareil, remise à
+      // zéro chaque jour) reprise une fois : ce qui restait ce jour-là continue.
       jour() {
-        const j = st.get("ct:j", null),
+        const e = etat(),
           d = jourDe(Date.now());
-        return j && j.d === d ? { d, n: j.n | 0, g: j.g | 0 } : { d, n: 0, g: 0 };
+        if (!e.p) {
+          const j = st.get("ct:j", null);
+          if (j && JOUR.test(j.d) && (j.n | 0) > 0) {
+            const g = Math.min(REGLES.jeuMax, j.g | 0);
+            e.p = { d: j.d, n: g >= REGLES.jeuMax ? 0 : (j.n | 0) % REGLES.jeuPas, g };
+            st.set(K, e);
+          }
+        }
+        return progres(e, d);
       },
       // Niveaux avant la prochaine bouteille gagnée en jouant ; 0 = plafond du jour atteint (« demain »).
       prochaine() {
-        const j = G.CT.jour();
-        return j.g >= REGLES.jeuMax ? 0 : REGLES.jeuPas - (j.n % REGLES.jeuPas);
+        G.CT.jour();
+        return prochaine(etat(), jourDe(Date.now()));
       },
       // Un niveau réussi (n'importe quel jeu) : 1 bouteille tous les jeuPas niveaux, jeuMax par jour.
       niveauJoue() {
-        const j = G.CT.jour();
-        j.n++;
-        let b = null;
-        if (j.g < REGLES.jeuMax && j.n % REGLES.jeuPas === 0) {
-          const e = etat();
-          b = recevoir(e, couleurJeu(), "jeu");
-          if (b) st.set(K, e), j.g++;
-        }
-        st.set("ct:j", j);
+        G.CT.jour();
+        const e = etat(),
+          av = JSON.stringify(e.p),
+          b = jouer(e, jourDe(Date.now()));
+        if (b || JSON.stringify(e.p) !== av) st.set(K, e);
         return b;
       },
       // Cadeau du jour : jours en réserve (couleurs) ; prendreCadeau() les reçoit.
@@ -233991,16 +234024,14 @@ body:has(.cta) #gtoast {
   font-weight: 900;
   color: #fff;
 }
-.cta-tpr i,
-.cta-cof i {
+.cta-tpr i {
   flex: 1;
   height: 7px;
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.16);
   overflow: hidden;
 }
-.cta-tpr b,
-.cta-cof i b {
+.cta-tpr b {
   display: block;
   height: 100%;
   border-radius: 99px;
@@ -234084,18 +234115,22 @@ body:has(.cta) #gtoast {
   color: #fff;
 }
 .cta-rar {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.13);
-  font-size: 12px;
-  font-weight: 800;
+  display: flex;
+  gap: 3px;
 }
 .cta-rar img {
-  width: 15px;
-  height: 15px;
+  width: 20px;
+  height: 20px;
+}
+.cta-rar img.creux {
+  opacity: 0.45;
+}
+.cta-rmot {
+  margin-top: -2px;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
 }
 .cta-pts {
   display: flex;
@@ -234110,54 +234145,6 @@ body:has(.cta) #gtoast {
 .cta-pts i.on {
   width: 22px;
 }
-.cta-cof {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px 10px 10px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  --rc: linear-gradient(90deg, #f1dcae, #ffe9b8);
-}
-.cta-cof i b {
-  background: linear-gradient(90deg, #f1dcae, #ffe9b8);
-}
-.cta-cof > img {
-  width: 66px;
-  height: 60px;
-  flex: none;
-}
-.cta-cof > div {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.cta-cof small {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #cfe0f6;
-}
-.cta-cof span {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 5px;
-  font-size: 14px;
-  font-weight: 900;
-  color: #fff;
-}
-.cta-cof span > i {
-  flex: none;
-  height: auto;
-  background: none;
-  font-style: normal;
-  font-weight: 700;
-  color: #9fb8db;
-}
-.cta-cof span svg,
 .cta-tre svg {
   flex: none;
 }
@@ -234169,31 +234156,177 @@ body:has(.cta) #gtoast {
   width: 22px;
   height: 14px;
 }
-.cta-cof span > svg:not(.cta-bul):not(.cta-poi) {
+/* Récompense 2A1-3 : barre de 9 cases + coffre, plaque de laiton suspendue par une chaînette. */
+.cta-cof {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 16px 20px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #0c326a, #07193f);
+  overflow: hidden;
+}
+.cta-cft {
+  font: italic 600 15px Fraunces, Georgia, serif;
+  color: #e9dcc0;
+}
+.cta-cbar {
+  position: relative;
+  margin-top: 30px;
+  padding-right: 54px;
+}
+.cta-cbar > span {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.cta-cbar i {
+  height: 12px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.cta-cbar i.on {
+  background: var(--rc, #e8cf98);
+}
+.cta-cbar img {
+  position: absolute;
+  right: -6px;
+  top: -26px;
+  width: 70px;
+  height: 64px;
+}
+.cta-plw {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 32px;
+}
+.cta-chn {
+  position: absolute;
+  right: 18px;
+  top: 4px;
+  width: 20px;
+  height: 46px;
+  fill: none;
+  stroke: #e0b75a;
+  stroke-width: 1.6;
+}
+.cta-plq {
+  position: relative;
+  width: min(262px, 100%);
+  box-sizing: border-box;
+  transform: rotate(-1.5deg);
+  transform-origin: 85% 0;
+  padding: 12px 18px 14px;
+  border-radius: 10px;
+  background: linear-gradient(170deg, #fde9a8 0%, #eec468 55%, #d9a443 100%);
+  border: 2px solid #5a3a12;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 5px rgba(90, 58, 18, 0.35);
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+  color: #2a1604;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cta-riv {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8a6420;
+  box-shadow: inset 1px 1px 0 #fbe39a;
+  top: 7px;
+  left: 7px;
+}
+.cta-riv:nth-child(2) {
+  left: auto;
+  right: 7px;
+}
+.cta-riv:nth-child(3) {
+  top: auto;
+  bottom: 7px;
+}
+.cta-riv:nth-child(4) {
+  top: auto;
+  bottom: 7px;
+  left: auto;
+  right: 7px;
+}
+.cta-anse {
+  position: absolute;
+  right: 28px;
+  top: -9px;
+  width: 16px;
+  height: 12px;
+  border-radius: 8px 8px 0 0;
+  border: 2.5px solid #e0b75a;
+  border-bottom: 0;
+  box-sizing: border-box;
+}
+.cta-plt {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #4a2b0c;
+}
+.cta-crt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: #fff4d6;
+  border: 1.5px solid #a8782e;
+  box-shadow: inset 0 1px 3px rgba(90, 58, 18, 0.3);
+  font: 800 17px/1.1 "Nunito Sans", system-ui, sans-serif;
+  color: #2a1604;
+}
+.cta-crt > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.cta-crt small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6a4a1c;
+}
+.cta-pbul {
+  width: 26px;
+  height: 21px;
+  flex: none;
+}
+.cta-pbt {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cta-pbt svg {
+  max-width: 26px;
+  max-height: 26px;
   width: auto;
-  height: 18px;
+  height: 26px;
+}
+.cta-pbt .cta-poi {
+  width: 24px;
+  height: 15px;
+}
+.cta-cof.fini .cta-cft {
+  color: #ffe2a0;
 }
 .cta-cof.fini {
-  background: linear-gradient(90deg, rgba(255, 216, 106, 0.28), rgba(255, 255, 255, 0.1));
-  border-color: rgba(255, 226, 150, 0.6);
   box-shadow: 0 0 24px rgba(255, 216, 106, 0.25);
-}
-.cta-cof.fini b {
-  font-size: 16px;
-  font-weight: 900;
-  color: #fff;
-}
-.cta-cof.fini span {
-  font-size: 13px;
-  font-weight: 800;
-  color: #ffe9b8;
-}
-.cta-cof.fini span > i {
-  color: #e6d3a8;
-}
-.cta-cof.fini span small {
-  font-size: 11.5px;
-  color: #e6d3a8;
 }
 .cta-grille {
   display: grid;
@@ -234441,6 +234574,23 @@ button.cta-c:active {
     grid-row: 4;
     align-self: start;
   }
+  .cta-col .cta-cof {
+    padding: 12px 14px 14px;
+  }
+  .cta-col .cta-cbar {
+    margin-top: 24px;
+  }
+  .cta-col .cta-plw {
+    padding-top: 26px;
+  }
+  .cta-col .cta-chn {
+    top: 0;
+    height: 40px;
+  }
+  .cta-col .cta-crt {
+    font-size: 16px;
+    padding: 6px 12px;
+  }
   .cta-col .cta-grille {
     grid-column: 2;
     grid-row: 2 / -1;
@@ -234565,6 +234715,20 @@ body.calm .cta-grille {
     const R = CTD.RECOMP[C.r];
     return `${ICO.bulle}${R.b} bulles <i>+</i> ${R.bt ? `${mini(R.bt)}${NOMBT[R.bt]}` : `${ICO.poisson}${REC[C.rec] || "Poisson rare"}`}`;
   };
+  // Récompense 2A1-3 (retouches) : barre de 9 cases avec le coffre au bout, plaque de laiton rivetée qui pend au coffre
+  // par une chaînette ; « Dans ce coffre » puis les récompenses en grand sur un cartouche crème.
+  const BUL2 = '<svg class="cta-pbul" viewBox="0 0 44 36" aria-hidden="true"><g fill="#bcd6f5" fill-opacity=".8" stroke="#35557f" stroke-width="2.4"><circle cx="13" cy="22" r="10"/><circle cx="30" cy="24" r="8"/><circle cx="26" cy="9" r="6.5"/></g><g fill="#fff" opacity=".8"><ellipse cx="9.5" cy="18" rx="3" ry="2" transform="rotate(-35 9.5 18)"/><ellipse cx="27.5" cy="21" rx="2.4" ry="1.5" transform="rotate(-35 27.5 21)"/></g></svg>';
+  const CHAINE = `<svg class="cta-chn" viewBox="0 0 20 46" aria-hidden="true">${[4, 11, 18, 25, 32, 39].map((y, i) => `<ellipse cx="${10 + (i % 2)}" cy="${y}" rx="3.2" ry="4.2"/>`).join("")}</svg>`;
+  function coffreHtml(C, a, fini) {
+    const R = CTD.RECOMP[C.r],
+      lot = `<span>${BUL2}${R.b} bulles</span><span>${
+        R.bt ? `<i class="cta-pbt">${mini(R.bt)}</i>1 ${NOMBT[R.bt].toLowerCase()}` : `<i class="cta-pbt">${ICO.poisson}</i>${REC[C.rec] || "Poisson rare"}${fini && C.rec ? " <small>(bientôt dans ton aquarium)</small>" : ""}`
+      }</span>`;
+    return `<div class="cta-cof${fini ? " fini" : ""}" style="--rc:${COUL[C.r]}"><span class="cta-cft">${fini ? "Collection terminée !" : `Coffre de la collection · ${a} / 9`}</span><div class="cta-cbar" role="img" aria-label="${a} cartes sur 9"><span>${Array.from({ length: 9 }, (_, i) => `<i${i < a ? ' class="on"' : ""}></i>`).join("")}</span><img src="${art("coffre")}" alt=""></div><div class="cta-plw">${CHAINE}<div class="cta-plq"><i class="cta-riv"></i><i class="cta-riv"></i><i class="cta-riv"></i><i class="cta-riv"></i><i class="cta-anse"></i><span class="cta-plt">${fini ? "Coffre reçu" : "Dans ce coffre"}</span><div class="cta-crt">${lot}</div></div></div></div>`;
+  }
+  // Badge 1B (retouches) : 5 étoiles en verre de mer, pleines selon la rareté, les autres en creux ; le mot dessous.
+  const MOT = ["#f1dcae", "#8fe3b6", "#9cc9ff", "#cfb2ff", "#ffe2a0"];
+  const badge5 = (r) => [0, 1, 2, 3, 4].map((i) => `<img src="${art(i <= r ? "etoile-verre" : "etoile-vide")}"${i <= r ? "" : ' class="creux"'} alt="">`).join("");
   const etoilesRar = (r, cls) => `<span class="${cls}">${`<img src="${art("etoile-verre")}" alt="">`.repeat(r + 1)}</span>`;
   const bandeauFin = (C) => (C.fin && CTT.collActive(C, jour()) ? `<span class="cta-fin">Jusqu’au ${new Date(C.fin + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</span>` : "");
 
@@ -234603,10 +234767,8 @@ body.calm .cta-grille {
       fini = a === 9,
       vu = vues(e),
       rar = CTD.RAR[C.r].nom;
-    const coffre = fini
-      ? `<div class="cta-cof fini"><img src="${art("coffre")}" alt=""><div><b>Collection terminée !</b><span>Coffre reçu : ${recompense(C)}${C.rec ? " <small>(bientôt dans ton aquarium)</small>" : ""}</span></div></div>`
-      : `<div class="cta-cof"><img src="${art("coffre")}" alt=""><div><small>Termine la collection pour gagner</small><span>${recompense(C)}</span><i><b style="width:${((100 * a) / 9).toFixed(1)}%"></b></i></div></div>`;
-    const html = `<div class="cta-in cta-col" data-col="${C.id}"><div class="cta-haut"><button class="cta-rond" data-a="ctaRetour" aria-label="Retour à l’album">${ICO.g}</button><div class="cta-sur">Mon album</div><div class="cta-chip${fini ? " or" : ""}">${a} / 9</div></div><div class="cta-gauche"><div class="cta-nav"><button class="cta-rond" data-a="ctaPrec" aria-label="Collection précédente"${k ? "" : " disabled"}>${ICO.g}</button><div class="cta-titre"><span class="cta-rar" style="color:${COUL[C.r]}">${etoilesRar(C.r, "")}${rar}</span><h1>${esc(C.nom)}</h1><span class="cta-pts">${L.map((x, j) => `<i${j === k ? ` class="on" style="background:${COUL[C.r]}"` : ""}></i>`).join("")}</span>${bandeauFin(C)}</div><button class="cta-rond" data-a="ctaSuiv" aria-label="Collection suivante"${k < L.length - 1 ? "" : " disabled"}>${ICO.d}</button></div></div><div class="cta-grille">${C.ids
+    const coffre = coffreHtml(C, a, fini);
+    const html = `<div class="cta-in cta-col" data-col="${C.id}"><div class="cta-haut"><button class="cta-rond" data-a="ctaRetour" aria-label="Retour à l’album">${ICO.g}</button><div class="cta-sur">Mon album</div><div class="cta-chip${fini ? " or" : ""}">${a} / 9</div></div><div class="cta-gauche"><div class="cta-nav"><button class="cta-rond" data-a="ctaPrec" aria-label="Collection précédente"${k ? "" : " disabled"}>${ICO.g}</button><div class="cta-titre"><span class="cta-rar" role="img" aria-label="${rar} : ${C.r + 1} étoile${C.r ? "s" : ""} sur 5">${badge5(C.r)}</span><h1>${esc(C.nom)}</h1><span class="cta-rmot" style="color:${MOT[C.r]}">Collection ${rar.toLowerCase()}</span><span class="cta-pts">${L.map((x, j) => `<i${j === k ? ` class="on" style="background:${COUL[C.r]}"` : ""}></i>`).join("")}</span>${bandeauFin(C)}</div><button class="cta-rond" data-a="ctaSuiv" aria-label="Collection suivante"${k < L.length - 1 ? "" : " disabled"}>${ICO.d}</button></div></div><div class="cta-grille">${C.ids
       .map((x) => carte(x, e, vu.has(x)))
       .join("")}</div>${coffre}</div>`;
     return { html, C, L, k };
