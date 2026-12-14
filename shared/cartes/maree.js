@@ -764,7 +764,7 @@
     const p = M.prise,
       r = M.el.getBoundingClientRect(),
       haut = M.el.querySelector(".ctm-haut").getBoundingClientRect().bottom - r.top,
-      txt = M.pr.querySelector(".ctm-pinfo").getBoundingClientRect().top - r.top,
+      txt = M.pr ? M.pr.querySelector(".ctm-pinfo").getBoundingClientRect().top - r.top : M.L.H * 0.62,
       place = Math.max(80, txt - haut),
       bh = Math.max(84, Math.min(174, place * 0.58)),
       bw = bh / RAPPORT;
@@ -1111,7 +1111,8 @@
   function dispoOuv() {
     const O = M.ouv,
       r = M.el.getBoundingClientRect(),
-      haut = M.el.querySelector(".ctm-haut").getBoundingClientRect().bottom - r.top,
+      si = O.el.querySelector(".ctm-sinfo"),
+      haut = (si || M.el.querySelector(".ctm-haut")).getBoundingClientRect().bottom - r.top + (si ? 6 : 0),
       bas = O.el.querySelector(".ctm-obas").getBoundingClientRect().top - r.top - 8,
       { W } = M.L,
       zone = Math.max(200, bas - haut);
@@ -1159,7 +1160,9 @@
     const p = M && M.prise;
     if (!p || p.etat === "retour" || M.ouv) return;
     const r = CT.ouvrir(p.i);
-    if (!r) return remettre(), gToast("Cette bouteille a déjà été ouverte");
+    if (!r) return M.serie ? ((M.prise = null), serieSuivante()) : (remettre(), gToast("Cette bouteille a déjà été ouverte"));
+    const S = M.serie;
+    if (S) S.res.push(r);
     // La bouteille quitte la marée (les autres gardent leur place).
     M.liste = CT.bouteilles();
     M.bt = M.bt.filter((b) => b.i !== p.i);
@@ -1168,11 +1171,12 @@
       n = r.cartes.length,
       douce = M.lent || M.fixe;
     const el = document.createElement("div");
-    el.className = "ctm-ouv";
-    el.innerHTML = `<button class="ctm-otap" data-a="ctmSuite" aria-label="Continuer"></button><div class="ctm-oruban" style="background:${RUBAN[max]}">${CTD.RAR[max].nom.toUpperCase()}</div><div class="ctm-osous">${douce ? "" : "Le parchemin se déroule…"}</div><div class="ctm-obas"><div class="ctm-opts">${r.cartes
+    el.className = "ctm-ouv" + (S ? " ctm-oserie" : "");
+    el.innerHTML = (S ? serieHaut(p.c, n) : "") + `<button class="ctm-otap" data-a="ctmSuite" aria-label="Continuer"></button><div class="ctm-oruban" style="background:${RUBAN[max]}">${CTD.RAR[max].nom.toUpperCase()}</div><div class="ctm-osous">${douce ? "" : "Le parchemin se déroule…"}</div><div class="ctm-obas"><div class="ctm-opts">${r.cartes
       .map(() => "<span></span>")
-      .join("")}</div><div class="ctm-oaide">${NOMS[p.c] || "Bouteille"} · touche pour dérouler</div></div><div class="ctm-olive" aria-live="polite"></div>`;
+      .join("")}</div><div class="ctm-oaide">${NOMS[p.c] || "Bouteille"} · touche pour dérouler</div>${S ? serieBas() : ""}</div><div class="ctm-olive" aria-live="polite"></div>`;
     if (M.pr) M.pr.remove(), (M.pr = null);
+    if (S && S.vieux) S.vieux.remove(), (S.vieux = null);
     M.el.appendChild(el);
     M.el.classList.add("pris", "ouv");
     M.ouv = { el, r, cartes: r.cartes, n, max, c: p.c, prise: p, k: -1, ph: "attente", t0: M.tr, depart: poseGrande(p, M.tr), douce, bouge: true };
@@ -1207,8 +1211,17 @@
       s.className = j === k ? "on" : j < k ? "vu" : "";
       s.style.background = j === k ? RCOUL[C.r] : "";
     });
-    O.el.querySelector(".ctm-oaide").textContent = der ? "Touche pour revenir à la marée" : "Touche pour la carte suivante";
-    O.el.querySelector(".ctm-otap").setAttribute("aria-label", der ? "Revenir à la marée" : "Carte suivante");
+    const S = M.serie,
+      fin = S && S.k >= S.ids.length - 1;
+    O.el.querySelector(".ctm-oaide").textContent = der
+      ? S
+        ? fin
+          ? "Touche pour voir le récapitulatif"
+          : "Touche pour la bouteille suivante"
+        : "Touche pour revenir à la marée"
+      : "Touche la carte pour la suivante";
+    O.el.querySelector(".ctm-otap").setAttribute("aria-label", der ? (S ? (fin ? "Voir le récapitulatif" : "Bouteille suivante") : "Revenir à la marée") : "Carte suivante");
+    if (S) O.el.querySelector(".ctm-sbt small").textContent = `${CTD.BOUT[O.c].nom} · carte ${k + 1} sur ${O.n}`;
     O.el.querySelector(".ctm-olive").textContent =
       `${c.nouveau ? "Nouvelle carte" : "Carte"} : ${C.nom}, ${col ? col.nom : ""}, ${CTD.RAR[C.r].nom.toLowerCase()}` + (c.bulles ? `, en trop : +${c.bulles} bulles` : c.nouveau ? "" : `, ${c.n} exemplaires`);
     if (c.nouveau) son("note");
@@ -1241,7 +1254,7 @@
     } else if (O.ph === "fondu" || O.ph === "xfondu") {
       O.t0 = M.tr - 2;
     } else if (O.ph === "carte") {
-      if (O.k >= O.n - 1) return finOuv();
+      if (O.k >= O.n - 1) return M.serie ? serieSuivante() : finOuv();
       if (O.douce) (O.ph = "xfondu"), (O.t0 = M.tr), (O.de = O.k), tramerUne(O.k + 1), (O.k = O.k + 1), (O.vu = null);
       else (O.ph = "enroule"), (O.t0 = M.tr);
     }
@@ -1499,6 +1512,198 @@
     if (nb) (nb.innerHTML = (window.ctMiniBouteille ? ctMiniBouteille(n ? M.liste[n - 1].c : "v") : "") + n), nb.setAttribute("aria-label", `${n} bouteille${n > 1 ? "s" : ""}`);
     if (ai) ai.innerHTML = aideHtml();
     li && li.remove();
+    const to = M.el.querySelector(".ctm-tout");
+    if (to) n < 2 ? to.remove() : ((to.innerHTML = toutHtml()), to.setAttribute("aria-label", `Tout ouvrir : ${n} bouteilles`));
+  }
+
+  // ---------- étape 5 : « Tout ouvrir » (maquette Serie), récapitulatif (OuvertureMulti), les chances (Chances) ----------
+  // Une bouteille après l'autre, de la plus ancienne à la plus récente, avec la même ouverture qu'à l'unité (sans le
+  // ramassage) ; « Bouteille suivante » passe le reste de la bouteille en cours (ses cartes sont déjà gagnées),
+  // « M'arrêter là » montre le récapitulatif : les bouteilles restantes restent sur la marée.
+  function retour() {
+    if (!M) return;
+    if (M.ch) return chancesFin();
+    if (M.serie) return M.serie.recap ? recapFin() : serieFin();
+    M.ouv ? finOuv() : M.prise ? remettre() : fermer();
+  }
+  const toutHtml = () => `Tout ouvrir · ${window.ctMiniBouteille ? ctMiniBouteille(M.liste.length ? M.liste[M.liste.length - 1].c : "v") : ""}${M.liste.length}`;
+  function serieHaut(c, n) {
+    const S = M.serie,
+      N = S.ids.length;
+    const bts = S.cs
+      .map((x, j) => `<i class="${j < S.k ? "fait" : j === S.k ? "on" : ""}">${window.ctMiniBouteille ? ctMiniBouteille(x) : ""}</i>`)
+      .join("");
+    return `<div class="ctm-sinfo"><div class="ctm-sbt"><b>Bouteille ${S.k + 1} sur ${N}</b><small style="color:${HALO[c] || "#c5a6ff"}">${CTD.BOUT[c].nom} · ${n} cartes</small></div><div class="ctm-sbts" role="img" aria-label="Bouteille ${S.k + 1} sur ${N}">${bts}</div></div>`;
+  }
+  function serieBas() {
+    const S = M.serie,
+      reste = S.ids.length - S.k - 1;
+    return `<div class="ctm-sbas"><button class="ctm-pap ctm-pouv" data-a="ctmSerieSuite">${reste ? "Bouteille suivante" : "Voir le récapitulatif"}</button>${
+      reste ? `<button class="ctm-pre" data-a="ctmStop">M’arrêter là</button><div class="ctm-snote">Si tu t’arrêtes, ${reste > 1 ? `les ${reste} autres retournent` : "la dernière retourne"} sur la marée.</div>` : ""
+    }</div>`;
+  }
+  function serieDebut() {
+    if (M.prise || M.ouv || M.serie || M.liste.length < 2) return;
+    M.serie = { ids: M.liste.map((b) => b.i), cs: M.liste.map((b) => b.c), k: 0, res: [] };
+    M.el.classList.add("pris");
+    son("prise");
+    serieOuvrir();
+  }
+  // Ouvre la bouteille M.serie.k : grande bouteille posée au centre tout de suite, puis l'ouverture habituelle.
+  function serieOuvrir() {
+    const S = M.serie,
+      i = S.ids[S.k],
+      b = M.liste.find((x) => x.i === i);
+    if (!b) return serieSuivante(); // ouverte entre-temps (autre appareil)
+    const o = image(b.c),
+      go = () => {
+        if (!M || M.serie !== S || S.ids[S.k] !== i) return;
+        M.prise = { i, c: b.c, t0: M.tr - 2, etat: "la", fondu: false };
+        preparerPrise();
+        ouvrir();
+      };
+    // Dessins et images préchargés avant (la bouteille est encore dans M.liste) ; la suivante pendant celle-ci.
+    const pret = new Promise((res) => (o.ok ? res() : (o.im.addEventListener("load", res), setTimeout(res, 1500))));
+    Promise.all([precharger(b), pret]).then(go);
+    const nx = M.liste.find((x) => x.i === S.ids[S.k + 1]);
+    nx && setTimeout(() => M && M.serie === S && (image(nx.c), precharger(nx)), 800);
+  }
+  function serieQuitter() {
+    const O = M.ouv;
+    M.ouv = null;
+    if (O) {
+      O.el.classList.remove("on");
+      M.serie.vieux = O.el;
+      setTimeout(() => O.el.remove(), 320);
+    }
+  }
+  function serieSuivante() {
+    const S = M.serie;
+    if (!S || S.recap || (M.ouv && M.ouv.ph === "attente")) return;
+    serieQuitter();
+    if (++S.k >= S.ids.length) return serieFin();
+    serieOuvrir();
+    relancer();
+  }
+  function serieFin() {
+    const S = M.serie;
+    if (!S || S.recap || (M.ouv && M.ouv.ph === "attente")) return;
+    serieQuitter();
+    M.prise = null;
+    if (!S.res.length) return (M.serie = null), M.el.classList.remove("pris", "ouv"), (M.sortie = { t0: M.tr }), relancer();
+    S.recap = true;
+    M.el.classList.remove("ouv");
+    M.el.classList.add("pris", "recap");
+    const el = document.createElement("div");
+    el.className = "ctm-recap";
+    el.setAttribute("role", "region");
+    el.setAttribute("aria-label", "Récapitulatif");
+    el.innerHTML = recapHtml(S);
+    el.style.setProperty("--haut", M.el.querySelector(".ctm-haut").getBoundingClientRect().bottom - M.el.getBoundingClientRect().top + "px");
+    M.el.appendChild(el);
+    S.el = el;
+    requestAnimationFrame(() => M && M.serie === S && el.classList.add("on"));
+    setTimeout(() => M && M.serie === S && el.querySelector(".ctm-rh").focus({ preventScroll: true }), 60);
+    if (S.res.some((r) => r.cartes.some((c) => c.nouveau))) son("note");
+    relancer();
+  }
+  const pl = (n, mot, mots) => `${n} ${n > 1 ? mots || mot + "s" : mot}`;
+  function recapHtml(S) {
+    const tout = S.res.flatMap((r) => r.cartes),
+      nouv = tout.filter((c) => c.nouveau),
+      dbl = tout.filter((c) => !c.nouveau && !c.bulles),
+      bul = S.res.reduce((t, r) => t + r.bulles, 0),
+      finies = new Set(S.res.flatMap((r) => r.finies)),
+      reste = S.ids.length - S.res.length,
+      e = CT.etat(),
+      img = (id, cls) => `<img class="${cls}" src="cartes/img/${encodeURIComponent(id)}.webp" alt="" style="border-color:${BORD[CTD.CARTES[id].r]}" loading="lazy" decoding="async">`;
+    // Nouvelles : les plus rares d'abord, 10 vignettes au plus.
+    const nv = nouv.slice().sort((a, b) => CTD.CARTES[b.id].r - CTD.CARTES[a.id].r),
+      vis = nv.length > 10 ? nv.slice(0, 9) : nv;
+    let h = `<div class="ctm-rin"><div class="ctm-rtete"><h2 class="ctm-rh" tabindex="-1">${pl(S.res.length, "bouteille ouverte", "bouteilles ouvertes")}</h2><div>${pl(tout.length, "carte")} · ${pl(nouv.length, "nouvelle")}${reste ? ` · ${pl(reste, "bouteille reste", "bouteilles restent")} sur la marée` : ""}</div></div>`;
+    if (nv.length)
+      h += `<section><h3>Nouvelles · ${nv.length}</h3><div class="ctm-rgr">${vis
+        .map((c) => `<div class="ctm-rv" role="img" aria-label="${CTD.CARTES[c.id].nom}">${img(c.id, "")}</div>`)
+        .join("")}${nv.length > vis.length ? `<div class="ctm-rv ctm-rplus">+${nv.length - vis.length}</div>` : ""}</div></section>`;
+    if (dbl.length) {
+      const par = [0, 1, 2, 3, 4].map((r) => dbl.filter((c) => CTD.CARTES[c.id].r === r)).filter((l) => l.length);
+      const court = [["Commune", "Communes"], ["Peu com.", "Peu com."], ["Rare", "Rares"], ["Épique", "Épiques"], ["Légend.", "Légend."]];
+      h += `<section class="ctm-rdbl"><h3>Doublons · ${dbl.length} <small>${CT.echanges() ? "prêts à offrir" : "pour le Kiosque de Zeni"}</small></h3><div class="ctm-rdl">${par
+        .map((l) => {
+          const r = CTD.CARTES[l[0].id].r;
+          return `<div>${img(l[0].id, "")}<span><small>${court[r][l.length > 1 ? 1 : 0]}</small><b>×${l.length}</b></span></div>`;
+        })
+        .join("")}</div>${bul ? `<div class="ctm-rbul">+${bul} bulle${bul > 1 ? "s" : ""} pour les cartes en trop</div>` : ""}</section>`;
+    } else if (bul) h += `<div class="ctm-rbul">+${bul} bulle${bul > 1 ? "s" : ""} pour les cartes en trop</div>`;
+    // Collections qui avancent (nouvelles cartes), les plus avancées d'abord.
+    const cols = {};
+    for (const c of nouv) {
+      const k = CTD.CARTES[c.id].col;
+      cols[k] = (cols[k] || 0) + 1;
+    }
+    const lc = Object.keys(cols)
+      .map((k) => ({ C: CTD.COLL.find((x) => x.id === k), n: cols[k], a: CTT.possedees(e, k) }))
+      .sort((a, b) => b.a - a.a || b.n - a.n);
+    if (lc.length)
+      h += `<section><h3>Tes collections avancent</h3><div class="ctm-rcol">${lc
+        .map(
+          (x) =>
+            `<div><div class="ctm-rcl"><span>${x.C.nom}</span><em>+${x.n}</em><b>${finies.has(x.C.id) ? "Terminée !" : `${x.a} / 9`}</b></div><div class="ctm-rbar"><i style="width:${Math.round((100 * x.a) / 9)}%"></i></div></div>`,
+        )
+        .join("")}</div></section>`;
+    return (
+      h +
+      `</div><div class="ctm-rbts"><button class="ctm-pap ctm-pouv" data-a="ctmBientot" data-v="col">Voir mes collections</button><button class="ctm-pre" data-a="ctmRecapFin">Retour à la marée</button></div>`
+    );
+  }
+  const BORD = ["#e8dcbf", "#6fd39b", "#8cc1ff", "#c5a6ff", "#ffd77a"]; // bord des vignettes (maquette OuvertureMulti)
+  function recapFin() {
+    const S = M.serie;
+    if (!S) return;
+    M.serie = null;
+    M.el.classList.remove("pris", "recap");
+    if (S.el) S.el.classList.remove("on"), setTimeout(() => S.el.remove(), 320);
+    M.el.querySelector(".ctm-tout") || M.liste.length < 2 || remplirBas();
+    relancer();
+  }
+  // Le bouton « Tout ouvrir » revient si des bouteilles sont arrivées entre-temps (rare) : on réécrit le bas.
+  function remplirBas() {
+    const d = document.createElement("div");
+    d.innerHTML = html();
+    const b = M.el.querySelector(".ctm-bas");
+    b && b.replaceWith(d.querySelector(".ctm-bas"));
+  }
+
+  // Fiche « Les chances » (feuille du bas). Toutes les valeurs viennent de CTD (donnees.js).
+  function chances() {
+    if (M.ch || M.ouv || M.prise || M.serie) return;
+    const R = CTD.REGLES,
+      G = CTD.GRILLE_JEU,
+      gm = Math.max(...Object.values(G)),
+      totP = CTD.POIDS.reduce((a, b) => a + b, 0),
+      pc = (v) => `${String(+v.toFixed(1)).replace(".", ",")} %`,
+      BARRE = { p: "#ffb3c6", v: "#6fd39b", b: "#8cc1ff", m: "#c5a6ff", o: "#f3c862" };
+    const el = document.createElement("div");
+    el.className = "ctm-ch";
+    el.innerHTML = `<div class="ctm-chf" data-a="ctmChancesFin"></div><div class="ctm-chs" role="dialog" aria-modal="true" aria-labelledby="ctm-cht"><div class="ctm-chp"></div><div class="ctm-chh"><h2 id="ctm-cht">Les chances</h2><button class="ctm-chx" data-a="ctmChancesFin" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ctm-chc"><p>Bouteille gagnée en jouant : 1 tous les ${R.jeuPas} niveaux joués, ${R.jeuMax} par jour au plus. Sa couleur est tirée au hasard :</p><div class="ctm-chl">${CTD.ORDRE.map(
+      (c) =>
+        `<div>${window.ctMiniBouteille ? ctMiniBouteille(c) : ""}<span>${CTD.BOUT[c].nom} <small>· ${CTD.BOUT[c].n} cartes</small></span><i><b style="width:${Math.round((100 * G[c]) / gm)}%;background:${BARRE[c]}"></b></i><em>${pc(G[c])}</em></div>`,
+    ).join("")}</div><section><h3>Dans chaque bouteille</h3><p>Au moins 1 carte de la rareté indiquée sur la bouteille. Les cartes sont tirées quand tu la reçois.</p><p>Chacune des autres cartes :</p><div class="ctm-chr">${CTD.RAR.map(
+      (r, i) => `<span><i style="background:${RCOUL[i]}"></i>${r.nom} <b>${pc((100 * CTD.POIDS[i]) / totP)}</b></span>`,
+    ).join("")}</div><p>Après ${R.filet} bouteilles sans nouvelle carte, la suivante t’en apporte une. Au-delà de ${R.maxDoublons} doublons d’une carte, chaque exemplaire en trop donne des bulles.</p></section><section><h3>Sans hasard</h3><p>Cadeau du jour : une petite (une verte le dimanche). Aquarium : verte à chaque niveau, bleue tous les 5, violette tous les 10, dorée au niveau 50. Collection terminée : une bouteille en récompense.</p></section></div></div>`;
+    M.el.appendChild(el);
+    M.ch = el;
+    requestAnimationFrame(() => M && M.ch === el && el.classList.add("on"));
+    setTimeout(() => M && M.ch === el && el.querySelector(".ctm-chx").focus({ preventScroll: true }), 60);
+  }
+  function chancesFin() {
+    const el = M.ch;
+    if (!el) return;
+    M.ch = null;
+    el.classList.remove("on");
+    setTimeout(() => el.remove(), 320);
+    const l = M.el.querySelector(".ctm-lien");
+    l && l.focus({ preventScroll: true });
   }
 
   // ---------- page ----------
@@ -1522,7 +1727,7 @@
     const bt = (a, ico, nom) => `<button class="ctm-bt ctm-pap" data-a="ctmBientot" data-v="${a}"><i>${ico}</i><span>${nom}</span></button>`;
     return `<canvas class="ctm-cv" aria-hidden="true"></canvas><div class="ctm-haut"><button class="ctm-ret ctm-pap" data-a="ctmRetour" aria-label="Retour">${ICO.ret}</button><h1>Bouteilles à la mer</h1><div class="ctm-nb ctm-pap" role="img" aria-label="${n} bouteille${n > 1 ? "s" : ""}">${mini}${n}</div></div><div class="ctm-aide">${aide}</div><div class="ctm-lst">${M.liste
       .map((b) => `<button data-a="ctmPrendre" data-v="${b.i}">${NOMS[b.c] || "Bouteille"} : la ramasser</button>`)
-      .join("")}</div><div class="ctm-bas"><div class="ctm-rang">${bt("col", ICO.col, "Collections")}${CT.echanges() ? bt("ech", ICO.ech, "Échanger") : ""}${bt("kio", ICO.kio, "Kiosque")}</div><div class="ctm-pied">${typeof UNL === "function" && UNL() ? '<button class="ctm-test" data-a="ctmTest">+ Bouteilles de test</button><span></span>' : ""}En jouant : ${Math.min(j.g, max)} / ${max} aujourd’hui</div></div>`;
+      .join("")}</div><div class="ctm-bas">${n > 1 ? `<button class="ctm-pap ctm-tout" data-a="ctmTout" aria-label="Tout ouvrir : ${n} bouteilles">${toutHtml()}</button>` : ""}<div class="ctm-rang">${bt("col", ICO.col, "Collections")}${CT.echanges() ? bt("ech", ICO.ech, "Échanger") : ""}${bt("kio", ICO.kio, "Kiosque")}</div><div class="ctm-pied"><button class="ctm-lien" data-a="ctmChances">Les chances</button><span></span>${typeof UNL === "function" && UNL() ? '<button class="ctm-test" data-a="ctmTest">+ Test</button>' : ""}En jouant : ${Math.min(j.g, max)} / ${max} aujourd’hui</div></div>`;
   }
 
   function ouvrirPage() {
@@ -1554,7 +1759,7 @@
     M.ro && M.ro.observe(el);
     document.addEventListener("visibilitychange", visib);
     M.bk = window.__calmosBack;
-    window.__calmosBack = M.fn = () => (M && M.ouv ? finOuv() : M && M.prise ? remettre() : fermer(), !0);
+    window.__calmosBack = M.fn = () => (retour(), !0);
   }
 
   // (Re)dessine le DOM de la page (en-tête, aide, liste, boutons) ; le canvas est recréé.
@@ -1603,11 +1808,17 @@
 
   window.ctMaree = ouvrirPage;
   // Pour les tests : phase de l'ouverture en cours.
-  ctMaree.etat = () => M && { ouv: M.ouv && { ph: M.ouv.ph, k: M.ouv.k, u: +(M.tr - M.ouv.t0).toFixed(2) }, prise: M.prise && M.prise.etat, tr: +M.tr.toFixed(2) };
+  ctMaree.etat = () => M && { serie: M.serie && { k: M.serie.k, n: M.serie.ids.length, recap: !!M.serie.recap }, chances: !!M.ch, ouv: M.ouv && { ph: M.ouv.ph, k: M.ouv.k, u: +(M.tr - M.ouv.t0).toFixed(2) }, prise: M.prise && M.prise.etat, tr: +M.tr.toFixed(2) };
   setTimeout(
     () =>
       Object.assign(act, {
-        ctmRetour: () => M && (M.ouv ? finOuv() : M.prise ? remettre() : fermer()),
+        ctmRetour: () => M && retour(),
+        ctmTout: () => M && serieDebut(),
+        ctmSerieSuite: () => M && M.serie && serieSuivante(),
+        ctmStop: () => M && M.serie && serieFin(),
+        ctmRecapFin: () => M && recapFin(),
+        ctmChances: () => M && chances(),
+        ctmChancesFin: () => M && chancesFin(),
         ctmRemettre: () => remettre(),
         ctmOuvrir: () => M && ouvrir(),
         ctmSuite: () => M && suite(),
