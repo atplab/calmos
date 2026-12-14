@@ -9,7 +9,7 @@
    CTT = fonctions pures (aussi pour Node / la simulation) ; CT = version de l'appli, sauvegardée avec st. */
 (function (G) {
   const D = G.CTD || (typeof require !== "undefined" ? require("./donnees.js") : null);
-  const { BOUT, ORDRE, GRILLE_JEU, POIDS, REGLES, KIOSQUE, SURPLUS, COLL, CARTES } = D;
+  const { BOUT, ORDRE, GRILLE_JEU, POIDS, REGLES, KIOSQUE, SURPLUS, RECOMP, COLL, CARTES } = D;
 
   function alea() {
     const a = new Uint32Array(1);
@@ -47,6 +47,9 @@
     // d'aquarium récompensé (absent = pas encore initialisé).
     if (e.j && JOUR.test(e.j.d)) r.j = { d: e.j.d, p: (Array.isArray(e.j.p) ? e.j.p : []).filter((x) => JOUR.test(x) && x <= e.j.d).sort().slice(-REGLES.reserve) };
     if (e.a > 0) r.a = e.a | 0;
+    // Étape 7 : c = collections dont le coffre a été donné (une seule fois, tous appareils confondus).
+    const cs = (Array.isArray(e.c) ? e.c : []).filter((id) => COLL.some((c) => c.id === id));
+    if (cs.length) r.c = [...new Set(cs)].sort();
     return r;
   }
   const JOUR = /^\d{4}-\d{2}-\d{2}$/;
@@ -74,6 +77,7 @@
       r.j = !x || !y ? Object.assign({}, x || y) : x.d !== y.d ? Object.assign({}, x.d > y.d ? x : y) : { d: x.d, p: x.p.filter((d) => y.p.includes(d)) };
     }
     if (a.a || b.a) r.a = Math.max(a.a || 0, b.a || 0);
+    if (a.c || b.c) r.c = [...new Set([...(a.c || []), ...(b.c || [])])].sort();
     return r;
   }
   const egal = (a, b) => JSON.stringify(propre(a)) === JSON.stringify(propre(b));
@@ -136,7 +140,7 @@
 
   // Reçoit une bouteille (cartes tirées tout de suite). Renvoie la bouteille, ou null si 30 sont déjà gardées.
   function recevoir(e, couleur, source, opt = {}) {
-    if (!BOUT[couleur] || e.b.length >= REGLES.max) return null;
+    if (!BOUT[couleur] || (e.b.length >= REGLES.max && !opt.force)) return null;
     const t = opt.t || Date.now();
     const b = { i: idBout(t, opt.rng || alea), c: couleur, s: source || "", t, k: tirer(e, couleur, { rng: opt.rng, jour: opt.jour || jourDe(t) }) };
     e.b.push(b);
@@ -144,8 +148,9 @@
   }
 
   // Ouvre une bouteille : ajoute ses cartes (au plus 1 + maxDoublons exemplaires ; le surplus donne des bulles).
-  // Renvoie { bouteille, cartes: [{ id, nouveau, n, bulles }], bulles, finies: [ids de collection] }.
-  function ouvrir(e, i) {
+  // Renvoie { bouteille, cartes: [{ id, nouveau, n, bulles }], bulles (cartes en trop), finies: [ids de collection],
+  // coffres: [{ col, bulles, bouteille, rec }] }.
+  function ouvrir(e, i, opt = {}) {
     const j = e.b.findIndex((b) => b.i === i);
     if (j < 0) return null;
     const b = e.b.splice(j, 1)[0];
@@ -164,7 +169,19 @@
       return { id, nouveau, n: e.n[id], bulles: 0 };
     });
     const finies = COLL.filter((c) => !avant.has(c.id) && c.ids.every((id) => e.n[id])).map((c) => c.id);
-    return { bouteille: b, cartes, bulles, finies };
+    // Coffre de chaque collection terminée, donné tout de suite (bulles + bouteille de la rareté au-dessus, source
+    // "col:<id>", même si la marée est pleine ; légendaire : bulles + poisson rec). Une seule fois par collection.
+    const coffres = [];
+    for (const id of finies) {
+      if ((e.c || []).includes(id)) continue;
+      (e.c = e.c || []).push(id);
+      const C = COLL.find((c) => c.id === id),
+        R = RECOMP[C.r],
+        bt = R.bt ? recevoir(e, R.bt, "col:" + id, { force: true, rng: opt.rng }) : null;
+      coffres.push({ col: id, bulles: R.b, bouteille: bt, rec: C.rec || null });
+    }
+    if (e.c) e.c.sort();
+    return { bouteille: b, cartes, bulles, finies, coffres };
   }
 
   // ---------- étape 6 : sources ----------
@@ -233,7 +250,7 @@
     return v;
   }
 
-  const CTT = { alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque, cadeau, prendreCadeau, couleurCadeau, aquarium, couleurAq };
+  const CTT = { collActive, alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque, cadeau, prendreCadeau, couleurCadeau, aquarium, couleurAq };
   G.CTT = CTT;
   if (typeof module !== "undefined") module.exports = CTT;
 
@@ -322,6 +339,25 @@
         if (r.length || a !== e.a) st.set(K, e);
         return r;
       },
+      // Coffres jamais donnés : collection terminée avant la v1842 (le coffre se donne d'habitude à l'ouverture).
+      rattraperCoffres() {
+        const e = etat(),
+          r = [];
+        for (const C of COLL) {
+          if ((e.c || []).includes(C.id) || !C.ids.every((id) => e.n[id])) continue;
+          (e.c = e.c || []).push(C.id);
+          const R = D.RECOMP[C.r],
+            bt = R.bt ? recevoir(e, R.bt, "col:" + C.id, { force: true }) : null;
+          r.push({ col: C.id, bulles: R.b, bouteille: bt, rec: C.rec || null });
+        }
+        if (r.length) {
+          e.c.sort();
+          st.set(K, e);
+          const tot = r.reduce((t, c) => t + c.bulles, 0);
+          if (typeof fl !== "undefined") (fl += tot), st.set("fl", fl);
+        }
+        return r;
+      },
       recevoir(couleur, source) {
         const e = etat(),
           b = recevoir(e, couleur, source);
@@ -333,7 +369,8 @@
           r = ouvrir(e, i);
         if (r) {
           st.set(K, e);
-          if (r.bulles && typeof fl !== "undefined") (fl += r.bulles), st.set("fl", fl);
+          const tot = r.bulles + r.coffres.reduce((t, c) => t + c.bulles, 0);
+          if (tot && typeof fl !== "undefined") (fl += tot), st.set("fl", fl);
         }
         return r;
       },

@@ -1,0 +1,722 @@
+/* Cartes, étape 7 : albums et collections (albums.js ; maquettes Albums, Album2, AlbumComplet, AlbumGardiens…). */
+.cta {
+  position: fixed;
+  inset: 0;
+  z-index: 9050;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  color: #f2f0fa;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  background: linear-gradient(180deg, var(--f1, #17599a) 0%, var(--f2, #0c326a) 46%, var(--f3, #07193f) 100%) fixed;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cta.on {
+  opacity: 1;
+}
+.cta.aby::before {
+  content: "";
+  position: fixed;
+  left: -20%;
+  right: -20%;
+  top: 18%;
+  height: 66%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(120, 225, 255, 0.16), rgba(120, 225, 255, 0) 65%);
+  pointer-events: none;
+}
+body:has(.cta) #gtoast {
+  z-index: 9150;
+}
+.cta button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cta-in {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 560px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: calc(18px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cta-haut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cta-haut h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 23px;
+  font-weight: 900;
+  color: #fff;
+}
+.cta-sur {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 900;
+  color: #dfe7fb;
+}
+.cta-chip {
+  padding: 6px 13px;
+  border-radius: 99px;
+  background: rgba(10, 20, 60, 0.5);
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+  white-space: nowrap;
+}
+.cta-chip.or {
+  background: #f1dcae;
+  color: #5a3d0c;
+}
+.cta-rond {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #24357a !important;
+  background: radial-gradient(circle at 35% 28%, #fff 0 30%, #dfe9ff 100%);
+  box-shadow:
+    inset 0 -2px 4px rgba(40, 60, 140, 0.18),
+    0 3px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.12s;
+}
+.cta-rond:active {
+  transform: scale(0.94);
+}
+.cta-rond:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.cta-rond svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cta button:focus-visible {
+  outline: 3px solid #fde8d2;
+  outline-offset: 3px;
+}
+.cta-fin {
+  display: inline-block;
+  padding: 3px 14px 3px 10px;
+  background: #d9364a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%);
+}
+.cta-nv {
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: #ff6b8a;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+
+/* ---------- Mon album ---------- */
+.cta-noel {
+  position: relative;
+  height: 84px;
+  flex: none;
+  border: 0;
+  padding: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #142a5e;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  text-align: left;
+}
+.cta-noel > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cta-noel > span {
+  position: absolute;
+  left: 14px;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.cta-noel b {
+  font-size: 17px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.cta-tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.cta-t {
+  display: block;
+  padding: 0;
+  border-radius: 15px;
+  border: 3px solid var(--rc);
+  background: rgba(10, 24, 64, 0.55);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  text-align: left;
+  transition: transform 0.12s;
+}
+.cta-t:active {
+  transform: scale(0.97);
+}
+.cta-t.fini {
+  box-shadow:
+    0 0 16px rgba(255, 216, 106, 0.35),
+    0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.cta-tim {
+  position: relative;
+  display: block;
+  height: 84px;
+  overflow: hidden;
+}
+.cta-tim > img,
+.cta-tim > .cta-dos {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cta-dos {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.18) 0 14%, transparent 15%),
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--rc, #7fa6d8) 35%, transparent), rgba(10, 20, 60, 0.6)),
+    #13285a;
+}
+.cta-tet {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: flex;
+  gap: 1px;
+  padding: 2px 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.92);
+}
+.cta-tet img {
+  width: 14px;
+  height: 15px;
+}
+.cta-tim .cta-nv {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+.cta-tim .cta-fin {
+  position: absolute;
+  left: 0;
+  bottom: 8px;
+  font-size: 11.5px;
+}
+.cta-tbas {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 10px 9px;
+}
+.cta-tnom {
+  font-size: 13.5px;
+  line-height: 1.15;
+  font-weight: 900;
+  color: #fff;
+}
+.cta-tpr {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #fff;
+}
+.cta-tpr i,
+.cta-cof i {
+  flex: 1;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+.cta-tpr b,
+.cta-cof i b {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--rc, #e8cf98);
+}
+.cta-tre {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #bcd0ee;
+}
+.cta-tre img {
+  width: 18px;
+  height: 16px;
+}
+.cta-tre svg {
+  width: auto;
+  height: 15px;
+}
+.cta-pied {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  justify-content: center;
+}
+.cta-mesb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 10px 6px 16px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+.cta-mesb > svg {
+  width: auto;
+  height: 30px;
+}
+.cta-mesb b {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 99px;
+  display: grid;
+  place-items: center;
+  background: #b5342a;
+  color: #fff;
+  font-size: 14px;
+}
+
+/* ---------- Une collection ---------- */
+.cta-gauche {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cta-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cta-titre {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.cta-titre h1 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.15;
+  font-weight: 900;
+  color: #fff;
+}
+.cta-rar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.13);
+  font-size: 12px;
+  font-weight: 800;
+}
+.cta-rar img {
+  width: 13px;
+  height: 14px;
+}
+.cta-pts {
+  display: flex;
+  gap: 5px;
+}
+.cta-pts i {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.3);
+}
+.cta-pts i.on {
+  width: 22px;
+}
+.cta-cof {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  --rc: linear-gradient(90deg, #f1dcae, #ffe9b8);
+}
+.cta-cof i b {
+  background: linear-gradient(90deg, #f1dcae, #ffe9b8);
+}
+.cta-cof > img {
+  width: 66px;
+  height: 60px;
+  flex: none;
+}
+.cta-cof > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cta-cof small {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #cfe0f6;
+}
+.cta-cof span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 5px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+}
+.cta-cof span > i {
+  flex: none;
+  height: auto;
+  background: none;
+  font-style: normal;
+  font-weight: 700;
+  color: #9fb8db;
+}
+.cta-cof span svg,
+.cta-tre svg {
+  flex: none;
+}
+.cta-bul {
+  width: 16px;
+  height: 16px;
+}
+.cta-poi {
+  width: 22px;
+  height: 14px;
+}
+.cta-cof span > svg:not(.cta-bul):not(.cta-poi) {
+  width: auto;
+  height: 18px;
+}
+.cta-cof.fini {
+  background: linear-gradient(90deg, rgba(255, 216, 106, 0.28), rgba(255, 255, 255, 0.1));
+  border-color: rgba(255, 226, 150, 0.6);
+  box-shadow: 0 0 24px rgba(255, 216, 106, 0.25);
+}
+.cta-cof.fini b {
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff;
+}
+.cta-cof.fini span {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffe9b8;
+}
+.cta-cof.fini span > i {
+  color: #e6d3a8;
+}
+.cta-cof.fini span small {
+  font-size: 11.5px;
+  color: #e6d3a8;
+}
+.cta-grille {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 10px;
+  transition:
+    transform 0.28s ease,
+    opacity 0.28s ease;
+}
+.cta-grille.de-d {
+  transform: translateX(40px);
+  opacity: 0;
+  transition: none;
+}
+.cta-grille.de-g {
+  transform: translateX(-40px);
+  opacity: 0;
+  transition: none;
+}
+
+/* Une carte (proportions de la maquette Carte : 112 × 144). Les tailles en cqw suivent la largeur de la carte. */
+.cta-c {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 112 / 144;
+  border: 0;
+  padding: 0;
+  background: none;
+  container-type: inline-size;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.3));
+  transition: transform 0.12s;
+}
+button.cta-c:active {
+  transform: scale(0.96);
+}
+.cta-c.sp:not(.manq) {
+  filter: drop-shadow(0 0 7px rgba(200, 160, 255, 0.75)) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.3));
+}
+.cta-im {
+  position: absolute;
+  left: 10.7%;
+  top: 9%;
+  width: 78.6%;
+  height: 55.6%;
+  object-fit: cover;
+}
+.cta-c .cta-dos {
+  --rc: #8fb6e6;
+}
+.cta-cad {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cta-c.manq .cta-cad {
+  filter: saturate(0.25) brightness(0.75);
+}
+.cta-pas {
+  position: absolute;
+  left: 13%;
+  top: 11%;
+  display: flex;
+  gap: 1px;
+  padding: 1.8cqw 3.6cqw;
+  border-radius: 99px;
+  background: rgba(255, 250, 235, 0.92);
+}
+.cta-pas.vide {
+  background: rgba(10, 25, 60, 0.55);
+}
+.cta-pas img {
+  width: 13.4cqw;
+  height: 14.3cqw;
+}
+.cta-rub {
+  position: absolute;
+  left: 50%;
+  top: 63.8%;
+  transform: translate(-50%, -50%);
+  height: 19.6cqw;
+  display: flex;
+}
+.cta-rub > img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 7.1cqw;
+  height: 19.6cqw;
+}
+.cta-rub > img:first-child {
+  margin-right: -5.4cqw;
+}
+.cta-rub > img:last-child {
+  margin-left: -5.4cqw;
+}
+.cta-rub > span {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 6.2cqw;
+  background: center / 100% 100% no-repeat;
+}
+.cta-rub > span img {
+  width: 11.6cqw;
+  height: 12.5cqw;
+}
+.cta-c.sp .cta-rub > span img {
+  filter: drop-shadow(0 0 2px rgba(150, 230, 255, 0.95));
+}
+.cta-rub.vide {
+  filter: brightness(0.75) saturate(0.4);
+}
+.cta-c .cta-x,
+.cta-c .cta-nv {
+  position: absolute;
+  right: 13%;
+  top: 11%;
+  padding: 0.9cqw 6.2cqw;
+  border-radius: 99px;
+  background: #24357a;
+  color: #fff;
+  font-size: 9.8cqw;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.cta-c .cta-nv {
+  background: #ff6b8a;
+  font-size: 9.2cqw;
+}
+.cta-nom {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 66%;
+  bottom: 10.5%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 9.8cqw;
+  line-height: 1.15;
+  font-weight: 800;
+  color: #5a3b1a;
+}
+.cta-c.long .cta-nom {
+  font-size: 8.9cqw;
+  line-height: 1.1;
+}
+.cta-c.std2 .cta-nom {
+  top: 71.5%;
+  bottom: 10%;
+  font-size: 8cqw;
+  line-height: 1.08;
+}
+.cta-c.sp .cta-nom {
+  color: #3d2a6b;
+}
+.cta-c.manq .cta-nom {
+  color: #7a6a52;
+}
+
+/* Carte en grand. */
+.cta-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: rgba(4, 8, 26, 0.78);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.cta-zoom.on {
+  opacity: 1;
+}
+.cta-zf {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+}
+.cta-zc {
+  position: relative;
+  width: min(72vw, 46dvh, 300px);
+  pointer-events: none;
+  transform: scale(0.92);
+  transition: transform 0.2s ease;
+}
+.cta-zoom.on .cta-zc {
+  transform: none;
+}
+.cta-zi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+  pointer-events: none;
+}
+.cta-zi span {
+  font-size: 13px;
+  font-weight: 900;
+}
+.cta-zi b {
+  font-size: 19px;
+  font-weight: 900;
+  color: #fff;
+}
+.cta-zi small {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #cfe0f6;
+}
+
+/* Tablette en paysage : coffre et titre à gauche, cartes à droite (sans défilement). */
+@media (min-width: 820px) and (min-aspect-ratio: 4/3) {
+  .cta-in.cta-col {
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) auto;
+    grid-template-rows: auto 1fr;
+    justify-content: center;
+    column-gap: 32px;
+  }
+  .cta-col .cta-haut {
+    grid-column: 1 / -1;
+  }
+  .cta-col .cta-gauche {
+    align-self: center;
+  }
+  .cta-col .cta-grille {
+    width: min(560px, calc((100dvh - 120px) * 0.74));
+    align-self: start;
+  }
+  .cta-in.cta-lst {
+    max-width: 1000px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta,
+  .cta-grille,
+  .cta-zoom,
+  .cta-zc {
+    transition: none;
+  }
+}
+body.calm .cta-grille {
+  transition-duration: 0.5s;
+}
+.cta h1 {
+  font-family: inherit;
+}

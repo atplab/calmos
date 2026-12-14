@@ -67,14 +67,10 @@ function partie(P, graine) {
     }
     // Ouvre tout.
     while (e.b.length) {
-      const r = T.ouvrir(e, e.b[0].i);
+      const r = T.ouvrir(e, e.b[0].i, { rng });
       bulles += r.bulles;
       for (const c of r.cartes) cartes++, parR[D.CARTES[c.id].r]++;
-      for (const id of r.finies) {
-        fini[id] = d + 1;
-        const bt = D.RECOMP[D.COLL.find((c) => c.id === id).r].bt;
-        if (bt) recoit(bt, "coffre", jour);
-      }
+      for (const id of r.finies) fini[id] = d + 1; // le coffre (bouteille) est reçu par T.ouvrir
     }
     // Dons d'amis : une carte manquante de « Je cherche » (épiques et légendaires le samedi seulement).
     if (rng() < P.dons) {

@@ -539,7 +539,7 @@
     relancer();
   }
   function relancer() {
-    if (M && !M.raf && (!M.fixe || (M.ouv && M.ouv.bouge) || M.sortie) && !document.hidden) M.raf = requestAnimationFrame(boucle);
+    if (M && !M.raf && !M.album && (!M.fixe || (M.ouv && M.ouv.bouge) || M.sortie) && !document.hidden) M.raf = requestAnimationFrame(boucle);
   }
   function visib() {
     if (!M) return;
@@ -1270,6 +1270,8 @@
     O.el.classList.remove("on");
     setTimeout(() => O.el.remove(), 320);
     if (O.r.bulles) gToast(`+${O.r.bulles} bulle${O.r.bulles > 1 ? "s" : ""} (cartes en trop)`);
+    coffresToast(O.r.coffres);
+    if ((O.r.coffres || []).some((c) => c.bouteille) || M.besoin) (M.besoin = false), setTimeout(() => M && !M.ouv && !M.prise && rafraichir(), 340);
     relancer();
   }
 
@@ -1651,15 +1653,31 @@
             `<div><div class="ctm-rcl"><span>${x.C.nom}</span><em>+${x.n}</em><b>${finies.has(x.C.id) ? "Terminée !" : `${x.a} / 9`}</b></div><div class="ctm-rbar"><i style="width:${Math.round((100 * x.a) / 9)}%"></i></div></div>`,
         )
         .join("")}</div></section>`;
+    const cof = S.res.flatMap((r) => r.coffres || []);
+    if (cof.length)
+      h += `<section class="ctm-rcof"><h3>Coffre${cof.length > 1 ? "s" : ""} gagné${cof.length > 1 ? "s" : ""}</h3>${cof
+        .map((c) => {
+          const C = CTD.COLL.find((x) => x.id === c.col);
+          return `<div><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent((window.CTART || {}).coffre || "")}" alt=""><span><b>${C.nom}</b>+${c.bulles} bulles${c.bouteille ? ` · ${window.ctMiniBouteille ? ctMiniBouteille(c.bouteille.c) : ""}${NOMS[c.bouteille.c] || "Bouteille"}` : ""}</span></div>`;
+        })
+        .join("")}</section>`;
     return (
       h +
-      `</div><div class="ctm-rbts"><button class="ctm-pap ctm-pouv" data-a="ctmBientot" data-v="col">Voir mes collections</button><button class="ctm-pre" data-a="ctmRecapFin">Retour à la marée</button></div>`
+      `</div><div class="ctm-rbts"><button class="ctm-pap ctm-pouv" data-a="ctmAlbums">Voir mes collections</button><button class="ctm-pre" data-a="ctmRecapFin">Retour à la marée</button></div>`
     );
   }
   const BORD = ["#e8dcbf", "#6fd39b", "#8cc1ff", "#c5a6ff", "#ffd77a"]; // bord des vignettes (maquette OuvertureMulti)
+  // Coffre d'une collection terminée (donné par CT.ouvrir) : un message par coffre.
+  function coffresToast(cs) {
+    (cs || []).forEach((c, j) => {
+      const C = CTD.COLL.find((x) => x.id === c.col);
+      setTimeout(() => gToast(`Collection « ${C.nom} » terminée ! +${c.bulles} bulles${c.bouteille ? ` et une ${(NOMS[c.bouteille.c] || "bouteille").toLowerCase()}` : ""}`), 400 + 2600 * j);
+    });
+  }
   function recapFin() {
     const S = M.serie;
     if (!S) return;
+    if (S.res.some((r) => (r.coffres || []).some((c) => c.bouteille)) || M.besoin) (M.besoin = false), setTimeout(() => M && !M.serie && rafraichir(), 340);
     M.serie = null;
     M.el.classList.remove("pris", "recap");
     if (S.el) S.el.classList.remove("on"), setTimeout(() => S.el.remove(), 320);
@@ -1753,7 +1771,7 @@
       j = CT.jour(),
       max = (window.CTD && CTD.REGLES.jeuMax) || 4;
     const aide = aideHtml();
-    const bt = (a, ico, nom) => `<button class="ctm-bt ctm-pap" data-a="ctmBientot" data-v="${a}"><i>${ico}</i><span>${nom}</span></button>`;
+    const bt = (a, ico, nom) => `<button class="ctm-bt ctm-pap" data-a="${a === "col" ? "ctmAlbums" : "ctmBientot"}" data-v="${a}"><i>${ico}</i><span>${nom}</span></button>`;
     return `<canvas class="ctm-cv" aria-hidden="true"></canvas><div class="ctm-haut"><button class="ctm-ret ctm-pap" data-a="ctmRetour" aria-label="Retour">${ICO.ret}</button><h1>Bouteilles à la mer</h1><div class="ctm-nb ctm-pap" role="img" aria-label="${n} bouteille${n > 1 ? "s" : ""}">${mini}${n}</div></div><div class="ctm-aide">${aide}</div><div class="ctm-lst">${M.liste
       .map((b) => `<button data-a="ctmPrendre" data-v="${b.i}">${NOMS[b.c] || "Bouteille"} : la ramasser</button>`)
       .join("")}</div><div class="ctm-bas">${cadeauHtml()}${n > 1 ? `<button class="ctm-pap ctm-tout" data-a="ctmTout" aria-label="Tout ouvrir : ${n} bouteilles">${toutHtml()}</button>` : ""}<div class="ctm-rang">${bt("col", ICO.col, "Collections")}${CT.echanges() ? bt("ech", ICO.ech, "Échanger") : ""}${bt("kio", ICO.kio, "Kiosque")}</div><div class="ctm-pied"><button class="ctm-lien" data-a="ctmChances">Les chances</button><span></span>${typeof UNL === "function" && UNL() ? '<button class="ctm-test" data-a="ctmTest">+ Test</button>' : ""}En jouant : ${Math.min(j.g, max)} / ${max} aujourd’hui</div></div>`;
@@ -1813,6 +1831,30 @@
     gToast(`+${n} bouteille${n > 1 ? "s" : ""} de test`);
   }
 
+  // Étape 7 : les albums par-dessus la marée (boucle d'animation arrêtée pendant ce temps).
+  function albums() {
+    if (!M || !window.ctAlbums || document.querySelector(".cta")) return;
+    if (M.serie && M.serie.recap) recapFin();
+    M.album = true;
+    M.raf && (cancelAnimationFrame(M.raf), (M.raf = 0));
+    const m = M;
+    ctAlbums(null, {
+      ferme: () => {
+        if (M !== m) return;
+        M.album = false;
+        M.prec = 0;
+        if (M.besoin) (M.besoin = false), rafraichir();
+        relancer();
+      },
+    });
+    document.querySelector(".cta") || ((M.album = false), relancer());
+  }
+  // Bouteilles arrivées pendant que la marée est ouverte (coffre rattrapé depuis l'album…).
+  addEventListener("calmos-bouteilles", () => {
+    if (!M) return;
+    M.album || M.ouv || M.serie || M.prise ? (M.besoin = true) : rafraichir();
+  });
+
   function fermer() {
     if (!M) return;
     const m = M;
@@ -1849,6 +1891,7 @@
         ctmTest: test,
         ctmCadeau: prendreCadeau,
         ctmPrendre: (id) => M && toucher(M.bt.find((b) => b.i === id)),
+        ctmAlbums: albums,
         ctmBientot: (v) =>
           gToast({ col: "Les collections arrivent bientôt", ech: "Les échanges arrivent bientôt", kio: "Le Kiosque de Zeni arrive bientôt" }[v] || "Bientôt"),
       }),
