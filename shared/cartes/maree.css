@@ -210,6 +210,20 @@ button.ctm-pap:focus-visible {
   font-weight: 700;
   color: #6b4423;
 }
+/* Mode illimité : bouton de test. */
+.ctm-pied span {
+  flex: 1;
+}
+.ctm-test {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1.5px dashed #8a5a33;
+  background: rgba(255, 255, 255, 0.35);
+  color: #6b4423;
+  font: inherit;
+  cursor: pointer;
+}
 /* Liste des bouteilles pour les lecteurs d'écran et le clavier (la marée est dessinée dans le canvas). */
 .ctm-lst {
   position: absolute;

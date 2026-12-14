@@ -576,7 +576,7 @@
     const bt = (a, ico, nom) => `<button class="ctm-bt ctm-pap" data-a="ctmBientot" data-v="${a}"><i>${ico}</i><span>${nom}</span></button>`;
     return `<canvas class="ctm-cv" aria-hidden="true"></canvas><div class="ctm-haut"><button class="ctm-ret ctm-pap" data-a="ctmRetour" aria-label="Retour">${ICO.ret}</button><h1>Bouteilles à la mer</h1><div class="ctm-nb ctm-pap" role="img" aria-label="${n} bouteille${n > 1 ? "s" : ""}">${mini}${n}</div></div><div class="ctm-aide">${aide}</div><div class="ctm-lst">${M.liste
       .map((b) => `<button data-a="ctmPrendre" data-v="${b.i}">${NOMS[b.c] || "Bouteille"} : la ramasser</button>`)
-      .join("")}</div><div class="ctm-bas"><div class="ctm-rang">${bt("col", ICO.col, "Collections")}${CT.echanges() ? bt("ech", ICO.ech, "Échanger") : ""}${bt("kio", ICO.kio, "Kiosque")}</div><div class="ctm-pied">En jouant : ${Math.min(j.g, max)} / ${max} aujourd’hui</div></div>`;
+      .join("")}</div><div class="ctm-bas"><div class="ctm-rang">${bt("col", ICO.col, "Collections")}${CT.echanges() ? bt("ech", ICO.ech, "Échanger") : ""}${bt("kio", ICO.kio, "Kiosque")}</div><div class="ctm-pied">${typeof UNL === "function" && UNL() ? '<button class="ctm-test" data-a="ctmTest">+ Bouteilles de test</button><span></span>' : ""}En jouant : ${Math.min(j.g, max)} / ${max} aujourd’hui</div></div>`;
   }
 
   function ouvrirPage() {
@@ -587,11 +587,8 @@
     el.setAttribute("aria-modal", "true");
     el.setAttribute("aria-label", "Bouteilles à la mer");
     M = { el, t: 0, liste: CT.bouteilles(), bt: [], sprites: {}, raf: 0, prec: 0 };
-    el.innerHTML = html();
     document.body.appendChild(el);
-    M.cv = el.querySelector(".ctm-cv");
-    M.ctx = M.cv.getContext("2d");
-    M.bas = el.querySelector(".ctm-bas");
+    remplir();
     const reduit = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
     M.fixe = reduit;
     M.lent = !reduit && CT.calme();
@@ -602,10 +599,6 @@
     dessiner();
     relancer();
     requestAnimationFrame(() => M && M.el === el && el.classList.add("on"));
-    M.cv.addEventListener("pointerdown", (e) => {
-      const r = M.cv.getBoundingClientRect();
-      toucher(trouver(e.clientX - r.left, e.clientY - r.top));
-    });
     M.ro =
       typeof ResizeObserver === "function" &&
       new ResizeObserver(() => {
@@ -616,6 +609,32 @@
     document.addEventListener("visibilitychange", visib);
     M.bk = window.__calmosBack;
     window.__calmosBack = M.fn = () => (fermer(), !0);
+  }
+
+  // (Re)dessine le DOM de la page (en-tête, aide, liste, boutons) ; le canvas est recréé.
+  function remplir() {
+    M.el.innerHTML = html();
+    M.cv = M.el.querySelector(".ctm-cv");
+    M.ctx = M.cv.getContext("2d");
+    M.bas = M.el.querySelector(".ctm-bas");
+    M.cv.addEventListener("pointerdown", (e) => {
+      const r = M.cv.getBoundingClientRect();
+      toucher(trouver(e.clientX - r.left, e.clientY - r.top));
+    });
+  }
+  // Mode illimité seulement (tests) : quelques bouteilles de chaque couleur, tirées pour de vrai.
+  function test() {
+    if (!M || !(typeof UNL === "function" && UNL())) return;
+    let n = 0;
+    for (const c of ["p", "v", "b", "m", "o", "p", "v"]) CT.recevoir(c, "test") && n++;
+    if (!n) return gToast("La marée est pleine (30 bouteilles)");
+    M.liste = CT.bouteilles();
+    for (const c of new Set(M.liste.map((b) => b.c))) image(c);
+    remplir();
+    construire();
+    if (M.fixe) for (const b of M.bt) b.vu = M.t - 1;
+    dessiner();
+    gToast(`+${n} bouteille${n > 1 ? "s" : ""} de test`);
   }
 
   function fermer() {
@@ -640,6 +659,7 @@
     () =>
       Object.assign(act, {
         ctmRetour: fermer,
+        ctmTest: test,
         ctmPrendre: (id) => M && toucher(M.bt.find((b) => b.i === id)),
         ctmBientot: (v) =>
           gToast({ col: "Les collections arrivent bientôt", ech: "Les échanges arrivent bientôt", kio: "Le Kiosque de Zeni arrive bientôt" }[v] || "Bientôt"),
