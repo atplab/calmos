@@ -963,14 +963,16 @@
     o.im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent((window.CTART || {})[nom] || "");
     return o;
   }
-  const cadreDe = (C) => (C.sp ? "cadre-special" : "cadre-" + RART[C.r]);
+  const cadreDe = (C) => (C.sp ? "cadre-special" : "cadre-" + RART[C.r]) + "-usure"; // papier usé selon la rareté
+  // Ruban de parchemin et étoile en verre de mer (standard actuel, comme l'album).
+  const rubanDe = (C) => (C.sp ? ["ts-g", "ts-m1", "ts-d", "etoile-verre-speciale"] : ["t-g", "t-m" + (C.r + 1), "t-d", "etoile-verre"]);
   // Tout ce qu'il faut pour ouvrir cette bouteille (lancé dès qu'elle est ramassée).
   function besoins(b) {
     const k = (M.liste.find((x) => x.i === b.i) || {}).k || [],
       C = k.map((id) => CTD.CARTES[id]).filter(Boolean),
       max = C.reduce((m, c) => Math.max(m, c.r), 0);
     const n = new Set([OUVERTE[b.c], "bouteille-bouchon", "rouleau-h-" + RART[max], "etoile"]);
-    for (const c of C) n.add(cadreDe(c)), c.sp && n.add("etoile-verre-speciale");
+    for (const c of C) for (const x of [cadreDe(c), ...rubanDe(c)]) n.add(x);
     return [...n].filter((x) => (window.CTART || {})[x]);
   }
   const precharger = (b) =>
@@ -1015,30 +1017,33 @@
     }
     const cad = art(cadreDe(C));
     if (cad.ok) x.drawImage(cad.im, 0, 0, W, H);
-    // Étoiles (rareté + 1 ; légendaire spéciale : une étoile de verre spéciale) sur une pastille claire.
-    const sp = C.sp && art("etoile-verre-speciale").ok,
-      et = art(sp ? "etoile-verre-speciale" : "etoile"),
-      n = sp ? 1 : C.r + 1,
-      sw = (sp ? 0.075 : 0.056) * W,
-      sh = sw * (sp ? 42 / 40 : 16 / 15),
-      pad = 0.016 * W;
-    if (et.ok) {
-      const px = 0.13 * W,
-        py = 0.11 * H,
-        pw = n * sw + (n - 1) * 0.004 * W + 2 * pad,
-        ph = sh + 0.6 * pad;
-      x.fillStyle = "rgba(255,250,235,.92)";
-      x.beginPath();
-      x.roundRect ? x.roundRect(px, py, pw, ph, ph / 2) : x.rect(px, py, pw, ph);
-      x.fill();
-      for (let k = 0; k < n; k++) x.drawImage(et.im, px + pad + k * (sw + 0.004 * W), py + 0.3 * pad, sw, sh);
+    // Ruban de parchemin + étoiles en verre de mer (rareté + 1 ; légendaire spéciale : 1), mêmes proportions que
+    // l'album (.cta-rub, en % de la largeur) : centré à 50 % / 63,8 %, haut de 19,6 %.
+    const n = C.sp ? 1 : C.r + 1,
+      [rg, rm, rd, re] = rubanDe(C).map(art);
+    if (rg.ok && rm.ok && rd.ok && re.ok) {
+      const rh = 0.196 * W,
+        bw = 0.071 * W,
+        mw = ((15 + 14 * n) / 112) * W,
+        tw = mw + 2 * (bw - 0.054 * W),
+        x0 = (W - tw) / 2,
+        y0 = 0.638 * H - rh / 2,
+        mx = x0 + bw - 0.054 * W;
+      x.drawImage(rm.im, mx, y0, mw, rh);
+      x.drawImage(rg.im, x0, y0, bw, rh);
+      x.drawImage(rd.im, mx + mw - 0.054 * W, y0, bw, rh);
+      const ew = 0.116 * W,
+        eh = 0.125 * W,
+        gap = 0.004 * W,
+        ex = W / 2 - (n * ew + (n - 1) * gap) / 2;
+      for (let k = 0; k < n; k++) x.drawImage(re.im, ex + k * (ew + gap), 0.638 * H - eh / 2, ew, eh);
     }
-    // Nom (zone 9 % / 66,5 % / 9 % / 8,5 %), centré, 3 lignes au plus.
+    // Nom (zone 9 % / 71,5 % / 9 % / 10 %, comme l'album), centré, 3 lignes au plus.
     const zx = 0.09 * W,
       zw = 0.82 * W,
-      zy = 0.665 * H,
-      zh = (1 - 0.665 - 0.085) * H;
-    let fs = 0.0735 * W,
+      zy = 0.715 * H,
+      zh = (1 - 0.715 - 0.1) * H;
+    let fs = 0.08 * W,
       lignes = [];
     for (let essai = 0; essai < 6; essai++) {
       x.font = `800 ${fs}px ${POLICE}`;
@@ -1050,14 +1055,14 @@
         else l = t;
       }
       lignes.push(l);
-      if (lignes.length * fs * 1.15 <= zh && lignes.length <= 3) break;
+      if (lignes.length * fs * 1.08 <= zh && lignes.length <= 3) break;
       fs *= 0.9;
     }
     x.fillStyle = "#5a3b1a";
     x.textAlign = "center";
     x.textBaseline = "middle";
-    const y0 = zy + zh / 2 - ((lignes.length - 1) * fs * 1.15) / 2;
-    lignes.forEach((l, k) => x.fillText(l, zx + zw / 2, y0 + k * fs * 1.15));
+    const ly = zy + zh / 2 - ((lignes.length - 1) * fs * 1.08) / 2;
+    lignes.forEach((l, k) => x.fillText(l, zx + zw / 2, ly + k * fs * 1.08));
     return cv;
   }
   // Pastille en haut à droite de la carte : « Nouvelle ! », « ×N » ou « +N bulles » (maquette Carte : ×2 bleu nuit).
@@ -1618,14 +1623,15 @@
       finies = new Set(S.res.flatMap((r) => r.finies)),
       reste = S.ids.length - S.res.length,
       e = CT.etat(),
-      img = (id, cls) => `<img class="${cls}" src="cartes/img/${encodeURIComponent(id)}.webp" alt="" style="border-color:${BORD[CTD.CARTES[id].r]}" loading="lazy" decoding="async">`;
+      img = (id, o) =>
+        window.ctCarte ? ctCarte(id, o) : `<img src="cartes/img/${encodeURIComponent(id)}.webp" alt="" style="border-color:${BORD[CTD.CARTES[id].r]}" loading="lazy" decoding="async">`; // cadre usé (albums.js)
     // Nouvelles : les plus rares d'abord, 10 vignettes au plus.
     const nv = nouv.slice().sort((a, b) => CTD.CARTES[b.id].r - CTD.CARTES[a.id].r),
       vis = nv.length > 10 ? nv.slice(0, 9) : nv;
     let h = `<div class="ctm-rin"><div class="ctm-rtete"><h2 class="ctm-rh" tabindex="-1">${pl(S.res.length, "bouteille ouverte", "bouteilles ouvertes")}</h2><div>${pl(tout.length, "carte")} · ${pl(nouv.length, "nouvelle")}${reste ? ` · ${pl(reste, "bouteille reste", "bouteilles restent")} sur la marée` : ""}</div></div>`;
     if (nv.length)
       h += `<section><h3>Nouvelles · ${nv.length}</h3><div class="ctm-rgr">${vis
-        .map((c) => `<div class="ctm-rv" role="img" aria-label="${CTD.CARTES[c.id].nom}">${img(c.id, "")}</div>`)
+        .map((c) => `<div class="ctm-rv" role="img" aria-label="${CTD.CARTES[c.id].nom}">${img(c.id, { nom: false })}</div>`)
         .join("")}${nv.length > vis.length ? `<div class="ctm-rv ctm-rplus">+${nv.length - vis.length}</div>` : ""}</div></section>`;
     if (dbl.length) {
       const par = [0, 1, 2, 3, 4].map((r) => dbl.filter((c) => CTD.CARTES[c.id].r === r)).filter((l) => l.length);
@@ -1633,7 +1639,7 @@
       h += `<section class="ctm-rdbl"><h3>Doublons · ${dbl.length} <small>${CT.echanges() ? "prêts à offrir" : "pour le Kiosque de Zeni"}</small></h3><div class="ctm-rdl">${par
         .map((l) => {
           const r = CTD.CARTES[l[0].id].r;
-          return `<div>${img(l[0].id, "")}<span><small>${court[r][l.length > 1 ? 1 : 0]}</small><b>×${l.length}</b></span></div>`;
+          return `<div>${img(l[0].id, { mini: true })}<span><small>${court[r][l.length > 1 ? 1 : 0]}</small><b>×${l.length}</b></span></div>`;
         })
         .join("")}</div>${bul ? `<div class="ctm-rbul">+${bul} bulle${bul > 1 ? "s" : ""} pour les cartes en trop</div>` : ""}</section>`;
     } else if (bul) h += `<div class="ctm-rbul">+${bul} bulle${bul > 1 ? "s" : ""} pour les cartes en trop</div>`;

@@ -573,7 +573,10 @@ button.cta-c:active {
   filter: drop-shadow(0 0 2px rgba(150, 230, 255, 0.95));
 }
 .cta-rub.vide {
-  filter: brightness(0.75) saturate(0.4);
+  filter: saturate(0.3) brightness(0.8);
+}
+.cta-rub.vide > span img {
+  filter: brightness(0.45) sepia(0.4);
 }
 .cta-c .cta-x,
 .cta-c .cta-nv {

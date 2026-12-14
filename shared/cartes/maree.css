@@ -649,11 +649,13 @@ body.calm .ctm-ouv.on .ctm-oruban {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
 }
-.ctm-rv img,
+.ctm-rv .cta-c {
+  filter: drop-shadow(0 0 8px rgba(255, 224, 138, 0.45)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
+}
 .ctm-rplus {
   display: block;
   width: 100%;
-  height: 76px;
+  aspect-ratio: 112 / 144;
   box-sizing: border-box;
   object-fit: cover;
   border-radius: 10px;
@@ -690,14 +692,9 @@ body.calm .ctm-ouv.on .ctm-oruban {
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.07);
 }
-.ctm-rdl img {
-  width: 24px;
-  height: 31px;
+.ctm-rdl > div > .cta-c {
+  width: 26px;
   flex: none;
-  object-fit: cover;
-  border-radius: 5px;
-  border: 2px solid #e8dcbf;
-  background: #12305e;
 }
 .ctm-rdl span {
   min-width: 0;

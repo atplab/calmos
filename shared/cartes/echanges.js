@@ -22,7 +22,9 @@
   const C = (id) => CTD.CARTES[id];
   const colNom = (id) => CTD.COLL.find((c) => c.id === C(id).col).nom;
   const img = (id) => `<img src="cartes/img/${encodeURIComponent(id)}.webp" alt="" loading="lazy" decoding="async">`;
-  const vign = (id, cls) => `<span class="ct-vg ${cls || ""}" style="--rc:${COUL[C(id).r]}">${img(id)}</span>`;
+  // Cartes au standard actuel (cadre usé selon la rareté, ruban et étoiles en verre : ctCarte d'albums.js).
+  const carteH = (id, o) => (window.ctCarte ? ctCarte(id, o) : img(id));
+  const vign = (id, cls) => `<span class="ct-vg ${cls || ""}" style="--rc:${COUL[C(id).r]}">${carteH(id, { mini: true })}</span>`;
   const URLS = {};
   const art = (n) => {
     if (!(n in URLS)) {
@@ -249,7 +251,7 @@
                   .map((id) => {
                     const dem = D.includes(id),
                       sa = C(id).r >= 3 && !sam;
-                    return `<button class="cte-m${dem ? " dem" : ""}${E.sel === id ? " sel" : ""}${sa ? " sam" : ""}" style="--rc:${COUL[C(id).r]}" data-a="cteSel" data-v="${id}" aria-label="${esc(C(id).nom)}, ${RNOM[C(id).r]}${dem ? ", demandée" : sa ? ", le samedi seulement" : ""}" ${sa || dem ? "disabled" : ""}>${img(id)}<i>?</i>${dem ? "<em>Demandée</em>" : sa ? "<em>Samedi</em>" : ""}</button>`;
+                    return `<button class="cte-m${dem ? " dem" : ""}${E.sel === id ? " sel" : ""}${sa ? " sam" : ""}" style="--rc:${COUL[C(id).r]}" data-a="cteSel" data-v="${id}" aria-label="${esc(C(id).nom)}, ${RNOM[C(id).r]}${dem ? ", demandée" : sa ? ", le samedi seulement" : ""}" ${sa || dem ? "disabled" : ""}>${carteH(id, { a: false, im: true, nom: false })}<i>?</i>${dem ? "<em>Demandée</em>" : sa ? "<em>Samedi</em>" : ""}</button>`;
                   })
                   .join("")}</div>`,
             )
@@ -338,7 +340,7 @@
     const id = k.v[i],
       vendue = k.x.includes(i);
     if (vendue) return `<div class="ctk-pl vendue" style="--i:${i}"><span class="ctk-c vide"><span class="ctk-vd">Vendue !</span></span><span class="ctk-et"></span></div>`;
-    return `<button class="ctk-pl" style="--i:${i};--rc:${COUL[C(id).r]}" data-a="ctkCarte" data-v="${i}" aria-label="${esc(C(id).nom)}, ${RNOM[C(id).r]}, ${prix(id)} doublons : voir en grand"><span class="ctk-c">${img(id)}${CTT.nb(e, id) ? "" : '<em class="ctk-man">Il te manque</em>'}</span><span class="ctk-et"></span><span class="ctk-px">${ICO.dbl}${prix(id)}</span></button>`;
+    return `<button class="ctk-pl" style="--i:${i};--rc:${COUL[C(id).r]}" data-a="ctkCarte" data-v="${i}" aria-label="${esc(C(id).nom)}, ${RNOM[C(id).r]}, ${prix(id)} doublons : voir en grand"><span class="ctk-c">${carteH(id, { nom: false })}${CTT.nb(e, id) ? "" : '<em class="ctk-man">Il te manque</em>'}</span><span class="ctk-et"></span><span class="ctk-px">${ICO.dbl}${prix(id)}</span></button>`;
   }
   function rendreK() {
     if (!K) return;
@@ -364,7 +366,7 @@
     const id = k.v[K.place],
       p = prix(id),
       r = C(id).r;
-    return `<div class="ctk-zm" role="dialog" aria-modal="true" aria-label="${esc(C(id).nom)}"><div class="ctk-zv" data-a="ctkVueFin"></div><div class="ctk-zc"><div class="ctk-rub" style="--rc:${COUL[r]}">${RNOM[r].toUpperCase()}</div><div class="ctk-zcarte" style="--rc:${COUL[r]}">${img(id)}${CTT.nb(e, id) ? "" : '<em class="ctk-man">Il te manque</em>'}<b>${esc(C(id).nom)}</b></div><div class="ctk-zinfo">Collection ${esc(colNom(id))} · ${p} doublons</div><button class="ctm-pap ctk-gros" data-a="ctkTroquer" ${d < p ? 'aria-disabled="true"' : ""}>${d < p ? `Il te faut ${p} doublons` : `Troquer · ${p} doublons`}</button><button class="ctk-lien" data-a="ctkVueFin">Fermer</button></div></div>`;
+    return `<div class="ctk-zm" role="dialog" aria-modal="true" aria-label="${esc(C(id).nom)}"><div class="ctk-zv" data-a="ctkVueFin"></div><div class="ctk-zc"><div class="ctk-rub" style="--rc:${COUL[r]}">${RNOM[r].toUpperCase()}</div><div class="ctk-zcarte" style="--rc:${COUL[r]}">${carteH(id)}${CTT.nb(e, id) ? "" : '<em class="ctk-man">Il te manque</em>'}</div><div class="ctk-zinfo">Collection ${esc(colNom(id))} · ${p} doublons</div><button class="ctm-pap ctk-gros" data-a="ctkTroquer" ${d < p ? 'aria-disabled="true"' : ""}>${d < p ? `Il te faut ${p} doublons` : `Troquer · ${p} doublons`}</button><button class="ctk-lien" data-a="ctkVueFin">Fermer</button></div></div>`;
   }
   function confK(k, e, d) {
     const id = k.v[K.place],

@@ -20,9 +20,6 @@
     arc: ["#4b3a95", "#2a2068", "#120c38"],
     aby: ["#1b3c80", "#0b1c4e", "#020718"],
   };
-  // Collections au standard actuel (étoiles en verre de mer sur un ruban de parchemin) ; les autres y passeront
-  // quand on les refera.
-  const STD2 = new Set(["gar", "aby"]);
   const NOMBT = { p: "Petite bouteille", v: "Bouteille verte", b: "Bouteille bleue", m: "Bouteille violette", o: "Bouteille dorée" };
   const REC = { dragon: "Poisson-dragon des abysses" };
   const ICO = {
@@ -60,27 +57,37 @@
     ch && st.set("ct:vu", [...v]);
   }
 
-  // Étoiles d'une carte : pastille claire (ancien standard) ou ruban de parchemin (standard actuel).
+  // Étoiles d'une carte (standard actuel, toutes les collections) : étoiles en verre de mer sur un ruban de parchemin ;
+  // carte manquante = ruban terni et étoiles vides foncées (maquettes Ns*).
   function etoiles(C, a) {
-    const n = C.sp ? 1 : C.r + 1;
-    if (STD2.has(C.col)) {
-      const s = C.sp ? "ts" : "t",
-        et = a ? (C.sp ? "etoile-verre-speciale" : "etoile-verre") : "etoile-vide";
-      return `<span class="cta-rub${a ? "" : " vide"}"><img src="${art(s + "-g")}" alt=""><span style="width:${(((15 + 14 * n) / 112) * 100).toFixed(1)}cqw;background-image:url('${art(s + "-m" + (C.sp ? 1 : n))}')">${`<img src="${art(et)}" alt="">`.repeat(n)}</span><img src="${art(s + "-d")}" alt=""></span>`;
-    }
-    return `<span class="cta-pas${a ? "" : " vide"}">${`<img src="${art(a ? "etoile" : "etoile-vide")}" alt="">`.repeat(n)}</span>`;
+    const n = C.sp ? 1 : C.r + 1,
+      s = C.sp ? "ts" : "t",
+      et = a ? (C.sp ? "etoile-verre-speciale" : "etoile-verre") : "etoile-vide";
+    return `<span class="cta-rub${a ? "" : " vide"}"><img src="${art(s + "-g")}" alt=""><span style="width:${(((15 + 14 * n) / 112) * 100).toFixed(1)}cqw;background-image:url('${art(s + "-m" + (C.sp ? 1 : n))}')">${`<img src="${art(et)}" alt="">`.repeat(n)}</span><img src="${art(s + "-d")}" alt=""></span>`;
   }
+  // Cadre au papier usé selon la rareté.
+  const cadre = (C) => (C.sp ? "cadre-special" : "cadre-" + RART[C.r]) + "-usure";
+  // Intérieur d'une carte : image (ou dos), cadre usé, ruban + étoiles, extra (pastilles), nom.
+  // o.im = image même si non possédée ; o.nom = false : sans nom ; o.mini : sans ruban ni nom (vignettes).
+  function face(id, a, o = {}, extra = "") {
+    const C = CTD.CARTES[id];
+    return `${
+      a || o.im ? `<img class="cta-im" src="cartes/img/${encodeURIComponent(id)}.webp" alt="" loading="lazy" decoding="async">` : '<span class="cta-im cta-dos"></span>'
+    }<img class="cta-cad" src="${art(cadre(C))}" alt="">${o.mini ? "" : etoiles(C, a)}${extra}${o.mini || o.nom === false ? "" : `<span class="cta-nom">${esc(C.nom)}</span>`}`;
+  }
+  const classes = (C, a) => `cta-c std2${a ? "" : " manq"}${C.sp ? " sp" : ""}${C.nom.length > 22 ? " long" : ""}`;
+  // Carte décorative pour les autres écrans (récapitulatif, Échanger, Kiosque) : ctCarte(id, {a, im, nom, mini}).
+  window.ctCarte = (id, o = {}) => {
+    const C = CTD.CARTES[id];
+    return C ? `<span class="${classes(C, o.a !== false)}${o.mini ? " mini" : ""}" aria-hidden="true">${face(id, o.a !== false, o)}</span>` : "";
+  };
   // Une carte de l'album (possédée ou non). vu = pastille « Nouveau » absente.
   function carte(id, e, vu, grand) {
     const C = CTD.CARTES[id],
       n = CTT.nb(e, id),
       a = n > 0,
-      std2 = STD2.has(C.col),
-      long = C.nom.length > 22,
       badge = a && !vu ? '<b class="cta-nv">Nouveau</b>' : n > 1 ? `<b class="cta-x">×${n}</b>` : "";
-    return `<${grand ? "div" : "button"} class="cta-c${a ? "" : " manq"}${C.sp ? " sp" : ""}${std2 ? " std2" : ""}${long ? " long" : ""}"${grand ? "" : ` data-a="ctaCarte" data-v="${id}"`} aria-label="${esc(C.nom)} : ${a ? (n > 1 ? `${n} exemplaires` : "trouvée") : "pas encore trouvée"}">${
-      a ? `<img class="cta-im" src="cartes/img/${encodeURIComponent(id)}.webp" alt="" loading="lazy" decoding="async">` : '<span class="cta-im cta-dos"></span>'
-    }<img class="cta-cad" src="${art(C.sp ? "cadre-special" : "cadre-" + RART[C.r])}" alt="">${etoiles(C, a)}${badge}<span class="cta-nom">${esc(C.nom)}</span></${grand ? "div" : "button"}>`;
+    return `<${grand ? "div" : "button"} class="${classes(C, a)}"${grand ? "" : ` data-a="ctaCarte" data-v="${id}"`} aria-label="${esc(C.nom)} : ${a ? (n > 1 ? `${n} exemplaires` : "trouvée") : "pas encore trouvée"}">${face(id, a, {}, badge)}</${grand ? "div" : "button"}>`;
   }
   const recompense = (C) => {
     const R = CTD.RECOMP[C.r];
