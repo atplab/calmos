@@ -11,6 +11,9 @@
   const LARG = 30; // largeur d'une bouteille (px CSS) à mi-distance, avant perspective et échelle de l'écran
   const RAPPORT = 168 / 100; // hauteur / largeur des dessins de bouteille (viewBox 0 -6 100 168)
   const TAU = Math.PI * 2;
+  // Halo de la bouteille ramassée (maquette MareeRamasser : #8cc1ff pour la bleue) et couleur de la ligne « N cartes ».
+  const HALO = { p: "#ffdcae", v: "#9fe8b8", b: "#8cc1ff", m: "#cdaaff", o: "#ffd77a" };
+  const VOL = 0.6; // durée du trajet de la bouteille ramassée (s)
   const CONTRASTE = 1.1; // écart du bruit autour de 0,5 (réglé pour ressembler aux feTurbulence de la maquette)
   let M = null; // page ouverte
   let CACHE = null; // couches d'eau gardées d'une ouverture à l'autre (même taille d'écran)
@@ -140,6 +143,8 @@
     if (!CACHE || CACHE.cle !== cle) CACHE = coucheEau(L, cle);
     M.fond = decor(L);
     placer();
+    M.prise && M.pr && preparerPrise();
+    M.ouv && M.ouv.L && dispoOuv();
     const r = alea(7);
     // Scintillements (maquette : petits points qui s'allument un instant), plus nombreux sous la lune.
     M.etin = [];
@@ -388,7 +393,7 @@
       a = ((b.r + 5 * P.bob) * Math.PI) / 180,
       cy = P.y - 2 * e * P.bob,
       L2 = bh * 0.7,
-      apparait = borne((t - b.vu) / 0.8);
+      apparait = borne((t - b.vu) / 0.8) * (b.ma == null ? 1 : b.ma);
     if (apparait <= 0) return;
     c.globalAlpha = apparait;
     // Partie sous l'eau : floue, ternie, un peu tassée.
@@ -501,7 +506,7 @@
     for (let x = -12; x <= W + 12; x += 12) c.lineTo(x, bord(x + 40) - 8 + 2 * Math.sin(t * 0.7));
     c.stroke();
     // Bouteilles, des plus lointaines aux plus proches.
-    for (const b of M.bt) dessinerBouteille(c, b, t);
+    for (const b of M.bt) if (!M.prise || b.i !== M.prise.i || M.prise.fondu) dessinerBouteille(c, b, t);
     // Plouf du toucher.
     if (M.plouf) {
       const q = (t - M.plouf.t) / 0.9;
@@ -518,6 +523,9 @@
         }
       c.globalAlpha = 1;
     }
+    if (M.ouv) dessinerOuv(c);
+    else if (M.prise) dessinerPrise(c);
+    if (M.sortie) dessinerSortie(c);
   }
 
   function boucle(now) {
@@ -525,12 +533,13 @@
     M.raf = 0;
     const dt = Math.min(0.1, (now - (M.prec || now)) / 1000);
     M.prec = now;
-    M.t += dt * (M.lent ? 0.5 : 1);
+    if (!M.fixe) M.t += dt * (M.lent ? 0.5 : 1);
+    M.tr += dt; // temps réel (ramassage et ouverture : même durée en mode calme)
     dessiner();
     relancer();
   }
   function relancer() {
-    if (M && !M.raf && !M.fixe && !document.hidden) M.raf = requestAnimationFrame(boucle);
+    if (M && !M.raf && (!M.fixe || (M.ouv && M.ouv.bouge) || M.sortie) && !document.hidden) M.raf = requestAnimationFrame(boucle);
   }
   function visib() {
     if (!M) return;
@@ -550,15 +559,942 @@
     return best;
   }
   function toucher(b) {
-    if (!b) return;
-    const P = pose(b, M.t);
-    M.plouf = { x: P.x, y: P.y + 0.115 * LARG * P.e, t: M.t };
+    if (!b || M.prise) return;
+    ramasser(b);
+  }
+
+  // ---------- ramasser (étape 4b, maquette MareeRamasser) ----------
+  // La bouteille touchée sort de l'eau et monte au centre (VOL s), agrandie, avec un halo qui pulse et des gouttes ;
+  // un voile assombrit la mer (qui continue de bouger). Le texte et les boutons sont dans le DOM (.ctm-prise), écrits
+  // une seule fois. Mode calme : fondu d'une seconde sans trajet ; mouvement réduit : tout de suite à sa place.
+  const lisse = (q) => (q <= 0 ? 0 : q >= 1 ? 1 : q * q * (3 - 2 * q));
+  const sortie = (q) => (q >= 1 ? 1 : 1 - Math.pow(1 - q, 3));
+  const btPar = (i) => M.bt.find((b) => b.i === i);
+
+  // Provenance d'une bouteille d'après sa source (b.s) : "jour", "jeu", "aq:15", "ami:Pseudo", "col:rec", "test".
+  function provenance(b) {
+    const s = String(b.s || ""),
+      [k, v] = [s.split(":")[0], s.slice(s.indexOf(":") + 1)];
+    if (k === "test") return "Bouteille de test";
+    if (k === "jour") return "Cadeau du jour";
+    if (k === "jeu") return "Gagnée en jouant";
+    if (k === "aq" && v) return `Reçue au niveau ${v} de l’aquarium`;
+    if (k === "ami" && v) return `Offerte par ${v}`;
+    if (k === "col" && window.CTD) {
+      const c = CTD.COLL.find((x) => x.id === v);
+      if (c) return `Récompense de « ${c.nom} »`;
+    }
+    try {
+      return "Reçue le " + new Date(b.t).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+    } catch (e) {
+      return "";
+    }
+  }
+  function contenu(c) {
+    const B = window.CTD && CTD.BOUT[c];
+    if (!B) return "";
+    return `${B.n} cartes` + (B.g >= 0 ? ` · au moins 1 ${CTD.RAR[B.g].nom.toLowerCase()}` : "");
+  }
+
+  // Sons doux (Web Audio de l'appli, coupés avec les effets sonores), synthétisés : verre, eau, bouchon, papier, note.
+  let BRUIT = null;
+  function audio() {
+    try {
+      if (typeof AC === "undefined" || !AC || typeof mg === "undefined" || !mg || !prefs().sfx) return null;
+      if (!BRUIT) {
+        BRUIT = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+        const d = BRUIT.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      return AC;
+    } catch (e) {
+      return null;
+    }
+  }
+  // Note simple : fréquence f0 → f1 pendant g secondes, volume v, extinction d.
+  function ton(t, f0, f1, g, v, d, type = "sine") {
+    const o = AC.createOscillator(),
+      a = AC.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + g);
+    a.gain.setValueAtTime(0, t);
+    a.gain.linearRampToValueAtTime(v, t + 0.004);
+    a.gain.setTargetAtTime(0, t + 0.006, d);
+    o.connect(a).connect(mg);
+    o.start(t);
+    o.stop(t + 0.03 + d * 6);
+  }
+  // Bruit filtré : filtre type, fréquence f0 → f1, volume v, extinction d.
+  function souffle(t, type, f0, f1, q, v, d, dur = 0.6) {
+    const b = AC.createBufferSource(),
+      fi = AC.createBiquadFilter(),
+      a = AC.createGain();
+    b.buffer = BRUIT;
+    b.playbackRate.value = 0.8 + Math.random() * 0.4;
+    fi.type = type;
+    fi.Q.value = q;
+    fi.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) fi.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.7);
+    a.gain.setValueAtTime(0, t);
+    a.gain.linearRampToValueAtTime(v, t + 0.006);
+    a.gain.setTargetAtTime(0, t + 0.01, d);
+    b.connect(fi).connect(a).connect(mg);
+    b.start(t, Math.random() * 0.3);
+    b.stop(t + dur);
+  }
+  // Tintement de verre (bouteille effleurée) : partiels d'un verre (1 ; 2,32 ; 4,25), chacun doublé et très
+  // légèrement désaccordé (battement doux), les aigus s'éteignent plus vite ; petit « tic » d'attaque ; le tout
+  // adouci par un passe-bas.
+  function verre(t, v, h = 1) {
+    const sortieV = AC.createBiquadFilter(),
+      g = AC.createGain();
+    sortieV.type = "lowpass";
+    sortieV.frequency.value = 4200;
+    sortieV.Q.value = 0.4;
+    g.gain.value = v;
+    g.connect(sortieV).connect(mg);
+    const f0 = 1520 * h;
+    for (const [k, a, d] of [
+      [1, 1, 0.16],
+      [2.32, 0.42, 0.09],
+      [4.25, 0.14, 0.045],
+    ])
+      for (const dt of [-0.0018, 0.0018]) {
+        const o = AC.createOscillator(),
+          e = AC.createGain();
+        o.frequency.value = f0 * k * (1 + dt);
+        e.gain.setValueAtTime(0, t);
+        e.gain.linearRampToValueAtTime(a * 0.5, t + 0.003);
+        e.gain.setTargetAtTime(0, t + 0.004, d);
+        o.connect(e).connect(g);
+        o.start(t);
+        o.stop(t + d * 7);
+      }
+    // Le « tic » du contact.
+    const b = AC.createBufferSource(),
+      fi = AC.createBiquadFilter(),
+      e = AC.createGain();
+    b.buffer = BRUIT;
+    fi.type = "bandpass";
+    fi.frequency.value = 3200 * h;
+    fi.Q.value = 1.2;
+    e.gain.setValueAtTime(0.35, t);
+    e.gain.setTargetAtTime(0, t + 0.001, 0.004);
+    b.connect(fi).connect(e).connect(g);
+    b.start(t, Math.random() * 0.5);
+    b.stop(t + 0.04);
+  }
+  function son(type) {
+    if (!audio()) return;
+    try {
+      const n = AC.currentTime + 0.005,
+        v = M && M.lent ? 0.55 : 1;
+      if (type === "prise") {
+        // La bouteille sort de l'eau (goutte qui remonte), puis deux petits tintements de verre.
+        ton(n, 300, 620, 0.12, 0.05 * v, 0.04);
+        souffle(n, "bandpass", 1600, 900, 1.2, 0.03 * v, 0.05, 0.25);
+        verre(n + 0.07, 0.05 * v);
+        verre(n + 0.19, 0.022 * v, 1.04);
+      } else if (type === "plouf") {
+        // La bouteille retombe dans l'eau : éclaboussure (bruit qui s'assourdit), coup sourd, bulles, tintement.
+        souffle(n, "lowpass", 3200, 420, 0.7, 0.11 * v, 0.12, 0.6);
+        souffle(n + 0.02, "bandpass", 900, 500, 1.5, 0.05 * v, 0.09, 0.4);
+        ton(n, 150, 70, 0.12, 0.06 * v, 0.05);
+        for (const [dt, f] of [
+          [0.09, 520],
+          [0.15, 680],
+          [0.22, 600],
+          [0.3, 760],
+        ])
+          ton(n + dt, f, f * 1.9, 0.05, 0.03 * v, 0.025);
+        verre(n + 0.01, 0.018 * v, 0.9);
+      } else if (type === "bouchon") {
+        // Le bouchon saute : petit « pop » d'air et tintement du goulot.
+        souffle(n, "highpass", 1800, 1800, 0.7, 0.07 * v, 0.012, 0.08);
+        ton(n, 920, 320, 0.06, 0.09 * v, 0.03);
+        verre(n + 0.04, 0.035 * v, 1.08);
+      } else if (type === "papier") {
+        // Le parchemin se déroule : petits froissements irréguliers.
+        let t = n;
+        for (let i = 0; i < 7; i++) {
+          souffle(t, "bandpass", 2600 + Math.random() * 2400, 2200, 0.8, (0.018 + Math.random() * 0.02) * v, 0.02 + Math.random() * 0.02, 0.15);
+          t += 0.05 + Math.random() * 0.06;
+        }
+      } else if (type === "note") {
+        // Carte nouvelle : petite note douce (une seule, plus basse, en mode calme).
+        if (M && M.lent) return ton(n, 1046, 1046, 0, 0.03, 0.18, "triangle");
+        ton(n, 1046, 1046, 0, 0.04, 0.16, "triangle");
+        ton(n + 0.11, 1568, 1568, 0, 0.035, 0.22, "triangle");
+      }
+    } catch (e) {}
+  }
+
+  function ramasser(b) {
+    const P = pose(b, M.t),
+      bw = LARG * P.e;
+    M.prise = {
+      i: b.i,
+      c: b.c,
+      t0: M.tr,
+      etat: "monte",
+      fondu: M.lent, // mode calme : la bouteille s'efface sur la mer pendant que la grande apparaît
+      de: { x: P.x, y: P.y - 2 * P.e * P.bob, a: ((b.r + 5 * P.bob) * Math.PI) / 180, w: bw },
+    };
+    M.plouf = { x: P.x, y: P.y + 0.115 * bw, t: M.t };
+    M.el.classList.add("pris");
+    const d = document.createElement("div");
+    d.className = "ctm-prise";
+    d.innerHTML = `<div class="ctm-pinfo" role="group" aria-label="${NOMS[b.c] || "Bouteille"}"><h2>${NOMS[b.c] || "Bouteille"}</h2><div class="ctm-pcont" style="color:${HALO[b.c] || "#8cc1ff"}">${contenu(b.c)}</div><div class="ctm-pprov">${provenance(M.liste.find((x) => x.i === b.i) || b)}</div></div><div class="ctm-pbts"><button class="ctm-pap ctm-pouv" data-a="ctmOuvrir">Ouvrir</button><button class="ctm-pre" data-a="ctmRemettre">La remettre à l’eau</button></div>`;
+    M.el.appendChild(d);
+    M.pr = d;
+    preparerPrise();
+    precharger(b);
+    requestAnimationFrame(() => M && M.pr === d && d.classList.add("on"));
+    setTimeout(() => M && M.pr === d && d.querySelector(".ctm-pouv").focus({ preventScroll: true }), M.fixe ? 0 : 450);
+    son("prise");
     try {
       vib(10);
     } catch (e) {}
-    M.fixe && dessiner();
-    // Étape 4b : la bouteille est ramassée et on peut l'ouvrir.
-    gToast("Bientôt, tu pourras la ramasser et l'ouvrir");
+    if (M.fixe) dessiner();
+  }
+
+  // Place de la grande bouteille (entre l'en-tête et le texte) et dessin agrandi, avec son ombre, tramé une fois.
+  function preparerPrise() {
+    const p = M.prise,
+      r = M.el.getBoundingClientRect(),
+      haut = M.el.querySelector(".ctm-haut").getBoundingClientRect().bottom - r.top,
+      txt = M.pr.querySelector(".ctm-pinfo").getBoundingClientRect().top - r.top,
+      place = Math.max(80, txt - haut),
+      bh = Math.max(84, Math.min(174, place * 0.58)),
+      bw = bh / RAPPORT;
+    p.L = { x: M.L.W / 2, y: haut + place * 0.5, w: bw, h: bh, haut };
+    const o = image(p.c),
+      d = M.dpr,
+      pad = Math.ceil(26 * d);
+    p.sp = null;
+    if (!o.ok) return;
+    const w = Math.ceil(bw * d),
+      h = Math.ceil(bh * d),
+      cv = toile(w + 2 * pad, h + 2 * pad),
+      x = cv.getContext("2d");
+    x.shadowColor = "rgba(0,0,0,.5)";
+    x.shadowBlur = 14 * d;
+    x.shadowOffsetY = 10 * d;
+    x.drawImage(o.im, pad, pad, w, h);
+    p.sp = { cv, pad: pad / d };
+    // Halo tramé une fois (dégradé radial de la maquette).
+    const R = Math.ceil(bh * 0.69 * d),
+      hc = toile(2 * R, 2 * R),
+      hx = hc.getContext("2d"),
+      g = hx.createRadialGradient(R, R, 0, R, R, R),
+      col = HALO[p.c] || "#8cc1ff";
+    g.addColorStop(0, col + "8c");
+    g.addColorStop(0.6, col + "1f");
+    g.addColorStop(1, col + "00");
+    hx.fillStyle = g;
+    hx.fillRect(0, 0, 2 * R, 2 * R);
+    p.halo = { cv: hc, r: R / d };
+  }
+
+  function remettre() {
+    const p = M && M.prise;
+    if (!p || p.etat === "retour") return;
+    p.etat = "retour";
+    p.t1 = M.tr;
+    p.depuis = poseGrande(p, M.tr);
+    p.fondu = M.lent;
+    M.el.classList.remove("pris");
+    const d = M.pr;
+    M.pr = null;
+    d.classList.remove("on");
+    setTimeout(() => d.remove(), 320);
+    if (M.fixe) finRetour();
+  }
+  function finRetour() {
+    const p = M.prise,
+      b = btPar(p.i);
+    M.prise = null;
+    if (b) {
+      b.ma = 1;
+      const P = pose(b, M.t);
+      M.plouf = { x: P.x, y: P.y + 0.115 * LARG * P.e, t: M.t };
+      son("plouf");
+    }
+    if (M.fixe) dessiner();
+  }
+
+  // Pose de la grande bouteille au centre (avec un léger flottement).
+  function poseGrande(p, tr) {
+    const L = p.L,
+      bob = M.fixe ? 0 : Math.sin((tr * TAU) / (M.lent ? 7 : 4)),
+      bal = M.fixe ? 0 : Math.sin((tr * TAU) / (M.lent ? 9 : 5));
+    return { x: L.x, y: L.y + 3 * bob, a: ((-8 + 1.5 * bal) * Math.PI) / 180, w: L.w };
+  }
+
+  function dessinerPrise(c) {
+    const p = M.prise,
+      tr = M.tr,
+      L = p.L;
+    if (!L) return;
+    const b = btPar(p.i),
+      fin = M.fixe ? 1 : 0;
+    let q, voile, P, alpha = 1;
+    const centre = poseGrande(p, tr);
+    if (p.etat !== "retour") {
+      q = fin || borne((tr - p.t0) / (p.fondu ? 1 : VOL));
+      if (q >= 1 && p.etat === "monte") p.etat = "la";
+      voile = fin || borne((tr - p.t0) / (p.fondu ? 1 : 0.35));
+      if (p.fondu) {
+        if (b) b.ma = 1 - lisse(q);
+        P = centre;
+        alpha = lisse(q);
+      } else {
+        const e = sortie(q);
+        P = {
+          x: p.de.x + (centre.x - p.de.x) * e,
+          y: p.de.y + (centre.y - p.de.y) * e - 26 * Math.sin(Math.PI * e),
+          a: p.de.a + (centre.a - p.de.a) * e,
+          w: p.de.w + (centre.w - p.de.w) * e,
+        };
+      }
+    } else {
+      const D = p.fondu ? 1 : 0.55;
+      q = borne((tr - p.t1) / D);
+      voile = 1 - q;
+      const cible = b ? pose(b, M.t) : null;
+      if (p.fondu || !cible) {
+        if (b) b.ma = lisse(q);
+        P = p.depuis;
+        alpha = 1 - lisse(q);
+      } else {
+        const e = lisse(q),
+          vers = { x: cible.x, y: cible.y - 2 * cible.e * cible.bob, a: ((b.r + 5 * cible.bob) * Math.PI) / 180, w: LARG * cible.e };
+        P = {
+          x: p.depuis.x + (vers.x - p.depuis.x) * e,
+          y: p.depuis.y + (vers.y - p.depuis.y) * e - 22 * Math.sin(Math.PI * e),
+          a: p.depuis.a + (vers.a - p.depuis.a) * e,
+          w: p.depuis.w + (vers.w - p.depuis.w) * e,
+        };
+      }
+      if (q >= 1) return finRetour();
+    }
+    // Voile sur la mer, sous l'en-tête (bord adouci).
+    const { W, H } = M.L;
+    if (voile > 0) {
+      c.globalAlpha = voile;
+      const g = c.createLinearGradient(0, L.haut - 18, 0, L.haut + 6);
+      g.addColorStop(0, "rgba(4,8,26,0)");
+      g.addColorStop(1, "rgba(4,8,26,.7)");
+      c.fillStyle = g;
+      c.fillRect(0, L.haut - 18, W, 24);
+      c.fillStyle = "rgba(4,8,26,.7)";
+      c.fillRect(0, L.haut + 6, W, H - L.haut - 6);
+    }
+    // Halo qui pulse et gouttes qui tombent (seulement quand la bouteille est arrivée).
+    const ici = M.fixe ? 1 : p.etat === "la" || (p.etat === "monte" && p.fondu) ? (p.fondu ? alpha : borne((tr - p.t0 - VOL * 0.6) / 0.4)) : p.etat === "retour" ? voile : 0;
+    if (p.halo && ici > 0) {
+      const z = 1 + (M.fixe ? 0 : 0.035 * Math.sin((tr * TAU) / (M.lent ? 6 : 3.2))),
+        R = p.halo.r * z;
+      c.globalAlpha = ici * (M.fixe ? 1 : 0.88 + 0.12 * Math.sin((tr * TAU) / (M.lent ? 6 : 3.2)));
+      c.drawImage(p.halo.cv, L.x - R, L.y + 0.09 * L.h - R, 2 * R, 2 * R);
+      const k = L.h / 174;
+      c.fillStyle = "#cfe8ff";
+      for (const [dx, dy, s, ph] of [
+        [-34, 76, 1, 0],
+        [32, 86, 1, 0.37],
+        [-2, 102, 0.85, 0.7],
+      ]) {
+        const u = M.fixe ? 0.25 : ((tr / (M.lent ? 3.2 : 1.8) + ph) % 1),
+          x = L.x + dx * k,
+          y = L.y + (dy - 10 + 26 * u) * k + 0.09 * L.h;
+        c.globalAlpha = ici * 0.8 * (u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85);
+        const r = 3 * s * k;
+        c.beginPath();
+        c.moveTo(x, y - 2.2 * r);
+        c.quadraticCurveTo(x + r * 1.1, y - 0.2 * r, x, y + r);
+        c.quadraticCurveTo(x - r * 1.1, y - 0.2 * r, x, y - 2.2 * r);
+        c.fill();
+      }
+    }
+    // La bouteille.
+    if (p.sp && alpha > 0) {
+      const s = P.w / L.w,
+        w = L.w * s,
+        h = L.h * s,
+        pd = p.sp.pad * s;
+      c.globalAlpha = alpha;
+      c.save();
+      c.translate(P.x, P.y);
+      c.rotate(P.a);
+      c.drawImage(p.sp.cv, -w / 2 - pd, -h / 2 - pd, w + 2 * pd, h + 2 * pd);
+      c.restore();
+    }
+    c.globalAlpha = 1;
+  }
+
+  // ---------- ouvrir (étape 4c, maquettes MareeOuvre, OuvertureCalme, Carte, Parchemins) ----------
+  // CT.ouvrir est appelé au toucher de « Ouvrir », avant la première image : les cartes sont gagnées même si l'appli
+  // se ferme pendant l'animation. Normal : le bouchon saute, le parchemin (rareté la plus haute de la bouteille) sort
+  // du goulot puis se déroule sur la 1re carte ; un toucher par carte (le parchemin se ré-enroule et se déroule sur la
+  // suivante), un dernier toucher ramène à la marée. Mode calme : fondus d'une seconde (3 temps) ; mouvement réduit :
+  // fondus de 0,3 s, rien ne bouge. Tout est tramé avant d'être montré (cadres, rouleau, étoiles, cartes entières) :
+  // pendant l'animation, aucun SVG décodé, aucun filtre, aucune écriture dans le DOM hors des touchers.
+  const RCOUL = ["#e3c48a", "#3aa06a", "#2f7fe0", "#8a4fd8", "#e0a92e"]; // couleur de chaque rareté (maquette Parchemins)
+  const RUBAN = ["#b08a52", "#3aa06a", "#2f7fe0", "#8a4fd8", "#d9971a"]; // fond du ruban (texte blanc lisible)
+  const RART = ["commune", "peucommune", "rare", "epique", "legendaire"];
+  const OUVERTE = { p: "bouteille-cadeau-ouverte-mer", v: "bouteille-verte-ouverte-mer", b: "bouteille-bleue-ouverte-mer", m: "bouteille-violette-ouverte-mer", o: "bouteille-doree-ouverte-mer" };
+  const CARTE_R = 144 / 112; // hauteur / largeur d'une carte
+  const ROUL_R = 34 / 116; // hauteur / largeur du rouleau horizontal (viewBox -2 -4 116 34)
+  const POLICE = '"Nunito Sans", system-ui, sans-serif';
+
+  // Dessins par nom (shared/cartes/art), décodés une fois.
+  const ARTS = {};
+  function art(nom) {
+    if (ARTS[nom]) return ARTS[nom];
+    const o = (ARTS[nom] = { ok: false, im: new Image() });
+    o.p = new Promise((res) => {
+      o.im.onload = () => {
+        const fin = () => ((o.ok = true), res(o));
+        o.im.decode ? o.im.decode().then(fin, fin) : fin();
+      };
+      o.im.onerror = () => res(o);
+    });
+    o.im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent((window.CTART || {})[nom] || "");
+    return o;
+  }
+  const cadreDe = (C) => (C.sp ? "cadre-special" : "cadre-" + RART[C.r]);
+  // Tout ce qu'il faut pour ouvrir cette bouteille (lancé dès qu'elle est ramassée).
+  function besoins(b) {
+    const k = (M.liste.find((x) => x.i === b.i) || {}).k || [],
+      C = k.map((id) => CTD.CARTES[id]).filter(Boolean),
+      max = C.reduce((m, c) => Math.max(m, c.r), 0);
+    const n = new Set([OUVERTE[b.c], "bouteille-bouchon", "rouleau-h-" + RART[max], "etoile"]);
+    for (const c of C) n.add(cadreDe(c)), c.sp && n.add("etoile-verre-speciale");
+    return [...n].filter((x) => (window.CTART || {})[x]);
+  }
+  const precharger = (b) => Promise.all(besoins(b).map((n) => art(n).p));
+
+  // Une carte entière, tramée une fois à la bonne taille (maquette Carte : image, cadre, étoiles, nom).
+  function tramerCarte(id, cw) {
+    const C = CTD.CARTES[id],
+      d = M.dpr,
+      W = Math.round(cw * d),
+      H = Math.round(cw * CARTE_R * d),
+      cv = toile(W, H),
+      x = cv.getContext("2d"),
+      im = window.ctImageCarte ? ctImageCarte(id) : null; // étape 4d
+    // Image (10,7 %, 9 %, 78,6 % × 55,6 %), en « cover » ; en attendant les images, un fond de mer doux.
+    const ix = 0.107 * W,
+      iy = 0.09 * H,
+      iw = 0.786 * W,
+      ih = 0.556 * H;
+    if (im && im.width) {
+      const s = Math.max(iw / im.width, ih / im.height),
+        sw = iw / s,
+        sh = ih / s;
+      x.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, ix, iy, iw, ih);
+    } else {
+      const g = x.createLinearGradient(0, iy, 0, iy + ih);
+      g.addColorStop(0, "#bfe3ee");
+      g.addColorStop(0.55, "#7fbcd2");
+      g.addColorStop(1, "#4f8fb0");
+      x.fillStyle = g;
+      x.fillRect(ix, iy, iw, ih);
+      x.strokeStyle = "rgba(255,255,255,.35)";
+      x.lineWidth = 1.2 * d;
+      for (let k = 1; k <= 3; k++) {
+        x.beginPath();
+        for (let u = 0; u <= 1.001; u += 0.05) x.lineTo(ix + u * iw, iy + ih * (0.25 * k) + Math.sin(u * 9 + k) * 2.5 * d);
+        x.stroke();
+      }
+    }
+    const cad = art(cadreDe(C));
+    if (cad.ok) x.drawImage(cad.im, 0, 0, W, H);
+    // Étoiles (rareté + 1 ; légendaire spéciale : une étoile de verre spéciale) sur une pastille claire.
+    const sp = C.sp && art("etoile-verre-speciale").ok,
+      et = art(sp ? "etoile-verre-speciale" : "etoile"),
+      n = sp ? 1 : C.r + 1,
+      sw = (sp ? 0.075 : 0.056) * W,
+      sh = sw * (sp ? 42 / 40 : 16 / 15),
+      pad = 0.016 * W;
+    if (et.ok) {
+      const px = 0.13 * W,
+        py = 0.11 * H,
+        pw = n * sw + (n - 1) * 0.004 * W + 2 * pad,
+        ph = sh + 0.6 * pad;
+      x.fillStyle = "rgba(255,250,235,.92)";
+      x.beginPath();
+      x.roundRect ? x.roundRect(px, py, pw, ph, ph / 2) : x.rect(px, py, pw, ph);
+      x.fill();
+      for (let k = 0; k < n; k++) x.drawImage(et.im, px + pad + k * (sw + 0.004 * W), py + 0.3 * pad, sw, sh);
+    }
+    // Nom (zone 9 % / 66,5 % / 9 % / 8,5 %), centré, 3 lignes au plus.
+    const zx = 0.09 * W,
+      zw = 0.82 * W,
+      zy = 0.665 * H,
+      zh = (1 - 0.665 - 0.085) * H;
+    let fs = 0.0735 * W,
+      lignes = [];
+    for (let essai = 0; essai < 6; essai++) {
+      x.font = `800 ${fs}px ${POLICE}`;
+      lignes = [];
+      let l = "";
+      for (const m of C.nom.split(" ")) {
+        const t = l ? l + " " + m : m;
+        if (x.measureText(t).width > zw && l) lignes.push(l), (l = m);
+        else l = t;
+      }
+      lignes.push(l);
+      if (lignes.length * fs * 1.15 <= zh && lignes.length <= 3) break;
+      fs *= 0.9;
+    }
+    x.fillStyle = "#5a3b1a";
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    const y0 = zy + zh / 2 - ((lignes.length - 1) * fs * 1.15) / 2;
+    lignes.forEach((l, k) => x.fillText(l, zx + zw / 2, y0 + k * fs * 1.15));
+    return cv;
+  }
+  // Pastille en haut à droite de la carte : « Nouvelle ! », « ×N » ou « +N bulles » (maquette Carte : ×2 bleu nuit).
+  function tramerPastille(c, cw) {
+    const d = M.dpr,
+      t = c.bulles ? `+${c.bulles} bulle${c.bulles > 1 ? "s" : ""}` : c.nouveau ? "Nouvelle !" : "×" + c.n,
+      fs = 0.052 * cw * d,
+      cv0 = toile(1, 1).getContext("2d");
+    cv0.font = `900 ${fs}px ${POLICE}`;
+    const w = cv0.measureText(t).width + fs * 1.1,
+      h = fs * 1.45,
+      cv = toile(w + 4 * d, h + 4 * d),
+      x = cv.getContext("2d");
+    x.fillStyle = c.nouveau && !c.bulles ? "#d9532b" : "#24357a";
+    x.beginPath();
+    x.roundRect ? x.roundRect(2 * d, 2 * d, w, h, h / 2) : x.rect(2 * d, 2 * d, w, h);
+    x.fill();
+    x.font = `900 ${fs}px ${POLICE}`;
+    x.fillStyle = "#fff";
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    x.fillText(t, 2 * d + w / 2, 2 * d + h / 2 + fs * 0.05);
+    return cv;
+  }
+  function tramerSvg(nom, w, h, ombre) {
+    const o = art(nom);
+    if (!o.ok) return null;
+    const d = M.dpr,
+      pad = ombre ? Math.ceil(22 * d) : 0,
+      cv = toile(Math.ceil(w * d) + 2 * pad, Math.ceil(h * d) + 2 * pad),
+      x = cv.getContext("2d");
+    if (ombre) (x.shadowColor = "rgba(0,0,0,.45)"), (x.shadowBlur = 10 * d), (x.shadowOffsetY = 8 * d);
+    x.drawImage(o.im, pad, pad, Math.ceil(w * d), Math.ceil(h * d));
+    return { cv, pad: pad / d, w, h };
+  }
+  function tramerHalo(col, R) {
+    const d = M.dpr,
+      r = Math.ceil(R * d),
+      cv = toile(2 * r, 2 * r),
+      x = cv.getContext("2d"),
+      g = x.createRadialGradient(r, r, 0, r, r, r);
+    g.addColorStop(0, col + "b3");
+    g.addColorStop(0.55, col + "40");
+    g.addColorStop(1, col + "00");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 2 * r, 2 * r);
+    return { cv, r: R };
+  }
+
+  // Mise en page de l'ouverture : ruban, carte, sous-titre, et place finale de la bouteille ouverte.
+  function dispoOuv() {
+    const O = M.ouv,
+      r = M.el.getBoundingClientRect(),
+      haut = M.el.querySelector(".ctm-haut").getBoundingClientRect().bottom - r.top,
+      bas = O.el.querySelector(".ctm-obas").getBoundingClientRect().top - r.top - 8,
+      { W } = M.L,
+      zone = Math.max(200, bas - haut);
+    // Ruban (32 px) au-dessus du rouleau fermé (moitié de sa hauteur au-dessus du haut de la carte), sous-titre.
+    const ruban = (cw) => 36 + cw * 1.088 * ROUL_R * 0.5;
+    let cw = Math.min(272, W - 64),
+      ch = cw * CARTE_R;
+    if (ch + ruban(cw) + 40 > zone) (cw = (zone - 76) / (CARTE_R + 1.088 * ROUL_R * 0.5)), (ch = cw * CARTE_R);
+    const fixe = ruban(cw) + 40;
+    const reste = zone - fixe - ch,
+      dessus = reste >= 150 ? Math.min(150, reste) : 0, // place pour la bouteille au-dessus (téléphone)
+      y0 = haut + dessus + (reste - dessus) / 2,
+      cx = W / 2,
+      cy = y0 + ruban(cw);
+    const L = { haut, cw, ch, cx, cy, rx: cx - cw / 2, ry: y0, sy: cy + ch + 12 };
+    // Bouteille ouverte (maquette : 72 px, −32°, en haut à gauche de la carte).
+    const bw = Math.min(72, cw * 0.29) * (dessus ? 1 : 0.9);
+    if (dessus) L.bt = { x: L.rx + bw * 0.55, y: haut + dessus * 0.55, w: bw };
+    else if (L.rx > bw * 1.6 + 16) L.bt = { x: L.rx - bw * 0.9, y: cy + ch * 0.22, w: bw };
+    else L.bt = null;
+    O.L = L;
+    O.el.style.setProperty("--ry", y0 + "px");
+    O.el.style.setProperty("--sy", L.sy + "px");
+    // Dessins à la taille de la mise en page.
+    const p = O.prise;
+    O.bout = tramerSvg(OUVERTE[O.c], p.L.w, p.L.h, true);
+    O.bouchon = tramerSvg("bouteille-bouchon", 20 * (p.L.w / 102), 22 * (p.L.w / 102), false);
+    O.roul = tramerSvg("rouleau-h-" + RART[O.max], cw * 1.088, cw * 1.088 * ROUL_R, false);
+    O.cv = {};
+    O.past = {};
+    O.halo = {};
+    tramerUne(O.k < 0 ? 0 : O.k);
+  }
+  function tramerUne(k) {
+    const O = M.ouv,
+      c = O && O.cartes[k];
+    if (!c || O.cv[k]) return;
+    O.cv[k] = tramerCarte(c.id, O.L.cw);
+    O.past[k] = tramerPastille(c, O.L.cw);
+    const r = CTD.CARTES[c.id].r;
+    O.halo[r] = O.halo[r] || tramerHalo(RCOUL[r], O.L.cw * 0.95);
+  }
+
+  function ouvrir() {
+    const p = M && M.prise;
+    if (!p || p.etat === "retour" || M.ouv) return;
+    const r = CT.ouvrir(p.i);
+    if (!r) return remettre(), gToast("Cette bouteille a déjà été ouverte");
+    // La bouteille quitte la marée (les autres gardent leur place).
+    M.liste = CT.bouteilles();
+    M.bt = M.bt.filter((b) => b.i !== p.i);
+    majEntete();
+    const max = r.cartes.reduce((m, c) => Math.max(m, CTD.CARTES[c.id].r), 0),
+      n = r.cartes.length,
+      douce = M.lent || M.fixe;
+    const el = document.createElement("div");
+    el.className = "ctm-ouv";
+    el.innerHTML = `<button class="ctm-otap" data-a="ctmSuite" aria-label="Continuer"></button><div class="ctm-oruban" style="background:${RUBAN[max]}">${CTD.RAR[max].nom.toUpperCase()}</div><div class="ctm-osous">${douce ? "" : "Le parchemin se déroule…"}</div><div class="ctm-obas"><div class="ctm-opts">${r.cartes
+      .map(() => "<span></span>")
+      .join("")}</div><div class="ctm-oaide">${NOMS[p.c] || "Bouteille"} · touche pour dérouler</div></div><div class="ctm-olive" aria-live="polite"></div>`;
+    if (M.pr) M.pr.remove(), (M.pr = null);
+    M.el.appendChild(el);
+    M.el.classList.add("pris", "ouv");
+    M.ouv = { el, r, cartes: r.cartes, n, max, c: p.c, prise: p, k: -1, ph: "attente", t0: M.tr, depart: poseGrande(p, M.tr), douce, bouge: true };
+    // Les dessins sont déjà chargés en général (préchargés au ramassage) ; sinon, on attend (la bouteille flotte).
+    precharger({ i: p.i, c: p.c }).then(() => {
+      if (!M || !M.ouv || M.ouv.el !== el) return;
+      dispoOuv();
+      const O = M.ouv;
+      O.ph = douce ? "fondu" : "bouchon";
+      O.t0 = M.tr;
+      O.depart = poseGrande(p, M.tr);
+      if (douce) entrer(0);
+      else son("bouchon");
+      el.classList.add("on");
+      el.querySelector(".ctm-otap").focus({ preventScroll: true });
+      relancer();
+    });
+    M.prise = null;
+    relancer();
+  }
+  // Montre la carte k (fin du déroulé ou du fondu) : textes, points, annonce, son.
+  function montrer(k) {
+    const O = M.ouv,
+      c = O.cartes[k],
+      C = CTD.CARTES[c.id],
+      col = CTD.COLL.find((x) => x.id === C.col),
+      der = k === O.n - 1;
+    O.k = k;
+    O.vu = M.tr;
+    O.el.querySelector(".ctm-osous").textContent = `${col ? col.nom : ""} · ${CTD.RAR[C.r].nom}`;
+    O.el.querySelectorAll(".ctm-opts span").forEach((s, j) => {
+      s.className = j === k ? "on" : j < k ? "vu" : "";
+      s.style.background = j === k ? RCOUL[C.r] : "";
+    });
+    O.el.querySelector(".ctm-oaide").textContent = der ? "Touche pour revenir à la marée" : "Touche pour la carte suivante";
+    O.el.querySelector(".ctm-otap").setAttribute("aria-label", der ? "Revenir à la marée" : "Carte suivante");
+    O.el.querySelector(".ctm-olive").textContent =
+      `${c.nouveau ? "Nouvelle carte" : "Carte"} : ${C.nom}, ${col ? col.nom : ""}, ${CTD.RAR[C.r].nom.toLowerCase()}` + (c.bulles ? `, en trop : +${c.bulles} bulles` : c.nouveau ? "" : `, ${c.n} exemplaires`);
+    if (c.nouveau) son("note");
+    // Trame la suivante pendant que celle-ci est regardée.
+    setTimeout(() => M && M.ouv === O && tramerUne(k + 1), 60);
+  }
+  // Début de l'affichage de la carte k (déroulé ou fondu).
+  function entrer(k) {
+    const O = M.ouv;
+    tramerUne(k);
+    O.k = k;
+    O.vu = null;
+    if (!O.douce) {
+      O.ph = "deroule";
+      O.t0 = M.tr;
+      son("papier");
+      O.el.querySelector(".ctm-osous").textContent = "Le parchemin se déroule…";
+    }
+  }
+  // Un toucher : passe la phase en cours, ou carte suivante, ou fin.
+  function suite() {
+    const O = M && M.ouv;
+    if (!O || O.ph === "attente") return;
+    if (O.ph === "bouchon") {
+      O.t0 = M.tr - 1.25; // va tout de suite au déroulé
+    } else if (O.ph === "deroule") {
+      O.t0 = M.tr - 0.75;
+    } else if (O.ph === "enroule") {
+      O.t0 = M.tr - 0.3;
+    } else if (O.ph === "fondu" || O.ph === "xfondu") {
+      O.t0 = M.tr - 2;
+    } else if (O.ph === "carte") {
+      if (O.k >= O.n - 1) return finOuv();
+      if (O.douce) (O.ph = "xfondu"), (O.t0 = M.tr), (O.de = O.k), tramerUne(O.k + 1), (O.k = O.k + 1), (O.vu = null);
+      else (O.ph = "enroule"), (O.t0 = M.tr);
+    }
+    O.bouge = true;
+    relancer();
+  }
+  function finOuv() {
+    const O = M && M.ouv;
+    if (!O) return;
+    M.ouv = null;
+    M.sortie = { t0: M.tr };
+    M.el.classList.remove("pris", "ouv");
+    O.el.classList.remove("on");
+    setTimeout(() => O.el.remove(), 320);
+    if (O.r.bulles) gToast(`+${O.r.bulles} bulle${O.r.bulles > 1 ? "s" : ""} (cartes en trop)`);
+    relancer();
+  }
+
+  function dessinerOuv(c) {
+    const O = M.ouv,
+      L = O.L,
+      tr = M.tr,
+      { W, H } = M.L,
+      p = O.prise;
+    // Voile (déjà posé par le ramassage).
+    const haut = (L && L.haut) || p.L.haut;
+    c.fillStyle = "rgba(4,8,26,.7)";
+    c.fillRect(0, haut + 6, W, H - haut - 6);
+    let g = c.createLinearGradient(0, haut - 18, 0, haut + 6);
+    g.addColorStop(0, "rgba(4,8,26,0)");
+    g.addColorStop(1, "rgba(4,8,26,.7)");
+    c.fillStyle = g;
+    c.fillRect(0, haut - 18, W, 24);
+    // Pas encore prêt : la bouteille fermée continue de flotter.
+    if (!L) return void (p.sp && dessinerGrande(c, p.sp, poseGrande(p, tr), 1, p.L.w));
+    let u = tr - O.t0,
+      carteA = 0, // opacité de la carte k
+      bord = 1, // part déroulée (0 → 1)
+      roulA = 0, // opacité du rouleau
+      vol = null; // rouleau en vol (sort du goulot)
+    // --- la bouteille ---
+    const fin = L.bt;
+    if (O.ph === "bouchon" || O.ph === "attente") {
+      const q1 = O.ph === "attente" ? 0 : lisse(borne((u - 0.35) / 0.65));
+      const P0 = O.depart,
+        tremble = O.ph === "bouchon" && u < 0.25 ? Math.sin(u * 110) * 0.06 * (1 - u / 0.25) : 0;
+      let P = { x: P0.x, y: P0.y, a: P0.a + tremble, w: P0.w },
+        a = 1;
+      if (fin) P = { x: P0.x + (fin.x - P0.x) * q1, y: P0.y + (fin.y - P0.y) * q1, a: P0.a + ((-32 * Math.PI) / 180 - P0.a) * q1 + tremble, w: P0.w + (fin.w - P0.w) * q1 };
+      else a = 1 - borne((u - 0.6) / 0.5);
+      O.pb = P;
+      O.pba = a;
+      const ouverte = O.ph === "bouchon" && u >= 0.25;
+      dessinerGrande(c, ouverte && O.bout ? O.bout : p.sp, P, a, p.L.w);
+      if (ouverte) {
+        const col = goulot(P);
+        // Éclat au goulot.
+        const qe = (u - 0.25) / 0.45;
+        if (qe < 1 && p.halo) {
+          c.globalAlpha = 1 - qe;
+          const R = (18 + 40 * qe) * (P.w / 72);
+          c.drawImage(p.halo.cv, col.x - R, col.y - R, 2 * R, 2 * R);
+          c.strokeStyle = "#e7f4ff";
+          c.lineWidth = 2;
+          c.lineCap = "round";
+          c.beginPath();
+          for (const ang of [-1.1, -0.45, 0.2]) {
+            const r1 = R * 0.55,
+              r2 = R * (0.75 + 0.3 * qe);
+            c.moveTo(col.x + Math.cos(ang) * r1, col.y + Math.sin(ang) * r1 - R * 0.2);
+            c.lineTo(col.x + Math.cos(ang) * r2, col.y + Math.sin(ang) * r2 - R * 0.2);
+          }
+          c.stroke();
+          c.globalAlpha = 1;
+        }
+        // Le bouchon saute en arc, tourne, puis s'efface.
+        const qb = (u - 0.25) / 0.95;
+        if (qb < 1 && O.bouchon && O.b0 !== undefined) {
+          const s = P.w / 72,
+            bx = O.b0.x + 95 * s * qb,
+            by = O.b0.y - 150 * s * qb + 230 * s * qb * qb;
+          c.globalAlpha = 1 - borne((qb - 0.65) / 0.35);
+          c.save();
+          c.translate(bx, by);
+          c.rotate(O.b0.a + qb * 5.5);
+          c.drawImage(O.bouchon.cv, -O.bouchon.w / 2, -O.bouchon.h / 2, O.bouchon.w, O.bouchon.h);
+          c.restore();
+          c.globalAlpha = 1;
+        } else if (O.b0 === undefined) O.b0 = { x: col.x, y: col.y, a: P.a };
+        // Le parchemin roulé sort du goulot et vole jusqu'au haut de la carte.
+        const qv = (u - 0.55) / 0.7;
+        if (qv > 0 && qv < 1) vol = { q: sortie(qv), de: col };
+        if (qv >= 1) roulA = 1;
+        if (u >= 1.25) entrer(0);
+        bord = 0;
+      } else bord = 0;
+    } else {
+      // Mode calme / mouvement réduit : la bouteille fermée s'efface pendant le 1er fondu. Sinon, la bouteille
+      // ouverte reste posée à sa place (légère houle).
+      if (O.douce) {
+        if (O.ph === "fondu") dessinerGrande(c, p.sp, poseGrande(p, tr), 1 - lisse(borne(u / (M.fixe ? 0.3 : 1))), p.L.w);
+      } else if (fin && O.bout) {
+        const b = M.fixe ? 0 : Math.sin((tr * TAU) / 4.5);
+        dessinerGrande(c, O.bout, { x: fin.x, y: fin.y + 2 * b, a: (-32 * Math.PI) / 180 + 0.02 * b, w: fin.w }, 1, p.L.w);
+      }
+    }
+    // --- la carte --- (la phase a pu changer juste au-dessus)
+    const D = M.fixe ? 0.3 : 1;
+    u = tr - O.t0;
+    if (O.ph === "deroule") {
+      const q = borne(u / 0.75);
+      bord = lisse(q);
+      roulA = 1;
+      carteA = 1;
+      if (q >= 1) (O.ph = "carte"), (O.t0 = tr), montrer(O.k);
+    } else if (O.ph === "enroule") {
+      const q = borne(u / 0.3);
+      bord = 1 - lisse(q);
+      roulA = 1;
+      carteA = 1;
+      if (q >= 1) entrer(O.k + 1);
+    } else if (O.ph === "carte") {
+      carteA = 1;
+      bord = 1;
+      roulA = O.douce ? 0 : 1 - borne(u / 0.25);
+      if (O.douce || u > 0.3) O.bouge = !M.fixe; // plus rien ne bouge en mouvement réduit
+    } else if (O.ph === "fondu") {
+      const q = borne(u / D);
+      carteA = lisse(q);
+      if (q >= 1) (O.ph = "carte"), (O.t0 = tr), montrer(0);
+    } else if (O.ph === "xfondu") {
+      const q = borne(u / D);
+      carteA = lisse(q);
+      dessinerCarte(c, O.de, 1 - lisse(q), 1, 0);
+      if (q >= 1) (O.ph = "carte"), (O.t0 = tr), montrer(O.k);
+    }
+    if (carteA > 0 && O.k >= 0) dessinerCarte(c, O.k, carteA, bord, O.ph === "carte" ? u : 0);
+    // --- le rouleau ---
+    if (O.roul) {
+      const rw = O.roul.w,
+        rh = O.roul.h;
+      if (vol) {
+        const s = 0.32 + 0.68 * vol.q,
+          x0 = vol.de.x,
+          y0 = vol.de.y,
+          x1 = L.cx,
+          y1 = L.cy,
+          mx = (x0 + x1) / 2 + 30,
+          my = Math.min(y0, y1) - 40,
+          e = vol.q,
+          x = (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * mx + e * e * x1,
+          y = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * my + e * e * y1;
+        c.globalAlpha = borne(vol.q * 4);
+        c.save();
+        c.translate(x, y);
+        c.rotate((1 - e) * -0.9);
+        c.drawImage(O.roul.cv, (-rw * s) / 2, (-rh * s) / 2, rw * s, rh * s);
+        c.restore();
+        c.globalAlpha = 1;
+      } else if (roulA > 0) {
+        const y = L.cy + bord * L.ch + (O.ph === "carte" ? 10 * borne(u / 0.25) : 0);
+        c.globalAlpha = roulA;
+        c.drawImage(O.roul.cv, L.cx - rw / 2, y - rh / 2, rw, rh);
+        c.globalAlpha = 1;
+      }
+    }
+  }
+  // Position du goulot de la grande bouteille (viewBox 0 -6 100 168 : goulot en y ≈ 9).
+  function goulot(P) {
+    const h = P.w * RAPPORT,
+      dy = -0.41 * h;
+    return { x: P.x - Math.sin(P.a) * dy, y: P.y + Math.cos(P.a) * dy };
+  }
+  function dessinerGrande(c, sp, P, a, w0) {
+    if (!sp || a <= 0) return;
+    const s = P.w / w0,
+      w = w0 * s,
+      h = w0 * RAPPORT * s,
+      pd = sp.pad * s;
+    c.globalAlpha = a;
+    c.save();
+    c.translate(P.x, P.y);
+    c.rotate(P.a);
+    c.drawImage(sp.cv, -w / 2 - pd, -h / 2 - pd, w + 2 * pd, h + 2 * pd);
+    c.restore();
+    c.globalAlpha = 1;
+  }
+  // Carte k : halo de sa rareté, carte coupée au bord du parchemin, pastille et petits éclats quand elle est là.
+  function dessinerCarte(c, k, a, bord, u) {
+    const O = M.ouv,
+      L = O.L,
+      cv = O.cv[k];
+    if (!cv) return;
+    const C = CTD.CARTES[O.cartes[k].id],
+      hv = O.halo[C.r];
+    if (bord >= 1 && hv) {
+      const z = M.fixe ? 1 : 1 + 0.03 * Math.sin((M.tr * TAU) / (M.lent ? 6 : 3.4)),
+        R = hv.r * 1.25 * z;
+      c.globalAlpha = a * (O.ph === "carte" ? borne(u / 0.4) : 1) * 0.9;
+      c.drawImage(hv.cv, L.cx - R, L.cy + L.ch / 2 - R, 2 * R, 2 * R);
+    }
+    c.globalAlpha = a;
+    const vis = L.ch * bord;
+    if (vis > 0.5) c.drawImage(cv, 0, 0, cv.width, (cv.height * vis) / L.ch, L.rx, L.cy, L.cw, vis);
+    // Pastille (petit rebond à l'apparition, sauf mode calme et mouvement réduit).
+    const pa = O.past[k];
+    if (pa && bord >= 1) {
+      const d = M.dpr,
+        q = O.ph === "carte" ? borne((u - 0.1) / 0.35) : 1,
+        z = O.douce ? 1 : q < 1 ? 0.6 + 0.55 * Math.sin(q * Math.PI * 0.75) : 1,
+        w = (pa.width / d) * z,
+        h = (pa.height / d) * z;
+      c.globalAlpha = a * (O.douce ? 1 : borne(q * 2));
+      c.drawImage(pa, L.rx + L.cw * 0.87 - w, L.cy + L.ch * 0.105, w, h);
+    }
+    // Éclats autour des cartes rares et plus (pas en mode calme ni en mouvement réduit).
+    if (C.r >= 2 && bord >= 1 && !O.douce) {
+      c.fillStyle = "#fff6cf";
+      for (let j = 0; j < 6; j++) {
+        const ph = (M.tr / 2.2 + j / 6) % 1,
+          al = Math.sin(ph * Math.PI),
+          ang = j * 1.05 + 0.4,
+          x = L.cx + Math.cos(ang) * L.cw * 0.62,
+          y = L.cy + L.ch / 2 + Math.sin(ang) * L.ch * 0.56,
+          r = 5 * al;
+        c.globalAlpha = a * al * 0.9;
+        c.beginPath();
+        c.moveTo(x, y - r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.quadraticCurveTo(x, y, x, y + r);
+        c.quadraticCurveTo(x, y, x - r, y);
+        c.quadraticCurveTo(x, y, x, y - r);
+        c.fill();
+      }
+    }
+    c.globalAlpha = 1;
+  }
+  // Après l'ouverture, le voile s'efface sur la marée.
+  function dessinerSortie(c) {
+    const q = borne((M.tr - M.sortie.t0) / (M.fixe ? 0.3 : 0.45)),
+      { W, H } = M.L,
+      haut = M.el.querySelector(".ctm-haut").getBoundingClientRect().bottom - M.el.getBoundingClientRect().top;
+    if (q >= 1) return void (M.sortie = null);
+    c.globalAlpha = 1 - q;
+    c.fillStyle = "rgba(4,8,26,.7)";
+    c.fillRect(0, haut, W, H - haut);
+    c.globalAlpha = 1;
+  }
+  // En-tête et aide après l'ouverture (écrit une fois).
+  function majEntete() {
+    const n = M.liste.length,
+      nb = M.el.querySelector(".ctm-nb"),
+      ai = M.el.querySelector(".ctm-aide"),
+      li = M.el.querySelector(`.ctm-lst [data-v="${CSS.escape(M.prise ? M.prise.i : "")}"]`);
+    if (nb) (nb.innerHTML = (window.ctMiniBouteille ? ctMiniBouteille(n ? M.liste[n - 1].c : "v") : "") + n), nb.setAttribute("aria-label", `${n} bouteille${n > 1 ? "s" : ""}`);
+    if (ai) ai.innerHTML = aideHtml();
+    li && li.remove();
   }
 
   // ---------- page ----------
@@ -568,16 +1504,17 @@
     ech: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
     kio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l2-5h14l2 5"/><path d="M3 9c0 1.7 1.3 2.5 3 2.5S9 10.7 9 9c0 1.7 1.3 2.5 3 2.5s3-.8 3-2.5c0 1.7 1.3 2.5 3 2.5S21 10.7 21 9"/><path d="M5 11.5V20h14v-8.5"/><path d="M10 20v-5h4v5"/></svg>',
   };
+  function aideHtml() {
+    if (M.liste.length) return "Touche une bouteille pour la ramasser";
+    const k = CT.prochaine();
+    return `Aucune bouteille pour l'instant<small>${k ? `Prochaine dans ${k} niveau${k > 1 ? "x" : ""}` : "Prochaine demain"}</small>`;
+  }
   function html() {
     const n = M.liste.length,
       mini = window.ctMiniBouteille ? ctMiniBouteille(n ? M.liste[n - 1].c : "v") : "",
       j = CT.jour(),
       max = (window.CTD && CTD.REGLES.jeuMax) || 4;
-    let aide = "Touche une bouteille pour la ramasser";
-    if (!n) {
-      const k = CT.prochaine();
-      aide = `Aucune bouteille pour l'instant<small>${k ? `Prochaine dans ${k} niveau${k > 1 ? "x" : ""}` : "Prochaine demain"}</small>`;
-    }
+    const aide = aideHtml();
     const bt = (a, ico, nom) => `<button class="ctm-bt ctm-pap" data-a="ctmBientot" data-v="${a}"><i>${ico}</i><span>${nom}</span></button>`;
     return `<canvas class="ctm-cv" aria-hidden="true"></canvas><div class="ctm-haut"><button class="ctm-ret ctm-pap" data-a="ctmRetour" aria-label="Retour">${ICO.ret}</button><h1>Bouteilles à la mer</h1><div class="ctm-nb ctm-pap" role="img" aria-label="${n} bouteille${n > 1 ? "s" : ""}">${mini}${n}</div></div><div class="ctm-aide">${aide}</div><div class="ctm-lst">${M.liste
       .map((b) => `<button data-a="ctmPrendre" data-v="${b.i}">${NOMS[b.c] || "Bouteille"} : la ramasser</button>`)
@@ -591,7 +1528,7 @@
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-modal", "true");
     el.setAttribute("aria-label", "Bouteilles à la mer");
-    M = { el, t: 0, liste: CT.bouteilles(), bt: [], sprites: {}, raf: 0, prec: 0 };
+    M = { el, t: 0, tr: 0, prise: null, pr: null, ouv: null, sortie: null, liste: CT.bouteilles(), bt: [], sprites: {}, raf: 0, prec: 0 };
     document.body.appendChild(el);
     remplir();
     const reduit = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -613,7 +1550,7 @@
     M.ro && M.ro.observe(el);
     document.addEventListener("visibilitychange", visib);
     M.bk = window.__calmosBack;
-    window.__calmosBack = M.fn = () => (fermer(), !0);
+    window.__calmosBack = M.fn = () => (M && M.ouv ? finOuv() : M && M.prise ? remettre() : fermer(), !0);
   }
 
   // (Re)dessine le DOM de la page (en-tête, aide, liste, boutons) ; le canvas est recréé.
@@ -623,6 +1560,7 @@
     M.ctx = M.cv.getContext("2d");
     M.bas = M.el.querySelector(".ctm-bas");
     M.cv.addEventListener("pointerdown", (e) => {
+      if (M.prise || M.ouv) return;
       const r = M.cv.getBoundingClientRect();
       toucher(trouver(e.clientX - r.left, e.clientY - r.top));
     });
@@ -660,10 +1598,15 @@
   }
 
   window.ctMaree = ouvrirPage;
+  // Pour les tests : phase de l'ouverture en cours.
+  ctMaree.etat = () => M && { ouv: M.ouv && { ph: M.ouv.ph, k: M.ouv.k, u: +(M.tr - M.ouv.t0).toFixed(2) }, prise: M.prise && M.prise.etat, tr: +M.tr.toFixed(2) };
   setTimeout(
     () =>
       Object.assign(act, {
-        ctmRetour: fermer,
+        ctmRetour: () => M && (M.ouv ? finOuv() : M.prise ? remettre() : fermer()),
+        ctmRemettre: () => remettre(),
+        ctmOuvrir: () => M && ouvrir(),
+        ctmSuite: () => M && suite(),
         ctmTest: test,
         ctmPrendre: (id) => M && toucher(M.bt.find((b) => b.i === id)),
         ctmBientot: (v) =>

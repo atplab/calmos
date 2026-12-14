@@ -237,5 +237,222 @@ button.ctm-pap:focus-visible {
   .ctm,
   .ctm * {
     transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+}
+/* Étape 4b : bouteille ramassée (maquette MareeRamasser). La bouteille, le halo et le voile sont dans le canvas. */
+.ctm-aide,
+.ctm-bas {
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+.ctm.pris .ctm-aide,
+.ctm.pris .ctm-bas,
+.ctm.pris .ctm-lst {
+  opacity: 0;
+  visibility: hidden;
+}
+.ctm-prise {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 18px max(36px, calc(env(safe-area-inset-bottom, 0px) + 18px));
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+.ctm-prise.on {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.32s;
+}
+body.calm .ctm-prise {
+  transform: none;
+  transition-duration: 0.6s;
+}
+.ctm-pinfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  margin-bottom: clamp(18px, 13vh, 140px);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.ctm-pinfo h2 {
+  margin: 0;
+  font: 700 28px/1.1 Fraunces, Georgia, serif;
+  color: #fff;
+}
+.ctm-pcont {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.ctm-pprov {
+  font-size: 13px;
+  font-weight: 500;
+  color: #c9cbe8;
+}
+.ctm-pbts {
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  pointer-events: auto;
+}
+.ctm-pouv {
+  height: 56px;
+  border-radius: 99px;
+  font-size: 17px;
+  font-weight: 900;
+  box-shadow:
+    0 5px 0 #d08a45,
+    0 5px 0 2px #3a1f10,
+    0 10px 16px rgba(0, 0, 0, 0.35);
+}
+.ctm-pouv:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 #d08a45,
+    0 1px 0 2px #3a1f10,
+    0 4px 8px rgba(0, 0, 0, 0.3);
+}
+.ctm-pre {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: #fde8d2;
+  font: 900 15px "Nunito Sans", system-ui, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ctm-pre:focus-visible {
+  outline: 3px solid #fde8d2;
+  outline-offset: 2px;
+  border-radius: 99px;
+}
+@media (max-height: 640px) {
+  .ctm-pinfo {
+    margin-bottom: clamp(12px, 5vh, 40px);
+  }
+  .ctm-pinfo h2 {
+    font-size: 24px;
+  }
+  .ctm-pbts {
+    gap: 6px;
+  }
+}
+/* Étape 4c : ouverture (maquette MareeOuvre). Bouteille, bouchon, parchemin et cartes sont dans le canvas ; ici
+   seulement le ruban de rareté, le sous-titre, les points de progression et la zone à toucher. */
+.ctm-ouv {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.ctm-ouv.on {
+  opacity: 1;
+}
+.ctm-otap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ctm-otap:focus-visible {
+  outline: 3px solid rgba(253, 232, 210, 0.7);
+  outline-offset: -6px;
+}
+.ctm-oruban,
+.ctm-osous,
+.ctm-obas {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-align: center;
+}
+.ctm-oruban {
+  top: var(--ry, 30%);
+  padding: 5px 24px;
+  color: #fff;
+  font: 900 17px/22px "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.ctm-ouv.on .ctm-oruban {
+  opacity: 1;
+  transition-delay: 0.9s;
+}
+body.calm .ctm-ouv.on .ctm-oruban {
+  transition-delay: 0s;
+}
+.ctm-osous {
+  top: var(--sy, 75%);
+  width: calc(100% - 40px);
+  font: 900 16px/1.25 "Nunito Sans", system-ui, sans-serif;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+.ctm-obas {
+  bottom: max(40px, calc(env(safe-area-inset-bottom, 0px) + 20px));
+  width: calc(100% - 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.ctm-opts {
+  display: flex;
+  gap: 6px;
+}
+.ctm-opts span {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.35);
+  transition:
+    width 0.25s,
+    background 0.25s;
+}
+.ctm-opts span.vu {
+  background: rgba(255, 255, 255, 0.7);
+}
+.ctm-opts span.on {
+  width: 22px;
+}
+.ctm-oaide {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #d7e8fb;
+}
+.ctm-olive {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-height: 640px) {
+  .ctm-obas {
+    bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    gap: 6px;
   }
 }
