@@ -99971,7 +99971,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1840 · gs1092";
+const APPV = "v1841 · gs1093";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -229782,8 +229782,14 @@ body:not(#zz):not(#zy) .tl.tlk {
       (x) => x && x.i != null && BOUT[x.c] && Array.isArray(x.k) && x.k.every((id) => CARTES[id]),
     );
     const o = (Array.isArray(e.o) ? e.o : []).filter((x) => x != null).slice(-OUVBOUT);
-    return { v: 2, f: Math.max(0, +e.f || 0), b, n, o };
+    const r = { v: 2, f: Math.max(0, +e.f || 0), b, n, o };
+    // Étape 6 : j = cadeau du jour { d: dernier jour compté, p: [jours en réserve] } ; a = dernier niveau
+    // d'aquarium récompensé (absent = pas encore initialisé).
+    if (e.j && JOUR.test(e.j.d)) r.j = { d: e.j.d, p: (Array.isArray(e.j.p) ? e.j.p : []).filter((x) => JOUR.test(x) && x <= e.j.d).sort().slice(-REGLES.reserve) };
+    if (e.a > 0) r.a = e.a | 0;
+    return r;
   }
+  const JOUR = /^\d{4}-\d{2}-\d{2}$/;
   // Fusion de deux états sans perte : pure, ne modifie ni a ni b. Aucune bouteille coupée : la somme peut dépasser
   // REGLES.max (recevoir refuse alors les suivantes jusqu'à ce qu'on en ouvre).
   function fusionner(a, b) {
@@ -229801,7 +229807,14 @@ body:not(#zz):not(#zy) .tl.tlk {
     o.sort((x, y) => (String(x) < String(y) ? -1 : String(x) > String(y) ? 1 : 0)); // ids = date d'abord
     const n = Object.assign({}, a.n);
     for (const id in b.n) n[id] = Math.max(n[id] || 0, b.n[id]);
-    return { v: 2, f: Math.max(a.f, b.f), b: bt, n, o: o.slice(-OUVBOUT) };
+    const r = { v: 2, f: Math.max(a.f, b.f), b: bt, n, o: o.slice(-OUVBOUT) };
+    // Cadeau du jour : le jour le plus récent gagne ; même jour = réserve commune (un cadeau pris ailleurs ne revient pas).
+    if (a.j || b.j) {
+      const x = a.j, y = b.j;
+      r.j = !x || !y ? Object.assign({}, x || y) : x.d !== y.d ? Object.assign({}, x.d > y.d ? x : y) : { d: x.d, p: x.p.filter((d) => y.p.includes(d)) };
+    }
+    if (a.a || b.a) r.a = Math.max(a.a || 0, b.a || 0);
+    return r;
   }
   const egal = (a, b) => JSON.stringify(propre(a)) === JSON.stringify(propre(b));
   const collActive = (c, jour) => !c.fin || jour <= c.fin;
@@ -229894,6 +229907,54 @@ body:not(#zz):not(#zy) .tl.tlk {
     return { bouteille: b, cartes, bulles, finies };
   }
 
+  // ---------- étape 6 : sources ----------
+  // Jour suivant d'une date AAAA-MM-JJ (midi, pour éviter les changements d'heure).
+  const lendemain = (d) => {
+    const x = new Date(d + "T12:00:00");
+    x.setDate(x.getDate() + 1);
+    return x.toLocaleDateString("sv");
+  };
+  // Couleur du cadeau d'un jour : verte le dimanche, petite sinon.
+  const couleurCadeau = (d) => (new Date(d + "T12:00:00").getDay() === 0 ? "v" : "p");
+  // Met la réserve du cadeau du jour à jour (au plus REGLES.reserve jours) ; renvoie les jours en réserve.
+  function cadeau(e, auj) {
+    if (!e.j) e.j = { d: auj, p: [auj] };
+    else if (auj > e.j.d) {
+      let d = e.j.d;
+      for (let i = 0; i < 400 && d < auj; i++) (d = lendemain(d)), e.j.p.push(d);
+      e.j.d = auj;
+      e.j.p = e.j.p.slice(-REGLES.reserve);
+    }
+    return e.j.p.slice();
+  }
+  // Reçoit les cadeaux en réserve (plus ancien d'abord) ; ceux qui ne rentrent pas (30 bouteilles) restent.
+  function prendreCadeau(e, auj, opt = {}) {
+    cadeau(e, auj);
+    const pris = [];
+    while (e.j.p.length) {
+      const b = recevoir(e, couleurCadeau(e.j.p[0]), "jour", opt);
+      if (!b) break;
+      pris.push(b);
+      e.j.p.shift();
+    }
+    return pris;
+  }
+  // Couleur du cadeau d'un niveau d'aquarium : un seul, le plus beau.
+  const couleurAq = (l) => (l === 50 ? "o" : l % 10 === 0 ? "m" : l % 5 === 0 ? "b" : "v");
+  // Bouteilles des niveaux d'aquarium atteints depuis la dernière fois (1er appel = rien, on note le niveau).
+  function aquarium(e, L, opt = {}) {
+    if (!(L > 0)) return [];
+    if (!e.a) return (e.a = L), [];
+    const r = [];
+    while (e.a < L) {
+      const b = recevoir(e, couleurAq(e.a + 1), "aq:" + (e.a + 1), opt);
+      if (!b) break; // marée pleine : le cadeau attend la prochaine fois
+      r.push(b);
+      e.a++;
+    }
+    return r;
+  }
+
   // Doublons = exemplaires en plus du premier.
   const doublons = (e) => Object.values(e.n).reduce((s, x) => s + Math.max(0, x - 1), 0);
   const possedees = (e, col) => (col ? D.COLL.find((c) => c.id === col).ids : Object.keys(CARTES)).filter((id) => e.n[id]).length;
@@ -229912,7 +229973,7 @@ body:not(#zz):not(#zy) .tl.tlk {
     return v;
   }
 
-  const CTT = { alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque };
+  const CTT = { alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque, cadeau, prendreCadeau, couleurCadeau, aquarium, couleurAq };
   G.CTT = CTT;
   if (typeof module !== "undefined") module.exports = CTT;
 
@@ -229955,7 +230016,7 @@ body:not(#zz):not(#zy) .tl.tlk {
       // Bouteilles fermées, de la plus ancienne à la plus récente (couleurs pour le bouton de la page Jeux).
       bouteilles: () => etat().b.slice(),
       // Niveaux joués aujourd'hui (clé ct:j = { d: jour, n: niveaux, g: bouteilles gagnées en jouant }, propre à
-      // l'appareil). Compté à partir de l'étape 6 (sources) ; d'ici là, n reste à 0.
+      // l'appareil).
       jour() {
         const j = st.get("ct:j", null),
           d = jourDe(Date.now());
@@ -229965,6 +230026,41 @@ body:not(#zz):not(#zy) .tl.tlk {
       prochaine() {
         const j = G.CT.jour();
         return j.g >= REGLES.jeuMax ? 0 : REGLES.jeuPas - (j.n % REGLES.jeuPas);
+      },
+      // Un niveau réussi (n'importe quel jeu) : 1 bouteille tous les jeuPas niveaux, jeuMax par jour.
+      niveauJoue() {
+        const j = G.CT.jour();
+        j.n++;
+        let b = null;
+        if (j.g < REGLES.jeuMax && j.n % REGLES.jeuPas === 0) {
+          const e = etat();
+          b = recevoir(e, couleurJeu(), "jeu");
+          if (b) st.set(K, e), j.g++;
+        }
+        st.set("ct:j", j);
+        return b;
+      },
+      // Cadeau du jour : jours en réserve (couleurs) ; prendreCadeau() les reçoit.
+      cadeau() {
+        const e = etat(),
+          avant = JSON.stringify(e.j || null),
+          p = cadeau(e, jourDe(Date.now()));
+        if (JSON.stringify(e.j) !== avant) st.set(K, e);
+        return p.map(couleurCadeau);
+      },
+      prendreCadeau() {
+        const e = etat(),
+          r = prendreCadeau(e, jourDe(Date.now()));
+        st.set(K, e);
+        return r;
+      },
+      // Niveau d'aquarium atteint : bouteilles des niveaux pas encore récompensés.
+      aquarium(L) {
+        const e = etat(),
+          a = e.a,
+          r = aquarium(e, L);
+        if (r.length || a !== e.a) st.set(K, e);
+        return r;
       },
       recevoir(couleur, source) {
         const e = etat(),
@@ -230146,8 +230242,12 @@ body.calm .ctb * {
       n = b.length,
       fixe = CT.calme() ? " ctb-fixe" : "";
     let sous, label;
-    if (n) {
-      sous = CT.echanges() ? "Collections · échanges" : "Collections";
+    const cad = CT.cadeau().length;
+    if (cad && !n) {
+      sous = "Ton cadeau du jour t’attend";
+      label = "Bouteilles à la mer : ton cadeau du jour t’attend";
+    } else if (n) {
+      sous = cad ? "Cadeau du jour à prendre" : CT.echanges() ? "Collections · échanges" : "Collections";
       label = `Bouteilles à la mer : ${n} à ouvrir`;
     } else {
       const k = CT.prochaine();
@@ -231180,6 +231280,83 @@ body.calm .ctm-ouv.on .ctm-oruban {
   width: 9px;
   height: 9px;
   border-radius: 50%;
+}
+/* Étape 6 : cadeau du jour (maquette Sources, 2). */
+.ctm-cad {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 10px;
+  border-radius: 18px;
+  box-shadow: 0 4px 0 rgba(58, 31, 16, 0.35);
+}
+.ctm-cadb {
+  flex: none;
+  width: 30px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+}
+.ctm-cadb svg {
+  width: 30px;
+  height: 52px;
+}
+.ctm-cadt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ctm-cadt b {
+  font-size: 16px;
+  font-weight: 900;
+}
+.ctm-cadt small,
+.ctm-cadr {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #7a4a2a;
+}
+.ctm-cadr {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ctm-cadr i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid #c9a07c;
+  box-sizing: border-box;
+}
+.ctm-cadr i:first-of-type {
+  margin-left: 2px;
+}
+.ctm-cadr i.on {
+  background: #ff8fab;
+  border-color: #c94f6e;
+}
+.ctm-cadp {
+  flex: none;
+  border: 2px solid #3a1f10;
+  border-radius: 99px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  color: #4a2c00;
+  background: linear-gradient(180deg, #ffe08a, #f2b640);
+  box-shadow: inset 0 -3px 0 rgba(150, 90, 0, 0.35);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ctm-cadp:active {
+  transform: translateY(1px);
+}
+.ctm-cadp:focus-visible {
+  outline: 3px solid #fde8d2;
+  outline-offset: 3px;
 }
 </style><script id="ctmj">/* Cartes à collectionner, étape 4 : la marée « Bouteilles à la mer » (window.ctMaree ; maquette Maree du canevas
    « Calmos – Cartes : 1re collection commune »). Page plein écran ; la mer est dessinée en Canvas 2D : ciel et lune,
@@ -232901,6 +233078,35 @@ body.calm .ctm-ouv.on .ctm-oruban {
     const k = CT.prochaine();
     return `Aucune bouteille pour l'instant<small>${k ? `Prochaine dans ${k} niveau${k > 1 ? "x" : ""}` : "Prochaine demain"}</small>`;
   }
+  // Étape 6 : carte « Ton cadeau du jour » (maquette Sources, 2), au-dessus des boutons, tant qu'il y a une réserve.
+  function cadeauHtml() {
+    const p = CT.cadeau();
+    if (!p.length) return "";
+    const R = (window.CTD && CTD.REGLES.reserve) || 3,
+      dim = p[p.length - 1] === "v",
+      mini = window.ctMiniBouteille ? ctMiniBouteille(p[p.length - 1]) : "";
+    let pts = "";
+    for (let i = 0; i < R; i++) pts += `<i class="${i < p.length ? "on" : ""}"></i>`;
+    const nb = p.length > 1 ? `Prendre les ${p.length}` : "La prendre";
+    return `<div class="ctm-cad ctm-pap" role="group" aria-label="Ton cadeau du jour"><span class="ctm-cadb" aria-hidden="true">${mini}</span><div class="ctm-cadt"><b>Ton cadeau du jour</b><small>${dim ? "Verte du dimanche · 3 cartes" : "Petite bouteille · 2 cartes"}</small><span class="ctm-cadr">En réserve${pts}${p.length} / ${R}</span></div><button class="ctm-cadp" data-a="ctmCadeau">${nb}</button></div>`;
+  }
+  // Reçoit le cadeau du jour : les bouteilles arrivent sur la marée.
+  function prendreCadeau() {
+    if (!M || M.prise || M.ouv || M.serie) return;
+    const r = CT.prendreCadeau();
+    if (!r.length) return gToast("La marée est pleine (30 bouteilles)");
+    rafraichir();
+    gToast(r.length > 1 ? `${r.length} bouteilles rejoignent la marée` : "Ta bouteille rejoint la marée");
+  }
+  // Liste relue (nouvelles bouteilles) : DOM et canvas refaits.
+  function rafraichir() {
+    M.liste = CT.bouteilles();
+    for (const c of new Set(M.liste.map((b) => b.c))) image(c);
+    remplir();
+    construire();
+    if (M.fixe) for (const b of M.bt) b.vu = M.t - 1;
+    dessiner();
+  }
   function html() {
     const n = M.liste.length,
       mini = window.ctMiniBouteille ? ctMiniBouteille(n ? M.liste[n - 1].c : "v") : "",
@@ -232910,7 +233116,7 @@ body.calm .ctm-ouv.on .ctm-oruban {
     const bt = (a, ico, nom) => `<button class="ctm-bt ctm-pap" data-a="ctmBientot" data-v="${a}"><i>${ico}</i><span>${nom}</span></button>`;
     return `<canvas class="ctm-cv" aria-hidden="true"></canvas><div class="ctm-haut"><button class="ctm-ret ctm-pap" data-a="ctmRetour" aria-label="Retour">${ICO.ret}</button><h1>Bouteilles à la mer</h1><div class="ctm-nb ctm-pap" role="img" aria-label="${n} bouteille${n > 1 ? "s" : ""}">${mini}${n}</div></div><div class="ctm-aide">${aide}</div><div class="ctm-lst">${M.liste
       .map((b) => `<button data-a="ctmPrendre" data-v="${b.i}">${NOMS[b.c] || "Bouteille"} : la ramasser</button>`)
-      .join("")}</div><div class="ctm-bas">${n > 1 ? `<button class="ctm-pap ctm-tout" data-a="ctmTout" aria-label="Tout ouvrir : ${n} bouteilles">${toutHtml()}</button>` : ""}<div class="ctm-rang">${bt("col", ICO.col, "Collections")}${CT.echanges() ? bt("ech", ICO.ech, "Échanger") : ""}${bt("kio", ICO.kio, "Kiosque")}</div><div class="ctm-pied"><button class="ctm-lien" data-a="ctmChances">Les chances</button><span></span>${typeof UNL === "function" && UNL() ? '<button class="ctm-test" data-a="ctmTest">+ Test</button>' : ""}En jouant : ${Math.min(j.g, max)} / ${max} aujourd’hui</div></div>`;
+      .join("")}</div><div class="ctm-bas">${cadeauHtml()}${n > 1 ? `<button class="ctm-pap ctm-tout" data-a="ctmTout" aria-label="Tout ouvrir : ${n} bouteilles">${toutHtml()}</button>` : ""}<div class="ctm-rang">${bt("col", ICO.col, "Collections")}${CT.echanges() ? bt("ech", ICO.ech, "Échanger") : ""}${bt("kio", ICO.kio, "Kiosque")}</div><div class="ctm-pied"><button class="ctm-lien" data-a="ctmChances">Les chances</button><span></span>${typeof UNL === "function" && UNL() ? '<button class="ctm-test" data-a="ctmTest">+ Test</button>' : ""}En jouant : ${Math.min(j.g, max)} / ${max} aujourd’hui</div></div>`;
   }
 
   function ouvrirPage() {
@@ -232963,12 +233169,7 @@ body.calm .ctm-ouv.on .ctm-oruban {
     let n = 0;
     for (const c of ["p", "v", "b", "m", "o", "p", "v"]) CT.recevoir(c, "test") && n++;
     if (!n) return gToast("La marée est pleine (30 bouteilles)");
-    M.liste = CT.bouteilles();
-    for (const c of new Set(M.liste.map((b) => b.c))) image(c);
-    remplir();
-    construire();
-    if (M.fixe) for (const b of M.bt) b.vu = M.t - 1;
-    dessiner();
+    rafraichir();
     gToast(`+${n} bouteille${n > 1 ? "s" : ""} de test`);
   }
 
@@ -233006,12 +233207,103 @@ body.calm .ctm-ouv.on .ctm-oruban {
         ctmOuvrir: () => M && ouvrir(),
         ctmSuite: () => M && suite(),
         ctmTest: test,
+        ctmCadeau: prendreCadeau,
         ctmPrendre: (id) => M && toucher(M.bt.find((b) => b.i === id)),
         ctmBientot: (v) =>
           gToast({ col: "Les collections arrivent bientôt", ech: "Les échanges arrivent bientôt", kio: "Le Kiosque de Zeni arrive bientôt" }[v] || "Bientôt"),
       }),
     0,
   );
+})();
+</script><style id="ctsc">/* Étape 6 : ligne « Une bouteille a rejoint tes bouteilles » (écran de victoire, carte de niveau de l'aquarium). */
+.ctv {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 6px auto 10px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ctv) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ctv) 60%, transparent);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: inherit;
+}
+.ctv svg {
+  flex: none;
+  width: 16px;
+  height: 28px;
+}
+.ctv-aq {
+  margin: 4px auto 12px;
+}
+</style><script id="ctsj">/* Cartes à collectionner, étape 6 : sources des bouteilles (maquette Sources du canevas « Calmos – Cartes »).
+   - Écran de victoire (win() de progression.js, hors défis) : 1 niveau joué ; tous les REGLES.jeuPas niveaux,
+     une bouteille au hasard (REGLES.jeuMax par jour) et une seule ligne « Une bouteille a rejoint tes bouteilles ».
+   - Niveaux de l'aquarium (clé aq:nv écrite par niveaux-xp.js) : verte, bleue tous les 5, violette tous les 10,
+     dorée au 50 ; ligne ajoutée à la carte du niveau. 1re fois sur un appareil = niveau noté, rien de donné.
+   - Cadeau du jour : carte de la marée (maree.js) et texte du bouton de la page Jeux.
+   Réglage masqué (CT.visible() faux) : les bouteilles arrivent quand même, sans aucune ligne. */
+(function () {
+  if (typeof CT === "undefined") return;
+  const NOM = { p: "Une petite bouteille", v: "Une bouteille verte", b: "Une bouteille bleue", m: "Une bouteille violette", o: "Une bouteille dorée" };
+  const ligne = (c, txt, cls) =>
+    `<p class="ctv ${cls || ""}" style="--ctv:${{ p: "#cfe7ea", v: "#6fd39b", b: "#8cc1ff", m: "#c5a6ff", o: "#f3c862" }[c] || "#6fd39b"}">${window.ctMiniBouteille ? ctMiniBouteille(c) : ""}<span>${txt}</span></p>`;
+
+  // Victoire : défis exclus (defis.js remplace l'écran par .dffin ou ignore l'appel).
+  const brancher = () => {
+    if (typeof win !== "function" || win.__ct) return;
+    const _w = win;
+    win = function () {
+      const r = _w.apply(this, arguments);
+      try {
+        const s = document.querySelector("#app section.story");
+        if (s && !document.querySelector(".dffin")) {
+          const b = CT.niveauJoue();
+          if (b && CT.visible()) {
+            const p = s.querySelector("p.big");
+            p && p.insertAdjacentHTML("afterend", ligne(b.c, "Une bouteille a rejoint tes bouteilles"));
+          }
+        }
+      } catch (e) {}
+      return r;
+    };
+    win.__ct = 1;
+  };
+
+  // Aquarium : niveau atteint.
+  const aqNiveau = () => (window.AQXP && typeof AQXP.niveau === "function" ? +st.get("aq:nv", 1) || 1 : 0);
+  const aq = () => {
+    const L = aqNiveau();
+    if (!L) return;
+    const r = CT.aquarium(L);
+    if (!r.length || !CT.visible()) return;
+    const montrer = (k) => {
+      const c = document.querySelector(".aqnv .aqnc .aqnv-b");
+      if (!c) return k < 12 && setTimeout(() => montrer(k + 1), 150);
+      if (c.parentNode.querySelector(".ctv")) return;
+      const der = r[r.length - 1];
+      c.insertAdjacentHTML("beforebegin", ligne(der.c, r.length > 1 ? `${r.length} bouteilles ont rejoint tes bouteilles` : `${NOM[der.c]} a rejoint tes bouteilles`, "ctv-aq"));
+    };
+    setTimeout(() => montrer(0), 200);
+  };
+  const _set = st.set;
+  st.set = function (k, v) {
+    const r = _set.apply(this, arguments);
+    if (k === "aq:nv") setTimeout(aq, 0);
+    return r;
+  };
+
+  setTimeout(() => {
+    brancher();
+    aq(); // 1re fois : note le niveau actuel (anciens joueurs : pas de rattrapage)
+  }, 0);
+  addEventListener("load", brancher);
 })();
 </script><style id="rg2c">/* Page Réglages refaite (reglages-v2.js) : catégories en onglets reliés, style aquarium/profil */
 body:has(#app .rg2) {

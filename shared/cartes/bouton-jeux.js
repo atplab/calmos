@@ -27,8 +27,12 @@
       n = b.length,
       fixe = CT.calme() ? " ctb-fixe" : "";
     let sous, label;
-    if (n) {
-      sous = CT.echanges() ? "Collections · échanges" : "Collections";
+    const cad = CT.cadeau().length;
+    if (cad && !n) {
+      sous = "Ton cadeau du jour t’attend";
+      label = "Bouteilles à la mer : ton cadeau du jour t’attend";
+    } else if (n) {
+      sous = cad ? "Cadeau du jour à prendre" : CT.echanges() ? "Collections · échanges" : "Collections";
       label = `Bouteilles à la mer : ${n} à ouvrir`;
     } else {
       const k = CT.prochaine();

@@ -1,0 +1,27 @@
+/* Étape 6 : ligne « Une bouteille a rejoint tes bouteilles » (écran de victoire, carte de niveau de l'aquarium). */
+.ctv {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 6px auto 10px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ctv) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ctv) 60%, transparent);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: inherit;
+}
+.ctv svg {
+  flex: none;
+  width: 16px;
+  height: 28px;
+}
+.ctv-aq {
+  margin: 4px auto 12px;
+}

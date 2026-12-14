@@ -42,8 +42,14 @@
       (x) => x && x.i != null && BOUT[x.c] && Array.isArray(x.k) && x.k.every((id) => CARTES[id]),
     );
     const o = (Array.isArray(e.o) ? e.o : []).filter((x) => x != null).slice(-OUVBOUT);
-    return { v: 2, f: Math.max(0, +e.f || 0), b, n, o };
+    const r = { v: 2, f: Math.max(0, +e.f || 0), b, n, o };
+    // Étape 6 : j = cadeau du jour { d: dernier jour compté, p: [jours en réserve] } ; a = dernier niveau
+    // d'aquarium récompensé (absent = pas encore initialisé).
+    if (e.j && JOUR.test(e.j.d)) r.j = { d: e.j.d, p: (Array.isArray(e.j.p) ? e.j.p : []).filter((x) => JOUR.test(x) && x <= e.j.d).sort().slice(-REGLES.reserve) };
+    if (e.a > 0) r.a = e.a | 0;
+    return r;
   }
+  const JOUR = /^\d{4}-\d{2}-\d{2}$/;
   // Fusion de deux états sans perte : pure, ne modifie ni a ni b. Aucune bouteille coupée : la somme peut dépasser
   // REGLES.max (recevoir refuse alors les suivantes jusqu'à ce qu'on en ouvre).
   function fusionner(a, b) {
@@ -61,7 +67,14 @@
     o.sort((x, y) => (String(x) < String(y) ? -1 : String(x) > String(y) ? 1 : 0)); // ids = date d'abord
     const n = Object.assign({}, a.n);
     for (const id in b.n) n[id] = Math.max(n[id] || 0, b.n[id]);
-    return { v: 2, f: Math.max(a.f, b.f), b: bt, n, o: o.slice(-OUVBOUT) };
+    const r = { v: 2, f: Math.max(a.f, b.f), b: bt, n, o: o.slice(-OUVBOUT) };
+    // Cadeau du jour : le jour le plus récent gagne ; même jour = réserve commune (un cadeau pris ailleurs ne revient pas).
+    if (a.j || b.j) {
+      const x = a.j, y = b.j;
+      r.j = !x || !y ? Object.assign({}, x || y) : x.d !== y.d ? Object.assign({}, x.d > y.d ? x : y) : { d: x.d, p: x.p.filter((d) => y.p.includes(d)) };
+    }
+    if (a.a || b.a) r.a = Math.max(a.a || 0, b.a || 0);
+    return r;
   }
   const egal = (a, b) => JSON.stringify(propre(a)) === JSON.stringify(propre(b));
   const collActive = (c, jour) => !c.fin || jour <= c.fin;
@@ -154,6 +167,54 @@
     return { bouteille: b, cartes, bulles, finies };
   }
 
+  // ---------- étape 6 : sources ----------
+  // Jour suivant d'une date AAAA-MM-JJ (midi, pour éviter les changements d'heure).
+  const lendemain = (d) => {
+    const x = new Date(d + "T12:00:00");
+    x.setDate(x.getDate() + 1);
+    return x.toLocaleDateString("sv");
+  };
+  // Couleur du cadeau d'un jour : verte le dimanche, petite sinon.
+  const couleurCadeau = (d) => (new Date(d + "T12:00:00").getDay() === 0 ? "v" : "p");
+  // Met la réserve du cadeau du jour à jour (au plus REGLES.reserve jours) ; renvoie les jours en réserve.
+  function cadeau(e, auj) {
+    if (!e.j) e.j = { d: auj, p: [auj] };
+    else if (auj > e.j.d) {
+      let d = e.j.d;
+      for (let i = 0; i < 400 && d < auj; i++) (d = lendemain(d)), e.j.p.push(d);
+      e.j.d = auj;
+      e.j.p = e.j.p.slice(-REGLES.reserve);
+    }
+    return e.j.p.slice();
+  }
+  // Reçoit les cadeaux en réserve (plus ancien d'abord) ; ceux qui ne rentrent pas (30 bouteilles) restent.
+  function prendreCadeau(e, auj, opt = {}) {
+    cadeau(e, auj);
+    const pris = [];
+    while (e.j.p.length) {
+      const b = recevoir(e, couleurCadeau(e.j.p[0]), "jour", opt);
+      if (!b) break;
+      pris.push(b);
+      e.j.p.shift();
+    }
+    return pris;
+  }
+  // Couleur du cadeau d'un niveau d'aquarium : un seul, le plus beau.
+  const couleurAq = (l) => (l === 50 ? "o" : l % 10 === 0 ? "m" : l % 5 === 0 ? "b" : "v");
+  // Bouteilles des niveaux d'aquarium atteints depuis la dernière fois (1er appel = rien, on note le niveau).
+  function aquarium(e, L, opt = {}) {
+    if (!(L > 0)) return [];
+    if (!e.a) return (e.a = L), [];
+    const r = [];
+    while (e.a < L) {
+      const b = recevoir(e, couleurAq(e.a + 1), "aq:" + (e.a + 1), opt);
+      if (!b) break; // marée pleine : le cadeau attend la prochaine fois
+      r.push(b);
+      e.a++;
+    }
+    return r;
+  }
+
   // Doublons = exemplaires en plus du premier.
   const doublons = (e) => Object.values(e.n).reduce((s, x) => s + Math.max(0, x - 1), 0);
   const possedees = (e, col) => (col ? D.COLL.find((c) => c.id === col).ids : Object.keys(CARTES)).filter((id) => e.n[id]).length;
@@ -172,7 +233,7 @@
     return v;
   }
 
-  const CTT = { alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque };
+  const CTT = { alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque, cadeau, prendreCadeau, couleurCadeau, aquarium, couleurAq };
   G.CTT = CTT;
   if (typeof module !== "undefined") module.exports = CTT;
 
@@ -215,7 +276,7 @@
       // Bouteilles fermées, de la plus ancienne à la plus récente (couleurs pour le bouton de la page Jeux).
       bouteilles: () => etat().b.slice(),
       // Niveaux joués aujourd'hui (clé ct:j = { d: jour, n: niveaux, g: bouteilles gagnées en jouant }, propre à
-      // l'appareil). Compté à partir de l'étape 6 (sources) ; d'ici là, n reste à 0.
+      // l'appareil).
       jour() {
         const j = st.get("ct:j", null),
           d = jourDe(Date.now());
@@ -225,6 +286,41 @@
       prochaine() {
         const j = G.CT.jour();
         return j.g >= REGLES.jeuMax ? 0 : REGLES.jeuPas - (j.n % REGLES.jeuPas);
+      },
+      // Un niveau réussi (n'importe quel jeu) : 1 bouteille tous les jeuPas niveaux, jeuMax par jour.
+      niveauJoue() {
+        const j = G.CT.jour();
+        j.n++;
+        let b = null;
+        if (j.g < REGLES.jeuMax && j.n % REGLES.jeuPas === 0) {
+          const e = etat();
+          b = recevoir(e, couleurJeu(), "jeu");
+          if (b) st.set(K, e), j.g++;
+        }
+        st.set("ct:j", j);
+        return b;
+      },
+      // Cadeau du jour : jours en réserve (couleurs) ; prendreCadeau() les reçoit.
+      cadeau() {
+        const e = etat(),
+          avant = JSON.stringify(e.j || null),
+          p = cadeau(e, jourDe(Date.now()));
+        if (JSON.stringify(e.j) !== avant) st.set(K, e);
+        return p.map(couleurCadeau);
+      },
+      prendreCadeau() {
+        const e = etat(),
+          r = prendreCadeau(e, jourDe(Date.now()));
+        st.set(K, e);
+        return r;
+      },
+      // Niveau d'aquarium atteint : bouteilles des niveaux pas encore récompensés.
+      aquarium(L) {
+        const e = etat(),
+          a = e.a,
+          r = aquarium(e, L);
+        if (r.length || a !== e.a) st.set(K, e);
+        return r;
       },
       recevoir(couleur, source) {
         const e = etat(),

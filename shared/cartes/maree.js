@@ -1718,6 +1718,35 @@
     const k = CT.prochaine();
     return `Aucune bouteille pour l'instant<small>${k ? `Prochaine dans ${k} niveau${k > 1 ? "x" : ""}` : "Prochaine demain"}</small>`;
   }
+  // Étape 6 : carte « Ton cadeau du jour » (maquette Sources, 2), au-dessus des boutons, tant qu'il y a une réserve.
+  function cadeauHtml() {
+    const p = CT.cadeau();
+    if (!p.length) return "";
+    const R = (window.CTD && CTD.REGLES.reserve) || 3,
+      dim = p[p.length - 1] === "v",
+      mini = window.ctMiniBouteille ? ctMiniBouteille(p[p.length - 1]) : "";
+    let pts = "";
+    for (let i = 0; i < R; i++) pts += `<i class="${i < p.length ? "on" : ""}"></i>`;
+    const nb = p.length > 1 ? `Prendre les ${p.length}` : "La prendre";
+    return `<div class="ctm-cad ctm-pap" role="group" aria-label="Ton cadeau du jour"><span class="ctm-cadb" aria-hidden="true">${mini}</span><div class="ctm-cadt"><b>Ton cadeau du jour</b><small>${dim ? "Verte du dimanche · 3 cartes" : "Petite bouteille · 2 cartes"}</small><span class="ctm-cadr">En réserve${pts}${p.length} / ${R}</span></div><button class="ctm-cadp" data-a="ctmCadeau">${nb}</button></div>`;
+  }
+  // Reçoit le cadeau du jour : les bouteilles arrivent sur la marée.
+  function prendreCadeau() {
+    if (!M || M.prise || M.ouv || M.serie) return;
+    const r = CT.prendreCadeau();
+    if (!r.length) return gToast("La marée est pleine (30 bouteilles)");
+    rafraichir();
+    gToast(r.length > 1 ? `${r.length} bouteilles rejoignent la marée` : "Ta bouteille rejoint la marée");
+  }
+  // Liste relue (nouvelles bouteilles) : DOM et canvas refaits.
+  function rafraichir() {
+    M.liste = CT.bouteilles();
+    for (const c of new Set(M.liste.map((b) => b.c))) image(c);
+    remplir();
+    construire();
+    if (M.fixe) for (const b of M.bt) b.vu = M.t - 1;
+    dessiner();
+  }
   function html() {
     const n = M.liste.length,
       mini = window.ctMiniBouteille ? ctMiniBouteille(n ? M.liste[n - 1].c : "v") : "",
@@ -1727,7 +1756,7 @@
     const bt = (a, ico, nom) => `<button class="ctm-bt ctm-pap" data-a="ctmBientot" data-v="${a}"><i>${ico}</i><span>${nom}</span></button>`;
     return `<canvas class="ctm-cv" aria-hidden="true"></canvas><div class="ctm-haut"><button class="ctm-ret ctm-pap" data-a="ctmRetour" aria-label="Retour">${ICO.ret}</button><h1>Bouteilles à la mer</h1><div class="ctm-nb ctm-pap" role="img" aria-label="${n} bouteille${n > 1 ? "s" : ""}">${mini}${n}</div></div><div class="ctm-aide">${aide}</div><div class="ctm-lst">${M.liste
       .map((b) => `<button data-a="ctmPrendre" data-v="${b.i}">${NOMS[b.c] || "Bouteille"} : la ramasser</button>`)
-      .join("")}</div><div class="ctm-bas">${n > 1 ? `<button class="ctm-pap ctm-tout" data-a="ctmTout" aria-label="Tout ouvrir : ${n} bouteilles">${toutHtml()}</button>` : ""}<div class="ctm-rang">${bt("col", ICO.col, "Collections")}${CT.echanges() ? bt("ech", ICO.ech, "Échanger") : ""}${bt("kio", ICO.kio, "Kiosque")}</div><div class="ctm-pied"><button class="ctm-lien" data-a="ctmChances">Les chances</button><span></span>${typeof UNL === "function" && UNL() ? '<button class="ctm-test" data-a="ctmTest">+ Test</button>' : ""}En jouant : ${Math.min(j.g, max)} / ${max} aujourd’hui</div></div>`;
+      .join("")}</div><div class="ctm-bas">${cadeauHtml()}${n > 1 ? `<button class="ctm-pap ctm-tout" data-a="ctmTout" aria-label="Tout ouvrir : ${n} bouteilles">${toutHtml()}</button>` : ""}<div class="ctm-rang">${bt("col", ICO.col, "Collections")}${CT.echanges() ? bt("ech", ICO.ech, "Échanger") : ""}${bt("kio", ICO.kio, "Kiosque")}</div><div class="ctm-pied"><button class="ctm-lien" data-a="ctmChances">Les chances</button><span></span>${typeof UNL === "function" && UNL() ? '<button class="ctm-test" data-a="ctmTest">+ Test</button>' : ""}En jouant : ${Math.min(j.g, max)} / ${max} aujourd’hui</div></div>`;
   }
 
   function ouvrirPage() {
@@ -1780,12 +1809,7 @@
     let n = 0;
     for (const c of ["p", "v", "b", "m", "o", "p", "v"]) CT.recevoir(c, "test") && n++;
     if (!n) return gToast("La marée est pleine (30 bouteilles)");
-    M.liste = CT.bouteilles();
-    for (const c of new Set(M.liste.map((b) => b.c))) image(c);
-    remplir();
-    construire();
-    if (M.fixe) for (const b of M.bt) b.vu = M.t - 1;
-    dessiner();
+    rafraichir();
     gToast(`+${n} bouteille${n > 1 ? "s" : ""} de test`);
   }
 
@@ -1823,6 +1847,7 @@
         ctmOuvrir: () => M && ouvrir(),
         ctmSuite: () => M && suite(),
         ctmTest: test,
+        ctmCadeau: prendreCadeau,
         ctmPrendre: (id) => M && toucher(M.bt.find((b) => b.i === id)),
         ctmBientot: (v) =>
           gToast({ col: "Les collections arrivent bientôt", ech: "Les échanges arrivent bientôt", kio: "Le Kiosque de Zeni arrive bientôt" }[v] || "Bientôt"),
