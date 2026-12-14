@@ -215,12 +215,14 @@ body:has(.cta) #gtoast {
   left: 6px;
   display: flex;
   gap: 1px;
-  padding: 2px 5px;
+  padding: 3px 6px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.92);
+  background: linear-gradient(#f6ecd2, #e6d3a8);
+  border: 1px solid #a8844f;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 .cta-tet img {
-  width: 14px;
+  width: 15px;
   height: 15px;
 }
 .cta-tim .cta-nv {
@@ -357,8 +359,8 @@ body:has(.cta) #gtoast {
   font-weight: 800;
 }
 .cta-rar img {
-  width: 13px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
 }
 .cta-pts {
   display: flex;

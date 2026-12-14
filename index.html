@@ -99971,7 +99971,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1852 · gs1104";
+const APPV = "v1853 · gs1105";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -232650,7 +232650,7 @@ body.calm .ctm-ouv.on .ctm-oruban {
     const k = (M.liste.find((x) => x.i === b.i) || {}).k || [],
       C = k.map((id) => CTD.CARTES[id]).filter(Boolean),
       max = C.reduce((m, c) => Math.max(m, c.r), 0);
-    const n = new Set([OUVERTE[b.c], "bouteille-bouchon", "rouleau-h-" + RART[max], "etoile"]);
+    const n = new Set([OUVERTE[b.c], "bouteille-bouchon", "rouleau-h-" + RART[max]]);
     for (const c of C) for (const x of [cadreDe(c), ...rubanDe(c)]) n.add(x);
     return [...n].filter((x) => (window.CTART || {})[x]);
   }
@@ -233912,12 +233912,14 @@ body:has(.cta) #gtoast {
   left: 6px;
   display: flex;
   gap: 1px;
-  padding: 2px 5px;
+  padding: 3px 6px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.92);
+  background: linear-gradient(#f6ecd2, #e6d3a8);
+  border: 1px solid #a8844f;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 .cta-tet img {
-  width: 14px;
+  width: 15px;
   height: 15px;
 }
 .cta-tim .cta-nv {
@@ -234054,8 +234056,8 @@ body:has(.cta) #gtoast {
   font-weight: 800;
 }
 .cta-rar img {
-  width: 13px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
 }
 .cta-pts {
   display: flex;
@@ -234525,7 +234527,7 @@ body.calm .cta-grille {
     const R = CTD.RECOMP[C.r];
     return `${ICO.bulle}${R.b} bulles <i>+</i> ${R.bt ? `${mini(R.bt)}${NOMBT[R.bt]}` : `${ICO.poisson}${REC[C.rec] || "Poisson rare"}`}`;
   };
-  const etoilesRar = (r, cls) => `<span class="${cls}">${`<img src="${art("etoile")}" alt="">`.repeat(r + 1)}</span>`;
+  const etoilesRar = (r, cls) => `<span class="${cls}">${`<img src="${art("etoile-verre")}" alt="">`.repeat(r + 1)}</span>`;
   const bandeauFin = (C) => (C.fin && CTT.collActive(C, jour()) ? `<span class="cta-fin">Jusqu’au ${new Date(C.fin + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</span>` : "");
 
   // ---------- « Mon album » : toutes les collections ----------

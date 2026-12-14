@@ -93,7 +93,7 @@
     const R = CTD.RECOMP[C.r];
     return `${ICO.bulle}${R.b} bulles <i>+</i> ${R.bt ? `${mini(R.bt)}${NOMBT[R.bt]}` : `${ICO.poisson}${REC[C.rec] || "Poisson rare"}`}`;
   };
-  const etoilesRar = (r, cls) => `<span class="${cls}">${`<img src="${art("etoile")}" alt="">`.repeat(r + 1)}</span>`;
+  const etoilesRar = (r, cls) => `<span class="${cls}">${`<img src="${art("etoile-verre")}" alt="">`.repeat(r + 1)}</span>`;
   const bandeauFin = (C) => (C.fin && CTT.collActive(C, jour()) ? `<span class="cta-fin">Jusqu’au ${new Date(C.fin + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</span>` : "");
 
   // ---------- « Mon album » : toutes les collections ----------

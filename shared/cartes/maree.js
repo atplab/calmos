@@ -971,7 +971,7 @@
     const k = (M.liste.find((x) => x.i === b.i) || {}).k || [],
       C = k.map((id) => CTD.CARTES[id]).filter(Boolean),
       max = C.reduce((m, c) => Math.max(m, c.r), 0);
-    const n = new Set([OUVERTE[b.c], "bouteille-bouchon", "rouleau-h-" + RART[max], "etoile"]);
+    const n = new Set([OUVERTE[b.c], "bouteille-bouchon", "rouleau-h-" + RART[max]]);
     for (const c of C) for (const x of [cadreDe(c), ...rubanDe(c)]) n.add(x);
     return [...n].filter((x) => (window.CTART || {})[x]);
   }
