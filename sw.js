@@ -1,5 +1,5 @@
 /* Calmos : service worker. Le jeu fonctionne sans réseau ; une nouvelle version est prise dès qu'elle est en ligne. */
-const V='nds-gs1090',FILES=['./','index.html','politique-confidentialite/index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
+const V='nds-gs1091',FILES=['./','index.html','politique-confidentialite/index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('nds-')&&n!==V).map(n=>caches.delete(n)))).then(()=>caches.open(V)).then(c=>c.keys().then(k=>Promise.all(k.filter(q=>new URL(q.url).search).map(q=>c.delete(q))))).then(()=>cut('ndx-ext',MAXX)).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -10,6 +10,8 @@ self.addEventListener('fetch',e=>{
   e.respondWith(caches.open('ndx-ext').then(c=>c.match(r).then(m=>{const n=fetch(r).then(res=>{if(res&&(res.ok||res.type==='opaque'))c.put(r,res.clone());return res}).catch(()=>m);return m||n})));return}
  if(u.origin!==location.origin)return;
  /* sons et extraits (requêtes partielles) : jamais gardés ici, les voix ont leur propre cache */
+ /* images des cartes : cache à part (jamais rogné ni effacé à chaque version), servies du cache et rafraîchies en fond */
+ if(u.pathname.includes('/cartes/img/')){const k=u.origin+u.pathname;e.respondWith(caches.open('ndc-cartes').then(c=>c.match(k).then(m=>{const n=fetch(r).then(res=>{if(res&&res.status===200)c.put(k,res.clone());return res}).catch(()=>m||Response.error());return m||n})));return}
  if(r.headers.has('range')||/\.(mp3|ogg|wav|m4a|mp4|webm)$/i.test(u.pathname))return;
  /* réseau d'abord (version à jour), cache si hors ligne ; une seule copie par fichier (sans « ?… ») */
  const k=u.origin+u.pathname;

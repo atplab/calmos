@@ -973,7 +973,11 @@
     for (const c of C) n.add(cadreDe(c)), c.sp && n.add("etoile-verre-speciale");
     return [...n].filter((x) => (window.CTART || {})[x]);
   }
-  const precharger = (b) => Promise.all(besoins(b).map((n) => art(n).p));
+  const precharger = (b) =>
+    Promise.all([
+      ...besoins(b).map((n) => art(n).p),
+      window.ctPrechargerImages && ctPrechargerImages((M.liste.find((x) => x.i === b.i) || {}).k), // images des cartes (étape 4d)
+    ]);
 
   // Une carte entière, tramée une fois à la bonne taille (maquette Carte : image, cadre, étoiles, nom).
   function tramerCarte(id, cw) {
@@ -983,7 +987,7 @@
       H = Math.round(cw * CARTE_R * d),
       cv = toile(W, H),
       x = cv.getContext("2d"),
-      im = window.ctImageCarte ? ctImageCarte(id) : null; // étape 4d
+      im = window.ctImageCarte ? ctImageCarte(id) : null; // étape 4d (shared/cartes/images.js)
     // Image (10,7 %, 9 %, 78,6 % × 55,6 %), en « cover » ; en attendant les images, un fond de mer doux.
     const ix = 0.107 * W,
       iy = 0.09 * H,
