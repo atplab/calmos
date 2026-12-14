@@ -198,3 +198,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1851 · gs1103 (cartes) : récapitulatif, cartes identiques regroupées (une carte, pastille ×N = pigée N fois, « Nouvelle ×N »).
 - v1852 · gs1104 (cartes) : Kiosque, prix ×2 (4, 8, 16, 30, 60 doublons ; tuto mis à jour) ; icône doublons = deux cartes empilées en SVG (ICO.dbl, taille en em).
 - v1853 · gs1105 (cartes) : albums, étoiles de rareté (tuiles de Mon album, pastille de rareté d'une collection) en verre de mer (etoile-verre) au lieu de l'ancienne étoile de mer ; pastille des tuiles en parchemin.
+- v1850 · gs1102 (cartes) : ordre des sorties changé, gardiens le 26/12 avant les abysses le 02/01.
