@@ -44,7 +44,7 @@
     airhockey: () => arr("ah:d").length,
     galac: () => n0(st.get("gf:lv", 0)),
     neige: () => n0(st.get("nb:lv", 1)) - 1 + Math.max(0, n0(st.get("nb:clv", 1)) - 1),
-    carcache: () => n0(st.get("cc:p", 0)),
+    carcache: () => n0(st.get("cc:mc", 0)), // manches terminées
     canal: () => n0(st.get("cn:lv", 1)) - 1,
     ricochets: () => {
       const o = st.get("rc:niv", {}) || {},
@@ -63,13 +63,13 @@
     t = n0(t);
     return t >= 1e6 || t < d ? 0 : t;
   }
-  window.PJ_U = { wordle: "parties", medit: "séances", peche: "poissons", billard: "victoires", scrabble: "coups" };
-  // 4e valeur publiée : parties finies (Motuiles), affichée à côté des coups par pjLab.
-  const PARTIES = { scrabble: () => n0(st.get("scr:pf", 0)) };
+  window.PJ_U = { wordle: "parties", medit: "séances", peche: "poissons", billard: "victoires", scrabble: "coups", carcache: "manches" };
+  // 4e valeur publiée : parties finies (Motuiles, Carcaché), affichée à côté des coups par pjLab.
+  const PARTIES = { scrabble: () => n0(st.get("scr:pf", 0)), carcache: () => n0(st.get("cc:g", 0)) };
   window.pjLab = (j, court) => {
     const u = PJ_U[j[0]],
       p = +j[3] > 0 ? " · " + j[3] + " partie" + (j[3] > 1 ? "s" : "") : "";
-    return (u ? j[1] + " " + u : j[2] ? j[1] + " / " + j[2] + (court ? " niv." : " niveaux") : j[1] + " niv.") + p;
+    return (u ? j[1] + " " + (+j[1] === 1 ? u.replace(/s$/, "") : u) : j[2] ? j[1] + " / " + j[2] + (court ? " niv." : " niveaux") : j[1] + " niv.") + p;
   };
   window.pjJeux = function () {
     const gen = generiques(),

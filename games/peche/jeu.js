@@ -485,6 +485,11 @@ function pePlay() {
         try {
           styGain(1);
         } catch (x) {}
+        // Nouvelle espèce = 1 niveau joué pour les bouteilles à la mer (déc. 2026).
+        try {
+          const b = window.CT && CT.niveauJoue();
+          b && CT.visible() && "function" == typeof gToast && gToast("Une bouteille a rejoint tes bouteilles");
+        } catch (x) {}
       }
       (h(),
         sfx("l" === e.r ? 990 : 784, 0.35),

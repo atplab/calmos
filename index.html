@@ -84836,6 +84836,11 @@ function pePlay() {
         try {
           styGain(1);
         } catch (x) {}
+        // Nouvelle espèce = 1 niveau joué pour les bouteilles à la mer (déc. 2026).
+        try {
+          const b = window.CT && CT.niveauJoue();
+          b && CT.visible() && "function" == typeof gToast && gToast("Une bouteille a rejoint tes bouteilles");
+        } catch (x) {}
       }
       (h(),
         sfx("l" === e.r ? 990 : 784, 0.35),
@@ -99990,7 +99995,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1865 · gs1117";
+const APPV = "v1866 · gs1118";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -110186,12 +110191,28 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
     CC.pv = ccSnap(S);
     return html;
   }
+  /* Chaque manche terminée compte comme un niveau joué (bouteilles à la mer, profil « N manches · M parties ») ;
+     cc:mc = manches, cc:mci = manches déjà comptées (gid:manche), cc:g = parties finies. */
+  function ccManche(S) {
+    const id = (S.gid || 0) + ":" + S.hole,
+      l = st.get("cc:mci", []),
+      L = Array.isArray(l) ? l.slice() : [];
+    if (L.includes(id)) return;
+    L.push(id);
+    st.set("cc:mci", L.slice(-40));
+    st.set("cc:mc", (Math.floor(+st.get("cc:mc", 0)) || 0) + 1);
+    try {
+      const b = window.CT && CT.niveauJoue();
+      b && CT.visible() && "function" == typeof gToast && gToast("Une bouteille a rejoint tes bouteilles");
+    } catch (e) {}
+  }
   function ccOv() {
     const S = CC.S,
       end = S.st === "end",
       hostOk = !CC.on || CC.on.host,
       best = Math.min(...S.tot);
     if (!CC.endT) CC.endT = Date.now();
+    ccManche(S);
     const gst = () => {
       const wl = 15e3 - (Date.now() - CC.endT);
       if (wl > 0) {
@@ -221675,7 +221696,7 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     airhockey: () => arr("ah:d").length,
     galac: () => n0(st.get("gf:lv", 0)),
     neige: () => n0(st.get("nb:lv", 1)) - 1 + Math.max(0, n0(st.get("nb:clv", 1)) - 1),
-    carcache: () => n0(st.get("cc:p", 0)),
+    carcache: () => n0(st.get("cc:mc", 0)), // manches terminées
     canal: () => n0(st.get("cn:lv", 1)) - 1,
     ricochets: () => {
       const o = st.get("rc:niv", {}) || {},
@@ -221694,13 +221715,13 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     t = n0(t);
     return t >= 1e6 || t < d ? 0 : t;
   }
-  window.PJ_U = { wordle: "parties", medit: "séances", peche: "poissons", billard: "victoires", scrabble: "coups" };
-  // 4e valeur publiée : parties finies (Motuiles), affichée à côté des coups par pjLab.
-  const PARTIES = { scrabble: () => n0(st.get("scr:pf", 0)) };
+  window.PJ_U = { wordle: "parties", medit: "séances", peche: "poissons", billard: "victoires", scrabble: "coups", carcache: "manches" };
+  // 4e valeur publiée : parties finies (Motuiles, Carcaché), affichée à côté des coups par pjLab.
+  const PARTIES = { scrabble: () => n0(st.get("scr:pf", 0)), carcache: () => n0(st.get("cc:g", 0)) };
   window.pjLab = (j, court) => {
     const u = PJ_U[j[0]],
       p = +j[3] > 0 ? " · " + j[3] + " partie" + (j[3] > 1 ? "s" : "") : "";
-    return (u ? j[1] + " " + u : j[2] ? j[1] + " / " + j[2] + (court ? " niv." : " niveaux") : j[1] + " niv.") + p;
+    return (u ? j[1] + " " + (+j[1] === 1 ? u.replace(/s$/, "") : u) : j[2] ? j[1] + " / " + j[2] + (court ? " niv." : " niveaux") : j[1] + " niv.") + p;
   };
   window.pjJeux = function () {
     const gen = generiques(),

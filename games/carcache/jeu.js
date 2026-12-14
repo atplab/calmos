@@ -790,12 +790,28 @@
     CC.pv = ccSnap(S);
     return html;
   }
+  /* Chaque manche terminée compte comme un niveau joué (bouteilles à la mer, profil « N manches · M parties ») ;
+     cc:mc = manches, cc:mci = manches déjà comptées (gid:manche), cc:g = parties finies. */
+  function ccManche(S) {
+    const id = (S.gid || 0) + ":" + S.hole,
+      l = st.get("cc:mci", []),
+      L = Array.isArray(l) ? l.slice() : [];
+    if (L.includes(id)) return;
+    L.push(id);
+    st.set("cc:mci", L.slice(-40));
+    st.set("cc:mc", (Math.floor(+st.get("cc:mc", 0)) || 0) + 1);
+    try {
+      const b = window.CT && CT.niveauJoue();
+      b && CT.visible() && "function" == typeof gToast && gToast("Une bouteille a rejoint tes bouteilles");
+    } catch (e) {}
+  }
   function ccOv() {
     const S = CC.S,
       end = S.st === "end",
       hostOk = !CC.on || CC.on.host,
       best = Math.min(...S.tot);
     if (!CC.endT) CC.endT = Date.now();
+    ccManche(S);
     const gst = () => {
       const wl = 15e3 - (Date.now() - CC.endT);
       if (wl > 0) {
