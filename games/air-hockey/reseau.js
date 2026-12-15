@@ -1,0 +1,238 @@
+/* Air hockey en ligne : transport WebRTC (v1872).
+   Partie = deux canaux de données directs entre les téléphones : « etat » (non fiable, 30 i/s) et « ctl »
+   (fiable : revanche). Firestore = signalisation seulement : ahr/<code>/p/h (offre de l'hôte) et
+   ahr/<code>/p/g (réponse de l'invité), écrits UNE fois chacun après le ramassage ICE (3 s au plus, candidats
+   dans le SDP), lus par un seul onSnapshot de document, supprimés dès que les canaux sont ouverts.
+   ≈ 6 opérations par partie (2 écritures, 2 à 4 lectures, 2 suppressions), 0 pendant le jeu : AHR.etat().ops.
+   Revanche : passe par « ctl », aucune opération Firestore. */
+window.AHR = (function () {
+  const V = 2,
+    ALPHA = "abcdefghjkmnpqrstuvwxyz23456789",
+    STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+  /* Étape TURN (pas active) : renvoyer ici { urls, username, credential } (identifiants éphémères donnés par une
+     fonction Firebase, jamais de secret dans l'app). null = STUN seul. */
+  let turn = async () => null;
+  let N = null,
+    D = null; // dernier lien (diagnostic)
+  const code8 = () => {
+    let s = "";
+    for (let i = 0; i < 8; i++) s += ALPHA[(Math.random() * ALPHA.length) | 0];
+    return s;
+  };
+  async function base() {
+    if (!window.claude || !window.claude.use) throw new Error("no-db");
+    const db = await window.claude.use("db");
+    if (!db) throw new Error("no-db");
+    return db;
+  }
+  async function glace() {
+    let t = null;
+    try {
+      t = await turn();
+    } catch (e) {}
+    return { iceServers: t && t.urls ? STUN.concat([t]) : STUN };
+  }
+  // Attend la fin du ramassage ICE, 3 s au plus.
+  const ramasser = (pc) =>
+    new Promise((res) => {
+      if (pc.iceGatheringState === "complete") return res();
+      const f = () => {
+          if (pc.iceGatheringState === "complete") fini();
+        },
+        fini = () => {
+          clearTimeout(t);
+          pc.removeEventListener("icegatheringstatechange", f);
+          res();
+        },
+        t = setTimeout(fini, 3000);
+      pc.addEventListener("icegatheringstatechange", f);
+    });
+  function minuter(n, ms, r) {
+    clearTimeout(n.tm);
+    n.tm = setTimeout(() => fin(n, r), ms);
+  }
+  function effacer(n) {
+    if (!n.ecrit) return;
+    n.ecrit = 0;
+    n.ops.d++;
+    n.refMoi.delete().catch(() => {});
+  }
+  function nettoyer(n) {
+    if (!n || n.ferme) return;
+    n.ferme = 1;
+    D = n;
+    clearTimeout(n.tm);
+    try {
+      n.unsub && n.unsub();
+    } catch (e) {}
+    n.unsub = null;
+    for (const d of [n.etat, n.ctl]) if (d) try { d.onclose = d.onmessage = null; d.close(); } catch (e) {}
+    try {
+      n.pc.close();
+    } catch (e) {}
+    effacer(n);
+    N === n && (N = null);
+  }
+  function fin(n, r) {
+    if (n.ferme) return;
+    nettoyer(n);
+    try {
+      n.cb.onFermer && n.cb.onFermer(r);
+    } catch (e) {}
+  }
+  async function ecrire(n, k) {
+    if (n.ferme) return;
+    await n.refMoi.set({ v: V, k, s: n.s, u: n.moi, sdp: n.pc.localDescription.sdp, t: Date.now() });
+    n.ops.w++;
+    n.ecrit = 1;
+    n.ferme && effacer(n); // fermé pendant l'écriture
+  }
+  function envoi(n, d, m, vite) {
+    if (n.ferme || !d || d.readyState !== "open" || (vite && d.bufferedAmount > 65536)) return;
+    try {
+      d.send(JSON.stringify(m));
+    } catch (e) {}
+  }
+  function ouvert(n) {
+    const o = (d) => d && d.readyState === "open";
+    if (n.ouvert || n.ferme || !o(n.etat) || !o(n.ctl)) return;
+    n.ouvert = 1;
+    clearTimeout(n.tm);
+    try {
+      n.unsub && n.unsub();
+    } catch (e) {}
+    n.unsub = null;
+    effacer(n);
+    n.cb.onOuvert && n.cb.onOuvert();
+  }
+  function canal(n, d) {
+    n[d.label] = d;
+    d.onmessage = (e) => {
+      let m;
+      try {
+        m = JSON.parse(e.data);
+      } catch (x) {
+        return;
+      }
+      if (n.ferme) return;
+      const f = d.label === "ctl" ? n.cb.onCtl : n.cb.onEtat;
+      f && f(m);
+    };
+    d.onopen = () => ouvert(n);
+    d.onclose = () => fin(n, n.ouvert ? "perdu" : "reseau");
+  }
+  function ecouter(n) {
+    n.unsub = n.refAmi.onSnapshot(
+      (d) => {
+        if (n.ferme || (d.metadata && d.metadata.fromCache)) return;
+        n.ops.r++;
+        const ex = typeof d.exists === "function" ? d.exists() : d.exists;
+        if (!ex) {
+          // Supprimé par le pair : annulation (si on était déjà en train de se connecter, 2 s de grâce :
+          // chaque côté efface son document dès que ses canaux s'ouvrent).
+          n.vu && (n.distant ? setTimeout(() => n.ouvert || fin(n, "annule"), 2000) : fin(n, "annule"));
+          return;
+        }
+        n.vu = 1;
+        const m = d.data();
+        if (n.distant || !m || m.v !== V || typeof m.sdp !== "string") return;
+        if (n.role === "g") {
+          if (m.k !== "offer" || (n.ami && m.u !== n.ami) || Date.now() - (+m.t || 0) > 12e5) return;
+          n.s = String(m.s || "");
+        } else if (m.k !== "answer" || m.s !== n.s) return;
+        n.distant = 1;
+        repondre(n, m).catch(() => fin(n, "erreur"));
+      },
+      () => fin(n, "erreur"),
+    );
+  }
+  async function repondre(n, m) {
+    await n.pc.setRemoteDescription({ type: n.role === "g" ? "offer" : "answer", sdp: m.sdp });
+    if (n.ferme) return;
+    minuter(n, 15000, "reseau"); // STUN seul : certains réseaux (4G, NAT stricts) ne passent pas
+    if (n.role !== "g") return;
+    await n.pc.setLocalDescription(await n.pc.createAnswer());
+    await ramasser(n.pc);
+    await ecrire(n, "answer");
+  }
+  async function demarrer(o, role) {
+    if (typeof RTCPeerConnection === "undefined") throw new Error("no-rtc");
+    const db = o.db || (await base());
+    o.libre || nettoyer(N);
+    const col = db.collection("ahr"),
+      n = {
+        role,
+        code: o.code,
+        moi: o.moi || "",
+        ami: o.ami || "",
+        s: role === "h" ? code8() + code8() : "",
+        ops: { r: 0, w: 0, d: 0 },
+        cb: o,
+      };
+    n.refMoi = col.doc(o.code + "/p/" + role);
+    n.refAmi = col.doc(o.code + "/p/" + (role === "h" ? "g" : "h"));
+    n.pc = new RTCPeerConnection(await glace());
+    n.pc.onconnectionstatechange = () => {
+      const s = n.pc.connectionState;
+      (s === "failed" || s === "closed") && fin(n, n.ouvert ? "perdu" : "reseau");
+    };
+    n.envoyerEtat = (m) => envoi(n, n.etat, m, 1);
+    n.envoyerCtl = (m) => envoi(n, n.ctl, m);
+    n.fermer = () => nettoyer(n);
+    o.libre || (N = n);
+    return n;
+  }
+  // Hôte : offre écrite après le ramassage ICE, puis attente de la réponse (5 min).
+  async function creer(o) {
+    const n = await demarrer(o, "h");
+    try {
+      const pc = n.pc;
+      canal(n, pc.createDataChannel("etat", { ordered: false, maxRetransmits: 0 }));
+      canal(n, pc.createDataChannel("ctl", { ordered: true }));
+      await pc.setLocalDescription(await pc.createOffer());
+      await ramasser(pc);
+      await ecrire(n, "offer");
+      if (!n.ferme) (minuter(n, 3e5, "delai"), ecouter(n));
+    } catch (e) {
+      nettoyer(n);
+      throw e;
+    }
+    return n;
+  }
+  // Invité : lit l'offre (20 s pour qu'elle arrive), écrit sa réponse.
+  async function rejoindre(o) {
+    const n = await demarrer(o, "g");
+    n.pc.ondatachannel = (e) => canal(n, e.channel);
+    minuter(n, 2e4, "delai");
+    ecouter(n);
+    return n;
+  }
+  return {
+    dispo: () =>
+      typeof RTCPeerConnection !== "undefined" && !!window.claude && !!window.claude.use && typeof SO !== "undefined" && !!SO.uid,
+    code8,
+    creer,
+    rejoindre,
+    envoyerEtat: (m) => N && N.envoyerEtat(m),
+    envoyerCtl: (m) => N && N.envoyerCtl(m),
+    fermer: () => nettoyer(N),
+    etat: () => {
+      const x = N || D;
+      return (
+        x && {
+          role: x.role,
+          code: x.code,
+          pc: x.pc.connectionState,
+          ice: x.pc.iceConnectionState,
+          dc: x.etat && x.etat.readyState,
+          ouvert: !!x.ouvert,
+          ferme: !!x.ferme,
+          ops: Object.assign({}, x.ops),
+        }
+      );
+    },
+    set turn(f) {
+      typeof f === "function" && (turn = f);
+    },
+  };
+})();

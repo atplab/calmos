@@ -172,6 +172,16 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Air hockey en ligne : signalisation WebRTC (v1872). ahr/<code>/p/h = offre de l'hôte, p/g = réponse de l'invité,
+    // { j: json } écrit une fois chacun, supprimé dès que la partie est connectée. Le code (6 à 24 caractères) est le secret.
+    match /ahr/{code}/p/{r} {
+      allow get, delete: if request.auth != null && code.matches('[a-z0-9]{6,24}') && r in ['h', 'g'];
+      allow create, update: if request.auth != null && code.matches('[a-z0-9]{6,24}') && r in ['h', 'g']
+        && request.resource.data.keys().hasOnly(['j'])
+        && request.resource.data.j is string
+        && request.resource.data.j.size() < 12000;
+    }
+
     // Tout le reste est fermé.
     match /{document=**} {
       allow read, write: if false;

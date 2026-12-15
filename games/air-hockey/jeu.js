@@ -15,7 +15,7 @@ const AH = {
   S: null,
   ptr: {},
   room: null,
-  nr: null,
+  net: null,
   code: "",
   fr: "",
   role: "",
@@ -24,7 +24,6 @@ const AH = {
   hpT: 0,
   ended: !1,
   cd: 0,
-  unsub: null,
   pt: 0,
   msg: "",
 };
@@ -262,11 +261,10 @@ function ahAim(e, t) {
   if (
     ((a.tx = Math.max(AHM, Math.min(0.928, t.x))),
     (a.ty = Math.max(s, Math.min(n, t.y))),
-    "net" === AH.mode && "g" === AH.role && AH.nr)
+    "net" === AH.mode && "g" === AH.role && AH.net)
   ) {
     const e = performance.now();
-    e - AH.pt > 30 &&
-      ((AH.pt = e), AH.nr.presence({ r: "g", m: [+a.tx.toFixed(4), +a.ty.toFixed(4)] }).catch(() => {}));
+    e - AH.pt > 30 && ((AH.pt = e), AH.net.envoyerEtat({ r: "g", m: [+a.tx.toFixed(4), +a.ty.toFixed(4)] }));
   }
 }
 function ahMove(e, t, a) {
@@ -470,7 +468,12 @@ function ahLoop(e) {
   AH.last = e;
   const s = AH.S;
   if (s) {
-    if ("net" === AH.mode && "g" === AH.role) ahGuest(a);
+    if ("net" === AH.mode && "g" === AH.role) {
+      ahGuest(a);
+      // Battement : la position du maillet part au moins 4 fois par seconde, même immobile.
+      const e = performance.now();
+      AH.net && e - AH.pt > 250 && ((AH.pt = e), AH.net.envoyerEtat({ r: "g", m: [+s.b.tx.toFixed(4), +s.b.ty.toFixed(4)] }));
+    }
     else {
       if ("play" === s.st || "cd" === s.st)
         if (
@@ -485,14 +488,14 @@ function ahLoop(e) {
           const e = ahStep(s, a);
           e && ahGoal(s, e);
         }
-      if ((s.fl > 0 && (s.fl = Math.max(0, s.fl - 1.6 * a)), "net" === AH.mode && AH.nr)) {
+      if ((s.fl > 0 && (s.fl = Math.max(0, s.fl - 1.6 * a)), "net" === AH.mode && AH.net)) {
         const e = performance.now();
         if (e - AH.pt > 30) {
           AH.pt = e;
           const t = (e) => +e.toFixed(4);
-          AH.nr
-            .presence({
+          AH.net.envoyerEtat({
               r: "h",
+              g: AH.man,
               st: s.st,
               cd: +(s.cd || 0).toFixed(2),
               s: s.s,
@@ -501,8 +504,7 @@ function ahLoop(e) {
               p: [t(s.p.x), t(s.p.y), t(s.p.vx), t(s.p.vy)],
               fl: +s.fl.toFixed(2),
               fs: s.fls,
-            })
-            .catch(() => {});
+            });
         }
         AH.hpT && e - AH.hpT > 6e3 && "end" !== s.st && ahLost();
       }
@@ -771,15 +773,10 @@ function ahEnd(e) {
   ((s =
     "loc" === AH.mode
       ? `<h2>${t.s[0] > t.s[1] ? "Rouge" : "Bleu"} gagne !</h2><p class="note">${t.s[0]} à ${t.s[1]}</p><div class="chrow"><button class="btn" data-a="ahLoc">Rejouer</button><button class="btn alt" data-a="ahBk">Terminer</button></div>`
-      : `<h2>${e ? "Victoire !" : "Défaite"}</h2><p class="note">${"g" === AH.role ? t.s[1] : t.s[0]} à ${"g" === AH.role ? t.s[0] : t.s[1]}${a ? ` · +${a} 🫧` : ""}</p><div class="chrow">${"lv" === AH.mode ? (e ? `<button class="btn" data-a="ahLv" data-v="${AH.lv + 1}">Niveau suivant</button>` : `<button class="btn" data-a="ahLv" data-v="${AH.lv}">Rejouer</button>`) : ""}<button class="btn alt" data-a="ahBk">Terminer</button></div>`),
+      : `<h2>${e ? "Victoire !" : "Défaite"}</h2><p class="note">${"g" === AH.role ? t.s[1] : t.s[0]} à ${"g" === AH.role ? t.s[0] : t.s[1]}${a ? ` · +${a} 🫧` : ""}</p>${"net" === AH.mode ? '<p class="note ahrev" aria-live="polite"></p>' : ""}<div class="chrow">${"net" === AH.mode && AH.net ? `<button class="btn" data-a="ahRev">Revanche</button>` : ""}${"lv" === AH.mode ? (e ? `<button class="btn" data-a="ahLv" data-v="${AH.lv + 1}">Niveau suivant</button>` : `<button class="btn" data-a="ahLv" data-v="${AH.lv}">Rejouer</button>`) : ""}<button class="btn alt" data-a="ahBk">Terminer</button></div>`),
     sfx(e ? 990 : 220, 0.3),
     ahOv(s),
-    "net" === AH.mode &&
-      ("h" === AH.role
-        ? setTimeout(() => {
-            AH.S === t && ahNetEnd();
-          }, 3500)
-        : ahNetEnd()));
+    "net" === AH.mode && ahRevFin());
 }
 function ahLost() {
   AH.ended ||
@@ -794,133 +791,176 @@ function ahStop() {
   (cancelAnimationFrame(AH.raf),
     (AH.raf = 0),
     removeEventListener("resize", ahSize),
-    ("net" === AH.mode || AH.nr) && ahNetEnd());
+    ("net" === AH.mode || AH.net) && ahNetEnd());
 }
+/* En ligne : WebRTC via AHR (games/air-hockey/reseau.js). Firestore ne sert qu'à se trouver. */
 function ahNetEnd() {
-  const e = AH.nr;
-  if (((AH.nr = null), AH.unsub)) {
-    try {
-      AH.unsub();
-    } catch (e) {}
-    AH.unsub = null;
-  }
-  if ((e && e.leave().catch(() => {}), "h" === AH.role && AH.code)) {
+  const e = AH.net;
+  if (((AH.net = null), clearTimeout(AH.revT), e ? e.fermer() : window.AHR && AHR.fermer(), "h" === AH.role && AH.code)) {
     const e = st.get("soc:me", null);
     e && e.ah && e.ah.g === AH.code && ahMark("", "");
   }
 }
-async function ahRoom(e) {
-  try {
-    const t = await window.claude.use("room");
-    return t ? await t.join("ah-" + e) : null;
-  } catch (e) {
-    return null;
+const ahFini = () => AH.ended || (AH.S && "end" === AH.S.st);
+function ahNetMsg(r) {
+  const m = {
+    reseau: ["Connexion impossible", "Réseau incompatible, réessaie en Wi-Fi ou en 4G."],
+    delai:
+      "h" === AH.role
+        ? ["Personne n’a rejoint", "L’invitation est annulée."]
+        : ["Ton ami n’est plus là", "L’invitation a expiré."],
+    annule: ["Invitation annulée", "Ton ami a quitté la table."],
+    rtc: ["Jeu en ligne indisponible", "Le jeu en ligne n’est pas disponible sur cet appareil."],
+  }[r] || ["Jeu en ligne indisponible", "Vérifie que vous êtes tous les deux connectés, puis réessaie."];
+  return `<h2>${m[0]}</h2><p class="note">${m[1]}</p><div class="chrow"><button class="btn alt" data-a="ahBk">Retour</button></div>`;
+}
+function ahNetFerme(c, r) {
+  if (AH.code !== c) return;
+  if (((AH.net = null), clearTimeout(AH.revT), ahFini())) return void ahRevMaj("Ton ami a quitté la table.");
+  "perdu" === r ? ahLost() : (ahOv(ahNetMsg(r)), ahNetEnd());
+}
+/* Revanche : par le canal fiable, sans Firestore ; les deux doivent accepter, l'hôte relance. */
+function ahCtl(c, m) {
+  if (AH.code !== c || !m) return;
+  "rev" === m.k && m.g === AH.man && ahFini()
+    ? ((AH.revA = 1), "h" === AH.role && AH.revM ? ahRevGo() : ahRevMaj())
+    : "go" === m.k && "g" === AH.role && m.g === AH.man + 1 && ahRevGo(m.g);
+}
+function ahRevMoi() {
+  !AH.net ||
+    AH.revM ||
+    !ahFini() ||
+    ((AH.revM = 1),
+    AH.net.envoyerCtl({ k: "rev", g: AH.man }),
+    "h" === AH.role && AH.revA ? ahRevGo() : ahRevMaj());
+}
+function ahRevGo(g) {
+  (clearTimeout(AH.revT),
+    (AH.man = "h" === AH.role ? AH.man + 1 : g),
+    (AH.revM = AH.revA = 0),
+    (AH.ended = !1),
+    (AH.hp = null),
+    (AH.hpT = performance.now()),
+    (AH.S = ahNewState()),
+    (AH.S.st = "cd"),
+    (AH.S.cd = 3),
+    "h" === AH.role && AH.net && AH.net.envoyerCtl({ k: "go", g: AH.man }),
+    ahOv(""));
+}
+function ahRevMaj(x) {
+  const p = $("#ahov .ahrev"),
+    b = $('#ahov [data-a="ahRev"]');
+  if (p) {
+    if (x || !AH.net) return (b && b.remove(), void (p.textContent = x || "Ton ami a quitté la table."));
+    ((p.textContent = AH.revM ? "En attente de ton ami…" : AH.revA ? "Ton ami veut une revanche !" : ""),
+      b && (b.disabled = !!AH.revM));
   }
 }
-async function ahHost(e, c) {
-  const t = c || Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+function ahRevFin() {
+  (clearTimeout(AH.revT),
+    AH.net &&
+      (AH.revT = setTimeout(() => {
+        ahFini() && (ahNetEnd(), ahRevMaj("La table est fermée."));
+      }, 12e4)),
+    ahRevMaj());
+}
+function ahNetInit(c) {
   ((AH.mode = "net"),
-    (AH.role = "h"),
-    (AH.code = t),
-    (AH.fr = e),
+    (AH.code = c),
     (AH.ended = !1),
     (AH.S = ahNewState()),
     (AH.S.st = "wait"),
     (AH.hp = null),
     (AH.hpT = 0),
+    (AH.man = 0),
+    (AH.revM = AH.revA = 0),
+    (AH.net = null));
+}
+async function ahHost(e, c) {
+  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : AHR.code8();
+  (ahNetEnd(),
+    (AH.role = "h"),
+    ahNetInit(t),
+    (AH.fr = e),
     ahScreen(""),
     ahOv(
       `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
-    ),
-    ahMark(t, e),
-    socInv(e, "airhockey"));
-  const a = await ahRoom(t);
-  a && AH.code === t
-    ? ((AH.nr = a),
-      a.presence({ r: "h", st: "wait" }).catch(() => {}),
-      (AH.unsub = a.onPeers((t) => {
-        const a = t.peers.find((t) => !t.isMe && t.presence && "g" === t.presence.r && (!t.by || t.by === e));
-        if (a) {
-          AH.hpT = performance.now();
-          const t = a.presence.m;
-          (Array.isArray(t) &&
-            2 === t.length &&
-            isFinite(t[0]) &&
-            isFinite(t[1]) &&
-            ((AH.S.b.tx = Math.max(AHM, Math.min(0.928, +t[0]))),
-            (AH.S.b.ty = Math.max(AHM, Math.min(0.778, +t[1])))),
-            "wait" === AH.S.st && ((AH.S.st = "cd"), (AH.S.cd = 3), ahOv(""), ahMark("", e)));
-        } else
-          "wait" !== AH.S.st &&
-            "end" !== AH.S.st &&
-            t.left.some((e) => e.presence && "g" === e.presence.r) &&
-            ahLost();
-      })))
-    : AH.code === t &&
-      ahOv(
-        '<h2>Jeu en ligne indisponible</h2><p class="note">La salle n’a pas pu être ouverte. Réessaie plus tard.</p><div class="chrow"><button class="btn alt" data-a="ahBk">Retour</button></div>',
-      );
+    ));
+  if (!AHR.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
+  let n;
+  try {
+    n = await AHR.creer({
+      code: t,
+      moi: SO.uid,
+      ami: e,
+      onOuvert: () => {
+        AH.code === t &&
+          ((AH.hpT = performance.now()),
+          "wait" === AH.S.st && ((AH.S.st = "cd"), (AH.S.cd = 3)),
+          ahOv(""),
+          ahMark("", e));
+      },
+      onEtat: (m) => {
+        if (AH.code !== t || !m || "g" !== m.r || !Array.isArray(m.m)) return;
+        AH.hpT = performance.now();
+        const x = +m.m[0],
+          y = +m.m[1];
+        isFinite(x) &&
+          isFinite(y) &&
+          ((AH.S.b.tx = Math.max(AHM, Math.min(0.928, x))), (AH.S.b.ty = Math.max(AHM, Math.min(0.778, y))));
+      },
+      onCtl: (m) => ahCtl(t, m),
+      onFermer: (r) => ahNetFerme(t, r),
+    });
+  } catch (x) {
+    return void (AH.code === t && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : "")));
+  }
+  if (AH.code !== t || "h" !== AH.role) return void n.fermer();
+  ((AH.net = n), ahMark(t, e), socInv(e, "airhockey"));
 }
 async function ahGuestJoin(e) {
-  ((AH.mode = "net"),
-    (AH.role = "g"),
-    (AH.code = e),
-    (AH.ended = !1),
-    (AH.S = ahNewState()),
-    (AH.S.st = "wait"),
-    (AH.hp = null),
-    (AH.hpT = 0));
+  (ahNetEnd(), (AH.role = "g"), ahNetInit(e));
   const t = ahInv().find((t) => t.g === e);
   ((AH.fr = t ? t.id : ""),
     ahScreen(""),
     ahOv(
       '<h2>Connexion…</h2><p class="note">On rejoint la table de ton ami.</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>',
     ));
-  const a = await ahRoom(e);
-  if (!a || AH.code !== e)
-    return void (
-      AH.code === e &&
-      ahOv(
-        '<h2>Jeu en ligne indisponible</h2><p class="note">La salle n’a pas pu être rejointe.</p><div class="chrow"><button class="btn alt" data-a="ahBk">Retour</button></div>',
-      )
-    );
-  AH.nr = a;
-  const s = AH.S.b;
-  (a.presence({ r: "g", m: [s.tx, s.ty] }).catch(() => {}),
-    (AH.unsub = a.onPeers((e) => {
-      const t = e.peers.find(
-        (e) => !e.isMe && e.presence && "h" === e.presence.r && (!e.by || !AH.fr || e.by === AH.fr),
-      );
-      if (t) {
-        const e = t.presence;
-        Array.isArray(e.p) &&
-          4 === e.p.length &&
-          Array.isArray(e.a) &&
-          Array.isArray(e.s) &&
+  if (!AHR.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
+  let n;
+  try {
+    n = await AHR.rejoindre({
+      code: e,
+      moi: SO.uid,
+      ami: AH.fr,
+      onEtat: (m) => {
+        AH.code !== e ||
+          !m ||
+          "h" !== m.r ||
+          m.g !== AH.man ||
+          !Array.isArray(m.p) ||
+          4 !== m.p.length ||
+          !Array.isArray(m.a) ||
+          !Array.isArray(m.s) ||
           (AH.hp || ahOv(""),
           (AH.hp = {
-            s: [+e.s[0] || 0, +e.s[1] || 0],
-            st: String(e.st || "play"),
-            cd: +e.cd || 0,
-            a: [+e.a[0], +e.a[1]],
-            p: e.p.map(Number),
-            fl: +e.fl || 0,
-            fs: +e.fs || 0,
+            s: [+m.s[0] || 0, +m.s[1] || 0],
+            st: String(m.st || "play"),
+            cd: +m.cd || 0,
+            a: [+m.a[0], +m.a[1]],
+            p: m.p.map(Number),
+            fl: +m.fl || 0,
+            fs: +m.fs || 0,
           }),
           (AH.hpT = performance.now()));
-      } else AH.hp && e.left.length && !AH.ended && ahLost();
-    })));
-  const n = Date.now(),
-    o = setInterval(() => {
-      AH.code !== e || AH.hp
-        ? clearInterval(o)
-        : Date.now() - n > 2e4 &&
-          (clearInterval(o),
-          ahOv(
-            '<h2>Ton ami n’est plus là</h2><p class="note">L’invitation a expiré.</p><div class="chrow"><button class="btn alt" data-a="ahBk">Retour</button></div>',
-          ),
-          ahNetEnd());
-    }, 1e3);
+      },
+      onCtl: (m) => ahCtl(e, m),
+      onFermer: (r) => ahNetFerme(e, r),
+    });
+  } catch (x) {
+    return void (AH.code === e && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : "")));
+  }
+  AH.code !== e || "g" !== AH.role ? n.fermer() : (AH.net = n);
 }
 let ahAO = !1;
 function ahActs() {
@@ -960,6 +1000,7 @@ function ahActs() {
       ahAsk: (e, c) => {
         SO.P[e] && ahHost(e, c);
       },
+      ahRev: () => ahRevMoi(),
       ahJoin: (e) => {
         /^[a-z0-9]{4,20}$/.test(e) && ahGuestJoin(e);
       },
