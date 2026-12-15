@@ -80779,11 +80779,13 @@ function pPlan(e) {
       // Le fond du bocal bouge : on déplace les fruits avec lui pour qu'ils restent posés.
       if (DD !== od) for (const f of v) null == f.ay && (f.y += DD - od);
       const hh = b + DD;
-      ((z.width = Math.round(m * U * q)),
-        (z.height = Math.round(hh * U * q)),
-        (z.style.width = m * U + "px"),
-        (z.style.height = hh * U + "px"),
-        (D = {}));
+      {
+        // Ne pas réassigner la taille du canvas si elle ne change pas : ça l'efface (flash au lancement)
+        const nw = Math.round(m * U * q),
+          nh = Math.round(hh * U * q);
+        if (z.width !== nw || z.height !== nh) ((z.width = nw), (z.height = nh), (D = {}));
+        ((z.style.width = m * U + "px"), (z.style.height = hh * U + "px"));
+      }
       // Toujours tout le plateau à l'écran : on réduit tant que le bas dépasse.
       const o = Math.ceil(j.getBoundingClientRect().bottom - H + 6);
       o > 0 && x < 900 && t > 220 && Z(x + o);
@@ -81658,7 +81660,7 @@ function pPlan(e) {
               ]
             : [[c, d, 1]]),
         (plAg = { x: c + 55 * Math.cos(e / 5200), y: d + 45 * Math.sin(e / 4300) }));
-      const t = Math.min(0.033, (e - (P || e)) / 1e3);
+      const t = Math.max(0, Math.min(0.033, (e - (P || e)) / 1e3));
       if (
         ((P = e),
         A.forEach((e) => {
@@ -82078,7 +82080,7 @@ function pPlan(e) {
     Z(),
     ee(),
     Z(),
-    requestAnimationFrame(se));
+    se(performance.now()));
 }
 
 // Cuisine : jeu (CUN…act.kz*)
@@ -99978,7 +99980,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1869 · gs1121";
+const APPV = "v1870 · gs1122";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),

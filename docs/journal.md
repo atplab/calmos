@@ -216,3 +216,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1867 · gs1119 (Fusion à gogo) : 2ᵉ visage non tourné retiré, rotation seulement sur vrai choc + freinage au repos, bocal Fruits plus allongé (DD = 0), Sous l'eau et mode infini ouverts dès le début.
 - v1868 · gs1120 (Fusion à gogo) : bouton des contrôles (Glisser/Toucher) déplacé dans la colonne de droite, au-dessus d'Infini (il était caché à gauche).
 - v1869 · gs1121 (Fusion à gogo) : act.plCtl met à jour le bouton sur place au lieu de redessiner le lobby (flash noir).
+- v1870 · gs1122 (Fusion à gogo) : lancement sans flash : Z() ne réassigne la taille du canvas que si elle change, première image dessinée tout de suite (se(performance.now())), pas de temps négatif.
