@@ -391,7 +391,7 @@ const infDone = (e) => {
   } catch (e) {}
   return t;
 };
-const infOk = (e) => UNL() || "blocs" === e || infDone(e) >= 10;
+const infOk = (e) => UNL() || "blocs" === e || "planetes" === e || infDone(e) >= 10;
 function infCard(e) {
   if ("caches" === e) return "";
   const t = infBest(e);

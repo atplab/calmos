@@ -174,7 +174,7 @@ const plUnl = (e) => {
     if (UNL() || !e) return !0;
     if ("noel" === e) return sxOn();
     const [f, w] = plCn();
-    return "eau" === e ? f + w >= 15 : !0;
+    return !0;
   } catch (e) {
     return !1;
   }
@@ -595,7 +595,7 @@ function pPlan(e) {
         e = Math.min(j.parentElement.clientWidth || 340, 560) - 8,
         t = Math.max(220, H - Math.round(j.getBoundingClientRect().top) - 8 - x);
       U = Math.min(e / m, t / b);
-      if (a || s) DD = 0;
+      if (1) DD = 0;
       else {
         DD = Math.max(0, Math.min(150, Math.floor(t / (e / m) - b)));
         U = Math.min(e / m, t / (b + DD));
@@ -1238,12 +1238,12 @@ function pPlan(e) {
             (t.vx += plWd * e),
             (t.vx *= 1 - 2.2 * e),
             (t.vy *= Math.max(0, 1 - (1.9 + Math.abs(t.vy) / 260) * e)),
-            (t.w *= 1 - 3 * e),
+            (t.w *= 1 - (Math.hypot(t.vx, t.vy) < 30 ? 8 : 3) * e),
             (t.w = Math.max(-2.5, Math.min(2.5, t.w))),
             Math.abs(t.w) < 0.04 && (t.w = 0))
           : ((t.vy += 1500 * e),
             (t.vx += plWd * e),
-            (t.w *= 1 - 2.2 * e),
+            (t.w *= 1 - (Math.hypot(t.vx, t.vy) < 30 ? 8 : 2.2) * e),
             (t.w = Math.max(-6, Math.min(6, t.w))),
             Math.abs(t.w) < 0.04 && (t.w = 0)),
           (t.x += t.vx * e),
@@ -1396,8 +1396,7 @@ function pPlan(e) {
               (n.vy += (a * i * 0.06 * h) / m),
               (o.vx -= (t * i * 0.06 * u) / m),
               (o.vy -= (a * i * 0.06 * u) / m),
-              (n.w += (0.02 * i) / n.r),
-              (o.w += (0.02 * i) / o.r));
+              b < -40 && ((n.w += (0.02 * i) / n.r), (o.w += (0.02 * i) / o.r)));
           }
         }
       const i = new Set();
@@ -1465,22 +1464,6 @@ function pPlan(e) {
         V.restore(),
         (V.globalAlpha = null == n ? 1 : n),
         SPO(e),
-        ((e) => {
-          const t = e.r,
-            a = 0.2 * t,
-            s = 0.05 * -t;
-          ((V.fillStyle = "rgba(32,26,66,.8)"),
-            V.beginPath(),
-            V.arc(e.x - a, e.y + s, 0.07 * t, 0, 7),
-            V.arc(e.x + a, e.y + s, 0.07 * t, 0, 7),
-            V.fill(),
-            (V.strokeStyle = "rgba(32,26,66,.8)"),
-            (V.lineWidth = Math.max(1, 0.05 * t)),
-            (V.lineCap = "round"),
-            V.beginPath(),
-            V.arc(e.x, e.y + 0.1 * t, 0.15 * t, 0.2, Math.PI - 0.2),
-            V.stroke());
-        })(e, e.k),
         (V.globalAlpha = 1));
     },
     se = (e) => {
