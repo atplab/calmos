@@ -260,8 +260,14 @@ body.sjhall #app{overflow:visible}
     slide();
   };
   const mo = new MutationObserver(() => {
-    if (!ON) return;
     const a = document.getElementById("app");
+    // v1876 : en quittant la salle, le mur (#sjwall) part tout de suite (avant : jusqu'à 400 ms plus tard = flash sombre).
+    if (a && !a.querySelector(".sjw, .story")) {
+      const x = document.getElementById("sjwall");
+      x && x.remove();
+      document.body.classList.remove("sjhall");
+    }
+    if (!ON) return;
     if (a && !a.querySelector(".sjw")) {
       if (a.querySelector(".story")) requestAnimationFrame(wrap);
       else {
