@@ -9,6 +9,10 @@
   "plugins": {
     "CapacitorUpdater": {
       "autoUpdate": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_calmos",
+      "iconColor": "#5fc0ec"
     }
   }
 }

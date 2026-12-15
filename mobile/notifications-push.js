@@ -1,11 +1,12 @@
 (function () {
   "use strict";
-  const D = { rm: 1, turn: 1, msg: 0, fr: 0 },
+  const D = { rm: 1, turn: 1, msg: 0, fr: 0, sem: 1 },
     TY = [
       ["rm", "Invitation à un salon", "Un ami t’invite à rejoindre son salon"],
       ["turn", "À ton tour de jouer", "Motuiles, échecs, dames… quand c’est à toi"],
       ["msg", "Nouveaux messages", "Messages de tes amis"],
       ["fr", "Amis et cadeaux", "Quelqu’un t’ajoute ou t’offre des bulles"],
+      ["sem", "Résumé du samedi", "Nouveautés de la semaine, poissons nourris et bravos"],
     ];
   const P = () => Object.assign({ on: 1 }, D, st.get("nt:p", {}) || {}),
     nat = () => !!(window.__calmosPush && window.__calmosPush.ok);
@@ -81,6 +82,9 @@
       p[k] = p[k] ? 0 : 1;
       st.set("nt:p", p);
       scr();
+      try {
+        window.semTel && semTel();
+      } catch (e) {}
       if (p.on && k === "on") ask().then(sync);
       else sync();
     },

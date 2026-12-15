@@ -100296,7 +100296,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1877 · gs1129";
+const APPV = "v1878 · gs1130";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -162885,6 +162885,55 @@ body.calm.xs-medit .znvw::after {
       o && o.remove();
     };
   }, 500);
+  /* Sur le téléphone (APK avec @capacitor/local-notifications) : notification locale chaque samedi à 10 h
+     (réglage « Résumé du samedi » dans Notifications, clé sem de nt:p), qui ouvre semOpen quand on la touche. */
+  const LN = () => {
+    const C = window.Capacitor;
+    return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.LocalNotifications;
+  };
+  async function tel() {
+    const L = LN();
+    if (!L) return;
+    try {
+      const p = Object.assign({ on: 1, sem: 1 }, st.get("nt:p", {}) || {}),
+        on = !!(p.on && p.sem),
+        q = await L.getPending(),
+        la = (q.notifications || []).some((n) => 7001 === n.id);
+      if (!on) return void (la && (await L.cancel({ notifications: [{ id: 7001 }] })));
+      if (la && "v1" === st.get("sem:pl", "")) return;
+      let r = await L.checkPermissions();
+      if ("granted" !== r.display && !st.get("sem:ask", 0)) {
+        st.set("sem:ask", 1);
+        r = await L.requestPermissions();
+      }
+      if ("granted" !== r.display) return;
+      la && (await L.cancel({ notifications: [{ id: 7001 }] }));
+      await L.schedule({
+        notifications: [
+          {
+            id: 7001,
+            title: "Ta semaine dans Calmos",
+            body: "Les nouveautés de la semaine, et qui a nourri tes poissons ou t’a envoyé des bravos.",
+            schedule: { on: { weekday: 7, hour: 10, minute: 0 }, allowWhileIdle: !0 },
+            extra: { k: "sem" },
+          },
+        ],
+      });
+      st.set("sem:pl", "v1");
+    } catch (e) {}
+  }
+  window.semTel = tel;
+  setTimeout(() => {
+    const L = LN();
+    if (!L) return;
+    try {
+      L.addListener("localNotificationActionPerformed", (e) => {
+        const x = e && e.notification && e.notification.extra;
+        x && "sem" === x.k && setTimeout(() => window.semOpen && semOpen(), 600);
+      });
+    } catch (e) {}
+    tel();
+  }, 9000);
   window.SEM = { NV, semaine };
 })();
 </script><script>(() => {
@@ -185728,12 +185777,13 @@ body:not(#zz) .pg-scrabble .scc.pd {
 </style>
 <script id="ntpush">(function () {
   "use strict";
-  const D = { rm: 1, turn: 1, msg: 0, fr: 0 },
+  const D = { rm: 1, turn: 1, msg: 0, fr: 0, sem: 1 },
     TY = [
       ["rm", "Invitation à un salon", "Un ami t’invite à rejoindre son salon"],
       ["turn", "À ton tour de jouer", "Motuiles, échecs, dames… quand c’est à toi"],
       ["msg", "Nouveaux messages", "Messages de tes amis"],
       ["fr", "Amis et cadeaux", "Quelqu’un t’ajoute ou t’offre des bulles"],
+      ["sem", "Résumé du samedi", "Nouveautés de la semaine, poissons nourris et bravos"],
     ];
   const P = () => Object.assign({ on: 1 }, D, st.get("nt:p", {}) || {}),
     nat = () => !!(window.__calmosPush && window.__calmosPush.ok);
@@ -185809,6 +185859,9 @@ body:not(#zz) .pg-scrabble .scc.pd {
       p[k] = p[k] ? 0 : 1;
       st.set("nt:p", p);
       scr();
+      try {
+        window.semTel && semTel();
+      } catch (e) {}
       if (p.on && k === "on") ask().then(sync);
       else sync();
     },
