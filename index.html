@@ -100296,7 +100296,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1873 · gs1125";
+const APPV = "v1874 · gs1126";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -161712,6 +161712,12 @@ body.calm .ahon-b,
 body.calm .ahon-go,
 body.calm .ahon-l {
   box-shadow: none;
+}
+/* v1874 : bulles décoratives du panneau loin de la flèche et du texte (coins bas). */
+#ahdd2.pt-airhockey {
+  background-image:
+    radial-gradient(circle at 97% 99%, rgba(255, 255, 255, 0.1) 0 16px, transparent 17px),
+    radial-gradient(circle at 2% 99%, rgba(255, 255, 255, 0.08) 0 8px, transparent 9px);
 }
 </style><style>.rlo {
   animation: rlf 0.45s ease-out;
