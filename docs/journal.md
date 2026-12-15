@@ -215,3 +215,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1866 · gs1118 (demandé) : Carcaché, chaque manche terminée = 1 niveau joué (ccManche dans ccOv : cc:mc, ids gid:manche dans cc:mci → CT.niveauJoue, toast gToast) ; profil SPEC.carcache = cc:mc, PJ_U « manches », parties = cc:g (« N manches · M parties »). Pêche : nouvelle espèce (jeu.js, carte « nouveau ! ») = 1 niveau joué pour les bouteilles. pjLab : unité au singulier pour 1.
 - v1867 · gs1119 (Fusion à gogo) : 2ᵉ visage non tourné retiré, rotation seulement sur vrai choc + freinage au repos, bocal Fruits plus allongé (DD = 0), Sous l'eau et mode infini ouverts dès le début.
 - v1868 · gs1120 (Fusion à gogo) : bouton des contrôles (Glisser/Toucher) déplacé dans la colonne de droite, au-dessus d'Infini (il était caché à gauche).
+- v1869 · gs1121 (Fusion à gogo) : act.plCtl met à jour le bouton sur place au lieu de redessiner le lobby (flash noir).

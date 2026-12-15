@@ -420,7 +420,15 @@ function plPanel(k, h) {
 /* bascule des contrôles tactiles (glisser / toucher pour placer) */
 act.plCtl = () => {
   st.set("pl:tap", plTap() ? 0 : 1);
-  plHub();
+  // Mise à jour du bouton sur place (sans redessiner le lobby, qui faisait clignoter l'écran en noir)
+  const b = document.querySelector('[data-a="plCtl"]');
+  if (b) {
+    const t = plTap(),
+      sv = b.querySelector("svg"),
+      sp = b.querySelector("span");
+    sp && (sp.textContent = t ? "Toucher" : "Glisser");
+    sv && (sv.outerHTML = `<svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="${t ? "M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z" : "M5 12h14M15 8l4 4-4 4M9 8l-4 4 4 4"}"/></svg>`);
+  } else plHub();
   try {
     toast(plTap() ? "Contrôles : l’objet se place là où tu touches" : "Contrôles : glisse depuis n’importe où pour déplacer l’objet");
   } catch (e) {}
