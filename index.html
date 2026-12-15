@@ -61994,7 +61994,7 @@ async function biOnList(n) {
   if (!e || "billard" !== cur) return;
   const a = st.get("soc:me", null);
   if (!(SO.uid && SO.got && a && a.code)) {
-    e.innerHTML = `<p class="note" style="margin:0">${"na" === SO.st ? "Connecte-toi dans l’onglet Social pour jouer à distance avec tes amis." : "Un instant…"}</p>`;
+    e.innerHTML = `<p class="ahon-p ahon-v">${"na" === SO.st ? "Connecte-toi dans l’onglet Social pour jouer à distance avec tes amis." : "Un instant…"}</p>`;
     "na" === SO.st || SO.col || "conn" === SO.st || socInit();
     n < 8 && setTimeout(() => biOnList(n + 1), 1500);
     return;
@@ -62002,13 +62002,13 @@ async function biOnList(n) {
   const F = Object.keys(a.fr || {}).filter((k) => a.fr[k] > 0 && SO.P[k]);
   if (!F.length) {
     e.innerHTML =
-      '<p class="note" style="margin:0">Ajoute un ami dans l’onglet Social pour le défier au billard.</p>';
+      '<p class="ahon-p ahon-v">Ajoute un ami dans l’onglet Social pour le défier au billard.</p>';
     return;
   }
-  e.innerHTML = F.map(
+  e.innerHTML = `<div class="ahon-l">${F.map(
     (k) =>
-      `<div class="fr-i"><button class="fr-o" data-a="biOn" data-v="${esc(k)}">${socAv(k)}<span class="fr-t"><b>${esc(scrNm(k))}</b><small data-bu="${esc(k)}">Partie à distance</small></span></button><div class="fr-b"><button class="sb" data-a="biOn" data-v="${esc(k)}">Jouer</button></div></div>`,
-  ).join("");
+      `<div class="ahon-r"><span class="ahon-av">${socAv(k)}</span><span class="ahon-t"><b>${esc(scrNm(k))}</b><small data-bu="${esc(k)}">Partie à distance</small></span><button class="ahon-go" data-a="biOn" data-v="${esc(k)}">Jouer</button></div>`,
+  ).join("")}</div>`;
   const d = await scrDb();
   if (!d) return;
   for (const k of F.slice(0, 12)) {
@@ -62028,7 +62028,7 @@ async function biOnList(n) {
           : r.turn === m
             ? "À toi de jouer"
             : "Au tour de " + scrNm(k);
-      r && r.over < 0 && r.turn === m && t.classList.add("scgo");
+      r && r.over < 0 && r.turn === m && t.classList.add("scgo", "on");
     } catch (x) {}
   }
 }
@@ -62420,7 +62420,7 @@ function biHub() {
  <section class="rc pt-billard" data-g="👥"><div class="rc-ic">👥</div><div class="rc-t"><small>Sur cet écran</small><b>À deux</b><span>Même appareil, chacun son tour</span></div><button class="rc-go" data-a="biGo" data-v="duo:0">Jouer${BIC}</button></section>
  <section class="rc pt-billard" data-g="♾"><div class="rc-ic">♾️</div><div class="rc-t"><small>Seul</small><b>Mode libre</b><span>À l’infini : la bille 8 rentre, une nouvelle partie commence</span></div><button class="rc-go" data-a="biGo" data-v="libre:0">Jouer${BIC}</button></section>
  <section class="rc pt-billard" data-g="🎯"><div class="rc-ic">🎯</div><div class="rc-t"><small>Sans règles</small><b>Entraînement</b><span>Travaille la casse, les effets et les rebonds</span></div><button class="rc-go" data-a="biGo" data-v="free:0">Jouer${BIC}</button></section>
- <div class="dd pt-billard${BIOO ? " open" : ""}" id="bidd"><button class="dd-h" data-a="biOnT" aria-expanded="${!!BIOO}" aria-controls="bonl"><span><b>En ligne avec un ami</b><small>Chacun son tour, la partie t’attend</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-l"><div class="dd-i soc-i"><p class="note" style="margin:0 0 8px">Joue avec n’importe qui grâce à un code : crée-le et partage-le, ou entre celui de ton adversaire.</p><div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn" data-a="rmNew" data-v="billard" style="flex:1">🔑 Créer un code</button><button class="btn alt" data-a="rmCode" style="flex:1">Entrer un code</button></div><div id="bonl"></div></div></div></div>
+ <div class="dd pt-billard${BIOO ? " open" : ""}" id="bidd"><button class="dd-h" data-a="biOnT" aria-expanded="${!!BIOO}" aria-controls="bonl"><span><b>En ligne avec un ami</b><small>Chacun son tour, la partie t’attend</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-l"><div class="dd-i soc-i"><div class="ahon"><p class="ahon-p">Joue avec n’importe qui grâce à un code : crée-le et partage-le, ou entre celui de ton adversaire.</p><div class="ahon-bt"><button class="ahon-b" data-a="rmNew" data-v="billard">🔑 Créer un code</button><button class="ahon-b alt" data-a="rmCode">Entrer un code</button></div><div id="bonl"></div></div></div></div></div>
  </div>
  <section class="glass play"><h2>Skins</h2><div class="bisk">${Object.entries(BISK)
    .map(([k, v]) => {
@@ -100296,7 +100296,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1874 · gs1126";
+const APPV = "v1875 · gs1127";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -161714,7 +161714,8 @@ body.calm .ahon-l {
   box-shadow: none;
 }
 /* v1874 : bulles décoratives du panneau loin de la flèche et du texte (coins bas). */
-#ahdd2.pt-airhockey {
+#ahdd2.pt-airhockey,
+#bidd.pt-billard {
   background-image:
     radial-gradient(circle at 97% 99%, rgba(255, 255, 255, 0.1) 0 16px, transparent 17px),
     radial-gradient(circle at 2% 99%, rgba(255, 255, 255, 0.08) 0 8px, transparent 9px);
