@@ -278,9 +278,9 @@ body.sjhall #app{overflow:visible}
     const bd = document.querySelector("#app .sjbody");
     if (!bd) return;
     const pt =
-        cu === "billard" && (m === "on" || m === "sk")
+        (cu === "billard" && (m === "on" || m === "sk")) || (cu === "airhockey" && m === "on")
           ? m === "on"
-            ? bd.querySelector("#bidd")
+            ? bd.querySelector(cu === "billard" ? "#bidd" : "#ahdd2")
             : (bd.querySelector(".bisk") || {}).parentElement
           : null,
       mk = pt ? document.createComment("p") : null;

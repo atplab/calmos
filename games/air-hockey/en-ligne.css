@@ -1,0 +1,140 @@
+/* Air hockey : panneau « En ligne avec un ami » (v1873), aux couleurs des cartes bleues de la salle de jeux. */
+.ahon {
+  display: grid;
+  gap: 12px;
+}
+.ahon-p {
+  margin: 0;
+  color: #dcecf8;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.ahon-p.ahon-v {
+  color: rgba(220, 236, 248, 0.75);
+}
+.ahon-bt {
+  display: flex;
+  gap: 10px;
+}
+.ahon-b {
+  flex: 1;
+  min-height: 52px;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font: 800 1rem system-ui, sans-serif;
+  color: #fff;
+  background: linear-gradient(#2f6ea6, #1f527f);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 6px 16px rgba(0, 0, 0, 0.3);
+}
+.ahon-b.alt {
+  color: #dcecf8;
+  background: rgba(120, 175, 220, 0.12);
+  box-shadow: inset 0 0 0 1.5px rgba(130, 185, 230, 0.45);
+}
+.ahon-b.alt[aria-expanded="true"] {
+  background: rgba(120, 175, 220, 0.24);
+}
+.ahon-in {
+  display: flex;
+  gap: 8px;
+}
+.ahon-in[hidden] {
+  display: none;
+}
+.ahon-in input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font: 800 1.1rem ui-monospace, monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(8, 24, 40, 0.55);
+  box-shadow: inset 0 0 0 1.5px rgba(130, 185, 230, 0.45);
+}
+.ahon-in input::placeholder {
+  color: rgba(220, 236, 248, 0.45);
+  letter-spacing: 0.05em;
+}
+.ahon-l {
+  border-radius: 26px;
+  padding: 4px 14px;
+  background: linear-gradient(160deg, #2b5374, #22445f);
+  border: 1px solid rgba(130, 185, 230, 0.4);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+.ahon-r {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.ahon-r + .ahon-r {
+  border-top: 1px solid rgba(160, 205, 240, 0.16);
+}
+.ahon-av {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #3177a8;
+  box-shadow: 0 0 0 3px rgba(130, 185, 230, 0.22);
+}
+.ahon .ahon-av > .fr-av {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.ahon-t {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.ahon-t b {
+  font: 700 1.1rem Fraunces, Georgia, serif;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ahon-t small {
+  color: rgba(220, 236, 248, 0.8);
+  font-size: 0.9rem;
+}
+.ahon-t small.on {
+  color: #7fe0b0;
+  font-weight: 700;
+}
+.ahon-go {
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font: 800 1rem system-ui, sans-serif;
+  color: #fff;
+  background: linear-gradient(#2d6aa0, #1d4f80);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 4px 12px rgba(0, 0, 0, 0.28);
+}
+.ahcode {
+  margin: 6px 0 2px;
+  text-align: center;
+  font: 800 2rem ui-monospace, monospace;
+  letter-spacing: 0.2em;
+  color: #fff;
+  user-select: all;
+}
+body.calm .ahon-b,
+body.calm .ahon-go,
+body.calm .ahon-l {
+  box-shadow: none;
+}

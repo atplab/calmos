@@ -64831,9 +64831,7 @@ function ahHub() {
     o =
       window.claude && window.claude.use
         ? SO.uid
-          ? s.length
-            ? `<p class="note" style="margin:0 0 6px">Invite un ami : la partie commence dès qu’il accepte.</p>${s.map((e) => `<div class="fr-i"><span class="fr-o">${socAv(e)}<span class="fr-t"><b>${esc(scrNm(e))}</b></span></span><div class="fr-b"><button class="sb buy" data-a="ahAsk" data-v="${esc(e)}">Inviter</button></div></div>`).join("")}`
-            : '<p class="note" style="margin:0">Ajoute des amis dans l’onglet Amis pour les défier.</p>'
+          ? ahOnPanel(s, n)
           : '<p class="note" style="margin:0">Active ton profil dans l’onglet Amis pour jouer en ligne.</p>'
         : '<p class="note" style="margin:0">Le jeu en ligne est offert dans l’app Claude.</p>',
     i = ALL.find((e) => "airhockey" === e.id) || { t: "Air hockey", s: "", ic: "🏒" },
@@ -64841,8 +64839,26 @@ function ahHub() {
     l = t,
     c = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     d = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  ((app.innerHTML = `<div class="top stk">${bk("home")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story pt-airhockey"><i>${gSv(i)}</i><h2>${i.t}</h2><p>Glisse ton maillet du bout du doigt et envoie la rondelle dans le but d’en face. Contre l’IA, le premier à 5 buts gagne. Dès certains niveaux, des obstacles apparaissent ; à deux ou en ligne, le premier à 7.</p></section>\n <div class="opts">${n.map((e) => `<section class="rc pt-airhockey" data-g="🏒"><div class="rc-ic">${socAv(e.id)}</div><div class="rc-t"><small>Invitation</small><b>${esc(e.nm)}</b><span>t’invite à une partie en ligne</span></div><button class="rc-go" data-a="ahJoin" data-v="${esc(e.g)}">Jouer${c}</button><button class="ahx" data-a="ahNo" data-v="${esc(e.g)}" aria-label="Refuser l’invitation de ${esc(e.nm)}">✕</button></section>`).join("")}\n <section class="rc rcx pt-airhockey" data-g="🏒"><div class="rc-ic">🏒</div><div class="rc-t"><small>${r ? "Continuer" : "Commencer"}</small><b>Niveau ${l + 1}</b><span>${r} gagné${r > 1 ? "s" : ""} · niveaux infinis · contre l’IA</span></div><button class="rc-go" data-a="ahLv" data-v="${l}">Jouer${c}</button></section>\n <section class="rc" data-g="⇅"><div class="rc-ic">👥</div><div class="rc-t"><small>Sur cet écran</small><b>À deux</b><span>Posez le téléphone à plat entre vous</span></div><button class="rc-go" data-a="ahLoc">Jouer${c}</button></section>\n <div class="dd pt-airhockey${AH.onOpen ? " open" : ""}" id="ahdd2"><button class="dd-h" data-a="ahOnT" aria-expanded="${!!AH.onOpen}" aria-controls="ahonl"><span><b>En ligne avec un ami</b><small>${n.length ? n.length + " invitation" + (n.length > 1 ? "s" : "") : "Invite un ami à jouer"}</small></span>${d}</button><div class="dd-l" id="ahonl"><div class="dd-i soc-i">${o}</div></div></div>\n ${ahSkSec()}</div>`),
+  ((app.innerHTML = `<div class="top stk">${bk("home")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story pt-airhockey"><i>${gSv(i)}</i><h2>${i.t}</h2><p>Glisse ton maillet du bout du doigt et envoie la rondelle dans le but d’en face. Contre l’IA, le premier à 5 buts gagne. Dès certains niveaux, des obstacles apparaissent ; à deux ou en ligne, le premier à 7.</p></section>\n <div class="opts">${n.map((e) => `<section class="rc pt-airhockey" data-g="🏒"><div class="rc-ic">${socAv(e.id)}</div><div class="rc-t"><small>Invitation</small><b>${esc(e.nm)}</b><span>t’invite à une partie en ligne</span></div><button class="rc-go" data-a="ahJoin" data-v="${esc(e.g)}">Jouer${c}</button><button class="ahx" data-a="ahNo" data-v="${esc(e.g)}" aria-label="Refuser l’invitation de ${esc(e.nm)}">✕</button></section>`).join("")}\n <section class="rc rcx pt-airhockey" data-g="🏒"><div class="rc-ic">🏒</div><div class="rc-t"><small>${r ? "Continuer" : "Commencer"}</small><b>Niveau ${l + 1}</b><span>${r} gagné${r > 1 ? "s" : ""} · niveaux infinis · contre l’IA</span></div><button class="rc-go" data-a="ahLv" data-v="${l}">Jouer${c}</button></section>\n <section class="rc" data-g="⇅"><div class="rc-ic">👥</div><div class="rc-t"><small>Sur cet écran</small><b>À deux</b><span>Posez le téléphone à plat entre vous</span></div><button class="rc-go" data-a="ahLoc">Jouer${c}</button></section>\n <div class="dd pt-airhockey${AH.onOpen ? " open" : ""}" id="ahdd2"><button class="dd-h" data-a="ahOnT" aria-expanded="${!!AH.onOpen}" aria-controls="ahonl"><span><b>En ligne avec un ami</b><small>${n.length ? n.length + " invitation" + (n.length > 1 ? "s" : "") : "En direct, avec un ami ou un code"}</small></span>${d}</button><div class="dd-l" id="ahonl"><div class="dd-i soc-i">${o}</div></div></div>\n ${ahSkSec()}</div>`),
     window.scrollTo(0, 0));
+}
+/* Panneau « En ligne avec un ami » (v1873) : codes + amis, aux couleurs de la salle de jeux (en-ligne.css). */
+function ahOnPanel(s, n) {
+  const now = Date.now(),
+    inv = new Set(n.map((e) => e.id)),
+    on = (e) => {
+      const p = SO.P[e] || {},
+        r = p.pr || {};
+      return !(p.pv && 0 === p.pv.s) && now - Math.max(+r.t || 0, (p.g && +p.g.t) || 0) < 17 * 6e4;
+    },
+    f = s.filter((e) => !inv.has(e)).sort((a, b) => on(b) - on(a)),
+    row = (e, t, k, a, v, g) =>
+      `<div class="ahon-r"><span class="ahon-av">${socAv(e)}</span><span class="ahon-t"><b>${esc(scrNm(e))}</b><small${k ? ' class="on"' : ""}>${t}</small></span><button class="ahon-go" data-a="${a}" data-v="${esc(v)}">${g}</button></div>`,
+    l = [
+      ...n.map((e) => row(e.id, "t’invite à jouer", 1, "ahJoin", e.g, "Rejoindre")),
+      ...f.map((e) => row(e, on(e) ? "En ligne" : "Invite-le à jouer", on(e), "ahAsk", e, "Jouer")),
+    ];
+  return `<div class="ahon"><p class="ahon-p">Joue en direct avec un ami : crée un code et partage-le, ou entre celui de ton ami.</p><div class="ahon-bt"><button class="ahon-b" data-a="ahCode">🔑 Créer un code</button><button class="ahon-b alt" data-a="ahCodeIn" aria-controls="ahcinf" aria-expanded="false">Entrer un code</button></div><div class="ahon-in" id="ahcinf" hidden><input id="ahcin" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Code de ton ami"><button class="ahon-go" data-a="ahCodeGo">Rejoindre</button></div>${l.length ? `<div class="ahon-l">${l.join("")}</div>` : '<p class="ahon-p ahon-v">Ajoute des amis dans l’onglet Amis pour les inviter d’un geste.</p>'}</div>`;
 }
 function ahMod(e) {
   const t = 1.7,
@@ -65643,7 +65659,9 @@ async function ahHost(e, c) {
     (AH.fr = e),
     ahScreen(""),
     ahOv(
-      `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
+      e
+        ? `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
+        : `<h2>Ton code</h2><p class="ahcode">${esc(t.toUpperCase())}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
     ));
   if (!AHR.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
   let n;
@@ -65657,7 +65675,7 @@ async function ahHost(e, c) {
           ((AH.hpT = performance.now()),
           "wait" === AH.S.st && ((AH.S.st = "cd"), (AH.S.cd = 3)),
           ahOv(""),
-          ahMark("", e));
+          e && ahMark("", e));
       },
       onEtat: (m) => {
         if (AH.code !== t || !m || "g" !== m.r || !Array.isArray(m.m)) return;
@@ -65675,7 +65693,7 @@ async function ahHost(e, c) {
     return void (AH.code === t && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : "")));
   }
   if (AH.code !== t || "h" !== AH.role) return void n.fermer();
-  ((AH.net = n), ahMark(t, e), socInv(e, "airhockey"));
+  ((AH.net = n), e && (ahMark(t, e), socInv(e, "airhockey")));
 }
 async function ahGuestJoin(e) {
   (ahNetEnd(), (AH.role = "g"), ahNetInit(e));
@@ -65760,6 +65778,24 @@ function ahActs() {
         SO.P[e] && ahHost(e, c);
       },
       ahRev: () => ahRevMoi(),
+      ahCode: () => {
+        ahHost("", AHR.code8());
+      },
+      ahCodeIn: () => {
+        const f = $("#ahcinf"),
+          b = $('[data-a="ahCodeIn"]');
+        f && ((f.hidden = !f.hidden), b && b.setAttribute("aria-expanded", !f.hidden), f.hidden || $("#ahcin").focus());
+      },
+      ahCodeGo: () => {
+        const v = (($("#ahcin") || {}).value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        /^[a-z0-9]{6,24}$/.test(v) ? ahGuestJoin(v) : gToast("Ce code ne semble pas complet.");
+      },
+      ahShare: () => {
+        const t = "Rejoins-moi à l’air hockey dans Calmos avec le code " + AH.code.toUpperCase();
+        navigator.share
+          ? navigator.share({ text: t }).catch(() => {})
+          : navigator.clipboard && navigator.clipboard.writeText(AH.code.toUpperCase()).then(() => gToast("Code copié"), () => {});
+      },
       ahJoin: (e) => {
         /^[a-z0-9]{4,20}$/.test(e) && ahGuestJoin(e);
       },
@@ -100260,7 +100296,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1872 · gs1124";
+const APPV = "v1873 · gs1125";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -160844,9 +160880,9 @@ body.sjhall #app{overflow:visible}
     const bd = document.querySelector("#app .sjbody");
     if (!bd) return;
     const pt =
-        cu === "billard" && (m === "on" || m === "sk")
+        (cu === "billard" && (m === "on" || m === "sk")) || (cu === "airhockey" && m === "on")
           ? m === "on"
-            ? bd.querySelector("#bidd")
+            ? bd.querySelector(cu === "billard" ? "#bidd" : "#ahdd2")
             : (bd.querySelector(".bisk") || {}).parentElement
           : null,
       mk = pt ? document.createComment("p") : null;
@@ -161536,6 +161572,146 @@ body.sjhall #app{overflow:visible}
   );
   border-radius: 0 0 30% 30%;
   z-index: -1;
+}
+</style><style>/* Air hockey : panneau « En ligne avec un ami » (v1873), aux couleurs des cartes bleues de la salle de jeux. */
+.ahon {
+  display: grid;
+  gap: 12px;
+}
+.ahon-p {
+  margin: 0;
+  color: #dcecf8;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.ahon-p.ahon-v {
+  color: rgba(220, 236, 248, 0.75);
+}
+.ahon-bt {
+  display: flex;
+  gap: 10px;
+}
+.ahon-b {
+  flex: 1;
+  min-height: 52px;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font: 800 1rem system-ui, sans-serif;
+  color: #fff;
+  background: linear-gradient(#2f6ea6, #1f527f);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 6px 16px rgba(0, 0, 0, 0.3);
+}
+.ahon-b.alt {
+  color: #dcecf8;
+  background: rgba(120, 175, 220, 0.12);
+  box-shadow: inset 0 0 0 1.5px rgba(130, 185, 230, 0.45);
+}
+.ahon-b.alt[aria-expanded="true"] {
+  background: rgba(120, 175, 220, 0.24);
+}
+.ahon-in {
+  display: flex;
+  gap: 8px;
+}
+.ahon-in[hidden] {
+  display: none;
+}
+.ahon-in input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font: 800 1.1rem ui-monospace, monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(8, 24, 40, 0.55);
+  box-shadow: inset 0 0 0 1.5px rgba(130, 185, 230, 0.45);
+}
+.ahon-in input::placeholder {
+  color: rgba(220, 236, 248, 0.45);
+  letter-spacing: 0.05em;
+}
+.ahon-l {
+  border-radius: 26px;
+  padding: 4px 14px;
+  background: linear-gradient(160deg, #2b5374, #22445f);
+  border: 1px solid rgba(130, 185, 230, 0.4);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+.ahon-r {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.ahon-r + .ahon-r {
+  border-top: 1px solid rgba(160, 205, 240, 0.16);
+}
+.ahon-av {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #3177a8;
+  box-shadow: 0 0 0 3px rgba(130, 185, 230, 0.22);
+}
+.ahon .ahon-av > .fr-av {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.ahon-t {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.ahon-t b {
+  font: 700 1.1rem Fraunces, Georgia, serif;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ahon-t small {
+  color: rgba(220, 236, 248, 0.8);
+  font-size: 0.9rem;
+}
+.ahon-t small.on {
+  color: #7fe0b0;
+  font-weight: 700;
+}
+.ahon-go {
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font: 800 1rem system-ui, sans-serif;
+  color: #fff;
+  background: linear-gradient(#2d6aa0, #1d4f80);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 4px 12px rgba(0, 0, 0, 0.28);
+}
+.ahcode {
+  margin: 6px 0 2px;
+  text-align: center;
+  font: 800 2rem ui-monospace, monospace;
+  letter-spacing: 0.2em;
+  color: #fff;
+  user-select: all;
+}
+body.calm .ahon-b,
+body.calm .ahon-go,
+body.calm .ahon-l {
+  box-shadow: none;
 }
 </style><style>.rlo {
   animation: rlf 0.45s ease-out;
