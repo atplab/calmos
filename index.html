@@ -99980,7 +99980,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1870 · gs1122";
+const APPV = "v1871 · gs1123";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -184381,6 +184381,10 @@ function plScn(cv, md, o) {
     J && jd(ts);
     requestAnimationFrame(loop);
   };
+  // Première image dessinée tout de suite (sinon le fond clair de la page apparaît une image : flash)
+  try {
+    (V.setTransform(D, 0, 0, D, 0, 0), bg(performance.now()), flt(performance.now()), o.dim && ((V.fillStyle = "rgba(4,6,24,.32)"), V.fillRect(0, 0, W, H)), J && jd(performance.now()));
+  } catch (e) {}
   requestAnimationFrame(loop);
 }
 /* Décor derrière la partie */

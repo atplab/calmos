@@ -281,6 +281,10 @@ function plScn(cv, md, o) {
     J && jd(ts);
     requestAnimationFrame(loop);
   };
+  // Première image dessinée tout de suite (sinon le fond clair de la page apparaît une image : flash)
+  try {
+    (V.setTransform(D, 0, 0, D, 0, 0), bg(performance.now()), flt(performance.now()), o.dim && ((V.fillStyle = "rgba(4,6,24,.32)"), V.fillRect(0, 0, W, H)), J && jd(performance.now()));
+  } catch (e) {}
   requestAnimationFrame(loop);
 }
 /* Décor derrière la partie */
