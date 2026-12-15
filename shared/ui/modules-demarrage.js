@@ -474,7 +474,9 @@
                   ? a
                     ? unRoom(a)
                     : unHub()
-                  : "chg" === t && window.chgOpen && chgOpen();
+                  : "chg" === t
+                    ? window.chgOpen && chgOpen()
+                    : "sem" === t && window.semOpen && semOpen(a);
     }
     function nx(e) {
       if (!e) return;
@@ -502,6 +504,10 @@
             "Deux nouveaux jeux : Ricochets et Bouchons au ponton",
             "chg",
           );
+          try {
+            const w = window.semNotif && semNotif();
+            w && t(w.id, "🗓️", "Ta semaine", w.x, "sem", w.v);
+          } catch (e) {}
           try {
             Object.entries(SC.G || {}).forEach(([e, a]) => {
               a &&

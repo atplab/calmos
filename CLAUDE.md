@@ -18,6 +18,7 @@
 - Refontes (Social, cartes, interface…) : plan et maquettes validées avant de coder, puis une étape à la fois.
 - Ricochets : calme, sans vocabulaire de pêche, pub, chronomètre ni pression ; aucune image prise sur internet (droits d'auteur), sons naturels (pas de bruit blanc).
 - Social : amis réservés aux comptes adultes et adolescents ; garder Firebase sous ~3 000 lectures par jour.
+- Résumé du samedi (shared/ui/semaine.js, tableau NV) : à chaque version visible par les joueurs, ajouter une ligne courte en langage joueur [date, n/c/f, emoji, texte].
 
 ## Préférences
 - Réponses très brèves en français, peu de narration, peu d'appels d'outils, ne pas relire ni vérifier en trop. Conversations longues = coûteuses : proposer d'en ouvrir une nouvelle.

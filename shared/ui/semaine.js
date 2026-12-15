@@ -1,0 +1,120 @@
+(() => {
+  /* Résumé de la semaine : notification « Ta semaine » le samedi (encore là dimanche et lundi si l'app n'a pas été ouverte).
+     Nouveautés en langage joueur (NV, à tenir à jour à chaque version), poissons nourris (vt:nr) et bravos reçus (nw:br)
+     du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
+  // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
+  const NV = [
+    ["2026-12-14", "n", "🍾", "Bouteilles à la mer : joue des niveaux, reçois des bouteilles et collectionne des cartes dans tes albums."],
+    ["2026-12-14", "n", "🔁", "Échange tes cartes en double avec tes amis ou au Kiosque de Zeni."],
+    ["2026-12-14", "c", "🔤", "Motuiles et Carcaché : chaque mot posé et chaque manche comptent comme un niveau joué."],
+    ["2026-12-14", "f", "🃏", "Carcaché : les emojis des cartes ne sautent plus."],
+    ["2026-12-15", "c", "🍉", "Fusion à gogo : un seul visage, les fruits arrêtent de tourner sans fin, bouton des contrôles à droite."],
+    ["2026-12-15", "f", "🍉", "Fusion à gogo : plus de flash en lançant une partie."],
+    ["2026-12-15", "n", "🏒", "Air hockey en ligne plus fluide, avec revanche et un code à partager."],
+    ["2026-12-15", "c", "🎱", "Billard et air hockey : nouvel écran « En ligne avec un ami »."],
+    ["2026-12-15", "f", "🕹️", "Plus de flash sombre en quittant la salle de jeux."],
+    ["2026-12-15", "n", "🗓️", "Chaque samedi, le résumé de ta semaine dans les notifications."],
+    ["2026-12-19", "n", "⚓", "Nouvelle collection de cartes : Le port des amis."],
+    ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan."],
+    ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses."],
+    ["2027-01-09", "n", "🕹️", "Nouvelle collection de cartes : La salle d’arcade."],
+    ["2027-01-16", "n", "🐟", "Nouvelle collection de cartes : Les bébés de la Pouponnière."],
+  ];
+  const TY = { n: "Nouveau", c: "Changé", f: "Corrigé" },
+    J = 864e5,
+    iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"),
+    jl = (t) => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / J),
+    E = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]),
+    nom = (f) => {
+      try {
+        return cvNm(f);
+      } catch (e) {
+        return (window.SO && SO.P && SO.P[f] && SO.P[f].name) || "Un ami";
+      }
+    };
+  // samedi le plus récent (aujourd'hui si on est samedi)
+  const samedi = (s) => {
+    const d = s ? new Date(s + "T12:00:00") : new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() + 1) % 7));
+    return d;
+  };
+  function semaine(s) {
+    const sa = samedi(s),
+      di = new Date(sa.getTime() - 6 * J),
+      a = iso(di),
+      b = iso(sa),
+      t0 = new Date(di).setHours(0, 0, 0, 0),
+      t1 = new Date(sa).setHours(23, 59, 59, 999),
+      j0 = jl(t0),
+      j1 = jl(t1),
+      nv = NV.filter((x) => x[0] >= a && x[0] <= b),
+      grp = (m, ok) => {
+        const g = {};
+        Object.entries(m || {}).forEach(([k, v]) => {
+          const i = k.indexOf("|"),
+            f = k.slice(0, i);
+          i > 0 && ok(k.slice(i + 1), v) && (g[f] = (g[f] || 0) + 1);
+        });
+        return Object.entries(g).sort((x, y) => y[1] - x[1]);
+      };
+    let nr = [],
+      br = [];
+    try {
+      nr = grp(st.get("vt:nr", {}), (d) => +d >= j0 && +d <= j1);
+      br = grp(st.get("nw:br", {}), (_, v) => v >= t0 && v <= t1);
+    } catch (e) {}
+    return { sa: b, nv, nr, br };
+  }
+  const pl = (n, s, p) => n + " " + (n > 1 ? p || s + "s" : s);
+  window.semNotif = () => {
+    const sa = samedi();
+    if (Date.now() - sa.setHours(0, 0, 0, 0) > 3 * J) return null;
+    const w = semaine(),
+      nb = w.br.reduce((s, x) => s + x[1], 0),
+      L = [];
+    w.nv.length && L.push(pl(w.nv.length, "nouveauté"));
+    w.nr.length && L.push(1 === w.nr.length ? nom(w.nr[0][0]) + " a nourri tes poissons" : w.nr.length + " amis ont nourri tes poissons");
+    nb && L.push(pl(nb, "bravo"));
+    return L.length ? { id: "sem:" + w.sa, x: L.join(" · "), v: w.sa } : null;
+  };
+  window.semOpen = (s) => {
+    const w = semaine(s),
+      o0 = document.getElementById("semo");
+    o0 && o0.remove();
+    const li = (L) => `<ul class="chgl">${L.join("")}</ul>`,
+      gens = (L, f) => li(L.map(([u, n]) => `<li><i>${f}</i><div><b>${E(nom(u))}</b><span>${n > 1 ? n + " fois" : "1 fois"}</span></div></li>`)),
+      d = new Date(w.sa + "T12:00:00"),
+      dd = new Date(d.getTime() - 6 * J),
+      fr = (x, o) => x.toLocaleDateString("fr-CA", o),
+      h = [];
+    w.nv.length &&
+      h.push(
+        `<h3 class="semh">Nouveautés et corrections</h3>` +
+          li(w.nv.map(([, t, i, x]) => `<li><i>${i}</i><div><b class="semt ${t}">${TY[t]}</b><span>${E(x)}</span></div></li>`)),
+      );
+    w.nr.length && h.push(`<h3 class="semh">Ils ont nourri tes poissons</h3>` + gens(w.nr, "🐟"));
+    w.br.length && h.push(`<h3 class="semh">Bravos reçus</h3>` + gens(w.br, "👏"));
+    h.length || h.push(`<p class="note" style="margin:6px 0 14px">Une semaine tranquille. Rien de nouveau ici.</p>`);
+    const o = document.createElement("div");
+    o.className = "sfr";
+    o.id = "semo";
+    o.setAttribute("role", "dialog");
+    o.setAttribute("aria-modal", "true");
+    o.innerHTML = `<div class="glass sfc chgc"><h2>Ta semaine</h2><p class="chgd">du ${fr(dd, { day: "numeric", month: "long" })} au ${fr(d, { day: "numeric", month: "long" })}</p>${h.join("")}<button class="btn" data-a="semx">Merci !</button></div>`;
+    o.addEventListener("click", (e) => {
+      (e.target === o || e.target.closest("[data-a=semx]")) && o.remove();
+    });
+    document.body.appendChild(o);
+  };
+  const s = document.createElement("style");
+  s.textContent = `.semh{margin:4px 0 8px;font-size:14px;opacity:.85}.chgc .semt{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;margin-bottom:4px;background:rgba(127,224,176,.22)}.chgc .semt.c{background:rgba(120,180,255,.22)}.chgc .semt.f{background:rgba(255,200,120,.22)}`;
+  document.head.appendChild(s);
+  setTimeout(() => {
+    act.semx = () => {
+      const o = document.getElementById("semo");
+      o && o.remove();
+    };
+  }, 500);
+  window.SEM = { NV, semaine };
+})();
