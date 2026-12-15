@@ -6,7 +6,7 @@
       ["turn", "À ton tour de jouer", "Motuiles, échecs, dames… quand c’est à toi"],
       ["msg", "Nouveaux messages", "Messages de tes amis"],
       ["fr", "Amis et cadeaux", "Quelqu’un t’ajoute ou t’offre des bulles"],
-      ["sem", "Résumé du samedi", "Nouveautés de la semaine, poissons nourris et bravos"],
+      ["sem", "Résumé du samedi", "Les nouveautés de la semaine, sur ton téléphone"],
     ];
   const P = () => Object.assign({ on: 1 }, D, st.get("nt:p", {}) || {}),
     nat = () => !!(window.__calmosPush && window.__calmosPush.ok);

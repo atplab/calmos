@@ -116,7 +116,7 @@
       o && o.remove();
     };
   }, 500);
-  /* Sur le téléphone (APK avec @capacitor/local-notifications) : notification locale chaque samedi à 10 h
+  /* Sur le téléphone (APK avec @capacitor/local-notifications) : notification locale le samedi à 10 h, nouveautés seulement (replanifiée à chaque ouverture ; aucune si la semaine n'en a pas)
      (réglage « Résumé du samedi » dans Notifications, clé sem de nt:p), qui ouvre semOpen quand on la touche. */
   const LN = () => {
     const C = window.Capacitor;
@@ -131,7 +131,14 @@
         q = await L.getPending(),
         la = (q.notifications || []).some((n) => 7001 === n.id);
       if (!on) return void (la && (await L.cancel({ notifications: [{ id: 7001 }] })));
-      if (la && "v1" === st.get("sem:pl", "")) return;
+      const pr = new Date();
+      pr.setHours(10, 0, 0, 0);
+      pr.setDate(pr.getDate() + ((6 - pr.getDay() + 7) % 7));
+      pr.getTime() <= Date.now() && pr.setDate(pr.getDate() + 7);
+      const n = semaine(iso(pr)).nv.length,
+        cle = iso(pr) + ":" + n;
+      if (!n) return void (la && (await L.cancel({ notifications: [{ id: 7001 }] })));
+      if (la && cle === st.get("sem:pl", "")) return;
       let r = await L.checkPermissions();
       if ("granted" !== r.display && !st.get("sem:ask", 0)) {
         st.set("sem:ask", 1);
@@ -143,14 +150,14 @@
         notifications: [
           {
             id: 7001,
-            title: "Ta semaine dans Calmos",
-            body: "Les nouveautés de la semaine, et qui a nourri tes poissons ou t’a envoyé des bravos.",
-            schedule: { on: { weekday: 7, hour: 10, minute: 0 }, allowWhileIdle: !0 },
+            title: "Les nouveautés de la semaine",
+            body: pl(n, "nouveauté") + " dans Calmos cette semaine. Touche pour voir le résumé.",
+            schedule: { at: pr, allowWhileIdle: !0 },
             extra: { k: "sem" },
           },
         ],
       });
-      st.set("sem:pl", "v1");
+      st.set("sem:pl", cle);
     } catch (e) {}
   }
   window.semTel = tel;
