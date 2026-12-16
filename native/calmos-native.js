@@ -203,6 +203,24 @@
     /* un manifeste par version native (latest-1.0.8.json…) : latest.json reste figé pour les anciennes versions (scripts/build-update.js) */
     var MAN = function (nat) { return 'https://atplab.github.io/calmos-updates/latest-' + encodeURIComponent(nat) + '.json'; };
     var tmo = function (p, ms) { return Promise.race([p, new Promise(function (_, rj) { setTimeout(function () { rj(new Error('délai dépassé')); }, ms); })]); };
+    /* Signature des mises à jour (v1882) : scripts/build-update.js signe latest-<version>.json avec la clé privée gardée sur le PC
+       (scripts/cle-ota.js) et publie la signature à côté (.sig). Si OTA_PUB est rempli, une mise à jour mal signée est refusée :
+       un accès volé au dépôt calmos-updates ne suffit plus pour pousser du code dans l'app. Vide = ancien comportement. */
+    var OTA_PUB = '';
+    var b64 = function (t) { var s = atob(String(t).trim()), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
+    var lireMan = async function (nat, ms) {
+      var r = await tmo(fetch(MAN(nat), { cache: 'no-store' }), ms);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var txt = await r.text();
+      if (OTA_PUB) {
+        var sr = await tmo(fetch(MAN(nat) + '.sig', { cache: 'no-store' }), ms);
+        if (!sr.ok) throw new Error('signature absente');
+        var k = await crypto.subtle.importKey('spki', b64(OTA_PUB), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+        var ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, b64(await sr.text()), new TextEncoder().encode(txt));
+        if (!ok) throw new Error('signature invalide');
+      }
+      return JSON.parse(txt);
+    };
     /* Mise à jour PAR FICHIER (m.manifest, scripts/build-update.js) : seuls les fichiers changés sont téléchargés
        (les autres viennent de l'APK ou du cache des mises à jour précédentes) ; secours : le zip entier.
        cp = promesse d'annulation (résolue par 'x'). */
@@ -230,7 +248,7 @@
         try {
           say('Vérification…');
           var nat = (await tmo(U.getBuiltinVersion(), 5000)).version, cur = await tmo(U.current(), 5000);
-          var m = await tmo(fetch(MAN(nat), { cache: 'no-store' }).then(function (r) { return r.json(); }), 8000);
+          var m; try { m = await lireMan(nat, 8000); } catch (e) { if (/signature/.test(String(e && e.message))) return say('Mise à jour refusée : signature invalide.'); throw e; }
           if (!m.version) return say('Fichier de mise à jour illisible.');
           if (m.native !== nat) return say('Cette mise à jour demande une nouvelle version de l’application (Play Store).');
           if (cur && cur.bundle && cur.bundle.version === m.version) return say('Tu as déjà la dernière version ✓');
@@ -255,10 +273,10 @@
            (l'écran de Zeni reste jusqu'à la fin, sauf ✕), au lieu de la garder pour la prochaine ouverture */
         var neuf = first; try { neuf = neuf || localStorage.getItem('ota:nat') !== nat; } catch (e) {}
         if (neuf) { first = true; try { localStorage.removeItem('ota:last'); } catch (e) {} clearTimeout(capT); capT = setTimeout(function () { closed = true; hideOv(); }, 300000); }
-        var lire = function () { return tmo(fetch(MAN(nat), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), first ? 10000 : 4000); };
+        var lire = function () { return lireMan(nat, first ? 10000 : 4000); };
         var m, k;
         for (k = 0; ; k++) { // réseau parfois pas encore prêt au tout premier lancement : on réessaie
-          try { m = await lire(); break; } catch (e) { if (!first || k >= 3) throw e; await new Promise(function (r) { setTimeout(r, 1500); }); }
+          try { m = await lire(); break; } catch (e) { if (!first || k >= 3 || /signature/.test(String(e && e.message))) throw e; await new Promise(function (r) { setTimeout(r, 1500); }); }
         }
         var okNat = function () { try { localStorage.setItem('ota:nat', nat); } catch (e) {} };
         if (!m.version) return ota('fichier illisible');

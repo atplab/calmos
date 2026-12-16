@@ -1,4 +1,11 @@
 {
-  "functions": { "source": "functions" },
-  "firestore": { "rules": "firestore.rules" }
+  "functions": {
+    "source": "functions",
+    "predeploy": [
+      "node scripts/musique-pack.js"
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
 }

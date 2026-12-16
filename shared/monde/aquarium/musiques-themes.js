@@ -11,9 +11,9 @@
    - Un seul morceau décodé gardé en mémoire (≈ 55 Mo en PCM) ; libéré 3 min après la sortie de l'aquarium.
    - Revenir dans un aquarium dans les 3 minutes : sa musique reprend là où elle était (aqMT.P).
    - Sur le web, les fichiers sont gardés dans le cache « aq-musique-1 » (hors ligne).
-   - Musiques des aquariums de packs payants (PACK : thème → pack) : dans musiques/aquarium/packs/, HORS de l'app
-     et des mises à jour (build-www.js) ; téléchargées depuis le site seulement si le pack est possédé (ou mode
-     illimité), puis gardées dans le cache « aq-musique-1 » (aussi dans l'app). */
+   - Musiques des aquariums de packs payants (PACK : thème → pack) : HORS de l'app, des mises à jour et du site (v1882) ;
+     servies par la Cloud Function musiquePack, qui vérifie l'achat (buys/<uid>.pk) avec le jeton du joueur connecté,
+     puis gardées dans le cache « aq-musique-1 » (aussi dans l'app). */
 var aqMT = {
   on: !1,
   V: 1,
@@ -28,13 +28,12 @@ var aqMT = {
   Z: {},
   P: {},
   PACK: { polaire: "polaire" },
-  SITE: "https://atplab.github.io/calmos/",
   natif() {
     return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   },
+  FN: "https://us-central1-calmonus.cloudfunctions.net/musiquePack",
   url(id) {
-    const k = this.PACK[id] ? "packs/" : "";
-    return (k && this.natif() ? this.SITE : "") + "musiques/aquarium/" + k + id + ".ogg?v=" + this.V;
+    return this.PACK[id] ? this.FN + "?p=" + encodeURIComponent(id) + "&v=" + this.V : "musiques/aquarium/" + id + ".ogg?v=" + this.V;
   },
   /* musique d'un aquarium de pack : seulement si le pack est possédé */
   permis(id) {
@@ -107,7 +106,13 @@ var aqMT = {
         } catch (e) {}
       }
       if (!r) {
-        r = await fetch(u);
+        let h = {};
+        if (this.PACK[id]) {
+          const j = window.fbShop && fbShop.jeton && (await fbShop.jeton());
+          if (!j) throw 0;
+          h = { Authorization: "Bearer " + j };
+        }
+        r = await fetch(u, { headers: h });
         if (!r.ok) throw 0;
         c && c.put(u, r.clone()).catch(() => {});
       }

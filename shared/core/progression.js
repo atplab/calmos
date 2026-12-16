@@ -21,10 +21,12 @@ const XNL = {
   cherche: 20,
 };
 const xnl = (e) => XNL[e] || 10;
-const UNL = () => !0 === st.get("unl", !1);
+/* mode illimité : seulement dans un artifact claude.ai (window.__artf, posé par shared/en-ligne/firebase.js) */
+const UNL = () => !0 === window.__artf && !0 === st.get("unl", !1);
 const FLX = () => (UNL() ? "∞" : fl);
 let UT = [];
 const unlTap = () => {
+  if (!0 !== window.__artf) return !1;
   const e = Date.now();
   return (
     (UT = UT.filter((t) => e - t < 5e3)),

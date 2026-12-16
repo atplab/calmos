@@ -32724,6 +32724,19 @@ body {
 </script><script>try {
   navigator.storage && navigator.storage.persist && navigator.storage.persisted().then((p) => p || navigator.storage.persist()).catch(() => {});
 } catch (e) {}
+/* Mode illimité réservé aux artifacts claude.ai (déc. 2026, audit sécurité) : window.claude n'existe avant ce script
+   que dans un artifact (ailleurs, c'est ce script qui le crée). Noté une fois ici, en lecture seule ; jamais dans l'app
+   Android ni sur le site GitHub Pages. Lu par UNL() (shared/core/progression.js). */
+try {
+  Object.defineProperty(window, "__artf", {
+    value:
+      !!window.claude &&
+      !(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) &&
+      !/(^|\.)github\.io$|^localhost$/.test(location.hostname),
+    writable: !1,
+    configurable: !1,
+  });
+} catch (e) {}
 (() => {
   if (window.claude) return;
   const e = {
@@ -32762,9 +32775,11 @@ body {
       return (
         await c.authStateReady(),
         (a.u = c.currentUser ? c.currentUser.email || "compte" : null),
+        (a.id = c.currentUser ? c.currentUser.uid : null),
         (a.ready = !0),
         n.onAuthStateChanged(c, (e) => {
           a.u = e ? e.email || "compte" : null;
+          a.id = e ? e.uid : null;
         }),
         { A: o, Au: n, Fs: s, app: r, auth: c, db: i }
       );
@@ -33044,6 +33059,16 @@ body {
   }),
     (window.fbShop = {
       live: !0,
+      /* jeton du joueur connecté (null sinon), pour les téléchargements réservés aux acheteurs (musiquePack, v1882) */
+      jeton: async () => {
+        try {
+          const t = await n(),
+            u = t.auth.currentUser;
+          return u ? await u.getIdToken() : null;
+        } catch (e) {
+          return null;
+        }
+      },
       buy: async (e) => {
         let t;
         try {
@@ -33107,6 +33132,31 @@ body {
                     (t) => e((t.exists() && +t.data().t) || 0, t.exists() ? t.data() : null),
                     () => {},
                   )));
+            });
+          })
+          .catch(() => {});
+      },
+      /* Packs possédés selon le serveur (déc. 2026, audit sécurité) : cb({out:1}) si personne n'est connecté,
+         cb({pk}) à chaque version de buys/<uid> venue du serveur (jamais du cache hors ligne). Même document que
+         watch() : le SDK partage l'écoute, donc aucune lecture Firestore en plus. */
+      pkWatch: (e) => {
+        n()
+          .then((t) => {
+            let a = null;
+            t.Au.onAuthStateChanged(t.auth, (o) => {
+              (a && (a(), (a = null)),
+                o
+                  ? (a = t.Fs.onSnapshot(
+                      t.Fs.doc(t.db, "buys/" + o.uid),
+                      { includeMetadataChanges: !0 },
+                      (t) => {
+                        if (t.metadata.fromCache) return;
+                        const d = t.exists() ? t.data() : null;
+                        e({ pk: (d && d.pk && "object" == typeof d.pk && d.pk) || {} });
+                      },
+                      () => {},
+                    ))
+                  : e({ out: 1 }));
             });
           })
           .catch(() => {});
@@ -34455,10 +34505,12 @@ const XNL = {
   cherche: 20,
 };
 const xnl = (e) => XNL[e] || 10;
-const UNL = () => !0 === st.get("unl", !1);
+/* mode illimité : seulement dans un artifact claude.ai (window.__artf, posé par shared/en-ligne/firebase.js) */
+const UNL = () => !0 === window.__artf && !0 === st.get("unl", !1);
 const FLX = () => (UNL() ? "∞" : fl);
 let UT = [];
 const unlTap = () => {
+  if (!0 !== window.__artf) return !1;
   const e = Date.now();
   return (
     (UT = UT.filter((t) => e - t < 5e3)),
@@ -100238,6 +100290,8 @@ function buyCredit() {
   const e = +st.get("buy:t", 0) || 0,
     t = Math.max(0, e - (+st.get("buy:b", 0) || 0)),
     a = +st.get("buy:c", 0) || 0;
+  /* t < a après un remboursement (v1882, functions reprendre) : rien à retirer ici, les bulles remboursées sont
+     déduites des prochains achats (le total doit d'abord remonter au-dessus de buy:c). */
   if (t <= a) return;
   const s = t - a;
   (st.set("buy:c", t), (fl = Math.min(1e8, fl + s)), st.set("fl", fl));
@@ -100269,6 +100323,27 @@ function buyCredit() {
         d && d.pk && Object.keys(d.pk).forEach((k) => d.pk[k] && window.aqPkGrant && aqPkGrant(k));
       } catch (x) {}
     }));
+/* Packs vérifiés par le serveur (déc. 2026, audit sécurité, demandé) : un pack payant n'est gardé dans l'appareil que
+   si buys/<uid>.pk le confirme (écrit seulement par les Cloud Functions après un vrai paiement). Exceptions : les packs
+   offerts (Pouponnière des joueurs actuels, cad:pou ≥ 1 ; cadeaux de gifts.json, notés dans pk:don) et le mode
+   illimité des artifacts. Déconnecté = aucun achat possible sans compte : les packs payants non offerts sont retirés,
+   et rendus à la reconnexion. On retire seulement le droit au pack (pk:<id>) : les poissons et décors déjà placés
+   restent dans l'aquarium. */
+window.fbShop &&
+  window.fbShop.pkWatch &&
+  window.fbShop.pkWatch((r) => {
+    try {
+      if (!r || ("function" == typeof UNL && UNL())) return;
+      const srv = (r && r.pk) || {},
+        don = st.get("pk:don", []),
+        offert = (k) => (Array.isArray(don) && don.includes(k)) || ("pouponniere" === k && +st.get("cad:pou", 0) >= 1),
+        ids = new Set(["polaire", "crustaces", "pouponniere"].concat(Object.keys(window.PKS || {})));
+      ids.forEach((k) => {
+        if (!st.get("pk:" + k, 0) || offert(k)) return;
+        if (r.out || !srv[k]) st.set("pk:" + k, 0);
+      });
+    } catch (x) {}
+  });
 try {
   const e = new URLSearchParams(location.search).get("achat");
   e &&
@@ -100339,7 +100414,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1888 · gs1140";
+const APPV = "v1889 · gs1141";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -107893,7 +107968,8 @@ function cvWatch(f) {
       .catch(() => fin()));
 }
 const ZEN = { m: [], av: [], sub: 0, L: null, ld: 0 };
-const znAdm = () => !!(window.__fb && __fb.u && "ffxvi@pm.me" === String(__fb.u).toLowerCase());
+/* compte admin reconnu par son uid (v1882, comme firestore.rules) */
+const znAdm = () => !!(window.__fb && "mnBbwCi84nQIOEjcPpwRwXkr5Wh2" === __fb.id);
 const znAv = () =>
   `<span class="av zav" aria-hidden="true"><svg viewBox="-29 -63.5 58 58">${qzGuy("").replace('<svg viewBox="-28 -66 56 68"', '<svg x="-28" y="-66" width="56" height="68" viewBox="-28 -66 56 68"')}</svg></span>`;
 const cvNm = (f) => ("zeni" === f ? "Zeni" : (SO.P[f] && SO.P[f].name) || "Ami");
@@ -183097,7 +183173,9 @@ window.SAB = () => {
   const chk = async () => {
     try {
       const u = window.__fb && window.__fb.u;
-      if (!u || u === "compte") return;
+      /* cadeaux ciblés par uid (« u », v1882 : rien de devinable dans le dépôt public) ou, avant, par l'empreinte du courriel (« h ») */
+      const id = (window.__fb && window.__fb.id) || "";
+      if (!u || (u === "compte" && !id)) return;
       const r = await fetch(
         "https://raw.githubusercontent.com/atplab/calmos/main/gifts.json?" + Date.now().toString(36),
         { cache: "no-store" },
@@ -183105,15 +183183,18 @@ window.SAB = () => {
       if (!r.ok) return;
       const j = await r.json();
       if (!j || !Array.isArray(j.gifts)) return;
-      const h = await sha(String(u).trim().toLowerCase()),
+      const h = u === "compte" ? "-" : await sha(String(u).trim().toLowerCase()),
+        moi = (g) => !!g && ((!!id && g.u === id) || (!!g.h && g.h === h)),
         d = st.get("gift:done", []);
       /* Packs offerts à un compte (déc. 2026) : liste à part « packs » [{id, h, pk, m}], que les anciennes versions
          ignorent (sinon elles marqueraient le cadeau comme reçu sans savoir le donner). Pouponnière = sa carte de
          cadeau, montrée même si le pack est déjà possédé ; autre pack = aqPkGrant + carte générique. */
       for (const g of Array.isArray(j.packs) ? j.packs : []) {
-        if (!g || g.h !== h || !g.pk || d.includes(g.id)) continue;
+        if (!moi(g) || !g.pk || d.includes(g.id)) continue;
         d.push(g.id);
         st.set("gift:done", d.slice(-50));
+        /* pack offert : noté dans pk:don pour que la vérification des packs par le serveur (achats.js) le garde */
+        st.set("pk:don", [...new Set([].concat(st.get("pk:don", []) || [], g.pk))].slice(-20));
         if ("pouponniere" === g.pk && window.AQPOU && AQPOU.redonner) AQPOU.redonner();
         else {
           try {
@@ -183124,7 +183205,7 @@ window.SAB = () => {
         return;
       }
       for (const g of j.gifts) {
-        if (!g || g.h !== h || d.includes(g.id)) continue;
+        if (!moi(g) || d.includes(g.id)) continue;
         d.push(g.id);
         st.set("gift:done", d.slice(-50));
         fl += Math.max(0, Math.min(5e3, +g.n || 0));
@@ -211296,9 +211377,9 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
    - Un seul morceau décodé gardé en mémoire (≈ 55 Mo en PCM) ; libéré 3 min après la sortie de l'aquarium.
    - Revenir dans un aquarium dans les 3 minutes : sa musique reprend là où elle était (aqMT.P).
    - Sur le web, les fichiers sont gardés dans le cache « aq-musique-1 » (hors ligne).
-   - Musiques des aquariums de packs payants (PACK : thème → pack) : dans musiques/aquarium/packs/, HORS de l'app
-     et des mises à jour (build-www.js) ; téléchargées depuis le site seulement si le pack est possédé (ou mode
-     illimité), puis gardées dans le cache « aq-musique-1 » (aussi dans l'app). */
+   - Musiques des aquariums de packs payants (PACK : thème → pack) : HORS de l'app, des mises à jour et du site (v1882) ;
+     servies par la Cloud Function musiquePack, qui vérifie l'achat (buys/<uid>.pk) avec le jeton du joueur connecté,
+     puis gardées dans le cache « aq-musique-1 » (aussi dans l'app). */
 var aqMT = {
   on: !1,
   V: 1,
@@ -211313,13 +211394,12 @@ var aqMT = {
   Z: {},
   P: {},
   PACK: { polaire: "polaire" },
-  SITE: "https://atplab.github.io/calmos/",
   natif() {
     return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   },
+  FN: "https://us-central1-calmonus.cloudfunctions.net/musiquePack",
   url(id) {
-    const k = this.PACK[id] ? "packs/" : "";
-    return (k && this.natif() ? this.SITE : "") + "musiques/aquarium/" + k + id + ".ogg?v=" + this.V;
+    return this.PACK[id] ? this.FN + "?p=" + encodeURIComponent(id) + "&v=" + this.V : "musiques/aquarium/" + id + ".ogg?v=" + this.V;
   },
   /* musique d'un aquarium de pack : seulement si le pack est possédé */
   permis(id) {
@@ -211392,7 +211472,13 @@ var aqMT = {
         } catch (e) {}
       }
       if (!r) {
-        r = await fetch(u);
+        let h = {};
+        if (this.PACK[id]) {
+          const j = window.fbShop && fbShop.jeton && (await fbShop.jeton());
+          if (!j) throw 0;
+          h = { Authorization: "Bearer " + j };
+        }
+        r = await fetch(u, { headers: h });
         if (!r.ok) throw 0;
         c && c.put(u, r.clone()).catch(() => {});
       }

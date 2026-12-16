@@ -83,7 +83,8 @@ function cvWatch(f) {
       .catch(() => fin()));
 }
 const ZEN = { m: [], av: [], sub: 0, L: null, ld: 0 };
-const znAdm = () => !!(window.__fb && __fb.u && "ffxvi@pm.me" === String(__fb.u).toLowerCase());
+/* compte admin reconnu par son uid (v1882, comme firestore.rules) */
+const znAdm = () => !!(window.__fb && "mnBbwCi84nQIOEjcPpwRwXkr5Wh2" === __fb.id);
 const znAv = () =>
   `<span class="av zav" aria-hidden="true"><svg viewBox="-29 -63.5 58 58">${qzGuy("").replace('<svg viewBox="-28 -66 56 68"', '<svg x="-28" y="-66" width="56" height="68" viewBox="-28 -66 56 68"')}</svg></span>`;
 const cvNm = (f) => ("zeni" === f ? "Zeni" : (SO.P[f] && SO.P[f].name) || "Ami");

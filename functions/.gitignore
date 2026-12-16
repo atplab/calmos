@@ -1,1 +1,3 @@
 node_modules/
+# musiques payantes : déployées avec les Functions, jamais dans le dépôt public (scripts/musique-pack.js)
+musiques-packs/

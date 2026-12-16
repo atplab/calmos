@@ -1,6 +1,19 @@
 try {
   navigator.storage && navigator.storage.persist && navigator.storage.persisted().then((p) => p || navigator.storage.persist()).catch(() => {});
 } catch (e) {}
+/* Mode illimité réservé aux artifacts claude.ai (déc. 2026, audit sécurité) : window.claude n'existe avant ce script
+   que dans un artifact (ailleurs, c'est ce script qui le crée). Noté une fois ici, en lecture seule ; jamais dans l'app
+   Android ni sur le site GitHub Pages. Lu par UNL() (shared/core/progression.js). */
+try {
+  Object.defineProperty(window, "__artf", {
+    value:
+      !!window.claude &&
+      !(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) &&
+      !/(^|\.)github\.io$|^localhost$/.test(location.hostname),
+    writable: !1,
+    configurable: !1,
+  });
+} catch (e) {}
 (() => {
   if (window.claude) return;
   const e = {
@@ -39,9 +52,11 @@ try {
       return (
         await c.authStateReady(),
         (a.u = c.currentUser ? c.currentUser.email || "compte" : null),
+        (a.id = c.currentUser ? c.currentUser.uid : null),
         (a.ready = !0),
         n.onAuthStateChanged(c, (e) => {
           a.u = e ? e.email || "compte" : null;
+          a.id = e ? e.uid : null;
         }),
         { A: o, Au: n, Fs: s, app: r, auth: c, db: i }
       );
@@ -321,6 +336,16 @@ try {
   }),
     (window.fbShop = {
       live: !0,
+      /* jeton du joueur connecté (null sinon), pour les téléchargements réservés aux acheteurs (musiquePack, v1882) */
+      jeton: async () => {
+        try {
+          const t = await n(),
+            u = t.auth.currentUser;
+          return u ? await u.getIdToken() : null;
+        } catch (e) {
+          return null;
+        }
+      },
       buy: async (e) => {
         let t;
         try {
@@ -384,6 +409,31 @@ try {
                     (t) => e((t.exists() && +t.data().t) || 0, t.exists() ? t.data() : null),
                     () => {},
                   )));
+            });
+          })
+          .catch(() => {});
+      },
+      /* Packs possédés selon le serveur (déc. 2026, audit sécurité) : cb({out:1}) si personne n'est connecté,
+         cb({pk}) à chaque version de buys/<uid> venue du serveur (jamais du cache hors ligne). Même document que
+         watch() : le SDK partage l'écoute, donc aucune lecture Firestore en plus. */
+      pkWatch: (e) => {
+        n()
+          .then((t) => {
+            let a = null;
+            t.Au.onAuthStateChanged(t.auth, (o) => {
+              (a && (a(), (a = null)),
+                o
+                  ? (a = t.Fs.onSnapshot(
+                      t.Fs.doc(t.db, "buys/" + o.uid),
+                      { includeMetadataChanges: !0 },
+                      (t) => {
+                        if (t.metadata.fromCache) return;
+                        const d = t.exists() ? t.data() : null;
+                        e({ pk: (d && d.pk && "object" == typeof d.pk && d.pk) || {} });
+                      },
+                      () => {},
+                    ))
+                  : e({ out: 1 }));
             });
           })
           .catch(() => {});

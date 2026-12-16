@@ -31,7 +31,9 @@
   const chk = async () => {
     try {
       const u = window.__fb && window.__fb.u;
-      if (!u || u === "compte") return;
+      /* cadeaux ciblés par uid (« u », v1882 : rien de devinable dans le dépôt public) ou, avant, par l'empreinte du courriel (« h ») */
+      const id = (window.__fb && window.__fb.id) || "";
+      if (!u || (u === "compte" && !id)) return;
       const r = await fetch(
         "https://raw.githubusercontent.com/atplab/calmos/main/gifts.json?" + Date.now().toString(36),
         { cache: "no-store" },
@@ -39,15 +41,18 @@
       if (!r.ok) return;
       const j = await r.json();
       if (!j || !Array.isArray(j.gifts)) return;
-      const h = await sha(String(u).trim().toLowerCase()),
+      const h = u === "compte" ? "-" : await sha(String(u).trim().toLowerCase()),
+        moi = (g) => !!g && ((!!id && g.u === id) || (!!g.h && g.h === h)),
         d = st.get("gift:done", []);
       /* Packs offerts à un compte (déc. 2026) : liste à part « packs » [{id, h, pk, m}], que les anciennes versions
          ignorent (sinon elles marqueraient le cadeau comme reçu sans savoir le donner). Pouponnière = sa carte de
          cadeau, montrée même si le pack est déjà possédé ; autre pack = aqPkGrant + carte générique. */
       for (const g of Array.isArray(j.packs) ? j.packs : []) {
-        if (!g || g.h !== h || !g.pk || d.includes(g.id)) continue;
+        if (!moi(g) || !g.pk || d.includes(g.id)) continue;
         d.push(g.id);
         st.set("gift:done", d.slice(-50));
+        /* pack offert : noté dans pk:don pour que la vérification des packs par le serveur (achats.js) le garde */
+        st.set("pk:don", [...new Set([].concat(st.get("pk:don", []) || [], g.pk))].slice(-20));
         if ("pouponniere" === g.pk && window.AQPOU && AQPOU.redonner) AQPOU.redonner();
         else {
           try {
@@ -58,7 +63,7 @@
         return;
       }
       for (const g of j.gifts) {
-        if (!g || g.h !== h || d.includes(g.id)) continue;
+        if (!moi(g) || d.includes(g.id)) continue;
         d.push(g.id);
         st.set("gift:done", d.slice(-50));
         fl += Math.max(0, Math.min(5e3, +g.n || 0));

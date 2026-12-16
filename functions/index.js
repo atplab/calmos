@@ -51,12 +51,28 @@ async function credit(s){
     t.set(R,P.pk?{t:admin.firestore.FieldValue.increment(P.f),pk:{[P.pk]:1}}:{t:admin.firestore.FieldValue.increment(P.f)},{merge:true});
   });
 }
+/* Reprise après remboursement (Stripe ou Google Play) : retire le pack de buys/<uid>.pk et les bulles du total t.
+   L'app retire alors le pack (pkWatch) et les bulles encore non dépensées (buyCredit). ref = identifiant unique du paiement. */
+async function reprendre(uid,pack,ref){
+  const P=PACKS[pack];if(!uid||!P)return;
+  const db=admin.firestore(),R=db.doc('buys/'+uid),L=db.doc('buys/'+uid+'/s/rf_'+String(ref).replace(/[^\w-]/g,'').slice(0,60));
+  await db.runTransaction(async t=>{
+    if((await t.get(L)).exists)return;
+    t.set(L,{f:-P.f,pack,at:admin.firestore.FieldValue.serverTimestamp()});
+    t.set(R,P.pk?{t:admin.firestore.FieldValue.increment(-P.f),pk:{[P.pk]:admin.firestore.FieldValue.delete()}}:{t:admin.firestore.FieldValue.increment(-P.f)},{merge:true});
+  });
+}
 exports.stripeWebhook=onRequest({secrets:[STRIPE_KEY,STRIPE_WH],region:'us-central1'},async(req,res)=>{
   let ev;
   try{ev=Stripe(STRIPE_KEY.value()).webhooks.constructEvent(req.rawBody,req.get('stripe-signature'),STRIPE_WH.value())}
   catch(e){return res.status(400).send('signature')}
   try{
     if(ev.type==='checkout.session.completed'||ev.type==='checkout.session.async_payment_succeeded')await credit(ev.data.object);
+    /* v1882 : remboursement complet ou litige perdu → on reprend le pack et les bulles (une seule fois par paiement) */
+    else if(ev.type==='charge.refunded'&&ev.data.object.refunded||ev.type==='charge.dispute.closed'&&ev.data.object.status==='lost'){
+      const o=ev.data.object,pi=typeof o.payment_intent==='string'?o.payment_intent:o.payment_intent&&o.payment_intent.id;
+      if(pi){const P=await Stripe(STRIPE_KEY.value(),{apiVersion:'2025-03-31.basil'}).paymentIntents.retrieve(pi);await reprendre(P.metadata&&P.metadata.uid,P.metadata&&P.metadata.pack,'st_'+pi)}
+    }
     res.json({ok:true});
   }catch(e){console.error(e);res.status(500).send('x')}
 });
@@ -87,6 +103,40 @@ exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1'},async(req,
   }catch(e){console.error(e);res.status(e&&e.http||(e&&e.code&&String(e.code).startsWith('auth/')?401:500)).json({error:'x'})}
 });
 
+/* 3 bis. Achats Play remboursés ou annulés (v1882) : une fois par jour, on lit la liste des achats annulés des 3 derniers jours
+   chez Google et on reprend ceux qu'on avait crédités (playTokens/<sha256 du jeton>). Le compte de service des Functions doit
+   avoir, dans la Play Console, la permission « Voir les données financières ». */
+const {onSchedule}=require('firebase-functions/v2/scheduler');
+exports.playRemboursements=onSchedule({schedule:'every day 04:00',timeZone:'America/Toronto',region:'us-central1'},async()=>{
+  const auth=new google.auth.GoogleAuth({scopes:['https://www.googleapis.com/auth/androidpublisher']});
+  const api=google.androidpublisher({version:'v3',auth}),db=admin.firestore();
+  let pageToken,n=0;
+  do{
+    const r=await api.purchases.voidedpurchases.list({packageName:PLAY_PKG,startTime:String(Date.now()-3*864e5),type:0,maxResults:1000,token:pageToken});
+    for(const v of r.data.voidedPurchases||[]){
+      const h=crypto.createHash('sha256').update(String(v.purchaseToken||'')).digest('hex'),T=db.doc('playTokens/'+h),o=await T.get();
+      if(!o.exists||o.data().void)continue;
+      await reprendre(o.data().uid,o.data().pack,'play_'+h.slice(0,32));
+      await T.set({void:1},{merge:true});n++;
+    }
+    pageToken=r.data.tokenPagination&&r.data.tokenPagination.nextPageToken;
+  }while(pageToken);
+  if(n)console.log('achats Play repris :',n);
+});
+/* 3 ter. Musiques des aquariums de packs (v1882) : servies seulement au joueur connecté qui possède le pack (buys/<uid>.pk).
+   Les fichiers sont dans functions/musiques-packs/ (hors du dépôt public, voir scripts/musique-pack.js). 1 lecture par
+   téléchargement ; l'app garde ensuite le fichier dans son cache. */
+const MUS={polaire:'polaire'};
+exports.musiquePack=onRequest({cors:true,region:'us-central1',memory:'256MiB'},async(req,res)=>{
+  try{
+    const id=String(req.query.p||''),pk=MUS[id];if(!pk)return res.status(404).send('');
+    const {uid}=await admin.auth().verifyIdToken((req.get('Authorization')||'').replace(/^Bearer /,''));
+    const d=(await admin.firestore().doc('buys/'+uid).get()).data();
+    if(!(d&&d.pk&&d.pk[pk]))return res.status(403).send('');
+    res.set('Content-Type','audio/ogg');res.set('Cache-Control','private, max-age=86400');
+    res.sendFile(require('path').join(__dirname,'musiques-packs',id+'.ogg'));
+  }catch(e){res.status(e&&e.code&&String(e.code).startsWith('auth/')?401:500).send('')}
+});
 
 /* 4. Notifications push (FCM). L'app écrit pt/<uid> = {j:{t:jeton,p:{on,rm,turn,msg,fr}}} ; ces déclencheurs envoient seulement
    les types que le joueur a activés. Les documents de l'app sont {j:"<json>"} (on accepte aussi un objet direct). */
@@ -106,7 +156,12 @@ exports.pushCv=onDocumentWritten(Object.assign({document:'cv/{id}'},REG),async e
   const [a,b,au]=ev.params.id.split('_');if(!au)return;
   const to=a===au?b:a,B=(PJ(ev.data.before)||{}).m||[],A=(PJ(ev.data.after)||{}).m||[];
   const t0=B.length?+B[B.length-1].t||0:0,nw=A.filter(x=>x&&+x.t>t0);if(!nw.length||Date.now()-nw[nw.length-1].t>6e4)return;
-  const l=nw[nw.length-1],nm=(typeof l.n==='string'&&l.n.trim())?l.n.trim().slice(0,24):await pName(au);
+  /* v1882 : notification seulement si le destinataire a lui-même ajouté l'auteur à ses amis (un inconnu qui connaît un
+     identifiant ne peut plus faire vibrer le téléphone d'un joueur), et titre = nom du profil, jamais celui du message. */
+  const l=nw[nw.length-1];
+  let ami=false;try{const p=PJ(await admin.firestore().doc('profiles/'+to).get());ami=!!(p&&p.fr&&+p.fr[au]>0)}catch(e){}
+  if(!ami)return;
+  const nm=await pName(au);
   if(l.k==='inv')return push(to,'rm',nm,'t’invite dans un salon',{v:au});
   push(to,'msg',nm,l.k==='stk'?'Sticker':String(l.x||'Nouveau message'),{v:au});
 });

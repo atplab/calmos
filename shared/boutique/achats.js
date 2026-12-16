@@ -41,6 +41,8 @@ function buyCredit() {
   const e = +st.get("buy:t", 0) || 0,
     t = Math.max(0, e - (+st.get("buy:b", 0) || 0)),
     a = +st.get("buy:c", 0) || 0;
+  /* t < a après un remboursement (v1882, functions reprendre) : rien à retirer ici, les bulles remboursées sont
+     déduites des prochains achats (le total doit d'abord remonter au-dessus de buy:c). */
   if (t <= a) return;
   const s = t - a;
   (st.set("buy:c", t), (fl = Math.min(1e8, fl + s)), st.set("fl", fl));
@@ -72,6 +74,27 @@ function buyCredit() {
         d && d.pk && Object.keys(d.pk).forEach((k) => d.pk[k] && window.aqPkGrant && aqPkGrant(k));
       } catch (x) {}
     }));
+/* Packs vérifiés par le serveur (déc. 2026, audit sécurité, demandé) : un pack payant n'est gardé dans l'appareil que
+   si buys/<uid>.pk le confirme (écrit seulement par les Cloud Functions après un vrai paiement). Exceptions : les packs
+   offerts (Pouponnière des joueurs actuels, cad:pou ≥ 1 ; cadeaux de gifts.json, notés dans pk:don) et le mode
+   illimité des artifacts. Déconnecté = aucun achat possible sans compte : les packs payants non offerts sont retirés,
+   et rendus à la reconnexion. On retire seulement le droit au pack (pk:<id>) : les poissons et décors déjà placés
+   restent dans l'aquarium. */
+window.fbShop &&
+  window.fbShop.pkWatch &&
+  window.fbShop.pkWatch((r) => {
+    try {
+      if (!r || ("function" == typeof UNL && UNL())) return;
+      const srv = (r && r.pk) || {},
+        don = st.get("pk:don", []),
+        offert = (k) => (Array.isArray(don) && don.includes(k)) || ("pouponniere" === k && +st.get("cad:pou", 0) >= 1),
+        ids = new Set(["polaire", "crustaces", "pouponniere"].concat(Object.keys(window.PKS || {})));
+      ids.forEach((k) => {
+        if (!st.get("pk:" + k, 0) || offert(k)) return;
+        if (r.out || !srv[k]) st.set("pk:" + k, 0);
+      });
+    } catch (x) {}
+  });
 try {
   const e = new URLSearchParams(location.search).get("achat");
   e &&
