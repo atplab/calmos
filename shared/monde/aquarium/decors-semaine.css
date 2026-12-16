@@ -55,3 +55,130 @@
 body.calm .tank .dc .dpr-xlu > g {
   animation: none;
 }
+
+/* ---------- fêtes 2026-2027 ---------- */
+.dc .dpt-xtb,
+.dc .dpt-xgl > g {
+  opacity: 0;
+}
+/* boule à neige : la neige tourbillonne */
+.dc.dtap .dpt-xtb {
+  animation: dsTb 1.8s ease-out both;
+}
+@keyframes dsTb {
+  0% {
+    opacity: 0;
+    transform: rotate(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(200deg);
+  }
+}
+/* horloge : les aiguilles passent à minuit */
+.dc.dtap .dpt-xmh {
+  animation: dsMh 1.9s ease-in-out both;
+}
+@keyframes dsMh {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30%,
+  80% {
+    transform: rotate(30deg);
+  }
+}
+.dc.dtap .dpt-xhh {
+  animation: dsHh 1.9s ease-in-out both;
+}
+@keyframes dsHh {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30%,
+  80% {
+    transform: rotate(8deg);
+  }
+}
+/* galets : chiffres qui s'éclairent tour à tour (repos), tous ensemble (toucher) */
+.dc .dpr-xgl > g {
+  opacity: 0.45;
+}
+.tank .dc .dpr-xgl > g {
+  animation: dsGl 4.8s ease-in-out infinite;
+}
+@keyframes dsGl {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  20% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.2;
+  }
+}
+.dc.dtap .dpt-xgl > g {
+  animation: dsGf 1.6s ease-out both;
+}
+@keyframes dsGf {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* bonhomme d'écume : le chapeau-coquillage saute */
+.dc.dtap .dpt-xhat {
+  animation: dsHat 1.2s ease-out both;
+}
+@keyframes dsHat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  35% {
+    transform: translateY(-9px) rotate(-12deg);
+  }
+  65% {
+    transform: translateY(0) rotate(4deg);
+  }
+  80% {
+    transform: translateY(-1.5px) rotate(0);
+  }
+}
+/* dragon : le corps ondule (repos), vague rapide de la queue à la tête (toucher) */
+.tank .dc .dpr-xwv > g {
+  animation: dsWv 2.6s ease-in-out infinite alternate;
+}
+@keyframes dsWv {
+  from {
+    transform: translateY(-1.6px);
+  }
+  to {
+    transform: translateY(1.6px);
+  }
+}
+.dc.dtap .dpt-xw {
+  animation: dsXw 0.9s ease-in-out both;
+}
+@keyframes dsXw {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-6px);
+  }
+}
