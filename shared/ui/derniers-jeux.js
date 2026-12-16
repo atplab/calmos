@@ -24,21 +24,47 @@ function rjAdd(g, lv, done) {
     st.set("rj", [n, ...e.filter((t) => t.g !== g)].slice(0, RJN));
   } catch (x) {}
 }
-/* niveau affiché et action du bouton ▶ pour une entrée */
+/* niveau affiché et action du bouton ▶ : res = reprendre, next = niveau suivant, lv = refaire ce niveau, new = jouer depuis le lobby */
 function rjInfo(e) {
   const g = e.g;
   if (void 0 === e.lv || "quiz" === g) {
     const t = "galac" === g ? st.get("gf:lv", 0) : "neige" === g ? st.get("nb:lv", 0) : 0;
-    return { t: t ? "Niv. " + (t | 0) : "", go: null };
+    return { t: t ? "Niv. " + (t | 0) : "", go: "new" };
   }
   const s = isX(g, e.lv),
     m = s ? nl(g) + xnl(g) : nl(g),
     n = e.done && e.lv < m - 1,
     t = s ? "Fêtes " + (xn(g, e.lv) + (n ? 1 : 0)) : "Niv. " + (e.lv + 1 + (n ? 1 : 0));
-  if (s !== sxOn()) return { t, go: null };
+  if (s !== sxOn()) return { t, go: "new" };
   if (n) return { t, go: "next" };
-  const k = "p:" + ("sudoku" === g && "function" == typeof sdBW && sdBW() ? "sudoku_nb" : g) + ":" + e.lv;
-  return { t, go: !e.done && st.get(k, null) ? "res" : null };
+  if (e.done) return { t, go: "new" };
+  return { t, go: st.get(rjKey(g, e.lv), null) ? "res" : "lv" };
+}
+const rjKey = (g, lv) => "p:" + ("sudoku" === g && "function" == typeof sdBW && sdBW() ? "sudoku_nb" : g) + ":" + lv;
+/* bouton « Jouer » principal du lobby de chaque jeu (sinon : celui des niveaux) */
+const RJGO = {
+  galac: '[data-a="gfStory"]',
+  neige: '[data-a="nbGo"],[data-a="nbCl"]',
+  chess: '[data-a="chStart"]',
+  draughts: '[data-a="dmStart"]',
+  hoho: '[data-a="unGo"]',
+  solitaire: '[data-a="soGo"]',
+  medit: '[data-a="znBGo"],[data-a="znGo"]',
+  billard: '[data-a="biGo"][data-v^="ai:"]',
+  carcache: '[data-a="ccFree"]',
+  canal: '[data-a="cnlGo"]',
+};
+const RJLOB = ["quiz", "peche", "wordle", "scrabble", "ricochets", "airhockey", "colorie"];
+function rjNew(g) {
+  act.open(g);
+  if (RJLOB.includes(g)) return;
+  const sel = RJGO[g] || '.rc-go[data-a="play"]',
+    essai = (k) =>
+      setTimeout(() => {
+        const b = [...document.querySelectorAll("#app " + sel.split(",").join(",#app "))].find((x) => !x.disabled && x.offsetParent);
+        b ? b.click() : k && essai(0);
+      }, k ? 60 : 320);
+  essai(1);
 }
 function recentCards() {
   let e;
@@ -52,21 +78,22 @@ function recentCards() {
     .map((t, i) => {
       const a = ALL.find((x) => x.id === t.g),
         f = rjInfo(t);
-      return `<div class="rjw${0 === i ? " rj1" : ""}" role="listitem"><button class="rjt" data-a="open" data-v="${a.id}" style="--a:${a.a};--b:${a.b}" aria-label="${a.n}${f.t ? ", " + f.t : ""} : ouvrir le jeu"><span class="rji">${gScene(a.id, "rj" + i)}</span><span class="rjl">${gSv(a)}</span><b>${a.n}</b>${f.t ? `<span class="rjp">${f.t}</span>` : ""}</button>${f.go ? `<button class="rjg" data-a="rjp" data-v="${a.id}" aria-label="${"next" === f.go ? "Niveau suivant" : "Reprendre"} : ${a.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>` : ""}</div>`;
+      return `<div class="rjw${0 === i ? " rj1" : ""}" role="listitem" style="--a:${a.a};--b:${a.b}"><button class="rjt" data-a="open" data-v="${a.id}" aria-label="${a.n}${f.t ? ", " + f.t : ""} : ouvrir le jeu"><span class="rji">${gScene(a.id, "rj" + i)}</span><span class="rjl">${gSv(a)}</span><b>${a.n}</b>${f.t ? `<span class="rjp">${f.t}</span>` : ""}</button><button class="rjg" data-a="rjp" data-v="${a.id}" aria-label="${"res" === f.go ? "Reprendre" : "next" === f.go ? "Niveau suivant" : "Jouer"} : ${a.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.9l9.6-6.2c.6-.4.6-1.4 0-1.8L10.1 4.9c-.7-.4-1.6.1-1.6.9z"/></svg></button></div>`;
     })
     .join("");
   return `<h2 class="s rjh"><span>Tes derniers jeux</span></h2><div class="rjs" role="list">${tl}</div>`;
 }
 act.rjp = (g) => {
   const e = rjList().find((t) => t.g === g);
-  if (!e) return;
+  if (!e) return rjNew(g);
   const f = rjInfo(e);
-  if ("next" === f.go) return start(g, !1, e.lv + 1);
-  if ("res" === f.go) {
-    const k = "p:" + ("sudoku" === g && "function" == typeof sdBW && sdBW() ? "sudoku_nb" : g) + ":" + e.lv;
-    return start(g, !1, e.lv, st.get(k, null));
-  }
-  act.open(g);
+  return "next" === f.go
+    ? start(g, !1, e.lv + 1)
+    : "res" === f.go
+      ? start(g, !1, e.lv, st.get(rjKey(g, e.lv), null))
+      : "lv" === f.go
+        ? start(g, !1, e.lv)
+        : rjNew(g);
 };
 /* ouvrir un jeu le place en tête de la liste */
 (() => {
