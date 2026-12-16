@@ -1,8 +1,8 @@
-// « Tes derniers jeux » (page Jeux) : carrousel des 10 derniers jeux ouverts, à la place de la carte « Dernière partie ».
+// « Tes derniers jeux » (page Jeux) : carrousel des 6 derniers jeux ouverts, à la place de la carte « Dernière partie ».
 // Sauvegarde locale seulement (clé rj, jamais envoyée en ligne) : [{ g, lv, done }], le plus récent d’abord.
 // Une tuile ouvre le lobby du jeu (act.open) ; le bouton ▶ reprend la partie en cours ou lance le niveau suivant.
 // Le fond de chaque tuile est une petite scène du jeu (shared/ui/scenes-jeux.js).
-const RJN = 10;
+const RJN = 6;
 function rjList() {
   let e = st.get("rj", null);
   if (!Array.isArray(e)) {
@@ -27,18 +27,34 @@ function rjAdd(g, lv, done) {
 /* niveau affiché et action du bouton ▶ : res = reprendre, next = niveau suivant, lv = refaire ce niveau, new = jouer depuis le lobby */
 function rjInfo(e) {
   const g = e.g;
-  if (void 0 === e.lv || "quiz" === g) {
-    const t = "galac" === g ? st.get("gf:lv", 0) : "neige" === g ? st.get("nb:lv", 0) : 0;
-    return { t: t ? "Niv. " + (t | 0) : "", go: "new" };
-  }
+  if (void 0 === e.lv || "quiz" === g) return { t: rjNiv(g), go: "new" };
   const s = isX(g, e.lv),
     m = s ? nl(g) + xnl(g) : nl(g),
     n = e.done && e.lv < m - 1,
-    t = s ? "Fêtes " + (xn(g, e.lv) + (n ? 1 : 0)) : "Niv. " + (e.lv + 1 + (n ? 1 : 0));
+    t = s ? "Fêtes " + (xn(g, e.lv) + (n ? 1 : 0)) : rjNiv(g) || "Niv. " + (e.lv + 1 + (n ? 1 : 0));
   if (s !== sxOn()) return { t, go: "new" };
   if (n) return { t, go: "next" };
   if (e.done) return { t, go: "new" };
   return { t, go: st.get(rjKey(g, e.lv), null) ? "res" : "lv" };
+}
+/* niveau où le joueur est rendu, calculé comme dans le salon du jeu (premier niveau ni fini ni passé) */
+function rjNiv(g) {
+  try {
+    if ("galac" === g || "neige" === g) {
+      const t = st.get("galac" === g ? "gf:lv" : "nb:lv", 0) | 0;
+      return t ? "Niv. " + t : "";
+    }
+    if ("quiz" === g || RJGO[g] || RJLOB.includes(g)) return "";
+    const A = "sudoku" === g && sdBW() ? lvMA(g) : "sudoku" === g && sdMo() ? sdMA() : INF1[g] ? lvMA(g) : nl(g),
+      k = ckey(g),
+      f = (t) => st.get(k + ":" + t, !1),
+      p = (t) => !f(t) && st.get("k:" + k.slice(2) + ":" + t, !1);
+    let o = -1, i = -1;
+    for (let t = 0; t < A && o < 0; t++) f(t) || (p(t) ? i < 0 && (i = t) : (o = t));
+    return "Niv. " + ((o >= 0 ? o : i >= 0 ? i : A - 1) + 1);
+  } catch (x) {
+    return "";
+  }
 }
 const rjKey = (g, lv) => "p:" + ("sudoku" === g && "function" == typeof sdBW && sdBW() ? "sudoku_nb" : g) + ":" + lv;
 /* bouton « Jouer » principal du lobby de chaque jeu (sinon : celui des niveaux) */
@@ -69,7 +85,7 @@ function rjNew(g) {
 function recentCards() {
   let e;
   try {
-    e = rjList().filter((t) => !("function" == typeof gHid && gHid(t.g)));
+    e = rjList().filter((t) => !("function" == typeof gHid && gHid(t.g))).slice(0, RJN);
   } catch (x) {
     return "";
   }
