@@ -10,9 +10,10 @@ for (const id of ['polaire']) {
   const local = path.join(root, ...ancien.split('/'));
   if (fs.existsSync(local)) { fs.copyFileSync(local, f); console.log('musique ' + id + ' : copiée'); continue; }
   try {
-    const h = cp.execSync('git log --diff-filter=D -1 --format=%H -- ' + ancien, { cwd: root }).toString().trim();
+    const h = cp.execFileSync('git', ['log', '--diff-filter=D', '-1', '--format=%H', '--', ancien], { cwd: root }).toString().trim();
     if (!h) throw new Error('introuvable dans l’historique');
-    fs.writeFileSync(f, cp.execSync('git show ' + h + '^:' + ancien, { cwd: root, maxBuffer: 64 << 20 }));
+    /* sans shell : sous Windows (cmd), « ^ » est un caractère d'échappement ; « ~1 » = commit parent */
+    fs.writeFileSync(f, cp.execFileSync('git', ['show', h + '~1:' + ancien], { cwd: root, maxBuffer: 64 << 20 }));
     console.log('musique ' + id + ' : reprise dans l’historique git');
   } catch (e) { console.error('Musique du pack ' + id + ' manquante (' + e.message + '). Mets ' + id + '.ogg dans functions/musiques-packs/.'); process.exit(1); }
 }
