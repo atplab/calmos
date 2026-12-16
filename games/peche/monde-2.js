@@ -1775,15 +1775,15 @@
       var n = w || 1;
       return (
         '<span class="pewi">' +
-        ["🐟", "🌸", "🎉"][n - 1] +
+        ["🐟", "🌸", "🎉", "🍲"][n - 1] +
         '</span><span class="pewn">' +
-        ["Monde 1", "Monde 2", "Fêtes"][n - 1] +
+        ["Monde 1", "Monde 2", "Fêtes", "Cuisine"][n - 1] +
         "</span><small>▾</small>"
       );
     }
     var _b = peBg;
     peBg = function () {
-      return !peXm() && 2 === peWd() ? bg2() : 3 === peWd() ? bg3() : _b();
+      return !peXm() && 2 === peWd() ? bg2() : 3 === peWd() ? bg3() : 4 === peWd() && window.PECU ? PECU.bg() : _b();
     };
     var _p = pePlay;
     pePlay = function () {
@@ -1794,7 +1794,8 @@
         if (!sc || !tr) return r;
         var w = peWd(),
           w2 = 2 === w,
-          w3 = 3 === w;
+          w3 = 3 === w,
+          w4 = 4 === w;
         function chk() {
           if (!st.get("pe:u2n", 0) && peUn()) {
             st.set("pe:u2n", 1);
@@ -1807,6 +1808,12 @@
               z.innerHTML = ttl(1, !0);
             }
           }
+          if (!st.get("pe:u4n", 0) && peCuF() && peU4() && !peCuAp()) {
+            st.set("pe:u4n", 1);
+            setTimeout(function () {
+              msg("🍲 Monde Cuisine débloqué ! Touche le titre du monde en haut pour y aller.");
+            }, 600);
+          }
         }
         if (!peXm()) {
           var u = peUn(),
@@ -1816,11 +1823,14 @@
             tt.setAttribute("data-a", "peWd");
             tt.setAttribute("role", "button");
             tt.setAttribute("aria-label", "Changer de monde");
-            tt.innerHTML = ttl(w, peUn() || peU3());
+            tt.innerHTML = ttl(w, peUn() || peU3() || peU4());
           }
         }
         try {
           kzMu.style(w3 ? "fe" : w2 ? "p2" : "pe");
+        } catch (x) {}
+        try {
+          w4 && window.PECU && PECU.monter(sc);
         } catch (x) {}
         if (w2) {
           sc.classList.add("pewd2");
@@ -1888,6 +1898,7 @@
             c = peWd(),
             u2 = peUn(),
             u3 = peXr() || peXm() || peU3(),
+            u4 = peU4(),
             D = [
               [
                 1,
@@ -1919,6 +1930,16 @@
                   return !!f.x;
                 },
               ],
+              [
+                4,
+                "🍲",
+                "Cuisine",
+                "La cuisine du géant",
+                u4,
+                function (f) {
+                  return 4 === f.wd;
+                },
+              ],
             ];
           var q = t.filter(function (i) {
               return PEF.some(function (f) {
@@ -1928,14 +1949,22 @@
             lk2 =
               Date.now() < new Date(2026, 10, 28, 10).getTime()
                 ? "Samedi 28 nov. à 10 h"
-                : "Pêche 40 espèces du monde 1 (" + q + "/40)";
+                : "Pêche 30 espèces du monde 1 (" + q + "/30)",
+            q4 = t.filter(function (i) {
+              return PEF.some(function (f) {
+                return f.id === i && 2 === f.wd;
+              });
+            }).length,
+            lk4 = "Pêche 30 espèces du monde 2 (" + q4 + "/30)";
           e.onclick = function (x) {
             x.target === e && e.querySelector(".pewp") && ((e.hidden = !0), (e.innerHTML = ""));
           };
           e.hidden = !1;
           e.innerHTML =
             '<div class="pebag pewp"><div class="pebh"><h2>Choisir un monde</h2><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div>' +
-            D.map(function (d) {
+            D.filter(function (d) {
+              return 4 !== d[0] || d[4] || peCuF();
+            }).map(function (d) {
               var A = PEF.filter(d[5]),
                 g = A.filter(function (f) {
                   return t.includes(f.id);
@@ -1955,10 +1984,13 @@
                 d[3] +
                 "</small><em>" +
                 (d[4]
-                  ? (d[0] === c ? "Tu es ici · " : "") + g + " / " + A.length + " espèces"
+                  ? (d[0] === c ? "Tu es ici · " : "") +
+                    (A.length ? g + " / " + A.length + " espèces" : "Aperçu du décor")
                   : 2 === d[0]
                     ? lk2
-                    : "Pas encore disponible") +
+                    : 4 === d[0]
+                      ? lk4
+                      : "Pas encore disponible") +
                 "</em></span></button>"
               );
             }).join("") +
@@ -1972,10 +2004,12 @@
               "🔒 Monde 2 : " +
                 (Date.now() < new Date(2026, 10, 28, 10).getTime()
                   ? "disponible samedi 28 novembre à 10 h."
-                  : "pêche 40 espèces du monde 1."),
+                  : "pêche 30 espèces du monde 1."),
             );
           if (3 === n && !(peXr() || peXm() || peU3()))
             return msg("🔒 Monde des fêtes : pas encore disponible.");
+          if (4 === n && !peU4())
+            return msg(peCuF() ? "🔒 Monde Cuisine : pêche 30 espèces du monde 2." : "🍲 Monde Cuisine : bientôt !");
           if (e) {
             e.hidden = !0;
             e.innerHTML = "";

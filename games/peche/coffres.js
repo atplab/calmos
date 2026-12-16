@@ -184,10 +184,11 @@ function peOddsH() {
     ch = (T) => T.map((x) => row(peIco(x[0]), x[1], peP(x[2]))).join("");
   let f = "";
   const XM = peXf(),
-    W2 = peWd() > 1;
+    WD = 4 === peWd() && !peCuF() ? 1 : peWd(),
+    W2 = WD > 1;
   PER.forEach((r) => {
     const L = PEF.filter(
-        (x) => !x.nw && x.r === r.k && (XM ? x.x : W2 ? peWd() === x.wd : !x.wd && (!x.x || peXr())),
+        (x) => !x.nw && x.r === r.k && (XM ? x.x : W2 ? WD === x.wd : !x.wd && (!x.x || peXr())),
       ),
       tot =
         (XM ? { l: 0, e: 5.02, r: 15, u: 30, c: 49.98 } : { l: 0.02, e: 5, r: 15, u: 30, c: 49.98 })[r.k] ||
@@ -197,7 +198,7 @@ function peOddsH() {
       `<h3 class="pebkh" style="color:${r.c}">${r.n} · ${peP(0.98 * tot)}</h3>` +
       L.map((x) => row(fishSVG(x), x.n, peP((0.98 * tot) / L.length))).join("");
   });
-  return `<div class="pebag peodd"><div class="pebh"><h2>Probabilités</h2><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><p class="kzsm">Chaque pourcentage est la chance d’obtenir l’objet à chaque prise.</p><h3 class="pebkh">À chaque prise</h3>${row("", "Un coffre", peP(2))}${row("", "Un poisson", peP(98))}<h3 class="pebkh">Poissons (quand ce n’est pas un coffre)${peXf() ? " · Noël 🎄" : W2 ? (2 === peWd() ? " · Monde 2 🌸" : " · Fêtes 🎉") : ""}</h3>${f}<h3 class="pebkh">Dans un coffre</h3><p class="kzsm">Ce que tu as déjà est remplacé par une perle (sauf les poissons légendaires, qui reviennent dans ton panier).</p>${peChestT()
+  return `<div class="pebag peodd"><div class="pebh"><h2>Probabilités</h2><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><p class="kzsm">Chaque pourcentage est la chance d’obtenir l’objet à chaque prise.</p><h3 class="pebkh">À chaque prise</h3>${row("", "Un coffre", peP(2))}${row("", "Un poisson", peP(98))}<h3 class="pebkh">Poissons (quand ce n’est pas un coffre)${peXf() ? " · Noël 🎄" : W2 ? (2 === WD ? " · Monde 2 🌸" : 4 === WD ? " · Cuisine 🍲" : " · Fêtes 🎉") : ""}</h3>${f}<h3 class="pebkh">Dans un coffre</h3><p class="kzsm">Ce que tu as déjà est remplacé par une perle (sauf les poissons légendaires, qui reviennent dans ton panier).</p>${peChestT()
     .map((x) => row(peIco(x[0]), x[1] + (x[3] ? " · déjà obtenu" : ""), peP(x[2])))
     .join(
       "",

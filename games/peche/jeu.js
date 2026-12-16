@@ -227,7 +227,7 @@ function peUn() {
     if (Date.now() < new Date(2026, 10, 28, 10).getTime()) return !1;
     if (st.get("pe:u2", 0)) return !0;
     const q = peSn().filter((i) => PEF.some((f) => f.id === i && !f.x && !f.wd)).length;
-    if (q >= 40) {
+    if (q >= 30) {
       st.set("pe:u2", 1);
       return !0;
     }
@@ -241,11 +241,36 @@ function peU3() {
     return !1;
   }
 }
+// Monde Cuisine (4) : espèces wd 4 ; ouvert après 30 espèces du monde 2.
+// Tant qu'aucune espèce wd 4 n'existe (étape 1), le monde n'est ouvert qu'en aperçu : mode illimité ou artifact (iframe).
+function peCuF() {
+  return PEF.some((f) => 4 === f.wd);
+}
+function peCuAp() {
+  try {
+    return !peCuF() && window.top !== window;
+  } catch (e) {
+    return !peCuF();
+  }
+}
+function peU4() {
+  try {
+    if ("function" == typeof UNL && UNL()) return !0;
+    if (!peCuF()) return peCuAp();
+    if (st.get("pe:u4", 0)) return !0;
+    const q = peSn().filter((i) => PEF.some((f) => f.id === i && 2 === f.wd)).length;
+    if (q >= 30) {
+      st.set("pe:u4", 1);
+      return !0;
+    }
+  } catch (e) {}
+  return !1;
+}
 function peWd() {
   try {
     if (peXm()) return 1;
     const w = st.get("pe:wd", 1);
-    return 2 === w && peUn() ? 2 : 3 === w && peU3() ? 3 : 1;
+    return 2 === w && peUn() ? 2 : 3 === w && peU3() ? 3 : 4 === w && peU4() ? 4 : 1;
   } catch (e) {
     return 1;
   }
@@ -254,7 +279,8 @@ function peRoll() {
   const X = peXf(),
     e = 1e4 * Math.random();
   let t = e < 2 ? (X ? "e" : "l") : e < 502 ? "e" : e < 2002 ? "r" : e < 5002 ? "u" : "c";
-  const W = peWd(),
+  const W0 = peWd(),
+    W = 4 === W0 && !peCuF() ? 1 : W0,
     ok = (x) => !x.nw && (X ? x.x : W > 1 ? W === x.wd : !x.wd && (!x.x || peXr()));
   let a = PEF.filter((x) => ok(x) && x.r === t);
   if (!a.length) {
@@ -558,8 +584,9 @@ function pePlay() {
           return msg(
             Date.now() < new Date(2026, 10, 28, 10).getTime()
               ? "🔒 Monde 2 : disponible samedi 28 novembre à 10 h."
-              : "🔒 Monde 2 : pêche 40 espèces du monde 1.",
+              : "🔒 Monde 2 : pêche 30 espèces du monde 1.",
           );
+        if (4 === w && !peU4()) return msg("🔒 Monde Cuisine : pêche 30 espèces du monde 2.");
         if (3 === w && !(peXr() || peXm() || peU3())) return msg("🔒 Monde des fêtes : dès le 1er décembre.");
         act.__s.w = w;
         act.peAl();
@@ -583,6 +610,7 @@ function pePlay() {
             [1, "Monde 1", "🐟", (f) => !f.x && !f.wd, 1],
             [2, "Monde 2", "🌸", (f) => 2 === f.wd, u2],
             [3, "Fêtes", "🎄", (f) => !!f.x, u3],
+            [4, "Cuisine", "🍲", (f) => 4 === f.wd, peU4() && peCuF()],
           ];
         WL.find((x) => x[0] === S.w && x[4]) || (S.w = 1);
         const W = WL.find((x) => x[0] === S.w),
@@ -617,7 +645,7 @@ function pePlay() {
         const chip = (a, v, cur, l, c) =>
           `<button class="pealc${cur === v ? " on" : ""}" data-a="${a}" data-v="${v}"${c ? ` style="--c:${c}"` : ""}>${l}</button>`;
         ((e.hidden = !1),
-          (e.innerHTML = `<div class="pebag peal"><div class="pealh"><div class="pebh"><h2>Almanach</h2><button class="pealb pealq" data-a="peOdds" aria-label="Probabilités">%</button><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><div class="pealt">${WL.map((x) => `<button class="pealw${x[0] === S.w ? " on" : ""}${x[4] ? "" : " lk"}" data-a="peAlW" data-v="${x[0]}">${x[4] ? x[2] : "🔒"}<span>${x[1]}</span></button>`).join("")}</div><div class="pealp"><i style="width:${pc}%"></i><b>${got} / ${A.length} · ${pc} %</b></div><div class="pealr">${chip("peAlR", "", S.r, "Toutes")}${PER.map((r) => chip("peAlR", r.k, S.r, r.n, r.c)).join("")}</div></div>${h}</div>`));
+          (e.innerHTML = `<div class="pebag peal"><div class="pealh"><div class="pebh"><h2>Almanach</h2><button class="pealb pealq" data-a="peOdds" aria-label="Probabilités">%</button><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><div class="pealt">${WL.filter((x) => 4 !== x[0] || peCuF()).map((x) => `<button class="pealw${x[0] === S.w ? " on" : ""}${x[4] ? "" : " lk"}" data-a="peAlW" data-v="${x[0]}">${x[4] ? x[2] : "🔒"}<span>${x[1]}</span></button>`).join("")}</div><div class="pealp"><i style="width:${pc}%"></i><b>${got} / ${A.length} · ${pc} %</b></div><div class="pealr">${chip("peAlR", "", S.r, "Toutes")}${PER.map((r) => chip("peAlR", r.k, S.r, r.n, r.c)).join("")}</div></div>${h}</div>`));
       },
       peSell: (e) => {
         const t = peBag(),
