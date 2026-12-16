@@ -146,6 +146,7 @@
         sc.appendChild(v);
       }
       majTicket();
+      setTimeout(majTicket, 300);
       setTimeout(function () {
         try {
           msg(
@@ -220,9 +221,13 @@
       t ? (t.outerHTML = ticket()) : sc.insertAdjacentHTML("beforeend", ticket());
       // sous le bouton retour (et la ligne Règles) : on mesure la barre du haut
       try {
-        var b = document.querySelector("#peg .pet"),
-          n = sc.querySelector(".pccm");
-        if (b && n) n.style.top = Math.max(8, Math.round(b.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + 10)) + "px";
+        var n = sc.querySelector(".pccm"),
+          bas = 0;
+        document.querySelectorAll("#peg .pet, #peg .pet .back, #peg .rlb").forEach(function (x) {
+          bas = Math.max(bas, x.getBoundingClientRect().bottom);
+        });
+        // le ticket est penché : on laisse 18 px de marge sous le bouton Règles
+        if (n && bas) n.style.top = Math.max(8, Math.round(bas - sc.getBoundingClientRect().top + 18)) + "px";
       } catch (x) {}
     };
     window.PECMD = {
