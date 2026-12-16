@@ -418,10 +418,10 @@
   const L = [
     ["corailae", "Corail arc-en-ciel", corailae, { sem: "2026-12-12", obj: 200, x: 50, w: 22, ar: 1.1, vb: "0 0 110 100" }],
     ["xsneige", "Boule à neige de Zeni", xsneige, { sem: "2026-12-19", obj: 200, x: 38, w: 24 }],
-    ["xhorloge", "Horloge de minuit", xhorloge, { sem: "2026-12-26", obj: 200, x: 62, w: 23 }],
+    ["xhorloge", "Horloge de minuit", xhorloge, { sem: "2026-12-26", obj: 200, x: 62, w: 28 }],
     ["xgalets", "Galets 2027", xgalets, { sem: "2027-01-02", obj: 200, x: 46, w: 28 }],
     ["xbonecume", "Bonhomme d’écume", xbonecume, { sem: "2027-01-09", obj: 200, x: 30, w: 20 }],
-    ["xdragon", "Dragon de corail", xdragon, { sem: "2027-02-06", obj: 200, x: 56, w: 30 }],
+    ["xdragon", "Dragon de corail", xdragon, { sem: "2027-02-06", obj: 200, x: 56, w: 36 }],
   ];
   L.forEach(([id, n, fn, F]) => {
     if (DECO.some((d) => d.id === id)) return;

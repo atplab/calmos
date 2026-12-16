@@ -242,3 +242,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1890 · gs1142 : 5 décos de la semaine des fêtes (decors-semaine.js/.css) : 19 déc. boule à neige de Zeni (xsneige), 26 déc. horloge de minuit (xhorloge), 2 janv. galets 2027 (xgalets), 9 janv. bonhomme d'écume (xbonecume), 6 févr. dragon de corail (xdragon), obj 200. Semaines 16, 23, 30 janv. et 13 févr. vides (à choisir). Nouvel An chinois prévu du sam. 23 janv. au sam. 20 févr. 2027 : rien de codé, paquet de cartes plus tard.
 - v1891 · gs1143 : mode illimité : toutes les décos de la semaine (même futures) visibles et achetables en boutique (boutique-v2.js etat). Joueurs inchangés.
 - v1892 · gs1144 : décos de la semaine des fêtes agrandies d'environ 50 % (w 24/23/28/20/30).
+- v1893 · gs1145 : horloge de minuit (w 28) et dragon de corail (w 36) encore agrandis.
