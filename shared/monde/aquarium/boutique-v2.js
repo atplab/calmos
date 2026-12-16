@@ -94,7 +94,8 @@
     const own = "f" === t ? !!e.f[x.id] : void 0 !== e.d[x.id];
     if ("d" === t && aqHid(x, t, e)) return null;
     /* déco de la semaine (étape 9 du Social) : achetable seulement par ceux qui l'ont gagnée (objectif atteint + participé) */
-    if (x.sem && !(window.DSEM && DSEM.gagne(x))) return own ? { k: "own" } : null;
+    /* mode illimité : toutes les décos de la semaine visibles et achetables, même futures (pour tester) */
+    if (x.sem && !UNL() && !(window.DSEM && DSEM.gagne(x))) return own ? { k: "own" } : null;
     if (x.pk && !(window.aqPkHas && aqPkHas(x.pk))) {
       if (!(window.pkOpen && pkOpen(x.pk))) return null;
       return { k: "pack" };
