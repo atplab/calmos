@@ -100339,7 +100339,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1887 · gs1139";
+const APPV = "v1888 · gs1140";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -176784,18 +176784,17 @@ body.calm .wlf .wlart {
         v.style.animationDelay = -i * 1.9 + "s";
         sc.appendChild(v);
       }
+      topT = 0;
       majTicket();
-      setTimeout(majTicket, 300);
       majBulle();
-      setTimeout(function () {
-        try {
-          msg(
-            peCuF()
-              ? "🍲 La cuisine du géant : touche le bouillon pour lancer."
-              : "🍲 Aperçu du décor : les poissons gourmands arrivent bientôt. Touche le bouillon pour lancer.",
-          );
-        } catch (x) {}
-      }, 700);
+      // message du monde posé tout de suite (pas de remplacement visible après l'ouverture)
+      try {
+        var m = document.getElementById("m");
+        if (m)
+          m.textContent = peCuF()
+            ? "🍲 La cuisine du géant : touche le bouillon pour lancer."
+            : "🍲 Aperçu du décor : les poissons gourmands arrivent bientôt. Touche le bouillon pour lancer.";
+      } catch (x) {}
     }
     window.PECU = { bg: bg, monter: monter };
 
@@ -176854,21 +176853,43 @@ body.calm .wlf .wlart {
         "</span><small>" + nb + " / 3</small></button>"
       );
     };
+    // position du ticket : sous le bouton Règles. Le ticket reste caché tant que la barre du haut
+    // n'est pas en place, pour apparaître directement au bon endroit (sans saut).
+    var topT = 0;
+    var placer = function () {
+      var sc = document.getElementById("pesc"),
+        n = sc && sc.querySelector(".pccm");
+      if (!n) return !0;
+      var bas = 0,
+        rl = document.querySelector("#peg .rlb");
+      document.querySelectorAll("#peg .pet, #peg .pet .back, #peg .rlb").forEach(function (x) {
+        bas = Math.max(bas, x.getBoundingClientRect().bottom);
+      });
+      if (!rl || !bas) return !1;
+      // le ticket est penché : on laisse 18 px de marge sous le bouton Règles
+      topT = Math.max(8, Math.round(bas - sc.getBoundingClientRect().top + 18));
+      n.style.top = topT + "px";
+      n.style.visibility = "";
+      return !0;
+    };
     var majTicket = function () {
       var sc = document.getElementById("pesc");
       if (!sc || !sc.classList.contains("pewd4") || !peCuF()) return;
       var t = sc.querySelector(".pccm");
       t ? (t.outerHTML = ticket()) : sc.insertAdjacentHTML("beforeend", ticket());
-      // sous le bouton retour (et la ligne Règles) : on mesure la barre du haut
-      try {
-        var n = sc.querySelector(".pccm"),
-          bas = 0;
-        document.querySelectorAll("#peg .pet, #peg .pet .back, #peg .rlb").forEach(function (x) {
-          bas = Math.max(bas, x.getBoundingClientRect().bottom);
-        });
-        // le ticket est penché : on laisse 18 px de marge sous le bouton Règles
-        if (n && bas) n.style.top = Math.max(8, Math.round(bas - sc.getBoundingClientRect().top + 18)) + "px";
-      } catch (x) {}
+      var n = sc.querySelector(".pccm");
+      if (topT) return void (n.style.top = topT + "px");
+      n.style.visibility = "hidden";
+      var k = 0,
+        boucle = function () {
+          try {
+            if (placer()) return;
+          } catch (x) {}
+          // au bout d'environ une seconde, on l'affiche quand même à sa place par défaut
+          if (++k > 60) return void (n.style.visibility = "");
+          requestAnimationFrame(boucle);
+        };
+      boucle();
     };
     /* ---------- Bulles de cuisson (rares) : un endroit du bouillon frémit ; y lancer donne plus de chances d'un poisson rare.
        Les bulles restent (même après avoir quitté) jusqu'à ce qu'on y pêche un poisson. ---------- */

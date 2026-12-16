@@ -234,3 +234,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1885 · gs1137 (demandé, capture) : ticket de la Commande de Zeni placé sous la barre du haut (top mesuré sur #peg .pet dans majTicket) ; case remplie = dessin du poisson pêché (c.g[i] = id), cases vides = image de la famille.
 - v1886 · gs1138 (demandé, capture) : ticket de commande mesuré sous le plus bas de .pet / .back / .rlb + 18 px (ticket penché), re-mesuré 300 ms après l'arrivée dans le monde.
 - v1887 · gs1139 : Pêche Cuisine, bulles de cuisson rares (st pe:bub, pe:bubc/pe:bubn ; 3 prises puis 8-14), lancer dedans = meilleur de 3 tirages, restent jusqu'à une prise dedans ; tuto peche-bulles ; PELT posé dans E() de jeu.js.
+- v1888 · gs1140 : Pêche Cuisine, ticket caché jusqu'à ce que .rlb existe puis placé une fois (topT, sans saut) ; message du monde écrit tout de suite dans #m (plus de msg à 700 ms).
