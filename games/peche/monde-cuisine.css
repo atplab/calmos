@@ -57,3 +57,14 @@
   .pcub, .pcubu, .pcuv { animation: none; }
   .pcuv { opacity: 0.4; }
 }
+/* barre de tirage lisible sur le bouillon doré */
+.pewd4 .pepr { background: rgba(58, 28, 10, 0.78); box-shadow: 0 0 0 2px #fff0d0, 0 2px 6px rgba(58, 28, 10, 0.4); }
+.pewd4 .pepr i { background: linear-gradient(90deg, #4fbf5a, #b8f06a); }
+.pewd4 .pepr.pl i { background: linear-gradient(90deg, #ff7a3a, #ffd23a); }
+.pewd4 .pete { background: rgba(255, 240, 208, 0.2); }
+.pewd4 .pete i { background: #fff0c0; }
+.pewd4 .pete i.hi { background: #ff4a3a; }
+.pewd4 .peup .pem { color: #3e1e0a; font-weight: 700; text-shadow: 0 1px 4px rgba(255, 244, 214, 0.95); }
+/* ombres de poissons discrètes dans le bouillon, moulin bien sur la planche */
+.pewd4 .pesh i { background: rgba(120, 56, 10, 0.2); }
+.pewd4 .pcumo { left: calc(20% + 74px); }

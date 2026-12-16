@@ -12,18 +12,18 @@
         s += "M0 0L" + (r * 0.82 * Math.cos(t)).toFixed(1) + " " + (r * 0.82 * Math.sin(t)).toFixed(1);
       }
       return (
-        '<g transform="translate(' + x + " " + y + ") rotate(" + a + ')"><g class="pcub" style="animation-delay:' + d + 's">' +
-        '<ellipse cx="2" cy="' + (r * 0.5).toFixed(1) + '" rx="' + r + '" ry="' + (r * 0.35).toFixed(1) + '" fill="#8a4a10" opacity=".25"/>' +
+        '<g transform="translate(' + x + " " + y + ')"><ellipse rx="' + (r * 1.35).toFixed(1) + '" ry="' + (r * 0.5).toFixed(1) + '" fill="#fff3c4" opacity=".28"/><ellipse cy="' + (r * 0.16).toFixed(1) + '" rx="' + (r * 1.04).toFixed(1) + '" ry="' + (r * 0.46).toFixed(1) + '" fill="#8a4a10" opacity=".22"/>' +
+        '<g transform="scale(1 .42) rotate(' + a + ')"><g class="pcub" style="animation-delay:' + d + 's">' +
         '<circle r="' + r + '" fill="#fff6c8"/><circle r="' + (r * 0.84).toFixed(1) + '" fill="#f6dc4a"/>' +
         '<path d="' + s + '" stroke="#fff6c8" stroke-width="' + (r * 0.1).toFixed(1) + '"/>' +
-        '<circle r="' + (r * 0.16).toFixed(1) + '" fill="#fff6c8"/><ellipse cx="' + (-r * 0.35).toFixed(1) + '" cy="' + (-r * 0.4).toFixed(1) + '" rx="' + (r * 0.3).toFixed(1) + '" ry="' + (r * 0.12).toFixed(1) + '" fill="#fff" opacity=".55"/></g></g>'
+        '<circle r="' + (r * 0.16).toFixed(1) + '" fill="#fff6c8"/></g></g></g>'
       );
     }
-    function laurier(x, y, a, d) {
+    function laurier(x, y, a, d, k) {
       return (
-        '<g transform="translate(' + x + " " + y + ") rotate(" + a + ')"><g class="pcub" style="animation-delay:' + d + 's">' +
+        '<g transform="translate(' + x + " " + y + ') scale(' + (k || 1) + ')"><ellipse cy="2" rx="24" ry="5" fill="#8a4a10" opacity=".18"/><g transform="scale(1 .45) rotate(' + a + ')"><g class="pcub" style="animation-delay:' + d + 's">' +
         '<path d="M-22 0q22 -14 44 0q-22 13 -44 0z" fill="#5f8a36"/><path d="M-20 0q20 -3 42 0" stroke="#3e6a24" stroke-width="1.2" fill="none"/>' +
-        '<path d="M-8 -1l4 -5M2 -1l4 -5M-8 1l4 4M2 1l4 4" stroke="#3e6a24" stroke-width=".8"/></g></g>'
+        '<path d="M-8 -1l4 -5M2 -1l4 -5M-8 1l4 4M2 1l4 4" stroke="#3e6a24" stroke-width=".8"/></g></g></g>'
       );
     }
     function bg() {
@@ -94,8 +94,8 @@
         // reflet de la fenêtre
         '<path d="M282 372h40M290 390h28M278 408h46M286 426h30" stroke="#fff6d0" stroke-width="3" stroke-linecap="round" opacity=".42"/>' +
         o + R + B +
-        citron(96, 450, 21, 10, 0) + citron(334, 580, 16, -24, -1.6) + citron(196, 650, 13, 40, -3.1) +
-        laurier(236, 520, -12, -0.8) + laurier(64, 600, 20, -2.2) + laurier(352, 430, 160, -3.4) +
+        citron(300, 372, 13, 10, 0) + citron(78, 440, 18, -24, -1.6) + citron(318, 500, 22, 40, -3.1) +
+        laurier(150, 360, -12, -0.8, 0.7) + laurier(232, 452, 20, -2.2, 0.9) + laurier(56, 392, 160, -3.4, 0.8) +
         "</svg>"
       );
     }
