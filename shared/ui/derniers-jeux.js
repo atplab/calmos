@@ -78,7 +78,7 @@ function recentCards() {
     .map((t, i) => {
       const a = ALL.find((x) => x.id === t.g),
         f = rjInfo(t);
-      return `<div class="rjw${0 === i ? " rj1" : ""}" role="listitem" style="--a:${a.a};--b:${a.b}"><button class="rjt" data-a="open" data-v="${a.id}" aria-label="${a.n}${f.t ? ", " + f.t : ""} : ouvrir le jeu"><span class="rji">${gScene(a.id, "rj" + i)}</span><span class="rjl">${gSv(a)}</span><b>${a.n}</b>${f.t ? `<span class="rjp">${f.t}</span>` : ""}</button><button class="rjg" data-a="rjp" data-v="${a.id}" aria-label="${"res" === f.go ? "Reprendre" : "next" === f.go ? "Niveau suivant" : "Jouer"} : ${a.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.9l9.6-6.2c.6-.4.6-1.4 0-1.8L10.1 4.9c-.7-.4-1.6.1-1.6.9z"/></svg></button></div>`;
+      return `<div class="rjw${0 === i ? " rj1" : ""}" role="listitem" style="--a:${a.a};--b:${a.b}"><button class="rjt" data-a="open" data-v="${a.id}" aria-label="${a.n}${f.t ? ", " + f.t : ""} : ouvrir le jeu"><span class="rji">${gScene(a.id, "rj" + i)}</span><b>${a.n}</b>${f.t ? `<span class="rjp">${f.t}</span>` : ""}</button><button class="rjg" data-a="rjp" data-v="${a.id}" aria-label="${"res" === f.go ? "Reprendre" : "next" === f.go ? "Niveau suivant" : "Jouer"} : ${a.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.9l9.6-6.2c.6-.4.6-1.4 0-1.8L10.1 4.9c-.7-.4-1.6.1-1.6.9z"/></svg></button></div>`;
     })
     .join("");
   return `<h2 class="s rjh"><span>Tes derniers jeux</span></h2><div class="rjs" role="list">${tl}</div>`;

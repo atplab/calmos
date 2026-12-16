@@ -245,3 +245,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1893 · gs1145 : horloge de minuit (w 28) et dragon de corail (w 36) encore agrandis.
 - v1894 · gs1146 : « Tes derniers jeux » remplace la carte « Dernière partie » : carrousel des 10 derniers jeux (clé locale rj, non synchronisée), scène SVG de chaque jeu en fond (scenes-jeux.js, fondu sombre), tuile = lobby (act.open), ▶ = reprendre ou niveau suivant (derniers-jeux.js/.css).
 - v1895 · gs1147 : derniers jeux : ▶ sur toutes les tuiles (reprendre, niveau suivant, refaire le niveau, ou bouton Jouer du lobby via RJGO), ▶ au style des boutons de l'app (dégradé --a/--b).
+- v1896 · gs1148 : tuiles des derniers jeux refaites (illustration GIL au centre sur décor, GHERO neige/ricochets/canal, Galacfish en mer), petit logo du coin retiré.

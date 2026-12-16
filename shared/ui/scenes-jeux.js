@@ -579,17 +579,15 @@ const GSC = (() => {
     t += C(52, 66, 5, "#16213d") + C(51, 65, 1.6, W + ".4)");
     return t;
   };
+  /* Galacfish : la mer du monde 1 (« Surface ensoleillée », GFBM), rayons de lumière, bulles, dauphin et tortue */
   S.galac = (p) => {
-    let t = `<defs>${lg(p + "b", ["#2c0a3c", "#12041f"])}<radialGradient id="${p}n" cx=".3" cy=".3" r=".7"><stop offset="0" stop-color="#ff3fa8" stop-opacity=".45"/><stop offset="1" stop-color="#9b2bff" stop-opacity="0"/></radialGradient>`;
-    const pl = (id, c) => `<radialGradient id="${p}${id}" cx=".32" cy=".3" r=".75"><stop offset="0" stop-color="${c[0]}"/><stop offset=".45" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`;
-    t += pl("r", ["#ffa6d6", "#ff4fa3", "#8a0f52"]) + pl("g", ["#e0c8ff", "#9a6bff", "#3a1a8a"]) + pl("o", ["#d6f2ff", "#3f8cff", "#0a2a8a"]) + "</defs>";
-    t += R(0, 0, 96, 112, `url(#${p}b)`) + R(0, 0, 96, 112, `url(#${p}n)`) + `<ellipse cx="78" cy="78" rx="40" ry="26" fill="#ff7ac8" opacity=".12"/>` + stars(26, 13);
-    const planet = (x, y, r, id, h) => C(x, y, r * 1.5, h, ' opacity=".22"') + C(x, y, r, `url(#${p}${id})`);
-    t += planet(26, 86, 15, "r", "#ff3fa8") + planet(72, 46, 12, "g", "#a46bff") + planet(30, 18, 7, "o", "#47a8ff");
-    t += `<ellipse cx="72" cy="46" rx="20" ry="5" fill="none" stroke="#e0c8ff" stroke-opacity=".5" stroke-width="1.2" transform="rotate(-18 72 46)"/>`;
-    t += C(26, 86, 23, "none", ` stroke="${W}.35)" stroke-width=".8" stroke-dasharray="1.6 2.4"`);
-    t += `<g transform="translate(44 63) rotate(-35)">${C(0, 0, 9, "#fff", ' opacity=".12"')}<path d="M-7 0C-4-6 5-6 8 0C5 6-4 6-7 0Z" fill="#ffb36b"/><path d="M-7 0l-5-4v8z" fill="#ff8a3a"/><path d="M-1-4.4v8.8" stroke="#fff" stroke-width="1.6"/>${C(4, -1.2, 1.3, "#1a1040")}</g>`;
-    [[56, 30], [60, 22], [16, 56], [86, 96]].forEach(([x, y]) => (t += C(x, y, 1.6, "#bff6ff") + C(x, y, 3.6, "#7fe0ff", ' opacity=".25"')));
+    let t = `<defs>${lg(p + "b", ["#6fe6ff", "#46c8f2", "#1b8ad0"])}${lg(p + "r", ["#ffffff", "#ffffff00"])}</defs>` + R(0, 0, 96, 112, `url(#${p}b)`);
+    [[8, 14], [30, 10], [58, 18], [80, 12]].forEach(([x, w]) => (t += `<path d="M${x} 0h${w}L${x + w * 2 - 6} 112H${x + w - 10}Z" fill="url(#${p}r)" opacity=".16"/>`));
+    const r = rnd(31);
+    for (let i = 0; i < 16; i++) t += C((r() * 96).toFixed(1), (r() * 112).toFixed(1), (0.5 + r() * 1.2).toFixed(2), "#ffffff", ` opacity="${(0.35 + r() * 0.5).toFixed(2)}"`);
+    [[14, 30, 3.2], [84, 58, 2.6], [10, 70, 2], [78, 22, 2.2]].forEach(([x, y, k]) => (t += C(x, y, k, "#dff8ff", ' opacity=".35"') + C(x - k * 0.3, y - k * 0.3, k * 0.35, "#fff", ' opacity=".8"')));
+    t += `<g transform="translate(74 92) scale(.9)" opacity=".75"><path d="M-14 0C-8-8 8-9 16-2C10 4-6 6-14 0Z" fill="#7fb8d8"/><path d="M-14 0l-6-6 1 7-1 7z" fill="#7fb8d8"/><path d="M0-6l4-6 2 6z" fill="#7fb8d8"/>${C(10, -2, 1, "#1b3a5a")}</g>`;
+    t += `<g transform="translate(18 100)" opacity=".7"><ellipse rx="10" ry="6.5" fill="#6aa86a"/><path d="M-6-3h12M-8 1h16M-3-6v12M3-6v12" stroke="#3f7a46" stroke-width=".8" fill="none"/>${C(11, -2, 3, "#8acb8a")}</g>`;
     return t;
   };
   S.neige = (p) => {
@@ -637,11 +635,26 @@ const GSC = (() => {
   S.ana = S.mots;
   return S;
 })();
+/* Héros de chaque tuile : l’illustration du jeu (GIL, la même que dans les salons), sinon un dessin d’ici */
+const GHERO = {
+  neige:
+    '<ellipse cx="32" cy="58" rx="16" ry="3" fill="#000" opacity=".18"/><circle cx="32" cy="44" r="14" fill="#fff"/><circle cx="32" cy="24" r="10" fill="#fff"/><path d="M22 30q10 6 20 0l1 4q-11 6-22 0z" fill="#e85a5a"/><rect x="24" y="8" width="16" height="9" rx="2" fill="#2a2f4a"/><rect x="21" y="16" width="22" height="3" rx="1.5" fill="#2a2f4a"/><circle cx="28" cy="22" r="1.5" fill="#2a2f4a"/><circle cx="36" cy="22" r="1.5" fill="#2a2f4a"/><path d="M32 25l7 2-7 1z" fill="#ff9a3a"/><circle cx="32" cy="40" r="1.6" fill="#2a2f4a"/><circle cx="32" cy="47" r="1.6" fill="#2a2f4a"/><circle cx="52" cy="14" r="5" fill="#fff"/><circle cx="50.5" cy="12.5" r="1.6" fill="#dfe8ff"/>',
+  ricochets:
+    '<ellipse cx="30" cy="50" rx="22" ry="5" fill="none" stroke="#fdf6e4" stroke-width="2" opacity=".55"/><ellipse cx="30" cy="50" rx="13" ry="3" fill="none" stroke="#fdf6e4" stroke-width="2" opacity=".8"/><path d="M14 46q-2-6 1-10M46 46q2-6-1-10M30 44v-8" stroke="#dff2ff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".75"/><g transform="rotate(-14 44 24)"><ellipse cx="44" cy="27" rx="15" ry="6" fill="#3b2c1c" opacity=".3"/><ellipse cx="44" cy="24" rx="15" ry="6.5" fill="#9a8a78"/><ellipse cx="42" cy="22" rx="10" ry="3.4" fill="#c8b8a4"/><ellipse cx="39" cy="21" rx="4" ry="1.4" fill="#fff" opacity=".6"/></g><path d="M60 14q-6 2-8 6" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6" fill="none"/>',
+  canal:
+    '<ellipse cx="32" cy="54" rx="24" ry="4" fill="#0a3a4a" opacity=".25"/><rect x="8" y="24" width="48" height="24" rx="12" fill="#d9776a" stroke="#3d2a04" stroke-width="2"/><rect x="12" y="28" width="40" height="16" rx="8" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/><rect x="24" y="16" width="16" height="12" rx="3" fill="#fdf6e4" stroke="#3d2a04" stroke-width="2"/><circle cx="32" cy="22" r="2.4" fill="#7fd0c4"/><path d="M6 56q6-3 12 0t12 0 12 0 12 0" stroke="#eaf6fb" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>',
+};
+function gHero(id) {
+  const h = ("ricochets" !== id && window.GIL && GIL[{ ana: "mots", quote: "phrase", wd: "wordle" }[id] || id]) || GHERO[id];
+  return h
+    ? `<circle cx="48" cy="44" r="34" fill="#fff" opacity=".2"/><circle cx="48" cy="44" r="24" fill="#fff" opacity=".22"/><svg x="18" y="14" width="60" height="60" viewBox="0 0 64 64" overflow="visible">${h}</svg>`
+    : "";
+}
 function gScene(id, p) {
   const f = GSC[id];
   if (!f) return "";
   try {
-    return `<svg class="rj-sc" viewBox="0 0 96 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${f(p || "gs" + id)}</svg>`;
+    return `<svg class="rj-sc" viewBox="0 0 96 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${f(p || "gs" + id)}<rect width="96" height="112" fill="#081028" opacity=".22"/>${gHero(id)}</svg>`;
   } catch (e) {
     return "";
   }
