@@ -243,11 +243,11 @@ function peU3() {
 }
 // Monde Cuisine (4) : espèces wd 4 ; ouvert après 25 espèces du monde 2.
 // Tant qu'aucune espèce wd 4 n'existe (étape 1), le monde n'est ouvert qu'en aperçu : mode illimité ou artifact (iframe).
-// Sortie pour les joueurs : samedi 19 décembre 2026 à 9 h 59 (heure de l'appareil), comme les autres nouveautés.
+// Sortie pour les joueurs : samedi 19 décembre 2026 à 10 h (heure de l'appareil), comme les autres nouveautés.
 // Avant : visible seulement en mode illimité ou dans l'artifact (iframe) pour les essais.
 function peCuS() {
   try {
-    return Date.now() >= new Date(2026, 11, 19, 9, 59).getTime() || ("function" == typeof UNL && UNL()) || window.top !== window;
+    return Date.now() >= new Date(2026, 11, 19, 10, 0).getTime() || ("function" == typeof UNL && UNL()) || window.top !== window;
   } catch (e) {
     return !0;
   }

@@ -85869,11 +85869,11 @@ function peU3() {
 }
 // Monde Cuisine (4) : espèces wd 4 ; ouvert après 25 espèces du monde 2.
 // Tant qu'aucune espèce wd 4 n'existe (étape 1), le monde n'est ouvert qu'en aperçu : mode illimité ou artifact (iframe).
-// Sortie pour les joueurs : samedi 19 décembre 2026 à 9 h 59 (heure de l'appareil), comme les autres nouveautés.
+// Sortie pour les joueurs : samedi 19 décembre 2026 à 10 h (heure de l'appareil), comme les autres nouveautés.
 // Avant : visible seulement en mode illimité ou dans l'artifact (iframe) pour les essais.
 function peCuS() {
   try {
-    return Date.now() >= new Date(2026, 11, 19, 9, 59).getTime() || ("function" == typeof UNL && UNL()) || window.top !== window;
+    return Date.now() >= new Date(2026, 11, 19, 10, 0).getTime() || ("function" == typeof UNL && UNL()) || window.top !== window;
   } catch (e) {
     return !0;
   }
@@ -101337,7 +101337,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1897 · gs1149";
+const APPV = "v1898 · gs1150";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -105095,7 +105095,7 @@ const AQT = [
   [2150, 1200],
 ];
 const AQR3 = [5, 10];
-const aqWinter = () => UNL() || Date.now() >= new Date(2027, 0, 10).getTime();
+const aqWinter = () => UNL() || Date.now() >= new Date(2027, 0, 10, 10).getTime();
 const aqFC = (e) =>
   e.pk ? "pol" : e.lk || e.ev ? "ev" : e.mar || ["hippo", "raie", "tortue", "meduse", "raieaur"].includes(e.id) ? "mar" : "fish";
 const AQFG = [
@@ -163854,7 +163854,8 @@ body.calm.xs-medit .znvw::after {
     };
   // samedi le plus récent (aujourd'hui si on est samedi)
   const samedi = (s) => {
-    const d = s ? new Date(s + "T12:00:00") : new Date();
+    // la semaine change le samedi à 10 h : avant 10 h, le samedi d'aujourd'hui n'est pas encore commencé
+    const d = s ? new Date(s + "T12:00:00") : new Date(Date.now() - 36e6);
     d.setHours(12, 0, 0, 0);
     d.setDate(d.getDate() - ((d.getDay() + 1) % 7));
     return d;
@@ -163864,8 +163865,8 @@ body.calm.xs-medit .znvw::after {
       di = new Date(sa.getTime() - 6 * J),
       a = iso(di),
       b = iso(sa),
-      t0 = new Date(di).setHours(0, 0, 0, 0),
-      t1 = new Date(sa).setHours(23, 59, 59, 999),
+      t0 = new Date(sa.getTime() - 7 * J).setHours(10, 0, 0, 0),
+      t1 = new Date(sa).setHours(9, 59, 59, 999),
       j0 = jl(t0),
       j1 = jl(t1),
       nv = NV.filter((x) => x[0] >= a && x[0] <= b),
@@ -163889,7 +163890,7 @@ body.calm.xs-medit .znvw::after {
   const pl = (n, s, p) => n + " " + (n > 1 ? p || s + "s" : s);
   window.semNotif = () => {
     const sa = samedi();
-    if (Date.now() - sa.setHours(0, 0, 0, 0) > 3 * J) return null;
+    if (Date.now() - sa.setHours(10, 0, 0, 0) > 3 * J) return null;
     const w = semaine(),
       nb = w.br.reduce((s, x) => s + x[1], 0),
       L = [];
@@ -182227,7 +182228,7 @@ body:not(#zz):not(#zy) .pewd4 .sb.buy {
       PEF.push(x);
     }
     W.forEach(function (o) {
-      if (new Date(2026, 10, 28 + 7 * o.w).getTime() <= now) add(o);
+      if (new Date(2026, 10, 28 + 7 * o.w, 10).getTime() <= now) add(o);
     });
     X.forEach(add);
     try {
@@ -190444,7 +190445,7 @@ body:not(#zz) .ccgh.on {
   /* Le Pack Polaire n'apparaît qu'à partir du 27 décembre 2026 */
   /* chaque pack a sa date d'ouverture (dt) ; sans argument = Pack Polaire */
   /* demandé (déc. 2026) : les packs restent cachés avant leur date, même en mode illimité */
-  const pkOpen = (k) => (typeof UNL === "function" && UNL()) || Date.now() >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 27).getTime()); /* mode illimité : tous les packs visibles (demandé) */
+  const pkOpen = (k) => (typeof UNL === "function" && UNL()) || Date.now() >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 27, 10).getTime()); /* mode illimité : tous les packs visibles (demandé) */
   window.pkOpen = pkOpen;
 
   /* ---------- Pack Polaire : possession, injection dans chaque aquarium ---------- */
@@ -190456,7 +190457,7 @@ body:not(#zz) .ccgh.on {
       f: ["phoque", "bebeping", "beluga", "narval"],
       d: ["pglace", "psapin", "pgrotte"],
       w: "polaire",
-      dt: new Date(2026, 11, 27).getTime(),
+      dt: new Date(2026, 11, 27, 10).getTime(),
     },
   };
   window.PKS = PKS;
@@ -223597,7 +223598,7 @@ body.calm .pou-cad {
     injPou();
   } catch (x) {}
   if (window.PKS && !PKS.pouponniere)
-    PKS.pouponniere = { n: "Pack Pouponnière", px: "2,99 $", fl: 300, f: BEB.map((c) => c.id), d: L.map((e) => e[0]), w: null, dt: new Date(2026, 11, 19).getTime() }; /* en vente le 19 déc. 2026 (demandé) */
+    PKS.pouponniere = { n: "Pack Pouponnière", px: "2,99 $", fl: 300, f: BEB.map((c) => c.id), d: L.map((e) => e[0]), w: null, dt: new Date(2026, 11, 19, 10).getTime() }; /* en vente le 19 déc. 2026 (demandé) */
   if (window.aqPkGrant) {
     const _g = aqPkGrant;
     window.aqPkGrant = function (k) {
@@ -233933,7 +233934,10 @@ body:not(#zz):not(#zy) .tl.tlk {
     return b;
   }
   const egal = (a, b) => JSON.stringify(propre(a)) === JSON.stringify(propre(b));
-  const collActive = (c, jour) => (!c.debut || jour >= c.debut) && (!c.fin || jour <= c.fin);
+  // Les nouveautés commencent le samedi à 10 h et finissent le samedi suivant à 9 h 59 : pour le jour d'aujourd'hui,
+  // la « journée » des collections commence à 10 h (debut = ce jour à 10 h ; fin = jusqu'au lendemain 9 h 59).
+  const jourColl = (jour) => (jour === jourDe(Date.now()) ? jourDe(Date.now() - 36e6) : jour);
+  const collActive = (c, jour) => ((jour = jourColl(jour)), (!c.debut || jour >= c.debut) && (!c.fin || jour <= c.fin));
   // Cartes en jeu ce jour-là, rangées par rareté.
   function parRarete(jour) {
     const t = [[], [], [], [], []];
@@ -234220,7 +234224,7 @@ body:not(#zz):not(#zy) .tl.tlk {
       for (const b of e.b)
         b.k = b.k.map((id, n) => {
           const C = COLL.find((c) => c.id === CARTES[id].col);
-          if (!C || !C.debut || jour >= C.debut) return id;
+          if (!C || !C.debut || jourColl(jour) >= C.debut) return id;
           let r = CARTES[id].r,
             h = n + 1;
           while (r > 0 && !T[r].length) r--;

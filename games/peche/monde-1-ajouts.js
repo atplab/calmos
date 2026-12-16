@@ -1343,7 +1343,7 @@
       PEF.push(x);
     }
     W.forEach(function (o) {
-      if (new Date(2026, 10, 28 + 7 * o.w).getTime() <= now) add(o);
+      if (new Date(2026, 10, 28 + 7 * o.w, 10).getTime() <= now) add(o);
     });
     X.forEach(add);
     try {

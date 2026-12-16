@@ -192,7 +192,7 @@
   /* Le Pack Polaire n'apparaît qu'à partir du 27 décembre 2026 */
   /* chaque pack a sa date d'ouverture (dt) ; sans argument = Pack Polaire */
   /* demandé (déc. 2026) : les packs restent cachés avant leur date, même en mode illimité */
-  const pkOpen = (k) => (typeof UNL === "function" && UNL()) || Date.now() >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 27).getTime()); /* mode illimité : tous les packs visibles (demandé) */
+  const pkOpen = (k) => (typeof UNL === "function" && UNL()) || Date.now() >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 27, 10).getTime()); /* mode illimité : tous les packs visibles (demandé) */
   window.pkOpen = pkOpen;
 
   /* ---------- Pack Polaire : possession, injection dans chaque aquarium ---------- */
@@ -204,7 +204,7 @@
       f: ["phoque", "bebeping", "beluga", "narval"],
       d: ["pglace", "psapin", "pgrotte"],
       w: "polaire",
-      dt: new Date(2026, 11, 27).getTime(),
+      dt: new Date(2026, 11, 27, 10).getTime(),
     },
   };
   window.PKS = PKS;

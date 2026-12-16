@@ -157,7 +157,10 @@
     return b;
   }
   const egal = (a, b) => JSON.stringify(propre(a)) === JSON.stringify(propre(b));
-  const collActive = (c, jour) => (!c.debut || jour >= c.debut) && (!c.fin || jour <= c.fin);
+  // Les nouveautés commencent le samedi à 10 h et finissent le samedi suivant à 9 h 59 : pour le jour d'aujourd'hui,
+  // la « journée » des collections commence à 10 h (debut = ce jour à 10 h ; fin = jusqu'au lendemain 9 h 59).
+  const jourColl = (jour) => (jour === jourDe(Date.now()) ? jourDe(Date.now() - 36e6) : jour);
+  const collActive = (c, jour) => ((jour = jourColl(jour)), (!c.debut || jour >= c.debut) && (!c.fin || jour <= c.fin));
   // Cartes en jeu ce jour-là, rangées par rareté.
   function parRarete(jour) {
     const t = [[], [], [], [], []];
@@ -444,7 +447,7 @@
       for (const b of e.b)
         b.k = b.k.map((id, n) => {
           const C = COLL.find((c) => c.id === CARTES[id].col);
-          if (!C || !C.debut || jour >= C.debut) return id;
+          if (!C || !C.debut || jourColl(jour) >= C.debut) return id;
           let r = CARTES[id].r,
             h = n + 1;
           while (r > 0 && !T[r].length) r--;

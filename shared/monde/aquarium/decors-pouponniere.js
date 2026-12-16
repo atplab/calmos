@@ -272,7 +272,7 @@
     injPou();
   } catch (x) {}
   if (window.PKS && !PKS.pouponniere)
-    PKS.pouponniere = { n: "Pack Pouponnière", px: "2,99 $", fl: 300, f: BEB.map((c) => c.id), d: L.map((e) => e[0]), w: null, dt: new Date(2026, 11, 19).getTime() }; /* en vente le 19 déc. 2026 (demandé) */
+    PKS.pouponniere = { n: "Pack Pouponnière", px: "2,99 $", fl: 300, f: BEB.map((c) => c.id), d: L.map((e) => e[0]), w: null, dt: new Date(2026, 11, 19, 10).getTime() }; /* en vente le 19 déc. 2026 (demandé) */
   if (window.aqPkGrant) {
     const _g = aqPkGrant;
     window.aqPkGrant = function (k) {

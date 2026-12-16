@@ -247,3 +247,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1895 · gs1147 : derniers jeux : ▶ sur toutes les tuiles (reprendre, niveau suivant, refaire le niveau, ou bouton Jouer du lobby via RJGO), ▶ au style des boutons de l'app (dégradé --a/--b).
 - v1896 · gs1148 : tuiles des derniers jeux refaites (illustration GIL au centre sur décor, GHERO neige/ricochets/canal, Galacfish en mer), petit logo du coin retiré.
 - v1897 · gs1149 : carrousel limité à 6 jeux ; pastille = niveau où le joueur est rendu (rjNiv, même calcul que le salon).
+- v1898 · gs1150 : nouveautés du samedi 10 h au samedi suivant 9 h 59 : Pêche Cuisine 19 déc. 10 h, albums de cartes (collActive : journée qui commence à 10 h ; fin = lendemain 9 h 59), Pack Pouponnière 19 déc. 10 h, Pack Polaire 27 déc. 10 h, poissons hebdo du monde 1 à 10 h, déco d'hiver aquarium 10 janv. 10 h, Ta semaine du samedi 10 h au samedi 9 h 59.

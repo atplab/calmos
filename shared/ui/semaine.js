@@ -43,7 +43,8 @@
     };
   // samedi le plus récent (aujourd'hui si on est samedi)
   const samedi = (s) => {
-    const d = s ? new Date(s + "T12:00:00") : new Date();
+    // la semaine change le samedi à 10 h : avant 10 h, le samedi d'aujourd'hui n'est pas encore commencé
+    const d = s ? new Date(s + "T12:00:00") : new Date(Date.now() - 36e6);
     d.setHours(12, 0, 0, 0);
     d.setDate(d.getDate() - ((d.getDay() + 1) % 7));
     return d;
@@ -53,8 +54,8 @@
       di = new Date(sa.getTime() - 6 * J),
       a = iso(di),
       b = iso(sa),
-      t0 = new Date(di).setHours(0, 0, 0, 0),
-      t1 = new Date(sa).setHours(23, 59, 59, 999),
+      t0 = new Date(sa.getTime() - 7 * J).setHours(10, 0, 0, 0),
+      t1 = new Date(sa).setHours(9, 59, 59, 999),
       j0 = jl(t0),
       j1 = jl(t1),
       nv = NV.filter((x) => x[0] >= a && x[0] <= b),
@@ -78,7 +79,7 @@
   const pl = (n, s, p) => n + " " + (n > 1 ? p || s + "s" : s);
   window.semNotif = () => {
     const sa = samedi();
-    if (Date.now() - sa.setHours(0, 0, 0, 0) > 3 * J) return null;
+    if (Date.now() - sa.setHours(10, 0, 0, 0) > 3 * J) return null;
     const w = semaine(),
       nb = w.br.reduce((s, x) => s + x[1], 0),
       L = [];
