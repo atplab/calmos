@@ -9,15 +9,22 @@
 .pewd4 .pet b { color: #fff0d0; letter-spacing: 0.04em; }
 .pewd4 .pet b.pewt { border-color: #e08a4a; background: rgba(224, 138, 74, 0.18); }
 .pewd4 .peov { background: rgba(40, 20, 8, 0.6); }
+/* fiches en chocolat foncé : les poissons clairs (crème, fromages) et les couleurs de rareté ressortent */
 .pewd4 .pecard,
 .pewd4 .pebag {
-  background: linear-gradient(#fff4e0, #f1dcb8);
-  color: #4a2a14;
-  border: 2px solid #c98a4a;
+  background: linear-gradient(#5a321a, #2e180c);
+  color: #fbe8cc;
+  border: 2px solid #e0a050;
   border-radius: 14px;
 }
 .pewd4 .pecard h2,
-.pewd4 .pebag h2 { color: #8a3a14; }
+.pewd4 .pebag h2 { color: #ffd08a; }
+.pewd4 .pecard p,
+.pewd4 .pebag p,
+.pewd4 .pebag .kzsm { color: #f2dcbc; }
+.pewd4 .pecard > small { font-weight: 800; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+/* halo doux derrière le poisson : les poissons foncés (réglisse, chocolat) restent visibles */
+.pewd4 .pecard .pefi { background: radial-gradient(closest-side, rgba(255, 226, 180, 0.32), rgba(255, 226, 180, 0) 100%); border-radius: 50%; }
 .pewd4 .btn {
   background: linear-gradient(#e2553a, #a8301c);
   color: #fff6e4;

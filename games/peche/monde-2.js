@@ -1800,12 +1800,12 @@
           if (!st.get("pe:u2n", 0) && peUn()) {
             st.set("pe:u2n", 1);
             setTimeout(function () {
-              msg("🌸 Monde 2 débloqué ! Touche le titre « Monde 1 » en haut pour y aller.");
+              msg("🌸 Monde 2 débloqué ! Touche le titre du monde en haut pour y aller.");
             }, 600);
             var z = document.querySelector("#peg .pet b");
             if (z && z.classList.contains("pewt")) {
               z.classList.add("nw");
-              z.innerHTML = ttl(1, !0);
+              z.innerHTML = ttl(peWd(), !0);
             }
           }
           if (!st.get("pe:u4n", 0) && peCuF() && peU4() && !peCuAp()) {
