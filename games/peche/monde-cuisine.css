@@ -167,3 +167,12 @@ body:not(#zz):not(#zy) .pewd4 .sb.buy {
 .pewd4 .pccm small { font-size: 11px; font-weight: 700; color: #6a4a2a; }
 .pewd4 .pccm:active { transform: rotate(-3deg) scale(0.96); }
 .pewd4 .pccm-l { margin: 4px 0 10px; font-weight: 700; color: #ffd08a; }
+/* Bulles de cuisson : un endroit du bouillon qui frémit */
+.pcbb{position:absolute;width:86px;height:46px;margin:-23px 0 0 -43px;pointer-events:none;z-index:1}
+.pcbb s{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,236,190,.55);box-shadow:0 0 14px rgba(255,214,140,.45),inset 0 0 10px rgba(255,236,190,.3);animation:pcbbR 2.4s ease-out infinite}
+.pcbb s+s{animation-delay:-1.2s}
+.pcbb i{position:absolute;bottom:40%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8e6,rgba(255,226,170,.5) 60%,rgba(255,226,170,0));animation:pcbbB 1.6s ease-in infinite}
+.pcbb i:nth-child(2n){width:6px;height:6px}
+@keyframes pcbbR{0%{transform:scale(.45);opacity:.9}100%{transform:scale(1.15);opacity:0}}
+@keyframes pcbbB{0%{transform:translateY(8px) scale(.4);opacity:0}30%{opacity:1}100%{transform:translateY(-16px) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pcbb s,.pcbb i{animation:none}.pcbb s+s{display:none}.pcbb s{transform:scale(.9)}}

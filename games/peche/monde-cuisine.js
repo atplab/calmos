@@ -147,6 +147,7 @@
       }
       majTicket();
       setTimeout(majTicket, 300);
+      majBulle();
       setTimeout(function () {
         try {
           msg(
@@ -230,10 +231,95 @@
         if (n && bas) n.style.top = Math.max(8, Math.round(bas - sc.getBoundingClientRect().top + 18)) + "px";
       } catch (x) {}
     };
+    /* ---------- Bulles de cuisson (rares) : un endroit du bouillon frémit ; y lancer donne plus de chances d'un poisson rare.
+       Les bulles restent (même après avoir quitté) jusqu'à ce qu'on y pêche un poisson. ---------- */
+    var RG = { c: 0, u: 1, r: 2, e: 3, l: 4 };
+    var bulle = function () {
+      var b = st.get("pe:bub", null);
+      return b && "number" == typeof b.x ? b : null;
+    };
+    var majBulle = function () {
+      var sc = document.getElementById("pesc");
+      if (!sc) return;
+      var n = sc.querySelector(".pcbb"),
+        b = sc.classList.contains("pewd4") && peCuF() && bulle();
+      if (!b) return void (n && n.remove());
+      if (!n) {
+        n = document.createElement("div");
+        n.className = "pcbb";
+        n.setAttribute("aria-hidden", "true");
+        n.innerHTML = "<s></s><s></s>" + [0, 1, 2, 3, 4, 5].map(function (k) {
+          return '<i style="left:' + (18 + ((k * 37) % 64)) + "%;animation-delay:" + (-k * 0.45).toFixed(2) + 's"></i>';
+        }).join("");
+        sc.appendChild(n);
+      }
+      n.style.left = b.x * 100 + "%";
+      n.style.top = b.y * 100 + "%";
+    };
+    var dansBulle = function () {
+      var b = bulle(),
+        p = window.PELT,
+        sc = document.getElementById("pesc");
+      if (!b || !p || !sc) return !1;
+      var w = sc.clientWidth,
+        h = sc.clientHeight,
+        dx = (p.x - b.x) * w,
+        dy = (p.y - b.y) * h;
+      return Math.sqrt(dx * dx + dy * dy) < Math.max(40, 0.12 * w);
+    };
+    var bulleVisee = "";
+    if ("function" == typeof peRoll) {
+      var roll0 = peRoll;
+      peRoll = function () {
+        var r = roll0();
+        bulleVisee = "";
+        try {
+          if (4 === peWd() && peCuF() && dansBulle()) {
+            // trois tirages, on garde le plus rare
+            for (var k = 0; k < 2; k++) {
+              var o = roll0();
+              if (o && r && RG[o.r] > RG[r.r]) r = o;
+            }
+            bulleVisee = r && r.id;
+          }
+        } catch (x) {}
+        return r;
+      };
+    }
+    // à chaque prise du monde Cuisine : bulles pêchées, ou compteur jusqu'aux prochaines bulles
+    var priseBulle = function (f) {
+      if (!f || 4 !== f.wd || 4 !== peWd()) return "";
+      if (bulleVisee && bulleVisee === f.id && bulle()) {
+        bulleVisee = "";
+        st.set("pe:bub", null);
+        setTimeout(majBulle, 0);
+        return '<p class="pccm-l">🫧 Pêché dans les bulles de cuisson !</p>';
+      }
+      bulleVisee = "";
+      if (bulle()) return "";
+      var c = (st.get("pe:bubc", 0) | 0) + 1,
+        seuil = st.get("pe:bubn", 3) | 0 || 3;
+      if (c < seuil) return void st.set("pe:bubc", c), "";
+      st.set("pe:bubc", 0);
+      st.set("pe:bubn", 8 + Math.floor(Math.random() * 7));
+      st.set("pe:bub", { x: +(0.5 + Math.random() * 0.34).toFixed(3), y: +(0.6 + Math.random() * 0.2).toFixed(3) });
+      setTimeout(majBulle, 0);
+      return '<p class="pccm-l">🫧 Le bouillon se met à frémir quelque part…</p>';
+    };
+
     window.PECMD = {
       ticket: majTicket,
       // appelé à chaque prise (jeu.js) ; renvoie une ligne pour la fiche de prise
       prise: function (f) {
+        var bl = "";
+        try {
+          bl = priseBulle(f) || "";
+        } catch (x) {}
+        return bl + priseCmd(f);
+      },
+      bulle: majBulle,
+    };
+    var priseCmd = function (f) {
         try {
           var k = famDe(f);
           if (k < 0 || 4 !== peWd()) return "";
@@ -257,7 +343,8 @@
         } catch (x) {
           return "";
         }
-      },
+    };
+    Object.assign(window.PECMD, {
       // à la fermeture de la fiche : vrai s'il faut ouvrir le coffre de la commande
       recompense: function () {
         if (!st.get("pe:cmdr", 0)) return !1;
@@ -265,7 +352,7 @@
         setTimeout(majTicket, 0);
         return !0;
       },
-    };
+    });
     if (window.act)
       act.peCmd = function () {
         var c = lire();
@@ -337,6 +424,41 @@
           {
             sel: ".pccm",
             t: "Pêche-les dans l’ordre que tu veux, sans chrono. Une commande remplie te donne un <b>coffre</b>, puis Zeni en passe une autre.",
+          },
+        ],
+      });
+      TJ.ajouter("peche-bulles", {
+        pause: !0,
+        ecran: function () {
+          return (
+            cur === "peche" &&
+            TJ.vu("peche-cuisine") !== 0 &&
+            !!q("#pesc.pewd4 .pcbb") &&
+            P().st === "idle" &&
+            !q("#peov:not([hidden])")
+          );
+        },
+        garde: function () {
+          return cur === "peche" && !!q("#pesc.pewd4 .pcbb");
+        },
+        etapes: [
+          {
+            sel: ".pcbb",
+            t: "Regarde, le bouillon <b>frémit</b> ici ! Ce sont des <b>bulles de cuisson</b>. Elles sont rares.",
+          },
+          {
+            sel: ".pcbb",
+            geste: "toucher",
+            cible: function () {
+              var a = q(".pcbb");
+              if (!a) return null;
+              var r = a.getBoundingClientRect();
+              return [r.left + r.width / 2, r.top + r.height / 2];
+            },
+            until: function () {
+              return P().st !== "idle";
+            },
+            t: "Lance ta ligne dedans : les poissons <b>rares</b> y viennent plus souvent. Les bulles restent jusqu’à ce que tu y pêches un poisson.",
           },
         ],
       });

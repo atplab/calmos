@@ -381,6 +381,7 @@ function pePlay() {
         i = f();
       ((e = Math.max(0.42 * o, Math.min(o - 20, e))),
         (a = Math.max(0.5 * i, Math.min(0.86 * i, a))),
+        (window.PELT = { x: e / o, y: a / i }),
         (l.st = "cast"),
         (s.hidden = !1),
         b("…", "peAct"),
