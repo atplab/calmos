@@ -68,3 +68,22 @@
 /* ombres de poissons discrètes dans le bouillon, moulin bien sur la planche */
 .pewd4 .pesh i { background: rgba(120, 56, 10, 0.2); }
 .pewd4 .pcumo { left: calc(20% + 74px); }
+/* poissons du monde Cuisine (poissons-cuisine.js) */
+.pcbr{animation:pcbr 3.6s ease-in-out infinite}
+@keyframes pcbr{0%,55%{transform:skewX(-20deg) translateX(-50px)}100%{transform:skewX(-20deg) translateX(150px)}}
+.pcsc{animation:pcsc 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pcsc{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+.pcno{animation:pcno 2.6s ease-in-out infinite}
+@keyframes pcno{0%{opacity:0;transform:translateY(4px)}30%,70%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+.pcbu{animation:pcbu 2.2s linear infinite}
+@keyframes pcbu{0%{opacity:0;transform:translateY(6px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
+.pcfl{animation:pcfl .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes pcfl{to{transform:scale(.85,1.12)}}
+.pcvn{animation:pcvn 2.8s ease-in-out infinite alternate}
+@keyframes pcvn{from{opacity:.55}to{opacity:1}}
+.pcch{animation:pcch 8s linear infinite}
+@keyframes pcch{to{filter:hue-rotate(360deg)}}
+.pcst{animation:pcno 2.4s ease-in-out infinite}
+.pcfo{animation:pcfo 1.4s linear infinite}
+@keyframes pcfo{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion:reduce){.pcbr,.pcsc,.pcno,.pcbu,.pcfl,.pcvn,.pcch,.pcst,.pcfo{animation:none}}

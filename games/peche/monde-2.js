@@ -1949,13 +1949,13 @@
             lk2 =
               Date.now() < new Date(2026, 10, 28, 10).getTime()
                 ? "Samedi 28 nov. à 10 h"
-                : "Pêche 30 espèces du monde 1 (" + q + "/30)",
+                : "Pêche 20 espèces du monde 1 (" + q + "/20)",
             q4 = t.filter(function (i) {
               return PEF.some(function (f) {
                 return f.id === i && 2 === f.wd;
               });
             }).length,
-            lk4 = "Pêche 30 espèces du monde 2 (" + q4 + "/30)";
+            lk4 = "Pêche 25 espèces du monde 2 (" + q4 + "/25)";
           e.onclick = function (x) {
             x.target === e && e.querySelector(".pewp") && ((e.hidden = !0), (e.innerHTML = ""));
           };
@@ -2004,12 +2004,12 @@
               "🔒 Monde 2 : " +
                 (Date.now() < new Date(2026, 10, 28, 10).getTime()
                   ? "disponible samedi 28 novembre à 10 h."
-                  : "pêche 30 espèces du monde 1."),
+                  : "pêche 20 espèces du monde 1."),
             );
           if (3 === n && !(peXr() || peXm() || peU3()))
             return msg("🔒 Monde des fêtes : pas encore disponible.");
           if (4 === n && !peU4())
-            return msg(peCuF() ? "🔒 Monde Cuisine : pêche 30 espèces du monde 2." : "🍲 Monde Cuisine : bientôt !");
+            return msg(peCuF() ? "🔒 Monde Cuisine : pêche 25 espèces du monde 2." : "🍲 Monde Cuisine : bientôt !");
           if (e) {
             e.hidden = !0;
             e.innerHTML = "";

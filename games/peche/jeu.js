@@ -227,7 +227,7 @@ function peUn() {
     if (Date.now() < new Date(2026, 10, 28, 10).getTime()) return !1;
     if (st.get("pe:u2", 0)) return !0;
     const q = peSn().filter((i) => PEF.some((f) => f.id === i && !f.x && !f.wd)).length;
-    if (q >= 30) {
+    if (q >= 20) {
       st.set("pe:u2", 1);
       return !0;
     }
@@ -241,10 +241,19 @@ function peU3() {
     return !1;
   }
 }
-// Monde Cuisine (4) : espèces wd 4 ; ouvert après 30 espèces du monde 2.
+// Monde Cuisine (4) : espèces wd 4 ; ouvert après 25 espèces du monde 2.
 // Tant qu'aucune espèce wd 4 n'existe (étape 1), le monde n'est ouvert qu'en aperçu : mode illimité ou artifact (iframe).
+// Sortie pour les joueurs : samedi 19 décembre 2026 à 9 h 59 (heure de l'appareil), comme les autres nouveautés.
+// Avant : visible seulement en mode illimité ou dans l'artifact (iframe) pour les essais.
+function peCuS() {
+  try {
+    return Date.now() >= new Date(2026, 11, 19, 9, 59).getTime() || ("function" == typeof UNL && UNL()) || window.top !== window;
+  } catch (e) {
+    return !0;
+  }
+}
 function peCuF() {
-  return PEF.some((f) => 4 === f.wd);
+  return PEF.some((f) => 4 === f.wd) && peCuS();
 }
 function peCuAp() {
   try {
@@ -259,7 +268,7 @@ function peU4() {
     if (!peCuF()) return peCuAp();
     if (st.get("pe:u4", 0)) return !0;
     const q = peSn().filter((i) => PEF.some((f) => f.id === i && 2 === f.wd)).length;
-    if (q >= 30) {
+    if (q >= 25) {
       st.set("pe:u4", 1);
       return !0;
     }
@@ -584,9 +593,9 @@ function pePlay() {
           return msg(
             Date.now() < new Date(2026, 10, 28, 10).getTime()
               ? "🔒 Monde 2 : disponible samedi 28 novembre à 10 h."
-              : "🔒 Monde 2 : pêche 30 espèces du monde 1.",
+              : "🔒 Monde 2 : pêche 20 espèces du monde 1.",
           );
-        if (4 === w && !peU4()) return msg("🔒 Monde Cuisine : pêche 30 espèces du monde 2.");
+        if (4 === w && !peU4()) return msg("🔒 Monde Cuisine : pêche 25 espèces du monde 2.");
         if (3 === w && !(peXr() || peXm() || peU3())) return msg("🔒 Monde des fêtes : dès le 1er décembre.");
         act.__s.w = w;
         act.peAl();
