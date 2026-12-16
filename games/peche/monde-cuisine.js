@@ -203,7 +203,11 @@
         '<b>🧾 Commande de Zeni</b><span class="pccm-i">' +
         c.f
           .map(function (k, i) {
-            return '<i class="' + (c.g[i] ? "ok" : "") + '">' + FAM[k][0] + "</i>";
+            // case remplie : le dessin du poisson pêché ; sinon l'image de la famille demandée
+            var f = c.g[i] && PEF.find(function (x) {
+              return x.id === c.g[i];
+            });
+            return f ? '<i class="ok" title="' + f.n + '">' + fishSVG(f) + "</i>" : "<i" + (c.g[i] ? ' class="ok"' : "") + ">" + FAM[k][0] + "</i>";
           })
           .join("") +
         "</span><small>" + nb + " / 3</small></button>"
@@ -214,6 +218,12 @@
       if (!sc || !sc.classList.contains("pewd4") || !peCuF()) return;
       var t = sc.querySelector(".pccm");
       t ? (t.outerHTML = ticket()) : sc.insertAdjacentHTML("beforeend", ticket());
+      // sous le bouton retour (et la ligne Règles) : on mesure la barre du haut
+      try {
+        var b = document.querySelector("#peg .pet"),
+          n = sc.querySelector(".pccm");
+        if (b && n) n.style.top = Math.max(8, Math.round(b.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + 10)) + "px";
+      } catch (x) {}
     };
     window.PECMD = {
       ticket: majTicket,
@@ -227,7 +237,7 @@
               return x === k && !c.g[j];
             });
           if (i < 0) return "";
-          c.g[i] = 1;
+          c.g[i] = f.id;
           var fini = c.g.every(Boolean);
           if (fini) {
             st.set("pe:cmd", { f: [], g: [], n: (c.n || 0) + 1 });

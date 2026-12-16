@@ -100338,7 +100338,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1884 · gs1136";
+const APPV = "v1885 · gs1137";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -176841,7 +176841,11 @@ body.calm .wlf .wlart {
         '<b>🧾 Commande de Zeni</b><span class="pccm-i">' +
         c.f
           .map(function (k, i) {
-            return '<i class="' + (c.g[i] ? "ok" : "") + '">' + FAM[k][0] + "</i>";
+            // case remplie : le dessin du poisson pêché ; sinon l'image de la famille demandée
+            var f = c.g[i] && PEF.find(function (x) {
+              return x.id === c.g[i];
+            });
+            return f ? '<i class="ok" title="' + f.n + '">' + fishSVG(f) + "</i>" : "<i" + (c.g[i] ? ' class="ok"' : "") + ">" + FAM[k][0] + "</i>";
           })
           .join("") +
         "</span><small>" + nb + " / 3</small></button>"
@@ -176852,6 +176856,12 @@ body.calm .wlf .wlart {
       if (!sc || !sc.classList.contains("pewd4") || !peCuF()) return;
       var t = sc.querySelector(".pccm");
       t ? (t.outerHTML = ticket()) : sc.insertAdjacentHTML("beforeend", ticket());
+      // sous le bouton retour (et la ligne Règles) : on mesure la barre du haut
+      try {
+        var b = document.querySelector("#peg .pet"),
+          n = sc.querySelector(".pccm");
+        if (b && n) n.style.top = Math.max(8, Math.round(b.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + 10)) + "px";
+      } catch (x) {}
     };
     window.PECMD = {
       ticket: majTicket,
@@ -176865,7 +176875,7 @@ body.calm .wlf .wlart {
               return x === k && !c.g[j];
             });
           if (i < 0) return "";
-          c.g[i] = 1;
+          c.g[i] = f.id;
           var fini = c.g.every(Boolean);
           if (fini) {
             st.set("pe:cmd", { f: [], g: [], n: (c.n || 0) + 1 });
@@ -177085,7 +177095,7 @@ body:not(#zz):not(#zy) .pewd4 .sb.buy {
 .pewd4 .pccm {
   position: absolute;
   left: 3%;
-  top: 5%;
+  top: 96px;
   z-index: 4;
   display: flex;
   flex-direction: column;
@@ -177119,8 +177129,8 @@ body:not(#zz):not(#zy) .pewd4 .sb.buy {
 .pewd4 .pccm-i i {
   font-style: normal;
   font-size: 18px;
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -177129,6 +177139,7 @@ body:not(#zz):not(#zy) .pewd4 .sb.buy {
   filter: grayscale(0.6);
   opacity: 0.75;
 }
+.pewd4 .pccm-i i svg { width: 30px; height: 24px; display: block; }
 .pewd4 .pccm-i i.ok {
   border: 1.5px solid #3a8a2a;
   background: rgba(90, 184, 74, 0.22);
