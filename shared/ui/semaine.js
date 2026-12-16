@@ -15,7 +15,7 @@
     ["2026-12-15", "f", "🕹️", "Plus de flash sombre en quittant la salle de jeux."],
     ["2026-12-15", "n", "🗓️", "Chaque samedi, le résumé de ta semaine dans les notifications."],
     ["2026-12-19", "n", "⚓", "Nouvelle collection de cartes : Le port des amis."],
-    ["2026-12-19", "n", "🍲", "Pêche : nouveau monde Cuisine du géant, avec 100 poissons gourmands à attraper."],
+    ["2026-12-19", "n", "🍲", "Pêche : nouveau monde Cuisine du géant, avec 100 poissons gourmands et les commandes de Zeni."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan."],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses."],
     ["2027-01-09", "n", "🕹️", "Nouvelle collection de cartes : La salle d’arcade."],

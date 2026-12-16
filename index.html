@@ -85182,9 +85182,13 @@ function pePlay() {
         sfx("l" === e.r ? 990 : 784, 0.35),
         vib("l" === e.r ? [40, 60, 40, 60, 80] : [20, 30, 20]),
         g(""));
+      let cm = "";
+      try {
+        cm = (window.PECMD && PECMD.prise(e)) || "";
+      } catch (x) {}
       const o = $("#peov");
       ((o.hidden = !1),
-        (o.innerHTML = `<div class="pecard pr${e.r}"><small style="color:${t.c}">${t.n}${n ? " · nouveau !" : ""}</small><div class="pefi">${fishSVG(e)}</div><h2>${e.n}</h2><p>${n ? "Première prise de cette espèce : elle entre dans l’almanach (elle ne se vend pas)." : "Doublon : il va dans ton panier. Vends-le " + t.v + " 🫧" + (e.aq ? " ou offre-le à l’aquarium" : "") + "."}</p><button class="btn" data-a="peOk">${n ? "Continuer" : "Dans le panier"}</button></div>`));
+        (o.innerHTML = `<div class="pecard pr${e.r}"><small style="color:${t.c}">${t.n}${n ? " · nouveau !" : ""}</small><div class="pefi">${fishSVG(e)}</div><h2>${e.n}</h2><p>${n ? "Première prise de cette espèce : elle entre dans l’almanach (elle ne se vend pas)." : "Doublon : il va dans ton panier. Vends-le " + t.v + " 🫧" + (e.aq ? " ou offre-le à l’aquarium" : "") + "."}</p>${cm}<button class="btn" data-a="peOk">${n ? "Continuer" : "Dans le panier"}</button></div>`));
     },
     S = (e) => {
       if ("reel" !== l.st) return;
@@ -85203,7 +85207,7 @@ function pePlay() {
   (Input.sur(
     "toucher",
     (_, { evt: e }) => {
-      if (e.target.closest && e.target.closest(".pedk")) return;
+      if (e.target.closest && e.target.closest(".pedk,.pccm")) return;
       if ("idle" === l.st) {
         const t = a.getBoundingClientRect();
         E(...pexs(e.clientX - t.left, e.clientY - t.top, t.width, t.height));
@@ -85234,8 +85238,9 @@ function pePlay() {
       peHold: () => {},
       peOk: () => {
         const e = $("#peov");
-        (e && ((e.hidden = !0), (e.innerHTML = "")),
-          msg(peXm() ? "Touche un trou dans la glace pour relancer." : "Touche le lac pour relancer."));
+        e && ((e.hidden = !0), (e.innerHTML = ""));
+        if (window.PECMD && PECMD.recompense()) return void PEC();
+        msg(peXm() ? "Touche un trou dans la glace pour relancer." : "Touche le lac pour relancer.");
       },
       peBag: () => L(),
       peBook: () => act.peAl(),
@@ -100333,7 +100338,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1883 · gs1135";
+const APPV = "v1884 · gs1136";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -162821,7 +162826,7 @@ body.calm.xs-medit .znvw::after {
     ["2026-12-15", "f", "🕹️", "Plus de flash sombre en quittant la salle de jeux."],
     ["2026-12-15", "n", "🗓️", "Chaque samedi, le résumé de ta semaine dans les notifications."],
     ["2026-12-19", "n", "⚓", "Nouvelle collection de cartes : Le port des amis."],
-    ["2026-12-19", "n", "🍲", "Pêche : nouveau monde Cuisine du géant, avec 100 poissons gourmands à attraper."],
+    ["2026-12-19", "n", "🍲", "Pêche : nouveau monde Cuisine du géant, avec 100 poissons gourmands et les commandes de Zeni."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan."],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses."],
     ["2027-01-09", "n", "🕹️", "Nouvelle collection de cartes : La salle d’arcade."],
@@ -176778,6 +176783,7 @@ body.calm .wlf .wlart {
         v.style.animationDelay = -i * 1.9 + "s";
         sc.appendChild(v);
       }
+      majTicket();
       setTimeout(function () {
         try {
           msg(
@@ -176789,6 +176795,105 @@ body.calm .wlf .wlart {
       }, 700);
     }
     window.PECU = { bg: bg, monter: monter };
+
+    /* ---------- Commande de Zeni : 3 poissons par famille, sans chrono ; remplie = un coffre ---------- */
+    // familles = blocs de 20 espèces du monde Cuisine (ck01–ck20 boulangerie, … ck81–ck100 sucré)
+    var FAM = [
+      ["🥖", "boulanger", "boulangers"],
+      ["🧀", "fromager", "fromagers"],
+      ["🍓", "fruité", "fruités"],
+      ["🧂", "salé", "salés"],
+      ["🍬", "sucré", "sucrés"],
+    ];
+    var famDe = function (f) {
+      var m = f && 4 === f.wd && /^ck(\d+)$/.exec(f.id);
+      return m ? Math.min(4, Math.floor((+m[1] - 1) / 20)) : -1;
+    };
+    var lire = function () {
+      var c = st.get("pe:cmd", null);
+      if (!c || !c.f || 3 !== c.f.length) {
+        c = { f: [], g: [0, 0, 0], n: (c && c.n) || 0 };
+        for (var i = 0; i < 3; i++) c.f.push(Math.floor(Math.random() * 5));
+        c.f.sort();
+        st.set("pe:cmd", c);
+      }
+      return c;
+    };
+    var phrase = function (c) {
+      var n = {},
+        o = [];
+      c.f.forEach(function (k) {
+        n[k] = (n[k] || 0) + 1;
+      });
+      Object.keys(n).forEach(function (k) {
+        var F = FAM[k],
+          q = n[k];
+        o.push(1 === q ? "un poisson " + F[1] : (2 === q ? "deux" : "trois") + " poissons " + F[2]);
+      });
+      var t = o.length > 1 ? o.slice(0, -1).join(", ") + " et " + o[o.length - 1] : o[0];
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    };
+    var ticket = function () {
+      var c = lire(),
+        nb = c.g.filter(Boolean).length;
+      return (
+        '<button class="pccm" data-a="peCmd" aria-label="Commande de Zeni : ' + phrase(c) + ", " + nb + ' sur 3">' +
+        '<b>🧾 Commande de Zeni</b><span class="pccm-i">' +
+        c.f
+          .map(function (k, i) {
+            return '<i class="' + (c.g[i] ? "ok" : "") + '">' + FAM[k][0] + "</i>";
+          })
+          .join("") +
+        "</span><small>" + nb + " / 3</small></button>"
+      );
+    };
+    var majTicket = function () {
+      var sc = document.getElementById("pesc");
+      if (!sc || !sc.classList.contains("pewd4") || !peCuF()) return;
+      var t = sc.querySelector(".pccm");
+      t ? (t.outerHTML = ticket()) : sc.insertAdjacentHTML("beforeend", ticket());
+    };
+    window.PECMD = {
+      ticket: majTicket,
+      // appelé à chaque prise (jeu.js) ; renvoie une ligne pour la fiche de prise
+      prise: function (f) {
+        try {
+          var k = famDe(f);
+          if (k < 0 || 4 !== peWd()) return "";
+          var c = lire(),
+            i = c.f.findIndex(function (x, j) {
+              return x === k && !c.g[j];
+            });
+          if (i < 0) return "";
+          c.g[i] = 1;
+          var fini = c.g.every(Boolean);
+          if (fini) {
+            st.set("pe:cmd", { f: [], g: [], n: (c.n || 0) + 1 });
+            st.set("pe:cmdr", 1);
+          } else st.set("pe:cmd", c);
+          setTimeout(majTicket, 0);
+          return (
+            '<p class="pccm-l">🧾 ' +
+            (fini ? "Commande de Zeni remplie ! Un coffre t’attend." : "Pour la commande de Zeni : " + c.g.filter(Boolean).length + " / 3") +
+            "</p>"
+          );
+        } catch (x) {
+          return "";
+        }
+      },
+      // à la fermeture de la fiche : vrai s'il faut ouvrir le coffre de la commande
+      recompense: function () {
+        if (!st.get("pe:cmdr", 0)) return !1;
+        st.set("pe:cmdr", 0);
+        setTimeout(majTicket, 0);
+        return !0;
+      },
+    };
+    if (window.act)
+      act.peCmd = function () {
+        var c = lire();
+        msg("🧾 Zeni voudrait : " + phrase(c).charAt(0).toLowerCase() + phrase(c).slice(1) + ". Pas de chrono, prends ton temps !");
+      };
 
     // Mini-tutoriel du monde (après le tutoriel de la Pêche)
     if (window.TJ) {
@@ -176830,6 +176935,31 @@ body.calm .wlf .wlart {
               return P().st !== "idle";
             },
             t: "Touche le <b>bouillon</b> pour lancer ta ligne, comme sur le lac.",
+          },
+        ],
+      });
+      TJ.ajouter("peche-commande", {
+        pause: !0,
+        ecran: function () {
+          return (
+            cur === "peche" &&
+            TJ.vu("peche-cuisine") !== 0 &&
+            !!q("#pesc.pewd4 .pccm") &&
+            P().st === "idle" &&
+            !q("#peov:not([hidden])")
+          );
+        },
+        garde: function () {
+          return cur === "peche" && !!q("#pesc.pewd4 .pccm");
+        },
+        etapes: [
+          {
+            sel: ".pccm",
+            t: "Zeni a passé une <b>commande</b> ! Chaque image montre une famille de poissons : 🥖 boulanger, 🧀 fromager, 🍓 fruité, 🧂 salé, 🍬 sucré.",
+          },
+          {
+            sel: ".pccm",
+            t: "Pêche-les dans l’ordre que tu veux, sans chrono. Une commande remplie te donne un <b>coffre</b>, puis Zeni en passe une autre.",
           },
         ],
       });
@@ -176936,6 +177066,78 @@ body.calm .wlf .wlart {
 .pcfo{animation:pcfo 1.4s linear infinite}
 @keyframes pcfo{to{stroke-dashoffset:-14}}
 @media (prefers-reduced-motion:reduce){.pcbr,.pcsc,.pcno,.pcbu,.pcfl,.pcvn,.pcch,.pcst,.pcfo{animation:none}}
+/* boutons du monde Cuisine : titre du monde et Vendre en cuivre de casserole (au lieu du bleu marine de l'app) */
+body:not(#zz):not(#zy) .pewd4 .pet b.pewt,
+body:not(#zz):not(#zy) .pewd4 .sb:not(.buy) {
+  background: radial-gradient(circle at 30% 20%, rgba(255, 236, 200, 0.55) 0 2px, transparent 3px), linear-gradient(180deg, #f0a25a, #b8581e 70%, #8a3c12) !important;
+  border: 2px solid #5a2a10 !important;
+  box-shadow: inset 0 1.5px 0 rgba(255, 240, 210, 0.7), inset 0 -2px 0 rgba(90, 30, 8, 0.35), 0 3px 0 #5a2a10, 0 5px 10px rgba(40, 16, 6, 0.35) !important;
+  color: #fff4e0 !important;
+  text-shadow: 0 1px 1px rgba(70, 24, 6, 0.6) !important;
+}
+body:not(#zz):not(#zy) .pewd4 .sb:not(.buy):active { background: linear-gradient(180deg, #d88a46, #9a4616) !important; }
+body:not(#zz):not(#zy) .pewd4 .sb.buy {
+  background: linear-gradient(180deg, #8ac85a, #4a8a2a) !important;
+  border: 2px solid #2a4a14 !important;
+  color: #fbffe8 !important;
+}
+/* Commande de Zeni : petit ticket épinglé au mur de la cuisine */
+.pewd4 .pccm {
+  position: absolute;
+  left: 3%;
+  top: 5%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 10px 7px;
+  border: 0;
+  border-radius: 4px 4px 10px 10px;
+  background: linear-gradient(#fffaf0, #f4e6cc);
+  color: #4a2a14;
+  font: inherit;
+  box-shadow: 0 3px 8px rgba(40, 16, 6, 0.35);
+  transform: rotate(-3deg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pewd4 .pccm::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a6a, #c0301c);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.pewd4 .pccm b { font-size: 11px; letter-spacing: 0.02em; color: #8a3a14; }
+.pewd4 .pccm-i { display: flex; gap: 4px; }
+.pewd4 .pccm-i i {
+  font-style: normal;
+  font-size: 18px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(138, 58, 20, 0.1);
+  border: 1.5px dashed rgba(138, 58, 20, 0.45);
+  filter: grayscale(0.6);
+  opacity: 0.75;
+}
+.pewd4 .pccm-i i.ok {
+  border: 1.5px solid #3a8a2a;
+  background: rgba(90, 184, 74, 0.22);
+  filter: none;
+  opacity: 1;
+}
+.pewd4 .pccm small { font-size: 11px; font-weight: 700; color: #6a4a2a; }
+.pewd4 .pccm:active { transform: rotate(-3deg) scale(0.96); }
+.pewd4 .pccm-l { margin: 4px 0 10px; font-weight: 700; color: #ffd08a; }
 </style>
 
 <script>(function () {

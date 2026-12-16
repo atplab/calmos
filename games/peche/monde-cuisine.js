@@ -145,6 +145,7 @@
         v.style.animationDelay = -i * 1.9 + "s";
         sc.appendChild(v);
       }
+      majTicket();
       setTimeout(function () {
         try {
           msg(
@@ -156,6 +157,105 @@
       }, 700);
     }
     window.PECU = { bg: bg, monter: monter };
+
+    /* ---------- Commande de Zeni : 3 poissons par famille, sans chrono ; remplie = un coffre ---------- */
+    // familles = blocs de 20 espèces du monde Cuisine (ck01–ck20 boulangerie, … ck81–ck100 sucré)
+    var FAM = [
+      ["🥖", "boulanger", "boulangers"],
+      ["🧀", "fromager", "fromagers"],
+      ["🍓", "fruité", "fruités"],
+      ["🧂", "salé", "salés"],
+      ["🍬", "sucré", "sucrés"],
+    ];
+    var famDe = function (f) {
+      var m = f && 4 === f.wd && /^ck(\d+)$/.exec(f.id);
+      return m ? Math.min(4, Math.floor((+m[1] - 1) / 20)) : -1;
+    };
+    var lire = function () {
+      var c = st.get("pe:cmd", null);
+      if (!c || !c.f || 3 !== c.f.length) {
+        c = { f: [], g: [0, 0, 0], n: (c && c.n) || 0 };
+        for (var i = 0; i < 3; i++) c.f.push(Math.floor(Math.random() * 5));
+        c.f.sort();
+        st.set("pe:cmd", c);
+      }
+      return c;
+    };
+    var phrase = function (c) {
+      var n = {},
+        o = [];
+      c.f.forEach(function (k) {
+        n[k] = (n[k] || 0) + 1;
+      });
+      Object.keys(n).forEach(function (k) {
+        var F = FAM[k],
+          q = n[k];
+        o.push(1 === q ? "un poisson " + F[1] : (2 === q ? "deux" : "trois") + " poissons " + F[2]);
+      });
+      var t = o.length > 1 ? o.slice(0, -1).join(", ") + " et " + o[o.length - 1] : o[0];
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    };
+    var ticket = function () {
+      var c = lire(),
+        nb = c.g.filter(Boolean).length;
+      return (
+        '<button class="pccm" data-a="peCmd" aria-label="Commande de Zeni : ' + phrase(c) + ", " + nb + ' sur 3">' +
+        '<b>🧾 Commande de Zeni</b><span class="pccm-i">' +
+        c.f
+          .map(function (k, i) {
+            return '<i class="' + (c.g[i] ? "ok" : "") + '">' + FAM[k][0] + "</i>";
+          })
+          .join("") +
+        "</span><small>" + nb + " / 3</small></button>"
+      );
+    };
+    var majTicket = function () {
+      var sc = document.getElementById("pesc");
+      if (!sc || !sc.classList.contains("pewd4") || !peCuF()) return;
+      var t = sc.querySelector(".pccm");
+      t ? (t.outerHTML = ticket()) : sc.insertAdjacentHTML("beforeend", ticket());
+    };
+    window.PECMD = {
+      ticket: majTicket,
+      // appelé à chaque prise (jeu.js) ; renvoie une ligne pour la fiche de prise
+      prise: function (f) {
+        try {
+          var k = famDe(f);
+          if (k < 0 || 4 !== peWd()) return "";
+          var c = lire(),
+            i = c.f.findIndex(function (x, j) {
+              return x === k && !c.g[j];
+            });
+          if (i < 0) return "";
+          c.g[i] = 1;
+          var fini = c.g.every(Boolean);
+          if (fini) {
+            st.set("pe:cmd", { f: [], g: [], n: (c.n || 0) + 1 });
+            st.set("pe:cmdr", 1);
+          } else st.set("pe:cmd", c);
+          setTimeout(majTicket, 0);
+          return (
+            '<p class="pccm-l">🧾 ' +
+            (fini ? "Commande de Zeni remplie ! Un coffre t’attend." : "Pour la commande de Zeni : " + c.g.filter(Boolean).length + " / 3") +
+            "</p>"
+          );
+        } catch (x) {
+          return "";
+        }
+      },
+      // à la fermeture de la fiche : vrai s'il faut ouvrir le coffre de la commande
+      recompense: function () {
+        if (!st.get("pe:cmdr", 0)) return !1;
+        st.set("pe:cmdr", 0);
+        setTimeout(majTicket, 0);
+        return !0;
+      },
+    };
+    if (window.act)
+      act.peCmd = function () {
+        var c = lire();
+        msg("🧾 Zeni voudrait : " + phrase(c).charAt(0).toLowerCase() + phrase(c).slice(1) + ". Pas de chrono, prends ton temps !");
+      };
 
     // Mini-tutoriel du monde (après le tutoriel de la Pêche)
     if (window.TJ) {
@@ -197,6 +297,31 @@
               return P().st !== "idle";
             },
             t: "Touche le <b>bouillon</b> pour lancer ta ligne, comme sur le lac.",
+          },
+        ],
+      });
+      TJ.ajouter("peche-commande", {
+        pause: !0,
+        ecran: function () {
+          return (
+            cur === "peche" &&
+            TJ.vu("peche-cuisine") !== 0 &&
+            !!q("#pesc.pewd4 .pccm") &&
+            P().st === "idle" &&
+            !q("#peov:not([hidden])")
+          );
+        },
+        garde: function () {
+          return cur === "peche" && !!q("#pesc.pewd4 .pccm");
+        },
+        etapes: [
+          {
+            sel: ".pccm",
+            t: "Zeni a passé une <b>commande</b> ! Chaque image montre une famille de poissons : 🥖 boulanger, 🧀 fromager, 🍓 fruité, 🧂 salé, 🍬 sucré.",
+          },
+          {
+            sel: ".pccm",
+            t: "Pêche-les dans l’ordre que tu veux, sans chrono. Une commande remplie te donne un <b>coffre</b>, puis Zeni en passe une autre.",
           },
         ],
       });

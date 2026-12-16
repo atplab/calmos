@@ -530,9 +530,13 @@ function pePlay() {
         sfx("l" === e.r ? 990 : 784, 0.35),
         vib("l" === e.r ? [40, 60, 40, 60, 80] : [20, 30, 20]),
         g(""));
+      let cm = "";
+      try {
+        cm = (window.PECMD && PECMD.prise(e)) || "";
+      } catch (x) {}
       const o = $("#peov");
       ((o.hidden = !1),
-        (o.innerHTML = `<div class="pecard pr${e.r}"><small style="color:${t.c}">${t.n}${n ? " · nouveau !" : ""}</small><div class="pefi">${fishSVG(e)}</div><h2>${e.n}</h2><p>${n ? "Première prise de cette espèce : elle entre dans l’almanach (elle ne se vend pas)." : "Doublon : il va dans ton panier. Vends-le " + t.v + " 🫧" + (e.aq ? " ou offre-le à l’aquarium" : "") + "."}</p><button class="btn" data-a="peOk">${n ? "Continuer" : "Dans le panier"}</button></div>`));
+        (o.innerHTML = `<div class="pecard pr${e.r}"><small style="color:${t.c}">${t.n}${n ? " · nouveau !" : ""}</small><div class="pefi">${fishSVG(e)}</div><h2>${e.n}</h2><p>${n ? "Première prise de cette espèce : elle entre dans l’almanach (elle ne se vend pas)." : "Doublon : il va dans ton panier. Vends-le " + t.v + " 🫧" + (e.aq ? " ou offre-le à l’aquarium" : "") + "."}</p>${cm}<button class="btn" data-a="peOk">${n ? "Continuer" : "Dans le panier"}</button></div>`));
     },
     S = (e) => {
       if ("reel" !== l.st) return;
@@ -551,7 +555,7 @@ function pePlay() {
   (Input.sur(
     "toucher",
     (_, { evt: e }) => {
-      if (e.target.closest && e.target.closest(".pedk")) return;
+      if (e.target.closest && e.target.closest(".pedk,.pccm")) return;
       if ("idle" === l.st) {
         const t = a.getBoundingClientRect();
         E(...pexs(e.clientX - t.left, e.clientY - t.top, t.width, t.height));
@@ -582,8 +586,9 @@ function pePlay() {
       peHold: () => {},
       peOk: () => {
         const e = $("#peov");
-        (e && ((e.hidden = !0), (e.innerHTML = "")),
-          msg(peXm() ? "Touche un trou dans la glace pour relancer." : "Touche le lac pour relancer."));
+        e && ((e.hidden = !0), (e.innerHTML = ""));
+        if (window.PECMD && PECMD.recompense()) return void PEC();
+        msg(peXm() ? "Touche un trou dans la glace pour relancer." : "Touche le lac pour relancer.");
       },
       peBag: () => L(),
       peBook: () => act.peAl(),
