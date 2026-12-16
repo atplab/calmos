@@ -101337,7 +101337,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1898 · gs1150";
+const APPV = "v1899 · gs1151";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -105095,7 +105095,7 @@ const AQT = [
   [2150, 1200],
 ];
 const AQR3 = [5, 10];
-const aqWinter = () => UNL() || Date.now() >= new Date(2027, 0, 10, 10).getTime();
+const aqWinter = () => UNL() || Date.now() >= new Date(2027, 0, 9, 10).getTime();
 const aqFC = (e) =>
   e.pk ? "pol" : e.lk || e.ev ? "ev" : e.mar || ["hippo", "raie", "tortue", "meduse", "raieaur"].includes(e.id) ? "mar" : "fish";
 const AQFG = [
@@ -190442,10 +190442,10 @@ body:not(#zz) .ccgh.on {
         .replace(/href="#([^"]+)"/g, (m, i) => (S.has(i) ? `href="#${i}${k}"` : m));
     };
   }
-  /* Le Pack Polaire n'apparaît qu'à partir du 27 décembre 2026 */
+  /* Le Pack Polaire n’apparaît qu’à partir du samedi 26 décembre 2026 à 10 h */
   /* chaque pack a sa date d'ouverture (dt) ; sans argument = Pack Polaire */
   /* demandé (déc. 2026) : les packs restent cachés avant leur date, même en mode illimité */
-  const pkOpen = (k) => (typeof UNL === "function" && UNL()) || Date.now() >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 27, 10).getTime()); /* mode illimité : tous les packs visibles (demandé) */
+  const pkOpen = (k) => (typeof UNL === "function" && UNL()) || Date.now() >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 26, 10).getTime()); /* mode illimité : tous les packs visibles (demandé) */
   window.pkOpen = pkOpen;
 
   /* ---------- Pack Polaire : possession, injection dans chaque aquarium ---------- */
@@ -190457,7 +190457,7 @@ body:not(#zz) .ccgh.on {
       f: ["phoque", "bebeping", "beluga", "narval"],
       d: ["pglace", "psapin", "pgrotte"],
       w: "polaire",
-      dt: new Date(2026, 11, 27, 10).getTime(),
+      dt: new Date(2026, 11, 26, 10).getTime(),
     },
   };
   window.PKS = PKS;

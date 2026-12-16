@@ -4,7 +4,7 @@ const AQT = [
   [2150, 1200],
 ];
 const AQR3 = [5, 10];
-const aqWinter = () => UNL() || Date.now() >= new Date(2027, 0, 10, 10).getTime();
+const aqWinter = () => UNL() || Date.now() >= new Date(2027, 0, 9, 10).getTime();
 const aqFC = (e) =>
   e.pk ? "pol" : e.lk || e.ev ? "ev" : e.mar || ["hippo", "raie", "tortue", "meduse", "raieaur"].includes(e.id) ? "mar" : "fish";
 const AQFG = [
