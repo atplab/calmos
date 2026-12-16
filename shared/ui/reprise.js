@@ -29,6 +29,7 @@ function resume() {
       (1e9 <= nl(e) && st.set("ski:" + e, st.get("ski:" + e, 0) + 1),
       st.set("k:" + ckey(e).slice(2) + ":" + t, !0),
       st.set("last", { g: e, daily: !1, lv: t, date: today, done: 1 }),
+      "function" == typeof rjAdd && rjAdd(e, t, 1),
       (isX(e, t) ? t < nl(e) + xnl(e) - 1 : t < nl(e) - 1)
         ? (start(e, !1, t + 1), msg("Niveau passé, sans bulles : tu pourras y revenir."))
         : hub(e));

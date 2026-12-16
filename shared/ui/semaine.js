@@ -14,6 +14,7 @@
     ["2026-12-15", "c", "🎱", "Billard et air hockey : nouvel écran « En ligne avec un ami »."],
     ["2026-12-15", "f", "🕹️", "Plus de flash sombre en quittant la salle de jeux."],
     ["2026-12-15", "n", "🗓️", "Chaque samedi, le résumé de ta semaine dans les notifications."],
+    ["2026-12-16", "c", "🕹️", "Page des jeux : tes 10 derniers jeux défilent en haut, avec une image du jeu. Touche-en un pour l’ouvrir, ▶ pour reprendre."],
     ["2026-12-19", "n", "⚓", "Nouvelle collection de cartes : Le port des amis."],
     ["2026-12-19", "n", "🍲", "Pêche : nouveau monde Cuisine du géant, avec 100 poissons gourmands, les commandes de Zeni et de rares bulles de cuisson."],
     ["2026-12-19", "n", "❄️", "Déco de la semaine : la boule à neige de Zeni, à gagner ensemble au port des amis."],

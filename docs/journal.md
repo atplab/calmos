@@ -243,3 +243,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1891 · gs1143 : mode illimité : toutes les décos de la semaine (même futures) visibles et achetables en boutique (boutique-v2.js etat). Joueurs inchangés.
 - v1892 · gs1144 : décos de la semaine des fêtes agrandies d'environ 50 % (w 24/23/28/20/30).
 - v1893 · gs1145 : horloge de minuit (w 28) et dragon de corail (w 36) encore agrandis.
+- v1894 · gs1146 : « Tes derniers jeux » remplace la carte « Dernière partie » : carrousel des 10 derniers jeux (clé locale rj, non synchronisée), scène SVG de chaque jeu en fond (scenes-jeux.js, fondu sombre), tuile = lobby (act.open), ▶ = reprendre ou niveau suivant (derniers-jeux.js/.css).
