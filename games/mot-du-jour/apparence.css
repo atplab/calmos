@@ -3,7 +3,7 @@
   background-size: 120px;
 }
 .wdw {
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 .wnote {
   margin: 2px 0 0;
@@ -654,3 +654,122 @@ h2.s {
     opacity: 0;
   }
 }
+
+/* Bouton de la page Jeux (maquette E « hublot compact », déc. 2026) */
+.wdb{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;height:66px;padding:0 12px 0 9px;border-radius:20px;border:2px solid #3a1f10;background:radial-gradient(circle at 74% 22%,rgba(255,255,255,.16) 0 1.4px,transparent 2.4px),radial-gradient(circle at 55% 30%,rgba(255,255,255,.12) 0 1px,transparent 2px),linear-gradient(180deg,#22357a,#2f64a2);box-shadow:0 5px 0 #17265a,0 5px 0 2px #3a1f10,0 10px 16px rgba(0,0,0,.3);color:#fff3e0;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s}
+.wdb:active{transform:translateY(4px);box-shadow:0 1px 0 #17265a,0 1px 0 2px #3a1f10,0 4px 8px rgba(0,0,0,.3)}
+.wdb:focus-visible{outline:3px solid #ffe39a;outline-offset:3px}
+.wdb-sab{position:absolute;left:0;right:0;bottom:0;width:100%;height:16px;pointer-events:none}
+.wdb-sab path{fill:#e9c896}.wdb-sab path.l{fill:none;stroke:#3a1f10;stroke-width:1.4}
+.wdb-hb{position:relative;flex:none;width:52px;height:52px;box-sizing:border-box;border-radius:50%;border:5px solid #e0ab55;box-shadow:0 0 0 2px #3a1f10,inset 0 0 0 1.5px #3a1f10,inset 0 4px 7px rgba(0,0,0,.25);background:radial-gradient(circle at 35% 30%,#6fc0e6,#2b6aa6 70%);display:grid;place-items:center}
+.wdb.rate .wdb-hb{background:radial-gradient(circle at 35% 30%,#5a7fb0,#243f74 70%)}
+.wdb-hb>svg{width:22px;height:22px}.wdb-hb>svg path{fill:#fff3c4;stroke:#3a1f10;stroke-width:1.4;stroke-linejoin:round}
+.wdb-tl{width:24px;height:24px;box-sizing:border-box;border-radius:6px;border:1.4px solid #4a2210;display:grid;place-items:center;font:700 14px/1 Fraunces,Georgia,serif;color:#3d1f0c;background:linear-gradient(180deg,#f7e2bb,#e4bb7d);box-shadow:0 2px 0 #a86f35;transform:rotate(-8deg)}
+.wdb-tl.ok{background:#3f8a5e;transform:none}.wdb-tl svg{width:14px;height:14px}.wdb-tl svg path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.wdb-bu{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.15)}
+.wdb-mg{display:grid;grid-template-columns:repeat(5,5px);gap:1.5px}.wdb-mg i{height:5px;border-radius:1.5px;background:#8a857c}.wdb-mg i.pr{background:#e9c25a}.wdb-mg i.ok{background:#4fa271}
+.wdb-tx{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.wdb-tx b{font:700 19px/1.1 Fraunces,Georgia,serif;color:#fff3e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdb-tx small{font-size:12.5px;font-weight:700;color:#d3e3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdb-g{position:relative;flex:none;height:36px;min-width:36px;box-sizing:border-box;padding:0 14px;display:grid;place-items:center;border:1.6px solid #4a2210;border-radius:18px 22px 19px 23px/20px 17px 22px 18px;font:900 14px "Nunito Sans",sans-serif;color:#4e2410;background:linear-gradient(180deg,#ffe8c9,#f5be92);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 3px 0 #c97a2a}
+.wdb-g.or{background:linear-gradient(180deg,#ffe39a,#ffb35c)}
+.wdb-g.vert,.wdb-g.mauve{padding:0;width:36px}.wdb-g.vert{background:linear-gradient(180deg,#bfe8c8,#7fc495)}.wdb-g.mauve{background:linear-gradient(180deg,#e6dcf6,#b9a8dc)}
+.wdb-g svg{width:18px;height:18px}.wdb-g.vert path{fill:none;stroke:#24543a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.wdb-g.mauve path{fill:#fff3c4;stroke:#4a2210;stroke-width:1.8;stroke-linejoin:round}
+@media (max-width:359px){.wdb-tx b{font-size:17px}.wdb-g{padding:0 10px}}
+
+/* Écran du jeu (maquettes « Écran du jeu » + tuiles S2, déc. 2026) : nuit sous l'eau, grille dans un cadre de cuivre,
+   tuiles de bois qui se teintent, clavier de galets, sable au fond. Le décor de Noël (body.xs-wordle) garde l'ancien style. */
+body:not(.xs-wordle) .play.pg-wordle.wd2{position:relative;overflow:hidden;border-radius:26px;border:2px solid #3a1f10;background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.12) 0 1.5px,transparent 2.5px),radial-gradient(circle at 84% 40%,rgba(255,255,255,.1) 0 1.5px,transparent 2.5px),radial-gradient(circle at 62% 10%,rgba(255,255,255,.12) 0 1px,transparent 2px),linear-gradient(180deg,#13205a,#1f3f86 55%,#2a5f9c);box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff3e0}
+.wd2-sab{display:none}
+body:not(.xs-wordle) .wd2 .wd2-sab{display:block;position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(150px,34%,230px);pointer-events:none}
+.wd2-sab path{fill:#e9c896}.wd2-sab path.l{fill:none;stroke:#3a1f10;stroke-width:2}
+body:not(.xs-wordle) .wd2 .wd2-fr{position:relative;width:max-content;max-width:100%;box-sizing:border-box;margin:6px auto 12px;padding:10px;border-radius:20px;border:5px solid #e0ab55;box-shadow:0 0 0 2px #3a1f10,inset 0 0 0 2px #3a1f10,0 10px 22px rgba(0,0,0,.35);background:rgba(8,16,52,.45)}
+body:not(.xs-wordle) .wd2 .wrd{margin:0}
+body:not(.xs-wordle) .wd2 #wdk{position:relative}
+body:not(.xs-wordle) .wd2 .t{--wd:repeating-linear-gradient(100deg,rgba(110,60,20,.045) 0 2px,transparent 2px 9px),linear-gradient(180deg,#f6ead4,#ead6b4);border-radius:9px 11px 9px 12px;border:2px solid rgba(206,226,255,.22);background:rgba(255,255,255,.05);font-family:Fraunces,Georgia,serif;font-weight:700}
+body:not(.xs-wordle) .wd2 .t.ty{border:1.3px solid #4a3220;background:var(--wd);color:#2a1a0e;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(30,20,10,.45)}
+body:not(.xs-wordle) .wd2 .t.gh{border:1.5px dashed rgba(246,234,212,.6);background:rgba(246,234,212,.12);color:rgba(246,234,212,.6)}
+body:not(.xs-wordle) .wd2 .t.ok,body:not(.xs-wordle) .wd2 .t.pr,body:not(.xs-wordle) .wd2 .t.no{border:1.3px solid #4a3220;background:repeating-linear-gradient(100deg,rgba(110,60,20,.045) 0 2px,transparent 2px 9px),var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 rgba(30,20,10,.45)}
+body:not(.xs-wordle) .wd2 .t.ok{--c:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0}
+body:not(.xs-wordle) .wd2 .t.pr{--c:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05}
+body:not(.xs-wordle) .wd2 .t.no{--c:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7}
+body:not(.xs-wordle) .wd2 .t.pr::after{border-color:rgba(46,29,5,.65)}
+body:not(.xs-wordle) .wd2 .t.rv{animation-name:wflip2}
+@keyframes wflip2{0%{transform:rotateX(0);background:var(--wd);color:#2a1a0e}49%{transform:rotateX(90deg);background:var(--wd);color:#2a1a0e}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+body:not(.xs-wordle) .wd2 .wk button{border:1.5px solid #4a2210;border-radius:10px 12px 10px 13px;background:linear-gradient(180deg,#fde8d2,#f2c79c);color:#3d1f0c;font-weight:900;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 3px 0 #b97a3e;margin-bottom:3px}
+body:not(.xs-wordle) .wd2 .wk button:active{transform:translateY(2px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 1px 0 #b97a3e}
+body:not(.xs-wordle) .wd2 .wk button.ok{background:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0;box-shadow:0 3px 0 #24543a}
+body:not(.xs-wordle) .wd2 .wk button.pr{background:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05;box-shadow:0 3px 0 #a8741c}
+body:not(.xs-wordle) .wd2 .wk button.no{background:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7;opacity:.85;box-shadow:0 3px 0 #474b5c}
+body:not(.xs-wordle) .wd2 .wend{position:relative;color:#fff3e0}
+
+/* Fin de partie + amis (maquettes « Choix final ») : résultat à côté de la grille, tiroir de sable en vague */
+body:not(.xs-wordle) .play.pg-wordle.wd2.fini{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px;padding-bottom:0}
+body:not(.xs-wordle) .wd2.fini .wd2-sab{display:none}
+body:not(.xs-wordle) .wd2.fini .wd2-fr{margin:8px 0 18px 4px;padding:8px;border-width:4px}
+body:not(.xs-wordle) .wd2.fini .wrd{--z:clamp(22px,calc((100vw - 220px) / 5),34px);gap:5px}
+body:not(.xs-wordle) .wd2.fini .wr{gap:5px}
+body:not(.xs-wordle) .wd2.fini .t{font-size:calc(var(--z)*.52)}
+body:not(.xs-wordle) .wd2.fini .t::after{top:3px;right:3px;width:4px;height:4px}
+body:not(.xs-wordle) .wd2.fini #wdk{display:contents}
+.wd2 .wdres{text-align:left;padding:0;color:#fff3e0}
+.wd2 .wdres h2{margin:0 0 6px;font:600 26px/1.05 Fraunces,Georgia,serif;color:#f5dca0}
+.wd2 .wdres p{margin:0 0 4px;font-size:14px;font-weight:700}
+.wd2 .wdres p.big{font-size:14px;color:#fff3e0;font-weight:900}
+.wd2 .wdres p.note{color:#cfe0f5;font-size:13px;opacity:1}
+.wdt{--d1:#e8c39c;--d2:#d9a979;--tx:#2a1405;--sub:#3f2410;--rk:#4a2c12;--tb:rgba(100,55,22,.16);--on:#fbefdf;--off:#4a2c12;--chb:rgba(80,42,14,.38);--me:rgba(255,246,232,.72);--mx:rgba(80,42,14,.45);--m0:#7c8196;--hl:rgba(255,250,240,.6);--s:#e2b98a;--sh:#f6dfbf;--num:#3a1f10;--ami:rgba(47,95,67,.2);--amit:#1c4430;grid-column:1/-1;position:relative;margin:30px -8px 0;padding:14px 16px 22px;border-left:2px solid #3a1f10;border-right:2px solid #3a1f10;background:radial-gradient(circle at 12% 18%,rgba(120,70,35,.18) 0 1.4px,transparent 2px),radial-gradient(circle at 78% 64%,rgba(120,70,35,.16) 0 1.4px,transparent 2px),linear-gradient(180deg,var(--d1),var(--d2));color:var(--tx);display:flex;flex-direction:column;gap:12px;text-align:left}
+.wdt.nuit{--d1:#5e4029;--d2:#4c3220;--tx:#fbead2;--sub:#e8cfae;--rk:#dcc09c;--tb:rgba(255,235,205,.08);--on:rgba(255,235,205,.16);--off:#dcc09c;--chb:rgba(255,235,205,.22);--me:rgba(255,235,205,.09);--mx:rgba(255,235,205,.25);--m0:#9ba0b4;--hl:rgba(255,235,205,.14);--s:#7a5638;--sh:#a07a55;--num:#fbead2;--ami:rgba(120,200,150,.18);--amit:#b6ecc8}
+.wdt-vg{position:absolute;left:-2px;top:-30px;width:calc(100% + 4px);height:36px;pointer-events:none}
+.wdt-vg .f{fill:var(--d1)}.wdt-vg .l{fill:none;stroke:#3a1f10;stroke-width:2.2;stroke-linecap:round}.wdt-vg .r{fill:none;stroke:var(--hl);stroke-width:2}
+.wdt-tb{display:flex;align-items:center;gap:8px}
+.wdt-tbs{flex:1;display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--tb)}
+.wdt-tbs button{flex:1;height:36px;border:0;border-radius:11px;background:transparent;color:var(--off);font:800 14px "Nunito Sans",sans-serif}
+.wdt-tbs button.on{background:var(--on);color:var(--tx);box-shadow:0 1px 3px rgba(74,34,16,.25)}
+.wdt-rg{flex:none;width:44px;height:44px;border:0;border-radius:14px;background:transparent;color:var(--rk);display:grid;place-items:center}
+.wdt svg path,.wdt svg circle,.wdt svg ellipse,.wdt svg rect{vector-effect:non-scaling-stroke}
+.wdt-rg svg,.wdt-ch svg,.wdt-shc i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.wdt-ch{display:flex;align-items:center;gap:8px}
+.wdt-ch button{height:30px;padding:0 12px;border:0;border-radius:99px;display:flex;align-items:center;gap:6px;font:800 13px "Nunito Sans",sans-serif;background:transparent;color:var(--off);box-shadow:inset 0 0 0 1.5px var(--chb)}
+.wdt-ch button.on{background:var(--ami);color:var(--amit);box-shadow:inset 0 0 0 1.5px currentColor}
+.wdt-ch span{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--rk)}
+.wdt-l{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:14px}
+.wdt-l.moi{background:var(--me);box-shadow:inset 0 0 0 1.5px #d99a3a}
+.wdt-l.vide{opacity:.6}
+.wdt-l .fr-av,.wdt-pc .fr-av{width:36px;height:36px}
+.wdt-rk{flex:none;width:26px;height:26px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;font:900 13px "Nunito Sans",sans-serif;color:var(--rk);border:1.5px solid transparent}
+.wdt-rk.md1,.wdt-rk.md2,.wdt-rk.md3{border-color:#4a2210;color:#4e2410}.wdt-rk.md1{background:#ffd76a}.wdt-rk.md2{background:#e6e2dc}.wdt-rk.md3{background:#e0a374}
+.wdt-nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.wdt-nm>span{display:flex;align-items:center;gap:6px;min-width:0}
+.wdt-nm b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdt-nm small{font-size:12.5px;font-weight:700;color:var(--sub)}
+.wdt-ami{font-style:normal;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:99px;background:var(--ami);color:var(--amit)}
+.wdt-mg{flex:none;display:grid;grid-template-columns:repeat(5,8px);gap:2px}
+.wdt-mg i{height:8px;border-radius:2px}.wdt-mg .m2{background:#3b7352}.wdt-mg .m1{background:#dcae4c}.wdt-mg .m0{background:var(--m0)}.wdt-mg .mx{box-sizing:border-box;border:1px dashed var(--mx)}
+.wdt-bv{flex:none;min-width:0;display:flex;justify-content:flex-end}
+.wdt .nw-re{white-space:nowrap}.wdt.nuit .nw-re{background:#f3e3cc}
+.wdt-rec{box-shadow:none;opacity:.85}
+.wdt-pied,.wdt-vide,.wdt-note{margin:0;text-align:center;font-size:12.5px;font-weight:700;color:var(--rk)}
+.wdt-vide{padding:14px 6px;font-size:13.5px;line-height:1.45}
+.wdt-mot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wdt-mot>span:first-child{display:flex;flex-direction:column;gap:1px}
+.wdt-mot small{font-size:12.5px;font-weight:700;color:var(--sub)}.wdt-mot small::first-letter{text-transform:uppercase}
+.wdt-mot b{font:600 17px Fraunces,Georgia,serif}
+.wdt-mt{display:flex;gap:4px}
+.wdt-mt i{width:30px;height:30px;box-sizing:border-box;display:grid;place-items:center;font:700 16px/1 Fraunces,Georgia,serif;font-style:normal;color:#fffaf0;border-radius:7px 9px 7px 10px;border:1.3px solid #4a3220;background:linear-gradient(180deg,#4a8661,#3b7352);box-shadow:0 2px 0 rgba(30,20,10,.4)}
+.wdt-pod{margin-top:6px}
+.wdt-pr{display:flex;align-items:flex-end;padding:0 6px;margin-bottom:-2px}
+.wdt-pc{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.wdt-pc b{font-size:14px;font-weight:900}.wdt-pc small{font-size:12px;font-weight:800;color:var(--sub)}
+.wdt-pc.moi .fr-av{box-shadow:0 0 0 2.5px #e0ab55}
+.wdt-pod svg{display:block;width:100%;height:86px}
+.wdt-pod .s{fill:var(--s);stroke:#3a1f10;stroke-width:2.2;stroke-linejoin:round}.wdt-pod .h{fill:none;stroke:var(--sh);stroke-width:4;stroke-linecap:round}
+.wdt-pod text{fill:var(--num);font-family:Fraunces,Georgia,serif;font-weight:700;text-anchor:middle}
+.wdt-sh h3{margin:0 0 4px;font:600 20px/1.2 Fraunces,Georgia,serif}
+.wdt-sh>p{margin:0 0 12px;font-size:13.5px;line-height:1.45;font-weight:600;color:var(--sub)}
+.wdt-shc{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.wdt-shc button{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:2px solid var(--chb);background:var(--me);color:var(--tx);text-align:left;font:inherit}
+.wdt-shc button.on{border-color:#3b7352;box-shadow:inset 0 0 0 1.5px #3b7352}
+.wdt-shc i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--tb);color:var(--rk)}
+.wdt-shc button.on i{background:#3b7352;color:#fffaf0}
+.wdt-shc span{display:flex;flex-direction:column;gap:2px}.wdt-shc b{font-size:15px;font-weight:900}.wdt-shc small{font-size:12.5px;font-weight:600;color:var(--sub);line-height:1.35}
+.wdt-ok{align-self:center;height:44px;padding:0 26px;border-radius:16px 20px 17px 21px;border:1.6px solid #4a2210;background:linear-gradient(180deg,#ffe39a,#ffb35c);box-shadow:0 3px 0 #c97a2a;color:#4e2410;font:900 15px "Nunito Sans",sans-serif}

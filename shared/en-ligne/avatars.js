@@ -45,6 +45,7 @@ const socSelf = (e) =>
   Object.assign(socMerge(e, null), {
     g: Object.assign(socProg(), { t: Date.now() }),
     w: socWord(),
+    ...(socWordY() ? { wy: socWordY() } : {}),
     q: socAq(),
     qs: socAqs(),
   });

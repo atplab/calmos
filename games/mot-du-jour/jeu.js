@@ -51,18 +51,25 @@ function wdClean(e) {
     return null;
   const t = e.g.filter((e) => "string" == typeof e && /^[A-Z]{5}$/.test(e)).slice(0, 6),
     a = (Array.isArray(e.h) ? e.h : []).filter((e) => Number.isInteger(e) && e >= 0 && e < 5);
-  return { d: e.d, g: t, r: 1 === e.r || 2 === e.r ? e.r : 0, h: [...new Set(a)].sort() };
+  return { d: e.d, g: t, r: 1 === e.r || 2 === e.r ? e.r : 0, h: [...new Set(a)].sort(), t: Math.max(0, Math.min(1e13, +e.t || 0)) };
 }
 function wdRead() {
   const e = wToday(),
     t = wdClean(st.get("wd", null));
+  /* Mot du jour avec les amis : la partie d'un autre jour est gardée (couleurs seulement) pour l'onglet « Hier ». */
+  if (t && t.d !== e && t.g.length && (st.get("wdy", null) || {}).d !== t.d)
+    try {
+      const k = wKey(t.d);
+      st.set("wdy", { d: t.d, r: t.g[t.g.length - 1] === k ? 1 : t.g.length >= 6 ? 2 : 0, p: t.g.map((g) => wdEval(g, k).join("")), t: t.t || 0 });
+    } catch (x) {}
   return t && t.d === e
     ? ((t.r = t.g.length && t.g[t.g.length - 1] === wKey(e) ? 1 : t.g.length >= 6 ? 2 : 0), t)
     : { d: e, g: [], r: 0, h: [] };
 }
 function wdSave(e) {
   ((e.r = e.g.length && e.g[e.g.length - 1] === wKey(e.d) ? 1 : e.g.length >= 6 ? 2 : 0),
-    st.set("wd", { d: e.d, g: e.g, r: e.r, h: e.h }));
+    e.r && !e.t && (e.t = Date.now()),
+    st.set("wd", { d: e.d, g: e.g, r: e.r, h: e.h, t: e.t || 0 }));
   try {
     SO.col && SO.got && SO.can && socLater();
   } catch (e) {}
@@ -88,23 +95,45 @@ const wdSub = (e) => {
         ? `${t} / 6 essais · à toi de jouer`
         : `Trouve le mot de 5 lettres en 6 essais · jusqu’à +${wdR(e.d)} 🫧`;
 };
+// Bouton de la page Jeux (maquette E « hublot compact ») : nuit sous l'eau, hublot de cuivre, bande de sable, galet à droite.
+const wdLeft = () => {
+  const m = Math.max(1, Math.ceil((new Date().setHours(24, 0, 0, 0) - Date.now()) / 6e4));
+  return m >= 60 ? `${Math.floor(m / 60)} h` : `${m} min`;
+};
 function wdCard() {
   const e = DL[0],
     t = wdRead(),
     a = wKey(t.d),
     s = t.g.length,
-    n = wdSub(t),
-    o = s
-      ? `<div class="wmini" aria-hidden="true">${t.g
-          .map(
-            (e) =>
-              `<div>${wdEval(e, a)
-                .map((e) => `<i class="${["no", "pr", "ok"][e]}"></i>`)
-                .join("")}</div>`,
-          )
-          .join("")}</div>`
-      : "";
-  return `<button class="glass wcard${t.r ? " wdone" : ""} pt-wordle" style="${dgSty(e)}" data-a="wd" aria-label="${e.n}. ${n}"><span class="wh"><i>${gSv(e)}</i><span class="wt"><b>${e.n}</b><small>${n}</small></span>${t.r ? o : ""}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>${t.r ? "" : o}</button>`;
+    g = wdGain(t),
+    B = '<svg class="wdb-sab" viewBox="0 0 376 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q70 3 150 8 T290 6 T376 8 V16 H0Z"/><path class="l" d="M0 9 Q70 3 150 8 T290 6 T376 8"/></svg>',
+    bu = '<i class="wdb-bu" style="width:6px;height:6px;left:7px;top:9px"></i><i class="wdb-bu" style="width:4px;height:4px;right:8px;top:27px"></i>',
+    ok = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    lune = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5a7.5 7.5 0 1 0 4 12.8A8 8 0 0 1 15.5 4.5z"/></svg>';
+  let hub, ti, sub, gal;
+  if (1 === t.r)
+    ((hub = `<span class="wdb-tl ok">${ok}</span>${bu}`),
+      (ti = `${wAns(t.d).toUpperCase()}, en ${s} essai${s > 1 ? "s" : ""}`),
+      (sub = `+${g} 🫧 · nouveau mot dans ${wdLeft()}`),
+      (gal = `<span class="wdb-g vert">${ok}</span>`));
+  else if (2 === t.r)
+    ((hub = lune),
+      (ti = `C’était ${wAns(t.d).toUpperCase()}`),
+      (sub = g ? `+${g} 🫧 · nouveau mot demain` : "Un nouveau mot demain"),
+      (gal = `<span class="wdb-g mauve">${lune}</span>`));
+  else if (s)
+    ((hub = `<span class="wdb-mg">${t.g
+      .map((e) => wdEval(e, a).map((e) => `<i class="${["no", "pr", "ok"][e]}"></i>`).join(""))
+      .join("")}</span>`),
+      (ti = e.n),
+      (sub = `${s} essai${s > 1 ? "s" : ""} sur 6`),
+      (gal = '<span class="wdb-g">Reprendre</span>'));
+  else
+    ((hub = `<span class="wdb-tl">?</span>${bu}`),
+      (ti = e.n),
+      (sub = `5 lettres · jusqu’à +${wdR(t.d)} 🫧`),
+      (gal = '<span class="wdb-g or">Jouer</span>'));
+  return `<button class="wdb${t.r ? " wdone" : ""}${2 === t.r ? " rate" : ""}" data-a="wd" aria-label="${e.n}. ${ti}. ${sub}">${B}<span class="wdb-hb">${hub}</span><span class="wdb-tx"><b>${ti}</b><small>${sub}</small></span>${gal}</button>`;
 }
 const wdBlock = () => `<div class="wdw" id="wdw">${wdCard()}</div>`;
 const wdSay = (e) => {
@@ -115,9 +144,11 @@ function wdEnd(e) {
     a = e.g.length,
     s = wdGain(e),
     n = wdFnd(e);
-  return 1 === e.r
-    ? `<div class="wend"><h2>Bravo !</h2><p>Tu as trouvé <b>${t}</b> en ${a} essai${a > 1 ? "s" : ""}.</p><p class="big">+${s} bulles gagnées</p><p class="note">Un nouveau mot t’attend demain.</p></div>`
-    : `<div class="wend"><h2>Le mot était ${t}</h2><p>${s ? `${n} lettre${n > 1 ? "s" : ""} bien placée${n > 1 ? "s" : ""} sur 5.` : "Ce n’est pas grave : la nuit porte conseil."}</p>${s ? `<p class="big">+${s} bulles gagnées</p>` : ""}<p class="note">Un nouveau mot t’attend demain.</p></div>`;
+  return `<div class="wend wdres">${
+    1 === e.r
+      ? `<h2>Bravo !</h2><p>Trouvé <b>${t}</b> en ${a} essai${a > 1 ? "s" : ""}</p>`
+      : `<h2>C’était ${t}</h2><p>${s ? `${n} lettre${n > 1 ? "s" : ""} bien placée${n > 1 ? "s" : ""} sur 5` : "La nuit porte conseil"}</p>`
+  }${s ? `<p class="big">+${s} 🫧</p>` : ""}<p class="note">Prochain mot dans ${wdLeft()}</p></div>${"function" == typeof wdTir ? ((WDT.k = wdTir()), WDT.k) : ""}`;
 }
 function wdUpd(e, t) {
   const a = $("#wdg");
@@ -152,6 +183,8 @@ function wdUpd(e, t) {
       : `Aujourd’hui : jusqu’à +${wdR(s.d)} 🫧 (${(wdR(s.d) / 5) * wdFnd(s, e >= 0 ? o - 1 : o)}/${wdR(s.d)})`);
   const d = $("#wdk");
   if (!d) return;
+  const C = $("#wdc");
+  C && C.classList.toggle("fini", i && e < 0);
   if (i && e < 0) return void (d.innerHTML = wdEnd(s));
   const f = {};
   (s.g.slice(0, e >= 0 ? o - 1 : o).forEach((e) =>
@@ -185,7 +218,7 @@ function wdScreen() {
     (wdLock = !1),
     (wdM = ""),
     (mt = "m"),
-    (app.innerHTML = `<div class="top stk">${bk("home")}<span class="tl">Mot du jour</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><div class="wdh"><p class="m" id="m" role="status" aria-live="polite"></p><p class="wnote" id="wdn"></p></div><section class="glass play pg-wordle" id="wdc" aria-label="Le mot du jour"><div class="wrd" id="wdg" role="grid" aria-label="Grille : six essais de cinq lettres"></div><div id="wdk"></div></section>`),
+    (app.innerHTML = `<div class="top stk">${bk("home")}<span class="tl">Mot du jour</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><div class="wdh"><p class="m" id="m" role="status" aria-live="polite"></p><p class="wnote" id="wdn"></p></div><section class="glass play pg-wordle wd2" id="wdc" aria-label="Le mot du jour"><svg class="wd2-sab" viewBox="0 0 412 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q90 16 190 34 T412 28 V200 H0Z"/><path class="l" d="M0 40 Q90 16 190 34 T412 28"/></svg><div class="wd2-fr"><div class="wrd" id="wdg" role="grid" aria-label="Grille : six essais de cinq lettres"></div></div><div id="wdk"></div></section>`),
     wdUpd(-1),
     window.scrollTo(0, 0));
 }

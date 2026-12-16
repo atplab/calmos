@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-16", "n", "🔤", "Mot du jour tout neuf : tuiles de bois, clavier de galets, et les résultats de tes amis aujourd’hui et hier (avec un Bravo)."],
     ["2026-12-14", "n", "🍾", "Bouteilles à la mer : joue des niveaux, reçois des bouteilles et collectionne des cartes dans tes albums."],
     ["2026-12-14", "n", "🔁", "Échange tes cartes en double avec tes amis ou au Kiosque de Zeni."],
     ["2026-12-14", "c", "🔤", "Motuiles et Carcaché : chaque mot posé et chaque manche comptent comme un niveau joué."],

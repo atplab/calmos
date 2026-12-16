@@ -691,7 +691,7 @@ body::before {
   background-size: 120px;
 }
 .wdw {
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 .wnote {
   margin: 2px 0 0;
@@ -1342,6 +1342,125 @@ h2.s {
     opacity: 0;
   }
 }
+
+/* Bouton de la page Jeux (maquette E « hublot compact », déc. 2026) */
+.wdb{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;height:66px;padding:0 12px 0 9px;border-radius:20px;border:2px solid #3a1f10;background:radial-gradient(circle at 74% 22%,rgba(255,255,255,.16) 0 1.4px,transparent 2.4px),radial-gradient(circle at 55% 30%,rgba(255,255,255,.12) 0 1px,transparent 2px),linear-gradient(180deg,#22357a,#2f64a2);box-shadow:0 5px 0 #17265a,0 5px 0 2px #3a1f10,0 10px 16px rgba(0,0,0,.3);color:#fff3e0;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s}
+.wdb:active{transform:translateY(4px);box-shadow:0 1px 0 #17265a,0 1px 0 2px #3a1f10,0 4px 8px rgba(0,0,0,.3)}
+.wdb:focus-visible{outline:3px solid #ffe39a;outline-offset:3px}
+.wdb-sab{position:absolute;left:0;right:0;bottom:0;width:100%;height:16px;pointer-events:none}
+.wdb-sab path{fill:#e9c896}.wdb-sab path.l{fill:none;stroke:#3a1f10;stroke-width:1.4}
+.wdb-hb{position:relative;flex:none;width:52px;height:52px;box-sizing:border-box;border-radius:50%;border:5px solid #e0ab55;box-shadow:0 0 0 2px #3a1f10,inset 0 0 0 1.5px #3a1f10,inset 0 4px 7px rgba(0,0,0,.25);background:radial-gradient(circle at 35% 30%,#6fc0e6,#2b6aa6 70%);display:grid;place-items:center}
+.wdb.rate .wdb-hb{background:radial-gradient(circle at 35% 30%,#5a7fb0,#243f74 70%)}
+.wdb-hb>svg{width:22px;height:22px}.wdb-hb>svg path{fill:#fff3c4;stroke:#3a1f10;stroke-width:1.4;stroke-linejoin:round}
+.wdb-tl{width:24px;height:24px;box-sizing:border-box;border-radius:6px;border:1.4px solid #4a2210;display:grid;place-items:center;font:700 14px/1 Fraunces,Georgia,serif;color:#3d1f0c;background:linear-gradient(180deg,#f7e2bb,#e4bb7d);box-shadow:0 2px 0 #a86f35;transform:rotate(-8deg)}
+.wdb-tl.ok{background:#3f8a5e;transform:none}.wdb-tl svg{width:14px;height:14px}.wdb-tl svg path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.wdb-bu{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.15)}
+.wdb-mg{display:grid;grid-template-columns:repeat(5,5px);gap:1.5px}.wdb-mg i{height:5px;border-radius:1.5px;background:#8a857c}.wdb-mg i.pr{background:#e9c25a}.wdb-mg i.ok{background:#4fa271}
+.wdb-tx{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.wdb-tx b{font:700 19px/1.1 Fraunces,Georgia,serif;color:#fff3e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdb-tx small{font-size:12.5px;font-weight:700;color:#d3e3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdb-g{position:relative;flex:none;height:36px;min-width:36px;box-sizing:border-box;padding:0 14px;display:grid;place-items:center;border:1.6px solid #4a2210;border-radius:18px 22px 19px 23px/20px 17px 22px 18px;font:900 14px "Nunito Sans",sans-serif;color:#4e2410;background:linear-gradient(180deg,#ffe8c9,#f5be92);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 3px 0 #c97a2a}
+.wdb-g.or{background:linear-gradient(180deg,#ffe39a,#ffb35c)}
+.wdb-g.vert,.wdb-g.mauve{padding:0;width:36px}.wdb-g.vert{background:linear-gradient(180deg,#bfe8c8,#7fc495)}.wdb-g.mauve{background:linear-gradient(180deg,#e6dcf6,#b9a8dc)}
+.wdb-g svg{width:18px;height:18px}.wdb-g.vert path{fill:none;stroke:#24543a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.wdb-g.mauve path{fill:#fff3c4;stroke:#4a2210;stroke-width:1.8;stroke-linejoin:round}
+@media (max-width:359px){.wdb-tx b{font-size:17px}.wdb-g{padding:0 10px}}
+
+/* Écran du jeu (maquettes « Écran du jeu » + tuiles S2, déc. 2026) : nuit sous l'eau, grille dans un cadre de cuivre,
+   tuiles de bois qui se teintent, clavier de galets, sable au fond. Le décor de Noël (body.xs-wordle) garde l'ancien style. */
+body:not(.xs-wordle) .play.pg-wordle.wd2{position:relative;overflow:hidden;border-radius:26px;border:2px solid #3a1f10;background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.12) 0 1.5px,transparent 2.5px),radial-gradient(circle at 84% 40%,rgba(255,255,255,.1) 0 1.5px,transparent 2.5px),radial-gradient(circle at 62% 10%,rgba(255,255,255,.12) 0 1px,transparent 2px),linear-gradient(180deg,#13205a,#1f3f86 55%,#2a5f9c);box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff3e0}
+.wd2-sab{display:none}
+body:not(.xs-wordle) .wd2 .wd2-sab{display:block;position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(150px,34%,230px);pointer-events:none}
+.wd2-sab path{fill:#e9c896}.wd2-sab path.l{fill:none;stroke:#3a1f10;stroke-width:2}
+body:not(.xs-wordle) .wd2 .wd2-fr{position:relative;width:max-content;max-width:100%;box-sizing:border-box;margin:6px auto 12px;padding:10px;border-radius:20px;border:5px solid #e0ab55;box-shadow:0 0 0 2px #3a1f10,inset 0 0 0 2px #3a1f10,0 10px 22px rgba(0,0,0,.35);background:rgba(8,16,52,.45)}
+body:not(.xs-wordle) .wd2 .wrd{margin:0}
+body:not(.xs-wordle) .wd2 #wdk{position:relative}
+body:not(.xs-wordle) .wd2 .t{--wd:repeating-linear-gradient(100deg,rgba(110,60,20,.045) 0 2px,transparent 2px 9px),linear-gradient(180deg,#f6ead4,#ead6b4);border-radius:9px 11px 9px 12px;border:2px solid rgba(206,226,255,.22);background:rgba(255,255,255,.05);font-family:Fraunces,Georgia,serif;font-weight:700}
+body:not(.xs-wordle) .wd2 .t.ty{border:1.3px solid #4a3220;background:var(--wd);color:#2a1a0e;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(30,20,10,.45)}
+body:not(.xs-wordle) .wd2 .t.gh{border:1.5px dashed rgba(246,234,212,.6);background:rgba(246,234,212,.12);color:rgba(246,234,212,.6)}
+body:not(.xs-wordle) .wd2 .t.ok,body:not(.xs-wordle) .wd2 .t.pr,body:not(.xs-wordle) .wd2 .t.no{border:1.3px solid #4a3220;background:repeating-linear-gradient(100deg,rgba(110,60,20,.045) 0 2px,transparent 2px 9px),var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 rgba(30,20,10,.45)}
+body:not(.xs-wordle) .wd2 .t.ok{--c:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0}
+body:not(.xs-wordle) .wd2 .t.pr{--c:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05}
+body:not(.xs-wordle) .wd2 .t.no{--c:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7}
+body:not(.xs-wordle) .wd2 .t.pr::after{border-color:rgba(46,29,5,.65)}
+body:not(.xs-wordle) .wd2 .t.rv{animation-name:wflip2}
+@keyframes wflip2{0%{transform:rotateX(0);background:var(--wd);color:#2a1a0e}49%{transform:rotateX(90deg);background:var(--wd);color:#2a1a0e}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+body:not(.xs-wordle) .wd2 .wk button{border:1.5px solid #4a2210;border-radius:10px 12px 10px 13px;background:linear-gradient(180deg,#fde8d2,#f2c79c);color:#3d1f0c;font-weight:900;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 3px 0 #b97a3e;margin-bottom:3px}
+body:not(.xs-wordle) .wd2 .wk button:active{transform:translateY(2px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 1px 0 #b97a3e}
+body:not(.xs-wordle) .wd2 .wk button.ok{background:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0;box-shadow:0 3px 0 #24543a}
+body:not(.xs-wordle) .wd2 .wk button.pr{background:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05;box-shadow:0 3px 0 #a8741c}
+body:not(.xs-wordle) .wd2 .wk button.no{background:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7;opacity:.85;box-shadow:0 3px 0 #474b5c}
+body:not(.xs-wordle) .wd2 .wend{position:relative;color:#fff3e0}
+
+/* Fin de partie + amis (maquettes « Choix final ») : résultat à côté de la grille, tiroir de sable en vague */
+body:not(.xs-wordle) .play.pg-wordle.wd2.fini{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px;padding-bottom:0}
+body:not(.xs-wordle) .wd2.fini .wd2-sab{display:none}
+body:not(.xs-wordle) .wd2.fini .wd2-fr{margin:8px 0 18px 4px;padding:8px;border-width:4px}
+body:not(.xs-wordle) .wd2.fini .wrd{--z:clamp(22px,calc((100vw - 220px) / 5),34px);gap:5px}
+body:not(.xs-wordle) .wd2.fini .wr{gap:5px}
+body:not(.xs-wordle) .wd2.fini .t{font-size:calc(var(--z)*.52)}
+body:not(.xs-wordle) .wd2.fini .t::after{top:3px;right:3px;width:4px;height:4px}
+body:not(.xs-wordle) .wd2.fini #wdk{display:contents}
+.wd2 .wdres{text-align:left;padding:0;color:#fff3e0}
+.wd2 .wdres h2{margin:0 0 6px;font:600 26px/1.05 Fraunces,Georgia,serif;color:#f5dca0}
+.wd2 .wdres p{margin:0 0 4px;font-size:14px;font-weight:700}
+.wd2 .wdres p.big{font-size:14px;color:#fff3e0;font-weight:900}
+.wd2 .wdres p.note{color:#cfe0f5;font-size:13px;opacity:1}
+.wdt{--d1:#e8c39c;--d2:#d9a979;--tx:#2a1405;--sub:#3f2410;--rk:#4a2c12;--tb:rgba(100,55,22,.16);--on:#fbefdf;--off:#4a2c12;--chb:rgba(80,42,14,.38);--me:rgba(255,246,232,.72);--mx:rgba(80,42,14,.45);--m0:#7c8196;--hl:rgba(255,250,240,.6);--s:#e2b98a;--sh:#f6dfbf;--num:#3a1f10;--ami:rgba(47,95,67,.2);--amit:#1c4430;grid-column:1/-1;position:relative;margin:30px -8px 0;padding:14px 16px 22px;border-left:2px solid #3a1f10;border-right:2px solid #3a1f10;background:radial-gradient(circle at 12% 18%,rgba(120,70,35,.18) 0 1.4px,transparent 2px),radial-gradient(circle at 78% 64%,rgba(120,70,35,.16) 0 1.4px,transparent 2px),linear-gradient(180deg,var(--d1),var(--d2));color:var(--tx);display:flex;flex-direction:column;gap:12px;text-align:left}
+.wdt.nuit{--d1:#5e4029;--d2:#4c3220;--tx:#fbead2;--sub:#e8cfae;--rk:#dcc09c;--tb:rgba(255,235,205,.08);--on:rgba(255,235,205,.16);--off:#dcc09c;--chb:rgba(255,235,205,.22);--me:rgba(255,235,205,.09);--mx:rgba(255,235,205,.25);--m0:#9ba0b4;--hl:rgba(255,235,205,.14);--s:#7a5638;--sh:#a07a55;--num:#fbead2;--ami:rgba(120,200,150,.18);--amit:#b6ecc8}
+.wdt-vg{position:absolute;left:-2px;top:-30px;width:calc(100% + 4px);height:36px;pointer-events:none}
+.wdt-vg .f{fill:var(--d1)}.wdt-vg .l{fill:none;stroke:#3a1f10;stroke-width:2.2;stroke-linecap:round}.wdt-vg .r{fill:none;stroke:var(--hl);stroke-width:2}
+.wdt-tb{display:flex;align-items:center;gap:8px}
+.wdt-tbs{flex:1;display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--tb)}
+.wdt-tbs button{flex:1;height:36px;border:0;border-radius:11px;background:transparent;color:var(--off);font:800 14px "Nunito Sans",sans-serif}
+.wdt-tbs button.on{background:var(--on);color:var(--tx);box-shadow:0 1px 3px rgba(74,34,16,.25)}
+.wdt-rg{flex:none;width:44px;height:44px;border:0;border-radius:14px;background:transparent;color:var(--rk);display:grid;place-items:center}
+.wdt svg path,.wdt svg circle,.wdt svg ellipse,.wdt svg rect{vector-effect:non-scaling-stroke}
+.wdt-rg svg,.wdt-ch svg,.wdt-shc i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.wdt-ch{display:flex;align-items:center;gap:8px}
+.wdt-ch button{height:30px;padding:0 12px;border:0;border-radius:99px;display:flex;align-items:center;gap:6px;font:800 13px "Nunito Sans",sans-serif;background:transparent;color:var(--off);box-shadow:inset 0 0 0 1.5px var(--chb)}
+.wdt-ch button.on{background:var(--ami);color:var(--amit);box-shadow:inset 0 0 0 1.5px currentColor}
+.wdt-ch span{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--rk)}
+.wdt-l{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:14px}
+.wdt-l.moi{background:var(--me);box-shadow:inset 0 0 0 1.5px #d99a3a}
+.wdt-l.vide{opacity:.6}
+.wdt-l .fr-av,.wdt-pc .fr-av{width:36px;height:36px}
+.wdt-rk{flex:none;width:26px;height:26px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;font:900 13px "Nunito Sans",sans-serif;color:var(--rk);border:1.5px solid transparent}
+.wdt-rk.md1,.wdt-rk.md2,.wdt-rk.md3{border-color:#4a2210;color:#4e2410}.wdt-rk.md1{background:#ffd76a}.wdt-rk.md2{background:#e6e2dc}.wdt-rk.md3{background:#e0a374}
+.wdt-nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.wdt-nm>span{display:flex;align-items:center;gap:6px;min-width:0}
+.wdt-nm b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdt-nm small{font-size:12.5px;font-weight:700;color:var(--sub)}
+.wdt-ami{font-style:normal;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:99px;background:var(--ami);color:var(--amit)}
+.wdt-mg{flex:none;display:grid;grid-template-columns:repeat(5,8px);gap:2px}
+.wdt-mg i{height:8px;border-radius:2px}.wdt-mg .m2{background:#3b7352}.wdt-mg .m1{background:#dcae4c}.wdt-mg .m0{background:var(--m0)}.wdt-mg .mx{box-sizing:border-box;border:1px dashed var(--mx)}
+.wdt-bv{flex:none;min-width:0;display:flex;justify-content:flex-end}
+.wdt .nw-re{white-space:nowrap}.wdt.nuit .nw-re{background:#f3e3cc}
+.wdt-rec{box-shadow:none;opacity:.85}
+.wdt-pied,.wdt-vide,.wdt-note{margin:0;text-align:center;font-size:12.5px;font-weight:700;color:var(--rk)}
+.wdt-vide{padding:14px 6px;font-size:13.5px;line-height:1.45}
+.wdt-mot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wdt-mot>span:first-child{display:flex;flex-direction:column;gap:1px}
+.wdt-mot small{font-size:12.5px;font-weight:700;color:var(--sub)}.wdt-mot small::first-letter{text-transform:uppercase}
+.wdt-mot b{font:600 17px Fraunces,Georgia,serif}
+.wdt-mt{display:flex;gap:4px}
+.wdt-mt i{width:30px;height:30px;box-sizing:border-box;display:grid;place-items:center;font:700 16px/1 Fraunces,Georgia,serif;font-style:normal;color:#fffaf0;border-radius:7px 9px 7px 10px;border:1.3px solid #4a3220;background:linear-gradient(180deg,#4a8661,#3b7352);box-shadow:0 2px 0 rgba(30,20,10,.4)}
+.wdt-pod{margin-top:6px}
+.wdt-pr{display:flex;align-items:flex-end;padding:0 6px;margin-bottom:-2px}
+.wdt-pc{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.wdt-pc b{font-size:14px;font-weight:900}.wdt-pc small{font-size:12px;font-weight:800;color:var(--sub)}
+.wdt-pc.moi .fr-av{box-shadow:0 0 0 2.5px #e0ab55}
+.wdt-pod svg{display:block;width:100%;height:86px}
+.wdt-pod .s{fill:var(--s);stroke:#3a1f10;stroke-width:2.2;stroke-linejoin:round}.wdt-pod .h{fill:none;stroke:var(--sh);stroke-width:4;stroke-linecap:round}
+.wdt-pod text{fill:var(--num);font-family:Fraunces,Georgia,serif;font-weight:700;text-anchor:middle}
+.wdt-sh h3{margin:0 0 4px;font:600 20px/1.2 Fraunces,Georgia,serif}
+.wdt-sh>p{margin:0 0 12px;font-size:13.5px;line-height:1.45;font-weight:600;color:var(--sub)}
+.wdt-shc{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.wdt-shc button{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:2px solid var(--chb);background:var(--me);color:var(--tx);text-align:left;font:inherit}
+.wdt-shc button.on{border-color:#3b7352;box-shadow:inset 0 0 0 1.5px #3b7352}
+.wdt-shc i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--tb);color:var(--rk)}
+.wdt-shc button.on i{background:#3b7352;color:#fffaf0}
+.wdt-shc span{display:flex;flex-direction:column;gap:2px}.wdt-shc b{font-size:15px;font-weight:900}.wdt-shc small{font-size:12.5px;font-weight:600;color:var(--sub);line-height:1.35}
+.wdt-ok{align-self:center;height:44px;padding:0 26px;border-radius:16px 20px 17px 21px;border:1.6px solid #4a2210;background:linear-gradient(180deg,#ffe39a,#ffb35c);box-shadow:0 3px 0 #c97a2a;color:#4e2410;font:900 15px "Nunito Sans",sans-serif}
 
 .tank .fx {
   position: absolute;
@@ -57859,6 +57978,7 @@ const socSelf = (e) =>
   Object.assign(socMerge(e, null), {
     g: Object.assign(socProg(), { t: Date.now() }),
     w: socWord(),
+    ...(socWordY() ? { wy: socWordY() } : {}),
     q: socAq(),
     qs: socAqs(),
   });
@@ -101337,7 +101457,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1899 · gs1151";
+const APPV = "v1904 · gs1156";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -102825,18 +102945,25 @@ function wdClean(e) {
     return null;
   const t = e.g.filter((e) => "string" == typeof e && /^[A-Z]{5}$/.test(e)).slice(0, 6),
     a = (Array.isArray(e.h) ? e.h : []).filter((e) => Number.isInteger(e) && e >= 0 && e < 5);
-  return { d: e.d, g: t, r: 1 === e.r || 2 === e.r ? e.r : 0, h: [...new Set(a)].sort() };
+  return { d: e.d, g: t, r: 1 === e.r || 2 === e.r ? e.r : 0, h: [...new Set(a)].sort(), t: Math.max(0, Math.min(1e13, +e.t || 0)) };
 }
 function wdRead() {
   const e = wToday(),
     t = wdClean(st.get("wd", null));
+  /* Mot du jour avec les amis : la partie d'un autre jour est gardée (couleurs seulement) pour l'onglet « Hier ». */
+  if (t && t.d !== e && t.g.length && (st.get("wdy", null) || {}).d !== t.d)
+    try {
+      const k = wKey(t.d);
+      st.set("wdy", { d: t.d, r: t.g[t.g.length - 1] === k ? 1 : t.g.length >= 6 ? 2 : 0, p: t.g.map((g) => wdEval(g, k).join("")), t: t.t || 0 });
+    } catch (x) {}
   return t && t.d === e
     ? ((t.r = t.g.length && t.g[t.g.length - 1] === wKey(e) ? 1 : t.g.length >= 6 ? 2 : 0), t)
     : { d: e, g: [], r: 0, h: [] };
 }
 function wdSave(e) {
   ((e.r = e.g.length && e.g[e.g.length - 1] === wKey(e.d) ? 1 : e.g.length >= 6 ? 2 : 0),
-    st.set("wd", { d: e.d, g: e.g, r: e.r, h: e.h }));
+    e.r && !e.t && (e.t = Date.now()),
+    st.set("wd", { d: e.d, g: e.g, r: e.r, h: e.h, t: e.t || 0 }));
   try {
     SO.col && SO.got && SO.can && socLater();
   } catch (e) {}
@@ -102862,23 +102989,45 @@ const wdSub = (e) => {
         ? `${t} / 6 essais · à toi de jouer`
         : `Trouve le mot de 5 lettres en 6 essais · jusqu’à +${wdR(e.d)} 🫧`;
 };
+// Bouton de la page Jeux (maquette E « hublot compact ») : nuit sous l'eau, hublot de cuivre, bande de sable, galet à droite.
+const wdLeft = () => {
+  const m = Math.max(1, Math.ceil((new Date().setHours(24, 0, 0, 0) - Date.now()) / 6e4));
+  return m >= 60 ? `${Math.floor(m / 60)} h` : `${m} min`;
+};
 function wdCard() {
   const e = DL[0],
     t = wdRead(),
     a = wKey(t.d),
     s = t.g.length,
-    n = wdSub(t),
-    o = s
-      ? `<div class="wmini" aria-hidden="true">${t.g
-          .map(
-            (e) =>
-              `<div>${wdEval(e, a)
-                .map((e) => `<i class="${["no", "pr", "ok"][e]}"></i>`)
-                .join("")}</div>`,
-          )
-          .join("")}</div>`
-      : "";
-  return `<button class="glass wcard${t.r ? " wdone" : ""} pt-wordle" style="${dgSty(e)}" data-a="wd" aria-label="${e.n}. ${n}"><span class="wh"><i>${gSv(e)}</i><span class="wt"><b>${e.n}</b><small>${n}</small></span>${t.r ? o : ""}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>${t.r ? "" : o}</button>`;
+    g = wdGain(t),
+    B = '<svg class="wdb-sab" viewBox="0 0 376 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q70 3 150 8 T290 6 T376 8 V16 H0Z"/><path class="l" d="M0 9 Q70 3 150 8 T290 6 T376 8"/></svg>',
+    bu = '<i class="wdb-bu" style="width:6px;height:6px;left:7px;top:9px"></i><i class="wdb-bu" style="width:4px;height:4px;right:8px;top:27px"></i>',
+    ok = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    lune = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5a7.5 7.5 0 1 0 4 12.8A8 8 0 0 1 15.5 4.5z"/></svg>';
+  let hub, ti, sub, gal;
+  if (1 === t.r)
+    ((hub = `<span class="wdb-tl ok">${ok}</span>${bu}`),
+      (ti = `${wAns(t.d).toUpperCase()}, en ${s} essai${s > 1 ? "s" : ""}`),
+      (sub = `+${g} 🫧 · nouveau mot dans ${wdLeft()}`),
+      (gal = `<span class="wdb-g vert">${ok}</span>`));
+  else if (2 === t.r)
+    ((hub = lune),
+      (ti = `C’était ${wAns(t.d).toUpperCase()}`),
+      (sub = g ? `+${g} 🫧 · nouveau mot demain` : "Un nouveau mot demain"),
+      (gal = `<span class="wdb-g mauve">${lune}</span>`));
+  else if (s)
+    ((hub = `<span class="wdb-mg">${t.g
+      .map((e) => wdEval(e, a).map((e) => `<i class="${["no", "pr", "ok"][e]}"></i>`).join(""))
+      .join("")}</span>`),
+      (ti = e.n),
+      (sub = `${s} essai${s > 1 ? "s" : ""} sur 6`),
+      (gal = '<span class="wdb-g">Reprendre</span>'));
+  else
+    ((hub = `<span class="wdb-tl">?</span>${bu}`),
+      (ti = e.n),
+      (sub = `5 lettres · jusqu’à +${wdR(t.d)} 🫧`),
+      (gal = '<span class="wdb-g or">Jouer</span>'));
+  return `<button class="wdb${t.r ? " wdone" : ""}${2 === t.r ? " rate" : ""}" data-a="wd" aria-label="${e.n}. ${ti}. ${sub}">${B}<span class="wdb-hb">${hub}</span><span class="wdb-tx"><b>${ti}</b><small>${sub}</small></span>${gal}</button>`;
 }
 const wdBlock = () => `<div class="wdw" id="wdw">${wdCard()}</div>`;
 const wdSay = (e) => {
@@ -102889,9 +103038,11 @@ function wdEnd(e) {
     a = e.g.length,
     s = wdGain(e),
     n = wdFnd(e);
-  return 1 === e.r
-    ? `<div class="wend"><h2>Bravo !</h2><p>Tu as trouvé <b>${t}</b> en ${a} essai${a > 1 ? "s" : ""}.</p><p class="big">+${s} bulles gagnées</p><p class="note">Un nouveau mot t’attend demain.</p></div>`
-    : `<div class="wend"><h2>Le mot était ${t}</h2><p>${s ? `${n} lettre${n > 1 ? "s" : ""} bien placée${n > 1 ? "s" : ""} sur 5.` : "Ce n’est pas grave : la nuit porte conseil."}</p>${s ? `<p class="big">+${s} bulles gagnées</p>` : ""}<p class="note">Un nouveau mot t’attend demain.</p></div>`;
+  return `<div class="wend wdres">${
+    1 === e.r
+      ? `<h2>Bravo !</h2><p>Trouvé <b>${t}</b> en ${a} essai${a > 1 ? "s" : ""}</p>`
+      : `<h2>C’était ${t}</h2><p>${s ? `${n} lettre${n > 1 ? "s" : ""} bien placée${n > 1 ? "s" : ""} sur 5` : "La nuit porte conseil"}</p>`
+  }${s ? `<p class="big">+${s} 🫧</p>` : ""}<p class="note">Prochain mot dans ${wdLeft()}</p></div>${"function" == typeof wdTir ? ((WDT.k = wdTir()), WDT.k) : ""}`;
 }
 function wdUpd(e, t) {
   const a = $("#wdg");
@@ -102926,6 +103077,8 @@ function wdUpd(e, t) {
       : `Aujourd’hui : jusqu’à +${wdR(s.d)} 🫧 (${(wdR(s.d) / 5) * wdFnd(s, e >= 0 ? o - 1 : o)}/${wdR(s.d)})`);
   const d = $("#wdk");
   if (!d) return;
+  const C = $("#wdc");
+  C && C.classList.toggle("fini", i && e < 0);
   if (i && e < 0) return void (d.innerHTML = wdEnd(s));
   const f = {};
   (s.g.slice(0, e >= 0 ? o - 1 : o).forEach((e) =>
@@ -102959,7 +103112,7 @@ function wdScreen() {
     (wdLock = !1),
     (wdM = ""),
     (mt = "m"),
-    (app.innerHTML = `<div class="top stk">${bk("home")}<span class="tl">Mot du jour</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><div class="wdh"><p class="m" id="m" role="status" aria-live="polite"></p><p class="wnote" id="wdn"></p></div><section class="glass play pg-wordle" id="wdc" aria-label="Le mot du jour"><div class="wrd" id="wdg" role="grid" aria-label="Grille : six essais de cinq lettres"></div><div id="wdk"></div></section>`),
+    (app.innerHTML = `<div class="top stk">${bk("home")}<span class="tl">Mot du jour</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><div class="wdh"><p class="m" id="m" role="status" aria-live="polite"></p><p class="wnote" id="wdn"></p></div><section class="glass play pg-wordle wd2" id="wdc" aria-label="Le mot du jour"><svg class="wd2-sab" viewBox="0 0 412 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q90 16 190 34 T412 28 V200 H0Z"/><path class="l" d="M0 40 Q90 16 190 34 T412 28"/></svg><div class="wd2-fr"><div class="wrd" id="wdg" role="grid" aria-label="Grille : six essais de cinq lettres"></div></div><div id="wdk"></div></section>`),
     wdUpd(-1),
     window.scrollTo(0, 0));
 }
@@ -103047,6 +103200,226 @@ const WV =
   "CONDOABATSABBESABCESABETIABIMAABIMEABOIEABOISABOLIABORDABOTSABOUTABOYAABOYEABRISABUSAABUSEACCESACCOTACCRUACCUSACERAACEREACHATACIDEACIERACINIACMESACNESACONSACOREACRESACTAIACTASACTATACTEEACTERACTESACTEZACTIFADAGEADENTADIEUADMETADMISADMITADNEEADNESADORAADOREADRETADULAADULEAEDESAEQUOAERAIAERASAERATAEREEAERERAERESAEREZAFFINAFFUTAGACAAGACEAGAMIAGAPEAGATEAGAVEAGEESAGENTAGHASAGILEAGIOSAGIRAAGITAAGITEAGNATAGORAAGREAAGREEAGRESAGUISAHANAAHANEAHANSAHURIAICHEAIDAIAIDASAIDATAIDEEAIDERAIDESAIDEZAIENTAIEULAIEUXAIGLEAIGREAIGRIAIGUEAIGUSAILEEAILESAILLAAILLEAIMAIAIMASAIMATAIMEEAIMERAIMESAIMEZAINEEAINESAINSIAIOLIAIRAIAIRASAIRATAIRERAIRESAIREZAISEEAISESAISYSAJONCAJOURAJOUTALBUMALDINALDOLALEASALENEALEPHALESAALESEALFASALGIEALGOLALGUEALIASALIBIALIOSALISEALITAALITEALIZEALLAIALLASALLATALLEEALLERALLESALLEZALLIAALLIEALMEEALOESALORSALOSEALPAXALPESALPHAALPINALTOSALUNAALUNEALUNIALUNSALVINALYTEAMANTAMATIAMBLAAMBLEAMBONAMBRAAMBREAMENAAMENEAMEREAMERSAMIBEAMICTAMIDEAMIESAMINEAMONTAMOURAMPHIAMPLEAMPLIAMUIEAMUISAMURAAMUREAMUSAAMUSEAMYLEANALEANAUXANCHEANCRAANCREANDINANETHANGESANGLEANGONANGORANIERANIMAANIMEANIONANISAANISEANNALANNEEANODEANONSANSEEANSESANTANANTESANTREAORTEAOUTAAOUTEAPHTEAPIOLAPIONAPLATAPNEEAPODEAPPASAPPATAPPELAPPUIAPRESAPTESAPURAAPUREARABEARASAARASEARBREARCHEARCONARDUEARDUSARECSARENEARETEARGASARGONARGOTARGUAARGUEARGUSARIASARIDEARIENARISAARISEARMAIARMASARMATARMEEARMERARMESARMETARMEZARMONAROMEARQUAARQUEARRETARSINARTELARUMSARYENARYLEASILEASPESASPICASQUEASSAIASSESASSEZASSISASSITASTERASTISASTREATELEATHEEATLASATOLLATOMEATONEATOURATOUTAUBESAUBINAUCUNAUDIOAUDITAUGESAUGETAULNEAUNESAURAIAURASAUREZAUSSIAUTELAUTOSAUTREAVAISAVAITAVALAAVALEAVALSAVANTAVAREAVENSAVENUAVERAAVEREAVERSAVEUXAVIDEAVIEZAVILIAVINAAVINEAVIONAVISAAVISEAVISOAVIVAAVIVEAVOIRAVONSAVOUAAVOUEAVRILAXAISAXAITAXANTAXEESAXENTAXERAAXIEZAXILEAXONEAXONSAYANTAYONSAZOTEAZURAAZUREAZURSAZYMEBABASBABILBABYSBACHABACHEBACLABACLEBACONBACULBADGEBADINBAFFABAFFEBAFRABAFREBAGADBAGNEBAGOUBAGUABAGUEBAHUTBAIESBAINSBAISABAISEBALAIBALESBALLABALLEBALSABALTEBANALBANCOBANCSBANDABANDEBANGSBANJOBANNABANNEBANNIBARBABARBEBARBUBARDABARDEBARDSBARGEBARILBARNSBARONBARRABARREBARRIBARYEBASAIBASALBASASBASATBASEEBASERBASESBASEZBASICBASINBASSEBASTEBATAIBATASBATATBATEEBATERBATESBATEZBATIEBATIKBATIRBATISBATITBATONBATTEBATTUBAUDSBAUGEBAUMEBAVAIBAVASBAVATBAVERBAVESBAVEZBAYAIBAYASBAYATBAYERBAYESBAYEZBAYOUBAZARBEAISBEAITBEANTBEATEBEATSBEAUFBEAUXBEBESBECHABECHEBECOTBECTABECTEBEDONBEENTBEERABEGUEBEGUMBEIEZBEIGEBEKESBELAIBELASBELATBELEEBELERBELESBELEZBELGEBELLEBELONBEMOLBENEFBENETBENIEBENINBENIRBENISBENITBENNEBEONSBEQUABEQUEBERCABERCEBERETBERGEBERMEBERNABERNEBERYLBESEFBETASBETELBETESBETONBETTEBEURSBEVUEBIAISBIBISBIBLEBICHABICHEBICOTBIDESBIDETBIDONBIEFSBIENSBIEREBIFFABIFFEBIGLABIGLEBIGOTBIGREBIGUEBIJOUBILAIBILANBILASBILATBILEEBILERBILESBILEZBILLEBILLSBINAIBINASBINATBINEEBINERBINESBINEZBINGOBIQUEBIRBEBISAIBISASBISATBISEEBISERBISESBISETBISEZBISONBISOUBISSABISSEBITAIBITASBITATBITEEBITERBITESBITEZBITOSBITTABITTEBIZUTBLACKBLAIRBLAMABLAMEBLANCBLAPSBLASABLASEBLEDSBLEMEBLEMIBLESABLESEBLETSBLEUEBLEUIBLEUSBLOCSBLONDBLUESBLUETBLUFFBLUTABLUTEBOBOSBOCALBOCHEBOCKSBOETEBOEUFBOGIEBOGUEBOIRABOIREBOISABOISEBOITABOITEBOIVEBOLDOBOLEEBOLETBOMBABOMBEBOMESBONDABONDEBONDIBONDSBONISBONNEBONTEBONUSBONZEBOOMSBOOTSBORASBORAXBORDABORDEBORDSBORESBORNABORNEBORTSBOSCOBOSSABOSSEBOSSUBOTESBOTTABOTTEBOUCSBOUDABOUDEBOUEEBOUESBOUGEBOUIFBOULABOULEBOUMEBOURGBOUSEBOUTABOUTEBOUTSBOVINBOXAIBOXASBOXATBOXEEBOXERBOXESBOXEZBOYAUBRADABRADEBRAIEBRAISBRAITBRAMABRAMEBRANSBRASABRASEBRAVABRAVEBRAVOBRAYABRAYEBREAKBREFSBRELABRELEBREMEBREVEBRICKBRIDABRIDEBRIESBRIFABRIFEBRIMABRIMEBRINSBRIOSBRISABRISEBROCSBRODABRODEBROIEBROMEBROOKBROUMBROUSBROUTBROYABROYEBRUIEBRUIRBRUISBRUITBRULABRULEBRUMABRUMEBRUNEBRUNIBRUNSBRUTEBRUTSBUBONBUCHABUCHEBUEESBUGGYBUGLEBUIREBULBEBULLEBUMESBURESBURINBURONBUSCSBUSESBUSSEBUSTEBUTAIBUTASBUTATBUTEEBUTERBUTESBUTEZBUTINBUTORBUTTABUTTEBUVEEBUVEZCABANCABASCABLACABLECABOTCABRACABRECABRICABUSCACAOCACASCACHACACHECADDYCADESCADETCADISCADRACADRECADUCCAFESCAFRECAFTACAFTECAGESCAGETCAGNACAGNECAGOTCAHOTCAIDSCAIEUCAIRNCAJOUCAJUNCAKESCALAICALAOCALASCALATCALEECALERCALESCALEZCALFSCALINCALMACALMECALMICALOSCALOTCALTACALTECALVACAMEECAMESCAMPACAMPECAMPSCAMUSCANAICANALCANASCANATCANDICANERCANESCANEZCANIFCANINCANNACANNECANOECANONCANOTCANUTCAOUACAPEACAPEECAPESCAPONCAPOTCAPPACAPRECAPTACAPTECAQUACAQUECARATCARDACARDECAREXCARGOCARIACARIECARISCARMACARMECARNECARPECARRACARRECARRYCARTECASAICASASCASATCASEECASERCASESCASEZCASSACASSECASTECATCHCATINCATISCAURICAUSACAUSECAVAICAVASCAVATCAVEECAVERCAVESCAVETCAVEZCEANSCEDAICEDASCEDATCEDEECEDERCEDESCEDEXCEDEZCEDRECEINSCEINTCELAICELASCELATCELEECELERCELESCELEZCELLACELLECELTECELUICENESCENSECENTSCEPESCERATCERCECERFSCERNACERNECESARCESSACESSECESTECETTECHAHSCHAIRCHAISCHALECHAMPCHANTCHAOSCHAPECHARSCHATSCHAUDCHAUTCHAUXCHEFSCHEIKCHENECHENUCHERACHERECHERICHERSCHIAICHIASCHIATCHICSCHIEECHIENCHIERCHIESCHIEZCHINACHINECHIOTCHIPACHIPECHIPSCHOCSCHOIECHOIRCHOISCHOITCHOIXCHOMACHOMECHOPACHOPECHOSECHOTTCHOUXCHOYACHOYECHUESCHUTACHUTECHYLECHYMECIBLECIDRECIELSCIEUXCIGUECILIECILLACILLECIMESCINESCIPPECIRAICIRASCIRATCIREECIRERCIRESCIREZCIRONCIRRECISTECITAICITASCITATCITEECITERCITESCITEZCIVETCIVILCLADECLAIECLAIRCLAMACLAMECLAMPCLAMSCLANSCLAPACLAPECLAPICLAVACLAVECLEBSCLEFSCLERCCLICSCLINSCLIPSCLIVACLIVECLODOCLONECLOPECLORACLORECLOSECLOUACLOUECLOUSCLOWNCLUBSCLUSECOACHCOATICOBEACOBOLCOBRACOCASCOCHACOCHECOCONCOCOSCOCUSCODAICODASCODATCODEECODERCODESCODEXCODEZCODONCOEURCOGNACOGNECOHUECOINGCOINSCOITACOITECOITSCOLINCOLISCOLLACOLLECOLONCOLTSCOLZACOMASCOMBECOMMACOMMECOMTECONCUCONDECONESCONGACONGECONIECONIRCONISCONITCONNUCONTACONTECOPALCOPIACOPIECOPRACOPTECOQUACOQUECORANCORDACORDECORNACORNECORNUCORONCORPSCORSACORSECOSSACOSSECOSSUCOSYSCOTAICOTASCOTATCOTEECOTERCOTESCOTEZCOTIECOTIRCOTISCOTITCOTONCOTTECOUACCOUDACOUDECOUDSCOUICCOULACOULECOUPACOUPECOUPSCOURECOURSCOURTCOURUCOUSECOUSUCOUTACOUTECOUTSCOUVACOUVECOXALCOYAUCRABECRACKCRADOCRAIECRAMACRAMECRANACRANECRANSCRASECRASHCRAVECRAWLCREAICREASCREATCREDOCREEECREERCREESCREEZCREMACREMECRENACRENECREPACREPECREPICREPUCRETECREUXCREVACREVECRIAICRIASCRIATCRICSCRIEECRIERCRIESCRIEZCRIMECRINSCRISECROCSCROIECROISCROITCROIXCROSSCRUELCRUESCUBAICUBASCUBATCUBEECUBERCUBESCUBEZCUIRACUIRECUIRSCUISECUITACUITECUITSCULAICULASCULATCULEECULERCULESCULEXCULEZCULOTCULTECUMINCUMULCURAICURASCURATCUREECURERCURESCUREZCURRYCUVAICUVASCUVATCUVEECUVERCUVESCUVEZCYANSCYCASCYCLECYGNECZARSDADASDAGUADAGUEDAHIRDAIMSDAINEDALLADALLEDALOTDAMAIDAMANDAMASDAMATDAMEEDAMERDAMESDAMEZDAMNADAMNEDANDYDANSADANSEDARCEDARDADARDEDARDSDARNEDARSEDATAIDATASDATATDATEEDATERDATESDATEZDATIFDATTEDAUBADAUBEDEBATDEBETDEBITDEBUTDECANDECASDECESDECHEDECHUDECISDECORDECRIDECRUDECUEDECUSDECUTDEDIADEDIEDEDISDEDITDEFIADEFIEDEFISDEFITDEGATDEGELDEGREDEITEDELAIDELCODELIADELIEDELITDELOTDELTADEMESDEMETDEMIEDEMISDEMITDEMONDENIADENIEDENISDENSEDENTEDENTSDENUADENUEDEPITDEPLUDEPOTDERBYDERMEDERNYDESIRDETTEDEUILDEVETDEVEZDEVIADEVIEDEVINDEVISDEVOTDEVRADIANEDIAPODICOSDICTADICTEDIESEDIETEDIEUXDIFFADIGITDIGNEDIGONDIGUEDILUADILUEDIMESDINAIDINARDINASDINATDINDEDINERDINESDINEZDINGODIODEDIRAIDIRASDIREZDISCODISESDISSEDITESDIVANDIVASDIVINDIVISDJAINDJINNDOCKSDOCTEDODOSDODUEDODUSDOGESDOGMEDOGUEDOIGTDOIVEDOLAIDOLASDOLATDOLCEDOLEEDOLERDOLESDOLEZDOLICDOMESDONNADONNEDOPAIDOPASDOPATDOPEEDOPERDOPESDOPEZDORAIDORASDORATDOREEDORERDORESDOREZDORISDORMEDORMIDOSAIDOSASDOSATDOSEEDOSERDOSESDOSEZDOSSEDOTAIDOTALDOTASDOTATDOTEEDOTERDOTESDOTEZDOUAIDOUARDOUASDOUATDOUCEDOUCIDOUEEDOUERDOUESDOUEZDOUMSDOURODOUTADOUTEDOUVEDOUZEDOYENDRAIEDRAINDRAMEDRAPADRAPEDRAPSDRAVEDRAYADRAYEDREGEDRILLDRINGDRINKDRIVADRIVEDROITDROLEDROPADROPEDROPSDRUESDRUPEDUALEDUAUXDUCALDUCATDUCESDUCHEDUELSDUITEDUITSDULIEDUMESDUNESDUODIDUPAIDUPASDUPATDUPEEDUPERDUPESDUPEZDURAIDURASDURATDURCIDUREEDURERDURESDUREZDURITDUSSEDUTESDUVETDYADEDZETAEBAHIEBATSEBENEEBOUAEBOUEECALAECALEECANGECARTECATIECHECECHESECHOSECHUEECHUSECHUTECIMAECIMEECLATECLOSECLOTECOLEECOPAECOPEECORAECOREECOTEECOTSECRANECRIEECRINECRISECRITECROUECRUEECRUSECULAECULEECUMAECUMEECURAECUREEDAMSEDENSEDILEEDITAEDITEEDITSEFFETEGAIEEGALAEGALEEGARAEGARDEGAREEGAUXEGAYAEGAYEEGEENEGIDEEGOUTEIDERELANSELAVEELBOTELEGIELEISELEVAELEVEELFESELIDAELIDEELIMAELIMEELIRAELIREELISEELITEELLESELOGEELUDAELUDEELUESEMAILEMANAEMANEEMAUXEMBATEMBUAEMBUEEMBUSEMERIEMETSEMEUSEMEUTEMIAIEMIASEMIATEMIEEEMIEREMIESEMIEZEMIRSEMISEEMOISEMOUDEMOUSEMPANEMPLIEMUESEMULAEMULEENCANENCASENCRAENCREENDOSENFERENFEUENFINENFLAENFLEENFUIENGINENJEUENLIAENLIEENNUIENOUAENOUEENTAIENTASENTATENTEEENTERENTESENTEZENTRAENTREENVIAENVIEENVOIENVOLEPAIREPAISEPALAEPALEEPANDEPARSEPATAEPATEEPAVEEPEESEPELAEPELEEPHODEPIAIEPIASEPIATEPICAEPICEEPIEEEPIEREPIESEPIEUEPIEZEPIGEEPILAEPILEEPINAEPINEEPITEEPODEEPOUXEPRISEPUCAEPUCEEPURAEPUREEQUINERAIEERAYAERAYEERGOTERIGEERINEERODAERODEERRAIERRASERRATERRERERRESERREZESCHAESCHEESCOTESPARESSAIESSESESSORESTERESTOCETAGEETAIEETAINETAISETAITETALAETALEETALSETAMAETAMEETANGETANTETAPEETATSETAUXETAYAETAYEETENDETETAETETEETEUFETHERETIERETIEZETIRAETIREETOCSETOLEETRESETRONETUDEETUISETUVAETUVEEUMESEUROSEUSSEEUTESEVADEEVASAEVASEEVEILEVENTEVIDAEVIDEEVIEREVITAEVITEEVOHEEXACTEXCESEXCLUEXIGEEXIGUEXILAEXILEEXILSEXODEEXPIAEXPIEEXTRAFABLEFACESFACHAFACHEFACHOFACONFACTOFADAIFADASFADATFADEEFADERFADESFADEZFADOSFAGNEFAGOTFAIMSFAINEFAIREFAITEFAITSFAKIRFALLUFALOTFALUNFAMEEFAMESFANAIFANALFANASFANATFANEEFANERFANESFANEZFANGEFANONFAONSFARADFARCEFARCIFARDAFARDEFARDSFAROSFARTAFARTEFARTSFASCEFASSEFASTEFATALFATMAFATUMFAUNEFAUTAFAUTEFAUVEFAVUSFAXAIFAXASFAXATFAXEEFAXERFAXESFAXEZFAYOTFEALEFEAUXFECALFECESFEINSFEINTFELAIFELASFELATFELEEFELERFELESFELEZFELINFELONFEMMEFEMURFENDEFENDSFENDUFENILFENTEFERAIFERASFEREZFERIEFERLAFERLEFERMAFERMEFERRAFERREFERRYFERUEFERUSFESSAFESSEFESSUFETAIFETASFETATFETEEFETERFETESFETEZFETUSFEUESFEUILFEULAFEULEFEVESFIAISFIAITFIANTFIBREFICHAFICHEFICHUFICUSFIEESFIEFSFIELSFIENTFIERAFIEREFIERSFIEUXFIFREFIGEAFIGEEFIGERFIGESFIGEZFIGUEFIIEZFILAIFILASFILATFILEEFILERFILESFILETFILEZFILINFILLEFILMAFILMEFILMSFILONFILOUFIMESFINALFINESFINIEFINIRFINISFINITFIOLEFIONSFIRMEFISCSFISSEFITESFIXAIFIXASFIXATFIXEEFIXERFIXESFIXEZFJELDFJORDFLAIRFLANAFLANCFLANEFLANSFLAPIFLASHFLEAUFLEINFLEURFLICSFLINTFLIRTFLOODFLOPSFLOREFLOTSFLOUAFLOUEFLOUSFLUAIFLUASFLUATFLUERFLUESFLUETFLUEZFLUORFLUSHFLUTAFLUTEFLUXAFLUXEFOCALFOEHNFOIESFOINSFOIRAFOIREFOLIEFOLIOFOLKSFOLLEFONCAFONCEFONDAFONDEFONDSFONDUFONTEFOOTSFORAIFORASFORATFORCAFORCEFORCIFOREEFORERFORESFORETFOREZFORGEFORMAFORMEFORTEFORTSFORUMFOSSEFOUEEFOUETFOUGEFOUIEFOUIRFOUISFOUITFOULAFOULEFOURSFOUTEFOUTUFOVEAFOXEEFOXESFOYERFRACSFRAIEFRAISFRANCFRAPEFRAYAFRAYEFREINFRELEFREMIFRENEFREONFREREFRETAFRETEFRETSFREUXFRICSFRIGOFRIMAFRIMEFRIPAFRIPEFRIRAFRIREFRISAFRISEFRITEFRITZFROCSFROIDFROLAFROLEFRONTFROUAFROUEFRUITFUCUSFUELSFUGUAFUGUEFUIESFUIRAFUITEFULLSFUMAIFUMASFUMATFUMEEFUMERFUMESFUMETFUMEZFUNINFUNKYFURAXFURETFURIAFURIEFUSAIFUSASFUSATFUSEEFUSELFUSERFUSESFUSEZFUSILFUSSEFUTEEFUTESFUTURFUYEZGABLEGACHAGACHEGADESGADINGAFFAGAFFEGAGASGAGEAGAGEEGAGERGAGESGAGEZGAGNAGAGNEGAIACGAIESGAINAGAINEGAINSGALASGALBAGALBEGALESGALETGALLOGALONGALOPGAMBAGAMBEGAMINGAMMEGANGAGANGSGANSAGANSEGANTAGANTEGANTSGARAIGARASGARATGARCEGARDAGARDEGAREEGARERGARESGAREZGARNIGAROUGATAIGATASGATATGATEEGATERGATESGATEZGATTEGAUDEGAULAGAULEGAUPEGAURSGAUSSGAVAIGAVASGAVATGAVEEGAVERGAVESGAVEZGAYALGAZAIGAZASGAZATGAZEEGAZERGAZESGAZEZGAZONGEAISGEANTGECKOGEINSGEINTGELAIGELASGELATGELEEGELERGELESGELEZGELIFGEMIEGEMIRGEMISGEMITGEMMAGEMMEGENAIGENASGENATGENEEGENERGENESGENETGENEZGENIEGENOUGENREGEODEGEOLEGERAIGERASGERATGERBAGERBEGERCAGERCEGEREEGERERGERESGEREZGERMAGERMEGESIRGESSEGESTEGIBETGIBUSGICLAGICLEGIFLAGIFLEGIGOTGIGUEGILDEGILETGILLEGIRIEGIRLSGIRONGISEZGITAIGITANGITASGITATGITERGITESGITEZGITONGIVRAGIVREGLACAGLACEGLANAGLANDGLANEGLAPIGLASSGLATIGLEBEGLENEGLOBEGLOMEGLOSAGLOSEGLUAUGLUISGLUMEGNOLEGNOMEGNONSGNOSEGNOUSGOALSGOBAIGOBASGOBATGOBEEGOBERGOBESGOBEZGOBIEGODAIGODASGODATGODERGODESGODETGODEZGOGLUGOGOSGOLFEGOLFSGOMBOGOMMAGOMMEGONDAGONDEGONDSGONGSGONZEGORDSGORETGORGEGOSSEGOTONGOUDAGOUETGOUGEGOULEGOULUGOUMSGOURAGOURDGOUREGOUTAGOUTEGOUTSGOYIMGRACEGRADEGRAINGRANDGRAUXGRAVAGRAVEGRAVIGREAIGREASGREATGREBEGRECSGREEEGREENGREERGREESGREEZGREGEGRELAGRELEGRENAGRENEGRENUGRESAGRESEGREVAGREVEGRIEFGRILLGRILSGRIMAGRIMEGRIOTGRISAGRISEGRIVEGROGSGROINGROLEGROOMGROUPGRUAUGRUESGRUGEGRUMEGUAISGUANOGUEAIGUEASGUEATGUEDEGUEEEGUEERGUEESGUEEZGUEPEGUEREGUERIGUETEGUETSGUEUXGUIDAGUIDEGUIPAGUIPEGUISEGUPPYGURUSGUZLAGYPSEGYRINHABITHABLAHABLEHACHAHACHEHADJIHAIESHAIKSHAIKUHAINEHAIRAHAIREHALAIHALASHALATHALBIHALEEHALERHALESHALEZHALLEHALLSHALOSHALTEHALVAHAMACHAMPEHANAPHANSEHANTAHANTEHAPAXHAPPAHAPPEHARASHARDAHARDEHARDIHAREMHARKIHARLEHAROSHARPAHARPEHARTSHASCHHASESHASTEHASTSHATAIHATASHATATHATEEHATERHATESHATEZHATIFHAUTEHAUTSHAVAIHAVASHAVATHAVEEHAVERHAVESHAVEZHAVIEHAVIRHAVISHAVITHAVREHAYONHECTOHELAIHELASHELATHELEEHELERHELESHELEZHELIXHELLOHENNEHENNIHENRYHERBAHERBEHERBUHERESHERONHEROSHERPEHERSAHERSEHERTZHETREHEUREHEURSHEURTHEVEAHIBOUHINDIHIPPYHISSAHISSEHIVERHOBBYHOCCOHOCHAHOCHEHOIRSHOMESHOMMEHOMOSHONNIHONTEHORDEHORSTHOSTOHOTELHOTESHOTTEHOUAIHOUASHOUATHOUEEHOUERHOUESHOUEZHOUKAHOULEHOURDHOURIHOYAUHUAISHUAITHUANTHUARDHUARTHUCHAHUCHEHUEESHUENTHUERAHUIEZHUILAHUILEHUMAIHUMASHUMATHUMEEHUMERHUMESHUMEZHUMUSHUNESHUONSHUPPEHURESHURLAHURLEHURONHUTTEHYDNEHYDREHYENEHYMENHYMNEIAMBEIBEREICHORICONEICTUSIDEALIDEELIDEESIDIOTIDOLEIGLOOIGNEEIGNESIGUESILEALILEONILEUSILIENILIONILOTEILOTSIMAGEIMAGOIMAMSIMBUEIMBUSIMIDEIMITAIMITEIMMUNIMPERIMPIEIMPOTIMPURINCASINDEXINDUEINDUSINFRAINFUSINLAYINNEEINNESINOUIINPUTINTERINTISINUITINULEIODAIIODASIODATIODEEIODERIODESIODEZIODLAIODLEIOULAIOULEIPECAIRAISIRAITIRIEZIRISAIRISEIRONEIRONSIRONTISARDISBASISLAMISOLAISOLEISSUEISSUSITEMSITERAITEREIULESIVRESIXIASIXODEJABLAJABLEJABOTJACEEJACKSJACOTJACTAJACTEJADESJADISJAINAJAINSJALAPJALESJALONJAMBEJANTEJAPONJAPPAJAPPEJARDEJARREJASAIJASASJASATJASERJASESJASEZJASPAJASPEJATTEJAUGEJAUNEJAUNIJAVASJAVELJEANSJEEPSJENNYJEREZJERKAJERKEJERKSJESUSJETAIJETASJETATJETEEJETERJETESJETEZJETONJETTEJEUDIJEUNAJEUNEJODLAJODLEJOIESJOINSJOINTJOKERJOLIEJOLISJONCAJONCEJONCSJOTASJOUAIJOUALJOUASJOUATJOUEEJOUERJOUESJOUETJOUEZJOUGSJOUIRJOUISJOUITJOULEJOURSJOUTAJOUTEJOYAUJUBESJUCHAJUCHEJUDASJUDOSJUGALJUGEAJUGEEJUGERJUGESJUGEZJUIFSJUILLJUIVEJULEPJULESJUMBOJUMELJUNTEJUPESJUPONJURAIJURASJURATJUREEJURERJURESJUREZJURONJURYSJUSEEJUSQUJUSTEJUTAIJUTASJUTATJUTEEJUTERJUTESJUTEZKACHAKACHEKAKISKALISKAMISKAPOKKAPPAKARMAKARTSKAVASKAWASKAYACKAYAKKEFIRKENDOKEPISKETCHKHANSKHATSKHMERKHOLSKICKSKIEFSKIKISKILOSKILTSKIWISKNOUTKOALAKOINEKOLASKORESKRAALKRACHKRAFTKRAKSKRISSKSOURKURDEKYRIEKYSTELABELLABIELABRELACAILACASLACATLACEELACERLACESLACETLACEZLACHALACHELACISLACTELADINLADRELAGONLAICSLAIDELAIDSLAIESLAINALAINELAIRDLAITELAITSLAIUSLAIZELAMAILAMASLAMATLAMEELAMERLAMESLAMEZLAMIELAMPALAMPELANCALANCELANDELANGELAPAILAPASLAPATLAPEELAPERLAPESLAPEZLAPINLAPISLAQUALAQUELARDALARDELARDSLARGELARGOLARMELARVELASERLASSALASSELASSOLATEXLATINLATTALATTELAURELAVAILAVASLAVATLAVEELAVERLAVESLAVEZLAVISLAYAILAYASLAYATLAYEELAYERLAYESLAYEZLAYONLAZZILEBELLECHALECHELECONLEDITLEGALLEGATLEGERLEGESLEGUALEGUELEMMELENTELENTOLENTSLEPRELEROTLESAILESASLESATLESEELESERLESESLESEZLESTALESTELESTSLETALLEUDELEURSLEVAILEVASLEVATLEVEELEVERLEVESLEVEZLEVRELEXIELEXISLIAGELIAISLIAITLIANELIANTLIARDLIBERLIBRELICESLICHALICHELICOLLICOULIDOSLIEDSLIEESLIEGELIENSLIENTLIERALIEUELIEURLIEUSLIEUXLIFTALIFTELIFTSLIGESLIGIELIGNALIGNELIGOTLIGUALIGUELIIEZLILASLIMAILIMANLIMASLIMATLIMBELIMEELIMERLIMESLIMEZLIMONLINERLINGALINGELINKSLINONLINOSLIONSLIPPELIPPULIRAILIRASLIREZLIRONLISESLISEZLISSALISSELISTALISTELITAILITASLITATLITEELITERLITESLITEZLITHOLITRELIURELIVESLIVETLIVRALIVRELOBAILOBASLOBATLOBBYLOBEELOBERLOBESLOBEZLOCALLOCHALOCHELOCHSLODENLOESSLOFAILOFASLOFATLOFERLOFESLOFEZLOFTSLOGEALOGEELOGERLOGESLOGEZLOGISLOGOSLOIRSLOLOSLONGELONGSLOOCHLOOFALOOKSLOPINLOQUALOQUELORANLORDSLORISLOTESLOTIELOTIRLOTISLOTITLOTOSLOTTELOTUSLOUAILOUASLOUATLOUEELOUERLOUESLOUEZLOUFALOUFELOUISLOUPALOUPELOUPSLOURALOURDLOURELOUVALOUVELOVAILOVASLOVATLOVEELOVERLOVESLOVEZLOYALLOYERLUBIELUCRELUEURLUFFALUGEALUGERLUGESLUGEZLUIRALUIRELUISELUITELUITSLULUSLUMENLUMESLUMPSLUNCHLUNDILUNEELUNESLUPINLUPUSLURONLUSINLUSSELUTAILUTASLUTATLUTEELUTERLUTESLUTEZLUTHSLUTINLUTTALUTTELUXAILUXASLUXATLUXEELUXERLUXESLUXEZLYCEELYCRALYRESLYRICLYSAILYSASLYSATLYSEELYSERLYSESLYSEZMACHAMACHEMACHOMACISMACLAMACLEMACONMACREMADREMAFIAMAGESMAGIEMAGMAMAGNAMAGNEMAGOTMAIASMAIESMAILSMAINSMAINTMAIREMAJORMAKISMALESMALINMALISMALLEMALTAMALTEMALTSMALUSMAMANMAMBOMAMIEMAMMYMANASMANDAMANDEMANESMANGEMANIAMANIEMANNEMANSEMANTEMAORIMAOUXMAQUAMAQUEMARCSMARDIMAREEMARESMARGEMARIAMARIEMARINMARISMARKSMARLIMARNAMARNEMARRAMARREMARRIMARTEMASERMASSAMASSEMATAFMATAIMATASMATATMATCHMATEEMATERMATESMATEZMATHSMATIEMATINMATIRMATISMATITMATONMATOUMATTEMAUREMAUVEMAYASMAYENMAYESMEATSMECHAMECHEMEDESMEDIAMEDISMEDITMEDOCMEFIAMEFIEMEFISMEFITMEGIEMEGIRMEGISMEGITMEGOTMEIJIMELAIMELASMELATMELBAMELEEMELERMELESMELEZMELIAMELONMELOSMEMESMENAIMENASMENATMENEEMENERMENESMENEZMENINMENSEMENTEMENTIMENUEMENUSMERCIMERDEMERESMERLEMERLUMEROUMESASMESSEMETALMETASMETEOMETISMETRAMETREMETROMETTEMEULAMEULEMEUREMEURSMEURTMEUTEMEUVEMEZZOMIAOUMICASMICHEMICROMIDISMIELSMIENSMIEUXMIGRAMIGREMILANMILESMILLEMIMAIMIMASMIMATMIMEEMIMERMIMESMIMEZMIMISMINAIMINASMINATMINCEMINCIMINEEMINERMINESMINETMINEZMINISMINOTMINOUMINUSMIRAIMIRASMIRATMIREEMIRERMIRESMIREZMIROSMISAIMISASMISATMISEEMISERMISESMISEZMISSEMITAIMITANMITASMITATMITEEMITERMITESMITEZMITONMITREMIXAIMIXASMIXATMIXEEMIXERMIXESMIXEZMIXTEMOCHEMOCOSMODALMODEMMODESMODUSMOEREMOINEMOINSMOIRAMOIREMOISAMOISEMOISIMOITAMOITEMOITIMOKASMOLESMOLLEMOLLIMOLLOMOLYSMOMESMOMIEMONDAMONDEMONELMONOSMONTAMONTEMONTSMOQUAMOQUEMORALMORDEMORDSMORDUMORESMORIOMORNEMORSEMORTEMORTSMORUEMORVEMOSANMOTELMOTETMOTIFMOTOSMOTTAMOTTEMOTUSMOUDSMOUESMOULAMOULEMOULTMOULUMOUTSMOUVAMOUVEMOXASMOYEEMOYENMOYESMOYEUMUAISMUAITMUANTMUCHAMUCHEMUCORMUCUSMUEESMUENTMUERAMUETSMUFLEMUFTIMUGESMUGIRMUGISMUGITMUIDSMUIEZMULESMULETMULONMULOTMUMESMUNIEMUNIRMUNISMUNITMUONSMURAIMURALMURASMURATMUREEMURERMURESMURETMUREXMUREZMURIEMURIRMURISMURITMUSAIMUSASMUSATMUSCSMUSEEMUSERMUSESMUSEZMUSSAMUSSEMUSTSMUTAIMUTASMUTATMUTEEMUTERMUTESMUTEZMUTINMYOMEMYOPEMYRTEMYTHENABABNABOTNACRANACRENADIRNAFESNAGEANAGEENAGERNAGESNAGEZNAIFSNAINENAINSNAIVENAJASNANANNANARNANASNANTINAPEENAPELNAPPANAPPENARDSNARRANARRENASALNASESNASSENATALNATIFNATTANATTENAVALNAVETNAVRANAVRENAZIENAZISNEANTNEBKANECKSNEFLENEGRENEGUSNEIGENENESNENNINEONSNERFSNERVINETTENEUFSNEUMENEUVENEVESNEVEUNIAISNIAITNIANTNICHANICHENICOLNIECENIEESNIEMENIENTNIERANIFESNIIEZNILLENIMBANIMBENINASNIOLENIONSNIPPANIPPENIQUENITRANITRENIVALNIXESNOBLENOCESNOCIFNOELSNOEUDNOIESNOIRENOIRSNOISENOLISNOMESNOMMANOMMENONCENONESNONNENOPAINOPALNOPASNOPATNOPEENOPERNOPESNOPEZNORDINORIANORMENOTAINOTASNOTATNOTEENOTERNOTESNOTEZNOTRENOUAINOUASNOUATNOUBANOUEENOUERNOUESNOUEZNOVAINOVASNOVATNOVEENOVERNOVESNOVEZNOYAINOYASNOYATNOYAUNOYEENOYERNOYESNOYEZNUAGENUAISNUAITNUANTNUEESNUENTNUERANUIEZNUIRANUIRENUISENUITENUITSNULLENUONSNUQUENURSENYLONOASISOBEIROBEISOBEITOBELEOBELSOBERAOBEREOBESEOBIEROBITSOBJETOBLATOBOLEOBTUSOBVIAOBVIEOCCLUOCEANOCRAIOCRASOCRATOCREEOCREROCRESOCREZOCTETODEONODEUROEUFSOEUVEOFFREOFLAGOGIVEOGRESOILLEOINGSOINTEOINTSOISIFOISONOKAPIOLEUMOLIVEOMBLEOMBRAOMBREOMEGAOMETSOMISEONCESONCLEONDEEONDESONDINONGLEOPALEOPENSOPERAOPEREOPIATOPINAOPINEOPIUMOPTAIOPTASOPTATOPTEROPTESOPTEZORAGEORALEORANTORAUXORBESORDREOREESORGESORGIEORGUEORIELORINSORLESORLONORMESORNAIORNASORNATORNEEORNERORNESORNEZOROBEORPINORQUEORTIEORVETOSAISOSAITOSANTOSCAROSEESOSENTOSERAOSIDEOSIEROSIEZOSONSOSQUEOSSUEOSSUSOTAGEOTAISOTAITOTANTOTEESOTENTOTERAOTIEZOTITEOTONSOUAISOUATAOUATEOUBLIOUCHEOUEDSOUESTOUIESOUIRAOURDIOURLAOURLEOURSEOUSTEOUTILOUTRAOUTREOUVRAOUVREOVALEOVATEOVINEOVINSOVNISOVULAOVULEOXYDAOXYDEOYAISOYATSOZENEOZONEPACHAPACKSPACTEPADDYPADOUPAGEAPAGEEPAGELPAGERPAGESPAGEZPAGNEPAGREPAGUSPAIENPAIESPAINSPAIREPAIRSPALANPALEEPALESPALETPALIEPALIRPALISPALITPALMAPALMEPALOTPALPAPALPEPALUDPALUSPAMAIPAMASPAMATPAMEEPAMERPAMESPAMEZPAMPAPANAIPANASPANATPANAXPANCAPANDAPANEEPANELPANERPANESPANEZPANICPANKAPANNAPANNEPANSAPANSEPANSUPAONSPAPALPAPASPAPESPAPISPAPYSPAQUEPARAIPARASPARATPARCEPARCSPARDIPAREEPAREOPARERPARESPAREZPARIAPARIEPARISPARKAPARLAPARLEPARMEPARMIPAROIPAROSPARSIPARTEPARTIPARTSPARUEPARUSPARUTPASSAPASSEPATAIPATASPATATPATEEPATERPATESPATEZPATIOPATIRPATISPATITPATONPATREPATTAPATTEPATTUPAUMAPAUMEPAUSAPAUSEPAVAIPAVASPAVATPAVEEPAVERPAVESPAVEZPAVIEPAVOTPAYAIPAYASPAYATPAYEEPAYERPAYESPAYEZPAYSEPEAGEPEANSPEAUXPECHAPECHEPEDUMPEGREPEINAPEINEPEINSPEINTPEKANPEKINPELAIPELASPELATPELEEPELERPELESPELEZPELLEPELTAPELTEPENALPENDEPENDSPENDUPENESPENILPENISPENNEPENNYPENONPENSAPENSEPENTEPENTUPEONSPEPESPEPIAPEPIEPEPINPEPONPERCAPERCEPERCUPERDEPERDSPERDUPERESPERILPERIRPERISPERITPERLAPERLEPEROTPERSEPERTEPESAIPESASPESATPESEEPESERPESESPESEZPESONPESOSPESSEPESTAPESTEPETAIPETASPETATPETEEPETERPETESPETEZPETITPETONPETREPETRIPETUNPEULSPEURSPEZESPHAGEPHAREPHASEPHILOPHLOXPHONEPHONOPHOTOPIAFSPIANOPIANSPICASPICOTPIECEPIEDSPIEGEPIETAPIETEPIEUXPIEZEPIFAIPIFASPIFATPIFEEPIFERPIFESPIFEZPIFFAPIFFEPIGEAPIGEEPIGERPIGESPIGEZPIGNEPILAFPILAIPILASPILATPILEEPILERPILESPILETPILEZPILLAPILLEPILONPILOUPILUMPINCAPINCEPINNEPINOTPINTAPINTEPIONSPIPAIPIPASPIPATPIPEEPIPERPIPESPIPEZPIPISPIPITPIQUAPIQUEPIRESPISESPISSAPISSEPISTAPISTEPITESPITIEPITONPITREPIVESPIVOTPIZZAPLACAPLACEPLAGEPLAIDPLAIEPLAISPLAITPLANAPLANEPLANSPLANTPLATEPLATSPLEBEPLEINPLEURPLEUTPLIAIPLIASPLIATPLIEEPLIERPLIESPLIEZPLOIEPLOMBPLOTSPLOUCPLOUFPLOUKPLOYAPLOYEPLUIEPLUMAPLUMEPNEUSPOCHAPOCHEPOELAPOELEPOEMEPOETEPOGNEPOIDSPOILAPOILEPOILSPOILUPOINGPOINSPOINTPOIREPOISEPOKERPOLARPOLESPOLIEPOLIOPOLIRPOLISPOLITPOLKAPOLOSPOMMAPOMMEPOMPAPOMPEPONCAPONCEPONDEPONDSPONDUPONEYPONGEPONTAPONTEPONTSPOOLSPOPESPOQUAPOQUEPORCSPORESPORNOPORTAPORTEPORTOPORTSPOSAIPOSASPOSATPOSEEPOSERPOSESPOSEZPOSTAPOSTEPOTEEPOTESPOTINPOUAHPOUCEPOUFSPOULEPOULSPOUPEPRAMEPREAUPRELEPRENDPRETAPRETEPRETSPREUXPREVUPRIAIPRIASPRIATPRIEEPRIERPRIESPRIEZPRIMAPRIMEPRIMOPRISAPRISEPRIVAPRIVEPROBEPROFSPROIEPROLOPROMOPROMUPRONAPRONEPROSEPROTEPROUEPROVOPRUDEPRUNEPSITTPSOASPTOSEPUAISPUAITPUANTPUBISPUCESPUCHEPUEESPUENTPUERAPUIEZPUINEPUISAPUISEPUITSPULLSPULPEPULSAPULSEPUMASPUMESPUNASPUNCHPUNIEPUNIRPUNISPUNITPUNKSPUONSPUPESPUREEPURESPURGEPURINPUROTPUSSEPUTESPUTTIPUTTOPYREXQUAISQUANDQUANTQUARKQUARTQUASIQUELSQUETAQUETEQUEUEQUEUXQUIETQUINEQUINTQUIPOQUIPUQUOTARABANRABATRABBIRABLARABLERABOTRACEERACERRACESRACLARACLERADAIRADARRADASRADATRADEERADERRADESRADEZRADIARADIERADINRADIORADISRAFLARAFLERAGEARAGERRAGESRAGEZRAGOTRAGUARAGUERAIASRAIDERAIDIRAIDSRAIESRAILSRAINARAINERAJAHRAJASRAKISRALAIRALASRALATRALERRALESRALEZRAMAIRAMASRAMATRAMEERAMERRAMESRAMEZRAMIERAMISRAMPARAMPERANCERANCHRANCIRANGERANGSRANISRAOUTRAPAIRAPASRAPATRAPEERAPERRAPESRAPEZRAPINRAPTSRAQUARAQUERARESRASAIRASASRASATRASEERASERRASESRASEZRASHSRASTARATAIRATASRATATRATEERATELRATERRATESRATEZRATIORATONRAVESRAVIERAVINRAVIRRAVISRAVITRAYAIRAYASRAYATRAYEERAYERRAYESRAYEZRAYONREACSREAGIREAISREAITREALEREANTREAUXREBABREBATREBECREBUSREBUTRECELRECESRECEZRECHERECIFRECITRECRURECTARECTORECUERECULRECUSRECUTREDANREDIEREDISREDITREDUEREDUSREDUTREELSREELUREENTREERAREFISREFITREFUSREGALREGIEREGIRREGISREGITREGLAREGLEREGLOREGNAREGNEREIEZREINEREINSREJETRELAXRELIARELIERELISRELITRELUERELUSRELUTREMETREMISREMITREMIZREMUAREMUERENALRENDERENDSRENDURENEERENESRENIARENIERENNERENOMRENTARENTEREONSREPASREPICREPITREPLIREPLUREPOSREPUEREPUSREPUTRESTARESTERETIFRETROREUNIREVAIREVASREVATREVEEREVERREVESREVETREVEZREVISREVITREVUEREVUSRHUMARHUMBRHUMERHUMSRIAISRIAITRIALSRIANTRIBLARIBLERICHERICINRIDAIRIDASRIDATRIDEERIDERRIDESRIDEZRIELSRIENSRIENTRIEURRIFLARIFLERIFTSRIIEZRIMAIRIMASRIMATRIMEERIMERRIMESRIMEZRINCARINCERINGSRIONSRIPAIRIPASRIPATRIPEERIPERRIPESRIPEZRIRAIRIRASRIRESRIREZRISEERISSERITALRITESRIVAIRIVALRIVASRIVATRIVEERIVERRIVESRIVETRIVEZRIXESROBAIROBASROBATROBEEROBERROBESROBEZROBINROBOTROCHEROCKSROCOURODAIRODASRODATRODEERODEORODERRODESRODEZROGNAROGNEROGUEROIDEROIDIROLESROMANROMPEROMPSROMPTROMPURONCERONDERONDIRONDORONDSRONEORONGEROQUAROQUEROSAIROSASROSATROSEEROSERROSESROSEZROSIEROSIRROSISROSITROSSAROSSEROTAIROTASROTATROTERROTESROTEZROTIEROTINROTIRROTISROTITROTORROUAIROUANROUASROUATROUEEROUERROUESROUETROUEZROUFSROUGEROUGIROUIEROUIRROUISROUITROULAROULEROUMIROUNDROUTAROUTEROYALRUADERUAISRUAITRUANTRUBANRUBISRUCHARUCHERUDESRUEESRUENTRUERARUGBYRUGIRRUGISRUGITRUIEZRUILARUILERUINARUINERUMBARUMENRUMEXRUOLZRUONSRUPINRURALRUSAIRUSASRUSATRUSEERUSERRUSESRUSEZRUSHSRUSSESABIRSABLASABLESABOTSABRASABRESACHESACRASACRESAFRESAGASSAGESSAGOUSAGUMSAHELSAIGASAINESAINSSAINTSAISISAITESAJOUSAKESSAKISSALAISALASSALATSALEESALEPSALERSALESSALEZSALIESALINSALIRSALISSALITSALLESALOLSALONSALOPSALSASALSESALUASALUESALUTSALVESAMBASAMITSAMPISANASSANGSSANIESANTESANVESANZASAOULSAPAISAPASSAPATSAPEESAPERSAPESSAPEZSAPINSAQUASAQUESARDESARISSAROSSASSASASSESATINSATISSAUCASAUCESAUGESAULESAUNASAUNESAURASAURESAURISAURSSAUTASAUTESAUTSSAUVASAUVESAVEZSAVONSAXESSAXONSAXOSSAYONSBIRESCALPSCARESCATSSCEAUSCENESCHAHSCIAISCIASSCIATSCIEESCIERSCIESSCIEZSCIONSCOOPSCORESCOUTSCULLSCUTASEANTSEAUXSEBKASEBUMSECHASECHESECTESEIDESEIMESEINESEINGSEINSSEIZESELFSSELLASELLESELONSELTZSELVESEMAISEMASSEMATSEMEESEMERSEMESSEMEZSEMISSENATSENAUSENESSENNESENSESENTESENTISEOIRSEPIASERACSERAISERASSERBESEREZSERFSSERGESERIASERIESERINSERPESERRASERRESERTESERTISERUMSERVESERVISETONSEUILSEULESEULSSEVESSEVIRSEVISSEVITSEVRASEVRESEXESSEXTESEXTOSEXUESHAHSSHAKOSHOOTSHORTSHOWSSHUNTSICLESIEGESIENSSIERASIEURSIGLESIGMASIGNASIGNESILEXSILOSSIMASSINGESINONSINUSSIOUXSIRESSIREXSIRLISIROPSISALSISESSITARSITESSITOTSITUASITUESIUMSSIXTESKAISSKATESKIAISKIASSKIATSKIERSKIESSKIEZSKIFFSKIFSSLANGSLAVESLIPSSLOOPSLOWSSMALASMALTSMARTSMASHSMOGSSMOLTSMURFSNACKSNIFFSNOBASNOBESNOBSSOBRESOCLESODASSODEESODESSOEURSOFASSOIESSOIFSSOINSSOIRSSOJASSOLDASOLDESOLENSOLESSOLEXSOLINSOLOSSOMASSOMMASOMMESONARSONDASONDESONGESONNASONNESONOSSORBESORESSORTESORTISORTSSOSIESOTCHSOTIESOTTESOUCISOUDASOUDESOUESSOUKSSOULASOULESOULSSOUPASOUPESOURDSOURISOUTESOYASSOYERSOYEZSPAHISPARTSPATHSPEOSSPHEXSPIRESPORESPORTSPOTSSPRATSPRAYSPRUESQUATSQUAWSTADESTAFFSTAGESTANDSTARSSTASESTEAKSTELESTEMMSTEMSSTENOSTERASTERESTICKSTIPESTOCKSTOPSSTORESTOUTSTRASSTRIASTRIESTRIXSTUCSSTYLASTYLESTYLOSUAGESUAISSUAITSUANTSUAVESUBERSUBIESUBIRSUBISSUBITSUCAISUCASSUCATSUCEESUCERSUCESSUCEZSUCONSUCRASUCRESUEDESUEESSUENTSUERASUEURSUIESSUIEZSUIFASUIFESUIFSSUINTSUITESUIVESUIVISUJETSULKYSUMACSUMESSUNNASUONSSUPERSUPINSUPRASURAHSURESSURETSURFASURFESURFSSURGISURINSURIRSURISSURITSUROSSUSHISUSSESUTESSUTRASWAPSSWINGSYLVESYMPATABACTABARTABESTABLATABLETABORTABOUTACCATACETTACHATACHETACONTACOTTACTSTAFIATAGALTAIESTAIGATAINSTAIRATAIRETAISETALAITALASTALATTALCSTALEETALERTALESTALEZTALLATALLETALONTALUSTAMIATAMILTAMISTANCATANCETANGOTANINTANKSTANNATANNETANTETAONSTAPAITAPASTAPATTAPEETAPERTAPESTAPEZTAPIETAPINTAPIRTAPISTAPITTAPONTAQUATAQUETARAITARASTARATTARDATARDETAREETARERTARESTARETTAREZTARGETARIETARIFTARINTARIRTARISTARITTAROTTARSETARTETARTITASSATASSETATAITATASTATATTATEETATERTATESTATEZTATOUTAULETAUPETAURETAXAITAXASTAXATTAXEETAXERTAXESTAXEZTAXIETAXISTAXONTCHAOTECKSTEINSTEINTTELESTELEXTELLETELLSTEMPETEMPOTEMPSTENDETENDSTENDUTENEZTENIATENIRTENONTENORTENTATENTETENUETENUSTERCATERCETERMETERNETERNITERRATERRETERRITERSATERSETESTATESTETESTSTETAITETASTETATTETEETETERTETESTETEZTETINTETONTETRATETTETETUETETUSTEXANTEXTETHAIETHEMETHESETHETATHONSTHORATHUNETHUYATHYMSTIANSTIARETIBIATIEDETIEDITIENSTIENTTIERSTIFFETIGESTIGRATIGRETILDETILLATILLETILTSTIMONTINTATINTETIQUATIQUETIRAITIRASTIRATTIREETIRERTIRESTIRETTIREZTISAITISASTISATTISEETISERTISESTISEZTISONTISSATISSETISSUTITANTITISTITRATITRETMESETOASTTOGESTOILATOILETOISATOISETOITSTOKAITOKAYTOLEETOLESTOLETTOLLETOLUSTOMAITOMASTOMATTOMBATOMBETOMEETOMERTOMESTOMEZTOMMETOMMYTONALTONDETONDSTONDUTONIETONKATONNATONNETONTETONUSTOPAITOPASTOPATTOPERTOPESTOPEZTOPOSTOQUATOQUETORAHTORDETORDSTORDUTOREATOREETORIITORILTORONTORSETORTSTORVETOTALTOTEMTOTONTOTOSTOUAITOUASTOUATTOUEETOUERTOUESTOUEZTOURDTOURSTOUTETOUTSTRABETRACATRACETRACSTRACTTRAHITRAIETRAINTRAISTRAITTRAMATRAMETRAMSTRAPUTREMATREVETRIAITRIALTRIASTRIATTRIBUTRIDITRIEETRIERTRIESTRIEZTRIMATRIMETRINETRINSTRIOLTRIOSTRIPETRIPSTROCSTROISTROLLTRONATRONCTRONETROPETROTSTROUATROUETROUSTRUCSTRUIETRUSTTSARSTUAGETUAISTUAITTUANTTUBAITUBASTUBATTUBEETUBERTUBESTUBEZTUEESTUENTTUERATUEURTUIEZTUILATUILETULLETUMESTUNERTUNESTUONSTUQUETURBETURCOTURCSTURFSTURNETUSSETUTESTUTIETUTTITUTUSTUYAUTWEEDTWISTTYPAITYPASTYPATTYPEETYPERTYPESTYPEZTYPHATYPONTYPOSTYRANTZARSUBACSUKASEULEMAULTRAULULAULULEULVESUNAUSUNIESUNIONUNIRAUNITEURANEURATEUREESURGEAURGERURINAURINEURNESURUBUUSAGEUSAISUSAITUSANTUSEESUSENTUSERAUSIEZUSINAUSINEUSITEUSNEEUSONSUSUELUSUREUTILEUVALEUVAUXUVEESUVULAUVULEVACHEVAGINVAGIRVAGISVAGITVAGUAVAGUEVAINCVAINEVAINSVAIREVAIRSVALETVALEZVALSAVALSEVALUEVALUSVALUTVALVEVAMPAVAMPEVAMPSVANDAVANNAVANNEVANTAVANTEVAPESVAQUAVAQUEVARANVARIAVARIEVARUSVARVEVASESVASTEVEAUXVECESVECUEVECUSVECUTVEDASVEINAVEINEVELAIVELARVELASVELATVELDSVELERVELESVELEZVELIEVELINVELOSVELOTVELTEVELUEVELUMVELUSVENALVENDEVENDSVENDUVENETVENEZVENGEVENINVENIRVENTAVENTEVENTSVENUEVENUSVERBEVERDIVERGEVERINVERNIVERRAVERREVERSAVERSEVERSOVERTEVERTSVERTUVERVEVESCEVESPAVESSAVESSEVESTEVETESVETEZVETIRVETISVETITVETUEVETUSVEUFSVEULEVEUVEVEXAIVEXASVEXATVEXEEVEXERVEXESVEXEZVIBRAVIBREVICESVICHYVICIAVICIEVIDAIVIDASVIDATVIDEEVIDEOVIDERVIDESVIDEZVIEILVIENSVIENTVIEUXVIGIEVIGNEVILESVILLAVILLEVIMESVINAIVINASVINATVINEEVINERVINESVINEZVINGTVIOCSVIOLAVIOLEVIOLSVIRAIVIRALVIRASVIRATVIREEVIRERVIRESVIREZVIRILVIRUSVISAIVISASVISATVISEEVISERVISESVISEZVISONVISSAVISSEVITAEVITALVITESVITRAVITREVIVATVIVESVIVEZVIVRAVIVREVIZIRVOCALVODKAVOEUXVOGUAVOGUEVOICIVOIESVOILAVOILEVOIREVOLAIVOLASVOLATVOLEEVOLERVOLESVOLETVOLEZVOLISVOLTAVOLTEVOLTSVOLVEVOMERVOMIEVOMIRVOMISVOMITVOTAIVOTASVOTATVOTEEVOTERVOTESVOTEZVOTIFVOTREVOUAIVOUASVOUATVOUEEVOUERVOUESVOUEZVOUGEVOULUVOUTAVOUTEVOYERVOYEZVOYOUVRAIEVRAISVULGOVULVEWAGONWATTSWEBERWHARFWHIGSWHISTWINCHXENONXERESXERUSXIPHOXYSTEYACHTYACKSYARDSYEBLEYEUSEYOGASYOGISYOLESYUCCAZABREZAINSZANISZANNIZANZIZAZOUZEBRAZEBREZEBUSZELEEZELESZENDSZEROSZESTAZESTEZIBAIZIBASZIBATZIBEEZIBERZIBESZIBEZZIGUAZIGUEZINCSZIPPAZIPPEZIZISZLOTYZOILEZOMBIZONAIZONALZONASZONATZONEEZONERZONESZONEZZOOMSZOZOS";
 const WA =
   "viséejouetforgevoléepuréecyclemamanlotusvanneappuitiersadieuclownraidefleurnobleportocadetamourmêlertigrecorpspalmeessaicrêtepharecréergaffemaréeonclehabitplierchantcrabeétuderepasbruitégidevoûterègnemarinmotifcannenappebazarpentematchajoutlèvregaulecasteballebâtirmassedécèssavoncontegrêlecartefilleusureobéirjeterdramequartmargerépittenteabîmeperlebaguepouletirerjouircotonbalaimillepanelcanotancrebridestylomètrechienlentecâbleluttecâlinfoyertrierarènebarbupoingnatalloyersalontièdepointcalmeviserglandfauvedevisfollelitredivinmétaltaireidéalmelontarifgrainmuséelogercadreordrepostemontetableusagenuquesubirprierhavreétaleenviefaçonpianoriantposerpizzasondearrêtpéagelundiastreboireappelélogesingerestejaunenetteproieissuerondemalinessorgamincolisfériébrutetrainvestemessetrolllégeroffresantéfoliecoudedignenièceenvoiverrevolercreuxruinedécorrepostorsedouceberneachatatomeblondmondeblâmesortequeueseuilfuitedoterlouerbombegradedoutepêchemoralsouciunionscorecoquedînerécolefermepassefinirmajorsalirétangcéderfuséenoyaurobottroncsemergammepoèmearchebétonplaidfemmeaiderseizerejetrobinprimesautepayerformebusteviréebuttesalutnichejurermoquejeunemardifautemoyentaxerorguemédiademievaletbarbeneigesectecarréopérarangetanteteintromanrenterétrorefuscoconnoyeréveilhuilepannesommedélitclaircruelventetermedaternagercivilbullechèrefruitfixeralpindésirtâchelapinproseparoicasseéliteriversujetpausejugertotaldettebrèvepoètedouzenullecibledogmecrèmeleçonfiletcrâneruchelégalhivertribucoupechériutilebravelocalallerchênesoupeenjeulueurrivalverturégiefouettaperexcèsgâchestandsobrefusilpandavitaldalleforêtlavercriermodemsourdsongeradiorêveropterocéanvirerbourgsériehontejamberayonpertegenoufarcemairemiserportemanieécranlisteclercpunirverbelancecrisegorgemétropaumetempoaimerdépitbarregravelibrebrumejustepeinebadgearbrecacaoonglemagiepactelivrefibrechoixodeurflorephototerreplacesucreoragelaineplanephasesaintsportfrigofrontcapotvingtsoclepairechipsdurervenirtaboubonuschosemétéofêterreplisablecollegolferichepénalnuagesauceépouxépaisscènepoêletexteacidebaconlycéejetéethèmetoileflancpiègevidertarteenvollarmebidonvidéojouercongécidreélirepompemottesiègesuceramplemochedépôttalonbaumeblancangleplagehaltebrisemafiaobjetvachelabelpleinduchéenginvalvejeudiraterdensegivretombegazonoasisvoileétageamantvoletécritaccèstaupeforcedoyenduréefonterasertempsdrôlepivotrenduchaudborneautelvodkamixtehymnelourddeltasiropoublibiaismamienuirefroidbasseboîtefrancplaieeffetnéantpépinvogueglobebouleidolelutinnoteraviontitrefaireplombvastegênercanalquêtepartipommegestepiècebémolépaveabordvivrefablebottepoucehérosdroitbilanvitrelignepistebossehachearêtebougejointvirususinecausereinehommedindeavrildiètesabrebutinrougemaçonneveuambrefuméepoirehôtelgommeamontroulecomtefirmevieuxombredanseéclatlâcheserrepluiefonduvoterroyalliantchairreculmincevoyoupetitbièreleverherbelaserforumbravopiquecessesentedonnegardelampelogispincecanonsoldebijoucourtrèglefosseécartradarfrisegilettracefrèregarercopieunitéannéechuteexactlatinfoiredébatglacemoinesuiteacieravoirpoulsouestheurerenomrabattassedébitgrèvegalopgéantrécittrôneflûtedoigtfaunesignecultebéninrubannatifbandeveuvesellecornefuturcouruprônesceaustylechaospochevillalargecroixdélaiencredegréguisemeutetissupuitssalleficherouteplumehallepitiégrandmêléechampruralrochetenircolinpoidsgrâcemècheponeytabacpatteégardbontéennuicuiteloyallisseoutilécheclingecordeathéebarontrêvevilleaigleolivefumerveinematinmenerchauxétapestagecoulegéniebiblefilertramemythesapinvigneatouttonneicônetraithordefinalfouleplatepolarciterliguevaguecuirebanalgérerpachabrunedébutidiotfreinimagebarilgeléepellesueurvocaltroisbâtonsénatgenrerampepeserliègesergeguidejoker";
+
+/* Mot du jour avec les amis (maquettes « Choix final », déc. 2026).
+   Fin de partie : ton résultat à côté de la grille, puis un tiroir de sable (vague) avec
+   - onglets Aujourd'hui / Hier, boutons Amis / Global, roue = qui voit mes résultats ;
+   - Amis : mes amis (profils déjà lus par le Social : SO.P, aucune lecture Firebase de plus) ;
+   - Global : tous les joueurs qui partagent en « Global » (hs.v === "p" dans leur profil) ;
+   - Hier : le mot d'hier, un podium en marches de sable, puis la liste (champ wy du profil) ;
+   - Bravo : comme dans Social (bv de mon profil, clé "<ami>~wdAAAAMMJJ"), un par ami et par jour.
+   Partage : même réglage que les scores des autres jeux (inf:sh : p Global, f Amis, n Privé).
+   Couleurs : caramel le jour, caramel profond la nuit (réglage « Jour et nuit », comme l'aquarium). */
+const WDT = { d: "t", s: "a", g: 0, k: "" };
+const WDPOUCE =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5h2.6l2.6-6.2c1.7 0 2.7 1.2 2.4 2.9l-.6 3.3h4.6c1.3 0 2.2 1.2 1.9 2.4l-1.6 6.6c-.2 1-1.1 1.7-2.1 1.7H7.5z" fill="#ffd16a" stroke="#4a2210" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="2.8" y="10" width="4.4" height="11" rx="1.2" fill="#5fc0ec" stroke="#4a2210" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+const WDIC = {
+  a: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.4-3.4 3-5.2 6-5.2s5.6 1.8 6 5.2"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4.2 3.8 1.8 4 4.5"/></svg>',
+  g: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.4" transform="rotate(-22 12 12)"/></svg>',
+  n: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  r: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
+};
+const wdHier = () => new Date(Date.now() - 864e5).toLocaleDateString("sv");
+const wdNuit = () => {
+  try {
+    return aqSky().s < 0.5;
+  } catch (e) {
+    return !1;
+  }
+};
+const wdAmisOk = () => {
+  try {
+    const f = window.CalmosFamily && CalmosFamily.get();
+    return !(f && !CalmosFamily.socialAllowed());
+  } catch (e) {
+    return !0;
+  }
+};
+const wdSh = () => {
+  try {
+    return infShr();
+  } catch (e) {
+    return "";
+  }
+};
+const wdMoi = () => st.get("soc:me", null) || {};
+const wdNom = (u) => (u === SO.uid ? wdMoi().name || "Toi" : (SO.P[u] && SO.P[u].name) || "Ami");
+const wdCle = (u, d) => u + "~wd" + d.replace(/-/g, "");
+const wdBravos = (k) =>
+  Object.entries(SO.P || {}).filter(([u, p]) => u !== SO.uid && p && p.bv && p.bv[k]).length +
+  (wdMoi().bv && wdMoi().bv[k] ? 1 : 0);
+/* Mon résultat (toujours visible pour moi, même en Privé) */
+function wdMien(j) {
+  if ("t" === j) {
+    const e = wdRead(),
+      k = wKey(e.d);
+    return { d: e.d, r: e.r, n: e.g.length, p: e.g.map((g) => wdEval(g, k).join("")), t: e.t || 0 };
+  }
+  const y = st.get("wdy", null);
+  return y && y.d === wdHier() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, t: y.t || 0 } : null;
+}
+/* Liste triée : trouvé (moins d'essais, puis le plus tôt), pas trouvé, en cours, pas encore joué */
+function wdListe(j, s) {
+  const d = "t" === j ? wToday() : wdHier(),
+    fr = wdMoi().fr || {},
+    out = [];
+  let prive = 0;
+  const ids = "g" === s ? Object.keys(SO.P || {}) : Object.keys(fr);
+  ids.forEach((u) => {
+    if (u === SO.uid) return;
+    const p = SO.P[u];
+    if (!p) return;
+    const w = "t" === j ? p.w : p.wy,
+      sh = p.hs && p.hs.v;
+    if ("g" === s && "p" !== sh) return;
+    if ((w && w.x) || ("p" !== sh && "f" !== sh)) {
+      "a" === s && prive++;
+      return;
+    }
+    const ok = w && w.d === d && (w.n || w.r);
+    if (!ok && ("g" === s || "h" === j)) return;
+    out.push({ u, w: ok ? w : null, fr: !!fr[u] });
+  });
+  const m = wdMien(j);
+  m && (m.n || "t" === j) && ("a" === s || "p" === wdSh()) && out.push({ u: SO.uid || "moi", w: m, moi: 1 });
+  const cl = (e) => (!e.w ? 4 : 1 === e.w.r ? 0 : 2 === e.w.r ? 2 : e.w.n ? 3 : 4);
+  out.sort((a, b) => cl(a) - cl(b) || (a.w && b.w ? a.w.n - b.w.n || (a.w.t || 9e12) - (b.w.t || 9e12) : 0));
+  let r = 0;
+  out.forEach((e) => (e.rg = e.w && 1 === e.w.r ? ++r : 0));
+  return { L: out, prive, d };
+}
+const wdMini = (p) =>
+  `<span class="wdt-mg" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => {
+    const q = p && p[i];
+    return q ? [...q].map((c) => `<i class="m${c}"></i>`).join("") : '<i class="mx"></i>'.repeat(5);
+  }).join("")}</span>`;
+const wdRes = (w) =>
+  !w
+    ? "Pas encore joué"
+    : 1 === w.r
+      ? `Trouvé en ${w.n} essai${w.n > 1 ? "s" : ""}`
+      : 2 === w.r
+        ? "Pas trouvé cette fois"
+        : `En cours · ${w.n} / 6`;
+function wdLigne(e, j, d) {
+  const med = e.rg && e.rg < 4 ? ` md${e.rg}` : "",
+    rk = e.rg ? e.rg : "·";
+  let bv = "";
+  if ("t" === j && e.w && 1 === e.w.r) {
+    const k = wdCle(e.moi ? SO.uid : e.u, d),
+      n = wdBravos(k);
+    bv = e.moi
+      ? n
+        ? `<span class="nw-re wdt-rec" aria-label="${n} bravo${n > 1 ? "s" : ""} reçu${n > 1 ? "s" : ""}">${WDPOUCE}${n}</span>`
+        : ""
+      : wdMoi().bv && wdMoi().bv[k]
+        ? `<span class="nw-re on" aria-label="Bravo envoyé">${WDPOUCE}Bravo · ${n}</span>`
+        : `<button class="nw-re" data-a="wdBv" data-v="${esc(e.u)}" aria-label="Dire bravo à ${esc(wdNom(e.u))}">${WDPOUCE}Bravo</button>`;
+  }
+  return `<div class="wdt-l${e.moi ? " moi" : ""}${e.w ? "" : " vide"}"><span class="wdt-rk${med}">${rk}</span>${socAv(e.moi ? SO.uid : e.u)}<span class="wdt-nm"><span><b>${esc(e.moi ? "Toi" : wdNom(e.u))}</b>${"g" === WDT.s && e.fr ? '<em class="wdt-ami">ami</em>' : ""}</span><small>${wdRes(e.w)}</small></span>${wdMini(e.w && e.w.p)}<span class="wdt-bv">${bv}</span></div>`;
+}
+function wdPodium(L) {
+  const T = L.filter((e) => e.rg && e.rg < 4);
+  if (T.length < 2) return "";
+  const c = (e, dy) =>
+    e
+      ? `<div class="wdt-pc${e.moi ? " moi" : ""}" style="transform:translateY(${dy}px)">${socAv(e.moi ? SO.uid : e.u)}<b>${esc(e.moi ? "Toi" : wdNom(e.u))}</b><small>${e.w.n} essai${e.w.n > 1 ? "s" : ""}</small></div>`
+      : '<div class="wdt-pc"></div>';
+  return `<div class="wdt-pod"><div class="wdt-pr">${c(T[1], 26)}${c(T[0], 0)}${c(T[2], 46)}</div><svg viewBox="0 0 360 86" preserveAspectRatio="none" aria-hidden="true"><path class="s" d="M6 86 V40 Q6 32 14 32 H112 Q120 32 122 24 L124 12 Q126 6 134 6 H228 Q236 6 238 14 L240 44 Q242 52 250 52 H346 Q354 52 354 60 V86 Z"/><path class="h" d="M16 38 H110 M136 12 H226 M252 58 H344"/><text x="64" y="70" font-size="24">2</text><text x="181" y="56" font-size="28">1</text>${T[2] ? '<text x="298" y="78" font-size="20">3</text>' : ""}</svg></div>`;
+}
+const WDSH = [
+  ["p", "Global", "Tout Calmos voit ton résultat dans le classement du jour."],
+  ["f", "Amis", "Seulement tes amis, qui peuvent t’envoyer un Bravo."],
+  ["n", "Privé", "Personne ne voit ton résultat."],
+];
+function wdPartage(prem) {
+  const v = wdSh();
+  return `<div class="wdt-sh"><h3>${prem ? "Partager tes résultats ?" : "Qui voit mes résultats ?"}</h3><p>Seulement tes couleurs et ton nombre d’essais, jamais tes lettres. ${prem ? "Tu pourras changer ça dans les réglages." : "C’est le même réglage que pour les scores des autres jeux."}</p><div class="wdt-shc" role="radiogroup" aria-label="Partage des résultats">${WDSH.map(
+    ([k, n, t]) =>
+      `<button role="radio" aria-checked="${v === k}" class="${v === k ? "on" : ""}" data-a="wdSh" data-v="${k}"><i>${WDIC[{ p: "g", f: "a", n: "n" }[k]]}</i><span><b>${n}</b><small>${t}</small></span></button>`,
+  ).join("")}</div><p class="wdt-note">Pas d’indice : les grilles des autres s’affichent quand tu as fini.</p></div>`;
+}
+function wdTir() {
+  const nuit = wdNuit(),
+    vague = `<svg class="wdt-vg" viewBox="0 0 416 36" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="M0 30 C 60 6, 120 4, 190 16 S 330 34, 416 10 V36 H0Z"/><path class="l" d="M0 30 C 60 6, 120 4, 190 16 S 330 34, 416 10"/><path class="r" d="M0 34 C 60 10, 120 8, 190 20 S 330 38, 416 14"/></svg>`,
+    cls = `wdt${nuit ? " nuit" : ""}`;
+  if (!wdAmisOk())
+    return `<div class="${cls}" id="wdtir">${vague}<p class="wdt-vide">Les résultats des amis s’ouvrent à 14 ans. En attendant, reviens demain pour un nouveau mot !</p></div>`;
+  if ("" === wdSh() || WDT.g)
+    return `<div class="${cls}" id="wdtir">${vague}${wdPartage("" === wdSh())}${"" === wdSh() ? "" : '<button class="wdt-ok" data-a="wdShX">C’est noté</button>'}</div>`;
+  const tb = (k, n) => `<button role="tab" aria-selected="${WDT.d === k}" class="${WDT.d === k ? "on" : ""}" data-a="wdTb" data-v="${k}">${n}</button>`,
+    ch = (k, n) => `<button aria-pressed="${WDT.s === k}" class="${WDT.s === k ? "on" : ""}" data-a="wdSc" data-v="${k}">${WDIC[k]}${n}</button>`,
+    tete = `<div class="wdt-tb"><div class="wdt-tbs" role="tablist">${tb("t", "Aujourd’hui")}${tb("h", "Hier")}</div><button class="wdt-rg" data-a="wdShO" aria-label="Qui voit mes résultats">${WDIC.r}</button></div>`;
+  if (!SO.got) {
+    try {
+      window.socInit && !SO.col && socInit();
+    } catch (e) {}
+    return `<div class="${cls}" id="wdtir">${vague}${tete}<p class="wdt-vide">${"na" === SO.st || "err" === SO.st ? "Connecte-toi au Social pour voir les résultats de tes amis." : "Connexion au port…"}</p></div>`;
+  }
+  const { L, prive, d } = wdListe(WDT.d, WDT.s),
+    nb = "g" === WDT.s ? `${L.length} joueur${L.length > 1 ? "s" : ""} ${"t" === WDT.d ? "aujourd’hui" : "hier"}` : `${Object.keys(wdMoi().fr || {}).length} amis`;
+  let mil = "";
+  if ("h" === WDT.d) {
+    const pod = wdPodium(L),
+      reste = pod ? L.filter((e) => !(e.rg && e.rg < 4)) : L;
+    mil = `<div class="wdt-mot"><span><small>${new Date(d + "T12:00").toLocaleDateString("fr", { weekday: "long", day: "numeric", month: "long" })}</small><b>Le mot était</b></span><span class="wdt-mt">${[...wAns(d).toUpperCase()].map((c) => `<i>${c}</i>`).join("")}</span></div>${pod}${reste.map((e) => wdLigne(e, "h", d)).join("")}`;
+  } else mil = L.map((e) => wdLigne(e, "t", d)).join("");
+  const vide = L.length < 2 && "a" === WDT.s && !Object.keys(wdMoi().fr || {}).length ? '<p class="wdt-vide">Ajoute des amis dans Social pour comparer vos parties.</p>' : !L.length ? `<p class="wdt-vide">Personne pour l’instant.</p>` : "";
+  const pied = "h" === WDT.d ? "Classement figé à minuit" : prive ? `${prive} ami${prive > 1 ? "s gardent leur" : " garde son"} résultat privé` : "";
+  return `<div class="${cls}" id="wdtir">${vague}${tete}<div class="wdt-ch">${ch("a", "Amis")}${ch("g", "Global")}<span>${nb}</span></div>${mil}${vide}${pied ? `<p class="wdt-pied">${pied}</p>` : ""}</div>`;
+}
+function wdTirR() {
+  const e = $("#wdtir");
+  if (!e) return;
+  const h = wdTir();
+  h !== WDT.k && ((WDT.k = h), (e.outerHTML = h));
+}
+/* Le tiroir se met à jour quand les profils des amis changent (instantané du Social déjà ouvert) */
+setInterval(() => {
+  try {
+    $("#wdtir") && !document.hidden && wdTirR();
+  } catch (e) {}
+}, 3e3);
+Object.assign(act, {
+  wdTb: (v) => {
+    /^[th]$/.test(v) && ((WDT.d = v), wdTirR());
+  },
+  wdSc: (v) => {
+    /^[ag]$/.test(v) && ((WDT.s = v), wdTirR());
+  },
+  wdShO: () => {
+    ((WDT.g = 1), wdTirR());
+  },
+  wdShX: () => {
+    ((WDT.g = 0), wdTirR());
+  },
+  wdSh: (v) => {
+    if (!/^[pfn]$/.test(v)) return;
+    try {
+      (st.set("inf:sh", v), socMine());
+    } catch (e) {}
+    try {
+      infLbSync();
+    } catch (e) {}
+    ((WDT.g = 0), wdTirR());
+  },
+  wdBv: (u) => {
+    const me = wdMoi(),
+      k = wdCle(u, wToday());
+    if (!me.code || !SO.P[u] || (me.bv && me.bv[k])) return;
+    if (!SO.got || !SO.can) {
+      try {
+        shToast("Connexion au port nécessaire.");
+      } catch (e) {}
+      return;
+    }
+    ((me.bv = Object.assign({}, me.bv || {}, { [k]: Date.now() })), st.set("soc:me", me));
+    try {
+      socMine();
+    } catch (e) {}
+    (vib && vib(15), wdTirR());
+  },
+});
 
 const HR = 576e5;
 const MAXF = 20;
@@ -108205,10 +108578,13 @@ function socMerge(e, t) {
         "object" == typeof e.pf &&
         (+e.pf.t || 0) >= ((a.pf && a.pf.t) || 0) &&
         (a.pf = { v: /^(a|b|c|d|e|f|po)$/.test(e.pf.v) ? e.pf.v : "", t: +e.pf.t || 0 });
-      if (e.w && "object" == typeof e.w && /^\d{4}-\d{2}-\d{2}$/.test(e.w.d) && (!a.w || e.w.d >= a.w.d)) {
-        const t = (Array.isArray(e.w.p) ? e.w.p : []).filter((e) => /^[012]{5}$/.test(e)).slice(0, 6);
-        a.w = { d: e.w.d, r: 1 === e.w.r || 2 === e.w.r ? e.w.r : 0, n: t.length, p: t };
-      }
+      ["w", "wy"].forEach((k) => {
+        const w = e[k];
+        if (w && "object" == typeof w && /^\d{4}-\d{2}-\d{2}$/.test(w.d) && (!a[k] || w.d >= a[k].d)) {
+          const t = (Array.isArray(w.p) ? w.p : []).filter((e) => /^[012]{5}$/.test(e)).slice(0, 6);
+          a[k] = { d: w.d, r: 1 === w.r || 2 === w.r ? w.r : 0, n: t.length, p: t, t: Math.max(0, Math.min(1e13, +w.t || 0)), ...(w.x ? { x: 1 } : {}) };
+        }
+      });
       const t = "string" == typeof e.name ? e.name.replace(/\s+/g, " ").trim().slice(0, 20) : "",
         s = +e.nt || 0;
       if (
@@ -108338,6 +108714,8 @@ const socKey = (e) =>
     e.df ? JSON.stringify(e.df) : 0,
     e.nw ? JSON.stringify(e.nw) : 0,
     e.bv ? JSON.stringify(Object.entries(e.bv).sort()) : 0,
+    e.w ? JSON.stringify(e.w) : 0,
+    e.wy ? JSON.stringify(e.wy) : 0,
     e.nr ? JSON.stringify(Object.entries(e.nr).sort()) : 0,
     e.va ? JSON.stringify(Object.entries(e.va).sort()) : 0,
     e.dk ? [e.dk.w, e.dk.n] : 0,
@@ -108361,7 +108739,8 @@ function socMine() {
   if (!SO.got || "na" === SO.st) return;
   const e = socMerge(SO.R, st.get("soc:me", null));
   if (SO.got) {
-    ((e.g = Object.assign(socProg(), { t: Date.now() })), (e.w = socWord()), (e.q = socAq()), (e.qs = socAqs()));
+    ((e.g = Object.assign(socProg(), { t: Date.now() })), (e.w = socWord()),
+      (e.wy = socWordY()), (e.q = socAq()), (e.qs = socAqs()));
     {
       const t = favs().slice(0, 12);
       (e.fv && JSON.stringify(e.fv.l) === JSON.stringify(t)) || (e.fv = { l: t, t: Date.now() });
@@ -108564,6 +108943,7 @@ async function socPush() {
         ...(e.ah ? { ah: e.ah } : {}),
         g: Object.assign(socProg(), { t: e.pv && 0 === e.pv.s ? 0 : Date.now() }, e.pv && 0 === e.pv.j ? { j: [] } : {}),
         w: socWord(),
+        ...(socWordY() ? { wy: socWordY() } : {}),
         q: socAq(),
         qs: socAqs(),
         pf: e.pf || { v: "", t: 0 },
@@ -108675,12 +109055,28 @@ function socTank(e) {
     .replace(/ data-a="aqfish" data-v="[^"]*" role="button" tabindex="0"/g, ' role="img"')
     .replace(/<span class="hg">[^<]*<\/span>/g, "");
 }
+/* Mot du jour : w = aujourd'hui, wy = hier (couleurs seulement, jamais les lettres ; t = heure de fin).
+   Partage « Privé » (inf:sh, même réglage que les scores des autres jeux) : rien n'est montré (x = 1). */
+const wdShOk = () => {
+  try {
+    return /^[pf]$/.test(infShr());
+  } catch (e) {
+    return !1;
+  }
+};
 const socWord = () => {
   const e = wdRead(),
     t = wKey(e.d);
-  return e.g.length
-    ? { d: e.d, r: e.r, n: e.g.length, p: e.g.map((e) => wdEval(e, t).join("")) }
-    : { d: e.d, r: 0, n: 0, p: [] };
+  return !wdShOk()
+    ? { d: e.d, r: 0, n: 0, p: [], x: 1 }
+    : e.g.length
+      ? { d: e.d, r: e.r, n: e.g.length, p: e.g.map((e) => wdEval(e, t).join("")), t: e.t || 0 }
+      : { d: e.d, r: 0, n: 0, p: [] };
+};
+const socWordY = () => {
+  const y = st.get("wdy", null),
+    d = new Date(Date.now() - 864e5).toLocaleDateString("sv");
+  return y && y.d === d && wdShOk() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, t: y.t || 0 } : null;
 };
 function socPj(e) {
   return (
@@ -163815,6 +164211,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-16", "n", "🔤", "Mot du jour tout neuf : tuiles de bois, clavier de galets, et les résultats de tes amis aujourd’hui et hier (avec un Bravo)."],
     ["2026-12-14", "n", "🍾", "Bouteilles à la mer : joue des niveaux, reçois des bouteilles et collectionne des cartes dans tes albums."],
     ["2026-12-14", "n", "🔁", "Échange tes cartes en double avec tes amis ou au Kiosque de Zeni."],
     ["2026-12-14", "c", "🔤", "Motuiles et Carcaché : chaque mot posé et chaque manche comptent comme un niveau joué."],
@@ -184193,6 +184590,8 @@ html.nsl body {
   const f = () => {
     const d = document.documentElement;
     d.classList.remove("nsl");
+    /* fin du Mot du jour : le tiroir des amis doit pouvoir défiler */
+    if (document.getElementById("wdtir")) return;
     const g = document.body.classList.contains("g");
     if (!g && !document.querySelector(L)) return;
     if (d.scrollHeight - innerHeight <= (document.querySelector(".rfl") ? 0 : g ? 220 : 70)) d.classList.add("nsl");

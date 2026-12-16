@@ -249,3 +249,8 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1897 · gs1149 : carrousel limité à 6 jeux ; pastille = niveau où le joueur est rendu (rjNiv, même calcul que le salon).
 - v1898 · gs1150 : nouveautés du samedi 10 h au samedi suivant 9 h 59 : Pêche Cuisine 19 déc. 10 h, albums de cartes (collActive : journée qui commence à 10 h ; fin = lendemain 9 h 59), Pack Pouponnière 19 déc. 10 h, Pack Polaire 27 déc. 10 h, poissons hebdo du monde 1 à 10 h, déco d'hiver aquarium 10 janv. 10 h, Ta semaine du samedi 10 h au samedi 9 h 59.
 - v1899 · gs1151 : Pack Polaire samedi 26 déc. 10 h, déco d'hiver de l'aquarium samedi 9 janv. 10 h (demande de Naka).
+- v1900 · gs1152 : mot du jour, étape 1 : nouveau bouton de la page Jeux (hublot compact : nuit sous l'eau, hublot de cuivre, sable).
+- v1901 · gs1153 : mot du jour, étape 2 : écran de jeu sous l'eau, grille dans un cadre de cuivre, tuiles de bois qui se teintent, clavier de galets.
+- v1902 · gs1154 : mot du jour, étape 3 : fin de partie avec les amis (Aujourd'hui/Hier, Amis/Global, podium de sable, Bravo), partage Global/Amis/Privé, jour et nuit.
+- v1903 · gs1155 : mot du jour : la fin de partie défile (tiroir des amis).
+- v1904 · gs1156 : mot du jour : note du samedi.

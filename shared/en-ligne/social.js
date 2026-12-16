@@ -231,10 +231,13 @@ function socMerge(e, t) {
         "object" == typeof e.pf &&
         (+e.pf.t || 0) >= ((a.pf && a.pf.t) || 0) &&
         (a.pf = { v: /^(a|b|c|d|e|f|po)$/.test(e.pf.v) ? e.pf.v : "", t: +e.pf.t || 0 });
-      if (e.w && "object" == typeof e.w && /^\d{4}-\d{2}-\d{2}$/.test(e.w.d) && (!a.w || e.w.d >= a.w.d)) {
-        const t = (Array.isArray(e.w.p) ? e.w.p : []).filter((e) => /^[012]{5}$/.test(e)).slice(0, 6);
-        a.w = { d: e.w.d, r: 1 === e.w.r || 2 === e.w.r ? e.w.r : 0, n: t.length, p: t };
-      }
+      ["w", "wy"].forEach((k) => {
+        const w = e[k];
+        if (w && "object" == typeof w && /^\d{4}-\d{2}-\d{2}$/.test(w.d) && (!a[k] || w.d >= a[k].d)) {
+          const t = (Array.isArray(w.p) ? w.p : []).filter((e) => /^[012]{5}$/.test(e)).slice(0, 6);
+          a[k] = { d: w.d, r: 1 === w.r || 2 === w.r ? w.r : 0, n: t.length, p: t, t: Math.max(0, Math.min(1e13, +w.t || 0)), ...(w.x ? { x: 1 } : {}) };
+        }
+      });
       const t = "string" == typeof e.name ? e.name.replace(/\s+/g, " ").trim().slice(0, 20) : "",
         s = +e.nt || 0;
       if (
@@ -364,6 +367,8 @@ const socKey = (e) =>
     e.df ? JSON.stringify(e.df) : 0,
     e.nw ? JSON.stringify(e.nw) : 0,
     e.bv ? JSON.stringify(Object.entries(e.bv).sort()) : 0,
+    e.w ? JSON.stringify(e.w) : 0,
+    e.wy ? JSON.stringify(e.wy) : 0,
     e.nr ? JSON.stringify(Object.entries(e.nr).sort()) : 0,
     e.va ? JSON.stringify(Object.entries(e.va).sort()) : 0,
     e.dk ? [e.dk.w, e.dk.n] : 0,
@@ -387,7 +392,8 @@ function socMine() {
   if (!SO.got || "na" === SO.st) return;
   const e = socMerge(SO.R, st.get("soc:me", null));
   if (SO.got) {
-    ((e.g = Object.assign(socProg(), { t: Date.now() })), (e.w = socWord()), (e.q = socAq()), (e.qs = socAqs()));
+    ((e.g = Object.assign(socProg(), { t: Date.now() })), (e.w = socWord()),
+      (e.wy = socWordY()), (e.q = socAq()), (e.qs = socAqs()));
     {
       const t = favs().slice(0, 12);
       (e.fv && JSON.stringify(e.fv.l) === JSON.stringify(t)) || (e.fv = { l: t, t: Date.now() });
@@ -590,6 +596,7 @@ async function socPush() {
         ...(e.ah ? { ah: e.ah } : {}),
         g: Object.assign(socProg(), { t: e.pv && 0 === e.pv.s ? 0 : Date.now() }, e.pv && 0 === e.pv.j ? { j: [] } : {}),
         w: socWord(),
+        ...(socWordY() ? { wy: socWordY() } : {}),
         q: socAq(),
         qs: socAqs(),
         pf: e.pf || { v: "", t: 0 },
@@ -701,12 +708,28 @@ function socTank(e) {
     .replace(/ data-a="aqfish" data-v="[^"]*" role="button" tabindex="0"/g, ' role="img"')
     .replace(/<span class="hg">[^<]*<\/span>/g, "");
 }
+/* Mot du jour : w = aujourd'hui, wy = hier (couleurs seulement, jamais les lettres ; t = heure de fin).
+   Partage « Privé » (inf:sh, même réglage que les scores des autres jeux) : rien n'est montré (x = 1). */
+const wdShOk = () => {
+  try {
+    return /^[pf]$/.test(infShr());
+  } catch (e) {
+    return !1;
+  }
+};
 const socWord = () => {
   const e = wdRead(),
     t = wKey(e.d);
-  return e.g.length
-    ? { d: e.d, r: e.r, n: e.g.length, p: e.g.map((e) => wdEval(e, t).join("")) }
-    : { d: e.d, r: 0, n: 0, p: [] };
+  return !wdShOk()
+    ? { d: e.d, r: 0, n: 0, p: [], x: 1 }
+    : e.g.length
+      ? { d: e.d, r: e.r, n: e.g.length, p: e.g.map((e) => wdEval(e, t).join("")), t: e.t || 0 }
+      : { d: e.d, r: 0, n: 0, p: [] };
+};
+const socWordY = () => {
+  const y = st.get("wdy", null),
+    d = new Date(Date.now() - 864e5).toLocaleDateString("sv");
+  return y && y.d === d && wdShOk() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, t: y.t || 0 } : null;
 };
 function socPj(e) {
   return (
