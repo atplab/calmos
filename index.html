@@ -40576,7 +40576,7 @@ const CT={
   for(const [P0,dm] of[[C0,.13],[C0,.09],[C0,.06],[C0,.035],[CA,.05],[CA,.03],[CA,.015],[CB,.03],[CB,.015]]){C=P0.filter(q=>!pick.some(p=>p.i==q.i));while(pick.length<c.n&&C.length){const k=Math.floor(r()*C.length),q=C.splice(k,1)[0];if(pick.some(p=>Math.hypot(p.o.x-q.o.x,(p.o.y-q.o.y)*1.1)<dm))continue;
    const o=q.o,base=sv(o),cc=o.cc||'#888888',col=VIV.filter(x=>x!=o.cc),ok=[];
    if(VCC(o)>(d<2?.3:.22))ok.push(d<2?['cc',col[Math.floor(r()*col.length)]]:['cc',mix(cc,col[Math.floor(r()*col.length)],d<2.5?.65:.45)]);
-   if(d>=.5&&VFL(o)>(d<2?.12:.07)&&(d>=2||o.s>.09))ok.push(['fl']);
+   if(d>=.5&&FLV.has(o.t)&&o.s>.07)ok.push(['fl']);
    ok.push(['s',d<1?1.65:d<2?1.5:d<2.5?1.3:1.2]);if(d>=1)ok.push(['x',(r()<.5?-1:1)*(d<2?.07:.04)]);ok.push(['del']);if(d<2)ok.push(['del']);if(d<1&&VCC(o)>.3)ok.push(['cc',col[0]]);
    const mu=ok[Math.floor(r()*ok.length)];if(mu[0]=='cc'&&mu[1]==o.cc)continue;pick.push({...q,mu})}}
   const mod=L=>{pick.forEach(({i,mu})=>{const o=L[i];if(mu[0]=='cc')o.cc=mu[1];else if(mu[0]=='fl')o.fl=!o.fl;else if(mu[0]=='s')o.s*=mu[1];else if(mu[0]=='x')o.x+=mu[1]});pick.filter(p=>p.mu[0]=='del').map(p=>p.i).sort((a,b)=>b-a).forEach(i=>L.splice(i,1))};
@@ -40588,6 +40588,8 @@ const CT={
 
 const VSH=svg=>{const out=[];(svg.match(/<(rect|ellipse|circle|path|polygon)\b[^>]*>/g)||[]).forEach(t=>{const g=k=>{const m=t.match(new RegExp(' '+k+'="([^"]*)"'));return m?m[1]:null},n=k=>parseFloat(g(k))||0;let x0,y0,x1,y1;if(/^<rect/.test(t)){x0=n('x');y0=n('y');x1=x0+n('width');y1=y0+n('height')}else if(/^<(ellipse|circle)/.test(t)){const rx=g('rx')!=null?n('rx'):n('r'),ry=g('ry')!=null?n('ry'):n('r');x0=n('cx')-rx;x1=n('cx')+rx;y0=n('cy')-ry;y1=n('cy')+ry}else{const v=((g('d')||g('points')||'').match(/-?\d*\.?\d+/g)||[]).map(Number);if(v.length<4)return;const X=v.filter((_,i)=>i%2==0),Y=v.filter((_,i)=>i%2);x0=Math.min(...X);x1=Math.max(...X);y0=Math.min(...Y);y1=Math.max(...Y)}const op=parseFloat((t.match(/ opacity="([^"]*)"/)||[])[1]||'1');if(/fill="none"/.test(t)&&!/stroke=/.test(t))return;out.push({t,a:Math.max(0,x1-x0)*Math.max(0,y1-y0)*(/fill="none"/.test(t)?.15:1)*op,cx:(x0+x1)/2,x0,x1})});return out};
 const VCC=o=>{try{const A=VSH(D[o.t](100,100,50,{...o,cc:'#ff0000'})),B=VSH(D[o.t](100,100,50,{...o,cc:'#0000ff'}));if(A.length!=B.length)return 1;let ch=0,tot=0;A.forEach((e,i)=>{tot+=e.a;if(e.t!==B[i].t)ch+=e.a});return tot?ch/tot:0}catch(e){return 0}};
+// miroir seulement pour les objets nettement tournés d'un côté (animaux de profil, véhicules, verseurs…) : l'inversion doit se voir à l'œil nu
+const FLV=new Set('fox lapin lievre canard chat chatdort escargot toucan colibri pigeon coq poule gull mesange tortue phoque gecko cameleon cigogne hippo souris velo brouette charrette chariot chariotl traineau boat camionf sousmarin luge theiere tetsubin arros arrosoirs canne botte patin maneki'.split(' '));
 const VFL=o=>{try{const A=VSH(D[o.t](100,100,50,{...o,fl:false})).filter(e=>e.a>0);let tot=0,m=0,x0=1e9,x1=-1e9;A.forEach(e=>{tot+=e.a;m+=e.a*e.cx;x0=Math.min(x0,e.x0);x1=Math.max(x1,e.x1)});return tot&&x1>x0?Math.abs(m/tot-(x0+x1)/2)*2/(x1-x0):0}catch(e){return 0}};
 // outils d'affichage pour l'écran du jeu (games/cherche-et-trouve/ecran.js)
 CT.dessin=(t,x,y,s,o)=>{GR=new Map();return D[t](x,y,s,o||{})};
@@ -41038,6 +41040,23 @@ ${bas}
       anneau(an, t.x, t.y, Math.max(t.r * 1.3, 34), 5);
       return !0;
     };
+    // pour le tutoriel : cible, position à l'écran, recentrer
+    const tg = (c) => S.tg.find((q) => cle(q) === c);
+    v.tu = {
+      n: () => S.tg.length - v.gone.size,
+      k: () => (S.tg.find((q) => !v.gone.has(cle(q))) || {}).t,
+      nom: (c) => (S.objets.find((g) => g[0] === c) || [])[1] || "",
+      xy: (c) => {
+        const t = tg(c),
+          b = mw.getBoundingClientRect();
+        return t ? [b.left + (t.x / 1000) * b.width, b.top + (t.y / 1400) * b.height] : null;
+      },
+      vise: (c) => {
+        const t = tg(c);
+        t && vue.vise((t.x * w0) / 1000, (t.y * w0) / 1000, 2);
+      },
+      ok: (c) => v.gone.has(c),
+    };
     v.redim = () => (base(), vue.raz());
   }
 
@@ -41141,6 +41160,20 @@ ${bas}
     v.redim = () => {
       place();
       vues[0].raz();
+    };
+    v.tu = {
+      n: () => tot - v.gone.size,
+      k: () => D.diffs.findIndex((q, j) => !v.gone.has(j)),
+      xy: (k) => {
+        const q = D.diffs[k],
+          b = zw[0].getBoundingClientRect();
+        return q ? [b.left + (q.x / v.W) * b.width, b.top + (q.y / v.H) * b.height] : null;
+      },
+      vise: (k) => {
+        const q = D.diffs[k];
+        q && vues[0].vise((q.x * sw) / v.W, (q.y * sh) / v.H, S0);
+      },
+      ok: (k) => v.gone.has(k),
     };
   }
 
@@ -41279,6 +41312,8 @@ ${bas}
     },
   });
   window.ctOuvrir = ctOuvrir;
+  // état du niveau pour le tutoriel (games/cherche-et-trouve/tuto.js)
+  window.CTTU = () => (cur === ID && V && V.tu && !V.fin && document.getElementById("ctL") && !document.getElementById("ctLd") ? V : null);
 })();
 
 // Registre des jeux : liste G, SP, ORD, GD, DL ; catégories GCAT ; déblocages GUNL ; paliers GSTEP.
@@ -104409,7 +104444,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1915 · gs1167";
+const APPV = "v1916 · gs1168";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -175335,111 +175370,74 @@ body.calm #tuc.blk .tup.tunu {
   });
 })();
 </script>
-<script>/* Tutoriel de Cherche et trouve (voir shared/ui/tutoriels-jeux.js).
-   Dans les chapitres de Noël, c’est Zeni qui se cache dans la scène : il en parle à la première personne. */
+<script>/* Tutoriels de Regarde bien (voir shared/ui/tutoriels-jeux.js), Zeni en guide.
+   « regarde » : mode Cherche et trouve ; « regarde-dif » : mode Différences (au premier passage dans ce mode).
+   Ils s'appuient sur window.CTTU() (ecran.js) : la vue en cours et sa partie .tu (cible, position, recentrer). */
 (() => {
   const q = (s) => document.querySelector(s);
-  const C = () => (window.CHTU && CHTU()) || null;
-  const reste = () => {
-    const c = C();
-    return c ? c.T.length - c.f.length : 0;
+  const V = (m) => {
+    const v = window.CTTU && CTTU();
+    return v && (!m || v.m === m) ? v : null;
   };
-  // la cible est-elle bien visible (entre la barre du haut et la liste du bas) ?
-  const vue = (k) => {
-    const c = C(),
-      [x, y] = c.ecran(k),
-      [y0, y1] = c.bande();
-    return x > 24 && x < innerWidth - 24 && y > y0 + 100 && y < y1 - 40;
-  };
-  let k = -1,
-    v0 = null;
-  // d’abord le personnage (ou Zeni), puis un objet ; jamais la dernière cible (le niveau finirait)
-  const choisir = () => {
-    const c = C();
-    k = -1;
-    if (!c || reste() < 3) return;
-    const L = c.T.map((e, i) => i).filter((i) => !c.f.includes(i));
-    k = L.find((i) => c.T[i].k === "g");
-    if (k === undefined) k = L[0];
-  };
-  const qui = () => {
-    const c = C(),
-      t = c && c.T[k];
-    if (!t) return "";
-    return t.k === "g" ? (c.x ? "moi" : "le petit bonhomme") : "« " + t.n + " »";
-  };
-  const trouver = (t) => ({
-    sel: "#hv",
-    skip: () => (choisir(), k < 0),
+  const repli = () => document.body.classList.contains("ctRepli");
+  const menuClos = () => !q("#ctDd:not(.x)") && !q("#ctSkw button");
+  let k = null,
+    v0 = "";
+  // montre la première cible, recentrée, et attend qu'on la touche
+  const trouver = (m, t) => ({
+    sel: m === "c" ? "#ctV" : "#ctDf",
+    skip: () => {
+      const v = V(m);
+      k = v && v.tu.n() > 1 ? v.tu.k() : null;
+      return k == null || k === -1;
+    },
     pre() {
-      vue(k) || C().voir(k);
-      const c = C();
-      this.t = c.T[k].k === "g" && c.x ? "Je suis là ! <b>Touche-moi</b> pour me retrouver." : t.replace("%", qui());
+      const v = V(m);
+      v.tu.vise(k);
+      this.t = t.replace("%", m === "c" ? "« " + v.tu.nom(k) + " »" : "");
     },
     geste: "toucher",
-    cible: () => (C() && k >= 0 ? C().ecran(k) : null),
-    until: () => !C() || C().f.includes(k),
+    cible: () => (V(m) ? V(m).tu.xy(k) : null),
+    until: () => !V(m) || V(m).tu.ok(k),
     t,
   });
-  TJ.ajouter("cherche", {
-    ecran: () => cur === "cherche" && playing && !!q("#hv") && !q("#hov") && !!C() && !C().intro && reste() > 2,
-    garde: () => cur === "cherche" && !!q("#hv"),
+  const ecran = (m) => () => {
+    const v = V(m);
+    return !!v && v.tu.n() > 2 && menuClos() && !q("#ctWin:not([hidden])");
+  };
+  const garde = (m) => () => cur === "cherche" && !!V(m);
+
+  TJ.ajouter("regarde", {
+    ecran: ecran("c"),
+    garde: garde("c"),
     etapes: [
+      { sel: "#ctV", t: "Bienvenue dans <b>Regarde bien</b> ! Une grande scène pleine de petits détails." },
+      { sel: "#ctTray", t: "En bas, les objets à <b>retrouver</b> dans la scène." },
       {
-        sel: "#hv",
-        t: "Bienvenue dans <b>Cherche et trouve</b> ! Une grande scène pleine de petits détails.",
+        sel: "#ctV",
+        pre: () => (v0 = (q("#ctMw") && q("#ctMw").style.transform) || ""),
+        geste: "glisser-g",
+        until: () => !q("#ctMw") || q("#ctMw").style.transform !== v0,
+        t: "Glisse un doigt pour <b>explorer</b>. Pince avec deux doigts pour agrandir.",
       },
-      {
-        sel: ".hbar",
-        pre() {
-          this.t = C().x
-            ? "En bas, ce qu’il faut retrouver : <b>moi</b>, Zeni, caché dans la scène, puis des objets."
-            : "En bas, ce qu’il faut retrouver : le <b>petit bonhomme</b>, puis ses affaires.";
-        },
-        t: "",
-      },
-      {
-        sel: "#hv",
-        skip: () => (choisir(), k < 0),
-        pre: () => (v0 = C().vue()),
-        // glisser vers la cible, pour la rapprocher du centre
-        trajet: () => {
-          const c = C();
-          if (!c) return null;
-          const [y0, y1] = c.bande(),
-            o = [innerWidth / 2, (y0 + y1) / 2],
-            [x, y] = c.ecran(k);
-          let dx = o[0] - x,
-            dy = o[1] - y;
-          const n = Math.hypot(dx, dy);
-          n < 40 ? ((dx = -90), (dy = -40)) : n > 120 && ((dx *= 120 / n), (dy *= 120 / n));
-          return [o, [o[0] + dx / 2, o[1] + dy / 2], [o[0] + dx, o[1] + dy]];
-        },
-        until: () => {
-          const v = C() && C().vue();
-          return !v || Math.hypot(v[0] - v0[0], v[1] - v0[1]) > 20;
-        },
-        t: "Glisse un doigt pour <b>explorer</b> la scène.",
-      },
-      {
-        sel: '.hzb[data-v="1"]',
-        pre: () => (v0 = C().vue()),
-        geste: "toucher",
-        until: () => !C() || C().vue()[2] > v0[2] * 1.2,
-        t: "<b>Agrandis</b> avec + (ou pince avec deux doigts) : les objets aiment les coins.",
-      },
-      trouver("Regarde : % est là. <b>Touche</b> dessus !"),
-      {
-        sel: ".hbar",
-        skip: () => k < 0,
-        pre() {
-          this.t = C().x && C().T[k].k === "g" ? "Tu m’as trouvé ! Je suis <b>coché</b> dans la liste." : "Trouvé ! C’est <b>coché</b> dans la liste.";
-        },
-        t: "",
-      },
-      trouver("À toi : touche %."),
-      { sel: ".hintb", skip: () => !q(".hintb"), t: "Bloqué ? L’<b>ampoule</b> entoure la bonne zone." },
-      { t: "Retrouve tout ce qui reste. Bonne exploration 🌿", btn: "C’est parti", end: 1 },
+      trouver("c", "Regarde : % est là. <b>Touche-le</b> !"),
+      { sel: "#ctTray", t: "Trouvé ! Il s’efface et quitte la liste." },
+      { sel: ".hintb", skip: repli, t: "Bloqué ? L’<b>ampoule</b> te montre où chercher." },
+      { sel: ".ctModes", skip: repli, t: "Ici, tu passes aux <b>Différences</b>, et la difficulté se règle juste en dessous." },
+      { t: "Trouve le reste. Bonne exploration 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
+
+  TJ.ajouter("regarde-dif", {
+    ecran: ecran("d"),
+    garde: garde("d"),
+    etapes: [
+      { sel: "#ctDf", t: "Deux scènes presque pareilles. Trouve ce qui <b>change</b> !" },
+      trouver("d", "Ici, quelque chose a changé. <b>Touche</b> l’endroit, sur l’une ou l’autre scène."),
+      { sel: "#ctCnt", t: "Bien vu ! Le compteur montre combien tu en as trouvé." },
+      { sel: "#ctDf", t: "Pince avec deux doigts : les deux scènes s’agrandissent <b>ensemble</b>." },
+      { sel: ".ctBord", skip: () => !repli(), t: "Touche ici pour ouvrir le menu : indice, difficulté et modes." },
+      { t: "À toi de trouver les autres 🌿", btn: "C’est parti", end: 1 },
     ],
   });
 })();

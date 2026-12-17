@@ -31,7 +31,7 @@ const CT={
   for(const [P0,dm] of[[C0,.13],[C0,.09],[C0,.06],[C0,.035],[CA,.05],[CA,.03],[CA,.015],[CB,.03],[CB,.015]]){C=P0.filter(q=>!pick.some(p=>p.i==q.i));while(pick.length<c.n&&C.length){const k=Math.floor(r()*C.length),q=C.splice(k,1)[0];if(pick.some(p=>Math.hypot(p.o.x-q.o.x,(p.o.y-q.o.y)*1.1)<dm))continue;
    const o=q.o,base=sv(o),cc=o.cc||'#888888',col=VIV.filter(x=>x!=o.cc),ok=[];
    if(VCC(o)>(d<2?.3:.22))ok.push(d<2?['cc',col[Math.floor(r()*col.length)]]:['cc',mix(cc,col[Math.floor(r()*col.length)],d<2.5?.65:.45)]);
-   if(d>=.5&&VFL(o)>(d<2?.12:.07)&&(d>=2||o.s>.09))ok.push(['fl']);
+   if(d>=.5&&FLV.has(o.t)&&o.s>.07)ok.push(['fl']);
    ok.push(['s',d<1?1.65:d<2?1.5:d<2.5?1.3:1.2]);if(d>=1)ok.push(['x',(r()<.5?-1:1)*(d<2?.07:.04)]);ok.push(['del']);if(d<2)ok.push(['del']);if(d<1&&VCC(o)>.3)ok.push(['cc',col[0]]);
    const mu=ok[Math.floor(r()*ok.length)];if(mu[0]=='cc'&&mu[1]==o.cc)continue;pick.push({...q,mu})}}
   const mod=L=>{pick.forEach(({i,mu})=>{const o=L[i];if(mu[0]=='cc')o.cc=mu[1];else if(mu[0]=='fl')o.fl=!o.fl;else if(mu[0]=='s')o.s*=mu[1];else if(mu[0]=='x')o.x+=mu[1]});pick.filter(p=>p.mu[0]=='del').map(p=>p.i).sort((a,b)=>b-a).forEach(i=>L.splice(i,1))};
@@ -43,6 +43,8 @@ const CT={
 
 const VSH=svg=>{const out=[];(svg.match(/<(rect|ellipse|circle|path|polygon)\b[^>]*>/g)||[]).forEach(t=>{const g=k=>{const m=t.match(new RegExp(' '+k+'="([^"]*)"'));return m?m[1]:null},n=k=>parseFloat(g(k))||0;let x0,y0,x1,y1;if(/^<rect/.test(t)){x0=n('x');y0=n('y');x1=x0+n('width');y1=y0+n('height')}else if(/^<(ellipse|circle)/.test(t)){const rx=g('rx')!=null?n('rx'):n('r'),ry=g('ry')!=null?n('ry'):n('r');x0=n('cx')-rx;x1=n('cx')+rx;y0=n('cy')-ry;y1=n('cy')+ry}else{const v=((g('d')||g('points')||'').match(/-?\d*\.?\d+/g)||[]).map(Number);if(v.length<4)return;const X=v.filter((_,i)=>i%2==0),Y=v.filter((_,i)=>i%2);x0=Math.min(...X);x1=Math.max(...X);y0=Math.min(...Y);y1=Math.max(...Y)}const op=parseFloat((t.match(/ opacity="([^"]*)"/)||[])[1]||'1');if(/fill="none"/.test(t)&&!/stroke=/.test(t))return;out.push({t,a:Math.max(0,x1-x0)*Math.max(0,y1-y0)*(/fill="none"/.test(t)?.15:1)*op,cx:(x0+x1)/2,x0,x1})});return out};
 const VCC=o=>{try{const A=VSH(D[o.t](100,100,50,{...o,cc:'#ff0000'})),B=VSH(D[o.t](100,100,50,{...o,cc:'#0000ff'}));if(A.length!=B.length)return 1;let ch=0,tot=0;A.forEach((e,i)=>{tot+=e.a;if(e.t!==B[i].t)ch+=e.a});return tot?ch/tot:0}catch(e){return 0}};
+// miroir seulement pour les objets nettement tournés d'un côté (animaux de profil, véhicules, verseurs…) : l'inversion doit se voir à l'œil nu
+const FLV=new Set('fox lapin lievre canard chat chatdort escargot toucan colibri pigeon coq poule gull mesange tortue phoque gecko cameleon cigogne hippo souris velo brouette charrette chariot chariotl traineau boat camionf sousmarin luge theiere tetsubin arros arrosoirs canne botte patin maneki'.split(' '));
 const VFL=o=>{try{const A=VSH(D[o.t](100,100,50,{...o,fl:false})).filter(e=>e.a>0);let tot=0,m=0,x0=1e9,x1=-1e9;A.forEach(e=>{tot+=e.a;m+=e.a*e.cx;x0=Math.min(x0,e.x0);x1=Math.max(x1,e.x1)});return tot&&x1>x0?Math.abs(m/tot-(x0+x1)/2)*2/(x1-x0):0}catch(e){return 0}};
 // outils d'affichage pour l'écran du jeu (games/cherche-et-trouve/ecran.js)
 CT.dessin=(t,x,y,s,o)=>{GR=new Map();return D[t](x,y,s,o||{})};

@@ -438,6 +438,23 @@ ${bas}
       anneau(an, t.x, t.y, Math.max(t.r * 1.3, 34), 5);
       return !0;
     };
+    // pour le tutoriel : cible, position à l'écran, recentrer
+    const tg = (c) => S.tg.find((q) => cle(q) === c);
+    v.tu = {
+      n: () => S.tg.length - v.gone.size,
+      k: () => (S.tg.find((q) => !v.gone.has(cle(q))) || {}).t,
+      nom: (c) => (S.objets.find((g) => g[0] === c) || [])[1] || "",
+      xy: (c) => {
+        const t = tg(c),
+          b = mw.getBoundingClientRect();
+        return t ? [b.left + (t.x / 1000) * b.width, b.top + (t.y / 1400) * b.height] : null;
+      },
+      vise: (c) => {
+        const t = tg(c);
+        t && vue.vise((t.x * w0) / 1000, (t.y * w0) / 1000, 2);
+      },
+      ok: (c) => v.gone.has(c),
+    };
     v.redim = () => (base(), vue.raz());
   }
 
@@ -541,6 +558,20 @@ ${bas}
     v.redim = () => {
       place();
       vues[0].raz();
+    };
+    v.tu = {
+      n: () => tot - v.gone.size,
+      k: () => D.diffs.findIndex((q, j) => !v.gone.has(j)),
+      xy: (k) => {
+        const q = D.diffs[k],
+          b = zw[0].getBoundingClientRect();
+        return q ? [b.left + (q.x / v.W) * b.width, b.top + (q.y / v.H) * b.height] : null;
+      },
+      vise: (k) => {
+        const q = D.diffs[k];
+        q && vues[0].vise((q.x * sw) / v.W, (q.y * sh) / v.H, S0);
+      },
+      ok: (k) => v.gone.has(k),
     };
   }
 
@@ -679,4 +710,6 @@ ${bas}
     },
   });
   window.ctOuvrir = ctOuvrir;
+  // état du niveau pour le tutoriel (games/cherche-et-trouve/tuto.js)
+  window.CTTU = () => (cur === ID && V && V.tu && !V.fin && document.getElementById("ctL") && !document.getElementById("ctLd") ? V : null);
 })();
