@@ -1,0 +1,75 @@
+/* Animations des scènes du moteur Cherche et trouve : tout est limité au conteneur .ctm (noms d'animations préfixés ct-). */
+.ctm canvas,.ctm .an{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ctm .ff{animation:ct-ff 3.4s ease-in-out infinite;transform-box:fill-box}
+.ctm .sw{transform-box:fill-box;transform-origin:50% 100%;animation:ct-sw 5s ease-in-out infinite alternate}
+.ctm .mi{animation:ct-mi 9s ease-in-out infinite alternate}
+.ctm .lg{animation:ct-lg 2.6s ease-in-out infinite}
+.ctm .bk{animation:ct-bk 5s infinite}
+.ctm .fm{transform-box:fill-box;transform-origin:50% 50%;animation:ct-fl 1.8s ease-in-out infinite}
+.ctm .sm{transform-box:fill-box;transform-origin:50% 50%;animation:ct-sm 4.5s linear infinite}
+.ctm .rp{animation:ct-rp 2.8s ease-in-out infinite}
+.ctm .vsm{transform-box:fill-box;transform-origin:50% 50%;animation:ct-vsm 6s linear infinite;opacity:0}
+.ctm .urs{animation:ct-urs 7s ease-in-out infinite;opacity:.08}
+.ctm .ubl{animation:ct-ubl 9s linear infinite;opacity:0}
+.ctm .ufi{animation:ct-ufi 55s linear infinite}
+.ctm .ufs{animation-duration:80s}
+.ctm .ufr{animation-duration:140s}
+.ctm .ufb{animation:ct-ufb 3.4s ease-in-out infinite}
+.ctm .bgl{animation:ct-bgl 60s linear infinite}
+.ctm .bgw{animation:ct-bgw 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.ctm .bfo{animation:ct-bfo 7s ease-in-out infinite;opacity:.8}
+.ctm .bfo.b2{animation-delay:-3.5s}
+.ctm .bwv{animation:ct-bwv 9s ease-in-out infinite}
+.ctm .anb{visibility:hidden;pointer-events:none}
+.ctm:not(.ok)>.an{visibility:hidden!important}
+.ctm .bcl{animation:ct-bcl 70s ease-in-out infinite alternate}
+.ctm .vsm{animation:none;opacity:0}
+.ctm .bgt{animation:ct-rp 3s ease-in-out infinite}
+.ctm .uaw{transform-box:fill-box;transform-origin:50% 50%;animation:ct-uaw 40s linear infinite}
+.ctm .uac{animation:ct-uac 9s ease-in-out infinite alternate}
+.ctm .vml{transform-box:fill-box;transform-origin:50% 50%;animation:ct-vml 26s linear infinite}
+.ctm .uwh{animation-duration:220s}
+.ctm .udo{animation-duration:70s}
+.ctm .ujm{animation:ct-ujm 11s ease-in-out infinite}
+.ctm .ujp{transform-box:fill-box;transform-origin:50% 100%;animation:ct-ujp 2.8s ease-in-out infinite}
+.ctm .vsw{transform-box:fill-box;transform-origin:50% 0;animation:ct-vsw 3.6s ease-in-out infinite}
+.ctm .vdk{transform-box:fill-box;transform-origin:50% 50%;animation:ct-vdk 46s linear infinite}
+.ctm .vwk{animation:ct-vwk 90s linear infinite alternate}
+.ctm .vbob{animation:ct-vbob .8s ease-in-out infinite}
+.ctm .jpt{animation:ct-jpt 16s linear infinite;opacity:0}
+.ctm .jgl{animation:ct-jgl 5s ease-in-out infinite}
+.ctm .fgl{animation:ct-jgl 6s ease-in-out infinite}
+.ctm .ftw{animation:ct-ftw 6s ease-in-out infinite}
+.ctm .sfl{transform-box:fill-box;transform-origin:100% 50%;animation:ct-sfl .45s ease-in-out infinite alternate}
+.ctm .sfr{transform-origin:0% 50%}
+@keyframes ct-ff{0%,100%{opacity:.05;transform:translate(0,0)}45%{opacity:1}55%{opacity:.9;transform:translate(4px,-5px)}}
+@keyframes ct-sw{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg)}}
+@keyframes ct-mi{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@keyframes ct-lg{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes ct-bk{0%,94%,100%{opacity:0}96%{opacity:1}}
+@keyframes ct-fl{0%,100%{transform:translate(0,0) scaleX(1)}25%{transform:translate(4px,-3px) scaleX(.4)}50%{transform:translate(1px,-6px) scaleX(1)}75%{transform:translate(-3px,-2px) scaleX(.4)}}
+@keyframes ct-sm{from{transform:translate(0,0) scale(.6);opacity:.45}to{transform:translate(6px,-26px) scale(1.4);opacity:0}}
+@keyframes ct-rp{0%,100%{opacity:.15}50%{opacity:.7}}
+@keyframes ct-vsm{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.55}100%{transform:translate(var(--dx),var(--dy)) scale(1.9);opacity:0}}
+@keyframes ct-urs{0%,100%{opacity:.04}50%{opacity:.16}}
+@keyframes ct-ubl{0%{transform:translate(0,0);opacity:0}10%{opacity:.8}50%{transform:translate(var(--sx),calc(var(--dy)*.5))}90%{opacity:.6}100%{transform:translate(0,var(--dy));opacity:0}}
+@keyframes ct-ufi{from{transform:translateX(0)}to{transform:translateX(var(--w))}}
+@keyframes ct-ufb{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@keyframes ct-bgl{0%{transform:translate(0,0)}25%{transform:translate(275px,-8px)}50%{transform:translate(550px,4px)}75%{transform:translate(825px,-6px)}100%{transform:translate(1100px,0)}}
+@keyframes ct-bgw{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.5)}}
+@keyframes ct-bfo{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(var(--a));opacity:.2}}
+@keyframes ct-bwv{0%,100%{transform:translateX(0);opacity:.15}50%{transform:translateX(var(--d));opacity:.6}}
+@keyframes ct-bcl{to{transform:translateX(var(--d))}}
+@keyframes ct-uaw{0%{transform:translate(0,0) scaleX(1)}24%{transform:translate(calc(var(--d)*.5),-6px) scaleX(1)}49%{transform:translate(var(--d),0) scaleX(1)}50%{transform:translate(var(--d),0) scaleX(-1)}74%{transform:translate(calc(var(--d)*.5),6px) scaleX(-1)}99%{transform:translate(0,0) scaleX(-1)}100%{transform:translate(0,0) scaleX(1)}}
+@keyframes ct-uac{to{transform:translateX(var(--d))}}
+@keyframes ct-vml{to{transform:rotate(360deg)}}
+@keyframes ct-ujm{50%{transform:translateY(var(--dy))}}
+@keyframes ct-ujp{50%{transform:scale(1.08,.88)}}
+@keyframes ct-vsw{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes ct-vdk{0%{transform:translateX(0) scaleX(1)}49.5%{transform:translateX(var(--d)) scaleX(1)}50%{transform:translateX(var(--d)) scaleX(-1)}99.5%{transform:translateX(0) scaleX(-1)}100%{transform:translateX(0) scaleX(1)}}
+@keyframes ct-vwk{to{transform:translateX(var(--d))}}
+@keyframes ct-vbob{50%{transform:translateY(-1.5px)}}
+@keyframes ct-jpt{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}85%{opacity:.8}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes ct-ftw{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes ct-jgl{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes ct-sfl{to{transform:scaleX(.3)}}

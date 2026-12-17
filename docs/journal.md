@@ -255,3 +255,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1903 · gs1155 : mot du jour : la fin de partie défile (tiroir des amis).
 - v1904 · gs1156 : mot du jour : note du samedi.
 - v1905 · gs1157 : mot du jour : rebord du tiroir corrigé, bouton sans bord bleu foncé, plus de sable au fond du jeu.
+- v1906 · gs1158 : Cherche et trouve, étape 1 de la refonte : moteur des 12 mondes (générateur par graine, dessins) dans games/cherche-et-trouve/moteur/, exposé en window.CTM, pas encore branché à l'écran (ancien jeu inchangé). Animations limitées à .ctm (scene.css).
