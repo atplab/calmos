@@ -258,3 +258,5 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1906 · gs1158 : mot du jour : lettres des amis en transparence sur leurs couleurs, grille complète en touchant la ligne.
 - v1907 · gs1159 : mot du jour : colonnes des grilles alignées.
 - v1908 · gs1160 : mot du jour aussi en mode Noël, même look que le mode normal.
+- v1909 · gs1161 : mot du jour : lettres du clavier et texte du haut en foncé, lisibles avec tous les réglages.
+- v1910 · gs1162 : mot du jour : lettres du clavier et texte du haut en foncé, lisibles avec tous les réglages.

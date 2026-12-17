@@ -1476,6 +1476,12 @@ span.wdt-vo{cursor:default}
 .wdt-gd p{margin:4px 0 0;font-size:12.5px;font-weight:700;color:var(--sub);text-align:center}
 .wdt-l.ouv{background:var(--me)}
 .wdt-bv{width:86px}.wdt .nw-re{padding:4px 9px 4px 5px}
+/* Textes toujours lisibles, même avec le réglage « texte clair » (body[data-tx]) */
+html body #app .play.wd2 .wk button:not(.ok):not(.pr):not(.no){color:#3d1f0c}
+html body #app .play.wd2 .t.ty:not(.ok):not(.pr):not(.no){color:#2a1a0e}
+html body #app .play.wd2 .t.gh{color:rgba(246,234,212,.6)}
+html body #app .wdt :is(.wdt-nm b,.wdt-pc b,.wdt-mot b,.wdt-sh h3){color:var(--tx)}
+html body #app .wdh > #wdn{color:#24365e;text-shadow:none;opacity:1;font-weight:700}
 
 .tank .fx {
   position: absolute;
@@ -101472,7 +101478,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1908 · gs1160";
+const APPV = "v1910 · gs1162";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
