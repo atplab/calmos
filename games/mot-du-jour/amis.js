@@ -50,10 +50,10 @@ function wdMien(j) {
   if ("t" === j) {
     const e = wdRead(),
       k = wKey(e.d);
-    return { d: e.d, r: e.r, n: e.g.length, p: e.g.map((g) => wdEval(g, k).join("")), t: e.t || 0 };
+    return { d: e.d, r: e.r, n: e.g.length, p: e.g.map((g) => wdEval(g, k).join("")), g: e.g, t: e.t || 0 };
   }
   const y = st.get("wdy", null);
-  return y && y.d === wdHier() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, t: y.t || 0 } : null;
+  return y && y.d === wdHier() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, g: y.g, t: y.t || 0 } : null;
 }
 /* Liste triée : trouvé (moins d'essais, puis le plus tôt), pas trouvé, en cours, pas encore joué */
 function wdListe(j, s) {
@@ -85,11 +85,20 @@ function wdListe(j, s) {
   out.forEach((e) => (e.rg = e.w && 1 === e.w.r ? ++r : 0));
   return { L: out, prive, d };
 }
-const wdMini = (p) =>
+/* Mini grille : couleurs, et les lettres en transparence quand on les connaît */
+const wdMini = (p, g) =>
   `<span class="wdt-mg" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => {
-    const q = p && p[i];
-    return q ? [...q].map((c) => `<i class="m${c}"></i>`).join("") : '<i class="mx"></i>'.repeat(5);
+    const q = p && p[i],
+      m = g && g[i];
+    return q ? [...q].map((c, j) => `<i class="m${c}">${m ? m[j] : ""}</i>`).join("") : '<i class="mx"></i>'.repeat(5);
   }).join("")}</span>`;
+/* Grille complète d'un joueur (on touche sa ligne) */
+const wdGrand = (w) =>
+  w && w.p && w.p.length
+    ? `<div class="wdt-gd">${w.p
+        .map((q, i) => `<div>${[...q].map((c, j) => `<i class="m${c}">${w.g ? w.g[i][j] : ""}</i>`).join("")}</div>`)
+        .join("")}${w.g ? "" : '<p>Ses lettres s’afficheront quand il aura la dernière version de Calmos.</p>'}</div>`
+    : "";
 const wdRes = (w) =>
   !w
     ? "Pas encore joué"
@@ -113,7 +122,15 @@ function wdLigne(e, j, d) {
         ? `<span class="nw-re on" aria-label="Bravo envoyé">${WDPOUCE}Bravo · ${n}</span>`
         : `<button class="nw-re" data-a="wdBv" data-v="${esc(e.u)}" aria-label="Dire bravo à ${esc(wdNom(e.u))}">${WDPOUCE}Bravo</button>`;
   }
-  return `<div class="wdt-l${e.moi ? " moi" : ""}${e.w ? "" : " vide"}"><span class="wdt-rk${med}">${rk}</span>${socAv(e.moi ? SO.uid : e.u)}<span class="wdt-nm"><span><b>${esc(e.moi ? "Toi" : wdNom(e.u))}</b>${"g" === WDT.s && e.fr ? '<em class="wdt-ami">ami</em>' : ""}</span><small>${wdRes(e.w)}</small></span>${wdMini(e.w && e.w.p)}<span class="wdt-bv">${bv}</span></div>`;
+  const id = e.moi ? "moi" : e.u,
+    ouv = WDT.o === id && e.w && e.w.p && e.w.p.length,
+    nom = esc(e.moi ? "Toi" : wdNom(e.u)),
+    cor = `<span class="wdt-rk${med}">${rk}</span>${socAv(e.moi ? SO.uid : e.u)}<span class="wdt-nm"><span><b>${nom}</b>${"g" === WDT.s && e.fr ? '<em class="wdt-ami">ami</em>' : ""}</span><small>${wdRes(e.w)}</small></span>${wdMini(e.w && e.w.p, e.w && e.w.g)}`;
+  return `<div class="wdt-l${e.moi ? " moi" : ""}${e.w ? "" : " vide"}${ouv ? " ouv" : ""}">${
+    e.w && e.w.p && e.w.p.length
+      ? `<button class="wdt-vo" data-a="wdVoir" data-v="${esc(id)}" aria-expanded="${!!ouv}" aria-label="${ouv ? "Cacher" : "Voir"} la grille de ${nom}">${cor}</button>`
+      : `<span class="wdt-vo">${cor}</span>`
+  }<span class="wdt-bv">${bv}</span>${ouv ? wdGrand(e.w) : ""}</div>`;
 }
 function wdPodium(L) {
   const T = L.filter((e) => e.rg && e.rg < 4);
@@ -131,7 +148,7 @@ const WDSH = [
 ];
 function wdPartage(prem) {
   const v = wdSh();
-  return `<div class="wdt-sh"><h3>${prem ? "Partager tes résultats ?" : "Qui voit mes résultats ?"}</h3><p>Seulement tes couleurs et ton nombre d’essais, jamais tes lettres. ${prem ? "Tu pourras changer ça dans les réglages." : "C’est le même réglage que pour les scores des autres jeux."}</p><div class="wdt-shc" role="radiogroup" aria-label="Partage des résultats">${WDSH.map(
+  return `<div class="wdt-sh"><h3>${prem ? "Partager tes résultats ?" : "Qui voit mes résultats ?"}</h3><p>Ta grille et ton nombre d’essais, visibles seulement quand l’autre a fini sa partie. ${prem ? "Tu pourras changer ça dans les réglages." : "C’est le même réglage que pour les scores des autres jeux."}</p><div class="wdt-shc" role="radiogroup" aria-label="Partage des résultats">${WDSH.map(
     ([k, n, t]) =>
       `<button role="radio" aria-checked="${v === k}" class="${v === k ? "on" : ""}" data-a="wdSh" data-v="${k}"><i>${WDIC[{ p: "g", f: "a", n: "n" }[k]]}</i><span><b>${n}</b><small>${t}</small></span></button>`,
   ).join("")}</div><p class="wdt-note">Pas d’indice : les grilles des autres s’affichent quand tu as fini.</p></div>`;
@@ -178,6 +195,9 @@ setInterval(() => {
   } catch (e) {}
 }, 3e3);
 Object.assign(act, {
+  wdVoir: (v) => {
+    ((WDT.o = WDT.o === v ? "" : v), wdTirR());
+  },
   wdTb: (v) => {
     /^[th]$/.test(v) && ((WDT.d = v), wdTirR());
   },

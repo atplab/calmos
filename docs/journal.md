@@ -273,3 +273,9 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1921 · gs1173 (2026-12-17) : Regarde bien : ouvrir/masquer le menu ne recadre plus les Différences (plus d'appel à redim, tailles fixes depuis v1918) ; étapes Masquer/poignée intégrées au tutoriel de début (ids regarde-t et regarde-dif-t, revu une fois par tous).
 - v1922 · gs1174 (2026-12-17) : poignées de menu (Regarde bien .ctBord, Ricochets .rcBord) : glisser vers le bas ouvre le menu (shared/ui/poignee.js, touch-action none).
 - v1923 · gs1175 (2026-12-17) : poignee.js : glisser vers le haut sur le menu ouvert (.ctHaut, .rcHaut) le referme.
+- v1906 · gs1158 : mot du jour : lettres des amis en transparence sur leurs couleurs, grille complète en touchant la ligne.
+- v1907 · gs1159 : mot du jour : colonnes des grilles alignées.
+- v1908 · gs1160 : mot du jour aussi en mode Noël, même look que le mode normal.
+- v1909 · gs1161 : mot du jour : lettres du clavier et texte du haut en foncé, lisibles avec tous les réglages.
+- v1910 · gs1162 : mot du jour : lettres du clavier et texte du haut en foncé, lisibles avec tous les réglages.
+- v1924 · gs1176 (2026-12-17) : fusion de main (mot du jour v1906–v1910 d'une autre session) avec Regarde bien (v1906–v1923 de cette branche).

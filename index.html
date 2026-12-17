@@ -1366,40 +1366,40 @@ h2.s {
 @media (max-width:359px){.wdb-tx b{font-size:17px}.wdb-g{padding:0 10px}}
 
 /* Écran du jeu (maquettes « Écran du jeu » + tuiles S2, déc. 2026) : nuit sous l'eau, grille dans un cadre de cuivre,
-   tuiles de bois qui se teintent, clavier de galets, sable au fond. Le décor de Noël (body.xs-wordle) garde l'ancien style. */
-body:not(.xs-wordle) .play.pg-wordle.wd2{position:relative;overflow:hidden;border-radius:26px;border:2px solid #3a1f10;background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.12) 0 1.5px,transparent 2.5px),radial-gradient(circle at 84% 40%,rgba(255,255,255,.1) 0 1.5px,transparent 2.5px),radial-gradient(circle at 62% 10%,rgba(255,255,255,.12) 0 1px,transparent 2px),linear-gradient(180deg,#13205a,#1f3f86 55%,#2a5f9c);box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff3e0}
+   tuiles de bois qui se teintent, clavier de galets, sable au fond. Même look en mode Noël (les guirlandes du décor de Noël restent). */
+html body .play.pg-wordle.wd2{position:relative;overflow:hidden;border-radius:26px;border:2px solid #3a1f10;background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.12) 0 1.5px,transparent 2.5px),radial-gradient(circle at 84% 40%,rgba(255,255,255,.1) 0 1.5px,transparent 2.5px),radial-gradient(circle at 62% 10%,rgba(255,255,255,.12) 0 1px,transparent 2px),linear-gradient(180deg,#13205a,#1f3f86 55%,#2a5f9c);box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff3e0}
 .wd2-sab{display:none}
-body:not(.xs-wordle) .wd2 .wd2-sab{display:none;position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(150px,34%,230px);pointer-events:none}
+html body .wd2 .wd2-sab{display:none;position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(150px,34%,230px);pointer-events:none}
 .wd2-sab path{fill:#e9c896}.wd2-sab path.l{fill:none;stroke:#3a1f10;stroke-width:2}
-body:not(.xs-wordle) .wd2 .wd2-fr{position:relative;width:max-content;max-width:100%;box-sizing:border-box;margin:6px auto 12px;padding:10px;border-radius:20px;border:5px solid #e0ab55;box-shadow:0 0 0 2px #3a1f10,inset 0 0 0 2px #3a1f10,0 10px 22px rgba(0,0,0,.35);background:rgba(8,16,52,.45)}
-body:not(.xs-wordle) .wd2 .wrd{margin:0}
-body:not(.xs-wordle) .wd2 #wdk{position:relative}
-body:not(.xs-wordle) .wd2 .t{--wd:repeating-linear-gradient(100deg,rgba(110,60,20,.045) 0 2px,transparent 2px 9px),linear-gradient(180deg,#f6ead4,#ead6b4);border-radius:9px 11px 9px 12px;border:2px solid rgba(206,226,255,.22);background:rgba(255,255,255,.05);font-family:Fraunces,Georgia,serif;font-weight:700}
-body:not(.xs-wordle) .wd2 .t.ty{border:1.3px solid #4a3220;background:var(--wd);color:#2a1a0e;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(30,20,10,.45)}
-body:not(.xs-wordle) .wd2 .t.gh{border:1.5px dashed rgba(246,234,212,.6);background:rgba(246,234,212,.12);color:rgba(246,234,212,.6)}
-body:not(.xs-wordle) .wd2 .t.ok,body:not(.xs-wordle) .wd2 .t.pr,body:not(.xs-wordle) .wd2 .t.no{border:1.3px solid #4a3220;background:repeating-linear-gradient(100deg,rgba(110,60,20,.045) 0 2px,transparent 2px 9px),var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 rgba(30,20,10,.45)}
-body:not(.xs-wordle) .wd2 .t.ok{--c:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0}
-body:not(.xs-wordle) .wd2 .t.pr{--c:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05}
-body:not(.xs-wordle) .wd2 .t.no{--c:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7}
-body:not(.xs-wordle) .wd2 .t.pr::after{border-color:rgba(46,29,5,.65)}
-body:not(.xs-wordle) .wd2 .t.rv{animation-name:wflip2}
+html body .wd2 .wd2-fr{position:relative;width:max-content;max-width:100%;box-sizing:border-box;margin:6px auto 12px;padding:10px;border-radius:20px;border:5px solid #e0ab55;box-shadow:0 0 0 2px #3a1f10,inset 0 0 0 2px #3a1f10,0 10px 22px rgba(0,0,0,.35);background:rgba(8,16,52,.45)}
+html body .wd2 .wrd{margin:0}
+html body .wd2 #wdk{position:relative}
+html body .wd2 .t{--wd:repeating-linear-gradient(100deg,rgba(110,60,20,.045) 0 2px,transparent 2px 9px),linear-gradient(180deg,#f6ead4,#ead6b4);border-radius:9px 11px 9px 12px;border:2px solid rgba(206,226,255,.22);background:rgba(255,255,255,.05);font-family:Fraunces,Georgia,serif;font-weight:700}
+html body .wd2 .t.ty{border:1.3px solid #4a3220;background:var(--wd);color:#2a1a0e;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(30,20,10,.45)}
+html body .wd2 .t.gh{border:1.5px dashed rgba(246,234,212,.6);background:rgba(246,234,212,.12);color:rgba(246,234,212,.6)}
+html body .wd2 .t.ok,html body .wd2 .t.pr,html body .wd2 .t.no{border:1.3px solid #4a3220;background:repeating-linear-gradient(100deg,rgba(110,60,20,.045) 0 2px,transparent 2px 9px),var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 rgba(30,20,10,.45)}
+html body .wd2 .t.ok{--c:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0}
+html body .wd2 .t.pr{--c:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05}
+html body .wd2 .t.no{--c:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7}
+html body .wd2 .t.pr::after{border-color:rgba(46,29,5,.65)}
+html body .wd2 .t.rv{animation-name:wflip2}
 @keyframes wflip2{0%{transform:rotateX(0);background:var(--wd);color:#2a1a0e}49%{transform:rotateX(90deg);background:var(--wd);color:#2a1a0e}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
-body:not(.xs-wordle) .wd2 .wk button{border:1.5px solid #4a2210;border-radius:10px 12px 10px 13px;background:linear-gradient(180deg,#fde8d2,#f2c79c);color:#3d1f0c;font-weight:900;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 3px 0 #b97a3e;margin-bottom:3px}
-body:not(.xs-wordle) .wd2 .wk button:active{transform:translateY(2px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 1px 0 #b97a3e}
-body:not(.xs-wordle) .wd2 .wk button.ok{background:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0;box-shadow:0 3px 0 #24543a}
-body:not(.xs-wordle) .wd2 .wk button.pr{background:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05;box-shadow:0 3px 0 #a8741c}
-body:not(.xs-wordle) .wd2 .wk button.no{background:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7;opacity:.85;box-shadow:0 3px 0 #474b5c}
-body:not(.xs-wordle) .wd2 .wend{position:relative;color:#fff3e0}
+html body .wd2 .wk button{border:1.5px solid #4a2210;border-radius:10px 12px 10px 13px;background:linear-gradient(180deg,#fde8d2,#f2c79c);color:#3d1f0c;font-weight:900;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 3px 0 #b97a3e;margin-bottom:3px}
+html body .wd2 .wk button:active{transform:translateY(2px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 1px 0 #b97a3e}
+html body .wd2 .wk button.ok{background:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0;box-shadow:0 3px 0 #24543a}
+html body .wd2 .wk button.pr{background:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05;box-shadow:0 3px 0 #a8741c}
+html body .wd2 .wk button.no{background:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7;opacity:.85;box-shadow:0 3px 0 #474b5c}
+html body .wd2 .wend{position:relative;color:#fff3e0}
 
 /* Fin de partie + amis (maquettes « Choix final ») : résultat à côté de la grille, tiroir de sable en vague */
-body:not(.xs-wordle) .play.pg-wordle.wd2.fini{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px;padding-bottom:0}
-body:not(.xs-wordle) .wd2.fini .wd2-sab{display:none}
-body:not(.xs-wordle) .wd2.fini .wd2-fr{margin:8px 0 18px 4px;padding:8px;border-width:4px}
-body:not(.xs-wordle) .wd2.fini .wrd{--z:clamp(22px,calc((100vw - 220px) / 5),34px);gap:5px}
-body:not(.xs-wordle) .wd2.fini .wr{gap:5px}
-body:not(.xs-wordle) .wd2.fini .t{font-size:calc(var(--z)*.52)}
-body:not(.xs-wordle) .wd2.fini .t::after{top:3px;right:3px;width:4px;height:4px}
-body:not(.xs-wordle) .wd2.fini #wdk{display:contents}
+html body .play.pg-wordle.wd2.fini{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px;padding-bottom:0}
+html body .wd2.fini .wd2-sab{display:none}
+html body .wd2.fini .wd2-fr{margin:8px 0 18px 4px;padding:8px;border-width:4px}
+html body .wd2.fini .wrd{--z:clamp(22px,calc((100vw - 220px) / 5),34px);gap:5px}
+html body .wd2.fini .wr{gap:5px}
+html body .wd2.fini .t{font-size:calc(var(--z)*.52)}
+html body .wd2.fini .t::after{top:3px;right:3px;width:4px;height:4px}
+html body .wd2.fini #wdk{display:contents}
 .wd2 .wdres{text-align:left;padding:0;color:#fff3e0}
 .wd2 .wdres h2{margin:0 0 6px;font:600 26px/1.05 Fraunces,Georgia,serif;color:#f5dca0}
 .wd2 .wdres p{margin:0 0 4px;font-size:14px;font-weight:700}
@@ -1461,6 +1461,27 @@ body:not(.xs-wordle) .wd2.fini #wdk{display:contents}
 .wdt-shc button.on i{background:#3b7352;color:#fffaf0}
 .wdt-shc span{display:flex;flex-direction:column;gap:2px}.wdt-shc b{font-size:15px;font-weight:900}.wdt-shc small{font-size:12.5px;font-weight:600;color:var(--sub);line-height:1.35}
 .wdt-ok{align-self:center;height:44px;padding:0 26px;border-radius:16px 20px 17px 21px;border:1.6px solid #4a2210;background:linear-gradient(180deg,#ffe39a,#ffb35c);box-shadow:0 3px 0 #c97a2a;color:#4e2410;font:900 15px "Nunito Sans",sans-serif}
+/* Lettres des amis : en transparence sur les couleurs, grille complète en touchant la ligne */
+.wdt-l{flex-wrap:wrap}
+.wdt-vo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+span.wdt-vo{cursor:default}
+.wdt-vo:focus-visible{outline:2px solid #e0ab55;outline-offset:4px;border-radius:10px}
+.wdt-mg{grid-template-columns:repeat(5,12px)}
+.wdt-mg i{height:12px;border-radius:3px;display:grid;place-items:center;font:900 8px/1 "Nunito Sans",sans-serif;font-style:normal;color:rgba(255,255,255,.55)}
+.wdt-mg .m1{color:rgba(46,29,5,.5)}
+.wdt-gd{flex-basis:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 4px}
+.wdt-gd>div{display:flex;gap:4px}
+.wdt-gd i{width:30px;height:30px;box-sizing:border-box;display:grid;place-items:center;font:700 16px/1 Fraunces,Georgia,serif;font-style:normal;border-radius:7px 9px 7px 10px;border:1.3px solid #4a3220;box-shadow:0 2px 0 rgba(30,20,10,.4)}
+.wdt-gd .m2{background:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0}.wdt-gd .m1{background:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05}.wdt-gd .m0{background:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7}
+.wdt-gd p{margin:4px 0 0;font-size:12.5px;font-weight:700;color:var(--sub);text-align:center}
+.wdt-l.ouv{background:var(--me)}
+.wdt-bv{width:86px}.wdt .nw-re{padding:4px 9px 4px 5px}
+/* Textes toujours lisibles, même avec le réglage « texte clair » (body[data-tx]) */
+html body #app .play.wd2 .wk button:not(.ok):not(.pr):not(.no){color:#3d1f0c}
+html body #app .play.wd2 .t.ty:not(.ok):not(.pr):not(.no){color:#2a1a0e}
+html body #app .play.wd2 .t.gh{color:rgba(246,234,212,.6)}
+html body #app .wdt :is(.wdt-nm b,.wdt-pc b,.wdt-mot b,.wdt-sh h3){color:var(--tx)}
+html body #app .wdh > #wdn{color:#24365e;text-shadow:none;opacity:1;font-weight:700}
 
 .tank .fx {
   position: absolute;
@@ -44175,7 +44196,7 @@ function home() {
     ),
     s = a.filter((t) => !t.soon && e.includes(t.id)),
     n = a.filter((e) => !s.includes(e));
-  ((app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">🔑 Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${xmBtn()}${window.ctBouton ? ctBouton() : ""}${XH ? "" : wdBlock()}${recentCards()}${s.length ? `<h2 class="s shr"><span>Favoris</span>${window.mpLink ? mpLink() : ""}</h2><div class="grid fgrid">${s.map(t).join("")}</div>` : `<h2 class="s shr"><span>${XH ? "Veillée de Noël" : "Choisis ta veillée"}</span>${window.mpLink ? mpLink() : ""}</h2>`}${gSecs(n, t)}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`),
+  ((app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">🔑 Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${xmBtn()}${window.ctBouton ? ctBouton() : ""}${wdBlock()}${recentCards()}${s.length ? `<h2 class="s shr"><span>Favoris</span>${window.mpLink ? mpLink() : ""}</h2><div class="grid fgrid">${s.map(t).join("")}</div>` : `<h2 class="s shr"><span>${XH ? "Veillée de Noël" : "Choisis ta veillée"}</span>${window.mpLink ? mpLink() : ""}</h2>`}${gSecs(n, t)}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`),
     XH || (gLockTiles(), gUnlockCheck()));
 }
 const xmG = (e) =>
@@ -104449,7 +104470,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1923 · gs1175";
+const APPV = "v1924 · gs1176";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -105948,7 +105969,7 @@ function wdRead() {
   if (t && t.d !== e && t.g.length && (st.get("wdy", null) || {}).d !== t.d)
     try {
       const k = wKey(t.d);
-      st.set("wdy", { d: t.d, r: t.g[t.g.length - 1] === k ? 1 : t.g.length >= 6 ? 2 : 0, p: t.g.map((g) => wdEval(g, k).join("")), t: t.t || 0 });
+      st.set("wdy", { d: t.d, r: t.g[t.g.length - 1] === k ? 1 : t.g.length >= 6 ? 2 : 0, p: t.g.map((g) => wdEval(g, k).join("")), g: t.g, t: t.t || 0 });
     } catch (x) {}
   return t && t.d === e
     ? ((t.r = t.g.length && t.g[t.g.length - 1] === wKey(e) ? 1 : t.g.length >= 6 ? 2 : 0), t)
@@ -106247,10 +106268,10 @@ function wdMien(j) {
   if ("t" === j) {
     const e = wdRead(),
       k = wKey(e.d);
-    return { d: e.d, r: e.r, n: e.g.length, p: e.g.map((g) => wdEval(g, k).join("")), t: e.t || 0 };
+    return { d: e.d, r: e.r, n: e.g.length, p: e.g.map((g) => wdEval(g, k).join("")), g: e.g, t: e.t || 0 };
   }
   const y = st.get("wdy", null);
-  return y && y.d === wdHier() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, t: y.t || 0 } : null;
+  return y && y.d === wdHier() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, g: y.g, t: y.t || 0 } : null;
 }
 /* Liste triée : trouvé (moins d'essais, puis le plus tôt), pas trouvé, en cours, pas encore joué */
 function wdListe(j, s) {
@@ -106282,11 +106303,20 @@ function wdListe(j, s) {
   out.forEach((e) => (e.rg = e.w && 1 === e.w.r ? ++r : 0));
   return { L: out, prive, d };
 }
-const wdMini = (p) =>
+/* Mini grille : couleurs, et les lettres en transparence quand on les connaît */
+const wdMini = (p, g) =>
   `<span class="wdt-mg" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => {
-    const q = p && p[i];
-    return q ? [...q].map((c) => `<i class="m${c}"></i>`).join("") : '<i class="mx"></i>'.repeat(5);
+    const q = p && p[i],
+      m = g && g[i];
+    return q ? [...q].map((c, j) => `<i class="m${c}">${m ? m[j] : ""}</i>`).join("") : '<i class="mx"></i>'.repeat(5);
   }).join("")}</span>`;
+/* Grille complète d'un joueur (on touche sa ligne) */
+const wdGrand = (w) =>
+  w && w.p && w.p.length
+    ? `<div class="wdt-gd">${w.p
+        .map((q, i) => `<div>${[...q].map((c, j) => `<i class="m${c}">${w.g ? w.g[i][j] : ""}</i>`).join("")}</div>`)
+        .join("")}${w.g ? "" : '<p>Ses lettres s’afficheront quand il aura la dernière version de Calmos.</p>'}</div>`
+    : "";
 const wdRes = (w) =>
   !w
     ? "Pas encore joué"
@@ -106310,7 +106340,15 @@ function wdLigne(e, j, d) {
         ? `<span class="nw-re on" aria-label="Bravo envoyé">${WDPOUCE}Bravo · ${n}</span>`
         : `<button class="nw-re" data-a="wdBv" data-v="${esc(e.u)}" aria-label="Dire bravo à ${esc(wdNom(e.u))}">${WDPOUCE}Bravo</button>`;
   }
-  return `<div class="wdt-l${e.moi ? " moi" : ""}${e.w ? "" : " vide"}"><span class="wdt-rk${med}">${rk}</span>${socAv(e.moi ? SO.uid : e.u)}<span class="wdt-nm"><span><b>${esc(e.moi ? "Toi" : wdNom(e.u))}</b>${"g" === WDT.s && e.fr ? '<em class="wdt-ami">ami</em>' : ""}</span><small>${wdRes(e.w)}</small></span>${wdMini(e.w && e.w.p)}<span class="wdt-bv">${bv}</span></div>`;
+  const id = e.moi ? "moi" : e.u,
+    ouv = WDT.o === id && e.w && e.w.p && e.w.p.length,
+    nom = esc(e.moi ? "Toi" : wdNom(e.u)),
+    cor = `<span class="wdt-rk${med}">${rk}</span>${socAv(e.moi ? SO.uid : e.u)}<span class="wdt-nm"><span><b>${nom}</b>${"g" === WDT.s && e.fr ? '<em class="wdt-ami">ami</em>' : ""}</span><small>${wdRes(e.w)}</small></span>${wdMini(e.w && e.w.p, e.w && e.w.g)}`;
+  return `<div class="wdt-l${e.moi ? " moi" : ""}${e.w ? "" : " vide"}${ouv ? " ouv" : ""}">${
+    e.w && e.w.p && e.w.p.length
+      ? `<button class="wdt-vo" data-a="wdVoir" data-v="${esc(id)}" aria-expanded="${!!ouv}" aria-label="${ouv ? "Cacher" : "Voir"} la grille de ${nom}">${cor}</button>`
+      : `<span class="wdt-vo">${cor}</span>`
+  }<span class="wdt-bv">${bv}</span>${ouv ? wdGrand(e.w) : ""}</div>`;
 }
 function wdPodium(L) {
   const T = L.filter((e) => e.rg && e.rg < 4);
@@ -106328,7 +106366,7 @@ const WDSH = [
 ];
 function wdPartage(prem) {
   const v = wdSh();
-  return `<div class="wdt-sh"><h3>${prem ? "Partager tes résultats ?" : "Qui voit mes résultats ?"}</h3><p>Seulement tes couleurs et ton nombre d’essais, jamais tes lettres. ${prem ? "Tu pourras changer ça dans les réglages." : "C’est le même réglage que pour les scores des autres jeux."}</p><div class="wdt-shc" role="radiogroup" aria-label="Partage des résultats">${WDSH.map(
+  return `<div class="wdt-sh"><h3>${prem ? "Partager tes résultats ?" : "Qui voit mes résultats ?"}</h3><p>Ta grille et ton nombre d’essais, visibles seulement quand l’autre a fini sa partie. ${prem ? "Tu pourras changer ça dans les réglages." : "C’est le même réglage que pour les scores des autres jeux."}</p><div class="wdt-shc" role="radiogroup" aria-label="Partage des résultats">${WDSH.map(
     ([k, n, t]) =>
       `<button role="radio" aria-checked="${v === k}" class="${v === k ? "on" : ""}" data-a="wdSh" data-v="${k}"><i>${WDIC[{ p: "g", f: "a", n: "n" }[k]]}</i><span><b>${n}</b><small>${t}</small></span></button>`,
   ).join("")}</div><p class="wdt-note">Pas d’indice : les grilles des autres s’affichent quand tu as fini.</p></div>`;
@@ -106375,6 +106413,9 @@ setInterval(() => {
   } catch (e) {}
 }, 3e3);
 Object.assign(act, {
+  wdVoir: (v) => {
+    ((WDT.o = WDT.o === v ? "" : v), wdTirR());
+  },
   wdTb: (v) => {
     /^[th]$/.test(v) && ((WDT.d = v), wdTirR());
   },
@@ -111576,7 +111617,8 @@ function socMerge(e, t) {
         const w = e[k];
         if (w && "object" == typeof w && /^\d{4}-\d{2}-\d{2}$/.test(w.d) && (!a[k] || w.d >= a[k].d)) {
           const t = (Array.isArray(w.p) ? w.p : []).filter((e) => /^[012]{5}$/.test(e)).slice(0, 6);
-          a[k] = { d: w.d, r: 1 === w.r || 2 === w.r ? w.r : 0, n: t.length, p: t, t: Math.max(0, Math.min(1e13, +w.t || 0)), ...(w.x ? { x: 1 } : {}) };
+          const g = (Array.isArray(w.g) ? w.g : []).map((e) => String(e).toUpperCase()).filter((e) => /^[A-Z]{5}$/.test(e)).slice(0, 6);
+          a[k] = { d: w.d, r: 1 === w.r || 2 === w.r ? w.r : 0, n: t.length, p: t, ...(g.length === t.length && g.length ? { g } : {}), t: Math.max(0, Math.min(1e13, +w.t || 0)), ...(w.x ? { x: 1 } : {}) };
         }
       });
       const t = "string" == typeof e.name ? e.name.replace(/\s+/g, " ").trim().slice(0, 20) : "",
@@ -112049,7 +112091,7 @@ function socTank(e) {
     .replace(/ data-a="aqfish" data-v="[^"]*" role="button" tabindex="0"/g, ' role="img"')
     .replace(/<span class="hg">[^<]*<\/span>/g, "");
 }
-/* Mot du jour : w = aujourd'hui, wy = hier (couleurs seulement, jamais les lettres ; t = heure de fin).
+/* Mot du jour : w = aujourd'hui, wy = hier (couleurs p, mots g montrés aux autres seulement quand ils ont fini ; t = heure de fin).
    Partage « Privé » (inf:sh, même réglage que les scores des autres jeux) : rien n'est montré (x = 1). */
 const wdShOk = () => {
   try {
@@ -112064,13 +112106,13 @@ const socWord = () => {
   return !wdShOk()
     ? { d: e.d, r: 0, n: 0, p: [], x: 1 }
     : e.g.length
-      ? { d: e.d, r: e.r, n: e.g.length, p: e.g.map((e) => wdEval(e, t).join("")), t: e.t || 0 }
+      ? { d: e.d, r: e.r, n: e.g.length, p: e.g.map((e) => wdEval(e, t).join("")), g: e.g, t: e.t || 0 }
       : { d: e.d, r: 0, n: 0, p: [] };
 };
 const socWordY = () => {
   const y = st.get("wdy", null),
     d = new Date(Date.now() - 864e5).toLocaleDateString("sv");
-  return y && y.d === d && wdShOk() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, t: y.t || 0 } : null;
+  return y && y.d === d && wdShOk() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, ...(Array.isArray(y.g) ? { g: y.g } : {}), t: y.t || 0 } : null;
 };
 function socPj(e) {
   return (
