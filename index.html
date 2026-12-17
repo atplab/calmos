@@ -1461,6 +1461,21 @@ body:not(.xs-wordle) .wd2.fini #wdk{display:contents}
 .wdt-shc button.on i{background:#3b7352;color:#fffaf0}
 .wdt-shc span{display:flex;flex-direction:column;gap:2px}.wdt-shc b{font-size:15px;font-weight:900}.wdt-shc small{font-size:12.5px;font-weight:600;color:var(--sub);line-height:1.35}
 .wdt-ok{align-self:center;height:44px;padding:0 26px;border-radius:16px 20px 17px 21px;border:1.6px solid #4a2210;background:linear-gradient(180deg,#ffe39a,#ffb35c);box-shadow:0 3px 0 #c97a2a;color:#4e2410;font:900 15px "Nunito Sans",sans-serif}
+/* Lettres des amis : en transparence sur les couleurs, grille complète en touchant la ligne */
+.wdt-l{flex-wrap:wrap}
+.wdt-vo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+span.wdt-vo{cursor:default}
+.wdt-vo:focus-visible{outline:2px solid #e0ab55;outline-offset:4px;border-radius:10px}
+.wdt-mg{grid-template-columns:repeat(5,12px)}
+.wdt-mg i{height:12px;border-radius:3px;display:grid;place-items:center;font:900 8px/1 "Nunito Sans",sans-serif;font-style:normal;color:rgba(255,255,255,.55)}
+.wdt-mg .m1{color:rgba(46,29,5,.5)}
+.wdt-gd{flex-basis:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 4px}
+.wdt-gd>div{display:flex;gap:4px}
+.wdt-gd i{width:30px;height:30px;box-sizing:border-box;display:grid;place-items:center;font:700 16px/1 Fraunces,Georgia,serif;font-style:normal;border-radius:7px 9px 7px 10px;border:1.3px solid #4a3220;box-shadow:0 2px 0 rgba(30,20,10,.4)}
+.wdt-gd .m2{background:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0}.wdt-gd .m1{background:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05}.wdt-gd .m0{background:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7}
+.wdt-gd p{margin:4px 0 0;font-size:12.5px;font-weight:700;color:var(--sub);text-align:center}
+.wdt-l.ouv{background:var(--me)}
+.wdt-bv{width:86px}.wdt .nw-re{padding:4px 9px 4px 5px}
 
 .tank .fx {
   position: absolute;
@@ -101457,7 +101472,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1905 · gs1157";
+const APPV = "v1907 · gs1159";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -102954,7 +102969,7 @@ function wdRead() {
   if (t && t.d !== e && t.g.length && (st.get("wdy", null) || {}).d !== t.d)
     try {
       const k = wKey(t.d);
-      st.set("wdy", { d: t.d, r: t.g[t.g.length - 1] === k ? 1 : t.g.length >= 6 ? 2 : 0, p: t.g.map((g) => wdEval(g, k).join("")), t: t.t || 0 });
+      st.set("wdy", { d: t.d, r: t.g[t.g.length - 1] === k ? 1 : t.g.length >= 6 ? 2 : 0, p: t.g.map((g) => wdEval(g, k).join("")), g: t.g, t: t.t || 0 });
     } catch (x) {}
   return t && t.d === e
     ? ((t.r = t.g.length && t.g[t.g.length - 1] === wKey(e) ? 1 : t.g.length >= 6 ? 2 : 0), t)
@@ -103253,10 +103268,10 @@ function wdMien(j) {
   if ("t" === j) {
     const e = wdRead(),
       k = wKey(e.d);
-    return { d: e.d, r: e.r, n: e.g.length, p: e.g.map((g) => wdEval(g, k).join("")), t: e.t || 0 };
+    return { d: e.d, r: e.r, n: e.g.length, p: e.g.map((g) => wdEval(g, k).join("")), g: e.g, t: e.t || 0 };
   }
   const y = st.get("wdy", null);
-  return y && y.d === wdHier() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, t: y.t || 0 } : null;
+  return y && y.d === wdHier() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, g: y.g, t: y.t || 0 } : null;
 }
 /* Liste triée : trouvé (moins d'essais, puis le plus tôt), pas trouvé, en cours, pas encore joué */
 function wdListe(j, s) {
@@ -103288,11 +103303,20 @@ function wdListe(j, s) {
   out.forEach((e) => (e.rg = e.w && 1 === e.w.r ? ++r : 0));
   return { L: out, prive, d };
 }
-const wdMini = (p) =>
+/* Mini grille : couleurs, et les lettres en transparence quand on les connaît */
+const wdMini = (p, g) =>
   `<span class="wdt-mg" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => {
-    const q = p && p[i];
-    return q ? [...q].map((c) => `<i class="m${c}"></i>`).join("") : '<i class="mx"></i>'.repeat(5);
+    const q = p && p[i],
+      m = g && g[i];
+    return q ? [...q].map((c, j) => `<i class="m${c}">${m ? m[j] : ""}</i>`).join("") : '<i class="mx"></i>'.repeat(5);
   }).join("")}</span>`;
+/* Grille complète d'un joueur (on touche sa ligne) */
+const wdGrand = (w) =>
+  w && w.p && w.p.length
+    ? `<div class="wdt-gd">${w.p
+        .map((q, i) => `<div>${[...q].map((c, j) => `<i class="m${c}">${w.g ? w.g[i][j] : ""}</i>`).join("")}</div>`)
+        .join("")}${w.g ? "" : '<p>Ses lettres s’afficheront quand il aura la dernière version de Calmos.</p>'}</div>`
+    : "";
 const wdRes = (w) =>
   !w
     ? "Pas encore joué"
@@ -103316,7 +103340,15 @@ function wdLigne(e, j, d) {
         ? `<span class="nw-re on" aria-label="Bravo envoyé">${WDPOUCE}Bravo · ${n}</span>`
         : `<button class="nw-re" data-a="wdBv" data-v="${esc(e.u)}" aria-label="Dire bravo à ${esc(wdNom(e.u))}">${WDPOUCE}Bravo</button>`;
   }
-  return `<div class="wdt-l${e.moi ? " moi" : ""}${e.w ? "" : " vide"}"><span class="wdt-rk${med}">${rk}</span>${socAv(e.moi ? SO.uid : e.u)}<span class="wdt-nm"><span><b>${esc(e.moi ? "Toi" : wdNom(e.u))}</b>${"g" === WDT.s && e.fr ? '<em class="wdt-ami">ami</em>' : ""}</span><small>${wdRes(e.w)}</small></span>${wdMini(e.w && e.w.p)}<span class="wdt-bv">${bv}</span></div>`;
+  const id = e.moi ? "moi" : e.u,
+    ouv = WDT.o === id && e.w && e.w.p && e.w.p.length,
+    nom = esc(e.moi ? "Toi" : wdNom(e.u)),
+    cor = `<span class="wdt-rk${med}">${rk}</span>${socAv(e.moi ? SO.uid : e.u)}<span class="wdt-nm"><span><b>${nom}</b>${"g" === WDT.s && e.fr ? '<em class="wdt-ami">ami</em>' : ""}</span><small>${wdRes(e.w)}</small></span>${wdMini(e.w && e.w.p, e.w && e.w.g)}`;
+  return `<div class="wdt-l${e.moi ? " moi" : ""}${e.w ? "" : " vide"}${ouv ? " ouv" : ""}">${
+    e.w && e.w.p && e.w.p.length
+      ? `<button class="wdt-vo" data-a="wdVoir" data-v="${esc(id)}" aria-expanded="${!!ouv}" aria-label="${ouv ? "Cacher" : "Voir"} la grille de ${nom}">${cor}</button>`
+      : `<span class="wdt-vo">${cor}</span>`
+  }<span class="wdt-bv">${bv}</span>${ouv ? wdGrand(e.w) : ""}</div>`;
 }
 function wdPodium(L) {
   const T = L.filter((e) => e.rg && e.rg < 4);
@@ -103334,7 +103366,7 @@ const WDSH = [
 ];
 function wdPartage(prem) {
   const v = wdSh();
-  return `<div class="wdt-sh"><h3>${prem ? "Partager tes résultats ?" : "Qui voit mes résultats ?"}</h3><p>Seulement tes couleurs et ton nombre d’essais, jamais tes lettres. ${prem ? "Tu pourras changer ça dans les réglages." : "C’est le même réglage que pour les scores des autres jeux."}</p><div class="wdt-shc" role="radiogroup" aria-label="Partage des résultats">${WDSH.map(
+  return `<div class="wdt-sh"><h3>${prem ? "Partager tes résultats ?" : "Qui voit mes résultats ?"}</h3><p>Ta grille et ton nombre d’essais, visibles seulement quand l’autre a fini sa partie. ${prem ? "Tu pourras changer ça dans les réglages." : "C’est le même réglage que pour les scores des autres jeux."}</p><div class="wdt-shc" role="radiogroup" aria-label="Partage des résultats">${WDSH.map(
     ([k, n, t]) =>
       `<button role="radio" aria-checked="${v === k}" class="${v === k ? "on" : ""}" data-a="wdSh" data-v="${k}"><i>${WDIC[{ p: "g", f: "a", n: "n" }[k]]}</i><span><b>${n}</b><small>${t}</small></span></button>`,
   ).join("")}</div><p class="wdt-note">Pas d’indice : les grilles des autres s’affichent quand tu as fini.</p></div>`;
@@ -103381,6 +103413,9 @@ setInterval(() => {
   } catch (e) {}
 }, 3e3);
 Object.assign(act, {
+  wdVoir: (v) => {
+    ((WDT.o = WDT.o === v ? "" : v), wdTirR());
+  },
   wdTb: (v) => {
     /^[th]$/.test(v) && ((WDT.d = v), wdTirR());
   },
@@ -108582,7 +108617,8 @@ function socMerge(e, t) {
         const w = e[k];
         if (w && "object" == typeof w && /^\d{4}-\d{2}-\d{2}$/.test(w.d) && (!a[k] || w.d >= a[k].d)) {
           const t = (Array.isArray(w.p) ? w.p : []).filter((e) => /^[012]{5}$/.test(e)).slice(0, 6);
-          a[k] = { d: w.d, r: 1 === w.r || 2 === w.r ? w.r : 0, n: t.length, p: t, t: Math.max(0, Math.min(1e13, +w.t || 0)), ...(w.x ? { x: 1 } : {}) };
+          const g = (Array.isArray(w.g) ? w.g : []).map((e) => String(e).toUpperCase()).filter((e) => /^[A-Z]{5}$/.test(e)).slice(0, 6);
+          a[k] = { d: w.d, r: 1 === w.r || 2 === w.r ? w.r : 0, n: t.length, p: t, ...(g.length === t.length && g.length ? { g } : {}), t: Math.max(0, Math.min(1e13, +w.t || 0)), ...(w.x ? { x: 1 } : {}) };
         }
       });
       const t = "string" == typeof e.name ? e.name.replace(/\s+/g, " ").trim().slice(0, 20) : "",
@@ -109055,7 +109091,7 @@ function socTank(e) {
     .replace(/ data-a="aqfish" data-v="[^"]*" role="button" tabindex="0"/g, ' role="img"')
     .replace(/<span class="hg">[^<]*<\/span>/g, "");
 }
-/* Mot du jour : w = aujourd'hui, wy = hier (couleurs seulement, jamais les lettres ; t = heure de fin).
+/* Mot du jour : w = aujourd'hui, wy = hier (couleurs p, mots g montrés aux autres seulement quand ils ont fini ; t = heure de fin).
    Partage « Privé » (inf:sh, même réglage que les scores des autres jeux) : rien n'est montré (x = 1). */
 const wdShOk = () => {
   try {
@@ -109070,13 +109106,13 @@ const socWord = () => {
   return !wdShOk()
     ? { d: e.d, r: 0, n: 0, p: [], x: 1 }
     : e.g.length
-      ? { d: e.d, r: e.r, n: e.g.length, p: e.g.map((e) => wdEval(e, t).join("")), t: e.t || 0 }
+      ? { d: e.d, r: e.r, n: e.g.length, p: e.g.map((e) => wdEval(e, t).join("")), g: e.g, t: e.t || 0 }
       : { d: e.d, r: 0, n: 0, p: [] };
 };
 const socWordY = () => {
   const y = st.get("wdy", null),
     d = new Date(Date.now() - 864e5).toLocaleDateString("sv");
-  return y && y.d === d && wdShOk() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, t: y.t || 0 } : null;
+  return y && y.d === d && wdShOk() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, ...(Array.isArray(y.g) ? { g: y.g } : {}), t: y.t || 0 } : null;
 };
 function socPj(e) {
   return (

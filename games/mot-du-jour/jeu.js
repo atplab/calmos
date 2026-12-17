@@ -60,7 +60,7 @@ function wdRead() {
   if (t && t.d !== e && t.g.length && (st.get("wdy", null) || {}).d !== t.d)
     try {
       const k = wKey(t.d);
-      st.set("wdy", { d: t.d, r: t.g[t.g.length - 1] === k ? 1 : t.g.length >= 6 ? 2 : 0, p: t.g.map((g) => wdEval(g, k).join("")), t: t.t || 0 });
+      st.set("wdy", { d: t.d, r: t.g[t.g.length - 1] === k ? 1 : t.g.length >= 6 ? 2 : 0, p: t.g.map((g) => wdEval(g, k).join("")), g: t.g, t: t.t || 0 });
     } catch (x) {}
   return t && t.d === e
     ? ((t.r = t.g.length && t.g[t.g.length - 1] === wKey(e) ? 1 : t.g.length >= 6 ? 2 : 0), t)

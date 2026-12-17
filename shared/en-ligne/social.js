@@ -235,7 +235,8 @@ function socMerge(e, t) {
         const w = e[k];
         if (w && "object" == typeof w && /^\d{4}-\d{2}-\d{2}$/.test(w.d) && (!a[k] || w.d >= a[k].d)) {
           const t = (Array.isArray(w.p) ? w.p : []).filter((e) => /^[012]{5}$/.test(e)).slice(0, 6);
-          a[k] = { d: w.d, r: 1 === w.r || 2 === w.r ? w.r : 0, n: t.length, p: t, t: Math.max(0, Math.min(1e13, +w.t || 0)), ...(w.x ? { x: 1 } : {}) };
+          const g = (Array.isArray(w.g) ? w.g : []).map((e) => String(e).toUpperCase()).filter((e) => /^[A-Z]{5}$/.test(e)).slice(0, 6);
+          a[k] = { d: w.d, r: 1 === w.r || 2 === w.r ? w.r : 0, n: t.length, p: t, ...(g.length === t.length && g.length ? { g } : {}), t: Math.max(0, Math.min(1e13, +w.t || 0)), ...(w.x ? { x: 1 } : {}) };
         }
       });
       const t = "string" == typeof e.name ? e.name.replace(/\s+/g, " ").trim().slice(0, 20) : "",
@@ -708,7 +709,7 @@ function socTank(e) {
     .replace(/ data-a="aqfish" data-v="[^"]*" role="button" tabindex="0"/g, ' role="img"')
     .replace(/<span class="hg">[^<]*<\/span>/g, "");
 }
-/* Mot du jour : w = aujourd'hui, wy = hier (couleurs seulement, jamais les lettres ; t = heure de fin).
+/* Mot du jour : w = aujourd'hui, wy = hier (couleurs p, mots g montrés aux autres seulement quand ils ont fini ; t = heure de fin).
    Partage « Privé » (inf:sh, même réglage que les scores des autres jeux) : rien n'est montré (x = 1). */
 const wdShOk = () => {
   try {
@@ -723,13 +724,13 @@ const socWord = () => {
   return !wdShOk()
     ? { d: e.d, r: 0, n: 0, p: [], x: 1 }
     : e.g.length
-      ? { d: e.d, r: e.r, n: e.g.length, p: e.g.map((e) => wdEval(e, t).join("")), t: e.t || 0 }
+      ? { d: e.d, r: e.r, n: e.g.length, p: e.g.map((e) => wdEval(e, t).join("")), g: e.g, t: e.t || 0 }
       : { d: e.d, r: 0, n: 0, p: [] };
 };
 const socWordY = () => {
   const y = st.get("wdy", null),
     d = new Date(Date.now() - 864e5).toLocaleDateString("sv");
-  return y && y.d === d && wdShOk() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, t: y.t || 0 } : null;
+  return y && y.d === d && wdShOk() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, ...(Array.isArray(y.g) ? { g: y.g } : {}), t: y.t || 0 } : null;
 };
 function socPj(e) {
   return (
