@@ -1366,40 +1366,40 @@ h2.s {
 @media (max-width:359px){.wdb-tx b{font-size:17px}.wdb-g{padding:0 10px}}
 
 /* Écran du jeu (maquettes « Écran du jeu » + tuiles S2, déc. 2026) : nuit sous l'eau, grille dans un cadre de cuivre,
-   tuiles de bois qui se teintent, clavier de galets, sable au fond. Le décor de Noël (body.xs-wordle) garde l'ancien style. */
-body:not(.xs-wordle) .play.pg-wordle.wd2{position:relative;overflow:hidden;border-radius:26px;border:2px solid #3a1f10;background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.12) 0 1.5px,transparent 2.5px),radial-gradient(circle at 84% 40%,rgba(255,255,255,.1) 0 1.5px,transparent 2.5px),radial-gradient(circle at 62% 10%,rgba(255,255,255,.12) 0 1px,transparent 2px),linear-gradient(180deg,#13205a,#1f3f86 55%,#2a5f9c);box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff3e0}
+   tuiles de bois qui se teintent, clavier de galets, sable au fond. Même look en mode Noël (les guirlandes du décor de Noël restent). */
+html body .play.pg-wordle.wd2{position:relative;overflow:hidden;border-radius:26px;border:2px solid #3a1f10;background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.12) 0 1.5px,transparent 2.5px),radial-gradient(circle at 84% 40%,rgba(255,255,255,.1) 0 1.5px,transparent 2.5px),radial-gradient(circle at 62% 10%,rgba(255,255,255,.12) 0 1px,transparent 2px),linear-gradient(180deg,#13205a,#1f3f86 55%,#2a5f9c);box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff3e0}
 .wd2-sab{display:none}
-body:not(.xs-wordle) .wd2 .wd2-sab{display:none;position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(150px,34%,230px);pointer-events:none}
+html body .wd2 .wd2-sab{display:none;position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(150px,34%,230px);pointer-events:none}
 .wd2-sab path{fill:#e9c896}.wd2-sab path.l{fill:none;stroke:#3a1f10;stroke-width:2}
-body:not(.xs-wordle) .wd2 .wd2-fr{position:relative;width:max-content;max-width:100%;box-sizing:border-box;margin:6px auto 12px;padding:10px;border-radius:20px;border:5px solid #e0ab55;box-shadow:0 0 0 2px #3a1f10,inset 0 0 0 2px #3a1f10,0 10px 22px rgba(0,0,0,.35);background:rgba(8,16,52,.45)}
-body:not(.xs-wordle) .wd2 .wrd{margin:0}
-body:not(.xs-wordle) .wd2 #wdk{position:relative}
-body:not(.xs-wordle) .wd2 .t{--wd:repeating-linear-gradient(100deg,rgba(110,60,20,.045) 0 2px,transparent 2px 9px),linear-gradient(180deg,#f6ead4,#ead6b4);border-radius:9px 11px 9px 12px;border:2px solid rgba(206,226,255,.22);background:rgba(255,255,255,.05);font-family:Fraunces,Georgia,serif;font-weight:700}
-body:not(.xs-wordle) .wd2 .t.ty{border:1.3px solid #4a3220;background:var(--wd);color:#2a1a0e;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(30,20,10,.45)}
-body:not(.xs-wordle) .wd2 .t.gh{border:1.5px dashed rgba(246,234,212,.6);background:rgba(246,234,212,.12);color:rgba(246,234,212,.6)}
-body:not(.xs-wordle) .wd2 .t.ok,body:not(.xs-wordle) .wd2 .t.pr,body:not(.xs-wordle) .wd2 .t.no{border:1.3px solid #4a3220;background:repeating-linear-gradient(100deg,rgba(110,60,20,.045) 0 2px,transparent 2px 9px),var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 rgba(30,20,10,.45)}
-body:not(.xs-wordle) .wd2 .t.ok{--c:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0}
-body:not(.xs-wordle) .wd2 .t.pr{--c:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05}
-body:not(.xs-wordle) .wd2 .t.no{--c:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7}
-body:not(.xs-wordle) .wd2 .t.pr::after{border-color:rgba(46,29,5,.65)}
-body:not(.xs-wordle) .wd2 .t.rv{animation-name:wflip2}
+html body .wd2 .wd2-fr{position:relative;width:max-content;max-width:100%;box-sizing:border-box;margin:6px auto 12px;padding:10px;border-radius:20px;border:5px solid #e0ab55;box-shadow:0 0 0 2px #3a1f10,inset 0 0 0 2px #3a1f10,0 10px 22px rgba(0,0,0,.35);background:rgba(8,16,52,.45)}
+html body .wd2 .wrd{margin:0}
+html body .wd2 #wdk{position:relative}
+html body .wd2 .t{--wd:repeating-linear-gradient(100deg,rgba(110,60,20,.045) 0 2px,transparent 2px 9px),linear-gradient(180deg,#f6ead4,#ead6b4);border-radius:9px 11px 9px 12px;border:2px solid rgba(206,226,255,.22);background:rgba(255,255,255,.05);font-family:Fraunces,Georgia,serif;font-weight:700}
+html body .wd2 .t.ty{border:1.3px solid #4a3220;background:var(--wd);color:#2a1a0e;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(30,20,10,.45)}
+html body .wd2 .t.gh{border:1.5px dashed rgba(246,234,212,.6);background:rgba(246,234,212,.12);color:rgba(246,234,212,.6)}
+html body .wd2 .t.ok,html body .wd2 .t.pr,html body .wd2 .t.no{border:1.3px solid #4a3220;background:repeating-linear-gradient(100deg,rgba(110,60,20,.045) 0 2px,transparent 2px 9px),var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 rgba(30,20,10,.45)}
+html body .wd2 .t.ok{--c:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0}
+html body .wd2 .t.pr{--c:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05}
+html body .wd2 .t.no{--c:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7}
+html body .wd2 .t.pr::after{border-color:rgba(46,29,5,.65)}
+html body .wd2 .t.rv{animation-name:wflip2}
 @keyframes wflip2{0%{transform:rotateX(0);background:var(--wd);color:#2a1a0e}49%{transform:rotateX(90deg);background:var(--wd);color:#2a1a0e}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
-body:not(.xs-wordle) .wd2 .wk button{border:1.5px solid #4a2210;border-radius:10px 12px 10px 13px;background:linear-gradient(180deg,#fde8d2,#f2c79c);color:#3d1f0c;font-weight:900;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 3px 0 #b97a3e;margin-bottom:3px}
-body:not(.xs-wordle) .wd2 .wk button:active{transform:translateY(2px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 1px 0 #b97a3e}
-body:not(.xs-wordle) .wd2 .wk button.ok{background:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0;box-shadow:0 3px 0 #24543a}
-body:not(.xs-wordle) .wd2 .wk button.pr{background:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05;box-shadow:0 3px 0 #a8741c}
-body:not(.xs-wordle) .wd2 .wk button.no{background:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7;opacity:.85;box-shadow:0 3px 0 #474b5c}
-body:not(.xs-wordle) .wd2 .wend{position:relative;color:#fff3e0}
+html body .wd2 .wk button{border:1.5px solid #4a2210;border-radius:10px 12px 10px 13px;background:linear-gradient(180deg,#fde8d2,#f2c79c);color:#3d1f0c;font-weight:900;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 3px 0 #b97a3e;margin-bottom:3px}
+html body .wd2 .wk button:active{transform:translateY(2px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 1px 0 #b97a3e}
+html body .wd2 .wk button.ok{background:linear-gradient(180deg,#4a8661,#3b7352);color:#fffaf0;box-shadow:0 3px 0 #24543a}
+html body .wd2 .wk button.pr{background:linear-gradient(180deg,#e9c46a,#dcae4c);color:#2e1d05;box-shadow:0 3px 0 #a8741c}
+html body .wd2 .wk button.no{background:linear-gradient(180deg,#7c8196,#686d82);color:#eef0f7;opacity:.85;box-shadow:0 3px 0 #474b5c}
+html body .wd2 .wend{position:relative;color:#fff3e0}
 
 /* Fin de partie + amis (maquettes « Choix final ») : résultat à côté de la grille, tiroir de sable en vague */
-body:not(.xs-wordle) .play.pg-wordle.wd2.fini{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px;padding-bottom:0}
-body:not(.xs-wordle) .wd2.fini .wd2-sab{display:none}
-body:not(.xs-wordle) .wd2.fini .wd2-fr{margin:8px 0 18px 4px;padding:8px;border-width:4px}
-body:not(.xs-wordle) .wd2.fini .wrd{--z:clamp(22px,calc((100vw - 220px) / 5),34px);gap:5px}
-body:not(.xs-wordle) .wd2.fini .wr{gap:5px}
-body:not(.xs-wordle) .wd2.fini .t{font-size:calc(var(--z)*.52)}
-body:not(.xs-wordle) .wd2.fini .t::after{top:3px;right:3px;width:4px;height:4px}
-body:not(.xs-wordle) .wd2.fini #wdk{display:contents}
+html body .play.pg-wordle.wd2.fini{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px;padding-bottom:0}
+html body .wd2.fini .wd2-sab{display:none}
+html body .wd2.fini .wd2-fr{margin:8px 0 18px 4px;padding:8px;border-width:4px}
+html body .wd2.fini .wrd{--z:clamp(22px,calc((100vw - 220px) / 5),34px);gap:5px}
+html body .wd2.fini .wr{gap:5px}
+html body .wd2.fini .t{font-size:calc(var(--z)*.52)}
+html body .wd2.fini .t::after{top:3px;right:3px;width:4px;height:4px}
+html body .wd2.fini #wdk{display:contents}
 .wd2 .wdres{text-align:left;padding:0;color:#fff3e0}
 .wd2 .wdres h2{margin:0 0 6px;font:600 26px/1.05 Fraunces,Georgia,serif;color:#f5dca0}
 .wd2 .wdres p{margin:0 0 4px;font-size:14px;font-weight:700}
@@ -41315,7 +41315,7 @@ function home() {
     ),
     s = a.filter((t) => !t.soon && e.includes(t.id)),
     n = a.filter((e) => !s.includes(e));
-  ((app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">🔑 Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${xmBtn()}${window.ctBouton ? ctBouton() : ""}${XH ? "" : wdBlock()}${recentCards()}${s.length ? `<h2 class="s shr"><span>Favoris</span>${window.mpLink ? mpLink() : ""}</h2><div class="grid fgrid">${s.map(t).join("")}</div>` : `<h2 class="s shr"><span>${XH ? "Veillée de Noël" : "Choisis ta veillée"}</span>${window.mpLink ? mpLink() : ""}</h2>`}${gSecs(n, t)}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`),
+  ((app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">🔑 Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${xmBtn()}${window.ctBouton ? ctBouton() : ""}${wdBlock()}${recentCards()}${s.length ? `<h2 class="s shr"><span>Favoris</span>${window.mpLink ? mpLink() : ""}</h2><div class="grid fgrid">${s.map(t).join("")}</div>` : `<h2 class="s shr"><span>${XH ? "Veillée de Noël" : "Choisis ta veillée"}</span>${window.mpLink ? mpLink() : ""}</h2>`}${gSecs(n, t)}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`),
     XH || (gLockTiles(), gUnlockCheck()));
 }
 const xmG = (e) =>
@@ -101472,7 +101472,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1907 · gs1159";
+const APPV = "v1908 · gs1160";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),

@@ -257,3 +257,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1905 · gs1157 : mot du jour : rebord du tiroir corrigé, bouton sans bord bleu foncé, plus de sable au fond du jeu.
 - v1906 · gs1158 : mot du jour : lettres des amis en transparence sur leurs couleurs, grille complète en touchant la ligne.
 - v1907 · gs1159 : mot du jour : colonnes des grilles alignées.
+- v1908 · gs1160 : mot du jour aussi en mode Noël, même look que le mode normal.
