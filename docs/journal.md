@@ -260,3 +260,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1908 · gs1160 : Cherche et trouve, scènes invisibles corrigées (la classe .ctm était déjà prise par la marée des cartes : renommée .ctmv).
 - v1909 · gs1161 : Cherche et trouve s'appelle maintenant « Regarde bien » (carte de la salle, lecteur de musique) ; onglets et identifiants inchangés.
 - v1910 · gs1162 : Regarde bien, moins d'espace sous la barre du haut ; Différences en plein écran, scènes aux proportions de l'écran (plus grandes).
+- v1911 · gs1163 : Regarde bien, Différences pleine largeur et ouvertes agrandies (×1,6, coupées serré), zoom ensemble ; l'indice amène la vue sur la différence.

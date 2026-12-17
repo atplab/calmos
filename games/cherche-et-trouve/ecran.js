@@ -239,7 +239,7 @@
       const Wv = innerWidth,
         Hv = innerHeight - 30 - 58,
         lgv = Wv > Hv * 1.25,
-        a = Math.min(1.6, Math.max(0.8, (lgv ? Hv : (Hv - 8) / 2) / (lgv ? (Wv - 24) / 2 : Wv - 16)));
+        a = Math.min(1.6, Math.max(0.8, (lgv ? Hv : (Hv - 6) / 2) / (lgv ? (Wv - 18) / 2 : Wv - 8)));
       v.W = 282;
       v.H = Math.round(282 * a);
       v.S = CTM.differences(monde, N, E.dif.d, v.W, v.H);
@@ -457,6 +457,7 @@ ${bas}
       tot = D.diffs.length;
     let sw = 282,
       sh = 297;
+    const S0 = 1.6;
     // place les deux scènes entre le menu et le compteur (côte à côte si l'écran est en largeur)
     const place = () => {
       const L = $("#ctL");
@@ -465,9 +466,9 @@ ${bas}
         W = L.clientWidth,
         H = L.clientHeight - hb - 58,
         lg = W > H * 1.25,
-        g = 8,
+        g = 6,
         k = v.H / v.W;
-      sw = lg ? Math.min((W - 3 * g) / 2, H / k) : Math.min(W - 2 * g, (H - g) / 2 / k);
+      sw = lg ? Math.min((W - 3 * g) / 2, H / k) : Math.min(W - 8, (H - g) / 2 / k);
       sw = Math.max(120, Math.floor(sw));
       sh = Math.floor(sw * k);
       zone.style.top = hb + "px";
@@ -476,7 +477,8 @@ ${bas}
       sc.forEach((s) => ((s.style.width = sw + "px"), (s.style.height = sh + "px")));
     };
     place();
-    const px = Math.min(1500, Math.max(846, Math.round(sw * (window.devicePixelRatio || 1)))),
+    // rendu plus fin : les scènes s'ouvrent déjà agrandies (coupées serré)
+    const px = Math.min(1800, Math.max(846, Math.round(sw * S0 * (window.devicePixelRatio || 1)))),
       py = Math.round((px * v.H) / v.W);
     [D.A, D.B].forEach((X, i) => {
       X.msk && MK(zw[i].querySelector(".anb"), X.msk, v.W, v.H, 1);
@@ -523,13 +525,14 @@ ${bas}
     };
     // une vue par scène, au même état : bouger ou zoomer l'une fait pareil sur l'autre
     const Z = {},
-      vues = sc.map((s, i) => pz(s, { taille: () => [sw, sh], s0: () => 1, smin: () => 1, smax: 5, applique: appl, tape: tape(i), etat: Z }));
+      vues = sc.map((s, i) => pz(s, { taille: () => [sw, sh], s0: () => S0, smin: () => 1, smax: 6, applique: appl, tape: tape(i), etat: Z }));
     vues.forEach((u) => v.arrets.push(u.arr));
     v.indice = () => {
       const k = D.diffs.findIndex((q, j) => !v.gone.has(j));
       if (k < 0) return !1;
       const q = D.diffs[k];
       ans.forEach((a) => anneau(a, q.x, q.y, Math.max(q.r * 1.25, 16), 2.2));
+      vues[0].vise((q.x * sw) / v.W, (q.y * sh) / v.H, S0);
       return !0;
     };
     v.redim = () => {
