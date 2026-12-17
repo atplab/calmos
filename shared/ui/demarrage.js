@@ -33,7 +33,7 @@ function start(e, t, a, s) {
             match3: pMatch,
             demenage: pDemen2,
             quiz: pQuiz,
-            cherche: pCherche,
+            cherche: () => ("function" == typeof ctOuvrir ? ctOuvrir() : pCherche(s)),
           }[e](s),
           void window.scrollTo(0, 0))
   );

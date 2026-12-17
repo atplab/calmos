@@ -44,5 +44,11 @@ const CT={
 const VSH=svg=>{const out=[];(svg.match(/<(rect|ellipse|circle|path|polygon)\b[^>]*>/g)||[]).forEach(t=>{const g=k=>{const m=t.match(new RegExp(' '+k+'="([^"]*)"'));return m?m[1]:null},n=k=>parseFloat(g(k))||0;let x0,y0,x1,y1;if(/^<rect/.test(t)){x0=n('x');y0=n('y');x1=x0+n('width');y1=y0+n('height')}else if(/^<(ellipse|circle)/.test(t)){const rx=g('rx')!=null?n('rx'):n('r'),ry=g('ry')!=null?n('ry'):n('r');x0=n('cx')-rx;x1=n('cx')+rx;y0=n('cy')-ry;y1=n('cy')+ry}else{const v=((g('d')||g('points')||'').match(/-?\d*\.?\d+/g)||[]).map(Number);if(v.length<4)return;const X=v.filter((_,i)=>i%2==0),Y=v.filter((_,i)=>i%2);x0=Math.min(...X);x1=Math.max(...X);y0=Math.min(...Y);y1=Math.max(...Y)}const op=parseFloat((t.match(/ opacity="([^"]*)"/)||[])[1]||'1');if(/fill="none"/.test(t)&&!/stroke=/.test(t))return;out.push({t,a:Math.max(0,x1-x0)*Math.max(0,y1-y0)*(/fill="none"/.test(t)?.15:1)*op,cx:(x0+x1)/2,x0,x1})});return out};
 const VCC=o=>{try{const A=VSH(D[o.t](100,100,50,{...o,cc:'#ff0000'})),B=VSH(D[o.t](100,100,50,{...o,cc:'#0000ff'}));if(A.length!=B.length)return 1;let ch=0,tot=0;A.forEach((e,i)=>{tot+=e.a;if(e.t!==B[i].t)ch+=e.a});return tot?ch/tot:0}catch(e){return 0}};
 const VFL=o=>{try{const A=VSH(D[o.t](100,100,50,{...o,fl:false})).filter(e=>e.a>0);let tot=0,m=0,x0=1e9,x1=-1e9;A.forEach(e=>{tot+=e.a;m+=e.a*e.cx;x0=Math.min(x0,e.x0);x1=Math.max(x1,e.x1)});return tot&&x1>x0?Math.abs(m/tot-(x0+x1)/2)*2/(x1-x0):0}catch(e){return 0}};
+// outils d'affichage pour l'écran du jeu (games/cherche-et-trouve/ecran.js)
+CT.dessin=(t,x,y,s,o)=>{GR=new Map();return D[t](x,y,s,o||{})};
+CT.icone=(t,s,o)=>{GR=new Map();return D[t](20,33,s,o||{})+defs()};
+CT.silhouette=(t,x,y,s,o)=>{GR=new Map();const g=D[t](x,y,s,o||{}).replace(/<circle[^>]*url\(#gl\)[^>]*\/>/g,'');return{g,defs:defs()}};
+CT.marque=(w)=>{GR=new Map();const g=D[w[3].t](w[0],w[1],w[2],w[3]).replace(/<circle[^>]*url\(#gl\)[^>]*\/>/g,'').replace(/<ellipse[^>]*fill="#050d14"[^>]*\/>/g,'');return{g,defs:defs()}};
+CT.DOUT=DOUT;
 window.CTM=CT;
 })();
