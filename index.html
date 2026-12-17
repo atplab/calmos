@@ -8553,6 +8553,11 @@ body.ctRepli .ctBord {
   box-sizing: border-box;
 }
 
+/* glisser vers le bas sur la poignée ouvre le menu (shared/ui/poignee.js) */
+.ctBord {
+  touch-action: none;
+}
+
 .pt-hoho {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.14' stroke-width='3'%3E%3Crect x='14' y='18' width='26' height='38' rx='5' transform='rotate(-12 27 37)'/%3E%3Crect x='74' y='66' width='26' height='38' rx='5' transform='rotate(14 87 85)'/%3E%3C/g%3E%3C/svg%3E");
 }
@@ -104440,7 +104445,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1921 · gs1173";
+const APPV = "v1922 · gs1174";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -163306,6 +163311,11 @@ body.rcCharge .rcModes {
   pointer-events: none;
   opacity: 0.5;
 }
+
+/* glisser vers le bas sur la poignée ouvre le menu (shared/ui/poignee.js) */
+.rcBord {
+  touch-action: none;
+}
 </style><style>/* Bouchons au ponton : écran de jeu. La scène (#cnlc) couvre tout l'écran ; l'interface DOM flotte par-dessus. */
 .cnl {
   display: flex;
@@ -173509,6 +173519,40 @@ body.calm #tuc.blk .tup.tunu {
       return r;
     };
   } catch (e) {}
+})();
+</script>
+<script>/* Poignées de menu repliable (Regarde bien .ctBord, Ricochets .rcBord) :
+   glisser vers le bas sur la poignée ouvre le menu, comme un toucher. Le geste ne va pas à la scène. */
+(() => {
+  const SEL = ".ctBord,.rcBord";
+  let b = null,
+    y0 = 0,
+    x0 = 0;
+  addEventListener(
+    "pointerdown",
+    (e) => {
+      b = e.target.closest && e.target.closest(SEL);
+      if (b) (y0 = e.clientY), (x0 = e.clientX), e.stopPropagation();
+    },
+    !0,
+  );
+  addEventListener(
+    "pointermove",
+    (e) => {
+      if (!b) return;
+      e.stopPropagation();
+      const dy = e.clientY - y0;
+      if (dy > 12 && dy > Math.abs(e.clientX - x0)) {
+        const x = b;
+        b = null;
+        x.isConnected && x.click();
+      }
+    },
+    !0,
+  );
+  const fin = () => (b = null);
+  addEventListener("pointerup", fin, !0);
+  addEventListener("pointercancel", fin, !0);
 })();
 </script>
 <script>/* Tutoriel de 2048 (voir shared/ui/tutoriels-jeux.js) */

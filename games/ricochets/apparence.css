@@ -1608,3 +1608,8 @@ body.rcCharge .rcModes {
   pointer-events: none;
   opacity: 0.5;
 }
+
+/* glisser vers le bas sur la poignée ouvre le menu (shared/ui/poignee.js) */
+.rcBord {
+  touch-action: none;
+}
