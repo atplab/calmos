@@ -254,3 +254,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1902 · gs1154 : mot du jour, étape 3 : fin de partie avec les amis (Aujourd'hui/Hier, Amis/Global, podium de sable, Bravo), partage Global/Amis/Privé, jour et nuit.
 - v1903 · gs1155 : mot du jour : la fin de partie défile (tiroir des amis).
 - v1904 · gs1156 : mot du jour : note du samedi.
+- v1905 · gs1157 : mot du jour : rebord du tiroir corrigé, bouton sans bord bleu foncé, plus de sable au fond du jeu.

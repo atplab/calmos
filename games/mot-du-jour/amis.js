@@ -138,7 +138,7 @@ function wdPartage(prem) {
 }
 function wdTir() {
   const nuit = wdNuit(),
-    vague = `<svg class="wdt-vg" viewBox="0 0 416 36" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="M0 30 C 60 6, 120 4, 190 16 S 330 34, 416 10 V36 H0Z"/><path class="l" d="M0 30 C 60 6, 120 4, 190 16 S 330 34, 416 10"/><path class="r" d="M0 34 C 60 10, 120 8, 190 20 S 330 38, 416 14"/></svg>`,
+    vague = `<svg class="wdt-vg" viewBox="0 0 416 38" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="M1 38 V30 C 60 6, 120 4, 190 16 S 330 34, 415 10 V38 Z"/><path class="l" d="M1 38 V30 C 60 6, 120 4, 190 16 S 330 34, 415 10 V38"/></svg>`,
     cls = `wdt${nuit ? " nuit" : ""}`;
   if (!wdAmisOk())
     return `<div class="${cls}" id="wdtir">${vague}<p class="wdt-vide">Les résultats des amis s’ouvrent à 14 ans. En attendant, reviens demain pour un nouveau mot !</p></div>`;

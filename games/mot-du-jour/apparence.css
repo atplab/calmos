@@ -656,8 +656,8 @@ h2.s {
 }
 
 /* Bouton de la page Jeux (maquette E « hublot compact », déc. 2026) */
-.wdb{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;height:66px;padding:0 12px 0 9px;border-radius:20px;border:2px solid #3a1f10;background:radial-gradient(circle at 74% 22%,rgba(255,255,255,.16) 0 1.4px,transparent 2.4px),radial-gradient(circle at 55% 30%,rgba(255,255,255,.12) 0 1px,transparent 2px),linear-gradient(180deg,#22357a,#2f64a2);box-shadow:0 5px 0 #17265a,0 5px 0 2px #3a1f10,0 10px 16px rgba(0,0,0,.3);color:#fff3e0;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s}
-.wdb:active{transform:translateY(4px);box-shadow:0 1px 0 #17265a,0 1px 0 2px #3a1f10,0 4px 8px rgba(0,0,0,.3)}
+.wdb{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;height:66px;padding:0 12px 0 9px;border-radius:20px;border:2px solid #3a1f10;background:radial-gradient(circle at 74% 22%,rgba(255,255,255,.16) 0 1.4px,transparent 2.4px),radial-gradient(circle at 55% 30%,rgba(255,255,255,.12) 0 1px,transparent 2px),linear-gradient(180deg,#22357a,#2f64a2);box-shadow:0 5px 0 #c49a62,0 5px 0 2px #3a1f10,0 10px 16px rgba(0,0,0,.3);color:#fff3e0;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s}
+.wdb:active{transform:translateY(4px);box-shadow:0 1px 0 #c49a62,0 1px 0 2px #3a1f10,0 4px 8px rgba(0,0,0,.3)}
 .wdb:focus-visible{outline:3px solid #ffe39a;outline-offset:3px}
 .wdb-sab{position:absolute;left:0;right:0;bottom:0;width:100%;height:16px;pointer-events:none}
 .wdb-sab path{fill:#e9c896}.wdb-sab path.l{fill:none;stroke:#3a1f10;stroke-width:1.4}
@@ -681,7 +681,7 @@ h2.s {
    tuiles de bois qui se teintent, clavier de galets, sable au fond. Le décor de Noël (body.xs-wordle) garde l'ancien style. */
 body:not(.xs-wordle) .play.pg-wordle.wd2{position:relative;overflow:hidden;border-radius:26px;border:2px solid #3a1f10;background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.12) 0 1.5px,transparent 2.5px),radial-gradient(circle at 84% 40%,rgba(255,255,255,.1) 0 1.5px,transparent 2.5px),radial-gradient(circle at 62% 10%,rgba(255,255,255,.12) 0 1px,transparent 2px),linear-gradient(180deg,#13205a,#1f3f86 55%,#2a5f9c);box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff3e0}
 .wd2-sab{display:none}
-body:not(.xs-wordle) .wd2 .wd2-sab{display:block;position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(150px,34%,230px);pointer-events:none}
+body:not(.xs-wordle) .wd2 .wd2-sab{display:none;position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(150px,34%,230px);pointer-events:none}
 .wd2-sab path{fill:#e9c896}.wd2-sab path.l{fill:none;stroke:#3a1f10;stroke-width:2}
 body:not(.xs-wordle) .wd2 .wd2-fr{position:relative;width:max-content;max-width:100%;box-sizing:border-box;margin:6px auto 12px;padding:10px;border-radius:20px;border:5px solid #e0ab55;box-shadow:0 0 0 2px #3a1f10,inset 0 0 0 2px #3a1f10,0 10px 22px rgba(0,0,0,.35);background:rgba(8,16,52,.45)}
 body:not(.xs-wordle) .wd2 .wrd{margin:0}
@@ -719,8 +719,8 @@ body:not(.xs-wordle) .wd2.fini #wdk{display:contents}
 .wd2 .wdres p.note{color:#cfe0f5;font-size:13px;opacity:1}
 .wdt{--d1:#e8c39c;--d2:#d9a979;--tx:#2a1405;--sub:#3f2410;--rk:#4a2c12;--tb:rgba(100,55,22,.16);--on:#fbefdf;--off:#4a2c12;--chb:rgba(80,42,14,.38);--me:rgba(255,246,232,.72);--mx:rgba(80,42,14,.45);--m0:#7c8196;--hl:rgba(255,250,240,.6);--s:#e2b98a;--sh:#f6dfbf;--num:#3a1f10;--ami:rgba(47,95,67,.2);--amit:#1c4430;grid-column:1/-1;position:relative;margin:30px -8px 0;padding:14px 16px 22px;border-left:2px solid #3a1f10;border-right:2px solid #3a1f10;background:radial-gradient(circle at 12% 18%,rgba(120,70,35,.18) 0 1.4px,transparent 2px),radial-gradient(circle at 78% 64%,rgba(120,70,35,.16) 0 1.4px,transparent 2px),linear-gradient(180deg,var(--d1),var(--d2));color:var(--tx);display:flex;flex-direction:column;gap:12px;text-align:left}
 .wdt.nuit{--d1:#5e4029;--d2:#4c3220;--tx:#fbead2;--sub:#e8cfae;--rk:#dcc09c;--tb:rgba(255,235,205,.08);--on:rgba(255,235,205,.16);--off:#dcc09c;--chb:rgba(255,235,205,.22);--me:rgba(255,235,205,.09);--mx:rgba(255,235,205,.25);--m0:#9ba0b4;--hl:rgba(255,235,205,.14);--s:#7a5638;--sh:#a07a55;--num:#fbead2;--ami:rgba(120,200,150,.18);--amit:#b6ecc8}
-.wdt-vg{position:absolute;left:-2px;top:-30px;width:calc(100% + 4px);height:36px;pointer-events:none}
-.wdt-vg .f{fill:var(--d1)}.wdt-vg .l{fill:none;stroke:#3a1f10;stroke-width:2.2;stroke-linecap:round}.wdt-vg .r{fill:none;stroke:var(--hl);stroke-width:2}
+.wdt-vg{position:absolute;left:-2px;top:-30px;width:calc(100% + 4px);height:38px;pointer-events:none}
+.wdt-vg .f{fill:var(--d1)}.wdt-vg .l{fill:none;stroke:#3a1f10;stroke-width:2;stroke-linejoin:round}
 .wdt-tb{display:flex;align-items:center;gap:8px}
 .wdt-tbs{flex:1;display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--tb)}
 .wdt-tbs button{flex:1;height:36px;border:0;border-radius:11px;background:transparent;color:var(--off);font:800 14px "Nunito Sans",sans-serif}
