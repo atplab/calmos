@@ -14,7 +14,7 @@ function resume() {
   const e = $("#skw");
   e &&
     (e.innerHTML =
-      `<span>Passer ce niveau pour ${PXS} 🫧, sans récompense ? Tu pourras y revenir plus tard.</span><div><button class="skp y" data-a="skipy">Passer</button><button class="skp" data-a="skipn">Rester</button></div>`);
+      `<span>Passer ce niveau pour ${PXS} 🫧, sans récompense ?${cur && (nl(cur) < 1e9 || isX(cur, lv)) ? " Tu pourras y revenir plus tard." : ""}</span><div><button class="skp y" data-a="skipy">Passer</button><button class="skp" data-a="skipn">Rester</button></div>`);
 }),
   (act.skipn = () => {
     const e = $("#skw");
@@ -31,6 +31,6 @@ function resume() {
       st.set("last", { g: e, daily: !1, lv: t, date: today, done: 1 }),
       "function" == typeof rjAdd && rjAdd(e, t, 1),
       (isX(e, t) ? t < nl(e) + xnl(e) - 1 : t < nl(e) - 1)
-        ? (start(e, !1, t + 1), msg("Niveau passé, sans bulles : tu pourras y revenir."))
+        ? (start(e, !1, t + 1), msg(nl(e) < 1e9 || isX(e, t) ? "Niveau passé, sans bulles : tu pourras y revenir." : "Niveau passé, sans bulles."))
         : hub(e));
   }));

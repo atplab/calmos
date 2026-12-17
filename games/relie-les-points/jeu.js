@@ -26,11 +26,15 @@ const FLO = (() => {
   }
   return [...[...Array(10).keys()].map((e) => [e, flSz(e)]), ...t.slice(0, 39), [59, 9], ...t.slice(39)];
 })();
+/* Niveaux 2 à 40 (v1925) : montée douce, 5×5 puis 6×6 puis 7×7, fils plus courts.
+   Graines choisies hors ligne avec un solveur (moins d'hésitations au début, de plus en plus ensuite). */
+const FLDEB = [[900011,5],[900052,5],[900031,5],[900042,5],[900065,5],[900022,5],[900030,5],[900103,5],[900023,5],[900182,6],[900231,6],[900345,6],[900008,6],[900044,6],[900054,6],[900247,6],[900001,6],[900104,6],[900155,6],[902204,7],[900581,7],[900667,7],[901072,7],[900089,7],[900286,7],[900121,7],[900517,7],[900071,7],[900064,7],[900039,7],[900127,7],[900004,7],[900073,7],[900120,7],[900212,7],[900161,7],[900170,7],[900038,7],[900100,7]];
 function flGen(e) {
+  if (e >= 1 && e <= FLDEB.length) return flGen0(FLDEB[e - 1][0], FLDEB[e - 1][1], 1);
   const t = FLO[e] || [e, e >= NLS.flow && e % 3 == 2 ? 8 : 7];
   return flGen0(t[0], t[1]);
 }
-function flGen0(e, t) {
+function flGen0(e, t, z) {
   const a = rng(2246822519 * (e + 3) + 17),
     s = t * t,
     n = (e) => {
@@ -56,10 +60,11 @@ function flGen0(e, t) {
         o = e.indexOf(s);
       o > 1 && (e = e.slice(0, o).reverse().concat(e.slice(o)));
     }
-    const i = t - 1 + (a() < 0.5 ? 0 : 1) + (t >= 9 && a() < 0.5 ? 1 : 0),
+    // z (premiers niveaux) : un fil de plus et des fils de longueurs proches, donc plus courts
+    const i = z ? t + (a() < 0.5 ? 0 : 1) : t - 1 + (a() < 0.5 ? 0 : 1) + (t >= 9 && a() < 0.5 ? 1 : 0),
       r = Array(i).fill(3);
     let l = s - 3 * i;
-    const c = r.map(() => 0.3 + a() * a() * 2.5),
+    const c = r.map(() => (z ? 0.8 + a() * 0.6 : 0.3 + a() * a() * 2.5)),
       d = c.reduce((e, t) => e + t, 0);
     for (let e = 0; e < i; e++) {
       const t = Math.floor((l * c[e]) / d);
@@ -102,13 +107,15 @@ function pFlow(e) {
     ((o[e] = a), (o[t] = a));
   });
   const i = (e, t) => Math.abs(((e / a) | 0) - ((t / a) | 0)) + Math.abs((e % a) - (t % a)) === 1;
-  let r = e && 2 === e.v && e.p && e.p.length === s ? e.p.map((e) => e.slice()) : t.F.map(() => []),
-    l = (e && e.mv) || 0,
+  // partie sauvée avant v1925 sur un niveau 2 à 40 : la grille a changé, on repart de zéro
+  const K = e && (3 === e.v || (2 === e.v && (XF || lvD("flow") < 1 || lvD("flow") > FLDEB.length))) && e.p && e.p.length === s;
+  let r = K ? e.p.map((e) => e.slice()) : t.F.map(() => []),
+    l = (K && e.mv) || 0,
     c = -1,
     d = null,
     f = r.map(() => !1),
     u = !1;
-  snap = () => ({ v: 2, p: r, mv: l });
+  snap = () => ({ v: 3, p: r, mv: l });
   window.flSol = () => t; // pour le tutoriel : solution et taille de la grille en cours
   const h = () => {
       const e = Array(n).fill(-1);

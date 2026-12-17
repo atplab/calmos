@@ -279,3 +279,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1909 · gs1161 : mot du jour : lettres du clavier et texte du haut en foncé, lisibles avec tous les réglages.
 - v1910 · gs1162 : mot du jour : lettres du clavier et texte du haut en foncé, lisibles avec tous les réglages.
 - v1924 · gs1176 (2026-12-17) : fusion de main (mot du jour v1906–v1910 d'une autre session) avec Regarde bien (v1906–v1923 de cette branche).
+- v1925 · gs1177 (2026-12-17, demandé) : Relie les points, niveaux 2 à 40 refaits (FLDEB : 5×5, 6×6 puis 7×7, flGen0 z = un fil de plus et fils de longueurs proches ; graines choisies avec un solveur, de 0 à ~24 hésitations ; partie sauvée v2 sur ces niveaux ignorée, snap v3). Message Passer : « Tu pourras y revenir plus tard » seulement si le niveau est rejouable (jeux à niveaux finis ou fêtes) ; retiré du Canal.
