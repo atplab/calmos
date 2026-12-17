@@ -25,13 +25,13 @@ const CT={
   const L0=FOOT(CTF(M.gen(c.graine,0)),0),r=R(c.graine+5),u=Math.min(W,H*1.1)*1.3,d=c.d<=1?c.d*.5:c.d<=2?.5+(c.d-1)*1.5:c.d;
   const sv=o=>{try{return D[o.t](100,100,50,o)}catch(e){return''}};
   const bx=o=>{const [w,h]=FBX[o.t]||[.7,.7];return[o.x-o.s*1.3*w/2,o.y-o.s*1.23*h,o.x+o.s*1.3*w/2,o.y]},cov=(o,i)=>{const b=bx(o),A=(b[2]-b[0])*(b[3]-b[1]);if(A<=0)return 1;let c=0;L0.forEach((q,j)=>{if(j==i||!(q.y>o.y+.002)||q.k||q.t=='guirl')return;const e=bx(q),w=Math.min(b[2],e[2])-Math.max(b[0],e[0]),h=Math.min(b[3],e[3])-Math.max(b[1],e[1]);if(w>0&&h>0)c+=w*h});return c/A},hid=(o,i,k=.3)=>cov(o,i)>k;
-  let C=L0.map((o,i)=>({o,i})).filter(({o,i})=>!o.oc&&!o.cr&&o.x>.07&&o.x<.93&&o.y>.12&&!inUI(o.x,o.y,0)&&!inUI(o.x,o.y-o.s*.6,0)&&o.s>.025);const CB=C.filter(({o,i})=>!hid(o,i,.45)).sort((a,b)=>b.o.s-a.o.s);C=C.filter(({o,i})=>!hid(o,i));
+  let C=L0.map((o,i)=>({o,i})).filter(({o,i})=>!o.oc&&!o.cr&&!(d<.3&&(o.s<.06||THC.has(o.t)&&o.s<.1))&&o.x>.07&&o.x<.93&&o.y>.12&&!inUI(o.x,o.y,0)&&!inUI(o.x,o.y-o.s*.6,0)&&o.s>.025);const CB=C.filter(({o,i})=>!hid(o,i,.45)).sort((a,b)=>b.o.s-a.o.s);C=C.filter(({o,i})=>!hid(o,i,d<.5?.12:.3));
   C.sort((a,b)=>b.o.s-a.o.s);const CA=C.slice(),a0=d<2?0:Math.floor(C.length*Math.min(.55,(d-2)*.4+.15)),w=Math.max(c.n*3,Math.floor(C.length*(d<1?.3:d<2?.4:.45)));C=C.slice(a0,a0+w);
   const VIV=['#d8443c','#3f8fd0','#f2c230','#9a5ad0','#3fae8a','#ff8c3a'],pick=[],C0=C.slice();
   for(const [P0,dm] of[[C0,.13],[C0,.09],[C0,.06],[C0,.035],[CA,.05],[CA,.03],[CA,.015],[CB,.03],[CB,.015]]){C=P0.filter(q=>!pick.some(p=>p.i==q.i));while(pick.length<c.n&&C.length){const k=Math.floor(r()*C.length),q=C.splice(k,1)[0];if(pick.some(p=>Math.hypot(p.o.x-q.o.x,(p.o.y-q.o.y)*1.1)<dm))continue;
    const o=q.o,base=sv(o),cc=o.cc||'#888888',col=VIV.filter(x=>x!=o.cc),ok=[];
    if(VCC(o)>(d<2?.3:.22))ok.push(d<2?['cc',col[Math.floor(r()*col.length)]]:['cc',mix(cc,col[Math.floor(r()*col.length)],d<2.5?.65:.45)]);
-   if(VFL(o)>(d<2?.12:.07)&&(d>=2||o.s>.09))ok.push(['fl']);
+   if(d>=.5&&VFL(o)>(d<2?.12:.07)&&(d>=2||o.s>.09))ok.push(['fl']);
    ok.push(['s',d<1?1.65:d<2?1.5:d<2.5?1.3:1.2]);if(d>=1)ok.push(['x',(r()<.5?-1:1)*(d<2?.07:.04)]);ok.push(['del']);if(d<2)ok.push(['del']);if(d<1&&VCC(o)>.3)ok.push(['cc',col[0]]);
    const mu=ok[Math.floor(r()*ok.length)];if(mu[0]=='cc'&&mu[1]==o.cc)continue;pick.push({...q,mu})}}
   const mod=L=>{pick.forEach(({i,mu})=>{const o=L[i];if(mu[0]=='cc')o.cc=mu[1];else if(mu[0]=='fl')o.fl=!o.fl;else if(mu[0]=='s')o.s*=mu[1];else if(mu[0]=='x')o.x+=mu[1]});pick.filter(p=>p.mu[0]=='del').map(p=>p.i).sort((a,b)=>b-a).forEach(i=>L.splice(i,1))};
