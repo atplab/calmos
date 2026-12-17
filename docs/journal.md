@@ -279,3 +279,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1909 · gs1161 : mot du jour : lettres du clavier et texte du haut en foncé, lisibles avec tous les réglages.
 - v1910 · gs1162 : mot du jour : lettres du clavier et texte du haut en foncé, lisibles avec tous les réglages.
 - v1924 · gs1176 (2026-12-17) : fusion de main (mot du jour v1906–v1910 d'une autre session) avec Regarde bien (v1906–v1923 de cette branche).
+- 2026-12-17 : action GitHub .github/workflows/ota.yml : OTA signée et publiée quand le commit poussé sur main contient [ota] (secrets OTA_CLE_PRIVEE, OTA_JETON).

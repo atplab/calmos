@@ -1,0 +1,44 @@
+# Mise à jour OTA (sans Play Store) : construit, signe et publie dans atplab/calmos-updates.
+# Se lance seulement quand le message du dernier commit poussé sur main contient [ota]
+# (« push sur les 2 »), ou à la main depuis l'onglet Actions (bouton « Run workflow »).
+# Secrets du dépôt nécessaires :
+#   OTA_CLE_PRIVEE : le contenu complet du fichier ota-privee.pem (clé de signature)
+#   OTA_JETON      : un jeton GitHub qui peut écrire dans atplab/calmos-updates
+# S'il en manque un, l'action s'arrête sans rien publier.
+name: OTA calmos-updates
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: ota
+jobs:
+  ota:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ota]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier les secrets
+        env:
+          K: ${{ secrets.OTA_CLE_PRIVEE }}
+          T: ${{ secrets.OTA_JETON }}
+        run: |
+          [ -n "$K" ] || { echo "::error::Secret OTA_CLE_PRIVEE manquant : rien n'est publié."; exit 1; }
+          [ -n "$T" ] || { echo "::error::Secret OTA_JETON manquant : rien n'est publié."; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Construire, signer et publier
+        env:
+          K: ${{ secrets.OTA_CLE_PRIVEE }}
+          T: ${{ secrets.OTA_JETON }}
+        run: |
+          umask 077
+          printf '%s\n' "$K" > "$RUNNER_TEMP/ota.pem"
+          export CALMOS_OTA_KEY="$RUNNER_TEMP/ota.pem"
+          git config --global url."https://x-access-token:${T}@github.com/atplab/calmos-updates".insteadOf "https://github.com/atplab/calmos-updates"
+          npm run update
+      - name: Effacer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/ota.pem"
