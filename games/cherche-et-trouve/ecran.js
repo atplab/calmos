@@ -237,9 +237,9 @@
     } else {
       // proportions des scènes calées sur l'écran en plein écran (menu masqué), pour qu'elles le remplissent
       const Wv = innerWidth,
-        Hv = innerHeight - 30 - 58,
+        Hv = innerHeight - 22 - 40,
         lgv = Wv > Hv * 1.25,
-        a = Math.min(1.6, Math.max(0.8, (lgv ? Hv : (Hv - 6) / 2) / (lgv ? (Wv - 18) / 2 : Wv - 8)));
+        a = Math.min(2, Math.max(0.8, (lgv ? Hv : (Hv - 4) / 2) / (lgv ? (Wv - 12) / 2 : Wv - 4)));
       v.W = 282;
       v.H = Math.round(282 * a);
       v.S = CTM.differences(monde, N, E.dif.d, v.W, v.H);
@@ -462,13 +462,13 @@ ${bas}
     const place = () => {
       const L = $("#ctL");
       if (!L) return;
-      const hb = document.body.classList.contains("ctRepli") ? 30 : $("#ctHaut").getBoundingClientRect().bottom + 4,
+      const hb = document.body.classList.contains("ctRepli") ? 22 : $("#ctHaut").getBoundingClientRect().bottom + 4,
         W = L.clientWidth,
-        H = L.clientHeight - hb - 58,
+        H = L.clientHeight - hb - 40,
         lg = W > H * 1.25,
-        g = 6,
+        g = 4,
         k = v.H / v.W;
-      sw = lg ? Math.min((W - 3 * g) / 2, H / k) : Math.min(W - 8, (H - g) / 2 / k);
+      sw = lg ? Math.min((W - 3 * g) / 2, H / k) : Math.min(W - 4, (H - g) / 2 / k);
       sw = Math.max(120, Math.floor(sw));
       sh = Math.floor(sw * k);
       zone.style.top = hb + "px";
@@ -622,6 +622,8 @@ ${bas}
     ctMode: (m) => {
       if (!E || m === E.m) return;
       E.m = m === "d" ? "d" : "c";
+      // Différences s'ouvre en plein écran (menu masqué) pour des scènes plus grandes
+      E.m === "d" && (document.body.classList.add("ctRepli"), st.set("ctm:repli", 1));
       lv = E.n[E.m] - 1;
       garder();
       rendre();

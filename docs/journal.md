@@ -261,3 +261,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1909 · gs1161 : Cherche et trouve s'appelle maintenant « Regarde bien » (carte de la salle, lecteur de musique) ; onglets et identifiants inchangés.
 - v1910 · gs1162 : Regarde bien, moins d'espace sous la barre du haut ; Différences en plein écran, scènes aux proportions de l'écran (plus grandes).
 - v1911 · gs1163 : Regarde bien, Différences pleine largeur et ouvertes agrandies (×1,6, coupées serré), zoom ensemble ; l'indice amène la vue sur la différence.
+- v1912 · gs1164 : Regarde bien, barre du haut plus coupée (marge 8 px) et petit espace sous elle ; Différences s'ouvre en plein écran, scènes bord à bord (marges 2 px, écart 4 px), compteur plus petit.
