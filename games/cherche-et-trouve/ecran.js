@@ -232,12 +232,12 @@
       bas = "";
     if (m === "c") {
       v.S = CTM.cherche(monde, N, E.dif.c);
-      corps = `<div class="ctm ctMw" id="ctMw"><canvas></canvas>${v.S.anim}</div>`;
+      corps = `<div class="ctmv ctMw" id="ctMw"><canvas></canvas>${v.S.anim}</div>`;
       bas = `<div class="ctTray" id="ctTray">${v.S.objets.map((g) => `<div data-t="${g[0]}"><svg viewBox="0 0 40 40" aria-hidden="true">${CTM.icone(g[0], g[2], M.o())}</svg><span>${g[1]}</span></div>`).join("")}</div>`;
     } else {
       v.S = CTM.differences(monde, N, E.dif.d);
       const sc = (X, k) =>
-        `<div class="ctSc" aria-label="${k ? "Scène à corriger" : "Scène de départ"}"><div class="ctm ctZw"><canvas></canvas>${X.anim}</div></div>`;
+        `<div class="ctSc" aria-label="${k ? "Scène à corriger" : "Scène de départ"}"><div class="ctmv ctZw"><canvas></canvas>${X.anim}</div></div>`;
       corps = `<div class="ctDf" id="ctDf">${sc(v.S.A, 0)}${sc(v.S.B, 1)}</div>`;
       bas = `<div class="ctCnt" id="ctCnt"><span><b>0</b> sur ${v.S.diffs.length}</span></div>`;
     }
