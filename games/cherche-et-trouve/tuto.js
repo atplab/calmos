@@ -52,6 +52,9 @@
       { sel: "#ctTray", t: "Trouvé ! Il s’efface et quitte la liste." },
       { sel: ".hintb", skip: repli, t: "Bloqué ? L’<b>ampoule</b> te montre où chercher." },
       { sel: ".ctModes", skip: repli, t: "Ici, tu passes aux <b>Différences</b>, et la difficulté se règle juste en dessous." },
+      // v2 : masquer et remettre la barre du haut
+      { v: 2, sel: ".ctDm", skip: repli, geste: "toucher", until: repli, t: "Touche <b>Masquer</b> pour cacher la barre du haut et voir toute la scène." },
+      { v: 2, sel: ".ctBord", skip: () => !repli(), geste: "toucher", until: () => !repli(), t: "Pour la remettre, touche la <b>poignée</b> en haut." },
       { t: "Trouve le reste. Bonne exploration 🌿", btn: "C’est parti", end: 1 },
     ],
   });
@@ -64,7 +67,8 @@
       trouver("d", "Ici, quelque chose a changé. <b>Touche</b> l’endroit, sur l’une ou l’autre scène."),
       { sel: "#ctCnt", t: "Bien vu ! Le compteur montre combien tu en as trouvé." },
       { sel: "#ctDf", t: "Pince avec deux doigts : les deux scènes s’agrandissent <b>ensemble</b>." },
-      { sel: ".ctBord", skip: () => !repli(), t: "Touche ici pour ouvrir le menu : indice, difficulté et modes." },
+      { v: 2, sel: ".ctBord", skip: () => !repli(), geste: "toucher", until: () => !repli(), t: "Touche la <b>poignée</b> pour ouvrir le menu : indice, difficulté et modes." },
+      { v: 2, sel: ".ctDm", skip: repli, geste: "toucher", until: repli, t: "Touche <b>Masquer</b> pour cacher la barre du haut et retrouver les scènes en grand." },
       { t: "À toi de trouver les autres 🌿", btn: "C’est parti", end: 1 },
     ],
   });

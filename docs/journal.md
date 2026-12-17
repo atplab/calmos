@@ -269,3 +269,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1917 · gs1169 (2026-12-17) : Regarde bien, Différences : poignée du menu remise en haut au centre, sur la scène (zone déjà exclue des différences par inUI et y>.12).
 - v1918 · gs1170 (2026-12-17) : Regarde bien, Différences : scènes à la même taille menu ouvert ou non (le menu se pose par-dessus).
 - v1919 · gs1171 (2026-12-17) : Regarde bien, étape 5 : ligne NV « Cherche et trouve devient Regarde bien » (semaine.js). Intégration terminée.
+- v1920 · gs1172 (2026-12-17) : Regarde bien, tutoriels : étapes v2 pour masquer la barre du haut (Masquer) et la remettre (poignée), dans les deux modes.
