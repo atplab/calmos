@@ -228,6 +228,9 @@
       monde = mondeDe(N),
       M = CTM.MONDES[monde],
       v = (V = { m, N, monde, gone: new Set(), arrets: [], fin: 0 });
+    // musique et ambiance du monde (forêt = chMu, autres = CTSND)
+    window.ctMondeSon = monde;
+    "function" == typeof chMus && window.ctMusOn != null && chMus(window.ctMusOn);
     let corps = "",
       bas = "";
     if (m === "c") {
@@ -274,7 +277,7 @@ ${bas}
   function trouve(v, cle) {
     E.f.l.includes(cle) || E.f.l.push(cle);
     garder();
-    sfx(660 + 60 * Math.min(6, v.gone.size), 0.35);
+    ("object" == typeof CTSND && CTSND.trouve()) || sfx(660 + 60 * Math.min(6, v.gone.size), 0.35);
     vib(18);
   }
 
@@ -562,7 +565,7 @@ ${bas}
     garder();
     st.set("last", { g: ID, daily: !1, lv: v.N - 1, date: today, done: 1 });
     "function" == typeof rjAdd && rjAdd(ID, v.N - 1, 1);
-    [523, 659, 784].forEach((e, t) => setTimeout(() => sfx(e, 0.7), 200 * t));
+    ("object" == typeof CTSND && CTSND.fin()) || [523, 659, 784].forEach((e, t) => setTimeout(() => sfx(e, 0.7), 200 * t));
     vib([30, 60, 30]);
     const c = $(".ctL .chip");
     c && (c.textContent = "🫧 " + FLX());

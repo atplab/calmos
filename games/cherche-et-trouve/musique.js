@@ -234,5 +234,9 @@ var chMu = {
   },
 };
 function chMus(e) {
-  "object" == typeof chMu && chMu.set(e);
+  // Regarde bien : la forêt joue chMu, les autres mondes leur musique CTSND (sons.js)
+  window.ctMusOn = !!e;
+  const w = "cherche" === cur && window.ctMondeSon ? window.ctMondeSon : "foret";
+  "object" == typeof chMu && chMu.set(!!e && "foret" === w);
+  "object" == typeof CTSND && CTSND.etat(!!e && "foret" !== w, w);
 }

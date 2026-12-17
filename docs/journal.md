@@ -263,3 +263,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1911 · gs1163 : Regarde bien, Différences pleine largeur et ouvertes agrandies (×1,6, coupées serré), zoom ensemble ; l'indice amène la vue sur la différence.
 - v1912 · gs1164 : Regarde bien, barre du haut plus coupée (marge 8 px) et petit espace sous elle ; Différences s'ouvre en plein écran, scènes bord à bord (marges 2 px, écart 4 px), compteur plus petit.
 - v1913 · gs1165 : Regarde bien, Différences bord à bord sur toute la hauteur (écart 2 px, sans cadre), poignée du menu en bas à gauche, mesures sur la fenêtre (innerWidth/innerHeight).
+- v1914 · gs1166 : Regarde bien, étape 3 sons : musique et ambiance par monde (games/cherche-et-trouve/sons.js, CTSND sur AC/mg ; la forêt garde chMu via chMus), carillon du monde quand on trouve et à la fin (réglé par Effets sonores).
