@@ -651,7 +651,6 @@ ${bas}
     st.set("ctm:repli", x ? 1 : 0);
     const d = $("#ctDd");
     d && d.classList.add("x");
-    V && V.m === "d" && setTimeout(() => V && V.redim && V.redim(), 470);
   };
   Object.assign(act, {
     ctMode: (m) => {
