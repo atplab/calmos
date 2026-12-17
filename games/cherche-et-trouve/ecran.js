@@ -237,9 +237,9 @@
     } else {
       // proportions des scènes calées sur l'écran en plein écran (menu masqué), pour qu'elles le remplissent
       const Wv = innerWidth,
-        Hv = innerHeight - 22 - 40,
+        Hv = innerHeight - 30,
         lgv = Wv > Hv * 1.25,
-        a = Math.min(2, Math.max(0.8, (lgv ? Hv : (Hv - 4) / 2) / (lgv ? (Wv - 12) / 2 : Wv - 4)));
+        a = Math.min(2.2, Math.max(0.6, (lgv ? Hv : (Hv - 2) / 2) / (lgv ? (Wv - 2) / 2 : Wv)));
       v.W = 282;
       v.H = Math.round(282 * a);
       v.S = CTM.differences(monde, N, E.dif.d, v.W, v.H);
@@ -462,13 +462,13 @@ ${bas}
     const place = () => {
       const L = $("#ctL");
       if (!L) return;
-      const hb = document.body.classList.contains("ctRepli") ? 22 : $("#ctHaut").getBoundingClientRect().bottom + 4,
-        W = L.clientWidth,
-        H = L.clientHeight - hb - 40,
+      const hb = document.body.classList.contains("ctRepli") ? 0 : $("#ctHaut").getBoundingClientRect().bottom + 4,
+        W = innerWidth,
+        H = innerHeight - hb - 30,
         lg = W > H * 1.25,
-        g = 4,
+        g = 2,
         k = v.H / v.W;
-      sw = lg ? Math.min((W - 3 * g) / 2, H / k) : Math.min(W - 4, (H - g) / 2 / k);
+      sw = lg ? Math.min((W - g) / 2, H / k) : Math.min(W, (H - g) / 2 / k);
       sw = Math.max(120, Math.floor(sw));
       sh = Math.floor(sw * k);
       zone.style.top = hb + "px";

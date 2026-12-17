@@ -317,6 +317,18 @@ body:not(#zz) .ctHaut > .ctTop {
 body.ctRepli .ctBord {
   display: block;
 }
+/* Différences : la poignée du menu passe en bas à gauche, pour laisser tout le haut aux scènes */
+.ctMo-d .ctBord {
+  top: auto;
+  right: auto;
+  bottom: env(safe-area-inset-bottom, 0px);
+  width: 76px;
+  height: 30px;
+  background: none;
+}
+.ctMo-d .ctBord i {
+  bottom: 11px;
+}
 /* objets à trouver */
 .ctTray {
   position: fixed;
@@ -393,7 +405,8 @@ body.ctRepli .ctBord {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-evenly;
+  justify-content: center;
+  gap: 2px;
   transition: top 0.45s;
 }
 .ctDf.lg {
@@ -403,12 +416,8 @@ body.ctRepli .ctBord {
   position: relative;
   flex: none;
   overflow: hidden;
-  border-radius: 10px;
   background: #1c2550;
   touch-action: none;
-  box-shadow:
-    0 0 0 2px #3a2213,
-    0 4px 12px #0008;
 }
 .ctZw {
   position: absolute;
@@ -422,13 +431,13 @@ body.ctRepli .ctBord {
 .ctCnt {
   position: fixed;
   left: 50%;
-  bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(2px + env(safe-area-inset-bottom, 0px));
   translate: -50% 0;
   z-index: 4;
 }
 .ctCnt span {
   display: block;
-  padding: 5px 14px;
+  padding: 3px 12px;
   border-radius: 8px;
   font-size: 13px;
   font-weight: 800;
