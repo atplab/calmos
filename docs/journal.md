@@ -272,3 +272,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1920 · gs1172 (2026-12-17) : Regarde bien, tutoriels : étapes v2 pour masquer la barre du haut (Masquer) et la remettre (poignée), dans les deux modes.
 - v1921 · gs1173 (2026-12-17) : Regarde bien : ouvrir/masquer le menu ne recadre plus les Différences (plus d'appel à redim, tailles fixes depuis v1918) ; étapes Masquer/poignée intégrées au tutoriel de début (ids regarde-t et regarde-dif-t, revu une fois par tous).
 - v1922 · gs1174 (2026-12-17) : poignées de menu (Regarde bien .ctBord, Ricochets .rcBord) : glisser vers le bas ouvre le menu (shared/ui/poignee.js, touch-action none).
+- v1923 · gs1175 (2026-12-17) : poignee.js : glisser vers le haut sur le menu ouvert (.ctHaut, .rcHaut) le referme.

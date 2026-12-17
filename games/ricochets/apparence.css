@@ -1613,3 +1613,7 @@ body.rcCharge .rcModes {
 .rcBord {
   touch-action: none;
 }
+
+.rcHaut {
+  touch-action: pan-x;
+}

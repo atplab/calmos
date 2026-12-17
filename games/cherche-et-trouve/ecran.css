@@ -533,3 +533,7 @@ body.ctRepli .ctBord {
 .ctBord {
   touch-action: none;
 }
+
+.ctHaut {
+  touch-action: pan-x;
+}
