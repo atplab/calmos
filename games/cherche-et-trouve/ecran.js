@@ -235,7 +235,14 @@
       corps = `<div class="ctmv ctMw" id="ctMw"><canvas></canvas>${v.S.anim}</div>`;
       bas = `<div class="ctTray" id="ctTray">${v.S.objets.map((g) => `<div data-t="${g[0]}"><svg viewBox="0 0 40 40" aria-hidden="true">${CTM.icone(g[0], g[2], M.o())}</svg><span>${g[1]}</span></div>`).join("")}</div>`;
     } else {
-      v.S = CTM.differences(monde, N, E.dif.d);
+      // proportions des scènes calées sur l'écran en plein écran (menu masqué), pour qu'elles le remplissent
+      const Wv = innerWidth,
+        Hv = innerHeight - 30 - 58,
+        lgv = Wv > Hv * 1.25,
+        a = Math.min(1.6, Math.max(0.8, (lgv ? Hv : (Hv - 8) / 2) / (lgv ? (Wv - 24) / 2 : Wv - 16)));
+      v.W = 282;
+      v.H = Math.round(282 * a);
+      v.S = CTM.differences(monde, N, E.dif.d, v.W, v.H);
       const sc = (X, k) =>
         `<div class="ctSc" aria-label="${k ? "Scène à corriger" : "Scène de départ"}"><div class="ctmv ctZw"><canvas></canvas>${X.anim}</div></div>`;
       corps = `<div class="ctDf" id="ctDf">${sc(v.S.A, 0)}${sc(v.S.B, 1)}</div>`;
@@ -459,7 +466,7 @@ ${bas}
         H = L.clientHeight - hb - 58,
         lg = W > H * 1.25,
         g = 8,
-        k = 297 / 282;
+        k = v.H / v.W;
       sw = lg ? Math.min((W - 3 * g) / 2, H / k) : Math.min(W - 2 * g, (H - g) / 2 / k);
       sw = Math.max(120, Math.floor(sw));
       sh = Math.floor(sw * k);
@@ -470,9 +477,9 @@ ${bas}
     };
     place();
     const px = Math.min(1500, Math.max(846, Math.round(sw * (window.devicePixelRatio || 1)))),
-      py = Math.round((px * 297) / 282);
+      py = Math.round((px * v.H) / v.W);
     [D.A, D.B].forEach((X, i) => {
-      X.msk && MK(zw[i].querySelector(".anb"), X.msk, 282, 297, 1);
+      X.msk && MK(zw[i].querySelector(".anb"), X.msk, v.W, v.H, 1);
       rast(X.svg, px, py, 2, () => cvs[i].isConnected).then((c) => {
         if (!vivant(v)) return;
         put(cvs[i], c);
@@ -506,8 +513,8 @@ ${bas}
     const tape = (i) => (cx, cy) => {
       if (v.fin) return;
       const b = zw[i].getBoundingClientRect(),
-        x = ((cx - b.left) / b.width) * 282,
-        y = ((cy - b.top) / b.height) * 297,
+        x = ((cx - b.left) / b.width) * v.W,
+        y = ((cy - b.top) / b.height) * v.H,
         k = D.diffs.findIndex((q, j) => !v.gone.has(j) && Math.hypot(q.x - x, q.y - y) < Math.max(q.r, 18));
       if (k < 0) return;
       marque(k);

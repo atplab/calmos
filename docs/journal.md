@@ -259,3 +259,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1907 · gs1159 : Cherche et trouve, nouvel écran (étape 2) : ouvre sur le niveau, onglets Cherche et trouve / Différences, difficulté, carte zoomable, 2 scènes synchronisées (games/cherche-et-trouve/ecran.js, ecran.css).
 - v1908 · gs1160 : Cherche et trouve, scènes invisibles corrigées (la classe .ctm était déjà prise par la marée des cartes : renommée .ctmv).
 - v1909 · gs1161 : Cherche et trouve s'appelle maintenant « Regarde bien » (carte de la salle, lecteur de musique) ; onglets et identifiants inchangés.
+- v1910 · gs1162 : Regarde bien, moins d'espace sous la barre du haut ; Différences en plein écran, scènes aux proportions de l'écran (plus grandes).
