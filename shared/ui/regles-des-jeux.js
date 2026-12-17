@@ -359,11 +359,11 @@
       t: "Les tiroirs et les portes s’ouvrent : touche-les avant d’y glisser un objet.",
     },
     cherche: {
-      g: "Retrouver le petit bonhomme et les objets de la liste.",
+      g: "Retrouver les objets cachés, ou repérer les différences entre deux scènes.",
       s: [
         ["find", "Explore la scène", "Glisse pour te déplacer, pince pour agrandir."],
-        ["tap", "Touche ce que tu trouves", "Chaque objet trouvé est coché dans la liste."],
-        ["star", "Univers terminé", "Quand tout est trouvé, le bonhomme passe à l’univers suivant."],
+        ["tap", "Touche ce que tu trouves", "Chaque objet trouvé s’efface et quitte la barre du bas."],
+        ["star", "Niveau terminé", "Quand tout est trouvé, un nouveau monde t’attend au niveau suivant."],
       ],
       t: "Zoome sur les coins de la scène : les objets aiment s’y cacher.",
     },
