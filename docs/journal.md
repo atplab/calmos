@@ -267,3 +267,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1915 · gs1167 : Regarde bien, Différences plus faciles au début : jusqu'au niveau 20, scène allégée (CTF : petits décors -55 %, arbres -40 % au niv. 1, de moins en moins), pas de miroir avant Normal, ni petits objets ni objets à moitié cachés jusqu'au niv. ~12 (ct.js).
 - v1916 · gs1168 (2026-12-17) : Regarde bien, miroir réservé aux objets nettement tournés d'un côté (liste FLV dans moteur/ct.js) ; tutoriels Zeni « regarde » (Cherche et trouve) et « regarde-dif » (Différences) dans tuto.js, appuyés sur window.CTTU() (v.tu dans ecran.js).
 - v1917 · gs1169 (2026-12-17) : Regarde bien, Différences : poignée du menu remise en haut au centre, sur la scène (zone déjà exclue des différences par inUI et y>.12).
+- v1918 · gs1170 (2026-12-17) : Regarde bien, Différences : scènes à la même taille menu ouvert ou non (le menu se pose par-dessus).

@@ -41080,7 +41080,8 @@ ${bas}
     const place = () => {
       const L = $("#ctL");
       if (!L) return;
-      const hb = document.body.classList.contains("ctRepli") ? 0 : $("#ctHaut").getBoundingClientRect().bottom + 4,
+      // même taille menu ouvert ou masqué : le menu se pose par-dessus le haut des scènes
+      const hb = 0,
         W = innerWidth,
         H = innerHeight - hb - 30,
         lg = W > H * 1.25,
@@ -104440,7 +104441,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1917 · gs1169";
+const APPV = "v1918 · gs1170";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),

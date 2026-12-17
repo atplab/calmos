@@ -482,7 +482,8 @@ ${bas}
     const place = () => {
       const L = $("#ctL");
       if (!L) return;
-      const hb = document.body.classList.contains("ctRepli") ? 0 : $("#ctHaut").getBoundingClientRect().bottom + 4,
+      // même taille menu ouvert ou masqué : le menu se pose par-dessus le haut des scènes
+      const hb = 0,
         W = innerWidth,
         H = innerHeight - hb - 30,
         lg = W > H * 1.25,
