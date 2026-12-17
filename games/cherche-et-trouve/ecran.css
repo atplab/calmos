@@ -317,17 +317,13 @@ body:not(#zz) .ctHaut > .ctTop {
 body.ctRepli .ctBord {
   display: block;
 }
-/* Différences : la poignée du menu passe en bas à gauche, pour laisser tout le haut aux scènes */
+/* Différences : la poignée reste en haut, posée sur la scène (zone sans différence : inUI dans le moteur) */
 .ctMo-d .ctBord {
-  top: auto;
+  left: 50%;
   right: auto;
-  bottom: env(safe-area-inset-bottom, 0px);
-  width: 76px;
-  height: 30px;
+  width: 96px;
+  translate: -50% 0;
   background: none;
-}
-.ctMo-d .ctBord i {
-  bottom: 11px;
 }
 /* objets à trouver */
 .ctTray {
