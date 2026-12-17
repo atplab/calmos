@@ -73,7 +73,7 @@ const PLT = [
   ["colorie", "Pinceaux d’hiver", "Coloriage", () => cbMus, "#ffb36b", "#a23d8a"],
   ["canal", "Les eaux calmes", "Bouchons au ponton", plFn("cnlMus"), "#9fd8d0", "#2b6a7a"],
   ["ricochets", "Pierres sur l’eau", "Ricochets", plFn("rcMus"), "#a8d8f0", "#2a4a6a"],
-  ["cherche", "Jardin sous la neige", "Cherche et trouve", () => chMus, "#9ad98a", "#2b6a4a"],
+  ["cherche", "Jardin sous la neige", "Regarde bien", () => chMus, "#9ad98a", "#2b6a4a"],
   ["sudoku", "Chiffres au calme", "Sudoku", () => lfMus, "#9a86e8", "#2a1f66"],
   ["flow", "Fils de lumière", "Fils de couleur", () => fiMus, "#ff8fb8", "#5a3a9a"],
   ["base", "Calme d’origine", "Musique de fond de l’application", () => () => {}, "#a99cf0", "#5458AB"],

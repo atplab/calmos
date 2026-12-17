@@ -112,7 +112,7 @@ const G = [
   },
   {
     id: "cherche",
-    n: "Cherche et trouve",
+    n: "Regarde bien",
     ic: "◉",
     a: "#ffd37a",
     b: "#c9742e",
