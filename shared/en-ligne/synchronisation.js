@@ -53,6 +53,26 @@ const lmRead = () =>
     quiet = !1;
   }
 })();
+/* Remise à 0 unique des modes Orbite et Noël de Fusion (niveaux recopiés par l'ancien bug, à sa demande en v1943).
+   mig:orbn0 = heure de la remise : les documents en ligne plus anciens ne rapportent plus ces deux modes. */
+const LM0 = ["planetes_o", "planetes_n"];
+(() => {
+  try {
+    if (st.get("mig:orbn0", 0)) return;
+    const re = /^(c|k):planetes_[on]:\d+$/;
+    Object.keys(localStorage)
+      .filter((k) => re.test(k))
+      .forEach((k) => localStorage.removeItem(k));
+    Object.keys(mem)
+      .filter((k) => re.test(k))
+      .forEach((k) => delete mem[k]);
+    quiet = !0;
+    st.set("mig:orbn0", Date.now());
+  } catch (e) {
+  } finally {
+    quiet = !1;
+  }
+})();
 function readState() {
   return {
     ep: 15 & st.get("sync:ep", 0),
@@ -470,7 +490,14 @@ function onSnap(e) {
           { length: NLM },
           (e, a) =>
             (!l && r.lm[k][a]) ||
-            o.some((s) => s.v2 && s.lm && "string" == typeof s.lm[k] && "1" === s.lm[k][a]),
+            o.some(
+              (s) =>
+                s.v2 &&
+                s.lm &&
+                "string" == typeof s.lm[k] &&
+                "1" === s.lm[k][a] &&
+                !(LM0.includes(k) && (+s.at || 0) < (+st.get("mig:orbn0", 0) || 0)),
+            ),
         ),
       ]),
     );
