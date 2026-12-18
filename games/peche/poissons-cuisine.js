@@ -484,6 +484,7 @@
         lg("ck40g", [[0, "#fff3a8"], [0.45, "#f6c63c"], [1, "#b8761a"]]) +
         lg("ck40e", [[0, "#ffffff"], [1, "#e6e2da"]]) +
         `<radialGradient id="ck40i" cx="0.45" cy="0.4" r="0.6"><stop offset="0" stop-color="#ffeab0"/><stop offset="0.7" stop-color="#c8841a"/><stop offset="1" stop-color="#3a1a04"/></radialGradient>` +
+        rg("ck40m", [[0, "#8a5a1c"], [0.6, "#b07a2a"], [1, "#d8a040"]], 0.3, 0.5, 0.75) +
         cp("ck40k", C(66, 40, 23.4, "#000")) +
         `</defs>` +
         El(64, 40, 56, 38, "url(#ck40h)") +
@@ -494,8 +495,8 @@
         // nageoire du ventre, à rayons
         `<g class="rdfna"><path d="M56 62C55 68 51 72 47 74C53 75 59 72 63 66Z" fill="url(#ck40t)" stroke="#d8962a" stroke-width=".5"/>` +
         rays(58, 63, [[48, 73.6], [52, 73.4], [56, 71.6], [60, 69]], "#c8861e", 0.5, 0.5) + `</g>` +
-        // l'intérieur de la bouche, vu dans l'entaille
-        El(84.4, 44.4, 5.2, 5, "#7a3414") + El(86, 47, 3, 1.6, "#e46a5a", 0.85) +
+        // l'intérieur de la bouche, vu dans l'entaille : de la pâte dans l'ombre (pas de rouge)
+        El(84.4, 44.4, 5.2, 5, "url(#ck40m)") +
         // épaisseur de la meule (croûte du dessous), puis la face : pâte + croûte, entamée
         `<g transform="translate(-2.4 2.6)"><path class="rdfmo" d="${MO}" fill="#b06a18"/></g>` +
         `<path class="rdfmo" d="${MO}" fill="url(#ck40p)" stroke="#d8902a" stroke-width="3" stroke-linejoin="round"/>` +
