@@ -1,0 +1,55 @@
+/* Langues de l'app (v1945). Le français est la langue source : les textes restent écrits en français dans le code,
+   entourés de T("…"). Chaque autre langue est un fichier shared/langues/<code>.js qui ajoute
+   LANGUES.<code> = { nom, mots: { "texte français": "traduction", … } }.
+   - T("Bonjour {n}", {n: 3}) : traduit puis remplace {n}. Texte absent du dictionnaire = français gardé.
+   - Langue choisie dans Réglages (clé "langue") ; sans choix : langue du téléphone si elle est « prête », sinon français.
+   - Changer de langue recharge l'app (les textes sont lus au démarrage).
+   - Contenu propre à une langue (dictionnaires des jeux de mots, citations, voix…) : Langue.contenu(id) dit si le jeu
+     a son contenu dans la langue active (registre LANGUES.<code>.jeux). */
+const LANGUES = { fr: { nom: "Français", mots: {}, pret: !0 } };
+const Langue = (() => {
+  let code = null;
+  const choisie = () => {
+    try {
+      return st.get("langue", null);
+    } catch (e) {
+      return null;
+    }
+  };
+  const du_tel = () => {
+    const l = ((navigator.languages && navigator.languages[0]) || navigator.language || "fr").slice(0, 2).toLowerCase();
+    return LANGUES[l] && LANGUES[l].pret ? l : "fr";
+  };
+  const actif = () => {
+    if (code) return code;
+    const c = choisie();
+    code = c && LANGUES[c] ? c : du_tel();
+    try {
+      document.documentElement.lang = code;
+    } catch (e) {}
+    return code;
+  };
+  return {
+    get code() {
+      return actif();
+    },
+    liste: () => Object.keys(LANGUES).map((k) => [k, LANGUES[k].nom, !!LANGUES[k].pret]),
+    choisir(c) {
+      if (!LANGUES[c] || c === actif()) return;
+      try {
+        st.set("langue", c);
+      } catch (e) {}
+      location.reload();
+    },
+    contenu(id) {
+      const L = LANGUES[actif()];
+      return actif() === "fr" || !!(L.jeux && L.jeux[id]);
+    },
+  };
+})();
+function T(s, v) {
+  const L = LANGUES[Langue.code];
+  let r = (L && L.mots[s]) || s;
+  if (v) r = r.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+  return r;
+}
