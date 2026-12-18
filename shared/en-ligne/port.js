@@ -541,7 +541,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     go: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     crayon: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="#ffd16a" ${K}/><path d="M14 7l3 3" ${K}/></svg>`,
   };
-  const jeuDe = (id) => "undefined" != typeof ALL && ALL.find((x) => x.id === id);
+  const jeuDe = (id) => (window.pjJeu ? pjJeu(id) : "undefined" != typeof ALL && ALL.find((x) => x.id === id));
   const icJeu = (id) => {
     try {
       const g = jeuDe(id);

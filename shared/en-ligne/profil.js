@@ -14,7 +14,7 @@
       w = T && "undefined" != typeof WATER && WATER.find((x) => x.id === T.id);
     return w ? [w.c1, w.c2] : ["#2f7fb4", "#18295f"];
   };
-  const jeu = (id) => ALL.find((x) => x.id === id);
+  const jeu = (id) => (window.pjJeu ? pjJeu(id) : ALL.find((x) => x.id === id));
   const nomJ = (id) => {
     const g = jeu(id);
     return (g && (g.n || g.t)) || id;

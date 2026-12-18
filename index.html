@@ -104595,7 +104595,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1943 · gs1195";
+const APPV = "v1944 · gs1196";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -230232,7 +230232,18 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     const v = st.get(k, []);
     return Array.isArray(v) ? v : [];
   };
-  const ALIAS = { planetes_o: "planetes", planetes_n: "planetes", planetes_e: "planetes", caches_c: "caches", sudoku_nb: "sudoku", sudoku_m: "sudoku" };
+  /* Fusion à gogo : un compteur par mode (v1944, à sa demande). Rangées publiées à part sous les ids plorb/pleau/plnoel
+     (sans « _ » : le filtre du profil en ligne n'accepte que a-z0-9) ; « planetes » = Fruits. */
+  const FGM = { planetes_o: ["plorb", "Fusion · Planètes", 60], planetes_e: ["pleau", "Fusion · Sous l’eau", 60], planetes_n: ["plnoel", "Fusion · Noël", 20] };
+  const FGN = { planetes: "Fusion · Fruits" };
+  Object.values(FGM).forEach((m) => (FGN[m[0]] = m[1]));
+  /* jeu affiché pour un id de profil : le jeu lui-même, ou Fusion à gogo avec le nom du mode */
+  window.pjJeu = (id) => {
+    if ("undefined" == typeof ALL) return null;
+    const g = ALL.find((x) => x.id === (FGN[id] ? "planetes" : id));
+    return g && FGN[id] ? Object.assign({}, g, { n: FGN[id] }) : g;
+  };
+  const ALIAS = { caches_c: "caches", sudoku_nb: "sudoku", sudoku_m: "sudoku" };
   function generiques() {
     const k = new Set(Object.keys(mem)),
       r = {};
@@ -230242,7 +230253,9 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     k.forEach((c) => {
       const m = /^c:([a-z0-9_]+):(\d+)$/.exec(c);
       if (!m || !st.get(c, !1)) return;
-      const id = ALIAS[m[1]] || m[1];
+      const f = FGM[m[1]];
+      if (f ? +m[2] >= f[2] : "planetes" === m[1] && +m[2] >= 60) return;
+      const id = f ? f[0] : ALIAS[m[1]] || m[1];
       r[id] = (r[id] || 0) + 1;
     });
     return r;
@@ -230276,6 +230289,7 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
   const TOT = { hoho: () => UNN, galac: () => 100 };
   function total(id, d) {
     let t = 0;
+    if ("planetes" === id) return 60;
     try {
       if (G.some((g) => g.id === id) || "ana" === id) t = nl(id);
       else if (TOT[id]) t = TOT[id]();
@@ -230310,6 +230324,7 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
       } catch (e) {}
       out.push(r);
     });
+    Object.values(FGM).forEach(([id, , t]) => gen[id] > 0 && out.push([id, gen[id], t]));
     return out.sort((a, b) => b[1] - a[1]);
   };
 
@@ -231300,7 +231315,7 @@ body:has(#soc .pf2) #app {
       w = T && "undefined" != typeof WATER && WATER.find((x) => x.id === T.id);
     return w ? [w.c1, w.c2] : ["#2f7fb4", "#18295f"];
   };
-  const jeu = (id) => ALL.find((x) => x.id === id);
+  const jeu = (id) => (window.pjJeu ? pjJeu(id) : ALL.find((x) => x.id === id));
   const nomJ = (id) => {
     const g = jeu(id);
     return (g && (g.n || g.t)) || id;
@@ -234005,7 +234020,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     go: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     crayon: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="#ffd16a" ${K}/><path d="M14 7l3 3" ${K}/></svg>`,
   };
-  const jeuDe = (id) => "undefined" != typeof ALL && ALL.find((x) => x.id === id);
+  const jeuDe = (id) => (window.pjJeu ? pjJeu(id) : "undefined" != typeof ALL && ALL.find((x) => x.id === id));
   const icJeu = (id) => {
     try {
       const g = jeuDe(id);

@@ -12,7 +12,18 @@
     const v = st.get(k, []);
     return Array.isArray(v) ? v : [];
   };
-  const ALIAS = { planetes_o: "planetes", planetes_n: "planetes", planetes_e: "planetes", caches_c: "caches", sudoku_nb: "sudoku", sudoku_m: "sudoku" };
+  /* Fusion à gogo : un compteur par mode (v1944, à sa demande). Rangées publiées à part sous les ids plorb/pleau/plnoel
+     (sans « _ » : le filtre du profil en ligne n'accepte que a-z0-9) ; « planetes » = Fruits. */
+  const FGM = { planetes_o: ["plorb", "Fusion · Planètes", 60], planetes_e: ["pleau", "Fusion · Sous l’eau", 60], planetes_n: ["plnoel", "Fusion · Noël", 20] };
+  const FGN = { planetes: "Fusion · Fruits" };
+  Object.values(FGM).forEach((m) => (FGN[m[0]] = m[1]));
+  /* jeu affiché pour un id de profil : le jeu lui-même, ou Fusion à gogo avec le nom du mode */
+  window.pjJeu = (id) => {
+    if ("undefined" == typeof ALL) return null;
+    const g = ALL.find((x) => x.id === (FGN[id] ? "planetes" : id));
+    return g && FGN[id] ? Object.assign({}, g, { n: FGN[id] }) : g;
+  };
+  const ALIAS = { caches_c: "caches", sudoku_nb: "sudoku", sudoku_m: "sudoku" };
   function generiques() {
     const k = new Set(Object.keys(mem)),
       r = {};
@@ -22,7 +33,9 @@
     k.forEach((c) => {
       const m = /^c:([a-z0-9_]+):(\d+)$/.exec(c);
       if (!m || !st.get(c, !1)) return;
-      const id = ALIAS[m[1]] || m[1];
+      const f = FGM[m[1]];
+      if (f ? +m[2] >= f[2] : "planetes" === m[1] && +m[2] >= 60) return;
+      const id = f ? f[0] : ALIAS[m[1]] || m[1];
       r[id] = (r[id] || 0) + 1;
     });
     return r;
@@ -56,6 +69,7 @@
   const TOT = { hoho: () => UNN, galac: () => 100 };
   function total(id, d) {
     let t = 0;
+    if ("planetes" === id) return 60;
     try {
       if (G.some((g) => g.id === id) || "ana" === id) t = nl(id);
       else if (TOT[id]) t = TOT[id]();
@@ -90,6 +104,7 @@
       } catch (e) {}
       out.push(r);
     });
+    Object.values(FGM).forEach(([id, , t]) => gen[id] > 0 && out.push([id, gen[id], t]));
     return out.sort((a, b) => b[1] - a[1]);
   };
 
