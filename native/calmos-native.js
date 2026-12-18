@@ -206,7 +206,7 @@
     /* Signature des mises à jour (v1882) : scripts/build-update.js signe latest-<version>.json avec la clé privée gardée sur le PC
        (scripts/cle-ota.js) et publie la signature à côté (.sig). Si OTA_PUB est rempli, une mise à jour mal signée est refusée :
        un accès volé au dépôt calmos-updates ne suffit plus pour pousser du code dans l'app. Vide = ancien comportement. */
-    var OTA_PUB = '';
+    var OTA_PUB = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQ9ckmm0zp/d4icyONC/qG9CDfaLCN+AG9eu8WMfX7vaYc93Enu4M9vTeYXERLiv6g6IK4EsFxmY/asFSUvhlmQ==';
     var b64 = function (t) { var s = atob(String(t).trim()), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
     var lireMan = async function (nat, ms) {
       var r = await tmo(fetch(MAN(nat), { cache: 'no-store' }), ms);
