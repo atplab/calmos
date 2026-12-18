@@ -1,5 +1,5 @@
 // Phrases mystères (id « phrase ») : phrases MYS / PHT / PHC, phIdx, phGen et le jeu pPhrase(r).
-const MYS = [
+const MYS = LGD("MYS", [
   "La neige tombe doucement, le monde entier s’endort enfin.",
   "Respire lentement, laisse la lune éclairer ton chemin et ferme les yeux sans crainte.",
   "Sous sa couverture de neige, la forêt s’endort et rêve déjà du retour du printemps.",
@@ -60,7 +60,7 @@ const MYS = [
   "Une lettre au père Noël attend sur la table, à côté d’un verre de lait et de trois biscuits.",
   "Les cloches sonnent au loin, et le village tout blanc s’endort sous un ciel plein d’étoiles.",
   "Au matin, des traces de pas dans la neige mènent jusqu’au sapin couvert de cadeaux.",
-];
+]);
 function pPhrase(e) {
   const t = LVX(MYS, "phrase", phGen).split(" "),
     a = /^([^,.:\u00a0]+)(.*)$/,
@@ -74,7 +74,7 @@ function pPhrase(e) {
       n.length,
     ),
     i = Array.from({ length: o }, (e, t) => n[Math.floor((t * n.length) / o)]),
-    r = ["tempête", "soleil", "bruit", "courage", "sable", "orage"]
+    r = LGD("PHD", ["tempête", "soleil", "bruit", "courage", "sable", "orage"])
       .filter((e) => !i.some((t) => s(t) === e))
       .slice(0, Math.min(5, 2 + (lv >> 1))),
     l = e ? e.B : sh(i.map(s).concat(r));
@@ -132,7 +132,7 @@ function pPhrase(e) {
     (window.PHTU = () => ({ mot: d >= 0 && !c.includes(d) ? s(d) : "", F: c.length })),
     m());
 }
-const PHT = [
+const PHT = LGD("PHT", [
   "Le {renard|lièvre|hibou|blaireau} se blottit au fond de son terrier pendant que la {neige|pluie|brume} recouvre doucement la {forêt|vallée|colline}.",
   "Une tasse de {thé|chocolat|tisane} fumante entre les mains, je regarde la {neige|pluie} tomber derrière la {fenêtre|vitre}.",
   "Ce soir, la {lune|lanterne|bougie} éclaire le {chemin|jardin|sentier} d’une lumière {douce|tranquille|argentée}.",
@@ -434,7 +434,7 @@ const PHT = [
   "Les {mouettes|pigeons|moineaux} se disputent une miette sur le {quai|parvis|trottoir} ensoleillé.",
   "Au {bout|détour|creux} du chemin, une {fontaine|statue|chapelle} veille sur les voyageurs.",
   "La {lumière|chaleur|douceur} du soir enveloppe le {jardin|village|lac} comme une {écharpe|couverture|caresse}.",
-];
+]);
 let PHC = null;
 function phIdx(i) {
   if (!PHC) {
