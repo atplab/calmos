@@ -308,3 +308,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1951 · gs1203 : anglais, interface générale (en/interface.js : notifications, Noël, déblocages, visite guidée, règles des jeux) et histoires (en/histoire.js).
 - v1952 · gs1204 : anglais, cartes/marée/kiosque, mises à jour, musique, calendrier de l’avent (en/cartes.js) ; phrases avec un nom au milieu du Social entourées de T.
 - v1953 · gs1205 : anglais, textes intérieurs de 20 jeux (en/jeux-1.js, en/jeux-2.js).
+- v1954 · gs1206 : anglais, textes de bulles, dames, billard, Fusion, sudoku, échecs, cuisine, HoHo, bateaux, Motuiles (interface), boule de neige (en/jeux-3.js, en/jeux-4.js).
