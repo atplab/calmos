@@ -49,8 +49,17 @@
     const v = st.get("rf:sel", "sudoku");
     return RG.includes(v) ? v : RG[0];
   };
-  const ico = (id) =>
-    window.GIL && GIL[id] ? `<svg viewBox="0 0 64 64" aria-hidden="true">${GIL[id]}</svg>` : "";
+  /* v1933 : les 4 logos à la même taille visible (la tuile de Tournade fait 56 sur 64) */
+  const isz = (id) =>
+    id === "sudoku" ? 56 / 46 : id === "nono" ? (/x="8" y="8" width="48"/.test(GIL.nono) ? 56 / 48 : 56 / 52) : id === "flow" ? 1.12 : 1;
+  const ico = (id) => {
+    if (!(window.GIL && GIL[id])) return "";
+    const k = isz(id);
+    return `<svg viewBox="0 0 64 64" aria-hidden="true" style="overflow:visible">${
+      k === 1 ? GIL[id] : `<g transform="translate(32 32) scale(${k.toFixed(3)}) translate(-32 -32)">${GIL[id]}</g>`
+    }</svg>`;
+  };
+  window.rfIco = ico;
   const LKI =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const RD = {
@@ -63,10 +72,10 @@
   let LV = "";
   const heroH = (id, opt) => {
     const g = G(id);
-    // Relie les points : grande image qui suit le skin choisi (games/relie-les-points/skins.js)
+    // Relie les points : le logo du skin choisi (games/relie-les-points/skins.js), comme les autres jeux
     const pn =
-      id === "flow" && window.flScene
-        ? `<div class="rfpn rfscn">${flScene()}</div>`
+      id === "flow" && window.flLogo
+        ? `<div class="rfpn rfflg">${flLogo()}</div>`
         : `<div class="rfpn"><div class="rfart">${ico(id)}</div></div>`;
     return `<div class="rfst" data-g="${id}">${pn}<h2>${esc(g.n)}</h2><p class="rft">${esc(g.t || "")}</p><p class="rfs">${esc(RD[id] || g.s || "")}</p><div class="rfopt">${opt}</div></div>`;
   };

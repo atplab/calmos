@@ -1,0 +1,160 @@
+/* v1932 : Jeux de réflexion, lobby « sans carte, juste des lignes dorées » (maquette Lobby 3).
+   v1933 : aussi avec les skins de Relie les points ; « :not(#lob3x) » passe devant les règles des skins (skins.css). */
+html body:not(#lob3x) .rfl {
+  --lg-or: #e8c478;
+  --tj-bg: transparent;
+  --tj-bd: transparent;
+}
+/* Onglets : plus gros, sans boîte, trait doré sous le jeu choisi */
+html body:not(#lob3x) .rfl > .rfsel {
+  gap: 4px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  align-items: stretch !important;
+}
+html body:not(#lob3x) .rfl > .rfsel button,
+html body:not(#lob3x) .rfl > .rfsel button[aria-selected="true"] {
+  aspect-ratio: auto !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 8px 2px 10px !important;
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: #c9cfe6 !important;
+  opacity: 0.72;
+}
+html body:not(#lob3x) .rfl > .rfsel button::after,
+html body:not(#lob3x) .rfl > .rfsel button::before {
+  display: none !important;
+}
+html body:not(#lob3x) .rfl > .rfsel button i svg {
+  width: 50px !important;
+  height: 50px !important;
+  transform: none !important;
+}
+html body:not(#lob3x) .rfl > .rfsel button span {
+  font: 700 13px Nunito, system-ui, sans-serif !important;
+}
+html body:not(#lob3x) .rfl > .rfsel button[aria-selected="true"] {
+  border-bottom-color: var(--lg-or) !important;
+  color: #f3e3bf !important;
+  opacity: 1;
+}
+/* Plus de carte : le contenu est posé sur le fond */
+html body:not(#lob3x) .rfl > .rfst {
+  margin-top: 4px !important;
+  padding: 8px 6px 10px !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: #e9f0fb !important;
+}
+html body:not(#lob3x) .rfl > .rfst::before,
+html body:not(#lob3x) .rfl > .rfst::after {
+  display: none !important;
+}
+/* Logo du jeu sans cadre ni lueur */
+html body:not(#lob3x) .rfl .rfpn:not(.rfscn) {
+  width: 104px !important;
+  height: 104px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+html body:not(#lob3x) .rfl .rfpn:not(.rfscn)::before,
+html body:not(#lob3x) .rfl .rfpn:not(.rfscn)::after {
+  display: none !important;
+}
+html body:not(#lob3x) .rfl .rfpn:not(.rfscn) .rfart {
+  width: 104px !important;
+  height: 104px !important;
+  filter: none !important;
+  animation: none !important;
+}
+/* Titre, sous-titre entre deux traits dorés, texte */
+html body:not(#lob3x) .rfl .rfst h2 {
+  color: #f5f1e6 !important;
+}
+html body:not(#lob3x) .rfl .rfst .rft {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  font: italic 500 15px Fraunces, Georgia, serif !important;
+  color: #e8c98a !important;
+  opacity: 1 !important;
+}
+html body:not(#lob3x) .rfl .rfst .rft::before,
+html body:not(#lob3x) .rfl .rfst .rft::after {
+  content: "" !important;
+  display: block !important;
+  width: 26px;
+  height: 1px;
+  background: var(--lg-or) !important;
+  transform: none !important;
+}
+html body:not(#lob3x) .rfl .rfst .rfs {
+  color: #c9cfe6 !important;
+}
+/* Bouton Jouer crème, à plat */
+html body:not(#lob3x) .rfl .rfgo {
+  border-radius: 999px !important;
+  background: #f3e3bf !important;
+  color: #3a2410 !important;
+  text-shadow: none !important;
+  box-shadow: 0 3px 0 #b08034 !important;
+  animation: none !important;
+}
+html body:not(#lob3x) .rfl .rfgo small {
+  color: #3a2410 !important;
+  opacity: 0.72 !important;
+}
+/* v1933 : logo d’un skin de Relie les points, en tuile de la même taille que les autres logos */
+html body:not(#lob3x) .rfl .rfpn .rfart.rfskl {
+  width: 91px !important;
+  height: 91px !important;
+  margin: 6.5px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+html body:not(#lob3x) .rfl .rfpn .rfart.rfskl svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* v1933 : Aube pastel a un fond clair, textes foncés et or plus profond */
+html body:not(#lob3x)[data-flsk="p"] .rfl {
+  --lg-or: #b08034;
+}
+html body:not(#lob3x)[data-flsk="p"] .rfl > .rfsel button,
+html body:not(#lob3x)[data-flsk="p"] .rfl > .rfsel button[aria-selected="true"] {
+  color: #55506f !important;
+}
+html body:not(#lob3x)[data-flsk="p"] .rfl > .rfsel button[aria-selected="true"] {
+  color: #2d2a4a !important;
+}
+html body:not(#lob3x)[data-flsk="p"] .rfl > .rfst {
+  color: #2d2a4a !important;
+}
+html body:not(#lob3x)[data-flsk="p"] .rfl .rfst h2 {
+  color: #2d2a4a !important;
+  text-shadow: none !important;
+}
+html body:not(#lob3x)[data-flsk="p"] .rfl .rfst .rft {
+  color: #9a6a26 !important;
+}
+html body:not(#lob3x)[data-flsk="p"] .rfl .rfst .rfs {
+  color: #55506f !important;
+}

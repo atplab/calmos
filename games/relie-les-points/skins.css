@@ -1,5 +1,5 @@
 /* Relie les points : skins (v1926). Image du lobby, choix du skin, et couleurs du lobby et de la partie par skin.
-   body[data-flsk] = n (Néon doux), p (Aube pastel), f (Phares) ; Actuel n’en pose pas. La grille porte .fsk-n/.fsk-p/.fsk-f. */
+   body[data-flsk] = a (Actuel), c (Crépuscule), n (Néon doux), p (Aube pastel), f (Phares). La grille porte .fsk-n/.fsk-p/.fsk-f. */
 
 /* Image du lobby : grande scène à la place de l’icône (tous les skins) */
 .rfst .rfpn.rfscn {
@@ -50,7 +50,7 @@
 }
 .flskl {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
 }
 .flski {
@@ -250,6 +250,13 @@ body[data-flsk] :is(#tint, #pat, #snow) {
 }
 body:not([data-flsk]) #flskbg {
   display: none;
+}
+/* v1934 : Actuel (ciel de constellations) et Crépuscule (ciel du soir) */
+body[data-rfbg][data-flsk="a"] {
+  background: linear-gradient(180deg, #1c2d5e 0%, #14224c 50%, #0d1636 100%) fixed !important;
+}
+body[data-rfbg][data-flsk="c"] {
+  background: linear-gradient(180deg, #1b2a58 0%, #2a3466 45%, #5d4f7e 78%, #9b7a8e 100%) fixed !important;
 }
 body[data-rfbg][data-flsk="n"] {
   background: radial-gradient(120% 70% at 50% 0%, #3a1c6e 0%, #1c0d3a 55%, #0d0620 100%) fixed !important;

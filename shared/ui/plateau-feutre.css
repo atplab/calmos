@@ -1,0 +1,26 @@
+/* v1930 : Jeux de réflexion, plateau en feutre bleu à ligne dorée (maquette D) à la place du panneau en verre */
+body[data-rfbg] #app > .glass.play:is(.pg-sudoku, .pg-tournade, .pg-flow, .pg-nono) {
+  background: #1b2552 !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  /* une seule ligne dorée, à 5 px du bord, sous le contenu */
+  box-shadow:
+    inset 0 0 0 5px #1b2552,
+    inset 0 0 0 6.5px rgba(232, 196, 120, 0.75),
+    0 3px 0 rgba(6, 10, 30, 0.45) !important;
+  outline: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body[data-rfbg] #app > .glass.play:is(.pg-sudoku, .pg-tournade, .pg-flow, .pg-nono)::before,
+body[data-rfbg] #app > .glass.play:is(.pg-sudoku, .pg-tournade, .pg-flow, .pg-nono)::after {
+  display: none;
+}
+/* Skin Aube pastel : feutre clair, couture brune */
+body[data-rfbg][data-flsk="p"] #app > .glass.play.pg-flow {
+  background: #f1e9f3 !important;
+  box-shadow:
+    inset 0 0 0 5px #f1e9f3,
+    inset 0 0 0 6.5px rgba(176, 128, 52, 0.7),
+    0 3px 0 rgba(110, 90, 140, 0.25) !important;
+}
