@@ -54,7 +54,6 @@
     })();
     const kb = "azerty" === p.kbd ? "azerty" : "qwerty";
     return (
-      langue() +
       ligne(
         "Mode calme",
         "Animations adoucies et moins de distractions. Les jeux plus dynamiques demandent une confirmation avant de s’ouvrir.",
@@ -110,6 +109,7 @@
         '<svg viewBox="0 0 24 24" style="stroke:#6a4fd0"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8"/></svg>',
       )}</div><p class="rg2-aide">${T("Touche une bulle pour l’allumer ou l’éteindre.")}</p>` +
       `<p class="rg2-lb">${T("Affichage")}</p>` +
+      langue() +
       `<div class="rg2-r rg2-bl" style="border-top:0"><div class="rg2-t"><b>${T("Jour et nuit")}</b><small>${T("Aquarium et histoire")}</small></div><div class="rg2-hbs" role="radiogroup" aria-label="${T("Jour et nuit")}">${[
         ["auto", T("Auto")],
         ["day", T("Jour")],
@@ -132,7 +132,7 @@
 
   /* v1945 : choix de la langue (Langue, shared/core/langue.js) */
   function langue() {
-    if (!window.Langue) return "";
+    if (typeof Langue == "undefined") return "";
     const c = Langue.code;
     return `<div class="rg2-r rg2-bl"><div class="rg2-t"><b>${T("Langue")}</b><small>${T("Les textes du jeu")}</small></div><div class="rg2-pls" role="radiogroup" aria-label="${T("Langue")}">${Langue.liste()
       .map(
@@ -141,7 +141,7 @@
       )
       .join("")}</div></div>`;
   }
-  act.rg2Lg = (v) => window.Langue && Langue.choisir(v);
+  act.rg2Lg = (v) => typeof Langue != "undefined" && Langue.choisir(v);
 
   /* v1789 : images par seconde (CalmosIPS, shared/core/images-par-seconde.js) */
   function ips() {

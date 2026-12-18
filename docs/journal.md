@@ -303,3 +303,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1946 · gs1198 : anglais, traduction automatique de l'écran (shared/core/langue-ecran.js : nœuds texte + aria-label/title/placeholder, modèles {n}, exclusion translate="no"/.notranslate) ; dictionnaires shared/langues/en/ (jeux-salons.js : noms et textes des jeux, catégories, salons ; reglages-boutique.js : bulles, pubs, boutique, bienvenue, protection familiale, mode calme, À propos, conditions).
 - v1947 · gs1199 : ligne Langue en tête de Réglages > Jeux (onglet ouvert par défaut).
 - v1948 · gs1200 : anglais, aquarium traduit (shared/langues/en/aquarium.js, aquarium-fiches.js : interface, noms, fiches des espèces, décors).
+- v1949 · gs1201 : choix Langue visible (const Langue n'est pas sur window), déplacé dans Réglages › Son et affichage, sous Affichage.
