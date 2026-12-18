@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-18", "c", "🗂️", "Page des jeux : deux onglets en haut, « Tes derniers jeux » et « En cours » pour retrouver tes parties avec tes amis."],
     ["2026-12-18", "c", "🃏", "Jeux de cartes : le bouton Skins s’affiche tout de suite avec le reste du salon."],
     ["2026-12-18", "c", "🧵", "Jeux de réflexion : le plateau est posé sur un feutre bleu bordé d’une fine ligne dorée, et le salon s’allège : plus de carte, de grands onglets soulignés d’or. Relie les points montre son logo, ou celui de ton skin, sous un ciel de constellations, et un nouveau skin Crépuscule coûte 50 bulles."],
     ["2026-12-17", "n", "🎨", "Relie les points : 3 skins à débloquer avec tes bulles (Néon doux, Aube pastel, Phares), qui changent le lobby et la grille."],

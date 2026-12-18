@@ -294,3 +294,6 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1937 (gs1189) : Relie les points, fond Actuel : la constellation du bas remonte un peu. Fichier : games/relie-les-points/skins.js.
 - v1938 · gs1190 : poignée du menu plus sûre (geste au lâcher, garde 450 ms contre l'aller-retour) dans Regarde bien et Ricochets. Menu replié sans fondu (plus de menu invisible mais touchable).
 - v1939 · gs1191 : salon de cartes, le bouton Skins arrivait 250 ms après le lobby (le titre renommé « Jeux de cartes » empêchait l'observateur de reconnaître le jeu) ; il lit maintenant l'onglet choisi. Fichier : shared/monde/skins-noel.js.
+- v1940 · gs1192 : page Jeux, le bouton « Parties en cours » passe sur la ligne du titre « Tes derniers jeux » (reste à côté de Favoris s'il n'y a aucun jeu récent). Fichiers : shared/ui/derniers-jeux.js/.css, liste-des-jeux.js.
+- v1941 · gs1193 : page Jeux, deux onglets « Tes derniers jeux » / « En cours » (parties multijoueur, pastille = nombre de parties où c'est ton tour) à la place du titre et du bouton Parties en cours. window.mpList exposé dans modules-demarrage.js. Fichiers : shared/ui/derniers-jeux.js/.css.
+- v1942 · gs1194 : onglet En cours lisible sur fond mer clair (.seabg forçait .note en blanc !important) : texte vide sans classe note, couleurs de la liste en var(--ink). Fichiers : shared/ui/derniers-jeux.js/.css.

@@ -132,3 +132,70 @@
     transition: none;
   }
 }
+/* onglets « Tes derniers jeux » / « En cours » */
+.rjtabs {
+  display: flex;
+  gap: 22px;
+  margin-top: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+.rjtb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--ink, #fff);
+  opacity: 0.78;
+  font: 600 16px system-ui;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rjtb[aria-selected="true"] {
+  opacity: 1;
+  font-weight: 800;
+  border-bottom-color: #ffd86b;
+}
+.rjtb b {
+  background: #ffb86b;
+  color: #3a2410;
+  border-radius: 99px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+#rjpn {
+  margin-top: 10px;
+}
+.rjmp {
+  margin: 0 0 14px;
+}
+.rjmp0 {
+  margin: 4px 0 16px;
+}
+/* onglet « En cours » lisible sur les fonds clairs comme foncés : couleurs du thème (--ink) */
+.rjtabs {
+  border-bottom-color: color-mix(in srgb, var(--ink, #fff) 18%, transparent);
+}
+#app .rjmp0 {
+  color: var(--ink, #fff);
+  opacity: 1;
+  font-size: 14.5px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+#app .rjmp button {
+  color: var(--ink, #fff);
+  background: color-mix(in srgb, var(--ink, #fff) 8%, transparent);
+  border-color: color-mix(in srgb, var(--ink, #fff) 22%, transparent);
+}
+#app .rjmp small {
+  opacity: 0.85;
+}
+#app .rjmp em.w {
+  color: var(--ink, #fff);
+  background: color-mix(in srgb, var(--ink, #fff) 12%, transparent);
+}

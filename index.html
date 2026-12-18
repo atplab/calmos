@@ -33535,6 +33535,73 @@ body:has(.tank.ed) .aqflt {
     transition: none;
   }
 }
+/* onglets « Tes derniers jeux » / « En cours » */
+.rjtabs {
+  display: flex;
+  gap: 22px;
+  margin-top: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+.rjtb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--ink, #fff);
+  opacity: 0.78;
+  font: 600 16px system-ui;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rjtb[aria-selected="true"] {
+  opacity: 1;
+  font-weight: 800;
+  border-bottom-color: #ffd86b;
+}
+.rjtb b {
+  background: #ffb86b;
+  color: #3a2410;
+  border-radius: 99px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+#rjpn {
+  margin-top: 10px;
+}
+.rjmp {
+  margin: 0 0 14px;
+}
+.rjmp0 {
+  margin: 4px 0 16px;
+}
+/* onglet « En cours » lisible sur les fonds clairs comme foncés : couleurs du thème (--ink) */
+.rjtabs {
+  border-bottom-color: color-mix(in srgb, var(--ink, #fff) 18%, transparent);
+}
+#app .rjmp0 {
+  color: var(--ink, #fff);
+  opacity: 1;
+  font-size: 14.5px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+#app .rjmp button {
+  color: var(--ink, #fff);
+  background: color-mix(in srgb, var(--ink, #fff) 8%, transparent);
+  border-color: color-mix(in srgb, var(--ink, #fff) 22%, transparent);
+}
+#app .rjmp small {
+  opacity: 0.85;
+}
+#app .rjmp em.w {
+  color: var(--ink, #fff);
+  background: color-mix(in srgb, var(--ink, #fff) 12%, transparent);
+}
 </style>
 <style>html,
 body {
@@ -44082,8 +44149,33 @@ function recentCards() {
       return `<div class="rjw${0 === i ? " rj1" : ""}" role="listitem" style="--a:${a.a};--b:${a.b}"><button class="rjt" data-a="open" data-v="${a.id}" aria-label="${a.n}${f.t ? ", " + f.t : ""} : ouvrir le jeu"><span class="rji">${gScene(a.id, "rj" + i)}</span><b>${a.n}</b>${f.t ? `<span class="rjp">${f.t}</span>` : ""}</button><button class="rjg" data-a="rjp" data-v="${a.id}" aria-label="${"res" === f.go ? "Reprendre" : "next" === f.go ? "Niveau suivant" : "Jouer"} : ${a.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.9l9.6-6.2c.6-.4.6-1.4 0-1.8L10.1 4.9c-.7-.4-1.6.1-1.6.9z"/></svg></button></div>`;
     })
     .join("");
-  return `<h2 class="s rjh"><span>Tes derniers jeux</span></h2><div class="rjs" role="list">${tl}</div>`;
+  let mp = [];
+  try {
+    mp = window.mpList ? mpList() : [];
+  } catch (x) {}
+  const me = mp.filter((t) => t.me).length,
+    on = "m" === rjTab,
+    E = (t) => ("function" == typeof esc ? esc(t) : String(t)),
+    tab = (v, a, h) =>
+      `<button class="rjtb" role="tab" id="rjtb-${v}" aria-selected="${a}" aria-controls="rjpn" data-a="rjTab" data-v="${v}">${h}</button>`,
+    pn = on
+      ? mp.length
+        ? `<div class="mpl rjmp">${mp.map((t) => `<button data-a="mpGo" data-v="${t.g}"><i>${t.ic}</i><span><b>${E(t.n)}</b><small>${E(t.w)}</small></span><em class="${t.me ? "" : "w"}">${t.me ? "À toi" : "En attente"}</em></button>`).join("")}</div>`
+        : '<p class="rjmp0">Aucune partie avec tes amis en ce moment. Lance une partie de Motuiles, d’Échecs ou de HoHo pour la retrouver ici.</p>'
+      : `<div class="rjs" role="list">${tl}</div>`;
+  return `<section class="rjsec"><div class="rjtabs" role="tablist" aria-label="Tes jeux">${tab("r", !on, "Tes derniers jeux")}${tab("m", on, `En cours${me ? ` <b>${me}</b>` : ""}`)}</div><div id="rjpn" role="tabpanel" aria-labelledby="rjtb-${on ? "m" : "r"}">${pn}</div></section>`;
 }
+/* onglets « Tes derniers jeux » / « En cours » : l'onglet choisi reste le même jusqu'à la fermeture de l'app */
+let rjTab = "r";
+act.rjTab = (v) => {
+  rjTab = "m" === v ? "m" : "r";
+  const s = document.querySelector(".rjsec");
+  if (s) {
+    s.outerHTML = recentCards();
+    const b = document.getElementById("rjtb-" + rjTab);
+    b && b.focus({ preventScroll: !0 });
+  }
+};
 act.rjp = (g) => {
   const e = rjList().find((t) => t.g === g);
   if (!e) return rjNew(g);
@@ -44211,7 +44303,8 @@ function home() {
     ),
     s = a.filter((t) => !t.soon && e.includes(t.id)),
     n = a.filter((e) => !s.includes(e));
-  ((app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">🔑 Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${xmBtn()}${window.ctBouton ? ctBouton() : ""}${wdBlock()}${recentCards()}${s.length ? `<h2 class="s shr"><span>Favoris</span>${window.mpLink ? mpLink() : ""}</h2><div class="grid fgrid">${s.map(t).join("")}</div>` : `<h2 class="s shr"><span>${XH ? "Veillée de Noël" : "Choisis ta veillée"}</span>${window.mpLink ? mpLink() : ""}</h2>`}${gSecs(n, t)}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`),
+  const rcH = recentCards();
+  ((app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">🔑 Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${xmBtn()}${window.ctBouton ? ctBouton() : ""}${wdBlock()}${rcH}${s.length ? `<h2 class="s shr"><span>Favoris</span>${!rcH && window.mpLink ? mpLink() : ""}</h2><div class="grid fgrid">${s.map(t).join("")}</div>` : `<h2 class="s shr"><span>${XH ? "Veillée de Noël" : "Choisis ta veillée"}</span>${!rcH && window.mpLink ? mpLink() : ""}</h2>`}${gSecs(n, t)}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`),
     XH || (gLockTiles(), gUnlockCheck()));
 }
 const xmG = (e) =>
@@ -104502,7 +104595,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1939 · gs1191";
+const APPV = "v1942 · gs1194";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -113844,6 +113937,7 @@ const snow = (e) => {
       } catch (e) {}
       return e;
     };
+    window.mpList = n;
     ((window.mpLink = () => {
       const e = n().filter((e) => e.me).length;
       return `<button class="mplk" data-a="mpOpen">Parties en cours${e ? ` <b>${e}</b>` : ""}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>`;
@@ -168166,6 +168260,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-18", "c", "🗂️", "Page des jeux : deux onglets en haut, « Tes derniers jeux » et « En cours » pour retrouver tes parties avec tes amis."],
     ["2026-12-18", "c", "🃏", "Jeux de cartes : le bouton Skins s’affiche tout de suite avec le reste du salon."],
     ["2026-12-18", "c", "🧵", "Jeux de réflexion : le plateau est posé sur un feutre bleu bordé d’une fine ligne dorée, et le salon s’allège : plus de carte, de grands onglets soulignés d’or. Relie les points montre son logo, ou celui de ton skin, sous un ciel de constellations, et un nouveau skin Crépuscule coûte 50 bulles."],
     ["2026-12-17", "n", "🎨", "Relie les points : 3 skins à débloquer avec tes bulles (Néon doux, Aube pastel, Phares), qui changent le lobby et la grille."],

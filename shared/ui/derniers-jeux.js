@@ -97,8 +97,33 @@ function recentCards() {
       return `<div class="rjw${0 === i ? " rj1" : ""}" role="listitem" style="--a:${a.a};--b:${a.b}"><button class="rjt" data-a="open" data-v="${a.id}" aria-label="${a.n}${f.t ? ", " + f.t : ""} : ouvrir le jeu"><span class="rji">${gScene(a.id, "rj" + i)}</span><b>${a.n}</b>${f.t ? `<span class="rjp">${f.t}</span>` : ""}</button><button class="rjg" data-a="rjp" data-v="${a.id}" aria-label="${"res" === f.go ? "Reprendre" : "next" === f.go ? "Niveau suivant" : "Jouer"} : ${a.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.9l9.6-6.2c.6-.4.6-1.4 0-1.8L10.1 4.9c-.7-.4-1.6.1-1.6.9z"/></svg></button></div>`;
     })
     .join("");
-  return `<h2 class="s rjh"><span>Tes derniers jeux</span></h2><div class="rjs" role="list">${tl}</div>`;
+  let mp = [];
+  try {
+    mp = window.mpList ? mpList() : [];
+  } catch (x) {}
+  const me = mp.filter((t) => t.me).length,
+    on = "m" === rjTab,
+    E = (t) => ("function" == typeof esc ? esc(t) : String(t)),
+    tab = (v, a, h) =>
+      `<button class="rjtb" role="tab" id="rjtb-${v}" aria-selected="${a}" aria-controls="rjpn" data-a="rjTab" data-v="${v}">${h}</button>`,
+    pn = on
+      ? mp.length
+        ? `<div class="mpl rjmp">${mp.map((t) => `<button data-a="mpGo" data-v="${t.g}"><i>${t.ic}</i><span><b>${E(t.n)}</b><small>${E(t.w)}</small></span><em class="${t.me ? "" : "w"}">${t.me ? "À toi" : "En attente"}</em></button>`).join("")}</div>`
+        : '<p class="rjmp0">Aucune partie avec tes amis en ce moment. Lance une partie de Motuiles, d’Échecs ou de HoHo pour la retrouver ici.</p>'
+      : `<div class="rjs" role="list">${tl}</div>`;
+  return `<section class="rjsec"><div class="rjtabs" role="tablist" aria-label="Tes jeux">${tab("r", !on, "Tes derniers jeux")}${tab("m", on, `En cours${me ? ` <b>${me}</b>` : ""}`)}</div><div id="rjpn" role="tabpanel" aria-labelledby="rjtb-${on ? "m" : "r"}">${pn}</div></section>`;
 }
+/* onglets « Tes derniers jeux » / « En cours » : l'onglet choisi reste le même jusqu'à la fermeture de l'app */
+let rjTab = "r";
+act.rjTab = (v) => {
+  rjTab = "m" === v ? "m" : "r";
+  const s = document.querySelector(".rjsec");
+  if (s) {
+    s.outerHTML = recentCards();
+    const b = document.getElementById("rjtb-" + rjTab);
+    b && b.focus({ preventScroll: !0 });
+  }
+};
 act.rjp = (g) => {
   const e = rjList().find((t) => t.g === g);
   if (!e) return rjNew(g);
