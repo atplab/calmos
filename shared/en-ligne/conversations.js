@@ -470,7 +470,7 @@ const cvTxt = (x, nm) =>
   "stk" === x.k
     ? "Sticker « " + (STK[x.s] ? STK[x.s].t || STK[x.s].l : "") + " »"
     : "inv" === x.k
-      ? (x.me ? "Tu as défié " + nm : nm + " te défie") + " " + CVG[x.g]
+      ? (x.me ? T("Tu as défié {n}", { n: nm }) : T("{n} te défie", { n: nm })) + " " + CVG[x.g]
       : x.x;
 const cvFv = (f) => {
   const m = (st.get("soc:me", null) || {}).cf || {};

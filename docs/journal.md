@@ -306,3 +306,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1949 · gs1201 : choix Langue visible (const Langue n'est pas sur window), déplacé dans Réglages › Son et affichage, sous Affichage.
 - v1950 · gs1202 : anglais, Social traduit (shared/langues/en/social.js : port, amis, profil, discussions, défis, déco de la semaine, compte, synchro).
 - v1951 · gs1203 : anglais, interface générale (en/interface.js : notifications, Noël, déblocages, visite guidée, règles des jeux) et histoires (en/histoire.js).
+- v1952 · gs1204 : anglais, cartes/marée/kiosque, mises à jour, musique, calendrier de l’avent (en/cartes.js) ; phrases avec un nom au milieu du Social entourées de T.

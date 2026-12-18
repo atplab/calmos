@@ -310,7 +310,7 @@
         );
       l.length && (bas = `<div class="df-cf">${l.join("")}</div>`);
     }
-    return `<section class="df-c"><p class="df-ey">${esc2(x.cree ? "Tu défies " + nm : nm + " te défie")}<span>${esc2(resteJ(x))}</span></p><h3 class="df-ti">${icJeu(x.g) ? `<i>${icJeu(x.g)}</i>` : ""}${esc2(nomJeu(x.g))} · niveau ${x.l + 1}</h3><div class="df-vs">${bo(
+    return `<section class="df-c"><p class="df-ey">${esc2(x.cree ? T("Tu défies {n}", { n: nm }) : T("{n} te défie", { n: nm }))}<span>${esc2(resteJ(x))}</span></p><h3 class="df-ti">${icJeu(x.g) ? `<i>${icJeu(x.g)}</i>` : ""}${esc2(nomJeu(x.g))} · niveau ${x.l + 1}</h3><div class="df-vs">${bo(
       avatar(x.f, p, " m"),
       val(x.o),
       nm + " · " + x.o.e + "/" + ESSAIS,
@@ -324,7 +324,7 @@
           ? "Tu as annulé le défi"
           : "Tu as refusé le défi"
         : x.cree
-          ? nm + " a refusé le défi"
+          ? T("{n} a refusé le défi", { n: nm })
           : nm + " a annulé le défi";
     if (!x.m.e) return "Défi terminé sans toi";
     const t =

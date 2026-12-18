@@ -89,7 +89,7 @@
         const t = socAddId(e),
           s = (SO.P[e] && SO.P[e].name) || "Ton ami";
         return "dup" === t
-          ? a(s + " est déjà dans tes amis.")
+          ? a(T("{n} est déjà dans tes amis.", { n: s }))
           : "max" === t
             ? a("Tu as atteint la limite de 30 amis.")
             : ((SO.in = ""),

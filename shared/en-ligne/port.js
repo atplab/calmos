@@ -778,7 +778,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     }).join("");
     return {
       k: M.map((x) => x.t + ":" + x.me).join(",") + "|0|" + M.length,
-      h: h || `<p class="pt-cvv">Aucun message pour l'instant. Dis bonjour à ${esc2(nm)} !</p>`,
+      h: h || `<p class="pt-cvv">${T("Aucun message pour l'instant. Dis bonjour à {n} !", { n: esc2(nm) })}</p>`,
     };
   }
   function bas(f) {
