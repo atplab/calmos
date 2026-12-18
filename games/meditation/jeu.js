@@ -608,7 +608,9 @@ function znH(s) {
   for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0;
   return h.toString(36);
 }
+const znLg = () => (typeof Langue != "undefined" && Langue.code) || "fr";
 function znNat() {
+  if (znLg() != "fr") return !1;
   return st.get("zn:nat", 0) === ZNATV;
 }
 function znNatOn() {
@@ -686,7 +688,7 @@ let ZVO = null;
 let ZVQ = 0;
 function znVoices() {
   if (!window.speechSynthesis) return [];
-  const V = speechSynthesis.getVoices().filter((v) => /^fr/i.test(v.lang)),
+  const V = speechSynthesis.getVoices().filter((v) => new RegExp("^" + znLg(), "i").test(v.lang)),
     sc = (v) =>
       (/natural|neural|premium|enhanced|wavenet|online/i.test(v.name) ? 6 : 0) +
       (/google/i.test(v.name) ? 3 : 0) +
@@ -706,6 +708,7 @@ function znVoice() {
 }
 function znSay(t) {
   if (!st.get("zn:voice", !0)) return;
+  t = T(t);
   if (znNatOn()) {
     try {
       window.speechSynthesis && speechSynthesis.cancel();
@@ -728,7 +731,7 @@ function znSay(t) {
     const nx = () => {
       if (q !== ZVQ || i >= parts.length) return;
       const u = new SpeechSynthesisUtterance(parts[i++]);
-      u.lang = v ? v.lang : "fr-FR";
+      u.lang = v ? v.lang : znLg() == "fr" ? "fr-FR" : "en-US";
       v && (u.voice = v);
       u.rate = rate;
       u.pitch = 0.96;
@@ -1608,7 +1611,7 @@ function znPre(id) {
  <b class="zh">Son d’ambiance</b><div class="znam2">${[["", "Aucun", "🔇"], ...ZSND.filter((s) => !["blanc", "rose", "brun"].includes(s[0]))].map(([k, n, ic]) => `<button class="${am === k ? "on" : ""}" data-a="znAm" data-v="${id}:${k}" title="${n}"><i>${ic}</i><span>${n.replace("Orage lointain", "Orage").replace("Bol chantant", "Bol").replace("Nuit d’été", "Nuit").replace("Feu de bois", "Feu")}</span></button>`).join("")}</div>
  <button class="tg zt${vo ? " on" : ""}" data-a="znVo" data-v="${id}"><span>Voix guidée${window.speechSynthesis || znNat() ? "" : "<small>Télécharge la Voix Calmos pour l’entendre ici</small>"}</span><i></i></button>${
    vo
-     ? `<div class="zndl2${znNat() ? " ok" : ""}"><span>🌙 <b>Voix Calmos</b><small>${znNat() ? "Téléchargée · marche hors ligne" : "Voix douce et posée, 3 Mo"}</small></span>${znNat() ? `<button data-a="znDx" data-v="${id}">Supprimer</button>` : `<button data-a="znDl" data-v="${id}">Télécharger</button>`}</div><p class="note zmini" id="zndlp">${znNat() ? "Voix SIWIS · Piper (CC-BY 4.0)" : ""}</p>${
+     ? `<div class="zndl2${znNat() ? " ok" : ""}"${znLg() != "fr" ? " hidden" : ""}><span>🌙 <b>Voix Calmos</b><small>${znNat() ? "Téléchargée · marche hors ligne" : "Voix douce et posée, 3 Mo"}</small></span>${znNat() ? `<button data-a="znDx" data-v="${id}">Supprimer</button>` : `<button data-a="znDl" data-v="${id}">Télécharger</button>`}</div><p class="note zmini" id="zndlp">${znNat() ? "Voix SIWIS · Piper (CC-BY 4.0)" : ""}</p>${
          znNat() || window.speechSynthesis
            ? `<div class="zr"><b>Voix <small class="ztts">TTS</small></b><select id="znvs">${znNat() ? `<option value="@nat"${znNatOn() ? " selected" : ""}>🌙 Voix Calmos</option>` : ""}${
                window.speechSynthesis
@@ -1980,9 +1983,9 @@ function znActs() {
         const V = znVoices(),
           vv = znVoice(),
           u = new SpeechSynthesisUtterance(
-            "Bonjour. Installe-toi confortablement, et respire tranquillement.",
+            T("Bonjour. Installe-toi confortablement, et respire tranquillement."),
           );
-        u.lang = vv ? vv.lang : "fr-FR";
+        u.lang = vv ? vv.lang : znLg() == "fr" ? "fr-FR" : "en-US";
         u.rate = st.get("zn:vrate", 0.8);
         u.pitch = 0.96;
         vv && (u.voice = vv);
