@@ -305,3 +305,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1948 · gs1200 : anglais, aquarium traduit (shared/langues/en/aquarium.js, aquarium-fiches.js : interface, noms, fiches des espèces, décors).
 - v1949 · gs1201 : choix Langue visible (const Langue n'est pas sur window), déplacé dans Réglages › Son et affichage, sous Affichage.
 - v1950 · gs1202 : anglais, Social traduit (shared/langues/en/social.js : port, amis, profil, discussions, défis, déco de la semaine, compte, synchro).
+- v1951 · gs1203 : anglais, interface générale (en/interface.js : notifications, Noël, déblocages, visite guidée, règles des jeux) et histoires (en/histoire.js).
