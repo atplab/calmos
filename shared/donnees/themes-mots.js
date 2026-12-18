@@ -1,4 +1,4 @@
-const THM = [
+const THM = LGD("THM", [
   {
     "n": "Hiver",
     "w": [
@@ -7476,4 +7476,4 @@ const THM = [
       ["ECHEVEAU", "Fil enroulé"],
     ],
   },
-];
+]);

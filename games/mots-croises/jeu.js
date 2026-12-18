@@ -1,5 +1,5 @@
 // Mots croisés (id « croises ») : grilles CW, génération cwGen et le jeu pCross(r).
-const CW = [
+const CW = LGD("CW", [
   [
     ["LEWIS", "Auteur des Chroniques de Narnia", 4, 0, "h"],
     ["POLE", "1929 : l’aviateur Richard Byrd survole le … Sud", 1, 1, "v"],
@@ -463,7 +463,7 @@ const CW = [
     ["AMOUR", "Sentiment que l’on offre aux siens", 0, 6, "v"],
     ["PAIX", "Grande tranquillité, sans conflit", 1, 0, "h"],
   ],
-];
+]);
 function pCross(e) {
   const t = LVX(CW, "croises", (a) => (a >= 1e9 ? cwGenX(a) : cwGen(a))).map((e, t) => ({
       w: e[0],
@@ -652,7 +652,7 @@ function pCross(e) {
     g());
 }
 /* Grilles de Noël générées (niveaux de fêtes 11 à 20) */
-const CWX = [
+const CWX = LGD("CWX", [
   ["SAPIN", "Arbre qu’on décore"],
   ["GUIRLANDE", "Elle clignote autour du sapin"],
   ["BOULE", "Décoration ronde et brillante"],
@@ -703,7 +703,7 @@ const CWX = [
   ["FESTIN", "Repas de fête"],
   ["VEILLEE", "Soirée passée au coin du feu"],
   ["CARILLON", "Ensemble de cloches"],
-];
+]);
 function cwGenX(a) {
   const n = a - 1e9,
     R = rng(7717 * n + 41),

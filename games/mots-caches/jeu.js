@@ -9,7 +9,7 @@ const MSN = [
   10, 11, 10, 10, 11, 10, 11, 10, 10, 11, 10, 10, 10, 11, 11, 10, 11, 11, 10, 11, 11, 10, 11, 11, 7, 7, 9, 8,
   8, 9, 9, 9, 9, 9,
 , 9, 10, 10, 11, 11, 11, 12, 12, 12, 12];
-const MSL = [
+const MSL = LGD("MSL", [
   ["AURORE", "PLAID", "ASTRE", "REVE"],
   ["BOUGIE", "COCON", "GIVRE", "TAPIS"],
   ["SILENCE", "VEILLE", "FROID", "LAMPE", "SOMMEIL"],
@@ -197,7 +197,7 @@ const MSL = [
   ["CHEMINEE", "CHAUSSETTE", "BONNET", "ECHARPE", "MITAINE", "PANTOUFLE"],
   ["REVEILLON", "FESTIN", "DINDE", "MARRON", "BUCHE", "NOUGAT", "TRUFFE"],
   ["CHORALE", "CANTIQUE", "CLOCHE", "CARILLON", "MELODIE", "CHANSON", "VEILLEE"],
-  ["MINUIT", "SOUHAIT", "PARTAGE", "FAMILLE", "AMITIE", "SURPRISE", "EMERVEILLE"]];
+  ["MINUIT", "SOUHAIT", "PARTAGE", "FAMILLE", "AMITIE", "SURPRISE", "EMERVEILLE"]]);
 function msBuild(e) {
   if (msP && msP.l === e) return msP;
   const E0 = e;
