@@ -23,7 +23,7 @@
       { sel: "#wdg", t: "Bienvenue dans le <b>Mot du jour</b> ! Devine le mot de <b>5 lettres</b> en 6 essais." },
       {
         sel: "#wdk",
-        pre: () => (W = ["NEIGE", "CARTE", "SALON"].find((w) => w !== wKey(wdRead().d))),
+        pre: () => (W = LGD("WDTU", ["NEIGE", "CARTE", "SALON"]).find((w) => w !== wKey(wdRead().d))),
         geste: "toucher",
         cible: touche,
         until: () => wdRead().g.length > 0 && !wdLock,

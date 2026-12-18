@@ -63,6 +63,7 @@ async function scrSearch() {
         x.id !== SO.uid &&
         SOK.test(x.id) &&
         !/^♟/.test(x.n) &&
+        (/^\u2061en/.test(x.n) ? "en" : "fr") === scrLg() &&
         !(SC.G[x.id] && !SC.G[x.id].e) &&
         Date.now() - x.t < 30 * 864e5,
     );
@@ -93,7 +94,7 @@ async function scrSearch() {
         scrWatch(c.id));
       return scrOpen(c.id);
     }
-    (await __fb.mmPut(me.name || "Joueur"),
+    (await __fb.mmPut((scrLg() === "fr" ? "" : "\u2061" + scrLg()) + (me.name || "Joueur").slice(0, 21)),
       st.set("scr:mm", Date.now()),
       (SC.mmMsg =
         "Personne n’attend pour l’instant : ta demande est enregistrée. Le prochain joueur qui cherche une partie tombera sur toi."));
@@ -337,6 +338,9 @@ window.addEventListener("resize", () => {
 });
 function scrOpen(e) {
   if ((scrInstall(), !SO.uid)) return scrHub();
+  const gL = SC.G && SC.G[e] ? SC.G[e].lg || "fr" : "";
+  if (gL && gL !== scrLg())
+    return ((SC.mmMsg = T(gL === "fr" ? "Cette partie se joue en français : choisis le français dans Réglages pour la continuer." : "Cette partie se joue en anglais : choisis l’anglais dans Réglages pour la continuer.")), scrHub());
   ((cur = "scrabble"), nv("games"), theme("scrabble"), ($("#nav").hidden = !0), (SC.zoom = !1));
   SC.zl = 1;
   (Object.assign(SC, {

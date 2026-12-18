@@ -47,6 +47,11 @@ const Langue = (() => {
     },
   };
 })();
+/* Données propres à une langue (listes de mots…) : LANGUES.<code>.donnees[nom], sinon la version française. */
+function LGD(k, fr) {
+  const d = LANGUES[Langue.code] && LANGUES[Langue.code].donnees;
+  return d && k in d ? d[k] : fr;
+}
 function T(s, v) {
   const L = LANGUES[Langue.code];
   let r = (L && L.mots[s]) || s;

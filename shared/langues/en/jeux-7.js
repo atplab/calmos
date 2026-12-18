@@ -193,3 +193,7 @@ Object.assign(LANGUES.en.mots, {
   "Journal des pierres": "Stone journal", "Heure réelle": "Real time", "Moment de la journée :": "Time of day:", "Le lac, vu depuis la berge": "The lake, seen from the shore", "Moment de la journée": "Time of day", "Replier le menu": "Fold the menu",
   "Ton appareil n’arrive pas à afficher le lac en 3D.": "Your device can’t display the lake in 3D.", "Revenir aux ricochets": "Back to skipping", "Glisse vers le lac pour lancer": "Slide toward the lake to throw",
 });
+Object.assign(LANGUES.en.mots, {
+  "Cette partie se joue en français : choisis le français dans Réglages pour la continuer.": "This game is played in French: choose French in Settings to continue it.",
+  "Cette partie se joue en anglais : choisis l’anglais dans Réglages pour la continuer.": "This game is played in English: choose English in Settings to continue it.",
+});
