@@ -537,3 +537,12 @@ body.ctRepli .ctBord {
 .ctHaut {
   touch-action: pan-x;
 }
+/* menu replié : pas de fondu (sur Android, un fondu à 0 laissait le menu invisible mais touchable et effaçait l'écran) ; il glisse puis devient vraiment absent */
+.ctHaut {
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s;
+}
+body.ctRepli .ctHaut {
+  opacity: 1;
+  visibility: hidden;
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s 0.45s;
+}

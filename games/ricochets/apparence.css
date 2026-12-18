@@ -1617,3 +1617,12 @@ body.rcCharge .rcModes {
 .rcHaut {
   touch-action: pan-x;
 }
+/* menu replié : pas de fondu (menu invisible mais touchable sur Android) ; il glisse puis devient vraiment absent */
+.rcHaut {
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s;
+}
+body.rcRepli .rcHaut {
+  opacity: 1;
+  visibility: hidden;
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s 0.45s;
+}

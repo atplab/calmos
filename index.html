@@ -8582,6 +8582,15 @@ body.ctRepli .ctBord {
 .ctHaut {
   touch-action: pan-x;
 }
+/* menu replié : pas de fondu (sur Android, un fondu à 0 laissait le menu invisible mais touchable et effaçait l'écran) ; il glisse puis devient vraiment absent */
+.ctHaut {
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s;
+}
+body.ctRepli .ctHaut {
+  opacity: 1;
+  visibility: hidden;
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s 0.45s;
+}
 
 .pt-hoho {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.14' stroke-width='3'%3E%3Crect x='14' y='18' width='26' height='38' rx='5' transform='rotate(-12 27 37)'/%3E%3Crect x='74' y='66' width='26' height='38' rx='5' transform='rotate(14 87 85)'/%3E%3C/g%3E%3C/svg%3E");
@@ -41274,7 +41283,11 @@ ${bas}
     OBS.observe(app, { childList: !0 });
     window.scrollTo(0, 0);
   }
+  let repliT = 0;
   const repli = (x) => {
+    // pas d'aller-retour : un second ordre dans la foulée (double toucher, geste + clic) est ignoré
+    if (!!x !== document.body.classList.contains("ctRepli") && Date.now() - repliT < 450) return;
+    repliT = Date.now();
     document.body.classList.toggle("ctRepli", !!x);
     st.set("ctm:repli", x ? 1 : 0);
     const d = $("#ctDd");
@@ -104487,7 +104500,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1937 · gs1189";
+const APPV = "v1938 · gs1190";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -158582,7 +158595,11 @@ const RC_NIVEAUX = [];
       etat.mode === "libre" && P.s === "main" && (r.n || 0) < 3 && !etat.lancers && !(window.TU && TU.busy()),
     );
   }
+  let repliT = 0;
   function repli(v) {
+    // pas d'aller-retour : un second ordre inverse dans la foulée est ignoré
+    if (!!v !== document.body.classList.contains("rcRepli") && Date.now() - repliT < 450) return;
+    repliT = Date.now();
     etat.repli = v ? 1 : 0;
     document.body.classList.toggle("rcRepli", !!v);
     const r = sauve.get("reglages");
@@ -164247,6 +164264,15 @@ body.rcCharge .rcModes {
 
 .rcHaut {
   touch-action: pan-x;
+}
+/* menu replié : pas de fondu (menu invisible mais touchable sur Android) ; il glisse puis devient vraiment absent */
+.rcHaut {
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s;
+}
+body.rcRepli .rcHaut {
+  opacity: 1;
+  visibility: hidden;
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s 0.45s;
 }
 </style><style>/* Bouchons au ponton : écran de jeu. La scène (#cnlc) couvre tout l'écran ; l'interface DOM flotte par-dessus. */
 .cnl {
@@ -174462,7 +174488,8 @@ body.calm #tuc.blk .tup.tunu {
 <script>/* Menus repliables (Regarde bien, Ricochets) :
    glisser vers le bas sur la poignée (.ctBord, .rcBord) ouvre le menu, comme un toucher ;
    glisser vers le haut sur le menu ouvert (.ctHaut, .rcHaut) le referme, comme son bouton Masquer.
-   Le geste ne va pas à la scène. */
+   Le geste n'agit qu'au lâcher, après un vrai glissement (≥ 28 px, surtout vertical) : un simple toucher
+   reste un clic normal. Juste après une ouverture ou une fermeture, aucun autre geste n'est pris (rebond). */
 (() => {
   const Z = [
     [".ctBord,.rcBord", 1, (b) => b],
@@ -174473,16 +174500,17 @@ body.calm #tuc.blk .tup.tunu {
     el = null,
     y0 = 0,
     x0 = 0,
+    id = null,
     sans = 0;
   addEventListener(
     "pointerdown",
     (e) => {
       z = null;
+      if (Date.now() < sans) return;
       for (const q of Z) {
         const b = e.target.closest && e.target.closest(q[0]);
         if (b) {
-          (z = q), (el = b), (y0 = e.clientY), (x0 = e.clientX);
-          q[1] > 0 && e.stopPropagation();
+          (z = q), (el = b), (y0 = e.clientY), (x0 = e.clientX), (id = e.pointerId);
           break;
         }
       }
@@ -174490,24 +174518,22 @@ body.calm #tuc.blk .tup.tunu {
     !0,
   );
   addEventListener(
-    "pointermove",
+    "pointerup",
     (e) => {
-      if (!z) return;
-      z[1] > 0 && e.stopPropagation();
-      const dy = (e.clientY - y0) * z[1];
-      if (dy > 12 && dy > Math.abs(e.clientX - x0)) {
-        const b = z[2](el);
-        z = null;
-        e.stopPropagation();
-        if (b && b.isConnected) (sans = Date.now() + 500), b.click();
-      }
+      if (!z || e.pointerId !== id) return (z = null);
+      const q = z,
+        dy = (e.clientY - y0) * q[1];
+      z = null;
+      if (dy < 28 || dy < Math.abs(e.clientX - x0) * 1.5) return;
+      const b = q[2](el);
+      if (!b || !b.isConnected) return;
+      // le clic natif qui suit ce lâcher est absorbé : le geste a déjà agi
+      sans = Date.now() + 600;
+      b.click();
     },
     !0,
   );
-  const fin = () => (z = null);
-  addEventListener("pointerup", fin, !0);
-  addEventListener("pointercancel", fin, !0);
-  // pas de clic sur un bouton du menu à la fin d'un glissement qui l'a refermé
+  addEventListener("pointercancel", () => (z = null), !0);
   addEventListener(
     "click",
     (e) => {

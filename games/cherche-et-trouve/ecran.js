@@ -646,7 +646,11 @@ ${bas}
     OBS.observe(app, { childList: !0 });
     window.scrollTo(0, 0);
   }
+  let repliT = 0;
   const repli = (x) => {
+    // pas d'aller-retour : un second ordre dans la foulée (double toucher, geste + clic) est ignoré
+    if (!!x !== document.body.classList.contains("ctRepli") && Date.now() - repliT < 450) return;
+    repliT = Date.now();
     document.body.classList.toggle("ctRepli", !!x);
     st.set("ctm:repli", x ? 1 : 0);
     const d = $("#ctDd");

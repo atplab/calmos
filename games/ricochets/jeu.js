@@ -1356,7 +1356,11 @@ const RC_NIVEAUX = [];
       etat.mode === "libre" && P.s === "main" && (r.n || 0) < 3 && !etat.lancers && !(window.TU && TU.busy()),
     );
   }
+  let repliT = 0;
   function repli(v) {
+    // pas d'aller-retour : un second ordre inverse dans la foulée est ignoré
+    if (!!v !== document.body.classList.contains("rcRepli") && Date.now() - repliT < 450) return;
+    repliT = Date.now();
     etat.repli = v ? 1 : 0;
     document.body.classList.toggle("rcRepli", !!v);
     const r = sauve.get("reglages");

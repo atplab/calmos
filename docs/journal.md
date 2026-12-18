@@ -292,3 +292,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1935 (gs1187) : Relie les points, fond Actuel : plus de constellation sur le titre, les textes ou les skins ; il en reste deux petites, à gauche et à droite du logo du lobby. Fichier : games/relie-les-points/skins.js.
 - v1936 (gs1188) : Relie les points, fond Actuel : une constellation revient vers le bas, à gauche des boutons Niveaux et Règles, sans passer sur les skins. Fichier : games/relie-les-points/skins.js.
 - v1937 (gs1189) : Relie les points, fond Actuel : la constellation du bas remonte un peu. Fichier : games/relie-les-points/skins.js.
+- v1938 · gs1190 : poignée du menu plus sûre (geste au lâcher, garde 450 ms contre l'aller-retour) dans Regarde bien et Ricochets. Menu replié sans fondu (plus de menu invisible mais touchable).

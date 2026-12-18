@@ -1,7 +1,8 @@
 /* Menus repliables (Regarde bien, Ricochets) :
    glisser vers le bas sur la poignée (.ctBord, .rcBord) ouvre le menu, comme un toucher ;
    glisser vers le haut sur le menu ouvert (.ctHaut, .rcHaut) le referme, comme son bouton Masquer.
-   Le geste ne va pas à la scène. */
+   Le geste n'agit qu'au lâcher, après un vrai glissement (≥ 28 px, surtout vertical) : un simple toucher
+   reste un clic normal. Juste après une ouverture ou une fermeture, aucun autre geste n'est pris (rebond). */
 (() => {
   const Z = [
     [".ctBord,.rcBord", 1, (b) => b],
@@ -12,16 +13,17 @@
     el = null,
     y0 = 0,
     x0 = 0,
+    id = null,
     sans = 0;
   addEventListener(
     "pointerdown",
     (e) => {
       z = null;
+      if (Date.now() < sans) return;
       for (const q of Z) {
         const b = e.target.closest && e.target.closest(q[0]);
         if (b) {
-          (z = q), (el = b), (y0 = e.clientY), (x0 = e.clientX);
-          q[1] > 0 && e.stopPropagation();
+          (z = q), (el = b), (y0 = e.clientY), (x0 = e.clientX), (id = e.pointerId);
           break;
         }
       }
@@ -29,24 +31,22 @@
     !0,
   );
   addEventListener(
-    "pointermove",
+    "pointerup",
     (e) => {
-      if (!z) return;
-      z[1] > 0 && e.stopPropagation();
-      const dy = (e.clientY - y0) * z[1];
-      if (dy > 12 && dy > Math.abs(e.clientX - x0)) {
-        const b = z[2](el);
-        z = null;
-        e.stopPropagation();
-        if (b && b.isConnected) (sans = Date.now() + 500), b.click();
-      }
+      if (!z || e.pointerId !== id) return (z = null);
+      const q = z,
+        dy = (e.clientY - y0) * q[1];
+      z = null;
+      if (dy < 28 || dy < Math.abs(e.clientX - x0) * 1.5) return;
+      const b = q[2](el);
+      if (!b || !b.isConnected) return;
+      // le clic natif qui suit ce lâcher est absorbé : le geste a déjà agi
+      sans = Date.now() + 600;
+      b.click();
     },
     !0,
   );
-  const fin = () => (z = null);
-  addEventListener("pointerup", fin, !0);
-  addEventListener("pointercancel", fin, !0);
-  // pas de clic sur un bouton du menu à la fin d'un glissement qui l'a refermé
+  addEventListener("pointercancel", () => (z = null), !0);
   addEventListener(
     "click",
     (e) => {
