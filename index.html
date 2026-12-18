@@ -105301,7 +105301,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1946 · gs1198";
+const APPV = "v1947 · gs1199";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -246306,6 +246306,7 @@ body.calm:has(#app .rg2) {
     })();
     const kb = "azerty" === p.kbd ? "azerty" : "qwerty";
     return (
+      langue() +
       ligne(
         "Mode calme",
         "Animations adoucies et moins de distractions. Les jeux plus dynamiques demandent une confirmation avant de s’ouvrir.",
@@ -246377,7 +246378,6 @@ body.calm:has(#app .rg2) {
         T("Les bulles qui montent derrière les pages"),
         sw(p.snow, 'data-a="tg" data-v="snow"', T("Bulles animées")),
       ) +
-      langue() +
       ips()
     );
   }

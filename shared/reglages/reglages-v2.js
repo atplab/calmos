@@ -54,6 +54,7 @@
     })();
     const kb = "azerty" === p.kbd ? "azerty" : "qwerty";
     return (
+      langue() +
       ligne(
         "Mode calme",
         "Animations adoucies et moins de distractions. Les jeux plus dynamiques demandent une confirmation avant de s’ouvrir.",
@@ -125,7 +126,6 @@
         T("Les bulles qui montent derrière les pages"),
         sw(p.snow, 'data-a="tg" data-v="snow"', T("Bulles animées")),
       ) +
-      langue() +
       ips()
     );
   }
