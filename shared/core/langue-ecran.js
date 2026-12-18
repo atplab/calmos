@@ -1,6 +1,6 @@
 /* v1946 : traduction automatique de l'écran. Hors français, tout texte affiché (nœud texte, aria-label, title,
    placeholder) dont la version française exacte est dans le dictionnaire est remplacé, même s'il n'est pas entouré
-   de T(). Les clés avec {x} servent de modèles : "Niveau {n}" traduit « Niveau 12 ».
+   de T(). Les clés avec {x} servent de modèles : "Niveau {n}" traduit « Niveau 12 » ; {nom…} accepte un nom propre gardé tel quel.
    Exclure une zone (noms de joueurs, messages, mots d'un jeu de mots) : attribut translate="no" ou classe notranslate. */
 (() => {
   if (Langue.code === "fr") return;
@@ -24,7 +24,8 @@
       for (const [re, noms, t] of MOD) {
         const m = c.match(re);
         // une valeur avec des lettres doit être elle-même traduite, sinon on garderait du français au milieu
-        if (m && m.slice(1).every((v) => !/[A-Za-zÀ-ÿ]/.test(v) || D[v])) {
+        // {nom…} : nom propre (joueur, carte, objet…) gardé tel quel s'il n'est pas au dictionnaire
+        if (m && m.slice(1).every((v, i) => !/[A-Za-zÀ-ÿ]/.test(v) || D[v] || /^nom/.test(noms[i]))) {
           r = t.replace(/\{(\w+)\}/g, (x, n) => {
             const i = noms.indexOf(n);
             return i < 0 ? x : D[m[i + 1]] || m[i + 1];

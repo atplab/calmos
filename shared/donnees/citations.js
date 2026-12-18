@@ -1,4 +1,4 @@
-const Q = [
+const Q = LGD("Q", [
   "Chaque flocon tombe sans se presser, et pourtant la neige couvre tout.",
   "Ce soir, il suffit de respirer lentement. Le reste attendra le matin.",
   "Le silence n’est pas un vide : c’est une couverture.",
@@ -29,4 +29,4 @@ const Q = [
   "Le sommeil est une forêt tranquille où personne ne te presse.",
   "Ferme les volets, éteins les écrans, et laisse la nuit faire le reste.",
   "Il y a de la beauté dans les choses qui prennent leur temps.",
-];
+]);
