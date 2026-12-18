@@ -304,3 +304,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1947 · gs1199 : ligne Langue en tête de Réglages > Jeux (onglet ouvert par défaut).
 - v1948 · gs1200 : anglais, aquarium traduit (shared/langues/en/aquarium.js, aquarium-fiches.js : interface, noms, fiches des espèces, décors).
 - v1949 · gs1201 : choix Langue visible (const Langue n'est pas sur window), déplacé dans Réglages › Son et affichage, sous Affichage.
+- v1950 · gs1202 : anglais, Social traduit (shared/langues/en/social.js : port, amis, profil, discussions, défis, déco de la semaine, compte, synchro).
