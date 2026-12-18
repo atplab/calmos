@@ -1,5 +1,5 @@
 // Quiz (id « quiz ») : questions QZ/QZX, tirage qzPool/qzDeck, génération QGEN, écran pQuiz.
-const QZ = [
+const QZ = LGD("QZ", [
   [
     "Quelle est la capitale de l’Australie ?",
     ["Canberra", "Sydney", "Melbourne", "Perth"],
@@ -159,8 +159,8 @@ const QZ = [
     ["La Grande Barrière de corail", "Le récif de Belize", "Le récif de la mer Rouge", "Le récif de Floride"],
     "Il se trouve au large de l’Australie et mesure plus de 2 000 km.",
   ],
-];
-const QZX = [
+]);
+const QZX = LGD("QZX", [
   [
     "Quels animaux tirent le traîneau du père Noël ?",
     ["Des rennes", "Des chevaux", "Des loups", "Des bœufs"],
@@ -207,7 +207,7 @@ const QZX = [
     ["Le Groenland", "L’Islande", "Madagascar", "Bornéo"],
     "",
   ],
-];
+]);
 const qzFr = (e) =>
   String(e)
     .replace(/ ([?!:;»])/g, " $1")
@@ -227,6 +227,8 @@ function QGEN() {
         R,
       ).slice(0, n),
     Q = [];
+  const EN = LGD("QGEN", null);
+  if (EN) return (EN(Q, R, pk), (QG0 = Q));
   const CAP = [
       ["la France", "Paris"],
       ["la Belgique", "Bruxelles"],

@@ -314,3 +314,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1957 · gs1209 : anglais, thèmes des mots cachés et des mots croisés (en/donnees-themes.js : THM 140 thèmes, MSL et CW de Noël, CWX).
 - v1958 · gs1210 : anglais, roue de mots et anagrammes (en/donnees-roue.js : WFR ~3150 mots courants écrits à la main et filtrés par ENABLE, L, LB, ANL2).
 - v1959 · gs1211 : anglais, phrases mystères (en/donnees-phrases.js : 74 modèles PHT, MYS de Noël, leurres PHD).
+- v1960 · gs1212 : anglais, quiz (en/donnees-quiz.js : QZ 39, QZX 10, QGEN anglais : capitales, petits des animaux, cris, tables).
