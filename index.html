@@ -185243,6 +185243,33 @@ body.calm .wlf .wlart {
 .pcfo{animation:pcfo 1.4s linear infinite}
 @keyframes pcfo{to{stroke-dashoffset:-14}}
 @media (prefers-reduced-motion:reduce){.pcbr,.pcsc,.pcno,.pcbu,.pcfl,.pcvn,.pcch,.pcst,.pcfo{animation:none}}
+/* Roi des fromages (ck40, v1945, style aquarium v1946) : animations à lui seul. Origines en unités du dessin (repère 120×80). */
+.rdfmo{animation:rdfmo 4.6s ease-in-out infinite}
+.rdflv{animation:rdflv 4.6s ease-in-out infinite}
+@keyframes rdfmo{0%,30%,100%{d:path("M78 44L90.76 36.52A25 25 0 1 0 87.65 52.5Z")}40%,48%,62%{d:path("M78 44L90.76 43.48A25 25 0 1 0 90.26 46.05Z")}44%,56%{d:path("M78 44L90.98 39.13A25 25 0 1 0 89.18 49.37Z")}}
+@keyframes rdflv{0%,30%,100%{d:path("M90.76 36.52L78 44L87.65 52.5")}40%,48%,62%{d:path("M90.76 43.48L78 44L90.26 46.05")}44%,56%{d:path("M90.98 39.13L78 44L89.18 49.37")}}
+.rdfcr{transform-origin:0 0;animation:rdfcr 3.8s ease-in-out infinite}
+@keyframes rdfcr{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(5deg) translateY(-.8px)}}
+.rdfgm{animation:rdfgm 2.2s ease-in-out infinite alternate}
+@keyframes rdfgm{from{filter:brightness(.85)}to{filter:brightness(1.5)}}
+.rdfcp{transform-origin:70px 15px;animation:rdfcp 3.2s ease-in-out infinite}
+@keyframes rdfcp{0%,100%{transform:rotate(0) skewX(0)}50%{transform:rotate(-3deg) skewX(6deg) scaleY(.96)}}
+.rdfqu{transform-origin:44px 40px;animation:rdfqu 1.6s ease-in-out infinite}
+@keyframes rdfqu{0%,100%{transform:rotate(-8deg) skewY(2deg)}50%{transform:rotate(8deg) skewY(-2deg)}}
+.rdfna{transform-origin:58px 63px;animation:rdfqu 2.4s ease-in-out infinite reverse}
+.rdfpe{transform-origin:72.6px 47.4px;animation:rdfpe .9s ease-in-out infinite alternate}
+@keyframes rdfpe{from{transform:rotate(-12deg)}to{transform:rotate(16deg)}}
+.rdflk{animation:rdflk 7s ease-in-out infinite}
+@keyframes rdflk{0%,18%,100%{transform:translate(0,0)}28%,42%{transform:translate(.6px,-.4px)}54%,68%{transform:translate(-.7px,.3px)}80%,92%{transform:translate(.3px,.5px)}}
+.rdfsh{animation:rdfsh 4s ease-in-out infinite}
+@keyframes rdfsh{0%,100%{opacity:.3}50%{opacity:.65}}
+.rdfdg{transform-origin:66px 63px;animation:rdfdg 5s ease-in infinite}
+@keyframes rdfdg{0%,8%{transform:scaleY(.35)}70%{transform:scaleY(1.15)}78%,100%{transform:scaleY(.35)}}
+.rdfgt{animation:rdfgt 5s ease-in infinite;opacity:0}
+@keyframes rdfgt{0%,70%{opacity:0;transform:translateY(0)}74%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(12px)}}
+.rdfbu{animation:rdfbu 6.5s ease-out infinite;opacity:0}
+@keyframes rdfbu{0%,62%{opacity:0;transform:translateY(0) scale(.4)}70%{opacity:.95;transform:translateY(-2px) scale(1)}100%{opacity:0;transform:translateY(-14px) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.rdfmo,.rdflv,.rdfcr,.rdfgm,.rdfcp,.rdfqu,.rdfna,.rdfpe,.rdflk,.rdfsh,.rdfdg,.rdfgt,.rdfbu{animation:none}}
 /* boutons du monde Cuisine : titre du monde et Vendre en cuivre de casserole (au lieu du bleu marine de l'app) */
 body:not(#zz):not(#zy) .pewd4 .pet b.pewt,
 body:not(#zz):not(#zy) .pewd4 .sb:not(.buy) {
@@ -190046,27 +190073,87 @@ body:not(#zz):not(#zy) .pewd4 .sb.buy {
         eye(84, 36)
       );
     };
-    // 40 Roi des fromages (légendaire)
+    // 40 Roi des fromages (légendaire, refait v1945, style aquarium v1946) : une meule entière vue de face, avec son
+    // épaisseur de croûte, entamée devant (la part qui manque = la bouche), pâte à trous en relief, œil à iris et reflets,
+    // queue et nageoires à rayons comme les poissons de l'aquarium, couronne d'or posée de biais sur la croûte, cape de
+    // velours bleu à hermine attachée sous la couronne et drapée sur le dos.
+    // Animations propres (rdf*, monde-cuisine.css) : il mâchouille, la couronne se balance, les pierres scintillent,
+    // la cape ondule, la queue bat, la nageoire rame, le fromage coule sous le ventre, des bulles sortent des trous.
     D.ck40 = () => {
-      const s = El(60, 42, 40, 26, "#000");
+      const f = (n) => +n.toFixed(2),
+        rays = (x, y, pts, c, o = 0.45, w = 0.6) =>
+          `<g stroke="${c}" stroke-width="${w}" opacity="${o}" fill="none" stroke-linecap="round">${pts.map(([a, b]) => `<path d="M${x} ${y}Q${f((x + a) / 2)} ${f((y + b) / 2 + (b - y) * 0.08)} ${a} ${b}"/>`).join("")}</g>`,
+        MO = "M78 44L90.76 36.52A25 25 0 1 0 87.65 52.5Z",
+        LV = "M90.76 36.52L78 44L87.65 52.5",
+        H = [[53, 30, 4.4], [60, 53, 4.8], [47, 44, 2.9], [65, 22, 2.2], [67, 40, 2.6], [73, 57, 2], [45, 33, 1.7], [51, 59, 1.9]],
+        hole = ([x, y, r]) =>
+          C(x, y, r, "url(#ck40o)") + P(`M${f(x - r * 0.86)} ${f(y + r * 0.2)}a${f(r * 0.88)} ${f(r * 0.88)} 0 0 0 ${f(r * 1.72)} 0a${f(r)} ${f(r * 0.7)} 0 0 1 ${f(-r * 1.72)} 0z`, "#fff6cc", ' opacity=".85"'),
+        gem = (x, y, r, c) => C(x, y, r + 0.35, "#8a5a10") + C(x, y, r, c) + C(x - r * 0.35, y - r * 0.35, r * 0.38, "#fff", 0.9);
       return (
-        `<defs>${rg("ck40h", [[0, "#ffe9a0", 0.7], [1, "#ffd36b", 0]])}${lg("ck40g", [[0, "#ffe48a"], [0.6, "#f2c040"], [1, "#c8901e"]])}${lg("ck40v", [[0, "#9ae8ff"], [1, "#3a8aff"]], 0)}</defs>` +
-        El(60, 40, 58, 40, "url(#ck40h)") +
-        P("M22 42l-18 -18q6 18 0 36z", "#e0aa2a") +
-        P("M22 42l-18 -18q6 18 0 36z", "none", ' stroke="#b8801a" stroke-width="1.2"') +
-        P("M46 58q4 14 16 14q-4 -6 -4 -14z", "#e0aa2a") +
-        El(60, 42, 40, 26, "url(#ck40g)") +
-        P("M20 46q40 22 80 0q-6 16 -40 22q-34 -4 -40 -22z", "#fff0b0", ' opacity=".7"') +
-        `<g class="pcvn">${["M24 36q10 6 18 0t16 6t16 -4t14 4", "M30 50q8 -6 16 2t16 -2t14 6", "M40 26q8 4 14 -2t14 4"].map((d) => L(d, "url(#ck40v)", 2.4) + L(d, "#e8fbff", 0.8)).join("")}</g>` +
-        [[36, 44, 3], [70, 54, 2.6], [80, 30, 2]].map(([x, y, r]) => C(x, y, r, "#d8a828")).join("") +
-        P("M64 16l4 -12 6 8 6 -10 4 10 6 -8 2 14z", "#f2c040") +
-        P("M64 16l4 -12 6 8 6 -10 4 10 6 -8 2 14z", "none", ' stroke="#a8781a" stroke-width="1.2"') +
-        C(74, 9, 1.8, "#3a8aff") +
-        C(80, 6, 1.6, "#ff5a6a") +
-        C(86, 10, 1.6, "#3a8aff") +
-        shine("ck40c", s) +
-        spark(6, 60, 40, 44, 28, 40) +
-        eye(88, 36, 4)
+        `<defs>${rg("ck40h", [[0, "#ffe9a0", 0.6], [1, "#ffd36b", 0]])}` +
+        rg("ck40p", [[0, "#fffae0"], [0.55, "#ffe684"], [1, "#f4bf4c"]], 0.38, 0.3, 0.75) +
+        rg("ck40o", [[0, "#c98418"], [0.75, "#e3a53a"], [1, "#f6c860"]], 0.42, 0.3, 0.6) +
+        lg("ck40t", [[0, "#fff4c4"], [0.55, "#ffd970"], [1, "#e8a43a"]], 0) +
+        lg("ck40v", [[0, "#6ab4ff"], [0.5, "#2f6fe0"], [1, "#1a3c9a"]]) +
+        lg("ck40g", [[0, "#fff3a8"], [0.45, "#f6c63c"], [1, "#b8761a"]]) +
+        lg("ck40e", [[0, "#ffffff"], [1, "#e6e2da"]]) +
+        `<radialGradient id="ck40i" cx="0.45" cy="0.4" r="0.6"><stop offset="0" stop-color="#ffeab0"/><stop offset="0.7" stop-color="#c8841a"/><stop offset="1" stop-color="#3a1a04"/></radialGradient>` +
+        rg("ck40m", [[0, "#8a5a1c"], [0.6, "#b07a2a"], [1, "#d8a040"]], 0.3, 0.5, 0.75) +
+        cp("ck40k", C(66, 40, 23.4, "#000")) +
+        `</defs>` +
+        El(64, 40, 56, 38, "url(#ck40h)") +
+        // queue à rayons, couleur pâte, deux petits trous
+        `<g class="rdfqu"><path d="M44 34C37 26 26 20 17 19C21 27 22.6 34 22.6 40C22.6 46 21 53 17 61C26 60 37 54 44 46Z" fill="url(#ck40t)" stroke="#d8962a" stroke-width=".6" stroke-linejoin="round"/>` +
+        rays(43.5, 40, [[18, 20.4], [20.6, 28], [22.4, 34], [22.6, 40], [22.4, 46], [20.6, 52], [18, 59.6]], "#c8861e", 0.5) +
+        C(30, 33, 1.7, "url(#ck40o)") + C(29, 48, 1.3, "url(#ck40o)") + `</g>` +
+        // nageoire du ventre, à rayons
+        `<g class="rdfna"><path d="M56 62C55 68 51 72 47 74C53 75 59 72 63 66Z" fill="url(#ck40t)" stroke="#d8962a" stroke-width=".5"/>` +
+        rays(58, 63, [[48, 73.6], [52, 73.4], [56, 71.6], [60, 69]], "#c8861e", 0.5, 0.5) + `</g>` +
+        // l'intérieur de la bouche, vu dans l'entaille : de la pâte dans l'ombre (pas de rouge)
+        El(84.4, 44.4, 5.2, 5, "url(#ck40m)") +
+        // épaisseur de la meule (croûte du dessous), puis la face : pâte + croûte, entamée
+        `<g transform="translate(-2.4 2.6)"><path class="rdfmo" d="${MO}" fill="#b06a18"/></g>` +
+        `<path class="rdfmo" d="${MO}" fill="url(#ck40p)" stroke="#d8902a" stroke-width="3" stroke-linejoin="round"/>` +
+        `<path class="rdflv" d="${LV}" stroke="#fff0b4" stroke-width="2.2" fill="none" stroke-linejoin="round"/>` +
+        `<g clip-path="url(#ck40k)">${H.map(hole).join("")}` +
+        scat(16, 62, 42, 18, 16, 46, (x, y) => C(x, y, 0.45, "#fff", 0.5)) +
+        `</g>` +
+        L("M43.4 33a23.6 23.6 0 0 1 12 -14.6", "#ffe9b0", 1.2, ' opacity=".8"') +
+        // bulles qui sortent des trous
+        H.slice(0, 5).map(([x, y, r], i) => `<circle class="rdfbu" cx="${x}" cy="${f(y - r * 0.3)}" r="${f(0.9 + r * 0.16)}" fill="#fffbe6" style="animation-delay:${(-i * 1.3).toFixed(1)}s"/>`).join("") +
+        // fromage qui coule sous le ventre
+        `<g class="rdfdg">${P("M64 63q0 6 2.2 8.4q2.2 -1.4 2.6 -6.4", "#ffe27a")}${L("M65 64.6q.2 3 1.2 4.6", "#fffbe6", 0.6, ' opacity=".8"')}</g>` +
+        `<circle class="rdfgt" cx="66.3" cy="72.2" r="1.7" fill="#ffe27a"/>` +
+        // nageoire de côté qui rame
+        `<g class="rdfpe"><path d="M73 47C69 46 64 47.4 61.4 50.6C62.6 52.2 64.4 53.4 66.4 53.8C69 52.4 71.4 50 73 48Z" fill="url(#ck40t)" stroke="#d8962a" stroke-width=".5" opacity=".95"/>` +
+        rays(72.6, 47.4, [[62, 50.6], [63.4, 52.2], [65, 53.2], [66.6, 53.6]], "#c8861e", 0.55, 0.45) + `</g>` +
+        // cape de velours attachée sous la couronne, drapée sur le dos, plis en éventail, ourlet d'hermine ondulé
+        `<g class="rdfcp"><path d="M71 15.4C60 11.8 48 13.2 39 18.6C31 23.4 24 27.4 14 29.4C11.4 30 9.6 31.6 10.4 33.6Q14 36 17 36.4Q20 40.4 25 40Q29 42 33 39.4Q37 39.6 40 36Q44 35.4 46 31.6Q50 30.6 52 27.6Q56 26.4 58 23.6Q62 22.6 64.6 21.2Z" fill="url(#ck40v)"/>` +
+        [[[56, 23.4], "#0f2a70", 0.5], [[46, 31], "#0f2a70", 0.5], [[33, 38.6], "#0f2a70", 0.45], [[17, 35.6], "#0f2a70", 0.4], [[51, 27.4], "#9ad0ff", 0.5], [[40, 35.4], "#9ad0ff", 0.45], [[25, 39.4], "#9ad0ff", 0.4]]
+          .map(([[x, y], c, o]) => L(`M66 17.6Q${f((66 + x) / 2 - 2)} ${f((17.6 + y) / 2 - 3)} ${x} ${y}`, c, 0.8, ` opacity="${o}"`)).join("") +
+        L("M66 14.6C56 13.4 46 16 38 21", "#bfe2ff", 0.9, ' opacity=".5"') +
+        L("M64.6 21.2Q62 22.6 58 23.6Q56 26.4 52 27.6Q50 30.6 46 31.6Q44 35.4 40 36Q37 39.6 33 39.4Q29 42 25 40Q20 40.4 17 36.4Q14 36 10.4 33.6", "url(#ck40e)", 2.8) +
+        [[58, 23.6], [52, 27.6], [46, 31.6], [40, 36], [33, 39.4], [25, 40], [17, 36.4]].map(([x, y]) => El(x, y + 0.2, 0.5, 0.8, "#1e1a24")).join("") +
+        C(61.6, 19.6, 1.6, "url(#ck40g)") + C(61.1, 19.1, 0.5, "#fff6c0") +
+        `</g>` +
+        // œil des poissons de l'aquarium (contour, iris, pupille qui regarde, 2 reflets), joue
+        El(76.6, 38.6, 2.8, 1.5, "#ff9a7a", 0.45) +
+        C(80, 30.6, 4.4, "#2a1606") + C(80, 30.6, 3.5, "url(#ck40i)") +
+        `<g class="rdflk">${C(80.5, 30.8, 1.85, "#07070c")}</g>` +
+        El(81.4, 28.9, 1.3, 0.88, "#fff", 0.9, -30) + C(78.5, 32.4, 0.48, "#fff", 0.7) +
+        // couronne d'or posée de biais sur la croûte
+        `<g transform="translate(69.4 16.4) rotate(11)"><g class="rdfcr">` +
+        P("M-10.4 -4.2Q0 -7 10.4 -4.2L10 -2.6Q0 -5 -10 -2.6Z", "#9a5e12") +
+        P("M-10.6 -4L-9.2 -11.4L-5.2 -6.2L0 -13.6L5.2 -6.2L9.2 -11.4L10.6 -4Q0 -2 -10.6 -4Z", "url(#ck40g)", ' stroke="#a8681a" stroke-width=".4" stroke-linejoin="round"') +
+        P("M-9.2 -11.4L-7.8 -5.4L-6.6 -5.9ZM0 -13.6L.9 -5.3L1.8 -5.5Z", "#fff6c0", ' opacity=".7"') +
+        C(-9.2, -12, 1.2, "#ffe27a") + C(0, -14.4, 1.4, "#ffe27a") + C(9.2, -12, 1.2, "#ffe27a") +
+        P("M-10.6 -4Q0 -2 10.6 -4L10.6 0Q0 2.4 -10.6 0Z", "url(#ck40g)", ' stroke="#a8681a" stroke-width=".4"') +
+        L("M-10 -3.2Q0 -1.2 10 -3.2", "#fff6c0", 0.6, ' opacity=".8"') +
+        `<g class="rdfgm">${gem(-6.2, -1.2, 1.25, "#2f7aff")}${gem(0, -0.8, 1.45, "#ff3a52")}${gem(6.2, -1.2, 1.25, "#2f7aff")}</g>` +
+        `</g></g>` +
+        `<ellipse class="rdfsh" cx="55" cy="22.6" rx="9" ry="2.2" fill="#fff" opacity=".5" transform="rotate(-32 55 22.6)"/>` +
+        shine("ck40c", C(66, 40, 25, "#000")) +
+        spark(5, 64, 40, 44, 30, 40)
       );
     };
     // 41 Fraisinette (avec nœud rose)
