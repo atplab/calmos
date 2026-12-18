@@ -316,3 +316,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1959 · gs1211 : anglais, phrases mystères (en/donnees-phrases.js : 74 modèles PHT, MYS de Noël, leurres PHD).
 - v1960 · gs1212 : anglais, quiz (en/donnees-quiz.js : QZ 39, QZX 10, QGEN anglais : capitales, petits des animaux, cris, tables).
 - v1961 · gs1213 : anglais, phrases avec un nom ou un nombre au milieu (en/variables.js ; langue-ecran : {nom…} garde un nom propre tel quel) et citations (en/donnees-citations.js).
+- v1962 · gs1214 : registre LANGUES.en.jeux rempli (jeux de mots avec contenu anglais).

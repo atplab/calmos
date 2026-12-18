@@ -4,7 +4,7 @@
 LANGUES.en = {
   nom: "English",
   pret: !1,
-  jeux: {},
+  jeux: { mots: !0, ana: !0, caches: !0, croises: !0, phrase: !0, quiz: !0, motuiles: !0, motdujour: !0 },
   mots: {
     // Réglages
     "Réglages": "Settings",
