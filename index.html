@@ -45880,12 +45880,13 @@ function pSudoku(e) {
   e && (e.d || "a") !== DF && (e = null);
   const { g: t, sol: a } = sdkPuzzle(SL),
     s = e && Array.isArray(e.v) && 81 === e.v.length && (e.m || lv) === SL ? e.v.slice() : t.slice();
-  let n = -1;
+  let n = -1,
+    C = e && Array.isArray(e.v) && 81 === e.v.length && (e.m || lv) === SL && e.c > 0 ? e.c : 0; // coups : chiffres posés ou effacés
   const H = [];
   t.forEach((v, i) => v && !s[i] && (s[i] = v));
   const N = e && e.m === SL && Array.isArray(e.n) && 81 === e.n.length ? e.n.slice() : Array(81).fill(0);
   let T = B && sdChr() ? (e && e.m === SL && e.t > 0 ? e.t : 60 * sdChr()) : 0;
-  snap = () => ({ v: s, m: SL, t: T, n: N, d: DF });
+  snap = () => ({ v: s, m: SL, t: T, n: N, d: DF, c: C });
   const o = (e) => 3 * ((e / 27) | 0) + (((e % 9) / 3) | 0),
     i = () => {
       const e = new Set(),
@@ -45914,7 +45915,7 @@ function pSudoku(e) {
         r = n >= 0 ? s[n] : 0;
       (s.forEach((e) => a[e]++),
         frame(
-          `${T ? `<div class="sdch${T <= 30 ? " lo" : ""}" id="sdch" role="timer" aria-label="Temps restant">${sdT(T)}</div>` : ""}<div class="sd${B ? " sdnb" : ""}" role="grid" aria-label="Grille de sudoku">${s
+          `${coupsH(C)}${T ? `<div class="sdch${T <= 30 ? " lo" : ""}" id="sdch" role="timer" aria-label="Temps restant">${sdT(T)}</div>` : ""}<div class="sd${B ? " sdnb" : ""}" role="grid" aria-label="Grille de sudoku">${s
             .map((a, s) => {
               const i = (s / 9) | 0,
                 l = s % 9,
@@ -45955,6 +45956,7 @@ function pSudoku(e) {
       }
       H.push([n, s[n], N.slice()]);
       s[n] = s[n] === +e ? 0 : +e;
+      C++;
       if (s[n]) {
         const b = 1 << s[n];
         for (let k = 0; k < 81; k++)
@@ -45968,7 +45970,7 @@ function pSudoku(e) {
     (act.sde = () => {
       if (n < 0) return msg("Touche d’abord une case.");
       if (t[n]) return msg("Cette case est donnée.");
-      s[n] ? (H.push([n, s[n], N.slice()]), (s[n] = 0)) : N[n] && (H.push([n, 0, N.slice()]), (N[n] = 0));
+      s[n] ? (H.push([n, s[n], N.slice()]), (s[n] = 0), C++) : N[n] && (H.push([n, 0, N.slice()]), (N[n] = 0));
       r();
     }),
     (act.sdu = () => {
@@ -78291,6 +78293,8 @@ const FLXI = ["🎄", "🎁", "⭐", "❄", "🍬", "⛄", "🔔", "🧦", "🦌
 function pFlow(e) {
   const XF = lv >= 1e9 && lv < 1e9 + FLXS.length,
     t = XF ? flGen0(5e3 + lv - 1e9, FLXS[lv - 1e9]) : flGen(lvD("flow")),
+    // skin choisi (games/relie-les-points/skins.js) ; null = Actuel. Pas de skin sur les grilles de fêtes.
+    SK = !XF && "function" == typeof flSkG ? flSkG() : null,
     a = t.n,
     s = t.F.length,
     n = a * a,
@@ -78313,13 +78317,14 @@ function pFlow(e) {
       const e = Array(n).fill(-1);
       return (r.forEach((t, a) => t.forEach((t) => (e[t] = a))), e);
     },
-    p = (e) => (XF ? FLXC : FLC)[e % FLC.length],
+    p = (e) => (XF ? FLXC : SK ? SK.c : FLC)[e % FLC.length],
     m = (e) => (e % a) + 0.5,
     b = (e) => 0.5 + ((e / a) | 0);
   let g = "";
   for (let e = 1; e < a; e++) g += `M${e} 0V${a}M0 ${e}H${a}`;
   frame(
-    `<div class="fls" id="fls"></div><div class="flw${XF ? " flxm" : ""}"><svg class="flv" id="flv" viewBox="-.06 -.06 ${a + 0.12} ${a + 0.12}">\n  <g>${[...Array(n).keys()].map((e) => `<rect class="flc" id="fc${e}" x="${(e % a) + 0.04}" y="${0.04 + ((e / a) | 0)}" width=".92" height=".92" rx=".1" style="--d:${35 * ((e % a) + ((e / a) | 0))}ms"/>`).join("")}</g>\n  <path class="flg" d="M0 0H${a}V${a}H0Z${g}"/>\n  <circle class="flcur" id="flcur" r=".62" cx="-5" cy="-5"/>\n  <g>${t.F.map((e, t) => `<polyline class="flp" id="fp${t}" stroke="${p(t)}" points=""/>`).join("")}</g>\n  <g>${t.F.map(([e, t], a) => [e, t].map((e) => `<circle class="fld" data-c="${a}" fill="${p(a)}" cx="${m(e)}" cy="${b(e)}" r=".34"/>`).join("")).join("")}</g>${XF ? `<g class="flxi">${t.F.map(([e, t], a) => [e, t].map((e) => `<text x="${m(e)}" y="${b(e)}">${FLXI[a % FLXI.length]}</text>`).join("")).join("")}</g>` : ""}\n </svg></div>`,
+    `${coupsH(l)}<div class="flw${XF ? " flxm" : ""}${SK ? " " + SK.cls : ""}"><svg class="flv" id="flv" viewBox="-.06 -.06 ${a + 0.12} ${a + 0.12}">${(SK && SK.defs) || ""}
+  ${SK ? `<g>${[...Array(n).keys()].map((e) => `<rect x="${(e % a) + 0.04}" y="${0.04 + ((e / a) | 0)}" width=".92" height=".92" rx="${SK.rx}" fill="${SK.cell}"/>`).join("")}</g>` : ""}<g>${[...Array(n).keys()].map((e) => `<rect class="flc" id="fc${e}" x="${(e % a) + 0.04}" y="${0.04 + ((e / a) | 0)}" width=".92" height=".92" rx="${SK ? SK.rx : 0.1}" style="--d:${35 * ((e % a) + ((e / a) | 0))}ms"/>`).join("")}</g>\n  <path class="flg" d="M0 0H${a}V${a}H0Z${g}"/>\n  <circle class="flcur" id="flcur" r=".62" cx="-5" cy="-5"/>\n  <g>${t.F.map((e, t) => (SK && SK.pipe ? `<g class="flp" id="fp${t}"></g>` : `<polyline class="flp" id="fp${t}" stroke="${p(t)}" points=""/>`)).join("")}</g>${SK && SK.boat ? '<g id="flbt"></g>' : ""}\n  <g>${t.F.map(([e, t], a) => [e, t].map((e) => (SK && SK.dot ? `<g class="fld" data-c="${a}">${SK.dot(p(a), m(e), b(e))}</g>` : `<circle class="fld" data-c="${a}" fill="${p(a)}" cx="${m(e)}" cy="${b(e)}" r=".34"/>`)).join("")).join("")}</g>${XF ? `<g class="flxi">${t.F.map(([e, t], a) => [e, t].map((e) => `<text x="${m(e)}" y="${b(e)}">${FLXI[a % FLXI.length]}</text>`).join("")).join("")}</g>` : ""}\n </svg></div>`,
     1,
   );
   const E = $("#flv"),
@@ -78327,13 +78332,21 @@ function pFlow(e) {
     v = () => {
       const e = h();
       for (let t = 0; t < n; t++) $("#fc" + t).style.fill = e[t] < 0 ? "" : p(e[t]);
-      r.forEach((e, t) => $("#fp" + t).setAttribute("points", e.map((e) => m(e) + "," + b(e)).join(" ")));
       const t = r.map((e, t) =>
         ((e) => {
           const t = r[e];
           return t.length > 1 && o[t[t.length - 1]] === e && t[t.length - 1] !== t[0];
         })(t),
       );
+      r.forEach((e, k) => {
+        const q = $("#fp" + k);
+        if (SK && SK.pipe) {
+          // skin : le fil est un groupe redessiné seulement quand il change
+          const h = SK.pipe(p(k), e.map((e) => [m(e), b(e)]), t[k]);
+          q._h !== h && ((q.innerHTML = h), (q._h = h));
+        } else q.setAttribute("points", e.map((e) => m(e) + "," + b(e)).join(" "));
+      });
+      SK && SK.boat && ($("#flbt").innerHTML = r.map((e, k) => (!t[k] && e.length > 1 ? SK.boat(e.map((e) => [m(e), b(e)])) : "")).join(""));
       (E.querySelectorAll(".fld").forEach((e) => {
         const a = +e.dataset.c;
         (e.classList.toggle("ok", t[a]),
@@ -78345,8 +78358,7 @@ function pFlow(e) {
         (f = t));
       const a = e.filter((e) => e >= 0).length;
       return (
-        ($("#fls").innerHTML =
-          `<span>Fils <b>${t.filter(Boolean).length}/${s}</b></span><span>Coups <b>${l}</b></span><span>Grille <b>${Math.round((100 * a) / n)} %</b></span>`),
+        coupsSet(l),
         { ok: t, f: a }
       );
     },
@@ -78452,10 +78464,7 @@ function pFlow(e) {
     E.addEventListener("lostpointercapture", L));
   const T = (e) => {
     u ||
-      (e.ok.every(Boolean) &&
-        (e.f === n
-          ? ((u = !0), E.classList.add("won"), msg("Toute la grille brille ✦"), setTimeout(win, 1300))
-          : msg("Tous les fils sont reliés : remplis aussi toute la grille.")));
+      (e.ok.every(Boolean) && e.f === n && ((u = !0), E.classList.add("won"), msg((SK && SK.w) || "Toute la grille brille ✦"), setTimeout(win, 1300)));
   };
   ((act.hint = () => {
     if (u) return;
@@ -90570,8 +90579,9 @@ function pTourne(e) {
     const e = n.findIndex((e, t) => e && tnRot(i[t], 1) !== e);
     c[e] = (c[e] + 1) & 3;
   }
-  let m = !1;
-  snap = () => ({ r: c.map((e) => 3 & e) });
+  let m = !1,
+    NC = e && Array.isArray(e.r) && e.r.length === o && e.c > 0 ? e.c : 0; // coups : pièces tournées
+  snap = () => ({ r: c.map((e) => 3 & e), c: NC });
   const b = () => app.querySelectorAll(".tn-t").forEach((e) => e.classList.toggle("ok", h(+e.dataset.v))),
     g = (e) => app.querySelector('.tn-t[data-v="' + e + '"]'),
     E = (e, t) => t.style.setProperty("--r", 90 * c[e] + "deg"),
@@ -90588,7 +90598,7 @@ function pTourne(e) {
     const t = +e,
       a = g(t);
     if (a) {
-      if ((c[t]++, E(t, a), keep(), b(), p())) return y();
+      if ((c[t]++, NC++, coupsSet(NC), E(t, a), keep(), b(), p())) return y();
       sfx(h(t) ? 560 : 380, h(t) ? 0.2 : 0.1);
     }
   }),
@@ -90616,7 +90626,7 @@ function pTourne(e) {
         fini: m,
       }),
     frame(
-      `<div class="tn-g" style="--c:${s};--z:${2 * Math.floor(Math.min(58, (Math.min(innerWidth, 520) - (innerWidth > 700 ? 96 : 56)) / s) / 2)}px">${n.map((e, t) => (e ? `<button class="tn-t" data-a="tn" data-v="${t}" style="--r:${90 * (3 & c[t])}deg" aria-label="Tourner la pièce, ligne ${1 + ((t / s) | 0)}, colonne ${(t % s) + 1}"><svg viewBox="0 0 100 100" aria-hidden="true">${tnSvg[i[t]]}</svg></button>` : '<i class="tn-e"></i>')).join("")}</div><p class="note" style="text-align:center">Touche une pièce pour la faire tourner. Relie tous les fils pour former <b>${t.a}</b>.</p>`,
+      `${coupsH(NC)}<div class="tn-g" style="--c:${s};--z:${2 * Math.floor(Math.min(58, (Math.min(innerWidth, 520) - (innerWidth > 700 ? 96 : 56)) / s) / 2)}px">${n.map((e, t) => (e ? `<button class="tn-t" data-a="tn" data-v="${t}" style="--r:${90 * (3 & c[t])}deg" aria-label="Tourner la pièce, ligne ${1 + ((t / s) | 0)}, colonne ${(t % s) + 1}"><svg viewBox="0 0 100 100" aria-hidden="true">${tnSvg[i[t]]}</svg></button>` : '<i class="tn-e"></i>')).join("")}</div><p class="note" style="text-align:center">Touche une pièce pour la faire tourner. Relie tous les fils pour former <b>${t.a}</b>.</p>`,
       1,
     ),
     b(),
@@ -104477,7 +104487,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1925 · gs1177";
+const APPV = "v1929 · gs1181";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -133686,6 +133696,543 @@ body[data-rfbg] #tint {
   height: 10px;
 }
 </style>
+<style>/* Relie les points : skins (v1926). Image du lobby, choix du skin, et couleurs du lobby et de la partie par skin.
+   body[data-flsk] = n (Néon doux), p (Aube pastel), f (Phares) ; Actuel n’en pose pas. La grille porte .fsk-n/.fsk-p/.fsk-f. */
+
+/* Image du lobby : grande scène à la place de l’icône (tous les skins) */
+.rfst .rfpn.rfscn {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  aspect-ratio: 300 / 168;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #16244a;
+  box-shadow:
+    inset 0 0 0 1px rgba(190, 220, 255, 0.3),
+    0 10px 24px rgba(0, 0, 0, 0.3);
+  animation: wlfa 0.35s ease;
+}
+.rfst.rfq .rfpn.rfscn {
+  animation: none;
+}
+.rfpn.rfscn::before,
+.rfpn.rfscn::after {
+  display: none;
+}
+.rfpn.rfscn svg,
+.flskv svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Choix du skin */
+.flskp {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 360px;
+  margin: 4px auto 0;
+  padding-top: 9px;
+  border-top: 1px solid rgba(190, 220, 255, 0.18);
+}
+.flskp > small {
+  font: 800 10.5px/1 Nunito, system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.flskl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.flski {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 10.5px/1.15 Nunito, system-ui, sans-serif;
+  opacity: 0.85;
+  cursor: pointer;
+}
+.flski[aria-pressed="true"] {
+  opacity: 1;
+  font-weight: 800;
+}
+.flskt {
+  display: block;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  transition: transform 0.2s;
+}
+.flski:active .flskt {
+  transform: scale(0.94);
+}
+.flskt svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.flski[aria-pressed="true"] .flskt {
+  box-shadow:
+    0 0 0 2.5px var(--flska, #f0cf93),
+    0 0 12px color-mix(in srgb, var(--flska, #f0cf93) 55%, transparent);
+}
+.flski b {
+  font-weight: inherit;
+  overflow-wrap: anywhere;
+}
+.flski em {
+  font: 800 9.5px/1 Nunito, system-ui, sans-serif;
+  font-style: normal;
+  opacity: 0.85;
+}
+.flski[aria-pressed="true"] em {
+  color: var(--flska, #f0cf93);
+  opacity: 1;
+}
+/* Fenêtre d’achat */
+.flsks .flskv {
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 300 / 168;
+  margin: 4px 0 10px;
+}
+.flsks .rfgo {
+  margin: 12px auto 8px;
+  animation: none;
+}
+.flsks .rfpl {
+  display: block;
+  margin: 0 auto;
+}
+
+/* Grille de chaque skin */
+.flw.fsk-n .flv {
+  background: rgba(8, 4, 24, 0.62);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 40px rgba(160, 108, 255, 0.25);
+  border-radius: 18px;
+}
+.flw.fsk-n .flg,
+.flw.fsk-p .flg {
+  display: none;
+}
+.flw.fsk-n .flc {
+  fill-opacity: 0.16;
+}
+.flw.fsk-n .flp.ok,
+.flw.fsk-f .flp.ok,
+.flw.fsk-p .flp.ok {
+  filter: none;
+}
+.flw.fsk-p .flv {
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(90, 70, 140, 0.18);
+  border-radius: 18px;
+}
+.flw.fsk-p .flp {
+  stroke-width: 0.34;
+}
+.flw.fsk-p .flp.ok {
+  stroke-width: 0.38;
+}
+.flw.fsk-f .flv {
+  background: #0a1f33;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 214, 120, 0.35),
+    0 0 40px rgba(255, 200, 90, 0.15),
+    0 14px 30px rgba(0, 0, 0, 0.4);
+  border-radius: 16px;
+}
+.flw.fsk-f .flg {
+  stroke: rgba(160, 200, 255, 0.1);
+  stroke-width: 0.02;
+}
+.flw.fsk-f .flc {
+  fill-opacity: 0.22;
+}
+/* Phares : faisceaux et lampe allumés quand la route est faite */
+.flw.fsk-f .flbm {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.flw.fsk-f .fld.ok .flbm {
+  opacity: 1;
+}
+.flw.fsk-f .flmp {
+  fill: #6b6a5a;
+  transition: fill 0.4s;
+}
+.flw.fsk-f .fld.ok .flmp {
+  fill: #fff6c8;
+}
+#flbt {
+  pointer-events: none;
+}
+
+/* Fonds de page : ceux des maquettes, à la place du motif, de la teinte et des bulles */
+body[data-flsk] :is(#tint, #pat, #snow) {
+  display: none !important;
+}
+#flskbg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#flskbg > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#flskbg > i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+}
+#flskbg > .flcl {
+  position: absolute;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  filter: blur(11px);
+}
+#flskbg .flbw {
+  animation: flbw 9s ease-in-out infinite alternate;
+}
+#flskbg .flbw:nth-child(2) {
+  animation-delay: -3s;
+}
+#flskbg .flbw:nth-child(3) {
+  animation-delay: -6s;
+}
+@keyframes flbw {
+  to {
+    transform: translateY(-14px);
+  }
+}
+#flskbg .flbb {
+  transform-origin: 352px 210px;
+  animation: flbb 7s ease-in-out infinite alternate;
+}
+@keyframes flbb {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #flskbg .flbw,
+  #flskbg .flbb {
+    animation: none;
+  }
+}
+body:not([data-flsk]) #flskbg {
+  display: none;
+}
+body[data-rfbg][data-flsk="n"] {
+  background: radial-gradient(120% 70% at 50% 0%, #3a1c6e 0%, #1c0d3a 55%, #0d0620 100%) fixed !important;
+}
+body[data-rfbg][data-flsk="n"]:has(.flv) {
+  background: radial-gradient(120% 70% at 50% 0%, #351a66 0%, #1a0c38 55%, #0c061e 100%) fixed !important;
+}
+body[data-rfbg][data-flsk="f"] {
+  background: linear-gradient(180deg, #0b1a3a 0%, #14305c 38%, #0c2c4a 39%, #071a2c 100%) fixed !important;
+}
+body[data-rfbg][data-flsk="f"]:has(.flv) {
+  background: linear-gradient(180deg, #0b1a3a 0%, #122a50 30%, #0c2c4a 60%, #071a2c 100%) fixed !important;
+}
+/* Aube pastel est clair : seulement sur le lobby de Relie les points et dans la partie */
+body[data-rfbg][data-flsk="p"]:is(:has(.rfl[data-g="flow"]), :has(.flv)) {
+  background: linear-gradient(180deg, #ffe2d2 0%, #f6dcec 45%, #e2ddff 100%) fixed !important;
+}
+body[data-flsk="p"]:not(:has(.rfl[data-g="flow"]), :has(.flv)) #flskbg {
+  display: none;
+}
+
+/* Lobby : image en grand (la règle des onglets la réduisait à une icône) */
+body .rfl[data-g="flow"] > .rfst .rfpn.rfscn {
+  width: 100% !important;
+  max-width: 440px;
+  height: auto !important;
+}
+
+/* Lobby : onglets et carte, avec le même effet « dossier » que l’Actuel (l’onglet choisi a la couleur de la carte) */
+body[data-flsk] .rfl[data-g="flow"] .rfsn {
+  display: none;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] {
+  --flska: #ff8fb8;
+  --tj-bg: rgba(34, 18, 66, 0.72);
+  --tj-bd: rgba(255, 143, 184, 0.5);
+}
+body[data-flsk="f"] .rfl[data-g="flow"] {
+  --flska: #ffd86b;
+  --tj-bg: rgba(6, 20, 40, 0.78);
+  --tj-bd: rgba(255, 214, 120, 0.45);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] {
+  --flska: #8f74ea;
+  --tj-bg: rgba(255, 255, 255, 0.86);
+  --tj-bd: rgba(143, 116, 234, 0.35);
+  color: #2d2a4a;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] > .rfsel button:not([aria-selected="true"]) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #cfc3ee;
+}
+body[data-flsk="f"] .rfl[data-g="flow"] > .rfsel button:not([aria-selected="true"]) {
+  background: rgba(4, 14, 30, 0.55);
+  border-color: rgba(255, 214, 120, 0.22);
+  color: #bcd0e6;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] > .rfsel button:not([aria-selected="true"]) {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(255, 255, 255, 0.85);
+  color: #55506f;
+}
+body[data-flsk] .rfl[data-g="flow"] > .rfsel button[aria-selected="true"] {
+  color: #fff;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] > .rfsel button[aria-selected="true"] {
+  color: #2d2a4a;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] > .rfst {
+  box-shadow: 0 16px 36px -10px rgba(90, 70, 140, 0.28) !important;
+}
+
+/* Lobby : Néon doux */
+body[data-flsk="n"] .rfl[data-g="flow"] .rfst {
+  color: #fff;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rfst h2 {
+  color: #fff;
+  text-shadow: 0 0 14px rgba(255, 143, 184, 0.7);
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rft {
+  color: #ff9fc4;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rfs {
+  color: #d9cdf5;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rfgo {
+  background: linear-gradient(135deg, #ff8fb8, #a06cff);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(255, 120, 190, 0.4);
+  animation: none;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rfgo small {
+  color: rgba(255, 255, 255, 0.85);
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rfpl {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eee6ff;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rfpn.rfscn {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 30px rgba(255, 111, 176, 0.25);
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .flskp {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Lobby : Phares */
+body[data-flsk="f"] .rfl[data-g="flow"] .rfst {
+  color: #f4efe4;
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rfst h2 {
+  color: #f4efe4;
+  text-shadow: 0 0 16px rgba(255, 216, 107, 0.45);
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rft {
+  color: #ffd86b;
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rfs {
+  color: #bcd0e6;
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rfgo {
+  background: linear-gradient(180deg, #ffe9a0, #f2b33b);
+  color: #2a1a04;
+  box-shadow: 0 0 26px rgba(255, 200, 90, 0.45);
+  animation: none;
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rfgo small {
+  color: rgba(42, 26, 4, 0.75);
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rfpl {
+  border-color: rgba(255, 214, 120, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4efe4;
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rfpn.rfscn {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 214, 120, 0.3),
+    0 0 30px rgba(255, 214, 120, 0.15);
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .flskp {
+  border-top-color: rgba(255, 214, 120, 0.18);
+}
+
+/* Lobby : Aube pastel (clair, texte foncé) */
+body[data-flsk="p"] .rfl[data-g="flow"] .rfti b,
+body[data-flsk="p"] .rfl[data-g="flow"] .rfti small {
+  color: #2d2a4a;
+  text-shadow: none;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rftp .chip {
+  background: #fff;
+  color: #2d2a4a;
+  box-shadow: 0 4px 12px rgba(90, 70, 140, 0.12);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfst {
+  color: #2d2a4a;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfst h2 {
+  color: #2d2a4a;
+  text-shadow: none;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rft {
+  color: #c2547a;
+  opacity: 1;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfs,
+body[data-flsk="p"] .rfl[data-g="flow"] .rfinf,
+body[data-flsk="p"] .rfl[data-g="flow"] .rfnote {
+  color: #55506f;
+  opacity: 1;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfgo {
+  background: #3b3570;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(59, 53, 112, 0.3);
+  animation: none;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfgo small {
+  color: rgba(255, 255, 255, 0.8);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfpl {
+  border-color: transparent;
+  background: #fff;
+  color: #2d2a4a;
+  box-shadow: 0 3px 10px rgba(90, 70, 140, 0.12);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfpn.rfscn {
+  box-shadow: 0 6px 18px rgba(90, 70, 140, 0.14);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .flskp {
+  border-top-color: rgba(90, 70, 140, 0.14);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .flskp > small,
+body[data-flsk="p"] .rfl[data-g="flow"] .flski {
+  color: #3d3860;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .flskt {
+  box-shadow: 0 2px 8px rgba(90, 70, 140, 0.18);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .flski[aria-pressed="true"] .flskt {
+  box-shadow:
+    0 0 0 2.5px #fff,
+    0 0 0 4.5px #8f74ea;
+}
+
+/* Partie : compteur de coups (shared/ui/coups.css) lisible sur le fond clair d’Aube */
+body[data-flsk="p"] .cps {
+  color: #8a5a26;
+}
+body[data-flsk="p"] .cps > i {
+  background: linear-gradient(90deg, transparent, rgba(138, 90, 38, 0.6));
+}
+body[data-flsk="p"]:has(.flv) .glass.play {
+  background: rgba(255, 255, 255, 0.4) !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+  color: #2d2a4a !important;
+}
+body[data-flsk="p"]:has(.flv) .glass.play .m {
+  color: #3b3570 !important;
+  text-shadow: none !important;
+}
+body[data-flsk="p"]:has(.flv) .top .chip,
+body[data-flsk="p"]:has(.flv) .top .tl {
+  background: #fff !important;
+  color: #2d2a4a !important;
+  text-shadow: none !important;
+}
+</style>
+<style>/* Compteur de coups discret (shared/ui/coups.js), dans le style du salon Jeux de réflexion. */
+.cps {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0 8px;
+  font: italic 500 13px/1.2 Fraunces, Georgia, serif;
+  color: #f0cf93;
+  pointer-events: none;
+}
+.cps > i {
+  width: 14px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240, 207, 147, 0.75));
+}
+.cps > i:last-child {
+  transform: scaleX(-1);
+}
+.cps .cpn {
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+}
+.cps .cpn > b {
+  grid-area: 1/1;
+  font-weight: 500;
+  text-align: center;
+}
+.cps .cpo {
+  animation: cpo 0.45s ease forwards;
+}
+.cps .cpi {
+  animation: cpi 0.45s ease both;
+}
+@keyframes cpo {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes cpi {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cps .cpo {
+    display: none;
+  }
+  .cps .cpi {
+    animation: none;
+  }
+}
+</style>
 
 <script>(() => {
   if (typeof hub !== "function") return;
@@ -133752,7 +134299,12 @@ body[data-rfbg] #tint {
   let LV = "";
   const heroH = (id, opt) => {
     const g = G(id);
-    return `<div class="rfst" data-g="${id}"><div class="rfpn"><div class="rfart">${ico(id)}</div></div><h2>${esc(g.n)}</h2><p class="rft">${esc(g.t || "")}</p><p class="rfs">${esc(RD[id] || g.s || "")}</p><div class="rfopt">${opt}</div></div>`;
+    // Relie les points : grande image qui suit le skin choisi (games/relie-les-points/skins.js)
+    const pn =
+      id === "flow" && window.flScene
+        ? `<div class="rfpn rfscn">${flScene()}</div>`
+        : `<div class="rfpn"><div class="rfart">${ico(id)}</div></div>`;
+    return `<div class="rfst" data-g="${id}">${pn}<h2>${esc(g.n)}</h2><p class="rft">${esc(g.t || "")}</p><p class="rfs">${esc(RD[id] || g.s || "")}</p><div class="rfopt">${opt}</div></div>`;
   };
   const tabs = (id) =>
     RG.map(
@@ -133848,7 +134400,7 @@ body[data-rfbg] #tint {
     if (old) app.replaceChildren(old);
     put(
       id,
-      `${seg ? `<div class="rfmd"><div class="rfseg">${seg.innerHTML}</div><small>${segL}</small></div>` : ""}${note ? `<p class="rfnote">${note.innerHTML}</p>` : ""}<button class="rfgo" data-a="play" data-v="${go.dataset.v}">Jouer<small>${esc(lvB)}</small></button>${dfH}${chH}<div class="rfrow">${LV ? `<button class="rfpl" data-a="rfLv">Niveaux</button>` : ""}<button class="rfpl" data-a="rulesGo">Règles</button></div>${infH}`,
+      `${seg ? `<div class="rfmd"><div class="rfseg">${seg.innerHTML}</div><small>${segL}</small></div>` : ""}${note ? `<p class="rfnote">${note.innerHTML}</p>` : ""}<button class="rfgo" data-a="play" data-v="${go.dataset.v}">Jouer<small>${esc(lvB)}</small></button>${dfH}${chH}<div class="rfrow">${LV ? `<button class="rfpl" data-a="rfLv">Niveaux</button>` : ""}<button class="rfpl" data-a="rulesGo">Règles</button></div>${infH}${id === "flow" && window.flPick ? flPick() : ""}`,
     );
     app.dataset.hub = id;
     st.set("rf:sel", id);
@@ -133944,6 +134496,273 @@ body[data-rfbg] #tint {
   try {
     cur === null && document.querySelector(".tile") && home();
   } catch (e) {}
+})();
+</script>
+<script>/* Compteur de coups discret des jeux de réflexion (Relie les points, Sudoku, Tournade, Nonogramme) :
+   « 7 coups » en petit italique doré entre deux traits fins, comme le sous-titre du salon.
+   Quand le nombre change, l’ancien s’efface et le nouveau apparaît (fondu, sans mouvement).
+   coupsH(n) donne le HTML à mettre dans frame() ; coupsSet(n) met à jour sans redessiner la page. */
+let CPS = { k: "", n: -1 };
+const coupsK = () => cur + ":" + lv,
+  coupsIn = (n) => {
+    const k = coupsK(),
+      o = CPS.k === k && CPS.n >= 0 && n > CPS.n ? CPS.n : -1;
+    CPS = { k, n };
+    return `<span class="cpn">${o >= 0 ? `<b class="cpo" aria-hidden="true">${o}</b><b class="cpi">${n}</b>` : `<b>${n}</b>`}</span> coup${n > 1 ? "s" : ""}`;
+  };
+const coupsH = (n) => `<p class="cps" id="cps"><i aria-hidden="true"></i><span>${coupsIn(n)}</span><i aria-hidden="true"></i></p>`;
+const coupsSet = (n) => {
+  const e = document.querySelector("#cps > span");
+  if (!e) return;
+  if (CPS.k === coupsK() && CPS.n === n) return;
+  e.innerHTML = coupsIn(n);
+};
+</script>
+<script>/* Relie les points : skins achetables (v1926). Actuel est gratuit ; Néon doux 100, Aube pastel 200 et Phares 500 bulles.
+   Le skin change l’image et les couleurs du lobby (onglet Relie les points du salon Réflexion) et le dessin de la grille.
+   FLSA : images du lobby et vignettes, tirées des maquettes validées (toile « Relie les points : nouveau look »).
+   body[data-flsk] porte le skin sur la page (sauf Actuel) ; flSkG() donne le dessin de la grille à pFlow. */
+(() => {
+  const FLSA = {"scene": {"a": "<svg width=\"100%\" height=\"100%\" viewBox=\"0 0 300 168\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><linearGradient id=\"fsask2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3d5a92\"/><stop offset=\"1\" stop-color=\"#16244a\"/></linearGradient><radialGradient id=\"fsaglow\"><stop offset=\"0\" stop-color=\"#ffd696\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#ffd696\" stop-opacity=\"0\"/></radialGradient></defs><rect width=\"300\" height=\"168\" fill=\"url(#fsask2)\"/><circle cx=\"150\" cy=\"84\" r=\"110\" fill=\"url(#fsaglow)\"/><path d=\"M0 150Q50 136 100 146T200 142T300 148V168H0Z\" fill=\"#e9f0fb\" opacity=\".9\"/><circle cx=\"20\" cy=\"20\" r=\"1.6\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"48\" cy=\"64\" r=\"1.2\" fill=\"#fff\" opacity=\".6\"/><circle cx=\"30\" cy=\"120\" r=\"1.8\" fill=\"#fff\" opacity=\".5\"/><circle cx=\"66\" cy=\"150\" r=\"1.2\" fill=\"#fff\" opacity=\".6\"/><circle cx=\"240\" cy=\"18\" r=\"1.4\" fill=\"#fff\" opacity=\".7\"/><circle cx=\"270\" cy=\"60\" r=\"1.8\" fill=\"#fff\" opacity=\".6\"/><circle cx=\"252\" cy=\"112\" r=\"1.2\" fill=\"#fff\" opacity=\".6\"/><circle cx=\"284\" cy=\"146\" r=\"1.6\" fill=\"#fff\" opacity=\".5\"/><circle cx=\"214\" cy=\"150\" r=\"1.1\" fill=\"#fff\" opacity=\".5\"/><circle cx=\"80\" cy=\"30\" r=\"1\" fill=\"#fff\" opacity=\".5\"/><g transform=\"translate(87.5 21.5) scale(25)\"><rect x=\"-.3\" y=\"-.3\" width=\"5.6\" height=\"5.6\" rx=\".42\" fill=\"#5a3a22\"/><rect x=\"-.3\" y=\"-.3\" width=\"5.6\" height=\"5.6\" rx=\".42\" fill=\"none\" stroke=\"#f0cf93\" stroke-opacity=\".5\" stroke-width=\".04\"/><rect x=\"-.06\" y=\"-.06\" width=\"5.12\" height=\"5.12\" rx=\".24\" fill=\"#151236\"/><rect x=\".04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\".04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#ff5a5f\" fill-opacity=\".2\"/><rect x=\"1.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"1.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#ff5a5f\" fill-opacity=\".2\"/><rect x=\"2.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"2.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#5fe0e6\" fill-opacity=\".2\"/><rect x=\"3.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"3.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#ffd84a\" fill-opacity=\".2\"/><rect x=\"4.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"4.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#ffd84a\" fill-opacity=\".2\"/><rect x=\".04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\".04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#ff5a5f\" fill-opacity=\".2\"/><rect x=\"1.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"1.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#ff5a5f\" fill-opacity=\".2\"/><rect x=\"2.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"2.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#5fe0e6\" fill-opacity=\".2\"/><rect x=\"3.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"3.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#a06cff\" fill-opacity=\".2\"/><rect x=\"4.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"4.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#ffd84a\" fill-opacity=\".2\"/><rect x=\".04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\".04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#5fe0e6\" fill-opacity=\".2\"/><rect x=\"1.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"1.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#5fe0e6\" fill-opacity=\".2\"/><rect x=\"2.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"2.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#5fe0e6\" fill-opacity=\".2\"/><rect x=\"3.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"3.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#a06cff\" fill-opacity=\".2\"/><rect x=\"4.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"4.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#ffd84a\" fill-opacity=\".2\"/><rect x=\".04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\".04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#5fe0e6\" fill-opacity=\".2\"/><rect x=\"1.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"1.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#a06cff\" fill-opacity=\".2\"/><rect x=\"2.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"2.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#a06cff\" fill-opacity=\".2\"/><rect x=\"3.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"3.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#a06cff\" fill-opacity=\".2\"/><rect x=\"4.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"4.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#3ccf6e\" fill-opacity=\".2\"/><rect x=\".04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\".04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#5fe0e6\" fill-opacity=\".2\"/><rect x=\"1.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"1.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#a06cff\" fill-opacity=\".2\"/><rect x=\"2.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"2.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#a06cff\" fill-opacity=\".2\"/><rect x=\"3.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"3.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#a06cff\" fill-opacity=\".2\"/><rect x=\"4.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"4.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#3ccf6e\" fill-opacity=\".2\"/><path d=\"M0 0H5V5H0ZM1 0V5M2 0V5M3 0V5M4 0V5M0 1H5M0 2H5M0 3H5M0 4H5\" fill=\"none\" stroke=\"rgba(255,255,255,.2)\" stroke-width=\".025\"/><polyline points=\".5,4.5 .5,3.5 .5,2.5 1.5,2.5 2.5,2.5 2.5,1.5 2.5,.5\" fill=\"none\" stroke=\"#5fe0e6\" stroke-width=\".34\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\".5,.5 .5,1.5 1.5,1.5 1.5,.5\" fill=\"none\" stroke=\"#ff5a5f\" stroke-width=\".34\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"3.5,.5 4.5,.5 4.5,1.5 4.5,2.5\" fill=\"none\" stroke=\"#ffd84a\" stroke-width=\".34\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"3.5,1.5 3.5,2.5 3.5,3.5 2.5,3.5 1.5,3.5 1.5,4.5 2.5,4.5 3.5,4.5\" fill=\"none\" stroke=\"#a06cff\" stroke-width=\".34\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"4.5,3.5 4.5,4.5\" fill=\"none\" stroke=\"#3ccf6e\" stroke-width=\".34\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\".5\" cy=\"4.5\" r=\".34\" fill=\"#5fe0e6\"/><circle cx=\"2.5\" cy=\".5\" r=\".34\" fill=\"#5fe0e6\"/><circle cx=\".5\" cy=\".5\" r=\".34\" fill=\"#ff5a5f\"/><circle cx=\"1.5\" cy=\".5\" r=\".34\" fill=\"#ff5a5f\"/><circle cx=\"3.5\" cy=\".5\" r=\".34\" fill=\"#ffd84a\"/><circle cx=\"4.5\" cy=\"2.5\" r=\".34\" fill=\"#ffd84a\"/><circle cx=\"3.5\" cy=\"1.5\" r=\".34\" fill=\"#a06cff\"/><circle cx=\"3.5\" cy=\"4.5\" r=\".34\" fill=\"#a06cff\"/><circle cx=\"4.5\" cy=\"3.5\" r=\".34\" fill=\"#3ccf6e\"/><circle cx=\"4.5\" cy=\"4.5\" r=\".34\" fill=\"#3ccf6e\"/></g></svg>", "n": "<svg width=\"100%\" height=\"100%\" viewBox=\"0 0 300 168\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><linearGradient id=\"fsnsk\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2a0f55\"/><stop offset=\".62\" stop-color=\"#5a1f7a\"/><stop offset=\".62\" stop-color=\"#140828\"/><stop offset=\"1\" stop-color=\"#0a0418\"/></linearGradient><linearGradient id=\"fsnsun\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffd1e6\"/><stop offset=\"1\" stop-color=\"#ff6fb0\"/></linearGradient></defs><rect width=\"300\" height=\"168\" fill=\"url(#fsnsk)\"/><g fill=\"#fff\" opacity=\".7\"><circle cx=\"30\" cy=\"20\" r=\"1\"/><circle cx=\"60\" cy=\"50\" r=\".8\"/><circle cx=\"250\" cy=\"24\" r=\"1.2\"/><circle cx=\"262\" cy=\"70\" r=\".8\"/><circle cx=\"20\" cy=\"80\" r=\".8\"/></g><circle cx=\"250\" cy=\"104\" r=\"30\" fill=\"url(#fsnsun)\" opacity=\".7\"/><g fill=\"#5a1f7a\"><rect x=\"215\" y=\"90\" width=\"70\" height=\"3\"/><rect x=\"215\" y=\"97\" width=\"70\" height=\"4\"/></g><g stroke=\"#ff8fb8\" stroke-opacity=\".45\" stroke-width=\"1\"><path d=\"M0 110H300M0 122H300M0 138H300M0 158H300\"/><path d=\"M150 104L-60 168M150 104L20 168M150 104L90 168M150 104L150 168M150 104L210 168M150 104L280 168M150 104L360 168\"/></g><g transform=\"translate(85 19) scale(26)\"><rect x=\"-.18\" y=\"-.18\" width=\"5.36\" height=\"5.36\" rx=\".5\" fill=\"#12062a\" fill-opacity=\".85\" stroke=\"#ff8fb8\" stroke-opacity=\".7\" stroke-width=\".05\" style=\"filter: drop-shadow(0 0 8px rgba(255,111,176,.55))\"/><rect x=\".04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\".04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ff6b8b\" fill-opacity=\".16\"/><rect x=\"1.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"1.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ff6b8b\" fill-opacity=\".16\"/><rect x=\"2.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"2.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#5fe8ee\" fill-opacity=\".16\"/><rect x=\"3.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"3.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ffd85a\" fill-opacity=\".16\"/><rect x=\"4.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"4.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ffd85a\" fill-opacity=\".16\"/><rect x=\".04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\".04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ff6b8b\" fill-opacity=\".16\"/><rect x=\"1.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"1.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ff6b8b\" fill-opacity=\".16\"/><rect x=\"2.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"2.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#5fe8ee\" fill-opacity=\".16\"/><rect x=\"3.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"3.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ac7dff\" fill-opacity=\".16\"/><rect x=\"4.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"4.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ffd85a\" fill-opacity=\".16\"/><rect x=\".04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\".04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#5fe8ee\" fill-opacity=\".16\"/><rect x=\"1.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"1.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#5fe8ee\" fill-opacity=\".16\"/><rect x=\"2.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"2.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#5fe8ee\" fill-opacity=\".16\"/><rect x=\"3.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"3.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ac7dff\" fill-opacity=\".16\"/><rect x=\"4.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"4.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ffd85a\" fill-opacity=\".16\"/><rect x=\".04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\".04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#5fe8ee\" fill-opacity=\".16\"/><rect x=\"1.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"1.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ac7dff\" fill-opacity=\".16\"/><rect x=\"2.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"2.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ac7dff\" fill-opacity=\".16\"/><rect x=\"3.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"3.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ac7dff\" fill-opacity=\".16\"/><rect x=\"4.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"4.04\" y=\"3.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#43e08a\" fill-opacity=\".16\"/><rect x=\".04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\".04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#5fe8ee\" fill-opacity=\".16\"/><rect x=\"1.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"1.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ac7dff\" fill-opacity=\".16\"/><rect x=\"2.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"2.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ac7dff\" fill-opacity=\".16\"/><rect x=\"3.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"3.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ac7dff\" fill-opacity=\".16\"/><rect x=\"4.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"4.04\" y=\"4.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#43e08a\" fill-opacity=\".16\"/><polyline points=\".5,4.5 .5,3.5 .5,2.5 1.5,2.5 2.5,2.5 2.5,1.5 2.5,.5\" fill=\"none\" stroke=\"#5fe8ee\" stroke-width=\".32\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"filter: drop-shadow(0 0 .12px #5fe8ee)\"/><polyline points=\".5,.5 .5,1.5 1.5,1.5 1.5,.5\" fill=\"none\" stroke=\"#ff6b8b\" stroke-width=\".32\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"filter: drop-shadow(0 0 .12px #ff6b8b)\"/><polyline points=\"3.5,.5 4.5,.5 4.5,1.5 4.5,2.5\" fill=\"none\" stroke=\"#ffd85a\" stroke-width=\".32\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"filter: drop-shadow(0 0 .12px #ffd85a)\"/><polyline points=\"3.5,1.5 3.5,2.5 3.5,3.5 2.5,3.5 1.5,3.5 1.5,4.5 2.5,4.5 3.5,4.5\" fill=\"none\" stroke=\"#ac7dff\" stroke-width=\".32\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"filter: drop-shadow(0 0 .12px #ac7dff)\"/><polyline points=\"4.5,3.5 4.5,4.5\" fill=\"none\" stroke=\"#43e08a\" stroke-width=\".32\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"filter: drop-shadow(0 0 .12px #43e08a)\"/><circle cx=\".5\" cy=\"4.5\" r=\".42\" fill=\"#5fe8ee\" opacity=\".25\"/><circle cx=\".5\" cy=\"4.5\" r=\".3\" fill=\"#5fe8ee\"/><circle cx=\"2.5\" cy=\".5\" r=\".42\" fill=\"#5fe8ee\" opacity=\".25\"/><circle cx=\"2.5\" cy=\".5\" r=\".3\" fill=\"#5fe8ee\"/><circle cx=\".5\" cy=\".5\" r=\".42\" fill=\"#ff6b8b\" opacity=\".25\"/><circle cx=\".5\" cy=\".5\" r=\".3\" fill=\"#ff6b8b\"/><circle cx=\"1.5\" cy=\".5\" r=\".42\" fill=\"#ff6b8b\" opacity=\".25\"/><circle cx=\"1.5\" cy=\".5\" r=\".3\" fill=\"#ff6b8b\"/><circle cx=\"3.5\" cy=\".5\" r=\".42\" fill=\"#ffd85a\" opacity=\".25\"/><circle cx=\"3.5\" cy=\".5\" r=\".3\" fill=\"#ffd85a\"/><circle cx=\"4.5\" cy=\"2.5\" r=\".42\" fill=\"#ffd85a\" opacity=\".25\"/><circle cx=\"4.5\" cy=\"2.5\" r=\".3\" fill=\"#ffd85a\"/><circle cx=\"3.5\" cy=\"1.5\" r=\".42\" fill=\"#ac7dff\" opacity=\".25\"/><circle cx=\"3.5\" cy=\"1.5\" r=\".3\" fill=\"#ac7dff\"/><circle cx=\"3.5\" cy=\"4.5\" r=\".42\" fill=\"#ac7dff\" opacity=\".25\"/><circle cx=\"3.5\" cy=\"4.5\" r=\".3\" fill=\"#ac7dff\"/><circle cx=\"4.5\" cy=\"3.5\" r=\".42\" fill=\"#43e08a\" opacity=\".25\"/><circle cx=\"4.5\" cy=\"3.5\" r=\".3\" fill=\"#43e08a\"/><circle cx=\"4.5\" cy=\"4.5\" r=\".42\" fill=\"#43e08a\" opacity=\".25\"/><circle cx=\"4.5\" cy=\"4.5\" r=\".3\" fill=\"#43e08a\"/></g><g fill=\"#ffd1e6\"><circle cx=\"40\" cy=\"130\" r=\"2\" opacity=\".6\"/><circle cx=\"262\" cy=\"40\" r=\"1.6\" opacity=\".6\"/><circle cx=\"56\" cy=\"34\" r=\"1.4\" opacity=\".5\"/></g></svg>", "p": "<svg width=\"100%\" height=\"100%\" viewBox=\"0 0 300 168\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><linearGradient id=\"fsask\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffd3c0\"/><stop offset=\".7\" stop-color=\"#f6dcec\"/><stop offset=\"1\" stop-color=\"#e2ddff\"/></linearGradient></defs><rect width=\"300\" height=\"168\" fill=\"url(#fsask)\"/><circle cx=\"212\" cy=\"104\" r=\"44\" fill=\"#ffe7a8\"/><circle cx=\"212\" cy=\"104\" r=\"60\" fill=\"#fff3d0\" opacity=\".5\"/><ellipse cx=\"60\" cy=\"30\" rx=\"44\" ry=\"12\" fill=\"#fff\" opacity=\".8\"/><ellipse cx=\"250\" cy=\"28\" rx=\"34\" ry=\"9\" fill=\"#fff\" opacity=\".7\"/><path d=\"M0 130Q60 96 130 120T300 112V168H0Z\" fill=\"#c9c0f2\"/><path d=\"M0 146Q90 116 170 140T300 136V168H0Z\" fill=\"#b2a6ec\"/><g transform=\"translate(40 44) rotate(-6 46 46)\"><rect width=\"92\" height=\"92\" rx=\"20\" fill=\"#fff\" style=\"filter: drop-shadow(0 8px 12px rgba(90,70,140,.25))\"/><g transform=\"translate(7 7) scale(26)\"><rect x=\".05\" y=\".05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f3f0fa\"/><rect x=\"1.05\" y=\".05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f3f0fa\"/><rect x=\"2.05\" y=\".05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f3f0fa\"/><rect x=\".05\" y=\"1.05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f3f0fa\"/><rect x=\"1.05\" y=\"1.05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f3f0fa\"/><rect x=\"2.05\" y=\"1.05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f3f0fa\"/><rect x=\".05\" y=\"2.05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f3f0fa\"/><rect x=\"1.05\" y=\"2.05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f3f0fa\"/><rect x=\"2.05\" y=\"2.05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f3f0fa\"/><rect x=\".05\" y=\"2.05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f2647a\" fill-opacity=\".2\"/><rect x=\".05\" y=\"1.05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f2647a\" fill-opacity=\".2\"/><rect x=\"1.05\" y=\"1.05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f2647a\" fill-opacity=\".2\"/><rect x=\"1.05\" y=\".05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f2647a\" fill-opacity=\".2\"/><rect x=\"2.05\" y=\".05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#f2647a\" fill-opacity=\".2\"/><rect x=\"1.05\" y=\"2.05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#5a86e8\" fill-opacity=\".2\"/><rect x=\"2.05\" y=\"2.05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#5a86e8\" fill-opacity=\".2\"/><rect x=\"2.05\" y=\"1.05\" width=\".9\" height=\".9\" rx=\".22\" fill=\"#5a86e8\" fill-opacity=\".2\"/></g><g transform=\"translate(7 7) scale(26)\"><polyline points=\".5,2.5 .5,1.5 1.5,1.5 1.5,.5 2.5,.5\" fill=\"none\" stroke=\"#f2647a\" stroke-width=\".38\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"1.5,2.5 2.5,2.5 2.5,1.5\" fill=\"none\" stroke=\"#5a86e8\" stroke-width=\".38\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\".5\" cy=\"2.5\" r=\".33\" fill=\"#f2647a\"/><circle cx=\".5\" cy=\"2.5\" r=\".14\" fill=\"#fff\" opacity=\".9\"/><circle cx=\"2.5\" cy=\".5\" r=\".33\" fill=\"#f2647a\"/><circle cx=\"2.5\" cy=\".5\" r=\".14\" fill=\"#fff\" opacity=\".9\"/><circle cx=\"1.5\" cy=\"2.5\" r=\".33\" fill=\"#5a86e8\"/><circle cx=\"1.5\" cy=\"2.5\" r=\".14\" fill=\"#fff\" opacity=\".9\"/><circle cx=\"2.5\" cy=\"1.5\" r=\".33\" fill=\"#5a86e8\"/><circle cx=\"2.5\" cy=\"1.5\" r=\".14\" fill=\"#fff\" opacity=\".9\"/></g></g><g fill=\"none\" stroke=\"#7a6fb0\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M200 46q4-4 8 0q4-4 8 0\"/><path d=\"M226 60q3-3 6 0q3-3 6 0\"/></g></svg>", "f": "<svg width=\"100%\" height=\"100%\" viewBox=\"0 0 300 168\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><linearGradient id=\"fspsk\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#0b1a3a\"/><stop offset=\".36\" stop-color=\"#2a4a7c\"/><stop offset=\".36\" stop-color=\"#0c2c4a\"/><stop offset=\"1\" stop-color=\"#071a2c\"/></linearGradient><radialGradient id=\"fshl2\"><stop offset=\"0\" stop-color=\"#fff6c8\" stop-opacity=\".9\"/><stop offset=\".4\" stop-color=\"#ffd86b\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#ffd86b\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"fsbmL2\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"#fff3b0\" stop-opacity=\".75\"/><stop offset=\"1\" stop-color=\"#fff3b0\" stop-opacity=\"0\"/></linearGradient><linearGradient id=\"fsbmR2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#fff3b0\" stop-opacity=\".75\"/><stop offset=\"1\" stop-color=\"#fff3b0\" stop-opacity=\"0\"/></linearGradient><pattern id=\"fsnw2\" width=\"1\" height=\"1\" patternUnits=\"userSpaceOnUse\"><rect width=\"1\" height=\"1\" fill=\"#103552\"/><path d=\"M.12 .32q.1-.07 .2 0t.2 0M.48 .72q.1-.07 .2 0t.2 0\" fill=\"none\" stroke=\"#9fd0ff\" stroke-opacity=\".22\" stroke-width=\".03\" stroke-linecap=\"round\"/></pattern></defs><rect width=\"300\" height=\"168\" fill=\"url(#fspsk)\"/><g fill=\"#fff\"><circle cx=\"20\" cy=\"12\" r=\"1\"/><circle cx=\"60\" cy=\"30\" r=\".8\"/><circle cx=\"110\" cy=\"10\" r=\"1.1\"/><circle cx=\"200\" cy=\"18\" r=\".7\"/><circle cx=\"250\" cy=\"8\" r=\"1\"/><circle cx=\"282\" cy=\"34\" r=\".8\"/></g><circle cx=\"150\" cy=\"26\" r=\"11\" fill=\"#fff6dc\"/><circle cx=\"156\" cy=\"22\" r=\"9.5\" fill=\"#1a3462\"/><g stroke=\"#9fd0ff\" stroke-opacity=\".18\" stroke-width=\"1.5\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M10 120q8-4 16 0t16 0\"/><path d=\"M258 150q8-4 16 0t16 0\"/><path d=\"M14 156q8-4 16 0t16 0\"/></g><g transform=\"translate(60 64) scale(30)\"><rect x=\"-.16\" y=\"-.16\" width=\"6.32\" height=\"3.32\" rx=\".3\" fill=\"#0a1f33\" stroke=\"#ffd86b\" stroke-opacity=\".45\" stroke-width=\".05\" style=\"filter: drop-shadow(0 0 10px rgba(255,200,90,.25))\"/><rect x=\".04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"1.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"2.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"3.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"4.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"5.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\".04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"1.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"2.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"3.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"4.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"5.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\".04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"1.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"2.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"3.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"4.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><rect x=\"5.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"url(#fsnw2)\"/><polyline points=\".5,.5 1.5,.5 2.5,.5 2.5,1.5 3.5,1.5\" fill=\"none\" stroke=\"#ff6b6b\" stroke-opacity=\".17\" stroke-width=\".8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\".5,.5 1.5,.5 2.5,.5 2.5,1.5 3.5,1.5\" fill=\"none\" stroke=\"#eaf6ff\" stroke-opacity=\".36\" stroke-width=\".46\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\".5,.5 1.5,.5 2.5,.5 2.5,1.5 3.5,1.5\" fill=\"none\" stroke=\"#0b2d4a\" stroke-width=\".38\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\".5,.5 1.5,.5 2.5,.5 2.5,1.5 3.5,1.5\" fill=\"none\" stroke=\"#ff6b6b\" stroke-opacity=\".55\" stroke-width=\".3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\".5,.5 1.5,.5 2.5,.5 2.5,1.5 3.5,1.5\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\".5\" stroke-width=\".05\" stroke-dasharray=\".05 .2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"2.5\" cy=\".5\" r=\".2\" fill=\"#ffd86b\" opacity=\".16\"/><circle cx=\"2.5\" cy=\".5\" r=\".1\" fill=\"#f4efe4\" stroke=\"#ff6b6b\" stroke-width=\".045\"/><circle cx=\"2.5\" cy=\".5\" r=\".04\" fill=\"#fff6c8\"/><circle cx=\"2.5\" cy=\"1.5\" r=\".2\" fill=\"#ffd86b\" opacity=\".16\"/><circle cx=\"2.5\" cy=\"1.5\" r=\".1\" fill=\"#f4efe4\" stroke=\"#ff6b6b\" stroke-width=\".045\"/><circle cx=\"2.5\" cy=\"1.5\" r=\".04\" fill=\"#fff6c8\"/><polyline points=\".5,1.5 .5,2.5 1.5,2.5 2.5,2.5 3.5,2.5 4.5,2.5\" fill=\"none\" stroke=\"#5aa2ff\" stroke-opacity=\".26\" stroke-width=\".8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\".5,1.5 .5,2.5 1.5,2.5 2.5,2.5 3.5,2.5 4.5,2.5\" fill=\"none\" stroke=\"#eaf6ff\" stroke-opacity=\".55\" stroke-width=\".46\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\".5,1.5 .5,2.5 1.5,2.5 2.5,2.5 3.5,2.5 4.5,2.5\" fill=\"none\" stroke=\"#0b2d4a\" stroke-width=\".38\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\".5,1.5 .5,2.5 1.5,2.5 2.5,2.5 3.5,2.5 4.5,2.5\" fill=\"none\" stroke=\"#5aa2ff\" stroke-opacity=\".85\" stroke-width=\".3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\".5,1.5 .5,2.5 1.5,2.5 2.5,2.5 3.5,2.5 4.5,2.5\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\".5\" stroke-width=\".05\" stroke-dasharray=\".05 .2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\".5\" cy=\"2.5\" r=\".2\" fill=\"#ffd86b\" opacity=\".16\"/><circle cx=\".5\" cy=\"2.5\" r=\".1\" fill=\"#f4efe4\" stroke=\"#5aa2ff\" stroke-width=\".045\"/><circle cx=\".5\" cy=\"2.5\" r=\".04\" fill=\"#fff6c8\"/><circle cx=\"1.5\" cy=\"2.5\" r=\".16\" fill=\"#ffd86b\" opacity=\".18\"/><circle cx=\"1.5\" cy=\"2.5\" r=\".045\" fill=\"#fff6c8\"/><circle cx=\"2.5\" cy=\"2.5\" r=\".16\" fill=\"#ffd86b\" opacity=\".18\"/><circle cx=\"2.5\" cy=\"2.5\" r=\".045\" fill=\"#fff6c8\"/><circle cx=\"3.5\" cy=\"2.5\" r=\".16\" fill=\"#ffd86b\" opacity=\".18\"/><circle cx=\"3.5\" cy=\"2.5\" r=\".045\" fill=\"#fff6c8\"/><ellipse cx=\".5\" cy=\".79\" rx=\".34\" ry=\".11\" fill=\"#ff6b6b\" opacity=\".25\"/><path d=\"M.2 .8Q.28 .66 .44 .7Q.64 .62 .8 .8Z\" fill=\"#2a3a4c\"/><path d=\"M.39 .72L.43 .38H.57L.61 .72Z\" fill=\"#f4efe4\"/><path d=\"M.403 .61L.41 .53H.59L.597 .61Z M.417 .48L.422 .42H.578L.583 .48Z\" fill=\"#ff6b6b\"/><rect x=\".4\" y=\".365\" width=\".2\" height=\".03\" rx=\".01\" fill=\"#1a2433\"/><rect x=\".44\" y=\".23\" width=\".12\" height=\".13\" rx=\".02\" fill=\"#6b6a5a\"/><path d=\"M.415 .23L.5 .14L.585 .23Z\" fill=\"#ff6b6b\"/><ellipse cx=\"5.5\" cy=\"2.79\" rx=\".34\" ry=\".11\" fill=\"#ff6b6b\" opacity=\".25\"/><path d=\"M5.2 2.8Q5.28 2.66 5.44 2.7Q5.64 2.62 5.8 2.8Z\" fill=\"#2a3a4c\"/><path d=\"M5.39 2.72L5.43 2.38H5.57L5.61 2.72Z\" fill=\"#f4efe4\"/><path d=\"M5.403 2.61L5.41 2.53H5.59L5.597 2.61Z M5.417 2.48L5.422 2.42H5.578L5.583 2.48Z\" fill=\"#ff6b6b\"/><rect x=\"5.4\" y=\"2.365\" width=\".2\" height=\".03\" rx=\".01\" fill=\"#1a2433\"/><rect x=\"5.44\" y=\"2.23\" width=\".12\" height=\".13\" rx=\".02\" fill=\"#6b6a5a\"/><path d=\"M5.415 2.23L5.5 2.14L5.585 2.23Z\" fill=\"#ff6b6b\"/><path d=\"M.5 1.28L.0 1.08L.0 1.48Z\" fill=\"url(#fsbmL2)\"/><path d=\"M.5 1.28L1.0 1.08L1.0 1.48Z\" fill=\"url(#fsbmR2)\"/><circle cx=\".5\" cy=\"1.28\" r=\".34\" fill=\"url(#fshl2)\"/><ellipse cx=\".5\" cy=\"1.79\" rx=\".34\" ry=\".11\" fill=\"#5aa2ff\" opacity=\".25\"/><path d=\"M.2 1.8Q.28 1.66 .44 1.7Q.64 1.62 .8 1.8Z\" fill=\"#2a3a4c\"/><path d=\"M.39 1.72L.43 1.38H.57L.61 1.72Z\" fill=\"#f4efe4\"/><path d=\"M.403 1.61L.41 1.53H.59L.597 1.61Z M.417 1.48L.422 1.42H.578L.583 1.48Z\" fill=\"#5aa2ff\"/><rect x=\".4\" y=\"1.365\" width=\".2\" height=\".03\" rx=\".01\" fill=\"#1a2433\"/><rect x=\".44\" y=\"1.23\" width=\".12\" height=\".13\" rx=\".02\" fill=\"#fff6c8\"/><path d=\"M.415 1.23L.5 1.14L.585 1.23Z\" fill=\"#5aa2ff\"/><path d=\"M4.5 2.28L4.0 2.08L4.0 2.48Z\" fill=\"url(#fsbmL2)\"/><path d=\"M4.5 2.28L5.0 2.08L5.0 2.48Z\" fill=\"url(#fsbmR2)\"/><circle cx=\"4.5\" cy=\"2.28\" r=\".34\" fill=\"url(#fshl2)\"/><ellipse cx=\"4.5\" cy=\"2.79\" rx=\".34\" ry=\".11\" fill=\"#5aa2ff\" opacity=\".25\"/><path d=\"M4.2 2.8Q4.28 2.66 4.44 2.7Q4.64 2.62 4.8 2.8Z\" fill=\"#2a3a4c\"/><path d=\"M4.39 2.72L4.43 2.38H4.57L4.61 2.72Z\" fill=\"#f4efe4\"/><path d=\"M4.403 2.61L4.41 2.53H4.59L4.597 2.61Z M4.417 2.48L4.422 2.42H4.578L4.583 2.48Z\" fill=\"#5aa2ff\"/><rect x=\"4.4\" y=\"2.365\" width=\".2\" height=\".03\" rx=\".01\" fill=\"#1a2433\"/><rect x=\"4.44\" y=\"2.23\" width=\".12\" height=\".13\" rx=\".02\" fill=\"#fff6c8\"/><path d=\"M4.415 2.23L4.5 2.14L4.585 2.23Z\" fill=\"#5aa2ff\"/><ellipse cx=\"1.5\" cy=\"1.79\" rx=\".34\" ry=\".11\" fill=\"#4ee08a\" opacity=\".25\"/><path d=\"M1.2 1.8Q1.28 1.66 1.44 1.7Q1.64 1.62 1.8 1.8Z\" fill=\"#2a3a4c\"/><path d=\"M1.39 1.72L1.43 1.38H1.57L1.61 1.72Z\" fill=\"#f4efe4\"/><path d=\"M1.403 1.61L1.41 1.53H1.59L1.597 1.61Z M1.417 1.48L1.422 1.42H1.578L1.583 1.48Z\" fill=\"#4ee08a\"/><rect x=\"1.4\" y=\"1.365\" width=\".2\" height=\".03\" rx=\".01\" fill=\"#1a2433\"/><rect x=\"1.44\" y=\"1.23\" width=\".12\" height=\".13\" rx=\".02\" fill=\"#6b6a5a\"/><path d=\"M1.415 1.23L1.5 1.14L1.585 1.23Z\" fill=\"#4ee08a\"/><ellipse cx=\"4.5\" cy=\".79\" rx=\".34\" ry=\".11\" fill=\"#4ee08a\" opacity=\".25\"/><path d=\"M4.2 .8Q4.28 .66 4.44 .7Q4.64 .62 4.8 .8Z\" fill=\"#2a3a4c\"/><path d=\"M4.39 .72L4.43 .38H4.57L4.61 .72Z\" fill=\"#f4efe4\"/><path d=\"M4.403 .61L4.41 .53H4.59L4.597 .61Z M4.417 .48L4.422 .42H4.578L4.583 .48Z\" fill=\"#4ee08a\"/><rect x=\"4.4\" y=\".365\" width=\".2\" height=\".03\" rx=\".01\" fill=\"#1a2433\"/><rect x=\"4.44\" y=\".23\" width=\".12\" height=\".13\" rx=\".02\" fill=\"#6b6a5a\"/><path d=\"M4.415 .23L4.5 .14L4.585 .23Z\" fill=\"#4ee08a\"/><polyline points=\"3.85,1.5 4.5,1.5 5.5,1.5 5.5,2.15\" fill=\"none\" stroke=\"#ffd86b\" stroke-opacity=\".45\" stroke-width=\".05\" stroke-dasharray=\".06 .14\" stroke-linecap=\"round\"/><g transform=\"translate(3.5 1.5)\"><ellipse cx=\"0\" cy=\".2\" rx=\".34\" ry=\".06\" fill=\"#ffd86b\" opacity=\".2\"/><path d=\"M-.3 .04h.62l-.15 .17h-.33z\" fill=\"#f4efe4\"/><path d=\"M.03 .03V-.4l.27 .43z\" fill=\"#5fe8ee\"/><path d=\"M-.01 .03V-.32l-.21 .35z\" fill=\"#f4efe4\"/><circle cx=\".27\" cy=\"-.02\" r=\".05\" fill=\"#fff6c8\"/><circle cx=\".27\" cy=\"-.02\" r=\".14\" fill=\"#ffd86b\" opacity=\".25\"/><path d=\"M-.32 .1L-.58 .02M-.32 .16L-.58 .26\" stroke=\"#eaf6ff\" stroke-opacity=\".55\" stroke-width=\".03\" stroke-linecap=\"round\" fill=\"none\"/></g></g></svg>"}, "thumb": {"a": ["linear-gradient(160deg,#2c3f6e,#0f1a3a)", "<g transform=\"translate(8 8) scale(10)\"><rect x=\"-.2\" y=\"-.2\" width=\"3.4\" height=\"3.4\" rx=\".3\" fill=\"#5a3a22\"/><rect x=\"-.04\" y=\"-.04\" width=\"3.08\" height=\"3.08\" rx=\".2\" fill=\"#151236\"/><rect x=\".04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"1.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"1.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#ff5a5f\" fill-opacity=\".2\"/><rect x=\"2.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"2.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#ff5a5f\" fill-opacity=\".2\"/><rect x=\".04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\".04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#ff5a5f\" fill-opacity=\".2\"/><rect x=\"1.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"1.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#ff5a5f\" fill-opacity=\".2\"/><rect x=\"2.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"2.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#5fe0e6\" fill-opacity=\".2\"/><rect x=\".04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\".04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#ff5a5f\" fill-opacity=\".2\"/><rect x=\"1.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"1.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#5fe0e6\" fill-opacity=\".2\"/><rect x=\"2.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"rgba(255,255,255,.02)\"/><rect x=\"2.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".1\" fill=\"#5fe0e6\" fill-opacity=\".2\"/><path d=\"M0 0H3V3H0ZM1 0V3M2 0V3M0 1H3M0 2H3\" fill=\"none\" stroke=\"rgba(255,255,255,.2)\" stroke-width=\".025\"/><polyline points=\".5,2.5 .5,1.5 1.5,1.5 1.5,.5 2.5,.5\" fill=\"none\" stroke=\"#ff5a5f\" stroke-width=\".34\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"1.5,2.5 2.5,2.5 2.5,1.5\" fill=\"none\" stroke=\"#5fe0e6\" stroke-width=\".34\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\".5\" cy=\"2.5\" r=\".34\" fill=\"#ff5a5f\"/><circle cx=\"2.5\" cy=\".5\" r=\".34\" fill=\"#ff5a5f\"/><circle cx=\"1.5\" cy=\"2.5\" r=\".34\" fill=\"#5fe0e6\"/><circle cx=\"2.5\" cy=\"1.5\" r=\".34\" fill=\"#5fe0e6\"/></g>"], "n": ["radial-gradient(circle at 50% 70%,#5a1f7a,#12061f 75%)", "<g transform=\"translate(8 8) scale(10)\"><rect x=\"-.18\" y=\"-.18\" width=\"3.36\" height=\"3.36\" rx=\".36\" fill=\"#12062a\" stroke=\"#ff8fb8\" stroke-opacity=\".7\" stroke-width=\".06\"/><rect x=\".04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"1.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"1.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#5fe8ee\" fill-opacity=\".16\"/><rect x=\"2.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"2.04\" y=\".04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#5fe8ee\" fill-opacity=\".16\"/><rect x=\".04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\".04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#5fe8ee\" fill-opacity=\".16\"/><rect x=\"1.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"1.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#5fe8ee\" fill-opacity=\".16\"/><rect x=\"2.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"2.04\" y=\"1.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ff6b8b\" fill-opacity=\".16\"/><rect x=\".04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\".04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#5fe8ee\" fill-opacity=\".16\"/><rect x=\"1.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"1.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ff6b8b\" fill-opacity=\".16\"/><rect x=\"2.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"rgba(255,255,255,.045)\"/><rect x=\"2.04\" y=\"2.04\" width=\".92\" height=\".92\" rx=\".16\" fill=\"#ff6b8b\" fill-opacity=\".16\"/><polyline points=\".5,2.5 .5,1.5 1.5,1.5 1.5,.5 2.5,.5\" fill=\"none\" stroke=\"#5fe8ee\" stroke-width=\".32\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"filter: drop-shadow(0 0 .12px #5fe8ee)\"/><polyline points=\"1.5,2.5 2.5,2.5 2.5,1.5\" fill=\"none\" stroke=\"#ff6b8b\" stroke-width=\".32\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"filter: drop-shadow(0 0 .12px #ff6b8b)\"/><circle cx=\".5\" cy=\"2.5\" r=\".42\" fill=\"#5fe8ee\" opacity=\".25\"/><circle cx=\".5\" cy=\"2.5\" r=\".3\" fill=\"#5fe8ee\"/><circle cx=\"2.5\" cy=\".5\" r=\".42\" fill=\"#5fe8ee\" opacity=\".25\"/><circle cx=\"2.5\" cy=\".5\" r=\".3\" fill=\"#5fe8ee\"/><circle cx=\"1.5\" cy=\"2.5\" r=\".42\" fill=\"#ff6b8b\" opacity=\".25\"/><circle cx=\"1.5\" cy=\"2.5\" r=\".3\" fill=\"#ff6b8b\"/><circle cx=\"2.5\" cy=\"1.5\" r=\".42\" fill=\"#ff6b8b\" opacity=\".25\"/><circle cx=\"2.5\" cy=\"1.5\" r=\".3\" fill=\"#ff6b8b\"/></g>"], "p": ["linear-gradient(170deg,#ffd9c4,#e2ddff)", "<circle cx=\"34\" cy=\"13\" r=\"6\" fill=\"#ffe7a8\"/><rect x=\"9\" y=\"11\" width=\"24\" height=\"24\" rx=\"6\" fill=\"#fff\" transform=\"rotate(-6 21 23)\"/><g transform=\"rotate(-6 21 23)\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"14,30 14,22 21,22 21,16 28,16\" stroke=\"#f2647a\" stroke-width=\"3.6\"/><polyline points=\"21,30 28,30 28,23\" stroke=\"#5a86e8\" stroke-width=\"3.6\"/></g><g transform=\"rotate(-6 21 23)\"><circle cx=\"14\" cy=\"30\" r=\"2.6\" fill=\"#f2647a\"/><circle cx=\"28\" cy=\"16\" r=\"2.6\" fill=\"#f2647a\"/><circle cx=\"21\" cy=\"30\" r=\"2.6\" fill=\"#5a86e8\"/><circle cx=\"28\" cy=\"23\" r=\"2.6\" fill=\"#5a86e8\"/></g><path d=\"M0 40Q14 34 26 38T46 37V46H0Z\" fill=\"#c9c0f2\"/>"], "f": ["linear-gradient(180deg,#0b1a3a 0%,#14305c 48%,#0c2c4a 49%,#071a2c 100%)", "<defs><radialGradient id=\"fshl3\"><stop offset=\"0\" stop-color=\"#fff6c8\" stop-opacity=\".9\"/><stop offset=\".4\" stop-color=\"#ffd86b\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#ffd86b\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"fsbmL3\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"#fff3b0\" stop-opacity=\".75\"/><stop offset=\"1\" stop-color=\"#fff3b0\" stop-opacity=\"0\"/></linearGradient><linearGradient id=\"fsbmR3\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#fff3b0\" stop-opacity=\".75\"/><stop offset=\"1\" stop-color=\"#fff3b0\" stop-opacity=\"0\"/></linearGradient></defs><circle cx=\"22\" cy=\"6\" r=\".8\" fill=\"#fff\"/><circle cx=\"32\" cy=\"4\" r=\".6\" fill=\"#fff\"/><g transform=\"translate(3 4) scale(10)\"><polyline points=\".5,1.3 1.5,1.3 1.5,2.3 2.5,2.3 3.5,2.3 3.5,1.3\" fill=\"none\" stroke=\"#ff6b6b\" stroke-opacity=\".26\" stroke-width=\".8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\".5,1.3 1.5,1.3 1.5,2.3 2.5,2.3 3.5,2.3 3.5,1.3\" fill=\"none\" stroke=\"#eaf6ff\" stroke-opacity=\".55\" stroke-width=\".46\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\".5,1.3 1.5,1.3 1.5,2.3 2.5,2.3 3.5,2.3 3.5,1.3\" fill=\"none\" stroke=\"#0b2d4a\" stroke-width=\".38\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\".5,1.3 1.5,1.3 1.5,2.3 2.5,2.3 3.5,2.3 3.5,1.3\" fill=\"none\" stroke=\"#ff6b6b\" stroke-opacity=\".85\" stroke-width=\".3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\".5,1.3 1.5,1.3 1.5,2.3 2.5,2.3 3.5,2.3 3.5,1.3\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\".5\" stroke-width=\".05\" stroke-dasharray=\".05 .2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"1.5\" cy=\"1.3\" r=\".2\" fill=\"#ffd86b\" opacity=\".16\"/><circle cx=\"1.5\" cy=\"1.3\" r=\".1\" fill=\"#f4efe4\" stroke=\"#ff6b6b\" stroke-width=\".045\"/><circle cx=\"1.5\" cy=\"1.3\" r=\".04\" fill=\"#fff6c8\"/><circle cx=\"1.5\" cy=\"2.3\" r=\".2\" fill=\"#ffd86b\" opacity=\".16\"/><circle cx=\"1.5\" cy=\"2.3\" r=\".1\" fill=\"#f4efe4\" stroke=\"#ff6b6b\" stroke-width=\".045\"/><circle cx=\"1.5\" cy=\"2.3\" r=\".04\" fill=\"#fff6c8\"/><circle cx=\"2.5\" cy=\"2.3\" r=\".16\" fill=\"#ffd86b\" opacity=\".18\"/><circle cx=\"2.5\" cy=\"2.3\" r=\".045\" fill=\"#fff6c8\"/><circle cx=\"3.5\" cy=\"2.3\" r=\".2\" fill=\"#ffd86b\" opacity=\".16\"/><circle cx=\"3.5\" cy=\"2.3\" r=\".1\" fill=\"#f4efe4\" stroke=\"#ff6b6b\" stroke-width=\".045\"/><circle cx=\"3.5\" cy=\"2.3\" r=\".04\" fill=\"#fff6c8\"/><path d=\"M.5 1.08L.0 .88L.0 1.28Z\" fill=\"url(#fsbmL3)\"/><path d=\"M.5 1.08L1.0 .88L1.0 1.28Z\" fill=\"url(#fsbmR3)\"/><circle cx=\".5\" cy=\"1.08\" r=\".34\" fill=\"url(#fshl3)\"/><ellipse cx=\".5\" cy=\"1.59\" rx=\".34\" ry=\".11\" fill=\"#ff6b6b\" opacity=\".25\"/><path d=\"M.2 1.6Q.28 1.46 .44 1.5Q.64 1.42 .8 1.6Z\" fill=\"#2a3a4c\"/><path d=\"M.39 1.52L.43 1.18H.57L.61 1.52Z\" fill=\"#f4efe4\"/><path d=\"M.403 1.41L.41 1.33H.59L.597 1.41Z M.417 1.28L.422 1.22H.578L.583 1.28Z\" fill=\"#ff6b6b\"/><rect x=\".4\" y=\"1.165\" width=\".2\" height=\".03\" rx=\".01\" fill=\"#1a2433\"/><rect x=\".44\" y=\"1.03\" width=\".12\" height=\".13\" rx=\".02\" fill=\"#fff6c8\"/><path d=\"M.415 1.03L.5 .94L.585 1.03Z\" fill=\"#ff6b6b\"/><path d=\"M3.5 1.08L3.0 .88L3.0 1.28Z\" fill=\"url(#fsbmL3)\"/><path d=\"M3.5 1.08L4.0 .88L4.0 1.28Z\" fill=\"url(#fsbmR3)\"/><circle cx=\"3.5\" cy=\"1.08\" r=\".34\" fill=\"url(#fshl3)\"/><ellipse cx=\"3.5\" cy=\"1.59\" rx=\".34\" ry=\".11\" fill=\"#ff6b6b\" opacity=\".25\"/><path d=\"M3.2 1.6Q3.28 1.46 3.44 1.5Q3.64 1.42 3.8 1.6Z\" fill=\"#2a3a4c\"/><path d=\"M3.39 1.52L3.43 1.18H3.57L3.61 1.52Z\" fill=\"#f4efe4\"/><path d=\"M3.403 1.41L3.41 1.33H3.59L3.597 1.41Z M3.417 1.28L3.422 1.22H3.578L3.583 1.28Z\" fill=\"#ff6b6b\"/><rect x=\"3.4\" y=\"1.165\" width=\".2\" height=\".03\" rx=\".01\" fill=\"#1a2433\"/><rect x=\"3.44\" y=\"1.03\" width=\".12\" height=\".13\" rx=\".02\" fill=\"#fff6c8\"/><path d=\"M3.415 1.03L3.5 .94L3.585 1.03Z\" fill=\"#ff6b6b\"/></g>"]}};
+  window.FLSK = [
+    { id: "a", n: "Actuel", p: 0 },
+    { id: "n", n: "Néon doux", p: 100 },
+    { id: "p", n: "Aube pastel", p: 200 },
+    { id: "f", n: "Phares", p: 500 },
+  ];
+  const unl = () => {
+    try {
+      return typeof UNL === "function" && UNL();
+    } catch (e) {
+      return !1;
+    }
+  };
+  window.flSkin = () => {
+    const e = st.get("fl:sk", null) || {},
+      o = Object.assign({ a: 1 }, e.own && typeof e.own == "object" ? e.own : {});
+    return { own: o, cur: FLSK.some((s) => s.id === e.cur && o[s.id]) ? e.cur : "a" };
+  };
+  const R = (n) => +n.toFixed(3),
+    PT = (P) => P.map((q) => q[0] + "," + q[1]).join(" ");
+  /* Néon doux : fils lumineux (halo, tube, cœur clair) et points avec un halo */
+  const neo = (c, P, ok) => {
+    const s = PT(P);
+    return `<polyline points="${s}" stroke="${c}" stroke-opacity=".22" stroke-width="${ok ? 0.66 : 0.58}"/><polyline points="${s}" stroke="${c}" stroke-width="${ok ? 0.32 : 0.28}"/><polyline points="${s}" stroke="#fff" stroke-opacity=".45" stroke-width=".06"/>`;
+  };
+  const neoD = (c, x, y) => `<circle cx="${x}" cy="${y}" r=".42" fill="${c}" opacity=".25"/><circle cx="${x}" cy="${y}" r=".3" fill="${c}"/>`;
+  /* Aube pastel : fils pleins et doux (polyline de base), points avec un cœur blanc */
+  const aubD = (c, x, y) => `<circle cx="${x}" cy="${y}" r=".33" fill="${c}"/><circle cx="${x}" cy="${y}" r=".14" fill="#fff" opacity=".9"/>`;
+  /* Phares : chenaux de mer éclairés (halo, écume, eau, couleur, pointillés), bouées aux virages,
+     petites lanternes sur les lignes droites d’une route finie ; phares qui s’allument ; bateau en tête de route */
+  const lum = (c, P, ok) => {
+    const s = PT(P),
+      k = ok ? 1 : 0.65,
+      pl = (col, op, w, x) =>
+        `<polyline points="${s}" stroke="${col}"${op < 1 ? ` stroke-opacity="${R(op)}"` : ""} stroke-width="${w}"${x || ""}/>`;
+    let h =
+      pl(c, 0.26 * k, 0.8) +
+      pl("#eaf6ff", 0.55 * k, 0.46) +
+      pl("#0b2d4a", 1, 0.38) +
+      pl(c, 0.85 * k, 0.3) +
+      pl("#fff", 0.5, 0.05, ' stroke-dasharray=".05 .2"');
+    for (let i = 1; i < P.length - 1; i++) {
+      const [x, y] = P[i],
+        [px, py] = P[i - 1],
+        [nx, ny] = P[i + 1];
+      if (x - px !== nx - x || y - py !== ny - y)
+        h += `<circle cx="${x}" cy="${y}" r=".2" fill="#ffd86b" opacity=".16"/><circle cx="${x}" cy="${y}" r=".1" fill="#f4efe4" stroke="${c}" stroke-width=".045"/><circle cx="${x}" cy="${y}" r=".04" fill="#fff6c8"/>`;
+      else if (ok)
+        h += `<circle cx="${x}" cy="${y}" r=".16" fill="#ffd86b" opacity=".18"/><circle cx="${x}" cy="${y}" r=".045" fill="#fff6c8"/>`;
+    }
+    return h;
+  };
+  const phD = (c, x, y) => {
+    const X = (d) => R(x + d),
+      Y = (d) => R(y + d);
+    return (
+      `<g class="flbm"><path d="M${x} ${Y(-0.22)}L${X(-0.5)} ${Y(-0.42)}L${X(-0.5)} ${Y(-0.02)}Z" fill="url(#flbL)"/><path d="M${x} ${Y(-0.22)}L${X(0.5)} ${Y(-0.42)}L${X(0.5)} ${Y(-0.02)}Z" fill="url(#flbR)"/><circle cx="${x}" cy="${Y(-0.22)}" r=".34" fill="url(#flhl)"/></g>` +
+      `<ellipse cx="${x}" cy="${Y(0.29)}" rx=".34" ry=".11" fill="${c}" opacity=".25"/>` +
+      `<path d="M${X(-0.3)} ${Y(0.3)}Q${X(-0.22)} ${Y(0.16)} ${X(-0.06)} ${Y(0.2)}Q${X(0.14)} ${Y(0.12)} ${X(0.3)} ${Y(0.3)}Z" fill="#2a3a4c"/>` +
+      `<path d="M${X(-0.11)} ${Y(0.22)}L${X(-0.07)} ${Y(-0.12)}H${X(0.07)}L${X(0.11)} ${Y(0.22)}Z" fill="#f4efe4"/>` +
+      `<path d="M${X(-0.097)} ${Y(0.11)}L${X(-0.09)} ${Y(0.03)}H${X(0.09)}L${X(0.097)} ${Y(0.11)}Z M${X(-0.083)} ${Y(-0.02)}L${X(-0.078)} ${Y(-0.08)}H${X(0.078)}L${X(0.083)} ${Y(-0.02)}Z" fill="${c}"/>` +
+      `<rect x="${X(-0.1)}" y="${Y(-0.135)}" width=".2" height=".03" rx=".01" fill="#1a2433"/>` +
+      `<rect class="flmp" x="${X(-0.06)}" y="${Y(-0.27)}" width=".12" height=".13" rx=".02"/>` +
+      `<path d="M${X(-0.085)} ${Y(-0.27)}L${x} ${Y(-0.36)}L${X(0.085)} ${Y(-0.27)}Z" fill="${c}"/>`
+    );
+  };
+  const boat = (P) => {
+    const [x, y] = P[P.length - 1];
+    let d = 1;
+    for (let i = P.length - 1; i > 0; i--)
+      if (P[i][0] !== P[i - 1][0]) {
+        d = P[i][0] > P[i - 1][0] ? 1 : -1;
+        break;
+      }
+    return `<g transform="translate(${x} ${y}) scale(${d} 1)"><ellipse cx="0" cy=".2" rx=".34" ry=".06" fill="#ffd86b" opacity=".2"/><path d="M-.3 .04h.62l-.15 .17h-.33z" fill="#f4efe4"/><path d="M.03 .03V-.4l.27 .43z" fill="#5fe8ee"/><path d="M-.01 .03V-.32l-.21 .35z" fill="#f4efe4"/><circle cx=".27" cy="-.02" r=".05" fill="#fff6c8"/><circle cx=".27" cy="-.02" r=".14" fill="#ffd86b" opacity=".25"/><path d="M-.32 .1L-.58 .02M-.32 .16L-.58 .26" stroke="#eaf6ff" stroke-opacity=".55" stroke-width=".03"/></g>`;
+  };
+  const PHDEF =
+    '<defs><pattern id="flnw" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#103552"/><path d="M.12 .32q.1-.07 .2 0t.2 0M.48 .72q.1-.07 .2 0t.2 0" fill="none" stroke="#9fd0ff" stroke-opacity=".22" stroke-width=".03" stroke-linecap="round"/></pattern><radialGradient id="flhl"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset=".4" stop-color="#ffd86b" stop-opacity=".35"/><stop offset="1" stop-color="#ffd86b" stop-opacity="0"/></radialGradient><linearGradient id="flbL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".75"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient><linearGradient id="flbR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".75"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs>';
+  /* Dessin de la grille de chaque skin (12 couleurs comme FLC) */
+  const GS = {
+    n: {
+      cls: "fsk-n",
+      c: ["#ff6b8b", "#5aa2ff", "#43e08a", "#ffd85a", "#ffa25a", "#5fe8ee", "#f06bdf", "#ac7dff", "#c8f56a", "#ffffff", "#ff9de0", "#7fb2ff"],
+      rx: 0.16,
+      cell: "rgba(255,255,255,.045)",
+      pipe: neo,
+      dot: neoD,
+    },
+    p: {
+      cls: "fsk-p",
+      c: ["#f2647a", "#5a86e8", "#3fbf86", "#f0b53a", "#f78a4d", "#3bb8c8", "#cc63c8", "#8f74ea", "#8fbf4a", "#9a8fb0", "#c98a5a", "#f08cb0"],
+      rx: 0.22,
+      cell: "#f3f0fa",
+      dot: aubD,
+    },
+    f: {
+      cls: "fsk-f",
+      c: ["#ff6b6b", "#5aa2ff", "#4ee08a", "#ffd85a", "#ffa04d", "#5fe8ee", "#f07ad8", "#b98cff", "#c8f56a", "#f4efe4", "#e0a86a", "#ff9ec0"],
+      rx: 0.08,
+      cell: "url(#flnw)",
+      defs: PHDEF,
+      pipe: lum,
+      dot: phD,
+      boat: boat,
+      w: "Tous les phares brillent ✦",
+    },
+  };
+  window.flSkG = () => GS[flSkin().cur] || null;
+  /* Image du lobby (toutes les versions, Actuel compris) */
+  window.flScene = () => FLSA.scene[flSkin().cur] || FLSA.scene.a;
+  /* Choix du skin, sous les boutons du lobby */
+  window.flPick = () => {
+    const s = flSkin(),
+      u = unl();
+    return `<div class="flskp"><small>Skin</small><div class="flskl">${FLSK.map((k) => {
+      const on = s.cur === k.id,
+        a = !!s.own[k.id] || u,
+        t = FLSA.thumb[k.id];
+      return `<button class="flski" data-a="flSk" data-v="${k.id}" aria-pressed="${on}" aria-label="${esc(k.n)}${on ? ", équipé" : a ? "" : ", " + k.p + " bulles"}"><span class="flskt" style="background:${t[0]}"><svg viewBox="0 0 46 46" aria-hidden="true">${t[1]}</svg></span><b>${esc(k.n)}</b><em>${on ? "Équipé" : !k.p ? "Gratuit" : a ? "Choisir" : "🫧 " + k.p}</em></button>`;
+    }).join("")}</div></div>`;
+  };
+  /* Décor de fond des maquettes (derrière la page), à la place du motif et des bulles */
+  const BGV = (g) => `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`,
+    STAR = (a) => a.map(([x, y, s, o]) => `<i style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;opacity:${o}"></i>`).join(""),
+    BGD = {
+      n: BGV(
+        '<g fill="none" stroke-linecap="round" stroke-width="10" opacity=".16"><path class="flbw" d="M-20 160C80 120 120 260 220 220S360 120 400 170" stroke="#ff8fb8"/><path class="flbw" d="M-20 520c90-60 150 40 230 0s130-90 190-40" stroke="#5fe0e6"/><path class="flbw" d="M40 820c40-80 140-60 180-130s100-60 160-60" stroke="#a06cff"/></g><g fill="#fff"><circle cx="60" cy="90" r="1.5" opacity=".6"/><circle cx="300" cy="60" r="1.2" opacity=".5"/><circle cx="320" cy="380" r="1.5" opacity=".5"/><circle cx="40" cy="430" r="1.2" opacity=".5"/><circle cx="200" cy="700" r="1.5" opacity=".5"/></g>',
+      ),
+      p: '<b class="flcl" style="left:-40px;top:70px;width:200px;height:60px"></b><b class="flcl" style="right:-50px;top:300px;width:220px;height:70px"></b><b class="flcl" style="left:30px;bottom:60px;width:180px;height:50px"></b>',
+      f:
+        STAR([[8, 6, 2, 0.8], [20, 14, 1.5, 0.6], [34, 4, 2, 0.7], [62, 9, 1.5, 0.6], [78, 5, 2, 0.8], [90, 16, 1.5, 0.5], [48, 18, 1.5, 0.5], [14, 24, 1.5, 0.5], [70, 22, 2, 0.6]]) +
+        BGV(
+          '<defs><linearGradient id="flbA" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".35"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs><circle cx="300" cy="70" r="16" fill="#fff6dc"/><circle cx="308" cy="64" r="14" fill="#14305c"/><path class="flbb" d="M352 210L60 160L60 250Z" fill="url(#flbA)"/><rect x="346" y="196" width="10" height="34" fill="#f4efe4"/><rect x="344" y="190" width="14" height="8" fill="#ffd86b"/><g stroke="#ffe9a8" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"><path d="M280 300h30M270 320h44M286 342h22M292 364h12"/></g><g stroke="#9fd0ff" stroke-opacity=".15" stroke-width="2" stroke-linecap="round" fill="none"><path d="M30 420q14-7 28 0t28 0"/><path d="M200 500q14-7 28 0t28 0"/><path d="M60 620q14-7 28 0t28 0"/><path d="M240 700q14-7 28 0t28 0"/></g>',
+        ),
+    };
+  const bg = (k) => {
+    let e = document.getElementById("flskbg");
+    if (!k) return e && e.remove();
+    if (!e) {
+      e = document.createElement("div");
+      e.id = "flskbg";
+      e.setAttribute("aria-hidden", "true");
+      const r = document.getElementById("pat") || document.getElementById("tint");
+      r ? r.after(e) : document.body.prepend(e);
+    }
+    e.dataset.k !== k && ((e.dataset.k = k), (e.innerHTML = BGD[k] || ""));
+  };
+  const ap = () => {
+    const b = document.body;
+    if (!b) return;
+    const k = flSkin().cur,
+      on = !!b.dataset.rfbg && cur === "flow" && k !== "a";
+    on ? (b.dataset.flsk = k) : delete b.dataset.flsk;
+    bg(on ? k : "");
+  };
+  window.flSkAp = ap;
+  const redraw = () => {
+    ap();
+    const l = app.querySelector('.rfl[data-g="flow"]');
+    if (l) {
+      const pn = l.querySelector(".rfpn.rfscn"),
+        pk = l.querySelector(".flskp");
+      pn && (pn.innerHTML = flScene());
+      pk && (pk.outerHTML = flPick());
+    }
+    document.querySelectorAll(".chip").forEach((c) => /🫧/.test(c.textContent) && (c.textContent = "🫧 " + FLX()));
+  };
+  const put = (id) => {
+    const s = flSkin();
+    s.own[id] = 1;
+    st.set("fl:sk", { own: s.own, cur: id });
+    redraw();
+  };
+  const shX = () => {
+    const d = document.getElementById("vzsh");
+    d && d.remove();
+  };
+  const sheet = (k) => {
+    shX();
+    const d = document.createElement("div");
+    d.id = "vzsh";
+    d.className = "vzsh";
+    d.innerHTML = `<div class="vzsp flsks" role="dialog" aria-label="Skin ${esc(k.n)}"><div class="vzsx"><h2>${esc(k.n)}</h2><button data-a="flSkX" aria-label="Fermer">✕</button></div><div class="flskv">${FLSA.scene[k.id]}</div><p class="note">Ce skin change le lobby et la grille de Relie les points. Tu le gardes pour toujours.</p><button class="rfgo flskb" data-a="flSkBuy" data-v="${k.id}">Débloquer<small>🫧 ${k.p}</small></button><button class="rfpl" data-a="flSkX">Pas maintenant</button></div>`;
+    d.addEventListener("click", (e) => e.target === d && d.remove());
+    document.body.appendChild(d);
+  };
+  setTimeout(
+    () =>
+      Object.assign(act, {
+        flSk: (id) => {
+          const k = FLSK.find((x) => x.id === id);
+          if (!k) return;
+          const s = flSkin();
+          if (s.cur === id) return;
+          if (!s.own[id] && !unl()) return sheet(k);
+          try {
+            sfx(620, 0.12);
+          } catch (e) {}
+          put(id);
+        },
+        flSkBuy: (id) => {
+          const k = FLSK.find((x) => x.id === id);
+          if (!k) return;
+          const s = flSkin();
+          if (!s.own[id] && !unl()) {
+            if (fl < k.p) {
+              shX();
+              return gToast(`Il te faut ${k.p} 🫧 pour le skin ${k.n}.`);
+            }
+            if (!spend(k.p)) return;
+          }
+          shX();
+          try {
+            sfx(880, 0.3);
+            vib(20);
+          } catch (e) {}
+          put(id);
+        },
+        flSkX: shX,
+      }),
+    0,
+  );
+  /* Le skin suit l’onglet affiché : posé quand Relie les points est montré (lobby ou partie), retiré ailleurs */
+  const _th = theme;
+  theme = function () {
+    const r = _th.apply(this, arguments);
+    try {
+      ap();
+    } catch (e) {}
+    return r;
+  };
+  const _h = home;
+  home = function () {
+    try {
+      delete document.body.dataset.flsk;
+      bg("");
+    } catch (e) {}
+    return _h.apply(this, arguments);
+  };
 })();
 </script>
 <script>(() => {
@@ -167263,6 +168082,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-17", "n", "🎨", "Relie les points : 3 skins à débloquer avec tes bulles (Néon doux, Aube pastel, Phares), qui changent le lobby et la grille."],
     ["2026-12-17", "c", "🔗", "Relie les points : les premiers niveaux montent en difficulté plus doucement."],
     ["2026-12-16", "n", "🔤", "Mot du jour tout neuf : tuiles de bois, clavier de galets, et les résultats de tes amis aujourd’hui et hier (avec un Bravo)."],
     ["2026-12-14", "n", "🍾", "Bouteilles à la mer : joue des niveaux, reçois des bouteilles et collectionne des cartes dans tes albums."],
@@ -169703,8 +170523,9 @@ body.calm.xs-medit .znvw::after {
       CC = colsOf(S1, W, H).map(clue);
     let g = e && e.g && e.g.length === N ? e.g.map((v) => (v > 0 ? 1 : v)) : new Array(N).fill(0),
       tool = 1,
-      done = !1;
-    snap = () => ({ g });
+      done = !1,
+      NC = e && e.g && e.g.length === N && e.c > 0 ? e.c : 0; // coups : cases coloriées, marquées ou vidées
+    snap = () => ({ g, c: NC });
     const rc = Math.max(1, ...RC.map((c) => c.length)),
       cc = Math.max(1, ...CC.map((c) => c.length)),
       cs = Math.max(
@@ -169749,7 +170570,7 @@ body.calm.xs-medit .znvw::after {
         h += `<i class="nnc${cx % 5 == 4 && cx < W - 1 ? " nbr" : ""}${cy % 5 == 4 && cy < H - 1 ? " nbb" : ""}" data-i="${cy * W + cx}"></i>`;
       }
     frame(
-      `<div class="nnp" id="nnp"><button class="nnt on" data-t="1" style="--c:#f2f0fa" aria-label="Remplir"></button><button class="nnt nnx" data-t="-1" aria-label="Marquer vide">×</button></div><div class="nnw"><div class="nng" id="nng" style="--cs:${cs}px;grid-template-columns:repeat(${rc},calc(var(--cs)*.7)) repeat(${W},var(--cs))">${h}</div></div>`,
+      `${coupsH(NC)}<div class="nnp" id="nnp"><button class="nnt on" data-t="1" style="--c:#f2f0fa" aria-label="Remplir"></button><button class="nnt nnx" data-t="-1" aria-label="Marquer vide">×</button></div><div class="nnw"><div class="nng" id="nng" style="--cs:${cs}px;grid-template-columns:repeat(${rc},calc(var(--cs)*.7)) repeat(${W},var(--cs))">${h}</div></div>`,
       1,
     );
     const G = $("#nng");
@@ -169843,6 +170664,8 @@ body.calm.xs-medit .znvw::after {
       const v = D.m === "c" ? 0 : D.m === "x" ? -1 : tool;
       if (g[i] === v) return;
       g[i] = v;
+      NC++;
+      coupsSet(NC);
       paint(i);
       chk(x, y);
       sfx(v ? 480 + 20 * Math.max(0, v) : 360, 0.025);

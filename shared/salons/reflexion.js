@@ -63,7 +63,12 @@
   let LV = "";
   const heroH = (id, opt) => {
     const g = G(id);
-    return `<div class="rfst" data-g="${id}"><div class="rfpn"><div class="rfart">${ico(id)}</div></div><h2>${esc(g.n)}</h2><p class="rft">${esc(g.t || "")}</p><p class="rfs">${esc(RD[id] || g.s || "")}</p><div class="rfopt">${opt}</div></div>`;
+    // Relie les points : grande image qui suit le skin choisi (games/relie-les-points/skins.js)
+    const pn =
+      id === "flow" && window.flScene
+        ? `<div class="rfpn rfscn">${flScene()}</div>`
+        : `<div class="rfpn"><div class="rfart">${ico(id)}</div></div>`;
+    return `<div class="rfst" data-g="${id}">${pn}<h2>${esc(g.n)}</h2><p class="rft">${esc(g.t || "")}</p><p class="rfs">${esc(RD[id] || g.s || "")}</p><div class="rfopt">${opt}</div></div>`;
   };
   const tabs = (id) =>
     RG.map(
@@ -159,7 +164,7 @@
     if (old) app.replaceChildren(old);
     put(
       id,
-      `${seg ? `<div class="rfmd"><div class="rfseg">${seg.innerHTML}</div><small>${segL}</small></div>` : ""}${note ? `<p class="rfnote">${note.innerHTML}</p>` : ""}<button class="rfgo" data-a="play" data-v="${go.dataset.v}">Jouer<small>${esc(lvB)}</small></button>${dfH}${chH}<div class="rfrow">${LV ? `<button class="rfpl" data-a="rfLv">Niveaux</button>` : ""}<button class="rfpl" data-a="rulesGo">Règles</button></div>${infH}`,
+      `${seg ? `<div class="rfmd"><div class="rfseg">${seg.innerHTML}</div><small>${segL}</small></div>` : ""}${note ? `<p class="rfnote">${note.innerHTML}</p>` : ""}<button class="rfgo" data-a="play" data-v="${go.dataset.v}">Jouer<small>${esc(lvB)}</small></button>${dfH}${chH}<div class="rfrow">${LV ? `<button class="rfpl" data-a="rfLv">Niveaux</button>` : ""}<button class="rfpl" data-a="rulesGo">Règles</button></div>${infH}${id === "flow" && window.flPick ? flPick() : ""}`,
     );
     app.dataset.hub = id;
     st.set("rf:sel", id);

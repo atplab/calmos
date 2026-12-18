@@ -1,0 +1,483 @@
+/* Relie les points : skins (v1926). Image du lobby, choix du skin, et couleurs du lobby et de la partie par skin.
+   body[data-flsk] = n (Néon doux), p (Aube pastel), f (Phares) ; Actuel n’en pose pas. La grille porte .fsk-n/.fsk-p/.fsk-f. */
+
+/* Image du lobby : grande scène à la place de l’icône (tous les skins) */
+.rfst .rfpn.rfscn {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  aspect-ratio: 300 / 168;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #16244a;
+  box-shadow:
+    inset 0 0 0 1px rgba(190, 220, 255, 0.3),
+    0 10px 24px rgba(0, 0, 0, 0.3);
+  animation: wlfa 0.35s ease;
+}
+.rfst.rfq .rfpn.rfscn {
+  animation: none;
+}
+.rfpn.rfscn::before,
+.rfpn.rfscn::after {
+  display: none;
+}
+.rfpn.rfscn svg,
+.flskv svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Choix du skin */
+.flskp {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 360px;
+  margin: 4px auto 0;
+  padding-top: 9px;
+  border-top: 1px solid rgba(190, 220, 255, 0.18);
+}
+.flskp > small {
+  font: 800 10.5px/1 Nunito, system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.flskl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.flski {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 10.5px/1.15 Nunito, system-ui, sans-serif;
+  opacity: 0.85;
+  cursor: pointer;
+}
+.flski[aria-pressed="true"] {
+  opacity: 1;
+  font-weight: 800;
+}
+.flskt {
+  display: block;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  transition: transform 0.2s;
+}
+.flski:active .flskt {
+  transform: scale(0.94);
+}
+.flskt svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.flski[aria-pressed="true"] .flskt {
+  box-shadow:
+    0 0 0 2.5px var(--flska, #f0cf93),
+    0 0 12px color-mix(in srgb, var(--flska, #f0cf93) 55%, transparent);
+}
+.flski b {
+  font-weight: inherit;
+  overflow-wrap: anywhere;
+}
+.flski em {
+  font: 800 9.5px/1 Nunito, system-ui, sans-serif;
+  font-style: normal;
+  opacity: 0.85;
+}
+.flski[aria-pressed="true"] em {
+  color: var(--flska, #f0cf93);
+  opacity: 1;
+}
+/* Fenêtre d’achat */
+.flsks .flskv {
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 300 / 168;
+  margin: 4px 0 10px;
+}
+.flsks .rfgo {
+  margin: 12px auto 8px;
+  animation: none;
+}
+.flsks .rfpl {
+  display: block;
+  margin: 0 auto;
+}
+
+/* Grille de chaque skin */
+.flw.fsk-n .flv {
+  background: rgba(8, 4, 24, 0.62);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 40px rgba(160, 108, 255, 0.25);
+  border-radius: 18px;
+}
+.flw.fsk-n .flg,
+.flw.fsk-p .flg {
+  display: none;
+}
+.flw.fsk-n .flc {
+  fill-opacity: 0.16;
+}
+.flw.fsk-n .flp.ok,
+.flw.fsk-f .flp.ok,
+.flw.fsk-p .flp.ok {
+  filter: none;
+}
+.flw.fsk-p .flv {
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(90, 70, 140, 0.18);
+  border-radius: 18px;
+}
+.flw.fsk-p .flp {
+  stroke-width: 0.34;
+}
+.flw.fsk-p .flp.ok {
+  stroke-width: 0.38;
+}
+.flw.fsk-f .flv {
+  background: #0a1f33;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 214, 120, 0.35),
+    0 0 40px rgba(255, 200, 90, 0.15),
+    0 14px 30px rgba(0, 0, 0, 0.4);
+  border-radius: 16px;
+}
+.flw.fsk-f .flg {
+  stroke: rgba(160, 200, 255, 0.1);
+  stroke-width: 0.02;
+}
+.flw.fsk-f .flc {
+  fill-opacity: 0.22;
+}
+/* Phares : faisceaux et lampe allumés quand la route est faite */
+.flw.fsk-f .flbm {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.flw.fsk-f .fld.ok .flbm {
+  opacity: 1;
+}
+.flw.fsk-f .flmp {
+  fill: #6b6a5a;
+  transition: fill 0.4s;
+}
+.flw.fsk-f .fld.ok .flmp {
+  fill: #fff6c8;
+}
+#flbt {
+  pointer-events: none;
+}
+
+/* Fonds de page : ceux des maquettes, à la place du motif, de la teinte et des bulles */
+body[data-flsk] :is(#tint, #pat, #snow) {
+  display: none !important;
+}
+#flskbg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#flskbg > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#flskbg > i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+}
+#flskbg > .flcl {
+  position: absolute;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  filter: blur(11px);
+}
+#flskbg .flbw {
+  animation: flbw 9s ease-in-out infinite alternate;
+}
+#flskbg .flbw:nth-child(2) {
+  animation-delay: -3s;
+}
+#flskbg .flbw:nth-child(3) {
+  animation-delay: -6s;
+}
+@keyframes flbw {
+  to {
+    transform: translateY(-14px);
+  }
+}
+#flskbg .flbb {
+  transform-origin: 352px 210px;
+  animation: flbb 7s ease-in-out infinite alternate;
+}
+@keyframes flbb {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #flskbg .flbw,
+  #flskbg .flbb {
+    animation: none;
+  }
+}
+body:not([data-flsk]) #flskbg {
+  display: none;
+}
+body[data-rfbg][data-flsk="n"] {
+  background: radial-gradient(120% 70% at 50% 0%, #3a1c6e 0%, #1c0d3a 55%, #0d0620 100%) fixed !important;
+}
+body[data-rfbg][data-flsk="n"]:has(.flv) {
+  background: radial-gradient(120% 70% at 50% 0%, #351a66 0%, #1a0c38 55%, #0c061e 100%) fixed !important;
+}
+body[data-rfbg][data-flsk="f"] {
+  background: linear-gradient(180deg, #0b1a3a 0%, #14305c 38%, #0c2c4a 39%, #071a2c 100%) fixed !important;
+}
+body[data-rfbg][data-flsk="f"]:has(.flv) {
+  background: linear-gradient(180deg, #0b1a3a 0%, #122a50 30%, #0c2c4a 60%, #071a2c 100%) fixed !important;
+}
+/* Aube pastel est clair : seulement sur le lobby de Relie les points et dans la partie */
+body[data-rfbg][data-flsk="p"]:is(:has(.rfl[data-g="flow"]), :has(.flv)) {
+  background: linear-gradient(180deg, #ffe2d2 0%, #f6dcec 45%, #e2ddff 100%) fixed !important;
+}
+body[data-flsk="p"]:not(:has(.rfl[data-g="flow"]), :has(.flv)) #flskbg {
+  display: none;
+}
+
+/* Lobby : image en grand (la règle des onglets la réduisait à une icône) */
+body .rfl[data-g="flow"] > .rfst .rfpn.rfscn {
+  width: 100% !important;
+  max-width: 440px;
+  height: auto !important;
+}
+
+/* Lobby : onglets et carte, avec le même effet « dossier » que l’Actuel (l’onglet choisi a la couleur de la carte) */
+body[data-flsk] .rfl[data-g="flow"] .rfsn {
+  display: none;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] {
+  --flska: #ff8fb8;
+  --tj-bg: rgba(34, 18, 66, 0.72);
+  --tj-bd: rgba(255, 143, 184, 0.5);
+}
+body[data-flsk="f"] .rfl[data-g="flow"] {
+  --flska: #ffd86b;
+  --tj-bg: rgba(6, 20, 40, 0.78);
+  --tj-bd: rgba(255, 214, 120, 0.45);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] {
+  --flska: #8f74ea;
+  --tj-bg: rgba(255, 255, 255, 0.86);
+  --tj-bd: rgba(143, 116, 234, 0.35);
+  color: #2d2a4a;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] > .rfsel button:not([aria-selected="true"]) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #cfc3ee;
+}
+body[data-flsk="f"] .rfl[data-g="flow"] > .rfsel button:not([aria-selected="true"]) {
+  background: rgba(4, 14, 30, 0.55);
+  border-color: rgba(255, 214, 120, 0.22);
+  color: #bcd0e6;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] > .rfsel button:not([aria-selected="true"]) {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(255, 255, 255, 0.85);
+  color: #55506f;
+}
+body[data-flsk] .rfl[data-g="flow"] > .rfsel button[aria-selected="true"] {
+  color: #fff;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] > .rfsel button[aria-selected="true"] {
+  color: #2d2a4a;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] > .rfst {
+  box-shadow: 0 16px 36px -10px rgba(90, 70, 140, 0.28) !important;
+}
+
+/* Lobby : Néon doux */
+body[data-flsk="n"] .rfl[data-g="flow"] .rfst {
+  color: #fff;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rfst h2 {
+  color: #fff;
+  text-shadow: 0 0 14px rgba(255, 143, 184, 0.7);
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rft {
+  color: #ff9fc4;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rfs {
+  color: #d9cdf5;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rfgo {
+  background: linear-gradient(135deg, #ff8fb8, #a06cff);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(255, 120, 190, 0.4);
+  animation: none;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rfgo small {
+  color: rgba(255, 255, 255, 0.85);
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rfpl {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eee6ff;
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .rfpn.rfscn {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0 30px rgba(255, 111, 176, 0.25);
+}
+body[data-flsk="n"] .rfl[data-g="flow"] .flskp {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Lobby : Phares */
+body[data-flsk="f"] .rfl[data-g="flow"] .rfst {
+  color: #f4efe4;
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rfst h2 {
+  color: #f4efe4;
+  text-shadow: 0 0 16px rgba(255, 216, 107, 0.45);
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rft {
+  color: #ffd86b;
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rfs {
+  color: #bcd0e6;
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rfgo {
+  background: linear-gradient(180deg, #ffe9a0, #f2b33b);
+  color: #2a1a04;
+  box-shadow: 0 0 26px rgba(255, 200, 90, 0.45);
+  animation: none;
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rfgo small {
+  color: rgba(42, 26, 4, 0.75);
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rfpl {
+  border-color: rgba(255, 214, 120, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4efe4;
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .rfpn.rfscn {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 214, 120, 0.3),
+    0 0 30px rgba(255, 214, 120, 0.15);
+}
+body[data-flsk="f"] .rfl[data-g="flow"] .flskp {
+  border-top-color: rgba(255, 214, 120, 0.18);
+}
+
+/* Lobby : Aube pastel (clair, texte foncé) */
+body[data-flsk="p"] .rfl[data-g="flow"] .rfti b,
+body[data-flsk="p"] .rfl[data-g="flow"] .rfti small {
+  color: #2d2a4a;
+  text-shadow: none;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rftp .chip {
+  background: #fff;
+  color: #2d2a4a;
+  box-shadow: 0 4px 12px rgba(90, 70, 140, 0.12);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfst {
+  color: #2d2a4a;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfst h2 {
+  color: #2d2a4a;
+  text-shadow: none;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rft {
+  color: #c2547a;
+  opacity: 1;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfs,
+body[data-flsk="p"] .rfl[data-g="flow"] .rfinf,
+body[data-flsk="p"] .rfl[data-g="flow"] .rfnote {
+  color: #55506f;
+  opacity: 1;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfgo {
+  background: #3b3570;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(59, 53, 112, 0.3);
+  animation: none;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfgo small {
+  color: rgba(255, 255, 255, 0.8);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfpl {
+  border-color: transparent;
+  background: #fff;
+  color: #2d2a4a;
+  box-shadow: 0 3px 10px rgba(90, 70, 140, 0.12);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .rfpn.rfscn {
+  box-shadow: 0 6px 18px rgba(90, 70, 140, 0.14);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .flskp {
+  border-top-color: rgba(90, 70, 140, 0.14);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .flskp > small,
+body[data-flsk="p"] .rfl[data-g="flow"] .flski {
+  color: #3d3860;
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .flskt {
+  box-shadow: 0 2px 8px rgba(90, 70, 140, 0.18);
+}
+body[data-flsk="p"] .rfl[data-g="flow"] .flski[aria-pressed="true"] .flskt {
+  box-shadow:
+    0 0 0 2.5px #fff,
+    0 0 0 4.5px #8f74ea;
+}
+
+/* Partie : compteur de coups (shared/ui/coups.css) lisible sur le fond clair d’Aube */
+body[data-flsk="p"] .cps {
+  color: #8a5a26;
+}
+body[data-flsk="p"] .cps > i {
+  background: linear-gradient(90deg, transparent, rgba(138, 90, 38, 0.6));
+}
+body[data-flsk="p"]:has(.flv) .glass.play {
+  background: rgba(255, 255, 255, 0.4) !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+  color: #2d2a4a !important;
+}
+body[data-flsk="p"]:has(.flv) .glass.play .m {
+  color: #3b3570 !important;
+  text-shadow: none !important;
+}
+body[data-flsk="p"]:has(.flv) .top .chip,
+body[data-flsk="p"]:has(.flv) .top .tl {
+  background: #fff !important;
+  color: #2d2a4a !important;
+  text-shadow: none !important;
+}

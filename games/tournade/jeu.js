@@ -410,8 +410,9 @@ function pTourne(e) {
     const e = n.findIndex((e, t) => e && tnRot(i[t], 1) !== e);
     c[e] = (c[e] + 1) & 3;
   }
-  let m = !1;
-  snap = () => ({ r: c.map((e) => 3 & e) });
+  let m = !1,
+    NC = e && Array.isArray(e.r) && e.r.length === o && e.c > 0 ? e.c : 0; // coups : pièces tournées
+  snap = () => ({ r: c.map((e) => 3 & e), c: NC });
   const b = () => app.querySelectorAll(".tn-t").forEach((e) => e.classList.toggle("ok", h(+e.dataset.v))),
     g = (e) => app.querySelector('.tn-t[data-v="' + e + '"]'),
     E = (e, t) => t.style.setProperty("--r", 90 * c[e] + "deg"),
@@ -428,7 +429,7 @@ function pTourne(e) {
     const t = +e,
       a = g(t);
     if (a) {
-      if ((c[t]++, E(t, a), keep(), b(), p())) return y();
+      if ((c[t]++, NC++, coupsSet(NC), E(t, a), keep(), b(), p())) return y();
       sfx(h(t) ? 560 : 380, h(t) ? 0.2 : 0.1);
     }
   }),
@@ -456,7 +457,7 @@ function pTourne(e) {
         fini: m,
       }),
     frame(
-      `<div class="tn-g" style="--c:${s};--z:${2 * Math.floor(Math.min(58, (Math.min(innerWidth, 520) - (innerWidth > 700 ? 96 : 56)) / s) / 2)}px">${n.map((e, t) => (e ? `<button class="tn-t" data-a="tn" data-v="${t}" style="--r:${90 * (3 & c[t])}deg" aria-label="Tourner la pièce, ligne ${1 + ((t / s) | 0)}, colonne ${(t % s) + 1}"><svg viewBox="0 0 100 100" aria-hidden="true">${tnSvg[i[t]]}</svg></button>` : '<i class="tn-e"></i>')).join("")}</div><p class="note" style="text-align:center">Touche une pièce pour la faire tourner. Relie tous les fils pour former <b>${t.a}</b>.</p>`,
+      `${coupsH(NC)}<div class="tn-g" style="--c:${s};--z:${2 * Math.floor(Math.min(58, (Math.min(innerWidth, 520) - (innerWidth > 700 ? 96 : 56)) / s) / 2)}px">${n.map((e, t) => (e ? `<button class="tn-t" data-a="tn" data-v="${t}" style="--r:${90 * (3 & c[t])}deg" aria-label="Tourner la pièce, ligne ${1 + ((t / s) | 0)}, colonne ${(t % s) + 1}"><svg viewBox="0 0 100 100" aria-hidden="true">${tnSvg[i[t]]}</svg></button>` : '<i class="tn-e"></i>')).join("")}</div><p class="note" style="text-align:center">Touche une pièce pour la faire tourner. Relie tous les fils pour former <b>${t.a}</b>.</p>`,
       1,
     ),
     b(),

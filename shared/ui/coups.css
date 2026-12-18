@@ -1,0 +1,52 @@
+/* Compteur de coups discret (shared/ui/coups.js), dans le style du salon Jeux de réflexion. */
+.cps {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0 8px;
+  font: italic 500 13px/1.2 Fraunces, Georgia, serif;
+  color: #f0cf93;
+  pointer-events: none;
+}
+.cps > i {
+  width: 14px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240, 207, 147, 0.75));
+}
+.cps > i:last-child {
+  transform: scaleX(-1);
+}
+.cps .cpn {
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+}
+.cps .cpn > b {
+  grid-area: 1/1;
+  font-weight: 500;
+  text-align: center;
+}
+.cps .cpo {
+  animation: cpo 0.45s ease forwards;
+}
+.cps .cpi {
+  animation: cpi 0.45s ease both;
+}
+@keyframes cpo {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes cpi {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cps .cpo {
+    display: none;
+  }
+  .cps .cpi {
+    animation: none;
+  }
+}

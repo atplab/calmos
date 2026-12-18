@@ -2181,8 +2181,9 @@
       CC = colsOf(S1, W, H).map(clue);
     let g = e && e.g && e.g.length === N ? e.g.map((v) => (v > 0 ? 1 : v)) : new Array(N).fill(0),
       tool = 1,
-      done = !1;
-    snap = () => ({ g });
+      done = !1,
+      NC = e && e.g && e.g.length === N && e.c > 0 ? e.c : 0; // coups : cases coloriées, marquées ou vidées
+    snap = () => ({ g, c: NC });
     const rc = Math.max(1, ...RC.map((c) => c.length)),
       cc = Math.max(1, ...CC.map((c) => c.length)),
       cs = Math.max(
@@ -2227,7 +2228,7 @@
         h += `<i class="nnc${cx % 5 == 4 && cx < W - 1 ? " nbr" : ""}${cy % 5 == 4 && cy < H - 1 ? " nbb" : ""}" data-i="${cy * W + cx}"></i>`;
       }
     frame(
-      `<div class="nnp" id="nnp"><button class="nnt on" data-t="1" style="--c:#f2f0fa" aria-label="Remplir"></button><button class="nnt nnx" data-t="-1" aria-label="Marquer vide">×</button></div><div class="nnw"><div class="nng" id="nng" style="--cs:${cs}px;grid-template-columns:repeat(${rc},calc(var(--cs)*.7)) repeat(${W},var(--cs))">${h}</div></div>`,
+      `${coupsH(NC)}<div class="nnp" id="nnp"><button class="nnt on" data-t="1" style="--c:#f2f0fa" aria-label="Remplir"></button><button class="nnt nnx" data-t="-1" aria-label="Marquer vide">×</button></div><div class="nnw"><div class="nng" id="nng" style="--cs:${cs}px;grid-template-columns:repeat(${rc},calc(var(--cs)*.7)) repeat(${W},var(--cs))">${h}</div></div>`,
       1,
     );
     const G = $("#nng");
@@ -2321,6 +2322,8 @@
       const v = D.m === "c" ? 0 : D.m === "x" ? -1 : tool;
       if (g[i] === v) return;
       g[i] = v;
+      NC++;
+      coupsSet(NC);
       paint(i);
       chk(x, y);
       sfx(v ? 480 + 20 * Math.max(0, v) : 360, 0.025);

@@ -99,6 +99,8 @@ const FLXI = ["🎄", "🎁", "⭐", "❄", "🍬", "⛄", "🔔", "🧦", "🦌
 function pFlow(e) {
   const XF = lv >= 1e9 && lv < 1e9 + FLXS.length,
     t = XF ? flGen0(5e3 + lv - 1e9, FLXS[lv - 1e9]) : flGen(lvD("flow")),
+    // skin choisi (games/relie-les-points/skins.js) ; null = Actuel. Pas de skin sur les grilles de fêtes.
+    SK = !XF && "function" == typeof flSkG ? flSkG() : null,
     a = t.n,
     s = t.F.length,
     n = a * a,
@@ -121,13 +123,14 @@ function pFlow(e) {
       const e = Array(n).fill(-1);
       return (r.forEach((t, a) => t.forEach((t) => (e[t] = a))), e);
     },
-    p = (e) => (XF ? FLXC : FLC)[e % FLC.length],
+    p = (e) => (XF ? FLXC : SK ? SK.c : FLC)[e % FLC.length],
     m = (e) => (e % a) + 0.5,
     b = (e) => 0.5 + ((e / a) | 0);
   let g = "";
   for (let e = 1; e < a; e++) g += `M${e} 0V${a}M0 ${e}H${a}`;
   frame(
-    `<div class="fls" id="fls"></div><div class="flw${XF ? " flxm" : ""}"><svg class="flv" id="flv" viewBox="-.06 -.06 ${a + 0.12} ${a + 0.12}">\n  <g>${[...Array(n).keys()].map((e) => `<rect class="flc" id="fc${e}" x="${(e % a) + 0.04}" y="${0.04 + ((e / a) | 0)}" width=".92" height=".92" rx=".1" style="--d:${35 * ((e % a) + ((e / a) | 0))}ms"/>`).join("")}</g>\n  <path class="flg" d="M0 0H${a}V${a}H0Z${g}"/>\n  <circle class="flcur" id="flcur" r=".62" cx="-5" cy="-5"/>\n  <g>${t.F.map((e, t) => `<polyline class="flp" id="fp${t}" stroke="${p(t)}" points=""/>`).join("")}</g>\n  <g>${t.F.map(([e, t], a) => [e, t].map((e) => `<circle class="fld" data-c="${a}" fill="${p(a)}" cx="${m(e)}" cy="${b(e)}" r=".34"/>`).join("")).join("")}</g>${XF ? `<g class="flxi">${t.F.map(([e, t], a) => [e, t].map((e) => `<text x="${m(e)}" y="${b(e)}">${FLXI[a % FLXI.length]}</text>`).join("")).join("")}</g>` : ""}\n </svg></div>`,
+    `${coupsH(l)}<div class="flw${XF ? " flxm" : ""}${SK ? " " + SK.cls : ""}"><svg class="flv" id="flv" viewBox="-.06 -.06 ${a + 0.12} ${a + 0.12}">${(SK && SK.defs) || ""}
+  ${SK ? `<g>${[...Array(n).keys()].map((e) => `<rect x="${(e % a) + 0.04}" y="${0.04 + ((e / a) | 0)}" width=".92" height=".92" rx="${SK.rx}" fill="${SK.cell}"/>`).join("")}</g>` : ""}<g>${[...Array(n).keys()].map((e) => `<rect class="flc" id="fc${e}" x="${(e % a) + 0.04}" y="${0.04 + ((e / a) | 0)}" width=".92" height=".92" rx="${SK ? SK.rx : 0.1}" style="--d:${35 * ((e % a) + ((e / a) | 0))}ms"/>`).join("")}</g>\n  <path class="flg" d="M0 0H${a}V${a}H0Z${g}"/>\n  <circle class="flcur" id="flcur" r=".62" cx="-5" cy="-5"/>\n  <g>${t.F.map((e, t) => (SK && SK.pipe ? `<g class="flp" id="fp${t}"></g>` : `<polyline class="flp" id="fp${t}" stroke="${p(t)}" points=""/>`)).join("")}</g>${SK && SK.boat ? '<g id="flbt"></g>' : ""}\n  <g>${t.F.map(([e, t], a) => [e, t].map((e) => (SK && SK.dot ? `<g class="fld" data-c="${a}">${SK.dot(p(a), m(e), b(e))}</g>` : `<circle class="fld" data-c="${a}" fill="${p(a)}" cx="${m(e)}" cy="${b(e)}" r=".34"/>`)).join("")).join("")}</g>${XF ? `<g class="flxi">${t.F.map(([e, t], a) => [e, t].map((e) => `<text x="${m(e)}" y="${b(e)}">${FLXI[a % FLXI.length]}</text>`).join("")).join("")}</g>` : ""}\n </svg></div>`,
     1,
   );
   const E = $("#flv"),
@@ -135,13 +138,21 @@ function pFlow(e) {
     v = () => {
       const e = h();
       for (let t = 0; t < n; t++) $("#fc" + t).style.fill = e[t] < 0 ? "" : p(e[t]);
-      r.forEach((e, t) => $("#fp" + t).setAttribute("points", e.map((e) => m(e) + "," + b(e)).join(" ")));
       const t = r.map((e, t) =>
         ((e) => {
           const t = r[e];
           return t.length > 1 && o[t[t.length - 1]] === e && t[t.length - 1] !== t[0];
         })(t),
       );
+      r.forEach((e, k) => {
+        const q = $("#fp" + k);
+        if (SK && SK.pipe) {
+          // skin : le fil est un groupe redessiné seulement quand il change
+          const h = SK.pipe(p(k), e.map((e) => [m(e), b(e)]), t[k]);
+          q._h !== h && ((q.innerHTML = h), (q._h = h));
+        } else q.setAttribute("points", e.map((e) => m(e) + "," + b(e)).join(" "));
+      });
+      SK && SK.boat && ($("#flbt").innerHTML = r.map((e, k) => (!t[k] && e.length > 1 ? SK.boat(e.map((e) => [m(e), b(e)])) : "")).join(""));
       (E.querySelectorAll(".fld").forEach((e) => {
         const a = +e.dataset.c;
         (e.classList.toggle("ok", t[a]),
@@ -153,8 +164,7 @@ function pFlow(e) {
         (f = t));
       const a = e.filter((e) => e >= 0).length;
       return (
-        ($("#fls").innerHTML =
-          `<span>Fils <b>${t.filter(Boolean).length}/${s}</b></span><span>Coups <b>${l}</b></span><span>Grille <b>${Math.round((100 * a) / n)} %</b></span>`),
+        coupsSet(l),
         { ok: t, f: a }
       );
     },
@@ -260,10 +270,7 @@ function pFlow(e) {
     E.addEventListener("lostpointercapture", L));
   const T = (e) => {
     u ||
-      (e.ok.every(Boolean) &&
-        (e.f === n
-          ? ((u = !0), E.classList.add("won"), msg("Toute la grille brille ✦"), setTimeout(win, 1300))
-          : msg("Tous les fils sont reliés : remplis aussi toute la grille.")));
+      (e.ok.every(Boolean) && e.f === n && ((u = !0), E.classList.add("won"), msg((SK && SK.w) || "Toute la grille brille ✦"), setTimeout(win, 1300)));
   };
   ((act.hint = () => {
     if (u) return;

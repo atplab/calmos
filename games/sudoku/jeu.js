@@ -123,12 +123,13 @@ function pSudoku(e) {
   e && (e.d || "a") !== DF && (e = null);
   const { g: t, sol: a } = sdkPuzzle(SL),
     s = e && Array.isArray(e.v) && 81 === e.v.length && (e.m || lv) === SL ? e.v.slice() : t.slice();
-  let n = -1;
+  let n = -1,
+    C = e && Array.isArray(e.v) && 81 === e.v.length && (e.m || lv) === SL && e.c > 0 ? e.c : 0; // coups : chiffres posés ou effacés
   const H = [];
   t.forEach((v, i) => v && !s[i] && (s[i] = v));
   const N = e && e.m === SL && Array.isArray(e.n) && 81 === e.n.length ? e.n.slice() : Array(81).fill(0);
   let T = B && sdChr() ? (e && e.m === SL && e.t > 0 ? e.t : 60 * sdChr()) : 0;
-  snap = () => ({ v: s, m: SL, t: T, n: N, d: DF });
+  snap = () => ({ v: s, m: SL, t: T, n: N, d: DF, c: C });
   const o = (e) => 3 * ((e / 27) | 0) + (((e % 9) / 3) | 0),
     i = () => {
       const e = new Set(),
@@ -157,7 +158,7 @@ function pSudoku(e) {
         r = n >= 0 ? s[n] : 0;
       (s.forEach((e) => a[e]++),
         frame(
-          `${T ? `<div class="sdch${T <= 30 ? " lo" : ""}" id="sdch" role="timer" aria-label="Temps restant">${sdT(T)}</div>` : ""}<div class="sd${B ? " sdnb" : ""}" role="grid" aria-label="Grille de sudoku">${s
+          `${coupsH(C)}${T ? `<div class="sdch${T <= 30 ? " lo" : ""}" id="sdch" role="timer" aria-label="Temps restant">${sdT(T)}</div>` : ""}<div class="sd${B ? " sdnb" : ""}" role="grid" aria-label="Grille de sudoku">${s
             .map((a, s) => {
               const i = (s / 9) | 0,
                 l = s % 9,
@@ -198,6 +199,7 @@ function pSudoku(e) {
       }
       H.push([n, s[n], N.slice()]);
       s[n] = s[n] === +e ? 0 : +e;
+      C++;
       if (s[n]) {
         const b = 1 << s[n];
         for (let k = 0; k < 81; k++)
@@ -211,7 +213,7 @@ function pSudoku(e) {
     (act.sde = () => {
       if (n < 0) return msg("Touche d’abord une case.");
       if (t[n]) return msg("Cette case est donnée.");
-      s[n] ? (H.push([n, s[n], N.slice()]), (s[n] = 0)) : N[n] && (H.push([n, 0, N.slice()]), (N[n] = 0));
+      s[n] ? (H.push([n, s[n], N.slice()]), (s[n] = 0), C++) : N[n] && (H.push([n, 0, N.slice()]), (N[n] = 0));
       r();
     }),
     (act.sdu = () => {
