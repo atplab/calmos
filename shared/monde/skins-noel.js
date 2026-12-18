@@ -289,8 +289,10 @@ setTimeout(() => {
   const chk = () => {
     const f = document.querySelector(".vzf.hub");
     if (!f || f.querySelector("[data-a=xSkSh]") || !f.querySelector(".vzbt .vzhl")) return;
-    const t = f.querySelector(".vzti b"),
-      g = t && G[t.textContent.trim()];
+    // Le salon de cartes renomme le titre en « Jeux de cartes » avant ce contrôle : on lit d'abord l'onglet choisi
+    const k = f.querySelector('.cgsw [aria-selected="true"]'),
+      t = f.querySelector(".vzti b"),
+      g = (k && Object.values(G).includes(k.dataset.v) && k.dataset.v) || (t && G[t.textContent.trim()]);
     g && xSkAdd(g, ".vzf.hub");
   };
   const go = () => document.body ? new MutationObserver(chk).observe(document.body, { childList: true, subtree: true }) : setTimeout(go, 100);

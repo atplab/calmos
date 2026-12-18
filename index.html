@@ -35376,8 +35376,10 @@ setTimeout(() => {
   const chk = () => {
     const f = document.querySelector(".vzf.hub");
     if (!f || f.querySelector("[data-a=xSkSh]") || !f.querySelector(".vzbt .vzhl")) return;
-    const t = f.querySelector(".vzti b"),
-      g = t && G[t.textContent.trim()];
+    // Le salon de cartes renomme le titre en « Jeux de cartes » avant ce contrôle : on lit d'abord l'onglet choisi
+    const k = f.querySelector('.cgsw [aria-selected="true"]'),
+      t = f.querySelector(".vzti b"),
+      g = (k && Object.values(G).includes(k.dataset.v) && k.dataset.v) || (t && G[t.textContent.trim()]);
     g && xSkAdd(g, ".vzf.hub");
   };
   const go = () => document.body ? new MutationObserver(chk).observe(document.body, { childList: true, subtree: true }) : setTimeout(go, 100);
@@ -104500,7 +104502,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1938 · gs1190";
+const APPV = "v1939 · gs1191";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -168164,6 +168166,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-18", "c", "🃏", "Jeux de cartes : le bouton Skins s’affiche tout de suite avec le reste du salon."],
     ["2026-12-18", "c", "🧵", "Jeux de réflexion : le plateau est posé sur un feutre bleu bordé d’une fine ligne dorée, et le salon s’allège : plus de carte, de grands onglets soulignés d’or. Relie les points montre son logo, ou celui de ton skin, sous un ciel de constellations, et un nouveau skin Crépuscule coûte 50 bulles."],
     ["2026-12-17", "n", "🎨", "Relie les points : 3 skins à débloquer avec tes bulles (Néon doux, Aube pastel, Phares), qui changent le lobby et la grille."],
     ["2026-12-17", "c", "🔗", "Relie les points : les premiers niveaux montent en difficulté plus doucement."],
