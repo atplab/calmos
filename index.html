@@ -104595,7 +104595,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1944 · gs1196";
+const APPV = "v1945 · gs1197";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -182739,6 +182739,27 @@ body.calm .wlf .wlart {
 .pcfo{animation:pcfo 1.4s linear infinite}
 @keyframes pcfo{to{stroke-dashoffset:-14}}
 @media (prefers-reduced-motion:reduce){.pcbr,.pcsc,.pcno,.pcbu,.pcfl,.pcvn,.pcch,.pcst,.pcfo{animation:none}}
+/* Roi des fromages (ck40, v1945) : animations à lui seul. Origines en unités du dessin (repère 120×80). */
+.rdfmo{animation:rdfmo 4.6s ease-in-out infinite}
+.rdfmi{animation:rdfmi 4.6s ease-in-out infinite}
+@keyframes rdfmo{0%,30%,100%{d:path("M60 44L85.58 32.61A28 28 0 1 0 85.58 55.39Z")}40%,48%,62%{d:path("M60 44L87.85 41.07A28 28 0 1 0 87.85 46.93Z")}44%,56%{d:path("M60 44L86.95 36.42A28 28 0 1 0 86.95 51.58Z")}}
+@keyframes rdfmi{0%,30%,100%{d:path("M60 44L81.01 34.65A23 23 0 1 0 81.01 53.35Z")}40%,48%,62%{d:path("M60 44L82.87 41.60A23 23 0 1 0 82.87 46.40Z")}44%,56%{d:path("M60 44L82.14 37.77A23 23 0 1 0 82.14 50.23Z")}}
+.rdfcr{transform-origin:60px 16px;animation:rdfcr 3.8s ease-in-out infinite}
+@keyframes rdfcr{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(4deg) translateY(-1.2px)}}
+.rdfgm{animation:rdfgm 2.2s ease-in-out infinite alternate}
+@keyframes rdfgm{from{filter:brightness(.85)}to{filter:brightness(1.45)}}
+.rdfcp{transform-origin:48px 18px;animation:rdfcp 3.2s ease-in-out infinite}
+@keyframes rdfcp{0%,100%{transform:skewY(0) scale(1,1)}50%{transform:skewY(-5deg) scale(1.04,.97)}}
+.rdfqu{transform-origin:35px 44px;animation:rdfqu 1.8s ease-in-out infinite}
+@keyframes rdfqu{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.rdfna{transform-origin:54px 68px;animation:rdfqu 2.4s ease-in-out infinite reverse}
+.rdfdg{transform-origin:44px 64px;animation:rdfdg 5s ease-in infinite}
+@keyframes rdfdg{0%,8%{transform:scaleY(.35)}70%{transform:scaleY(1.15)}78%,100%{transform:scaleY(.35)}}
+.rdfgt{animation:rdfgt 5s ease-in infinite;opacity:0}
+@keyframes rdfgt{0%,70%{opacity:0;transform:translateY(0)}74%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(14px)}}
+.rdfbu{animation:rdfbu 6.5s ease-out infinite;opacity:0}
+@keyframes rdfbu{0%,62%{opacity:0;transform:translateY(0) scale(.4)}70%{opacity:.95;transform:translateY(-2px) scale(1)}100%{opacity:0;transform:translateY(-14px) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.rdfmo,.rdfmi,.rdfcr,.rdfgm,.rdfcp,.rdfqu,.rdfna,.rdfdg,.rdfgt,.rdfbu{animation:none}}
 /* boutons du monde Cuisine : titre du monde et Vendre en cuivre de casserole (au lieu du bleu marine de l'app) */
 body:not(#zz):not(#zy) .pewd4 .pet b.pewt,
 body:not(#zz):not(#zy) .pewd4 .sb:not(.buy) {
@@ -187542,27 +187563,45 @@ body:not(#zz):not(#zy) .pewd4 .sb.buy {
         eye(84, 36)
       );
     };
-    // 40 Roi des fromages (légendaire)
+    // 40 Roi des fromages (légendaire, refait v1945) : une meule entière, entamée (la part qui manque = la bouche),
+    // pâte à trous et croûte dorée, couronne en pointes de fromage, cape royale bleue à hermine, queue = une part.
+    // Animations propres (rdf*, monde-cuisine.css) : il mâchouille, la couronne se balance, les pierres scintillent,
+    // la cape ondule, la queue-part bat, le fromage coule sous le ventre, des bulles sortent des trous, reflet.
     D.ck40 = () => {
-      const s = El(60, 42, 40, 26, "#000");
+      const s = C(60, 44, 28, "#000"),
+        hole = ([x, y, r]) => C(x, y, r, "#e2a72e") + P(`M${x - r * 0.8} ${y + r * 0.35}a${r * 0.85} ${r * 0.85} 0 0 0 ${r * 1.6} 0`, "#fff3b8", ' opacity=".9"') + El(x - r * 0.2, y - r * 0.25, r * 0.55, r * 0.4, "#c98a1c", 0.55),
+        H = [[44, 32, 4.6], [54, 58, 5.2], [37, 48, 3.2], [60, 25, 2.6], [49, 45, 2.4], [70, 59, 2.4], [33, 39, 1.8], [44, 63, 2]],
+        spike = (x, k) =>
+          `<g transform="translate(${x} 13) rotate(${k})">${P("M-4.6 0l4.6 -11l4.6 11z", "#ffd75a")}${P("M-4.6 0l4.6 -11l1.4 3.4l-3.2 7.6z", "#ffe998")}${C(0.6, -4.2, 1.2, "#e2a72e")}${C(-1.6, -1.6, 0.8, "#e2a72e")}</g>`;
       return (
-        `<defs>${rg("ck40h", [[0, "#ffe9a0", 0.7], [1, "#ffd36b", 0]])}${lg("ck40g", [[0, "#ffe48a"], [0.6, "#f2c040"], [1, "#c8901e"]])}${lg("ck40v", [[0, "#9ae8ff"], [1, "#3a8aff"]], 0)}</defs>` +
-        El(60, 40, 58, 40, "url(#ck40h)") +
-        P("M22 42l-18 -18q6 18 0 36z", "#e0aa2a") +
-        P("M22 42l-18 -18q6 18 0 36z", "none", ' stroke="#b8801a" stroke-width="1.2"') +
-        P("M46 58q4 14 16 14q-4 -6 -4 -14z", "#e0aa2a") +
-        El(60, 42, 40, 26, "url(#ck40g)") +
-        P("M20 46q40 22 80 0q-6 16 -40 22q-34 -4 -40 -22z", "#fff0b0", ' opacity=".7"') +
-        `<g class="pcvn">${["M24 36q10 6 18 0t16 6t16 -4t14 4", "M30 50q8 -6 16 2t16 -2t14 6", "M40 26q8 4 14 -2t14 4"].map((d) => L(d, "url(#ck40v)", 2.4) + L(d, "#e8fbff", 0.8)).join("")}</g>` +
-        [[36, 44, 3], [70, 54, 2.6], [80, 30, 2]].map(([x, y, r]) => C(x, y, r, "#d8a828")).join("") +
-        P("M64 16l4 -12 6 8 6 -10 4 10 6 -8 2 14z", "#f2c040") +
-        P("M64 16l4 -12 6 8 6 -10 4 10 6 -8 2 14z", "none", ' stroke="#a8781a" stroke-width="1.2"') +
-        C(74, 9, 1.8, "#3a8aff") +
-        C(80, 6, 1.6, "#ff5a6a") +
-        C(86, 10, 1.6, "#3a8aff") +
+        `<defs>${rg("ck40h", [[0, "#ffe9a0", 0.75], [1, "#ffd36b", 0]])}${lg("ck40r", [[0, "#f6c04a"], [0.55, "#e09a2a"], [1, "#b8701a"]])}${rg("ck40p", [[0, "#fff6c4"], [0.7, "#ffe27a"], [1, "#f6c84a"]], 0.42, 0.38, 0.65)}${lg("ck40v", [[0, "#5aa8ff"], [1, "#1f4fc8"]])}${lg("ck40k", [[0, "#ffe48a"], [1, "#d8962a"]])}</defs>` +
+        El(60, 42, 58, 40, "url(#ck40h)") +
+        // cape royale (derrière la meule)
+        `<g class="rdfcp">${P("M56 16q-20 -8 -38 4q-6 5 -8 13q12 -4 24 -3q2 -6 8 -9q8 -3 14 -5z", "url(#ck40v)")}${L("M11 32.6q12 -4 23 -2.6", "#fffdf6", 4.4)}${C(15, 31.4, 0.85, "#1e1a24")}${C(21, 30.6, 0.85, "#1e1a24")}${C(27, 30.4, 0.85, "#1e1a24")}${L("M40 12q-12 2 -20 12", "#9ad0ff", 1.2, ' opacity=".6"')}</g>` +
+        // queue = une part de fromage qui bat
+        `<g class="rdfqu">${P("M35 44l-27 -15l-2 30z", "url(#ck40k)")}${P("M8 29l-2 30l-4 -1l2 -30z", "#c47d1c")}${C(20, 42, 2.4, "#e2a72e")}${C(14, 50, 1.6, "#e2a72e")}${C(13, 37, 1.2, "#e2a72e")}</g>` +
+        // nageoire du bas : une petite part
+        `<g class="rdfna">${P("M54 68l-6 12l12 -2z", "#f0b440")}${C(53, 74, 1.1, "#d8962a")}</g>` +
+        // la meule : croûte + pâte, entamée (bouche qui mâchouille)
+        `<path class="rdfmo" d="M60 44L85.58 32.61A28 28 0 1 0 85.58 55.39Z" fill="url(#ck40r)"/>` +
+        L("M36.5 30a25.5 25.5 0 0 1 9 -10", "#ffe9b0", 1.6, ' opacity=".75"') +
+        `<path class="rdfmi" d="M60 44L81.01 34.65A23 23 0 1 0 81.01 53.35Z" fill="url(#ck40p)"/>` +
+        H.map(hole).join("") +
+        // bulles qui sortent des trous
+        H.slice(0, 5).map(([x, y, r], i) => `<circle class="rdfbu" cx="${x}" cy="${y - r * 0.3}" r="${(1 + r * 0.18).toFixed(2)}" fill="#fffbe6" style="animation-delay:${(-i * 1.3).toFixed(1)}s"/>`).join("") +
+        // fromage qui coule sous le ventre
+        `<g class="rdfdg">${P("M41 64q1 7 3 9q2 -2 3 -6", "#ffe27a")}</g>` +
+        `<circle class="rdfgt" cx="44.2" cy="73.5" r="1.9" fill="#ffe27a"/>` +
+        P("M62 71q1 5 3 5q2 0 2 -5", "#ffe27a") +
+        // joue et œil royal
+        El(68, 36.6, 3, 1.6, "#ff9a7a", 0.55) +
+        eye(74, 31, 3.8) +
+        L("M70 25.4q4 -2 8 0", "#8a5a14", 1.2) +
+        // couronne : bandeau d'or, pointes en parts de fromage, pierres bleues et rouge
+        `<g class="rdfcr">${spike(52, -16)}${spike(60, -4)}${spike(68, 8)}${R(46, 12, 28, 6, 2, "url(#ck40k)", ' transform="rotate(-4 60 15)"')}${L("M47 14.6l26 -1.8", "#fff3b8", 0.9, ' opacity=".8"')}` +
+        `<g class="rdfgm">${C(52, 15.6, 1.7, "#2f7aff")}${C(60.2, 15, 1.9, "#ff4a5a")}${C(68.4, 14.4, 1.7, "#2f7aff")}${C(51.5, 15, 0.5, "#fff")}${C(59.6, 14.4, 0.55, "#fff")}${C(67.9, 13.8, 0.5, "#fff")}</g></g>` +
         shine("ck40c", s) +
-        spark(6, 60, 40, 44, 28, 40) +
-        eye(88, 36, 4)
+        spark(5, 60, 40, 46, 30, 40)
       );
     };
     // 41 Fraisinette (avec nœud rose)

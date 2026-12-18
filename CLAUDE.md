@@ -25,3 +25,4 @@
 
 ## Historique
 - Tout le détail par version (v1266 → v1821 : refacto, Noël, Ricochets, aquarium, Social, cartes, images par seconde…) est dans `docs/journal.md`. Ne pas le lire en entier : y chercher avec grep le jeu ou le fichier concerné avant de modifier du code existant. Ajouter les nouvelles notes de version à la fin de `docs/journal.md` (une ligne courte), pas ici.
+- v1945 · gs1197 : Pêche Cuisine, Roi des fromages (ck40, légendaire) redessiné à sa demande : meule entamée (la part manquante = la bouche), pâte à trous, croûte dorée, couronne à pointes de fromage, cape bleue à hermine, queue = une part. Animations rdf* (monde-cuisine.css) : mâchouille (CSS d: path), couronne qui se balance, pierres qui scintillent, cape, queue, fromage qui coule, bulles des trous. Fichiers : games/peche/poissons-cuisine.js (D.ck40), monde-cuisine.css.

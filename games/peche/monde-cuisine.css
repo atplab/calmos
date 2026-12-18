@@ -94,6 +94,27 @@
 .pcfo{animation:pcfo 1.4s linear infinite}
 @keyframes pcfo{to{stroke-dashoffset:-14}}
 @media (prefers-reduced-motion:reduce){.pcbr,.pcsc,.pcno,.pcbu,.pcfl,.pcvn,.pcch,.pcst,.pcfo{animation:none}}
+/* Roi des fromages (ck40, v1945) : animations à lui seul. Origines en unités du dessin (repère 120×80). */
+.rdfmo{animation:rdfmo 4.6s ease-in-out infinite}
+.rdfmi{animation:rdfmi 4.6s ease-in-out infinite}
+@keyframes rdfmo{0%,30%,100%{d:path("M60 44L85.58 32.61A28 28 0 1 0 85.58 55.39Z")}40%,48%,62%{d:path("M60 44L87.85 41.07A28 28 0 1 0 87.85 46.93Z")}44%,56%{d:path("M60 44L86.95 36.42A28 28 0 1 0 86.95 51.58Z")}}
+@keyframes rdfmi{0%,30%,100%{d:path("M60 44L81.01 34.65A23 23 0 1 0 81.01 53.35Z")}40%,48%,62%{d:path("M60 44L82.87 41.60A23 23 0 1 0 82.87 46.40Z")}44%,56%{d:path("M60 44L82.14 37.77A23 23 0 1 0 82.14 50.23Z")}}
+.rdfcr{transform-origin:60px 16px;animation:rdfcr 3.8s ease-in-out infinite}
+@keyframes rdfcr{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(4deg) translateY(-1.2px)}}
+.rdfgm{animation:rdfgm 2.2s ease-in-out infinite alternate}
+@keyframes rdfgm{from{filter:brightness(.85)}to{filter:brightness(1.45)}}
+.rdfcp{transform-origin:48px 18px;animation:rdfcp 3.2s ease-in-out infinite}
+@keyframes rdfcp{0%,100%{transform:skewY(0) scale(1,1)}50%{transform:skewY(-5deg) scale(1.04,.97)}}
+.rdfqu{transform-origin:35px 44px;animation:rdfqu 1.8s ease-in-out infinite}
+@keyframes rdfqu{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.rdfna{transform-origin:54px 68px;animation:rdfqu 2.4s ease-in-out infinite reverse}
+.rdfdg{transform-origin:44px 64px;animation:rdfdg 5s ease-in infinite}
+@keyframes rdfdg{0%,8%{transform:scaleY(.35)}70%{transform:scaleY(1.15)}78%,100%{transform:scaleY(.35)}}
+.rdfgt{animation:rdfgt 5s ease-in infinite;opacity:0}
+@keyframes rdfgt{0%,70%{opacity:0;transform:translateY(0)}74%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(14px)}}
+.rdfbu{animation:rdfbu 6.5s ease-out infinite;opacity:0}
+@keyframes rdfbu{0%,62%{opacity:0;transform:translateY(0) scale(.4)}70%{opacity:.95;transform:translateY(-2px) scale(1)}100%{opacity:0;transform:translateY(-14px) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.rdfmo,.rdfmi,.rdfcr,.rdfgm,.rdfcp,.rdfqu,.rdfna,.rdfdg,.rdfgt,.rdfbu{animation:none}}
 /* boutons du monde Cuisine : titre du monde et Vendre en cuivre de casserole (au lieu du bleu marine de l'app) */
 body:not(#zz):not(#zy) .pewd4 .pet b.pewt,
 body:not(#zz):not(#zy) .pewd4 .sb:not(.buy) {
