@@ -20766,6 +20766,22 @@ body.xm :is(.whl b, .rw i, .cl, .sc, .sd-c) {
     0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
+/* v1977 : billard en ligne, pastille « en direct » (lien WebRTC ouvert) */
+.bidl {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px 1px 18px;
+  border-radius: 999px;
+  background: rgba(40, 200, 120, 0.2) radial-gradient(circle at 9px 50%, #3ee08f 3.5px, transparent 4.5px) no-repeat;
+  color: #bff5d8;
+  font: 800 11px/1.6 "Nunito Sans", sans-serif;
+  font-style: normal;
+  vertical-align: middle;
+}
+.bidl[hidden] {
+  display: none;
+}
+
 .dqSw {
   transform-box: view-box;
   animation: dqSw 3.4s ease-in-out infinite alternate;
@@ -71624,7 +71640,9 @@ function biShoot(pow, aim, sp) {
       sp: [+sp[0].toFixed(3), +sp[1].toFixed(3)],
       brk: BG.brk ? 1 : 0,
       pb: BG.b.map(biArr),
-    });
+    }) &&
+    biDirect() &&
+    BG.on.lk.envoyerCtl({ k: "tir", id: BG.on.id, seq: BG.on.seq, sh: BG.on.sh });
   const c = biCue(),
     V = 120 + pow * 4650,
     dx = Math.cos(aim),
@@ -72152,7 +72170,7 @@ function biDraw() {
       !cu.in &&
       BG.guide > 0 &&
       !(BG.mode === "ai" && BG.turn === 1 && BG.lv > 0) &&
-      !(BG.mode === "online" && biOpp())
+      !(BG.mode === "online" && biOpp() && !biVu())
     ) {
       const r = biRay();
       c.setLineDash([10, 10]);
@@ -72232,7 +72250,7 @@ function biDraw() {
     (BG.st === "aim" || BG.st === "pow" || BG.st === "aiaim" || BG.st === "strike") &&
     !cu.in &&
     !(BG.mode === "ai" && BG.turn === 1 && BG.st !== "aiaim" && BG.st !== "strike") &&
-    !(BG.mode === "online" && biOpp())
+    !(BG.mode === "online" && biOpp() && !biVu())
   ) {
     {
       let d = BG.aim - (BG.da == null ? BG.aim : BG.da);
@@ -72294,6 +72312,7 @@ function biDraw() {
     }
   }
   c.restore();
+  BG.mode === "online" && biVueEnvoi();
 }
 function biRR(c, x, y, w, h, r) {
   c.beginPath();
@@ -72439,20 +72458,7 @@ function biClean(r) {
       );
     if (!ok(r.b)) return null;
     let sh = null;
-    if (r.sh) {
-      const h = r.sh;
-      if (!(
-        N(h.a) &&
-        I(h.pw, 0, 1) &&
-        Array.isArray(h.sp) &&
-        2 === h.sp.length &&
-        I(h.sp[0], -1, 1) &&
-        I(h.sp[1], -1, 1) &&
-        ok(h.pb)
-      ))
-        return null;
-      sh = { a: h.a, pw: h.pw, sp: h.sp.slice(), brk: h.brk ? 1 : 0, pb: h.pb };
-    }
+    if (r.sh && !(sh = biCleanSh(r.sh))) return null;
     return {
       id: r.id,
       p: r.p.slice(),
@@ -72470,10 +72476,46 @@ function biClean(r) {
       over: r.over,
       pk: r.pk.slice(),
       sh,
+      rc: "string" == typeof r.rc && /^[a-z0-9]{8,16}$/.test(r.rc) ? r.rc : "",
+      l: Array.isArray(r.l) && 2 === r.l.length ? r.l.map((e) => (e === 1 ? 1 : 0)) : [0, 0],
     };
   } catch (e) {
     return null;
   }
+}
+const biBallsOk = (a) =>
+  Array.isArray(a) &&
+  16 === a.length &&
+  a.every(
+    (e, i) =>
+      Array.isArray(e) &&
+      4 === e.length &&
+      e[0] === i &&
+      Number.isFinite(e[1]) &&
+      Number.isFinite(e[2]) &&
+      e[1] >= -60 &&
+      e[1] <= 1060 &&
+      e[2] >= -60 &&
+      e[2] <= 2060,
+  );
+function biCleanSh(h) {
+  const N = Number.isFinite,
+    I = (v, a, b) => N(v) && v >= a && v <= b;
+  if (
+    !h ||
+    "object" != typeof h ||
+    !(
+      N(h.a) &&
+      I(h.pw, 0, 1) &&
+      Array.isArray(h.sp) &&
+      2 === h.sp.length &&
+      I(h.sp[0], -1, 1) &&
+      I(h.sp[1], -1, 1) &&
+      biBallsOk(h.pb)
+    )
+  )
+    return null;
+  return { a: h.a, pw: h.pw, sp: h.sp.slice(), brk: h.brk ? 1 : 0, pb: h.pb };
 }
 function biApply(r) {
   const o = BG.on;
@@ -72492,6 +72534,8 @@ function biApply(r) {
   o.seq = r.seq;
   o.id = r.id;
   o.bk = r.bk;
+  r.rc && (o.rc = r.rc);
+  o.l = r.l ? r.l.slice() : [0, 0];
   BG.pow = 0;
   if (BG.brk && BG.st !== "over") BG.aim = biAimAt(500, 1500);
   if (r.over >= 0) {
@@ -72509,9 +72553,14 @@ function biApply(r) {
 function biRecv(r) {
   if (!BG || BG.mode !== "online" || !BG.on) return;
   const o = BG.on;
+  o.ns && r.id === o.ns.id && r.seq >= o.ns.seq && ((o.ns = null), (o.nt = 0)); // déjà sauvegardé
+  r.by !== o.me && biLien(); // l'adversaire est là : tenter le direct
   if (r.id === o.id && r.seq <= o.seq) return;
   if (BG.st === "moving" || BG.st === "strike") {
-    r.by !== o.me && (BG.rp = r);
+    if (r.by !== o.me) {
+      if (BG.rp && BG.rp.fin) return void biApply(r); // coup rejoué, on attendait l'état final
+      BG.rp = r;
+    }
     return;
   }
   if (r.by !== o.me && r.id === o.id && r.sh && o.seq === r.seq - 1 && r.over < 2) {
@@ -72553,9 +72602,23 @@ async function biPub() {
     pk: BG.pk,
     sh: o.sh || null,
     at: Date.now(),
+    rc: o.rc || (o.rc = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 8)),
+    l: (o.l = [o.l ? o.l[0] : 0, o.l ? o.l[1] : 0]),
   };
+  r.l[o.me] = 1;
   o.sh = null;
   o.seq = r.seq;
+  if (biDirect()) {
+    // En direct : l'état final part par le lien ; Firestore seulement de temps en temps.
+    o.lk.envoyerCtl({ k: "r", r });
+    o.ns = r;
+    o.nt = (o.nt || 0) + 1;
+    (r.over >= 0 || r.id !== o.sid || o.nt >= BI_SAUVE) && biSauve(o);
+    return;
+  }
+  o.ns = null;
+  o.nt = 0;
+  o.sid = r.id;
   biSend(r, 0);
 }
 async function biSend(r, n) {
@@ -72587,7 +72650,16 @@ async function biWatch() {
       () => {},
     );
 }
-function biOff() {
+function biOff(garder) {
+  const o = BG && BG.on;
+  if (o && !garder) {
+    o.ns && biSauve(o);
+    clearTimeout(o.ltm);
+    const k = o.lk;
+    o.lk = null;
+    o.fini = 1;
+    k && k.fermer && setTimeout(() => k.fermer(), 300); // laisse partir le « ok » de la sauvegarde
+  }
   if (BG && BG.on && BG.on.un) {
     try {
       BG.on.un();
@@ -72621,10 +72693,11 @@ async function biOnline(opp) {
   biScreen();
   biWatch();
   r || socInv(opp, "billard");
+  biLien(1);
 }
 function biOnAgain() {
   const o = BG.on;
-  biOff();
+  biOff(1);
   biNew("online");
   BG.on = o;
   o.bk = 1 - o.bk;
@@ -72693,7 +72766,10 @@ function biRun() {
     biDraw();
     if (mv || BG.b.some((b) => b.drop)) biRaf = requestAnimationFrame(f);
     else if (BG.st === "moving") {
-      if (BG.rp) {
+      if (BG.rp && BG.rp.att) {
+        BG.rp.fin = 1; // coup de l'adversaire rejoué : on attend son état final, qui fait foi
+        biDraw();
+      } else if (BG.rp) {
         const r = BG.rp;
         BG.rp = null;
         biApply(r);
@@ -72724,7 +72800,9 @@ function biUI() {
         ? BG.head
           ? "Place la blanche dans la zone de départ, puis vise."
           : "Bille en main : place la blanche où tu veux."
-        : biCap(BG.msg) ||
+        : mode === "online" && biOpp() && biVu()
+          ? biNm(P).replace(/^./, (x) => x.toUpperCase()) + " vise…"
+          : biCap(BG.msg) ||
           (mode === "ai" && P === 1
             ? "L’ordinateur réfléchit…"
             : mode === "online" && biOpp()
@@ -72732,6 +72810,8 @@ function biUI() {
               : "Glisse sur la table pour tourner la queue (ou touche une bille pour viser), règle finement avec la molette, puis tire la jauge vers le bas."));
   const sb = $("#bisp");
   sb && (sb.style.setProperty("--x", BG.sp[0]), sb.style.setProperty("--y", -BG.sp[1]));
+  const dl = $("#bidl");
+  dl && (dl.hidden = !(mode === "online" && biDirect()));
   const lock = BG.st === "moving" || BG.st === "over" || biOpp();
   document.querySelectorAll("#bipw,#biwh,#bisp,.bire").forEach((e) => e.classList.toggle("off", lock));
 }
@@ -72741,7 +72821,7 @@ function biScreen() {
   nv("games");
   theme("billard");
   $("#nav").hidden = !0;
-  app.innerHTML = `<div class="bis"><div class="top stk"><button class="back" data-a="biBk">‹ Menu</button><span class="tl">${BG.mode === "ai" ? "Contre l’ordinateur · " + ["débutant", "confirmé", "expert"][BG.lv] : BG.mode === "duo" ? "À deux" : BG.mode === "libre" ? "Mode libre" : BG.mode === "online" ? "En ligne · " + esc(scrNm(BG.on.opp)) : "Entraînement"}</span><div class="chip">🫧 ${FLX()}</div></div>
+  app.innerHTML = `<div class="bis"><div class="top stk"><button class="back" data-a="biBk">‹ Menu</button><span class="tl">${BG.mode === "ai" ? "Contre l’ordinateur · " + ["débutant", "confirmé", "expert"][BG.lv] : BG.mode === "duo" ? "À deux" : BG.mode === "libre" ? "Mode libre" : BG.mode === "online" ? "En ligne · " + esc(scrNm(BG.on.opp)) + '<i class="bidl" id="bidl" hidden title="Connexion directe : tu vois ton adversaire viser">en direct</i>' : "Entraînement"}</span><div class="chip">🫧 ${FLX()}</div></div>
  <div class="bist" id="bist"></div>
  <div class="biw"><div class="bipw" id="bipw" aria-label="Puissance : tire vers le bas puis relâche"><div class="bipf" id="bipf"></div><div class="bicq" id="bicq"></div><span>Tirer</span></div>
  <div class="bicw"><canvas id="bicv" aria-label="Table de billard"></canvas><button class="bisp" id="bisp" data-a="biSpin" aria-label="Effet"><i></i></button>${BG.mode === "free" ? '<button class="bire" data-a="biRe" aria-label="Replacer les billes">↺</button>' : ""}<div class="biov" id="biov" hidden></div></div>
@@ -73086,6 +73166,228 @@ function biHub() {
   biOnList(0);
   window.scrollTo(0, 0);
 }
+
+/* Billard en ligne en direct (v1977, demandé). Quand les deux joueurs sont à la table en même temps, lien WebRTC
+   direct avec le module AHNET du air hockey (games/air-hockey/reseau.js, o.libre : n'interrompt pas le air hockey).
+   Firestore = signalisation seulement (ahr/<rc>/p/h|g, écrits une fois puis effacés).
+   - canal « etat » (non fiable) : la visée de celui qui joue (angle, puissance, effet, blanche en main), 20 i/s au plus ;
+   - canal « ctl » (fiable) : « tir » au moment de la frappe (l'autre rejoue la même frappe en même temps), puis « r » =
+     l'état final calculé par le tireur, qui fait foi (même enregistrement que sc/<gid>), puis « ok » après sauvegarde.
+   En direct, sc/<gid> n'est écrit qu'au début d'une partie, à la fin, tous les BI_SAUVE coups, en quittant la table,
+   quand l'appli passe en arrière-plan et quand le lien tombe. Sans lien (réseau strict en 4G, ancienne version,
+   adversaire absent) : comme avant, une écriture par coup (coup + état final du tireur), que l'autre rejoue.
+   rc = code secret du salon direct, rangé dans la partie (seuls les deux joueurs lisent sc/<gid>) ; l = [0|1, 0|1] :
+   chaque joueur a une version qui sait faire le direct. Hôte WebRTC = p[0] (2 offres au plus tant que l[1] = 0) ; p[1] écoute. */
+const BI_SAUVE = 8;
+function biDirect() {
+  const o = BG && BG.mode === "online" && BG.on;
+  return !!(o && o.lk && o.lk.ouvert && !o.lk.ferme);
+}
+// Visée de l'adversaire reçue il y a moins de 3 s.
+function biVu() {
+  const o = BG && BG.on;
+  return !!(biDirect() && o.vt && performance.now() - o.vt < 3000);
+}
+function biLien(force) {
+  const o = BG && BG.mode === "online" && BG.on;
+  if (!o || o.lk || o.fini || !o.rc || document.hidden || !window.AHNET || !AHNET.dispo()) return;
+  // Adversaire pas encore vu avec une version « direct » (nouvelle partie, ou ancienne version) : 2 offres au plus.
+  if (o.me === 0 && !(o.l && o.l[1]) && (o.essais || 0) >= 2) return;
+  if ((o.essais || 0) >= 8 || (o.echec || 0) >= 2) return; // réseau qui ne passe pas : on reste en secours
+  const t = Date.now();
+  if (!force && t - (o.lt || 0) < 2e4) return;
+  o.lt = t;
+  o.essais = (o.essais || 0) + 1;
+  const p = { attente: 1 },
+    cb = {
+      code: o.rc,
+      moi: SO.uid,
+      ami: o.opp,
+      libre: 1,
+      attente: 6e5,
+      sauf: o.sauf || "",
+      onOuvert: () => biLienOk(o),
+      onFermer: (r) => biLienFin(o, r),
+      onEtat: (m) => BG && BG.on === o && biVueRecue(o, m),
+      onCtl: (m) => BG && BG.on === o && biCtl(o, m),
+    };
+  o.lk = p;
+  (o.me === 0 ? AHNET.creer(cb) : AHNET.rejoindre(cb)).then(
+    (n) => {
+      o.lkn = n;
+      if (o.lk === p && !o.fini) o.lk = n;
+      else n.fermer();
+    },
+    () => o.lk === p && (o.lk = null),
+  );
+}
+function biLienOk(o) {
+  o.ve = 0;
+  o.vj = "";
+  if (BG && BG.on === o) {
+    biUI();
+    biDraw();
+  }
+}
+function biLienFin(o, r) {
+  o.lk = null;
+  o.vt = 0;
+  if (o.fini) return;
+  if (r === "reseau") {
+    // Connexion directe impossible (souvent 4G ou réseau strict, sans serveur relais) : 2 échecs = secours seul.
+    o.echec = (o.echec || 0) + 1;
+    o.me === 1 && o.lkn && o.lkn.s && (o.sauf = o.lkn.s);
+  }
+  // Tant qu'on reste à la table : l'invité se remet à l'écoute, l'hôte refait une offre (8 essais au plus).
+  o.ltm = setTimeout(() => BG && BG.on === o && cur === "billard" && biLien(1), o.me ? 3000 : 5000);
+  if (o.ns) {
+    // Le joueur qui doit jouer sauvegarde tout de suite ; l'autre seulement s'il ne voit rien arriver.
+    const s = o.ns;
+    s.turn === o.me ? biSauve(o) : setTimeout(() => o.ns === s && biSauve(o), 5000);
+  }
+  if (!BG || BG.on !== o) return;
+  if (BG.rp && BG.rp.att) setTimeout(() => BG && BG.on === o && BG.rp && BG.rp.att && biRecharger(o), 8000);
+  biUI();
+  biDraw();
+}
+// Sauvegarde Firestore de l'état en direct non encore écrit.
+function biSauve(o) {
+  const r = o.ns;
+  if (!r) return;
+  o.ns = null;
+  o.nt = 0;
+  o.sid = r.id;
+  biEcrire(o, r, 0);
+  o.lk && o.lk.envoyerCtl && o.lk.envoyerCtl({ k: "ok", id: r.id, seq: r.seq });
+}
+async function biEcrire(o, r, n) {
+  try {
+    const d = await scrDb();
+    if (!d) throw 0;
+    await d.collection("sc").doc(o.gid).set(r);
+  } catch (e) {
+    n < 6 && setTimeout(() => biEcrire(o, r, n + 1), 2500 * (n + 1));
+  }
+}
+// Coup de l'adversaire perdu en route (lien tombé, rien sauvegardé) : on reprend l'état enregistré.
+async function biRecharger(o) {
+  try {
+    const d = await scrDb(),
+      s = d && (await d.collection("sc").doc(o.gid).get()),
+      r = s && s.exists ? biClean(s.data()) : null;
+    if (r && BG && BG.on === o && BG.rp && BG.rp.att) {
+      BG.rp = null;
+      biApply(r);
+    }
+  } catch (e) {}
+}
+const BI_VST = ["aim", "pow", "place"];
+function biVueEnvoi() {
+  const o = BG.on;
+  if (!biDirect() || BG.turn !== o.me || !BI_VST.includes(BG.st)) return;
+  const c = BG.b[0],
+    m = {
+      k: "v",
+      s: o.seq,
+      st: BG.st,
+      a: +BG.aim.toFixed(4),
+      p: +BG.pow.toFixed(3),
+      sp: [+BG.sp[0].toFixed(2), +BG.sp[1].toFixed(2)],
+      c: BG.hand ? [+c.x.toFixed(1), +c.y.toFixed(1)] : null,
+    },
+    j = JSON.stringify(m),
+    t = performance.now(),
+    dt = t - (o.ve || 0);
+  if (j === o.vj && dt < 400) return; // rien de neuf (sinon rappel toutes les 0,4 s : canal non fiable)
+  if (dt < 50) {
+    clearTimeout(o.vtm);
+    o.vtm = setTimeout(() => BG && BG.on === o && biVueEnvoi(), 55 - dt);
+    return;
+  }
+  o.ve = t;
+  o.vj = j;
+  o.lk.envoyerEtat(m);
+}
+function biVueRecue(o, m) {
+  const N = Number.isFinite,
+    C = (v, a, b) => Math.max(a, Math.min(b, v));
+  if (
+    !m ||
+    m.k !== "v" ||
+    m.s !== o.seq ||
+    BG.turn === o.me ||
+    !BI_VST.includes(BG.st) ||
+    !BI_VST.includes(m.st) ||
+    !N(m.a) ||
+    !N(m.p) ||
+    !Array.isArray(m.sp) ||
+    !N(m.sp[0]) ||
+    !N(m.sp[1])
+  )
+    return;
+  BG.st = m.st;
+  BG.aim = m.a;
+  BG.pow = C(m.p, 0, 1);
+  BG.sp = [C(m.sp[0], -1, 1), C(m.sp[1], -1, 1)];
+  if (BG.hand && Array.isArray(m.c) && N(m.c[0]) && N(m.c[1])) {
+    BG.b[0].x = C(m.c[0], 0, BI.W);
+    BG.b[0].y = C(m.c[1], 0, BI.H);
+  }
+  const was = o.vt && performance.now() - o.vt < 3000;
+  o.vt = performance.now();
+  was || biUI();
+  biDraw();
+}
+function biCtl(o, m) {
+  if (!m || "object" != typeof m) return;
+  if (m.k === "tir") {
+    const sh = biCleanSh(m.sh);
+    if (
+      !sh ||
+      m.id !== o.id ||
+      m.seq !== o.seq ||
+      BG.turn === o.me ||
+      BG.st === "moving" ||
+      BG.st === "strike" ||
+      BG.st === "over"
+    )
+      return;
+    // Même frappe, tout de suite ; l'état final du tireur arrive ensuite (« r ») et fait foi.
+    BG.rp = { att: 1 };
+    BG.b = biBalls(sh.pb);
+    BG.brk = !!sh.brk;
+    BG.pk = [];
+    BG.aim = BG.da = sh.a;
+    BG.sp = sh.sp.slice();
+    o.vt = 0;
+    biStrike(sh.pw, () => {
+      biShoot(sh.pw, sh.a, sh.sp);
+      biUI();
+      biRun();
+    });
+    return;
+  }
+  if (m.k === "r") {
+    const r = biClean(m.r);
+    if (!r) return;
+    biRecv(r);
+    o.ns = r; // pas encore sauvegardé : chacun peut l'écrire si le lien tombe
+    o.nt = r.id === o.sid ? (o.nt || 0) + 1 : 0;
+    return;
+  }
+  if (m.k === "ok" && o.ns && o.ns.id === m.id && o.ns.seq <= m.seq) {
+    o.ns = null;
+    o.nt = 0;
+    o.sid = m.id;
+  }
+}
+// Appli en arrière-plan : on sauvegarde ce qui ne l'est pas ; au retour, on retente le direct.
+document.addEventListener("visibilitychange", () => {
+  const o = typeof BG !== "undefined" && BG && BG.mode === "online" && BG.on;
+  if (!o || o.fini || cur !== "billard") return;
+  if (document.hidden) o.ns && biSauve(o);
+  else biLien(1);
+});
 
 // Méditation (id « medit ») : sons et musiques zn*, voix, séances ZSES, écrans znHub/znSounds/séance, actions znActs.
 const ZN = { vo: 0, on: !1, out: null, buf: {}, snd: {}, mus: null, ses: null, br: null, raf: 0, tm: null };
@@ -75173,7 +75475,8 @@ function znActs() {
    ahr/<code>/p/g (réponse de l'invité), écrits UNE fois chacun après le ramassage ICE (3 s au plus, candidats
    dans le SDP), lus par un seul onSnapshot de document, supprimés dès que les canaux sont ouverts.
    ≈ 6 opérations par partie (2 écritures, 2 à 4 lectures, 2 suppressions), 0 pendant le jeu : AHNET.etat().ops.
-   Revanche : passe par « ctl », aucune opération Firestore. */
+   Revanche : passe par « ctl », aucune opération Firestore.
+   Aussi utilisé par le billard en ligne en direct (v1977, games/billard/en-ligne-direct.js) avec o.libre. */
 window.AHNET = (function () {
   const V = 2,
     ALPHA = "abcdefghjkmnpqrstuvwxyz23456789",
@@ -75307,6 +75610,7 @@ window.AHNET = (function () {
         if (n.distant || !m || m.v !== V || typeof m.sdp !== "string") return;
         if (n.role === "g") {
           if (m.k !== "offer" || (n.ami && m.u !== n.ami) || Date.now() - (+m.t || 0) > 12e5) return;
+          if (n.cb.sauf && m.s === n.cb.sauf) return; // offre déjà essayée sans succès (billard)
           n.s = String(m.s || "");
         } else if (m.k !== "answer" || m.s !== n.s) return;
         n.distant = 1;
@@ -75372,7 +75676,7 @@ window.AHNET = (function () {
   async function rejoindre(o) {
     const n = await demarrer(o, "g");
     n.pc.ondatachannel = (e) => canal(n, e.channel);
-    minuter(n, 2e4, "delai");
+    minuter(n, o.attente || 2e4, "delai"); // billard : o.attente plus long (l'hôte peut arriver après)
     ecouter(n);
     return n;
   }
@@ -75385,8 +75689,8 @@ window.AHNET = (function () {
     envoyerEtat: (m) => N && N.envoyerEtat(m),
     envoyerCtl: (m) => N && N.envoyerCtl(m),
     fermer: () => nettoyer(N),
-    etat: () => {
-      const x = N || D;
+    etat: (n) => {
+      const x = n || N || D;
       return (
         x && {
           role: x.role,
@@ -111149,7 +111453,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1981 · gs1233";
+const APPV = "v1982 · gs1234";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -174994,6 +175298,7 @@ body.calm.xs-medit .znvw::after {
     ["2026-12-19", "c", "🔍", "Regarde bien : les 12 premiers niveaux ont 4 objets ou différences, les Différences du début sont bien plus visibles (objet remplacé, couleur franche, plus de vert sur vert) et toucher un objet ne valide plus son voisin."],
     ["2026-12-19", "c", "🌴", "Regarde bien : le tapis de la bibliothèque suit la perspective, l’allée de la serre s’arrête avant la vitre, et les arbres de la serre et du jardin japonais touchent bien le sol."],
     ["2026-12-19", "n", "🔎", "Différences : de nouvelles sortes au fil des niveaux, fenêtres allumées ou éteintes, pois et rayures, une bûche ou une planche en moins, une porte qui manque, un panneau penché."],
+    ["2026-12-19", "n", "🎱", "Billard en ligne : quand ton ami est à la table en même temps que toi, tu le vois viser en direct et son coup part tout de suite."],
     ["2026-12-19", "f", "🏒", "Air hockey : le jeu en ligne marche de nouveau, les boutons Créer un code, Entrer un code et Jouer répondent."],
     ["2026-12-19", "n", "🎉", "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir."],
     ["2026-12-19", "c", "🔤", "Mot du jour : le classement Global montre tous les joueurs, et tes amis restent affichés à Aujourd’hui et Hier. En Privé, les résultats des amis sont cachés."],

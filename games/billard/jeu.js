@@ -368,7 +368,9 @@ function biShoot(pow, aim, sp) {
       sp: [+sp[0].toFixed(3), +sp[1].toFixed(3)],
       brk: BG.brk ? 1 : 0,
       pb: BG.b.map(biArr),
-    });
+    }) &&
+    biDirect() &&
+    BG.on.lk.envoyerCtl({ k: "tir", id: BG.on.id, seq: BG.on.seq, sh: BG.on.sh });
   const c = biCue(),
     V = 120 + pow * 4650,
     dx = Math.cos(aim),
@@ -896,7 +898,7 @@ function biDraw() {
       !cu.in &&
       BG.guide > 0 &&
       !(BG.mode === "ai" && BG.turn === 1 && BG.lv > 0) &&
-      !(BG.mode === "online" && biOpp())
+      !(BG.mode === "online" && biOpp() && !biVu())
     ) {
       const r = biRay();
       c.setLineDash([10, 10]);
@@ -976,7 +978,7 @@ function biDraw() {
     (BG.st === "aim" || BG.st === "pow" || BG.st === "aiaim" || BG.st === "strike") &&
     !cu.in &&
     !(BG.mode === "ai" && BG.turn === 1 && BG.st !== "aiaim" && BG.st !== "strike") &&
-    !(BG.mode === "online" && biOpp())
+    !(BG.mode === "online" && biOpp() && !biVu())
   ) {
     {
       let d = BG.aim - (BG.da == null ? BG.aim : BG.da);
@@ -1038,6 +1040,7 @@ function biDraw() {
     }
   }
   c.restore();
+  BG.mode === "online" && biVueEnvoi();
 }
 function biRR(c, x, y, w, h, r) {
   c.beginPath();
@@ -1183,20 +1186,7 @@ function biClean(r) {
       );
     if (!ok(r.b)) return null;
     let sh = null;
-    if (r.sh) {
-      const h = r.sh;
-      if (!(
-        N(h.a) &&
-        I(h.pw, 0, 1) &&
-        Array.isArray(h.sp) &&
-        2 === h.sp.length &&
-        I(h.sp[0], -1, 1) &&
-        I(h.sp[1], -1, 1) &&
-        ok(h.pb)
-      ))
-        return null;
-      sh = { a: h.a, pw: h.pw, sp: h.sp.slice(), brk: h.brk ? 1 : 0, pb: h.pb };
-    }
+    if (r.sh && !(sh = biCleanSh(r.sh))) return null;
     return {
       id: r.id,
       p: r.p.slice(),
@@ -1214,10 +1204,46 @@ function biClean(r) {
       over: r.over,
       pk: r.pk.slice(),
       sh,
+      rc: "string" == typeof r.rc && /^[a-z0-9]{8,16}$/.test(r.rc) ? r.rc : "",
+      l: Array.isArray(r.l) && 2 === r.l.length ? r.l.map((e) => (e === 1 ? 1 : 0)) : [0, 0],
     };
   } catch (e) {
     return null;
   }
+}
+const biBallsOk = (a) =>
+  Array.isArray(a) &&
+  16 === a.length &&
+  a.every(
+    (e, i) =>
+      Array.isArray(e) &&
+      4 === e.length &&
+      e[0] === i &&
+      Number.isFinite(e[1]) &&
+      Number.isFinite(e[2]) &&
+      e[1] >= -60 &&
+      e[1] <= 1060 &&
+      e[2] >= -60 &&
+      e[2] <= 2060,
+  );
+function biCleanSh(h) {
+  const N = Number.isFinite,
+    I = (v, a, b) => N(v) && v >= a && v <= b;
+  if (
+    !h ||
+    "object" != typeof h ||
+    !(
+      N(h.a) &&
+      I(h.pw, 0, 1) &&
+      Array.isArray(h.sp) &&
+      2 === h.sp.length &&
+      I(h.sp[0], -1, 1) &&
+      I(h.sp[1], -1, 1) &&
+      biBallsOk(h.pb)
+    )
+  )
+    return null;
+  return { a: h.a, pw: h.pw, sp: h.sp.slice(), brk: h.brk ? 1 : 0, pb: h.pb };
 }
 function biApply(r) {
   const o = BG.on;
@@ -1236,6 +1262,8 @@ function biApply(r) {
   o.seq = r.seq;
   o.id = r.id;
   o.bk = r.bk;
+  r.rc && (o.rc = r.rc);
+  o.l = r.l ? r.l.slice() : [0, 0];
   BG.pow = 0;
   if (BG.brk && BG.st !== "over") BG.aim = biAimAt(500, 1500);
   if (r.over >= 0) {
@@ -1253,9 +1281,14 @@ function biApply(r) {
 function biRecv(r) {
   if (!BG || BG.mode !== "online" || !BG.on) return;
   const o = BG.on;
+  o.ns && r.id === o.ns.id && r.seq >= o.ns.seq && ((o.ns = null), (o.nt = 0)); // déjà sauvegardé
+  r.by !== o.me && biLien(); // l'adversaire est là : tenter le direct
   if (r.id === o.id && r.seq <= o.seq) return;
   if (BG.st === "moving" || BG.st === "strike") {
-    r.by !== o.me && (BG.rp = r);
+    if (r.by !== o.me) {
+      if (BG.rp && BG.rp.fin) return void biApply(r); // coup rejoué, on attendait l'état final
+      BG.rp = r;
+    }
     return;
   }
   if (r.by !== o.me && r.id === o.id && r.sh && o.seq === r.seq - 1 && r.over < 2) {
@@ -1297,9 +1330,23 @@ async function biPub() {
     pk: BG.pk,
     sh: o.sh || null,
     at: Date.now(),
+    rc: o.rc || (o.rc = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 8)),
+    l: (o.l = [o.l ? o.l[0] : 0, o.l ? o.l[1] : 0]),
   };
+  r.l[o.me] = 1;
   o.sh = null;
   o.seq = r.seq;
+  if (biDirect()) {
+    // En direct : l'état final part par le lien ; Firestore seulement de temps en temps.
+    o.lk.envoyerCtl({ k: "r", r });
+    o.ns = r;
+    o.nt = (o.nt || 0) + 1;
+    (r.over >= 0 || r.id !== o.sid || o.nt >= BI_SAUVE) && biSauve(o);
+    return;
+  }
+  o.ns = null;
+  o.nt = 0;
+  o.sid = r.id;
   biSend(r, 0);
 }
 async function biSend(r, n) {
@@ -1331,7 +1378,16 @@ async function biWatch() {
       () => {},
     );
 }
-function biOff() {
+function biOff(garder) {
+  const o = BG && BG.on;
+  if (o && !garder) {
+    o.ns && biSauve(o);
+    clearTimeout(o.ltm);
+    const k = o.lk;
+    o.lk = null;
+    o.fini = 1;
+    k && k.fermer && setTimeout(() => k.fermer(), 300); // laisse partir le « ok » de la sauvegarde
+  }
   if (BG && BG.on && BG.on.un) {
     try {
       BG.on.un();
@@ -1365,10 +1421,11 @@ async function biOnline(opp) {
   biScreen();
   biWatch();
   r || socInv(opp, "billard");
+  biLien(1);
 }
 function biOnAgain() {
   const o = BG.on;
-  biOff();
+  biOff(1);
   biNew("online");
   BG.on = o;
   o.bk = 1 - o.bk;
@@ -1437,7 +1494,10 @@ function biRun() {
     biDraw();
     if (mv || BG.b.some((b) => b.drop)) biRaf = requestAnimationFrame(f);
     else if (BG.st === "moving") {
-      if (BG.rp) {
+      if (BG.rp && BG.rp.att) {
+        BG.rp.fin = 1; // coup de l'adversaire rejoué : on attend son état final, qui fait foi
+        biDraw();
+      } else if (BG.rp) {
         const r = BG.rp;
         BG.rp = null;
         biApply(r);
@@ -1468,7 +1528,9 @@ function biUI() {
         ? BG.head
           ? "Place la blanche dans la zone de départ, puis vise."
           : "Bille en main : place la blanche où tu veux."
-        : biCap(BG.msg) ||
+        : mode === "online" && biOpp() && biVu()
+          ? biNm(P).replace(/^./, (x) => x.toUpperCase()) + " vise…"
+          : biCap(BG.msg) ||
           (mode === "ai" && P === 1
             ? "L’ordinateur réfléchit…"
             : mode === "online" && biOpp()
@@ -1476,6 +1538,8 @@ function biUI() {
               : "Glisse sur la table pour tourner la queue (ou touche une bille pour viser), règle finement avec la molette, puis tire la jauge vers le bas."));
   const sb = $("#bisp");
   sb && (sb.style.setProperty("--x", BG.sp[0]), sb.style.setProperty("--y", -BG.sp[1]));
+  const dl = $("#bidl");
+  dl && (dl.hidden = !(mode === "online" && biDirect()));
   const lock = BG.st === "moving" || BG.st === "over" || biOpp();
   document.querySelectorAll("#bipw,#biwh,#bisp,.bire").forEach((e) => e.classList.toggle("off", lock));
 }
@@ -1485,7 +1549,7 @@ function biScreen() {
   nv("games");
   theme("billard");
   $("#nav").hidden = !0;
-  app.innerHTML = `<div class="bis"><div class="top stk"><button class="back" data-a="biBk">‹ Menu</button><span class="tl">${BG.mode === "ai" ? "Contre l’ordinateur · " + ["débutant", "confirmé", "expert"][BG.lv] : BG.mode === "duo" ? "À deux" : BG.mode === "libre" ? "Mode libre" : BG.mode === "online" ? "En ligne · " + esc(scrNm(BG.on.opp)) : "Entraînement"}</span><div class="chip">🫧 ${FLX()}</div></div>
+  app.innerHTML = `<div class="bis"><div class="top stk"><button class="back" data-a="biBk">‹ Menu</button><span class="tl">${BG.mode === "ai" ? "Contre l’ordinateur · " + ["débutant", "confirmé", "expert"][BG.lv] : BG.mode === "duo" ? "À deux" : BG.mode === "libre" ? "Mode libre" : BG.mode === "online" ? "En ligne · " + esc(scrNm(BG.on.opp)) + '<i class="bidl" id="bidl" hidden title="Connexion directe : tu vois ton adversaire viser">en direct</i>' : "Entraînement"}</span><div class="chip">🫧 ${FLX()}</div></div>
  <div class="bist" id="bist"></div>
  <div class="biw"><div class="bipw" id="bipw" aria-label="Puissance : tire vers le bas puis relâche"><div class="bipf" id="bipf"></div><div class="bicq" id="bicq"></div><span>Tirer</span></div>
  <div class="bicw"><canvas id="bicv" aria-label="Table de billard"></canvas><button class="bisp" id="bisp" data-a="biSpin" aria-label="Effet"><i></i></button>${BG.mode === "free" ? '<button class="bire" data-a="biRe" aria-label="Replacer les billes">↺</button>' : ""}<div class="biov" id="biov" hidden></div></div>
