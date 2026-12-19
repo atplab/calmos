@@ -477,6 +477,11 @@ function soWin() {
   const a = "lv" === SL.mode;
   setTimeout(() => {
     const t = $("#sog");
+    if (t && "lv" === SL.mode && "undefined" != typeof VW)
+      return t.insertAdjacentHTML(
+        "beforeend",
+        `<div class="unend"><div class="vw vwct">${VW.contenu({ gain: VW.gain("+" + e + " bulle" + (e > 1 ? "s" : "")), texte: SL.g.mv + " coups", suivant: a ? { a: "soNext" } : null, salon: { a: "soBk" } })}</div></div>`,
+      );
     t &&
       t.insertAdjacentHTML(
         "beforeend",

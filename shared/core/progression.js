@@ -124,6 +124,20 @@ function win() {
     "function" == typeof rjAdd && rjAdd(cur, lv, 1),
     [523, 659, 784].forEach((e, t) => setTimeout(() => sfx(e, 0.7), 200 * t)),
     vib([30, 60, 30]),
-    (app.innerHTML = `<div class="top"><span></span><div class="chip">🫧 ${FLX()}</div></div><section class="glass story"><h2>Bien joué</h2><p>${(e.wl && e.wl[lv]) || e.w}</p><p class="big">${n + bt ? (a ? "+" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "") : "Niveau refait : +" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "")) : "Mode calme : ce jeu ne donne pas de bulles"}</p>${isX(cur, lv) ? '<p class="sdu">🎄 +' + s + " boule" + (s > 1 ? "s" : "") + " de Noël</p>" : ""}${!1 ? '<p class="note">🔓 Nouveau mode débloqué : Anagramme, dans la page du Jeu de mots.</p>' : ""}${(isX(cur, lv) ? lv < nl(cur) + xnl(cur) - 1 : lv < nl(cur) - 1) ? `<button class="nxb" data-a="next" data-v="${lv + 1}"><span>Niveau suivant</span><span class="nxi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}<button class="pkb" data-a="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>Choisir un niveau</button><button class="hmb" data-a="tab" data-v="games" aria-label="Retour à l’accueil des jeux"><span class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></span>Accueil</button></section>`),
+    ("undefined" != typeof VW
+      ? (() => {
+          const fd = VW.figer(app),
+            g = n + bt ? (a ? "+" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "") : "Niveau refait : +" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "")) : "Mode calme : ce jeu ne donne pas de bulles",
+            sv = isX(cur, lv) ? lv < nl(cur) + xnl(cur) - 1 : lv < nl(cur) - 1;
+          app.innerHTML = `<div class="vw">${VW.contenu({
+            gain: VW.gain(g),
+            texte: (e.wl && e.wl[lv]) || e.w,
+            extra: isX(cur, lv) ? '<p class="sdu">🎄 +' + s + " boule" + (s > 1 ? "s" : "") + " de Noël</p>" : "",
+            suivant: sv ? { a: "next", v: lv + 1 } : null,
+            salon: { a: "pick" },
+          })}</div>`;
+          VW.poser(fd, "🫧 " + FLX());
+        })()
+      : (app.innerHTML = `<div class="top"><span></span><div class="chip">🫧 ${FLX()}</div></div><section class="glass story"><h2>Bien joué</h2><p>${(e.wl && e.wl[lv]) || e.w}</p><p class="big">${n + bt ? (a ? "+" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "") : "Niveau refait : +" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "")) : "Mode calme : ce jeu ne donne pas de bulles"}</p>${isX(cur, lv) ? '<p class="sdu">🎄 +' + s + " boule" + (s > 1 ? "s" : "") + " de Noël</p>" : ""}${!1 ? '<p class="note">🔓 Nouveau mode débloqué : Anagramme, dans la page du Jeu de mots.</p>' : ""}${(isX(cur, lv) ? lv < nl(cur) + xnl(cur) - 1 : lv < nl(cur) - 1) ? `<button class="nxb" data-a="next" data-v="${lv + 1}"><span>Niveau suivant</span><span class="nxi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}<button class="pkb" data-a="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>Choisir un niveau</button><button class="hmb" data-a="tab" data-v="games" aria-label="Retour à l’accueil des jeux"><span class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></span>Accueil</button></section>`)),
     "caches" !== cur || (66 !== lv && 166 !== lv) || s67());
 }

@@ -41354,8 +41354,9 @@ const act = {
     const e = $(".dd:not(.xm)");
     ((lvOpen = e.classList.toggle("open")), e.querySelector(".dd-h").setAttribute("aria-expanded", lvOpen));
   },
+  // « Salon » de la fenêtre Bien joué (v1983) : ouvre le salon du jeu tel quel, sans la liste des niveaux
   pick: () => {
-    ((lvOpen = !(isX(cur, lv) && xmasOn())), hub(cur));
+    ((lvOpen = !1), hub(cur));
   },
   tab: (e) => ({ games: home, daily: dayScreen, set: prefScreen, aqua: aquaScreen, soc: socScreen })[e](),
   fav: (e) => {
@@ -41992,7 +41993,21 @@ function win() {
     "function" == typeof rjAdd && rjAdd(cur, lv, 1),
     [523, 659, 784].forEach((e, t) => setTimeout(() => sfx(e, 0.7), 200 * t)),
     vib([30, 60, 30]),
-    (app.innerHTML = `<div class="top"><span></span><div class="chip">🫧 ${FLX()}</div></div><section class="glass story"><h2>Bien joué</h2><p>${(e.wl && e.wl[lv]) || e.w}</p><p class="big">${n + bt ? (a ? "+" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "") : "Niveau refait : +" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "")) : "Mode calme : ce jeu ne donne pas de bulles"}</p>${isX(cur, lv) ? '<p class="sdu">🎄 +' + s + " boule" + (s > 1 ? "s" : "") + " de Noël</p>" : ""}${!1 ? '<p class="note">🔓 Nouveau mode débloqué : Anagramme, dans la page du Jeu de mots.</p>' : ""}${(isX(cur, lv) ? lv < nl(cur) + xnl(cur) - 1 : lv < nl(cur) - 1) ? `<button class="nxb" data-a="next" data-v="${lv + 1}"><span>Niveau suivant</span><span class="nxi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}<button class="pkb" data-a="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>Choisir un niveau</button><button class="hmb" data-a="tab" data-v="games" aria-label="Retour à l’accueil des jeux"><span class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></span>Accueil</button></section>`),
+    ("undefined" != typeof VW
+      ? (() => {
+          const fd = VW.figer(app),
+            g = n + bt ? (a ? "+" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "") : "Niveau refait : +" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "")) : "Mode calme : ce jeu ne donne pas de bulles",
+            sv = isX(cur, lv) ? lv < nl(cur) + xnl(cur) - 1 : lv < nl(cur) - 1;
+          app.innerHTML = `<div class="vw">${VW.contenu({
+            gain: VW.gain(g),
+            texte: (e.wl && e.wl[lv]) || e.w,
+            extra: isX(cur, lv) ? '<p class="sdu">🎄 +' + s + " boule" + (s > 1 ? "s" : "") + " de Noël</p>" : "",
+            suivant: sv ? { a: "next", v: lv + 1 } : null,
+            salon: { a: "pick" },
+          })}</div>`;
+          VW.poser(fd, "🫧 " + FLX());
+        })()
+      : (app.innerHTML = `<div class="top"><span></span><div class="chip">🫧 ${FLX()}</div></div><section class="glass story"><h2>Bien joué</h2><p>${(e.wl && e.wl[lv]) || e.w}</p><p class="big">${n + bt ? (a ? "+" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "") : "Niveau refait : +" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "")) : "Mode calme : ce jeu ne donne pas de bulles"}</p>${isX(cur, lv) ? '<p class="sdu">🎄 +' + s + " boule" + (s > 1 ? "s" : "") + " de Noël</p>" : ""}${!1 ? '<p class="note">🔓 Nouveau mode débloqué : Anagramme, dans la page du Jeu de mots.</p>' : ""}${(isX(cur, lv) ? lv < nl(cur) + xnl(cur) - 1 : lv < nl(cur) - 1) ? `<button class="nxb" data-a="next" data-v="${lv + 1}"><span>Niveau suivant</span><span class="nxi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>` : ""}<button class="pkb" data-a="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>Choisir un niveau</button><button class="hmb" data-a="tab" data-v="games" aria-label="Retour à l’accueil des jeux"><span class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></span>Accueil</button></section>`)),
     "caches" !== cur || (66 !== lv && 166 !== lv) || s67());
 }
 
@@ -47860,6 +47875,12 @@ ${bas}
     const w = $("#ctWin"),
       nom = CTM.MONDES[v.monde].nom;
     if (!w) return;
+    const gt = n ? (prem ? "+" : "Niveau refait : +") + n + " bulle" + (n > 1 ? "s" : "") : "Mode calme : ce jeu ne donne pas de bulles";
+    if ("undefined" != typeof VW) {
+      w.innerHTML = `<div class="vw vwct">${VW.contenu({ gain: VW.gain(gt), texte: `${v.m === "c" ? "Tous les objets sont trouvés" : "Toutes les différences sont trouvées"} : ${nom.charAt(0).toLowerCase() + nom.slice(1)}.`, suivant: { a: "ctNext" }, salon: null })}</div>`;
+      w.hidden = !1;
+      return;
+    }
     w.innerHTML = `<section class="glass story ctWinB" role="dialog" aria-label="Niveau réussi"><h2>Bien joué</h2><p>${v.m === "c" ? "Tous les objets sont trouvés" : "Toutes les différences sont trouvées"} : ${nom.charAt(0).toLowerCase() + nom.slice(1)}.</p><p class="big">${n ? (prem ? "+" : "Niveau refait : +") + n + " bulle" + (n > 1 ? "s" : "") : "Mode calme : ce jeu ne donne pas de bulles"}</p><button class="nxb" data-a="ctNext"><span>Niveau suivant</span><span class="nxi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button><button class="hmb" data-a="tab" data-v="games"><span class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></span>Accueil</button></section>`;
     w.hidden = !1;
   }
@@ -71142,6 +71163,11 @@ function soWin() {
   const a = "lv" === SL.mode;
   setTimeout(() => {
     const t = $("#sog");
+    if (t && "lv" === SL.mode && "undefined" != typeof VW)
+      return t.insertAdjacentHTML(
+        "beforeend",
+        `<div class="unend"><div class="vw vwct">${VW.contenu({ gain: VW.gain("+" + e + " bulle" + (e > 1 ? "s" : "")), texte: SL.g.mv + " coups", suivant: a ? { a: "soNext" } : null, salon: { a: "soBk" } })}</div></div>`,
+      );
     t &&
       t.insertAdjacentHTML(
         "beforeend",
@@ -111453,7 +111479,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1982 · gs1234";
+const APPV = "v1983 · gs1235";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -142693,7 +142719,7 @@ const coupsSet = (n) => {
     const a = document.getElementById("app");
     if (!a || typeof cur !== "string" || !R[cur]) return;
     /* .ctWinB : fenêtre « Bien joué » de Regarde bien, pas un lobby (le bouton poussait les bulles hors de l'écran) */
-    if (!a.querySelector(".story:not(.ctWinB),.wlf,.kzlb,.peg,.qz")) return;
+    if (!a.querySelector(".story:not(.ctWinB):not(.vwb),.wlf,.kzlb,.peg,.qz")) return;
     if (
       [...a.querySelectorAll("button")].some(
         (b) =>
@@ -175295,6 +175321,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-19", "c", "🫧", "Bien joué : la victoire s’ouvre dans une grande bulle par-dessus ton plateau, avec un bouton Salon pour revenir au salon du jeu, et une petite bulle de la couleur de la bouteille quand tu en gagnes une."],
     ["2026-12-19", "c", "🔍", "Regarde bien : les 12 premiers niveaux ont 4 objets ou différences, les Différences du début sont bien plus visibles (objet remplacé, couleur franche, plus de vert sur vert) et toucher un objet ne valide plus son voisin."],
     ["2026-12-19", "c", "🌴", "Regarde bien : le tapis de la bibliothèque suit la perspective, l’allée de la serre s’arrête avant la vitre, et les arbres de la serre et du jardin japonais touchent bien le sol."],
     ["2026-12-19", "n", "🔎", "Différences : de nouvelles sortes au fil des niveaux, fenêtres allumées ou éteintes, pois et rayures, une bûche ou une planche en moins, une porte qui manque, un panneau penché."],
@@ -178969,6 +178996,419 @@ body.fam-minor #nav [data-v="soc"] {
     }
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
   fix(document.body);
+})();
+</script><style>/* Fenêtre « Bien joué » en bulle (shared/ui/fenetre-victoire.js, v1983). */
+.vw {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+}
+.vw::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: rgba(10, 40, 90, 0.5);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.vw.vwct::before {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.vw .vwfd {
+  position: fixed;
+  z-index: 0;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
+}
+.vw .vwdc i {
+  position: fixed;
+  z-index: 1;
+  border-radius: 50%;
+  border: 1.6px solid rgba(255, 255, 255, 0.7);
+  background: rgba(200, 240, 255, 0.12);
+  animation: vwfl 6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.vw .vwbx {
+  position: relative;
+  z-index: 2;
+  min-height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: calc(64px + env(safe-area-inset-top, 0px)) 12px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+body .vw section.vwb {
+  --d: min(94vw, 380px);
+  position: relative;
+  width: var(--d);
+  max-width: none;
+  min-height: var(--d);
+  margin: 0;
+  box-sizing: border-box;
+  border-radius: calc(var(--d) / 2);
+  padding: calc(var(--d) * 0.14) calc(var(--d) * 0.12) calc(var(--d) * 0.11);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  color: #fff;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.55), transparent 28%),
+    radial-gradient(circle at 70% 80%, rgba(255, 170, 230, 0.25), transparent 40%),
+    rgba(30, 110, 170, 0.55);
+  border: 3px solid rgba(225, 248, 255, 0.9);
+  box-shadow:
+    inset 0 0 30px rgba(190, 240, 255, 0.5),
+    0 14px 30px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: vwin 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+body .vw section.vwb:has(.vwbt) {
+  padding-top: calc(var(--d) * 0.2);
+}
+body .vw section.vwb h2 {
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 30px;
+  line-height: 1.05;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(10, 30, 70, 0.5);
+}
+body .vw section.vwb .big {
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
+}
+body .vw section.vwb .vwt,
+body .vw section.vwb .sdu {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #f2fbff;
+  text-shadow: 0 1px 6px rgba(10, 30, 70, 0.5);
+}
+.vw .vwz {
+  position: absolute;
+  top: -50px;
+  left: 50%;
+  width: 80px;
+  margin-left: -40px;
+  pointer-events: none;
+}
+.vw .vwz svg {
+  display: block;
+  width: 80px;
+  height: 94px;
+  overflow: visible;
+}
+body .vw .nxb.vwn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(250px, 100%);
+  height: 56px;
+  margin: 6px 0 0;
+  padding: 0 9px 0 22px;
+  box-sizing: border-box;
+  border: 2px solid #b8566f;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffb3a4, #f2808f);
+  color: #4a1a2a;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 900;
+  text-align: left;
+  text-shadow: none;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    0 4px 0 #b8566f,
+    0 10px 16px rgba(120, 40, 60, 0.22);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+body .vw .nxb.vwn .nxi {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff6f2;
+  color: #b8566f;
+}
+.vw .vwn svg,
+.vw .vwg svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body .vw .nxb.vwn:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    0 2px 0 #b8566f,
+    0 6px 10px rgba(120, 40, 60, 0.2);
+}
+.vw .vwr {
+  display: flex;
+  gap: 10px;
+  width: min(270px, 92vw);
+}
+.vw .vwg {
+  flex: 1;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  color: #4e2410;
+  background:
+    radial-gradient(circle at 16% 30%, rgba(138, 74, 34, 0.4) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 64% 74%, rgba(255, 246, 226, 0.95) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 84% 24%, rgba(196, 116, 62, 0.45) 0 1.1px, transparent 1.8px),
+    radial-gradient(circle at 38% 82%, rgba(138, 74, 34, 0.3) 0 0.8px, transparent 1.4px),
+    linear-gradient(180deg, #ffe8c9, #f5be92);
+  border: 1.6px solid #4a2210;
+  border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 3px 0 #c97a2a,
+    0 5px 8px rgba(40, 16, 6, 0.28);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.vw .vwg:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 1px 0 #c97a2a,
+    0 2px 4px rgba(40, 16, 6, 0.25);
+}
+/* bouteille gagnée : petite bulle de la couleur de la bouteille */
+.vw .vwbt {
+  position: absolute;
+  right: -2%;
+  top: -17%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  animation: vwbt 0.6s 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.vw .vwbb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--d) * 0.28);
+  height: calc(var(--d) * 0.28);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.6), transparent 30%),
+    color-mix(in srgb, var(--bt) 40%, transparent);
+  border: 3px solid color-mix(in srgb, var(--bt) 25%, white);
+  box-shadow:
+    inset 0 0 18px color-mix(in srgb, var(--bt) 45%, white),
+    0 8px 16px rgba(0, 0, 0, 0.3);
+}
+.vw .vwbb img,
+.vw .vwbb svg {
+  width: 52%;
+  height: auto;
+}
+.vw .vwbt b {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--bt) 18%, white);
+  border: 1.5px solid color-mix(in srgb, var(--bt) 65%, black);
+  color: color-mix(in srgb, var(--bt) 30%, black);
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--bt) 65%, black);
+}
+.vw .vwsp {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+.vw .vwsp::before,
+.vw .vwsp::after {
+  content: "✦";
+  position: absolute;
+  color: #fff6d0;
+  text-shadow: 0 0 6px rgba(255, 230, 150, 0.9);
+  animation: vwsp 1.6s ease-in-out infinite;
+}
+.vw .vwsp::before {
+  left: -12px;
+  top: -6px;
+  font-size: 18px;
+}
+.vw .vwsp::after {
+  right: -6px;
+  bottom: 2px;
+  font-size: 12px;
+  animation-delay: -0.8s;
+}
+@keyframes vwin {
+  from {
+    transform: scale(0.85);
+  }
+}
+@keyframes vwbt {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes vwfl {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes vwsp {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vw section.vwb,
+  .vw .vwbt,
+  .vw .vwdc i,
+  .vw .vwsp::before,
+  .vw .vwsp::after {
+    animation: none;
+  }
+}
+</style><script>/* Fenêtre « Bien joué » en bulle (v1983, maquette C2 du canevas « Calmos – bouton Niveau suivant »).
+   - win() (progression.js) : le plateau du jeu reste visible derrière, figé (VW.figer copie #app avant qu'il soit
+     remplacé, toiles comprises), sous un voile ; la grande bulle contient le titre, les bulles gagnées, le texte et
+     « Niveau suivant » (corail) ; « Salon » (ouvre le salon du jeu) et « Accueil » en galets de sable dessous.
+   - Cherche et trouve et Solitaire (niveaux) : même bulle dans leur propre fenêtre.
+   - Bouteille gagnée (cartes/sources.js) : petite bulle accrochée en haut à droite, de la couleur de la bouteille,
+     étincelles pour les violettes et dorées (variante 5 « Bouteille rare »). */
+(function () {
+  const FL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const SALON =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14.5 15h-5l-1.1 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="16" cy="11.5" r=".8" fill="currentColor"/><circle cx="17.8" cy="13.5" r=".8" fill="currentColor"/></svg>';
+  const MAISON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>';
+  const zeni = () =>
+    typeof GUYSVG === "string" ? `<span class="vwz" aria-hidden="true"><svg viewBox="-29 -46 58 68">${GUYSVG}</svg></span>` : "";
+  const deco = () =>
+    `<span class="vwdc" aria-hidden="true">${[
+      [6, 18, 16],
+      [11, 13, 10],
+      [91, 58, 18],
+      [87, 64, 10],
+      [8, 64, 12],
+    ]
+      .map(([x, y, d], i) => `<i style="left:${x}%;top:${y}%;width:${d}px;height:${d}px;--d:${-i * 1.3}s"></i>`)
+      .join("")}</span>`;
+
+  /* o : { gain, texte, extra, suivant: {a, v} | null, salon: {a, v}, accueil: true } */
+  function contenu(o) {
+    const at = (b) => (b ? `data-a="${b.a}"${b.v !== undefined ? ` data-v="${b.v}"` : ""}` : "");
+    return `${deco()}<div class="vwbx"><section class="glass story vwb" role="dialog" aria-label="Niveau réussi">${zeni()}<h2>Bien joué !</h2><p class="big">${o.gain}</p>${o.extra || ""}<p class="vwt">${o.texte}</p>${
+      o.suivant ? `<button class="nxb vwn" ${at(o.suivant)}><span>Niveau suivant</span><span class="nxi" aria-hidden="true">${FL}</span></button>` : ""
+    }</section><div class="vwr">${o.salon ? `<button class="vwg" ${at(o.salon)}>${SALON}<span>Salon</span></button>` : ""}<button class="vwg" data-a="tab" data-v="games" aria-label="Retour à l’accueil des jeux">${MAISON}<span>Accueil</span></button></div></div>`;
+  }
+  // « +7 bulles » avec la vraie icône de bulle (icone-bulle.css)
+  const gain = (txt) => (/^\+|: \+/.test(txt) ? txt.replace(/\+(\d+) bulle/, '<span class="cbub">🫧</span> +$1 bulle') : txt);
+
+  /* Copie figée de l'écran du jeu (avant que win() remplace #app) : rien n'y est cliquable ni lu. */
+  function figer(app) {
+    try {
+      if (!app || !app.children.length) return null;
+      const r = app.getBoundingClientRect(),
+        c = document.createElement("div");
+      c.className = "vwfd";
+      c.setAttribute("aria-hidden", "true");
+      c.setAttribute("inert", "");
+      for (const ch of app.children) c.appendChild(ch.cloneNode(true));
+      const src = app.querySelectorAll("canvas"),
+        dst = c.querySelectorAll("canvas");
+      src.forEach((s, i) => {
+        const d = dst[i];
+        if (!d) return;
+        try {
+          d.width = s.width;
+          d.height = s.height;
+          d.getContext("2d").drawImage(s, 0, 0);
+        } catch (e) {}
+      });
+      c.querySelectorAll("[id]").forEach((e) => e instanceof SVGElement || e.removeAttribute("id"));
+      c.querySelectorAll("[data-a]").forEach((e) => e.removeAttribute("data-a"));
+      c.querySelectorAll("[aria-live],[role=status]").forEach((e) => (e.removeAttribute("aria-live"), e.removeAttribute("role")));
+      c.querySelectorAll("audio,video,iframe,script").forEach((e) => e.remove());
+      c.style.left = r.left + "px";
+      c.style.width = r.width + "px";
+      c.style.top = r.top + "px";
+      return c;
+    } catch (e) {
+      return null;
+    }
+  }
+  function poser(fd, bulles) {
+    const v = document.querySelector("#app .vw");
+    if (!v) return;
+    if (fd) {
+      const ch = fd.querySelector(".chip");
+      ch && bulles && (ch.innerHTML = bulles);
+      v.insertBefore(fd, v.firstChild);
+    } else v.classList.add("vwsf");
+  }
+
+  /* Petite bulle de bouteille (variante 5) */
+  const COUL = { p: "#cfe7ea", v: "#6fd39b", b: "#8cc1ff", m: "#c5a6ff", o: "#f3c862" };
+  const NOMC = { p: "petite bouteille", v: "bouteille verte", b: "bouteille bleue", m: "bouteille violette", o: "bouteille dorée" };
+  const ART = { p: "bouteille-cadeau-mer", v: "bouteille-verte-mer", b: "bouteille-bleue-mer", m: "bouteille-violette-mer", o: "bouteille-doree-mer" };
+  function bouteille(sec, c) {
+    if (!sec || sec.querySelector(".vwbt")) return !!sec;
+    const k = COUL[c] ? c : "v",
+      art = window.CTART && CTART[ART[k]],
+      img = art ? `<img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(art)}" alt="">` : window.ctMiniBouteille ? ctMiniBouteille(k) : "",
+      rare = k === "m" || k === "o";
+    sec.insertAdjacentHTML(
+      "beforeend",
+      `<div class="vwbt${rare ? " vwbr" : ""}" style="--bt:${COUL[k]}" role="img" aria-label="Une ${NOMC[k]} a rejoint tes bouteilles"><span class="vwbb">${img}${rare ? '<i class="vwsp" aria-hidden="true"></i>' : ""}</span><b>+1 ${NOMC[k]}</b></div>`,
+    );
+    return true;
+  }
+
+  window.VW = { contenu, figer, poser, bouteille, gain };
 })();
 </script>
 <style id="nacCss">.orb.nac {
@@ -195498,7 +195938,7 @@ body.bkon .sfr.pro {
           ok &&
           ((typeof playing !== "undefined" && playing) ||
             !!document.querySelector("#ung") ||
-            (wasOn && !!document.querySelector("#app .story>.pkb")));
+            (wasOn && !!document.querySelector("#app .story>.pkb, #app .vw")));
       wasOn = on;
       var z = 1;
       var k = on + "|" + z.toFixed(2);
@@ -249711,7 +250151,7 @@ body.calm .ctm-ouv.on .ctm-oruban {
         const s = document.querySelector("#app section.story");
         if (s && !document.querySelector(".dffin")) {
           const b = CT.niveauJoue();
-          if (b && CT.visible()) {
+          if (b && CT.visible() && !(s.classList.contains("vwb") && window.VW && VW.bouteille(s, b.c))) {
             const p = s.querySelector("p.big");
             p && p.insertAdjacentHTML("afterend", ligne(b.c, "Une bouteille a rejoint tes bouteilles"));
           }

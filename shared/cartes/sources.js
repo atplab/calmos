@@ -21,7 +21,7 @@
         const s = document.querySelector("#app section.story");
         if (s && !document.querySelector(".dffin")) {
           const b = CT.niveauJoue();
-          if (b && CT.visible()) {
+          if (b && CT.visible() && !(s.classList.contains("vwb") && window.VW && VW.bouteille(s, b.c))) {
             const p = s.querySelector("p.big");
             p && p.insertAdjacentHTML("afterend", ligne(b.c, "Une bouteille a rejoint tes bouteilles"));
           }

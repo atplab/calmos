@@ -15,7 +15,7 @@
           ok &&
           ((typeof playing !== "undefined" && playing) ||
             !!document.querySelector("#ung") ||
-            (wasOn && !!document.querySelector("#app .story>.pkb")));
+            (wasOn && !!document.querySelector("#app .story>.pkb, #app .vw")));
       wasOn = on;
       var z = 1;
       var k = on + "|" + z.toFixed(2);

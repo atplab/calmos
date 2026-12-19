@@ -686,6 +686,12 @@ ${bas}
     const w = $("#ctWin"),
       nom = CTM.MONDES[v.monde].nom;
     if (!w) return;
+    const gt = n ? (prem ? "+" : "Niveau refait : +") + n + " bulle" + (n > 1 ? "s" : "") : "Mode calme : ce jeu ne donne pas de bulles";
+    if ("undefined" != typeof VW) {
+      w.innerHTML = `<div class="vw vwct">${VW.contenu({ gain: VW.gain(gt), texte: `${v.m === "c" ? "Tous les objets sont trouvés" : "Toutes les différences sont trouvées"} : ${nom.charAt(0).toLowerCase() + nom.slice(1)}.`, suivant: { a: "ctNext" }, salon: null })}</div>`;
+      w.hidden = !1;
+      return;
+    }
     w.innerHTML = `<section class="glass story ctWinB" role="dialog" aria-label="Niveau réussi"><h2>Bien joué</h2><p>${v.m === "c" ? "Tous les objets sont trouvés" : "Toutes les différences sont trouvées"} : ${nom.charAt(0).toLowerCase() + nom.slice(1)}.</p><p class="big">${n ? (prem ? "+" : "Niveau refait : +") + n + " bulle" + (n > 1 ? "s" : "") : "Mode calme : ce jeu ne donne pas de bulles"}</p><button class="nxb" data-a="ctNext"><span>Niveau suivant</span><span class="nxi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button><button class="hmb" data-a="tab" data-v="games"><span class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></span>Accueil</button></section>`;
     w.hidden = !1;
   }

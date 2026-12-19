@@ -73,8 +73,9 @@ const act = {
     const e = $(".dd:not(.xm)");
     ((lvOpen = e.classList.toggle("open")), e.querySelector(".dd-h").setAttribute("aria-expanded", lvOpen));
   },
+  // « Salon » de la fenêtre Bien joué (v1983) : ouvre le salon du jeu tel quel, sans la liste des niveaux
   pick: () => {
-    ((lvOpen = !(isX(cur, lv) && xmasOn())), hub(cur));
+    ((lvOpen = !1), hub(cur));
   },
   tab: (e) => ({ games: home, daily: dayScreen, set: prefScreen, aqua: aquaScreen, soc: socScreen })[e](),
   fav: (e) => {
