@@ -1,12 +1,13 @@
 const PECT = [
     ["raieaur", "Raie aurore", 2],
     ["koiciel", "Koï céleste", 2],
+    ["ck40", "Roi des fromages", 2],
     ["plant", "Plante spéciale : roseaux lumineux", 2],
     ["deco", "Décoration spéciale : ponton de pêche", 4],
     ["b20", "20 🫧", 30],
     ["b35", "35 🫧", 20],
     ["b50", "50 🫧", 15],
-    ["perle", "50 bulles", 24.9],
+    ["epiq", "Poisson épique du monde", 22.9],
     ["cristalf", "Poisson cristal", 0.05],
     ["marais", "Coffre des marais (décoration)", 0.05],
   ],
@@ -44,17 +45,28 @@ const PECT = [
       }[k]
     );
   },
+  // légendaires du coffre : en double, ils reviennent dans le panier
+  PELG = ["raieaur", "koiciel", "ck40"],
+  // poissons épiques du monde en cours (même filtre que peRoll)
+  peEpL = () => {
+    const X = peXf(),
+      W0 = peWd(),
+      W = 4 === W0 && !peCuF() ? 1 : W0;
+    return PEF.filter((x) => !x.nw && "e" === x.r && (X ? x.x : W > 1 ? W === x.wd : !x.wd && (!x.x || peXr())));
+  },
   peChestT = () => {
     let add = 0;
     const T = PECT.map((x) => {
-      const o = "perle" !== x[0] && "raieaur" !== x[0] && "koiciel" !== x[0] && peOwn(x[0]);
-      o && (add += x[2]);
-      return [x[0], x[1], o ? 0 : x[2], o];
+      // le Roi des fromages n'est dans le coffre qu'une fois le monde Cuisine ouvert
+      const no = "ck40" === x[0] && !peCuF(),
+        o = !no && "epiq" !== x[0] && !PELG.includes(x[0]) && peOwn(x[0]);
+      (o || no) && (add += x[2]);
+      return [x[0], x[1], o || no ? 0 : x[2], o, no];
     });
     T.forEach((x) => {
-      "perle" === x[0] && (x[2] += add);
+      "epiq" === x[0] && (x[2] += add);
     });
-    return T;
+    return T.filter((x) => !x[4]);
   },
   peRl = (T) => {
     let r = 100 * Math.random();
@@ -83,7 +95,7 @@ function peGive(k, mar) {
     const f = FISH.find((x) => x.id === id);
     if (!f) return bl(50);
     if (a.f[id]) {
-      if ("raieaur" === id || "koiciel" === id) {
+      if (PELG.includes(id)) {
         const b = peBag();
         b[id] = (0 | b[id]) + 1;
         st.set("pe:bag", b);
@@ -102,7 +114,32 @@ function peGive(k, mar) {
     } catch (e) {}
     return { v: fishSVG(f), t: f.n, d: "Un nouveau poisson nage dans ton aquarium !" };
   };
-  if ("raieaur" === k || "koiciel" === k || "cristalf" === k) return fish(k);
+  if (PELG.includes(k) || "cristalf" === k) return fish(k);
+  if ("epiq" === k) {
+    const L = peEpL();
+    if (!L.length) return bl(50);
+    const f = L[Math.floor(Math.random() * L.length)],
+      s = peSn(),
+      n = !s.includes(f.id);
+    if (n) {
+      s.push(f.id);
+      st.set("pe:seen", s);
+      try {
+        styGain(1);
+      } catch (e) {}
+    } else {
+      const b = peBag();
+      b[f.id] = (0 | b[f.id]) + 1;
+      st.set("pe:bag", b);
+    }
+    return {
+      v: fishSVG(f),
+      t: f.n,
+      d: n
+        ? "Nouvelle espèce épique : elle entre dans l’almanach."
+        : "Déjà dans ton almanach : ajouté à ton panier, tu peux le vendre.",
+    };
+  }
   if ("fish" === k) {
     const L = FISH.filter((f) => !f.pe && !f.lk && !f.gl && !f.xx && !f.ad && !f.sa && !a.f[f.id]);
     return L.length ? fish(L[Math.floor(Math.random() * L.length)].id) : bl(15);
@@ -176,7 +213,7 @@ const peIco = (k) => {
     );
     if (d) return `<svg viewBox="0 0 100 100">${d.svg}</svg>`;
   } catch (e) {}
-  return /^b\d/.test(k) ? "🫧" : "perle" === k ? "🫧" : { mdeco: "🪸", fish: "🐟", mplant: "🌿" }[k] || "?";
+  return /^b\d/.test(k) ? "🫧" : "perle" === k ? "🫧" : "epiq" === k ? "🐟" : { mdeco: "🪸", fish: "🐟", mplant: "🌿" }[k] || "?";
 };
 function peOddsH() {
   const row = (i, n, p) =>
@@ -198,7 +235,7 @@ function peOddsH() {
       `<h3 class="pebkh" style="color:${r.c}">${r.n} · ${peP(0.98 * tot)}</h3>` +
       L.map((x) => row(fishSVG(x), x.n, peP((0.98 * tot) / L.length))).join("");
   });
-  return `<div class="pebag peodd"><div class="pebh"><h2>Probabilités</h2><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><p class="kzsm">Chaque pourcentage est la chance d’obtenir l’objet à chaque prise.</p><h3 class="pebkh">À chaque prise</h3>${row("", "Un coffre", peP(2))}${row("", "Un poisson", peP(98))}<h3 class="pebkh">Poissons (quand ce n’est pas un coffre)${peXf() ? " · Noël 🎄" : W2 ? (2 === WD ? " · Monde 2 🌸" : 4 === WD ? " · Cuisine 🍲" : " · Fêtes 🎉") : ""}</h3>${f}<h3 class="pebkh">Dans un coffre</h3><p class="kzsm">Ce que tu as déjà est remplacé par une perle (sauf les poissons légendaires, qui reviennent dans ton panier).</p>${peChestT()
+  return `<div class="pebag peodd"><div class="pebh"><h2>Probabilités</h2><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><p class="kzsm">Chaque pourcentage est la chance d’obtenir l’objet à chaque prise.</p><h3 class="pebkh">À chaque prise</h3>${row("", "Un coffre", peP(2))}${row("", "Un poisson", peP(98))}<h3 class="pebkh">Poissons (quand ce n’est pas un coffre)${peXf() ? " · Noël 🎄" : W2 ? (2 === WD ? " · Monde 2 🌸" : 4 === WD ? " · Cuisine 🍲" : " · Fêtes 🎉") : ""}</h3>${f}<h3 class="pebkh">Dans un coffre</h3><p class="kzsm">Ce que tu as déjà est remplacé par un poisson épique du monde (sauf les poissons légendaires, qui reviennent dans ton panier).</p>${peChestT()
     .map((x) => row(peIco(x[0]), x[1] + (x[3] ? " · déjà obtenu" : ""), peP(x[2])))
     .join(
       "",

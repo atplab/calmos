@@ -39257,6 +39257,10 @@ Object.assign(LANGUES.en.mots, {
   ". Remplis-la.": ". Fill it.",
   ". Choisis-le, puis touche les cases.": ". Pick it, then touch the squares.",
   "50 bulles": "50 bubbles",
+  "Poisson épique du monde": "Epic fish of the world",
+  "Nouvelle espèce épique : elle entre dans l’almanach.": "New epic species: it goes into the almanac.",
+  "Déjà dans ton almanach : ajouté à ton panier, tu peux le vendre.": "Already in your almanac: added to your basket, you can sell it.",
+  "Ce que tu as déjà est remplacé par un poisson épique du monde (sauf les poissons légendaires, qui reviennent dans ton panier).": "What you already have is replaced by an epic fish of the world (except legendary fish, which come back to your basket).",
   "Coffre des marais (décoration)": "Marsh chest (decoration)",
   "Ajoutées à ton compte": "Added to your account",
   "Un coffre": "A chest",
@@ -111479,7 +111483,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1983 · gs1235";
+const APPV = "v1984 · gs1236";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -175321,6 +175325,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-19", "n", "🧀", "Pêche : le Roi des fromages peut sortir d’un coffre comme les autres légendaires, et un coffre peut maintenant donner un poisson épique du monde où tu pêches à la place des 50 bulles."],
     ["2026-12-19", "c", "🫧", "Bien joué : la victoire s’ouvre dans une grande bulle par-dessus ton plateau, avec un bouton Salon pour revenir au salon du jeu, et une petite bulle de la couleur de la bouteille quand tu en gagnes une."],
     ["2026-12-19", "c", "🔍", "Regarde bien : les 12 premiers niveaux ont 4 objets ou différences, les Différences du début sont bien plus visibles (objet remplacé, couleur franche, plus de vert sur vert) et toucher un objet ne valide plus son voisin."],
     ["2026-12-19", "c", "🌴", "Regarde bien : le tapis de la bibliothèque suit la perspective, l’allée de la serre s’arrête avant la vitre, et les arbres de la serre et du jardin japonais touchent bien le sol."],
@@ -180398,12 +180403,13 @@ function rsAsk() {
 const PECT = [
     ["raieaur", "Raie aurore", 2],
     ["koiciel", "Koï céleste", 2],
+    ["ck40", "Roi des fromages", 2],
     ["plant", "Plante spéciale : roseaux lumineux", 2],
     ["deco", "Décoration spéciale : ponton de pêche", 4],
     ["b20", "20 🫧", 30],
     ["b35", "35 🫧", 20],
     ["b50", "50 🫧", 15],
-    ["perle", "50 bulles", 24.9],
+    ["epiq", "Poisson épique du monde", 22.9],
     ["cristalf", "Poisson cristal", 0.05],
     ["marais", "Coffre des marais (décoration)", 0.05],
   ],
@@ -180441,17 +180447,28 @@ const PECT = [
       }[k]
     );
   },
+  // légendaires du coffre : en double, ils reviennent dans le panier
+  PELG = ["raieaur", "koiciel", "ck40"],
+  // poissons épiques du monde en cours (même filtre que peRoll)
+  peEpL = () => {
+    const X = peXf(),
+      W0 = peWd(),
+      W = 4 === W0 && !peCuF() ? 1 : W0;
+    return PEF.filter((x) => !x.nw && "e" === x.r && (X ? x.x : W > 1 ? W === x.wd : !x.wd && (!x.x || peXr())));
+  },
   peChestT = () => {
     let add = 0;
     const T = PECT.map((x) => {
-      const o = "perle" !== x[0] && "raieaur" !== x[0] && "koiciel" !== x[0] && peOwn(x[0]);
-      o && (add += x[2]);
-      return [x[0], x[1], o ? 0 : x[2], o];
+      // le Roi des fromages n'est dans le coffre qu'une fois le monde Cuisine ouvert
+      const no = "ck40" === x[0] && !peCuF(),
+        o = !no && "epiq" !== x[0] && !PELG.includes(x[0]) && peOwn(x[0]);
+      (o || no) && (add += x[2]);
+      return [x[0], x[1], o || no ? 0 : x[2], o, no];
     });
     T.forEach((x) => {
-      "perle" === x[0] && (x[2] += add);
+      "epiq" === x[0] && (x[2] += add);
     });
-    return T;
+    return T.filter((x) => !x[4]);
   },
   peRl = (T) => {
     let r = 100 * Math.random();
@@ -180480,7 +180497,7 @@ function peGive(k, mar) {
     const f = FISH.find((x) => x.id === id);
     if (!f) return bl(50);
     if (a.f[id]) {
-      if ("raieaur" === id || "koiciel" === id) {
+      if (PELG.includes(id)) {
         const b = peBag();
         b[id] = (0 | b[id]) + 1;
         st.set("pe:bag", b);
@@ -180499,7 +180516,32 @@ function peGive(k, mar) {
     } catch (e) {}
     return { v: fishSVG(f), t: f.n, d: "Un nouveau poisson nage dans ton aquarium !" };
   };
-  if ("raieaur" === k || "koiciel" === k || "cristalf" === k) return fish(k);
+  if (PELG.includes(k) || "cristalf" === k) return fish(k);
+  if ("epiq" === k) {
+    const L = peEpL();
+    if (!L.length) return bl(50);
+    const f = L[Math.floor(Math.random() * L.length)],
+      s = peSn(),
+      n = !s.includes(f.id);
+    if (n) {
+      s.push(f.id);
+      st.set("pe:seen", s);
+      try {
+        styGain(1);
+      } catch (e) {}
+    } else {
+      const b = peBag();
+      b[f.id] = (0 | b[f.id]) + 1;
+      st.set("pe:bag", b);
+    }
+    return {
+      v: fishSVG(f),
+      t: f.n,
+      d: n
+        ? "Nouvelle espèce épique : elle entre dans l’almanach."
+        : "Déjà dans ton almanach : ajouté à ton panier, tu peux le vendre.",
+    };
+  }
   if ("fish" === k) {
     const L = FISH.filter((f) => !f.pe && !f.lk && !f.gl && !f.xx && !f.ad && !f.sa && !a.f[f.id]);
     return L.length ? fish(L[Math.floor(Math.random() * L.length)].id) : bl(15);
@@ -180573,7 +180615,7 @@ const peIco = (k) => {
     );
     if (d) return `<svg viewBox="0 0 100 100">${d.svg}</svg>`;
   } catch (e) {}
-  return /^b\d/.test(k) ? "🫧" : "perle" === k ? "🫧" : { mdeco: "🪸", fish: "🐟", mplant: "🌿" }[k] || "?";
+  return /^b\d/.test(k) ? "🫧" : "perle" === k ? "🫧" : "epiq" === k ? "🐟" : { mdeco: "🪸", fish: "🐟", mplant: "🌿" }[k] || "?";
 };
 function peOddsH() {
   const row = (i, n, p) =>
@@ -180595,7 +180637,7 @@ function peOddsH() {
       `<h3 class="pebkh" style="color:${r.c}">${r.n} · ${peP(0.98 * tot)}</h3>` +
       L.map((x) => row(fishSVG(x), x.n, peP((0.98 * tot) / L.length))).join("");
   });
-  return `<div class="pebag peodd"><div class="pebh"><h2>Probabilités</h2><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><p class="kzsm">Chaque pourcentage est la chance d’obtenir l’objet à chaque prise.</p><h3 class="pebkh">À chaque prise</h3>${row("", "Un coffre", peP(2))}${row("", "Un poisson", peP(98))}<h3 class="pebkh">Poissons (quand ce n’est pas un coffre)${peXf() ? " · Noël 🎄" : W2 ? (2 === WD ? " · Monde 2 🌸" : 4 === WD ? " · Cuisine 🍲" : " · Fêtes 🎉") : ""}</h3>${f}<h3 class="pebkh">Dans un coffre</h3><p class="kzsm">Ce que tu as déjà est remplacé par une perle (sauf les poissons légendaires, qui reviennent dans ton panier).</p>${peChestT()
+  return `<div class="pebag peodd"><div class="pebh"><h2>Probabilités</h2><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><p class="kzsm">Chaque pourcentage est la chance d’obtenir l’objet à chaque prise.</p><h3 class="pebkh">À chaque prise</h3>${row("", "Un coffre", peP(2))}${row("", "Un poisson", peP(98))}<h3 class="pebkh">Poissons (quand ce n’est pas un coffre)${peXf() ? " · Noël 🎄" : W2 ? (2 === WD ? " · Monde 2 🌸" : 4 === WD ? " · Cuisine 🍲" : " · Fêtes 🎉") : ""}</h3>${f}<h3 class="pebkh">Dans un coffre</h3><p class="kzsm">Ce que tu as déjà est remplacé par un poisson épique du monde (sauf les poissons légendaires, qui reviennent dans ton panier).</p>${peChestT()
     .map((x) => row(peIco(x[0]), x[1] + (x[3] ? " · déjà obtenu" : ""), peP(x[2])))
     .join(
       "",
