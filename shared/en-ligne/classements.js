@@ -155,6 +155,10 @@ async function infLbSync() {
       st.set("inf:ls", a);
     } catch (e) {}
     infLbBusy = !1;
+    /* v1971 : même réglage pour la ligne du Mot du jour dans le classement Global */
+    try {
+      "function" == typeof wdGSync && wdGSync();
+    } catch (e) {}
   }
 }
 const IC_MP =

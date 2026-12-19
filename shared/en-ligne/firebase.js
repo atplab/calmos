@@ -598,6 +598,26 @@ try {
       if (!t.auth.currentUser || !/^\d{4}-\d\d-\d\d$/.test(w)) throw new Error("x");
       await F.setDoc(F.doc(t.db, "deco/" + w), { n: F.increment(Math.max(0, Math.min(500, k | 0))), p: F.increment(j ? 1 : 0) }, { merge: !0 });
     }),
+    /* Mot du jour, classement Global (v1971) : wd/<langue>_<AAAA-MM-JJ>/e/<uid> = {s tri, n pseudo, k essais, r 1|2,
+       p couleurs, t heure, a poisson}. Seulement les joueurs en « Global » ; 30 lignes au plus par lecture. */
+    (a.wdTop = async (j) => {
+      const t = await n(),
+        F = t.Fs;
+      if (!t.auth.currentUser || !/^[a-z]{2}_\d{4}-\d\d-\d\d$/.test(j)) return null;
+      return (await F.getDocs(F.query(F.collection(t.db, "wd/" + j + "/e"), F.orderBy("s", "desc"), F.limit(30)))).docs.map((e) => Object.assign({ id: e.id }, e.data()));
+    }),
+    (a.wdPut = async (j, x) => {
+      const t = await n(),
+        F = t.Fs;
+      if (!t.auth.currentUser || !/^[a-z]{2}_\d{4}-\d\d-\d\d$/.test(j)) throw new Error("x");
+      await F.setDoc(F.doc(t.db, "wd/" + j + "/e/" + t.auth.currentUser.uid), x);
+    }),
+    (a.wdDel = async (j) => {
+      const t = await n(),
+        F = t.Fs;
+      if (!t.auth.currentUser || !/^[a-z]{2}_\d{4}-\d\d-\d\d$/.test(j)) return;
+      await F.deleteDoc(F.doc(t.db, "wd/" + j + "/e/" + t.auth.currentUser.uid));
+    }),
     (a.lookup = async (e) => {
       const t = await n(),
         { Fs: a, db: o, auth: s } = t;
@@ -815,6 +835,11 @@ try {
       } catch (e) {}
       for (const b of ["g2048", "tetris", "pc", "po", "pu", "ca", "bl", "gf", "so", "zr", "zb", "zg", "zc", "nb"])
         await T(() => F.deleteDoc(F.doc(D, "lb/" + b + "/e/" + id)));
+      for (const g of ["fr", "en"])
+        for (let k = -1; k < 3; k++) {
+          const j = g + "_" + new Date(Date.now() - k * 864e5).toLocaleDateString("sv");
+          await T(() => F.deleteDoc(F.doc(D, "wd/" + j + "/e/" + id)));
+        }
       await T(() => F.deleteDoc(F.doc(D, "mm/" + id)));
       await T(() => F.deleteDoc(F.doc(D, "av/" + id)));
       if (P && P.fr && "object" == typeof P.fr)

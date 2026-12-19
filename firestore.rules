@@ -147,6 +147,25 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Mot du jour, classement Global (v1971) : wd/<langue>_<AAAA-MM-JJ>/e/<uid> = { s: tri, n: pseudo, k: essais, r: 1 trouvé | 2 pas trouvé,
+    // p: couleurs (0 1 2, 5 par essai, jamais les lettres), t: heure, a: poisson de l'avatar }. Chacun n'écrit que sa ligne,
+    // seulement une partie finie ; lecture par liste de 30 au plus.
+    match /wd/{day}/e/{uid} {
+      allow list: if request.auth != null && day.matches('(fr|en)_[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.query.limit <= 30;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && day.matches('(fr|en)_[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['s','n','k','r','p','t','a'])
+        && request.resource.data.s is int && request.resource.data.s > 0 && request.resource.data.s <= 70000
+        && request.resource.data.n is string && request.resource.data.n.size() <= 24
+        && request.resource.data.k is int && request.resource.data.k >= 1 && request.resource.data.k <= 6
+        && request.resource.data.r in [1, 2]
+        && request.resource.data.p is string && request.resource.data.p.size() == request.resource.data.k * 5
+        && request.resource.data.p.matches('[012]+')
+        && request.resource.data.t is int
+        && (!('a' in request.resource.data) || (request.resource.data.a is string && request.resource.data.a.matches('[a-z0-9_]{1,24}')));
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     // Salons multijoueur : rm/<CODE> (5 caractères) = { j: json }. Lecture d'un salon par son code seulement.
     match /rm/{code} {
       allow get: if request.auth != null && code.matches('[A-HJKMNP-Z2-9]{5}');

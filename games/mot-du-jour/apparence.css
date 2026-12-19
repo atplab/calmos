@@ -794,3 +794,9 @@ html body #app .play.wd2 .t.ty:not(.ok):not(.pr):not(.no){color:#2a1a0e}
 html body #app .play.wd2 .t.gh{color:rgba(246,234,212,.6)}
 html body #app .wdt :is(.wdt-nm b,.wdt-pc b,.wdt-mot b,.wdt-sh h3){color:var(--tx)}
 html body #app .wdh > #wdn{color:#24365e;text-shadow:none;opacity:1;font-weight:700}
+/* v1971 : Amis fermé quand mon résultat est privé */
+.wdt-pv{display:flex;flex-direction:column;align-items:center;gap:10px;margin:4px 0 2px;padding:14px 14px 16px;border-radius:18px 22px 19px 23px;background:var(--tb);text-align:center}
+.wdt-pv>i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--on);color:var(--tx)}
+.wdt-pv>i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wdt-pv p{margin:0;font-size:13.5px;line-height:1.45;font-weight:700;color:var(--sub)}
+.wdt-pv p b{display:block;margin-bottom:2px;font:900 15.5px "Nunito Sans",sans-serif;color:var(--tx)}
