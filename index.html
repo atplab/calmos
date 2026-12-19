@@ -36639,6 +36639,11 @@ Object.assign(LANGUES.en.mots, {
   "L'aquarium de": "The aquarium of", "n'est pas encore visible :": "isn’t visible yet:", "doit ouvrir Calmos avec la dernière version.": "needs to open Calmos with the latest version.",
   "Revenir au port": "Back to the harbor", "· niveau": "· level", "Aquariums de": "Aquariums of", "Miam !": "Yum!", "gagne de l'XP.": "earns XP.", "Aquarium de": "Aquarium of",
   "Port": "Harbor", "Le port": "The harbor", "Amis": "Friends", "En ligne": "Online", "Bloquer": "Block", "Signaler": "Report", "Retirer": "Remove",
+  "Tu as eu la déco de la semaine": "You got the decoration of the week",
+  "Elle t’attend dans l’onglet Spécial de ton inventaire.": "It’s waiting for you in the Special tab of your inventory.",
+  "La voir": "See it",
+  "Voir la prochaine déco": "See the next decoration",
+  "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir.": "Decoration of the week: when you win it, a little message tells you when you open Calmos, with a button to see it.",
 });
 
 /* Anglais : interface générale (shared/ui, mobile) : mises à jour, notifications, Noël, déblocages, respiration, nouveautés, visite guidée, règles des jeux. */
@@ -111071,7 +111076,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1971 · gs1223";
+const APPV = "v1972 · gs1224";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -174913,6 +174918,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-19", "n", "🎉", "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir."],
     ["2026-12-19", "c", "🔤", "Mot du jour : le classement Global montre tous les joueurs, et tes amis restent affichés à Aujourd’hui et Hier. En Privé, les résultats des amis sont cachés."],
     ["2026-12-19", "c", "🧩", "Motuiles, Échecs et Dames : une partie ouverte depuis Social ou « En cours » te ramène dans la ludothèque."],
     ["2026-12-19", "n", "🌍", "Calmos parle anglais : choisis English dans Réglages › Son et affichage (traduction encore en cours)."],
@@ -243519,6 +243525,17 @@ button.pt-hbw:active .pt-hb {
   font: 900 15px "Nunito Sans", system-ui, sans-serif;
   white-space: nowrap;
 }
+/* v1972 : fenêtre « Bravo, tu as eu la déco de la semaine » (deco-semaine.js, bravo()) */
+#dsbv .dsbv { text-align: center; }
+#dsbv .dsbv-i { display: block; width: 116px; height: 116px; margin: 0 auto 6px; }
+#dsbv .dsbv-i .ds-art { width: 100%; height: 100%; }
+#dsbv h2 { margin: 0 0 4px; }
+#dsbv p { margin: 0 0 6px; }
+#dsbv .dsbv-n { font-size: 18px; margin-bottom: 8px; }
+#dsbv .note { margin-bottom: 14px; opacity: .8; }
+#dsbv .btn { width: 100%; }
+#dsbv .lnk { display: block; margin: 10px auto 0; }
+#dsbv .dsbv-p { margin-top: 8px; background: rgba(255,255,255,.14); color: inherit; box-shadow: none; }
 </style><script id="dsj">/* Social, refonte « Le port des amis » — étape 9 : la déco de la semaine (décision 10).
    - Une déco commune à tous les joueurs par semaine, du samedi 10 h au samedi suivant 9 h 59 (heure de l'Est).
      Les décors sont dans shared/monde/aquarium/decors-semaine.js (DECO avec sem = date du samedi) ; une semaine
@@ -243770,11 +243787,38 @@ button.pt-hbw:active .pt-hb {
     try {
       document.getElementById("tank") && aquaRefresh();
     } catch (e) {}
-    const t = "🪸 Objectif atteint ! « " + d.n + " » est dans ton inventaire (Spécial).";
-    try {
-      "function" == typeof gToast ? gToast(t) : shToast(t);
-    } catch (e) {}
+    /* v1972 : au lieu d'un toast, la fenêtre « Bravo » (une fois par déco reçue, ds:bv = décos pas encore annoncées) */
+    st.set("ds:bv", (st.get("ds:bv", []) || []).filter((x) => x !== d.id).concat([d.id]));
+    bravo();
   }
+
+  /* ---------- fenêtre « Bravo, tu as eu la déco de la semaine » (v1972, demandé) ----------
+     Affichée à l'ouverture de l'app (ou dès que la déco arrive) une seule fois par déco, seulement quand rien d'autre
+     n'est à l'écran : pas en jeu, aucune fenêtre de démarrage (langue, prologue, visite, tutoriel, verrou parental…).
+     « La voir » ouvre l'inventaire de l'aquarium sur l'onglet Spécial. */
+  const ATT = ".sfr, #sfr, #lgdep, #famlock, #apsc, #ntt, #apm, #tuo, #tuc, #semo, #dsbv, [aria-modal=true], .pv-ov, #ptleg, .aqnv, .pou-cad, .bqkpop";
+  const libre = () => {
+    const n = document.getElementById("nav");
+    return !("undefined" != typeof playing && playing) && !!n && !n.hidden && !document.querySelector(ATT);
+  };
+  let bvT = 0;
+  function bravo() {
+    clearTimeout(bvT);
+    const L = (st.get("ds:bv", []) || []).filter((id) => possedes().includes(id));
+    const d = L.length && decos().find((x) => x.id === L[0]);
+    if (!d) return void (L.length || st.set("ds:bv", []));
+    if (!libre()) return void (bvT = setTimeout(bravo, 2e3));
+    st.set("ds:bv", L.slice(1));
+    const o = document.createElement("div");
+    o.className = "sfr";
+    o.id = "dsbv";
+    o.setAttribute("role", "dialog");
+    o.setAttribute("aria-modal", "true");
+    o.innerHTML = `<div class="glass sfc dsbv"><span class="dsbv-i">${art(d)}</span><h2>${T("Bravo !")}</h2><p>${T("Tu as eu la déco de la semaine")}</p><p class="dsbv-n"><b>${esc3(d.n)}</b></p><p class="note">${T("Elle t’attend dans l’onglet Spécial de ton inventaire.")}</p><button class="btn" data-a="dsbvVoir">${T("La voir")}</button>${decoDe(semaine().w) && decoDe(semaine().w).id !== d.id ? `<button class="btn dsbv-p" data-a="dsbvProch">${T("Voir la prochaine déco")}</button>` : ""}<button class="lnk" data-a="dsbvX">${T("Plus tard")}</button></div>`;
+    o.addEventListener("click", (e) => e.target === o && act.dsbvX());
+    document.body.appendChild(o);
+  }
+  setTimeout(bravo, 2500);
   /* mes aquariums reçoivent les décos gagnées (comme les packs : aussi les aquariums ouverts plus tard) */
   if ("function" == typeof aqRead) {
     const _rd = aqRead;
@@ -243998,8 +244042,26 @@ button.pt-hbw:active .pt-hb {
       ((SO.pf = ""), (SO.cv = ""), (SO.vw = "deco"), (SO.h = ""), socRefresh(), window.scrollTo(0, 0));
     },
     dsCoucou: (f) => SOK.test(f) && coucou(f),
+    dsbvX: () => {
+      const o = document.getElementById("dsbv");
+      o && o.remove();
+      bvT = setTimeout(bravo, 800);
+    },
+    dsbvProch: () => {
+      const o = document.getElementById("dsbv");
+      o && o.remove();
+      act.tab("soc");
+      setTimeout(() => act.dsOpen(), 80);
+    },
+    dsbvVoir: () => {
+      const o = document.getElementById("dsbv");
+      o && o.remove();
+      window.BQI && ((BQI.tab = "spe"), (BQI.f = "all"), (BQI.arm = null));
+      const inv = () => (aqTabTo("inv"), window.BQI && (BQI.tab = "spe"), "function" == typeof aqPanel && aqPanel());
+      document.getElementById("tank") ? inv() : (act.tab("aqua"), setTimeout(inv, 80));
+    },
   });
-  window.DSEM = { semaine, bornes, objectif, gagne, part, carte, profil, page, calculer, envoyer, lire, verifier, donner, decoDe, test: null, PAR, OMIN, MINP };
+  window.DSEM = { semaine, bornes, objectif, gagne, part, carte, profil, page, calculer, envoyer, lire, verifier, donner, bravo, decoDe, test: null, PAR, OMIN, MINP };
 })();
 </script><script id="tpj">/* Tutoriels du port des amis (Social, étape 10 ; moteur : shared/ui/tutoriels-jeux.js).
    Un tutoriel par nouveauté, chacun avec son id TJ (« Passer » l'un ne marque pas les autres) :

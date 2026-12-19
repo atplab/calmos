@@ -249,11 +249,38 @@
     try {
       document.getElementById("tank") && aquaRefresh();
     } catch (e) {}
-    const t = "🪸 Objectif atteint ! « " + d.n + " » est dans ton inventaire (Spécial).";
-    try {
-      "function" == typeof gToast ? gToast(t) : shToast(t);
-    } catch (e) {}
+    /* v1972 : au lieu d'un toast, la fenêtre « Bravo » (une fois par déco reçue, ds:bv = décos pas encore annoncées) */
+    st.set("ds:bv", (st.get("ds:bv", []) || []).filter((x) => x !== d.id).concat([d.id]));
+    bravo();
   }
+
+  /* ---------- fenêtre « Bravo, tu as eu la déco de la semaine » (v1972, demandé) ----------
+     Affichée à l'ouverture de l'app (ou dès que la déco arrive) une seule fois par déco, seulement quand rien d'autre
+     n'est à l'écran : pas en jeu, aucune fenêtre de démarrage (langue, prologue, visite, tutoriel, verrou parental…).
+     « La voir » ouvre l'inventaire de l'aquarium sur l'onglet Spécial. */
+  const ATT = ".sfr, #sfr, #lgdep, #famlock, #apsc, #ntt, #apm, #tuo, #tuc, #semo, #dsbv, [aria-modal=true], .pv-ov, #ptleg, .aqnv, .pou-cad, .bqkpop";
+  const libre = () => {
+    const n = document.getElementById("nav");
+    return !("undefined" != typeof playing && playing) && !!n && !n.hidden && !document.querySelector(ATT);
+  };
+  let bvT = 0;
+  function bravo() {
+    clearTimeout(bvT);
+    const L = (st.get("ds:bv", []) || []).filter((id) => possedes().includes(id));
+    const d = L.length && decos().find((x) => x.id === L[0]);
+    if (!d) return void (L.length || st.set("ds:bv", []));
+    if (!libre()) return void (bvT = setTimeout(bravo, 2e3));
+    st.set("ds:bv", L.slice(1));
+    const o = document.createElement("div");
+    o.className = "sfr";
+    o.id = "dsbv";
+    o.setAttribute("role", "dialog");
+    o.setAttribute("aria-modal", "true");
+    o.innerHTML = `<div class="glass sfc dsbv"><span class="dsbv-i">${art(d)}</span><h2>${T("Bravo !")}</h2><p>${T("Tu as eu la déco de la semaine")}</p><p class="dsbv-n"><b>${esc3(d.n)}</b></p><p class="note">${T("Elle t’attend dans l’onglet Spécial de ton inventaire.")}</p><button class="btn" data-a="dsbvVoir">${T("La voir")}</button>${decoDe(semaine().w) && decoDe(semaine().w).id !== d.id ? `<button class="btn dsbv-p" data-a="dsbvProch">${T("Voir la prochaine déco")}</button>` : ""}<button class="lnk" data-a="dsbvX">${T("Plus tard")}</button></div>`;
+    o.addEventListener("click", (e) => e.target === o && act.dsbvX());
+    document.body.appendChild(o);
+  }
+  setTimeout(bravo, 2500);
   /* mes aquariums reçoivent les décos gagnées (comme les packs : aussi les aquariums ouverts plus tard) */
   if ("function" == typeof aqRead) {
     const _rd = aqRead;
@@ -477,6 +504,24 @@
       ((SO.pf = ""), (SO.cv = ""), (SO.vw = "deco"), (SO.h = ""), socRefresh(), window.scrollTo(0, 0));
     },
     dsCoucou: (f) => SOK.test(f) && coucou(f),
+    dsbvX: () => {
+      const o = document.getElementById("dsbv");
+      o && o.remove();
+      bvT = setTimeout(bravo, 800);
+    },
+    dsbvProch: () => {
+      const o = document.getElementById("dsbv");
+      o && o.remove();
+      act.tab("soc");
+      setTimeout(() => act.dsOpen(), 80);
+    },
+    dsbvVoir: () => {
+      const o = document.getElementById("dsbv");
+      o && o.remove();
+      window.BQI && ((BQI.tab = "spe"), (BQI.f = "all"), (BQI.arm = null));
+      const inv = () => (aqTabTo("inv"), window.BQI && (BQI.tab = "spe"), "function" == typeof aqPanel && aqPanel());
+      document.getElementById("tank") ? inv() : (act.tab("aqua"), setTimeout(inv, 80));
+    },
   });
-  window.DSEM = { semaine, bornes, objectif, gagne, part, carte, profil, page, calculer, envoyer, lire, verifier, donner, decoDe, test: null, PAR, OMIN, MINP };
+  window.DSEM = { semaine, bornes, objectif, gagne, part, carte, profil, page, calculer, envoyer, lire, verifier, donner, bravo, decoDe, test: null, PAR, OMIN, MINP };
 })();

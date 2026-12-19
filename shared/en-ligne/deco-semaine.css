@@ -276,3 +276,14 @@
   font: 900 15px "Nunito Sans", system-ui, sans-serif;
   white-space: nowrap;
 }
+/* v1972 : fenêtre « Bravo, tu as eu la déco de la semaine » (deco-semaine.js, bravo()) */
+#dsbv .dsbv { text-align: center; }
+#dsbv .dsbv-i { display: block; width: 116px; height: 116px; margin: 0 auto 6px; }
+#dsbv .dsbv-i .ds-art { width: 100%; height: 100%; }
+#dsbv h2 { margin: 0 0 4px; }
+#dsbv p { margin: 0 0 6px; }
+#dsbv .dsbv-n { font-size: 18px; margin-bottom: 8px; }
+#dsbv .note { margin-bottom: 14px; opacity: .8; }
+#dsbv .btn { width: 100%; }
+#dsbv .lnk { display: block; margin: 10px auto 0; }
+#dsbv .dsbv-p { margin-top: 8px; background: rgba(255,255,255,.14); color: inherit; box-shadow: none; }

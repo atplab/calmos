@@ -230,4 +230,9 @@ Object.assign(LANGUES.en.mots, {
   "L'aquarium de": "The aquarium of", "n'est pas encore visible :": "isn’t visible yet:", "doit ouvrir Calmos avec la dernière version.": "needs to open Calmos with the latest version.",
   "Revenir au port": "Back to the harbor", "· niveau": "· level", "Aquariums de": "Aquariums of", "Miam !": "Yum!", "gagne de l'XP.": "earns XP.", "Aquarium de": "Aquarium of",
   "Port": "Harbor", "Le port": "The harbor", "Amis": "Friends", "En ligne": "Online", "Bloquer": "Block", "Signaler": "Report", "Retirer": "Remove",
+  "Tu as eu la déco de la semaine": "You got the decoration of the week",
+  "Elle t’attend dans l’onglet Spécial de ton inventaire.": "It’s waiting for you in the Special tab of your inventory.",
+  "La voir": "See it",
+  "Voir la prochaine déco": "See the next decoration",
+  "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir.": "Decoration of the week: when you win it, a little message tells you when you open Calmos, with a button to see it.",
 });
