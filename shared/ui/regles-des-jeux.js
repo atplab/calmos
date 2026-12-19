@@ -726,7 +726,8 @@
   const inj = () => {
     const a = document.getElementById("app");
     if (!a || typeof cur !== "string" || !R[cur]) return;
-    if (!a.querySelector(".story,.wlf,.kzlb,.peg,.qz")) return;
+    /* .ctWinB : fenêtre « Bien joué » de Regarde bien, pas un lobby (le bouton poussait les bulles hors de l'écran) */
+    if (!a.querySelector(".story:not(.ctWinB),.wlf,.kzlb,.peg,.qz")) return;
     if (
       [...a.querySelectorAll("button")].some(
         (b) =>

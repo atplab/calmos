@@ -21,11 +21,11 @@ const CT={
  config(m,N,diff,mode){const d=CT.d(N,diff),n=Math.round(4+2*d),graine=CT.graine(m,N,mode),M=CT.MONDES[m],r=R(graine+97),pool=M.T.map(e=>e[0]);for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   return{m,N,diff:diff||'Auto',d,n,graine,T:mode=='dif'?[]:pool.slice(0,n),sc:(d<=1?1.32-.17*d:d<=2?1.15-.2*(d-1):.95-.15*(d-2))*(m=='foret'&&d<2?1.12:1),oc:d<.5||(m=='foret'&&d<1.5)?0:d<1.9?1:2}},
  cherche(m,N,diff,W=1000,H=1400){const c=CT.config(m,N,diff,'ct'),M=CT.MONDES[m];CTX=c;try{const S=M.scene(c.graine,W,H,found,1,1);return{...S,cfg:c,objets:c.T.map(t=>M.T.find(e=>e[0]==t)),propre:()=>{CTX=c;try{return M.scene(c.graine,W,H,noT,1,1)}finally{CTX=null}}}}finally{CTX=null}},
- differences(m,N,diff,W=282,H=297){const c=CT.config(m,N,diff,'dif'),M=CT.MONDES[m];CTX=c;try{
+ differences(m,N,diff,W=282,H=297,sauf){const c=CT.config(m,N,diff,'dif'),M=CT.MONDES[m];CTX=c;try{
   const L0=FOOT(CTF(M.gen(c.graine,0)),0),r=R(c.graine+5),u=Math.min(W,H*1.1)*1.3,d=c.d<=1?c.d*.5:c.d<=2?.5+(c.d-1)*1.5:c.d;
   const sv=o=>{try{return D[o.t](100,100,50,o)}catch(e){return''}};
   const bx=o=>{const [w,h]=FBX[o.t]||[.7,.7];return[o.x-o.s*1.3*w/2,o.y-o.s*1.23*h,o.x+o.s*1.3*w/2,o.y]},cov=(o,i)=>{const b=bx(o),A=(b[2]-b[0])*(b[3]-b[1]);if(A<=0)return 1;let c=0;L0.forEach((q,j)=>{if(j==i||!(q.y>o.y+.002)||q.k||q.t=='guirl')return;const e=bx(q),w=Math.min(b[2],e[2])-Math.max(b[0],e[0]),h=Math.min(b[3],e[3])-Math.max(b[1],e[1]);if(w>0&&h>0)c+=w*h});return c/A},hid=(o,i,k=.3)=>cov(o,i)>k;
-  let C=L0.map((o,i)=>({o,i})).filter(({o,i})=>!o.oc&&!o.cr&&!(d<.3&&(o.s<.06||THC.has(o.t)&&o.s<.1))&&o.x>.07&&o.x<.93&&o.y>.12&&!inUI(o.x,o.y,0)&&!inUI(o.x,o.y-o.s*.6,0)&&o.s>.025);const CB=C.filter(({o,i})=>!hid(o,i,.45)).sort((a,b)=>b.o.s-a.o.s);C=C.filter(({o,i})=>!hid(o,i,d<.5?.12:.3));
+  let C=L0.map((o,i)=>({o,i})).filter(({o,i})=>!(sauf&&sauf.includes(i))&&!(o.t=='aqf'&&!o.gr)&&!o.oc&&!o.cr&&!(d<.3&&(o.s<.06||THC.has(o.t)&&o.s<.1))&&o.x>.07&&o.x<.93&&o.y>.12&&!inUI(o.x,o.y,0)&&!inUI(o.x,o.y-o.s*.6,0)&&o.s>.025);const CB=C.filter(({o,i})=>!hid(o,i,.45)).sort((a,b)=>b.o.s-a.o.s);C=C.filter(({o,i})=>!hid(o,i,d<.5?.12:.3));
   C.sort((a,b)=>b.o.s-a.o.s);const CA=C.slice(),a0=d<2?0:Math.floor(C.length*Math.min(.55,(d-2)*.4+.15)),w=Math.max(c.n*3,Math.floor(C.length*(d<1?.3:d<2?.4:.45)));C=C.slice(a0,a0+w);
   const VIV=['#d8443c','#3f8fd0','#f2c230','#9a5ad0','#3fae8a','#ff8c3a'],pick=[],C0=C.slice();
   for(const [P0,dm] of[[C0,.13],[C0,.09],[C0,.06],[C0,.035],[CA,.05],[CA,.03],[CA,.015],[CB,.03],[CB,.015]]){C=P0.filter(q=>!pick.some(p=>p.i==q.i));while(pick.length<c.n&&C.length){const k=Math.floor(r()*C.length),q=C.splice(k,1)[0];if(pick.some(p=>Math.hypot(p.o.x-q.o.x,(p.o.y-q.o.y)*1.1)<dm))continue;
@@ -37,7 +37,7 @@ const CT={
   const mod=L=>{pick.forEach(({i,mu})=>{const o=L[i];if(mu[0]=='cc')o.cc=mu[1];else if(mu[0]=='fl')o.fl=!o.fl;else if(mu[0]=='s')o.s*=mu[1];else if(mu[0]=='x')o.x+=mu[1]});pick.filter(p=>p.mu[0]=='del').map(p=>p.i).sort((a,b)=>b-a).forEach(i=>L.splice(i,1))};
   const mA=L=>{};mA.marks=[];mod.marks=[];
   const A=M.scene(c.graine,W,H,mA,0,1),B=M.scene(c.graine,W,H,mod,0,1);
-  const diffs=pick.map(({o,mu})=>{const x=o.x+(mu[0]=='x'?mu[1]/2:0),k=mu[0]=='s'?Math.max(1,mu[1]):1;const b={...o};if(mu[0]=='cc')b.cc=mu[1];else if(mu[0]=='fl')b.fl=!b.fl;else if(mu[0]=='s')b.s*=mu[1];else if(mu[0]=='x')b.x+=mu[1];const dw=z=>z&&[z.x*W,z.y*H,z.s*u,z];return{x:x*W,y:o.y*H-o.s*u*.42*k,r:o.s*u*.5*k+10,quoi:mu[0],t:o.t,vcc:mu[0]=='cc'?VCC(o):null,vfl:mu[0]=='fl'?VFL(o):null,cov:cov(o,L0.indexOf(o)),dA:dw(o),dB:mu[0]=='del'?null:dw(b)}});
+  const diffs=pick.map(({o,i,mu})=>{const x=o.x+(mu[0]=='x'?mu[1]/2:0),k=mu[0]=='s'?Math.max(1,mu[1]):1;const b={...o};if(mu[0]=='cc')b.cc=mu[1];else if(mu[0]=='fl')b.fl=!b.fl;else if(mu[0]=='s')b.s*=mu[1];else if(mu[0]=='x')b.x+=mu[1];const dw=z=>z&&[z.x*W,z.y*H,z.s*u,z];return{i,x:x*W,y:o.y*H-o.s*u*.42*k,r:o.s*u*.5*k+10,quoi:mu[0],t:o.t,vcc:mu[0]=='cc'?VCC(o):null,vfl:mu[0]=='fl'?VFL(o):null,cov:cov(o,L0.indexOf(o)),dA:dw(o),dB:mu[0]=='del'?null:dw(b)}});
   return{A,B,diffs,cfg:{...c,n:pick.length}}}finally{CTX=null}}
 };
 

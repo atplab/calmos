@@ -227,7 +227,7 @@
       N = E.n[m],
       monde = mondeDe(N),
       M = CTM.MONDES[monde],
-      v = (V = { m, N, monde, gone: new Set(), arrets: [], fin: 0 });
+      v = (V = { m, N, monde, d: E.dif[m], gone: new Set(), arrets: [], fin: 0 });
     // musique et ambiance du monde (forêt = chMu, autres = CTSND)
     window.ctMondeSon = monde;
     "function" == typeof chMus && window.ctMusOn != null && chMus(window.ctMusOn);
@@ -245,7 +245,9 @@
         a = Math.min(2.2, Math.max(0.6, (lgv ? Hv : (Hv - 2) / 2) / (lgv ? (Wv - 2) / 2 : Wv)));
       v.W = 282;
       v.H = Math.round(282 * a);
-      v.S = CTM.differences(monde, N, E.dif.d, v.W, v.H);
+      const ok = VUS.get([monde, N, v.d, v.W, v.H].join("|"));
+      v.S = ok ? avec(CTM.differences(monde, N, v.d, v.W, v.H, ok.sauf), ok.ote) : CTM.differences(monde, N, v.d, v.W, v.H);
+      v.vu = !!ok;
       const sc = (X, k) =>
         `<div class="ctSc" aria-label="${k ? "Scène à corriger" : "Scène de départ"}"><div class="ctmv ctZw"><canvas></canvas>${X.anim}</div></div>`;
       corps = `<div class="ctDf" id="ctDf">${sc(v.S.A, 0)}${sc(v.S.B, 1)}</div>`;
@@ -268,8 +270,9 @@ ${bas}
     mt = "m";
     m === "c" ? carte(v) : differences(v);
     // reprise : objets ou différences déjà trouvés dans ce niveau
-    const f = E.f && E.f.m === m && E.f.N === N && E.f.d === E.dif[m] ? E.f.l : [];
-    E.f = { m, N, d: E.dif[m], l: f.slice() };
+    // v:2 : différences vérifiées à l'écran (v1969) ; une partie commencée avant n'a plus les mêmes numéros
+    const f = E.f && E.f.m === m && E.f.N === N && E.f.d === E.dif[m] && (m === "c" || E.f.v === 2) ? E.f.l : [];
+    E.f = { m, N, d: E.dif[m], l: f.slice(), v: 2 };
     garder();
     v.reprise = f;
   }
@@ -466,8 +469,69 @@ ${bas}
     setTimeout(() => g.remove(), 4200);
   };
 
-  /* ---------- Différences : deux scènes, zoom en même temps ---------- */
+  /* ---------- Différences : vérifier que chaque différence se voit ----------
+   * Certains changements ne se voient pas une fois dessinés (objet caché, poisson qui nage ailleurs, couleur trop proche…).
+   * Avant d'afficher, les deux scènes sont dessinées en petit et comparées : un changement invisible est écarté et la
+   * scène refaite sans lui (même graine, donc même résultat à chaque ouverture). Résultat gardé en mémoire (VUS). */
+  const VUS = new Map();
+  const avec = (S, ote) => (ote && ote.length ? { ...S, diffs: S.diffs.filter((q) => !ote.includes(q.i)) } : S);
+  const invisibles = async (S, W, H, al) => {
+    const k = 2,
+      w = W * k,
+      h = H * k,
+      [a, b] = await Promise.all([rast(S.A.svg, w, h, 3, al), rast(S.B.svg, w, h, 3, al)]);
+    if (!a || !b) return null;
+    const pa = a.getContext("2d").getImageData(0, 0, w, h).data,
+      pb = b.getContext("2d").getImageData(0, 0, w, h).data;
+    return S.diffs.filter((q) => {
+      const R = Math.max(q.r, 18) * k * 1.1;
+      let n = 0;
+      for (let y = Math.max(0, Math.floor(q.y * k - R)); y < Math.min(h, q.y * k + R); y++)
+        for (let x = Math.max(0, Math.floor(q.x * k - R)); x < Math.min(w, q.x * k + R); x++) {
+          if ((x - q.x * k) ** 2 + (y - q.y * k) ** 2 > R * R) continue;
+          const j = (y * w + x) * 4;
+          if (Math.abs(pa[j] - pb[j]) + Math.abs(pa[j + 1] - pb[j + 1]) + Math.abs(pa[j + 2] - pb[j + 2]) > 60 && ++n >= 20) return !1;
+        }
+      return !0;
+    });
+  };
+  async function verifier(v) {
+    const al = () => vivant(v);
+    let S = v.S,
+      sauf = [];
+    for (let t = 0; t < 4; t++) {
+      const bad = await invisibles(S, v.W, v.H, al);
+      if (!bad) return null;
+      if (!bad.length) return { S, sauf, ote: [] };
+      sauf = sauf.concat(bad.map((q) => q.i));
+      S = CTM.differences(v.monde, v.N, v.d, v.W, v.H, sauf);
+    }
+    // toujours pas : on retire ce qui ne se voit pas (le compteur en tient compte)
+    const bad = await invisibles(S, v.W, v.H, al);
+    if (!bad) return null;
+    const ote = bad.map((q) => q.i);
+    return { S: avec(S, ote), sauf, ote };
+  }
   function differences(v) {
+    if (v.vu) return differences0(v);
+    verifier(v).then((r) => {
+      if (!vivant(v)) return;
+      if (r) {
+        VUS.set([v.monde, v.N, v.d, v.W, v.H].join("|"), { sauf: r.sauf, ote: r.ote });
+        if (r.S !== v.S) {
+          v.S = r.S;
+          const zw = document.querySelectorAll("#ctDf .ctZw");
+          [r.S.A, r.S.B].forEach((X, i) => zw[i] && (zw[i].innerHTML = `<canvas></canvas>${X.anim}`));
+          const c = $("#ctCnt span");
+          c && (c.innerHTML = `<b>0</b> sur ${r.S.diffs.length}`);
+        }
+      }
+      differences0(v);
+    });
+  }
+
+  /* ---------- Différences : deux scènes, zoom en même temps ---------- */
+  function differences0(v) {
     const D = v.S,
       zone = $("#ctDf"),
       sc = [...zone.querySelectorAll(".ctSc")],
