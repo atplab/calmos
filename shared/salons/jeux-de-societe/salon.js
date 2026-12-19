@@ -409,9 +409,32 @@ body.sghall #app{overflow:visible}
     _o = act.open;
     act.open = function (e) {
       if (e === HID) return show(sel());
-      if (!SG2.includes(e)) ON = 0;
+      /* Motuiles, Échecs, Dames ouverts d'ailleurs (« En cours », Parties en cours…) : dans la ludothèque */
+      if (SG2.includes(e)) return show(e);
+      ON = 0;
       return _o.apply(this, arguments);
     };
+    /* Motuiles, Échecs : toute ouverture du lobby (retour d'une partie ouverte depuis Social, une notification, le démarrage…) passe par la ludothèque. */
+    if (typeof scrHub == "function") {
+      const _sh = scrHub;
+      scrHub = function () {
+        ON = 1;
+        st.set("sg:sel", "scrabble");
+        const r = _sh.apply(this, arguments);
+        wrap();
+        return r;
+      };
+    }
+    if (typeof chHub == "function") {
+      const _ch = chHub;
+      chHub = function () {
+        ON = 1;
+        st.set("sg:sel", "chess");
+        const r = _ch.apply(this, arguments);
+        wrap();
+        return r;
+      };
+    }
     Object.assign(act, {
       sgPk: (v) => {
         if (!SG2.includes(v) || (v === cur && document.querySelector(".sgw"))) return;

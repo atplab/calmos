@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-19", "c", "🧩", "Motuiles, Échecs et Dames : une partie ouverte depuis Social ou « En cours » te ramène dans la ludothèque."],
     ["2026-12-19", "n", "🌍", "Calmos parle anglais : choisis English dans Réglages › Son et affichage (traduction encore en cours)."],
     ["2026-12-18", "c", "🗂️", "Page des jeux : deux onglets en haut, « Tes derniers jeux » et « En cours » pour retrouver tes parties avec tes amis."],
     ["2026-12-18", "c", "🃏", "Jeux de cartes : le bouton Skins s’affiche tout de suite avec le reste du salon."],
