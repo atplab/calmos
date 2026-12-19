@@ -57,6 +57,7 @@
     return `<button class="ctb${fixe}" data-a="ctMaree" aria-label="${label}"><span class="ctb-hub" aria-hidden="true">${plage(b[0] && b[0].c)}${fl}</span><span class="ctb-tx"><b>Bouteilles à la mer</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
   }
   window.ctBouton = ctBouton;
+  window.ctLogo = () => plage("v"); // logo « Bouteilles à la mer » (plage de nuit), aussi dans Ta semaine
   window.ctMiniBouteille = bouteille; // aussi pour le compteur de la marée
   // Réglage changé : l'accueil se redessine s'il est affiché.
   addEventListener("calmos-cartes", () => {

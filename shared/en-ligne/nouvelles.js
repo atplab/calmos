@@ -17,6 +17,7 @@
     PAS = 50,
     K = 'stroke="#4a2210" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"',
     POUCE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5h2.6l2.6-6.2c1.7 0 2.7 1.2 2.4 2.9l-.6 3.3h4.6c1.3 0 2.2 1.2 1.9 2.4l-1.6 6.6c-.2 1-1.1 1.7-2.1 1.7H7.5z" fill="#ffd16a" ${K}/><rect x="2.8" y="10" width="4.4" height="11" rx="1.2" fill="#5fc0ec" ${K}/></svg>`;
+  P.POUCE = POUCE;
   const moi = () => st.get("soc:me", null);
   const nomJeu = (g) => (jeuDe(g) || {}).n || g;
   const nomAmi = (f) => {
@@ -92,6 +93,9 @@
   socMine = function () {
     try {
       SO.got && calculer();
+    } catch (e) {}
+    try {
+      SO.got && SO.uid && recus(); /* bravos reçus notés tout de suite (notification « Bravos reçus »), sans lecture de plus */
     } catch (e) {}
     return _mine.apply(this, arguments);
   };

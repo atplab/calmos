@@ -189,4 +189,5 @@ Object.assign(LANGUES.en.mots, {
   "Marquer des buts dans le but adverse.": "Score goals in the opponent’s net.", "Déplace ton maillet": "Move your mallet", "Glisse ton doigt pour bouger ton maillet.": "Slide your finger to move your mallet.", "Frappe le palet": "Hit the puck",
   "Touche le palet pour l’envoyer vers le but adverse.": "Hit the puck to send it toward the opponent’s net.", "Le premier à atteindre le score gagne la partie.": "The first to reach the score wins the game.",
   "Les rebonds sur les bords trompent souvent l’adversaire.": "Bank shots off the walls often fool the opponent.",
+  "Partout dans Calmos": "Everywhere in Calmos", "Ton aquarium": "Your aquarium", "Rien de nouveau depuis ta dernière visite": "Nothing new since your last visit",
 });

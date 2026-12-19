@@ -477,7 +477,9 @@
                     : unHub()
                   : "chg" === t
                     ? window.chgOpen && chgOpen()
-                    : "sem" === t && window.semOpen && semOpen(a);
+                    : "sem" === t
+                      ? window.semOpen && semOpen(a)
+                      : "br" === t && window.brOpen && brOpen();
     }
     function nx(e) {
       if (!e) return;
@@ -508,6 +510,10 @@
           try {
             const w = window.semNotif && semNotif();
             w && t(w.id, "🗓️", "Ta semaine", w.x, "sem", w.v);
+          } catch (e) {}
+          try {
+            const b = window.brNotif && brNotif();
+            b && t(b.id, "👍", "Bravos reçus", b.x, "br", b.v);
           } catch (e) {}
           try {
             Object.entries(SC.G || {}).forEach(([e, a]) => {
@@ -549,7 +555,7 @@
         c = SO && "ok" === SO.st,
         f = s.filter((e) => {
           const t = String(e.id || "");
-          return i.has(t) || !(/^(aqc|aqh):/.test(t) || (c && /^(gift|scr|ch|hoho):/.test(t)));
+          return i.has(t) || !(/^(aqc|aqh|br):/.test(t) || (c && /^(gift|scr|ch|hoho):/.test(t)));
         });
       f.length !== s.length && (st.set(t, f), (s = f), e("#ntp") && d());
       const u = new Set(s.map((e) => e.id)),
@@ -650,6 +656,7 @@
             e && e.id && !q.includes(e.id) && q.push(e.id);
           }),
             st.set("nt:dis", q.slice(-200)),
+            a().some((e) => /^br:/.test(e.id)) && window.brVu && brVu(),
             st.set(t, []),
             d(),
             r());

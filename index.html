@@ -36853,6 +36853,7 @@ Object.assign(LANGUES.en.mots, {
   "Marquer des buts dans le but adverse.": "Score goals in the opponent’s net.", "Déplace ton maillet": "Move your mallet", "Glisse ton doigt pour bouger ton maillet.": "Slide your finger to move your mallet.", "Frappe le palet": "Hit the puck",
   "Touche le palet pour l’envoyer vers le but adverse.": "Hit the puck to send it toward the opponent’s net.", "Le premier à atteindre le score gagne la partie.": "The first to reach the score wins the game.",
   "Les rebonds sur les bords trompent souvent l’adversaire.": "Bank shots off the walls often fool the opponent.",
+  "Partout dans Calmos": "Everywhere in Calmos", "Ton aquarium": "Your aquarium", "Rien de nouveau depuis ta dernière visite": "Nothing new since your last visit",
 });
 
 /* Anglais : histoires (Le voyage de Zeni, Un noël pour Zeni) et livre. */
@@ -111483,7 +111484,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1984 · gs1236";
+const APPV = "v1985 · gs1237";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -121044,7 +121045,9 @@ const snow = (e) => {
                     : unHub()
                   : "chg" === t
                     ? window.chgOpen && chgOpen()
-                    : "sem" === t && window.semOpen && semOpen(a);
+                    : "sem" === t
+                      ? window.semOpen && semOpen(a)
+                      : "br" === t && window.brOpen && brOpen();
     }
     function nx(e) {
       if (!e) return;
@@ -121075,6 +121078,10 @@ const snow = (e) => {
           try {
             const w = window.semNotif && semNotif();
             w && t(w.id, "🗓️", "Ta semaine", w.x, "sem", w.v);
+          } catch (e) {}
+          try {
+            const b = window.brNotif && brNotif();
+            b && t(b.id, "👍", "Bravos reçus", b.x, "br", b.v);
           } catch (e) {}
           try {
             Object.entries(SC.G || {}).forEach(([e, a]) => {
@@ -121116,7 +121123,7 @@ const snow = (e) => {
         c = SO && "ok" === SO.st,
         f = s.filter((e) => {
           const t = String(e.id || "");
-          return i.has(t) || !(/^(aqc|aqh):/.test(t) || (c && /^(gift|scr|ch|hoho):/.test(t)));
+          return i.has(t) || !(/^(aqc|aqh|br):/.test(t) || (c && /^(gift|scr|ch|hoho):/.test(t)));
         });
       f.length !== s.length && (st.set(t, f), (s = f), e("#ntp") && d());
       const u = new Set(s.map((e) => e.id)),
@@ -121217,6 +121224,7 @@ const snow = (e) => {
             e && e.id && !q.includes(e.id) && q.push(e.id);
           }),
             st.set("nt:dis", q.slice(-200)),
+            a().some((e) => /^br:/.test(e.id)) && window.brVu && brVu(),
             st.set(t, []),
             d(),
             r());
@@ -175323,50 +175331,52 @@ body.calm.xs-medit .znvw::after {
   /* Résumé de la semaine : notification « Ta semaine » le samedi (encore là dimanche et lundi si l'app n'a pas été ouverte).
      Nouveautés en langage joueur (NV, à tenir à jour à chaque version), poissons nourris (vt:nr) et bravos reçus (nw:br)
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
-  // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
+  // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
     ["2026-12-19", "n", "🧀", "Pêche : le Roi des fromages peut sortir d’un coffre comme les autres légendaires, et un coffre peut maintenant donner un poisson épique du monde où tu pêches à la place des 50 bulles."],
     ["2026-12-19", "c", "🫧", "Bien joué : la victoire s’ouvre dans une grande bulle par-dessus ton plateau, avec un bouton Salon pour revenir au salon du jeu, et une petite bulle de la couleur de la bouteille quand tu en gagnes une."],
     ["2026-12-19", "c", "🔍", "Regarde bien : les 12 premiers niveaux ont 4 objets ou différences, les Différences du début sont bien plus visibles (objet remplacé, couleur franche, plus de vert sur vert) et toucher un objet ne valide plus son voisin."],
     ["2026-12-19", "c", "🌴", "Regarde bien : le tapis de la bibliothèque suit la perspective, l’allée de la serre s’arrête avant la vitre, et les arbres de la serre et du jardin japonais touchent bien le sol."],
-    ["2026-12-19", "n", "🔎", "Différences : de nouvelles sortes au fil des niveaux, fenêtres allumées ou éteintes, pois et rayures, une bûche ou une planche en moins, une porte qui manque, un panneau penché."],
-    ["2026-12-19", "n", "🎱", "Billard en ligne : quand ton ami est à la table en même temps que toi, tu le vois viser en direct et son coup part tout de suite."],
+    ["2026-12-19", "n", "🔎", "Différences : de nouvelles sortes au fil des niveaux, fenêtres allumées ou éteintes, pois et rayures, une bûche ou une planche en moins, une porte qui manque, un panneau penché.", "Regarde bien"],
+    ["2026-12-19", "n", "🎱", "Billard en ligne : quand ton ami est à la table en même temps que toi, tu le vois viser en direct et son coup part tout de suite.", "Billard"],
     ["2026-12-19", "f", "🏒", "Air hockey : le jeu en ligne marche de nouveau, les boutons Créer un code, Entrer un code et Jouer répondent."],
     ["2026-12-19", "n", "🎉", "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir."],
     ["2026-12-19", "c", "🔤", "Mot du jour : le classement Global montre tous les joueurs, et tes amis restent affichés à Aujourd’hui et Hier. En Privé, les résultats des amis sont cachés."],
     ["2026-12-19", "c", "🧩", "Motuiles, Échecs et Dames : une partie ouverte depuis Social ou « En cours » te ramène dans la ludothèque."],
-    ["2026-12-19", "n", "🌍", "Calmos parle anglais : choisis English dans Réglages › Son et affichage (traduction encore en cours)."],
+    ["2026-12-19", "n", "🌍", "Calmos parle anglais : choisis English dans Réglages › Son et affichage (traduction encore en cours).", "Partout dans Calmos"],
     ["2026-12-18", "c", "🗂️", "Page des jeux : deux onglets en haut, « Tes derniers jeux » et « En cours » pour retrouver tes parties avec tes amis."],
     ["2026-12-18", "c", "🃏", "Jeux de cartes : le bouton Skins s’affiche tout de suite avec le reste du salon."],
     ["2026-12-18", "c", "🧵", "Jeux de réflexion : le plateau est posé sur un feutre bleu bordé d’une fine ligne dorée, et le salon s’allège : plus de carte, de grands onglets soulignés d’or. Relie les points montre son logo, ou celui de ton skin, sous un ciel de constellations, et un nouveau skin Crépuscule coûte 50 bulles."],
     ["2026-12-17", "n", "🎨", "Relie les points : 3 skins à débloquer avec tes bulles (Néon doux, Aube pastel, Phares), qui changent le lobby et la grille."],
     ["2026-12-17", "c", "🔗", "Relie les points : les premiers niveaux montent en difficulté plus doucement."],
-    ["2026-12-16", "n", "🔤", "Mot du jour tout neuf : tuiles de bois, clavier de galets, et les résultats de tes amis aujourd’hui et hier (avec un Bravo)."],
+    ["2026-12-16", "n", "🔤", "Mot du jour tout neuf : tuiles de bois, clavier de galets, et les résultats de tes amis aujourd’hui et hier (avec un Bravo).", "Mot du jour"],
     ["2026-12-14", "n", "🍾", "Bouteilles à la mer : joue des niveaux, reçois des bouteilles et collectionne des cartes dans tes albums."],
-    ["2026-12-14", "n", "🔁", "Échange tes cartes en double avec tes amis ou au Kiosque de Zeni."],
+    ["2026-12-14", "n", "🔁", "Échange tes cartes en double avec tes amis ou au Kiosque de Zeni.", "Bouteilles à la mer"],
     ["2026-12-14", "c", "🔤", "Motuiles et Carcaché : chaque mot posé et chaque manche comptent comme un niveau joué."],
     ["2026-12-14", "f", "🃏", "Carcaché : les emojis des cartes ne sautent plus."],
     ["2026-12-15", "c", "🍉", "Fusion à gogo : un seul visage, les fruits arrêtent de tourner sans fin, bouton des contrôles à droite."],
     ["2026-12-15", "f", "🍉", "Fusion à gogo : plus de flash en lançant une partie."],
-    ["2026-12-15", "n", "🏒", "Air hockey en ligne plus fluide, avec revanche et un code à partager."],
+    ["2026-12-15", "n", "🏒", "Air hockey en ligne plus fluide, avec revanche et un code à partager.", "Billard et air hockey"],
     ["2026-12-15", "c", "🎱", "Billard et air hockey : nouvel écran « En ligne avec un ami »."],
-    ["2026-12-15", "f", "🕹️", "Plus de flash sombre en quittant la salle de jeux."],
-    ["2026-12-15", "n", "🗓️", "Chaque samedi, le résumé de ta semaine dans les notifications."],
+    ["2026-12-15", "f", "🕹️", "Plus de flash sombre en quittant la salle de jeux.", "Salle de jeux"],
+    ["2026-12-15", "n", "🗓️", "Chaque samedi, le résumé de ta semaine dans les notifications.", "Ta semaine"],
     ["2026-12-16", "c", "🕹️", "Page des jeux : tes 10 derniers jeux défilent en haut, avec une image du jeu. Touche-en un pour l’ouvrir, ▶ pour jouer tout de suite."],
-    ["2026-12-16", "c", "🎨", "Tes derniers jeux ont de nouvelles images : l’illustration du jeu sur son décor."],
-    ["2026-12-16", "c", "🔢", "Tes 6 derniers jeux montrent le niveau où tu es rendu."],
-    ["2026-12-19", "n", "⚓", "Nouvelle collection de cartes : Le port des amis."],
+    ["2026-12-16", "c", "🎨", "Tes derniers jeux ont de nouvelles images : l’illustration du jeu sur son décor.", "Page des jeux"],
+    ["2026-12-16", "c", "🔢", "Tes 6 derniers jeux montrent le niveau où tu es rendu.", "Page des jeux"],
+    ["2026-12-19", "n", "⚓", "Nouvelle collection de cartes : Le port des amis.", "Bouteilles à la mer"],
     ["2026-12-19", "n", "🍲", "Pêche : nouveau monde Cuisine du géant, avec 100 poissons gourmands, les commandes de Zeni et de rares bulles de cuisson."],
     ["2026-12-19", "n", "❄️", "Déco de la semaine : la boule à neige de Zeni, à gagner ensemble au port des amis (350 niveaux)."],
     ["2026-12-19", "f", "🔍", "Regarde bien : chaque différence se voit vraiment, plus besoin d’indice pour finir un niveau."],
-    ["2026-12-17", "n", "🔍", "Cherche et trouve devient Regarde bien : 12 mondes à explorer, un mode Différences, et Zeni pour te guider."],
-    ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan."],
+    ["2026-12-17", "n", "🔍", "Cherche et trouve devient Regarde bien : 12 mondes à explorer, un mode Différences, et Zeni pour te guider.", "Regarde bien"],
+    ["2026-12-19", "n", "👍", "Les bravos de tes amis arrivent dans tes notifications, regroupés si tu en as reçu plusieurs.", "Social"],
+    ["2026-12-19", "c", "🗓️", "Ta semaine : chaque jeu a sa carte à ses couleurs, les nouveautés d’abord.", "Ta semaine"],
+    ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
-    ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses."],
+    ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses.", "Bouteilles à la mer"],
     ["2027-01-02", "n", "🪨", "Déco de la semaine : les galets 2027."],
-    ["2027-01-09", "n", "🕹️", "Nouvelle collection de cartes : La salle d’arcade."],
+    ["2027-01-09", "n", "🕹️", "Nouvelle collection de cartes : La salle d’arcade.", "Bouteilles à la mer"],
     ["2027-01-09", "n", "⛄", "Déco de la semaine : le bonhomme d’écume."],
-    ["2027-01-16", "n", "🐟", "Nouvelle collection de cartes : Les bébés de la Pouponnière."],
+    ["2027-01-16", "n", "🐟", "Nouvelle collection de cartes : Les bébés de la Pouponnière.", "Bouteilles à la mer"],
     ["2027-02-06", "n", "🐉", "Déco de la semaine : le dragon de corail, pour le Nouvel An chinois."],
   ];
   const TY = { n: "Nouveau", c: "Changé", f: "Corrigé" },
@@ -175376,10 +175386,10 @@ body.calm.xs-medit .znvw::after {
     E = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]),
     nom = (f) => {
       try {
-        return cvNm(f);
-      } catch (e) {
-        return (window.SO && SO.P && SO.P[f] && SO.P[f].name) || "Un ami";
-      }
+        const n = cvNm(f);
+        if (n) return n;
+      } catch (e) {}
+      return (window.SO && SO.P && SO.P[f] && SO.P[f].name) || "Un ami";
     };
   // samedi le plus récent (aujourd'hui si on est samedi)
   const samedi = (s) => {
@@ -175417,6 +175427,27 @@ body.calm.xs-medit .znvw::after {
     return { sa: b, nv, nr, br };
   }
   const pl = (n, s, p) => n + " " + (n > 1 ? p || s + "s" : s);
+  /* Regroupe les lignes NV par jeu : 5e champ s'il existe, sinon ce qui précède « : » (« Fusion à gogo : … »), sinon « Partout dans Calmos ».
+     Groupes avec une nouveauté d'abord (puis changé, puis corrigé), lignes rangées Nouveau → Changé → Corrigé dans chaque groupe. */
+  const RG = { n: 0, c: 1, f: 2 };
+  function groupes(nv) {
+    const G = new Map();
+    nv.forEach((v) => {
+      let [d, t, i, x, g] = v;
+      const m = !g && /^([^:]{2,40}) : (.+)$/.exec(x);
+      m && ((g = m[1]), (x = m[2].charAt(0).toUpperCase() + m[2].slice(1)));
+      g = g || "Partout dans Calmos";
+      G.has(g) || G.set(g, { nom: g, ic: i, L: [], o: G.size });
+      G.get(g).L.push([d, t, i, x]);
+    });
+    const R = [...G.values()];
+    R.forEach((g) => {
+      g.L.sort((a, b) => RG[a[1]] - RG[b[1]]);
+      g.r = RG[g.L[0][1]];
+      g.ic = g.L[0][2];
+    });
+    return R.sort((a, b) => a.r - b.r || ("Partout dans Calmos" === a.nom) - ("Partout dans Calmos" === b.nom) || a.o - b.o);
+  }
   window.semNotif = () => {
     const sa = samedi();
     if (Date.now() - sa.setHours(10, 0, 0, 0) > 3 * J) return null;
@@ -175428,37 +175459,117 @@ body.calm.xs-medit .znvw::after {
     nb && L.push(pl(nb, "bravo"));
     return L.length ? { id: "sem:" + w.sa, x: L.join(" · "), v: w.sa } : null;
   };
+  /* Affichage « Hublot » : fond marin, chaque groupe prend le design de son jeu (couleurs --a/--b et logo du jeu dans un hublot
+     en laiton) ; les groupes hors jeu ont leur propre design (DS) ; les corrections ont leur bande orange et une coche. */
+  const P = () => window.PORT || {},
+    POUCE = () => (window.PORT && PORT.POUCE) || "👍",
+    svgOk = (x) => /^\s*</.test(x || ""),
+    CAL = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="40" rx="8" fill="#fff"/><rect x="10" y="14" width="44" height="13" rx="6" fill="#ff7a6e"/><rect x="10" y="22" width="44" height="5" fill="#ff7a6e"/><rect x="19" y="9" width="5" height="11" rx="2.5" fill="#3a2a5a"/><rect x="40" y="9" width="5" height="11" rx="2.5" fill="#3a2a5a"/><g fill="#5fb8d0"><rect x="17" y="32" width="7" height="6" rx="1.5"/><rect x="28.5" y="32" width="7" height="6" rx="1.5"/><rect x="40" y="32" width="7" height="6" rx="1.5"/><rect x="17" y="42" width="7" height="6" rx="1.5"/><rect x="28.5" y="42" width="7" height="6" rx="1.5"/></g><rect x="40" y="42" width="7" height="6" rx="1.5" fill="#ffb84a"/></svg>`,
+    VAGUE = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#2a8fc0"/><circle cx="44" cy="20" r="8" fill="#fff3c4"/><path d="M0 38q8-8 16 0t16 0 16 0 16 0v26H0z" fill="#5fd0e8"/><path d="M0 48q8-7 16 0t16 0 16 0 16 0v16H0z" fill="#1d6a9a"/></svg>`,
+    CLE = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M7 12.4l3.3 3.3L17.2 8.6" fill="none" stroke="#c8641e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    DS = {
+      "Bouteilles à la mer": { a: "#7fc8ff", b: "#173f78", lg: () => (window.ctLogo ? ctLogo() : "🍾") },
+      Social: { a: "#a08cf0", b: "#2e2f7e", lg: POUCE },
+      "Ta semaine": { a: "#5fd0b4", b: "#14505a", lg: () => CAL },
+      "Salle de jeux": { id: "sallejeux", a: "#5fd0a0", b: "#14302a" },
+      "Partout dans Calmos": { a: "#8fe3ff", b: "#10406a", lg: () => VAGUE },
+    },
+    design = (g, ic) => {
+      let j = null;
+      try {
+        const L = "undefined" != typeof ALL ? ALL : [],
+          d = DS[g];
+        j = (d && d.id && L.find((y) => y.id === d.id)) || g.split(/ et |, /).map((x) => L.find((y) => y.n && y.n.toLowerCase() === x.trim().toLowerCase())).find(Boolean);
+      } catch (e) {}
+      const d = DS[g] || {};
+      let lg = "";
+      try {
+        lg = j && "function" == typeof gSv ? gSv(j) : d.lg ? d.lg() : "";
+      } catch (e) {}
+      return { a: (j && j.a) || d.a || "#8fe3ff", b: (j && j.b) || d.b || "#10406a", lg: svgOk(lg) ? lg : `<span class="sm-ej">${lg || ic}</span>` };
+    },
+    hublot = (lg, w, x = "") => `<span class="sm-hb${x}" style="width:${w}px;height:${w}px"><span>${svgOk(lg) ? lg : `<span class="sm-ej">${lg}</span>`}</span></span>`,
+    av = (f) => {
+      try {
+        if (P().avatar) return P().avatar(f, (window.SO && SO.P && SO.P[f]) || {}, " sm-av");
+      } catch (e) {}
+      return `<span class="pt-av sm-av">${E(nom(f).charAt(0))}</span>`;
+    },
+    feuille = (lg, titre, sous, corps) => {
+      const o0 = document.getElementById("semo");
+      o0 && o0.remove();
+      const o = document.createElement("div");
+      o.className = "sm-ov";
+      o.id = "semo";
+      o.setAttribute("role", "dialog");
+      o.setAttribute("aria-modal", "true");
+      o.innerHTML = `<div class="sm-p"><div class="sm-hd">${hublot(lg, 58, " gd")}<div><h2>${titre}</h2><p>${sous}</p></div></div>${corps}<div class="sm-ac"><button class="sm-ok" data-a="semx">Merci !</button></div></div>`;
+      o.addEventListener("click", (e) => {
+        (e.target === o || e.target.closest("[data-a=semx]")) && o.remove();
+      });
+      document.body.appendChild(o);
+      return o;
+    },
+    carte = (g, ic, corps) => {
+      const d = design(g, ic);
+      return `<div class="sm-c" style="--a:${d.a};--b:${d.b}"><div class="sm-ch">${hublot(d.lg, 46)}<b>${E(g)}</b></div>${corps}</div>`;
+    },
+    gensC = (g, ic, L, u1, uN) =>
+      carte(g, ic, `<div class="sm-g">${L.map(([u, n]) => `<div class="sm-r">${av(u)}<b>${E(nom(u))}</b><em class="sm-n">${n > 1 ? n + " " + uN : "1 " + u1}</em></div>`).join("")}</div>`),
+    BADGE = {
+      n: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.6 6 6.4.6-4.9 4.3 1.5 6.3L12 16.4l-5.6 3.3 1.5-6.3L3 9.1l6.4-.6z" fill="currentColor"/></svg>`,
+      c: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7 7 0 0 1 12.5-2.5M19 4v4h-4M19 15a7 7 0 0 1-12.5 2.5M5 20v-4h4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      f: CLE,
+    },
+    total = () => {
+      const tout = Object.values(brTous()),
+        sem = tout.filter((t) => t >= Date.now() - 7 * J).length;
+      return `<div class="sm-tot">${hublot(POUCE(), 46)}<span><b>${pl(tout.length, "bravo reçu", "bravos reçus")}</b><small>${sem ? "dont " + sem + " cette semaine" : "aucun cette semaine"}</small></span></div>`;
+    };
   window.semOpen = (s) => {
     const w = semaine(s),
-      o0 = document.getElementById("semo");
-    o0 && o0.remove();
-    const li = (L) => `<ul class="chgl">${L.join("")}</ul>`,
-      gens = (L, f) => li(L.map(([u, n]) => `<li><i>${f}</i><div><b>${E(nom(u))}</b><span>${n > 1 ? n + " fois" : "1 fois"}</span></div></li>`)),
       d = new Date(w.sa + "T12:00:00"),
       dd = new Date(d.getTime() - 6 * J),
       fr = (x, o) => x.toLocaleDateString("fr-CA", o),
       h = [];
     w.nv.length &&
       h.push(
-        `<h3 class="semh">Nouveautés et corrections</h3>` +
-          li(w.nv.map(([, t, i, x]) => `<li><i>${i}</i><div><b class="semt ${t}">${TY[t]}</b><span>${E(x)}</span></div></li>`)),
+        `<h3 class="sm-h">Nouveautés et corrections</h3>` +
+          groupes(w.nv)
+            .map((g) =>
+              carte(g.nom, g.ic, `<ul class="sm-l">${g.L.map(([, t, , x]) => `<li class="${t}"><em class="sm-t ${t}">${BADGE[t]}${TY[t]}</em><span>${E(x)}</span></li>`).join("")}</ul>`),
+            )
+            .join(""),
       );
-    w.nr.length && h.push(`<h3 class="semh">Ils ont nourri tes poissons</h3>` + gens(w.nr, "🐟"));
-    w.br.length && h.push(`<h3 class="semh">Bravos reçus</h3>` + gens(w.br, "👏"));
-    h.length || h.push(`<p class="note" style="margin:6px 0 14px">Une semaine tranquille. Rien de nouveau ici.</p>`);
-    const o = document.createElement("div");
-    o.className = "sfr";
-    o.id = "semo";
-    o.setAttribute("role", "dialog");
-    o.setAttribute("aria-modal", "true");
-    o.innerHTML = `<div class="glass sfc chgc"><h2>Ta semaine</h2><p class="chgd">du ${fr(dd, { day: "numeric", month: "long" })} au ${fr(d, { day: "numeric", month: "long" })}</p>${h.join("")}<button class="btn" data-a="semx">Merci !</button></div>`;
-    o.addEventListener("click", (e) => {
-      (e.target === o || e.target.closest("[data-a=semx]")) && o.remove();
-    });
-    document.body.appendChild(o);
+    w.nr.length && h.push(`<h3 class="sm-h">Ils ont nourri tes poissons</h3>` + gensC("Ton aquarium", "🐟", w.nr, "fois", "fois"));
+    w.br.length && h.push(`<h3 class="sm-h">Bravos reçus</h3>` + gensC("Social", "👍", w.br, "bravo", "bravos"));
+    h.length || h.push(`<p class="sm-vide">Une semaine tranquille. Rien de nouveau ici.</p>`);
+    feuille(CAL, "Ta semaine", `du ${fr(dd, { day: "numeric", month: "long" })} au ${fr(d, { day: "numeric", month: "long" })}`, h.join(""));
   };
+  DS["Ton aquarium"] = { a: "#5ad6dc", b: "#0f4f6e", lg: () => "🐟" };
   const s = document.createElement("style");
-  s.textContent = `.semh{margin:4px 0 8px;font-size:14px;opacity:.85}.chgc .semt{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;margin-bottom:4px;background:rgba(127,224,176,.22)}.chgc .semt.c{background:rgba(120,180,255,.22)}.chgc .semt.f{background:rgba(255,200,120,.22)}`;
+  s.textContent = `.sm-ov{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,14,30,.6)}
+.sm-p{width:min(520px,100%);box-sizing:border-box;max-height:calc(100dvh - 24px);overflow:auto;margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));padding:18px 14px 14px;border-radius:26px;background:#0b2a4a;color:#fff;font-family:"Nunito Sans",system-ui,sans-serif;box-shadow:0 0 0 3px #c99a4a,0 -8px 30px rgba(0,10,30,.5);text-align:left}
+.sm-hd{display:flex;align-items:center;gap:14px;margin:0 2px 10px}.sm-hd h2{margin:0;font:900 23px/1.1 "Nunito Sans",system-ui,sans-serif;color:#fff}.sm-hd p{margin:3px 0 0;font-size:13.5px;font-weight:700;color:#a9cbe6}
+.sm-hb{flex:none;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3a0,#c99a4a 45%,#7a531c);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+.sm-hb>span{width:80%;height:80%;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0a1f3a;box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
+.sm-hb>span>svg{width:100%;height:100%;display:block}.sm-hb>span>svg[viewBox="0 0 24 24"]{width:78%;height:78%}.sm-hb>span>svg.ctb-fd{position:static;width:100%;height:100%}
+.sm-hb.gd>span{background:#fff}
+.sm-ej{font-size:24px;line-height:1}.sm-hb.gd .sm-ej{font-size:30px}
+.sm-h{margin:14px 4px 8px;font:900 14px "Nunito Sans",system-ui,sans-serif;color:#8fd0f0}
+.sm-c{border-radius:20px;padding:10px 12px 8px;margin:0 0 10px;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--a) 45%,var(--b)),var(--b));border:1.5px solid color-mix(in srgb,var(--a) 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.25)}
+.sm-ch{display:flex;align-items:center;gap:10px}.sm-ch b{font-size:16.5px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.sm-l{list-style:none;margin:8px 0 2px;padding:0;display:grid;gap:6px}.sm-l li{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.1)}
+.sm-l li.f{background:rgba(0,0,0,.22);box-shadow:inset 3px 0 0 #ffb45a}
+.sm-l span{font-size:13.5px;line-height:1.35;font-weight:700;color:#fff}
+.sm-t{flex:none;display:inline-flex;align-items:center;gap:3px;margin-top:1px;padding:1px 8px 1px 5px;border-radius:999px;font:900 11px/1.6 "Nunito Sans",system-ui,sans-serif;font-style:normal;color:#fff;background:color-mix(in srgb,var(--a) 55%,#061a30);text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.sm-t svg{width:13px;height:13px}.sm-t.c{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75)}.sm-t.f{background:#c8641e;color:#fff}
+.sm-g{margin:6px 0 2px}.sm-r{display:flex;align-items:center;gap:10px;padding:6px 2px}.sm-r+.sm-r{border-top:1px solid rgba(255,255,255,.15)}.sm-r b{flex:1;min-width:0;font-size:15px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm-av{width:36px;height:36px;flex:none;color:#fff;font-weight:900}
+.sm-n{flex:none;padding:2px 10px;border-radius:999px;background:var(--a);color:var(--b);font:900 12.5px "Nunito Sans",system-ui,sans-serif;font-style:normal}
+.sm-tot{display:flex;align-items:center;gap:12px;margin:2px 0 0;padding:10px 12px;border-radius:20px;background:linear-gradient(165deg,#8a72e8,#3a3f9e);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}.sm-tot b{display:block;font-size:18px;font-weight:900}.sm-tot small{font-size:12.5px;font-weight:800;color:#e4ddff}
+.sm-vide{margin:8px 4px 14px;font-weight:700;color:#cfe6f7}
+.sm-ac{display:flex;justify-content:flex-end;margin-top:12px}.sm-ok{border:0;border-radius:999px;height:44px;padding:0 22px;font:900 15px "Nunito Sans",system-ui,sans-serif;color:#3a2410;background:linear-gradient(180deg,#ffe3a0,#d9a441);box-shadow:inset 0 -3px 0 #9a6a22,0 3px 8px rgba(0,0,0,.3)}`;
   document.head.appendChild(s);
   setTimeout(() => {
     act.semx = () => {
@@ -175522,7 +175633,57 @@ body.calm.xs-medit .znvw::after {
     } catch (e) {}
     tel();
   }, 9000);
-  window.SEM = { NV, semaine };
+  /* Bravos reçus (nw:br, rempli sans lecture Firestore de plus) : une notification « Bravos reçus » qui regroupe ceux pas encore vus
+     (nw:brv = clés déjà montrées ; au premier passage, tout l'existant est noté comme vu). La toucher ouvre le résumé (qui, combien). */
+  const brTous = () => st.get("nw:br", {}) || {};
+  const brVus = () => {
+    let v = st.get("nw:brv", null);
+    v || ((v = Object.fromEntries(Object.keys(brTous()).map((k) => [k, 1]))), st.set("nw:brv", v));
+    return v;
+  };
+  const brNeufs = () => {
+    const v = brVus();
+    return Object.entries(brTous()).filter(([k]) => !v[k]);
+  };
+  window.brVu = () => {
+    const v = brVus();
+    Object.keys(brTous()).forEach((k) => (v[k] = 1));
+    st.set("nw:brv", Object.fromEntries(Object.entries(v).slice(-2500)));
+  };
+  const parAmi = (L) => {
+    const g = {};
+    L.forEach(([k]) => {
+      const f = k.slice(0, k.indexOf("|"));
+      f && (g[f] = (g[f] || 0) + 1);
+    });
+    return Object.entries(g).sort((x, y) => y[1] - x[1]);
+  };
+  window.brNotif = () => {
+    const N = brNeufs();
+    if (!N.length) return null;
+    const A = parAmi(N),
+      n = N.length,
+      der = Math.max(...N.map(([, t]) => +t || 0)),
+      qui =
+        1 === A.length
+          ? nom(A[0][0])
+          : 2 === A.length
+            ? nom(A[0][0]) + " et " + nom(A[1][0])
+            : nom(A[0][0]) + ", " + nom(A[1][0]) + " et " + pl(A.length - 2, "autre ami", "autres amis");
+    return { id: "br:" + n + ":" + der, x: (1 === A.length ? qui + " t’a donné " : qui + " t’ont donné ") + (1 === n ? "un bravo" : n + " bravos"), v: "" };
+  };
+  window.brOpen = () => {
+    const N = brNeufs(),
+      A = parAmi(N);
+    window.brVu();
+    feuille(
+      POUCE(),
+      "Bravos reçus",
+      N.length ? pl(N.length, "nouveau bravo", "nouveaux bravos") + " depuis ta dernière visite" : "Rien de nouveau depuis ta dernière visite",
+      (A.length ? gensC("Social", "👍", A, "bravo", "bravos") : "") + total(),
+    );
+  };
+  window.SEM = { NV, semaine, groupes };
 })();
 </script><script>(() => {
   const st = xSt; // mode Noël : niveaux de fêtes séparés
@@ -243209,6 +243370,7 @@ button.nw-re:active {
     PAS = 50,
     K = 'stroke="#4a2210" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"',
     POUCE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5h2.6l2.6-6.2c1.7 0 2.7 1.2 2.4 2.9l-.6 3.3h4.6c1.3 0 2.2 1.2 1.9 2.4l-1.6 6.6c-.2 1-1.1 1.7-2.1 1.7H7.5z" fill="#ffd16a" ${K}/><rect x="2.8" y="10" width="4.4" height="11" rx="1.2" fill="#5fc0ec" ${K}/></svg>`;
+  P.POUCE = POUCE;
   const moi = () => st.get("soc:me", null);
   const nomJeu = (g) => (jeuDe(g) || {}).n || g;
   const nomAmi = (f) => {
@@ -243284,6 +243446,9 @@ button.nw-re:active {
   socMine = function () {
     try {
       SO.got && calculer();
+    } catch (e) {}
+    try {
+      SO.got && SO.uid && recus(); /* bravos reçus notés tout de suite (notification « Bravos reçus »), sans lecture de plus */
     } catch (e) {}
     return _mine.apply(this, arguments);
   };
@@ -246992,6 +247157,7 @@ body.calm .ctb * {
     return `<button class="ctb${fixe}" data-a="ctMaree" aria-label="${label}"><span class="ctb-hub" aria-hidden="true">${plage(b[0] && b[0].c)}${fl}</span><span class="ctb-tx"><b>Bouteilles à la mer</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
   }
   window.ctBouton = ctBouton;
+  window.ctLogo = () => plage("v"); // logo « Bouteilles à la mer » (plage de nuit), aussi dans Ta semaine
   window.ctMiniBouteille = bouteille; // aussi pour le compteur de la marée
   // Réglage changé : l'accueil se redessine s'il est affiché.
   addEventListener("calmos-cartes", () => {
