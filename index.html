@@ -46145,7 +46145,7 @@ add({t:'pavillon',x:PX,s:.3*sz(.07)*kW},.07);add({t:'torii',x:TX,s:.25*sz(.2)*kW
 const rk=[];for(let i=0;i<(big?3:2);i++){const x=p(G2.x0+.05,G2.x1-.05),t=p(G2.t0+.03,G2.t1-.03);if(rk.some(q=>Math.abs(q.x-x)<.1))continue;rk.push({x,t});add({t:'rocherj',x,s:.07*sz(t),sd:sd()},t)}
 const TB={cerisier:[1.3,1.45],pinj:[1.15,1.15],bambou:[.45,1.6],haiej:[1.6,.45],pagodej:[.52,.84],yukimi:[.82,.78]},cOK=(ty,x,t,s)=>{const [bw,bh]=TB[ty],kx=big?1:1.3,ky=big?.714:1.23,hw=s*kx*bw/2,ht=s*ky*bh/(1-top);for(let i=0;i<=6;i++)for(let j=0;j<=6;j++){const xx=x-hw+2*hw*i/6,tt=t-ht*j/6;if(tt<0)continue;if(inW(xx,tt,1.08)||(Math.abs(xx-cx)<cw/2+.07&&Math.abs(tt-tm)<.05))return false}return true};
 const tr=(ty,n,lo,hi,s0,ex)=>{for(let i=0;i<n;i++)for(let q=0;q<25;q++){const sp=spot(lo,hi,-.04,1.04);if(!sp)break;const s=s0*sz(sp[1])*p(.85,1.15),tt=ty=='erable'?'cerisier':ty;if(!cOK(tt,sp[0],sp[1],s))continue;add({t:tt,er:ty=='erable'?1:0,x:sp[0],s,sd:sd(),...(ex||{})},sp[1]);break}};
-tr('cerisier',big?8:4,-.02,.8,.21);tr('erable',big?4:3,-.02,.75,.2);tr('pinj',big?3:3,-.02,.7,.19);tr('bambou',big?4:2,-.02,.5,.16);tr('haiej',big?5:3,-.02,.55,.12);
+tr('cerisier',big?8:4,.012,.8,.21);tr('erable',big?4:3,.012,.75,.2);tr('pinj',big?3:3,.012,.7,.19);tr('bambou',big?4:2,.012,.5,.16);tr('haiej',big?5:3,.012,.55,.12);
 [[P1,.0],[P2,.3]].forEach(([P,o0])=>{for(let i=0;i<3;i++){const k=Math.min(P.length-2,Math.floor(r()*(P.length-1))),q=r(),x=P[k][0]+(P[k+1][0]-P[k][0])*q,t=P[k][1]+(P[k+1][1]-P[k][1])*q,dx=(r()<.5?-1:1)*.075*sz(t);if(t<.98&&free(x+dx,t))add({t:'toro',x:x+dx,s:.1*sz(t)},t)}});
 for(let i=0;i<(big?16:12);i++){const sp=spot(0,.95);if(sp)add({t:'azalee',x:sp[0],s:.08*sz(sp[1])*p(.8,1.25),cc:pk(['#f27aa8','#e8586a','#f6a0c0','#ffffff']),sd:sd()},sp[1])}
 for(let i=0;i<(big?44:28);i++){const sp=spot(0,1);if(sp)add({t:'mousse',x:sp[0],s:.05*sz(sp[1])*p(.8,1.3),sd:sd()},sp[1])}
@@ -46360,7 +46360,7 @@ const spot=(lo,hi,x0=0,x1=1)=>{for(let q=0;q<50;q++){const x=p(x0,x1),t=p(lo,hi)
 const RS=big?[.1,.24,.38,.52,.66,.8]:[.1,.28,.46,.64],tbs=[];RS.forEach(t=>[-1,1].forEach(sg=>{const s0=.13*sz(t),bw=s0*1.3*1.46;let x=px(t)+sg*(pw(t)*1.7+bw/2);for(let n=0;n<2&&x>-.06&&x<1.06;n++,x+=sg*bw*1.08){if(inB(x-bw/2,t,1.35)||inB(x+bw/2,t,1.35)||inB(x,t,1.35))continue;occ.push({x,t,w:bw});tbs.push({x,t,bw,sg});add({t:'tablepl',x,s:s0,sd:sd(),fx:1},t)}}));
 tbs.forEach(q=>{const z=r();if(z<.3)add({t:'arrosoirs',x:q.x+q.sg*q.bw*.5,s:.06*sz(q.t),cc:pk(['#5a8a6a','#8a9aa8','#c8643a'])},q.t+.014);else if(z<.55)add({t:'gens',x:q.x+p(-.25,.25)*q.bw,s:.06*sz(q.t),v:Math.floor(r()*10),ex:r()<.5},q.t-.012);else if(z<.75)add({t:'potp',x:q.x-q.sg*q.bw*.45,s:.07*sz(q.t),cc:pk(['#c8643a','#b8542a','#d8845a','#4a6a8a']),sd:sd()},q.t+.016)});
 const pl=(ty,n,lo,hi,s0,x0=-.04,x1=1.04)=>{for(let i=0;i<n;i++){const sp=spot(lo,hi,x0,x1);if(sp)add({t:ty,x:sp[0],s:s0*sz(sp[1])*p(.85,1.15),sd:sd()},sp[1])}};
-pl('bananier',big?4:2,-.03,.5,.2);pl('palmier',big?3:2,-.03,.5,.2);pl('fougere',big?4:3,-.03,.7,.17);pl('monstera',big?5:4,0,.9,.13);pl('strelitzia',big?4:2,.05,.9,.1);
+pl('bananier',big?4:2,.02,.5,.2);pl('palmier',big?3:2,.02,.5,.2);pl('fougere',big?4:3,.02,.7,.17);pl('monstera',big?5:4,0,.9,.13);pl('strelitzia',big?4:2,.05,.9,.1);
 for(let i=0;i<(big?2:1);i++){const sp=spot(.05,.7);if(sp)add({t:'perchoir',x:sp[0],s:.11*sz(sp[1]),cc:pk(['#d8302a','#2f7ad0','#3fae5a'])},sp[1])}
 {const t=p(.25,.75),x=px(t)+(r()<.5?-1:1)*(pw(t)*1.5+.07*sz(t));if(!inB(x,t,1.3))add({t:'bancs',x,s:.1*sz(t)},t)}
 for(let i=0;i<(big?2:1);i++){const sp=spot(.1,.8);if(sp){add({t:'etabli',x:sp[0],s:.13*sz(sp[1])},sp[1]);if(r()<.6)add({t:'sac',x:sp[0]+(r()<.5?-1:1)*.08*sz(sp[1]),s:.05*sz(sp[1])},sp[1]+.012)}}
@@ -46485,7 +46485,13 @@ const vx=W*.5,vy=gy-H*.25;for(let i=-14;i<=14;i++){const xb=W/2+i*W*.09;b+=`<pat
 for(let k=0;k<(big?14:6);k++){const t=p(0,1);b+=`<path d="M${f(p(0,W))} ${f(Yp(t))}h${f(u*.06)}" stroke="#3e2616" stroke-width="${f(u*.0018)}"/>`}
 b+=`<ellipse cx="${f(wx)}" cy="${f(Yp(.12))}" rx="${f(ww*1.1)}" ry="${f(sy*.08)}" fill="url(#lwl)"/>`;
 const rx=X(rug.x),ry=Yp(rug.t),rw=rug.rx*W,rh2=rug.ry*sy,rc=['#7a2a2a','#2a3a6a','#3a5a4a'][Math.floor(r()*3)];b+=`<ellipse cx="${f(rx)}" cy="${f(ry+rh2*.05)}" rx="${f(rw*1.02)}" ry="${f(rh2*1.04)}" fill="#2a1a10" opacity=".4"/><ellipse cx="${f(rx)}" cy="${f(ry)}" rx="${f(rw)}" ry="${f(rh2)}" fill="${rc}"/><ellipse cx="${f(rx)}" cy="${f(ry)}" rx="${f(rw*.88)}" ry="${f(rh2*.84)}" fill="none" stroke="#e8c060" stroke-width="${f(u*.004)}"/><ellipse cx="${f(rx)}" cy="${f(ry)}" rx="${f(rw*.78)}" ry="${f(rh2*.72)}" fill="${dk(rc,.15)}"/><ellipse cx="${f(rx)}" cy="${f(ry)}" rx="${f(rw*.3)}" ry="${f(rh2*.28)}" fill="none" stroke="#e8c060" stroke-width="${f(u*.003)}"/>`;
-(B.run||[]).forEach((q,i)=>{const cx=X(q.x),cy=Yp(q.t),w=q.w*W,h=q.h*sy,c=['#6a2a3a','#2a4a6a','#5a4a2a'][(i+Math.floor(q.x*10))%3];b+=`<rect x="${f(cx-w/2)}" y="${f(cy-h/2+h*.1)}" width="${f(w)}" height="${f(h)}" rx="${f(u*.004)}" fill="#1a100a" opacity=".35"/><rect x="${f(cx-w/2)}" y="${f(cy-h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(u*.004)}" fill="${c}"/><rect x="${f(cx-w/2+u*.008)}" y="${f(cy-h/2+u*.006)}" width="${f(w-u*.016)}" height="${f(h-u*.012)}" fill="none" stroke="#e8c060" stroke-width="${f(u*.003)}"/>`;for(let k=0;k<5;k++){const yy=cy-h/2+h*(k+.5)/5,d=w*.16;b+=`<path d="M${f(cx)} ${f(yy-d*1.4)}L${f(cx+d)} ${f(yy)}L${f(cx)} ${f(yy+d*1.4)}L${f(cx-d)} ${f(yy)}Z" fill="none" stroke="#e8c060" stroke-width="${f(u*.0018)}" opacity=".55"/><circle cx="${f(cx)}" cy="${f(yy)}" r="${f(d*.25)}" fill="#e8c060" opacity=".45"/>`}for(let k=0;k<8;k++){const yy=cy-h/2+h*(k+.5)/8;b+=`<path d="M${f(cx-w/2)} ${f(yy)}h${f(-u*.006)}M${f(cx+w/2)} ${f(yy)}h${f(u*.006)}" stroke="#e8d8b0" stroke-width="${f(u*.0015)}"/>`}});
+// tapis de l'allée en perspective : ses bords filent vers le même point que les lattes du plancher
+(B.run||[]).forEach((q,i)=>{const cx=X(q.x),cy=Yp(q.t),h=q.h*sy,y0=cy-h/2,y1=cy+h/2,wb=q.w*W*1.18,k=y=>(y-vy)/(y1-vy),wy=y=>wb*k(y),c=['#6a2a3a','#2a4a6a','#5a4a2a'][(i+Math.floor(q.x*10))%3],tz=(ya,yb,m)=>{const a=wy(ya)/2-m*k(ya),b2=wy(yb)/2-m*k(yb);return`M${f(cx-a)} ${f(ya)}L${f(cx+a)} ${f(ya)}L${f(cx+b2)} ${f(yb)}L${f(cx-b2)} ${f(yb)}Z`},bm=u*.008;
+ b+=`<path d="${tz(y0+h*.02,y1+h*.03,0)}" fill="#1a100a" opacity=".35"/><path d="${tz(y0,y1,0)}" fill="${c}"/><path d="${tz(y0+bm*k(y0)*.8,y1-bm*.8,bm)}" fill="none" stroke="#e8c060" stroke-width="${f(u*.003)}"/>`;
+ // losanges : plus petits et plus serrés vers le fond
+ const n=5,ty=q=>{const a=k(y0),z=k(y1),kk=a+(z-a)*q;return vy+kk*(y1-vy)};for(let m=0;m<n;m++){const yy=ty((m+.5)/n),sc=k(yy),d=wb*.16*sc,dh=d*1.4*Math.min(1,(ty((m+1)/n)-ty(m/n))/(d*3.2));b+=`<path d="M${f(cx)} ${f(yy-dh)}L${f(cx+d)} ${f(yy)}L${f(cx)} ${f(yy+dh)}L${f(cx-d)} ${f(yy)}Z" fill="none" stroke="#e8c060" stroke-width="${f(u*.0018*Math.max(.6,sc))}" opacity=".55"/><circle cx="${f(cx)}" cy="${f(yy)}" r="${f(d*.25)}" fill="#e8c060" opacity=".45"/>`}
+ for(let m=0;m<8;m++){const yy=ty((m+.5)/8),hw=wy(yy)/2,fr=u*.006*k(yy);b+=`<path d="M${f(cx-hw)} ${f(yy)}h${f(-fr)}M${f(cx+hw)} ${f(yy)}h${f(fr)}" stroke="#e8d8b0" stroke-width="${f(u*.0015)}"/>`}});
+
 for(let a=0;a<6.28;a+=.4)b+=`<circle cx="${f(rx+Math.cos(a)*rw*.83)}" cy="${f(ry+Math.sin(a)*rh2*.78)}" r="${f(u*.004)}" fill="#e8c060"/>`;
 return{defs,back:b,front:`<rect width="${W}" height="${H}" fill="#ffb860" opacity=".05"/><rect width="${W}" height="${H}" fill="url(#lvi)"/>`,band:H,nomask:[]}}
 function anL(W,H,u,r,big,lay,L){const p=(a,b)=>a+r()*(b-a);let w=`<defs><radialGradient id="llg"><stop offset="0" stop-color="#ffd890" stop-opacity=".75"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/></radialGradient></defs>`;
@@ -111142,7 +111148,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1979 · gs1231";
+const APPV = "v1980 · gs1232";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -174985,6 +174991,7 @@ body.calm.xs-medit .znvw::after {
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
     ["2026-12-19", "c", "🔍", "Regarde bien : les 12 premiers niveaux ont 4 objets ou différences, les Différences du début sont bien plus visibles (objet remplacé, couleur franche, plus de vert sur vert) et toucher un objet ne valide plus son voisin."],
+    ["2026-12-19", "c", "🌴", "Regarde bien : le tapis de la bibliothèque suit la perspective, et les arbres de la serre et du jardin japonais touchent bien le sol."],
     ["2026-12-19", "n", "🔎", "Différences : de nouvelles sortes au fil des niveaux, fenêtres allumées ou éteintes, pois et rayures, une bûche ou une planche en moins, une porte qui manque, un panneau penché."],
     ["2026-12-19", "f", "🏒", "Air hockey : le jeu en ligne marche de nouveau, les boutons Créer un code, Entrer un code et Jouer répondent."],
     ["2026-12-19", "n", "🎉", "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir."],
