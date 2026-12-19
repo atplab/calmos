@@ -2,7 +2,8 @@
    entourés de T("…"). Chaque autre langue est un fichier shared/langues/<code>.js qui ajoute
    LANGUES.<code> = { nom, mots: { "texte français": "traduction", … } }.
    - T("Bonjour {n}", {n: 3}) : traduit puis remplace {n}. Texte absent du dictionnaire = français gardé.
-   - Langue choisie dans Réglages (clé "langue") ; sans choix : langue du téléphone si elle est « prête », sinon français.
+   - Langue choisie dans Réglages (clé "langue") ; sans choix : français (v1966, à sa demande). Si le téléphone est
+     dans une autre langue, shared/core/langue-depart.js propose le choix au premier démarrage (français recommandé).
    - Changer de langue recharge l'app (les textes sont lus au démarrage).
    - Contenu propre à une langue (dictionnaires des jeux de mots, citations, voix…) : Langue.contenu(id) dit si le jeu
      a son contenu dans la langue active (registre LANGUES.<code>.jeux). */
@@ -16,10 +17,8 @@ const Langue = (() => {
       return null;
     }
   };
-  const du_tel = () => {
-    const l = ((navigator.languages && navigator.languages[0]) || navigator.language || "fr").slice(0, 2).toLowerCase();
-    return LANGUES[l] && LANGUES[l].pret ? l : "fr";
-  };
+  const tel = () => ((navigator.languages && navigator.languages[0]) || navigator.language || "fr").slice(0, 2).toLowerCase();
+  const du_tel = () => "fr";
   const actif = () => {
     if (code) return code;
     const c = choisie();
@@ -33,6 +32,8 @@ const Langue = (() => {
     get code() {
       return actif();
     },
+    tel,
+    choisie,
     liste: () => Object.keys(LANGUES).map((k) => [k, LANGUES[k].nom, !!LANGUES[k].pret]),
     choisir(c) {
       if (!LANGUES[c] || c === actif()) return;
