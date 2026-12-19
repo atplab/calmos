@@ -47062,7 +47062,7 @@ const CT={
   lagon:{nom:'Le lagon',scene:(...a)=>lagon(...a),gen:(sd,b)=>genA(sd,b),o:()=>({}),T:[['tuba','tuba',40],['ukulele','ukulélé',36],['collier','collier',40],['ananas','ananas',40],['palmes','palmes',38],['cocktail','cocktail',40],['gecko','gecko',38],['tiki','tiki',40],['hibiscus','hibiscus',40],['mangue','mangue',40],['pagaie','pagaie',36],['glaciere','glacière',40]]},
   fete:{nom:'La fête foraine',scene:(...a)=>fete(...a),gen:(sd,b)=>genF(sd,b),o:()=>({}),T:[['popcorn','pop-corn',40],['ticket','ticket',40],['canard','canard',38],['couronne','couronne',40],['glace','glace',38],['trompette','trompette',40],['hotdog','hot-dog',40],['lapin','lapin',38],['sacpois','poisson',38],['sucette','sucette',38],['quille','quille',36],['bulles','bulles',38]]}},
  DIFF:{Facile:0,Normal:1,Difficile:2,Expert:3},
- d(N,diff){if(diff&&diff!='Auto')return CT.DIFF[diff];N=Math.max(1,N|0);return N<=20?(N-1)/19:Math.min(2,1+(N-20)/480)},
+ d(N,diff){if(diff&&diff!='Auto')return CT.DIFF[diff];N=Math.max(1,N|0);return N<=12?0:N<=32?(N-12)/20:Math.min(2,1+(N-32)/480)},
  graine(m,N,mode){let h=2166136261;for(const c of m+'|'+N+'|'+mode){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0)%999983+1},
  config(m,N,diff,mode){const d=CT.d(N,diff),n=Math.round(4+2*d),graine=CT.graine(m,N,mode),M=CT.MONDES[m],r=R(graine+97),pool=M.T.map(e=>e[0]);for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   return{m,N,diff:diff||'Auto',d,n,graine,T:mode=='dif'?[]:pool.slice(0,n),sc:(d<=1?1.32-.17*d:d<=2?1.15-.2*(d-1):.95-.15*(d-2))*(m=='foret'&&d<2?1.12:1),oc:d<.5||(m=='foret'&&d<1.5)?0:d<1.9?1:2}},
@@ -47074,20 +47074,33 @@ const CT={
   let C=L0.map((o,i)=>({o,i})).filter(({o,i})=>!(sauf&&sauf.includes(i))&&!(o.t=='aqf'&&!o.gr)&&!o.oc&&!o.cr&&!(d<.3&&(o.s<.06||THC.has(o.t)&&o.s<.1))&&o.x>.07&&o.x<.93&&o.y>.12&&!inUI(o.x,o.y,0)&&!inUI(o.x,o.y-o.s*.6,0)&&o.s>.025);const CB=C.filter(({o,i})=>!hid(o,i,.45)).sort((a,b)=>b.o.s-a.o.s);C=C.filter(({o,i})=>!hid(o,i,d<.5?.12:.3));
   C.sort((a,b)=>b.o.s-a.o.s);const CA=C.slice(),a0=d<2?0:Math.floor(C.length*Math.min(.55,(d-2)*.4+.15)),w=Math.max(c.n*3,Math.floor(C.length*(d<1?.3:d<2?.4:.45)));C=C.slice(a0,a0+w);
   const VIV=['#d8443c','#3f8fd0','#f2c230','#9a5ad0','#3fae8a','#ff8c3a'],pick=[],C0=C.slice();
-  for(const [P0,dm] of[[C0,.13],[C0,.09],[C0,.06],[C0,.035],[CA,.05],[CA,.03],[CA,.015],[CB,.03],[CB,.015]]){C=P0.filter(q=>!pick.some(p=>p.i==q.i));while(pick.length<c.n&&C.length){const k=Math.floor(r()*C.length),q=C.splice(k,1)[0];if(pick.some(p=>Math.hypot(p.o.x-q.o.x,(p.o.y-q.o.y)*1.1)<dm))continue;
+  // différences flagrantes (objet remplacé par un autre, couleur franche) : la plupart au début, de plus en plus rares en montant
+  const nF=Math.round(c.n*.8*Math.exp(-.9*d)),hx=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)),CF=L0.map((o,i)=>({o,i})).filter(({o,i})=>!(sauf&&sauf.includes(i))&&o.t!='aqf'&&!o.oc&&!o.cr&&o.x>.07&&o.x<.93&&o.y>.12&&!inUI(o.x,o.y,0)&&!inUI(o.x,o.y-o.s*.6,0)&&o.s>=.045&&!hid(o,i,.12));
+  SWU=new Set();while(pick.length<nF&&CF.length){const q=CF.splice(Math.floor(r()*CF.length),1)[0],o=q.o;if(pick.some(p=>Math.hypot(p.o.x-o.x,(p.o.y-o.y)*1.1)<.1))continue;const fo=[],sw=SWP(o,M,W,H,u,r,z=>cov(z,q.i));if(sw)fo.push(sw);
+   if(VCC(o)>.3){const c0=hx(o.cc||'#888888'),e=x=>hx(x).reduce((s,v,i)=>s+(v-c0[i])**2,0),cv=VIV.filter(x=>x!=o.cc).sort((a,b)=>e(b)-e(a));fo.push(['cc',cv[Math.floor(r()*2)]])}
+   if(fo.length){const mu=fo.length>1&&r()<.45?fo[1]:fo[0];if(mu[0]=='sw')SWU.add(mu[1]);pick.push({...q,mu})}}SWU=null;
+  let ip=-1;for(const [P0,dm] of[[C0,.13],[C0,.09],[C0,.06],[C0,.035],[CA,.05],[CA,.03],[CA,.015],[CB,.03],[CB,.015]]){ip++;C=P0.filter(q=>!pick.some(p=>p.i==q.i));while(pick.length<c.n&&C.length){const k=Math.floor(r()*C.length),q=C.splice(k,1)[0];if(pick.some(p=>Math.hypot(p.o.x-q.o.x,(p.o.y-q.o.y)*1.1)<dm))continue;
    const o=q.o,base=sv(o),cc=o.cc||'#888888',col=VIV.filter(x=>x!=o.cc),ok=[];
    if(VCC(o)>(d<2?.3:.22))ok.push(d<2?['cc',col[Math.floor(r()*col.length)]]:['cc',mix(cc,col[Math.floor(r()*col.length)],d<2.5?.65:.45)]);
    if(d>=.5&&FLV.has(o.t)&&o.s>.07)ok.push(['fl']);
-   ok.push(['s',d<1?1.65:d<2?1.5:d<2.5?1.3:1.2]);if(d>=1)ok.push(['x',(r()<.5?-1:1)*(d<2?.07:.04)]);ok.push(['del']);if(d<2)ok.push(['del']);if(d<1&&VCC(o)>.3)ok.push(['cc',col[0]]);
+   ok.push(['s',d<1?1.65:d<2?1.5:d<2.5?1.3:1.2]);if(d>=1)ok.push(['x',(r()<.5?-1:1)*(d<2?.07:.04)]);ok.push(['del']);if(d>=1&&d<2)ok.push(['del']);if(d<1&&VCC(o)>.3)ok.push(['cc',col[0]]);
    const mu=ok[Math.floor(r()*ok.length)];if(mu[0]=='cc'&&mu[1]==o.cc)continue;pick.push({...q,mu})}}
-  const mod=L=>{pick.forEach(({i,mu})=>{const o=L[i];if(mu[0]=='cc')o.cc=mu[1];else if(mu[0]=='fl')o.fl=!o.fl;else if(mu[0]=='s')o.s*=mu[1];else if(mu[0]=='x')o.x+=mu[1]});pick.filter(p=>p.mu[0]=='del').map(p=>p.i).sort((a,b)=>b-a).forEach(i=>L.splice(i,1))};
+  const mod=L=>{pick.forEach(({i,mu})=>{const o=L[i];if(mu[0]=='cc')o.cc=mu[1];else if(mu[0]=='sw')SWA(o,mu);else if(mu[0]=='fl')o.fl=!o.fl;else if(mu[0]=='s')o.s*=mu[1];else if(mu[0]=='x')o.x+=mu[1]});pick.filter(p=>p.mu[0]=='del').map(p=>p.i).sort((a,b)=>b-a).forEach(i=>L.splice(i,1))};
   const mA=L=>{};mA.marks=[];mod.marks=[];
   const A=M.scene(c.graine,W,H,mA,0,1),B=M.scene(c.graine,W,H,mod,0,1);
-  const diffs=pick.map(({o,i,mu})=>{const x=o.x+(mu[0]=='x'?mu[1]/2:0),k=mu[0]=='s'?Math.max(1,mu[1]):1;const b={...o};if(mu[0]=='cc')b.cc=mu[1];else if(mu[0]=='fl')b.fl=!b.fl;else if(mu[0]=='s')b.s*=mu[1];else if(mu[0]=='x')b.x+=mu[1];const dw=z=>z&&[z.x*W,z.y*H,z.s*u,z];return{i,x:x*W,y:o.y*H-o.s*u*.42*k,r:o.s*u*.5*k+10,quoi:mu[0],t:o.t,vcc:mu[0]=='cc'?VCC(o):null,vfl:mu[0]=='fl'?VFL(o):null,cov:cov(o,L0.indexOf(o)),dA:dw(o),dB:mu[0]=='del'?null:dw(b)}});
+  const diffs=pick.map(({o,i,mu})=>{const x=o.x+(mu[0]=='x'?mu[1]/2:0),k=mu[0]=='s'?Math.max(1,mu[1]):mu[0]=='sw'?Math.max(1,mu[3]):1;const b={...o};if(mu[0]=='cc')b.cc=mu[1];else if(mu[0]=='sw')SWA(b,mu);else if(mu[0]=='fl')b.fl=!b.fl;else if(mu[0]=='s')b.s*=mu[1];else if(mu[0]=='x')b.x+=mu[1];const dw=z=>z&&[z.x*W,z.y*H,z.s*u,z];return{i,x:x*W,y:o.y*H-o.s*u*.42*k,r:o.s*u*.5*k+10,quoi:mu[0],t:o.t,vcc:mu[0]=='cc'?VCC(o):null,vfl:mu[0]=='fl'?VFL(o):null,cov:cov(o,L0.indexOf(o)),dA:dw(o),dB:mu[0]=='del'?null:dw(b)}});
   return{A,B,diffs,cfg:{...c,n:pick.length}}}finally{CTX=null}}
 };
 
 const VSH=svg=>{const out=[];(svg.match(/<(rect|ellipse|circle|path|polygon)\b[^>]*>/g)||[]).forEach(t=>{const g=k=>{const m=t.match(new RegExp(' '+k+'="([^"]*)"'));return m?m[1]:null},n=k=>parseFloat(g(k))||0;let x0,y0,x1,y1;if(/^<rect/.test(t)){x0=n('x');y0=n('y');x1=x0+n('width');y1=y0+n('height')}else if(/^<(ellipse|circle)/.test(t)){const rx=g('rx')!=null?n('rx'):n('r'),ry=g('ry')!=null?n('ry'):n('r');x0=n('cx')-rx;x1=n('cx')+rx;y0=n('cy')-ry;y1=n('cy')+ry}else{const v=((g('d')||g('points')||'').match(/-?\d*\.?\d+/g)||[]).map(Number);if(v.length<4)return;const X=v.filter((_,i)=>i%2==0),Y=v.filter((_,i)=>i%2);x0=Math.min(...X);x1=Math.max(...X);y0=Math.min(...Y);y1=Math.max(...Y)}const op=parseFloat((t.match(/ opacity="([^"]*)"/)||[])[1]||'1');if(/fill="none"/.test(t)&&!/stroke=/.test(t))return;out.push({t,a:Math.max(0,x1-x0)*Math.max(0,y1-y0)*(/fill="none"/.test(t)?.15:1)*op,cx:(x0+x1)/2,x0,x1})});return out};
+// objet remplacé par un autre objet du monde (objets à trouver), à taille et silhouette proches, posé au même endroit
+const BB={},BBX=(t,o)=>{const k=t+'|'+(o&&o.t==t?o.v||'':'');if(BB[k])return BB[k];const ex=(X)=>{let x0=1e9,x1=-1e9,y0=1e9;(D[t](X,X,50,{...(o&&o.t==t?o:{}),fl:false}).match(/<(rect|ellipse|circle|path|polygon)\b[^>]*>/g)||[]).forEach(e=>{if(/#050d14/.test(e))return;const v=VSH(e)[0];if(!v)return;const g=k=>{const m=e.match(new RegExp(' '+k+'="([^"]*)"'));return m?parseFloat(m[1])||0:0};let ya;if(/^<rect/.test(e))ya=g('y');else if(/^<(ellipse|circle)/.test(e))ya=g('cy')-(/ ry=/.test(e)?g('ry'):g('r'));else{const n=((e.match(/ (d|points)="([^"]*)"/)||[])[2]||'').match(/-?\d*\.?\d+/g)||[];ya=Math.min(...n.filter((_,i)=>i%2).map(Number))}x0=Math.min(x0,v.x0);x1=Math.max(x1,v.x1);y0=Math.min(y0,ya)});return[x0,x1,y0]};
+ let b=null;try{const a=ex(100),c=ex(300);if(a[1]>a[0])b=Math.abs(c[2]-a[2])>100?[(a[1]-a[0])/50,(100-a[2])/50]:[(a[1]-a[0])/100,-a[2]/100]}catch(e){}if(b&&!(b[1]>0))b=null;return BB[k]=b};
+const NTG=new Set('kite baudruche bulles chochin'.split(' ')),NSW=new Set('guirl gens pont mare fontaine kiosque statue pieu sup kayak pirogue barque bouee nenu boat voilier chalutier lily epave aqf fil fanion lampad reverbere poteaul'.split(' '));
+const SWP=(o,M,W,H,u,r,fc)=>{if(o.s<.035||o.s>.16||o.on||o.fx||o.k||NSW.has(o.t)||THA.has(o.t)||WAT[o.t]||!M.T)return null;const b0=BBX(o.t,o);if(!b0||b0[1]<.3||b0[1]*o.s*u/H>.13)return null;const P=M.T.map(e=>e[0]).filter(t=>t!=o.t&&D[t]&&!NTG.has(t)&&!(SWU&&SWU.has(t)));for(let i=P.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[P[i],P[j]]=[P[j],P[i]]}
+ let best=null;for(const t of P.slice(0,5)){const b=BBX(t);if(!b)continue;const ar=(b[0]/b[1])/(b0[0]/b0[1]),e=Math.abs(Math.log(ar));if(!best||e<best[0])best=[e,t,b]}if(!best||best[0]>1.1)return null;
+ const [,t,b]=best,hu=b[1]*u/H,k=Math.max(1,Math.min(1.8,Math.max(b0[0]/b[0],b0[1]/b[1]))),s=Math.min(.11/hu,Math.max(o.s*k,.07/hu)),top=o.y-s*b[1]*u/H;if(top<.03||inUI(o.x,top,0)||inUI(o.x,o.y-s*b[1]*u/H*.5,0)||Math.abs(s*b[0]*u/W/2)>Math.min(o.x,1-o.x)||fc&&fc({...o,t,s})>.12)return null;return['sw',t,s,k]};
+let SWU=null;const SWA=(o,mu)=>{['cc','v','n','c','c2','dw','ex'].forEach(k=>delete o[k]);o.t=mu[1];o.s=mu[2]};
 const VCC=o=>{try{const A=VSH(D[o.t](100,100,50,{...o,cc:'#ff0000'})),B=VSH(D[o.t](100,100,50,{...o,cc:'#0000ff'}));if(A.length!=B.length)return 1;let ch=0,tot=0;A.forEach((e,i)=>{tot+=e.a;if(e.t!==B[i].t)ch+=e.a});return tot?ch/tot:0}catch(e){return 0}};
 // miroir seulement pour les objets nettement tournés d'un côté (animaux de profil, véhicules, verseurs…) : l'inversion doit se voir à l'œil nu
 const FLV=new Set('fox lapin lievre canard chat chatdort escargot toucan colibri pigeon coq poule gull mesange tortue phoque gecko cameleon cigogne hippo souris velo brouette charrette chariot chariotl traineau boat camionf sousmarin luge theiere tetsubin arros arrosoirs canne botte patin maneki'.split(' '));
@@ -111076,7 +111089,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1976 · gs1228";
+const APPV = "v1977 · gs1229";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -174918,6 +174931,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-19", "c", "🔍", "Regarde bien : les 12 premiers niveaux ont 4 objets ou différences, et les Différences du début sont bien plus visibles (objet remplacé, couleur franche)."],
     ["2026-12-19", "f", "🏒", "Air hockey : le jeu en ligne marche de nouveau, les boutons Créer un code, Entrer un code et Jouer répondent."],
     ["2026-12-19", "n", "🎉", "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir."],
     ["2026-12-19", "c", "🔤", "Mot du jour : le classement Global montre tous les joueurs, et tes amis restent affichés à Aujourd’hui et Hier. En Privé, les résultats des amis sont cachés."],
