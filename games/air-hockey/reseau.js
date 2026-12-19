@@ -4,7 +4,8 @@
    ahr/<code>/p/g (réponse de l'invité), écrits UNE fois chacun après le ramassage ICE (3 s au plus, candidats
    dans le SDP), lus par un seul onSnapshot de document, supprimés dès que les canaux sont ouverts.
    ≈ 6 opérations par partie (2 écritures, 2 à 4 lectures, 2 suppressions), 0 pendant le jeu : AHNET.etat().ops.
-   Revanche : passe par « ctl », aucune opération Firestore. */
+   Revanche : passe par « ctl », aucune opération Firestore.
+   Aussi utilisé par le billard en ligne en direct (v1977, games/billard/en-ligne-direct.js) avec o.libre. */
 window.AHNET = (function () {
   const V = 2,
     ALPHA = "abcdefghjkmnpqrstuvwxyz23456789",
@@ -138,6 +139,7 @@ window.AHNET = (function () {
         if (n.distant || !m || m.v !== V || typeof m.sdp !== "string") return;
         if (n.role === "g") {
           if (m.k !== "offer" || (n.ami && m.u !== n.ami) || Date.now() - (+m.t || 0) > 12e5) return;
+          if (n.cb.sauf && m.s === n.cb.sauf) return; // offre déjà essayée sans succès (billard)
           n.s = String(m.s || "");
         } else if (m.k !== "answer" || m.s !== n.s) return;
         n.distant = 1;
@@ -203,7 +205,7 @@ window.AHNET = (function () {
   async function rejoindre(o) {
     const n = await demarrer(o, "g");
     n.pc.ondatachannel = (e) => canal(n, e.channel);
-    minuter(n, 2e4, "delai");
+    minuter(n, o.attente || 2e4, "delai"); // billard : o.attente plus long (l'hôte peut arriver après)
     ecouter(n);
     return n;
   }
@@ -216,8 +218,8 @@ window.AHNET = (function () {
     envoyerEtat: (m) => N && N.envoyerEtat(m),
     envoyerCtl: (m) => N && N.envoyerCtl(m),
     fermer: () => nettoyer(N),
-    etat: () => {
-      const x = N || D;
+    etat: (n) => {
+      const x = n || N || D;
       return (
         x && {
           role: x.role,
