@@ -46388,8 +46388,9 @@ b+=`<path d="M0 ${f(ah*.6)}Q${f(W/2)} ${f(-ah*.5)} ${W} ${f(ah*.6)}" stroke="#f4
 for(let i=0;i<(big?40:14);i++){const x=p(0,W),y=gy-u*p(0,.06);b+=`<path d="M${f(x)} ${f(gy)}Q${f(x+u*p(-.03,.03))} ${f(y)} ${f(x+u*p(-.05,.05))} ${f(y-u*p(.02,.06))}" stroke="${r()<.5?'#3f7a3a':'#5a9a4a'}" stroke-width="${f(u*p(.006,.014))}" fill="none" stroke-linecap="round"/>`}
 b+=`<rect y="${f(gy)}" width="${W}" height="${f(H-gy)}" fill="url(#sgr)"/>`;
 for(let i=0;i<(big?90:26);i++){const x=p(0,W),y=gy+p(.02,1)*(H-gy),rr=u*p(.004,.012);b+=`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rr)}" ry="${f(rr*.45)}" fill="${r()<.5?'#3a5a2a':'#6a5a3a'}" opacity=".6"/>`}
-let pl=`M${f(X(px(-.02)-.06*sz(0)*1.15))} ${f(Yp(-.02))}`,pr='';for(let t=-.02;t<=1.06;t+=.02){pl+=`L${f(X(px(t)-.06*sz(t)*1.15))} ${f(Yp(t))}`;pr=`L${f(X(px(t)+.06*sz(t)*1.15))} ${f(Yp(t))}`+pr}b+=`<path d="${pl}${pr}Z" fill="#b8805a"/>`;
-for(let t=0;t<1.06;t+=.035){const w=.06*sz(t)*1.15,c=px(t);b+=`<path d="M${f(X(c-w))} ${f(Yp(t))}H${f(X(c+w))}" stroke="#8a5a3a" stroke-width="${f(u*.002)}"/>`;const o=Math.round(t/.035)%2?.5:0;for(let q=-1+o;q<1;q+=1)b+=`<path d="M${f(X(c+w*q))} ${f(Yp(t))}V${f(Yp(t+.035))}" stroke="#8a5a3a" stroke-width="${f(u*.0018)}"/>`}
+// l'allée s'arrête un peu avant la vitre du fond, au bout arrondi (elle ne monte plus sur la vitre)
+const T0=.045;let pl=`M${f(X(px(T0)-.06*sz(T0)*1.15))} ${f(Yp(T0))}`,pr='';for(let t=T0;t<=1.06;t+=.02){pl+=`L${f(X(px(t)-.06*sz(t)*1.15))} ${f(Yp(t))}`;pr=`L${f(X(px(t)+.06*sz(t)*1.15))} ${f(Yp(t))}`+pr}b+=`<path d="${pl}${pr}Q${f(X(px(T0)))} ${f(Yp(T0-.03))} ${f(X(px(T0)-.06*sz(T0)*1.15))} ${f(Yp(T0))}Z" fill="#b8805a"/>`;
+for(let t=T0;t<1.06;t+=.035){const w=.06*sz(t)*1.15,c=px(t);b+=`<path d="M${f(X(c-w))} ${f(Yp(t))}H${f(X(c+w))}" stroke="#8a5a3a" stroke-width="${f(u*.002)}"/>`;const o=Math.round(t/.035)%2?.5:0;for(let q=-1+o;q<1;q+=1)b+=`<path d="M${f(X(c+w*q))} ${f(Yp(t))}V${f(Yp(t+.035))}" stroke="#8a5a3a" stroke-width="${f(u*.0018)}"/>`}
 b+=`<path d="${pl.replace('M','M')}" stroke="#6a7a4a" stroke-width="${f(u*.006)}" fill="none"/><path d="M${pr.slice(1)}" stroke="#6a7a4a" stroke-width="${f(u*.006)}" fill="none"/>`;
 const bx=X(bs.x),by=Yp(bs.t),brx=bs.rx*W,bry=bs.ry*sy;b+=`<ellipse cx="${f(bx)}" cy="${f(by+bry*.08)}" rx="${f(brx*1.12)}" ry="${f(bry*1.2)}" fill="#8a8478"/><ellipse cx="${f(bx)}" cy="${f(by)}" rx="${f(brx*1.08)}" ry="${f(bry*1.1)}" fill="#b4ae9e"/><ellipse cx="${f(bx)}" cy="${f(by+bry*.04)}" rx="${f(brx)}" ry="${f(bry)}" fill="url(#swa)"/>`;
 for(let i=0;i<(big?5:3);i++){const a=p(0,6.28),d=Math.sqrt(r())*.7,cx=bx+Math.cos(a)*brx*d,cy=by+Math.sin(a)*bry*d,rr=u*.016*sz(bs.t);b+=`<path d="M${f(cx)} ${f(cy)}L${f(cx+rr)} ${f(cy-rr*.1)}A${f(rr)} ${f(rr*.4)} 0 1 1 ${f(cx+rr*.9)} ${f(cy+rr*.2)}Z" fill="${r()<.5?'#4a8a40':'#5a9a4a'}"/>`;if(r()<.4)b+=`<circle cx="${f(cx-rr*.3)}" cy="${f(cy-rr*.2)}" r="${f(rr*.25)}" fill="#f6b4d0"/>`}
@@ -111148,7 +111149,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1980 · gs1232";
+const APPV = "v1981 · gs1233";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -174991,7 +174992,7 @@ body.calm.xs-medit .znvw::after {
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
     ["2026-12-19", "c", "🔍", "Regarde bien : les 12 premiers niveaux ont 4 objets ou différences, les Différences du début sont bien plus visibles (objet remplacé, couleur franche, plus de vert sur vert) et toucher un objet ne valide plus son voisin."],
-    ["2026-12-19", "c", "🌴", "Regarde bien : le tapis de la bibliothèque suit la perspective, et les arbres de la serre et du jardin japonais touchent bien le sol."],
+    ["2026-12-19", "c", "🌴", "Regarde bien : le tapis de la bibliothèque suit la perspective, l’allée de la serre s’arrête avant la vitre, et les arbres de la serre et du jardin japonais touchent bien le sol."],
     ["2026-12-19", "n", "🔎", "Différences : de nouvelles sortes au fil des niveaux, fenêtres allumées ou éteintes, pois et rayures, une bûche ou une planche en moins, une porte qui manque, un panneau penché."],
     ["2026-12-19", "f", "🏒", "Air hockey : le jeu en ligne marche de nouveau, les boutons Créer un code, Entrer un code et Jouer répondent."],
     ["2026-12-19", "n", "🎉", "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir."],
