@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-19", "n", "🏒", "Air hockey : la rondelle tombe sur la table au début de la partie et après chaque but, avec un petit rebond, au lieu du compte à rebours.", "Air hockey"],
     ["2026-12-19", "n", "🧀", "Pêche : le Roi des fromages peut sortir d’un coffre comme les autres légendaires, et un coffre peut maintenant donner un poisson épique du monde où tu pêches à la place des 50 bulles."],
     ["2026-12-19", "c", "🫧", "Bien joué : la victoire s’ouvre dans une grande bulle par-dessus ton plateau, avec un bouton Salon pour revenir au salon du jeu, et une petite bulle de la couleur de la bouteille quand tu en gagnes une."],
     ["2026-12-19", "c", "🔍", "Regarde bien : les 12 premiers niveaux ont 4 objets ou différences, les Différences du début sont bien plus visibles (objet remplacé, couleur franche, plus de vert sur vert) et toucher un objet ne valide plus son voisin."],

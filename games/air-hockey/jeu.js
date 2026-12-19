@@ -3,6 +3,19 @@ const AHN = 20;
 const AHH = 1.7;
 const AHR = 0.042;
 const AHM = 0.072;
+/* Chute de la rondelle (début de partie et après un but) : AHDT secondes avant qu'elle soit jouable.
+   r = temps restant : >1,25 invisible, 1,25→0,9 apparaît en hauteur, 0,9→0,65 plane, 0,65→0,25 tombe, puis rebondit. */
+const AHDT = 1.5;
+const ahDropR = (t) => (t ? ("wait" === t.st ? AHDT : "cd" === t.st ? t.cd : "play" === t.st && t.pause > 0 ? t.pause : 0) : 0);
+function ahDropH(r) {
+  if (r <= 0) return 0;
+  if (r < 0.25) return 0.16 * Math.sin(Math.PI * (1 - r / 0.25));
+  if (r < 0.65) {
+    const u = (0.65 - r) / 0.4;
+    return 1 - u * u;
+  }
+  return 1 + 0.04 * Math.sin(r * 9);
+}
 const AHG = [0.32, 0.68];
 const AHMAX = 3.4;
 const AH = {
@@ -473,7 +486,7 @@ function ahGoal(e, t) {
   ((a.vx = a.vy = 0),
     (a.x = 0.5),
     (a.y = "a" === t ? 0.51 : 1.19),
-    (e.pause = 1),
+    (e.pause = AHDT),
     (e.s[0] >= ahTo() || e.s[1] >= ahTo()) &&
       ((e.st = "end"), (e.pause = 0), setTimeout(() => ahEnd(e.s[0] > e.s[1]), 700)));
 }
@@ -514,6 +527,7 @@ function ahLoop(e) {
               g: AH.man,
               st: s.st,
               cd: +(s.cd || 0).toFixed(2),
+              pz: +(s.pause || 0).toFixed(2),
               s: s.s,
               a: [t(s.a.x), t(s.a.y)],
               b: [t(s.b.x), t(s.b.y)],
@@ -538,6 +552,7 @@ function ahGuest(e) {
   ((t.s = a.s),
     (t.st = a.st),
     (t.cd = a.cd),
+    (t.pause = a.pz || 0),
     (t.fl = a.fl),
     (t.fls = a.fs),
     (t.a.x = a.a[0]),
@@ -718,20 +733,42 @@ function ahDraw() {
     }
   }
   (XM ? r(t.b, "#8fe0a8", "#1f8a4a") : r(t.b, "#7fb0ff", "#2f5fc4"), r(t.a, "#ff8a8f", "#c9323d"));
-  const l = t.p;
-  ((e.fillStyle = "rgba(0,0,0,.18)"),
+  const l = t.p,
+    dr = ahDropR(t),
+    dh = ahDropH(dr),
+    dk = 1 + 0.9 * dh,
+    da = dr > 1.25 ? 0 : dr > 0.9 ? (1.25 - dr) / 0.35 : 1;
+  // atterrissage : petit choc sourd et anneau qui s'élargit
+  if ((AH.dr || 0) > 0.25 && dr <= 0.25 && dr > 0) {
+    sfx(150, 0.12);
+    try {
+      vib(12);
+    } catch (e) {}
+  }
+  ((AH.dr = dr),
+    dr > 0 &&
+      dr < 0.25 &&
+      ((e.strokeStyle = `rgba(60,110,200,${0.45 * (dr / 0.25)})`),
+      (e.lineWidth = 0.006),
+      e.beginPath(),
+      e.arc(l.x, l.y, AHR * (1.2 + 1.8 * (1 - dr / 0.25)), 0, 7),
+      e.stroke()),
+    e.save(),
+    (e.globalAlpha = da),
+    (e.fillStyle = `rgba(0,0,0,${0.18 * (1 - 0.55 * Math.min(1, dh))})`),
     e.beginPath(),
-    e.arc(l.x + 0.006, l.y + 0.009, AHR, 0, 7),
+    e.arc(l.x + 0.006 + 0.05 * dh, l.y + 0.009 + 0.07 * dh, AHR * (1 + 0.35 * dh), 0, 7),
     e.fill(),
     (e.fillStyle = "#22283a"),
     e.beginPath(),
-    e.arc(l.x, l.y, AHR, 0, 7),
+    e.arc(l.x, l.y, AHR * dk, 0, 7),
     e.fill(),
     (e.strokeStyle = "#4b5470"),
-    (e.lineWidth = 0.006),
+    (e.lineWidth = 0.006 * dk),
     e.beginPath(),
-    e.arc(l.x, l.y, 0.02604, 0, 7),
+    e.arc(l.x, l.y, 0.02604 * dk, 0, 7),
     e.stroke(),
+    e.restore(),
     e.setTransform(1, 0, 0, 1, 0, 0),
     e.save(),
     (e.globalAlpha = 0.2),
@@ -749,16 +786,7 @@ function ahDraw() {
       e.fillText(String(i), 0, 0),
       e.restore());
   }
-  (e.restore(),
-    "cd" === t.st &&
-      t.cd > 0 &&
-      (e.save(),
-      (e.fillStyle = "rgba(22,33,61,.75)"),
-      (e.font = `800 ${Math.round(0.22 * s)}px Fraunces,Georgia,serif`),
-      (e.textAlign = "center"),
-      (e.textBaseline = "middle"),
-      e.fillText(String(Math.ceil(t.cd)), s / 2, n / 2),
-      e.restore()));
+  e.restore();
 }
 function ahOv(e) {
   const t = $("#ahov");
@@ -859,7 +887,7 @@ function ahRevGo(g) {
     (AH.hpT = performance.now()),
     (AH.S = ahNewState()),
     (AH.S.st = "cd"),
-    (AH.S.cd = 3),
+    (AH.S.cd = AHDT),
     "h" === AH.role && AH.net && AH.net.envoyerCtl({ k: "go", g: AH.man }),
     ahOv(""));
 }
@@ -916,7 +944,7 @@ async function ahHost(e, c) {
       onOuvert: () => {
         AH.code === t &&
           ((AH.hpT = performance.now()),
-          "wait" === AH.S.st && ((AH.S.st = "cd"), (AH.S.cd = 3)),
+          "wait" === AH.S.st && ((AH.S.st = "cd"), (AH.S.cd = AHDT)),
           ahOv(""),
           e && ahMark("", e));
       },
@@ -967,6 +995,7 @@ async function ahGuestJoin(e, fr) {
             s: [+m.s[0] || 0, +m.s[1] || 0],
             st: String(m.st || "play"),
             cd: +m.cd || 0,
+            pz: +m.pz || 0,
             a: [+m.a[0], +m.a[1]],
             p: m.p.map(Number),
             fl: +m.fl || 0,
@@ -1006,7 +1035,7 @@ function ahActs() {
           (AH.S = ahNewState()),
           (AH.S.mod = ahMod(AH.lv)),
           (AH.S.st = "cd"),
-          (AH.S.cd = 3),
+          (AH.S.cd = AHDT),
           ahScreen(""));
       },
       ahLoc: () => {
@@ -1014,7 +1043,7 @@ function ahActs() {
           (AH.role = ""),
           (AH.S = ahNewState()),
           (AH.S.st = "cd"),
-          (AH.S.cd = 3),
+          (AH.S.cd = AHDT),
           ahScreen("Rouge en bas, bleu en haut."));
       },
       ahAsk: (e, c) => {
