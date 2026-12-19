@@ -552,7 +552,7 @@ function pCross(e) {
             : "<i></i>";
         }).join(
           "",
-        )}</div><div class="cc"><button data-a="cpv" aria-label="Définition précédente">‹</button><button class="cq" data-a="clist" aria-expanded="${h}" aria-label="Toutes les définitions">${i.n} ${i.h ? "Horizontalement" : "Verticalement"} (${i.w.length}) : ${b(i.c).replace(/…/g, `<span class="bk2" style="--n:${i.w.length}"></span>`)}<i>${h ? "▴" : "▾"}</i></button><button data-a="cnx" aria-label="Définition suivante">›</button></div>${
+        )}</div><div class="cc"><button data-a="cpv" aria-label="Définition précédente">‹</button><button class="cq" data-a="clist" aria-expanded="${h}" aria-label="Toutes les définitions">${i.n} ${T(i.h ? "Horizontalement" : "Verticalement")} (${i.w.length})${"fr" === Langue.code ? " :" : ":"} ${b(i.c).replace(/…/g, `<span class="bk2" style="--n:${i.w.length}"></span>`)}<i>${h ? "▴" : "▾"}</i></button><button data-a="cnx" aria-label="Définition suivante">›</button></div>${
           h
             ? `<div class="cls">${t
                 .map((e, t) => [e, t])
@@ -562,7 +562,7 @@ function pCross(e) {
                     `<button class="cle ${t === d ? "on" : ""} ${s.has(t) ? "ok" : ""}" data-a="csel" data-v="${t}"><b>${e.n}${e.h ? "→" : "↓"}</b><span>${b(e.c)} (${e.w.length})</span></button>`,
                 )
                 .join("")}</div>`
-            : `<div class="kb">${["AZERTYUIOP", "QSDFGHJKLM", "WXCVBN"].map((e, t) => "<div>" + [...e].map((e) => `<button data-a="ck" data-v="${e}" ${r.has(e) ? "" : "disabled"}>${e}</button>`).join("") + (2 === t ? '<button data-a="ck" data-v="⌫" aria-label="Effacer">⌫</button>' : "") + "</div>").join("")}</div>`
+            : `<div class="kb">${("fr" === Langue.code ? ["AZERTYUIOP", "QSDFGHJKLM", "WXCVBN"] : ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"]).map((e, t) => "<div>" + [...e].map((e) => `<button data-a="ck" data-v="${e}" ${r.has(e) ? "" : "disabled"}>${e}</button>`).join("") + (2 === t ? '<button data-a="ck" data-v="⌫" aria-label="Effacer">⌫</button>' : "") + "</div>").join("")}</div>`
         }`,
         1,
       ),

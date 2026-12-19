@@ -175,7 +175,7 @@ body.sjhall #app{overflow:visible}
       const w = document.createElement("div");
       w.id = "sjwall";
       w.innerHTML =
-        '<div class="lamp"></div><div class="neon">SALLE <i>DE</i> JEUX</div>' +
+        '<div class="lamp"></div><div class="neon">' + ("fr" === Langue.code ? "SALLE <i>DE</i> JEUX" : T("SALLE DE JEUX")) + '</div>' +
         [...Array(14)]
           .map(
             () =>

@@ -14,8 +14,10 @@
           k.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\\?\{(\w+)\\?\}/g, (m, n) => (noms.push(n), "(.+?)")) +
           "$",
       );
-      MOD.push([re, noms, D[k]]);
+      MOD.push([re, noms, D[k], k.replace(/\{\w+\}/g, "").length]);
     }
+  // v1963 : les modèles les plus précis d'abord (« {nom}, Fêtes {n} : … » avant « {nom} : … »)
+  MOD.sort((a, b) => b[3] - a[3]);
   const trad = (s) => {
     const c0 = s.trim();
     if (!c0 || !/[A-Za-zÀ-ÿ]/.test(c0)) return null;

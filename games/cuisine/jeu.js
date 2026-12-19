@@ -43,6 +43,8 @@ const KZI = {
   fries: { n: "frites", k: "s" },
   drink: { n: "boisson", k: "s" },
 };
+// v1963 : noms des ingrédients dans la langue de l’app (affichage et lecteurs d’écran)
+if ("fr" !== Langue.code) for (const k in KZI) KZI[k].n = T(KZI[k].n);
 const KZU = [
   ["bb", "vi"],
   ["ke"],
@@ -471,7 +473,7 @@ function pCuis(e) {
     u = (e) =>
       [e.b, e.p, ...e.t]
         .filter(Boolean)
-        .map((e) => T(KZI[e].n))
+        .map((e) => KZI[e].n)
         .join(", "),
     h = (e) =>
       T(
@@ -796,11 +798,11 @@ function pCuis(e) {
       (a.innerHTML = `${r ? `<div class="kznote"><span>${s ? "Bienvenue à bord ! Pose du riz ou une feuille d’algue sur l’assiette, puis touche un poisson : il se découpe sur la planche. Quand les tranches sont prêtes, touche-les, ajoute les garnitures et sers le client." : "Touche un pain pour le poser sur l’assiette, puis la viande pour la cuire sur le grill. Quand elle est dorée, touche-la, ajoute les garnitures demandées, puis touche le client pour le servir. Pas de chrono !"}</span><button data-a="kzX">OK</button></div>` : ""}\n<div class="kzst"><span>Servis <b>${n.sv}</b> / ${t.nc}</span><span>${t.allow ? "Départ permis : <b>" + Math.max(0, t.allow - n.ms) + "</b>" : "Aucun départ permis"}</span></div>\n<div class="kzrow"><div class="kzgr">${n.gr
         .map((e, t) => {
           const a = e && c - e.t0 >= 1600;
-          return `<button class="kzgs${e ? (a ? " ok" : " ck") : ""}${i("G" + t)}" data-a="kzG" data-v="${t}" aria-label="${s ? "Planche" : "Grill"} ${t + 1}${e ? (a ? " : " + KZI[e.id].n + " cuite" : " : en cuisson") : " : libre"}">${e ? kzGrill(e.id, a) : ""}${e && !a ? '<i class="kzsm1"></i><i class="kzsm1 s2"></i>' : ""}</button>`;
+          return `<button class="kzgs${e ? (a ? " ok" : " ck") : ""}${i("G" + t)}" data-a="kzG" data-v="${t}" aria-label="${T(s ? "Planche" : "Grill")} ${t + 1}${e ? (a ? T(" : {x} cuite", { x: KZI[e.id].n }) : T(" : en cuisson")) : T(" : libre")}">${e ? kzGrill(e.id, a) : ""}${e && !a ? '<i class="kzsm1"></i><i class="kzsm1 s2"></i>' : ""}</button>`;
         })
         .join(
           "",
-        )}</div>\n${t.u.includes("fries") ? `<button class="kzfr${"fries" === n.hold ? " on" : ""}${n.fr.c ? " ck" : ""}" data-a="kzF" aria-label="${KZI.fries.n} prêtes : ${n.fr.n}"><span class="kzfi">${kzFries()}</span><b>${n.fr.n}</b></button>` : ""}${t.u.includes("drink") ? `<button class="kzfr${"drink" === n.hold ? " on" : ""}${n.dr.c ? " ck" : ""}" data-a="kzD" aria-label="${KZI.drink.n} prêtes : ${n.dr.n}"><span class="kzfi">${kzDrink()}</span><b>${n.dr.n}</b></button>` : ""}</div>\n<div class="kzpl">${n.pl.map((e, t) => `<button class="kzpa${n.sel !== t || n.hold ? "" : " on"}" data-a="kzP" data-v="${t}" aria-label="Assiette ${t + 1}${e ? " : " + u(e) : " : vide"}"><span class="kzdi${l === t + "" ? " pop" : ""}">${e ? kzDish(e) : ""}</span></button>`).join("")}<button class="kztr2" data-a="kzT" aria-label="Jeter le contenu de l’assiette">🗑</button></div>\n<div class="kzin">${t.u.map((e) => `<button class="kzi k${KZI[e].k}${i("I" + e)}" data-a="kzI" data-v="${e}"><span>${kzIco(e)}</span><small>${KZI[e].n}</small></button>`).join("")}</div>`),
+        )}</div>\n${t.u.includes("fries") ? `<button class="kzfr${"fries" === n.hold ? " on" : ""}${n.fr.c ? " ck" : ""}" data-a="kzF" aria-label="${T("{x} prêtes : {n}", { x: KZI.fries.n, n: n.fr.n })}"><span class="kzfi">${kzFries()}</span><b>${n.fr.n}</b></button>` : ""}${t.u.includes("drink") ? `<button class="kzfr${"drink" === n.hold ? " on" : ""}${n.dr.c ? " ck" : ""}" data-a="kzD" aria-label="${T("{x} prêtes : {n}", { x: KZI.drink.n, n: n.dr.n })}"><span class="kzfi">${kzDrink()}</span><b>${n.dr.n}</b></button>` : ""}</div>\n<div class="kzpl">${n.pl.map((e, t) => `<button class="kzpa${n.sel !== t || n.hold ? "" : " on"}" data-a="kzP" data-v="${t}" aria-label="${T("Assiette")} ${t + 1}${e ? T(" : {x}", { x: u(e) }) : T(" : vide")}"><span class="kzdi${l === t + "" ? " pop" : ""}">${e ? kzDish(e) : ""}</span></button>`).join("")}<button class="kztr2" data-a="kzT" aria-label="Jeter le contenu de l’assiette">🗑</button></div>\n<div class="kzin">${t.u.map((e) => `<button class="kzi k${KZI[e].k}${i("I" + e)}" data-a="kzI" data-v="${e}"><span>${kzIco(e)}</span><small>${KZI[e].n}</small></button>`).join("")}</div>`),
       (l = ""));
   };
   (v(), n.seat.forEach((e, t) => d(() => f(t), 350 + 650 * t)));
