@@ -41046,10 +41046,10 @@ LANGUES.en.donnees = Object.assign(LANGUES.en.donnees || {}, {
 });
 
 /* Anglais : noms des jeux inventés en français (v1967, à sa demande). Ajoutés au dictionnaire et remplacés dans
-   toutes les traductions déjà écrites (Motuiles → Wordtiles…), pour que le nom soit le même partout.
-   Galacfish, HoHo et Aqua-match se lisent déjà en anglais : gardés. */
+   toutes les traductions déjà écrites (Tournade → Turnado), pour que le nom soit le même partout.
+   Motuiles, Tèconta, Carcaché, Galacfish, HoHo et Aqua-match gardés tels quels, à sa demande. */
 (() => {
-  const N = { Motuiles: "Wordtiles", "Tèconta": "Blockalm", Tournade: "Turnado", "Carcaché": "Cardhide" };
+  const N = { Tournade: "Turnado" };
   const M = LANGUES.en.mots;
   const re = new RegExp(Object.keys(N).join("|"), "g");
   for (const k in M) if ("string" == typeof M[k]) M[k] = M[k].replace(re, (x) => N[x]);
@@ -110976,7 +110976,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1967 · gs1219";
+const APPV = "v1968 · gs1220";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -174672,6 +174672,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-19", "n", "🌍", "Calmos parle anglais : choisis English dans Réglages › Son et affichage (traduction encore en cours)."],
     ["2026-12-18", "c", "🗂️", "Page des jeux : deux onglets en haut, « Tes derniers jeux » et « En cours » pour retrouver tes parties avec tes amis."],
     ["2026-12-18", "c", "🃏", "Jeux de cartes : le bouton Skins s’affiche tout de suite avec le reste du salon."],
     ["2026-12-18", "c", "🧵", "Jeux de réflexion : le plateau est posé sur un feutre bleu bordé d’une fine ligne dorée, et le salon s’allège : plus de carte, de grands onglets soulignés d’or. Relie les points montre son logo, ou celui de ton skin, sous un ciel de constellations, et un nouveau skin Crépuscule coûte 50 bulles."],
