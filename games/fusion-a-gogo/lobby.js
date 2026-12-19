@@ -362,12 +362,12 @@ function plPanel(k, h) {
   (act.plInfLk = () => msg("Mode infini : termine 10 niveaux (" + infDone("planetes") + " / 10).")),
   (act.plObj = () => {
     const md = plMd(),
-      f = "orbite" === md ? ["Étoile arc-en-ciel", "Planète mystère", "Planète dorée", "Météorite"] : ["Fruit-étoile arc-en-ciel", "Fruit mystère", "Fruit doré", "Fruit bombe"],
+      f = PLSPN["orbite" === md ? "o" : "eau" === md ? "e" : "noel" === md ? "n" : "f"],
       r = [
-        ["j", f[0], "Il n’existe nulle part ailleurs : il fusionne avec n’importe quel objet."],
-        ["m", f[1], "Ses couleurs changent sans arrêt : la surprise se dévoile en tombant."],
+        ["j", f[0], "Unique en son genre : fusionne avec n’importe quel objet."],
+        ["m", f[1], "eau" === md ? "Ses couleurs changent sans arrêt : la surprise se dévoile en remontant." : "Ses couleurs changent sans arrêt : la surprise se dévoile en tombant."],
         ["g", f[2], "Points bonus. Seulement dans les niveaux où il faut faire un score."],
-        ["b", f[3], "Il repousse tout autour de lui à l’impact."],
+        ["b", f[3], "Repousse tout autour à l’impact."],
       ];
     plPanel(
       "o",
@@ -401,7 +401,9 @@ function plPanel(k, h) {
                   (V.textAlign = "center"),
                   (V.textBaseline = "middle"),
                   V.fillText("✦", 24, 25))
-                : ((V.fillStyle = "rgba(18,18,40,.88)"),
+                : "noel" === md
+                  ? (V.save(), V.translate(24, 24), plPet(V, 16, ts), V.restore())
+                  : ((V.fillStyle = "rgba(18,18,40,.88)"),
                   V.beginPath(),
                   V.arc(24, 24, 16, 0, 7),
                   V.fill(),

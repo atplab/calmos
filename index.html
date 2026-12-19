@@ -41065,6 +41065,47 @@ Object.assign(LANGUES.en.mots, {
   "Doublons": "Duplicates",
   "Mode normal": "Normal mode",
 });
+/* Fusion à gogo (v1988) : Sous l'eau, Noël, pause, record, victoire, objets spéciaux. */
+Object.assign(LANGUES.en.mots, {
+  "Bocal en V : il se resserre vers la surface.": "V-shaped jar: it narrows toward the surface.",
+  "Bocal en dôme : le haut est arrondi.": "Dome jar: the top is rounded.",
+  "Planche à bascule : elle penche selon la poussée.": "Seesaw: it tilts with the push.",
+  "Bocal à étages : guide les objets par les trappes.": "Tiered jar: guide the objects through the trapdoors.",
+  "Courant marin : il pousse toujours du même côté, plus ou moins fort.": "Sea current: it always pushes the same way, sometimes harder.",
+  "Objets lourds (sombres) et légers (pâles).": "Heavy (dark) and light (pale) objects.",
+  "Collection : garde ces objets ensemble dans le bocal.": "Collection: keep these objects together in the jar.",
+  "Étoile arc-en-ciel : un trésor qui n’existe pas, il fusionne avec tout.": "Rainbow star: a treasure that doesn’t exist, it merges with everything.",
+  "Trésor mystère ? : il se dévoile en remontant.": "Mystery treasure ?: it reveals itself as it rises.",
+  "Aimant : les objets identiques s’attirent.": "Magnet: matching objects attract each other.",
+  "Bulle explosive : elle repousse tout à l’impact.": "Bursting bubble: it pushes everything away on impact.",
+  "Eaux sombres : seule la lueur te guide.": "Dark waters: only the glow guides you.",
+  "Rochers : les objets rebondissent dessus.": "Rocks: objects bounce off them.",
+  "Trésor doré ✦ : fusion bonus.": "Golden treasure ✦: bonus merge.",
+  "Petits objets seulement.": "Small objects only.",
+  "Planète dorée ✦ : fusion bonus.": "Golden planet ✦: bonus merge.",
+  "Trésor mystère": "Mystery treasure",
+  "Trésor doré": "Golden treasure",
+  "Bulle explosive": "Bursting bubble",
+  "Étoile magique": "Magic star",
+  "Paquet surprise": "Surprise present",
+  "Décoration dorée": "Golden decoration",
+  "Pétard de Noël": "Christmas cracker",
+  "Unique en son genre : fusionne avec n’importe quel objet.": "One of a kind: merges with any object.",
+  "Ses couleurs changent sans arrêt : la surprise se dévoile en remontant.": "Its colors keep changing: the surprise reveals itself as it rises.",
+  "Repousse tout autour à l’impact.": "Pushes everything around it away on impact.",
+  "Super sapin !": "Super tree!",
+  "Un lutin emporte les trois plus petites décorations.": "An elf takes away the three smallest decorations.",
+  "Les fruits attendent.": "The fruits are waiting.",
+  "Les objets attendent.": "The objects are waiting.",
+  "Les planètes attendent.": "The planets are waiting.",
+  "Les décorations attendent.": "The decorations are waiting.",
+  "Score : {n} pts · nouveau record !": "Score: {n} pts · new record!",
+  "Score : {n} pts · record : {r} pts": "Score: {n} pts · record: {r} pts",
+  "Les trésors marins scintillent jusqu’à la surface.": "Sea treasures sparkle all the way to the surface.",
+  "Le bocal brille de toutes ses décorations de Noël.": "The jar shines with all its Christmas decorations.",
+  "Le bocal déborde de couleurs, quelle belle récolte !": "The jar is bursting with color, what a harvest!",
+  "Coquillage": "Seashell",
+});
 
 /* Anglais : citations douces (Q), même ordre que le français. */
 LANGUES.en.donnees = Object.assign(LANGUES.en.donnees || {}, {
@@ -91770,6 +91811,63 @@ const PLXD = [
   [8, 2, 0, ["wd", "nt"]],
   [9, 1, 0, ["v", "col", "j"]],
 ];
+/* Sous l'eau : chaque phrase des défis réécrite pour la mer (le bocal se resserre vers la surface, courant marin…) */
+const PLEAU = {
+  "Bocal en V : il se resserre vers le fond.": "Bocal en V : il se resserre vers la surface.",
+  "Bocal en cuvette : le fond est arrondi.": "Bocal en dôme : le haut est arrondi.",
+  "Planche à bascule : elle penche selon le poids.": "Planche à bascule : elle penche selon la poussée.",
+  "Bocal à étages : guide les fruits par les trappes.": "Bocal à étages : guide les objets par les trappes.",
+  "Courant d’air : il souffle toujours du même côté, plus ou moins fort.": "Courant marin : il pousse toujours du même côté, plus ou moins fort.",
+  "Fruits lourds (sombres) et légers (pâles).": "Objets lourds (sombres) et légers (pâles).",
+  "Collection : garde ces fruits ensemble dans le bocal.": "Collection : garde ces objets ensemble dans le bocal.",
+  "Fruit-étoile arc-en-ciel : un fruit qui n’existe pas, il fusionne avec tout.": "Étoile arc-en-ciel : un trésor qui n’existe pas, il fusionne avec tout.",
+  "Fruit mystère ? : il se dévoile en tombant.": "Trésor mystère ? : il se dévoile en remontant.",
+  "Aimant : les fruits identiques s’attirent.": "Aimant : les objets identiques s’attirent.",
+  "Fruit bombe : il repousse tout à l’impact.": "Bulle explosive : elle repousse tout à l’impact.",
+  "Bocal de nuit : seule la lueur te guide.": "Eaux sombres : seule la lueur te guide.",
+  "Rochers : les fruits rebondissent dessus.": "Rochers : les objets rebondissent dessus.",
+  "Fruit doré ✦ : fusion bonus.": "Trésor doré ✦ : fusion bonus.",
+  "Petits fruits seulement.": "Petits objets seulement.",
+};
+/* noms des objets spéciaux par mode : [joker, mystère, doré, bombe] */
+const PLSPN = {
+  f: ["Fruit-étoile arc-en-ciel", "Fruit mystère", "Fruit doré", "Fruit bombe"],
+  e: ["Étoile arc-en-ciel", "Trésor mystère", "Trésor doré", "Bulle explosive"],
+  o: ["Étoile arc-en-ciel", "Planète mystère", "Planète dorée", "Météorite"],
+  n: ["Étoile magique", "Paquet surprise", "Décoration dorée", "Pétard de Noël"],
+};
+/* pétard de Noël (papillote rouge à bandes dorées) dessiné au lieu de la bombe 💣 */
+function plPet(V, t, ts) {
+  V.save();
+  V.rotate(-0.5);
+  const w = 0.62 * t,
+    h = 0.4 * t,
+    g = V.createLinearGradient(0, -h, 0, h);
+  g.addColorStop(0, "#ff7a7a");
+  g.addColorStop(1, "#b8102a");
+  V.fillStyle = "#d9a21f";
+  for (const k of [-1, 1]) {
+    V.beginPath();
+    V.moveTo(k * w, -0.55 * h);
+    V.lineTo(k * (w + 0.36 * t), -h);
+    V.lineTo(k * (w + 0.36 * t), h);
+    V.lineTo(k * w, 0.55 * h);
+    V.closePath();
+    V.fill();
+  }
+  V.fillStyle = g;
+  V.beginPath();
+  V.roundRect ? V.roundRect(-w, -h, 2 * w, 2 * h, 0.3 * h) : V.rect(-w, -h, 2 * w, 2 * h);
+  V.fill();
+  V.fillStyle = "#ffe08a";
+  V.fillRect(-0.5 * w, -h, 0.16 * w, 2 * h);
+  V.fillRect(0.34 * w, -h, 0.16 * w, 2 * h);
+  V.fillStyle = "rgba(255,255,255," + (0.5 + 0.3 * Math.sin(ts / 200)) + ")";
+  V.beginPath();
+  V.arc(0, -0.2 * h, 0.16 * t, 0, 7);
+  V.fill();
+  V.restore();
+}
 function plXLv(i) {
   const [T, N, sc, K] = PLXD[i] || PLXD[0],
     o = { T, N, sc, km: Math.min(4, 2 + Math.floor(i / 6)), pre: 0 },
@@ -91876,10 +91974,8 @@ function plOr(e, o) {
     ch = (t) => {
       o.ch = o.ch ? o.ch + " " + t : t;
     };
-  if (o.sc)
-    return ((o.as = 2), sp("g", 0.12), (o.ch = "Astéroïdes fixes. Planète dorée ✦ : fusion bonus."), o);
   const v = (e - 1) % 6;
-  if (2 === v) return o;
+  if (2 === v && !o.sc) return o;
   const ap = (k) => {
       "e" === k
         ? ((o.ov = "e"), ch("Bocal ovale : les planètes glissent sur les côtés."))
@@ -91917,7 +92013,18 @@ function plOr(e, o) {
                                   : "nt" === k &&
                                     ((o.nt = 1), ch("Éclipse : une ombre cache une partie du bocal."));
     },
-    S = PLOS.filter((x) => x[1] <= e).map((x) => x[0]),
+    _sc =
+      o.sc &&
+      (() => {
+        /* niveaux à score : un défi différent à chaque fois, puis la planète dorée */
+        const k = ["as", "e", "g2", "lu", "jg", "rg", "ag", "f"][Math.max(0, Math.round((e - 24) / 5)) % 8];
+        "as" === k ? ((o.as = 2), ch("Astéroïdes fixes : ils dévient les planètes.")) : ap(k);
+        sp("g", 0.12);
+        ch("Planète dorée ✦ : fusion bonus.");
+        return 1;
+      })();
+  if (_sc) return o;
+  const S = PLOS.filter((x) => x[1] <= e).map((x) => x[0]),
     M = PLOM.filter((x) => x[1] <= e).map((x) => x[0]),
     L = S.concat(M),
     c = 5 * Math.floor((e - 1) / 6) + [0, 1, 0, 2, 3, 4][v],
@@ -91958,13 +92065,6 @@ function plCh(e, o) {
     ch = (t) => {
       o.ch = o.ch ? o.ch + " " + t : t;
     };
-  if (o.sc)
-    return (
-      (o.rk = Math.min(3, 1 + (e >> 4))),
-      sp("g", 0.12),
-      (o.ch = R1 + " Fruit doré ✦ : fusion bonus."),
-      o
-    );
   const ap = (k) => {
     "v" === k
       ? ((o.sh = "v"), ch("Bocal en V : il se resserre vers le fond."))
@@ -91996,6 +92096,12 @@ function plCh(e, o) {
                           ? (sp("b", 0.07), ch("Fruit bombe : il repousse tout à l’impact."))
                           : "nt" === k && ((o.nt = 1), ch("Bocal de nuit : seule la lueur te guide."));
   };
+  if (o.sc) {
+    /* niveaux à score : un défi différent à chaque fois, puis le fruit doré */
+    const k = ["rk", "v", "wd", "mg", "jg", "c", "hv", "pl"][Math.max(0, Math.round((e - 24) / 5)) % 8];
+    "rk" === k ? ((o.rk = Math.min(3, 1 + (e >> 4))), ch(R1)) : ap(k);
+    return (sp("g", 0.12), ch("Fruit doré ✦ : fusion bonus."), o);
+  }
   if (1 === v) return ((o.rk = rk(4)), (o.ch = R1), o);
   if (4 === v) return ((o.km = Math.min(o.km, 1)), (o.ch = "Petits fruits seulement."), o);
   if (2 === v) return o;
@@ -92010,6 +92116,8 @@ function plCh(e, o) {
   }
   return o;
 }
+/* objectifs des niveaux à score (25, 30 … 60) : montée douce, plafond 5 000 pts (avant : jusqu'à 10 410) */
+const PLSC = [2430, 3000, 3450, 3850, 4200, 4500, 4750, 5000];
 function plLv(e) {
   const a = e >= 20 && e % 5 == 4 && 39 !== e ? 800 + 120 * (e - 20) : 0,
     km = Math.min(4, 2 + Math.floor(e / 10));
@@ -92017,7 +92125,7 @@ function plLv(e) {
     return plCh(e, {
       T: 0,
       N: 0,
-      sc: Math.round((1.9 * a) / 10) * 10,
+      sc: PLSC[Math.max(0, Math.min(PLSC.length - 1, Math.round((e - 24) / 5)))],
       km: km,
       pre: e % 4 == 3 ? 6 + Math.min(6, e >> 2) : 0,
     });
@@ -92185,6 +92293,19 @@ function pPlan(e) {
     H = 0,
     PD = !1;
   snap = h ? null : () => ({});
+  /* texte de victoire propre au mode (le registre n'en a qu'un, celui des planètes) */
+  try {
+    const gE = ALL.find((x) => "planetes" === x.id);
+    gE &&
+      ((window.PLW0 = window.PLW0 || gE.w),
+      (gE.w = a
+        ? PLW0
+        : s
+          ? "Les trésors marins scintillent jusqu’à la surface."
+          : plXM
+            ? "Le bocal brille de toutes ses décorations de Noël."
+            : "Le bocal déborde de couleurs, quelle belle récolte !"));
+  } catch (e) {}
   const G = rng(6007 * (lv + 5) + 11),
     F = () => {
       const e = [],
@@ -92572,7 +92693,8 @@ function pPlan(e) {
           (V.textAlign = "center"),
           (V.textBaseline = "middle"),
           V.fillText("★", 0, 0.05 * t));
-      } else if ("b" === k) {
+      } else if ("b" === k && plXM) plPet(V, t, ts);
+      else if ("b" === k) {
         ((V.fillStyle = "rgba(18,18,40,.88)"),
           V.beginPath(),
           V.arc(0, 0, t, 0, 7),
@@ -92695,7 +92817,7 @@ function pPlan(e) {
         t = p.sc ? Math.min(M, p.sc) : Math.min(L[p.T], p.N);
       (($("#plg").innerHTML = p.sc
         ? `<b>Objectif</b> ${p.sc} pts${EX()}`
-        : `<i class="pntgi" style="background:radial-gradient(circle at 35% 30%,${o[p.T][0]},${o[p.T][1]})"></i><span>${n[p.T]} ${t}/${p.N}${EX()}</span>`),
+        : `<i class="pntgi" style="background:radial-gradient(circle at 35% 30%,${o[p.T][0]},${o[p.T][1]})"></i><span>${window.T(n[p.T])} ${t}/${p.N}${EX()}</span>`),
         ($("#plbr").style.width = (100 * t) / e + "%"),
         ($("#plsc").textContent = M));
     },
@@ -92789,13 +92911,25 @@ function pPlan(e) {
         (Rx = SF()),
         (C = performance.now() + 300),
         Y(),
-        p.ch && msg(s ? p.ch.replace(/Fruit(s?)/g, "Objet$1").replace(/fruit(s?)/g, "objet$1") : p.ch));
+        p.ch &&
+          msg(
+            p.ch
+              .split(/(?<=\.)\s+/)
+              .map((x) => window.T((s && PLEAU[x]) || x))
+              .join(" "),
+          ));
     };
   ((act.plCont = () => {
     O &&
       spend(1) &&
       (_(),
-      (v = v.filter((e) => (s ? e.y + e.r < 352 : e.y - e.r > 208))),
+      (v = v.filter((e) =>
+        a
+          ? Math.hypot(e.x - c, e.y - d) + e.r < ORW(Math.atan2(e.y - d, e.x - c)) - 48
+          : s
+            ? e.y + e.r < 352
+            : e.y - e.r > 208,
+      )),
       v.forEach((e) => (e.ov = 0)),
       (O = !1),
       (H = 0),
@@ -92817,9 +92951,9 @@ function pPlan(e) {
       N
         ? ((e.hidden = !1),
           (e.innerHTML =
-            "<div><b>Pause</b><p>Les " +
-            i +
-            ' attendent.</p><button class="btn" data-a="plPause">Reprendre</button></div>'),
+            "<div><b>Pause</b><p>" +
+            window.T("Les " + i + " attendent.") +
+            '</p><button class="btn" data-a="plPause">Reprendre</button></div>'),
           requestAnimationFrame(() => e.classList.add("on")))
         : _();
     }),
@@ -92841,7 +92975,9 @@ function pPlan(e) {
               ? "Une météorite emporte les trois plus petites planètes."
               : s
                 ? "Un courant emporte les trois plus petits objets."
-                : "Un petit oiseau picore les trois plus petits fruits.",
+                : plXM
+                  ? "Un lutin emporte les trois plus petites décorations."
+                  : "Un petit oiseau picore les trois plus petits fruits.",
           )));
     }));
   const te = (e) => {
@@ -93067,7 +93203,7 @@ function pPlan(e) {
               return (
                 (M += 400),
                 K(r, l, "#ffe38a", 40, 260),
-                W(a ? "Supernova !" : s ? "Raz-de-marée !" : "Super pastèque !", 1),
+                W(a ? "Supernova !" : s ? "Raz-de-marée !" : plXM ? "Super sapin !" : "Super pastèque !", 1),
                 sfx(900, 0.4),
                 vib([20, 40, 20]),
                 L[9]++,
@@ -93186,7 +93322,7 @@ function pPlan(e) {
                 if (((e.hidden = !1), h)) {
                   const t = infSave("planetes", M);
                   return (
-                    (e.innerHTML = `<div><b>Fin de partie</b><p>Score : ${M} pts${t ? " · nouveau record !" : " · record : " + infBest("planetes") + " pts"}</p><button class="btn" data-a="plRe">Rejouer</button></div>`),
+                    (e.innerHTML = `<div><b>Fin de partie</b><p>${t ? window.T("Score : {n} pts · nouveau record !", { n: M }) : window.T("Score : {n} pts · record : {r} pts", { n: M, r: infBest("planetes") })}</p><button class="btn" data-a="plRe">Rejouer</button></div>`),
                     void requestAnimationFrame(() => e.classList.add("on"))
                   );
                 }
@@ -111527,7 +111663,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1987 · gs1239";
+const APPV = "v1988 · gs1240";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -175427,6 +175563,7 @@ body.calm.xs-medit .znvw::after {
     ["2026-12-17", "n", "🔍", "Cherche et trouve devient Regarde bien : 12 mondes à explorer, un mode Différences, et Zeni pour te guider.", "Regarde bien"],
     ["2026-12-19", "n", "👍", "Les bravos de tes amis arrivent dans tes notifications, regroupés si tu en as reçu plusieurs.", "Social"],
     ["2026-12-19", "c", "🗓️", "Ta semaine : chaque jeu a sa carte à ses couleurs, les nouveautés d’abord.", "Ta semaine"],
+    ["2026-12-19", "f", "🍉", "Fusion à gogo : Continuer en Planètes libère vraiment le bord, textes propres à Sous l’eau et à Noël, niveaux à score plus doux (5 000 pts au plus).", "Fusion à gogo"],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses.", "Bouteilles à la mer"],
@@ -200243,12 +200380,12 @@ function plPanel(k, h) {
   (act.plInfLk = () => msg("Mode infini : termine 10 niveaux (" + infDone("planetes") + " / 10).")),
   (act.plObj = () => {
     const md = plMd(),
-      f = "orbite" === md ? ["Étoile arc-en-ciel", "Planète mystère", "Planète dorée", "Météorite"] : ["Fruit-étoile arc-en-ciel", "Fruit mystère", "Fruit doré", "Fruit bombe"],
+      f = PLSPN["orbite" === md ? "o" : "eau" === md ? "e" : "noel" === md ? "n" : "f"],
       r = [
-        ["j", f[0], "Il n’existe nulle part ailleurs : il fusionne avec n’importe quel objet."],
-        ["m", f[1], "Ses couleurs changent sans arrêt : la surprise se dévoile en tombant."],
+        ["j", f[0], "Unique en son genre : fusionne avec n’importe quel objet."],
+        ["m", f[1], "eau" === md ? "Ses couleurs changent sans arrêt : la surprise se dévoile en remontant." : "Ses couleurs changent sans arrêt : la surprise se dévoile en tombant."],
         ["g", f[2], "Points bonus. Seulement dans les niveaux où il faut faire un score."],
-        ["b", f[3], "Il repousse tout autour de lui à l’impact."],
+        ["b", f[3], "Repousse tout autour à l’impact."],
       ];
     plPanel(
       "o",
@@ -200282,7 +200419,9 @@ function plPanel(k, h) {
                   (V.textAlign = "center"),
                   (V.textBaseline = "middle"),
                   V.fillText("✦", 24, 25))
-                : ((V.fillStyle = "rgba(18,18,40,.88)"),
+                : "noel" === md
+                  ? (V.save(), V.translate(24, 24), plPet(V, 16, ts), V.restore())
+                  : ((V.fillStyle = "rgba(18,18,40,.88)"),
                   V.beginPath(),
                   V.arc(24, 24, 16, 0, 7),
                   V.fill(),
