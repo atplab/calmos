@@ -513,7 +513,7 @@ ${bas}
     const al = () => vivant(v);
     let S = v.S,
       sauf = [];
-    for (let t = 0; t < 6; t++) {
+    for (let t = 0; t < 8; t++) {
       const bad = await invisibles(S, v.W, v.H, al);
       if (!bad) return null;
       if (!bad.length) return { S, sauf, ote: [] };
