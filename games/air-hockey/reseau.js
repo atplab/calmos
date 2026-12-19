@@ -3,9 +3,9 @@
    (fiable : revanche). Firestore = signalisation seulement : ahr/<code>/p/h (offre de l'hôte) et
    ahr/<code>/p/g (réponse de l'invité), écrits UNE fois chacun après le ramassage ICE (3 s au plus, candidats
    dans le SDP), lus par un seul onSnapshot de document, supprimés dès que les canaux sont ouverts.
-   ≈ 6 opérations par partie (2 écritures, 2 à 4 lectures, 2 suppressions), 0 pendant le jeu : AHR.etat().ops.
+   ≈ 6 opérations par partie (2 écritures, 2 à 4 lectures, 2 suppressions), 0 pendant le jeu : AHNET.etat().ops.
    Revanche : passe par « ctl », aucune opération Firestore. */
-window.AHR = (function () {
+window.AHNET = (function () {
   const V = 2,
     ALPHA = "abcdefghjkmnpqrstuvwxyz23456789",
     STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];

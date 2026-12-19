@@ -812,7 +812,7 @@ function ahStop() {
 /* En ligne : WebRTC via AHR (games/air-hockey/reseau.js). Firestore ne sert qu'à se trouver. */
 function ahNetEnd() {
   const e = AH.net;
-  if (((AH.net = null), clearTimeout(AH.revT), e ? e.fermer() : window.AHR && AHR.fermer(), "h" === AH.role && AH.code)) {
+  if (((AH.net = null), clearTimeout(AH.revT), e ? e.fermer() : window.AHNET && AHNET.fermer(), "h" === AH.role && AH.code)) {
     const e = st.get("soc:me", null);
     e && e.ah && e.ah.g === AH.code && ahMark("", "");
   }
@@ -893,7 +893,7 @@ function ahNetInit(c) {
     (AH.net = null));
 }
 async function ahHost(e, c) {
-  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : AHR.code8();
+  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : AHNET.code8();
   (ahNetEnd(),
     (AH.role = "h"),
     ahNetInit(t),
@@ -904,10 +904,10 @@ async function ahHost(e, c) {
         ? `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
         : `<h2>Ton code</h2><p class="ahcode">${esc(t.toUpperCase())}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
     ));
-  if (!AHR.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
+  if (!AHNET.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
   let n;
   try {
-    n = await AHR.creer({
+    n = await AHNET.creer({
       code: t,
       moi: SO.uid,
       ami: e,
@@ -944,10 +944,10 @@ async function ahGuestJoin(e) {
     ahOv(
       '<h2>Connexion…</h2><p class="note">On rejoint la table de ton ami.</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>',
     ));
-  if (!AHR.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
+  if (!AHNET.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
   let n;
   try {
-    n = await AHR.rejoindre({
+    n = await AHNET.rejoindre({
       code: e,
       moi: SO.uid,
       ami: AH.fr,
@@ -1020,7 +1020,7 @@ function ahActs() {
       },
       ahRev: () => ahRevMoi(),
       ahCode: () => {
-        ahHost("", AHR.code8());
+        ahHost("", AHNET.code8());
       },
       ahCodeIn: () => {
         const f = $("#ahcinf"),

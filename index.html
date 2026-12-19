@@ -75099,9 +75099,9 @@ function znActs() {
    (fiable : revanche). Firestore = signalisation seulement : ahr/<code>/p/h (offre de l'hôte) et
    ahr/<code>/p/g (réponse de l'invité), écrits UNE fois chacun après le ramassage ICE (3 s au plus, candidats
    dans le SDP), lus par un seul onSnapshot de document, supprimés dès que les canaux sont ouverts.
-   ≈ 6 opérations par partie (2 écritures, 2 à 4 lectures, 2 suppressions), 0 pendant le jeu : AHR.etat().ops.
+   ≈ 6 opérations par partie (2 écritures, 2 à 4 lectures, 2 suppressions), 0 pendant le jeu : AHNET.etat().ops.
    Revanche : passe par « ctl », aucune opération Firestore. */
-window.AHR = (function () {
+window.AHNET = (function () {
   const V = 2,
     ALPHA = "abcdefghjkmnpqrstuvwxyz23456789",
     STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
@@ -76147,7 +76147,7 @@ function ahStop() {
 /* En ligne : WebRTC via AHR (games/air-hockey/reseau.js). Firestore ne sert qu'à se trouver. */
 function ahNetEnd() {
   const e = AH.net;
-  if (((AH.net = null), clearTimeout(AH.revT), e ? e.fermer() : window.AHR && AHR.fermer(), "h" === AH.role && AH.code)) {
+  if (((AH.net = null), clearTimeout(AH.revT), e ? e.fermer() : window.AHNET && AHNET.fermer(), "h" === AH.role && AH.code)) {
     const e = st.get("soc:me", null);
     e && e.ah && e.ah.g === AH.code && ahMark("", "");
   }
@@ -76228,7 +76228,7 @@ function ahNetInit(c) {
     (AH.net = null));
 }
 async function ahHost(e, c) {
-  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : AHR.code8();
+  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : AHNET.code8();
   (ahNetEnd(),
     (AH.role = "h"),
     ahNetInit(t),
@@ -76239,10 +76239,10 @@ async function ahHost(e, c) {
         ? `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
         : `<h2>Ton code</h2><p class="ahcode">${esc(t.toUpperCase())}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
     ));
-  if (!AHR.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
+  if (!AHNET.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
   let n;
   try {
-    n = await AHR.creer({
+    n = await AHNET.creer({
       code: t,
       moi: SO.uid,
       ami: e,
@@ -76279,10 +76279,10 @@ async function ahGuestJoin(e) {
     ahOv(
       '<h2>Connexion…</h2><p class="note">On rejoint la table de ton ami.</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>',
     ));
-  if (!AHR.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
+  if (!AHNET.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
   let n;
   try {
-    n = await AHR.rejoindre({
+    n = await AHNET.rejoindre({
       code: e,
       moi: SO.uid,
       ami: AH.fr,
@@ -76355,7 +76355,7 @@ function ahActs() {
       },
       ahRev: () => ahRevMoi(),
       ahCode: () => {
-        ahHost("", AHR.code8());
+        ahHost("", AHNET.code8());
       },
       ahCodeIn: () => {
         const f = $("#ahcinf"),
@@ -111076,7 +111076,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1975 · gs1227";
+const APPV = "v1976 · gs1228";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -174918,6 +174918,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-19", "f", "🏒", "Air hockey : le jeu en ligne marche de nouveau, les boutons Créer un code, Entrer un code et Jouer répondent."],
     ["2026-12-19", "n", "🎉", "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir."],
     ["2026-12-19", "c", "🔤", "Mot du jour : le classement Global montre tous les joueurs, et tes amis restent affichés à Aujourd’hui et Hier. En Privé, les résultats des amis sont cachés."],
     ["2026-12-19", "c", "🧩", "Motuiles, Échecs et Dames : une partie ouverte depuis Social ou « En cours » te ramène dans la ludothèque."],
