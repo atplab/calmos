@@ -47076,15 +47076,15 @@ const CT={
   const VIV=['#d8443c','#3f8fd0','#f2c230','#9a5ad0','#3fae8a','#ff8c3a'],pick=[],C0=C.slice();
   // différences flagrantes (objet remplacé par un autre, couleur franche) : la plupart au début, de plus en plus rares en montant
   const nF=Math.round(c.n*.8*Math.exp(-.9*d)),hx=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)),CF=L0.map((o,i)=>({o,i})).filter(({o,i})=>!(sauf&&sauf.includes(i))&&o.t!='aqf'&&!o.oc&&!o.cr&&o.x>.07&&o.x<.93&&o.y>.12&&!inUI(o.x,o.y,0)&&!inUI(o.x,o.y-o.s*.6,0)&&o.s>=.045&&!hid(o,i,.12));
-  SWU=new Set();while(pick.length<nF&&CF.length){const q=CF.splice(Math.floor(r()*CF.length),1)[0],o=q.o;if(pick.some(p=>Math.hypot(p.o.x-o.x,(p.o.y-o.y)*1.1)<.1))continue;const fo=[],sw=SWP(o,M,W,H,u,r,z=>cov(z,q.i));if(sw)fo.push(sw);
+  SWU=new Set();while(pick.length<nF&&CF.length){const q=CF.splice(Math.floor(r()*CF.length),1)[0],o=q.o;if(pick.some(p=>Math.hypot(p.o.x-o.x,(p.o.y-o.y)*1.1)<.1))continue;const fo=[],sw=SWP(o,M,W,H,u,r,z=>{const b=bx(z),A=(b[2]-b[0])*(b[3]-b[1]);let m=cov(z,q.i);L0.forEach((e,j)=>{if(j==q.i||e.k||e.oc||e.t=='guirl'||THC.has(e.t)&&e.s<.07||e.y>z.y+.002)return;const c=bx(e),w=Math.min(b[2],c[2])-Math.max(b[0],c[0]),h=Math.min(b[3],c[3])-Math.max(b[1],c[1]),Ac=(c[2]-c[0])*(c[3]-c[1]);if(w>0&&h>0)m=Math.max(m,w*h/Math.max(1e-6,Math.min(A,Ac))*.35)});return m});if(sw)fo.push(sw);
    if(VCC(o)>.3){const c0=hx(o.cc||'#888888'),e=x=>hx(x).reduce((s,v,i)=>s+(v-c0[i])**2,0),cv=VIV.filter(x=>x!=o.cc).sort((a,b)=>e(b)-e(a));fo.push(['cc',cv[Math.floor(r()*2)]])}
    if(fo.length){const mu=fo.length>1&&r()<.45?fo[1]:fo[0];if(mu[0]=='sw')SWU.add(mu[1]);pick.push({...q,mu})}}SWU=null;
-  let ip=-1;for(const [P0,dm] of[[C0,.13],[C0,.09],[C0,.06],[C0,.035],[CA,.05],[CA,.03],[CA,.015],[CB,.03],[CB,.015]]){ip++;C=P0.filter(q=>!pick.some(p=>p.i==q.i));while(pick.length<c.n&&C.length){const k=Math.floor(r()*C.length),q=C.splice(k,1)[0];if(pick.some(p=>Math.hypot(p.o.x-q.o.x,(p.o.y-q.o.y)*1.1)<dm))continue;
+  let ip=-1;for(const [P0,dm] of[[C0,.13],[C0,.09],[C0,.06],[C0,.035],[CA,.05],[CA,.03],[CA,.015],[CB,.03],[CB,.015]]){ip++;C=P0.filter(q=>!pick.some(p=>p.i==q.i));while(pick.length<c.n&&C.length){const k=Math.floor(r()*C.length),q=C.splice(k,1)[0];if(pick.some(p=>{const dx=p.o.x-q.o.x,dy=(p.o.y-q.o.y)*1.1,kp=p.mu[0]=='s'?p.mu[1]:p.mu[0]=='sw'?p.mu[3]:1;return Math.hypot(dx,dy)<Math.max(dm,ip<6?(p.o.s*kp+q.o.s*1.3)*.5:0)}))continue;
    const o=q.o,base=sv(o),cc=o.cc||'#888888',col=VIV.filter(x=>x!=o.cc),ok=[];
    if(VCC(o)>(d<2?.3:.22))ok.push(d<2?['cc',col[Math.floor(r()*col.length)]]:['cc',mix(cc,col[Math.floor(r()*col.length)],d<2.5?.65:.45)]);
    if(d>=.5&&FLV.has(o.t)&&o.s>.07)ok.push(['fl']);
-   ok.push(['s',d<1?1.65:d<2?1.5:d<2.5?1.3:1.2]);if(d>=1)ok.push(['x',(r()<.5?-1:1)*(d<2?.07:.04)]);ok.push(['del']);if(d>=1&&d<2)ok.push(['del']);if(d<1&&VCC(o)>.3)ok.push(['cc',col[0]]);
-   const mu=ok[Math.floor(r()*ok.length)];if(mu[0]=='cc'&&mu[1]==o.cc)continue;pick.push({...q,mu})}}
+   ok.push(['s',Math.min(d<1?1.65:d<2?1.5:d<2.5?1.3:1.2,1+.07/o.s)]);if(d>=1)ok.push(['x',(r()<.5?-1:1)*(d<2?.07:.04)]);ok.push(['del']);if(d>=1&&d<2)ok.push(['del']);if(d<1&&VCC(o)>.3)ok.push(['cc',col[0]]);
+   if(d<.6&&ok.some(x=>x[0]=='cc'))ok.splice(0,ok.length,...ok.filter(x=>x[0]!='del'));const mu=ok[Math.floor(r()*ok.length)];if(mu[0]=='cc'&&mu[1]==o.cc)continue;pick.push({...q,mu})}}
   const mod=L=>{pick.forEach(({i,mu})=>{const o=L[i];if(mu[0]=='cc')o.cc=mu[1];else if(mu[0]=='sw')SWA(o,mu);else if(mu[0]=='fl')o.fl=!o.fl;else if(mu[0]=='s')o.s*=mu[1];else if(mu[0]=='x')o.x+=mu[1]});pick.filter(p=>p.mu[0]=='del').map(p=>p.i).sort((a,b)=>b-a).forEach(i=>L.splice(i,1))};
   const mA=L=>{};mA.marks=[];mod.marks=[];
   const A=M.scene(c.graine,W,H,mA,0,1),B=M.scene(c.graine,W,H,mod,0,1);
@@ -47522,11 +47522,18 @@ ${bas}
         const b = mw.getBoundingClientRect(),
           mx = ((cx - b.left) / b.width) * 1000,
           my = ((cy - b.top) / b.height) * 1400;
-        const t = S.tg.find((q) => {
-          if (v.gone.has(cle(q))) return !1;
-          if (Math.hypot(q.x - mx, q.y - my) < Math.max(q.r * 1.15, 28)) return !0;
+        // l'objet le plus proche du doigt gagne (pas le premier de la liste qui touche la zone)
+        let t = null,
+          best = 1e9;
+        S.tg.forEach((q) => {
+          if (v.gone.has(cle(q))) return;
+          const R = Math.max(q.r * 1.15, 28),
+            d = Math.hypot(q.x - mx, q.y - my);
+          let sc = d < R ? d / R : 1e9;
           const bb = BB(q);
-          return bb && mx > bb.x - 10 && mx < bb.x + bb.width + 10 && my > bb.y - 10 && my < bb.y + bb.height + 6;
+          if (bb && mx > bb.x - 10 && mx < bb.x + bb.width + 10 && my > bb.y - 10 && my < bb.y + bb.height + 6)
+            sc = Math.min(sc, Math.hypot(mx - bb.x - bb.width / 2, my - bb.y - bb.height / 2) / (Math.hypot(bb.width, bb.height) / 2 + 10));
+          sc < best && ((best = sc), (t = q));
         });
         if (!t) return;
         v.gone.add(cle(t));
@@ -47599,6 +47606,11 @@ ${bas}
     if (!a || !b) return null;
     const pa = a.getContext("2d").getImageData(0, 0, w, h).data,
       pb = b.getContext("2d").getImageData(0, 0, w, h).data;
+    // au début, une différence doit trancher nettement sur ce qu'il y avait (pas de vert sur vert) : assez de pixels
+    // qui changent franchement ; plus tard, le simple seuil d'origine suffit
+    const dd = (S.cfg && S.cfg.d) || 0,
+      seuil = dd < 0.6 ? 120 : dd < 1.5 ? 90 : 60,
+      min = dd < 0.6 ? 500 : dd < 1.5 ? 250 : 20;
     return S.diffs.filter((q) => {
       const R = Math.max(q.r, 18) * k * 1.1;
       let n = 0;
@@ -47606,7 +47618,9 @@ ${bas}
         for (let x = Math.max(0, Math.floor(q.x * k - R)); x < Math.min(w, q.x * k + R); x++) {
           if ((x - q.x * k) ** 2 + (y - q.y * k) ** 2 > R * R) continue;
           const j = (y * w + x) * 4;
-          if (Math.abs(pa[j] - pb[j]) + Math.abs(pa[j + 1] - pb[j + 1]) + Math.abs(pa[j + 2] - pb[j + 2]) > 60 && ++n >= 20) return !1;
+          const e = Math.abs(pa[j] - pb[j]) + Math.abs(pa[j + 1] - pb[j + 1]) + Math.abs(pa[j + 2] - pb[j + 2]);
+          // un pixel qui change beaucoup compte plus (un objet fin mais de couleur franche se voit bien)
+          if (e > seuil && (n += min > 20 ? e / seuil : 1) >= min) return !1;
         }
       return !0;
     });
@@ -47615,7 +47629,7 @@ ${bas}
     const al = () => vivant(v);
     let S = v.S,
       sauf = [];
-    for (let t = 0; t < 4; t++) {
+    for (let t = 0; t < 6; t++) {
       const bad = await invisibles(S, v.W, v.H, al);
       if (!bad) return null;
       if (!bad.length) return { S, sauf, ote: [] };
@@ -47718,7 +47732,11 @@ ${bas}
       const b = zw[i].getBoundingClientRect(),
         x = ((cx - b.left) / b.width) * v.W,
         y = ((cy - b.top) / b.height) * v.H,
-        k = D.diffs.findIndex((q, j) => !v.gone.has(j) && Math.hypot(q.x - x, q.y - y) < Math.max(q.r, 18));
+        // la différence la plus proche du doigt (rapportée à sa taille) gagne, pas la première de la liste
+        k = D.diffs.reduce((m, q, j) => {
+          const d = Math.hypot(q.x - x, q.y - y) / Math.max(q.r, 18);
+          return !v.gone.has(j) && d < 1 && (m < 0 || d < Math.hypot(D.diffs[m].x - x, D.diffs[m].y - y) / Math.max(D.diffs[m].r, 18)) ? j : m;
+        }, -1);
       if (k < 0) return;
       marque(k);
       trouve(v, k);
@@ -111089,7 +111107,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1977 · gs1229";
+const APPV = "v1978 · gs1230";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -174931,7 +174949,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte] ; une date future sort toute seule ce jour-là.
   const NV = [
-    ["2026-12-19", "c", "🔍", "Regarde bien : les 12 premiers niveaux ont 4 objets ou différences, et les Différences du début sont bien plus visibles (objet remplacé, couleur franche)."],
+    ["2026-12-19", "c", "🔍", "Regarde bien : les 12 premiers niveaux ont 4 objets ou différences, les Différences du début sont bien plus visibles (objet remplacé, couleur franche, plus de vert sur vert) et toucher un objet ne valide plus son voisin."],
     ["2026-12-19", "f", "🏒", "Air hockey : le jeu en ligne marche de nouveau, les boutons Créer un code, Entrer un code et Jouer répondent."],
     ["2026-12-19", "n", "🎉", "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir."],
     ["2026-12-19", "c", "🔤", "Mot du jour : le classement Global montre tous les joueurs, et tes amis restent affichés à Aujourd’hui et Hier. En Privé, les résultats des amis sont cachés."],

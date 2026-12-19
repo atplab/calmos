@@ -406,11 +406,18 @@ ${bas}
         const b = mw.getBoundingClientRect(),
           mx = ((cx - b.left) / b.width) * 1000,
           my = ((cy - b.top) / b.height) * 1400;
-        const t = S.tg.find((q) => {
-          if (v.gone.has(cle(q))) return !1;
-          if (Math.hypot(q.x - mx, q.y - my) < Math.max(q.r * 1.15, 28)) return !0;
+        // l'objet le plus proche du doigt gagne (pas le premier de la liste qui touche la zone)
+        let t = null,
+          best = 1e9;
+        S.tg.forEach((q) => {
+          if (v.gone.has(cle(q))) return;
+          const R = Math.max(q.r * 1.15, 28),
+            d = Math.hypot(q.x - mx, q.y - my);
+          let sc = d < R ? d / R : 1e9;
           const bb = BB(q);
-          return bb && mx > bb.x - 10 && mx < bb.x + bb.width + 10 && my > bb.y - 10 && my < bb.y + bb.height + 6;
+          if (bb && mx > bb.x - 10 && mx < bb.x + bb.width + 10 && my > bb.y - 10 && my < bb.y + bb.height + 6)
+            sc = Math.min(sc, Math.hypot(mx - bb.x - bb.width / 2, my - bb.y - bb.height / 2) / (Math.hypot(bb.width, bb.height) / 2 + 10));
+          sc < best && ((best = sc), (t = q));
         });
         if (!t) return;
         v.gone.add(cle(t));
@@ -483,6 +490,11 @@ ${bas}
     if (!a || !b) return null;
     const pa = a.getContext("2d").getImageData(0, 0, w, h).data,
       pb = b.getContext("2d").getImageData(0, 0, w, h).data;
+    // au début, une différence doit trancher nettement sur ce qu'il y avait (pas de vert sur vert) : assez de pixels
+    // qui changent franchement ; plus tard, le simple seuil d'origine suffit
+    const dd = (S.cfg && S.cfg.d) || 0,
+      seuil = dd < 0.6 ? 120 : dd < 1.5 ? 90 : 60,
+      min = dd < 0.6 ? 500 : dd < 1.5 ? 250 : 20;
     return S.diffs.filter((q) => {
       const R = Math.max(q.r, 18) * k * 1.1;
       let n = 0;
@@ -490,7 +502,9 @@ ${bas}
         for (let x = Math.max(0, Math.floor(q.x * k - R)); x < Math.min(w, q.x * k + R); x++) {
           if ((x - q.x * k) ** 2 + (y - q.y * k) ** 2 > R * R) continue;
           const j = (y * w + x) * 4;
-          if (Math.abs(pa[j] - pb[j]) + Math.abs(pa[j + 1] - pb[j + 1]) + Math.abs(pa[j + 2] - pb[j + 2]) > 60 && ++n >= 20) return !1;
+          const e = Math.abs(pa[j] - pb[j]) + Math.abs(pa[j + 1] - pb[j + 1]) + Math.abs(pa[j + 2] - pb[j + 2]);
+          // un pixel qui change beaucoup compte plus (un objet fin mais de couleur franche se voit bien)
+          if (e > seuil && (n += min > 20 ? e / seuil : 1) >= min) return !1;
         }
       return !0;
     });
@@ -499,7 +513,7 @@ ${bas}
     const al = () => vivant(v);
     let S = v.S,
       sauf = [];
-    for (let t = 0; t < 4; t++) {
+    for (let t = 0; t < 6; t++) {
       const bad = await invisibles(S, v.W, v.H, al);
       if (!bad) return null;
       if (!bad.length) return { S, sauf, ote: [] };
@@ -602,7 +616,11 @@ ${bas}
       const b = zw[i].getBoundingClientRect(),
         x = ((cx - b.left) / b.width) * v.W,
         y = ((cy - b.top) / b.height) * v.H,
-        k = D.diffs.findIndex((q, j) => !v.gone.has(j) && Math.hypot(q.x - x, q.y - y) < Math.max(q.r, 18));
+        // la différence la plus proche du doigt (rapportée à sa taille) gagne, pas la première de la liste
+        k = D.diffs.reduce((m, q, j) => {
+          const d = Math.hypot(q.x - x, q.y - y) / Math.max(q.r, 18);
+          return !v.gone.has(j) && d < 1 && (m < 0 || d < Math.hypot(D.diffs[m].x - x, D.diffs[m].y - y) / Math.max(D.diffs[m].r, 18)) ? j : m;
+        }, -1);
       if (k < 0) return;
       marque(k);
       trouve(v, k);

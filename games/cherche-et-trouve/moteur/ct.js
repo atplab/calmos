@@ -30,15 +30,15 @@ const CT={
   const VIV=['#d8443c','#3f8fd0','#f2c230','#9a5ad0','#3fae8a','#ff8c3a'],pick=[],C0=C.slice();
   // différences flagrantes (objet remplacé par un autre, couleur franche) : la plupart au début, de plus en plus rares en montant
   const nF=Math.round(c.n*.8*Math.exp(-.9*d)),hx=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)),CF=L0.map((o,i)=>({o,i})).filter(({o,i})=>!(sauf&&sauf.includes(i))&&o.t!='aqf'&&!o.oc&&!o.cr&&o.x>.07&&o.x<.93&&o.y>.12&&!inUI(o.x,o.y,0)&&!inUI(o.x,o.y-o.s*.6,0)&&o.s>=.045&&!hid(o,i,.12));
-  SWU=new Set();while(pick.length<nF&&CF.length){const q=CF.splice(Math.floor(r()*CF.length),1)[0],o=q.o;if(pick.some(p=>Math.hypot(p.o.x-o.x,(p.o.y-o.y)*1.1)<.1))continue;const fo=[],sw=SWP(o,M,W,H,u,r,z=>cov(z,q.i));if(sw)fo.push(sw);
+  SWU=new Set();while(pick.length<nF&&CF.length){const q=CF.splice(Math.floor(r()*CF.length),1)[0],o=q.o;if(pick.some(p=>Math.hypot(p.o.x-o.x,(p.o.y-o.y)*1.1)<.1))continue;const fo=[],sw=SWP(o,M,W,H,u,r,z=>{const b=bx(z),A=(b[2]-b[0])*(b[3]-b[1]);let m=cov(z,q.i);L0.forEach((e,j)=>{if(j==q.i||e.k||e.oc||e.t=='guirl'||THC.has(e.t)&&e.s<.07||e.y>z.y+.002)return;const c=bx(e),w=Math.min(b[2],c[2])-Math.max(b[0],c[0]),h=Math.min(b[3],c[3])-Math.max(b[1],c[1]),Ac=(c[2]-c[0])*(c[3]-c[1]);if(w>0&&h>0)m=Math.max(m,w*h/Math.max(1e-6,Math.min(A,Ac))*.35)});return m});if(sw)fo.push(sw);
    if(VCC(o)>.3){const c0=hx(o.cc||'#888888'),e=x=>hx(x).reduce((s,v,i)=>s+(v-c0[i])**2,0),cv=VIV.filter(x=>x!=o.cc).sort((a,b)=>e(b)-e(a));fo.push(['cc',cv[Math.floor(r()*2)]])}
    if(fo.length){const mu=fo.length>1&&r()<.45?fo[1]:fo[0];if(mu[0]=='sw')SWU.add(mu[1]);pick.push({...q,mu})}}SWU=null;
-  let ip=-1;for(const [P0,dm] of[[C0,.13],[C0,.09],[C0,.06],[C0,.035],[CA,.05],[CA,.03],[CA,.015],[CB,.03],[CB,.015]]){ip++;C=P0.filter(q=>!pick.some(p=>p.i==q.i));while(pick.length<c.n&&C.length){const k=Math.floor(r()*C.length),q=C.splice(k,1)[0];if(pick.some(p=>Math.hypot(p.o.x-q.o.x,(p.o.y-q.o.y)*1.1)<dm))continue;
+  let ip=-1;for(const [P0,dm] of[[C0,.13],[C0,.09],[C0,.06],[C0,.035],[CA,.05],[CA,.03],[CA,.015],[CB,.03],[CB,.015]]){ip++;C=P0.filter(q=>!pick.some(p=>p.i==q.i));while(pick.length<c.n&&C.length){const k=Math.floor(r()*C.length),q=C.splice(k,1)[0];if(pick.some(p=>{const dx=p.o.x-q.o.x,dy=(p.o.y-q.o.y)*1.1,kp=p.mu[0]=='s'?p.mu[1]:p.mu[0]=='sw'?p.mu[3]:1;return Math.hypot(dx,dy)<Math.max(dm,ip<6?(p.o.s*kp+q.o.s*1.3)*.5:0)}))continue;
    const o=q.o,base=sv(o),cc=o.cc||'#888888',col=VIV.filter(x=>x!=o.cc),ok=[];
    if(VCC(o)>(d<2?.3:.22))ok.push(d<2?['cc',col[Math.floor(r()*col.length)]]:['cc',mix(cc,col[Math.floor(r()*col.length)],d<2.5?.65:.45)]);
    if(d>=.5&&FLV.has(o.t)&&o.s>.07)ok.push(['fl']);
-   ok.push(['s',d<1?1.65:d<2?1.5:d<2.5?1.3:1.2]);if(d>=1)ok.push(['x',(r()<.5?-1:1)*(d<2?.07:.04)]);ok.push(['del']);if(d>=1&&d<2)ok.push(['del']);if(d<1&&VCC(o)>.3)ok.push(['cc',col[0]]);
-   const mu=ok[Math.floor(r()*ok.length)];if(mu[0]=='cc'&&mu[1]==o.cc)continue;pick.push({...q,mu})}}
+   ok.push(['s',Math.min(d<1?1.65:d<2?1.5:d<2.5?1.3:1.2,1+.07/o.s)]);if(d>=1)ok.push(['x',(r()<.5?-1:1)*(d<2?.07:.04)]);ok.push(['del']);if(d>=1&&d<2)ok.push(['del']);if(d<1&&VCC(o)>.3)ok.push(['cc',col[0]]);
+   if(d<.6&&ok.some(x=>x[0]=='cc'))ok.splice(0,ok.length,...ok.filter(x=>x[0]!='del'));const mu=ok[Math.floor(r()*ok.length)];if(mu[0]=='cc'&&mu[1]==o.cc)continue;pick.push({...q,mu})}}
   const mod=L=>{pick.forEach(({i,mu})=>{const o=L[i];if(mu[0]=='cc')o.cc=mu[1];else if(mu[0]=='sw')SWA(o,mu);else if(mu[0]=='fl')o.fl=!o.fl;else if(mu[0]=='s')o.s*=mu[1];else if(mu[0]=='x')o.x+=mu[1]});pick.filter(p=>p.mu[0]=='del').map(p=>p.i).sort((a,b)=>b-a).forEach(i=>L.splice(i,1))};
   const mA=L=>{};mA.marks=[];mod.marks=[];
   const A=M.scene(c.graine,W,H,mA,0,1),B=M.scene(c.graine,W,H,mod,0,1);
