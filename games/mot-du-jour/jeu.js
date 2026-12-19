@@ -133,7 +133,7 @@ function wdCard() {
       (ti = e.n),
       (sub = `5 lettres · jusqu’à +${wdR(t.d)} 🫧`),
       (gal = '<span class="wdb-g or">Jouer</span>'));
-  return `<button class="wdb${t.r ? " wdone" : ""}${2 === t.r ? " rate" : ""}" data-a="wd" aria-label="${e.n}. ${ti}. ${sub}">${B}<span class="wdb-hb">${hub}</span><span class="wdb-tx"><b>${ti}</b><small>${sub}</small></span>${gal}</button>`;
+  return `<button class="wdb${t.r ? " wdone" : ""}${2 === t.r ? " rate" : ""}" data-a="wd" aria-label="${[e.n, ti, sub].map((x) => (window.LangueTrad && LangueTrad(x)) || x).join(". ")}">${B}<span class="wdb-hb">${hub}</span><span class="wdb-tx"><b>${ti}</b><small>${sub}</small></span>${gal}</button>`;
 }
 const wdBlock = () => `<div class="wdw" id="wdw">${wdCard()}</div>`;
 const wdSay = (e) => {

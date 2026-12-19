@@ -10,6 +10,11 @@ try {
       const p = n.parentNode;
       if (!p || !n.data.includes(E) || SK.test(p.nodeName) || (p.classList && p.classList.contains("cbub")))
         return;
+      // v1963 : traduire la phrase entière avant de la couper autour des bulles
+      if (window.LangueTrad && !(p.closest && p.closest('[translate="no"],.notranslate'))) {
+        const r = window.LangueTrad(n.data);
+        r && (n.data = r);
+      }
       const f = document.createDocumentFragment();
       n.data.split(E).forEach((t, i) => {
         if (i) {

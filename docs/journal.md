@@ -317,3 +317,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v1960 · gs1212 : anglais, quiz (en/donnees-quiz.js : QZ 39, QZX 10, QGEN anglais : capitales, petits des animaux, cris, tables).
 - v1961 · gs1213 : anglais, phrases avec un nom ou un nombre au milieu (en/variables.js ; langue-ecran : {nom…} garde un nom propre tel quel) et citations (en/donnees-citations.js).
 - v1962 · gs1214 : registre LANGUES.en.jeux rempli (jeux de mots avec contenu anglais).
+- v1963 · gs1215 : test sans tête de la version anglaise ; en/correctifs-1.js (~1 450 textes oubliés, gabarits) ; langue-ecran traduit aussi canvas (fillText/measureText), SVG (text, aria) et espaces insécables ; icone-bulle traduit la phrase avant de la couper autour de 🫧 ; mot du jour (aria) et cuisine (commandes) passent par la traduction.

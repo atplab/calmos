@@ -17,8 +17,10 @@
       MOD.push([re, noms, D[k]]);
     }
   const trad = (s) => {
-    const c = s.trim();
-    if (!c || !/[A-Za-zÀ-ÿ]/.test(c)) return null;
+    const c0 = s.trim();
+    if (!c0 || !/[A-Za-zÀ-ÿ]/.test(c0)) return null;
+    // v1963 : espaces insécables (Niveau&nbsp;3, « … ») lus comme des espaces ordinaires
+    const c = /[\u00a0\u202f]/.test(c0) && !D[c0] ? c0.replace(/[\u00a0\u202f]/g, " ") : c0;
     let r = D[c];
     if (!r)
       for (const [re, noms, t] of MOD) {
@@ -33,7 +35,7 @@
           break;
         }
       }
-    return r && r !== c ? s.replace(c, r) : null;
+    return r && r !== c ? s.replace(c0, r) : null;
   };
   const ATT = ["aria-label", "title", "placeholder"];
   const non = (el) => el && el.closest && el.closest('[translate="no"],.notranslate,script,style,textarea');
@@ -57,9 +59,17 @@
     attrs(root);
     const w = document.createTreeWalker(root, 5, {
       acceptNode: (n) =>
-        n.nodeType === 1 && /^(SCRIPT|STYLE|TEXTAREA|SVG)$/i.test(n.nodeName) ? 2 : n.nodeType === 1 && non(n) ? 2 : 1,
+        n.nodeType === 1 && /^(SCRIPT|STYLE|TEXTAREA|SVG)$/i.test(n.nodeName)
+          ? (/^svg$/i.test(n.nodeName) && !non(n) && attrs(n), 2)
+          : n.nodeType === 1 && non(n)
+            ? 2
+            : 1,
     });
     for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeType === 3 ? texte(n) : attrs(n);
+    // v1963 : textes des SVG (sans parcourir tout le dessin) : <text>, <tspan>, <title>
+    if (root.querySelectorAll)
+      for (const el of root.querySelectorAll("svg text, svg tspan, svg title"))
+        if (!non(el.parentElement)) for (const c of el.childNodes) c.nodeType === 3 && texte(c);
   };
   const go = () => {
     arbre(document.body);
@@ -72,4 +82,25 @@
   };
   document.body ? go() : document.addEventListener("DOMContentLoaded", go);
   window.LangueTrad = trad;
+  /* v1963 : textes dessinés sur canvas (fillText, strokeText, measureText) traduits aussi, avec un cache. */
+  const CACHE = new Map();
+  const cv = (s) => {
+    if (typeof s !== "string" || !/[A-Za-zÀ-ÿ]/.test(s)) return s;
+    let r = CACHE.get(s);
+    if (r === undefined) {
+      CACHE.size > 4000 && CACHE.clear();
+      r = trad(s) || s;
+      CACHE.set(s, r);
+    }
+    return r;
+  };
+  for (const P of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D])
+    if (P && P.prototype)
+      for (const f of ["fillText", "strokeText", "measureText"]) {
+        const o = P.prototype[f];
+        if (typeof o === "function")
+          P.prototype[f] = function (t, ...a) {
+            return o.call(this, cv(t), ...a);
+          };
+      }
 })();

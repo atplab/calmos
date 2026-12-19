@@ -471,16 +471,18 @@ function pCuis(e) {
     u = (e) =>
       [e.b, e.p, ...e.t]
         .filter(Boolean)
-        .map((e) => KZI[e].n)
+        .map((e) => T(KZI[e].n))
         .join(", "),
     h = (e) =>
-      "ph" === e.b || "pb" === e.b
-        ? "un hot-dog"
-        : "ni" === e.b
-          ? "des nigiris"
-          : "mk" === e.b
-            ? "des makis"
-            : "un burger",
+      T(
+        "ph" === e.b || "pb" === e.b
+          ? "un hot-dog"
+          : "ni" === e.b
+            ? "des nigiris"
+            : "mk" === e.b
+              ? "des makis"
+              : "un burger",
+      ),
     p = (e, t) => {
       const a = n.seat[e];
       a &&
@@ -788,7 +790,7 @@ function pCuis(e) {
           const a = KZL[e.lk],
             s = "wait" === e.st && e.p / e.m < 0.34,
             n = "out" === e.st ? "happy" : "sad" === e.st ? "sad" : s ? "lo" : "wait";
-          return `<div class="kzs"><button class="kzp ${e.st}${s ? " lo" : ""}${i("C" + t)}" data-a="kzC" data-v="${t}" aria-label="${a.n} voudrait ${h(e.o)} : ${u(e.o)}${e.fries ? ", des frites" : ""}${e.drink ? ", une boisson" : ""}">\n<span class="kzb${e.got.o ? " ok" : ""}"><span class="kzbd">${kzDish(e.o)}</span><span class="kzbi">${[e.o.b, e.o.p, ...e.o.t].map((e) => `<i>${kzIco(e)}</i>`).join("")}</span>${e.fries || e.drink ? `<span class="kzbs">${e.fries ? `<i class="${e.got.fries ? "ok" : ""}">${kzFries()}</i>` : ""}${e.drink ? `<i class="${e.got.drink ? "ok" : ""}">${kzDrink()}</i>` : ""}</span>` : ""}</span>\n<span class="kzgy">${kzGuy(a, n, e.id)}</span><span class="kzn">${a.n}</span><span class="kzpt"><i style="width:${Math.max(0, (e.p / e.m) * 100).toFixed(0)}%"></i></span>${"out" === e.st ? '<span class="kzh">♥</span><span class="kzh h2">♥</span>' : ""}</button></div>`;
+          return `<div class="kzs"><button class="kzp ${e.st}${s ? " lo" : ""}${i("C" + t)}" data-a="kzC" data-v="${t}" aria-label="${a.n} voudrait ${h(e.o)} : ${u(e.o)}${e.fries ? T(", des frites") : ""}${e.drink ? T(", une boisson") : ""}">\n<span class="kzb${e.got.o ? " ok" : ""}"><span class="kzbd">${kzDish(e.o)}</span><span class="kzbi">${[e.o.b, e.o.p, ...e.o.t].map((e) => `<i>${kzIco(e)}</i>`).join("")}</span>${e.fries || e.drink ? `<span class="kzbs">${e.fries ? `<i class="${e.got.fries ? "ok" : ""}">${kzFries()}</i>` : ""}${e.drink ? `<i class="${e.got.drink ? "ok" : ""}">${kzDrink()}</i>` : ""}</span>` : ""}</span>\n<span class="kzgy">${kzGuy(a, n, e.id)}</span><span class="kzn">${a.n}</span><span class="kzpt"><i style="width:${Math.max(0, (e.p / e.m) * 100).toFixed(0)}%"></i></span>${"out" === e.st ? '<span class="kzh">♥</span><span class="kzh h2">♥</span>' : ""}</button></div>`;
         })
         .join("")),
       (a.innerHTML = `${r ? `<div class="kznote"><span>${s ? "Bienvenue à bord ! Pose du riz ou une feuille d’algue sur l’assiette, puis touche un poisson : il se découpe sur la planche. Quand les tranches sont prêtes, touche-les, ajoute les garnitures et sers le client." : "Touche un pain pour le poser sur l’assiette, puis la viande pour la cuire sur le grill. Quand elle est dorée, touche-la, ajoute les garnitures demandées, puis touche le client pour le servir. Pas de chrono !"}</span><button data-a="kzX">OK</button></div>` : ""}\n<div class="kzst"><span>Servis <b>${n.sv}</b> / ${t.nc}</span><span>${t.allow ? "Départ permis : <b>" + Math.max(0, t.allow - n.ms) + "</b>" : "Aucun départ permis"}</span></div>\n<div class="kzrow"><div class="kzgr">${n.gr
