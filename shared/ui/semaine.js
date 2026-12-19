@@ -29,7 +29,7 @@
     ["2026-12-16", "c", "🔢", "Tes 6 derniers jeux montrent le niveau où tu es rendu."],
     ["2026-12-19", "n", "⚓", "Nouvelle collection de cartes : Le port des amis."],
     ["2026-12-19", "n", "🍲", "Pêche : nouveau monde Cuisine du géant, avec 100 poissons gourmands, les commandes de Zeni et de rares bulles de cuisson."],
-    ["2026-12-19", "n", "❄️", "Déco de la semaine : la boule à neige de Zeni, à gagner ensemble au port des amis."],
+    ["2026-12-19", "n", "❄️", "Déco de la semaine : la boule à neige de Zeni, à gagner ensemble au port des amis (350 niveaux)."],
     ["2026-12-19", "f", "🔍", "Regarde bien : chaque différence se voit vraiment, plus besoin d’indice pour finir un niveau."],
     ["2026-12-17", "n", "🔍", "Cherche et trouve devient Regarde bien : 12 mondes à explorer, un mode Différences, et Zeni pour te guider."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan."],

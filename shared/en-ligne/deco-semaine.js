@@ -9,7 +9,7 @@
      au plus 500 par écriture ; sur l'artifact, repli lecture-écriture dans la base de l'artifact). Écritures
      groupées : au plus toutes les 10 min (ou à l'ouverture de la page, ou quand l'appli passe en arrière-plan
      après 3 min). Lecture mise en cache 10 min (2 min sur la page).
-   - Objectif = obj du décor (corailae : 200 niveaux au total), sinon max(OMIN, PAR niveaux par joueur), arrondi
+   - Objectif = obj du décor (corailae : 200 niveaux au total, 350 depuis la boule à neige du 19 déc. 2026), sinon max(OMIN, PAR niveaux par joueur), arrondi
      à la dizaine. Fin de semaine (30 min de grâce pour les derniers envois) : si n ≥ objectif, la déco va dans
      l'onglet Spécial de l'inventaire (tous mes aquariums) de ceux qui ont fini au moins MINP niveau ; eux seuls
      peuvent ensuite en racheter en boutique (300 bulles, gagne()). Objectif raté ou aucun niveau : pas de déco.
@@ -63,11 +63,16 @@
     return d && d.obj > 0 ? d.obj : Math.max(OMIN, Math.ceil(((+p || 0) * PAR) / 10) * 10);
   };
   /* ---------- ma part ---------- */
-  const total = () => {
+  /* v1974 : compte par jeu, avec le plus haut atteint cette semaine (b.g) : un compteur qui baisse puis remonte
+     (données relues, synchro) n'est plus recompté ; ce qui arrive d'un autre appareil (synchro) ou d'un poisson
+     ajouté à l'almanach sans être pêché (panier, aquarium) ne compte pas (recaler). */
+  const jeux = () => {
     try {
-      return pjJeux().reduce((a, x) => a + (+x[1] || 0), 0);
+      const m = {};
+      pjJeux().forEach((x) => x && x[0] && (m[x[0]] = Math.max(0, Math.floor(+x[1]) || 0)));
+      return m;
     } catch (e) {
-      return -1;
+      return null;
     }
   };
   const ouvert = () => {
@@ -79,36 +84,42 @@
   };
   const base = () => st.get("ds:b", null);
   const hist = () => st.get("ds:h", {}) || {};
+  const compte = (b) => (b ? Math.max(0, b.g ? +b.n || 0 : (b.lt || 0) - (b.t0 || 0)) : 0);
   function finir(b) {
-    const part = Math.max(b.f || 0, (b.lt || 0) - (b.t0 || 0)),
+    const part = Math.max(b.f || 0, compte(b)),
       H = Object.assign({}, hist(), { [b.w]: part });
     st.set("ds:h", Object.fromEntries(Object.entries(H).sort().slice(-60)));
     const reste = part - (b.f || 0);
     reste > 0 && st.set("ds:po", (st.get("ds:po", []) || []).concat([{ w: b.w, n: reste, p: b.p ? 0 : 1 }]).slice(-6));
   }
-  function calculer() {
-    const tot = total();
-    if (tot < 0) return;
+  function calculer(sans) {
+    const J = jeux();
+    if (!J) return;
     const S = semaine();
     let b = base();
     if (!b || b.w !== S.w) {
       b && b.w < S.w && finir(b);
-      st.set("ds:b", { w: S.w, t0: tot, lt: tot, f: 0, p: 0 });
+      st.set("ds:b", { w: S.w, n: 0, g: J, f: 0, p: 0 });
       publier(0);
       return;
     }
-    const dj = tot - b.lt;
-    if (!dj) return;
-    /* recul (données remises) ou saut (synchro, nouvel appareil), port fermé, semaine sans déco : pas compté */
-    (dj < 0 || dj > SAUT || !ouvert() || !decoDe(S.w)) && (b.t0 += dj);
-    b.lt = tot;
-    b.t0 > b.lt && (b.t0 = b.lt);
+    /* ancienne forme {t0, lt} : on garde la part déjà comptée et on part des compteurs actuels */
+    b.g || ((b.n = compte(b)), (b.g = J), delete b.t0, delete b.lt, st.set("ds:b", b));
+    let k = 0;
+    const g = Object.assign({}, b.g);
+    for (const id in J) J[id] > (g[id] || 0) && ((k += J[id] - (g[id] || 0)), (g[id] = J[id]));
+    if (!k) return;
+    /* saut (synchro, nouvel appareil), port fermé, semaine sans déco, ou recalage : pas compté */
+    !sans && k <= SAUT && ouvert() && decoDe(S.w) && (b.n = (+b.n || 0) + k);
+    b.g = g;
     st.set("ds:b", b);
     publier(part());
   }
+  /* prend les compteurs actuels comme base sans les compter */
+  const recaler = () => calculer(1);
   const part = () => {
     const b = base();
-    return b && b.w === semaine().w ? Math.max(0, b.lt - b.t0) : 0;
+    return b && b.w === semaine().w ? compte(b) : 0;
   };
   /* dk = ma part dans mon profil (envoyée avec le reste du profil) */
   function publier(n) {
@@ -159,19 +170,31 @@
       /* restes des semaines finies (3 h au plus après la fin) */
       let po = st.get("ds:po", []) || [];
       for (const x of po.slice()) {
-        if (now - bornes(x.w).f < 3 * 36e5) await ajouter(x.w, Math.min(500, x.n), x.p);
         po = po.filter((y) => y !== x);
         st.set("ds:po", po);
+        if (now - bornes(x.w).f < 3 * 36e5)
+          try {
+            await ajouter(x.w, Math.min(500, x.n), x.p);
+          } catch (e) {
+            st.set("ds:po", (st.get("ds:po", []) || []).concat([x]));
+            throw e;
+          }
       }
       const b = base(),
         n = Math.min(500, part() - ((b && b.f) || 0));
       if (!b || n <= 0 || !decoDe(b.w)) return;
       if (now - (+st.get("ds:t", 0) || 0) < (force ? 30e3 : 10 * MIN)) return;
       const nouveau = !b.p;
-      await ajouter(b.w, n, nouveau);
-      const b2 = base();
-      b2 && b2.w === b.w && ((b2.f = (b2.f || 0) + n), (b2.p = 1), st.set("ds:b", b2));
-      st.set("ds:t", now);
+      /* v1974 : noté envoyé AVANT l'écriture. Hors ligne, Firestore garde l'ajout en attente et l'envoie plus tard,
+         même après la fermeture de l'appli : avant, ces niveaux étaient renvoyés une 2e fois au démarrage suivant. */
+      ((b.f = (b.f || 0) + n), (b.p = 1), st.set("ds:b", b), st.set("ds:t", now));
+      try {
+        await ajouter(b.w, n, nouveau);
+      } catch (x) {
+        const b2 = base();
+        b2 && b2.w === b.w && ((b2.f = Math.max(0, (b2.f || 0) - n)), nouveau && (b2.p = 0), st.set("ds:b", b2));
+        throw x;
+      }
       const c = st.get("ds:c", null);
       c && c.w === b.w && ((c.n += n), nouveau && c.p++, st.set("ds:c", c));
     } catch (e) {
@@ -319,6 +342,42 @@
       return _mine.apply(this, arguments);
     };
   }
+  /* synchro (autre appareil, code de sauvegarde) et poissons ajoutés à l'almanach sans pêche : recalés, pas comptés */
+  ["applyState", "lxApply"].forEach((nom) => {
+    const f = window[nom];
+    if ("function" != typeof f) return;
+    window[nom] = function () {
+      try {
+        calculer();
+      } catch (e) {}
+      try {
+        return f.apply(this, arguments);
+      } finally {
+        try {
+          recaler();
+        } catch (e) {}
+      }
+    };
+  });
+  /* Pêche : peSn() met dans l'almanach les espèces du panier ou de l'aquarium (pas pêchées) ; appelé souvent, donc
+     on ajoute juste ces espèces à la base de la Pêche sans relire tous les jeux */
+  if ("function" == typeof window.peSn) {
+    const f = window.peSn,
+      nb = () => {
+        const a = st.get("pe:seen", []);
+        return Array.isArray(a) ? a.length : 0;
+      };
+    window.peSn = function () {
+      const n0 = nb(),
+        r = f.apply(this, arguments);
+      try {
+        const d = nb() - n0,
+          b = base();
+        d > 0 && b && b.g && b.w === semaine().w && ((b.g.peche = (b.g.peche || 0) + d), st.set("ds:b", b));
+      } catch (e) {}
+      return r;
+    };
+  }
   setTimeout(() => {
     try {
       calculer();
@@ -351,7 +410,8 @@
       j0 = new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime(),
       jd = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - j0) / JOUR),
       h = d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0");
-    return "Fin " + (jd === 0 ? "aujourd'hui" : jd === 1 ? "demain" : JOURS[d.getDay()]) + " à " + h;
+    /* v1974 : le samedi de la fin porte aussi sa date (« Fin samedi 26 déc. »), sinon on croit que c'est aujourd'hui */
+    return "Fin " + (jd === 0 ? "aujourd'hui" : jd === 1 ? "demain" : JOURS[d.getDay()] + (jd >= 7 ? " " + d.getDate() + " " + MOIS[d.getMonth()] : "")) + " à " + h;
   }
   /* « 29 nov. – 6 déc. » / « 22 – 29 nov. » (dates de l'Est) */
   function periode(w) {
@@ -523,5 +583,5 @@
       document.getElementById("tank") ? inv() : (act.tab("aqua"), setTimeout(inv, 80));
     },
   });
-  window.DSEM = { semaine, bornes, objectif, gagne, part, carte, profil, page, calculer, envoyer, lire, verifier, donner, bravo, decoDe, test: null, PAR, OMIN, MINP };
+  window.DSEM = { semaine, bornes, objectif, gagne, part, carte, profil, page, calculer, recaler, envoyer, lire, verifier, donner, bravo, decoDe, test: null, PAR, OMIN, MINP };
 })();
