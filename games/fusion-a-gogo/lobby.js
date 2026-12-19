@@ -322,7 +322,7 @@ function plHub() {
     };
   ((cur = "planetes"), nv("games"), theme("planetes"), ($("#nav").hidden = !0), (app.dataset.hub = "planetes"));
   app.innerHTML = `<div class="gfw plw" id="plw" data-m="${md || "f"}"><canvas id="plsc" aria-hidden="true"></canvas>
- <div class="gflt">${bk("home")}<div class="gflw plttl"><b>Fusion à gogo</b><small>Mode ${M[1]}</small></div><div class="chip">🫧 ${FLX()}</div></div>
+ <div class="gflt">${bk("home")}<div class="gflw plttl"><b>Fusion à gogo</b><small>${T("Mode {x}", { x: T(M[1]) })}</small></div><div class="chip">🫧 ${FLX()}</div></div>
  <div class="pltabs">${PLMDS.filter((m) => ("noel" === m[0]) === sxOn()).map(tab).join("")}</div>
  <p class="pltag">${M[2]}</p>
  <div class="gflc"><button class="gfl-p gfl-big" data-a="play" data-v="${L.l}">${L.o >= 0 || L.n(L.l) ? "Jouer le niveau " + (L.l + 1) : "Rejouer le niveau " + L.A}</button><button class="gfl-b gfl-n" data-a="plLv" aria-label="Choisir un niveau"><b>Niveau ${L.l + 1} ▾</b><small><i>✓</i> ${L.c}/${L.A}</small></button></div>

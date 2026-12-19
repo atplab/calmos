@@ -137,7 +137,7 @@
     return `<div class="rg2-r rg2-bl"><div class="rg2-t"><b>${T("Langue")}</b><small>${T("Les textes du jeu")}</small></div><div class="rg2-pls" role="radiogroup" aria-label="${T("Langue")}">${Langue.liste()
       .map(
         ([v, nom, pret]) =>
-          `<button role="radio" aria-checked="${c === v}" class="${c === v ? "on" : ""}" data-a="rg2Lg" data-v="${v}">${nom}${pret ? "" : ` <small>(${T("en cours")})</small>`}</button>`,
+          `<button role="radio" aria-checked="${c === v}" class="${c === v ? "on" : ""}" data-a="rg2Lg" data-v="${v}"><span translate="no">${nom}</span>${pret ? "" : ` <small>(${T("en cours")})</small>`}</button>`,
       )
       .join("")}</div></div>`;
   }

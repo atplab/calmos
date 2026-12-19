@@ -29,7 +29,7 @@ function pMemo(e) {
         c.classList.toggle("done", i.includes(j));
       });
       $("#mmb").style.width = (100 * i.length) / N + "%";
-      $("#mmn").textContent = `${i.length / 2} / ${a} lanternes · ${mv} coup${mv > 1 ? "s" : ""}`;
+      $("#mmn").textContent = `${i.length / 2} / ${a} ${T("lanternes")} · ${mv} ${"function" == typeof coupsMot ? coupsMot(mv) : "coup" + (mv > 1 ? "s" : "")}`;
     };
   act.flip = (e) => {
     const j = +e;

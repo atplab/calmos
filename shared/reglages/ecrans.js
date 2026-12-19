@@ -1,5 +1,5 @@
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1964 · gs1216";
+const APPV = "v1965 · gs1217";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -47,7 +47,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version " + APPV + " · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = T("Version {v} · cache actif : {c}", { v: APPV, c: c.replace("nds-", "") }));
         });
       } catch (e) {}
     })());

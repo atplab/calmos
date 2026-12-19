@@ -72,7 +72,7 @@ function advScreen() {
       `<button class="advd${o ? " o" : r ? " rd" : ms ? " ms" : " lk"}${w ? " sp" : ""}" data-a="advD" data-v="${d}" aria-label="Jour ${d}${o ? ", ouvert" : r ? ", à ouvrir" : ms ? ", manqué" : ", pas encore disponible"}"><b>${d}</b><i aria-hidden="true">${o ? g.ic : ms ? "✖" : w ? ADVI[w] : r ? "🎁" : "🔒"}</i></button>`,
     );
   }
-  ((app.innerHTML = `<div class="top stk">${bk("day")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story"><h2>Calendrier de l’avent</h2><p>Un cadeau chaque jour du 1<sup>er</sup> au 31 décembre. Ouvre chaque case le jour même : un jour manqué est perdu (les cases du 19, 25 et 31 restent ouvrables le lendemain). ${k} / 31 ouverts.</p></section><div class="advg">${D.join("")}</div>${A.d[31] || (UNL() && A.d[31]) ? '<button class="btn" style="margin-top:16px" data-a="advFw">🎆 Revoir les feux d’artifice</button>' : ""}`),
+  ((app.innerHTML = `<div class="top stk">${bk("day")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story"><h2>Calendrier de l’avent</h2><p>Un cadeau chaque jour du 1<sup>${"fr" === Langue.code ? "er" : ""}</sup> au 31 décembre. Ouvre chaque case le jour même : un jour manqué est perdu (les cases du 19, 25 et 31 restent ouvrables le lendemain). ${k} / 31 ouverts.</p></section><div class="advg">${D.join("")}</div>${A.d[31] || (UNL() && A.d[31]) ? '<button class="btn" style="margin-top:16px" data-a="advFw">🎆 Revoir les feux d’artifice</button>' : ""}`),
     window.scrollTo(0, 0));
 }
 function advModal(h) {

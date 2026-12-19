@@ -40774,7 +40774,6 @@ Object.assign(LANGUES.en.mots, {
   "Chapitre": "Chapter",
   "Tout afficher": "Show all",
   "3 min chacune": "3 min each",
-  "Blancs": "White",
   "Textes :": "Texts:",
   "Voix :": "Voices:",
   "Rythme tranquille": "Gentle pace",
@@ -40836,7 +40835,6 @@ Object.assign(LANGUES.en.mots, {
   "LT": "TL",
   "MD": "DW",
   "MT": "TW",
-  "CHANTIER": "UNDER CONSTRUCTION",
   "Termine {n} niveaux ({a} / {b})": "Finish {n} levels ({a} / {b})",
   "/ {n} lignes": "/ {n} lines",
   "Dessins · Commencer": "Drawings · Start",
@@ -40978,6 +40976,36 @@ Object.assign(LANGUES.en.mots, {
   "perles": "pearls",
   "Pomme de pin": "Pine cone",
   "Pomme de pin {a}/{b}": "Pine cone {a}/{b}",
+  "coup": "move",
+  "coups": "moves",
+  "lanternes": "lanterns",
+  "1 manche · {n} adv.": "1 round · {n} opp.",
+  "Mode {x}": "{x} mode",
+  "Classement": "Leaderboard",
+  "Commandes": "Controls",
+  "Objets": "Items",
+  "Empilement": "Stacking",
+  "Lancer": "Cast",
+  "Calendrier": "Calendar",
+  "Adversaire": "Opponent",
+  "Noirs": "Black",
+  "Blancs": "White",
+  "CHANTIER": "WORKSITE",
+  "Anagramme": "Anagram",
+  "Mode Fruits": "Fruit mode",
+  "Mode Planètes": "Planet mode",
+  "Assemble": "Build",
+  "Fusionne": "Merge",
+  "Sers": "Serve",
+  "Lance": "Cast",
+  "Ferre": "Strike",
+  "Colorie": "Color",
+  "Zoome": "Zoom",
+  "Vise": "Aim",
+  "Tire": "Shoot",
+  "Gagne": "Win",
+  "Doublons": "Duplicates",
+  "Mode normal": "Normal mode",
 });
 
 /* Anglais : citations douces (Q), même ordre que le français. */
@@ -54937,7 +54965,7 @@ function pMemo(e) {
         c.classList.toggle("done", i.includes(j));
       });
       $("#mmb").style.width = (100 * i.length) / N + "%";
-      $("#mmn").textContent = `${i.length / 2} / ${a} lanternes · ${mv} coup${mv > 1 ? "s" : ""}`;
+      $("#mmn").textContent = `${i.length / 2} / ${a} ${T("lanternes")} · ${mv} ${"function" == typeof coupsMot ? coupsMot(mv) : "coup" + (mv > 1 ? "s" : "")}`;
     };
   act.flip = (e) => {
     const j = +e;
@@ -105551,7 +105579,7 @@ function advScreen() {
       `<button class="advd${o ? " o" : r ? " rd" : ms ? " ms" : " lk"}${w ? " sp" : ""}" data-a="advD" data-v="${d}" aria-label="Jour ${d}${o ? ", ouvert" : r ? ", à ouvrir" : ms ? ", manqué" : ", pas encore disponible"}"><b>${d}</b><i aria-hidden="true">${o ? g.ic : ms ? "✖" : w ? ADVI[w] : r ? "🎁" : "🔒"}</i></button>`,
     );
   }
-  ((app.innerHTML = `<div class="top stk">${bk("day")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story"><h2>Calendrier de l’avent</h2><p>Un cadeau chaque jour du 1<sup>er</sup> au 31 décembre. Ouvre chaque case le jour même : un jour manqué est perdu (les cases du 19, 25 et 31 restent ouvrables le lendemain). ${k} / 31 ouverts.</p></section><div class="advg">${D.join("")}</div>${A.d[31] || (UNL() && A.d[31]) ? '<button class="btn" style="margin-top:16px" data-a="advFw">🎆 Revoir les feux d’artifice</button>' : ""}`),
+  ((app.innerHTML = `<div class="top stk">${bk("day")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story"><h2>Calendrier de l’avent</h2><p>Un cadeau chaque jour du 1<sup>${"fr" === Langue.code ? "er" : ""}</sup> au 31 décembre. Ouvre chaque case le jour même : un jour manqué est perdu (les cases du 19, 25 et 31 restent ouvrables le lendemain). ${k} / 31 ouverts.</p></section><div class="advg">${D.join("")}</div>${A.d[31] || (UNL() && A.d[31]) ? '<button class="btn" style="margin-top:16px" data-a="advFw">🎆 Revoir les feux d’artifice</button>' : ""}`),
     window.scrollTo(0, 0));
 }
 function advModal(h) {
@@ -110874,7 +110902,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1964 · gs1216";
+const APPV = "v1965 · gs1217";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -110922,7 +110950,7 @@ function prefScreen() {
               .sort()
               .pop(),
             p = document.getElementById("appv");
-          p && c && (p.textContent = "Version " + APPV + " · cache actif : " + c.replace("nds-", ""));
+          p && c && (p.textContent = T("Version {v} · cache actif : {c}", { v: APPV, c: c.replace("nds-", "") }));
         });
       } catch (e) {}
     })());
@@ -122858,7 +122886,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         CC.cfg[k] = +x;
         ccSheet("free");
         const pl = document.querySelector(".vzpill small");
-        pl && (pl.textContent = "1 manche · " + CC.cfg.n + " adv.");
+        pl && (pl.textContent = T("1 manche · {n} adv.", { n: CC.cfg.n }));
       },
       ccSh: (v) => ccSheet(v),
       ccShX: () => {
@@ -126009,9 +126037,9 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
 <div class="vzmid"><div class="vzst"><div class="vzfan">${[
       ["A", "s"],
       ["7", "h"],
-      ["R", "c"],
-      ["D", "d"],
-      ["V", "h"],
+      ["fr" === Langue.code ? "R" : "K", "c"],
+      ["fr" === Langue.code ? "D" : "Q", "d"],
+      ["fr" === Langue.code ? "V" : "J", "h"],
     ]
       .map(
         (c, i) =>
@@ -140966,8 +140994,12 @@ const coupsK = () => cur + ":" + lv,
     const k = coupsK(),
       o = CPS.k === k && CPS.n >= 0 && n > CPS.n ? CPS.n : -1;
     CPS = { k, n };
-    return `<span class="cpn">${o >= 0 ? `<b class="cpo" aria-hidden="true">${o}</b><b class="cpi">${n}</b>` : `<b>${n}</b>`}</span> coup${n > 1 ? "s" : ""}`;
+    return `<span class="cpn">${o >= 0 ? `<b class="cpo" aria-hidden="true">${o}</b><b class="cpi">${n}</b>` : `<b>${n}</b>`}</span> ${coupsMot(n)}`;
   };
+// « coup » / « coups » dans la langue de l’app (en anglais, pluriel dès 0)
+function coupsMot(n) {
+  return T(("fr" === Langue.code ? n > 1 : 1 !== n) ? "coups" : "coup");
+}
 const coupsH = (n) => `<p class="cps" id="cps"><i aria-hidden="true"></i><span>${coupsIn(n)}</span><i aria-hidden="true"></i></p>`;
 const coupsSet = (n) => {
   const e = document.querySelector("#cps > span");
@@ -198764,7 +198796,7 @@ function plHub() {
     };
   ((cur = "planetes"), nv("games"), theme("planetes"), ($("#nav").hidden = !0), (app.dataset.hub = "planetes"));
   app.innerHTML = `<div class="gfw plw" id="plw" data-m="${md || "f"}"><canvas id="plsc" aria-hidden="true"></canvas>
- <div class="gflt">${bk("home")}<div class="gflw plttl"><b>Fusion à gogo</b><small>Mode ${M[1]}</small></div><div class="chip">🫧 ${FLX()}</div></div>
+ <div class="gflt">${bk("home")}<div class="gflw plttl"><b>Fusion à gogo</b><small>${T("Mode {x}", { x: T(M[1]) })}</small></div><div class="chip">🫧 ${FLX()}</div></div>
  <div class="pltabs">${PLMDS.filter((m) => ("noel" === m[0]) === sxOn()).map(tab).join("")}</div>
  <p class="pltag">${M[2]}</p>
  <div class="gflc"><button class="gfl-p gfl-big" data-a="play" data-v="${L.l}">${L.o >= 0 || L.n(L.l) ? "Jouer le niveau " + (L.l + 1) : "Rejouer le niveau " + L.A}</button><button class="gfl-b gfl-n" data-a="plLv" aria-label="Choisir un niveau"><b>Niveau ${L.l + 1} ▾</b><small><i>✓</i> ${L.c}/${L.A}</small></button></div>
@@ -252054,7 +252086,7 @@ body.calm:has(#app .rg2) {
     return `<div class="rg2-r rg2-bl"><div class="rg2-t"><b>${T("Langue")}</b><small>${T("Les textes du jeu")}</small></div><div class="rg2-pls" role="radiogroup" aria-label="${T("Langue")}">${Langue.liste()
       .map(
         ([v, nom, pret]) =>
-          `<button role="radio" aria-checked="${c === v}" class="${c === v ? "on" : ""}" data-a="rg2Lg" data-v="${v}">${nom}${pret ? "" : ` <small>(${T("en cours")})</small>`}</button>`,
+          `<button role="radio" aria-checked="${c === v}" class="${c === v ? "on" : ""}" data-a="rg2Lg" data-v="${v}"><span translate="no">${nom}</span>${pret ? "" : ` <small>(${T("en cours")})</small>`}</button>`,
       )
       .join("")}</div></div>`;
   }

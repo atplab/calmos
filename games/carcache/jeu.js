@@ -2244,7 +2244,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         CC.cfg[k] = +x;
         ccSheet("free");
         const pl = document.querySelector(".vzpill small");
-        pl && (pl.textContent = "1 manche · " + CC.cfg.n + " adv.");
+        pl && (pl.textContent = T("1 manche · {n} adv.", { n: CC.cfg.n }));
       },
       ccSh: (v) => ccSheet(v),
       ccShX: () => {

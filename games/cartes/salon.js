@@ -91,9 +91,9 @@
 <div class="vzmid"><div class="vzst"><div class="vzfan">${[
       ["A", "s"],
       ["7", "h"],
-      ["R", "c"],
-      ["D", "d"],
-      ["V", "h"],
+      ["fr" === Langue.code ? "R" : "K", "c"],
+      ["fr" === Langue.code ? "D" : "Q", "d"],
+      ["fr" === Langue.code ? "V" : "J", "h"],
     ]
       .map(
         (c, i) =>
