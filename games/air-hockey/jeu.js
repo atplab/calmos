@@ -99,7 +99,7 @@ function ahOnPanel(s, n) {
       ...n.map((e) => row(e.id, "t’invite à jouer", 1, "ahJoin", e.g, "Rejoindre")),
       ...f.map((e) => row(e, on(e) ? "En ligne" : "Invite-le à jouer", on(e), "ahAsk", e, "Jouer")),
     ];
-  return `<div class="ahon"><p class="ahon-p">Joue en direct avec un ami : crée un code et partage-le, ou entre celui de ton ami.</p><div class="ahon-bt"><button class="ahon-b" data-a="ahCode">🔑 Créer un code</button><button class="ahon-b alt" data-a="ahCodeIn" aria-controls="ahcinf" aria-expanded="false">Entrer un code</button></div><div class="ahon-in" id="ahcinf" hidden><input id="ahcin" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Code de ton ami"><button class="ahon-go" data-a="ahCodeGo">Rejoindre</button></div>${l.length ? `<div class="ahon-l">${l.join("")}</div>` : '<p class="ahon-p ahon-v">Ajoute des amis dans l’onglet Amis pour les inviter d’un geste.</p>'}</div>`;
+  return `<div class="ahon"><p class="ahon-p">Joue en direct avec un ami : crée un code et partage-le, ou entre celui de ton ami.</p><div class="ahon-bt"><button class="ahon-b" data-a="ahCode">🔑 Créer un code</button><button class="ahon-b alt" data-a="ahCodeIn" aria-controls="ahcinf" aria-expanded="false">Entrer un code</button></div><div class="ahon-in" id="ahcinf" hidden><input id="ahcin" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="•••••" aria-label="Code de ton ami"><button class="ahon-go" data-a="ahCodeGo">Rejoindre</button></div>${l.length ? `<div class="ahon-l">${l.join("")}</div>` : '<p class="ahon-p ahon-v">Ajoute des amis dans l’onglet Amis pour les inviter d’un geste.</p>'}</div>`;
 }
 function ahMod(e) {
   const t = 1.7,
@@ -892,8 +892,10 @@ function ahNetInit(c) {
     (AH.revM = AH.revA = 0),
     (AH.net = null));
 }
+/* Code d'un ami (v1986) : 5 caractères affichés, document Firestore ahr/ah<code>. */
+const ahCodeVu = (k) => (/^ah[a-z0-9]{5}$/.test(k) ? k.slice(2) : k).toUpperCase();
 async function ahHost(e, c) {
-  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : AHNET.code8();
+  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : "ah" + AHNET.code5();
   (ahNetEnd(),
     (AH.role = "h"),
     ahNetInit(t),
@@ -902,7 +904,7 @@ async function ahHost(e, c) {
     ahOv(
       e
         ? `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
-        : `<h2>Ton code</h2><p class="ahcode">${esc(t.toUpperCase())}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
+        : `<h2>Ton code</h2><p class="ahcode">${esc(ahCodeVu(t))}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
     ));
   if (!AHNET.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
   let n;
@@ -934,12 +936,12 @@ async function ahHost(e, c) {
     return void (AH.code === t && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : "")));
   }
   if (AH.code !== t || "h" !== AH.role) return void n.fermer();
-  ((AH.net = n), e && (ahMark(t, e), socInv(e, "airhockey")));
+  ((AH.net = n), e && (ahMark(t, e), socInv(e, "airhockey", t)));
 }
-async function ahGuestJoin(e) {
+async function ahGuestJoin(e, fr) {
   (ahNetEnd(), (AH.role = "g"), ahNetInit(e));
   const t = ahInv().find((t) => t.g === e);
-  ((AH.fr = t ? t.id : ""),
+  ((AH.fr = t ? t.id : fr && SOK.test(fr) ? fr : ""),
     ahScreen(""),
     ahOv(
       '<h2>Connexion…</h2><p class="note">On rejoint la table de ton ami.</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>',
@@ -1020,7 +1022,7 @@ function ahActs() {
       },
       ahRev: () => ahRevMoi(),
       ahCode: () => {
-        ahHost("", AHNET.code8());
+        ahHost("");
       },
       ahCodeIn: () => {
         const f = $("#ahcinf"),
@@ -1029,16 +1031,21 @@ function ahActs() {
       },
       ahCodeGo: () => {
         const v = (($("#ahcin") || {}).value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-        /^[a-z0-9]{6,24}$/.test(v) ? ahGuestJoin(v) : gToast("Ce code ne semble pas complet.");
+        /^[a-z0-9]{5}$/.test(v)
+          ? ahGuestJoin("ah" + v)
+          : /^[a-z0-9]{6,24}$/.test(v)
+            ? ahGuestJoin(v)
+            : gToast("Ce code ne semble pas complet.");
       },
       ahShare: () => {
-        const t = "Rejoins-moi à l’air hockey dans Calmos avec le code " + AH.code.toUpperCase();
+        const k = ahCodeVu(AH.code),
+          t = "Rejoins-moi à l’air hockey dans Calmos avec le code " + k;
         navigator.share
           ? navigator.share({ text: t }).catch(() => {})
-          : navigator.clipboard && navigator.clipboard.writeText(AH.code.toUpperCase()).then(() => gToast("Code copié"), () => {});
+          : navigator.clipboard && navigator.clipboard.writeText(k).then(() => gToast("Code copié"), () => {});
       },
-      ahJoin: (e) => {
-        /^[a-z0-9]{4,20}$/.test(e) && ahGuestJoin(e);
+      ahJoin: (e, fr) => {
+        /^[a-z0-9]{4,24}$/.test(e) && ahGuestJoin(e, fr);
       },
       ahDd: () => {
         const e = $("#ahdd");

@@ -75522,6 +75522,12 @@ window.AHNET = (function () {
     for (let i = 0; i < 8; i++) s += ALPHA[(Math.random() * ALPHA.length) | 0];
     return s;
   };
+  /* code à donner à un ami (v1986) : 5 caractères sans I, L, O, 0, 1 ; document ahr/ah<code> (la règle veut 6 à 24) */
+  const code5 = () => {
+    let s = "";
+    for (let i = 0; i < 5; i++) s += ALPHA[(Math.random() * ALPHA.length) | 0];
+    return s;
+  };
   async function base() {
     if (!window.claude || !window.claude.use) throw new Error("no-db");
     const db = await window.claude.use("db");
@@ -75715,6 +75721,7 @@ window.AHNET = (function () {
     dispo: () =>
       typeof RTCPeerConnection !== "undefined" && !!window.claude && !!window.claude.use && typeof SO !== "undefined" && !!SO.uid,
     code8,
+    code5,
     creer,
     rejoindre,
     envoyerEtat: (m) => N && N.envoyerEtat(m),
@@ -75842,7 +75849,7 @@ function ahOnPanel(s, n) {
       ...n.map((e) => row(e.id, "t’invite à jouer", 1, "ahJoin", e.g, "Rejoindre")),
       ...f.map((e) => row(e, on(e) ? "En ligne" : "Invite-le à jouer", on(e), "ahAsk", e, "Jouer")),
     ];
-  return `<div class="ahon"><p class="ahon-p">Joue en direct avec un ami : crée un code et partage-le, ou entre celui de ton ami.</p><div class="ahon-bt"><button class="ahon-b" data-a="ahCode">🔑 Créer un code</button><button class="ahon-b alt" data-a="ahCodeIn" aria-controls="ahcinf" aria-expanded="false">Entrer un code</button></div><div class="ahon-in" id="ahcinf" hidden><input id="ahcin" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Code de ton ami"><button class="ahon-go" data-a="ahCodeGo">Rejoindre</button></div>${l.length ? `<div class="ahon-l">${l.join("")}</div>` : '<p class="ahon-p ahon-v">Ajoute des amis dans l’onglet Amis pour les inviter d’un geste.</p>'}</div>`;
+  return `<div class="ahon"><p class="ahon-p">Joue en direct avec un ami : crée un code et partage-le, ou entre celui de ton ami.</p><div class="ahon-bt"><button class="ahon-b" data-a="ahCode">🔑 Créer un code</button><button class="ahon-b alt" data-a="ahCodeIn" aria-controls="ahcinf" aria-expanded="false">Entrer un code</button></div><div class="ahon-in" id="ahcinf" hidden><input id="ahcin" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="•••••" aria-label="Code de ton ami"><button class="ahon-go" data-a="ahCodeGo">Rejoindre</button></div>${l.length ? `<div class="ahon-l">${l.join("")}</div>` : '<p class="ahon-p ahon-v">Ajoute des amis dans l’onglet Amis pour les inviter d’un geste.</p>'}</div>`;
 }
 function ahMod(e) {
   const t = 1.7,
@@ -76635,8 +76642,10 @@ function ahNetInit(c) {
     (AH.revM = AH.revA = 0),
     (AH.net = null));
 }
+/* Code d'un ami (v1986) : 5 caractères affichés, document Firestore ahr/ah<code>. */
+const ahCodeVu = (k) => (/^ah[a-z0-9]{5}$/.test(k) ? k.slice(2) : k).toUpperCase();
 async function ahHost(e, c) {
-  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : AHNET.code8();
+  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : "ah" + AHNET.code5();
   (ahNetEnd(),
     (AH.role = "h"),
     ahNetInit(t),
@@ -76645,7 +76654,7 @@ async function ahHost(e, c) {
     ahOv(
       e
         ? `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
-        : `<h2>Ton code</h2><p class="ahcode">${esc(t.toUpperCase())}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
+        : `<h2>Ton code</h2><p class="ahcode">${esc(ahCodeVu(t))}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
     ));
   if (!AHNET.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
   let n;
@@ -76677,12 +76686,12 @@ async function ahHost(e, c) {
     return void (AH.code === t && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : "")));
   }
   if (AH.code !== t || "h" !== AH.role) return void n.fermer();
-  ((AH.net = n), e && (ahMark(t, e), socInv(e, "airhockey")));
+  ((AH.net = n), e && (ahMark(t, e), socInv(e, "airhockey", t)));
 }
-async function ahGuestJoin(e) {
+async function ahGuestJoin(e, fr) {
   (ahNetEnd(), (AH.role = "g"), ahNetInit(e));
   const t = ahInv().find((t) => t.g === e);
-  ((AH.fr = t ? t.id : ""),
+  ((AH.fr = t ? t.id : fr && SOK.test(fr) ? fr : ""),
     ahScreen(""),
     ahOv(
       '<h2>Connexion…</h2><p class="note">On rejoint la table de ton ami.</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>',
@@ -76763,7 +76772,7 @@ function ahActs() {
       },
       ahRev: () => ahRevMoi(),
       ahCode: () => {
-        ahHost("", AHNET.code8());
+        ahHost("");
       },
       ahCodeIn: () => {
         const f = $("#ahcinf"),
@@ -76772,16 +76781,21 @@ function ahActs() {
       },
       ahCodeGo: () => {
         const v = (($("#ahcin") || {}).value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-        /^[a-z0-9]{6,24}$/.test(v) ? ahGuestJoin(v) : gToast("Ce code ne semble pas complet.");
+        /^[a-z0-9]{5}$/.test(v)
+          ? ahGuestJoin("ah" + v)
+          : /^[a-z0-9]{6,24}$/.test(v)
+            ? ahGuestJoin(v)
+            : gToast("Ce code ne semble pas complet.");
       },
       ahShare: () => {
-        const t = "Rejoins-moi à l’air hockey dans Calmos avec le code " + AH.code.toUpperCase();
+        const k = ahCodeVu(AH.code),
+          t = "Rejoins-moi à l’air hockey dans Calmos avec le code " + k;
         navigator.share
           ? navigator.share({ text: t }).catch(() => {})
-          : navigator.clipboard && navigator.clipboard.writeText(AH.code.toUpperCase()).then(() => gToast("Code copié"), () => {});
+          : navigator.clipboard && navigator.clipboard.writeText(k).then(() => gToast("Code copié"), () => {});
       },
-      ahJoin: (e) => {
-        /^[a-z0-9]{4,20}$/.test(e) && ahGuestJoin(e);
+      ahJoin: (e, fr) => {
+        /^[a-z0-9]{4,24}$/.test(e) && ahGuestJoin(e, fr);
       },
       ahDd: () => {
         const e = $("#ahdd");
@@ -111484,7 +111498,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1985 · gs1237";
+const APPV = "v1986 · gs1238";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -119854,11 +119868,17 @@ async function cvSend(f, o) {
     return ((SO.cvErr = "Message non envoyé. " + scrWhy(e)), cvBot(), !1);
   }
 }
-function socInv(f, g) {
+/* c = code de la table (air hockey, v1986) : « Jouer » sur l'invitation rejoint directement la partie */
+function socInv(f, g, c) {
   try {
-    f && f !== SO.uid && SOK.test(f) && CVG[g] && cvSend(f, { t: Date.now(), k: "inv", g: g });
+    f &&
+      f !== SO.uid &&
+      SOK.test(f) &&
+      CVG[g] &&
+      cvSend(f, Object.assign({ t: Date.now(), k: "inv", g: g }, c && /^[a-z0-9]{4,24}$/.test(c) ? { c } : {}));
   } catch (e) {}
 }
+const cvGoV = (x) => ("airhockey" === x.g && /^[a-z0-9]{4,24}$/.test(x.c || "") ? x.g + ":" + x.c : x.g);
 function cvTime(t) {
   const d = new Date(t),
     n = new Date();
@@ -119919,7 +119939,7 @@ function cvList(f) {
           "stk" === x.k
             ? `<div class="cvs${x.me ? " me" : ""}${A(x)}">${stkSvg(x.s)}<small>${cvTime(x.t)}</small></div>`
             : "inv" === x.k
-              ? `<div class="cvi${x.me ? " me" : ""}${A(x)}"><span>🎲 ${esc(cvTxt(x, nm))}</span>${x.me ? (cvLive(x.g, f) ? `<button class="sb buy" data-a="cvRes" data-v="${esc(x.g)}">Revenir à la partie</button>` : "") : `<button class="sb buy" data-a="cvGo" data-v="${esc(x.g)}">Jouer</button>`}<small>${cvTime(x.t)}</small></div>`
+              ? `<div class="cvi${x.me ? " me" : ""}${A(x)}"><span>🎲 ${esc(cvTxt(x, nm))}</span>${x.me ? (cvLive(x.g, f) ? `<button class="sb buy" data-a="cvRes" data-v="${esc(x.g)}">Revenir à la partie</button>` : "") : `<button class="sb buy" data-a="cvGo" data-v="${esc(cvGoV(x))}">Jouer</button>`}<small>${cvTime(x.t)}</small></div>`
               : `<div class="cvm${x.me ? " me" : ""}${A(x)}">${x.r && ZNR[x.r] ? `<em class="cvrb">${ZNR[x.r].i} ${ZNR[x.r].n}</em>` : ""}<p>${esc(x.x)}</p>${!x.me && /Code\s*:\s*[A-Z0-9]{5}/.test(x.x || "") ? `<button class="sb buy" data-a="rmJoinMsg" data-v="${/Code\s*:\s*([A-Z0-9]{5})/.exec(x.x)[1]}">Rejoindre le salon</button>` : ""}${x.w ? '<button class="cvhelp" data-a="cvPn" data-v="help">J’ai besoin d’aide</button>' : ""}<small>${cvTime(x.t)}</small></div>`,
         ).join("") + (Z && SO.znTy ? '<div class="cvm cvty nw"><p><i></i><i></i><i></i></p></div>' : "")
       : Z
@@ -120173,8 +120193,14 @@ setTimeout(
           setTimeout(() => act.dmOpen(f), 300);
         }
       },
-      cvGo: (g) => {
-        const f = SO.cv;
+      cvGo: (v) => {
+        const f = SO.cv,
+          [g, c] = String(v || "").split(":");
+        /* air hockey (v1986) : la partie se rejoint tout de suite avec le code de l'invitation (avant : menu seulement) */
+        if ("airhockey" === g) {
+          const k = /^[a-z0-9]{4,24}$/.test(c || "") ? c : ((window.ahInv ? ahInv() : []).find((x) => x.id === f) || {}).g;
+          return ((SO.cv = ""), act.open(g), void (k && act.ahJoin && act.ahJoin(k, f)));
+        }
         ((SO.cv = ""),
           "scrabble" === g
             ? (st.set("scr:mode", "s"), scrOpen(f))
@@ -175339,6 +175365,7 @@ body.calm.xs-medit .znvw::after {
     ["2026-12-19", "c", "🌴", "Regarde bien : le tapis de la bibliothèque suit la perspective, l’allée de la serre s’arrête avant la vitre, et les arbres de la serre et du jardin japonais touchent bien le sol."],
     ["2026-12-19", "n", "🔎", "Différences : de nouvelles sortes au fil des niveaux, fenêtres allumées ou éteintes, pois et rayures, une bûche ou une planche en moins, une porte qui manque, un panneau penché.", "Regarde bien"],
     ["2026-12-19", "n", "🎱", "Billard en ligne : quand ton ami est à la table en même temps que toi, tu le vois viser en direct et son coup part tout de suite.", "Billard"],
+    ["2026-12-19", "f", "🏒", "Air hockey en ligne : « Jouer » sur l’invitation d’un ami t’emmène directement à sa table, et le code à partager n’a plus que 5 caractères."],
     ["2026-12-19", "f", "🏒", "Air hockey : le jeu en ligne marche de nouveau, les boutons Créer un code, Entrer un code et Jouer répondent."],
     ["2026-12-19", "n", "🎉", "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir."],
     ["2026-12-19", "c", "🔤", "Mot du jour : le classement Global montre tous les joueurs, et tes amis restent affichés à Aujourd’hui et Hier. En Privé, les résultats des amis sont cachés."],
@@ -242001,7 +242028,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
         return (
           o +
           `<div class="pt-btn vio pt-ci2${x.me ? " me" : ""}${A(x)}">${ci(ICV.def)}<p><b>${esc2(cvTxt(x, nm))}</b><small>${x.me ? (live ? "partie en cours" : "invitation envoyée") : "à toi de jouer"} · ${heure(x.t)}</small></p>${
-            x.me ? (live ? `<button class="pt-wh" data-a="cvRes" data-v="${esc2(x.g)}">Revenir</button>` : "") : `<button class="pt-wh" data-a="cvGo" data-v="${esc2(x.g)}">Jouer</button>`
+            x.me ? (live ? `<button class="pt-wh" data-a="cvRes" data-v="${esc2(x.g)}">Revenir</button>` : "") : `<button class="pt-wh" data-a="cvGo" data-v="${esc2(cvGoV(x))}">Jouer</button>`
           }</div>`
         );
       }

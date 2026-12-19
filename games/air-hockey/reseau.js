@@ -20,6 +20,12 @@ window.AHNET = (function () {
     for (let i = 0; i < 8; i++) s += ALPHA[(Math.random() * ALPHA.length) | 0];
     return s;
   };
+  /* code à donner à un ami (v1986) : 5 caractères sans I, L, O, 0, 1 ; document ahr/ah<code> (la règle veut 6 à 24) */
+  const code5 = () => {
+    let s = "";
+    for (let i = 0; i < 5; i++) s += ALPHA[(Math.random() * ALPHA.length) | 0];
+    return s;
+  };
   async function base() {
     if (!window.claude || !window.claude.use) throw new Error("no-db");
     const db = await window.claude.use("db");
@@ -213,6 +219,7 @@ window.AHNET = (function () {
     dispo: () =>
       typeof RTCPeerConnection !== "undefined" && !!window.claude && !!window.claude.use && typeof SO !== "undefined" && !!SO.uid,
     code8,
+    code5,
     creer,
     rejoindre,
     envoyerEtat: (m) => N && N.envoyerEtat(m),

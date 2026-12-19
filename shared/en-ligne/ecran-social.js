@@ -143,8 +143,14 @@ setTimeout(
           setTimeout(() => act.dmOpen(f), 300);
         }
       },
-      cvGo: (g) => {
-        const f = SO.cv;
+      cvGo: (v) => {
+        const f = SO.cv,
+          [g, c] = String(v || "").split(":");
+        /* air hockey (v1986) : la partie se rejoint tout de suite avec le code de l'invitation (avant : menu seulement) */
+        if ("airhockey" === g) {
+          const k = /^[a-z0-9]{4,24}$/.test(c || "") ? c : ((window.ahInv ? ahInv() : []).find((x) => x.id === f) || {}).g;
+          return ((SO.cv = ""), act.open(g), void (k && act.ahJoin && act.ahJoin(k, f)));
+        }
         ((SO.cv = ""),
           "scrabble" === g
             ? (st.set("scr:mode", "s"), scrOpen(f))

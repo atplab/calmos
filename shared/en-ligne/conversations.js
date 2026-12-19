@@ -451,11 +451,17 @@ async function cvSend(f, o) {
     return ((SO.cvErr = "Message non envoyé. " + scrWhy(e)), cvBot(), !1);
   }
 }
-function socInv(f, g) {
+/* c = code de la table (air hockey, v1986) : « Jouer » sur l'invitation rejoint directement la partie */
+function socInv(f, g, c) {
   try {
-    f && f !== SO.uid && SOK.test(f) && CVG[g] && cvSend(f, { t: Date.now(), k: "inv", g: g });
+    f &&
+      f !== SO.uid &&
+      SOK.test(f) &&
+      CVG[g] &&
+      cvSend(f, Object.assign({ t: Date.now(), k: "inv", g: g }, c && /^[a-z0-9]{4,24}$/.test(c) ? { c } : {}));
   } catch (e) {}
 }
+const cvGoV = (x) => ("airhockey" === x.g && /^[a-z0-9]{4,24}$/.test(x.c || "") ? x.g + ":" + x.c : x.g);
 function cvTime(t) {
   const d = new Date(t),
     n = new Date();
@@ -516,7 +522,7 @@ function cvList(f) {
           "stk" === x.k
             ? `<div class="cvs${x.me ? " me" : ""}${A(x)}">${stkSvg(x.s)}<small>${cvTime(x.t)}</small></div>`
             : "inv" === x.k
-              ? `<div class="cvi${x.me ? " me" : ""}${A(x)}"><span>🎲 ${esc(cvTxt(x, nm))}</span>${x.me ? (cvLive(x.g, f) ? `<button class="sb buy" data-a="cvRes" data-v="${esc(x.g)}">Revenir à la partie</button>` : "") : `<button class="sb buy" data-a="cvGo" data-v="${esc(x.g)}">Jouer</button>`}<small>${cvTime(x.t)}</small></div>`
+              ? `<div class="cvi${x.me ? " me" : ""}${A(x)}"><span>🎲 ${esc(cvTxt(x, nm))}</span>${x.me ? (cvLive(x.g, f) ? `<button class="sb buy" data-a="cvRes" data-v="${esc(x.g)}">Revenir à la partie</button>` : "") : `<button class="sb buy" data-a="cvGo" data-v="${esc(cvGoV(x))}">Jouer</button>`}<small>${cvTime(x.t)}</small></div>`
               : `<div class="cvm${x.me ? " me" : ""}${A(x)}">${x.r && ZNR[x.r] ? `<em class="cvrb">${ZNR[x.r].i} ${ZNR[x.r].n}</em>` : ""}<p>${esc(x.x)}</p>${!x.me && /Code\s*:\s*[A-Z0-9]{5}/.test(x.x || "") ? `<button class="sb buy" data-a="rmJoinMsg" data-v="${/Code\s*:\s*([A-Z0-9]{5})/.exec(x.x)[1]}">Rejoindre le salon</button>` : ""}${x.w ? '<button class="cvhelp" data-a="cvPn" data-v="help">J’ai besoin d’aide</button>' : ""}<small>${cvTime(x.t)}</small></div>`,
         ).join("") + (Z && SO.znTy ? '<div class="cvm cvty nw"><p><i></i><i></i><i></i></p></div>' : "")
       : Z

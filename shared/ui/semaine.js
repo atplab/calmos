@@ -10,6 +10,7 @@
     ["2026-12-19", "c", "🌴", "Regarde bien : le tapis de la bibliothèque suit la perspective, l’allée de la serre s’arrête avant la vitre, et les arbres de la serre et du jardin japonais touchent bien le sol."],
     ["2026-12-19", "n", "🔎", "Différences : de nouvelles sortes au fil des niveaux, fenêtres allumées ou éteintes, pois et rayures, une bûche ou une planche en moins, une porte qui manque, un panneau penché.", "Regarde bien"],
     ["2026-12-19", "n", "🎱", "Billard en ligne : quand ton ami est à la table en même temps que toi, tu le vois viser en direct et son coup part tout de suite.", "Billard"],
+    ["2026-12-19", "f", "🏒", "Air hockey en ligne : « Jouer » sur l’invitation d’un ami t’emmène directement à sa table, et le code à partager n’a plus que 5 caractères."],
     ["2026-12-19", "f", "🏒", "Air hockey : le jeu en ligne marche de nouveau, les boutons Créer un code, Entrer un code et Jouer répondent."],
     ["2026-12-19", "n", "🎉", "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir."],
     ["2026-12-19", "c", "🔤", "Mot du jour : le classement Global montre tous les joueurs, et tes amis restent affichés à Aujourd’hui et Hier. En Privé, les résultats des amis sont cachés."],
