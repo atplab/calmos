@@ -305,8 +305,13 @@
   position: relative;
   display: flex;
   justify-content: center;
-  margin: 4px auto 0;
-  max-width: 440px;
+  margin: 4px calc(50% - 50vw) 0;
+  width: 100vw;
+}
+/* table bord à bord : pas d'anneau ni de coins arrondis CSS (la table dessine ses propres coins) */
+.ahs .ahw.ahfull canvas {
+  border-radius: 0;
+  box-shadow: 0 10px 30px rgba(10, 30, 60, 0.35);
 }
 .ahs canvas {
   display: block;

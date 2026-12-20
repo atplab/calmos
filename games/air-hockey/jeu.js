@@ -3,6 +3,9 @@ const AHN = 20;
 const AHH = 1.7;
 const AHR = 0.042;
 const AHM = 0.072;
+// maillet tenu par un joueur (plus gros, pour les gros pouces) ; le maillet de l'IA garde AHM
+const AHMJ = 0.09;
+const ahRB = () => ("lv" === AH.mode ? AHM : AHMJ);
 /* Chute de la rondelle (début de partie et après un but) : AHDT secondes avant qu'elle soit jouable.
    r = temps restant : >1,25 invisible, 1,25→0,9 apparaît en hauteur, 0,9→0,65 plane, 0,65→0,25 tombe, puis rebondit. */
 const AHDT = 1.5;
@@ -241,11 +244,16 @@ function ahScreen(e) {
 function ahSize() {
   const e = AH.cv;
   if (!e || !e.isConnected) return;
-  const t = Math.min(($("#ahw") || e).clientWidth || 360, 440),
-    a = Math.max(300, innerHeight - 170);
+  // table aussi large que l'écran (bord à bord) tant que la hauteur le permet ; sinon la plus grande possible
+  const w = $("#ahw"),
+    m = $("#m"),
+    t = document.documentElement.clientWidth || innerWidth || 360,
+    y = w ? w.getBoundingClientRect().top + (window.scrollY || 0) : 90,
+    a = Math.max(260, innerHeight - y - (m ? m.offsetHeight + 8 : 28));
   let s = t,
     n = 1.7 * s;
   n > a && ((n = a), (s = n / 1.7));
+  w && w.classList.toggle("ahfull", s >= t - 1);
   const o = Math.min(2.5, devicePixelRatio || 1);
   ((e.style.width = s + "px"),
     (e.style.height = n + "px"),
@@ -285,10 +293,11 @@ function ahPU(e) {
 }
 function ahAim(e, t) {
   const a = AH.S[e],
-    s = "a" === e ? 0.85 + AHM : AHM,
-    n = "a" === e ? 1.628 : 0.778;
+    m = "a" === e ? AHMJ : ahRB(),
+    s = "a" === e ? 0.85 + m : m,
+    n = "a" === e ? 1.7 - m : 0.85 - m;
   if (
-    ((a.tx = Math.max(AHM, Math.min(0.928, t.x))),
+    ((a.tx = Math.max(m, Math.min(1 - m, t.x))),
     (a.ty = Math.max(s, Math.min(n, t.y))),
     "net" === AH.mode && "g" === AH.role && AH.net)
   ) {
@@ -325,11 +334,11 @@ function ahBande(e, t, o) {
     }
   }
 }
-function ahHit(e, t) {
+function ahHit(e, t, R) {
   const a = e.x - t.x,
     s = e.y - t.y,
     n = Math.hypot(a, s),
-    o = AHR + AHM;
+    o = AHR + R;
   if (n >= o || 0 === n) return !1;
   const i = a / n,
     r = s / n;
@@ -412,7 +421,7 @@ function ahStep(e, t) {
       for (const e of o.t)
         if (Math.hypot(a.x - e.x, a.y - e.y) < e.r + 0.4 * AHR) return "a" === e.w ? "A" : "B";
     }
-    if (((ahHit(a, e.a) || ahHit(a, e.b)) && (n = 2), a.y < -0.0504)) return ahFin(e, M), "a";
+    if (((ahHit(a, e.a, AHMJ) || ahHit(a, e.b, ahRB())) && (n = 2), a.y < -0.0504)) return ahFin(e, M), "a";
     if (a.y > 1.7504) return ahFin(e, M), "b";
   }
   ahFin(e, M);
@@ -677,22 +686,23 @@ function ahDraw() {
     !t)
   )
     return;
-  const r = (t, a, s) => {
-    ((e.fillStyle = "rgba(0,0,0,.15)"), e.beginPath(), e.arc(t.x + 0.008, t.y + 0.012, AHM, 0, 7), e.fill());
-    const n = e.createRadialGradient(t.x - 0.02, t.y - 0.02, 0.01, t.x, t.y, AHM);
+  const r = (t, a, s, M) => {
+    const k = M / AHM;
+    ((e.fillStyle = "rgba(0,0,0,.15)"), e.beginPath(), e.arc(t.x + 0.008, t.y + 0.012, M, 0, 7), e.fill());
+    const n = e.createRadialGradient(t.x - 0.02 * k, t.y - 0.02 * k, 0.01, t.x, t.y, M);
     (n.addColorStop(0, a),
       n.addColorStop(1, s),
       (e.fillStyle = n),
       e.beginPath(),
-      e.arc(t.x, t.y, AHM, 0, 7),
+      e.arc(t.x, t.y, M, 0, 7),
       e.fill(),
       (e.fillStyle = s),
       e.beginPath(),
-      e.arc(t.x, t.y, 0.0324, 0, 7),
+      e.arc(t.x, t.y, 0.0324 * k, 0, 7),
       e.fill(),
       (e.fillStyle = "rgba(255,255,255,.35)"),
       e.beginPath(),
-      e.arc(t.x - 0.01, t.y - 0.012, 0.01584, 0, 7),
+      e.arc(t.x - 0.01 * k, t.y - 0.012 * k, 0.01584 * k, 0, 7),
       e.fill());
   };
   if (t.mod) {
@@ -732,7 +742,7 @@ function ahDraw() {
         e.stroke());
     }
   }
-  (XM ? r(t.b, "#8fe0a8", "#1f8a4a") : r(t.b, "#7fb0ff", "#2f5fc4"), r(t.a, "#ff8a8f", "#c9323d"));
+  (XM ? r(t.b, "#8fe0a8", "#1f8a4a", ahRB()) : r(t.b, "#7fb0ff", "#2f5fc4", ahRB()), r(t.a, "#ff8a8f", "#c9323d", AHMJ));
   const l = t.p,
     dr = ahDropR(t),
     dh = ahDropH(dr),
@@ -955,7 +965,7 @@ async function ahHost(e, c) {
           y = +m.m[1];
         isFinite(x) &&
           isFinite(y) &&
-          ((AH.S.b.tx = Math.max(AHM, Math.min(0.928, x))), (AH.S.b.ty = Math.max(AHM, Math.min(0.778, y))));
+          ((AH.S.b.tx = Math.max(AHMJ, Math.min(1 - AHMJ, x))), (AH.S.b.ty = Math.max(AHMJ, Math.min(0.85 - AHMJ, y))));
       },
       onCtl: (m) => ahCtl(t, m),
       onFermer: (r) => ahNetFerme(t, r),

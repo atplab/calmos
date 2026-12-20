@@ -50,6 +50,7 @@
     ["2026-12-19", "f", "🐟", "Galacfish : sur tablette en paysage, le poisson va moins vite pour te laisser le temps de voir venir, règles qui parlent bien de la mer et des perles, et textes anglais complétés.", "Galacfish"],
     ["2026-12-20", "c", "⛵", "Bouchons au ponton : une petite poussée suffit pour avancer un bateau d’une case, un 2e doigt posé sur l’écran ne dérange plus le bateau que tu glisses, la sortie de Zeni ne compte plus comme un coup, et le niveau où tu en es s’ouvre tout de suite.", "Bouchons au ponton"],
     ["2026-12-20", "c", "🃏", "Carcaché : les adversaires Fort et Expert jouent enfin plus fort que Moyen (l’Expert compte les cartes et cherche les paires), tu choisis tes 2 cartes de départ, tu touches la défausse pour jeter une carte, une carte brille ✦ quand tu peux faire une paire, et les adversaires jouent plus vite.", "Carcaché"],
+    ["2026-12-20", "c", "🏒", "Air hockey : ton maillet est plus gros et la table s’étire jusqu’aux bords de l’écran.", "Air hockey"],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses.", "Bouteilles à la mer"],
