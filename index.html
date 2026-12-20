@@ -37208,7 +37208,7 @@ Object.assign(LANGUES.en.mots, {
   "Mon pseudo": "My username", "20 caractères au plus · visible par tes amis": "20 characters max · visible to your friends", "Ma photo": "My photo",
   "Lanterne allumée": "Lit lantern", "Étiquette verte": "Green tag", "Bulle turquoise": "Turquoise bubble", "Étoile": "Star", "Étiquette grise": "Gray tag",
   "Fusion · Planètes": "Merge · Planets", "Fusion · Sous l’eau": "Merge · Underwater", "Fusion · Noël": "Merge · Christmas", "Fusion · Fruits": "Merge · Fruits",
-  "séances": "sessions", "Mon profil ·": "My profile ·", "Fond du profil": "Profile background",
+  "séances": "sessions", "bonnes réponses": "correct answers", "bonne réponse": "correct answer", "{n} bonnes réponses": "{n} correct answers", "{n} bonne réponse": "{n} correct answer", "Mon profil ·": "My profile ·", "Fond du profil": "Profile background",
   "Par défaut : le fond de ton dernier aquarium débloqué. D’autres fonds à acheter avec les bulles arrivent bientôt.": "Default: the background of your latest unlocked aquarium. More backgrounds to buy with bubbles are coming soon.",
   "Carte · bientôt": "Card · soon", "Aucun jeu favori pour l’instant.": "No favorite games yet.", "Trouvé en": "Found in", "‹ Mes amis": "‹ My friends",
   "Pas encore visible : ton ami doit rouvrir l’onglet Social avec la dernière version du jeu.": "Not visible yet: your friend needs to reopen the Social tab with the latest version of the game.",
@@ -71120,6 +71120,7 @@ function pQuiz(e) {
     ((a.i = Math.min(a.o.length, a.i + 1)),
       st.set("qz:d:" + c, a),
       st.set("qz:vu", [...qzVus().add(id)]),
+      ok && st.set("qz:ok", [...new Set(st.get("qz:ok", [])).add(id)]),
       st.set("qz:last", c),
       st.set("p:quiz:0", null),
       st.set("last", { g: "quiz", daily: !1, lv: 0, date: today, done: 0 }),
@@ -115171,7 +115172,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2001 · gs1254";
+const APPV = "v2002 · gs1255";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -242081,7 +242082,7 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
    - pjJeux() : progression de chaque jeu [id, faits, total] (total 0 = inconnu ou sans fin), du plus avancé au moins.
      Niveaux « génériques » = clés c:<id>:<n> (tous les modes : Fusion, Mots cachés, Sudoku), sinon la sauvegarde
      propre du jeu (SPEC). Mot du jour = parties finies (trouvé ou 6 lignes), Méditation = séances finies,
-     Pêche = espèces pêchées, Billard = victoires contre l'ordinateur, Quiz = questions différentes jouées (qz:vu).
+     Pêche = espèces pêchées, Billard = victoires contre l'ordinateur, Quiz = questions différentes réussies (qz:ok).
    - pjAqs() : aquariums ouverts {v, n poissons, f 6 premiers poissons}, dans l'ordre (Lagon → Étoiles, Polaire).
    - Mise à jour en arrière-plan : socMine() toutes les 90 s et à la mise en arrière-plan de l'app.
    - Dernier jeu joué avec un ami (soc:lg) pour « Jouer ensemble » (Carcaché par défaut). */
@@ -242144,7 +242145,7 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
       return Object.keys(o).filter((k) => +o[k] > 0).length + Object.values(f).reduce((a, b) => a + n0(b), 0);
     },
     wordle: () => n0(st.get("wd:fin", 0)),
-    quiz: () => arr("qz:vu").length, // questions jouées une première fois (une question refaite ne compte pas)
+    quiz: () => arr("qz:ok").length, // questions différentes réussies (bonne réponse), une fois chacune
   };
   /* jeux comptés seulement par SPEC (pas les vieilles clés c:<id>:<n>) */
   const SEUL = { quiz: 1 };
@@ -242159,13 +242160,13 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     t = n0(t);
     return t >= 1e6 || t < d ? 0 : t;
   }
-  window.PJ_U = { quiz: "questions", wordle: "parties", medit: "séances", peche: "poissons", billard: "victoires", scrabble: "coups", carcache: "manches" };
+  window.PJ_U = { quiz: "bonnes réponses", wordle: "parties", medit: "séances", peche: "poissons", billard: "victoires", scrabble: "coups", carcache: "manches" };
   // 4e valeur publiée : parties finies (Motuiles, Carcaché), affichée à côté des coups par pjLab.
   const PARTIES = { scrabble: () => n0(st.get("scr:pf", 0)), carcache: () => n0(st.get("cc:g", 0)) };
   window.pjLab = (j, court) => {
     const u = PJ_U[j[0]],
       p = +j[3] > 0 ? " · " + j[3] + " partie" + (j[3] > 1 ? "s" : "") : "";
-    return (u ? j[1] + " " + (+j[1] === 1 ? u.replace(/s$/, "") : u) : j[2] ? j[1] + " / " + j[2] + (court ? " niv." : " niveaux") : j[1] + " niv.") + p;
+    return (u ? j[1] + " " + (+j[1] === 1 ? u.replace(/s(?= |$)/g, "") : u) : j[2] ? j[1] + " / " + j[2] + (court ? " niv." : " niveaux") : j[1] + " niv.") + p;
   };
   window.pjJeux = function () {
     const gen = generiques(),

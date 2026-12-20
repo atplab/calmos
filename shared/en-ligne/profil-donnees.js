@@ -2,7 +2,7 @@
    - pjJeux() : progression de chaque jeu [id, faits, total] (total 0 = inconnu ou sans fin), du plus avancé au moins.
      Niveaux « génériques » = clés c:<id>:<n> (tous les modes : Fusion, Mots cachés, Sudoku), sinon la sauvegarde
      propre du jeu (SPEC). Mot du jour = parties finies (trouvé ou 6 lignes), Méditation = séances finies,
-     Pêche = espèces pêchées, Billard = victoires contre l'ordinateur, Quiz = questions différentes jouées (qz:vu).
+     Pêche = espèces pêchées, Billard = victoires contre l'ordinateur, Quiz = questions différentes réussies (qz:ok).
    - pjAqs() : aquariums ouverts {v, n poissons, f 6 premiers poissons}, dans l'ordre (Lagon → Étoiles, Polaire).
    - Mise à jour en arrière-plan : socMine() toutes les 90 s et à la mise en arrière-plan de l'app.
    - Dernier jeu joué avec un ami (soc:lg) pour « Jouer ensemble » (Carcaché par défaut). */
@@ -65,7 +65,7 @@
       return Object.keys(o).filter((k) => +o[k] > 0).length + Object.values(f).reduce((a, b) => a + n0(b), 0);
     },
     wordle: () => n0(st.get("wd:fin", 0)),
-    quiz: () => arr("qz:vu").length, // questions jouées une première fois (une question refaite ne compte pas)
+    quiz: () => arr("qz:ok").length, // questions différentes réussies (bonne réponse), une fois chacune
   };
   /* jeux comptés seulement par SPEC (pas les vieilles clés c:<id>:<n>) */
   const SEUL = { quiz: 1 };
@@ -80,13 +80,13 @@
     t = n0(t);
     return t >= 1e6 || t < d ? 0 : t;
   }
-  window.PJ_U = { quiz: "questions", wordle: "parties", medit: "séances", peche: "poissons", billard: "victoires", scrabble: "coups", carcache: "manches" };
+  window.PJ_U = { quiz: "bonnes réponses", wordle: "parties", medit: "séances", peche: "poissons", billard: "victoires", scrabble: "coups", carcache: "manches" };
   // 4e valeur publiée : parties finies (Motuiles, Carcaché), affichée à côté des coups par pjLab.
   const PARTIES = { scrabble: () => n0(st.get("scr:pf", 0)), carcache: () => n0(st.get("cc:g", 0)) };
   window.pjLab = (j, court) => {
     const u = PJ_U[j[0]],
       p = +j[3] > 0 ? " · " + j[3] + " partie" + (j[3] > 1 ? "s" : "") : "";
-    return (u ? j[1] + " " + (+j[1] === 1 ? u.replace(/s$/, "") : u) : j[2] ? j[1] + " / " + j[2] + (court ? " niv." : " niveaux") : j[1] + " niv.") + p;
+    return (u ? j[1] + " " + (+j[1] === 1 ? u.replace(/s(?= |$)/g, "") : u) : j[2] ? j[1] + " / " + j[2] + (court ? " niv." : " niveaux") : j[1] + " niv.") + p;
   };
   window.pjJeux = function () {
     const gen = generiques(),

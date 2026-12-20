@@ -1132,6 +1132,7 @@ function pQuiz(e) {
     ((a.i = Math.min(a.o.length, a.i + 1)),
       st.set("qz:d:" + c, a),
       st.set("qz:vu", [...qzVus().add(id)]),
+      ok && st.set("qz:ok", [...new Set(st.get("qz:ok", [])).add(id)]),
       st.set("qz:last", c),
       st.set("p:quiz:0", null),
       st.set("last", { g: "quiz", daily: !1, lv: 0, date: today, done: 0 }),

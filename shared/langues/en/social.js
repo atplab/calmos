@@ -158,7 +158,7 @@ Object.assign(LANGUES.en.mots, {
   "Mon pseudo": "My username", "20 caractères au plus · visible par tes amis": "20 characters max · visible to your friends", "Ma photo": "My photo",
   "Lanterne allumée": "Lit lantern", "Étiquette verte": "Green tag", "Bulle turquoise": "Turquoise bubble", "Étoile": "Star", "Étiquette grise": "Gray tag",
   "Fusion · Planètes": "Merge · Planets", "Fusion · Sous l’eau": "Merge · Underwater", "Fusion · Noël": "Merge · Christmas", "Fusion · Fruits": "Merge · Fruits",
-  "séances": "sessions", "Mon profil ·": "My profile ·", "Fond du profil": "Profile background",
+  "séances": "sessions", "bonnes réponses": "correct answers", "bonne réponse": "correct answer", "{n} bonnes réponses": "{n} correct answers", "{n} bonne réponse": "{n} correct answer", "Mon profil ·": "My profile ·", "Fond du profil": "Profile background",
   "Par défaut : le fond de ton dernier aquarium débloqué. D’autres fonds à acheter avec les bulles arrivent bientôt.": "Default: the background of your latest unlocked aquarium. More backgrounds to buy with bubbles are coming soon.",
   "Carte · bientôt": "Card · soon", "Aucun jeu favori pour l’instant.": "No favorite games yet.", "Trouvé en": "Found in", "‹ Mes amis": "‹ My friends",
   "Pas encore visible : ton ami doit rouvrir l’onglet Social avec la dernière version du jeu.": "Not visible yet: your friend needs to reopen the Social tab with the latest version of the game.",
