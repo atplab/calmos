@@ -413,7 +413,7 @@ function socMine() {
   if (!SO.got || "na" === SO.st) return;
   const e = socMerge(SO.R, st.get("soc:me", null));
   if (SO.got) {
-    ((e.g = Object.assign(socProg(), { t: Date.now() })), (e.w = socWord()),
+    ((e.g = Object.assign(socProgFus(socProg(), e.g), { t: Date.now() })), (e.w = socWord()),
       (e.wy = socWordY()), (e.q = socAq()), (e.qs = socAqs()));
     {
       const t = favs().slice(0, 12);
@@ -674,6 +674,28 @@ const socProg = () => {
     x = (window.AQXP && AQXP.niveau().L) || 0;
   } catch (e) {}
   return { p: styRead().p, n: e, f: t, j: j, x: x };
+};
+/* v2004 : le profil est commun aux appareils du compte ; la liste des jeux (j) garde le plus avancé de chaque jeu
+   entre ce qui est déjà publié (o) et cet appareil (g), et les totaux ne reculent pas. Avant, l'appareil qui publiait
+   en dernier remplaçait tout (un appareil neuf faisait tomber Motuiles 40 à rien). */
+const socProgFus = (g, o) => {
+  if (!o || "object" != typeof o) return g;
+  const M = {};
+  [o.j, g.j].forEach((L) =>
+    (Array.isArray(L) ? L : []).forEach((x) => {
+      if (!Array.isArray(x) || "string" != typeof x[0]) return;
+      const y = M[x[0]];
+      M[x[0]] = y ? y.map((v, i) => Math.max(+v || 0, +x[i] || 0)).concat(x.slice(y.length)).map((v, i) => (i ? v : x[0])) : x.slice();
+    }),
+  );
+  const j = Object.values(M).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  return Object.assign({}, g, {
+    j,
+    n: Math.max(+g.n || 0, +o.n || 0),
+    f: Math.max(+g.f || 0, +o.f || 0),
+    x: Math.max(+g.x || 0, +o.x || 0),
+    p: Math.max(+g.p || 0, +o.p || 0),
+  });
 };
 const socAqs = () => {
   try {

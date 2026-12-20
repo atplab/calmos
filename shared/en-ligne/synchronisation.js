@@ -576,6 +576,9 @@ function onSnap(e) {
       quiet = !0;
       try {
         lxApply(o.map((e) => e.lx)) && (chip(), "function" == typeof wdRefresh && wdRefresh());
+      } catch (e) {}
+      try {
+        KX.apply(o.map((e) => e.kx)) && chip();
       } catch (e) {
       } finally {
         quiet = !1;
@@ -646,6 +649,9 @@ async function push() {
   try {
     t.lx = lxRead();
   } catch (e) {}
+  try {
+    t.kx = KX.read(); // tutoriels, progrès propres aux jeux, achats, records (synchro-cles.js)
+  } catch (e) {}
   const r = styClean(st.get("sty", null));
   r && (t.sty = r);
   try {
@@ -684,7 +690,9 @@ function syncHTML() {
   return `<h2 class="s">Sauvegarde</h2><section class="glass play sy"><p class="note">Ta sauvegarde suit ton compte : connecte-toi sur un autre appareil pour retrouver tes niveaux et tes bulles.</p><button class="tg ${e ? "on" : ""}" role="switch" aria-checked="${e}" data-a="syAcc"><span>Synchroniser avec mon compte</span><i></i></button><p class="note" id="accs" style="margin-top:8px">${accText()}</p>${window.__fb ? `<button class="btn alt" data-a="${window.__fb.u ? "fbOut" : "fbIn"}">${window.__fb.u ? "Me déconnecter (" + esc(window.__fb.u) + ")" : "Se connecter ou créer un compte"}</button>` : ""}</section>`;
 }
 ((onSet = (e) => {
-  !quiet && /^(fl|c:|k:|aq$|aq2$|aq3$|aq4$|aq5$|aq6$|aqpo$|fav$|wd$|sty$|pe:seen$|ct:e$)/.test(e) && schedulePush();
+  if (quiet) return;
+  KX.touch(e);
+  (/^(fl|c:|k:|aq$|aq2$|aq3$|aq4$|aq5$|aq6$|aqpo$|fav$|wd$|sty$|pe:seen$|ct:e$)/.test(e) || kxType(e)) && schedulePush();
 }),
   Object.assign(act, {
     fbIn: () => window.__fb && window.__fb.open(),
