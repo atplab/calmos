@@ -111822,7 +111822,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1991 · gs1243";
+const APPV = "v1992 · gs1244";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -165076,6 +165076,10 @@ const RC_NIVEAUX = [];
   const ONDES = new Float32Array(64);
   let iOnde = 0;
   let SIM = 0; // lancer simulé (tests, niveaux sans fin) : ni ondes, ni sons, ni records
+  // physique en pas fixes de 1/240 s, comme RICO.simuler (vérification des niveaux) : le même geste donne le même
+  // lancer quelle que soit la vitesse d'affichage (30, 60 ou 120 images/s)
+  const PAS = 1 / 240;
+  let RESTE = 0;
   const onde = (x, z, a, dt) => {
     if (SIM) return;
     const i = iOnde++ % 16;
@@ -165327,6 +165331,8 @@ const RC_NIVEAUX = [];
     P.sp = sat(l.sp);
     P.spin = 12 + 34 * P.sp;
     P.tilt = l.tilt;
+    P.phi = 0;
+    P.mauvais = 0;
     P.reb = 0;
     P.o = [p[0], p[2]];
     P.mouil = 0;
@@ -165347,22 +165353,59 @@ const RC_NIVEAUX = [];
     return !0;
   }
   // geste → lancer : vitesse = puissance, sens = direction, hauteur du lâcher = angle (bas et rasant = idéal)
-  function geste(G) {
-    const L = G.pts,
-      fin = L[L.length - 1];
+  // Points du doigt avec l'heure de l'événement (pas celle où on le traite) et tous les points intermédiaires
+  // (getCoalescedEvents) : une image lente ne fausse plus la vitesse. Vitesse et direction = droite ajustée sur
+  // 90 ms (moindres carrés), sur le moment le plus rapide des 220 dernières ms : le coup de poignet compte, pas le
+  // doigt qui ralentit ou tourne juste avant de lâcher. Aucun hasard : le même geste donne le même lancer.
+  const pente = (L, j, k) => {
+    let mt = 0, mx = 0, my = 0;
+    for (let i = j; i <= k; i++) ((mt += L[i].t), (mx += L[i].x), (my += L[i].y));
+    const n = k - j + 1;
+    ((mt /= n), (mx /= n), (my /= n));
+    let tt = 0, tx = 0, ty = 0;
+    for (let i = j; i <= k; i++) {
+      const d = L[i].t - mt;
+      ((tt += d * d), (tx += d * (L[i].x - mx)), (ty += d * (L[i].y - my)));
+    }
+    return tt > 0 ? [(tx / tt) * 1000, (ty / tt) * 1000] : null;
+  };
+  function vitesseGeste(L) {
+    const fin = L[L.length - 1];
+    let best = null;
+    for (let k = L.length - 1; k > 0 && fin.t - L[k].t <= 220; k--) {
+      let j = k;
+      while (j > 0 && L[k].t - L[j - 1].t <= 90) j--;
+      if (L[k].t - L[j].t < 30) continue;
+      const v = pente(L, j, k);
+      if (v && (!best || v[0] * v[0] + v[1] * v[1] > best[0] * best[0] + best[1] * best[1])) best = v;
+    }
+    if (best) return best;
+    // trop peu de points (geste très court) : deux points, comme avant
     let i = L.length - 1;
     while (i > 0 && fin.t - L[i - 1].t < 110) i--;
     const a = L[Math.max(0, i - 1)],
-      dt = Math.max(16, fin.t - a.t) / 1000,
-      vx = (fin.x - a.x) / dt,
-      vy = (fin.y - a.y) / dt,
-      tot = Math.hypot(fin.x - L[0].x, fin.y - L[0].y);
-    if (fin.y - L[0].y > -22 || vy > -120) return null; // pas assez vers le lac : la pierre reste en main
-    let chemin = 0;
-    for (let k = 1; k < L.length; k++) chemin += Math.hypot(L[k].x - L[k - 1].x, L[k].y - L[k - 1].y);
-    const droit = sat(tot / Math.max(1, chemin)),
+      dt = Math.max(16, fin.t - a.t) / 1000;
+    return [(fin.x - a.x) / dt, (fin.y - a.y) / dt];
+  }
+  function geste(G) {
+    const L = G.pts,
+      fin = L[L.length - 1];
+    if (L.length < 2 || fin.y - L[0].y > -22) return null; // pas assez vers le lac : la pierre reste en main
+    const [vx, vy] = vitesseGeste(L);
+    if (vy > -120) return null;
+    // droiture : chemin mesuré sur des points espacés d'au moins 8 px (les petits tremblements ne comptent pas)
+    let chemin = 0,
+      q = L[0];
+    for (let k = 1; k < L.length; k++) {
+      const d = Math.hypot(L[k].x - q.x, L[k].y - q.y);
+      if (d >= 8 || k === L.length - 1) ((chemin += d), (q = L[k]));
+    }
+    const tot = Math.hypot(fin.x - L[0].x, fin.y - L[0].y),
+      droit = sat(tot / Math.max(1, chemin)),
       vn = Math.hypot(vx, vy) / H,
-      pw = sat((vn - 0.3) / 3),
+      // vn = moment le plus rapide du geste (plus haut que l'ancienne moyenne de fin de geste) : échelle recalée pour
+      // garder la même force qu'avant pour un geste ordinaire
+      pw = sat((vn - 0.5) / 4.8),
       hY = horizonY(),
       h = (fin.y - hY) / Math.max(40, H - hY);
     return {
@@ -165370,7 +165413,7 @@ const RC_NIVEAUX = [];
       elev: Math.max(-2, Math.min(38, (0.55 - h) * 46)) * DEG,
       cap: Math.max(-0.42, Math.min(0.42, Math.atan2(vx, -vy) * 0.55)) + cam.yaw,
       sp: pw * (0.35 + 0.65 * droit * droit),
-      tilt: (3 + (1 - droit) * 9 + (Math.random() - 0.5) * 3) * DEG,
+      tilt: (3 + (1 - droit) * 9) * DEG,
     };
   }
   // ligne de la berge et rive d'en face : mêmes formules que le shader (données du lieu)
@@ -165439,7 +165482,11 @@ const RC_NIVEAUX = [];
       vmin = 2.2 + 2.2 * (1 - q),
       force = sat(Math.hypot(vh * 0.25, v[1]) / 5);
     P.mouil = 1;
-    if (beta > 34 || alpha > 42 || vh < vmin) {
+    // contact raide (lancer doux, ou lâché un peu haut) : un petit rebond qui freine fort au lieu de couler d'un coup
+    // (avant : 0 rebond sous ~9 m/s, puis 5 ou 6 juste au-dessus) ; un lancer vraiment mauvais (très raide) ne fait
+    // que ce rebond-là, puis coule au contact suivant
+    const raide = sat(Math.max(beta - 24, alpha - 30) / 14);
+    if (P.mauvais || beta > 40 || alpha > 48 || vh < vmin) {
       // une vaguelette soulève encore une pierre qui arrive assez vite et pas trop raide
       if (sf === "vague" && vh > 1.6 && beta < 30) return soulever(force);
       if (sf === "souffle" && vh > 1 && beta < 45) return soulever(force, "souffle");
@@ -165448,14 +165495,17 @@ const RC_NIVEAUX = [];
       return couler(force);
     }
     P.reb++;
+    raide > 0.6 && (P.mauvais = 1);
     const sp = P.sp,
       nvh =
         vh *
-        (1 - (0.1 + 0.18 * (1 - q) + 0.06 * (1 - sp)) * (1 - 0.35 * plat) * (1 - 0.15 * (ef.lourd || 0))),
+        (1 - (0.1 + 0.18 * (1 - q) + 0.06 * (1 - sp)) * (1 - 0.35 * plat) * (1 - 0.15 * (ef.lourd || 0))) *
+        (1 - 0.75 * raide),
       k = nvh / vh;
     P.v = [v[0] * k, vh * (0.085 + 0.1 * q) * (0.75 + 0.25 * sp), v[2] * k];
     P.p[1] = 0.001;
-    P.tilt = Math.max(-5, Math.min(40, P.tilt / DEG + (1 - sp) * (Math.random() * 2 - 1) * 6 + 1)) * DEG;
+    // une pierre qui tourne peu vacille (précession, sans hasard : le même geste donne le même lancer)
+    P.tilt = Math.max(-5, Math.min(40, P.tilt / DEG + (1 - sp) * Math.sin(P.reb * 2.39 + P.phi) * 3 + 1)) * DEG;
     P.sp *= 0.94;
     P.spin *= 0.95;
     if (sf === "vague") ((P.v[1] += 0.75), (P.tilt = Math.min(P.tilt, 14 * DEG)));
@@ -165512,6 +165562,7 @@ const RC_NIVEAUX = [];
     P.v = [v[0] * k || 0, f ? Math.max(1.9 * f, vh * 0.2 * f) : Math.max(1.9, vh * 0.2), v[2] * k || vh];
     P.p[1] = 0.04;
     P.tilt = 6 * DEG;
+    P.mauvais = 0;
     P.sp = Math.max(P.sp, 0.6);
     P.mouil = 1;
     onde(P.p[0], P.p[2], 0.6);
@@ -165956,7 +166007,8 @@ const RC_NIVEAUX = [];
       if (passage.t >= 1) ((HF = passage.fin), (HV = null), (passage = null));
       calculerCiel();
     } else if (T - cielT > 20) calculerCiel();
-    for (let k = 0; k < 4; k++) physique(dt / 4);
+    RESTE = Math.min(RESTE + dt, 0.06);
+    while (RESTE >= PAS) ((RESTE -= PAS), physique(PAS));
     if (P.s === "fini" && T - P.tf > 1.4) nouvelleMain();
     majCam(dt);
     accroches.image(dt);
@@ -166241,34 +166293,54 @@ const RC_NIVEAUX = [];
   }
 
   // ---------- entrées ----------
+  // heure d'un événement du doigt (même horloge que performance.now()) ; repli si absente ou incohérente
+  const heureEvt = (e, parent) => {
+    const now = performance.now(),
+      t = e && e.timeStamp;
+    if (t > 0 && Math.abs(now - t) < 1000) return t;
+    const tp = parent && parent.timeStamp;
+    return tp > 0 && Math.abs(now - tp) < 1000 ? tp : now;
+  };
   function brancher() {
     ARR.push(
       Input.sur(
         ["toucher", "glisser", "lacher"],
         (a, info) => {
           if (!vivant()) return arreter();
+          const id = info.evt && info.evt.pointerId;
           if (a === "toucher") {
-            if (P.s !== "main" || !lanceOk() || info.y < horizonY() - 40) return;
+            // un deuxième doigt ne remplace pas le geste en cours (sauf geste resté sans lâcher, souris lâchée ailleurs)
+            const g0 = P.g,
+              vieux = g0 && performance.now() - g0.pts[g0.pts.length - 1].t > 1500;
+            if ((g0 && g0.id !== id && !vieux) || P.s !== "main" || !lanceOk() || info.y < horizonY() - 40) return;
             P.g = {
+              id,
               x0: info.x,
               y0: info.y,
               x: info.x,
               y: info.y,
-              pts: [{ x: info.x, y: info.y, t: performance.now() }],
+              pts: [{ x: info.x, y: info.y, t: heureEvt(info.evt) }],
             };
             return;
           }
           const g = P.g;
-          if (!g) return;
+          if (!g || (g.id != null && id != null && id !== g.id)) return; // un autre doigt : ignoré
           if (a === "glisser") {
             g.x = info.x;
             g.y = info.y;
-            g.pts.push({ x: info.x, y: info.y, t: performance.now() });
-            g.pts.length > 60 && g.pts.shift();
+            const e = info.evt,
+              ce = e && e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+            if (ce && ce.length > 1)
+              for (const c of ce) g.pts.push({ x: c.clientX, y: c.clientY, t: heureEvt(c, e) });
+            else g.pts.push({ x: info.x, y: info.y, t: heureEvt(e) });
+            g.pts.length > 300 && g.pts.splice(0, g.pts.length - 300);
             return;
           }
-          // lâcher
-          if (info.x != null) g.pts.push({ x: info.x, y: info.y, t: performance.now() });
+          // lâcher ; contact annulé par le système (geste du bord de l'écran…) : la pierre reste en main
+          if (info.evt && info.evt.type === "pointercancel") return void (P.g = null);
+          if (info.x != null) g.pts.push({ x: info.x, y: info.y, t: heureEvt(info.evt) });
+          // les heures doivent avancer (événements de sources différentes)
+          for (let k = 1; k < g.pts.length; k++) g.pts[k].t < g.pts[k - 1].t && (g.pts[k].t = g.pts[k - 1].t);
           const l = geste(g);
           P.g = null;
           l && lancer(l);
@@ -166543,7 +166615,7 @@ const RC_NIVEAUX = [];
       RCA.evenement = () => {};
       try {
         if (!lancer(l)) return null;
-        for (let i = 0; i < 9600 && etat.vol; i++) ((T += 1 / 240), physique(1 / 240));
+        for (let i = 0; i < 9600 && etat.vol; i++) ((T += PAS), physique(PAS));
       } finally {
         SIM = 0;
         RCA.evenement = ev;
@@ -175741,6 +175813,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-19", "c", "🪨", "Ricochets : le lancer suit mieux ton geste. Le même geste donne toujours le même lancer, un lancer doux fait un petit rebond ou quelques-uns au lieu de couler, et un deuxième doigt ne dévie plus la pierre.", "Ricochets"],
     ["2026-12-19", "n", "🎱", "Billard : l’ordinateur prépare son coup suivant comme un vrai joueur (force et effet choisis pour bien placer la blanche), et de nouveaux sons pour les chocs, les bandes, les poches et la queue.", "Billard"],
     ["2026-12-19", "c", "🎱", "Billard : la casse est plus puissante, le rétro et le coulé changent l’angle après la bande, le rétro tire plus fort, la ligne de visée suit l’effet de côté, et en ligne ton ami voit exactement ton coup.", "Billard"],
     ["2026-12-19", "n", "🏒", "Air hockey : la rondelle tombe sur la table au début de la partie et après chaque but, avec un petit rebond, au lieu du compte à rebours.", "Air hockey"],
