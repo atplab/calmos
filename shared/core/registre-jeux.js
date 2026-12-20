@@ -310,8 +310,8 @@ const SP = [
     ic: "🐟",
     a: "#7fd8ff",
     b: "#4a1f8f",
-    t: "La nage cosmique",
-    s: "Guide un petit poisson entre les planètes, frôle-les pour les combos et ramasse les poussières de bulles. Le voyage est infini.",
+    t: "La grande nage",
+    s: "Guide un petit poisson dans l’océan, frôle les obstacles pour les combos et ramasse les perles. Le voyage est infini.",
   },
   {
     id: "neige",

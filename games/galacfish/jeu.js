@@ -2315,7 +2315,7 @@ function gfHubOld() {
     (cur = "galac"),
     nv("games"),
     theme("galac"));
-  const T = ALL.find((e) => "galac" === e.id) || { id: "galac", t: "La nage cosmique" },
+  const T = ALL.find((e) => "galac" === e.id) || { id: "galac", t: "La grande nage" },
     b = Math.max(st.get("gf:best", 0), infBest("galac")),
     d = st.get("gf:bd", 0),
     n = st.get("gf:n", 0),
@@ -2999,12 +2999,12 @@ function gfGame() {
   let W = W0(),
     H = H0(),
     D = Math.min(2, devicePixelRatio || 1),
-    K = W < 700 ? Math.min(1.25, Math.max(0.8, W / 400)) : W / 490;
+    K = Math.min(W < 700 ? Math.min(1.25, Math.max(0.8, W / 400)) : W / 490, Math.max(0.8, H / 700));
   const fit = () => {
     ((W = W0()),
       (H = H0()),
       (D = Math.min(2, devicePixelRatio || 1)),
-      (K = W < 700 ? Math.min(1.25, Math.max(0.8, W / 400)) : W / 490),
+      (K = Math.min(W < 700 ? Math.min(1.25, Math.max(0.8, W / 400)) : W / 490, Math.max(0.8, H / 700))),
       (cv.width = W * D),
       (cv.height = H * D),
       (cv.style.width = W + "px"),
@@ -3395,7 +3395,7 @@ function gfGame() {
       fg > 0 && (SL <= 100 ? styGain(fg) : xGain(fg));
     } catch (e) {}
     const ul = first
-      ? { 10: "Bulle protectrice", 30: "Aimant à bulles", 50: "Banc de poissons amis", 100: "Mode Rank" }[SL]
+      ? { 10: "Bulle protectrice", 30: "Aimant à perles", 50: "Banc de poissons amis", 100: "Mode Rank" }[SL]
       : "";
     tot > 0 && scrGain(tot);
     (sfx(660, 0.5),
@@ -3420,7 +3420,7 @@ function gfGame() {
       ((S.st = "over"), ($cb.hidden = !0));
       const g0 = dmR("galac", Math.floor(S.dust / 10));
       (g0 > 0 && scrGain(g0),
-        ($ov.innerHTML = `<div class="gfgo"><small>Presque !</small><h2>${Math.floor(S.dist / 14)} / ${gfGoal()} m</h2><div class="gfgs"><div><b>${S.dust}</b><span>${GFTH === "mer" ? "perles" : "poussières"}</span></div><div><b>+${g0} 🫧</b><span>bulles gagnées</span></div></div><button class="btn" data-a="gfAgain">Réessayer</button><button class="btn alt" data-a="gfQuit">Menu</button></div>`),
+        ($ov.innerHTML = `<div class="gfgo"><small>${S.dist / 14 >= 0.7 * gfGoal() ? "Presque !" : "Encore un essai"}</small><h2>${Math.floor(S.dist / 14)} / ${gfGoal()} m</h2><div class="gfgs"><div><b>${S.dust}</b><span>${GFTH === "mer" ? "perles" : "poussières"}</span></div><div><b>+${g0} 🫧</b><span>bulles gagnées</span></div></div><button class="btn" data-a="gfAgain">Réessayer</button><button class="btn alt" data-a="gfQuit">Menu</button></div>`),
         $ov.classList.add("on"));
       return;
     }
@@ -4101,7 +4101,7 @@ function gfGame() {
     const w = SL > 100 ? 10 : Math.floor((SL - 1) / 10) % 10,
       k = gfWkOn() ? (SL > 100 ? GFXWK : GFWK[w]) : null;
     return (
-      (k ? "<b>" + k.n + "</b> : " + k.d + "<br>" : "") +
+      (k ? "<b>" + k.n + "</b> : <span>" + k.d + "</span><br>" : "") +
       (SL % 10 == 0 && !ZN ? "Boss : " + GFBN[w] + ".<br>" : "")
     );
   }
@@ -6082,7 +6082,7 @@ setTimeout(
           (p.hidden = !1),
           p.classList.remove("out"),
           (p.innerHTML =
-            '<h3>Les règles</h3><p class="note" style="margin:0 0 8px">Guide ton poisson étoile entre les planètes : glisse le doigt (ou utilise les flèches) pour le diriger.</p><p class="note" style="margin:0 0 8px">Frôle les planètes sans les toucher pour enchaîner les combos, et ramasse les poussières de bulles en chemin. Évite les ennemis : l’almanach te les présente.</p><p class="note" style="margin:0">Le mode histoire compte 100 niveaux. Ensuite, le mode Rank débloque un voyage sans fin avec un classement en ligne. Le mode zen se joue sans pression.</p>'));
+            '<h3>Les règles</h3><p class="note" style="margin:0 0 8px">Guide ton poisson dans l’océan : glisse le doigt (ou utilise les flèches) pour le diriger.</p><p class="note" style="margin:0 0 8px">Frôle les obstacles sans les toucher pour enchaîner les combos, et ramasse les perles en chemin. Évite les ennemis : l’almanach te les présente.</p><p class="note" style="margin:0">Le mode histoire compte 100 niveaux. Ensuite, le mode Rank débloque un voyage sans fin avec un classement en ligne. Le mode zen se joue sans pression.</p>'));
       },
       gfAm: () => gfAlm(),
       gfAmX: () => {

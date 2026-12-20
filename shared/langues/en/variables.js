@@ -270,3 +270,27 @@ Object.assign(LANGUES.en.mots, {
   "{n} plat bien servi · meilleure série ×{t}": "{n} dish served well · best streak ×{t}",
   "{n} plats bien servis · meilleure série ×{t}": "{n} dishes served well · best streak ×{t}",
 });
+/* Galacfish (test du 19 déc. 2026) : phrases avec un nombre */
+Object.assign(LANGUES.en.mots, {
+  "Niveau {n} · Monde {m}": "Level {n} · World {m}",
+  "Fêtes {n} · Monde de Noël": "Holidays {n} · Christmas world",
+  "Fêtes {n} · {w}": "Holidays {n} · {w}",
+  "Niveau {n} · {w}": "Level {n} · {w}",
+  "Parcours {n} m dans {w}.": "Swim {n} m in {w}.",
+  "Record : {n} m": "Record: {n} m",
+  "Objectif {n} m": "Goal: {n} m",
+  "Frôlé ! +{n} m": "Close call! +{n} m",
+  "Termine d’abord le niveau {n}.": "Finish level {n} first.",
+  "Monde {n} terminé !": "World {n} finished!",
+  "Monde {n} · {w}": "World {n} · {w}",
+  "Quitter": "Quit",
+  "Boss : {w}.": "Boss: {w}.",
+  "Encore un essai": "One more try",
+  "La grande nage": "The great swim",
+  "Guide un petit poisson dans l’océan, frôle les obstacles pour les combos et ramasse les perles. Le voyage est infini.": "Guide a little fish through the ocean, brush past obstacles for combos and collect pearls. The journey never ends.",
+  "Aller le plus loin possible dans l’océan.": "Go as far as you can in the ocean.",
+  "Glisse le doigt (ou les flèches) pour diriger ton poisson.": "Swipe your finger (or use the arrows) to steer your fish.",
+  "Frôle les obstacles sans les toucher pour les combos, et ramasse les perles.": "Brush past obstacles without touching them for combos, and collect pearls.",
+  "Guide ton poisson dans l’océan : glisse le doigt (ou utilise les flèches) pour le diriger.": "Guide your fish through the ocean: swipe your finger (or use the arrows) to steer it.",
+  "Frôle les obstacles sans les toucher pour enchaîner les combos, et ramasse les perles en chemin. Évite les ennemis : l’almanach te les présente.": "Brush past obstacles without touching them to chain combos, and collect pearls along the way. Avoid enemies: the almanac introduces them.",
+});

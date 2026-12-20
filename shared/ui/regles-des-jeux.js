@@ -482,13 +482,13 @@
       t: "Le poisson doré qui passe en haut lâche toujours un bonus.",
     },
     galac: {
-      g: "Aller le plus loin possible entre les planètes.",
+      g: "Aller le plus loin possible dans l’océan.",
       s: [
-        ["planet", "Guide le poisson", "Glisse le doigt (ou les flèches) pour diriger ton poisson étoile."],
+        ["planet", "Guide le poisson", "Glisse le doigt (ou les flèches) pour diriger ton poisson."],
         [
           "star",
           "Frôle et ramasse",
-          "Frôle les planètes sans les toucher pour les combos, et ramasse les poussières.",
+          "Frôle les obstacles sans les toucher pour les combos, et ramasse les perles.",
         ],
         ["enemy", "Évite les dangers", "L’almanach te présente chaque ennemi."],
       ],
