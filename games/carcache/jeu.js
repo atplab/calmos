@@ -75,7 +75,7 @@
       o = [];
     for (let j = 0; j < n; j++) {
       const q = CCP[(k + j * 2) % 7];
-      o.push([q[0], q[1], k >= 8 ? 4 : 3]);
+      o.push([q[0], q[1], j ? 2 : 3]); // v1992 : un Expert mène, les autres sont Forts
     }
     return [CCN[k % 7] + " " + (Math.floor(k / 7) + 2), CCP[k % 7][1], 9, o, 60 + 5 * Math.min(k, 40)];
   };
@@ -658,12 +658,85 @@
     }
     return b;
   }
+  /* IA (v1992). Niveaux : 0 Débutant (une fois sur deux au hasard), 1 Moyen (glouton, fait des erreurs), 2 Fort (glouton prudent),
+     3+ Expert (compte les cartes vues, cherche les paires, évite de donner une carte utile au suivant,
+     ne ferme la manche que s'il est devant). Avant v1992 les seuils [0,3,2,1.2,0.6] rendaient Fort/Expert plus faibles que Moyen. */
+  const ccTh = (lv) => (lv < 2 ? 1.5 : 3);
+  function ccVu(S) {
+    const r = {};
+    for (let v = 0; v <= 12; v++) r[v] = 8;
+    r[-5] = 4;
+    S.hands.forEach((h) => h.forEach((c) => c.u && r[c.v]--));
+    S.disc.forEach((v) => r[v]--);
+    S.dr && r[S.dr.v]--;
+    let n = 0,
+      t = 0;
+    for (const k in r) (r[k] = Math.max(0, r[k])), (n += r[k]), (t += r[k] * k);
+    return { r, n, m: n ? t / n : 5.6 };
+  }
+  function ccEstM(h, m) {
+    let t = 0;
+    for (let c = 0; c < 4; c++) {
+      const a = h[c],
+        b = h[c + 4];
+      if (a.u && b.u && a.v === b.v) continue;
+      t += (a.u ? a.v : m) + (b.u ? b.v : m);
+    }
+    return t;
+  }
+  function ccNote(S, U, h2, don, ferme) {
+    const me = S.turn;
+    let s = ccEstM(h2, U.m);
+    if (S.end < 0 && ferme) {
+      const bo = Math.min(...S.hands.map((h, p) => (p === me ? 99 : ccEstM(h, U.m))));
+      s += s < bo - 1 ? -3 : 6;
+    }
+    if (don != null) {
+      const hn = S.hands[(me + 1) % S.n];
+      let g = don <= 1 ? 3 - don : 0;
+      for (let i = 0; i < 8; i++) {
+        const c = hn[i],
+          o = hn[(i + 4) % 8];
+        if (c.u && c.v === don && !(o.u && o.v === don)) g = Math.max(g, c.v + 2);
+      }
+      s += 0.6 * g;
+    }
+    return s;
+  }
+  function ccOpts(S, U, v, pioche) {
+    const h = S.hands[S.turn],
+      o = [];
+    for (let i = 0; i < 8; i++) {
+      const g = h.slice();
+      g[i] = { v, u: 1 };
+      o.push({ i, s: ccNote(S, U, g, h[i].u ? h[i].v : null, g.every((c) => c.u)) });
+    }
+    if (pioche) {
+      const hid = [];
+      h.forEach((c, i) => c.u || hid.push(i));
+      if (hid.length) {
+        let j = hid[0],
+          bs = 1e9;
+        hid.forEach((i) => {
+          const p = h[(i + 4) % 8],
+            k = p.u ? p.v : -1;
+          k < bs && ((bs = k), (j = i));
+        });
+        o.push({ i: j, f: 1, s: ccNote(S, U, h, v, hid.length === 1) });
+      }
+    }
+    return o.reduce((a, b) => (b.s < a.s ? b : a));
+  }
   function ccAIdraw(S, lv) {
     const h = S.hands[S.turn],
       t = S.disc[S.disc.length - 1];
-    if (lv <= 0) return t <= 2 ? "t" : "d";
-    const thr = [0, 3, 2, 1.2, 0.6][Math.min(4, lv)];
-    return ccBest(h, t).d >= thr ? "t" : "d";
+    if (lv <= 0 && Math.random() < 0.5) return t <= 2 ? "t" : "d";
+    if (lv < 3) return ccBest(h, t).d >= ccTh(lv) ? "t" : "d";
+    const U = ccVu(S),
+      bt = ccOpts(S, U, t, 0).s;
+    let e = 0;
+    for (const k in U.r) U.r[k] && (e += U.r[k] * ccOpts(S, U, +k, 1).s);
+    return bt <= e / U.n - 1.5 ? "t" : "d";
   }
   function ccAIplace(S, lv) {
     const h = S.hands[S.turn],
@@ -672,19 +745,20 @@
     h.forEach((c, i) => {
       if (!c.u) hid.push(i);
     });
-    if (lv <= 0) {
-      if (S.dr.f === "d" && hid.length && (v > 5 || Math.random() < 0.3))
-        return { f: 1, i: hid[(Math.random() * hid.length) | 0] };
+    const rnd = () => hid[(Math.random() * hid.length) | 0];
+    if (lv <= 0 && Math.random() < 0.5) {
+      if (S.dr.f === "d" && hid.length && (v > 5 || Math.random() < 0.3)) return { f: 1, i: rnd() };
       return {
-        i:
-          hid.length && Math.random() < 0.6 ? hid[(Math.random() * hid.length) | 0] : (Math.random() * 8) | 0,
+        i: hid.length && Math.random() < 0.6 ? rnd() : (Math.random() * 8) | 0,
       };
     }
-    const b = ccBest(h, v),
-      thr = [0, 3, 2, 1.2, 0.6][Math.min(4, lv)];
-    if (S.dr.f === "d" && hid.length && b.d < thr) {
-      return { f: 1, i: hid[(Math.random() * hid.length) | 0] };
+    if (lv >= 3) {
+      const b = ccOpts(S, ccVu(S), v, S.dr.f === "d");
+      return b.f ? { f: 1, i: b.i } : { i: b.i };
     }
+    const b = ccBest(h, v);
+    if (S.dr.f === "d" && hid.length && (b.d < ccTh(lv) || (lv < 2 && Math.random() < 0.3)))
+      return { f: 1, i: rnd() };
     return { i: b.i };
   }
 
@@ -702,7 +776,8 @@
     const h = S.hands[p],
       pv = CC.pv,
       newH = !pv || pv.hole !== S.hole,
-      tm = mine && S.turn === CC.me && S.st === "play" && S.bot[CC.me] < 0;
+      tm = mine && S.turn === CC.me && S.st === "play" && S.bot[CC.me] < 0,
+      pp = mine && S.dr ? ccPaire(h, S.dr.v) : [];
     let s = "";
     for (let i = 0; i < 8; i++) {
       const c = h[i],
@@ -717,7 +792,13 @@
         o = h[(i + 4) % 8];
       if (c.u && o.u && o.v === c.v) cl += " pr";
       let a = "";
-      if (mine && tm && S.ph === "p") {
+      if (mine && S.pk && S.st === "play" && !CC.on) {
+        if (!c.u) {
+          a = `data-a="ccC" data-v="${i}"`;
+          cl += " can";
+        }
+      } else if (mine && tm && S.ph === "p") {
+        !fm && S.dr && pp.includes(i) && (cl += " pp");
         if (fm) {
           if (!c.u) {
             a = `data-a="ccP" data-v="${i}"`;
@@ -732,6 +813,25 @@
     }
     return s;
   }
+  /* E (v1992) : places où la carte v ferait une paire (pas pour 0 et la perle, une paire ne les améliore pas) */
+  function ccPaire(h, v) {
+    const o = [];
+    if (v > 0)
+      for (let i = 0; i < 8; i++) {
+        const c = h[i],
+          p = h[(i + 4) % 8];
+        p.u && p.v === v && !(c.u && c.v === v) && o.push(i);
+      }
+    return o;
+  }
+  /* D (v1992) : en partie locale, le joueur choisit lui-même ses 2 cartes retournées */
+  function ccPick(S) {
+    if (CC.on || !S) return;
+    const b = S.bot[CC.me];
+    if (b != null && b >= 0) return;
+    S.hands[CC.me].forEach((c) => (c.u = 0));
+    S.pk = 2;
+  }
   function ccSnap(S) {
     return {
       hole: S.hole,
@@ -745,7 +845,7 @@
     if (!S) return "";
     const me = CC.me,
       pv = CC.pv,
-      tm = S.turn === me && S.st === "play" && S.bot[me] < 0;
+      tm = S.turn === me && S.st === "play" && S.bot[me] < 0 && !S.pk;
     const opp = [];
     for (let p = 0; p < S.n; p++) if (p !== me) opp.push(p);
     const oh = opp
@@ -757,36 +857,50 @@
     const top = S.disc[S.disc.length - 1],
       dt = S.disc.length + ":" + top,
       topCl = pv && pv.hole === S.hole && pv.dt !== dt ? "dp" : "";
+    const nm = (p) => esc(T(S.pl[p].n)),
+      hid = S.hands[me].some((c) => !c.u),
+      // B (v1992) : après avoir pioché dans la pioche, toucher la défausse = jeter la carte puis retourner une cachée
+      canF = tm && S.ph === "p" && S.dr.f === "d" && hid,
+      pk = S.pk && S.st === "play" && !CC.on;
     let msg;
-    if (S.st !== "play") msg = S.st === "end" ? "Fin de la partie" : "Manche terminée !";
+    if (S.st !== "play") msg = S.st === "end" ? T("Fin de la partie") : T("Manche terminée !");
+    else if (pk) msg = S.pk > 1 ? T("Choisis 2 cartes à retourner.") : T("Encore une carte à retourner.");
     else if (tm)
       msg =
         S.ph === "d"
-          ? "À toi ! Pioche, ou prends la défausse."
+          ? T("À toi ! Pioche, ou prends la défausse.")
           : CC.fm
-            ? "Touche une carte cachée pour la retourner."
-            : "Touche la carte à remplacer.";
+            ? T("Touche une carte cachée pour la retourner.")
+            : canF
+              ? T("Touche la carte à remplacer, ou la défausse pour la jeter.")
+              : T("Touche la carte à remplacer.");
     else
-      msg = `${ccAvH(S.pl[S.turn])} ${esc(S.pl[S.turn].n)} ${S.ph === "d" ? "réfléchit…" : "place sa carte…"}`;
+      msg = `${ccAvH(S.pl[S.turn])} ${T(S.ph === "d" ? "{nom} réfléchit…" : "{nom} place sa carte…", { nom: nm(S.turn) })}`;
     if (S.end >= 0 && S.st === "play")
-      msg = "🔔 " + esc(S.pl[S.end].n) + " a tout retourné ! Dernier tour. " + msg;
+      msg = "🔔 " + T("{nom} a tout retourné ! Dernier tour.", { nom: nm(S.end) }) + " " + msg;
     const canD = tm && S.ph === "d",
-      hid = S.hands[me].some((c) => !c.u);
-    const drw = S.dr
-      ? cardH({ v: S.dr.v, u: 1 }, pv && pv.dr !== S.dr.v ? "fy" : "", "", 0)
-      : `<div class="ccem">${tm && S.ph === "d" ? "↑" : ""}</div>`;
+      // E (v1992) : la défausse brille si sa carte ferait une paire
+      tpp = canD && top !== undefined && ccPaire(S.hands[me], top).length;
+    const drw =
+      S.dr && !CC.fm
+        ? cardH({ v: S.dr.v, u: 1 }, pv && pv.dr !== S.dr.v ? "fy" : "", "", 0)
+        : `<div class="ccem">${tm && S.ph === "d" ? "↑" : ""}</div>`;
     const deckC = `<div class="ccc"><div class="cci"><div class="ccb2"></div></div></div>`;
-    const act1 =
-      tm && S.ph === "p" && S.dr.f === "d" && hid
-        ? `<button class="ccgh ${CC.fm ? "on" : ""}" data-a="ccFm">${CC.fm ? "↩ Remplacer plutôt" : "↺ Défausser et retourner une carte"}</button>`
-        : "";
-    const hdr = `<div class="vztp"><button class="back" data-a="ccQuit">${CC.q ? "Vraiment quitter ?" : "‹ Quitter"}</button><div class="cchd">Manche <b>${S.hole}</b>/${S.H}</div></div>`;
+    const dsA = canD ? 'data-a="ccT"' : canF ? 'data-a="ccFm"' : "",
+      dsTop =
+        canF && CC.fm
+          ? cardH({ v: S.dr.v, u: 1 }, "fmv", "", 0)
+          : top === undefined
+            ? '<div class="ccem" style="width:var(--cw);aspect-ratio:3/4"></div>'
+            : cardH({ v: top, u: 1 }, topCl, "", 0),
+      dsL = canF ? (CC.fm ? T("Annuler") : T("Jeter ici")) : T("Défausse");
+    const hdr = `<div class="vztp"><button class="back" data-a="ccQuit">${CC.q ? "Vraiment quitter ?" : "‹ Quitter"}</button><div class="cchd">${T("Manche {n}/{t}", { n: `<b>${S.hole}</b>`, t: S.H })}</div></div>`;
     const html = `<div class="vzf game">${hdr}<div class="ccs"><div class="ccops n${Math.min(opp.length, 3)}">${oh}</div>
 <div class="ccmid"><div class="ccpw"><div class="ccpile ${canD ? "can" : ""}" ${canD ? 'data-a="ccD"' : ""}>${deckC}<span>${S.deck.length}</span></div><small>Pioche</small></div>
 <div class="ccdrw">${drw}</div>
-<div class="ccpw"><div class="ccpile ${tm && S.ph === "d" ? "can" : ""}" ${tm && S.ph === "d" ? 'data-a="ccT"' : ""}>${top === undefined ? '<div class="ccem" style="width:var(--cw);aspect-ratio:3/4"></div>' : cardH({ v: top, u: 1 }, topCl, "", 0)}</div><small>Défausse</small></div></div>
-<p class="ccmsg" role="status">${msg}</p><div class="ccact">${act1}</div>
-<div class="ccme ${tm ? "on" : ""}"><div class="cch"><i>${ccAvH(S.pl[me])}</i><b>${esc(S.pl[me].n)}</b><em>Total ${S.tot[me]} · cette manche ${ccSc(S.hands[me], 0)}</em></div><div class="ccg4">${ccGrid(S, me, 1, CC.fm)}</div></div></div></div>${CC.mo ? ccOv() : ""}`;
+<div class="ccpw"><div class="ccpile ${dsA ? "can" : ""} ${tpp ? "pp" : ""} ${CC.fm ? "fm" : ""}" ${dsA}>${dsTop}</div><small>${dsL}</small></div></div>
+<p class="ccmsg" role="status">${msg}</p><div class="ccact"></div>
+<div class="ccme ${tm ? "on" : ""}"><div class="cch"><i>${ccAvH(S.pl[me])}</i><b>${esc(S.pl[me].n)}</b><em>${T("Total {a} · cette manche {b}", { a: S.tot[me], b: ccSc(S.hands[me], 0) })}</em></div><div class="ccg4">${ccGrid(S, me, 1, CC.fm)}</div></div></div></div>${CC.mo ? ccOv() : ""}`;
     CC.pv = ccSnap(S);
     return html;
   }
@@ -833,7 +947,7 @@
       .join("");
     const tot = `<tr class="tt"><td>Σ</td>${S.tot.map((x) => `<td class="${x === best && end ? "win" : ""}">${x}</td>`).join("")}</tr>`;
     let btn = "",
-      t = end ? "Fin de la partie" : "Manche " + S.hole + " terminée";
+      t = end ? T("Fin de la partie") : T("Manche {n} terminée", { n: S.hole });
     if (end) {
       ccPay();
       if (!CC.endT) CC.endT = Date.now();
@@ -841,10 +955,10 @@
       t = w ? "🏆 Victoire !" : "Partie terminée";
       const win = S.pl
         .filter((p, i) => S.tot[i] === best)
-        .map((p) => ccAvH(p) + " " + esc(p.n))
+        .map((p) => ccAvH(p) + " " + esc(T(p.n)))
         .join(", ");
       const M = CC.meta;
-      btn = `<p class="note">${w ? "Bravo ! " : ""}Vainqueur${S.tot.filter((x) => x === best).length > 1 ? "s" : ""} : ${win}.${CC.gain ? ` <b>+${CC.gain} 🫧</b>` : ""}</p>`;
+      btn = `<p class="note">${w ? T("Bravo !") + " " : ""}${T(S.tot.filter((x) => x === best).length > 1 ? "Vainqueurs :" : "Vainqueur :")} ${win}.${CC.gain ? ` <b>+${CC.gain} 🫧</b>` : ""}</p>`;
       if (M && M.lv != null && w)
         btn += `<button class="btn" data-a="ccLv" data-v="${M.lv + 1}">Niveau suivant ›</button>`;
       if (!CC.on) btn += `<button class="btn alt" data-a="ccAgain">Rejouer</button>`;
@@ -1062,9 +1176,12 @@
   function ccNext() {
     clearTimeout(CC.tm);
     const S = CC.S;
-    if (!S || S.st !== "play") return;
+    if (!S || S.st !== "play" || S.pk) return;
     const lv = S.bot[S.turn];
     if (lv < 0) return;
+    // C (v1992) : adversaires plus rapides, encore plus quand ils sont nombreux (avant : 1 s et 1,25 s)
+    const nb = S.bot.filter((b) => b >= 0).length,
+      k = nb >= 3 ? 0.8 : 1;
     if (CC.on && !CC.on.host) return;
     CC.tm = setTimeout(
       () => {
@@ -1077,7 +1194,7 @@
         }
         ccCommit();
       },
-      S.ph === "d" ? 1000 : 1250,
+      (S.ph === "d" ? 700 : 850) * k,
     );
   }
   function ccCommit() {
@@ -1094,7 +1211,7 @@
   }
   function ccMine() {
     const S = CC.S;
-    return S && S.st === "play" && S.turn === CC.me && S.bot[CC.me] < 0 ? S : null;
+    return S && S.st === "play" && !S.pk && S.turn === CC.me && S.bot[CC.me] < 0 ? S : null;
   }
   BTPS.suivre(() =>
     CC.S && CC.S.st === "play" && !CC.on && document.querySelector("#app .vzf.game") ? "carcache" : "",
@@ -1160,6 +1277,7 @@
       [{ n: myName(), e: myAv(), u: SO.uid || "" }, ...opps.map((o) => ({ n: o[0], e: o[1], lv: o[2] }))],
       H,
     );
+    ccPick(CC.S);
     cur = "carcache";
     theme("carcache");
     ccShow();
@@ -1206,18 +1324,19 @@
   }
 
   /* ───────── Menu du jeu ───────── */
+  const ccNomLv = (n) => n.replace(/^(.*?)( \d+)?$/, (m, a, b) => T(a) + (b || ""));
   function ccLvHtml() {
     const p = st.get("cc:p", 0),
       unl = UNL();
     const lv = CCL.map((l, i) => {
       const ok = unl || i <= p;
-      return `<button class="ccl ${ok ? "" : "lk"} ${i < p ? "dn" : ""}" ${ok ? `data-a="ccLv" data-v="${i}"` : "disabled"}><i>${ok ? l[3][0][1] : "🔒"}</i><b>${i + 1}. ${l[0]}</b><small>${l[2]} manches · ${l[3].length} adv. · +${l[4]} 🫧</small>${i < p ? "<u>✓</u>" : ""}</button>`;
+      return `<button class="ccl ${ok ? "" : "lk"} ${i < p ? "dn" : ""}" ${ok ? `data-a="ccLv" data-v="${i}"` : "disabled"}><i>${ok ? l[3][0][1] : "🔒"}</i><b>${i + 1}. ${ccNomLv(l[0])}</b><small>${T("{a} manches · {b} adv. · +{c} 🫧", { a: l[2], b: l[3].length, c: l[4] })}</small>${i < p ? "<u>✓</u>" : ""}</button>`;
     }).join("");
     const nx = Math.max(p, CCL.length),
       L = ccLvl(nx);
     const inf =
       unl || p >= CCL.length
-        ? `<h3 class="vzh3">Infini ∞</h3><p class="note" style="margin:0 0 8px">Les niveaux continuent sans fin, avec des adversaires de plus en plus redoutables. Niveaux terminés au-delà du huitième : <b>${Math.max(0, p - CCL.length)}</b>.</p><button class="ccl" data-a="ccLv" data-v="${nx}"><i>${L[1]}</i><b>${nx + 1}. ${L[0]}</b><small>${L[2]} manches · ${L[3].length} adv. · +${L[4]} 🫧</small></button>`
+        ? `<h3 class="vzh3">Infini ∞</h3><p class="note" style="margin:0 0 8px">Les niveaux continuent sans fin, avec des adversaires de plus en plus redoutables. Niveaux terminés au-delà du huitième : <b>${Math.max(0, p - CCL.length)}</b>.</p><button class="ccl" data-a="ccLv" data-v="${nx}"><i>${L[1]}</i><b>${nx + 1}. ${ccNomLv(L[0])}</b><small>${T("{a} manches · {b} adv. · +{c} 🫧", { a: L[2], b: L[3].length, c: L[4] })}</small></button>`
         : `<h3 class="vzh3">Infini ∞</h3><p class="note" style="margin:0">🔒 Termine les 8 niveaux pour débloquer l’histoire infinie.</p>`;
     return `<div class="ccls">${lv}</div>${inf}`;
   }
@@ -1231,10 +1350,10 @@
       ar = (x) => `<span class="vzar">${x || "➜"}</span>`;
     const board = G([H(), C(4, 1), H(), H(), H(), H(), C(7, 1), H()].join(""));
     return `<div class="vzrules">
-${R(1, "Le but", "Chacun a 8 cartes face cachée, en 2 rangées de 4. Deux sont déjà retournées. Le <b>plus petit total</b> gagne.", `<div class="vzrw">${board}</div>`)}
+${R(1, "Le but", "Chacun a 8 cartes face cachée, en 2 rangées de 4. Au début, tu en <b>retournes deux</b>. Le <b>plus petit total</b> gagne.", `<div class="vzrw">${board}</div>`)}
 ${R(2, "À ton tour : pioche", "Prends la carte de la <b>pioche</b> (inconnue) ou celle du dessus de la <b>défausse</b> (visible).", `<div class="vzrow">${lb(H(), "Pioche")}<span class="vzor">ou</span>${lb(C(5, 1), "Défausse")}</div>`)}
 ${R(3, "Remplace une carte", "Pose-la à la place d’une de tes cartes, cachée ou non. L’ancienne carte part à la défausse.", `<div class="vzrow">${lb(C(2, 1), "Ta carte")}${ar()}${lb(H(), "Une des tiennes")}${ar()}${lb(C(2, 1), "Posée !")}</div>`)}
-${R(4, "Ou défausse et retourne", "Si tu as pioché dans la <b>pioche</b>, tu peux la défausser et <b>retourner</b> une carte cachée à la place.", `<div class="vzrow">${lb(C(11, 1), "Trop forte")}${ar("🗑")}${lb(H(), "Retourne")}${ar()}${lb(C(3, 1), "Découverte")}</div>`)}
+${R(4, "Ou défausse et retourne", "Si tu as pioché dans la <b>pioche</b>, touche la <b>défausse</b> pour la jeter, puis <b>retourne</b> une carte cachée.", `<div class="vzrow">${lb(C(11, 1), "Trop forte")}${ar("🗑")}${lb(H(), "Retourne")}${ar()}${lb(C(3, 1), "Découverte")}</div>`)}
 ${R(5, "Les paires valent 0", "Deux cartes <b>identiques</b> dans la même colonne s’annulent : elles valent 0 chacune.", `<div class="vzrow"><div class="vzcol">${C(6, 1, "pr")}${C(6, 1, "pr")}<small>= 0 ✨</small></div><div class="vzcol">${C(3, 1)}${C(8, 1)}<small>= 11</small></div></div>`)}
 ${R(6, "Cartes à connaître", "La <b>perle</b> est la meilleure carte du jeu. Les hautes cartes font mal !", `<div class="vzrow">${lb(C(-5, 1), "Perle : −5")}${lb(C(0, 1), "Zéro")}${lb(C(12, 1), "Douze")}</div>`)}
 ${R(7, "Fin de manche", "Dès qu’un joueur a <b>tout retourné</b> 🔔, les autres jouent un <b>dernier tour</b>. Puis on compte.", `<div class="vzrw">${G([3, 6, 0, 8, 3, 2, 0, -5].map((v) => C(v, 1)).join(""))}</div>`)}
@@ -2291,8 +2410,22 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         ccCommit();
       },
       ccFm: () => {
+        const S = ccMine();
+        if (!S || S.ph !== "p" || !S.dr || S.dr.f !== "d") return;
         CC.fm = CC.fm ? 0 : 1;
+        vb(8);
         ccShow();
+      },
+      ccC: (v) => {
+        const S = CC.S,
+          i = +v;
+        if (!S || !S.pk || CC.on || S.st !== "play") return;
+        const c = S.hands[CC.me][i];
+        if (!c || c.u) return;
+        c.u = 1;
+        S.pk--;
+        vb(10);
+        ccCommit();
       },
       ccP: (v) => {
         const S = ccMine();
@@ -2311,6 +2444,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         if (!S || S.st !== "hole" || (CC.on && !CC.on.host)) return;
         CC.mo = 0;
         ccNextHole(S);
+        ccPick(S);
         ccCommit();
       },
       ccRe: () => {

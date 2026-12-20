@@ -107,3 +107,21 @@ Object.assign(LANGUES.en.mots, {
   "Ta course est terminée": "Your race is over", "Presque !": "Almost!", "📷 Photo ajoutée à l’album": "📷 Photo added to the album", "Course contre": "Race against", "m : le premier arrivé gagne.": "m: the first to arrive wins.",
   "Balade terminée": "Swim finished", "Nager encore": "Keep swimming",
 });
+/* v1992 : Carcaché (choix des 2 cartes, défausse touchée, paires, noms des adversaires, en-tête, niveaux) */
+Object.assign(LANGUES.en.mots, {
+  "Manche {n}/{t}": "Round {n}/{t}", "Manche {n} terminée": "Round {n} over", "{nom} réfléchit…": "{nom} is thinking…",
+  "{nom} place sa carte…": "{nom} is placing a card…", "{nom} a tout retourné ! Dernier tour.": "{nom} flipped everything! Last turn.",
+  "Total {a} · cette manche {b}": "Total {a} · this round {b}", "Vainqueur :": "Winner:", "Vainqueurs :": "Winners:",
+  "Choisis 2 cartes à retourner.": "Pick 2 cards to flip.", "Encore une carte à retourner.": "One more card to flip.",
+  "Touche la carte à remplacer, ou la défausse pour la jeter.": "Tap the card to replace, or the discard pile to throw it away.",
+  "Jeter ici": "Throw here", "{a} manches · {b} adv. · +{c} 🫧": "{a} rounds · {b} opp. · +{c} 🫧",
+  "Fosse": "Trench", "Calamar": "Squid", "Poulpe": "Octopus", "Requin": "Shark", "Fort": "Strong",
+  "Chacun a 8 cartes face cachée, en 2 rangées de 4. Au début, tu en": "Everyone has 8 face-down cards, in 2 rows of 4. At the start, you",
+  "retournes deux": "flip two", ", touche la": ", tap the", "pour la jeter, puis": "to throw it away, then", "retourne": "flip",
+  "Choisis": "Pick", "2 cartes": "2 cards", "à retourner : touche-les.": "to flip: tap them.",
+  "Les autres restent": "The others stay", "Touche la": "Tap the", "pour jeter cette carte.": "to throw this card away.",
+  "Pour jeter une carte piochée, touche la": "To throw away a drawn card, tap the", ", puis une carte cachée.": ", then a hidden card.",
+  "identiques": "identical", "Adversaires": "Opponents", "Manches": "Rounds",
+  "pioche": "draw pile", "une carte cachée.": "a hidden card.", ". Le": ". The", "plus petit total": "lowest total", "gagne.": "wins.",
+  "Une carte qui brille ✦ te montre où ta carte ferait une": "A glowing card ✦ shows where your card would make a", "paire": "pair",
+});

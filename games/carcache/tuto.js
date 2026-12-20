@@ -13,6 +13,7 @@
     const s = S();
     return !!s && s.turn === C().me && s.bot[C().me] < 0;
   };
+  const neuf = () => !(+st.get("tj:carcache", 0) > 0);
   const pose = () => monTour() && S().ph === "p";
   const centre = (e) => {
     if (!e) return null;
@@ -41,10 +42,9 @@
     pause: !0,
     ecran: () =>
       cur === "carcache" &&
-      monTour() &&
-      S().ph === "d" &&
       S().hole === 1 &&
-      S().hands[C().me].filter((c) => c.u).length === 2 &&
+      (S().pk === 2 ||
+        (monTour() && S().ph === "d" && !S().pk && S().hands[C().me].filter((c) => c.u).length === 2)) &&
       !q("#vzsh") &&
       !!q(".ccme .ccg4"),
     garde: () => cur === "carcache" && !!S() && !!q(".ccs"),
@@ -54,8 +54,17 @@
         t: "Bienvenue à <b>Carcaché</b> ! Voici tes 8 cartes. À la fin, le <b>plus petit total</b> gagne.",
       },
       {
+        v: 2,
+        sel: ".ccme",
+        skip: () => !S() || !S().pk,
+        geste: "toucher",
+        cible: () => centre(q('.ccme [data-a="ccC"]')),
+        until: () => !S() || !S().pk,
+        t: "Choisis <b>2 cartes</b> à retourner : touche-les.",
+      },
+      {
         sel: ".ccme .ccg4",
-        t: "Deux sont déjà retournées. Les autres sont <b>cachées</b>, même pour toi !",
+        t: "Les autres restent <b>cachées</b>, même pour toi !",
       },
       {
         sel: ".ccmid",
@@ -94,12 +103,12 @@
         },
       },
       {
-        sel: ".ccact",
+        sel: ".ccmid",
         skip: () => !pose() || plan.k !== "f" || C().fm,
         geste: "toucher",
-        cible: () => centre(q(".ccgh")),
+        cible: () => centre(q('.ccpile[data-a="ccFm"]')),
         until: () => !pose() || !!C().fm,
-        t: "Touche <b>Défausser et retourner</b>.",
+        t: "Touche la <b>défausse</b> pour jeter cette carte.",
       },
       {
         sel: ".ccme",
@@ -116,6 +125,17 @@
       {
         sel: ".ccme .ccg4",
         t: "Astuce : deux cartes <b>pareilles</b> dans la même colonne valent <b>0</b> !",
+      },
+      {
+        v: 2,
+        sel: ".ccmid > .ccpw:last-child",
+        skip: neuf,
+        t: "Pour jeter une carte piochée, touche la <b>défausse</b>, puis une carte cachée.",
+      },
+      {
+        v: 2,
+        sel: ".ccme .ccg4",
+        t: "Une carte qui brille ✦ te montre où ta carte ferait une <b>paire</b>.",
       },
       {
         play: 1,

@@ -62,3 +62,34 @@ body:not(#zz) .ccgh.on {
     filter: brightness(1.14);
   }
 }
+/* v1992 : aide aux paires (E) : la carte où ta carte ferait une paire brille doucement, avec un ✦ */
+.ccc.pp .ccf,
+.ccpile.pp > .ccc .ccf {
+  box-shadow:
+    0 0 0 2px rgba(255, 225, 140, 0.95),
+    0 0 14px rgba(255, 215, 120, 0.55);
+}
+.ccc.pp::after,
+.ccpile.pp > .ccc::after {
+  content: "✦";
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  z-index: 3;
+  font-size: 13px;
+  line-height: 1;
+  color: #ffe08a;
+  text-shadow: 0 0 6px rgba(255, 210, 110, 0.9);
+  pointer-events: none;
+}
+.ccc.pp:not(.up)::after {
+  top: -6px;
+}
+/* B : la carte piochée posée sur la défausse en attendant qu'on retourne une carte cachée */
+.ccpile.fm > .ccc {
+  transform: rotate(-6deg);
+}
+body.calm .ccc.pp .ccf,
+body.calm .ccpile.pp > .ccc .ccf {
+  box-shadow: 0 0 0 2px rgba(255, 225, 140, 0.95);
+}
