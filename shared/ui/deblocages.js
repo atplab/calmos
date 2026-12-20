@@ -51,11 +51,13 @@ function gHid(e) {
     })()
   );
 }
+/* jeux déjà connus mais refaits : badge « Nouveau ! » sans la fenêtre « Nouveau jeu débloqué » ; le premier toucher l'enlève */
+const GRENEW = ["quiz", "cherche"];
 function gFresh() {
   const e = st.get("g:tap", []),
     t = Date.now();
-  // Badge « Nouveau ! » réservé aux nouveautés actuelles : Ricochets et Bouchons au ponton (canal)
-  return ["ricochets", "canal"].filter(
+  // Badge « Nouveau ! » réservé aux nouveautés actuelles (v2003, demandé) : Quiz et Regarde bien (Cherche et trouve)
+  return [...GRENEW].filter(
     (a) =>
       t >= gOpenAt(a) &&
       (GSTEP[a] || 0) <= gStepNow() &&
@@ -69,7 +71,7 @@ function gUnlockCheck() {
     const a = t.dataset.v;
     if (!e.includes(a)) return;
     (t.classList.add("nw"),
-      (t.dataset.a = "gNew"),
+      (t.dataset.a = GRENEW.includes(a) ? "gRenew" : "gNew"),
       t.querySelector(".gnwb") || t.insertAdjacentHTML("beforeend", '<em class="gnwb">Nouveau !</em>'));
     const s = t.querySelector("small");
     s && (s.textContent = "");
@@ -111,6 +113,10 @@ setTimeout(() =>
         }, 300));
     },
     gNew: (e) => gUnlockShow(e),
+    gRenew: (e) => {
+      const t = st.get("g:tap", []);
+      (t.includes(e) || st.set("g:tap", [...t, e]), act.open(e));
+    },
     gUnlGo: (e) => {
       const t = $("#gunl");
       (t && t.remove(), act.open(e));
