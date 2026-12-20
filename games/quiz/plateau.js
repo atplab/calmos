@@ -78,16 +78,17 @@ const FOULEF = (() => {
   const POS = [];
   rows.forEach((r, ri) => { const w = 340 / r.n; for (let i = 0; i < r.n; i++) POS.push({ x: 10 + w * (i + .5) + (r.off ? w * .02 : 0), y: r.y, s: r.s, ri, i }); });
   const NOUV = [["beret",8,2,1,"r6 h-wave f-ys",1],["chat",9,4,2,"r12 h-up f-yj",0],["coeurlun",11,1,0,"r18 h-clap f-ys",0],["nuit",3,5,3,"r9 h-up f-yj",2],["clown",10,3,1,"r3 h-wave f-ys",1],["chantier",5,0,2,"r20 h-clap f-yj",0],["fleurs",4,6,0,"r15 h-up f-ys",3],["aureole",7,7,3,"r1 h-wave f-yj",1]];
-  const perso = (k, n) => {
-    if (n == null) { const ac = accs[ordre[k]]; return { ac, cb: (k * 5) % corps.length, et: (k * 3 + POS[k].ri) % etoiles.length, tg: k % 4, lx: [1, 1.12, .9, 1.05, .95][k % 5], ly: [1, .92, 1.1, 1.04, .96][(k * 2) % 5], scf: [1, .9, 1.06, .95, 1.1, .86][k % 6], vue: cachent.includes(ac) ? 0 : k % 4, reac: REAC[k], deux: k % 7 === 2, pc: k === 17 || k === 21 }; }
-    const v = NOUV[n % NOUV.length]; return { ac: v[0], cb: v[1], et: v[2], tg: v[3], lx: [1.08, .94, 1, 1.12, .9, 1.04, .96, 1][n % 8], ly: [.96, 1.08, 1, .92, 1.1, 1, 1.06, .98][n % 8], scf: 1, vue: v[0] === "coeurlun" ? 0 : v[5], reac: v[4], deux: false, pc: false };
+  /* un Zeni = un identifiant : « o<k> » = le Zeni dessiné pour le siège k dans la maquette, « n<i> » = un des 8 remplaçants (NOUV) */
+  const perso = (pid) => {
+    if (pid[0] === "o") { const k = +pid.slice(1), ac = accs[ordre[k]]; return { j: k, ac, cb: (k * 5) % corps.length, et: (k * 3 + POS[k].ri) % etoiles.length, tg: k % 4, lx: [1, 1.12, .9, 1.05, .95][k % 5], ly: [1, .92, 1.1, 1.04, .96][(k * 2) % 5], scf: [1, .9, 1.06, .95, 1.1, .86][k % 6], vue: cachent.includes(ac) ? 0 : k % 4, reac: REAC[k], deux: k % 7 === 2, pc: k === 17 || k === 21 }; }
+    const n = +pid.slice(1), v = NOUV[n % NOUV.length]; return { j: -1, n, ac: v[0], cb: v[1], et: v[2], tg: v[3], lx: [1.08, .94, 1, 1.12, .9, 1.04, .96, 1][n % 8], ly: [.96, 1.08, 1, .92, 1.1, 1, 1.06, .98][n % 8], scf: 1, vue: v[0] === "coeurlun" ? 0 : v[5], reac: v[4], deux: false, pc: false };
   };
   const membre = (k, P, cls, sty) => {
     const neutre = P.ac === "soleil", cb = P.cb, et = P.et, tg = P.tg, sx = [4, -4, 7, 1][tg], sy = [-55, -54, -51, -57][tg], ri = POS[k].ri;
     const tige = tg === 3 ? `<path d="M1 -38q-5 -4 0 -8t0 -8" stroke="#a79bdc" stroke-width="2" fill="none" stroke-linecap="round"/>` : `<path d="M1 -38Q${sx+2} -46 ${sx} ${sy+3}" stroke="#a79bdc" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     const deux = P.deux ? `<path d="M-2 -38Q-8 -44 -9 -49" stroke="#a79bdc" stroke-width="1.8" fill="none" stroke-linecap="round"/><polygon points="${st(-9.5, -51, 4.2, 2)}" fill="url(#qzf-s${(et+3)%etoiles.length})" stroke="${etoiles[(et+3)%etoiles.length][1]}" stroke-width="1.1" stroke-linejoin="round"/>` : "";
     const pc = P.pc ? `<g class="zpc"><path d="M0 -44V-60" stroke="#c9a06a" stroke-width="2.2"/><rect x="-15" y="-76" width="30" height="16" rx="3" fill="#fff"/><text x="0" y="-64.5" font-size="9" font-weight="900" font-family="Nunito,Arial" text-anchor="middle" fill="#1f9a62">BRAVO</text></g>` : "";
-    const c = cls === null ? "copie" : `m ${cls} ${neutre ? "neutre" : P.reac}`;
+    const c = cls === null ? "copie" : `m ${cls} ${neutre ? "neutre" : P.reac} a-${P.ac}`;
     return `<g class="${c}"${sty || ""}>
         ${pc}${tige}${deux}<polygon class="et" points="${st(tg===3?1:sx, tg===3?-57:sy, 5.6, 2.7)}" fill="url(#qzf-s${et})" stroke="${etoiles[et][1]}" stroke-width="1.4" stroke-linejoin="round"/>
         <path d="M0 -39C10 -39 15.5 -29 15.5 -19C15.5 -8 9 -2 0 -2C-9 -2 -15.5 -8 -15.5 -19C-15.5 -29 -10 -39 0 -39Z" fill="url(#qzf-c${cb})"/>
@@ -96,7 +97,7 @@ const FOULEF = (() => {
         ${neutre ? `<path d="M-10 -29.5l6.4 2M10 -29.5l-6.4 2" stroke="#4a4290" stroke-width="1.4" stroke-linecap="round"/>` : `<path class="yj" d="M-9.2 -22.4q3.4 -4.2 6.8 0M2.4 -22.4q3.4 -4.2 6.8 0" stroke="#4a4290" stroke-width="1.9" fill="none" stroke-linecap="round"/>`}
         ${neutre ? `<path class="grogne" d="M-3 -14.4q3 -2.2 6 0" stroke="#7a6cc0" stroke-width="1.5" fill="none" stroke-linecap="round"/><path class="sour" d="M-2.4 -15.4q2.4 1.6 4.8 0" stroke="#7a6cc0" stroke-width="1.3" fill="none" stroke-linecap="round"/>` : `<path class="ms" d="M-2.8 -16.4q2.8 2.6 5.6 0" stroke="#7a6cc0" stroke-width="1.5" fill="none" stroke-linecap="round"/><path class="mo" d="M-4.6 -17.6Q0 -9.4 4.6 -17.6Z" fill="#b8456a"/><ellipse class="mn" cx="0" cy="-14.5" rx="2.1" ry="2.7" fill="#7a6cc0"/>`}
         <g fill="#efb63e"><circle cx="-11.8" cy="-18.4" r="1.1"/><circle cx="-9.6" cy="-16" r="1.1"/><circle cx="11.8" cy="-18.4" r="1.1"/><circle cx="9.6" cy="-16" r="1.1"/></g>
-        ${cls === null ? `<g class="coeurs yc"><path class="c1" d="M-5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="-7.4" cy="-24" r=".7" fill="#fff" opacity=".8"/><path class="c1" d="M5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="4.199999999999999" cy="-24" r=".7" fill="#fff" opacity=".8"/></g>` : ""}${A[P.ac](corps[cb])}${neutre && cls !== null ? ESPION(corps[cb]) : ""}${cls !== null && cls.startsWith("z") ? PROPS(k, corps[cb]) : ""}
+        ${cls === null ? `<g class="coeurs yc"><path class="c1" d="M-5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="-7.4" cy="-24" r=".7" fill="#fff" opacity=".8"/><path class="c1" d="M5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="4.199999999999999" cy="-24" r=".7" fill="#fff" opacity=".8"/></g>` : ""}<g class="acc">${A[P.ac](corps[cb])}</g>${neutre && cls !== null ? ESPION(corps[cb]) : ""}${cls !== null && cls.startsWith("z") && P.j >= 0 ? PROPS(P.j, corps[cb]) : ""}${cls !== null && !neutre && QZFX[P.ac] && QZFX[P.ac].svg ? `<g class="fx">${QZFX[P.ac].svg}</g>` : ""}
         <g class="bb"><circle class="hl" cx="-14.8" cy="-10" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/><circle class="hr" cx="14.8" cy="-10" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/></g>
         ${neutre ? "" : `<g class="bh"><circle class="hl" cx="-18" cy="-30" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/><circle class="hr" cx="18" cy="-30" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/></g>`}
       </g>`;
@@ -104,13 +105,13 @@ const FOULEF = (() => {
   defs += `<radialGradient id="qzf-spot"><stop offset="0" stop-color="#fff6c0" stop-opacity=".75"/><stop offset=".6" stop-color="#ff9ae0" stop-opacity=".25"/><stop offset="1" stop-color="#ff9ae0" stop-opacity="0"/></radialGradient>`;
   rows.forEach((r, ri) => defs += `<linearGradient id="qzf-g${ri}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${["#5a62d8","#4a52c8","#3c44b8"][ri]}"/><stop offset="1" stop-color="${["#3a3fa8","#2f3498","#262a88"][ri]}"/></linearGradient>`);
   const sres = dx => `<g transform="translate(${dx} 0) scale(1.3)"><g class="pas"><path d="M0 -26C7 -26 10.5 -19 10.5 -12C10.5 -4 6 0 0 0C-6 0 -10.5 -4 -10.5 -12C-10.5 -19 -7 -26 0 -26Z" fill="#f4f6fa"/><path d="M-8 -21q8 -9 16 0z" fill="#fff"/><path d="M-1 -25h2v-3h3v-2h-3v-3h-2v3h-3v2h3z" fill="#e8404a" transform="translate(0 5)"/><rect x="-10" y="-9" width="20" height="5" rx="2" fill="#ff8a3a"/><ellipse cx="-3.4" cy="-15" rx="1.4" ry="2" fill="#4a4290"/><ellipse cx="3.4" cy="-15" rx="1.4" ry="2" fill="#4a4290"/><path d="M-2 -10.6q2 1.6 4 0" stroke="#7a6cc0" stroke-width="1.1" fill="none"/></g></g>`;
-  /* rempl : siège -> numéro du remplaçant ; part : siège qui s'en va ce tour ; nv : remplaçant qui arrive */
-  const siege = (k, rempl) => { const q = POS[k], P = perso(k, rempl[k]), sc = q.s * P.scf, d = ((k * 0.137) % 0.6).toFixed(2);
-    return `<g data-k="${k}" transform="translate(${q.x.toFixed(1)} ${q.y}) scale(${(sc*P.lx).toFixed(2)} ${(sc*P.ly).toFixed(2)})">${membre(k, P, `z${k}`, ` style="--d:${d}s"`)}</g>`; };
-  const arrivant = (k, nv, sp) => { const q = POS[k], N = perso(k, nv), scn = q.s, edge = sp === "evanoui" ? -30 : 390, from = ((edge - q.x) / (scn * N.lx)).toFixed(0);
+  /* place : siège -> Zeni assis (« o<k> » ou « n<i> ») ; part : siège qui s'en va ce tour ; nv : Zeni qui arrive */
+  const siege = (k, place) => { const q = POS[k], P = perso(place[k]), sc = q.s * P.scf, d = ((k * 0.137) % 0.6).toFixed(2);
+    return `<g data-k="${k}" transform="translate(${q.x.toFixed(1)} ${q.y}) scale(${(sc*P.lx).toFixed(2)} ${(sc*P.ly).toFixed(2)})">${membre(k, P, P.j >= 0 ? `z${P.j}` : `zn${P.n}`, ` style="--d:${d}s"`)}</g>`; };
+  const arrivant = (k, nv, sp) => { const q = POS[k], N = perso(nv), scn = q.s, edge = sp === "evanoui" ? -30 : 390, from = ((edge - q.x) / (scn * N.lx)).toFixed(0);
     return `<g data-nk="${k}" transform="translate(${q.x.toFixed(1)} ${q.y}) scale(${(scn*N.lx).toFixed(2)} ${(scn*N.ly).toFixed(2)})"><g class="arrive ${sp === "evanoui" ? "arr-g" : "arr-d"}" style="--from:${from}px">${membre(k, N, `nv${k}`, ` style="--d:0s"`)}</g></g>`; };
-  const secours = rempl => { const b = POS[20], Pb = perso(20, rempl[20]);
-    return `<g class="secours" style="--sx:${b.x.toFixed(0)}px"><rect x="-30" y="-14" width="60" height="5" rx="2" fill="#e8e8f0"/><rect x="-26" y="-16" width="52" height="3" rx="1.5" fill="#c84a4a"/><g class="blesse"><g class="glisse"><g transform="translate(19 ${(-16 - 15.5 * b.s * Pb.scf).toFixed(1)}) rotate(-90) scale(${(b.s * Pb.scf).toFixed(2)})">${membre(20, Pb, null)}</g></g></g>${sres(-38)}${sres(38)}</g>`; };
+  const secours = place => { const s20 = place.indexOf("o20"); if (s20 < 0) return `<g class="secours"></g>`; const b = POS[s20], Pb = perso("o20");
+    return `<g class="secours" style="--sx:${b.x.toFixed(0)}px"><rect x="-30" y="-14" width="60" height="5" rx="2" fill="#e8e8f0"/><rect x="-26" y="-16" width="52" height="3" rx="1.5" fill="#c84a4a"/><g class="blesse"><g class="glisse"><g transform="translate(19 ${(-16 - 15.5 * b.s * Pb.scf).toFixed(1)}) rotate(-90) scale(${(b.s * Pb.scf).toFixed(2)})">${membre(s20, Pb, null)}</g></g></g>${sres(-38)}${sres(38)}</g>`; };
   const R = (rempl, part, nv, sp) => {
     let s = "";
     rows.forEach((r, ri) => {
@@ -124,15 +125,43 @@ const FOULEF = (() => {
       s += `<rect x="-10" y="${gy.toFixed(1)}" width="380" height="${gh.toFixed(1)}" rx="4" fill="url(#qzf-g${ri})"/><rect x="-10" y="${gy.toFixed(1)}" width="380" height="2.4" fill="#9ff4ff" opacity=".9"/><rect x="-10" y="${(gy+gh-2).toFixed(1)}" width="380" height="2" fill="#0d1048" opacity=".5"/>`;
       if (ri === rows.length - 1) s += `<rect x="-10" y="${(gy+gh-.5).toFixed(1)}" width="380" height="20" fill="#1c1f6a"/>`;
     });
-    const dz = POS[14];
+    const dz = POS[Math.max(0, rempl.indexOf("o14"))];
     s += `<g class="disco" style="--dx:${dz.x.toFixed(0)}px"><path d="M0 -300V-62" stroke="#c8d0e0" stroke-width="1"/><circle cx="0" cy="-52" r="10" fill="#c8d0e0"/>${[-6,-2,2,6].map(x=>`<path d="M${x} -61V-43" stroke="#7a8aa8" stroke-width=".8"/>`).join("")}${[-57,-52,-47].map(y=>`<path d="M-9 ${y}H9" stroke="#7a8aa8" stroke-width=".8"/>`).join("")}<circle cx="-3" cy="-56" r="2" fill="#fff"/><circle cx="4" cy="-49" r="1.4" fill="#9ff4ff"/></g>`;
     return `<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs>${defs}<clipPath id="qzf-bas"><rect x="-500" y="-500" width="1360" height="650"/></clipPath></defs><g clip-path="url(#qzf-bas)">${s}</g></svg>`;
   };
-  R.siege = siege; R.arrivant = arrivant; R.secours = secours;
+  /* une nouvelle foule à chaque partie : 22 Zeni tirés au hasard parmi les 30 (22 de la maquette + 8 remplaçants), placés
+     au hasard ; l'espion (o18) garde toujours son siège ; celui qui tombe dans les pommes (o20) reste au premier rang,
+     où passe la civière. place[k] = Zeni assis au siège k. */
+  const TOUS = [...Array(23).keys()].filter((k) => k !== 18).map((k) => "o" + k).concat(NOUV.map((_, n) => "n" + n));
+  const melange = (a) => {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const distribue = () => {
+    const place = Array(23).fill(null);
+    place[18] = "o18";
+    const choisis = melange(TOUS.slice()).slice(0, 22);
+    let libres = melange([...Array(23).keys()].filter((k) => k !== 18));
+    const i20 = choisis.indexOf("o20");
+    if (i20 >= 0) {
+      const devant = libres.filter((k) => POS[k].ri === rows.length - 1);
+      const k = devant[0];
+      place[k] = "o20";
+      choisis.splice(i20, 1);
+      libres = libres.filter((x) => x !== k);
+    }
+    choisis.forEach((pid, i) => (place[libres[i]] = pid));
+    return place;
+  };
+  R.siege = siege; R.arrivant = arrivant; R.secours = secours; R.perso = perso; R.distribue = distribue; R.tous = TOUS;
   return R;
 })();
 
-  const E = { tour: 0, rempl: {}, nv: 0, rep: "" };
+  const E = { tour: 0, rempl: FOULEF.distribue(), rep: "" };
+  const VENUS = new Set();
   /* fêtes spéciales : chacune va jusqu’au bout, même si on répond ou passe à la suite */
   const DUREE = { evanoui: 10400, fusee: 8000, feux: 6000, larmes: 7000, disco: 7800, magie: 9000 };
   const ACTIFS = new Set();
@@ -146,9 +175,14 @@ const FOULEF = (() => {
     if (!f || ACTIFS.has(spc[0])) return;
     const svg = f.querySelector("svg"),
       k = spc[1];
-    let n = -1;
+    let n = null;
     if (spc[0] === "evanoui" || spc[0] === "fusee") {
-      n = E.nv++;
+      /* le remplaçant : un Zeni qui n'est pas déjà dans la foule */
+      const libres = FOULEF.tous.filter((p) => !E.rempl.includes(p) && !VENUS.has(p));
+      n = libres.length ? libres[Math.floor(Math.random() * libres.length)] : null;
+    }
+    if (n) {
+      VENUS.add(n);
       const premier = k < 9 ? 0 : k < 17 ? 9 : 17;
       const p = svg.querySelector(`[data-k="${premier}"]`);
       p && p.insertAdjacentHTML("beforebegin", FOULEF.arrivant(k, n, spc[0]));
@@ -157,7 +191,8 @@ const FOULEF = (() => {
     majFoule();
     setTimeout(() => {
       ACTIFS.delete(spc[0]);
-      if (n >= 0) {
+      if (n) {
+        VENUS.delete(n);
         E.rempl[k] = n;
         const vieux = svg.querySelector(`[data-k="${k}"]`),
           nouveau = svg.querySelector(`[data-nk="${k}"]`);
@@ -166,7 +201,7 @@ const FOULEF = (() => {
           vieux.remove();
         }
         nouveau && nouveau.remove();
-        if (k === 20) {
+        if (spc[0] === "evanoui") {
           const sec = svg.querySelector(".secours");
           if (sec) {
             sec.insertAdjacentHTML("beforebegin", FOULEF.secours(E.rempl));
@@ -175,7 +210,29 @@ const FOULEF = (() => {
         }
       }
       majFoule();
-    }, DUREE[spc[0]] || 8000);
+    }, DUREE[spc[0]] || (QZFX[spc[0].slice(2)] || {}).d || 8000);
+  }
+  /* fête de cette bonne réponse : une au hasard parmi les Zeni présents (pas l'espion), jamais la même deux fois de suite.
+     Les 6 fêtes de la maquette suivent leur Zeni (o20 civière, o10 fusée, o4 feu d'artifice, o22 larmes, o14 disco, o3 magie) ; les autres Zeni,
+     remplaçants compris, ont la leur (games/quiz/fetes.js, clé = accessoire). */
+  const SIEGE_SP = { 20: "evanoui", 10: "fusee", 4: "feux", 22: "larmes", 14: "disco", 3: "magie" };
+  let spAvant = "";
+  function choixSpecial() {
+    const L = [];
+    for (let k = 0; k < 23; k++) {
+      if (k === 18) continue;
+      const P = FOULEF.perso(E.rempl[k]);
+      if (P.j >= 0 && SIEGE_SP[P.j]) {
+        L.push([SIEGE_SP[P.j], k]);
+        continue;
+      }
+      QZFX[P.ac] && L.push(["a-" + P.ac, k]);
+    }
+    let c = L.filter((s) => !ACTIFS.has(s[0]) && s[0] !== spAvant);
+    if (!c.length) return null;
+    const s = c[Math.floor(Math.random() * c.length)];
+    spAvant = s[0];
+    return s;
   }
   /* l’espion : un geste rare au hasard toutes les 7 à 14 secondes, tant que le plateau est affiché */
   const GESTES = { carnet: 5500, photo: 4500, talkie: 5000, journal: 5500, jumelles: 4500, moustache: 5000, sourire: 3000 };
@@ -276,7 +333,8 @@ const FOULEF = (() => {
     majFoule();
     const c = document.querySelector(".qzp .qzp-conf");
     if (c) c.innerHTML = ok ? confettis() : "";
-    ok && lanceSpecial(SPECIAUX[E.tour % SPECIAUX.length]);
+    const sp = ok && choixSpecial();
+    sp && lanceSpecial(sp);
   };
   const suivant = () => {
     E.rep = "";
@@ -287,5 +345,10 @@ const FOULEF = (() => {
   };
   /* la foule seule, au repos (salon du quiz) */
   const fouleSeule = () => FOULEF(E.rempl, -1, 0, "");
-  return { ecran, monte, reponse, suivant, E, foule: fouleSeule };
+  /* nouvelle foule (salon du quiz, à chaque visite) : seulement si aucune fête n'est en cours */
+  const nouvelleFoule = () => {
+    if (ACTIFS.size || VENUS.size) return;
+    E.rempl = FOULEF.distribue();
+  };
+  return { ecran, monte, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule };
 })();

@@ -1,7 +1,7 @@
 /* Salon du quiz (maquette validée « Bulles et écrans », style La Grande Bulle) :
    les familles sont des bulles en haut (on les fait glisser), les sujets de la famille choisie sont des écrans de studio ;
    un toucher sur un écran lance la partie. Dans « Tout mélangé », un écran par famille ouvre la page de cette famille. Devant la foule de Zeni, « Reprendre » relance le dernier sujet joué.
-   Le salon se rouvre sur la dernière famille regardée. hub("quiz") et le bouton Retour du jeu reviennent ici. */
+   Le salon se rouvre sur la dernière famille regardée. À chaque visite, une nouvelle foule (Zeni et places au hasard, l'espion toujours là). hub("quiz") et le bouton Retour du jeu reviennent ici. */
 const qzIco = (k) => {
   const t = k[0],
     v = k.slice(2);
@@ -37,6 +37,9 @@ function qzSalon() {
   nb && (nb.hidden = !0);
   try {
     theme("quiz");
+  } catch (e) {}
+  try {
+    QZP.nouvelleFoule();
   } catch (e) {}
   const F = qzFams();
   let fa = st.get("qz:fam", "");

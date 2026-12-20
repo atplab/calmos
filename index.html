@@ -6656,6 +6656,201 @@ body:has(.pg-quiz) .skw {
 .qzp .foule .copie .bb,.qzp .foule .copie .mo{display:inline!important}
 .qzp .foule .copie .coeurs{opacity:1}
 .qzp .foule .arrive{opacity:0}
+/* fêtes spéciales (une par bonne réponse, classes sp-* sur .foule, plateau.js lanceSpecial) — oubliées au portage v1999, remises en v2004 */
+.qzp .sp-evanoui .secours,.qzp .sp-disco .disco{display:inline}
+.qzp .sp-evanoui .z20{transform-origin:50% 100%;animation:qzp-evan 9s ease-in-out .8s 1 both!important}
+.qzp .sp-evanoui .z20 .coeurs{animation:qzp-coeurs 9s linear .8s 1 both}
+.qzp .sp-evanoui .z20 .ys,.qzp .sp-evanoui .z20 .yj{animation:qzp-yeuxcache 9s linear .8s 1 both}
+.qzp .sp-evanoui .coeurs .c1{transform-box:fill-box;transform-origin:50% 60%;animation:qzp-bat .45s ease-in-out infinite alternate}
+.qzp .sp-evanoui .secours{opacity:1;animation:qzp-brancard 9s ease-in-out .8s 1 both}
+.qzp .sp-evanoui .secours .blesse{animation:qzp-blesse 9s linear .8s 1 both}
+.qzp .sp-evanoui .secours .glisse{animation:qzp-glisse 9s ease-in-out .8s 1 both}
+.qzp .sp-evanoui .secours .pas{animation:qzp-pas .25s ease-in-out infinite alternate}
+.qzp .sp-evanoui .arrive{animation:qzp-arrive 2.4s ease-out 7.6s 1 both}
+.qzp .sp-fusee .arrive{animation:qzp-arrive 2.4s ease-out 4.2s 1 both}
+.qzp .sp-fusee .z10{animation:qzp-fusee 7s ease-in .8s 1 both!important}
+.qzp .sp-fusee .z10 .flamme{animation:qzp-flamme 7s linear .8s 1 both}
+.qzp .sp-fusee .z10 .para{display:none}
+.qzp .sp-feux .z4 .et{transform-box:fill-box;transform-origin:50% 50%;animation:qzp-etoilefeu 5s ease-in .8s 1 both}
+.qzp .sp-feux .z4 .feu{transform-box:fill-box;transform-origin:50% 50%;animation:qzp-boum 5s ease-out .8s 1 both}
+.qzp .sp-feux .z4{animation:qzp-regarde 5s ease-in-out .8s 1 both!important}
+.qzp .sp-larmes .z22{animation:qzp-sanglot .2s ease-in-out .8s 24 alternate!important}
+.qzp .sp-larmes .z22 .jets{animation:qzp-jets 6s linear .8s 1 both;stroke-dashoffset:0}
+.qzp .sp-larmes .z22 .jets path{animation:qzp-coule .3s linear infinite}
+.qzp .sp-larmes .z22 .flaque{transform-box:fill-box;transform-origin:50% 50%;animation:qzp-flaque 6s ease-out .8s 1 both}
+.qzp .sp-larmes .z22 .pois{animation:qzp-pois 6s ease-in-out .8s 1 both}
+.qzp .sp-disco .disco{opacity:1;animation:qzp-disco 7s ease-in-out .6s 1 both}
+.qzp .sp-disco .z14{animation:qzp-danse .38s ease-in-out 1.4s 14 alternate!important}
+.qzp .sp-disco .z14 .spot{animation:qzp-spot .6s ease-in-out 1.2s 9 alternate both}
+.qzp .sp-magie .z3 .zhf{transform-box:fill-box;transform-origin:50% 100%;animation:qzp-souleve 4s ease-in-out .8s 2 both}
+.qzp .sp-magie .z3 .magie{animation:qzp-magie 4s ease-in-out .8s 2 both}
+.qzp .sp-magie .z3{animation:qzp-salut 4s ease-in-out .8s 2 both!important}
+@keyframes qzp-arrive{0%{opacity:1;transform:translate(var(--from),-6px) scale(.93)}18%{transform:translate(calc(var(--from)*.8),-11px) scale(.93)}36%{transform:translate(calc(var(--from)*.6),-6px) scale(.93)}54%{transform:translate(calc(var(--from)*.38),-11px) scale(.93)}72%{transform:translate(calc(var(--from)*.14),-6px) scale(.93)}84%{transform:translate(0,-6px) scale(.93)}100%{opacity:1;transform:none}}
+@keyframes qzp-bat{from{transform:scale(.9)}to{transform:scale(1.18)}}
+@keyframes qzp-blesse{0%,50%{opacity:0}50.5%,100%{opacity:1}}
+@keyframes qzp-boum{0%,26%{opacity:0;transform:scale(.2)}30%{opacity:1}55%{opacity:1;transform:scale(1.4)}70%,100%{opacity:0;transform:scale(1.6)}}
+@keyframes qzp-brancard{0%,24%{transform:translate(-80px,131px)}40%{transform:translate(var(--sx),131px)}43%{transform:translate(var(--sx),133px)}47%,57%{transform:translate(var(--sx),145px)}63%{transform:translate(var(--sx),131px)}100%{transform:translate(470px,131px)}}
+@keyframes qzp-coeurs{0%,3%{opacity:0}5%,100%{opacity:1}}
+@keyframes qzp-coule{to{stroke-dashoffset:-14}}
+@keyframes qzp-danse{from{transform:translateX(-6px) rotate(-14deg)}to{transform:translateX(6px) rotate(14deg) translateY(-4px)}}
+@keyframes qzp-disco{0%{transform:translate(var(--dx),-120px)}15%,85%{transform:translate(var(--dx),40px)}100%{transform:translate(var(--dx),-140px)}}
+@keyframes qzp-etoilefeu{0%{transform:none}25%{transform:translateY(-62px) scale(1.2)}27%{transform:translateY(-64px) scale(0)}70%{transform:scale(0)}100%{transform:none}}
+@keyframes qzp-evan{0%{transform:none}5%{transform:rotate(-6deg)}9%{transform:rotate(6deg)}13%{transform:rotate(-8deg)}20%,50%{transform:rotate(-86deg) translate(-4px,3px);opacity:1}50.5%,100%{opacity:0;transform:rotate(-86deg) translate(-4px,3px)}}
+@keyframes qzp-flamme{0%,11%{opacity:0}13%,40%{opacity:1}42%,100%{opacity:0}}
+@keyframes qzp-flaque{0%,12%{opacity:0;transform:scaleX(0)}55%{opacity:1;transform:scaleX(1)}92%{opacity:1}100%{opacity:0}}
+@keyframes qzp-fusee{0%{transform:none}12%{transform:translateY(3px) scale(1.06,.9)}16%{transform:translateX(-1px)}20%{transform:translateX(1px)}44%{transform:translateY(-700px);opacity:1}45%,100%{transform:translateY(-700px);opacity:0}}
+@keyframes qzp-glisse{0%,50%{transform:translate(-16px,16px)}54%{transform:translate(-9px,5px)}57%,100%{transform:none}}
+@keyframes qzp-jets{0%,6%{opacity:0}9%,78%{opacity:1}82%,100%{opacity:0}}
+@keyframes qzp-magie{0%,24%{opacity:0;transform:translate(0,-40px)}30%{opacity:1}45%{transform:translate(12px,-86px) rotate(-20deg)}60%{transform:translate(20px,-60px) rotate(30deg);opacity:1}72%{transform:translate(4px,-42px);opacity:0}100%{opacity:0}}
+@keyframes qzp-pas{to{transform:translateY(-2px)}}
+@keyframes qzp-pois{0%,60%{opacity:0;transform:translate(-10px,4px)}62%{opacity:1}70%{transform:translate(0,-22px) rotate(-30deg)}78%{transform:translate(10px,4px) rotate(30deg);opacity:1}80%,100%{opacity:0}}
+@keyframes qzp-regarde{20%,60%{transform:rotate(-10deg) translateY(-2px)}}
+@keyframes qzp-salut{25%,60%{transform:rotate(8deg)}}
+@keyframes qzp-sanglot{to{transform:scale(1.03,.97) translateY(1px)}}
+@keyframes qzp-souleve{0%,10%{transform:none}25%,60%{transform:translate(4px,-14px) rotate(-18deg)}75%,100%{transform:none}}
+@keyframes qzp-spot{from{opacity:.4}to{opacity:1}}
+@keyframes qzp-yeuxcache{0%,3%{opacity:1}5%,100%{opacity:0}}
+/* fêtes par Zeni (games/quiz/fetes.js, v2004) : généré par /home/user/fx/css.py */
+.qzp .foule .fx{display:none}
+.qzp .foule .m{transition:scale .5s ease}
+.qzp .sp-a-casquette .a-casquette,.qzp .sp-a-moustache .a-moustache,.qzp .sp-a-taches .a-taches,.qzp .sp-a-plongee .a-plongee,.qzp .sp-a-casque .a-casque,.qzp .sp-a-gomme .a-gomme,.qzp .sp-a-tuque .a-tuque,.qzp .sp-a-noeud .a-noeud,.qzp .sp-a-couronne .a-couronne,.qzp .sp-a-bandana .a-bandana,.qzp .sp-a-helice .a-helice,.qzp .sp-a-echarpe .a-echarpe,.qzp .sp-a-coquillage .a-coquillage,.qzp .sp-a-lunettes .a-lunettes,.qzp .sp-a-fleur .a-fleur,.qzp .sp-a-perles .a-perles,.qzp .sp-a-beret .a-beret,.qzp .sp-a-chat .a-chat,.qzp .sp-a-coeurlun .a-coeurlun,.qzp .sp-a-nuit .a-nuit,.qzp .sp-a-clown .a-clown,.qzp .sp-a-chantier .a-chantier,.qzp .sp-a-fleurs .a-fleurs,.qzp .sp-a-aureole .a-aureole{scale:1.3}
+.qzp .sp-a-casquette .a-casquette .fx,.qzp .sp-a-moustache .a-moustache .fx,.qzp .sp-a-taches .a-taches .fx,.qzp .sp-a-plongee .a-plongee .fx,.qzp .sp-a-casque .a-casque .fx,.qzp .sp-a-gomme .a-gomme .fx,.qzp .sp-a-tuque .a-tuque .fx,.qzp .sp-a-noeud .a-noeud .fx,.qzp .sp-a-couronne .a-couronne .fx,.qzp .sp-a-bandana .a-bandana .fx,.qzp .sp-a-helice .a-helice .fx,.qzp .sp-a-echarpe .a-echarpe .fx,.qzp .sp-a-coquillage .a-coquillage .fx,.qzp .sp-a-lunettes .a-lunettes .fx,.qzp .sp-a-fleur .a-fleur .fx,.qzp .sp-a-perles .a-perles .fx,.qzp .sp-a-beret .a-beret .fx,.qzp .sp-a-chat .a-chat .fx,.qzp .sp-a-coeurlun .a-coeurlun .fx,.qzp .sp-a-nuit .a-nuit .fx,.qzp .sp-a-clown .a-clown .fx,.qzp .sp-a-chantier .a-chantier .fx,.qzp .sp-a-fleurs .a-fleurs .fx,.qzp .sp-a-aureole .a-aureole .fx{display:inline}
+.qzp .sp-a-casquette .a-casquette .acc{transform-origin:0 -33px;animation:qzp-x-frisbee 4.4s ease-in-out .8s 1 both}
+.qzp .sp-a-casquette .a-casquette{animation:qzp-x-suit 4.4s ease-in-out .8s 1 both!important}
+.qzp .sp-a-moustache .a-moustache .acc{transform-origin:0 -17px;animation:qzp-x-papi 4.6s ease-in-out .8s 1 both}
+.qzp .sp-a-moustache .a-moustache{animation:qzp-x-suit 4.6s ease-in-out .8s 1 both!important}
+.qzp .sp-a-taches .a-taches .acc circle{transform-origin:0 -30px;animation:qzp-x-ronde 4.4s ease-in-out .8s 1 both}
+.qzp .sp-a-taches .a-taches{animation:qzp-x-hop 4.4s ease-in-out .8s 1 both!important}
+.qzp .sp-a-plongee .a-plongee{animation:qzp-x-plonge 5s ease-in-out .8s 1 both!important}
+.qzp .sp-a-plongee .a-plongee .bulles .b1{opacity:0;animation:qzp-x-bulle .9s ease-out 1.9s 2 both}
+.qzp .sp-a-plongee .a-plongee .bulles .b2{opacity:0;animation:qzp-x-bulle .9s ease-out 2.3s 2 both}
+.qzp .sp-a-plongee .a-plongee .bulles .b3{opacity:0;animation:qzp-x-bulle .9s ease-out 2.7s 2 both}
+.qzp .sp-a-plongee .a-plongee .jet{transform-origin:17.5px -44px;animation:qzp-x-jet 5s linear .8s 1 both}
+.qzp .sp-a-casque .a-casque{animation:qzp-x-headbang .3s ease-in-out .8s 14 alternate both!important}
+.qzp .sp-a-casque .a-casque .n1{opacity:0;animation:qzp-x-note 1.4s ease-out 0.80s 3 both}
+.qzp .sp-a-casque .a-casque .n2{opacity:0;animation:qzp-x-note 1.4s ease-out 1.15s 3 both}
+.qzp .sp-a-casque .a-casque .n3{opacity:0;animation:qzp-x-note 1.4s ease-out 1.50s 3 both}
+.qzp .sp-a-casque .a-casque .n4{opacity:0;animation:qzp-x-note 1.4s ease-out 1.85s 3 both}
+.qzp .sp-a-gomme .a-gomme .gm{transform-origin:0 -12.5px;animation:qzp-x-gonfle 4.6s ease-in .8s 1 both}
+.qzp .sp-a-gomme .a-gomme .colle{animation:qzp-x-colle 4.6s linear .8s 1 both}
+.qzp .sp-a-gomme .a-gomme{animation:qzp-x-sursaut 4.6s linear .8s 1 both!important}
+.qzp .sp-a-tuque .a-tuque .nuage{animation:qzp-x-apparait 4.6s ease-out .8s 1 both}
+.qzp .sp-a-tuque .a-tuque .f1{opacity:0;animation:qzp-x-flocon 1.2s linear 1.10s 3 both}
+.qzp .sp-a-tuque .a-tuque .f2{opacity:0;animation:qzp-x-flocon 1.2s linear 1.40s 3 both}
+.qzp .sp-a-tuque .a-tuque .f3{opacity:0;animation:qzp-x-flocon 1.2s linear 1.70s 3 both}
+.qzp .sp-a-tuque .a-tuque .f4{opacity:0;animation:qzp-x-flocon 1.2s linear 2.00s 3 both}
+.qzp .sp-a-tuque .a-tuque .langue{animation:qzp-x-langue 4.6s linear .8s 1 both}
+.qzp .sp-a-tuque .a-tuque{animation:qzp-x-balance .6s ease-in-out .8s 7 alternate both!important}
+.qzp .sp-a-noeud .a-noeud .acc{transform-origin:-9px -38px;animation:qzp-x-papi2 4.6s ease-in-out .8s 1 both}
+.qzp .sp-a-noeud .a-noeud{animation:qzp-x-suit 4.6s ease-in-out .8s 1 both!important}
+.qzp .sp-a-couronne .a-couronne .cape{animation:qzp-x-cape 5s ease-out .8s 1 both}
+.qzp .sp-a-couronne .a-couronne .brille{opacity:0;animation:qzp-x-brille .5s ease-in-out 1.8s 7 alternate both}
+.qzp .sp-a-couronne .a-couronne{animation:qzp-x-royal 5s ease-in-out .8s 1 both!important}
+.qzp .sp-a-bandana .a-bandana .perroquet{animation:qzp-x-perroquet 5s ease-in-out .8s 1 both}
+.qzp .sp-a-bandana .a-bandana .aile{transform-origin:-2px -7px;animation:qzp-x-ailes .18s ease-in-out .8s 27 alternate both}
+.qzp .sp-a-bandana .a-bandana{animation:qzp-x-hop 5s ease-in-out .8s 1 both!important}
+.qzp .sp-a-helice .a-helice .pr{transform-origin:0 -46px;animation:qzp-x-helice .1s linear .8s 44 alternate both}
+.qzp .sp-a-helice .a-helice{animation:qzp-x-vol 4.6s ease-in-out .8s 1 both!important}
+.qzp .sp-a-echarpe .a-echarpe .corde{transform-origin:0 -9px;animation:qzp-x-corde .6s linear .8s 7 both}
+.qzp .sp-a-echarpe .a-echarpe{animation:qzp-x-saut .6s ease-in-out .8s 7 both!important}
+.qzp .sp-a-coquillage .a-coquillage .crabe{transform-origin:-8px -36px;animation:qzp-x-crabe 4.6s ease-in-out .8s 1 both}
+.qzp .sp-a-coquillage .a-coquillage .aie{animation:qzp-x-aie 4.6s linear .8s 1 both}
+.qzp .sp-a-coquillage .a-coquillage{animation:qzp-x-pince 4.6s ease-out .8s 1 both!important}
+.qzp .sp-a-lunettes .a-lunettes .ys{display:inline!important}
+.qzp .sp-a-lunettes .a-lunettes .yj{display:none!important}
+.qzp .sp-a-lunettes .a-lunettes .acc,.qzp .sp-a-lunettes .a-lunettes .ys{transform-origin:0 -23px;animation:qzp-x-loupe 4.2s ease-in-out .8s 1 both}
+.qzp .sp-a-lunettes .a-lunettes{animation:qzp-x-suit 4.2s ease-in-out .8s 1 both!important}
+.qzp .sp-a-fleur .a-fleur .abeille{animation:qzp-x-abeille 5s ease-in-out .8s 1 both}
+.qzp .sp-a-fleur .a-fleur .aile{transform-box:fill-box;transform-origin:center bottom;animation:qzp-x-bzz .06s linear .8s 80 alternate both}
+.qzp .sp-a-fleur .a-fleur .rire{animation:qzp-x-rire 5s linear .8s 1 both}
+.qzp .sp-a-fleur .a-fleur{animation:qzp-x-chatouille 5s ease-in-out .8s 1 both!important}
+.qzp .sp-a-perles .a-perles .acc circle:nth-child(odd){animation:qzp-x-jongleA 4.6s ease-in-out .8s 1 both}
+.qzp .sp-a-perles .a-perles .acc circle:nth-child(even){animation:qzp-x-jongleB 4.6s ease-in-out 1s 1 both}
+.qzp .sp-a-perles .a-perles{animation:qzp-x-suit 4.6s ease-in-out .8s 1 both!important}
+.qzp .sp-a-beret .a-beret .arc path{stroke-dasharray:100;animation:qzp-x-peint 5s ease-in-out .8s 1 both}
+.qzp .sp-a-beret .a-beret .pinceau{transform-origin:16px -8px;animation:qzp-x-pinceau .4s ease-in-out .8s 10 alternate both}
+.qzp .sp-a-beret .a-beret{animation:qzp-x-hop 5s ease-in-out .8s 1 both!important}
+.qzp .sp-a-chat .a-chat .pelote{transform-origin:0 -5px;animation:qzp-x-pelote 4.6s ease-in-out .8s 1 both}
+.qzp .sp-a-chat .a-chat{animation:qzp-x-tourne 4.6s ease-in-out .8s 1 both!important}
+.qzp .sp-a-coeurlun .a-coeurlun .h1{opacity:0;transform-box:fill-box;transform-origin:center;animation:qzp-x-coeurG 1.5s ease-out 0.80s 3 both}
+.qzp .sp-a-coeurlun .a-coeurlun .h2{opacity:0;transform-box:fill-box;transform-origin:center;animation:qzp-x-coeurD 1.5s ease-out 1.15s 3 both}
+.qzp .sp-a-coeurlun .a-coeurlun .h3{opacity:0;transform-box:fill-box;transform-origin:center;animation:qzp-x-coeurG 1.5s ease-out 1.50s 3 both}
+.qzp .sp-a-coeurlun .a-coeurlun .h4{opacity:0;transform-box:fill-box;transform-origin:center;animation:qzp-x-coeurD 1.5s ease-out 1.85s 3 both}
+.qzp .sp-a-coeurlun .a-coeurlun{animation:qzp-x-balance .7s ease-in-out .8s 6 alternate both!important}
+.qzp .sp-a-nuit .a-nuit .ys,.qzp .sp-a-nuit .a-nuit .yj{display:none!important}
+.qzp .sp-a-nuit .a-nuit .zz1{opacity:0;animation:qzp-x-z 1.8s ease-out 0.80s 2 both}
+.qzp .sp-a-nuit .a-nuit .zz2{opacity:0;animation:qzp-x-z 1.8s ease-out 1.30s 2 both}
+.qzp .sp-a-nuit .a-nuit .zz3{opacity:0;animation:qzp-x-z 1.8s ease-out 1.80s 2 both}
+.qzp .sp-a-nuit .a-nuit .nezb{transform-box:fill-box;transform-origin:left center;animation:qzp-x-nezb 1.2s ease-in-out .8s 4 alternate both}
+.qzp .sp-a-nuit .a-nuit{animation:qzp-x-dodo 5s ease-in-out .8s 1 both!important}
+.qzp .sp-a-clown .a-clown .acc{transform-origin:0 -18.6px;animation:qzp-x-ballon 4.6s ease-in-out .8s 1 both}
+.qzp .sp-a-clown .a-clown .pouet{animation:qzp-x-pouet 4.6s linear .8s 1 both}
+.qzp .sp-a-clown .a-clown{animation:qzp-x-souleve2 4.6s ease-in-out .8s 1 both!important}
+.qzp .sp-a-chantier .a-chantier{animation:qzp-x-tremble .08s linear .8s 50 alternate both!important}
+.qzp .sp-a-chantier .a-chantier .poussiere circle{transform-box:fill-box;transform-origin:center;animation:qzp-x-pouss .5s ease-in-out .8s 8 alternate both}
+.qzp .sp-a-fleurs .a-fleurs .tige{transform-origin:0 -38px;animation:qzp-x-pousse 5s ease-out .8s 1 both}
+.qzp .sp-a-fleurs .a-fleurs .tournesol{transform-box:fill-box;transform-origin:center;animation:qzp-x-tournesol 5s ease-out .8s 1 both}
+.qzp .sp-a-fleurs .a-fleurs{animation:qzp-x-suit 5s ease-in-out .8s 1 both!important}
+.qzp .sp-a-aureole .a-aureole .ag{transform-origin:-14px -24px;animation:qzp-x-aileG .2s ease-in-out .8s 25 alternate both}
+.qzp .sp-a-aureole .a-aureole .ad{transform-origin:14px -24px;animation:qzp-x-aileD .2s ease-in-out .8s 25 alternate both}
+.qzp .sp-a-aureole .a-aureole{animation:qzp-x-ange 5s ease-in-out .8s 1 both!important}
+@keyframes qzp-x-hop{0%,100%{transform:none}20%{transform:translateY(-10px)}30%{transform:none}45%{transform:translateY(-6px)}55%{transform:none}}
+@keyframes qzp-x-suit{0%,100%{transform:none}30%{transform:rotate(8deg)}55%{transform:rotate(-8deg)}85%{transform:translateY(-4px)}}
+@keyframes qzp-x-balance{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes qzp-x-frisbee{0%{transform:none}10%{transform:translate(0,-12px) rotate(-25deg)}30%{transform:translate(60px,-55px) rotate(300deg)}55%{transform:translate(-55px,-75px) rotate(640deg)}78%{transform:translate(-8px,-30px) rotate(980deg)}88%{transform:translate(0,-2px) rotate(1080deg)}92%{transform:translateY(1px) scale(1.1,.9)}100%{transform:none}}
+@keyframes qzp-x-papi{0%{transform:none}10%{transform:translate(-5px,-10px) scale(1.8,.5)}20%{transform:translate(-20px,-35px) scale(1.8)}30%{transform:translate(-10px,-60px) scale(1.8,.5)}40%{transform:translate(15px,-70px) scale(1.8)}50%{transform:translate(30px,-50px) scale(1.8,.5)}60%{transform:translate(20px,-30px) scale(1.8)}70%{transform:translate(5px,-15px) scale(1.8,.5)}80%,100%{transform:none}}
+@keyframes qzp-x-ronde{0%{transform:none}12%{transform:translateY(-12px) scale(2)}80%{transform:rotate(720deg) translateY(-12px) scale(2)}100%{transform:none}}
+@keyframes qzp-x-plonge{0%{transform:none}8%{transform:translateY(-8px)}22%,58%{transform:translateY(44px)}72%{transform:translateY(-10px)}82%,100%{transform:none}}
+@keyframes qzp-x-bulle{0%{opacity:0;transform:translateY(10px)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+@keyframes qzp-x-jet{0%,68%{opacity:0;transform:scaleY(0)}74%{opacity:1;transform:scaleY(1)}90%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(1)}}
+@keyframes qzp-x-headbang{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+@keyframes qzp-x-note{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(0,-26px) rotate(15deg)}}
+@keyframes qzp-x-gonfle{0%{transform:none}45%{transform:scale(4.2)}52%{transform:scale(4.6)}54%{transform:scale(0);opacity:0}96%{transform:scale(0);opacity:0}100%{transform:none;opacity:1}}
+@keyframes qzp-x-colle{0%,53%{opacity:0}55%,88%{opacity:1}100%{opacity:0}}
+@keyframes qzp-x-sursaut{0%,53%{transform:none}57%{transform:translateY(-7px) scale(1.05)}63%,100%{transform:none}}
+@keyframes qzp-x-apparait{0%{opacity:0;transform:translateY(-10px)}10%,88%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes qzp-x-flocon{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translateY(42px)}}
+@keyframes qzp-x-langue{0%,15%{opacity:0}20%,85%{opacity:1}90%,100%{opacity:0}}
+@keyframes qzp-x-papi2{0%{transform:none}10%{transform:translate(-4px,-10px) scale(1,.3)}20%{transform:translate(-14px,-26px)}30%{transform:translate(4px,-40px) scale(1,.3)}40%{transform:translate(26px,-30px)}50%{transform:translate(32px,-12px) scale(1,.3)}60%{transform:translate(22px,2px)}70%{transform:translate(4px,-6px) scale(1,.3)}80%{transform:translate(-2px,-4px)}90%,100%{transform:none}}
+@keyframes qzp-x-cape{0%{transform:translateY(-90px);opacity:0}8%{opacity:1}22%{transform:translateY(2px)}26%{transform:none}90%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes qzp-x-brille{from{opacity:0}to{opacity:1}}
+@keyframes qzp-x-royal{0%,22%{transform:none}30%{transform:scale(1.08)}45%{transform:scale(1.08) rotate(-6deg)}60%{transform:scale(1.08) rotate(6deg)}75%{transform:scale(1.08)}90%,100%{transform:none}}
+@keyframes qzp-x-perroquet{0%{transform:translate(90px,-70px)}25%{transform:translate(0,-6px)}30%,70%{transform:none}100%{transform:translate(-90px,-80px)}}
+@keyframes qzp-x-ailes{from{transform:scaleY(1)}to{transform:scaleY(-.6)}}
+@keyframes qzp-x-helice{from{transform:scaleX(1)}to{transform:scaleX(-1)}}
+@keyframes qzp-x-vol{0%{transform:none}15%{transform:translateY(-4px)}40%{transform:translate(-6px,-46px) rotate(-6deg)}60%{transform:translate(6px,-52px) rotate(6deg)}80%{transform:translateY(-20px)}92%{transform:translateY(2px)}100%{transform:none}}
+@keyframes qzp-x-corde{0%{transform:scaleY(1)}50%{transform:scaleY(-.5)}100%{transform:scaleY(1)}}
+@keyframes qzp-x-saut{0%,30%{transform:none}50%{transform:translateY(-12px)}70%,100%{transform:none}}
+@keyframes qzp-x-crabe{0%{opacity:0;transform:scale(0)}10%{opacity:1;transform:scale(1)}20%{transform:translate(2px,4px)}35%,45%{transform:translate(8px,16px)}50%{transform:translate(8px,16px) rotate(-12deg)}55%{transform:translate(8px,16px) rotate(12deg)}70%{transform:translate(8px,16px)}85%{transform:none;opacity:1}100%{transform:scale(0);opacity:0}}
+@keyframes qzp-x-aie{0%,52%{opacity:0}55%,70%{opacity:1}75%,100%{opacity:0}}
+@keyframes qzp-x-pince{0%,50%{transform:none}57%{transform:translateY(-22px) rotate(-8deg)}66%{transform:none}72%{transform:translateY(-6px)}78%,100%{transform:none}}
+@keyframes qzp-x-loupe{0%{transform:none}20%,70%{transform:scale(1.9)}35%{transform:scale(2.1)}50%{transform:scale(1.8)}85%,100%{transform:none}}
+@keyframes qzp-x-abeille{0%{transform:translate(50px,-50px)}15%{transform:translate(0,0)}25%{transform:translate(0,2px)}35%{transform:translate(-20px,10px)}45%{transform:translate(-14px,24px)}55%{transform:translate(8px,22px)}65%{transform:translate(12px,8px)}75%{transform:none}100%{transform:translate(-60px,-50px)}}
+@keyframes qzp-x-bzz{from{transform:scaleY(1)}to{transform:scaleY(.3)}}
+@keyframes qzp-x-rire{0%,40%{opacity:0}45%,75%{opacity:1}80%,100%{opacity:0}}
+@keyframes qzp-x-chatouille{0%,38%{transform:none}42%{transform:rotate(-7deg)}46%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}54%{transform:rotate(7deg)}58%{transform:rotate(-7deg)}62%{transform:rotate(7deg)}66%{transform:rotate(-4deg)}70%,100%{transform:none}}
+@keyframes qzp-x-jongleA{0%{transform:none}15%{transform:translate(0,-34px)}30%{transform:translate(10px,-46px)}45%{transform:translate(18px,-30px)}60%{transform:translate(0,-44px)}75%{transform:translate(-14px,-30px)}88%{transform:translate(0,-20px)}100%{transform:none}}
+@keyframes qzp-x-jongleB{0%{transform:none}15%{transform:translate(0,-28px)}30%{transform:translate(-12px,-44px)}45%{transform:translate(-18px,-28px)}60%{transform:translate(4px,-48px)}75%{transform:translate(14px,-32px)}88%{transform:translate(0,-18px)}100%{transform:none}}
+@keyframes qzp-x-peint{0%{stroke-dashoffset:100;opacity:1}40%{stroke-dashoffset:0}85%{opacity:1}100%{opacity:0;stroke-dashoffset:0}}
+@keyframes qzp-x-pinceau{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+@keyframes qzp-x-pelote{0%{transform:translate(0,-60px);opacity:0}10%{opacity:1;transform:none}30%{transform:translate(28px,0) rotate(360deg)}55%{transform:translate(-28px,0) rotate(-360deg)}80%{transform:translate(10px,0)}100%{transform:none;opacity:0}}
+@keyframes qzp-x-tourne{0%,10%{transform:none}20%{transform:scaleX(-1)}30%{transform:scaleX(-1) translate(-14px,-6px)}40%{transform:translateY(-6px)}55%{transform:translate(-14px,0)}65%{transform:scaleX(-1)}80%{transform:translateY(-6px)}90%,100%{transform:none}}
+@keyframes qzp-x-coeurG{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translate(-12px,-40px) scale(1.5)}}
+@keyframes qzp-x-coeurD{0%{opacity:0;transform:none}15%{opacity:1}100%{opacity:0;transform:translate(12px,-40px) scale(1.5)}}
+@keyframes qzp-x-z{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(6px,-14px)}}
+@keyframes qzp-x-nezb{from{transform:scale(.6)}to{transform:scale(2)}}
+@keyframes qzp-x-dodo{0%{transform:none}15%,85%{transform:rotate(10deg)}50%{transform:rotate(13deg) translateY(1px)}100%{transform:none}}
+@keyframes qzp-x-ballon{0%{transform:none}10%{transform:scale(1.6)}15%{transform:none}30%{transform:scale(3.4)}55%{transform:scale(3.7)}70%{transform:scale(3.4)}85%{transform:scale(1.2)}100%{transform:none}}
+@keyframes qzp-x-pouet{0%{opacity:0}5%,18%{opacity:1}22%,78%{opacity:0}82%,92%{opacity:1}96%,100%{opacity:0}}
+@keyframes qzp-x-souleve2{0%,25%{transform:none}40%,70%{transform:translateY(-28px) rotate(-4deg)}55%{transform:translateY(-32px) rotate(4deg)}85%{transform:translateY(2px)}100%{transform:none}}
+@keyframes qzp-x-tremble{from{transform:translate(-1.5px,0)}to{transform:translate(1.5px,-1px)}}
+@keyframes qzp-x-pouss{from{transform:scale(.7);opacity:.4}to{transform:scale(1.3);opacity:.9}}
+@keyframes qzp-x-pousse{0%{transform:scaleY(0)}35%{transform:scaleY(1)}90%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+@keyframes qzp-x-tournesol{0%,30%{transform:scale(0)}40%{transform:scale(1.15)}46%{transform:scale(1)}90%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes qzp-x-aileG{from{transform:rotate(0)}to{transform:rotate(25deg)}}
+@keyframes qzp-x-aileD{from{transform:rotate(0)}to{transform:rotate(-25deg)}}
+@keyframes qzp-x-ange{0%{transform:none}20%{transform:translateY(-30px)}40%{transform:translate(-6px,-40px)}60%{transform:translate(6px,-36px)}80%{transform:translateY(-16px)}92%{transform:translateY(2px)}100%{transform:none}}
+/* fin des fêtes par Zeni */
 @media(prefers-reduced-motion:reduce){.qzp .foule *{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.qzp .joie .m,.qzp .joie .m *{animation:none!important}}
 .qzp .foule .yt{display:none}
@@ -71150,6 +71345,143 @@ function pQuiz(e) {
     (window.QZTU = () => ({ bon: o, fait })));
 }
 
+/* Quiz « La Grande Bulle » : une fête spéciale pour chaque Zeni du public (sauf l'espion), en plus des 6 fêtes de la
+   maquette (civière, fusée, feu d'artifice, larmes, disco, magie, liées à leur siège dans plateau.js ; les Zeni
+   au monocle et aux boucles d'oreilles ont celles-là). 16 fêtes pour les autres Zeni du public, 8 pour les remplaçants.
+   Clé = accessoire du Zeni (A dans plateau.js) ; svg = décor caché dessiné dans le Zeni (repère du Zeni : pieds en 0,0,
+   tête vers y = -39), montré seulement pendant sa fête ; d = durée en ms. Animations dans games/quiz/apparence.css
+   (classes sp-a-<accessoire> sur .foule, a-<accessoire> sur le Zeni). Une fête par bonne réponse, tirée au hasard parmi
+   les Zeni présents, jamais la même deux fois de suite (QZP.choixSpecial). */
+const QZFX = (() => {
+  const coeur = (x, y, s, c) =>
+    `<path transform="translate(${x} ${y}) scale(${s})" d="M0 3l-4 -4a2.5 2.5 0 0 1 4 -3a2.5 2.5 0 0 1 4 3z" fill="${c}"/>`;
+  const bulle = (x, y, r, k) =>
+    `<circle class="b${k}" cx="${x}" cy="${y}" r="${r}" fill="#dff8ff" fill-opacity=".35" stroke="#fff" stroke-width="1.2"/>`;
+  const note = (x, y, k, c) =>
+    `<g class="n${k}"><g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="2.6" ry="2" fill="${c}" transform="rotate(-20)"/><path d="M2.2 -.6v-10l5 2" stroke="${c}" stroke-width="1.4" fill="none" stroke-linecap="round"/></g></g>`;
+  const flocon = (x, y, k) =>
+    `<g class="f${k}"><g transform="translate(${x} ${y})"><path d="M0 -2.4v4.8M-2.1 -1.2l4.2 2.4M-2.1 1.2l4.2 -2.4" stroke="#fff" stroke-width=".9" stroke-linecap="round"/></g></g>`;
+  return {
+    /* 1. la casquette s'envole comme un frisbee, fait le tour et revient sur sa tête */
+    casquette: { d: 6000, t: "Sa casquette s'envole comme un frisbee, fait un grand tour et retombe pile sur sa tête", svg: "" },
+    /* 2. la moustache s'envole comme un papillon */
+    moustache: { d: 6000, t: "Sa moustache s'envole comme un papillon, virevolte et revient se poser", svg: "" },
+    /* 3. les taches font la ronde autour de sa tête */
+    taches: { d: 6000, t: "Ses taches quittent son visage et font la ronde autour de sa tête", svg: "" },
+    /* 4. il plonge dans le gradin, des bulles remontent, il ressort en soufflant par son tuba */
+    plongee: {
+      d: 6200,
+      t: "Il plonge dans le gradin, des bulles remontent, puis il ressort et souffle un jet d'eau par son tuba",
+      svg: `<g class="bulles">${bulle(-4, -30, 2.2, 1)}${bulle(3, -26, 1.6, 2)}${bulle(-1, -22, 2.6, 3)}</g><g class="jet"><path d="M17.5 -44v-26" stroke="#9fe6ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 3"/><circle cx="13" cy="-70" r="1.8" fill="#9fe6ff"/><circle cx="22" cy="-72" r="1.6" fill="#9fe6ff"/><circle cx="17.5" cy="-76" r="2" fill="#c8f4ff"/></g>`,
+    },
+    /* 5. il monte le son et secoue la tête, les notes jaillissent du casque */
+    casque: {
+      d: 6000,
+      t: "Il monte le son de son casque et secoue la tête, des notes de musique jaillissent",
+      svg: `<g class="notes">${note(-20, -26, 1, "#ff7ab0")}${note(19, -30, 2, "#7fe8ff")}${note(-17, -34, 3, "#ffd040")}${note(21, -22, 4, "#9fff9a")}</g>`,
+    },
+    /* 6. il souffle une bulle de gomme géante qui lui éclate au visage */
+    gomme: {
+      d: 6000,
+      t: "Il souffle une bulle de gomme géante qui éclate et lui colle sur la figure",
+      svg: `<g class="colle"><path d="M-13 -27q-3 -6 4 -5q2 -5 7 -1q5 -5 9 0q7 -2 5 5q5 4 0 7q3 6 -4 6q-2 6 -8 3q-5 5 -9 0q-7 1 -6 -5q-5 -5 2 -10z" fill="#ff9ac8" opacity=".92"/><circle cx="-6" cy="-24" r="1.4" fill="#4a4290"/><circle cx="6" cy="-24" r="1.4" fill="#4a4290"/></g>`,
+    },
+    /* 7. un petit nuage fait neiger sur lui seul, il tire la langue pour attraper les flocons */
+    tuque: {
+      d: 6000,
+      t: "Un petit nuage fait neiger rien que sur lui, et il tire la langue pour attraper les flocons",
+      svg: `<g class="nuage"><path d="M-16 -66q-6 0 -5 -6q0 -6 7 -5q2 -7 10 -5q5 -5 11 0q8 -1 7 6q6 2 2 8z" fill="#f4f6ff"/><path d="M-16 -66h32" stroke="#c8d0e8" stroke-width="1.4"/></g><g class="neige">${flocon(-9, -60, 1)}${flocon(2, -60, 2)}${flocon(10, -60, 3)}${flocon(-3, -60, 4)}</g><path class="langue" d="M-2.2 -15q2.2 5 4.4 0z" fill="#ff7a9a"/>`,
+    },
+    /* 8. son nœud devient un vrai papillon qui virevolte autour de lui */
+    noeud: { d: 6000, t: "Son nœud devient un vrai papillon qui virevolte autour de sa tête avant de se reposer", svg: "" },
+    /* 9. une cape royale tombe du ciel sur ses épaules, il salue sa foule */
+    couronne: {
+      d: 6200,
+      t: "Une cape royale tombe du ciel sur ses épaules et il salue la foule comme un roi",
+      svg: `<g class="cape"><path d="M-15 -14q15 6 30 0l6 13q-21 6 -42 0z" fill="#c8304a"/><path d="M-21 -1q21 6 42 0" stroke="#fff" stroke-width="2.6" fill="none"/><g fill="#2a2a36"><circle cx="-12" cy="0" r=".7"/><circle cx="-2" cy="2" r=".7"/><circle cx="8" cy="1.4" r=".7"/><circle cx="16" cy="-.6" r=".7"/></g><path d="M-15 -14q15 6 30 0" stroke="#fff" stroke-width="2.2" fill="none"/></g><g class="brille"><path d="M-22 -40l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1z M22 -44l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1z" fill="#fff6c2"/></g>`,
+    },
+    /* 10. un perroquet atterrit sur sa tête, bat des ailes et repart */
+    bandana: {
+      d: 6200,
+      t: "Un perroquet de pirate atterrit sur sa tête, bat des ailes et repart",
+      svg: `<g class="perroquet"><g transform="translate(2 -44)"><path d="M-4 0q-2 8 -6 13l3 -1 -1 3q6 -4 7 -12z" fill="#3a9ad8"/><ellipse cx="0" cy="-5" rx="5" ry="6.4" fill="#3cc060"/><circle cx="1" cy="-12" r="4.2" fill="#e8403a"/><path d="M4.6 -13q4 1 2 5q-1 -2 -3 -2z" fill="#ffc83d"/><circle cx="2.2" cy="-13" r="1" fill="#fff"/><circle cx="2.4" cy="-13" r=".5" fill="#222"/><path class="aile" d="M-2 -7q-10 -2 -11 6q6 0 11 -3z" fill="#2ea050"/><path d="M-1.6 1.2v2M1.6 1.2v2" stroke="#e8a020" stroke-width="1.1"/></g></g>`,
+    },
+    /* 11. son hélice s'emballe et il décolle un peu au-dessus de la foule */
+    helice: { d: 6000, t: "Son hélice s'emballe et il décolle au-dessus de la foule, puis se repose doucement", svg: "" },
+    /* 12. son écharpe devient une corde à sauter */
+    echarpe: {
+      d: 6000,
+      t: "Son écharpe devient une corde à sauter, et il saute à la corde sur le gradin",
+      svg: `<path class="corde" d="M-15 -9Q0 -74 15 -9" stroke="#ff8a5a" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    },
+    /* 13. un petit crabe sort du coquillage et lui pince le nez */
+    coquillage: {
+      d: 6000,
+      t: "Un petit crabe sort de son coquillage, descend et lui pince le nez : il bondit",
+      svg: `<g class="crabe"><g transform="translate(-8 -36)"><ellipse cx="0" cy="0" rx="4.2" ry="2.8" fill="#ff5a4a"/><path d="M-4 -1l-3 -3M4 -1l3 -3" stroke="#ff5a4a" stroke-width="1.3" stroke-linecap="round"/><circle cx="-7.2" cy="-4.2" r="1.5" fill="#ff5a4a"/><circle cx="7.2" cy="-4.2" r="1.5" fill="#ff5a4a"/><path d="M-1.4 -2.4v-2M1.4 -2.4v-2" stroke="#ff5a4a" stroke-width=".8"/><circle cx="-1.4" cy="-4.6" r=".7" fill="#222"/><circle cx="1.4" cy="-4.6" r=".7" fill="#222"/><path d="M-3 2.4l-2 2M3 2.4l2 2M0 2.8v2" stroke="#d04030" stroke-width=".8"/></g></g><g class="aie"><path d="M-14 -46l2 4 4 -3 0 5 5 1 -4 3 3 4 -5 -1 -1 5 -3 -4 -4 2 1 -5 -4 -2 4 -2z" fill="#fff36a"/></g>`,
+    },
+    /* 14. ses yeux deviennent énormes derrière ses lunettes, comme des loupes */
+    lunettes: { d: 5600, t: "Ses yeux deviennent énormes derrière ses lunettes, comme des loupes", svg: "" },
+    /* 15. une abeille vient butiner sa fleur et le chatouille */
+    fleur: {
+      d: 6000,
+      t: "Une abeille vient butiner sa fleur, tourne autour de lui et le chatouille : il se tortille de rire",
+      svg: `<g class="abeille"><g transform="translate(9 -42)"><ellipse class="aile" cx="-1" cy="-3.4" rx="2.4" ry="3.2" fill="#e8fbff" opacity=".85"/><ellipse class="aile" cx="2" cy="-3.4" rx="2.4" ry="3.2" fill="#e8fbff" opacity=".85"/><ellipse rx="4.4" ry="3" fill="#ffd040"/><path d="M-1.4 -2.8v5.6M1.4 -2.8v5.6" stroke="#2a2a36" stroke-width="1.2"/><circle cx="3.8" cy="-.6" r=".7" fill="#2a2a36"/><path d="M-4.4 0l-2 0" stroke="#2a2a36" stroke-width=".9"/></g></g><g class="rire"><text x="-24" y="-30" font-size="6.5" font-weight="900" font-family="Nunito,Arial" fill="#fff36a">hi hi</text></g>`,
+    },
+    /* 16. son collier se défait et il jongle avec ses perles */
+    perles: { d: 6000, t: "Son collier de perles se défait et il jongle avec les perles au-dessus de sa tête", svg: "" },
+    /* remplaçants */
+    /* 17. il peint un arc-en-ciel au-dessus de la foule */
+    beret: {
+      d: 6200,
+      t: "Il sort un pinceau et peint un arc-en-ciel au-dessus de la foule",
+      svg: `<g class="arc">${["#ff5a5a", "#ffb040", "#ffe066", "#6ad050", "#4fb8f0", "#a07aff"].map((c, i) => `<path d="M${-46 + i * 3} -40A${46 - i * 3} ${46 - i * 3} 0 0 1 ${46 - i * 3} -40" stroke="${c}" stroke-width="3.2" fill="none" pathLength="100"/>`).join("")}</g><g class="pinceau"><path d="M16 -8l12 -20" stroke="#a0603a" stroke-width="2" stroke-linecap="round"/><path d="M28 -28l2 -4" stroke="#ff5a7a" stroke-width="3" stroke-linecap="round"/></g>`,
+    },
+    /* 18. une pelote de laine tombe, il la poursuit en tournant sur lui-même */
+    chat: {
+      d: 6000,
+      t: "Une pelote de laine tombe devant lui, et il la poursuit en tournant sur lui-même",
+      svg: `<g class="pelote"><g transform="translate(0 -8) scale(1.5)"><circle r="5" fill="#ff8ab8"/><path d="M-4 -2q4 -3 8 1M-4.6 1q5 -3 9 1M-3 3.6q3 -2 6 0" stroke="#d05a8a" stroke-width=".7" fill="none"/><path d="M4 3q8 4 14 0" stroke="#ff8ab8" stroke-width=".9" fill="none"/></g></g>`,
+    },
+    /* 19. des cœurs s'échappent de ses lunettes et montent en nuée */
+    coeurlun: {
+      d: 6000,
+      t: "Des cœurs s'échappent de ses lunettes et montent en nuée",
+      svg: `<g class="nuee"><g class="h1">${coeur(-6, -28, 1, "#ff4a7a")}</g><g class="h2">${coeur(6, -28, 0.8, "#ff7ab0")}</g><g class="h3">${coeur(-2, -30, 1.2, "#ff5a8a")}</g><g class="h4">${coeur(4, -30, 0.9, "#ff9ac8")}</g></g>`,
+    },
+    /* 20. il s'endort debout, une bulle lui sort du nez */
+    nuit: {
+      d: 6200,
+      t: "Il s'endort debout en ronflant, avec une bulle qui gonfle et dégonfle à son nez",
+      svg: `<g class="dodo"><text class="zz1" x="12" y="-40" font-size="8" font-weight="900" font-family="Nunito,Arial" fill="#c8d8ff">z</text><text class="zz2" x="16" y="-48" font-size="10" font-weight="900" font-family="Nunito,Arial" fill="#c8d8ff">z</text><text class="zz3" x="21" y="-58" font-size="12" font-weight="900" font-family="Nunito,Arial" fill="#c8d8ff">Z</text></g><circle class="nezb" cx="4" cy="-17" r="2.6" fill="#dff8ff" fill-opacity=".5" stroke="#e8fbff" stroke-width=".7"/><path class="dort" d="M-8.4 -22.4q2.6 2 5.2 0M3.2 -22.4q2.6 2 5.2 0" stroke="#4a4290" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+    },
+    /* 21. son nez rouge fait pouet et gonfle comme un ballon, qui le soulève */
+    clown: {
+      d: 6000,
+      t: "Son nez rouge fait pouet et gonfle comme un ballon, qui le soulève dans les airs",
+      svg: `<text class="pouet" x="10" y="-36" font-size="7" font-weight="900" font-family="Nunito,Arial" fill="#ffe066">POUET</text>`,
+    },
+    /* 22. il sort un marteau-piqueur et tremble de partout */
+    chantier: {
+      d: 5600,
+      t: "Il sort un marteau-piqueur et tremble de partout dans un nuage de poussière",
+      svg: `<g class="piqueur"><rect x="-5" y="-24" width="10" height="13" rx="1.6" fill="#ffc83d" stroke="#d09a20" stroke-width=".8"/><path d="M-14 -21h28" stroke="#5a5f7a" stroke-width="3" stroke-linecap="round"/><path d="M0 -11v6" stroke="#8a8fa8" stroke-width="2.6"/></g><g class="poussiere"><circle cx="-10" cy="-7" r="4" fill="#e8dcc0" opacity=".85"/><circle cx="9" cy="-8" r="4.6" fill="#e8dcc0" opacity=".8"/><circle cx="0" cy="-5" r="3.2" fill="#f4ecd8"/></g>`,
+    },
+    /* 23. un tournesol géant pousse sur sa tête */
+    fleurs: {
+      d: 6200,
+      t: "Un tournesol géant pousse sur sa tête et lui fait de l'ombre",
+      svg: `<g class="tige"><path d="M0 -38v-44" stroke="#5aa040" stroke-width="2.4"/><path d="M0 -55q-8 -2 -10 -8q7 0 10 5zM0 -66q8 -2 10 -8q-7 0 -10 5z" fill="#6ab84a"/></g><g class="tournesol"><g transform="translate(0 -84)">${Array.from({ length: 12 }, (_, i) => `<ellipse cx="0" cy="-8" rx="2.8" ry="5.4" fill="#ffd040" transform="rotate(${i * 30})"/>`).join("")}<circle r="5.6" fill="#7a4a20"/><circle r="3.6" fill="#5a3418"/></g></g>`,
+    },
+    /* 24. de petites ailes lui poussent, il s'envole comme un ange */
+    aureole: {
+      d: 6000,
+      t: "De petites ailes lui poussent et il s'envole comme un ange, puis redescend",
+      svg: `<g class="ailes"><path class="ag" d="M-14 -24q-14 -12 -18 -2q-2 6 6 6q-6 4 -2 8q6 2 14 -6z" fill="#fff" stroke="#d8e0f0" stroke-width=".7"/><path class="ad" d="M14 -24q14 -12 18 -2q2 6 -6 6q6 4 2 8q-6 2 -14 -6z" fill="#fff" stroke="#d8e0f0" stroke-width=".7"/></g>`,
+    },
+  };
+})();
+
 /* La Grande Bulle : plateau du quiz (maquette validée, variante C « bulle néon »).
    Zeni anime dans une grande bulle, la question sort de la bulle dans un phylactère, quatre réponses en bulles 2 × 2,
    et une foule de 22 Zeni sur trois gradins réagit (chacun à sa façon ; l’espion à lunettes de soleil, jamais content,
@@ -71230,16 +71562,17 @@ const FOULEF = (() => {
   const POS = [];
   rows.forEach((r, ri) => { const w = 340 / r.n; for (let i = 0; i < r.n; i++) POS.push({ x: 10 + w * (i + .5) + (r.off ? w * .02 : 0), y: r.y, s: r.s, ri, i }); });
   const NOUV = [["beret",8,2,1,"r6 h-wave f-ys",1],["chat",9,4,2,"r12 h-up f-yj",0],["coeurlun",11,1,0,"r18 h-clap f-ys",0],["nuit",3,5,3,"r9 h-up f-yj",2],["clown",10,3,1,"r3 h-wave f-ys",1],["chantier",5,0,2,"r20 h-clap f-yj",0],["fleurs",4,6,0,"r15 h-up f-ys",3],["aureole",7,7,3,"r1 h-wave f-yj",1]];
-  const perso = (k, n) => {
-    if (n == null) { const ac = accs[ordre[k]]; return { ac, cb: (k * 5) % corps.length, et: (k * 3 + POS[k].ri) % etoiles.length, tg: k % 4, lx: [1, 1.12, .9, 1.05, .95][k % 5], ly: [1, .92, 1.1, 1.04, .96][(k * 2) % 5], scf: [1, .9, 1.06, .95, 1.1, .86][k % 6], vue: cachent.includes(ac) ? 0 : k % 4, reac: REAC[k], deux: k % 7 === 2, pc: k === 17 || k === 21 }; }
-    const v = NOUV[n % NOUV.length]; return { ac: v[0], cb: v[1], et: v[2], tg: v[3], lx: [1.08, .94, 1, 1.12, .9, 1.04, .96, 1][n % 8], ly: [.96, 1.08, 1, .92, 1.1, 1, 1.06, .98][n % 8], scf: 1, vue: v[0] === "coeurlun" ? 0 : v[5], reac: v[4], deux: false, pc: false };
+  /* un Zeni = un identifiant : « o<k> » = le Zeni dessiné pour le siège k dans la maquette, « n<i> » = un des 8 remplaçants (NOUV) */
+  const perso = (pid) => {
+    if (pid[0] === "o") { const k = +pid.slice(1), ac = accs[ordre[k]]; return { j: k, ac, cb: (k * 5) % corps.length, et: (k * 3 + POS[k].ri) % etoiles.length, tg: k % 4, lx: [1, 1.12, .9, 1.05, .95][k % 5], ly: [1, .92, 1.1, 1.04, .96][(k * 2) % 5], scf: [1, .9, 1.06, .95, 1.1, .86][k % 6], vue: cachent.includes(ac) ? 0 : k % 4, reac: REAC[k], deux: k % 7 === 2, pc: k === 17 || k === 21 }; }
+    const n = +pid.slice(1), v = NOUV[n % NOUV.length]; return { j: -1, n, ac: v[0], cb: v[1], et: v[2], tg: v[3], lx: [1.08, .94, 1, 1.12, .9, 1.04, .96, 1][n % 8], ly: [.96, 1.08, 1, .92, 1.1, 1, 1.06, .98][n % 8], scf: 1, vue: v[0] === "coeurlun" ? 0 : v[5], reac: v[4], deux: false, pc: false };
   };
   const membre = (k, P, cls, sty) => {
     const neutre = P.ac === "soleil", cb = P.cb, et = P.et, tg = P.tg, sx = [4, -4, 7, 1][tg], sy = [-55, -54, -51, -57][tg], ri = POS[k].ri;
     const tige = tg === 3 ? `<path d="M1 -38q-5 -4 0 -8t0 -8" stroke="#a79bdc" stroke-width="2" fill="none" stroke-linecap="round"/>` : `<path d="M1 -38Q${sx+2} -46 ${sx} ${sy+3}" stroke="#a79bdc" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     const deux = P.deux ? `<path d="M-2 -38Q-8 -44 -9 -49" stroke="#a79bdc" stroke-width="1.8" fill="none" stroke-linecap="round"/><polygon points="${st(-9.5, -51, 4.2, 2)}" fill="url(#qzf-s${(et+3)%etoiles.length})" stroke="${etoiles[(et+3)%etoiles.length][1]}" stroke-width="1.1" stroke-linejoin="round"/>` : "";
     const pc = P.pc ? `<g class="zpc"><path d="M0 -44V-60" stroke="#c9a06a" stroke-width="2.2"/><rect x="-15" y="-76" width="30" height="16" rx="3" fill="#fff"/><text x="0" y="-64.5" font-size="9" font-weight="900" font-family="Nunito,Arial" text-anchor="middle" fill="#1f9a62">BRAVO</text></g>` : "";
-    const c = cls === null ? "copie" : `m ${cls} ${neutre ? "neutre" : P.reac}`;
+    const c = cls === null ? "copie" : `m ${cls} ${neutre ? "neutre" : P.reac} a-${P.ac}`;
     return `<g class="${c}"${sty || ""}>
         ${pc}${tige}${deux}<polygon class="et" points="${st(tg===3?1:sx, tg===3?-57:sy, 5.6, 2.7)}" fill="url(#qzf-s${et})" stroke="${etoiles[et][1]}" stroke-width="1.4" stroke-linejoin="round"/>
         <path d="M0 -39C10 -39 15.5 -29 15.5 -19C15.5 -8 9 -2 0 -2C-9 -2 -15.5 -8 -15.5 -19C-15.5 -29 -10 -39 0 -39Z" fill="url(#qzf-c${cb})"/>
@@ -71248,7 +71581,7 @@ const FOULEF = (() => {
         ${neutre ? `<path d="M-10 -29.5l6.4 2M10 -29.5l-6.4 2" stroke="#4a4290" stroke-width="1.4" stroke-linecap="round"/>` : `<path class="yj" d="M-9.2 -22.4q3.4 -4.2 6.8 0M2.4 -22.4q3.4 -4.2 6.8 0" stroke="#4a4290" stroke-width="1.9" fill="none" stroke-linecap="round"/>`}
         ${neutre ? `<path class="grogne" d="M-3 -14.4q3 -2.2 6 0" stroke="#7a6cc0" stroke-width="1.5" fill="none" stroke-linecap="round"/><path class="sour" d="M-2.4 -15.4q2.4 1.6 4.8 0" stroke="#7a6cc0" stroke-width="1.3" fill="none" stroke-linecap="round"/>` : `<path class="ms" d="M-2.8 -16.4q2.8 2.6 5.6 0" stroke="#7a6cc0" stroke-width="1.5" fill="none" stroke-linecap="round"/><path class="mo" d="M-4.6 -17.6Q0 -9.4 4.6 -17.6Z" fill="#b8456a"/><ellipse class="mn" cx="0" cy="-14.5" rx="2.1" ry="2.7" fill="#7a6cc0"/>`}
         <g fill="#efb63e"><circle cx="-11.8" cy="-18.4" r="1.1"/><circle cx="-9.6" cy="-16" r="1.1"/><circle cx="11.8" cy="-18.4" r="1.1"/><circle cx="9.6" cy="-16" r="1.1"/></g>
-        ${cls === null ? `<g class="coeurs yc"><path class="c1" d="M-5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="-7.4" cy="-24" r=".7" fill="#fff" opacity=".8"/><path class="c1" d="M5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="4.199999999999999" cy="-24" r=".7" fill="#fff" opacity=".8"/></g>` : ""}${A[P.ac](corps[cb])}${neutre && cls !== null ? ESPION(corps[cb]) : ""}${cls !== null && cls.startsWith("z") ? PROPS(k, corps[cb]) : ""}
+        ${cls === null ? `<g class="coeurs yc"><path class="c1" d="M-5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="-7.4" cy="-24" r=".7" fill="#fff" opacity=".8"/><path class="c1" d="M5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="4.199999999999999" cy="-24" r=".7" fill="#fff" opacity=".8"/></g>` : ""}<g class="acc">${A[P.ac](corps[cb])}</g>${neutre && cls !== null ? ESPION(corps[cb]) : ""}${cls !== null && cls.startsWith("z") && P.j >= 0 ? PROPS(P.j, corps[cb]) : ""}${cls !== null && !neutre && QZFX[P.ac] && QZFX[P.ac].svg ? `<g class="fx">${QZFX[P.ac].svg}</g>` : ""}
         <g class="bb"><circle class="hl" cx="-14.8" cy="-10" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/><circle class="hr" cx="14.8" cy="-10" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/></g>
         ${neutre ? "" : `<g class="bh"><circle class="hl" cx="-18" cy="-30" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/><circle class="hr" cx="18" cy="-30" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/></g>`}
       </g>`;
@@ -71256,13 +71589,13 @@ const FOULEF = (() => {
   defs += `<radialGradient id="qzf-spot"><stop offset="0" stop-color="#fff6c0" stop-opacity=".75"/><stop offset=".6" stop-color="#ff9ae0" stop-opacity=".25"/><stop offset="1" stop-color="#ff9ae0" stop-opacity="0"/></radialGradient>`;
   rows.forEach((r, ri) => defs += `<linearGradient id="qzf-g${ri}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${["#5a62d8","#4a52c8","#3c44b8"][ri]}"/><stop offset="1" stop-color="${["#3a3fa8","#2f3498","#262a88"][ri]}"/></linearGradient>`);
   const sres = dx => `<g transform="translate(${dx} 0) scale(1.3)"><g class="pas"><path d="M0 -26C7 -26 10.5 -19 10.5 -12C10.5 -4 6 0 0 0C-6 0 -10.5 -4 -10.5 -12C-10.5 -19 -7 -26 0 -26Z" fill="#f4f6fa"/><path d="M-8 -21q8 -9 16 0z" fill="#fff"/><path d="M-1 -25h2v-3h3v-2h-3v-3h-2v3h-3v2h3z" fill="#e8404a" transform="translate(0 5)"/><rect x="-10" y="-9" width="20" height="5" rx="2" fill="#ff8a3a"/><ellipse cx="-3.4" cy="-15" rx="1.4" ry="2" fill="#4a4290"/><ellipse cx="3.4" cy="-15" rx="1.4" ry="2" fill="#4a4290"/><path d="M-2 -10.6q2 1.6 4 0" stroke="#7a6cc0" stroke-width="1.1" fill="none"/></g></g>`;
-  /* rempl : siège -> numéro du remplaçant ; part : siège qui s'en va ce tour ; nv : remplaçant qui arrive */
-  const siege = (k, rempl) => { const q = POS[k], P = perso(k, rempl[k]), sc = q.s * P.scf, d = ((k * 0.137) % 0.6).toFixed(2);
-    return `<g data-k="${k}" transform="translate(${q.x.toFixed(1)} ${q.y}) scale(${(sc*P.lx).toFixed(2)} ${(sc*P.ly).toFixed(2)})">${membre(k, P, `z${k}`, ` style="--d:${d}s"`)}</g>`; };
-  const arrivant = (k, nv, sp) => { const q = POS[k], N = perso(k, nv), scn = q.s, edge = sp === "evanoui" ? -30 : 390, from = ((edge - q.x) / (scn * N.lx)).toFixed(0);
+  /* place : siège -> Zeni assis (« o<k> » ou « n<i> ») ; part : siège qui s'en va ce tour ; nv : Zeni qui arrive */
+  const siege = (k, place) => { const q = POS[k], P = perso(place[k]), sc = q.s * P.scf, d = ((k * 0.137) % 0.6).toFixed(2);
+    return `<g data-k="${k}" transform="translate(${q.x.toFixed(1)} ${q.y}) scale(${(sc*P.lx).toFixed(2)} ${(sc*P.ly).toFixed(2)})">${membre(k, P, P.j >= 0 ? `z${P.j}` : `zn${P.n}`, ` style="--d:${d}s"`)}</g>`; };
+  const arrivant = (k, nv, sp) => { const q = POS[k], N = perso(nv), scn = q.s, edge = sp === "evanoui" ? -30 : 390, from = ((edge - q.x) / (scn * N.lx)).toFixed(0);
     return `<g data-nk="${k}" transform="translate(${q.x.toFixed(1)} ${q.y}) scale(${(scn*N.lx).toFixed(2)} ${(scn*N.ly).toFixed(2)})"><g class="arrive ${sp === "evanoui" ? "arr-g" : "arr-d"}" style="--from:${from}px">${membre(k, N, `nv${k}`, ` style="--d:0s"`)}</g></g>`; };
-  const secours = rempl => { const b = POS[20], Pb = perso(20, rempl[20]);
-    return `<g class="secours" style="--sx:${b.x.toFixed(0)}px"><rect x="-30" y="-14" width="60" height="5" rx="2" fill="#e8e8f0"/><rect x="-26" y="-16" width="52" height="3" rx="1.5" fill="#c84a4a"/><g class="blesse"><g class="glisse"><g transform="translate(19 ${(-16 - 15.5 * b.s * Pb.scf).toFixed(1)}) rotate(-90) scale(${(b.s * Pb.scf).toFixed(2)})">${membre(20, Pb, null)}</g></g></g>${sres(-38)}${sres(38)}</g>`; };
+  const secours = place => { const s20 = place.indexOf("o20"); if (s20 < 0) return `<g class="secours"></g>`; const b = POS[s20], Pb = perso("o20");
+    return `<g class="secours" style="--sx:${b.x.toFixed(0)}px"><rect x="-30" y="-14" width="60" height="5" rx="2" fill="#e8e8f0"/><rect x="-26" y="-16" width="52" height="3" rx="1.5" fill="#c84a4a"/><g class="blesse"><g class="glisse"><g transform="translate(19 ${(-16 - 15.5 * b.s * Pb.scf).toFixed(1)}) rotate(-90) scale(${(b.s * Pb.scf).toFixed(2)})">${membre(s20, Pb, null)}</g></g></g>${sres(-38)}${sres(38)}</g>`; };
   const R = (rempl, part, nv, sp) => {
     let s = "";
     rows.forEach((r, ri) => {
@@ -71276,15 +71609,43 @@ const FOULEF = (() => {
       s += `<rect x="-10" y="${gy.toFixed(1)}" width="380" height="${gh.toFixed(1)}" rx="4" fill="url(#qzf-g${ri})"/><rect x="-10" y="${gy.toFixed(1)}" width="380" height="2.4" fill="#9ff4ff" opacity=".9"/><rect x="-10" y="${(gy+gh-2).toFixed(1)}" width="380" height="2" fill="#0d1048" opacity=".5"/>`;
       if (ri === rows.length - 1) s += `<rect x="-10" y="${(gy+gh-.5).toFixed(1)}" width="380" height="20" fill="#1c1f6a"/>`;
     });
-    const dz = POS[14];
+    const dz = POS[Math.max(0, rempl.indexOf("o14"))];
     s += `<g class="disco" style="--dx:${dz.x.toFixed(0)}px"><path d="M0 -300V-62" stroke="#c8d0e0" stroke-width="1"/><circle cx="0" cy="-52" r="10" fill="#c8d0e0"/>${[-6,-2,2,6].map(x=>`<path d="M${x} -61V-43" stroke="#7a8aa8" stroke-width=".8"/>`).join("")}${[-57,-52,-47].map(y=>`<path d="M-9 ${y}H9" stroke="#7a8aa8" stroke-width=".8"/>`).join("")}<circle cx="-3" cy="-56" r="2" fill="#fff"/><circle cx="4" cy="-49" r="1.4" fill="#9ff4ff"/></g>`;
     return `<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs>${defs}<clipPath id="qzf-bas"><rect x="-500" y="-500" width="1360" height="650"/></clipPath></defs><g clip-path="url(#qzf-bas)">${s}</g></svg>`;
   };
-  R.siege = siege; R.arrivant = arrivant; R.secours = secours;
+  /* une nouvelle foule à chaque partie : 22 Zeni tirés au hasard parmi les 30 (22 de la maquette + 8 remplaçants), placés
+     au hasard ; l'espion (o18) garde toujours son siège ; celui qui tombe dans les pommes (o20) reste au premier rang,
+     où passe la civière. place[k] = Zeni assis au siège k. */
+  const TOUS = [...Array(23).keys()].filter((k) => k !== 18).map((k) => "o" + k).concat(NOUV.map((_, n) => "n" + n));
+  const melange = (a) => {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const distribue = () => {
+    const place = Array(23).fill(null);
+    place[18] = "o18";
+    const choisis = melange(TOUS.slice()).slice(0, 22);
+    let libres = melange([...Array(23).keys()].filter((k) => k !== 18));
+    const i20 = choisis.indexOf("o20");
+    if (i20 >= 0) {
+      const devant = libres.filter((k) => POS[k].ri === rows.length - 1);
+      const k = devant[0];
+      place[k] = "o20";
+      choisis.splice(i20, 1);
+      libres = libres.filter((x) => x !== k);
+    }
+    choisis.forEach((pid, i) => (place[libres[i]] = pid));
+    return place;
+  };
+  R.siege = siege; R.arrivant = arrivant; R.secours = secours; R.perso = perso; R.distribue = distribue; R.tous = TOUS;
   return R;
 })();
 
-  const E = { tour: 0, rempl: {}, nv: 0, rep: "" };
+  const E = { tour: 0, rempl: FOULEF.distribue(), rep: "" };
+  const VENUS = new Set();
   /* fêtes spéciales : chacune va jusqu’au bout, même si on répond ou passe à la suite */
   const DUREE = { evanoui: 10400, fusee: 8000, feux: 6000, larmes: 7000, disco: 7800, magie: 9000 };
   const ACTIFS = new Set();
@@ -71298,9 +71659,14 @@ const FOULEF = (() => {
     if (!f || ACTIFS.has(spc[0])) return;
     const svg = f.querySelector("svg"),
       k = spc[1];
-    let n = -1;
+    let n = null;
     if (spc[0] === "evanoui" || spc[0] === "fusee") {
-      n = E.nv++;
+      /* le remplaçant : un Zeni qui n'est pas déjà dans la foule */
+      const libres = FOULEF.tous.filter((p) => !E.rempl.includes(p) && !VENUS.has(p));
+      n = libres.length ? libres[Math.floor(Math.random() * libres.length)] : null;
+    }
+    if (n) {
+      VENUS.add(n);
       const premier = k < 9 ? 0 : k < 17 ? 9 : 17;
       const p = svg.querySelector(`[data-k="${premier}"]`);
       p && p.insertAdjacentHTML("beforebegin", FOULEF.arrivant(k, n, spc[0]));
@@ -71309,7 +71675,8 @@ const FOULEF = (() => {
     majFoule();
     setTimeout(() => {
       ACTIFS.delete(spc[0]);
-      if (n >= 0) {
+      if (n) {
+        VENUS.delete(n);
         E.rempl[k] = n;
         const vieux = svg.querySelector(`[data-k="${k}"]`),
           nouveau = svg.querySelector(`[data-nk="${k}"]`);
@@ -71318,7 +71685,7 @@ const FOULEF = (() => {
           vieux.remove();
         }
         nouveau && nouveau.remove();
-        if (k === 20) {
+        if (spc[0] === "evanoui") {
           const sec = svg.querySelector(".secours");
           if (sec) {
             sec.insertAdjacentHTML("beforebegin", FOULEF.secours(E.rempl));
@@ -71327,7 +71694,29 @@ const FOULEF = (() => {
         }
       }
       majFoule();
-    }, DUREE[spc[0]] || 8000);
+    }, DUREE[spc[0]] || (QZFX[spc[0].slice(2)] || {}).d || 8000);
+  }
+  /* fête de cette bonne réponse : une au hasard parmi les Zeni présents (pas l'espion), jamais la même deux fois de suite.
+     Les 6 fêtes de la maquette suivent leur Zeni (o20 civière, o10 fusée, o4 feu d'artifice, o22 larmes, o14 disco, o3 magie) ; les autres Zeni,
+     remplaçants compris, ont la leur (games/quiz/fetes.js, clé = accessoire). */
+  const SIEGE_SP = { 20: "evanoui", 10: "fusee", 4: "feux", 22: "larmes", 14: "disco", 3: "magie" };
+  let spAvant = "";
+  function choixSpecial() {
+    const L = [];
+    for (let k = 0; k < 23; k++) {
+      if (k === 18) continue;
+      const P = FOULEF.perso(E.rempl[k]);
+      if (P.j >= 0 && SIEGE_SP[P.j]) {
+        L.push([SIEGE_SP[P.j], k]);
+        continue;
+      }
+      QZFX[P.ac] && L.push(["a-" + P.ac, k]);
+    }
+    let c = L.filter((s) => !ACTIFS.has(s[0]) && s[0] !== spAvant);
+    if (!c.length) return null;
+    const s = c[Math.floor(Math.random() * c.length)];
+    spAvant = s[0];
+    return s;
   }
   /* l’espion : un geste rare au hasard toutes les 7 à 14 secondes, tant que le plateau est affiché */
   const GESTES = { carnet: 5500, photo: 4500, talkie: 5000, journal: 5500, jumelles: 4500, moustache: 5000, sourire: 3000 };
@@ -71428,7 +71817,8 @@ const FOULEF = (() => {
     majFoule();
     const c = document.querySelector(".qzp .qzp-conf");
     if (c) c.innerHTML = ok ? confettis() : "";
-    ok && lanceSpecial(SPECIAUX[E.tour % SPECIAUX.length]);
+    const sp = ok && choixSpecial();
+    sp && lanceSpecial(sp);
   };
   const suivant = () => {
     E.rep = "";
@@ -71439,13 +71829,18 @@ const FOULEF = (() => {
   };
   /* la foule seule, au repos (salon du quiz) */
   const fouleSeule = () => FOULEF(E.rempl, -1, 0, "");
-  return { ecran, monte, reponse, suivant, E, foule: fouleSeule };
+  /* nouvelle foule (salon du quiz, à chaque visite) : seulement si aucune fête n'est en cours */
+  const nouvelleFoule = () => {
+    if (ACTIFS.size || VENUS.size) return;
+    E.rempl = FOULEF.distribue();
+  };
+  return { ecran, monte, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule };
 })();
 
 /* Salon du quiz (maquette validée « Bulles et écrans », style La Grande Bulle) :
    les familles sont des bulles en haut (on les fait glisser), les sujets de la famille choisie sont des écrans de studio ;
    un toucher sur un écran lance la partie. Dans « Tout mélangé », un écran par famille ouvre la page de cette famille. Devant la foule de Zeni, « Reprendre » relance le dernier sujet joué.
-   Le salon se rouvre sur la dernière famille regardée. hub("quiz") et le bouton Retour du jeu reviennent ici. */
+   Le salon se rouvre sur la dernière famille regardée. À chaque visite, une nouvelle foule (Zeni et places au hasard, l'espion toujours là). hub("quiz") et le bouton Retour du jeu reviennent ici. */
 const qzIco = (k) => {
   const t = k[0],
     v = k.slice(2);
@@ -71481,6 +71876,9 @@ function qzSalon() {
   nb && (nb.hidden = !0);
   try {
     theme("quiz");
+  } catch (e) {}
+  try {
+    QZP.nouvelleFoule();
   } catch (e) {}
   const F = qzFams();
   let fa = st.get("qz:fam", "");
@@ -115178,7 +115576,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2004 · gs1257";
+const APPV = "v2005 · gs1258";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
