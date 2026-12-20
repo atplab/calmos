@@ -24,7 +24,7 @@ function hub(e) {
   );
 }
 function hub0(e) {
-  if ("quiz" === e) return home();
+  if ("quiz" === e) return qzSalon();
   if ("ana" === e && !anaOn()) return hub("mots");
   ((cur = e), nv("games"), theme(e));
   const t = ALL.find((t) => t.id === e),

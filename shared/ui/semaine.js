@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-20", "n", "🫧", "Quiz : il a son propre salon, sorti des jeux de mots, avec 6 familles et leurs sujets et près de 900 questions, dont 217 drapeaux du monde et 468 nouvelles questions avec leur explication. Un toucher sur un sujet lance la partie, et rien ne bouge à l’écran quand tu réponds. Zeni anime « La Grande Bulle », un jeu télévisé devant une foule de Zeni qui fait la fête à chaque bonne réponse.", "Quiz"],
     ["2026-12-20", "c", "❓", "Quiz : 161 nouvelles questions écrites à la main, chacune avec son explication, à la place des questions répétitives (capitales, cris d’animaux, tables).", "Quiz"],
     ["2026-12-20", "c", "🔤", "Jeux de mots : nouveau décor sous l’eau, avec le jeu dans un hublot de cuivre et un plateau cerclé de cuivre.", "Jeux de mots"],
     ["2026-12-19", "c", "🪨", "Ricochets : le lancer suit mieux ton geste. Le même geste donne toujours le même lancer, un lancer doux fait un petit rebond ou quelques-uns au lieu de couler, et un deuxième doigt ne dévie plus la pierre.", "Ricochets"],

@@ -2,7 +2,7 @@
    - pjJeux() : progression de chaque jeu [id, faits, total] (total 0 = inconnu ou sans fin), du plus avancé au moins.
      Niveaux « génériques » = clés c:<id>:<n> (tous les modes : Fusion, Mots cachés, Sudoku), sinon la sauvegarde
      propre du jeu (SPEC). Mot du jour = parties finies (trouvé ou 6 lignes), Méditation = séances finies,
-     Pêche = espèces pêchées, Billard = victoires contre l'ordinateur.
+     Pêche = espèces pêchées, Billard = victoires contre l'ordinateur, Quiz = questions différentes jouées (qz:vu).
    - pjAqs() : aquariums ouverts {v, n poissons, f 6 premiers poissons}, dans l'ordre (Lagon → Étoiles, Polaire).
    - Mise à jour en arrière-plan : socMine() toutes les 90 s et à la mise en arrière-plan de l'app.
    - Dernier jeu joué avec un ami (soc:lg) pour « Jouer ensemble » (Carcaché par défaut). */
@@ -65,7 +65,10 @@
       return Object.keys(o).filter((k) => +o[k] > 0).length + Object.values(f).reduce((a, b) => a + n0(b), 0);
     },
     wordle: () => n0(st.get("wd:fin", 0)),
+    quiz: () => arr("qz:vu").length, // questions jouées une première fois (une question refaite ne compte pas)
   };
+  /* jeux comptés seulement par SPEC (pas les vieilles clés c:<id>:<n>) */
+  const SEUL = { quiz: 1 };
   const TOT = { hoho: () => UNN, galac: () => 100 };
   function total(id, d) {
     let t = 0;
@@ -77,7 +80,7 @@
     t = n0(t);
     return t >= 1e6 || t < d ? 0 : t;
   }
-  window.PJ_U = { wordle: "parties", medit: "séances", peche: "poissons", billard: "victoires", scrabble: "coups", carcache: "manches" };
+  window.PJ_U = { quiz: "questions", wordle: "parties", medit: "séances", peche: "poissons", billard: "victoires", scrabble: "coups", carcache: "manches" };
   // 4e valeur publiée : parties finies (Motuiles, Carcaché), affichée à côté des coups par pjLab.
   const PARTIES = { scrabble: () => n0(st.get("scr:pf", 0)), carcache: () => n0(st.get("cc:g", 0)) };
   window.pjLab = (j, court) => {
@@ -92,7 +95,7 @@
     ALL.forEach((g) => {
       if (!g || !g.id || g.soon || vu.has(g.id)) return;
       vu.add(g.id);
-      let d = gen[g.id] || 0;
+      let d = SEUL[g.id] ? 0 : gen[g.id] || 0;
       if (SPEC[g.id])
         try {
           d = Math.max(d, n0(SPEC[g.id]()));

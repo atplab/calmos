@@ -8,7 +8,7 @@ const act = {
     lvOpen = !1;
     const t =
       "quiz" === e
-        ? start("quiz", !1, 0)
+        ? qzSalon()
         : "quote" === e
           ? quote()
           : "wordle" === e && "function" == typeof wdScreen

@@ -106,8 +106,8 @@ const G = [
     ic: "?",
     a: "#8fd6d0",
     b: "#2f7f87",
-    t: "Le quiz du bonhomme",
-    s: "Le petit bonhomme te pose une question de culture générale, avec quatre réponses possibles. Bonne réponse : il est content et tu gagnes une bulle. Mauvaise réponse : il est déçu, la bonne réponse t’est montrée, et on passe à la suite.",
+    t: "La Grande Bulle",
+    s: "Zeni anime un jeu télévisé de questions, devant une foule de Zeni. Choisis une catégorie (drapeaux, géographie, sciences…), puis quatre réponses possibles : bonne réponse, la foule fait la fête et tu gagnes une bulle. Sinon, la bonne réponse t’est montrée, avec son explication.",
     w: "Le bonhomme est ravi.",
   },
   {
@@ -389,9 +389,9 @@ const DL = [
   },
 ];
 const GCAT = [
-  ["mots", "Mots", ["mots", "croises", "caches", "phrase", "ana", "quiz", "wordle"]],
+  ["mots", "Mots", ["mots", "croises", "caches", "phrase", "ana", "wordle"]],
   ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "peche", "planetes", "ricochets"]],
-  ["refl", "Réflexion", ["sudoku", "memo", "flow", "nono", "maze", "g2048", "blocs"]],
+  ["refl", "Réflexion", ["quiz", "sudoku", "memo", "flow", "nono", "maze", "g2048", "blocs"]],
   ["cart", "Cartes et plateau", ["cartes", "solitaire", "scrabble", "chess", "hoho", "carcache"]],
   ["arca", "Arcade", ["galac", "neige", "tetris", "brick", "airhockey", "billard", "cuisine"]],
 ];

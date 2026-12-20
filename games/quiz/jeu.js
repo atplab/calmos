@@ -1,4 +1,4 @@
-// Quiz (id « quiz ») : questions écrites QZ (culture générale) et QZX (fêtes, en mode Noël), chacune avec son explication ; tirage qzPool/qzDeck, écran pQuiz.
+// Quiz (id « quiz ») : questions écrites QZ (culture générale, rangées par catégorie dans games/quiz/categories.js) et QZX (fêtes, en mode Noël), chacune avec son explication ; drapeaux QZD dans games/quiz/drapeaux.js ; tirage qzDeck par catégorie, écran pQuiz (plateau La Grande Bulle : games/quiz/plateau.js).
 const QZ = LGD("QZ", [
   [
     "Quelle est la capitale de l’Australie ?",
@@ -1017,74 +1017,140 @@ const qzFr = (e) =>
   String(e)
     .replace(/ ([?!:;»])/g, " $1")
     .replace(/« /g, "« ");
-const qzPool = () => QZ.length + (xmasOn() ? QZX.length : 0);
-const qzAt = (e) => {
-  const x = xmasOn() ? QZX.length : 0;
-  return e < QZ.length ? QZ[e] : QZX[e - QZ.length];
+/* Sélection jouée, choisie dans le salon du quiz (games/quiz/salon.js) : « tout », « f:<famille> » ou « s:<sujet> » */
+const QZSUJ = QZFAM.flatMap((f) => f[3].map((s) => s[0]));
+const qzSelOk = (c) =>
+  typeof c === "string" &&
+  (c === "tout" ||
+    (c.startsWith("f:") && QZFAM.some((f) => f[0] === c.slice(2)) && (c !== "f:fetes" || xmasOn())) ||
+    (c.startsWith("s:") && QZSUJ.includes(c.slice(2)) && (c !== "s:noel" || xmasOn())));
+/* anciennes catégories (v1999) → nouvelles sélections */
+const QZOLD = { drapeaux: "f:drapeaux", geo: "s:geo", sci: "f:sciences", ocean: "f:nature", hist: "s:hist", arts: "f:culture", sport: "f:sport", cuis: "s:cuis", mots: "s:mots", inv: "s:inv", noel: "s:noel" };
+const qzCat = () => {
+  let c = st.get("qz:cat", "tout");
+  c = QZOLD[c] || c;
+  return qzSelOk(c) ? c : "tout";
 };
-function qzDeck() {
-  const e = qzPool();
-  let t = st.get("qz:d", null);
-  if (!t || !Array.isArray(t.o) || t.n !== e || !Number.isInteger(t.i) || t.i < 0 || t.i >= t.o.length) {
-    const a =
-      t && Array.isArray(t.o) && t.o.length ? t.o[Math.min(t.o.length - 1, Math.max(0, (t.i || 0) - 1))] : -1;
-    ((t = { n: e, i: 0, o: sh([...Array(e).keys()]) }),
-      e > 1 && t.o[0] === a && t.o.push(t.o.shift()),
-      st.set("qz:d", t));
+/* sujet d’une question : « q12 » = QZ[12], « x3 » = QZX[3] (fêtes), « d45 » = QZD[45] (drapeaux) */
+const qzSujet = (id) => (id[0] === "q" ? QZK[+id.slice(1)] : id[0] === "d" ? QZDK[+id.slice(1)] : id[0] === "n" ? (QZN[+id.slice(1)] || [])[0] : "noel");
+const qzIds = (c) => {
+  const all = [...QZ.map((_, i) => "q" + i), ...QZN.map((_, i) => "n" + i).filter((id) => xmasOn() || qzSujet(id) !== "noel"), ...QZD.map((_, i) => "d" + i), ...(xmasOn() ? QZX.map((_, i) => "x" + i) : [])];
+  if (c === "tout") return all;
+  if (c.startsWith("s:")) return all.filter((id) => qzSujet(id) === c.slice(2));
+  const f = QZFAM.find((f) => f[0] === c.slice(2)),
+    L = f ? f[3].map((s) => s[0]) : [];
+  return all.filter((id) => L.includes(qzSujet(id)));
+};
+/* questions déjà vues (pour la progression de chaque sujet dans le salon) */
+const qzVus = () => new Set(st.get("qz:vu", []));
+const qzProg = (c) => {
+  const L = qzIds(c),
+    v = qzVus();
+  return L.length ? L.filter((x) => v.has(x)).length / L.length : 0;
+};
+/* Une question : [texte, [bonne, 3 mauvaises], explication, drapeau ou ""] */
+const qzAt = (id) => {
+  const n = +id.slice(1);
+  if (id[0] === "d") {
+    const f = QZD[n];
+    return f && [QZD_Q, f[1], f[2], f[0]];
+  }
+  if (id[0] === "n") {
+    const q = QZN[n];
+    return q && [q[1], q[2], q[3], ""];
+  }
+  const q = (id[0] === "x" ? QZX : QZ)[n];
+  return q && [q[0], q[1], q[2], ""];
+};
+/* Pioche de la catégorie : toutes ses questions une fois chacune, dans le désordre ;
+   pour les drapeaux, les faciles d’abord, puis les moyens, puis les difficiles. */
+function qzDeck(c) {
+  const ids = qzIds(c),
+    k = "qz:d:" + c;
+  let t = st.get(k, null);
+  if (!t || !Array.isArray(t.o) || t.n !== ids.length || !Number.isInteger(t.i) || t.i < 0 || t.i >= t.o.length || t.o.some((x) => !ids.includes(x))) {
+    const a = t && Array.isArray(t.o) && t.o.length ? t.o[Math.min(t.o.length - 1, Math.max(0, (t.i || 0) - 1))] : "";
+    const o = ids.length && ids.every((x) => x[0] === "d") ? [1, 2, 3].flatMap((n) => sh(ids.filter((x) => QZD[+x.slice(1)][3] === n))) : sh(ids);
+    ((t = { n: ids.length, i: 0, o }), o.length > 1 && o[0] === a && o.push(o.shift()), st.set(k, t));
   }
   return t;
 }
+const qzImg = (code) =>
+  QZDI[code] ? `<img class="x-flag" src="data:image/svg+xml,${encodeURIComponent(QZDI[code])}" alt="${T("Drapeau à deviner")}">` : "";
 function pQuiz(e) {
-  const t = qzDeck(),
-    a = e && Number.isInteger(e.i) && e.i >= 0 && e.i < qzPool() ? e.i : t.o[t.i],
-    s = qzAt(a),
-    n =
-      e && Array.isArray(e.o) && 4 === e.o.length && [0, 1, 2, 3].every((t) => e.o.includes(t))
-        ? e.o
-        : sh([0, 1, 2, 3]),
+  const c = qzCat(),
+    nom = qzNom(c);
+  let id, n, s, o, fait, ok, choix, pos, tot;
+  const prendre = (e) => {
+    const t = qzDeck(c);
+    ((pos = t.i + 1), (tot = t.o.length));
+    id = e && typeof e.id === "string" && e.c === c && qzAt(e.id) ? e.id : t.o[t.i];
+    s = qzAt(id);
+    n = e && Array.isArray(e.o) && 4 === e.o.length && [0, 1, 2, 3].every((t) => e.o.includes(t)) ? e.o : sh([0, 1, 2, 3]);
     o = n.indexOf(0);
-  let i = !1,
-    r = !1,
-    l = -1,
-    c = "",
-    d = 0;
-  snap = () => ({ o: n, i: a });
-  const f = () => {
-    const e = i ? (r ? "ok" : "no") : "ask";
-    if (
-      (frame(
-        `<div class="qz"><div class="qz-h"><div class="qz-m ${e}">${qzGuy(e)}</div><div class="qz-bub"><small>${i ? c : a >= QZ.length && a < QZ.length + (xmasOn() ? QZX.length : 0) ? "Question de fêtes" : "Question"}</small><p class="qz-q">${qzFr(s[0])}</p></div></div><div class="qz-ch" role="group" aria-label="Réponses">${n.map((e, t) => `<button class="qz-b${i ? (t === o ? " ok" : t === l ? " no" : " dim") : ""}" data-a="qa" data-v="${t}"${i ? " disabled" : ""}><i>${"ABCD"[t]}</i><span>${qzFr(s[1][e])}</span></button>`).join("")}</div><p class="qz-fb" id="qzfb" role="status" aria-live="polite">${i ? (r ? "Bonne réponse ! +1 🫧" : "La bonne réponse : <b>" + qzFr(s[1][0]) + "</b>") : ""}${i && s[2] ? `<span class="qz-e">${qzFr(s[2])}</span>` : ""}</p>${i ? '<button class="btn qz-next" data-a="qn">Question suivante</button>' : ""}</div>`,
-      ),
-      i)
-    ) {
-      const e = $(".qz-next");
-      e && e.focus({ preventScroll: !0 });
+    fait = !1;
+    ok = !1;
+    choix = -1;
+    snap = () => ({ o: n, id, c });
+  };
+  const Q = () => {
+    return {
+      etat: fait ? (ok ? "ok" : "no") : "ask",
+      num: T("Question {n} / {t}", { n: pos, t: tot }),
+      question: qzFr(s[0]),
+      image: s[3] ? qzImg(s[3]) : "",
+      reps: n.map((e) => qzFr(s[1][e])),
+      bon: o,
+      choix,
+      res: fait
+        ? (ok ? `<b>${qzFr(s[1][0])}</b>` : `<b>${T("La bonne réponse : {r}", { r: qzFr(s[1][0]) })}</b>`) + (s[2] ? qzFr(s[2]) : "")
+        : "",
+    };
+  };
+  const montrer = () => {
+    const sec = $(".play.pg-quiz");
+    if (!sec) return;
+    QZP.monte(sec, Q());
+    const tl = $(".top .tl");
+    tl && (tl.textContent = nom);
+    const ch = $(".top .chip");
+    ch && (ch.textContent = "🫧 " + FLX());
+    if (fait) {
+      const b = $(".qz-next");
+      b && b.focus({ preventScroll: !0 });
     }
   };
+  prendre(e);
+  frame("");
+  montrer();
   ((act.qa = (e) => {
-    if (i) return;
+    if (fait) return;
     const t = +e;
     if (!(t >= 0 && t < 4)) return;
-    ((i = !0), (l = t), (r = t === o), (d = 0), r && ((fl += 1), st.set("fl", fl), styGain(1), (d = 1)));
-    const a = qzDeck();
+    ((fait = !0), (choix = t), (ok = t === o), ok && ((fl += 1), st.set("fl", fl), styGain(1)));
+    const a = qzDeck(c);
     ((a.i = Math.min(a.o.length, a.i + 1)),
-      st.set("qz:d", a),
+      st.set("qz:d:" + c, a),
+      st.set("qz:vu", [...qzVus().add(id)]),
+      st.set("qz:last", c),
       st.set("p:quiz:0", null),
       st.set("last", { g: "quiz", daily: !1, lv: 0, date: today, done: 0 }),
       (snap = null));
-    const s = r
-      ? ["Bravo !", "Exact !", "Bien joué !", "Parfait !"]
-      : ["Oh non…", "Dommage…", "Aïe…", "Presque…"];
-    if (((c = s[Math.floor(Math.random() * s.length)]), f(), r)) {
-      ([523, 659, 784].forEach((e, t) => setTimeout(() => sfx(e, 0.5), 130 * t)), vib([20, 40, 20]));
-      const e = $(".qz-m");
-      e && confetti(e);
-    } else (sfx(262, 0.35), setTimeout(() => sfx(196, 0.5), 180), vib(60));
+    montrer();
+    QZP.reponse(ok);
+    if (ok) ([523, 659, 784].forEach((e, t) => setTimeout(() => sfx(e, 0.5), 130 * t)), vib([20, 40, 20]));
+    else (sfx(262, 0.35), setTimeout(() => sfx(196, 0.5), 180), vib(60));
   }),
+    /* question suivante sans redessiner l’écran : la foule et ses animations continuent */
     (act.qn = () => {
-      i && start("quiz", !1, 0);
+      if (!fait) return;
+      if (!$(".qzp")) return start("quiz", !1, 0);
+      QZP.suivant();
+      prendre();
+      montrer();
+      keep();
+      window.scrollTo(0, 0);
     }),
     // tutoriel (games/quiz/tuto.js) : place de la bonne réponse, question répondue
-    (window.QZTU = () => ({ bon: o, fait: i })),
-    f());
+    (window.QZTU = () => ({ bon: o, fait })));
 }

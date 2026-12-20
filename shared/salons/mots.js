@@ -1,7 +1,7 @@
 (() => {
   if (typeof hub !== "function") return;
   /* Salon « Jeux de mots » : pour ajouter un futur jeu, ajouter son id ici (il doit exister dans ALL). */
-  const WG = ["mots", "caches", "croises", "phrase", "quiz"];
+  const WG = ["mots", "caches", "croises", "phrase"];
   window.WLG = WG;
   const JM = {
     id: "jeuxmots",
@@ -68,7 +68,6 @@
         : "Trouve les mots cachés dans la grille, dans tous les sens.",
       croises: "Remplis la grille à l’aide des définitions.",
       phrase: "Retrouve la phrase mystère lettre par lettre, comme un code secret.",
-      quiz: "Réponds aux questions de culture générale, à ton rythme.",
     }[id];
   };
   const stage = (id, inner) => {
@@ -122,20 +121,6 @@
       app.replaceChildren(old);
     }
   };
-  const quiz = () => {
-    const o = app.querySelector(".wlf");
-    cur = "quiz";
-    nv("games");
-    try {
-      theme("quiz");
-    } catch (e) {}
-    app.innerHTML = `<div class="wlf" data-g="quiz">${top()}${stage("quiz", '<button class="wlgo" data-a="wlQz">Jouer<small>Questions de culture générale</small></button>')}</div>`;
-    if (o) {
-      const h = app.innerHTML;
-      app.replaceChildren(o);
-      keep("quiz", h);
-    }
-  };
   const lock = (id) => {
     cur = id;
     nv("games");
@@ -153,7 +138,6 @@
     const nb = $("#nav");
     nb && (nb.hidden = !1);
     if (lk(id)) return lock(id);
-    if (id === "quiz") return quiz();
     hub(id);
   };
   const _hub = hub;
@@ -164,7 +148,7 @@
       y = window.scrollY;
     const r = _hub.apply(this, arguments);
     try {
-      if (window.WLM && WG.includes(e) && e !== "quiz") {
+      if (window.WLM && WG.includes(e)) {
         xf(e);
         const nw = app.querySelector(".wlf");
         if (old && nw) {
@@ -201,14 +185,6 @@
       wlShX: () => {
         const d = $("#wlsh");
         d && d.remove();
-      },
-      wlQz: () => {
-        const o = window.WLM;
-        window.WLM = 0;
-        try {
-          start("quiz", !1, 0);
-        } catch (e) {}
-        window.WLM = o;
       },
     });
     const _o = act.open;
