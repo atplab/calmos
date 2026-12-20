@@ -71356,7 +71356,14 @@ const BI = {
   cg: 60,
   sg: 54,
   pr: 40,
+  vmx: 4650, // vitesse max d'un coup (≈ 5,9 m/s)
+  vbk: 6550, // vitesse max à la casse (≈ 8,5 m/s)
+  spn: 1.47, // rétro / coulé au maximum ≈ 1,25 × la vitesse (comme une queue frappée à mi-rayon)
+  sq: 0.035, // déviation de la blanche avec l'effet latéral (radians au maximum)
+  h: 0.00125, // pas de temps fixe de la physique : même coup = même résultat sur tous les téléphones
 };
+// Déviation (squirt) de la blanche selon l'effet latéral : ne dépend pas de la force, comme une vraie queue
+const biSq = (sp) => (Math.abs(sp[0]) > 0.05 ? -sp[0] * BI.sq : 0);
 BI.COL = [
   "#f4f1e6",
   "#f2c21a",
@@ -71641,7 +71648,8 @@ function biStep(dt) {
       ((b.vx = -vn * e * mx + vt * tx), (b.vy = -vn * e * my + vt * ty));
       const sn = b.sx * mx + b.sy * my,
         st2 = b.sx * tx + b.sy * ty;
-      ((b.sx = -sn * 0.5 * mx + st2 * 0.8 * tx), (b.sy = -sn * 0.5 * my + st2 * 0.8 * ty));
+      // L'effet garde son sens après la bande (le coulé ouvre l'angle, le rétro le ferme) ; la bande en freine une partie
+      ((b.sx = sn * 0.3 * mx + st2 * 0.8 * tx), (b.sy = sn * 0.3 * my + st2 * 0.8 * ty));
       if (ev) {
         ev.rail++;
         if (ev.first >= 0) ev.railAfter = !0;
@@ -71672,19 +71680,56 @@ function biNoise(f, v, d) {
     s.start(n);
   } catch (e) {}
 }
-let biLc = 0;
+// Sons du billard synthétisés comme de vrais chocs (fréquences propres qui s'éteignent vite) plutôt qu'un bruit filtré
+let biLc = 0,
+  biMute = 0; // biMute : l'IA essaie des coups en silence
+function biTone(f, v, d, t0, f2) {
+  try {
+    if (!AC || !mg || !prefs().sfx) return;
+    const n = AC.currentTime + (t0 || 0),
+      o = AC.createOscillator(),
+      g = AC.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(f, n);
+    f2 && o.frequency.exponentialRampToValueAtTime(f2, n + d);
+    g.gain.setValueAtTime(Math.min(1, v), n);
+    g.gain.exponentialRampToValueAtTime(1e-4, n + d);
+    o.connect(g).connect(mg);
+    o.start(n);
+    o.stop(n + d + 0.02);
+  } catch (e) {}
+}
 function biClack(v) {
+  if (biMute) return;
   const t = performance.now();
   if (t - biLc < 18) return;
   biLc = t;
-  biNoise(2600 + Math.random() * 600, Math.min(0.9, v / 2500) + 0.05, 0.05);
+  // Choc de deux billes en résine : clic sec + deux résonances aiguës très courtes
+  const k = Math.min(1, v / 2500),
+    f = 3300 + Math.random() * 500;
+  biTone(f, 0.12 + k * 0.45, 0.035);
+  biTone(f * 1.63, 0.06 + k * 0.25, 0.02);
+  biNoise(6000, 0.05 + k * 0.2, 0.006);
 }
 function biCush(v) {
-  biNoise(380, Math.min(0.6, v / 3000) + 0.03, 0.08);
+  if (biMute) return;
+  // Bande en caoutchouc : coup sourd dont le son descend, un peu de frottement du drap
+  const k = Math.min(1, v / 3000);
+  biTone(150, 0.08 + k * 0.5, 0.09, 0, 85);
+  biNoise(500, 0.03 + k * 0.15, 0.05);
 }
 function biThud() {
-  biNoise(220, 0.5, 0.18);
-  setTimeout(() => biNoise(160, 0.3, 0.12), 90);
+  if (biMute) return;
+  // Poche : la bille tombe (choc sourd), puis roule dans la gouttière (petits chocs qui s'éloignent)
+  biTone(120, 0.45, 0.16, 0, 70);
+  biNoise(300, 0.25, 0.1);
+  [0.11, 0.2, 0.27, 0.33].forEach((t, i) => biTone(900 + Math.random() * 200, 0.09 / (i + 1), 0.03, t));
+}
+// Pointe de la queue sur la blanche : « toc » de cuir sur résine
+function biTock(pow) {
+  biTone(1150, 0.15 + pow * 0.4, 0.03);
+  biTone(2600, 0.05 + pow * 0.2, 0.015);
+  biNoise(1800, 0.08 + pow * 0.2, 0.012);
 }
 function biStrike(p, cb) {
   BG.st = "strike";
@@ -71703,6 +71748,15 @@ function biStrike(p, cb) {
     };
   an();
 }
+// Lance la blanche (force, direction, effet) : partagé par le vrai coup et les essais de l'IA
+function biKick(c, pow, aim, sp) {
+  const V = 120 + pow * (BG.brk ? BI.vbk : BI.vmx),
+    a2 = aim + biSq(sp);
+  ((c.vx = V * Math.cos(a2)), (c.vy = V * Math.sin(a2)));
+  const top = sp[1];
+  ((c.sx = c.vx * BI.spn * top), (c.sy = c.vy * BI.spn * top));
+  c.w = (2.5 * (sp[0] * 0.5) * V) / BI.R;
+}
 function biShoot(pow, aim, sp) {
   BG.mode === "online" &&
     !BG.rp &&
@@ -71715,23 +71769,20 @@ function biShoot(pow, aim, sp) {
     }) &&
     biDirect() &&
     BG.on.lk.envoyerCtl({ k: "tir", id: BG.on.id, seq: BG.on.seq, sh: BG.on.sh });
-  const c = biCue(),
-    V = 120 + pow * 4650,
-    dx = Math.cos(aim),
-    dy = Math.sin(aim);
-  ((c.vx = V * dx), (c.vy = V * dy));
-  const top = sp[1];
-  ((c.sx = c.vx * 1.25 * top), (c.sy = c.vy * 1.25 * top));
-  c.w = (2.5 * (sp[0] * 0.5) * V) / BI.R;
-  if (Math.abs(sp[0]) > 0.05) {
-    const sq = -sp[0] * 0.035 * Math.min(1, pow * 1.5);
-    ((c.vx = V * Math.cos(aim + sq)), (c.vy = V * Math.sin(aim + sq)));
+  if (BG.mode === "online" && !BG.rp && BG.on.sh) {
+    // Le tireur joue exactement les valeurs envoyées (arrondies) : l'adversaire rejoue alors le même coup
+    const h = BG.on.sh;
+    ((aim = h.a), (pow = h.pw), (sp = h.sp));
+    BG.b.forEach((b) => !b.in && ((b.x = +b.x.toFixed(1)), (b.y = +b.y.toFixed(1))));
   }
+  // Billes immobiles au départ (un reste de rotation sur place ne passe pas en ligne)
+  BG.b.forEach((b) => (b.vx = b.vy = b.sx = b.sy = b.w = 0));
+  biKick(biCue(), pow, aim, sp);
   BG.hand = !1;
   BG.shot = { first: -1, pot: [], rail: 0, railAfter: !1, touch: !1, rb: new Set(), brk: BG.brk };
   BG.st = "moving";
   BG.pow = 0;
-  biNoise(1500, 0.25 + pow * 0.5, 0.04);
+  biTock(pow);
   vib(12);
 }
 function biLeft(t) {
@@ -71969,6 +72020,9 @@ function biAI() {
     aim = pl.a;
     pow = Math.min(0.95, 0.18 + pl.d / 2600);
     sp = [(Math.random() - 0.5) * 0.2, lv ? (Math.random() - 0.55) * 0.6 : 0];
+    // Niveaux 1 et 2 : l'IA réfléchit (essais en silence, par petits morceaux pour ne pas figer l'écran)
+    if (lv)
+      return void biPick(lv, (pk) => (pk ? biAIgo(pk.a, pk.pow, pk.sp.slice()) : biAIgo(aim, pow, sp)));
   } else {
     const t = biTargets(),
       tg =
@@ -71977,8 +72031,13 @@ function biAI() {
     aim = biAimAt(tg.x, tg.y);
     pow = 0.35;
   }
-  const err = [0.05, 0.022, 0.007][lv] * (Math.random() * 2 - 1);
-  aim += err;
+  biAIgo(aim, pow, sp);
+}
+function biAIgo(aim, pow, sp) {
+  if (!BG || BG.st === "over" || BG.turn !== 1) return;
+  const lv = BG.lv,
+    err = [0.05, 0.022, 0.007][lv] * (Math.random() * 2 - 1);
+  aim += err - biSq(sp);
   BG.aim = aim;
   BG.sp = sp;
   BG.st = "aiaim";
@@ -72003,9 +72062,12 @@ function biTargets() {
   return BG.b.filter((b) => !b.in && b.n && (g ? (biLeft(g) ? biType(b.n) === g : b.n === 8) : b.n !== 8));
 }
 function biPlan() {
+  return biPlans()[0] || null;
+}
+function biPlans() {
   const c = biCue(),
-    R = BI.R;
-  let best = null;
+    R = BI.R,
+    L0 = [];
   for (const b of biTargets())
     for (const p of BI.PK) {
       const px = p[0] < 0 ? 18 : p[0] > 1e3 ? 982 : 500,
@@ -72023,15 +72085,81 @@ function biPlan() {
       if (cut > 1.25) continue;
       if (!biClear(c.x, c.y, gx, gy, [c, b]) || !biClear(b.x, b.y, px, py, [b, c])) continue;
       const sc = -cut * 2.2 - L / 900 - La / 1400;
-      if (!best || sc > best.sc) best = { a: Math.atan2(ay, ax), d: La + L * 1.3, sc };
+      L0.push({ a: Math.atan2(ay, ax), d: La + L * 1.3, sc, n: b.n });
     }
-  return best;
+  return L0.sort((a, b) => b.sc - a.sc);
+}
+// Essaie un coup en silence sur une copie de la table (même physique, pas fixe) et rend la table d'arrivée
+function biSim(pow, aim, sp) {
+  const sv = [BG.b, BG.shot, BG.pk];
+  BG.b = sv[0].map((b) => ({ ...b, vx: 0, vy: 0, sx: 0, sy: 0, w: 0, drop: null }));
+  BG.pk = [];
+  BG.shot = { first: -1, pot: [], rail: 0, railAfter: !1, touch: !1, rb: new Set(), brk: BG.brk };
+  biKick(BG.b[0], pow, aim, sp);
+  biMute = 1;
+  let mv = !0,
+    n = 0;
+  try {
+    // Pas double (assez fin pour la force max de l'IA) ; arrêt quand tout roule à moins de 4 cm/s (il reste < 1 cm)
+    while (mv && n++ < 8e3) {
+      mv = biStep(2 * BI.h);
+      if (n % 16 === 0 && BG.b.every((b) => b.in || (b.vx * b.vx + b.vy * b.vy < 1e3 && b.vx === b.sx && b.vy === b.sy)))
+        break;
+    }
+  } finally {
+    biMute = 0;
+  }
+  const r = { ev: BG.shot, b: BG.b };
+  [BG.b, BG.shot, BG.pk] = sv;
+  return r;
+}
+// IA niveaux 1 et 2 : parmi les meilleures cibles, essaie plusieurs forces et effets et garde le coup
+// qui empoche la bille ET laisse la blanche bien placée pour la suivante (placement, comme un vrai joueur)
+function biPick(lv, done) {
+  const g = BG,
+    P = biPlans().slice(0, lv > 1 ? 4 : 3),
+    SP = lv > 1 ? [[0, 0], [0, 0.57], [0, -0.57], [0, 0.85], [0, -0.85]] : [[0, 0], [0, 0.57], [0, -0.57]],
+    K = [1, 0.8, 1.3],
+    C = [],
+    t0 = performance.now(),
+    lim = lv > 1 ? 1600 : 900; // temps de réflexion max (ms), en plus de la pause habituelle
+  for (const p of P) for (const sp of SP) for (const k of K) C.push([p, sp, k]);
+  let best = null,
+    i = 0;
+  const go = () => {
+    if (BG !== g || g.st === "over" || g.turn !== 1) return;
+    const t1 = performance.now();
+    while (i < C.length && performance.now() - t1 < 25) {
+      const [p, sp, k] = C[i++];
+      {
+        const pow = Math.min(0.95, (0.18 + p.d / 2600) * k),
+          r = biSim(pow, p.a, sp),
+          pot = r.ev.pot;
+        if (r.ev.first !== p.n || pot.includes(0) || (pot.includes(8) && p.n !== 8) || !pot.includes(p.n)) continue;
+        let sc = 10;
+        if (p.n === 8) sc = 1e3;
+        else {
+          const sv = BG.b;
+          BG.b = r.b;
+          const nx = biPlan();
+          BG.b = sv;
+          sc += nx ? 5 + nx.sc : biLeft(BG.grp[BG.turn] || biType(p.n)) <= 1 ? 4 : 0;
+        }
+        sc -= Math.abs(k - 1) * 0.4 + Math.abs(sp[1]) * 0.3; // à score égal, le coup le plus simple
+        if (!best || sc > best.sc) best = { a: p.a, pow, sp, sc };
+      }
+    }
+    if (i < C.length && performance.now() - t0 < lim) return void setTimeout(go, 0);
+    done(best);
+  };
+  go();
 }
 function biRay() {
   const c = biCue(),
     R = BI.R,
-    dx = Math.cos(BG.aim),
-    dy = Math.sin(BG.aim);
+    a2 = BG.aim + biSq(BG.sp),
+    dx = Math.cos(a2),
+    dy = Math.sin(a2);
   let tmin = 1e9,
     hit = null;
   for (const b of BG.b) {
@@ -72269,8 +72397,8 @@ function biDraw() {
         c.lineTo(r.b.x + (nx / L) * k, r.b.y + (ny / L) * k);
         c.stroke();
         if (BG.guide === 2) {
-          const dx = Math.cos(BG.aim),
-            dy = Math.sin(BG.aim),
+          const dx = Math.cos(BG.aim + biSq(BG.sp)),
+            dy = Math.sin(BG.aim + biSq(BG.sp)),
             cr = (dx * ny) / L - (dy * nx) / L;
           let tx = -ny / L,
             ty = nx / L;
@@ -72828,13 +72956,17 @@ let biLast = 0;
 function biRun() {
   cancelAnimationFrame(biRaf);
   biLast = performance.now();
+  // Pas fixe (BI.h) : le nombre de pas ne dépend plus des images par seconde, donc le coup rejoué chez l'adversaire est le même
+  let acc = 0,
+    mv = !0;
   const f = (t) => {
     if (!BG || !$("#bicv")) return;
-    let dt = Math.max(0.002, Math.min(0.04, (t - biLast) / 1e3));
+    acc += Math.max(0, Math.min(0.04, (t - biLast) / 1e3));
     biLast = t;
-    let mv = !1;
-    const n = Math.ceil(dt / 0.0015);
-    for (let i = 0; i < n; i++) mv = biStep(dt / n) || mv;
+    while (mv && acc >= BI.h) {
+      mv = biStep(BI.h);
+      acc -= BI.h;
+    }
     biDraw();
     if (mv || BG.b.some((b) => b.drop)) biRaf = requestAnimationFrame(f);
     else if (BG.st === "moving") {
@@ -111663,7 +111795,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1988 · gs1240";
+const APPV = "v1989 · gs1241";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -175524,6 +175656,8 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-19", "n", "🎱", "Billard : l’ordinateur prépare son coup suivant comme un vrai joueur (force et effet choisis pour bien placer la blanche), et de nouveaux sons pour les chocs, les bandes, les poches et la queue.", "Billard"],
+    ["2026-12-19", "c", "🎱", "Billard : la casse est plus puissante, le rétro et le coulé changent l’angle après la bande, le rétro tire plus fort, la ligne de visée suit l’effet de côté, et en ligne ton ami voit exactement ton coup.", "Billard"],
     ["2026-12-19", "n", "🏒", "Air hockey : la rondelle tombe sur la table au début de la partie et après chaque but, avec un petit rebond, au lieu du compte à rebours.", "Air hockey"],
     ["2026-12-19", "n", "🧀", "Pêche : le Roi des fromages peut sortir d’un coffre comme les autres légendaires, et un coffre peut maintenant donner un poisson épique du monde où tu pêches à la place des 50 bulles."],
     ["2026-12-19", "c", "🫧", "Bien joué : la victoire s’ouvre dans une grande bulle par-dessus ton plateau, avec un bouton Salon pour revenir au salon du jeu, et une petite bulle de la couleur de la bouteille quand tu en gagnes une."],
