@@ -39,16 +39,75 @@
         }, t);
       return id;
     };
+    // v2000 (batterie) : les vérifications à intervalle de 101 ms à 2 s (une vingtaine en permanence) partagent un seul
+    // minuteur qui les lance ensemble (jusqu'à 40 ms en avance) au lieu de réveiller le téléphone ~55 fois par seconde,
+    // et elles dorment quand l'appli est en arrière-plan (document.hidden), puis reprennent au retour.
+    const oCI = window.clearInterval,
+      FI = new Map();
+    let fiN = 1e9,
+      fiT = null,
+      fiDue = Infinity;
+    const fiArm = () => {
+      if (document.hidden) return;
+      let n = Infinity;
+      for (const v of FI.values()) n = Math.min(n, v.n);
+      if (n === Infinity || (fiT && n >= fiDue)) return;
+      fiT && oCT(fiT);
+      fiDue = n;
+      fiT = oT(fiRun, Math.max(0, n - dn()));
+    };
+    const fiRun = () => {
+      fiT = null;
+      fiDue = Infinity;
+      if (document.hidden) return;
+      const now = dn();
+      for (const [id, v] of [...FI.entries()]) {
+        if (v.n > now + 40 || !FI.has(id)) continue;
+        v.n += v.t;
+        if (v.n < now) v.n = now + v.t;
+        if (PZ) continue;
+        try {
+          v.f.apply(window, v.a);
+        } catch (e) {
+          oT(() => {
+            throw e;
+          }, 0);
+        }
+      }
+      fiArm();
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        fiT && oCT(fiT);
+        fiT = null;
+        fiDue = Infinity;
+        return;
+      }
+      const now = dn();
+      for (const v of FI.values()) v.n = Math.min(v.n, now + 50);
+      fiArm();
+    });
     window.clearTimeout = function (id) {
+      if (FI.delete(id)) return;
       QT = QT.filter((q) => q.id !== id);
       return oCT(id);
     };
     window.setInterval = function (f, t) {
       if (typeof f !== "function") return oI.apply(window, arguments);
       const a = Array.prototype.slice.call(arguments, 2);
+      if (t > 100 && t <= 2000) {
+        const id = ++fiN;
+        FI.set(id, { f, a, t: +t, n: dn() + +t });
+        fiArm();
+        return id;
+      }
       return oI(function () {
         if (!PZ) f.apply(this, a);
       }, t);
+    };
+    window.clearInterval = function (id) {
+      if (FI.delete(id)) return;
+      return oCI(id);
     };
     performance.now = () => pn() - OFF;
     Date.now = () => dn() - OFF;

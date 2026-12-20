@@ -180,6 +180,12 @@
 
   // v1806 : la partie tourne à toutes les images de l'écran (la limite d'i/s la rendait saccadée, ~25 i/s)
   const libre = (on) => window.CalmosIPS && CalmosIPS.libre && CalmosIPS.libre(on);
+  // v2000 : une seule boucle à la fois ; une image demandée par une ancienne boucle (ex. démo Bataille quand on
+  // passe en Respiration dans le lobby) ne fait plus rien.
+  const rafSeul = (f) => {
+    const id = requestAnimationFrame((ts) => id === RAF && f(ts));
+    return id;
+  };
   const stop = () => {
     libre(0);
     document.body.classList.remove("nbjeu");
@@ -2252,7 +2258,7 @@
     update(dt);
     S && S.state === "play" && !S.demo && !S.rk && BTPS.tic("nb:" + (S.cl ? "c" : "b") + ":" + S.lv, dt);
     if (S) draw(dt);
-    RAF = requestAnimationFrame(loop);
+    RAF = rafSeul(loop);
   };
 
   // ---------- Interface ----------
@@ -2451,7 +2457,7 @@
     bindInput(root);
     last = 0;
     libre(1);
-    RAF = requestAnimationFrame(loop);
+    RAF = rafSeul(loop);
   }
 
   // ---------- Écran du jeu (choix du mode et du niveau) ----------
@@ -2567,7 +2573,7 @@
     addEventListener("resize", rs);
     ARR.push(a1, a2, () => removeEventListener("resize", rs));
     last = 0;
-    RAF = requestAnimationFrame(rLoop);
+    RAF = rafSeul(rLoop);
   }
 
   const rHud = () => {
@@ -3013,7 +3019,7 @@
     last = ts;
     rUpdate(dt);
     RS && rDraw();
-    RAF = requestAnimationFrame(rLoop);
+    RAF = rafSeul(rLoop);
   };
 
   // ---------- Lobby (scène vivante, comme Galacfish) ----------
@@ -3295,7 +3301,7 @@
     addEventListener("resize", rs);
     ARR.push(() => removeEventListener("resize", rs));
     last = 0;
-    RAF = requestAnimationFrame(R ? rLoop : loop);
+    RAF = rafSeul(R ? rLoop : loop);
     window.scrollTo(0, 0);
   }
 

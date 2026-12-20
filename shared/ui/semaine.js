@@ -54,6 +54,7 @@
     ["2026-12-20", "c", "🃏", "Carcaché : les adversaires Fort et Expert jouent enfin plus fort que Moyen (l’Expert compte les cartes et cherche les paires), tu choisis tes 2 cartes de départ, tu touches la défausse pour jeter une carte, une carte brille ✦ quand tu peux faire une paire, et les adversaires jouent plus vite.", "Carcaché"],
     ["2026-12-20", "c", "🏒", "Air hockey : ton maillet est plus gros et la table s’étire jusqu’aux bords de l’écran.", "Air hockey"],
     ["2026-12-20", "c", "🪸", "Déco de la semaine : si tu joues sur plusieurs appareils, ta part les additionne tous et ne baisse plus quand tu changes d’appareil."],
+    ["2026-12-20", "c", "🎱", "Billard : le bouton Libre de la salle de jeux lance bien l’entraînement, et l’appli consomme moins de batterie."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses.", "Bouteilles à la mer"],

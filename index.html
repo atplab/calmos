@@ -408,16 +408,75 @@ const Appareil = {
         }, t);
       return id;
     };
+    // v2000 (batterie) : les vérifications à intervalle de 101 ms à 2 s (une vingtaine en permanence) partagent un seul
+    // minuteur qui les lance ensemble (jusqu'à 40 ms en avance) au lieu de réveiller le téléphone ~55 fois par seconde,
+    // et elles dorment quand l'appli est en arrière-plan (document.hidden), puis reprennent au retour.
+    const oCI = window.clearInterval,
+      FI = new Map();
+    let fiN = 1e9,
+      fiT = null,
+      fiDue = Infinity;
+    const fiArm = () => {
+      if (document.hidden) return;
+      let n = Infinity;
+      for (const v of FI.values()) n = Math.min(n, v.n);
+      if (n === Infinity || (fiT && n >= fiDue)) return;
+      fiT && oCT(fiT);
+      fiDue = n;
+      fiT = oT(fiRun, Math.max(0, n - dn()));
+    };
+    const fiRun = () => {
+      fiT = null;
+      fiDue = Infinity;
+      if (document.hidden) return;
+      const now = dn();
+      for (const [id, v] of [...FI.entries()]) {
+        if (v.n > now + 40 || !FI.has(id)) continue;
+        v.n += v.t;
+        if (v.n < now) v.n = now + v.t;
+        if (PZ) continue;
+        try {
+          v.f.apply(window, v.a);
+        } catch (e) {
+          oT(() => {
+            throw e;
+          }, 0);
+        }
+      }
+      fiArm();
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        fiT && oCT(fiT);
+        fiT = null;
+        fiDue = Infinity;
+        return;
+      }
+      const now = dn();
+      for (const v of FI.values()) v.n = Math.min(v.n, now + 50);
+      fiArm();
+    });
     window.clearTimeout = function (id) {
+      if (FI.delete(id)) return;
       QT = QT.filter((q) => q.id !== id);
       return oCT(id);
     };
     window.setInterval = function (f, t) {
       if (typeof f !== "function") return oI.apply(window, arguments);
       const a = Array.prototype.slice.call(arguments, 2);
+      if (t > 100 && t <= 2000) {
+        const id = ++fiN;
+        FI.set(id, { f, a, t: +t, n: dn() + +t });
+        fiArm();
+        return id;
+      }
       return oI(function () {
         if (!PZ) f.apply(this, a);
       }, t);
+    };
+    window.clearInterval = function (id) {
+      if (FI.delete(id)) return;
+      return oCI(id);
     };
     performance.now = () => pn() - OFF;
     Date.now = () => dn() - OFF;
@@ -55460,7 +55519,10 @@ function pMemo(e) {
   );
   msg("Allume les lanternes par paires.");
   const C = [...document.querySelectorAll(".mmc")],
+    ici = () => C[0] && C[0].isConnected,
     up = () => {
+      // v2000 : rien à faire si on a quitté le jeu pendant une pause (minuteurs de 0,4 à 1,5 s)
+      if (!ici()) return;
       C.forEach((c, j) => {
         c.classList.toggle("open", o.includes(j) || i.includes(j));
         c.classList.toggle("done", i.includes(j));
@@ -55489,7 +55551,7 @@ function pMemo(e) {
             [p, q].forEach((x) => {
               (C[x].classList.remove("pop"), C[x].offsetWidth, C[x].classList.add("pop"));
             }),
-            i.length === N && (msg("Toutes les lanternes brillent !"), setTimeout(win, 1100)));
+            i.length === N && ici() && (msg("Toutes les lanternes brillent !"), setTimeout(() => ici() && win(), 1100)));
         }, 420));
     } else
       ((r = !0),
@@ -112615,7 +112677,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1999 · gs1251";
+const APPV = "v2000 · gs1253";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -147924,6 +147986,12 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
 
   // v1806 : la partie tourne à toutes les images de l'écran (la limite d'i/s la rendait saccadée, ~25 i/s)
   const libre = (on) => window.CalmosIPS && CalmosIPS.libre && CalmosIPS.libre(on);
+  // v2000 : une seule boucle à la fois ; une image demandée par une ancienne boucle (ex. démo Bataille quand on
+  // passe en Respiration dans le lobby) ne fait plus rien.
+  const rafSeul = (f) => {
+    const id = requestAnimationFrame((ts) => id === RAF && f(ts));
+    return id;
+  };
   const stop = () => {
     libre(0);
     document.body.classList.remove("nbjeu");
@@ -149996,7 +150064,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     update(dt);
     S && S.state === "play" && !S.demo && !S.rk && BTPS.tic("nb:" + (S.cl ? "c" : "b") + ":" + S.lv, dt);
     if (S) draw(dt);
-    RAF = requestAnimationFrame(loop);
+    RAF = rafSeul(loop);
   };
 
   // ---------- Interface ----------
@@ -150195,7 +150263,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     bindInput(root);
     last = 0;
     libre(1);
-    RAF = requestAnimationFrame(loop);
+    RAF = rafSeul(loop);
   }
 
   // ---------- Écran du jeu (choix du mode et du niveau) ----------
@@ -150311,7 +150379,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     addEventListener("resize", rs);
     ARR.push(a1, a2, () => removeEventListener("resize", rs));
     last = 0;
-    RAF = requestAnimationFrame(rLoop);
+    RAF = rafSeul(rLoop);
   }
 
   const rHud = () => {
@@ -150757,7 +150825,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     last = ts;
     rUpdate(dt);
     RS && rDraw();
-    RAF = requestAnimationFrame(rLoop);
+    RAF = rafSeul(rLoop);
   };
 
   // ---------- Lobby (scène vivante, comme Galacfish) ----------
@@ -151039,7 +151107,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     addEventListener("resize", rs);
     ARR.push(() => removeEventListener("resize", rs));
     last = 0;
-    RAF = requestAnimationFrame(R ? rLoop : loop);
+    RAF = rafSeul(R ? rLoop : loop);
     window.scrollTo(0, 0);
   }
 
@@ -174763,7 +174831,7 @@ body.sjhall #app{overflow:visible}
   };
   const G = (id) => ALL.find((g) => g.id === id) || { n: id };
   const B = (a, ic, t, v) =>
-    `<button class="vzb" data-a="${a}"${v != null ? ` data-v="${v}"` : ""}><i>${ic}</i><span>${t}</span></button>`;
+    `<button class="vzb" data-a="${a}"${v != null ? ` data-v="${String(v).replace(/"/g, "&quot;")}"` : ""}><i>${ic}</i><span>${t}</span></button>`;
   const wall = () => {
     document.body.classList.add("sjhall");
     if (!document.getElementById("sjwall")) {
@@ -176810,6 +176878,7 @@ body.calm.xs-medit .znvw::after {
     ["2026-12-20", "c", "🃏", "Carcaché : les adversaires Fort et Expert jouent enfin plus fort que Moyen (l’Expert compte les cartes et cherche les paires), tu choisis tes 2 cartes de départ, tu touches la défausse pour jeter une carte, une carte brille ✦ quand tu peux faire une paire, et les adversaires jouent plus vite.", "Carcaché"],
     ["2026-12-20", "c", "🏒", "Air hockey : ton maillet est plus gros et la table s’étire jusqu’aux bords de l’écran.", "Air hockey"],
     ["2026-12-20", "c", "🪸", "Déco de la semaine : si tu joues sur plusieurs appareils, ta part les additionne tous et ne baisse plus quand tu changes d’appareil."],
+    ["2026-12-20", "c", "🎱", "Billard : le bouton Libre de la salle de jeux lance bien l’entraînement, et l’appli consomme moins de batterie."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses.", "Bouteilles à la mer"],

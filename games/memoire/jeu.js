@@ -23,7 +23,10 @@ function pMemo(e) {
   );
   msg("Allume les lanternes par paires.");
   const C = [...document.querySelectorAll(".mmc")],
+    ici = () => C[0] && C[0].isConnected,
     up = () => {
+      // v2000 : rien à faire si on a quitté le jeu pendant une pause (minuteurs de 0,4 à 1,5 s)
+      if (!ici()) return;
       C.forEach((c, j) => {
         c.classList.toggle("open", o.includes(j) || i.includes(j));
         c.classList.toggle("done", i.includes(j));
@@ -52,7 +55,7 @@ function pMemo(e) {
             [p, q].forEach((x) => {
               (C[x].classList.remove("pop"), C[x].offsetWidth, C[x].classList.add("pop"));
             }),
-            i.length === N && (msg("Toutes les lanternes brillent !"), setTimeout(win, 1100)));
+            i.length === N && ici() && (msg("Toutes les lanternes brillent !"), setTimeout(() => ici() && win(), 1100)));
         }, 420));
     } else
       ((r = !0),

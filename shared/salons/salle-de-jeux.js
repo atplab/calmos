@@ -168,7 +168,7 @@ body.sjhall #app{overflow:visible}
   };
   const G = (id) => ALL.find((g) => g.id === id) || { n: id };
   const B = (a, ic, t, v) =>
-    `<button class="vzb" data-a="${a}"${v != null ? ` data-v="${v}"` : ""}><i>${ic}</i><span>${t}</span></button>`;
+    `<button class="vzb" data-a="${a}"${v != null ? ` data-v="${String(v).replace(/"/g, "&quot;")}"` : ""}><i>${ic}</i><span>${t}</span></button>`;
   const wall = () => {
     document.body.classList.add("sjhall");
     if (!document.getElementById("sjwall")) {
