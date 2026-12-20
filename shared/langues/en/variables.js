@@ -67,6 +67,8 @@ Object.assign(LANGUES.en.mots, {
   "{nom} Ton ami doit aussi t’avoir ajouté dans Social.": "{nom} Your friend must also have added you in Social.",
   "Pas de réponse du serveur. Ton ami doit aussi t’avoir ajouté dans Social.": "No answer from the server. Your friend must also have added you in Social.",
   "Tu l’as fait en {nom}": "You did it in {nom}",
+  "Tu l’as fait en {x}": "You did it in {x}",
+  "Solution en {x}": "Solution in {x}",
   "{n} coup": "{n} move",
   "{n} coups": "{n} moves",
 

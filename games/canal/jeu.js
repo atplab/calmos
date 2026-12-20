@@ -47,8 +47,48 @@
     }
     return WK || null;
   }
+  // Niveaux déjà calculés gardés dans la sauvegarde (le niveau atteint et le suivant) : en revenant au jeu,
+  // le plateau s'affiche tout de suite au lieu d'être recalculé (plusieurs secondes aux niveaux élevés).
+  // Changer GV si la génération de niveaux.js change (les niveaux gardés seraient alors d'une autre série).
+  const KC = "cn:pv",
+    GV = 1;
+  function cacheLire(n) {
+    try {
+      const o = st.get(KC, null),
+        e = o && o.v === GV && o.l && o.l[n];
+      if (!e || e.numero !== n || !Array.isArray(e.bateaux)) return null;
+      const r = N.resoudre(e); // contrôle : le niveau gardé est intact et résoluble
+      return r && !r.depasse && r.coups === e.coups ? e : null;
+    } catch (x) {
+      return null;
+    }
+  }
+  function cacheEcrire(n, niv) {
+    try {
+      const lv = lvSave();
+      if (n < lv) return;
+      const o = st.get(KC, null),
+        l = Object.assign({}, o && o.v === GV && o.l),
+        g = {};
+      l[n] = niv;
+      Object.keys(l)
+        .map(Number)
+        .filter((k) => k >= lv)
+        .sort((a, b) => a - b)
+        .slice(0, 3)
+        .forEach((k) => (g[k] = l[k]));
+      st.set(KC, { v: GV, l: g });
+    } catch (x) {}
+  }
+  function pret(n) {
+    if (!PRET.has(n)) {
+      const c = cacheLire(n);
+      c && PRET.set(n, c);
+    }
+    return PRET.get(n);
+  }
   function demander(n, fn) {
-    if (PRET.has(n)) return fn && fn(PRET.get(n));
+    if (pret(n)) return fn && fn(PRET.get(n));
     const l = ATT.get(n);
     if (l) return void (fn && l.push(fn));
     ATT.set(n, fn ? [fn] : []);
@@ -76,6 +116,7 @@
     ATT.delete(d.n);
     if (d.niv) {
       PRET.set(d.n, d.niv);
+      cacheEcrire(d.n, d.niv);
       PRET.size > 8 && PRET.delete(PRET.keys().next().value);
     }
     l.forEach((f) => f(d.niv || null));
@@ -124,7 +165,11 @@
     TR = null;
     document.body.classList.remove("cnlTon");
   };
-  const coupsTxt = (n) => n + (n > 1 ? " coups" : " coup");
+  // textes à variables traduits (window.T : ici T est la taille du plateau)
+  const tx = (s, v) => (window.T ? window.T(s, v) : s.replace(/\{(\w+)\}/g, (_, k) => v[k]));
+  const coupsTxt = (n) => tx(n > 1 ? "{n} coups" : "{n} coup", { n });
+  // coups joués affichés : la sortie de Zeni par l'écluse est automatique, elle ne compte pas
+  const joues = () => N.coups(P.pl) - (N.gagne(P.pl) ? 1 : 0);
 
   function rr(g, x, y, w, h, r) {
     g.beginPath();
@@ -1066,7 +1111,7 @@
     if (!P) return;
     P.ind = null;
     P.bloque = !N.gagne(P.pl) && N.zeniBloque(P.pl);
-    const n = N.coups(P.pl),
+    const n = joues(),
       u = $("#cnlu"),
       m = $("#cnlm");
     m && (m.textContent = coupsTxt(n));
@@ -1088,7 +1133,7 @@
   }
   function charger(n) {
     P = null;
-    const niv = PRET.get(n);
+    const niv = pret(n);
     if (niv) return debut(n, niv);
     const w = $("#cnlw");
     w && ((w.hidden = false), attendre("Le canal se prépare…"));
@@ -1130,7 +1175,7 @@
   function finir() {
     P.fini = 1;
     const w = $("#cnlw"),
-      c = N.coups(P.pl);
+      c = joues();
     if (!w) return;
     w.hidden = false;
     w.className = "cnlw cnlwin";
@@ -1148,7 +1193,7 @@
       }
       typeof styGain === "function" && styGain(g);
     }
-    w.innerHTML = `<div class="cnlcard"><b>Zeni passe l’écluse</b><span>Solution en ${coupsTxt(P.niv.coups)}</span><small>Tu l’as fait en ${coupsTxt(c)}</small>${bl ? `<span>🫧 +${bl} bulles</span>` : ""}<button class="cnlk cnlp" data-a="cnlN">Niveau suivant</button><button class="cnlk" data-a="cnlR">Rejouer ce niveau</button></div>`;
+    w.innerHTML = `<div class="cnlcard"><b>Zeni passe l’écluse</b><span>${tx("Solution en {x}", { x: coupsTxt(Math.max(1, P.niv.coups - 1)) })}</span><small>${tx("Tu l’as fait en {x}", { x: coupsTxt(c) })}</small>${bl ? `<span>🫧 +${bl} bulles</span>` : ""}<button class="cnlk cnlp" data-a="cnlN">Niveau suivant</button><button class="cnlk" data-a="cnlR">Rejouer ce niveau</button></div>`;
   }
 
   // ---------- Transition « Niveau suivant » : Zeni quitte l'écluse et vogue jusqu'au prochain ponton ----------
@@ -1422,8 +1467,16 @@
       k = S / r.width;
     return { x: ((info.x - r.left) * k - M) / CS, y: ((info.y - r.top) * k - M) / CS };
   };
+  const pid = (info) => (info && info.evt && info.evt.pointerId != null ? info.evt.pointerId : null);
   function toucher(info) {
     if (!P || P.fin || !P.d || TR) return;
+    const D0 = P.drag;
+    // un 2e doigt ne prend pas la main ; un glissement resté accroché (doigt perdu, appli en arrière-plan) est oublié
+    if (D0) {
+      if (D0.id != null && pid(info) !== D0.id && performance.now() - D0.ts < 1500) return;
+      P.drag = null;
+      P.c[D0.i] = NaN;
+    }
     const q = pt(info);
     let hit = -1;
     P.niv.bateaux.forEach((b, i) => {
@@ -1434,7 +1487,7 @@
     });
     if (hit < 0) return;
     const h = P.niv.bateaux[hit].dir === "h";
-    P.drag = { i: hit, g0: h ? q.x : q.y, p0: P.pl.pos[hit], lim: N.limites(P.pl, hit), h, v: P.pl.pos[hit], t: P.pl.pos[hit] };
+    P.drag = { id: pid(info), ts: performance.now(), i: hit, g0: h ? q.x : q.y, p0: P.pl.pos[hit], lim: N.limites(P.pl, hit), h, v: P.pl.pos[hit], t: P.pl.pos[hit] };
     P.c[hit] = NaN;
     veut();
   }
@@ -1443,21 +1496,26 @@
     const e = 0.3;
     return v < a ? a - e * (1 - Math.exp(-(a - v) / e)) : v > b ? b + e * (1 - Math.exp(-(v - b) / e)) : v;
   };
+  // seul le doigt qui a pris le bateau le déplace (un autre doigt posé sur l'écran est ignoré)
+  const autre = (D, info) => D.id != null && pid(info) != null && pid(info) !== D.id;
   function glisser(info) {
     const D = P && P.drag;
-    if (!D) return;
+    if (!D || autre(D, info)) return;
+    D.ts = performance.now();
     const q = pt(info),
       t = D.p0 + (D.h ? q.x : q.y) - D.g0;
     D.v = Math.min(D.lim.max, Math.max(D.lim.min, t));
     D.t = elast(t, D.lim.min, D.lim.max); // au-delà des limites : résistance élastique
     veut();
   }
-  function lacher() {
+  function lacher(info) {
     const D = P && P.drag;
-    if (!D) return;
+    if (!D || autre(D, info)) return;
     P.drag = null;
     P.c[D.i] = NaN;
-    const v = Math.round(D.v);
+    // une petite poussée (dès 0,3 case) suffit pour avancer d'une case ; au-delà, case la plus proche
+    const f = D.v - D.p0,
+      v = Math.abs(f) >= 0.3 && Math.abs(f) < 1 ? D.p0 + Math.sign(f) : Math.round(D.v);
     v !== P.pl.pos[D.i] && bouger(D.i, v);
     veut();
   }
@@ -1521,7 +1579,7 @@
     ARR.push(
       () => removeEventListener("resize", rs),
       Input.sur(["toucher"], (a, info) => (vivant() ? toucher(info) : stop()), { cible: CV }),
-      Input.sur(["glisser", "lacher"], (a, info) => (vivant() ? (a === "glisser" ? glisser(info) : lacher()) : stop()), {
+      Input.sur(["glisser", "lacher"], (a, info) => (vivant() ? (a === "glisser" ? glisser(info) : lacher(info)) : stop()), {
         annulation: true,
       }),
       Input.sur(["defaire"], () => vivant() && act.cnlU(), { sources: ["clavier"], touches: { z: "defaire", Z: "defaire" } }),

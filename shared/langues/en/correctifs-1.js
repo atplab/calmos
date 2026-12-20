@@ -2014,6 +2014,7 @@ Object.assign(LANGUES.en.mots, {
   "Sac": "Bag",
   "IA": "AI",
   "Passer": "Pass",
+  "Rester": "Stay",
   "Abandonner": "Resign",
   "Valider": "Play",
   "IA · Niveau {n}": "AI · Level {n}",
