@@ -38515,8 +38515,8 @@ LANGUES.en.donnees = Object.assign(LANGUES.en.donnees || {}, {
   });
 })();
 
-/* Anglais : quiz. QZ = questions générales, QZX = questions de fêtes, QGEN = questions générées (capitales, petits des animaux,
-   cris, tables de multiplication). Format : [question, [bonne réponse, 3 mauvaises], explication]. */
+/* Anglais : quiz. QZ = questions générales, QZX = questions de fêtes (mode Noël).
+   Format : [question, [bonne réponse, 3 mauvaises], explication]. */
 (() => {
   const QZ = [
     ["What is the capital of Australia?", ["Canberra", "Sydney", "Melbourne", "Perth"], "Canberra was chosen as a compromise between Sydney and Melbourne."],
@@ -38532,86 +38532,207 @@ LANGUES.en.donnees = Object.assign(LANGUES.en.donnees || {}, {
     ["In what year did humans first walk on the Moon?", ["1969", "1959", "1972", "1965"], "Neil Armstrong stepped onto the Moon on July 20, 1969."],
     ["How many players does a soccer team have on the field?", ["Eleven", "Nine", "Ten", "Twelve"], "Including the goalkeeper."],
     ["What is the chemical symbol for gold?", ["Au", "Go", "Gd", "Ag"], "It comes from the Latin word “aurum”."],
-    ["Which city is called the City of Light?", ["Paris", "Rome", "Vienna", "Lisbon"], ""],
+    ["Which city is called the City of Light?", ["Paris", "Rome", "Vienna", "Lisbon"], "The name is said to come from its early street lighting and its role in the Age of Enlightenment."],
     ["How many keys does a standard piano have?", ["88", "76", "92", "64"], "52 white keys and 36 black keys."],
     ["What is the largest mammal in the world?", ["The blue whale", "The elephant", "The giraffe", "The sperm whale"], "It can be longer than a basketball court."],
-    ["Which country is shaped like a boot?", ["Italy", "Greece", "Portugal", "Chile"], ""],
-    ["How many strings does a classical guitar have?", ["Six", "Four", "Five", "Seven"], ""],
+    ["Which country is shaped like a boot?", ["Italy", "Greece", "Portugal", "Chile"], "At the toe of the boot, Sicily looks like a ball about to be kicked."],
+    ["How many strings does a classical guitar have?", ["Six", "Four", "Five", "Seven"], "They are made of nylon, while a folk guitar has metal strings."],
     ["At what temperature does water boil at sea level?", ["100 °C", "90 °C", "110 °C", "80 °C"], "That is 212 °F."],
     ["Who painted “The Starry Night”?", ["Vincent van Gogh", "Claude Monet", "Paul Cézanne", "Edgar Degas"], "He painted it in 1889."],
     ["What is the smallest country in the world?", ["Vatican City", "Monaco", "San Marino", "Malta"], "It is smaller than many city parks."],
-    ["What is the capital of Canada?", ["Ottawa", "Toronto", "Montreal", "Vancouver"], ""],
+    ["What is the capital of Canada?", ["Ottawa", "Toronto", "Montreal", "Vancouver"], "Ottawa is in Ontario, right across the river from Quebec."],
     ["How many bones are in an adult human skeleton?", ["206", "180", "250", "302"], "Babies are born with more, which fuse over time."],
-    ["Who wrote “Romeo and Juliet”?", ["William Shakespeare", "Jane Austen", "Charles Dickens", "Mark Twain"], ""],
+    ["Who wrote “Romeo and Juliet”?", ["William Shakespeare", "Jane Austen", "Charles Dickens", "Mark Twain"], "The play was probably written in the mid-1590s."],
     ["Which planet has the most famous rings?", ["Saturn", "Jupiter", "Uranus", "Neptune"], "They are made mostly of ice and rock."],
-    ["What is the largest hot desert in the world?", ["The Sahara", "The Gobi", "The Kalahari", "The Atacama"], ""],
-    ["What is the largest organ of the human body?", ["The skin", "The liver", "The brain", "The heart"], ""],
-    ["What is the currency of Japan?", ["The yen", "The yuan", "The won", "The baht"], ""],
+    ["What is the largest hot desert in the world?", ["The Sahara", "The Gobi", "The Kalahari", "The Atacama"], "It covers about 9 million km²."],
+    ["What is the largest organ of the human body?", ["The skin", "The liver", "The brain", "The heart"], "On an adult, the skin covers between 1.5 and 2 m²."],
+    ["What is the currency of Japan?", ["The yen", "The yuan", "The won", "The baht"], "Its symbol is ¥."],
     ["What is the highest mountain in the world?", ["Mount Everest", "K2", "Kilimanjaro", "Mont Blanc"], "It rises about 8,849 m above sea level."],
     ["Which animal lays eggs but feeds its young with milk?", ["The platypus", "The beaver", "The otter", "The turtle"], "It lives in Australia."],
     ["How many minutes are there in a day?", ["1,440", "1,240", "1,640", "960"], "24 hours of 60 minutes."],
-    ["Which river flows through Cairo?", ["The Nile", "The Tigris", "The Euphrates", "The Jordan"], ""],
-    ["What is the most common element in the universe?", ["Hydrogen", "Oxygen", "Carbon", "Iron"], ""],
+    ["Which river flows through Cairo?", ["The Nile", "The Tigris", "The Euphrates", "The Jordan"], "It is one of the longest rivers in the world, about 6,650 km long."],
+    ["What is the most common element in the universe?", ["Hydrogen", "Oxygen", "Carbon", "Iron"], "It makes up about three quarters of the ordinary matter in the universe."],
     ["Which painter is famous for his water lilies?", ["Claude Monet", "Pablo Picasso", "Henri Matisse", "Salvador Dalí"], "He painted them in his garden at Giverny."],
-    ["Which leaf is on the flag of Canada?", ["A maple leaf", "An oak leaf", "A birch leaf", "A fern"], ""],
+    ["Which leaf is on the flag of Canada?", ["A maple leaf", "An oak leaf", "A birch leaf", "A fern"], "It is a red maple leaf with eleven points."],
     ["What is the largest coral reef in the world?", ["The Great Barrier Reef", "The Belize Reef", "The Red Sea Reef", "The Florida Reef"], "It lies off the coast of Australia and stretches over 2,000 km."],
-    ["How many continents are there?", ["Seven", "Five", "Six", "Eight"], ""],
-    ["What do bees make from nectar?", ["Honey", "Wax", "Pollen", "Jelly"], ""],
-    ["Which instrument has 47 strings and pedals?", ["The concert harp", "The cello", "The piano", "The lute"], ""],
+    ["How many continents are there?", ["Seven", "Five", "Six", "Eight"], "Many schools count seven: Africa, Antarctica, Asia, Europe, North America, South America and Oceania."],
+    ["What do bees make from nectar?", ["Honey", "Wax", "Pollen", "Jelly"], "A single bee makes only about a twelfth of a teaspoon of honey in its life."],
+    ["Which instrument has 47 strings and pedals?", ["The concert harp", "The cello", "The piano", "The lute"], "The pedals change the pitch of the strings, so it can play in every key."],
+    ["What is the largest country in the world by area?", ["Russia", "Canada", "China", "The United States"], "It covers about 17 million km², across Europe and Asia."],
+    ["What is the second largest country in the world by area?", ["Canada", "China", "Brazil", "Australia"], "It covers almost 10 million km²."],
+    ["How many provinces does Canada have?", ["10", "8", "12", "13"], "It also has 3 territories: Yukon, the Northwest Territories and Nunavut."],
+    ["Which is the largest of the Great Lakes?", ["Lake Superior", "Lake Michigan", "Lake Huron", "Lake Ontario"], "It is the largest freshwater lake in the world by area."],
+    ["On which continent is the Atacama Desert?", ["South America", "Africa", "Asia", "Oceania"], "It is in Chile, and it is one of the driest deserts in the world."],
+    ["Which country has the most people?", ["India", "China", "The United States", "Indonesia"], "It passed China in 2023, according to United Nations estimates."],
+    ["Which strait separates Europe from Africa?", ["The Strait of Gibraltar", "The Bosphorus", "The Bering Strait", "The English Channel"], "At its narrowest point, it is about 14 km wide."],
+    ["Which strait separates Asia from North America?", ["The Bering Strait", "The Strait of Gibraltar", "The Strait of Magellan", "The Bosphorus"], "It separates Russia from Alaska, across about 82 km."],
+    ["Which big city is built on two continents?", ["Istanbul", "Cairo", "Moscow", "Athens"], "The Bosphorus cuts it in two, between Europe and Asia."],
+    ["What is the deepest point in the oceans?", ["The Mariana Trench", "The Puerto Rico Trench", "The Tonga Trench", "The Japan Trench"], "It goes down almost 11,000 metres, in the Pacific Ocean."],
+    ["Which ocean lies along Canada's east coast?", ["The Atlantic", "The Pacific", "The Arctic", "The Indian Ocean"], "The Pacific lies to the west, and the Arctic to the north."],
+    ["What is the largest island in the Mediterranean Sea?", ["Sicily", "Sardinia", "Cyprus", "Corsica"], "It is part of Italy and is home to Mount Etna, a large active volcano."],
+    ["Which famous falls lie between Canada and the United States?", ["Niagara Falls", "Victoria Falls", "Iguazu Falls", "Angel Falls"], "The Niagara River links Lake Erie to Lake Ontario."],
+    ["What is the highest waterfall in the world?", ["Angel Falls", "Niagara Falls", "Victoria Falls", "Iguazu Falls"], "In Venezuela, its water falls almost 980 metres."],
+    ["In which country is the city of Marrakesh?", ["Morocco", "Algeria", "Tunisia", "Egypt"], "It is nicknamed the Red City, for the colour of its walls."],
+    ["Which river flows through Paris?", ["The Seine", "The Loire", "The Rhône", "The Thames"], "It flows into the English Channel, near Le Havre."],
+    ["What is the longest river in Canada?", ["The Mackenzie", "The St. Lawrence", "The Yukon", "The Fraser"], "It flows to the Arctic Ocean, through the Northwest Territories."],
+    ["Which river links the Great Lakes to the Atlantic Ocean?", ["The St. Lawrence", "The Mississippi", "The Hudson", "The Mackenzie"], "It flows past Montreal and Quebec City."],
+    ["Which mountains mark the border between Europe and Asia, in Russia?", ["The Urals", "The Alps", "The Carpathians", "The Pyrenees"], "They stretch for about 2,500 km from north to south."],
+    ["Which country is called the Land of the Rising Sun?", ["Japan", "China", "South Korea", "Thailand"], "Its Japanese name, Nihon, means “origin of the sun”."],
+    ["How many states are there in the United States?", ["50", "48", "51", "52"], "The last two, Alaska and Hawaii, joined in 1959."],
+    ["In which sea can you float almost without effort, because it is so salty?", ["The Dead Sea", "The Mediterranean Sea", "The Red Sea", "The Black Sea"], "Its water is almost ten times saltier than the ocean."],
+    ["What is the coldest continent?", ["Antarctica", "Asia", "Europe", "North America"], "About −89 °C was measured there in 1983, at Vostok Station."],
+    ["Which Canadian city is still surrounded by fortified walls?", ["Quebec City", "Montreal", "Halifax", "Ottawa"], "It is the only city north of Mexico whose fortified walls still stand."],
+    ["In which city is the CN Tower?", ["Toronto", "Montreal", "Vancouver", "Calgary"], "It is 553 metres tall."],
+    ["What is the chemical formula of water?", ["H₂O", "CO₂", "O₂", "NaCl"], "Two hydrogen atoms and one oxygen atom."],
+    ["How many planets are there in the solar system?", ["8", "9", "7", "10"], "Pluto has been classed as a dwarf planet since 2006."],
+    ["Which planet is closest to the Sun?", ["Mercury", "Venus", "Mars", "Earth"], "A year there lasts only 88 Earth days."],
+    ["What is the largest planet in the solar system?", ["Jupiter", "Saturn", "Neptune", "Uranus"], "More than 1,300 Earths could fit inside it."],
+    ["What is the hottest planet in the solar system?", ["Venus", "Mercury", "Mars", "Jupiter"], "Its thick atmosphere traps heat: it is over 460 °C there."],
+    ["How long does sunlight take to reach the Earth?", ["About 8 minutes", "About 8 seconds", "About 1 hour", "About 1 day"], "It travels about 150 million kilometres."],
+    ["Which metal is liquid at room temperature?", ["Mercury", "Lead", "Tin", "Aluminium"], "It was once used in thermometers."],
+    ["What is the chemical symbol for iron?", ["Fe", "Ir", "In", "F"], "It comes from the Latin word “ferrum”."],
+    ["What is the chemical symbol for sodium?", ["Na", "So", "Sd", "S"], "It comes from its Latin name, “natrium”."],
+    ["Which gas makes up most of the air?", ["Nitrogen", "Oxygen", "Carbon dioxide", "Argon"], "It makes up about 78% of the air, against 21% for oxygen."],
+    ["Which force keeps us on the ground?", ["Gravity", "Magnetism", "Electricity", "Friction"], "Isaac Newton described its laws in the 1600s."],
+    ["About how fast does light travel?", ["300,000 km per second", "300 km per second", "30,000 km per second", "3 million km per second"], "More precisely, 299,792 km per second in a vacuum."],
+    ["Which organ pumps blood around the body?", ["The heart", "The liver", "The lungs", "The kidneys"], "It beats about 100,000 times a day."],
+    ["What is the smallest bone in the human body?", ["The stapes", "The kneecap", "The tailbone", "A little toe bone"], "It sits in the ear and is about 3 mm long."],
+    ["Which blood type can be given to almost anyone?", ["O negative", "AB positive", "A positive", "B negative"], "That is why it is called the universal donor."],
+    ["Which vitamin does the skin make with sunlight?", ["Vitamin D", "Vitamin C", "Vitamin A", "Vitamin B12"], "It helps the body hold calcium in the bones."],
+    ["How many teeth does an adult usually have?", ["32", "28", "30", "36"], "This number includes the four wisdom teeth."],
+    ["Which scientist came up with the theory of relativity?", ["Albert Einstein", "Isaac Newton", "Galileo", "Marie Curie"], "His most famous formula is E = mc²."],
+    ["Who discovered penicillin?", ["Alexander Fleming", "Louis Pasteur", "Marie Curie", "Robert Koch"], "He found it by chance in 1928, in a forgotten culture dish."],
+    ["Which scientist won two Nobel Prizes in two different sciences?", ["Marie Curie", "Rosalind Franklin", "Ada Lovelace", "Lise Meitner"], "In physics in 1903, then in chemistry in 1911."],
+    ["Who developed the first rabies vaccine?", ["Louis Pasteur", "Alexander Fleming", "Edward Jenner", "Robert Koch"], "He first gave it to a child in 1885."],
+    ["What do we call an animal that eats both plants and meat?", ["An omnivore", "A herbivore", "A carnivore", "An insectivore"], "Bears, pigs and humans are omnivores."],
+    ["Which part of a plant takes water from the soil?", ["The roots", "The leaves", "The flowers", "The fruit"], "The water then rises to the leaves through the stem."],
+    ["What does a barometer measure?", ["Air pressure", "Temperature", "Humidity", "Wind speed"], "Falling pressure often means bad weather is coming."],
+    ["How many legs does a spider have?", ["8", "6", "10", "12"], "Insects have six, so a spider is not an insect."],
+    ["About how long does the Moon take to go around the Earth?", ["About 27 days", "About 7 days", "About 365 days", "About 24 hours"], "Its cycle of phases lasts about 29 and a half days."],
+    ["Which star is closest to the Earth?", ["The Sun", "Proxima Centauri", "Sirius", "The North Star"], "Next comes Proxima Centauri, 4.2 light-years away."],
+    ["What is a light-year?", ["A distance", "A length of time", "A speed", "A colour"], "It is the distance light travels in one year, about 9.5 trillion km."],
+    ["Which layer of the atmosphere protects us from the Sun's UV rays?", ["The ozone layer", "The cloud layer", "The water vapour layer", "The dust layer"], "It lies about 15 to 35 km above the ground."],
+    ["How many colours are traditionally counted in a rainbow?", ["7", "5", "6", "8"], "Red, orange, yellow, green, blue, indigo and violet."],
+    ["How long does the Earth take to spin once on itself?", ["About 24 hours", "About 12 hours", "About 30 days", "About 365 days"], "Going around the Sun takes it about 365 and a quarter days."],
+    ["How many hearts does an octopus have?", ["3", "1", "2", "8"], "Two pump blood to the gills, and the third to the rest of the body."],
+    ["What colour is an octopus's blood?", ["Blue", "Red", "Green", "Yellow"], "It carries oxygen using copper instead of iron."],
+    ["What is the largest fish in the world?", ["The whale shark", "The great white shark", "The manta ray", "The bluefin tuna"], "It can grow longer than 12 metres, but eats only plankton and small fish."],
+    ["How do fish breathe?", ["With gills", "With lungs", "Through their scales", "Through their fins"], "Gills take in the oxygen dissolved in the water."],
+    ["How many arms do most starfish have?", ["5", "4", "6", "8"], "If it loses one, it can grow it back."],
+    ["In which animal does the male carry the babies?", ["The seahorse", "The dolphin", "The sea turtle", "The octopus"], "The female lays her eggs in a pouch on the male's belly."],
+    ["Corals are…", ["Animals", "Plants", "Rocks", "Seaweed"], "They are tiny animals that live in colonies and build a limestone skeleton."],
+    ["Which orange and white fish lives safely among sea anemones?", ["The clownfish", "The surgeonfish", "The angelfish", "The sunfish"], "A coat of mucus protects it from the anemone's sting."],
+    ["Which sea animal changes colour in an instant to hide?", ["The cuttlefish", "The jellyfish", "The starfish", "The mussel"], "Thousands of tiny cells in its skin change colour in a split second."],
+    ["About 95% of a jellyfish is made of what?", ["Water", "Fat", "Muscle", "Salt"], "It has no brain, no heart and no bones."],
+    ["Which whale is famous for its long songs?", ["The humpback whale", "The sperm whale", "The beluga", "The orca"], "The males repeat songs that can go on for hours."],
+    ["Which bird is the fastest in a dive?", ["The peregrine falcon", "The golden eagle", "The swallow", "The seagull"], "In a dive, it can go faster than 300 km/h."],
+    ["What is the largest bird in the world?", ["The ostrich", "The emu", "The condor", "The albatross"], "It cannot fly, but it runs at about 70 km/h."],
+    ["Which bird has the widest wings?", ["The wandering albatross", "The Andean condor", "The golden eagle", "The pelican"], "Its open wings can measure more than 3 metres."],
+    ["About how long is an elephant pregnant?", ["Almost 22 months", "9 months", "12 months", "6 months"], "It is the longest pregnancy of any land mammal."],
+    ["Which animal makes silk?", ["The silkworm", "The bee", "The ant", "The ladybug"], "It is actually a caterpillar, which spins its cocoon from one long thread."],
+    ["What do we call a caterpillar's change into a butterfly?", ["Metamorphosis", "Moulting", "Germination", "Photosynthesis"], "It happens inside a chrysalis."],
+    ["Which tree grows acorns?", ["The oak", "The maple", "The fir", "The birch"], "Squirrels store them for the winter."],
+    ["About how many litres of maple sap does it take to make one litre of syrup?", ["About 40", "About 2", "About 10", "About 100"], "The sap is boiled for a long time so the water evaporates."],
+    ["Which mammal spends almost its whole life hanging slowly from trees?", ["The sloth", "The koala", "The lemur", "The orangutan"], "It comes down from its tree only about once a week."],
+    ["Koalas eat almost only the leaves of which tree?", ["Eucalyptus", "Bamboo", "Oak", "Pine"], "These leaves give little energy, so it sleeps up to 20 hours a day."],
+    ["What does the giant panda mostly eat?", ["Bamboo", "Fish", "Fruit", "Insects"], "It can eat more than 12 kg of it a day."],
+    ["Which is the only mammal that can truly fly?", ["The bat", "The flying squirrel", "The sugar glider", "The colugo"], "The others, like the flying squirrel, can only glide."],
+    ["How many humps does a dromedary camel have?", ["One", "Two", "Three", "None"], "The Bactrian camel has two."],
+    ["What is inside a camel's hump?", ["Fat", "Water", "Air", "Milk"], "It is an energy store for long days without food."],
+    ["What colour is a polar bear's skin under its fur?", ["Black", "White", "Pink", "Grey"], "Its hairs are clear and hollow, and only look white."],
+    ["What is the largest land animal?", ["The African elephant", "The white rhino", "The hippo", "The giraffe"], "A male can weigh more than 6 tonnes."],
+    ["How many bones are in a giraffe's neck?", ["7", "12", "20", "30"], "The same as a human: each one is just very long."],
+    ["Where do kangaroos live in the wild?", ["In Australia", "In Africa", "In South America", "In Asia"], "The baby grows for several months in its mother's pouch."],
+    ["Which bird is on the Canadian one-dollar coin?", ["The common loon", "The Canada goose", "The snowy owl", "The blue jay"], "That is why the coin is called the loonie."],
+    ["Which animal is on the Canadian five-cent coin?", ["The beaver", "The caribou", "The moose", "The black bear"], "The beaver is one of Canada's official symbols."],
+    ["In what year did the Berlin Wall fall?", ["1989", "1991", "1985", "1979"], "It had divided East and West Berlin since 1961."],
+    ["Which ocean liner sank in 1912 after hitting an iceberg?", ["The Titanic", "The Lusitania", "The Britannic", "The Queen Mary"], "It was on its first voyage, from Southampton to New York."],
+    ["Which French emperor ended his life in exile on the island of Saint Helena?", ["Napoleon I", "Charlemagne", "Napoleon III", "Louis XIV"], "He died there in 1821."],
+    ["Which French king was known as the Sun King?", ["Louis XIV", "Louis XVI", "Henry IV", "Francis I"], "He had the Palace of Versailles greatly enlarged."],
+    ["Who founded Quebec City in 1608?", ["Samuel de Champlain", "Jacques Cartier", "La Salle", "Frontenac"], "It is one of the oldest cities in North America."],
+    ["In what year was Canadian Confederation born?", ["1867", "1759", "1900", "1931"], "It first joined four provinces: Ontario, Quebec, Nova Scotia and New Brunswick."],
+    ["Which people built the Colosseum?", ["The Romans", "The Greeks", "The Egyptians", "The Persians"], "It could hold about 50,000 spectators."],
+    ["Which queen of Egypt was allied with Julius Caesar and then Mark Antony?", ["Cleopatra", "Nefertiti", "Hatshepsut", "Nefertari"], "She was the last queen of ancient Egypt."],
+    ["Which country gave the Statue of Liberty to the United States?", ["France", "The United Kingdom", "Spain", "Italy"], "It was unveiled in New York in 1886."],
+    ["Who was the first person to travel into space?", ["Yuri Gagarin", "Neil Armstrong", "Buzz Aldrin", "John Glenn"], "He flew once around the Earth in 1961."],
+    ["Which people invented cuneiform writing?", ["The Sumerians", "The Egyptians", "The Greeks", "The Romans"], "They wrote on clay tablets in Mesopotamia, more than 5,000 years ago."],
+    ["Who invented the movable-type printing press in Europe?", ["Gutenberg", "Leonardo da Vinci", "Galileo", "Isaac Newton"], "He built it around 1450, in Mainz, Germany."],
+    ["Which expedition was the first to sail around the world?", ["Magellan's", "Christopher Columbus's", "James Cook's", "Jacques Cartier's"], "Magellan died on the way, and Juan Sebastián Elcano finished the voyage in 1522."],
+    ["Which explorer sailed up the St. Lawrence River in 1535?", ["Jacques Cartier", "Samuel de Champlain", "Christopher Columbus", "John Cabot"], "The word “Canada” comes from an Iroquoian word meaning “village”."],
+    ["Which wonder of the ancient world stood in Alexandria?", ["The lighthouse", "The Hanging Gardens", "The Colossus", "The Mausoleum"], "It guided ships into the harbour, in Egypt."],
+    ["Which of the seven wonders of the ancient world is still standing?", ["The Great Pyramid of Giza", "The Lighthouse of Alexandria", "The Colossus of Rhodes", "The Hanging Gardens of Babylon"], "It is also the oldest of the seven, built about 4,500 years ago."],
+    ["Which country was the first to give all women the right to vote?", ["New Zealand", "France", "The United States", "The United Kingdom"], "It happened in 1893."],
+    ["Who composed “The Magic Flute”?", ["Mozart", "Beethoven", "Bach", "Vivaldi"], "He wrote it in 1791, the year he died."],
+    ["Which composer kept writing music as he went deaf?", ["Beethoven", "Mozart", "Chopin", "Haydn"], "He wrote his Ninth Symphony when he was almost completely deaf."],
+    ["Who composed “The Four Seasons”?", ["Vivaldi", "Bach", "Handel", "Mozart"], "They are four violin concertos, published in 1725."],
+    ["How many musicians are in a quartet?", ["4", "3", "5", "6"], "A string quartet has two violins, a viola and a cello."],
+    ["How many different notes are in the scale do, re, mi…?", ["7", "8", "5", "12"], "Do, re, mi, fa, sol, la, ti, then do starts again higher."],
+    ["Which string instrument is played sitting down, resting on the floor between the legs?", ["The cello", "The violin", "The viola", "The mandolin"], "It stands on a spike on the floor and is played with a bow."],
+    ["Which sculptor made “The Thinker”?", ["Auguste Rodin", "Michelangelo", "Camille Claudel", "Edgar Degas"], "It was first meant for a large door, “The Gates of Hell”."],
+    ["Who painted the ceiling of the Sistine Chapel?", ["Michelangelo", "Raphael", "Leonardo da Vinci", "Botticelli"], "He worked on it from 1508 to 1512."],
+    ["Which Spanish painter invented Cubism with Georges Braque?", ["Pablo Picasso", "Salvador Dalí", "Francisco Goya", "Joan Miró"], "They started it in the early 1900s, showing objects from several angles at once."],
+    ["Which painter is famous for his melting clocks?", ["Salvador Dalí", "René Magritte", "Pablo Picasso", "Joan Miró"], "They appear in “The Persistence of Memory”, painted in 1931."],
+    ["Who wrote “Twenty Thousand Leagues Under the Seas”?", ["Jules Verne", "Victor Hugo", "Alexandre Dumas", "H. G. Wells"], "It follows Captain Nemo and his submarine, the Nautilus."],
+    ["Who wrote “The Three Musketeers”?", ["Alexandre Dumas", "Victor Hugo", "Jules Verne", "Honoré de Balzac"], "Young d'Artagnan joins Athos, Porthos and Aramis."],
+    ["Who wrote the “Harry Potter” series?", ["J. K. Rowling", "J. R. R. Tolkien", "C. S. Lewis", "Roald Dahl"], "The first book came out in 1997."],
+    ["Who wrote “The Lord of the Rings”?", ["J. R. R. Tolkien", "J. K. Rowling", "C. S. Lewis", "George R. R. Martin"], "He was also a professor of Old English at Oxford."],
+    ["Who wrote the French fable “The Crow and the Fox”?", ["Jean de La Fontaine", "Charles Perrault", "Molière", "Jean Racine"], "He often drew on the fables of Aesop, a storyteller of ancient Greece."],
+    ["Who published the tale “Little Red Riding Hood” in 1697?", ["Charles Perrault", "Jean de La Fontaine", "The Brothers Grimm", "Hans Christian Andersen"], "The Brothers Grimm published another version in 1812."],
+    ["Who wrote “The Little Mermaid”?", ["Hans Christian Andersen", "Charles Perrault", "The Brothers Grimm", "Lewis Carroll"], "The Danish tale came out in 1837, and a statue of the mermaid stands in Copenhagen."],
+    ["Who wrote the play “The Imaginary Invalid”?", ["Molière", "Jean Racine", "Pierre Corneille", "Marivaux"], "He died in 1673, just after performing in it on stage."],
+    ["In which country was the tango born?", ["Argentina", "Spain", "Brazil", "Cuba"], "It was born in the late 1800s, in Buenos Aires and Montevideo."],
+    ["Which country does flamenco come from?", ["Spain", "Portugal", "Mexico", "Italy"], "It was born in Andalusia, in the south of the country."],
+    ["How many players does a hockey team have on the ice?", ["6", "5", "7", "11"], "Five skaters and a goalie."],
+    ["How many points is a touchdown worth in Canadian football?", ["6", "3", "7", "2"], "A field goal is worth 3 points."],
+    ["How often are the Summer Olympic Games held?", ["Every 4 years", "Every 2 years", "Every 3 years", "Every 5 years"], "The Winter Games too, two years apart from them."],
+    ["How many rings are on the Olympic flag?", ["5", "4", "6", "7"], "They stand for the union of the five continents."],
+    ["In which sport do you hit a shuttlecock?", ["Badminton", "Tennis", "Squash", "Table tennis"], "In a smash, it can go faster than 400 km/h."],
+    ["How many holes are on a full golf course?", ["18", "9", "12", "24"], "Some small courses have only 9, played twice."],
+    ["How many squares are on a chessboard?", ["64", "49", "81", "100"], "Eight rows of eight squares, in black and white."],
+    ["In chess, which piece moves in an L shape?", ["The knight", "The bishop", "The rook", "The king"], "It is also the only piece that can jump over others."],
+    ["On a standard die, what do two opposite faces add up to?", ["7", "6", "8", "12"], "1 is opposite 6, 2 is opposite 5, and 3 is opposite 4."],
+    ["Which tennis tournament is played on grass, in London?", ["Wimbledon", "The French Open", "The US Open", "The Australian Open"], "It is the oldest tennis tournament in the world, first held in 1877."],
+    ["How long does a soccer match last, without extra time?", ["90 minutes", "60 minutes", "80 minutes", "100 minutes"], "Two halves of 45 minutes."],
+    ["Which trophy does the NHL champion team win?", ["The Stanley Cup", "The Grey Cup", "The Davis Cup", "The Vince Lombardi Trophy"], "It is named after Lord Stanley, a former Governor General of Canada."],
+    ["Which sport did Canadian James Naismith invent in 1891?", ["Basketball", "Hockey", "Volleyball", "Baseball"], "The first baskets were peach baskets."],
+    ["Which country does pizza come from?", ["Italy", "Greece", "France", "Spain"], "The Margherita pizza is said to have been born in Naples in the late 1800s."],
+    ["Which fruit is guacamole made from?", ["Avocado", "Mango", "Tomato", "Lime"], "It is a recipe from Mexico."],
+    ["What is the main ingredient of hummus?", ["Chickpeas", "Lentils", "Red beans", "Broad beans"], "Tahini, a sesame paste, is added to it."],
+    ["Which tree does chocolate come from?", ["The cacao tree", "The coffee tree", "The vanilla plant", "The palm tree"], "It is made from the beans inside its large pods."],
+    ["Which spice is the most expensive in the world, by weight?", ["Saffron", "Vanilla", "Cinnamon", "Pepper"], "It takes about 150,000 crocus flowers to make 1 kg."],
+    ["In which province was poutine born?", ["Quebec", "Ontario", "New Brunswick", "Alberta"], "This dish of fries, cheese curds and gravy appeared in the 1950s."],
+    ["To botanists, a tomato is…", ["A fruit", "A vegetable", "A grain", "A tuber"], "It holds the plant's seeds, like all fruits."],
+    ["Which grain feeds more than half of humanity?", ["Rice", "Wheat", "Corn", "Barley"], "China and India are its biggest producers."],
+    ["Which milk is used for traditional mozzarella?", ["Water buffalo milk", "Goat's milk", "Sheep's milk", "Mare's milk"], "Today a lot of it is also made with cow's milk."],
+    ["How many seconds are there in an hour?", ["3,600", "360", "6,000", "1,200"], "60 minutes of 60 seconds each."],
+    ["How many days are there in a leap year?", ["366", "365", "364", "367"], "The extra day is February 29, almost every four years."],
+    ["Which Roman numeral stands for 50?", ["L", "C", "D", "X"], "I = 1, V = 5, X = 10, L = 50, C = 100, D = 500 and M = 1,000."],
+    ["What is the rounded value of pi?", ["3.14", "2.72", "1.62", "3.41"], "It is the ratio between a circle's circumference and its diameter."],
+    ["What do we call a shape with 8 sides?", ["An octagon", "A hexagon", "A decagon", "A heptagon"], "Stop signs have this shape."],
+    ["How many degrees do the three angles of a triangle add up to?", ["180", "90", "360", "270"], "This is true for every triangle drawn on a flat surface."],
+    ["What is the only even prime number?", ["2", "0", "4", "1"], "Every other even number can be divided by 2, so it is not prime."],
+    ["Which letter is used most in English?", ["E", "A", "T", "S"], "It makes up about one letter in eight in English texts."],
+    ["How many letters are in the alphabet?", ["26", "24", "25", "28"], "Including five vowels: a, e, i, o and u."],
+    ["What do we call a word that reads the same both ways, like “kayak”?", ["A palindrome", "An anagram", "A homonym", "An acronym"], "“Radar” and “level” are others."],
+    ["What do we call a word that means the opposite of another?", ["An antonym", "A synonym", "A homonym", "A pseudonym"], "“Hot” is the antonym of “cold”."],
+    ["Who patented the telephone in 1876?", ["Alexander Graham Bell", "Thomas Edison", "Nikola Tesla", "Guglielmo Marconi"], "He later spent part of his life in Baddeck, Nova Scotia."],
+    ["Which inventor made a long-lasting light bulb in 1879?", ["Thomas Edison", "Alexander Graham Bell", "Nikola Tesla", "James Watt"], "Other inventors worked on it before him, but his lasted much longer."],
+    ["What did the Wright brothers achieve in 1903?", ["The first powered airplane flight", "The first submarine trip", "The first car", "The first steam train"], "That first flight lasted 12 seconds."],
+    ["Which writing system lets people read with their fingertips?", ["Braille", "Morse code", "Shorthand", "Cuneiform"], "Louis Braille invented it at age 15, in 1824."],
   ];
   const QZX = [
-    ["Which animals pull Santa's sleigh?", ["Reindeer", "Horses", "Wolves", "Oxen"], ""],
-    ["In which country did the decorated Christmas tree tradition begin?", ["Germany", "Italy", "Spain", "Greece"], ""],
-    ["What is the name of the reindeer with a red nose?", ["Rudolph", "Dasher", "Comet", "Blitzen"], ""],
-    ["Where does Santa Claus live, according to the legend?", ["The North Pole", "The South Pole", "Iceland", "Alaska"], ""],
-    ["What do children hang by the fireplace on Christmas Eve?", ["Stockings", "Mittens", "Scarves", "Hats"], ""],
-    ["Which plant is said to bring a kiss to those who stand beneath it?", ["Mistletoe", "Holly", "Ivy", "Poinsettia"], ""],
-    ["What is a Yule log in many kitchens?", ["A rolled cake", "A wooden toy", "A candle", "A bread"], ""],
-    ["On which date is Christmas Day celebrated in most countries?", ["December 25", "December 24", "January 6", "December 31"], ""],
-    ["Which cookie is often shaped like a little man?", ["Gingerbread", "Shortbread", "Macaron", "Biscotti"], ""],
-    ["Which large island is about 80% covered in ice?", ["Greenland", "Iceland", "Madagascar", "Borneo"], ""],
+    ["Which animals pull Santa's sleigh?", ["Reindeer", "Horses", "Wolves", "Oxen"], "In North America, wild reindeer are also called caribou."],
+    ["In which country did the decorated Christmas tree tradition begin?", ["Germany", "Italy", "Spain", "Greece"], "Traces of it go back to the 1500s, in the Rhine region."],
+    ["What is the name of the reindeer with a red nose?", ["Rudolph", "Dasher", "Comet", "Blitzen"], "His story first appeared in a 1939 booklet."],
+    ["Where does Santa Claus live, according to the legend?", ["The North Pole", "The South Pole", "Iceland", "Alaska"], "Canada Post even gives Santa the postal code H0H 0H0."],
+    ["What do children hang by the fireplace on Christmas Eve?", ["Stockings", "Mittens", "Scarves", "Hats"], "In some countries, children leave out their shoes instead."],
+    ["Which plant is said to bring a kiss to those who stand beneath it?", ["Mistletoe", "Holly", "Ivy", "Poinsettia"], "It is a plant that grows on the branches of trees."],
+    ["What is a Yule log in many kitchens?", ["A rolled cake", "A wooden toy", "A candle", "A bread"], "It looks like the big log once burned in the fireplace at Christmas."],
+    ["On which date is Christmas Day celebrated in most countries?", ["December 25", "December 24", "January 6", "December 31"], "Some Orthodox churches celebrate it on January 7."],
+    ["Which cookie is often shaped like a little man?", ["Gingerbread", "Shortbread", "Macaron", "Biscotti"], "Gingerbread houses became popular in Germany in the 1800s."],
+    ["Which large island is about 80% covered in ice?", ["Greenland", "Iceland", "Madagascar", "Borneo"], "It is the largest island in the world."],
   ];
-  function QGEN(Q, R, pk) {
-    const CAP = [
-      ["France", "Paris"], ["Belgium", "Brussels"], ["Switzerland", "Bern"], ["Canada", "Ottawa"], ["Italy", "Rome"],
-      ["Spain", "Madrid"], ["Portugal", "Lisbon"], ["Germany", "Berlin"], ["Austria", "Vienna"], ["the Netherlands", "Amsterdam"],
-      ["Denmark", "Copenhagen"], ["Norway", "Oslo"], ["Sweden", "Stockholm"], ["Finland", "Helsinki"], ["Iceland", "Reykjavik"],
-      ["Ireland", "Dublin"], ["the United Kingdom", "London"], ["Poland", "Warsaw"], ["Czechia", "Prague"], ["Hungary", "Budapest"],
-      ["Greece", "Athens"], ["Turkey", "Ankara"], ["Egypt", "Cairo"], ["Morocco", "Rabat"], ["Senegal", "Dakar"],
-      ["Kenya", "Nairobi"], ["Nigeria", "Abuja"], ["Japan", "Tokyo"], ["China", "Beijing"], ["South Korea", "Seoul"],
-      ["India", "New Delhi"], ["Thailand", "Bangkok"], ["Vietnam", "Hanoi"], ["Indonesia", "Jakarta"], ["Australia", "Canberra"],
-      ["New Zealand", "Wellington"], ["the United States", "Washington, D.C."], ["Mexico", "Mexico City"], ["Brazil", "Brasília"], ["Argentina", "Buenos Aires"],
-      ["Chile", "Santiago"], ["Peru", "Lima"], ["Colombia", "Bogotá"], ["Cuba", "Havana"], ["Jamaica", "Kingston"],
-    ];
-    const C = CAP.map((e) => e[1]),
-      nm = (e) => e[0].replace(/^the /, "The "),
-      P = CAP.map(nm);
-    CAP.forEach((e) => {
-      Q.push(["What is the capital of " + e[0] + "?", [e[1], ...pk(C, e[1], 3)], ""]);
-      Q.push([e[1] + " is the capital of which country?", [nm(e), ...pk(P, nm(e), 3)], ""]);
-    });
-    const BB = [
-      ["cat", "A kitten"], ["dog", "A puppy"], ["cow", "A calf"], ["horse", "A foal"], ["sheep", "A lamb"], ["goat", "A kid"],
-      ["pig", "A piglet"], ["duck", "A duckling"], ["goose", "A gosling"], ["swan", "A cygnet"], ["deer", "A fawn"], ["bear", "A cub"],
-      ["frog", "A tadpole"], ["kangaroo", "A joey"], ["owl", "An owlet"], ["eagle", "An eaglet"], ["hen", "A chick"], ["rabbit", "A kit"],
-    ];
-    const B = BB.map((e) => e[1]);
-    BB.forEach((e) => Q.push(["What do we call a baby " + e[0] + "?", [e[1], ...pk(B, e[1], 3)], ""]));
-    const CR = [
-      ["dog", "Barks"], ["cat", "Meows"], ["cow", "Moos"], ["sheep", "Bleats"], ["horse", "Neighs"], ["pig", "Oinks"], ["duck", "Quacks"],
-      ["lion", "Roars"], ["owl", "Hoots"], ["bee", "Buzzes"], ["snake", "Hisses"], ["rooster", "Crows"], ["donkey", "Brays"], ["wolf", "Howls"],
-      ["mouse", "Squeaks"], ["hen", "Clucks"], ["frog", "Croaks"], ["turkey", "Gobbles"],
-    ];
-    const V = CR.map((e) => e[1]);
-    CR.forEach((e) => Q.push(["Which word describes the sound a " + e[0] + " makes?", [e[1], ...pk(V, e[1], 3)], "The " + e[0] + " " + e[1].toLowerCase() + "."]));
-    for (let a = 3; a <= 9; a++)
-      for (let b = a; b <= 9; b++) {
-        const r = a * b,
-          d = lvShuf([r + a, r - a, r + b, r - b, r + 1, r - 1, r + 10].filter((x, i, A) => x > 0 && x !== r && A.indexOf(x) === i), R).slice(0, 3);
-        Q.push(["What is " + a + " × " + b + "?", ["" + r, ...d.map(String)], ""]);
-      }
-  }
-  LANGUES.en.donnees = Object.assign(LANGUES.en.donnees || {}, { QZ, QZX, QGEN });
+  LANGUES.en.donnees = Object.assign(LANGUES.en.donnees || {}, { QZ, QZX });
 })();
 
 /* Anglais : phrases avec un nombre ou un nom au milieu (gabarits). {nom…} = nom propre gardé tel quel s'il n'est pas au dictionnaire. */
@@ -67760,7 +67881,7 @@ const rw = (e, t) => {
   return a;
 };
 
-// Quiz (id « quiz ») : questions QZ/QZX, tirage qzPool/qzDeck, génération QGEN, écran pQuiz.
+// Quiz (id « quiz ») : questions écrites QZ (culture générale) et QZX (fêtes, en mode Noël), chacune avec son explication ; tirage qzPool/qzDeck, écran pQuiz.
 const QZ = LGD("QZ", [
   [
     "Quelle est la capitale de l’Australie ?",
@@ -67782,7 +67903,7 @@ const QZ = LGD("QZ", [
     ["Mars", "Vénus", "Jupiter", "Mercure"],
     "Sa couleur vient de l’oxyde de fer présent à sa surface.",
   ],
-  ["Combien de côtés a un hexagone ?", ["6", "5", "7", "8"], ""],
+  ["Combien de côtés a un hexagone ?", ["6", "5", "7", "8"], "Les abeilles construisent les alvéoles de leurs ruches en forme d’hexagone."],
   [
     "Quel est le plus long fleuve de France ?",
     ["La Loire", "La Seine", "Le Rhône", "La Garonne"],
@@ -67801,7 +67922,7 @@ const QZ = LGD("QZ", [
   [
     "Qui a écrit « Le Petit Prince » ?",
     ["Antoine de Saint-Exupéry", "Jules Verne", "Victor Hugo", "Albert Camus"],
-    "",
+    "Le livre est paru en 1943 et a été traduit dans des centaines de langues.",
   ],
   [
     "Quel est l’animal terrestre le plus rapide ?",
@@ -67816,11 +67937,11 @@ const QZ = LGD("QZ", [
   [
     "Quelle langue compte le plus de locuteurs natifs dans le monde ?",
     ["Le mandarin", "L’anglais", "L’espagnol", "Le hindi"],
-    "",
+    "Près d’un milliard de personnes l’ont pour langue maternelle. En comptant ceux qui l’apprennent, c’est l’anglais qui est le plus parlé.",
   ],
-  ["Combien de joueurs une équipe de soccer aligne-t-elle sur le terrain ?", ["11", "10", "9", "12"], ""],
+  ["Combien de joueurs une équipe de soccer aligne-t-elle sur le terrain ?", ["11", "10", "9", "12"], "Dix joueurs de champ et un gardien de but."],
   ["Quel est le symbole chimique de l’or ?", ["Au", "Or", "Ag", "Fe"], "Au vient du mot latin « aurum »."],
-  ["Quelle ville est surnommée la Ville lumière ?", ["Paris", "Lyon", "Rome", "Vienne"], ""],
+  ["Quelle ville est surnommée la Ville lumière ?", ["Paris", "Lyon", "Rome", "Vienne"], "Le surnom viendrait de son éclairage public, l’un des premiers d’Europe, et de son rôle au siècle des Lumières."],
   [
     "Combien de touches compte un piano standard ?",
     ["88", "76", "92", "100"],
@@ -67831,13 +67952,13 @@ const QZ = LGD("QZ", [
     ["La baleine bleue", "L’éléphant d’Afrique", "La girafe", "Le requin-baleine"],
     "Elle peut mesurer près de 30 mètres.",
   ],
-  ["Quel pays a la forme d’une botte ?", ["L’Italie", "L’Espagne", "La Grèce", "Le Portugal"], ""],
+  ["Quel pays a la forme d’une botte ?", ["L’Italie", "L’Espagne", "La Grèce", "Le Portugal"], "Au bout de la botte, la Sicile ressemble à un ballon prêt à être frappé."],
   [
     "Qui a atteint l’Amérique en 1492 pour le compte de l’Espagne ?",
     ["Christophe Colomb", "Magellan", "Vasco de Gama", "Jacques Cartier"],
-    "",
+    "Il pensait avoir atteint les Indes, d’où le nom d’« Indiens » donné aux peuples d’Amérique.",
   ],
-  ["Combien de cordes a une guitare classique ?", ["6", "4", "5", "7"], ""],
+  ["Combien de cordes a une guitare classique ?", ["6", "4", "5", "7"], "Elles sont en nylon, alors que la guitare folk a des cordes en métal."],
   [
     "À quelle température l’eau bout-elle au niveau de la mer ?",
     ["100 °C", "90 °C", "110 °C", "120 °C"],
@@ -67858,7 +67979,7 @@ const QZ = LGD("QZ", [
     ["Ottawa", "Toronto", "Montréal", "Québec"],
     "Ottawa se trouve en Ontario, juste en face du Québec.",
   ],
-  ["Combien d’os compte le squelette d’un adulte ?", ["206", "186", "226", "256"], ""],
+  ["Combien d’os compte le squelette d’un adulte ?", ["206", "186", "226", "256"], "Un bébé en a près de 300 à la naissance : certains se soudent en grandissant."],
   [
     "Qui a écrit « Les Misérables » ?",
     ["Victor Hugo", "Émile Zola", "Alexandre Dumas", "Gustave Flaubert"],
@@ -67867,7 +67988,7 @@ const QZ = LGD("QZ", [
   [
     "Quelle planète est connue pour ses anneaux spectaculaires ?",
     ["Saturne", "Mars", "Mercure", "Vénus"],
-    "",
+    "Ses anneaux sont faits surtout de morceaux de glace et de roche.",
   ],
   [
     "Quel est le plus vaste désert chaud du monde ?",
@@ -67882,9 +68003,9 @@ const QZ = LGD("QZ", [
   [
     "Quel est le plus grand organe du corps humain ?",
     ["La peau", "Le foie", "Le cerveau", "Les poumons"],
-    "",
+    "Chez un adulte, la peau couvre entre 1,5 et 2 m².",
   ],
-  ["Quelle est la monnaie du Japon ?", ["Le yen", "Le won", "Le yuan", "Le baht"], ""],
+  ["Quelle est la monnaie du Japon ?", ["Le yen", "Le won", "Le yuan", "Le baht"], "Son symbole est ¥."],
   [
     "Quelle est la plus haute montagne du monde ?",
     ["L’Everest", "Le K2", "Le mont Blanc", "Le Kilimandjaro"],
@@ -67893,18 +68014,18 @@ const QZ = LGD("QZ", [
   [
     "Quel animal pond des œufs tout en allaitant ses petits ?",
     ["L’ornithorynque", "Le kangourou", "La chauve-souris", "Le pingouin"],
-    "",
+    "Il vit en Australie et a un bec qui ressemble à celui d’un canard.",
   ],
   [
     "Combien de minutes compte une journée ?",
     ["1 440", "1 240", "1 640", "1 340"],
     "24 heures × 60 minutes.",
   ],
-  ["Quel fleuve traverse Le Caire ?", ["Le Nil", "Le Tigre", "Le Congo", "Le Niger"], ""],
+  ["Quel fleuve traverse Le Caire ?", ["Le Nil", "Le Tigre", "Le Congo", "Le Niger"], "C’est l’un des plus longs fleuves du monde, avec environ 6 650 km."],
   [
     "Quel est l’élément chimique le plus abondant de l’univers ?",
     ["L’hydrogène", "L’hélium", "L’oxygène", "Le carbone"],
-    "",
+    "Il forme environ les trois quarts de la matière ordinaire de l’univers.",
   ],
   [
     "Quel peintre est célèbre pour ses séries de nymphéas ?",
@@ -67921,33 +68042,838 @@ const QZ = LGD("QZ", [
     ["La Grande Barrière de corail", "Le récif de Belize", "Le récif de la mer Rouge", "Le récif de Floride"],
     "Il se trouve au large de l’Australie et mesure plus de 2 000 km.",
   ],
+  [
+    "Quel est le plus grand pays du monde par sa superficie ?",
+    ["La Russie", "Le Canada", "La Chine", "Les États-Unis"],
+    "Elle s’étend sur environ 17 millions de km², en Europe et en Asie.",
+  ],
+  [
+    "Quel est le deuxième plus grand pays du monde par sa superficie ?",
+    ["Le Canada", "La Chine", "Le Brésil", "L’Australie"],
+    "Il couvre près de 10 millions de km².",
+  ],
+  [
+    "Combien de provinces compte le Canada ?",
+    ["10", "8", "12", "13"],
+    "Il compte aussi 3 territoires : le Yukon, les Territoires du Nord-Ouest et le Nunavut.",
+  ],
+  [
+    "Quel est le plus grand des Grands Lacs ?",
+    ["Le lac Supérieur", "Le lac Michigan", "Le lac Huron", "Le lac Ontario"],
+    "C’est le plus grand lac d’eau douce du monde par sa superficie.",
+  ],
+  [
+    "Sur quel continent se trouve le désert de l’Atacama ?",
+    ["L’Amérique du Sud", "L’Afrique", "L’Asie", "L’Océanie"],
+    "Il est au Chili, et c’est l’un des déserts les plus secs du monde.",
+  ],
+  [
+    "Quel pays compte le plus d’habitants ?",
+    ["L’Inde", "La Chine", "Les États-Unis", "L’Indonésie"],
+    "Elle a dépassé la Chine en 2023, selon les estimations de l’ONU.",
+  ],
+  [
+    "Quel détroit sépare l’Europe de l’Afrique ?",
+    ["Le détroit de Gibraltar", "Le Bosphore", "Le détroit de Béring", "La Manche"],
+    "À son point le plus étroit, il mesure environ 14 km.",
+  ],
+  [
+    "Quel détroit sépare l’Asie de l’Amérique ?",
+    ["Le détroit de Béring", "Le détroit de Gibraltar", "Le détroit de Magellan", "Le Bosphore"],
+    "Il sépare la Russie de l’Alaska, sur environ 82 km.",
+  ],
+  [
+    "Quelle grande ville est construite sur deux continents ?",
+    ["Istanbul", "Le Caire", "Moscou", "Athènes"],
+    "Le Bosphore la coupe en deux, entre l’Europe et l’Asie.",
+  ],
+  [
+    "Quel est le point le plus profond des océans ?",
+    ["La fosse des Mariannes", "La fosse de Porto Rico", "La fosse des Tonga", "La fosse du Japon"],
+    "Elle descend à près de 11 000 mètres, dans l’océan Pacifique.",
+  ],
+  [
+    "Quel océan borde la côte est du Canada ?",
+    ["L’océan Atlantique", "L’océan Pacifique", "L’océan Arctique", "L’océan Indien"],
+    "Le Pacifique borde l’ouest du pays, et l’Arctique le nord.",
+  ],
+  [
+    "Quelle est la plus grande île de la Méditerranée ?",
+    ["La Sicile", "La Sardaigne", "Chypre", "La Corse"],
+    "Elle fait partie de l’Italie et abrite l’Etna, un grand volcan actif.",
+  ],
+  [
+    "Quelles chutes célèbres se trouvent entre le Canada et les États-Unis ?",
+    ["Les chutes du Niagara", "Les chutes Victoria", "Les chutes d’Iguazú", "Le Salto Ángel"],
+    "La rivière Niagara relie le lac Érié au lac Ontario.",
+  ],
+  [
+    "Quelle est la plus haute chute d’eau du monde ?",
+    ["Le Salto Ángel", "Les chutes du Niagara", "Les chutes Victoria", "Les chutes d’Iguazú"],
+    "Au Venezuela, son eau tombe de près de 980 mètres.",
+  ],
+  [
+    "Dans quel pays se trouve la ville de Marrakech ?",
+    ["Le Maroc", "L’Algérie", "La Tunisie", "L’Égypte"],
+    "On la surnomme la ville rouge, pour la couleur de ses murs.",
+  ],
+  [
+    "Quel fleuve traverse Paris ?",
+    ["La Seine", "La Loire", "Le Rhône", "La Garonne"],
+    "Elle se jette dans la Manche, près du Havre.",
+  ],
+  [
+    "Quel est le plus long fleuve du Canada ?",
+    ["Le Mackenzie", "Le Saint-Laurent", "Le Yukon", "Le Fraser"],
+    "Il coule vers l’océan Arctique, dans les Territoires du Nord-Ouest.",
+  ],
+  [
+    "Quel fleuve relie les Grands Lacs à l’océan Atlantique ?",
+    ["Le Saint-Laurent", "Le Mississippi", "L’Hudson", "Le Mackenzie"],
+    "Il passe par Montréal et par Québec.",
+  ],
+  [
+    "Quelles montagnes marquent la limite entre l’Europe et l’Asie, en Russie ?",
+    ["L’Oural", "Les Alpes", "Les Carpates", "Les Pyrénées"],
+    "Elles s’étendent sur environ 2 500 km du nord au sud.",
+  ],
+  [
+    "Quel pays est surnommé le pays du Soleil-Levant ?",
+    ["Le Japon", "La Chine", "La Corée du Sud", "La Thaïlande"],
+    "Son nom japonais, Nihon, signifie « origine du soleil ».",
+  ],
+  [
+    "Combien d’États comptent les États-Unis ?",
+    ["50", "48", "51", "52"],
+    "Les deux derniers, l’Alaska et Hawaï, ont été ajoutés en 1959.",
+  ],
+  [
+    "Dans quelle mer flotte-t-on presque sans effort, tant elle est salée ?",
+    ["La mer Morte", "La mer Méditerranée", "La mer Rouge", "La mer Noire"],
+    "Son eau est près de dix fois plus salée que celle de l’océan.",
+  ],
+  [
+    "Quel est le continent le plus froid ?",
+    ["L’Antarctique", "L’Asie", "L’Europe", "L’Amérique du Nord"],
+    "On y a mesuré environ −89 °C en 1983, à la station Vostok.",
+  ],
+  [
+    "Quelle ville du Canada est encore entourée de remparts ?",
+    ["Québec", "Montréal", "Halifax", "Ottawa"],
+    "C’est la seule ville au nord du Mexique dont les murs fortifiés existent encore.",
+  ],
+  [
+    "Dans quelle ville se trouve la tour CN ?",
+    ["Toronto", "Montréal", "Vancouver", "Calgary"],
+    "Elle mesure 553 mètres de haut.",
+  ],
+  [
+    "Quelle est la formule chimique de l’eau ?",
+    ["H₂O", "CO₂", "O₂", "NaCl"],
+    "Deux atomes d’hydrogène et un atome d’oxygène.",
+  ],
+  [
+    "Combien de planètes compte le système solaire ?",
+    ["8", "9", "7", "10"],
+    "Pluton est classée planète naine depuis 2006.",
+  ],
+  [
+    "Quelle est la planète la plus proche du Soleil ?",
+    ["Mercure", "Vénus", "Mars", "La Terre"],
+    "Une année y dure seulement 88 jours terrestres.",
+  ],
+  [
+    "Quelle est la plus grande planète du système solaire ?",
+    ["Jupiter", "Saturne", "Neptune", "Uranus"],
+    "Plus de 1 300 Terre pourraient tenir à l’intérieur.",
+  ],
+  [
+    "Quelle est la planète la plus chaude du système solaire ?",
+    ["Vénus", "Mercure", "Mars", "Jupiter"],
+    "Son épaisse atmosphère retient la chaleur : il y fait plus de 460 °C.",
+  ],
+  [
+    "Combien de temps la lumière du Soleil met-elle pour atteindre la Terre ?",
+    ["Environ 8 minutes", "Environ 8 secondes", "Environ 1 heure", "Environ 1 jour"],
+    "Elle parcourt environ 150 millions de kilomètres.",
+  ],
+  [
+    "Quel métal est liquide à température ambiante ?",
+    ["Le mercure", "Le plomb", "L’étain", "L’aluminium"],
+    "On l’utilisait autrefois dans les thermomètres.",
+  ],
+  [
+    "Quel est le symbole chimique du fer ?",
+    ["Fe", "Fr", "Ir", "F"],
+    "Il vient du latin « ferrum ».",
+  ],
+  [
+    "Quel est le symbole chimique du sodium ?",
+    ["Na", "So", "Sd", "S"],
+    "Il vient de son nom latin, « natrium ».",
+  ],
+  [
+    "Quel gaz forme la plus grande partie de l’air ?",
+    ["L’azote", "L’oxygène", "Le dioxyde de carbone", "L’argon"],
+    "Il forme environ 78 % de l’air, contre 21 % pour l’oxygène.",
+  ],
+  [
+    "Quelle force nous retient au sol ?",
+    ["La gravité", "Le magnétisme", "L’électricité", "Le frottement"],
+    "Isaac Newton en a décrit les lois au XVIIᵉ siècle.",
+  ],
+  [
+    "À quelle vitesse environ voyage la lumière ?",
+    ["300 000 km par seconde", "300 km par seconde", "30 000 km par seconde", "3 millions de km par seconde"],
+    "Plus précisément, 299 792 km par seconde dans le vide.",
+  ],
+  [
+    "Quel organe pompe le sang dans tout le corps ?",
+    ["Le cœur", "Le foie", "Les poumons", "Les reins"],
+    "Il bat environ 100 000 fois par jour.",
+  ],
+  [
+    "Quel est le plus petit os du corps humain ?",
+    ["L’étrier", "La rotule", "Le coccyx", "La phalange du petit orteil"],
+    "Il se trouve dans l’oreille et mesure environ 3 mm.",
+  ],
+  [
+    "Quel groupe sanguin peut être donné à presque tout le monde ?",
+    ["O négatif", "AB positif", "A positif", "B négatif"],
+    "C’est pourquoi on l’appelle le donneur universel.",
+  ],
+  [
+    "Quelle vitamine la peau fabrique-t-elle grâce au soleil ?",
+    ["La vitamine D", "La vitamine C", "La vitamine A", "La vitamine B12"],
+    "Elle aide le corps à fixer le calcium dans les os.",
+  ],
+  [
+    "Combien de dents a un adulte, en général ?",
+    ["32", "28", "30", "36"],
+    "Ce nombre compte les quatre dents de sagesse.",
+  ],
+  [
+    "Quel savant a formulé la théorie de la relativité ?",
+    ["Albert Einstein", "Isaac Newton", "Galilée", "Marie Curie"],
+    "Sa formule la plus célèbre est E = mc².",
+  ],
+  [
+    "Qui a découvert la pénicilline ?",
+    ["Alexander Fleming", "Louis Pasteur", "Marie Curie", "Robert Koch"],
+    "Il l’a découverte par hasard en 1928, dans une boîte de culture oubliée.",
+  ],
+  [
+    "Quelle scientifique a reçu deux prix Nobel dans deux sciences différentes ?",
+    ["Marie Curie", "Rosalind Franklin", "Ada Lovelace", "Lise Meitner"],
+    "En physique en 1903, puis en chimie en 1911.",
+  ],
+  [
+    "Qui a mis au point le premier vaccin contre la rage ?",
+    ["Louis Pasteur", "Alexander Fleming", "Edward Jenner", "Robert Koch"],
+    "Il l’a donné pour la première fois à un enfant en 1885.",
+  ],
+  [
+    "Comment appelle-t-on un animal qui mange des plantes et de la viande ?",
+    ["Un omnivore", "Un herbivore", "Un carnivore", "Un insectivore"],
+    "L’ours, le cochon et l’humain sont omnivores.",
+  ],
+  [
+    "Quelle partie de la plante puise l’eau dans le sol ?",
+    ["Les racines", "Les feuilles", "Les fleurs", "Les fruits"],
+    "L’eau monte ensuite jusqu’aux feuilles par la tige.",
+  ],
+  [
+    "Que mesure un baromètre ?",
+    ["La pression de l’air", "La température", "L’humidité", "La vitesse du vent"],
+    "Une pression qui baisse annonce souvent du mauvais temps.",
+  ],
+  [
+    "Combien de pattes a une araignée ?",
+    ["8", "6", "10", "12"],
+    "Les insectes en ont six : l’araignée n’est donc pas un insecte.",
+  ],
+  [
+    "Combien de temps la Lune met-elle environ pour faire le tour de la Terre ?",
+    ["Environ 27 jours", "Environ 7 jours", "Environ 365 jours", "Environ 24 heures"],
+    "Le cycle de ses phases, lui, dure environ 29 jours et demi.",
+  ],
+  [
+    "Quelle est l’étoile la plus proche de la Terre ?",
+    ["Le Soleil", "Proxima du Centaure", "Sirius", "L’étoile polaire"],
+    "Juste après lui vient Proxima du Centaure, à 4,2 années-lumière.",
+  ],
+  [
+    "Qu’est-ce qu’une année-lumière ?",
+    ["Une distance", "Une durée", "Une vitesse", "Une couleur"],
+    "C’est la distance que la lumière parcourt en un an, environ 9 500 milliards de km.",
+  ],
+  [
+    "Quelle couche de l’atmosphère nous protège des rayons UV du Soleil ?",
+    ["La couche d’ozone", "La couche de nuages", "La couche de vapeur d’eau", "La couche de poussière"],
+    "Elle se trouve entre 15 et 35 km d’altitude environ.",
+  ],
+  [
+    "Combien de couleurs compte-t-on traditionnellement dans un arc-en-ciel ?",
+    ["7", "5", "6", "8"],
+    "Rouge, orange, jaune, vert, bleu, indigo et violet.",
+  ],
+  [
+    "Combien de temps la Terre met-elle pour tourner sur elle-même ?",
+    ["Environ 24 heures", "Environ 12 heures", "Environ 30 jours", "Environ 365 jours"],
+    "Faire le tour du Soleil lui prend environ 365 jours et un quart.",
+  ],
+  [
+    "Combien de cœurs a une pieuvre ?",
+    ["3", "1", "2", "8"],
+    "Deux envoient le sang vers les branchies, le troisième vers le reste du corps.",
+  ],
+  [
+    "De quelle couleur est le sang d’une pieuvre ?",
+    ["Bleu", "Rouge", "Vert", "Jaune"],
+    "Il transporte l’oxygène grâce au cuivre, et non au fer.",
+  ],
+  [
+    "Quel est le plus grand poisson du monde ?",
+    ["Le requin-baleine", "Le grand requin blanc", "La raie manta", "Le thon rouge"],
+    "Il peut dépasser 12 mètres, mais ne mange que du plancton et de petits poissons.",
+  ],
+  [
+    "Comment respirent les poissons ?",
+    ["Avec des branchies", "Avec des poumons", "Par leurs écailles", "Par leurs nageoires"],
+    "Les branchies captent l’oxygène dissous dans l’eau.",
+  ],
+  [
+    "Combien de bras ont la plupart des étoiles de mer ?",
+    ["5", "4", "6", "8"],
+    "Si elle en perd un, elle peut le faire repousser.",
+  ],
+  [
+    "Chez quel animal est-ce le mâle qui porte les petits ?",
+    ["L’hippocampe", "Le dauphin", "La tortue de mer", "La pieuvre"],
+    "La femelle dépose ses œufs dans une poche sur le ventre du mâle.",
+  ],
+  [
+    "Les coraux sont…",
+    ["Des animaux", "Des plantes", "Des roches", "Des algues"],
+    "Ce sont de petits animaux qui vivent en colonies et fabriquent un squelette de calcaire.",
+  ],
+  [
+    "Quel poisson orange et blanc vit à l’abri des anémones de mer ?",
+    ["Le poisson-clown", "Le poisson-chirurgien", "Le poisson-ange", "Le poisson-lune"],
+    "Une couche de mucus le protège des piqûres de l’anémone.",
+  ],
+  [
+    "Quel animal marin change de couleur en un instant pour se cacher ?",
+    ["La seiche", "La méduse", "L’étoile de mer", "La moule"],
+    "Des milliers de petites cellules de sa peau changent de couleur en une fraction de seconde.",
+  ],
+  [
+    "De quoi une méduse est-elle faite à environ 95 % ?",
+    ["D’eau", "De graisse", "De muscles", "De sel"],
+    "Elle n’a ni cerveau, ni cœur, ni os.",
+  ],
+  [
+    "Quelle baleine est célèbre pour ses longs chants ?",
+    ["La baleine à bosse", "Le cachalot", "Le béluga", "L’orque"],
+    "Les mâles répètent des chants qui peuvent durer des heures.",
+  ],
+  [
+    "Quel oiseau est le plus rapide en piqué ?",
+    ["Le faucon pèlerin", "L’aigle royal", "L’hirondelle", "Le goéland"],
+    "En piqué, il peut dépasser 300 km/h.",
+  ],
+  [
+    "Quel est le plus grand oiseau du monde ?",
+    ["L’autruche", "L’émeu", "Le condor", "L’albatros"],
+    "Elle ne vole pas, mais elle court à environ 70 km/h.",
+  ],
+  [
+    "Quel oiseau a les plus grandes ailes ?",
+    ["L’albatros hurleur", "Le condor des Andes", "L’aigle royal", "Le pélican"],
+    "Ses ailes ouvertes peuvent mesurer plus de 3 mètres.",
+  ],
+  [
+    "Combien de temps dure environ la gestation d’une éléphante ?",
+    ["Près de 22 mois", "9 mois", "12 mois", "6 mois"],
+    "C’est la plus longue gestation de tous les mammifères terrestres.",
+  ],
+  [
+    "Quel animal fabrique la soie ?",
+    ["Le ver à soie", "L’abeille", "La fourmi", "La coccinelle"],
+    "C’est en fait une chenille, qui tisse son cocon d’un seul long fil.",
+  ],
+  [
+    "Comment appelle-t-on la transformation d’une chenille en papillon ?",
+    ["La métamorphose", "La mue", "La germination", "La photosynthèse"],
+    "Elle se fait à l’intérieur d’une chrysalide.",
+  ],
+  [
+    "Quel arbre produit des glands ?",
+    ["Le chêne", "L’érable", "Le sapin", "Le bouleau"],
+    "Les écureuils en font des réserves pour l’hiver.",
+  ],
+  [
+    "Combien de litres de sève d’érable faut-il environ pour faire un litre de sirop ?",
+    ["Environ 40", "Environ 2", "Environ 10", "Environ 100"],
+    "On fait bouillir la sève longtemps pour que l’eau s’évapore.",
+  ],
+  [
+    "Quel mammifère passe presque toute sa vie suspendu aux arbres, très lentement ?",
+    ["Le paresseux", "Le koala", "Le lémurien", "L’orang-outan"],
+    "Il ne descend de son arbre qu’environ une fois par semaine.",
+  ],
+  [
+    "Le koala se nourrit presque seulement des feuilles de quel arbre ?",
+    ["L’eucalyptus", "Le bambou", "Le chêne", "Le pin"],
+    "Ces feuilles donnent peu d’énergie, alors il dort jusqu’à 20 heures par jour.",
+  ],
+  [
+    "Que mange surtout le panda géant ?",
+    ["Du bambou", "Du poisson", "Des fruits", "Des insectes"],
+    "Il peut en manger plus de 12 kg par jour.",
+  ],
+  [
+    "Quel est le seul mammifère capable de vraiment voler ?",
+    ["La chauve-souris", "L’écureuil volant", "Le phalanger volant", "Le galéopithèque"],
+    "Les autres, comme l’écureuil volant, ne font que planer.",
+  ],
+  [
+    "Combien de bosses a un dromadaire ?",
+    ["Une", "Deux", "Trois", "Aucune"],
+    "Le chameau de Bactriane, lui, en a deux.",
+  ],
+  [
+    "Que contient la bosse d’un chameau ?",
+    ["De la graisse", "De l’eau", "De l’air", "Du lait"],
+    "C’est une réserve d’énergie pour les longs jours sans nourriture.",
+  ],
+  [
+    "De quelle couleur est la peau d’un ours polaire, sous ses poils ?",
+    ["Noire", "Blanche", "Rose", "Grise"],
+    "Ses poils sont transparents et creux, et paraissent blancs.",
+  ],
+  [
+    "Quel est le plus grand animal terrestre ?",
+    ["L’éléphant d’Afrique", "Le rhinocéros blanc", "L’hippopotame", "La girafe"],
+    "Un mâle peut peser plus de 6 tonnes.",
+  ],
+  [
+    "Combien de vertèbres a le cou d’une girafe ?",
+    ["7", "12", "20", "30"],
+    "Autant qu’un humain : chacune est simplement très longue.",
+  ],
+  [
+    "Où vivent les kangourous à l’état sauvage ?",
+    ["En Australie", "En Afrique", "En Amérique du Sud", "En Asie"],
+    "Le petit grandit plusieurs mois dans la poche de sa mère.",
+  ],
+  [
+    "Quel oiseau figure sur la pièce canadienne de 1 dollar ?",
+    ["Le plongeon huard", "La bernache du Canada", "Le harfang des neiges", "Le geai bleu"],
+    "C’est pourquoi on surnomme cette pièce le huard.",
+  ],
+  [
+    "Quel animal figure sur la pièce canadienne de 5 cents ?",
+    ["Le castor", "Le caribou", "L’orignal", "L’ours noir"],
+    "Le castor est l’un des emblèmes officiels du Canada.",
+  ],
+  [
+    "En quelle année le mur de Berlin est-il tombé ?",
+    ["1989", "1991", "1985", "1979"],
+    "Il séparait Berlin-Est et Berlin-Ouest depuis 1961.",
+  ],
+  [
+    "Quel paquebot a coulé en 1912 après avoir heurté un iceberg ?",
+    ["Le Titanic", "Le Lusitania", "Le Britannic", "Le Queen Mary"],
+    "C’était son premier voyage, de Southampton vers New York.",
+  ],
+  [
+    "Quel empereur français a fini sa vie en exil sur l’île de Sainte-Hélène ?",
+    ["Napoléon Iᵉʳ", "Charlemagne", "Napoléon III", "Louis XIV"],
+    "Il y est mort en 1821.",
+  ],
+  [
+    "Quel roi de France était surnommé le Roi-Soleil ?",
+    ["Louis XIV", "Louis XVI", "Henri IV", "François Iᵉʳ"],
+    "Il a fait agrandir le château de Versailles.",
+  ],
+  [
+    "Qui a fondé la ville de Québec en 1608 ?",
+    ["Samuel de Champlain", "Jacques Cartier", "Cavelier de La Salle", "Frontenac"],
+    "C’est l’une des plus anciennes villes d’Amérique du Nord.",
+  ],
+  [
+    "En quelle année est née la Confédération canadienne ?",
+    ["1867", "1759", "1900", "1931"],
+    "Elle réunissait d’abord quatre provinces : l’Ontario, le Québec, la Nouvelle-Écosse et le Nouveau-Brunswick.",
+  ],
+  [
+    "Quel peuple a construit le Colisée ?",
+    ["Les Romains", "Les Grecs", "Les Égyptiens", "Les Perses"],
+    "Il pouvait accueillir environ 50 000 spectateurs.",
+  ],
+  [
+    "Quelle reine d’Égypte s’est alliée à Jules César puis à Marc Antoine ?",
+    ["Cléopâtre", "Néfertiti", "Hatchepsout", "Néfertari"],
+    "Elle a été la dernière reine de l’Égypte antique.",
+  ],
+  [
+    "Quel pays a offert la statue de la Liberté aux États-Unis ?",
+    ["La France", "Le Royaume-Uni", "L’Espagne", "L’Italie"],
+    "Elle a été inaugurée à New York en 1886.",
+  ],
+  [
+    "Qui a été le premier humain à voyager dans l’espace ?",
+    ["Youri Gagarine", "Neil Armstrong", "Buzz Aldrin", "John Glenn"],
+    "Il a fait le tour de la Terre en 1961.",
+  ],
+  [
+    "Quel peuple a inventé l’écriture cunéiforme ?",
+    ["Les Sumériens", "Les Égyptiens", "Les Grecs", "Les Romains"],
+    "Ils écrivaient sur des tablettes d’argile, en Mésopotamie, il y a plus de 5 000 ans.",
+  ],
+  [
+    "Qui a inventé l’imprimerie à caractères mobiles en Europe ?",
+    ["Gutenberg", "Léonard de Vinci", "Galilée", "Isaac Newton"],
+    "Il l’a mise au point vers 1450, à Mayence, en Allemagne.",
+  ],
+  [
+    "Quelle expédition a réalisé le premier tour du monde ?",
+    ["Celle de Magellan", "Celle de Christophe Colomb", "Celle de James Cook", "Celle de Jacques Cartier"],
+    "Magellan est mort en route, et Juan Sebastián Elcano a terminé le voyage en 1522.",
+  ],
+  [
+    "Quel explorateur a remonté le fleuve Saint-Laurent en 1535 ?",
+    ["Jacques Cartier", "Samuel de Champlain", "Christophe Colomb", "Jean Cabot"],
+    "Le mot « Canada » vient d’un mot iroquoien qui veut dire « village ».",
+  ],
+  [
+    "Quelle merveille du monde antique se trouvait à Alexandrie ?",
+    ["Le phare", "Les jardins suspendus", "Le colosse", "Le mausolée"],
+    "Il guidait les navires vers le port, en Égypte.",
+  ],
+  [
+    "Laquelle des sept merveilles du monde antique est encore debout ?",
+    ["La grande pyramide de Gizeh", "Le phare d’Alexandrie", "Le colosse de Rhodes", "Les jardins suspendus de Babylone"],
+    "C’est aussi la plus ancienne des sept, bâtie il y a environ 4 500 ans.",
+  ],
+  [
+    "Quel pays a été le premier à donner le droit de vote à toutes les femmes ?",
+    ["La Nouvelle-Zélande", "La France", "Les États-Unis", "Le Royaume-Uni"],
+    "C’était en 1893.",
+  ],
+  [
+    "Qui a composé « La Flûte enchantée » ?",
+    ["Mozart", "Beethoven", "Bach", "Vivaldi"],
+    "Il l’a écrite en 1791, l’année de sa mort.",
+  ],
+  [
+    "Quel compositeur a continué à composer en devenant sourd ?",
+    ["Beethoven", "Mozart", "Chopin", "Haydn"],
+    "Il a écrit sa Neuvième symphonie alors qu’il était presque totalement sourd.",
+  ],
+  [
+    "Qui a composé « Les Quatre Saisons » ?",
+    ["Vivaldi", "Bach", "Haendel", "Mozart"],
+    "Ce sont quatre concertos pour violon, publiés en 1725.",
+  ],
+  [
+    "Combien de musiciens compte un quatuor ?",
+    ["4", "3", "5", "6"],
+    "Un quatuor à cordes réunit deux violons, un alto et un violoncelle.",
+  ],
+  [
+    "Combien de notes différentes compte la gamme do, ré, mi… ?",
+    ["7", "8", "5", "12"],
+    "Do, ré, mi, fa, sol, la, si, puis le do recommence plus haut.",
+  ],
+  [
+    "Quel instrument à cordes se joue assis, posé au sol entre les jambes ?",
+    ["Le violoncelle", "Le violon", "L’alto", "La mandoline"],
+    "Il tient sur une pique posée au sol, et se joue avec un archet.",
+  ],
+  [
+    "Quel sculpteur a créé « Le Penseur » ?",
+    ["Auguste Rodin", "Michel-Ange", "Camille Claudel", "Edgar Degas"],
+    "La statue devait d’abord orner une grande porte, « La Porte de l’Enfer ».",
+  ],
+  [
+    "Qui a peint le plafond de la chapelle Sixtine ?",
+    ["Michel-Ange", "Raphaël", "Léonard de Vinci", "Botticelli"],
+    "Il y a travaillé de 1508 à 1512.",
+  ],
+  [
+    "Quel peintre espagnol a inventé le cubisme avec Georges Braque ?",
+    ["Pablo Picasso", "Salvador Dalí", "Francisco de Goya", "Joan Miró"],
+    "Ils l’ont lancé au début du XXᵉ siècle, en montrant les objets sous plusieurs angles à la fois.",
+  ],
+  [
+    "Quel peintre est célèbre pour ses montres molles ?",
+    ["Salvador Dalí", "René Magritte", "Pablo Picasso", "Joan Miró"],
+    "On les voit dans « La Persistance de la mémoire », peint en 1931.",
+  ],
+  [
+    "Qui a écrit « Vingt Mille Lieues sous les mers » ?",
+    ["Jules Verne", "Victor Hugo", "Alexandre Dumas", "Émile Zola"],
+    "On y suit le capitaine Nemo et son sous-marin, le Nautilus.",
+  ],
+  [
+    "Qui a écrit « Les Trois Mousquetaires » ?",
+    ["Alexandre Dumas", "Victor Hugo", "Jules Verne", "Honoré de Balzac"],
+    "Le jeune d’Artagnan y rejoint Athos, Porthos et Aramis.",
+  ],
+  [
+    "Qui a écrit la série « Harry Potter » ?",
+    ["J. K. Rowling", "J. R. R. Tolkien", "C. S. Lewis", "Roald Dahl"],
+    "Le premier tome est paru en 1997.",
+  ],
+  [
+    "Qui a écrit « Le Seigneur des anneaux » ?",
+    ["J. R. R. Tolkien", "J. K. Rowling", "C. S. Lewis", "George R. R. Martin"],
+    "Il était aussi professeur de vieil anglais à Oxford.",
+  ],
+  [
+    "Qui a écrit la fable « Le Corbeau et le Renard » ?",
+    ["Jean de La Fontaine", "Charles Perrault", "Molière", "Jean Racine"],
+    "Il s’est souvent inspiré des fables d’Ésope, un conteur de la Grèce antique.",
+  ],
+  [
+    "Qui a publié le conte « Le Petit Chaperon rouge » en 1697 ?",
+    ["Charles Perrault", "Jean de La Fontaine", "Les frères Grimm", "Hans Christian Andersen"],
+    "Les frères Grimm en ont publié une autre version en 1812.",
+  ],
+  [
+    "Qui a écrit « La Petite Sirène » ?",
+    ["Hans Christian Andersen", "Charles Perrault", "Les frères Grimm", "Lewis Carroll"],
+    "Ce conte danois est paru en 1837, et une statue de la sirène se trouve à Copenhague.",
+  ],
+  [
+    "Qui a écrit la pièce « Le Malade imaginaire » ?",
+    ["Molière", "Jean Racine", "Pierre Corneille", "Marivaux"],
+    "Il est mort en 1673, juste après l’avoir jouée sur scène.",
+  ],
+  [
+    "Dans quel pays le tango est-il né ?",
+    ["L’Argentine", "L’Espagne", "Le Brésil", "Cuba"],
+    "Il est né à la fin du XIXᵉ siècle, à Buenos Aires et à Montevideo.",
+  ],
+  [
+    "De quel pays vient le flamenco ?",
+    ["L’Espagne", "Le Portugal", "Le Mexique", "L’Italie"],
+    "Il est né en Andalousie, dans le sud du pays.",
+  ],
+  [
+    "Combien de joueurs une équipe de hockey a-t-elle sur la glace ?",
+    ["6", "5", "7", "11"],
+    "Cinq joueurs et un gardien de but.",
+  ],
+  [
+    "Combien de points vaut un touché au football canadien ?",
+    ["6", "3", "7", "2"],
+    "Le botté de précision, lui, vaut 3 points.",
+  ],
+  [
+    "Tous les combien d’années ont lieu les Jeux olympiques d’été ?",
+    ["4 ans", "2 ans", "3 ans", "5 ans"],
+    "Les Jeux d’hiver aussi, avec deux ans de décalage.",
+  ],
+  [
+    "Combien d’anneaux figurent sur le drapeau olympique ?",
+    ["5", "4", "6", "7"],
+    "Ils représentent l’union des cinq continents.",
+  ],
+  [
+    "Dans quel sport utilise-t-on un volant ?",
+    ["Le badminton", "Le tennis", "Le squash", "Le tennis de table"],
+    "Lors d’un smash, il peut dépasser 400 km/h.",
+  ],
+  [
+    "Combien de trous compte un parcours de golf complet ?",
+    ["18", "9", "12", "24"],
+    "Certains petits parcours n’en ont que 9, à jouer deux fois.",
+  ],
+  [
+    "Combien de cases compte un échiquier ?",
+    ["64", "49", "81", "100"],
+    "Huit rangées de huit cases, en noir et blanc.",
+  ],
+  [
+    "Aux échecs, quelle pièce se déplace en forme de L ?",
+    ["Le cavalier", "Le fou", "La tour", "Le roi"],
+    "C’est aussi la seule pièce qui peut sauter par-dessus les autres.",
+  ],
+  [
+    "Sur un dé classique, combien font deux faces opposées additionnées ?",
+    ["7", "6", "8", "12"],
+    "Le 1 est en face du 6, le 2 en face du 5, et le 3 en face du 4.",
+  ],
+  [
+    "Quel tournoi de tennis se joue sur gazon, à Londres ?",
+    ["Wimbledon", "Roland-Garros", "L’US Open", "L’Open d’Australie"],
+    "C’est le plus ancien tournoi de tennis du monde, créé en 1877.",
+  ],
+  [
+    "Combien de temps dure un match de soccer, sans les prolongations ?",
+    ["90 minutes", "60 minutes", "80 minutes", "100 minutes"],
+    "Deux mi-temps de 45 minutes.",
+  ],
+  [
+    "Quel trophée remporte l’équipe championne de la LNH ?",
+    ["La coupe Stanley", "La coupe Grey", "La coupe Davis", "Le trophée Vince-Lombardi"],
+    "Elle porte le nom de lord Stanley, un ancien gouverneur général du Canada.",
+  ],
+  [
+    "Quel sport le Canadien James Naismith a-t-il inventé en 1891 ?",
+    ["Le basketball", "Le hockey", "Le volleyball", "Le baseball"],
+    "Les premiers paniers étaient des paniers à pêches.",
+  ],
+  [
+    "De quel pays vient la pizza ?",
+    ["L’Italie", "La Grèce", "La France", "L’Espagne"],
+    "La pizza Margherita serait née à Naples, à la fin du XIXᵉ siècle.",
+  ],
+  [
+    "Avec quel fruit fait-on le guacamole ?",
+    ["L’avocat", "La mangue", "La tomate", "La lime"],
+    "C’est une recette venue du Mexique.",
+  ],
+  [
+    "Quel est l’ingrédient principal du houmous ?",
+    ["Les pois chiches", "Les lentilles", "Les haricots rouges", "Les fèves"],
+    "On y ajoute du tahini, une pâte de sésame.",
+  ],
+  [
+    "De quel arbre vient le chocolat ?",
+    ["Le cacaoyer", "Le caféier", "Le vanillier", "Le palmier"],
+    "On utilise les fèves cachées dans ses grosses cabosses.",
+  ],
+  [
+    "Quelle épice est la plus chère du monde, au poids ?",
+    ["Le safran", "La vanille", "La cannelle", "Le poivre"],
+    "Il faut environ 150 000 fleurs de crocus pour en faire 1 kg.",
+  ],
+  [
+    "Dans quelle province est née la poutine ?",
+    ["Au Québec", "En Ontario", "Au Nouveau-Brunswick", "En Alberta"],
+    "Ce plat de frites, de fromage en grains et de sauce est apparu dans les années 1950.",
+  ],
+  [
+    "Pour les botanistes, la tomate est…",
+    ["Un fruit", "Un légume", "Une céréale", "Un tubercule"],
+    "Elle contient les graines de la plante, comme tous les fruits.",
+  ],
+  [
+    "Quelle céréale nourrit plus de la moitié de l’humanité ?",
+    ["Le riz", "Le blé", "Le maïs", "L’orge"],
+    "La Chine et l’Inde en sont les plus grands producteurs.",
+  ],
+  [
+    "Avec quel lait fait-on la mozzarella traditionnelle ?",
+    ["Le lait de bufflonne", "Le lait de chèvre", "Le lait de brebis", "Le lait de jument"],
+    "On en fait aussi beaucoup aujourd’hui avec du lait de vache.",
+  ],
+  [
+    "Combien y a-t-il de secondes dans une heure ?",
+    ["3 600", "360", "6 000", "1 200"],
+    "60 minutes de 60 secondes chacune.",
+  ],
+  [
+    "Combien de jours compte une année bissextile ?",
+    ["366", "365", "364", "367"],
+    "Le jour en plus est le 29 février, presque tous les quatre ans.",
+  ],
+  [
+    "Quel chiffre romain vaut 50 ?",
+    ["L", "C", "D", "X"],
+    "I = 1, V = 5, X = 10, L = 50, C = 100, D = 500 et M = 1 000.",
+  ],
+  [
+    "Quelle est la valeur arrondie du nombre pi ?",
+    ["3,14", "2,72", "1,62", "3,41"],
+    "C’est le rapport entre le tour d’un cercle et son diamètre.",
+  ],
+  [
+    "Comment appelle-t-on une figure à 8 côtés ?",
+    ["Un octogone", "Un hexagone", "Un décagone", "Un heptagone"],
+    "Les panneaux d’arrêt ont cette forme.",
+  ],
+  [
+    "Combien de degrés font les trois angles d’un triangle additionnés ?",
+    ["180", "90", "360", "270"],
+    "C’est vrai pour tous les triangles dessinés sur une surface plane.",
+  ],
+  [
+    "Quel est le seul nombre premier pair ?",
+    ["2", "0", "4", "1"],
+    "Tous les autres nombres pairs se divisent par 2, donc ne sont pas premiers.",
+  ],
+  [
+    "Quelle est la lettre la plus utilisée en français ?",
+    ["Le E", "Le A", "Le S", "Le I"],
+    "Georges Perec a pourtant écrit tout un roman sans elle, « La Disparition ».",
+  ],
+  [
+    "Combien de lettres compte l’alphabet ?",
+    ["26", "24", "25", "28"],
+    "Dont six voyelles : a, e, i, o, u et y.",
+  ],
+  [
+    "Comment appelle-t-on un mot qui se lit pareil dans les deux sens, comme « kayak » ?",
+    ["Un palindrome", "Une anagramme", "Un homonyme", "Un acronyme"],
+    "« Radar » et « été » en sont d’autres.",
+  ],
+  [
+    "Comment appelle-t-on un mot qui veut dire le contraire d’un autre ?",
+    ["Un antonyme", "Un synonyme", "Un homonyme", "Un pseudonyme"],
+    "« Chaud » est l’antonyme de « froid ».",
+  ],
+  [
+    "Qui a déposé le brevet du téléphone en 1876 ?",
+    ["Alexander Graham Bell", "Thomas Edison", "Nikola Tesla", "Guglielmo Marconi"],
+    "Il a ensuite passé une partie de sa vie à Baddeck, en Nouvelle-Écosse.",
+  ],
+  [
+    "Quel inventeur a mis au point une ampoule électrique durable en 1879 ?",
+    ["Thomas Edison", "Alexander Graham Bell", "Nikola Tesla", "James Watt"],
+    "D’autres inventeurs y travaillaient avant lui, mais la sienne durait bien plus longtemps.",
+  ],
+  [
+    "Qu’ont réussi les frères Wright en 1903 ?",
+    ["Le premier vol en avion à moteur", "Le premier voyage en sous-marin", "La première voiture", "Le premier train à vapeur"],
+    "Ce premier vol a duré 12 secondes.",
+  ],
+  [
+    "Quelle écriture permet de lire avec le bout des doigts ?",
+    ["Le braille", "Le morse", "La sténographie", "Le cunéiforme"],
+    "Louis Braille l’a inventée à 15 ans, en 1824.",
+  ],
 ]);
 const QZX = LGD("QZX", [
   [
     "Quels animaux tirent le traîneau du père Noël ?",
     ["Des rennes", "Des chevaux", "Des loups", "Des bœufs"],
-    "",
+    "En Amérique du Nord, on appelle aussi le renne sauvage caribou.",
   ],
   [
     "Dans quel pays est née la tradition du sapin de Noël décoré ?",
     ["L’Allemagne", "La France", "L’Italie", "L’Espagne"],
-    "",
+    "On en trouve des traces dès le XVIᵉ siècle, dans la région du Rhin.",
   ],
   [
     "Combien de branches principales ont en général les cristaux de neige ?",
     ["6", "4", "8", "5"],
     "Les cristaux de glace s’organisent en hexagone.",
   ],
-  ["Où vivent les manchots empereurs ?", ["En Antarctique", "Au Groenland", "En Alaska", "En Sibérie"], ""],
+  ["Où vivent les manchots empereurs ?", ["En Antarctique", "Au Groenland", "En Alaska", "En Sibérie"], "Ce sont les plus grands manchots : ils mesurent plus d’un mètre."],
   [
     "Quel dessert de Noël a la forme d’un tronc d’arbre ?",
     ["La bûche", "Le Paris-Brest", "Le saint-honoré", "Le mille-feuille"],
-    "",
+    "Elle rappelle la grosse bûche qu’on brûlait autrefois dans la cheminée à Noël.",
   ],
   [
     "Quelle plante aux feuilles piquantes et aux baies rouges décore Noël ?",
     ["Le houx", "Le lierre", "Le laurier", "L’if"],
-    "",
+    "Ses feuilles restent vertes tout l’hiver.",
   ],
   [
     "Quel pays offre chaque année un grand sapin à Londres, à Trafalgar Square ?",
@@ -67967,184 +68893,18 @@ const QZX = LGD("QZX", [
   [
     "Quelle grande île est couverte de glace à environ 80 % ?",
     ["Le Groenland", "L’Islande", "Madagascar", "Bornéo"],
-    "",
+    "C’est la plus grande île du monde.",
   ],
 ]);
 const qzFr = (e) =>
   String(e)
     .replace(/ ([?!:;»])/g, " $1")
     .replace(/« /g, "« ");
-const qzPool = () => QZ.length + (xmasOn() ? QZX.length : 0) + QGEN().length;
+const qzPool = () => QZ.length + (xmasOn() ? QZX.length : 0);
 const qzAt = (e) => {
   const x = xmasOn() ? QZX.length : 0;
-  return e < QZ.length ? QZ[e] : e < QZ.length + x ? QZX[e - QZ.length] : QGEN()[e - QZ.length - x];
+  return e < QZ.length ? QZ[e] : QZX[e - QZ.length];
 };
-let QG0 = null;
-function QGEN() {
-  if (QG0) return QG0;
-  const R = rng(424243),
-    pk = (L, x, n) =>
-      lvShuf(
-        L.filter((e) => e !== x),
-        R,
-      ).slice(0, n),
-    Q = [];
-  const EN = LGD("QGEN", null);
-  if (EN) return (EN(Q, R, pk), (QG0 = Q));
-  const CAP = [
-      ["la France", "Paris"],
-      ["la Belgique", "Bruxelles"],
-      ["la Suisse", "Berne"],
-      ["le Canada", "Ottawa"],
-      ["l’Italie", "Rome"],
-      ["l’Espagne", "Madrid"],
-      ["le Portugal", "Lisbonne"],
-      ["l’Allemagne", "Berlin"],
-      ["l’Autriche", "Vienne"],
-      ["les Pays-Bas", "Amsterdam"],
-      ["le Danemark", "Copenhague"],
-      ["la Norvège", "Oslo"],
-      ["la Suède", "Stockholm"],
-      ["la Finlande", "Helsinki"],
-      ["l’Islande", "Reykjavik"],
-      ["l’Irlande", "Dublin"],
-      ["le Royaume-Uni", "Londres"],
-      ["la Pologne", "Varsovie"],
-      ["la Tchéquie", "Prague"],
-      ["la Hongrie", "Budapest"],
-      ["la Grèce", "Athènes"],
-      ["la Turquie", "Ankara"],
-      ["la Russie", "Moscou"],
-      ["l’Égypte", "Le Caire"],
-      ["le Maroc", "Rabat"],
-      ["l’Algérie", "Alger"],
-      ["la Tunisie", "Tunis"],
-      ["le Sénégal", "Dakar"],
-      ["le Kenya", "Nairobi"],
-      ["le Nigeria", "Abuja"],
-      ["le Japon", "Tokyo"],
-      ["la Chine", "Pékin"],
-      ["la Corée du Sud", "Séoul"],
-      ["l’Inde", "New Delhi"],
-      ["la Thaïlande", "Bangkok"],
-      ["le Viêt Nam", "Hanoï"],
-      ["les Philippines", "Manille"],
-      ["la Nouvelle-Zélande", "Wellington"],
-      ["les États-Unis", "Washington"],
-      ["le Mexique", "Mexico"],
-      ["le Brésil", "Brasilia"],
-      ["l’Argentine", "Buenos Aires"],
-      ["le Chili", "Santiago"],
-      ["le Pérou", "Lima"],
-      ["la Colombie", "Bogota"],
-      ["Cuba", "La Havane"],
-      ["l’Iran", "Téhéran"],
-      ["l’Arabie saoudite", "Riyad"],
-      ["le Népal", "Katmandou"],
-      ["la Mongolie", "Oulan-Bator"],
-      ["la Croatie", "Zagreb"],
-      ["la Roumanie", "Bucarest"],
-      ["la Bulgarie", "Sofia"],
-      ["la Serbie", "Belgrade"],
-      ["la Slovaquie", "Bratislava"],
-      ["la Slovénie", "Ljubljana"],
-      ["l’Estonie", "Tallinn"],
-      ["la Lettonie", "Riga"],
-      ["la Lituanie", "Vilnius"],
-      ["Madagascar", "Antananarivo"],
-      ["l’Éthiopie", "Addis-Abeba"],
-      ["le Ghana", "Accra"],
-      ["le Cameroun", "Yaoundé"],
-      ["le Mali", "Bamako"],
-      ["Haïti", "Port-au-Prince"],
-      ["la Jamaïque", "Kingston"],
-      ["le Venezuela", "Caracas"],
-      ["l’Équateur", "Quito"],
-      ["l’Uruguay", "Montevideo"],
-      ["le Paraguay", "Asuncion"],
-    ],
-    cap = (e) => e[0].replace(/^(la |le |les |l’)/, ""),
-    C = CAP.map((e) => e[1]),
-    P = CAP.map(cap);
-  CAP.forEach((e) => {
-    Q.push(["Quelle est la capitale de " + e[0] + " ?", [e[1], ...pk(C, e[1], 3)], ""]);
-    Q.push(["De quel pays " + e[1] + " est-elle la capitale ?", [cap(e), ...pk(P, cap(e), 3)], ""]);
-  });
-  const BB = [
-      ["de la vache", "Le veau"],
-      ["de la jument", "Le poulain"],
-      ["de la brebis", "L’agneau"],
-      ["de la chèvre", "Le chevreau"],
-      ["de la truie", "Le porcelet"],
-      ["de la chienne", "Le chiot"],
-      ["de la chatte", "Le chaton"],
-      ["de la lapine", "Le lapereau"],
-      ["de la cane", "Le caneton"],
-      ["de la poule", "Le poussin"],
-      ["de la biche", "Le faon"],
-      ["de la lionne", "Le lionceau"],
-      ["de l’ourse", "L’ourson"],
-      ["de la louve", "Le louveteau"],
-      ["du renard", "Le renardeau"],
-      ["de l’ânesse", "L’ânon"],
-      ["de l’oie", "L’oison"],
-      ["de l’éléphant", "L’éléphanteau"],
-      ["de la baleine", "Le baleineau"],
-      ["de la grenouille", "Le têtard"],
-      ["du cygne", "Le cygneau"],
-      ["de l’aigle", "L’aiglon"],
-      ["de la laie (sanglier)", "Le marcassin"],
-      ["du pigeon", "Le pigeonneau"],
-      ["de la souris", "Le souriceau"],
-    ],
-    B = BB.map((e) => e[1]);
-  BB.forEach((e) => Q.push(["Comment appelle-t-on le petit " + e[0] + " ?", [e[1], ...pk(B, e[1], 3)], ""]));
-  const CR = [
-      ["Le cerf", "brame"],
-      ["Le loup", "hurle"],
-      ["Le lion", "rugit"],
-      ["Le cheval", "hennit"],
-      ["La vache", "meugle"],
-      ["Le mouton", "bêle"],
-      ["Le chien", "aboie"],
-      ["Le chat", "miaule"],
-      ["L’âne", "brait"],
-      ["Le cochon", "grogne"],
-      ["La poule", "caquette"],
-      ["Le canard", "cancane"],
-      ["La grenouille", "coasse"],
-      ["Le corbeau", "croasse"],
-      ["Le hibou", "hulule"],
-      ["L’éléphant", "barrit"],
-      ["L’abeille", "bourdonne"],
-      ["La colombe", "roucoule"],
-      ["Le dindon", "glougloute"],
-      ["L’oie", "cacarde"],
-    ],
-    V = CR.map((e) => e[1]);
-  CR.forEach((e) => {
-    const a = e[0].toLowerCase();
-    Q.push([
-      "Quel verbe décrit le cri " +
-        (/^l’/.test(a) ? "de " + a : /^la /.test(a) ? "de " + a : "du " + a.slice(3)) +
-        " ?",
-      ["Il " + e[1], ...pk(V, e[1], 3).map((x) => "Il " + x)],
-      e[0] + " " + e[1] + ".",
-    ]);
-  });
-  for (let a = 3; a <= 9; a++)
-    for (let b = a; b <= 9; b++) {
-      const r = a * b,
-        d = lvShuf(
-          [r + a, r - a, r + b, r - b, r + 1, r - 1, r + 10].filter(
-            (x, i, A) => x > 0 && x !== r && A.indexOf(x) === i,
-          ),
-          R,
-        ).slice(0, 3);
-      Q.push(["Combien font " + a + " × " + b + " ?", ["" + r, ...d.map(String)], ""]);
-    }
-  return (QG0 = Q);
-}
 function qzDeck() {
   const e = qzPool();
   let t = st.get("qz:d", null);
@@ -111855,7 +112615,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1997 · gs1249";
+const APPV = "v1998 · gs1250";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -175980,6 +176740,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-20", "c", "❓", "Quiz : 161 nouvelles questions écrites à la main, chacune avec son explication, à la place des questions répétitives (capitales, cris d’animaux, tables).", "Quiz"],
     ["2026-12-20", "c", "🔤", "Jeux de mots : nouveau décor sous l’eau, avec le jeu dans un hublot de cuivre et un plateau cerclé de cuivre.", "Jeux de mots"],
     ["2026-12-19", "c", "🪨", "Ricochets : le lancer suit mieux ton geste. Le même geste donne toujours le même lancer, un lancer doux fait un petit rebond ou quelques-uns au lieu de couler, et un deuxième doigt ne dévie plus la pierre.", "Ricochets"],
     ["2026-12-19", "n", "🎱", "Billard : l’ordinateur prépare son coup suivant comme un vrai joueur (force et effet choisis pour bien placer la blanche), et de nouveaux sons pour les chocs, les bandes, les poches et la queue.", "Billard"],

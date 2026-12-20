@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-20", "c", "❓", "Quiz : 161 nouvelles questions écrites à la main, chacune avec son explication, à la place des questions répétitives (capitales, cris d’animaux, tables).", "Quiz"],
     ["2026-12-20", "c", "🔤", "Jeux de mots : nouveau décor sous l’eau, avec le jeu dans un hublot de cuivre et un plateau cerclé de cuivre.", "Jeux de mots"],
     ["2026-12-19", "c", "🪨", "Ricochets : le lancer suit mieux ton geste. Le même geste donne toujours le même lancer, un lancer doux fait un petit rebond ou quelques-uns au lieu de couler, et un deuxième doigt ne dévie plus la pierre.", "Ricochets"],
     ["2026-12-19", "n", "🎱", "Billard : l’ordinateur prépare son coup suivant comme un vrai joueur (force et effet choisis pour bien placer la blanche), et de nouveaux sons pour les chocs, les bandes, les poches et la queue.", "Billard"],
