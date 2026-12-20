@@ -86,10 +86,11 @@
   const hist = () => st.get("ds:h", {}) || {};
   const compte = (b) => (b ? Math.max(0, b.g ? +b.n || 0 : (b.lt || 0) - (b.t0 || 0)) : 0);
   function finir(b) {
-    const part = Math.max(b.f || 0, compte(b)),
-      H = Object.assign({}, hist(), { [b.w]: part });
+    const ici = Math.max(b.f || 0, compte(b)),
+      part = Math.max(ici, total(b.w, 0)),
+      H = Object.assign({}, hist(), { [b.w]: Math.max(part, hist()[b.w] || 0) });
     st.set("ds:h", Object.fromEntries(Object.entries(H).sort().slice(-60)));
-    const reste = part - (b.f || 0);
+    const reste = ici - (b.f || 0);
     reste > 0 && st.set("ds:po", (st.get("ds:po", []) || []).concat([{ w: b.w, n: reste, p: b.p ? 0 : 1 }]).slice(-6));
   }
   function calculer(sans) {
@@ -121,16 +122,38 @@
     const b = base();
     return b && b.w === semaine().w ? compte(b) : 0;
   };
-  /* dk = ma part dans mon profil (envoyée avec le reste du profil) */
+  /* dk = ma part dans mon profil (envoyée avec le reste du profil).
+     v1999 : le profil est commun à tous les appareils du compte ; chacun y met sa part sous son identifiant (dk.a)
+     et dk.n = la somme (socMerge). Avant, l'appareil qui publiait en dernier écrasait la part des autres. */
+  const appareil = () => {
+    let d = st.get("ds:dev", "");
+    /^[a-z0-9]{4,12}$/.test(d) || ((d = (Math.random().toString(36).slice(2) + "000000").slice(0, 8)), st.set("ds:dev", d));
+    return d;
+  };
   function publier(n) {
     try {
       const me = st.get("soc:me", null);
       if (!me || !me.code) return;
-      const w = semaine().w;
-      if (me.dk && me.dk.w === w && me.dk.n === n) return;
-      ((me.dk = { w, n }), st.set("soc:me", me));
+      const w = semaine().w,
+        D = appareil(),
+        o = me.dk && me.dk.w === w ? me.dk : null,
+        A = Object.assign({}, o && o.a);
+      if (o && D in A && A[D] >= n) return;
+      A[D] = Math.max(A[D] || 0, n);
+      const s = Object.values(A).reduce((x, y) => x + (+y || 0), 0);
+      ((me.dk = { w, n: Math.min(1e5, Math.max((o && +o.n) || 0, s)), a: A }), st.set("soc:me", me));
     } catch (e) {}
   }
+  /* ma part de la semaine w, tous mes appareils (profil) : au moins la part de cet appareil */
+  const total = (w = semaine().w, ici = part()) => {
+    try {
+      const me = st.get("soc:me", null),
+        k = me && me.dk && me.dk.w === w ? Math.floor(+me.dk.n) || 0 : 0;
+      return Math.max(ici, k);
+    } catch (e) {
+      return ici;
+    }
+  };
 
   /* ---------- compteur commun ---------- */
   const co = () => {
@@ -450,7 +473,7 @@
   /* « Ma part de la déco » sur mon profil */
   function profil() {
     const { d } = etat(),
-      n = part();
+      n = total();
     return `<button class="pt-btn ver ds-pf" data-a="dsOpen">${P().ci ? `<span class="pt-ci ds-ci" style="width:44px;height:44px">${d ? art(d) : P().IC.deco}</span>` : ""}<span><b>Ma part de la déco</b><small>${d ? (n ? n + (n > 1 ? " niveaux" : " niveau") + " cette semaine" : "Finis un niveau pour participer") : "La prochaine déco arrive bientôt"}</small></span></button>`;
   }
   /* amis visibles (non bloqués) et leur part de la semaine */
@@ -484,7 +507,7 @@
     envoyer(1);
     verifier(1);
     const { S, d, c, o, q, ok } = etat(),
-      moi = part();
+      moi = total();
     let h = `<div class="pt-corps ds">`;
     /* la déco en cours */
     h += d
@@ -583,5 +606,5 @@
       document.getElementById("tank") ? inv() : (act.tab("aqua"), setTimeout(inv, 80));
     },
   });
-  window.DSEM = { semaine, bornes, objectif, gagne, part, carte, profil, page, calculer, recaler, envoyer, lire, verifier, donner, bravo, decoDe, test: null, PAR, OMIN, MINP };
+  window.DSEM = { semaine, bornes, objectif, gagne, part, total, carte, profil, page, calculer, recaler, envoyer, lire, verifier, donner, bravo, decoDe, test: null, PAR, OMIN, MINP };
 })();

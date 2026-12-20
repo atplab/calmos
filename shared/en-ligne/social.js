@@ -212,8 +212,28 @@ function socMerge(e, t) {
       }
       /* déco de la semaine (deco-semaine.js) : dk = {w: semaine "AAAA-MM-JJ" (samedi, heure de l'Est), n: ma part} */
       if (e.dk && "object" == typeof e.dk && "string" == typeof e.dk.w && /^\d{4}-\d\d-\d\d$/.test(e.dk.w)) {
-        const n = Math.max(0, Math.min(1e5, Math.floor(+e.dk.n) || 0));
-        (!a.dk || e.dk.w > a.dk.w || (e.dk.w === a.dk.w && n > a.dk.n)) && (a.dk = { w: e.dk.w, n });
+        /* v1999 : a = part de chaque appareil du compte {appareil: n} ; n = la somme (au moins le plus haut n vu).
+           Avant, chaque appareil publiait sa propre part et le dernier écrit gagnait (80 sur le téléphone → 30 sur la tablette). */
+        const c = (x) => Math.max(0, Math.min(1e5, Math.floor(+x) || 0)),
+          n = c(e.dk.n),
+          A = {};
+        e.dk.a &&
+          "object" == typeof e.dk.a &&
+          Object.keys(e.dk.a)
+            .slice(0, 12)
+            .forEach((k) => /^[a-z0-9]{4,12}$/.test(k) && (A[k] = c(e.dk.a[k])));
+        if (!a.dk || e.dk.w > a.dk.w) a.dk = { w: e.dk.w, n, a: A };
+        else if (e.dk.w === a.dk.w) {
+          const M = Object.assign({}, a.dk.a);
+          for (const k in A) M[k] = Math.max(M[k] || 0, A[k]);
+          a.dk = { w: e.dk.w, n: Math.max(a.dk.n, n), a: M };
+        }
+        if (a.dk.a) {
+          const L = Object.entries(a.dk.a).sort((x, y) => y[1] - x[1]).slice(0, 8);
+          a.dk.a = Object.fromEntries(L);
+          a.dk.n = Math.min(1e5, Math.max(a.dk.n, L.reduce((s, x) => s + x[1], 0)));
+          L.length || delete a.dk.a;
+        }
       }
       /* défis entre amis (defis.js) : df = [{i, a, g, l, o, t, e, b, z, r, p, u}], le plus récent (u) gagne par défi */
       Array.isArray(e.df) &&

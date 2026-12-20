@@ -112615,7 +112615,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v1998 · gs1250";
+const APPV = "v1999 · gs1251";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -119888,8 +119888,28 @@ function socMerge(e, t) {
       }
       /* déco de la semaine (deco-semaine.js) : dk = {w: semaine "AAAA-MM-JJ" (samedi, heure de l'Est), n: ma part} */
       if (e.dk && "object" == typeof e.dk && "string" == typeof e.dk.w && /^\d{4}-\d\d-\d\d$/.test(e.dk.w)) {
-        const n = Math.max(0, Math.min(1e5, Math.floor(+e.dk.n) || 0));
-        (!a.dk || e.dk.w > a.dk.w || (e.dk.w === a.dk.w && n > a.dk.n)) && (a.dk = { w: e.dk.w, n });
+        /* v1999 : a = part de chaque appareil du compte {appareil: n} ; n = la somme (au moins le plus haut n vu).
+           Avant, chaque appareil publiait sa propre part et le dernier écrit gagnait (80 sur le téléphone → 30 sur la tablette). */
+        const c = (x) => Math.max(0, Math.min(1e5, Math.floor(+x) || 0)),
+          n = c(e.dk.n),
+          A = {};
+        e.dk.a &&
+          "object" == typeof e.dk.a &&
+          Object.keys(e.dk.a)
+            .slice(0, 12)
+            .forEach((k) => /^[a-z0-9]{4,12}$/.test(k) && (A[k] = c(e.dk.a[k])));
+        if (!a.dk || e.dk.w > a.dk.w) a.dk = { w: e.dk.w, n, a: A };
+        else if (e.dk.w === a.dk.w) {
+          const M = Object.assign({}, a.dk.a);
+          for (const k in A) M[k] = Math.max(M[k] || 0, A[k]);
+          a.dk = { w: e.dk.w, n: Math.max(a.dk.n, n), a: M };
+        }
+        if (a.dk.a) {
+          const L = Object.entries(a.dk.a).sort((x, y) => y[1] - x[1]).slice(0, 8);
+          a.dk.a = Object.fromEntries(L);
+          a.dk.n = Math.min(1e5, Math.max(a.dk.n, L.reduce((s, x) => s + x[1], 0)));
+          L.length || delete a.dk.a;
+        }
       }
       /* défis entre amis (defis.js) : df = [{i, a, g, l, o, t, e, b, z, r, p, u}], le plus récent (u) gagne par défi */
       Array.isArray(e.df) &&
@@ -176789,6 +176809,7 @@ body.calm.xs-medit .znvw::after {
     ["2026-12-20", "c", "⛵", "Bouchons au ponton : une petite poussée suffit pour avancer un bateau d’une case, un 2e doigt posé sur l’écran ne dérange plus le bateau que tu glisses, la sortie de Zeni ne compte plus comme un coup, et le niveau où tu en es s’ouvre tout de suite.", "Bouchons au ponton"],
     ["2026-12-20", "c", "🃏", "Carcaché : les adversaires Fort et Expert jouent enfin plus fort que Moyen (l’Expert compte les cartes et cherche les paires), tu choisis tes 2 cartes de départ, tu touches la défausse pour jeter une carte, une carte brille ✦ quand tu peux faire une paire, et les adversaires jouent plus vite.", "Carcaché"],
     ["2026-12-20", "c", "🏒", "Air hockey : ton maillet est plus gros et la table s’étire jusqu’aux bords de l’écran.", "Air hockey"],
+    ["2026-12-20", "c", "🪸", "Déco de la semaine : si tu joues sur plusieurs appareils, ta part les additionne tous et ne baisse plus quand tu changes d’appareil."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses.", "Bouteilles à la mer"],
@@ -246207,10 +246228,11 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
   const hist = () => st.get("ds:h", {}) || {};
   const compte = (b) => (b ? Math.max(0, b.g ? +b.n || 0 : (b.lt || 0) - (b.t0 || 0)) : 0);
   function finir(b) {
-    const part = Math.max(b.f || 0, compte(b)),
-      H = Object.assign({}, hist(), { [b.w]: part });
+    const ici = Math.max(b.f || 0, compte(b)),
+      part = Math.max(ici, total(b.w, 0)),
+      H = Object.assign({}, hist(), { [b.w]: Math.max(part, hist()[b.w] || 0) });
     st.set("ds:h", Object.fromEntries(Object.entries(H).sort().slice(-60)));
-    const reste = part - (b.f || 0);
+    const reste = ici - (b.f || 0);
     reste > 0 && st.set("ds:po", (st.get("ds:po", []) || []).concat([{ w: b.w, n: reste, p: b.p ? 0 : 1 }]).slice(-6));
   }
   function calculer(sans) {
@@ -246242,16 +246264,38 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
     const b = base();
     return b && b.w === semaine().w ? compte(b) : 0;
   };
-  /* dk = ma part dans mon profil (envoyée avec le reste du profil) */
+  /* dk = ma part dans mon profil (envoyée avec le reste du profil).
+     v1999 : le profil est commun à tous les appareils du compte ; chacun y met sa part sous son identifiant (dk.a)
+     et dk.n = la somme (socMerge). Avant, l'appareil qui publiait en dernier écrasait la part des autres. */
+  const appareil = () => {
+    let d = st.get("ds:dev", "");
+    /^[a-z0-9]{4,12}$/.test(d) || ((d = (Math.random().toString(36).slice(2) + "000000").slice(0, 8)), st.set("ds:dev", d));
+    return d;
+  };
   function publier(n) {
     try {
       const me = st.get("soc:me", null);
       if (!me || !me.code) return;
-      const w = semaine().w;
-      if (me.dk && me.dk.w === w && me.dk.n === n) return;
-      ((me.dk = { w, n }), st.set("soc:me", me));
+      const w = semaine().w,
+        D = appareil(),
+        o = me.dk && me.dk.w === w ? me.dk : null,
+        A = Object.assign({}, o && o.a);
+      if (o && D in A && A[D] >= n) return;
+      A[D] = Math.max(A[D] || 0, n);
+      const s = Object.values(A).reduce((x, y) => x + (+y || 0), 0);
+      ((me.dk = { w, n: Math.min(1e5, Math.max((o && +o.n) || 0, s)), a: A }), st.set("soc:me", me));
     } catch (e) {}
   }
+  /* ma part de la semaine w, tous mes appareils (profil) : au moins la part de cet appareil */
+  const total = (w = semaine().w, ici = part()) => {
+    try {
+      const me = st.get("soc:me", null),
+        k = me && me.dk && me.dk.w === w ? Math.floor(+me.dk.n) || 0 : 0;
+      return Math.max(ici, k);
+    } catch (e) {
+      return ici;
+    }
+  };
 
   /* ---------- compteur commun ---------- */
   const co = () => {
@@ -246571,7 +246615,7 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
   /* « Ma part de la déco » sur mon profil */
   function profil() {
     const { d } = etat(),
-      n = part();
+      n = total();
     return `<button class="pt-btn ver ds-pf" data-a="dsOpen">${P().ci ? `<span class="pt-ci ds-ci" style="width:44px;height:44px">${d ? art(d) : P().IC.deco}</span>` : ""}<span><b>Ma part de la déco</b><small>${d ? (n ? n + (n > 1 ? " niveaux" : " niveau") + " cette semaine" : "Finis un niveau pour participer") : "La prochaine déco arrive bientôt"}</small></span></button>`;
   }
   /* amis visibles (non bloqués) et leur part de la semaine */
@@ -246605,7 +246649,7 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
     envoyer(1);
     verifier(1);
     const { S, d, c, o, q, ok } = etat(),
-      moi = part();
+      moi = total();
     let h = `<div class="pt-corps ds">`;
     /* la déco en cours */
     h += d
@@ -246704,7 +246748,7 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
       document.getElementById("tank") ? inv() : (act.tab("aqua"), setTimeout(inv, 80));
     },
   });
-  window.DSEM = { semaine, bornes, objectif, gagne, part, carte, profil, page, calculer, recaler, envoyer, lire, verifier, donner, bravo, decoDe, test: null, PAR, OMIN, MINP };
+  window.DSEM = { semaine, bornes, objectif, gagne, part, total, carte, profil, page, calculer, recaler, envoyer, lire, verifier, donner, bravo, decoDe, test: null, PAR, OMIN, MINP };
 })();
 </script><script id="tpj">/* Tutoriels du port des amis (Social, étape 10 ; moteur : shared/ui/tutoriels-jeux.js).
    Un tutoriel par nouveauté, chacun avec son id TJ (« Passer » l'un ne marque pas les autres) :
