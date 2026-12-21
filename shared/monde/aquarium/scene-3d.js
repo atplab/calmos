@@ -348,9 +348,9 @@ const AQ3 = (() => {
     fondTheme(F);
     [SB.fog, SF.fog].forEach((f) => (f.userData = { b: F && F.brouillard ? F.brouillard : [8, 26] }));
     brouillard();
-    sandM.color.setRGB(S.m[0], S.m[1], S.m[2]);
+    sandM.color.setRGB(S.m[0], S.m[1], S.m[2]).multiplyScalar(0.84); /* sable moins éblouissant (v2009, demandé) */
     sandM.needsUpdate = true;
-    causM.forEach((m, i) => (m.opacity = [0.12, 0.08][i] * S.k * (P.caus == null ? 1 : P.caus)));
+    causM.forEach((m, i) => (m.opacity = [0.066, 0.044][i] * S.k * (P.caus == null ? 1 : P.caus)));
     rayK = P.ray == null ? 1 : P.ray;
     lumTheme(P.lum);
     moteM.color.set(P.mote || 0xc4f4ff);
@@ -480,6 +480,7 @@ const AQ3 = (() => {
     });
   }
   /* Atlantide : grande arche de pierre ; les poissons passent dessous (dessinée derrière et devant les animaux) */
+  const TASC = "#d2dbc2";
   function archeTex() {
     return tex(512, 512, (g, w, h) => {
       const P0 = ["#b8c7c0", "#8ea19c", "#647a78"], u = w / 100;
@@ -539,11 +540,28 @@ const AQ3 = (() => {
         g.bezierCurveTo(x - 3, y + l * 0.4, x + 3, y + l * 0.7, x - 1, y + l);
         g.stroke();
       });
-      g.fillStyle = "#e7dcc0";
-      g.beginPath();
-      g.ellipse(21, 100, 17, 4, 0, 0, TAU);
-      g.ellipse(79, 100, 17, 4, 0, 0, TAU);
-      g.fill();
+    });
+  }
+  /* sable au pied des colonnes (v2020, demandé) : petit tas aux bords fondus, de la teinte du sable du fond,
+     au lieu d'une ellipse beige aux bords nets qui faisait un « autre sable » */
+  function tasTex() {
+    return tex(256, 64, (g, w, h) => {
+      g.save();
+      g.translate(w / 2, h);
+      g.scale(w / 2, h);
+      const q = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      q.addColorStop(0, "rgba(255,255,255,1)");
+      q.addColorStop(0.55, "rgba(255,255,255,.85)");
+      q.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = q;
+      g.fillRect(-1, -1, 2, 1);
+      g.restore();
+      g.globalCompositeOperation = "source-atop";
+      const r = (() => { let a = 9; return () => ((a = (a * 16807) % 2147483647) / 2147483647); })();
+      for (let i = 0; i < 70; i++) {
+        g.fillStyle = r() < 0.5 ? "rgba(120,128,104,.35)" : "rgba(255,255,248,.5)";
+        g.fillRect(r() * w, h * (0.35 + r() * 0.65), 1.5, 1.5);
+      }
     });
   }
   function archeTheme(on) {
@@ -555,6 +573,17 @@ const AQ3 = (() => {
     arche = { b: mk(!1), f: mk(!0), z: -1.7 };
     SB.add(arche.b);
     SF.add(arche.f);
+    {
+      const tt = tasTex(), tg = new T.PlaneGeometry(1.5, 0.34).translate(0, 0.17, 0),
+        tm = new T.MeshBasicMaterial({ map: tt, transparent: !0, depthWrite: !1, color: new T.Color(TASC) });
+      [-1.015, 1.015].forEach((dx) => {
+        const me = new T.Mesh(tg, tm);
+        me.renderOrder = 2;
+        me.userData.dx = dx;
+        arche.f.add(me);
+        me.position.set(dx, -0.06, 0.12);
+      });
+    }
     placeArche();
   }
   function placeArche() {

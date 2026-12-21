@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-21", "c", "🌅", "Aquariums : des fonds plus beaux, avec un paysage plus proche et plus coloré, un sable plus doux et la lumière de la surface qui descend dans l’eau.", "Aquariums"],
     ["2026-12-21", "c", "🐠", "Aquariums : les bassins grandissent moins d’un aquarium à l’autre (Atlantide 1,1 × 1,1, Aquarium des étoiles 1,5 × 1,5), pour mieux voir tes poissons.", "Aquariums"],
     ["2026-12-21", "n", "🎆", "Quiz : 2 nouveaux sujets, Nouvel An (pendant les Fêtes) et Parler québécois, et 14 nouvelles questions dans chaque sujet. Toutes les questions ont été relues, les doublons retirés.", "Quiz"],
     ["2026-12-21", "c", "🫧", "Quiz : à la fin d’une série, Zeni te félicite avec ton score, et tu choisis de recommencer, de changer de quiz ou de revenir à l’accueil.", "Quiz"],

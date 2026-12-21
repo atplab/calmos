@@ -116346,7 +116346,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2019 · gs1272";
+const APPV = "v2020 · gs1273";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -180623,6 +180623,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-21", "c", "🌅", "Aquariums : des fonds plus beaux, avec un paysage plus proche et plus coloré, un sable plus doux et la lumière de la surface qui descend dans l’eau.", "Aquariums"],
     ["2026-12-21", "c", "🐠", "Aquariums : les bassins grandissent moins d’un aquarium à l’autre (Atlantide 1,1 × 1,1, Aquarium des étoiles 1,5 × 1,5), pour mieux voir tes poissons.", "Aquariums"],
     ["2026-12-21", "n", "🎆", "Quiz : 2 nouveaux sujets, Nouvel An (pendant les Fêtes) et Parler québécois, et 14 nouvelles questions dans chaque sujet. Toutes les questions ont été relues, les doublons retirés.", "Quiz"],
     ["2026-12-21", "c", "🫧", "Quiz : à la fin d’une série, Zeni te félicite avec ton score, et tu choisis de recommencer, de changer de quiz ou de revenir à l’accueil.", "Quiz"],
@@ -211785,6 +211786,108 @@ body.calm .tank .aqb.a3q span {
   Object.assign(AQFOND, { atlantide, zen, abysses, recif, etoiles, polaire });
 })();
 
+/* Fonds des aquariums plus beaux (v2009, demandé : pistes 1 à 4 des maquettes du 21 déc. 2026).
+   1. Décor peint rapproché : le paysage du fond descend et grandit jusqu'à la ligne des décors (moins de sable vide).
+   2. Relief et couleur : moins de brume sur les toiles (contraste et saturation), chaque thème garde sa vraie couleur.
+   (3. Sable moins éblouissant : dans scene-3d.js, theme().)
+   4. Lumière de surface : halo et larges faisceaux sur une toile .aq3r collée à la vitre, au-dessus de l'eau 3D et sous
+      les décors et les poissons ; plus discrète dans la Grotte abyssale et les Étoiles, immobile en mode calme. */
+(() => {
+  if (!window.AQFOND) return;
+  /* ordre des toiles : -4 plan lointain, -3 plan moyen, -2 massifs des côtés */
+  const RAP = { "-4": [4, 0.88], "-3": [4.5, 0.86] },
+    FILT = {
+      "-4": "contrast(1.25) saturate(1.25) brightness(0.96)",
+      "-3": "contrast(1.55) saturate(1.45) brightness(0.9)",
+      "-2": "contrast(1.5) saturate(1.4) brightness(0.88)",
+    };
+  const retouche = (c, f) => {
+    if (!c || !c.getContext || !f) return c;
+    const d = document.createElement("canvas");
+    d.width = c.width;
+    d.height = c.height;
+    const g = d.getContext("2d");
+    if (!g || !("filter" in g)) return c;
+    g.filter = f;
+    g.drawImage(c, 0, 0);
+    return d;
+  };
+  for (const id of Object.keys(AQFOND)) {
+    const f0 = AQFOND[id];
+    if (typeof f0 !== "function" || f0.beau) continue;
+    const f = function () {
+      const F = f0.apply(this, arguments);
+      if (!F) return F;
+      (F.plans || []).forEach((P) => {
+        const o = String(P.ordre), r = RAP[o];
+        if (r) (P.z += r[0]), (P.k = (P.k || 1) * r[1]);
+        P.c = retouche(P.c, FILT[o]);
+      });
+      if (F.cotes) F.cotes = F.cotes.map((c) => retouche(c, FILT["-2"]));
+      return F;
+    };
+    f.beau = 1;
+    AQFOND[id] = f;
+  }
+
+  /* ---------- 4 · lumière de surface ---------- */
+  const LUM = {
+    lagon: ["255,250,225", 1.3], atlantide: ["235,255,240", 1.3], zen: ["255,246,214", 1.3], abysses: ["120,240,230", 0.9],
+    recif: ["255,246,220", 1.3], etoiles: ["240,220,255", 1], polaire: ["240,250,255", 1.3], noel: ["240,250,255", 1.1],
+  };
+  const rng = (a) => () => ((a = (a * 16807) % 2147483647) / 2147483647);
+  /* dessin à 1/4 de la taille : l'agrandissement par le navigateur adoucit les bords des faisceaux */
+  function dessiner(cv, id, W, H) {
+    const q = 4, w = Math.max(8, Math.round(W / q)), h = Math.max(8, Math.round(H / q)), [col, k] = LUM[id] || ["235,248,255", 1.1];
+    cv.width = w;
+    cv.height = h;
+    const g = cv.getContext("2d"), r = rng(7);
+    g.clearRect(0, 0, w, h);
+    const hx = w * 0.38, hy = -h * 0.04, R = h * 0.5, ha = g.createRadialGradient(hx, hy, 0, hx, hy, R);
+    ha.addColorStop(0, `rgba(${col},${0.5 * k})`);
+    ha.addColorStop(0.4, `rgba(${col},${0.16 * k})`);
+    ha.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = ha;
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6; i++) {
+      const x0 = w * (0.05 + i * 0.17 + r() * 0.06), w0 = (14 + r() * 26) / q, w1 = w0 * (2.2 + r()), dx = h * 0.28, L = h * (0.55 + r() * 0.2),
+        a = (0.1 + r() * 0.12) * k, gr = g.createLinearGradient(0, 0, 0, L);
+      gr.addColorStop(0, `rgba(${col},${a})`);
+      gr.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = gr;
+      g.beginPath();
+      g.moveTo(x0, -2);
+      g.lineTo(x0 + w0, -2);
+      g.lineTo(x0 + w1 + dx, L);
+      g.lineTo(x0 + dx, L);
+      g.closePath();
+      g.fill();
+    }
+  }
+  const css = document.createElement("style");
+  css.textContent =
+    ".tank>.aq3r{opacity:0;transition:opacity .8s;mix-blend-mode:screen}.tank.g3on>.aq3r{opacity:1;animation:aq3rR 11s ease-in-out infinite alternate}" +
+    "@keyframes aq3rR{to{opacity:.78}}body.calm .tank>.aq3r{animation:none}.aqfs.gdn .tank>.aq3r,.tank:not(.g3)>.aq3r{display:none}";
+  document.head.appendChild(css);
+  let fait = "";
+  setInterval(() => {
+    const t = document.getElementById("tank");
+    if (!t || !t.classList.contains("g3")) return;
+    let cv = t.querySelector(":scope>.aq3r");
+    if (!cv) {
+      cv = document.createElement("canvas");
+      cv.className = "aq3 aq3r";
+      cv.setAttribute("aria-hidden", "true");
+      fait = "";
+    }
+    const ap = t.querySelector(":scope>.aq3t") || t.querySelector(":scope>.aq3b");
+    if (ap && cv.previousElementSibling !== ap) ap.after(cv);
+    const id = (typeof aqThemeW === "function" ? aqThemeW() : typeof aqRead === "function" && aqRead().w) || "",
+      W = cv.clientWidth || innerWidth, H = cv.clientHeight || innerHeight, cle = id + W + "x" + H;
+    if (cle !== fait) (fait = cle), dessiner(cv, id, W, H);
+  }, 400);
+})();
+
 /* Aquarium 3D — étape 1 (déc. 2026, d'après le prototype validé).
    Three.js r128 chargé à la demande (vendor/three-r128.min.js, sinon cdnjs).
    Deux toiles WebGL dans #tank :
@@ -212135,9 +212238,9 @@ const AQ3 = (() => {
     fondTheme(F);
     [SB.fog, SF.fog].forEach((f) => (f.userData = { b: F && F.brouillard ? F.brouillard : [8, 26] }));
     brouillard();
-    sandM.color.setRGB(S.m[0], S.m[1], S.m[2]);
+    sandM.color.setRGB(S.m[0], S.m[1], S.m[2]).multiplyScalar(0.84); /* sable moins éblouissant (v2009, demandé) */
     sandM.needsUpdate = true;
-    causM.forEach((m, i) => (m.opacity = [0.12, 0.08][i] * S.k * (P.caus == null ? 1 : P.caus)));
+    causM.forEach((m, i) => (m.opacity = [0.066, 0.044][i] * S.k * (P.caus == null ? 1 : P.caus)));
     rayK = P.ray == null ? 1 : P.ray;
     lumTheme(P.lum);
     moteM.color.set(P.mote || 0xc4f4ff);
@@ -212267,6 +212370,7 @@ const AQ3 = (() => {
     });
   }
   /* Atlantide : grande arche de pierre ; les poissons passent dessous (dessinée derrière et devant les animaux) */
+  const TASC = "#d2dbc2";
   function archeTex() {
     return tex(512, 512, (g, w, h) => {
       const P0 = ["#b8c7c0", "#8ea19c", "#647a78"], u = w / 100;
@@ -212326,11 +212430,28 @@ const AQ3 = (() => {
         g.bezierCurveTo(x - 3, y + l * 0.4, x + 3, y + l * 0.7, x - 1, y + l);
         g.stroke();
       });
-      g.fillStyle = "#e7dcc0";
-      g.beginPath();
-      g.ellipse(21, 100, 17, 4, 0, 0, TAU);
-      g.ellipse(79, 100, 17, 4, 0, 0, TAU);
-      g.fill();
+    });
+  }
+  /* sable au pied des colonnes (v2020, demandé) : petit tas aux bords fondus, de la teinte du sable du fond,
+     au lieu d'une ellipse beige aux bords nets qui faisait un « autre sable » */
+  function tasTex() {
+    return tex(256, 64, (g, w, h) => {
+      g.save();
+      g.translate(w / 2, h);
+      g.scale(w / 2, h);
+      const q = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      q.addColorStop(0, "rgba(255,255,255,1)");
+      q.addColorStop(0.55, "rgba(255,255,255,.85)");
+      q.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = q;
+      g.fillRect(-1, -1, 2, 1);
+      g.restore();
+      g.globalCompositeOperation = "source-atop";
+      const r = (() => { let a = 9; return () => ((a = (a * 16807) % 2147483647) / 2147483647); })();
+      for (let i = 0; i < 70; i++) {
+        g.fillStyle = r() < 0.5 ? "rgba(120,128,104,.35)" : "rgba(255,255,248,.5)";
+        g.fillRect(r() * w, h * (0.35 + r() * 0.65), 1.5, 1.5);
+      }
     });
   }
   function archeTheme(on) {
@@ -212342,6 +212463,17 @@ const AQ3 = (() => {
     arche = { b: mk(!1), f: mk(!0), z: -1.7 };
     SB.add(arche.b);
     SF.add(arche.f);
+    {
+      const tt = tasTex(), tg = new T.PlaneGeometry(1.5, 0.34).translate(0, 0.17, 0),
+        tm = new T.MeshBasicMaterial({ map: tt, transparent: !0, depthWrite: !1, color: new T.Color(TASC) });
+      [-1.015, 1.015].forEach((dx) => {
+        const me = new T.Mesh(tg, tm);
+        me.renderOrder = 2;
+        me.userData.dx = dx;
+        arche.f.add(me);
+        me.position.set(dx, -0.06, 0.12);
+      });
+    }
     placeArche();
   }
   function placeArche() {
