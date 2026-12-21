@@ -1145,6 +1145,7 @@ function pQuiz(e) {
     }
   };
   prendre(e);
+  "object" == typeof qzMu && (qzMu.lv = 0);
   frame("");
   montrer();
   ((act.qa = (e) => {
@@ -1164,8 +1165,10 @@ function pQuiz(e) {
       (snap = null));
     montrer();
     QZP.reponse(ok);
-    if (ok) ([523, 659, 784].forEach((e, t) => setTimeout(() => sfx(e, 0.5), 130 * t)), vib([20, 40, 20]));
-    else (sfx(262, 0.35), setTimeout(() => sfx(196, 0.5), 180), vib(60));
+    /* la musique du quiz (games/quiz/musique.js) monte avec la série et joue elle-même le son de réponse */
+    const mu = "object" == typeof qzMu && qzMu.rep(ok);
+    if (ok) (mu || [523, 659, 784].forEach((e, t) => setTimeout(() => sfx(e, 0.5), 130 * t)), vib([20, 40, 20]));
+    else (mu || (sfx(262, 0.35), setTimeout(() => sfx(196, 0.5), 180)), vib(60));
   }),
     /* question suivante sans redessiner l’écran : la foule et ses animations continuent */
     (act.qn = () => {
@@ -1173,6 +1176,7 @@ function pQuiz(e) {
       if (!$(".qzp")) return start("quiz", !1, 0);
       QZP.suivant();
       prendre();
+      fini && "object" == typeof qzMu && qzMu.fin();
       montrer(fini);
       keep();
       window.scrollTo(0, 0);

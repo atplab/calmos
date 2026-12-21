@@ -58,6 +58,7 @@ const PLT = [
   ["solitaire", "Patience au coin du feu", "Solitaire", plFn("soMus"), "#ffd08a", "#5a2a1a"],
   ["carcache", "Cartes cachées", "Carcaché", plFn("ccMus"), "#ffb0d0", "#4a1f5a"],
   ["airhockey", "Glisse sur la glace", "Air hockey", () => ahMus, "#bfe8ff", "#3a5aa8"],
+  ["quiz", "Swing de la Grande Bulle", "Quiz", plFn("qzMus"), "#8fd6d0", "#2f7f87"],
   ["billard", "Feutre vert", "Billard", plFn("blMus"), "#8ad8a0", "#1f4a3a"],
   [
     "cuisine",

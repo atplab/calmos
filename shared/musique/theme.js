@@ -24,6 +24,7 @@ function theme(e, t) {
     "function" == typeof cnlMus && cnlMus(PLK && !PLPA ? "canal" === PLK : "canal" === e && !t && !a),
     "function" == typeof nbMus && nbMus(PLK && !PLPA ? "neige" === PLK : "neige" === e && !t),
     "function" == typeof bzMus && bzMus(PLK && !PLPA ? "bulles" === PLK : "bulles" === e && !t && !a),
+    "function" == typeof qzMus && qzMus(PLK && !PLPA ? "quiz" === PLK : "quiz" === e && !t && !a),
     gfMus(PLK && !PLPA ? /^galac/.test(PLK) : "galac" === e && !t && !a),
     fiMus(PLK && !PLPA ? "flow" === PLK : "flow" === e && !t && !a),
     "function" == typeof fgMus && fgMus(PLK && !PLPA ? ["planetes", "fgeau", "fgorb"].includes(PLK) : "planetes" === e && !t && !a),
