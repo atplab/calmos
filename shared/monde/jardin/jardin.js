@@ -283,7 +283,7 @@
   function entete(s) {
     const n = niv(s.xp), pl = nbPlaces(s), occ = G(s).p.length, a = seuil(n), b = seuil(n + 1);
     const pc = Math.max(0, Math.min(100, Math.round(((s.xp - a) / (b - a)) * 100)));
-    return `<header class="top jdhd"><button class="jdbk" data-a="jdaq" aria-label="Retour à l’aquarium"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="jdti"><h1>${(JI[gc] || JARD[0]).n}</h1><small>Niveau ${n} · ${occ}/${pl} places<i class="jdnv"><i style="width:${pc}%"></i></i></small></div><div class="chip">🫧 ${FLX()}</div></header>`;
+    return `<header class="top jdhd"><button class="jdbk" data-a="jdaq" aria-label="Retour à l’aquarium"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="jdti"><h1>${(JI[gc] || JARD[0]).n}<i class="jdbeta">Bêta</i></h1><small>Niveau ${n} · ${occ}/${pl} places<i class="jdnv"><i style="width:${pc}%"></i></i></small></div><div class="chip">🫧 ${FLX()}</div></header>`;
   }
   /* barre du bas, dans le style de l'aquarium : boutons ronds à contour blanc, icônes au trait, grande pilule verte au centre */
   const IK = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -681,7 +681,7 @@
   /* ---------- Bassin : le jardin a son bouton ; les anciens onglets « Jardin » disparaissent ---------- */
   /* bouton à lui, sous le bouton Inventaire de l'aquarium (pas dans les onglets des aquariums) */
   const BTN =
-    '<button class="aqrb jdgo" data-a="jdopen" aria-label="Ouvrir le jardin"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/></svg></span><b>Jardin</b></button>';
+    '<button class="aqrb jdgo" data-a="jdopen" aria-label="Ouvrir le jardin"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/></svg><i class="jdbeta">Bêta</i></span><b>Jardin</b></button>';
   const _as = aquaScreen;
   aquaScreen = function () {
     const m = st.get("aq:md", "a");

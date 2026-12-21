@@ -306,6 +306,7 @@ Object.assign(LANGUES.en.mots, {
   "Mes plantes": "My plants",
   "Mes plantes ·": "My plants ·",
   "Jardin": "Garden",
+  "Bêta": "Beta",
   "Jardin 2": "Garden 2",
   "Lagon de corail": "Coral lagoon",
   "Jardin aquatique": "Water garden",
