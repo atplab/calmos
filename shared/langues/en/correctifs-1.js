@@ -2240,4 +2240,5 @@ Object.assign(LANGUES.en.mots, {
   "Le bocal brille de toutes ses décorations de Noël.": "The jar shines with all its Christmas decorations.",
   "Le bocal déborde de couleurs, quelle belle récolte !": "The jar is bursting with color, what a harvest!",
   "Coquillage": "Seashell",
+  "Aquarium : les poissons prennent vie. Les cardinaux, les danios et les poissons-hachettes nagent en bancs, deux poissons jouent parfois à se poursuivre, d’autres se reposent près des plantes, fouillent au pied des rochers ou se blottissent dans l’anémone. Ils sont vifs le matin, plus calmes le soir et dorment la nuit, avec des reflets de lumière, des bulles et du sable qui se soulève.": "Aquarium: your fish come to life. Cardinals, danios and hatchetfish swim in schools, two fish sometimes play chase, others rest by the plants, poke around the rocks or snuggle into the anemone. They are lively in the morning, calmer in the evening and sleep at night, with glints of light, bubbles and sand that stirs.",
 });

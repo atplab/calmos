@@ -43204,6 +43204,7 @@ Object.assign(LANGUES.en.mots, {
   "Le bocal brille de toutes ses décorations de Noël.": "The jar shines with all its Christmas decorations.",
   "Le bocal déborde de couleurs, quelle belle récolte !": "The jar is bursting with color, what a harvest!",
   "Coquillage": "Seashell",
+  "Aquarium : les poissons prennent vie. Les cardinaux, les danios et les poissons-hachettes nagent en bancs, deux poissons jouent parfois à se poursuivre, d’autres se reposent près des plantes, fouillent au pied des rochers ou se blottissent dans l’anémone. Ils sont vifs le matin, plus calmes le soir et dorment la nuit, avec des reflets de lumière, des bulles et du sable qui se soulève.": "Aquarium: your fish come to life. Cardinals, danios and hatchetfish swim in schools, two fish sometimes play chase, others rest by the plants, poke around the rocks or snuggle into the anemone. They are lively in the morning, calmer in the evening and sleep at night, with glints of light, bubbles and sand that stirs.",
 });
 
 /* Anglais : citations douces (Q), même ordre que le français. */
@@ -116346,7 +116347,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2020 · gs1273";
+const APPV = "v2021 · gs1274";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -180623,6 +180624,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-21", "n", "🐟", "Aquarium : les poissons prennent vie. Les cardinaux, les danios et les poissons-hachettes nagent en bancs, deux poissons jouent parfois à se poursuivre, d’autres se reposent près des plantes, fouillent au pied des rochers ou se blottissent dans l’anémone. Ils sont vifs le matin, plus calmes le soir et dorment la nuit, avec des reflets de lumière, des bulles et du sable qui se soulève.", "Aquariums"],
     ["2026-12-21", "c", "🌅", "Aquariums : des fonds plus beaux, avec un paysage plus proche et plus coloré, un sable plus doux et la lumière de la surface qui descend dans l’eau.", "Aquariums"],
     ["2026-12-21", "c", "🐠", "Aquariums : les bassins grandissent moins d’un aquarium à l’autre (Atlantide 1,1 × 1,1, Aquarium des étoiles 1,5 × 1,5), pour mieux voir tes poissons.", "Aquariums"],
     ["2026-12-21", "n", "🎆", "Quiz : 2 nouveaux sujets, Nouvel An (pendant les Fêtes) et Parler québécois, et 14 nouvelles questions dans chaque sujet. Toutes les questions ont été relues, les doublons retirés.", "Quiz"],
@@ -212486,7 +212488,7 @@ const AQ3 = (() => {
   function archeUpd(dt) {
     if (!arche || (archeT -= dt) > 0) return;
     archeT = rnd(7, 12);
-    const L = crs.filter((f) => !f.vis && !f.mange && !(f.pause > 0) && !(f.busy > 0) && !f.mode && f.tgt && Math.abs(f.pos.x - arche.x) < 3.2);
+    const L = crs.filter((f) => !f.suit && !f.vis && !f.mange && !(f.pause > 0) && !(f.busy > 0) && !f.mode && f.tgt && Math.abs(f.pos.x - arche.x) < 3.2);
     if (!L.length) return;
     const f = L[Math.floor(Math.random() * L.length)], av = f.pos.z > arche.z;
     f.tgt.set(arche.x + rnd(-0.35, 0.35), B.sy + rnd(0.9, 1.9), av ? arche.z - rnd(1, 1.6) : arche.z + rnd(1, 1.6));
@@ -212817,6 +212819,8 @@ const AQ3 = (() => {
     }
     /* v1782 (demandé) : la nage libre évite le bas de l'écran caché par les boutons et la barre de navigation
        (1 fois sur 10 seulement) ; les visites de décors, les repas et les animaux du fond ne passent pas par ici. */
+    /* v2008 : vie de l'aquarium (bancs, poursuites, décors, rythme de la journée, reflets, bulles, sable) */
+    const VIE = { k: 1, nuit: 0, matin: 0, rt: 0, jt: 22, jeu: null, refl: [] };
     let zbY = 0, zbT = -1e9;
     const zbP = new V3();
     const zoneBas = () => {
@@ -212860,7 +212864,7 @@ const AQ3 = (() => {
       const d = f.tgt.clone().sub(f.pos), dist = d.length();
       if (dist < 0.35 && f.boost <= 0 && !f.mange && f.mode !== "sig") pickT(f);
       /* repas : sprint, puis élan final sur le flocon */
-      const fon = f.mange && dist < 0.7, sp = f.spd * (f.boost > 0 ? (f.mange ? (fon ? 3.4 : 2.5) : 1.8) : 1);
+      const fon = f.mange && dist < 0.7, sp = f.spd * (f.boost > 0 ? (f.mange ? (fon ? 3.4 : 2.5) : 1.8) : 1) * (f.mange ? 1 : VIE.k);
       f.boost = Math.max(0, f.boost - dt);
       if (dist > 0.01) f.vel.lerp(d.normalize().multiplyScalar(sp), 1 - Math.exp(-dt * (f.mange ? (fon ? 5 : 2.2) : 1.1)));
       f.pos.addScaledVector(f.vel, dt);
@@ -212971,24 +212975,178 @@ const AQ3 = (() => {
       if (f.mange) return !1;
       if (f.mode === "hold") {
         f.hold -= dt;
-        if (f.rest && (f.zt = (f.zt || 0) - dt) < 0) (f.zt = 2.2), emote(f, "zzz");
-        if (f.hold <= 0) (f.mode = null), (f.rest = !1), pickT(f);
+        if (f.rest && (f.zt = (f.zt || 0) - dt) < 0) (f.zt = VIE.nuit ? 3 : 2.2), emote(f, "zzz");
+        if (f.deco === "anemone" && (f.wt = (f.wt || 0) - dt) < 0) (f.wt = rnd(1.2, 2.2)), (f.wig = Math.max(f.wig || 0, 0.6));
+        if (f.hold <= 0) (f.mode = null), (f.rest = !1), (f.deco = null), pickT(f);
         return !0;
       }
       if (f.mode === "go" && f.pos.distanceTo(f.tgt) < 0.45) {
         f.mode = "hold";
-        f.hold = f.rest ? 8 : 3.4;
+        f.hold = f.rest ? (VIE.nuit ? 14 : 8) : f.deco === "anemone" ? 10 : f.deco === "plante" ? 6 : f.deco === "cache" ? 3.5 : 3.4;
         f.zt = 0;
-        if (!f.rest) emote(f, Math.random() < 0.5 ? "heart" : "note");
+        if (f.deco === "cache" || (f.rest && f.pos.y - B.sy < 0.9)) poussiere(new V3(f.pos.x, B.sy + 0.12, f.pos.z), 5);
+        if (f.deco === "anemone") emote(f, "heart");
+        else if (!f.rest && !f.deco) emote(f, Math.random() < 0.5 ? "heart" : "note");
         return !0;
       }
       if (!f.mode && f.bt < 0) {
-        f.bt = f.curious ? rnd(10, 18) : rnd(18, 32);
+        f.bt = VIE.nuit ? rnd(8, 16) : f.curious ? rnd(10, 18) : rnd(18, 32);
         f.mode = "go";
-        if (f.sieste && Math.random() < f.sieste) (f.rest = !0), f.tgt.set(T.MathUtils.clamp(f.pos.x, -B.x, B.x), B.y0 - 0.35, rnd(-1.5, 0.5));
+        f.deco = null;
+        const s0 = f.sieste !== undefined ? f.sieste : f.cid === "tortue" ? 0.5 : 0, ss = VIE.nuit ? Math.max(s0, 0.65) : s0;
+        const dc = nageur(f) && Math.random() < (VIE.nuit ? 0.45 : 0.5) ? decoCible(f) : null;
+        if (dc) f.tgt.copy(dc.p), (f.deco = dc.k), (f.rest = VIE.nuit && dc.k !== "cache");
+        else if (ss && Math.random() < ss) (f.rest = !0), f.tgt.set(T.MathUtils.clamp(f.pos.x, -B.x, B.x), B.y0 - 0.35, rnd(-1.5, 0.5));
         else f.tgt.set(rnd(-B.x * 0.6, B.x * 0.6), rnd(B.y0 + 0.9, Math.max(B.y0 + 1, B.y1 - 1)), 2.4);
       }
       return !1;
+    }
+    /* nageurs : poissons qui jouent et visitent les décors (pas les animaux lents ou du fond) */
+    const LENT = new Set(["tortue", "meduse", "hippo", "bhippo", "lamantin", "requinb", "crabe", "homard", "etoile", "limace", "bernard", "crevette", "cory", "ancistrus", "pieuvre", "seiche", "axolotl", "kombucha"]);
+    const nageur = (f) => !f.suit && (f.spd || 0) >= 0.22 && !LENT.has(f.cid);
+    const DPL = new Set(["algues", "anubias", "cabomba", "caulerpa", "corail", "cornecerf", "dulse", "eponge", "fougere", "gorgone", "halimeda", "laminaire", "plume", "posidonie", "sargasse", "ulve", "vallis", "zostere", "zoanthe", "cerveau", "cuir", "foret", "roseaulum"]);
+    const DCA = new Set(["rocher", "chateau", "coffre", "coffremarais", "ancre", "coquillage", "champi", "igloo", "pontonpeche"]);
+    /* un décor 2D visible devient un point du bassin 3D : se reposer près d'une plante, fouiller au pied d'un rocher, se blottir dans l'anémone */
+    function decoCible(f) {
+      if (!tank || !C) return null;
+      const R = fenR(), lim = zoneBas(), L = [];
+      tank.querySelectorAll(".dc[data-id]").forEach((el) => {
+        const id = el.dataset.id, k = id === "anemone" ? "anemone" : DPL.has(id) ? "plante" : DCA.has(id) ? "cache" : null;
+        if (!k) return;
+        const r = el.getBoundingClientRect();
+        if (r.width < 8 || r.right < R.left + 20 || r.left > R.right - 20 || r.top > lim || r.bottom < R.top) return;
+        L.push({ k, r });
+      });
+      if (!L.length) return null;
+      const cl = f.cid === "clown" || f.cid === "bclown", an = L.filter((d) => d.k === "anemone");
+      const d = cl && an.length && Math.random() < 0.75 ? an[Math.floor(Math.random() * an.length)] : (L.filter((d) => d.k !== "anemone").sort(() => Math.random() - 0.5)[0] || null);
+      if (!d) return null;
+      const x = d.r.left + d.r.width * (0.5 + rnd(-0.15, 0.15)), y = Math.min(lim - 10, d.r.top + d.r.height * (d.k === "cache" ? 0.78 : d.k === "anemone" ? 0.42 : rnd(0.3, 0.55)));
+      const nx = ((x - R.left) / R.width) * 2 - 1, ny = -((y - R.top) / R.height) * 2 + 1;
+      const dv = new V3(nx, ny, 0.5).unproject(C).sub(C.position).normalize(), z = rnd(-1.3, 0.2), p = C.position.clone().addScaledVector(dv, (z - C.position.z) / dv.z);
+      p.x = T.MathUtils.clamp(p.x, -B.x, B.x);
+      p.y = T.MathUtils.clamp(p.y, B.sy + 0.3, B.y1);
+      return { k: d.k, p };
+    }
+    /* banc : les compagnons suivent le meneur, se resserrent et s'écartent doucement */
+    const SLOT = [[-0.62, 0.2, 0.42], [-0.66, -0.18, -0.44], [-1.15, 0.05, 0.03]], YA = new V3(0, 1, 0), vS = new V3(), vD = new V3();
+    function suivre(f, dt, turn) {
+      const L = f.suit;
+      if (!L || !crs.includes(L)) return (f.suit = null), steer(f, dt, turn);
+      const t = Gt.value, s = L.sc || 1, j = f.slot || 0, occ = L.mode || L.vis || L.mange || L.pause > 0 || L.busy > 0;
+      if (occ) {
+        const a = t * (L.rest ? 0.15 : 0.35) + (j * TAU) / 3, rr = L.rest ? 0.45 : 0.7;
+        f.tgt.set(L.pos.x + Math.cos(a) * rr * s, L.pos.y + (L.rest ? 0.04 : 0.14) * Math.sin(t * 0.6 + j), L.pos.z + Math.sin(a) * rr * 0.8 * s - (L.vis ? 0.7 : 0));
+      } else {
+        const sl = SLOT[j % 3], br = 1 + 0.28 * Math.sin(t * 0.45 + j * 1.7);
+        vS.set(sl[0], sl[1] + 0.05 * Math.sin(t * 0.9 + j), sl[2] * br).applyAxisAngle(YA, L.yaw || 0).multiplyScalar(s * br);
+        f.tgt.copy(L.pos).add(vS);
+      }
+      vD.copy(f.tgt).sub(f.pos).multiplyScalar(1.4);
+      if (!occ) vD.addScaledVector(L.vel, 0.9);
+      for (const o of [L, ...(L.banc || [])]) {
+        if (o === f) continue;
+        vS.copy(f.pos).sub(o.pos);
+        const d = vS.length(), m = 0.34 * s;
+        if (d > 0.001 && d < m) vD.addScaledVector(vS, ((m - d) / d) * 3);
+      }
+      const mx = (f.spd || 0.3) * 2.2 * (L.mange ? 1.4 : VIE.k);
+      if (vD.length() > mx) vD.setLength(mx);
+      f.vel.lerp(vD, 1 - Math.exp(-dt * 2.2));
+      f.pos.addScaledVector(f.vel, dt);
+      f.pos.y = T.MathUtils.clamp(f.pos.y, B.y0 - 0.45, B.y1 + 0.4);
+      if (Math.hypot(f.vel.x, f.vel.z) > 0.05) f.ty = Math.atan2(-f.vel.z, f.vel.x);
+      return face(f, dt, f.ty === undefined ? f.yaw : f.ty, turn);
+    }
+    const okJeu = (f) => crs.includes(f) && !f.vis && !f.mange && !f.mode && !(f.busy > 0) && !(f.pause > 0);
+    const bubM = new T.SpriteMaterial({ map: bubT, transparent: !0, depthWrite: !1, opacity: 0.8 });
+    const FWD = new V3(), PT = new V3();
+    function vieUpd(dt, anim) {
+      /* rythme de la journée (heure réelle et ciel choisi) : vifs le matin, plus lents le soir, endormis la nuit */
+      if ((VIE.rt -= dt) < 0) {
+        VIE.rt = 2;
+        let s = { s: 1, h: 12 };
+        try {
+          typeof aqSky === "function" && (s = aqSky());
+        } catch (x) {}
+        VIE.nuit = s.s < 0.25 ? 1 : 0;
+        VIE.matin = !VIE.nuit && s.h >= 5 && s.h < 11 ? 1 : 0;
+        VIE.cible = VIE.nuit ? 0.62 : VIE.matin ? 1.1 : s.h >= 16 ? 0.85 : 1;
+      }
+      VIE.k += ((VIE.cible || 1) - VIE.k) * Math.min(1, dt * 0.4);
+      if (!anim) return;
+      /* poursuite joueuse : l'un suit l'autre, l'autre file, puis ils échangent les rôles */
+      const J = VIE.jeu;
+      if (J) {
+        J.t += dt;
+        if (!okJeu(J.a) || !okJeu(J.b) || J.t > J.L) {
+          okJeu(J.a) && emote(J.a, "note");
+          okJeu(J.b) && emote(J.b, "heart");
+          VIE.jeu = null;
+        } else {
+          if (!J.sw && J.t > J.L / 2) (J.sw = 1), ([J.a, J.b] = [J.b, J.a]), (J.a.boost = 0.8), pickT(J.a);
+          const a = J.a, b = J.b;
+          a.bt = Math.max(a.bt || 0, 3);
+          b.bt = Math.max(b.bt || 0, 3);
+          FWD.copy(a.vel);
+          FWD.lengthSq() < 0.01 ? FWD.set(Math.cos(a.yaw), 0, -Math.sin(a.yaw)) : FWD.normalize();
+          b.tgt.copy(a.pos).addScaledVector(FWD, -0.55 * (a.sc || 1));
+          b.boost = Math.max(b.boost, 0.25);
+          if ((J.esq -= dt) < 0 && b.pos.distanceTo(a.pos) < 0.8) (J.esq = 1.4), (a.boost = 0.7), pickT(a);
+        }
+      } else if ((VIE.jt -= dt) < 0) {
+        VIE.jt = VIE.matin ? rnd(18, 30) : rnd(30, 55);
+        if (!VIE.nuit) {
+          const L = crs.filter((f) => nageur(f) && libre(f));
+          if (L.length > 1) {
+            const a = L[Math.floor(Math.random() * L.length)];
+            let b = null, bd = 3.5;
+            L.forEach((o) => {
+              const d = o !== a ? o.pos.distanceTo(a.pos) : 1e9;
+              if (d < bd) (bd = d), (b = o);
+            });
+            if (b) VIE.jeu = { a, b, t: 0, L: rnd(7, 10), esq: 0, sw: 0 }, emote(b, "note");
+          }
+          /* personne de libre pour jouer : on réessaie un peu plus tard */
+          if (!VIE.jeu) VIE.jt = rnd(3, 6);
+        }
+      }
+      /* petits détails : bulles quand on accélère, sable qui se soulève, reflets de lumière sur les écailles */
+      const jourK = typeof GS === "number" ? GS : 1;
+      for (const f of crs) {
+        if (!f.g || f.vis) continue;
+        const v = f.vel.length(), sc = f.sc || 1;
+        if (v > (f.spd || 0.3) * 1.45 && v > 0.3 && fxs.length < 110 && (f.bbT = (f.bbT || 0) - dt) < 0) {
+          f.bbT = 0.1;
+          FWD.copy(f.vel).normalize();
+          const sp = new T.Sprite(bubM.clone());
+          sp.position.copy(f.pos).addScaledVector(FWD, -(f.avant || 0.6) * sc * 0.9);
+          sp.scale.setScalar(0.02);
+          SF.add(sp);
+          fxs.push({ sp, t: 0, L: rnd(0.9, 1.4), d: new V3(rnd(-0.06, 0.06), rnd(0.35, 0.6), rnd(-0.04, 0.04)), s: rnd(0.05, 0.085), o: 0.8 });
+        }
+        if (f.pos.y - B.sy < 0.8 && v > 0.15 && fxs.length < 110 && (f.ssT = (f.ssT || 0) - dt) < 0) (f.ssT = 0.7), poussiere(PT.set(f.pos.x, B.sy + 0.12, f.pos.z), 3);
+        if (jourK > 0.35 && (f.rfT = f.rfT === undefined ? rnd(2, 9) : f.rfT - dt) < 0) {
+          f.rfT = rnd(6, 13);
+          if (VIE.refl.length < 6) {
+            const sp = lueur("#fff6dc");
+            SF.add(sp);
+            VIE.refl.push({ f, sp, t: 0, L: 0.9, a: (f.avant || 0.6) * 0.55, s: 0.32 * sc, o: 0.45 * jourK });
+          }
+        }
+      }
+      for (let i = VIE.refl.length - 1; i >= 0; i--) {
+        const q = VIE.refl[i];
+        q.t += dt;
+        const k = q.t / q.L;
+        if (k >= 1 || !q.f.g.parent) {
+          SF.remove(q.sp), q.sp.material.dispose(), VIE.refl.splice(i, 1);
+          continue;
+        }
+        q.sp.position.copy(q.f.g.localToWorld(PT.set(q.a * (1 - 2 * k), 0.14 + 0.04 * Math.sin(k * Math.PI), 0.12)));
+        q.sp.scale.set(q.s * 0.7, q.s * 0.32, 1);
+        q.sp.material.opacity = q.o * Math.sin(k * Math.PI);
+      }
     }
     function act(f, dt, turn) {
       if (f.vis) return visUpd(f, dt);
@@ -212998,11 +213156,13 @@ const AQ3 = (() => {
         f.pos.addScaledVector(f.vel, dt);
         return face(f, dt, f.yaw, 1);
       }
+      if (f.suit) return suivre(f, dt, turn);
       manger(f, dt);
       if (behave(f, dt)) {
         f.vel.multiplyScalar(Math.exp(-dt * 3));
+        if (f.deco && f.mode === "hold") f.pos.y += Math.sin(Gt.value * 1.3 + (f.slot || 0) + f.pos.x) * 0.05 * dt;
         f.pos.addScaledVector(f.vel, dt);
-        return face(f, dt, f.rest ? f.yaw : -Math.PI / 2, 1.5);
+        return face(f, dt, f.rest || f.deco ? f.yaw : -Math.PI / 2, 1.5);
       }
       return steer(f, dt, turn);
     }
@@ -213295,22 +213455,26 @@ const AQ3 = (() => {
     return {
       T, V3, tex, GM, rnd, TAU, G: Gt, B, eye, EG, EM, CHEEK_G, CHEEK_M, SMILE_G, SMILE_M, addRim, emote, burst, burstUpd,
       act, steer, face, pickT, rollAng, blinkUpd, shadowUpd, place, hitOn, food, np, nG, NN,
-      bump, libre, sigPret, bouchePt, aMoi, poussiere, lueur, fxUpd, onde, propre, marque, visite, visUpd, depart, finVis, bec, SF, calme,
+      bump, libre, sigPret, bouchePt, aMoi, poussiere, lueur, fxUpd, vieUpd, VIE, onde, propre, marque, visite, visUpd, depart, finVis, bec, SF, calme,
     };
   }
 
   /* ---------- animaux : synchronisés avec l'aquarium (catalogue inchangé) ---------- */
+  const BANC = new Set(["cardinal", "danio", "hachette"]);
   function sync(e) {
     const on = new Set(aqOn(e).map((x) => x.id).filter((id) => A.especes[id]));
     for (const id in A.anim)
       if (!on.has(id)) {
         const f = A.anim[id];
-        K.finVis(f);
-        f.dispose && f.dispose();
-        SF.remove(f.g);
-        SF.remove(f.sh);
-        for (let i = hits.length - 1; i >= 0; i--) if (hits[i].userData.c === f) hits.splice(i, 1);
-        crs.splice(crs.indexOf(f), 1);
+        [f, ...(f.banc || [])].forEach((f) => {
+          K.finVis(f);
+          f.dispose && f.dispose();
+          SF.remove(f.g);
+          SF.remove(f.sh);
+          for (let i = hits.length - 1; i >= 0; i--) if (hits[i].userData.c === f) hits.splice(i, 1);
+          const i = crs.indexOf(f);
+          i >= 0 && crs.splice(i, 1);
+        });
         delete A.anim[id];
       }
     on.forEach((id) => {
@@ -213319,6 +213483,18 @@ const AQ3 = (() => {
         const f = A.especes[id](K);
         f.cid = id;
         A.anim[id] = f;
+        /* v2008 : bancs, trois compagnons nagent avec le meneur */
+        if (BANC.has(id)) {
+          f.banc = [];
+          for (let j = 0; j < 3; j++) {
+            const s = A.especes[id](K);
+            Object.assign(s, { cid: id, suit: f, slot: j, curious: !1 });
+            s.sc = (s.sc || 1) * 0.88;
+            s.g.scale.multiplyScalar(0.88);
+            s.pos.copy(f.pos).add(new V3(rnd(-0.5, 0.5), rnd(-0.3, 0.3), rnd(-0.4, 0.4)));
+            f.banc.push(s);
+          }
+        }
       } catch (x) {
         console.warn("AQ3", id, x);
       }
@@ -213547,6 +213723,7 @@ const AQ3 = (() => {
     if (!rc.r.ray.intersectPlane(pl, hit)) return;
     let best = null, bd = 1e9;
     crs.forEach((f) => {
+      if (f.suit) return;
       const d = f.pos.distanceTo(hit);
       if (d < bd) (bd = d), (best = f);
     });
@@ -213951,6 +214128,7 @@ const AQ3 = (() => {
     emoUpd(dt);
     haloUpd();
     anim && archeUpd(dt);
+    K.vieUpd(dt, anim);
     const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);
     agite = busy || emos.length || crs.some((f) => f.vis || f.mange || f.mode || f.busy > 0 || f.tapQ > 0);
     if (crs.length || emos.length || busy || arche) {
