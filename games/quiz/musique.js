@@ -386,13 +386,14 @@ var qzMu = {
         (this.T = setTimeout(() => this.loop(), 110))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.45 : 0, AC.currentTime, 0.6);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.45 : 0, AC.currentTime, e && this.on ? 0.6 : 0.08);
   },
   set(e) {
     (e = !!e) !== this.on &&
       ((this.on = e),
       e
-        ? (Date.now() - (this.off || 0) > 45e3 && ((this.k = 0), (this.lv = 0)), (this.nx = 0), this.build(), this.loop())
+        ? /* on garde nx : au retour au salon (arrêt puis reprise aussitôt), la boucle repart après les notes déjà prévues, sans les jouer en double */
+          (Date.now() - (this.off || 0) > 45e3 && ((this.k = 0), (this.lv = 0), (this.nx = 0)), this.build(), this.loop())
         : (clearTimeout(this.T), (this.off = Date.now())),
       void 0 !== AC && AC && void 0 !== music && music && apply());
   },

@@ -95806,13 +95806,14 @@ var qzMu = {
         (this.T = setTimeout(() => this.loop(), 110))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.45 : 0, AC.currentTime, 0.6);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.45 : 0, AC.currentTime, e && this.on ? 0.6 : 0.08);
   },
   set(e) {
     (e = !!e) !== this.on &&
       ((this.on = e),
       e
-        ? (Date.now() - (this.off || 0) > 45e3 && ((this.k = 0), (this.lv = 0)), (this.nx = 0), this.build(), this.loop())
+        ? /* on garde nx : au retour au salon (arrêt puis reprise aussitôt), la boucle repart après les notes déjà prévues, sans les jouer en double */
+          (Date.now() - (this.off || 0) > 45e3 && ((this.k = 0), (this.lv = 0), (this.nx = 0)), this.build(), this.loop())
         : (clearTimeout(this.T), (this.off = Date.now())),
       void 0 !== AC && AC && void 0 !== music && music && apply());
   },
@@ -116756,7 +116757,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2024 · gs1277";
+const APPV = "v2025 · gs1278";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -181036,6 +181037,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-21", "f", "🎷", "Quiz : en revenant au salon, la musique ne joue plus en double pendant une seconde.", "Quiz"],
     ["2026-12-21", "n", "🎷", "Quiz : une musique swing qui grandit à chaque bonne réponse de suite, avec la foule de Zeni qui bat la mesure et des applaudissements à la fin.", "Quiz"],
     ["2026-12-21", "c", "🌿", "Jardin : une pastille « Bêta » rappelle qu’il n’est pas encore fini."],
     ["2026-12-21", "c", "🐠", "Aquarium : plus de clignotement quand tu fais glisser la vue."],
