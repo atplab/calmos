@@ -1068,7 +1068,7 @@ function qzDeck(c) {
   const ids = qzIds(c),
     k = "qz:d:" + c;
   let t = st.get(k, null);
-  if (!t || !Array.isArray(t.o) || t.n !== ids.length || !Number.isInteger(t.i) || t.i < 0 || t.i >= t.o.length || t.o.some((x) => !ids.includes(x))) {
+  if (!t || !Array.isArray(t.o) || t.n !== ids.length || !Number.isInteger(t.i) || t.i < 0 || t.i > t.o.length || t.o.some((x) => !ids.includes(x))) {
     const a = t && Array.isArray(t.o) && t.o.length ? t.o[Math.min(t.o.length - 1, Math.max(0, (t.i || 0) - 1))] : "";
     const o = ids.length && ids.every((x) => x[0] === "d") ? [1, 2, 3].flatMap((n) => sh(ids.filter((x) => QZD[+x.slice(1)][3] === n))) : sh(ids);
     ((t = { n: ids.length, i: 0, o }), o.length > 1 && o[0] === a && o.push(o.shift()), st.set(k, t));
@@ -1080,10 +1080,18 @@ const qzImg = (code) =>
 function pQuiz(e) {
   const c = qzCat(),
     nom = qzNom(c);
-  let id, n, s, o, fait, ok, choix, pos, tot;
+  let id, n, s, o, fait, ok, choix, pos, tot, fini, bonnes;
   const prendre = (e) => {
     const t = qzDeck(c);
     ((pos = t.i + 1), (tot = t.o.length));
+    /* série finie : écran de bravo (QZP.fin), la pioche reste au bout jusqu’à « Recommencer » */
+    fini = t.i >= t.o.length;
+    bonnes = t.b || 0;
+    if (fini) {
+      fait = !1;
+      snap = null;
+      return;
+    }
     id = e && typeof e.id === "string" && e.c === c && qzAt(e.id) ? e.id : t.o[t.i];
     s = qzAt(id);
     n = e && Array.isArray(e.o) && 4 === e.o.length && [0, 1, 2, 3].every((t) => e.o.includes(t)) ? e.o : sh([0, 1, 2, 3]);
@@ -1107,9 +1115,17 @@ function pQuiz(e) {
         : "",
     };
   };
-  const montrer = () => {
+  const montrer = (fete) => {
     const sec = $(".play.pg-quiz");
     if (!sec) return;
+    if (fini) {
+      QZP.fin(sec, { nom, bonnes, tot }, fete);
+      const tl = $(".top .tl");
+      tl && (tl.textContent = nom);
+      const b = $(".qz-re");
+      b && b.focus({ preventScroll: !0 });
+      return;
+    }
     QZP.monte(sec, Q());
     const tl = $(".top .tl");
     tl && (tl.textContent = nom);
@@ -1130,6 +1146,7 @@ function pQuiz(e) {
     ((fait = !0), (choix = t), (ok = t === o), ok && ((fl += 1), st.set("fl", fl), styGain(1)));
     const a = qzDeck(c);
     ((a.i = Math.min(a.o.length, a.i + 1)),
+      ok && (a.b = (a.b || 0) + 1),
       st.set("qz:d:" + c, a),
       st.set("qz:vu", [...qzVus().add(id)]),
       ok && st.set("qz:ok", [...new Set(st.get("qz:ok", [])).add(id)]),
@@ -1145,6 +1162,17 @@ function pQuiz(e) {
     /* question suivante sans redessiner l’écran : la foule et ses animations continuent */
     (act.qn = () => {
       if (!fait) return;
+      if (!$(".qzp")) return start("quiz", !1, 0);
+      QZP.suivant();
+      prendre();
+      montrer(fini);
+      keep();
+      window.scrollTo(0, 0);
+    }),
+    /* fin de série : on repart pour un tour, la foule reste */
+    (act.qzRe = () => {
+      if (!fini) return;
+      st.set("qz:d:" + c, null);
       if (!$(".qzp")) return start("quiz", !1, 0);
       QZP.suivant();
       prendre();

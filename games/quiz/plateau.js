@@ -308,7 +308,16 @@ const FOULEF = (() => {
     rz = setTimeout(ajusteTout, 150);
   });
   /* pose le plateau dans la section du jeu (la foule n’est dessinée qu’à l’arrivée sur l’écran) */
-  const monte = (sec, Q) => {
+  /* fin d'une série : Zeni dit bravo, le score, « Recommencer » à la place de « Suivant »,
+     « Changer de quiz » (salon) et « Accueil » à la place des réponses */
+  const ICO_SALON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4.2"/><circle cx="16.5" cy="8" r="3.2"/><circle cx="14" cy="16" r="4.6"/></svg>';
+  const ICO_MAISON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>';
+  const ecranFin = (F) => {
+    const r = F.tot ? F.bonnes / F.tot : 0,
+      mot = r >= 0.9 ? "Presque parfait, la foule est en délire !" : r >= 0.6 ? "Très beau score !" : "Chaque série t’apprend quelque chose.";
+    return `<span class="x-num">${T("Série terminée")}</span>${bulle("ok", T("Bravo !").toUpperCase())}<div class="x-dit"><div class="x-res qz-fin" role="status" aria-live="polite"><span class="x-tx"><b>${T("Tu as fini : {nom}", { nom: F.nom })}</b><span class="qz-sc">${F.bonnes} / ${F.tot}</span> ${T(F.bonnes > 1 ? "bonnes réponses" : "bonne réponse")}. ${T(mot)}</span></div><button class="re x-sv x-sv0 qz-next qz-re" data-a="qzRe"><span>${T("Recommencer")}</span>${CHEV}</button></div><div class="x-sp"></div><div class="x-rep qz-ch qz-finb" role="group" aria-label="${T("Et maintenant ?")}"><button class="qz-b" data-a="pick"><i>${ICO_SALON}</i><span class="x-tx">${T("Changer de quiz")}</span></button><button class="qz-b" data-a="tab" data-v="games"><i>${ICO_MAISON}</i><span class="x-tx">${T("Accueil")}</span></button></div>`;
+  };
+  const monte = (sec, Q, html) => {
     let p = sec.querySelector(".qzp");
     if (!p) {
       E.rep = "";
@@ -319,7 +328,7 @@ const FOULEF = (() => {
       p = sec.querySelector(".qzp");
       espion();
     }
-    p.querySelector(".qzp-dyn").innerHTML = ecran(Q);
+    p.querySelector(".qzp-dyn").innerHTML = html || ecran(Q);
     ajusteTout();
     try {
       document.fonts && document.fonts.ready.then(ajusteTout);
@@ -350,5 +359,18 @@ const FOULEF = (() => {
     if (ACTIFS.size || VENUS.size) return;
     E.rempl = FOULEF.distribue();
   };
-  return { ecran, monte, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule };
+  /* écran de fin + grande fête de la foule */
+  const fin = (sec, F, fete) => {
+    const p = monte(sec, null, ecranFin(F));
+    if (fete) {
+      E.rep = "joie";
+      majFoule();
+      const c = document.querySelector(".qzp .qzp-conf");
+      c && (c.innerHTML = confettis());
+      const sp = choixSpecial();
+      sp && lanceSpecial(sp);
+    }
+    return p;
+  };
+  return { ecran, monte, fin, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule };
 })();

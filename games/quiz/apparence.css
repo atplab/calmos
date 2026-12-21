@@ -924,3 +924,7 @@
     height: 32px !important;
   }
 }
+/* fin de série (v2006) : score en grand, Changer de quiz et Accueil à la place des réponses */
+.qzp .qz-fin b{display:block}
+.qzp .qz-fin .qz-sc{font-size:1.55em;font-weight:900;color:#8fffc8;text-shadow:0 0 8px rgba(127,255,190,.6);margin-right:.15em}
+.qzp .qz-finb .qz-b i svg{width:60%;height:60%;fill:currentColor}

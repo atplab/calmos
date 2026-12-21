@@ -7326,6 +7326,10 @@ body:has(.pg-quiz) .skw {
     height: 32px !important;
   }
 }
+/* fin de série (v2006) : score en grand, Changer de quiz et Accueil à la place des réponses */
+.qzp .qz-fin b{display:block}
+.qzp .qz-fin .qz-sc{font-size:1.55em;font-weight:900;color:#8fffc8;text-shadow:0 0 8px rgba(127,255,190,.6);margin-right:.15em}
+.qzp .qz-finb .qz-b i svg{width:60%;height:60%;fill:currentColor}
 
 .tank .fx[data-id="tortue"] .fy {
   animation: mtg 8s ease-in-out infinite alternate;
@@ -36136,6 +36140,14 @@ Object.assign(LANGUES.en.mots, {
   "Reprendre": "Resume",
   "Tout": "All",
   sujets: "topics",
+  "Série terminée": "Round complete",
+  "Tu as fini : {nom}": "You finished: {nom}",
+  "Recommencer": "Play again",
+  "Changer de quiz": "Change quiz",
+  "Et maintenant ?": "What next?",
+  "Presque parfait, la foule est en délire !": "Almost perfect, the crowd goes wild!",
+  "Très beau score !": "Great score!",
+  "Chaque série t’apprend quelque chose.": "Every round teaches you something.",
   sujet: "topic",
   "questions": "questions",
   "Question {n} / {t}": "Question {n} / {t}",
@@ -71257,7 +71269,7 @@ function qzDeck(c) {
   const ids = qzIds(c),
     k = "qz:d:" + c;
   let t = st.get(k, null);
-  if (!t || !Array.isArray(t.o) || t.n !== ids.length || !Number.isInteger(t.i) || t.i < 0 || t.i >= t.o.length || t.o.some((x) => !ids.includes(x))) {
+  if (!t || !Array.isArray(t.o) || t.n !== ids.length || !Number.isInteger(t.i) || t.i < 0 || t.i > t.o.length || t.o.some((x) => !ids.includes(x))) {
     const a = t && Array.isArray(t.o) && t.o.length ? t.o[Math.min(t.o.length - 1, Math.max(0, (t.i || 0) - 1))] : "";
     const o = ids.length && ids.every((x) => x[0] === "d") ? [1, 2, 3].flatMap((n) => sh(ids.filter((x) => QZD[+x.slice(1)][3] === n))) : sh(ids);
     ((t = { n: ids.length, i: 0, o }), o.length > 1 && o[0] === a && o.push(o.shift()), st.set(k, t));
@@ -71269,10 +71281,18 @@ const qzImg = (code) =>
 function pQuiz(e) {
   const c = qzCat(),
     nom = qzNom(c);
-  let id, n, s, o, fait, ok, choix, pos, tot;
+  let id, n, s, o, fait, ok, choix, pos, tot, fini, bonnes;
   const prendre = (e) => {
     const t = qzDeck(c);
     ((pos = t.i + 1), (tot = t.o.length));
+    /* série finie : écran de bravo (QZP.fin), la pioche reste au bout jusqu’à « Recommencer » */
+    fini = t.i >= t.o.length;
+    bonnes = t.b || 0;
+    if (fini) {
+      fait = !1;
+      snap = null;
+      return;
+    }
     id = e && typeof e.id === "string" && e.c === c && qzAt(e.id) ? e.id : t.o[t.i];
     s = qzAt(id);
     n = e && Array.isArray(e.o) && 4 === e.o.length && [0, 1, 2, 3].every((t) => e.o.includes(t)) ? e.o : sh([0, 1, 2, 3]);
@@ -71296,9 +71316,17 @@ function pQuiz(e) {
         : "",
     };
   };
-  const montrer = () => {
+  const montrer = (fete) => {
     const sec = $(".play.pg-quiz");
     if (!sec) return;
+    if (fini) {
+      QZP.fin(sec, { nom, bonnes, tot }, fete);
+      const tl = $(".top .tl");
+      tl && (tl.textContent = nom);
+      const b = $(".qz-re");
+      b && b.focus({ preventScroll: !0 });
+      return;
+    }
     QZP.monte(sec, Q());
     const tl = $(".top .tl");
     tl && (tl.textContent = nom);
@@ -71319,6 +71347,7 @@ function pQuiz(e) {
     ((fait = !0), (choix = t), (ok = t === o), ok && ((fl += 1), st.set("fl", fl), styGain(1)));
     const a = qzDeck(c);
     ((a.i = Math.min(a.o.length, a.i + 1)),
+      ok && (a.b = (a.b || 0) + 1),
       st.set("qz:d:" + c, a),
       st.set("qz:vu", [...qzVus().add(id)]),
       ok && st.set("qz:ok", [...new Set(st.get("qz:ok", [])).add(id)]),
@@ -71334,6 +71363,17 @@ function pQuiz(e) {
     /* question suivante sans redessiner l’écran : la foule et ses animations continuent */
     (act.qn = () => {
       if (!fait) return;
+      if (!$(".qzp")) return start("quiz", !1, 0);
+      QZP.suivant();
+      prendre();
+      montrer(fini);
+      keep();
+      window.scrollTo(0, 0);
+    }),
+    /* fin de série : on repart pour un tour, la foule reste */
+    (act.qzRe = () => {
+      if (!fini) return;
+      st.set("qz:d:" + c, null);
       if (!$(".qzp")) return start("quiz", !1, 0);
       QZP.suivant();
       prendre();
@@ -71792,7 +71832,16 @@ const FOULEF = (() => {
     rz = setTimeout(ajusteTout, 150);
   });
   /* pose le plateau dans la section du jeu (la foule n’est dessinée qu’à l’arrivée sur l’écran) */
-  const monte = (sec, Q) => {
+  /* fin d'une série : Zeni dit bravo, le score, « Recommencer » à la place de « Suivant »,
+     « Changer de quiz » (salon) et « Accueil » à la place des réponses */
+  const ICO_SALON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4.2"/><circle cx="16.5" cy="8" r="3.2"/><circle cx="14" cy="16" r="4.6"/></svg>';
+  const ICO_MAISON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>';
+  const ecranFin = (F) => {
+    const r = F.tot ? F.bonnes / F.tot : 0,
+      mot = r >= 0.9 ? "Presque parfait, la foule est en délire !" : r >= 0.6 ? "Très beau score !" : "Chaque série t’apprend quelque chose.";
+    return `<span class="x-num">${T("Série terminée")}</span>${bulle("ok", T("Bravo !").toUpperCase())}<div class="x-dit"><div class="x-res qz-fin" role="status" aria-live="polite"><span class="x-tx"><b>${T("Tu as fini : {nom}", { nom: F.nom })}</b><span class="qz-sc">${F.bonnes} / ${F.tot}</span> ${T(F.bonnes > 1 ? "bonnes réponses" : "bonne réponse")}. ${T(mot)}</span></div><button class="re x-sv x-sv0 qz-next qz-re" data-a="qzRe"><span>${T("Recommencer")}</span>${CHEV}</button></div><div class="x-sp"></div><div class="x-rep qz-ch qz-finb" role="group" aria-label="${T("Et maintenant ?")}"><button class="qz-b" data-a="pick"><i>${ICO_SALON}</i><span class="x-tx">${T("Changer de quiz")}</span></button><button class="qz-b" data-a="tab" data-v="games"><i>${ICO_MAISON}</i><span class="x-tx">${T("Accueil")}</span></button></div>`;
+  };
+  const monte = (sec, Q, html) => {
     let p = sec.querySelector(".qzp");
     if (!p) {
       E.rep = "";
@@ -71803,7 +71852,7 @@ const FOULEF = (() => {
       p = sec.querySelector(".qzp");
       espion();
     }
-    p.querySelector(".qzp-dyn").innerHTML = ecran(Q);
+    p.querySelector(".qzp-dyn").innerHTML = html || ecran(Q);
     ajusteTout();
     try {
       document.fonts && document.fonts.ready.then(ajusteTout);
@@ -71834,7 +71883,20 @@ const FOULEF = (() => {
     if (ACTIFS.size || VENUS.size) return;
     E.rempl = FOULEF.distribue();
   };
-  return { ecran, monte, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule };
+  /* écran de fin + grande fête de la foule */
+  const fin = (sec, F, fete) => {
+    const p = monte(sec, null, ecranFin(F));
+    if (fete) {
+      E.rep = "joie";
+      majFoule();
+      const c = document.querySelector(".qzp .qzp-conf");
+      c && (c.innerHTML = confettis());
+      const sp = choixSpecial();
+      sp && lanceSpecial(sp);
+    }
+    return p;
+  };
+  return { ecran, monte, fin, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule };
 })();
 
 /* Salon du quiz (maquette validée « Bulles et écrans », style La Grande Bulle) :
@@ -115576,7 +115638,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2005 · gs1258";
+const APPV = "v2006 · gs1259";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -179851,6 +179913,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-21", "c", "🫧", "Quiz : à la fin d’une série, Zeni te félicite avec ton score, et tu choisis de recommencer, de changer de quiz ou de revenir à l’accueil.", "Quiz"],
     ["2026-12-20", "c", "🔄", "Changer d’appareil : avec le même compte, tes tutoriels déjà vus, tes progrès dans tous les jeux, tes achats en bulles et tes records te suivent. Ton profil ne recule plus."],
     ["2026-12-20", "n", "🫧", "Quiz : il a son propre salon, sorti des jeux de mots, avec 6 familles et leurs sujets et près de 900 questions, dont 217 drapeaux du monde et 468 nouvelles questions avec leur explication. Un toucher sur un sujet lance la partie, et rien ne bouge à l’écran quand tu réponds. Zeni anime « La Grande Bulle », un jeu télévisé devant une foule de Zeni qui fait la fête à chaque bonne réponse.", "Quiz"],
     ["2026-12-20", "c", "❓", "Quiz : 161 nouvelles questions écrites à la main, chacune avec son explication, à la place des questions répétitives (capitales, cris d’animaux, tables).", "Quiz"],
