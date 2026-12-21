@@ -1,0 +1,72 @@
+[
+ {
+  "id": "fr-FR-Vivienne:DragonHDLatestNeural",
+  "locale": "fr-FR",
+  "genre": "Female",
+  "style": "",
+  "fichiers": 8
+ },
+ {
+  "id": "fr-FR-Remy:DragonHDLatestNeural",
+  "locale": "fr-FR",
+  "genre": "Male",
+  "style": "",
+  "fichiers": 8
+ },
+ {
+  "id": "fr-FR-VivienneMultilingualNeural",
+  "locale": "fr-FR",
+  "genre": "Female",
+  "style": "",
+  "fichiers": 8
+ },
+ {
+  "id": "fr-FR-RemyMultilingualNeural",
+  "locale": "fr-FR",
+  "genre": "Male",
+  "style": "",
+  "fichiers": 8
+ },
+ {
+  "id": "fr-FR-LucienMultilingualNeural",
+  "locale": "fr-FR",
+  "genre": "Male",
+  "style": "",
+  "fichiers": 8
+ },
+ {
+  "id": "en-US-DerekMultilingualNeural",
+  "locale": "en-US",
+  "genre": "Male",
+  "style": "excited",
+  "fichiers": 8
+ },
+ {
+  "id": "en-US-NancyMultilingualNeural",
+  "locale": "en-US",
+  "genre": "Female",
+  "style": "excited",
+  "fichiers": 8
+ },
+ {
+  "id": "en-US-SerenaMultilingualNeural",
+  "locale": "en-US",
+  "genre": "Female",
+  "style": "excited",
+  "fichiers": 8
+ },
+ {
+  "id": "fr-FR-DeniseNeural",
+  "locale": "fr-FR",
+  "genre": "Female",
+  "style": "cheerful",
+  "fichiers": 8
+ },
+ {
+  "id": "fr-FR-HenriNeural",
+  "locale": "fr-FR",
+  "genre": "Male",
+  "style": "cheerful",
+  "fichiers": 8
+ }
+]
