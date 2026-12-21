@@ -193,7 +193,9 @@
     /* onglets : aquariums ouverts + le prochain à ouvrir (en silhouette) ; le Polaire seulement s'il est offert */
     SH = () => {
       let sv = 0;
+      /* v2009 : les jardins ont leur propre écran (shared/monde/jardin) : plus d'onglets Jardin ici */
       return MD.filter((v) => {
+        if (v === "g" || v === "g2") return !1;
         if (v === md() || !OK[v] || OK[v]()) return !0;
         if (v === "po" || v === "g2") return v === "g2";
         return sv ? !1 : (sv = 1);

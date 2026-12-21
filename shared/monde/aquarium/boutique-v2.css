@@ -459,6 +459,9 @@ body.calm .bqtb button.on i {
   text-align: center;
   opacity: 0.85;
   grid-row: 1;
+  /* v2017 (demandé) : le message de liste vide prend toute la largeur au lieu de la 1re colonne */
+  grid-column: 1 / -1;
+  align-self: start;
 }
 .bqar {
   position: absolute;

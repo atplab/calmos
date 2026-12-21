@@ -16,7 +16,7 @@ const KXT = [
   [/^(rc:niv|rc:inf|bi:w)$/, "o"],
   [/^(scr:sk|ch:sk|fl:sk)$/, "w"],
   [/^inf:(?!ls$|sh$)[a-z0-9_]+$/, "i"],
-  [/^(pe:bag|pe:cmd|pe:wd|zn:st|bi:skin|ah:skin|gf:sk|gf:bd|gf:st|nb:st|wd:fd|sty:s)$/, "r"],
+  [/^(pe:bag|pe:cmd|pe:wd|zn:st|bi:skin|ah:skin|gf:sk|gf:bd|gf:st|nb:st|wd:fd|sty:s|jd)$/, "r"],
 ];
 const kxType = (k) => {
   for (const [re, t] of KXT) if (re.test(k)) return t;

@@ -116346,7 +116346,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2008 · gs1261";
+const APPV = "v2019 · gs1272";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -122664,7 +122664,7 @@ const KXT = [
   [/^(rc:niv|rc:inf|bi:w)$/, "o"],
   [/^(scr:sk|ch:sk|fl:sk)$/, "w"],
   [/^inf:(?!ls$|sh$)[a-z0-9_]+$/, "i"],
-  [/^(pe:bag|pe:cmd|pe:wd|zn:st|bi:skin|ah:skin|gf:sk|gf:bd|gf:st|nb:st|wd:fd|sty:s)$/, "r"],
+  [/^(pe:bag|pe:cmd|pe:wd|zn:st|bi:skin|ah:skin|gf:sk|gf:bd|gf:st|nb:st|wd:fd|sty:s|jd)$/, "r"],
 ];
 const kxType = (k) => {
   for (const [re, t] of KXT) if (re.test(k)) return t;
@@ -131262,7 +131262,9 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     /* onglets : aquariums ouverts + le prochain à ouvrir (en silhouette) ; le Polaire seulement s'il est offert */
     SH = () => {
       let sv = 0;
+      /* v2009 : les jardins ont leur propre écran (shared/monde/jardin) : plus d'onglets Jardin ici */
       return MD.filter((v) => {
+        if (v === "g" || v === "g2") return !1;
         if (v === md() || !OK[v] || OK[v]()) return !0;
         if (v === "po" || v === "g2") return v === "g2";
         return sv ? !1 : (sv = 1);
@@ -180677,6 +180679,15 @@ body.calm.xs-medit .znvw::after {
     ["2026-12-20", "c", "🏒", "Air hockey : ton maillet est plus gros et la table s’étire jusqu’aux bords de l’écran.", "Air hockey"],
     ["2026-12-20", "c", "🪸", "Déco de la semaine : si tu joues sur plusieurs appareils, ta part les additionne tous et ne baisse plus quand tu changes d’appareil."],
     ["2026-12-20", "c", "🎱", "Billard : le bouton Libre de la salle de jeux lance bien l’entraînement, et l’appli consomme moins de batterie."],
+    ["2026-12-21", "n", "🌿", "Nouveau jardin : plante où tu veux, tout pousse en quelques heures, de jour comme de nuit. Tes anciennes plantes sont gardées."],
+    ["2026-12-21", "c", "🌿", "Jardin : les cartes des plantes et des visiteurs ressemblent à celles des poissons et des décorations, avec la scène de leur jardin derrière. Les plantes sont posées sur le sable, et ce qui reste à découvrir apparaît en silhouette."],
+    ["2026-12-21", "c", "🫧", "Aquarium et jardin : quand une liste est vide, le message prend toute la largeur au lieu d’être coincé à gauche."],
+    ["2026-12-21", "n", "📖", "Jardin : chaque plante a sa fiche, comme les poissons : son vrai nom, d’où elle vient, une petite histoire vraie, sa taille et qui elle attire. Ouvre-la depuis la boutique ou le carnet."],
+    ["2026-12-21", "c", "🌿", "Jardin : on achète les graines comme les poissons, dans la même boutique que l’aquarium, puis on les plante où on veut."],
+    ["2026-12-21", "c", "🌿", "Jardin : les menus ressemblent à ceux de l’aquarium (même bouton pour fermer, on peut aussi glisser vers le bas ou toucher à côté), et les places pour planter n’apparaissent que quand tu plantes."],
+    ["2026-12-21", "c", "🌿", "Jardin : les boutons du bas et les plantes répondent de nouveau quand tu les touches."],
+    ["2026-12-21", "c", "🌿", "Jardin : boutons du bas comme ceux de l’aquarium, et l’eau du lagon comme sur la maquette (reflets ondulants, petites particules)."],
+    ["2026-12-21", "n", "🐠", "Jardin : les poissons de l’aquarium viennent en visite, un carnet, du plancton gagné en jouant, des couleurs rares et 4 jardins à ouvrir."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses.", "Bouteilles à la mer"],
@@ -230893,7 +230904,7 @@ var aqMT = {
     return r;
   };
   const liste = () =>
-    J.MD.filter((v) => v !== "po" || J.OK.po()).map(infos);
+    J.MD.filter((v) => v !== "g" && v !== "g2" && (v !== "po" || J.OK.po())).map(infos);
 
   /* ---------- écran ---------- */
   const IC = {
@@ -235523,6 +235534,9 @@ body.calm .bqtb button.on i {
   text-align: center;
   opacity: 0.85;
   grid-row: 1;
+  /* v2017 (demandé) : le message de liste vide prend toute la largeur au lieu de la 1re colonne */
+  grid-column: 1 / -1;
+  align-self: start;
 }
 .bqar {
   position: absolute;
@@ -243225,6 +243239,8 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     fond(o, e);
     fiche(o);
   };
+  /* v2016 : la fiche des plantes du jardin (jardin/fiches.js) reprend cet écran et sa poignée */
+  window.AQADFICHE = fiche;
   /* décor de fond peint de l'aquarium où l'animal vit dans le jeu (thème de son niveau ; Pack Polaire = Polaire) */
   const FD = {};
   function lieuJeu(e) {
@@ -259450,6 +259466,2598 @@ body.calm .srec *::before {
       });
     });
   }, 0);
+})();
+</script><style id="jdc">/* Jardin, refonte déc. 2026 (jardin.js) : style D « lagon à étages », jour et nuit */
+/* bouton du jardin dans le Bassin : à lui, sous le bouton Inventaire */
+.aqfs .jdgo {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  top: calc(156px + env(safe-area-inset-top, 0px));
+  z-index: 9;
+}
+.aqfs .jdgo .aqri {
+  width: 54px;
+  height: 54px;
+  background: radial-gradient(circle at 35% 28%, #e6ffd8, #3fbf7a);
+  color: #0f4a2a;
+}
+.aqfs .jdgo .aqri svg {
+  width: 26px;
+  height: 26px;
+}
+.aqfs .jdgo b {
+  font-size: 11.5px;
+}
+body:has(.tank.ed) .aqfs .jdgo,
+body:has(.aqsh.open) .aqfs .jdgo {
+  display: none;
+}
+.jdfs {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0c6e8a 0%, #1aa3a6 48%, #56c9b4 100%);
+  color: #fff;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.jdfs.nuit {
+  background: linear-gradient(180deg, #050d2e 0%, #0a2350 45%, #123a63 100%);
+}
+/* eau : halo de lumière, lumière tachetée douce (pas de rayons), particules */
+.jdeau {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.jdeau .jdlu {
+  position: absolute;
+  left: -20%;
+  top: -18%;
+  width: 90%;
+  height: 50%;
+  background: radial-gradient(closest-side, rgba(255, 251, 224, 0.7), rgba(255, 251, 224, 0));
+}
+.jdfs.nuit .jdeau .jdlu {
+  left: auto;
+  right: -10%;
+  top: 2%;
+  width: 70%;
+  height: 34%;
+  background: radial-gradient(closest-side, rgba(159, 184, 255, 0.35), rgba(159, 184, 255, 0));
+}
+.jdfs.nuit .jdeau .jdlu::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  background: rgba(244, 248, 255, 0.3);
+}
+.jdeau .jdcs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.jdeau .jdcm {
+  transform-box: fill-box;
+  animation: jdca 14s ease-in-out infinite alternate;
+}
+@keyframes jdca {
+  to {
+    transform: translateX(18px) scale(1.06);
+  }
+}
+/* en-tête */
+.jdhd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 26px;
+  background: linear-gradient(180deg, rgba(4, 20, 42, 0.55), rgba(4, 20, 42, 0));
+}
+.jdbk {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+.jdbk svg {
+  width: 22px;
+  height: 22px;
+}
+.jdti {
+  flex: 1;
+  min-width: 0;
+}
+.jdti h1 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.15;
+  color: #fff;
+}
+.jdti small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #d8f4ff;
+}
+.jdnv {
+  display: inline-block;
+  width: 56px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+.jdnv i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #8ff0c0;
+}
+.jdhd .chip {
+  flex: none;
+}
+/* scène : le jardin en SVG, posé en bas ; le sable déborde sur les côtés des grands écrans */
+.jdbd {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(80%, calc(100% - 90px));
+  z-index: 1;
+}
+.jdsc {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+.jdp {
+  cursor: pointer;
+}
+.jdp .jdsw {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: jdsw var(--sd, 5s) ease-in-out infinite alternate;
+}
+@keyframes jdsw {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+.jdp.fl .jdsw {
+  filter: drop-shadow(0 0 6px rgba(255, 240, 200, 0.35));
+}
+.jdb {
+  cursor: pointer;
+  animation: jdbb 3s ease-in-out infinite;
+  animation-delay: calc(var(--k, 0) * -1.2s);
+}
+@keyframes jdbb {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.jdsl {
+  cursor: pointer;
+  animation: jdsl 1.6s ease-in-out infinite;
+}
+@keyframes jdsl {
+  50% {
+    opacity: 0.65;
+  }
+}
+/* message */
+.jdm {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(184px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  z-index: 5;
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 20, 40, 0.7);
+  pointer-events: none;
+}
+/* barre d'actions du bas */
+.jdann {
+  position: absolute;
+  left: 50%;
+  top: calc(84px + env(safe-area-inset-top, 0px));
+  z-index: 6;
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font: inherit;
+  font-weight: 700;
+  color: #2a3a3a;
+  background: #fbf6ea;
+  box-shadow: 0 4px 14px rgba(0, 20, 40, 0.35);
+}
+/* feuille du bas (graines, fiche d'une plante) */
+.jdsh {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(4, 20, 42, 0);
+  transition: background 0.25s;
+}
+/* v2013 : sans ça, display:flex l'emporte sur « hidden » et la feuille vide, invisible, couvre tout l'écran
+   (les boutons et les plantes ne répondaient plus au toucher) */
+.jdsh[hidden] {
+  display: none;
+}
+.jdsh.open {
+  background: rgba(5, 15, 40, 0.4);
+}
+.jdf {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  max-height: 78%;
+  overflow-y: auto;
+  padding: 18px 16px calc(110px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  border-radius: 26px 26px 0 0;
+  color: #2a3a3a;
+  background: #fbf6ea;
+  transform: translateY(30px);
+  opacity: 0;
+  transition:
+    transform 0.25s,
+    opacity 0.25s;
+}
+.jdsh.open .jdf {
+  transform: none;
+  opacity: 1;
+}
+.jdpo {
+  display: block;
+  width: 44px;
+  height: 5px;
+  margin: -6px auto 10px;
+  border-radius: 3px;
+  background: #d8ccb4;
+}
+.jdft {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.jdf h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #2a3a3a;
+}
+.jdf small {
+  color: #6a7a74;
+  font-size: 12.5px;
+}
+.jdh3 {
+  margin: 14px 0 8px;
+  font-size: 14px;
+  color: #2a3a3a;
+}
+.jdgr {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+.jdc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px 10px;
+  border: 1.2px solid #e6dcc6;
+  border-radius: 18px;
+  background: #fff;
+  font: inherit;
+  color: #2a3a3a;
+}
+.jdc svg {
+  width: 100%;
+  height: 74px;
+  border-radius: 12px;
+  background: #cfeee8;
+}
+.jdc b {
+  font-size: 12.5px;
+  line-height: 1.2;
+  text-align: center;
+}
+.jdc small {
+  font-size: 11px;
+  text-align: center;
+}
+.jdc em {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 12px;
+}
+.jdc.lk {
+  opacity: 0.55;
+}
+.jdc.lk svg {
+  filter: grayscale(0.8);
+}
+.jdnote {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #6a7a74;
+}
+.jdfi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.jdfa svg {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #ffe8dc;
+}
+.jdet {
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  margin: 18px 4px 6px;
+  padding: 0;
+  position: relative;
+}
+.jdet::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 7px;
+  height: 4px;
+  border-radius: 2px;
+  background: #e6dcc6;
+}
+.jdet li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  font-size: 11px;
+  color: #6a7a74;
+}
+.jdet li i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #d8ccb4;
+  background: #fff;
+}
+.jdet li.ok i {
+  border-color: #2f9e7a;
+  background: #2f9e7a;
+}
+.jdet li.on i {
+  width: 18px;
+  height: 18px;
+  margin-top: -2px;
+  border-color: #2f9e7a;
+  background: #2f9e7a;
+  box-shadow: 0 0 0 4px rgba(47, 158, 122, 0.2);
+}
+.jdet li.on {
+  color: #2a3a3a;
+  font-weight: 800;
+}
+.jdinfo {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f2ebda;
+  font-size: 13.5px;
+}
+.jdbt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.jdbtn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 800;
+  color: #fff;
+  background: #2f9e7a;
+}
+.jdbtn.sec {
+  color: #2a3a3a;
+  background: #efe6d2;
+  border: 1px solid #d8ccb4;
+}
+body.calm .jdp .jdsw,
+body.calm .jdb,
+body.calm .jdeau .jdcm {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jdp .jdsw,
+  .jdb,
+  .jdsl,
+  .jdeau .jdcm {
+    animation: none;
+  }
+}
+/* étape 2 : visiteurs et carnet */
+.jdv {
+  cursor: pointer;
+  animation: jdvn var(--vd, 8s) ease-in-out infinite alternate;
+  animation-delay: var(--vl, 0s);
+}
+.jdv.sol {
+  animation-name: jdvs;
+}
+@keyframes jdvn {
+  0% {
+    transform: translate(-8px, 3px);
+  }
+  50% {
+    transform: translate(4px, -5px);
+  }
+  100% {
+    transform: translate(10px, 2px);
+  }
+}
+@keyframes jdvs {
+  to {
+    transform: translateX(12px);
+  }
+}
+.jdvc {
+  animation: jdbb 2.4s ease-in-out infinite;
+}
+.jdnew {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #c0306e;
+  background: #ffe0ee;
+}
+.jdvf {
+  display: grid;
+  place-items: center;
+  padding: 6px 0 4px;
+  margin-bottom: 6px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 45%, #e8fbff, #cfeee8);
+}
+.jdgift {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+.jdgift i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #9ff4ff 55%, #4ab8ff);
+}
+.jdtabs {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+.jdtabs button {
+  flex: 1;
+  min-height: 38px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  color: #2a3a3a;
+  background: #efe6d2;
+}
+.jdtabs button.on {
+  color: #fff;
+  background: #2f9e7a;
+}
+.jdcar {
+  margin-top: 10px;
+}
+.jdcar .jdc {
+  cursor: default;
+}
+.jdcar .jdc.inc {
+  background: #efe6d2;
+}
+.jdq {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 74px;
+  border-radius: 12px;
+  background: #e2d8c2;
+  font-size: 34px;
+  font-weight: 800;
+  color: #b8aa8c;
+}
+.jdvm {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 74px;
+  border-radius: 12px;
+  background: #d6f0ec;
+}
+.jdvm svg {
+  width: 84px !important;
+  height: auto !important;
+  background: none !important;
+}
+body.calm .jdv,
+body.calm .jdvc {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jdv,
+  .jdvc {
+    animation: none;
+  }
+}
+/* étape 3 : plancton, entretien, surprises */
+.jdal,
+.jdbadge {
+  cursor: pointer;
+}
+.jdbadge {
+  animation: jdbb 2.6s ease-in-out infinite;
+}
+.jdp.rare .jdsw {
+  filter: drop-shadow(0 0 7px rgba(255, 245, 220, 0.6));
+}
+.jdjr {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.jdjr > div {
+  display: flex;
+  flex-direction: column;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: #fff3d6;
+  border: 1px solid #f0dca8;
+}
+.jdjr b {
+  font-size: 13px;
+}
+.jden {
+  background: #fff3d6;
+}
+.jdbtn.jdor {
+  background: #e8a030;
+}
+.jdcomp {
+  margin-top: -4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #2a7a9a;
+  text-decoration: underline;
+}
+.jdgr:has(.jdcomp) {
+  align-items: start;
+}
+body.calm .jdbadge {
+  animation: none;
+}
+.jdrv {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+/* étape 4 : les jardins */
+.jdex {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #8a4ac8;
+}
+.jdjl {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.jdjc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 86px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 20px;
+  font: inherit;
+  color: #fff;
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(0, 30, 50, 0.2);
+}
+.jdjc b {
+  font-size: 17px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.jdjc small {
+  color: #f0fbff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.jdjc.on {
+  outline: 3px solid #2f9e7a;
+  outline-offset: 2px;
+}
+.jdjc.lk {
+  filter: grayscale(0.6) brightness(0.8);
+}
+/* v2011 : barre du bas dans le style de l'aquarium (mêmes boutons ronds, même pilule verte) */
+.jdbar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  translate: -50% 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(440px, 100%);
+  padding: 0 10px;
+}
+.jdbar .aqrb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: 0 0;
+  border: 0;
+  padding: 0;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.jdbar .aqri {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  box-shadow: 0 6px 16px rgba(0, 20, 60, 0.4);
+  background: radial-gradient(circle at 35% 28%, #ffd987, #f09a2c);
+  color: #7a3d00;
+}
+.jdbar .aqri svg {
+  width: 23px;
+  height: 23px;
+}
+.jdbar .aqrb b {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(14, 36, 82, 0.7);
+  white-space: nowrap;
+}
+.jdbar .aqrb:active .aqri,
+.jdbar .aqfeedb:active {
+  transform: scale(0.94);
+}
+.jdbar .jdrp .aqri {
+  background: radial-gradient(circle at 35% 28%, #a8e6ff, #2c93d6);
+  color: #073a66;
+}
+.jdbar .jdrr .aqri {
+  background: radial-gradient(circle at 35% 28%, #b9f5d6, #2fb57e);
+  color: #0b4a33;
+}
+.jdbar .jdrj .aqri {
+  background: radial-gradient(circle at 35% 28%, #d9c4ff, #7d55d6);
+  color: #2a1262;
+}
+.jdbar .jdplb {
+  align-self: flex-start;
+  min-width: 112px;
+  padding: 12px 16px;
+  border-radius: 22px;
+  border: 2.5px solid #fff;
+  background: linear-gradient(180deg, #5fe06b, #1fae3e);
+  color: #fff;
+  font: 800 15.5px/1.1 system-ui, sans-serif;
+  text-shadow: 0 2px 0 rgba(0, 70, 20, 0.45);
+  box-shadow:
+    0 5px 0 #138030,
+    0 9px 18px rgba(0, 30, 60, 0.3);
+  cursor: pointer;
+}
+.jdfs.jdmode .jdplb {
+  background: linear-gradient(180deg, #ffd36b, #f0a12c);
+  box-shadow:
+    0 5px 0 #b86f10,
+    0 9px 18px rgba(0, 30, 60, 0.3);
+  font-size: 13.5px;
+}
+.jdpkn,
+.jdnb {
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 15px;
+  text-align: center;
+  color: #fff;
+  background: #ff6a5a;
+}
+.jdnb {
+  background: #1fae3e;
+}
+.jddot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ff5a4f;
+  border: 2px solid #fff;
+}
+@media (max-width: 380px) {
+  .jdbar {
+    gap: 7px;
+  }
+  .jdbar .aqri {
+    width: 44px;
+    height: 44px;
+  }
+  .jdbar .jdplb {
+    min-width: 96px;
+    padding: 11px 12px;
+    font-size: 14.5px;
+  }
+}
+/* v2014 (demandé) : feuilles du jardin au style des panneaux de l'aquarium (inventaire, boutique) */
+.jdsb {
+  position: absolute;
+  inset: 0;
+}
+.jdf {
+  color: #f2f0fa;
+  background:
+    radial-gradient(70% 34% at 30% 0, rgba(180, 245, 190, 0.38), transparent 70%),
+    radial-gradient(60% 30% at 85% 4%, rgba(180, 245, 190, 0.2), transparent 70%),
+    radial-gradient(90% 40% at 50% 108%, rgba(110, 90, 220, 0.35), transparent 70%),
+    radial-gradient(circle at 8% 62%, rgba(255, 255, 255, 0.22) 0 3px, transparent 4px),
+    radial-gradient(circle at 93% 48%, rgba(255, 255, 255, 0.18) 0 5px, transparent 6px),
+    radial-gradient(circle at 96% 70%, rgba(255, 255, 255, 0.16) 0 3px, transparent 4px),
+    radial-gradient(circle at 4% 38%, rgba(255, 255, 255, 0.14) 0 6px, transparent 7px),
+    linear-gradient(180deg, #2b8a9a 0%, #22688e 22%, #1d417f 55%, #18295f 100%);
+  border-radius: 30px 30px 0 0;
+  box-shadow:
+    0 -10px 40px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  padding-top: 8px;
+}
+.jdpo {
+  width: 46px;
+  margin: 0 auto 6px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fff, #dfe9ff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  touch-action: none;
+}
+.jdft {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 2px 12px;
+  touch-action: none;
+}
+.jdf h2 {
+  font-size: 22px;
+  color: #fff;
+}
+.jdft small {
+  order: 9;
+  flex-basis: 100%;
+  margin-top: -6px;
+}
+.jdsp {
+  flex: 1;
+}
+.jdsol {
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: rgba(10, 20, 60, 0.5);
+  font-weight: 800;
+  white-space: nowrap;
+  color: #fff;
+}
+.jdbu {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 18%, #9ad8ff 30%, #3a7fd0 75%);
+  vertical-align: -0.12em;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.jdxx {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #24357a;
+  background: radial-gradient(circle at 35% 28%, #fff 0 30%, #dfe9ff 100%);
+  box-shadow:
+    inset 0 -2px 4px rgba(40, 60, 140, 0.18),
+    0 3px 8px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+.jdbt .jdbtn.sec[data-a="jdx"] {
+  display: none;
+}
+.jdf small,
+.jdnote,
+.jdet li {
+  color: #c4d2f2;
+}
+.jdh3 {
+  color: #fff;
+}
+.jdc,
+.jdcar .jdc {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.jdcar .jdc.inc {
+  background: rgba(10, 20, 60, 0.28);
+}
+.jdc svg,
+.jdvm {
+  background: rgba(160, 230, 255, 0.18);
+}
+.jdq {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.45);
+}
+.jdinfo {
+  background: rgba(10, 20, 60, 0.35);
+  color: #e8f0ff;
+}
+.jdet::before {
+  background: rgba(255, 255, 255, 0.22);
+}
+.jdet li i {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(10, 20, 60, 0.4);
+}
+.jdet li.ok i,
+.jdet li.on i {
+  border-color: #fff;
+  background: #3fd06a;
+}
+.jdet li.on {
+  color: #fff;
+}
+.jdbtn {
+  border: 2.5px solid #fff;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #5fe06b, #1fae3e);
+  text-shadow: 0 2px 0 rgba(0, 70, 20, 0.45);
+  box-shadow:
+    0 4px 0 #138030,
+    0 8px 16px rgba(0, 30, 60, 0.3);
+}
+.jdbtn.jdor {
+  background: linear-gradient(180deg, #ffd36b, #f0a12c);
+  box-shadow:
+    0 4px 0 #b86f10,
+    0 8px 16px rgba(0, 30, 60, 0.3);
+}
+.jdbtn.sec {
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: rgba(10, 20, 60, 0.35);
+  text-shadow: none;
+  box-shadow: none;
+}
+.jdjr > div,
+.jden {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.jdcomp {
+  color: #9fe8ff;
+}
+.jdex {
+  color: #e0c6ff;
+}
+.jdfa svg {
+  background: rgba(255, 232, 220, 0.9);
+}
+/* onglets du carnet : gros ronds illustrés, comme l'inventaire */
+.jdtb {
+  display: flex;
+  justify-content: space-around;
+  margin: 0 -10px 12px;
+  padding: 0 6px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.jdtb button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 84px;
+  padding: 4px 0 0;
+  border: 0;
+  background: none;
+  color: #c4d2f2;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+}
+.jdtb button i {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 3px solid #fff;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.75) 0 8%, var(--c1) 30%, var(--c2) 100%);
+  box-shadow: 0 6px 16px rgba(0, 20, 60, 0.4);
+  opacity: 0.92;
+  filter: saturate(0.85);
+  transition:
+    transform 0.3s,
+    opacity 0.3s,
+    filter 0.3s,
+    box-shadow 0.3s;
+}
+.jdtb button i svg {
+  width: 82%;
+  height: 82%;
+  overflow: visible;
+  background: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}
+.jdtb button.on {
+  color: #fff;
+}
+.jdtb button.on i {
+  opacity: 1;
+  filter: none;
+  transform: scale(1.12) translateY(-2px);
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.35),
+    0 8px 18px rgba(0, 20, 60, 0.45);
+}
+body.calm .jdtb button.on i {
+  transform: none;
+}
+.jdft0 {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 2;
+}
+.jdfi {
+  padding-right: 40px;
+}
+/* v2015 (demandé : « plus comme l'aquarium ») : panneau de l'aquarium (.bq) réutilisé tel quel pour les menus du jardin */
+.jdfs.jdso {
+  z-index: 6;
+}
+.jdpan {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 1;
+  width: min(440px, 100%);
+  height: min(82vh, 82dvh);
+  translate: -50% 108%;
+  border-radius: 30px 30px 0 0;
+  overflow: hidden;
+  background: #1d417f;
+  box-shadow:
+    0 -10px 40px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: translate 0.38s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+@media (min-width: 700px) {
+  .jdpan {
+    width: min(780px, 100%);
+  }
+}
+.jdsh.open .jdpan {
+  translate: -50% 0;
+}
+body.calm .jdpan {
+  transition: none;
+}
+.jdbq .jdcorps {
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 16px calc(24px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+}
+.jdbq.jdgrille .jdcorps {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 0 max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+}
+.jdbq.jdgrille .jdcorps > :not(.bqgw) {
+  flex: none;
+  margin: 10px 16px 0;
+}
+.jdbq .bqgw {
+  margin-top: 10px;
+}
+.jdbq .bqhd h2 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jdbq .bqtb button {
+  width: 84px;
+}
+.jdsous {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: #c4d2f2;
+}
+.jdbq .bqart svg {
+  transform: none;
+}
+.jdbq .bqart.jdfa2 svg {
+  transform: scale(1.35);
+}
+.jdcd {
+  position: relative;
+  z-index: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 100%;
+  margin-top: 1px;
+  font-size: 10.5px;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.82);
+}
+/* v2016 : la carte de graine s'appelait .jdsc, déjà le nom du dessin du jardin (display:block cassait la carte) */
+
+
+.jdqa {
+  display: grid;
+  place-items: center;
+}
+.jdqa .jdq {
+  width: auto;
+  height: auto;
+  background: none;
+  font-size: 42px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.35);
+}
+.jdrc .jdcomp {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 2;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(10, 22, 60, 0.55);
+  color: #9fe8ff;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+}
+.jdfn {
+  display: block;
+  font-size: 17px;
+  color: #fff;
+}
+.jdcf {
+  z-index: 30;
+}
+.jdcfp svg {
+  height: 120px !important;
+}
+.jdcfn {
+  color: #ffd98a;
+}
+/* v2016 : fiche des plantes (écran d'adoption des poissons) */
+#aqnm.jdpf .jdpfa svg {
+  width: auto;
+  height: 82%;
+  max-width: 70%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 14px rgba(0, 40, 60, 0.25));
+}
+#aqnm.jdpf .aqadx svg {
+  width: 20px;
+  height: 20px;
+}
+#aqnm.jdpf .jdpf1 {
+  grid-template-columns: 1fr;
+}
+#aqnm.jdpf .jdpfn {
+  margin: 6px 0 0;
+  color: #9a5a1a;
+  font-weight: 700;
+}
+.jdcc[data-a] {
+  cursor: pointer;
+}
+</style><script id="jddj">/* Jardin (refonte déc. 2026, style D « lagon à étages ») : dessins SVG des plantes et des pierres.
+   Plantes paramétriques : type (ruban, eventail, feuilles, plume, anemone, bulbe, tube, champi), palette
+   [clair, moyen, foncé, accent], étape 0 graine, 1 pousse, 2 jeune, 3 adulte, 4 fleurie ; glow = bouts lumineux la nuit.
+   Mêmes dessins que les maquettes validées (page « Calmos : nouveau jardin »). */
+(() => {
+  const F = (n) => (+n).toFixed(1);
+  let UID = 0;
+  const uid = (p) => "jd" + p + (++UID);
+  function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const lin = (id, stops, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</linearGradient>`;
+const rad = (id, stops, cx = .5, cy = .5, r = .5) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</radialGradient>`;
+
+function blade(x0, y0, cx, cy, x1, y1, w, curl = 0) {
+  const N = 14, L = [], R = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
+    const x = a * x0 + b * cx + c * x1, y = a * y0 + b * cy + c * y1;
+    const dx = 2 * (1 - t) * (cx - x0) + 2 * t * (x1 - cx), dy = 2 * (1 - t) * (cy - y0) + 2 * t * (y1 - cy);
+    const l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+    const ww = w * Math.sin(Math.PI * Math.min(1, t * 1.15 + .05)) * (1 - .55 * t) + .3;
+    L.push([x + nx * ww, y + ny * ww]); R.push([x - nx * ww * (1 - curl), y - ny * ww * (1 - curl)]);
+  }
+  return 'M' + L.map((p) => F(p[0]) + ' ' + F(p[1])).join('L') + 'L' + R.reverse().map((p) => F(p[0]) + ' ' + F(p[1])).join('L') + 'Z';
+}
+function leaf(x, y, ang, len, wid) { // feuille en amande
+  const c = Math.cos(ang), s = Math.sin(ang), tx = x + c * len, ty = y + s * len, nx = -s, ny = c;
+  return `M${F(x)} ${F(y)}Q${F(x + c * len * .5 + nx * wid)} ${F(y + s * len * .5 + ny * wid)} ${F(tx)} ${F(ty)}Q${F(x + c * len * .5 - nx * wid)} ${F(y + s * len * .5 - ny * wid)} ${F(x)} ${F(y)}Z`;
+}
+
+function plant(type, x, y, sc, pal, stage = 3, o = {}) {
+  const r = rng(o.seed || (x * 7 + y * 13) | 0), g = uid('p'), [c1, c2, c3, ac] = pal;
+  const k = [0, .32, .6, 1, 1.08][stage];
+  let defs = lin(g + 'a', [[0, c1], [1, c3]]) + lin(g + 'b', [[0, c2], [1, c3]]) + rad(g + 'h', [[0, ac, .9], [1, ac, 0]]);
+  let s = '';
+  const glow = o.glow;
+  if (stage === 0) {
+    s += `<ellipse cx="0" cy="0" rx="13" ry="4" fill="rgba(60,40,20,.28)"/><path d="M-11 0Q0 -9 11 0Z" fill="#c9a774"/><path d="${blade(0, -3, -2, -10, 2, -18, 2.4)}" fill="${c2}"/><path d="${leaf(1, -14, -.6, 9, 3.5)}" fill="${c1}"/>`;
+    return `<g transform="translate(${F(x)} ${F(y)}) scale(${sc})"><defs>${defs}</defs>${s}</g>`;
+  }
+  s += `<ellipse cx="0" cy="1" rx="${F(26 * Math.max(.5, k))}" ry="5" fill="rgba(20,30,40,.22)"/>`;
+  const tips = [];
+  if (type === 'ruban') { // kelp / herbier
+    const n = 3 + Math.round(4 * k);
+    for (let i = 0; i < n; i++) {
+      const u = (i / (n - 1 || 1)) - .5, h = (90 + 70 * r()) * k * (1 - Math.abs(u) * .5);
+      const x1 = u * 46 + (r() - .5) * 20, cx = u * 14 + (r() - .5) * 30;
+      s += `<path d="${blade(u * 12, 0, cx, -h * .55, x1, -h, 5 + 3 * k)}" fill="url(#${i % 2 ? g + 'a' : g + 'b'})"/>`;
+      s += `<path d="M${F(u * 12)} -2Q${F(cx)} ${F(-h * .55)} ${F(x1)} ${F(-h + 6)}" stroke="${c1}" stroke-opacity=".45" stroke-width="1" fill="none"/>`;
+      tips.push([x1, -h]);
+    }
+  } else if (type === 'eventail') { // gorgone en éventail
+    const h = 120 * k;
+    const br = (x0, y0, a, l, d) => {
+      if (d > 4 || l < 6) { tips.push([x0, y0]); return; }
+      const x1 = x0 + Math.cos(a) * l, y1 = y0 + Math.sin(a) * l;
+      s += `<path d="M${F(x0)} ${F(y0)}Q${F((x0 + x1) / 2 + (r() - .5) * 6)} ${F((y0 + y1) / 2)} ${F(x1)} ${F(y1)}" stroke="${[c3, c2, c2, c1, c1][Math.min(4, d)]}" stroke-width="${F(Math.max(1.4, 6 - d * 1.2) * Math.max(.6, k))}" stroke-linecap="round" fill="none"/>`;
+      br(x1, y1, a - .38 - r() * .2, l * .78, d + 1); br(x1, y1, a + .38 + r() * .2, l * .78, d + 1);
+    };
+    br(0, 0, -Math.PI / 2, h * .32, 0);
+    s += `<path d="M0 0" />`;
+  } else if (type === 'feuilles') { // anubias / feuilles rondes
+    const n = 3 + Math.round(5 * k);
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (i / (n - 1 || 1) - .5) * 2.4 + (r() - .5) * .3, l = (30 + 30 * r()) * k;
+      const sx = Math.cos(a) * l * .5, sy = Math.sin(a) * l * .6;
+      s += `<path d="M0 0Q${F(sx * .5)} ${F(sy * .7)} ${F(sx)} ${F(sy)}" stroke="${c3}" stroke-width="2.2" fill="none"/>`;
+      s += `<path d="${leaf(sx, sy, a + (r() - .5) * .4, (34 + 14 * r()) * k, (13 + 5 * r()) * k)}" fill="url(#${i % 2 ? g + 'a' : g + 'b'})"/>`;
+      const ex = sx + Math.cos(a) * 30 * k, ey = sy + Math.sin(a) * 30 * k;
+      s += `<path d="M${F(sx)} ${F(sy)}L${F(ex)} ${F(ey)}" stroke="${c1}" stroke-opacity=".55" stroke-width="1"/>`;
+      tips.push([sx + Math.cos(a) * 38 * k, sy + Math.sin(a) * 38 * k]);
+    }
+  } else if (type === 'plume') { // tiges à éventails (cabomba)
+    const n = 2 + Math.round(3 * k);
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1 || 1) - .5, h = (100 + 40 * r()) * k, x1 = u * 40;
+      s += `<path d="M${F(u * 8)} 0Q${F(u * 20)} ${F(-h / 2)} ${F(x1)} ${F(-h)}" stroke="${c3}" stroke-width="2" fill="none"/>`;
+      const m = Math.round(6 * k) + 2;
+      for (let j = 1; j <= m; j++) {
+        const t = j / (m + .5), px = u * 8 + (x1 - u * 8) * t + Math.sin(t * 3) * u * 6, py = -h * t, w = (16 - 8 * t) * Math.max(.7, k);
+        for (let q = -2; q <= 2; q++) s += `<path d="M${F(px)} ${F(py)}l${F(q * w * .45)} ${F(-w * .55 + Math.abs(q) * 3)}" stroke="${j % 2 ? c1 : c2}" stroke-width="1.6" stroke-linecap="round"/>`;
+      }
+      tips.push([x1, -h]);
+    }
+  } else if (type === 'anemone') {
+    const n = 9 + Math.round(8 * k), R0 = 26 * k;
+    s += `<path d="M${F(-R0 * .8)} 0Q${F(-R0)} ${F(-R0 * 1.1)} 0 ${F(-R0 * 1.2)}Q${F(R0)} ${F(-R0 * 1.1)} ${F(R0 * .8)} 0Z" fill="url(#${g}b)"/>`;
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI + (i / (n - 1)) * Math.PI, l = (26 + 12 * r()) * k, bx = Math.cos(a) * R0 * .7, by = -R0 * 1.05 + Math.sin(a) * 4;
+      const tx = bx + Math.cos(a) * l * .7, ty = by + Math.sin(a) * l - l * .25;
+      s += `<path d="M${F(bx)} ${F(by)}Q${F(bx + (tx - bx) * .3 + (r() - .5) * 10)} ${F(by - l * .5)} ${F(tx)} ${F(ty)}" stroke="url(#${g}a)" stroke-width="${F(5 * Math.max(.6, k))}" stroke-linecap="round" fill="none"/>`;
+      s += `<circle cx="${F(tx)}" cy="${F(ty)}" r="${F(2.8 * Math.max(.7, k))}" fill="${ac}"/>`;
+      tips.push([tx, ty]);
+    }
+  } else if (type === 'bulbe') { // raisin de mer / perles
+    const n = 2 + Math.round(3 * k);
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1 || 1) - .5, h = (60 + 40 * r()) * k, x1 = u * 44;
+      s += `<path d="M${F(u * 6)} 0Q${F(u * 18)} ${F(-h * .5)} ${F(x1)} ${F(-h)}" stroke="${c3}" stroke-width="2.4" fill="none"/>`;
+      const m = 3 + Math.round(5 * k);
+      for (let j = 1; j <= m; j++) {
+        const t = j / (m + .3), px = u * 6 + (x1 - u * 6) * t + (j % 2 ? 6 : -6), py = -h * t, rr = (6.5 - 2 * t) * Math.max(.7, k);
+        s += `<circle cx="${F(px)}" cy="${F(py)}" r="${F(rr)}" fill="url(#${g}a)"/><circle cx="${F(px - rr * .35)}" cy="${F(py - rr * .35)}" r="${F(rr * .3)}" fill="#fff" fill-opacity=".6"/>`;
+      }
+      tips.push([x1, -h]);
+    }
+  } else if (type === 'tube') { // éponges tubes
+    const n = 2 + Math.round(3 * k);
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1 || 1) - .5, h = (50 + 50 * r()) * k * (1 - Math.abs(u) * .6), x = u * 40, w = 11 * Math.max(.6, k);
+      s += `<path d="M${F(x - w)} 0L${F(x - w * 1.15)} ${F(-h)}Q${F(x)} ${F(-h - 5)} ${F(x + w * 1.15)} ${F(-h)}L${F(x + w)} 0Z" fill="url(#${i % 2 ? g + 'a' : g + 'b'})"/>`;
+      s += `<ellipse cx="${F(x)}" cy="${F(-h)}" rx="${F(w * 1.15)}" ry="${F(w * .42)}" fill="${c3}"/><ellipse cx="${F(x)}" cy="${F(-h + 1)}" rx="${F(w * .8)}" ry="${F(w * .25)}" fill="#000" fill-opacity=".25"/>`;
+      tips.push([x, -h]);
+    }
+  } else if (type === 'champi') { // corail champignon / disques empilés
+    const n = 3 + Math.round(3 * k);
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1 || 1) - .5, h = (20 + 50 * r()) * k, x = u * 46, w = (16 + 8 * r()) * Math.max(.6, k);
+      s += `<path d="M${F(x)} 0L${F(x)} ${F(-h)}" stroke="${c3}" stroke-width="3"/><ellipse cx="${F(x)}" cy="${F(-h)}" rx="${F(w)}" ry="${F(w * .32)}" fill="url(#${g}a)"/><ellipse cx="${F(x - w * .2)}" cy="${F(-h - w * .08)}" rx="${F(w * .5)}" ry="${F(w * .12)}" fill="#fff" fill-opacity=".35"/>`;
+      tips.push([x, -h - 4]);
+    }
+  }
+  // floraison : petites fleurs / perles brillantes aux extrémités
+  if (stage === 4) {
+    tips.forEach(([tx, ty], i) => {
+      if (i % 2 && type !== 'anemone') return;
+      s += `<circle cx="${F(tx)}" cy="${F(ty)}" r="11" fill="url(#${g}h)"/>`;
+      for (let q = 0; q < 5; q++) { const a = q / 5 * Math.PI * 2; s += `<ellipse cx="${F(tx + Math.cos(a) * 3.6)}" cy="${F(ty + Math.sin(a) * 3.6)}" rx="3.4" ry="2" transform="rotate(${F(a * 57.3)} ${F(tx + Math.cos(a) * 3.6)} ${F(ty + Math.sin(a) * 3.6)})" fill="${ac}"/>`; }
+      s += `<circle cx="${F(tx)}" cy="${F(ty)}" r="2" fill="#fff8d8"/>`;
+    });
+  }
+  if (glow) tips.forEach(([tx, ty], i) => { s += `<circle cx="${F(tx)}" cy="${F(ty)}" r="${i % 2 ? 9 : 13}" fill="url(#${g}h)"/><circle cx="${F(tx)}" cy="${F(ty)}" r="2.2" fill="#fff"/>`; });
+  return `<g transform="translate(${F(x)} ${F(y)}) scale(${sc})"><defs>${defs}</defs>${s}</g>`;
+}
+
+function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
+  const r = rng(seed), g = uid('rk');
+  const pts = []; const n = 9;
+  for (let i = 0; i <= n; i++) { const a = Math.PI + (i / n) * Math.PI, rr = .82 + .25 * r(); pts.push([Math.cos(a) * w / 2 * rr, Math.sin(a) * h * rr]); }
+  let d = `M${F(-w / 2)} 0`; pts.forEach((p, i) => { if (i) { const q = pts[i - 1]; d += `Q${F(q[0])} ${F(q[1])} ${F((p[0] + q[0]) / 2)} ${F((p[1] + q[1]) / 2)}`; } }); d += `L${F(w / 2)} 0Z`;
+  return `<g transform="translate(${x} ${y})"><defs>${lin(g, [[0, c[0]], [1, c[2]]], 0, 0, .4, 1)}</defs><ellipse cx="0" cy="2" rx="${F(w * .55)}" ry="5" fill="rgba(10,20,30,.25)"/><path d="${d}" fill="url(#${g})"/><path d="M${F(-w * .3)} ${F(-h * .62)}Q${F(-w * .05)} ${F(-h * .9)} ${F(w * .22)} ${F(-h * .7)}" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round" fill="none"/></g>`;
+}
+  window.JDD = { F, rng, lin, rad, blade, leaf, plant, rocher };
+})();
+</script><script id="jdj">/* Jardin, refonte déc. 2026 (étape 1), demandée par l'utilisateur : style D « lagon à étages », plantation libre,
+   pousse en heures (5 étapes), jamais de plante qui meurt ou qui a faim, jour et nuit réels, bouton à lui dans le Bassin.
+   - Écran à part (jardinScreen) dans l'onglet Bassin ; l'aquarium garde ses onglets, sans les anciens jardins.
+   - Clé « jd » (synchronisée, type r) : { v, xp, j: { lagon: { p: [plantes], s: places } }, r: [réserve], m }.
+     Plante : { e: espèce, k: n° de place, t: plantée à (ms), d: avance en ms (plancton), b: dernière récolte (ms) }.
+   - Les plantes et coraux de l'ancien jardin (aq.pl, aq.pl2) deviennent des plantes adultes (migration une fois).
+   Étapes suivantes : visiteurs de l'aquarium et carnet ; plancton, entretien, pousses rares ; autres jardins. */
+(() => {
+  if (!window.JDD || typeof aquaScreen !== "function") return;
+  const D = JDD, F = D.F;
+  const HEURE = 36e5;
+  /* ---------- palettes et espèces du lagon ---------- */
+  const PAL = {
+    laitue: ["#a8f0c8", "#3fbf8a", "#167a5c", "#fff3a8"],
+    rubis: ["#ffb0c8", "#e8507e", "#8a1f48", "#ffe0ec"],
+    kelp: ["#e8d27a", "#b89a3a", "#6a5a1e", "#fff0b0"],
+    eventail: ["#ffc8a8", "#ff7a5a", "#a8382a", "#ffe0c0"],
+    bleu: ["#b8d8ff", "#5a8cff", "#24338f", "#e0ecff"],
+    perle: ["#c8ffa0", "#7ad84a", "#2a7a2a", "#f0ffd0"],
+    anemone: ["#ffd0f0", "#d878e8", "#6a2a90", "#fff0a0"],
+    tube: ["#ffe0a0", "#ffb040", "#b05a10", "#fff"],
+    champi: ["#d8f0ff", "#7ac8e8", "#2a6a98", "#fff"],
+    lilas: ["#e8d0ff", "#a878ff", "#4a2a9a", "#ffe8ff"],
+    kelpg: ["#f4e08a", "#c8a03a", "#5a4a12", "#fff4c0"],
+    lune: ["#e8fcff", "#a0e8ff", "#3a7ab8", "#ffffff"],
+    arc: ["#ffe08a", "#ff6aa8", "#6a3ad8", "#a8fff0"],
+  };
+  /* e : id, n : nom, tp : forme, pal, h : heures jusqu'à la floraison, p : prix en bulles, nv : niveau du jardin requis */
+  const ESP = [
+    { e: "rubis", n: "Algue rubis", tp: "feuilles", pal: "rubis", h: 6, p: 40, nv: 1, s: "Feuilles rouges en étoile" },
+    { e: "laitue", n: "Laitue de mer", tp: "ruban", pal: "laitue", h: 8, p: 50, nv: 1, s: "Rubans verts qui ondulent" },
+    { e: "raisin", n: "Raisin de mer", tp: "bulbe", pal: "perle", h: 10, p: 70, nv: 1, s: "Petites perles vertes" },
+    { e: "champi", n: "Corail champignon", tp: "champi", pal: "champi", h: 12, p: 90, nv: 2, s: "Disques bleus empilés" },
+    { e: "anubias", n: "Anubias", tp: "feuilles", pal: "laitue", h: 16, p: 110, nv: 2, s: "Larges feuilles vertes" },
+    { e: "anemone", n: "Anémone", tp: "anemone", pal: "anemone", h: 20, p: 140, nv: 3, s: "Tentacules mauves" },
+    { e: "cabomba", n: "Cabomba", tp: "plume", pal: "perle", h: 24, p: 170, nv: 3, s: "Tiges en éventails légers" },
+    { e: "tube", n: "Éponge tube", tp: "tube", pal: "tube", h: 28, p: 200, nv: 4, s: "Tubes orange" },
+    { e: "fougere", n: "Fougère bleue", tp: "feuilles", pal: "bleu", h: 32, p: 230, nv: 5, s: "Frondes bleu nuit" },
+    { e: "posidonie", n: "Posidonie", tp: "ruban", pal: "bleu", h: 36, p: 260, nv: 6, s: "Grandes lames bleues" },
+    { e: "gorgone", n: "Gorgone", tp: "eventail", pal: "eventail", h: 42, p: 300, nv: 7, s: "Éventail corail qui fleurit" },
+    { e: "kelp", n: "Kelp doré", tp: "ruban", pal: "kelp", h: 48, p: 350, nv: 8, s: "Forêt de rubans dorés" },
+    { e: "plumerose", n: "Cabomba rose", tp: "plume", pal: "rubis", h: 30, p: 210, nv: 5, s: "Tiges roses légères" },
+    { e: "lilas", n: "Herbe lilas", tp: "ruban", pal: "lilas", h: 22, p: 150, nv: 4, s: "Rubans mauves" },
+    /* plantes qu'on ne trouve que dans un jardin (g) */
+    { e: "kelpgeant", n: "Kelp géant", tp: "ruban", pal: "kelpg", h: 40, p: 320, nv: 5, g: "kelp", s: "Immenses rubans dorés" },
+    { e: "laminaire", n: "Laminaire", tp: "plume", pal: "kelp", h: 30, p: 240, nv: 6, g: "kelp", s: "Tiges brunes en éventail" },
+    { e: "champilune", n: "Champignon lune", tp: "champi", pal: "lune", h: 26, p: 260, nv: 9, g: "grotte", s: "Disques qui brillent" },
+    { e: "anemonelune", n: "Anémone de lune", tp: "anemone", pal: "lilas", h: 34, p: 300, nv: 10, g: "grotte", s: "Tentacules d’argent" },
+    { e: "arcenciel", n: "Gorgone arc-en-ciel", tp: "eventail", pal: "arc", h: 44, p: 380, nv: 13, g: "recif", s: "Branches de toutes les couleurs" },
+    { e: "table", n: "Corail table", tp: "champi", pal: "tube", h: 36, p: 340, nv: 14, g: "recif", s: "Grands plateaux orange" },
+  ];
+  const ES = Object.fromEntries(ESP.map((x) => [x.e, x]));
+  /* couleurs rares (étape 3) : x.c = "nacre" | "dore" | "lumi" */
+  const VAR = {
+    nacre: { n: "nacrée", pal: ["#fff4fb", "#f0c8f0", "#9a7ac8", "#fff8d0"] },
+    dore: { n: "dorée", pal: ["#fff2b8", "#f2c040", "#a0700c", "#fff8e0"] },
+    lumi: { n: "lumineuse", pal: ["#d0fff8", "#40e8e0", "#108a90", "#e8fffc"] },
+  };
+  const palette = (x) => (x.c && VAR[x.c] ? VAR[x.c].pal : PAL[ES[x.e].pal]);
+  const nomP = (x) => ES[x.e].n + (x.c && VAR[x.c] ? " " + VAR[x.c].n : "");
+  /* anciennes plantes et anciens coraux → espèces du nouveau jardin */
+  const MIG = {
+    ulve: "laitue", caulerpa: "raisin", halimeda: "champi", zostere: "laitue", dulse: "rubis", sargasse: "kelp",
+    posidonie: "posidonie", laminaire: "kelp", cabomba: "cabomba", anubias: "anubias", vallis: "lilas", fougere: "fougere",
+    cerveau: "champi", champi: "champi", zoanthe: "anemone", bulle: "raisin", anemone: "anemone", soleil: "anemone",
+    cornecerf: "gorgone", eponge: "tube", cuir: "anubias", table: "champi", gorgone: "gorgone", plume: "plumerose",
+  };
+  /* ---------- places : 3 étages (fond, milieu, devant), 5 places chacun ---------- */
+  const ROWS = [
+    { y: 166, sc: 1.35, x: [36, 112, 190, 268, 350] },
+    { y: 268, sc: 1.05, x: [52, 132, 206, 282, 352] },
+    { y: 364, sc: 0.82, x: [58, 138, 214, 290, 356] },
+  ];
+  /* ordre d'ouverture des places : réparties sur les 3 étages */
+  const ORD = [7, 2, 11, 5, 14, 3, 9, 0, 12, 6, 13, 1, 10, 4, 8];
+  const PL = (k) => {
+    const r = Math.floor(k / 5), c = k % 5;
+    return { r, x: ROWS[r].x[c], y: ROWS[r].y, sc: ROWS[r].sc };
+  };
+  /* ---------- les jardins (étape 4) : décor, niveau d'ouverture, plantes et visiteurs qu'on y trouve en plus ---------- */
+  const JARD = [
+    { id: "lagon", n: "Jardin du lagon", nv: 1, s: "Sable chaud et eau turquoise",
+      jour: { eau: ["#0c6e8a", "#1aa3a6", "#56c9b4"], sab: [["#d9c08e", "#c8a874"], ["#ead2a0", "#d8b884"], ["#f6e2b4", "#e6c792"]], pi: ["#9fb2bc", "#7f94a2"], loin: "#3fb3b0" },
+      nuit: { eau: ["#050d2e", "#0a2350", "#123a63"], sab: [["#24365c", "#1a2848"], ["#2c3f66", "#1f2e50"], ["#34497a", "#26375c"]], pi: ["#3a4e78", "#2a3a60"], loin: "#0d2a55" } },
+    { id: "kelp", n: "Forêt de kelp", nv: 5, s: "Eau verte et rubans dorés, les tortues adorent",
+      jour: { eau: ["#1a5a4a", "#2f8a6a", "#6fb88a"], sab: [["#9a8a5a", "#7f7048"], ["#b0a070", "#968658"], ["#c8b888", "#b0a070"]], pi: ["#6f7f6a", "#55654f"], loin: "#2a7a5a" },
+      nuit: { eau: ["#04201a", "#0a3a2e", "#14523e"], sab: [["#2a3a30", "#1f2c24"], ["#33463a", "#26362c"], ["#3c5244", "#2e4034"]], pi: ["#3a4a40", "#2a3830"], loin: "#0c3326" } },
+    { id: "grotte", n: "Grotte lumineuse", nv: 9, s: "Toujours la nuit : tout brille", sombre: 1,
+      jour: null,
+      nuit: { eau: ["#0a0624", "#1a0e44", "#2a1a62"], sab: [["#2a2050", "#1e1640"], ["#342a5e", "#261e4a"], ["#3e346c", "#302858"]], pi: ["#4a3e7a", "#382e62"], loin: "#1a1040" } },
+    { id: "recif", n: "Récif arc-en-ciel", nv: 13, s: "Coraux de toutes les couleurs",
+      jour: { eau: ["#2a6aa0", "#3f9ab8", "#ff9a8a"], sab: [["#f0c8b0", "#e0b098"], ["#f6d6c0", "#e8c0a8"], ["#fbe4d2", "#f0d0bc"]], pi: ["#c8a0b0", "#a88090"], loin: "#5aa0c0" },
+      nuit: { eau: ["#0a1238", "#1a2a5a", "#3a3070"], sab: [["#3a3060", "#2c2450"], ["#443a6a", "#342c58"], ["#4e4476", "#3e3664"]], pi: ["#5a4a7a", "#463a64"], loin: "#1a2050" } },
+  ];
+  const JI = Object.fromEntries(JARD.map((j) => [j.id, j]));
+  let gc = "lagon";
+  const G = (s) => s.j[s.g] || s.j.lagon;
+  /* ---------- état ---------- */
+  const K = "jd";
+  const vide = () => ({ v: 1, xp: 0, j: { lagon: { p: [] } }, r: [] });
+  const lire = () => {
+    let s = st.get(K, null);
+    if (!s || typeof s !== "object" || !s.j) s = vide();
+    JARD.forEach((g) => {
+      s.j[g.id] = s.j[g.id] || { p: [] };
+      s.j[g.id].p = Array.isArray(s.j[g.id].p) ? s.j[g.id].p.filter((x) => x && ES[x.e]) : [];
+    });
+    s.g = JI[s.g] ? s.g : "lagon";
+    gc = s.g;
+    s.r = Array.isArray(s.r) ? s.r.filter((x) => x && ES[x.e]) : [];
+    s.xp = +s.xp || 0;
+    return s;
+  };
+  const ecrire = (s) => st.set(K, s);
+  /* niveau du jardin : seuils 0, 40, 120, 240, 400… (xp : planter +5, floraison +15, récolte +2) */
+  const niv = (xp) => {
+    let n = 1;
+    while (20 * n * (n + 1) <= xp && n < 30) n++;
+    return n;
+  };
+  const seuil = (n) => 20 * (n - 1) * n;
+  const nbPlaces = (s) => Math.min(15, Math.max(5 + niv(s.xp), s.pl0 || 0));
+  /* ---------- pousse ---------- */
+  const age = (x, t = Date.now()) => (typeof UNL === "function" && UNL() ? 1e15 : Math.max(0, t - x.t + (x.d || 0)));
+  const frac = (x, t) => age(x, t) / (ES[x.e].h * HEURE);
+  const etape = (x, t) => {
+    const f = frac(x, t);
+    return f < 0.08 ? 0 : f < 0.3 ? 1 : f < 0.7 ? 2 : f < 1 ? 3 : 4;
+  };
+  /* prix d'une graine (la graine du jour est moins chère : entretien.js remplace JD.prix) */
+  const prix = (sp) => (window.JD && JD.prix ? JD.prix(sp) : sp.p);
+  const ETN = ["Graine", "Pousse", "Jeune", "Adulte", "Fleurie"];
+  const reste = (x, t = Date.now()) => {
+    const f = frac(x, t), st5 = etape(x, t), cibles = [0.08, 0.3, 0.7, 1];
+    if (st5 >= 4) return 0;
+    return (cibles[st5] - f) * ES[x.e].h * HEURE;
+  };
+  const duree = (ms) => {
+    const m = Math.max(1, Math.round(ms / 6e4));
+    if (m < 60) return m + " min";
+    const h = Math.floor(m / 60), r = m % 60;
+    return h < 24 ? h + " h" + (r ? " " + String(r).padStart(2, "0") : "") : Math.round(h / 24) + " j";
+  };
+  /* récolte : une plante fleurie fait 1 bulle de récolte toutes les 4 h, 2 au plus */
+  const IVR = 4 * HEURE, MAXR = 2;
+  const floraison = (x) => x.t - (x.d || 0) + ES[x.e].h * HEURE;
+  const nbRec = (x, t = Date.now()) => {
+    if (etape(x, t) < 4) return 0;
+    const de = Math.max(floraison(x), x.b || 0);
+    return Math.max(0, Math.min(MAXR, Math.floor((t - de) / IVR)));
+  };
+  const gain = (x) => Math.max(2, Math.round(ES[x.e].p / 25));
+  /* ---------- migration de l'ancien jardin (une fois) ---------- */
+  function migrer(s) {
+    if (s.m) return s;
+    s.m = 1;
+    const aq = st.get("aq", null), L = [];
+    if (aq && typeof aq === "object")
+      [aq.pl, aq.pl2].forEach((o) => o && typeof o === "object" && Object.keys(o).forEach((k) => o[k] && MIG[k] && L.push(MIG[k])));
+    if (!L.length) return s;
+    const t = Date.now() - 400 * HEURE;
+    s.pl0 = Math.min(15, Math.max(6, L.length));
+    s.xp = Math.max(s.xp, 30 * L.length);
+    const libres = ORD.slice(0, nbPlaces(s)).filter((k) => !s.j.lagon.p.some((x) => x.k === k));
+    L.forEach((e, i) => {
+      const x = { e, t, b: Date.now() };
+      libres.length ? s.j.lagon.p.push(Object.assign(x, { k: libres.shift() })) : s.r.push(x);
+    });
+    s.mg = L.length;
+    s.c = { p: Object.fromEntries(L.map((e) => [e, 1])) };
+    return s;
+  }
+  /* l'ancien jardin ne réclame plus de repas (point rouge de la barre) */
+  try {
+    aqPlTick = function () {};
+  } catch (e) {}
+  /* ---------- dessin du décor (style D) ---------- */
+  const nuit = () => {
+    if (JI[gc] && JI[gc].sombre) return !0;
+    const h = new Date().getHours();
+    return h >= 20 || h < 6;
+  };
+  /* décor : mêmes calques que la maquette D (scenes.js styleD) — une seule colline basse, trois bancs de sable
+     bordés de pierres rondes ; on garde seulement de petits détails discrets (touffes, coquillage, étoile) */
+  function decor(n) {
+    const Jd = JI[gc] || JARD[0], C = (n ? Jd.nuit : Jd.jour) || Jd.nuit;
+    const sab = C.sab, pierre = C.pi[0], pierre2 = C.pi[1];
+    let s = `<defs>${D.lin("jdter0", [[0, sab[0][0]], [1, sab[0][1]]])}${D.lin("jdter1", [[0, sab[1][0]], [1, sab[1][1]]])}${D.lin("jdter2", [[0, sab[2][0]], [1, sab[2][1]]])}</defs>`;
+    s += `<path d="M-800 64Q-300 40 0 74Q80 24 160 54Q240 14 390 44Q700 24 1190 54V174H-800Z" fill="${C.loin}" opacity="${n ? 0.9 : 0.5}"/>`;
+    /* la forêt de kelp garde ses grands rubans au loin : c'est son caractère */
+    if (gc === "kelp")
+      [[16, 120, 170], [52, 126, 120], [330, 112, 180], [366, 120, 130]].forEach(([x, y, h], k) => {
+        s += `<path d="${D.blade(x, y, x + (k % 2 ? 16 : -12), y - h / 2, x + (k % 2 ? -6 : 8), y - h, 6)}" fill="${C.loin}" opacity="${n ? 0.85 : 0.5}"/>`;
+      });
+    const ter = (y, i) => {
+      let t = `<path d="M-800 ${y}L-10 ${y}Q100 ${y - 22} 200 ${y - 8}Q300 ${y - 22} 400 ${y - 4}L1190 ${y - 4}V900H-800Z" fill="url(#jdter${i})"/>`;
+      for (let k = -26; k < 38; k++) {
+        const kk = ((k % 13) + 13) % 13, x = k * 32 + ((i * 11) % 20) - 6, yy = y - 10 + Math.sin(kk * 1.7 + i) * 5 + (kk % 2) * 4, r = 9 + ((kk * 7 + i * 3) % 6);
+        t += `<ellipse cx="${x}" cy="${F(yy + 6)}" rx="${r + 4}" ry="${F(r * 0.62)}" fill="${kk % 3 ? pierre : pierre2}"/><ellipse cx="${x - 3}" cy="${F(yy + 2)}" rx="${F(r * 0.45)}" ry="${F(r * 0.2)}" fill="#fff" opacity="${n ? 0.1 : 0.25}"/>`;
+      }
+      return t;
+    };
+    const touffe = (x, y, h, c) => {
+      let t = "";
+      for (let q = 0; q < 5; q++) t += `<path d="${D.blade(x - 6 + q * 3, y, x - 8 + q * 4 + (q - 2) * 2, y - h * 0.55, x - 12 + q * 6, y - h * (0.7 + (q % 2) * 0.3), 1.8)}" fill="${c}"/>`;
+      return `<g class="jdtf">${t}</g>`;
+    };
+    const herbe = n ? ["#2f7a6a", "#3a6a8a"] : ["#4fb88a", "#7fcf8a"];
+    const coquillage = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M-7 0Q-8 -9 0 -11Q8 -9 7 0Z" fill="${c}"/><path d="M0 -11V0M-4 -9L-2 0M4 -9L2 0" stroke="#fff" stroke-width=".8" opacity=".6"/></g>`;
+    const etoile = (x, y) => `<path transform="translate(${x} ${y}) rotate(18)" d="M0 -9L2.6 -3L9 -2.8L4 1.4L5.6 8L0 4.4L-5.6 8L-4 1.4L-9 -2.8L-2.6 -3Z" fill="${n ? "#a8603a" : "#f08a4a"}"/>`;
+    const t0 = ter(ROWS[0].y + 6, 0), t1 = ter(ROWS[1].y + 4, 1) + touffe(92, ROWS[1].y + 12, 16, herbe[1]) + coquillage(318, ROWS[1].y + 28, n ? "#a888c8" : "#ffc8d8");
+    const t2 = ter(ROWS[2].y + 2, 2) + touffe(326, ROWS[2].y + 18, 14, herbe[0]) + etoile(176, ROWS[2].y + 44);
+    return { t0, t1, t2, fond: s };
+  }
+  /* eau de la maquette : halo, lumière tachetée et fin réseau ondulé (caustiques), particules — sur tout l'écran */
+  function eauSVG(n) {
+    const r = D.rng(5), W = 390, y0 = 40, y1 = 300, op = n ? 0.05 : 0.13, col = n ? "#a8c8ff" : "#effff8";
+    let s = `<svg class="jdcs" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice"><defs><filter id="jdcf" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="jdcfb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter></defs><g class="jdcm">`;
+    for (let i = 0; i < 7; i++) s += `<ellipse cx="${F(r() * W)}" cy="${F(y0 + r() * (y1 - y0) * 0.6)}" rx="${F(50 + r() * 60)}" ry="${F(18 + r() * 20)}" fill="${col}" fill-opacity="${F(op * 1.2)}" filter="url(#jdcfb)"/>`;
+    let net = "";
+    for (let j = 0; j < 7; j++) {
+      const y = y0 + (j * (y1 - y0)) / 7;
+      let d = `M-10 ${F(y)}`;
+      for (let x = 0; x <= W + 20; x += 26) d += `Q${F(x + 13)} ${F(y + (r() - 0.5) * 22)} ${F(x + 26)} ${F(y + (r() - 0.5) * 10)}`;
+      net += `<path d="${d}" stroke="${col}" stroke-opacity="${F(op * (1 - j / 8))}" stroke-width="${F(1.5 + r())}" fill="none"/>`;
+    }
+    for (let j = 0; j < 12; j++) {
+      const x = (j * W) / 11;
+      let d = `M${F(x)} ${F(y0)}`;
+      for (let y = y0; y <= y1; y += 26) d += `Q${F(x + (r() - 0.5) * 22)} ${F(y + 13)} ${F(x + (r() - 0.5) * 12)} ${F(y + 26)}`;
+      net += `<path d="${d}" stroke="${col}" stroke-opacity="${F(op * 0.7)}" stroke-width="1.2" fill="none"/>`;
+    }
+    s += `<g filter="url(#jdcf)" style="mix-blend-mode:screen">${net}</g></g><g class="jdpt">`;
+    const q = D.rng(11), pc = n ? "#bfe0ff" : "#ffffff", po = n ? 0.55 : 0.45;
+    for (let i = 0; i < 36; i++) s += `<circle cx="${F(q() * W)}" cy="${F(90 + q() * 550)}" r="${F(0.8 + q() * 1.8)}" fill="${pc}" fill-opacity="${F(po * (0.4 + q() * 0.6))}"/>`;
+    return s + "</g></svg>";
+  }
+  const eauHTML = (n) => `<i class="jdlu"></i>${eauSVG(n)}`;
+  /* bulle de récolte (même dessin que les bulles des maquettes) */
+  const bulle = (x, y, r, k, v) =>
+    `<g class="jdb" data-a="jdrec" data-v="${v}" style="--k:${k}"><circle cx="${F(x)}" cy="${F(y)}" r="${F(r + 8)}" fill="#000" fill-opacity="0"/><circle cx="${F(x)}" cy="${F(y)}" r="${F(r)}" fill="url(#jdbul)" stroke="#e8fbff" stroke-opacity=".9" stroke-width="1.2"/><ellipse cx="${F(x - r * 0.35)}" cy="${F(y - r * 0.4)}" rx="${F(r * 0.3)}" ry="${F(r * 0.18)}" fill="#fff" transform="rotate(-30 ${F(x - r * 0.35)} ${F(y - r * 0.4)})"/></g>`;
+  /* hauteur approximative d'une plante adulte (pour poser les bulles de récolte au-dessus) */
+  const HT = { ruban: 150, eventail: 130, feuilles: 70, plume: 130, anemone: 70, bulbe: 95, tube: 90, champi: 70 };
+  /* ---------- écran ---------- */
+  const HK = { scene: [], dock: [], ouvert: [], fiche: [], reserve: [], boutique: [] };
+  let mode = null; // null | { e: espèce à planter, r: index dans la réserve ou -1 }
+  let tick = 0;
+  const SEED = (k) => 1000 + k * 37;
+  function scene(s, t) {
+    const n = nuit(), dc = decor(n), Lg = G(s), places = ORD.slice(0, nbPlaces(s));
+    const rows = [[], [], []];
+    Lg.p.forEach((x, i) => {
+      const P = PL(x.k), sp = ES[x.e], et = etape(x, t);
+      let g = `<g class="jdp${et >= 4 ? " fl" : ""}${x.c ? " rare" : ""}" data-a="jdp" data-v="${i}" style="--sd:${F(4.5 + (x.k % 4) * 0.7)}s">`;
+      g += `<ellipse cx="${P.x}" cy="${P.y - 14}" rx="34" ry="${F(30 + 40 * P.sc)}" fill="#000" fill-opacity="0"/>`;
+      g += `<g class="jdsw">${D.plant(et === 0 ? "x" : sp.tp, P.x, P.y, P.sc, palette(x), et, { seed: SEED(x.k), glow: (n || x.c === "lumi") && et >= 3 })}</g>`;
+      g += "</g>";
+      const nr = nbRec(x, t);
+      for (let q = 0; q < nr; q++) g += bulle(P.x + (q ? -16 : 10), P.y - HT[sp.tp] * P.sc - 18 - q * 24, 11, q, i);
+      rows[P.r].push(g);
+    });
+    let slots = "";
+    if (mode) {
+      places.forEach((k) => {
+        if (Lg.p.some((x) => x.k === k)) return;
+        const P = PL(k);
+        slots += `<g class="jdsl" data-a="jdsl" data-v="${k}"><ellipse cx="${P.x}" cy="${P.y}" rx="34" ry="12" fill="url(#jdslg)"/><ellipse cx="${P.x}" cy="${P.y}" rx="24" ry="8" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/><circle cx="${P.x}" cy="${P.y - 22}" r="14" fill="#2f9e7a"/><path d="M${P.x - 6} ${P.y - 22}h12M${P.x} ${P.y - 28}v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="${P.x}" cy="${P.y - 10}" rx="38" ry="34" fill="#000" fill-opacity="0"/></g>`;
+      });
+    }
+    const defs = `<defs>${D.rad("jdbul", [[0, "#ffffff", 0.95], [0.45, "#bdf6ff", 0.6], [1, "#4ab8ff", 0.35]], 0.35, 0.3, 0.75)}${D.rad("jdslg", [[0, "#fffbe0", 0.85], [1, "#fffbe0", 0]])}</defs>`;
+    let plus = "";
+    HK.scene.forEach((f) => {
+      try {
+        plus += f(s, t, n) || "";
+      } catch (e) {}
+    });
+    return `<svg class="jdsc" viewBox="0 0 390 600" preserveAspectRatio="xMidYMax meet" aria-label="Ton jardin">${defs}${dc.fond}${dc.t0}${rows[0].join("")}${dc.t1}${rows[1].join("")}${dc.t2}${rows[2].join("")}${plus}${slots}</svg>`;
+  }
+  const eauCSS = () => {
+    const Jd = JI[gc] || JARD[0], C = (nuit() ? Jd.nuit : Jd.jour) || Jd.nuit;
+    return `background:linear-gradient(180deg,${C.eau[0]} 0%,${C.eau[1]} 48%,${C.eau[2]} 100%)`;
+  };
+  function entete(s) {
+    const n = niv(s.xp), pl = nbPlaces(s), occ = G(s).p.length, a = seuil(n), b = seuil(n + 1);
+    const pc = Math.max(0, Math.min(100, Math.round(((s.xp - a) / (b - a)) * 100)));
+    return `<header class="top jdhd"><button class="jdbk" data-a="jdaq" aria-label="Retour à l’aquarium"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="jdti"><h1>${(JI[gc] || JARD[0]).n}</h1><small>Niveau ${n} · ${occ}/${pl} places<i class="jdnv"><i style="width:${pc}%"></i></i></small></div><div class="chip">🫧 ${FLX()}</div></header>`;
+  }
+  /* barre du bas, dans le style de l'aquarium : boutons ronds à contour blanc, icônes au trait, grande pilule verte au centre */
+  const IK = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const rond = (a, c, d, n, x = "") => `<button class="aqrb jdrb ${c}" data-a="${a}" aria-label="${n}"><span class="aqri">${IK(d)}${x}</span><b>${n}</b></button>`;
+  function dock(s = lire()) {
+    const t = Date.now(), nr = G(s).p.reduce((a, x) => a + nbRec(x, t), 0);
+    return `<div class="jdbar">${HK.dock.map((f) => f()).join("")}<button class="aqfeedb jdplb" data-a="jdpl">${mode ? "Choisir une place" : "Planter"}</button>${rond("jdrecall", "jdrr", '<path d="M4 10h16l-1.7 9.2a1 1 0 0 1-1 .8H6.7a1 1 0 0 1-1-.8L4 10Z"/><path d="M8.5 10 11 5M15.5 10 13 5"/><path d="M9.5 13.5v3M14.5 13.5v3"/>', "Récolter", nr ? `<em class="jdnb">${nr}</em>` : "")}${rond("jdjl", "jdrj", '<path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2v-13Z"/><path d="M9 4.5v13M15 6.5v13"/>', "Jardins")}</div>`;
+  }
+  const ouvert = () => !!document.querySelector(".jdfs");
+  function jardinScreen() {
+    let s = migrer(lire());
+    ecrire(s);
+    cur = null;
+    origin = "home";
+    nv("aqua");
+    mt = "m-jd";
+    mode = null;
+    st.set("jd:on", 1);
+    const t = Date.now();
+    app.innerHTML = `<div class="jdfs${nuit() ? " nuit" : ""}" data-g="${gc}" style="${eauCSS()}"><div class="jdeau" aria-hidden="true">${eauHTML(nuit())}</div>${entete(s)}<div class="jdbd" id="jdbd">${scene(s, t)}</div><p class="m jdm" id="m-jd" role="status"></p>${dock(s)}<div class="jdsh" id="jdsh" hidden></div></div>`;
+    window.scrollTo(0, 0);
+    if (s.mg) {
+      msg("🌿 Tes " + s.mg + " plantes de l’ancien jardin sont là, en fleur" + (s.r.length ? " (" + s.r.length + " dans ta réserve)" : "") + ".");
+      delete s.mg;
+      ecrire(s);
+    }
+    clearInterval(tick);
+    tick = setInterval(() => (ouvert() ? redessiner() : clearInterval(tick)), 2e4);
+    HK.ouvert.forEach((f) => {
+      try {
+        f(lire());
+      } catch (e) {}
+    });
+  }
+  function jardins() {
+    const s = lire(), n = niv(s.xp), un = typeof UNL === "function" && UNL();
+    feuille(`<div class="jdft"><h2>Mes jardins</h2><small>Chacun a ses plantes et ses visiteurs</small></div><div class="jdjl">` + JARD.map((g) => {
+      const C = g.jour || g.nuit, ok = un || n >= g.nv, nb = s.j[g.id].p.length;
+      return `<button class="jdjc${g.id === gc ? " on" : ""}${ok ? "" : " lk"}" data-a="jdjg" data-v="${g.id}"${ok ? "" : " disabled"} style="background:linear-gradient(160deg,${C.eau[0]},${C.eau[1]} 60%,${C.sab[1][0]})"><b>${g.n}</b><small>${ok ? (g.id === gc ? "Tu y es" : nb + " plante" + (nb > 1 ? "s" : "")) + " · " + g.s : "S’ouvre au niveau " + g.nv + " du jardin"}</small></button>`;
+    }).join("") + `</div>`);
+  }
+  function allerA(id) {
+    const s = lire();
+    if (!JI[id] || (niv(s.xp) < JI[id].nv && !(typeof UNL === "function" && UNL()))) return;
+    s.g = id;
+    gc = id;
+    ecrire(s);
+    fermer();
+    jardinScreen();
+  }
+  function redessiner() {
+    const s = lire(), b = $("#jdbd"), h = $(".jdhd");
+    if (!b) return;
+    const fs = $(".jdfs");
+    fs && (fs.classList.toggle("nuit", nuit()), fs.setAttribute("style", eauCSS()), (fs.dataset.g = gc));
+    const e = $(".jdeau"), nn = nuit() ? "1" : "0";
+    e && e.dataset.n !== nn && ((e.innerHTML = eauHTML(nuit())), (e.dataset.n = nn));
+    b.innerHTML = scene(s, Date.now());
+    h && (h.outerHTML = entete(s));
+    const d = $(".jdbar");
+    d && (d.outerHTML = dock(s));
+    fs && fs.classList.toggle("jdmode", !!mode);
+  }
+  /* ---------- feuilles du bas ---------- */
+  /* v2014 (demandé) : feuilles comme celles de l'aquarium : panneau bleu à bulles, titre blanc, pastille de bulles,
+     rond blanc avec un X ; on ferme aussi en touchant à côté ou en glissant l'en-tête vers le bas */
+  const XI = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  /* v2015 (demandé : « plus comme l'aquarium ») : les menus du jardin sont le panneau de l'aquarium lui-même
+     (classes .bq de la boutique et de l'inventaire) : fond à bulles, en-tête fixe (titre, pastille de bulles, rond X),
+     gros ronds pour les onglets, cartes .bqc ; seul le contenu défile, l'en-tête et le X restent toujours visibles. */
+  const BUL = '<i class="bqbu" aria-hidden="true"></i>';
+  const LOCK = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+  const feuille = (html, o = {}) => {
+    const f = $("#jdsh");
+    if (!f) return;
+    let t = o.t || "", sous = o.s || "";
+    html = html.replace(/^<div class="jdft"><h2>([\s\S]*?)<\/h2>(?:<small>([\s\S]*?)<\/small>)?<\/div>/, (m, a, b) => ((t = t || a), (sous = sous || b || ""), ""));
+    const tb = o.tb ? `<div class="bqtb">${o.tb.map(([k, nm, ic, c, a, on]) => `<button class="${on ? "on" : ""}" data-a="${a}" data-v="${k}"><i style="--c1:${c[0]};--c2:${c[1]}">${ic}</i><span>${nm}</span></button>`).join("")}</div>` : "";
+    f.innerHTML =
+      `<i class="jdsb" data-a="jdx"></i><div class="jdpan" role="dialog" aria-label="${t.replace(/<[^>]*>/g, "")}"><div class="bq jdbq${o.g ? " jdgrille" : ""}"><div class="bqfd"><div class="bqbg on t-${o.fd || "pco"}"></div></div>` +
+      `<div class="bqh jdhh"><i class="bqgr"></i><div class="bqhd"><h2>${t}</h2><span class="bqsol">${typeof FLX === "function" ? FLX() : ""} ${BUL}</span><span class="bqsp"></span><button class="bqx" data-a="jdx" aria-label="Fermer">${XI}</button></div>${tb}</div>` +
+      `<div class="bqcorps jdcorps">${sous ? `<p class="jdsous">${sous}</p>` : ""}${html}</div></div></div>`;
+    f.hidden = !1;
+    const fs = $(".jdfs");
+    fs && fs.classList.add("jdso");
+    requestAnimationFrame(() => f.classList.add("open"));
+  };
+  const fermer = () => {
+    const f = $("#jdsh"), fs = $(".jdfs"), c = $("#jdachf");
+    c && c.remove();
+    fs && fs.classList.remove("jdso");
+    f && (f.classList.remove("open"), (f.hidden = !0), (f.innerHTML = ""));
+  };
+  (() => {
+    let y0 = null, fe = null;
+    document.addEventListener("pointerdown", (e) => {
+      const h = e.target.closest && e.target.closest("#jdsh .jdhh");
+      if (!h || e.target.closest("button")) return;
+      y0 = e.clientY;
+      fe = h.closest(".jdpan");
+    }, !0);
+    document.addEventListener("pointermove", (e) => {
+      if (y0 == null || !fe) return;
+      fe.style.transition = "none";
+      fe.style.transform = "translateY(" + Math.max(0, e.clientY - y0) + "px)";
+    }, !0);
+    const up = (e) => {
+      if (y0 == null || !fe) return;
+      const d = e.clientY - y0, f = fe;
+      y0 = fe = null;
+      f.style.transition = f.style.transform = "";
+      d > 70 && fermer();
+    };
+    document.addEventListener("pointerup", up, !0);
+    document.addEventListener("pointercancel", up, !0);
+  })();
+  const mini = (e, et = 3, c) => {
+    const sp = ES[e];
+    return `<svg viewBox="-60 -150 120 160" aria-hidden="true">${D.plant(sp.tp, 0, 0, 0.62, c && VAR[c] ? VAR[c].pal : PAL[sp.pal], et, { seed: 77 })}</svg>`;
+  };
+  /* v2018 (demandé : cartes « plus style des décorations, poissons ») : comme la boutique de l'aquarium, chaque carte
+     a pour fond une petite scène peinte de son jardin (--vg), l'objet en grand, le nom en blanc, le prix en pastille */
+  let VGJ = 0;
+  function vignettesJ() {
+    if (VGJ) return;
+    VGJ = 1;
+    let css = "";
+    JARD.forEach((g) => {
+      const C = g.jour || g.nuit, n = !g.jour, sab = C.sab[1], pi = C.pi;
+      let v = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 280"><defs><linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.eau[0]}"/><stop offset=".55" stop-color="${C.eau[1]}"/><stop offset="1" stop-color="${C.eau[2]}"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sab[0]}"/><stop offset="1" stop-color="${sab[1]}"/></linearGradient><radialGradient id="l"><stop offset="0" stop-color="${n ? "#b8a8ff" : "#fffbe0"}" stop-opacity="${n ? 0.35 : 0.6}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="220" height="280" fill="url(#e)"/><ellipse cx="60" cy="20" rx="130" ry="90" fill="url(#l)"/>`;
+      for (let k = 0; k < 5; k++) v += `<path d="M${20 + k * 44} 0l16 0-${30 + k * 6} 260h-10z" fill="#fff" opacity="${n ? 0.03 : 0.07}"/>`;
+      v += `<path d="M0 150Q50 124 110 140Q170 120 220 134V280H0Z" fill="${C.loin}" opacity="${n ? 0.85 : 0.45}"/>`;
+      if (g.id === "kelp") [[22, 180], [190, 178], [150, 182]].forEach(([x, y], k) => (v += `<path d="M${x} ${y}C${x - 14} ${y - 50} ${x + 16} ${y - 90} ${x + 4} ${y - 150}C${x + 10} ${y - 90} ${x - 4} ${y - 50} ${x + 8} ${y}Z" fill="${C.loin}" opacity=".7"/>`));
+      if (g.id === "grotte") [[30, 60], [180, 40], [120, 90], [60, 130], [200, 120]].forEach(([x, y]) => (v += `<circle cx="${x}" cy="${y}" r="2.2" fill="#d8c8ff" opacity=".8"/><circle cx="${x}" cy="${y}" r="7" fill="#b8a8ff" opacity=".15"/>`));
+      if (g.id === "recif") [[18, 172, "#ff9a7a"], [200, 168, "#c890ff"], [180, 176, "#ffd36b"]].forEach(([x, y, c]) => (v += `<circle cx="${x}" cy="${y}" r="16" fill="${c}" opacity=".45"/>`));
+      /* le sable arrive à 65 % de la hauteur : là où se pose le pied de la plante dans une carte de 168 px */
+      v += `<path d="M0 184Q60 172 120 180Q170 174 220 179V280H0Z" fill="url(#s)"/>`;
+      for (let k = 0; k < 9; k++) v += `<ellipse cx="${k * 27 + 4}" cy="${186 + (k % 2) * 3}" rx="${10 + (k % 3) * 2}" ry="5" fill="${k % 3 ? pi[0] : pi[1]}"/>`;
+      for (let k = 0; k < 10; k++) v += `<circle cx="${(k * 53) % 220}" cy="${30 + ((k * 37) % 150)}" r="${1 + (k % 3) * 0.6}" fill="#fff" opacity=".45"/>`;
+      v += "</svg>";
+      css += `.jdbq .bqc.jg-${g.id}{--vg:url("data:image/svg+xml,${encodeURIComponent(v)}")}`;
+    });
+    const st0 = document.createElement("style");
+    st0.id = "jdvg";
+    st0.textContent = css;
+    document.head.appendChild(st0);
+  }
+  /* dessin d'une plante cadré pour une carte (plus serré que la vignette du carnet) */
+  const artP = (e, c) => mini(e, 4, c).replace('viewBox="-60 -150 120 160"', 'viewBox="-58 -140 116 146"');
+  let ong = "b";
+  const fleurit = (sp) => "Fleurit en " + (sp.h < 24 ? sp.h + " h" : String(Math.round((sp.h / 24) * 10) / 10).replace(".", ",") + " j");
+  function graines(o) {
+    vignettesJ();
+    const s = lire(), n = niv(s.xp), libre = nbPlaces(s) - G(s).p.length, un = typeof UNL === "function" && UNL();
+    ong = o === "r" || o === "b" ? o : s.r.length && o === "@" ? "r" : ong === "r" && !s.r.length ? "b" : ong;
+    let h = "";
+    if (ong === "r") {
+      h = s.r.length
+        ? s.r.map((x, i) => `<div class="bqc jdrc jg-${ES[x.e].g || gc}" data-a="jdsd" data-v="@${i}" role="button" tabindex="0" aria-label="${nomP(x)}"><div class="bqart">${artP(x.e, x.c)}</div><b class="bqn">${nomP(x)}</b><span class="bqp own">Planter</span>${HK.reserve.map((f) => f(x, i)).join("")}</div>`).join("")
+        : `<p class="bqvide">Ta réserve est vide. Touche une plante du jardin pour l’y ranger.</p>`;
+    } else {
+      h = ESP.filter((sp) => !sp.g || sp.g === gc).sort((a, b) => !!b.g - !!a.g || a.nv - b.nv || a.p - b.p).map((sp) => {
+        const lk = sp.nv > n && !un, pr = prix(sp);
+        const pill = lk ? `<span class="bqp lkp">${LOCK} Niveau ${sp.nv}</span>` : `<span class="bqp${!un && fl < pr ? " low" : ""}">${pr} ${BUL}</span>`;
+        const a = lk ? `data-a="bqlk" data-v="${sp.n} se débloque au niveau ${sp.nv} du jardin."` : `data-a="jdach" data-v="${sp.e}"`;
+        return `<div class="bqc jdsg jg-${sp.g || gc}${lk ? " lk" : ""}" ${a} data-e="${sp.e}" role="button" tabindex="0" aria-label="${sp.n}">${sp.g ? '<span class="bqtg">Rien qu’ici</span>' : ""}<div class="bqart">${artP(sp.e)}</div><b class="bqn">${sp.n}</b>${pill}</div>`;
+      }).join("");
+    }
+    let haut = "";
+    if (ong === "b")
+      HK.boutique.forEach((f) => {
+        try {
+          haut += f(s) || "";
+        } catch (e) {}
+      });
+    if (libre <= 0) haut = `<p class="jdnote jdpl0">Toutes tes places sont prises : range une plante (touche-la) pour en libérer une. Ton jardin gagne une place à chaque niveau.</p>` + haut;
+    feuille(`${haut}<div class="bqgw"><div class="bqg" style="--c:3;--ch:168px">${h}</div></div>`, {
+      t: "Boutique",
+      g: 1,
+      tb: [
+        ["b", "Graines", `<svg viewBox="-60 -150 120 160" aria-hidden="true">${mini("laitue", 4).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`, ["#c8f7c0", "#2fae6e"], "jdgt", ong === "b"],
+        ["r", "Ma réserve" + (s.r.length ? " · " + s.r.length : ""), '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 40h64l-6 42a6 6 0 0 1-6 5H30a6 6 0 0 1-6-5Z" fill="#c98a4a"/><path d="M18 40h64" stroke="#8a5428" stroke-width="5" stroke-linecap="round"/><path d="M30 40l12-18M70 40 58 22" stroke="#8a5428" stroke-width="5" stroke-linecap="round"/><path d="M36 52v22M50 52v22M64 52v22" stroke="#a86a34" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="30" r="7" fill="#5fd08a"/><circle cx="56" cy="28" r="6" fill="#ff8aa8"/></svg>', ["#ffe2b0", "#e09a4a"], "jdgt", ong === "r"],
+      ],
+    });
+  }
+  /* achat d'une graine : la même fenêtre que pour adopter un poisson, puis on la pose dans le sable */
+  function achat(e) {
+    const sp = ES[e], s = lire(), un = typeof UNL === "function" && UNL();
+    if (!sp || (sp.g && sp.g !== gc)) return;
+    if (sp.nv > niv(s.xp) && !un) return msg("Se débloque au niveau " + sp.nv + " du jardin.");
+    const pr = prix(sp);
+    if (!un && fl < pr) {
+      const c = $(`.bqc[data-e="${e}"]`);
+      c && (c.classList.remove("nope"), void c.offsetWidth, c.classList.add("nope"));
+      return msg("Il te manque " + (pr - fl) + " bulles pour " + sp.n + ".");
+    }
+    if (window.JD && JD.ficheP) return JD.ficheP(e, "achat");
+    const old = $("#jdachf");
+    old && old.remove();
+    const d = document.createElement("div");
+    d.className = "sfr jdcf";
+    d.id = "jdachf";
+    d.dataset.v = e;
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    d.innerHTML = `<div class="glass sfc aqnm"><h2>${sp.n}</h2><div class="aqnp jdcfp">${mini(e, 4)}</div><p class="note">${sp.s} · ${fleurit(sp)}</p>${libre(s) > 0 ? "" : '<p class="note jdcfn">Toutes tes places sont prises : elle ira dans ta réserve.</p>'}<button class="btn" data-a="jdachok">Acheter · ${un ? 0 : pr} 🫧</button><button class="btn alt" data-a="jdachno">Annuler</button></div>`;
+    d.addEventListener("click", (x) => x.target === d && d.remove());
+    ($(".jdfs") || document.body).appendChild(d);
+    const y = d.querySelector("[data-a=jdachok]");
+    y && y.focus({ preventScroll: !0 });
+  }
+  const libre = (s) => nbPlaces(s) - G(s).p.length;
+  function achatOk() {
+    const d = $("#jdachf") || $("#aqnm.jdpf"), e = d && d.dataset.v, sp = e && ES[e];
+    d && (d.id === "aqnm" && typeof aqNameClose === "function" ? aqNameClose() : d.remove());
+    if (!sp) return;
+    const pr = prix(sp), un = typeof UNL === "function" && UNL();
+    if (!un && !spend(pr)) return msg("Il te manque quelques bulles.");
+    const s = lire();
+    s.r.push({ e, t: Date.now(), a: 0, b: Date.now() });
+    s.c = s.c || {};
+    s.c.p = s.c.p || {};
+    s.c.p[e] = 1;
+    ecrire(s);
+    chip();
+    try {
+      sfx(740, 0.3);
+    } catch (x) {}
+    if (libre(s) <= 0) return fermer(), redessiner(), msg("✦ " + sp.n + " t’attend dans ta réserve.");
+    choisir("@" + (s.r.length - 1), 1);
+  }
+
+  function fiche(i) {
+    const s = lire(), x = G(s).p[i];
+    if (!x) return;
+    const sp = ES[x.e], t = Date.now(), et = etape(x, t), r = reste(x, t);
+    const dots = ETN.map((nm, k) => `<li class="${k < et ? "ok" : k === et ? "on" : ""}"><i></i><span>${nm}</span></li>`).join("");
+    const nr = nbRec(x, t);
+    const info = et >= 4
+      ? nr ? `Elle a ${nr} bulle${nr > 1 ? "s" : ""} de récolte pour toi.` : "Elle donne une bulle de récolte toutes les 4 h."
+      : (et === 3 ? "Fleurie" : ETN[et + 1]) + " dans " + duree(r) + ". Elle pousse toute seule.";
+    let ex = "", bt = "";
+    HK.fiche.forEach((f) => {
+      try {
+        const r = f(s, x, i, t) || {};
+        ex += r.info || "";
+        bt += r.bt || "";
+      } catch (e) {}
+    });
+    feuille(`<div class="jdfi"><div class="jdfa">${mini(x.e, Math.max(1, et), x.c)}</div><div><b class="jdfn">${ETN[et]}</b><small>${sp.s}</small></div></div><ol class="jdet">${dots}</ol><p class="jdinfo">${info}</p>${ex}<div class="jdbt">${bt}${nr ? `<button class="jdbtn" data-a="jdrec" data-v="${i}">Récolter</button>` : ""}<button class="jdbtn sec" data-a="jdrg" data-v="${i}">Ranger dans la réserve</button></div>`, { t: nomP(x) });
+  }
+  /* ---------- actions ---------- */
+  function choisir(v, neuf) {
+    const s = lire();
+    if (nbPlaces(s) - G(s).p.length <= 0) return msg("Toutes tes places sont prises : range une plante d’abord.");
+    if (v[0] === "@") {
+      const i = +v.slice(1);
+      if (!s.r[i]) return;
+      mode = { e: s.r[i].e, r: i };
+    } else {
+      const sp = ES[v];
+      if (!sp || (sp.g && sp.g !== gc)) return;
+      if (sp.nv > niv(s.xp) && !(typeof UNL === "function" && UNL())) return;
+      if (!(typeof UNL === "function" && UNL()) && fl < prix(sp)) return msg("Il te manque " + (prix(sp) - fl) + " bulles pour " + sp.n + ".");
+      mode = { e: v, r: -1 };
+    }
+    fermer();
+    redessiner();
+    msg((neuf ? "✦ " + ES[mode.e].n + " est à toi ! " : "") + "Touche une place qui brille pour la planter.");
+    const a = $(".jdann");
+    a || $(".jdfs").insertAdjacentHTML("beforeend", `<button class="jdann" data-a="jdann">Annuler</button>`);
+  }
+  function planter(k) {
+    k = +k;
+    if (!mode) return;
+    const s = lire(), Lg = G(s);
+    if (!ORD.slice(0, nbPlaces(s)).includes(k) || Lg.p.some((x) => x.k === k)) return;
+    let x;
+    if (mode.r >= 0) {
+      x = s.r.splice(mode.r, 1)[0];
+      if (!x) return;
+      /* une plante rangée garde son âge */
+      x.t = Date.now() - (x.a || 0);
+      delete x.a;
+    } else {
+      const sp = ES[mode.e];
+      if (!spend(prix(sp))) return;
+      x = { e: mode.e, t: Date.now() };
+      s.xp += 5;
+    }
+    x.k = k;
+    Lg.p.push(x);
+    s.c = s.c || {};
+    s.c.p = s.c.p || {};
+    s.c.p[x.e] = 1;
+    ecrire(s);
+    mode = null;
+    $(".jdann") && $(".jdann").remove();
+    redessiner();
+    chip();
+    sfx(660, 0.18);
+    msg(nomP(x) + " : c’est planté ! " + (etape(x) >= 4 ? "Déjà en fleur." : "Ça pousse tout seul."));
+  }
+  function ranger(i) {
+    const s = lire(), x = G(s).p[+i];
+    if (!x) return;
+    G(s).p.splice(+i, 1);
+    x.a = age(x);
+    delete x.k;
+    s.r.push(x);
+    ecrire(s);
+    fermer();
+    redessiner();
+    msg(nomP(x) + " est dans ta réserve. Replante-la quand tu veux, gratuitement.");
+  }
+  function recolter(i) {
+    const s = lire(), t = Date.now();
+    const L = i === "tout" ? G(s).p.map((x, k) => k) : [+i];
+    let g = 0, n = 0;
+    L.forEach((k) => {
+      const x = G(s).p[k];
+      if (!x) return;
+      const c = nbRec(x, t);
+      if (!c) return;
+      g += c * gain(x);
+      n += c;
+      x.b = t;
+    });
+    if (!n) return msg(i === "tout" ? "Rien à récolter pour l’instant : les plantes fleuries donnent une bulle toutes les 4 h." : "Rien à récolter pour l’instant.");
+    s.xp += 2 * n;
+    ecrire(s);
+    if (!(typeof UNL === "function" && UNL())) (fl += g), st.set("fl", fl);
+    chip();
+    try {
+      sfx(520, 0.06);
+      setTimeout(() => sfx(1046, 0.1), 50);
+      setTimeout(() => sfx(1568, 0.12), 120);
+      vib([10, 20, 15]);
+    } catch (e) {}
+    fermer();
+    redessiner();
+    msg("+" + g + " 🫧 récoltées");
+  }
+  /* floraison : +15 xp une fois par plante (compté à l'ouverture et à chaque redessin) */
+  const _sc = scene;
+  scene = function (s, t) {
+    let ch = 0;
+    G(s).p.forEach((x) => {
+      if (!x.f && etape(x, t) >= 4) (x.f = 1), (s.xp += 15), ch++;
+    });
+    ch && ecrire(s);
+    return _sc(s, t);
+  };
+  setTimeout(
+    () =>
+      Object.assign(act, {
+        jdopen: jardinScreen,
+        jdaq: () => {
+          st.set("jd:on", 0);
+          clearInterval(tick);
+          aquaScreen();
+        },
+        jdpl: graines,
+        jdgt: (v) => graines(v),
+        jdach: achat,
+        jdachok: achatOk,
+        jdachno: () => {
+          const d = $("#jdachf");
+          d && d.remove();
+        },
+        jdlk: (e) => ES[e] && msg(ES[e].n + " se débloque au niveau " + ES[e].nv + " du jardin."),
+        jdjl: jardins,
+        jdjg: allerA,
+        jdsd: choisir,
+        jdsl: planter,
+        jdp: (v) => (mode ? null : fiche(+v)),
+        jdrg: ranger,
+        jdrec: recolter,
+        jdrecall: () => recolter("tout"),
+        jdx: fermer,
+        jdann: () => {
+          mode = null;
+          $(".jdann") && $(".jdann").remove();
+          redessiner();
+          msg("");
+        },
+      }),
+    0,
+  );
+  /* fermer la feuille en touchant le voile */
+  document.addEventListener("click", (e) => {
+    const f = e.target.closest && e.target.closest("#jdsh");
+    f && e.target === f && fermer();
+  });
+  /* ---------- Bassin : le jardin a son bouton ; les anciens onglets « Jardin » disparaissent ---------- */
+  /* bouton à lui, sous le bouton Inventaire de l'aquarium (pas dans les onglets des aquariums) */
+  const BTN =
+    '<button class="aqrb jdgo" data-a="jdopen" aria-label="Ouvrir le jardin"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/></svg></span><b>Jardin</b></button>';
+  const _as = aquaScreen;
+  aquaScreen = function () {
+    const m = st.get("aq:md", "a");
+    if (m === "g" || m === "g2") st.set("aq:md", "a");
+    /* le Bassin rouvre le jardin si on l'a quitté depuis le jardin */
+    if (st.get("jd:on", 0)) return jardinScreen();
+    const r = _as.apply(this, arguments);
+    try {
+      const fs = $(".aqfs");
+      fs && !fs.querySelector(".jdgo") && fs.insertAdjacentHTML("beforeend", BTN);
+    } catch (e) {}
+    return r;
+  };
+  window.JD = { rond, BUL, LOCK, artP, vignettesJ, G, JARD, JI, gc: () => gc, VAR, palette, nomP, age, reste, nbRec, lire, ecrire, niv, etape, nbPlaces, ESP, ES, PAL, PL, HT, ETN, mini, feuille, fermer, redessiner, nuit, duree, HK, ouvrir: () => jardinScreen() };
+  window.jardinScreen = jardinScreen;
+})();
+</script><script id="jdvj">/* Jardin, étape 2 (déc. 2026) : visiteurs et carnet.
+   - Les visiteurs sont les espèces de l'Aquarium (dessins fishSVG), à sa demande, pour rester cohérent.
+   - Chacun aime certaines plantes (adultes ou fleuries) ; il passe quand on n'est pas là, par créneaux de 2 h,
+     avec une chance fixée par créneau (même résultat à chaque ouverture : tirage pseudo-aléatoire stable).
+   - Toucher un visiteur : sa fiche, et son cadeau en bulles une fois par créneau. Première venue = « Nouveau ! ».
+   - Carnet : plantes découvertes et visiteurs rencontrés, avec un indice pour ceux qu'on n'a pas encore vus.
+   État dans jd : c.v { id: nombre de visites vues }, vg { id: n° du dernier créneau dont le cadeau est pris }. */
+(() => {
+  if (!window.JD || typeof fishSVG !== "function") return;
+  const J = JD, F = (n) => (+n).toFixed(1);
+  const CR = 2 * 36e5; // créneau de 2 h
+  /* sh : dessin de l'aquarium ; aime : espèces de plantes ; fl : il faut une plante fleurie ; nuit : 1 la nuit seulement,
+     -1 le jour seulement ; sol : marche sur le sable ; w : largeur ; p : chance par créneau ; c : cadeau en bulles */
+  const VIS = [
+    { id: "clown", n: "Poisson-clown", sh: "zv_clown", aime: ["anemone"], w: 46, p: 0.75, c: 6, h: "Vit dans les anémones" },
+    { id: "crevette", n: "Crevette", sh: "zv_crevette", aime: ["anemone", "raisin"], sol: 1, w: 54, p: 0.65, c: 5, h: "Aime les anémones et les perles vertes" },
+    { id: "bernard", n: "Bernard-l’ermite", sh: "zv_bernard", aime: ["champi", "tube"], sol: 1, w: 52, p: 0.6, c: 6, h: "Aime les coraux posés sur le sable" },
+    { id: "papillon", n: "Poisson-papillon", sh: "zn_papillon", aime: ["tube", "champi"], fl: 1, w: 44, p: 0.55, c: 8, h: "Vient voir les coraux en fleur" },
+    { id: "hippo", n: "Hippocampe", sh: "zv_hippo", aime: ["laitue", "posidonie", "gorgone"], w: 92, p: 0.5, c: 9, h: "Se cache dans les herbiers" },
+    { id: "crabe", n: "Crabe", sh: "zv_crabe", aime: ["anubias", "fougere"], sol: 1, w: 56, p: 0.55, c: 7, h: "Aime les larges feuilles" },
+    { id: "chirurgien", n: "Poisson-chirurgien", sh: "zn_chirurgien", aime: ["kelp", "cabomba"], w: 52, p: 0.45, c: 10, h: "Nage autour des grandes tiges" },
+    { id: "mandarin", n: "Poisson-mandarin", sh: "zv_mandarin", aime: ["raisin", "plumerose"], fl: 1, w: 50, p: 0.35, c: 12, h: "Aime les plantes roses et les perles" },
+    { id: "meduse", n: "Méduse", sh: "zv_meduse", aime: ["lilas", "anemone", "fougere"], nuit: 1, w: 62, p: 0.6, c: 8, h: "Ne sort que la nuit" },
+    { id: "lanterne", n: "Poisson-lanterne", sh: "zv_lanterne", aime: ["fougere", "lilas"], nuit: 1, fl: 1, w: 62, p: 0.35, c: 14, h: "Suit les lueurs de la nuit" },
+    { id: "homard", n: "Homard", sh: "zv_homard", aime: ["kelp"], nuit: 1, sol: 1, w: 64, p: 0.4, c: 12, h: "Se promène la nuit sous le kelp" },
+    { id: "perroquet", n: "Poisson-perroquet", sh: "zn_perroquet", aime: ["champi", "tube", "gorgone"], tous: 1, w: 56, p: 0.45, c: 18, h: "Veut trois sortes de coraux" },
+    { id: "bhippo", n: "Petit hippocampe rose", sh: "zn_bhippo", aime: ["gorgone", "plumerose"], tous: 1, fl: 1, w: 80, p: 0.3, c: 20, h: "Très rare : gorgone et cabomba rose en fleur" },
+    { id: "cristal", n: "Poisson cristal", sh: "crys", g: "grotte", aime: ["champilune", "anemonelune"], w: 60, p: 0.5, c: 22, h: "Ne vit que dans la grotte lumineuse" },
+    { id: "napoleon", n: "Poisson Napoléon", sh: "zn_napoleon", g: "recif", aime: ["arcenciel", "table"], w: 80, p: 0.45, c: 24, h: "Ne vit que dans le récif arc-en-ciel" },
+    { id: "tortue", n: "Tortue de mer", sh: "zv_tortue", aime: ["laitue", "posidonie", "kelp", "kelpgeant"], un2: 1, w: 100, p: 0.3, c: 25, h: "Rare : veut un vrai herbier, deux sortes de grandes plantes" },
+  ];
+  const VI = Object.fromEntries(VIS.map((v) => [v.id, v]));
+  const hash = (a, b) => {
+    let h = 2166136261;
+    for (const c of a + "|" + b) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    return (h % 10000) / 10000;
+  };
+  /* plantes qui l'attirent dans le jardin (adultes, ou fleuries si fl) */
+  const attirants = (s, v, t) => {
+    const P = J.G(s).p.filter((x) => v.aime.includes(x.e) && J.etape(x, t) >= (v.fl ? 4 : 3));
+    if (v.tous && !v.aime.every((e) => P.some((x) => x.e === e))) return [];
+    if (v.un2 && new Set(P.map((x) => x.e)).size < 2) return [];
+    return P;
+  };
+  /* visiteurs présents pendant le créneau courant (4 au plus) */
+  function presents(s, t = Date.now()) {
+    const n = J.nuit(), cr = Math.floor(t / CR), L = [];
+    VIS.forEach((v) => {
+      if ((v.nuit === 1 && !n) || (v.nuit === -1 && n)) return;
+      if (v.g && v.g !== J.gc()) return;
+      const P = attirants(s, v, t);
+      if (!P.length) return;
+      /* nettoyer le jardin (étape 3) peut faire venir un visiteur de plus : s.ap = { id, cr } */
+      const force = s.ap && s.ap.id === v.id && s.ap.cr === cr;
+      if (!force && hash(v.id, cr) > v.p) return;
+      L.push({ v, x: P[Math.floor(hash(v.id + "x", cr) * P.length)] });
+    });
+    L.sort((a, b) => hash(a.v.id + "o", cr) - hash(b.v.id + "o", cr));
+    return { cr, L: L.slice(0, 4) };
+  }
+  const dessin = (sh, cx, cy, w, flip) => {
+    let s = fishSVG({ sh, b: "#ff7a4d", f: "#ffb089" });
+    const h = (w * 64) / 84;
+    s = s.replace("<svg ", `<svg x="${F(cx - w / 2)}" y="${F(cy - h / 2)}" width="${F(w)}" height="${F(h)}" `);
+    return flip ? `<g transform="translate(${F(2 * cx)} 0) scale(-1 1)">${s}</g>` : s;
+  };
+  /* visiteurs dans la scène */
+  J.HK.scene.push((s, t, n) => {
+    const { cr, L } = presents(s, t);
+    const vg = s.vg || {};
+    return L.map(({ v, x }, i) => {
+      const P = J.PL(x.k), sp = J.ES[x.e], haut = J.HT[sp.tp] * P.sc;
+      const flip = hash(v.id + "f", cr) < 0.5 ? 1 : 0;
+      const cx = Math.max(30, Math.min(360, P.x + (flip ? -1 : 1) * (14 + v.w * 0.3)));
+      const cy = v.sol ? P.y - v.w * 0.22 : P.y - haut * (0.45 + 0.4 * hash(v.id + "y", cr));
+      const cadeau = vg[v.id] !== cr;
+      const halo = n && v.nuit ? `<circle cx="${F(cx)}" cy="${F(cy)}" r="${F(v.w * 0.75)}" fill="url(#jdvh)"/>` : "";
+      return `<g class="jdv${v.sol ? " sol" : ""}" data-a="jdv" data-v="${v.id}" style="--vd:${F(7 + i * 1.7)}s;--vl:${F(-i * 2.3)}s">${halo}<circle cx="${F(cx)}" cy="${F(cy)}" r="${F(v.w * 0.6)}" fill="#000" fill-opacity="0"/>${dessin(v.sh, cx, cy, v.w, flip)}${cadeau ? `<g class="jdvc"><circle cx="${F(cx + v.w * 0.32)}" cy="${F(cy - v.w * 0.42)}" r="8.5" fill="url(#jdbul)" stroke="#e8fbff" stroke-width="1"/><circle cx="${F(cx + v.w * 0.32 - 2.6)}" cy="${F(cy - v.w * 0.42 - 3)}" r="2.2" fill="#fff"/></g>` : ""}</g>`;
+    }).join("") + `<defs><radialGradient id="jdvh"><stop offset="0" stop-color="#b8a0ff" stop-opacity=".45"/><stop offset="1" stop-color="#b8a0ff" stop-opacity="0"/></radialGradient></defs>`;
+  });
+  const nomsPlantes = (v) => v.aime.map((e) => (J.ES[e] ? J.ES[e].n : e)).join(", ");
+  const grand = (sh, w = 150) => `<svg viewBox="0 -8 84 64" style="width:${w}px;height:auto">${fishSVG({ sh, b: "#ff7a4d", f: "#ffb089" }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</svg>`;
+  /* fiche d'un visiteur (et son cadeau) */
+  function fiche(id) {
+    const v = VI[id];
+    if (!v) return;
+    const s = J.lire(), { cr, L } = presents(s);
+    if (!L.some((o) => o.v.id === id)) return J.redessiner();
+    s.c = s.c || {};
+    s.c.v = s.c.v || {};
+    const nouveau = !s.c.v[id];
+    s.vg = s.vg || {};
+    let don = 0;
+    if (s.vg[id] !== cr) {
+      s.vg[id] = cr;
+      don = v.c * (nouveau ? 2 : 1);
+      if (!(typeof UNL === "function" && UNL())) (fl += don), st.set("fl", fl);
+      s.xp += nouveau ? 10 : 2;
+      s.c.v[id] = (s.c.v[id] || 0) + 1;
+      try {
+        sfx(880, 0.08);
+        setTimeout(() => sfx(1320, 0.1), 80);
+      } catch (e) {}
+    }
+    J.ecrire(s);
+    chip();
+    J.feuille(`${nouveau ? '<span class="jdnew">Nouveau !</span>' : ""}<div class="jdvf">${grand(v.sh)}</div><p class="jdinfo">${v.h}. Il aime : ${nomsPlantes(v)}.</p>${don ? `<p class="jdgift"><i></i>Il t’a laissé <b>${don} bulles</b>${nouveau ? " pour sa première visite" : ""}.</p>` : `<p class="jdnote">Tu as déjà pris son cadeau. Il en laissera un autre plus tard.</p>`}<div class="jdbt"><button class="jdbtn" data-a="jdx">Merci !</button></div>`, { t: v.n });
+    J.redessiner();
+  }
+  /* carnet */
+  let onglet = "v";
+  function carnet(o) {
+    onglet = o || onglet;
+    const s = J.lire(), c = s.c || {}, cp = Object.assign({}, c.p || {}), cv = c.v || {};
+    J.G(s).p.concat(s.r).forEach((x) => (cp[x.e] = 1));
+    const nP = J.ESP.filter((e) => cp[e.e]).length, nV = VIS.filter((v) => cv[v.id]).length, R = Object.keys(c.r || {});
+    const TB = [
+      ["p", "Plantes " + nP + "/" + J.ESP.length, `<svg viewBox="-60 -150 120 160" aria-hidden="true">${J.mini("rubis", 4).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`, ["#c8f7c0", "#2fae6e"], "jdcn", onglet === "p"],
+      ["v", "Visiteurs " + nV + "/" + VIS.length, `<svg viewBox="0 -8 84 64" aria-hidden="true">${fishSVG({ sh: "zv_clown", b: "#ff7a4d", f: "#ffb089" }).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`, ["#ffe08a", "#f39a3a"], "jdcn", onglet === "v"],
+      ["r", "Rares " + R.length, '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 L24.6 14.3 L34.8 15.8 L27.4 23 L29.2 33.2 L20 28.4 L10.8 33.2 L12.6 23 L5.2 15.8 L15.4 14.3 Z" fill="#ffd54a" stroke="#e0a020" stroke-width="1.2" stroke-linejoin="round"/><path d="M31 6v5M28.5 8.5h5M9 28v4M7 30h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>', ["#e0c6ff", "#8a5ee0"], "jdcn", onglet === "r"],
+    ];
+    J.vignettesJ && J.vignettesJ();
+    const LK = J.LOCK || "";
+    const esc3 = (x) => String(x).replace(/"/g, "&quot;");
+    /* carte de l'aquarium : fond peint du jardin, dessin en grand ; inconnu = silhouette sombre + cadenas */
+    const carte = (o) => `<div class="bqc jdcc jg-${o.g}${o.lk ? " lk" : ""}"${o.a ? ` data-a="${o.a}" data-v="${esc3(o.v)}" role="button" tabindex="0"` : ""} aria-label="${esc3(o.n)}"><div class="bqart${o.f ? " jdfa2" : ""}">${o.art}</div><b class="bqn">${o.n}</b>${o.p || ""}</div>`;
+    const fish = (sh) => `<svg viewBox="0 -8 84 64" aria-hidden="true">${fishSVG({ sh, b: "#ff7a4d", f: "#ffb089" }).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
+    let h = "";
+    if (onglet === "p")
+      h = J.ESP.map((e) =>
+        cp[e.e]
+          ? carte({ g: e.g || J.gc(), art: J.artP(e.e), n: e.n, a: "jdfc", v: e.e })
+          : carte({ g: e.g || J.gc(), lk: 1, art: J.artP(e.e), n: "???", p: `<span class="bqp lkp">${LK} Niveau ${e.nv}</span>`, a: "bqlk", v: "Une plante à découvrir : elle s’ouvre au niveau " + e.nv + " du jardin." }),
+      ).join("");
+    else if (onglet === "r")
+      h = R.length
+        ? R.map((k) => {
+            const [e, c2] = k.split(":");
+            return J.ES[e] && J.VAR[c2] ? carte({ g: J.ES[e].g || J.gc(), art: J.artP(e, c2), n: J.ES[e].n, p: `<span class="bqp own">${J.VAR[c2].n}</span>` }) : "";
+          }).join("")
+        : `<p class="bqvide">Les couleurs rares viennent des petites envies des plantes, des boutures en taillant et des pousses nées entre deux voisines en fleur.</p>`;
+    else
+      h = VIS.map((v) =>
+        cv[v.id]
+          ? carte({ g: v.g || J.gc(), f: 1, art: fish(v.sh), n: v.n, p: `<span class="bqp own">${cv[v.id]} visite${cv[v.id] > 1 ? "s" : ""}</span>` })
+          : carte({ g: v.g || J.gc(), f: 1, lk: 1, art: fish(v.sh), n: "???", p: `<span class="bqp lkp">${LK} Indice</span>`, a: "bqlk", v: v.h + "." }),
+      ).join("");
+    J.feuille(`<div class="bqgw"><div class="bqg" style="--c:3;--ch:168px">${h}</div></div>`, { t: "Carnet du jardin", g: 1, tb: TB });
+  }
+  J.HK.dock.push(() => {
+    const s = J.lire(), cv = (s.c && s.c.v) || {}, { L } = presents(s), neuf = L.some((o) => !cv[o.v.id]);
+    return J.rond("jdcn", "jdrc", '<path d="M4 5.5c2.6-1.5 5.4-1.5 8 .5 2.6-2 5.4-2 8-.5V19c-2.6-1.5-5.4-1.5-8 .5-2.6-2-5.4-2-8-.5V5.5Z"/><path d="M12 6v13.5"/>', "Carnet", neuf ? '<i class="jddot"></i>' : "");
+  });
+  /* à l'ouverture : un nouveau visiteur se présente tout seul */
+  J.HK.ouvert.push((s) => {
+    const cv = (s.c && s.c.v) || {}, { L } = presents(s), o = L.find((o) => !cv[o.v.id]);
+    o && setTimeout(() => document.querySelector(".jdfs") && !document.querySelector(".jdsh.open") && fiche(o.v.id), 900);
+  });
+  setTimeout(() => Object.assign(act, { jdv: fiche, jdcn: carnet }), 0);
+  J.VIS = VIS;
+  J.presents = presents;
+})();
+</script><script id="jdej">/* Jardin, étape 3 (déc. 2026) : plancton, entretien et surprises, à sa demande (« des raisons de revenir, sans punition »).
+   - Plancton (jd.pk) : +1 par niveau gagné dans les jeux, +3 en taillant ; 1 plancton = 2 h de pousse en moins.
+   - Tailler : une plante fleurie depuis 24 h devient « trop grande » (ciseaux) ; tailler donne du plancton
+     et parfois (1 fois sur 6) une bouture d'une couleur rare, rangée dans la réserve.
+   - Nettoyer : des algues brunes poussent sur le sable (une toutes les 6 h, 4 au plus) ; tout enlever attire un visiteur.
+   - Petites envies : parfois une plante veut plus de lumière ou du courant ; l'aider lui donne une couleur rare.
+   - Pousses rares : deux plantes voisines en fleur font parfois naître une pousse rare (dans la réserve).
+   - Nouveautés du jour : graine du jour (−30 %), visiteur du jour (vient plus souvent) ; en décembre, le poisson de Noël.
+   - Freins : places limitées (jardin.js), boutures rares, une graine en trop se change en plancton.
+   Rien ne meurt : si on s'absente, le jardin devient juste un peu plus sauvage (algues, plantes à tailler). */
+(() => {
+  if (!window.JD) return;
+  const J = JD, F = (n) => (+n).toFixed(1), H = 36e5;
+  const hash = (a, b) => {
+    let h = 2166136261;
+    for (const c of a + "|" + b) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    return (h % 10000) / 10000;
+  };
+  const unl = () => typeof UNL === "function" && UNL();
+  const jour = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+  const RARES = ["nacre", "dore", "lumi"];
+  const rare = (cle) => RARES[Math.floor(hash("r", cle) * 3)];
+  const noteRare = (s, x) => {
+    s.c = s.c || {};
+    s.c.r = s.c.r || {};
+    s.c.r[x.e + ":" + x.c] = 1;
+  };
+  /* ---------- plancton ---------- */
+  const pk = (s) => +s.pk || 0;
+  if (typeof win === "function") {
+    const _w = win;
+    win = function () {
+      const r = _w.apply(this, arguments);
+      try {
+        const s = J.lire();
+        s.pk = Math.min(99, pk(s) + 1);
+        J.ecrire(s);
+      } catch (e) {}
+      return r;
+    };
+  }
+  function donner(i) {
+    const s = J.lire(), x = J.G(s).p[+i];
+    if (!x) return;
+    if (J.etape(x) >= 4) return msg("Elle est déjà en fleur.");
+    if (!pk(s) && !unl()) return msg("Plus de plancton : gagne des niveaux dans les jeux ou taille une plante.");
+    unl() || (s.pk = pk(s) - 1);
+    x.d = (x.d || 0) + 2 * H;
+    J.ecrire(s);
+    try {
+      sfx(700, 0.1);
+    } catch (e) {}
+    J.fermer();
+    J.redessiner();
+    msg("Plancton donné : 2 h de pousse en moins.");
+    act.jdp(String(i));
+  }
+  /* ---------- tailler ---------- */
+  const aTailler = (x, t = Date.now()) => {
+    if (J.etape(x, t) < 4) return !1;
+    const fleur = x.t - (x.d || 0) + J.ES[x.e].h * H;
+    return t - Math.max(fleur, x.tl || 0) > 24 * H;
+  };
+  function tailler(i) {
+    const s = J.lire(), x = J.G(s).p[+i], t = Date.now();
+    if (!x || !aTailler(x, t)) return;
+    x.tl = t;
+    s.pk = Math.min(99, pk(s) + 3);
+    s.xp += 3;
+    let bouture = "";
+    if (hash("bt" + x.e + x.k, Math.floor(t / H)) < 1 / 6) {
+      const b = { e: x.e, t, c: rare(x.e + t) };
+      s.r.push(b);
+      noteRare(s, b);
+      bouture = " Une bouture " + J.VAR[b.c].n + " est dans ta réserve !";
+    }
+    J.ecrire(s);
+    try {
+      sfx(420, 0.08);
+      setTimeout(() => sfx(520, 0.08), 90);
+    } catch (e) {}
+    J.fermer();
+    J.redessiner();
+    msg("Taillée : +3 plancton." + bouture);
+  }
+  /* ---------- nettoyer ---------- */
+  const IVA = 6 * H;
+  const algues = (s, t = Date.now()) => {
+    if (!J.G(s).p.length) return [];
+    const t0 = J.G(s).nt || J.G(s).p.reduce((a, x) => Math.min(a, x.t), t);
+    const n = Math.min(4, Math.floor((t - t0) / IVA)), L = [], pris = J.G(s).nx || [];
+    for (let k = 0; k < n; k++) {
+      const id = Math.floor(t0 / IVA) + k;
+      if (pris.includes(id)) continue;
+      const r = Math.floor(hash("al", id) * 3), c = Math.floor(hash("ac", id) * 4);
+      L.push({ id, x: 30 + c * 95 + hash("ax", id) * 50, y: [178, 280, 376][r] });
+    }
+    return L;
+  };
+  function nettoyer(id) {
+    id = +id;
+    const s = J.lire(), L = algues(s);
+    if (!L.some((a) => a.id === id)) return;
+    J.G(s).nx = (J.G(s).nx || []).concat(id);
+    s.pk = Math.min(99, pk(s) + 1);
+    let txt = "Algue enlevée : +1 plancton.";
+    if (L.length === 1) {
+      J.G(s).nt = Date.now();
+      J.G(s).nx = [];
+      s.xp += 4;
+      /* un visiteur arrive : le premier qui aime le jardin et n'est pas déjà là */
+      if (J.VIS && J.presents) {
+        const cr = Math.floor(Date.now() / (2 * H)), deja = J.presents(s).L.map((o) => o.v.id);
+        const n = J.nuit();
+        const v = J.VIS.find((v) => !deja.includes(v.id) && !(v.nuit === 1 && !n) && !(v.nuit === -1 && n) && v.aime.some((e) => J.G(s).p.some((x) => x.e === e && J.etape(x) >= (v.fl ? 4 : 3))));
+        if (v) (s.ap = { id: v.id, cr }), (txt = "Ton jardin est tout propre. Visiteur en route : " + v.n + " !");
+        else txt = "Ton jardin est tout propre !";
+      }
+    }
+    J.ecrire(s);
+    try {
+      sfx(600, 0.07);
+    } catch (e) {}
+    J.redessiner();
+    msg(txt);
+  }
+  /* ---------- petites envies ---------- */
+  const IVE = 8 * H;
+  const envie = (s, x, t = Date.now()) => {
+    if (x.c || J.etape(x, t) < 3) return null;
+    const w = Math.floor(t / IVE);
+    if ((x.ev || -1) === w || hash("ev" + x.e + x.k, w) > 0.18) return null;
+    return hash("et" + x.k, w) < 0.5 ? "lumiere" : "courant";
+  };
+  const ENV = { lumiere: ["plus de lumière", "Lui donner de la lumière"], courant: ["un peu de courant", "Faire un petit courant"] };
+  function aider(i) {
+    const s = J.lire(), x = J.G(s).p[+i], t = Date.now();
+    if (!x) return;
+    const e = envie(s, x, t);
+    if (!e) return;
+    x.ev = Math.floor(t / IVE);
+    x.c = rare(x.e + x.k + x.ev);
+    noteRare(s, x);
+    s.xp += 6;
+    J.ecrire(s);
+    try {
+      [660, 880, 1100].forEach((f, k) => setTimeout(() => sfx(f, 0.1), k * 90));
+    } catch (e2) {}
+    J.fermer();
+    J.redessiner();
+    msg("Merci ! " + J.ES[x.e].n + " devient " + J.VAR[x.c].n + ".");
+  }
+  /* ---------- pousses rares entre voisines ---------- */
+  const IVP = 12 * H;
+  function pousseRare(s, t = Date.now()) {
+    const w = Math.floor(t / IVP);
+    if (s.pw === w) return null;
+    const P = J.G(s).p.filter((x) => J.etape(x, t) >= 4);
+    for (const a of P)
+      for (const b of P) {
+        if (a.k >= b.k || a.e === b.e || Math.floor(a.k / 5) !== Math.floor(b.k / 5) || Math.abs(a.k - b.k) !== 1) continue;
+        if (hash("pr" + a.k + b.k, w) < 0.15) {
+          const x = { e: hash("pe" + a.k, w) < 0.5 ? a.e : b.e, t, c: rare(a.e + b.e + w) };
+          s.pw = w;
+          s.r.push(x);
+          noteRare(s, x);
+          return { x, a, b };
+        }
+      }
+    s.pw = w;
+    return null;
+  }
+  /* ---------- nouveautés du jour ---------- */
+  const duJour = () => {
+    const s = J.lire(), n = J.niv(s.xp), L = J.ESP.filter((e) => e.nv <= n && !e.g);
+    return L[Math.floor(hash("gj", jour()) * L.length)] || J.ESP[0];
+  };
+  /* v2018 (demandé) : graine du jour et visiteur du jour retirés pour l'instant ; remettre JOUR = 1 pour les rallumer */
+  const JOUR = 0;
+  J.prix = (sp) => (JOUR && sp.e === duJour().e ? Math.round(sp.p * 0.7) : sp.p);
+  /* visiteur du jour : plus de chances de venir ; poisson de Noël en décembre */
+  if (J.VIS) {
+    if (new Date().getMonth() === 11 && !J.VIS.some((v) => v.id === "noel"))
+      J.VIS.push({ id: "noel", n: "Poisson de Noël", sh: "zv_noel", aime: ["kelp", "laitue", "posidonie", "lilas"], w: 52, p: 0.55, c: 15, h: "Ne vient qu’en décembre" });
+    const vj = J.VIS[Math.floor(hash("vj", jour()) * J.VIS.length)];
+    if (JOUR && vj && !vj.duJour) (vj.p0 = vj.p), (vj.p = Math.min(0.95, vj.p * 1.6)), (vj.duJour = 1);
+    J.visDuJour = JOUR ? vj : null;
+  }
+  J.HK.boutique.push(() => {
+    if (!JOUR) return "";
+    const g = duJour(), v = J.visDuJour;
+    return `<div class="jdjr"><div><b>Graine du jour</b><small>${g.n} à −30 %</small></div>${v ? `<div><b>Visiteur du jour</b><small>${v.n} : ${v.h.charAt(0).toLowerCase() + v.h.slice(1)}</small></div>` : ""}</div>`;
+  });
+  /* ---------- dessin : algues, ciseaux, envies ---------- */
+  J.HK.scene.push((s, t) => {
+    let h = "";
+    algues(s, t).forEach((a) => {
+      let b = "";
+      for (let q = 0; q < 5; q++) b += `<path d="M${F(a.x - 8 + q * 4)} ${a.y}q${F(-3 + q * 1.5)} -9 ${F(-1 + q)} -${F(12 + (q % 3) * 4)}" stroke="${q % 2 ? "#7a6a2a" : "#5a4a1e"}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
+      h += `<g class="jdal" data-a="jdnet" data-v="${a.id}"><ellipse cx="${F(a.x)}" cy="${a.y - 8}" rx="22" ry="18" fill="#000" fill-opacity="0"/><ellipse cx="${F(a.x)}" cy="${a.y}" rx="13" ry="4" fill="#3a3010" opacity=".35"/>${b}</g>`;
+    });
+    J.G(s).p.forEach((x, i) => {
+      const P = J.PL(x.k), sp = J.ES[x.e], top = P.y - J.HT[sp.tp] * P.sc * 0.6;
+      const e = envie(s, x, t), tl = aTailler(x, t);
+      if (!e && !tl) return;
+      const cx = P.x - 22 * P.sc, cy = top;
+      const ic = e === "lumiere"
+        ? `<circle cx="${F(cx)}" cy="${F(cy)}" r="4" fill="#ffd84a"/>${[0, 1, 2, 3, 4, 5].map((k) => `<path d="M${F(cx + Math.cos(k * 1.047) * 6.5)} ${F(cy + Math.sin(k * 1.047) * 6.5)}l${F(Math.cos(k * 1.047) * 3)} ${F(Math.sin(k * 1.047) * 3)}" stroke="#ffd84a" stroke-width="1.8" stroke-linecap="round"/>`).join("")}`
+        : e === "courant"
+          ? `<path d="M${F(cx - 7)} ${F(cy - 3)}q3.5 -4 7 0t7 0M${F(cx - 7)} ${F(cy + 3)}q3.5 -4 7 0t7 0" stroke="#9fe8ff" stroke-width="2" fill="none" stroke-linecap="round"/>`
+          : `<circle cx="${F(cx - 3)}" cy="${F(cy + 4)}" r="2.6" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="${F(cx + 3)}" cy="${F(cy + 4)}" r="2.6" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M${F(cx - 1.5)} ${F(cy + 2)}L${F(cx + 4)} ${F(cy - 7)}M${F(cx + 1.5)} ${F(cy + 2)}L${F(cx - 4)} ${F(cy - 7)}" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`;
+      h += `<g class="jdbadge" data-a="jdp" data-v="${i}"><circle cx="${F(cx)}" cy="${F(cy)}" r="12" fill="${e ? "rgba(20,40,70,.55)" : "rgba(47,158,122,.8)"}" stroke="#fff" stroke-opacity=".7"/>${ic}</g>`;
+    });
+    return h;
+  });
+  /* ---------- fiche d'une plante : plancton, tailler, envie ---------- */
+  J.HK.fiche.push((s, x, i, t) => {
+    let info = "", bt = "";
+    const e = envie(s, x, t);
+    if (e) {
+      info += `<p class="jdinfo jden">Elle aimerait ${ENV[e][0]}. Si tu l’aides, elle prendra une couleur rare.</p>`;
+      bt += `<button class="jdbtn jdor" data-a="jdaid" data-v="${i}">${ENV[e][1]}</button>`;
+    }
+    if (aTailler(x, t)) {
+      info += `<p class="jdinfo">Elle est devenue trop grande. Taille-la pour du plancton, et peut-être une bouture rare.</p>`;
+      bt += `<button class="jdbtn" data-a="jdtl" data-v="${i}">Tailler</button>`;
+    }
+    if (J.etape(x, t) < 4) bt += `<button class="jdbtn" data-a="jdpk" data-v="${i}">Plancton · 2 h plus vite (${unl() ? "∞" : pk(s)})</button>`;
+    return { info, bt };
+  });
+  /* une graine de la réserve se change en plancton */
+  J.HK.reserve.push((x, i) => `<button class="jdcomp" data-a="jdcomp" data-v="${i}" aria-label="Changer en ${2 + Math.floor(J.ES[x.e].p / 60)} plancton">+${2 + Math.floor(J.ES[x.e].p / 60)} plancton</button>`);
+  function composter(i) {
+    const s = J.lire(), x = s.r[+i];
+    if (!x) return;
+    s.r.splice(+i, 1);
+    const g = 2 + Math.floor(J.ES[x.e].p / 60);
+    s.pk = Math.min(99, pk(s) + g);
+    J.ecrire(s);
+    act.jdpl();
+    msg(J.nomP(x) + " changée en " + g + " plancton.");
+  }
+  /* ---------- barre : plancton ---------- */
+  J.HK.dock.unshift(() => J.rond("jdpkinfo", "jdrp", '<circle cx="9" cy="14.5" r="4.5"/><circle cx="16.5" cy="8" r="3"/><circle cx="17.5" cy="16.5" r="1.7"/><path d="M7.4 12.6a2 2 0 0 1 1.6-.9"/>', "Plancton", `<em class="jdpkn">${unl() ? "∞" : pk(J.lire())}</em>`));
+  function infoPk() {
+    const s = J.lire(), jeunes = J.G(s).p.map((x, i) => [x, i]).filter(([x]) => J.etape(x) < 4);
+    J.feuille(`<div class="jdft"><h2>Plancton</h2><small>Tu en as ${unl() ? "∞" : pk(s)}</small></div><p class="jdinfo">Chaque plancton fait pousser une plante 2 h plus vite. Tu en gagnes à chaque niveau gagné dans les jeux, en taillant les plantes trop grandes et en nettoyant les algues.</p>${jeunes.length ? `<div class="jdbt"><button class="jdbtn" data-a="jdpkall">Donner 1 plancton aux ${jeunes.length} plante${jeunes.length > 1 ? "s" : ""} qui poussent</button></div>` : `<p class="jdnote">Toutes tes plantes sont en fleur.</p>`}<div class="jdbt"><button class="jdbtn sec" data-a="jdx">Fermer</button></div>`);
+  }
+  function donnerTout() {
+    const s = J.lire();
+    let n = 0;
+    J.G(s).p.forEach((x) => {
+      if (J.etape(x) >= 4 || (!unl() && pk(s) <= 0)) return;
+      unl() || (s.pk = pk(s) - 1);
+      x.d = (x.d || 0) + 2 * H;
+      n++;
+    });
+    if (!n) return msg("Il te faut du plancton.");
+    J.ecrire(s);
+    J.fermer();
+    J.redessiner();
+    const b = document.querySelector(".jdpkn");
+    b && (b.textContent = unl() ? "∞" : pk(s));
+    msg(n + " plante" + (n > 1 ? "s poussent" : " pousse") + " 2 h plus vite.");
+  }
+  /* compteur de plancton tenu à jour */
+  const _r = J.redessiner;
+  J.redessiner = function () {
+    _r.apply(this, arguments);
+    const b = document.querySelector(".jdpkn");
+    b && (b.textContent = unl() ? "∞" : pk(J.lire()));
+  };
+  /* ---------- carnet : onglet des raretés ---------- */
+  J.raresTrouvees = (s) => Object.keys((s.c && s.c.r) || {});
+  /* ---------- à l'ouverture : pousse rare ---------- */
+  J.HK.ouvert.unshift((s) => {
+    const r = pousseRare(s);
+    J.ecrire(s);
+    if (!r) return;
+    setTimeout(() => {
+      if (!document.querySelector(".jdfs") || document.querySelector(".jdsh.open")) return;
+      J.feuille(`<span class="jdnew">Très rare !</span><div class="jdvf">${J.mini(r.x.e, 2, r.x.c).replace("<svg ", '<svg style="width:140px;height:140px" ')}</div><p class="jdinfo">Elle est née entre ton ${J.ES[r.a.e].n} et ton ${J.ES[r.b.e].n}. Elle t’attend dans ta réserve.</p><div class="jdbt"><button class="jdbtn" data-a="jdgt" data-v="r">La planter</button><button class="jdbtn sec" data-a="jdx">Plus tard</button></div>`, { t: "Une pousse " + J.VAR[r.x.c].n + " !" });
+    }, 700);
+  });
+  setTimeout(() => Object.assign(act, { jdpk: donner, jdpkall: donnerTout, jdpkinfo: infoPk, jdtl: tailler, jdnet: nettoyer, jdaid: aider, jdcomp: composter }), 0);
+  J.algues = algues;
+  J.envie = envie;
+  J.aTailler = aTailler;
+})();
+</script><script id="jdfj">/* Fiche des plantes du jardin (v2016, demandé : « une description des plantes avec un écran similaire aux poissons ») :
+   même écran que l'adoption d'un poisson (adoption-v2.js, #aqnm.aqad) : grand dessin sur l'eau turquoise en haut,
+   pastille, rond X, fiche nacrée avec nom, nom latin, lieu d'origine, petit texte vrai, 3 tuiles, Annuler / Acheter.
+   Ouverte depuis la boutique (achat) et depuis le carnet (lecture). Les plantes inventées pour Calmos le disent (« Née dans Calmos »). */
+(() => {
+  const J = window.JD;
+  if (!J) return;
+  /* l : lieu d'origine réel ; la : nom latin ; d : texte ; t : taille ; e : eau ; inv : inventée pour Calmos */
+  const PF = {
+    rubis: { inv: 1, d: "Inspirée des algues rouges : leur couleur vient d’un pigment qui capte la lumière bleue, celle qui descend le plus loin sous l’eau.", t: "Petite touffe", e: "De mer" },
+    laitue: { la: "Ulva lactuca", l: "Côtes rocheuses du monde entier", d: "Une algue verte fine comme du papier : ses feuilles n’ont que deux couches de cellules. Dans plusieurs pays, on la mange en salade.", t: "10 à 30 cm", e: "De mer" },
+    raisin: { la: "Caulerpa lentillifera", l: "Pacifique, de l’Asie du Sud-Est au Japon", d: "Ses petites perles éclatent sous la dent. Au Japon, on l’appelle umi-budō, « raisin de mer », et on la mange crue.", t: "3 à 10 cm", e: "De mer" },
+    champi: { la: "Fungia fungites", l: "Récifs de l’océan Indien et du Pacifique", d: "Contrairement à la plupart des coraux, il vit seul, posé sur le sable, et il peut se retourner tout seul si une vague le renverse.", t: "10 à 25 cm", e: "De mer" },
+    anubias: { la: "Anubias barteri", l: "Rivières d’Afrique de l’Ouest", d: "Elle pousse lentement mais vit des années. Ses feuilles sont si coriaces que presque aucun poisson ne les mange.", t: "10 à 40 cm", e: "Douce" },
+    anemone: { la: "Heteractis magnifica", l: "Récifs de l’océan Indien et du Pacifique", d: "C’est un animal, pas une plante. Ses tentacules piquent, mais le poisson-clown est protégé par le mucus qui couvre sa peau.", t: "Jusqu’à 1 m", e: "De mer" },
+    cabomba: { la: "Cabomba caroliniana", l: "Rivières et étangs d’Amérique", d: "Ses feuilles découpées en fins éventails lui donnent l’air d’une plume. En été, elle ouvre de petites fleurs blanches à la surface.", t: "Tiges de plus d’1 m", e: "Douce" },
+    tube: { la: "Aplysina fistularis", l: "Mer des Caraïbes", d: "Une éponge est un animal qui se nourrit en filtrant l’eau. Elle en fait passer à travers son corps des milliers de litres chaque jour.", t: "Grands tubes", e: "De mer" },
+    fougere: { la: "Microsorum pteropus", l: "Ruisseaux d’Asie du Sud-Est", d: "Elle ne se plante pas dans le sable : elle s’accroche aux pierres et au bois avec ses racines. Celle-ci a pris le bleu de Calmos.", t: "15 à 30 cm", e: "Douce" },
+    posidonie: { la: "Posidonia oceanica", l: "Mer Méditerranée, et nulle part ailleurs", d: "Ce n’est pas une algue mais une vraie plante à fleurs. Certains de ses herbiers auraient des dizaines de milliers d’années.", t: "Feuilles jusqu’à 1 m", e: "De mer" },
+    gorgone: { la: "Gorgonia ventalina", l: "Mer des Caraïbes", d: "Cet éventail est une colonie de minuscules animaux, les polypes. Il se place en travers du courant pour attraper sa nourriture.", t: "Jusqu’à 1,5 m", e: "De mer" },
+    kelp: { la: "Ordre des Laminariales", l: "Mers froides du monde entier", d: "Les kelps sont des algues géantes. De petites poches d’air les font tenir debout, vers la lumière, comme des arbres sous l’eau.", t: "Plusieurs mètres", e: "De mer" },
+    plumerose: { la: "Cabomba furcata", l: "Rivières d’Amérique du Sud", d: "Une cousine du cabomba aux tiges roses et rouges : plus elle reçoit de lumière, plus sa couleur devient vive.", t: "Tiges de 50 cm et plus", e: "Douce" },
+    lilas: { inv: 1, d: "Imaginée d’après les vallisnéries, des plantes d’eau douce dont les longues feuilles en rubans ondulent au moindre courant.", t: "Longs rubans", e: "Douce" },
+    kelpgeant: { la: "Macrocystis pyrifera", l: "Côte pacifique des Amériques", d: "Il peut pousser d’environ 50 cm en un seul jour et dépasser 30 m de long : c’est l’une des algues qui grandissent le plus vite.", t: "Plus de 30 m", e: "De mer" },
+    laminaire: { la: "Laminaria digitata", l: "Atlantique Nord, jusqu’en Bretagne", d: "On la récolte en Bretagne depuis des siècles. Elle sert encore aujourd’hui à épaissir des crèmes et des desserts.", t: "1 à 2 m", e: "De mer" },
+    champilune: { inv: 1, d: "Inspiré des êtres vivants qui brillent dans le noir, comme certains champignons : on appelle ça la bioluminescence.", t: "Petits disques", e: "De mer" },
+    anemonelune: { inv: 1, d: "Dans la nature aussi, certaines anémones brillent sous une lumière bleue, grâce à des protéines fluorescentes.", t: "Touffe moyenne", e: "De mer" },
+    arcenciel: { inv: 1, d: "Imaginée d’après les gorgones des Caraïbes, qui peuvent être violettes, jaunes ou rouges selon les espèces.", t: "Grand éventail", e: "De mer" },
+    table: { la: "Acropora hyacinthus", l: "Récifs de l’océan Indien et du Pacifique", d: "Ses larges plateaux font de l’ombre aux poissons. C’est l’un des coraux qui grandissent le plus vite.", t: "Jusqu’à 2 m de large", e: "De mer" },
+  };
+  J.PF = PF;
+  const GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5Z"/></svg>';
+  const ETOILE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 L14.3 8.7 L19.9 9.2 L15.7 12.9 L17 18.4 L12 15.5 L7 18.4 L8.3 12.9 L4.1 9.2 L9.7 8.7 Z"/></svg>';
+  const HORLOGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#fff3d6" stroke="#c9775a" stroke-width="1.4"/><path d="M12 7v5l3 2" fill="none" stroke="#c9775a" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  const esc2 = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const fleurit = (sp) => (sp.h < 24 ? sp.h + " h" : String(Math.round((sp.h / 24) * 10) / 10).replace(".", ",") + " j");
+  const attire = (e) => {
+    const L = (J.VIS || []).filter((v) => v.aime.includes(e)).map((v) => v.n);
+    return L.length ? L.slice(0, 2).join(", ") : "";
+  };
+  /* mode : "achat" (boutique) ou "voir" (carnet) */
+  function ouvrir(e, mode) {
+    const sp = J.ES[e], F = PF[e] || {};
+    if (!sp) return;
+    const a = document.querySelector("#aqnm");
+    a && a.remove();
+    const nav = document.querySelector("#nav");
+    nav && (nav.hidden = !0);
+    const un = typeof UNL === "function" && UNL(), pr = J.prix ? J.prix(sp) : sp.p;
+    const at = attire(e);
+    const ligne = F.inv ? `<p class="aqadl">${ETOILE}<span><b>Née dans Calmos</b></span></p>` : F.l ? `<p class="aqadl">${GLOBE}<span><b>${esc2(F.l)}</b></span></p>` : "";
+    const cases = `<div class="aqadc"><div><small>Taille</small><b>${esc2(F.t || sp.s)}</b></div><div><small>Eau</small><b>${esc2(F.e || "De mer")}</b></div><div><small>${at ? "Attire" : "Fleurit en"}</small><b>${esc2(at || fleurit(sp))}</b></div></div>`;
+    const lib = J.nbPlaces(J.lire()) - J.G(J.lire()).p.length;
+    const bas =
+      mode === "achat"
+        ? `${lib > 0 ? "" : '<p class="aqadpo jdpfn">Toutes tes places sont prises : elle ira dans ta réserve.</p>'}<div class="aqadg"><button class="aqadc0" data-a="aqnc">Annuler</button><button class="aqady" data-a="jdachok">Acheter · ${un ? 0 : pr} <i class="aqadb" aria-hidden="true"></i></button></div>`
+        : `<div class="aqadg jdpf1"><button class="aqadc0" data-a="aqnc">Fermer</button></div>`;
+    const o = document.createElement("div");
+    o.className = "sfr aqad jdpf";
+    o.id = "aqnm";
+    o.dataset.f = "jd-" + e;
+    o.dataset.v = e;
+    o.setAttribute("role", "dialog");
+    o.setAttribute("aria-modal", "true");
+    o.setAttribute("aria-labelledby", "aqnt");
+    o.style.setProperty("--w1", "#5ad6dc");
+    o.style.setProperty("--w2", "#127897");
+    o.innerHTML =
+      `<div class="aqadw"><div class="aqadv"><i class="aqadfd" aria-hidden="true"></i><i class="aqadr" aria-hidden="true"></i><div class="aqad2 jdpfa">${J.mini(e, 4)}</div>` +
+      `<span class="aqadx">${HORLOGE}Fleurit en ${fleurit(sp)}</span><button class="aqadf" data-a="aqnc" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` +
+      `<div class="aqadp"><button class="aqadhb" aria-label="Baisser la fiche pour observer"><i class="aqadh" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button><div class="aqadt"><h2 id="aqnt">${esc2(sp.n)}</h2>${F.la ? `<i class="aqadla">${esc2(F.la)}</i>` : ""}</div>${ligne}` +
+      (F.d ? `<p class="aqadd">${esc2(F.d)}</p>` : "") +
+      cases +
+      bas +
+      `</div></div>`;
+    (document.querySelector("#app") || document.body).appendChild(o);
+    o.addEventListener("click", (x) => {
+      x.target === o && typeof aqNameClose === "function" && aqNameClose();
+    });
+    o.addEventListener("keydown", (x) => "Escape" === x.key && (x.preventDefault(), typeof aqNameClose === "function" && aqNameClose()));
+    const y = o.querySelector(mode === "achat" ? "[data-a=jdachok]" : "[data-a=aqnc]");
+    y && y.focus({ preventScroll: !0 });
+    try {
+      typeof window.AQADFICHE === "function" && window.AQADFICHE(o);
+    } catch (x) {}
+  }
+  J.ficheP = ouvrir;
+  setTimeout(() => Object.assign(act, { jdfc: (e) => J.ES[e] && ouvrir(e, "voir") }), 0);
+})();
+</script><script id="jdtj">/* Tutoriel du nouveau jardin (refonte déc. 2026, voir shared/ui/tutoriels-jeux.js) */
+(() => {
+  if (!window.TJ) return;
+  const q = (s) => document.querySelector(s);
+  TJ.ajouter("jardin", {
+    ecran: () => !!q(".jdfs") && !q("#jdsh:not([hidden])"),
+    garde: () => !!q(".jdfs"),
+    etapes: [
+      { sel: ".jdhd", t: "Bienvenue dans ton <b>jardin</b> ! Ici, les plantes poussent toutes seules, même quand tu n’es pas là." },
+      { sel: '.jdbar [data-a="jdpl"]', t: "Touche <b>Planter</b>, choisis une graine, puis une place qui brille dans le sable." },
+      { sel: ".jdsc", t: "Chaque plante passe par 5 étapes : graine, pousse, jeune, adulte, puis <b>fleurie</b>. Touche-la pour voir où elle en est." },
+      { sel: '.jdbar [data-a="jdrecall"]', t: "Une plante fleurie fait une <b>bulle</b> toutes les 4 h. Rien ne fane : reviens quand tu veux." },
+      { v: 2, sel: '.jdbar [data-a="jdcn"]', t: "Des <b>visiteurs</b> de l’aquarium viennent voir les plantes qu’ils aiment, même quand tu n’es pas là. Touche-les pour leur cadeau : le <b>Carnet</b> garde tout ce que tu découvres." },
+      { v: 2, t: "Bonne balade dans ton jardin 🌿", btn: "C’est parti", end: 1 },
+    ],
+  });
 })();
 </script></body>
 </html>

@@ -90,6 +90,8 @@
     fond(o, e);
     fiche(o);
   };
+  /* v2016 : la fiche des plantes du jardin (jardin/fiches.js) reprend cet écran et sa poignée */
+  window.AQADFICHE = fiche;
   /* décor de fond peint de l'aquarium où l'animal vit dans le jeu (thème de son niveau ; Pack Polaire = Polaire) */
   const FD = {};
   function lieuJeu(e) {

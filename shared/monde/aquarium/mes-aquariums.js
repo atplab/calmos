@@ -171,7 +171,7 @@
     return r;
   };
   const liste = () =>
-    J.MD.filter((v) => v !== "po" || J.OK.po()).map(infos);
+    J.MD.filter((v) => v !== "g" && v !== "g2" && (v !== "po" || J.OK.po())).map(infos);
 
   /* ---------- écran ---------- */
   const IC = {
