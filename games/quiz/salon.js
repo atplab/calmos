@@ -10,6 +10,14 @@ const qzIco = (k) => {
     return `<span class="ic"><img src="data:image/svg+xml,${encodeURIComponent(QZDI[v] || "")}" alt=""></span>`;
   return `<span class="ic" aria-hidden="true">${v}</span>`;
 };
+/* onglets des modes du quiz, en haut du salon et de l'accueil de « Qui veut gagner des bulles ? » (games/quiz/long.js) */
+const qzModes = (m) =>
+  `<div class="qzm" role="tablist" aria-label="${T("Modes du quiz")}">${[
+    ["n", "🫧", T("Grande Bulle")],
+    ["l", "🏆", T("Qui veut gagner ?")],
+  ]
+    .map((o) => `<button class="qzm-${o[0]}" role="tab" aria-selected="${o[0] === m}" data-a="qzMode" data-v="${o[0]}"><span aria-hidden="true">${o[1]}</span>${o[2]}</button>`)
+    .join("")}</div>`;
 const qzFams = () => QZFAM.filter((f) => qzSelOk("f:" + f[0]));
 function qzEcrans(F, fa) {
   const n = (c) => qzIds(c).length;
@@ -23,12 +31,9 @@ function qzEcrans(F, fa) {
     return k + " " + T(k > 1 ? "sujets" : "sujet");
   };
   const fam = F.find((f) => f[0] === fa);
-  /* entrée du mode « Qui veut gagner des bulles ? » (games/quiz/long.js), en tête de chaque page */
-  const qzl = `<button class="ecr tous qzl-ecr" data-a="qzlOuvre"><span class="ic qzl-ic" aria-hidden="true">🏆</span><span class="ecr-t"><b>${T("Qui veut gagner des bulles ?")}</b><small>${T("15 questions, jusqu’à 200 bulles")}</small></span></button>`;
   return fam
-    ? qzl + ecran("f:" + fam[0], "a:" + fam[2], 1, T("Toute la famille")) + fam[3].filter((s) => n("s:" + s[0])).map((s) => ecran("s:" + s[0], s[2])).join("")
-    : qzl +
-        ecran("tout", "a:tout", 1, qzNom("tout")) +
+    ? ecran("f:" + fam[0], "a:" + fam[2], 1, T("Toute la famille")) + fam[3].filter((s) => n("s:" + s[0])).map((s) => ecran("s:" + s[0], s[2])).join("")
+    : ecran("tout", "a:tout", 1, qzNom("tout")) +
         F.map(
           (f) =>
             `<button class="ecr fam" data-a="qzFam" data-v="${f[0]}" aria-label="${qzNom("f:" + f[0])}, ${n("f:" + f[0])} ${T("questions")}, ${ns(f)}">${qzIco("a:" + f[2])}<b>${qzNom("f:" + f[0])}</b><small>${ns(f)} ›</small>${barre("f:" + f[0])}</button>`,
@@ -56,7 +61,7 @@ function qzSalon() {
   const go = rep
     ? `<button class="qzs-go repr" data-a="qzJoue" data-v="${rep}">${qzIco(rep.startsWith("s:") ? (QZFAM.flatMap((f) => f[3]).find((s) => s[0] === rep.slice(2)) || ["", "", "a:tout"])[2] : rep.startsWith("f:") ? "a:" + (QZFAM.find((f) => f[0] === rep.slice(2)) || ["", "", "tout"])[2] : "a:tout")}<span><b>${T("Reprendre")}</b> <small>· ${qzNom(rep)}</small></span></button>`
     : `<button class="qzs-go" data-a="qzJoue" data-v="tout">${T("Jouer")} · ${qzNom("tout")}</button>`;
-  app.innerHTML = `<div class="top stk">${bk("home")}<span class="tl">${T("Quiz")}</span><div class="chip">🫧 ${FLX()}</div></div><section class="qzs" aria-label="${T("Catégories du quiz")}"><div class="qzs-fond" aria-hidden="true"></div><div class="qzs-fams" role="tablist">${[
+  app.innerHTML = `<div class="top stk">${bk("home")}<span class="tl">${T("Quiz")}</span><div class="chip">🫧 ${FLX()}</div></div><section class="qzs" aria-label="${T("Catégories du quiz")}"><div class="qzs-fond" aria-hidden="true"></div>${qzModes("n")}<div class="qzs-fams" role="tablist">${[
     ["tout", qzNom("tout"), "tout"],
     ...F,
   ]
@@ -91,6 +96,14 @@ Object.assign(act, {
     on && row.scrollTo({ left: on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2, behavior: "smooth" });
   },
   qzlOuvre: () => qzlOuvre(),
+  qzMode: (v) => {
+    try {
+      sfx(560, 0.06);
+    } catch (e) {}
+    if (v === "l") return qzlOuvre();
+    st.set("qz:mode", "");
+    qzSalon();
+  },
   qzJoue: (v) => {
     if (!qzSelOk(v)) return;
     st.set("qz:cat", v);

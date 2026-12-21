@@ -55,8 +55,8 @@
       },
       {
         v: 2,
-        sel: ".qzl-ecr",
-        t: "Nouveau : <b>Qui veut gagner des bulles ?</b> 15 questions de plus en plus dures, des jokers, et jusqu’à 200 bulles à gagner.",
+        sel: ".qzm",
+        t: "Nouveau : les <b>modes</b> du quiz sont en haut. Essaie <b>Qui veut gagner des bulles ?</b> 15 questions de plus en plus dures, des jokers, et jusqu’à 200 bulles à gagner.",
         btn: "Compris",
         end: 1,
       },
