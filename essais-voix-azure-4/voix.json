@@ -1,0 +1,50 @@
+[
+ {
+  "id": "fr-CA-Sylvie:DragonHDLatestNeural",
+  "style": "",
+  "accent": "",
+  "fichiers": 8
+ },
+ {
+  "id": "fr-CA-Thierry:DragonHDLatestNeural",
+  "style": "",
+  "accent": "",
+  "fichiers": 8
+ },
+ {
+  "id": "fr-FR-Soleil:MAI-Voice-2.1",
+  "style": "excited",
+  "accent": "fr-CA",
+  "fichiers": 8
+ },
+ {
+  "id": "fr-FR-Marc:MAI-Voice-2.1",
+  "style": "excited",
+  "accent": "fr-CA",
+  "fichiers": 8
+ },
+ {
+  "id": "fr-FR-VivienneMultilingualNeural",
+  "style": "",
+  "accent": "fr-CA",
+  "fichiers": 8
+ },
+ {
+  "id": "fr-FR-RemyMultilingualNeural",
+  "style": "",
+  "accent": "fr-CA",
+  "fichiers": 8
+ },
+ {
+  "id": "fr-CA-AntoineNeural",
+  "style": "",
+  "accent": "",
+  "fichiers": 8
+ },
+ {
+  "id": "fr-CA-JeanNeural",
+  "style": "",
+  "accent": "",
+  "fichiers": 8
+ }
+]
