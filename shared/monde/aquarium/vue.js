@@ -276,9 +276,13 @@
   const arretBord = () => (cancelAnimationFrame(bordR), (bordR = 0));
 
   const css = document.createElement("style");
-  css.textContent = `.tank.aqv.g3{overflow:visible;background:transparent}
+  css.textContent = `/* v2022 : clignotement en glissant. Le bassin (#tank) et les calques collés à la vitre ont chacun leur couche :
+   glisser ne fait que déplacer des images déjà dessinées. Avant, chaque mouvement redessinait tout le bassin (plus
+   grand que l'écran) et le téléphone affichait des morceaux pas encore redessinés, plus clairs ou décalés. */
+.tank.aqv{will-change:transform}
+.tank.aqv.g3{overflow:visible;background:transparent}
 .aqfs:has(.tank.aqv){background:#0d3552;overflow:hidden}
-.tank.aqv>.aq3,.tank.aqv>.aq3t,.tank.aqv>.a3l,.tank.aqv>.a3fen,.tank.aqv>.aqm-haze,.tank.aqv>.aqstw,.tank.aqv>.sky,.tank.aqv>.rays,.tank.aqv>.skn{inset:auto;left:var(--fx,0)!important;top:var(--fy,0)!important;width:var(--fw,100%)!important;height:var(--fh,100%)!important;right:auto!important;bottom:auto!important}
+.tank.aqv>.aq3,.tank.aqv>.aq3t,.tank.aqv>.a3l,.tank.aqv>.a3fen,.tank.aqv>.aqm-haze,.tank.aqv>.aqstw,.tank.aqv>.sky,.tank.aqv>.rays,.tank.aqv>.skn{inset:auto;left:0!important;top:0!important;translate:var(--fx,0px) var(--fy,0px);will-change:translate;width:var(--fw,100%)!important;height:var(--fh,100%)!important;right:auto!important;bottom:auto!important}
 .tank>.a3fen{position:absolute;inset:0;z-index:7;pointer-events:none}
 .a3fen>.a3q{pointer-events:auto}
 .tank.aqov .pl,.tank.aqov .dc.lgo{pointer-events:none}

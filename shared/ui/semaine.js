@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-21", "c", "🐠", "Aquarium : plus de clignotement quand tu fais glisser la vue."],
     ["2026-12-21", "n", "🐟", "Aquarium : les poissons prennent vie. Les cardinaux, les danios et les poissons-hachettes nagent en bancs, deux poissons jouent parfois à se poursuivre, d’autres se reposent près des plantes, fouillent au pied des rochers ou se blottissent dans l’anémone. Ils sont vifs le matin, plus calmes le soir et dorment la nuit, avec des reflets de lumière, des bulles et du sable qui se soulève.", "Aquariums"],
     ["2026-12-21", "c", "🌅", "Aquariums : des fonds plus beaux, avec un paysage plus proche et plus coloré, un sable plus doux et la lumière de la surface qui descend dans l’eau.", "Aquariums"],
     ["2026-12-21", "c", "🐠", "Aquariums : les bassins grandissent moins d’un aquarium à l’autre (Atlantide 1,1 × 1,1, Aquarium des étoiles 1,5 × 1,5), pour mieux voir tes poissons.", "Aquariums"],
