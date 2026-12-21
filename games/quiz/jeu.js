@@ -1018,12 +1018,14 @@ const qzFr = (e) =>
     .replace(/ ([?!:;»])/g, " $1")
     .replace(/« /g, "« ");
 /* Sélection jouée, choisie dans le salon du quiz (games/quiz/salon.js) : « tout », « f:<famille> » ou « s:<sujet> » */
+/* sujets du temps des Fêtes : visibles seulement en décembre et jusqu’au 8 janvier (xmasOn) */
+const QZSAISON = ["noel", "nouvelan"];
 const QZSUJ = QZFAM.flatMap((f) => f[3].map((s) => s[0]));
 const qzSelOk = (c) =>
   typeof c === "string" &&
   (c === "tout" ||
     (c.startsWith("f:") && QZFAM.some((f) => f[0] === c.slice(2)) && (c !== "f:fetes" || xmasOn())) ||
-    (c.startsWith("s:") && QZSUJ.includes(c.slice(2)) && (c !== "s:noel" || xmasOn())));
+    (c.startsWith("s:") && QZSUJ.includes(c.slice(2)) && (!QZSAISON.includes(c.slice(2)) || xmasOn())));
 /* anciennes catégories (v1999) → nouvelles sélections */
 const QZOLD = { drapeaux: "f:drapeaux", geo: "s:geo", sci: "f:sciences", ocean: "f:nature", hist: "s:hist", arts: "f:culture", sport: "f:sport", cuis: "s:cuis", mots: "s:mots", inv: "s:inv", noel: "s:noel" };
 const qzCat = () => {
@@ -1031,10 +1033,11 @@ const qzCat = () => {
   c = QZOLD[c] || c;
   return qzSelOk(c) ? c : "tout";
 };
-/* sujet d’une question : « q12 » = QZ[12], « x3 » = QZX[3] (fêtes), « d45 » = QZD[45] (drapeaux) */
+/* QZN garde des places vides (null) pour les questions retirées, afin que les ids « n… » ne bougent pas.
+   sujet d’une question : « q12 » = QZ[12], « x3 » = QZX[3] (fêtes), « d45 » = QZD[45] (drapeaux) */
 const qzSujet = (id) => (id[0] === "q" ? QZK[+id.slice(1)] : id[0] === "d" ? QZDK[+id.slice(1)] : id[0] === "n" ? (QZN[+id.slice(1)] || [])[0] : "noel");
 const qzIds = (c) => {
-  const all = [...QZ.map((_, i) => "q" + i), ...QZN.map((_, i) => "n" + i).filter((id) => xmasOn() || qzSujet(id) !== "noel"), ...QZD.map((_, i) => "d" + i), ...(xmasOn() ? QZX.map((_, i) => "x" + i) : [])];
+  const all = [...QZ.map((_, i) => "q" + i), ...QZN.map((_, i) => "n" + i).filter((id) => QZN[+id.slice(1)] && (xmasOn() || !QZSAISON.includes(qzSujet(id)))), ...QZD.map((_, i) => "d" + i), ...(xmasOn() ? QZX.map((_, i) => "x" + i) : [])];
   if (c === "tout") return all;
   if (c.startsWith("s:")) return all.filter((id) => qzSujet(id) === c.slice(2));
   const f = QZFAM.find((f) => f[0] === c.slice(2)),
@@ -1068,6 +1071,11 @@ function qzDeck(c) {
   const ids = qzIds(c),
     k = "qz:d:" + c;
   let t = st.get(k, null);
+  /* questions retirées (ou fêtes finies) : on les enlève de la pioche sans perdre l’avancée */
+  if (t && Array.isArray(t.o) && Number.isInteger(t.i) && t.o.some((x) => !ids.includes(x))) {
+    const o = t.o.filter((x) => ids.includes(x));
+    if (o.length === ids.length) ((t.i = t.o.slice(0, t.i).filter((x) => ids.includes(x)).length), (t.o = o), (t.n = ids.length), st.set(k, t));
+  }
   if (!t || !Array.isArray(t.o) || t.n !== ids.length || !Number.isInteger(t.i) || t.i < 0 || t.i > t.o.length || t.o.some((x) => !ids.includes(x))) {
     const a = t && Array.isArray(t.o) && t.o.length ? t.o[Math.min(t.o.length - 1, Math.max(0, (t.i || 0) - 1))] : "";
     const o = ids.length && ids.every((x) => x[0] === "d") ? [1, 2, 3].flatMap((n) => sh(ids.filter((x) => QZD[+x.slice(1)][3] === n))) : sh(ids);

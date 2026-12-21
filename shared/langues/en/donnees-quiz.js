@@ -463,6 +463,8 @@ LANGUES.en.donnees = Object.assign(LANGUES.en.donnees || {}, {
     drapeaux: "Flags",
     sport: "Sports & games",
     fetes: "Holidays",
+    quebecois: "Quebec French",
+    nouvelan: "New Year",
     geo: "Geography",
     hist: "History",
     peint: "Painting & sculpture",

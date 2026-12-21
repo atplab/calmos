@@ -5,6 +5,7 @@
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
     ["2026-12-21", "c", "🐠", "Aquariums : les bassins grandissent moins d’un aquarium à l’autre (Atlantide 1,1 × 1,1, Aquarium des étoiles 1,5 × 1,5), pour mieux voir tes poissons.", "Aquariums"],
+    ["2026-12-21", "n", "🎆", "Quiz : 2 nouveaux sujets, Nouvel An (pendant les Fêtes) et Parler québécois, et 14 nouvelles questions dans chaque sujet. Toutes les questions ont été relues, les doublons retirés.", "Quiz"],
     ["2026-12-21", "c", "🫧", "Quiz : à la fin d’une série, Zeni te félicite avec ton score, et tu choisis de recommencer, de changer de quiz ou de revenir à l’accueil.", "Quiz"],
     ["2026-12-20", "c", "🔄", "Changer d’appareil : avec le même compte, tes tutoriels déjà vus, tes progrès dans tous les jeux, tes achats en bulles et tes records te suivent. Ton profil ne recule plus."],
     ["2026-12-20", "n", "🫧", "Quiz : il a son propre salon, sorti des jeux de mots, avec 6 familles et leurs sujets et près de 900 questions, dont 217 drapeaux du monde et 468 nouvelles questions avec leur explication. Un toucher sur un sujet lance la partie, et rien ne bouge à l’écran quand tu réponds. Zeni anime « La Grande Bulle », un jeu télévisé devant une foule de Zeni qui fait la fête à chaque bonne réponse.", "Quiz"],
