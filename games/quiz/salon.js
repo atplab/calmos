@@ -23,9 +23,12 @@ function qzEcrans(F, fa) {
     return k + " " + T(k > 1 ? "sujets" : "sujet");
   };
   const fam = F.find((f) => f[0] === fa);
+  /* entrée du mode « Qui veut gagner des bulles ? » (games/quiz/long.js), en tête de chaque page */
+  const qzl = `<button class="ecr tous qzl-ecr" data-a="qzlOuvre"><span class="ic qzl-ic" aria-hidden="true">🏆</span><span class="ecr-t"><b>${T("Qui veut gagner des bulles ?")}</b><small>${T("15 questions, jusqu’à 200 bulles")}</small></span></button>`;
   return fam
-    ? ecran("f:" + fam[0], "a:" + fam[2], 1, T("Toute la famille")) + fam[3].filter((s) => n("s:" + s[0])).map((s) => ecran("s:" + s[0], s[2])).join("")
-    : ecran("tout", "a:tout", 1, qzNom("tout")) +
+    ? qzl + ecran("f:" + fam[0], "a:" + fam[2], 1, T("Toute la famille")) + fam[3].filter((s) => n("s:" + s[0])).map((s) => ecran("s:" + s[0], s[2])).join("")
+    : qzl +
+        ecran("tout", "a:tout", 1, qzNom("tout")) +
         F.map(
           (f) =>
             `<button class="ecr fam" data-a="qzFam" data-v="${f[0]}" aria-label="${qzNom("f:" + f[0])}, ${n("f:" + f[0])} ${T("questions")}, ${ns(f)}">${qzIco("a:" + f[2])}<b>${qzNom("f:" + f[0])}</b><small>${ns(f)} ›</small>${barre("f:" + f[0])}</button>`,
@@ -87,9 +90,11 @@ Object.assign(act, {
       on = row && row.querySelector(".fbb.on");
     on && row.scrollTo({ left: on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2, behavior: "smooth" });
   },
+  qzlOuvre: () => qzlOuvre(),
   qzJoue: (v) => {
     if (!qzSelOk(v)) return;
     st.set("qz:cat", v);
+    st.set("qz:mode", "");
     start("quiz", !1, 0);
   },
 });

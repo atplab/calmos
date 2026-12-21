@@ -1086,6 +1086,7 @@ function qzDeck(c) {
 const qzImg = (code) =>
   QZDI[code] ? `<img class="x-flag" src="data:image/svg+xml,${encodeURIComponent(QZDI[code])}" alt="${T("Drapeau à deviner")}">` : "";
 function pQuiz(e) {
+  if (st.get("qz:mode", "") === "long") return pQuizLong(e);
   const c = qzCat(),
     nom = qzNom(c);
   let id, n, s, o, fait, ok, choix, pos, tot, fini, bonnes;

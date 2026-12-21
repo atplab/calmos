@@ -10,7 +10,7 @@
 const KXT = [
   [/^(tu|tj):[a-z0-9_]+$/, "n"],
   [/^(zn:tut|bi:guide|gf:seen|scr:seen|nb:vu|ct:vu|app:wel2|stx:i|sty:i)$/, "n"],
-  [/^(gf:lv|gf:n|cn:lv|ch:il|dm:il|nb:lv|nb:clv|nb:rlv|nb:rbest|scr:cp|scr:pf|scr:ialv|cc:mc|cc:g|cc:w|wd:fin|zc:best|zc:lv|zg:best|zg:lv|sol:inf)$/, "n"],
+  [/^(gf:lv|gf:n|cn:lv|ch:il|dm:il|nb:lv|nb:clv|nb:rlv|nb:rbest|scr:cp|scr:pf|scr:ialv|cc:mc|cc:g|cc:w|wd:fin|zc:best|zc:lv|zg:best|zg:lv|sol:inf|qzl:bq|qzl:bb)$/, "n"],
   [/^pe:(u2|u4|u2n|u4n|u2s|w)$/, "n"],
   [/^(sol:d|cd:d|cb:d|ah:d|qz:ok|bi:own|ah:own|xs:own|ds:own|g:unl|g:tap)$/, "u"],
   [/^(rc:niv|rc:inf|bi:w)$/, "o"],

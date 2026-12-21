@@ -372,5 +372,5 @@ const FOULEF = (() => {
     }
     return p;
   };
-  return { ecran, monte, fin, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule };
+  return { ecran, monte, fin, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule, bulle, chev: CHEV, zeni: (e) => QZH[e], ajuste };
 })();

@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-21", "n", "🏆", "Quiz : nouveau mode « Qui veut gagner des bulles ? ». 15 questions de plus en plus dures, des paliers, trois jokers et jusqu’à 200 bulles à gagner.", "Quiz"],
     ["2026-12-21", "f", "🎷", "Quiz : en revenant au salon, la musique ne joue plus en double pendant une seconde.", "Quiz"],
     ["2026-12-21", "n", "🎷", "Quiz : une musique swing qui grandit à chaque bonne réponse de suite, avec la foule de Zeni qui bat la mesure et des applaudissements à la fin.", "Quiz"],
     ["2026-12-21", "c", "🌿", "Jardin : une pastille « Bêta » rappelle qu’il n’est pas encore fini."],
