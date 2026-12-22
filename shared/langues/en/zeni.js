@@ -28,7 +28,7 @@ Object.assign(LANGUES.en.mots, {
   "{n} niveaux de Boule de neige": "{n} Snowball levels", "{n} niveaux de Ricochets": "{n} Stone Skipping levels", "{n} espèces à la pêche": "{n} fishing species", "{n} bonnes réponses au quiz": "{n} correct quiz answers",
   "{n} séances de méditation": "{n} meditation sessions", "Niveau {n} de l’aquarium": "Aquarium level {n}",
   "{n} niveaux de Bouchons au ponton": "{n} Dock Jam levels", "{n} niveaux réussis, tous jeux réunis": "{n} levels completed across all games",
-  "Lavande": "Lavender", "Menthe": "Mint", "Abricot": "Apricot", "Ciel": "Sky", "Miel": "Honey", "Galet": "Pebble", "Lilas": "Lilac", "Algue": "Seaweed", "Perle mauve": "Mauve pearl",
+  "Blanc": "White", "Lavande": "Lavender", "Menthe": "Mint", "Abricot": "Apricot", "Ciel": "Sky", "Miel": "Honey", "Galet": "Pebble", "Lilas": "Lilac", "Algue": "Seaweed", "Perle mauve": "Mauve pearl",
   "Dorée": "Gold", "Verte": "Green", "Rouge": "Red", "Violette": "Purple", "Argentée": "Silver",
   "Nœud": "Bow", "Écharpe": "Scarf", "Lunettes": "Glasses", "Casquette": "Cap", "Tuque": "Beanie", "Béret": "Beret", "Casque audio": "Headphones",
   "Casque de chantier": "Hard hat", "Bandana": "Bandana", "Couronne de fleurs": "Flower crown", "Masque de plongée": "Diving mask", "Nœud papillon": "Bow tie",

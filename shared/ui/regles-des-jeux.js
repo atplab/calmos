@@ -7,10 +7,10 @@
   const P = {
     // Bouchons au ponton : canal, bateaux, Zeni (péniche claire) et l'écluse à droite
     cnlGlisse: W(
-      '<rect x="8" y="8" width="48" height="48" rx="6" fill="#5fb3a6"/><rect x="12" y="27" width="20" height="10" rx="5" fill="#f6eeda" stroke="#7d5f3e" stroke-width="1.5"/><circle cx="18" cy="32" r="3" fill="#ece6ff"/><rect x="40" y="12" width="10" height="22" rx="5" fill="#c9824f" stroke="#7a4a2a" stroke-width="1.5"/><path d="M45 38v12M41 46l4 4 4-4" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+      '<rect x="8" y="8" width="48" height="48" rx="6" fill="#5fb3a6"/><rect x="12" y="27" width="20" height="10" rx="5" fill="#f6eeda" stroke="#7d5f3e" stroke-width="1.5"/><circle cx="18" cy="32" r="3" fill="#f7f7fb"/><rect x="40" y="12" width="10" height="22" rx="5" fill="#c9824f" stroke="#7a4a2a" stroke-width="1.5"/><path d="M45 38v12M41 46l4 4 4-4" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
     ),
     cnlEcluse: W(
-      '<rect x="6" y="14" width="40" height="36" rx="6" fill="#5fb3a6"/><rect x="46" y="27" width="14" height="10" fill="#2b7a8a"/><rect x="44" y="18" width="5" height="9" fill="#a89a80"/><rect x="44" y="37" width="5" height="9" fill="#a89a80"/><rect x="14" y="27" width="20" height="10" rx="5" fill="#f6eeda" stroke="#7d5f3e" stroke-width="1.5"/><circle cx="20" cy="32" r="3" fill="#ece6ff"/><path d="M37 32h17M49 27l5 5-5 5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+      '<rect x="6" y="14" width="40" height="36" rx="6" fill="#5fb3a6"/><rect x="46" y="27" width="14" height="10" fill="#2b7a8a"/><rect x="44" y="18" width="5" height="9" fill="#a89a80"/><rect x="44" y="37" width="5" height="9" fill="#a89a80"/><rect x="14" y="27" width="20" height="10" rx="5" fill="#f6eeda" stroke="#7d5f3e" stroke-width="1.5"/><circle cx="20" cy="32" r="3" fill="#f7f7fb"/><path d="M37 32h17M49 27l5 5-5 5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
     ),
     cnlBloc: W(
       '<rect x="8" y="8" width="48" height="48" rx="6" fill="#5fb3a6"/><rect x="12" y="12" width="20" height="10" rx="5" fill="#4f6fa3"/><rect x="40" y="14" width="10" height="20" rx="5" fill="#5c9468"/><rect x="14" y="42" width="22" height="10" rx="5" fill="#c9824f"/><circle cx="28" cy="32" r="5" fill="#8a8f88"/><path d="M10 32h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 4"/>',

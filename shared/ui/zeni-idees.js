@@ -16,6 +16,7 @@ const ZPLUS = {
     { id: "aurore", s: ["#7df0c0","#58b8e8","#8a5be0"], clair: "#7fd0e4", corps: "#6a6ad8", lin: 1 },
     { id: "barbe", s: ["#ffc0e0","#e6c8ff","#9cd8ff"], clair: "#f0c6f4", corps: "#b99ae6", lin: 1 },
     { id: "arcenciel", s: ["#ffa8b4","#ffe08e","#a6ecb4","#9ad4ff","#d0b0ff"], clair: "#fff0c8", corps: "#d0b0ff", lin: 1 },
+    { id: "lavande", s: ["#ffffff", "#ece6ff", "#b9acec"], clair: "#e6defc", corps: "#c7bbf0" },
   ],
   /* à la place de l'étoile (suite de ZPAL.etoiles, à partir de 8), centrés sur 4,-55 : t = teinte du halo, px = couleur en pixel */
   antennes: [

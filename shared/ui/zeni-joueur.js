@@ -1,7 +1,7 @@
 /* Le Zeni du joueur (v2045, puis v2047, demandé) : couleur, motif, antenne, accessoire, objet dans les mains, compagnon,
    effet et joues, affichés partout où Zeni apparaît
    (histoires, guide, quiz, salons, Bouchons au ponton, arcade). Zeni garde un seul dessin par endroit : ZJ.h(svg)
-   recolore et habille le dessin d'origine au moment de l'afficher. Look classique = le dessin d'origine, intact.
+   recolore et habille le dessin d'origine au moment de l'afficher. Look classique (blanc, étoile dorée) = le dessin d'origine, intact.
    - zj:l = { c couleur, m motif, e antenne, a accessoire, h dans les mains, k compagnon, f effet, j joues } (dernier
      choix gagne). c et e = numéros (0 à 11 et 0 à 7 dans ZPAL, la suite dans ZPLUS), le reste = identifiants.
      zj:g = éléments gagnés (union) ;
@@ -93,6 +93,7 @@ const ZJ = (() => {
     jeu("salopette", "Salopette en jean", "corps", CANAL, 50, canal),
     jeu("scaphandre", "Scaphandre en cuivre", "tete", PECHE, 60, mer),
     jeu("sirene", "Queue de sirène", "corps", AQUA, 25, aqua),
+    sj("c", "lavande", "Lavande", TOUS, 25, niveaux), /* couleur de Zeni avant v2050 */
     sj("c", "cerise", "Cerise", QUIZ, 10, quiz),
     sj("c", "ocean", "Océan", PECHE, 15, mer),
     sj("c", "foret", "Forêt", TOUS, 15, niveaux),
@@ -242,8 +243,9 @@ const ZJ = (() => {
     return ["c", "e"].concat(ORD).every((k) => p[k] === l[k]) ? p : null;
   };
   /* couleurs d'un look, pour les dessins faits à la main (canvas, pixel) : s = dégradé, clair = mains, corps = contour */
+  const BLANC = { s: ["#ffffff", "#f7f7fb", "#cfd3e2"], clair: "#f6f6fa", corps: "#cbd0e0" }; /* couleur 0 (v2050, demandé) */
   const teinte = (l = look()) => {
-    const x = ZPLUS.couleurs[l.c - NC];
+    const x = l.c ? ZPLUS.couleurs[l.c - NC] : BLANC;
     return x || { s: ["#ffffff", ZPAL.clair[l.c], ZPAL.corps[l.c]], clair: ZPAL.clair[l.c], corps: ZPAL.corps[l.c] };
   };
   const eclat = (l = look()) => (l.e < NE ? ZPAL.etoiles[l.e] : [ZPLUS.antennes[l.e - NE].t, ZPLUS.antennes[l.e - NE].px]);
@@ -289,13 +291,14 @@ const ZJ = (() => {
     CORPS = "M0 -39C10 -39 15.5 -29 15.5 -19C15.5 -8 9 -2 0 -2C-9 -2 -15.5 -8 -15.5 -19C-15.5 -29 -10 -39 0 -39Z",
     REC = /<path d="M0 -39C10 -39 15\.5 -29[^"]*" fill="url\(#([\w-]+)\)"\/>/,
     CLIP = `<clipPath id="zjcl"><path d="${CORPS}"/></clipPath>`,
-    MAIN = /(<circle (?:class="h[lr]" )?cx="-?1[\d.]+" cy="-?[\d.]+" r="4\.6" )fill="#(?:e6defc|ece6ff)" stroke="#(?:c7bbf0|b9acec)"/g;
+    MAIN = /(<circle (?:class="h[lr]" )?cx="-?1[\d.]+" cy="-?[\d.]+" r="4\.6" )fill="#(?:f6f6fa|ece6ff)" stroke="#(?:cbd0e0|b9acec)"/g;
   const h = (s, o = {}) => {
     const l = o.look || look(),
       sans = o.sans || "";
-    if (!s || classique(l)) return s;
-    const X = l.c >= NC ? ZPLUS.couleurs[l.c - NC] : null,
-      C = ZPAL.corps[l.c],
+    const pub = !!s && s.includes("qzf-c0"); /* Zeni du public (games/quiz/plateau.js) : ses dégradés sont ailleurs dans la page */
+    if (!s || (classique(l) && !pub)) return s;
+    const X = l.c >= NC || pub ? teinte(l) : null,
+      C = l.c ? ZPAL.corps[l.c] : BLANC.corps,
       L = ZPAL.clair[l.c],
       M = l.m ? ZPLUS.motifs[l.m] : null,
       x = l.a ? item("a", l.a) : null,
@@ -311,9 +314,9 @@ const ZJ = (() => {
       s = s
         .replace(/id="([\w-]+)"/g, (m, i) => (ids.has(i) ? `id="${i}_${l.c}"` : m))
         .replace(/url\(#([\w-]+)\)/g, (m, i) => (ids.has(i) ? `url(#${i}_${l.c})` : m))
-        .replace(/stop-color="#ece6ff"/g, `stop-color="${L}"`)
-        .replace(/stop-color="#b9acec"/g, `stop-color="${C}"`)
-        .replace(/fill="#e6defc" stroke="#c7bbf0"/g, `fill="${L}" stroke="${C}"`);
+        .replace(/stop-color="#f7f7fb"/g, `stop-color="${L}"`)
+        .replace(/stop-color="#cfd3e2"/g, `stop-color="${C}"`)
+        .replace(/fill="#f6f6fa" stroke="#cbd0e0"/g, `fill="${L}" stroke="${C}"`);
     }
     if (X) {
       const m = REC.exec(s),
@@ -324,7 +327,7 @@ const ZJ = (() => {
       der += X.lin ? `<linearGradient id="${id}" x1=".2" y1="0" x2=".6" y2="1">${st0}</linearGradient>` : `<radialGradient id="${id}" cx=".36" cy=".26" r=".98">${st0}</radialGradient>`;
     }
     const mn = (M && M.mains) || (X && [X.clair, X.corps]);
-    mn && (s = s.replace(MAIN, `$1fill="${mn[0]}" stroke="${mn[1]}"`).replace(/fill="#e6defc" stroke="#c7bbf0"/g, `fill="${mn[0]}" stroke="${mn[1]}"`));
+    mn && (s = s.replace(MAIN, `$1fill="${mn[0]}" stroke="${mn[1]}"`).replace(/fill="#f6f6fa" stroke="#cbd0e0"/g, `fill="${mn[0]}" stroke="${mn[1]}"`));
     /* corps foncé ou taches de panda : le tour des yeux et la bouche passent en clair */
     if ((X && X.sombre) || (M && M.vis)) {
       s = s

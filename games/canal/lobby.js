@@ -284,8 +284,8 @@
     };
     // nageoires
     for (const sx of [-1, 1]) {
-      g.fillStyle = l.c ? t.clair : "#e6defc";
-      g.strokeStyle = l.c ? t.corps : "#c7bbf0";
+      g.fillStyle = l.c ? t.clair : "#f6f6fa";
+      g.strokeStyle = l.c ? t.corps : "#cbd0e0";
       g.lineWidth = 1;
       ell(g, sx * 14.8, -10, 4.6, 4.6);
       g.fill();
