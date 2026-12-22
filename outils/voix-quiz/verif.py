@@ -47,7 +47,7 @@ def norme(t):
     """lettres et chiffres seulement, sans accents ni lettres doublées (comparaison « à l'oreille » des noms propres)"""
     t = unidecode(t).lower().replace("&", " et ")
     t = re.sub(r"[^a-z0-9]", "", t)
-    t = re.sub(r"(.)\1+", r"\1", t)
+    t = re.sub(r"([a-z])\1+", r"\1", t)
     return t.replace("h", "") or t
 
 
@@ -96,8 +96,15 @@ def proche(t, h, toutes=None):
         while all(len(m) > n + 1 for m in mots) and len({norme(m[n]) for m in mots}) == 1: n += 1
         if n:
             d = norme(" ".join(t.split()[n:]))
+            # on retire de ce qui est entendu les premiers mots communs aux 4 réponses (« Le traité de »), puis on compare le reste
+            pre = norme(" ".join(t.split()[:n]))
+            hw = h.split()
+            reste = h
+            for m in range(1, min(len(hw), n + 2) + 1):
+                if fuzz.ratio(norme(" ".join(hw[:m])), pre) >= 75: reste = " ".join(hw[m:])
             dd = formes(" ".join(t.split()[n:]))
-            if dd and len(dd[0]) >= 3: sc = max(sc, 0.5 * sc + 0.5 * max(fuzz.partial_ratio(x, y) for x in dd for y in hh) / 100)
+            rr = [x for x in {norme(reste), norme(en_lettres(reste, LANG[0]))} if x]
+            if dd and rr: sc = max(sc, 0.5 * sc + 0.5 * max(fuzz.ratio(x, y) for x in dd for y in rr) / 100)
     return sc
 
 
@@ -209,7 +216,7 @@ def controle(f, e, s, t, lang, T, k):
     own = proche(T[k], h, T if k else None) if h else 0.0
     autres = max(proche(T[j], h, T) for j in range(1, 5) if j != k) if k and h else 0.0
     # réponse presque identique aux autres (« Entre 10 et 20 » / « Entre 10 et 30 ») : il suffit qu'elle soit nettement la plus proche
-    net = own >= 0.9 and own > autres + 0.02
+    net = own >= 0.9 and own >= autres + 0.02
     if k and not net and (own < 0.5 or own < autres + 0.1):
         # 2e écoute avec les 4 réponses en indice (aide les noms propres sans favoriser l'une d'elles) : il faut alors un net gagnant
         g = extrait(f, s, t)
