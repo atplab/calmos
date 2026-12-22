@@ -61,9 +61,23 @@ except Exception:
     num2words = None
 
 
+SYM = {"fr": {"$": " dollars ", "%": " pour cent ", "€": " euros ", "°": " degrés ", "km": " kilomètres ", "m": " mètres "},
+       "en": {"$": " dollars ", "%": " percent ", "€": " euros ", "°": " degrees ", "km": " kilometers ", "m": " meters "}}
+
+
 def en_lettres(t, lang):
-    if not num2words: return t
-    return re.sub(r"\d+", lambda m: num2words(int(m.group()), lang=lang), t)
+    """le texte tel qu'on le dit : nombres en lettres, symboles en mots (200 $ → deux cents dollars)"""
+    S = SYM.get(lang, SYM["fr"])
+    t = re.sub(r"(?<=\d)\s*(km|m)\b", lambda m: S[m.group(1)], t)
+    for k in ("$", "%", "€", "°"): t = t.replace(k, S[k])
+    t = re.sub(r"(\d)[\s\u202f\u00a0](?=\d{3}\b)", r"\1", t)  # 1 000 → 1000
+    if num2words:
+        t = re.sub(r"\d+(?:[.,]\d+)?", lambda m: num2words(float(m.group().replace(",", ".")) if re.search(r"[.,]", m.group()) else int(m.group()), lang=lang), t)
+    return t
+
+
+def formes(t):
+    return [x for x in {norme(t), norme(en_lettres(t, LANG[0]))} if x]
 
 
 LANG = ["fr"]
@@ -73,15 +87,17 @@ def proche(t, h, toutes=None):
     """ressemblance entre le texte attendu t et ce qui a été entendu h (0 à 1) ;
     toutes = les 5 textes : on compare aussi la partie qui distingue cette réponse des 3 autres (« Le traité de … »)"""
     if not h or not norme(h): return 0.0
-    c = [norme(t), norme(en_lettres(t, LANG[0]))]
-    sc = max(fuzz.ratio(x, norme(h)) for x in c) / 100
+    c = formes(t)
+    hh = [norme(h), norme(en_lettres(h, LANG[0]))]
+    sc = max(fuzz.ratio(x, y) for x in c for y in hh) / 100
     if toutes:
         mots = [x.split() for x in toutes[1:]]
         n = 0
         while all(len(m) > n + 1 for m in mots) and len({norme(m[n]) for m in mots}) == 1: n += 1
         if n:
             d = norme(" ".join(t.split()[n:]))
-            if len(d) >= 3: sc = max(sc, 0.5 * sc + 0.5 * fuzz.partial_ratio(d, norme(h)) / 100)
+            dd = formes(" ".join(t.split()[n:]))
+            if dd and len(dd[0]) >= 3: sc = max(sc, 0.5 * sc + 0.5 * max(fuzz.partial_ratio(x, y) for x in dd for y in hh) / 100)
     return sc
 
 
@@ -192,7 +208,9 @@ def controle(f, e, s, t, lang, T, k):
     if not h and not k: return "rien reconnu", h
     own = proche(T[k], h, T if k else None) if h else 0.0
     autres = max(proche(T[j], h, T) for j in range(1, 5) if j != k) if k and h else 0.0
-    if k and (own < 0.5 or own < autres + 0.1):
+    # réponse presque identique aux autres (« Entre 10 et 20 » / « Entre 10 et 30 ») : il suffit qu'elle soit nettement la plus proche
+    net = own >= 0.9 and own > autres + 0.02
+    if k and not net and (own < 0.5 or own < autres + 0.1):
         # 2e écoute avec les 4 réponses en indice (aide les noms propres sans favoriser l'une d'elles) : il faut alors un net gagnant
         g = extrait(f, s, t)
         try: W2 = asr(g, lang, ", ".join(T[1:]) + ".")
@@ -204,7 +222,8 @@ def controle(f, e, s, t, lang, T, k):
         elif not h: return "rien reconnu", h
         else: return f"ne ressemble pas à sa réponse ({own:.2f} contre {autres:.2f}, avec indice {o2:.2f} contre {a2:.2f})", h + " | " + h2
     if not k and own < 0.6: return f"question mal reconnue ({own:.2f})", h
-    if len(norme(h)) > 1.5 * len(norme(T[k])) + 6: return "mots en trop", h
+    lh = min(len(norme(h)), len(norme(en_lettres(h, LANG[0]))))
+    if lh > 1.5 * max(len(x) for x in formes(T[k])) + 6: return "mots en trop", h
     # rien après le dernier mot : de l'énergie plus de 0,35 s après sa fin = son en trop
     fin_mot = s + max(0.0, W[-1][2] - 0.3)
     reste = [b for b in NT.blobs(e, fin_mot + 0.35, t) if b[1] - b[0] >= 0.1]
