@@ -45,6 +45,8 @@ Object.assign(LANGUES.en.mots, {
   "Demander à Zeni": "Ask Zeni",
   "Voix de Zeni": "Zeni’s voice",
   "Coupée": "Off",
+  "Pas encore en ligne": "Not online yet",
+  "Recherche…": "Looking…",
   "voix de femme": "female voice",
   "voix d’homme": "male voice",
   "Modes du quiz": "Quiz modes",

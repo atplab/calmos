@@ -24,6 +24,14 @@ const qzlAt = (id) => {
 };
 /* pioche par niveau : chaque question une fois avant de revoir la même */
 function qzlTire(niv, sauf) {
+  /* artifact Calmos : seulement les questions de l’échantillon de voix (celles du bon niveau s’il y en a assez) */
+  const P0 = typeof QZV === "object" && QZV.pool();
+  if (P0 && P0.length) {
+    const lib = P0.filter((id) => !sauf.includes(id) && qzlAt(id)),
+      bon = lib.filter((id) => qzlIds(niv).includes(id)),
+      L = bon.length ? bon : lib;
+    if (L.length) return L[Math.floor(Math.random() * L.length)];
+  }
   const ids = qzlIds(niv),
     k = "qzl:d" + niv,
     neuf = () => ({ n: ids.length, i: 0, o: sh(ids.slice()) });
@@ -111,13 +119,14 @@ function pQuizLong() {
   };
   /* réglage de la voix de Zeni (games/quiz/voix-long.js) : affiché seulement quand une voix de cette langue est en ligne */
   let voixVue = 0;
+  /* toujours affiché ; sans voix en ligne, il dit pourquoi */
   const voixLigne = () =>
-    voixVue
+    voixVue === 1
       ? `<button class="qzl-voix" data-a="qlVoix"><span><i aria-hidden="true">${QZV.choix() ? "🔊" : "🔇"}</i>${T("Voix de Zeni")}</span><b>${QZV.choix() ? `${T(QZV.nom())} <i class="qzl-g" role="img" aria-label="${QZV.genre()[1]}">${QZV.genre()[0]}</i>` : T("Coupée")}</b></button>`
-      : "";
+      : `<button class="qzl-voix" disabled><span><i aria-hidden="true">🔇</i>${T("Voix de Zeni")}</span><b class="qzl-vx">${voixVue === 2 ? T("Pas encore en ligne") : T("Recherche…")}</b></button>`;
   QZV.enLigne().then(() => {
-    voixVue = QZV.ici() ? 1 : 0;
-    voixVue && ecranA === "acc" && $(".qzp.qzl") && montrer(1);
+    voixVue = QZV.ici() ? 1 : 2;
+    ecranA === "acc" && $(".qzp.qzl") && montrer(1);
   });
   const ecranAcc = () => {
     const bq = +st.get("qzl:bq", 0) || 0,

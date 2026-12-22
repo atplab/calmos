@@ -5,7 +5,11 @@
    Une question téléchargée est gardée hors ligne (cache qzl-voix-1). Sans réseau ou sans fichier, le jeu montre les réponses tout seul.
    Choix : st « qzl:voix » = id de la voix, ou « off » ; par défaut Soleil (Québec) en français, Davis en anglais. */
 const QZV = (() => {
-  const BASE = "https://atplab.github.io/calmos-voix/quiz/";
+  /* d’abord un échantillon posé à côté de la page (artifact Calmos, qui ne peut rien charger d’un autre site),
+     sinon le dépôt public atplab/calmos-voix (GitHub Pages) */
+  const BASES = ["voix-quiz/", "https://atplab.github.io/calmos-voix/quiz/"];
+  let BASE = BASES[1],
+    echant = !1;
   /* ses choix (22 déc.) : une voix par langue ; [id, nom, genre « f » ou « h »] */
   const NOMS = {
     fr: [
@@ -26,15 +30,28 @@ const QZV = (() => {
   const IDX = {};
   const CK = "qzl-voix-1";
   /* voix en ligne (voix.json) : liste des ids ; sans réseau, celles qu’on a déjà en cache */
+  const essaie = async (b) => {
+    const r = await prendre(b + "voix.json", 4000, 1);
+    const j = await r.json();
+    if (!Array.isArray(j.voix) || !j.voix.length) throw new Error("vide");
+    return [b, j];
+  };
   const enLigne = () =>
     dispoP ||
-    (dispoP = prendre(BASE + "voix.json", 4000)
-      .then((r) => r.json())
-      .then((j) => (dispo = new Set(j.voix || [])))
+    (dispoP = essaie(BASES[0])
+      .catch(() => essaie(BASES[1]))
+      .then(([b, j]) => {
+        BASE = b;
+        echant = b === BASES[0];
+        dispo = new Set(j.voix);
+        /* échantillon : on charge tout de suite la liste des questions lues, le jeu ne pose qu’elles */
+        const v = active();
+        return v && echant ? index(v).then(() => dispo) : dispo;
+      })
       .catch(() => ((dispoP = null), (dispo = dispo || new Set()))));
-  async function prendre(u, ms) {
+  async function prendre(u, ms, frais) {
     try {
-      const c = window.caches && (await caches.open(CK)),
+      const c = !frais && window.caches && (await caches.open(CK)),
         m = c && (await c.match(u));
       if (m) return m;
     } catch (e) {}
@@ -79,11 +96,18 @@ const QZV = (() => {
     st.set("qzl:voix", n);
     return n;
   };
+  const PRET = {};
   const index = (v) =>
     IDX[v] ||
-    (IDX[v] = prendre(BASE + v + "/index.json", 8000)
+    (IDX[v] = prendre(BASE + v + "/index.json", 8000, echant)
       .then((r) => r.json())
+      .then((I) => (PRET[v] = I))
       .catch(() => (delete IDX[v], null)));
+  /* échantillon seulement : les ids lus par la voix choisie (le jeu n’en pose pas d’autres) ; sinon null */
+  const pool = () => {
+    const v = active();
+    return echant && v && PRET[v] ? Object.keys(PRET[v]) : null;
+  };
   const URLS = {};
   async function son(v, id) {
     const u = BASE + v + "/" + id + ".mp3";
@@ -173,5 +197,5 @@ const QZV = (() => {
   };
   /* au moins une voix de la langue de l’app est en ligne */
   const ici = () => !!dispo && NOMS[lg()].some((x) => dispo.has(x[0]));
-  return { enLigne, ici, genre, active, choix, nom, suivante, lire, phrase, stop, prepare, NOMS };
+  return { enLigne, ici, genre, pool, active, choix, nom, suivante, lire, phrase, stop, prepare, NOMS };
 })();
