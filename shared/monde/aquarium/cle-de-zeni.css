@@ -647,7 +647,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden auto;
-  padding: 10px 12px;
+  /* jamais sous la barre d'état ni sous les boutons du téléphone */
+  --clh: calc(8px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)));
+  --clb: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  padding: var(--clh) 12px var(--clb);
   background: #04182ab0;
   opacity: 0;
   transition: opacity 0.3s;
@@ -906,6 +909,258 @@
   font-weight: 800 !important;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* bas du cadenas : « En savoir plus » en bouton clair, « Plus tard » en lien */
+.clz-ba {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 4px;
+}
+.clz-vo .clz-sa {
+  min-height: 40px;
+  padding: 5px 20px 7px;
+  border: 2.5px solid #7a4d08;
+  border-radius: 19px 22px 18px 23px;
+  background: #fff0b8;
+  box-shadow: inset 0 -3px 0 #ecca74;
+  color: #4a2a02;
+  font-weight: 800;
+}
+.clz-ba .clz-lk {
+  min-height: 44px;
+  padding-inline: 16px !important;
+}
+/* « En savoir plus » : mode d'emploi à la place du prix */
+.clz-vo.sav .clz-cd > :is(.clz-sn, .clz-tx) {
+  display: none;
+}
+.clz-vo.sav .clz-an {
+  width: 112px;
+  height: 54px;
+  margin-bottom: -12px;
+}
+.clz-sv {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-height: calc(100vh - var(--clh) - var(--clb) - 72px);
+  max-height: calc(100dvh - var(--clh) - var(--clb) - 72px);
+}
+.clz-sv > h2 {
+  margin: 2px 0 8px;
+  font-size: 25px;
+}
+.clz-gu {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  padding: 9px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 3px solid #7a4d08;
+  border-radius: 28px 31px 25px 30px;
+  background-size: cover;
+  background-position: 50% 60%;
+  color: #eef6ff;
+  text-align: left;
+  scrollbar-width: none;
+}
+.clz-gu::-webkit-scrollbar {
+  display: none;
+}
+.clz-gu ul {
+  display: grid;
+  gap: 8px;
+}
+.clz-gu li {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 3px 11px;
+  align-items: center;
+  padding: 9px 11px;
+  border-radius: 20px 23px 19px 24px;
+  background: #1c5f7ce0;
+}
+.clz-gu li.or {
+  background: #0c3350e8;
+  box-shadow: inset 0 0 0 2.5px #ffd866;
+}
+.clz-gu li.seul {
+  grid-template-columns: minmax(0, 1fr);
+}
+.clz-gu li.seul .im {
+  display: none;
+}
+.clz-gu h3 {
+  margin: 0;
+  font: 700 18px/1.15 var(--clf);
+  letter-spacing: 0;
+  color: #fff;
+}
+.clz-cd .clz-gu p {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+.clz-gu .im {
+  position: relative;
+  display: block;
+  width: 78px;
+  height: 78px;
+}
+.clz-gu .im .aqxc {
+  width: 70px;
+  height: 67px;
+  margin: 5px auto;
+}
+.clz-gu .im > img {
+  position: absolute;
+  left: 24%;
+  bottom: 15px;
+  width: 52%;
+  height: 48px;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.clz-gu .gr .im > img {
+  left: 0;
+  bottom: 44px;
+  width: 54%;
+  height: 32px;
+}
+.clz-gu .gr .im > img + img {
+  left: 0;
+  bottom: 2px;
+  width: 62%;
+  height: 46px;
+}
+.clz-gu .gr .im > img + img + img {
+  left: 64%;
+  width: 34%;
+  height: 58px;
+}
+.clz-br button {
+  display: block;
+  width: 100%;
+  font-weight: 800 !important;
+  line-height: inherit !important;
+}
+.clz-gu .clz-mu {
+  grid-column: 1 / -1;
+}
+.clz-on {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 5px 0 6px;
+}
+.clz-on button {
+  min-height: 36px;
+  border-radius: 12px 14px 11px 13px;
+  background: #1c5f7c;
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.clz-on button[aria-pressed="true"] {
+  background: #fff0b8;
+  color: #4a2a02;
+}
+.clz-10 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px 4px;
+}
+.clz-10 button {
+  position: relative;
+  height: 62px;
+  padding: 15px 3px 3px;
+  border-radius: 13px 15px 12px 14px;
+  background: #1c5f7c99;
+}
+.clz-10 img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.clz-10 b {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  min-width: 23px;
+  padding: 2px 4px 3px;
+  border-radius: 11px;
+  background: #f7c3cf;
+  color: #6a3347;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.05;
+  text-align: center;
+}
+.clz-3,
+.clz-6 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 3px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.15;
+}
+.clz-3 svg {
+  display: block;
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 2px;
+}
+.clz-3 b {
+  display: block;
+  font: 700 17px/1.1 var(--clf);
+  color: #ffe07a;
+}
+.clz-6 {
+  gap: 7px 4px;
+}
+.clz-6 button {
+  position: relative;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+}
+.clz-6 img {
+  display: block;
+  width: 58px;
+  height: 62px;
+  margin: 0 auto 2px;
+  object-fit: contain;
+}
+.clz-6 b {
+  position: absolute;
+  left: calc(50% + 15px);
+  top: 0;
+  min-width: 26px;
+  padding: 3px 5px 4px;
+  border-radius: 13px;
+  background: #f7c3cf;
+  color: #6a3347;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.clz-6 i {
+  font-style: normal;
+  font-size: 13.5px;
+}
+.clz-cd .clz-ta {
+  margin: 8px 6px 7px;
+  font-size: 15px;
+  line-height: 1.25;
 }
 .clz-vo:not(.clm).ouv .clz-an {
   transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.25s;
@@ -1258,8 +1513,34 @@
     align-items: center;
     padding: 12px 18px 14px 12px;
   }
+  .clz-sv {
+    grid-column: 1 / -1;
+  }
+  .clz-gu ul {
+    display: block;
+    columns: 2;
+    column-gap: 8px;
+  }
+  .clz-gu li {
+    margin-bottom: 8px;
+    break-inside: avoid;
+  }
+  .clz-vo.sav .clz-cd {
+    padding: 8px 14px 10px;
+  }
+  .clz-vo .clz-br .rd {
+    width: 44px;
+    height: 44px;
+  }
+  .clz-vo .clz-plu {
+    margin-top: 5px;
+    padding-block: 3px;
+  }
+  .clz-vo .clz-cd small {
+    font-size: 13px;
+  }
   .clz-cd .clz-kb {
-    width: 88%;
+    width: 80%;
     margin-inline: auto !important;
   }
   .clz-sn {
@@ -1340,6 +1621,84 @@
     width: 124px;
     height: 60px;
     margin-bottom: -13px;
+  }
+}
+/* téléphones moins hauts (S22…) : le cadenas tient en entier au-dessus des boutons */
+@media (max-height: 820px) and (max-width: 699px) {
+  .clz-vo .clz-an {
+    width: 112px;
+    height: 54px;
+    margin-bottom: -12px;
+  }
+  .clz-vo .clz-sn {
+    height: 132px;
+    background-position: 42% 80%;
+  }
+  .clz-vo .clz-sn .t {
+    bottom: 26px;
+    height: 100px;
+  }
+  .clz-vo .clz-sn .m {
+    height: 118px;
+  }
+  .clz-vo .clz-sn .po {
+    bottom: 56px;
+    height: 15px;
+  }
+  .clz-vo .clz-sn .so {
+    bottom: -72px;
+  }
+  .clz-vo .clz-sn :is(.a, .b) {
+    bottom: 64px;
+    height: 60px;
+  }
+  .clz-vo .clz-sn :is(.c, .d) {
+    height: 56px;
+  }
+  .clz-vo .clz-cd h2 {
+    margin-top: 3px;
+    font-size: 24px;
+  }
+  .clz-vo .clz-cd p {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .clz-vo .clz-br {
+    margin-top: 2px !important;
+    padding-top: 13px !important;
+  }
+  .clz-vo .clz-br .rd {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 2px;
+    padding: 4px;
+  }
+  .clz-vo .clz-br b {
+    font-size: 18px;
+  }
+  .clz-vo .clz-plu {
+    margin-top: 6px;
+    padding-block: 3px;
+  }
+  .clz-vo .clz-plu > span {
+    width: 48px;
+    height: 50px;
+  }
+  .clz-vo .clz-plu p {
+    font-size: 13.5px;
+    text-wrap: balance;
+  }
+  .clz-vo .clz-plu b {
+    font-size: 16px;
+  }
+  .clz-vo .clz-ra2 {
+    margin-top: 7px;
+    font-size: 14px;
+  }
+  .clz-vo .clz-cd small {
+    margin-top: 3px;
+    font-size: 13px;
+    line-height: 1.2;
   }
 }
 .clm :is(.clz, .clz-fe, .clz-cn),

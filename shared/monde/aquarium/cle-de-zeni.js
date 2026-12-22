@@ -354,7 +354,7 @@ const CLEZ = (() => {
     const a = L[0],
       n = L[L.length - 1],
       cad = "CAD" === a.d,
-      bas = Date.now() < FIN && (a.m < n.m ? n.p : cad && a.m < 75e5 ? PRIX : "");
+      bas = Date.now() < FIN && (a.m < n.m ? n.p : cad && a.m < 6e6 ? PRIX : "");
     return { p: a.p, r: bas, cad };
   };
   const petit = (x) =>
@@ -365,6 +365,42 @@ const CLEZ = (() => {
     o.querySelector(".clz-ra2").hidden = !(x && x.r);
     o.querySelector(".clz-cd small").textContent = petit(x);
   };
+  /* mode d'emploi de la clé (v2073, demandé) : ce que fait vraiment le code. XP et soins : niveaux-xp.js ; décors et tenues :
+     donnees() ; bulles : crediter() ; bouteilles : cartes/maree.js (Aquarium). */
+  /* les 10 décors d'un monde et leur palier ; toucher = le chemin à ce palier */
+  const musee = (m) =>
+    `<div class="clz-mu"><div class="clz-on">${MONDES.map((x, i) => `<button type="button" data-c="mn" data-i="${i}" aria-pressed="${i === m}" aria-label="${T(x)}">${10 * i + 1}–${10 * i + 10}</button>`).join("")}</div><div class="clz-10">${paires()
+      .slice(10 * m, 10 * m + 10)
+      .map((q, i) => {
+        const L = 10 * m + i + 1;
+        return `<button type="button" data-c="aller" data-l="${L}" data-k="d" aria-label="${T(deco(q[1]).n)}, ${T("Palier {n}", { n: L })}"><img alt="" src="${src({ k: "d", id: q[1] })}"><b>${L}</b></button>`;
+      })
+      .join("")}</div></div>`;
+  function aller(L, k) {
+    fermerPop(1);
+    fermerCarte();
+    ouvrir();
+    P.sel = { L, k: "p", i: donnees(L).p.findIndex((x) => x.k === k) };
+    barre();
+    const de = q$(".clz-de"),
+      l = q$(`[data-li="${L}"]`);
+    de.scrollTop = l.offsetTop - Math.max(8, (de.clientHeight - l.offsetHeight) / 2);
+  }
+  function savoir(N) {
+    const im = (k, id) => `<img alt="" src="${src({ k, id })}">`,
+      bt = donnees(N).g.find((x) => "t" === x.k),
+      li = (c, i, t, d, b, k) => `<li class="${c}" data-p="${k || ""}"><span class="im">${i}</span><div><h3>${t}</h3><p>${d}</p></div>${b || ""}</li>`,
+      seau = (n, t) => `<span>${D.seau(n)}<b>+ ${n}</b>${t}</span>`;
+    return (
+      `<div class="clz-sv"><h2 id="clzs">${T("Comment ça marche")}</h2><div class="clz-gu" tabindex="0" style="background-image:linear-gradient(#0b2c45b8,#0b2c45d9),${fond(mo(N))}"><ul>` +
+      li("", D.coq(N), T("Tu montes de palier"), T("Chaque bulle dépensée dans ton aquarium te fait avancer. Nourrir tes poissons, laver la vitre et réparer le filtre aussi.")) +
+      li("or", D.soc + im("d", paires()[19][1]) + D.clo, T("{n} décors", { n: NMAX }), T("Un cadenas doré s’ouvre à chaque palier. Son décor arrive dans ta boutique, et tu l’achètes avec tes bulles."), musee(mo(N)), "d") +
+      li("or seul", "", T("{n} bulles", { n: nb(total(NMAX)) }), T("Tu les reçois dès que tu atteins un palier."), `<div class="clz-3">${seau(100, T("par palier"))}${seau(200, T("tous les 5"))}${seau(500, T("tous les 10"))}</div>`, "b") +
+      li("or seul", "", T("{n} tenues de Zeni", { n: ZJ.enPasse().length }), T("Offertes à ces paliers. Tu les essaies dans « Chez Zeni »."), `<div class="clz-6">${ZJ.enPasse().slice().sort((a, b) => a.but - b.but).map((x) => `<button type="button" data-c="aller" data-l="${x.but}" data-k="z" aria-label="${T(x.n)}, ${T("Palier {n}", { n: x.but })}">${im("z", x.id)}<b>${x.but}</b><i>${T(x.n)}</i></button>`).join("")}</div>`, "z") +
+      li("gr", im("f", AQPAL[0]) + im("d", paires()[14][0]) + (bt ? im("t", "verte") : ""), T("Toujours gratuit"), T(bt ? "À chaque palier : un poisson et un autre décor dans ta boutique, et une bouteille à la mer offerte." : "À chaque palier : un poisson et un autre décor dans ta boutique.")) +
+      `</ul></div><p class="clz-ta">${N > 1 ? T("Tu es au palier {n} : avec la clé, {n} cadenas s’ouvrent tout de suite et tu reçois {b} bulles.", { n: N, b: nb(total(N)) }) : T("Avec la clé, ton premier cadenas s’ouvre tout de suite et tu reçois 100 bulles.")}</p><button type="button" class="clz-sa" data-c="recul">${T("Revenir à la clé")}</button></div>`
+    );
+  }
   let F = null;
   function pop(deco) {
     fermerPop(1);
@@ -372,6 +408,8 @@ const CLEZ = (() => {
       N = AQXP.niveau().L,
       d = (L) => `<img alt="" src="${src({ k: "d", id: paires()[L - 1][1] })}">`,
       br = (i, n, t) => `<li><span class="rd">${i}</span><b>${n}</b>${T(t)}</li>`,
+      /* breloque à toucher : ouvre « En savoir plus » à sa partie (demandé) */
+      bb = (k, i, n, t) => br(i, n, t).replace("<li>", `<li><button type="button" data-c="plus" data-s="${k}">`).replace("</li>", "</button></li>"),
       zi = (id) => `<img alt="" src="${src({ k: "z", id })}">`,
       tn = ZJ.enPasse().filter((x) => x.but <= N).length,
       peut = essai() || VENTE;
@@ -381,7 +419,7 @@ const CLEZ = (() => {
       `<div class="clz-fe" role="dialog" aria-modal="true" aria-labelledby="clzp">${D.anse}<div class="clz-cd">${scene()}<div class="clz-tx"><h2 id="clzp">${T(a ? "La clé est à toi !" : "La clé de Zeni")}</h2>` +
       (a
         ? `<p>${N > 1 ? T("Tes {n} premiers cadenas viennent de s’ouvrir. Les décors t’attendent en boutique.", { n: N }) : T("Ton premier cadenas vient de s’ouvrir. Son décor t’attend en boutique.")}</p><ul class="clz-br${tn ? "" : " deux"}">${br(d(16), N, N > 1 ? "décors" : "décor")}${br(D.seau(500), nb(total(N)), "bulles")}${tn ? br(zi("ailes"), tn, tn > 1 ? "tenues" : "tenue") : ""}</ul><button type="button" class="clz-kb" data-c="chemin">${D.etiq(322, T("Voir mon chemin"))}</button>${essai() && !UNL() ? `<button type="button" class="clz-lk" data-c="rendre">${T("Rendre la clé (essai)")}</button>` : ""}`
-        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br">${br(d(20), NMAX, "décors")}${br(D.seau(500), nb(total(NMAX)), "bulles")}${br(zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}</ul>${PLUS()}<div class="clz-ra2" hidden>${T("Prix de lancement jusqu’au 31 janvier")}</div><button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `${T(peut ? "Prendre la clé" : "Bientôt")}<em></em>`)}</button><small></small><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button>`) +
+        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br">${bb("d", d(20), NMAX, "décors")}${bb("b", D.seau(500), nb(total(NMAX)), "bulles")}${bb("z", zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}</ul>${PLUS()}<div class="clz-ra2" hidden>${T("Prix de lancement jusqu’au 31 janvier")}</div><button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `${T(peut ? "Prendre la clé" : "Bientôt")}<em></em>`)}</button><small></small><div class="clz-ba"><button type="button" class="clz-sa" data-c="plus">${T("En savoir plus")}</button><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button></div>`) +
       "</div></div></div>";
     document.body.appendChild(o);
     F = o;
@@ -390,16 +428,38 @@ const CLEZ = (() => {
       mettrePrix(o, app ? null : prixSite());
       app && prixApp().then((x) => o.isConnected && mettrePrix(o, x), () => {});
     }
+    /* « En savoir plus » : le cadenas montre son mode d'emploi à la place, le retour ramène au prix */
+    const cd = o.querySelector(".clz-cd"),
+      plus = (k) => {
+        o.classList.contains("sav") || (cd.insertAdjacentHTML("beforeend", savoir(N)), o.classList.add("sav"));
+        o.querySelector(".clz-fe").setAttribute("aria-labelledby", "clzs");
+        o.scrollTop = 0;
+        const g = o.querySelector(".clz-gu"),
+          l = k && g.querySelector(`[data-p="${k}"]`);
+        l && (g.scrollTop = l.offsetTop - 8);
+        g.focus({ preventScroll: true });
+      },
+      recul = () => {
+        if (!o.classList.contains("sav")) return fermerPop();
+        o.querySelector(".clz-sv").remove();
+        o.classList.remove("sav");
+        o.querySelector(".clz-fe").setAttribute("aria-labelledby", "clzp");
+        o.querySelector(".clz-sa").focus({ preventScroll: true });
+      };
     o.addEventListener("click", (e) => {
       const b = e.target.closest("[data-c]"),
         c = b ? b.dataset.c : e.target === o ? "fin" : "";
       if ("fin" === c) fermerPop();
+      else if ("plus" === c) plus(b.dataset.s);
+      else if ("mn" === c) (o.querySelector(".clz-mu").outerHTML = musee(+b.dataset.i)), o.querySelector(`.clz-on [data-i="${b.dataset.i}"]`).focus({ preventScroll: true });
+      else if ("aller" === c) aller(+b.dataset.l, b.dataset.k);
+      else if ("recul" === c) recul();
       else if ("ach" === c) acheter(b);
       else if ("chemin" === c) (fermerPop(), fermerCarte(), ouvrir());
       else if ("rendre" === c) (["pk:cle_zeni", "cle:nv"].forEach((k) => st.set(k, 0)), st.set("zj:g", st.get("zj:g", []).filter((id) => !ZJ.enPasse().some((x) => x.id === id))), fermerPop(), maj());
     });
-    o.addEventListener("keydown", (e) => "Escape" === e.key && (e.stopPropagation(), fermerPop()));
-    retour(o, fermerPop);
+    o.addEventListener("keydown", (e) => "Escape" === e.key && (e.stopPropagation(), recul()));
+    retour(o, recul);
     requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
     const b = o.querySelector(".clz-kb");
     b.focus({ preventScroll: true });

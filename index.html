@@ -36616,6 +36616,17 @@ Object.assign(LANGUES.en.mots, {
   "La clé de Zeni arrive bientôt.": "Zeni’s Key is coming soon.",
   "Connecte-toi à ton compte (Réglages) pour prendre la clé.": "Sign in to your account (Settings) to get the key.",
   "Le paiement n’a pas pu démarrer. Réessaie dans un instant.": "The payment couldn’t start. Try again in a moment.",
+  "En savoir plus": "Learn more", "Comment ça marche": "How it works", "Revenir à la clé": "Back to the key",
+  "Tu montes de palier": "You climb the tiers", "{n} décors": "{n} decorations", "{n} tenues de Zeni": "{n} Zeni outfits", "Toujours gratuit": "Always free",
+  "Chaque bulle dépensée dans ton aquarium te fait avancer. Nourrir tes poissons, laver la vitre et réparer le filtre aussi.": "Every bubble you spend in your aquarium moves you forward. So does feeding your fish, cleaning the glass and fixing the filter.",
+  "Un cadenas doré s’ouvre à chaque palier. Son décor arrive dans ta boutique, et tu l’achètes avec tes bulles.": "A golden padlock opens at each tier. Its decoration arrives in your shop, and you buy it with your bubbles.",
+  "Tu les reçois dès que tu atteins un palier.": "You get them as soon as you reach a tier.",
+  "par palier": "per tier", "tous les 5": "every 5 tiers", "tous les 10": "every 10 tiers",
+  "Offertes à ces paliers. Tu les essaies dans « Chez Zeni ».": "Yours at these tiers. Try them on at Zeni’s Place.",
+  "À chaque palier : un poisson et un autre décor dans ta boutique, et une bouteille à la mer offerte.": "At each tier: a fish and another decoration in your shop, plus a free message in a bottle.",
+  "À chaque palier : un poisson et un autre décor dans ta boutique.": "At each tier: a fish and another decoration in your shop.",
+  "Tu es au palier {n} : avec la clé, {n} cadenas s’ouvrent tout de suite et tu reçois {b} bulles.": "You’re at tier {n}: with the key, {n} padlocks open right away and you get {b} bubbles.",
+  "Avec la clé, ton premier cadenas s’ouvre tout de suite et tu reçois 100 bulles.": "With the key, your first padlock opens right away and you get 100 bubbles.",
   "Nouveau dans ta boutique": "New in your shop", "Voir dans la boutique": "See in the shop", "Décor spécial": "Special decoration", "Aquarium à acheter": "Aquarium to buy",
 });
 
@@ -120341,7 +120352,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2072 · gs1325";
+const APPV = "v2073 · gs1326";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -184997,6 +185008,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "c", "🗝️", "La clé de Zeni : touche les décors, les bulles ou les tenues pour voir ce qu’elle ouvre et à quel palier. La fenêtre tient aussi en entier sur les petits téléphones.", "Aquariums"],
     ["2026-12-22", "c", "🗝️", "Aquarium : les décors du chemin des paliers sont mieux répartis entre le côté gratuit et la clé de Zeni. Ceux que tu as déjà achetés restent à toi.", "Aquariums"],
     ["2026-12-22", "n", "🗝️", "La clé de Zeni est à 4,99 $ jusqu’au 31 janvier. Elle ouvre les cadenas dorés de ton chemin, dans l’aquarium.", "Aquariums"],
     ["2026-12-22", "n", "🗝️", "Aquarium : les niveaux s’appellent maintenant des paliers. Touche le coquillage en haut pour voir tout ton chemin, avec les récompenses gratuites et celles de la clé de Zeni.", "Aquariums"],
@@ -268394,7 +268406,10 @@ window.ZJE = ZJE;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden auto;
-  padding: 10px 12px;
+  /* jamais sous la barre d'état ni sous les boutons du téléphone */
+  --clh: calc(8px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)));
+  --clb: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  padding: var(--clh) 12px var(--clb);
   background: #04182ab0;
   opacity: 0;
   transition: opacity 0.3s;
@@ -268653,6 +268668,258 @@ window.ZJE = ZJE;
   font-weight: 800 !important;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* bas du cadenas : « En savoir plus » en bouton clair, « Plus tard » en lien */
+.clz-ba {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 4px;
+}
+.clz-vo .clz-sa {
+  min-height: 40px;
+  padding: 5px 20px 7px;
+  border: 2.5px solid #7a4d08;
+  border-radius: 19px 22px 18px 23px;
+  background: #fff0b8;
+  box-shadow: inset 0 -3px 0 #ecca74;
+  color: #4a2a02;
+  font-weight: 800;
+}
+.clz-ba .clz-lk {
+  min-height: 44px;
+  padding-inline: 16px !important;
+}
+/* « En savoir plus » : mode d'emploi à la place du prix */
+.clz-vo.sav .clz-cd > :is(.clz-sn, .clz-tx) {
+  display: none;
+}
+.clz-vo.sav .clz-an {
+  width: 112px;
+  height: 54px;
+  margin-bottom: -12px;
+}
+.clz-sv {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-height: calc(100vh - var(--clh) - var(--clb) - 72px);
+  max-height: calc(100dvh - var(--clh) - var(--clb) - 72px);
+}
+.clz-sv > h2 {
+  margin: 2px 0 8px;
+  font-size: 25px;
+}
+.clz-gu {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  padding: 9px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 3px solid #7a4d08;
+  border-radius: 28px 31px 25px 30px;
+  background-size: cover;
+  background-position: 50% 60%;
+  color: #eef6ff;
+  text-align: left;
+  scrollbar-width: none;
+}
+.clz-gu::-webkit-scrollbar {
+  display: none;
+}
+.clz-gu ul {
+  display: grid;
+  gap: 8px;
+}
+.clz-gu li {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 3px 11px;
+  align-items: center;
+  padding: 9px 11px;
+  border-radius: 20px 23px 19px 24px;
+  background: #1c5f7ce0;
+}
+.clz-gu li.or {
+  background: #0c3350e8;
+  box-shadow: inset 0 0 0 2.5px #ffd866;
+}
+.clz-gu li.seul {
+  grid-template-columns: minmax(0, 1fr);
+}
+.clz-gu li.seul .im {
+  display: none;
+}
+.clz-gu h3 {
+  margin: 0;
+  font: 700 18px/1.15 var(--clf);
+  letter-spacing: 0;
+  color: #fff;
+}
+.clz-cd .clz-gu p {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+.clz-gu .im {
+  position: relative;
+  display: block;
+  width: 78px;
+  height: 78px;
+}
+.clz-gu .im .aqxc {
+  width: 70px;
+  height: 67px;
+  margin: 5px auto;
+}
+.clz-gu .im > img {
+  position: absolute;
+  left: 24%;
+  bottom: 15px;
+  width: 52%;
+  height: 48px;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.clz-gu .gr .im > img {
+  left: 0;
+  bottom: 44px;
+  width: 54%;
+  height: 32px;
+}
+.clz-gu .gr .im > img + img {
+  left: 0;
+  bottom: 2px;
+  width: 62%;
+  height: 46px;
+}
+.clz-gu .gr .im > img + img + img {
+  left: 64%;
+  width: 34%;
+  height: 58px;
+}
+.clz-br button {
+  display: block;
+  width: 100%;
+  font-weight: 800 !important;
+  line-height: inherit !important;
+}
+.clz-gu .clz-mu {
+  grid-column: 1 / -1;
+}
+.clz-on {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 5px 0 6px;
+}
+.clz-on button {
+  min-height: 36px;
+  border-radius: 12px 14px 11px 13px;
+  background: #1c5f7c;
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.clz-on button[aria-pressed="true"] {
+  background: #fff0b8;
+  color: #4a2a02;
+}
+.clz-10 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px 4px;
+}
+.clz-10 button {
+  position: relative;
+  height: 62px;
+  padding: 15px 3px 3px;
+  border-radius: 13px 15px 12px 14px;
+  background: #1c5f7c99;
+}
+.clz-10 img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.clz-10 b {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  min-width: 23px;
+  padding: 2px 4px 3px;
+  border-radius: 11px;
+  background: #f7c3cf;
+  color: #6a3347;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.05;
+  text-align: center;
+}
+.clz-3,
+.clz-6 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 3px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.15;
+}
+.clz-3 svg {
+  display: block;
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 2px;
+}
+.clz-3 b {
+  display: block;
+  font: 700 17px/1.1 var(--clf);
+  color: #ffe07a;
+}
+.clz-6 {
+  gap: 7px 4px;
+}
+.clz-6 button {
+  position: relative;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+}
+.clz-6 img {
+  display: block;
+  width: 58px;
+  height: 62px;
+  margin: 0 auto 2px;
+  object-fit: contain;
+}
+.clz-6 b {
+  position: absolute;
+  left: calc(50% + 15px);
+  top: 0;
+  min-width: 26px;
+  padding: 3px 5px 4px;
+  border-radius: 13px;
+  background: #f7c3cf;
+  color: #6a3347;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.clz-6 i {
+  font-style: normal;
+  font-size: 13.5px;
+}
+.clz-cd .clz-ta {
+  margin: 8px 6px 7px;
+  font-size: 15px;
+  line-height: 1.25;
 }
 .clz-vo:not(.clm).ouv .clz-an {
   transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.25s;
@@ -269005,8 +269272,34 @@ window.ZJE = ZJE;
     align-items: center;
     padding: 12px 18px 14px 12px;
   }
+  .clz-sv {
+    grid-column: 1 / -1;
+  }
+  .clz-gu ul {
+    display: block;
+    columns: 2;
+    column-gap: 8px;
+  }
+  .clz-gu li {
+    margin-bottom: 8px;
+    break-inside: avoid;
+  }
+  .clz-vo.sav .clz-cd {
+    padding: 8px 14px 10px;
+  }
+  .clz-vo .clz-br .rd {
+    width: 44px;
+    height: 44px;
+  }
+  .clz-vo .clz-plu {
+    margin-top: 5px;
+    padding-block: 3px;
+  }
+  .clz-vo .clz-cd small {
+    font-size: 13px;
+  }
   .clz-cd .clz-kb {
-    width: 88%;
+    width: 80%;
     margin-inline: auto !important;
   }
   .clz-sn {
@@ -269087,6 +269380,84 @@ window.ZJE = ZJE;
     width: 124px;
     height: 60px;
     margin-bottom: -13px;
+  }
+}
+/* téléphones moins hauts (S22…) : le cadenas tient en entier au-dessus des boutons */
+@media (max-height: 820px) and (max-width: 699px) {
+  .clz-vo .clz-an {
+    width: 112px;
+    height: 54px;
+    margin-bottom: -12px;
+  }
+  .clz-vo .clz-sn {
+    height: 132px;
+    background-position: 42% 80%;
+  }
+  .clz-vo .clz-sn .t {
+    bottom: 26px;
+    height: 100px;
+  }
+  .clz-vo .clz-sn .m {
+    height: 118px;
+  }
+  .clz-vo .clz-sn .po {
+    bottom: 56px;
+    height: 15px;
+  }
+  .clz-vo .clz-sn .so {
+    bottom: -72px;
+  }
+  .clz-vo .clz-sn :is(.a, .b) {
+    bottom: 64px;
+    height: 60px;
+  }
+  .clz-vo .clz-sn :is(.c, .d) {
+    height: 56px;
+  }
+  .clz-vo .clz-cd h2 {
+    margin-top: 3px;
+    font-size: 24px;
+  }
+  .clz-vo .clz-cd p {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .clz-vo .clz-br {
+    margin-top: 2px !important;
+    padding-top: 13px !important;
+  }
+  .clz-vo .clz-br .rd {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 2px;
+    padding: 4px;
+  }
+  .clz-vo .clz-br b {
+    font-size: 18px;
+  }
+  .clz-vo .clz-plu {
+    margin-top: 6px;
+    padding-block: 3px;
+  }
+  .clz-vo .clz-plu > span {
+    width: 48px;
+    height: 50px;
+  }
+  .clz-vo .clz-plu p {
+    font-size: 13.5px;
+    text-wrap: balance;
+  }
+  .clz-vo .clz-plu b {
+    font-size: 16px;
+  }
+  .clz-vo .clz-ra2 {
+    margin-top: 7px;
+    font-size: 14px;
+  }
+  .clz-vo .clz-cd small {
+    margin-top: 3px;
+    font-size: 13px;
+    line-height: 1.2;
   }
 }
 .clm :is(.clz, .clz-fe, .clz-cn),
@@ -269592,7 +269963,7 @@ const CLEZ = (() => {
     const a = L[0],
       n = L[L.length - 1],
       cad = "CAD" === a.d,
-      bas = Date.now() < FIN && (a.m < n.m ? n.p : cad && a.m < 75e5 ? PRIX : "");
+      bas = Date.now() < FIN && (a.m < n.m ? n.p : cad && a.m < 6e6 ? PRIX : "");
     return { p: a.p, r: bas, cad };
   };
   const petit = (x) =>
@@ -269603,6 +269974,42 @@ const CLEZ = (() => {
     o.querySelector(".clz-ra2").hidden = !(x && x.r);
     o.querySelector(".clz-cd small").textContent = petit(x);
   };
+  /* mode d'emploi de la clé (v2073, demandé) : ce que fait vraiment le code. XP et soins : niveaux-xp.js ; décors et tenues :
+     donnees() ; bulles : crediter() ; bouteilles : cartes/maree.js (Aquarium). */
+  /* les 10 décors d'un monde et leur palier ; toucher = le chemin à ce palier */
+  const musee = (m) =>
+    `<div class="clz-mu"><div class="clz-on">${MONDES.map((x, i) => `<button type="button" data-c="mn" data-i="${i}" aria-pressed="${i === m}" aria-label="${T(x)}">${10 * i + 1}–${10 * i + 10}</button>`).join("")}</div><div class="clz-10">${paires()
+      .slice(10 * m, 10 * m + 10)
+      .map((q, i) => {
+        const L = 10 * m + i + 1;
+        return `<button type="button" data-c="aller" data-l="${L}" data-k="d" aria-label="${T(deco(q[1]).n)}, ${T("Palier {n}", { n: L })}"><img alt="" src="${src({ k: "d", id: q[1] })}"><b>${L}</b></button>`;
+      })
+      .join("")}</div></div>`;
+  function aller(L, k) {
+    fermerPop(1);
+    fermerCarte();
+    ouvrir();
+    P.sel = { L, k: "p", i: donnees(L).p.findIndex((x) => x.k === k) };
+    barre();
+    const de = q$(".clz-de"),
+      l = q$(`[data-li="${L}"]`);
+    de.scrollTop = l.offsetTop - Math.max(8, (de.clientHeight - l.offsetHeight) / 2);
+  }
+  function savoir(N) {
+    const im = (k, id) => `<img alt="" src="${src({ k, id })}">`,
+      bt = donnees(N).g.find((x) => "t" === x.k),
+      li = (c, i, t, d, b, k) => `<li class="${c}" data-p="${k || ""}"><span class="im">${i}</span><div><h3>${t}</h3><p>${d}</p></div>${b || ""}</li>`,
+      seau = (n, t) => `<span>${D.seau(n)}<b>+ ${n}</b>${t}</span>`;
+    return (
+      `<div class="clz-sv"><h2 id="clzs">${T("Comment ça marche")}</h2><div class="clz-gu" tabindex="0" style="background-image:linear-gradient(#0b2c45b8,#0b2c45d9),${fond(mo(N))}"><ul>` +
+      li("", D.coq(N), T("Tu montes de palier"), T("Chaque bulle dépensée dans ton aquarium te fait avancer. Nourrir tes poissons, laver la vitre et réparer le filtre aussi.")) +
+      li("or", D.soc + im("d", paires()[19][1]) + D.clo, T("{n} décors", { n: NMAX }), T("Un cadenas doré s’ouvre à chaque palier. Son décor arrive dans ta boutique, et tu l’achètes avec tes bulles."), musee(mo(N)), "d") +
+      li("or seul", "", T("{n} bulles", { n: nb(total(NMAX)) }), T("Tu les reçois dès que tu atteins un palier."), `<div class="clz-3">${seau(100, T("par palier"))}${seau(200, T("tous les 5"))}${seau(500, T("tous les 10"))}</div>`, "b") +
+      li("or seul", "", T("{n} tenues de Zeni", { n: ZJ.enPasse().length }), T("Offertes à ces paliers. Tu les essaies dans « Chez Zeni »."), `<div class="clz-6">${ZJ.enPasse().slice().sort((a, b) => a.but - b.but).map((x) => `<button type="button" data-c="aller" data-l="${x.but}" data-k="z" aria-label="${T(x.n)}, ${T("Palier {n}", { n: x.but })}">${im("z", x.id)}<b>${x.but}</b><i>${T(x.n)}</i></button>`).join("")}</div>`, "z") +
+      li("gr", im("f", AQPAL[0]) + im("d", paires()[14][0]) + (bt ? im("t", "verte") : ""), T("Toujours gratuit"), T(bt ? "À chaque palier : un poisson et un autre décor dans ta boutique, et une bouteille à la mer offerte." : "À chaque palier : un poisson et un autre décor dans ta boutique.")) +
+      `</ul></div><p class="clz-ta">${N > 1 ? T("Tu es au palier {n} : avec la clé, {n} cadenas s’ouvrent tout de suite et tu reçois {b} bulles.", { n: N, b: nb(total(N)) }) : T("Avec la clé, ton premier cadenas s’ouvre tout de suite et tu reçois 100 bulles.")}</p><button type="button" class="clz-sa" data-c="recul">${T("Revenir à la clé")}</button></div>`
+    );
+  }
   let F = null;
   function pop(deco) {
     fermerPop(1);
@@ -269610,6 +270017,8 @@ const CLEZ = (() => {
       N = AQXP.niveau().L,
       d = (L) => `<img alt="" src="${src({ k: "d", id: paires()[L - 1][1] })}">`,
       br = (i, n, t) => `<li><span class="rd">${i}</span><b>${n}</b>${T(t)}</li>`,
+      /* breloque à toucher : ouvre « En savoir plus » à sa partie (demandé) */
+      bb = (k, i, n, t) => br(i, n, t).replace("<li>", `<li><button type="button" data-c="plus" data-s="${k}">`).replace("</li>", "</button></li>"),
       zi = (id) => `<img alt="" src="${src({ k: "z", id })}">`,
       tn = ZJ.enPasse().filter((x) => x.but <= N).length,
       peut = essai() || VENTE;
@@ -269619,7 +270028,7 @@ const CLEZ = (() => {
       `<div class="clz-fe" role="dialog" aria-modal="true" aria-labelledby="clzp">${D.anse}<div class="clz-cd">${scene()}<div class="clz-tx"><h2 id="clzp">${T(a ? "La clé est à toi !" : "La clé de Zeni")}</h2>` +
       (a
         ? `<p>${N > 1 ? T("Tes {n} premiers cadenas viennent de s’ouvrir. Les décors t’attendent en boutique.", { n: N }) : T("Ton premier cadenas vient de s’ouvrir. Son décor t’attend en boutique.")}</p><ul class="clz-br${tn ? "" : " deux"}">${br(d(16), N, N > 1 ? "décors" : "décor")}${br(D.seau(500), nb(total(N)), "bulles")}${tn ? br(zi("ailes"), tn, tn > 1 ? "tenues" : "tenue") : ""}</ul><button type="button" class="clz-kb" data-c="chemin">${D.etiq(322, T("Voir mon chemin"))}</button>${essai() && !UNL() ? `<button type="button" class="clz-lk" data-c="rendre">${T("Rendre la clé (essai)")}</button>` : ""}`
-        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br">${br(d(20), NMAX, "décors")}${br(D.seau(500), nb(total(NMAX)), "bulles")}${br(zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}</ul>${PLUS()}<div class="clz-ra2" hidden>${T("Prix de lancement jusqu’au 31 janvier")}</div><button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `${T(peut ? "Prendre la clé" : "Bientôt")}<em></em>`)}</button><small></small><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button>`) +
+        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br">${bb("d", d(20), NMAX, "décors")}${bb("b", D.seau(500), nb(total(NMAX)), "bulles")}${bb("z", zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}</ul>${PLUS()}<div class="clz-ra2" hidden>${T("Prix de lancement jusqu’au 31 janvier")}</div><button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `${T(peut ? "Prendre la clé" : "Bientôt")}<em></em>`)}</button><small></small><div class="clz-ba"><button type="button" class="clz-sa" data-c="plus">${T("En savoir plus")}</button><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button></div>`) +
       "</div></div></div>";
     document.body.appendChild(o);
     F = o;
@@ -269628,16 +270037,38 @@ const CLEZ = (() => {
       mettrePrix(o, app ? null : prixSite());
       app && prixApp().then((x) => o.isConnected && mettrePrix(o, x), () => {});
     }
+    /* « En savoir plus » : le cadenas montre son mode d'emploi à la place, le retour ramène au prix */
+    const cd = o.querySelector(".clz-cd"),
+      plus = (k) => {
+        o.classList.contains("sav") || (cd.insertAdjacentHTML("beforeend", savoir(N)), o.classList.add("sav"));
+        o.querySelector(".clz-fe").setAttribute("aria-labelledby", "clzs");
+        o.scrollTop = 0;
+        const g = o.querySelector(".clz-gu"),
+          l = k && g.querySelector(`[data-p="${k}"]`);
+        l && (g.scrollTop = l.offsetTop - 8);
+        g.focus({ preventScroll: true });
+      },
+      recul = () => {
+        if (!o.classList.contains("sav")) return fermerPop();
+        o.querySelector(".clz-sv").remove();
+        o.classList.remove("sav");
+        o.querySelector(".clz-fe").setAttribute("aria-labelledby", "clzp");
+        o.querySelector(".clz-sa").focus({ preventScroll: true });
+      };
     o.addEventListener("click", (e) => {
       const b = e.target.closest("[data-c]"),
         c = b ? b.dataset.c : e.target === o ? "fin" : "";
       if ("fin" === c) fermerPop();
+      else if ("plus" === c) plus(b.dataset.s);
+      else if ("mn" === c) (o.querySelector(".clz-mu").outerHTML = musee(+b.dataset.i)), o.querySelector(`.clz-on [data-i="${b.dataset.i}"]`).focus({ preventScroll: true });
+      else if ("aller" === c) aller(+b.dataset.l, b.dataset.k);
+      else if ("recul" === c) recul();
       else if ("ach" === c) acheter(b);
       else if ("chemin" === c) (fermerPop(), fermerCarte(), ouvrir());
       else if ("rendre" === c) (["pk:cle_zeni", "cle:nv"].forEach((k) => st.set(k, 0)), st.set("zj:g", st.get("zj:g", []).filter((id) => !ZJ.enPasse().some((x) => x.id === id))), fermerPop(), maj());
     });
-    o.addEventListener("keydown", (e) => "Escape" === e.key && (e.stopPropagation(), fermerPop()));
-    retour(o, fermerPop);
+    o.addEventListener("keydown", (e) => "Escape" === e.key && (e.stopPropagation(), recul()));
+    retour(o, recul);
     requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
     const b = o.querySelector(".clz-kb");
     b.focus({ preventScroll: true });
