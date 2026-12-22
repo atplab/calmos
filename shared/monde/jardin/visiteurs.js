@@ -78,7 +78,7 @@
       return `<g class="jdv${v.sol ? " sol" : ""}" data-a="jdv" data-v="${v.id}" style="--vd:${F(7 + i * 1.7)}s;--vl:${F(-i * 2.3)}s">${halo}<circle cx="${F(cx)}" cy="${F(cy)}" r="${F(v.w * 0.6)}" fill="#000" fill-opacity="0"/>${dessin(v.sh, cx, cy, v.w, flip)}${cadeau ? `<g class="jdvc"><circle cx="${F(cx + v.w * 0.32)}" cy="${F(cy - v.w * 0.42)}" r="8.5" fill="url(#jdbul)" stroke="#e8fbff" stroke-width="1"/><circle cx="${F(cx + v.w * 0.32 - 2.6)}" cy="${F(cy - v.w * 0.42 - 3)}" r="2.2" fill="#fff"/></g>` : ""}</g>`;
     }).join("") + `<defs><radialGradient id="jdvh"><stop offset="0" stop-color="#b8a0ff" stop-opacity=".45"/><stop offset="1" stop-color="#b8a0ff" stop-opacity="0"/></radialGradient></defs>`;
   });
-  const nomsPlantes = (v) => v.aime.map((e) => (J.ES[e] ? J.ES[e].n : e)).join(", ");
+  const nomsPlantes = (v) => v.aime.map((e) => (J.ES[e] ? T(J.ES[e].n) : e)).join(", ");
   const grand = (sh, w = 150) => `<svg viewBox="0 -8 84 64" style="width:${w}px;height:auto">${fishSVG({ sh, b: "#ff7a4d", f: "#ffb089" }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</svg>`;
   /* fiche d'un visiteur (et son cadeau) */
   function fiche(id) {

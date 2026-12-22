@@ -13,24 +13,22 @@
     nv_ = (v) => `#nav>button[data-v="${v}"]`;
   const GUY = () =>
     `<svg viewBox="-29 -46 58 68" aria-hidden="true">${typeof GUYAQ === "string" ? ZJ.h(GUYAQ, { sans: "ami effet" }) : ""}</svg>`;
+  /* l'aquarium, même si le Bassin s'était rouvert sur le jardin (jd:on) */
+  const bassin = () => {
+    try {
+      st.get("jd:on", 0) && (st.set("jd:on", 0), act.tab("aqua"));
+      act.aqmd("a");
+    } catch (e) {}
+  };
   const ST = [
     { go: "aqua", sel: nv_("aqua"), t: "Ici, le <b>Bassin</b> : un aquarium et un jardin à faire vivre." },
     {
-      pre: () => {
-        try {
-          act.aqmd("a");
-        } catch (e) {}
-      },
+      pre: bassin,
       sel: "[data-a=aqmd][data-v=a]",
       t: "Voici ton <b>Aquarium</b> : tes poissons y nagent et te rapportent des <b>bulles</b> 🫧, la monnaie de Calmos.",
     },
     {
-      pre: () => {
-        try {
-          act.aqmd("g");
-        } catch (e) {}
-      },
-      sel: "[data-a=aqmd][data-v=g]",
+      sel: "[data-a=jdopen]",
       t: "Et voici le <b>Jardin</b> : tu y fais pousser des plantes et tu t’en occupes pour les voir grandir.",
     },
     {
@@ -139,8 +137,10 @@
         try {
           act.aqmd("a");
           aqTab = "fish";
-          if (fl < 10) {
-            fl = 10;
+          /* de quoi adopter le poisson rouge : son prix suit celui de la boutique */
+          const p = (FISH.find((f) => f.id === "rouge") || {}).p || 10;
+          if (fl < p && !aqRead().f.rouge) {
+            fl = p;
             st.set("fl", fl);
           }
         } catch (e) {}
@@ -168,13 +168,13 @@
           return !1;
         }
       },
-      t: "Voici le <b>poisson rouge</b> : appuie sur <b>Acheter · 10 🫧</b>.",
+      t: "Voici le <b>poisson rouge</b> : touche sa carte pour l’adopter.",
     },
     {
       m: "f",
       wait: 600,
       sel: "[data-a=aqny]",
-      hole: ".aqnm",
+      hole: "#aqnm .aqadp",
       pos: "top",
       click: 1,
       skip: () => {
@@ -201,11 +201,13 @@
     {
       m: "f",
       go: "aqua",
+      skip: () => !aqRead().f.rouge,
       pre: () => {
         try {
           act.aqmd("a");
           const t = aqRead();
-          if (t.f.rouge) {
+          /* pas s'il vient d'être nourri : cette préparation est rejouée 0,6 s après l'affichage */
+          if (t.f.rouge && now() - t.f.rouge.t > 5000) {
             t.f.rouge.t = 0;
             aqSave(t);
             aqStatus();
@@ -392,6 +394,7 @@
     }
     tk = sI(tick, 220);
     tick();
+    if (!S || S.s !== s) return; // l'écran a changé entre-temps : tutoriel abandonné par tick()
     cancelAnimationFrame(S.raf);
     const fr = () => {
       if (!S || S.s !== s) return;

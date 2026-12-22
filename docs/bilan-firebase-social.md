@@ -63,3 +63,22 @@ pastilles en direct hors du Social).
   mien() le remplace par ce qui a été écrit.
 - Suivi des profils et des discussions coupé après 2 min en arrière-plan, repris au retour.
 Estimation : ≈ 36 lectures par joueur et par jour → 100 joueurs ≈ 3 600, 1 000 joueurs ≈ 36 000.
+
+## Mesures du 22 déc. 2026 (banc d'essai, un appareil, compte + Social, séance de 20 min)
+Écritures par séance (sauvegarde + profil + compteur de la déco) et lectures par séance, sans les amis :
+
+| Séance | v2042 | v2047 | v2048 |
+|---|---|---|---|
+| Un niveau toutes les 2 min | 18 (0 + 15 + 3), 66 lues | 29 (11 + 15 + 3), 17 lues | 12 (2 + 7 + 3), 8 lues |
+| Un niveau toutes les 40 s | 40 (0 + 37 + 3), 66 lues | 71 (31 + 37 + 3), 37 lues | 13 (2 + 8 + 3), 8 lues |
+| Six jeux différents | 19 (0 + 16 + 3), 66 lues | 26 (7 + 16 + 3), 13 lues | 19 (2 + 14 + 3), 8 lues |
+
+- v2042 : l'écoute du compte, bloquée sur « slow », était relancée toutes les 20 s (61 ouvertures en 20 min).
+- 5 amis et 2 discussions suivies : environ 15 lectures à l'ouverture ; ouvrir Social ou Mes amis ensuite n'en ajoute pas.
+- Classement Global (records, Mot du jour) : 30 lectures à chaque relecture (gardé 1 min, 3 min pour le Mot du jour).
+- Course Galacfish en ligne : 1 écriture toutes les 1,1 s par joueur. Salon privé en attente : 1 toutes les 15 s.
+
+### v2049 (statut « joue à » au plus toutes les 5 min, classements gardés 15 min, course Galacfish retirée)
+- Écritures par séance de 20 min : 11 (un niveau toutes les 2 min ou toutes les 40 s), 10 (six jeux différents, 19 en v2048).
+- Classement Global rouvert dans les 15 min : 0 lecture au lieu de 30, même après avoir fermé l'app.
+

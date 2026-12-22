@@ -14,6 +14,7 @@ const gOpenAt = (e) => {
 let KILL = [];
 try {
   KILL = JSON.parse(localStorage.getItem("nds-kill") || "[]");
+  Array.isArray(KILL) || (KILL = []);
 } catch (e) {}
 (() => {
   try {
@@ -54,7 +55,8 @@ function gHid(e) {
 /* jeux déjà connus mais refaits : badge « Nouveau ! » sans la fenêtre « Nouveau jeu débloqué » ; le premier toucher l'enlève */
 const GRENEW = ["quiz", "cherche"];
 function gFresh() {
-  const e = st.get("g:tap", []),
+  const e0 = st.get("g:tap", []),
+    e = Array.isArray(e0) ? e0 : [],
     t = Date.now();
   // Badge « Nouveau ! » réservé aux nouveautés actuelles (v2003, demandé) : Quiz et Regarde bien (Cherche et trouve)
   return [...GRENEW].filter(
@@ -79,7 +81,7 @@ function gUnlockCheck() {
 }
 function gUnlockShow(e) {
   if ($("#gunl")) return;
-  const t = st.get("g:tap", []),
+  const t = [].concat(st.get("g:tap", []) || []),
     a = ALL.find((t) => t.id === e);
   if ((t.includes(e) || st.set("g:tap", [...t, e]), !a)) return;
   const s = document.createElement("div");
@@ -114,7 +116,7 @@ setTimeout(() =>
     },
     gNew: (e) => gUnlockShow(e),
     gRenew: (e) => {
-      const t = st.get("g:tap", []);
+      const t = [].concat(st.get("g:tap", []) || []);
       (t.includes(e) || st.set("g:tap", [...t, e]), act.open(e));
     },
     gUnlGo: (e) => {
@@ -135,8 +137,8 @@ function gLock(e) {
     "peche" !== e &&
     !UNL() &&
     (GSTEP[e] || 0) > gStepNow() &&
-    !st.get("g:unl", []).includes(e) &&
-    !st.get("g:tap", []).includes(e)
+    ![].concat(st.get("g:unl", [])).includes(e) &&
+    ![].concat(st.get("g:tap", [])).includes(e)
   );
 }
 const xLvOn = () => xmasOn();

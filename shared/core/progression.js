@@ -49,7 +49,7 @@ const unlToast = () => {
       ((t.style.transition = "opacity .4s"), (t.style.opacity = "0"), setTimeout(() => t.remove(), 450));
     }, 2600));
 };
-let fl = Math.ceil(st.get("fl", 0) || 0);
+let fl = Math.max(0, Math.ceil(+st.get("fl", 0)) || 0); // jamais NaN ni négatif, même avec une sauvegarde abîmée
 fl !== st.get("fl", 0) && st.set("fl", fl);
 let cur = null;
 let daily = !1;
@@ -109,6 +109,8 @@ const favs = () => {
   return e && Array.isArray(e.l) ? e.l : [];
 };
 function win() {
+  // v2045 : copie du jeu prise en premier, avant que nv() ou theme() changent la page (marges de #app)
+  const fd = "undefined" != typeof VW ? VW.figer(app) : null;
   (st.set("p:" + cur + ":" + lv, null), nv("games"), theme(cur, isX(cur, lv)));
   const e = ALL.find((e) => e.id === cur),
     t = ckey(cur) + ":" + lv,
@@ -126,8 +128,7 @@ function win() {
     vib([30, 60, 30]),
     ("undefined" != typeof VW
       ? (() => {
-          const fd = VW.figer(app),
-            g = n + bt ? (a ? "+" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "") : "Niveau refait : +" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "")) : "Mode calme : ce jeu ne donne pas de bulles",
+          const g = n + bt ? (a ? "+" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "") : "Niveau refait : +" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "")) : "Mode calme : ce jeu ne donne pas de bulles",
             sv = isX(cur, lv) ? lv < nl(cur) + xnl(cur) - 1 : lv < nl(cur) - 1;
           app.innerHTML = `<div class="vw">${VW.contenu({
             gain: VW.gain(g),

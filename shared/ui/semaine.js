@@ -5,6 +5,15 @@
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
     ["2026-12-22", "n", "⭐", "Zeni : crée le tien ! Choisis sa couleur, son motif, ce qui brille au bout de son antenne, ses accessoires et même un petit animal marin de ton aquarium comme compagnon. Tu le retrouves dans les histoires et les jeux, et plein de choses se gagnent en jouant.", "Zeni"],
+    ["2026-12-22", "c", "🐟", "Galacfish : la course en ligne est retirée pour l’instant. Les niveaux, le mode zen, le mode infini et le classement restent."],
+    ["2026-12-22", "f", "♟️", "En ligne : ta partie d’Échecs, de Dames ou de Motuiles en cours n’est plus remplacée par une nouvelle quand tu invites le même ami, et Motuiles s’ouvre bien depuis un salon."],
+    ["2026-12-22", "f", "🐟", "Visite guidée : l’achat de ton premier poisson et l’étape du jardin fonctionnent de nouveau."],
+    ["2026-12-22", "f", "🔍", "Regarde bien : dans la serre, plus aucun objet n’est entièrement caché derrière une grande feuille."],
+    ["2026-12-22", "f", "🎄", "Tournade : les niveaux de fêtes 13 et 14 ont de vrais dessins."],
+    ["2026-12-22", "f", "🌍", "Anglais : le nouveau jardin et une centaine de textes sont maintenant traduits."],
+    ["2026-12-22", "f", "🔄", "Compte : ta progression est maintenant bien enregistrée en ligne, même si tu joues sur un seul appareil. Les copies de décorations, leur taille et leur rotation, ton jardin, tes étoiles et tes favoris ne se perdent plus d’un appareil à l’autre."],
+    ["2026-12-22", "f", "🧩", "Jeux de mots : les niveaux de fêtes 11 à 20 de Mots cachés et les niveaux 46, 75 et 104 de Phrases mystères s’ouvrent de nouveau.", "Jeux de mots"],
+    ["2026-12-22", "f", "🫧", "Bien joué : quand tu gagnes, la barre du haut et le plateau restent bien à leur place derrière la bulle.", "Jeux"],
     ["2026-12-22", "c", "🌙", "Aquariums : la nuit est en couleur. Chaque aquarium a sa teinte, la lune éclaire l’eau, et les plantes, les coraux et le plancton brillent doucement.", "Aquariums"],
     ["2026-12-22", "c", "🛍️", "Aquarium : la boutique et l’inventaire sont mieux rangés. Les animaux marins sont avec les poissons, « Décorations » garde celles du thème des aquariums, et « Trouvailles » réunit les plantes, les coraux et les objets surprenants. Presque chaque niveau ajoute une nouveauté dans les deux.", "Aquariums"],
     ["2026-12-22", "n", "🦆", "Aquarium : 50 nouvelles décorations, une de plus à chaque niveau de 1 à 50. Un xylophone où chaque coquillage joue sa note, un phare qui s’allume le soir, un appareil qui prend tes poissons en photo, un gramophone, un sous-marin, un théâtre d’ombres, une porte qui change de ciel, une station de lavage et un hamac pour tes poissons… Touche-les !", "Aquariums"],

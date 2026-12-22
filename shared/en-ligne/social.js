@@ -371,8 +371,8 @@ function socMerge(e, t) {
     a
   );
 }
-/* clé sans la progression (g, dk) : un changement ici est publié tout de suite */
-const socKeyP = (e) => socKey(Object.assign({}, e, { g: null, dk: null }));
+/* clé sans la progression ni le statut « joue à » (g, dk, pr) : un changement ici est publié tout de suite */
+const socKeyP = (e) => socKey(Object.assign({}, e, { g: null, dk: null, pr: null }));
 const socKey = (e) =>
   JSON.stringify([
     e.code,
@@ -587,7 +587,7 @@ const socLater = () => {
   (clearTimeout(SO.pt),
     (SO.pt = setTimeout(() => ((SO.pt = 0), socPush()), Math.max(300, (SO.lw || 0) + 2e4 - Date.now()))));
 };
-/* seule la progression a changé (niveaux, jeux préférés, part de la déco) : publiée au plus toutes les 5 min
+/* seule la progression a changé (niveaux, jeux préférés, part de la déco) ou le statut « joue à » (port.js) : au plus toutes les 5 min
    (et tout de suite quand l'appli passe en arrière-plan) */
 const socPlusTard = () => {
   SO.pt || (SO.pt = setTimeout(() => ((SO.pt = 0), socPush()), Math.max(300, (SO.lw || 0) + 3e5 - Date.now())));
@@ -764,14 +764,14 @@ const socWord = () => {
   const e = wdRead(),
     t = wKey(e.d);
   return !wdShOk()
-    ? { d: e.d, r: 0, n: 0, p: [], x: 1 }
+    ? { d: e.d, r: 0, n: 0, p: [], t: 0, x: 1 } // même forme que socMerge, sinon socMine croit à un changement urgent
     : e.g.length
       ? { d: e.d, r: e.r, n: e.g.length, p: e.g.map((e) => wdEval(e, t).join("")), g: e.g, t: e.t || 0 }
-      : { d: e.d, r: 0, n: 0, p: [] };
+      : { d: e.d, r: 0, n: 0, p: [], t: 0 };
 };
 const socWordY = () => {
   const y = st.get("wdy", null),
-    d = new Date(Date.now() - 864e5).toLocaleDateString("sv");
+    d = jourHier();
   return y && y.d === d && wdShOk() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, ...(Array.isArray(y.g) ? { g: y.g } : {}), t: y.t || 0 } : null;
 };
 function socPj(e) {
@@ -782,7 +782,6 @@ function socPj(e) {
       ["chess", "Échecs"],
       ["hoho", "HoHo"],
       ["airhockey", "Air hockey"],
-      ["galac", "Galacfish"],
     ]
       .map(([t, a]) => {
         const s = ALL.find((e) => e.id === t);

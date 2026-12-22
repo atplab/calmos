@@ -9,7 +9,7 @@
     // au tout début d’une partie (après « Jouer » dans le salon, ou sur l’écran « Touche pour commencer »)
     ecran: () => {
       const g = cur === "galac" && G();
-      return !!g && !g.rc && (g.st === "ready" || (g.st === "play" && g.dist < 600));
+      return !!g && (g.st === "ready" || (g.st === "play" && g.dist < 600));
     },
     garde: () => {
       const g = cur === "galac" && G();

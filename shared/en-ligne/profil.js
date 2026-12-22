@@ -208,7 +208,7 @@
       ((m.pf = { v, t: Math.max(Date.now(), ((m.pf && m.pf.t) || 0) + 1) }), st.set("soc:me", m), socLater(), socRefresh());
     },
     socJe: (f) => {
-      ((SO.pm = ""), act.socPlay(((st.get("soc:lg", {}) || {})[f] || "carcache") + ":" + f));
+      ((SO.pm = ""), act.socPlay((((g) => (g && !CVX[g] ? g : "carcache"))((st.get("soc:lg", {}) || {})[f])) + ":" + f));
     },
   });
   /* menu ⋯ : se ferme en touchant ailleurs */

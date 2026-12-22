@@ -2268,7 +2268,7 @@ const GFXS = (() => {
   };
 })();
 function gfHub() {
-  (GF.race && rcOff(), (GF.race = null), (GF.zen = 0));
+  GF.zen = 0;
   const lv = Math.min(100, st.get("gf:lv", 0)),
     nx = Math.min(100, lv + 1),
     XM = gfXm(),
@@ -2291,7 +2291,7 @@ function gfHub() {
  <div class="gflt">${bk("home")}<div class="gflw">${XM ? "" : "Monde " + (w + 1) + " · "}${esc(wn)}</div><div class="chip">🫧 ${FLX()}</div></div>
  <div class="gflc">${XM ? `<button class="gfl-p gfl-big" data-a="gfStory" data-v="${100 + xn0}">Jouer Fêtes ${xn0}</button>` : gfRkOn() ? `<button class="gfl-p gfl-big" data-a="gfRank">Mode Rank${st.get("gf:rkb", 0) ? " · " + st.get("gf:rkb", 0) + " m" : ""}</button>` : `<button class="gfl-p gfl-big" data-a="gfStory" data-v="${nx}">Jouer le niveau ${nx}</button>`}<button class="gfl-b gfl-n" data-a="gfLv" aria-label="Choisir un niveau"><b>${XM ? "Fêtes " + xn0 : "Niveau " + nx} ▾</b><small><i>★</i> ${XM ? gfXs() + "/60" : gfTs() + "/300"}</small></button></div>
  
- <div class="gflside">${XM || gfRkOn() ? "" : '<button class="gfl-i" style="--c:#b69cff" data-a="gfInf" aria-label="Mode infini"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12c0-2.5 2-4 4-4 4 0 6 8 10 8 2 0 4-1.5 4-4s-2-4-4-4c-4 0-6 8-10 8-2 0-4-1.5-4-4z"/></svg><span>Infini</span></button>'}<button class="gfl-i" style="--c:#5ef2c4" data-a="gfZen" aria-label="Mode zen"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/></svg><span>Zen</span></button><button class="gfl-i" style="--c:#ff9a6b" data-a="gfRc" aria-label="Course en ligne">${IC_MP}<span>Social</span></button><button class="gfl-i gfsk" style="--c:#7fe0ff" data-a="gfSk" aria-label="Choisir ton poisson"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-6 11-6 14 0-3 6-10 6-14 0zM17 12l4-4v8z"/></svg><span>Poisson</span></button></div><div class="gflbr"><button class="gfl-i" style="--c:#ff8ad8" data-a="gfRu" aria-label="Règles"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M9 8h7M9 12h5"/></svg><span>Règles</span></button><button class="gfl-i" style="--c:#9ad4ff" data-a="gfAm" aria-label="Almanach des ennemis"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></svg><span>Almanach</span></button><button class="gfl-i" style="--c:#ffd86b" data-a="infBd" data-v="galac" aria-label="Classement">${IC_LB}<span>Top</span></button></div>
+ <div class="gflside">${XM || gfRkOn() ? "" : '<button class="gfl-i" style="--c:#b69cff" data-a="gfInf" aria-label="Mode infini"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12c0-2.5 2-4 4-4 4 0 6 8 10 8 2 0 4-1.5 4-4s-2-4-4-4c-4 0-6 8-10 8-2 0-4-1.5-4-4z"/></svg><span>Infini</span></button>'}<button class="gfl-i" style="--c:#5ef2c4" data-a="gfZen" aria-label="Mode zen"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/></svg><span>Zen</span></button><button class="gfl-i gfsk" style="--c:#7fe0ff" data-a="gfSk" aria-label="Choisir ton poisson"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-6 11-6 14 0-3 6-10 6-14 0zM17 12l4-4v8z"/></svg><span>Poisson</span></button></div><div class="gflbr"><button class="gfl-i" style="--c:#ff8ad8" data-a="gfRu" aria-label="Règles"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M9 8h7M9 12h5"/></svg><span>Règles</span></button><button class="gfl-i" style="--c:#9ad4ff" data-a="gfAm" aria-label="Almanach des ennemis"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></svg><span>Almanach</span></button><button class="gfl-i" style="--c:#ffd86b" data-a="infBd" data-v="galac" aria-label="Classement">${IC_LB}<span>Top</span></button></div>
  <div class="gflp" id="gflp" hidden></div></div>`),
     window.scrollTo(0, 0),
     gfGame(),
@@ -2299,15 +2299,7 @@ function gfHub() {
     $("#gfw").addEventListener("pointerdown", (e) => {
       const p = $("#gflp");
       p && !p.hidden && !e.target.closest(".gflp,button") && gfCls(p);
-    }),
-    GF.rcOpp &&
-      (() => {
-        const o = GF.rcOpp;
-        ((GF.rcOpp = 0),
-          setTimeout(() => {
-            (act.gfRc(), RCS.m || setTimeout(() => act.gfRcAc(o), 400));
-          }, 300));
-      })());
+    }));
 }
 function gfHubOld() {
   (gfStop(),
@@ -2422,198 +2414,6 @@ function gfOrb(r, col) {
     })())
   );
 }
-const RCS = {};
-const rcIds = () => Math.random().toString(36).slice(2, 10);
-const rcGid = (o, u) => [SO.uid, o].sort().join("_") + "_r" + u;
-function rcClean(r) {
-  try {
-    if (
-      !r ||
-      "object" != typeof r ||
-      "gfr" !== r.k ||
-      !/^[a-z0-9]{1,16}$/.test(r.id || "") ||
-      !["ch", "ok", "run", "end", "fin", "x"].includes(r.st)
-    )
-      return null;
-    const N = Number.isFinite;
-    if (
-      !N(r.d) ||
-      r.d < 0 ||
-      r.d > 6e3 ||
-      !N(r.t) ||
-      !N(r.at) ||
-      !N(r.seed) ||
-      r.seed < 1 ||
-      r.seed > 1e9 ||
-      !N(r.w) ||
-      r.w < 0 ||
-      r.w > 9 ||
-      !N(r.goal) ||
-      r.goal < 300 ||
-      r.goal > 3e3
-    )
-      return null;
-    if ("fin" === r.st && !N(r.ft)) return null;
-    return r;
-  } catch (e) {
-    return null;
-  }
-}
-async function rcPut(p) {
-  const m = RCS.m;
-  if (!m) return;
-  Object.assign(m, p, { t: Date.now() });
-  const d = await scrDb();
-  if (!d) return;
-  for (let i = 0; i < 3; i++) {
-    try {
-      await d.collection("sc").doc(RCS.gid).set(m);
-      return;
-    } catch (e) {
-      await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
-    }
-  }
-}
-function rcOff() {
-  try {
-    RCS.un && RCS.un();
-  } catch (e) {}
-  ((RCS.un = null), clearInterval(RCS.iv), (RCS.iv = 0));
-}
-async function rcWatch() {
-  rcOff();
-  const d = await scrDb();
-  if (!d) return;
-  const id = RCS.id;
-  ((RCS.un = d
-    .collection("sc")
-    .doc(RCS.gidO)
-    .onSnapshot(
-      (s) => {
-        if (!s || !s.exists || RCS.id !== id) return;
-        const r = rcClean(s.data());
-        r && r.id === id && ((RCS.o = r), (RCS.ot = Date.now()), rcCheck());
-      },
-      () => {},
-    )),
-    clearInterval(RCS.iv),
-    (RCS.iv = setInterval(rcCheck, 1e3)));
-}
-function rcStart() {
-  ((GF.race = RCS), (GF.nx = 0), (GF.zn = 0), (RCS.md = 0), (RCS.done = 0), gfPlay());
-}
-function rcCheck() {
-  const o = RCS.o,
-    m = RCS.m;
-  if (!m || !o) return;
-  if (!RCS.go && "ch" === RCS.role && "ok" === o.st && "ch" === m.st) {
-    ((RCS.go = 1), rcStart());
-    return;
-  }
-  if (!RCS.go || RCS.done) return;
-  const md = RCS.md | 0,
-    stale = "run" === o.st && RCS.ot && Date.now() - RCS.ot > 25e3,
-    oE = "end" === o.st || "fin" === o.st || "x" === o.st || stale,
-    oF = "fin" === o.st,
-    mE = "end" === m.st || "fin" === m.st,
-    mF = "fin" === m.st;
-  let r = null;
-  (mF && oF
-    ? (r = m.ft <= o.ft ? "w" : "l")
-    : mF
-      ? (r = "w")
-      : oF
-        ? (r = "l")
-        : mE
-          ? o.d > m.d
-            ? (r = "l")
-            : oE && (r = m.d > o.d ? "w" : m.d === o.d ? "t" : "l")
-          : oE && md > o.d && (r = "w"),
-    r && rcEnd(r));
-}
-function rcEnd(r) {
-  if (RCS.done) return;
-  ((RCS.done = r), GF.rcStop && GF.rcStop());
-  let g = 0;
-  if ("w" === r) {
-    g = dmR("galac", 10);
-    g > 0 && scrGain(g);
-  }
-  const o = RCS.o || { d: 0 },
-    e = document.getElementById("gfov");
-  (e &&
-    ((e.innerHTML = `<div class="gfgo"><small>${"w" === r ? "Victoire !" : "t" === r ? "Égalité" : "Défaite"}</small><h2>${RCS.md | 0} m · ${o.d | 0} m</h2><p>Toi · ${esc(scrNm(RCS.opp))}</p>${"w" === r ? `<div class="gfgs"><div><b>+${g} 🫧</b><span>bulles gagnées</span></div></div>` : ""}<button class="btn" data-a="gfRcAgain">Revanche</button><button class="btn alt" data-a="gfQuit">Quitter</button></div>`),
-    e.classList.add("on")),
-    sfx("w" === r ? 880 : 200, 0.5),
-    vib([30, 40, 30]));
-}
-function rcWaitUI() {
-  const e = $("#gfrl");
-  e &&
-    (e.innerHTML = `<p class="note">Défi envoyé à <b>${esc(scrNm(RCS.opp))}</b>. La course démarre dès qu’il l’accepte (il doit ouvrir Galacfish).</p><button class="btn alt" data-a="gfRcX">Annuler</button>`);
-}
-async function rcList(n) {
-  const e = $("#gfrl");
-  if (!e) return;
-  if ("ch" === RCS.role && RCS.id && !RCS.go && RCS.m && "ch" === RCS.m.st) return rcWaitUI();
-  const a = st.get("soc:me", null);
-  if (!(SO.uid && SO.got && a && a.code)) {
-    ((e.innerHTML = `<p class="note">${"na" === SO.st ? "Connecte-toi dans l’onglet Social pour défier tes amis." : "Un instant…"}</p>`),
-      "na" === SO.st || SO.col || "conn" === SO.st || socInit(),
-      n < 8 && setTimeout(() => rcList(n + 1), 1500));
-    return;
-  }
-  const F = Object.keys(a.fr || {}).filter((k) => a.fr[k] > 0 && SO.P[k]);
-  if (!F.length) {
-    e.innerHTML = '<p class="note">Ajoute un ami dans l’onglet Social pour le défier.</p>';
-    return;
-  }
-  const d = await scrDb();
-  if (!d) return;
-  const now = Date.now(),
-    rows = await Promise.all(
-      F.slice(0, 10).map(async (k) => {
-        let th = null,
-          mi = null;
-        try {
-          const s = await d.collection("sc").doc(rcGid(k, k)).get();
-          s.exists && (th = rcClean(s.data()));
-        } catch (x) {}
-        try {
-          const s = await d.collection("sc").doc(rcGid(k, SO.uid)).get();
-          s.exists && (mi = rcClean(s.data()));
-        } catch (x) {}
-        return {
-          k,
-          inv: th && "ch" === th.st && now - th.at < 9e5 && (!mi || mi.id !== th.id),
-          sent: mi && "ch" === mi.st && now - mi.at < 9e5 && (!th || th.id !== mi.id),
-        };
-      }),
-    ),
-    el = $("#gfrl");
-  el &&
-    ((h) => {
-      el.dataset.h !== h && ((el.dataset.h = h), (el.innerHTML = h));
-    })(
-      rows
-        .map(({ k, inv, sent }) => {
-          const ac = inv ? "gfRcAc" : sent ? "gfRcWt" : "gfRcCh";
-          return `<div class="fr-i"><button class="fr-o" data-a="${ac}" data-v="${esc(k)}">${socAv(k)}<span class="fr-t"><b>${esc(scrNm(k))}</b><small>${inv ? "T’a défié !" : sent ? "Défi envoyé" : "Course de 1 000 m"}</small></span></button><div class="fr-b"><button class="sb${inv ? " buy" : ""}" data-a="${ac}" data-v="${esc(k)}">${inv ? "Relever" : sent ? "Attendre" : "Défier"}</button></div></div>`;
-        })
-        .join(""),
-    );
-}
-function rcFresh() {
-  for (const k of Object.keys(RCS)) delete RCS[k];
-}
-function rcBar() {
-  const g = $("#gfw");
-  g.classList.add("gfrace");
-  const d = document.createElement("div");
-  ((d.className = "gfrc"),
-    (d.innerHTML = '<div id="gfrt"></div><div class="gfrb"><i id="gfro"></i><i id="gfrm"></i></div>'),
-    g.appendChild(d));
-}
 let GFO = null;
 function gfBtn(k) {
   return document.querySelector(
@@ -2621,7 +2421,6 @@ function gfBtn(k) {
       m: "[data-a=gfAm]",
       l: ".gfl-n",
       a: "[data-a=gfAl]",
-      r: "[data-a=gfRc]",
       t: "[data-a=infBd]",
       f: "[data-a=gfSk]",
       u: "[data-a=gfRu]",
@@ -2943,7 +2742,6 @@ const gfRkOn = () => UNL() || st.get("gf:lv", 0) >= 100;
 const gfNW = (n) => (UNL() ? n : Math.min(n, Math.floor(st.get("gf:lv", 0) / 10) + 1));
 function gfUnl() {
   if (GF.zen) return [];
-  if (GF.race) return ["bulle"];
   const l = st.get("gf:lv", 0),
     u = UNL(),
     k = [];
@@ -2985,7 +2783,6 @@ function gfGame() {
     LB = GF.lb | 0,
     RK = GF.rkm | 0;
   const ZN = GF.zen | 0,
-    RC = GF.race || null,
     INF = GF.infm | 0,
     RKB = INF ? "gf:ib" : "gf:rkb";
   const BS = GFTH === "mer" ? GFBM : GFB,
@@ -3061,17 +2858,15 @@ function gfGame() {
         dead: 0,
         sY: 0,
         nextY: 0,
-        bi: RC
-          ? RC.w
-          : LB
-            ? GF.lw | 0
-            : SL > 100
-              ? gfXB()
-              : SL
-                ? Math.floor((SL - 1) / 10)
-                : ZN && GF.zwf != null
-                  ? GF.zwf
-                  : 0,
+        bi: LB
+          ? GF.lw | 0
+          : SL > 100
+            ? gfXB()
+            : SL
+              ? Math.floor((SL - 1) / 10)
+              : ZN && GF.zwf != null
+                ? GF.zwf
+                : 0,
         bt: 0,
         bannerT: 0,
         streak: 0,
@@ -3088,7 +2883,7 @@ function gfGame() {
         bs: null,
         zv: 1,
         lm: 0,
-        sd: RC ? RC.seed : Math.floor(Math.random() * 1e9),
+        sd: Math.floor(Math.random() * 1e9),
       }),
         (f = { x: W / 2, y: 0, vx: 0, a: 0, ph: 0, oy: 0, vy: 0 }),
         (S.by = 0),
@@ -3096,7 +2891,7 @@ function gfGame() {
         (S.nextY = f.y - 0.9 * H),
         (S.R = rng(S.sd)),
         (S.bk = 0),
-        (S.bNext = SL || LB || RC || (ZN && GF.zwf != null) ? 1e12 : (450 + 200 * S.R()) * 14));
+        (S.bNext = SL || LB || (ZN && GF.zwf != null) ? 1e12 : (450 + 200 * S.R()) * 14));
       for (let e = 0; e < 6; e++)
         S.nb.push({
           x: S.R() * W,
@@ -3135,8 +2930,6 @@ function gfGame() {
     dif = () =>
       SL
         ? Math.min(1, 0.06 + (0.94 * (gfL() - 1)) / 99)
-        : RC
-          ? Math.min(1, 0.15 + 0.03 * (S.ck | 0))
           : Math.min(ZN ? 0.25 : 1, S.dist / (RK ? 15e3 : 24e3)),
     gfGoal = () => 10 * Math.round(((300 + 58.56 * (gfL() - 1)) * (SL % 10 == 0 ? 1.3 : 1)) / 10),
     gfWn = () =>
@@ -3156,7 +2949,7 @@ function gfGame() {
               const q = 1 + (R() < 0.15 + 0.5 * d ? 1 : 0) + (R() < 0.25 * d ? 1 : 0);
               return q + (R() < Math.max(0, W / K / 400 - 1) * q ? 1 : 0);
             })(),
-        mv = (SL || RC ? d > 0.12 : S.dist > 3000) && R() < 0.25 + 0.35 * d;
+        mv = (SL ? d > 0.12 : S.dist > 3000) && R() < 0.25 + 0.35 * d;
       for (let e = 0; e < n; e++) {
         for (let t = 0; t < 24; t++) {
           const ty = b.pl[Math.floor(R() * b.pl.length)],
@@ -3264,7 +3057,7 @@ function gfGame() {
           const rr = R(),
             U = gfUnl();
           rr < 0.12 + 0.05 * d &&
-            (RC || S.dist > 1500) &&
+            S.dist > 1500 &&
             U.length &&
             S.pu.push({
               x: W * (0.15 + 0.7 * R()),
@@ -3360,8 +3153,7 @@ function gfGame() {
       (S.dead = 0),
       burst(f.x, f.y, 70, ["#bff6ff", "#ff8ad8", "#ffffff", "#7fe6ff"], 320),
       vib([30, 40, 60]),
-      gfDieSnd(),
-      RC && ((RCS.md = Math.floor(S.dist / 14)), rcPut({ st: "end", d: RCS.md }), rcCheck()));
+      gfDieSnd());
   }
   function win() {
     S.st = "won";
@@ -3407,15 +3199,6 @@ function gfGame() {
       $ov.classList.add("on"));
   }
   function over() {
-    if (RC) {
-      ((S.st = "over"),
-        ($cb.hidden = !0),
-        RCS.done ||
-          (($ov.innerHTML = `<div class="gfgo"><small>Ta course est terminée</small><h2>${RCS.md | 0} m</h2><p>En attente de ${esc(scrNm(RCS.opp))}…</p><button class="btn alt" data-a="gfQuit">Abandonner</button></div>`),
-          $ov.classList.add("on")),
-        rcCheck());
-      return;
-    }
     if (SL) {
       ((S.st = "over"), ($cb.hidden = !0));
       const g0 = dmR("galac", Math.floor(S.dust / 10));
@@ -3447,7 +3230,6 @@ function gfGame() {
       (S.dtk = dt),
       (FQ[0] += (1 - FQ[0]) * Math.min(1, 10 * dt) * ("launch" !== S.st)),
       (FQ[1] += (1 - FQ[1]) * Math.min(1, 10 * dt) * ("launch" !== S.st)));
-    if ("count" === S.st) return void rcCount(dt);
     if ("play" !== S.st && "dead" !== S.st && "lobby" !== S.st && "launch" !== S.st) return void (f.ph += dt);
     gfZ();
     const d = dif(),
@@ -3725,8 +3507,7 @@ function gfGame() {
       SL && "play" === S.st && S.dist >= 14 * gfGoal() && win(),
       "play" === S.st &&
         Math.floor(S.dist / 14) !== S.lm &&
-        ((S.lm = Math.floor(S.dist / 14)), ($di.textContent = S.lm + " m")),
-      RC && rcTick(dt));
+        ((S.lm = Math.floor(S.dist / 14)), ($di.textContent = S.lm + " m")));
   }
   function pop(t, px, py) {
     S.po.push({ t, x: px, y: py, l: 1 });
@@ -3742,7 +3523,7 @@ function gfGame() {
     c.setTransform(D, 0, 0, D, 0, 0);
     const bi = S.bi % BS.length,
       b = gfXl() ? GFXBIO : BS[bi],
-      nx = gfXl() ? GFXBIO : BS[(bi + 1) % (SL || LB || RC ? BS.length : gfNW(BS.length))],
+      nx = gfXl() ? GFXBIO : BS[(bi + 1) % (SL || LB ? BS.length : gfNW(BS.length))],
       tt = Math.max(0, Math.min(1, (S.dist - S.bNext + 560) / 560)),
       g = c.createLinearGradient(0, 0, 0, H);
     ((() => {
@@ -4048,52 +3829,10 @@ function gfGame() {
       $cb.style.transform = `translate(${f.x}px,${e}px) translate(-50%,-50%)`;
     }
   }
-  function rcCount(dt) {
-    ((f.ph += dt), (S.cn -= dt));
-    const n = Math.ceil(S.cn);
-    if (n !== S.cl) {
-      S.cl = n;
-      if (n > 0)
-        (($ov.innerHTML = `<div class="gfkt"><h2>${n}</h2><p>Course contre ${esc(scrNm(RC.opp))}<br>${RC.goal} m : le premier arrivé gagne.</p></div>`),
-          sfx(500 + 80 * (3 - n), 0.2));
-      else $ov.innerHTML = "";
-    }
-    if (S.cn <= 0) {
-      ((S.st = "play"),
-        $ov.classList.remove("on"),
-        ($ov.innerHTML = ""),
-        banner("Go !"),
-        sfx(900, 0.4),
-        (last = 0));
-    }
-  }
-  function rcTick(dt) {
-    const m = Math.floor(S.dist / 14);
-    RCS.md = m;
-    const o = RCS.o,
-      od = o ? ("fin" === o.st ? RC.goal : o.d | 0) : 0,
-      a = $("#gfrm"),
-      b = $("#gfro"),
-      t = $("#gfrt");
-    (a && (a.style.left = Math.min(100, (100 * m) / RC.goal) + "%"),
-      b && (b.style.left = Math.min(100, (100 * od) / RC.goal) + "%"),
-      t && (t.textContent = "Toi " + m + " m · " + scrNm(RC.opp) + " " + od + " m"));
-    if ("play" === S.st) {
-      if (m >= RC.goal) {
-        ((S.st = "won"),
-          (ptr.on = 0),
-          (RCS.md = RC.goal),
-          rcPut({ st: "fin", d: RC.goal, ft: Date.now() }),
-          rcCheck());
-        return;
-      }
-      ((S.pt = (S.pt || 0) - dt), S.pt <= 0 && ((S.pt = 1.1), rcPut({ st: "run", d: m })));
-    }
-  }
   function gfWkOn() {
     if (SL) return SL > 100 ? SL > 101 : (SL - 1) % 10 >= 4;
     if (ZN && GF.zwf != null) return !!GF.zsf;
-    if (LB || RC || !S) return !0;
+    if (LB || !S) return !0;
     return UNL() || st.get("gf:lv", 0) >= (S.bi % 10) * 10 + 4;
   }
   function gfHint() {
@@ -5836,7 +5575,7 @@ function gfGame() {
       if ("ready" === S.st) {
         ((S.st = "play"), $ov.classList.remove("on"), ($ov.innerHTML = ""), banner(gfBn()));
       }
-      if ("pause" === S.st || "count" === S.st) return;
+      if ("pause" === S.st) return;
       ((ptr.on = 1),
         (ptr.x0 = e.clientX),
         (ptr.f0 = f.x),
@@ -5897,7 +5636,7 @@ function gfGame() {
         v && !ptr.ky && (f.vy = 0));
     },
     vis = () => {
-      document.hidden && "play" === S.st && !RC && act.gfPause();
+      document.hidden && "play" === S.st && act.gfPause();
     },
     rs = () => fit(),
     W$ = $("#gfw"),
@@ -5932,6 +5671,7 @@ function gfGame() {
       ((GF.launch = null),
         arretsIn.splice(1).forEach((f) => f()),
         document.removeEventListener("visibilitychange", vis),
+        removeEventListener("blur", pu),
         removeEventListener("resize", rs));
     }),
     (GF.again = () => {
@@ -5982,22 +5722,11 @@ function gfGame() {
     }),
     reset(),
     LB && ((S.st = "lobby"), ($ov.innerHTML = ""), $ov.classList.remove("on")),
-    RC &&
-      ((S.st = "count"),
-      (S.cn = 3.4),
-      (S.cl = 0),
-      ($ov.innerHTML = ""),
-      $ov.classList.add("on"),
-      (GF.rcStop = () => {
-        ((S.st = "over"), (ptr.on = 0), ($cb.hidden = !0));
-      }),
-      rcBar()),
     // pour le tutoriel (games/galacfish/tuto.js) : état, poisson à l’écran
     (window.GFTU = () =>
       document.body.contains(cv) && {
         st: S.st,
         dist: S.dist,
-        rc: !!RC,
         zen: !!ZN,
         x: f.x,
         // protégé pendant le tutoriel (le poisson clignote, comme après un choc)
@@ -6236,132 +5965,8 @@ setTimeout(
       gfQuit: () => {
         (gfStop(), gfHub());
       },
-      gfRc: () => {
-        const p = $("#gflp");
-        if (!p) return;
-        if (!p.hidden && "r" === p.dataset.k) return void gfCls(p);
-        ((p.dataset.k = "r"),
-          (p.hidden = !1),
-          p.classList.remove("out"),
-          (p.innerHTML = '<h3>Course en ligne</h3><div id="gfrl"><p class="note">Un instant…</p></div>'),
-          rcList(0));
-      },
-      gfRcCh: async (o) => {
-        if (!SOK.test(o) || !SO.uid || !SO.got) return gToast("Connecte-toi d’abord dans l’onglet Social.");
-        (rcOff(), rcFresh());
-        const id = rcIds(),
-          seed = 1 + Math.floor(999999998 * Math.random()),
-          w = Math.floor(10 * Math.random());
-        Object.assign(RCS, {
-          id,
-          seed,
-          w,
-          goal: 1e3,
-          opp: o,
-          role: "ch",
-          gid: rcGid(o, SO.uid),
-          gidO: rcGid(o, o),
-          md: 0,
-          m: {
-            k: "gfr",
-            id,
-            seed,
-            w,
-            goal: 1e3,
-            st: "ch",
-            d: 0,
-            n: scrNm(SO.uid),
-            at: Date.now(),
-            t: Date.now(),
-          },
-        });
-        const p = $("#gflp");
-        (p &&
-          ((p.dataset.k = "r"),
-          (p.hidden = !1),
-          p.classList.remove("out"),
-          (p.innerHTML = '<h3>Course en ligne</h3><div id="gfrl"></div>')),
-          rcWaitUI(),
-          await rcPut({}),
-          socInv(o, "galac"),
-          rcWatch());
-      },
-      gfRcWt: async (o) => {
-        try {
-          const d = await scrDb(),
-            s = await d.collection("sc").doc(rcGid(o, SO.uid)).get(),
-            m = s.exists && rcClean(s.data());
-          if (!m || "ch" !== m.st) return act.gfRcCh(o);
-          (rcOff(),
-            rcFresh(),
-            Object.assign(RCS, {
-              id: m.id,
-              seed: m.seed,
-              w: m.w,
-              goal: m.goal,
-              opp: o,
-              role: "ch",
-              gid: rcGid(o, SO.uid),
-              gidO: rcGid(o, o),
-              md: 0,
-              m,
-            }),
-            rcWaitUI(),
-            rcWatch());
-        } catch (e) {
-          gToast("Connexion impossible pour l’instant.");
-        }
-      },
-      gfRcAc: async (o) => {
-        try {
-          const d = await scrDb(),
-            s = await d.collection("sc").doc(rcGid(o, o)).get(),
-            h = s.exists && rcClean(s.data());
-          if (!h || "ch" !== h.st || Date.now() - h.at > 9e5) return gToast("Ce défi a expiré.");
-          (rcOff(),
-            rcFresh(),
-            Object.assign(RCS, {
-              id: h.id,
-              seed: h.seed,
-              w: h.w,
-              goal: h.goal,
-              opp: o,
-              role: "ac",
-              gid: rcGid(o, SO.uid),
-              gidO: rcGid(o, o),
-              md: 0,
-              go: 1,
-              o: h,
-              ot: Date.now(),
-              m: {
-                k: "gfr",
-                id: h.id,
-                seed: h.seed,
-                w: h.w,
-                goal: h.goal,
-                st: "ok",
-                d: 0,
-                n: scrNm(SO.uid),
-                at: Date.now(),
-                t: Date.now(),
-              },
-            }),
-            await rcPut({}),
-            rcWatch(),
-            rcStart());
-        } catch (e) {
-          gToast("Connexion impossible pour l’instant.");
-        }
-      },
-      gfRcX: () => {
-        (RCS.m && rcPut({ st: "x" }), rcOff(), rcFresh(), rcList(0));
-      },
-      gfRcAgain: () => {
-        const o = RCS.opp;
-        (gfStop(), gfHub(), o && setTimeout(() => act.gfRcCh(o), 150));
-      },
       gfPause: () => {
-        GF.pause && !GF.race && GF.pause();
+        GF.pause && GF.pause();
       },
       gfRes: () => {
         GF.res && GF.res();

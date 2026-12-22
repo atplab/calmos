@@ -312,7 +312,7 @@
   let bvT = 0;
   function bravo() {
     clearTimeout(bvT);
-    const L = (st.get("ds:bv", []) || []).filter((id) => possedes().includes(id));
+    const L = [].concat(st.get("ds:bv", []) || []).filter((id) => possedes().includes(id));
     const d = L.length && decos().find((x) => x.id === L[0]);
     if (!d) return void (L.length || st.set("ds:bv", []));
     if (!libre()) return void (bvT = setTimeout(bravo, 2e3));

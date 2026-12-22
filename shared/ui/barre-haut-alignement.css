@@ -7,7 +7,7 @@ body:not(#zz) :is(.top:not(.shud), .wltp, .vztp, .rftp, .zrtp) > :not(.back):not
 body:has(.flv) #app {
   --apx: 2px;
 }
-body:has(#nng) #app,
+body:has(:is(#nng, [data-fige="nng"])) #app,
 body:has(.sd) #app,
 body:has(.tn-g) #app {
   --apx: 4px;

@@ -167,7 +167,7 @@ var aqMT = {
     this.src = null;
     try {
       const t = AC.currentTime;
-      this.P[x.id] = { p: (t - x.t0) % x.d, t: Date.now() };
+      this.P[x.id] = { p: Math.max(0, t - x.t0) % x.d, t: Date.now() };
       x.g.gain.cancelScheduledValues(t);
       x.g.gain.setValueAtTime(x.g.gain.value, t);
       x.g.gain.linearRampToValueAtTime(0, t + d);

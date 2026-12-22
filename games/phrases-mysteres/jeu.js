@@ -62,7 +62,8 @@ const MYS = LGD("MYS", [
   "Au matin, des traces de pas dans la neige mènent jusqu’au sapin couvert de cadeaux.",
 ]);
 function pPhrase(e) {
-  const t = LVX(MYS, "phrase", phGen).split(" "),
+  // la ponctuation double reste collée à son mot (sinon « douce : » donnait un mot vide et le niveau ne s'ouvrait pas)
+  const t = LVX(MYS, "phrase", phGen).replace(/ (?=[:;!?»])/g, "\u00a0").split(" "),
     a = /^([^,.:\u00a0]+)(.*)$/,
     s = (e) => t[e].match(a)[1],
     n = t.map((e, t) => t).filter((e) => e > 0 && s(e).length >= 4 && !/[’-]/.test(s(e))),
@@ -100,7 +101,7 @@ function pPhrase(e) {
           })
           .join(
             " ",
-          )}</p><div class="bank">${l.map((e, t) => `<button class="ch ${c.some((t) => s(t) === e) ? "u" : ""}" data-a="bp" data-v="${t}">${e}</button>`).join("")}</div>`,
+          )}</p><div class="bank">${l.map((e, t) => `<button class="ch ${c.filter((t) => s(t) === e).length > l.slice(0, t).filter((t) => t === e).length ? "u" : ""}" data-a="bp" data-v="${t}">${e}</button>`).join("")}</div>`,
         1,
       ),
     b = (e) => {

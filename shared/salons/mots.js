@@ -50,7 +50,8 @@
     () => `<div class="wltp">${bk("home")}<div class="wlti"><b>Jeux de mots</b><small>Le salon des mots</small></div><div class="chip">🫧 ${FLX()}</div></div>
 <div class="wlsel" role="tablist">${WG.map((id) => `<button role="tab" data-a="wlSel" data-v="${id}" aria-selected="${id === cur}" class="${lk(id) ? "lk" : ""}"><i>${ico(id)}</i><span>${G(id).n}</span>${lk(id) ? `<em>${LKI}</em>` : ""}</button>`).join("")}</div>`;
   const SD = (id, inner) => {
-    const ana = id === "ana" || /class="on"[^>]*data-v="ana"/.test(inner || "");
+    // en mode Noël, les niveaux de fêtes sont ceux de la Roue, même si Anagramme était le dernier mode choisi
+    const ana = !xOnS() && (id === "ana" || /class="on"[^>]*data-v="ana"/.test(inner || ""));
     const c = (() => {
       try {
         return caOn();
@@ -58,11 +59,12 @@
         return !1;
       }
     })();
+    const mots = ana
+      ? "Anagramme : remets les lettres dans le bon ordre pour retrouver le mot."
+      : "Relie les lettres de la roue pour remplir tous les mots de la grille.";
     return {
-      mots: ana
-        ? "Anagramme : remets les lettres dans le bon ordre pour retrouver le mot."
-        : "Relie les lettres de la roue pour remplir tous les mots de la grille.",
-      ana: "Anagramme : remets les lettres dans le bon ordre pour retrouver le mot.",
+      mots,
+      ana: mots,
       caches: c
         ? "Cascade : trouve un mot, il disparaît et les lettres au-dessus tombent."
         : "Trouve les mots cachés dans la grille, dans tous les sens.",

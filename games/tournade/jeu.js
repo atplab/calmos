@@ -311,13 +311,14 @@ const TL = [
     ],
   },
 ];
-/* Niveaux de fêtes 11 à 20 : dessins de Noël, fils générés en arbre dans la silhouette */
+/* Niveaux de fêtes 11 à 20 : dessins de Noël, fils générés en arbre dans la silhouette (cases reliées par un côté,
+   pas en diagonale : sinon le fil s’arrête et la grille reste presque vide) */
 (() => {
   const M = [
     ["Sapin", "un sapin", ["...x...", "..xxx..", ".xxxxx.", "..xxx..", ".xxxxx.", "xxxxxxx", "...x..."]],
     ["Bonhomme", "un bonhomme de neige", ["..xxx..", "..xxx..", "...x...", ".xxxxx.", ".xxxxx.", ".xxxxx.", "..xxx.."]],
-    ["Sucre d’orge", "un sucre d’orge", ["..xxx..", ".x...x.", ".x...x.", ".....x.", ".....x.", ".....x.", ".....x."]],
-    ["Cadeau", "un cadeau", [".x...x.", "..x.x..", "xxxxxxx", "x..x..x", "xxxxxxx", "x..x..x", "xxxxxxx"]],
+    ["Sucre d’orge", "un sucre d’orge", ["..xxx..", ".xx.xx.", ".x...x.", ".....x.", ".....x.", ".....x.", ".....x."]],
+    ["Cadeau", "un cadeau", [".xx.xx.", "..xxx..", "xxxxxxx", "x..x..x", "xxxxxxx", "x..x..x", "xxxxxxx"]],
     ["Flocon", "un flocon de Noël", ["...x...", "x..x..x", "xx.x.xx", ".xxxxx.", "xx.x.xx", "x..x..x", "...x..."]],
     ["Bougie", "une bougie de l’Avent", ["...x...", "...x...", "..xxx..", "..x.x..", "..xxx..", "..x.x..", ".xxxxx."]],
     ["Clochette", "une clochette", ["...x...", "..xxx..", "..x.x..", ".xx.xx.", ".x...x.", "xxxxxxx", "...x..."]],

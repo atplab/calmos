@@ -862,6 +862,7 @@ ${pkAchat(k, 1)}
       if (!n) return rendreInv();
       s.p && delete s.p[v + "#" + n];
       n > 1 ? (s.dc[v] = n - 1) : delete s.dc[v];
+      (s.dct = s.dct || {})[v] = Date.now();
       aqSave(s);
       aquaRefresh();
       rendreInv();

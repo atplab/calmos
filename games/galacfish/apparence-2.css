@@ -133,49 +133,6 @@
   align-items: center;
   justify-content: center;
 }
-.gfrace .gfb {
-  display: none;
-}
-.gfrc {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: calc(env(safe-area-inset-top, 0px) + 62px);
-  z-index: 3;
-  pointer-events: none;
-  color: #fff;
-  font:
-    700 12px Inter,
-    system-ui,
-    sans-serif;
-  text-shadow: 0 1px 4px rgba(0, 0, 30, 0.7);
-  text-align: center;
-}
-.gfrb {
-  position: relative;
-  height: 8px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.25);
-  margin-top: 6px;
-}
-.gfrb i {
-  position: absolute;
-  top: -3px;
-  left: 0;
-  width: 14px;
-  height: 14px;
-  margin-left: -7px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  transition: left 0.4s linear;
-}
-#gfrm {
-  background: #7b5cff;
-  z-index: 2;
-}
-#gfro {
-  background: #ff8ad8;
-}
 .gfbsb {
   position: absolute;
   left: 50%;

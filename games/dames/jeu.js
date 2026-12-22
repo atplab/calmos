@@ -435,6 +435,8 @@
     } catch (e) {}
     $("#nav").hidden = !0;
     app.innerHTML = `<div class="top stk"><button class="back" data-a="dmBk">‹ Dames</button><span class="tl">${esc(g.k === "ai" ? "Contre le " + dmOpp(g).n : g.k === "net" ? scrNm(g.f) : "À deux")}</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-chess" id="dmg" aria-label="Partie de dames"></section>`;
+    /* partie finie par l’ami pendant que j’étais ailleurs : le gain est versé à l’ouverture (comme aux échecs) */
+    g.k === "net" && dmPay(g);
     dmDraw();
     dmAfter();
     window.scrollTo(0, 0);
@@ -973,6 +975,7 @@
     if (DM.busy && same) return;
     DM.g = n;
     DM.rc = null;
+    g && g.id !== n.id && (DM.pay = "");
     if (!same) {
       DM.sel = -1;
       DM.seq = [];
@@ -1110,6 +1113,7 @@
     dmOpen: (f) => dmOpenNet(f),
     dmInv: async (f) => {
       if (!SO.uid || DM.nw) return;
+      DM.subs[f] || (DM.err[f] = 0);
       dmWatch(f);
       const t = DM.subs[f];
       if (!t) return;
@@ -1117,6 +1121,12 @@
       try {
         await t.p;
       } catch (e) {}
+      /* comme aux échecs : attendre la partie enregistrée, pour ne jamais remplacer une partie en cours */
+      for (let i = 0; i < 45 && !DM.got[f] && !DM.err[f]; i++) await new Promise((r) => setTimeout(r, 200));
+      if (!DM.got[f]) {
+        DM.nw = 0;
+        return dmOpenNet(f);
+      }
       const a = DM.G[f];
       if (a && !dmRes(a)) {
         DM.nw = 0;
@@ -1153,6 +1163,7 @@
       dmBegin(n, f);
     },
   });
+  dmInstall();
   try {
     CVG.draughts = "au Plateau royal (dames)";
   } catch (e) {}

@@ -255,6 +255,7 @@
       if (!n) return aqInv();
       delete s.p[v + "#" + n];
       n > 1 ? (s.dc[v] = n - 1) : delete s.dc[v];
+      (s.dct = s.dct || {})[v] = Date.now();
       aqSave(s);
       aquaRefresh();
       aqInv();

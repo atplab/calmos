@@ -10,10 +10,11 @@
     draughts: "Dames",
     hoho: "Hoho",
     airhockey: "Air hockey",
-    galac: "Galacfish",
     billard: "Billard",
     avb: "Quiz À vos bulles",
   };
+  /* un salon ouvert par une ancienne version peut encore porter Galacfish (course en ligne retirée en v2049) */
+  const rmNom = (g) => GN[g] || (ALL.find((e) => e.id === g) || {}).n || "Calmos";
   const RMX = {
     carcache: 6,
     draughts: 2,
@@ -21,7 +22,6 @@
     scrabble: 2,
     hoho: 2,
     airhockey: 2,
-    galac: 2,
     billard: 2,
     avb: 8,
   };
@@ -1630,23 +1630,6 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     } else if (g === "airhockey") {
       act.open("airhockey");
       setTimeout(() => act.ahJoin(rmAhCode(r)), 500);
-    } else if (g === "galac") {
-      act.open("galac");
-      rmPoll(
-        async () => {
-          const d = await scrDb();
-          if (!d) return !1;
-          const s = await d.collection("sc").doc(rcGid(o.u, o.u)).get(),
-            h = s.exists && rcClean(s.data());
-          if (h && h.st === "ch" && Date.now() - h.at < 9e5) {
-            act.gfRcAc(o.u);
-            return !0;
-          }
-          return !1;
-        },
-        800,
-        50,
-      );
     } else {
       act.open(g);
       if (g === "chess") setTimeout(() => act.chOpen(o.u), 200);
@@ -1691,6 +1674,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     const r = RM.r,
       env = RM.env;
     if (!r) return;
+    if (!GN[r.g]) return cvPlus(r.g); // hôte sur une ancienne version : on reste dans le salon
     RM.bk = RM.code;
     RM.bkH = r.h === env.uid;
     bwStart(RM.code);
@@ -1729,7 +1713,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       } else rmHostX(r, o);
     } else if (r.g === "scrabble") {
       SO.P[o.u] = SO.P[o.u] || { name: o.n };
-      act.scrOpen(o.u);
+      act.scrFrom(o.u);
     } else rmGuestX(r, o);
   }
   function rmShell(h) {
@@ -1826,7 +1810,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     const gi = (RGI[r.g] || ["🎮"])[0],
       chR = pub
         ? ""
-        : `<div class="rmop">${host && r.st === "w" ? `<button class="rmpb" data-a="rmMd" data-v="g"><i>${gi}</i><span>${GN[r.g]}<small>Changer de jeu</small></span></button>` : `<span class="rmpb st"><i>${gi}</i><span>${GN[r.g]}<small>Jeu du salon</small></span></span>`}<button class="rmpb" data-a="rmMd" data-v="u"><i>📖</i><span>Règles<small>Comment jouer</small></span></button>${r.g === "chess" ? `<button class="rmpb" data-a="rmMd" data-v="r"><i>⚙️</i><span>Options<small>Couleur · durée</small></span></button>` : ""}${r.g === "avb" ? `<button class="rmpb" data-a="rmMd" data-v="r"><i>⚙️</i><span>Questions<small>${qzNom(AVB.themeOk(r.o.c))}</small></span></button>` : ""}</div>`;
+        : `<div class="rmop">${host && r.st === "w" ? `<button class="rmpb" data-a="rmMd" data-v="g"><i>${gi}</i><span>${rmNom(r.g)}<small>Changer de jeu</small></span></button>` : `<span class="rmpb st"><i>${gi}</i><span>${rmNom(r.g)}<small>Jeu du salon</small></span></span>`}<button class="rmpb" data-a="rmMd" data-v="u"><i>📖</i><span>Règles<small>Comment jouer</small></span></button>${r.g === "chess" ? `<button class="rmpb" data-a="rmMd" data-v="r"><i>⚙️</i><span>Options<small>Couleur · durée</small></span></button>` : ""}${r.g === "avb" ? `<button class="rmpb" data-a="rmMd" data-v="r"><i>⚙️</i><span>Questions<small>${qzNom(AVB.themeOk(r.o.c))}</small></span></button>` : ""}</div>`;
     const tray = 0
       ? `<div class="rmtr">${AVS.map((a) => `<button class="${a === mine ? "on" : ""}" ${taken.includes(a) ? "disabled" : ""} data-a="rmAv" data-v="${a}">${a}</button>`).join("")}</div>`
       : "";
@@ -1835,7 +1819,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       : host
         ? `<button class="rmbig" data-a="rmStart" ${r.p.length < 2 ? "disabled" : ""}>${r.p.length < 2 ? "En attente d’un joueur…" : "Lancer la partie"}</button>`
         : `<div class="rmgo">L’hôte lancera la partie…</div>`;
-    rmShell(`<div class="rmfs ${cc ? "sea" : r.g === "avb" ? "avb" : ""}">${zs ? AVB.DEFS() : ""}${cc ? "" : ccBubbles()}<div class="rmtp"><button class="back" data-a="rmLeave">‹ Quitter</button><div class="rmti"><b>${pub ? "Recherche de joueurs" : "Salon · " + GN[r.g]}</b><small>${r.p.length}/${r.mx} joueurs${cc ? " · " + (r.o.h || 3) + " manches" : ""}</small></div><div class="chip">🫧 ${FLX()}</div></div>
+    rmShell(`<div class="rmfs ${cc ? "sea" : r.g === "avb" ? "avb" : ""}">${zs ? AVB.DEFS() : ""}${cc ? "" : ccBubbles()}<div class="rmtp"><button class="back" data-a="rmLeave">‹ Quitter</button><div class="rmti"><b>${pub ? "Recherche de joueurs" : "Salon · " + rmNom(r.g)}</b><small>${r.p.length}/${r.mx} joueurs${cc ? " · " + (r.o.h || 3) + " manches" : ""}</small></div><div class="chip">🫧 ${FLX()}</div></div>
 ${pub ? "" : `<div class="rmcode" data-a="rmCopy" role="button" aria-label="Copier le code">${letters}</div>`}
 <div class="rmmid"><div class="rmhl">${pub ? "" : `<button class="rmh" data-a="rmCopy"><i>📋</i><span>Copier</span></button><button class="rmh" data-a="rmInv"><i>👥</i><span>Inviter</span></button><button class="rmh" data-a="rmShare"><i>📤</i><span>Partager</span></button>`}</div><div class="rmpool">${sp.join("")}</div><div class="rmhr">${cc && host && !pub ? `<button class="rmh" data-a="rmOpt" data-v="c"><i>🌊</i><span>${r.o.h || 3} manches</span></button>` : ""}${zs && me ? `<button class="rmh" data-a="rmMd" data-v="z"><i>${AVB.zeni(zs[r.p.indexOf(me)])}</i><span>Ton Zeni</span></button>` : ""}</div></div>
 ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div>' : ""}${chR}<div class="rmbt">${tray}${go}</div></div>`);
@@ -1859,7 +1843,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         })
         .join("")}</div>`;
     } else if (k === "u") {
-      t = "Règles · " + GN[r.g];
+      t = "Règles · " + rmNom(r.g);
       h = `<div class="rmru">${r.g === "carcache" ? ccRules() : `<p>${RGR[r.g] || ""}</p>`}</div>`;
     } else if (k === "z") {
       const zs = AVB.zenisDe(r.p),
@@ -1886,7 +1870,6 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     draughts: ["⚪", "Plateau · 2", "Capture tous les pions adverses"],
     hoho: ["🎴", "Cartes · 2", "Le premier sans cartes gagne"],
     airhockey: ["🏒", "Action · 2", "Marque dans le but adverse"],
-    galac: ["🐟", "Duel · 2", "Nage cosmique"],
     billard: ["🎱", "Adresse · 2", "Empoche tes boules"],
     avb: ["🫧", "Quiz · 2 à 8", "Réponds vite et juste"],
   };
@@ -1900,8 +1883,6 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     hoho: "Pose une carte de la même couleur ou du même symbole que celle du dessus. Si tu ne peux pas jouer, pioche. Le premier qui n’a plus de cartes gagne la manche.",
     airhockey:
       "Déplace ton maillet pour frapper le palet et l’envoyer dans le but adverse, tout en protégeant le tien. Le premier à atteindre le score fixé gagne.",
-    galac:
-      "Nage dans l’espace, évite les obstacles et ramasse un maximum de bulles. Celui qui va le plus loin gagne.",
     billard:
       "Vise avec la queue et choisis la force du coup. Empoche toutes les boules de ton groupe, puis la noire, sans faire de faute, pour gagner.",
     avb: "25 questions, les mêmes pour tous, chacun sur son téléphone. Tu as 20 secondes : plus tu réponds vite, plus tu marques, et les bonnes réponses de suite donnent un bonus. Une erreur ne retire rien. Classement toutes les 5 questions, puis le podium. Chaque bonne réponse donne une bulle, avec une prime pour les trois premiers.",
@@ -2086,7 +2067,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       ? act.back("soc")
       : g === "avb"
         ? AVB.onglet()
-      : g && g !== "salon" && GN[g] && g !== "galac"
+      : g && g !== "salon" && GN[g]
         ? act.open(g)
         : act.back("home");
   }
@@ -2152,10 +2133,10 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
   function rmInject() {
     if (RM.bk) return;
     const g = RM.gOpen;
-    if (!GN[g] || g === "carcache" || g === "hoho" || (cur !== g && g !== "galac")) return;
+    if (!GN[g] || g === "carcache" || g === "hoho" || cur !== g) return;
     const H = new Set(),
       SEL =
-        "[data-a=dmInv],[data-a=dmOpen],[data-a=chInv],[data-a=chOpen],[data-a=ahAsk],[data-a=scNew],[data-a=scrOpen],[data-a=unMake],[data-a=gfRcCh]";
+        "[data-a=dmInv],[data-a=dmOpen],[data-a=chInv],[data-a=chOpen],[data-a=ahAsk],[data-a=scNew],[data-a=scrOpen],[data-a=unMake]";
     app.querySelectorAll("section").forEach((sc) => {
       if (sc.classList.contains("story")) return;
       const h = sc.querySelector("h2");
@@ -2164,13 +2145,6 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         sc.querySelector(SEL) ||
         (/\bamis?\b/i.test(sc.textContent) && sc.textContent.length < 900)) &&
         H.add(sc);
-    });
-    document.querySelectorAll("[data-a=gfRcCh]").forEach((b) => {
-      const c =
-        b.closest("#gflp") ||
-        b.closest("section,.fr-l") ||
-        (b.parentElement && b.parentElement.parentElement);
-      c && H.add(c);
     });
     H.forEach((sc) => {
       if (sc.querySelector(".rmrow") || sc.closest("#rmfs")) return;
@@ -2319,6 +2293,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         rmDraw();
       },
       rmStart: () => {
+        if (RM.r && !GN[RM.r.g]) return (cvPlus(RM.r.g), rmModal("g")); // jeu retiré : l'hôte en choisit un autre
         RM.st = 1;
         rmStart();
       },
@@ -2367,7 +2342,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         try {
           ok = await cvSend(u, {
             t: Date.now(),
-            x: "🎲 Rejoins mon salon " + GN[r.g] + " ! Code : " + RM.code,
+            x: "🎲 Rejoins mon salon " + rmNom(r.g) + " ! Code : " + RM.code,
           });
         } catch (e) {}
         b && ((b.textContent = ok ? "Invité ✓" : "Réessayer"), (b.disabled = !!ok));
