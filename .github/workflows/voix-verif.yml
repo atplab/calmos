@@ -1,7 +1,8 @@
 # Vérifie une voix du quiz long « à l'oreille » (outils/voix-quiz/verif.py, reconnaissance vocale faster-whisper, gratuite),
-# recoupe les morceaux d'après les mots reconnus, refait ce qui échoue (Azure F0, une réponse par requête) et met en ligne.
-# Se lance quand outils/voix-quiz/verifier.json change sur la branche du fil :
-# { "voix": "qcsoleil", "ids": "" (vide = toutes), "avant": false, "refaire": false, "publier": false, "limite": 30000 }
+# recoupe les morceaux d'après ce qui est entendu, refait ce qui échoue (Azure F0, une réponse par requête), réécoute les refaits
+# et met en ligne. Se lance quand outils/voix-quiz/verifier.json change sur la branche du fil :
+# { "voix": "qcsoleil", "ids": "" (vide = toutes), "parts_de": "" (numéro d'une vérification dont on reprend l'écoute),
+#   "avant": false, "refaire": true, "publier": true, "limite": 40000, "modele": "medium" }
 name: Vérification des voix du quiz
 on:
   push:
@@ -11,8 +12,24 @@ permissions:
   contents: read
   actions: read
 concurrency: voix-verif
+env:
+  PIPS: faster-whisper rapidfuzz unidecode numpy num2words
 jobs:
+  config:
+    runs-on: ubuntu-latest
+    outputs:
+      voix: ${{ steps.c.outputs.voix }}
+      parts_de: ${{ steps.c.outputs.parts_de }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        run: |
+          cd outils/voix-quiz
+          echo "voix=$(python3 -c "import json;print(json.load(open('verifier.json'))['voix'])")" >> $GITHUB_OUTPUT
+          echo "parts_de=$(python3 -c "import json;print(json.load(open('verifier.json')).get('parts_de',''))")" >> $GITHUB_OUTPUT
   ecoute:
+    needs: config
+    if: needs.config.outputs.parts_de == ''
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -24,15 +41,13 @@ jobs:
       - name: Écouter
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
-          pip install -q faster-whisper rapidfuzz unidecode numpy num2words 2>/dev/null || pip install -q --break-system-packages faster-whisper rapidfuzz unidecode numpy num2words
+          pip install -q $PIPS 2>/dev/null || pip install -q --break-system-packages $PIPS
           cd outils/voix-quiz
-          export MODELE=$(python3 -c "import json;print(json.load(open('verifier.json')).get('modele','medium'))")
-          V=$(python3 -c "import json;print(json.load(open('verifier.json'))['voix'])")
-          IDS=$(python3 -c "import json;print(json.load(open('verifier.json')).get('ids',''))")
-          AV=$(python3 -c "import json;print('--avant' if json.load(open('verifier.json')).get('avant') else '')")
-          git clone -q --depth 1 https://github.com/atplab/calmos-voix.git cv
+          C() { python3 -c "import json;print(json.load(open('verifier.json')).get('$1','$2'))"; }
+          export MODELE=$(C modele medium); V=$(C voix); IDS=$(C ids ""); AV=""; [ "$(C avant False)" = "True" ] && AV=--avant
           case "$V" in en*) L=en ;; *) L=fr ;; esac
-          if [ -n "$IDS" ]; then [ "${{ matrix.part }}" = "0" ] || exit 0; python3 verif.py analyse cv/quiz/$V $L part.json --ids "$IDS" $AV
+          git clone -q --depth 1 https://github.com/atplab/calmos-voix.git cv
+          if [ -n "$IDS" ]; then python3 verif.py analyse cv/quiz/$V $L part.json --ids "$IDS" --part ${{ matrix.part }} --parts 18 $AV
           else python3 verif.py analyse cv/quiz/$V $L part.json --part ${{ matrix.part }} --parts 18 $AV; fi
       - uses: actions/upload-artifact@v4
         with:
@@ -40,52 +55,121 @@ jobs:
           path: outils/voix-quiz/part.json
           if-no-files-found: ignore
           retention-days: 30
-  assemble:
-    needs: ecoute
+  refaire:
+    needs: [config, ecoute]
+    if: always() && (needs.ecoute.result == 'success' || needs.ecoute.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    outputs:
+      n: ${{ steps.r.outputs.n }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: needs.config.outputs.parts_de == ''
+        with:
+          pattern: part-*
+          path: parts
+      - uses: actions/download-artifact@v4
+        if: needs.config.outputs.parts_de != ''
+        with:
+          pattern: part-*
+          path: parts
+          run-id: ${{ needs.config.outputs.parts_de }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Assembler et refaire ce qui échoue (une réponse par requête)
+        id: r
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
+          pip install -q $PIPS 2>/dev/null || pip install -q --break-system-packages $PIPS
+          W=$GITHUB_WORKSPACE; cd outils/voix-quiz
+          C() { python3 -c "import json;print(json.load(open('verifier.json')).get('$1','$2'))"; }
+          export MODELE=$(C modele medium); V=$(C voix); case "$V" in en*) L=en ;; *) L=fr ;; esac
+          git clone -q --depth 1 https://github.com/atplab/calmos-voix.git cv
+          D=cv/quiz/$V
+          python3 verif.py assemble $D $L $W/parts/*/part.json
+          python3 verif.py phrases $D $L
+          python3 -c "
+          import json;v=json.load(open('$D/verif.json'));p=json.load(open('$D/verif-phrases.json'))
+          ids=sorted({x[0] for x in v['echecs']});ph=[k for k,r in p.items() if r[0]]
+          json.dump({'$V':ids},open('rf.json','w'));json.dump({'$V':ph},open('ph.json','w'));open('ids.txt','w').write(','.join(ids))
+          print('à refaire :',len(ids),'questions,',ph)"
+          cp ids.txt $D/_refaits.txt
+          if [ "$(C refaire True)" = "True" ] && { [ -s ids.txt ] || [ "$(cat ph.json)" != "{\"$V\": []}" ]; }; then
+            REFAIRE=rf.json PHRASES=ph.json LIMITE=$(C limite 40000) COMPTE=$W/compte.txt python3 generer.py $V $D || echo "::warning::refaire arrêté"
+            rm -f $D/_phrases.ok
+            echo "Caractères utilisés : $(cat $W/compte.txt 2>/dev/null)"
+            echo "n=$(python3 -c "print(len([x for x in open('ids.txt').read().split(',') if x]))")" >> $GITHUB_OUTPUT
+          else echo "n=0" >> $GITHUB_OUTPUT; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voix
+          path: outils/voix-quiz/cv/quiz/${{ needs.config.outputs.voix }}
+          retention-days: 30
+  reecoute:
+    needs: [config, refaire]
+    if: needs.refaire.outputs.n != '0' && needs.refaire.outputs.n != ''
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          path: parts
-      - name: Assembler, refaire ce qui échoue, mettre en ligne
+          name: voix
+          path: voix
+      - name: Réécouter les refaits
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
+          pip install -q $PIPS 2>/dev/null || pip install -q --break-system-packages $PIPS
+          cd outils/voix-quiz
+          export MODELE=$(python3 -c "import json;print(json.load(open('verifier.json')).get('modele','medium'))")
+          V=${{ needs.config.outputs.voix }}; case "$V" in en*) L=en ;; *) L=fr ;; esac
+          python3 verif.py analyse $GITHUB_WORKSPACE/voix $L re.json --ids "$(cat $GITHUB_WORKSPACE/voix/_refaits.txt)" --part ${{ matrix.part }} --parts 18
+      - uses: actions/upload-artifact@v4
+        with:
+          name: re-${{ matrix.part }}
+          path: outils/voix-quiz/re.json
+          if-no-files-found: ignore
+          retention-days: 30
+  final:
+    needs: [config, refaire, reecoute]
+    if: always() && needs.refaire.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: voix
+          path: voix
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: re-*
+          path: re
+      - name: Bilan et mise en ligne
         env:
-          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
-          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
           T: ${{ secrets.OTA_JETON }}
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
-          pip install -q faster-whisper rapidfuzz unidecode numpy num2words 2>/dev/null || pip install -q --break-system-packages faster-whisper rapidfuzz unidecode numpy num2words
+          pip install -q $PIPS 2>/dev/null || pip install -q --break-system-packages $PIPS
           W=$GITHUB_WORKSPACE; cd outils/voix-quiz
           C() { python3 -c "import json;print(json.load(open('verifier.json')).get('$1','$2'))"; }
-          export MODELE=$(C modele medium)
-          V=$(C voix); case "$V" in en*) L=en ;; *) L=fr ;; esac
-          git clone -q --depth 1 "https://x-access-token:${T}@github.com/atplab/calmos-voix.git" cv
-          D=cv/quiz/$V
-          python3 verif.py assemble $D $L $W/parts/*/part.json
+          export MODELE=$(C modele medium); V=$(C voix); case "$V" in en*) L=en ;; *) L=fr ;; esac
+          D=$W/voix
+          ls $W/re/*/re.json >/dev/null 2>&1 && python3 verif.py assemble $D $L $W/re/*/re.json
           python3 verif.py phrases $D $L
-          if [ "$(C refaire False)" = "True" ]; then
-            for tour in 1 2; do
-              python3 -c "
-          import json;v=json.load(open('$D/verif.json'));p=json.load(open('$D/verif-phrases.json'))
-          ids=sorted({x[0] for x in v['echecs']});ph=[k for k,r in p.items() if r[0]]
-          json.dump({'$V':ids},open('rf.json','w'));json.dump({'$V':ph},open('ph.json','w'));open('ids.txt','w').write(','.join(ids));print('à refaire :',len(ids),'questions,',ph)"
-              [ -s ids.txt ] || [ "$(cat ph.json)" != "{\"$V\": []}" ] || break
-              REFAIRE=rf.json PHRASES=ph.json LIMITE=$(C limite 30000) COMPTE=$W/compte.txt python3 generer.py $V $D || echo "::warning::refaire arrêté"
-              rm -f $D/_phrases.ok
-              if [ -s ids.txt ]; then python3 verif.py analyse $D $L re.json --ids "$(cat ids.txt)" && python3 verif.py assemble $D $L re.json; fi
-              python3 verif.py phrases $D $L
-            done
-            echo "Caractères utilisés : $(cat $W/compte.txt 2>/dev/null)"
-          fi
+          rm -f $D/_refaits.txt $D/_phrases.ok
           python3 -c "
-          import json;v=json.load(open('$D/verif.json'));print('vérifiés',v['verifies'],'échecs',len(v['echecs']))
+          import json;v=json.load(open('$D/verif.json'));print('vérifiés',v['verifies'],'échecs',len(v['echecs']),'questions',len({x[0] for x in v['echecs']}))
           for x in v['echecs']: print(' ',*x)
           print('phrases',json.load(open('$D/verif-phrases.json')))"
-          python3 annonce.py cv/quiz
           if [ "$(C publier False)" = "True" ]; then
-            # la fabrication peut avoir mis en ligne une autre voix entre-temps : on repart d'une copie fraîche
             for essai in 1 2 3; do
               rm -rf frais; git clone -q --depth 1 "https://x-access-token:${T}@github.com/atplab/calmos-voix.git" frais
               rm -rf frais/quiz/$V; mkdir -p frais/quiz; cp -r $D frais/quiz/$V
@@ -99,7 +183,7 @@ jobs:
         with:
           name: verif-resultat
           path: |
-            outils/voix-quiz/cv/quiz/*/verif.json
-            outils/voix-quiz/cv/quiz/*/verif-phrases.json
-            outils/voix-quiz/cv/quiz/*/index.json
+            voix/verif.json
+            voix/verif-phrases.json
+            voix/index.json
           retention-days: 30
