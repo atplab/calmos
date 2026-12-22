@@ -2,6 +2,7 @@
 # recoupe les morceaux d'après ce qui est entendu, refait ce qui échoue (Azure F0, une réponse par requête), réécoute les refaits
 # et met en ligne. Se lance quand outils/voix-quiz/verifier.json change sur la branche du fil :
 # { "voix": "qcsoleil", "ids": "" (vide = toutes), "parts_de": "" (numéro d'une vérification dont on reprend l'écoute),
+#   "refait_de": "" (numéro d'une vérification dont on reprend les refaits, déjà fabriqués),
 #   "avant": false, "refaire": true, "publier": true, "limite": 40000, "modele": "medium" }
 name: Vérification des voix du quiz
 on:
@@ -20,6 +21,7 @@ jobs:
     outputs:
       voix: ${{ steps.c.outputs.voix }}
       parts_de: ${{ steps.c.outputs.parts_de }}
+      refait_de: ${{ steps.c.outputs.refait_de }}
     steps:
       - uses: actions/checkout@v4
       - id: c
@@ -27,6 +29,7 @@ jobs:
           cd outils/voix-quiz
           echo "voix=$(python3 -c "import json;print(json.load(open('verifier.json'))['voix'])")" >> $GITHUB_OUTPUT
           echo "parts_de=$(python3 -c "import json;print(json.load(open('verifier.json')).get('parts_de',''))")" >> $GITHUB_OUTPUT
+          echo "refait_de=$(python3 -c "import json;print(json.load(open('verifier.json')).get('refait_de',''))")" >> $GITHUB_OUTPUT
   ecoute:
     needs: config
     if: needs.config.outputs.parts_de == ''
@@ -65,12 +68,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        if: needs.config.outputs.parts_de == ''
+        if: needs.config.outputs.refait_de != ''
+        with:
+          name: voix
+          path: outils/voix-quiz/cv/quiz/${{ needs.config.outputs.voix }}
+          run-id: ${{ needs.config.outputs.refait_de }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        if: needs.config.outputs.parts_de == '' && needs.config.outputs.refait_de == ''
         with:
           pattern: part-*
           path: parts
       - uses: actions/download-artifact@v4
-        if: needs.config.outputs.parts_de != ''
+        if: needs.config.outputs.parts_de != '' && needs.config.outputs.refait_de == ''
         with:
           pattern: part-*
           path: parts
@@ -87,8 +97,11 @@ jobs:
           W=$GITHUB_WORKSPACE; cd outils/voix-quiz
           C() { python3 -c "import json;print(json.load(open('verifier.json')).get('$1','$2'))"; }
           export MODELE=$(C modele medium); V=$(C voix); case "$V" in en*) L=en ;; *) L=fr ;; esac
-          git clone -q --depth 1 https://github.com/atplab/calmos-voix.git cv
           D=cv/quiz/$V
+          if [ -f $D/_refaits.txt ]; then  # refaits déjà fabriqués par une vérification précédente
+            echo "n=$(python3 -c "print(len([x for x in open('$D/_refaits.txt').read().split(',') if x]))")" >> $GITHUB_OUTPUT; exit 0
+          fi
+          git clone -q --depth 1 https://github.com/atplab/calmos-voix.git cv
           python3 verif.py assemble $D $L $W/parts/*/part.json
           python3 verif.py phrases $D $L
           python3 -c "
@@ -110,7 +123,7 @@ jobs:
           retention-days: 30
   reecoute:
     needs: [config, refaire]
-    if: needs.refaire.outputs.n != '0' && needs.refaire.outputs.n != ''
+    if: always() && needs.refaire.result == 'success' && needs.refaire.outputs.n != '0' && needs.refaire.outputs.n != ''
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -139,7 +152,7 @@ jobs:
           retention-days: 30
   final:
     needs: [config, refaire, reecoute]
-    if: always() && needs.refaire.result == 'success'
+    if: always() && needs.refaire.result == 'success' && (needs.reecoute.result == 'success' || needs.reecoute.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

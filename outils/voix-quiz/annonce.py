@@ -10,7 +10,10 @@ v = sorted(d for d in os.listdir(Q) if os.path.exists(f"{Q}/{d}/index.json"))
 n = {d: len(json.load(open(f"{Q}/{d}/index.json"))) for d in v}
 def verifiee(d):
     f = f"{Q}/{d}/verif.json"
-    return os.path.exists(f) and json.load(open(f)).get("verifies", 0) >= n[d]
+    if not os.path.exists(f): return False
+    v = json.load(open(f))
+    # vérifiée en entier, et au plus 5 % des questions avec un morceau muet (refusé à l'écoute)
+    return v.get("verifies", 0) >= n[d] and len({x[0] for x in v.get("echecs", [])}) <= 0.05 * n[d]
 ok = [d for d in v if n[d] >= len(T[lang(d)]) and verifiee(d)]
 o = {d: sum(os.path.getsize(f"{Q}/{d}/{f}") for f in os.listdir(f"{Q}/{d}") if f.endswith(".mp3")) for d in v}
 json.dump({"voix": ok, "n": n, "o": o}, open(f"{Q}/voix.json", "w"))
