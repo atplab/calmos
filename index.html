@@ -83599,7 +83599,8 @@ window.AHNET = (function () {
       t = setTimeout(() => ac && ac.abort(), 2500);
     try {
       const r = await fetch(FN, { headers: { Authorization: "Bearer " + j }, signal: ac ? ac.signal : void 0 });
-      if (!r.ok) return ((tOff = Date.now() + (r.status === 404 ? 36e5 : 6e4)), null);
+      // 404 : fonction absente ; 429 : plafond du relais atteint (v2064) → lien direct seulement, on ne redemande pas avant 1 h
+      if (!r.ok) return ((tOff = Date.now() + (r.status === 404 || r.status === 429 ? 36e5 : 6e4)), null);
       const d = await r.json(),
         l = (Array.isArray(d.iceServers) ? d.iceServers : [d.iceServers]).filter((x) => x && x.urls);
       if (!l.length) return null;
@@ -120203,7 +120204,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2063 · gs1316";
+const APPV = "v2064 · gs1317";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),

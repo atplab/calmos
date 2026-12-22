@@ -197,9 +197,29 @@ exports.pushInbox=onDocumentWritten(Object.assign({document:'inbox/{rcpt}'},REG)
    Identifiants éphémères (2 h) de Cloudflare Realtime TURN, pour un joueur connecté seulement. Secrets à créer :
    firebase functions:secrets:set CF_TURN_KEY_ID et CF_TURN_TOKEN (clé TURN du tableau de bord Cloudflare > Realtime > TURN). */
 const TURN_ID=defineSecret('CF_TURN_KEY_ID'),TURN_TOK=defineSecret('CF_TURN_TOKEN');
+/* Plafond (v2064) : au plus TURN_MOIS identifiants par mois (UTC) et TURN_JOUR par joueur et par jour, comptés AVANT de
+   les demander à Cloudflare, dans une transaction (appels simultanés sûrs) sur turn/<AAAA-MM> = { n, u: { uid: [jour, n] } }.
+   Écrit seulement par cette fonction (règles : tout fermé aux joueurs). Calcul : un identifiant dure 2 h ; air hockey au pire
+   ≈ 31 envois/s de l'hôte (≈ 270 o avec les en-têtes) + 31 de l'invité (≈ 130 o) ≈ 45 Mo/h, compté deux fois si les deux
+   passent par le relais ≈ 90 Mo/h, donc ≤ 0,2 Go par identifiant (billard : moins). 2 500 × 0,2 Go = 500 Go, la moitié
+   des 1 000 Go gratuits par mois. Plafond atteint : 429, l'app joue en lien direct seulement (STUN). */
+const TURN_MOIS=2500,TURN_JOUR=20;
+async function turnCompte(uid){
+  const d=new Date().toISOString(),ref=admin.firestore().doc('turn/'+d.slice(0,7)),jour=d.slice(0,10);
+  return admin.firestore().runTransaction(async t=>{
+    const s=await t.get(ref),v=s.exists?s.data():{},n=+v.n||0,u=(v.u&&v.u[uid])||[],k=u[0]===jour?+u[1]||0:0;
+    if(n>=TURN_MOIS)return 'mois';
+    if(k>=TURN_JOUR)return 'jour';
+    t.set(ref,{n:n+1,u:{[uid]:[jour,k+1]}},{merge:true});
+    return '';
+  });
+}
 exports.turnIce=onRequest({secrets:[TURN_ID,TURN_TOK],cors:true,region:'us-central1',memory:'256MiB'},async(req,res)=>{
   res.set('Cache-Control','no-store');
-  try{await admin.auth().verifyIdToken((req.get('Authorization')||'').replace(/^Bearer /,''))}catch(e){return res.status(401).json({e:'auth'})}
+  let uid;
+  try{uid=(await admin.auth().verifyIdToken((req.get('Authorization')||'').replace(/^Bearer /,''))).uid}catch(e){return res.status(401).json({e:'auth'})}
+  try{const p=await turnCompte(uid);if(p)return res.status(429).json({e:'plafond',p})}
+  catch(e){console.error('turnIce compte',e&&e.message);return res.status(503).json({e:'compte'})}
   try{
     const r=await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/'+encodeURIComponent(TURN_ID.value())+'/credentials/generate-ice-servers',
       {method:'POST',headers:{Authorization:'Bearer '+TURN_TOK.value(),'Content-Type':'application/json'},body:JSON.stringify({ttl:7200})});
