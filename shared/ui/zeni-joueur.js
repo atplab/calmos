@@ -147,7 +147,7 @@ const ZJ = (() => {
 
   /* ---------- compagnons (v2047, demandé : un animal marin débloqué, ou d'un pack, et assez petit) ----------
      [id de l'espèce, pose, x, y, largeur, hauteur du dessin dans le cadre de fishSVG]. Pose : "s" = debout sur le sol,
-     "f" = flotte sans bulle (méduse, demandé), "b" = dans une bulle (tous les autres, quand Zeni voyage sur son étoile : rien sous leurs pattes). Les grands (raies, béluga, lamantin, manchot empereur) restent dans l'aquarium. */
+     "f" = flotte sans bulle (méduse et bébés de la pouponnière, demandé), "b" = dans une bulle (tous les autres, quand Zeni voyage sur son étoile : rien sous leurs pattes). Les grands (raies, béluga, lamantin, manchot empereur) restent dans l'aquarium. */
   const AMIS = [
     ["hippo", "b", 33, -1, 29, 51],
     ["loutre", "s", 3, 10, 81, 30],
@@ -163,10 +163,10 @@ const ZJ = (() => {
     ["bernard", "s", 4, 1, 72, 39],
     ["crevette", "s", 3, 11, 82, 27],
     ["homard", "s", 4, 4, 74, 38, [5, 1, 67, 48]],
-    ["bclown", "b", 4, 2, 66, 42],
-    ["bglobe", "b", 10, 8, 62, 40],
-    ["bhippo", "b", 30, -4, 38, 60],
-    ["braie", "b", 0, 11, 77, 28],
+    ["bclown", "f", 4, 2, 66, 42],
+    ["bglobe", "f", 10, 8, 62, 40],
+    ["bhippo", "f", 30, -4, 38, 60],
+    ["braie", "f", 0, 11, 77, 28],
   ];
   /* crustacés : l'aquarium ne les ajoute à FISH qu'avec leur pack (copie de CRU de boutique-v2.js) */
   const CRU = { crabe: ["Crabe", "#e05a2a", "#fbe8d8"], crevette: ["Crevette nettoyeuse", "#ffc890", "#d8302a"], bernard: ["Bernard-l'ermite", "#f2e6d0", "#d83a24"], homard: ["Homard", "#6b5228", "#d8582a"] };
@@ -211,8 +211,8 @@ const ZJ = (() => {
     const pose0 = q[1],
       pose = vol && "s" === pose0 ? "b" : pose0,
       [bx, by, bw, bh] = "b" === pose && q[6] ? q[6] : q.slice(2, 6),
-      z = "f" === pose ? 29 / bh : "s" === pose ? Math.min(26 / bw, 20 / bh) : Math.min(22.5 / bw, 20 / bh, 23.6 / Math.hypot(bw, bh)),
-      cx = "f" === pose ? -29 : "s" === pose ? -19.2 - (bw * z) / 2 : -31.5,
+      z = "f" === pose ? Math.min(23 / bw, 29 / bh) : "s" === pose ? Math.min(26 / bw, 20 / bh) : Math.min(22.5 / bw, 20 / bh, 23.6 / Math.hypot(bw, bh)),
+      cx = "f" === pose ? Math.min(-29, -18 - (bw * z) / 2) : "s" === pose ? -19.2 - (bw * z) / 2 : -31.5,
       cy = "f" === pose ? -25 : "s" === pose ? 0.6 - (bh * z) / 2 : -33,
       x = cx - (bx + bw / 2) * z,
       y = cy - (by + bh / 2) * z;
@@ -226,7 +226,7 @@ const ZJ = (() => {
       const V = v.split(/[\s,]+/).map(Number);
       return `<svg x="${(x + V[0] * z).toFixed(2)}" y="${(y + V[1] * z).toFixed(2)}" width="${(V[2] * z).toFixed(2)}" height="${(V[3] * z).toFixed(2)}" viewBox="${v}" overflow="visible">`;
     });
-    if ("f" === pose) return (DAMI[cle] = `<g class="zj-ami">${vol ? "" : `<ellipse cx="${cx}" cy=".4" rx="6" ry="1.2" fill="#000" opacity=".12"/>`}<g class="zj-mo">${s}</g></g>`);
+    if ("f" === pose) return (DAMI[cle] = `<g class="zj-ami">${vol ? "" : `<ellipse cx="${cx.toFixed(1)}" cy=".4" rx="6" ry="1.2" fill="#000" opacity=".12"/>`}<g class="zj-mo">${s}</g></g>`);
     return (DAMI[cle] =
       "s" === pose
         ? `<g class="zj-ami"><ellipse cx="${cx.toFixed(1)}" cy=".4" rx="${((bw * z) / 2.4).toFixed(1)}" ry="1.6" fill="#000" opacity=".16"/>${s}</g>`

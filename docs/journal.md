@@ -425,3 +425,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v2054 · gs1307 : Zeni, masque de plongée redessiné à sa demande (vitre claire qui laisse voir les yeux, creux pour le nez, sangle, tuba attaché avec embout et bout rouge).
 - v2055 · gs1308 : Zeni, le coquillage devient une barrette à sa demande (barre dorée, deux perles, petit coquillage au milieu, posée sur le côté de la tête).
 - v2056 · gs1309 : Zeni, compagnons hors de la bulle à sa demande : tortue (nageoires posées), loutre, crevette et homard (HOMARD, redessiné de côté) au sol ; la méduse flotte sans bulle (pose « f »). Sur l'étoile filante, ceux du sol gardent la bulle (auSol, dessinAmi dans zeni-joueur.js).
+- v2057 · gs1310 : Zeni, les 4 bébés de la pouponnière flottent sans bulle (pose « f »), à sa demande.
