@@ -66,7 +66,9 @@ def morceaux(f):
     if len(S) < 4 or not d: return None
     S = sorted(sorted(S, key=lambda s: s[0] - s[1])[:4])  # les 4 plus longs silences, dans l'ordre
     b = [0.0] + [x for s in S for x in s] + [d]
-    return [[round(max(0, b[2 * k] - (0.06 if k else 0)), 2), round(min(d, b[2 * k + 1] + 0.1), 2)] for k in range(5)]
+    m = [[round(max(0, b[2 * k] - (0.06 if k else 0)), 2), round(min(d, b[2 * k + 1] + 0.1), 2)] for k in range(5)]
+    # une réponse dure entre 0,25 et 5 s ; sinon un silence de la question a été pris pour une pause entre réponses
+    return m if all(0.25 <= e - s <= 5 for s, e in m[1:]) and m[0][1] > 0.6 else None
 
 def duree(f):
     p = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True)
