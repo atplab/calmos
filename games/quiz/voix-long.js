@@ -28,12 +28,17 @@ const QZV = (() => {
   let dispo = null,
     dispoP = null;
   const IDX = {};
-  const CK = "qzl-voix-1";
+  /* v2 : phrases recoupées (sons en trop retirés) ; on jette le vieux cache */
+  const CK = "qzl-voix-2";
+  try {
+    window.caches && caches.delete("qzl-voix-1");
+  } catch (e) {}
   /* voix en ligne (voix.json) : liste des ids ; sans réseau, celles qu’on a déjà en cache */
   const essaie = async (b) => {
     const r = await prendre(b + "voix.json", 4000, 1);
     const j = await r.json();
     if (!Array.isArray(j.voix) || !j.voix.length) throw new Error("vide");
+    vjson = j;
     return [b, j];
   };
   const enLigne = () =>
@@ -49,22 +54,31 @@ const QZV = (() => {
         return v && echant ? index(v).then(() => dispo) : dispo;
       })
       .catch(() => ((dispoP = null), (dispo = dispo || new Set()))));
-  async function prendre(u, ms, frais) {
+  /* reseau : le réseau d’abord (voix.json, index.json : une voix incomplète est remplacée par la complète),
+     le cache seulement sans internet ; sinon le cache d’abord (les mp3) */
+  async function prendre(u, ms, reseau) {
+    let c = null;
     try {
-      const c = !frais && window.caches && (await caches.open(CK)),
-        m = c && (await c.match(u));
-      if (m) return m;
+      c = window.caches ? await caches.open(CK) : null;
     } catch (e) {}
+    const garde = async () => (c ? await c.match(u).catch(() => null) : null);
+    if (!reseau) {
+      const m = await garde();
+      if (m) return m;
+    }
     const ac = window.AbortController ? new AbortController() : null,
       t = setTimeout(() => ac && ac.abort(), ms || 6000);
     try {
       const r = await fetch(u, ac ? { signal: ac.signal } : {});
       if (!r.ok) throw new Error("http " + r.status);
       try {
-        const c = window.caches && (await caches.open(CK));
-        c && !/voix\.json$/.test(u) && (await c.put(u, r.clone()));
+        c && !/html/.test(r.headers.get("content-type") || "") && (await c.put(u, r.clone()));
       } catch (e) {}
       return r;
+    } catch (e) {
+      const m = reseau && (await garde());
+      if (m) return m;
+      throw e;
     } finally {
       clearTimeout(t);
     }
@@ -99,7 +113,7 @@ const QZV = (() => {
   const PRET = {};
   const index = (v) =>
     IDX[v] ||
-    (IDX[v] = prendre(BASE + v + "/index.json", 8000, echant)
+    (IDX[v] = prendre(BASE + v + "/index.json", 8000, 1)
       .then((r) => r.json())
       .then((I) => (PRET[v] = I))
       .catch(() => (delete IDX[v], null)));
@@ -197,5 +211,93 @@ const QZV = (() => {
   };
   /* au moins une voix de la langue de l’app est en ligne */
   const ici = () => !!dispo && NOMS[lg()].some((x) => dispo.has(x[0]));
-  return { enLigne, ici, genre, pool, active, choix, nom, suivante, lire, phrase, stop, prepare, NOMS };
+  /* ---------- télécharger la voix choisie pour jouer sans internet (seulement quand le joueur touche le bouton) ---------- */
+  let vjson = null;
+  const PHR = ["x-moi", "x-dm", "x-ok", "x-no", "x-gagne", "x-parti"];
+  const DL = { v: "", n: 0, f: 0, stop: 0, err: "" };
+  const nbVoix = (v) => (vjson && vjson.n && vjson.n[v]) || 0;
+  /* taille : donnée par voix.json (« o ») ou estimée (≈ 37 ko par question, mesuré) */
+  const taille = (v) => (vjson && vjson.o && vjson.o[v]) || nbVoix(v) * 37300;
+  const fait = (v) => {
+    const s = st.get("qzl:vdl", {}) || {};
+    return !!v && !!s[v] && s[v] === nbVoix(v);
+  };
+  const etatDl = () => {
+    const v = choix();
+    return { echant, en: !!DL.v, ici: DL.v === v, f: DL.f, n: DL.n, err: DL.v ? "" : DL.err, fait: fait(v), mo: Math.max(1, Math.round(taille(v) / 1e6)) };
+  };
+  async function telecharger(maj) {
+    const v = active();
+    if (!v || DL.v || echant) return;
+    Object.assign(DL, { v, n: 0, f: 0, stop: 0, err: "" });
+    maj();
+    try {
+      try {
+        navigator.storage && navigator.storage.persist && navigator.storage.persist();
+      } catch (e) {}
+      const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate().catch(() => null) : null;
+      if (est && est.quota && est.quota - est.usage < taille(v) * 1.1) throw Object.assign(new Error("place"), { name: "QuotaExceededError" });
+      delete IDX[v];
+      const I = await index(v);
+      if (!I) throw new Error("reseau");
+      const c = await caches.open(CK);
+      const L = [...Object.keys(I), ...PHR].map((id) => BASE + v + "/" + id + ".mp3");
+      DL.n = L.length;
+      let rate = 0;
+      const Q = L.slice();
+      const un = async () => {
+        while (Q.length && !DL.stop) {
+          const u = Q.shift();
+          if (await c.match(u).catch(() => null)) {
+            DL.f++;
+            continue;
+          }
+          let ok = 0;
+          for (let e = 0; e < 3 && !ok && !DL.stop; e++) {
+            try {
+              const r = await fetch(u);
+              if (!r.ok) throw new Error("http");
+              await c.put(u, r);
+              ok = 1;
+            } catch (x) {
+              if (x && x.name === "QuotaExceededError") throw x;
+              await dort(800);
+            }
+          }
+          ok ? DL.f++ : rate++;
+          maj();
+        }
+      };
+      await Promise.all([un(), un(), un()]);
+      if (!DL.stop) {
+        if (rate) DL.err = "reseau";
+        else {
+          const s = st.get("qzl:vdl", {}) || {};
+          s[v] = Object.keys(I).length;
+          st.set("qzl:vdl", s);
+        }
+      }
+    } catch (e) {
+      DL.stop = 1;
+      DL.err = e && e.name === "QuotaExceededError" ? "place" : "reseau";
+    }
+    DL.v = "";
+    maj();
+  }
+  const arreteDl = () => (DL.stop = 1);
+  /* retire du téléphone les fichiers de la voix choisie */
+  async function retirer() {
+    const v = choix();
+    if (!v || DL.v) return;
+    try {
+      const c = await caches.open(CK),
+        K = await c.keys();
+      await Promise.all(K.filter((r) => r.url.includes("/" + v + "/") && /\.mp3$/.test(r.url)).map((r) => c.delete(r)));
+    } catch (e) {}
+    const s = st.get("qzl:vdl", {}) || {};
+    delete s[v];
+    st.set("qzl:vdl", s);
+    DL.err = "";
+  }
+  return { enLigne, ici, genre, pool, etatDl, telecharger, arreteDl, retirer, active, choix, nom, suivante, lire, phrase, stop, prepare, NOMS };
 })();

@@ -7446,6 +7446,9 @@ body:has(.pg-quiz) .skw {
 /* jokers juste sous les réponses, la place libre reste au-dessus de la foule */
 .qzp.qzl .x-rep{margin-bottom:0 !important}
 .qzp.qzl .qzl-j,.qzp.qzl .qzl-dm{margin-bottom:auto}
+.qzl-dl{position:relative;z-index:3;width:min(100% - 24px,520px);margin:6px auto 0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;padding:4px 6px 4px 16px;color:#cfefff;font:700 12.5px Nunito,sans-serif}
+.qzl-dl button{flex:none;height:32px;padding:0 14px;border-radius:12px;border:2px solid rgba(255,211,106,.8);background:rgba(14,16,80,.6);color:#ffd36a;font:900 13px Nunito,sans-serif;cursor:pointer}
+.qzl-dl button:disabled{opacity:.5;cursor:default}
 
 /* À vos bulles ! (games/quiz/en-ligne.js) : quiz en ligne. Le plateau vient de La Grande Bulle (.qzp) et de .qzl. */
 /* trois onglets en haut du quiz */
@@ -36450,6 +36453,14 @@ Object.assign(LANGUES.en.mots, {
   "Coupée": "Off",
   "Pas encore en ligne": "Not online yet",
   "Recherche…": "Looking…",
+  "Dans cette page d’essai, la voix ne se télécharge pas.": "The voice can’t be downloaded on this test page.",
+  "Téléchargement… {p} %": "Downloading… {p}%",
+  "Téléchargée : elle marche sans internet": "Downloaded: works without internet",
+  "Retirer": "Remove",
+  "Pas assez de place sur le téléphone.": "Not enough space on the phone.",
+  "Arrêté. Touche pour reprendre.": "Stopped. Tap to resume.",
+  "Pour l’entendre sans internet": "To hear it without internet",
+  "Télécharger ({n} Mo)": "Download ({n} MB)",
   "voix de femme": "female voice",
   "voix d’homme": "male voice",
   "Modes du quiz": "Quiz modes",
@@ -73835,12 +73846,17 @@ const QZV = (() => {
   let dispo = null,
     dispoP = null;
   const IDX = {};
-  const CK = "qzl-voix-1";
+  /* v2 : phrases recoupées (sons en trop retirés) ; on jette le vieux cache */
+  const CK = "qzl-voix-2";
+  try {
+    window.caches && caches.delete("qzl-voix-1");
+  } catch (e) {}
   /* voix en ligne (voix.json) : liste des ids ; sans réseau, celles qu’on a déjà en cache */
   const essaie = async (b) => {
     const r = await prendre(b + "voix.json", 4000, 1);
     const j = await r.json();
     if (!Array.isArray(j.voix) || !j.voix.length) throw new Error("vide");
+    vjson = j;
     return [b, j];
   };
   const enLigne = () =>
@@ -73856,22 +73872,31 @@ const QZV = (() => {
         return v && echant ? index(v).then(() => dispo) : dispo;
       })
       .catch(() => ((dispoP = null), (dispo = dispo || new Set()))));
-  async function prendre(u, ms, frais) {
+  /* reseau : le réseau d’abord (voix.json, index.json : une voix incomplète est remplacée par la complète),
+     le cache seulement sans internet ; sinon le cache d’abord (les mp3) */
+  async function prendre(u, ms, reseau) {
+    let c = null;
     try {
-      const c = !frais && window.caches && (await caches.open(CK)),
-        m = c && (await c.match(u));
-      if (m) return m;
+      c = window.caches ? await caches.open(CK) : null;
     } catch (e) {}
+    const garde = async () => (c ? await c.match(u).catch(() => null) : null);
+    if (!reseau) {
+      const m = await garde();
+      if (m) return m;
+    }
     const ac = window.AbortController ? new AbortController() : null,
       t = setTimeout(() => ac && ac.abort(), ms || 6000);
     try {
       const r = await fetch(u, ac ? { signal: ac.signal } : {});
       if (!r.ok) throw new Error("http " + r.status);
       try {
-        const c = window.caches && (await caches.open(CK));
-        c && !/voix\.json$/.test(u) && (await c.put(u, r.clone()));
+        c && !/html/.test(r.headers.get("content-type") || "") && (await c.put(u, r.clone()));
       } catch (e) {}
       return r;
+    } catch (e) {
+      const m = reseau && (await garde());
+      if (m) return m;
+      throw e;
     } finally {
       clearTimeout(t);
     }
@@ -73906,7 +73931,7 @@ const QZV = (() => {
   const PRET = {};
   const index = (v) =>
     IDX[v] ||
-    (IDX[v] = prendre(BASE + v + "/index.json", 8000, echant)
+    (IDX[v] = prendre(BASE + v + "/index.json", 8000, 1)
       .then((r) => r.json())
       .then((I) => (PRET[v] = I))
       .catch(() => (delete IDX[v], null)));
@@ -74004,7 +74029,95 @@ const QZV = (() => {
   };
   /* au moins une voix de la langue de l’app est en ligne */
   const ici = () => !!dispo && NOMS[lg()].some((x) => dispo.has(x[0]));
-  return { enLigne, ici, genre, pool, active, choix, nom, suivante, lire, phrase, stop, prepare, NOMS };
+  /* ---------- télécharger la voix choisie pour jouer sans internet (seulement quand le joueur touche le bouton) ---------- */
+  let vjson = null;
+  const PHR = ["x-moi", "x-dm", "x-ok", "x-no", "x-gagne", "x-parti"];
+  const DL = { v: "", n: 0, f: 0, stop: 0, err: "" };
+  const nbVoix = (v) => (vjson && vjson.n && vjson.n[v]) || 0;
+  /* taille : donnée par voix.json (« o ») ou estimée (≈ 37 ko par question, mesuré) */
+  const taille = (v) => (vjson && vjson.o && vjson.o[v]) || nbVoix(v) * 37300;
+  const fait = (v) => {
+    const s = st.get("qzl:vdl", {}) || {};
+    return !!v && !!s[v] && s[v] === nbVoix(v);
+  };
+  const etatDl = () => {
+    const v = choix();
+    return { echant, en: !!DL.v, ici: DL.v === v, f: DL.f, n: DL.n, err: DL.v ? "" : DL.err, fait: fait(v), mo: Math.max(1, Math.round(taille(v) / 1e6)) };
+  };
+  async function telecharger(maj) {
+    const v = active();
+    if (!v || DL.v || echant) return;
+    Object.assign(DL, { v, n: 0, f: 0, stop: 0, err: "" });
+    maj();
+    try {
+      try {
+        navigator.storage && navigator.storage.persist && navigator.storage.persist();
+      } catch (e) {}
+      const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate().catch(() => null) : null;
+      if (est && est.quota && est.quota - est.usage < taille(v) * 1.1) throw Object.assign(new Error("place"), { name: "QuotaExceededError" });
+      delete IDX[v];
+      const I = await index(v);
+      if (!I) throw new Error("reseau");
+      const c = await caches.open(CK);
+      const L = [...Object.keys(I), ...PHR].map((id) => BASE + v + "/" + id + ".mp3");
+      DL.n = L.length;
+      let rate = 0;
+      const Q = L.slice();
+      const un = async () => {
+        while (Q.length && !DL.stop) {
+          const u = Q.shift();
+          if (await c.match(u).catch(() => null)) {
+            DL.f++;
+            continue;
+          }
+          let ok = 0;
+          for (let e = 0; e < 3 && !ok && !DL.stop; e++) {
+            try {
+              const r = await fetch(u);
+              if (!r.ok) throw new Error("http");
+              await c.put(u, r);
+              ok = 1;
+            } catch (x) {
+              if (x && x.name === "QuotaExceededError") throw x;
+              await dort(800);
+            }
+          }
+          ok ? DL.f++ : rate++;
+          maj();
+        }
+      };
+      await Promise.all([un(), un(), un()]);
+      if (!DL.stop) {
+        if (rate) DL.err = "reseau";
+        else {
+          const s = st.get("qzl:vdl", {}) || {};
+          s[v] = Object.keys(I).length;
+          st.set("qzl:vdl", s);
+        }
+      }
+    } catch (e) {
+      DL.stop = 1;
+      DL.err = e && e.name === "QuotaExceededError" ? "place" : "reseau";
+    }
+    DL.v = "";
+    maj();
+  }
+  const arreteDl = () => (DL.stop = 1);
+  /* retire du téléphone les fichiers de la voix choisie */
+  async function retirer() {
+    const v = choix();
+    if (!v || DL.v) return;
+    try {
+      const c = await caches.open(CK),
+        K = await c.keys();
+      await Promise.all(K.filter((r) => r.url.includes("/" + v + "/") && /\.mp3$/.test(r.url)).map((r) => c.delete(r)));
+    } catch (e) {}
+    const s = st.get("qzl:vdl", {}) || {};
+    delete s[v];
+    st.set("qzl:vdl", s);
+    DL.err = "";
+  }
+  return { enLigne, ici, genre, pool, etatDl, telecharger, arreteDl, retirer, active, choix, nom, suivante, lire, phrase, stop, prepare, NOMS };
 })();
 
 /* Qui veut gagner des bulles ? (mode long du quiz, maquettes validées « 1. accueil » à « 7. victoire »).
@@ -74134,6 +74247,25 @@ function pQuizLong() {
     voixVue === 1
       ? `<button class="qzl-voix" data-a="qlVoix"><span><i aria-hidden="true">${QZV.choix() ? "🔊" : "🔇"}</i>${T("Voix de Zeni")}</span><b>${QZV.choix() ? `${T(QZV.nom())} <i class="qzl-g" role="img" aria-label="${QZV.genre()[1]}">${QZV.genre()[0]}</i>` : T("Coupée")}</b></button>`
       : `<button class="qzl-voix" disabled><span><i aria-hidden="true">🔇</i>${T("Voix de Zeni")}</span><b class="qzl-vx">${voixVue === 2 ? T("Pas encore en ligne") : T("Recherche…")}</b></button>`;
+  /* télécharger la voix choisie (jouer sans internet) : seulement quand le joueur touche */
+  const dlLigne = () => {
+    if (voixVue !== 1 || !QZV.choix()) return "";
+    const E = QZV.etatDl();
+    const l = (t, b) => `<div class="qzl-dl"><span>${t}</span>${b || ""}</div>`;
+    if (E.echant) return l(T("Dans cette page d’essai, la voix ne se télécharge pas."));
+    if (E.ici) return l(T("Téléchargement… {p} %", { p: E.n ? Math.floor((E.f * 100) / E.n) : 0 }), `<button data-a="qlDlStop">${T("Annuler")}</button>`);
+    if (E.fait) return l(`✓ ${T("Téléchargée : elle marche sans internet")}`, `<button data-a="qlDlRet">${T("Retirer")}</button>`);
+    const err = E.err === "place" ? T("Pas assez de place sur le téléphone.") : E.err ? T("Arrêté. Touche pour reprendre.") : T("Pour l’entendre sans internet");
+    return l(err, `<button data-a="qlDl"${E.en ? " disabled" : ""}>⬇ ${T("Télécharger ({n} Mo)", { n: E.mo })}</button>`);
+  };
+  let tDl = 0;
+  const majDl = () => {
+    if (tDl) return;
+    tDl = setTimeout(() => {
+      tDl = 0;
+      ecranA === "acc" && $(".qzp.qzl") && montrer(1);
+    }, 400);
+  };
   QZV.enLigne().then(() => {
     voixVue = QZV.ici() ? 1 : 2;
     ecranA === "acc" && $(".qzp.qzl") && montrer(1);
@@ -74142,7 +74274,7 @@ function pQuizLong() {
     const bq = +st.get("qzl:bq", 0) || 0,
       bb = +st.get("qzl:bb", 0) || 0;
     const li = (n, t) => `<li><b>${n}</b><span>${t}</span></li>`;
-    return `${qzModes("l")}${QZP.bulle("ask", T("Qui veut gagner").toUpperCase())}<div class="x-dit qzl-grand qzl-regles"><div class="qzl-acc"><h2>${T("Qui veut gagner des bulles ?")}</h2><ul>${li(15, T("questions, de plus en plus dures"))}${li(2, T("paliers, aux questions 5 et 10"))}${li(3, T("jokers, une fois par partie"))}${li(BU, T("Au palier, repars avec tes bulles ou risque-les"))}</ul></div></div>${voixLigne()}<div class="x-sp"></div><div class="qzl-accb"><button class="re x-sv x-sv0 qzl-go" data-a="qlGo"><span>${P ? T("Reprendre : question {n}", { n: P.i + 1 }) : T("Commencer")}</span>${CHEV}</button>${bq ? `<p class="qzl-best">${T("Ton meilleur : {q} sur 15, {b} bulles", { q: bq, b: bb })}</p>` : ""}</div>`;
+    return `${qzModes("l")}${QZP.bulle("ask", T("Qui veut gagner").toUpperCase())}<div class="x-dit qzl-grand qzl-regles"><div class="qzl-acc"><h2>${T("Qui veut gagner des bulles ?")}</h2><ul>${li(15, T("questions, de plus en plus dures"))}${li(2, T("paliers, aux questions 5 et 10"))}${li(3, T("jokers, une fois par partie"))}${li(BU, T("Au palier, repars avec tes bulles ou risque-les"))}</ul></div></div>${voixLigne()}${dlLigne()}<div class="x-sp"></div><div class="qzl-accb"><button class="re x-sv x-sv0 qzl-go" data-a="qlGo"><span>${P ? T("Reprendre : question {n}", { n: P.i + 1 }) : T("Commencer")}</span>${CHEV}</button>${bq ? `<p class="qzl-best">${T("Ton meilleur : {q} sur 15, {b} bulles", { q: bq, b: bb })}</p>` : ""}</div>`;
   };
   const ecranEch = () => {
     const rows = QZLG.map((g, k) => {
@@ -74269,6 +74401,9 @@ function pQuizLong() {
       montrer(1);
       n !== "off" && QZV.phrase("x-moi");
     },
+    qlDl: () => ecranA === "acc" && QZV.telecharger(majDl),
+    qlDlStop: () => QZV.arreteDl(),
+    qlDlRet: () => ecranA === "acc" && QZV.retirer().then(() => montrer(1)),
     qa: (v) => {
       if (ecranA !== "q" || P.e !== "q" || qc) return;
       const k = +v;
@@ -119188,7 +119323,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2032 · gs1285";
+const APPV = "v2033 · gs1286";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -183588,6 +183723,7 @@ body.calm.xs-medit .znvw::after {
     ["2026-12-21", "c", "🌿", "Jardin : les boutons du bas et les plantes répondent de nouveau quand tu les touches."],
     ["2026-12-21", "c", "🌿", "Jardin : boutons du bas comme ceux de l’aquarium, et l’eau du lagon comme sur la maquette (reflets ondulants, petites particules)."],
     ["2026-12-21", "n", "🐠", "Jardin : les poissons de l’aquarium viennent en visite, un carnet, du plancton gagné en jouant, des couleurs rares et 4 jardins à ouvrir."],
+    ["2026-12-22", "n", "🎙️", "Qui veut gagner des bulles : télécharge la voix de Zeni pour l’entendre sans internet."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses.", "Bouteilles à la mer"],

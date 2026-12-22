@@ -78,6 +78,7 @@
     ["2026-12-21", "c", "🌿", "Jardin : les boutons du bas et les plantes répondent de nouveau quand tu les touches."],
     ["2026-12-21", "c", "🌿", "Jardin : boutons du bas comme ceux de l’aquarium, et l’eau du lagon comme sur la maquette (reflets ondulants, petites particules)."],
     ["2026-12-21", "n", "🐠", "Jardin : les poissons de l’aquarium viennent en visite, un carnet, du plancton gagné en jouant, des couleurs rares et 4 jardins à ouvrir."],
+    ["2026-12-22", "n", "🎙️", "Qui veut gagner des bulles : télécharge la voix de Zeni pour l’entendre sans internet."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses.", "Bouteilles à la mer"],

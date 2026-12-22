@@ -113,3 +113,6 @@
 /* jokers juste sous les réponses, la place libre reste au-dessus de la foule */
 .qzp.qzl .x-rep{margin-bottom:0 !important}
 .qzp.qzl .qzl-j,.qzp.qzl .qzl-dm{margin-bottom:auto}
+.qzl-dl{position:relative;z-index:3;width:min(100% - 24px,520px);margin:6px auto 0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;padding:4px 6px 4px 16px;color:#cfefff;font:700 12.5px Nunito,sans-serif}
+.qzl-dl button{flex:none;height:32px;padding:0 14px;border-radius:12px;border:2px solid rgba(255,211,106,.8);background:rgba(14,16,80,.6);color:#ffd36a;font:900 13px Nunito,sans-serif;cursor:pointer}
+.qzl-dl button:disabled{opacity:.5;cursor:default}

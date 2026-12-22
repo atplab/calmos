@@ -35,7 +35,10 @@ jobs:
           OTA: ${{ secrets.OTA_JETON }}
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
+          pip install -q numpy 2>/dev/null || pip install -q --break-system-packages numpy || true
           cd outils/voix-quiz
+          # « refaire » : { voix: [ids] } questions refaites morceau par morceau (douteux de nettoie.json)
+          python3 -c "import json;json.dump(json.load(open('lancer.json')).get('refaire',{}),open('refaire.json','w'))"
           L=$(python3 -c "import json;print(json.load(open('lancer.json'))['limite'])")
           E=$(python3 -c "import json;print(json.load(open('lancer.json')).get('essai',0))")
           if [ "$E" != "0" ]; then python3 -c "
@@ -43,7 +46,7 @@ jobs:
           for l in ('fr','en'): t[l]=dict(list(t[l].items())[:e])
           json.dump(t,open('textes.json','w'))"; fi
           for v in $(python3 -c "import json;print(' '.join(json.load(open('lancer.json'))['voix']))"); do
-            LIMITE=$L COMPTE=$GITHUB_WORKSPACE/compte.txt python3 generer.py $v $GITHUB_WORKSPACE/sortie/$v || echo "::warning::voix $v arrêtée"
+            REFAIRE=refaire.json LIMITE=$L COMPTE=$GITHUB_WORKSPACE/compte.txt python3 generer.py $v $GITHUB_WORKSPACE/sortie/$v || echo "::warning::voix $v arrêtée"
             # chaque voix est mise en ligne dès qu'elle est finie (voix.json ne l'annonce que si elle est complète)
             T="$OTA" sh publier.sh $GITHUB_WORKSPACE/sortie || echo "::warning::mise en ligne ratée après $v"
           done

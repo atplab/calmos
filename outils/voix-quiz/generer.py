@@ -111,6 +111,31 @@ def compacte(f, m):
     os.replace(g, f)
     return n
 
+# contrôle des sons en trop (nettoie.py) : une réponse beaucoup trop longue pour son texte, ou vide, est refaite morceau par morceau
+try:
+    import numpy  # noqa
+    import nettoie as NT
+except Exception as e:
+    NT = None; print("contrôle des sons désactivé :", e, flush=True)
+REGLE = [None]
+def suspecte(qid, txt):
+    if not NT: return False
+    if REGLE[0] is None and len(index) >= 150:
+        try: REGLE[0] = NT.regle(OUT, T[lang], index)[0]
+        except Exception: REGLE[0] = False
+    a, b = REGLE[0] or ((0.51, 0.0183) if lang == "fr" else (0.45, 0.02))
+    e = NT.env(os.path.join(OUT, qid + ".mp3"))
+    for k in range(1, 5):
+        j, dt = NT.coupe(NT.blobs(e, *index[qid][k]), a + b * NT.lettres(txt[k]))
+        if dt: return True
+    return False
+# REFAIRE = fichier json { voix: [ids] ou "auto" } : ces questions sont refaites morceau par morceau (sons en trop repérés à la publication)
+RF = os.environ.get("REFAIRE", "")
+refaire = json.load(open(RF)).get(v, []) if RF and os.path.exists(RF) else []
+# « auto » : on cherche nous-mêmes les questions dont une réponse est trop longue pour son texte
+refaire = {q for q in index if q in T[lang] and suspecte(q, T[lang][q])} if refaire == "auto" else set(refaire)
+refaire and print(v, ":", len(refaire), "questions à refaire morceau par morceau", flush=True)
+for q in refaire: index.pop(q, None)
 ok = saute = 0
 for k, t in T["phrases"][lang].items():
     f = os.path.join(OUT, k + ".mp3")
@@ -121,15 +146,24 @@ for qid, txt in T[lang].items():
     if qid in index: continue
     n = sum(len(x) for x in txt)
     if compte + n > LIM: print("Limite du mois atteinte :", compte, flush=True); break
-    a = tts(txt); compte += n
-    if not a: saute += 1; continue
-    f = os.path.join(OUT, qid + ".mp3"); open(f, "wb").write(a)
-    m = morceaux(f, txt)
+    f = os.path.join(OUT, qid + ".mp3")
+    m = None
+    if qid not in refaire:
+        a = tts(txt); compte += n
+        if not a: saute += 1; continue
+        open(f, "wb").write(a)
+        m = morceaux(f, txt)
+        if m:
+            m = index[qid] = compacte(f, m)
+            if suspecte(qid, txt):
+                print("sons en trop, morceaux séparés :", qid, flush=True); m = None
+                if compte + n > LIM: print("Limite du mois atteinte :", compte, flush=True); break
+        else: print("silences mal repérés, morceaux séparés :", qid, flush=True)
     if not m:
-        os.remove(f); print("silences mal repérés, morceaux séparés :", qid, flush=True)
+        os.path.exists(f) and os.remove(f); index.pop(qid, None)
         m = separe(qid, txt)
         if not m: saute += 1; continue
-    m = compacte(f, m)
+        m = compacte(f, m)
     index[qid] = m; ok += 1
     if ok % 10 == 0:
         json.dump(index, open(IDX, "w"), separators=(",", ":")); open(CPT, "w").write(str(compte)); print(v, ok, "faites,", compte, "caractères", flush=True)
