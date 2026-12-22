@@ -1,5 +1,5 @@
 /* Nouvelle boutique de l'aquarium (étape 6, déc. 2026 ; maquette validée par l'utilisateur : mélange A + C).
-   Feuille qui monte du bas, 5 sections en bulles illustrées (Poissons, Décors, Plantes et coraux, Spéciaux, Packs),
+   Feuille qui monte du bas, 5 sections en bulles illustrées (Poissons, Décorations, Trouvailles, Spéciaux, Packs),
    fond qui change de teinte et de motif selon la section, cartes sur 3 rangées (2 en tablette) qui défilent
    vers la droite sans pages, fond de l'aquarium d'origine derrière chaque carte, tri en bas par aquarium
    (ou par catégorie dans Spéciaux). À l'ouverture, la boutique se place sur les derniers objets débloqués.
@@ -7,7 +7,7 @@
    Les jardins gardent l'ancienne boutique. Mode calme : fondus seulement, motifs immobiles. */
 (() => {
   if (typeof aqPanel !== "function") return;
-  const SHOP = ["fish", "deco", "mar", "spe", "pack"]; /* v1750 : plantes et coraux fusionnés dans Décorations, onglet Animaux marins */
+  const SHOP = ["fish", "deco", "cur", "spe", "pack"]; /* v2039 (demandé) : animaux marins dans Poissons, décors sans thème dans Trouvailles */
   const calme = () => document.body.classList.contains("calm");
   const jardin = () => !!document.querySelector(".aqfs.gdn");
 
@@ -87,7 +87,21 @@
   const cat = (x) =>
     x.sem ? "se" : x.pk ? "pk" : x.pe || x.ch ? "pe" : x.lk || x.ev || x.ad || ["xmas", "winter"].includes(x.g) ? "no" : x.sl ? "hi" : x.gl || x.xx ? "ga" : "no";
   const niveau = () => (window.AQXP ? AQXP.niveau().L : 1);
-  const marin = (x) => (typeof aqFC === "function" ? "mar" === aqFC(x) : !!x.mar);
+  /* v2040 : décor « du thème » (onglet Décorations) = dans l'harmonie d'un aquarium (AQHARM) sans être dans AQHORS
+     (plantes, coraux, patinoire), voir themes.js. Tous les autres vont dans Trouvailles, sans rien à déclarer. */
+  let AVT = null;
+  const duTheme = (x) => {
+    if (!window.AQHARM) return !0;
+    AVT || (AVT = new Set(Object.values(AQHARM).flat().filter((i) => !(window.AQHORS || []).includes(i))));
+    return AVT.has(x.id);
+  };
+  /* v2042 (demandé) : Trouvailles, même fond de sable pour toutes les cartes (CSS .tr-pl, .tr-ob) et filtre par genre */
+  const TRV = [
+    ["pl", "Plantes et coraux", "corail", ["#ffd0dc", "#d8688c"]],
+    ["ob", "Objets", "canard", ["#dff5b0", "#5fae4a"]],
+  ];
+  const genre = (x) => "tr-" + ((window.AQPLANTES || []).includes(x.id) ? "pl" : "ob");
+  const PRE = { spe: "s-", cur: "tr-" };
 
   /* état d'un objet : null = caché ; sinon {k: buy|own|lk|pack, txt, sil, nom} */
   function etat(x, t, e) {
@@ -141,7 +155,7 @@
   const TABS = [
     ["fish", "Poissons", () => FS("rouge"), ["#ffe08a", "#f39a3a"]],
     ["deco", "Décorations", () => DS("chateau"), ["#9fe0ff", "#3a86d6"]],
-    ["mar", "Animaux marins", () => FS("tortue"), ["#a8f0e0", "#2aa08e"]],
+    ["cur", "Trouvailles", () => DS("canard"), ["#dff5b0", "#5fae4a"]],
     ["spe", "Spéciaux", () => STAR, ["#e0c6ff", "#8a5ee0"]],
     ["pack", "Packs", () => GIFT, ["#ffc2d4", "#e2587e"]],
   ];
@@ -199,8 +213,20 @@
       )}</g></svg>`,
   };
 
-  MOT.mar = MOT.pco;
-  TOP.mar = TOP.pco;
+  /* Trouvailles : montgolfières, notes et parapluies à la dérive */
+  MOT.cur = () =>
+    `<svg viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice"><g class="bqm-nage" fill="#f4ffd8">${R(
+      [[300, 14, 1, 0], [196, 74, 0.6, 1], [22, 596, 0.9, 2], [330, 560, 1.15, 0], [210, 634, 0.8, 1], [120, 652, 0.6, 2]],
+      ([x, y, k, f]) =>
+        `<g transform="translate(${x} ${y}) scale(${k})" opacity=".2">${
+          [
+            '<path d="M20 0c13 0 21 9 21 20 0 10-9 17-13 25H12C8 37-1 30-1 20-1 9 7 0 20 0zM13 49h14v3H13zM14 54h12v8a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3z"/>',
+            '<path d="M12 4l24-4v30a7 6 0 1 1-4-5V10L16 13v23a7 6 0 1 1-4-5z"/>',
+            '<path d="M0 24C2 8 12 0 24 0s22 8 24 24c-4-4-10-4-13 0-3-4-8-4-11 0-3-4-8-4-11 0-3-4-9-4-13 0zM22.5 24h3v20a7 7 0 0 1-14 0h3a4 4 0 0 0 8 0z"/>',
+          ][f]
+        }</g>`,
+    )}</g></svg>`;
+  TOP.cur = TOP.pco;
   MOT.aq = MOT.deco;
   TOP.aq = TOP.fish;
 
@@ -238,7 +264,7 @@
   };
 
   /* ---------- état de la boutique ---------- */
-  const S = { tab: "fish", f: { fish: "t", deco: "t", mar: "t", spe: "t" }, sx: {}, frais: 0 };
+  const S = { tab: "fish", f: { fish: "t", deco: "t", cur: "t", spe: "t" }, sx: {}, frais: 0 };
   window.BQ = S;
 
   function cartes(tab, e) {
@@ -257,9 +283,9 @@
       const RG = { buy: 0, own: 1, pack: 2, lk: 3 };
       return L.map((o, i) => [o, i]).sort((a, b) => RG[a[0].et.k] - RG[b[0].et.k] || a[1] - b[1]).map(([o]) => o);
     }
-    if ("fish" === tab || "mar" === tab)
-      FISH.filter((x) => !speF(x) && ("mar" === tab) === marin(x)).forEach((x) => add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f")));
-    else DECO.filter((x) => !speD(x)).forEach((x) => add(x, "d", etat(x, "d", e), "m-" + theme(x, "d"), NMT[theme(x, "d")], lvl(x, "d")));
+    if ("fish" === tab)
+      FISH.filter((x) => !speF(x)).forEach((x) => add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f")));
+    else DECO.filter((x) => !speD(x) && ("deco" === tab) === duTheme(x)).forEach((x) => add(x, "d", etat(x, "d", e), "cur" === tab ? genre(x) : "m-" + theme(x, "d"), NMT[theme(x, "d")], lvl(x, "d")));
     return ordre(L);
   }
   /* v1750 (demandé) : en haut, les derniers objets débloqués puis les 1 à 3 à venir (verrouillés, niveau + 2 au plus),
@@ -293,6 +319,10 @@
         ks.map(([k, nm, f, c]) => [k, nm, `<b class="spc" style="--c1:${c[0]};--c2:${c[1]}">${f.indexOf("d:") ? FS(f) : DS(f.slice(2))}</b>`]),
       );
     }
+    if ("cur" === tab)
+      return [["t", "Tout", '<b class="all"></b>']].concat(
+        TRV.filter(([k]) => L.some((o) => o.m === "tr-" + k)).map(([k, nm, d, c]) => [k, nm, `<b class="spc" style="--c1:${c[0]};--c2:${c[1]}">${DS(d)}</b>`]),
+      );
     const ms = TH.filter(([m]) => L.some((o) => o.m === "m-" + m));
     return [["t", "Tout", '<b class="all"></b>']].concat(ms.map(([m, nm]) => [m, nm, `<b class="vg m-${m}"></b>`]));
   }
@@ -546,7 +576,7 @@ ${pkAchat(k, 1)}
       F = filtres(tab, tous);
     F.some(([k]) => k === S.f[tab]) || (S.f[tab] = "t");
     const fk = S.f[tab],
-      L = "t" === fk ? tous : tous.filter((o) => o.m === ("spe" === tab ? "s-" : "m-") + fk);
+      L = "t" === fk ? tous : tous.filter((o) => o.m === (PRE[tab] || "m-") + fk);
     const old = C.querySelector(".bqg"),
       memeVue = old && old.dataset.v === tab + ":" + fk && !S.frais,
       sx = memeVue ? old.scrollTop : 0;
@@ -653,7 +683,7 @@ ${pkAchat(k, 1)}
   const IVT = [
     ["fish", "Poissons", () => FS("rouge"), ["#ffe08a", "#f39a3a"], "fish", "bqit"],
     ["deco", "Décorations", () => DS("chateau"), ["#9fe0ff", "#3a86d6"], "deco", "bqit"],
-    ["mar", "Animaux marins", () => FS("tortue"), ["#a8f0e0", "#2aa08e"], "mar", "bqit"],
+    ["cur", "Trouvailles", () => DS("canard"), ["#dff5b0", "#5fae4a"], "cur", "bqit"],
     ["spe", "Spécial", () => STAR, ["#e0c6ff", "#8a5ee0"], "spe", "bqit"],
     ["aq", "Mon aquarium", () => HUB, ["#bfe6ff", "#3f7fcf"], "aq", "bqit"],
   ];
@@ -666,7 +696,7 @@ ${pkAchat(k, 1)}
     vignettes(1);
     const e = aqRead(),
       nm = aqNames(e),
-      tous = { fish: [], deco: [], mar: [], spe: [], aq: [] };
+      tous = { fish: [], deco: [], cur: [], spe: [], aq: [] };
     /* v1794 : un poisson de pack possédé mais absent du catalogue (pack non encore reconnu au chargement) y est remis */
     Object.keys(e.f).forEach((id) => {
       if (!e.f[id] || FISH.some((x) => x.id === id)) return;
@@ -676,12 +706,12 @@ ${pkAchat(k, 1)}
     FISH.filter((x) => e.f[x.id]).forEach((x) => {
       const aw = e.f[x.id].on ? null : ailleurs("f", x.id),
         s = e.f[x.id].on ? "here" : aw ? "away" : "stored";
-      tous[speF(x) ? "spe" : marin(x) ? "mar" : "fish"].push({ x, t: "f", s, aw, nom: nm[x.id] || x.n, m: speF(x) ? "s-" + cat(x) : "m-" + theme(x, "f"), lv: lvl(x, "f") });
+      tous[speF(x) ? "spe" : "fish"].push({ x, t: "f", s, aw, nom: nm[x.id] || x.n, m: speF(x) ? "s-" + cat(x) : "m-" + theme(x, "f"), lv: lvl(x, "f") });
     });
     DECO.filter((x) => void 0 !== e.d[x.id]).forEach((x) => {
       const aw = e.d[x.id] ? null : ailleurs("d", x.id),
         s = e.d[x.id] ? "here" : aw ? "away" : "stored";
-      tous[speD(x) ? "spe" : "deco"].push({ x, t: "d", s, aw, nom: x.n, c: (e.dc && e.dc[x.id]) || 0, m: speD(x) ? "s-" + cat(x) : "m-" + theme(x, "d"), lv: lvl(x, "d") });
+      tous[speD(x) ? "spe" : duTheme(x) ? "deco" : "cur"].push({ x, t: "d", s, aw, nom: x.n, c: (e.dc && e.dc[x.id]) || 0, m: speD(x) ? "s-" + cat(x) : duTheme(x) ? "m-" + theme(x, "d") : genre(x), lv: lvl(x, "d") });
     });
     tous[IV.tab] || (IV.tab = "fish");
     const C = coque("bqi", "Inventaire", IVT, IV.tab);
@@ -698,7 +728,7 @@ ${pkAchat(k, 1)}
     const O = { here: 0, stored: 1, away: 2 },
       vus = L.filter((o) => "all" === IV.f || o.s === IV.f).sort((a, b) => O[a.s] - O[b.s] || b.lv - a.lv);
     /* décorations : déplacer / remettre (les chiffres de l'aquarium sont dans l'onglet « Mon aquarium ») */
-    const haut = "deco" === IV.tab ? `<div class="bqhaut"><div class="bqia">${DEPL(e)}</div></div>` : "",
+    const haut = "deco" === IV.tab || "cur" === IV.tab ? `<div class="bqhaut"><div class="bqia">${DEPL(e)}</div></div>` : "",
       h0 = C.querySelector(".bqhaut");
     h0 ? (haut ? (h0.outerHTML = haut) : h0.remove()) : haut && C.insertAdjacentHTML("afterbegin", haut);
     const cartesH = vus
@@ -853,7 +883,7 @@ ${pkAchat(k, 1)}
     const _o = aqOpenSh;
     aqOpenSh = function (k) {
       const sh = $("#aqsh");
-      sh && !sh.classList.contains("open") && SHOP.includes(k) && ((S.frais = 1), (S.f = { fish: "t", deco: "t", mar: "t", spe: "t" }));
+      sh && !sh.classList.contains("open") && SHOP.includes(k) && ((S.frais = 1), (S.f = { fish: "t", deco: "t", cur: "t", spe: "t" }));
       /* v1794 : l'inventaire rouvre sur « Tout » (un tri « Ici » gardé cachait des poissons possédés) */
       sh && !sh.classList.contains("open") && "inv" === k && ((IV.f = "all"), (IV.arm = null));
       SHOP.includes(k) && !jardin() && vignettes(1);

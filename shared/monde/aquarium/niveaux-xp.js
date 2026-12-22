@@ -138,13 +138,14 @@
     "fusee",
   ];
   /* deuxième décor de chaque niveau (demandé, déc. 2026) : même prix que le premier. Lagon (niveaux 1–10), Atlantide (11–20),
-     Jardin zen (21–30), Grotte abyssale (31–40), Grand récif (41–50). Pas compté dans la migration d'XP (décors arrivés après elle). */
+     Jardin zen (21–30), Grotte abyssale (31–40), Grand récif (41–50). Pas compté dans la migration d'XP (décors arrivés après elle).
+     v2040 (demandé) : un décor du thème et un autre par niveau ; si DN[L] est une plante, un corail ou la patinoire, DN2[L] est du thème. */
   const DN2 = [
-    "canard", "masque", "moulin", "xylophone", "bocal", "paillote", "glaces", "photo", "phare", "montgolfiere",
+    "masque", "canard", "moulin", "paillote", "bocal", "xylophone", "glaces", "photo", "phare", "montgolfiere",
     "olivier", "cafe", "sousmarin", "velo", "sablier", "gramophone", "colonne", "poste", "papyrus", "bibliotheque",
-    "pelote", "bascule", "hamac", "erable", "carillon", "koinobori", "theatre", "nuage", "glycine", "the",
-    "scaphandre", "lanternefleur", "fougerelune", "camping", "bathysphere", "orgue", "cinema", "kaleidoscope", "fossile", "porte",
-    "bouee", "panneau", "lavage", "train", "repaire", "hydravion", "ronde", "manege", "immeuble", "baleine",
+    "pelote", "bascule", "koinobori", "erable", "carillon", "hamac", "theatre", "nuage", "the", "glycine",
+    "scaphandre", "lanternefleur", "bathysphere", "camping", "fougerelune", "fossile", "cinema", "kaleidoscope", "orgue", "porte",
+    "bouee", "panneau", "train", "lavage", "repaire", "hydravion", "ronde", "baleine", "immeuble", "manege",
   ];
   const r5 = (x) => 5 * Math.round(x / 5),
     r10 = (x) => 10 * Math.round(x / 10);
@@ -172,6 +173,11 @@
     const D = DECO.find((d) => d.id === id);
     NIVD[id] = i + 1;
     if (D) ((D.p = r5(0.5 * xpN(i + 1))), (D.n2 = 1), (D.mo = "abcdef"[Math.min(4, Math.floor(i / 10))]));
+  });
+  /* v2040 : décors descendus d'un niveau ou plus ; le bonus de bulles reste celui de la v2038, pour que personne ne perde rien */
+  Object.entries({ masque: 55, paillote: 140, koinobori: 405, the: 425, bathysphere: 455, fossile: 475, train: 500, baleine: 535 }).forEach(([id, b]) => {
+    const D = DECO.find((d) => d.id === id);
+    D && (D.pb = b);
   });
   /* décors spéciaux (avec leur animal) : achetés au niveau spe, 65 % de l'XP du niveau (plus offerts) */
   DECO.forEach((d) => d.spe && ((NIVD[d.id] = d.spe), (SPE[d.id] = d.spe), (d.p = r5(0.65 * xpN(d.spe)))));
@@ -257,7 +263,7 @@
       fermerCarte();
       try {
         $(".aqfs") || aquaScreen();
-        aqTabTo(F && typeof aqFC === "function" && "mar" === aqFC(F) ? "mar" : "fish"); /* v1750 : animaux marins dans leur onglet */
+        aqTabTo("fish"); /* v2039 : les animaux marins sont avec les poissons */
         setTimeout(() => {
           const b = F && (document.querySelector(`#aqsh.bq2 .bqc[data-k="f:${F.id}"]`) || document.querySelector(`#aql [data-v="f:${F.id}"]`)),
             i = b && b.closest(".bqc,.ai");

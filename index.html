@@ -37005,6 +37005,8 @@ Object.assign(LANGUES.en.mots, {
   "Poissons": "Fish",
   "Animal marin": "Sea animal",
   "Animaux marins": "Sea animals",
+  "Trouvailles": "Finds",
+  "Plantes et coraux": "Plants & corals",
   "Décor": "Decoration",
   "Décoration": "Decoration",
   "Décorations": "Decorations",
@@ -44019,6 +44021,7 @@ Object.assign(LANGUES.en.mots, {
   "Le bocal brille de toutes ses décorations de Noël.": "The jar shines with all its Christmas decorations.",
   "Le bocal déborde de couleurs, quelle belle récolte !": "The jar is bursting with color, what a harvest!",
   "Coquillage": "Seashell",
+  "Aquarium : la boutique et l’inventaire sont mieux rangés. Les animaux marins sont avec les poissons, « Décorations » garde celles du thème des aquariums, et « Trouvailles » réunit les plantes, les coraux et les objets surprenants. Presque chaque niveau ajoute une nouveauté dans les deux.": "Aquarium: the shop and the inventory are better organized. Sea animals are now with the fish, “Decorations” keeps the ones that match the aquarium themes, and “Finds” gathers plants, corals and surprising objects. Almost every level adds something new to both.",
   "Aquarium : 50 nouvelles décorations, une de plus à chaque niveau de 1 à 50. Un xylophone où chaque coquillage joue sa note, un phare qui s’allume le soir, un appareil qui prend tes poissons en photo, un gramophone, un sous-marin, un théâtre d’ombres, une porte qui change de ciel, une station de lavage et un hamac pour tes poissons… Touche-les !": "Aquarium: 50 new decorations, one more at each level from 1 to 50. A xylophone where every shell plays its own note, a lighthouse that lights up in the evening, a camera that takes photos of your fish, a gramophone, a submarine, a shadow theater, a door that changes skies, a wash and a hammock for your fish… Tap them!",
   "Aquarium : les poissons prennent vie. Les cardinaux, les danios et les poissons-hachettes nagent en bancs, deux poissons jouent parfois à se poursuivre, d’autres se reposent près des plantes, fouillent au pied des rochers ou se blottissent dans l’anémone. Ils sont vifs le matin, plus calmes le soir et dorment la nuit, avec des reflets de lumière, des bulles et du sable qui se soulève.": "Aquarium: your fish come to life. Cardinals, danios and hatchetfish swim in schools, two fish sometimes play chase, others rest by the plants, poke around the rocks or snuggle into the anemone. They are lively in the morning, calmer in the evening and sleep at night, with glints of light, bubbles and sand that stirs.",
 });
@@ -119304,7 +119307,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2039 · gs1292";
+const APPV = "v2042 · gs1295";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -183641,6 +183644,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "c", "🛍️", "Aquarium : la boutique et l’inventaire sont mieux rangés. Les animaux marins sont avec les poissons, « Décorations » garde celles du thème des aquariums, et « Trouvailles » réunit les plantes, les coraux et les objets surprenants. Presque chaque niveau ajoute une nouveauté dans les deux.", "Aquariums"],
     ["2026-12-22", "n", "🦆", "Aquarium : 50 nouvelles décorations, une de plus à chaque niveau de 1 à 50. Un xylophone où chaque coquillage joue sa note, un phare qui s’allume le soir, un appareil qui prend tes poissons en photo, un gramophone, un sous-marin, un théâtre d’ombres, une porte qui change de ciel, une station de lavage et un hamac pour tes poissons… Touche-les !", "Aquariums"],
     ["2026-12-22", "n", "🎉", "Quiz : nouveau mode en ligne « À vos bulles ! ». De 2 à 8 joueurs, 25 questions, et plus tu réponds vite, plus tu marques. Crée un salon ou entre un code.", "Quiz"],
     ["2026-12-21", "n", "🏆", "Quiz : nouveau mode « Qui veut gagner des bulles ? ». 15 questions de plus en plus dures, trois jokers, jusqu’à 200 bulles à gagner, et deux paliers où tu choisis de repartir avec tes bulles ou de les risquer.", "Quiz"],
@@ -233468,6 +233472,15 @@ body.calm.aqovw #nav{transform:none!important}
   const th = () => TH[mode()] || TH.a;
   window.AQTHEMES = TH;
   window.AQHARM = HARM;
+  /* rangement de la boutique et de l'inventaire seulement (demandé, déc. 2026) : plantes, coraux et patinoire comptent
+     toujours pour l'harmonie ci-dessus, mais vont dans l'onglet Trouvailles. Ainsi chaque niveau de 1 à 50 a un décor du thème
+     et un autre (le niveau 9 en a deux du thème). */
+  window.AQHORS = [
+    "algues", "herbier", "varech", "bambous", "lotus", "cerisier", "champis", "patinoire", "corail", "gorgone",
+    "cerveau", "acropora", "tubes", "plumes", "mous", "patate", "herbtortue",
+  ];
+  /* filtre « Plantes et coraux » de l'onglet Trouvailles ; tous les autres décors de l'onglet sont des « Objets » */
+  window.AQPLANTES = AQHORS.filter((i) => "patinoire" !== i).concat("olivier", "colonne", "papyrus", "erable", "glycine", "lanternefleur", "fougerelune");
   window.AQCAP = () => th();
   window.aqThemeW = () => (mode() === "a" && typeof xOnS === "function" && xOnS() ? "noel" : th().id);
 
@@ -234996,13 +235009,14 @@ var aqMT = {
     "fusee",
   ];
   /* deuxième décor de chaque niveau (demandé, déc. 2026) : même prix que le premier. Lagon (niveaux 1–10), Atlantide (11–20),
-     Jardin zen (21–30), Grotte abyssale (31–40), Grand récif (41–50). Pas compté dans la migration d'XP (décors arrivés après elle). */
+     Jardin zen (21–30), Grotte abyssale (31–40), Grand récif (41–50). Pas compté dans la migration d'XP (décors arrivés après elle).
+     v2040 (demandé) : un décor du thème et un autre par niveau ; si DN[L] est une plante, un corail ou la patinoire, DN2[L] est du thème. */
   const DN2 = [
-    "canard", "masque", "moulin", "xylophone", "bocal", "paillote", "glaces", "photo", "phare", "montgolfiere",
+    "masque", "canard", "moulin", "paillote", "bocal", "xylophone", "glaces", "photo", "phare", "montgolfiere",
     "olivier", "cafe", "sousmarin", "velo", "sablier", "gramophone", "colonne", "poste", "papyrus", "bibliotheque",
-    "pelote", "bascule", "hamac", "erable", "carillon", "koinobori", "theatre", "nuage", "glycine", "the",
-    "scaphandre", "lanternefleur", "fougerelune", "camping", "bathysphere", "orgue", "cinema", "kaleidoscope", "fossile", "porte",
-    "bouee", "panneau", "lavage", "train", "repaire", "hydravion", "ronde", "manege", "immeuble", "baleine",
+    "pelote", "bascule", "koinobori", "erable", "carillon", "hamac", "theatre", "nuage", "the", "glycine",
+    "scaphandre", "lanternefleur", "bathysphere", "camping", "fougerelune", "fossile", "cinema", "kaleidoscope", "orgue", "porte",
+    "bouee", "panneau", "train", "lavage", "repaire", "hydravion", "ronde", "baleine", "immeuble", "manege",
   ];
   const r5 = (x) => 5 * Math.round(x / 5),
     r10 = (x) => 10 * Math.round(x / 10);
@@ -235030,6 +235044,11 @@ var aqMT = {
     const D = DECO.find((d) => d.id === id);
     NIVD[id] = i + 1;
     if (D) ((D.p = r5(0.5 * xpN(i + 1))), (D.n2 = 1), (D.mo = "abcdef"[Math.min(4, Math.floor(i / 10))]));
+  });
+  /* v2040 : décors descendus d'un niveau ou plus ; le bonus de bulles reste celui de la v2038, pour que personne ne perde rien */
+  Object.entries({ masque: 55, paillote: 140, koinobori: 405, the: 425, bathysphere: 455, fossile: 475, train: 500, baleine: 535 }).forEach(([id, b]) => {
+    const D = DECO.find((d) => d.id === id);
+    D && (D.pb = b);
   });
   /* décors spéciaux (avec leur animal) : achetés au niveau spe, 65 % de l'XP du niveau (plus offerts) */
   DECO.forEach((d) => d.spe && ((NIVD[d.id] = d.spe), (SPE[d.id] = d.spe), (d.p = r5(0.65 * xpN(d.spe)))));
@@ -235115,7 +235134,7 @@ var aqMT = {
       fermerCarte();
       try {
         $(".aqfs") || aquaScreen();
-        aqTabTo(F && typeof aqFC === "function" && "mar" === aqFC(F) ? "mar" : "fish"); /* v1750 : animaux marins dans leur onglet */
+        aqTabTo("fish"); /* v2039 : les animaux marins sont avec les poissons */
         setTimeout(() => {
           const b = F && (document.querySelector(`#aqsh.bq2 .bqc[data-k="f:${F.id}"]`) || document.querySelector(`#aql [data-v="f:${F.id}"]`)),
             i = b && b.closest(".bqc,.ai");
@@ -240667,6 +240686,18 @@ body.calm .bqtb button.on i {
 .bqc[data-k="f:homard"].s-pk {
   background: linear-gradient(165deg, #ffb08a, #c0504a);
 }
+/* v2042 (demandé) : Trouvailles, même fond pour toutes les cartes : sable et coquillages, bas foncé sous le nom */
+.bq {
+  --sable: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 144' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='e' x2='0' y2='1'%3E%3Cstop stop-color='%237cc6c4'/%3E%3Cstop offset='1' stop-color='%23cfe3c4'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop stop-color='%23efd3a0'/%3E%3Cstop offset='.22' stop-color='%23d9ad72'/%3E%3Cstop offset='.4' stop-color='%238f5a34'/%3E%3Cstop offset='.55' stop-color='%236f4227'/%3E%3Cstop offset='1' stop-color='%234e2e1c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='144' fill='url(%23e)'/%3E%3Cpath d='M0 52c18-9 34-8 52-3s44 4 68-6v30H0z' fill='%23dfd2a2' opacity='.55'/%3E%3Cpath d='M0 64c20-7 40-6 62-1s40 3 58-3v84H0z' fill='url(%23s)'/%3E%3Cpath d='M0 64c20-7 40-6 62-1s40 3 58-3v2.5c-18 6-36 8-58 3S20 59.5 0 66.5z' fill='%23fbe8c2' opacity='.75'/%3E%3Cg fill='none' stroke='%23a87443' stroke-width='1.2' stroke-linecap='round' opacity='.4'%3E%3Cpath d='M6 74c10-3 18-3 28 0'/%3E%3Cpath d='M80 73c10-3 20-3 32 0'/%3E%3Cpath d='M40 82c14-3 28-2 42 1'/%3E%3C/g%3E%3Cg fill='none' stroke='%23e0b483' stroke-width='1.2' stroke-linecap='round' opacity='.22'%3E%3Cpath d='M10 116c14-4 28-4 42 0s30 4 52 0'/%3E%3Cpath d='M20 134c14-3 30-3 44 0s24 3 40 0'/%3E%3C/g%3E%3Cg transform='translate(13 81) rotate(-18) scale(0.62)'%3E%3Cpath d='M-4 1h8l2 4h-12z' fill='%23cf7f70'/%3E%3Cpath d='M0 2C-9 0-15-7-13-14c2-6 7-9 13-9s11 3 13 9c2 7-4 14-13 16z' fill='%23f6b9a4'/%3E%3Cpath d='M0 2C-9 0-15-7-13-14c3 7 8 11 13 12z' fill='%23cf7f70' opacity='.45'/%3E%3Cpath d='M0 1L-10-15M0 1L-5-21M0 1V-23M0 1L5-21M0 1L10-15' stroke='%23cf7f70' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M-9-15c2-4 5-5 8-5' stroke='%23fff' stroke-width='1.4' fill='none' stroke-linecap='round' opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(107 75) rotate(14) scale(0.62)'%3E%3Cpath d='M0-14c2 0 3 6 5 8s9 1 9 3-6 5-7 7 3 9 1 10-6-4-8-4-6 5-8 4 2-8 1-10-7-5-7-7 7-1 9-3 3-8 5-8z' fill='%23d9764f'/%3E%3Cpath d='M0-14c2 0 3 6 5 8s9 1 9 3c-5 0-9 3-14 4z' fill='%23ee9a6c'/%3E%3Cg fill='%23ffd9b4'%3E%3Ccircle cx='0' cy='-8' r='1'/%3E%3Ccircle cx='7' cy='-2' r='1'/%3E%3Ccircle cx='-7' cy='-2' r='1'/%3E%3Ccircle cx='4' cy='8' r='1'/%3E%3Ccircle cx='-4' cy='8' r='1'/%3E%3Ccircle r='1.2'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(103 86) rotate(-8) scale(0.5)'%3E%3Cpath d='M-14 3C-8-8 4-10 10-5c5 4 4 11-2 12C0 8-8 6-14 3z' fill='%23f0dcc0'/%3E%3Cpath d='M-14 3c7 1 14 4 22 4 5-1 6-6 4-9 0 4-4 6-9 6-6 0-11-1-17-1z' fill='%23c99f78'/%3E%3Cpath d='M-6-3c3 2 3 6 1 8M0-7c4 3 4 9 1 13' stroke='%23b98860' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3C/g%3E%3Cg fill='%23b98a58'%3E%3Cellipse cx='27' cy='84' rx='3' ry='1.8'/%3E%3Cellipse cx='91' cy='79' rx='2.2' ry='1.3'/%3E%3C/g%3E%3Cg fill='%23e9f5ea' opacity='.6'%3E%3Ccircle cx='16' cy='22' r='2.6'/%3E%3Ccircle cx='22' cy='14' r='1.5'/%3E%3Ccircle cx='104' cy='28' r='2'/%3E%3C/g%3E%3C/svg%3E");
+}
+.bqc.tr-pl,
+.bqc.tr-ob {
+  background: var(--sable) center bottom / cover, #6f4227;
+}
+.bqc.tr-pl .bqn,
+.bqc.tr-ob .bqn {
+  text-shadow: 0 1px 2px rgba(50, 24, 8, 0.75), 0 0 6px rgba(50, 24, 8, 0.45);
+}
 .bqtg {
   position: absolute;
   top: 7px;
@@ -241848,7 +241879,7 @@ body:has(.bqkpop) #gtoast {
   z-index: 9100;
 }
 
-/* v1750 (demandé) : grilles en défilement vertical (boutique, inventaire, jardins), onglets Animaux marins et Mon aquarium */
+/* v1750 (demandé) : grilles en défilement vertical (boutique, inventaire, jardins), onglet Mon aquarium */
 .bq .bqg {
   grid-auto-flow: row;
   grid-template-rows: none;
@@ -241872,10 +241903,10 @@ body:has(.bqkpop) #gtoast {
 .bq .bqrl:not(:has(.bqft)) {
   padding: 0;
 }
-.bqbg.t-mar {
-  --l: 170, 250, 225;
-  --h1: #23879a;
-  --h2: #1f6490;
+.bqbg.t-cur {
+  --l: 225, 250, 170;
+  --h1: #2f8f72;
+  --h2: #22657c;
 }
 .bqbg.t-aq {
   --l: 200, 230, 255;
@@ -241988,8 +242019,25 @@ body:has(.bqkpop) #gtoast {
 #aqsh .bqcorps > .bqhaut + .bqgw {
   margin-top: 6px;
 }
+/* v2042 : Trouvailles n'a que 3 filtres : leurs noms restent visibles */
+.bqs[data-tab="cur"] .bqft em {
+  display: block;
+}
+@media (max-width: 359px) {
+  .bqs[data-tab="cur"] .bqft button {
+    gap: 4px;
+  }
+  .bqs[data-tab="cur"] .bqft button b {
+    width: 26px;
+    height: 26px;
+  }
+  .bqs[data-tab="cur"] .bqft em {
+    font-size: 11.5px;
+    padding-right: 5px;
+  }
+}
 </style><script id="aqbq2j">/* Nouvelle boutique de l'aquarium (étape 6, déc. 2026 ; maquette validée par l'utilisateur : mélange A + C).
-   Feuille qui monte du bas, 5 sections en bulles illustrées (Poissons, Décors, Plantes et coraux, Spéciaux, Packs),
+   Feuille qui monte du bas, 5 sections en bulles illustrées (Poissons, Décorations, Trouvailles, Spéciaux, Packs),
    fond qui change de teinte et de motif selon la section, cartes sur 3 rangées (2 en tablette) qui défilent
    vers la droite sans pages, fond de l'aquarium d'origine derrière chaque carte, tri en bas par aquarium
    (ou par catégorie dans Spéciaux). À l'ouverture, la boutique se place sur les derniers objets débloqués.
@@ -241997,7 +242045,7 @@ body:has(.bqkpop) #gtoast {
    Les jardins gardent l'ancienne boutique. Mode calme : fondus seulement, motifs immobiles. */
 (() => {
   if (typeof aqPanel !== "function") return;
-  const SHOP = ["fish", "deco", "mar", "spe", "pack"]; /* v1750 : plantes et coraux fusionnés dans Décorations, onglet Animaux marins */
+  const SHOP = ["fish", "deco", "cur", "spe", "pack"]; /* v2039 (demandé) : animaux marins dans Poissons, décors sans thème dans Trouvailles */
   const calme = () => document.body.classList.contains("calm");
   const jardin = () => !!document.querySelector(".aqfs.gdn");
 
@@ -242077,7 +242125,21 @@ body:has(.bqkpop) #gtoast {
   const cat = (x) =>
     x.sem ? "se" : x.pk ? "pk" : x.pe || x.ch ? "pe" : x.lk || x.ev || x.ad || ["xmas", "winter"].includes(x.g) ? "no" : x.sl ? "hi" : x.gl || x.xx ? "ga" : "no";
   const niveau = () => (window.AQXP ? AQXP.niveau().L : 1);
-  const marin = (x) => (typeof aqFC === "function" ? "mar" === aqFC(x) : !!x.mar);
+  /* v2040 : décor « du thème » (onglet Décorations) = dans l'harmonie d'un aquarium (AQHARM) sans être dans AQHORS
+     (plantes, coraux, patinoire), voir themes.js. Tous les autres vont dans Trouvailles, sans rien à déclarer. */
+  let AVT = null;
+  const duTheme = (x) => {
+    if (!window.AQHARM) return !0;
+    AVT || (AVT = new Set(Object.values(AQHARM).flat().filter((i) => !(window.AQHORS || []).includes(i))));
+    return AVT.has(x.id);
+  };
+  /* v2042 (demandé) : Trouvailles, même fond de sable pour toutes les cartes (CSS .tr-pl, .tr-ob) et filtre par genre */
+  const TRV = [
+    ["pl", "Plantes et coraux", "corail", ["#ffd0dc", "#d8688c"]],
+    ["ob", "Objets", "canard", ["#dff5b0", "#5fae4a"]],
+  ];
+  const genre = (x) => "tr-" + ((window.AQPLANTES || []).includes(x.id) ? "pl" : "ob");
+  const PRE = { spe: "s-", cur: "tr-" };
 
   /* état d'un objet : null = caché ; sinon {k: buy|own|lk|pack, txt, sil, nom} */
   function etat(x, t, e) {
@@ -242131,7 +242193,7 @@ body:has(.bqkpop) #gtoast {
   const TABS = [
     ["fish", "Poissons", () => FS("rouge"), ["#ffe08a", "#f39a3a"]],
     ["deco", "Décorations", () => DS("chateau"), ["#9fe0ff", "#3a86d6"]],
-    ["mar", "Animaux marins", () => FS("tortue"), ["#a8f0e0", "#2aa08e"]],
+    ["cur", "Trouvailles", () => DS("canard"), ["#dff5b0", "#5fae4a"]],
     ["spe", "Spéciaux", () => STAR, ["#e0c6ff", "#8a5ee0"]],
     ["pack", "Packs", () => GIFT, ["#ffc2d4", "#e2587e"]],
   ];
@@ -242189,8 +242251,20 @@ body:has(.bqkpop) #gtoast {
       )}</g></svg>`,
   };
 
-  MOT.mar = MOT.pco;
-  TOP.mar = TOP.pco;
+  /* Trouvailles : montgolfières, notes et parapluies à la dérive */
+  MOT.cur = () =>
+    `<svg viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice"><g class="bqm-nage" fill="#f4ffd8">${R(
+      [[300, 14, 1, 0], [196, 74, 0.6, 1], [22, 596, 0.9, 2], [330, 560, 1.15, 0], [210, 634, 0.8, 1], [120, 652, 0.6, 2]],
+      ([x, y, k, f]) =>
+        `<g transform="translate(${x} ${y}) scale(${k})" opacity=".2">${
+          [
+            '<path d="M20 0c13 0 21 9 21 20 0 10-9 17-13 25H12C8 37-1 30-1 20-1 9 7 0 20 0zM13 49h14v3H13zM14 54h12v8a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3z"/>',
+            '<path d="M12 4l24-4v30a7 6 0 1 1-4-5V10L16 13v23a7 6 0 1 1-4-5z"/>',
+            '<path d="M0 24C2 8 12 0 24 0s22 8 24 24c-4-4-10-4-13 0-3-4-8-4-11 0-3-4-8-4-11 0-3-4-9-4-13 0zM22.5 24h3v20a7 7 0 0 1-14 0h3a4 4 0 0 0 8 0z"/>',
+          ][f]
+        }</g>`,
+    )}</g></svg>`;
+  TOP.cur = TOP.pco;
   MOT.aq = MOT.deco;
   TOP.aq = TOP.fish;
 
@@ -242228,7 +242302,7 @@ body:has(.bqkpop) #gtoast {
   };
 
   /* ---------- état de la boutique ---------- */
-  const S = { tab: "fish", f: { fish: "t", deco: "t", mar: "t", spe: "t" }, sx: {}, frais: 0 };
+  const S = { tab: "fish", f: { fish: "t", deco: "t", cur: "t", spe: "t" }, sx: {}, frais: 0 };
   window.BQ = S;
 
   function cartes(tab, e) {
@@ -242247,9 +242321,9 @@ body:has(.bqkpop) #gtoast {
       const RG = { buy: 0, own: 1, pack: 2, lk: 3 };
       return L.map((o, i) => [o, i]).sort((a, b) => RG[a[0].et.k] - RG[b[0].et.k] || a[1] - b[1]).map(([o]) => o);
     }
-    if ("fish" === tab || "mar" === tab)
-      FISH.filter((x) => !speF(x) && ("mar" === tab) === marin(x)).forEach((x) => add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f")));
-    else DECO.filter((x) => !speD(x)).forEach((x) => add(x, "d", etat(x, "d", e), "m-" + theme(x, "d"), NMT[theme(x, "d")], lvl(x, "d")));
+    if ("fish" === tab)
+      FISH.filter((x) => !speF(x)).forEach((x) => add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f")));
+    else DECO.filter((x) => !speD(x) && ("deco" === tab) === duTheme(x)).forEach((x) => add(x, "d", etat(x, "d", e), "cur" === tab ? genre(x) : "m-" + theme(x, "d"), NMT[theme(x, "d")], lvl(x, "d")));
     return ordre(L);
   }
   /* v1750 (demandé) : en haut, les derniers objets débloqués puis les 1 à 3 à venir (verrouillés, niveau + 2 au plus),
@@ -242283,6 +242357,10 @@ body:has(.bqkpop) #gtoast {
         ks.map(([k, nm, f, c]) => [k, nm, `<b class="spc" style="--c1:${c[0]};--c2:${c[1]}">${f.indexOf("d:") ? FS(f) : DS(f.slice(2))}</b>`]),
       );
     }
+    if ("cur" === tab)
+      return [["t", "Tout", '<b class="all"></b>']].concat(
+        TRV.filter(([k]) => L.some((o) => o.m === "tr-" + k)).map(([k, nm, d, c]) => [k, nm, `<b class="spc" style="--c1:${c[0]};--c2:${c[1]}">${DS(d)}</b>`]),
+      );
     const ms = TH.filter(([m]) => L.some((o) => o.m === "m-" + m));
     return [["t", "Tout", '<b class="all"></b>']].concat(ms.map(([m, nm]) => [m, nm, `<b class="vg m-${m}"></b>`]));
   }
@@ -242536,7 +242614,7 @@ ${pkAchat(k, 1)}
       F = filtres(tab, tous);
     F.some(([k]) => k === S.f[tab]) || (S.f[tab] = "t");
     const fk = S.f[tab],
-      L = "t" === fk ? tous : tous.filter((o) => o.m === ("spe" === tab ? "s-" : "m-") + fk);
+      L = "t" === fk ? tous : tous.filter((o) => o.m === (PRE[tab] || "m-") + fk);
     const old = C.querySelector(".bqg"),
       memeVue = old && old.dataset.v === tab + ":" + fk && !S.frais,
       sx = memeVue ? old.scrollTop : 0;
@@ -242643,7 +242721,7 @@ ${pkAchat(k, 1)}
   const IVT = [
     ["fish", "Poissons", () => FS("rouge"), ["#ffe08a", "#f39a3a"], "fish", "bqit"],
     ["deco", "Décorations", () => DS("chateau"), ["#9fe0ff", "#3a86d6"], "deco", "bqit"],
-    ["mar", "Animaux marins", () => FS("tortue"), ["#a8f0e0", "#2aa08e"], "mar", "bqit"],
+    ["cur", "Trouvailles", () => DS("canard"), ["#dff5b0", "#5fae4a"], "cur", "bqit"],
     ["spe", "Spécial", () => STAR, ["#e0c6ff", "#8a5ee0"], "spe", "bqit"],
     ["aq", "Mon aquarium", () => HUB, ["#bfe6ff", "#3f7fcf"], "aq", "bqit"],
   ];
@@ -242656,7 +242734,7 @@ ${pkAchat(k, 1)}
     vignettes(1);
     const e = aqRead(),
       nm = aqNames(e),
-      tous = { fish: [], deco: [], mar: [], spe: [], aq: [] };
+      tous = { fish: [], deco: [], cur: [], spe: [], aq: [] };
     /* v1794 : un poisson de pack possédé mais absent du catalogue (pack non encore reconnu au chargement) y est remis */
     Object.keys(e.f).forEach((id) => {
       if (!e.f[id] || FISH.some((x) => x.id === id)) return;
@@ -242666,12 +242744,12 @@ ${pkAchat(k, 1)}
     FISH.filter((x) => e.f[x.id]).forEach((x) => {
       const aw = e.f[x.id].on ? null : ailleurs("f", x.id),
         s = e.f[x.id].on ? "here" : aw ? "away" : "stored";
-      tous[speF(x) ? "spe" : marin(x) ? "mar" : "fish"].push({ x, t: "f", s, aw, nom: nm[x.id] || x.n, m: speF(x) ? "s-" + cat(x) : "m-" + theme(x, "f"), lv: lvl(x, "f") });
+      tous[speF(x) ? "spe" : "fish"].push({ x, t: "f", s, aw, nom: nm[x.id] || x.n, m: speF(x) ? "s-" + cat(x) : "m-" + theme(x, "f"), lv: lvl(x, "f") });
     });
     DECO.filter((x) => void 0 !== e.d[x.id]).forEach((x) => {
       const aw = e.d[x.id] ? null : ailleurs("d", x.id),
         s = e.d[x.id] ? "here" : aw ? "away" : "stored";
-      tous[speD(x) ? "spe" : "deco"].push({ x, t: "d", s, aw, nom: x.n, c: (e.dc && e.dc[x.id]) || 0, m: speD(x) ? "s-" + cat(x) : "m-" + theme(x, "d"), lv: lvl(x, "d") });
+      tous[speD(x) ? "spe" : duTheme(x) ? "deco" : "cur"].push({ x, t: "d", s, aw, nom: x.n, c: (e.dc && e.dc[x.id]) || 0, m: speD(x) ? "s-" + cat(x) : duTheme(x) ? "m-" + theme(x, "d") : genre(x), lv: lvl(x, "d") });
     });
     tous[IV.tab] || (IV.tab = "fish");
     const C = coque("bqi", "Inventaire", IVT, IV.tab);
@@ -242688,7 +242766,7 @@ ${pkAchat(k, 1)}
     const O = { here: 0, stored: 1, away: 2 },
       vus = L.filter((o) => "all" === IV.f || o.s === IV.f).sort((a, b) => O[a.s] - O[b.s] || b.lv - a.lv);
     /* décorations : déplacer / remettre (les chiffres de l'aquarium sont dans l'onglet « Mon aquarium ») */
-    const haut = "deco" === IV.tab ? `<div class="bqhaut"><div class="bqia">${DEPL(e)}</div></div>` : "",
+    const haut = "deco" === IV.tab || "cur" === IV.tab ? `<div class="bqhaut"><div class="bqia">${DEPL(e)}</div></div>` : "",
       h0 = C.querySelector(".bqhaut");
     h0 ? (haut ? (h0.outerHTML = haut) : h0.remove()) : haut && C.insertAdjacentHTML("afterbegin", haut);
     const cartesH = vus
@@ -242843,7 +242921,7 @@ ${pkAchat(k, 1)}
     const _o = aqOpenSh;
     aqOpenSh = function (k) {
       const sh = $("#aqsh");
-      sh && !sh.classList.contains("open") && SHOP.includes(k) && ((S.frais = 1), (S.f = { fish: "t", deco: "t", mar: "t", spe: "t" }));
+      sh && !sh.classList.contains("open") && SHOP.includes(k) && ((S.frais = 1), (S.f = { fish: "t", deco: "t", cur: "t", spe: "t" }));
       /* v1794 : l'inventaire rouvre sur « Tout » (un tri « Ici » gardé cachait des poissons possédés) */
       sh && !sh.classList.contains("open") && "inv" === k && ((IV.f = "all"), (IV.arm = null));
       SHOP.includes(k) && !jardin() && vignettes(1);
