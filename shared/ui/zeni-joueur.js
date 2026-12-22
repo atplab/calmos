@@ -50,7 +50,7 @@ const ZJ = (() => {
     "c" === k ? ZPAL.corps.length + ZPLUS.couleurs.findIndex((x) => x.id === id) : "e" === k ? ZPAL.etoiles.length + ZPLUS.antennes.findIndex((x) => x.id === id) : id;
   const sof = (k, id, n) => ({ k, v: val(k, id), id: k + "_" + id, n, par: "offert" });
   const sj = (k, id, n, t, but, fait) => ({ k, v: val(k, id), id: k + "_" + id, n, par: "jeu", t, but, fait });
-  /* offerts au départ (v2048, demandé) : 8 couleurs, les étoiles, lunettes, nœud, chocolat chaud, joues roses et petits cœurs.
+  /* offerts au départ (v2048, demandé) : 8 couleurs, les étoiles, lunettes, nœud, joues roses et petits cœurs.
      Buts provisoires : il choisit chacun dans la page « Débloquer les objets de Zeni ». */
   const LISTE = [
     of("noeud", "Nœud", "tete"),
@@ -125,7 +125,7 @@ const ZJ = (() => {
     sj("e", "perle", "Perle", PECHE, 50, mer),
     sj("e", "bulle", "Bulle irisée", QUIZ, 150, quiz),
     sj("e", "cristal", "Cristal", TOUS, 250, niveaux),
-    sof("h", "choco", "Chocolat chaud"),
+    sj("h", "choco", "Chocolat chaud", NEIGE, 8, neige),
     sj("h", "bouquet", "Bouquet", AQUA, 8, aqua),
     sj("h", "livre", "Livre d’histoires", MOT, 10, mots),
     sj("h", "ukulele", "Ukulélé", CAILLOU, 25, cailloux),
