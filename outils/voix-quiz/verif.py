@@ -31,7 +31,9 @@ def modele():
 
 def asr(f, lang):
     """[(mot, début, fin)]"""
-    segs, _ = modele().transcribe(f, language=lang, word_timestamps=True, beam_size=5, vad_filter=False,
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-f", "s16le", "-ac", "1", "-ar", "16000", "-"], capture_output=True).stdout
+    x = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768  # décodé par ffmpeg (évite PyAV)
+    segs, _ = modele().transcribe(x, language=lang, word_timestamps=True, beam_size=5, vad_filter=False,
                                   condition_on_previous_text=False, temperature=0)
     return [(w.word, w.start, w.end) for s in segs for w in (s.words or [])]
 
