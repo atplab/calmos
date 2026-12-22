@@ -3,7 +3,7 @@ const ADVF = [
   25, 25, 30, 0,
 ];
 const ADVS = { 19: "deco", 25: "fish", 31: "fw" };
-const ADVI = { neige: "⛄", air: "🏒", rico: "🪨", canal: "⛵", dem: "🏠", deco: "🎄", fish: "🐟", fw: "🎆" };
+const ADVI = { neige: "⛄", air: "🏒", rico: "🪨", canal: "⛵", dem: "🏠", deco: "🎄", fish: "🐟", fw: "🎆", tuque: "🎅" };
 function advY() {
   const e = new Date();
   return 0 === e.getMonth() ? e.getFullYear() - 1 : e.getFullYear();
@@ -43,6 +43,8 @@ function advRw(d) {
   const t = ADVS[d] || "fl";
   let n = ADVF[d];
   if (("air" === t && 2026 !== advY()) || ("dem" === t && !1)) return { t: "fl", n: 40, ic: "🫧" };
+  /* 24 : la tuque du Zeni (demandé, déc. 2026) ; 50 bulles s'il l'a déjà achetée une année d'avant */
+  if (24 === d && (advSt().d[24] || !ZJ.gagnes().includes("tuque"))) return { t: "tuque", n: 0, ic: ADVI.tuque };
   return { t: t, n: n, ic: ADVI[t] || "🫧" };
 }
 function advSt() {
@@ -110,6 +112,7 @@ function advDo(d) {
               dem: "Déménagement",
               deco: "Couronne de Noël",
               fish: "Poisson boule de Noël",
+              tuque: "Tuque pour ton Zeni",
               fw: "Feux d’artifice + décor lumineux",
             }[dt]),
     );
@@ -161,6 +164,11 @@ function advDo(d) {
       ((e.f.boule = { t: Date.now() - HR, on: aqOn(e).length < aqMaxF() ? 1 : 0, n: aqRnd(e) }), aqSave(e)),
       (ti = "Poisson boule de Noël"),
       (tx = "Un poisson spécial rejoint ton aquarium !"));
+  } else if ("tuque" === dt) {
+    ZJ.donner("tuque");
+    ((ti = "Une tuque pour ton Zeni !"),
+      (tx = "Elle t’attend dans ses accessoires."),
+      (go = '<button class="btn alt" data-a="advZeni">Habiller mon Zeni</button>'));
   } else if ("fw" === dt) {
     const e = aqRead();
     (void 0 === e.d.xfeu && ((e.d.xfeu = 1), aqSave(e)),
@@ -296,6 +304,10 @@ setTimeout(
       advGo: (e) => {
         const t = document.getElementById("advm");
         (t && t.remove(), act.open(e));
+      },
+      advZeni: () => {
+        act.advX();
+        act.zjO();
       },
       advFw: () => advFw(),
     }),

@@ -29,19 +29,33 @@ const ZJE = (() => {
     return v ? s.replace(/viewBox="[^"]+"/, `viewBox="${v}"`) : s;
   };
   const nouveaux = () => st.get("zj:nw", []) || [];
-  const cond = (x) => T(x.t, { n: x.but }) + " (" + T("{a} sur {b}", { a: ZJ.avance(x), b: x.but }) + ")";
+  const nomJeu = (id) => T((ALL.find((g) => g.id === id) || {}).n || id);
+  const cond = (x) => T(x.t, { n: x.but, x: x.jeu ? nomJeu(x.jeu) : "" }) + " (" + T("{a} sur {b}", { a: ZJ.avance(x), b: x.but }) + ")";
   /* tous les choix d'une sorte : { v valeur, n nom, ok, x élément à gagner, ami } ; les plus proches d'être gagnés d'abord */
   function choix(k) {
-    const base = "c" === k ? COUL.map((n, i) => ({ v: i, n, ok: true })).filter((o) => !RETIR.includes(o.v) || o.v === ZJ.look().c) : "e" === k ? ETO.map((n, i) => ({ v: i, n: T("Étoile : {x}", { x: T(n).toLowerCase() }), dit: 1, ok: true })) : [{ v: "", n: ong(k)[2], ok: true }];
-    const L = "k" === k ? ZJ.amis().map((x) => ({ v: x.v, n: x.n, ok: ZJ.ok("k", x.v), ami: x })) : ZJ.visibles(k).map((x) => ({ v: x.v, n: x.n, ok: ZJ.a(x.id), x }));
-    const part = (o) => (o.x ? ZJ.avance(o.x) / o.x.but : 0);
-    return base.concat(L.filter((o) => o.ok), L.filter((o) => !o.ok).sort((p, q) => part(q) - part(p)));
+    /* couleurs et étoiles numérotées : offertes, à gagner ou pas encore sorties, selon leur ligne dans ZJ.LISTE */
+    const num = (N, f) =>
+      N.map((n, i) => Object.assign({ v: i, n, ok: ZJ.ok(k, i), x: ZJ.item(k, i) }, f && f(n))).filter((o) => o.v === ZJ.look()[k] || (o.x ? ZJ.sorti(o.x) : "c" !== k || !RETIR.includes(o.v)));
+    const base = "c" === k ? num(COUL) : "e" === k ? num(ETO, (n) => ({ n: T("Étoile : {x}", { x: T(n).toLowerCase() }), dit: 1 })) : [{ v: "", n: ong(k)[2], ok: true }];
+    const L = base.concat("k" === k ? ZJ.amis().map((x) => ({ v: x.v, n: x.n, ok: ZJ.ok("k", x.v), ami: x })) : ZJ.visibles(k).filter((x) => !base.some((o) => o.x === x)).map((x) => ({ v: x.v, n: x.n, ok: ZJ.a(x.id), x })));
+    const part = (o) => (!o.x ? 0 : o.x.px ? Math.min(0.99, fl / o.x.px) : ZJ.avance(o.x) / o.x.but);
+    return L.filter((o) => o.ok).concat(L.filter((o) => !o.ok).sort((p, q) => part(q) - part(p)));
   }
   const nom = (o) => (o.dit ? o.n : T(o.n));
   const comment = (o) => {
-    if (!o.ami) return T("À gagner :") + " " + cond(o.x);
+    if (!o.ami) {
+      if (!o.x.px) return T("À gagner :") + " " + cond(o.x);
+      const p = ZJ.prix(o.x);
+      return p ? T("À acheter : {n} bulles (tu en as {a})", { n: p, a: FLX() }) : T("Dans le calendrier de l’avent, le 24 décembre");
+    }
     if (o.ami.pk) return T("Vient du {x}", { x: T((window.PKS && PKS[o.ami.pk] && PKS[o.ami.pk].n) || "Pack") });
     return o.ami.niv ? T("À adopter dans ton aquarium, dès le niveau {n}", { n: o.ami.niv }) : T("À adopter dans ton aquarium");
+  };
+  /* élément choisi dans l'onglet ouvert, à vendre et payable maintenant */
+  const aVendre = () => {
+    const x = ZJ.item(E.on, E.l[E.on]),
+      p = x && !ZJ.ok(E.on, E.l[E.on]) && ZJ.sorti(x) ? ZJ.prix(x) : 0;
+    return p && fl >= p ? { x, p } : null;
   };
   const porte = () => ONG.every((g) => ZJ.ok(g[0], E.l[g[0]]));
 
@@ -91,7 +105,9 @@ const ZJE = (() => {
     ch && ch.offsetTop - c.offsetTop + ch.offsetHeight > c.clientHeight && (c.scrollTop = ch.offsetTop - c.offsetTop - (c.clientHeight - ch.offsetHeight) / 2);
     o.querySelector(".zj-info").innerHTML = info();
     o.querySelector(".zj-nb").textContent = L.filter((x) => x.ok && "" !== x.v).length + "/" + L.filter((x) => "" !== x.v).length;
-    o.querySelector(".zj-ok").textContent = porte() ? T("C’est lui !") : T("Garder sans");
+    const av = aVendre();
+    o.querySelector(".zj-ok").dataset.zj = av ? "ach" : "ok";
+    o.querySelector(".zj-ok").textContent = av ? T("Acheter · {n} 🫧", { n: av.p }) : porte() ? T("C’est lui !") : T("Garder sans");
   }
   function ouvrir(p) {
     fermer();
@@ -153,6 +169,12 @@ const ZJE = (() => {
       return dessine();
     }
     if ("k" === k) return (E.l = Object.assign({}, VIDE)), dessine();
+    if ("ach" === k) {
+      const av = aVendre();
+      av && ZJ.acheter(av.x) && ((E.ok = E.l.h ? "" : "ok"), vib && vib(15));
+      dessine();
+      return void document.querySelector("#zjo .zj-ok").focus({ preventScroll: !0 });
+    }
     if ("ok" === k) {
       ONG.forEach(([g]) => ZJ.ok(g, E.l[g]) || (E.l = Object.assign({}, E.l, { [g]: VIDE[g] })));
       return valider();
@@ -256,6 +278,19 @@ const ZJE = (() => {
   };
   setTimeout(() => {
     act.zjO = () => ouvrir({});
+    /* bravos donnés (nouvelles et aquariums des amis) : comptés au moment où ils partent */
+    ["nwBravo", "vtBv"].forEach((n) => {
+      const f = act[n];
+      f &&
+        (act[n] = function () {
+          const total = ZJ.bravos(),
+            avant = ZJ.bravosProfil(),
+            r = f.apply(this, arguments),
+            d = ZJ.bravosProfil() - avant;
+          d > 0 && st.set("zj:bv", total + d);
+          return r;
+        });
+    });
     const s = act.apSet;
     act.apSet = function () {
       const r = s.apply(this, arguments);

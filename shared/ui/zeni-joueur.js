@@ -4,10 +4,10 @@
    recolore et habille le dessin d'origine au moment de l'afficher. Look classique (blanc, étoile dorée) = le dessin d'origine, intact.
    - zj:l = { c couleur, m motif, e antenne, a accessoire, h dans les mains, k compagnon, f effet, j joues } (dernier
      choix gagne). c et e = numéros (0 à 11 et 0 à 7 dans ZPAL, la suite dans ZPLUS), le reste = identifiants.
-     zj:g = éléments gagnés (union) ;
+     zj:g = éléments gagnés, achetés ou reçus (union) ; zj:bv = bravos donnés ;
      zj:vu = écran « Ton Zeni » déjà vu ; zj:inv = invitation des joueurs actuels déjà montrée.
-   - LISTE : une ligne par élément à choisir (k = sa sorte, v = sa valeur dans le look, id = clé dans zj:g). par = comment il s'obtient : "offert" (dès le départ), "jeu" (gagné en jouant),
-     "pack" ou "passe" (prévus, pas encore en vente : jamais affichés tant qu'aucun ne les donne).
+   - LISTE : une ligne par élément à choisir (k = sa sorte, v = sa valeur dans le look, id = clé dans zj:g). par = comment il s'obtient : "offert" (dès le départ),
+     "jeu" (gagné en jouant), "bulles" ou "avent" (px = prix), "passe", "autre", "tard" (pas encore sortis). SORTIS = ce que les joueurs voient.
      ou = où il se porte : tete, yeux, bouche, cou, corps, dos, cote. fait() = progrès, but = à atteindre.
    - AMIS : compagnons = petits animaux marins de l'aquarium. Rien à gagner ici : il faut avoir l'animal dans un de ses
      aquariums (ou son inventaire), ou posséder son pack. Dessins = ceux de l'aquarium (fishSVG).
@@ -30,119 +30,169 @@ const ZJ = (() => {
   const cailloux = () => Object.values(st.get("rc:niv", null) || {}).filter((x) => +x > 0).length;
   /* seulement les jeux à niveaux : pas les espèces, les réponses du quiz, les coups, les séances ni les parties */
   const PASNIV = ["peche", "quiz", "scrabble", "medit", "carcache", "wordle", "billard", "airhockey"];
-  const niveaux = () => ("function" == typeof pjJeux ? pjJeux().reduce((a, x) => a + (PASNIV.includes(x[0]) ? 0 : x[1]), 0) : 0);
-  /* pas de but lié à l’histoire : elle est fermée (shared/monde/histoire/reconstruction.js), il serait impossible */
-  const MOT = "{n} mots du jour terminés",
-    MANCHE = "{n} manches de Carcaché",
-    GALAC = "Niveau {n} de Galacfish",
-    NEIGE = "{n} niveaux de Boule de neige",
-    CAILLOU = "{n} niveaux de Ricochets",
-    PECHE = "{n} espèces à la pêche",
-    QUIZ = "{n} bonnes réponses au quiz",
-    MEDIT = "{n} séances de méditation",
-    AQUA = "Niveau {n} de l’aquarium",
-    CANAL = "{n} niveaux de Bouchons au ponton",
-    TOUS = "{n} niveaux réussis, tous jeux réunis";
-  const of = (id, n, ou) => ({ k: "a", v: id, id, n, ou, par: "offert" });
-  const jeu = (id, n, ou, t, but, fait) => ({ k: "a", v: id, id, n, ou, par: "jeu", t, but, fait });
-  /* autres sortes : clé « c_cerise », « e_lune »… ; couleurs et antennes ont un numéro, à la suite de ZPAL */
+  /* pjJeux relit toutes les sauvegardes : gardé un instant, plusieurs buts le demandent à la suite */
+  let PJ = null,
+    pjT = 0;
+  const jeux = () => {
+    const t = Date.now();
+    if (!PJ || t - pjT > 800) (PJ = "function" == typeof pjJeux ? pjJeux() : []), (pjT = t);
+    return PJ;
+  };
+  const niveaux = () => jeux().reduce((a, x) => a + (PASNIV.includes(x[0]) ? 0 : x[1]), 0);
+  /* un seul jeu ; Fusion à gogo additionne ses quatre modes */
+  const nivJeu = (id) => jeux().reduce((a, x) => a + (x[0] === id || ("planetes" === id && /^pl(orb|eau|noel)$/.test(x[0])) ? x[1] : 0), 0);
+  /* bravos donnés aux autres joueurs : le profil n'en garde que les plus récents, zj:bv se souvient du total */
+  const bravosProfil = () => {
+    const me = st.get("soc:me", null) || {};
+    return Object.keys(me.bv || {}).length + Object.values(me.va || {}).reduce((a, v) => a + String(v).length, 0);
+  };
+  const bravos = () => Math.max(n0(st.get("zj:bv", 0)), bravosProfil());
+  /* façons de gagner : [texte, progrès] ; toute autre clé = l'id d'un jeu à niveaux.
+     Pas de but lié à l’histoire : elle est fermée (shared/monde/histoire/reconstruction.js), il serait impossible. */
+  const COND = {
+    tous: ["{n} niveaux réussis, tous jeux réunis", niveaux],
+    aqua: ["Niveau {n} de l’aquarium", aqua],
+    medit: ["{n} séances de méditation", calme],
+    mot: ["{n} mots du jour terminés", mots],
+    peche: ["{n} espèces à la pêche", mer],
+    quiz: ["{n} bonnes réponses au quiz", quiz],
+    manche: ["{n} manches de Carcaché", manches],
+    billard: ["{n} victoires au billard", () => nivJeu("billard")],
+    hockey: ["{n} adversaires battus au air hockey", () => nivJeu("airhockey")],
+    bravo: ["{n} bravos donnés à d’autres joueurs", bravos],
+    galac: ["Niveau {n} de Galacfish", galac],
+    neige: ["{n} niveaux de Boule de neige", neige],
+    ricochets: ["{n} niveaux de Ricochets", cailloux],
+    canal: ["{n} niveaux de Bouchons au ponton", canal],
+  };
+  /* autres sortes que les accessoires : clé « c_cerise », « e_lune »… ; couleurs et antennes ont un numéro, à la suite de ZPAL */
   const val = (k, id) =>
-    "c" === k ? ZPAL.corps.length + ZPLUS.couleurs.findIndex((x) => x.id === id) : "e" === k ? ZPAL.etoiles.length + ZPLUS.antennes.findIndex((x) => x.id === id) : id;
-  const sof = (k, id, n) => ({ k, v: val(k, id), id: k + "_" + id, n, par: "offert" });
-  const sj = (k, id, n, t, but, fait) => ({ k, v: val(k, id), id: k + "_" + id, n, par: "jeu", t, but, fait });
-  /* offerts au départ (v2048, demandé) : 8 couleurs, les étoiles, lunettes, nœud, joues roses et petits cœurs.
-     Buts provisoires : il choisit chacun dans la page « Débloquer les objets de Zeni ». */
+    "number" == typeof id ? id : "c" === k ? ZPAL.corps.length + ZPLUS.couleurs.findIndex((x) => x.id === id) : "e" === k ? ZPAL.etoiles.length + ZPLUS.antennes.findIndex((x) => x.id === id) : id;
+  /* une ligne : sorte, id, nom, façon, nombre, endroit (accessoires). Façons : "offert", une clé de COND ou un jeu,
+     "bulles" (nombre = prix), "avent" (case du 24 décembre, sinon ce prix), "passe" (pas encore en vente),
+     "autre" (but à coder à sa sortie, écrit à côté), "tard" (mis de côté par lui). */
+  const x_ = (k, id, n, t, but, ou) => {
+    const o = { k, v: val(k, id), id: "a" === k ? id : k + "_" + id, n };
+    ou && (o.ou = ou);
+    if (["offert", "passe", "autre", "tard"].includes(t)) return Object.assign(o, { par: t });
+    if ("bulles" === t || "avent" === t) return Object.assign(o, { par: t, px: but });
+    const c = COND[t];
+    return Object.assign(o, { par: "jeu", but, t: c ? c[0] : "{n} niveaux dans {x}", fait: c ? c[1] : () => nivJeu(t) }, c ? {} : { jeu: t });
+  };
+  /* Conditions choisies par lui le 22 déc. 2026 (page « Débloquer les objets de Zeni »). Un nombre plus grand que ce que
+     le jeu permet est ramené au maximum, avec le sien à côté. Sans ligne ici : toujours offert (Blanc, étoile dorée). */
   const LISTE = [
-    of("noeud", "Nœud", "tete"),
-    jeu("echarpe", "Écharpe", "cou", NEIGE, 5, neige),
-    of("lunettes", "Lunettes", "yeux"),
-    jeu("fleur", "Fleur", "tete", AQUA, 2, aqua),
-    jeu("casquette", "Casquette", "tete", TOUS, 5, niveaux),
-    jeu("coquillage", "Coquillage", "tete", PECHE, 5, mer),
-    jeu("tuque", "Tuque", "tete", NEIGE, 3, neige),
-    jeu("beret", "Béret", "tete", MOT, 5, mots),
-    jeu("casque", "Casque audio", "tete", MEDIT, 5, calme),
-    jeu("chantier", "Casque de chantier", "tete", CANAL, 10, canal),
-    jeu("bandana", "Bandana", "tete", TOUS, 25, niveaux),
-    jeu("fleurs", "Couronne de fleurs", "tete", AQUA, 5, aqua),
-    jeu("plongee", "Masque de plongée", "yeux", PECHE, 20, mer),
-    jeu("papillon", "Nœud papillon", "cou", QUIZ, 50, quiz),
-    jeu("perles", "Collier de perles", "cou", MANCHE, 10, manches),
-    jeu("nuit", "Bonnet de nuit", "tete", MEDIT, 15, calme),
-    jeu("oreilles", "Boucles d’oreilles", "cote", AQUA, 10, aqua),
-    jeu("helice", "Casquette à hélice", "tete", CANAL, 30, canal),
-    jeu("monocle", "Monocle", "yeux", QUIZ, 100, quiz),
-    jeu("chat", "Oreilles de chat", "tete", GALAC, 20, galac),
-    jeu("moustache", "Moustache", "bouche", PECHE, 40, mer),
-    jeu("fete", "Chapeau de fête", "tete", TOUS, 100, niveaux),
-    jeu("bandeau", "Bandeau de sport", "tete", TOUS, 200, niveaux),
-    jeu("soleil", "Lunettes de soleil", "yeux", AQUA, 20, aqua),
-    jeu("clown", "Nez rouge", "bouche", NEIGE, 10, neige),
-    jeu("hautforme", "Haut-de-forme", "tete", QUIZ, 200, quiz),
-    jeu("coeurlun", "Lunettes cœur", "yeux", CAILLOU, 15, cailloux),
-    jeu("aureole", "Auréole", "tete", MEDIT, 40, calme),
-    jeu("couronne", "Couronne", "tete", TOUS, 400, niveaux),
-    /* v2047 */
-    jeu("paille", "Chapeau de paille", "tete", CAILLOU, 3, cailloux),
-    jeu("toque", "Toque de chef", "tete", MOT, 15, mots),
-    jeu("cire", "Ciré jaune", "tete", CANAL, 20, canal),
-    jeu("pull", "Pull tricoté", "corps", NEIGE, 20, neige),
-    jeu("magicien", "Chapeau de magicien", "tete", MANCHE, 25, manches),
-    jeu("ailes", "Ailes de papillon", "dos", MEDIT, 25, calme),
-    jeu("astronaute", "Casque d’astronaute", "tete", GALAC, 40, galac),
-    jeu("salopette", "Salopette en jean", "corps", CANAL, 50, canal),
-    jeu("scaphandre", "Scaphandre en cuivre", "tete", PECHE, 60, mer),
-    jeu("sirene", "Queue de sirène", "corps", AQUA, 25, aqua),
-    sj("c", "lavande", "Lavande", TOUS, 25, niveaux), /* couleur de Zeni avant v2050 */
-    sj("c", "cerise", "Cerise", QUIZ, 10, quiz),
-    sj("c", "ocean", "Océan", PECHE, 15, mer),
-    sj("c", "foret", "Forêt", TOUS, 15, niveaux),
-    sj("c", "citron", "Citron", TOUS, 10, niveaux),
-    sj("c", "chocolat", "Chocolat", MOT, 3, mots),
-    sj("c", "mandarine", "Mandarine", QUIZ, 25, quiz),
-    sj("c", "barbe", "Barbe à papa", MANCHE, 5, manches),
-    sj("c", "nuit", "Nuit étoilée", GALAC, 10, galac),
-    sj("c", "couchant", "Coucher de soleil", CAILLOU, 10, cailloux),
-    sj("c", "aurore", "Aurore boréale", MEDIT, 10, calme),
-    sj("c", "arcenciel", "Arc-en-ciel", TOUS, 150, niveaux),
-    sj("c", "or", "Or", TOUS, 300, niveaux),
-    sj("m", "pois", "Pois", TOUS, 8, niveaux),
-    sj("m", "rayures", "Rayures", CANAL, 3, canal),
-    sj("m", "vagues", "Vagues", CAILLOU, 5, cailloux),
-    sj("m", "ecailles", "Écailles", PECHE, 10, mer),
-    sj("m", "panda", "Panda", MANCHE, 15, manches),
-    sj("m", "koi", "Carpe koï", AQUA, 15, aqua),
-    sj("m", "constellation", "Constellation", MEDIT, 20, calme),
-    sj("m", "coeurs", "Petits cœurs", QUIZ, 75, quiz),
-    sj("e", "lune", "Lune", MEDIT, 3, calme),
-    sj("e", "coeur", "Cœur", MANCHE, 3, manches),
-    sj("e", "goutte", "Goutte", CANAL, 5, canal),
-    sj("e", "cerisier", "Fleur de cerisier", AQUA, 12, aqua),
-    sj("e", "flocon", "Flocon", NEIGE, 15, neige),
-    sj("e", "soleil", "Soleil", CAILLOU, 20, cailloux),
-    sj("e", "lanterne", "Lanterne en papier", MOT, 20, mots),
-    sj("e", "champignon", "Champignon", TOUS, 50, niveaux),
-    sj("e", "planete", "Planète", GALAC, 30, galac),
-    sj("e", "perle", "Perle", PECHE, 50, mer),
-    sj("e", "bulle", "Bulle irisée", QUIZ, 150, quiz),
-    sj("e", "cristal", "Cristal", TOUS, 250, niveaux),
-    sj("h", "choco", "Chocolat chaud", NEIGE, 8, neige),
-    sj("h", "bouquet", "Bouquet", AQUA, 8, aqua),
-    sj("h", "livre", "Livre d’histoires", MOT, 10, mots),
-    sj("h", "ukulele", "Ukulélé", CAILLOU, 25, cailloux),
-    sj("h", "canne", "Canne à pêche", PECHE, 30, mer),
-    sj("h", "parapluie", "Parapluie", CANAL, 40, canal),
-    sj("f", "bulles", "Bulles", AQUA, 3, aqua),
-    sj("f", "petales", "Pétales", AQUA, 18, aqua),
-    sj("f", "lucioles", "Lucioles", MEDIT, 30, calme),
-    sj("f", "poussiere", "Poussière d’étoiles", TOUS, 500, niveaux),
-    sof("j", "roses", "Joues roses"),
-    sof("j", "coeurs", "Petits cœurs"),
-    sj("j", "etoiles", "Petites étoiles", QUIZ, 35, quiz),
-    sj("j", "chat", "Moustaches de chat", MANCHE, 20, manches),
+    x_("a", "noeud", "Nœud", "offert", 0, "tete"),
+    x_("a", "lunettes", "Lunettes", "offert", 0, "yeux"),
+    x_("a", "echarpe", "Écharpe", "hockey", 20, "cou"), /* 30 ; 20 adversaires */
+    x_("a", "fleur", "Fleur", "aqua", 2, "tete"),
+    x_("a", "casquette", "Casquette", "croises", 50, "tete"),
+    x_("a", "coquillage", "Coquillage", "sudoku", 15, "tete"),
+    x_("a", "tuque", "Tuque", "avent", 300, "tete"),
+    x_("a", "beret", "Béret", "caches", 50, "tete"),
+    x_("a", "casque", "Casque audio", "tard", 0, "tete"),
+    x_("a", "chantier", "Casque de chantier", "phrase", 30, "tete"),
+    x_("a", "bandana", "Bandana", "tous", 210, "tete"),
+    x_("a", "fleurs", "Couronne de fleurs", "aqua", 5, "tete"),
+    x_("a", "plongee", "Masque de plongée", "peche", 150, "yeux"),
+    x_("a", "papillon", "Nœud papillon", "quiz", 30, "cou"),
+    x_("a", "perles", "Collier de perles", "nono", 10, "cou"),
+    x_("a", "nuit", "Bonnet de nuit", "solitaire", 20, "tete"),
+    x_("a", "oreilles", "Boucles d’oreilles", "bulles", 50, "cote"),
+    x_("a", "helice", "Casquette à hélice", "hoho", 10, "tete"),
+    x_("a", "monocle", "Monocle", "draughts", 5, "yeux"),
+    x_("a", "chat", "Oreilles de chat", "demenage", 22, "tete"), /* 30 ; 22 niveaux */
+    x_("a", "moustache", "Moustache", "autre", 0, "bouche"), /* acheter 5 cartes au kiosque (avec des doubles) */
+    x_("a", "fete", "Chapeau de fête", "bulles", 350, "tete"),
+    x_("a", "bandeau", "Bandeau de sport", "tous", 200, "tete"),
+    x_("a", "soleil", "Lunettes de soleil", "aqua", 18, "yeux"),
+    x_("a", "clown", "Nez rouge", "neige", 10, "bouche"),
+    x_("a", "hautforme", "Haut-de-forme", "billard", 15, "tete"),
+    x_("a", "coeurlun", "Lunettes cœur", "aqua", 22, "yeux"),
+    x_("a", "aureole", "Auréole", "aqua", 44, "tete"),
+    x_("a", "couronne", "Couronne", "aqua", 50, "tete"), /* 100 ; niveau 50 au plus */
+    x_("a", "paille", "Chapeau de paille", "aqua", 4, "tete"),
+    x_("a", "toque", "Toque de chef", "cuisine", 20, "tete"),
+    x_("a", "cire", "Ciré jaune", "tard", 0, "tete"),
+    x_("a", "pull", "Pull tricoté", "tard", 0, "corps"),
+    x_("a", "magicien", "Chapeau de magicien", "tard", 0, "tete"),
+    x_("a", "ailes", "Ailes de papillon", "passe", 0, "dos"), /* passe, niveau 13 */
+    x_("a", "astronaute", "Casque d’astronaute", "aqua", 35, "tete"), /* avec aussi « avec le passe » écrit : à confirmer */
+    x_("a", "scaphandre", "Scaphandre en cuivre", "peche", 60, "tete"),
+    x_("a", "sirene", "Queue de sirène", "aqua", 25, "corps"),
+    x_("c", 1, "Menthe", "tous", 20),
+    x_("c", 2, "Abricot", "offert"),
+    x_("c", 3, "Ciel", "offert"),
+    x_("c", 4, "Rose", "tous", 5),
+    x_("c", 5, "Miel", "tous", 10),
+    x_("c", 7, "Lagon", "tous", 15),
+    x_("c", "lavande", "Lavande", "offert"),
+    x_("c", "cerise", "Cerise", "tous", 50),
+    x_("c", "ocean", "Océan", "aqua", 5),
+    x_("c", "foret", "Forêt", "mot", 10),
+    x_("c", "citron", "Citron", "quiz", 200),
+    x_("c", "chocolat", "Chocolat", "autre"), /* niveau 20 de Cherche et trouve (Regarde bien) */
+    x_("c", "mandarine", "Mandarine", "tous", 200),
+    x_("c", "barbe", "Barbe à papa", "tous", 500),
+    x_("c", "nuit", "Nuit étoilée", "galac", 50),
+    x_("c", "couchant", "Coucher de soleil", "planetes", 50),
+    x_("c", "aurore", "Aurore boréale", "passe"),
+    x_("c", "arcenciel", "Arc-en-ciel", "passe"), /* passe, niveau 50 */
+    x_("c", "or", "Or", "tous", 1000),
+    x_("m", "pois", "Pois", "tous", 60),
+    x_("m", "rayures", "Rayures", "canal", 100),
+    x_("m", "vagues", "Vagues", "ricochets", 5),
+    x_("m", "ecailles", "Écailles", "peche", 35),
+    x_("m", "panda", "Panda", "manche", 50),
+    x_("m", "koi", "Carpe koï", "aqua", 15),
+    x_("m", "constellation", "Constellation", "garde", 20),
+    x_("m", "coeurs", "Petits cœurs", "recif", 7),
+    x_("e", 1, "Étoile rose", "tous", 10),
+    x_("e", 2, "Étoile turquoise", "tous", 30),
+    x_("e", 3, "Étoile verte", "tous", 70),
+    x_("e", 4, "Étoile violette", "tous", 90),
+    x_("e", 5, "Étoile orange", "tous", 130),
+    x_("e", 6, "Étoile argentée", "passe"),
+    x_("e", 7, "Étoile rouge", "tous", 220),
+    x_("e", "lune", "Lune", "medit", 10),
+    x_("e", "coeur", "Cœur", "demenage", 22), /* 30 ; 22 niveaux */
+    x_("e", "goutte", "Goutte", "canal", 150),
+    x_("e", "cerisier", "Fleur de cerisier", "passe"), /* passe, niveau 25 */
+    x_("e", "flocon", "Flocon", "neige", 15),
+    x_("e", "soleil", "Soleil", "mots", 50),
+    x_("e", "lanterne", "Lanterne en papier", "tard"), /* à partir du 1er février, il décidera */
+    x_("e", "champignon", "Champignon", "autre"), /* 50 niveaux de Différences (Regarde bien) */
+    x_("e", "planete", "Planète", "planetes", 100),
+    x_("e", "perle", "Perle", "peche", 100),
+    x_("e", "bulle", "Bulle irisée", "tous", 300),
+    x_("e", "cristal", "Cristal", "aqua", 50),
+    x_("h", "choco", "Chocolat chaud", "bulles", 250),
+    x_("h", "bouquet", "Bouquet", "bravo", 20),
+    x_("h", "livre", "Livre d’histoires", "tard"),
+    x_("h", "ukulele", "Ukulélé", "tard"),
+    x_("h", "canne", "Canne à pêche", "peche", 200),
+    x_("h", "parapluie", "Parapluie", "memo", 30), /* 50 ; 30 niveaux */
+    x_("f", "bulles", "Bulles", "aqua", 7),
+    x_("f", "petales", "Pétales", "aqua", 29),
+    x_("f", "lucioles", "Lucioles", "tournade", 40), /* 50 ; 40 niveaux */
+    x_("f", "poussiere", "Poussière d’étoiles", "tous", 600),
+    x_("j", "roses", "Joues roses", "offert"),
+    x_("j", "coeurs", "Petits cœurs", "aqua", 3),
+    x_("j", "etoiles", "Petites étoiles", "quiz", 200),
+    x_("j", "chat", "Moustaches de chat", "demenage", 15),
   ];
+  /* Sorties : seuls ces éléments (et les compagnons) existent pour les joueurs ; les autres attendent leur tour,
+     cachés et sans annonce. Pour une nouvelle sortie, ajouter les id ici. L'étoile argentée attend le passe. */
+  const SORTIS = new Set(
+    (
+      "c_1 c_2 c_3 c_4 c_5 c_7 c_lavande c_cerise c_ocean c_foret c_citron c_barbe c_or " +
+      "m_koi m_pois m_rayures e_1 e_2 e_3 e_4 e_5 e_7 e_goutte e_flocon e_soleil " +
+      "noeud lunettes sirene soleil tuque beret h_bouquet h_choco h_canne h_parapluie f_bulles f_petales f_lucioles j_roses"
+    ).split(" "),
+  );
+  const sorti = (x) => SORTIS.has(x.id);
   const de = (id) => LISTE.find((x) => x.id === id);
-  /* élément choisi dans un look : item("c", 14) ; rien pour les 12 couleurs et 8 étoiles de base, toujours offertes */
+  /* élément choisi dans un look : item("c", 14) ; rien pour Blanc et l’étoile dorée, toujours offerts */
   const item = (k, v) => LISTE.find((x) => x.k === k && x.v === v);
 
   /* ---------- compagnons (v2047, demandé : un animal marin débloqué, ou d'un pack, et assez petit) ----------
@@ -283,11 +333,28 @@ const ZJ = (() => {
   /* note les accessoires dont le but est atteint ; renvoie les nouveaux */
   const verifier = () => {
     const g = gagnes(),
-      nv = LISTE.filter((x) => "jeu" === x.par && !g.includes(x.id) && avance(x) >= x.but).map((x) => x.id);
+      nv = LISTE.filter((x) => "jeu" === x.par && sorti(x) && !g.includes(x.id) && avance(x) >= x.but).map((x) => x.id);
     nv.length && st.set("zj:g", g.concat(nv));
     return nv;
   };
-  const visibles = (k) => LISTE.filter((x) => (!k || k === x.k) && ("offert" === x.par || "jeu" === x.par || a(x.id)));
+  const visibles = (k) => LISTE.filter((x) => (!k || k === x.k) && sorti(x));
+  /* reçu (calendrier) ou acheté ; renvoie faux s'il l'avait déjà */
+  const donner = (id) => {
+    const g = gagnes();
+    if (g.includes(id)) return false;
+    st.set("zj:g", g.concat([id]));
+    return true;
+  };
+  /* prix en bulles, 0 si pas à vendre : la tuque de l'avent ne se vend qu'à partir du 25 décembre */
+  const prix = (x) => {
+    if (!x || !x.px || a(x.id)) return 0;
+    const d = new Date();
+    return "avent" === x.par && 11 === d.getMonth() && d.getDate() <= 24 ? 0 : x.px;
+  };
+  const acheter = (x) => {
+    const p = prix(x);
+    return !!p && sorti(x) && fl >= p && spend(p) && donner(x.id);
+  };
   /* le joueur peut-il porter cette valeur ? */
   const ok = (k, v) => {
     if ("k" === k) return !v || aAmi(v);
@@ -476,6 +543,6 @@ const ZJ = (() => {
     } catch (e) {}
   };
 
-  return { LISTE, de, item, ok, amis, espece, visibles, look, propre, classique, pid, lire, teinte, eclat, a, avance, verifier, gagnes, h, cadre, canvas };
+  return { LISTE, de, item, ok, amis, espece, visibles, sorti, SORTIS, donner, prix, acheter, bravos, bravosProfil, look, propre, classique, pid, lire, teinte, eclat, a, avance, verifier, gagnes, h, cadre, canvas };
 })();
 window.ZJ = ZJ;
