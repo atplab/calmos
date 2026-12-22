@@ -172,8 +172,15 @@ const QZV = (() => {
       const a = audio();
       a.src !== src && (a.src = src);
       const parts = [[seg[0], -1], ...ordre.map((d, k) => [seg[1 + d], k])];
-      for (const [[s, e], k] of parts) {
+      for (const [sg, k] of parts) {
         if (!vivant(j)) return !1;
+        /* morceau refusé à la vérification (null) : on ne lit rien plutôt qu’une mauvaise réponse */
+        if (!sg) {
+          k >= 0 && surReponse(k);
+          await dort(700);
+          continue;
+        }
+        const [s, e] = sg;
         await cherche(a, Math.max(0, s - 0.12)); /* un peu avant : certains téléphones mangent le début du son */
         if (!vivant(j)) return !1;
         await a.play();
