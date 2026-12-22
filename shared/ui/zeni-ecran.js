@@ -1,77 +1,121 @@
-/* Écran « Ton Zeni » (v2045) : couleur, étoile, accessoire, avec aperçu en grand. Affiché une fois, juste après la
+/* Écran « Ton Zeni » (v2045, huit sortes de choix depuis v2047 : ONG) avec aperçu en grand. Affiché une fois, juste après la
    bienvenue (act.apSet), avant le prologue ou la visite guidée où Zeni apparaît (ZJE.avant couvre aussi dayScreen), puis depuis les Réglages et « Modifier mon profil » (act.zjO).
    Les joueurs actuels gardent le Zeni classique et reçoivent une seule invitation (zj:inv).
-   Accessoires gagnés : vérifiés au changement d'écran (nv), annoncés par une petite notification. */
+   Éléments gagnés : vérifiés au changement d'écran (nv), annoncés par une petite notification. Compagnons : animaux marins
+   de l'aquarium ou des packs (ZJ.amis), jamais « gagnés » ici ; sans animal, on dit comment en avoir un. */
 const ZJE = (() => {
   const COUL = ["Lavande", "Menthe", "Abricot", "Ciel", "Rose", "Miel", "Galet", "Lagon", "Lilas", "Corail", "Algue", "Perle mauve"],
     ETO = ["Dorée", "Rose", "Turquoise", "Verte", "Violette", "Orange", "Argentée", "Rouge"],
     CAD = '<svg class="zj-cad" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" stroke="#ffe27a" stroke-width="1.5" fill="none"/><rect x="2" y="5.5" width="8" height="5.5" rx="1.2" fill="#ffe27a"/></svg>';
-  /* E = écran ouvert : { l look, on onglet, debut, fin, garde dernier accessoire gagné choisi, i message } */
+  /* une sorte par onglet : clé du look, nom, « sans », cadre des vignettes (on s'approche de ce qui change) */
+  const ONG = [
+    ["c", "Couleur", "", "-21 -45 42 46"],
+    ["m", "Motif", "Sans motif", "-21 -45 42 46"],
+    ["e", "Antenne", "", "-25 -68 57 57"],
+    ["a", "Accessoire", "Sans accessoire", "-35 -64 70 68"],
+    ["h", "Dans les mains", "Rien dans les mains", "-30 -54 72 58"],
+    ["k", "Compagnon", "Sans compagnon", "-47 -50 63 53"],
+    ["f", "Autour", "Sans effet", "-35 -64 70 68"],
+    ["j", "Joues", "Taches de rousseur", "-18 -32 36 30"],
+  ];
+  const ong = (k) => ONG.find((x) => x[0] === k);
+  const VIDE = { c: 0, m: "", e: 0, a: "", h: "", k: "", f: "", j: "" };
+  /* E = écran ouvert : { l look, on onglet, debut, fin, i message } */
   let E = null;
-  const zeni = (l, e) => ZJ.h(qzGuy0(e || ""), { look: l });
+  const zeni = (l, e, v) => {
+    const s = ZJ.h(qzGuy0(e || ""), { look: l });
+    return v ? s.replace(/viewBox="[^"]+"/, `viewBox="${v}"`) : s;
+  };
   const nouveaux = () => st.get("zj:nw", []) || [];
   const cond = (x) => T(x.t, { n: x.but }) + " (" + T("{a} sur {b}", { a: ZJ.avance(x), b: x.but }) + ")";
+  /* tous les choix d'une sorte : { v valeur, n nom, ok, x élément à gagner, ami } ; les plus proches d'être gagnés d'abord */
+  function choix(k) {
+    const base = "c" === k ? COUL.map((n, i) => ({ v: i, n, ok: true })) : "e" === k ? ETO.map((n, i) => ({ v: i, n: T("Étoile : {x}", { x: T(n).toLowerCase() }), dit: 1, ok: true })) : [{ v: "", n: ong(k)[2], ok: true }];
+    const L = "k" === k ? ZJ.amis().map((x) => ({ v: x.v, n: x.n, ok: ZJ.ok("k", x.v), ami: x })) : ZJ.visibles(k).map((x) => ({ v: x.v, n: x.n, ok: ZJ.a(x.id), x }));
+    const part = (o) => (o.x ? ZJ.avance(o.x) / o.x.but : 0);
+    return base.concat(L.filter((o) => o.ok), L.filter((o) => !o.ok).sort((p, q) => part(q) - part(p)));
+  }
+  const nom = (o) => (o.dit ? o.n : T(o.n));
+  const comment = (o) => {
+    if (!o.ami) return T("À gagner :") + " " + cond(o.x);
+    if (o.ami.pk) return T("Vient du {x}", { x: T((window.PKS && PKS[o.ami.pk] && PKS[o.ami.pk].n) || "Pack") });
+    return o.ami.niv ? T("À adopter dans ton aquarium, dès le niveau {n}", { n: o.ami.niv }) : T("À adopter dans ton aquarium");
+  };
+  const porte = () => ONG.every((g) => ZJ.ok(g[0], E.l[g[0]]));
 
   function info() {
-    if (E.i) return E.i;
-    if ("c" === E.on) return `<b>${T(COUL[E.l.c])}</b>`;
-    if ("e" === E.on) return `<b>${T("Étoile : {x}", { x: T(ETO[E.l.e]).toLowerCase() })}</b>`;
-    const x = ZJ.de(E.l.a);
-    if (!x) return `<b>${T("Sans accessoire")}</b>`;
-    return ZJ.a(x.id) ? `<b>${T(x.n)}</b>` : `<b>${T(x.n)}</b><span>${T("À gagner :")} ${cond(x)}</span>`;
+    const o = choix(E.on).find((x) => x.v === E.l[E.on]);
+    if ("k" === E.on && !E.l.k)
+      return ZJ.amis().some((x) => ZJ.ok("k", x.v))
+        ? `<b>${T("Sans compagnon")}</b><span>${T("Choisis un animal marin de ton aquarium.")}</span>`
+        : `<b>${T("Pas encore de compagnon")}</b><span>${T("Adopte un animal marin dans ton aquarium : l’hippocampe arrive au niveau 5.")}</span>`;
+    return o ? `<b>${nom(o)}</b>${o.ok ? "" : `<span>${comment(o)}</span>`}` : "";
   }
   function liste() {
-    const v = (k, val, nom, l, plus = "", cl = "") =>
-      `<button type="button" class="zj-v${cl}" data-zj="v" data-v="${val}" aria-pressed="${E.l[k] === val}" aria-label="${nom}">${zeni(l)}${plus}</button>`;
-    if ("c" === E.on) return COUL.map((n, i) => v("c", i, T(n), Object.assign({}, E.l, { c: i }))).join("");
-    if ("e" === E.on) return ETO.map((n, i) => v("e", i, T(n), Object.assign({}, E.l, { e: i }))).join("");
     const nw = nouveaux(),
-      L = ZJ.visibles();
-    return (
-      v("a", "", T("Sans accessoire"), Object.assign({}, E.l, { a: "" })) +
-      L.filter((x) => ZJ.a(x.id))
-        .concat(L.filter((x) => !ZJ.a(x.id)))
-        .map((x) => {
-          const ok = ZJ.a(x.id);
-          return v("a", x.id, T(x.n) + (ok ? "" : ", " + T("À gagner :") + " " + cond(x)), Object.assign({}, E.l, { a: x.id }), ok ? (nw.includes(x.id) ? '<i class="zj-nw"></i>' : "") : CAD, ok ? "" : " non");
-        })
-        .join("")
-    );
+      cadre = ong(E.on)[3];
+    return choix(E.on)
+      .map((o) => {
+        const l = Object.assign({}, E.l, { [E.on]: o.v });
+        /* vignettes lisibles : sans l'objet tenu, l'effet ni le compagnon, sauf dans leur onglet */
+        ["h", "f", "k"].forEach((k) => k !== E.on && (l[k] = ""));
+        "ajkf".includes(E.on) || (l.a = "");
+        return `<button type="button" class="zj-v${o.ok ? "" : " non"}" data-zj="v" data-v="${o.v}" aria-pressed="${E.l[E.on] === o.v}" aria-label="${nom(o)}${o.ok ? "" : ", " + comment(o)}">${zeni(l, "", cadre)}${o.ok ? (o.x && nw.includes(o.x.id) ? '<i class="zj-nw"></i>' : "") : CAD}</button>`;
+      })
+      .join("");
   }
   function dessine(haut) {
     const o = document.getElementById("zjo");
     if (!o || !E) return;
     const c = o.querySelector(".zj-choix"),
       y = haut ? 0 : c.scrollTop,
-      L = ZJ.visibles(),
-      ok = ZJ.a(E.l.a);
-    o.querySelector(".zj-scene").innerHTML = zeni(E.l, E.ok || "");
-    o.querySelectorAll("[role=tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.v === E.on));
+      L = choix(E.on),
+      nw = nouveaux().map((id) => (ZJ.de(id) || {}).k),
+      t = o.querySelector(".zj-t");
+    o.querySelector(".zj-scene").innerHTML = zeni(E.l, E.ok || "", ZJ.cadre(E.l));
+    t.querySelectorAll("[role=tab]").forEach((b) => {
+      const on = b.dataset.v === E.on;
+      b.setAttribute("aria-selected", on);
+      b.tabIndex = on ? 0 : -1;
+      b.classList.toggle("nw", nw.includes(b.dataset.v));
+      /* l'onglet choisi reste visible, au milieu de la rangée */
+      on && haut && (t.scrollLeft = b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2);
+    });
     c.dataset.on = E.on;
     c.innerHTML = liste();
     c.scrollTop = y;
+    /* onglet ouvert : le choix en cours est à l'écran */
+    const ch = haut && c.querySelector('[aria-pressed="true"]');
+    ch && ch.offsetTop - c.offsetTop + ch.offsetHeight > c.clientHeight && (c.scrollTop = ch.offsetTop - c.offsetTop - (c.clientHeight - ch.offsetHeight) / 2);
     o.querySelector(".zj-info").innerHTML = info();
-    o.querySelector(".zj-nb").textContent = L.filter((x) => ZJ.a(x.id)).length + "/" + L.length;
-    o.querySelector(".zj-ok").textContent = ok ? T("C’est lui !") : T("Garder sans");
+    o.querySelector(".zj-nb").textContent = L.filter((x) => x.ok && "" !== x.v).length + "/" + L.filter((x) => "" !== x.v).length;
+    o.querySelector(".zj-ok").textContent = porte() ? T("C’est lui !") : T("Garder sans");
   }
   function ouvrir(p) {
     fermer();
     ZJ.verifier();
     const l = ZJ.look();
-    E = Object.assign({ l, on: "c", garde: l.a, i: "" }, p);
+    E = Object.assign({ l, on: "c" }, p);
     const o = document.createElement("div");
     o.className = "sfr zjo";
     o.id = "zjo";
     o.setAttribute("role", "dialog");
     o.setAttribute("aria-modal", "true");
     o.setAttribute("aria-labelledby", "zjh");
-    const tab = (k, t, x = "") => `<button type="button" role="tab" data-zj="t" data-v="${k}" aria-selected="false">${T(t)}${x}</button>`;
     o.innerHTML = `<div class="zj-c">${E.debut ? "" : `<button type="button" class="zj-x" data-zj="x" aria-label="${T("Fermer")}">✕</button>`}
-<div class="zj-h"><div class="zj-scene" aria-hidden="true"></div><div class="zj-tx"><h2 id="zjh">${T("Ton Zeni")}</h2><p class="zj-info" aria-live="polite"></p></div></div>
-<div class="zj-p"><div class="zj-t" role="tablist">${tab("c", "Couleur")}${tab("e", "Étoile")}${tab("a", "Accessoire", ' <small class="zj-nb"></small>')}</div>
+<div class="zj-h"><div class="zj-scene" aria-hidden="true"></div><div class="zj-tx"><h2 id="zjh">${T("Ton Zeni")}</h2><p class="zj-info" aria-live="polite"></p></div><small class="zj-nb"></small></div>
+<div class="zj-p"><div class="zj-t" role="tablist">${ONG.map((g) => `<button type="button" role="tab" data-zj="t" data-v="${g[0]}" aria-selected="false">${T(g[1])}</button>`).join("")}</div>
 <div class="zj-choix"></div>
 <div class="zj-b"><button type="button" data-zj="k" aria-label="${T("Zeni classique")}">${T("Classique")}</button><button type="button" data-zj="h">${T("Au hasard")}</button><button type="button" class="zj-ok" data-zj="ok"></button></div></div></div>`;
     o.addEventListener("click", clic);
+    o.querySelector(".zj-t").addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!d || !E) return;
+      e.preventDefault();
+      E.on = ONG[(ONG.findIndex((g) => g[0] === E.on) + d + ONG.length) % ONG.length][0];
+      dessine(1);
+      o.querySelector('[aria-selected="true"]').focus({ preventScroll: !0 });
+    });
     document.body.appendChild(o);
     dessine(1);
     o.querySelector("[role=tab]").focus({ preventScroll: !0 });
@@ -82,32 +126,35 @@ const ZJE = (() => {
     const k = b.dataset.zj,
       v = b.dataset.v;
     e.stopPropagation();
-    E.i = "";
     E.ok = "";
     if ("t" === k) return (E.on = v), dessine(1);
     if ("v" === k) {
-      E.l = Object.assign({}, E.l, { [E.on]: "a" === E.on ? v : +v });
-      "a" === E.on && ZJ.a(v) && (E.garde = v);
-      nouveaux().includes(v) && st.set("zj:nw", nouveaux().filter((x) => x !== v));
-      E.ok = "a" === E.on && ZJ.a(v) ? "ok" : "";
+      const w = "c" === E.on || "e" === E.on ? +v : v,
+        it = ZJ.item(E.on, w);
+      E.l = Object.assign({}, E.l, { [E.on]: w });
+      it && nouveaux().includes(it.id) && st.set("zj:nw", nouveaux().filter((x) => x !== it.id));
+      /* content de son nouveau choix ; pas avec un objet en mains : il le lâcherait en levant les bras */
+      E.ok = "cem".includes(E.on) || E.l.h || !ZJ.ok(E.on, w) || !w ? "" : "ok";
       dessine();
       const n = document.querySelector('#zjo .zj-v[aria-pressed="true"]');
       return void (n && n.focus({ preventScroll: !0 }));
     }
     if ("h" === k) {
-      const r = (n) => Math.floor(Math.random() * n),
-        L = [""].concat(ZJ.visibles().filter((x) => ZJ.a(x.id)).map((x) => x.id));
-      E.l = { c: r(COUL.length), e: r(ETO.length), a: L[r(L.length)] };
-      E.garde = E.l.a;
-      E.ok = "ok";
+      /* souvent une couleur et une antenne ; le reste de temps en temps, pour garder des Zeni lisibles */
+      const P = { c: 1, e: 0.9, a: 0.75, m: 0.35, h: 0.3, k: 0.4, f: 0.3, j: 0.35 };
+      E.l = Object.assign({}, VIDE);
+      ONG.forEach(([g]) => {
+        const L = choix(g).filter((x) => x.ok);
+        Math.random() < P[g] && (E.l[g] = L[Math.floor(Math.random() * L.length)].v);
+      });
+      E.ok = E.l.h ? "" : "ok";
       return dessine();
     }
-    if ("k" === k) {
-      E.l = { c: 0, e: 0, a: "" };
-      E.garde = "";
-      return dessine();
+    if ("k" === k) return (E.l = Object.assign({}, VIDE)), dessine();
+    if ("ok" === k) {
+      ONG.forEach(([g]) => ZJ.ok(g, E.l[g]) || (E.l = Object.assign({}, E.l, { [g]: VIDE[g] })));
+      return valider();
     }
-    if ("ok" === k) return ZJ.a(E.l.a) || (E.l = Object.assign({}, E.l, { a: "" })), valider();
     "x" === k && retour();
   }
   function valider() {
@@ -163,7 +210,7 @@ const ZJE = (() => {
       { c: 0, e: 0, a: "" },
       { c: 1, e: 5, a: "lunettes" },
     ];
-    o.innerHTML = `<div class="glass sfc zj-inv"><div class="zj-trio" aria-hidden="true">${Z.map((l) => zeni(l, l.a ? "" : "ok")).join("")}</div><h2 id="zjih">${T("Crée ton Zeni")}</h2><p>${T("Choisis sa couleur, son étoile et son accessoire. Il te suivra dans les jeux et les histoires.")}</p><button type="button" class="btn" data-k="1">${T("Créer mon Zeni")}</button><button type="button" class="btn alt" data-k="0">${T("Plus tard")}</button><small>${T("Tu peux le changer quand tu veux dans les Réglages.")}</small></div>`;
+    o.innerHTML = `<div class="glass sfc zj-inv"><div class="zj-trio" aria-hidden="true">${Z.map((l) => zeni(l, l.a ? "" : "ok")).join("")}</div><h2 id="zjih">${T("Crée ton Zeni")}</h2><p>${T("Choisis sa couleur, son antenne, ses accessoires et son compagnon. Il te suivra dans les jeux et les histoires.")}</p><button type="button" class="btn" data-k="1">${T("Créer mon Zeni")}</button><button type="button" class="btn alt" data-k="0">${T("Plus tard")}</button><small>${T("Tu peux le changer quand tu veux dans les Réglages.")}</small></div>`;
     o.addEventListener("click", (e) => {
       const b = e.target.closest("[data-k]");
       if (!b) return;
@@ -180,7 +227,7 @@ const ZJE = (() => {
     const L = att;
     att = [];
     try {
-      gToast(1 === L.length ? T("Nouvel accessoire pour ton Zeni : {x}", { x: T(ZJ.de(L[0]).n) }) : T("{n} nouveaux accessoires pour ton Zeni", { n: L.length }));
+      gToast(1 === L.length ? T("Nouveau pour ton Zeni : {x}", { x: T(ZJ.de(L[0]).n) }) : T("{n} nouveautés pour ton Zeni", { n: L.length }));
     } catch (e) {}
   }
   function voir() {
@@ -193,7 +240,7 @@ const ZJE = (() => {
       } catch (e) {}
       if (L.length) {
         st.set("zj:nw", nouveaux().concat(L));
-        /* pas encore vu l'écran : les accessoires déjà mérités y attendent, sans annonce */
+        /* pas encore vu l'écran : les éléments déjà mérités y attendent, sans annonce */
         st.get("zj:vu", 0) && (att = att.concat(L));
       }
       annoncer();

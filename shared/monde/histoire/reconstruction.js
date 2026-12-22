@@ -19,7 +19,7 @@
   /* Zeni debout sur la planche de l'échafaudage, avec un casque de chantier */
   const zeni = () =>
     typeof GUYAQ === "string"
-      ? `<svg x="${ZX}" y="${ZY}" width="58" height="68" viewBox="-29 -46 58 68">${ZJ.h(GUYAQ, { sans: "tete" })}</svg><path d="M310 446c0-14 7-20 16-20s16 6 16 20z" fill="#ffc93a"/><path d="M324 427h4v17h-4z" fill="#ffe27a"/><rect x="305" y="442" width="42" height="6" rx="3" fill="#e8a81c"/>`
+      ? `<svg x="${ZX}" y="${ZY}" width="58" height="68" viewBox="-29 -46 58 68">${ZJ.h(GUYAQ, { sans: "tete ami effet" })}</svg><path d="M310 446c0-14 7-20 16-20s16 6 16 20z" fill="#ffc93a"/><path d="M324 427h4v17h-4z" fill="#ffe27a"/><rect x="305" y="442" width="42" height="6" rx="3" fill="#e8a81c"/>`
       : "";
   const ZX = 297,
     ZY = 426;

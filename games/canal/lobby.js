@@ -260,7 +260,7 @@
   // Zeni, dessiné d'après le personnage de la carte (shared/monde/histoire/carte.js) : corps clair
   // en goutte, yeux fermés et souriants, taches de rousseur, petites nageoires sur les côtés.
   // Repère d'origine : corps de y = -39 (haut) à y = -2 (pieds), x de -15,5 à 15,5.
-  // Couleur et accessoire du joueur (shared/ui/zeni-joueur.js) ; comme avant, pas d'antenne à cette taille.
+  // Couleur, motif, joues, accessoire et objet tenu du joueur (shared/ui/zeni-joueur.js) ; comme avant, pas d'antenne à cette taille.
   function zeni(g, x, y, h) {
     const k = h / 37,
       l = ZJ.look();
@@ -271,6 +271,8 @@
     g.fillStyle = "rgba(30,40,40,.22)";
     ell(g, 0, -1, 15, 3.4);
     g.fill();
+    const t = ZJ.teinte(l);
+    ZJ.canvas(g, l, "der");
     const corps = () => {
       g.beginPath();
       g.moveTo(0, -39);
@@ -282,17 +284,15 @@
     };
     // nageoires
     for (const sx of [-1, 1]) {
-      g.fillStyle = l.c ? ZPAL.clair[l.c] : "#e6defc";
-      g.strokeStyle = l.c ? ZPAL.corps[l.c] : "#c7bbf0";
+      g.fillStyle = l.c ? t.clair : "#e6defc";
+      g.strokeStyle = l.c ? t.corps : "#c7bbf0";
       g.lineWidth = 1;
       ell(g, sx * 14.8, -10, 4.6, 4.6);
       g.fill();
       g.stroke();
     }
-    const q = g.createRadialGradient(-4.3, -29.4, 0, -4.3, -29.4, 26);
-    q.addColorStop(0, "#ffffff");
-    q.addColorStop(0.55, ZPAL.clair[l.c]);
-    q.addColorStop(1, ZPAL.corps[l.c]);
+    const q = t.lin ? g.createLinearGradient(-9, -39, 3, -2) : g.createRadialGradient(-4.3, -29.4, 0, -4.3, -29.4, 26);
+    t.s.forEach((c, i) => q.addColorStop(3 === t.s.length && !t.lin ? [0, 0.55, 1][i] : i / (t.s.length - 1), c));
     corps();
     g.fillStyle = q;
     g.fill();
@@ -307,9 +307,10 @@
     g.fill();
     g.restore();
     g.restore();
+    ZJ.canvas(g, l, "sur");
     // yeux fermés, sourire
     g.lineCap = "round";
-    g.strokeStyle = "#4a4290";
+    g.strokeStyle = t.sombre || "panda" === l.m ? "#f6f2ff" : "#4a4290";
     g.lineWidth = 1.8;
     for (const ox of [-9.2, 2.4]) {
       g.beginPath();
@@ -317,7 +318,7 @@
       g.quadraticCurveTo(ox + 3.4, -19.8, ox + 6.8, -23);
       g.stroke();
     }
-    g.strokeStyle = "#7a6cc0";
+    g.strokeStyle = t.sombre ? "#f6f2ff" : "#7a6cc0";
     g.lineWidth = 1.5;
     g.beginPath();
     g.moveTo(-2.8, -16.4);
@@ -325,7 +326,7 @@
     g.stroke();
     // taches de rousseur
     g.fillStyle = "#efb63e";
-    for (const [fx, fy, fr] of [
+    for (const [fx, fy, fr] of l.j ? [] : [
       [-11.8, -18.4, 1.1],
       [-9.6, -16, 1.1],
       [-12.6, -15.2, 0.9],

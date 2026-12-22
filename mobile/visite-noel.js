@@ -2,7 +2,7 @@
 (function () {
   window.zeniNoel = function () {
     var g = typeof GUYSVG === "string" ? GUYSVG.replace(/id="(\w+)"/g, 'id="u$1"').replace(/url\(#(\w+)\)/g, "url(#u$1)") : "";
-    if (typeof ZJ === "object") g = ZJ.h(g, { sans: "tete" }); // le Zeni du joueur, avec le bonnet de Noël
+    if (typeof ZJ === "object") g = ZJ.h(g, { sans: "tete ami" }); // le Zeni du joueur, avec le bonnet de Noël
     return (
       '<svg viewBox="-34 -72 68 80" width="100%" height="100%" aria-hidden="true"><ellipse cx="0" cy="1" rx="22" ry="3.4" fill="#fff" opacity=".9"/>' +
       g +

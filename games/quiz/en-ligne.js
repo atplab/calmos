@@ -68,7 +68,7 @@ const AVB = (() => {
       return z;
     });
   }
-  const zeni = (z, cl) => `<span class="avb-z${cl ? " " + cl : ""}" aria-hidden="true">${QZP.seul(z)}</span>`;
+  const zeni = (z, cl, sans) => `<span class="avb-z${cl ? " " + cl : ""}" aria-hidden="true">${QZP.seul(z, sans)}</span>`;
   const DEFS = () => `<svg class="avb-defs" width="0" height="0" aria-hidden="true"><defs>${QZP.defs}</defs></svg>`;
 
   /* ---------- écran ---------- */
@@ -213,7 +213,7 @@ const AVB = (() => {
         colonne = (k, x) =>
           k == null
             ? ""
-            : `<div class="p${x}">${zeni(G.js[k].z, "jo")}<div><b translate="no">${esc(k === G.moi ? T("Toi") : G.js[k].n)}</b><small>${nf(G.p[k])}</small><strong>${x}</strong></div></div>`;
+            : `<div class="p${x}">${zeni(G.js[k].z, "jo", "")}<div><b translate="no">${esc(k === G.moi ? T("Toi") : G.js[k].n)}</b><small>${nf(G.p[k])}</small><strong>${x}</strong></div></div>`;
       const mot = G.coupe ? T("L’hôte a quitté : voici le podium.") : r === 0 ? T("Tu gagnes la partie !") : r < 3 ? T("Tu es sur le podium !") : T("Belle partie !");
       poser(
         `<h2 class="avb-gt">${mot}</h2><div class="avb-pod">${colonne(L[1], 2)}${colonne(L[0], 1)}${colonne(L[2], 3)}</div>${

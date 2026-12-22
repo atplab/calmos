@@ -5,6 +5,7 @@
   color: #eef8ff;
   overflow: hidden;
   place-items: stretch center;
+  grid-template-columns: minmax(0, 1fr);
 }
 .zj-c {
   position: relative;
@@ -87,17 +88,26 @@ body:not(.calm) .zj-scene svg {
 }
 .zj-p {
   flex: 1 1 0;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
+/* huit sortes de choix : une rangée qui glisse, l'onglet choisi au milieu, bords estompés */
 .zj-t {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.35fr;
+  flex: none;
+  position: relative;
+  display: flex;
   gap: 5px;
   background: rgba(8, 28, 48, 0.55);
   border-radius: 18px;
   padding: 5px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.zj-t::-webkit-scrollbar {
+  display: none;
 }
 .zjo .zj-t button {
   min-height: 44px;
@@ -105,16 +115,58 @@ body:not(.calm) .zj-scene svg {
   font-weight: 800;
   font-size: 15px;
   color: #cfe6f4;
-  padding: 0 4px;
+  padding: 0 14px;
+  flex: 1 0 auto;
+  white-space: nowrap;
+  position: relative;
+}
+.zjo .zj-t .nw::after {
+  content: "";
+  position: absolute;
+  right: 5px;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff7a9c;
 }
 .zjo .zj-t [aria-selected="true"] {
   background: #f4fbff;
   color: #123757;
 }
-.zjo .zj-t .zj-nb {
-  font-size: 12px;
-  color: inherit;
-  opacity: 0.85;
+.zj-h {
+  position: relative;
+}
+.zj-nb {
+  position: absolute;
+  right: 4px;
+  bottom: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #cfe6f4;
+}
+/* effets et compagnon dans une bulle : ils flottent doucement, partout où Zeni apparaît ; rien ne bouge en mode calme */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.calm) .zj-mo {
+    animation: zjmo 3.4s ease-in-out infinite alternate;
+  }
+  body:not(.calm) .zj-br {
+    animation: zjbr 2.4s ease-in-out infinite alternate;
+  }
+  body:not(.calm) .zj-v .zj-mo,
+  body:not(.calm) .zj-v .zj-br {
+    animation: none;
+  }
+}
+@keyframes zjmo {
+  to {
+    transform: translateY(-3.5px);
+  }
+}
+@keyframes zjbr {
+  to {
+    opacity: 0.3;
+  }
 }
 .zj-choix {
   flex: 1 1 0;
@@ -123,14 +175,16 @@ body:not(.calm) .zj-scene svg {
   overscroll-behavior: contain;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: clamp(84px, calc((100% - 24px) / 3), 136px);
+  grid-auto-rows: 92px;
   align-content: start;
   gap: 8px;
   margin: 8px 0;
   padding: 3px;
 }
-.zj-choix[data-on="a"] {
-  grid-auto-rows: 88px;
+/* sortes courtes et compagnons : vignettes plus grandes */
+.zj-choix:not([data-on="c"], [data-on="e"], [data-on="a"]) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 116px;
 }
 .zjo .zj-v {
   position: relative;
@@ -150,7 +204,7 @@ body:not(.calm) .zj-scene svg {
   box-shadow: inset 0 0 0 3px #ffe27a;
 }
 .zj-v.non > svg:first-child {
-  opacity: 0.62;
+  opacity: 0.78;
 }
 .zj-v .zj-cad {
   position: absolute;
@@ -218,6 +272,9 @@ body:not(.calm) .zj-scene svg {
   }
   .zj-choix {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .zj-choix:not([data-on="c"], [data-on="e"], [data-on="a"]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 .zj-inv {

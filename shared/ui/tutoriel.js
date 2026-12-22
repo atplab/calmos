@@ -12,7 +12,7 @@
     qv = (s) => [...document.querySelectorAll(s)].find((e) => e.getClientRects().length) || null,
     nv_ = (v) => `#nav>button[data-v="${v}"]`;
   const GUY = () =>
-    `<svg viewBox="-29 -46 58 68" aria-hidden="true">${typeof GUYAQ === "string" ? ZJ.h(GUYAQ) : ""}</svg>`;
+    `<svg viewBox="-29 -46 58 68" aria-hidden="true">${typeof GUYAQ === "string" ? ZJ.h(GUYAQ, { sans: "ami effet" }) : ""}</svg>`;
   const ST = [
     { go: "aqua", sel: nv_("aqua"), t: "Ici, le <b>Bassin</b> : un aquarium et un jardin à faire vivre." },
     {

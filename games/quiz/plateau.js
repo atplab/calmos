@@ -47,7 +47,7 @@ const FOULEF = (() => {
   /* un Zeni = un identifiant : « o<k> » = le Zeni dessiné pour le siège k dans la maquette, « n<i> » = un des 8 remplaçants (NOUV) */
   const perso = (pid) => {
     /* Zeni créé par un joueur (shared/ui/zeni-joueur.js) : « j<couleur>.<étoile>.<accessoire> » */
-    if (pid[0] === "j") { const q = ZJ.lire(pid) || { c: 0, e: 0, a: "" }; return { j: -1, n: 0, moi: 1, ac: q.a, cb: q.c, et: q.e, tg: 0, lx: 1, ly: 1, scf: 1, vue: 0, reac: "r6 h-up f-yj", deux: false, pc: false }; }
+    if (pid[0] === "j") { const q = ZJ.lire(pid) || ZJ.propre(null); return { j: -1, n: 0, moi: 1, zj: q, ac: "", cb: 0, et: 0, tg: 0, lx: 1, ly: 1, scf: 1, vue: 0, reac: "r6 h-up f-yj", deux: false, pc: false }; }
     if (pid[0] === "o") { const k = +pid.slice(1), ac = accs[ordre[k]]; return { j: k, ac, cb: (k * 5) % corps.length, et: (k * 3 + POS[k].ri) % etoiles.length, tg: k % 4, lx: [1, 1.12, .9, 1.05, .95][k % 5], ly: [1, .92, 1.1, 1.04, .96][(k * 2) % 5], scf: [1, .9, 1.06, .95, 1.1, .86][k % 6], vue: cachent.includes(ac) ? 0 : k % 4, reac: REAC[k], deux: k % 7 === 2, pc: k === 17 || k === 21 }; }
     const n = +pid.slice(1), v = NOUV[n % NOUV.length]; return { j: -1, n, ac: v[0], cb: v[1], et: v[2], tg: v[3], lx: [1.08, .94, 1, 1.12, .9, 1.04, .96, 1][n % 8], ly: [.96, 1.08, 1, .92, 1.1, 1, 1.06, .98][n % 8], scf: 1, vue: v[0] === "coeurlun" ? 0 : v[5], reac: v[4], deux: false, pc: false };
   };
@@ -124,8 +124,9 @@ const FOULEF = (() => {
     choisis.forEach((pid, i) => (place[libres[i]] = pid));
     return place;
   };
-  /* un Zeni seul (joueurs de « À vos bulles ! », games/quiz/en-ligne.js) : ses dégradés sont dans R.defs, posés une fois sur l’écran */
-  R.seul = (pid) => `<svg viewBox="-25 -66 50 70">${membre(0, perso(pid), "s", "")}</svg>`; R.defs = defs;
+  /* un Zeni seul (joueurs de « À vos bulles ! », games/quiz/en-ligne.js) ; celui d'un joueur est habillé par ZJ.h (compagnon
+     et effet seulement sur le podium : sans = "") ; ses dégradés sont dans R.defs, posés une fois sur l’écran */
+  R.seul = (pid, sans = "ami effet") => { const P = perso(pid), m = membre(0, P, "s", ""); return `<svg viewBox="-25 -66 50 70">${P.zj ? ZJ.h(m, { look: P.zj, sans }) : m}</svg>`; }; R.defs = defs;
   R.siege = siege; R.arrivant = arrivant; R.secours = secours; R.perso = perso; R.distribue = distribue; R.tous = TOUS;
   return R;
 })();
@@ -342,5 +343,5 @@ const FOULEF = (() => {
     }
     return p;
   };
-  return { ecran, monte, fin, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule, bulle, chev: CHEV, zeni: (e) => ZJ.h(QZH[e], { sans: "cou" }), ajuste, seul: FOULEF.seul, defs: FOULEF.defs, zenis: FOULEF.tous };
+  return { ecran, monte, fin, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule, bulle, chev: CHEV, zeni: (e) => ZJ.h(QZH[e], { sans: "cou corps main ami effet" }), ajuste, seul: FOULEF.seul, defs: FOULEF.defs, zenis: FOULEF.tous };
 })();

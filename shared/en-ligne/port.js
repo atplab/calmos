@@ -867,7 +867,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     /* pseudo */
     h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2"><label for="pt-nm">Mon pseudo</label></h2><input class="pt-min" id="pt-nm" type="text" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done" value="${esc2(d.nm)}" placeholder="Ton pseudo"><small class="pt-mnote">20 caractères au plus · visible par tes amis</small></section>`;
     /* le Zeni du joueur (shared/ui/zeni-ecran.js) */
-    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Mon Zeni</h2><div class="pt-gl pt-mph"><span class="pt-mch pt-mzj" aria-hidden="true">${qzGuy("")}</span><div class="pt-mpb"><button class="pt-gal pt-mlab" data-a="zjO">Changer mon Zeni</button><small class="pt-mnote">Il t’accompagne dans les jeux et les histoires.</small></div></div></section>`;
+    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Mon Zeni</h2><div class="pt-gl pt-mph"><span class="pt-mch pt-mzj" aria-hidden="true">${ZJ.cadre() ? qzGuy("").replace(/viewBox="[^"]+"/, `viewBox="${ZJ.cadre()}"`) : qzGuy("")}</span><div class="pt-mpb"><button class="pt-gal pt-mlab" data-a="zjO">Changer mon Zeni</button><small class="pt-mnote">Il t’accompagne dans les jeux et les histoires.</small></div></div></section>`;
     /* photo : Photo ou Poisson */
     const tab = (k, t) => `<button role="tab" class="pt-mtab${d.tab === k ? " on" : ""}" aria-selected="${d.tab === k}" data-a="ptMt" data-v="${k}">${t}</button>`;
     h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Ma photo</h2><div class="pt-mtabs" role="tablist">${tab("p", "Photo")}${tab("f", "Poisson")}</div>`;

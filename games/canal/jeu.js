@@ -484,7 +484,8 @@
         zx = L - H * 0.98,
         zy = H / 2,
         zr = H * 0.3,
-        zl = ZJ.look(); // Zeni du joueur : sa couleur et son étoile (vu de haut, l'accessoire serait illisible)
+        zl = ZJ.look(), // Zeni du joueur : sa couleur et son étoile (vu de haut, l'accessoire serait illisible)
+        zt = ZJ.teinte(zl);
       g.fillStyle = "rgba(40,30,10,.25)";
       g.beginPath();
       g.moveTo(fx + dx * 2, zy + dy * 2);
@@ -507,15 +508,15 @@
       ell(g, zx + dx * 1.6, zy + dy * 1.6, zr * 1.05, zr * 1.05);
       g.fill();
       for (const s of [-1, 1]) {
-        g.fillStyle = zl.c ? ZPAL.corps[zl.c] : "#f3e6c8";
+        g.fillStyle = zl.c ? zt.corps : "#f3e6c8";
         ell(g, zx - zr * 0.5, zy + s * zr * 0.82, zr * 0.3, zr * 0.24);
         g.fill();
       }
       const [lx, ly] = loc(-zr * 0.35, -zr * 0.45),
         tg = g.createRadialGradient(zx + lx, zy + ly, 0, zx, zy, zr * 1.1);
-      tg.addColorStop(0, zl.c ? "#ffffff" : "#fffdf6");
-      zl.c && tg.addColorStop(0.5, ZPAL.clair[zl.c]);
-      tg.addColorStop(1, zl.c ? ZPAL.corps[zl.c] : "#ead8b5");
+      tg.addColorStop(0, zl.c ? zt.s[0] : "#fffdf6");
+      zl.c && zt.s.slice(1, -1).forEach((c, i, a) => tg.addColorStop((i + 1) / (a.length + 1), c));
+      tg.addColorStop(1, zl.c ? zt.s[zt.s.length - 1] : "#ead8b5");
       g.fillStyle = tg;
       ell(g, zx, zy, zr, zr);
       g.fill();
@@ -524,7 +525,7 @@
       g.beginPath();
       g.arc(zx, zy, zr * 0.9, Math.PI * 0.62, Math.PI * 1.38);
       g.stroke();
-      g.fillStyle = "#2f4a52";
+      g.fillStyle = zt.sombre ? "#f4f6ff" : "#2f4a52";
       for (const s of [-1, 1]) {
         ell(g, zx + zr * 0.48, zy + s * zr * 0.32, zr * 0.11, zr * 0.14);
         g.fill();
@@ -535,7 +536,7 @@
         g.fill();
       }
       if (zl.e || zl.c) {
-        const E = ZPAL.etoiles[zl.e];
+        const E = ZJ.eclat(zl);
         g.beginPath();
         for (let k = 0; k < 10; k++) {
           const an = (k * Math.PI) / 5,

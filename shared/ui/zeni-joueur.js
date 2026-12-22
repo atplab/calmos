@@ -1,12 +1,17 @@
-/* Le Zeni du joueur (v2045, demandé) : sa couleur, son étoile et son accessoire, affichés partout où Zeni apparaît
+/* Le Zeni du joueur (v2045, puis v2047, demandé) : couleur, motif, antenne, accessoire, objet dans les mains, compagnon,
+   effet et joues, affichés partout où Zeni apparaît
    (histoires, guide, quiz, salons, Bouchons au ponton, arcade). Zeni garde un seul dessin par endroit : ZJ.h(svg)
    recolore et habille le dessin d'origine au moment de l'afficher. Look classique = le dessin d'origine, intact.
-   - zj:l = { c couleur, e étoile, a accessoire } (dernier choix gagne) ; zj:g = accessoires gagnés (union) ;
+   - zj:l = { c couleur, m motif, e antenne, a accessoire, h dans les mains, k compagnon, f effet, j joues } (dernier
+     choix gagne). c et e = numéros (0 à 11 et 0 à 7 dans ZPAL, la suite dans ZPLUS), le reste = identifiants.
+     zj:g = éléments gagnés (union) ;
      zj:vu = écran « Ton Zeni » déjà vu ; zj:inv = invitation des joueurs actuels déjà montrée.
-   - LISTE : une ligne par accessoire. par = comment il s'obtient : "offert" (dès le départ), "jeu" (gagné en jouant),
+   - LISTE : une ligne par élément à choisir (k = sa sorte, v = sa valeur dans le look, id = clé dans zj:g). par = comment il s'obtient : "offert" (dès le départ), "jeu" (gagné en jouant),
      "pack" ou "passe" (prévus, pas encore en vente : jamais affichés tant qu'aucun ne les donne).
-     ou = où il se porte : tete, yeux, bouche, cou, cote. fait() = progrès, but = à atteindre.
-   - Écran et invitation : shared/ui/zeni-ecran.js. Dessins et couleurs : shared/ui/zeni-accessoires.js. */
+     ou = où il se porte : tete, yeux, bouche, cou, corps, dos, cote. fait() = progrès, but = à atteindre.
+   - AMIS : compagnons = petits animaux marins de l'aquarium. Rien à gagner ici : il faut avoir l'animal dans un de ses
+     aquariums (ou son inventaire), ou posséder son pack. Dessins = ceux de l'aquarium (fishSVG).
+   - Écran et invitation : shared/ui/zeni-ecran.js. Dessins et couleurs : shared/ui/zeni-accessoires.js et zeni-idees.js. */
 const ZJ = (() => {
   const n0 = (v) => Math.max(0, Math.floor(+v) || 0);
   const lg = (k) => {
@@ -38,8 +43,13 @@ const ZJ = (() => {
     AQUA = "Niveau {n} de l’aquarium",
     CANAL = "{n} niveaux de Bouchons au ponton",
     TOUS = "{n} niveaux réussis, tous jeux réunis";
-  const of = (id, n, ou) => ({ id, n, ou, par: "offert" });
-  const jeu = (id, n, ou, t, but, fait) => ({ id, n, ou, par: "jeu", t, but, fait });
+  const of = (id, n, ou) => ({ k: "a", v: id, id, n, ou, par: "offert" });
+  const jeu = (id, n, ou, t, but, fait) => ({ k: "a", v: id, id, n, ou, par: "jeu", t, but, fait });
+  /* autres sortes : clé « c_cerise », « e_lune »… ; couleurs et antennes ont un numéro, à la suite de ZPAL */
+  const val = (k, id) =>
+    "c" === k ? ZPAL.corps.length + ZPLUS.couleurs.findIndex((x) => x.id === id) : "e" === k ? ZPAL.etoiles.length + ZPLUS.antennes.findIndex((x) => x.id === id) : id;
+  const sof = (k, id, n) => ({ k, v: val(k, id), id: k + "_" + id, n, par: "offert" });
+  const sj = (k, id, n, t, but, fait) => ({ k, v: val(k, id), id: k + "_" + id, n, par: "jeu", t, but, fait });
   const LISTE = [
     of("noeud", "Nœud", "tete"),
     of("echarpe", "Écharpe", "cou"),
@@ -70,24 +80,171 @@ const ZJ = (() => {
     jeu("coeurlun", "Lunettes cœur", "yeux", CAILLOU, 15, cailloux),
     jeu("aureole", "Auréole", "tete", MEDIT, 40, calme),
     jeu("couronne", "Couronne", "tete", TOUS, 400, niveaux),
+    /* v2047 */
+    of("paille", "Chapeau de paille", "tete"),
+    jeu("toque", "Toque de chef", "tete", MOT, 15, mots),
+    jeu("cire", "Ciré jaune", "tete", CANAL, 20, canal),
+    jeu("pull", "Pull tricoté", "corps", NEIGE, 20, neige),
+    jeu("magicien", "Chapeau de magicien", "tete", MANCHE, 25, manches),
+    jeu("ailes", "Ailes de papillon", "dos", MEDIT, 25, calme),
+    jeu("astronaute", "Casque d’astronaute", "tete", GALAC, 40, galac),
+    jeu("salopette", "Salopette en jean", "corps", CANAL, 50, canal),
+    jeu("scaphandre", "Scaphandre en cuivre", "tete", PECHE, 60, mer),
+    jeu("sirene", "Queue de sirène", "corps", AQUA, 25, aqua),
+    sof("c", "cerise", "Cerise"),
+    sof("c", "ocean", "Océan"),
+    sof("c", "foret", "Forêt"),
+    sj("c", "citron", "Citron", TOUS, 10, niveaux),
+    sj("c", "chocolat", "Chocolat", MOT, 3, mots),
+    sj("c", "mandarine", "Mandarine", QUIZ, 25, quiz),
+    sj("c", "barbe", "Barbe à papa", MANCHE, 5, manches),
+    sj("c", "nuit", "Nuit étoilée", GALAC, 10, galac),
+    sj("c", "couchant", "Coucher de soleil", CAILLOU, 10, cailloux),
+    sj("c", "aurore", "Aurore boréale", MEDIT, 10, calme),
+    sj("c", "arcenciel", "Arc-en-ciel", TOUS, 150, niveaux),
+    sj("c", "or", "Or", TOUS, 300, niveaux),
+    sof("m", "pois", "Pois"),
+    sof("m", "rayures", "Rayures"),
+    sj("m", "vagues", "Vagues", CAILLOU, 5, cailloux),
+    sj("m", "ecailles", "Écailles", PECHE, 10, mer),
+    sj("m", "panda", "Panda", MANCHE, 15, manches),
+    sj("m", "koi", "Carpe koï", AQUA, 15, aqua),
+    sj("m", "constellation", "Constellation", MEDIT, 20, calme),
+    sj("m", "coeurs", "Petits cœurs", QUIZ, 75, quiz),
+    sof("e", "lune", "Lune"),
+    sof("e", "coeur", "Cœur"),
+    sj("e", "goutte", "Goutte", CANAL, 5, canal),
+    sj("e", "cerisier", "Fleur de cerisier", AQUA, 12, aqua),
+    sj("e", "flocon", "Flocon", NEIGE, 15, neige),
+    sj("e", "soleil", "Soleil", CAILLOU, 20, cailloux),
+    sj("e", "lanterne", "Lanterne en papier", MOT, 20, mots),
+    sj("e", "champignon", "Champignon", TOUS, 50, niveaux),
+    sj("e", "planete", "Planète", GALAC, 30, galac),
+    sj("e", "perle", "Perle", PECHE, 50, mer),
+    sj("e", "bulle", "Bulle irisée", QUIZ, 150, quiz),
+    sj("e", "cristal", "Cristal", TOUS, 250, niveaux),
+    sof("h", "choco", "Chocolat chaud"),
+    sj("h", "bouquet", "Bouquet", AQUA, 8, aqua),
+    sj("h", "livre", "Livre d’histoires", MOT, 10, mots),
+    sj("h", "ukulele", "Ukulélé", CAILLOU, 25, cailloux),
+    sj("h", "canne", "Canne à pêche", PECHE, 30, mer),
+    sj("h", "parapluie", "Parapluie", CANAL, 40, canal),
+    sof("f", "bulles", "Bulles"),
+    sj("f", "petales", "Pétales", AQUA, 18, aqua),
+    sj("f", "lucioles", "Lucioles", MEDIT, 30, calme),
+    sj("f", "poussiere", "Poussière d’étoiles", TOUS, 500, niveaux),
+    sof("j", "roses", "Joues roses"),
+    sof("j", "coeurs", "Petits cœurs"),
+    sj("j", "etoiles", "Petites étoiles", QUIZ, 35, quiz),
+    sj("j", "chat", "Moustaches de chat", MANCHE, 20, manches),
   ];
   const de = (id) => LISTE.find((x) => x.id === id);
+  /* élément choisi dans un look : item("c", 14) ; rien pour les 12 couleurs et 8 étoiles de base, toujours offertes */
+  const item = (k, v) => LISTE.find((x) => x.k === k && x.v === v);
+
+  /* ---------- compagnons (v2047, demandé : un animal marin débloqué, ou d'un pack, et assez petit) ----------
+     [id de l'espèce, pose, x, y, largeur, hauteur du dessin dans le cadre de fishSVG]. Pose : "s" = debout sur le sol,
+     "b" = dans une bulle (tous, quand Zeni voyage sur son étoile : rien sous leurs pattes). Les grands (raies, béluga, lamantin, manchot empereur) restent dans l'aquarium. */
+  const AMIS = [
+    ["hippo", "b", 33, -1, 29, 51],
+    ["loutre", "b", 3, 10, 81, 30],
+    ["tortue", "b", 10, 4, 73, 48],
+    ["axolotl", "s", 2, 5, 81, 38],
+    ["meduse", "b", 28, 0, 27, 49],
+    ["seiche", "b", 13, 14, 70, 26],
+    ["requinb", "b", 3, 5, 77, 36],
+    ["phoque", "s", 6, 12, 78, 32],
+    ["bebeping", "s", 26, 2, 33, 48],
+    ["narval", "b", 1, 15, 83, 26],
+    ["crabe", "s", 7, 3, 70, 34],
+    ["bernard", "s", 4, 1, 72, 39],
+    ["crevette", "b", 3, 11, 82, 27],
+    ["homard", "b", 5, 1, 67, 48],
+    ["bclown", "b", 4, 2, 66, 42],
+    ["bglobe", "b", 10, 8, 62, 40],
+    ["bhippo", "b", 30, -4, 38, 60],
+    ["braie", "b", 0, 11, 77, 28],
+  ];
+  /* crustacés : l'aquarium ne les ajoute à FISH qu'avec leur pack (copie de CRU de boutique-v2.js) */
+  const CRU = { crabe: ["Crabe", "#e05a2a", "#fbe8d8"], crevette: ["Crevette nettoyeuse", "#ffc890", "#d8302a"], bernard: ["Bernard-l'ermite", "#f2e6d0", "#d83a24"], homard: ["Homard", "#6b5228", "#d8582a"] };
+  const espece = (id) => {
+    const f = ("undefined" != typeof FISH && FISH.find((x) => x.id === id)) || (window.PKFISH || []).find((x) => x.id === id);
+    if (f && !CRU[id]) return f;
+    const c = CRU[id];
+    return c ? { id, n: c[0], sh: "zv_" + id, b: c[1], f: c[2], pk: "crustaces" } : null;
+  };
+  const amis = () => AMIS.filter((x) => espece(x[0])).map((x) => ({ k: "k", v: x[0], id: "k_" + x[0], n: espece(x[0]).n, pk: espece(x[0]).pk || "", niv: "undefined" != typeof AQPAL ? AQPAL.indexOf(x[0]) + 1 : 0 }));
+  const aAmi = (id) => {
+    if (UNL()) return true;
+    const e = espece(id);
+    if (!e) return false;
+    if (e.pk && window.aqPkHas && aqPkHas(e.pk)) return true;
+    return ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"].some((k) => {
+      const q = st.get(k, null);
+      return !!(q && q.f && q.f[id]);
+    });
+  };
+  const DAMI = {};
+  /* à gauche de Zeni, tourné vers lui ; dessin gardé en mémoire (fishSVG change ses identifiants à chaque appel) */
+  function dessinAmi(id, vol) {
+    const cle = id + (vol ? "+" : "");
+    if (DAMI[cle]) return DAMI[cle];
+    const q = AMIS.find((x) => x[0] === id),
+      e = q && espece(id);
+    if (!e) return "";
+    const [, pose0, bx, by, bw, bh] = q,
+      pose = vol ? "b" : pose0,
+      z = "s" === pose ? Math.min(26 / bw, 20 / bh) : Math.min(22.5 / bw, 20 / bh, 23.6 / Math.hypot(bw, bh)),
+      cx = "s" === pose ? -19.2 - (bw * z) / 2 : -31.5,
+      cy = "s" === pose ? 0.6 - (bh * z) / 2 : -33,
+      x = cx - (bx + bw / 2) * z,
+      y = cy - (by + bh / 2) * z;
+    let s = "";
+    try {
+      s = fishSVG(e);
+    } catch (x) {}
+    if (!s) return "";
+    s = s.replace(/<svg viewBox="([^"]+)"[^>]*>/, (m, v) => {
+      const V = v.split(/[\s,]+/).map(Number);
+      return `<svg x="${(x + V[0] * z).toFixed(2)}" y="${(y + V[1] * z).toFixed(2)}" width="${(V[2] * z).toFixed(2)}" height="${(V[3] * z).toFixed(2)}" viewBox="${v}" overflow="visible">`;
+    });
+    return (DAMI[cle] =
+      "s" === pose
+        ? `<g class="zj-ami"><ellipse cx="${cx.toFixed(1)}" cy=".4" rx="${((bw * z) / 2.4).toFixed(1)}" ry="1.6" fill="#000" opacity=".16"/>${s}</g>`
+        : `<g class="zj-ami zj-mo"><circle cx="-31.5" cy="-33" r="13" fill="#d8f4ff" fill-opacity=".5"/>${s}<circle cx="-31.5" cy="-33" r="13" fill="none" stroke="#f2fcff" stroke-width="1.1"/><path d="M-41.4 -37.6A10.9 10.9 0 0 1 -35.6 -43.1" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"/></g>`);
+  }
 
   /* ---------- le look ---------- */
+  const NC = ZPAL.corps.length,
+    NE = ZPAL.etoiles.length;
   const propre = (l) => {
     l = l && "object" == typeof l ? l : {};
     const c = n0(l.c),
-      e = n0(l.e);
-    return { c: ZPAL.corps[c] ? c : 0, e: ZPAL.etoiles[e] ? e : 0, a: de(l.a) ? l.a : "" };
+      e = n0(l.e),
+      ch = (k) => (item(k, l[k]) ? l[k] : "");
+    return { c: c < NC + ZPLUS.couleurs.length ? c : 0, m: ch("m"), e: e < NE + ZPLUS.antennes.length ? e : 0, a: ch("a"), h: ch("h"), k: AMIS.some((x) => x[0] === l.k) ? l.k : "", f: ch("f"), j: ch("j") };
   };
   const look = () => propre(st.get("zj:l", null));
-  const classique = (l) => !l.c && !l.e && !l.a;
-  /* en ligne (« À vos bulles ! ») : « j7.1.tuque » */
-  const pid = (l = look()) => "j" + l.c + "." + l.e + "." + l.a;
+  const classique = (l) => !l.c && !l.e && !l.a && !l.m && !l.h && !l.k && !l.f && !l.j;
+  /* en ligne (« À vos bulles ! ») : « j7.1.tuque », puis main, compagnon, motif, effet et joues s'il y en a */
+  const ORD = ["a", "h", "k", "m", "f", "j"];
+  const pid = (l = look()) => ("j" + l.c + "." + l.e + "." + ORD.map((k) => l[k] || "").join(".")).replace(/\.{2,}$/, ".");
   const lire = (s) => {
-    const m = /^j(\d{1,2})\.(\d)\.([a-z]*)$/.exec(String(s || ""));
-    return m && ZPAL.corps[+m[1]] && ZPAL.etoiles[+m[2]] && (!m[3] || de(m[3])) ? { c: +m[1], e: +m[2], a: m[3] } : null;
+    const m = /^j(\d{1,2})\.(\d{1,2})\.([a-z.]{0,80})$/.exec(String(s || ""));
+    if (!m) return null;
+    const v = m[3].split("."),
+      l = { c: +m[1], e: +m[2] };
+    if (v.length > ORD.length) return null;
+    ORD.forEach((k, i) => (l[k] = v[i] || ""));
+    const p = propre(l);
+    return ["c", "e"].concat(ORD).every((k) => p[k] === l[k]) ? p : null;
   };
+  /* couleurs d'un look, pour les dessins faits à la main (canvas, pixel) : s = dégradé, clair = mains, corps = contour */
+  const teinte = (l = look()) => {
+    const x = ZPLUS.couleurs[l.c - NC];
+    return x || { s: ["#ffffff", ZPAL.clair[l.c], ZPAL.corps[l.c]], clair: ZPAL.clair[l.c], corps: ZPAL.corps[l.c] };
+  };
+  const eclat = (l = look()) => (l.e < NE ? ZPAL.etoiles[l.e] : [ZPLUS.antennes[l.e - NE].t, ZPLUS.antennes[l.e - NE].px]);
 
   /* ---------- accessoires gagnés ---------- */
   const gagnes = () => {
@@ -112,23 +269,41 @@ const ZJ = (() => {
     nv.length && st.set("zj:g", g.concat(nv));
     return nv;
   };
-  const visibles = () => LISTE.filter((x) => "offert" === x.par || "jeu" === x.par || a(x.id));
+  const visibles = (k) => LISTE.filter((x) => (!k || k === x.k) && ("offert" === x.par || "jeu" === x.par || a(x.id)));
+  /* le joueur peut-il porter cette valeur ? */
+  const ok = (k, v) => {
+    if ("k" === k) return !v || aAmi(v);
+    const x = item(k, v);
+    return !x || a(x.id);
+  };
 
   /* ---------- habiller un dessin ----------
-     o.look = un autre look ; o.sans = endroits à laisser libres (« cou » : l'écharpe du conte de Noël, le costume de
-     l'animateur ; « tete » : le casque de chantier). Les identifiants des dégradés ajoutés dépendent seulement de
-     l'étoile : même look = même texte (les écrans qui comparent leur HTML ne se redessinent pas pour rien). */
+     o.look = un autre look ; o.sans = ce qu'on laisse de côté, par endroit (« tete » : le casque de chantier ; « cou » et
+     « corps » : l'écharpe du conte de Noël, le costume de l'animateur) ou par sorte (« main », « ami », « effet »).
+     Mêmes choix = même texte : les écrans qui comparent leur HTML ne se redessinent pas pour rien. */
   const RET = /<circle cx="4" cy="-55" r="9" fill="url\(#\w+\)"\/>/g,
-    REP = /<polygon points="([^"]+)" fill="url\(#\w+\)" stroke="#ffc83d" stroke-width="1\.(2|6)"/g,
-    REF = /<g fill="#efb63e">.*?<\/g>/g;
+    REP = /<polygon (class="et" )?points="([^"]+)" fill="url\(#[\w-]+\)" stroke="#ffc83d" stroke-width="1\.(2|4|6)" stroke-linejoin="round"\/>/g,
+    REF = /<g fill="#efb63e">.*?<\/g>/g,
+    CORPS = "M0 -39C10 -39 15.5 -29 15.5 -19C15.5 -8 9 -2 0 -2C-9 -2 -15.5 -8 -15.5 -19C-15.5 -29 -10 -39 0 -39Z",
+    REC = /<path d="M0 -39C10 -39 15\.5 -29[^"]*" fill="url\(#([\w-]+)\)"\/>/,
+    CLIP = `<clipPath id="zjcl"><path d="${CORPS}"/></clipPath>`,
+    MAIN = /(<circle (?:class="h[lr]" )?cx="-?1[\d.]+" cy="-?[\d.]+" r="4\.6" )fill="#(?:e6defc|ece6ff)" stroke="#(?:c7bbf0|b9acec)"/g;
   const h = (s, o = {}) => {
-    const l = o.look || look();
+    const l = o.look || look(),
+      sans = o.sans || "";
     if (!s || classique(l)) return s;
-    const C = ZPAL.corps[l.c],
+    const X = l.c >= NC ? ZPLUS.couleurs[l.c - NC] : null,
+      C = ZPAL.corps[l.c],
       L = ZPAL.clair[l.c],
-      E = ZPAL.etoiles[l.e],
-      x = de(l.a);
-    if (l.c) {
+      M = l.m ? ZPLUS.motifs[l.m] : null,
+      x = l.a ? item("a", l.a) : null,
+      porte = x && !sans.includes(x.ou),
+      N = porte ? ZPLUS.accessoires[l.a] : null,
+      quart = s.includes('cx="-9.2" cy="-22.4"');
+    /* visage de trois quarts (prologue, livre) : lunettes, nez, joues et yeux de panda suivent le visage */
+    const visage = (d, z = 0.68) => (quart ? `<g transform="translate(-5.8 0) scale(${z} 1)">${d}</g>` : d);
+    let der = "";
+    if (l.c && !X) {
       /* un dégradé par couleur : deux Zeni différents dans la même page ne se partagent pas le même identifiant */
       const ids = new Set([...s.matchAll(/<\w+Gradient id="([\w-]+)"/g)].map((m) => m[1]));
       s = s
@@ -138,7 +313,25 @@ const ZJ = (() => {
         .replace(/stop-color="#b9acec"/g, `stop-color="${C}"`)
         .replace(/fill="#e6defc" stroke="#c7bbf0"/g, `fill="${L}" stroke="${C}"`);
     }
-    if (l.e)
+    if (X) {
+      const m = REC.exec(s),
+        n = X.s.length,
+        st0 = X.s.map((c, i) => `<stop offset="${3 === n && !X.lin ? [0, 0.55, 1][i] : +(i / (n - 1)).toFixed(2)}" stop-color="${c}"/>`).join(""),
+        id = "zjc" + l.c;
+      m && (s = s.split(`url(#${m[1]})`).join(`url(#${id})`));
+      der += X.lin ? `<linearGradient id="${id}" x1=".2" y1="0" x2=".6" y2="1">${st0}</linearGradient>` : `<radialGradient id="${id}" cx=".36" cy=".26" r=".98">${st0}</radialGradient>`;
+    }
+    const mn = (M && M.mains) || (X && [X.clair, X.corps]);
+    mn && (s = s.replace(MAIN, `$1fill="${mn[0]}" stroke="${mn[1]}"`).replace(/fill="#e6defc" stroke="#c7bbf0"/g, `fill="${mn[0]}" stroke="${mn[1]}"`));
+    /* corps foncé ou taches de panda : le tour des yeux et la bouche passent en clair */
+    if ((X && X.sombre) || (M && M.vis)) {
+      s = s
+        .replace(/<ellipse cx="([-\d.]+)" cy="([-\d.]+)" rx="([\d.]+)" ry="([\d.]+)" fill="#(4a4290|3a3478)"\/>/g, (m, a1, b1, r1, r2) => `<ellipse cx="${a1}" cy="${b1}" rx="${(+r1 + 1.1).toFixed(1)}" ry="${(+r2 + 1).toFixed(1)}" fill="#fff"/>${m}`)
+        .replace(/stroke="#4a4290"/g, 'stroke="#f6f2ff"');
+      X && X.sombre && (s = s.replace(/"#7a6cc0"/g, '"#f6f2ff"'));
+    }
+    if (l.e && l.e < NE) {
+      const E = ZPAL.etoiles[l.e];
       s = s
         .replace(
           RET,
@@ -146,20 +339,46 @@ const ZJ = (() => {
         )
         .replace(
           REP,
-          `<radialGradient id="zjs${l.e}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${E[0]}"/><stop offset="1" stop-color="${E[1]}"/></radialGradient><polygon points="$1" fill="url(#zjs${l.e})" stroke="${E[1]}" stroke-width="1.$2"`,
+          `<radialGradient id="zjs${l.e}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${E[0]}"/><stop offset="1" stop-color="${E[1]}"/></radialGradient><polygon $1points="$2" fill="url(#zjs${l.e})" stroke="${E[1]}" stroke-width="1.$3" stroke-linejoin="round"/>`,
         );
-    if (x && !(o.sans || "").includes(x.ou)) {
-      let d = ZACC[x.id](C);
-      /* visage de trois quarts (prologue, livre) : les lunettes et le nez suivent les yeux */
-      s.includes('cx="-9.2" cy="-22.4"') &&
-        ("yeux" === x.ou || "bouche" === x.ou) &&
-        (d = `<g transform="translate(-5.8 0) scale(${"yeux" === x.ou ? 0.68 : 0.8} 1)">${d}</g>`);
-      s = s.replace(REF, (m) => m + d);
+    } else if (l.e) {
+      /* un autre objet que l'étoile : posé au même endroit, plus petit quand l'antenne retombe */
+      const O = ZPLUS.antennes[l.e - NE];
+      s = s
+        .replace(RET, `<radialGradient id="zjg${l.e}"><stop offset="0" stop-color="${O.t}" stop-opacity=".7"/><stop offset="1" stop-color="${O.t}" stop-opacity="0"/></radialGradient><circle cx="4" cy="-55" r="11.5" fill="url(#zjg${l.e})"/>`)
+        .replace(REP, (m, et, p, ep) => {
+          const q = p.trim().split(/\s+/).map((v) => v.split(",").map(Number)),
+            mx = q.reduce((t, v) => t + v[0], 0) / q.length,
+            my = q.reduce((t, v) => t + v[1], 0) / q.length,
+            z = "2" === ep ? 0.84 : 1;
+          return `<g${et ? ' class="et"' : ""} transform="translate(${mx.toFixed(2)} ${my.toFixed(2)}) scale(${z}) translate(-4 55)">${O.d}</g>`;
+        });
+    }
+    /* derrière le corps, puis motif et vêtement coupés au bord du corps */
+    der += ((N && N.der) || "") + ((M && M.der) || "") + (l.k && !sans.includes("ami") ? dessinAmi(l.k, s.includes('class="gy"')) : "");
+    let sur = M ? (M.vis ? visage(M.d) : M.d).replace(/PALE/g, l.c ? "#fff" : "#ab97ee") : "";
+    X && "nuit" === X.id && (sur = [[-9, -33, 1.2], [-2, -36, 0.8], [7, -33.6, 1], [12.6, -27, 0.9], [-13, -24, 0.8], [-11.6, -9, 1], [-3, -5, 0.8], [6, -7, 1.1], [11.6, -11.6, 0.8]].map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="${q[2]}" fill="#fff6c8"/>`).join("") + sur);
+    (der || sur) && (s = s.replace(REC, (m) => der + m + (sur ? CLIP + `<g clip-path="url(#zjcl)">${sur}</g>` : "")));
+    /* devant : joues à la place des taches de rousseur, vêtement, accessoire, objet tenu (sous les mains), effet */
+    let av = "";
+    N && N.sous && (av += CLIP + `<g clip-path="url(#zjcl)">${N.sous}</g>`);
+    if (porte && !o.nu) {
+      const d = N ? N.d : ZACC[l.a](X ? X.corps : C);
+      av += "yeux" === x.ou ? visage(d) : "bouche" === x.ou ? visage(d, 0.8) : d;
+    }
+    l.h && !sans.includes("main") && s.includes('cx="14.8" cy="-10"') && s.includes('cx="-14.8" cy="-10"') && (av += `<g class="bb">${ZPLUS.mains[l.h]}</g>`);
+    l.f && !sans.includes("effet") && (av += ZPLUS.effets[l.f]);
+    if (av || l.j) {
+      const jo = l.j ? visage(X && X.sombre ? ZPLUS.joues[l.j].replace(/#7a6cc0/g, "#f6f2ff") : ZPLUS.joues[l.j]) : "";
+      s = s.replace(REF, (m) => (l.j ? jo : m) + av);
     }
     return s;
   };
 
-  /* ---------- accessoire dessiné sur un canvas (péniche du ponton) : lit le SVG de ZACC ---------- */
+  /* ---------- habits dessinés sur un canvas (péniche du ponton) : lit le SVG des dessins ---------- */
+  const PLAT = { "url(#zjcui)": "#d08a4e", "url(#zjiri)": "#e6e0ff" };
+  /* cadre plus large quand Zeni a un compagnon, un objet, un effet, des ailes ou une queue */
+  const cadre = (l = look()) => (l.k || l.f || l.h || "ailes" === l.a || "sirene" === l.a ? "-46 -68 88 73" : "");
   const NOEUDS = {};
   function peindre(g, n) {
     const at = (k, d) => (n.hasAttribute(k) ? n.getAttribute(k) : d),
@@ -169,11 +388,14 @@ const ZJ = (() => {
       const q = v.trim().split(/[\s,]+/).map(Number);
       "translate" === f ? g.translate(q[0], q[1] || 0) : "scale" === f ? g.scale(q[0], q.length > 1 ? q[1] : q[0]) : "rotate" === f && g.rotate((q[0] * Math.PI) / 180);
     }
+    if (n.hasAttribute("clip-path")) g.clip(new Path2D(CORPS));
     g.globalAlpha *= +at("opacity", 1);
     for (const k of ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"]) n.hasAttribute(k) && (g.__z = Object.assign({}, g.__z, { [k]: at(k) }));
     const Z = g.__z || {};
     let p = null;
+    if (/Gradient$|^clipPath$/.test(n.nodeName)) return g.restore();
     if ("path" === n.nodeName) p = new Path2D(at("d", ""));
+    else if ("polygon" === n.nodeName) p = new Path2D("M" + at("points", "").trim().split(/\s+/).join("L") + "Z");
     else if ("circle" === n.nodeName || "ellipse" === n.nodeName)
       (p = new Path2D()).ellipse(num("cx"), num("cy"), num("circle" === n.nodeName ? "r" : "rx"), num("circle" === n.nodeName ? "r" : "ry"), 0, 0, 7);
     else if ("rect" === n.nodeName) {
@@ -184,8 +406,8 @@ const ZJ = (() => {
       if ("none" !== Z.fill) {
         const b = g.globalAlpha;
         g.globalAlpha = b * +at("fill-opacity", 1);
-        g.fillStyle = Z.fill || "#000";
-        g.fill(p);
+        g.fillStyle = PLAT[Z.fill] || Z.fill || "#000";
+        g.fill(p, at("fill-rule", "nonzero"));
         g.globalAlpha = b;
       }
       if (Z.stroke && "none" !== Z.stroke) {
@@ -193,7 +415,9 @@ const ZJ = (() => {
         g.lineWidth = +(Z["stroke-width"] || 1);
         g.lineCap = Z["stroke-linecap"] || "butt";
         g.lineJoin = Z["stroke-linejoin"] || "miter";
+        g.setLineDash(at("stroke-dasharray", "").split(/[\s,]+/).map(Number).filter((v) => v > 0));
         g.stroke(p);
+        g.setLineDash([]);
       }
     }
     for (const c of n.children) {
@@ -203,17 +427,28 @@ const ZJ = (() => {
     }
     g.restore();
   }
-  const canvas = (g, l = look()) => {
-    if (!l.a) return;
+  /* quand = "der" (derrière le corps), "sur" (motif, sur le corps), "av" (joues, vêtement, accessoire, objet tenu) */
+  const canvas = (g, l = look(), quand = "av") => {
     try {
-      const k = l.a + l.c,
-        n = NOEUDS[k] || (NOEUDS[k] = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${ZACC[l.a](ZPAL.corps[l.c])}</svg>`, "image/svg+xml").documentElement);
+      const N = ZPLUS.accessoires[l.a],
+        M = ZPLUS.motifs[l.m],
+        clip = (d) => (d ? `<g clip-path="x">${d}</g>` : ""),
+        T1 = teinte(l),
+        d =
+          "der" === quand
+            ? ((N && N.der) || "") + ((M && M.der) || "")
+            : "sur" === quand
+              ? clip(M ? M.d.replace(/PALE/g, l.c ? "#fff" : "#ab97ee") : "")
+              : (l.j ? ZPLUS.joues[l.j] : "") + (N ? clip(N.sous || "") + N.d : l.a ? ZACC[l.a](T1.corps) : "") + (l.h ? ZPLUS.mains[l.h] : "");
+      if (!d) return;
+      const k = quand + ZJ.pid(l),
+        n = NOEUDS[k] || (NOEUDS[k] = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${d}</svg>`, "image/svg+xml").documentElement);
       g.__z = null;
       peindre(g, n);
       g.__z = null;
     } catch (e) {}
   };
 
-  return { LISTE, de, visibles, look, propre, classique, pid, lire, a, avance, verifier, gagnes, h, canvas };
+  return { LISTE, de, item, ok, amis, espece, visibles, look, propre, classique, pid, lire, teinte, eclat, a, avance, verifier, gagnes, h, cadre, canvas };
 })();
 window.ZJ = ZJ;
