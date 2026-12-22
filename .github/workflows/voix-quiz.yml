@@ -1,0 +1,40 @@
+# Voix de Zeni pour « Qui veut gagner des bulles ? » : fabriquées par Azure (ressource gratuite F0, secrets AZURE_SPEECH_KEY
+# et AZURE_SPEECH_REGION), gardées comme artefacts de l'action (une archive par voix). Se lance quand outils/voix-quiz/lancer.json change
+# sur la branche du fil. lancer.json : { "voix": [...], "limite": caractères max pour ce lancement, "essai": nombre de questions (0 = toutes) }.
+name: Voix du quiz long
+on:
+  push:
+    branches: [claude/project-thread-1q4q4i]
+    paths: [outils/voix-quiz/lancer.json]
+permissions:
+  contents: read
+concurrency: voix-quiz
+jobs:
+  voix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fabriquer les voix
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
+          cd outils/voix-quiz
+          L=$(python3 -c "import json;print(json.load(open('lancer.json'))['limite'])")
+          E=$(python3 -c "import json;print(json.load(open('lancer.json')).get('essai',0))")
+          if [ "$E" != "0" ]; then python3 -c "
+          import json;t=json.load(open('textes.json'));e=$E
+          for l in ('fr','en'): t[l]=dict(list(t[l].items())[:e])
+          json.dump(t,open('textes.json','w'))"; fi
+          for v in $(python3 -c "import json;print(' '.join(json.load(open('lancer.json'))['voix']))"); do
+            LIMITE=$L COMPTE=$GITHUB_WORKSPACE/compte.txt python3 generer.py $v $GITHUB_WORKSPACE/sortie/$v || echo "::warning::voix $v arrêtée"
+          done
+          echo "Caractères utilisés : $(cat $GITHUB_WORKSPACE/compte.txt 2>/dev/null)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voix-quiz
+          path: sortie
+          retention-days: 90

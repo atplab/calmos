@@ -1,0 +1,116 @@
+"""Voix de Zeni pour « Qui veut gagner des bulles ? » (Azure, ressource gratuite F0). La clé n'est jamais affichée.
+Une requête par question : la question puis les 4 réponses (bonne en premier), séparées par des silences d'une seconde.
+ffmpeg repère les silences et donne les morceaux : index.json = { id: [[début, fin] × 5] } (secondes), lus dans l'ordre affiché.
+Usage : python3 generer.py <voix> <dossier> ; LIMITE = caractères max pour ce lancement (toutes voix confondues, fichier compte.txt)."""
+import html, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+KEY = os.environ["AZURE_SPEECH_KEY"].strip(); REG = os.environ["AZURE_SPEECH_REGION"].strip()
+VOIX = {
+    "qcsoleil": ("fr", "fr-FR-Soleil:MAI-Voice-2.1", "excited", "fr-CA", None),
+    "qcmarc": ("fr", "fr-FR-Marc:MAI-Voice-2.1", "excited", "fr-CA", None),
+    "frsoleil": ("fr", "fr-FR-Soleil:MAI-Voice-2.1", "excited", "", None),
+    "frmarc": ("fr", "fr-FR-Marc:MAI-Voice-2.1", "joyful", "", None),
+    "enjenny": ("en", "en-US-JennyNeural", "excited", "", ("+8%", "+4%")),
+    "endavis": ("en", "en-US-DavisNeural", "excited", "", ("+8%", "+4%")),
+}
+v, OUT = sys.argv[1], sys.argv[2]
+lang, nom, style, accent, pros = VOIX[v]
+os.makedirs(OUT, exist_ok=True)
+T = json.load(open(os.path.join(os.path.dirname(__file__), "textes.json")))
+LIM = int(os.environ.get("LIMITE", "440000")); CPT = os.environ.get("COMPTE", "compte.txt")
+compte = int(open(CPT).read()) if os.path.exists(CPT) else 0
+IDX = os.path.join(OUT, "index.json")
+index = json.load(open(IDX)) if os.path.exists(IDX) else {}
+dernier = [0.0]
+
+def ssml(morceaux):
+    corps = "<break time='1000ms'/>".join(html.escape(m) for m in morceaux)
+    if pros: corps = f"<prosody rate='{pros[0]}' pitch='{pros[1]}'>{corps}</prosody>"
+    if accent: corps = f"<lang xml:lang='{accent}'>{corps}</lang>"
+    corps = f"<mstts:express-as style='{style}' styledegree='{1.6 if pros else 2}'>{corps}</mstts:express-as>"
+    loc = "en-US" if lang == "en" else "fr-CA" if accent else "fr-FR"
+    return (f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xmlns:mstts='https://www.w3.org/2001/mstts' "
+            f"xml:lang='{loc}'><voice name='{nom}'>{corps}</voice></speak>")
+
+def tts(morceaux):
+    """mp3 ou None ; au plus ~18 requêtes par minute (limite de F0 : 20)."""
+    for essai in range(6):
+        att = 3.3 - (time.time() - dernier[0])
+        if att > 0: time.sleep(att)
+        dernier[0] = time.time()
+        r = urllib.request.Request(f"https://{REG}.tts.speech.microsoft.com/cognitiveservices/v1", data=ssml(morceaux).encode(),
+                                   headers={"Ocp-Apim-Subscription-Key": KEY, "User-Agent": "calmos-voix", "Content-Type": "application/ssml+xml",
+                                            "X-Microsoft-OutputFormat": "audio-16khz-32kbitrate-mono-mp3"}, method="POST")
+        try:
+            with urllib.request.urlopen(r, timeout=90) as f: return f.read()
+        except urllib.error.HTTPError as e:
+            print("HTTP", e.code, flush=True)
+            if e.code == 429: time.sleep(min(120, 15 * (essai + 1))); continue
+            if e.code in (500, 502, 503, 504): time.sleep(10); continue
+            if e.code in (401, 403): print("Quota ou clé refusés : arrêt.", flush=True); sys.exit(3)
+            return None
+        except Exception as e:
+            print("réseau", type(e).__name__, flush=True); time.sleep(10)
+    return None
+
+def silences(f):
+    p = subprocess.run(["ffmpeg", "-hide_banner", "-i", f, "-af", "silencedetect=noise=-38dB:d=0.55", "-f", "null", "-"], capture_output=True, text=True)
+    deb = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", p.stderr)]
+    fin = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", p.stderr)]
+    dur = re.search(r"Duration: (\d+):(\d+):([\d.]+)", p.stderr)
+    d = int(dur.group(1)) * 3600 + int(dur.group(2)) * 60 + float(dur.group(3)) if dur else 0
+    S = [(a, b) for a, b in zip(deb, fin) if a > 0.15 and b < d - 0.15]
+    return S, d
+
+def morceaux(f):
+    S, d = silences(f)
+    if len(S) < 4 or not d: return None
+    S = sorted(sorted(S, key=lambda s: s[0] - s[1])[:4])  # les 4 plus longs silences, dans l'ordre
+    b = [0.0] + [x for s in S for x in s] + [d]
+    return [[round(max(0, b[2 * k] - (0.06 if k else 0)), 2), round(min(d, b[2 * k + 1] + 0.1), 2)] for k in range(5)]
+
+def duree(f):
+    p = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True)
+    return float(p.stdout.strip() or 0)
+
+SIL = os.path.join(OUT, "_silence.mp3")
+def separe(qid, txt):
+    """secours : chaque morceau à part, recollés avec une seconde de silence"""
+    if not os.path.exists(SIL):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=16000:cl=mono", "-t", "1", "-c:a", "libmp3lame", "-b:a", "32k", SIL])
+    parts, b, t = [], [], 0.0
+    for i, m in enumerate(txt):
+        a = tts([m])
+        if not a: return None
+        f = os.path.join(OUT, f"_p{i}.mp3"); open(f, "wb").write(a); parts.append(f)
+        d = duree(f); b.append([round(max(0, t - (0.06 if i else 0)), 2), round(t + d + 0.1, 2)]); t += d + 1.0
+    lst = os.path.join(OUT, "_l.txt")
+    open(lst, "w").write("".join(f"file '{os.path.abspath(x)}'\nfile '{os.path.abspath(SIL)}'\n" for x in parts[:-1]) + f"file '{os.path.abspath(parts[-1])}'\n")
+    f = os.path.join(OUT, qid + ".mp3")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", f])
+    for x in parts + [lst]: os.remove(x)
+    return b if os.path.exists(f) else None
+
+ok = saute = 0
+for k, t in T["phrases"][lang].items():
+    f = os.path.join(OUT, k + ".mp3")
+    if os.path.exists(f): continue
+    a = tts([t]); compte += len(t)
+    a and open(f, "wb").write(a)
+for qid, txt in T[lang].items():
+    if qid in index: continue
+    n = sum(len(x) for x in txt)
+    if compte + n > LIM: print("Limite du mois atteinte :", compte, flush=True); break
+    a = tts(txt); compte += n
+    if not a: saute += 1; continue
+    f = os.path.join(OUT, qid + ".mp3"); open(f, "wb").write(a)
+    m = morceaux(f)
+    if not m:
+        os.remove(f); print("silences mal repérés, morceaux séparés :", qid, flush=True)
+        m = separe(qid, txt)
+        if not m: saute += 1; continue
+    index[qid] = m; ok += 1
+    if ok % 50 == 0:
+        json.dump(index, open(IDX, "w"), separators=(",", ":")); open(CPT, "w").write(str(compte)); print(v, ok, "faites,", compte, "caractères", flush=True)
+json.dump(index, open(IDX, "w"), separators=(",", ":")); open(CPT, "w").write(str(compte))
+os.path.exists(SIL) and os.remove(SIL)
+print(v, ":", len(index), "/", len(T[lang]), "questions,", saute, "ratées,", compte, "caractères au total", flush=True)
