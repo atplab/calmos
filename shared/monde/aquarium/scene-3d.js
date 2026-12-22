@@ -976,7 +976,7 @@ const AQ3 = (() => {
       f.boost = Math.max(0, f.boost - dt);
       if (dist > 0.01) f.vel.lerp(d.normalize().multiplyScalar(sp), 1 - Math.exp(-dt * (f.mange ? (fon ? 5 : 2.2) : 1.1)));
       f.pos.addScaledVector(f.vel, dt);
-      f.pos.y = T.MathUtils.clamp(f.pos.y, B.y0 - 0.2, B.y1 + 0.4);
+      f.pos.y = T.MathUtils.clamp(f.pos.y, f.lave ? B.sy + 0.25 : B.y0 - 0.2, B.y1 + 0.4);
       if (Math.hypot(f.vel.x, f.vel.z) > 0.05) f.ty = Math.atan2(-f.vel.z, f.vel.x);
       return face(f, dt, f.ty === undefined ? f.yaw : f.ty, turn);
     }
@@ -1112,8 +1112,8 @@ const AQ3 = (() => {
     /* nageurs : poissons qui jouent et visitent les décors (pas les animaux lents ou du fond) */
     const LENT = new Set(["tortue", "meduse", "hippo", "bhippo", "lamantin", "requinb", "crabe", "homard", "etoile", "limace", "bernard", "crevette", "cory", "ancistrus", "pieuvre", "seiche", "axolotl", "kombucha"]);
     const nageur = (f) => !f.suit && (f.spd || 0) >= 0.22 && !LENT.has(f.cid);
-    const DPL = new Set(["algues", "anubias", "cabomba", "caulerpa", "corail", "cornecerf", "dulse", "eponge", "fougere", "gorgone", "halimeda", "laminaire", "plume", "posidonie", "sargasse", "ulve", "vallis", "zostere", "zoanthe", "cerveau", "cuir", "foret", "roseaulum"]);
-    const DCA = new Set(["rocher", "chateau", "coffre", "coffremarais", "ancre", "coquillage", "champi", "igloo", "pontonpeche"]);
+    const DPL = new Set(["olivier", "papyrus", "erable", "glycine", "lanternefleur", "fougerelune", "algues", "anubias", "cabomba", "caulerpa", "corail", "cornecerf", "dulse", "eponge", "fougere", "gorgone", "halimeda", "laminaire", "plume", "posidonie", "sargasse", "ulve", "vallis", "zostere", "zoanthe", "cerveau", "cuir", "foret", "roseaulum"]);
+    const DCA = new Set(["rocher", "chateau", "coffre", "coffremarais", "ancre", "coquillage", "champi", "igloo", "pontonpeche", "paillote", "phare", "the", "camping", "fossile", "repaire", "hydravion", "immeuble"]);
     /* un décor 2D visible devient un point du bassin 3D : se reposer près d'une plante, fouiller au pied d'un rocher, se blottir dans l'anémone */
     function decoCible(f) {
       if (!tank || !C) return null;
@@ -1258,6 +1258,7 @@ const AQ3 = (() => {
     }
     function act(f, dt, turn) {
       if (f.vis) return visUpd(f, dt);
+      if (f.couche) return f.couche(f, dt); /* sieste dans le hamac (decors-2-hamac.js) */
       if (f.pause > 0) {
         f.pause -= dt;
         f.vel.multiplyScalar(Math.exp(-dt * 4));
@@ -1561,6 +1562,7 @@ const AQ3 = (() => {
       return yr;
     }
     return {
+      nageur, /* station de lavage (decors-2-lavage.js) */
       T, V3, tex, GM, rnd, TAU, G: Gt, B, eye, EG, EM, CHEEK_G, CHEEK_M, SMILE_G, SMILE_M, addRim, emote, burst, burstUpd,
       act, steer, face, pickT, rollAng, blinkUpd, shadowUpd, place, hitOn, food, np, nG, NN,
       bump, libre, sigPret, bouchePt, aMoi, poussiere, lueur, fxUpd, vieUpd, VIE, onde, propre, marque, visite, visUpd, depart, finVis, bec, SF, calme,
@@ -2238,7 +2240,7 @@ const AQ3 = (() => {
     anim && archeUpd(dt);
     K.vieUpd(dt, anim);
     const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);
-    agite = busy || emos.length || crs.some((f) => f.vis || f.mange || f.mode || f.busy > 0 || f.tapQ > 0);
+    agite = busy || emos.length || crs.some((f) => f.vis || f.mange || (f.mode && !f.couche) || f.busy > 0 || f.tapQ > 0);
     if (crs.length || emos.length || busy || arche) {
       crs.forEach((f) => coller(f, 1));
       RF.render(SF, C);

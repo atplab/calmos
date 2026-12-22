@@ -258,6 +258,22 @@
 .aqng .aqnt:only-child {
   grid-column: 1 / -1;
 }
+/* poisson + deux décors : trois tuiles étroites */
+.aqng:has(.aqnt:nth-child(3)) {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.aqng:has(.aqnt:nth-child(3)) .aqnt {
+  padding: 10px 5px 9px;
+}
+.aqng:has(.aqnt:nth-child(3)) .aqni {
+  width: 78px;
+  height: 60px;
+}
+.aqng:has(.aqnt:nth-child(3)) b {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
 .aqnt {
   display: flex;
   flex-direction: column;

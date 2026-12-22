@@ -20,11 +20,11 @@
   /* décors de chaque thème (harmonie) ; un décor n'appartient qu'à un thème. Décors des niveaux 1–50 et des paliers :
      niveaux-xp.js ; les niveaux 51 et suivants compléteront ces listes jusqu'à 20 par thème (Étoiles d'abord). */
   const HARM = {
-    lagon: ["algues", "rocher", "coquillage", "bulleur", "herbier", "benitier", "oursins", "cocotier", "pirogue", "varech"],
+    lagon: ["algues", "rocher", "coquillage", "bulleur", "herbier", "benitier", "oursins", "cocotier", "pirogue", "varech", "masque", "paillote", "phare"],
     atlantide: ["arche", "lucioles", "statue", "epave", "ruines", "ancre", "coffre", "chateau", "amphores", "mosaique"],
-    zen: ["lanterne", "lampions", "pontonpeche", "portique", "bambous", "lotus", "cairn", "ratisse", "pagode", "grenouille", "cerisier"],
-    abysses: ["meduse", "roseaulum", "coffremarais", "cheminee", "tubicoles", "champis", "eponge", "cristaux", "plumes", "ammonite", "geode", "phospho"],
-    recif: ["corail", "etoile", "grotterec", "gorgone", "cerveau", "acropora", "tubes", "mous", "patate", "herbtortue"],
+    zen: ["lanterne", "lampions", "pontonpeche", "portique", "bambous", "lotus", "cairn", "ratisse", "pagode", "grenouille", "cerisier", "bascule", "koinobori", "the"],
+    abysses: ["meduse", "roseaulum", "coffremarais", "cheminee", "tubicoles", "champis", "eponge", "cristaux", "plumes", "ammonite", "geode", "phospho", "bathysphere", "fossile"],
+    recif: ["corail", "etoile", "grotterec", "gorgone", "cerveau", "acropora", "tubes", "mous", "patate", "herbtortue", "bouee", "panneau", "lavage", "repaire", "hydravion", "ronde", "immeuble", "baleine"],
     etoiles: ["fusee", "meteorite", "luneglace"],
     polaire: ["pglace", "psapin", "pgrotte", "bonhomme", "igloo", "glace", "cristal", "patinoire"],
   };

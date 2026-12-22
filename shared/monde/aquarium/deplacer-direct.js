@@ -81,6 +81,7 @@
     T.b = a.b;
     T.el.style.left = a.x + "%";
     (T.el.style.bottom = a.b + "%");
+    T.el.classList.toggle("d2sol", aqSurSable(a.b, T.rt));
   };
   document.addEventListener(
     "pointerdown",
