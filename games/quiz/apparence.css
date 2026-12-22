@@ -347,7 +347,7 @@
 .qzp .sp-a-bandana .a-bandana .perroquet{animation:qzp-x-perroquet 5s ease-in-out .8s 1 both}
 .qzp .sp-a-bandana .a-bandana .aile{transform-origin:-2px -7px;animation:qzp-x-ailes .18s ease-in-out .8s 27 alternate both}
 .qzp .sp-a-bandana .a-bandana{animation:qzp-x-hop 5s ease-in-out .8s 1 both!important}
-.qzp .sp-a-helice .a-helice .pr{transform-origin:0 -46px;animation:qzp-x-helice .1s linear .8s 44 alternate both}
+.qzp .sp-a-helice .a-helice .pr{transform-origin:-3.6px -48.6px;animation:qzp-x-helice .1s linear .8s 44 alternate both}
 .qzp .sp-a-helice .a-helice{animation:qzp-x-vol 4.6s ease-in-out .8s 1 both!important}
 .qzp .sp-a-echarpe .a-echarpe .corde{transform-origin:0 -9px;animation:qzp-x-corde .6s linear .8s 7 both}
 .qzp .sp-a-echarpe .a-echarpe{animation:qzp-x-saut .6s ease-in-out .8s 7 both!important}

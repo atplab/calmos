@@ -364,6 +364,7 @@ const ZJ = (() => {
     let sur = M ? (M.vis ? visage(M.d) : M.d).replace(/PALE/g, l.c ? "#fff" : "#ab97ee") : "";
     X && "nuit" === X.id && (sur = [[-9, -33, 1.2], [-2, -36, 0.8], [7, -33.6, 1], [12.6, -27, 0.9], [-13, -24, 0.8], [-11.6, -9, 1], [-3, -5, 0.8], [6, -7, 1.1], [11.6, -11.6, 0.8]].map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="${q[2]}" fill="#fff6c8"/>`).join("") + sur);
     (der || sur) && (s = s.replace(REC, (m) => der + m + (sur ? CLIP + `<g clip-path="url(#zjcl)">${sur}</g>` : "")));
+    porte && !o.nu && ZFOND[l.a] && (s = s.replace(/<path d="M1 -38Q[^"]*" stroke="#a79bdc"/, (m) => ZFOND[l.a]() + m));
     /* devant : joues à la place des taches de rousseur, vêtement, accessoire, objet tenu (sous les mains), effet */
     let av = "";
     N && N.sous && (av += CLIP + `<g clip-path="url(#zjcl)">${N.sous}</g>`);
@@ -441,7 +442,7 @@ const ZJ = (() => {
         T1 = teinte(l),
         d =
           "der" === quand
-            ? ((N && N.der) || "") + ((M && M.der) || "")
+            ? (ZFOND[l.a] ? ZFOND[l.a]() : "") + ((N && N.der) || "") + ((M && M.der) || "")
             : "sur" === quand
               ? clip(M ? M.d.replace(/PALE/g, l.c ? "#fff" : "#ab97ee") : "")
               : (l.j ? ZPLUS.joues[l.j] : "") + (N ? clip(N.sous || "") + N.d : l.a ? ZACC[l.a](T1.corps) : "") + (l.h ? ZPLUS.mains[l.h] : "");

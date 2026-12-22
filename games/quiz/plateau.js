@@ -58,7 +58,7 @@ const FOULEF = (() => {
     const pc = P.pc ? `<g class="zpc"><path d="M0 -44V-60" stroke="#c9a06a" stroke-width="2.2"/><rect x="-15" y="-76" width="30" height="16" rx="3" fill="#fff"/><text x="0" y="-64.5" font-size="9" font-weight="900" font-family="Nunito,Arial" text-anchor="middle" fill="#1f9a62">BRAVO</text></g>` : "";
     const c = cls === null ? "copie" : `m ${cls} ${neutre ? "neutre" : P.reac} a-${P.ac}`;
     return `<g class="${c}"${sty || ""}>
-        ${pc}${tige}${deux}<polygon class="et" points="${st(tg===3?1:sx, tg===3?-57:sy, 5.6, 2.7)}" fill="url(#qzf-s${et})" stroke="${etoiles[et][1]}" stroke-width="1.4" stroke-linejoin="round"/>
+        ${pc}${ZFOND[P.ac] ? ZFOND[P.ac]() : ""}${tige}${deux}<polygon class="et" points="${st(tg===3?1:sx, tg===3?-57:sy, 5.6, 2.7)}" fill="url(#qzf-s${et})" stroke="${etoiles[et][1]}" stroke-width="1.4" stroke-linejoin="round"/>
         <path d="M0 -39C10 -39 15.5 -29 15.5 -19C15.5 -8 9 -2 0 -2C-9 -2 -15.5 -8 -15.5 -19C-15.5 -29 -10 -39 0 -39Z" fill="url(#qzf-c${cb})"/>
         <ellipse cx="-6.4" cy="-30" rx="3.2" ry="5.4" fill="#fff" opacity=".6" transform="rotate(18 -6.4 -30)"/>
         <g class="ys">${yeux[P.vue]}</g>
