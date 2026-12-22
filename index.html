@@ -36519,8 +36519,8 @@ Object.assign(LANGUES.en.mots, {
   "C’est lui !": "That’s the one!", "Garder sans": "Keep without it", "Classique": "Classic", "Zeni classique": "Classic Zeni",
   "Voici ton nouveau Zeni !": "Here’s your new Zeni!",
   "Crée ton Zeni": "Create your Zeni", "Créer mon Zeni": "Create my Zeni",
-  "Choisis sa couleur, son antenne, ses accessoires et son compagnon. Il te suivra dans les jeux et les histoires.": "Choose its color, antenna, accessories and companion. It will follow you through the games and stories.",
-  "Tu peux le changer quand tu veux dans les Réglages.": "You can change it anytime in Settings.",
+  "Il te suivra dans les jeux et les histoires, et tu gagneras de quoi l’habiller en jouant.": "It will follow you in the games and stories, and you’ll earn things to dress it up as you play.",
+  "Tu le retrouves Chez Zeni, sur la page Jeux.": "Find it at Zeni’s Place, on the Games page.",
   "Nouveau pour ton Zeni : {x}": "New for your Zeni: {x}", "{n} nouveautés pour ton Zeni": "{n} new things for your Zeni",
   "Motif": "Pattern", "Antenne": "Antenna", "Dans les mains": "In hand", "Compagnon": "Companion", "Autour": "Around", "Joues": "Cheeks",
   "Sans motif": "No pattern", "Rien dans les mains": "Nothing in hand", "Sans compagnon": "No companion", "Sans effet": "No effect", "Taches de rousseur": "Freckles",
@@ -120146,7 +120146,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2061 · gs1314";
+const APPV = "v2062 · gs1315";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -266724,34 +266724,113 @@ body.calm:has(#app .rg2) {
     font-size: 14px;
   }
 }
+/* carte « Crée ton Zeni » : la même maison et les mêmes boutons que Chez Zeni (demandé : intégrée à l'app, sans sable) */
 .zj-inv {
+  width: min(100%, 400px);
+  max-height: 100%;
+  overflow: auto;
+  border-radius: 24px;
+  background: linear-gradient(#21607f, #154563);
+  box-shadow: 0 18px 50px rgba(2, 14, 28, 0.5);
+  color: #fff;
   text-align: center;
 }
-.zj-inv h2 {
-  margin: 6px 0;
+.zj-iv {
+  position: relative;
+  height: 178px;
+  overflow: hidden;
 }
-.zj-inv p {
-  margin: 0 0 14px;
-  line-height: 1.45;
-}
-.zj-inv .btn {
-  width: 100%;
-  margin: 0 0 8px;
-}
-.zj-inv small {
-  opacity: 0.8;
+.zj-iv img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  min-width: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: bottom;
+  transform: translateX(-50%);
 }
 .zj-trio {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr 1fr;
-  align-items: end;
-  gap: 4px;
-  max-width: 250px;
-  margin: 0 auto;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 6px;
 }
 .zj-trio svg {
-  width: 100%;
   display: block;
+  height: 104px;
+  width: auto;
+  overflow: visible;
+}
+.zj-trio svg:nth-child(2) {
+  height: 138px;
+}
+.zj-inv h2 {
+  margin: 16px 20px 6px;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 25px;
+  line-height: 1.2;
+}
+.zj-inv p {
+  margin: 0 22px 16px;
+  font-size: 16px;
+  line-height: 1.45;
+  text-wrap: balance;
+  color: #dcecf4;
+}
+.zj-ib {
+  display: flex;
+  gap: 4px;
+  margin: 0 14px;
+  padding: 5px;
+  border-radius: 16px;
+  background: #0b2c45;
+}
+.zj-ib button {
+  flex: 1 1 0;
+  min-height: 50px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.zj-ib .on {
+  flex-grow: 1.35;
+  background: #f4fbff;
+  color: #123757;
+}
+.zj-ib button:focus-visible {
+  outline: 3px solid #ffe27a;
+  outline-offset: 2px;
+}
+.zj-inv small {
+  display: block;
+  margin: 12px 20px 18px;
+  font-size: 14px;
+  color: #bfdcea;
+}
+@media (max-height: 460px) {
+  .zj-iv {
+    height: 120px;
+  }
+  .zj-trio svg {
+    height: 72px;
+  }
+  .zj-trio svg:nth-child(2) {
+    height: 96px;
+  }
 }
 </style><script id="zjj">/* « Chez Zeni » (demandé, déc. 2026) : l'intérieur de sa maison, derrière lui. Meublé avec de vrais décors de l'aquarium
    (DECO : bibliothèque, gramophone, lanterne, pelote, horloge) et dessiné dans leur style, sans contour. Par la fenêtre :
@@ -267226,7 +267305,7 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
       { c: 0, e: 0, a: "" },
       { c: 1, e: 5, a: "lunettes" },
     ];
-    o.innerHTML = `<div class="glass sfc zj-inv"><div class="zj-trio" aria-hidden="true">${Z.map((l) => zeni(l, l.a ? "" : "ok")).join("")}</div><h2 id="zjih">${T("Crée ton Zeni")}</h2><p>${T("Choisis sa couleur, son antenne, ses accessoires et son compagnon. Il te suivra dans les jeux et les histoires.")}</p><button type="button" class="btn" data-k="1">${T("Créer mon Zeni")}</button><button type="button" class="btn alt" data-k="0">${T("Plus tard")}</button><small>${T("Tu peux le changer quand tu veux dans les Réglages.")}</small></div>`;
+    o.innerHTML = `<div class="zj-inv"><div class="zj-iv" aria-hidden="true"><img src="${ZMAISON()}" alt=""><div class="zj-trio">${Z.map((l) => zeni(l, l.a ? "" : "ok")).join("")}</div></div><h2 id="zjih">${T("Crée ton Zeni")}</h2><p>${T("Il te suivra dans les jeux et les histoires, et tu gagneras de quoi l’habiller en jouant.")}</p><div class="zj-ib"><button type="button" data-k="0">${T("Plus tard")}</button><button type="button" class="on" data-k="1">${T("Créer mon Zeni")}</button></div><small>${T("Tu le retrouves Chez Zeni, sur la page Jeux.")}</small></div>`;
     o.addEventListener("click", (e) => {
       const b = e.target.closest("[data-k]");
       if (!b) return;

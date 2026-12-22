@@ -410,7 +410,7 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
       { c: 0, e: 0, a: "" },
       { c: 1, e: 5, a: "lunettes" },
     ];
-    o.innerHTML = `<div class="glass sfc zj-inv"><div class="zj-trio" aria-hidden="true">${Z.map((l) => zeni(l, l.a ? "" : "ok")).join("")}</div><h2 id="zjih">${T("Crée ton Zeni")}</h2><p>${T("Choisis sa couleur, son antenne, ses accessoires et son compagnon. Il te suivra dans les jeux et les histoires.")}</p><button type="button" class="btn" data-k="1">${T("Créer mon Zeni")}</button><button type="button" class="btn alt" data-k="0">${T("Plus tard")}</button><small>${T("Tu peux le changer quand tu veux dans les Réglages.")}</small></div>`;
+    o.innerHTML = `<div class="zj-inv"><div class="zj-iv" aria-hidden="true"><img src="${ZMAISON()}" alt=""><div class="zj-trio">${Z.map((l) => zeni(l, l.a ? "" : "ok")).join("")}</div></div><h2 id="zjih">${T("Crée ton Zeni")}</h2><p>${T("Il te suivra dans les jeux et les histoires, et tu gagneras de quoi l’habiller en jouant.")}</p><div class="zj-ib"><button type="button" data-k="0">${T("Plus tard")}</button><button type="button" class="on" data-k="1">${T("Créer mon Zeni")}</button></div><small>${T("Tu le retrouves Chez Zeni, sur la page Jeux.")}</small></div>`;
     o.addEventListener("click", (e) => {
       const b = e.target.closest("[data-k]");
       if (!b) return;
