@@ -13,7 +13,7 @@ var qzMu = {
   off: 0,
   mf: (m) => 440 * Math.pow(2, (m - 69) / 12),
   S: {
-  bpm: 138,
+  bpm: 100,
   sw: 0.66,
   CH: [
     [43, [55, 59, 62, 66]],
@@ -295,24 +295,20 @@ var qzMu = {
 
   /* une mesure de la boucle, la numéro k, au niveau lv */
   bar(a, o, t, k, lv) {
+    /* version calme pour se concentrer : tempo lent, accords qui sonnent longtemps, basse sur 1 et 3,
+       batterie aux balais très douce ; la série ajoute peu à peu une trompette feutrée, des claquements
+       de doigts et le vibraphone, sans jamais monter fort */
     const S = this.S,
       sx = 60 / S.bpm / 4,
       ts = (s) => t + (s + (s % 4 === 2 ? S.sw : 0)) * sx,
       [, ch] = S.CH[k % 4];
-    S.KS.forEach((s) => ch.forEach((m) => this.keys(a, o, ts(s), m, sx * 2.5, 0.055)));
-    S.WALK[k % 4].forEach((m, i) => this.bass(a, o, ts(i * 4), m, sx * 3.6, 0.15, "walk"));
-    [0, 4, 6, 8, 12, 14].forEach((s) => this.ride(a, o, ts(s), s % 4 ? 0.05 : 0.08));
-    [4, 12].forEach((s) => this.brush(a, o, ts(s) - 0.03, 0.1, 0.22));
-    this.kick(a, o, ts(0), 0.3);
-    if (lv >= 1) {
-      this.kick(a, o, ts(8), 0.3);
-      S.BR.forEach(([s, l]) => ch.slice(1).forEach((m) => this.brass(a, o, ts(s), m + 12, sx * l * 0.85, 0.05, !0)));
-    }
-    if (lv >= 2) {
-      [4, 12].forEach((s) => (this.clap(a, o, ts(s), 0.3), this.stomp(a, o, ts(s), 0.35)));
-      [0, 8].forEach((s) => this.stomp(a, o, ts(s), 0.5));
-    }
-    if (lv >= 3) S.ME[k % 4].forEach(([s, m, l]) => this.lead(a, o, ts(s), m, sx * l * 0.9, 0.09));
+    S.KS.forEach((s, i) => ch.forEach((m) => this.keys(a, o, ts(s) + 0.012 * i, m, sx * (i ? 4 : 7), i ? 0.028 : 0.04)));
+    [0, 2].forEach((i) => this.bass(a, o, ts(i * 4), S.WALK[k % 4][i], sx * 7, 0.12, "walk"));
+    [0, 4, 8, 12].forEach((s) => this.ride(a, o, ts(s), 0.03));
+    [4, 12].forEach((s) => this.brush(a, o, ts(s) - 0.03, 0.045, 0.3));
+    if (lv >= 1) S.BR.slice(0, 1).forEach(([s, l]) => ch.slice(1).forEach((m) => this.brass(a, o, ts(s), m + 12, sx * l * 1.2, 0.022, !0)));
+    if (lv >= 2) [4, 12].forEach((s) => this.noise(a, o, ts(s), "bandpass", 2400, 2, 0.05, 0.08));
+    if (lv >= 3) S.ME[k % 4].forEach(([s, m, l]) => this.lead(a, o, ts(s), m, sx * l * 0.9, 0.05));
     return sx * 16;
   },
   /* bonne réponse : arpège doux de vibraphone et petite clochette */
@@ -345,7 +341,12 @@ var qzMu = {
     bus.connect(cv);
     cv.connect(wet);
     wet.connect(cp);
-    cp.connect(out);
+    /* filtre doux : moins d'aigus, pour une musique de fond qui ne fatigue pas */
+    const lp = a.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 3800;
+    cp.connect(lp);
+    lp.connect(out);
     out.connect(mg);
     this.L = { out, bus };
   },
@@ -373,7 +374,11 @@ var qzMu = {
     if (!this.joue()) return;
     const a = AC,
       t = Math.max(a.currentTime + 0.05, this.nx);
-    this.fin_(a, this.L.bus, t);
+    /* final plus discret que la boucle d'avant, pour rester calme */
+    const g = a.createGain();
+    g.gain.value = 0.5;
+    g.connect(this.L.bus);
+    this.fin_(a, g, t);
     this.pz = t + 6.5;
     this.nx = 0;
     this.k = 0;
@@ -386,7 +391,7 @@ var qzMu = {
         (this.T = setTimeout(() => this.loop(), 110))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.45 : 0, AC.currentTime, e && this.on ? 0.6 : 0.08);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, e && this.on ? 0.6 : 0.08);
   },
   set(e) {
     (e = !!e) !== this.on &&
