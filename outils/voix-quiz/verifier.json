@@ -1,1 +1,1 @@
-{"voix": "qcsoleil", "ids": "l0,l8,l5,l18,l25,l1,l20,q19,q163,n333,l28,l260", "avant": true, "refaire": false, "publier": false, "limite": 30000, "essai": 5, "modele": "medium"}
+{"voix":"qcsoleil","ids":"","avant":false,"refaire":true,"publier":true,"limite":40000,"modele":"medium","essai":6}

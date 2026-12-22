@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
     steps:
       - uses: actions/checkout@v4
       - name: Écouter
@@ -33,7 +33,7 @@ jobs:
           git clone -q --depth 1 https://github.com/atplab/calmos-voix.git cv
           case "$V" in en*) L=en ;; *) L=fr ;; esac
           if [ -n "$IDS" ]; then [ "${{ matrix.part }}" = "0" ] || exit 0; python3 verif.py analyse cv/quiz/$V $L part.json --ids "$IDS" $AV
-          else python3 verif.py analyse cv/quiz/$V $L part.json --part ${{ matrix.part }} --parts 16 $AV; fi
+          else python3 verif.py analyse cv/quiz/$V $L part.json --part ${{ matrix.part }} --parts 18 $AV; fi
       - uses: actions/upload-artifact@v4
         with:
           name: part-${{ matrix.part }}
@@ -85,7 +85,14 @@ jobs:
           print('phrases',json.load(open('$D/verif-phrases.json')))"
           python3 annonce.py cv/quiz
           if [ "$(C publier False)" = "True" ]; then
-            cd cv && git add -A && git -c user.name=calmos -c user.email=github-actions@users.noreply.github.com commit -qm "voix $V vérifiée à l'écoute" && git push -q origin HEAD:main
+            # la fabrication peut avoir mis en ligne une autre voix entre-temps : on repart d'une copie fraîche
+            for essai in 1 2 3; do
+              rm -rf frais; git clone -q --depth 1 "https://x-access-token:${T}@github.com/atplab/calmos-voix.git" frais
+              rm -rf frais/quiz/$V; mkdir -p frais/quiz; cp -r $D frais/quiz/$V
+              python3 annonce.py frais/quiz
+              (cd frais && git add -A && git -c user.name=calmos -c user.email=github-actions@users.noreply.github.com commit -qm "voix $V vérifiée à l'écoute" && git push -q origin HEAD:main) && break
+              sleep 20
+            done
           fi
       - uses: actions/upload-artifact@v4
         if: always()
