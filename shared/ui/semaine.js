@@ -4,6 +4,8 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "n", "⭐", "Social : ton Zeni et son ami peuvent être ta photo de profil. C’est la photo de départ si tu n’as jamais changé la tienne, et elle suit ton Zeni quand tu l’habilles.", "Zeni"],
+    ["2026-12-22", "c", "🎤", "Quiz : c’est maintenant ton Zeni, avec son ami, qui anime La Grande Bulle.", "Zeni"],
     ["2026-12-22", "n", "💬", "Social : le bouton Conversations réunit tes discussions récentes et tes messages non lus. Tu peux aussi y commencer une conversation avec un ami."],
     ["2026-12-22", "c", "🎮", "Salons : quand l’hôte lance la partie, tout le groupe arrive directement dans le jeu, sans invitation à accepter."],
     ["2026-12-22", "n", "⭐", "Zeni : crée le tien ! Choisis sa couleur, son motif, ce qui brille au bout de son antenne, ses accessoires et même un petit animal marin de ton aquarium comme compagnon. Tu le retrouves dans les histoires et les jeux, et plein de choses se gagnent en jouant. Son bouton « Chez Zeni » est sur la page Jeux : tu l’habilles et tu vois ses quêtes.", "Zeni"],

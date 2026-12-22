@@ -351,11 +351,11 @@
     }
   };
 
-  /* ---------- avatar : photo, poisson choisi, sinon le poisson rouge, devant l'arrière-plan choisi ---------- */
+  /* ---------- avatar : photo, poisson choisi, sinon le Zeni du joueur (avatars.js), devant l'arrière-plan choisi ---------- */
   const ROUGE = () => ("undefined" != typeof FISH && FISH.find((x) => "rouge" === x.id)) || null;
   const EAU = { a: ["#5ad6dc", "#127897"], b: ["#3f9fd0", "#173f7a"], c: ["#6cc7b0", "#1d5c63"], d: ["#2b4f8a", "#0a1530"], e: ["#3fb6d6", "#0e4f86"], f: ["#5a4fb0", "#120d3a"], po: ["#9cd4f0", "#2d5f9a"] };
   function avatar(uid, p, cls = "", vf) {
-    const a = p && p.av;
+    const a = avSorte(p && p.av);
     let v = vf || "a";
     if (!vf)
       try {
@@ -363,11 +363,11 @@
       } catch (e) {}
     const w = EAU[v] || EAU.a;
     let int = "";
-    if (a && "p" === a.k) int = `<img class="ph" src="${a.v}" alt="">`;
+    if ("p" === a.k) int = `<img class="ph" src="${a.v}" alt="">`;
     else {
-      const f = (a && "f" === a.k && "undefined" != typeof FISH && FISH.find((x) => x.id === a.v)) || ROUGE();
       try {
-        int = f ? fishSVG(f) : "";
+        const f = "f" === a.k && (("undefined" != typeof FISH && FISH.find((x) => x.id === a.v)) || ROUGE());
+        int = "z" === a.k ? avZeni(avLook(uid, p)) : f ? fishSVG(f) : "";
       } catch (e) {}
     }
     return `<span class="pt-av${cls}" data-pv2="${v}" style="--w1:${w[0]};--w2:${w[1]}">${int}</span>`;
@@ -844,14 +844,14 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
 
   /* ---------- « Modifier mon profil » (étape 4) : brouillon SO.pe, enregistré d'un coup ---------- */
   const NOMC = { "#c0547a": "framboise", "#8a72e8": "mauve", "#3fa7c9": "bleu", "#4fb38a": "vert", "#e8a23c": "jaune", "#d8643c": "rouge", "#6b7fd6": "indigo", "#b0a28a": "bois" };
-  const avDe = (m) => (m && m.av && ("p" === m.av.k || ("f" === m.av.k && "rouge" !== m.av.v)) ? { k: m.av.k, v: m.av.v } : { k: "", v: "" });
+  const avDe = (m) => avSorte(m && m.av);
   function brouillon(me) {
     let pf = "a";
     try {
       pf = pjFond({ qs: pjAqs(), pf: me.pf });
     } catch (e) {}
     const av = avDe(me);
-    return { nm: me.nt > 0 ? me.name || "" : "", av, ph: "p" === av.k ? av.v : "", tab: "p" === av.k ? "p" : "f", pf, bc: couleur(SO.uid, me) };
+    return { nm: me.nt > 0 ? me.name || "" : "", av, ph: "p" === av.k ? av.v : "", tab: av.k, pf, bc: couleur(SO.uid, me) };
   }
   function modifier(me) {
     const d = SO.pe || (SO.pe = brouillon(me));
@@ -867,10 +867,14 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2"><label for="pt-nm">Mon pseudo</label></h2><input class="pt-min" id="pt-nm" type="text" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done" value="${esc2(d.nm)}" placeholder="Ton pseudo"><small class="pt-mnote">20 caractères au plus · visible par tes amis</small></section>`;
     /* le Zeni du joueur (shared/ui/zeni-ecran.js) */
     h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Mon Zeni</h2><div class="pt-gl pt-mph"><span class="pt-mch pt-mzj" aria-hidden="true">${ZJ.cadre() ? qzGuy("").replace(/viewBox="[^"]+"/, `viewBox="${ZJ.cadre()}"`) : qzGuy("")}</span><div class="pt-mpb"><button class="pt-gal pt-mlab" data-a="zjO">Changer mon Zeni</button><small class="pt-mnote">Il t’accompagne dans les jeux et les histoires.</small></div></div></section>`;
-    /* photo : Photo ou Poisson */
+    /* photo : mon Zeni (par défaut), Poisson ou Photo */
     const tab = (k, t) => `<button role="tab" class="pt-mtab${d.tab === k ? " on" : ""}" aria-selected="${d.tab === k}" data-a="ptMt" data-v="${k}">${t}</button>`;
-    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Ma photo</h2><div class="pt-mtabs" role="tablist">${tab("p", "Photo")}${tab("f", "Poisson")}</div>`;
-    if ("p" === d.tab) {
+    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Ma photo</h2><div class="pt-mtabs" role="tablist">${tab("z", "Zeni")}${tab("f", "Poisson")}${tab("p", "Photo")}</div>`;
+    if ("z" === d.tab) {
+      const a = "z" === d.av.k,
+        w = EAU[d.pf] || EAU.a;
+      h += `<div class="pt-gl pt-mph"><button class="pt-mch${a ? " on" : ""}" style="--w1:${w[0]};--w2:${w[1]}" data-a="ptMz" aria-pressed="${a}" aria-label="Mon Zeni">${avZeni(ZJ.look())}</button><small class="pt-mnote">${ZJ.look().k ? "Ton Zeni et son ami. Si tu le changes, ta photo change aussi." : "Ton Zeni. Donne-lui un ami dans « Changer mon Zeni », il sera sur ta photo."}</small></div>`;
+    } else if ("p" === d.tab) {
       const a = "p" === d.av.k;
       h += `<div class="pt-gl pt-mph">${d.ph ? `<button class="pt-mch${a ? " on" : ""}" data-a="ptMp" aria-pressed="${a}" aria-label="Ma photo"><img src="${d.ph}" alt=""></button>` : `<span class="pt-mch pt-mvid" aria-hidden="true">${IC2.crayon || ""}</span>`}<div class="pt-mpb"><label class="pt-gal pt-mlab" for="soc-ph" role="button">${d.ph ? "Choisir une autre photo" : "Choisir une photo"}</label><input type="file" id="soc-ph" accept="image/*" hidden><small class="pt-mnote">Une photo carrée, visible par tes amis.</small></div></div>`;
     } else {
@@ -883,12 +887,12 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
         L = (R ? [R] : []).concat(f),
         w = EAU[d.pf] || EAU.a;
       h += `<div class="pt-gl pt-mfi" role="group" aria-label="Poissons">${L.map((x) => {
-        const on = "rouge" === x.id ? "f" === d.tab && !d.av.k : "f" === d.av.k && d.av.v === x.id;
+        const on = "f" === d.av.k && d.av.v === x.id;
         let sv = "";
         try {
           sv = fishSVG(x);
         } catch (e) {}
-        return `<button class="pt-mch${on ? " on" : ""}" style="--w1:${w[0]};--w2:${w[1]}" data-a="ptMf" data-v="${esc2(x.id)}" aria-pressed="${on}" aria-label="${esc2(x.n)}${"rouge" === x.id ? " (par défaut)" : ""}">${sv}</button>`;
+        return `<button class="pt-mch${on ? " on" : ""}" style="--w1:${w[0]};--w2:${w[1]}" data-a="ptMf" data-v="${esc2(x.id)}" aria-pressed="${on}" aria-label="${esc2(x.n)}">${sv}</button>`;
       }).join("")}</div><small class="pt-mnote">Les poissons de tes aquariums. Le poisson rouge est celui de tout le monde.</small>`;
     }
     h += `</section>`;
@@ -897,7 +901,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       const on = q.v === d.pf,
         w = EAU[q.v] || EAU.a;
       return `<button class="pt-mfb${on ? " on" : ""}" data-a="ptMd" data-v="${q.v}" aria-pressed="${on}"><span class="pt-hb pt-mhb"><span class="pt-hv" data-pv2="${q.v}" data-z="1" style="--w1:${w[0]};--w2:${w[1]}"></span><i class="pt-hr"></i></span>${esc2(COURTAQ[q.v] || NOMAQ[q.v] || "Aquarium")}</button>`;
-    }).join("")}</div><small class="pt-mnote">Les aquariums que tu as débloqués, derrière ton poisson.</small></section>`;
+    }).join("")}</div><small class="pt-mnote">Les aquariums que tu as débloqués, derrière ta photo.</small></section>`;
     /* barque */
     h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Ma barque</h2><div class="pt-mbq">${COUL.map((c) => `<button class="pt-mbb${c === d.bc ? " on" : ""}" data-a="ptMb" data-v="${c}" aria-pressed="${c === d.bc}" aria-label="Barque ${NOMC[c] || ""}">${barque(c, 0)}</button>`).join("")}</div></section>`;
     SO.ms && (h += `<p class="pt-mms${SO.mse ? " err" : ""}" role="status">${esc2(SO.ms)}</p>`);
@@ -910,7 +914,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
   const _setAv = window.socSetAv;
   window.socSetAv = socSetAv = function (k, v) {
     if (SO.ped && SO.pe && SO.pf === SO.uid) {
-      "p" === k ? ((SO.pe.ph = v), (SO.pe.av = { k, v }), (SO.pe.tab = "p")) : (SO.pe.av = { k: k || "", v: v || "" });
+      "p" === k ? ((SO.pe.ph = v), (SO.pe.av = { k, v }), (SO.pe.tab = "p")) : (SO.pe.av = { k: k || "z", v: v || "" });
       return ((SO.ms = ""), (SO.mse = !1), socRefresh());
     }
     return _setAv.apply(this, arguments);
@@ -947,7 +951,10 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       ((SO.ped = 0), (SO.pe = null), (SO.ms = ""), (SO.mse = !1), socRefresh(), window.scrollTo(0, 0));
     },
     ptMt: (k) => {
-      SO.pe && ((SO.pe.tab = "p" === k ? "p" : "f"), socRefresh());
+      SO.pe && ((SO.pe.tab = "p" === k || "f" === k ? k : "z"), socRefresh());
+    },
+    ptMz: () => {
+      SO.pe && ((SO.pe.av = { k: "z", v: "" }), socRefresh());
     },
     ptMp: () => {
       SO.pe && SO.pe.ph && ((SO.pe.av = { k: "p", v: SO.pe.ph }), socRefresh());
@@ -958,7 +965,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       try {
         ok = ok || (FISH.some((x) => x.id === v) && !!aqRead().f[v]);
       } catch (e) {}
-      ok && ((SO.pe.av = "rouge" === v ? { k: "", v: "" } : { k: "f", v }), socRefresh());
+      ok && ((SO.pe.av = { k: "f", v }), socRefresh());
     },
     ptMd: (v) => {
       if (!SO.pe) return;

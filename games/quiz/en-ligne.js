@@ -116,7 +116,7 @@ const AVB = (() => {
   }
   const ANNEAU = () =>
     `<svg class="x-cadre avb-an" viewBox="0 0 236 222" aria-hidden="true"><circle cx="118" cy="114" r="112" class="f"/><circle cx="118" cy="114" r="112" class="t" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 118 114)"/><g class="s"><circle cx="211" cy="48" r="20"/><text x="211" y="55" text-anchor="middle">${DUR / 1000}</text></g></svg>`;
-  const bulle = (etat, arc, an) => QZP.bulle(etat, arc.toUpperCase()).replace(/<\/div>\s*$/, (an ? ANNEAU() : "") + "</div>");
+  const bulle = (etat, arc, an) => QZP.bulle(etat, arc.toUpperCase(), false).replace(/<\/div>\s*$/, (an ? ANNEAU() : "") + "</div>");
   const rangs = (P) =>
     G.js
       .map((_, k) => k)

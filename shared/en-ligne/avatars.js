@@ -20,8 +20,14 @@ const SOAV = [
   "🐳",
   "🧸",
 ];
-/* avatar d'un joueur : sa photo, sinon son poisson (le poisson rouge par défaut, plus de lettres ni d'emojis),
-   devant l'eau de l'arrière-plan choisi (déc. 2026, Social étape 4) */
+/* avatar d'un joueur : sa photo, le poisson qu'il a choisi, sinon son Zeni avec son ami (défaut depuis v2067, demandé),
+   devant l'eau de l'arrière-plan choisi (déc. 2026, Social étape 4).
+   av = { k: "p" photo | "f" poisson | "z" Zeni choisi | "" , v, t }. t = 0 (ou pas d'av) : jamais changé → Zeni.
+   k "" avec une heure : il avait changé puis est revenu au poisson rouge, il le garde. Anciens emojis (« e ») → Zeni.
+   Le look des autres joueurs vient de leur profil (champ court zj = { v: ZJ.pid, t }, social.js). */
+const avSorte = (a) => (a && ("p" === a.k || "f" === a.k) ? { k: a.k, v: a.v } : a && !a.k && +a.t > 0 ? { k: "f", v: "rouge" } : { k: "z", v: "" });
+const avLook = (uid, p) => (uid && uid === SO.uid ? ZJ.look() : ZJ.lire(p && p.zj && p.zj.v) || ZJ.propre(null));
+const avZeni = (l) => ZJ.photo(qzGuy0(""), l);
 const SOEAU = { a: ["#5ad6dc", "#127897"], b: ["#3f9fd0", "#173f7a"], c: ["#6cc7b0", "#1d5c63"], d: ["#2b4f8a", "#0a1530"], e: ["#3fb6d6", "#0e4f86"], f: ["#5a4fb0", "#120d3a"], po: ["#9cd4f0", "#2d5f9a"] };
 function socFondDe(e, a) {
   try {
@@ -35,8 +41,10 @@ function socAv(e) {
     a = e === SO.uid ? t : SO.P[e],
     s = a && a.av;
   if (s && "p" === s.k) return `<span class="fr-av ph" aria-hidden="true"><img src="${s.v}" alt=""></span>`;
-  const f = (s && "f" === s.k && FISH.find((e) => e.id === s.v)) || FISH.find((e) => "rouge" === e.id),
+  const c = avSorte(s),
     w = SOEAU[socFondDe(e, a)] || SOEAU.a;
+  if ("z" === c.k) return `<span class="fr-av fi" style="background:linear-gradient(170deg,${w[0]},${w[1]})" aria-hidden="true">${avZeni(avLook(e, a))}</span>`;
+  const f = FISH.find((e) => e.id === c.v) || FISH.find((e) => "rouge" === e.id);
   return f
     ? `<span class="fr-av fi" style="--fb:${f.b};background:linear-gradient(170deg,${w[0]},${w[1]})" aria-hidden="true">${fishSVG(f)}</span>`
     : `<span class="fr-av" aria-hidden="true"></span>`;
@@ -51,7 +59,7 @@ const socSelf = (e) =>
   });
 function socAvEd(e) {
   const t = e.av && e.av.k ? e.av : null;
-  return `<div class="sy-h">Photo de profil</div><div class="pf-ed"><div class="pf-big">${socAv(SO.uid)}</div><div class="pf-eb"><label class="btn alt" for="soc-ph" role="button">Choisir une photo</label><input type="file" id="soc-ph" accept="image/*" hidden>${t ? '<button class="lnk" data-a="socAvX">Revenir au poisson rouge</button>' : ""}</div></div>${socFishAv(t)}${SO.ms ? `<p class="m${SO.mse ? " err" : ""}" role="status">${esc(SO.ms)}</p>` : ""}`;
+  return `<div class="sy-h">Photo de profil</div><div class="pf-ed"><div class="pf-big">${socAv(SO.uid)}</div><div class="pf-eb"><label class="btn alt" for="soc-ph" role="button">Choisir une photo</label><input type="file" id="soc-ph" accept="image/*" hidden>${t && "z" !== t.k ? '<button class="lnk" data-a="socAvX">Mettre mon Zeni</button>' : ""}</div></div>${socFishAv(t)}${SO.ms ? `<p class="m${SO.mse ? " err" : ""}" role="status">${esc(SO.ms)}</p>` : ""}`;
 }
 function socFishAv(e) {
   const t = aqRead();

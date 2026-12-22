@@ -222,6 +222,13 @@ body:has(#soc .port:is(.m-nuit, .m-couchant)) #app > header.top h1 {
   height: auto;
   transform: translateY(4%);
 }
+/* le Zeni du joueur (avatars.js) est déjà cadré pour un rond */
+.pt-av > svg.avz,
+.pt-mch > svg.avz {
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
 .pt-av > img.ph {
   position: absolute;
   inset: 0;

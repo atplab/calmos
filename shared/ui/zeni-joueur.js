@@ -472,6 +472,24 @@ const ZJ = (() => {
   const PLAT = { "url(#zjcui)": "#d08a4e", "url(#zjiri)": "#e6e0ff" };
   /* cadre plus large quand Zeni a un compagnon, un objet, un effet, des ailes ou une queue */
   const cadre = (l = look()) => (l.k || l.f || l.h || "ailes" === l.a || "sirene" === l.a ? "-46 -68 88 73" : "");
+  /* photo de profil (avatars.js), dans un rond : son ami plus grand et devant lui, à gauche, et un cadre où l'objet tenu,
+     la queue ou les ailes tiennent aussi */
+  const photo = (g, l = look()) => {
+    const q = l.k && AMIS.find((x) => x[0] === l.k),
+      large = l.h || "ailes" === l.a || "sirene" === l.a,
+      v = q ? (large ? "-53 -74 96 96" : "-53.5 -65 80 80") : large ? "-29 -66 74 74" : l.f ? "-36 -66 72 72" : "-33 -64 66 66";
+    let a = "";
+    if (q) {
+      const vol = "f" === q[1],
+        w = vol ? q[4] * Math.min(23 / q[4], 29 / q[5]) : 0,
+        z = vol ? 1.35 : 1.5,
+        x = vol ? -15 - (Math.min(-29, -18 - w / 2) + w / 2) * z : 21.8;
+      a = `<g transform="translate(${x.toFixed(1)} ${vol ? 11.8 : 1.1}) scale(${z})">${dessinAmi(l.k, vol)}</g>`;
+    }
+    return h(g, { look: l, sans: "ami" })
+      .replace(/<svg viewBox="[^"]+"/, `<svg class="avz" viewBox="${v}"`)
+      .replace(/<\/svg>$/, a + "</svg>");
+  };
   const NOEUDS = {};
   function peindre(g, n) {
     const at = (k, d) => (n.hasAttribute(k) ? n.getAttribute(k) : d),
@@ -546,6 +564,6 @@ const ZJ = (() => {
     } catch (e) {}
   };
 
-  return { enPasse, LISTE, de, item, ok, amis, espece, visibles, sorti, SORTIS, donner, prix, acheter, bravos, bravosProfil, look, propre, classique, pid, lire, teinte, eclat, a, avance, verifier, gagnes, h, cadre, canvas };
+  return { enPasse, LISTE, de, item, ok, amis, espece, visibles, sorti, SORTIS, donner, prix, acheter, bravos, bravosProfil, look, propre, classique, pid, lire, teinte, eclat, a, avance, verifier, gagnes, h, cadre, photo, canvas };
 })();
 window.ZJ = ZJ;

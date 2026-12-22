@@ -121,6 +121,13 @@ function socMerge(e, t) {
         (+e.pr.t || 0) > ((a.pr && a.pr.t) || 0) &&
         (a.pr = { g: "string" == typeof e.pr.g && /^[a-z0-9]{0,16}$/.test(e.pr.g) ? e.pr.g : "", t: +e.pr.t || 0 });
       "string" == typeof e.bc && /^#[0-9a-f]{6}$/.test(e.bc) && (a.bc = e.bc);
+      /* look de son Zeni (avatars.js) : zj = { v: ZJ.pid(), t: heure du changement } */
+      e.zj &&
+        "object" == typeof e.zj &&
+        (+e.zj.t || 0) > ((a.zj && a.zj.t) || 0) &&
+        "string" == typeof e.zj.v &&
+        /^j\d{1,2}\.\d{1,2}\.[a-z.]{0,80}$/.test(e.zj.v) &&
+        (a.zj = { v: e.zj.v, t: +e.zj.t });
       /* confidentialité (confidentialite.js) : pv = { s: 1|0 statut en ligne visible, n: 1|0 nouvelles dans le fil, j: 1|0 jeux préférés visibles, t: heure du choix } */
       e.pv &&
         "object" == typeof e.pv &&
@@ -345,7 +352,8 @@ function socMerge(e, t) {
           ("p" === s &&
             "string" == typeof n &&
             /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,14000}$/.test(n)) ||
-          ("f" === s && "string" == typeof n && /^[a-z0-9]{1,16}$/.test(n))
+          ("f" === s && "string" == typeof n && /^[a-z0-9]{1,16}$/.test(n)) ||
+          ("z" === s && "" === n)
             ? (a.av = { k: s, v: n, t: t })
             : s || (a.av = { k: "", v: "", t: t }));
       }
@@ -371,8 +379,8 @@ function socMerge(e, t) {
     a
   );
 }
-/* clé sans la progression ni le statut « joue à » (g, dk, pr) : un changement ici est publié tout de suite */
-const socKeyP = (e) => socKey(Object.assign({}, e, { g: null, dk: null, pr: null }));
+/* clé sans la progression, le statut « joue à » ni le look de Zeni (g, dk, pr, zj) : un changement ici est publié tout de suite */
+const socKeyP = (e) => socKey(Object.assign({}, e, { g: null, dk: null, pr: null, zj: null }));
 const socKey = (e) =>
   JSON.stringify([
     e.code,
@@ -384,6 +392,7 @@ const socKey = (e) =>
     e.pf ? [e.pf.v, e.pf.t] : 0,
     e.pr ? [e.pr.g, e.pr.t] : 0,
     e.bc || 0,
+    e.zj ? [e.zj.v, e.zj.t] : 0,
     e.pv ? [e.pv.s, e.pv.n, e.pv.j, e.pv.t] : 0,
     e.df ? JSON.stringify(e.df) : 0,
     e.nw ? JSON.stringify(e.nw) : 0,
@@ -409,6 +418,15 @@ const socKey = (e) =>
       .sort()
       .map(([e, t]) => [e, Object.entries(t).sort()]),
   ]);
+/* look de mon Zeni dans mon profil, pour que mes amis voient le bon : seulement s'il a changé sur CET appareil
+   (zj:p = dernier look vu ici), sinon deux appareils se le renverraient. Classique = rien à écrire. */
+function socZeni(e) {
+  const v = ZJ.pid(),
+    p = st.get("zj:p", ""),
+    r = (e.zj && e.zj.v) || "";
+  (r ? p && v !== p && v !== r : !ZJ.classique(ZJ.look())) && (e.zj = { v, t: Math.max(Date.now(), ((e.zj && e.zj.t) || 0) + 1) });
+  v !== p && st.set("zj:p", v);
+}
 function socMine() {
   if (!SO.got || "na" === SO.st) return;
   const e = socMerge(SO.R, st.get("soc:me", null));
@@ -426,6 +444,7 @@ function socMine() {
         s = a ? infAll() : {},
         n = a ? infAll5() : {},
         o = JSON.stringify([a, s, n]);
+      socZeni(e);
       (!e.hs && !a) ||
         (e.hs && JSON.stringify([e.hs.v, e.hs.k || {}, e.hs.m || {}]) === o) ||
         (e.hs = { v: a, t: Date.now(), k: s, m: n });
@@ -624,6 +643,7 @@ async function socPush() {
         ...(e.pr && !(e.pv && 0 === e.pv.s) ? { pr: e.pr } : {}),
         ...(e.pv ? { pv: e.pv } : {}),
         ...(e.bc ? { bc: e.bc } : {}),
+        ...(e.zj ? { zj: e.zj } : {}),
         ...(e.df && e.df.length ? { df: e.df } : {}),
         ...(e.nw && e.nw.length && !(e.pv && 0 === e.pv.n) ? { nw: e.nw } : {}),
         ...(e.bv && Object.keys(e.bv).length ? { bv: e.bv } : {}),

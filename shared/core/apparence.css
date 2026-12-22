@@ -95,6 +95,14 @@
   height: auto;
   display: block;
 }
+/* Zeni en photo de profil : cadré pour un rond, immobile dans les petits avatars */
+.fr-av.fi svg.avz {
+  width: 100%;
+  height: 100%;
+}
+body:not(.calm) :is(.fr-av, .pt-av:not(.g)) .avz :is(.zj-mo, .zj-br) {
+  animation: none;
+}
 .pf-f {
   padding: 4px;
   position: relative;

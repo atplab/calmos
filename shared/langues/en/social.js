@@ -13,7 +13,7 @@ Object.assign(LANGUES.en.mots, {
   "Recherche…": "Searching…", "Recherche impossible pour l’instant : réessaie dans un moment.": "Search isn’t possible right now: try again in a moment.",
   "Ami retiré.": "Friend removed.",
   "Cette image n’a pas pu être utilisée : essaie une autre photo.": "This image couldn’t be used: try another photo.",
-  "Revenir au poisson rouge": "Go back to the goldfish", "Photo de profil": "Profile photo", "Choisir une photo": "Choose a photo",
+  "Mettre mon Zeni": "Use my Zeni", "Photo de profil": "Profile photo", "Choisir une photo": "Choose a photo",
   "Mes amis seulement": "My friends only", "Planètes ·": "Planets ·", "Mots cachés · Cascade": "Word Search · Cascade",
   "Galacfish · Mode infini": "Galacfish · Endless mode", "Solitaire · Mode rapide": "Solitaire · Quick mode",
   "Récif appétissant · Mode Rank": "Tasty Reef · Rank mode", "Attaque marine · Protéger Zeni": "Sea Attack · Protect Zeni",
@@ -239,5 +239,7 @@ Object.assign(LANGUES.en.mots, {
   "Commencer une conversation": "Start a conversation", "Aucune conversation pour l’instant.": "No conversations yet.", "Dis bonjour": "Say hi",
   "Ouvre pour relire vos messages": "Open to reread your messages",
   ": tes messages récents, et de quoi écrire à un ami.": ": your recent messages, and a way to message a friend.",
+  "Social : ton Zeni et son ami peuvent être ta photo de profil. C’est la photo de départ si tu n’as jamais changé la tienne, et elle suit ton Zeni quand tu l’habilles.": "Social: your Zeni and its friend can be your profile photo. It’s the starting photo if you never changed yours, and it follows your Zeni when you dress it up.",
+  "Quiz : c’est maintenant ton Zeni, avec son ami, qui anime La Grande Bulle.": "Quiz: your own Zeni, with its friend, now hosts The Big Bubble.",
   "Social : le bouton Conversations réunit tes discussions récentes et tes messages non lus. Tu peux aussi y commencer une conversation avec un ami.": "Social: the Conversations button brings together your recent chats and unread messages. You can also start a conversation with a friend there.",
 });

@@ -14,7 +14,7 @@
   socAvE: (e) => {
     SOAV.includes(e) && socSetAv("e", e);
   },
-  socAvX: () => socSetAv("", ""),
+  socAvX: () => socSetAv("z", ""),
   socAvF: (e) => {
     FISH.some((t) => t.id === e) && aqRead().f[e] && socSetAv("f", e);
   },

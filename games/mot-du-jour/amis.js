@@ -122,7 +122,7 @@ async function wdGSync() {
       ok = "p" === wdSh() && wdAmisOk(),
       me = wdMoi(),
       nom = String(me.name || "Joueur").slice(0, 24),
-      a = me.av && "f" === me.av.k && /^[a-z0-9_]{1,24}$/.test(me.av.v) ? me.av.v : "";
+      a = wdAvCode(me);
     for (const j of ["t", "h"]) {
       const m = wdMien(j),
         d = "t" === j ? wToday() : wdHier(),
@@ -225,9 +225,25 @@ const wdRes = (w) =>
       : 2 === w.r
         ? "Pas trouvé cette fois"
         : `En cours · ${w.n} / 6`;
-/* Avatar d'un joueur du classement Global qui n'est pas dans mes profils : son poisson, sinon le poisson rouge */
+/* Champ a du classement Global (24 caractères au plus, a-z 0-9 _, voir firestore.rules) : le poisson choisi, ou
+   « z7_1_tuque__hippo » = son Zeni (ZJ.pid) ; trop long, il perd ses détails un à un, son ami en dernier */
+function wdAvCode(me) {
+  const a = avSorte(me.av);
+  if ("f" === a.k) return /^[a-z0-9_]{1,24}$/.test(a.v) ? a.v : "";
+  if ("z" !== a.k) return "";
+  const l = ZJ.look(),
+    code = () => "z" + ZJ.pid(l).slice(1).replace(/\./g, "_").replace(/_+$/, "");
+  for (const k of ["j", "f", "m", "h", "a"]) code().length > 24 && (l[k] = "");
+  return ZJ.classique(l) ? "" : code();
+}
+const wdAvLook = (a) => {
+  const m = /^z(\d{1,2})_(\d{1,2})(?:_([a-z_]*))?$/.exec(a);
+  return m ? ZJ.lire("j" + m[1] + "." + m[2] + "." + (m[3] || "").replace(/_/g, ".")) : null;
+};
+/* Avatar d'un joueur du classement Global qui n'est pas dans mes profils : son Zeni ou son poisson, sinon le Zeni classique */
 function wdAv(e) {
   if (e.moi || SO.P[e.u] || !e.a) return socAv(e.moi ? SO.uid : e.u);
+  if (/^z\d/.test(e.a)) return `<span class="fr-av fi" style="background:linear-gradient(170deg,#5ad6dc,#127897)" aria-hidden="true">${avZeni(wdAvLook(e.a) || ZJ.propre(null))}</span>`;
   const f = FISH.find((x) => x.id === e.a) || FISH.find((x) => "rouge" === x.id);
   return f ? `<span class="fr-av fi" style="--fb:${f.b};background:linear-gradient(170deg,#5ad6dc,#127897)" aria-hidden="true">${fishSVG(f)}</span>` : socAv(e.u);
 }

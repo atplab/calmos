@@ -16013,6 +16013,14 @@ body:has(.pg-planetes) .top.stk {
   height: auto;
   display: block;
 }
+/* Zeni en photo de profil : cadré pour un rond, immobile dans les petits avatars */
+.fr-av.fi svg.avz {
+  width: 100%;
+  height: 100%;
+}
+body:not(.calm) :is(.fr-av, .pt-av:not(.g)) .avz :is(.zj-mo, .zj-br) {
+  animation: none;
+}
 .pf-f {
   padding: 4px;
   position: relative;
@@ -37801,7 +37809,7 @@ Object.assign(LANGUES.en.mots, {
   "Recherche…": "Searching…", "Recherche impossible pour l’instant : réessaie dans un moment.": "Search isn’t possible right now: try again in a moment.",
   "Ami retiré.": "Friend removed.",
   "Cette image n’a pas pu être utilisée : essaie une autre photo.": "This image couldn’t be used: try another photo.",
-  "Revenir au poisson rouge": "Go back to the goldfish", "Photo de profil": "Profile photo", "Choisir une photo": "Choose a photo",
+  "Mettre mon Zeni": "Use my Zeni", "Photo de profil": "Profile photo", "Choisir une photo": "Choose a photo",
   "Mes amis seulement": "My friends only", "Planètes ·": "Planets ·", "Mots cachés · Cascade": "Word Search · Cascade",
   "Galacfish · Mode infini": "Galacfish · Endless mode", "Solitaire · Mode rapide": "Solitaire · Quick mode",
   "Récif appétissant · Mode Rank": "Tasty Reef · Rank mode", "Attaque marine · Protéger Zeni": "Sea Attack · Protect Zeni",
@@ -38027,6 +38035,8 @@ Object.assign(LANGUES.en.mots, {
   "Commencer une conversation": "Start a conversation", "Aucune conversation pour l’instant.": "No conversations yet.", "Dis bonjour": "Say hi",
   "Ouvre pour relire vos messages": "Open to reread your messages",
   ": tes messages récents, et de quoi écrire à un ami.": ": your recent messages, and a way to message a friend.",
+  "Social : ton Zeni et son ami peuvent être ta photo de profil. C’est la photo de départ si tu n’as jamais changé la tienne, et elle suit ton Zeni quand tu l’habilles.": "Social: your Zeni and its friend can be your profile photo. It’s the starting photo if you never changed yours, and it follows your Zeni when you dress it up.",
+  "Quiz : c’est maintenant ton Zeni, avec son ami, qui anime La Grande Bulle.": "Quiz: your own Zeni, with its friend, now hosts The Big Bubble.",
   "Social : le bouton Conversations réunit tes discussions récentes et tes messages non lus. Tu peux aussi y commencer une conversation avec un ami.": "Social: the Conversations button brings together your recent chats and unread messages. You can also start a conversation with a friend there.",
 });
 
@@ -43174,7 +43184,9 @@ Object.assign(LANGUES.en.mots, {
   "Une photo carrée, visible par tes amis.": "A square photo, visible to your friends.",
   "Les poissons de tes aquariums. Le poisson rouge est celui de tout le monde.": "The fish in your aquariums. The goldfish is everyone’s.",
   "Arrière-plan": "Background",
-  "Les aquariums que tu as débloqués, derrière ton poisson.": "The aquariums you’ve unlocked, behind your fish.",
+  "Les aquariums que tu as débloqués, derrière ta photo.": "The aquariums you’ve unlocked, behind your photo.",
+  "Ton Zeni et son ami. Si tu le changes, ta photo change aussi.": "Your Zeni and its friend. If you change it, your photo changes too.",
+  "Ton Zeni. Donne-lui un ami dans « Changer mon Zeni », il sera sur ta photo.": "Your Zeni. Give it a friend in “Change my Zeni” and it’ll be in your photo.",
   "Ma barque": "My boat",
   "Connexion au port impossible pour l'instant : réessaie dans un moment.": "Can’t connect to the harbor right now: try again in a moment.",
   ": l'ami est en ligne. Ordre de la bande : toi, les amis en ligne, puis les favoris, puis les autres.": ": the friend is online. Order of the strip: you, online friends, then favorites, then the others.",
@@ -70583,8 +70595,14 @@ const SOAV = [
   "🐳",
   "🧸",
 ];
-/* avatar d'un joueur : sa photo, sinon son poisson (le poisson rouge par défaut, plus de lettres ni d'emojis),
-   devant l'eau de l'arrière-plan choisi (déc. 2026, Social étape 4) */
+/* avatar d'un joueur : sa photo, le poisson qu'il a choisi, sinon son Zeni avec son ami (défaut depuis v2067, demandé),
+   devant l'eau de l'arrière-plan choisi (déc. 2026, Social étape 4).
+   av = { k: "p" photo | "f" poisson | "z" Zeni choisi | "" , v, t }. t = 0 (ou pas d'av) : jamais changé → Zeni.
+   k "" avec une heure : il avait changé puis est revenu au poisson rouge, il le garde. Anciens emojis (« e ») → Zeni.
+   Le look des autres joueurs vient de leur profil (champ court zj = { v: ZJ.pid, t }, social.js). */
+const avSorte = (a) => (a && ("p" === a.k || "f" === a.k) ? { k: a.k, v: a.v } : a && !a.k && +a.t > 0 ? { k: "f", v: "rouge" } : { k: "z", v: "" });
+const avLook = (uid, p) => (uid && uid === SO.uid ? ZJ.look() : ZJ.lire(p && p.zj && p.zj.v) || ZJ.propre(null));
+const avZeni = (l) => ZJ.photo(qzGuy0(""), l);
 const SOEAU = { a: ["#5ad6dc", "#127897"], b: ["#3f9fd0", "#173f7a"], c: ["#6cc7b0", "#1d5c63"], d: ["#2b4f8a", "#0a1530"], e: ["#3fb6d6", "#0e4f86"], f: ["#5a4fb0", "#120d3a"], po: ["#9cd4f0", "#2d5f9a"] };
 function socFondDe(e, a) {
   try {
@@ -70598,8 +70616,10 @@ function socAv(e) {
     a = e === SO.uid ? t : SO.P[e],
     s = a && a.av;
   if (s && "p" === s.k) return `<span class="fr-av ph" aria-hidden="true"><img src="${s.v}" alt=""></span>`;
-  const f = (s && "f" === s.k && FISH.find((e) => e.id === s.v)) || FISH.find((e) => "rouge" === e.id),
+  const c = avSorte(s),
     w = SOEAU[socFondDe(e, a)] || SOEAU.a;
+  if ("z" === c.k) return `<span class="fr-av fi" style="background:linear-gradient(170deg,${w[0]},${w[1]})" aria-hidden="true">${avZeni(avLook(e, a))}</span>`;
+  const f = FISH.find((e) => e.id === c.v) || FISH.find((e) => "rouge" === e.id);
   return f
     ? `<span class="fr-av fi" style="--fb:${f.b};background:linear-gradient(170deg,${w[0]},${w[1]})" aria-hidden="true">${fishSVG(f)}</span>`
     : `<span class="fr-av" aria-hidden="true"></span>`;
@@ -70614,7 +70634,7 @@ const socSelf = (e) =>
   });
 function socAvEd(e) {
   const t = e.av && e.av.k ? e.av : null;
-  return `<div class="sy-h">Photo de profil</div><div class="pf-ed"><div class="pf-big">${socAv(SO.uid)}</div><div class="pf-eb"><label class="btn alt" for="soc-ph" role="button">Choisir une photo</label><input type="file" id="soc-ph" accept="image/*" hidden>${t ? '<button class="lnk" data-a="socAvX">Revenir au poisson rouge</button>' : ""}</div></div>${socFishAv(t)}${SO.ms ? `<p class="m${SO.mse ? " err" : ""}" role="status">${esc(SO.ms)}</p>` : ""}`;
+  return `<div class="sy-h">Photo de profil</div><div class="pf-ed"><div class="pf-big">${socAv(SO.uid)}</div><div class="pf-eb"><label class="btn alt" for="soc-ph" role="button">Choisir une photo</label><input type="file" id="soc-ph" accept="image/*" hidden>${t && "z" !== t.k ? '<button class="lnk" data-a="socAvX">Mettre mon Zeni</button>' : ""}</div></div>${socFishAv(t)}${SO.ms ? `<p class="m${SO.mse ? " err" : ""}" role="status">${esc(SO.ms)}</p>` : ""}`;
 }
 function socFishAv(e) {
   const t = aqRead();
@@ -73947,6 +73967,24 @@ const ZJ = (() => {
   const PLAT = { "url(#zjcui)": "#d08a4e", "url(#zjiri)": "#e6e0ff" };
   /* cadre plus large quand Zeni a un compagnon, un objet, un effet, des ailes ou une queue */
   const cadre = (l = look()) => (l.k || l.f || l.h || "ailes" === l.a || "sirene" === l.a ? "-46 -68 88 73" : "");
+  /* photo de profil (avatars.js), dans un rond : son ami plus grand et devant lui, à gauche, et un cadre où l'objet tenu,
+     la queue ou les ailes tiennent aussi */
+  const photo = (g, l = look()) => {
+    const q = l.k && AMIS.find((x) => x[0] === l.k),
+      large = l.h || "ailes" === l.a || "sirene" === l.a,
+      v = q ? (large ? "-53 -74 96 96" : "-53.5 -65 80 80") : large ? "-29 -66 74 74" : l.f ? "-36 -66 72 72" : "-33 -64 66 66";
+    let a = "";
+    if (q) {
+      const vol = "f" === q[1],
+        w = vol ? q[4] * Math.min(23 / q[4], 29 / q[5]) : 0,
+        z = vol ? 1.35 : 1.5,
+        x = vol ? -15 - (Math.min(-29, -18 - w / 2) + w / 2) * z : 21.8;
+      a = `<g transform="translate(${x.toFixed(1)} ${vol ? 11.8 : 1.1}) scale(${z})">${dessinAmi(l.k, vol)}</g>`;
+    }
+    return h(g, { look: l, sans: "ami" })
+      .replace(/<svg viewBox="[^"]+"/, `<svg class="avz" viewBox="${v}"`)
+      .replace(/<\/svg>$/, a + "</svg>");
+  };
   const NOEUDS = {};
   function peindre(g, n) {
     const at = (k, d) => (n.hasAttribute(k) ? n.getAttribute(k) : d),
@@ -74021,7 +74059,7 @@ const ZJ = (() => {
     } catch (e) {}
   };
 
-  return { enPasse, LISTE, de, item, ok, amis, espece, visibles, sorti, SORTIS, donner, prix, acheter, bravos, bravosProfil, look, propre, classique, pid, lire, teinte, eclat, a, avance, verifier, gagnes, h, cadre, canvas };
+  return { enPasse, LISTE, de, item, ok, amis, espece, visibles, sorti, SORTIS, donner, prix, acheter, bravos, bravosProfil, look, propre, classique, pid, lire, teinte, eclat, a, avance, verifier, gagnes, h, cadre, photo, canvas };
 })();
 window.ZJ = ZJ;
 
@@ -74397,8 +74435,12 @@ const FOULEF = (() => {
   const MOTS = ["Ça pétille !", "Pile dans la bulle !", "Bulle d’or !", "Plouf, gagné !"];
   const CHEV =
     '<svg class="x-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const bulle = (etat, arc) =>
-    `<div class="x-bulle qz-h${etat === "ok" ? " x-ok" : ""}"><svg class="x-cadre" viewBox="0 0 236 222" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><path id="qzp-arc" d="M38 114A80 80 0 0 1 198 114"/><radialGradient id="qzp-bulle" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".55" stop-color="#7fe8ff" stop-opacity=".06"/><stop offset="1" stop-color="#7fe8ff" stop-opacity=".26"/></radialGradient><radialGradient id="qzp-socle"><stop offset="0" stop-color="#bff8ff" stop-opacity=".8"/><stop offset="1" stop-color="#7fe8ff" stop-opacity="0"/></radialGradient></defs><circle class="x-bc" cx="118" cy="114" r="104" fill="url(#qzp-bulle)" stroke-width="2.5"/><path class="x-bh" d="M206 142A92 92 0 0 1 176 186" stroke-width="4" stroke-linecap="round" fill="none"/><circle class="x-bh2" cx="166" cy="194" r="2.2"/><ellipse cx="118" cy="190" rx="62" ry="10" fill="url(#qzp-socle)"/><ellipse class="x-s2" cx="118" cy="190" rx="46" ry="6" fill="none" stroke-width="1.5"/><text class="x-bt${etat === "ok" ? " x-bravo" : ""}" font-family="Nunito,sans-serif" font-weight="900" font-size="15" letter-spacing="3"><textPath href="#qzp-arc" startOffset="50%" text-anchor="middle">${arc}</textPath></text></svg><span class="x-bp" style="width:16px;height:16px;left:-14px;top:84px"></span><span class="x-bp" style="width:10px;height:10px;left:2px;top:52px"></span><span class="x-bp" style="width:12px;height:12px;right:-12px;top:66px"></span><div class="zeni">${QZH[etat]}</div></div>`;
+  /* l'animateur est le Zeni du joueur, dans son costume (le micro remplace l'objet tenu, la chemise et la cravate ce qu'il
+     porte au cou ou au corps), avec son ami à côté de lui. moi = false : le Zeni classique (« À vos bulles ! », où chaque
+     joueur est déjà sur le banc) */
+  const HSANS = "cou corps main effet";
+  const bulle = (etat, arc, moi = true) =>
+    `<div class="x-bulle qz-h${etat === "ok" ? " x-ok" : ""}"><svg class="x-cadre" viewBox="0 0 236 222" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><path id="qzp-arc" d="M38 114A80 80 0 0 1 198 114"/><radialGradient id="qzp-bulle" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".55" stop-color="#7fe8ff" stop-opacity=".06"/><stop offset="1" stop-color="#7fe8ff" stop-opacity=".26"/></radialGradient><radialGradient id="qzp-socle"><stop offset="0" stop-color="#bff8ff" stop-opacity=".8"/><stop offset="1" stop-color="#7fe8ff" stop-opacity="0"/></radialGradient></defs><circle class="x-bc" cx="118" cy="114" r="104" fill="url(#qzp-bulle)" stroke-width="2.5"/><path class="x-bh" d="M206 142A92 92 0 0 1 176 186" stroke-width="4" stroke-linecap="round" fill="none"/><circle class="x-bh2" cx="166" cy="194" r="2.2"/><ellipse cx="118" cy="190" rx="62" ry="10" fill="url(#qzp-socle)"/><ellipse class="x-s2" cx="118" cy="190" rx="46" ry="6" fill="none" stroke-width="1.5"/><text class="x-bt${etat === "ok" ? " x-bravo" : ""}" font-family="Nunito,sans-serif" font-weight="900" font-size="15" letter-spacing="3"><textPath href="#qzp-arc" startOffset="50%" text-anchor="middle">${arc}</textPath></text></svg><span class="x-bp" style="width:16px;height:16px;left:-14px;top:84px"></span><span class="x-bp" style="width:10px;height:10px;left:2px;top:52px"></span><span class="x-bp" style="width:12px;height:12px;right:-12px;top:66px"></span><div class="zeni">${moi ? ZJ.h(QZH[etat], { sans: HSANS }) : QZH[etat]}</div></div>`;
   const confettis = () =>
     `<div class="confettis">${Array.from({ length: 30 }, (_, i) => {
       const x = ((i * 53) % 340) + 10,
@@ -75467,7 +75509,7 @@ const AVB = (() => {
   }
   const ANNEAU = () =>
     `<svg class="x-cadre avb-an" viewBox="0 0 236 222" aria-hidden="true"><circle cx="118" cy="114" r="112" class="f"/><circle cx="118" cy="114" r="112" class="t" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 118 114)"/><g class="s"><circle cx="211" cy="48" r="20"/><text x="211" y="55" text-anchor="middle">${DUR / 1000}</text></g></svg>`;
-  const bulle = (etat, arc, an) => QZP.bulle(etat, arc.toUpperCase()).replace(/<\/div>\s*$/, (an ? ANNEAU() : "") + "</div>");
+  const bulle = (etat, arc, an) => QZP.bulle(etat, arc.toUpperCase(), false).replace(/<\/div>\s*$/, (an ? ANNEAU() : "") + "</div>");
   const rangs = (P) =>
     G.js
       .map((_, k) => k)
@@ -120274,7 +120316,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2066 · gs1319";
+const APPV = "v2067 · gs1320";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -122185,7 +122227,7 @@ async function wdGSync() {
       ok = "p" === wdSh() && wdAmisOk(),
       me = wdMoi(),
       nom = String(me.name || "Joueur").slice(0, 24),
-      a = me.av && "f" === me.av.k && /^[a-z0-9_]{1,24}$/.test(me.av.v) ? me.av.v : "";
+      a = wdAvCode(me);
     for (const j of ["t", "h"]) {
       const m = wdMien(j),
         d = "t" === j ? wToday() : wdHier(),
@@ -122288,9 +122330,25 @@ const wdRes = (w) =>
       : 2 === w.r
         ? "Pas trouvé cette fois"
         : `En cours · ${w.n} / 6`;
-/* Avatar d'un joueur du classement Global qui n'est pas dans mes profils : son poisson, sinon le poisson rouge */
+/* Champ a du classement Global (24 caractères au plus, a-z 0-9 _, voir firestore.rules) : le poisson choisi, ou
+   « z7_1_tuque__hippo » = son Zeni (ZJ.pid) ; trop long, il perd ses détails un à un, son ami en dernier */
+function wdAvCode(me) {
+  const a = avSorte(me.av);
+  if ("f" === a.k) return /^[a-z0-9_]{1,24}$/.test(a.v) ? a.v : "";
+  if ("z" !== a.k) return "";
+  const l = ZJ.look(),
+    code = () => "z" + ZJ.pid(l).slice(1).replace(/\./g, "_").replace(/_+$/, "");
+  for (const k of ["j", "f", "m", "h", "a"]) code().length > 24 && (l[k] = "");
+  return ZJ.classique(l) ? "" : code();
+}
+const wdAvLook = (a) => {
+  const m = /^z(\d{1,2})_(\d{1,2})(?:_([a-z_]*))?$/.exec(a);
+  return m ? ZJ.lire("j" + m[1] + "." + m[2] + "." + (m[3] || "").replace(/_/g, ".")) : null;
+};
+/* Avatar d'un joueur du classement Global qui n'est pas dans mes profils : son Zeni ou son poisson, sinon le Zeni classique */
 function wdAv(e) {
   if (e.moi || SO.P[e.u] || !e.a) return socAv(e.moi ? SO.uid : e.u);
+  if (/^z\d/.test(e.a)) return `<span class="fr-av fi" style="background:linear-gradient(170deg,#5ad6dc,#127897)" aria-hidden="true">${avZeni(wdAvLook(e.a) || ZJ.propre(null))}</span>`;
   const f = FISH.find((x) => x.id === e.a) || FISH.find((x) => "rouge" === x.id);
   return f ? `<span class="fr-av fi" style="--fb:${f.b};background:linear-gradient(170deg,#5ad6dc,#127897)" aria-hidden="true">${fishSVG(f)}</span>` : socAv(e.u);
 }
@@ -127801,6 +127859,13 @@ function socMerge(e, t) {
         (+e.pr.t || 0) > ((a.pr && a.pr.t) || 0) &&
         (a.pr = { g: "string" == typeof e.pr.g && /^[a-z0-9]{0,16}$/.test(e.pr.g) ? e.pr.g : "", t: +e.pr.t || 0 });
       "string" == typeof e.bc && /^#[0-9a-f]{6}$/.test(e.bc) && (a.bc = e.bc);
+      /* look de son Zeni (avatars.js) : zj = { v: ZJ.pid(), t: heure du changement } */
+      e.zj &&
+        "object" == typeof e.zj &&
+        (+e.zj.t || 0) > ((a.zj && a.zj.t) || 0) &&
+        "string" == typeof e.zj.v &&
+        /^j\d{1,2}\.\d{1,2}\.[a-z.]{0,80}$/.test(e.zj.v) &&
+        (a.zj = { v: e.zj.v, t: +e.zj.t });
       /* confidentialité (confidentialite.js) : pv = { s: 1|0 statut en ligne visible, n: 1|0 nouvelles dans le fil, j: 1|0 jeux préférés visibles, t: heure du choix } */
       e.pv &&
         "object" == typeof e.pv &&
@@ -128025,7 +128090,8 @@ function socMerge(e, t) {
           ("p" === s &&
             "string" == typeof n &&
             /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{20,14000}$/.test(n)) ||
-          ("f" === s && "string" == typeof n && /^[a-z0-9]{1,16}$/.test(n))
+          ("f" === s && "string" == typeof n && /^[a-z0-9]{1,16}$/.test(n)) ||
+          ("z" === s && "" === n)
             ? (a.av = { k: s, v: n, t: t })
             : s || (a.av = { k: "", v: "", t: t }));
       }
@@ -128051,8 +128117,8 @@ function socMerge(e, t) {
     a
   );
 }
-/* clé sans la progression ni le statut « joue à » (g, dk, pr) : un changement ici est publié tout de suite */
-const socKeyP = (e) => socKey(Object.assign({}, e, { g: null, dk: null, pr: null }));
+/* clé sans la progression, le statut « joue à » ni le look de Zeni (g, dk, pr, zj) : un changement ici est publié tout de suite */
+const socKeyP = (e) => socKey(Object.assign({}, e, { g: null, dk: null, pr: null, zj: null }));
 const socKey = (e) =>
   JSON.stringify([
     e.code,
@@ -128064,6 +128130,7 @@ const socKey = (e) =>
     e.pf ? [e.pf.v, e.pf.t] : 0,
     e.pr ? [e.pr.g, e.pr.t] : 0,
     e.bc || 0,
+    e.zj ? [e.zj.v, e.zj.t] : 0,
     e.pv ? [e.pv.s, e.pv.n, e.pv.j, e.pv.t] : 0,
     e.df ? JSON.stringify(e.df) : 0,
     e.nw ? JSON.stringify(e.nw) : 0,
@@ -128089,6 +128156,15 @@ const socKey = (e) =>
       .sort()
       .map(([e, t]) => [e, Object.entries(t).sort()]),
   ]);
+/* look de mon Zeni dans mon profil, pour que mes amis voient le bon : seulement s'il a changé sur CET appareil
+   (zj:p = dernier look vu ici), sinon deux appareils se le renverraient. Classique = rien à écrire. */
+function socZeni(e) {
+  const v = ZJ.pid(),
+    p = st.get("zj:p", ""),
+    r = (e.zj && e.zj.v) || "";
+  (r ? p && v !== p && v !== r : !ZJ.classique(ZJ.look())) && (e.zj = { v, t: Math.max(Date.now(), ((e.zj && e.zj.t) || 0) + 1) });
+  v !== p && st.set("zj:p", v);
+}
 function socMine() {
   if (!SO.got || "na" === SO.st) return;
   const e = socMerge(SO.R, st.get("soc:me", null));
@@ -128106,6 +128182,7 @@ function socMine() {
         s = a ? infAll() : {},
         n = a ? infAll5() : {},
         o = JSON.stringify([a, s, n]);
+      socZeni(e);
       (!e.hs && !a) ||
         (e.hs && JSON.stringify([e.hs.v, e.hs.k || {}, e.hs.m || {}]) === o) ||
         (e.hs = { v: a, t: Date.now(), k: s, m: n });
@@ -128304,6 +128381,7 @@ async function socPush() {
         ...(e.pr && !(e.pv && 0 === e.pv.s) ? { pr: e.pr } : {}),
         ...(e.pv ? { pv: e.pv } : {}),
         ...(e.bc ? { bc: e.bc } : {}),
+        ...(e.zj ? { zj: e.zj } : {}),
         ...(e.df && e.df.length ? { df: e.df } : {}),
         ...(e.nw && e.nw.length && !(e.pv && 0 === e.pv.n) ? { nw: e.nw } : {}),
         ...(e.bv && Object.keys(e.bv).length ? { bv: e.bv } : {}),
@@ -129528,7 +129606,7 @@ function socAddId(e) {
   socAvE: (e) => {
     SOAV.includes(e) && socSetAv("e", e);
   },
-  socAvX: () => socSetAv("", ""),
+  socAvX: () => socSetAv("z", ""),
   socAvF: (e) => {
     FISH.some((t) => t.id === e) && aqRead().f[e] && socSetAv("f", e);
   },
@@ -184894,6 +184972,8 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "n", "⭐", "Social : ton Zeni et son ami peuvent être ta photo de profil. C’est la photo de départ si tu n’as jamais changé la tienne, et elle suit ton Zeni quand tu l’habilles.", "Zeni"],
+    ["2026-12-22", "c", "🎤", "Quiz : c’est maintenant ton Zeni, avec son ami, qui anime La Grande Bulle.", "Zeni"],
     ["2026-12-22", "n", "💬", "Social : le bouton Conversations réunit tes discussions récentes et tes messages non lus. Tu peux aussi y commencer une conversation avec un ami."],
     ["2026-12-22", "c", "🎮", "Salons : quand l’hôte lance la partie, tout le groupe arrive directement dans le jeu, sans invitation à accepter."],
     ["2026-12-22", "n", "⭐", "Zeni : crée le tien ! Choisis sa couleur, son motif, ce qui brille au bout de son antenne, ses accessoires et même un petit animal marin de ton aquarium comme compagnon. Tu le retrouves dans les histoires et les jeux, et plein de choses se gagnent en jouant. Son bouton « Chez Zeni » est sur la page Jeux : tu l’habilles et tu vois ses quêtes.", "Zeni"],
@@ -251969,6 +252049,13 @@ body:has(#soc .port:is(.m-nuit, .m-couchant)) #app > header.top h1 {
   height: auto;
   transform: translateY(4%);
 }
+/* le Zeni du joueur (avatars.js) est déjà cadré pour un rond */
+.pt-av > svg.avz,
+.pt-mch > svg.avz {
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
 .pt-av > img.ph {
   position: absolute;
   inset: 0;
@@ -254061,11 +254148,11 @@ body.calm .pt-bul {
     }
   };
 
-  /* ---------- avatar : photo, poisson choisi, sinon le poisson rouge, devant l'arrière-plan choisi ---------- */
+  /* ---------- avatar : photo, poisson choisi, sinon le Zeni du joueur (avatars.js), devant l'arrière-plan choisi ---------- */
   const ROUGE = () => ("undefined" != typeof FISH && FISH.find((x) => "rouge" === x.id)) || null;
   const EAU = { a: ["#5ad6dc", "#127897"], b: ["#3f9fd0", "#173f7a"], c: ["#6cc7b0", "#1d5c63"], d: ["#2b4f8a", "#0a1530"], e: ["#3fb6d6", "#0e4f86"], f: ["#5a4fb0", "#120d3a"], po: ["#9cd4f0", "#2d5f9a"] };
   function avatar(uid, p, cls = "", vf) {
-    const a = p && p.av;
+    const a = avSorte(p && p.av);
     let v = vf || "a";
     if (!vf)
       try {
@@ -254073,11 +254160,11 @@ body.calm .pt-bul {
       } catch (e) {}
     const w = EAU[v] || EAU.a;
     let int = "";
-    if (a && "p" === a.k) int = `<img class="ph" src="${a.v}" alt="">`;
+    if ("p" === a.k) int = `<img class="ph" src="${a.v}" alt="">`;
     else {
-      const f = (a && "f" === a.k && "undefined" != typeof FISH && FISH.find((x) => x.id === a.v)) || ROUGE();
       try {
-        int = f ? fishSVG(f) : "";
+        const f = "f" === a.k && (("undefined" != typeof FISH && FISH.find((x) => x.id === a.v)) || ROUGE());
+        int = "z" === a.k ? avZeni(avLook(uid, p)) : f ? fishSVG(f) : "";
       } catch (e) {}
     }
     return `<span class="pt-av${cls}" data-pv2="${v}" style="--w1:${w[0]};--w2:${w[1]}">${int}</span>`;
@@ -254554,14 +254641,14 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
 
   /* ---------- « Modifier mon profil » (étape 4) : brouillon SO.pe, enregistré d'un coup ---------- */
   const NOMC = { "#c0547a": "framboise", "#8a72e8": "mauve", "#3fa7c9": "bleu", "#4fb38a": "vert", "#e8a23c": "jaune", "#d8643c": "rouge", "#6b7fd6": "indigo", "#b0a28a": "bois" };
-  const avDe = (m) => (m && m.av && ("p" === m.av.k || ("f" === m.av.k && "rouge" !== m.av.v)) ? { k: m.av.k, v: m.av.v } : { k: "", v: "" });
+  const avDe = (m) => avSorte(m && m.av);
   function brouillon(me) {
     let pf = "a";
     try {
       pf = pjFond({ qs: pjAqs(), pf: me.pf });
     } catch (e) {}
     const av = avDe(me);
-    return { nm: me.nt > 0 ? me.name || "" : "", av, ph: "p" === av.k ? av.v : "", tab: "p" === av.k ? "p" : "f", pf, bc: couleur(SO.uid, me) };
+    return { nm: me.nt > 0 ? me.name || "" : "", av, ph: "p" === av.k ? av.v : "", tab: av.k, pf, bc: couleur(SO.uid, me) };
   }
   function modifier(me) {
     const d = SO.pe || (SO.pe = brouillon(me));
@@ -254577,10 +254664,14 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2"><label for="pt-nm">Mon pseudo</label></h2><input class="pt-min" id="pt-nm" type="text" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done" value="${esc2(d.nm)}" placeholder="Ton pseudo"><small class="pt-mnote">20 caractères au plus · visible par tes amis</small></section>`;
     /* le Zeni du joueur (shared/ui/zeni-ecran.js) */
     h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Mon Zeni</h2><div class="pt-gl pt-mph"><span class="pt-mch pt-mzj" aria-hidden="true">${ZJ.cadre() ? qzGuy("").replace(/viewBox="[^"]+"/, `viewBox="${ZJ.cadre()}"`) : qzGuy("")}</span><div class="pt-mpb"><button class="pt-gal pt-mlab" data-a="zjO">Changer mon Zeni</button><small class="pt-mnote">Il t’accompagne dans les jeux et les histoires.</small></div></div></section>`;
-    /* photo : Photo ou Poisson */
+    /* photo : mon Zeni (par défaut), Poisson ou Photo */
     const tab = (k, t) => `<button role="tab" class="pt-mtab${d.tab === k ? " on" : ""}" aria-selected="${d.tab === k}" data-a="ptMt" data-v="${k}">${t}</button>`;
-    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Ma photo</h2><div class="pt-mtabs" role="tablist">${tab("p", "Photo")}${tab("f", "Poisson")}</div>`;
-    if ("p" === d.tab) {
+    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Ma photo</h2><div class="pt-mtabs" role="tablist">${tab("z", "Zeni")}${tab("f", "Poisson")}${tab("p", "Photo")}</div>`;
+    if ("z" === d.tab) {
+      const a = "z" === d.av.k,
+        w = EAU[d.pf] || EAU.a;
+      h += `<div class="pt-gl pt-mph"><button class="pt-mch${a ? " on" : ""}" style="--w1:${w[0]};--w2:${w[1]}" data-a="ptMz" aria-pressed="${a}" aria-label="Mon Zeni">${avZeni(ZJ.look())}</button><small class="pt-mnote">${ZJ.look().k ? "Ton Zeni et son ami. Si tu le changes, ta photo change aussi." : "Ton Zeni. Donne-lui un ami dans « Changer mon Zeni », il sera sur ta photo."}</small></div>`;
+    } else if ("p" === d.tab) {
       const a = "p" === d.av.k;
       h += `<div class="pt-gl pt-mph">${d.ph ? `<button class="pt-mch${a ? " on" : ""}" data-a="ptMp" aria-pressed="${a}" aria-label="Ma photo"><img src="${d.ph}" alt=""></button>` : `<span class="pt-mch pt-mvid" aria-hidden="true">${IC2.crayon || ""}</span>`}<div class="pt-mpb"><label class="pt-gal pt-mlab" for="soc-ph" role="button">${d.ph ? "Choisir une autre photo" : "Choisir une photo"}</label><input type="file" id="soc-ph" accept="image/*" hidden><small class="pt-mnote">Une photo carrée, visible par tes amis.</small></div></div>`;
     } else {
@@ -254593,12 +254684,12 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
         L = (R ? [R] : []).concat(f),
         w = EAU[d.pf] || EAU.a;
       h += `<div class="pt-gl pt-mfi" role="group" aria-label="Poissons">${L.map((x) => {
-        const on = "rouge" === x.id ? "f" === d.tab && !d.av.k : "f" === d.av.k && d.av.v === x.id;
+        const on = "f" === d.av.k && d.av.v === x.id;
         let sv = "";
         try {
           sv = fishSVG(x);
         } catch (e) {}
-        return `<button class="pt-mch${on ? " on" : ""}" style="--w1:${w[0]};--w2:${w[1]}" data-a="ptMf" data-v="${esc2(x.id)}" aria-pressed="${on}" aria-label="${esc2(x.n)}${"rouge" === x.id ? " (par défaut)" : ""}">${sv}</button>`;
+        return `<button class="pt-mch${on ? " on" : ""}" style="--w1:${w[0]};--w2:${w[1]}" data-a="ptMf" data-v="${esc2(x.id)}" aria-pressed="${on}" aria-label="${esc2(x.n)}">${sv}</button>`;
       }).join("")}</div><small class="pt-mnote">Les poissons de tes aquariums. Le poisson rouge est celui de tout le monde.</small>`;
     }
     h += `</section>`;
@@ -254607,7 +254698,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       const on = q.v === d.pf,
         w = EAU[q.v] || EAU.a;
       return `<button class="pt-mfb${on ? " on" : ""}" data-a="ptMd" data-v="${q.v}" aria-pressed="${on}"><span class="pt-hb pt-mhb"><span class="pt-hv" data-pv2="${q.v}" data-z="1" style="--w1:${w[0]};--w2:${w[1]}"></span><i class="pt-hr"></i></span>${esc2(COURTAQ[q.v] || NOMAQ[q.v] || "Aquarium")}</button>`;
-    }).join("")}</div><small class="pt-mnote">Les aquariums que tu as débloqués, derrière ton poisson.</small></section>`;
+    }).join("")}</div><small class="pt-mnote">Les aquariums que tu as débloqués, derrière ta photo.</small></section>`;
     /* barque */
     h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Ma barque</h2><div class="pt-mbq">${COUL.map((c) => `<button class="pt-mbb${c === d.bc ? " on" : ""}" data-a="ptMb" data-v="${c}" aria-pressed="${c === d.bc}" aria-label="Barque ${NOMC[c] || ""}">${barque(c, 0)}</button>`).join("")}</div></section>`;
     SO.ms && (h += `<p class="pt-mms${SO.mse ? " err" : ""}" role="status">${esc2(SO.ms)}</p>`);
@@ -254620,7 +254711,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
   const _setAv = window.socSetAv;
   window.socSetAv = socSetAv = function (k, v) {
     if (SO.ped && SO.pe && SO.pf === SO.uid) {
-      "p" === k ? ((SO.pe.ph = v), (SO.pe.av = { k, v }), (SO.pe.tab = "p")) : (SO.pe.av = { k: k || "", v: v || "" });
+      "p" === k ? ((SO.pe.ph = v), (SO.pe.av = { k, v }), (SO.pe.tab = "p")) : (SO.pe.av = { k: k || "z", v: v || "" });
       return ((SO.ms = ""), (SO.mse = !1), socRefresh());
     }
     return _setAv.apply(this, arguments);
@@ -254657,7 +254748,10 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       ((SO.ped = 0), (SO.pe = null), (SO.ms = ""), (SO.mse = !1), socRefresh(), window.scrollTo(0, 0));
     },
     ptMt: (k) => {
-      SO.pe && ((SO.pe.tab = "p" === k ? "p" : "f"), socRefresh());
+      SO.pe && ((SO.pe.tab = "p" === k || "f" === k ? k : "z"), socRefresh());
+    },
+    ptMz: () => {
+      SO.pe && ((SO.pe.av = { k: "z", v: "" }), socRefresh());
     },
     ptMp: () => {
       SO.pe && SO.pe.ph && ((SO.pe.av = { k: "p", v: SO.pe.ph }), socRefresh());
@@ -254668,7 +254762,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       try {
         ok = ok || (FISH.some((x) => x.id === v) && !!aqRead().f[v]);
       } catch (e) {}
-      ok && ((SO.pe.av = "rouge" === v ? { k: "", v: "" } : { k: "f", v }), socRefresh());
+      ok && ((SO.pe.av = { k: "f", v }), socRefresh());
     },
     ptMd: (v) => {
       if (!SO.pe) return;
