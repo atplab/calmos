@@ -192,7 +192,9 @@ var rcMu = {
   // hauteur du soleil (degrés) : celle du jeu s'il est ouvert, sinon l'heure réelle
   soleil() {
     try {
-      if (this.ouvert() && window.RICO && RICO.ciel) return RICO.ciel().e;
+      // e manque tant que le ciel du lac n'est pas encore calculé (chargement) : heure réelle en attendant
+      const e = this.ouvert() && window.RICO && RICO.ciel ? RICO.ciel().e : NaN;
+      if (isFinite(e)) return e;
     } catch (e) {}
     const d = new Date(),
       h = d.getHours() + d.getMinutes() / 60;
@@ -1013,7 +1015,10 @@ var rcMu = {
       }
       const V = this.gains();
       const t = this.L.a.currentTime + 0.05;
-      if (this.L.a.state === "running") this.ambiance(t, V);
+      if (this.L.a.state === "running")
+        try {
+          this.ambiance(t, V);
+        } catch (e) {} // un son raté n'arrête pas toute la musique
     }
     this.T = setTimeout(() => this.boucle(), 180);
   },

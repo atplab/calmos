@@ -1074,11 +1074,11 @@ function znStats() {
 }
 function znDone(min) {
   const s = znStats(),
-    d = today;
+    d = new Date().toLocaleDateString("sv"); // pas « today », figé à l'ouverture : l'app reste souvent ouverte après minuit
   s.m = (s.m || 0) + min;
   s.n = (s.n || 0) + 1;
   if (s.d !== d) {
-    const y = new Date(Date.now() - 864e5).toLocaleDateString("sv");
+    const y = jourHier();
     s.s = s.d === y ? (s.s || 0) + 1 : 1;
     s.d = d;
   }

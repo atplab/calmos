@@ -131,7 +131,32 @@ const infSave = (e, t) => {
   } catch (e) {}
   return a;
 };
-let infLB = {};
+/* économie Firebase : un classement Global = 30 lectures. Gardé 15 min sur l'appareil (lb:c, jamais synchronisé) ;
+   mon nouveau record y est mis à jour ici, sans relire. */
+const LBMIN = 9e5;
+const infLB = (() => {
+  const o = {};
+  try {
+    const c = st.get("lb:c", null) || {};
+    Object.keys(c).forEach((k) => c[k] && Array.isArray(c[k].r) && c[k].t > 0 && c[k].t <= Date.now() && Date.now() - c[k].t < LBMIN && (o[k] = c[k]));
+  } catch (e) {}
+  return o;
+})();
+const infLBg = () => {
+  const o = {};
+  Object.keys(infLB).forEach((k) => infLB[k].r && Date.now() - infLB[k].t < LBMIN && (o[k] = infLB[k]));
+  st.set("lb:c", o);
+};
+/* ma ligne après l'envoi (s > 0) ou le retrait (s = 0) de mon score */
+function infLBmoi(k, s, n) {
+  const c = infLB[k],
+    id = window.__fb && window.__fb.id;
+  if (!c || !c.r || !id) return;
+  const L = c.r.filter((e) => e && e.id !== id);
+  s > 0 && L.push({ id, s: Math.floor(s), n });
+  c.r = L.sort((a, b) => b.s - a.s).slice(0, 30);
+  infLBg();
+}
 let infLBp = {};
 let infLbBusy = !1;
 const infLbOn = () => !!(window.__fb && window.__fb.lbPut && window.__fb.u);
@@ -148,8 +173,7 @@ async function infLbSync() {
           try {
             (n ? await window.__fb.lbPut(s, e[s], t) : await window.__fb.lbDel(s),
               (a[s] = n),
-              (infLB = {}),
-              (infLBp = {}));
+              infLBmoi(s, n ? e[s] : 0, t));
           } catch (e) {}
       }
       st.set("inf:ls", a);
@@ -253,7 +277,8 @@ function infBoard(e, t) {
   const o = {
       g2048: "2048",
       tetris: "Tèconta",
-      planetes: "Planètes · " + ("o" === infKey(e) ? "Orbite" : "Classique"),
+      planetes: "Planètes · " + ({ o: "Orbite", u: "Sous l’eau" }[infKey(e)] || "Classique"),
+      blocs: "Enligne-bloc · Mode infini",
       caches: "Mots cachés · Cascade",
       galac: "Galacfish · Mode infini",
       solitaire: "Solitaire · Mode rapide",
@@ -281,13 +306,13 @@ function infBoard(e, t) {
       ? `${infList(t.map((e, t) => `<li><i>${t + 1}</i><span>${e.t ? new Date(e.t).toLocaleDateString("fr", { day: "numeric", month: "short" }) : "—"}</span><b>${SF(e.s)}${U}</b></li>`))}`
       : lk
         ? '<p class="note">🔒 Termine le mode histoire (niveau 100) pour débloquer l’affichage de tes scores.</p>'
-        : '<p class="note">Aucun score pour l’instant : lance une partie${G==="solitaire"?" rapide":" infinie"}.</p>';
+        : `<p class="note">Aucun score pour l’instant : lance une partie${G === "solitaire" ? " rapide" : " infinie"}.</p>`;
   } else if ("w" === t && window.__fb && window.__fb.lbTop) {
     infLbSync();
     const t = infKeyP(e),
       a = infLB[t];
     window.__fb.u
-      ? !a || Date.now() - a.t > 6e4
+      ? !a || Date.now() - a.t > (a.r ? LBMIN : 6e4)
         ? ((r = '<p class="note">Chargement du classement…</p>'),
           infLBp[t] ||
             ((infLBp[t] = 1),
@@ -296,6 +321,7 @@ function infBoard(e, t) {
               .then(
                 (e) => {
                   infLB[t] = { t: Date.now(), r: e };
+                  infLBg();
                 },
                 () => {
                   infLB[t] = { t: Date.now(), r: null };

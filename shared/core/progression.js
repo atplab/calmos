@@ -49,7 +49,7 @@ const unlToast = () => {
       ((t.style.transition = "opacity .4s"), (t.style.opacity = "0"), setTimeout(() => t.remove(), 450));
     }, 2600));
 };
-let fl = Math.ceil(st.get("fl", 0) || 0);
+let fl = Math.max(0, Math.ceil(+st.get("fl", 0)) || 0); // jamais NaN ni négatif, même avec une sauvegarde abîmée
 fl !== st.get("fl", 0) && st.set("fl", fl);
 let cur = null;
 let daily = !1;

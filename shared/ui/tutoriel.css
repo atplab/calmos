@@ -335,3 +335,13 @@ body.calm .tuok::before {
 body.calm #tuc.blk .tup.tunu {
   animation: tusv 1.6s ease-in-out infinite;
 }
+/* la visite passe devant la fiche d'adoption (étape « Choisis un nom »), qui prend tout l'écran */
+body:has(#aqnm.aqad) #tuo {
+  z-index: 9510;
+}
+body:has(#aqnm.aqad) #tur {
+  z-index: 9511;
+}
+body:has(#aqnm.aqad) #tuc {
+  z-index: 9512;
+}

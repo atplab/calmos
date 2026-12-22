@@ -5,7 +5,7 @@
      « Ajouter un ami ». Barques peintes de la couleur du joueur (soc:me.bc, sinon couleur tirée de son uid).
      Lanterne allumée = en ligne ; étiquette verte = jeu en cours, jaune = place libre, grise = dernière visite ;
      pastille .ndot = messages non lus.
-   - Présence légère : soc:me.pr = {g: jeu en cours, t: heure}, réécrite au changement de jeu ou toutes les 15 min (en ligne < 17 min)
+   - Présence légère : soc:me.pr = {g: jeu en cours, t: heure}, changement de jeu ou 15 min ; envoyée au plus toutes les 5 min avec la progression (socPlusTard, en ligne < 17 min)
      quand l'appli est visible (en ligne = moins de 12 min).
    - « Pour toi » : Mes amis (SO.vw = "amis" : ancienne liste en attendant l'étape 2), tuiles à venir,
      Créer un salon / Entrer un code (act.rmNewS / act.rmCodeS de Carcaché).
@@ -300,7 +300,7 @@
       p = m.pr || { g: "", t: 0 },
       now = Date.now();
     if (p.g === g && now - p.t < 15 * MIN) return;
-    ((m.pr = { g, t: now }), st.set("soc:me", m), socLater());
+    ((m.pr = { g, t: now }), st.set("soc:me", m), socPlusTard());
   }
   setInterval(presence, 30e3);
   document.addEventListener("visibilitychange", () => document.hidden || setTimeout(presence, 1500));
@@ -735,7 +735,6 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     ["draughts", "Dames"],
     ["hoho", "HoHo"],
     ["airhockey", "Air hockey"],
-    ["galac", "Galacfish"],
     ["billard", "Billard"],
   ];
   const actif = (f) => SO.cv === f && f && "zeni" !== f && "__av" !== f && !!document.querySelector("#soc .port.v-cv");
@@ -768,8 +767,8 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
         const live = x.me && cvLive(x.g, f);
         return (
           o +
-          `<div class="pt-btn vio pt-ci2${x.me ? " me" : ""}${A(x)}">${ci(ICV.def)}<p><b>${esc2(cvTxt(x, nm))}</b><small>${x.me ? (live ? "partie en cours" : "invitation envoyée") : "à toi de jouer"} · ${heure(x.t)}</small></p>${
-            x.me ? (live ? `<button class="pt-wh" data-a="cvRes" data-v="${esc2(x.g)}">Revenir</button>` : "") : `<button class="pt-wh" data-a="cvGo" data-v="${esc2(cvGoV(x))}">Jouer</button>`
+          `<div class="pt-btn vio pt-ci2${x.me ? " me" : ""}${A(x)}">${ci(ICV.def)}<p><b>${esc2(cvTxt(x, nm))}</b><small>${x.me ? (live ? "partie en cours" : "invitation envoyée") : CVX[x.g] ? CVX[x.g] : "à toi de jouer"} · ${heure(x.t)}</small></p>${
+            x.me ? (live ? `<button class="pt-wh" data-a="cvRes" data-v="${esc2(x.g)}">Revenir</button>` : "") : CVX[x.g] ? "" : `<button class="pt-wh" data-a="cvGo" data-v="${esc2(cvGoV(x))}">Jouer</button>`
           }</div>`
         );
       }

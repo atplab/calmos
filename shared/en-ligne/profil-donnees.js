@@ -173,7 +173,7 @@
     const _p = act.socPlay;
     act.socPlay = function (e) {
       const [g, f] = String(e).split(":");
-      if (g && f && /^[a-z0-9]{1,16}$/.test(g)) {
+      if (g && f && !CVX[g] && /^[a-z0-9]{1,16}$/.test(g)) {
         const m = Object.assign({}, st.get("soc:lg", {}) || {});
         ((m[f] = g), st.set("soc:lg", m));
       }

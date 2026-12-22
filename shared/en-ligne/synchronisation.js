@@ -3,6 +3,7 @@ const Sy = {
   col: null,
   ref: null,
   me: "",
+  uid: "",
   unsub: null,
   synced: !1,
   busy: !1,
@@ -197,6 +198,14 @@ function merge(e, t) {
   });
 }
 const same = (e, t) => JSON.stringify([e.ep, e.fl, e.lv, e.lm || null]) === JSON.stringify([t.ep, t.fl, t.lv, t.lm || null]);
+/* Fusion d'un aquarium entre les appareils du compte. Rien de ce que le joueur possède ou a réglé ne doit se perdre :
+   poissons, décors et places (taille z et rotation r comprises), copies payées en bulles (dc, places « id#2 »),
+   drapeaux de réserve vf / vd (inventaire-commun.js), et les objets que cet appareil ne connaît pas (pack pas encore
+   rendu, version plus ancienne) sont gardés tels quels.
+   Copies : dct = heure du dernier achat ou retrait, par décor ; le plus récent gagne, sinon le plus grand nombre.
+   Un document sans dc (ancienne version de l'appli, qui l'effaçait) ne compte pas ; _anc = document d'une ancienne
+   version : ses drapeaux vf / vd absents ne veulent rien dire. */
+const AQCH = new Set("f d p ws w at dc dct vf vd fc wc r lr lt rb xp ach pl pl2 _anc".split(" "));
 function aqMerge(e, t) {
   const a = [e].concat(t || []).filter((e) => e && "object" == typeof e && e.f && "object" == typeof e.f);
   if (!a.length) return null;
@@ -204,7 +213,9 @@ function aqMerge(e, t) {
   const s = {},
     n = {},
     o = {},
-    i = new Set(["nuit"]);
+    i = new Set(["nuit"]),
+    ob = (e) => (e && "object" == typeof e && !Array.isArray(e) ? e : {}),
+    idOk = (e) => /^[\w-]{1,40}$/.test(e);
   let r = "nuit",
     l = 0,
     c = 0,
@@ -212,13 +223,22 @@ function aqMerge(e, t) {
     f = 0;
   const LR = {},
     PL = {},
-    PL2 = {};
+    PL2 = {},
+    DC = {},
+    DT = {},
+    VF = {},
+    VD = {};
   let LT = 0,
     RB = 0,
-    XP = 0;
+    XP = 0,
+    aDC = 0,
+    aV = 0,
+    Q = 0;
+  const EX = {};
   const ACH = {};
   for (const e of a)
-    ([
+    (Object.keys(e).forEach((k) => AQCH.has(k) || (EX[k] = e[k])),
+      [
       ["pl", PL],
       ["pl2", PL2],
     ].forEach(([k, M]) => {
@@ -243,22 +263,53 @@ function aqMerge(e, t) {
           /^[bcdef]$/.test(k) && e.ach[k] && (ACH[k] = 1);
         }),
       Object.entries(e.f).forEach(([e, t]) => {
-        if (FISH.some((t) => t.id === e) && t && "object" == typeof t) {
+        if (idOk(e) && t && "object" == typeof t) {
           const a = s[e],
             n = aqClN(t.n) || (a && a.n) || "";
           s[e] = { t: Math.max(+t.t || 0, a ? a.t : 0), on: t.on ? 1 : 0, ...(n ? { n: n } : {}) };
         }
       }),
-      Object.entries(e.d || {}).forEach(([e, t]) => {
-        DECO.some((t) => t.id === e) && (n[e] = t ? 1 : 0);
+      Object.entries(ob(e.d)).forEach(([e, t]) => {
+        idOk(e) && (n[e] = t ? 1 : 0);
       }),
-      Object.entries(e.p || {}).forEach(([e, t]) => {
-        DECO.some((t) => t.id === e) &&
-          t &&
-          "number" == typeof t.x &&
-          "number" == typeof t.b &&
-          (!o[e] || (+t.t || 0) >= o[e].t) &&
-          (o[e] = { x: t.x, b: t.b, t: +t.t || 0 });
+      (Q = e._anc),
+      Object.entries(ob(e.p)).forEach(([e, t]) => {
+        if (!/^[\w-]{1,40}(#\d{1,3})?$/.test(e) || !t || "number" != typeof t.x || "number" != typeof t.b) return;
+        const a = o[e],
+          s = +t.t || 0;
+        if (a && s < a.t) return;
+        const n = { x: t.x, b: t.b, t: s },
+          m = a && (s === a.t || Q) ? a : {}; // une ancienne version perdait z et r : on garde ceux d'avant
+        ["z", "r"].forEach((k) => {
+          const v = "number" == typeof t[k] && isFinite(t[k]) ? t[k] : m[k];
+          void 0 !== v && (n[k] = v);
+        });
+        o[e] = n;
+      }),
+      e.dc &&
+        "object" == typeof e.dc &&
+        ((aDC = 1),
+        new Set(Object.keys(e.dc).concat(Object.keys(ob(e.dct)))).forEach((k) => {
+          if (!idOk(k)) return;
+          const v = Math.max(0, Math.min(999, Math.floor(+e.dc[k]) || 0)),
+            t = +ob(e.dct)[k] || 0;
+          if (e._anc) return void (v > (DC[k] || 0) && (DC[k] = v));
+          (void 0 === DC[k] || t > (DT[k] || 0) || (t === (DT[k] || 0) && v > DC[k])) && (DC[k] = v);
+          DT[k] = Math.max(DT[k] || 0, t);
+        })),
+      [
+        ["vf", VF, e.f],
+        ["vd", VD, ob(e.d)],
+      ].forEach(([k, M, X]) => {
+        const v = e[k];
+        if (!v || "object" != typeof v) return;
+        aV = 1;
+        // le plus récent gagne ; à égalité, « réserve » gagne (une ancienne version perdait ces drapeaux)
+        Object.keys(X).forEach((i) => {
+          const at = +e.at || 0,
+            m = M[i];
+          (e._anc ? v[i] : !m || at > m.at || v[i]) && (M[i] = { at, on: v[i] ? 1 : 0 });
+        });
       }),
       (Array.isArray(e.ws) ? e.ws : []).forEach((e) => {
         WATER.some((t) => t.id === e) && i.add(e);
@@ -273,7 +324,20 @@ function aqMerge(e, t) {
     const t = s[e.id];
     t && t.on && ++u > MAXF && (t.on = 0);
   });
-  const h = (e) => Object.fromEntries(Object.entries(e).sort(([e], [t]) => (e < t ? -1 : 1)));
+  const h = (e) => Object.fromEntries(Object.entries(e).sort(([e], [t]) => (e < t ? -1 : 1))),
+    v = (M) => h(Object.fromEntries(Object.entries(M).filter(([, x]) => x.on).map(([k]) => [k, 1]))),
+    x = {};
+  if (aDC) {
+    x.dc = h(Object.fromEntries(Object.entries(DC).filter(([, n]) => n > 0)));
+    const z = Object.fromEntries(Object.entries(DT).filter(([, t]) => t > 0));
+    Object.keys(z).length && (x.dct = h(z));
+    // places des copies retirées : « id#n » au-delà du nombre de copies gardées
+    Object.keys(o).forEach((k) => {
+      const [m, j] = k.split("#");
+      j && +j > (x.dc[m] || 0) && delete o[k];
+    });
+  }
+  aV && ((x.vf = v(VF)), (x.vd = v(VD)));
   return {
     f: h(s),
     d: h(n),
@@ -281,6 +345,7 @@ function aqMerge(e, t) {
     ws: [...i].sort(),
     w: i.has(r) ? r : "nuit",
     at: l,
+    ...x,
     ...(c > 0 ? { fc: c } : {}),
     ...(d > 0 ? { wc: d } : {}),
     ...(f > 0 ? { r: f } : {}),
@@ -291,14 +356,17 @@ function aqMerge(e, t) {
     ...(Object.keys(ACH).length ? { ach: ACH } : {}),
     ...(Object.keys(PL).length ? { pl: PL } : {}),
     ...(Object.keys(PL2).length ? { pl2: PL2 } : {}),
+    ...EX,
   };
 }
-function fvMerge(e, t) {
+function fvMerge(e, t, tous) {
   const a = [e].concat(t || []).filter((e) => e && "object" == typeof e && Array.isArray(e.l));
   if (!a.length) return null;
   a.sort((e, t) => (+e.at || 0) - (+t.at || 0));
-  const s = a[a.length - 1];
-  return { at: +s.at || 0, l: s.l.filter((e) => G.some((t) => t.id === e && !t.soon)) };
+  const s = { at: a[a.length - 1].at, l: tous ? [].concat(...a.map((e) => e.l).reverse()) : a[a.length - 1].l };
+  // tous : l'appareil rejoint le compte, on réunit les deux listes ; sinon la plus récente gagne
+  // tous les favoris (salons, Pêche, Échecs… ne sont pas dans la liste G)
+  return { at: +s.at || 0, l: s.l.filter((e, t, a) => "string" == typeof e && e.length < 40 && a.indexOf(e) === t) };
 }
 function applyState(e) {
   quiet = !0;
@@ -377,6 +445,8 @@ async function accInit() {
       const s = await a.id();
       if (!s) return ((Sy.state = "na"), sRefresh());
       if (!st.get("sync:acc", !1)) return void (Sy.state = "off");
+      Sy.uid = s;
+      st.set("sync:uid", s);
       let n = st.get("sync:dev", "");
       (n || ((n = Math.random().toString(36).slice(2, 10)), st.set("sync:dev", n)),
         (Sy.me = "p" + n),
@@ -385,14 +455,21 @@ async function accInit() {
         (Sy.t10 = setTimeout(() => {
           Sy.synced || ((Sy.state = "slow"), sRefresh());
         }, 1e4)),
-        (Sy.unsub = Sy.col.onSnapshot(onSnap, () => {
-          (clearTimeout(Sy.t10),
-            (Sy.unsub = null),
-            (Sy.ref = null),
-            (Sy.synced = !1),
-            (Sy.state = "err"),
-            sRefresh());
-        })));
+        (Sy.vu = null),
+        /* meta : sans lui, Firestore ne dit rien quand rien n'a changé en ligne depuis la dernière ouverture (il rend
+           seulement sa mémoire hors ligne, que onSnap ignore) ; la synchro ne démarrait plus et rien n'était envoyé. */
+        (Sy.unsub = Sy.col.onSnapshot(
+          onSnap,
+          () => {
+            (clearTimeout(Sy.t10),
+              (Sy.unsub = null),
+              (Sy.ref = null),
+              (Sy.synced = !1),
+              (Sy.state = "err"),
+              sRefresh());
+          },
+          { meta: 1 },
+        )));
     } catch (e) {
       ((Sy.state = "na"), sRefresh());
     }
@@ -454,13 +531,32 @@ function onSnap(e) {
   const t = e.metadata || {};
   if (t.fromCache || t.hasPendingWrites) return;
   (clearTimeout(Sy.t10), (Sy.state = "ok"), (Sy.at = Date.now()));
-  const a = 15 & st.get("sync:ep", 0),
-    s = [];
+  // écho de mes propres envois : les autres appareils n'ont pas bougé, il n'y a rien à fusionner
+  const vu = JSON.stringify(e.docs.filter((e) => e.id !== Sy.me).map((e) => [e.id, (e.data() || {}).at || 0]));
+  if (Sy.synced && vu === Sy.vu) return sRefresh();
+  Sy.vu = vu;
+  let a = 15 & st.get("sync:ep", 0),
+    moi = null;
+  const s = [];
   e.docs.forEach((e) => {
-    if (e.id === Sy.me) return;
     const t = e.data();
-    t && "object" == typeof t && s.push(t);
+    t && "object" == typeof t && (e.id === Sy.me ? (moi = t) : s.push(t));
   });
+  /* Remises à zéro (sync:ep). Une remise n'efface les autres appareils que si elle a été faite sur ce compte (sync:et,
+     posé par rstGo). Un appareil qui rejoint le compte (aucun document à lui) ou une vieille remise jamais envoyée
+     prend le numéro du compte : tout est réuni, rien n'est effacé, ni ici ni ailleurs. */
+  const c0 = s.reduce((x, e) => (null === x || nw(15 & e.ep, x) ? 15 & e.ep : x), null),
+    et = st.get("sync:et", 0),
+    premier = !moi && s.length > 0;
+  if (null !== c0 && c0 !== a && !(et && (1 === et || et === Sy.uid)) && (!moi || ((15 & moi.ep) !== a && nw(a, c0)))) {
+    const o = s.filter((e) => (15 & e.ep) === c0);
+    a = c0;
+    quiet = !0;
+    st.set("sync:ep", a);
+    st.set("sync:gb", Math.max(0, ...o.map((e) => +e.gb || 0)));
+    st.set("buy:b", Math.max(0, ...o.map((e) => +e.bb || 0)));
+    quiet = !1;
+  }
   let n = a;
   s.forEach((e) => {
     nw(15 & e.ep, n) && (n = 15 & e.ep);
@@ -508,22 +604,17 @@ function onSnap(e) {
     st.set("buy:b", Math.max(0, ...o.map((e) => +e.bb || 0))),
     st.set("buy:c", 0));
   const d = Math.max(0, Math.min(1e8, l ? i : r.fl + (i - st.get("sync:o", 0)))),
-    f = aqMerge(
-      l ? null : st.get("aq", null),
-      o.map((e) => e.aq),
-    ),
-    a2 = aqMerge(
-      l ? null : st.get("aq2", null),
-      o.map((e) => e.a2),
-    ),
-    a3 = aqMerge(
-      l ? null : st.get("aq3", null),
-      o.map((e) => e.a3),
-    ),
-    ax = Object.fromEntries(SYAQX.map(([c, k]) => [c, aqMerge(l ? null : st.get(k, null), o.map((e) => e[c]))])),
+    // aquariums reçus ; « av » = document d'une version qui garde les copies et les drapeaux de réserve
+    AQ = (c) => o.map((e) => (e.av || !e[c] || "object" != typeof e[c] ? e[c] : { ...e[c], _anc: 1 })),
+    pareil = (x, k) => JSON.stringify(x) === JSON.stringify(aqMerge(st.get(k, null), [])),
+    f = aqMerge(l ? null : st.get("aq", null), AQ("aq")),
+    a2 = aqMerge(l ? null : st.get("aq2", null), AQ("a2")),
+    a3 = aqMerge(l ? null : st.get("aq3", null), AQ("a3")),
+    ax = Object.fromEntries(SYAQX.map(([c, k]) => [c, aqMerge(l ? null : st.get(k, null), AQ(c))])),
     u = fvMerge(
       l ? null : st.get("fav", null),
       o.map((e) => e.fv),
+      premier,
     ),
     h = wdMerge(
       l ? null : st.get("wd", null),
@@ -562,10 +653,10 @@ function onSnap(e) {
     m = { ep: n, fl: d, lv: c, lm, rep: l, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe, ct };
   ((!l &&
     same(m, r) &&
-    JSON.stringify(f) === JSON.stringify(st.get("aq", null)) &&
-    JSON.stringify(a2) === JSON.stringify(st.get("aq2", null)) &&
-    JSON.stringify(a3) === JSON.stringify(st.get("aq3", null)) &&
-    SYAQX.every(([c, k]) => JSON.stringify(ax[c]) === JSON.stringify(st.get(k, null))) &&
+    pareil(f, "aq") &&
+    pareil(a2, "aq2") &&
+    pareil(a3, "aq3") &&
+    SYAQX.every(([c, k]) => pareil(ax[c], k)) &&
     JSON.stringify(u) === JSON.stringify(st.get("fav", null)) &&
     JSON.stringify(h) === JSON.stringify(wdClean(st.get("wd", null))) &&
     JSON.stringify(p) === JSON.stringify(styClean(st.get("sty", null))) &&
@@ -578,7 +669,7 @@ function onSnap(e) {
         lxApply(o.map((e) => e.lx)) && (chip(), "function" == typeof wdRefresh && wdRefresh());
       } catch (e) {}
       try {
-        KX.apply(o.map((e) => e.kx)) && chip();
+        KX.apply(o.map((e) => e.kx), premier) && chip();
       } catch (e) {
       } finally {
         quiet = !1;
@@ -589,17 +680,30 @@ function onSnap(e) {
   try {
     buyCredit();
   } catch (e) {}
-  (Sy.synced || ((Sy.synced = !0), push()), sRefresh());
+  /* ouverture : ma fiche en ligne sert de « dernier envoi » ; push ne réécrit donc rien si rien n'a changé depuis */
+  (Sy.synced ||
+    ((Sy.synced = !0), moi && (Sy.lastK = syCle(moi)), push()),
+    sRefresh());
 }
-function schedulePush() {
+/* Un envoi = une écriture Firebase. App ouverte : au plus un toutes les 15 min, et seulement si quelque chose a changé ;
+   sinon à la mise en arrière-plan ou à la fermeture (flushPush). App coupée net : rien n'est perdu, tout est dans
+   l'appareil et part à l'ouverture suivante (onSnap). vite = achat, remise à zéro, code repris : tout de suite. */
+const SYENV = 9e5;
+/* contenu d'une fiche, sans son heure et sans tenir compte de l'ordre des clés (il change d'une ouverture à l'autre) */
+const syCle = (e) =>
+  JSON.stringify(Object.assign({}, e, { at: 0 }), (k, v) =>
+    v && "object" == typeof v && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort((a, b) => (a[0] < b[0] ? -1 : 1))) : v,
+  );
+function schedulePush(vite) {
   if (!(Sy.ref && Sy.synced)) return;
   const n = Date.now();
   Sy.p0 || (Sy.p0 = n);
+  vite && (Sy.vite = !0);
   clearTimeout(Sy.pt);
-  Sy.pt = setTimeout(push, Math.max(0, Math.min(35e3, Sy.p0 + 9e4 - n)));
+  Sy.pt = setTimeout(push, Sy.vite ? 500 : Math.max(0, Sy.p0 + SYENV - n));
 }
 function flushPush() {
-  Sy.pt && Sy.p0 && (clearTimeout(Sy.pt), push());
+  return Sy.pt && Sy.p0 ? (clearTimeout(Sy.pt), push()) : null;
 }
 document.addEventListener("visibilitychange", () => document.hidden && flushPush());
 addEventListener("pagehide", flushPush);
@@ -607,6 +711,7 @@ async function push() {
   clearTimeout(Sy.pt);
   Sy.pt = 0;
   Sy.p0 = 0;
+  Sy.vite = !1;
   if (!Sy.ref || !Sy.synced) return;
   if (Sy.busy) return void (Sy.again = !0);
   Sy.busy = !0;
@@ -619,6 +724,7 @@ async function push() {
         .map((e) => (e ? 1 : 0))
         .join(""),
       v2: 1,
+      av: 1,
       lm: Object.fromEntries(Object.entries(e.lm).map(([k, v]) => [k, v.map((x) => (x ? 1 : 0)).join("")])),
       n:
         e.fl -
@@ -662,10 +768,13 @@ async function push() {
     const c = window.CTT && CTT.propre(st.get("ct:e", null));
     c && (c.b.length || c.o.length || Object.keys(c.n).length) && (t.ct = c);
   } catch (e) {}
-  const k = JSON.stringify(Object.assign({}, t, { at: 0 }));
-  if (k === Sy.lastK && Sy.state === "ok") return void ((Sy.busy = !1), Sy.again && ((Sy.again = !1), push()));
+  const k = syCle(t);
+  const remise = () => st.get("sync:et", 0) && t.ep === (15 & st.get("sync:ep", 0)) && st.set("sync:et", 0); // remise à zéro envoyée
+  if (k === Sy.lastK && Sy.state === "ok")
+    return void (remise(), (Sy.busy = !1), Sy.again && ((Sy.again = !1), push()));
   try {
     (await Sy.ref.set(t), (Sy.at = Date.now()), (Sy.state = "ok"), (Sy.lastK = k));
+    remise();
   } catch (e) {
     Sy.state = e && "invalid_argument" === e.code ? "ro" : "err";
   }
@@ -696,11 +805,20 @@ function syncHTML() {
 }),
   Object.assign(act, {
     fbIn: () => window.__fb && window.__fb.open(),
-    fbOut: () => window.__fb && window.__fb.out(),
+    fbOut: async () => {
+      // la progression pas encore envoyée part avant la déconnexion (3 s au plus)
+      try {
+        const e = !offl() && flushPush();
+        e && (await Promise.race([e, new Promise((e) => setTimeout(e, 3e3))]));
+      } catch (e) {}
+      window.__fb && window.__fb.out();
+    },
     syAcc: () => {
       const e = !st.get("sync:acc", !1);
       (st.set("sync:acc", e),
-        e ? (accInit(), window.__fb && window.__fb.ready && !window.__fb.u && window.__fb.open()) : accOff(),
+        e
+          ? (accInit(), window.__fb && window.__fb.ready && !window.__fb.u && window.__fb.open())
+          : (flushPush(), accOff()),
         prefScreen());
     },
     syCp: async () => {
@@ -736,7 +854,7 @@ function syncHTML() {
       const e = Sy.pv;
       e &&
         (applyState(e.M),
-        schedulePush(),
+        schedulePush(1),
         (Sy.pv = null),
         (Sy.in = ""),
         (Sy.err = ""),

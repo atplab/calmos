@@ -435,7 +435,7 @@
         },
       }));
     const o = (e, t) => {
-        const a = st.get("nt:e", {});
+        const a = (st.get("nt:e", {}) || {});
         return t
           ? (a[e] || ((a[e] = e + ":" + Date.now()), st.set("nt:e", a)), a[e])
           : (a[e] && ((a[e] = ""), st.set("nt:e", a)), "");

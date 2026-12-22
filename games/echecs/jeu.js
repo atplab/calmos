@@ -431,6 +431,7 @@ const CHA = {
   chOpen: (e) => chOpenNet(e),
   chInv: async (e) => {
     if (!SO.uid || CH.nw) return;
+    CH.subs[e] || (CH.err[e] = 0);
     chWatch(e);
     const t = CH.subs[e];
     if (!t) return;
@@ -438,6 +439,10 @@ const CHA = {
     try {
       await t.p;
     } catch (e) {}
+    /* attendre la partie enregistrée avant d’en créer une : sinon, app tout juste ouverte, une partie en cours était
+       remplacée par une nouvelle */
+    for (let i = 0; i < 45 && !CH.got[e] && !CH.err[e]; i++) await new Promise((r) => setTimeout(r, 200));
+    if (!CH.got[e]) return ((CH.nw = !1), chOpenNet(e));
     const a = CH.G[e];
     if (a && !chRes(a)) return ((CH.nw = !1), chOpenNet(e));
     const s = CH.cfg.col || (Math.random() < 0.5 ? 1 : -1),

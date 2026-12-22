@@ -818,9 +818,6 @@ body:has(#gfw) .infd .infb {
   bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 180px);
   max-height: min(52%, calc(100% - 280px));
 }
-#gfrl {
-  min-height: 150px;
-}
 .infd.gfz {
   animation: gflFdO 0.25s ease forwards;
 }

@@ -798,6 +798,8 @@ function chSyncGame(e) {
     a = t && t.id === e.id && t.mv.length === e.mv.length;
   (CH.busy && a) ||
     ((CH.g = e),
+    /* revanche lancée par l’ami : le gain de la partie d’avant ne s’affiche plus */
+    t && t.id !== e.id && (CH.pay = ""),
     a ||
       ((CH.t0 = Date.now()),
       (CH.sel = -1),

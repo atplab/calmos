@@ -1,5 +1,15 @@
 /* Anglais : textes oubliés repérés au test du 18 déc. 2026 (extraction statique + test sans tête). */
 Object.assign(LANGUES.en.mots, {
+  "Jeux de mots : les niveaux de fêtes 11 à 20 de Mots cachés et les niveaux 46, 75 et 104 de Phrases mystères s’ouvrent de nouveau.":
+    "Word games: Word Search holiday levels 11 to 20 and Mystery Phrases levels 46, 75 and 104 open again.",
+  "Aucun score pour l’instant : lance une partie infinie.": "No scores yet: start an endless game.",
+  "Aucun score pour l’instant : lance une partie rapide.": "No scores yet: start a quick game.",
+  "Enligne-bloc · Mode infini": "Block Lines · Endless mode",
+  "Planètes · Sous l’eau": "Planets · Underwater",
+  "Galacfish : la course en ligne est retirée pour l’instant. Les niveaux, le mode zen, le mode infini et le classement restent.":
+    "Galacfish: the online race is removed for now. The levels, Zen mode, endless mode and the leaderboard stay.",
+  "Compte : ta progression est maintenant bien enregistrée en ligne, même si tu joues sur un seul appareil. Les copies de décorations, leur taille et leur rotation, ton jardin, tes étoiles et tes favoris ne se perdent plus d’un appareil à l’autre.":
+    "Account: your progress is now safely saved online, even if you only play on one device. Decoration copies, their size and rotation, your garden, your stars and your favorites are no longer lost between devices.",
   "Les glaçons ne bougent pas : les blocs s’arrêtent contre eux.": "Ice cubes don’t move: blocks stop against them.",
   "Tempête : deux blocs apparaissent à chaque glissement.": "Storm: two blocks appear with every swipe.",
   "Neige épaisse : les nouveaux blocs valent 4.": "Deep snow: new blocks are worth 4.",
@@ -246,7 +256,6 @@ Object.assign(LANGUES.en.mots, {
   "Frôlé ! +": "Close call! +",
   "Jouer Fêtes": "Play Holidays",
   "Toi ·": "You ·",
-  ". La course démarre dès qu’il l’accepte (il doit ouvrir Galacfish).": ". The race starts as soon as they accept (they must open Galacfish).",
   "Garde ton doigt appuyé et glisse :": "Keep your finger down and swipe:",
   "🔓 Bonus débloqué :": "🔓 Bonus unlocked:",
   "bulles (6 max)": "bubbles (6 max)",
@@ -1570,7 +1579,6 @@ Object.assign(LANGUES.en.mots, {
   "Retourne": "Flip",
   "Douze": "Twelve",
   "Recherche de joueurs": "Looking for players",
-  "Nage cosmique": "Cosmic swim",
   "Adresse · 2": "Skill · 2",
   "Volcan": "Volcano",
   "Balle douce": "Soft ball",
@@ -1654,8 +1662,6 @@ Object.assign(LANGUES.en.mots, {
   "Mode infini : termine 10 niveaux (": "Endless mode: finish 10 levels (",
   "Deux": "Two",
   ", puis": ", then",
-  "Relever": "Pull up",
-  "Attendre": "Wait",
   "Ancre": "Anchor",
   "Parcours": "Course",
   "· ★★★ : 80 % sans aucun choc": "· ★★★: 80% without a single bump",

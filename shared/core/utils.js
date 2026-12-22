@@ -10,6 +10,12 @@ const sh = (e) => {
 };
 const today = new Date().toLocaleDateString("sv");
 const di = Math.floor(Date.now() / 864e5);
+/* veille, au calendrier : « maintenant moins 24 h » se trompe d'un jour après minuit quand l'heure change (mars) */
+const jourHier = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return d.toLocaleDateString("sv");
+};
 const dkey = (e) => "d:" + e + ":" + today;
 const plMdS = () => {
   try {

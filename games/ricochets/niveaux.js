@@ -511,7 +511,7 @@
   };
   const svg = (k, c) => `<svg class="${c || "rcIc"}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
   const etoiles = (k, c) => `<span class="${c || "rcEt"}" aria-label="${k} étoile${k > 1 ? "s" : ""} sur 3">${[0, 1, 2].map((i) => `<i class="${i < k ? "on" : ""}">${svg("etoile", "rcEi")}</i>`).join("")}</span>`;
-  const plu = (k, m) => k + " " + m + (k > 1 ? "s" : "");
+  const plu = (k, m) => k + " " + m + (k > 1 ? (/eau$/.test(m) ? "x" : "s") : "");
   // texte de l'objectif (et sa progression)
   function objTexte(v, court) {
     const o = v.obj,

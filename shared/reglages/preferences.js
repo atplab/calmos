@@ -13,7 +13,7 @@ let PF = null;
 const prefs = () =>
   PF ||
   (PF = (() => {
-    const e = st.get("set", {}),
+    const e = st.get("set", {}) || {},
       t = Object.assign({}, DEF, e);
     return (22 !== e.m && ((t.breath = !1), (t.m = 22), st.set("set", t)), t);
   })());

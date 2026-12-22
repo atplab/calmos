@@ -27257,49 +27257,6 @@ body[data-tx="d"] #navcw .gcx {
   align-items: center;
   justify-content: center;
 }
-.gfrace .gfb {
-  display: none;
-}
-.gfrc {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: calc(env(safe-area-inset-top, 0px) + 62px);
-  z-index: 3;
-  pointer-events: none;
-  color: #fff;
-  font:
-    700 12px Inter,
-    system-ui,
-    sans-serif;
-  text-shadow: 0 1px 4px rgba(0, 0, 30, 0.7);
-  text-align: center;
-}
-.gfrb {
-  position: relative;
-  height: 8px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.25);
-  margin-top: 6px;
-}
-.gfrb i {
-  position: absolute;
-  top: -3px;
-  left: 0;
-  width: 14px;
-  height: 14px;
-  margin-left: -7px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  transition: left 0.4s linear;
-}
-#gfrm {
-  background: #7b5cff;
-  z-index: 2;
-}
-#gfro {
-  background: #ff8ad8;
-}
 .gfbsb {
   position: absolute;
   left: 50%;
@@ -28658,9 +28615,6 @@ body:has(#gfw) .infd .infb {
 #gflp {
   bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 180px);
   max-height: min(52%, calc(100% - 280px));
-}
-#gfrl {
-  min-height: 150px;
 }
 .infd.gfz {
   animation: gflFdO 0.25s ease forwards;
@@ -35080,9 +35034,11 @@ try {
                             },
                           ),
                       }),
-                      onSnapshot: (t, o) =>
+                      /* m.meta : aussi l'instantané « serveur » quand rien n'a changé (synchronisation.js) */
+                      onSnapshot: (t, o, m) =>
                         a.onSnapshot(
                           a.collection(i, e),
+                          { includeMetadataChanges: !!(m && m.meta) },
                           (e) =>
                             t({
                               docs: e.docs.map((e) => ({ id: e.id, data: () => r(e.data()) })),
@@ -35601,13 +35557,14 @@ try {
       } catch (e) {}
       for (const b of ["g2048", "tetris", "pc", "po", "pu", "ca", "bl", "gf", "so", "zr", "zb", "zg", "zc", "nb"])
         await T(() => F.deleteDoc(F.doc(D, "lb/" + b + "/e/" + id)));
+      /* Mot du jour : toutes mes lignes des 3 derniers mois (avant : 3 jours seulement) */
+      const W = [];
       for (const g of ["fr", "en"])
-        for (let k = -1; k < 3; k++) {
-          const j = g + "_" + new Date(Date.now() - k * 864e5).toLocaleDateString("sv");
-          await T(() => F.deleteDoc(F.doc(D, "wd/" + j + "/e/" + id)));
-        }
-      await T(() => F.deleteDoc(F.doc(D, "mm/" + id)));
-      await T(() => F.deleteDoc(F.doc(D, "av/" + id)));
+        for (let k = -1; k < 92; k++)
+          W.push(g + "_" + new Date(Date.now() - k * 864e5).toLocaleDateString("sv"));
+      await Promise.all(W.map((j) => T(() => F.deleteDoc(F.doc(D, "wd/" + j + "/e/" + id)))));
+      /* recherche de partie, avis à Zeni, aquariums à visiter, jeton de notification */
+      for (const b of ["mm", "av", "vitrine", "pt"]) await T(() => F.deleteDoc(F.doc(D, b + "/" + id)));
       if (P && P.fr && "object" == typeof P.fr)
         for (const f of Object.keys(P.fr)) {
           if (!c.test(f)) continue;
@@ -35943,6 +35900,12 @@ const sh = (e) => {
 };
 const today = new Date().toLocaleDateString("sv");
 const di = Math.floor(Date.now() / 864e5);
+/* veille, au calendrier : « maintenant moins 24 h » se trompe d'un jour après minuit quand l'heure change (mars) */
+const jourHier = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return d.toLocaleDateString("sv");
+};
 const dkey = (e) => "d:" + e + ":" + today;
 const plMdS = () => {
   try {
@@ -38975,7 +38938,6 @@ Object.assign(LANGUES.en.mots, {
   "Chacun son tour, pose des tuiles sur le plateau pour former des mots qui touchent ceux déjà posés. Les cases colorées multiplient les points. Pioche pour regarnir ton chevalet. Le plus gros score gagne.": "Taking turns, place tiles on the board to make words that touch the ones already there. Colored squares multiply points. Draw to refill your rack. The highest score wins.",
   "Pose une carte de la même couleur ou du même symbole que celle du dessus. Si tu ne peux pas jouer, pioche. Le premier qui n’a plus de cartes gagne la manche.": "Play a card of the same color or symbol as the one on top. If you can’t play, draw. The first with no cards left wins the round.",
   "Déplace ton maillet pour frapper le palet et l’envoyer dans le but adverse, tout en protégeant le tien. Le premier à atteindre le score fixé gagne.": "Move your mallet to hit the puck into the opposing goal while protecting yours. The first to reach the set score wins.",
-  "Nage dans l’espace, évite les obstacles et ramasse un maximum de bulles. Celui qui va le plus loin gagne.": "Swim through space, avoid the obstacles and collect as many bubbles as you can. Whoever goes the farthest wins.",
   "Vise avec la queue et choisis la force du coup. Empoche toutes les boules de ton groupe, puis la noire, sans faire de faute, pour gagner.": "Aim with the cue and choose the shot’s strength. Pot all the balls in your group, then the black, without a foul, to win.",
   "Réessaie dans un instant.": "Try again in a moment.", "Recherche d’une partie…": "Looking for a game…", "Tous les salons publics sont occupés, réessaie.": "All public rooms are busy, try again.", "Le code a 5 caractères.": "The code has 5 characters.",
   "Multijoueur indisponible ici.": "Multiplayer unavailable here.", "Connexion impossible.": "Can’t connect.", "Ce salon est complet.": "This room is full.", "Impossible de rejoindre.": "Can’t join.", "Rejoindre le salon": "Join the room",
@@ -39021,8 +38983,7 @@ Object.assign(LANGUES.en.mots, {
   "Des nappes de brume épaisse t’aveuglent presque : retiens ce que tu as vu.": "Thick banks of mist almost blind you: remember what you saw.", "Nappes glacées": "Icy patches",
   "Dans les nappes glacées, ton poisson répond plus lentement.": "In the icy patches, your fish responds more slowly.", "Éboulements": "Rockfalls", "Des rochers dévalent vers toi.": "Rocks tumble toward you.", "Eaux sombres": "Dark waters",
   "Seule la lueur autour de toi éclaire.": "Only the glow around you gives light.", "Noir des abysses": "Pitch-dark depths", "Battements du magma": "Magma pulses",
-  "Le courant accélère et ralentit au rythme des pulsations rouges.": "The current speeds up and slows down with the red pulses.", "bulles gagnées": "bubbles earned", "Connecte-toi dans l’onglet Social pour défier tes amis.": "Sign in in the Social tab to challenge your friends.",
-  "T’a défié !": "Challenged you!", "Défi envoyé": "Challenge sent", "Course de 1 000 m": "1,000 m race",
+  "Le courant accélère et ralentit au rythme des pulsations rouges.": "The current speeds up and slows down with the red pulses.", "bulles gagnées": "bubbles earned", 
   "Flotte au gré des courants et se rapproche doucement de toi. Garde tes distances.": "Drifts with the currents and slowly moves closer to you. Keep your distance.", "Méduse bleue": "Blue jellyfish",
   "Même dérive que sa cousine : elle glisse lentement vers ton poisson.": "Drifts like its cousin: it glides slowly toward your fish.", "Méduse violette": "Purple jellyfish", "La plus lumineuse. Elle suit ta trajectoire en ondulant.": "The brightest one. It follows your path, rippling.",
   "Poisson des profondeurs : attirée par ta lueur, elle avance vers toi.": "Deep-sea fish: drawn by your glow, it moves toward you.", "Rapide, il se déporte pour se placer sur ta route.": "Fast, it veers to get in your way.",
@@ -39048,14 +39009,14 @@ Object.assign(LANGUES.en.mots, {
   "· Monde de Noël": "· Christmas world", "· Monde": "· World", "Mode zen": "Zen mode", "Ici, rien ne peut te blesser.": "Here, nothing can hurt you.", "Garde ton doigt appuyé et glisse": "Keep your finger down and slide",
   "Touche pour commencer": "Tap to start", "Bulle protectrice": "Protective bubble", "Aimant à bulles": "Bubble magnet", "Banc de poissons amis": "School of friendly fish", "Histoire terminée !": "Story finished!",
   "Monde de Noël terminé !": "Christmas world finished!", "Fêtes terminées": "Holidays finished", "terminé !": "finished!", "Fin du voyage": "End of the journey", "Score envoyé au classement ✦": "Score sent to the leaderboard ✦",
-  "Aimant à perles": "Pearl magnet", "Aimant à poussières": "Dust magnet", "Boss :": "Boss:", "Record de": "Record of", "Étoile 2D": "2D star", "Ce défi a expiré.": "This challenge expired.", "20 niveaux · tous rejouables": "20 levels · all replayable",
+  "Aimant à perles": "Pearl magnet", "Aimant à poussières": "Dust magnet", "Boss :": "Boss:", "Record de": "Record of", "Étoile 2D": "2D star", "20 niveaux · tous rejouables": "20 levels · all replayable",
   "Ajoute un ami dans l’onglet Social pour le défier.": "Add a friend in the Social tab to challenge them.", "🔒 L’album photo se débloque après le niveau 100.": "🔒 The photo album unlocks after level 100.",
   "Bats ton record en mode Rank : une photo est prise à chaque nouveau record.": "Beat your record in Rank mode: a photo is taken at each new record.",
   "Frôle les planètes sans les toucher pour enchaîner les combos, et ramasse les poussières de bulles en chemin. Évite les ennemis : l’almanach te les présente.": "Graze the planets without touching them to chain combos, and collect bubble dust along the way. Avoid the enemies: the almanac introduces them.",
   "Le mode histoire compte 100 niveaux. Ensuite, le mode Rank débloque un voyage sans fin avec un classement en ligne. Le mode zen se joue sans pression.": "Story mode has 100 levels. After that, Rank mode unlocks an endless journey with an online leaderboard. Zen mode is played with no pressure.",
   "Choisis un monde et ton ambiance : le monde seul, ou avec sa spécialité.": "Choose a world and your mood: the world alone, or with its special feature.", "Ennemis seulement": "Enemies only", "Choisir ton poisson": "Choose your fish",
-  "Course en ligne": "Online race", "Almanach des ennemis": "Enemy almanac", "Défi envoyé à": "Challenge sent to", "★★ : 50 % des": "★★: 50 % of the", "★★★ : 80 % sans aucun choc": "★★★: 80 % without any hit",
-  "Ta course est terminée": "Your race is over", "Presque !": "Almost!", "📷 Photo ajoutée à l’album": "📷 Photo added to the album", "Course contre": "Race against", "m : le premier arrivé gagne.": "m: the first to arrive wins.",
+  "Almanach des ennemis": "Enemy almanac", "★★ : 50 % des": "★★: 50 % of the", "★★★ : 80 % sans aucun choc": "★★★: 80 % without any hit",
+  "Presque !": "Almost!", "📷 Photo ajoutée à l’album": "📷 Photo added to the album", 
   "Balade terminée": "Swim finished", "Nager encore": "Keep swimming",
 });
 /* v1992 : Carcaché (choix des 2 cartes, défausse touchée, paires, noms des adversaires, en-tête, niveaux) */
@@ -39662,7 +39623,7 @@ LANGUES.en.donnees = Object.assign(LANGUES.en.donnees || {}, {
     ["Yarn", "YARN:Knitting thread", "WOOL:Sheep fiber", "KNIT:Make with needles", "BALL:Rolled yarn", "LOOP:Circle of thread", "NEEDLES:Knitting tools", "SCARF:Long knit", "CROCHET:Hook craft", "MITTENS:Knit hand warmers", "SKEIN:Coil of yarn", "PATTERN:Guide", "COZY:Warm and soft", "SWEATER:Knit top"],
   ];
   const THM = TH.map((t) => ({ n: t[0], w: t.slice(1).map((s) => { const i = s.indexOf(":"); return [s.slice(0, i), s.slice(i + 1)]; }) }));
-  /* Mots cachés de Noël : seules les lignes 167 à 187 servent (niveaux des fêtes) ; la ligne 177 reste vide comme en français. */
+  /* Mots cachés de Noël : seules les lignes 167 à 186 servent (niveaux des fêtes 1 à 20), comme en français. */
   const MSL = [];
   [
     ["NOEL", "ANGEL", "STAR", "MANGER", "CAROL"],
@@ -39675,7 +39636,6 @@ LANGUES.en.donnees = Object.assign(LANGUES.en.donnees || {}, {
     ["BALLOON", "DANCE", "FEAST", "VIOLIN", "FLUTE", "CHEER"],
     ["TANGERINE", "VISIT", "TRAY", "CUSHION", "HUG", "COCOA"],
     ["HEALTH", "JOY", "LOVE", "LUCK", "FRIENDS", "PROMISE"],
-    null,
     ["ELF", "REINDEER", "SACK", "SNOW", "SLED"],
     ["FIR", "HOLLY", "IVY", "SPRUCE", "APPLE", "PINE"],
     ["CANDLE", "LANTERN", "LIGHT", "STAR", "FLAME", "GLOW"],
@@ -39686,7 +39646,7 @@ LANGUES.en.donnees = Object.assign(LANGUES.en.donnees || {}, {
     ["FEAST", "TURKEY", "CHESTNUT", "PUDDING", "YULELOG", "FUDGE", "TRUFFLE"],
     ["CHOIR", "CAROL", "BELL", "CHIMES", "MELODY", "SONG", "EVENING"],
     ["MIDNIGHT", "WISH", "SHARING", "FAMILY", "FRIENDSHIP", "SURPRISE", "WONDER"],
-  ].forEach((r, k) => r && (MSL[167 + k] = r));
+  ].forEach((r, k) => (MSL[167 + k] = r));
   const CWX = [
     "TREE:We decorate it", "GARLAND:It twinkles around the tree", "BAUBLE:Round shiny ornament", "STAR:It shines on top of the tree", "GIFT:It waits under the tree",
     "SLEIGH:It flies, pulled by reindeer", "ELF:Little helper in a pointy hat", "STOCKING:Hung by the fireplace", "REINDEER:One has a red nose", "SACK:Santa carries it on his back",
@@ -41527,6 +41487,8 @@ Object.assign(LANGUES.en.mots, {
   "· au moins 1 {nom}": "· at least 1 {nom}",
   "{nom} · carte {n} sur {t}": "{nom} · card {n} of {t}",
   "En attente de {nom}…": "Waiting for {nom}…",
+  "{n} ne se joue plus en ligne pour l’instant.": "{n} can’t be played online for now.",
+  "mode retiré pour l’instant": "mode removed for now",
   "{nom} : bientôt": "{nom}: coming soon",
   "{nom} propose la nulle.": "{nom} offers a draw.",
   "Attention : tes {nom} ne doivent pas dépasser la": "Careful: your {nom} must not go past the",
@@ -41671,7 +41633,6 @@ Object.assign(LANGUES.en.mots, {
   "{n} / 100 terminés": "{n} / 100 done",
   "★★ : 50 % des perles · ★★★ : 80 % sans aucun choc": "★★: 50% of the pearls · ★★★: 80% with no bump",
   "★★ : 50 % des poussières · ★★★ : 80 % sans aucun choc": "★★: 50% of the stardust · ★★★: 80% with no bump",
-  "{n} m : le premier arrivé gagne.": "{n} m: first to arrive wins.",
   "Bouées {n}/{t}": "Buoys {n}/{t}",
   "Passe entre {n} paires de bouées": "Go between {n} pairs of buoys",
   "Nénuphars {n}/{t}": "Lily pads {n}/{t}",
@@ -41799,8 +41760,382 @@ Object.assign(LANGUES.en.mots, {
   "Frôle les obstacles sans les toucher pour enchaîner les combos, et ramasse les perles en chemin. Évite les ennemis : l’almanach te les présente.": "Brush past obstacles without touching them to chain combos, and collect pearls along the way. Avoid enemies: the almanac introduces them.",
 });
 
+/* Anglais : le nouveau jardin et les textes encore affichés en français (test complet du 22 déc. 2026). */
+Object.assign(LANGUES.en.mots, {
+  /* --- plantes --- */
+  "Algue rubis": "Ruby seaweed",
+  "Éponge tube": "Tube sponge",
+  "Fougère bleue": "Blue fern",
+  "Gorgone": "Sea fan",
+  "Kelp doré": "Golden kelp",
+  "Cabomba rose": "Pink cabomba",
+  "Herbe lilas": "Lilac grass",
+  "Kelp géant": "Giant kelp",
+  "Champignon lune": "Moon mushroom",
+  "Anémone de lune": "Moon anemone",
+  "Gorgone arc-en-ciel": "Rainbow sea fan",
+  "Feuilles rouges en étoile": "Red star-shaped leaves",
+  "Rubans verts qui ondulent": "Green swaying ribbons",
+  "Petites perles vertes": "Small green pearls",
+  "Disques bleus empilés": "Stacked blue discs",
+  "Larges feuilles vertes": "Wide green leaves",
+  "Tentacules mauves": "Purple tentacles",
+  "Tiges en éventails légers": "Stems like light fans",
+  "Tubes orange": "Orange tubes",
+  "Frondes bleu nuit": "Midnight blue fronds",
+  "Grandes lames bleues": "Tall blue blades",
+  "Éventail corail qui fleurit": "Coral fan that blooms",
+  "Forêt de rubans dorés": "Forest of golden ribbons",
+  "Tiges roses légères": "Light pink stems",
+  "Rubans mauves": "Purple ribbons",
+  "Immenses rubans dorés": "Huge golden ribbons",
+  "Tiges brunes en éventail": "Brown fan-shaped stems",
+  "Disques qui brillent": "Glowing discs",
+  "Tentacules d’argent": "Silver tentacles",
+  "Branches de toutes les couleurs": "Branches of every color",
+  "Grands plateaux orange": "Wide orange plates",
+  "{nom} nacrée": "Pearly {nom}",
+  "{nom} dorée": "Golden {nom}",
+  "{nom} lumineuse": "Glowing {nom}",
+  /* --- jardins --- */
+  "Jardin du lagon": "Lagoon garden",
+  "Grotte lumineuse": "Glowing cave",
+  "Récif arc-en-ciel": "Rainbow reef",
+  "Sable chaud et eau turquoise": "Warm sand and turquoise water",
+  "Eau verte et rubans dorés, les tortues adorent": "Green water and golden ribbons, turtles love it",
+  "Toujours la nuit : tout brille": "Always night: everything glows",
+  "Coraux de toutes les couleurs": "Corals of every color",
+  "Tu y es · {x}": "You’re here · {x}",
+  "{n} plante · {x}": "{n} plant · {x}",
+  "{n} plantes · {x}": "{n} plants · {x}",
+  "S’ouvre au niveau {n} du jardin": "Opens at garden level {n}",
+  "Chacun a ses plantes et ses visiteurs": "Each one has its own plants and visitors",
+  "Niveau {n} · {a}/{b} places": "Level {n} · {a}/{b} spots",
+  "Ton jardin": "Your garden",
+  "Ouvrir le jardin": "Open the garden",
+  "Retour à l’aquarium": "Back to the aquarium",
+  "Choisir une place": "Choose a spot",
+  "🌿 Tes {n} plantes de l’ancien jardin sont là, en fleur.": "🌿 Your {n} plants from the old garden are here, in bloom.",
+  "🌿 Tes {n} plantes de l’ancien jardin sont là, en fleur ({m} dans ta réserve).":
+    "🌿 Your {n} plants from the old garden are here, in bloom ({m} in your storage).",
+  "Ta réserve est vide. Touche une plante du jardin pour l’y ranger.": "Your storage is empty. Tap a plant in the garden to put it there.",
+  "{nom} se débloque au niveau {n} du jardin.": "{nom} unlocks at garden level {n}.",
+  "Se débloque au niveau {n} du jardin.": "Unlocks at garden level {n}.",
+  "Rien qu’ici": "Only here",
+  "Toutes tes places sont prises : range une plante (touche-la) pour en libérer une. Ton jardin gagne une place à chaque niveau.":
+    "All your spots are taken: store a plant (tap it) to free one. Your garden gains a spot at every level.",
+  "Toutes tes places sont prises : elle ira dans ta réserve.": "All your spots are taken: it will go to your storage.",
+  "Toutes tes places sont prises : range une plante d’abord.": "All your spots are taken: store a plant first.",
+  "Ma réserve": "My storage",
+  "Ma réserve · {n}": "My storage · {n}",
+  "✦ {nom} t’attend dans ta réserve.": "✦ {nom} is waiting in your storage.",
+  "Elle a {n} bulle de récolte pour toi.": "It has {n} bubble for you to harvest.",
+  "Elle a {n} bulles de récolte pour toi.": "It has {n} bubbles for you to harvest.",
+  "Elle donne une bulle de récolte toutes les 4 h.": "It gives one bubble to harvest every 4 hours.",
+  "Ranger dans la réserve": "Put in storage",
+  "Il te manque {n} bulles pour {nom}.": "You need {n} more bubbles for {nom}.",
+  "Il te manque {n} bulles.": "You need {n} more bubbles.",
+  "Touche une place qui brille pour la planter.": "Tap a glowing spot to plant it.",
+  "✦ {nom} est à toi ! Touche une place qui brille pour la planter.": "✦ {nom} is yours! Tap a glowing spot to plant it.",
+  "{nom} : c’est planté ! Déjà en fleur.": "{nom} is planted! Already in bloom.",
+  "{nom} : c’est planté ! Ça pousse tout seul.": "{nom} is planted! It grows by itself.",
+  "{nom} est dans ta réserve. Replante-la quand tu veux, gratuitement.": "{nom} is in your storage. Replant it whenever you like, for free.",
+  "Rien à récolter pour l’instant : les plantes fleuries donnent une bulle toutes les 4 h.":
+    "Nothing to harvest yet: plants in bloom give one bubble every 4 hours.",
+  "Rien à récolter pour l’instant.": "Nothing to harvest yet.",
+  "récoltées": "harvested",
+  "à récolter": "to harvest",
+  "+{n} 🫧 récoltées": "+{n} 🫧 harvested",
+  /* --- entretien --- */
+  "Elle est déjà en fleur.": "It’s already in bloom.",
+  "Plus de plancton : gagne des niveaux dans les jeux ou taille une plante.": "No plankton left: win levels in the games or trim a plant.",
+  "Plancton donné : 2 h de pousse en moins.": "Plankton given: 2 hours less to grow.",
+  "Taillée : +3 plancton.": "Trimmed: +3 plankton.",
+  "Taillée : +3 plancton. Une bouture nacrée est dans ta réserve !": "Trimmed: +3 plankton. A pearly cutting is in your storage!",
+  "Taillée : +3 plancton. Une bouture dorée est dans ta réserve !": "Trimmed: +3 plankton. A golden cutting is in your storage!",
+  "Taillée : +3 plancton. Une bouture lumineuse est dans ta réserve !": "Trimmed: +3 plankton. A glowing cutting is in your storage!",
+  "Algue enlevée : +1 plancton.": "Algae removed: +1 plankton.",
+  "Algue enlevée : +1 plancton. Ton jardin est tout propre !": "Algae removed: +1 plankton. Your garden is all clean!",
+  "Algue enlevée : +1 plancton. Ton jardin est tout propre. Visiteur en route : {nom}.":
+    "Algae removed: +1 plankton. Your garden is all clean. Visitor on the way: {nom}.",
+  "Lui donner de la lumière": "Give it some light",
+  "Faire un petit courant": "Make a little current",
+  "Elle aimerait plus de lumière. Si tu l’aides, elle prendra une couleur rare.":
+    "It would like more light. If you help, it will take on a rare color.",
+  "Elle aimerait un peu de courant. Si tu l’aides, elle prendra une couleur rare.":
+    "It would like a little current. If you help, it will take on a rare color.",
+  "Elle est devenue trop grande. Taille-la pour du plancton, et peut-être une bouture rare.":
+    "It has grown too big. Trim it for plankton, and maybe a rare cutting.",
+  "Merci ! {nom} devient nacrée.": "Thank you! {nom} turns pearly.",
+  "Merci ! {nom} devient dorée.": "Thank you! {nom} turns golden.",
+  "Merci ! {nom} devient lumineuse.": "Thank you! {nom} starts glowing.",
+  "{nom} changée en {n} plancton.": "{nom} turned into {n} plankton.",
+  "Tu en as {n}": "You have {n}",
+  "Tu en as ∞": "You have ∞",
+  "Chaque plancton fait pousser une plante 2 h plus vite. Tu en gagnes à chaque niveau gagné dans les jeux, en taillant les plantes trop grandes et en nettoyant les algues.":
+    "Each plankton makes a plant grow 2 hours faster. You earn some with every level won in the games, by trimming plants that are too big and by cleaning algae.",
+  "Donner 1 plancton aux {n} plante qui poussent": "Give 1 plankton to the {n} growing plant",
+  "Donner 1 plancton aux {n} plantes qui poussent": "Give 1 plankton to the {n} growing plants",
+  "Toutes tes plantes sont en fleur.": "All your plants are in bloom.",
+  "Il te faut du plancton.": "You need some plankton.",
+  "{n} plante pousse 2 h plus vite.": "{n} plant grows 2 hours faster.",
+  "{n} plantes poussent 2 h plus vite.": "{n} plants grow 2 hours faster.",
+  "Très rare !": "Very rare!",
+  "Elle est née entre ton {nomA} et ton {nomB}. Elle t’attend dans ta réserve.": "It was born between your {nomA} and your {nomB}. It’s waiting in your storage.",
+  "La planter": "Plant it",
+  "Une pousse nacrée !": "A pearly sprout!",
+  "Une pousse dorée !": "A golden sprout!",
+  "Une pousse lumineuse !": "A glowing sprout!",
+  /* --- fiches des plantes --- */
+  "Née dans Calmos": "Born in Calmos",
+  "De mer": "Salt",
+  "Petite touffe": "Small tuft",
+  "Touffe moyenne": "Medium tuft",
+  "Petits disques": "Small discs",
+  "Grands tubes": "Large tubes",
+  "Longs rubans": "Long ribbons",
+  "Grand éventail": "Large fan",
+  "Plusieurs mètres": "Several meters",
+  "10 à 25 cm": "10 to 25 cm",
+  "10 à 30 cm": "10 to 30 cm",
+  "10 à 40 cm": "10 to 40 cm",
+  "15 à 30 cm": "15 to 30 cm",
+  "1 à 2 m": "1 to 2 m",
+  "Jusqu’à 1 m": "Up to 1 m",
+  "Jusqu’à 1,5 m": "Up to 1.5 m",
+  "Jusqu’à 2 m de large": "Up to 2 m wide",
+  "Feuilles jusqu’à 1 m": "Leaves up to 1 m",
+  "Tiges de plus d’1 m": "Stems over 1 m",
+  "Tiges de 50 cm et plus": "Stems of 50 cm and more",
+  "Plus de 30 m": "Over 30 m",
+  "Côtes rocheuses du monde entier": "Rocky coasts around the world",
+  "Pacifique, de l’Asie du Sud-Est au Japon": "Pacific, from Southeast Asia to Japan",
+  "Rivières d’Afrique de l’Ouest": "Rivers of West Africa",
+  "Rivières et étangs d’Amérique": "Rivers and ponds of the Americas",
+  "Mer des Caraïbes": "Caribbean Sea",
+  "Ruisseaux d’Asie du Sud-Est": "Streams of Southeast Asia",
+  "Mer Méditerranée, et nulle part ailleurs": "Mediterranean Sea, and nowhere else",
+  "Mers froides du monde entier": "Cold seas around the world",
+  "Côte pacifique des Amériques": "Pacific coast of the Americas",
+  "Atlantique Nord, jusqu’en Bretagne": "North Atlantic, down to Brittany",
+  "Ordre des Laminariales": "Order Laminariales",
+  "Inspirée des algues rouges : leur couleur vient d’un pigment qui capte la lumière bleue, celle qui descend le plus loin sous l’eau.":
+    "Inspired by red algae: their color comes from a pigment that captures blue light, the kind that travels deepest underwater.",
+  "Une algue verte fine comme du papier : ses feuilles n’ont que deux couches de cellules. Dans plusieurs pays, on la mange en salade.":
+    "A green alga as thin as paper: its leaves are only two cells thick. In several countries, people eat it in salads.",
+  "Ses petites perles éclatent sous la dent. Au Japon, on l’appelle umi-budō, « raisin de mer », et on la mange crue.":
+    "Its little pearls pop when you bite them. In Japan it’s called umi-budō, “sea grapes”, and it’s eaten raw.",
+  "Contrairement à la plupart des coraux, il vit seul, posé sur le sable, et il peut se retourner tout seul si une vague le renverse.":
+    "Unlike most corals, it lives alone, resting on the sand, and it can turn itself back over if a wave flips it.",
+  "Elle pousse lentement mais vit des années. Ses feuilles sont si coriaces que presque aucun poisson ne les mange.":
+    "It grows slowly but lives for years. Its leaves are so tough that hardly any fish eats them.",
+  "C’est un animal, pas une plante. Ses tentacules piquent, mais le poisson-clown est protégé par le mucus qui couvre sa peau.":
+    "It’s an animal, not a plant. Its tentacles sting, but the clownfish is protected by the mucus covering its skin.",
+  "Ses feuilles découpées en fins éventails lui donnent l’air d’une plume. En été, elle ouvre de petites fleurs blanches à la surface.":
+    "Its leaves, cut into fine fans, make it look like a feather. In summer, it opens small white flowers at the surface.",
+  "Une éponge est un animal qui se nourrit en filtrant l’eau. Elle en fait passer à travers son corps des milliers de litres chaque jour.":
+    "A sponge is an animal that feeds by filtering water. It pumps thousands of liters through its body every day.",
+  "Elle ne se plante pas dans le sable : elle s’accroche aux pierres et au bois avec ses racines. Celle-ci a pris le bleu de Calmos.":
+    "It doesn’t grow in the sand: it clings to stones and wood with its roots. This one took on the blue of Calmos.",
+  "Ce n’est pas une algue mais une vraie plante à fleurs. Certains de ses herbiers auraient des dizaines de milliers d’années.":
+    "It isn’t an alga but a true flowering plant. Some of its meadows may be tens of thousands of years old.",
+  "Cet éventail est une colonie de minuscules animaux, les polypes. Il se place en travers du courant pour attraper sa nourriture.":
+    "This fan is a colony of tiny animals called polyps. It grows across the current to catch its food.",
+  "Les kelps sont des algues géantes. De petites poches d’air les font tenir debout, vers la lumière, comme des arbres sous l’eau.":
+    "Kelps are giant algae. Small air pockets hold them upright, toward the light, like trees underwater.",
+  "Une cousine du cabomba aux tiges roses et rouges : plus elle reçoit de lumière, plus sa couleur devient vive.":
+    "A cousin of cabomba with pink and red stems: the more light it gets, the brighter its color.",
+  "Imaginée d’après les vallisnéries, des plantes d’eau douce dont les longues feuilles en rubans ondulent au moindre courant.":
+    "Imagined from vallisneria, freshwater plants whose long ribbon leaves sway in the slightest current.",
+  "Il peut pousser d’environ 50 cm en un seul jour et dépasser 30 m de long : c’est l’une des algues qui grandissent le plus vite.":
+    "It can grow about 50 cm in a single day and reach more than 30 m long: it’s one of the fastest-growing algae.",
+  "On la récolte en Bretagne depuis des siècles. Elle sert encore aujourd’hui à épaissir des crèmes et des desserts.":
+    "It has been harvested in Brittany for centuries. It’s still used today to thicken creams and desserts.",
+  "Inspiré des êtres vivants qui brillent dans le noir, comme certains champignons : on appelle ça la bioluminescence.":
+    "Inspired by living things that glow in the dark, like some mushrooms: this is called bioluminescence.",
+  "Dans la nature aussi, certaines anémones brillent sous une lumière bleue, grâce à des protéines fluorescentes.":
+    "In nature too, some anemones glow under blue light, thanks to fluorescent proteins.",
+  "Imaginée d’après les gorgones des Caraïbes, qui peuvent être violettes, jaunes ou rouges selon les espèces.":
+    "Imagined from Caribbean sea fans, which can be purple, yellow or red depending on the species.",
+  "Ses larges plateaux font de l’ombre aux poissons. C’est l’un des coraux qui grandissent le plus vite.":
+    "Its wide plates give fish some shade. It’s one of the fastest-growing corals.",
+  /* --- visiteurs --- */
+  "Vit dans les anémones": "Lives in anemones",
+  "Aime les anémones et les perles vertes": "Likes anemones and green pearls",
+  "Aime les coraux posés sur le sable": "Likes corals resting on the sand",
+  "Vient voir les coraux en fleur": "Comes to see corals in bloom",
+  "Se cache dans les herbiers": "Hides in the seagrass",
+  "Aime les larges feuilles": "Likes wide leaves",
+  "Nage autour des grandes tiges": "Swims around tall stems",
+  "Aime les plantes roses et les perles": "Likes pink plants and pearls",
+  "Ne sort que la nuit": "Only comes out at night",
+  "Suit les lueurs de la nuit": "Follows the lights of the night",
+  "Se promène la nuit sous le kelp": "Strolls under the kelp at night",
+  "Veut trois sortes de coraux": "Wants three kinds of coral",
+  "Très rare : gorgone et cabomba rose en fleur": "Very rare: sea fan and pink cabomba in bloom",
+  "Ne vit que dans la grotte lumineuse": "Only lives in the glowing cave",
+  "Ne vit que dans le récif arc-en-ciel": "Only lives in the rainbow reef",
+  "Rare : veut un vrai herbier, deux sortes de grandes plantes": "Rare: wants a real meadow, two kinds of tall plants",
+  "Ne vient qu’en décembre": "Only comes in December",
+  "Bernard-l’ermite": "Hermit crab",
+  "Poisson Napoléon": "Humphead wrasse",
+  "Poisson de Noël": "Christmas fish",
+  "{x}. Il aime : {nom}.": "{x}. It likes: {nom}.",
+  "Il t’a laissé": "It left you",
+  "pour sa première visite.": "for its first visit.",
+  "Tu as déjà pris son cadeau. Il en laissera un autre plus tard.": "You already took its gift. It will leave another one later.",
+  "Une plante à découvrir : elle s’ouvre au niveau {n} du jardin.": "A plant to discover: it opens at garden level {n}.",
+  "Les couleurs rares viennent des petites envies des plantes, des boutures en taillant et des pousses nées entre deux voisines en fleur.":
+    "Rare colors come from plants’ little wishes, from cuttings when you trim, and from sprouts born between two neighbors in bloom.",
+  "Carnet du jardin": "Garden notebook",
+  /* --- tutoriel du jardin --- */
+  "Bienvenue dans ton": "Welcome to your",
+  "jardin": "garden",
+  "! Ici, les plantes poussent toutes seules, même quand tu n’es pas là.": "! Here, plants grow by themselves, even when you’re away.",
+  ", choisis une graine, puis une place qui brille dans le sable.": ", choose a seed, then a glowing spot in the sand.",
+  "Chaque plante passe par 5 étapes : graine, pousse, jeune, adulte, puis": "Each plant goes through 5 stages: seed, sprout, young, adult, then",
+  "fleurie": "in bloom",
+  ". Touche-la pour voir où elle en est.": ". Tap it to see how it’s doing.",
+  "Une plante fleurie fait une": "A plant in bloom makes a",
+  "toutes les 4 h. Rien ne fane : reviens quand tu veux.": "every 4 hours. Nothing wilts: come back whenever you like.",
+  "visiteurs": "visitors",
+  "de l’aquarium viennent voir les plantes qu’ils aiment, même quand tu n’es pas là. Touche-les pour leur cadeau : le":
+    "from the aquarium come to see the plants they like, even when you’re away. Tap them for their gift: the",
+  "garde tout ce que tu découvres.": "keeps everything you discover.",
+  "Bonne balade dans ton jardin 🌿": "Enjoy your garden 🌿",
+  "Bonne balade dans ton jardin": "Enjoy your garden",
+  /* --- niveaux et victoires --- */
+  "Passer ce niveau pour {n}": "Skip this level for {n}",
+  ", sans récompense ? Tu pourras y revenir plus tard.": ", with no reward? You can come back to it later.",
+  ", sans récompense ?": ", with no reward?",
+  "Niveau {n} · {m} niveau terminé": "Level {n} · {m} level completed",
+  "Niveau {n} · {m} niveaux terminés": "Level {n} · {m} levels completed",
+  "Niveau refait :": "Level replayed:",
+  "{a} sur {b} terminés · {c} passé": "{a} of {b} completed · {c} skipped",
+  "{a} sur {b} terminés · {c} passés": "{a} of {b} completed · {c} skipped",
+  "Complète des lignes et des colonnes pour atteindre {n} points.": "Complete lines and columns to reach {n} points.",
+  "Marée de glace : une rangée monte du fond toutes les {n} pièces.": "Ice tide: a row rises from the bottom every {n} pieces.",
+  "/ {n} pièces posées": "/ {n} pieces placed",
+  "À deux, même appareil · {n} coup · Sans limite": "Two players, same device · {n} move · No limit",
+  "À deux, même appareil · {n} coups · Sans limite": "Two players, same device · {n} moves · No limit",
+  "À deux, même appareil · {n} coup · {m} min": "Two players, same device · {n} move · {m} min",
+  "À deux, même appareil · {n} coups · {m} min": "Two players, same device · {n} moves · {m} min",
+  "Contre l’ordinateur · débutant": "Against the computer · beginner",
+  "Contre l’ordinateur · confirmé": "Against the computer · skilled",
+  "Contre l’ordinateur · expert": "Against the computer · expert",
+  "Sans fin, {n} vie": "Endless, {n} life",
+  "Sans fin, {n} vies": "Endless, {n} lives",
+  "Vagues sans fin · record {n} pts": "Endless waves · best {n} pts",
+  "📦 {n} dans les cartons": "📦 {n} in the boxes",
+  "Touche une saucisse dans les bacs pour la mettre à cuire.": "Tap a sausage in the bins to cook it.",
+  "Touche une viande dans les bacs pour la mettre à cuire.": "Tap some meat in the bins to cook it.",
+  "Se découvre au niveau {n}.": "Discovered at level {n}.",
+  "Apparaît vers le niveau {n}": "Appears around level {n}",
+  "Les bonshommes · {a}/{b}": "Snowmen · {a}/{b}",
+  "Almanach · Récif appétissant": "Almanac · Tasty Reef",
+  "Almanach · {nom}": "Almanac · {nom}",
+  "Prochain repas dans {n} h": "Next meal in {n} h",
+  "Prochain repas dans {n} min": "Next meal in {n} min",
+  "Arrêt prévu à {n}": "Will stop at {n}",
+  "Thème : {x}.": "Theme: {x}.",
+  "Niveau {n} : {m} rebonds": "Level {n}: {m} skips",
+  "Elle t’attend au niveau {n} : {nom}.": "It’s waiting for you at level {n}: {nom}.",
+  "Glisse sur {n} de glace": "Slide on {n} of ice",
+  "Chapitre {n} · {x}": "Chapter {n} · {x}",
+  /* --- solitaire --- */
+  "Pioche : le {nom} va servir": "Stock: the {nom} will be useful",
+  "{n} · de plus en plus coriaces": "{n} · tougher and tougher",
+  /* --- pêche --- */
+  "Commune · {n} %": "Common · {n}%",
+  "Rare · {n} %": "Rare · {n}%",
+  "Épique · {n} %": "Epic · {n}%",
+  "Légendaire · {n} %": "Legendary · {n}%",
+  "{nom} · déjà obtenu": "{nom} · already owned",
+  "Tu es ici · {a} / {b} espèces": "You’re here · {a} / {b} species",
+  "{a} / {b} espèces": "{a} / {b} species",
+  "Pêche {n} espèces du monde {m} ({a}/{b})": "Catch {n} species from world {m} ({a}/{b})",
+  /* --- regarde bien --- */
+  "Toutes les différences sont trouvées : sous l'eau.": "All the differences are found: underwater.",
+  "Toutes les différences sont trouvées : le village.": "All the differences are found: the village.",
+  "Toutes les différences sont trouvées : le jardin japonais.": "All the differences are found: the Japanese garden.",
+  "Toutes les différences sont trouvées : la plage.": "All the differences are found: the beach.",
+  "Toutes les différences sont trouvées : la montagne enneigée.": "All the differences are found: the snowy mountain.",
+  "Toutes les différences sont trouvées : la forêt.": "All the differences are found: the forest.",
+  "Toutes les différences sont trouvées : la serre tropicale.": "All the differences are found: the tropical greenhouse.",
+  "Toutes les différences sont trouvées : la bibliothèque.": "All the differences are found: the library.",
+  "Tous les objets sont trouvés : {x}.": "All the objects are found: {x}.",
+  "Sous l’eau…": "Underwater…",
+  "Sous l'eau…": "Underwater…",
+  "Le village…": "The village…",
+  "Le jardin japonais…": "The Japanese garden…",
+  "La plage…": "The beach…",
+  "La montagne enneigée…": "The snowy mountain…",
+  "La forêt…": "The forest…",
+  "La serre tropicale…": "The tropical greenhouse…",
+  "La bibliothèque…": "The library…",
+  /* --- divers --- */
+  "Les bébés · {n}": "The babies · {n}",
+  "Les décorations · {n}": "The decorations · {n}",
+  "points de score.": "score points.",
+  "Refuser l’invitation de {nom}": "Decline {nom}’s invitation",
+  "Connexion directe : tu vois ton adversaire viser": "Direct connection: you see your opponent aim",
+  "Confirmer l’abandon": "Confirm resigning",
+  "Ton résultat est privé": "Your result is private",
+  "Tu ne peux donc pas voir ceux de tes amis. Partage-le avec eux pour comparer vos parties. Le classement Global reste ouvert à tous.":
+    "So you can’t see your friends’ results. Share yours with them to compare your games. The Global ranking stays open to everyone.",
+  "Changer le partage": "Change sharing",
+  "{a} sur {b} dessins terminés. Touche un dessin pour le voir en grand.": "{a} of {b} drawings finished. Tap a drawing to see it full size.",
+  "{a} sur {b} images terminées. Touche une image pour la voir en grand.": "{a} of {b} pictures finished. Tap a picture to see it full size.",
+  "Album photo : {a} sur {b} images terminées": "Photo album: {a} of {b} pictures finished",
+  "Labyrinthe de {a} sur {b} cases : guide {nom}": "Maze of {a} by {b} squares: guide {nom}",
+  "{n} cartes sur 9": "{n} cards of 9",
+  "+{n} bulle pour les cartes en trop": "+{n} bubble for extra cards",
+  "+{n} bulles pour les cartes en trop": "+{n} bubbles for extra cards",
+  "+{n} bulle (cartes en trop)": "+{n} bubble (extra cards)",
+  "+{n} bulles (cartes en trop)": "+{n} bubbles (extra cards)",
+  "Encore {n} niveau · {a} / {b}": "{n} more level · {a} / {b}",
+  "Encore {n} niveaux · {a} / {b}": "{n} more levels · {a} / {b}",
+  "La déco de la semaine : {nom}": "Decoration of the week: {nom}",
+  "Visiter l'aquarium de {nom}": "Visit {nom}’s aquarium",
+  "Fermer le profil de {nom}": "Close {nom}’s profile",
+  "Déplacer {nom} (flèches haut/bas)": "Move {nom} (up/down arrows)",
+  "Carte du voyage : étape {a} sur {b}": "Journey map: step {a} of {b}",
+  "Carte de Noël : étape {a} sur {b}": "Christmas map: step {a} of {b}",
+  "depuis ta dernière visite": "since your last visit",
+  "t’a donné": "gave you",
+  "t’ont donné": "gave you",
+  "un bravo": "a cheer",
+  "invitation de": "invitation from",
+  "BRAVO": "WELL DONE",
+  "Le brunch": "Brunch",
+  "Le goûter": "Snack time",
+  "Le banquet": "The banquet",
+  ": touche sa carte pour l’adopter.": ": tap its card to adopt it.",
+  /* --- nouveautés de la semaine --- */
+  "En ligne : ta partie d’Échecs, de Dames ou de Motuiles en cours n’est plus remplacée par une nouvelle quand tu invites le même ami, et Motuiles s’ouvre bien depuis un salon.":
+    "Online: your current Chess, Checkers or Motuiles game is no longer replaced by a new one when you invite the same friend, and Motuiles opens properly from a room.",
+  "Visite guidée : l’achat de ton premier poisson et l’étape du jardin fonctionnent de nouveau.":
+    "Guided tour: buying your first fish and the garden step work again.",
+  "Regarde bien : dans la serre, plus aucun objet n’est entièrement caché derrière une grande feuille.":
+    "Look Closely: in the greenhouse, no object is completely hidden behind a big leaf anymore.",
+  "Tournade : les niveaux de fêtes 13 et 14 ont de vrais dessins.":
+    "Turnado: holiday levels 13 and 14 have real pictures.",
+  "Anglais : le nouveau jardin et une centaine de textes sont maintenant traduits.":
+    "English: the new garden and about a hundred more texts are now translated.",
+});
+
 /* Anglais : textes oubliés repérés au test du 18 déc. 2026 (extraction statique + test sans tête). */
 Object.assign(LANGUES.en.mots, {
+  "Jeux de mots : les niveaux de fêtes 11 à 20 de Mots cachés et les niveaux 46, 75 et 104 de Phrases mystères s’ouvrent de nouveau.":
+    "Word games: Word Search holiday levels 11 to 20 and Mystery Phrases levels 46, 75 and 104 open again.",
+  "Aucun score pour l’instant : lance une partie infinie.": "No scores yet: start an endless game.",
+  "Aucun score pour l’instant : lance une partie rapide.": "No scores yet: start a quick game.",
+  "Enligne-bloc · Mode infini": "Block Lines · Endless mode",
+  "Planètes · Sous l’eau": "Planets · Underwater",
+  "Galacfish : la course en ligne est retirée pour l’instant. Les niveaux, le mode zen, le mode infini et le classement restent.":
+    "Galacfish: the online race is removed for now. The levels, Zen mode, endless mode and the leaderboard stay.",
+  "Compte : ta progression est maintenant bien enregistrée en ligne, même si tu joues sur un seul appareil. Les copies de décorations, leur taille et leur rotation, ton jardin, tes étoiles et tes favoris ne se perdent plus d’un appareil à l’autre.":
+    "Account: your progress is now safely saved online, even if you only play on one device. Decoration copies, their size and rotation, your garden, your stars and your favorites are no longer lost between devices.",
   "Les glaçons ne bougent pas : les blocs s’arrêtent contre eux.": "Ice cubes don’t move: blocks stop against them.",
   "Tempête : deux blocs apparaissent à chaque glissement.": "Storm: two blocks appear with every swipe.",
   "Neige épaisse : les nouveaux blocs valent 4.": "Deep snow: new blocks are worth 4.",
@@ -42047,7 +42382,6 @@ Object.assign(LANGUES.en.mots, {
   "Frôlé ! +": "Close call! +",
   "Jouer Fêtes": "Play Holidays",
   "Toi ·": "You ·",
-  ". La course démarre dès qu’il l’accepte (il doit ouvrir Galacfish).": ". The race starts as soon as they accept (they must open Galacfish).",
   "Garde ton doigt appuyé et glisse :": "Keep your finger down and swipe:",
   "🔓 Bonus débloqué :": "🔓 Bonus unlocked:",
   "bulles (6 max)": "bubbles (6 max)",
@@ -43371,7 +43705,6 @@ Object.assign(LANGUES.en.mots, {
   "Retourne": "Flip",
   "Douze": "Twelve",
   "Recherche de joueurs": "Looking for players",
-  "Nage cosmique": "Cosmic swim",
   "Adresse · 2": "Skill · 2",
   "Volcan": "Volcano",
   "Balle douce": "Soft ball",
@@ -43455,8 +43788,6 @@ Object.assign(LANGUES.en.mots, {
   "Mode infini : termine 10 niveaux (": "Endless mode: finish 10 levels (",
   "Deux": "Two",
   ", puis": ", then",
-  "Relever": "Pull up",
-  "Attendre": "Wait",
   "Ancre": "Anchor",
   "Parcours": "Course",
   "· ★★★ : 80 % sans aucun choc": "· ★★★: 80% without a single bump",
@@ -44395,7 +44726,11 @@ const act = {
     (Object.keys(mem)
       .filter((t) => e.test(t))
       .forEach((e) => delete mem[e]),
-      st.set("sync:ep", (st.get("sync:ep", 0) + 1) & 15),
+      /* compte connecté : la remise vaut pour tout le compte (synchronisation.js) ; sinon, cet appareil seulement :
+         il rejoindra le compte comme un appareil neuf, sans rien y effacer */
+      st.get("sync:acc", !1)
+        ? (st.set("sync:ep", (st.get("sync:ep", 0) + 1) & 15), st.set("sync:et", st.get("sync:uid", "") || 1))
+        : st.set("sync:dev", ""),
       st.set("sync:o", 0),
       st.set("sync:b", 0),
       st.set("sync:gb", SO.gt),
@@ -44414,6 +44749,9 @@ const act = {
     } catch (e) {}
     try {
       cfGive();
+    } catch (e) {}
+    try {
+      schedulePush(1);
     } catch (e) {}
     (prefScreen(), apChoose());
   },
@@ -44905,7 +45243,7 @@ const unlToast = () => {
       ((t.style.transition = "opacity .4s"), (t.style.opacity = "0"), setTimeout(() => t.remove(), 450));
     }, 2600));
 };
-let fl = Math.ceil(st.get("fl", 0) || 0);
+let fl = Math.max(0, Math.ceil(+st.get("fl", 0)) || 0); // jamais NaN ni négatif, même avec une sauvegarde abîmée
 fl !== st.get("fl", 0) && st.set("fl", fl);
 let cur = null;
 let daily = !1;
@@ -48957,7 +49295,7 @@ poisson:(x,y,s,o)=>{const c=o.cc||'#ffd04a',fl=o.fl?-1:1;return G(x,y,s,`<g tran
 });
 
 let BMK=0;
-function mkScene(seed,W,H,mod,big,split,gen,bgF,anF,yk){GR=new Map();const L0=FOOT(CTF(gen(seed,big)),big),lay=L0.lay,L=L0.map(o=>({...o}));if(mod)mod(L);L.sort((a,b)=>a.y-b.y);const r=R(seed+11),u=Math.min(W,H*1.1)*(big?1:1.3),B=bgF(W,H,u,r,big,lay),DR=o=>{const y=(o.y-(o.lf||0))*H,g=D[o.t](o.x*W,y,o.s*u,o),S=o.s*u;return o.wt?`<g><ellipse cx="${f(o.x*W)}" cy="${f(y)}" rx="${f(S*.42)}" ry="${f(S*.07)}" fill="#1e4a6a" opacity=".3"/>${g}<ellipse cx="${f(o.x*W)}" cy="${f(y-S*.01)}" rx="${f(S*.4)}" ry="${f(S*.06)}" fill="none" stroke="#eaf8fc" stroke-width="${f(S*.018)}" opacity=".75"/></g>`:g};
+function mkScene(seed,W,H,mod,big,split,gen,bgF,anF,yk){GR=new Map();const L0=VOIR(FOOT(CTF(gen(seed,big)),big)),lay=L0.lay,L=L0.map(o=>({...o}));if(mod)mod(L);L.sort((a,b)=>a.y-b.y);const r=R(seed+11),u=Math.min(W,H*1.1)*(big?1:1.3),B=bgF(W,H,u,r,big,lay),DR=o=>{const y=(o.y-(o.lf||0))*H,g=D[o.t](o.x*W,y,o.s*u,o),S=o.s*u;return o.wt?`<g><ellipse cx="${f(o.x*W)}" cy="${f(y)}" rx="${f(S*.42)}" ry="${f(S*.07)}" fill="#1e4a6a" opacity=".3"/>${g}<ellipse cx="${f(o.x*W)}" cy="${f(y-S*.01)}" rx="${f(S*.4)}" ry="${f(S*.06)}" fill="none" stroke="#eaf8fc" stroke-width="${f(S*.018)}" opacity=".75"/></g>`:g};
 const ring=n=>{const o=L.find(q=>q.k&&q.t==n);return o?`<g filter="url(#sil)">${DR(o)}</g>`:''};const rings=(mod&&mod.marks||[]).map(ring).join(''),RD=[...GR.values()].join('');
 const TN=B.tn||(s=>s),objs=TN(L.map(o=>DR(o)).join(''));
 const MW=s=>lay.mir&&s?`<g transform="translate(${W} 0) scale(-1 1)">${s}</g>`:s||'';
@@ -49370,6 +49708,15 @@ grandpot:(x,y,s,o)=>{const r=R(o.sd||4),c=o.cc||'#c8643a';let g=`<path d="M-22 0
 arrosoirs:(x,y,s,o)=>{const c=o.cc||'#5a8a6a';return G(x,y,s,`<path d="M-20 0L-18 -34H18L20 0Z" fill="${lg(c)}"/><path d="M-18 -26H18M-19 -12H19" stroke="${dk(c,.2)}" stroke-width="1.2"/><path d="M18 -10L42 -34" stroke="${c}" stroke-width="5" stroke-linecap="round"/><ellipse cx="44" cy="-36" rx="5" ry="3" transform="rotate(-45 44 -36)" fill="${dk(c,.15)}"/><path d="M-10 -34Q0 -50 10 -34" stroke="${dk(c,.2)}" stroke-width="3" fill="none"/><path d="M-18 -30Q-30 -22 -20 -8" stroke="${dk(c,.2)}" stroke-width="3" fill="none"/>`,.5)}});
 Object.assign(FBX,{tablepl:[1.46,.7],grandpot:[.6,1.3],arrosoirs:[.8,.5]});
 Object.assign(FBX,{etabli:[.84,.56],jardiniere:[.84,.42],heliconia:[.5,.8],cactus:[.34,.52],sac:[.4,.42]});
+/* Cherche et trouve : les feuilles d'un monstera ou d'un bananier vont bien plus loin que son pied ; quand elles cachent
+   entièrement un objet à trouver (niveaux 67, 79, 91, 103…), la plante est retirée. Les autres scènes ne changent pas.
+   Points de l'objet comparés aux feuilles telles que D les dessine (même tirage), une fois la scène en place (mkScene). */
+const FEU={monstera:r=>Array.from({length:6},(_,i)=>{const a=-70+i*28+(r()-.5)*14,l=48+r()*22,d=30+r()*30,k=a*Math.PI/180;return[Math.sin(k)*d,-Math.cos(k)*d-6,a*1.2,l,l*.35]}),bananier:r=>Array.from({length:6},(_,i)=>{const a=(i%2?1:-1)*(20+i*9+r()*10);return[1,-98,a,60+r()*25,12.5]})};
+const VOIR=L=>{if(!(CTX&&CTX.m=='serre'&&CTX.T.length))return L;const pied=o=>[o.x*1000,(o.y-(o.lf||0))*1400,o.s*10];
+const sous=(o,F,x,y)=>{const [X,Y,k]=pied(o),u=(x-X)/k,v=(y-Y)/k;return F.some(([ex,ey,a,l,w])=>{const c=Math.cos(a*Math.PI/180),n=Math.sin(a*Math.PI/180),p=(u-ex)*c+(v-ey)*n,q=-(u-ex)*n+(v-ey)*c+l/2;return(p/w)**2+(q/(l*.5))**2<1})};
+const M=L.filter(o=>FEU[o.t]&&!o.k&&!o.oc).map(o=>[o,FEU[o.t](R(o.sd||(o.t=='monstera'?21:22)))]),ote=new Set();
+L.filter(o=>o.k).forEach(t=>{const [X,Y,k]=pied(t),P=[];[-14,0,14].forEach(a=>[-5,-13,-22].forEach(b=>P.push([X+a*k,Y+b*k])));const dv=M.filter(([o])=>o.y>t.y);if(P.filter(q=>dv.some(([o,F])=>sous(o,F,q[0],q[1]))).length>6)dv.forEach(([o,F])=>P.some(q=>sous(o,F,q[0],q[1]))&&ote.add(o))});
+if(!ote.size)return L;const K=L.filter(o=>!ote.has(o));K.lay=L.lay;return K};
 function genS(seed,big){const r=R(seed*29+3),p=(a,b)=>a+r()*(b-a),sd=()=>Math.floor(r()*1e6),L=[];const top=big?.28:.38,Y=t=>top+(1-top)*t,sz=t=>.55+t*.75,add=(o,t)=>{o.y=Y(t);o.t0=t;L.push(o);return o},pk=A=>A[Math.floor(r()*A.length)];
 const pc=p(.38,.62),pa=p(.03,.1),pq=p(2.5,6),ph=p(0,6.28),px=t=>pc+pa*Math.sin(t*pq+ph),pw=t=>.06*sz(t);
 const side=pc<.5?1:-1,bs={x:Math.max(.2,Math.min(.8,pc+side*p(.24,.3))),t:p(.36,.6),rx:p(.12,.15),ry:big?.05:.06};
@@ -51757,7 +52104,8 @@ const MYS = LGD("MYS", [
   "Au matin, des traces de pas dans la neige mènent jusqu’au sapin couvert de cadeaux.",
 ]);
 function pPhrase(e) {
-  const t = LVX(MYS, "phrase", phGen).split(" "),
+  // la ponctuation double reste collée à son mot (sinon « douce : » donnait un mot vide et le niveau ne s'ouvrait pas)
+  const t = LVX(MYS, "phrase", phGen).replace(/ (?=[:;!?»])/g, "\u00a0").split(" "),
     a = /^([^,.:\u00a0]+)(.*)$/,
     s = (e) => t[e].match(a)[1],
     n = t.map((e, t) => t).filter((e) => e > 0 && s(e).length >= 4 && !/[’-]/.test(s(e))),
@@ -51795,7 +52143,7 @@ function pPhrase(e) {
           })
           .join(
             " ",
-          )}</p><div class="bank">${l.map((e, t) => `<button class="ch ${c.some((t) => s(t) === e) ? "u" : ""}" data-a="bp" data-v="${t}">${e}</button>`).join("")}</div>`,
+          )}</p><div class="bank">${l.map((e, t) => `<button class="ch ${c.filter((t) => s(t) === e).length > l.slice(0, t).filter((t) => t === e).length ? "u" : ""}" data-a="bp" data-v="${t}">${e}</button>`).join("")}</div>`,
         1,
       ),
     b = (e) => {
@@ -54133,6 +54481,7 @@ const gOpenAt = (e) => {
 let KILL = [];
 try {
   KILL = JSON.parse(localStorage.getItem("nds-kill") || "[]");
+  Array.isArray(KILL) || (KILL = []);
 } catch (e) {}
 (() => {
   try {
@@ -54173,7 +54522,8 @@ function gHid(e) {
 /* jeux déjà connus mais refaits : badge « Nouveau ! » sans la fenêtre « Nouveau jeu débloqué » ; le premier toucher l'enlève */
 const GRENEW = ["quiz", "cherche"];
 function gFresh() {
-  const e = st.get("g:tap", []),
+  const e0 = st.get("g:tap", []),
+    e = Array.isArray(e0) ? e0 : [],
     t = Date.now();
   // Badge « Nouveau ! » réservé aux nouveautés actuelles (v2003, demandé) : Quiz et Regarde bien (Cherche et trouve)
   return [...GRENEW].filter(
@@ -54198,7 +54548,7 @@ function gUnlockCheck() {
 }
 function gUnlockShow(e) {
   if ($("#gunl")) return;
-  const t = st.get("g:tap", []),
+  const t = [].concat(st.get("g:tap", []) || []),
     a = ALL.find((t) => t.id === e);
   if ((t.includes(e) || st.set("g:tap", [...t, e]), !a)) return;
   const s = document.createElement("div");
@@ -54233,7 +54583,7 @@ setTimeout(() =>
     },
     gNew: (e) => gUnlockShow(e),
     gRenew: (e) => {
-      const t = st.get("g:tap", []);
+      const t = [].concat(st.get("g:tap", []) || []);
       (t.includes(e) || st.set("g:tap", [...t, e]), act.open(e));
     },
     gUnlGo: (e) => {
@@ -54254,8 +54604,8 @@ function gLock(e) {
     "peche" !== e &&
     !UNL() &&
     (GSTEP[e] || 0) > gStepNow() &&
-    !st.get("g:unl", []).includes(e) &&
-    !st.get("g:tap", []).includes(e)
+    ![].concat(st.get("g:unl", [])).includes(e) &&
+    ![].concat(st.get("g:tap", [])).includes(e)
   );
 }
 const xLvOn = () => xmasOn();
@@ -54325,7 +54675,7 @@ function anaCard() {
     );
     return `<section class="rc xlk" data-g="${ANA.ic}"><div class="rc-ic">🔒</div><div class="rc-t"><small>Anagramme</small><b>Débloqué au niveau 12</b><span>Tu en es au niveau ${Math.max(1, e + 1)} du Jeu de mots</span></div></section>`;
   }
-  return `<section class="rc pt-ana" style="--a:${ANA.a};--b:${ANA.b}" data-g="${ANA.ic}"><div class="rc-ic">${ANA.ic}</div><div class="rc-t"><small>Nouveau mode</small><b>Anagramme</b><span>${t ? t + " niveau" + (t > 1 ? "s" : "") + " terminé" + (t > 1 ? "s" : "") : "Aucun niveau terminé"}</span></div><button class="rc-go" data-a="open" data-v="ana">${t ? "Continuer" : "Jouer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>`;
+  return `<section class="rc pt-ana" style="--a:${ANA.a};--b:${ANA.b}" data-g="${ANA.ic}"><div class="rc-ic">${ANA.ic}</div><div class="rc-t"><small>Nouveau mode</small><b>Anagramme</b><span>${t ? t + " niveau" + (t > 1 ? "x" : "") + " terminé" + (t > 1 ? "s" : "") : "Aucun niveau terminé"}</span></div><button class="rc-go" data-a="open" data-v="ana">${t ? "Continuer" : "Jouer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>`;
 }
 
 function hub(e) {
@@ -54382,7 +54732,7 @@ function hub0(e) {
       ? '<p class="note">Ce jeu arrive dans la prochaine version de la maquette.</p>'
       : X
         ? `<div class="opts"><section class="rc xm" data-g="✦"><div class="rc-ic">${gSv(t)}</div><div class="rc-t"><small>Spécial Noël</small><b>Niveaux de fêtes</b><span>${p} / ${xnl(e)} terminés · tous rejouables</span></div><button class="rc-go" data-a="play" data-v="${a + (p >= xnl(e) ? 0 : b)}">${p >= xnl(e) ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>${"sudoku" === e ? sdSeg() : ""}${"maze" === e ? mzSeg() : ""}</section><div class="dd xm open pt-${e}"><div class="dd-l" id="lvl"><div class="dd-i"><div class="lvg">${Array.from({ length: xnl(e) }, (e, t) => `<button class="lv ${f(t) ? "d" : t === b ? "nx" : "far"}" data-a="play" data-v="${a + t}" aria-label="Fêtes ${t + 1}${f(t) ? ", terminé" : ""}">${t + 1}</button>`).join("")}</div></div></div></div></div>`
-        : `<div class="opts">${d && p < 10 ? `<section class="rc xm" data-g="✦"><div class="rc-ic">✦</div><div class="rc-t"><small>Spécial Noël</small><b>${h < 0 && m < 0 ? "Rejouer Fêtes 10" : "Fêtes " + (b + 1) + (h < 0 ? " (passé)" : "")}</b><span>${p} / 10 terminés</span></div><button class="rc-go" data-a="play" data-v="${a + b}" title="Jusqu’au 11 janvier">${h < 0 && m < 0 ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>` : ""}<section class="rc rcx pt-${e}${"cuisine" === e ? " kzc" + ("arc" === st.get("kz:mode", "") ? " kzarc" : "") : ""}" data-g="${t.ic}"><div class="rc-ic">${gSv(t)}</div><div class="rc-t"><small>${c ? "Continuer" : "Commencer"}</small><b>${o >= 0 ? "Niveau " + (o + 1) : i >= 0 ? "Niveau " + (i + 1) + " (passé)" : "Rejouer le niveau " + A}</b><span>${("sudoku" === e && sdInf()) || INF1[e] ? (c ? c + " niveau" + (c > 1 ? "s" : "") + " terminé" + (c > 1 ? "s" : "") : "Aucun niveau terminé") : o >= 0 ? c + " sur " + a + " terminés" + (r ? " · " + r + " passé" + (r > 1 ? "s" : "") : "") : i >= 0 ? "Un niveau passé t’attend" : "Tous les niveaux sont terminés"}</span></div><button class="rc-go" data-a="play" data-v="${l}">Jouer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>${INFN[e] || "mots" === e || "ana" === e ? infArea(e) : ""}${"sudoku" === e ? sdSeg() : ""}${"maze" === e ? mzSeg() : ""}${UNL() && (("sudoku" === e && sdInf()) || INF1[e]) ? '<div class="golv"><label>Aller au niveau <input id="golv" type="number" min="1" inputmode="numeric" placeholder="ex. 1203"></label><button class="rc-go" data-a="goLv">Jouer</button></div>' : ""}${"cuisine" === e ? kzModeArea() : ""}<div class="dd pt-${e}${lvOpen ? " open" : ""}"${("sudoku" === e && sdInf()) || INF1[e] ? ' style="display:none"' : ""}><button class="dd-h" data-a="dd" aria-expanded="${lvOpen}" aria-controls="lvl"><span><b>Choisir un niveau</b><small>${c} / ${a} terminés</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-l" id="lvl"><div class="dd-i"><div class="lvg">${Array.from(
+        : `<div class="opts">${d && p < 10 ? `<section class="rc xm" data-g="✦"><div class="rc-ic">✦</div><div class="rc-t"><small>Spécial Noël</small><b>${h < 0 && m < 0 ? "Rejouer Fêtes 10" : "Fêtes " + (b + 1) + (h < 0 ? " (passé)" : "")}</b><span>${p} / 10 terminés</span></div><button class="rc-go" data-a="play" data-v="${a + b}" title="Jusqu’au 11 janvier">${h < 0 && m < 0 ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>` : ""}<section class="rc rcx pt-${e}${"cuisine" === e ? " kzc" + ("arc" === st.get("kz:mode", "") ? " kzarc" : "") : ""}" data-g="${t.ic}"><div class="rc-ic">${gSv(t)}</div><div class="rc-t"><small>${c ? "Continuer" : "Commencer"}</small><b>${o >= 0 ? "Niveau " + (o + 1) : i >= 0 ? "Niveau " + (i + 1) + " (passé)" : "Rejouer le niveau " + A}</b><span>${("sudoku" === e && sdInf()) || INF1[e] ? (c ? c + " niveau" + (c > 1 ? "x" : "") + " terminé" + (c > 1 ? "s" : "") : "Aucun niveau terminé") : o >= 0 ? c + " sur " + a + " terminés" + (r ? " · " + r + " passé" + (r > 1 ? "s" : "") : "") : i >= 0 ? "Un niveau passé t’attend" : "Tous les niveaux sont terminés"}</span></div><button class="rc-go" data-a="play" data-v="${l}">Jouer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>${INFN[e] || "mots" === e || "ana" === e ? infArea(e) : ""}${"sudoku" === e ? sdSeg() : ""}${"maze" === e ? mzSeg() : ""}${UNL() && (("sudoku" === e && sdInf()) || INF1[e]) ? '<div class="golv"><label>Aller au niveau <input id="golv" type="number" min="1" inputmode="numeric" placeholder="ex. 1203"></label><button class="rc-go" data-a="goLv">Jouer</button></div>' : ""}${"cuisine" === e ? kzModeArea() : ""}<div class="dd pt-${e}${lvOpen ? " open" : ""}"${("sudoku" === e && sdInf()) || INF1[e] ? ' style="display:none"' : ""}><button class="dd-h" data-a="dd" aria-expanded="${lvOpen}" aria-controls="lvl"><span><b>Choisir un niveau</b><small>${c} / ${a} terminés</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-l" id="lvl"><div class="dd-i"><div class="lvg">${Array.from(
             { length: A },
             (e, t) => {
               const a = s(t),
@@ -54431,7 +54781,7 @@ const MSN = [
   10, 10, 10, 11, 10, 11, 11, 10, 10, 10, 11, 10, 10, 11, 10, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 11, 10,
   10, 11, 10, 10, 11, 10, 11, 10, 10, 11, 10, 10, 10, 11, 11, 10, 11, 11, 10, 11, 11, 10, 11, 11, 7, 7, 9, 8,
   8, 9, 9, 9, 9, 9,
-, 9, 10, 10, 11, 11, 11, 12, 12, 12, 12];
+ 9, 10, 10, 11, 11, 11, 12, 12, 12, 12];
 const MSL = LGD("MSL", [
   ["AURORE", "PLAID", "ASTRE", "REVE"],
   ["BOUGIE", "COCON", "GIVRE", "TAPIS"],
@@ -54610,7 +54960,6 @@ const MSL = LGD("MSL", [
   ["CHAMPAGNE", "BALLON", "DANSE", "FESTIN", "VIOLON", "FLUTE"],
   ["MANDARINE", "VISITE", "PLATEAU", "COUSSIN", "FEVE", "CALIN"],
   ["SANTE", "BONHEUR", "AMOUR", "CHANCE", "AMITIE", "PROMESSE"],
-,
   ["LUTIN", "RENNE", "HOTTE", "NEIGE", "LUGE"],
   ["SAPIN", "GUI", "HOUX", "EPICEA", "POMME", "PIN"],
   ["BOUGIE", "LANTERNE", "LUMIERE", "ETOILE", "FLAMME", "LUEUR"],
@@ -64977,7 +65326,7 @@ const GFXS = (() => {
   };
 })();
 function gfHub() {
-  (GF.race && rcOff(), (GF.race = null), (GF.zen = 0));
+  GF.zen = 0;
   const lv = Math.min(100, st.get("gf:lv", 0)),
     nx = Math.min(100, lv + 1),
     XM = gfXm(),
@@ -65000,7 +65349,7 @@ function gfHub() {
  <div class="gflt">${bk("home")}<div class="gflw">${XM ? "" : "Monde " + (w + 1) + " · "}${esc(wn)}</div><div class="chip">🫧 ${FLX()}</div></div>
  <div class="gflc">${XM ? `<button class="gfl-p gfl-big" data-a="gfStory" data-v="${100 + xn0}">Jouer Fêtes ${xn0}</button>` : gfRkOn() ? `<button class="gfl-p gfl-big" data-a="gfRank">Mode Rank${st.get("gf:rkb", 0) ? " · " + st.get("gf:rkb", 0) + " m" : ""}</button>` : `<button class="gfl-p gfl-big" data-a="gfStory" data-v="${nx}">Jouer le niveau ${nx}</button>`}<button class="gfl-b gfl-n" data-a="gfLv" aria-label="Choisir un niveau"><b>${XM ? "Fêtes " + xn0 : "Niveau " + nx} ▾</b><small><i>★</i> ${XM ? gfXs() + "/60" : gfTs() + "/300"}</small></button></div>
  
- <div class="gflside">${XM || gfRkOn() ? "" : '<button class="gfl-i" style="--c:#b69cff" data-a="gfInf" aria-label="Mode infini"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12c0-2.5 2-4 4-4 4 0 6 8 10 8 2 0 4-1.5 4-4s-2-4-4-4c-4 0-6 8-10 8-2 0-4-1.5-4-4z"/></svg><span>Infini</span></button>'}<button class="gfl-i" style="--c:#5ef2c4" data-a="gfZen" aria-label="Mode zen"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/></svg><span>Zen</span></button><button class="gfl-i" style="--c:#ff9a6b" data-a="gfRc" aria-label="Course en ligne">${IC_MP}<span>Social</span></button><button class="gfl-i gfsk" style="--c:#7fe0ff" data-a="gfSk" aria-label="Choisir ton poisson"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-6 11-6 14 0-3 6-10 6-14 0zM17 12l4-4v8z"/></svg><span>Poisson</span></button></div><div class="gflbr"><button class="gfl-i" style="--c:#ff8ad8" data-a="gfRu" aria-label="Règles"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M9 8h7M9 12h5"/></svg><span>Règles</span></button><button class="gfl-i" style="--c:#9ad4ff" data-a="gfAm" aria-label="Almanach des ennemis"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></svg><span>Almanach</span></button><button class="gfl-i" style="--c:#ffd86b" data-a="infBd" data-v="galac" aria-label="Classement">${IC_LB}<span>Top</span></button></div>
+ <div class="gflside">${XM || gfRkOn() ? "" : '<button class="gfl-i" style="--c:#b69cff" data-a="gfInf" aria-label="Mode infini"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12c0-2.5 2-4 4-4 4 0 6 8 10 8 2 0 4-1.5 4-4s-2-4-4-4c-4 0-6 8-10 8-2 0-4-1.5-4-4z"/></svg><span>Infini</span></button>'}<button class="gfl-i" style="--c:#5ef2c4" data-a="gfZen" aria-label="Mode zen"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/></svg><span>Zen</span></button><button class="gfl-i gfsk" style="--c:#7fe0ff" data-a="gfSk" aria-label="Choisir ton poisson"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-6 11-6 14 0-3 6-10 6-14 0zM17 12l4-4v8z"/></svg><span>Poisson</span></button></div><div class="gflbr"><button class="gfl-i" style="--c:#ff8ad8" data-a="gfRu" aria-label="Règles"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M9 8h7M9 12h5"/></svg><span>Règles</span></button><button class="gfl-i" style="--c:#9ad4ff" data-a="gfAm" aria-label="Almanach des ennemis"><svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></svg><span>Almanach</span></button><button class="gfl-i" style="--c:#ffd86b" data-a="infBd" data-v="galac" aria-label="Classement">${IC_LB}<span>Top</span></button></div>
  <div class="gflp" id="gflp" hidden></div></div>`),
     window.scrollTo(0, 0),
     gfGame(),
@@ -65008,15 +65357,7 @@ function gfHub() {
     $("#gfw").addEventListener("pointerdown", (e) => {
       const p = $("#gflp");
       p && !p.hidden && !e.target.closest(".gflp,button") && gfCls(p);
-    }),
-    GF.rcOpp &&
-      (() => {
-        const o = GF.rcOpp;
-        ((GF.rcOpp = 0),
-          setTimeout(() => {
-            (act.gfRc(), RCS.m || setTimeout(() => act.gfRcAc(o), 400));
-          }, 300));
-      })());
+    }));
 }
 function gfHubOld() {
   (gfStop(),
@@ -65131,198 +65472,6 @@ function gfOrb(r, col) {
     })())
   );
 }
-const RCS = {};
-const rcIds = () => Math.random().toString(36).slice(2, 10);
-const rcGid = (o, u) => [SO.uid, o].sort().join("_") + "_r" + u;
-function rcClean(r) {
-  try {
-    if (
-      !r ||
-      "object" != typeof r ||
-      "gfr" !== r.k ||
-      !/^[a-z0-9]{1,16}$/.test(r.id || "") ||
-      !["ch", "ok", "run", "end", "fin", "x"].includes(r.st)
-    )
-      return null;
-    const N = Number.isFinite;
-    if (
-      !N(r.d) ||
-      r.d < 0 ||
-      r.d > 6e3 ||
-      !N(r.t) ||
-      !N(r.at) ||
-      !N(r.seed) ||
-      r.seed < 1 ||
-      r.seed > 1e9 ||
-      !N(r.w) ||
-      r.w < 0 ||
-      r.w > 9 ||
-      !N(r.goal) ||
-      r.goal < 300 ||
-      r.goal > 3e3
-    )
-      return null;
-    if ("fin" === r.st && !N(r.ft)) return null;
-    return r;
-  } catch (e) {
-    return null;
-  }
-}
-async function rcPut(p) {
-  const m = RCS.m;
-  if (!m) return;
-  Object.assign(m, p, { t: Date.now() });
-  const d = await scrDb();
-  if (!d) return;
-  for (let i = 0; i < 3; i++) {
-    try {
-      await d.collection("sc").doc(RCS.gid).set(m);
-      return;
-    } catch (e) {
-      await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
-    }
-  }
-}
-function rcOff() {
-  try {
-    RCS.un && RCS.un();
-  } catch (e) {}
-  ((RCS.un = null), clearInterval(RCS.iv), (RCS.iv = 0));
-}
-async function rcWatch() {
-  rcOff();
-  const d = await scrDb();
-  if (!d) return;
-  const id = RCS.id;
-  ((RCS.un = d
-    .collection("sc")
-    .doc(RCS.gidO)
-    .onSnapshot(
-      (s) => {
-        if (!s || !s.exists || RCS.id !== id) return;
-        const r = rcClean(s.data());
-        r && r.id === id && ((RCS.o = r), (RCS.ot = Date.now()), rcCheck());
-      },
-      () => {},
-    )),
-    clearInterval(RCS.iv),
-    (RCS.iv = setInterval(rcCheck, 1e3)));
-}
-function rcStart() {
-  ((GF.race = RCS), (GF.nx = 0), (GF.zn = 0), (RCS.md = 0), (RCS.done = 0), gfPlay());
-}
-function rcCheck() {
-  const o = RCS.o,
-    m = RCS.m;
-  if (!m || !o) return;
-  if (!RCS.go && "ch" === RCS.role && "ok" === o.st && "ch" === m.st) {
-    ((RCS.go = 1), rcStart());
-    return;
-  }
-  if (!RCS.go || RCS.done) return;
-  const md = RCS.md | 0,
-    stale = "run" === o.st && RCS.ot && Date.now() - RCS.ot > 25e3,
-    oE = "end" === o.st || "fin" === o.st || "x" === o.st || stale,
-    oF = "fin" === o.st,
-    mE = "end" === m.st || "fin" === m.st,
-    mF = "fin" === m.st;
-  let r = null;
-  (mF && oF
-    ? (r = m.ft <= o.ft ? "w" : "l")
-    : mF
-      ? (r = "w")
-      : oF
-        ? (r = "l")
-        : mE
-          ? o.d > m.d
-            ? (r = "l")
-            : oE && (r = m.d > o.d ? "w" : m.d === o.d ? "t" : "l")
-          : oE && md > o.d && (r = "w"),
-    r && rcEnd(r));
-}
-function rcEnd(r) {
-  if (RCS.done) return;
-  ((RCS.done = r), GF.rcStop && GF.rcStop());
-  let g = 0;
-  if ("w" === r) {
-    g = dmR("galac", 10);
-    g > 0 && scrGain(g);
-  }
-  const o = RCS.o || { d: 0 },
-    e = document.getElementById("gfov");
-  (e &&
-    ((e.innerHTML = `<div class="gfgo"><small>${"w" === r ? "Victoire !" : "t" === r ? "Égalité" : "Défaite"}</small><h2>${RCS.md | 0} m · ${o.d | 0} m</h2><p>Toi · ${esc(scrNm(RCS.opp))}</p>${"w" === r ? `<div class="gfgs"><div><b>+${g} 🫧</b><span>bulles gagnées</span></div></div>` : ""}<button class="btn" data-a="gfRcAgain">Revanche</button><button class="btn alt" data-a="gfQuit">Quitter</button></div>`),
-    e.classList.add("on")),
-    sfx("w" === r ? 880 : 200, 0.5),
-    vib([30, 40, 30]));
-}
-function rcWaitUI() {
-  const e = $("#gfrl");
-  e &&
-    (e.innerHTML = `<p class="note">Défi envoyé à <b>${esc(scrNm(RCS.opp))}</b>. La course démarre dès qu’il l’accepte (il doit ouvrir Galacfish).</p><button class="btn alt" data-a="gfRcX">Annuler</button>`);
-}
-async function rcList(n) {
-  const e = $("#gfrl");
-  if (!e) return;
-  if ("ch" === RCS.role && RCS.id && !RCS.go && RCS.m && "ch" === RCS.m.st) return rcWaitUI();
-  const a = st.get("soc:me", null);
-  if (!(SO.uid && SO.got && a && a.code)) {
-    ((e.innerHTML = `<p class="note">${"na" === SO.st ? "Connecte-toi dans l’onglet Social pour défier tes amis." : "Un instant…"}</p>`),
-      "na" === SO.st || SO.col || "conn" === SO.st || socInit(),
-      n < 8 && setTimeout(() => rcList(n + 1), 1500));
-    return;
-  }
-  const F = Object.keys(a.fr || {}).filter((k) => a.fr[k] > 0 && SO.P[k]);
-  if (!F.length) {
-    e.innerHTML = '<p class="note">Ajoute un ami dans l’onglet Social pour le défier.</p>';
-    return;
-  }
-  const d = await scrDb();
-  if (!d) return;
-  const now = Date.now(),
-    rows = await Promise.all(
-      F.slice(0, 10).map(async (k) => {
-        let th = null,
-          mi = null;
-        try {
-          const s = await d.collection("sc").doc(rcGid(k, k)).get();
-          s.exists && (th = rcClean(s.data()));
-        } catch (x) {}
-        try {
-          const s = await d.collection("sc").doc(rcGid(k, SO.uid)).get();
-          s.exists && (mi = rcClean(s.data()));
-        } catch (x) {}
-        return {
-          k,
-          inv: th && "ch" === th.st && now - th.at < 9e5 && (!mi || mi.id !== th.id),
-          sent: mi && "ch" === mi.st && now - mi.at < 9e5 && (!th || th.id !== mi.id),
-        };
-      }),
-    ),
-    el = $("#gfrl");
-  el &&
-    ((h) => {
-      el.dataset.h !== h && ((el.dataset.h = h), (el.innerHTML = h));
-    })(
-      rows
-        .map(({ k, inv, sent }) => {
-          const ac = inv ? "gfRcAc" : sent ? "gfRcWt" : "gfRcCh";
-          return `<div class="fr-i"><button class="fr-o" data-a="${ac}" data-v="${esc(k)}">${socAv(k)}<span class="fr-t"><b>${esc(scrNm(k))}</b><small>${inv ? "T’a défié !" : sent ? "Défi envoyé" : "Course de 1 000 m"}</small></span></button><div class="fr-b"><button class="sb${inv ? " buy" : ""}" data-a="${ac}" data-v="${esc(k)}">${inv ? "Relever" : sent ? "Attendre" : "Défier"}</button></div></div>`;
-        })
-        .join(""),
-    );
-}
-function rcFresh() {
-  for (const k of Object.keys(RCS)) delete RCS[k];
-}
-function rcBar() {
-  const g = $("#gfw");
-  g.classList.add("gfrace");
-  const d = document.createElement("div");
-  ((d.className = "gfrc"),
-    (d.innerHTML = '<div id="gfrt"></div><div class="gfrb"><i id="gfro"></i><i id="gfrm"></i></div>'),
-    g.appendChild(d));
-}
 let GFO = null;
 function gfBtn(k) {
   return document.querySelector(
@@ -65330,7 +65479,6 @@ function gfBtn(k) {
       m: "[data-a=gfAm]",
       l: ".gfl-n",
       a: "[data-a=gfAl]",
-      r: "[data-a=gfRc]",
       t: "[data-a=infBd]",
       f: "[data-a=gfSk]",
       u: "[data-a=gfRu]",
@@ -65652,7 +65800,6 @@ const gfRkOn = () => UNL() || st.get("gf:lv", 0) >= 100;
 const gfNW = (n) => (UNL() ? n : Math.min(n, Math.floor(st.get("gf:lv", 0) / 10) + 1));
 function gfUnl() {
   if (GF.zen) return [];
-  if (GF.race) return ["bulle"];
   const l = st.get("gf:lv", 0),
     u = UNL(),
     k = [];
@@ -65694,7 +65841,6 @@ function gfGame() {
     LB = GF.lb | 0,
     RK = GF.rkm | 0;
   const ZN = GF.zen | 0,
-    RC = GF.race || null,
     INF = GF.infm | 0,
     RKB = INF ? "gf:ib" : "gf:rkb";
   const BS = GFTH === "mer" ? GFBM : GFB,
@@ -65770,17 +65916,15 @@ function gfGame() {
         dead: 0,
         sY: 0,
         nextY: 0,
-        bi: RC
-          ? RC.w
-          : LB
-            ? GF.lw | 0
-            : SL > 100
-              ? gfXB()
-              : SL
-                ? Math.floor((SL - 1) / 10)
-                : ZN && GF.zwf != null
-                  ? GF.zwf
-                  : 0,
+        bi: LB
+          ? GF.lw | 0
+          : SL > 100
+            ? gfXB()
+            : SL
+              ? Math.floor((SL - 1) / 10)
+              : ZN && GF.zwf != null
+                ? GF.zwf
+                : 0,
         bt: 0,
         bannerT: 0,
         streak: 0,
@@ -65797,7 +65941,7 @@ function gfGame() {
         bs: null,
         zv: 1,
         lm: 0,
-        sd: RC ? RC.seed : Math.floor(Math.random() * 1e9),
+        sd: Math.floor(Math.random() * 1e9),
       }),
         (f = { x: W / 2, y: 0, vx: 0, a: 0, ph: 0, oy: 0, vy: 0 }),
         (S.by = 0),
@@ -65805,7 +65949,7 @@ function gfGame() {
         (S.nextY = f.y - 0.9 * H),
         (S.R = rng(S.sd)),
         (S.bk = 0),
-        (S.bNext = SL || LB || RC || (ZN && GF.zwf != null) ? 1e12 : (450 + 200 * S.R()) * 14));
+        (S.bNext = SL || LB || (ZN && GF.zwf != null) ? 1e12 : (450 + 200 * S.R()) * 14));
       for (let e = 0; e < 6; e++)
         S.nb.push({
           x: S.R() * W,
@@ -65844,8 +65988,6 @@ function gfGame() {
     dif = () =>
       SL
         ? Math.min(1, 0.06 + (0.94 * (gfL() - 1)) / 99)
-        : RC
-          ? Math.min(1, 0.15 + 0.03 * (S.ck | 0))
           : Math.min(ZN ? 0.25 : 1, S.dist / (RK ? 15e3 : 24e3)),
     gfGoal = () => 10 * Math.round(((300 + 58.56 * (gfL() - 1)) * (SL % 10 == 0 ? 1.3 : 1)) / 10),
     gfWn = () =>
@@ -65865,7 +66007,7 @@ function gfGame() {
               const q = 1 + (R() < 0.15 + 0.5 * d ? 1 : 0) + (R() < 0.25 * d ? 1 : 0);
               return q + (R() < Math.max(0, W / K / 400 - 1) * q ? 1 : 0);
             })(),
-        mv = (SL || RC ? d > 0.12 : S.dist > 3000) && R() < 0.25 + 0.35 * d;
+        mv = (SL ? d > 0.12 : S.dist > 3000) && R() < 0.25 + 0.35 * d;
       for (let e = 0; e < n; e++) {
         for (let t = 0; t < 24; t++) {
           const ty = b.pl[Math.floor(R() * b.pl.length)],
@@ -65973,7 +66115,7 @@ function gfGame() {
           const rr = R(),
             U = gfUnl();
           rr < 0.12 + 0.05 * d &&
-            (RC || S.dist > 1500) &&
+            S.dist > 1500 &&
             U.length &&
             S.pu.push({
               x: W * (0.15 + 0.7 * R()),
@@ -66069,8 +66211,7 @@ function gfGame() {
       (S.dead = 0),
       burst(f.x, f.y, 70, ["#bff6ff", "#ff8ad8", "#ffffff", "#7fe6ff"], 320),
       vib([30, 40, 60]),
-      gfDieSnd(),
-      RC && ((RCS.md = Math.floor(S.dist / 14)), rcPut({ st: "end", d: RCS.md }), rcCheck()));
+      gfDieSnd());
   }
   function win() {
     S.st = "won";
@@ -66116,15 +66257,6 @@ function gfGame() {
       $ov.classList.add("on"));
   }
   function over() {
-    if (RC) {
-      ((S.st = "over"),
-        ($cb.hidden = !0),
-        RCS.done ||
-          (($ov.innerHTML = `<div class="gfgo"><small>Ta course est terminée</small><h2>${RCS.md | 0} m</h2><p>En attente de ${esc(scrNm(RCS.opp))}…</p><button class="btn alt" data-a="gfQuit">Abandonner</button></div>`),
-          $ov.classList.add("on")),
-        rcCheck());
-      return;
-    }
     if (SL) {
       ((S.st = "over"), ($cb.hidden = !0));
       const g0 = dmR("galac", Math.floor(S.dust / 10));
@@ -66156,7 +66288,6 @@ function gfGame() {
       (S.dtk = dt),
       (FQ[0] += (1 - FQ[0]) * Math.min(1, 10 * dt) * ("launch" !== S.st)),
       (FQ[1] += (1 - FQ[1]) * Math.min(1, 10 * dt) * ("launch" !== S.st)));
-    if ("count" === S.st) return void rcCount(dt);
     if ("play" !== S.st && "dead" !== S.st && "lobby" !== S.st && "launch" !== S.st) return void (f.ph += dt);
     gfZ();
     const d = dif(),
@@ -66434,8 +66565,7 @@ function gfGame() {
       SL && "play" === S.st && S.dist >= 14 * gfGoal() && win(),
       "play" === S.st &&
         Math.floor(S.dist / 14) !== S.lm &&
-        ((S.lm = Math.floor(S.dist / 14)), ($di.textContent = S.lm + " m")),
-      RC && rcTick(dt));
+        ((S.lm = Math.floor(S.dist / 14)), ($di.textContent = S.lm + " m")));
   }
   function pop(t, px, py) {
     S.po.push({ t, x: px, y: py, l: 1 });
@@ -66451,7 +66581,7 @@ function gfGame() {
     c.setTransform(D, 0, 0, D, 0, 0);
     const bi = S.bi % BS.length,
       b = gfXl() ? GFXBIO : BS[bi],
-      nx = gfXl() ? GFXBIO : BS[(bi + 1) % (SL || LB || RC ? BS.length : gfNW(BS.length))],
+      nx = gfXl() ? GFXBIO : BS[(bi + 1) % (SL || LB ? BS.length : gfNW(BS.length))],
       tt = Math.max(0, Math.min(1, (S.dist - S.bNext + 560) / 560)),
       g = c.createLinearGradient(0, 0, 0, H);
     ((() => {
@@ -66757,52 +66887,10 @@ function gfGame() {
       $cb.style.transform = `translate(${f.x}px,${e}px) translate(-50%,-50%)`;
     }
   }
-  function rcCount(dt) {
-    ((f.ph += dt), (S.cn -= dt));
-    const n = Math.ceil(S.cn);
-    if (n !== S.cl) {
-      S.cl = n;
-      if (n > 0)
-        (($ov.innerHTML = `<div class="gfkt"><h2>${n}</h2><p>Course contre ${esc(scrNm(RC.opp))}<br>${RC.goal} m : le premier arrivé gagne.</p></div>`),
-          sfx(500 + 80 * (3 - n), 0.2));
-      else $ov.innerHTML = "";
-    }
-    if (S.cn <= 0) {
-      ((S.st = "play"),
-        $ov.classList.remove("on"),
-        ($ov.innerHTML = ""),
-        banner("Go !"),
-        sfx(900, 0.4),
-        (last = 0));
-    }
-  }
-  function rcTick(dt) {
-    const m = Math.floor(S.dist / 14);
-    RCS.md = m;
-    const o = RCS.o,
-      od = o ? ("fin" === o.st ? RC.goal : o.d | 0) : 0,
-      a = $("#gfrm"),
-      b = $("#gfro"),
-      t = $("#gfrt");
-    (a && (a.style.left = Math.min(100, (100 * m) / RC.goal) + "%"),
-      b && (b.style.left = Math.min(100, (100 * od) / RC.goal) + "%"),
-      t && (t.textContent = "Toi " + m + " m · " + scrNm(RC.opp) + " " + od + " m"));
-    if ("play" === S.st) {
-      if (m >= RC.goal) {
-        ((S.st = "won"),
-          (ptr.on = 0),
-          (RCS.md = RC.goal),
-          rcPut({ st: "fin", d: RC.goal, ft: Date.now() }),
-          rcCheck());
-        return;
-      }
-      ((S.pt = (S.pt || 0) - dt), S.pt <= 0 && ((S.pt = 1.1), rcPut({ st: "run", d: m })));
-    }
-  }
   function gfWkOn() {
     if (SL) return SL > 100 ? SL > 101 : (SL - 1) % 10 >= 4;
     if (ZN && GF.zwf != null) return !!GF.zsf;
-    if (LB || RC || !S) return !0;
+    if (LB || !S) return !0;
     return UNL() || st.get("gf:lv", 0) >= (S.bi % 10) * 10 + 4;
   }
   function gfHint() {
@@ -68545,7 +68633,7 @@ function gfGame() {
       if ("ready" === S.st) {
         ((S.st = "play"), $ov.classList.remove("on"), ($ov.innerHTML = ""), banner(gfBn()));
       }
-      if ("pause" === S.st || "count" === S.st) return;
+      if ("pause" === S.st) return;
       ((ptr.on = 1),
         (ptr.x0 = e.clientX),
         (ptr.f0 = f.x),
@@ -68606,7 +68694,7 @@ function gfGame() {
         v && !ptr.ky && (f.vy = 0));
     },
     vis = () => {
-      document.hidden && "play" === S.st && !RC && act.gfPause();
+      document.hidden && "play" === S.st && act.gfPause();
     },
     rs = () => fit(),
     W$ = $("#gfw"),
@@ -68641,6 +68729,7 @@ function gfGame() {
       ((GF.launch = null),
         arretsIn.splice(1).forEach((f) => f()),
         document.removeEventListener("visibilitychange", vis),
+        removeEventListener("blur", pu),
         removeEventListener("resize", rs));
     }),
     (GF.again = () => {
@@ -68691,22 +68780,11 @@ function gfGame() {
     }),
     reset(),
     LB && ((S.st = "lobby"), ($ov.innerHTML = ""), $ov.classList.remove("on")),
-    RC &&
-      ((S.st = "count"),
-      (S.cn = 3.4),
-      (S.cl = 0),
-      ($ov.innerHTML = ""),
-      $ov.classList.add("on"),
-      (GF.rcStop = () => {
-        ((S.st = "over"), (ptr.on = 0), ($cb.hidden = !0));
-      }),
-      rcBar()),
     // pour le tutoriel (games/galacfish/tuto.js) : état, poisson à l’écran
     (window.GFTU = () =>
       document.body.contains(cv) && {
         st: S.st,
         dist: S.dist,
-        rc: !!RC,
         zen: !!ZN,
         x: f.x,
         // protégé pendant le tutoriel (le poisson clignote, comme après un choc)
@@ -68945,132 +69023,8 @@ setTimeout(
       gfQuit: () => {
         (gfStop(), gfHub());
       },
-      gfRc: () => {
-        const p = $("#gflp");
-        if (!p) return;
-        if (!p.hidden && "r" === p.dataset.k) return void gfCls(p);
-        ((p.dataset.k = "r"),
-          (p.hidden = !1),
-          p.classList.remove("out"),
-          (p.innerHTML = '<h3>Course en ligne</h3><div id="gfrl"><p class="note">Un instant…</p></div>'),
-          rcList(0));
-      },
-      gfRcCh: async (o) => {
-        if (!SOK.test(o) || !SO.uid || !SO.got) return gToast("Connecte-toi d’abord dans l’onglet Social.");
-        (rcOff(), rcFresh());
-        const id = rcIds(),
-          seed = 1 + Math.floor(999999998 * Math.random()),
-          w = Math.floor(10 * Math.random());
-        Object.assign(RCS, {
-          id,
-          seed,
-          w,
-          goal: 1e3,
-          opp: o,
-          role: "ch",
-          gid: rcGid(o, SO.uid),
-          gidO: rcGid(o, o),
-          md: 0,
-          m: {
-            k: "gfr",
-            id,
-            seed,
-            w,
-            goal: 1e3,
-            st: "ch",
-            d: 0,
-            n: scrNm(SO.uid),
-            at: Date.now(),
-            t: Date.now(),
-          },
-        });
-        const p = $("#gflp");
-        (p &&
-          ((p.dataset.k = "r"),
-          (p.hidden = !1),
-          p.classList.remove("out"),
-          (p.innerHTML = '<h3>Course en ligne</h3><div id="gfrl"></div>')),
-          rcWaitUI(),
-          await rcPut({}),
-          socInv(o, "galac"),
-          rcWatch());
-      },
-      gfRcWt: async (o) => {
-        try {
-          const d = await scrDb(),
-            s = await d.collection("sc").doc(rcGid(o, SO.uid)).get(),
-            m = s.exists && rcClean(s.data());
-          if (!m || "ch" !== m.st) return act.gfRcCh(o);
-          (rcOff(),
-            rcFresh(),
-            Object.assign(RCS, {
-              id: m.id,
-              seed: m.seed,
-              w: m.w,
-              goal: m.goal,
-              opp: o,
-              role: "ch",
-              gid: rcGid(o, SO.uid),
-              gidO: rcGid(o, o),
-              md: 0,
-              m,
-            }),
-            rcWaitUI(),
-            rcWatch());
-        } catch (e) {
-          gToast("Connexion impossible pour l’instant.");
-        }
-      },
-      gfRcAc: async (o) => {
-        try {
-          const d = await scrDb(),
-            s = await d.collection("sc").doc(rcGid(o, o)).get(),
-            h = s.exists && rcClean(s.data());
-          if (!h || "ch" !== h.st || Date.now() - h.at > 9e5) return gToast("Ce défi a expiré.");
-          (rcOff(),
-            rcFresh(),
-            Object.assign(RCS, {
-              id: h.id,
-              seed: h.seed,
-              w: h.w,
-              goal: h.goal,
-              opp: o,
-              role: "ac",
-              gid: rcGid(o, SO.uid),
-              gidO: rcGid(o, o),
-              md: 0,
-              go: 1,
-              o: h,
-              ot: Date.now(),
-              m: {
-                k: "gfr",
-                id: h.id,
-                seed: h.seed,
-                w: h.w,
-                goal: h.goal,
-                st: "ok",
-                d: 0,
-                n: scrNm(SO.uid),
-                at: Date.now(),
-                t: Date.now(),
-              },
-            }),
-            await rcPut({}),
-            rcWatch(),
-            rcStart());
-        } catch (e) {
-          gToast("Connexion impossible pour l’instant.");
-        }
-      },
-      gfRcX: () => {
-        (RCS.m && rcPut({ st: "x" }), rcOff(), rcFresh(), rcList(0));
-      },
-      gfRcAgain: () => {
-        const o = RCS.opp;
-        (gfStop(), gfHub(), o && setTimeout(() => act.gfRcCh(o), 150));
-      },
       gfPause: () => {
-        GF.pause && !GF.race && GF.pause();
+        GF.pause && GF.pause();
       },
       gfRes: () => {
         GF.res && GF.res();
@@ -69095,7 +69049,7 @@ function scrHub(K) {
     `<div class="top stk">${bk("home")}<div class="chip">🫧 ${FLX()}</div></div><details class="glass story pt-scrabble gdet"${!1 !== window.GDO ? " open" : ""}><summary><i>${gSv(T)}</i><h2>La partie du soir</h2><span class="gdc" aria-hidden="true"></span></summary><p>Pose des mots sur le plateau avec les sept lettres de ton chevalet. En mode Normal, affronte l’IA : elle devient plus forte à chaque niveau. En mode Social, joue avec un ami ou un inconnu, chacun son tour, plusieurs parties à la fois si tu veux. Chaque mot rapporte 2 🫧 ; à la fin, le gagnant reçoit 10 🫧 et l’autre 2 🫧. Pas d’indices ici.</p></details><div class="opts">` +
     (S
       ? `<section class="rc rcx pt-scrabble scso" data-g="Ⓛ"><div class="rc-ic">${gSv(T)}</div><div class="rc-t"><small>Social</small><b>${mm ? "Recherche en cours" : "Parties en ligne"}</b><span>${esc(SC.mmMsg || (mm ? "Tu seras prévenu(e) dès que quelqu’un te rejoint, même plus tard." : "Avec un ami ou un joueur au hasard, plusieurs parties à la fois."))}</span></div><div class="scbt">${mm ? `<button class="rc-go" data-a="scrMMx">Annuler la recherche</button>` : `<button class="rc-go" data-a="scrMM"${SC.mmBusy ? " disabled" : ""}>Chercher une partie</button>`}<button class="rc-go${SC.pick ? " on" : ""}" data-a="scrPick">${SC.pick ? "Fermer" : "Jouer avec un ami"}</button></div><div id="scrh" class="scrh"></div>${seg}</section>`
-      : `<section class="rc rcx pt-scrabble" data-g="Ⓛ"><div class="rc-ic">${gSv(T)}</div><div class="rc-t"><small>${on ? "Continuer" : "Commencer"}</small><b>Niveau ${L}</b><span>${on ? "Partie en cours · " + G.s[G.p.indexOf("me")] + " – " + G.s[G.p.indexOf("ia")] : W ? W + " niveau" + (W > 1 ? "s" : "") + " terminé" + (W > 1 ? "s" : "") : "Aucun niveau terminé"}</span></div><button class="rc-go" data-a="scrIa">Jouer${go}</button>${seg}${UNL() ? '<div class="golv"><label>Aller au niveau <input id="golv" type="number" min="1" inputmode="numeric" placeholder="ex. 120"></label><button class="rc-go" data-a="scrGo">Jouer</button></div>' : ""}</section>`) +
+      : `<section class="rc rcx pt-scrabble" data-g="Ⓛ"><div class="rc-ic">${gSv(T)}</div><div class="rc-t"><small>${on ? "Continuer" : "Commencer"}</small><b>Niveau ${L}</b><span>${on ? "Partie en cours · " + G.s[G.p.indexOf("me")] + " – " + G.s[G.p.indexOf("ia")] : W ? W + " niveau" + (W > 1 ? "x" : "") + " terminé" + (W > 1 ? "s" : "") : "Aucun niveau terminé"}</span></div><button class="rc-go" data-a="scrIa">Jouer${go}</button>${seg}${UNL() ? '<div class="golv"><label>Aller au niveau <input id="golv" type="number" min="1" inputmode="numeric" placeholder="ex. 120"></label><button class="rc-go" data-a="scrGo">Jouer</button></div>' : ""}</section>`) +
     `</div>${S ? "" : `<div id="scrh"></div>`}`),
     S &&
       (SO.col || "conn" === SO.st || socInit(),
@@ -76219,6 +76173,8 @@ function chSyncGame(e) {
     a = t && t.id === e.id && t.mv.length === e.mv.length;
   (CH.busy && a) ||
     ((CH.g = e),
+    /* revanche lancée par l’ami : le gain de la partie d’avant ne s’affiche plus */
+    t && t.id !== e.id && (CH.pay = ""),
     a ||
       ((CH.t0 = Date.now()),
       (CH.sel = -1),
@@ -78515,7 +78471,7 @@ function soHub() {
     })(),
     a = st.get("sol:sv", null),
     s = st.get("sol:inf", 0);
-  ((app.innerHTML = `<div class="top stk">${bk("home")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story pt-solitaire"><i>♠</i><h2>La patience</h2><p>Le solitaire classique, au calme : range les cartes par couleur de l’as au roi. Touche une carte pour qu’elle trouve sa place toute seule. Toutes les donnes ont une solution.</p></section>\n ${a && a.g ? `<section class="glass play"><h2>Partie en cours</h2><p class="note" style="margin:0 0 12px">${"lv" === a.mode ? "Niveau " + (a.lv + 1) : "Mode infini"} · ${a.g.mv} coups</p><div class="chrow"><button class="btn" data-a="soRes">Reprendre</button><button class="btn alt" data-a="soDrop">Laisser tomber</button></div></section>` : ""}\n <section class="glass play"><h2>Mode infini</h2><p class="note" style="margin:0 0 12px">Une nouvelle donne au hasard à chaque partie. ${s ? s + " partie" + (s > 1 ? "s" : "") + " gagnée" + (s > 1 ? "s" : "") + "." : ""} +2 🫧 par victoire.</p><button class="btn chgo" data-a="soInf">Jouer</button></section>\n <section class="glass play"><h2>Niveaux</h2>${UNL() ? '<div class="golv"><label>Aller au niveau <input id="golv" type="number" min="1" inputmode="numeric" placeholder="ex. 1203"></label><button class="rc-go" data-a="soGo">Jouer</button></div>' : ""}<p class="note" style="margin:0 0 12px">${e.length ? e.length + " niveau" + (e.length > 1 ? "s" : "") + " terminé" + (e.length > 1 ? "s" : "") : "Aucun niveau terminé"} · de plus en plus coriaces</p><button class="btn chgo" data-a="soLv" data-v="${t}">Niveau ${t + 1}</button></section>`),
+  ((app.innerHTML = `<div class="top stk">${bk("home")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story pt-solitaire"><i>♠</i><h2>La patience</h2><p>Le solitaire classique, au calme : range les cartes par couleur de l’as au roi. Touche une carte pour qu’elle trouve sa place toute seule. Toutes les donnes ont une solution.</p></section>\n ${a && a.g ? `<section class="glass play"><h2>Partie en cours</h2><p class="note" style="margin:0 0 12px">${"lv" === a.mode ? "Niveau " + (a.lv + 1) : "Mode infini"} · ${a.g.mv} coups</p><div class="chrow"><button class="btn" data-a="soRes">Reprendre</button><button class="btn alt" data-a="soDrop">Laisser tomber</button></div></section>` : ""}\n <section class="glass play"><h2>Mode infini</h2><p class="note" style="margin:0 0 12px">Une nouvelle donne au hasard à chaque partie. ${s ? s + " partie" + (s > 1 ? "s" : "") + " gagnée" + (s > 1 ? "s" : "") + "." : ""} +2 🫧 par victoire.</p><button class="btn chgo" data-a="soInf">Jouer</button></section>\n <section class="glass play"><h2>Niveaux</h2>${UNL() ? '<div class="golv"><label>Aller au niveau <input id="golv" type="number" min="1" inputmode="numeric" placeholder="ex. 1203"></label><button class="rc-go" data-a="soGo">Jouer</button></div>' : ""}<p class="note" style="margin:0 0 12px">${e.length ? e.length + " niveau" + (e.length > 1 ? "x" : "") + " terminé" + (e.length > 1 ? "s" : "") : "Aucun niveau terminé"} · de plus en plus coriaces</p><button class="btn chgo" data-a="soLv" data-v="${t}">Niveau ${t + 1}</button></section>`),
     window.scrollTo(0, 0));
 }
 let soAO = !1;
@@ -81902,11 +81858,11 @@ function znStats() {
 }
 function znDone(min) {
   const s = znStats(),
-    d = today;
+    d = new Date().toLocaleDateString("sv"); // pas « today », figé à l'ouverture : l'app reste souvent ouverte après minuit
   s.m = (s.m || 0) + min;
   s.n = (s.n || 0) + 1;
   if (s.d !== d) {
-    const y = new Date(Date.now() - 864e5).toLocaleDateString("sv");
+    const y = jourHier();
     s.s = s.d === y ? (s.s || 0) + 1 : 1;
     s.d = d;
   }
@@ -87310,6 +87266,7 @@ const CHA = {
   chOpen: (e) => chOpenNet(e),
   chInv: async (e) => {
     if (!SO.uid || CH.nw) return;
+    CH.subs[e] || (CH.err[e] = 0);
     chWatch(e);
     const t = CH.subs[e];
     if (!t) return;
@@ -87317,6 +87274,10 @@ const CHA = {
     try {
       await t.p;
     } catch (e) {}
+    /* attendre la partie enregistrée avant d’en créer une : sinon, app tout juste ouverte, une partie en cours était
+       remplacée par une nouvelle */
+    for (let i = 0; i < 45 && !CH.got[e] && !CH.err[e]; i++) await new Promise((r) => setTimeout(r, 200));
+    if (!CH.got[e]) return ((CH.nw = !1), chOpenNet(e));
     const a = CH.G[e];
     if (a && !chRes(a)) return ((CH.nw = !1), chOpenNet(e));
     const s = CH.cfg.col || (Math.random() < 0.5 ? 1 : -1),
@@ -104318,10 +104279,12 @@ function pePlay() {
       },
       { cible: o },
     ));
-  const x = () => S(!1);
+  // écouté sur toute la fenêtre : à retirer quand l'écran de pêche est fermé, sinon il s'en ajoute un à chaque partie
+  let finX = null;
+  const x = () => (a.isConnected ? S(!1) : finX && finX());
   // pour le tutoriel (games/peche/tuto.js) : étape de la ligne (idle, cast, wait, bite, reel), poisson qui tire
   window.PETU = () => t() && { st: l.st, pull: !!l.pull };
-  (Input.sur("lacher", x, { annulation: !0 }),
+  ((finX = Input.sur("lacher", x, { annulation: !0 })),
     Object.assign(act, {
       peAct: () => {
         t() &&
@@ -105452,13 +105415,14 @@ const TL = [
     ],
   },
 ];
-/* Niveaux de fêtes 11 à 20 : dessins de Noël, fils générés en arbre dans la silhouette */
+/* Niveaux de fêtes 11 à 20 : dessins de Noël, fils générés en arbre dans la silhouette (cases reliées par un côté,
+   pas en diagonale : sinon le fil s’arrête et la grille reste presque vide) */
 (() => {
   const M = [
     ["Sapin", "un sapin", ["...x...", "..xxx..", ".xxxxx.", "..xxx..", ".xxxxx.", "xxxxxxx", "...x..."]],
     ["Bonhomme", "un bonhomme de neige", ["..xxx..", "..xxx..", "...x...", ".xxxxx.", ".xxxxx.", ".xxxxx.", "..xxx.."]],
-    ["Sucre d’orge", "un sucre d’orge", ["..xxx..", ".x...x.", ".x...x.", ".....x.", ".....x.", ".....x.", ".....x."]],
-    ["Cadeau", "un cadeau", [".x...x.", "..x.x..", "xxxxxxx", "x..x..x", "xxxxxxx", "x..x..x", "xxxxxxx"]],
+    ["Sucre d’orge", "un sucre d’orge", ["..xxx..", ".xx.xx.", ".x...x.", ".....x.", ".....x.", ".....x.", ".....x."]],
+    ["Cadeau", "un cadeau", [".xx.xx.", "..xxx..", "xxxxxxx", "x..x..x", "xxxxxxx", "x..x..x", "xxxxxxx"]],
     ["Flocon", "un flocon de Noël", ["...x...", "x..x..x", "xx.x.xx", ".xxxxx.", "xx.x.xx", "x..x..x", "...x..."]],
     ["Bougie", "une bougie de l’Avent", ["...x...", "...x...", "..xxx..", "..x.x..", "..xxx..", "..x.x..", ".xxxxx."]],
     ["Clochette", "une clochette", ["...x...", "..xxx..", "..x.x..", ".xx.xx.", ".x...x.", "xxxxxxx", "...x..."]],
@@ -119347,7 +119311,7 @@ function buyCredit() {
   } catch (e) {}
   shToast("+" + s.toLocaleString("fr-CA") + " 🫧 — merci énormément pour ton soutien !");
   try {
-    schedulePush();
+    schedulePush(1);
   } catch (e) {}
 }
 ((act.shopBuy = async (e) => {
@@ -119461,7 +119425,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2045 · gs1298";
+const APPV = "v2049 · gs1302";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -120135,11 +120099,19 @@ function plStart(e) {
     "chess" === t
       ? ((st.set("sg:sel", "chess"), act.open("jeuxsociete")), s(() => act.chDlg(a), 80))
       : "scrabble" === t
-        ? (act.scrOpen(a),
-          s(() => {
-            const e = SC.G[a];
-            SC.fid !== a || (e && !e.e) || act.scNew();
-          }, 1e3))
+        ? (SC.subs[a] || (SC.err[a] = 0),
+          act.scrFrom(a), // installe Motuiles au besoin (avant : rien ne s’ouvrait si le jeu n’avait pas encore servi)
+          (() => {
+            // la partie enregistrée d’abord, puis une nouvelle seulement s’il n’y en a pas en cours
+            let n = 0;
+            const f = () => {
+              if (SC.fid !== a || "game" !== SC.scr) return;
+              if (!SC.got[a]) return void (++n < 45 && !SC.err[a] && s(f, 200));
+              const e = SC.G[a];
+              (e && !e.e) || act.scNew();
+            };
+            s(f, 1e3);
+          })())
         : "hoho" === t
           ? (act.open("hoho"),
             s(() => {
@@ -120147,7 +120119,7 @@ function plStart(e) {
             }, 80))
           : "airhockey" === t
             ? (act.open("airhockey"), s(() => act.ahAsk(a), 80))
-            : "galac" === t && (act.open("galac"), s(() => act.gfRcCh(a), 500));
+            : "galac" === t && cvPlus(t);
   }));
 
 const INFN = { g2048: 1, tetris: 1, planetes: 1, caches: 1, blocs: 1 };
@@ -120283,7 +120255,32 @@ const infSave = (e, t) => {
   } catch (e) {}
   return a;
 };
-let infLB = {};
+/* économie Firebase : un classement Global = 30 lectures. Gardé 15 min sur l'appareil (lb:c, jamais synchronisé) ;
+   mon nouveau record y est mis à jour ici, sans relire. */
+const LBMIN = 9e5;
+const infLB = (() => {
+  const o = {};
+  try {
+    const c = st.get("lb:c", null) || {};
+    Object.keys(c).forEach((k) => c[k] && Array.isArray(c[k].r) && c[k].t > 0 && c[k].t <= Date.now() && Date.now() - c[k].t < LBMIN && (o[k] = c[k]));
+  } catch (e) {}
+  return o;
+})();
+const infLBg = () => {
+  const o = {};
+  Object.keys(infLB).forEach((k) => infLB[k].r && Date.now() - infLB[k].t < LBMIN && (o[k] = infLB[k]));
+  st.set("lb:c", o);
+};
+/* ma ligne après l'envoi (s > 0) ou le retrait (s = 0) de mon score */
+function infLBmoi(k, s, n) {
+  const c = infLB[k],
+    id = window.__fb && window.__fb.id;
+  if (!c || !c.r || !id) return;
+  const L = c.r.filter((e) => e && e.id !== id);
+  s > 0 && L.push({ id, s: Math.floor(s), n });
+  c.r = L.sort((a, b) => b.s - a.s).slice(0, 30);
+  infLBg();
+}
 let infLBp = {};
 let infLbBusy = !1;
 const infLbOn = () => !!(window.__fb && window.__fb.lbPut && window.__fb.u);
@@ -120300,8 +120297,7 @@ async function infLbSync() {
           try {
             (n ? await window.__fb.lbPut(s, e[s], t) : await window.__fb.lbDel(s),
               (a[s] = n),
-              (infLB = {}),
-              (infLBp = {}));
+              infLBmoi(s, n ? e[s] : 0, t));
           } catch (e) {}
       }
       st.set("inf:ls", a);
@@ -120405,7 +120401,8 @@ function infBoard(e, t) {
   const o = {
       g2048: "2048",
       tetris: "Tèconta",
-      planetes: "Planètes · " + ("o" === infKey(e) ? "Orbite" : "Classique"),
+      planetes: "Planètes · " + ({ o: "Orbite", u: "Sous l’eau" }[infKey(e)] || "Classique"),
+      blocs: "Enligne-bloc · Mode infini",
       caches: "Mots cachés · Cascade",
       galac: "Galacfish · Mode infini",
       solitaire: "Solitaire · Mode rapide",
@@ -120433,13 +120430,13 @@ function infBoard(e, t) {
       ? `${infList(t.map((e, t) => `<li><i>${t + 1}</i><span>${e.t ? new Date(e.t).toLocaleDateString("fr", { day: "numeric", month: "short" }) : "—"}</span><b>${SF(e.s)}${U}</b></li>`))}`
       : lk
         ? '<p class="note">🔒 Termine le mode histoire (niveau 100) pour débloquer l’affichage de tes scores.</p>'
-        : '<p class="note">Aucun score pour l’instant : lance une partie${G==="solitaire"?" rapide":" infinie"}.</p>';
+        : `<p class="note">Aucun score pour l’instant : lance une partie${G === "solitaire" ? " rapide" : " infinie"}.</p>`;
   } else if ("w" === t && window.__fb && window.__fb.lbTop) {
     infLbSync();
     const t = infKeyP(e),
       a = infLB[t];
     window.__fb.u
-      ? !a || Date.now() - a.t > 6e4
+      ? !a || Date.now() - a.t > (a.r ? LBMIN : 6e4)
         ? ((r = '<p class="note">Chargement du classement…</p>'),
           infLBp[t] ||
             ((infLBp[t] = 1),
@@ -120448,6 +120445,7 @@ function infBoard(e, t) {
               .then(
                 (e) => {
                   infLB[t] = { t: Date.now(), r: e };
+                  infLBg();
                 },
                 () => {
                   infLB[t] = { t: Date.now(), r: null };
@@ -120569,7 +120567,7 @@ function anaArea() {
     );
     return `<div class="rcx-b"><div class="rcx-r"><div class="rcx-t"><small>Mode Anagramme 🔒</small><span>Débloqué au niveau 12 · tu en es au niveau ${Math.max(1, e + 1)}</span></div></div></div>`;
   }
-  return `<div class="rcx-b"><div class="rcx-r"><div class="rcx-t"><small>Mode Anagramme</small><span>${t ? t + " niveau" + (t > 1 ? "s" : "") + " terminé" + (t > 1 ? "s" : "") : "Aucun niveau terminé"}</span></div><button class="rc-go" data-a="open" data-v="ana">${t ? "Continuer" : "Jouer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>`;
+  return `<div class="rcx-b"><div class="rcx-r"><div class="rcx-t"><small>Mode Anagramme</small><span>${t ? t + " niveau" + (t > 1 ? "x" : "") + " terminé" + (t > 1 ? "s" : "") : "Aucun niveau terminé"}</span></div><button class="rc-go" data-a="open" data-v="ana">${t ? "Continuer" : "Jouer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>`;
 }
 function wdArea(e) {
   const t = anaOn(),
@@ -120689,7 +120687,7 @@ let PF = null;
 const prefs = () =>
   PF ||
   (PF = (() => {
-    const e = st.get("set", {}),
+    const e = st.get("set", {}) || {},
       t = Object.assign({}, DEF, e);
     return (22 !== e.m && ((t.breath = !1), (t.m = 22), st.set("set", t)), t);
   })());
@@ -121232,7 +121230,7 @@ const WDIC = {
   n: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   r: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
 };
-const wdHier = () => new Date(Date.now() - 864e5).toLocaleDateString("sv");
+const wdHier = () => jourHier();
 const wdNuit = () => {
   try {
     return aqSky().s < 0.5;
@@ -121278,7 +121276,20 @@ function wdMien(j) {
 const wdDe = (p, d) => [p.w, p.wy].find((w) => w && w.d === d && !w.x) || null;
 /* Classement Global (v1971) : lu dans wd/<langue>_<date> (tous les joueurs en « Global »), plus seulement parmi les
    profils déjà connus du Social (amis, demandes d'amis). Repli sur l'ancienne liste si la lecture est refusée. */
-const WDG = {};
+/* économie Firebase : 30 lectures par classement. Gardé 15 min (Hier : 30 min) sur l'appareil (wd:gc, jamais synchronisé) */
+const WDG = (() => {
+  const o = {};
+  try {
+    const c = st.get("wd:gc", null) || {};
+    [wToday(), wdHier()].forEach((d) =>
+      ["fr", "en"].forEach((l) => {
+        const x = c[l + "_" + d];
+        x && Array.isArray(x.L) && x.t > 0 && x.t <= Date.now() && (o[l + "_" + d] = { t: x.t, b: 0, L: x.L, e: 0 });
+      }),
+    );
+  } catch (e) {}
+  return o;
+})();
 const wdGOn = () => !!(window.__fb && window.__fb.wdTop && window.__fb.u);
 const wdGCle = (d) => {
   let l = "fr";
@@ -121291,12 +121302,20 @@ function wdGLire(d) {
   if (!wdGOn()) return null;
   const k = wdGCle(d),
     c = WDG[k],
-    age = d === wToday() ? 18e4 : 18e5;
+    age = c && c.e ? 18e4 : d === wToday() ? 9e5 : 18e5;
   if (!c || (!c.b && Date.now() - c.t > age)) {
     const o = (WDG[k] = { t: Date.now(), b: 1, L: c && c.L, e: c && c.e });
     window.__fb
       .wdTop(k)
-      .then((L) => ((o.L = Array.isArray(L) ? L : []), (o.e = 0)))
+      .then((L) => {
+        ((o.L = Array.isArray(L) ? L : []), (o.e = 0));
+        const g = {};
+        [wToday(), wdHier()].forEach((j) => {
+          const x = WDG[wdGCle(j)];
+          x && x.L && !x.e && (g[wdGCle(j)] = { t: x.t, L: x.L });
+        });
+        st.set("wd:gc", g);
+      })
       .catch(() => (o.e = 1))
       .then(() => {
         o.b = 0;
@@ -121340,7 +121359,7 @@ async function wdGSync() {
       if (v === (fait[k] || "")) continue;
       if (!x && !fait[k]) continue;
       try {
-        (x ? await window.__fb.wdPut(k, x) : await window.__fb.wdDel(k), x ? (fait[k] = v) : delete fait[k], delete WDG[k]);
+        (x ? await window.__fb.wdPut(k, x) : await window.__fb.wdDel(k), x ? (fait[k] = v) : delete fait[k]);
       } catch (e) {}
     }
     Object.keys(fait).forEach((k) => {
@@ -124988,7 +125007,7 @@ function aqBuy(e) {
       if (!aqDup(e)) return msg("Tu as déjà ce décor.");
       if (aqDecN(s) >= aqMaxD()) return msg("L’aquarium est plein (" + aqMaxD() + " décors max) : retire d’abord un décor.");
       if (!spend(e.p)) return;
-      return ((s.dc = s.dc || {}), (s.dc[a] = (s.dc[a] || 0) + 1), aqSave(s), aquaRefresh(), msg("✦ " + e.n + " : une copie de plus."), sfx(740, 0.3));
+      return ((s.dc = s.dc || {}), (s.dc[a] = (s.dc[a] || 0) + 1), ((s.dct = s.dct || {})[a] = Date.now()), aqSave(s), aquaRefresh(), msg("✦ " + e.n + " : une copie de plus."), sfx(740, 0.3));
     }
     if (!spend(e.p)) return;
     ((s.d[a] = aqDecN(s) >= aqMaxD() ? 0 : 1), aqSave(s), aquaRefresh(), msg("✦ " + e.n + " ajouté" + (s.d[a] ? "." : " (aquarium plein : " + aqMaxD() + " décors max, il est en réserve).")));
@@ -125773,7 +125792,11 @@ function aqPipeClose() {
    Types : n = nombre ou vrai/faux (le plus grand ; -1 « Revoir le tutoriel » n'est jamais écrasé)
            u = liste (union)   o = objet ou tableau de nombres (le plus grand par case)
            w = { own, cur } styles achetés (union des own)   i = records inf:<jeu> (30 meilleurs par clé)
-           r = le plus récent gagne (heure locale sync:kt) : sac de pêche, style choisi, séances…
+           r = le plus récent gagne (heure locale sync:kt) : sac de pêche, style choisi…
+           e = étoiles par niveau (la plus grande par case)   m = séances de méditation (totaux les plus grands,
+           série du jour le plus récent)   j = jardin (le plus avancé, xp ; à égalité le plus récent)
+           r, e, m et j voyagent avec leur heure : [valeur, heure]. Avant, e, m et j suivaient « r » : un jardin vide
+           ouvert sur un autre appareil effaçait le vrai.
    Compteurs (Motuiles coups, Carcaché manches…) : le plus grand, donc deux appareils joués en même temps
    ne s'additionnent pas ; aucun ne recule. */
 const KXT = [
@@ -125785,19 +125808,23 @@ const KXT = [
   [/^(rc:niv|rc:inf|bi:w)$/, "o"],
   [/^(scr:sk|ch:sk|fl:sk)$/, "w"],
   [/^inf:(?!ls$|sh$)[a-z0-9_]+$/, "i"],
-  [/^(pe:bag|pe:cmd|pe:wd|zn:st|bi:skin|ah:skin|gf:sk|gf:bd|gf:st|nb:st|wd:fd|sty:s|jd)$/, "r"],
+  [/^(pe:bag|pe:cmd|pe:wd|bi:skin|ah:skin|gf:sk|gf:bd|wd:fd|sty:s)$/, "r"],
+  [/^(gf:st|nb:st)$/, "e"],
+  [/^zn:st$/, "m"],
+  [/^jd$/, "j"],
 ];
 const kxType = (k) => {
   for (const [re, t] of KXT) if (re.test(k)) return t;
   return "";
 };
+const kxH = (t) => /^[remj]$/.test(t); // types qui voyagent avec leur heure
 const KX = (() => {
   const num = (v) => (true === v ? 1 : false === v || null == v ? 0 : +v);
   const isNum = (v) => "boolean" == typeof v || ("number" == typeof v && isFinite(v));
   const obj = (v) => v && "object" == typeof v;
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /* fusion de la valeur locale l et d'une valeur reçue v selon le type ; renvoie la nouvelle valeur locale */
-  function fus(t, l, v) {
+  function fus(t, l, v, tl, tv) {
     if (null == v) return l;
     if (null == l) return "r" === t ? l : v;
     switch (t) {
@@ -125817,6 +125844,24 @@ const KX = (() => {
         const r = Object.assign({}, l);
         Object.entries(v).forEach(([k, x]) => isNum(x) && (!isNum(r[k]) || num(x) > num(r[k])) && (r[k] = x));
         return r;
+      }
+      case "e":
+        return fus("o", l, v);
+      case "m": {
+        // m, n = totaux ; d, s = dernier jour et série : ceux du jour le plus récent
+        const g = (k) => Math.max(+l[k] || 0, +v[k] || 0),
+          a = String(l.d || ""),
+          b = String(v.d || ""),
+          x = b > a ? v : l, // le jour le plus récent
+          y = b > a ? l : v,
+          suite = Math.round((Date.parse(x.d) - Date.parse(y.d)) / 864e5) === 1, // séances deux jours de suite, sur deux appareils
+          c = a === b ? { d: a, s: g("s") } : { d: x.d, s: Math.max(+x.s || 0, suite ? (+y.s || 0) + 1 : 0) };
+        return Object.assign({}, l, c, { m: g("m"), n: g("n") });
+      }
+      case "j": {
+        const a = +l.xp || 0,
+          b = +v.xp || 0;
+        return b > a || (b === a && tv > tl) ? v : l;
       }
       case "w": {
         if (!obj(l) || !obj(v)) return l;
@@ -125847,7 +125892,7 @@ const KX = (() => {
   return {
     /* heure de la dernière modif locale d'une clé « r » (appelé par onSet) */
     touch(k) {
-      if ("r" !== kxType(k)) return;
+      if (!kxH(kxType(k))) return;
       const m = Object.assign({}, st.get("sync:kt", {}) || {});
       m[k] = Date.now();
       st.set("sync:kt", m);
@@ -125857,12 +125902,13 @@ const KX = (() => {
         T = st.get("sync:kt", {}) || {};
       keys().forEach((k) => {
         const v = st.get(k, null);
-        null != v && (o[k] = "r" === kxType(k) ? [v, +T[k] || 0] : v);
+        null != v && (o[k] = kxH(kxType(k)) ? [v, +T[k] || 0] : v);
       });
       return o;
     },
-    /* L = documents kx des autres appareils ; renvoie le nombre de clés changées ici */
-    apply(L) {
+    /* L = documents kx des autres appareils ; renvoie le nombre de clés changées ici
+       premier : l'appareil rejoint le compte ; son sac de pêche est réuni à celui du compte au lieu de le remplacer */
+    apply(L, premier) {
       let n = 0;
       const T = Object.assign({}, st.get("sync:kt", {}) || {});
       L.forEach((x) => {
@@ -125874,8 +125920,19 @@ const KX = (() => {
             let r;
             if ("r" === t) {
               if (!Array.isArray(v) || null == v[0]) return;
-              if (null != l && (+v[1] || 0) <= (+T[k] || 0)) return;
-              ((r = v[0]), (T[k] = +v[1] || 0));
+              const tl = +T[k] || 0,
+                tv = +v[1] || 0;
+              if (premier && "pe:bag" === k && obj(l)) ((r = fus("o", l, v[0])), (T[k] = Math.max(tl, tv) + 1));
+              else {
+                if (null != l && tv <= tl) return;
+                ((r = v[0]), (T[k] = tv));
+              }
+            } else if (kxH(t)) {
+              if (!Array.isArray(v) || !obj(v[0])) return;
+              const tl = +T[k] || 0,
+                tv = +v[1] || 0;
+              r = obj(l) ? fus(t, l, v[0], tl, tv) : v[0];
+              tv > tl && (T[k] = tv);
             } else r = fus(t, l, v);
             eq(r, l) || (st.set(k, r), n++);
           });
@@ -125892,6 +125949,7 @@ const Sy = {
   col: null,
   ref: null,
   me: "",
+  uid: "",
   unsub: null,
   synced: !1,
   busy: !1,
@@ -126086,6 +126144,14 @@ function merge(e, t) {
   });
 }
 const same = (e, t) => JSON.stringify([e.ep, e.fl, e.lv, e.lm || null]) === JSON.stringify([t.ep, t.fl, t.lv, t.lm || null]);
+/* Fusion d'un aquarium entre les appareils du compte. Rien de ce que le joueur possède ou a réglé ne doit se perdre :
+   poissons, décors et places (taille z et rotation r comprises), copies payées en bulles (dc, places « id#2 »),
+   drapeaux de réserve vf / vd (inventaire-commun.js), et les objets que cet appareil ne connaît pas (pack pas encore
+   rendu, version plus ancienne) sont gardés tels quels.
+   Copies : dct = heure du dernier achat ou retrait, par décor ; le plus récent gagne, sinon le plus grand nombre.
+   Un document sans dc (ancienne version de l'appli, qui l'effaçait) ne compte pas ; _anc = document d'une ancienne
+   version : ses drapeaux vf / vd absents ne veulent rien dire. */
+const AQCH = new Set("f d p ws w at dc dct vf vd fc wc r lr lt rb xp ach pl pl2 _anc".split(" "));
 function aqMerge(e, t) {
   const a = [e].concat(t || []).filter((e) => e && "object" == typeof e && e.f && "object" == typeof e.f);
   if (!a.length) return null;
@@ -126093,7 +126159,9 @@ function aqMerge(e, t) {
   const s = {},
     n = {},
     o = {},
-    i = new Set(["nuit"]);
+    i = new Set(["nuit"]),
+    ob = (e) => (e && "object" == typeof e && !Array.isArray(e) ? e : {}),
+    idOk = (e) => /^[\w-]{1,40}$/.test(e);
   let r = "nuit",
     l = 0,
     c = 0,
@@ -126101,13 +126169,22 @@ function aqMerge(e, t) {
     f = 0;
   const LR = {},
     PL = {},
-    PL2 = {};
+    PL2 = {},
+    DC = {},
+    DT = {},
+    VF = {},
+    VD = {};
   let LT = 0,
     RB = 0,
-    XP = 0;
+    XP = 0,
+    aDC = 0,
+    aV = 0,
+    Q = 0;
+  const EX = {};
   const ACH = {};
   for (const e of a)
-    ([
+    (Object.keys(e).forEach((k) => AQCH.has(k) || (EX[k] = e[k])),
+      [
       ["pl", PL],
       ["pl2", PL2],
     ].forEach(([k, M]) => {
@@ -126132,22 +126209,53 @@ function aqMerge(e, t) {
           /^[bcdef]$/.test(k) && e.ach[k] && (ACH[k] = 1);
         }),
       Object.entries(e.f).forEach(([e, t]) => {
-        if (FISH.some((t) => t.id === e) && t && "object" == typeof t) {
+        if (idOk(e) && t && "object" == typeof t) {
           const a = s[e],
             n = aqClN(t.n) || (a && a.n) || "";
           s[e] = { t: Math.max(+t.t || 0, a ? a.t : 0), on: t.on ? 1 : 0, ...(n ? { n: n } : {}) };
         }
       }),
-      Object.entries(e.d || {}).forEach(([e, t]) => {
-        DECO.some((t) => t.id === e) && (n[e] = t ? 1 : 0);
+      Object.entries(ob(e.d)).forEach(([e, t]) => {
+        idOk(e) && (n[e] = t ? 1 : 0);
       }),
-      Object.entries(e.p || {}).forEach(([e, t]) => {
-        DECO.some((t) => t.id === e) &&
-          t &&
-          "number" == typeof t.x &&
-          "number" == typeof t.b &&
-          (!o[e] || (+t.t || 0) >= o[e].t) &&
-          (o[e] = { x: t.x, b: t.b, t: +t.t || 0 });
+      (Q = e._anc),
+      Object.entries(ob(e.p)).forEach(([e, t]) => {
+        if (!/^[\w-]{1,40}(#\d{1,3})?$/.test(e) || !t || "number" != typeof t.x || "number" != typeof t.b) return;
+        const a = o[e],
+          s = +t.t || 0;
+        if (a && s < a.t) return;
+        const n = { x: t.x, b: t.b, t: s },
+          m = a && (s === a.t || Q) ? a : {}; // une ancienne version perdait z et r : on garde ceux d'avant
+        ["z", "r"].forEach((k) => {
+          const v = "number" == typeof t[k] && isFinite(t[k]) ? t[k] : m[k];
+          void 0 !== v && (n[k] = v);
+        });
+        o[e] = n;
+      }),
+      e.dc &&
+        "object" == typeof e.dc &&
+        ((aDC = 1),
+        new Set(Object.keys(e.dc).concat(Object.keys(ob(e.dct)))).forEach((k) => {
+          if (!idOk(k)) return;
+          const v = Math.max(0, Math.min(999, Math.floor(+e.dc[k]) || 0)),
+            t = +ob(e.dct)[k] || 0;
+          if (e._anc) return void (v > (DC[k] || 0) && (DC[k] = v));
+          (void 0 === DC[k] || t > (DT[k] || 0) || (t === (DT[k] || 0) && v > DC[k])) && (DC[k] = v);
+          DT[k] = Math.max(DT[k] || 0, t);
+        })),
+      [
+        ["vf", VF, e.f],
+        ["vd", VD, ob(e.d)],
+      ].forEach(([k, M, X]) => {
+        const v = e[k];
+        if (!v || "object" != typeof v) return;
+        aV = 1;
+        // le plus récent gagne ; à égalité, « réserve » gagne (une ancienne version perdait ces drapeaux)
+        Object.keys(X).forEach((i) => {
+          const at = +e.at || 0,
+            m = M[i];
+          (e._anc ? v[i] : !m || at > m.at || v[i]) && (M[i] = { at, on: v[i] ? 1 : 0 });
+        });
       }),
       (Array.isArray(e.ws) ? e.ws : []).forEach((e) => {
         WATER.some((t) => t.id === e) && i.add(e);
@@ -126162,7 +126270,20 @@ function aqMerge(e, t) {
     const t = s[e.id];
     t && t.on && ++u > MAXF && (t.on = 0);
   });
-  const h = (e) => Object.fromEntries(Object.entries(e).sort(([e], [t]) => (e < t ? -1 : 1)));
+  const h = (e) => Object.fromEntries(Object.entries(e).sort(([e], [t]) => (e < t ? -1 : 1))),
+    v = (M) => h(Object.fromEntries(Object.entries(M).filter(([, x]) => x.on).map(([k]) => [k, 1]))),
+    x = {};
+  if (aDC) {
+    x.dc = h(Object.fromEntries(Object.entries(DC).filter(([, n]) => n > 0)));
+    const z = Object.fromEntries(Object.entries(DT).filter(([, t]) => t > 0));
+    Object.keys(z).length && (x.dct = h(z));
+    // places des copies retirées : « id#n » au-delà du nombre de copies gardées
+    Object.keys(o).forEach((k) => {
+      const [m, j] = k.split("#");
+      j && +j > (x.dc[m] || 0) && delete o[k];
+    });
+  }
+  aV && ((x.vf = v(VF)), (x.vd = v(VD)));
   return {
     f: h(s),
     d: h(n),
@@ -126170,6 +126291,7 @@ function aqMerge(e, t) {
     ws: [...i].sort(),
     w: i.has(r) ? r : "nuit",
     at: l,
+    ...x,
     ...(c > 0 ? { fc: c } : {}),
     ...(d > 0 ? { wc: d } : {}),
     ...(f > 0 ? { r: f } : {}),
@@ -126180,14 +126302,17 @@ function aqMerge(e, t) {
     ...(Object.keys(ACH).length ? { ach: ACH } : {}),
     ...(Object.keys(PL).length ? { pl: PL } : {}),
     ...(Object.keys(PL2).length ? { pl2: PL2 } : {}),
+    ...EX,
   };
 }
-function fvMerge(e, t) {
+function fvMerge(e, t, tous) {
   const a = [e].concat(t || []).filter((e) => e && "object" == typeof e && Array.isArray(e.l));
   if (!a.length) return null;
   a.sort((e, t) => (+e.at || 0) - (+t.at || 0));
-  const s = a[a.length - 1];
-  return { at: +s.at || 0, l: s.l.filter((e) => G.some((t) => t.id === e && !t.soon)) };
+  const s = { at: a[a.length - 1].at, l: tous ? [].concat(...a.map((e) => e.l).reverse()) : a[a.length - 1].l };
+  // tous : l'appareil rejoint le compte, on réunit les deux listes ; sinon la plus récente gagne
+  // tous les favoris (salons, Pêche, Échecs… ne sont pas dans la liste G)
+  return { at: +s.at || 0, l: s.l.filter((e, t, a) => "string" == typeof e && e.length < 40 && a.indexOf(e) === t) };
 }
 function applyState(e) {
   quiet = !0;
@@ -126266,6 +126391,8 @@ async function accInit() {
       const s = await a.id();
       if (!s) return ((Sy.state = "na"), sRefresh());
       if (!st.get("sync:acc", !1)) return void (Sy.state = "off");
+      Sy.uid = s;
+      st.set("sync:uid", s);
       let n = st.get("sync:dev", "");
       (n || ((n = Math.random().toString(36).slice(2, 10)), st.set("sync:dev", n)),
         (Sy.me = "p" + n),
@@ -126274,14 +126401,21 @@ async function accInit() {
         (Sy.t10 = setTimeout(() => {
           Sy.synced || ((Sy.state = "slow"), sRefresh());
         }, 1e4)),
-        (Sy.unsub = Sy.col.onSnapshot(onSnap, () => {
-          (clearTimeout(Sy.t10),
-            (Sy.unsub = null),
-            (Sy.ref = null),
-            (Sy.synced = !1),
-            (Sy.state = "err"),
-            sRefresh());
-        })));
+        (Sy.vu = null),
+        /* meta : sans lui, Firestore ne dit rien quand rien n'a changé en ligne depuis la dernière ouverture (il rend
+           seulement sa mémoire hors ligne, que onSnap ignore) ; la synchro ne démarrait plus et rien n'était envoyé. */
+        (Sy.unsub = Sy.col.onSnapshot(
+          onSnap,
+          () => {
+            (clearTimeout(Sy.t10),
+              (Sy.unsub = null),
+              (Sy.ref = null),
+              (Sy.synced = !1),
+              (Sy.state = "err"),
+              sRefresh());
+          },
+          { meta: 1 },
+        )));
     } catch (e) {
       ((Sy.state = "na"), sRefresh());
     }
@@ -126343,13 +126477,32 @@ function onSnap(e) {
   const t = e.metadata || {};
   if (t.fromCache || t.hasPendingWrites) return;
   (clearTimeout(Sy.t10), (Sy.state = "ok"), (Sy.at = Date.now()));
-  const a = 15 & st.get("sync:ep", 0),
-    s = [];
+  // écho de mes propres envois : les autres appareils n'ont pas bougé, il n'y a rien à fusionner
+  const vu = JSON.stringify(e.docs.filter((e) => e.id !== Sy.me).map((e) => [e.id, (e.data() || {}).at || 0]));
+  if (Sy.synced && vu === Sy.vu) return sRefresh();
+  Sy.vu = vu;
+  let a = 15 & st.get("sync:ep", 0),
+    moi = null;
+  const s = [];
   e.docs.forEach((e) => {
-    if (e.id === Sy.me) return;
     const t = e.data();
-    t && "object" == typeof t && s.push(t);
+    t && "object" == typeof t && (e.id === Sy.me ? (moi = t) : s.push(t));
   });
+  /* Remises à zéro (sync:ep). Une remise n'efface les autres appareils que si elle a été faite sur ce compte (sync:et,
+     posé par rstGo). Un appareil qui rejoint le compte (aucun document à lui) ou une vieille remise jamais envoyée
+     prend le numéro du compte : tout est réuni, rien n'est effacé, ni ici ni ailleurs. */
+  const c0 = s.reduce((x, e) => (null === x || nw(15 & e.ep, x) ? 15 & e.ep : x), null),
+    et = st.get("sync:et", 0),
+    premier = !moi && s.length > 0;
+  if (null !== c0 && c0 !== a && !(et && (1 === et || et === Sy.uid)) && (!moi || ((15 & moi.ep) !== a && nw(a, c0)))) {
+    const o = s.filter((e) => (15 & e.ep) === c0);
+    a = c0;
+    quiet = !0;
+    st.set("sync:ep", a);
+    st.set("sync:gb", Math.max(0, ...o.map((e) => +e.gb || 0)));
+    st.set("buy:b", Math.max(0, ...o.map((e) => +e.bb || 0)));
+    quiet = !1;
+  }
   let n = a;
   s.forEach((e) => {
     nw(15 & e.ep, n) && (n = 15 & e.ep);
@@ -126397,22 +126550,17 @@ function onSnap(e) {
     st.set("buy:b", Math.max(0, ...o.map((e) => +e.bb || 0))),
     st.set("buy:c", 0));
   const d = Math.max(0, Math.min(1e8, l ? i : r.fl + (i - st.get("sync:o", 0)))),
-    f = aqMerge(
-      l ? null : st.get("aq", null),
-      o.map((e) => e.aq),
-    ),
-    a2 = aqMerge(
-      l ? null : st.get("aq2", null),
-      o.map((e) => e.a2),
-    ),
-    a3 = aqMerge(
-      l ? null : st.get("aq3", null),
-      o.map((e) => e.a3),
-    ),
-    ax = Object.fromEntries(SYAQX.map(([c, k]) => [c, aqMerge(l ? null : st.get(k, null), o.map((e) => e[c]))])),
+    // aquariums reçus ; « av » = document d'une version qui garde les copies et les drapeaux de réserve
+    AQ = (c) => o.map((e) => (e.av || !e[c] || "object" != typeof e[c] ? e[c] : { ...e[c], _anc: 1 })),
+    pareil = (x, k) => JSON.stringify(x) === JSON.stringify(aqMerge(st.get(k, null), [])),
+    f = aqMerge(l ? null : st.get("aq", null), AQ("aq")),
+    a2 = aqMerge(l ? null : st.get("aq2", null), AQ("a2")),
+    a3 = aqMerge(l ? null : st.get("aq3", null), AQ("a3")),
+    ax = Object.fromEntries(SYAQX.map(([c, k]) => [c, aqMerge(l ? null : st.get(k, null), AQ(c))])),
     u = fvMerge(
       l ? null : st.get("fav", null),
       o.map((e) => e.fv),
+      premier,
     ),
     h = wdMerge(
       l ? null : st.get("wd", null),
@@ -126451,10 +126599,10 @@ function onSnap(e) {
     m = { ep: n, fl: d, lv: c, lm, rep: l, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe, ct };
   ((!l &&
     same(m, r) &&
-    JSON.stringify(f) === JSON.stringify(st.get("aq", null)) &&
-    JSON.stringify(a2) === JSON.stringify(st.get("aq2", null)) &&
-    JSON.stringify(a3) === JSON.stringify(st.get("aq3", null)) &&
-    SYAQX.every(([c, k]) => JSON.stringify(ax[c]) === JSON.stringify(st.get(k, null))) &&
+    pareil(f, "aq") &&
+    pareil(a2, "aq2") &&
+    pareil(a3, "aq3") &&
+    SYAQX.every(([c, k]) => pareil(ax[c], k)) &&
     JSON.stringify(u) === JSON.stringify(st.get("fav", null)) &&
     JSON.stringify(h) === JSON.stringify(wdClean(st.get("wd", null))) &&
     JSON.stringify(p) === JSON.stringify(styClean(st.get("sty", null))) &&
@@ -126467,7 +126615,7 @@ function onSnap(e) {
         lxApply(o.map((e) => e.lx)) && (chip(), "function" == typeof wdRefresh && wdRefresh());
       } catch (e) {}
       try {
-        KX.apply(o.map((e) => e.kx)) && chip();
+        KX.apply(o.map((e) => e.kx), premier) && chip();
       } catch (e) {
       } finally {
         quiet = !1;
@@ -126478,17 +126626,30 @@ function onSnap(e) {
   try {
     buyCredit();
   } catch (e) {}
-  (Sy.synced || ((Sy.synced = !0), push()), sRefresh());
+  /* ouverture : ma fiche en ligne sert de « dernier envoi » ; push ne réécrit donc rien si rien n'a changé depuis */
+  (Sy.synced ||
+    ((Sy.synced = !0), moi && (Sy.lastK = syCle(moi)), push()),
+    sRefresh());
 }
-function schedulePush() {
+/* Un envoi = une écriture Firebase. App ouverte : au plus un toutes les 15 min, et seulement si quelque chose a changé ;
+   sinon à la mise en arrière-plan ou à la fermeture (flushPush). App coupée net : rien n'est perdu, tout est dans
+   l'appareil et part à l'ouverture suivante (onSnap). vite = achat, remise à zéro, code repris : tout de suite. */
+const SYENV = 9e5;
+/* contenu d'une fiche, sans son heure et sans tenir compte de l'ordre des clés (il change d'une ouverture à l'autre) */
+const syCle = (e) =>
+  JSON.stringify(Object.assign({}, e, { at: 0 }), (k, v) =>
+    v && "object" == typeof v && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort((a, b) => (a[0] < b[0] ? -1 : 1))) : v,
+  );
+function schedulePush(vite) {
   if (!(Sy.ref && Sy.synced)) return;
   const n = Date.now();
   Sy.p0 || (Sy.p0 = n);
+  vite && (Sy.vite = !0);
   clearTimeout(Sy.pt);
-  Sy.pt = setTimeout(push, Math.max(0, Math.min(35e3, Sy.p0 + 9e4 - n)));
+  Sy.pt = setTimeout(push, Sy.vite ? 500 : Math.max(0, Sy.p0 + SYENV - n));
 }
 function flushPush() {
-  Sy.pt && Sy.p0 && (clearTimeout(Sy.pt), push());
+  return Sy.pt && Sy.p0 ? (clearTimeout(Sy.pt), push()) : null;
 }
 document.addEventListener("visibilitychange", () => document.hidden && flushPush());
 addEventListener("pagehide", flushPush);
@@ -126496,6 +126657,7 @@ async function push() {
   clearTimeout(Sy.pt);
   Sy.pt = 0;
   Sy.p0 = 0;
+  Sy.vite = !1;
   if (!Sy.ref || !Sy.synced) return;
   if (Sy.busy) return void (Sy.again = !0);
   Sy.busy = !0;
@@ -126508,6 +126670,7 @@ async function push() {
         .map((e) => (e ? 1 : 0))
         .join(""),
       v2: 1,
+      av: 1,
       lm: Object.fromEntries(Object.entries(e.lm).map(([k, v]) => [k, v.map((x) => (x ? 1 : 0)).join("")])),
       n:
         e.fl -
@@ -126551,10 +126714,13 @@ async function push() {
     const c = window.CTT && CTT.propre(st.get("ct:e", null));
     c && (c.b.length || c.o.length || Object.keys(c.n).length) && (t.ct = c);
   } catch (e) {}
-  const k = JSON.stringify(Object.assign({}, t, { at: 0 }));
-  if (k === Sy.lastK && Sy.state === "ok") return void ((Sy.busy = !1), Sy.again && ((Sy.again = !1), push()));
+  const k = syCle(t);
+  const remise = () => st.get("sync:et", 0) && t.ep === (15 & st.get("sync:ep", 0)) && st.set("sync:et", 0); // remise à zéro envoyée
+  if (k === Sy.lastK && Sy.state === "ok")
+    return void (remise(), (Sy.busy = !1), Sy.again && ((Sy.again = !1), push()));
   try {
     (await Sy.ref.set(t), (Sy.at = Date.now()), (Sy.state = "ok"), (Sy.lastK = k));
+    remise();
   } catch (e) {
     Sy.state = e && "invalid_argument" === e.code ? "ro" : "err";
   }
@@ -126585,11 +126751,20 @@ function syncHTML() {
 }),
   Object.assign(act, {
     fbIn: () => window.__fb && window.__fb.open(),
-    fbOut: () => window.__fb && window.__fb.out(),
+    fbOut: async () => {
+      // la progression pas encore envoyée part avant la déconnexion (3 s au plus)
+      try {
+        const e = !offl() && flushPush();
+        e && (await Promise.race([e, new Promise((e) => setTimeout(e, 3e3))]));
+      } catch (e) {}
+      window.__fb && window.__fb.out();
+    },
     syAcc: () => {
       const e = !st.get("sync:acc", !1);
       (st.set("sync:acc", e),
-        e ? (accInit(), window.__fb && window.__fb.ready && !window.__fb.u && window.__fb.open()) : accOff(),
+        e
+          ? (accInit(), window.__fb && window.__fb.ready && !window.__fb.u && window.__fb.open())
+          : (flushPush(), accOff()),
         prefScreen());
     },
     syCp: async () => {
@@ -126625,7 +126800,7 @@ function syncHTML() {
       const e = Sy.pv;
       e &&
         (applyState(e.M),
-        schedulePush(),
+        schedulePush(1),
         (Sy.pv = null),
         (Sy.in = ""),
         (Sy.err = ""),
@@ -127027,8 +127202,8 @@ function socMerge(e, t) {
     a
   );
 }
-/* clé sans la progression (g, dk) : un changement ici est publié tout de suite */
-const socKeyP = (e) => socKey(Object.assign({}, e, { g: null, dk: null }));
+/* clé sans la progression ni le statut « joue à » (g, dk, pr) : un changement ici est publié tout de suite */
+const socKeyP = (e) => socKey(Object.assign({}, e, { g: null, dk: null, pr: null }));
 const socKey = (e) =>
   JSON.stringify([
     e.code,
@@ -127243,7 +127418,7 @@ const socLater = () => {
   (clearTimeout(SO.pt),
     (SO.pt = setTimeout(() => ((SO.pt = 0), socPush()), Math.max(300, (SO.lw || 0) + 2e4 - Date.now()))));
 };
-/* seule la progression a changé (niveaux, jeux préférés, part de la déco) : publiée au plus toutes les 5 min
+/* seule la progression a changé (niveaux, jeux préférés, part de la déco) ou le statut « joue à » (port.js) : au plus toutes les 5 min
    (et tout de suite quand l'appli passe en arrière-plan) */
 const socPlusTard = () => {
   SO.pt || (SO.pt = setTimeout(() => ((SO.pt = 0), socPush()), Math.max(300, (SO.lw || 0) + 3e5 - Date.now())));
@@ -127420,14 +127595,14 @@ const socWord = () => {
   const e = wdRead(),
     t = wKey(e.d);
   return !wdShOk()
-    ? { d: e.d, r: 0, n: 0, p: [], x: 1 }
+    ? { d: e.d, r: 0, n: 0, p: [], t: 0, x: 1 } // même forme que socMerge, sinon socMine croit à un changement urgent
     : e.g.length
       ? { d: e.d, r: e.r, n: e.g.length, p: e.g.map((e) => wdEval(e, t).join("")), g: e.g, t: e.t || 0 }
-      : { d: e.d, r: 0, n: 0, p: [] };
+      : { d: e.d, r: 0, n: 0, p: [], t: 0 };
 };
 const socWordY = () => {
   const y = st.get("wdy", null),
-    d = new Date(Date.now() - 864e5).toLocaleDateString("sv");
+    d = jourHier();
   return y && y.d === d && wdShOk() ? { d: y.d, r: y.r, n: y.p.length, p: y.p, ...(Array.isArray(y.g) ? { g: y.g } : {}), t: y.t || 0 } : null;
 };
 function socPj(e) {
@@ -127438,7 +127613,6 @@ function socPj(e) {
       ["chess", "Échecs"],
       ["hoho", "HoHo"],
       ["airhockey", "Air hockey"],
-      ["galac", "Galacfish"],
     ]
       .map(([t, a]) => {
         const s = ALL.find((e) => e.id === t);
@@ -127565,6 +127739,9 @@ const CVG = {
   galac: "à Galacfish (course)",
   billard: "au billard",
 };
+/* jeux retirés du mode en ligne : une invitation envoyée par une ancienne version reste lisible, sans bouton « Jouer » */
+const CVX = { galac: "mode retiré pour l’instant" };
+const cvPlus = (g) => gToast(T("{n} ne se joue plus en ligne pour l’instant.", { n: (ALL.find((e) => e.id === g) || {}).n || "Ce jeu" }));
 const cvId = (f, w) => [SO.uid, f].sort().join("_") + "_" + w;
 /* économie Firebase : une discussion n'est suivie que si elle a servi depuis 30 jours (cv:act), si l'ami vient de
    m'écrire (son profil porte cm[moi]) ou si elle est ouverte. CV.ok[f] = promesse « mes messages sont chargés »
@@ -128014,6 +128191,7 @@ function socInv(f, g, c) {
       f !== SO.uid &&
       SOK.test(f) &&
       CVG[g] &&
+      !CVX[g] &&
       cvSend(f, Object.assign({ t: Date.now(), k: "inv", g: g }, c && /^[a-z0-9]{4,24}$/.test(c) ? { c } : {}));
   } catch (e) {}
 }
@@ -128078,7 +128256,7 @@ function cvList(f) {
           "stk" === x.k
             ? `<div class="cvs${x.me ? " me" : ""}${A(x)}">${stkSvg(x.s)}<small>${cvTime(x.t)}</small></div>`
             : "inv" === x.k
-              ? `<div class="cvi${x.me ? " me" : ""}${A(x)}"><span>🎲 ${esc(cvTxt(x, nm))}</span>${x.me ? (cvLive(x.g, f) ? `<button class="sb buy" data-a="cvRes" data-v="${esc(x.g)}">Revenir à la partie</button>` : "") : `<button class="sb buy" data-a="cvGo" data-v="${esc(cvGoV(x))}">Jouer</button>`}<small>${cvTime(x.t)}</small></div>`
+              ? `<div class="cvi${x.me ? " me" : ""}${A(x)}"><span>🎲 ${esc(cvTxt(x, nm))}</span>${x.me ? (cvLive(x.g, f) ? `<button class="sb buy" data-a="cvRes" data-v="${esc(x.g)}">Revenir à la partie</button>` : "") : CVX[x.g] ? `<small>${CVX[x.g]}</small>` : `<button class="sb buy" data-a="cvGo" data-v="${esc(cvGoV(x))}">Jouer</button>`}<small>${cvTime(x.t)}</small></div>`
               : `<div class="cvm${x.me ? " me" : ""}${A(x)}">${x.r && ZNR[x.r] ? `<em class="cvrb">${ZNR[x.r].i} ${ZNR[x.r].n}</em>` : ""}<p>${esc(x.x)}</p>${!x.me && /Code\s*:\s*[A-Z0-9]{5}/.test(x.x || "") ? `<button class="sb buy" data-a="rmJoinMsg" data-v="${/Code\s*:\s*([A-Z0-9]{5})/.exec(x.x)[1]}">Rejoindre le salon</button>` : ""}${x.w ? '<button class="cvhelp" data-a="cvPn" data-v="help">J’ai besoin d’aide</button>' : ""}<small>${cvTime(x.t)}</small></div>`,
         ).join("") + (Z && SO.znTy ? '<div class="cvm cvty nw"><p><i></i><i></i><i></i></p></div>' : "")
       : Z
@@ -128128,7 +128306,6 @@ function cvBottom(f) {
             ["draughts", "Dames"],
             ["hoho", "HoHo"],
             ["airhockey", "Air hockey"],
-            ["galac", "Galacfish"],
             ["billard", "Billard"],
           ]
             .map(([g, n], i) => {
@@ -128340,16 +128517,15 @@ setTimeout(
           const k = /^[a-z0-9]{4,24}$/.test(c || "") ? c : ((window.ahInv ? ahInv() : []).find((x) => x.id === f) || {}).g;
           return ((SO.cv = ""), act.open(g), void (k && act.ahJoin && act.ahJoin(k, f)));
         }
+        if (CVX[g]) return cvPlus(g);
         ((SO.cv = ""),
           "scrabble" === g
             ? (st.set("scr:mode", "s"), scrOpen(f))
             : "draughts" === g
               ? ((st.set("sg:sel", "draughts"), act.open("jeuxsociete")), setTimeout(() => act.dmOpen(f), 300))
-              : "galac" === g
-                ? ((GF.rcOpp = f), act.open(g))
-                : "billard" === g
-                  ? (act.open(g), setTimeout(() => act.biOn && act.biOn(f), 500))
-                  : act.open(g));
+              : "billard" === g
+                ? (act.open(g), setTimeout(() => act.biOn && act.biOn(f), 500))
+                : act.open(g));
       },
     }),
   0,
@@ -129168,7 +129344,7 @@ const snow = (e) => {
         },
       }));
     const o = (e, t) => {
-        const a = st.get("nt:e", {});
+        const a = (st.get("nt:e", {}) || {});
         return t
           ? (a[e] || ((a[e] = e + ":" + Date.now()), st.set("nt:e", a)), a[e])
           : (a[e] && ((a[e] = ""), st.set("nt:e", a)), "");
@@ -129528,10 +129704,11 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
     draughts: "Dames",
     hoho: "Hoho",
     airhockey: "Air hockey",
-    galac: "Galacfish",
     billard: "Billard",
     avb: "Quiz À vos bulles",
   };
+  /* un salon ouvert par une ancienne version peut encore porter Galacfish (course en ligne retirée en v2049) */
+  const rmNom = (g) => GN[g] || (ALL.find((e) => e.id === g) || {}).n || "Calmos";
   const RMX = {
     carcache: 6,
     draughts: 2,
@@ -129539,7 +129716,6 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
     scrabble: 2,
     hoho: 2,
     airhockey: 2,
-    galac: 2,
     billard: 2,
     avb: 8,
   };
@@ -131148,23 +131324,6 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     } else if (g === "airhockey") {
       act.open("airhockey");
       setTimeout(() => act.ahJoin(rmAhCode(r)), 500);
-    } else if (g === "galac") {
-      act.open("galac");
-      rmPoll(
-        async () => {
-          const d = await scrDb();
-          if (!d) return !1;
-          const s = await d.collection("sc").doc(rcGid(o.u, o.u)).get(),
-            h = s.exists && rcClean(s.data());
-          if (h && h.st === "ch" && Date.now() - h.at < 9e5) {
-            act.gfRcAc(o.u);
-            return !0;
-          }
-          return !1;
-        },
-        800,
-        50,
-      );
     } else {
       act.open(g);
       if (g === "chess") setTimeout(() => act.chOpen(o.u), 200);
@@ -131209,6 +131368,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     const r = RM.r,
       env = RM.env;
     if (!r) return;
+    if (!GN[r.g]) return cvPlus(r.g); // hôte sur une ancienne version : on reste dans le salon
     RM.bk = RM.code;
     RM.bkH = r.h === env.uid;
     bwStart(RM.code);
@@ -131247,7 +131407,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       } else rmHostX(r, o);
     } else if (r.g === "scrabble") {
       SO.P[o.u] = SO.P[o.u] || { name: o.n };
-      act.scrOpen(o.u);
+      act.scrFrom(o.u);
     } else rmGuestX(r, o);
   }
   function rmShell(h) {
@@ -131344,7 +131504,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     const gi = (RGI[r.g] || ["🎮"])[0],
       chR = pub
         ? ""
-        : `<div class="rmop">${host && r.st === "w" ? `<button class="rmpb" data-a="rmMd" data-v="g"><i>${gi}</i><span>${GN[r.g]}<small>Changer de jeu</small></span></button>` : `<span class="rmpb st"><i>${gi}</i><span>${GN[r.g]}<small>Jeu du salon</small></span></span>`}<button class="rmpb" data-a="rmMd" data-v="u"><i>📖</i><span>Règles<small>Comment jouer</small></span></button>${r.g === "chess" ? `<button class="rmpb" data-a="rmMd" data-v="r"><i>⚙️</i><span>Options<small>Couleur · durée</small></span></button>` : ""}${r.g === "avb" ? `<button class="rmpb" data-a="rmMd" data-v="r"><i>⚙️</i><span>Questions<small>${qzNom(AVB.themeOk(r.o.c))}</small></span></button>` : ""}</div>`;
+        : `<div class="rmop">${host && r.st === "w" ? `<button class="rmpb" data-a="rmMd" data-v="g"><i>${gi}</i><span>${rmNom(r.g)}<small>Changer de jeu</small></span></button>` : `<span class="rmpb st"><i>${gi}</i><span>${rmNom(r.g)}<small>Jeu du salon</small></span></span>`}<button class="rmpb" data-a="rmMd" data-v="u"><i>📖</i><span>Règles<small>Comment jouer</small></span></button>${r.g === "chess" ? `<button class="rmpb" data-a="rmMd" data-v="r"><i>⚙️</i><span>Options<small>Couleur · durée</small></span></button>` : ""}${r.g === "avb" ? `<button class="rmpb" data-a="rmMd" data-v="r"><i>⚙️</i><span>Questions<small>${qzNom(AVB.themeOk(r.o.c))}</small></span></button>` : ""}</div>`;
     const tray = 0
       ? `<div class="rmtr">${AVS.map((a) => `<button class="${a === mine ? "on" : ""}" ${taken.includes(a) ? "disabled" : ""} data-a="rmAv" data-v="${a}">${a}</button>`).join("")}</div>`
       : "";
@@ -131353,7 +131513,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       : host
         ? `<button class="rmbig" data-a="rmStart" ${r.p.length < 2 ? "disabled" : ""}>${r.p.length < 2 ? "En attente d’un joueur…" : "Lancer la partie"}</button>`
         : `<div class="rmgo">L’hôte lancera la partie…</div>`;
-    rmShell(`<div class="rmfs ${cc ? "sea" : r.g === "avb" ? "avb" : ""}">${zs ? AVB.DEFS() : ""}${cc ? "" : ccBubbles()}<div class="rmtp"><button class="back" data-a="rmLeave">‹ Quitter</button><div class="rmti"><b>${pub ? "Recherche de joueurs" : "Salon · " + GN[r.g]}</b><small>${r.p.length}/${r.mx} joueurs${cc ? " · " + (r.o.h || 3) + " manches" : ""}</small></div><div class="chip">🫧 ${FLX()}</div></div>
+    rmShell(`<div class="rmfs ${cc ? "sea" : r.g === "avb" ? "avb" : ""}">${zs ? AVB.DEFS() : ""}${cc ? "" : ccBubbles()}<div class="rmtp"><button class="back" data-a="rmLeave">‹ Quitter</button><div class="rmti"><b>${pub ? "Recherche de joueurs" : "Salon · " + rmNom(r.g)}</b><small>${r.p.length}/${r.mx} joueurs${cc ? " · " + (r.o.h || 3) + " manches" : ""}</small></div><div class="chip">🫧 ${FLX()}</div></div>
 ${pub ? "" : `<div class="rmcode" data-a="rmCopy" role="button" aria-label="Copier le code">${letters}</div>`}
 <div class="rmmid"><div class="rmhl">${pub ? "" : `<button class="rmh" data-a="rmCopy"><i>📋</i><span>Copier</span></button><button class="rmh" data-a="rmInv"><i>👥</i><span>Inviter</span></button><button class="rmh" data-a="rmShare"><i>📤</i><span>Partager</span></button>`}</div><div class="rmpool">${sp.join("")}</div><div class="rmhr">${cc && host && !pub ? `<button class="rmh" data-a="rmOpt" data-v="c"><i>🌊</i><span>${r.o.h || 3} manches</span></button>` : ""}${zs && me ? `<button class="rmh" data-a="rmMd" data-v="z"><i>${AVB.zeni(zs[r.p.indexOf(me)])}</i><span>Ton Zeni</span></button>` : ""}</div></div>
 ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div>' : ""}${chR}<div class="rmbt">${tray}${go}</div></div>`);
@@ -131377,7 +131537,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         })
         .join("")}</div>`;
     } else if (k === "u") {
-      t = "Règles · " + GN[r.g];
+      t = "Règles · " + rmNom(r.g);
       h = `<div class="rmru">${r.g === "carcache" ? ccRules() : `<p>${RGR[r.g] || ""}</p>`}</div>`;
     } else if (k === "z") {
       const zs = AVB.zenisDe(r.p),
@@ -131404,7 +131564,6 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     draughts: ["⚪", "Plateau · 2", "Capture tous les pions adverses"],
     hoho: ["🎴", "Cartes · 2", "Le premier sans cartes gagne"],
     airhockey: ["🏒", "Action · 2", "Marque dans le but adverse"],
-    galac: ["🐟", "Duel · 2", "Nage cosmique"],
     billard: ["🎱", "Adresse · 2", "Empoche tes boules"],
     avb: ["🫧", "Quiz · 2 à 8", "Réponds vite et juste"],
   };
@@ -131418,8 +131577,6 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     hoho: "Pose une carte de la même couleur ou du même symbole que celle du dessus. Si tu ne peux pas jouer, pioche. Le premier qui n’a plus de cartes gagne la manche.",
     airhockey:
       "Déplace ton maillet pour frapper le palet et l’envoyer dans le but adverse, tout en protégeant le tien. Le premier à atteindre le score fixé gagne.",
-    galac:
-      "Nage dans l’espace, évite les obstacles et ramasse un maximum de bulles. Celui qui va le plus loin gagne.",
     billard:
       "Vise avec la queue et choisis la force du coup. Empoche toutes les boules de ton groupe, puis la noire, sans faire de faute, pour gagner.",
     avb: "25 questions, les mêmes pour tous, chacun sur son téléphone. Tu as 20 secondes : plus tu réponds vite, plus tu marques, et les bonnes réponses de suite donnent un bonus. Une erreur ne retire rien. Classement toutes les 5 questions, puis le podium. Chaque bonne réponse donne une bulle, avec une prime pour les trois premiers.",
@@ -131604,7 +131761,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       ? act.back("soc")
       : g === "avb"
         ? AVB.onglet()
-      : g && g !== "salon" && GN[g] && g !== "galac"
+      : g && g !== "salon" && GN[g]
         ? act.open(g)
         : act.back("home");
   }
@@ -131670,10 +131827,10 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
   function rmInject() {
     if (RM.bk) return;
     const g = RM.gOpen;
-    if (!GN[g] || g === "carcache" || g === "hoho" || (cur !== g && g !== "galac")) return;
+    if (!GN[g] || g === "carcache" || g === "hoho" || cur !== g) return;
     const H = new Set(),
       SEL =
-        "[data-a=dmInv],[data-a=dmOpen],[data-a=chInv],[data-a=chOpen],[data-a=ahAsk],[data-a=scNew],[data-a=scrOpen],[data-a=unMake],[data-a=gfRcCh]";
+        "[data-a=dmInv],[data-a=dmOpen],[data-a=chInv],[data-a=chOpen],[data-a=ahAsk],[data-a=scNew],[data-a=scrOpen],[data-a=unMake]";
     app.querySelectorAll("section").forEach((sc) => {
       if (sc.classList.contains("story")) return;
       const h = sc.querySelector("h2");
@@ -131682,13 +131839,6 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         sc.querySelector(SEL) ||
         (/\bamis?\b/i.test(sc.textContent) && sc.textContent.length < 900)) &&
         H.add(sc);
-    });
-    document.querySelectorAll("[data-a=gfRcCh]").forEach((b) => {
-      const c =
-        b.closest("#gflp") ||
-        b.closest("section,.fr-l") ||
-        (b.parentElement && b.parentElement.parentElement);
-      c && H.add(c);
     });
     H.forEach((sc) => {
       if (sc.querySelector(".rmrow") || sc.closest("#rmfs")) return;
@@ -131837,6 +131987,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         rmDraw();
       },
       rmStart: () => {
+        if (RM.r && !GN[RM.r.g]) return (cvPlus(RM.r.g), rmModal("g")); // jeu retiré : l'hôte en choisit un autre
         RM.st = 1;
         rmStart();
       },
@@ -131885,7 +132036,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         try {
           ok = await cvSend(u, {
             t: Date.now(),
-            x: "🎲 Rejoins mon salon " + GN[r.g] + " ! Code : " + RM.code,
+            x: "🎲 Rejoins mon salon " + rmNom(r.g) + " ! Code : " + RM.code,
           });
         } catch (e) {}
         b && ((b.textContent = ok ? "Invité ✓" : "Réessayer"), (b.disabled = !!ok));
@@ -135493,7 +135644,8 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     () => `<div class="wltp">${bk("home")}<div class="wlti"><b>Jeux de mots</b><small>Le salon des mots</small></div><div class="chip">🫧 ${FLX()}</div></div>
 <div class="wlsel" role="tablist">${WG.map((id) => `<button role="tab" data-a="wlSel" data-v="${id}" aria-selected="${id === cur}" class="${lk(id) ? "lk" : ""}"><i>${ico(id)}</i><span>${G(id).n}</span>${lk(id) ? `<em>${LKI}</em>` : ""}</button>`).join("")}</div>`;
   const SD = (id, inner) => {
-    const ana = id === "ana" || /class="on"[^>]*data-v="ana"/.test(inner || "");
+    // en mode Noël, les niveaux de fêtes sont ceux de la Roue, même si Anagramme était le dernier mode choisi
+    const ana = !xOnS() && (id === "ana" || /class="on"[^>]*data-v="ana"/.test(inner || ""));
     const c = (() => {
       try {
         return caOn();
@@ -135501,11 +135653,12 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         return !1;
       }
     })();
+    const mots = ana
+      ? "Anagramme : remets les lettres dans le bon ordre pour retrouver le mot."
+      : "Relie les lettres de la roue pour remplir tous les mots de la grille.";
     return {
-      mots: ana
-        ? "Anagramme : remets les lettres dans le bon ordre pour retrouver le mot."
-        : "Relie les lettres de la roue pour remplir tous les mots de la grille.",
-      ana: "Anagramme : remets les lettres dans le bon ordre pour retrouver le mot.",
+      mots,
+      ana: mots,
       caches: c
         ? "Cascade : trouve un mot, il disparaît et les lettres au-dessus tombent."
         : "Trouve les mots cachés dans la grille, dans tous les sens.",
@@ -144097,19 +144250,21 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       drg = 0;
       e.pointerType === "mouse" && e.preventDefault();
     });
-    addEventListener("pointermove", (e) => {
-      if (x0 == null || !rgE.isConnected) return;
+    /* écoutés sur toute la fenêtre : retirés dès que ce salon n'est plus affiché */
+    const bouge = (e) => {
+      if (!rgE.isConnected) return finGeste();
+      if (x0 == null) return;
       dx = e.clientX - x0;
       if (Math.abs(dx) > 6) {
         drg = 1;
         rgE.style.transition = "none";
         rgE.style.transform = `translateZ(${-Rn}px) rotateY(${ANG + dx * 0.35}deg)`;
       }
-    });
-    addEventListener("pointerup", () => {
+    };
+    const lache = () => {
+      if (!rgE.isConnected) return finGeste();
       if (x0 == null) return;
       x0 = null;
-      if (!rgE.isConnected) return;
       rgE.style.transition = "";
       if (Math.abs(dx) > 40 && n > 1) {
         mv(dx < 0 ? 1 : -1);
@@ -144117,7 +144272,13 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         rgE.style.transform = `translateZ(${-Rn}px) rotateY(${ANG}deg)`;
       }
       if (drg) setTimeout(() => (drg = 0), 30);
-    });
+    };
+    const finGeste = () => {
+      removeEventListener("pointermove", bouge);
+      removeEventListener("pointerup", lache);
+    };
+    addEventListener("pointermove", bouge);
+    addEventListener("pointerup", lache);
     s.addEventListener(
       "click",
       (e) => {
@@ -146642,6 +146803,8 @@ body.arhall .arw::after {
     } catch (e) {}
     $("#nav").hidden = !0;
     app.innerHTML = `<div class="top stk"><button class="back" data-a="dmBk">‹ Dames</button><span class="tl">${esc(g.k === "ai" ? "Contre le " + dmOpp(g).n : g.k === "net" ? scrNm(g.f) : "À deux")}</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-chess" id="dmg" aria-label="Partie de dames"></section>`;
+    /* partie finie par l’ami pendant que j’étais ailleurs : le gain est versé à l’ouverture (comme aux échecs) */
+    g.k === "net" && dmPay(g);
     dmDraw();
     dmAfter();
     window.scrollTo(0, 0);
@@ -147180,6 +147343,7 @@ body.arhall .arw::after {
     if (DM.busy && same) return;
     DM.g = n;
     DM.rc = null;
+    g && g.id !== n.id && (DM.pay = "");
     if (!same) {
       DM.sel = -1;
       DM.seq = [];
@@ -147317,6 +147481,7 @@ body.arhall .arw::after {
     dmOpen: (f) => dmOpenNet(f),
     dmInv: async (f) => {
       if (!SO.uid || DM.nw) return;
+      DM.subs[f] || (DM.err[f] = 0);
       dmWatch(f);
       const t = DM.subs[f];
       if (!t) return;
@@ -147324,6 +147489,12 @@ body.arhall .arw::after {
       try {
         await t.p;
       } catch (e) {}
+      /* comme aux échecs : attendre la partie enregistrée, pour ne jamais remplacer une partie en cours */
+      for (let i = 0; i < 45 && !DM.got[f] && !DM.err[f]; i++) await new Promise((r) => setTimeout(r, 200));
+      if (!DM.got[f]) {
+        DM.nw = 0;
+        return dmOpenNet(f);
+      }
       const a = DM.G[f];
       if (a && !dmRes(a)) {
         DM.nw = 0;
@@ -147360,6 +147531,7 @@ body.arhall .arw::after {
       dmBegin(n, f);
     },
   });
+  dmInstall();
   try {
     CVG.draughts = "au Plateau royal (dames)";
   } catch (e) {}
@@ -165920,7 +166092,9 @@ var rcMu = {
   // hauteur du soleil (degrés) : celle du jeu s'il est ouvert, sinon l'heure réelle
   soleil() {
     try {
-      if (this.ouvert() && window.RICO && RICO.ciel) return RICO.ciel().e;
+      // e manque tant que le ciel du lac n'est pas encore calculé (chargement) : heure réelle en attendant
+      const e = this.ouvert() && window.RICO && RICO.ciel ? RICO.ciel().e : NaN;
+      if (isFinite(e)) return e;
     } catch (e) {}
     const d = new Date(),
       h = d.getHours() + d.getMinutes() / 60;
@@ -166741,7 +166915,10 @@ var rcMu = {
       }
       const V = this.gains();
       const t = this.L.a.currentTime + 0.05;
-      if (this.L.a.state === "running") this.ambiance(t, V);
+      if (this.L.a.state === "running")
+        try {
+          this.ambiance(t, V);
+        } catch (e) {} // un son raté n'arrête pas toute la musique
     }
     this.T = setTimeout(() => this.boucle(), 180);
   },
@@ -175148,7 +175325,7 @@ const RC_NIVEAUX = [];
   };
   const svg = (k, c) => `<svg class="${c || "rcIc"}" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
   const etoiles = (k, c) => `<span class="${c || "rcEt"}" aria-label="${k} étoile${k > 1 ? "s" : ""} sur 3">${[0, 1, 2].map((i) => `<i class="${i < k ? "on" : ""}">${svg("etoile", "rcEi")}</i>`).join("")}</span>`;
-  const plu = (k, m) => k + " " + m + (k > 1 ? "s" : "");
+  const plu = (k, m) => k + " " + m + (k > 1 ? (/eau$/.test(m) ? "x" : "s") : "");
   // texte de l'objectif (et sa progression)
   function objTexte(v, court) {
     const o = v.obj,
@@ -183798,6 +183975,14 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "c", "🐟", "Galacfish : la course en ligne est retirée pour l’instant. Les niveaux, le mode zen, le mode infini et le classement restent."],
+    ["2026-12-22", "f", "♟️", "En ligne : ta partie d’Échecs, de Dames ou de Motuiles en cours n’est plus remplacée par une nouvelle quand tu invites le même ami, et Motuiles s’ouvre bien depuis un salon."],
+    ["2026-12-22", "f", "🐟", "Visite guidée : l’achat de ton premier poisson et l’étape du jardin fonctionnent de nouveau."],
+    ["2026-12-22", "f", "🔍", "Regarde bien : dans la serre, plus aucun objet n’est entièrement caché derrière une grande feuille."],
+    ["2026-12-22", "f", "🎄", "Tournade : les niveaux de fêtes 13 et 14 ont de vrais dessins."],
+    ["2026-12-22", "f", "🌍", "Anglais : le nouveau jardin et une centaine de textes sont maintenant traduits."],
+    ["2026-12-22", "f", "🔄", "Compte : ta progression est maintenant bien enregistrée en ligne, même si tu joues sur un seul appareil. Les copies de décorations, leur taille et leur rotation, ton jardin, tes étoiles et tes favoris ne se perdent plus d’un appareil à l’autre."],
+    ["2026-12-22", "f", "🧩", "Jeux de mots : les niveaux de fêtes 11 à 20 de Mots cachés et les niveaux 46, 75 et 104 de Phrases mystères s’ouvrent de nouveau.", "Jeux de mots"],
     ["2026-12-22", "f", "🫧", "Bien joué : quand tu gagnes, la barre du haut et le plateau restent bien à leur place derrière la bulle.", "Jeux"],
     ["2026-12-22", "c", "🌙", "Aquariums : la nuit est en couleur. Chaque aquarium a sa teinte, la lune éclaire l’eau, et les plantes, les coraux et le plancton brillent doucement.", "Aquariums"],
     ["2026-12-22", "c", "🛍️", "Aquarium : la boutique et l’inventaire sont mieux rangés. Les animaux marins sont avec les poissons, « Décorations » garde celles du thème des aquariums, et « Trouvailles » réunit les plantes, les coraux et les objets surprenants. Presque chaque niveau ajoute une nouveauté dans les deux.", "Aquariums"],
@@ -187532,6 +187717,20 @@ body.fam-minor #nav [data-v="soc"] {
     },
     true,
   );
+  /* packs de l'aquarium : même règle que la boutique de bulles (avant, le bouton disait de se connecter à un compte) */
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (!minor() || socialAllowed()) return;
+      const b = e.target.closest && e.target.closest('[data-a="pkbuy"],[data-a="shopBuy"]');
+      if (!b) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (state.band === "child") toast("Les achats sont désactivés pour les moins de 14 ans.");
+      else restricted();
+    },
+    true,
+  );
   document.addEventListener(
     "click",
     (e) => {
@@ -190036,6 +190235,16 @@ body.calm .tuok::before {
 body.calm #tuc.blk .tup.tunu {
   animation: tusv 1.6s ease-in-out infinite;
 }
+/* la visite passe devant la fiche d'adoption (étape « Choisis un nom »), qui prend tout l'écran */
+body:has(#aqnm.aqad) #tuo {
+  z-index: 9510;
+}
+body:has(#aqnm.aqad) #tur {
+  z-index: 9511;
+}
+body:has(#aqnm.aqad) #tuc {
+  z-index: 9512;
+}
 </style>
 <script>(() => {
   /* minuteries d'origine : le tutoriel continue quand il met le jeu en pause (shared/ui/pause.js) */
@@ -190052,24 +190261,22 @@ body.calm #tuc.blk .tup.tunu {
     nv_ = (v) => `#nav>button[data-v="${v}"]`;
   const GUY = () =>
     `<svg viewBox="-29 -46 58 68" aria-hidden="true">${typeof GUYAQ === "string" ? GUYAQ : ""}</svg>`;
+  /* l'aquarium, même si le Bassin s'était rouvert sur le jardin (jd:on) */
+  const bassin = () => {
+    try {
+      st.get("jd:on", 0) && (st.set("jd:on", 0), act.tab("aqua"));
+      act.aqmd("a");
+    } catch (e) {}
+  };
   const ST = [
     { go: "aqua", sel: nv_("aqua"), t: "Ici, le <b>Bassin</b> : un aquarium et un jardin à faire vivre." },
     {
-      pre: () => {
-        try {
-          act.aqmd("a");
-        } catch (e) {}
-      },
+      pre: bassin,
       sel: "[data-a=aqmd][data-v=a]",
       t: "Voici ton <b>Aquarium</b> : tes poissons y nagent et te rapportent des <b>bulles</b> 🫧, la monnaie de Calmos.",
     },
     {
-      pre: () => {
-        try {
-          act.aqmd("g");
-        } catch (e) {}
-      },
-      sel: "[data-a=aqmd][data-v=g]",
+      sel: "[data-a=jdopen]",
       t: "Et voici le <b>Jardin</b> : tu y fais pousser des plantes et tu t’en occupes pour les voir grandir.",
     },
     {
@@ -190178,8 +190385,10 @@ body.calm #tuc.blk .tup.tunu {
         try {
           act.aqmd("a");
           aqTab = "fish";
-          if (fl < 10) {
-            fl = 10;
+          /* de quoi adopter le poisson rouge : son prix suit celui de la boutique */
+          const p = (FISH.find((f) => f.id === "rouge") || {}).p || 10;
+          if (fl < p && !aqRead().f.rouge) {
+            fl = p;
             st.set("fl", fl);
           }
         } catch (e) {}
@@ -190207,13 +190416,13 @@ body.calm #tuc.blk .tup.tunu {
           return !1;
         }
       },
-      t: "Voici le <b>poisson rouge</b> : appuie sur <b>Acheter · 10 🫧</b>.",
+      t: "Voici le <b>poisson rouge</b> : touche sa carte pour l’adopter.",
     },
     {
       m: "f",
       wait: 600,
       sel: "[data-a=aqny]",
-      hole: ".aqnm",
+      hole: "#aqnm .aqadp",
       pos: "top",
       click: 1,
       skip: () => {
@@ -190240,11 +190449,13 @@ body.calm #tuc.blk .tup.tunu {
     {
       m: "f",
       go: "aqua",
+      skip: () => !aqRead().f.rouge,
       pre: () => {
         try {
           act.aqmd("a");
           const t = aqRead();
-          if (t.f.rouge) {
+          /* pas s'il vient d'être nourri : cette préparation est rejouée 0,6 s après l'affichage */
+          if (t.f.rouge && now() - t.f.rouge.t > 5000) {
             t.f.rouge.t = 0;
             aqSave(t);
             aqStatus();
@@ -190431,6 +190642,7 @@ body.calm #tuc.blk .tup.tunu {
     }
     tk = sI(tick, 220);
     tick();
+    if (!S || S.s !== s) return; // l'écran a changé entre-temps : tutoriel abandonné par tick()
     cancelAnimationFrame(S.raf);
     const fr = () => {
       if (!S || S.s !== s) return;
@@ -192919,7 +193131,7 @@ body.calm #tuc.blk .tup.tunu {
     // au tout début d’une partie (après « Jouer » dans le salon, ou sur l’écran « Touche pour commencer »)
     ecran: () => {
       const g = cur === "galac" && G();
-      return !!g && !g.rc && (g.st === "ready" || (g.st === "play" && g.dist < 600));
+      return !!g && (g.st === "ready" || (g.st === "play" && g.dist < 600));
     },
     garde: () => {
       const g = cur === "galac" && G();
@@ -212925,6 +213137,7 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
       if (!n) return aqInv();
       delete s.p[v + "#" + n];
       n > 1 ? (s.dc[v] = n - 1) : delete s.dc[v];
+      (s.dct = s.dct || {})[v] = Date.now();
       aqSave(s);
       aquaRefresh();
       aqInv();
@@ -234247,7 +234460,7 @@ var aqMT = {
     this.src = null;
     try {
       const t = AC.currentTime;
-      this.P[x.id] = { p: (t - x.t0) % x.d, t: Date.now() };
+      this.P[x.id] = { p: Math.max(0, t - x.t0) % x.d, t: Date.now() };
       x.g.gain.cancelScheduledValues(t);
       x.g.gain.setValueAtTime(x.g.gain.value, t);
       x.g.gain.linearRampToValueAtTime(0, t + d);
@@ -243391,6 +243604,7 @@ ${pkAchat(k, 1)}
       if (!n) return rendreInv();
       s.p && delete s.p[v + "#" + n];
       n > 1 ? (s.dc[v] = n - 1) : delete s.dc[v];
+      (s.dct = s.dct || {})[v] = Date.now();
       aqSave(s);
       aquaRefresh();
       rendreInv();
@@ -249478,7 +249692,7 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     const _p = act.socPlay;
     act.socPlay = function (e) {
       const [g, f] = String(e).split(":");
-      if (g && f && /^[a-z0-9]{1,16}$/.test(g)) {
+      if (g && f && !CVX[g] && /^[a-z0-9]{1,16}$/.test(g)) {
         const m = Object.assign({}, st.get("soc:lg", {}) || {});
         ((m[f] = g), st.set("soc:lg", m));
       }
@@ -250597,7 +250811,7 @@ body:has(#soc .pf2) #app {
       ((m.pf = { v, t: Math.max(Date.now(), ((m.pf && m.pf.t) || 0) + 1) }), st.set("soc:me", m), socLater(), socRefresh());
     },
     socJe: (f) => {
-      ((SO.pm = ""), act.socPlay(((st.get("soc:lg", {}) || {})[f] || "carcache") + ":" + f));
+      ((SO.pm = ""), act.socPlay((((g) => (g && !CVX[g] ? g : "carcache"))((st.get("soc:lg", {}) || {})[f])) + ":" + f));
     },
   });
   /* menu ⋯ : se ferme en touchant ailleurs */
@@ -252572,7 +252786,7 @@ body.calm .pt-bul {
      « Ajouter un ami ». Barques peintes de la couleur du joueur (soc:me.bc, sinon couleur tirée de son uid).
      Lanterne allumée = en ligne ; étiquette verte = jeu en cours, jaune = place libre, grise = dernière visite ;
      pastille .ndot = messages non lus.
-   - Présence légère : soc:me.pr = {g: jeu en cours, t: heure}, réécrite au changement de jeu ou toutes les 15 min (en ligne < 17 min)
+   - Présence légère : soc:me.pr = {g: jeu en cours, t: heure}, changement de jeu ou 15 min ; envoyée au plus toutes les 5 min avec la progression (socPlusTard, en ligne < 17 min)
      quand l'appli est visible (en ligne = moins de 12 min).
    - « Pour toi » : Mes amis (SO.vw = "amis" : ancienne liste en attendant l'étape 2), tuiles à venir,
      Créer un salon / Entrer un code (act.rmNewS / act.rmCodeS de Carcaché).
@@ -252867,7 +253081,7 @@ body.calm .pt-bul {
       p = m.pr || { g: "", t: 0 },
       now = Date.now();
     if (p.g === g && now - p.t < 15 * MIN) return;
-    ((m.pr = { g, t: now }), st.set("soc:me", m), socLater());
+    ((m.pr = { g, t: now }), st.set("soc:me", m), socPlusTard());
   }
   setInterval(presence, 30e3);
   document.addEventListener("visibilitychange", () => document.hidden || setTimeout(presence, 1500));
@@ -253302,7 +253516,6 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     ["draughts", "Dames"],
     ["hoho", "HoHo"],
     ["airhockey", "Air hockey"],
-    ["galac", "Galacfish"],
     ["billard", "Billard"],
   ];
   const actif = (f) => SO.cv === f && f && "zeni" !== f && "__av" !== f && !!document.querySelector("#soc .port.v-cv");
@@ -253335,8 +253548,8 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
         const live = x.me && cvLive(x.g, f);
         return (
           o +
-          `<div class="pt-btn vio pt-ci2${x.me ? " me" : ""}${A(x)}">${ci(ICV.def)}<p><b>${esc2(cvTxt(x, nm))}</b><small>${x.me ? (live ? "partie en cours" : "invitation envoyée") : "à toi de jouer"} · ${heure(x.t)}</small></p>${
-            x.me ? (live ? `<button class="pt-wh" data-a="cvRes" data-v="${esc2(x.g)}">Revenir</button>` : "") : `<button class="pt-wh" data-a="cvGo" data-v="${esc2(cvGoV(x))}">Jouer</button>`
+          `<div class="pt-btn vio pt-ci2${x.me ? " me" : ""}${A(x)}">${ci(ICV.def)}<p><b>${esc2(cvTxt(x, nm))}</b><small>${x.me ? (live ? "partie en cours" : "invitation envoyée") : CVX[x.g] ? CVX[x.g] : "à toi de jouer"} · ${heure(x.t)}</small></p>${
+            x.me ? (live ? `<button class="pt-wh" data-a="cvRes" data-v="${esc2(x.g)}">Revenir</button>` : "") : CVX[x.g] ? "" : `<button class="pt-wh" data-a="cvGo" data-v="${esc2(cvGoV(x))}">Jouer</button>`
           }</div>`
         );
       }
@@ -256241,7 +256454,7 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
   let bvT = 0;
   function bravo() {
     clearTimeout(bvT);
-    const L = (st.get("ds:bv", []) || []).filter((id) => possedes().includes(id));
+    const L = [].concat(st.get("ds:bv", []) || []).filter((id) => possedes().includes(id));
     const d = L.length && decos().find((x) => x.id === L[0]);
     if (!d) return void (L.length || st.set("ds:bv", []));
     if (!libre()) return void (bvT = setTimeout(bravo, 2e3));
@@ -267497,7 +267710,7 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
       return `<g class="jdv${v.sol ? " sol" : ""}" data-a="jdv" data-v="${v.id}" style="--vd:${F(7 + i * 1.7)}s;--vl:${F(-i * 2.3)}s">${halo}<circle cx="${F(cx)}" cy="${F(cy)}" r="${F(v.w * 0.6)}" fill="#000" fill-opacity="0"/>${dessin(v.sh, cx, cy, v.w, flip)}${cadeau ? `<g class="jdvc"><circle cx="${F(cx + v.w * 0.32)}" cy="${F(cy - v.w * 0.42)}" r="8.5" fill="url(#jdbul)" stroke="#e8fbff" stroke-width="1"/><circle cx="${F(cx + v.w * 0.32 - 2.6)}" cy="${F(cy - v.w * 0.42 - 3)}" r="2.2" fill="#fff"/></g>` : ""}</g>`;
     }).join("") + `<defs><radialGradient id="jdvh"><stop offset="0" stop-color="#b8a0ff" stop-opacity=".45"/><stop offset="1" stop-color="#b8a0ff" stop-opacity="0"/></radialGradient></defs>`;
   });
-  const nomsPlantes = (v) => v.aime.map((e) => (J.ES[e] ? J.ES[e].n : e)).join(", ");
+  const nomsPlantes = (v) => v.aime.map((e) => (J.ES[e] ? T(J.ES[e].n) : e)).join(", ");
   const grand = (sh, w = 150) => `<svg viewBox="0 -8 84 64" style="width:${w}px;height:auto">${fishSVG({ sh, b: "#ff7a4d", f: "#ffb089" }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</svg>`;
   /* fiche d'un visiteur (et son cadeau) */
   function fiche(id) {

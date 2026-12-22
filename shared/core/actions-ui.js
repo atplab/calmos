@@ -127,7 +127,11 @@ const act = {
     (Object.keys(mem)
       .filter((t) => e.test(t))
       .forEach((e) => delete mem[e]),
-      st.set("sync:ep", (st.get("sync:ep", 0) + 1) & 15),
+      /* compte connecté : la remise vaut pour tout le compte (synchronisation.js) ; sinon, cet appareil seulement :
+         il rejoindra le compte comme un appareil neuf, sans rien y effacer */
+      st.get("sync:acc", !1)
+        ? (st.set("sync:ep", (st.get("sync:ep", 0) + 1) & 15), st.set("sync:et", st.get("sync:uid", "") || 1))
+        : st.set("sync:dev", ""),
       st.set("sync:o", 0),
       st.set("sync:b", 0),
       st.set("sync:gb", SO.gt),
@@ -146,6 +150,9 @@ const act = {
     } catch (e) {}
     try {
       cfGive();
+    } catch (e) {}
+    try {
+      schedulePush(1);
     } catch (e) {}
     (prefScreen(), apChoose());
   },

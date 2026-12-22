@@ -571,10 +571,12 @@ function pePlay() {
       },
       { cible: o },
     ));
-  const x = () => S(!1);
+  // écouté sur toute la fenêtre : à retirer quand l'écran de pêche est fermé, sinon il s'en ajoute un à chaque partie
+  let finX = null;
+  const x = () => (a.isConnected ? S(!1) : finX && finX());
   // pour le tutoriel (games/peche/tuto.js) : étape de la ligne (idle, cast, wait, bite, reel), poisson qui tire
   window.PETU = () => t() && { st: l.st, pull: !!l.pull };
-  (Input.sur("lacher", x, { annulation: !0 }),
+  ((finX = Input.sur("lacher", x, { annulation: !0 })),
     Object.assign(act, {
       peAct: () => {
         t() &&

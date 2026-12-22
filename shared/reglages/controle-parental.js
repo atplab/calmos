@@ -187,6 +187,20 @@
     },
     true,
   );
+  /* packs de l'aquarium : même règle que la boutique de bulles (avant, le bouton disait de se connecter à un compte) */
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (!minor() || socialAllowed()) return;
+      const b = e.target.closest && e.target.closest('[data-a="pkbuy"],[data-a="shopBuy"]');
+      if (!b) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (state.band === "child") toast("Les achats sont désactivés pour les moins de 14 ans.");
+      else restricted();
+    },
+    true,
+  );
   document.addEventListener(
     "click",
     (e) => {

@@ -9,6 +9,9 @@ const CVG = {
   galac: "à Galacfish (course)",
   billard: "au billard",
 };
+/* jeux retirés du mode en ligne : une invitation envoyée par une ancienne version reste lisible, sans bouton « Jouer » */
+const CVX = { galac: "mode retiré pour l’instant" };
+const cvPlus = (g) => gToast(T("{n} ne se joue plus en ligne pour l’instant.", { n: (ALL.find((e) => e.id === g) || {}).n || "Ce jeu" }));
 const cvId = (f, w) => [SO.uid, f].sort().join("_") + "_" + w;
 /* économie Firebase : une discussion n'est suivie que si elle a servi depuis 30 jours (cv:act), si l'ami vient de
    m'écrire (son profil porte cm[moi]) ou si elle est ouverte. CV.ok[f] = promesse « mes messages sont chargés »
@@ -458,6 +461,7 @@ function socInv(f, g, c) {
       f !== SO.uid &&
       SOK.test(f) &&
       CVG[g] &&
+      !CVX[g] &&
       cvSend(f, Object.assign({ t: Date.now(), k: "inv", g: g }, c && /^[a-z0-9]{4,24}$/.test(c) ? { c } : {}));
   } catch (e) {}
 }
@@ -522,7 +526,7 @@ function cvList(f) {
           "stk" === x.k
             ? `<div class="cvs${x.me ? " me" : ""}${A(x)}">${stkSvg(x.s)}<small>${cvTime(x.t)}</small></div>`
             : "inv" === x.k
-              ? `<div class="cvi${x.me ? " me" : ""}${A(x)}"><span>🎲 ${esc(cvTxt(x, nm))}</span>${x.me ? (cvLive(x.g, f) ? `<button class="sb buy" data-a="cvRes" data-v="${esc(x.g)}">Revenir à la partie</button>` : "") : `<button class="sb buy" data-a="cvGo" data-v="${esc(cvGoV(x))}">Jouer</button>`}<small>${cvTime(x.t)}</small></div>`
+              ? `<div class="cvi${x.me ? " me" : ""}${A(x)}"><span>🎲 ${esc(cvTxt(x, nm))}</span>${x.me ? (cvLive(x.g, f) ? `<button class="sb buy" data-a="cvRes" data-v="${esc(x.g)}">Revenir à la partie</button>` : "") : CVX[x.g] ? `<small>${CVX[x.g]}</small>` : `<button class="sb buy" data-a="cvGo" data-v="${esc(cvGoV(x))}">Jouer</button>`}<small>${cvTime(x.t)}</small></div>`
               : `<div class="cvm${x.me ? " me" : ""}${A(x)}">${x.r && ZNR[x.r] ? `<em class="cvrb">${ZNR[x.r].i} ${ZNR[x.r].n}</em>` : ""}<p>${esc(x.x)}</p>${!x.me && /Code\s*:\s*[A-Z0-9]{5}/.test(x.x || "") ? `<button class="sb buy" data-a="rmJoinMsg" data-v="${/Code\s*:\s*([A-Z0-9]{5})/.exec(x.x)[1]}">Rejoindre le salon</button>` : ""}${x.w ? '<button class="cvhelp" data-a="cvPn" data-v="help">J’ai besoin d’aide</button>' : ""}<small>${cvTime(x.t)}</small></div>`,
         ).join("") + (Z && SO.znTy ? '<div class="cvm cvty nw"><p><i></i><i></i><i></i></p></div>' : "")
       : Z
@@ -572,7 +576,6 @@ function cvBottom(f) {
             ["draughts", "Dames"],
             ["hoho", "HoHo"],
             ["airhockey", "Air hockey"],
-            ["galac", "Galacfish"],
             ["billard", "Billard"],
           ]
             .map(([g, n], i) => {

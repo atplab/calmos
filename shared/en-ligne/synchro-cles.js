@@ -4,7 +4,11 @@
    Types : n = nombre ou vrai/faux (le plus grand ; -1 « Revoir le tutoriel » n'est jamais écrasé)
            u = liste (union)   o = objet ou tableau de nombres (le plus grand par case)
            w = { own, cur } styles achetés (union des own)   i = records inf:<jeu> (30 meilleurs par clé)
-           r = le plus récent gagne (heure locale sync:kt) : sac de pêche, style choisi, séances…
+           r = le plus récent gagne (heure locale sync:kt) : sac de pêche, style choisi…
+           e = étoiles par niveau (la plus grande par case)   m = séances de méditation (totaux les plus grands,
+           série du jour le plus récent)   j = jardin (le plus avancé, xp ; à égalité le plus récent)
+           r, e, m et j voyagent avec leur heure : [valeur, heure]. Avant, e, m et j suivaient « r » : un jardin vide
+           ouvert sur un autre appareil effaçait le vrai.
    Compteurs (Motuiles coups, Carcaché manches…) : le plus grand, donc deux appareils joués en même temps
    ne s'additionnent pas ; aucun ne recule. */
 const KXT = [
@@ -16,19 +20,23 @@ const KXT = [
   [/^(rc:niv|rc:inf|bi:w)$/, "o"],
   [/^(scr:sk|ch:sk|fl:sk)$/, "w"],
   [/^inf:(?!ls$|sh$)[a-z0-9_]+$/, "i"],
-  [/^(pe:bag|pe:cmd|pe:wd|zn:st|bi:skin|ah:skin|gf:sk|gf:bd|gf:st|nb:st|wd:fd|sty:s|jd)$/, "r"],
+  [/^(pe:bag|pe:cmd|pe:wd|bi:skin|ah:skin|gf:sk|gf:bd|wd:fd|sty:s)$/, "r"],
+  [/^(gf:st|nb:st)$/, "e"],
+  [/^zn:st$/, "m"],
+  [/^jd$/, "j"],
 ];
 const kxType = (k) => {
   for (const [re, t] of KXT) if (re.test(k)) return t;
   return "";
 };
+const kxH = (t) => /^[remj]$/.test(t); // types qui voyagent avec leur heure
 const KX = (() => {
   const num = (v) => (true === v ? 1 : false === v || null == v ? 0 : +v);
   const isNum = (v) => "boolean" == typeof v || ("number" == typeof v && isFinite(v));
   const obj = (v) => v && "object" == typeof v;
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /* fusion de la valeur locale l et d'une valeur reçue v selon le type ; renvoie la nouvelle valeur locale */
-  function fus(t, l, v) {
+  function fus(t, l, v, tl, tv) {
     if (null == v) return l;
     if (null == l) return "r" === t ? l : v;
     switch (t) {
@@ -48,6 +56,24 @@ const KX = (() => {
         const r = Object.assign({}, l);
         Object.entries(v).forEach(([k, x]) => isNum(x) && (!isNum(r[k]) || num(x) > num(r[k])) && (r[k] = x));
         return r;
+      }
+      case "e":
+        return fus("o", l, v);
+      case "m": {
+        // m, n = totaux ; d, s = dernier jour et série : ceux du jour le plus récent
+        const g = (k) => Math.max(+l[k] || 0, +v[k] || 0),
+          a = String(l.d || ""),
+          b = String(v.d || ""),
+          x = b > a ? v : l, // le jour le plus récent
+          y = b > a ? l : v,
+          suite = Math.round((Date.parse(x.d) - Date.parse(y.d)) / 864e5) === 1, // séances deux jours de suite, sur deux appareils
+          c = a === b ? { d: a, s: g("s") } : { d: x.d, s: Math.max(+x.s || 0, suite ? (+y.s || 0) + 1 : 0) };
+        return Object.assign({}, l, c, { m: g("m"), n: g("n") });
+      }
+      case "j": {
+        const a = +l.xp || 0,
+          b = +v.xp || 0;
+        return b > a || (b === a && tv > tl) ? v : l;
       }
       case "w": {
         if (!obj(l) || !obj(v)) return l;
@@ -78,7 +104,7 @@ const KX = (() => {
   return {
     /* heure de la dernière modif locale d'une clé « r » (appelé par onSet) */
     touch(k) {
-      if ("r" !== kxType(k)) return;
+      if (!kxH(kxType(k))) return;
       const m = Object.assign({}, st.get("sync:kt", {}) || {});
       m[k] = Date.now();
       st.set("sync:kt", m);
@@ -88,12 +114,13 @@ const KX = (() => {
         T = st.get("sync:kt", {}) || {};
       keys().forEach((k) => {
         const v = st.get(k, null);
-        null != v && (o[k] = "r" === kxType(k) ? [v, +T[k] || 0] : v);
+        null != v && (o[k] = kxH(kxType(k)) ? [v, +T[k] || 0] : v);
       });
       return o;
     },
-    /* L = documents kx des autres appareils ; renvoie le nombre de clés changées ici */
-    apply(L) {
+    /* L = documents kx des autres appareils ; renvoie le nombre de clés changées ici
+       premier : l'appareil rejoint le compte ; son sac de pêche est réuni à celui du compte au lieu de le remplacer */
+    apply(L, premier) {
       let n = 0;
       const T = Object.assign({}, st.get("sync:kt", {}) || {});
       L.forEach((x) => {
@@ -105,8 +132,19 @@ const KX = (() => {
             let r;
             if ("r" === t) {
               if (!Array.isArray(v) || null == v[0]) return;
-              if (null != l && (+v[1] || 0) <= (+T[k] || 0)) return;
-              ((r = v[0]), (T[k] = +v[1] || 0));
+              const tl = +T[k] || 0,
+                tv = +v[1] || 0;
+              if (premier && "pe:bag" === k && obj(l)) ((r = fus("o", l, v[0])), (T[k] = Math.max(tl, tv) + 1));
+              else {
+                if (null != l && tv <= tl) return;
+                ((r = v[0]), (T[k] = tv));
+              }
+            } else if (kxH(t)) {
+              if (!Array.isArray(v) || !obj(v[0])) return;
+              const tl = +T[k] || 0,
+                tv = +v[1] || 0;
+              r = obj(l) ? fus(t, l, v[0], tl, tv) : v[0];
+              tv > tl && (T[k] = tv);
             } else r = fus(t, l, v);
             eq(r, l) || (st.set(k, r), n++);
           });

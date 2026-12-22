@@ -314,9 +314,11 @@ try {
                             },
                           ),
                       }),
-                      onSnapshot: (t, o) =>
+                      /* m.meta : aussi l'instantané « serveur » quand rien n'a changé (synchronisation.js) */
+                      onSnapshot: (t, o, m) =>
                         a.onSnapshot(
                           a.collection(i, e),
+                          { includeMetadataChanges: !!(m && m.meta) },
                           (e) =>
                             t({
                               docs: e.docs.map((e) => ({ id: e.id, data: () => r(e.data()) })),
@@ -835,13 +837,14 @@ try {
       } catch (e) {}
       for (const b of ["g2048", "tetris", "pc", "po", "pu", "ca", "bl", "gf", "so", "zr", "zb", "zg", "zc", "nb"])
         await T(() => F.deleteDoc(F.doc(D, "lb/" + b + "/e/" + id)));
+      /* Mot du jour : toutes mes lignes des 3 derniers mois (avant : 3 jours seulement) */
+      const W = [];
       for (const g of ["fr", "en"])
-        for (let k = -1; k < 3; k++) {
-          const j = g + "_" + new Date(Date.now() - k * 864e5).toLocaleDateString("sv");
-          await T(() => F.deleteDoc(F.doc(D, "wd/" + j + "/e/" + id)));
-        }
-      await T(() => F.deleteDoc(F.doc(D, "mm/" + id)));
-      await T(() => F.deleteDoc(F.doc(D, "av/" + id)));
+        for (let k = -1; k < 92; k++)
+          W.push(g + "_" + new Date(Date.now() - k * 864e5).toLocaleDateString("sv"));
+      await Promise.all(W.map((j) => T(() => F.deleteDoc(F.doc(D, "wd/" + j + "/e/" + id)))));
+      /* recherche de partie, avis à Zeni, aquariums à visiter, jeton de notification */
+      for (const b of ["mm", "av", "vitrine", "pt"]) await T(() => F.deleteDoc(F.doc(D, b + "/" + id)));
       if (P && P.fr && "object" == typeof P.fr)
         for (const f of Object.keys(P.fr)) {
           if (!c.test(f)) continue;

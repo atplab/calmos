@@ -230,7 +230,7 @@ function aqBuy(e) {
       if (!aqDup(e)) return msg("Tu as déjà ce décor.");
       if (aqDecN(s) >= aqMaxD()) return msg("L’aquarium est plein (" + aqMaxD() + " décors max) : retire d’abord un décor.");
       if (!spend(e.p)) return;
-      return ((s.dc = s.dc || {}), (s.dc[a] = (s.dc[a] || 0) + 1), aqSave(s), aquaRefresh(), msg("✦ " + e.n + " : une copie de plus."), sfx(740, 0.3));
+      return ((s.dc = s.dc || {}), (s.dc[a] = (s.dc[a] || 0) + 1), ((s.dct = s.dct || {})[a] = Date.now()), aqSave(s), aquaRefresh(), msg("✦ " + e.n + " : une copie de plus."), sfx(740, 0.3));
     }
     if (!spend(e.p)) return;
     ((s.d[a] = aqDecN(s) >= aqMaxD() ? 0 : 1), aqSave(s), aquaRefresh(), msg("✦ " + e.n + " ajouté" + (s.d[a] ? "." : " (aquarium plein : " + aqMaxD() + " décors max, il est en réserve).")));

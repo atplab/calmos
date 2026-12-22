@@ -144,7 +144,7 @@
     ["Yarn", "YARN:Knitting thread", "WOOL:Sheep fiber", "KNIT:Make with needles", "BALL:Rolled yarn", "LOOP:Circle of thread", "NEEDLES:Knitting tools", "SCARF:Long knit", "CROCHET:Hook craft", "MITTENS:Knit hand warmers", "SKEIN:Coil of yarn", "PATTERN:Guide", "COZY:Warm and soft", "SWEATER:Knit top"],
   ];
   const THM = TH.map((t) => ({ n: t[0], w: t.slice(1).map((s) => { const i = s.indexOf(":"); return [s.slice(0, i), s.slice(i + 1)]; }) }));
-  /* Mots cachés de Noël : seules les lignes 167 à 187 servent (niveaux des fêtes) ; la ligne 177 reste vide comme en français. */
+  /* Mots cachés de Noël : seules les lignes 167 à 186 servent (niveaux des fêtes 1 à 20), comme en français. */
   const MSL = [];
   [
     ["NOEL", "ANGEL", "STAR", "MANGER", "CAROL"],
@@ -157,7 +157,6 @@
     ["BALLOON", "DANCE", "FEAST", "VIOLIN", "FLUTE", "CHEER"],
     ["TANGERINE", "VISIT", "TRAY", "CUSHION", "HUG", "COCOA"],
     ["HEALTH", "JOY", "LOVE", "LUCK", "FRIENDS", "PROMISE"],
-    null,
     ["ELF", "REINDEER", "SACK", "SNOW", "SLED"],
     ["FIR", "HOLLY", "IVY", "SPRUCE", "APPLE", "PINE"],
     ["CANDLE", "LANTERN", "LIGHT", "STAR", "FLAME", "GLOW"],
@@ -168,7 +167,7 @@
     ["FEAST", "TURKEY", "CHESTNUT", "PUDDING", "YULELOG", "FUDGE", "TRUFFLE"],
     ["CHOIR", "CAROL", "BELL", "CHIMES", "MELODY", "SONG", "EVENING"],
     ["MIDNIGHT", "WISH", "SHARING", "FAMILY", "FRIENDSHIP", "SURPRISE", "WONDER"],
-  ].forEach((r, k) => r && (MSL[167 + k] = r));
+  ].forEach((r, k) => (MSL[167 + k] = r));
   const CWX = [
     "TREE:We decorate it", "GARLAND:It twinkles around the tree", "BAUBLE:Round shiny ornament", "STAR:It shines on top of the tree", "GIFT:It waits under the tree",
     "SLEIGH:It flies, pulled by reindeer", "ELF:Little helper in a pointy hat", "STOCKING:Hung by the fireplace", "REINDEER:One has a red nose", "SACK:Santa carries it on his back",

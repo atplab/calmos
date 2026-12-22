@@ -51,7 +51,7 @@ function buyCredit() {
   } catch (e) {}
   shToast("+" + s.toLocaleString("fr-CA") + " 🫧 — merci énormément pour ton soutien !");
   try {
-    schedulePush();
+    schedulePush(1);
   } catch (e) {}
 }
 ((act.shopBuy = async (e) => {

@@ -16,7 +16,7 @@ const WDIC = {
   n: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   r: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
 };
-const wdHier = () => new Date(Date.now() - 864e5).toLocaleDateString("sv");
+const wdHier = () => jourHier();
 const wdNuit = () => {
   try {
     return aqSky().s < 0.5;
@@ -62,7 +62,20 @@ function wdMien(j) {
 const wdDe = (p, d) => [p.w, p.wy].find((w) => w && w.d === d && !w.x) || null;
 /* Classement Global (v1971) : lu dans wd/<langue>_<date> (tous les joueurs en « Global »), plus seulement parmi les
    profils déjà connus du Social (amis, demandes d'amis). Repli sur l'ancienne liste si la lecture est refusée. */
-const WDG = {};
+/* économie Firebase : 30 lectures par classement. Gardé 15 min (Hier : 30 min) sur l'appareil (wd:gc, jamais synchronisé) */
+const WDG = (() => {
+  const o = {};
+  try {
+    const c = st.get("wd:gc", null) || {};
+    [wToday(), wdHier()].forEach((d) =>
+      ["fr", "en"].forEach((l) => {
+        const x = c[l + "_" + d];
+        x && Array.isArray(x.L) && x.t > 0 && x.t <= Date.now() && (o[l + "_" + d] = { t: x.t, b: 0, L: x.L, e: 0 });
+      }),
+    );
+  } catch (e) {}
+  return o;
+})();
 const wdGOn = () => !!(window.__fb && window.__fb.wdTop && window.__fb.u);
 const wdGCle = (d) => {
   let l = "fr";
@@ -75,12 +88,20 @@ function wdGLire(d) {
   if (!wdGOn()) return null;
   const k = wdGCle(d),
     c = WDG[k],
-    age = d === wToday() ? 18e4 : 18e5;
+    age = c && c.e ? 18e4 : d === wToday() ? 9e5 : 18e5;
   if (!c || (!c.b && Date.now() - c.t > age)) {
     const o = (WDG[k] = { t: Date.now(), b: 1, L: c && c.L, e: c && c.e });
     window.__fb
       .wdTop(k)
-      .then((L) => ((o.L = Array.isArray(L) ? L : []), (o.e = 0)))
+      .then((L) => {
+        ((o.L = Array.isArray(L) ? L : []), (o.e = 0));
+        const g = {};
+        [wToday(), wdHier()].forEach((j) => {
+          const x = WDG[wdGCle(j)];
+          x && x.L && !x.e && (g[wdGCle(j)] = { t: x.t, L: x.L });
+        });
+        st.set("wd:gc", g);
+      })
       .catch(() => (o.e = 1))
       .then(() => {
         o.b = 0;
@@ -124,7 +145,7 @@ async function wdGSync() {
       if (v === (fait[k] || "")) continue;
       if (!x && !fait[k]) continue;
       try {
-        (x ? await window.__fb.wdPut(k, x) : await window.__fb.wdDel(k), x ? (fait[k] = v) : delete fait[k], delete WDG[k]);
+        (x ? await window.__fb.wdPut(k, x) : await window.__fb.wdDel(k), x ? (fait[k] = v) : delete fait[k]);
       } catch (e) {}
     }
     Object.keys(fait).forEach((k) => {

@@ -151,16 +151,15 @@ setTimeout(
           const k = /^[a-z0-9]{4,24}$/.test(c || "") ? c : ((window.ahInv ? ahInv() : []).find((x) => x.id === f) || {}).g;
           return ((SO.cv = ""), act.open(g), void (k && act.ahJoin && act.ahJoin(k, f)));
         }
+        if (CVX[g]) return cvPlus(g);
         ((SO.cv = ""),
           "scrabble" === g
             ? (st.set("scr:mode", "s"), scrOpen(f))
             : "draughts" === g
               ? ((st.set("sg:sel", "draughts"), act.open("jeuxsociete")), setTimeout(() => act.dmOpen(f), 300))
-              : "galac" === g
-                ? ((GF.rcOpp = f), act.open(g))
-                : "billard" === g
-                  ? (act.open(g), setTimeout(() => act.biOn && act.biOn(f), 500))
-                  : act.open(g));
+              : "billard" === g
+                ? (act.open(g), setTimeout(() => act.biOn && act.biOn(f), 500))
+                : act.open(g));
       },
     }),
   0,

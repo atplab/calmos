@@ -545,11 +545,19 @@ function plStart(e) {
     "chess" === t
       ? ((st.set("sg:sel", "chess"), act.open("jeuxsociete")), s(() => act.chDlg(a), 80))
       : "scrabble" === t
-        ? (act.scrOpen(a),
-          s(() => {
-            const e = SC.G[a];
-            SC.fid !== a || (e && !e.e) || act.scNew();
-          }, 1e3))
+        ? (SC.subs[a] || (SC.err[a] = 0),
+          act.scrFrom(a), // installe Motuiles au besoin (avant : rien ne s’ouvrait si le jeu n’avait pas encore servi)
+          (() => {
+            // la partie enregistrée d’abord, puis une nouvelle seulement s’il n’y en a pas en cours
+            let n = 0;
+            const f = () => {
+              if (SC.fid !== a || "game" !== SC.scr) return;
+              if (!SC.got[a]) return void (++n < 45 && !SC.err[a] && s(f, 200));
+              const e = SC.G[a];
+              (e && !e.e) || act.scNew();
+            };
+            s(f, 1e3);
+          })())
         : "hoho" === t
           ? (act.open("hoho"),
             s(() => {
@@ -557,5 +565,5 @@ function plStart(e) {
             }, 80))
           : "airhockey" === t
             ? (act.open("airhockey"), s(() => act.ahAsk(a), 80))
-            : "galac" === t && (act.open("galac"), s(() => act.gfRcCh(a), 500));
+            : "galac" === t && cvPlus(t);
   }));

@@ -821,19 +821,21 @@
       drg = 0;
       e.pointerType === "mouse" && e.preventDefault();
     });
-    addEventListener("pointermove", (e) => {
-      if (x0 == null || !rgE.isConnected) return;
+    /* écoutés sur toute la fenêtre : retirés dès que ce salon n'est plus affiché */
+    const bouge = (e) => {
+      if (!rgE.isConnected) return finGeste();
+      if (x0 == null) return;
       dx = e.clientX - x0;
       if (Math.abs(dx) > 6) {
         drg = 1;
         rgE.style.transition = "none";
         rgE.style.transform = `translateZ(${-Rn}px) rotateY(${ANG + dx * 0.35}deg)`;
       }
-    });
-    addEventListener("pointerup", () => {
+    };
+    const lache = () => {
+      if (!rgE.isConnected) return finGeste();
       if (x0 == null) return;
       x0 = null;
-      if (!rgE.isConnected) return;
       rgE.style.transition = "";
       if (Math.abs(dx) > 40 && n > 1) {
         mv(dx < 0 ? 1 : -1);
@@ -841,7 +843,13 @@
         rgE.style.transform = `translateZ(${-Rn}px) rotateY(${ANG}deg)`;
       }
       if (drg) setTimeout(() => (drg = 0), 30);
-    });
+    };
+    const finGeste = () => {
+      removeEventListener("pointermove", bouge);
+      removeEventListener("pointerup", lache);
+    };
+    addEventListener("pointermove", bouge);
+    addEventListener("pointerup", lache);
     s.addEventListener(
       "click",
       (e) => {

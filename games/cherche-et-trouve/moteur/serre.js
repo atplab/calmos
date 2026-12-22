@@ -41,6 +41,15 @@ grandpot:(x,y,s,o)=>{const r=R(o.sd||4),c=o.cc||'#c8643a';let g=`<path d="M-22 0
 arrosoirs:(x,y,s,o)=>{const c=o.cc||'#5a8a6a';return G(x,y,s,`<path d="M-20 0L-18 -34H18L20 0Z" fill="${lg(c)}"/><path d="M-18 -26H18M-19 -12H19" stroke="${dk(c,.2)}" stroke-width="1.2"/><path d="M18 -10L42 -34" stroke="${c}" stroke-width="5" stroke-linecap="round"/><ellipse cx="44" cy="-36" rx="5" ry="3" transform="rotate(-45 44 -36)" fill="${dk(c,.15)}"/><path d="M-10 -34Q0 -50 10 -34" stroke="${dk(c,.2)}" stroke-width="3" fill="none"/><path d="M-18 -30Q-30 -22 -20 -8" stroke="${dk(c,.2)}" stroke-width="3" fill="none"/>`,.5)}});
 Object.assign(FBX,{tablepl:[1.46,.7],grandpot:[.6,1.3],arrosoirs:[.8,.5]});
 Object.assign(FBX,{etabli:[.84,.56],jardiniere:[.84,.42],heliconia:[.5,.8],cactus:[.34,.52],sac:[.4,.42]});
+/* Cherche et trouve : les feuilles d'un monstera ou d'un bananier vont bien plus loin que son pied ; quand elles cachent
+   entièrement un objet à trouver (niveaux 67, 79, 91, 103…), la plante est retirée. Les autres scènes ne changent pas.
+   Points de l'objet comparés aux feuilles telles que D les dessine (même tirage), une fois la scène en place (mkScene). */
+const FEU={monstera:r=>Array.from({length:6},(_,i)=>{const a=-70+i*28+(r()-.5)*14,l=48+r()*22,d=30+r()*30,k=a*Math.PI/180;return[Math.sin(k)*d,-Math.cos(k)*d-6,a*1.2,l,l*.35]}),bananier:r=>Array.from({length:6},(_,i)=>{const a=(i%2?1:-1)*(20+i*9+r()*10);return[1,-98,a,60+r()*25,12.5]})};
+const VOIR=L=>{if(!(CTX&&CTX.m=='serre'&&CTX.T.length))return L;const pied=o=>[o.x*1000,(o.y-(o.lf||0))*1400,o.s*10];
+const sous=(o,F,x,y)=>{const [X,Y,k]=pied(o),u=(x-X)/k,v=(y-Y)/k;return F.some(([ex,ey,a,l,w])=>{const c=Math.cos(a*Math.PI/180),n=Math.sin(a*Math.PI/180),p=(u-ex)*c+(v-ey)*n,q=-(u-ex)*n+(v-ey)*c+l/2;return(p/w)**2+(q/(l*.5))**2<1})};
+const M=L.filter(o=>FEU[o.t]&&!o.k&&!o.oc).map(o=>[o,FEU[o.t](R(o.sd||(o.t=='monstera'?21:22)))]),ote=new Set();
+L.filter(o=>o.k).forEach(t=>{const [X,Y,k]=pied(t),P=[];[-14,0,14].forEach(a=>[-5,-13,-22].forEach(b=>P.push([X+a*k,Y+b*k])));const dv=M.filter(([o])=>o.y>t.y);if(P.filter(q=>dv.some(([o,F])=>sous(o,F,q[0],q[1]))).length>6)dv.forEach(([o,F])=>P.some(q=>sous(o,F,q[0],q[1]))&&ote.add(o))});
+if(!ote.size)return L;const K=L.filter(o=>!ote.has(o));K.lay=L.lay;return K};
 function genS(seed,big){const r=R(seed*29+3),p=(a,b)=>a+r()*(b-a),sd=()=>Math.floor(r()*1e6),L=[];const top=big?.28:.38,Y=t=>top+(1-top)*t,sz=t=>.55+t*.75,add=(o,t)=>{o.y=Y(t);o.t0=t;L.push(o);return o},pk=A=>A[Math.floor(r()*A.length)];
 const pc=p(.38,.62),pa=p(.03,.1),pq=p(2.5,6),ph=p(0,6.28),px=t=>pc+pa*Math.sin(t*pq+ph),pw=t=>.06*sz(t);
 const side=pc<.5?1:-1,bs={x:Math.max(.2,Math.min(.8,pc+side*p(.24,.3))),t:p(.36,.6),rx:p(.12,.15),ry:big?.05:.06};
