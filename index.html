@@ -36610,7 +36610,9 @@ Object.assign(LANGUES.en.mots, {
   "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier.": "You need Zeni’s Key to buy this. It opens all your golden padlocks, tier after tier.",
   "Et bien plus à venir !": "And much more to come!", "Ta clé ouvrira aussi les prochains décors, tenues et surprises de Zeni.": "Your key will also open Zeni’s next decorations, outfits and surprises.",
   "Une seule fois, en dollars canadiens, taxes en sus. Les décors s’achètent avec tes bulles.": "One-time purchase, in Canadian dollars, plus tax. Decorations are bought with your bubbles.",
-  "7,50 $": "CA$7.50", "décor": "decoration", "décors": "decorations", "bulles": "bubbles", "tenue": "outfit", "tenues": "outfits",
+  "Prix de lancement jusqu’au 31 janvier": "Launch price until January 31", "{p} à partir du 1er février.": "{p} from February 1.",
+  "Une seule fois. Les décors s’achètent avec tes bulles.": "One-time purchase. Decorations are bought with your bubbles.",
+  "4,99 $": "CA$4.99", "7,50 $": "CA$7.50", "décor": "decoration", "décors": "decorations", "bulles": "bubbles", "tenue": "outfit", "tenues": "outfits",
   "La clé de Zeni arrive bientôt.": "Zeni’s Key is coming soon.",
   "Connecte-toi à ton compte (Réglages) pour prendre la clé.": "Sign in to your account (Settings) to get the key.",
   "Le paiement n’a pas pu démarrer. Réessaie dans un instant.": "The payment couldn’t start. Try again in a moment.",
@@ -120339,7 +120341,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2070 · gs1323";
+const APPV = "v2071 · gs1324";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -184995,6 +184997,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "n", "🗝️", "La clé de Zeni est à 4,99 $ jusqu’au 31 janvier. Elle ouvre les cadenas dorés de ton chemin, dans l’aquarium.", "Aquariums"],
     ["2026-12-22", "n", "🗝️", "Aquarium : les niveaux s’appellent maintenant des paliers. Touche le coquillage en haut pour voir tout ton chemin, avec les récompenses gratuites et celles de la clé de Zeni.", "Aquariums"],
     ["2026-12-22", "c", "🐚", "Aquarium : les boutons du haut sont blanc nacré le jour et bleu nuit la nuit.", "Aquariums"],
     ["2026-12-22", "c", "🔒", "Aquarium : un décor sur deux demandera la clé de Zeni. Ceux que tu as déjà achetés restent à toi.", "Aquariums"],
@@ -268594,6 +268597,23 @@ window.ZJE = ZJE;
   background: #6d4207;
   box-shadow: inset 0 5px 0 #4a2a02, 0 2px 0 #fff0b8;
 }
+/* prix de lancement : petite étiquette accrochée au bouton */
+.clz-ra2 {
+  position: relative;
+  z-index: 1;
+  width: max-content;
+  max-width: 100%;
+  margin: 10px auto -13px;
+  padding: 4px 14px 5px;
+  border: 2.5px solid #5e1d10;
+  border-radius: 15px 12px 16px 13px;
+  background: #b5402e;
+  color: #fff6dc;
+  font: 800 14.5px/1.15 "Nunito Sans", system-ui, sans-serif;
+}
+.clz-ra2[hidden] {
+  display: none;
+}
 .clz-cd small {
   display: block;
   margin-top: 2px;
@@ -268962,6 +268982,10 @@ window.ZJE = ZJE;
     align-items: center;
     padding: 12px 18px 14px 12px;
   }
+  .clz-cd .clz-kb {
+    width: 88%;
+    margin-inline: auto !important;
+  }
   .clz-sn {
     align-self: stretch;
     height: auto;
@@ -269204,6 +269228,10 @@ body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) .aqxp {
 const CLEZ = (() => {
   const VENTE = true,
     PRIX = "7,50 $",
+    /* prix de lancement (demandé) : du 22 déc. 2026 au 31 janvier 2027 inclus, heure de Toronto. Même date dans functions/index.js
+       (Stripe) ; dans l'app Android, c'est l'offre datée de la Play Console, et le prix affiché est celui de Google. */
+    LANCE = "4,99 $",
+    FIN = Date.UTC(2027, 1, 1, 5),
     NMAX = 50,
     D = CLEZD,
     MONDES = ["Lagon", "Atlantide", "Jardin zen", "Grotte abyssale", "Grand récif"],
@@ -269547,6 +269575,25 @@ const CLEZ = (() => {
       v = (id) => ZJ.de(id).v;
     return `<div class="clz-sn" aria-hidden="true" style="background-image:${fond(1)}"><img class="t" alt="" src="${d(20)}"><img class="l1" alt="" src="${d(24)}"><img class="l2" alt="" src="${d(24)}"><i class="po"></i><i class="po dr"></i><i class="so"></i>${z("a", { c: v("c_aurore"), e: v("e_6") }, V)}${z("b", { c: v("c_arcenciel") }, V)}${z("c", { a: v("astronaute") }, V)}${z("d", { e: v("e_cerisier") }, V)}${z("m", { a: v("ailes") }, "-36 -66 74 68", "ok", 1)}</div>`;
   }
+  /* { p prix, r prix normal si rabais, cad } ; null = inconnu : Google affiche le prix au moment de payer */
+  const prixSite = () => (Date.now() < FIN ? { p: LANCE, r: PRIX, cad: 1 } : { p: PRIX, cad: 1 });
+  const prixApp = async () => {
+    const L = await CalmosBilling.prix("cle_zeni");
+    if (!L || !L.length) return null;
+    const a = L[0],
+      n = L[L.length - 1],
+      cad = "CAD" === a.d,
+      bas = Date.now() < FIN && (a.m < n.m ? n.p : cad && a.m < 75e5 ? PRIX : "");
+    return { p: a.p, r: bas, cad };
+  };
+  const petit = (x) =>
+    (x && x.r ? T("{p} à partir du 1er février.", { p: T(x.r) }) + " " : "") +
+    T(!x || x.cad ? "Une seule fois, en dollars canadiens, taxes en sus. Les décors s’achètent avec tes bulles." : "Une seule fois. Les décors s’achètent avec tes bulles.");
+  const mettrePrix = (o, x) => {
+    o.querySelector(".clz-kb em").textContent = x ? T(x.p) : "";
+    o.querySelector(".clz-ra2").hidden = !(x && x.r);
+    o.querySelector(".clz-cd small").textContent = petit(x);
+  };
   let F = null;
   function pop(deco) {
     fermerPop(1);
@@ -269563,10 +269610,15 @@ const CLEZ = (() => {
       `<div class="clz-fe" role="dialog" aria-modal="true" aria-labelledby="clzp">${D.anse}<div class="clz-cd">${scene()}<div class="clz-tx"><h2 id="clzp">${T(a ? "La clé est à toi !" : "La clé de Zeni")}</h2>` +
       (a
         ? `<p>${N > 1 ? T("Tes {n} premiers cadenas viennent de s’ouvrir. Les décors t’attendent en boutique.", { n: N }) : T("Ton premier cadenas vient de s’ouvrir. Son décor t’attend en boutique.")}</p><ul class="clz-br${tn ? "" : " deux"}">${br(d(16), N, N > 1 ? "décors" : "décor")}${br(D.seau(500), nb(total(N)), "bulles")}${tn ? br(zi("ailes"), tn, tn > 1 ? "tenues" : "tenue") : ""}</ul><button type="button" class="clz-kb" data-c="chemin">${D.etiq(322, T("Voir mon chemin"))}</button>${essai() && !UNL() ? `<button type="button" class="clz-lk" data-c="rendre">${T("Rendre la clé (essai)")}</button>` : ""}`
-        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br">${br(d(20), NMAX, "décors")}${br(D.seau(500), nb(total(NMAX)), "bulles")}${br(zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}</ul>${PLUS()}<button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `${T(peut ? "Prendre la clé" : "Bientôt")}<em>${T(PRIX)}</em>`)}</button><small>${T("Une seule fois, en dollars canadiens, taxes en sus. Les décors s’achètent avec tes bulles.")}</small><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button>`) +
+        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br">${br(d(20), NMAX, "décors")}${br(D.seau(500), nb(total(NMAX)), "bulles")}${br(zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}</ul>${PLUS()}<div class="clz-ra2" hidden>${T("Prix de lancement jusqu’au 31 janvier")}</div><button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `${T(peut ? "Prendre la clé" : "Bientôt")}<em></em>`)}</button><small></small><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button>`) +
       "</div></div></div>";
     document.body.appendChild(o);
     F = o;
+    if (!a) {
+      const app = inStore() && window.CalmosBilling && CalmosBilling.prix;
+      mettrePrix(o, app ? null : prixSite());
+      app && prixApp().then((x) => o.isConnected && mettrePrix(o, x), () => {});
+    }
     o.addEventListener("click", (e) => {
       const b = e.target.closest("[data-c]"),
         c = b ? b.dataset.c : e.target === o ? "fin" : "";

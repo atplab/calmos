@@ -94,11 +94,21 @@
     });
     return storeP;
   }
+  /* offres d'un produit, la moins chère d'abord (offre datée de la Play Console avant le prix normal) */
+  var offres = function (pr) {
+    var m = function (o) { var f = o.pricingPhases && o.pricingPhases[0]; return f && f.priceMicros || 1e15; };
+    return ((pr && pr.offers) || []).slice().sort(function (a, b) { return m(a) - m(b); });
+  };
   window.CalmosBilling = {
+    /* [{ p prix écrit par Google, m micros, d devise }], du moins cher au prix normal */
+    prix: async function (pack) {
+      var o = await getStore();
+      return offres(o.store.get(pid(pack), o.GP)).map(function (x) { var f = x.pricingPhases[0]; return { p: f.price, m: f.priceMicros, d: f.currency }; });
+    },
     buy: async function (pack) {
       try {
         if (!window.fbShop || !(await window.fbShop.playReady())) return { err: 'login' };
-        var o = await getStore(), pr = o.store.get(pid(pack), o.GP), offer = pr && pr.getOffer && pr.getOffer();
+        var o = await getStore(), pr = o.store.get(pid(pack), o.GP), offer = offres(pr)[0] || (pr && pr.getOffer && pr.getOffer());
         if (!offer) return { err: 'x' };
         var r = await o.store.order(offer);
         return r && r.isError ? { err: 'x' } : {};

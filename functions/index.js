@@ -16,7 +16,8 @@ const PACKS={p1:{f:100,c:99},p2:{f:350,c:299},p3:{f:700,c:499},p4:{f:2000,c:999}
   crustaces:{f:300,c:299,pk:'crustaces',nm:'Pack Crustacés',play:'pack_crustaces'},
   pouponniere:{f:300,c:299,pk:'pouponniere',nm:'Pack Pouponnière',play:'pack_pouponniere'},
   /* la clé de Zeni (v2069, en vente depuis la v2070 : shared/monde/aquarium/cle-de-zeni.js) */
-  cle_zeni:{f:0,c:750,pk:'cle_zeni',nm:'La clé de Zeni',play:'pack_cle_zeni'}};
+  cle_zeni:{f:0,get c(){return Date.now()<Date.UTC(2027,1,1,5)?499:750}, /* prix de lancement 4,99 $ jusqu'au 31 janvier 2027 inclus (heure de Toronto) */
+    pk:'cle_zeni',nm:'La clé de Zeni',play:'pack_cle_zeni'}};
 
 /* 1. Créer une session de paiement (joueur connecté obligatoire) */
 exports.createCheckout=onRequest({secrets:[STRIPE_KEY],cors:ORIGINS,region:'us-central1'},async(req,res)=>{

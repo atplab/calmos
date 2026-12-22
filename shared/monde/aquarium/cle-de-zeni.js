@@ -13,6 +13,10 @@
 const CLEZ = (() => {
   const VENTE = true,
     PRIX = "7,50 $",
+    /* prix de lancement (demandé) : du 22 déc. 2026 au 31 janvier 2027 inclus, heure de Toronto. Même date dans functions/index.js
+       (Stripe) ; dans l'app Android, c'est l'offre datée de la Play Console, et le prix affiché est celui de Google. */
+    LANCE = "4,99 $",
+    FIN = Date.UTC(2027, 1, 1, 5),
     NMAX = 50,
     D = CLEZD,
     MONDES = ["Lagon", "Atlantide", "Jardin zen", "Grotte abyssale", "Grand récif"],
@@ -356,6 +360,25 @@ const CLEZ = (() => {
       v = (id) => ZJ.de(id).v;
     return `<div class="clz-sn" aria-hidden="true" style="background-image:${fond(1)}"><img class="t" alt="" src="${d(20)}"><img class="l1" alt="" src="${d(24)}"><img class="l2" alt="" src="${d(24)}"><i class="po"></i><i class="po dr"></i><i class="so"></i>${z("a", { c: v("c_aurore"), e: v("e_6") }, V)}${z("b", { c: v("c_arcenciel") }, V)}${z("c", { a: v("astronaute") }, V)}${z("d", { e: v("e_cerisier") }, V)}${z("m", { a: v("ailes") }, "-36 -66 74 68", "ok", 1)}</div>`;
   }
+  /* { p prix, r prix normal si rabais, cad } ; null = inconnu : Google affiche le prix au moment de payer */
+  const prixSite = () => (Date.now() < FIN ? { p: LANCE, r: PRIX, cad: 1 } : { p: PRIX, cad: 1 });
+  const prixApp = async () => {
+    const L = await CalmosBilling.prix("cle_zeni");
+    if (!L || !L.length) return null;
+    const a = L[0],
+      n = L[L.length - 1],
+      cad = "CAD" === a.d,
+      bas = Date.now() < FIN && (a.m < n.m ? n.p : cad && a.m < 75e5 ? PRIX : "");
+    return { p: a.p, r: bas, cad };
+  };
+  const petit = (x) =>
+    (x && x.r ? T("{p} à partir du 1er février.", { p: T(x.r) }) + " " : "") +
+    T(!x || x.cad ? "Une seule fois, en dollars canadiens, taxes en sus. Les décors s’achètent avec tes bulles." : "Une seule fois. Les décors s’achètent avec tes bulles.");
+  const mettrePrix = (o, x) => {
+    o.querySelector(".clz-kb em").textContent = x ? T(x.p) : "";
+    o.querySelector(".clz-ra2").hidden = !(x && x.r);
+    o.querySelector(".clz-cd small").textContent = petit(x);
+  };
   let F = null;
   function pop(deco) {
     fermerPop(1);
@@ -372,10 +395,15 @@ const CLEZ = (() => {
       `<div class="clz-fe" role="dialog" aria-modal="true" aria-labelledby="clzp">${D.anse}<div class="clz-cd">${scene()}<div class="clz-tx"><h2 id="clzp">${T(a ? "La clé est à toi !" : "La clé de Zeni")}</h2>` +
       (a
         ? `<p>${N > 1 ? T("Tes {n} premiers cadenas viennent de s’ouvrir. Les décors t’attendent en boutique.", { n: N }) : T("Ton premier cadenas vient de s’ouvrir. Son décor t’attend en boutique.")}</p><ul class="clz-br${tn ? "" : " deux"}">${br(d(16), N, N > 1 ? "décors" : "décor")}${br(D.seau(500), nb(total(N)), "bulles")}${tn ? br(zi("ailes"), tn, tn > 1 ? "tenues" : "tenue") : ""}</ul><button type="button" class="clz-kb" data-c="chemin">${D.etiq(322, T("Voir mon chemin"))}</button>${essai() && !UNL() ? `<button type="button" class="clz-lk" data-c="rendre">${T("Rendre la clé (essai)")}</button>` : ""}`
-        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br">${br(d(20), NMAX, "décors")}${br(D.seau(500), nb(total(NMAX)), "bulles")}${br(zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}</ul>${PLUS()}<button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `${T(peut ? "Prendre la clé" : "Bientôt")}<em>${T(PRIX)}</em>`)}</button><small>${T("Une seule fois, en dollars canadiens, taxes en sus. Les décors s’achètent avec tes bulles.")}</small><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button>`) +
+        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br">${br(d(20), NMAX, "décors")}${br(D.seau(500), nb(total(NMAX)), "bulles")}${br(zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}</ul>${PLUS()}<div class="clz-ra2" hidden>${T("Prix de lancement jusqu’au 31 janvier")}</div><button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `${T(peut ? "Prendre la clé" : "Bientôt")}<em></em>`)}</button><small></small><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button>`) +
       "</div></div></div>";
     document.body.appendChild(o);
     F = o;
+    if (!a) {
+      const app = inStore() && window.CalmosBilling && CalmosBilling.prix;
+      mettrePrix(o, app ? null : prixSite());
+      app && prixApp().then((x) => o.isConnected && mettrePrix(o, x), () => {});
+    }
     o.addEventListener("click", (e) => {
       const b = e.target.closest("[data-c]"),
         c = b ? b.dataset.c : e.target === o ? "fin" : "";
