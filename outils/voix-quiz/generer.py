@@ -64,7 +64,7 @@ def silences(f):
 def morceaux(f):
     S, d = silences(f)
     if len(S) < 4 or not d: return None
-    S = sorted(sorted(S, key=lambda s: s[0] - s[1])[:4])  # les 4 plus longs silences, dans l'ordre
+    S = S[-4:]  # les 4 derniers silences : les réponses sont courtes, une pause dans la question vient avant
     b = [0.0] + [x for s in S for x in s] + [d]
     m = [[round(max(0, b[2 * k] - (0.06 if k else 0)), 2), round(min(d, b[2 * k + 1] + 0.1), 2)] for k in range(5)]
     # une réponse dure entre 0,25 et 5 s ; sinon un silence de la question a été pris pour une pause entre réponses
@@ -80,8 +80,9 @@ def separe(qid, txt):
     if not os.path.exists(SIL):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=16000:cl=mono", "-t", "1", "-c:a", "libmp3lame", "-b:a", "32k", SIL])
     parts, b, t = [], [], 0.0
+    global compte
     for i, m in enumerate(txt):
-        a = tts([m])
+        a = tts([m]); compte += len(m)
         if not a: return None
         f = os.path.join(OUT, f"_p{i}.mp3"); open(f, "wb").write(a); parts.append(f)
         d = duree(f); b.append([round(max(0, t - (0.06 if i else 0)), 2), round(t + d + 0.1, 2)]); t += d + 1.0
@@ -91,6 +92,20 @@ def separe(qid, txt):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", f])
     for x in parts + [lst]: os.remove(x)
     return b if os.path.exists(f) else None
+
+def compacte(f, m):
+    """garde seulement les 5 morceaux, séparés de 0,35 s (fichier ~2 fois plus petit), mp3 24 kb/s ; rend les nouveaux morceaux"""
+    g = f + ".tmp.mp3"
+    fl = "".join(f"[0:a]atrim=start={s}:end={e},asetpts=PTS-STARTPTS[a{i}];" for i, (s, e) in enumerate(m))
+    fl += "[1:a]asplit=4" + "".join(f"[s{i}]" for i in range(4)) + ";"
+    fl += "".join(f"[a{i}]" + (f"[s{i}]" if i < 4 else "") for i in range(5)) + "concat=n=9:v=0:a=1[o]"
+    p = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f, "-f", "lavfi", "-t", "0.35", "-i", "anullsrc=r=16000:cl=mono",
+                        "-filter_complex", fl, "-map", "[o]", "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "24k", g], capture_output=True)
+    if p.returncode or not os.path.exists(g): return m
+    n, t = [], 0.0
+    for s, e in m: n.append([round(t, 2), round(t + e - s, 2)]); t += e - s + 0.35
+    os.replace(g, f)
+    return n
 
 ok = saute = 0
 for k, t in T["phrases"][lang].items():
@@ -110,8 +125,9 @@ for qid, txt in T[lang].items():
         os.remove(f); print("silences mal repérés, morceaux séparés :", qid, flush=True)
         m = separe(qid, txt)
         if not m: saute += 1; continue
+    m = compacte(f, m)
     index[qid] = m; ok += 1
-    if ok % 50 == 0:
+    if ok % 10 == 0:
         json.dump(index, open(IDX, "w"), separators=(",", ":")); open(CPT, "w").write(str(compte)); print(v, ok, "faites,", compte, "caractères", flush=True)
 json.dump(index, open(IDX, "w"), separators=(",", ":")); open(CPT, "w").write(str(compte))
 os.path.exists(SIL) and os.remove(SIL)

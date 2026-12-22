@@ -1,6 +1,7 @@
 # Voix de Zeni pour « Qui veut gagner des bulles ? » : fabriquées par Azure (ressource gratuite F0, secrets AZURE_SPEECH_KEY
 # et AZURE_SPEECH_REGION), gardées comme artefacts de l'action (une archive par voix). Se lance quand outils/voix-quiz/lancer.json change
-# sur la branche du fil. lancer.json : { "voix": [...], "limite": caractères max pour ce lancement, "essai": nombre de questions (0 = toutes) }.
+# sur la branche du fil. lancer.json : { "voix": [...], "limite": caractères max pour ce lancement, "essai": nombre de questions (0 = toutes),
+# "reprise": numéro d'un lancement précédent dont on reprend les fichiers }.
 name: Voix du quiz long
 on:
   push:
@@ -8,6 +9,7 @@ on:
     paths: [outils/voix-quiz/lancer.json]
 permissions:
   contents: read
+  actions: read
 concurrency: voix-quiz
 jobs:
   voix:
@@ -15,6 +17,17 @@ jobs:
     timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
+      - name: Lancement précédent à reprendre (lancer.json « reprise »)
+        id: rep
+        run: echo "id=$(python3 -c "import json;print(json.load(open('outils/voix-quiz/lancer.json')).get('reprise',''))")" >> $GITHUB_OUTPUT
+      - uses: actions/download-artifact@v4
+        if: steps.rep.outputs.id != ''
+        continue-on-error: true
+        with:
+          name: voix-quiz
+          path: sortie
+          run-id: ${{ steps.rep.outputs.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Fabriquer les voix
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
