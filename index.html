@@ -120341,7 +120341,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2071 · gs1324";
+const APPV = "v2072 · gs1325";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -184997,6 +184997,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "c", "🗝️", "Aquarium : les décors du chemin des paliers sont mieux répartis entre le côté gratuit et la clé de Zeni. Ceux que tu as déjà achetés restent à toi.", "Aquariums"],
     ["2026-12-22", "n", "🗝️", "La clé de Zeni est à 4,99 $ jusqu’au 31 janvier. Elle ouvre les cadenas dorés de ton chemin, dans l’aquarium.", "Aquariums"],
     ["2026-12-22", "n", "🗝️", "Aquarium : les niveaux s’appellent maintenant des paliers. Touche le coquillage en haut pour voir tout ton chemin, avec les récompenses gratuites et celles de la clé de Zeni.", "Aquariums"],
     ["2026-12-22", "c", "🐚", "Aquarium : les boutons du haut sont blanc nacré le jour et bleu nuit la nuit.", "Aquariums"],
@@ -236613,7 +236614,7 @@ window.CLEZD = CLEZD;
    - 1 bulle dépensée dans l'aquarium (poissons, décors, copies) = 1 XP ; soins : nourrir 2 % du niveau en cours
      (5 repas par jour), vitre 5 % (tous les 3 jours), filtre 10 % (tous les 7 jours). Pas d'XP en mode illimité.
    - XP(L) = 720 × (1 + 0,02 (L − 1)) × min(45, 6 + 3 (L − 1)) / 60, arrondie à 10 ; 50 niveaux (AQPAL).
-   - Chaque niveau débloque le poisson AQPAL[L − 1] (animal marin aux niveaux 5, 10… 50) et le décor DN[L − 1] ;
+   - Chaque niveau débloque le poisson AQPAL[L − 1] (animal marin aux niveaux 5, 10… 50) et les deux décors de CHEMIN[L − 1] ;
      prix = 80 % de l'XP du niveau (poisson), 160 % (animal marin), 50 % (décor). Anciens prix gardés en p0 (règles
      d'avant) ; gains d'un poisson et bonus d'un décor suivent le nouveau prix. Décors spéciaux offerts aux niveaux 5, 15, 35, 45.
    - Total d'XP : champ xp de l'objet « aq » (synchronisé, max) + copie locale aq:xp ; migration unique (aq:xm) =
@@ -236785,8 +236786,29 @@ window.CLEZD = CLEZD;
     NIVD[id] = i + 1;
     if (D) ((D.p = r5(0.5 * xpN(i + 1))), (D.n2 = 1), (D.mo = "abcdef"[Math.min(4, Math.floor(i / 10))]));
   });
-  /* v2040 : décors descendus d'un niveau ou plus ; le bonus de bulles reste celui de la v2038, pour que personne ne perde rien */
-  Object.entries({ masque: 55, paillote: 140, koinobori: 405, the: 425, bathysphere: 455, fossile: 475, train: 500, baleine: 535 }).forEach(([id, b]) => {
+  /* v2072 (demandé, rangé par lui) : ce que montre chaque palier du chemin, [gratuit, avec la clé de Zeni]. C'est ce tableau qui
+     donne le palier et le prix de chaque décor ; DN et DN2 ne servent plus qu'à savoir quels décors sont arrivés en v2040. */
+  const CHEMIN = [
+    ["algues", "masque"], ["rocher", "canard"], ["coquillage", "moulin"], ["herbier", "bocal"], ["benitier", "paillote"],
+    ["bulleur", "xylophone"], ["oursins", "glaces"], ["cocotier", "photo"], ["pirogue", "phare"], ["arche", "montgolfiere"],
+    ["ancre", "olivier"], ["coffre", "cafe"], ["lucioles", "sousmarin"], ["amphores", "velo"], ["chateau", "sablier"],
+    ["ruines", "gramophone"], ["mosaique", "colonne"], ["statue", "poste"], ["epave", "papyrus"], ["portique", "bibliotheque"],
+    ["lanterne", "pelote"], ["bambous", "bascule"], ["lotus", "koinobori"], ["lampions", "erable"], ["cairn", "carillon"],
+    ["hamac", "ratisse"], ["pagode", "theatre"], ["grenouille", "nuage"], ["the", "cerisier"], ["glycine", "cheminee"],
+    ["champis", "scaphandre"], ["meduse", "tubicoles"], ["lanternefleur", "bathysphere"], ["camping", "eponge"], ["cristaux", "fougerelune"],
+    ["patinoire", "fossile"], ["ammonite", "cinema"], ["geode", "kaleidoscope"], ["phospho", "orgue"], ["grotterec", "porte"],
+    ["corail", "bouee"], ["gorgone", "panneau"], ["etoile", "train"], ["cerveau", "lavage"], ["repaire", "acropora"],
+    ["tubes", "hydravion"], ["ronde", "plumes"], ["mous", "baleine"], ["patate", "immeuble"], ["fusee", "manege"],
+  ];
+  CHEMIN.forEach((t, i) =>
+    t.forEach((id) => {
+      const D = DECO.find((d) => d.id === id);
+      NIVD[id] = i + 1;
+      D && (D.p = r5(0.5 * xpN(i + 1)));
+    }),
+  );
+  /* v2040 : décors descendus d'un niveau ou plus (v2072 : bocal et champis aussi) ; le bonus de bulles reste celui de la v2038, pour que personne ne perde rien */
+  Object.entries({ masque: 55, bocal: 115, paillote: 140, champis: 445, koinobori: 405, the: 425, bathysphere: 455, fossile: 475, train: 500, baleine: 535 }).forEach(([id, b]) => {
     const D = DECO.find((d) => d.id === id);
     D && (D.pb = b);
   });
@@ -237047,6 +237069,7 @@ window.CLEZD = CLEZD;
     lire,
     DN,
     DN2,
+    CHEMIN,
     NIVF,
     NIVD,
     possede,
@@ -269215,7 +269238,7 @@ body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) .aqxp {
 }
 </style><script id="clzj">/* La clé de Zeni (v2069, demandé ; maquette validée le 22 déc. 2026) : les 50 paliers de l'aquarium en un chemin, gratuit à
    gauche, avec la clé à droite. Pas de date limite. Ouvert par le bouton du palier en haut de l'aquarium (act.aqxpt).
-   - Gratuit : poisson, un décor sur deux (décor du thème aux paliers impairs, trouvaille aux pairs), bouteille, aquariums,
+   - Gratuit : poisson, un décor sur deux (tableau CHEMIN de niveaux-xp.js), bouteille, aquariums,
      décors spéciaux et objets de Zeni. Avec la clé : l'autre décor (à acheter en bulles), des bulles (100 par palier, 200 tous
      les 5, 500 tous les 10, soit 7 500), et six tenues de Zeni (par = "passe" dans zeni-joueur.js).
    - Règle (la sienne) : un décor passé dans la clé et déjà acheté reste au joueur, copies comprises ; pas acheté = il faut la clé,
@@ -269250,25 +269273,11 @@ const CLEZ = (() => {
     for (let l = 1; l <= L; l++) s += bulles(l);
     return s;
   };
-  /* trouvaille = hors de l'harmonie des aquariums, comme l'onglet Trouvailles de la boutique (duTheme) */
-  let TH = null;
-  const trouvaille = (id) => {
-    TH || (TH = new Set(Object.values(window.AQHARM || {}).flat().filter((i) => !(window.AQHORS || []).includes(i))));
-    return !TH.has(id);
-  };
-  let PAIRES = null,
-    CLES = null;
+  /* [gratuit, avec la clé] à chaque palier : tableau CHEMIN de niveaux-xp.js, rangé par lui (v2072) */
+  let CLES = null;
   const paires = () => {
-    if (PAIRES) return PAIRES;
-    PAIRES = AQXP.DN.map((a, i) => {
-      const b = AQXP.DN2[i],
-        t = [a, b].filter(trouvaille),
-        m = [a, b].filter((x) => !trouvaille(x));
-      /* [gratuit, avec la clé] */
-      return t.length && m.length ? (i % 2 ? [t[0], m[0]] : [m[0], t[0]]) : [a, b];
-    });
-    CLES = new Set(PAIRES.map((p) => p[1]));
-    return PAIRES;
+    CLES || (CLES = new Set(AQXP.CHEMIN.map((p) => p[1])));
+    return AQXP.CHEMIN;
   };
   const deLaCle = (id) => (paires(), CLES.has(id));
   const aDeco = (id) => {

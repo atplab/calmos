@@ -1,6 +1,6 @@
 /* La clé de Zeni (v2069, demandé ; maquette validée le 22 déc. 2026) : les 50 paliers de l'aquarium en un chemin, gratuit à
    gauche, avec la clé à droite. Pas de date limite. Ouvert par le bouton du palier en haut de l'aquarium (act.aqxpt).
-   - Gratuit : poisson, un décor sur deux (décor du thème aux paliers impairs, trouvaille aux pairs), bouteille, aquariums,
+   - Gratuit : poisson, un décor sur deux (tableau CHEMIN de niveaux-xp.js), bouteille, aquariums,
      décors spéciaux et objets de Zeni. Avec la clé : l'autre décor (à acheter en bulles), des bulles (100 par palier, 200 tous
      les 5, 500 tous les 10, soit 7 500), et six tenues de Zeni (par = "passe" dans zeni-joueur.js).
    - Règle (la sienne) : un décor passé dans la clé et déjà acheté reste au joueur, copies comprises ; pas acheté = il faut la clé,
@@ -35,25 +35,11 @@ const CLEZ = (() => {
     for (let l = 1; l <= L; l++) s += bulles(l);
     return s;
   };
-  /* trouvaille = hors de l'harmonie des aquariums, comme l'onglet Trouvailles de la boutique (duTheme) */
-  let TH = null;
-  const trouvaille = (id) => {
-    TH || (TH = new Set(Object.values(window.AQHARM || {}).flat().filter((i) => !(window.AQHORS || []).includes(i))));
-    return !TH.has(id);
-  };
-  let PAIRES = null,
-    CLES = null;
+  /* [gratuit, avec la clé] à chaque palier : tableau CHEMIN de niveaux-xp.js, rangé par lui (v2072) */
+  let CLES = null;
   const paires = () => {
-    if (PAIRES) return PAIRES;
-    PAIRES = AQXP.DN.map((a, i) => {
-      const b = AQXP.DN2[i],
-        t = [a, b].filter(trouvaille),
-        m = [a, b].filter((x) => !trouvaille(x));
-      /* [gratuit, avec la clé] */
-      return t.length && m.length ? (i % 2 ? [t[0], m[0]] : [m[0], t[0]]) : [a, b];
-    });
-    CLES = new Set(PAIRES.map((p) => p[1]));
-    return PAIRES;
+    CLES || (CLES = new Set(AQXP.CHEMIN.map((p) => p[1])));
+    return AQXP.CHEMIN;
   };
   const deLaCle = (id) => (paires(), CLES.has(id));
   const aDeco = (id) => {

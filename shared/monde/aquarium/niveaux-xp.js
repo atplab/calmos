@@ -2,7 +2,7 @@
    - 1 bulle dépensée dans l'aquarium (poissons, décors, copies) = 1 XP ; soins : nourrir 2 % du niveau en cours
      (5 repas par jour), vitre 5 % (tous les 3 jours), filtre 10 % (tous les 7 jours). Pas d'XP en mode illimité.
    - XP(L) = 720 × (1 + 0,02 (L − 1)) × min(45, 6 + 3 (L − 1)) / 60, arrondie à 10 ; 50 niveaux (AQPAL).
-   - Chaque niveau débloque le poisson AQPAL[L − 1] (animal marin aux niveaux 5, 10… 50) et le décor DN[L − 1] ;
+   - Chaque niveau débloque le poisson AQPAL[L − 1] (animal marin aux niveaux 5, 10… 50) et les deux décors de CHEMIN[L − 1] ;
      prix = 80 % de l'XP du niveau (poisson), 160 % (animal marin), 50 % (décor). Anciens prix gardés en p0 (règles
      d'avant) ; gains d'un poisson et bonus d'un décor suivent le nouveau prix. Décors spéciaux offerts aux niveaux 5, 15, 35, 45.
    - Total d'XP : champ xp de l'objet « aq » (synchronisé, max) + copie locale aq:xp ; migration unique (aq:xm) =
@@ -174,8 +174,29 @@
     NIVD[id] = i + 1;
     if (D) ((D.p = r5(0.5 * xpN(i + 1))), (D.n2 = 1), (D.mo = "abcdef"[Math.min(4, Math.floor(i / 10))]));
   });
-  /* v2040 : décors descendus d'un niveau ou plus ; le bonus de bulles reste celui de la v2038, pour que personne ne perde rien */
-  Object.entries({ masque: 55, paillote: 140, koinobori: 405, the: 425, bathysphere: 455, fossile: 475, train: 500, baleine: 535 }).forEach(([id, b]) => {
+  /* v2072 (demandé, rangé par lui) : ce que montre chaque palier du chemin, [gratuit, avec la clé de Zeni]. C'est ce tableau qui
+     donne le palier et le prix de chaque décor ; DN et DN2 ne servent plus qu'à savoir quels décors sont arrivés en v2040. */
+  const CHEMIN = [
+    ["algues", "masque"], ["rocher", "canard"], ["coquillage", "moulin"], ["herbier", "bocal"], ["benitier", "paillote"],
+    ["bulleur", "xylophone"], ["oursins", "glaces"], ["cocotier", "photo"], ["pirogue", "phare"], ["arche", "montgolfiere"],
+    ["ancre", "olivier"], ["coffre", "cafe"], ["lucioles", "sousmarin"], ["amphores", "velo"], ["chateau", "sablier"],
+    ["ruines", "gramophone"], ["mosaique", "colonne"], ["statue", "poste"], ["epave", "papyrus"], ["portique", "bibliotheque"],
+    ["lanterne", "pelote"], ["bambous", "bascule"], ["lotus", "koinobori"], ["lampions", "erable"], ["cairn", "carillon"],
+    ["hamac", "ratisse"], ["pagode", "theatre"], ["grenouille", "nuage"], ["the", "cerisier"], ["glycine", "cheminee"],
+    ["champis", "scaphandre"], ["meduse", "tubicoles"], ["lanternefleur", "bathysphere"], ["camping", "eponge"], ["cristaux", "fougerelune"],
+    ["patinoire", "fossile"], ["ammonite", "cinema"], ["geode", "kaleidoscope"], ["phospho", "orgue"], ["grotterec", "porte"],
+    ["corail", "bouee"], ["gorgone", "panneau"], ["etoile", "train"], ["cerveau", "lavage"], ["repaire", "acropora"],
+    ["tubes", "hydravion"], ["ronde", "plumes"], ["mous", "baleine"], ["patate", "immeuble"], ["fusee", "manege"],
+  ];
+  CHEMIN.forEach((t, i) =>
+    t.forEach((id) => {
+      const D = DECO.find((d) => d.id === id);
+      NIVD[id] = i + 1;
+      D && (D.p = r5(0.5 * xpN(i + 1)));
+    }),
+  );
+  /* v2040 : décors descendus d'un niveau ou plus (v2072 : bocal et champis aussi) ; le bonus de bulles reste celui de la v2038, pour que personne ne perde rien */
+  Object.entries({ masque: 55, bocal: 115, paillote: 140, champis: 445, koinobori: 405, the: 425, bathysphere: 455, fossile: 475, train: 500, baleine: 535 }).forEach(([id, b]) => {
     const D = DECO.find((d) => d.id === id);
     D && (D.pb = b);
   });
@@ -436,6 +457,7 @@
     lire,
     DN,
     DN2,
+    CHEMIN,
     NIVF,
     NIVD,
     possede,
