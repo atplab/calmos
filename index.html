@@ -7425,6 +7425,11 @@ body:has(.pg-quiz) .skw {
 .qzl-ech-b{width:min(100% - 48px,440px);margin:10px auto auto;display:flex;flex-direction:column;gap:8px}
 .qzl-ech-b .qzl-go{width:100%}
 .qzl-rep2{height:42px;border-radius:21px;border:2px solid #ffc83d;background:rgba(14,16,80,.6);box-shadow:0 0 10px rgba(255,200,61,.45);color:#ffe9a8;font:900 14.5px Nunito,sans-serif;cursor:pointer}
+/* réglage de la voix de Zeni (accueil) */
+.qzl-voix{position:relative;z-index:3;width:min(100% - 24px,520px);margin:10px auto 0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 16px;border-radius:16px;border:2px solid rgba(190,250,255,.7);background:rgba(14,16,80,.6);box-shadow:0 0 10px rgba(127,232,255,.35);color:#e6f6ff;font:800 14px Nunito,sans-serif;cursor:pointer}
+.qzl-voix span{display:flex;align-items:center;gap:8px}
+.qzl-voix i{font-style:normal}
+.qzl-voix b{color:#ffd36a;font-weight:900}
 /* onglets des modes (salon et accueil du mode) */
 .qzm{position:relative;z-index:3;display:flex;justify-content:center;gap:6px;width:min(100% - 24px,520px);margin:8px auto 4px;padding:4px;box-sizing:border-box;border-radius:999px;background:rgba(14,16,80,.6);border:2px solid rgba(190,250,255,.55);box-shadow:0 0 10px rgba(127,232,255,.3)}
 .qzm button{flex:1;min-width:0;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;border:0;border-radius:999px;background:none;color:#cfefff;font:900 13.5px Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -36312,6 +36317,8 @@ Object.assign(LANGUES.en.mots, {
   "La foule de Zeni est en délire.": "The Zeni crowd goes wild.",
   "Nouveau :": "New:",
   "Demander à Zeni": "Ask Zeni",
+  "Voix de Zeni": "Zeni’s voice",
+  "Coupée": "Off",
   "Modes du quiz": "Quiz modes",
   "Grande Bulle": "Big Bubble",
   "Qui veut gagner ?": "Who Wants to Win?",
@@ -73553,6 +73560,9 @@ function qzEcrans(F, fa) {
         ).join("");
 }
 function qzSalon() {
+  try {
+    QZV.stop();
+  } catch (e) {}
   ((cur = "quiz"), (playing = !1), (snap = null), nv("games"));
   const nb = $("#nav");
   nb && (nb.hidden = !0);
@@ -73624,6 +73634,185 @@ Object.assign(act, {
     start("quiz", !1, 0);
   },
 });
+
+/* Voix de Zeni pour « Qui veut gagner des bulles ? » (games/quiz/long.js).
+   Fichiers fabriqués par Azure (outils/voix-quiz/generer.py) : <voix>/<id>.mp3 = la question puis les 4 réponses (bonne en premier),
+   <voix>/index.json = { id: [[début, fin] × 5] } en secondes, <voix>/x-*.mp3 = phrases de Zeni. voix.json (à la racine) = voix en ligne.
+   Les morceaux sont lus dans l’ordre affiché ; chaque réponse apparaît quand Zeni commence à la lire.
+   Une question téléchargée est gardée hors ligne (cache qzl-voix-1). Sans réseau ou sans fichier, le jeu montre les réponses tout seul.
+   Choix : st « qzl:voix » = id de la voix, ou « off » ; par défaut Soleil (Québec) en français, Jenny en anglais. */
+const QZV = (() => {
+  const BASE = "https://atplab.github.io/calmos-voix/quiz/";
+  const NOMS = {
+    fr: [
+      ["qcsoleil", "Soleil (Québec)"],
+      ["qcmarc", "Marc (Québec)"],
+      ["frsoleil", "Soleil (France)"],
+      ["frmarc", "Marc (France)"],
+    ],
+    en: [
+      ["enjenny", "Jenny"],
+      ["endavis", "Davis"],
+    ],
+  };
+  const lg = () => {
+    try {
+      return Langue.code === "en" ? "en" : "fr";
+    } catch (e) {
+      return "fr";
+    }
+  };
+  let dispo = null,
+    dispoP = null;
+  const IDX = {};
+  const CK = "qzl-voix-1";
+  /* voix en ligne (voix.json) : liste des ids ; sans réseau, celles qu’on a déjà en cache */
+  const enLigne = () =>
+    dispoP ||
+    (dispoP = prendre(BASE + "voix.json", 4000)
+      .then((r) => r.json())
+      .then((j) => (dispo = new Set(j.voix || [])))
+      .catch(() => ((dispoP = null), (dispo = dispo || new Set()))));
+  async function prendre(u, ms) {
+    try {
+      const c = window.caches && (await caches.open(CK)),
+        m = c && (await c.match(u));
+      if (m) return m;
+    } catch (e) {}
+    const ac = window.AbortController ? new AbortController() : null,
+      t = setTimeout(() => ac && ac.abort(), ms || 6000);
+    try {
+      const r = await fetch(u, ac ? { signal: ac.signal } : {});
+      if (!r.ok) throw new Error("http " + r.status);
+      try {
+        const c = window.caches && (await caches.open(CK));
+        c && !/voix\.json$/.test(u) && (await c.put(u, r.clone()));
+      } catch (e) {}
+      return r;
+    } finally {
+      clearTimeout(t);
+    }
+  }
+  const choix = () => {
+    const v = st.get("qzl:voix", "");
+    if (v === "off") return "";
+    const L = NOMS[lg()].map((x) => x[0]);
+    return L.includes(v) ? v : L[0];
+  };
+  /* voix choisie, si elle est en ligne */
+  const active = () => {
+    const v = choix();
+    return v && dispo && dispo.has(v) ? v : "";
+  };
+  const nom = () => {
+    const v = choix();
+    return v ? (NOMS[lg()].find((x) => x[0] === v) || ["", ""])[1] : "";
+  };
+  /* Coupée → voix 1 → voix 2… (seulement les voix en ligne) → Coupée */
+  const suivante = () => {
+    const L = NOMS[lg()].map((x) => x[0]).filter((v) => dispo && dispo.has(v)),
+      v = choix(),
+      i = v ? L.indexOf(v) : -1,
+      n = i + 1 < L.length ? L[i + 1] : "off";
+    st.set("qzl:voix", n);
+    return n;
+  };
+  const index = (v) =>
+    IDX[v] ||
+    (IDX[v] = prendre(BASE + v + "/index.json", 8000)
+      .then((r) => r.json())
+      .catch(() => (delete IDX[v], null)));
+  const URLS = {};
+  async function son(v, id) {
+    const u = BASE + v + "/" + id + ".mp3";
+    if (URLS[u]) return URLS[u];
+    const r = await prendre(u, 6000),
+      b = await r.blob();
+    return (URLS[u] = URL.createObjectURL(b.type ? b : new Blob([b], { type: "audio/mpeg" })));
+  }
+  let au = null,
+    jeton = 0;
+  const stop = () => {
+    jeton++;
+    try {
+      au && au.pause();
+    } catch (e) {}
+  };
+  const dort = (ms) => new Promise((r) => setTimeout(r, ms));
+  const vivant = (j) => j === jeton && !document.hidden && !!document.querySelector(".qzp.qzl");
+  const audio = () => {
+    if (!au) {
+      au = new Audio();
+      au.preload = "auto";
+      document.addEventListener("visibilitychange", () => document.hidden && stop());
+    }
+    return au;
+  };
+  const cherche = (a, t) =>
+    new Promise((r) => {
+      if (Math.abs(a.currentTime - t) < 0.02) return r();
+      const f = () => (a.removeEventListener("seeked", f), r());
+      a.addEventListener("seeked", f);
+      setTimeout(f, 500);
+      a.currentTime = t;
+    });
+  /* lit la question puis les réponses dans l’ordre affiché (ordre[k] = numéro de la réponse dans les données) ;
+     surReponse(k) quand la réponse affichée k commence. Rend true si tout a été lu, false sinon (pas de voix, coupé…). */
+  async function lire(id, ordre, surReponse) {
+    stop();
+    const j = jeton,
+      v = active();
+    if (!v) return !1;
+    try {
+      const I = await Promise.race([index(v), dort(3500).then(() => null)]);
+      const seg = I && I[id];
+      if (!seg || !vivant(j)) return !1;
+      const src = await Promise.race([son(v, id), dort(3500).then(() => null)]);
+      if (!src || !vivant(j)) return !1;
+      const a = audio();
+      a.src !== src && (a.src = src);
+      const parts = [[seg[0], -1], ...ordre.map((d, k) => [seg[1 + d], k])];
+      for (const [[s, e], k] of parts) {
+        if (!vivant(j)) return !1;
+        await cherche(a, s);
+        if (!vivant(j)) return !1;
+        await a.play();
+        k >= 0 && surReponse(k);
+        await dort(Math.max(0, (e - a.currentTime) * 1000));
+        a.pause();
+        if (!vivant(j)) return !1;
+        await dort(k < 0 ? 450 : 300);
+      }
+      return !0;
+    } catch (e) {
+      return !1;
+    }
+  }
+  /* une phrase de Zeni (« x-dm », « x-ok »…) ; ne coupe rien si la voix est coupée */
+  async function phrase(k) {
+    stop();
+    const j = jeton,
+      v = active();
+    if (!v) return;
+    try {
+      const src = await Promise.race([son(v, k), dort(2500).then(() => null)]);
+      if (!src || j !== jeton) return;
+      const a = audio();
+      a.src = src;
+      a.currentTime = 0;
+      await a.play();
+    } catch (e) {}
+  }
+  /* télécharge à l’avance la question suivante (ou les premières d’une partie) */
+  const prepare = (ids) => {
+    const v = active();
+    v &&
+      index(v).then((I) => I && ids.forEach((id) => I[id] && son(v, id).catch(() => {})));
+  };
+  /* au moins une voix de la langue de l’app est en ligne */
+  const ici = () => !!dispo && NOMS[lg()].some((x) => dispo.has(x[0]));
+  return { enLigne, ici, active, choix, nom, suivante, lire, phrase, stop, prepare, NOMS };
+})();
 
 /* Qui veut gagner des bulles ? (mode long du quiz, maquettes validées « 1. accueil » à « 7. victoire »).
    15 questions de plus en plus dures sur le plateau de La Grande Bulle : 1 à 5 faciles (quiz normal, QZ),
@@ -73736,11 +73925,21 @@ function pQuizLong() {
     const bas = fait ? `<div class="qzl-j qzl-vide"></div>` : P.ch >= 0 || qc ? dernierMot() : jokers();
     return `${bande()}${QZP.bulle(etat, arc)}${avis()}<div class="x-dit">${res}</div><div class="x-sp"></div><div class="x-rep qz-ch" role="group" aria-label="${T("Réponses")}">${reps()}</div>${bas}`;
   };
+  /* réglage de la voix de Zeni (games/quiz/voix-long.js) : affiché seulement quand une voix de cette langue est en ligne */
+  let voixVue = 0;
+  const voixLigne = () =>
+    voixVue
+      ? `<button class="qzl-voix" data-a="qlVoix"><span><i aria-hidden="true">${QZV.choix() ? "🔊" : "🔇"}</i>${T("Voix de Zeni")}</span><b>${QZV.choix() ? T(QZV.nom()) : T("Coupée")}</b></button>`
+      : "";
+  QZV.enLigne().then(() => {
+    voixVue = QZV.ici() ? 1 : 0;
+    voixVue && ecranA === "acc" && $(".qzp.qzl") && montrer(1);
+  });
   const ecranAcc = () => {
     const bq = +st.get("qzl:bq", 0) || 0,
       bb = +st.get("qzl:bb", 0) || 0;
     const li = (n, t) => `<li><b>${n}</b><span>${t}</span></li>`;
-    return `${qzModes("l")}${QZP.bulle("ask", T("Qui veut gagner").toUpperCase())}<div class="x-dit qzl-grand qzl-regles"><div class="qzl-acc"><h2>${T("Qui veut gagner des bulles ?")}</h2><ul>${li(15, T("questions, de plus en plus dures"))}${li(2, T("paliers sûrs : questions 5 et 10"))}${li(3, T("jokers, une fois par partie"))}${li(BU, T("Tu repars quand tu veux avec tes bulles"))}</ul></div></div><div class="x-sp"></div><div class="qzl-accb"><button class="re x-sv x-sv0 qzl-go" data-a="qlGo"><span>${P ? T("Reprendre : question {n}", { n: P.i + 1 }) : T("Commencer")}</span>${CHEV}</button>${bq ? `<p class="qzl-best">${T("Ton meilleur : {q} sur 15, {b} bulles", { q: bq, b: bb })}</p>` : ""}</div>`;
+    return `${qzModes("l")}${QZP.bulle("ask", T("Qui veut gagner").toUpperCase())}<div class="x-dit qzl-grand qzl-regles"><div class="qzl-acc"><h2>${T("Qui veut gagner des bulles ?")}</h2><ul>${li(15, T("questions, de plus en plus dures"))}${li(2, T("paliers sûrs : questions 5 et 10"))}${li(3, T("jokers, une fois par partie"))}${li(BU, T("Tu repars quand tu veux avec tes bulles"))}</ul></div></div>${voixLigne()}<div class="x-sp"></div><div class="qzl-accb"><button class="re x-sv x-sv0 qzl-go" data-a="qlGo"><span>${P ? T("Reprendre : question {n}", { n: P.i + 1 }) : T("Commencer")}</span>${CHEV}</button>${bq ? `<p class="qzl-best">${T("Ton meilleur : {q} sur 15, {b} bulles", { q: bq, b: bb })}</p>` : ""}</div>`;
   };
   const ecranEch = () => {
     const rows = QZLG.map((g, k) => {
@@ -73797,6 +73996,8 @@ function pQuizLong() {
     dernier = -1;
     rv < 4 && (tRv = setTimeout(() => devoile(), 900));
   };
+  /* nouvelle question : Zeni la lit, puis chaque réponse apparaît quand il la lit ;
+     sans voix (coupée, pas encore en ligne, pas de réseau), les réponses arrivent seules une à une */
   const nouvelleQuestion = () => {
     rv = 0;
     qc = 0;
@@ -73804,7 +74005,18 @@ function pQuizLong() {
     try {
       sfx(660, 0.08);
     } catch (e) {}
-    tRv = setTimeout(() => devoile(), 1300);
+    const id = P.ids[P.i],
+      ici = () => P && P.ids[P.i] === id && P.e === "q" && ecranA === "q",
+      seul = () => (clearTimeout(tRv), (tRv = setTimeout(() => devoile(), 1300)));
+    QZV.prepare(P.ids.slice(P.i + 1, P.i + 3));
+    if (!QZV.active()) return seul();
+    QZV.lire(id, P.o.slice(), (k) => {
+      if (!ici() || k < rv) return;
+      rv = k + 1;
+      dernier = k;
+      majRep();
+      dernier = -1;
+    }).then((tout) => ici() && rv < 4 && !tout && seul());
   };
   const record = (bonnes, g) => {
     const bq = +st.get("qzl:bq", 0) || 0,
@@ -73847,13 +74059,21 @@ function pQuizLong() {
       rv = 4;
       montrer();
     },
-    qlRv: () => ecranA === "q" && P.e === "q" && devoile(!0),
+    qlRv: () => ecranA === "q" && P.e === "q" && (QZV.stop(), devoile(!0)),
+    qlVoix: () => {
+      if (ecranA !== "acc") return;
+      const n = QZV.suivante();
+      montrer(1);
+      n !== "off" && QZV.phrase("x-moi");
+    },
     qa: (v) => {
       if (ecranA !== "q" || P.e !== "q" || qc) return;
       const k = +v;
       if (!(k >= 0 && k < 4) || k >= rv || P.c.includes(k)) return;
       P.ch = P.ch === k ? -1 : k;
       garde();
+      if (rv < 4) (clearTimeout(tRv), (rv = 4));
+      P.ch >= 0 ? QZV.phrase("x-dm") : QZV.stop();
       try {
         sfx(520, 0.06);
       } catch (e) {}
@@ -73868,6 +74088,7 @@ function pQuizLong() {
       clearTimeout(tRv);
       rv = 4;
       P.ok = P.o[P.ch] === 0;
+      QZV.phrase(!P.ok ? "x-no" : P.i === 14 ? "x-gagne" : P.i === 4 || P.i === 9 ? "x-palier" : "x-ok");
       P.e = "r";
       P.z = null;
       if (!P.ok) finir("perdu", qzlPalier(P.i), P.i);
@@ -73902,11 +74123,13 @@ function pQuizLong() {
       if (ecranA === "ech") {
         P.ch = -1;
         finir("parti", qzlPoche(P.i), P.i);
-        return allerFin();
+        allerFin();
+        return QZV.phrase("x-parti");
       }
       if (ecranA !== "q" || P.e !== "q") return;
       if (!qzlPoche(P.i)) return;
-      ((qc = 1), (P.ch = -1), montrer(1));
+      QZV.stop();
+      ((qc = 1), (P.ch = -1), (rv = 4), montrer(1));
     },
     qlPartOui: () => {
       if (ecranA !== "q" || P.e !== "q" || !qc) return;
@@ -73914,11 +74137,13 @@ function pQuizLong() {
       qc = 0;
       finir("parti", qzlPoche(P.i), P.i);
       allerFin();
+      QZV.phrase("x-parti");
     },
     qlJ: (v) => {
       const n = +v;
       if (ecranA !== "q" || P.e !== "q" || P.ch >= 0 || qc || P.j[n]) return;
       P.j[n] = 1;
+      QZV.stop();
       try {
         sfx(880, 0.08);
       } catch (e) {}
@@ -118011,7 +118236,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2027 · gs1280";
+const APPV = "v2028 · gs1281";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),

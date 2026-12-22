@@ -40,6 +40,9 @@ function qzEcrans(F, fa) {
         ).join("");
 }
 function qzSalon() {
+  try {
+    QZV.stop();
+  } catch (e) {}
   ((cur = "quiz"), (playing = !1), (snap = null), nv("games"));
   const nb = $("#nav");
   nb && (nb.hidden = !0);

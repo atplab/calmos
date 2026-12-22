@@ -109,11 +109,21 @@ function pQuizLong() {
     const bas = fait ? `<div class="qzl-j qzl-vide"></div>` : P.ch >= 0 || qc ? dernierMot() : jokers();
     return `${bande()}${QZP.bulle(etat, arc)}${avis()}<div class="x-dit">${res}</div><div class="x-sp"></div><div class="x-rep qz-ch" role="group" aria-label="${T("Réponses")}">${reps()}</div>${bas}`;
   };
+  /* réglage de la voix de Zeni (games/quiz/voix-long.js) : affiché seulement quand une voix de cette langue est en ligne */
+  let voixVue = 0;
+  const voixLigne = () =>
+    voixVue
+      ? `<button class="qzl-voix" data-a="qlVoix"><span><i aria-hidden="true">${QZV.choix() ? "🔊" : "🔇"}</i>${T("Voix de Zeni")}</span><b>${QZV.choix() ? T(QZV.nom()) : T("Coupée")}</b></button>`
+      : "";
+  QZV.enLigne().then(() => {
+    voixVue = QZV.ici() ? 1 : 0;
+    voixVue && ecranA === "acc" && $(".qzp.qzl") && montrer(1);
+  });
   const ecranAcc = () => {
     const bq = +st.get("qzl:bq", 0) || 0,
       bb = +st.get("qzl:bb", 0) || 0;
     const li = (n, t) => `<li><b>${n}</b><span>${t}</span></li>`;
-    return `${qzModes("l")}${QZP.bulle("ask", T("Qui veut gagner").toUpperCase())}<div class="x-dit qzl-grand qzl-regles"><div class="qzl-acc"><h2>${T("Qui veut gagner des bulles ?")}</h2><ul>${li(15, T("questions, de plus en plus dures"))}${li(2, T("paliers sûrs : questions 5 et 10"))}${li(3, T("jokers, une fois par partie"))}${li(BU, T("Tu repars quand tu veux avec tes bulles"))}</ul></div></div><div class="x-sp"></div><div class="qzl-accb"><button class="re x-sv x-sv0 qzl-go" data-a="qlGo"><span>${P ? T("Reprendre : question {n}", { n: P.i + 1 }) : T("Commencer")}</span>${CHEV}</button>${bq ? `<p class="qzl-best">${T("Ton meilleur : {q} sur 15, {b} bulles", { q: bq, b: bb })}</p>` : ""}</div>`;
+    return `${qzModes("l")}${QZP.bulle("ask", T("Qui veut gagner").toUpperCase())}<div class="x-dit qzl-grand qzl-regles"><div class="qzl-acc"><h2>${T("Qui veut gagner des bulles ?")}</h2><ul>${li(15, T("questions, de plus en plus dures"))}${li(2, T("paliers sûrs : questions 5 et 10"))}${li(3, T("jokers, une fois par partie"))}${li(BU, T("Tu repars quand tu veux avec tes bulles"))}</ul></div></div>${voixLigne()}<div class="x-sp"></div><div class="qzl-accb"><button class="re x-sv x-sv0 qzl-go" data-a="qlGo"><span>${P ? T("Reprendre : question {n}", { n: P.i + 1 }) : T("Commencer")}</span>${CHEV}</button>${bq ? `<p class="qzl-best">${T("Ton meilleur : {q} sur 15, {b} bulles", { q: bq, b: bb })}</p>` : ""}</div>`;
   };
   const ecranEch = () => {
     const rows = QZLG.map((g, k) => {
@@ -170,6 +180,8 @@ function pQuizLong() {
     dernier = -1;
     rv < 4 && (tRv = setTimeout(() => devoile(), 900));
   };
+  /* nouvelle question : Zeni la lit, puis chaque réponse apparaît quand il la lit ;
+     sans voix (coupée, pas encore en ligne, pas de réseau), les réponses arrivent seules une à une */
   const nouvelleQuestion = () => {
     rv = 0;
     qc = 0;
@@ -177,7 +189,18 @@ function pQuizLong() {
     try {
       sfx(660, 0.08);
     } catch (e) {}
-    tRv = setTimeout(() => devoile(), 1300);
+    const id = P.ids[P.i],
+      ici = () => P && P.ids[P.i] === id && P.e === "q" && ecranA === "q",
+      seul = () => (clearTimeout(tRv), (tRv = setTimeout(() => devoile(), 1300)));
+    QZV.prepare(P.ids.slice(P.i + 1, P.i + 3));
+    if (!QZV.active()) return seul();
+    QZV.lire(id, P.o.slice(), (k) => {
+      if (!ici() || k < rv) return;
+      rv = k + 1;
+      dernier = k;
+      majRep();
+      dernier = -1;
+    }).then((tout) => ici() && rv < 4 && !tout && seul());
   };
   const record = (bonnes, g) => {
     const bq = +st.get("qzl:bq", 0) || 0,
@@ -220,13 +243,21 @@ function pQuizLong() {
       rv = 4;
       montrer();
     },
-    qlRv: () => ecranA === "q" && P.e === "q" && devoile(!0),
+    qlRv: () => ecranA === "q" && P.e === "q" && (QZV.stop(), devoile(!0)),
+    qlVoix: () => {
+      if (ecranA !== "acc") return;
+      const n = QZV.suivante();
+      montrer(1);
+      n !== "off" && QZV.phrase("x-moi");
+    },
     qa: (v) => {
       if (ecranA !== "q" || P.e !== "q" || qc) return;
       const k = +v;
       if (!(k >= 0 && k < 4) || k >= rv || P.c.includes(k)) return;
       P.ch = P.ch === k ? -1 : k;
       garde();
+      if (rv < 4) (clearTimeout(tRv), (rv = 4));
+      P.ch >= 0 ? QZV.phrase("x-dm") : QZV.stop();
       try {
         sfx(520, 0.06);
       } catch (e) {}
@@ -241,6 +272,7 @@ function pQuizLong() {
       clearTimeout(tRv);
       rv = 4;
       P.ok = P.o[P.ch] === 0;
+      QZV.phrase(!P.ok ? "x-no" : P.i === 14 ? "x-gagne" : P.i === 4 || P.i === 9 ? "x-palier" : "x-ok");
       P.e = "r";
       P.z = null;
       if (!P.ok) finir("perdu", qzlPalier(P.i), P.i);
@@ -275,11 +307,13 @@ function pQuizLong() {
       if (ecranA === "ech") {
         P.ch = -1;
         finir("parti", qzlPoche(P.i), P.i);
-        return allerFin();
+        allerFin();
+        return QZV.phrase("x-parti");
       }
       if (ecranA !== "q" || P.e !== "q") return;
       if (!qzlPoche(P.i)) return;
-      ((qc = 1), (P.ch = -1), montrer(1));
+      QZV.stop();
+      ((qc = 1), (P.ch = -1), (rv = 4), montrer(1));
     },
     qlPartOui: () => {
       if (ecranA !== "q" || P.e !== "q" || !qc) return;
@@ -287,11 +321,13 @@ function pQuizLong() {
       qc = 0;
       finir("parti", qzlPoche(P.i), P.i);
       allerFin();
+      QZV.phrase("x-parti");
     },
     qlJ: (v) => {
       const n = +v;
       if (ecranA !== "q" || P.e !== "q" || P.ch >= 0 || qc || P.j[n]) return;
       P.j[n] = 1;
+      QZV.stop();
       try {
         sfx(880, 0.08);
       } catch (e) {}

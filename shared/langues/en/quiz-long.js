@@ -43,6 +43,8 @@ Object.assign(LANGUES.en.mots, {
   "La foule de Zeni est en délire.": "The Zeni crowd goes wild.",
   "Nouveau :": "New:",
   "Demander à Zeni": "Ask Zeni",
+  "Voix de Zeni": "Zeni’s voice",
+  "Coupée": "Off",
   "Modes du quiz": "Quiz modes",
   "Grande Bulle": "Big Bubble",
   "Qui veut gagner ?": "Who Wants to Win?",
