@@ -38023,6 +38023,11 @@ Object.assign(LANGUES.en.mots, {
   "La voir": "See it",
   "Voir la prochaine déco": "See the next decoration",
   "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir.": "Decoration of the week: when you win it, a little message tells you when you open Calmos, with a button to see it.",
+  "Conversations": "Conversations", "Écrire à un ami": "Message a friend", "{n} non lu": "{n} unread", "{n} non lus": "{n} unread",
+  "Commencer une conversation": "Start a conversation", "Aucune conversation pour l’instant.": "No conversations yet.", "Dis bonjour": "Say hi",
+  "Ouvre pour relire vos messages": "Open to reread your messages",
+  ": tes messages récents, et de quoi écrire à un ami.": ": your recent messages, and a way to message a friend.",
+  "Social : le bouton Conversations réunit tes discussions récentes et tes messages non lus. Tu peux aussi y commencer une conversation avec un ami.": "Social: the Conversations button brings together your recent chats and unread messages. You can also start a conversation with a friend there.",
 });
 
 /* Anglais : interface générale (shared/ui, mobile) : mises à jour, notifications, Noël, déblocages, respiration, nouveautés, visite guidée, règles des jeux. */
@@ -120269,7 +120274,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2065 · gs1318";
+const APPV = "v2066 · gs1319";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -184889,6 +184894,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "n", "💬", "Social : le bouton Conversations réunit tes discussions récentes et tes messages non lus. Tu peux aussi y commencer une conversation avec un ami."],
     ["2026-12-22", "c", "🎮", "Salons : quand l’hôte lance la partie, tout le groupe arrive directement dans le jeu, sans invitation à accepter."],
     ["2026-12-22", "n", "⭐", "Zeni : crée le tien ! Choisis sa couleur, son motif, ce qui brille au bout de son antenne, ses accessoires et même un petit animal marin de ton aquarium comme compagnon. Tu le retrouves dans les histoires et les jeux, et plein de choses se gagnent en jouant. Son bouton « Chez Zeni » est sur la page Jeux : tu l’habilles et tu vois ses quêtes.", "Zeni"],
     ["2026-12-22", "c", "🏒", "Air hockey en ligne : quand vos deux téléphones n’arrivent pas à se relier, le message le dit clairement, avec un petit détail sur le réseau."],
@@ -253711,7 +253717,7 @@ body.calm .pt-bul {
      pastille .ndot = messages non lus.
    - Présence légère : soc:me.pr = {g: jeu en cours, t: heure}, changement de jeu ou 15 min ; envoyée au plus toutes les 5 min avec la progression (socPlusTard, en ligne < 17 min)
      quand l'appli est visible (en ligne = moins de 12 min).
-   - « Pour toi » : Mes amis (SO.vw = "amis" : ancienne liste en attendant l'étape 2), tuiles à venir,
+   - « Pour toi » : Mes amis (SO.vw = "amis" : ancienne liste en attendant l'étape 2), Défis (defis.js), Conversations (conversations-recentes.js, SO.vw = "cvs"),
      Créer un salon / Entrer un code (act.rmNewS / act.rmCodeS de Carcaché).
    - « ? » de l'en-tête = fiche « Lire un bateau » (PORT.aide()). */
 (() => {
@@ -254167,9 +254173,9 @@ body.calm .pt-bul {
   function scene(m, corps, cls = "") {
     return `<div class="port m-${m}${cls}" data-m="${m}"><div class="pt-ciel">${ciel(m)}<svg class="pt-surf" viewBox="0 0 390 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q20 4 40 9 T80 9 T120 9 T160 9 T200 9 T240 9 T280 9 T320 9 T360 9 T400 9" stroke="currentColor" stroke-width="2.2" fill="none" stroke-opacity=".85"/></svg></div><div class="pt-fond" aria-hidden="true"><div class="pt-pk"></div><div class="pt-bul"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pt-mar">${fond()}</div></div>${corps}</div>`;
   }
-  function pourToi() {
+  function pourToi(me) {
     return `<div class="pt-h2r"><h2 class="pt-h2">Pour toi</h2><button class="pt-btn tea pt-mes" data-a="ptAmis">${ci(IC.amis, 32)}Mes amis</button></div>
-<div class="pt-row">${window.DEFIS ? DEFIS.tuile() : `<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.defi, 32)}<span><b>Défis</b><small>bientôt</small></span></div>`}<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.cadenas, 32)}<span><b>Bouteilles</b><small>bientôt</small></span></div></div>
+<div class="pt-row">${window.DEFIS ? DEFIS.tuile() : `<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.defi, 32)}<span><b>Défis</b><small>bientôt</small></span></div>`}${window.CVR ? CVR.tuile(me) : ""}</div>
 ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="true">${ci(IC.deco, 44)}<span><b>La déco de la semaine</b><small>bientôt</small></span></div>`}
 <div class="pt-row"><button class="pt-btn vio pt-gr" data-a="rmNewS">${ci(IC.salon, 36)}Créer un salon</button><button class="pt-btn tea pt-gr" data-a="rmCodeS">${ci(IC.code, 36)}Entrer un code</button></div>`;
   }
@@ -254279,7 +254285,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       u = moi ? 0 : nonLus(e);
     let h = "";
     /* en-tête */
-    h += `<div class="pt-phd"><button class="pt-ret" data-a="socPb" aria-label="Retour">${RET}</button><span class="pt-phs">${"amis" === SO.vw ? "Mes amis" : "Social"}</span>`;
+    h += `<div class="pt-phd"><button class="pt-ret" data-a="socPb" aria-label="Retour">${RET}</button><span class="pt-phs">${"amis" === SO.vw ? "Mes amis" : "cvs" === SO.vw ? "Conversations" : "Social"}</span>`;
     if (moi) h += me.code && me.nt > 0 ? `<button class="pt-wh pt-cod" data-a="ptCode">Code ami · <b>${esc2(socFmt(me.code))}</b></button>` : "";
     else
       h += `<button class="pt-ib${fv ? " on" : ""}" data-a="cvFav" data-v="${esc2(e)}" aria-pressed="${fv}" aria-label="${fv ? "Retirer des favoris" : "Mettre " + esc2(nom) + " en favori"}">${fv ? IC2.etoile : IC2.etoileV}</button><span class="pt-mnw"><button class="pt-ib" data-a="pfMenu" aria-haspopup="menu" aria-expanded="${SO.pm === e}" aria-label="Plus d'options (retirer, signaler, bloquer)">${IC2.points}</button>${
@@ -254383,7 +254389,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
   }
 
   function accueil(me) {
-    return `<div class="pt-bande" role="list" aria-label="Mes amis au port">${bande(me)}</div><div class="pt-corps">${pourToi()}${window.NOUV ? NOUV.accueil() : ""}<button class="pt-wh pv-bt pv-ac" data-a="pvOpen">${ci(IC.cadenas, 30)}Confidentialité</button><p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p></div>${pvSheet(me)}`;
+    return `<div class="pt-bande" role="list" aria-label="Mes amis au port">${bande(me)}</div><div class="pt-corps">${pourToi(me)}${window.NOUV ? NOUV.accueil() : ""}<button class="pt-wh pv-bt pv-ac" data-a="pvOpen">${ci(IC.cadenas, 30)}Confidentialité</button><p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p></div>${pvSheet(me)}`;
   }
 
 
@@ -254705,6 +254711,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     if (!pret) return scene(m, `<div class="pt-corps pt-att">${_body.apply(this, arguments)}</div>`);
     if ("defis" === SO.vw && window.DEFIS) return scene(m, DEFIS.page(me), " v-amis v-defis");
     if ("deco" === SO.vw && window.DSEM) return scene(m, DSEM.page(me), " v-amis v-deco");
+    if ("cvs" === SO.vw && window.CVR) return scene(m, CVR.page(me), " v-amis v-cvs");
     return "amis" === SO.vw ? scene(m, amis(me), " v-amis") : scene(m, accueil(me));
   };
   const _scr = window.socScreen;
@@ -254723,8 +254730,8 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     const h = document.querySelector("#app > header.top"),
       t = h && h.querySelector("h1");
     if (!t) return;
-    const a = ("amis" === SO.vw || "defis" === SO.vw || "deco" === SO.vw) && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
-      x = a ? ("defis" === SO.vw ? "Défis" : "deco" === SO.vw ? "La déco de la semaine" : "Mes amis") : "Social";
+    const a = ["amis", "defis", "deco", "cvs"].includes(SO.vw) && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
+      x = a ? ("defis" === SO.vw ? "Défis" : "deco" === SO.vw ? "La déco de la semaine" : "cvs" === SO.vw ? "Conversations" : "Mes amis") : "Social";
     t.textContent !== x && (t.textContent = x);
     let b = h.querySelector(".pt-ret");
     a && !b && ((b = document.createElement("button")), (b.className = "pt-ret"), (b.dataset.a = "ptPort"), b.setAttribute("aria-label", "Retour au port"), (b.innerHTML = RET), h.insertBefore(b, t));
@@ -254920,7 +254927,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       }, 60);
     },
   });
-  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, esc2, icJeu, jeuDe, fondDe, NOMAQ };
+  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, IC2, depuis, esc2, icJeu, jeuDe, fondDe, NOMAQ };
 })();
 </script><style id="dfc">/* Social étape 6 : défis entre amis (defis.js) */
 .df-tw {
@@ -255747,6 +255754,128 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     return r;
   };
   window.DEFIS = { page, tuile, bouton, liste, jouer, regler, fmt, JEUX, enCours: () => RUN };
+})();
+</script><style id="crc">/* Social : bouton « Conversations » et page des conversations récentes (conversations-recentes.js) */
+.pt-btn.ble {
+  background: linear-gradient(165deg, #5cb8f0, #2459a8);
+}
+.pt-btn.ble b {
+  white-space: nowrap;
+}
+.cr-nl {
+  color: #fff;
+  font-weight: 900 !important;
+}
+.cr-dr {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5px;
+  font-weight: 700;
+  color: #d6e6f4;
+}
+.cr-dr small {
+  font-size: 12px;
+}
+.cr-n {
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #b9f3ee, #4fc9c0);
+  color: #0b3a4a;
+  font: 900 12px/20px "Nunito Sans", system-ui, sans-serif;
+  text-align: center;
+}
+.cr-aj {
+  flex: none;
+}
+</style><script id="crj">/* Social : bouton « Conversations » de « Pour toi » et page des conversations récentes (SO.vw = "cvs").
+   - Bouton (tuile) : à la place de « Bouteilles · bientôt ». Messages non lus, sinon la dernière discussion.
+   - Page : discussions de la plus récente à la plus ancienne (Zeni compris), puis « Écrire à un ami ».
+   - 0 lecture Firebase en plus : tout vient de CV.D (discussions déjà suivies par cvSync) et de cv:act (heure du
+     dernier message des discussions de plus de 30 jours, qui ne se chargent qu'en les ouvrant, comme avant).
+   - Seulement des amis que le joueur a acceptés (fr > 0), sans les joueurs bloqués. La page n'existe que si le port
+     est ouvert (port.js ferme() : moins de 14 ans, ou 14–17 ans sans accord parental = « Le port est calme »). */
+(() => {
+  if (!window.PORT) return;
+  const { avatar, ci, IC, IC2, esc2, etat, depuis } = PORT;
+  const ZENI = "zeni";
+  const essai = (f, d) => {
+    try {
+      return f();
+    } catch (e) {
+      return d;
+    }
+  };
+  const nonLus = (f) => essai(() => cvUnread(f) || 0, 0);
+  const amis = (me) => Object.keys(me.fr || {}).filter((f) => me.fr[f] > 0 && SO.P[f] && !cvBk(f));
+
+  /* heure du dernier message d'une discussion pas chargée : cv:act, ou cm (mon dernier message, le sien) des profils déjà lus */
+  const derniere = (me, A, f) => Math.max(+A[f] || 0, +((me.cm || {})[f] || 0), +(((SO.P[f] || {}).cm || {})[SO.uid] || 0));
+
+  /* [{ f, t: heure du dernier message, x: dernier message (absent si la discussion n'est pas chargée), u: non lus }] */
+  function recentes(me) {
+    const A = st.get("cv:act", null) || {};
+    return [ZENI, ...amis(me)]
+      .map((f) => {
+        const M = essai(() => cvMsgs(f), []),
+          x = M[M.length - 1];
+        return { f, x, t: x ? +x.t : f === ZENI ? 0 : derniere(me, A, f), u: nonLus(f) };
+      })
+      .filter((c) => c.t > 0)
+      .sort((a, b) => b.t - a.t);
+  }
+
+  function tuile(me) {
+    const L = recentes(me),
+      n = L.reduce((s, c) => s + c.u, 0),
+      d = L.find((c) => c.f !== ZENI),
+      s = n ? T(n > 1 ? "{n} non lus" : "{n} non lu", { n }) : d ? `<span translate="no">${esc2(cvNm(d.f))}</span> · ${esc2(depuis(d.t))}` : "Écrire à un ami";
+    return `<span class="df-tw"><button class="pt-btn ble pt-tl" data-a="ptConv">${ci(IC2.ecrire, 32)}<span><b>Conversations</b><small>${s}</small></span></button>${n ? '<i class="ndot pt-nd" aria-hidden="true"></i>' : ""}</span>`;
+  }
+
+  const tete = (f) => {
+    if (f === ZENI) return `<span class="pt-avw"><span class="pt-av zn m">${essai(znAv, "")}</span></span>`;
+    const p = SO.P[f];
+    return `<span class="pt-avw">${avatar(f, p, " m")}${etat(f, p).on ? '<i class="pt-on" aria-hidden="true"></i>' : ""}</span>`;
+  };
+  function ligne({ f, x, t, u }) {
+    const nm = cvNm(f),
+      txt = x
+        ? `${x.me && "inv" !== x.k ? "<span>Toi :</span> " : ""}<span translate="no">${esc2(essai(() => cvTxt(x, nm), "").slice(0, 80))}</span>`
+        : "Ouvre pour relire vos messages";
+    return `<div class="pt-rw"><button class="pt-rwb" data-a="cvOpen" data-v="${esc2(f)}">${tete(f)}<span class="pt-rt"><b translate="no">${esc2(nm)}</b><small class="${u ? "cr-nl" : "mu"}">${txt}</small></span><span class="cr-dr"><small>${esc2(depuis(t))}</small>${u ? `<i class="cr-n" aria-label="${T(u > 1 ? "{n} non lus" : "{n} non lu", { n: u })}">${u > 99 ? "99+" : u}</i>` : ""}</span></button></div>`;
+  }
+
+  function page(me) {
+    const R = recentes(me),
+      deja = new Set(R.map((c) => c.f)),
+      /* amitié des deux côtés : un message à quelqu'un qui n'a pas encore accepté resterait invisible */
+      N = amis(me)
+        .filter((f) => !deja.has(f) && SO.P[f].fr && SO.P[f].fr[SO.uid] > 0)
+        .sort((a, b) => cvNm(a).localeCompare(cvNm(b), "fr")),
+      zeni = !deja.has(ZENI);
+    let h = R.length ? `<div class="pt-gl">${R.map(ligne).join("")}</div>` : `<p class="pt-vide">Aucune conversation pour l’instant.</p>`;
+    if (N.length || zeni)
+      h += `<h2 class="pt-h2 pt-h2s">Commencer une conversation</h2><div class="pt-gl">${[...N, ...(zeni ? [ZENI] : [])]
+        .map(
+          (f) =>
+            `<div class="pt-rw"><button class="pt-rwb" data-a="cvOpen" data-v="${esc2(f)}">${tete(f)}<span class="pt-rt"><b translate="no">${esc2(cvNm(f))}</b><small class="mu">${f === ZENI ? "Ton guide · toujours là" : "Dis bonjour"}</small></span></button></div>`,
+        )
+        .join("")}</div>`;
+    if (!amis(me).length) h += `<button class="pt-btn tea pt-gr cr-aj" data-a="ptAjout">${ci(IC.ajout, 36)}Ajouter un ami</button>`;
+    return `<div class="pt-corps pt-amis cr">${h}</div>`;
+  }
+
+  act.ptConv = () => {
+    ((SO.vw = "cvs"), (SO.cv = ""), (SO.pf = ""), (SO.h = ""), socRefresh(), window.scrollTo(0, 0));
+  };
+  window.CVR = { tuile, page, recentes };
 })();
 </script><style id="nwc">/* Social étape 7 : Quoi de neuf (nouvelles.js) */
 .nw-h2 {
@@ -257735,6 +257864,11 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
         sel: "#soc .df-tw, #soc .pt-row .pt-tl",
         skip: () => !q("#soc .df-tw, #soc .pt-row .pt-tl"),
         t: "Les <b>défis</b> : le même niveau pour vous deux, le plus rapide gagne.",
+      },
+      {
+        sel: '#soc [data-a="ptConv"]',
+        skip: () => !q('#soc [data-a="ptConv"]'),
+        t: "<b>Conversations</b> : tes messages récents, et de quoi écrire à un ami.",
       },
       {
         sel: "#soc .ds-c, #soc .pt-deco",

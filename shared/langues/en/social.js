@@ -235,4 +235,9 @@ Object.assign(LANGUES.en.mots, {
   "La voir": "See it",
   "Voir la prochaine déco": "See the next decoration",
   "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir.": "Decoration of the week: when you win it, a little message tells you when you open Calmos, with a button to see it.",
+  "Conversations": "Conversations", "Écrire à un ami": "Message a friend", "{n} non lu": "{n} unread", "{n} non lus": "{n} unread",
+  "Commencer une conversation": "Start a conversation", "Aucune conversation pour l’instant.": "No conversations yet.", "Dis bonjour": "Say hi",
+  "Ouvre pour relire vos messages": "Open to reread your messages",
+  ": tes messages récents, et de quoi écrire à un ami.": ": your recent messages, and a way to message a friend.",
+  "Social : le bouton Conversations réunit tes discussions récentes et tes messages non lus. Tu peux aussi y commencer une conversation avec un ami.": "Social: the Conversations button brings together your recent chats and unread messages. You can also start a conversation with a friend there.",
 });

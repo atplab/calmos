@@ -1,0 +1,39 @@
+/* Social : bouton « Conversations » et page des conversations récentes (conversations-recentes.js) */
+.pt-btn.ble {
+  background: linear-gradient(165deg, #5cb8f0, #2459a8);
+}
+.pt-btn.ble b {
+  white-space: nowrap;
+}
+.cr-nl {
+  color: #fff;
+  font-weight: 900 !important;
+}
+.cr-dr {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5px;
+  font-weight: 700;
+  color: #d6e6f4;
+}
+.cr-dr small {
+  font-size: 12px;
+}
+.cr-n {
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #b9f3ee, #4fc9c0);
+  color: #0b3a4a;
+  font: 900 12px/20px "Nunito Sans", system-ui, sans-serif;
+  text-align: center;
+}
+.cr-aj {
+  flex: none;
+}

@@ -7,7 +7,7 @@
      pastille .ndot = messages non lus.
    - Présence légère : soc:me.pr = {g: jeu en cours, t: heure}, changement de jeu ou 15 min ; envoyée au plus toutes les 5 min avec la progression (socPlusTard, en ligne < 17 min)
      quand l'appli est visible (en ligne = moins de 12 min).
-   - « Pour toi » : Mes amis (SO.vw = "amis" : ancienne liste en attendant l'étape 2), tuiles à venir,
+   - « Pour toi » : Mes amis (SO.vw = "amis" : ancienne liste en attendant l'étape 2), Défis (defis.js), Conversations (conversations-recentes.js, SO.vw = "cvs"),
      Créer un salon / Entrer un code (act.rmNewS / act.rmCodeS de Carcaché).
    - « ? » de l'en-tête = fiche « Lire un bateau » (PORT.aide()). */
 (() => {
@@ -463,9 +463,9 @@
   function scene(m, corps, cls = "") {
     return `<div class="port m-${m}${cls}" data-m="${m}"><div class="pt-ciel">${ciel(m)}<svg class="pt-surf" viewBox="0 0 390 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q20 4 40 9 T80 9 T120 9 T160 9 T200 9 T240 9 T280 9 T320 9 T360 9 T400 9" stroke="currentColor" stroke-width="2.2" fill="none" stroke-opacity=".85"/></svg></div><div class="pt-fond" aria-hidden="true"><div class="pt-pk"></div><div class="pt-bul"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pt-mar">${fond()}</div></div>${corps}</div>`;
   }
-  function pourToi() {
+  function pourToi(me) {
     return `<div class="pt-h2r"><h2 class="pt-h2">Pour toi</h2><button class="pt-btn tea pt-mes" data-a="ptAmis">${ci(IC.amis, 32)}Mes amis</button></div>
-<div class="pt-row">${window.DEFIS ? DEFIS.tuile() : `<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.defi, 32)}<span><b>Défis</b><small>bientôt</small></span></div>`}<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.cadenas, 32)}<span><b>Bouteilles</b><small>bientôt</small></span></div></div>
+<div class="pt-row">${window.DEFIS ? DEFIS.tuile() : `<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.defi, 32)}<span><b>Défis</b><small>bientôt</small></span></div>`}${window.CVR ? CVR.tuile(me) : ""}</div>
 ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="true">${ci(IC.deco, 44)}<span><b>La déco de la semaine</b><small>bientôt</small></span></div>`}
 <div class="pt-row"><button class="pt-btn vio pt-gr" data-a="rmNewS">${ci(IC.salon, 36)}Créer un salon</button><button class="pt-btn tea pt-gr" data-a="rmCodeS">${ci(IC.code, 36)}Entrer un code</button></div>`;
   }
@@ -575,7 +575,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       u = moi ? 0 : nonLus(e);
     let h = "";
     /* en-tête */
-    h += `<div class="pt-phd"><button class="pt-ret" data-a="socPb" aria-label="Retour">${RET}</button><span class="pt-phs">${"amis" === SO.vw ? "Mes amis" : "Social"}</span>`;
+    h += `<div class="pt-phd"><button class="pt-ret" data-a="socPb" aria-label="Retour">${RET}</button><span class="pt-phs">${"amis" === SO.vw ? "Mes amis" : "cvs" === SO.vw ? "Conversations" : "Social"}</span>`;
     if (moi) h += me.code && me.nt > 0 ? `<button class="pt-wh pt-cod" data-a="ptCode">Code ami · <b>${esc2(socFmt(me.code))}</b></button>` : "";
     else
       h += `<button class="pt-ib${fv ? " on" : ""}" data-a="cvFav" data-v="${esc2(e)}" aria-pressed="${fv}" aria-label="${fv ? "Retirer des favoris" : "Mettre " + esc2(nom) + " en favori"}">${fv ? IC2.etoile : IC2.etoileV}</button><span class="pt-mnw"><button class="pt-ib" data-a="pfMenu" aria-haspopup="menu" aria-expanded="${SO.pm === e}" aria-label="Plus d'options (retirer, signaler, bloquer)">${IC2.points}</button>${
@@ -679,7 +679,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
   }
 
   function accueil(me) {
-    return `<div class="pt-bande" role="list" aria-label="Mes amis au port">${bande(me)}</div><div class="pt-corps">${pourToi()}${window.NOUV ? NOUV.accueil() : ""}<button class="pt-wh pv-bt pv-ac" data-a="pvOpen">${ci(IC.cadenas, 30)}Confidentialité</button><p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p></div>${pvSheet(me)}`;
+    return `<div class="pt-bande" role="list" aria-label="Mes amis au port">${bande(me)}</div><div class="pt-corps">${pourToi(me)}${window.NOUV ? NOUV.accueil() : ""}<button class="pt-wh pv-bt pv-ac" data-a="pvOpen">${ci(IC.cadenas, 30)}Confidentialité</button><p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p></div>${pvSheet(me)}`;
   }
 
 
@@ -1001,6 +1001,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     if (!pret) return scene(m, `<div class="pt-corps pt-att">${_body.apply(this, arguments)}</div>`);
     if ("defis" === SO.vw && window.DEFIS) return scene(m, DEFIS.page(me), " v-amis v-defis");
     if ("deco" === SO.vw && window.DSEM) return scene(m, DSEM.page(me), " v-amis v-deco");
+    if ("cvs" === SO.vw && window.CVR) return scene(m, CVR.page(me), " v-amis v-cvs");
     return "amis" === SO.vw ? scene(m, amis(me), " v-amis") : scene(m, accueil(me));
   };
   const _scr = window.socScreen;
@@ -1019,8 +1020,8 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     const h = document.querySelector("#app > header.top"),
       t = h && h.querySelector("h1");
     if (!t) return;
-    const a = ("amis" === SO.vw || "defis" === SO.vw || "deco" === SO.vw) && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
-      x = a ? ("defis" === SO.vw ? "Défis" : "deco" === SO.vw ? "La déco de la semaine" : "Mes amis") : "Social";
+    const a = ["amis", "defis", "deco", "cvs"].includes(SO.vw) && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
+      x = a ? ("defis" === SO.vw ? "Défis" : "deco" === SO.vw ? "La déco de la semaine" : "cvs" === SO.vw ? "Conversations" : "Mes amis") : "Social";
     t.textContent !== x && (t.textContent = x);
     let b = h.querySelector(".pt-ret");
     a && !b && ((b = document.createElement("button")), (b.className = "pt-ret"), (b.dataset.a = "ptPort"), b.setAttribute("aria-label", "Retour au port"), (b.innerHTML = RET), h.insertBefore(b, t));
@@ -1216,5 +1217,5 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       }, 60);
     },
   });
-  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, esc2, icJeu, jeuDe, fondDe, NOMAQ };
+  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, IC2, depuis, esc2, icJeu, jeuDe, fondDe, NOMAQ };
 })();

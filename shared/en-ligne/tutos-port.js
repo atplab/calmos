@@ -60,6 +60,11 @@
         t: "Les <b>défis</b> : le même niveau pour vous deux, le plus rapide gagne.",
       },
       {
+        sel: '#soc [data-a="ptConv"]',
+        skip: () => !q('#soc [data-a="ptConv"]'),
+        t: "<b>Conversations</b> : tes messages récents, et de quoi écrire à un ami.",
+      },
+      {
         sel: "#soc .ds-c, #soc .pt-deco",
         skip: () => !q("#soc .ds-c, #soc .pt-deco"),
         t: "La <b>déco de la semaine</b> : tous ensemble pour gagner un décor.",
