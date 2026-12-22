@@ -38035,6 +38035,7 @@ Object.assign(LANGUES.en.mots, {
   "Commencer une conversation": "Start a conversation", "Aucune conversation pour l’instant.": "No conversations yet.", "Dis bonjour": "Say hi",
   "Ouvre pour relire vos messages": "Open to reread your messages",
   ": tes messages récents, et de quoi écrire à un ami.": ": your recent messages, and a way to message a friend.",
+  "Réglages, Jeux et Histoire : le titre de la page ne devient plus « Social » après une visite dans Social.": "Settings, Games and Story: the page title no longer turns into “Social” after a visit to Social.",
   "Social : ton Zeni et son ami peuvent être ta photo de profil. C’est la photo de départ si tu n’as jamais changé la tienne, et elle suit ton Zeni quand tu l’habilles.": "Social: your Zeni and its friend can be your profile photo. It’s the starting photo if you never changed yours, and it follows your Zeni when you dress it up.",
   "Quiz : c’est maintenant ton Zeni, avec son ami, qui anime La Grande Bulle.": "Quiz: your own Zeni, with its friend, now hosts The Big Bubble.",
   "Social : le bouton Conversations réunit tes discussions récentes et tes messages non lus. Tu peux aussi y commencer une conversation avec un ami.": "Social: the Conversations button brings together your recent chats and unread messages. You can also start a conversation with a friend there.",
@@ -120316,7 +120317,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2067 · gs1320";
+const APPV = "v2068 · gs1321";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -184972,6 +184973,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "f", "🏷️", "Réglages, Jeux et Histoire : le titre de la page ne devient plus « Social » après une visite dans Social.", "Jeux"],
     ["2026-12-22", "n", "⭐", "Social : ton Zeni et son ami peuvent être ta photo de profil. C’est la photo de départ si tu n’as jamais changé la tienne, et elle suit ton Zeni quand tu l’habilles.", "Zeni"],
     ["2026-12-22", "c", "🎤", "Quiz : c’est maintenant ton Zeni, avec son ami, qui anime La Grande Bulle.", "Zeni"],
     ["2026-12-22", "n", "💬", "Social : le bouton Conversations réunit tes discussions récentes et tes messages non lus. Tu peux aussi y commencer une conversation avec un ami."],
@@ -254823,7 +254825,8 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
   function entete() {
     const h = document.querySelector("#app > header.top"),
       t = h && h.querySelector("h1");
-    if (!t) return;
+    /* socRefresh passe aussi quand un profil arrive pendant qu'on est ailleurs : ne pas toucher au titre des autres pages */
+    if (!t || !document.getElementById("soc")) return;
     const a = ["amis", "defis", "deco", "cvs"].includes(SO.vw) && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
       x = a ? ("defis" === SO.vw ? "Défis" : "deco" === SO.vw ? "La déco de la semaine" : "cvs" === SO.vw ? "Conversations" : "Mes amis") : "Social";
     t.textContent !== x && (t.textContent = x);

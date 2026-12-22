@@ -239,6 +239,7 @@ Object.assign(LANGUES.en.mots, {
   "Commencer une conversation": "Start a conversation", "Aucune conversation pour l’instant.": "No conversations yet.", "Dis bonjour": "Say hi",
   "Ouvre pour relire vos messages": "Open to reread your messages",
   ": tes messages récents, et de quoi écrire à un ami.": ": your recent messages, and a way to message a friend.",
+  "Réglages, Jeux et Histoire : le titre de la page ne devient plus « Social » après une visite dans Social.": "Settings, Games and Story: the page title no longer turns into “Social” after a visit to Social.",
   "Social : ton Zeni et son ami peuvent être ta photo de profil. C’est la photo de départ si tu n’as jamais changé la tienne, et elle suit ton Zeni quand tu l’habilles.": "Social: your Zeni and its friend can be your profile photo. It’s the starting photo if you never changed yours, and it follows your Zeni when you dress it up.",
   "Quiz : c’est maintenant ton Zeni, avec son ami, qui anime La Grande Bulle.": "Quiz: your own Zeni, with its friend, now hosts The Big Bubble.",
   "Social : le bouton Conversations réunit tes discussions récentes et tes messages non lus. Tu peux aussi y commencer une conversation avec un ami.": "Social: the Conversations button brings together your recent chats and unread messages. You can also start a conversation with a friend there.",

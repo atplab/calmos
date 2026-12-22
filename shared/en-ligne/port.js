@@ -1026,7 +1026,8 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
   function entete() {
     const h = document.querySelector("#app > header.top"),
       t = h && h.querySelector("h1");
-    if (!t) return;
+    /* socRefresh passe aussi quand un profil arrive pendant qu'on est ailleurs : ne pas toucher au titre des autres pages */
+    if (!t || !document.getElementById("soc")) return;
     const a = ["amis", "defis", "deco", "cvs"].includes(SO.vw) && !SO.cv && !SO.pf && !!document.querySelector("#soc .port.v-amis"),
       x = a ? ("defis" === SO.vw ? "Défis" : "deco" === SO.vw ? "La déco de la semaine" : "cvs" === SO.vw ? "Conversations" : "Mes amis") : "Social";
     t.textContent !== x && (t.textContent = x);

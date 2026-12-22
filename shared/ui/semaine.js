@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "f", "🏷️", "Réglages, Jeux et Histoire : le titre de la page ne devient plus « Social » après une visite dans Social.", "Jeux"],
     ["2026-12-22", "n", "⭐", "Social : ton Zeni et son ami peuvent être ta photo de profil. C’est la photo de départ si tu n’as jamais changé la tienne, et elle suit ton Zeni quand tu l’habilles.", "Zeni"],
     ["2026-12-22", "c", "🎤", "Quiz : c’est maintenant ton Zeni, avec son ami, qui anime La Grande Bulle.", "Zeni"],
     ["2026-12-22", "n", "💬", "Social : le bouton Conversations réunit tes discussions récentes et tes messages non lus. Tu peux aussi y commencer une conversation avec un ami."],
