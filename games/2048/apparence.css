@@ -324,7 +324,7 @@
   background: rgba(255, 255, 255, 0.8);
   rotate: -30deg;
 }
-#g2m.lo {
+:is(#g2m, [data-fige="g2m"]).lo {
   color: #ffb3b3;
 }
 .g2b.wonb {

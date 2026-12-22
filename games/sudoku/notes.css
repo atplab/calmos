@@ -174,7 +174,7 @@ body .sd.sdnb .sd-c.sel.bad {
   padding-top: 10px !important;
   padding-bottom: 12px !important;
 }
-.pg-sudoku #m {
+.pg-sudoku :is(#m, [data-fige="m"]) {
   position: absolute;
   left: 50%;
   top: 6px;
@@ -191,7 +191,7 @@ body .sd.sdnb .sd-c.sel.bad {
   pointer-events: none;
   animation: sdmf 3.2s ease forwards;
 }
-.pg-sudoku #m:empty {
+.pg-sudoku :is(#m, [data-fige="m"]):empty {
   display: none;
 }
 @keyframes sdmf {

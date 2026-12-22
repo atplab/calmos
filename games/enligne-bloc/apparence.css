@@ -192,7 +192,7 @@
 .gorl li.ghid > b {
   text-decoration: line-through;
 }
-.pg-planetes #m:empty {
+.pg-planetes :is(#m, [data-fige="m"]):empty {
   display: none;
 }
 .pg-planetes .bkh {

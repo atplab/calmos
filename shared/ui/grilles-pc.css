@@ -1,5 +1,5 @@
 @media (pointer: fine) and (min-width: 900px) {
-  body:has(#nng) #app {
+  body:has(:is(#nng, [data-fige="nng"])) #app {
     max-width: 900px;
   }
 }
@@ -32,11 +32,11 @@
   }
 }
 @media (max-width: 700px) {
-  body:has(#nng) #app {
+  body:has(:is(#nng, [data-fige="nng"])) #app {
     padding-left: 4px;
     padding-right: 4px;
   }
-  body:has(#nng) #app .glass {
+  body:has(:is(#nng, [data-fige="nng"])) #app .glass {
     padding-left: 4px !important;
     padding-right: 4px !important;
   }

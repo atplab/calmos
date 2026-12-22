@@ -33,16 +33,46 @@
   // « +7 bulles » avec la vraie icône de bulle (icone-bulle.css)
   const gain = (txt) => (/^\+|: \+/.test(txt) ? txt.replace(/\+(\d+) bulle/, '<span class="cbub">🫧</span> +$1 bulle') : txt);
 
-  /* Copie figée de l'écran du jeu (avant que win() remplace #app) : rien n'y est cliquable ni lu. */
+  /* Copie figée de l'écran du jeu (avant que win() remplace #app) : rien n'y est cliquable ni lu.
+     v2045 : la copie doit rester au pixel près à la place du jeu. Elle porte donc aussi id="app" : les marges et toutes
+     les règles « #app > … », « #app:has(> …) » s'y appliquent comme sur le vrai (getElementById et $("#app") rendent
+     toujours le vrai, qui la contient). Les autres id sont retirés (sinon le jeu retrouverait la copie) et gardés dans
+     data-fige pour les rares règles CSS qui visent un id (#m, #nng). Défilements et animations repris où ils en étaient. */
   function figer(app) {
     try {
       if (!app || !app.children.length) return null;
       const r = app.getBoundingClientRect(),
-        c = document.createElement("div");
-      c.className = "vwfd";
+        c = document.createElement("div"),
+        src0 = [...app.querySelectorAll("*")],
+        rang = new Map(src0.map((e, i) => [e, i])),
+        suite = [];
+      c.className = "vwfd " + app.className;
+      c.id = "app";
       c.setAttribute("aria-hidden", "true");
       c.setAttribute("inert", "");
       for (const ch of app.children) c.appendChild(ch.cloneNode(true));
+      const dst0 = [...c.querySelectorAll("*")];
+      src0.forEach((e, i) => {
+        const x = e.scrollLeft,
+          y = e.scrollTop;
+        (x || y) && suite.push(() => ((dst0[i].scrollLeft = x), (dst0[i].scrollTop = y)));
+      });
+      const anim = new Map();
+      app.getAnimations &&
+        app.getAnimations({ subtree: true }).forEach((a) => {
+          const t = a.effect && a.effect.target;
+          a.animationName && rang.has(t) && anim.set(rang.get(t) + (a.effect.pseudoElement || "") + a.animationName, a.currentTime);
+        });
+      suite.push(() => {
+        const r2 = new Map(dst0.map((e, i) => [e, i]));
+        c.getAnimations &&
+          c.getAnimations({ subtree: true }).forEach((a) => {
+            const t = a.effect && a.effect.target;
+            if (!a.animationName || !r2.has(t)) return;
+            const k = r2.get(t) + (a.effect.pseudoElement || "") + a.animationName;
+            anim.has(k) ? (a.currentTime = anim.get(k)) : a.effect.getComputedTiming().endTime < Infinity && a.finish();
+          });
+      });
       const src = app.querySelectorAll("canvas"),
         dst = c.querySelectorAll("canvas");
       src.forEach((s, i) => {
@@ -54,13 +84,19 @@
           d.getContext("2d").drawImage(s, 0, 0);
         } catch (e) {}
       });
-      c.querySelectorAll("[id]").forEach((e) => e instanceof SVGElement || e.removeAttribute("id"));
+      c.querySelectorAll("canvas#snow").forEach((e) => e.remove()); // neige.js remet la vraie dans la page
+      c.querySelectorAll("[id]").forEach((e) => e instanceof SVGElement || ((e.dataset.fige = e.id), e.removeAttribute("id")));
       c.querySelectorAll("[data-a]").forEach((e) => e.removeAttribute("data-a"));
       c.querySelectorAll("[aria-live],[role=status]").forEach((e) => (e.removeAttribute("aria-live"), e.removeAttribute("role")));
       c.querySelectorAll("audio,video,iframe,script").forEach((e) => e.remove());
       c.style.left = r.left + "px";
       c.style.width = r.width + "px";
       c.style.top = r.top + "px";
+      c.style.height = r.height + "px";
+      const cs = getComputedStyle(app);
+      c.style.padding = cs.padding;
+      c.style.setProperty("--apx", cs.getPropertyValue("--apx") || "18px");
+      c.reprendre = () => suite.forEach((f) => f());
       return c;
     } catch (e) {
       return null;
@@ -70,9 +106,14 @@
     const v = document.querySelector("#app .vw");
     if (!v) return;
     if (fd) {
-      const ch = fd.querySelector(".chip");
-      ch && bulles && (ch.innerHTML = bulles);
+      const ch = fd.querySelector(".chip"),
+        ic = ch && ch.querySelector(".cbub");
+      // l'icône de bulle déjà posée reste en place : le compte change sans que la barre bouge
+      ch && bulles && (ic ? ch.replaceChildren(ic, bulles.replace(/^🫧/, "")) : (ch.innerHTML = bulles));
       v.insertBefore(fd, v.firstChild);
+      try {
+        fd.reprendre();
+      } catch (e) {}
     } else v.classList.add("vwsf");
   }
 

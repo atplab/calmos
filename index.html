@@ -13809,7 +13809,7 @@ h2.s.shr {
   background: rgba(255, 255, 255, 0.8);
   rotate: -30deg;
 }
-#g2m.lo {
+:is(#g2m, [data-fige="g2m"]).lo {
   color: #ffb3b3;
 }
 .g2b.wonb {
@@ -18504,7 +18504,7 @@ body:has(.pg-planetes) .top.stk {
 .gorl li.ghid > b {
   text-decoration: line-through;
 }
-.pg-planetes #m:empty {
+.pg-planetes :is(#m, [data-fige="m"]):empty {
   display: none;
 }
 .pg-planetes .bkh {
@@ -44041,6 +44041,7 @@ Object.assign(LANGUES.en.mots, {
   "Le bocal brille de toutes ses décorations de Noël.": "The jar shines with all its Christmas decorations.",
   "Le bocal déborde de couleurs, quelle belle récolte !": "The jar is bursting with color, what a harvest!",
   "Coquillage": "Seashell",
+  "Bien joué : quand tu gagnes, la barre du haut et le plateau restent bien à leur place derrière la bulle.": "Well done: when you win, the top bar and the board now stay in place behind the bubble.",
   "Aquariums : la nuit est en couleur. Chaque aquarium a sa teinte, la lune éclaire l’eau, et les plantes, les coraux et le plancton brillent doucement.": "Aquariums: nights are now in color. Each aquarium has its own tint, the moon lights up the water, and plants, corals and plankton glow softly.",
   "Aquarium : la boutique et l’inventaire sont mieux rangés. Les animaux marins sont avec les poissons, « Décorations » garde celles du thème des aquariums, et « Trouvailles » réunit les plantes, les coraux et les objets surprenants. Presque chaque niveau ajoute une nouveauté dans les deux.": "Aquarium: the shop and the inventory are better organized. Sea animals are now with the fish, “Decorations” keeps the ones that match the aquarium themes, and “Finds” gathers plants, corals and surprising objects. Almost every level adds something new to both.",
   "Aquarium : 50 nouvelles décorations, une de plus à chaque niveau de 1 à 50. Un xylophone où chaque coquillage joue sa note, un phare qui s’allume le soir, un appareil qui prend tes poissons en photo, un gramophone, un sous-marin, un théâtre d’ombres, une porte qui change de ciel, une station de lavage et un hamac pour tes poissons… Touche-les !": "Aquarium: 50 new decorations, one more at each level from 1 to 50. A xylophone where every shell plays its own note, a lighthouse that lights up in the evening, a camera that takes photos of your fish, a gramophone, a submarine, a shadow theater, a door that changes skies, a wash and a hammock for your fish… Tap them!",
@@ -44964,6 +44965,8 @@ const favs = () => {
   return e && Array.isArray(e.l) ? e.l : [];
 };
 function win() {
+  // v2045 : copie du jeu prise en premier, avant que nv() ou theme() changent la page (marges de #app)
+  const fd = "undefined" != typeof VW ? VW.figer(app) : null;
   (st.set("p:" + cur + ":" + lv, null), nv("games"), theme(cur, isX(cur, lv)));
   const e = ALL.find((e) => e.id === cur),
     t = ckey(cur) + ":" + lv,
@@ -44981,8 +44984,7 @@ function win() {
     vib([30, 60, 30]),
     ("undefined" != typeof VW
       ? (() => {
-          const fd = VW.figer(app),
-            g = n + bt ? (a ? "+" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "") : "Niveau refait : +" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "")) : "Mode calme : ce jeu ne donne pas de bulles",
+          const g = n + bt ? (a ? "+" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "") : "Niveau refait : +" + (n + bt) + " bulle" + (n + bt > 1 ? "s" : "")) : "Mode calme : ce jeu ne donne pas de bulles",
             sv = isX(cur, lv) ? lv < nl(cur) + xnl(cur) - 1 : lv < nl(cur) - 1;
           app.innerHTML = `<div class="vw">${VW.contenu({
             gain: VW.gain(g),
@@ -119459,7 +119461,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2044 · gs1297";
+const APPV = "v2045 · gs1298";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -183796,6 +183798,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "f", "🫧", "Bien joué : quand tu gagnes, la barre du haut et le plateau restent bien à leur place derrière la bulle.", "Jeux"],
     ["2026-12-22", "c", "🌙", "Aquariums : la nuit est en couleur. Chaque aquarium a sa teinte, la lune éclaire l’eau, et les plantes, les coraux et le plancton brillent doucement.", "Aquariums"],
     ["2026-12-22", "c", "🛍️", "Aquarium : la boutique et l’inventaire sont mieux rangés. Les animaux marins sont avec les poissons, « Décorations » garde celles du thème des aquariums, et « Trouvailles » réunit les plantes, les coraux et les objets surprenants. Presque chaque niveau ajoute une nouveauté dans les deux.", "Aquariums"],
     ["2026-12-22", "n", "🦆", "Aquarium : 50 nouvelles décorations, une de plus à chaque niveau de 1 à 50. Un xylophone où chaque coquillage joue sa note, un phare qui s’allume le soir, un appareil qui prend tes poissons en photo, un gramophone, un sous-marin, un théâtre d’ombres, une porte qui change de ciel, une station de lavage et un hamac pour tes poissons… Touche-les !", "Aquariums"],
@@ -187044,7 +187047,7 @@ body.calm.xs-medit .znvw::after {
   box-shadow: 0 0 8px rgba(255, 190, 90, 0.7);
   transition: width 0.6s ease;
 }
-#mmn {
+:is(#mmn, [data-fige="mmn"]) {
   font: 700 13.5px system-ui;
   color: #fff;
   white-space: nowrap;
@@ -187691,11 +187694,17 @@ body.fam-minor #nav [data-v="soc"] {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.vw .vwfd {
+/* copie figée du jeu : id="app" aussi, donc mêmes marges et mêmes règles que le vrai ; position, taille et marges en px
+   posées par figer() (haut négatif si la page était défilée) */
+.vw #app.vwfd {
   position: fixed;
   z-index: 0;
-  height: 100dvh;
-  overflow: hidden;
+  box-sizing: border-box;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  transform: none;
+  animation: none;
   pointer-events: none;
 }
 .vw .vwdc i {
@@ -188019,16 +188028,46 @@ body .vw .nxb.vwn:active {
   // « +7 bulles » avec la vraie icône de bulle (icone-bulle.css)
   const gain = (txt) => (/^\+|: \+/.test(txt) ? txt.replace(/\+(\d+) bulle/, '<span class="cbub">🫧</span> +$1 bulle') : txt);
 
-  /* Copie figée de l'écran du jeu (avant que win() remplace #app) : rien n'y est cliquable ni lu. */
+  /* Copie figée de l'écran du jeu (avant que win() remplace #app) : rien n'y est cliquable ni lu.
+     v2045 : la copie doit rester au pixel près à la place du jeu. Elle porte donc aussi id="app" : les marges et toutes
+     les règles « #app > … », « #app:has(> …) » s'y appliquent comme sur le vrai (getElementById et $("#app") rendent
+     toujours le vrai, qui la contient). Les autres id sont retirés (sinon le jeu retrouverait la copie) et gardés dans
+     data-fige pour les rares règles CSS qui visent un id (#m, #nng). Défilements et animations repris où ils en étaient. */
   function figer(app) {
     try {
       if (!app || !app.children.length) return null;
       const r = app.getBoundingClientRect(),
-        c = document.createElement("div");
-      c.className = "vwfd";
+        c = document.createElement("div"),
+        src0 = [...app.querySelectorAll("*")],
+        rang = new Map(src0.map((e, i) => [e, i])),
+        suite = [];
+      c.className = "vwfd " + app.className;
+      c.id = "app";
       c.setAttribute("aria-hidden", "true");
       c.setAttribute("inert", "");
       for (const ch of app.children) c.appendChild(ch.cloneNode(true));
+      const dst0 = [...c.querySelectorAll("*")];
+      src0.forEach((e, i) => {
+        const x = e.scrollLeft,
+          y = e.scrollTop;
+        (x || y) && suite.push(() => ((dst0[i].scrollLeft = x), (dst0[i].scrollTop = y)));
+      });
+      const anim = new Map();
+      app.getAnimations &&
+        app.getAnimations({ subtree: true }).forEach((a) => {
+          const t = a.effect && a.effect.target;
+          a.animationName && rang.has(t) && anim.set(rang.get(t) + (a.effect.pseudoElement || "") + a.animationName, a.currentTime);
+        });
+      suite.push(() => {
+        const r2 = new Map(dst0.map((e, i) => [e, i]));
+        c.getAnimations &&
+          c.getAnimations({ subtree: true }).forEach((a) => {
+            const t = a.effect && a.effect.target;
+            if (!a.animationName || !r2.has(t)) return;
+            const k = r2.get(t) + (a.effect.pseudoElement || "") + a.animationName;
+            anim.has(k) ? (a.currentTime = anim.get(k)) : a.effect.getComputedTiming().endTime < Infinity && a.finish();
+          });
+      });
       const src = app.querySelectorAll("canvas"),
         dst = c.querySelectorAll("canvas");
       src.forEach((s, i) => {
@@ -188040,13 +188079,19 @@ body .vw .nxb.vwn:active {
           d.getContext("2d").drawImage(s, 0, 0);
         } catch (e) {}
       });
-      c.querySelectorAll("[id]").forEach((e) => e instanceof SVGElement || e.removeAttribute("id"));
+      c.querySelectorAll("canvas#snow").forEach((e) => e.remove()); // neige.js remet la vraie dans la page
+      c.querySelectorAll("[id]").forEach((e) => e instanceof SVGElement || ((e.dataset.fige = e.id), e.removeAttribute("id")));
       c.querySelectorAll("[data-a]").forEach((e) => e.removeAttribute("data-a"));
       c.querySelectorAll("[aria-live],[role=status]").forEach((e) => (e.removeAttribute("aria-live"), e.removeAttribute("role")));
       c.querySelectorAll("audio,video,iframe,script").forEach((e) => e.remove());
       c.style.left = r.left + "px";
       c.style.width = r.width + "px";
       c.style.top = r.top + "px";
+      c.style.height = r.height + "px";
+      const cs = getComputedStyle(app);
+      c.style.padding = cs.padding;
+      c.style.setProperty("--apx", cs.getPropertyValue("--apx") || "18px");
+      c.reprendre = () => suite.forEach((f) => f());
       return c;
     } catch (e) {
       return null;
@@ -188056,9 +188101,14 @@ body .vw .nxb.vwn:active {
     const v = document.querySelector("#app .vw");
     if (!v) return;
     if (fd) {
-      const ch = fd.querySelector(".chip");
-      ch && bulles && (ch.innerHTML = bulles);
+      const ch = fd.querySelector(".chip"),
+        ic = ch && ch.querySelector(".cbub");
+      // l'icône de bulle déjà posée reste en place : le compte change sans que la barre bouge
+      ch && bulles && (ic ? ch.replaceChildren(ic, bulles.replace(/^🫧/, "")) : (ch.innerHTML = bulles));
       v.insertBefore(fd, v.firstChild);
+      try {
+        fd.reprendre();
+      } catch (e) {}
     } else v.classList.add("vwsf");
   }
 
@@ -204820,7 +204870,7 @@ window.SAB = () => {
   };
 })();
 </script><style>@media (pointer: fine) and (min-width: 900px) {
-  body:has(#nng) #app {
+  body:has(:is(#nng, [data-fige="nng"])) #app {
     max-width: 900px;
   }
 }
@@ -204853,11 +204903,11 @@ window.SAB = () => {
   }
 }
 @media (max-width: 700px) {
-  body:has(#nng) #app {
+  body:has(:is(#nng, [data-fige="nng"])) #app {
     padding-left: 4px;
     padding-right: 4px;
   }
-  body:has(#nng) #app .glass {
+  body:has(:is(#nng, [data-fige="nng"])) #app .glass {
     padding-left: 4px !important;
     padding-right: 4px !important;
   }
@@ -205550,7 +205600,7 @@ body .sd.sdnb .sd-c.sel.bad {
   padding-top: 10px !important;
   padding-bottom: 12px !important;
 }
-.pg-sudoku #m {
+.pg-sudoku :is(#m, [data-fige="m"]) {
   position: absolute;
   left: 50%;
   top: 6px;
@@ -205567,7 +205617,7 @@ body .sd.sdnb .sd-c.sel.bad {
   pointer-events: none;
   animation: sdmf 3.2s ease forwards;
 }
-.pg-sudoku #m:empty {
+.pg-sudoku :is(#m, [data-fige="m"]):empty {
   display: none;
 }
 @keyframes sdmf {
@@ -207539,7 +207589,7 @@ body:not(#zz) :is(.top:not(.shud), .wltp, .vztp, .rftp, .zrtp) > :not(.back):not
 body:has(.flv) #app {
   --apx: 2px;
 }
-body:has(#nng) #app,
+body:has(:is(#nng, [data-fige="nng"])) #app,
 body:has(.sd) #app,
 body:has(.tn-g) #app {
   --apx: 4px;

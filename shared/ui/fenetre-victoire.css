@@ -21,11 +21,17 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.vw .vwfd {
+/* copie figée du jeu : id="app" aussi, donc mêmes marges et mêmes règles que le vrai ; position, taille et marges en px
+   posées par figer() (haut négatif si la page était défilée) */
+.vw #app.vwfd {
   position: fixed;
   z-index: 0;
-  height: 100dvh;
-  overflow: hidden;
+  box-sizing: border-box;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  transform: none;
+  animation: none;
   pointer-events: none;
 }
 .vw .vwdc i {
