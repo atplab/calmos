@@ -32,6 +32,13 @@ jobs:
             LIMITE=$L COMPTE=$GITHUB_WORKSPACE/compte.txt python3 generer.py $v $GITHUB_WORKSPACE/sortie/$v || echo "::warning::voix $v arrêtée"
           done
           echo "Caractères utilisés : $(cat $GITHUB_WORKSPACE/compte.txt 2>/dev/null)"
+      - name: Résumé
+        if: always()
+        run: |
+          cd sortie 2>/dev/null || exit 0
+          for d in */; do python3 -c "
+          import json,sys,os;d=sys.argv[1];i=json.load(open(d+'index.json'));print(d,len(i),'questions,',sum(os.path.getsize(d+f) for f in os.listdir(d))//1024,'Ko')
+          for k in list(i)[:4]: print(' ',k,i[k])" $d; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
