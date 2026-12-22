@@ -1,0 +1,205 @@
+/* Deuxième décor de chaque niveau (decors-2.js). dpr-d2* repos (coupé en mode calme par decors-peints.css),
+   dpt-d2* toucher (.dtap, 2,1 s), d2nuit = lumière du soir (allumée la nuit, à l'aube, au crépuscule et au toucher). */
+.dc .d2tou,
+.dc .d2suit,
+.dc .d2suit > g {
+  transform-box: view-box;
+}
+.dc .d2nuit {
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+.tank[data-ph="night"] .dc .d2nuit,
+.tank[data-ph="dusk"] .dc .d2nuit,
+.tank[data-ph="dawn"] .dc .d2nuit,
+.dc.dtap .d2nuit {
+  opacity: 1;
+}
+.dc.dtap .d2nuit {
+  transition-duration: 0.35s;
+}
+
+/* objet enfoui dans le sable (enfouir, bourrelet de decors-2.js) : sur le sable seulement, sinon l'objet est entier */
+.dc:not(.d2sol) .d2enf,
+svg:not(.dc) .d2enf {
+  mask: none;
+}
+.d2tas {
+  display: none;
+}
+.dc.d2sol .d2tas {
+  display: inline;
+}
+
+/* ---------- repos ---------- */
+.tank .dc .dpr-d2mon { animation: d2Mon 7s ease-in-out infinite alternate; }
+@keyframes d2Mon { from { transform: translateY(3px) rotate(-1.6deg); } to { transform: translateY(-4px) rotate(1.6deg); } }
+.tank .dc .dpr-d2mas { animation: d2Gra 2.8s ease-in-out infinite alternate; }
+@keyframes d2Gra { from { transform: rotate(-1deg); } to { transform: rotate(1.4deg) scale(1.015); } }
+.tank .dc .dpr-d2sca { animation: d2Sca 5s ease-in-out infinite alternate; }
+@keyframes d2Sca { from { transform: translate(-3px, 2px); } to { transform: translate(4px, -2px); } }
+.tank .dc .dpr-d2tou { animation: d2Tou 14s linear infinite; }
+@keyframes d2Tou { to { transform: rotate(360deg); } }
+.tank .dc .dpr-d2boc { animation: d2Boc 7s ease-in-out infinite alternate; }
+@keyframes d2Boc { 0% { transform: translate(-5px, 3px); } 50% { transform: translate(2px, -4px); } 100% { transform: translate(5px, 4px); } }
+
+/* ---------- toucher ---------- */
+.dc.dtap .dpt-d2cul { animation: d2Cul 1.7s cubic-bezier(0.45, 0.05, 0.3, 1) both; }
+@keyframes d2Cul { 0% { transform: none; } 18% { transform: translateY(5px) rotate(-8deg) scale(1.04, 0.95); } 60% { transform: translateY(-9px) rotate(200deg); } 100% { transform: rotate(360deg); } }
+.dc.dtap .dpt-d2sca { animation: d2Sc2 2s ease-in-out both; }
+@keyframes d2Sc2 { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-5deg); } 65% { transform: rotate(4deg); } }
+.dc.dtap .dpt-d2tou { animation: d2Tou 1s cubic-bezier(0.3, 0.1, 0.4, 1) 2; }
+.dc.dtap .dpt-d2xyl { animation: d2Xyl 0.5s ease-out both; }
+@keyframes d2Xyl { 0%, 100% { transform: none; } 40% { transform: translateY(3px) scale(1.06, 0.92); } }
+.dc.dtap .dpt-d2mai { animation: d2Mai 1.6s ease-in-out both; }
+@keyframes d2Mai { 0%, 100% { transform: none; } 10% { transform: translateX(-100px); } 80% { transform: translateX(-8px); } }
+.dc .d2suit,
+.dc .d2suit > g { transition: transform 0.9s cubic-bezier(0.35, 0, 0.25, 1); }
+.dc .d2suit > g { transition-duration: 0.25s; }
+.dc.dtap .dpt-d2cre { animation: d2Cre 1.8s ease-in-out both; }
+@keyframes d2Cre { 0%, 100% { transform: none; } 30%, 60% { transform: translate(4px, -5px) rotate(4deg); } }
+.dpt-d2ser { opacity: 0; }
+.dc.dtap .dpt-d2ser { animation: d2Ser 2.1s ease-out both; }
+@keyframes d2Ser { 0% { opacity: 0; transform: translateY(14px) scale(0.6); } 18% { opacity: 1; transform: translateY(-3px) scale(1.08); } 30%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+.dc.dtap .dpt-d2pho { animation: d2Pho 1.5s ease-out both; }
+@keyframes d2Pho { 0%, 12% { transform: translate(-26px, -10px) scale(0.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+.dpt-d2por { opacity: 0; }
+.dc.dtap .dpt-d2por { animation: d2Por 0.9s ease-in-out both; }
+@keyframes d2Por { 0%, 100% { opacity: 0; } 30% { opacity: 1; } }
+.dc.dtap .dpt-d2mon { animation: d2Env 2.1s ease-in-out both; }
+@keyframes d2Env { 0%, 100% { transform: none; } 18% { transform: translateY(3px) scale(1.05, 0.93); } 55% { transform: translateY(-15px) scale(0.96, 1.05); } }
+
+/* ---------- Atlantide ---------- */
+.tank .dc .dpr-d2dis { animation: d2Dis 2.4s linear infinite; }
+@keyframes d2Dis { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.96); } }
+.tank .dc .dpr-d2gra { animation: d2Gra 1.6s ease-in-out infinite alternate; }
+.dc.dtap .dpt-d2gra { animation: d2Gr2 0.5s ease-in-out 4 alternate; }
+@keyframes d2Gr2 { from { transform: rotate(-2deg); } to { transform: rotate(3deg) scale(1.06); } }
+.tank .dc .dpr-d2hel { animation: d2Hel 0.7s linear infinite alternate; }
+@keyframes d2Hel { to { transform: scaleY(-1); } }
+.dc.dtap .dpt-d2plo { animation: d2Plo 2.1s ease-in-out both; }
+@keyframes d2Plo { 0%, 100% { transform: none; } 30% { transform: translateY(11px) rotate(-7deg); } 70% { transform: translateY(-9px) rotate(5deg); } }
+.dc.dtap .dpt-d2per { animation: d2Per 2s ease-in-out both; }
+@keyframes d2Per { 0%, 100% { transform: scaleX(1); } 40%, 70% { transform: scaleX(-1); } }
+.dc .dpr-d2mnt > g { opacity: 0; }
+.tank .dc .dpr-d2mnt > g { animation: d2Mnt 3s linear infinite; }
+@keyframes d2Mnt { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-60px); opacity: 0.3; } }
+.dc.dtap .dpt-d2sab { animation: d2Sab 1.9s cubic-bezier(0.5, 0, 0.2, 1) both; }
+@keyframes d2Sab { to { transform: rotate(360deg); } }
+.tank .dc .dpr-d2pap { animation: d2Mon 5s ease-in-out infinite alternate; }
+.dpt-d2pap { opacity: 0; }
+.dc.dtap .dpt-d2pap { animation: d2Pap 2s ease-out both; }
+@keyframes d2Pap { 0% { opacity: 0; transform: translate(8px, 20px) scale(0.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-14px, -26px) scale(1.2); } }
+.dc.dtap .dpt-d2cli { animation: d2Cli 0.45s ease-in-out 4 alternate; }
+@keyframes d2Cli { to { transform: translateY(-3px); } }
+.dc.dtap .dpt-d2flr { animation: d2Flr 1.2s ease-out both; }
+@keyframes d2Flr { 0% { transform: scale(0.2); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.dc.dtap .dpt-d2tam { animation: d2Tam 0.25s ease-in 8 alternate; }
+@keyframes d2Tam { from { transform: none; } to { transform: translateY(-8px); } }
+.dc.dtap .dpt-d2mai2 { animation: d2Ma2 2s ease-in-out both; }
+@keyframes d2Ma2 { 0%, 100% { transform: none; } 30%, 60% { transform: translate(-5px, 7px) rotate(-12deg); } }
+
+/* ---------- Jardin zen ---------- */
+.tank .dc .dpr-d2bas { animation: d2Bs0 13s ease-in-out infinite; }
+@keyframes d2Bs0 { 0%, 86%, 100% { transform: none; } 90%, 93% { transform: rotate(-34deg); } 96% { transform: rotate(3deg); } }
+.dc.dtap .dpt-d2bas { animation: d2Bas 2s cubic-bezier(0.4, 0, 0.3, 1) both; }
+@keyframes d2Bas { 0%, 100% { transform: none; } 18%, 44% { transform: rotate(-34deg); } 61% { transform: none; } 66% { transform: rotate(-4deg); } 72% { transform: none; } }
+.dc.dtap .dpt-d2rou { animation: d2Rou 2s ease-in-out both; }
+@keyframes d2Rou { 0%, 100% { transform: none; } 50% { transform: rotate(170deg); } }
+.dc.dtap .dpt-d2ber { animation: d2Ber 2.1s ease-in-out both; }
+@keyframes d2Ber { 0%, 100% { transform: none; } 25% { transform: rotate(-7deg); } 55% { transform: rotate(6deg); } 80% { transform: rotate(-3deg); } }
+/* hamac : les Z seulement pendant la sieste d'un poisson (decors-2-hamac.js) */
+.d2dod { opacity: 0; transition: opacity 0.6s ease; }
+.dc.d2dodo .d2dod { opacity: 1; }
+.tank .dc .dpr-d2zzz { animation: d2Zzz 4s ease-in-out infinite; }
+@keyframes d2Zzz { 0% { opacity: 0; transform: translate(-3px, 6px); } 40%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -6px); } }
+.tank .dc .dpr-d2car { animation: dpLan 3.4s ease-in-out infinite alternate; }
+.dc.dtap .dpt-d2car { animation: d2Car 1.4s ease-out both; }
+@keyframes d2Car { 0%, 100% { transform: none; } 20% { transform: rotate(9deg); } 45% { transform: rotate(-7deg); } 70% { transform: rotate(4deg); } }
+.tank .dc .dpr-d2koi { animation: d2Koi 2.6s ease-in-out infinite alternate; }
+@keyframes d2Koi { from { transform: skewY(-4deg) scaleX(0.97); } to { transform: skewY(5deg); } }
+.dc.dtap .dpt-d2koi { animation: d2Ko2 0.4s ease-in-out 5 alternate; }
+@keyframes d2Ko2 { from { transform: none; } to { transform: skewY(6deg) scaleX(1.03); } }
+.tank .dc .dpr-d2the { animation: d2The 7s ease-in-out infinite alternate; }
+@keyframes d2The { from { transform: translate(-12px, 2px); } to { transform: translate(14px, -3px); } }
+.dc.dtap .dpt-d2the { animation: d2Th2 2s ease-in-out both; }
+@keyframes d2Th2 { 0%, 100% { transform: none; } 30% { transform: scaleX(0); } 60% { transform: scale(1.12); } }
+.tank .dc .dpr-d2nua { animation: d2Nua 6s ease-in-out infinite alternate; }
+@keyframes d2Nua { from { transform: translateX(-2px); } to { transform: translateX(3px); } }
+.dc.dtap .dpt-d2nua { animation: d2Nu2 2s ease-in-out both; }
+@keyframes d2Nu2 { 0%, 100% { transform: none; } 35% { transform: scale(1.1, 0.9); } 60% { transform: scale(0.94, 1.06); } }
+.tank .dc .dpr-d2arc { animation: d2Arc 9s ease-in-out infinite; }
+@keyframes d2Arc { 0%, 30%, 100% { opacity: 0.25; } 55%, 80% { opacity: 1; } }
+.tank .dc .dpr-d2plu > g { animation: d2Plu 1.1s linear infinite; }
+@keyframes d2Plu { 0% { transform: translate(0, -2px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-4px, 20px); opacity: 0; } }
+.tank .dc .dpr-d2nei > g { animation: d2Nei 3.4s linear infinite; }
+@keyframes d2Nei { 0% { transform: translate(0, -2px); opacity: 0; } 20% { opacity: 1; } 55% { transform: translate(3px, 11px); } 90% { opacity: 1; } 100% { transform: translate(-1px, 23px); opacity: 0; } }
+.d2m0, .d2m1, .d2m2, .d2m3 { opacity: 0; transition: opacity 0.7s ease; }
+svg:not([data-mt]) .d2m0, [data-mt="0"] .d2m0, [data-mt="1"] .d2m1, [data-mt="2"] .d2m2, [data-mt="3"] .d2m3 { opacity: 1; }
+.dc.dtap .dpt-d2pan { animation: d2Pan 2s ease-in-out both; }
+@keyframes d2Pan { 0%, 100% { transform: none; } 35%, 65% { transform: translateX(-24px); } }
+
+/* ---------- Grotte abyssale ---------- */
+.dpt-d2lam { opacity: 0; }
+.dc.dtap .dpt-d2lam { animation: d2Lam 2s ease-in-out both; }
+@keyframes d2Lam { 0%, 100% { opacity: 0; } 30%, 70% { opacity: 1; } }
+.tank .dc .dpr-d2pla { animation: d2Pla 6s ease-in-out infinite alternate; }
+@keyframes d2Pla { 0% { transform: translate(-3px, 3px); } 50% { opacity: 0.6; } 100% { transform: translate(4px, -3px); } }
+.dc.dtap .dpt-d2der { animation: d2Der 1.9s cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes d2Der { 0%, 100% { transform: none; } 26% { transform: rotate(5deg) scale(0.62, 0.34); } 80% { transform: rotate(-1.5deg) scale(1.03, 1.04); } }
+.tank .dc .dpr-d2flm { animation: d2Flm 0.9s ease-in-out infinite alternate; }
+@keyframes d2Flm { from { transform: scale(1, 0.94) skewX(-3deg); } to { transform: scale(0.95, 1.07) skewX(4deg); } }
+.dc.dtap .dpt-d2kal { animation: d2Kal 1.8s ease-in-out both; }
+@keyframes d2Kal { 0%, 100% { transform: none; } 50% { transform: rotate(60deg) scale(1.2); } }
+.dpt-d2fan { opacity: 0.3; }
+.dc.dtap .dpt-d2fan { animation: d2Fan 2.1s ease-in-out both; }
+@keyframes d2Fan { 0%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translate(-7px, -12px) rotate(-3deg); } 65% { opacity: 1; transform: translate(6px, -15px) rotate(2deg); } }
+.tank .dc .dpr-d2van { animation: d2Van 6s ease-in-out infinite alternate; }
+@keyframes d2Van { from { transform: scaleX(1); } to { transform: scaleX(0.9); } }
+.dc.dtap .dpt-d2vtl { animation: d2Vtl 2s ease-in-out both; }
+@keyframes d2Vtl { 0%, 100% { transform: none; } 36%, 60% { transform: scaleX(-1.62); } }
+
+/* ---------- Grand récif ---------- */
+.tank .dc .dpr-d2bou { animation: d2Bou 4s ease-in-out infinite alternate; }
+@keyframes d2Bou { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.tank .dc .dpr-d2pan2 { animation: d2Gra 3.6s ease-in-out infinite alternate; }
+.dc.dtap .dpt-d2pan2 { animation: d2Pa2 1.5s cubic-bezier(0.3, 0.8, 0.4, 1) both; }
+@keyframes d2Pa2 { 0%, 50%, 100% { transform: scaleX(1); } 25% { transform: scaleX(-1); } 75% { transform: scaleX(-0.6); } }
+/* station de lavage : les bandes des brosses défilent (rotation), l'eau et la mousse au toucher ou au passage d'un poisson */
+.tank .dc .dpr-d2bro { animation: d2Bro 5s linear infinite; }
+@keyframes d2Bro { to { transform: translateY(-13.78px); } }
+.tank .dc.dtap .dpr-d2bro, .tank .dc.lavon .dpr-d2bro { animation-duration: 0.55s; }
+.d2eau { opacity: 0; transition: opacity 0.4s ease; }
+.dc.dtap .d2eau, .dc.lavon .d2eau { opacity: 1; }
+.dc.dtap .d2eau > g, .dc.lavon .d2eau > g { animation: d2Goutte 0.6s linear infinite; }
+.dc.dtap .d2eau > .d2bm, .dc.lavon .d2eau > .d2bm { animation: d2Mousse 1.5s ease-out infinite; }
+@keyframes d2Goutte { 0% { transform: translateY(-3px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(46px); opacity: 0; } }
+@keyframes d2Mousse { 0% { transform: translateY(4px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+.tank .dc.d2lav { z-index: 7; pointer-events: none; transition: opacity 0.25s ease; }
+/* petit train : arrive, s'arrête, repart, passe derrière le rocher dans l'autre sens */
+.d2arr { opacity: 0; }
+.tank .dc .d2avt { animation: d2Avt 20s ease-in-out infinite; animation-delay: -6s; }
+@keyframes d2Avt { 0% { transform: translateX(-52px); opacity: 0; } 6% { opacity: 1; } 22%, 46% { transform: none; } 58% { opacity: 1; } 64%, 100% { transform: translateX(56px); opacity: 0; } }
+.tank .dc .d2arr { animation: d2Arr 20s linear infinite; animation-delay: -6s; }
+@keyframes d2Arr { 0%, 64% { transform: translateX(10px); opacity: 0; } 67% { opacity: 1; } 94% { opacity: 1; } 98%, 100% { transform: translateX(-152px); opacity: 0; } }
+/* banc dansant : chaque poisson nage vers sa place dans la figure suivante */
+.dc .d2ro { transition: transform 1.5s cubic-bezier(0.4, 0, 0.25, 1); transform-box: view-box; transform-origin: 0 0; }
+/* manège : les hippocampes passent devant de gauche à droite, puis derrière (cachés) */
+.dc .d2che { transform-box: view-box; transform-origin: 75px 100px; }
+.tank .dc .d2che { animation: d2Che 14s linear infinite; }
+@keyframes d2Che { 0% { transform: translateX(-58px) scaleX(0.35); opacity: 0; } 8% { transform: translateX(-56.2px) scaleX(0.55); opacity: 1; } 20% { transform: translateX(-46.9px) scaleX(0.85); } 35% { transform: translateX(-26.3px); } 50% { transform: none; } 65% { transform: translateX(26.3px); } 80% { transform: translateX(46.9px) scaleX(0.85); } 92% { transform: translateX(56.2px) scaleX(0.55); opacity: 1; } 100% { transform: translateX(58px) scaleX(0.35); opacity: 0; } }
+.tank .dc .dpr-d2man { animation: d2Man 2.6s ease-in-out infinite alternate; }
+@keyframes d2Man { from { transform: translateY(-5px); } to { transform: translateY(7px); } }
+.dc.dtap .dpt-d2voi { animation: d2Voi 1.4s ease-in-out both; }
+@keyframes d2Voi { 0%, 100% { transform: none; } 34%, 50% { transform: translateY(26px); } 82% { transform: translateY(-2px); } }
+.tank .dc .dpr-d2bal { animation: d2Bal 6s ease-in-out infinite alternate; }
+@keyframes d2Bal { from { transform: none; } to { transform: scale(1.008, 1.03); } }
+.dc.dtap .dpt-d2nag { animation: d2Nag 1s ease-in-out 2; }
+@keyframes d2Nag { 0%, 100% { transform: none; } 50% { transform: rotate(-16deg); } }
+.dpt-d2ouv { opacity: 0; }
+.dc.dtap .dpt-d2ouv { animation: d2Ouv 2s linear both; }
+@keyframes d2Ouv { 0%, 15%, 85%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } }
+.dc.dtap .dpt-d2fer { animation: d2Fer 2s linear both; }
+@keyframes d2Fer { 0%, 15%, 85%, 100% { opacity: 1; } 20%, 80% { opacity: 0; } }
+/* mode calme : ces trois-là ne portent pas une classe dpr-* */
+body.calm .dc .d2avt, body.calm .dc .d2arr, body.calm .dc .d2che, body.calm .d2eau > g { animation: none !important; }

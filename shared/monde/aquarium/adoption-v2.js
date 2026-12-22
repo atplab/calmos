@@ -167,7 +167,7 @@
     if (d.pk === "crustaces") return { m: "a", de: "Vient du Pack Crustacés" };
     if (d.pk === "pouponniere") return { m: "a", de: "Vient du Pack Pouponnière" };
     if (["xmas", "winter"].includes(d.g)) return { m: "a", de: "Une décoration de Noël" };
-    const L = (window.AQXP && AQXP.NIVD && AQXP.NIVD[d.id]) || 1, m = "abcdef"[Math.min(5, Math.floor(L / 10))];
+    const L = (window.AQXP && AQXP.NIVD && AQXP.NIVD[d.id]) || 1, m = d.mo || "abcdef"[Math.min(5, Math.floor(L / 10))];
     const k = Object.keys(THN).find((x) => THN[x][0] === m) || "lagon";
     return { m, de: "Vient " + THN[k][1] };
   }
@@ -232,7 +232,7 @@
       h.style.top = x.clientY - r.top + "px";
       o.querySelector(".aqadv").appendChild(h);
       setTimeout(() => h.remove(), 1300);
-      typeof sfx === "function" && sfx(520 + (hs(d.id) % 7) * 90, 0.25);
+      (window.AQD2 && AQD2.toucher(d.id, sv)) || (typeof sfx === "function" && sfx(520 + (hs(d.id) % 7) * 90, 0.25));
       typeof vib === "function" && vib(10);
     });
     o.classList.add("a3");

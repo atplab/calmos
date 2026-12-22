@@ -199,7 +199,7 @@ function aqAdopt(e, t) {
       t.classList.add("dtap");
       clearTimeout(t._dt);
       t._dt = setTimeout(() => t.classList.remove("dtap"), 2100);
-      sfx(520 + (hs(e) % 7) * 90, 0.25);
+      (window.AQD2 && AQD2.toucher(e, t)) || sfx(520 + (hs(e) % 7) * 90, 0.25);
       vib(10);
     },
     aqtg: (e) => {

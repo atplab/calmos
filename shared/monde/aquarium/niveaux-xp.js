@@ -51,6 +51,57 @@
     ["mous", "Coraux mous", "rec", "🌺"],
     ["patate", "Patate de corail", "rec", "🪸"],
     ["fusee", "Fusée échouée", "eto", "🚀"],
+    /* deuxième décor de chaque niveau (DN2, plus bas) : dessins dans decors-2-<monde>.js */
+    ["canard", "Canard de bain", "sea", "🦆"],
+    ["masque", "Masque et tuba", "sea", "🤿"],
+    ["moulin", "Moulin à courant", "sea", "🌬️"],
+    ["xylophone", "Xylophone marin", "sea", "🎵"],
+    ["bocal", "Mini aquarium", "sea", "🐠"],
+    ["paillote", "Paillote", "sea", "🛖"],
+    ["glaces", "Kiosque à glaces", "sea", "🍦"],
+    ["photo", "Appareil photo", "sea", "📷"],
+    ["phare", "Petit phare", "sea", "🗼"],
+    ["montgolfiere", "Montgolfière", "sea", "🎈"],
+    ["olivier", "Olivier englouti", "atl", "🫒"],
+    ["cafe", "Café crevette", "atl", "☕"],
+    ["sousmarin", "Sous-marin", "atl", "🚤"],
+    ["velo", "Vélo marin", "atl", "🚲"],
+    ["sablier", "Sablier inversé", "atl", "⏳"],
+    ["gramophone", "Gramophone", "atl", "🎶"],
+    ["colonne", "Colonne fleurie", "atl", "🏛️"],
+    ["poste", "Bureau de poste", "atl", "📮"],
+    ["papyrus", "Papyrus doré", "atl", "🌾"],
+    ["bibliotheque", "Bibliothèque", "atl", "📚"],
+    ["pelote", "Pelote de laine", "zen", "🧶"],
+    ["bascule", "Fontaine bambou", "zen", "⛲"],
+    ["hamac", "Hamac à sieste", "zen", "😴"],
+    ["erable", "Érable rouge", "zen", "🍁"],
+    ["carillon", "Carillon", "zen", "🎐"],
+    ["koinobori", "Carpes au vent", "zen", "🎏"],
+    ["theatre", "Théâtre d’ombres", "zen", "🎭"],
+    ["nuage", "Nuage en flacon", "zen", "🌧️"],
+    ["glycine", "Glycine", "zen", "💜"],
+    ["the", "Maison de thé", "zen", "🍵"],
+    ["scaphandre", "Scaphandre", "aby", "🧑‍🚀"],
+    ["lanternefleur", "Fleur-lanterne", "aby", "🪻"],
+    ["fougerelune", "Fougère de lune", "aby", "🌿"],
+    ["camping", "Petit camping", "aby", "⛺"],
+    ["bathysphere", "Bathysphère", "aby", "🛟"],
+    ["orgue", "Orgue marin", "aby", "🎹"],
+    ["cinema", "Petit cinéma", "aby", "🎬"],
+    ["kaleidoscope", "Kaléidoscope", "aby", "🔭"],
+    ["fossile", "Fossile rêveur", "aby", "🦴"],
+    ["porte", "Porte des rêves", "aby", "🚪"],
+    ["bouee", "Bouée à cloche", "rec", "🔔"],
+    ["panneau", "Panneau marin", "rec", "🪧"],
+    ["lavage", "Lave-poissons", "rec", "🧼"],
+    ["train", "Petit train", "rec", "🚂"],
+    ["repaire", "Chez la pieuvre", "rec", "🐙"],
+    ["hydravion", "Hydravion", "rec", "🛩️"],
+    ["ronde", "Banc dansant", "rec", "🐟"],
+    ["manege", "Manège marin", "rec", "🎠"],
+    ["immeuble", "Petit immeuble", "rec", "🏢"],
+    ["baleine", "Baleine-jardin", "rec", "🐋"],
     /* décors spéciaux des paliers (offerts) */
     ["varech", "Forêt de varech", "sea", "🌿", 5],
     ["herbtortue", "Herbier des tortues", "rec", "🐢", 15],
@@ -86,6 +137,15 @@
     "grotterec", "corail", "gorgone", "etoile", "cerveau", "acropora", "tubes", "plumes", "mous", "patate",
     "fusee",
   ];
+  /* deuxième décor de chaque niveau (demandé, déc. 2026) : même prix que le premier. Lagon (niveaux 1–10), Atlantide (11–20),
+     Jardin zen (21–30), Grotte abyssale (31–40), Grand récif (41–50). Pas compté dans la migration d'XP (décors arrivés après elle). */
+  const DN2 = [
+    "canard", "masque", "moulin", "xylophone", "bocal", "paillote", "glaces", "photo", "phare", "montgolfiere",
+    "olivier", "cafe", "sousmarin", "velo", "sablier", "gramophone", "colonne", "poste", "papyrus", "bibliotheque",
+    "pelote", "bascule", "hamac", "erable", "carillon", "koinobori", "theatre", "nuage", "glycine", "the",
+    "scaphandre", "lanternefleur", "fougerelune", "camping", "bathysphere", "orgue", "cinema", "kaleidoscope", "fossile", "porte",
+    "bouee", "panneau", "lavage", "train", "repaire", "hydravion", "ronde", "manege", "immeuble", "baleine",
+  ];
   const r5 = (x) => 5 * Math.round(x / 5),
     r10 = (x) => 10 * Math.round(x / 10);
   const xpN = (L) => r10(12 * (1 + 0.02 * (L - 1)) * Math.min(45, 3 * L + 3));
@@ -107,6 +167,11 @@
     if (!D) return;
     D.p0 === undefined && !D.prov && (D.p0 = D.p);
     D.p = r5(0.5 * xpN(L));
+  });
+  DN2.forEach((id, i) => {
+    const D = DECO.find((d) => d.id === id);
+    NIVD[id] = i + 1;
+    if (D) ((D.p = r5(0.5 * xpN(i + 1))), (D.n2 = 1), (D.mo = "abcdef"[Math.min(4, Math.floor(i / 10))]));
   });
   /* décors spéciaux (avec leur animal) : achetés au niveau spe, 65 % de l'XP du niveau (plus offerts) */
   DECO.forEach((d) => d.spe && ((NIVD[d.id] = d.spe), (SPE[d.id] = d.spe), (d.p = r5(0.65 * xpN(d.spe)))));
@@ -144,8 +209,9 @@
     });
   const nom = (L) => {
     const F = FISH.find((f) => f.id === AQPAL[L - 1]),
-      D = DECO.find((d) => d.id === DN[L - 1]);
-    return [F && F.n, D && D.n].filter(Boolean);
+      D = DECO.find((d) => d.id === DN[L - 1]),
+      D2 = DECO.find((d) => d.id === DN2[L - 1]);
+    return [F && F.n, D && D.n, D2 && D2.n].filter(Boolean);
   };
   const OUV = { 10: "Atlantide", 20: "Jardin zen", 30: "Grotte abyssale", 40: "Grand récif", 50: "Aquarium des étoiles" },
     OUVM = { 10: "b", 20: "c", 30: "d", 40: "e", 50: "f" };
@@ -169,10 +235,12 @@
     document.querySelectorAll(".aqnv").forEach((e) => e.remove());
     const F = FISH.find((f) => f.id === AQPAL[L - 1]),
       D = DECO.find((d) => d.id === DN[L - 1]),
+      D2 = DECO.find((d) => d.id === DN2[L - 1]),
       tuile = (svg, n, k) => `<div class="aqnt"><div class="aqni">${svg}</div><b>${n}</b><small>${k}</small></div>`;
     let h = `<div class="aqnc" role="dialog" aria-modal="true" aria-labelledby="aqnh"><div class="aqnb">${COQ(L)}</div><h2 id="aqnh">Niveau ${L}</h2><p class="aqns">Nouveau dans la boutique</p><div class="aqng">`;
     F && (h += tuile(fishSVG(F), F.n, L % 5 ? "Poisson" : "Animal marin"));
     D && (h += tuile(dsvg(D), D.n, "Décor"));
+    D2 && (h += tuile(dsvg(D2), D2.n, "Décor"));
     h += "</div>";
     cad.forEach((d) => (h += `<div class="aqnx"><div class="aqni">${dsvg(d)}</div><span><small>Décor spécial</small><b>${d.n}</b></span></div>`));
     const aq = [];
@@ -278,11 +346,11 @@
       Object.keys(e.d || {}).forEach((id) => {
         if (void 0 === e.d[id] || (e.vd && e.vd[id]) || vu.d[id]) return;
         vu.d[id] = 1;
-        const D = NIVD[id] && !SPE[id] && DECO.find((d) => d.id === id);
+        const D = NIVD[id] && !SPE[id] && DECO.find((d) => d.id === id && !d.n2);
         D && (x += +D.p || 0);
       });
       Object.entries(e.dc || {}).forEach(([id, c]) => {
-        const D = NIVD[id] && DECO.find((d) => d.id === id);
+        const D = NIVD[id] && DECO.find((d) => d.id === id && !d.n2);
         D && (x += (+c || 0) * (+D.p || 0));
       });
     });
@@ -450,6 +518,7 @@
     gagner,
     lire,
     DN,
+    DN2,
     NIVF,
     NIVD,
     nv: (t, id) => ("f" === t ? NIVF : NIVD)[id] || 0,
