@@ -15,6 +15,7 @@ const qzModes = (m) =>
   `<div class="qzm" role="tablist" aria-label="${T("Modes du quiz")}">${[
     ["n", "🫧", T("Grande Bulle")],
     ["l", "🏆", T("Qui veut gagner ?")],
+    ["e", "🎉", T("À vos bulles !")],
   ]
     .map((o) => `<button class="qzm-${o[0]}" role="tab" aria-selected="${o[0] === m}" data-a="qzMode" data-v="${o[0]}"><span aria-hidden="true">${o[1]}</span>${o[2]}</button>`)
     .join("")}</div>`;
@@ -104,6 +105,7 @@ Object.assign(act, {
       sfx(560, 0.06);
     } catch (e) {}
     if (v === "l") return qzlOuvre();
+    if (v === "e") return AVB.onglet();
     st.set("qz:mode", "");
     qzSalon();
   },

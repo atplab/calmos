@@ -1,0 +1,32 @@
+/* Anglais : À vos bulles ! (games/quiz/en-ligne.js, tuto-en-ligne.js et le salon commun ; textes du tutoriel coupés aux balises). */
+Object.assign(LANGUES.en.mots, {
+  "À vos bulles !": "Bubble Party", "Quiz À vos bulles": "Bubble Party quiz", "Quiz · 2 à 8": "Quiz · 2 to 8", "Réponds vite et juste": "Answer fast and right",
+  "Rejoins mon salon Quiz À vos bulles ! Code : {c}": "Join my Bubble Party quiz room! Code: {c}",
+  "Salon · Quiz À vos bulles": "Room · Bubble Party quiz", "Règles · Quiz À vos bulles": "Rules · Bubble Party quiz",
+  "25 questions, les mêmes pour tous, chacun sur son téléphone. Tu as 20 secondes : plus tu réponds vite, plus tu marques, et les bonnes réponses de suite donnent un bonus. Une erreur ne retire rien. Classement toutes les 5 questions, puis le podium. Chaque bonne réponse donne une bulle, avec une prime pour les trois premiers.":
+    "25 questions, the same for everyone, each on your own phone. You have 20 seconds: the faster you answer, the more you score, and right answers in a row earn a bonus. A mistake costs nothing. Standings every 5 questions, then the podium. Each right answer earns a bubble, with a bonus for the top three.",
+  "{a}/{b} joueurs": "{a}/{b} players", "Thème des questions": "Question theme", "Ton Zeni": "Your Zeni", "Choisis ton Zeni": "Choose your Zeni",
+  "joueurs, chacun sur son téléphone": "players, each on their own phone", "questions, les mêmes pour tous": "questions, the same for everyone",
+  "plus tu es rapide, plus tu marques": "the faster you are, the more you score", "Des bulles pour tout le monde à la fin": "Bubbles for everyone at the end",
+  "Créer un salon": "Create a room", "Entrer un code": "Enter a code", "Il faut être connecté à son compte pour jouer en ligne.": "You need to be signed in to your account to play online.",
+  "1re place": "1st place", "2e place": "2nd place", "3e place": "3rd place", "4e place": "4th place", "5e place": "5th place", "6e place": "6th place", "7e place": "7th place", "8e place": "8th place",
+  "Question {n} sur {t}": "Question {n} of {t}", "{n} joueurs sur {t} ont répondu": "{n} of {t} players have answered", "{n} joueur sur {t} a répondu": "{n} of {t} players has answered",
+  "Temps écoulé": "Time’s up", "Répondu en {s} s": "Answered in {s} s", "{e},{d}": "{e}.{d}", "Bien reçu !": "Got it!",
+  "On installe tout le monde…": "Getting everyone settled…", "{n} joueurs sur {t} sont prêts": "{n} of {t} players are ready", "La partie commence dans un instant.": "The game starts in a moment.",
+  "{n} questions. Lis bien, puis touche la bonne réponse le plus vite possible.": "{n} questions. Read carefully, then tap the right answer as fast as you can.",
+  "{v} de vitesse et {b} de série": "{v} for speed and {b} for your streak", "{v} de vitesse": "{v} for speed", "{n} bonnes réponses de suite": "{n} right answers in a row",
+  "Petite pause !": "Quick break!", "Classement après {n} questions": "Standings after {n} questions", "La suite arrive…": "More questions coming up…",
+  "L’hôte a quitté : voici le podium.": "The host left: here’s the podium.", "Tu gagnes la partie !": "You win the game!", "Tu es sur le podium !": "You’re on the podium!", "Belle partie !": "Good game!",
+  "{n} bonnes réponses": "{n} right answers", "{n} bonne réponse": "{n} right answer", "Tes bulles": "Your bubbles", "Rejouer avec ce salon": "Play again with this room", "Quitter le salon": "Leave the room",
+  "L’hôte peut relancer une partie : reste ici pour rejouer.": "The host can start another game: stay here to play again.", "L’hôte est parti.": "The host has left.", "On attend l’hôte…": "Waiting for the host…",
+  "Personne n’a pu se connecter. Réessaie dans un instant.": "Nobody could connect. Try again in a moment.", "La connexion avec l’hôte n’a pas marché.": "Couldn’t connect to the host.",
+  "Vous n’avez pas la même version de Calmos. Fermez l’app, rouvrez-la, puis réessayez.": "You don’t have the same version of Calmos. Close the app, reopen it, then try again.",
+  "Quitter la partie ?": "Leave the game?", "C’est ton salon : la partie s’arrête pour tout le monde, sur le podium.": "This is your room: the game ends for everyone, on the podium.",
+  "Tu gardes les bulles déjà gagnées. Les autres continuent.": "You keep the bubbles you’ve earned. The others play on.", "Continuer à jouer": "Keep playing", "Oui, quitter": "Yes, leave",
+  "De 2 à 8 joueurs répondent aux mêmes questions, chacun sur son téléphone.": "2 to 8 players answer the same questions, each on their own phone.",
+  "L’anneau autour de la bulle montre le temps :": "The ring around the bubble shows the time:", "20 secondes": "20 seconds", ". Une bonne réponse rapide donne jusqu’à": ". A quick right answer earns up to", "1000 points": "1,000 points", ", et une erreur ne retire rien.": ", and a mistake costs nothing.",
+  "Crée un salon": "Create a room", "et donne son code à tes amis. Tu y choisis aussi le thème des questions et ton Zeni.": "and give its code to your friends. You also choose the question theme and your Zeni there.",
+  "Un ami t’a donné son code ?": "Did a friend give you their code?", "Entre-le ici": "Enter it here", ". Bonne partie 🌿": ". Have a good game 🌿",
+  "Quiz : nouveau mode en ligne « À vos bulles ! ». De 2 à 8 joueurs, 25 questions, et plus tu réponds vite, plus tu marques. Crée un salon ou entre un code.":
+    "Quiz: new online mode, “Bubble Party.” 2 to 8 players, 25 questions, and the faster you answer, the more you score. Create a room or enter a code.",
+});

@@ -27,7 +27,7 @@
       }
       if (e("#app .aqfs") && void 0 !== aqEd && aqEd) return (act.aqed(), !0);
       const t = e(
-        "#app [data-a=back],#app [data-a=chBk],#app [data-a=scrBk],#app [data-a=unBk],#app [data-a=soBk]",
+        "#app [data-a=back],#app [data-a=chBk],#app [data-a=scrBk],#app [data-a=unBk],#app [data-a=soBk],#app [data-a=avbQuit]",
       );
       if (t) return (t.click(), !0);
       const a = e("#nav>button.on");

@@ -1,0 +1,123 @@
+/* À vos bulles ! (games/quiz/en-ligne.js) : quiz en ligne. Le plateau vient de La Grande Bulle (.qzp) et de .qzl. */
+/* trois onglets en haut du quiz */
+.qzm button{flex:1 1 auto}
+.qzm .qzm-e[aria-selected="true"]{background:radial-gradient(90% 120% at 30% 10%,rgba(255,255,255,.35),transparent 45%),linear-gradient(180deg,#34c886,#16855a);box-shadow:0 0 12px rgba(127,255,190,.6),inset 0 0 0 2px #c8ffe6}
+@media(max-width:560px){.qzm{gap:2px}.qzm button{padding:0 6px;font-size:12.5px}.qzm button>span{display:none}}
+@media(max-width:360px){.qzm button{font-size:11.5px;padding:0 4px}}
+/* onglet */
+.qzp.avb-acc .x-bulle{transform:scale(calc(var(--bs) * .8));margin-bottom:calc(240px * (var(--bs) * .8 - 1)) !important}
+.qzp.avb-acc .qzl-acc li b{min-width:38px}
+.qzp .avb-go{position:relative;z-index:3;margin-top:14px;gap:10px}
+.qzp .avb-go .qzl-go{width:100%}
+.qzp .avb-go .qzl-b2{flex:none;width:100%;height:48px;font-size:16px}
+.qzp .avb-go .qzl-best{text-align:center}
+/* un Zeni seul */
+.avb-defs{position:absolute;width:0;height:0;overflow:hidden}
+.avb-z{display:block;line-height:0}
+.avb-z svg{display:block;width:100%;height:100%;overflow:visible}
+.avb-z .bh,.avb-z .mo,.avb-z .mn,.avb-z .yj,.avb-z .zpc,.avb-z .coeurs{display:none}
+.avb-z.jo .bh,.avb-z.jo .mo{display:inline}
+.avb-z.jo .bb,.avb-z.jo .ms{display:none}
+.avb-z.jo svg{animation:avb-saute .55s ease-out 3}
+@keyframes avb-saute{0%,100%{transform:none}45%{transform:translateY(-9%)}}
+/* salon commun : les 8 places et le choix du Zeni */
+.rmfs.avb{background:radial-gradient(70% 40% at 50% 30%,#4a52d8,#2a2496 60%,#1a1466)}
+body:not(#zz) .rmfs.avb .rmpool{gap:10px 4px}
+.rmfs.avb .rmsp i{width:58px;height:58px;font-size:26px}
+.rmfs.avb .rmsp .avb-z{width:46px;height:62px;margin-top:-10px}
+.rmfs.avb .rmh .avb-z{width:30px;height:40px}
+.avb-choix{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 6px}
+.avb-choix button{padding:8px 2px 4px;border-radius:14px;border:2px solid rgba(190,250,255,.35);background:rgba(14,16,80,.55);cursor:pointer}
+.avb-choix button .avb-z{height:58px}
+.avb-choix button.on{border-color:#9dffcf;background:rgba(52,200,134,.35)}
+.avb-choix button:disabled{opacity:.3;cursor:default}
+/* partie : le banc remplace la foule */
+.qzp.avb{--hf:126px}
+.qzp.avb .x-bulle{transform:scale(calc(var(--bs) * .8));margin-bottom:calc(240px * (var(--bs) * .8 - 1)) !important}
+.avb-et{color:#ffd36a}
+.qzp .avb-ent,.qzp .avb-note,.qzp .avb-exp,.qzp .avb-tp,.qzp .avb-cl,.qzp .avb-att,.qzp .avb-gt,.qzp .avb-pod,.qzp .avb-reste,.qzp .avb-gain,.qzp .avb-bts{position:relative;z-index:3;width:min(100% - 24px,520px);margin:0 auto;box-sizing:border-box}
+.qzp .avb-ent{display:flex;flex-wrap:wrap;justify-content:space-between;margin:8px auto 4px;font:800 13px Nunito,sans-serif;color:#bff8ff}
+.qzp .avb-ent i{flex:0 0 100%;height:8px;margin-bottom:5px;border-radius:4px;background:rgba(14,16,80,.7);overflow:hidden}
+.qzp .avb-ent u{display:block;height:100%;border-radius:4px;background:#7fe8ff;box-shadow:0 0 8px #7fe8ff}
+.qzp .avb-ent b{color:#ffd36a;font-weight:900}
+.qzp .avb-an{pointer-events:none}
+.qzp .avb-an circle{fill:none}
+.qzp .avb-an .f{stroke:rgba(14,16,80,.7);stroke-width:8}
+.qzp .avb-an .t{stroke:#7fe8ff;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 4px #7fe8ff);transition:stroke .8s}
+.qzp .avb-an .t.fin{stroke:#ffc83d}
+.qzp .avb-an .s circle{fill:#2a30a8;stroke:#8ff0ff;stroke-width:2.5}
+.qzp .avb-an .s text{fill:#fff;font:900 19px Nunito,sans-serif}
+.qzp.avb .x-rep{margin-bottom:0 !important}
+.qzp.avb .x-rep .avb-vient{animation:qzl-vient .35s ease-out both}
+.qzp .avb-note{min-height:22px;margin:10px auto auto;text-align:center;font:800 14px/1.35 Nunito,sans-serif;color:#ffe9a8}
+.qzp .avb-rev .qzl-fin em{font-style:normal;font-weight:800;color:#9dffcf}
+.qzp .avb-exp{margin:12px auto auto;padding:9px 16px;border-radius:18px;border:1.5px solid rgba(190,250,255,.45);background:rgba(14,16,80,.6);text-align:center;font:700 14px/1.35 Nunito,sans-serif;color:#e8fbff}
+.avb-banc{position:fixed !important;z-index:3 !important;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(transparent calc(100% - 30px - env(safe-area-inset-bottom,0px)),#2a2e94 0);pointer-events:none}
+.avb-banc:empty{display:none}
+.avb-banc p{margin:0 0 20px;min-height:18px;text-align:center;font:800 13px Nunito,sans-serif;color:#bff8ff}
+.avb-banc>div{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));width:min(100%,620px);margin:0 auto}
+.avb-j{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+.avb-j::before{content:"";position:absolute;left:-1px;right:-1px;bottom:28px;height:2.4px;background:#9ff4ff}
+.avb-j .avb-z{width:min(100%,46px);height:58px;transition:opacity .3s}
+.avb-j.att .avb-z{opacity:.6}
+.avb-j.parti{opacity:.35}
+.avb-j b{height:28px;line-height:28px;max-width:100%;padding:0 2px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 12px/28px Nunito,sans-serif;color:#e8fbff}
+.avb-j.moi b{color:#ffd36a;font-weight:900}
+.avb-j em{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font:900 12px Nunito,sans-serif;font-style:normal;color:#9dffcf;white-space:nowrap}
+.avb-j em.co{top:-3px;left:calc(50% + 14px);width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#34c886,#137048);border:1.5px solid #c8ffe6;color:#fff;font-size:11px;line-height:1;z-index:2}
+/* petite pause : classement complet */
+.qzp .avb-tp{text-align:center;margin-top:auto}
+.qzp .avb-tp h2,.qzp .avb-gt{margin:4px auto 0;font:900 24px/1.15 Nunito,sans-serif;text-align:center}
+.qzp .avb-tp p{margin:2px 0 8px;font:800 14px Nunito,sans-serif;color:#bff8ff}
+.qzp .avb-cl{list-style:none;padding:0;display:grid;gap:6px}
+.avb-cl li{display:grid;grid-template-columns:24px 40px minmax(0,1fr) 34px auto;align-items:center;gap:8px;height:clamp(40px,6.2dvh,52px);padding:0 16px 0 12px;border-radius:20px;border:1.5px solid rgba(190,250,255,.4);background:rgba(14,16,80,.6);font:900 15px Nunito,sans-serif}
+.avb-cl li>b{text-align:center;font-size:18px}
+.avb-cl li:first-child>b{color:#ffd36a}
+.avb-cl li .avb-z{width:36px;height:46px;align-self:end}
+.avb-cl li strong{display:block;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avb-cl li i{display:block;height:7px;margin-top:3px;border-radius:4px;background:rgba(190,250,255,.15);overflow:hidden}
+.avb-cl li u{display:block;height:100%;border-radius:4px;background:#7fe8ff}
+.avb-cl li small{font-size:12px;color:#a9b6f0}
+.avb-cl li small.h{color:#9dffcf}
+.avb-cl li em{font-style:normal;font-variant-numeric:tabular-nums}
+.avb-cl li.moi{background:linear-gradient(180deg,#f7c04a,#c8780e);border-color:#ffeaa8;color:#3d1f00;box-shadow:0 0 12px rgba(255,200,61,.6)}
+.avb-cl li.moi>b,.avb-cl li.moi small,.avb-cl li.moi small.h{color:#3d1f00}
+.avb-cl li.moi i{background:rgba(90,48,0,.3)}
+.avb-cl li.moi u{background:#fff}
+.avb-cl li.parti{opacity:.55}
+.qzp .avb-att{height:7px;width:200px;margin:4px auto auto;border-radius:4px;background:#0e1050;overflow:hidden}
+.avb-att i{display:block;height:100%;border-radius:4px;background:#ffc83d;transform-origin:0 50%;animation:avb-vide var(--t,9s) linear both}
+@keyframes avb-vide{from{transform:scaleX(0)}to{transform:none}}
+.qzp.avb[data-ecran="pause"],.qzp.avb[data-ecran="podium"]{--hf:4px}
+/* podium */
+.qzp .avb-gt{margin-top:auto}
+.qzp .avb-pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-top:6px;border-bottom:4px solid #9ff4ff}
+.avb-pod>div{flex:1 1 0;max-width:130px;display:flex;flex-direction:column;align-items:center;min-width:0}
+.avb-pod .avb-z{width:72px;height:96px;margin-bottom:-5px}
+.avb-pod .p1 .avb-z{width:96px;height:130px}
+.avb-pod>div>div{width:100%;box-sizing:border-box;padding:8px 6px 4px;border-radius:14px 14px 0 0;border:2px solid #befaff;border-bottom:0;background:linear-gradient(180deg,#4450d8,#20248e);text-align:center;display:flex;flex-direction:column;align-items:center}
+.avb-pod .p1>div{height:128px;background:linear-gradient(180deg,#f7c04a,#b8670e);border-color:#ffeaa8;color:#3d1f00}
+.avb-pod .p2>div{height:96px}
+.avb-pod .p3>div{height:78px}
+.avb-pod b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 15.5px/1.2 Nunito,sans-serif}
+.avb-pod small{font:800 13px/1.3 Nunito,sans-serif}
+.avb-pod strong{font:900 24px/1.15 Nunito,sans-serif;opacity:.9}
+.avb-pod .p1 strong{font-size:42px}
+.qzp .avb-reste{display:flex;justify-content:center;gap:4px;margin-top:10px;padding:8px 6px 6px;border-radius:20px;border:1.5px solid rgba(190,250,255,.4);background:rgba(14,16,80,.6)}
+.avb-reste span:not(.avb-z){flex:1 1 0;min-width:0;max-width:90px;display:flex;flex-direction:column;align-items:center}
+.avb-reste .avb-z{width:36px;height:48px}
+.avb-reste b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 12.5px/1.3 Nunito,sans-serif}
+.avb-reste .moi b{color:#ffd36a}
+.avb-reste small{font:700 12px/1.2 Nunito,sans-serif;color:#bff8ff}
+.qzp .avb-gain{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin-top:10px;padding:12px 18px;border-radius:22px;border:2px solid rgba(190,250,255,.9);background:linear-gradient(180deg,#3a46c8,#1c1e7c);box-shadow:0 0 14px rgba(127,232,255,.5);font:800 15px Nunito,sans-serif}
+.avb-gain dt,.avb-gain dd{margin:0}
+.avb-gain dd{text-align:right;font-weight:900;color:#ffd36a}
+.avb-gain .t{padding-top:6px;border-top:1.5px solid rgba(190,250,255,.35);font-size:17px;font-weight:900}
+.qzp .avb-bts{display:flex;flex-direction:column;gap:10px;margin:14px auto auto}
+.qzp .avb-bts .qzl-go{width:100%}
+.avb-bts .qzl-b2{flex:none}
+.qzp .avb-bts .avb-note{margin:0;width:100%}
+@media(max-height:700px){.qzp.avb{--hf:112px}.avb-j .avb-z{width:38px;height:48px}.avb-pod .avb-z{width:54px;height:72px}.avb-pod .p1 .avb-z{width:70px;height:94px}.avb-pod .p1>div{height:104px}.avb-pod .p2>div{height:88px}.avb-pod .p1 strong{font-size:30px}.qzp .avb-gain{padding:8px 16px}}
+/* écran large et bas (tablette ou téléphone couché) : la page défile, le banc reste en bas */
+@media(prefers-reduced-motion:reduce){.avb-z.jo svg,.qzp.avb .avb-vient,.avb-att i{animation:none}}
+body.calm .avb-z.jo svg{animation:none}

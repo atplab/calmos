@@ -12,6 +12,7 @@
     airhockey: "Air hockey",
     galac: "Galacfish",
     billard: "Billard",
+    avb: "Quiz À vos bulles",
   };
   const RMX = {
     carcache: 6,
@@ -22,6 +23,7 @@
     airhockey: 2,
     galac: 2,
     billard: 2,
+    avb: 8,
   };
   /* cartes de Noël : décorations au lieu des animaux marins (skin de Noël) */
   const CCEX = ["❄️", "⭐", "🔔", "🍬", "🧦", "🎁", "🕯️", "🍪", "⛄", "🦌", "🎄", "🛷", "🎅"];
@@ -1441,6 +1443,8 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
   }
   const rmRef = (c) => RM.env.db.collection("rm").doc(c);
   const rmPut = (c, o) => rmRef(c).set({ j: J(o) });
+  /* z = Zeni choisi pour le quiz « À vos bulles ! » (games/quiz/en-ligne.js) */
+  const rmMoi = (env) => Object.assign({ u: env.uid, n: env.name, e: myAv() }, st.get("avb:z", "") ? { z: st.get("avb:z", "") } : {});
   const rmNew5 = () => {
     let s = "";
     for (let i = 0; i < 5; i++) s += A31[(Math.random() * 31) | 0];
@@ -1462,7 +1466,8 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     clearInterval(RM.hb);
     RM.hb = setInterval(() => {
       const r = RM.r;
-      if (r && r.st === "w" && r.h === RM.env.uid) {
+      // quiz à 8 : chaque écriture est lue par tous ; un salon privé reste valable 1 h, un signe toutes les 10 min suffit
+      if (r && r.st === "w" && r.h === RM.env.uid && (r.g !== "avb" || Date.now() - r.at > 6e5)) {
         r.at = Date.now();
         rmPut(code, r).catch(() => {});
       }
@@ -1483,7 +1488,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     }
     if (!r.p.some((p) => p.u === env.uid)) {
       if (r.st === "w" && r.p.length < r.mx && RM.tries++ < 4) {
-        r.p.push({ u: env.uid, n: env.name, e: myAv() });
+        r.p.push(rmMoi(env));
         rmPut(RM.code, r).catch(() => {});
       } else if (RM.scr === "lobby") {
         gToast("Impossible de rejoindre ce salon.");
@@ -1699,6 +1704,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     RM.unsub && RM.unsub();
     RM.unsub = null;
     RM.scr = "";
+    if (r.g === "avb") return AVB.depart(r, env, RM.code);
     const o = r.p.find((p) => p.u !== env.uid);
     if (!o) return;
     SO.P[o.u] = SO.P[o.u] || { name: o.n };
@@ -1741,8 +1747,16 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     [30, 68],
     [70, 68],
     [50, 88],
+    [18, 88],
+    [82, 88],
   ];
   function rmRules(r, host, pub) {
+    if (r.g === "avb") {
+      const c = AVB.themeOk(r.o.c);
+      return host
+        ? `<div class="rmrl"><div class="chl">Thème des questions</div><div class="chq">${AVB.themes().map((x) => `<button class="chc${x === c ? " on" : ""}" data-a="rmTh" data-v="${x}">${qzNom(x)}</button>`).join("")}</div></div>`
+        : `<div class="rmrl"><div class="chl">Thème des questions</div><p class="note" style="margin:0">${qzNom(c)}</p></div>`;
+    }
     if (r.g !== "chess" || pub) return "";
     const o = r.o,
       col = o.col || 0,
@@ -1795,13 +1809,14 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       cc = r.g === "carcache",
       me = r.p.find((p) => p.u === env.uid),
       mine = (me && me.e) || myAv();
-    const sp = [];
+    const sp = [],
+      zs = r.g === "avb" ? AVB.zenisDe(r.p) : null;
     for (let i = 0; i < r.mx; i++) {
       const p = r.p[i],
         q = RSL[i];
       sp.push(
         p
-          ? `<div class="rmsp in" style="left:${q[0]}%;top:${q[1]}%;--d:${(i * 0.45).toFixed(2)}s"><i>${ccAvH(p.e ? p : { e: AVS[i % 10], u: p.u })}</i><b>${esc(p.n)}${p.u === r.h ? " 👑" : ""}</b></div>`
+          ? `<div class="rmsp in" style="left:${q[0]}%;top:${q[1]}%;--d:${(i * 0.45).toFixed(2)}s"><i>${zs ? AVB.zeni(zs[i]) : ccAvH(p.e ? p : { e: AVS[i % 10], u: p.u })}</i><b>${esc(p.n)}${p.u === r.h ? " 👑" : ""}</b></div>`
           : `<div class="rmsp em" style="left:${q[0]}%;top:${q[1]}%;--d:${(i * 0.45).toFixed(2)}s"><i>?</i><b>En attente</b></div>`,
       );
     }
@@ -1810,7 +1825,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     const gi = (RGI[r.g] || ["🎮"])[0],
       chR = pub
         ? ""
-        : `<div class="rmop">${host && r.st === "w" ? `<button class="rmpb" data-a="rmMd" data-v="g"><i>${gi}</i><span>${GN[r.g]}<small>Changer de jeu</small></span></button>` : `<span class="rmpb st"><i>${gi}</i><span>${GN[r.g]}<small>Jeu du salon</small></span></span>`}<button class="rmpb" data-a="rmMd" data-v="u"><i>📖</i><span>Règles<small>Comment jouer</small></span></button>${r.g === "chess" ? `<button class="rmpb" data-a="rmMd" data-v="r"><i>⚙️</i><span>Options<small>Couleur · durée</small></span></button>` : ""}</div>`;
+        : `<div class="rmop">${host && r.st === "w" ? `<button class="rmpb" data-a="rmMd" data-v="g"><i>${gi}</i><span>${GN[r.g]}<small>Changer de jeu</small></span></button>` : `<span class="rmpb st"><i>${gi}</i><span>${GN[r.g]}<small>Jeu du salon</small></span></span>`}<button class="rmpb" data-a="rmMd" data-v="u"><i>📖</i><span>Règles<small>Comment jouer</small></span></button>${r.g === "chess" ? `<button class="rmpb" data-a="rmMd" data-v="r"><i>⚙️</i><span>Options<small>Couleur · durée</small></span></button>` : ""}${r.g === "avb" ? `<button class="rmpb" data-a="rmMd" data-v="r"><i>⚙️</i><span>Questions<small>${qzNom(AVB.themeOk(r.o.c))}</small></span></button>` : ""}</div>`;
     const tray = 0
       ? `<div class="rmtr">${AVS.map((a) => `<button class="${a === mine ? "on" : ""}" ${taken.includes(a) ? "disabled" : ""} data-a="rmAv" data-v="${a}">${a}</button>`).join("")}</div>`
       : "";
@@ -1819,9 +1834,9 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       : host
         ? `<button class="rmbig" data-a="rmStart" ${r.p.length < 2 ? "disabled" : ""}>${r.p.length < 2 ? "En attente d’un joueur…" : "Lancer la partie"}</button>`
         : `<div class="rmgo">L’hôte lancera la partie…</div>`;
-    rmShell(`<div class="rmfs ${cc ? "sea" : ""}">${cc ? "" : ccBubbles()}<div class="rmtp"><button class="back" data-a="rmLeave">‹ Quitter</button><div class="rmti"><b>${pub ? "Recherche de joueurs" : "Salon · " + GN[r.g]}</b><small>${r.p.length}/${r.mx} joueurs${cc ? " · " + (r.o.h || 3) + " manches" : ""}</small></div><div class="chip">🫧 ${FLX()}</div></div>
+    rmShell(`<div class="rmfs ${cc ? "sea" : r.g === "avb" ? "avb" : ""}">${zs ? AVB.DEFS() : ""}${cc ? "" : ccBubbles()}<div class="rmtp"><button class="back" data-a="rmLeave">‹ Quitter</button><div class="rmti"><b>${pub ? "Recherche de joueurs" : "Salon · " + GN[r.g]}</b><small>${r.p.length}/${r.mx} joueurs${cc ? " · " + (r.o.h || 3) + " manches" : ""}</small></div><div class="chip">🫧 ${FLX()}</div></div>
 ${pub ? "" : `<div class="rmcode" data-a="rmCopy" role="button" aria-label="Copier le code">${letters}</div>`}
-<div class="rmmid"><div class="rmhl">${pub ? "" : `<button class="rmh" data-a="rmCopy"><i>📋</i><span>Copier</span></button><button class="rmh" data-a="rmInv"><i>👥</i><span>Inviter</span></button><button class="rmh" data-a="rmShare"><i>📤</i><span>Partager</span></button>`}</div><div class="rmpool">${sp.join("")}</div><div class="rmhr">${cc && host && !pub ? `<button class="rmh" data-a="rmOpt" data-v="c"><i>🌊</i><span>${r.o.h || 3} manches</span></button>` : ""}</div></div>
+<div class="rmmid"><div class="rmhl">${pub ? "" : `<button class="rmh" data-a="rmCopy"><i>📋</i><span>Copier</span></button><button class="rmh" data-a="rmInv"><i>👥</i><span>Inviter</span></button><button class="rmh" data-a="rmShare"><i>📤</i><span>Partager</span></button>`}</div><div class="rmpool">${sp.join("")}</div><div class="rmhr">${cc && host && !pub ? `<button class="rmh" data-a="rmOpt" data-v="c"><i>🌊</i><span>${r.o.h || 3} manches</span></button>` : ""}${zs && me ? `<button class="rmh" data-a="rmMd" data-v="z"><i>${AVB.zeni(zs[r.p.indexOf(me)])}</i><span>Ton Zeni</span></button>` : ""}</div></div>
 ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div>' : ""}${chR}<div class="rmbt">${tray}${go}</div></div>`);
     if (RM.scr !== "lobby") RM.scr = "lobby";
     RM.md && rmModal(RM.md);
@@ -1845,6 +1860,11 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     } else if (k === "u") {
       t = "Règles · " + GN[r.g];
       h = `<div class="rmru">${r.g === "carcache" ? ccRules() : `<p>${RGR[r.g] || ""}</p>`}</div>`;
+    } else if (k === "z") {
+      const zs = AVB.zenisDe(r.p),
+        mi = r.p.findIndex((p) => p.u === RM.env.uid);
+      t = "Choisis ton Zeni";
+      h = `<div class="avb-choix">${AVB.ZENIS.map((z, i) => `<button class="${z === zs[mi] ? "on" : ""}" data-a="rmZ" data-v="${z}" aria-label="Zeni ${i + 1}"${zs.includes(z) && z !== zs[mi] ? " disabled" : ""}>${AVB.zeni(z)}</button>`).join("")}</div>`;
     } else {
       t = "Options de la partie";
       h = rmRules(r, host, 0);
@@ -1867,6 +1887,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     airhockey: ["🏒", "Action · 2", "Marque dans le but adverse"],
     galac: ["🐟", "Duel · 2", "Nage cosmique"],
     billard: ["🎱", "Adresse · 2", "Empoche tes boules"],
+    avb: ["🫧", "Quiz · 2 à 8", "Réponds vite et juste"],
   };
   const RGR = {
     chess:
@@ -1882,6 +1903,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       "Nage dans l’espace, évite les obstacles et ramasse un maximum de bulles. Celui qui va le plus loin gagne.",
     billard:
       "Vise avec la queue et choisis la force du coup. Empoche toutes les boules de ton groupe, puis la noire, sans faire de faute, pour gagner.",
+    avb: "25 questions, les mêmes pour tous, chacun sur son téléphone. Tu as 20 secondes : plus tu réponds vite, plus tu marques, et les bonnes réponses de suite donnent un bonus. Une erreur ne retire rien. Classement toutes les 5 questions, puis le podium. Chaque bonne réponse donne une bulle, avec une prime pour les trois premiers.",
   };
   async function rmOpenRoom(g, pub) {
     const env = await rmEnv();
@@ -1908,12 +1930,12 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     const r = {
       g,
       h: env.uid,
-      p: [{ u: env.uid, n: env.name, e: myAv() }],
+      p: [rmMoi(env)],
       st: "w",
       mx: RMX[g] || 2,
       o: Object.assign(
         { h: CC.cfg.H, pub: 0 },
-        g === "chess" ? { col: CH.cfg.col || 0, tc: CH.cfg.tc || 0 } : {},
+        g === "chess" ? { col: CH.cfg.col || 0, tc: CH.cfg.tc || 0 } : g === "avb" ? { c: st.get("avb:th", "tout") } : {},
       ),
       at: Date.now(),
     };
@@ -2012,7 +2034,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     if (r.st !== "w" && !r.p.some((p) => p.u === env.uid)) return "Cette partie est déjà lancée.";
     if (r.p.length >= r.mx && !r.p.some((p) => p.u === env.uid)) return "Ce salon est complet.";
     if (!r.p.some((p) => p.u === env.uid)) {
-      r.p.push({ u: env.uid, n: env.name, e: myAv() });
+      r.p.push(rmMoi(env));
       try {
         await rmPut(code, r);
       } catch (e) {
@@ -2061,12 +2083,15 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     RM.from = "";
     fr === "soc"
       ? act.back("soc")
+      : g === "avb"
+        ? AVB.onglet()
       : g && g !== "salon" && GN[g] && g !== "galac"
         ? act.open(g)
         : act.back("home");
   }
   async function rmReturn(code) {
     bwStop();
+    AVB.arreter();
     const env = await rmEnv();
     if (!env) return;
     let r = null;
@@ -2287,6 +2312,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         if (!r || r.h !== RM.env.uid || r.st !== "w" || !GN[v] || RMX[v] < r.p.length) return;
         r.g = v;
         r.mx = RMX[v] || 2;
+        v === "avb" && !r.o.c && (r.o.c = st.get("avb:th", "tout"));
         r.at = Date.now();
         rmPut(RM.code, r).catch(() => {});
         rmDraw();
@@ -2303,6 +2329,26 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         r.o[k] = +x;
         CH.cfg[k] = +x;
         st.set("ch:cfg", CH.cfg);
+        rmPut(RM.code, r).catch(() => {});
+        rmDraw();
+      },
+      rmTh: (v) => {
+        const r = RM.r;
+        if (!r || r.h !== RM.env.uid || r.st !== "w" || r.g !== "avb" || !AVB.themes().includes(v)) return;
+        r.o.c = v;
+        st.set("avb:th", v);
+        rmPut(RM.code, r).catch(() => {});
+        rmDraw();
+      },
+      rmZ: (v) => {
+        const r = RM.r,
+          me = r && r.p.find((p) => p.u === RM.env.uid);
+        if (!me || r.st !== "w" || !AVB.ZENIS.includes(v)) return;
+        me.z = v;
+        st.set("avb:z", v);
+        RM.md = "";
+        const m = document.getElementById("rmmd");
+        m && m.remove();
         rmPut(RM.code, r).catch(() => {});
         rmDraw();
       },

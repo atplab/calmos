@@ -97,7 +97,7 @@ const FOULEF = (() => {
         ${neutre ? `<path d="M-10 -29.5l6.4 2M10 -29.5l-6.4 2" stroke="#4a4290" stroke-width="1.4" stroke-linecap="round"/>` : `<path class="yj" d="M-9.2 -22.4q3.4 -4.2 6.8 0M2.4 -22.4q3.4 -4.2 6.8 0" stroke="#4a4290" stroke-width="1.9" fill="none" stroke-linecap="round"/>`}
         ${neutre ? `<path class="grogne" d="M-3 -14.4q3 -2.2 6 0" stroke="#7a6cc0" stroke-width="1.5" fill="none" stroke-linecap="round"/><path class="sour" d="M-2.4 -15.4q2.4 1.6 4.8 0" stroke="#7a6cc0" stroke-width="1.3" fill="none" stroke-linecap="round"/>` : `<path class="ms" d="M-2.8 -16.4q2.8 2.6 5.6 0" stroke="#7a6cc0" stroke-width="1.5" fill="none" stroke-linecap="round"/><path class="mo" d="M-4.6 -17.6Q0 -9.4 4.6 -17.6Z" fill="#b8456a"/><ellipse class="mn" cx="0" cy="-14.5" rx="2.1" ry="2.7" fill="#7a6cc0"/>`}
         <g fill="#efb63e"><circle cx="-11.8" cy="-18.4" r="1.1"/><circle cx="-9.6" cy="-16" r="1.1"/><circle cx="11.8" cy="-18.4" r="1.1"/><circle cx="9.6" cy="-16" r="1.1"/></g>
-        ${cls === null ? `<g class="coeurs yc"><path class="c1" d="M-5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="-7.4" cy="-24" r=".7" fill="#fff" opacity=".8"/><path class="c1" d="M5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="4.199999999999999" cy="-24" r=".7" fill="#fff" opacity=".8"/></g>` : ""}<g class="acc">${A[P.ac](corps[cb])}</g>${neutre && cls !== null ? ESPION(corps[cb]) : ""}${cls !== null && cls.startsWith("z") && P.j >= 0 ? PROPS(P.j, corps[cb]) : ""}${cls !== null && !neutre && QZFX[P.ac] && QZFX[P.ac].svg ? `<g class="fx">${QZFX[P.ac].svg}</g>` : ""}
+        ${cls === null ? `<g class="coeurs yc"><path class="c1" d="M-5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="-7.4" cy="-24" r=".7" fill="#fff" opacity=".8"/><path class="c1" d="M5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="4.199999999999999" cy="-24" r=".7" fill="#fff" opacity=".8"/></g>` : ""}<g class="acc">${A[P.ac](corps[cb])}</g>${neutre && cls !== null ? ESPION(corps[cb]) : ""}${cls !== null && cls.startsWith("z") && P.j >= 0 ? PROPS(P.j, corps[cb]) : ""}${cls !== null && cls !== "s" && !neutre && QZFX[P.ac] && QZFX[P.ac].svg ? `<g class="fx">${QZFX[P.ac].svg}</g>` : ""}
         <g class="bb"><circle class="hl" cx="-14.8" cy="-10" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/><circle class="hr" cx="14.8" cy="-10" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/></g>
         ${neutre ? "" : `<g class="bh"><circle class="hl" cx="-18" cy="-30" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/><circle class="hr" cx="18" cy="-30" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/></g>`}
       </g>`;
@@ -156,6 +156,8 @@ const FOULEF = (() => {
     choisis.forEach((pid, i) => (place[libres[i]] = pid));
     return place;
   };
+  /* un Zeni seul (joueurs de « À vos bulles ! », games/quiz/en-ligne.js) : ses dégradés sont dans R.defs, posés une fois sur l’écran */
+  R.seul = (pid) => `<svg viewBox="-25 -66 50 70">${membre(0, perso(pid), "s", "")}</svg>`; R.defs = defs;
   R.siege = siege; R.arrivant = arrivant; R.secours = secours; R.perso = perso; R.distribue = distribue; R.tous = TOUS;
   return R;
 })();
@@ -372,5 +374,5 @@ const FOULEF = (() => {
     }
     return p;
   };
-  return { ecran, monte, fin, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule, bulle, chev: CHEV, zeni: (e) => QZH[e], ajuste };
+  return { ecran, monte, fin, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule, bulle, chev: CHEV, zeni: (e) => QZH[e], ajuste, seul: FOULEF.seul, defs: FOULEF.defs, zenis: FOULEF.tous };
 })();
