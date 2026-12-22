@@ -130,7 +130,7 @@ def aligne_blocs(H, T):
     hn = [norme(h) for h in H]
     Tn = [norme(t) for t in T]
     lt = [max(4, len(t)) for t in Tn]
-    saute = lambda x: 0.3 + 0.15 * len(hn[x])
+    saute = lambda x: 0.2  # laisser de côté un morceau (son en trop, mot inventé par la reconnaissance) coûte peu
     NEG = -1e9
     f = [[NEG] * (n + 1) for _ in range(6)]
     back = [[None] * (n + 1) for _ in range(6)]
@@ -189,11 +189,20 @@ def controle(f, e, s, t, lang, T, k):
     try: W = asr(g, lang)
     finally: os.remove(g)
     h = "".join(w[0] for w in W).strip()
-    if not h: return "rien reconnu", h
-    own = proche(T[k], h, T if k else None)
-    if k:
-        autres = max(proche(T[j], h, T) for j in range(1, 5) if j != k)
-        if own < 0.5 or own < autres + 0.1: return f"ne ressemble pas à sa réponse ({own:.2f} contre {autres:.2f})", h
+    if not h and not k: return "rien reconnu", h
+    own = proche(T[k], h, T if k else None) if h else 0.0
+    autres = max(proche(T[j], h, T) for j in range(1, 5) if j != k) if k and h else 0.0
+    if k and (own < 0.5 or own < autres + 0.1):
+        # 2e écoute avec les 4 réponses en indice (aide les noms propres sans favoriser l'une d'elles) : il faut alors un net gagnant
+        g = extrait(f, s, t)
+        try: W2 = asr(g, lang, ", ".join(T[1:]) + ".")
+        finally: os.remove(g)
+        h2 = "".join(w[0] for w in W2).strip()
+        o2 = proche(T[k], h2, T) if h2 else 0.0
+        a2 = max(proche(T[j], h2, T) for j in range(1, 5) if j != k) if h2 else 0.0
+        if o2 >= 0.75 and o2 >= a2 + 0.2: W, h = W2, h2
+        elif not h: return "rien reconnu", h
+        else: return f"ne ressemble pas à sa réponse ({own:.2f} contre {autres:.2f}, avec indice {o2:.2f} contre {a2:.2f})", h + " | " + h2
     elif own < 0.6: return f"question mal reconnue ({own:.2f})", h
     if len(norme(h)) > 1.5 * len(norme(T[k])) + 6: return "mots en trop", h
     # rien après le dernier mot : de l'énergie plus de 0,35 s après sa fin = son en trop
