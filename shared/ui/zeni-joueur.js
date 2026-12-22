@@ -378,6 +378,9 @@ const ZJ = (() => {
       const jo = l.j ? visage(X && X.sombre ? ZPLUS.joues[l.j].replace(/#7a6cc0/g, "#f6f2ff") : ZPLUS.joues[l.j]) : "";
       s = s.replace(REF, (m) => (l.j ? jo : m) + av);
     }
+    /* les mains vont là où l'objet se tient */
+    const po = l.h && av.includes(ZPLUS.mains[l.h]) && ZPLUS.poses[l.h];
+    po && (s = s.replace(/cx="-14\.8" cy="-10"/g, `cx="${po[0][0]}" cy="${po[0][1]}"`).replace(/cx="14\.8" cy="-10"/g, `cx="${po[1][0]}" cy="${po[1][1]}"`));
     return s;
   };
 
@@ -434,6 +437,10 @@ const ZJ = (() => {
     g.restore();
   }
   /* quand = "der" (derrière le corps), "sur" (motif, sur le corps), "av" (joues, vêtement, accessoire, objet tenu) */
+  const mainsDe = (l, t, M) => {
+    const c = (M && M.mains) || (l.c ? [t.clair, t.corps] : ["#f6f6fa", "#cbd0e0"]);
+    return (ZPLUS.poses[l.h] || [[-14.8, -10], [14.8, -10]]).map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="4.6" fill="${c[0]}" stroke="${c[1]}" stroke-width="1"/>`).join("");
+  };
   const canvas = (g, l = look(), quand = "av") => {
     try {
       const N = ZPLUS.accessoires[l.a],
@@ -445,7 +452,7 @@ const ZJ = (() => {
             ? (ZFOND[l.a] ? ZFOND[l.a]() : "") + ((N && N.der) || "") + ((M && M.der) || "")
             : "sur" === quand
               ? clip(M ? M.d.replace(/PALE/g, l.c ? "#fff" : "#ab97ee") : "")
-              : (l.j ? ZPLUS.joues[l.j] : "") + (N ? clip(N.sous || "") + N.d : l.a ? ZACC[l.a](T1.corps) : "") + (l.h ? ZPLUS.mains[l.h] : "");
+              : (l.j ? ZPLUS.joues[l.j] : "") + (N ? clip(N.sous || "") + N.d : l.a ? ZACC[l.a](T1.corps) : "") + (l.h ? ZPLUS.mains[l.h] + mainsDe(l, T1, M) : "");
       if (!d) return;
       const k = quand + ZJ.pid(l),
         n = NOEUDS[k] || (NOEUDS[k] = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${d}</svg>`, "image/svg+xml").documentElement);

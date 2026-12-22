@@ -282,8 +282,8 @@
       g.bezierCurveTo(-15.5, -29, -10, -39, 0, -39);
       g.closePath();
     };
-    // nageoires
-    for (const sx of [-1, 1]) {
+    // nageoires (avec un objet tenu, ZJ.canvas les dessine par-dessus l'objet)
+    for (const sx of l.h ? [] : [-1, 1]) {
       g.fillStyle = l.c ? t.clair : "#f6f6fa";
       g.strokeStyle = l.c ? t.corps : "#cbd0e0";
       g.lineWidth = 1;
