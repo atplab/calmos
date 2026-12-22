@@ -19,6 +19,7 @@ import nettoie as NT  # env(), blobs(), rogne()
 
 FR = NT.FR
 MODELE = os.environ.get("MODELE", "small")
+DBG = "--ids" in sys.argv
 _m = [None]
 
 
@@ -29,12 +30,13 @@ def modele():
     return _m[0]
 
 
-def asr(f, lang):
-    """[(mot, début, fin)]"""
+def asr(f, lang, indice=None):
+    """[(mot, début, fin)] ; indice = textes attendus (aide les noms propres, sans favoriser une réponse)"""
     pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-f", "s16le", "-ac", "1", "-ar", "16000", "-"], capture_output=True).stdout
     x = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768  # décodé par ffmpeg (évite PyAV)
     segs, _ = modele().transcribe(x, language=lang, word_timestamps=True, beam_size=5, vad_filter=False,
-                                  condition_on_previous_text=False, temperature=0)
+                                  condition_on_previous_text=False, temperature=0,
+                                  initial_prompt=indice)
     return [(w.word, w.start, w.end) for s in segs for w in (s.words or [])]
 
 
@@ -117,7 +119,7 @@ def controle(f, e, s, t, lang, T, k):
     """réécoute le morceau [s, t] seul ; rend (raison de l'échec ou "", texte entendu)"""
     if t - s < 0.12: return "vide", ""
     g = extrait(f, s, t)
-    try: W = asr(g, lang)
+    try: W = asr(g, lang, " ".join(T[1:]) if k else T[0])
     finally: os.remove(g)
     h = "".join(w[0] for w in W).strip()
     if not h: return "rien reconnu", h
@@ -139,17 +141,18 @@ def controle(f, e, s, t, lang, T, k):
 
 def analyse_un(f, lang, T, seg0=None):
     e = NT.env(f)
-    W = asr(f, lang)
+    W = asr(f, lang, " ".join(T))
     R = aligne(W, T)
     dur = len(e) * FR
     out, prev = [], 0.0
     starts = [W[r[0]][1] if r else None for r in R]
     for p, r in enumerate(R):
-        if not r: out.append((None, "rien reconnu", "")); continue
+        if not r: out.append((None, "rien reconnu", "", None)); continue
         nxt = next((x for x in starts[p + 1:] if x is not None), dur)
         s, t = bornes(e, W[r[0]][1], W[r[1] - 1][2], prev, nxt - 0.02)
         why, h = controle(f, e, s, t, lang, T, p)
-        out.append(([s, t] if not why else None, why, h)); prev = t
+        out.append(([s, t] if not why else None, why, h, [s, t])); prev = t
+    if DBG: print("  mots", [(w[0], round(w[1], 2), round(w[2], 2)) for w in W], "\n  plages", R, "\n  coupes", [o[3] for o in out], [o[2] for o in out], flush=True)
     av = None
     if seg0:
         av = [controle(f, e, s, t, lang, T, p)[0] for p, (s, t) in enumerate(seg0)]
