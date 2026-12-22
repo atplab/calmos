@@ -5,6 +5,8 @@
    de l'aquarium ou des packs (ZJ.amis), jamais « gagnés » ici ; sans animal, on dit comment en avoir un. */
 const ZJE = (() => {
   const COUL = ["Lavande", "Menthe", "Abricot", "Ciel", "Rose", "Miel", "Galet", "Lagon", "Lilas", "Corail", "Algue", "Perle mauve"],
+    /* retirées (v2048, demandé) : trop proches d'une autre ; un Zeni qui en porte déjà une la garde */
+    RETIR = [6, 8, 9, 11],
     ETO = ["Dorée", "Rose", "Turquoise", "Verte", "Violette", "Orange", "Argentée", "Rouge"],
     CAD = '<svg class="zj-cad" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" stroke="#ffe27a" stroke-width="1.5" fill="none"/><rect x="2" y="5.5" width="8" height="5.5" rx="1.2" fill="#ffe27a"/></svg>';
   /* une sorte par onglet : clé du look, nom, « sans », cadre des vignettes (on s'approche de ce qui change) */
@@ -30,7 +32,7 @@ const ZJE = (() => {
   const cond = (x) => T(x.t, { n: x.but }) + " (" + T("{a} sur {b}", { a: ZJ.avance(x), b: x.but }) + ")";
   /* tous les choix d'une sorte : { v valeur, n nom, ok, x élément à gagner, ami } ; les plus proches d'être gagnés d'abord */
   function choix(k) {
-    const base = "c" === k ? COUL.map((n, i) => ({ v: i, n, ok: true })) : "e" === k ? ETO.map((n, i) => ({ v: i, n: T("Étoile : {x}", { x: T(n).toLowerCase() }), dit: 1, ok: true })) : [{ v: "", n: ong(k)[2], ok: true }];
+    const base = "c" === k ? COUL.map((n, i) => ({ v: i, n, ok: true })).filter((o) => !RETIR.includes(o.v) || o.v === ZJ.look().c) : "e" === k ? ETO.map((n, i) => ({ v: i, n: T("Étoile : {x}", { x: T(n).toLowerCase() }), dit: 1, ok: true })) : [{ v: "", n: ong(k)[2], ok: true }];
     const L = "k" === k ? ZJ.amis().map((x) => ({ v: x.v, n: x.n, ok: ZJ.ok("k", x.v), ami: x })) : ZJ.visibles(k).map((x) => ({ v: x.v, n: x.n, ok: ZJ.a(x.id), x }));
     const part = (o) => (o.x ? ZJ.avance(o.x) / o.x.but : 0);
     return base.concat(L.filter((o) => o.ok), L.filter((o) => !o.ok).sort((p, q) => part(q) - part(p)));
