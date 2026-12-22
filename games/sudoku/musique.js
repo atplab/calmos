@@ -159,7 +159,7 @@ var lfMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 1.41 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&

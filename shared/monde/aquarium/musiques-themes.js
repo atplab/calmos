@@ -27,6 +27,8 @@ var aqMT = {
   ko: {},
   Z: {},
   P: {},
+  /* niveau de chaque musique enregistrée : même force que les musiques des jeux (polaire : moyenne des autres) */
+  NV: { lagon: 0.42, atlantide: 0.45, zen: 0.62, abysses: 0.63, recif: 0.45, etoiles: 0.6, polaire: 0.52 },
   PACK: { polaire: "polaire" },
   natif() {
     return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
@@ -149,7 +151,7 @@ var aqMT = {
     s.buffer = buf;
     s.loop = !0;
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(1, t + 0.7);
+    g.gain.linearRampToValueAtTime(this.NV[id] || 0.52, t + 0.7);
     s.connect(g);
     g.connect(o);
     /* reprise là où elle était si on revient dans les 3 minutes */

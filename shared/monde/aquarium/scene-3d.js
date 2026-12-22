@@ -360,15 +360,18 @@ const AQ3 = (() => {
     scintTheme(!!P.scint);
     bancTheme(!!P.banc);
     archeTheme(!!P.arche);
+    /* couleurs du jour, à partir desquelles lumiere() teinte la nuit */
+    nuitB = { s: sandM.color.clone(), c: causM.map((m) => m.opacity), m: moteM.color.clone() };
+    jour = -1;
     dirtyB = 1;
   }
   /* ---------- particularités des thèmes ---------- */
   const LUM0 = ["#d6f2ff", "#fff4e2", "#9fdcff"];
-  let lightsB = [], lightsF0 = [], jour = -1, moteK = 1, glowC = null, haloT = null, haloL = [], scintP = [], bancs = [], arche = null, archeT = 0;
+  let lightsB = [], lightsF0 = [], jour = -1, nuitB = null, voileN = null, luneN = null, moteK = 1, glowC = null, haloT = null, haloL = [], scintP = [], bancs = [], arche = null, archeT = 0;
   function lumTheme(L) {
     const c = (k) => (L && L.c ? L.c[k] : LUM0[k]), q = (k) => (L && L.k ? L.k[k] : 1);
     lightsB.forEach(([l, i], k) => (l.color.set(c(k)), (l.intensity = i * q(k))));
-    lightsF = lightsF0.map(([l, i], k) => (l.color.set(c(k)), [l, i * q(k)]));
+    lightsF = lightsF0.map(([l, i], k) => (l.color.set(c(k)), (l.userData.jour = l.color.clone()), [l, i * q(k)]));
     jour = -1;
   }
   /* grotte abyssale : chaque animal brille doucement (halo qui le suit) */
@@ -760,6 +763,32 @@ const AQ3 = (() => {
       color: 0xc4f4ff,
     });
     SB.add(new T.Points(mG, moteM));
+    /* nuit en couleur (v2043) : deux rectangles plein écran peints en dernier, le voile (multiplie) puis le clair de lune
+       (éclaircit). Dans la toile de l'eau plutôt qu'en couches de la page : bien moins coûteux sur téléphone. */
+    {
+      const VS = "varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy*2.0,0.0,1.0);}", geo = new T.PlaneGeometry(1, 1),
+        plein = (uniforms, fragmentShader, src, dst, o) => {
+          const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms, vertexShader: VS, fragmentShader, transparent: !0, depthTest: !1, depthWrite: !1, fog: !1, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: src, blendDst: dst }));
+          m.frustumCulled = !1;
+          m.renderOrder = o;
+          m.visible = !1;
+          SB.add(m);
+          return m;
+        };
+      voileN = plein(
+        { n: { value: 0 }, v: { value: [0, 0, 0, 0].map(() => new T.Color(1, 1, 1)) } },
+        "varying vec2 q;uniform float n;uniform vec3 v[4];void main(){float y=1.0-q.y;vec3 c=y<0.32?mix(v[0],v[1],y/0.32):y<0.66?mix(v[1],v[2],(y-0.32)/0.34):mix(v[2],v[3],(y-0.66)/0.34);gl_FragColor=vec4(mix(vec3(1.0),c,n),1.0);}",
+        T.DstColorFactor, T.ZeroFactor, 9998,
+      );
+      luneN = {
+        cle: "",
+        m: plein(
+          { n: { value: 0 }, t: { value: null } },
+          "varying vec2 q;uniform float n;uniform sampler2D t;void main(){vec4 c=texture2D(t,q);gl_FragColor=vec4(c.rgb*c.a*n,1.0);}",
+          T.OneMinusDstColorFactor, T.OneFactor, 9999,
+        ),
+      };
+    }
     K = A.K = boite(GM, bubT);
     A.C = C; /* tests : caméra */
     A.ok = 1;
@@ -1759,10 +1788,44 @@ const AQ3 = (() => {
   A.lacher = () => drag && up();
   function lumiere() {
     const g = typeof GS === "number" ? GS : 1;
-    if (Math.abs(g - jour) < 0.01) return;
+    const lu = AQNUIT.maj(tank, wId, g, W, H);
+    if (lu && luneN && lu.cle !== luneN.cle) {
+      const u = luneN.m.material.uniforms, t = new T.CanvasTexture(lu.cv);
+      t.minFilter = T.LinearFilter;
+      t.generateMipmaps = !1;
+      u.t.value && u.t.value.dispose();
+      u.t.value = t;
+      luneN.cle = lu.cle;
+      dirtyB = 1;
+    }
+    if (g === jour || (g > 0 && g < 1 && Math.abs(g - jour) < 0.01)) return;
     jour = g;
-    const br = 0.6 + 0.4 * g;
-    lightsF.forEach(([l, i]) => (l.intensity = i * br));
+    /* nuit en couleur (v2043) : lumières, sable, reflets et plancton prennent la teinte du monde (nuit.js) ; g = 1 → valeurs du jour */
+    const n = 1 - g, N = AQNUIT.pal(wId), col = (c) => new T.Color(c), lin = (h) => col(h).convertSRGBToLinear();
+    lightsF.forEach(([l, i], k) => {
+      const j = l.userData.jour || (l.userData.jour = l.color.clone());
+      l.intensity = i * (1 + (k === 2 ? 0.14 : -0.33) * n);
+      l.color.copy(j).lerp(col(N.l[k]), n);
+    });
+    if (voileN) {
+      voileN.visible = luneN.m.visible = n > 0;
+      N.v.forEach((c, k) => voileN.material.uniforms.v.value[k].set(c));
+      voileN.material.uniforms.n.value = luneN.m.material.uniforms.n.value = n;
+    }
+    if (nuitB) {
+      sandM.color.setRGB(...["r", "g", "b"].map((c, k) => nuitB.s[c] * (1 + (N.sable[k] - 1) * n)));
+      causM.forEach((m, k) => ((m.opacity = nuitB.c[k] * (1 + 1.24 * n)), m.color.set(0xffffff).lerp(col(`rgb(${N.lune})`), n)));
+      moteM.color.copy(nuitB.m).lerp(col(N.lu[0]), n);
+      moteM.size = 0.07 * (1 + 0.4 * n);
+    }
+    if (arche) {
+      /* l'arche et le sable à ses pieds sont devant le voile de nuit : on leur applique sa teinte */
+      const v = lin(N.v[3]), blanc = col(0xffffff);
+      arche.f.material.color.set("#d6e6e2").lerp(col("#6f9fb4"), n);
+      arche.b.material.color.copy(arche.f.material.color);
+      arche.f.children.forEach((m) => m.material.color.set(TASC).multiply(blanc.clone().lerp(v, n)));
+    }
+    dirtyB = 1;
   }
 
   /* ---------- branchement sur #tank (survit aux rafraîchissements de l'aquarium) ---------- */

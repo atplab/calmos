@@ -76,7 +76,7 @@
       this.L &&
         typeof AC !== "undefined" &&
         AC &&
-        this.L.out.gain.setTargetAtTime(e && this.on ? 0.55 : 0, AC.currentTime, 0.5);
+        this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, 0.5);
     },
     env(g, t, v, a, d) {
       g.gain.setValueAtTime(1e-4, t);

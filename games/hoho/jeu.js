@@ -690,22 +690,22 @@ function unCs(e, t) {
           i.start(e),
           i.stop(e + o + 0.02));
       };
-    if ("skip" === e) (i(s, 620, 560, 0.05, 0.12), i(s + 0.11, 440, 390, 0.045, 0.18));
+    if ("skip" === e) (i(s, 620, 560, 0.14, 0.12), i(s + 0.11, 440, 390, 0.125, 0.18));
     else if ("rev" === e)
-      (n(s, 500, 2200, 0.8, 0.03, 0.12, 0.14),
-        n(s + 0.2, 2200, 600, 0.8, 0.025, 0.04, 0.2),
-        i(s + 0.05, 392, 400, 0.035, 0.14),
-        i(s + 0.2, 523, 530, 0.04, 0.22));
+      (n(s, 500, 2200, 0.8, 0.084, 0.12, 0.14),
+        n(s + 0.2, 2200, 600, 0.8, 0.07, 0.04, 0.2),
+        i(s + 0.05, 392, 400, 0.098, 0.14),
+        i(s + 0.2, 523, 530, 0.112, 0.22));
     else if ("slide" === e)
-      (n(s, 900, 2600, 0.9, 0.028, 0.025, 0.09), n(s, 3e3, 3e3, 0.5, 0.0055, 0.03, 0.07, "highpass"));
-    else if ("place" === e) n(s, 2e3, 1400, 1.2, 0.032, 0.002, 0.03);
-    else if ("deal" === e) (n(s, 2400, 1800, 1.3, 0.07, 0.002, 0.028), o(s, 300, 0.05, 0.06));
+      (n(s, 900, 2600, 0.9, 0.26, 0.025, 0.09), n(s, 3e3, 3e3, 0.5, 0.05, 0.03, 0.07, "highpass"));
+    else if ("place" === e) n(s, 2e3, 1400, 1.2, 0.5, 0.002, 0.03);
+    else if ("deal" === e) (n(s, 2400, 1800, 1.3, 0.3, 0.002, 0.028), o(s, 300, 0.17, 0.06));
     else if ("shuffle" === e) {
       let e = s;
       for (let t = 0; t < 16; t++)
-        (n(e, 2200 + 900 * Math.random(), 1800, 1.5, 0.045 + 0.02 * Math.random(), 0.002, 0.02),
+        (n(e, 2200 + 900 * Math.random(), 1800, 1.5, 0.09 + 0.04 * Math.random(), 0.002, 0.02),
           (e += 0.03 - 9e-4 * t));
-      (n(e + 0.02, 800, 2800, 0.8, 0.06, 0.05, 0.12), o(e + 0.2, 220, 0.1, 0.1));
+      (n(e + 0.02, 800, 2800, 0.8, 0.12, 0.05, 0.12), o(e + 0.2, 220, 0.2, 0.1));
     }
   } catch (e) {}
 }
@@ -1041,6 +1041,8 @@ const HVK = {
   oubli: ["oubli1", "oubli2"],
 };
 const HVL = Object.values(HVK).flat();
+/* volume de chaque phrase : elles s'entendent toutes pareil */
+const HVN = { choix: 0.54, gagne1: 0.65, gagne2: 0.55, hoho1: 0.35, hoho2: 0.36, hoho3: 0.35, opt1: 0.52, opt2: 0.39, oubli1: 0.4, oubli2: 0.53, pasoser: 0.59, piger1: 0.66, piger2: 0.52, piger3: 0.56, prendca: 0.59, seul1: 0.44, seul2: 0.78, seul3: 0.42 };
 const HVC = "hoho-voix-2";
 let HVP = 0;
 let HVQ = [];
@@ -1064,7 +1066,7 @@ function hvPlay(k) {
   };
   hvSrc(k).then((s) => {
     const a = new Audio(s);
-    a.volume = 0.7;
+    a.volume = HVN[k] || 0.5;
     a.onended = nx;
     a.onerror = nx;
     a.play().catch(nx);

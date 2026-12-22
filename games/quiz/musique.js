@@ -391,7 +391,7 @@ var qzMu = {
         (this.T = setTimeout(() => this.loop(), 110))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, e && this.on ? 0.6 : 0.08);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.79 : 0, AC.currentTime, e && this.on ? 0.6 : 0.08);
   },
   set(e) {
     (e = !!e) !== this.on &&

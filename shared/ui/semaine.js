@@ -4,6 +4,8 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "c", "🌙", "Aquariums : la nuit est en couleur. Chaque aquarium a sa teinte, la lune éclaire l’eau, et les plantes, les coraux et le plancton brillent doucement.", "Aquariums"],
+    ["2026-12-22", "c", "🛍️", "Aquarium : la boutique et l’inventaire sont mieux rangés. Les animaux marins sont avec les poissons, « Décorations » garde celles du thème des aquariums, et « Trouvailles » réunit les plantes, les coraux et les objets surprenants. Presque chaque niveau ajoute une nouveauté dans les deux.", "Aquariums"],
     ["2026-12-22", "n", "🦆", "Aquarium : 50 nouvelles décorations, une de plus à chaque niveau de 1 à 50. Un xylophone où chaque coquillage joue sa note, un phare qui s’allume le soir, un appareil qui prend tes poissons en photo, un gramophone, un sous-marin, un théâtre d’ombres, une porte qui change de ciel, une station de lavage et un hamac pour tes poissons… Touche-les !", "Aquariums"],
     ["2026-12-22", "n", "🎉", "Quiz : nouveau mode en ligne « À vos bulles ! ». De 2 à 8 joueurs, 25 questions, et plus tu réponds vite, plus tu marques. Crée un salon ou entre un code.", "Quiz"],
     ["2026-12-21", "n", "🏆", "Quiz : nouveau mode « Qui veut gagner des bulles ? ». 15 questions de plus en plus dures, trois jokers, jusqu’à 200 bulles à gagner, et deux paliers où tu choisis de repartir avec tes bulles ou de les risquer.", "Quiz"],
@@ -79,6 +81,7 @@
     ["2026-12-21", "c", "🌿", "Jardin : les boutons du bas et les plantes répondent de nouveau quand tu les touches."],
     ["2026-12-21", "c", "🌿", "Jardin : boutons du bas comme ceux de l’aquarium, et l’eau du lagon comme sur la maquette (reflets ondulants, petites particules)."],
     ["2026-12-21", "n", "🐠", "Jardin : les poissons de l’aquarium viennent en visite, un carnet, du plancton gagné en jouant, des couleurs rares et 4 jardins à ouvrir."],
+    ["2026-12-22", "c", "🔊", "Sons : toutes les musiques et tous les effets sont au même volume, plus besoin de monter ou baisser le son en changeant de jeu."],
     ["2026-12-22", "n", "🎙️", "Qui veut gagner des bulles : télécharge la voix de Zeni pour l’entendre sans internet."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],

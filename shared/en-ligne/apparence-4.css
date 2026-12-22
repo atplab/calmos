@@ -214,7 +214,7 @@
 }
 .tank .fx svg {
   filter: brightness(calc(var(--br, 1) + (1.06 - var(--br, 1)) * var(--lit, 0)))
-    saturate(calc(0.7 + 0.3 * var(--sun, 1) + (0.45 - 0.3 * var(--sun, 1)) * var(--lit, 0)))
+    saturate(calc(1.12 - 0.12 * var(--sun, 1) + (0.03 + 0.12 * var(--sun, 1)) * var(--lit, 0)))
     drop-shadow(0 0 calc(var(--lit, 0) * 7px) var(--litc, transparent));
   transition: filter 0.3s linear;
 }

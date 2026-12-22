@@ -263,6 +263,8 @@ Object.assign(LANGUES.en.mots, {
   "Poissons": "Fish",
   "Animal marin": "Sea animal",
   "Animaux marins": "Sea animals",
+  "Trouvailles": "Finds",
+  "Plantes et coraux": "Plants & corals",
   "Décor": "Decoration",
   "Décoration": "Decoration",
   "Décorations": "Decorations",

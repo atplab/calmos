@@ -689,7 +689,7 @@
     if (!audio()) return;
     try {
       const n = AC.currentTime + 0.005,
-        v = M && M.lent ? 0.55 : 1;
+        v = M && M.lent ? 0.88 : 1.6;
       if (type === "prise") {
         // La bouteille sort de l'eau (goutte qui remonte), puis deux petits tintements de verre.
         ton(n, 300, 620, 0.12, 0.05 * v, 0.04);
@@ -718,7 +718,7 @@
         // Le parchemin se déroule : petits froissements irréguliers.
         let t = n;
         for (let i = 0; i < 7; i++) {
-          souffle(t, "bandpass", 2600 + Math.random() * 2400, 2200, 0.8, (0.018 + Math.random() * 0.02) * v, 0.02 + Math.random() * 0.02, 0.15);
+          souffle(t, "bandpass", 2600 + Math.random() * 2400, 2200, 0.8, (0.034 + Math.random() * 0.036) * v, 0.02 + Math.random() * 0.02, 0.15);
           t += 0.05 + Math.random() * 0.06;
         }
       } else if (type === "note") {

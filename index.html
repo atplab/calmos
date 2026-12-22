@@ -1278,19 +1278,26 @@ h2.s {
   pointer-events: none;
 }
 .tank {
-  --br: calc(0.6 + 0.4 * var(--sun, 1));
+  --br: calc(0.8 + 0.2 * var(--sun, 1));
 }
+/* nuit en couleur (v2043) : le voile multiplie, il fonce sans griser ; --n1 à --n4 = teintes du monde (aquarium/nuit.js) */
 .tank .skn {
+  --nk: calc((1 - var(--sun, 1)) * 100%);
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 85% 70% at 50% 0, rgba(255, 150, 72, calc(var(--wm, 0) * 0.3)), transparent 70%),
-    linear-gradient(
-      180deg,
-      rgba(7, 14, 48, calc((1 - var(--sun, 1)) * 0.4)),
-      rgba(3, 6, 30, calc((1 - var(--sun, 1)) * 0.6))
-    );
+  mix-blend-mode: multiply;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--n1, #5a88c6) var(--nk), #fff),
+    color-mix(in srgb, var(--n2, #3068ac) var(--nk), #fff) 32%,
+    color-mix(in srgb, var(--n3, #264f8c) var(--nk), #fff) 66%,
+    color-mix(in srgb, var(--n4, #26467c) var(--nk), #fff)
+  );
+}
+.tank[data-ph="day"] .skn {
+  mix-blend-mode: normal;
+  background: none;
 }
 .tank .rays {
   opacity: calc(0.14 + 0.86 * var(--sun, 1));
@@ -1300,6 +1307,8 @@ h2.s {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  /* lueur orangée de l'aube et du crépuscule */
+  background: radial-gradient(ellipse 85% 70% at 50% 0, rgba(255, 150, 72, calc(var(--wm, 0) * 0.3)), transparent 70%);
 }
 .tank .stars {
   position: absolute;
@@ -1326,7 +1335,7 @@ h2.s {
 .tank .dc,
 .tank .fx svg,
 .tank .sand {
-  filter: brightness(var(--br, 1)) saturate(calc(0.7 + 0.3 * var(--sun, 1)));
+  filter: brightness(var(--br, 1)) saturate(calc(1.12 - 0.12 * var(--sun, 1)));
 }
 .tank .sand {
   position: absolute;
@@ -7790,7 +7799,7 @@ body.calm .avb-z.jo svg{animation:none}
 }
 .tank .fx svg {
   filter: brightness(calc(var(--br, 1) + (1.06 - var(--br, 1)) * var(--lit, 0)))
-    saturate(calc(0.7 + 0.3 * var(--sun, 1) + (0.45 - 0.3 * var(--sun, 1)) * var(--lit, 0)))
+    saturate(calc(1.12 - 0.12 * var(--sun, 1) + (0.03 + 0.12 * var(--sun, 1)) * var(--lit, 0)))
     drop-shadow(0 0 calc(var(--lit, 0) * 7px) var(--litc, transparent));
   transition: filter 0.3s linear;
 }
@@ -37016,6 +37025,8 @@ Object.assign(LANGUES.en.mots, {
   "Poissons": "Fish",
   "Animal marin": "Sea animal",
   "Animaux marins": "Sea animals",
+  "Trouvailles": "Finds",
+  "Plantes et coraux": "Plants & corals",
   "Décor": "Decoration",
   "Décoration": "Decoration",
   "Décorations": "Decorations",
@@ -44030,6 +44041,8 @@ Object.assign(LANGUES.en.mots, {
   "Le bocal brille de toutes ses décorations de Noël.": "The jar shines with all its Christmas decorations.",
   "Le bocal déborde de couleurs, quelle belle récolte !": "The jar is bursting with color, what a harvest!",
   "Coquillage": "Seashell",
+  "Aquariums : la nuit est en couleur. Chaque aquarium a sa teinte, la lune éclaire l’eau, et les plantes, les coraux et le plancton brillent doucement.": "Aquariums: nights are now in color. Each aquarium has its own tint, the moon lights up the water, and plants, corals and plankton glow softly.",
+  "Aquarium : la boutique et l’inventaire sont mieux rangés. Les animaux marins sont avec les poissons, « Décorations » garde celles du thème des aquariums, et « Trouvailles » réunit les plantes, les coraux et les objets surprenants. Presque chaque niveau ajoute une nouveauté dans les deux.": "Aquarium: the shop and the inventory are better organized. Sea animals are now with the fish, “Decorations” keeps the ones that match the aquarium themes, and “Finds” gathers plants, corals and surprising objects. Almost every level adds something new to both.",
   "Aquarium : 50 nouvelles décorations, une de plus à chaque niveau de 1 à 50. Un xylophone où chaque coquillage joue sa note, un phare qui s’allume le soir, un appareil qui prend tes poissons en photo, un gramophone, un sous-marin, un théâtre d’ombres, une porte qui change de ciel, une station de lavage et un hamac pour tes poissons… Touche-les !": "Aquarium: 50 new decorations, one more at each level from 1 to 50. A xylophone where every shell plays its own note, a lighthouse that lights up in the evening, a camera that takes photos of your fish, a gramophone, a submarine, a shadow theater, a door that changes skies, a wash and a hammock for your fish… Tap them!",
   "Aquarium : les poissons prennent vie. Les cardinaux, les danios et les poissons-hachettes nagent en bancs, deux poissons jouent parfois à se poursuivre, d’autres se reposent près des plantes, fouillent au pied des rochers ou se blottissent dans l’anémone. Ils sont vifs le matin, plus calmes le soir et dorment la nuit, avec des reflets de lumière, des bulles et du sable qui se soulève.": "Aquarium: your fish come to life. Cardinals, danios and hatchetfish swim in schools, two fish sometimes play chase, others rest by the plants, poke around the rocks or snuggle into the anemone. They are lively in the morning, calmer in the evening and sleep at night, with glints of light, bubbles and sand that stirs.",
 });
@@ -65587,7 +65600,7 @@ function gfDieSnd() {
     o.frequency.setValueAtTime(520, t),
     o.frequency.exponentialRampToValueAtTime(110, t + 0.85),
     g.gain.setValueAtTime(1e-4, t),
-    g.gain.exponentialRampToValueAtTime(0.2, t + 0.02),
+    g.gain.exponentialRampToValueAtTime(0.15, t + 0.02),
     g.gain.exponentialRampToValueAtTime(1e-4, t + 0.95),
     o.connect(lp),
     lp.connect(g),
@@ -65600,7 +65613,7 @@ function gfDieSnd() {
     k.frequency.setValueAtTime(110, t),
     k.frequency.exponentialRampToValueAtTime(42, t + 0.3),
     kg.gain.setValueAtTime(1e-4, t),
-    kg.gain.exponentialRampToValueAtTime(0.35, t + 0.01),
+    kg.gain.exponentialRampToValueAtTime(0.25, t + 0.01),
     kg.gain.exponentialRampToValueAtTime(1e-4, t + 0.45),
     k.connect(kg),
     kg.connect(mg),
@@ -65614,7 +65627,7 @@ function gfDieSnd() {
       b.frequency.setValueAtTime(fq, s),
       b.frequency.exponentialRampToValueAtTime(fq * 1.5, s + 0.07),
       bg.gain.setValueAtTime(1e-4, s),
-      bg.gain.exponentialRampToValueAtTime(0.07, s + 0.01),
+      bg.gain.exponentialRampToValueAtTime(0.055, s + 0.01),
       bg.gain.exponentialRampToValueAtTime(1e-4, s + 0.1),
       b.connect(bg),
       bg.connect(mg),
@@ -76912,22 +76925,22 @@ function unCs(e, t) {
           i.start(e),
           i.stop(e + o + 0.02));
       };
-    if ("skip" === e) (i(s, 620, 560, 0.05, 0.12), i(s + 0.11, 440, 390, 0.045, 0.18));
+    if ("skip" === e) (i(s, 620, 560, 0.14, 0.12), i(s + 0.11, 440, 390, 0.125, 0.18));
     else if ("rev" === e)
-      (n(s, 500, 2200, 0.8, 0.03, 0.12, 0.14),
-        n(s + 0.2, 2200, 600, 0.8, 0.025, 0.04, 0.2),
-        i(s + 0.05, 392, 400, 0.035, 0.14),
-        i(s + 0.2, 523, 530, 0.04, 0.22));
+      (n(s, 500, 2200, 0.8, 0.084, 0.12, 0.14),
+        n(s + 0.2, 2200, 600, 0.8, 0.07, 0.04, 0.2),
+        i(s + 0.05, 392, 400, 0.098, 0.14),
+        i(s + 0.2, 523, 530, 0.112, 0.22));
     else if ("slide" === e)
-      (n(s, 900, 2600, 0.9, 0.028, 0.025, 0.09), n(s, 3e3, 3e3, 0.5, 0.0055, 0.03, 0.07, "highpass"));
-    else if ("place" === e) n(s, 2e3, 1400, 1.2, 0.032, 0.002, 0.03);
-    else if ("deal" === e) (n(s, 2400, 1800, 1.3, 0.07, 0.002, 0.028), o(s, 300, 0.05, 0.06));
+      (n(s, 900, 2600, 0.9, 0.26, 0.025, 0.09), n(s, 3e3, 3e3, 0.5, 0.05, 0.03, 0.07, "highpass"));
+    else if ("place" === e) n(s, 2e3, 1400, 1.2, 0.5, 0.002, 0.03);
+    else if ("deal" === e) (n(s, 2400, 1800, 1.3, 0.3, 0.002, 0.028), o(s, 300, 0.17, 0.06));
     else if ("shuffle" === e) {
       let e = s;
       for (let t = 0; t < 16; t++)
-        (n(e, 2200 + 900 * Math.random(), 1800, 1.5, 0.045 + 0.02 * Math.random(), 0.002, 0.02),
+        (n(e, 2200 + 900 * Math.random(), 1800, 1.5, 0.09 + 0.04 * Math.random(), 0.002, 0.02),
           (e += 0.03 - 9e-4 * t));
-      (n(e + 0.02, 800, 2800, 0.8, 0.06, 0.05, 0.12), o(e + 0.2, 220, 0.1, 0.1));
+      (n(e + 0.02, 800, 2800, 0.8, 0.12, 0.05, 0.12), o(e + 0.2, 220, 0.2, 0.1));
     }
   } catch (e) {}
 }
@@ -77263,6 +77276,8 @@ const HVK = {
   oubli: ["oubli1", "oubli2"],
 };
 const HVL = Object.values(HVK).flat();
+/* volume de chaque phrase : elles s'entendent toutes pareil */
+const HVN = { choix: 0.54, gagne1: 0.65, gagne2: 0.55, hoho1: 0.35, hoho2: 0.36, hoho3: 0.35, opt1: 0.52, opt2: 0.39, oubli1: 0.4, oubli2: 0.53, pasoser: 0.59, piger1: 0.66, piger2: 0.52, piger3: 0.56, prendca: 0.59, seul1: 0.44, seul2: 0.78, seul3: 0.42 };
 const HVC = "hoho-voix-2";
 let HVP = 0;
 let HVQ = [];
@@ -77286,7 +77301,7 @@ function hvPlay(k) {
   };
   hvSrc(k).then((s) => {
     const a = new Audio(s);
-    a.volume = 0.7;
+    a.volume = HVN[k] || 0.5;
     a.onended = nx;
     a.onerror = nx;
     a.play().catch(nx);
@@ -78923,29 +78938,29 @@ function biClack(v) {
   // Choc de deux billes en résine : clic sec + deux résonances aiguës très courtes
   const k = Math.min(1, v / 2500),
     f = 3300 + Math.random() * 500;
-  biTone(f, 0.12 + k * 0.45, 0.035);
-  biTone(f * 1.63, 0.06 + k * 0.25, 0.02);
-  biNoise(6000, 0.05 + k * 0.2, 0.006);
+  biTone(f, 0.16 + k * 0.24, 0.035);
+  biTone(f * 1.63, 0.08 + k * 0.13, 0.02);
+  biNoise(6000, 0.07 + k * 0.1, 0.006);
 }
 function biCush(v) {
   if (biMute) return;
   // Bande en caoutchouc : coup sourd dont le son descend, un peu de frottement du drap
   const k = Math.min(1, v / 3000);
-  biTone(150, 0.08 + k * 0.5, 0.09, 0, 85);
-  biNoise(500, 0.03 + k * 0.15, 0.05);
+  biTone(150, 0.12 + k * 0.3, 0.09, 0, 85);
+  biNoise(500, 0.05 + k * 0.09, 0.05);
 }
 function biThud() {
   if (biMute) return;
   // Poche : la bille tombe (choc sourd), puis roule dans la gouttière (petits chocs qui s'éloignent)
-  biTone(120, 0.45, 0.16, 0, 70);
-  biNoise(300, 0.25, 0.1);
+  biTone(120, 0.3, 0.16, 0, 70);
+  biNoise(300, 0.17, 0.1);
   [0.11, 0.2, 0.27, 0.33].forEach((t, i) => biTone(900 + Math.random() * 200, 0.09 / (i + 1), 0.03, t));
 }
 // Pointe de la queue sur la blanche : « toc » de cuir sur résine
 function biTock(pow) {
-  biTone(1150, 0.15 + pow * 0.4, 0.03);
-  biTone(2600, 0.05 + pow * 0.2, 0.015);
-  biNoise(1800, 0.08 + pow * 0.2, 0.012);
+  biTone(1150, 0.18 + pow * 0.22, 0.03);
+  biTone(2600, 0.06 + pow * 0.11, 0.015);
+  biNoise(1800, 0.1 + pow * 0.11, 0.012);
 }
 function biStrike(p, cb) {
   BG.st = "strike";
@@ -80375,7 +80390,7 @@ function biBind() {
         if (k !== pd.k) {
           pd.k = k;
           vib(4);
-          biNoise(2400 + k * 120, 0.06, 0.012);
+          biNoise(2400 + k * 120, 0.4, 0.012);
         }
       }
       pw.classList.toggle("hot", BG.pow > 0.85);
@@ -80431,7 +80446,7 @@ function biBind() {
       if (Math.floor(off / 9) !== wh._k) {
         wh._k = Math.floor(off / 9);
         vib(3);
-        biNoise(4200, 0.05, 0.01);
+        biNoise(4200, 0.33, 0.01);
       }
       BG.aim += dy * 0.0011;
       biDraw();
@@ -81145,6 +81160,8 @@ function znMake(id) {
 function znMix() {
   return st.get("zn:mix", {});
 }
+/* niveau de chaque son d'ambiance : au même curseur, ils s'entendent pareil */
+const ZNV = { ruisseau: 2, vent: 1.8, oiseaux: 3.2, feu: 1.5, grillons: 3.2, blanc: 0.17, rose: 0.47, brun: 0.53 };
 function znSet(id, v) {
   if (!znAC()) return;
   const m = znMix();
@@ -81153,7 +81170,7 @@ function znSet(id, v) {
   let s = ZN.snd[id];
   if (v > 0) {
     if (!s) s = ZN.snd[id] = znMake(id);
-    s.o.gain.setTargetAtTime(v * v * 0.9, AC.currentTime, 0.3);
+    s.o.gain.setTargetAtTime(v * v * 0.9 * (ZNV[id] || 1), AC.currentTime, 0.3);
   } else if (s) {
     s.stop();
     delete ZN.snd[id];
@@ -81396,7 +81413,7 @@ function znTone(f1, f2, d, v) {
   s.frequency.setValueAtTime(f1, t);
   s.frequency.linearRampToValueAtTime(f2, t + d);
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(v || 0.05, t + 0.3);
+  g.gain.linearRampToValueAtTime(1.5 * (v || 0.05), t + 0.3);
   g.gain.linearRampToValueAtTime(0, t + d);
   s.connect(g).connect(ZN.out);
   s.start(t);
@@ -81447,7 +81464,7 @@ function znNatSay(t, cb) {
       ZAU && ZAU.pause();
     } catch (e) {}
     const a = new Audio(src);
-    a.volume = 0.95;
+    a.volume = 0.5;
     a.playbackRate = { 0.72: 0.9, 0.8: 1, 0.9: 1.1 }[st.get("zn:vrate", 0.8)] || 1;
     ZAU = a;
     a.onplay = () => cb && cb(1);
@@ -82487,7 +82504,7 @@ function znStart(id) {
     ZN.ses.am = am;
     znSet(am, 0.55);
   }
-  znMusic(id, E.sleep ? 0.16 : 0.22);
+  znMusic(id, E.sleep ? 0.26 : 0.36);
   cur = "medit";
   nv("games");
   $("#nav").hidden = !0;
@@ -88015,7 +88032,7 @@ var aqMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1.4);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.52 : 0, AC.currentTime, 1.4);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -88324,6 +88341,7 @@ var xmMu = {
       ((o.frequency.value = 0.18), (g.gain.value = 260), o.connect(g), g.connect(f), o.start(), (L.lfo = [o, g]));
     }
     L.lfo && L.lfo[1].gain.setTargetAtTime(on ? 260 : 0, A.currentTime, 0.5);
+    this.vol(prefs().music);
   },
   bub(t, e) {
     const A = AC,
@@ -88383,13 +88401,13 @@ var xmMu = {
       n = a.currentTime,
       o = this.sn(e);
     t < 0.22
-      ? this.kal(this.mf(o), n, 0.08, s.bus, 0.2)
+      ? this.kal(this.mf(o), n, 0.16, s.bus, 0.2)
       : t >= 0.6
         ? ([0, 4, 7, 12].forEach((e, t) =>
-            this.cel(this.mf(this.sn(this.mf(o + e))), n + 0.09 * t, 1.4, 0.14, s.bus),
+            this.cel(this.mf(this.sn(this.mf(o + e))), n + 0.09 * t, 1.4, 0.08, s.bus),
           ),
-          this.jing(n + 0.3, 0.05, s.bus, s.nb))
-        : this.kal(this.mf(o), n, 0.09, s.bus, 0.24);
+          this.jing(n + 0.3, 0.03, s.bus, s.nb))
+        : this.kal(this.mf(o), n, 0.17, s.bus, 0.24);
   },
   loop() {
     (clearTimeout(this.T),
@@ -88402,7 +88420,7 @@ var xmMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.8);
+      this.L.out.gain.setTargetAtTime(e && this.on ? (this.AQ ? 0.5 : 0.59) : 0, AC.currentTime, 0.8);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -88743,9 +88761,14 @@ var prMu = {
   sw(e) {
     this.nk = e || 0;
   },
+  /* niveau de chaque chapitre (0 = prologue) : ils s'entendent tous pareil */
+  NV: [0.6, 0.81, 0.56, 0.56, 0.84, 0.51, 0.9, 0.86, 0.86, 0.62, 0.52],
+  nv() {
+    this.L && AC && this.L.out.gain.setTargetAtTime(this.NV[this.nk] || 0.7, AC.currentTime, 1.2);
+  },
   bar(t) {
     (null !== this.ck && this.ck === this.nk) ||
-      ((this.ck = this.nk), (this.th = prTheme(this.ck)), (this.n = 0));
+      ((this.ck = this.nk), (this.th = prTheme(this.ck)), (this.n = 0), this.nv());
     const T = this.th,
       n = this.n++,
       c = T.CH[n % 8],
@@ -88798,7 +88821,7 @@ var prMu = {
           (this.n = 0),
           (this.ck = null),
           this.build(),
-          this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(0.9, AC.currentTime, 1.2),
+          this.L && void 0 !== AC && AC && this.nv(),
           this.loop())
         : (clearTimeout(this.T),
           this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(0, AC.currentTime, 0.6)),
@@ -96016,7 +96039,7 @@ var ttMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.85 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.64 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -96634,7 +96657,7 @@ var unMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.85 : 0, AC.currentTime, 0.8);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.76 : 0, AC.currentTime, 0.8);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -96873,7 +96896,7 @@ var chMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 1.05 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -96892,6 +96915,8 @@ function chMus(e) {
   const w = "cherche" === cur && window.ctMondeSon ? window.ctMondeSon : "foret";
   "object" == typeof chMu && chMu.set(!!e && "foret" === w);
   "object" == typeof CTSND && CTSND.etat(!!e && "foret" !== w, w);
+  /* la nappe de fond de l'app se baisse aussi sous les musiques des autres mondes */
+  "undefined" != typeof AC && AC && music && apply();
 }
 
 /* ===== Regarde bien : musique, ambiance et carillon par monde (CTSND), tout synthétisé. La forêt garde la musique chMu (musique.js). ===== */
@@ -96915,7 +96940,7 @@ const init=()=>{if(A)return;if(typeof AC=='undefined'||!AC||typeof mg=='undefine
  REV=A.createGain();[[.43,.42],[.71,.33]].forEach(([d,fb])=>{const dl=A.createDelay(2),g=A.createGain(),f=A.createBiquadFilter(),o=A.createGain();dl.delayTime.value=d;g.gain.value=fb;f.type='lowpass';f.frequency.value=1800;o.gain.value=.35;REV.connect(dl);dl.connect(f);f.connect(g);g.connect(dl);f.connect(o);o.connect(lp)});
  DRY=A.createGain();DRY.gain.value=.34;DRY.connect(lp);const rs=A.createGain();rs.gain.value=.12;DRY.connect(rs);rs.connect(REV);MUS=A.createGain();MUS.gain.value=.34;MUS.connect(lp);MUS.connect(REV);AMB=A.createGain();AMB.gain.value=.55;AMB.connect(lp);
  /* carillon : sa propre sortie, réglée par « Effets sonores » et non par la musique */
- const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=5200;fl.connect(mg);FX=A.createGain();FX.gain.value=.5;FX.connect(fl);
+ const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=5200;fl.connect(mg);FX=A.createGain();FX.gain.value=.35;FX.connect(fl);
  const n=A.createBuffer(1,A.sampleRate*6,A.sampleRate),c=n.getChannelData(0);let p=0;for(let k=0;k<c.length;k++){p=.985*p+.015*(Math.random()*2-1);c[k]=p*7}NZ=n;
  document.addEventListener('visibilitychange',maj)};
 const osc=(t,f,ty,d)=>{const o=A.createOscillator();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);o.start(t);o.stop(t+d+.05);return o};
@@ -96996,7 +97021,9 @@ const lance=w=>{const p=P[w],g=A.createGain();g.gain.value=0;g.gain.setTargetAtT
  return()=>{g.gain.setTargetAtTime(0,A.currentTime,.4);ga.gain.setTargetAtTime(0,A.currentTime,.4);alive=0;tm.forEach(clearTimeout);setTimeout(()=>{stops.forEach(f=>f());g.disconnect();ga.disconnect()},2500)}};
 const veut=()=>on&&prefs().music&&!(document.hidden&&!(typeof bgOn=='function'&&bgOn()));
 const joue=()=>{if(run){run();run=null}if(A&&veut())run=lance(cur)};
-function maj(){init();if(!A)return;OUT.gain.setTargetAtTime(veut()?.9:0,A.currentTime,.3);if(veut()){if(!run)joue()}else if(run){const r=run;run=null;setTimeout(r,600)}}
+/* niveau de chaque monde : ils s'entendent tous pareil */
+const NV={jardin:1.78,port:1.72,lagon:1.51,marche:1.5,plage:1.43,eau:1.36,serre:1.35,montagne:1.27,biblio:1.21,village:.92,fete:.88};
+function maj(){init();if(!A)return;OUT.gain.setTargetAtTime(veut()?NV[cur]||.9:0,A.currentTime,.3);if(veut()){if(!run)joue()}else if(run){const r=run;run=null;setTimeout(r,600)}}
 const arp=(t,ins,p,v,n)=>{for(let i=0;i<n;i++)note(t+i*.14,p.r+12+p.sc[i%p.sc.length]+12*Math.floor(i/p.sc.length),ins,v,FX)};
 const tb=p=>p.ins=='accordeon'||p.ins=='orgue'||p.ins=='koto'||p.ins=='flute'?'boite':p.ins=='marimba'?'steel':p.ins;
 return{
@@ -97168,7 +97195,7 @@ var lfMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 1.41 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -97387,7 +97414,7 @@ var ecMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.64 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -97612,7 +97639,7 @@ var dmMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.68 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -97814,7 +97841,7 @@ var mtMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.8 : 0, AC.currentTime, 1);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 1.54 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -98070,7 +98097,7 @@ var ahMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 1.33 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -98480,7 +98507,7 @@ var qzMu = {
         (this.T = setTimeout(() => this.loop(), 110))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, e && this.on ? 0.6 : 0.08);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.79 : 0, AC.currentTime, e && this.on ? 0.6 : 0.08);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -98717,7 +98744,7 @@ var bkMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? this.nv || 0.9 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -99284,6 +99311,7 @@ var gfMu = {
     }
   },
   tick() {
+    this.nvI !== !!this.I && ((this.nvI = !!this.I), this.vol(prefs().music));
     this.I ? this.tickB() : ((this.pb = 0), this.tickW());
   },
   loop() {
@@ -99297,7 +99325,7 @@ var gfMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? (this.I ? 1.6 : 0.39) : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -103170,7 +103198,7 @@ var kzMu = {
   },
   style(e) {
     const t = "fe" === e ? "fe" : "p2" === e ? "p2" : "pe" === e ? "pe" : 2 === e ? "su" : e ? "hd" : "bu";
-    t !== this.k && ((this.k = t), (this.s = 0), (this.t = 0));
+    t !== this.k && ((this.k = t), (this.s = 0), (this.t = 0), this.vol(prefs().music));
   },
   nb() {
     if (!this._nb) {
@@ -103472,7 +103500,7 @@ var kzMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? { bu: 0.96, hd: 0.7, su: 0.8, pe: 1.03, p2: 1.21, fe: 1.9 }[this.k] || 0.9 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -114411,7 +114439,7 @@ function aqSnd(k) {
       };
     if ("up" === k) {
       const o = AC.createOscillator(),
-        g = G(0.035, n, 1.1);
+        g = G(0.055, n, 1.1);
       ((o.type = "sine"),
         o.frequency.setValueAtTime(350, n),
         o.frequency.exponentialRampToValueAtTime(1900, n + 1.05),
@@ -114423,7 +114451,7 @@ function aqSnd(k) {
       ((f.type = "bandpass"),
         (f.frequency.value = 3000),
         r.connect(f),
-        f.connect(G(0.045, n, 1.1)),
+        f.connect(G(0.07, n, 1.1)),
         r.start(n));
     } else {
       const r = N(1.4),
@@ -114432,12 +114460,12 @@ function aqSnd(k) {
         f.frequency.setValueAtTime(5000, n),
         f.frequency.exponentialRampToValueAtTime(300, n + 1.2),
         r.connect(f),
-        f.connect(G(0.2, n, 1.3)),
+        f.connect(G(0.14, n, 1.3)),
         r.start(n));
       const o = AC.createOscillator();
       (o.frequency.setValueAtTime(110, n),
         o.frequency.exponentialRampToValueAtTime(35, n + 0.5),
-        o.connect(G(0.22, n, 0.6)),
+        o.connect(G(0.155, n, 0.6)),
         o.start(n),
         o.stop(n + 0.7));
       for (let i = 0; i < 26; i++) {
@@ -114447,7 +114475,7 @@ function aqSnd(k) {
         ((h.type = "highpass"),
           (h.frequency.value = 2500 + 3e3 * Math.random()),
           c.connect(h),
-          h.connect(G(0.035 + 0.045 * Math.random(), t, 0.05)),
+          h.connect(G(0.025 + 0.032 * Math.random(), t, 0.05)),
           c.start(t));
       }
     }
@@ -119431,7 +119459,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2039 · gs1292";
+const APPV = "v2044 · gs1297";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -122703,7 +122731,7 @@ function tankHTML(e) {
     o = aqGain(e, s).g,
     i = Object.fromEntries(s.map((e, t) => [e.id, o[t]])),
     r = aqNames(e);
-  return `<div class="tank${aqEd ? " ed" : ""}" id="tank" style="--w1:${t.c1};--w2:${t.c2};--dt:${aqLv(e, a).dt.toFixed(3)};--gr:${aqLv(e, a).gr.toFixed(3)};${aqSkyStyle(a)}" data-ph="${aqSky(a).ph}" data-late="${aqMt(e, a).late ? 1 : 0}" data-dirty="${aqLv(e, a).dt > 0.01 ? 1 : 0}"><div class="skn" aria-hidden="true"></div>${"noel" === e.w ? XMBG : ""}<div class="rays"></div><div class="sky" aria-hidden="true"><div class="stars">${[
+  return `<div class="tank${aqEd ? " ed" : ""}" id="tank" style="--w1:${t.c1};--w2:${t.c2};--dt:${aqLv(e, a).dt.toFixed(3)};--gr:${aqLv(e, a).gr.toFixed(3)};${aqSkyStyle(a)}" data-ph="${aqSky(a).ph}" data-w="${e.w}" data-late="${aqMt(e, a).late ? 1 : 0}" data-dirty="${aqLv(e, a).dt > 0.01 ? 1 : 0}"><div class="skn" aria-hidden="true"></div>${"noel" === e.w ? XMBG : ""}<div class="rays"></div><div class="sky" aria-hidden="true"><div class="stars">${[
     [11, 8],
     [26, 22],
     [38, 5],
@@ -129638,6 +129666,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
         t: 0,
         rep: 0,
         off: 0,
+        nv: 1.29,
         E: 0.3125,
         pz(e, t, a, s, n) {
           const o = AC,
@@ -132832,6 +132861,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       t: 0,
       rep: 0,
       off: 0,
+      nv: 1.19,
       E: 0.4167,
       tick() {
         const e = this.L,
@@ -135237,6 +135267,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       t: 0,
       rep: 0,
       off: 0,
+      nv: 1.6,
       E: 0.55,
       tick() {
         const e = this.L,
@@ -138120,7 +138151,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       this.L &&
         typeof AC !== "undefined" &&
         AC &&
-        this.L.out.gain.setTargetAtTime(e && this.on ? 0.55 : 0, AC.currentTime, 0.5);
+        this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, 0.5);
     },
     env(g, t, v, a, d) {
       g.gain.setValueAtTime(1e-4, t);
@@ -138462,7 +138493,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       this.L &&
         typeof AC !== "undefined" &&
         AC &&
-        this.L.out.gain.setTargetAtTime(e && this.on ? 0.55 : 0, AC.currentTime, 0.5);
+        this.L.out.gain.setTargetAtTime(e && this.on ? 0.4 : 0, AC.currentTime, 0.5);
     },
     env(g, t, v, a, d) {
       g.gain.setValueAtTime(1e-4, t);
@@ -138792,7 +138823,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       this.L &&
         typeof AC !== "undefined" &&
         AC &&
-        this.L.out.gain.setTargetAtTime(e && this.on ? 0.55 : 0, AC.currentTime, 0.5);
+        this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, 0.5);
     },
     env(g, t, v, a, d) {
       g.gain.setValueAtTime(1e-4, t);
@@ -139122,7 +139153,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       this.L &&
         typeof AC !== "undefined" &&
         AC &&
-        this.L.out.gain.setTargetAtTime(e && this.on ? 0.55 : 0, AC.currentTime, 0.5);
+        this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, 0.5);
     },
     env(g, t, v, a, d) {
       g.gain.setValueAtTime(1e-4, t);
@@ -154484,7 +154515,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
       this.L &&
         typeof AC !== "undefined" &&
         AC &&
-        this.L.out.gain.setTargetAtTime(e && this.on ? 0.55 : 0, AC.currentTime, 0.5);
+        this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, 0.5);
     },
     env(g, t, v, a, d) {
       g.gain.setValueAtTime(1e-4, t);
@@ -154899,15 +154930,15 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
   const bellTick = () => bell(1568, 0.02, 0.25);
   const SND = {
     pouf: () => (nz(0.32, 1400, 260, 0.32), bell(1318, 0.035, 0.6, 0.05)),
-    lance: () => nz(0.22, 600, 2600, 0.12, "bandpass", 0.8),
-    fort: () => nz(0.28, 500, 160, 0.3, "lowpass", 0.7),
-    touche: () => (nz(0.4, 900, 200, 0.34, "lowpass", 0.8), bell(392, 0.04, 0.5)),
-    impact: () => nz(0.18, 1800, 500, 0.2),
-    charge: () => bell(1760, 0.03, 0.25),
+    lance: () => nz(0.22, 600, 2600, 0.28, "bandpass", 0.8),
+    fort: () => nz(0.28, 500, 160, 0.62, "lowpass", 0.7),
+    touche: () => (nz(0.4, 900, 200, 0.4, "lowpass", 0.8), bell(392, 0.04, 0.5)),
+    impact: () => nz(0.18, 1800, 500, 0.32),
+    charge: () => bell(1760, 0.055, 0.25),
     atch: () => (nz(0.12, 3000, 1800, 0.12, "highpass", 0.6), nz(0.3, 2400, 600, 0.16)),
     merci: () => [1046, 1318, 1568].forEach((f, i) => bell(f, 0.05, 1.2, i * 0.09)),
-    gel: () => (nz(0.5, 3200, 900, 0.18, "highpass", 0.7), [1568, 1175, 880].forEach((f, i) => bell(f, 0.04, 0.9, i * 0.07))),
-    mur: () => nz(0.22, 700, 220, 0.24, "lowpass", 0.8),
+    gel: () => (nz(0.5, 3200, 900, 0.11, "highpass", 0.7), [1568, 1175, 880].forEach((f, i) => bell(f, 0.027, 0.9, i * 0.07))),
+    mur: () => nz(0.22, 700, 220, 0.5, "lowpass", 0.8),
     gagne: () => [784, 988, 1175, 1568].forEach((f, i) => bell(f, 0.06, 1.8, i * 0.14)),
     vague: () => [880, 1175].forEach((f, i) => bell(f, 0.045, 1.2, i * 0.12)),
   };
@@ -158210,7 +158241,7 @@ var nbMu = {
   ],
   mf: (e) => 440 * Math.pow(2, (e - 69) / 12),
   chanson(c) {
-    c !== this.ch && ((this.ch = c), (this.s = 0), (this.t = 0));
+    c !== this.ch && ((this.ch = c), (this.s = 0), (this.t = 0), this.vol(prefs().music));
   },
   build() {
     const e = void 0 !== AC ? AC : null;
@@ -158366,7 +158397,7 @@ var nbMu = {
         (this.T = setTimeout(() => this.loop(), 100))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? { calme: 1.2, vif: 1, classique: 1.21 }[this.ch] || 1 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -161670,6 +161701,7 @@ var cnlMu = {
     d2.delayTime.value = 0.3;
     f2.gain.value = 0.3;
     w2.gain.value = 0.22;
+    fx.gain.value = 1.6;
     fx.connect(mg);
     fx.connect(d2);
     d2.connect(f2);
@@ -161916,7 +161948,7 @@ var cnlMu = {
     this.T = setTimeout(() => this.loop(), 100);
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 1.16 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     if ((e = !!e) === this.on) return;
@@ -161989,7 +162021,7 @@ var cnlMu = {
       this.resoudre(t + 0.25);
     } else if (k === "depart") {
       // Zeni quitte l'écluse : un clapotis long et doux (transition « Niveau suivant »)
-      this.eau(t, 0.9, 650, 260, 3, 0.035);
+      this.eau(t, 0.9, 650, 260, 3, 0.12);
     }
   },
   resoudre(t) {
@@ -166007,6 +166039,8 @@ var rcMu = {
     const m = this.meteo;
     return this.dedans ? 700 : m === "neige" ? 1900 : m === "brume" ? 3200 : 9000;
   },
+  // niveau de la musique par lieu : musique + ambiance s'entendent pareil d'un lieu à l'autre
+  NV: { zeni: 1.41, volcan: 1.41, automne: 1.26, fjord: 1.1, etang: 0.84, montagne: 0.84 },
   // volumes des trois voies selon les réglages et l'état
   gains() {
     const L = this.L,
@@ -166020,7 +166054,9 @@ var rcMu = {
       V = this.vol_;
     amb !== V.amb && L.amb.gain.setTargetAtTime(amb, t, V.amb < 0 ? 0.05 : 1.2);
     fx !== V.fx && L.fx.gain.setTargetAtTime(fx, t, 0.08);
-    mus !== V.mus && L.mus.gain.setTargetAtTime(mus * 0.9, t, mus ? 2 : 0.6);
+    const nv = this.NV[this.lieu] || 1;
+    (mus !== V.mus || nv !== this.nvl) && L.mus.gain.setTargetAtTime(mus * 0.9 * nv, t, mus ? 2 : 0.6);
+    this.nvl = nv;
     this.vol_ = { amb, fx, mus };
     return this.vol_;
   },
@@ -183127,7 +183163,7 @@ var g2Mu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.78 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.98 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -183438,7 +183474,7 @@ var bxMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.78 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -183760,6 +183796,8 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "c", "🌙", "Aquariums : la nuit est en couleur. Chaque aquarium a sa teinte, la lune éclaire l’eau, et les plantes, les coraux et le plancton brillent doucement.", "Aquariums"],
+    ["2026-12-22", "c", "🛍️", "Aquarium : la boutique et l’inventaire sont mieux rangés. Les animaux marins sont avec les poissons, « Décorations » garde celles du thème des aquariums, et « Trouvailles » réunit les plantes, les coraux et les objets surprenants. Presque chaque niveau ajoute une nouveauté dans les deux.", "Aquariums"],
     ["2026-12-22", "n", "🦆", "Aquarium : 50 nouvelles décorations, une de plus à chaque niveau de 1 à 50. Un xylophone où chaque coquillage joue sa note, un phare qui s’allume le soir, un appareil qui prend tes poissons en photo, un gramophone, un sous-marin, un théâtre d’ombres, une porte qui change de ciel, une station de lavage et un hamac pour tes poissons… Touche-les !", "Aquariums"],
     ["2026-12-22", "n", "🎉", "Quiz : nouveau mode en ligne « À vos bulles ! ». De 2 à 8 joueurs, 25 questions, et plus tu réponds vite, plus tu marques. Crée un salon ou entre un code.", "Quiz"],
     ["2026-12-21", "n", "🏆", "Quiz : nouveau mode « Qui veut gagner des bulles ? ». 15 questions de plus en plus dures, trois jokers, jusqu’à 200 bulles à gagner, et deux paliers où tu choisis de repartir avec tes bulles ou de les risquer.", "Quiz"],
@@ -183835,6 +183873,7 @@ body.calm.xs-medit .znvw::after {
     ["2026-12-21", "c", "🌿", "Jardin : les boutons du bas et les plantes répondent de nouveau quand tu les touches."],
     ["2026-12-21", "c", "🌿", "Jardin : boutons du bas comme ceux de l’aquarium, et l’eau du lagon comme sur la maquette (reflets ondulants, petites particules)."],
     ["2026-12-21", "n", "🐠", "Jardin : les poissons de l’aquarium viennent en visite, un carnet, du plancton gagné en jouant, des couleurs rares et 4 jardins à ouvrir."],
+    ["2026-12-22", "c", "🔊", "Sons : toutes les musiques et tous les effets sont au même volume, plus besoin de monter ou baisser le son en changeant de jeu."],
     ["2026-12-22", "n", "🎙️", "Qui veut gagner des bulles : télécharge la voix de Zeni pour l’entendre sans internet."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
@@ -208378,11 +208417,12 @@ var fgMu = {
     (clearTimeout(this.T),
       this.on &&
         (!this.L && void 0 !== AC && AC && (this.build(), apply()),
+        this.nvm !== this.md() && ((this.nvm = this.md()), this.vol(prefs().music)),
         this.L && (!document.hidden || bgOn()) && prefs().music && this.tick(),
         (this.T = setTimeout(() => this.loop(), 120))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.75 : 0, AC.currentTime, 1);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? { e: 2, o: 1.55 }[this.md()] || 1.7 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -213625,6 +213665,30 @@ body.calm .tank[data-w="spatial"] .sand::after { animation: none; opacity: 0.7; 
       rgba(100, 84, 50, calc(var(--dt, 0) * 0.44))
     );
 }
+/* la nuit (v2043), l'eau sale et le filtre prennent la teinte du monde (--sn1 à --sn4, nuit.js) au lieu de griser */
+.tank:not([data-ph="day"]) > .aq3t {
+  --nk: calc((1 - var(--sun, 1)) * 100%);
+  background:
+    radial-gradient(ellipse 82% 74% at 50% 46%, rgba(0, 0, 0, 0) 54%, rgba(4, 26, 46, 0.46) 100%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, color-mix(in srgb, var(--sn3, #5ca834) var(--nk), #5ca834) calc(var(--gr, 0) * 42%), transparent),
+      color-mix(in srgb, color-mix(in srgb, var(--sn4, #22662a) var(--nk), #22662a) calc(var(--gr, 0) * 60%), transparent)
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, color-mix(in srgb, var(--sn1, #968454) var(--nk), #968454) calc(var(--dt, 0) * 30%), transparent),
+      color-mix(in srgb, color-mix(in srgb, var(--sn2, #645432) var(--nk), #645432) calc(var(--dt, 0) * 44%), transparent)
+    );
+}
+/* le voile de nuit est peint dans l'eau 3D (voileN) ; en attendant la 3D, le fond du bassin est déjà à la couleur de la nuit */
+.tank.g3 > .skn {
+  display: none;
+}
+.aqfs:not(.gdn) .tank.g3:not([data-ph="day"]) {
+  --nk: calc((1 - var(--sun, 1)) * 88%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--n2, #3068ac) var(--nk), var(--w1, #2a7fae)), color-mix(in srgb, #0c2f4a var(--nk), var(--w2, #0d3552)));
+}
 .tank > .aq3f {
   z-index: 6;
 }
@@ -213636,7 +213700,7 @@ body.calm .tank[data-w="spatial"] .sand::after { animation: none; opacity: 0.7; 
 }
 /* lisibilité des poissons 2D sur le nouveau fond : léger liseré clair + ombre douce */
 .tank.g3on .fx .fi > svg {
-  filter: brightness(var(--br, 1)) saturate(calc(0.7 + 0.3 * var(--sun, 1)))
+  filter: brightness(var(--br, 1)) saturate(calc(1.12 - 0.12 * var(--sun, 1)))
     drop-shadow(0 0 1.2px rgba(235, 250, 255, 0.55)) drop-shadow(0 3px 4px rgba(0, 22, 40, 0.32));
 }
 .tank > .a3l {
@@ -215081,8 +215145,8 @@ body.calm .tank .aqb.a3q span {
   }
   const css = document.createElement("style");
   css.textContent =
-    ".tank>.aq3r{opacity:0;transition:opacity .8s;mix-blend-mode:screen}.tank.g3on>.aq3r{opacity:1;animation:aq3rR 11s ease-in-out infinite alternate}" +
-    "@keyframes aq3rR{to{opacity:.78}}body.calm .tank>.aq3r{animation:none}.aqfs.gdn .tank>.aq3r,.tank:not(.g3)>.aq3r{display:none}";
+    ".tank>.aq3r{opacity:0;transition:opacity .8s;mix-blend-mode:screen}.tank.g3on>.aq3r{opacity:var(--sun,1);animation:aq3rR 11s ease-in-out infinite alternate}" +
+    "@keyframes aq3rR{to{opacity:calc(var(--sun,1)*.78)}}.tank[data-ph='night']>.aq3r{display:none}body.calm .tank>.aq3r{animation:none}.aqfs.gdn .tank>.aq3r,.tank:not(.g3)>.aq3r{display:none}";
   document.head.appendChild(css);
   let fait = "";
   setInterval(() => {
@@ -215101,6 +215165,206 @@ body.calm .tank .aqb.a3q span {
       W = cv.clientWidth || innerWidth, H = cv.clientHeight || innerHeight, cle = id + W + "x" + H;
     if (cle !== fait) (fait = cle), dessiner(cv, id, W, H);
   }, 400);
+})();
+
+/* Nuit en couleur (v2043, demandé : « le mélange » des maquettes du 22 déc. 2026).
+   1. Nuit bleue : le voile multiplie le décor au lieu de le recouvrir d'un bleu gris ; une teinte par monde. Il est peint dans
+      l'eau 3D (scene-3d.js, voileN) : pas de couche de plus dans la page. Sans 3D, .skn fait la même chose (--n1 à --n4).
+   2. Clair de lune : une toile fixe (lune, rayons, nappe sur le sable, plancton) peinte aussi dans l'eau 3D (luneN) ; la
+      lumière de surface .aq3r est masquée la nuit.
+   3. Lueurs vivantes : de petits points dessinés DANS le SVG des plantes et des coraux (classe .lu) : ils suivent la décoration
+      quand elle ondule, quand on la déplace, l'agrandit ou la tourne.
+   Rien n'est animé ici (mode calme inchangé), rien n'est dessiné le jour ; l'aube et le crépuscule fondent avec --sun.
+   scene-3d.js appelle AQNUIT.maj (bassin branché, puis toutes les 15 images) et AQNUIT.pal (sable, lumières, arche). */
+const AQNUIT = (() => {
+  /* v : teintes du voile de haut en bas ; lune : lumière ; lu : lueurs ; sable : force r,v,b ; l : lumières des animaux ;
+     kl : force de la lune ; d : on voit le disque de la lune */
+  const P = {
+    lagon: { v: ["#5a88c6", "#3068ac", "#264f8c", "#26467c"], lune: "220,235,255", lu: ["#7df0ff", "#ffd1f0", "#b8fff0"], sable: [0.86, 0.95, 1.12], l: ["#b4d2f6", "#e6f0ff", "#7fd0ff"], d: 1 },
+    atlantide: { v: ["#5b9fc4", "#29799f", "#1f5f8a", "#1f4d78"], lune: "205,238,255", lu: ["#7dffe0", "#9fe8ff", "#c8fff0"], sable: [0.8, 0.98, 1.1], l: ["#a8dcea", "#dff2ff", "#6fe0e0"], d: 1 },
+    zen: { v: ["#69b0b2", "#34868a", "#2a6a7c", "#264f70"], lune: "225,245,235", lu: ["#ffe2a0", "#a8ffd0", "#ffc6da"], sable: [0.86, 0.98, 1.02], l: ["#b4dcd6", "#eef6e4", "#8fe0c0"] },
+    abysses: { v: ["#a48be0", "#8a76dc", "#8a74e0", "#9a86ea"], lune: "190,170,255", lu: ["#7af6e2", "#c79bff", "#ff9be6"], sable: [1.5, 1.35, 2], l: ["#a79af0", "#c8b8ff", "#56f0da"], kl: 0.55 },
+    recif: { v: ["#6496dc", "#3565bc", "#304c9e", "#343f8a"], lune: "215,232,255", lu: ["#5ff2ff", "#ff9fd6", "#b6ff9f"], sable: [0.86, 0.9, 1.14], l: ["#b0ccf8", "#e8eeff", "#6fc8ff"], d: 1 },
+    etoiles: { v: ["#9a86dc", "#7f70d2", "#7a6cd0", "#8376d4"], lune: "232,214,255", lu: ["#ffe9b0", "#c0b4ff", "#ffb8ee"], sable: [1, 0.95, 1.15], l: ["#c0b2ff", "#f0e2ff", "#93a4ff"], kl: 0.45 },
+    polaire: { v: ["#6a9aca", "#4274b0", "#345c88", "#325482"], lune: "225,242,255", lu: ["#a0fff0", "#c8dcff", "#d8b8ff"], sable: [0.78, 0.94, 1.14], l: ["#bcdcf6", "#eef6ff", "#9fe0ff"], d: 1 },
+  };
+  P.noel = P.polaire;
+  const pal = (w) => P[w] || P.lagon;
+  const L = 0.8, K = 1.25; /* force de la lune ; pixels de toile par pixel d'écran */
+
+  /* eau sale et filtre plein, vus la nuit : les teintes de .aq3t (scene-3d.css) multipliées par le voile du monde */
+  const fois = (a, h) => `rgb(${a.map((x, i) => Math.round((x * parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16)) / 255)).join()})`;
+  const sale = (v) => [[150, 132, 84], [100, 84, 50], [92, 168, 52], [34, 102, 42]].map((c, i) => `--sn${i + 1}:${fois(c, v[i % 2 ? 3 : 1])}`).join(";");
+
+  const css = document.createElement("style");
+  css.textContent =
+    Object.keys(P).map((k) => `.tank[data-w="${k}"]{${P[k].v.map((c, i) => `--n${i + 1}:${c}`).join(";")};${sale(P[k].v)}}`).join("") +
+    `.dc .lu{display:none}.tank:not([data-ph="day"]) .dc .lu{display:inline;opacity:calc(1 - var(--sun,1))}` +
+    /* Arche engloutie : les runes s'allument (leur pulsation d'origine continue) */
+    `.tank:not([data-ph="day"]) .dc[data-id="arche"] .dpr-run path{stroke:#eafffa;stroke-width:1.3}.tank:not([data-ph="day"]) .dc[data-id="arche"] .dpr-run circle{fill:#7dffe0;fill-opacity:.5}`;
+  document.head.appendChild(css);
+
+  const rng = (a) => () => (a = (a * 16807) % 2147483647) / 2147483647;
+  const rvb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join();
+
+  /* ---------- toile du clair de lune ---------- */
+  function halo(g, x, y, R, c, a, sy = 1) {
+    g.save();
+    g.translate(x, y);
+    g.scale(1, sy);
+    const d = g.createRadialGradient(0, 0, 0, 0, 0, R);
+    [[0, 1], [0.2, 0.62], [0.4, 0.32], [0.6, 0.14], [0.8, 0.04], [1, 0]].forEach(([p, k]) => d.addColorStop(p, `rgba(${c},${a * k})`));
+    g.fillStyle = d;
+    g.fillRect(-R, -R, 2 * R, 2 * R);
+    g.restore();
+  }
+  function dessiner(cv, w, W, H, px) {
+    const M = pal(w), k = L * (M.kl || 1), r = rng(7), mx = (W * px) / 100, S = Math.min(W, H * 0.62), s = px > 50 ? -1 : 1;
+    cv.width = Math.round(W * K);
+    cv.height = Math.round(H * K);
+    const g = cv.getContext("2d");
+    g.scale(K, K);
+    halo(g, mx, -10, H * 0.52, M.lune, 0.3 * k + 0.06);
+    halo(g, mx, 16, S * 0.34, M.lune, 0.34 * k);
+    /* rayons : peints à 1/7 puis agrandis, leurs bords deviennent flous sans filtre */
+    const q = 7, m = document.createElement("canvas");
+    m.width = Math.ceil(W / q);
+    m.height = Math.ceil(H / q);
+    const h = m.getContext("2d");
+    h.scale(1 / q, 1 / q);
+    const n = Math.max(9, Math.round(W / 46));
+    for (let i = 0; i < n; i++) {
+      const x0 = mx + (i - (n - 1) / 2) * (S * 0.095) + (r() - 0.5) * 18, w0 = 9 + r() * 17, ln = H * (0.5 + r() * 0.3), a = (0.06 + r() * 0.09) * k,
+        dx = (x0 - mx) * 0.22 + s * H * 0.1, d = h.createLinearGradient(0, 0, 0, ln);
+      d.addColorStop(0, `rgba(${M.lune},${a})`);
+      d.addColorStop(0.6, `rgba(${M.lune},${a * 0.5})`);
+      d.addColorStop(1, `rgba(${M.lune},0)`);
+      h.fillStyle = d;
+      h.beginPath();
+      h.moveTo(x0, -4);
+      h.lineTo(x0 + w0, -4);
+      h.lineTo(x0 + w0 * 2.5 + dx, ln);
+      h.lineTo(x0 + dx, ln);
+      h.fill();
+    }
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(m, 0, 0, W, H);
+    /* la lune, ronde et douce, vue à travers l'eau */
+    if (M.d) {
+      const R = S * 0.085, y = H * 0.17, d = g.createRadialGradient(mx, y, 0, mx, y, R);
+      halo(g, mx, y, S * 0.26, M.lune, 0.4);
+      [[0, 0.5], [0.45, 0.48], [0.62, 0.4], [0.76, 0.24], [0.88, 0.09], [1, 0]].forEach(([p, a]) => d.addColorStop(p, `rgba(${p < 0.5 ? "250,253,255" : M.lune},${a})`));
+      g.fillStyle = d;
+      g.beginPath();
+      g.arc(mx, y, R, 0, 7);
+      g.fill();
+    }
+    /* nappe de lune sur le sable */
+    halo(g, mx + s * W * 0.16, H * 0.76, S * 0.62, M.lune, 0.26 * k, 0.36);
+    /* plancton : un voile qui serpente, et quelques grains près du sable */
+    const c = M.lu.map(rvb), nb = Math.round(Math.min(2.2, W / 412) * 30);
+    for (let i = 0; i < nb; i++) {
+      const p = r(), x = W * p, y = H * (0.44 + 0.1 * Math.sin(p * 5.2 + 1) + (r() + r() - 1) * 0.13), t = c[Math.floor(r() * 3)];
+      if (r() < 0.22) {
+        const z = 1 + r();
+        halo(g, x, y, z * 5.5, t, 0.36);
+        halo(g, x, y, z * 1.9, "255,255,255", 0.7);
+      } else halo(g, x, y, 2.4 + r() * 2.6, t, 0.42 + r() * 0.24);
+    }
+    for (let i = 0; i < nb * 0.55; i++) halo(g, W * r(), H * (0.66 + r() * 0.32), 1.8 + r() * 2.2, c[0], 0.36 + r() * 0.28);
+  }
+
+  /* ---------- lueurs dans les plantes et les coraux ---------- */
+  const LUIT = () => new Set((window.AQPLANTES || []).concat("oursins", "tubicoles", "phospho", "cristaux", "geode", "roseaulum", "corailae"));
+  const MEM = {}; /* id de la décoration → [[n° de la forme, SVG de la lueur]], calculé une seule fois */
+  let luit = null, defs = null, defsW = "";
+  function degrades(w) {
+    if (!defs) {
+      defs = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      defs.setAttribute("width", 0);
+      defs.setAttribute("height", 0);
+      defs.setAttribute("aria-hidden", "true");
+      defs.style.cssText = "position:absolute;pointer-events:none";
+      document.body.appendChild(defs);
+    }
+    if (defsW === w) return;
+    defsW = w;
+    defs.innerHTML = pal(w).lu.map((c, i) => `<radialGradient id="aqlu${i}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".3" stop-color="${c}" stop-opacity=".34"/><stop offset=".65" stop-color="${c}" stop-opacity=".09"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join("");
+  }
+  const formes = (s) => [...s.querySelectorAll("path,circle,ellipse")];
+  function calculer(s, id) {
+    const vb = s.viewBox.baseVal, u = Math.max(vb.width, vb.height) / 100, base = s.getScreenCTM(), out = [], pris = [];
+    if (!base || !vb.width) return null; /* pas encore affiché : on réessaiera */
+    const inv = base.inverse(), h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 99991, 7), r = rng(h + 1);
+    const vu = new Map();
+    const visible = (e) => {
+      for (let p = e; p && p !== s; p = p.parentNode) {
+        if (!vu.has(p)) {
+          const c = getComputedStyle(p);
+          vu.set(p, !/^(defs|clipPath|mask|symbol|pattern)$/.test(p.nodeName) && c.display !== "none" && +c.opacity > 0.05 && !/\b(d2nuit|dpr-(xban|xpet|xmo|xsc|d2pla))\b/.test(p.getAttribute("class") || "")); /* ni lampes, ni petits poissons, pétales ou étincelles */
+        }
+        if (!vu.get(p)) return !1;
+      }
+      return !0;
+    };
+    const F = formes(s).map((e, i) => {
+      try {
+        if (!visible(e)) return null;
+        const L = e.getTotalLength(), m = inv.multiply(e.getScreenCTM());
+        if (!(L > 5 * u)) return null;
+        /* le bout de la forme : son point le plus haut */
+        let b = null;
+        for (let k = 0; k <= 14; k++) {
+          const p = e.getPointAtLength((L * k) / 14), q = p.matrixTransform(m);
+          if (!b || q.y < b.q.y) b = { p, q };
+        }
+        /* ni l'ombre au sol, ni ce qui sort du cadre */
+        if (b.q.y > vb.y + vb.height * 0.84 || b.q.y < vb.y - 4 * u || b.q.x < vb.x || b.q.x > vb.x + vb.width) return null;
+        return { i, e, p: b.p, q: b.q, o: r() + ((b.q.y - vb.y) / vb.height) * 0.5 };
+      } catch (x) {
+        return null;
+      }
+    }).filter(Boolean).sort((a, b) => a.o - b.o);
+    for (const f of F) {
+      if (out.length >= 8) break;
+      if (pris.some((q) => Math.hypot(q.x - f.q.x, q.y - f.q.y) < 13 * u)) continue;
+      pris.push(f.q);
+      const z = (0.75 + r() * 0.5) * u, tr = f.e.getAttribute("transform"), x = f.p.x.toFixed(1), y = f.p.y.toFixed(1), c = (h + (out.length % 3 === 2 ? 1 : 0)) % 3;
+      out.push([f.i, `<g class="lu"${tr ? ` transform="${tr}"` : ""}><circle cx="${x}" cy="${y}" r="${(7.5 * z).toFixed(1)}" fill="url(#aqlu${c})"/><circle cx="${x}" cy="${y}" r="${(1.05 * z).toFixed(2)}" fill="#fff" fill-opacity=".9"/></g>`]);
+    }
+    return out;
+  }
+  function lueurs(t) {
+    const N = t.querySelectorAll(".dc[data-id]:not(.lgo):not(.luok)");
+    if (!N.length) return;
+    luit = luit || LUIT();
+    N.forEach((s) => {
+      const id = s.dataset.id.split("#")[0];
+      if (luit.has(id)) {
+        const m = MEM[id] || (MEM[id] = calculer(s, id));
+        if (!m) return;
+        const f = formes(s);
+        m.forEach(([i, h]) => f[i] && f[i].insertAdjacentHTML("afterend", h));
+      }
+      s.classList.add("luok");
+    });
+  }
+
+  /* t : bassin ; w : thème ; g : jour (1) → nuit (0) ; W × H : fenêtre. Rend la toile du clair de lune, que scene-3d.js pose
+     dans l'eau 3D (cle change quand elle est redessinée). Ne fait rien le jour. */
+  let cv = null, cle = "";
+  function maj(t, w, g, W, H) {
+    if (!t || g >= 1 || !W || !H) return null;
+    /* la lune avance avec l'heure ; nuit forcée (thème sombre) : elle reste à droite */
+    const m = parseFloat(t.style.getPropertyValue("--mx")) || 50, x = skyP() === "night" ? 60 : Math.round((22 + (m / 100) * 40) / 4) * 4, k = [w, W, H, x].join();
+    cv = cv || document.createElement("canvas");
+    if (cle !== k) (cle = k), dessiner(cv, w, W, H, x);
+    degrades(w);
+    lueurs(t);
+    return { cv, cle };
+  }
+  return { pal, maj };
 })();
 
 /* Aquarium 3D — étape 1 (déc. 2026, d'après le prototype validé).
@@ -215465,15 +215729,18 @@ const AQ3 = (() => {
     scintTheme(!!P.scint);
     bancTheme(!!P.banc);
     archeTheme(!!P.arche);
+    /* couleurs du jour, à partir desquelles lumiere() teinte la nuit */
+    nuitB = { s: sandM.color.clone(), c: causM.map((m) => m.opacity), m: moteM.color.clone() };
+    jour = -1;
     dirtyB = 1;
   }
   /* ---------- particularités des thèmes ---------- */
   const LUM0 = ["#d6f2ff", "#fff4e2", "#9fdcff"];
-  let lightsB = [], lightsF0 = [], jour = -1, moteK = 1, glowC = null, haloT = null, haloL = [], scintP = [], bancs = [], arche = null, archeT = 0;
+  let lightsB = [], lightsF0 = [], jour = -1, nuitB = null, voileN = null, luneN = null, moteK = 1, glowC = null, haloT = null, haloL = [], scintP = [], bancs = [], arche = null, archeT = 0;
   function lumTheme(L) {
     const c = (k) => (L && L.c ? L.c[k] : LUM0[k]), q = (k) => (L && L.k ? L.k[k] : 1);
     lightsB.forEach(([l, i], k) => (l.color.set(c(k)), (l.intensity = i * q(k))));
-    lightsF = lightsF0.map(([l, i], k) => (l.color.set(c(k)), [l, i * q(k)]));
+    lightsF = lightsF0.map(([l, i], k) => (l.color.set(c(k)), (l.userData.jour = l.color.clone()), [l, i * q(k)]));
     jour = -1;
   }
   /* grotte abyssale : chaque animal brille doucement (halo qui le suit) */
@@ -215865,6 +216132,32 @@ const AQ3 = (() => {
       color: 0xc4f4ff,
     });
     SB.add(new T.Points(mG, moteM));
+    /* nuit en couleur (v2043) : deux rectangles plein écran peints en dernier, le voile (multiplie) puis le clair de lune
+       (éclaircit). Dans la toile de l'eau plutôt qu'en couches de la page : bien moins coûteux sur téléphone. */
+    {
+      const VS = "varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy*2.0,0.0,1.0);}", geo = new T.PlaneGeometry(1, 1),
+        plein = (uniforms, fragmentShader, src, dst, o) => {
+          const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms, vertexShader: VS, fragmentShader, transparent: !0, depthTest: !1, depthWrite: !1, fog: !1, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: src, blendDst: dst }));
+          m.frustumCulled = !1;
+          m.renderOrder = o;
+          m.visible = !1;
+          SB.add(m);
+          return m;
+        };
+      voileN = plein(
+        { n: { value: 0 }, v: { value: [0, 0, 0, 0].map(() => new T.Color(1, 1, 1)) } },
+        "varying vec2 q;uniform float n;uniform vec3 v[4];void main(){float y=1.0-q.y;vec3 c=y<0.32?mix(v[0],v[1],y/0.32):y<0.66?mix(v[1],v[2],(y-0.32)/0.34):mix(v[2],v[3],(y-0.66)/0.34);gl_FragColor=vec4(mix(vec3(1.0),c,n),1.0);}",
+        T.DstColorFactor, T.ZeroFactor, 9998,
+      );
+      luneN = {
+        cle: "",
+        m: plein(
+          { n: { value: 0 }, t: { value: null } },
+          "varying vec2 q;uniform float n;uniform sampler2D t;void main(){vec4 c=texture2D(t,q);gl_FragColor=vec4(c.rgb*c.a*n,1.0);}",
+          T.OneMinusDstColorFactor, T.OneFactor, 9999,
+        ),
+      };
+    }
     K = A.K = boite(GM, bubT);
     A.C = C; /* tests : caméra */
     A.ok = 1;
@@ -216864,10 +217157,44 @@ const AQ3 = (() => {
   A.lacher = () => drag && up();
   function lumiere() {
     const g = typeof GS === "number" ? GS : 1;
-    if (Math.abs(g - jour) < 0.01) return;
+    const lu = AQNUIT.maj(tank, wId, g, W, H);
+    if (lu && luneN && lu.cle !== luneN.cle) {
+      const u = luneN.m.material.uniforms, t = new T.CanvasTexture(lu.cv);
+      t.minFilter = T.LinearFilter;
+      t.generateMipmaps = !1;
+      u.t.value && u.t.value.dispose();
+      u.t.value = t;
+      luneN.cle = lu.cle;
+      dirtyB = 1;
+    }
+    if (g === jour || (g > 0 && g < 1 && Math.abs(g - jour) < 0.01)) return;
     jour = g;
-    const br = 0.6 + 0.4 * g;
-    lightsF.forEach(([l, i]) => (l.intensity = i * br));
+    /* nuit en couleur (v2043) : lumières, sable, reflets et plancton prennent la teinte du monde (nuit.js) ; g = 1 → valeurs du jour */
+    const n = 1 - g, N = AQNUIT.pal(wId), col = (c) => new T.Color(c), lin = (h) => col(h).convertSRGBToLinear();
+    lightsF.forEach(([l, i], k) => {
+      const j = l.userData.jour || (l.userData.jour = l.color.clone());
+      l.intensity = i * (1 + (k === 2 ? 0.14 : -0.33) * n);
+      l.color.copy(j).lerp(col(N.l[k]), n);
+    });
+    if (voileN) {
+      voileN.visible = luneN.m.visible = n > 0;
+      N.v.forEach((c, k) => voileN.material.uniforms.v.value[k].set(c));
+      voileN.material.uniforms.n.value = luneN.m.material.uniforms.n.value = n;
+    }
+    if (nuitB) {
+      sandM.color.setRGB(...["r", "g", "b"].map((c, k) => nuitB.s[c] * (1 + (N.sable[k] - 1) * n)));
+      causM.forEach((m, k) => ((m.opacity = nuitB.c[k] * (1 + 1.24 * n)), m.color.set(0xffffff).lerp(col(`rgb(${N.lune})`), n)));
+      moteM.color.copy(nuitB.m).lerp(col(N.lu[0]), n);
+      moteM.size = 0.07 * (1 + 0.4 * n);
+    }
+    if (arche) {
+      /* l'arche et le sable à ses pieds sont devant le voile de nuit : on leur applique sa teinte */
+      const v = lin(N.v[3]), blanc = col(0xffffff);
+      arche.f.material.color.set("#d6e6e2").lerp(col("#6f9fb4"), n);
+      arche.b.material.color.copy(arche.f.material.color);
+      arche.f.children.forEach((m) => m.material.color.set(TASC).multiply(blanc.clone().lerp(v, n)));
+    }
+    dirtyB = 1;
   }
 
   /* ---------- branchement sur #tank (survit aux rafraîchissements de l'aquarium) ---------- */
@@ -233586,6 +233913,15 @@ body.calm.aqovw #nav{transform:none!important}
   const th = () => TH[mode()] || TH.a;
   window.AQTHEMES = TH;
   window.AQHARM = HARM;
+  /* rangement de la boutique et de l'inventaire seulement (demandé, déc. 2026) : plantes, coraux et patinoire comptent
+     toujours pour l'harmonie ci-dessus, mais vont dans l'onglet Trouvailles. Ainsi chaque niveau de 1 à 50 a un décor du thème
+     et un autre (le niveau 9 en a deux du thème). */
+  window.AQHORS = [
+    "algues", "herbier", "varech", "bambous", "lotus", "cerisier", "champis", "patinoire", "corail", "gorgone",
+    "cerveau", "acropora", "tubes", "plumes", "mous", "patate", "herbtortue",
+  ];
+  /* filtre « Plantes et coraux » de l'onglet Trouvailles ; tous les autres décors de l'onglet sont des « Objets » */
+  window.AQPLANTES = AQHORS.filter((i) => "patinoire" !== i).concat("olivier", "colonne", "papyrus", "erable", "glycine", "lanternefleur", "fougerelune");
   window.AQCAP = () => th();
   window.aqThemeW = () => (mode() === "a" && typeof xOnS === "function" && xOnS() ? "noel" : th().id);
 
@@ -233721,6 +234057,8 @@ var aqMT = {
   ko: {},
   Z: {},
   P: {},
+  /* niveau de chaque musique enregistrée : même force que les musiques des jeux (polaire : moyenne des autres) */
+  NV: { lagon: 0.42, atlantide: 0.45, zen: 0.62, abysses: 0.63, recif: 0.45, etoiles: 0.6, polaire: 0.52 },
   PACK: { polaire: "polaire" },
   natif() {
     return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
@@ -233843,7 +234181,7 @@ var aqMT = {
     s.buffer = buf;
     s.loop = !0;
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(1, t + 0.7);
+    g.gain.linearRampToValueAtTime(this.NV[id] || 0.52, t + 0.7);
     s.connect(g);
     g.connect(o);
     /* reprise là où elle était si on revient dans les 3 minutes */
@@ -235112,13 +235450,14 @@ var aqMT = {
     "fusee",
   ];
   /* deuxième décor de chaque niveau (demandé, déc. 2026) : même prix que le premier. Lagon (niveaux 1–10), Atlantide (11–20),
-     Jardin zen (21–30), Grotte abyssale (31–40), Grand récif (41–50). Pas compté dans la migration d'XP (décors arrivés après elle). */
+     Jardin zen (21–30), Grotte abyssale (31–40), Grand récif (41–50). Pas compté dans la migration d'XP (décors arrivés après elle).
+     v2040 (demandé) : un décor du thème et un autre par niveau ; si DN[L] est une plante, un corail ou la patinoire, DN2[L] est du thème. */
   const DN2 = [
-    "canard", "masque", "moulin", "xylophone", "bocal", "paillote", "glaces", "photo", "phare", "montgolfiere",
+    "masque", "canard", "moulin", "paillote", "bocal", "xylophone", "glaces", "photo", "phare", "montgolfiere",
     "olivier", "cafe", "sousmarin", "velo", "sablier", "gramophone", "colonne", "poste", "papyrus", "bibliotheque",
-    "pelote", "bascule", "hamac", "erable", "carillon", "koinobori", "theatre", "nuage", "glycine", "the",
-    "scaphandre", "lanternefleur", "fougerelune", "camping", "bathysphere", "orgue", "cinema", "kaleidoscope", "fossile", "porte",
-    "bouee", "panneau", "lavage", "train", "repaire", "hydravion", "ronde", "manege", "immeuble", "baleine",
+    "pelote", "bascule", "koinobori", "erable", "carillon", "hamac", "theatre", "nuage", "the", "glycine",
+    "scaphandre", "lanternefleur", "bathysphere", "camping", "fougerelune", "fossile", "cinema", "kaleidoscope", "orgue", "porte",
+    "bouee", "panneau", "train", "lavage", "repaire", "hydravion", "ronde", "baleine", "immeuble", "manege",
   ];
   const r5 = (x) => 5 * Math.round(x / 5),
     r10 = (x) => 10 * Math.round(x / 10);
@@ -235146,6 +235485,11 @@ var aqMT = {
     const D = DECO.find((d) => d.id === id);
     NIVD[id] = i + 1;
     if (D) ((D.p = r5(0.5 * xpN(i + 1))), (D.n2 = 1), (D.mo = "abcdef"[Math.min(4, Math.floor(i / 10))]));
+  });
+  /* v2040 : décors descendus d'un niveau ou plus ; le bonus de bulles reste celui de la v2038, pour que personne ne perde rien */
+  Object.entries({ masque: 55, paillote: 140, koinobori: 405, the: 425, bathysphere: 455, fossile: 475, train: 500, baleine: 535 }).forEach(([id, b]) => {
+    const D = DECO.find((d) => d.id === id);
+    D && (D.pb = b);
   });
   /* décors spéciaux (avec leur animal) : achetés au niveau spe, 65 % de l'XP du niveau (plus offerts) */
   DECO.forEach((d) => d.spe && ((NIVD[d.id] = d.spe), (SPE[d.id] = d.spe), (d.p = r5(0.65 * xpN(d.spe)))));
@@ -235231,7 +235575,7 @@ var aqMT = {
       fermerCarte();
       try {
         $(".aqfs") || aquaScreen();
-        aqTabTo(F && typeof aqFC === "function" && "mar" === aqFC(F) ? "mar" : "fish"); /* v1750 : animaux marins dans leur onglet */
+        aqTabTo("fish"); /* v2039 : les animaux marins sont avec les poissons */
         setTimeout(() => {
           const b = F && (document.querySelector(`#aqsh.bq2 .bqc[data-k="f:${F.id}"]`) || document.querySelector(`#aql [data-v="f:${F.id}"]`)),
             i = b && b.closest(".bqc,.ai");
@@ -240783,6 +241127,18 @@ body.calm .bqtb button.on i {
 .bqc[data-k="f:homard"].s-pk {
   background: linear-gradient(165deg, #ffb08a, #c0504a);
 }
+/* v2042 (demandé) : Trouvailles, même fond pour toutes les cartes : sable et coquillages, bas foncé sous le nom */
+.bq {
+  --sable: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 144' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='e' x2='0' y2='1'%3E%3Cstop stop-color='%237cc6c4'/%3E%3Cstop offset='1' stop-color='%23cfe3c4'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop stop-color='%23efd3a0'/%3E%3Cstop offset='.22' stop-color='%23d9ad72'/%3E%3Cstop offset='.4' stop-color='%238f5a34'/%3E%3Cstop offset='.55' stop-color='%236f4227'/%3E%3Cstop offset='1' stop-color='%234e2e1c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='144' fill='url(%23e)'/%3E%3Cpath d='M0 52c18-9 34-8 52-3s44 4 68-6v30H0z' fill='%23dfd2a2' opacity='.55'/%3E%3Cpath d='M0 64c20-7 40-6 62-1s40 3 58-3v84H0z' fill='url(%23s)'/%3E%3Cpath d='M0 64c20-7 40-6 62-1s40 3 58-3v2.5c-18 6-36 8-58 3S20 59.5 0 66.5z' fill='%23fbe8c2' opacity='.75'/%3E%3Cg fill='none' stroke='%23a87443' stroke-width='1.2' stroke-linecap='round' opacity='.4'%3E%3Cpath d='M6 74c10-3 18-3 28 0'/%3E%3Cpath d='M80 73c10-3 20-3 32 0'/%3E%3Cpath d='M40 82c14-3 28-2 42 1'/%3E%3C/g%3E%3Cg fill='none' stroke='%23e0b483' stroke-width='1.2' stroke-linecap='round' opacity='.22'%3E%3Cpath d='M10 116c14-4 28-4 42 0s30 4 52 0'/%3E%3Cpath d='M20 134c14-3 30-3 44 0s24 3 40 0'/%3E%3C/g%3E%3Cg transform='translate(13 81) rotate(-18) scale(0.62)'%3E%3Cpath d='M-4 1h8l2 4h-12z' fill='%23cf7f70'/%3E%3Cpath d='M0 2C-9 0-15-7-13-14c2-6 7-9 13-9s11 3 13 9c2 7-4 14-13 16z' fill='%23f6b9a4'/%3E%3Cpath d='M0 2C-9 0-15-7-13-14c3 7 8 11 13 12z' fill='%23cf7f70' opacity='.45'/%3E%3Cpath d='M0 1L-10-15M0 1L-5-21M0 1V-23M0 1L5-21M0 1L10-15' stroke='%23cf7f70' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M-9-15c2-4 5-5 8-5' stroke='%23fff' stroke-width='1.4' fill='none' stroke-linecap='round' opacity='.55'/%3E%3C/g%3E%3Cg transform='translate(107 75) rotate(14) scale(0.62)'%3E%3Cpath d='M0-14c2 0 3 6 5 8s9 1 9 3-6 5-7 7 3 9 1 10-6-4-8-4-6 5-8 4 2-8 1-10-7-5-7-7 7-1 9-3 3-8 5-8z' fill='%23d9764f'/%3E%3Cpath d='M0-14c2 0 3 6 5 8s9 1 9 3c-5 0-9 3-14 4z' fill='%23ee9a6c'/%3E%3Cg fill='%23ffd9b4'%3E%3Ccircle cx='0' cy='-8' r='1'/%3E%3Ccircle cx='7' cy='-2' r='1'/%3E%3Ccircle cx='-7' cy='-2' r='1'/%3E%3Ccircle cx='4' cy='8' r='1'/%3E%3Ccircle cx='-4' cy='8' r='1'/%3E%3Ccircle r='1.2'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(103 86) rotate(-8) scale(0.5)'%3E%3Cpath d='M-14 3C-8-8 4-10 10-5c5 4 4 11-2 12C0 8-8 6-14 3z' fill='%23f0dcc0'/%3E%3Cpath d='M-14 3c7 1 14 4 22 4 5-1 6-6 4-9 0 4-4 6-9 6-6 0-11-1-17-1z' fill='%23c99f78'/%3E%3Cpath d='M-6-3c3 2 3 6 1 8M0-7c4 3 4 9 1 13' stroke='%23b98860' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3C/g%3E%3Cg fill='%23b98a58'%3E%3Cellipse cx='27' cy='84' rx='3' ry='1.8'/%3E%3Cellipse cx='91' cy='79' rx='2.2' ry='1.3'/%3E%3C/g%3E%3Cg fill='%23e9f5ea' opacity='.6'%3E%3Ccircle cx='16' cy='22' r='2.6'/%3E%3Ccircle cx='22' cy='14' r='1.5'/%3E%3Ccircle cx='104' cy='28' r='2'/%3E%3C/g%3E%3C/svg%3E");
+}
+.bqc.tr-pl,
+.bqc.tr-ob {
+  background: var(--sable) center bottom / cover, #6f4227;
+}
+.bqc.tr-pl .bqn,
+.bqc.tr-ob .bqn {
+  text-shadow: 0 1px 2px rgba(50, 24, 8, 0.75), 0 0 6px rgba(50, 24, 8, 0.45);
+}
 .bqtg {
   position: absolute;
   top: 7px;
@@ -241964,7 +242320,7 @@ body:has(.bqkpop) #gtoast {
   z-index: 9100;
 }
 
-/* v1750 (demandé) : grilles en défilement vertical (boutique, inventaire, jardins), onglets Animaux marins et Mon aquarium */
+/* v1750 (demandé) : grilles en défilement vertical (boutique, inventaire, jardins), onglet Mon aquarium */
 .bq .bqg {
   grid-auto-flow: row;
   grid-template-rows: none;
@@ -241988,10 +242344,10 @@ body:has(.bqkpop) #gtoast {
 .bq .bqrl:not(:has(.bqft)) {
   padding: 0;
 }
-.bqbg.t-mar {
-  --l: 170, 250, 225;
-  --h1: #23879a;
-  --h2: #1f6490;
+.bqbg.t-cur {
+  --l: 225, 250, 170;
+  --h1: #2f8f72;
+  --h2: #22657c;
 }
 .bqbg.t-aq {
   --l: 200, 230, 255;
@@ -242104,8 +242460,25 @@ body:has(.bqkpop) #gtoast {
 #aqsh .bqcorps > .bqhaut + .bqgw {
   margin-top: 6px;
 }
+/* v2042 : Trouvailles n'a que 3 filtres : leurs noms restent visibles */
+.bqs[data-tab="cur"] .bqft em {
+  display: block;
+}
+@media (max-width: 359px) {
+  .bqs[data-tab="cur"] .bqft button {
+    gap: 4px;
+  }
+  .bqs[data-tab="cur"] .bqft button b {
+    width: 26px;
+    height: 26px;
+  }
+  .bqs[data-tab="cur"] .bqft em {
+    font-size: 11.5px;
+    padding-right: 5px;
+  }
+}
 </style><script id="aqbq2j">/* Nouvelle boutique de l'aquarium (étape 6, déc. 2026 ; maquette validée par l'utilisateur : mélange A + C).
-   Feuille qui monte du bas, 5 sections en bulles illustrées (Poissons, Décors, Plantes et coraux, Spéciaux, Packs),
+   Feuille qui monte du bas, 5 sections en bulles illustrées (Poissons, Décorations, Trouvailles, Spéciaux, Packs),
    fond qui change de teinte et de motif selon la section, cartes sur 3 rangées (2 en tablette) qui défilent
    vers la droite sans pages, fond de l'aquarium d'origine derrière chaque carte, tri en bas par aquarium
    (ou par catégorie dans Spéciaux). À l'ouverture, la boutique se place sur les derniers objets débloqués.
@@ -242113,7 +242486,7 @@ body:has(.bqkpop) #gtoast {
    Les jardins gardent l'ancienne boutique. Mode calme : fondus seulement, motifs immobiles. */
 (() => {
   if (typeof aqPanel !== "function") return;
-  const SHOP = ["fish", "deco", "mar", "spe", "pack"]; /* v1750 : plantes et coraux fusionnés dans Décorations, onglet Animaux marins */
+  const SHOP = ["fish", "deco", "cur", "spe", "pack"]; /* v2039 (demandé) : animaux marins dans Poissons, décors sans thème dans Trouvailles */
   const calme = () => document.body.classList.contains("calm");
   const jardin = () => !!document.querySelector(".aqfs.gdn");
 
@@ -242193,7 +242566,21 @@ body:has(.bqkpop) #gtoast {
   const cat = (x) =>
     x.sem ? "se" : x.pk ? "pk" : x.pe || x.ch ? "pe" : x.lk || x.ev || x.ad || ["xmas", "winter"].includes(x.g) ? "no" : x.sl ? "hi" : x.gl || x.xx ? "ga" : "no";
   const niveau = () => (window.AQXP ? AQXP.niveau().L : 1);
-  const marin = (x) => (typeof aqFC === "function" ? "mar" === aqFC(x) : !!x.mar);
+  /* v2040 : décor « du thème » (onglet Décorations) = dans l'harmonie d'un aquarium (AQHARM) sans être dans AQHORS
+     (plantes, coraux, patinoire), voir themes.js. Tous les autres vont dans Trouvailles, sans rien à déclarer. */
+  let AVT = null;
+  const duTheme = (x) => {
+    if (!window.AQHARM) return !0;
+    AVT || (AVT = new Set(Object.values(AQHARM).flat().filter((i) => !(window.AQHORS || []).includes(i))));
+    return AVT.has(x.id);
+  };
+  /* v2042 (demandé) : Trouvailles, même fond de sable pour toutes les cartes (CSS .tr-pl, .tr-ob) et filtre par genre */
+  const TRV = [
+    ["pl", "Plantes et coraux", "corail", ["#ffd0dc", "#d8688c"]],
+    ["ob", "Objets", "canard", ["#dff5b0", "#5fae4a"]],
+  ];
+  const genre = (x) => "tr-" + ((window.AQPLANTES || []).includes(x.id) ? "pl" : "ob");
+  const PRE = { spe: "s-", cur: "tr-" };
 
   /* état d'un objet : null = caché ; sinon {k: buy|own|lk|pack, txt, sil, nom} */
   function etat(x, t, e) {
@@ -242247,7 +242634,7 @@ body:has(.bqkpop) #gtoast {
   const TABS = [
     ["fish", "Poissons", () => FS("rouge"), ["#ffe08a", "#f39a3a"]],
     ["deco", "Décorations", () => DS("chateau"), ["#9fe0ff", "#3a86d6"]],
-    ["mar", "Animaux marins", () => FS("tortue"), ["#a8f0e0", "#2aa08e"]],
+    ["cur", "Trouvailles", () => DS("canard"), ["#dff5b0", "#5fae4a"]],
     ["spe", "Spéciaux", () => STAR, ["#e0c6ff", "#8a5ee0"]],
     ["pack", "Packs", () => GIFT, ["#ffc2d4", "#e2587e"]],
   ];
@@ -242305,8 +242692,20 @@ body:has(.bqkpop) #gtoast {
       )}</g></svg>`,
   };
 
-  MOT.mar = MOT.pco;
-  TOP.mar = TOP.pco;
+  /* Trouvailles : montgolfières, notes et parapluies à la dérive */
+  MOT.cur = () =>
+    `<svg viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice"><g class="bqm-nage" fill="#f4ffd8">${R(
+      [[300, 14, 1, 0], [196, 74, 0.6, 1], [22, 596, 0.9, 2], [330, 560, 1.15, 0], [210, 634, 0.8, 1], [120, 652, 0.6, 2]],
+      ([x, y, k, f]) =>
+        `<g transform="translate(${x} ${y}) scale(${k})" opacity=".2">${
+          [
+            '<path d="M20 0c13 0 21 9 21 20 0 10-9 17-13 25H12C8 37-1 30-1 20-1 9 7 0 20 0zM13 49h14v3H13zM14 54h12v8a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3z"/>',
+            '<path d="M12 4l24-4v30a7 6 0 1 1-4-5V10L16 13v23a7 6 0 1 1-4-5z"/>',
+            '<path d="M0 24C2 8 12 0 24 0s22 8 24 24c-4-4-10-4-13 0-3-4-8-4-11 0-3-4-8-4-11 0-3-4-9-4-13 0zM22.5 24h3v20a7 7 0 0 1-14 0h3a4 4 0 0 0 8 0z"/>',
+          ][f]
+        }</g>`,
+    )}</g></svg>`;
+  TOP.cur = TOP.pco;
   MOT.aq = MOT.deco;
   TOP.aq = TOP.fish;
 
@@ -242344,7 +242743,7 @@ body:has(.bqkpop) #gtoast {
   };
 
   /* ---------- état de la boutique ---------- */
-  const S = { tab: "fish", f: { fish: "t", deco: "t", mar: "t", spe: "t" }, sx: {}, frais: 0 };
+  const S = { tab: "fish", f: { fish: "t", deco: "t", cur: "t", spe: "t" }, sx: {}, frais: 0 };
   window.BQ = S;
 
   function cartes(tab, e) {
@@ -242363,9 +242762,9 @@ body:has(.bqkpop) #gtoast {
       const RG = { buy: 0, own: 1, pack: 2, lk: 3 };
       return L.map((o, i) => [o, i]).sort((a, b) => RG[a[0].et.k] - RG[b[0].et.k] || a[1] - b[1]).map(([o]) => o);
     }
-    if ("fish" === tab || "mar" === tab)
-      FISH.filter((x) => !speF(x) && ("mar" === tab) === marin(x)).forEach((x) => add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f")));
-    else DECO.filter((x) => !speD(x)).forEach((x) => add(x, "d", etat(x, "d", e), "m-" + theme(x, "d"), NMT[theme(x, "d")], lvl(x, "d")));
+    if ("fish" === tab)
+      FISH.filter((x) => !speF(x)).forEach((x) => add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f")));
+    else DECO.filter((x) => !speD(x) && ("deco" === tab) === duTheme(x)).forEach((x) => add(x, "d", etat(x, "d", e), "cur" === tab ? genre(x) : "m-" + theme(x, "d"), NMT[theme(x, "d")], lvl(x, "d")));
     return ordre(L);
   }
   /* v1750 (demandé) : en haut, les derniers objets débloqués puis les 1 à 3 à venir (verrouillés, niveau + 2 au plus),
@@ -242399,6 +242798,10 @@ body:has(.bqkpop) #gtoast {
         ks.map(([k, nm, f, c]) => [k, nm, `<b class="spc" style="--c1:${c[0]};--c2:${c[1]}">${f.indexOf("d:") ? FS(f) : DS(f.slice(2))}</b>`]),
       );
     }
+    if ("cur" === tab)
+      return [["t", "Tout", '<b class="all"></b>']].concat(
+        TRV.filter(([k]) => L.some((o) => o.m === "tr-" + k)).map(([k, nm, d, c]) => [k, nm, `<b class="spc" style="--c1:${c[0]};--c2:${c[1]}">${DS(d)}</b>`]),
+      );
     const ms = TH.filter(([m]) => L.some((o) => o.m === "m-" + m));
     return [["t", "Tout", '<b class="all"></b>']].concat(ms.map(([m, nm]) => [m, nm, `<b class="vg m-${m}"></b>`]));
   }
@@ -242652,7 +243055,7 @@ ${pkAchat(k, 1)}
       F = filtres(tab, tous);
     F.some(([k]) => k === S.f[tab]) || (S.f[tab] = "t");
     const fk = S.f[tab],
-      L = "t" === fk ? tous : tous.filter((o) => o.m === ("spe" === tab ? "s-" : "m-") + fk);
+      L = "t" === fk ? tous : tous.filter((o) => o.m === (PRE[tab] || "m-") + fk);
     const old = C.querySelector(".bqg"),
       memeVue = old && old.dataset.v === tab + ":" + fk && !S.frais,
       sx = memeVue ? old.scrollTop : 0;
@@ -242759,7 +243162,7 @@ ${pkAchat(k, 1)}
   const IVT = [
     ["fish", "Poissons", () => FS("rouge"), ["#ffe08a", "#f39a3a"], "fish", "bqit"],
     ["deco", "Décorations", () => DS("chateau"), ["#9fe0ff", "#3a86d6"], "deco", "bqit"],
-    ["mar", "Animaux marins", () => FS("tortue"), ["#a8f0e0", "#2aa08e"], "mar", "bqit"],
+    ["cur", "Trouvailles", () => DS("canard"), ["#dff5b0", "#5fae4a"], "cur", "bqit"],
     ["spe", "Spécial", () => STAR, ["#e0c6ff", "#8a5ee0"], "spe", "bqit"],
     ["aq", "Mon aquarium", () => HUB, ["#bfe6ff", "#3f7fcf"], "aq", "bqit"],
   ];
@@ -242772,7 +243175,7 @@ ${pkAchat(k, 1)}
     vignettes(1);
     const e = aqRead(),
       nm = aqNames(e),
-      tous = { fish: [], deco: [], mar: [], spe: [], aq: [] };
+      tous = { fish: [], deco: [], cur: [], spe: [], aq: [] };
     /* v1794 : un poisson de pack possédé mais absent du catalogue (pack non encore reconnu au chargement) y est remis */
     Object.keys(e.f).forEach((id) => {
       if (!e.f[id] || FISH.some((x) => x.id === id)) return;
@@ -242782,12 +243185,12 @@ ${pkAchat(k, 1)}
     FISH.filter((x) => e.f[x.id]).forEach((x) => {
       const aw = e.f[x.id].on ? null : ailleurs("f", x.id),
         s = e.f[x.id].on ? "here" : aw ? "away" : "stored";
-      tous[speF(x) ? "spe" : marin(x) ? "mar" : "fish"].push({ x, t: "f", s, aw, nom: nm[x.id] || x.n, m: speF(x) ? "s-" + cat(x) : "m-" + theme(x, "f"), lv: lvl(x, "f") });
+      tous[speF(x) ? "spe" : "fish"].push({ x, t: "f", s, aw, nom: nm[x.id] || x.n, m: speF(x) ? "s-" + cat(x) : "m-" + theme(x, "f"), lv: lvl(x, "f") });
     });
     DECO.filter((x) => void 0 !== e.d[x.id]).forEach((x) => {
       const aw = e.d[x.id] ? null : ailleurs("d", x.id),
         s = e.d[x.id] ? "here" : aw ? "away" : "stored";
-      tous[speD(x) ? "spe" : "deco"].push({ x, t: "d", s, aw, nom: x.n, c: (e.dc && e.dc[x.id]) || 0, m: speD(x) ? "s-" + cat(x) : "m-" + theme(x, "d"), lv: lvl(x, "d") });
+      tous[speD(x) ? "spe" : duTheme(x) ? "deco" : "cur"].push({ x, t: "d", s, aw, nom: x.n, c: (e.dc && e.dc[x.id]) || 0, m: speD(x) ? "s-" + cat(x) : duTheme(x) ? "m-" + theme(x, "d") : genre(x), lv: lvl(x, "d") });
     });
     tous[IV.tab] || (IV.tab = "fish");
     const C = coque("bqi", "Inventaire", IVT, IV.tab);
@@ -242804,7 +243207,7 @@ ${pkAchat(k, 1)}
     const O = { here: 0, stored: 1, away: 2 },
       vus = L.filter((o) => "all" === IV.f || o.s === IV.f).sort((a, b) => O[a.s] - O[b.s] || b.lv - a.lv);
     /* décorations : déplacer / remettre (les chiffres de l'aquarium sont dans l'onglet « Mon aquarium ») */
-    const haut = "deco" === IV.tab ? `<div class="bqhaut"><div class="bqia">${DEPL(e)}</div></div>` : "",
+    const haut = "deco" === IV.tab || "cur" === IV.tab ? `<div class="bqhaut"><div class="bqia">${DEPL(e)}</div></div>` : "",
       h0 = C.querySelector(".bqhaut");
     h0 ? (haut ? (h0.outerHTML = haut) : h0.remove()) : haut && C.insertAdjacentHTML("afterbegin", haut);
     const cartesH = vus
@@ -242959,7 +243362,7 @@ ${pkAchat(k, 1)}
     const _o = aqOpenSh;
     aqOpenSh = function (k) {
       const sh = $("#aqsh");
-      sh && !sh.classList.contains("open") && SHOP.includes(k) && ((S.frais = 1), (S.f = { fish: "t", deco: "t", mar: "t", spe: "t" }));
+      sh && !sh.classList.contains("open") && SHOP.includes(k) && ((S.frais = 1), (S.f = { fish: "t", deco: "t", cur: "t", spe: "t" }));
       /* v1794 : l'inventaire rouvre sur « Tout » (un tri « Ici » gardé cachait des poissons possédés) */
       sh && !sh.classList.contains("open") && "inv" === k && ((IV.f = "all"), (IV.arm = null));
       SHOP.includes(k) && !jardin() && vignettes(1);
@@ -259970,7 +260373,7 @@ body.calm .ctm-ouv.on .ctm-oruban {
     if (!audio()) return;
     try {
       const n = AC.currentTime + 0.005,
-        v = M && M.lent ? 0.55 : 1;
+        v = M && M.lent ? 0.88 : 1.6;
       if (type === "prise") {
         // La bouteille sort de l'eau (goutte qui remonte), puis deux petits tintements de verre.
         ton(n, 300, 620, 0.12, 0.05 * v, 0.04);
@@ -259999,7 +260402,7 @@ body.calm .ctm-ouv.on .ctm-oruban {
         // Le parchemin se déroule : petits froissements irréguliers.
         let t = n;
         for (let i = 0; i < 7; i++) {
-          souffle(t, "bandpass", 2600 + Math.random() * 2400, 2200, 0.8, (0.018 + Math.random() * 0.02) * v, 0.02 + Math.random() * 0.02, 0.15);
+          souffle(t, "bandpass", 2600 + Math.random() * 2400, 2200, 0.8, (0.034 + Math.random() * 0.036) * v, 0.02 + Math.random() * 0.02, 0.15);
           t += 0.05 + Math.random() * 0.06;
         }
       } else if (type === "note") {

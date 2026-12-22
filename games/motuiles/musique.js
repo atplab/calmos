@@ -183,7 +183,7 @@ var mtMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.8 : 0, AC.currentTime, 1);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 1.54 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&

@@ -329,9 +329,14 @@ var prMu = {
   sw(e) {
     this.nk = e || 0;
   },
+  /* niveau de chaque chapitre (0 = prologue) : ils s'entendent tous pareil */
+  NV: [0.6, 0.81, 0.56, 0.56, 0.84, 0.51, 0.9, 0.86, 0.86, 0.62, 0.52],
+  nv() {
+    this.L && AC && this.L.out.gain.setTargetAtTime(this.NV[this.nk] || 0.7, AC.currentTime, 1.2);
+  },
   bar(t) {
     (null !== this.ck && this.ck === this.nk) ||
-      ((this.ck = this.nk), (this.th = prTheme(this.ck)), (this.n = 0));
+      ((this.ck = this.nk), (this.th = prTheme(this.ck)), (this.n = 0), this.nv());
     const T = this.th,
       n = this.n++,
       c = T.CH[n % 8],
@@ -384,7 +389,7 @@ var prMu = {
           (this.n = 0),
           (this.ck = null),
           this.build(),
-          this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(0.9, AC.currentTime, 1.2),
+          this.L && void 0 !== AC && AC && this.nv(),
           this.loop())
         : (clearTimeout(this.T),
           this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(0, AC.currentTime, 0.6)),

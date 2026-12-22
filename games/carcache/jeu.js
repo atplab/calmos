@@ -150,6 +150,7 @@
         t: 0,
         rep: 0,
         off: 0,
+        nv: 1.29,
         E: 0.3125,
         pz(e, t, a, s, n) {
           const o = AC,

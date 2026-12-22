@@ -1708,7 +1708,7 @@ var kzMu = {
   },
   style(e) {
     const t = "fe" === e ? "fe" : "p2" === e ? "p2" : "pe" === e ? "pe" : 2 === e ? "su" : e ? "hd" : "bu";
-    t !== this.k && ((this.k = t), (this.s = 0), (this.t = 0));
+    t !== this.k && ((this.k = t), (this.s = 0), (this.t = 0), this.vol(prefs().music));
   },
   nb() {
     if (!this._nb) {
@@ -2010,7 +2010,7 @@ var kzMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? { bu: 0.96, hd: 0.7, su: 0.8, pe: 1.03, p2: 1.21, fe: 1.9 }[this.k] || 0.9 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&

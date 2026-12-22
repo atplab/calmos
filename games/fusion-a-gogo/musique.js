@@ -220,11 +220,12 @@ var fgMu = {
     (clearTimeout(this.T),
       this.on &&
         (!this.L && void 0 !== AC && AC && (this.build(), apply()),
+        this.nvm !== this.md() && ((this.nvm = this.md()), this.vol(prefs().music)),
         this.L && (!document.hidden || bgOn()) && prefs().music && this.tick(),
         (this.T = setTimeout(() => this.loop(), 120))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.75 : 0, AC.currentTime, 1);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? { e: 2, o: 1.55 }[this.md()] || 1.7 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&

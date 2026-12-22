@@ -38,6 +38,30 @@
       rgba(100, 84, 50, calc(var(--dt, 0) * 0.44))
     );
 }
+/* la nuit (v2043), l'eau sale et le filtre prennent la teinte du monde (--sn1 à --sn4, nuit.js) au lieu de griser */
+.tank:not([data-ph="day"]) > .aq3t {
+  --nk: calc((1 - var(--sun, 1)) * 100%);
+  background:
+    radial-gradient(ellipse 82% 74% at 50% 46%, rgba(0, 0, 0, 0) 54%, rgba(4, 26, 46, 0.46) 100%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, color-mix(in srgb, var(--sn3, #5ca834) var(--nk), #5ca834) calc(var(--gr, 0) * 42%), transparent),
+      color-mix(in srgb, color-mix(in srgb, var(--sn4, #22662a) var(--nk), #22662a) calc(var(--gr, 0) * 60%), transparent)
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, color-mix(in srgb, var(--sn1, #968454) var(--nk), #968454) calc(var(--dt, 0) * 30%), transparent),
+      color-mix(in srgb, color-mix(in srgb, var(--sn2, #645432) var(--nk), #645432) calc(var(--dt, 0) * 44%), transparent)
+    );
+}
+/* le voile de nuit est peint dans l'eau 3D (voileN) ; en attendant la 3D, le fond du bassin est déjà à la couleur de la nuit */
+.tank.g3 > .skn {
+  display: none;
+}
+.aqfs:not(.gdn) .tank.g3:not([data-ph="day"]) {
+  --nk: calc((1 - var(--sun, 1)) * 88%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--n2, #3068ac) var(--nk), var(--w1, #2a7fae)), color-mix(in srgb, #0c2f4a var(--nk), var(--w2, #0d3552)));
+}
 .tank > .aq3f {
   z-index: 6;
 }
@@ -49,7 +73,7 @@
 }
 /* lisibilité des poissons 2D sur le nouveau fond : léger liseré clair + ombre douce */
 .tank.g3on .fx .fi > svg {
-  filter: brightness(var(--br, 1)) saturate(calc(0.7 + 0.3 * var(--sun, 1)))
+  filter: brightness(var(--br, 1)) saturate(calc(1.12 - 0.12 * var(--sun, 1)))
     drop-shadow(0 0 1.2px rgba(235, 250, 255, 0.55)) drop-shadow(0 3px 4px rgba(0, 22, 40, 0.32));
 }
 .tank > .a3l {

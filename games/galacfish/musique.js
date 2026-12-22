@@ -548,6 +548,7 @@ var gfMu = {
     }
   },
   tick() {
+    this.nvI !== !!this.I && ((this.nvI = !!this.I), this.vol(prefs().music));
     this.I ? this.tickB() : ((this.pb = 0), this.tickW());
   },
   loop() {
@@ -561,7 +562,7 @@ var gfMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? (this.I ? 1.6 : 0.39) : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&

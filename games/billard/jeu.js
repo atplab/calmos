@@ -363,29 +363,29 @@ function biClack(v) {
   // Choc de deux billes en résine : clic sec + deux résonances aiguës très courtes
   const k = Math.min(1, v / 2500),
     f = 3300 + Math.random() * 500;
-  biTone(f, 0.12 + k * 0.45, 0.035);
-  biTone(f * 1.63, 0.06 + k * 0.25, 0.02);
-  biNoise(6000, 0.05 + k * 0.2, 0.006);
+  biTone(f, 0.16 + k * 0.24, 0.035);
+  biTone(f * 1.63, 0.08 + k * 0.13, 0.02);
+  biNoise(6000, 0.07 + k * 0.1, 0.006);
 }
 function biCush(v) {
   if (biMute) return;
   // Bande en caoutchouc : coup sourd dont le son descend, un peu de frottement du drap
   const k = Math.min(1, v / 3000);
-  biTone(150, 0.08 + k * 0.5, 0.09, 0, 85);
-  biNoise(500, 0.03 + k * 0.15, 0.05);
+  biTone(150, 0.12 + k * 0.3, 0.09, 0, 85);
+  biNoise(500, 0.05 + k * 0.09, 0.05);
 }
 function biThud() {
   if (biMute) return;
   // Poche : la bille tombe (choc sourd), puis roule dans la gouttière (petits chocs qui s'éloignent)
-  biTone(120, 0.45, 0.16, 0, 70);
-  biNoise(300, 0.25, 0.1);
+  biTone(120, 0.3, 0.16, 0, 70);
+  biNoise(300, 0.17, 0.1);
   [0.11, 0.2, 0.27, 0.33].forEach((t, i) => biTone(900 + Math.random() * 200, 0.09 / (i + 1), 0.03, t));
 }
 // Pointe de la queue sur la blanche : « toc » de cuir sur résine
 function biTock(pow) {
-  biTone(1150, 0.15 + pow * 0.4, 0.03);
-  biTone(2600, 0.05 + pow * 0.2, 0.015);
-  biNoise(1800, 0.08 + pow * 0.2, 0.012);
+  biTone(1150, 0.18 + pow * 0.22, 0.03);
+  biTone(2600, 0.06 + pow * 0.11, 0.015);
+  biNoise(1800, 0.1 + pow * 0.11, 0.012);
 }
 function biStrike(p, cb) {
   BG.st = "strike";
@@ -1815,7 +1815,7 @@ function biBind() {
         if (k !== pd.k) {
           pd.k = k;
           vib(4);
-          biNoise(2400 + k * 120, 0.06, 0.012);
+          biNoise(2400 + k * 120, 0.4, 0.012);
         }
       }
       pw.classList.toggle("hot", BG.pow > 0.85);
@@ -1871,7 +1871,7 @@ function biBind() {
       if (Math.floor(off / 9) !== wh._k) {
         wh._k = Math.floor(off / 9);
         vib(3);
-        biNoise(4200, 0.05, 0.01);
+        biNoise(4200, 0.33, 0.01);
       }
       BG.aim += dy * 0.0011;
       biDraw();

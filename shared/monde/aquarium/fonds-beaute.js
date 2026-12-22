@@ -78,8 +78,8 @@
   }
   const css = document.createElement("style");
   css.textContent =
-    ".tank>.aq3r{opacity:0;transition:opacity .8s;mix-blend-mode:screen}.tank.g3on>.aq3r{opacity:1;animation:aq3rR 11s ease-in-out infinite alternate}" +
-    "@keyframes aq3rR{to{opacity:.78}}body.calm .tank>.aq3r{animation:none}.aqfs.gdn .tank>.aq3r,.tank:not(.g3)>.aq3r{display:none}";
+    ".tank>.aq3r{opacity:0;transition:opacity .8s;mix-blend-mode:screen}.tank.g3on>.aq3r{opacity:var(--sun,1);animation:aq3rR 11s ease-in-out infinite alternate}" +
+    "@keyframes aq3rR{to{opacity:calc(var(--sun,1)*.78)}}.tank[data-ph='night']>.aq3r{display:none}body.calm .tank>.aq3r{animation:none}.aqfs.gdn .tank>.aq3r,.tank:not(.g3)>.aq3r{display:none}";
   document.head.appendChild(css);
   let fait = "";
   setInterval(() => {

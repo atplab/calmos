@@ -531,19 +531,26 @@ h2.s {
   pointer-events: none;
 }
 .tank {
-  --br: calc(0.6 + 0.4 * var(--sun, 1));
+  --br: calc(0.8 + 0.2 * var(--sun, 1));
 }
+/* nuit en couleur (v2043) : le voile multiplie, il fonce sans griser ; --n1 à --n4 = teintes du monde (aquarium/nuit.js) */
 .tank .skn {
+  --nk: calc((1 - var(--sun, 1)) * 100%);
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 85% 70% at 50% 0, rgba(255, 150, 72, calc(var(--wm, 0) * 0.3)), transparent 70%),
-    linear-gradient(
-      180deg,
-      rgba(7, 14, 48, calc((1 - var(--sun, 1)) * 0.4)),
-      rgba(3, 6, 30, calc((1 - var(--sun, 1)) * 0.6))
-    );
+  mix-blend-mode: multiply;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--n1, #5a88c6) var(--nk), #fff),
+    color-mix(in srgb, var(--n2, #3068ac) var(--nk), #fff) 32%,
+    color-mix(in srgb, var(--n3, #264f8c) var(--nk), #fff) 66%,
+    color-mix(in srgb, var(--n4, #26467c) var(--nk), #fff)
+  );
+}
+.tank[data-ph="day"] .skn {
+  mix-blend-mode: normal;
+  background: none;
 }
 .tank .rays {
   opacity: calc(0.14 + 0.86 * var(--sun, 1));
@@ -553,6 +560,8 @@ h2.s {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  /* lueur orangée de l'aube et du crépuscule */
+  background: radial-gradient(ellipse 85% 70% at 50% 0, rgba(255, 150, 72, calc(var(--wm, 0) * 0.3)), transparent 70%);
 }
 .tank .stars {
   position: absolute;
@@ -579,7 +588,7 @@ h2.s {
 .tank .dc,
 .tank .fx svg,
 .tank .sand {
-  filter: brightness(var(--br, 1)) saturate(calc(0.7 + 0.3 * var(--sun, 1)));
+  filter: brightness(var(--br, 1)) saturate(calc(1.12 - 0.12 * var(--sun, 1)));
 }
 .tank .sand {
   position: absolute;

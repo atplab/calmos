@@ -78,6 +78,7 @@ var cnlMu = {
     d2.delayTime.value = 0.3;
     f2.gain.value = 0.3;
     w2.gain.value = 0.22;
+    fx.gain.value = 1.6;
     fx.connect(mg);
     fx.connect(d2);
     d2.connect(f2);
@@ -324,7 +325,7 @@ var cnlMu = {
     this.T = setTimeout(() => this.loop(), 100);
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 1.16 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     if ((e = !!e) === this.on) return;
@@ -397,7 +398,7 @@ var cnlMu = {
       this.resoudre(t + 0.25);
     } else if (k === "depart") {
       // Zeni quitte l'écluse : un clapotis long et doux (transition « Niveau suivant »)
-      this.eau(t, 0.9, 650, 260, 3, 0.035);
+      this.eau(t, 0.9, 650, 260, 3, 0.12);
     }
   },
   resoudre(t) {
