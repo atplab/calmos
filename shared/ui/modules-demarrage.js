@@ -546,6 +546,7 @@
                 ? "play" !== a.st ||
                   !a.S.some((e) => e.u === SO.uid) ||
                   ("room" === UN.scr && UN.room === e) ||
+                  (window.__rmDeja && __rmDeja(a.h, "hoho")) || // départ depuis un salon : il y entre déjà
                   t("hoho:go:" + a.id, "🃏", "HoHo", "La partie de HoHo a commencé", "hoho", e)
                 : t("hoho:inv:" + a.id, "🃏", "HoHo", s + " t’invite à une partie", "hoho", e);
             });

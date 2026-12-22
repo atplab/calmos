@@ -1580,6 +1580,42 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       (d || k >= n) && clearInterval(t);
     }, ms);
   };
+  /* v2065 : départ groupé. Ceux qui sont dans le salon entrent directement dans la partie : pendant le départ, socInv
+     (conversations.js) ne leur envoie plus d'invitation (ni message, ni bannière, ni notification). */
+  let rmDep = null;
+  window.__rmDeja = (u, g) => !!(rmDep && rmDep.g === g && Date.now() - rmDep.t < 3e4 && rmDep.u.includes(u));
+  /* la partie avec o est-elle à l'écran ? (ou un message d'erreur du jeu, à laisser voir) */
+  function rmPret(r, o) {
+    const g = r.g,
+      fini = (k) => k === "new" || k === "end" || k === "load";
+    if (g === "chess") return !!$("#chg") && CH.scr === "game" && CH.fid === o.u && !fini(chStat(o.u).k);
+    if (g === "draughts") return !!$("#dmg") && DM.scr === "game" && DM.fid === o.u && !fini(dmStat(o.u).k);
+    if (g === "scrabble") return SC.fid === o.u && (SC.scr !== "game" || !!SC.err[o.u] || !!($("#scg") && SC.G[o.u] && !SC.G[o.u].e));
+    if (g === "hoho") return UN.scr === "room" && UN.room === unGid([SO.uid, o.u]) && !!$("#ung") && (!!UN.err[UN.room] || !!(UN.g && UN.g.st === "play"));
+    if (g === "airhockey") return AH.code === rmAhCode(r) && !!$("#ahov");
+    if (g === "billard") return !!(BG && BG.on && BG.on.opp === o.u && BG.st !== "over");
+    return !0;
+  }
+  /* voile « C’est parti ! » entre le salon et la partie : cache le menu du jeu qui s'ouvre une seconde dessous */
+  function rmVoile(r, o) {
+    const v = document.createElement("div"),
+      t0 = Date.now();
+    v.className = "rmfs rmvo";
+    v.setAttribute("role", "status");
+    v.innerHTML = `<div class="rmvo-c"><i>${(RGI[r.g] || ["🎮"])[0]}</i><b>C’est parti !</b><small>${rmNom(r.g)}</small></div>`;
+    document.querySelectorAll(".rmvo").forEach((x) => x.remove());
+    document.body.appendChild(v);
+    const iv = setInterval(() => {
+      let ok = !1;
+      try {
+        ok = rmPret(r, o);
+      } catch (e) {}
+      if (!ok && Date.now() - t0 < 8e3 && v.isConnected) return;
+      clearInterval(iv);
+      v.classList.add("fin");
+      setTimeout(() => v.remove(), 260);
+    }, 100);
+  }
   const rmAhCode = (r) => ("rm" + RM.code + ((r.at || 0) % 1e6).toString(36)).toLowerCase();
   function rmHostX(r, o) {
     const g = r.g;
@@ -1624,12 +1660,12 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
           }
           return !1;
         },
-        700,
-        60,
+        250,
+        170,
       );
     } else if (g === "airhockey") {
       act.open("airhockey");
-      setTimeout(() => act.ahJoin(rmAhCode(r)), 500);
+      setTimeout(() => act.ahJoin(rmAhCode(r), o.u), 200);
     } else {
       act.open(g);
       if (g === "chess") setTimeout(() => act.chOpen(o.u), 200);
@@ -1682,7 +1718,9 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     {
       const m = document.getElementById("rmmd");
       m && m.remove();
+      act.rmInvX(); // « Inviter des amis » resté ouvert au départ
     }
+    rmDep = { g: r.g, u: r.p.map((p) => p.u), t: Date.now() };
     clearInterval(RM.hb);
     clearInterval(RM.cd);
     if (r.g === "carcache") return ccOnline(r);
@@ -1697,10 +1735,10 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       try {
         socInit();
       } catch (e) {}
-    gToast("Partie lancée depuis le salon " + RM.code);
+    rmVoile(r, o);
     if (r.g === "billard") {
       act.open("billard");
-      setTimeout(() => act.biOn && act.biOn(o.u), 600);
+      setTimeout(() => biOnline(o.u, r.h === env.uid ? "h" : "g"), 300); // l'hôte crée la table, l'invité l'attend
       return;
     }
     if (r.h === env.uid) {
@@ -2032,6 +2070,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
   }
   async function rmQuit(silent) {
     bwStop();
+    rmDep = null;
     const r = RM.r,
       env = RM.env,
       g = r && r.g;
@@ -2073,6 +2112,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
   }
   async function rmReturn(code) {
     bwStop();
+    rmDep = null;
     AVB.arreter();
     const env = await rmEnv();
     if (!env) return;
@@ -2218,6 +2258,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       },
       rmHome: () => {
         bwStop();
+        rmDep = null;
         if (CC.on) {
           CC.q = 1;
           act.ccQuit();

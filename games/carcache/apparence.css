@@ -584,6 +584,39 @@
   position: absolute;
   z-index: 0;
 }
+/* départ depuis le salon (v2065) : voile « C’est parti ! » jusqu'à ce que la partie soit à l'écran */
+.rmvo {
+  z-index: 9000;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.24s;
+}
+.rmvo.fin {
+  opacity: 0;
+  pointer-events: none;
+}
+.rmvo-c {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.rmvo-c i {
+  font-style: normal;
+  font-size: 54px;
+  line-height: 1.15;
+}
+.rmvo-c b {
+  font:
+    700 30px/1.15 Fraunces,
+    serif;
+}
+.rmvo-c small {
+  font-size: 16px;
+  font-weight: 700;
+}
 .rmfs .back {
   background: rgba(8, 30, 70, 0.6);
   color: #fff;

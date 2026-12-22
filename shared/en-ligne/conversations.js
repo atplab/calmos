@@ -454,9 +454,11 @@ async function cvSend(f, o) {
     return ((SO.cvErr = "Message non envoyé. " + scrWhy(e)), cvBot(), !1);
   }
 }
-/* c = code de la table (air hockey, v1986) : « Jouer » sur l'invitation rejoint directement la partie */
+/* c = code de la table (air hockey, v1986) : « Jouer » sur l'invitation rejoint directement la partie.
+   Départ depuis un salon (v2065) : pas d'invitation à ceux qui y sont déjà (__rmDeja, carcache/jeu.js). */
 function socInv(f, g, c) {
   try {
+    if (window.__rmDeja && window.__rmDeja(f, g)) return;
     f &&
       f !== SO.uid &&
       SOK.test(f) &&

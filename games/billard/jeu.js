@@ -1523,27 +1523,56 @@ function biOff(garder) {
     BG.on.un = null;
   }
 }
-async function biOnline(opp) {
+/* invité d'un salon : attend la partie en cours que l'hôte crée ou reprend (8 s au plus) */
+const biAttendre = (d, gid) =>
+  new Promise((res) => {
+    let un = null;
+    const fin = (r) => {
+        clearTimeout(tm);
+        res(r);
+        setTimeout(() => un && un(), 0);
+      },
+      tm = setTimeout(() => fin(null), 8e3);
+    un = d
+      .collection("sc")
+      .doc(gid)
+      .onSnapshot(
+        (s) => {
+          const r = s && s.exists ? biClean(s.data()) : null;
+          r && r.over < 0 && fin(r);
+        },
+        () => fin(null),
+      );
+  });
+/* sal (v2065) : partie lancée depuis un salon, « h » hôte ou « g » invité. L'hôte seul crée la table ; une ancienne
+   partie finie est remplacée par une nouvelle au lieu de se rouvrir sur son résultat. */
+async function biOnline(opp, sal) {
   if (!SOK.test(opp) || !SO.uid || !SO.got) return gToast("Connecte-toi d’abord dans l’onglet Social.");
   const d = await scrDb();
   if (!d) return gToast("Le jeu en ligne n’est pas disponible ici.");
   const p = [SO.uid, opp].sort(),
     gid = p.join("_") + "_bl";
   let r = null;
+  let bk0 = -1;
   try {
-    const s = await d.collection("sc").doc(gid).get();
-    s.exists && (r = biClean(s.data()));
+    "g" === sal && (r = await biAttendre(d, gid));
+    if (!r) {
+      const s = await d.collection("sc").doc(gid).get();
+      s.exists && (r = biClean(s.data()));
+    }
   } catch (e) {
     return gToast("Connexion impossible pour l’instant.");
   }
+  if (sal && "billard" !== cur) return; // parti ailleurs pendant l'attente
+  "h" === sal && r && r.over >= 0 && ((bk0 = 1 - r.bk), (r = null));
   biOff();
   biNew("online");
   const me = p.indexOf(SO.uid);
-  BG.on = { opp, p, me, gid, id: "", seq: 0, bk: me, sh: null, un: null };
+  BG.on = { opp, p, me, gid, id: "", seq: 0, bk: bk0 < 0 ? me : bk0, sh: null, un: null };
   if (r) biApply(r);
   else {
     BG.on.id = Math.random().toString(36).slice(2, 10);
-    BG.turn = me;
+    BG.turn = BG.on.bk;
     biPub();
   }
   biScreen();

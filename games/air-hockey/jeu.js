@@ -941,14 +941,17 @@ function ahNetInit(c) {
 /* Code d'un ami (v1986) : 5 caractères affichés, document Firestore ahr/ah<code>. */
 const ahCodeVu = (k) => (/^ah[a-z0-9]{5}$/.test(k) ? k.slice(2) : k).toUpperCase();
 async function ahHost(e, c) {
-  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : "ah" + AHNET.code5();
+  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : "ah" + AHNET.code5(),
+    sal = e && t === c; // départ depuis un salon (v2065) : l'ami arrive tout seul, pas d'invitation
   (ahNetEnd(),
     (AH.role = "h"),
     ahNetInit(t),
     (AH.fr = e),
     ahScreen(""),
     ahOv(
-      e
+      sal
+        ? `<h2>C’est parti !</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
+        : e
         ? `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
         : `<h2>Ton code</h2><p class="ahcode">${esc(ahCodeVu(t))}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
     ));
@@ -964,7 +967,7 @@ async function ahHost(e, c) {
           ((AH.hpT = performance.now()),
           "wait" === AH.S.st && ((AH.S.st = "cd"), (AH.S.cd = AHDT)),
           ahOv(""),
-          e && ahMark("", e));
+          e && !sal && ahMark("", e));
       },
       onEtat: (m) => {
         if (AH.code !== t || !m || "g" !== m.r || !Array.isArray(m.m)) return;
@@ -982,7 +985,7 @@ async function ahHost(e, c) {
     return void (AH.code === t && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : "")));
   }
   if (AH.code !== t || "h" !== AH.role) return void n.fermer();
-  ((AH.net = n), e && (ahMark(t, e), socInv(e, "airhockey", t)));
+  ((AH.net = n), e && !sal && (ahMark(t, e), socInv(e, "airhockey", t)));
 }
 async function ahGuestJoin(e, fr) {
   (ahNetEnd(), (AH.role = "g"), ahNetInit(e));

@@ -29304,6 +29304,39 @@ body:has(#gfw) .infd .infb {
   position: absolute;
   z-index: 0;
 }
+/* départ depuis le salon (v2065) : voile « C’est parti ! » jusqu'à ce que la partie soit à l'écran */
+.rmvo {
+  z-index: 9000;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.24s;
+}
+.rmvo.fin {
+  opacity: 0;
+  pointer-events: none;
+}
+.rmvo-c {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.rmvo-c i {
+  font-style: normal;
+  font-size: 54px;
+  line-height: 1.15;
+}
+.rmvo-c b {
+  font:
+    700 30px/1.15 Fraunces,
+    serif;
+}
+.rmvo-c small {
+  font-size: 16px;
+  font-weight: 700;
+}
 .rmfs .back {
   background: rgba(8, 30, 70, 0.6);
   color: #fff;
@@ -80764,27 +80797,56 @@ function biOff(garder) {
     BG.on.un = null;
   }
 }
-async function biOnline(opp) {
+/* invité d'un salon : attend la partie en cours que l'hôte crée ou reprend (8 s au plus) */
+const biAttendre = (d, gid) =>
+  new Promise((res) => {
+    let un = null;
+    const fin = (r) => {
+        clearTimeout(tm);
+        res(r);
+        setTimeout(() => un && un(), 0);
+      },
+      tm = setTimeout(() => fin(null), 8e3);
+    un = d
+      .collection("sc")
+      .doc(gid)
+      .onSnapshot(
+        (s) => {
+          const r = s && s.exists ? biClean(s.data()) : null;
+          r && r.over < 0 && fin(r);
+        },
+        () => fin(null),
+      );
+  });
+/* sal (v2065) : partie lancée depuis un salon, « h » hôte ou « g » invité. L'hôte seul crée la table ; une ancienne
+   partie finie est remplacée par une nouvelle au lieu de se rouvrir sur son résultat. */
+async function biOnline(opp, sal) {
   if (!SOK.test(opp) || !SO.uid || !SO.got) return gToast("Connecte-toi d’abord dans l’onglet Social.");
   const d = await scrDb();
   if (!d) return gToast("Le jeu en ligne n’est pas disponible ici.");
   const p = [SO.uid, opp].sort(),
     gid = p.join("_") + "_bl";
   let r = null;
+  let bk0 = -1;
   try {
-    const s = await d.collection("sc").doc(gid).get();
-    s.exists && (r = biClean(s.data()));
+    "g" === sal && (r = await biAttendre(d, gid));
+    if (!r) {
+      const s = await d.collection("sc").doc(gid).get();
+      s.exists && (r = biClean(s.data()));
+    }
   } catch (e) {
     return gToast("Connexion impossible pour l’instant.");
   }
+  if (sal && "billard" !== cur) return; // parti ailleurs pendant l'attente
+  "h" === sal && r && r.over >= 0 && ((bk0 = 1 - r.bk), (r = null));
   biOff();
   biNew("online");
   const me = p.indexOf(SO.uid);
-  BG.on = { opp, p, me, gid, id: "", seq: 0, bk: me, sh: null, un: null };
+  BG.on = { opp, p, me, gid, id: "", seq: 0, bk: bk0 < 0 ? me : bk0, sh: null, un: null };
   if (r) biApply(r);
   else {
     BG.on.id = Math.random().toString(36).slice(2, 10);
-    BG.turn = me;
+    BG.turn = BG.on.bk;
     biPub();
   }
   biScreen();
@@ -84813,14 +84875,17 @@ function ahNetInit(c) {
 /* Code d'un ami (v1986) : 5 caractères affichés, document Firestore ahr/ah<code>. */
 const ahCodeVu = (k) => (/^ah[a-z0-9]{5}$/.test(k) ? k.slice(2) : k).toUpperCase();
 async function ahHost(e, c) {
-  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : "ah" + AHNET.code5();
+  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : "ah" + AHNET.code5(),
+    sal = e && t === c; // départ depuis un salon (v2065) : l'ami arrive tout seul, pas d'invitation
   (ahNetEnd(),
     (AH.role = "h"),
     ahNetInit(t),
     (AH.fr = e),
     ahScreen(""),
     ahOv(
-      e
+      sal
+        ? `<h2>C’est parti !</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
+        : e
         ? `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
         : `<h2>Ton code</h2><p class="ahcode">${esc(ahCodeVu(t))}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
     ));
@@ -84836,7 +84901,7 @@ async function ahHost(e, c) {
           ((AH.hpT = performance.now()),
           "wait" === AH.S.st && ((AH.S.st = "cd"), (AH.S.cd = AHDT)),
           ahOv(""),
-          e && ahMark("", e));
+          e && !sal && ahMark("", e));
       },
       onEtat: (m) => {
         if (AH.code !== t || !m || "g" !== m.r || !Array.isArray(m.m)) return;
@@ -84854,7 +84919,7 @@ async function ahHost(e, c) {
     return void (AH.code === t && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : "")));
   }
   if (AH.code !== t || "h" !== AH.role) return void n.fermer();
-  ((AH.net = n), e && (ahMark(t, e), socInv(e, "airhockey", t)));
+  ((AH.net = n), e && !sal && (ahMark(t, e), socInv(e, "airhockey", t)));
 }
 async function ahGuestJoin(e, fr) {
   (ahNetEnd(), (AH.role = "g"), ahNetInit(e));
@@ -120204,7 +120269,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2064 · gs1317";
+const APPV = "v2065 · gs1318";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -128963,9 +129028,11 @@ async function cvSend(f, o) {
     return ((SO.cvErr = "Message non envoyé. " + scrWhy(e)), cvBot(), !1);
   }
 }
-/* c = code de la table (air hockey, v1986) : « Jouer » sur l'invitation rejoint directement la partie */
+/* c = code de la table (air hockey, v1986) : « Jouer » sur l'invitation rejoint directement la partie.
+   Départ depuis un salon (v2065) : pas d'invitation à ceux qui y sont déjà (__rmDeja, carcache/jeu.js). */
 function socInv(f, g, c) {
   try {
+    if (window.__rmDeja && window.__rmDeja(f, g)) return;
     f &&
       f !== SO.uid &&
       SOK.test(f) &&
@@ -130234,6 +130301,7 @@ const snow = (e) => {
                 ? "play" !== a.st ||
                   !a.S.some((e) => e.u === SO.uid) ||
                   ("room" === UN.scr && UN.room === e) ||
+                  (window.__rmDeja && __rmDeja(a.h, "hoho")) || // départ depuis un salon : il y entre déjà
                   t("hoho:go:" + a.id, "🃏", "HoHo", "La partie de HoHo a commencé", "hoho", e)
                 : t("hoho:inv:" + a.id, "🃏", "HoHo", s + " t’invite à une partie", "hoho", e);
             });
@@ -132054,6 +132122,42 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       (d || k >= n) && clearInterval(t);
     }, ms);
   };
+  /* v2065 : départ groupé. Ceux qui sont dans le salon entrent directement dans la partie : pendant le départ, socInv
+     (conversations.js) ne leur envoie plus d'invitation (ni message, ni bannière, ni notification). */
+  let rmDep = null;
+  window.__rmDeja = (u, g) => !!(rmDep && rmDep.g === g && Date.now() - rmDep.t < 3e4 && rmDep.u.includes(u));
+  /* la partie avec o est-elle à l'écran ? (ou un message d'erreur du jeu, à laisser voir) */
+  function rmPret(r, o) {
+    const g = r.g,
+      fini = (k) => k === "new" || k === "end" || k === "load";
+    if (g === "chess") return !!$("#chg") && CH.scr === "game" && CH.fid === o.u && !fini(chStat(o.u).k);
+    if (g === "draughts") return !!$("#dmg") && DM.scr === "game" && DM.fid === o.u && !fini(dmStat(o.u).k);
+    if (g === "scrabble") return SC.fid === o.u && (SC.scr !== "game" || !!SC.err[o.u] || !!($("#scg") && SC.G[o.u] && !SC.G[o.u].e));
+    if (g === "hoho") return UN.scr === "room" && UN.room === unGid([SO.uid, o.u]) && !!$("#ung") && (!!UN.err[UN.room] || !!(UN.g && UN.g.st === "play"));
+    if (g === "airhockey") return AH.code === rmAhCode(r) && !!$("#ahov");
+    if (g === "billard") return !!(BG && BG.on && BG.on.opp === o.u && BG.st !== "over");
+    return !0;
+  }
+  /* voile « C’est parti ! » entre le salon et la partie : cache le menu du jeu qui s'ouvre une seconde dessous */
+  function rmVoile(r, o) {
+    const v = document.createElement("div"),
+      t0 = Date.now();
+    v.className = "rmfs rmvo";
+    v.setAttribute("role", "status");
+    v.innerHTML = `<div class="rmvo-c"><i>${(RGI[r.g] || ["🎮"])[0]}</i><b>C’est parti !</b><small>${rmNom(r.g)}</small></div>`;
+    document.querySelectorAll(".rmvo").forEach((x) => x.remove());
+    document.body.appendChild(v);
+    const iv = setInterval(() => {
+      let ok = !1;
+      try {
+        ok = rmPret(r, o);
+      } catch (e) {}
+      if (!ok && Date.now() - t0 < 8e3 && v.isConnected) return;
+      clearInterval(iv);
+      v.classList.add("fin");
+      setTimeout(() => v.remove(), 260);
+    }, 100);
+  }
   const rmAhCode = (r) => ("rm" + RM.code + ((r.at || 0) % 1e6).toString(36)).toLowerCase();
   function rmHostX(r, o) {
     const g = r.g;
@@ -132098,12 +132202,12 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
           }
           return !1;
         },
-        700,
-        60,
+        250,
+        170,
       );
     } else if (g === "airhockey") {
       act.open("airhockey");
-      setTimeout(() => act.ahJoin(rmAhCode(r)), 500);
+      setTimeout(() => act.ahJoin(rmAhCode(r), o.u), 200);
     } else {
       act.open(g);
       if (g === "chess") setTimeout(() => act.chOpen(o.u), 200);
@@ -132156,7 +132260,9 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     {
       const m = document.getElementById("rmmd");
       m && m.remove();
+      act.rmInvX(); // « Inviter des amis » resté ouvert au départ
     }
+    rmDep = { g: r.g, u: r.p.map((p) => p.u), t: Date.now() };
     clearInterval(RM.hb);
     clearInterval(RM.cd);
     if (r.g === "carcache") return ccOnline(r);
@@ -132171,10 +132277,10 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       try {
         socInit();
       } catch (e) {}
-    gToast("Partie lancée depuis le salon " + RM.code);
+    rmVoile(r, o);
     if (r.g === "billard") {
       act.open("billard");
-      setTimeout(() => act.biOn && act.biOn(o.u), 600);
+      setTimeout(() => biOnline(o.u, r.h === env.uid ? "h" : "g"), 300); // l'hôte crée la table, l'invité l'attend
       return;
     }
     if (r.h === env.uid) {
@@ -132506,6 +132612,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
   }
   async function rmQuit(silent) {
     bwStop();
+    rmDep = null;
     const r = RM.r,
       env = RM.env,
       g = r && r.g;
@@ -132547,6 +132654,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
   }
   async function rmReturn(code) {
     bwStop();
+    rmDep = null;
     AVB.arreter();
     const env = await rmEnv();
     if (!env) return;
@@ -132692,6 +132800,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       },
       rmHome: () => {
         bwStop();
+        rmDep = null;
         if (CC.on) {
           CC.q = 1;
           act.ccQuit();
@@ -184780,6 +184889,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "c", "🎮", "Salons : quand l’hôte lance la partie, tout le groupe arrive directement dans le jeu, sans invitation à accepter."],
     ["2026-12-22", "n", "⭐", "Zeni : crée le tien ! Choisis sa couleur, son motif, ce qui brille au bout de son antenne, ses accessoires et même un petit animal marin de ton aquarium comme compagnon. Tu le retrouves dans les histoires et les jeux, et plein de choses se gagnent en jouant. Son bouton « Chez Zeni » est sur la page Jeux : tu l’habilles et tu vois ses quêtes.", "Zeni"],
     ["2026-12-22", "c", "🏒", "Air hockey en ligne : quand vos deux téléphones n’arrivent pas à se relier, le message le dit clairement, avec un petit détail sur le réseau."],
     ["2026-12-22", "c", "🐟", "Galacfish : la course en ligne est retirée pour l’instant. Les niveaux, le mode zen, le mode infini et le classement restent."],
