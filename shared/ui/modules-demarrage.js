@@ -19,6 +19,7 @@
       !0,
     );
     const bkH = () => {
+      if (e("#zjo")) return (ZJE.retour(), !0);
       if (e("#aqsh.open")) return (aqShut(), !0);
       if (e("#plo:not(.out)")) return (act.plx(), !0);
       {

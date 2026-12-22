@@ -1,0 +1,40 @@
+/* Couleurs, étoiles et accessoires dessinés des Zeni : partagés par le public du quiz (games/quiz/plateau.js) et le Zeni
+   du joueur (shared/ui/zeni-joueur.js). Repère : pieds en 0,0, corps de y = -39 à -2, yeux en ±5,8 ; -23. */
+const ZPAL = {
+  corps: ["#b9acec", "#93d8bc", "#f0b08e", "#9cc4ec", "#eea2c4", "#e8c878", "#a8a8c8", "#8fd4e0", "#d0a0e8", "#f4a0a0", "#b8d880", "#e0b4f4"],
+  clair: ["#ece6ff", "#dff8ee", "#ffe9dc", "#e2f1ff", "#ffe4f0", "#fff4d6", "#e8e8f4", "#dcf6fa", "#f4e4ff", "#ffe2e2", "#eef8d8", "#f8eaff"],
+  etoiles: [["#fff6c2", "#ffc83d"], ["#ffe0f0", "#ff7ab0"], ["#dcfbff", "#4fd0f0"], ["#e4ffd8", "#6ad050"], ["#f0e4ff", "#a07aff"], ["#ffe6cc", "#ff9a3c"], ["#ffffff", "#c8d0e0"], ["#ffe8e8", "#ff5a5a"]],
+};
+const ZACC = {
+  taches:c=>`<g fill="${c}" opacity=".7"><circle cx="-4" cy="-34" r="1.5"/><circle cx="3" cy="-36" r="1.2"/><circle cx="7.5" cy="-31" r="1.6"/><circle cx="-9" cy="-29" r="1.1"/></g>`,
+  noeud:()=>`<path d="M-9 -38l-6 -4v8zM-9 -38l6 -4v8z" fill="#ff6a8a"/><circle cx="-9" cy="-38" r="1.8" fill="#e04a6a"/>`,
+  lunettes:()=>`<circle cx="-5.8" cy="-23" r="4" fill="none" stroke="#3a3f6a" stroke-width="1.3"/><circle cx="5.8" cy="-23" r="4" fill="none" stroke="#3a3f6a" stroke-width="1.3"/><path d="M-1.8 -23h3.6" stroke="#3a3f6a" stroke-width="1.3"/>`,
+  casquette:()=>`<path d="M-11 -33q11 -12 22 0z" fill="#3f8fe0"/><path d="M8 -33q8 0 10 2h-10z" fill="#2f6fb8"/>`,
+  echarpe:()=>`<path d="M-13 -9q13 5 26 0v4q-13 5 -26 0z" fill="#ff8a5a"/><path d="M6 -6l3 9h-4l-2 -8z" fill="#e06a3a"/>`,
+  casque:()=>`<path d="M-15 -20q0 -22 15 -22t15 22" fill="none" stroke="#5a5f7a" stroke-width="2.2"/><rect x="-17.5" y="-24" width="5" height="9" rx="2.4" fill="#ff7a6a"/><rect x="12.5" y="-24" width="5" height="9" rx="2.4" fill="#ff7a6a"/>`,
+  fleur:()=>`<g transform="translate(9 -36)"><circle r="2.2" cy="-2.6" fill="#fff"/><circle r="2.2" cx="2.5" fill="#fff"/><circle r="2.2" cy="2.6" fill="#fff"/><circle r="2.2" cx="-2.5" fill="#fff"/><circle r="1.8" fill="#ffc83d"/></g>`,
+  hautforme:()=>`<g class="zhf"><rect x="-8" y="-51" width="16" height="13" rx="1.5" fill="#2a2a3a"/><rect x="-8" y="-43" width="16" height="2.6" fill="#e04a5a"/><rect x="-12.5" y="-40" width="25" height="3" rx="1.5" fill="#2a2a3a"/></g>`,
+  couronne:()=>`<path d="M-9 -35V-44l4 4 5 -7 5 7 4 -4V-35z" fill="#ffd040" stroke="#d09a20" stroke-width=".8" stroke-linejoin="round"/><circle cx="0" cy="-38" r="1.4" fill="#ff5a7a"/>`,
+  tuque:()=>`<path d="M-14 -29q14 -20 28 0z" fill="#e05a5a"/><rect x="-14.5" y="-31" width="29" height="4.5" rx="2.2" fill="#f4f0e8"/><circle cx="-6" cy="-42" r="3.4" fill="#f4f0e8"/>`,
+  soleil:()=>`<rect x="-10.5" y="-26.5" width="9" height="6.5" rx="3" fill="#1d2140"/><rect x="1.5" y="-26.5" width="9" height="6.5" rx="3" fill="#1d2140"/><path d="M-1.5 -24h3" stroke="#1d2140" stroke-width="1.3"/><path d="M-9 -25.5l3 0" stroke="#fff" stroke-width=".8" opacity=".7"/>`,
+  moustache:()=>`<path d="M0 -17.4c-2 -2.6 -6 -3 -9 -.4c3 2 6.4 1.6 9 .4c2.6 1.2 6 1.6 9 -.4c-3 -2.6 -7 -2.2 -9 .4z" fill="#6a4a30"/>`,
+  bandana:()=>`<path d="M-15.2 -31q15 -5 30.4 0v4.4q-15 -5 -30.4 0z" fill="#d04a4a"/><circle cx="-11" cy="-29.4" r=".7" fill="#fff"/><circle cx="-3" cy="-31" r=".7" fill="#fff"/><circle cx="6" cy="-30.6" r=".7" fill="#fff"/><path d="M14.6 -29l5 -3 -1 5z" fill="#b03a3a"/>`,
+  fete:()=>`<path d="M-9 -35l7 -15 7 13z" fill="#6ad0ff"/><path d="M-6.5 -40.5l9.5 1.8M-4 -46l5 1" stroke="#ffe066" stroke-width="2"/><circle cx="-2" cy="-50.5" r="2.2" fill="#ff7ab0"/>`,
+  plongee:()=>`<rect x="-12" y="-28.5" width="24" height="11" rx="5" fill="#9fe6ff" fill-opacity=".55" stroke="#2f8fb8" stroke-width="1.6"/><path d="M-15 -24h3M12 -24h3" stroke="#2f8fb8" stroke-width="2"/><path d="M14.5 -26v-12q0 -3 3 -3" stroke="#ffb040" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  monocle:()=>`<circle cx="5.8" cy="-23" r="4.4" fill="#e8f6ff" fill-opacity=".35" stroke="#c09020" stroke-width="1.2"/><path d="M10 -21q3 6 1 12" stroke="#c09020" stroke-width=".8" fill="none"/>`,
+  bandeau:()=>`<path d="M-15.4 -29q15.4 -4 30.8 0v3.6q-15.4 -4 -30.8 0z" fill="#fff"/><path d="M-15.4 -27.6q15.4 -4 30.8 0" stroke="#3f8fe0" stroke-width="1.2" fill="none"/>`,
+  coquillage:()=>`<g transform="translate(-8 -37) rotate(-18)"><path d="M0 0l-6 -2q6 -9 12 0z" fill="#ffb4c0"/><path d="M0 0l-3.4 -7M0 0v-8M0 0l3.4 -7" stroke="#e07a90" stroke-width=".7"/></g>`,
+  perles:()=>`<g fill="#fffaf0" stroke="#d8d0c0" stroke-width=".4">${[-11,-7.5,-4,0,4,7.5,11].map((x,i)=>`<circle cx="${x}" cy="${(-8.6+Math.abs(x)*-.12+ (i%2?0:.3)).toFixed(1)}" r="1.6"/>`).join("")}</g>`,
+  papillon:()=>`<path d="M0 -6.5l-5 -3v6zM0 -6.5l5 -3v6z" fill="#e04a6a"/><circle cx="0" cy="-6.5" r="1.4" fill="#b03050"/>`,
+  helice:()=>`<path d="M-11 -32q11 -13 22 0z" fill="#ffd040"/><path d="M-11 -32q11 -13 22 0" fill="none" stroke="#e05a5a" stroke-width="1.4"/><path d="M0 -41v-4" stroke="#5a5f7a" stroke-width="1.4"/><path class="pr" d="M-8 -46h16" stroke="#3f8fe0" stroke-width="2.6" stroke-linecap="round"/>`,
+  oreilles:()=>`<circle cx="-15.4" cy="-15" r="1.8" fill="#ffd040"/><circle cx="15.4" cy="-15" r="1.8" fill="#ffd040"/>`,
+  beret:()=>`<path d="M-12 -33q11 -11 25 -3q-3 3 -25 3z" fill="#3a3a5a"/><path d="M2 -40v-3" stroke="#3a3a5a" stroke-width="2" stroke-linecap="round"/>`,
+  chat:()=>`<path d="M-12 -30l1.5 -12 7.5 7.5z M12 -30l-1.5 -12 -7.5 7.5z" fill="#5a4a6a"/><path d="M-10.6 -32l1 -6 3.6 3.6z M10.6 -32l-1 -6 -3.6 3.6z" fill="#ffa0c0"/>`,
+  coeurlun:()=>`<path d="M-5.8 -19l-4.4 -4.4a2.6 2.6 0 0 1 4.4 -2.8a2.6 2.6 0 0 1 4.4 2.8z" fill="#ff7ab0" fill-opacity=".55" stroke="#e0407a" stroke-width="1.1"/><path d="M5.8 -19l-4.4 -4.4a2.6 2.6 0 0 1 4.4 -2.8a2.6 2.6 0 0 1 4.4 2.8z" fill="#ff7ab0" fill-opacity=".55" stroke="#e0407a" stroke-width="1.1"/><path d="M-1.4 -24h2.8" stroke="#e0407a" stroke-width="1.1"/>`,
+  nuit:()=>`<path d="M-13 -30q2 -14 14 -12q10 2 16 10q-3 -2 -6 1q-8 -6 -24 1z" fill="#6a8ad8"/><path d="M-13 -30q12 -5 24 -1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="17" cy="-32" r="3" fill="#fff"/>`,
+  clown:()=>`<circle cx="0" cy="-18.6" r="3" fill="#e83a3a"/><circle cx="-1" cy="-19.6" r="1" fill="#fff" opacity=".6"/>`,
+  chantier:()=>`<path d="M-13 -31q13 -16 26 0z" fill="#ffc83d"/><rect x="-15" y="-32.5" width="30" height="3" rx="1.5" fill="#e8a820"/><path d="M0 -42v9" stroke="#e8a820" stroke-width="2"/>`,
+  fleurs:()=>`${[[-11,-31,"#ff7ab0"],[-6,-36,"#ffd040"],[0,-38,"#7fd0ff"],[6,-36,"#ff9a3c"],[11,-31,"#b48cff"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/><circle cx="${x}" cy="${y}" r="1" fill="#fff"/>`).join("")}`,
+  aureole:()=>`<ellipse cx="-2" cy="-45" rx="9" ry="2.6" fill="none" stroke="#ffd040" stroke-width="2"/>`,
+  gomme:()=>`<circle class="gm" cx="0" cy="-12.5" r="4.2" fill="#ff9ac8" stroke="#e070a8" stroke-width=".6"/><circle cx="-1.4" cy="-14" r="1" fill="#fff" opacity=".7"/>`
+};

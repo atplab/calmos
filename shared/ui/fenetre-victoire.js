@@ -11,7 +11,7 @@
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14.5 15h-5l-1.1 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="16" cy="11.5" r=".8" fill="currentColor"/><circle cx="17.8" cy="13.5" r=".8" fill="currentColor"/></svg>';
   const MAISON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>';
   const zeni = () =>
-    typeof GUYSVG === "string" ? `<span class="vwz" aria-hidden="true"><svg viewBox="-29 -46 58 68">${GUYSVG}</svg></span>` : "";
+    typeof GUYSVG === "string" ? `<span class="vwz" aria-hidden="true"><svg viewBox="-29 -46 58 68">${ZJ.h(GUYSVG)}</svg></span>` : "";
   const deco = () =>
     `<span class="vwdc" aria-hidden="true">${[
       [6, 18, 16],

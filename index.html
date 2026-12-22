@@ -7490,6 +7490,7 @@ body:not(#zz) .rmfs.avb .rmpool{gap:10px 4px}
 .avb-choix{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 6px}
 .avb-choix button{padding:8px 2px 4px;border-radius:14px;border:2px solid rgba(190,250,255,.35);background:rgba(14,16,80,.55);cursor:pointer}
 .avb-choix button .avb-z{height:58px}
+.avb-choix button small{display:block;font-size:12px;font-weight:800;line-height:1.1;margin-top:2px}
 .avb-choix button.on{border-color:#9dffcf;background:rgba(52,200,134,.35)}
 .avb-choix button:disabled{opacity:.3;cursor:default}
 /* partie : le banc remplace la foule */
@@ -36536,6 +36537,33 @@ Object.assign(LANGUES.en.mots, {
   "Un ami t’a donné son code ?": "Did a friend give you their code?", "Entre-le ici": "Enter it here", ". Bonne partie 🌿": ". Have a good game 🌿",
   "Quiz : nouveau mode en ligne « À vos bulles ! ». De 2 à 8 joueurs, 25 questions, et plus tu réponds vite, plus tu marques. Crée un salon ou entre un code.":
     "Quiz: new online mode, “Bubble Party.” 2 to 8 players, 25 questions, and the faster you answer, the more you score. Create a room or enter a code.",
+});
+
+/* Anglais : le Zeni du joueur (shared/ui/zeni-joueur.js, zeni-ecran.js). */
+Object.assign(LANGUES.en.mots, {
+  "Ton Zeni": "Your Zeni", "Mon Zeni": "My Zeni", "Le mien": "Mine", "Changer mon Zeni": "Change my Zeni",
+  "C’est lui qui t’accompagnera partout dans Calmos.": "This is who will keep you company all over Calmos.",
+  "Il t’accompagne dans les jeux et les histoires.": "Your companion in the games and stories.",
+  "Changer sa couleur, son étoile et son accessoire": "Change its color, star and accessory",
+  "Couleur": "Color", "Étoile": "Star", "Accessoire": "Accessory", "Étoile : {x}": "Star: {x}", "Sans accessoire": "No accessory",
+  "Au hasard": "Surprise me", "C’est lui !": "That’s the one!", "Garder sans l’accessoire": "Keep without the accessory",
+  "Garder le Zeni classique": "Keep the classic Zeni", "Revenir au Zeni classique": "Back to the classic Zeni", "Voici ton nouveau Zeni !": "Here’s your new Zeni!",
+  "Crée ton Zeni": "Create your Zeni", "Créer mon Zeni": "Create my Zeni",
+  "Choisis sa couleur, son étoile et son accessoire. Il te suivra dans les jeux et les histoires.": "Choose its color, star and accessory. It will follow you through the games and stories.",
+  "Tu peux le changer quand tu veux dans les Réglages.": "You can change it anytime in Settings.",
+  "Nouvel accessoire pour ton Zeni : {x}": "New accessory for your Zeni: {x}", "{n} nouveaux accessoires pour ton Zeni": "{n} new accessories for your Zeni",
+  "À gagner :": "To earn:", "{a} sur {b}": "{a} of {b}",
+  "{n} mots du jour terminés": "{n} words of the day finished", "{n} manches de Carcaché": "{n} Carcaché rounds", "Niveau {n} de Galacfish": "Galacfish level {n}",
+  "{n} niveaux de Boule de neige": "{n} Snowball levels", "{n} niveaux de Ricochets": "{n} Stone Skipping levels", "{n} espèces à la pêche": "{n} fishing species", "{n} bonnes réponses au quiz": "{n} correct quiz answers",
+  "{n} séances de méditation": "{n} meditation sessions", "Niveau {n} de l’aquarium": "Aquarium level {n}",
+  "{n} niveaux de Bouchons au ponton": "{n} Dock Jam levels", "{n} niveaux réussis, tous jeux réunis": "{n} levels completed across all games",
+  "Lavande": "Lavender", "Menthe": "Mint", "Abricot": "Apricot", "Ciel": "Sky", "Miel": "Honey", "Galet": "Pebble", "Lilas": "Lilac", "Algue": "Seaweed", "Perle mauve": "Mauve pearl",
+  "Dorée": "Gold", "Verte": "Green", "Rouge": "Red", "Violette": "Purple", "Argentée": "Silver",
+  "Nœud": "Bow", "Écharpe": "Scarf", "Lunettes": "Glasses", "Casquette": "Cap", "Tuque": "Beanie", "Béret": "Beret", "Casque audio": "Headphones",
+  "Casque de chantier": "Hard hat", "Bandana": "Bandana", "Couronne de fleurs": "Flower crown", "Masque de plongée": "Diving mask", "Nœud papillon": "Bow tie",
+  "Collier de perles": "Pearl necklace", "Bonnet de nuit": "Nightcap", "Boucles d’oreilles": "Earrings", "Casquette à hélice": "Propeller cap", "Monocle": "Monocle",
+  "Oreilles de chat": "Cat ears", "Moustache": "Mustache", "Chapeau de fête": "Party hat", "Bandeau de sport": "Sweatband", "Lunettes de soleil": "Sunglasses",
+  "Nez rouge": "Red nose", "Haut-de-forme": "Top hat", "Lunettes cœur": "Heart glasses", "Auréole": "Halo", "Couronne": "Crown",
 });
 
 /* Anglais : bulles, pubs, boutique, accueil, protection familiale, mode calme, À propos, conditions. */
@@ -73295,6 +73323,267 @@ function pQuiz(e) {
     (window.QZTU = () => ({ bon: o, fait })));
 }
 
+/* Couleurs, étoiles et accessoires dessinés des Zeni : partagés par le public du quiz (games/quiz/plateau.js) et le Zeni
+   du joueur (shared/ui/zeni-joueur.js). Repère : pieds en 0,0, corps de y = -39 à -2, yeux en ±5,8 ; -23. */
+const ZPAL = {
+  corps: ["#b9acec", "#93d8bc", "#f0b08e", "#9cc4ec", "#eea2c4", "#e8c878", "#a8a8c8", "#8fd4e0", "#d0a0e8", "#f4a0a0", "#b8d880", "#e0b4f4"],
+  clair: ["#ece6ff", "#dff8ee", "#ffe9dc", "#e2f1ff", "#ffe4f0", "#fff4d6", "#e8e8f4", "#dcf6fa", "#f4e4ff", "#ffe2e2", "#eef8d8", "#f8eaff"],
+  etoiles: [["#fff6c2", "#ffc83d"], ["#ffe0f0", "#ff7ab0"], ["#dcfbff", "#4fd0f0"], ["#e4ffd8", "#6ad050"], ["#f0e4ff", "#a07aff"], ["#ffe6cc", "#ff9a3c"], ["#ffffff", "#c8d0e0"], ["#ffe8e8", "#ff5a5a"]],
+};
+const ZACC = {
+  taches:c=>`<g fill="${c}" opacity=".7"><circle cx="-4" cy="-34" r="1.5"/><circle cx="3" cy="-36" r="1.2"/><circle cx="7.5" cy="-31" r="1.6"/><circle cx="-9" cy="-29" r="1.1"/></g>`,
+  noeud:()=>`<path d="M-9 -38l-6 -4v8zM-9 -38l6 -4v8z" fill="#ff6a8a"/><circle cx="-9" cy="-38" r="1.8" fill="#e04a6a"/>`,
+  lunettes:()=>`<circle cx="-5.8" cy="-23" r="4" fill="none" stroke="#3a3f6a" stroke-width="1.3"/><circle cx="5.8" cy="-23" r="4" fill="none" stroke="#3a3f6a" stroke-width="1.3"/><path d="M-1.8 -23h3.6" stroke="#3a3f6a" stroke-width="1.3"/>`,
+  casquette:()=>`<path d="M-11 -33q11 -12 22 0z" fill="#3f8fe0"/><path d="M8 -33q8 0 10 2h-10z" fill="#2f6fb8"/>`,
+  echarpe:()=>`<path d="M-13 -9q13 5 26 0v4q-13 5 -26 0z" fill="#ff8a5a"/><path d="M6 -6l3 9h-4l-2 -8z" fill="#e06a3a"/>`,
+  casque:()=>`<path d="M-15 -20q0 -22 15 -22t15 22" fill="none" stroke="#5a5f7a" stroke-width="2.2"/><rect x="-17.5" y="-24" width="5" height="9" rx="2.4" fill="#ff7a6a"/><rect x="12.5" y="-24" width="5" height="9" rx="2.4" fill="#ff7a6a"/>`,
+  fleur:()=>`<g transform="translate(9 -36)"><circle r="2.2" cy="-2.6" fill="#fff"/><circle r="2.2" cx="2.5" fill="#fff"/><circle r="2.2" cy="2.6" fill="#fff"/><circle r="2.2" cx="-2.5" fill="#fff"/><circle r="1.8" fill="#ffc83d"/></g>`,
+  hautforme:()=>`<g class="zhf"><rect x="-8" y="-51" width="16" height="13" rx="1.5" fill="#2a2a3a"/><rect x="-8" y="-43" width="16" height="2.6" fill="#e04a5a"/><rect x="-12.5" y="-40" width="25" height="3" rx="1.5" fill="#2a2a3a"/></g>`,
+  couronne:()=>`<path d="M-9 -35V-44l4 4 5 -7 5 7 4 -4V-35z" fill="#ffd040" stroke="#d09a20" stroke-width=".8" stroke-linejoin="round"/><circle cx="0" cy="-38" r="1.4" fill="#ff5a7a"/>`,
+  tuque:()=>`<path d="M-14 -29q14 -20 28 0z" fill="#e05a5a"/><rect x="-14.5" y="-31" width="29" height="4.5" rx="2.2" fill="#f4f0e8"/><circle cx="-6" cy="-42" r="3.4" fill="#f4f0e8"/>`,
+  soleil:()=>`<rect x="-10.5" y="-26.5" width="9" height="6.5" rx="3" fill="#1d2140"/><rect x="1.5" y="-26.5" width="9" height="6.5" rx="3" fill="#1d2140"/><path d="M-1.5 -24h3" stroke="#1d2140" stroke-width="1.3"/><path d="M-9 -25.5l3 0" stroke="#fff" stroke-width=".8" opacity=".7"/>`,
+  moustache:()=>`<path d="M0 -17.4c-2 -2.6 -6 -3 -9 -.4c3 2 6.4 1.6 9 .4c2.6 1.2 6 1.6 9 -.4c-3 -2.6 -7 -2.2 -9 .4z" fill="#6a4a30"/>`,
+  bandana:()=>`<path d="M-15.2 -31q15 -5 30.4 0v4.4q-15 -5 -30.4 0z" fill="#d04a4a"/><circle cx="-11" cy="-29.4" r=".7" fill="#fff"/><circle cx="-3" cy="-31" r=".7" fill="#fff"/><circle cx="6" cy="-30.6" r=".7" fill="#fff"/><path d="M14.6 -29l5 -3 -1 5z" fill="#b03a3a"/>`,
+  fete:()=>`<path d="M-9 -35l7 -15 7 13z" fill="#6ad0ff"/><path d="M-6.5 -40.5l9.5 1.8M-4 -46l5 1" stroke="#ffe066" stroke-width="2"/><circle cx="-2" cy="-50.5" r="2.2" fill="#ff7ab0"/>`,
+  plongee:()=>`<rect x="-12" y="-28.5" width="24" height="11" rx="5" fill="#9fe6ff" fill-opacity=".55" stroke="#2f8fb8" stroke-width="1.6"/><path d="M-15 -24h3M12 -24h3" stroke="#2f8fb8" stroke-width="2"/><path d="M14.5 -26v-12q0 -3 3 -3" stroke="#ffb040" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  monocle:()=>`<circle cx="5.8" cy="-23" r="4.4" fill="#e8f6ff" fill-opacity=".35" stroke="#c09020" stroke-width="1.2"/><path d="M10 -21q3 6 1 12" stroke="#c09020" stroke-width=".8" fill="none"/>`,
+  bandeau:()=>`<path d="M-15.4 -29q15.4 -4 30.8 0v3.6q-15.4 -4 -30.8 0z" fill="#fff"/><path d="M-15.4 -27.6q15.4 -4 30.8 0" stroke="#3f8fe0" stroke-width="1.2" fill="none"/>`,
+  coquillage:()=>`<g transform="translate(-8 -37) rotate(-18)"><path d="M0 0l-6 -2q6 -9 12 0z" fill="#ffb4c0"/><path d="M0 0l-3.4 -7M0 0v-8M0 0l3.4 -7" stroke="#e07a90" stroke-width=".7"/></g>`,
+  perles:()=>`<g fill="#fffaf0" stroke="#d8d0c0" stroke-width=".4">${[-11,-7.5,-4,0,4,7.5,11].map((x,i)=>`<circle cx="${x}" cy="${(-8.6+Math.abs(x)*-.12+ (i%2?0:.3)).toFixed(1)}" r="1.6"/>`).join("")}</g>`,
+  papillon:()=>`<path d="M0 -6.5l-5 -3v6zM0 -6.5l5 -3v6z" fill="#e04a6a"/><circle cx="0" cy="-6.5" r="1.4" fill="#b03050"/>`,
+  helice:()=>`<path d="M-11 -32q11 -13 22 0z" fill="#ffd040"/><path d="M-11 -32q11 -13 22 0" fill="none" stroke="#e05a5a" stroke-width="1.4"/><path d="M0 -41v-4" stroke="#5a5f7a" stroke-width="1.4"/><path class="pr" d="M-8 -46h16" stroke="#3f8fe0" stroke-width="2.6" stroke-linecap="round"/>`,
+  oreilles:()=>`<circle cx="-15.4" cy="-15" r="1.8" fill="#ffd040"/><circle cx="15.4" cy="-15" r="1.8" fill="#ffd040"/>`,
+  beret:()=>`<path d="M-12 -33q11 -11 25 -3q-3 3 -25 3z" fill="#3a3a5a"/><path d="M2 -40v-3" stroke="#3a3a5a" stroke-width="2" stroke-linecap="round"/>`,
+  chat:()=>`<path d="M-12 -30l1.5 -12 7.5 7.5z M12 -30l-1.5 -12 -7.5 7.5z" fill="#5a4a6a"/><path d="M-10.6 -32l1 -6 3.6 3.6z M10.6 -32l-1 -6 -3.6 3.6z" fill="#ffa0c0"/>`,
+  coeurlun:()=>`<path d="M-5.8 -19l-4.4 -4.4a2.6 2.6 0 0 1 4.4 -2.8a2.6 2.6 0 0 1 4.4 2.8z" fill="#ff7ab0" fill-opacity=".55" stroke="#e0407a" stroke-width="1.1"/><path d="M5.8 -19l-4.4 -4.4a2.6 2.6 0 0 1 4.4 -2.8a2.6 2.6 0 0 1 4.4 2.8z" fill="#ff7ab0" fill-opacity=".55" stroke="#e0407a" stroke-width="1.1"/><path d="M-1.4 -24h2.8" stroke="#e0407a" stroke-width="1.1"/>`,
+  nuit:()=>`<path d="M-13 -30q2 -14 14 -12q10 2 16 10q-3 -2 -6 1q-8 -6 -24 1z" fill="#6a8ad8"/><path d="M-13 -30q12 -5 24 -1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="17" cy="-32" r="3" fill="#fff"/>`,
+  clown:()=>`<circle cx="0" cy="-18.6" r="3" fill="#e83a3a"/><circle cx="-1" cy="-19.6" r="1" fill="#fff" opacity=".6"/>`,
+  chantier:()=>`<path d="M-13 -31q13 -16 26 0z" fill="#ffc83d"/><rect x="-15" y="-32.5" width="30" height="3" rx="1.5" fill="#e8a820"/><path d="M0 -42v9" stroke="#e8a820" stroke-width="2"/>`,
+  fleurs:()=>`${[[-11,-31,"#ff7ab0"],[-6,-36,"#ffd040"],[0,-38,"#7fd0ff"],[6,-36,"#ff9a3c"],[11,-31,"#b48cff"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/><circle cx="${x}" cy="${y}" r="1" fill="#fff"/>`).join("")}`,
+  aureole:()=>`<ellipse cx="-2" cy="-45" rx="9" ry="2.6" fill="none" stroke="#ffd040" stroke-width="2"/>`,
+  gomme:()=>`<circle class="gm" cx="0" cy="-12.5" r="4.2" fill="#ff9ac8" stroke="#e070a8" stroke-width=".6"/><circle cx="-1.4" cy="-14" r="1" fill="#fff" opacity=".7"/>`
+};
+
+/* Le Zeni du joueur (v2045, demandé) : sa couleur, son étoile et son accessoire, affichés partout où Zeni apparaît
+   (histoires, guide, quiz, salons, Bouchons au ponton, arcade). Zeni garde un seul dessin par endroit : ZJ.h(svg)
+   recolore et habille le dessin d'origine au moment de l'afficher. Look classique = le dessin d'origine, intact.
+   - zj:l = { c couleur, e étoile, a accessoire } (dernier choix gagne) ; zj:g = accessoires gagnés (union) ;
+     zj:vu = écran « Ton Zeni » déjà vu ; zj:inv = invitation des joueurs actuels déjà montrée.
+   - LISTE : une ligne par accessoire. par = comment il s'obtient : "offert" (dès le départ), "jeu" (gagné en jouant),
+     "pack" ou "passe" (prévus, pas encore en vente : jamais affichés tant qu'aucun ne les donne).
+     ou = où il se porte : tete, yeux, bouche, cou, cote. fait() = progrès, but = à atteindre.
+   - Écran et invitation : shared/ui/zeni-ecran.js. Dessins et couleurs : shared/ui/zeni-accessoires.js. */
+const ZJ = (() => {
+  const n0 = (v) => Math.max(0, Math.floor(+v) || 0);
+  const lg = (k) => {
+    const v = st.get(k, []);
+    return Array.isArray(v) ? v.length : 0;
+  };
+  const mer = () => lg("pe:seen");
+  const quiz = () => lg("qz:ok");
+  const calme = () => n0((st.get("zn:st", null) || {}).n);
+  const aqua = () => n0(window.AQXP && AQXP.niveau().L);
+  const canal = () => n0(st.get("cn:lv", 1)) - 1;
+  const mots = () => n0(st.get("wd:fin", 0));
+  const manches = () => n0(st.get("cc:mc", 0));
+  const galac = () => n0(st.get("gf:lv", 0));
+  const neige = () => n0(st.get("nb:lv", 1)) - 1;
+  const cailloux = () => Object.values(st.get("rc:niv", null) || {}).filter((x) => +x > 0).length;
+  /* seulement les jeux à niveaux : pas les espèces, les réponses du quiz, les coups, les séances ni les parties */
+  const PASNIV = ["peche", "quiz", "scrabble", "medit", "carcache", "wordle", "billard", "airhockey"];
+  const niveaux = () => ("function" == typeof pjJeux ? pjJeux().reduce((a, x) => a + (PASNIV.includes(x[0]) ? 0 : x[1]), 0) : 0);
+  /* pas de but lié à l’histoire : elle est fermée (shared/monde/histoire/reconstruction.js), il serait impossible */
+  const MOT = "{n} mots du jour terminés",
+    MANCHE = "{n} manches de Carcaché",
+    GALAC = "Niveau {n} de Galacfish",
+    NEIGE = "{n} niveaux de Boule de neige",
+    CAILLOU = "{n} niveaux de Ricochets",
+    PECHE = "{n} espèces à la pêche",
+    QUIZ = "{n} bonnes réponses au quiz",
+    MEDIT = "{n} séances de méditation",
+    AQUA = "Niveau {n} de l’aquarium",
+    CANAL = "{n} niveaux de Bouchons au ponton",
+    TOUS = "{n} niveaux réussis, tous jeux réunis";
+  const of = (id, n, ou) => ({ id, n, ou, par: "offert" });
+  const jeu = (id, n, ou, t, but, fait) => ({ id, n, ou, par: "jeu", t, but, fait });
+  const LISTE = [
+    of("noeud", "Nœud", "tete"),
+    of("echarpe", "Écharpe", "cou"),
+    of("lunettes", "Lunettes", "yeux"),
+    of("fleur", "Fleur", "tete"),
+    of("casquette", "Casquette", "tete"),
+    of("coquillage", "Coquillage", "tete"),
+    of("tuque", "Tuque", "tete"),
+    jeu("beret", "Béret", "tete", MOT, 5, mots),
+    jeu("casque", "Casque audio", "tete", MEDIT, 5, calme),
+    jeu("chantier", "Casque de chantier", "tete", CANAL, 10, canal),
+    jeu("bandana", "Bandana", "tete", TOUS, 25, niveaux),
+    jeu("fleurs", "Couronne de fleurs", "tete", AQUA, 5, aqua),
+    jeu("plongee", "Masque de plongée", "yeux", PECHE, 20, mer),
+    jeu("papillon", "Nœud papillon", "cou", QUIZ, 50, quiz),
+    jeu("perles", "Collier de perles", "cou", MANCHE, 10, manches),
+    jeu("nuit", "Bonnet de nuit", "tete", MEDIT, 15, calme),
+    jeu("oreilles", "Boucles d’oreilles", "cote", AQUA, 10, aqua),
+    jeu("helice", "Casquette à hélice", "tete", CANAL, 30, canal),
+    jeu("monocle", "Monocle", "yeux", QUIZ, 100, quiz),
+    jeu("chat", "Oreilles de chat", "tete", GALAC, 20, galac),
+    jeu("moustache", "Moustache", "bouche", PECHE, 40, mer),
+    jeu("fete", "Chapeau de fête", "tete", TOUS, 100, niveaux),
+    jeu("bandeau", "Bandeau de sport", "tete", TOUS, 200, niveaux),
+    jeu("soleil", "Lunettes de soleil", "yeux", AQUA, 20, aqua),
+    jeu("clown", "Nez rouge", "bouche", NEIGE, 10, neige),
+    jeu("hautforme", "Haut-de-forme", "tete", QUIZ, 200, quiz),
+    jeu("coeurlun", "Lunettes cœur", "yeux", CAILLOU, 15, cailloux),
+    jeu("aureole", "Auréole", "tete", MEDIT, 40, calme),
+    jeu("couronne", "Couronne", "tete", TOUS, 400, niveaux),
+  ];
+  const de = (id) => LISTE.find((x) => x.id === id);
+
+  /* ---------- le look ---------- */
+  const propre = (l) => {
+    l = l && "object" == typeof l ? l : {};
+    const c = n0(l.c),
+      e = n0(l.e);
+    return { c: ZPAL.corps[c] ? c : 0, e: ZPAL.etoiles[e] ? e : 0, a: de(l.a) ? l.a : "" };
+  };
+  const look = () => propre(st.get("zj:l", null));
+  const classique = (l) => !l.c && !l.e && !l.a;
+  /* en ligne (« À vos bulles ! ») : « j7.1.tuque » */
+  const pid = (l = look()) => "j" + l.c + "." + l.e + "." + l.a;
+  const lire = (s) => {
+    const m = /^j(\d{1,2})\.(\d)\.([a-z]*)$/.exec(String(s || ""));
+    return m && ZPAL.corps[+m[1]] && ZPAL.etoiles[+m[2]] && (!m[3] || de(m[3])) ? { c: +m[1], e: +m[2], a: m[3] } : null;
+  };
+
+  /* ---------- accessoires gagnés ---------- */
+  const gagnes = () => {
+    const g = st.get("zj:g", []);
+    return Array.isArray(g) ? g : [];
+  };
+  const avance = (x) => {
+    try {
+      return Math.min(x.but, n0(x.fait()));
+    } catch (e) {
+      return 0;
+    }
+  };
+  const a = (id) => {
+    const x = de(id);
+    return !id || (!!x && ("offert" === x.par || UNL() || gagnes().includes(id)));
+  };
+  /* note les accessoires dont le but est atteint ; renvoie les nouveaux */
+  const verifier = () => {
+    const g = gagnes(),
+      nv = LISTE.filter((x) => "jeu" === x.par && !g.includes(x.id) && avance(x) >= x.but).map((x) => x.id);
+    nv.length && st.set("zj:g", g.concat(nv));
+    return nv;
+  };
+  const visibles = () => LISTE.filter((x) => "offert" === x.par || "jeu" === x.par || a(x.id));
+
+  /* ---------- habiller un dessin ----------
+     o.look = un autre look ; o.sans = endroits à laisser libres (« cou » : l'écharpe du conte de Noël, le costume de
+     l'animateur ; « tete » : le casque de chantier). Les identifiants des dégradés ajoutés dépendent seulement de
+     l'étoile : même look = même texte (les écrans qui comparent leur HTML ne se redessinent pas pour rien). */
+  const RET = /<circle cx="4" cy="-55" r="9" fill="url\(#\w+\)"\/>/g,
+    REP = /<polygon points="([^"]+)" fill="url\(#\w+\)" stroke="#ffc83d" stroke-width="1\.(2|6)"/g,
+    REF = /<g fill="#efb63e">.*?<\/g>/g;
+  const h = (s, o = {}) => {
+    const l = o.look || look();
+    if (!s || classique(l)) return s;
+    const C = ZPAL.corps[l.c],
+      L = ZPAL.clair[l.c],
+      E = ZPAL.etoiles[l.e],
+      x = de(l.a);
+    if (l.c) {
+      /* un dégradé par couleur : deux Zeni différents dans la même page ne se partagent pas le même identifiant */
+      const ids = new Set([...s.matchAll(/<\w+Gradient id="([\w-]+)"/g)].map((m) => m[1]));
+      s = s
+        .replace(/id="([\w-]+)"/g, (m, i) => (ids.has(i) ? `id="${i}_${l.c}"` : m))
+        .replace(/url\(#([\w-]+)\)/g, (m, i) => (ids.has(i) ? `url(#${i}_${l.c})` : m))
+        .replace(/stop-color="#ece6ff"/g, `stop-color="${L}"`)
+        .replace(/stop-color="#b9acec"/g, `stop-color="${C}"`)
+        .replace(/fill="#e6defc" stroke="#c7bbf0"/g, `fill="${L}" stroke="${C}"`);
+    }
+    if (l.e)
+      s = s
+        .replace(
+          RET,
+          `<radialGradient id="zjg${l.e}"><stop offset="0" stop-color="${E[0]}" stop-opacity=".85"/><stop offset="1" stop-color="${E[0]}" stop-opacity="0"/></radialGradient><circle cx="4" cy="-55" r="9" fill="url(#zjg${l.e})"/>`,
+        )
+        .replace(
+          REP,
+          `<radialGradient id="zjs${l.e}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${E[0]}"/><stop offset="1" stop-color="${E[1]}"/></radialGradient><polygon points="$1" fill="url(#zjs${l.e})" stroke="${E[1]}" stroke-width="1.$2"`,
+        );
+    if (x && !(o.sans || "").includes(x.ou)) {
+      let d = ZACC[x.id](C);
+      /* visage de trois quarts (prologue, livre) : les lunettes et le nez suivent les yeux */
+      s.includes('cx="-9.2" cy="-22.4"') &&
+        ("yeux" === x.ou || "bouche" === x.ou) &&
+        (d = `<g transform="translate(-5.8 0) scale(${"yeux" === x.ou ? 0.68 : 0.8} 1)">${d}</g>`);
+      s = s.replace(REF, (m) => m + d);
+    }
+    return s;
+  };
+
+  /* ---------- accessoire dessiné sur un canvas (péniche du ponton) : lit le SVG de ZACC ---------- */
+  const NOEUDS = {};
+  function peindre(g, n) {
+    const at = (k, d) => (n.hasAttribute(k) ? n.getAttribute(k) : d),
+      num = (k) => +at(k, 0);
+    g.save();
+    for (const [, f, v] of at("transform", "").matchAll(/(\w+)\(([^)]*)\)/g)) {
+      const q = v.trim().split(/[\s,]+/).map(Number);
+      "translate" === f ? g.translate(q[0], q[1] || 0) : "scale" === f ? g.scale(q[0], q.length > 1 ? q[1] : q[0]) : "rotate" === f && g.rotate((q[0] * Math.PI) / 180);
+    }
+    g.globalAlpha *= +at("opacity", 1);
+    for (const k of ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"]) n.hasAttribute(k) && (g.__z = Object.assign({}, g.__z, { [k]: at(k) }));
+    const Z = g.__z || {};
+    let p = null;
+    if ("path" === n.nodeName) p = new Path2D(at("d", ""));
+    else if ("circle" === n.nodeName || "ellipse" === n.nodeName)
+      (p = new Path2D()).ellipse(num("cx"), num("cy"), num("circle" === n.nodeName ? "r" : "rx"), num("circle" === n.nodeName ? "r" : "ry"), 0, 0, 7);
+    else if ("rect" === n.nodeName) {
+      p = new Path2D();
+      p.roundRect ? p.roundRect(num("x"), num("y"), num("width"), num("height"), num("rx")) : p.rect(num("x"), num("y"), num("width"), num("height"));
+    }
+    if (p) {
+      if ("none" !== Z.fill) {
+        const b = g.globalAlpha;
+        g.globalAlpha = b * +at("fill-opacity", 1);
+        g.fillStyle = Z.fill || "#000";
+        g.fill(p);
+        g.globalAlpha = b;
+      }
+      if (Z.stroke && "none" !== Z.stroke) {
+        g.strokeStyle = Z.stroke;
+        g.lineWidth = +(Z["stroke-width"] || 1);
+        g.lineCap = Z["stroke-linecap"] || "butt";
+        g.lineJoin = Z["stroke-linejoin"] || "miter";
+        g.stroke(p);
+      }
+    }
+    for (const c of n.children) {
+      const z = g.__z;
+      peindre(g, c);
+      g.__z = z;
+    }
+    g.restore();
+  }
+  const canvas = (g, l = look()) => {
+    if (!l.a) return;
+    try {
+      const k = l.a + l.c,
+        n = NOEUDS[k] || (NOEUDS[k] = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${ZACC[l.a](ZPAL.corps[l.c])}</svg>`, "image/svg+xml").documentElement);
+      g.__z = null;
+      peindre(g, n);
+      g.__z = null;
+    } catch (e) {}
+  };
+
+  return { LISTE, de, visibles, look, propre, classique, pid, lire, a, avance, verifier, gagnes, h, canvas };
+})();
+window.ZJ = ZJ;
+
 /* Quiz « La Grande Bulle » : une fête spéciale pour chaque Zeni du public (sauf l'espion), en plus des 6 fêtes de la
    maquette (civière, fusée, feu d'artifice, larmes, disco, magie, liées à leur siège dans plateau.js ; les Zeni
    au monocle et aux boucles d'oreilles ont celles-là). 16 fêtes pour les autres Zeni du public, 8 pour les remplaçants.
@@ -73444,42 +73733,8 @@ const REAC = (() => { const m = ["h-up","h-clap","h-wave","h-up","h-clap","h-dow
 const SPECIAUX = [["evanoui",20,"Un Zeni est si heureux qu'il tombe dans les pommes, et deux sauveteurs arrivent derrière le premier rang, le hissent sur une civière et l'emportent, les yeux toujours en cœur, puis un nouveau spectateur arrive par la gauche et prend sa place"],["fusee",10,"Un Zeni décolle comme une fusée et ne revient pas : un nouveau spectateur arrive par la droite et prend sa place"],["feux",4,"L'étoile d'un Zeni part en feu d'artifice, puis repousse"],["larmes",22,"Un Zeni pleure de joie en deux fontaines, et un petit poisson saute dans la flaque"],["disco",14,"Une boule disco descend du plafond et un Zeni se met à danser"],["magie",3,"Un Zeni fait un tour de magie : un poisson sort de son haut-de-forme"]];
 const FOULEF = (() => {
   const st = (cx, cy, R, r) => Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;return (cx+Math.cos(a)*q).toFixed(1)+","+(cy+Math.sin(a)*q).toFixed(1)}).join(" ");
-  const corps = ["#b9acec","#93d8bc","#f0b08e","#9cc4ec","#eea2c4","#e8c878","#a8a8c8","#8fd4e0","#d0a0e8","#f4a0a0","#b8d880","#e0b4f4"];
-  const clair = ["#ece6ff","#dff8ee","#ffe9dc","#e2f1ff","#ffe4f0","#fff4d6","#e8e8f4","#dcf6fa","#f4e4ff","#ffe2e2","#eef8d8","#f8eaff"];
-  const etoiles = [["#fff6c2","#ffc83d"],["#ffe0f0","#ff7ab0"],["#dcfbff","#4fd0f0"],["#e4ffd8","#6ad050"],["#f0e4ff","#a07aff"],["#ffe6cc","#ff9a3c"],["#ffffff","#c8d0e0"],["#ffe8e8","#ff5a5a"]];
-  const A = {
-    taches:c=>`<g fill="${c}" opacity=".7"><circle cx="-4" cy="-34" r="1.5"/><circle cx="3" cy="-36" r="1.2"/><circle cx="7.5" cy="-31" r="1.6"/><circle cx="-9" cy="-29" r="1.1"/></g>`,
-    noeud:()=>`<path d="M-9 -38l-6 -4v8zM-9 -38l6 -4v8z" fill="#ff6a8a"/><circle cx="-9" cy="-38" r="1.8" fill="#e04a6a"/>`,
-    lunettes:()=>`<circle cx="-5.8" cy="-23" r="4" fill="none" stroke="#3a3f6a" stroke-width="1.3"/><circle cx="5.8" cy="-23" r="4" fill="none" stroke="#3a3f6a" stroke-width="1.3"/><path d="M-1.8 -23h3.6" stroke="#3a3f6a" stroke-width="1.3"/>`,
-    casquette:()=>`<path d="M-11 -33q11 -12 22 0z" fill="#3f8fe0"/><path d="M8 -33q8 0 10 2h-10z" fill="#2f6fb8"/>`,
-    echarpe:()=>`<path d="M-13 -9q13 5 26 0v4q-13 5 -26 0z" fill="#ff8a5a"/><path d="M6 -6l3 9h-4l-2 -8z" fill="#e06a3a"/>`,
-    casque:()=>`<path d="M-15 -20q0 -22 15 -22t15 22" fill="none" stroke="#5a5f7a" stroke-width="2.2"/><rect x="-17.5" y="-24" width="5" height="9" rx="2.4" fill="#ff7a6a"/><rect x="12.5" y="-24" width="5" height="9" rx="2.4" fill="#ff7a6a"/>`,
-    fleur:()=>`<g transform="translate(9 -36)"><circle r="2.2" cy="-2.6" fill="#fff"/><circle r="2.2" cx="2.5" fill="#fff"/><circle r="2.2" cy="2.6" fill="#fff"/><circle r="2.2" cx="-2.5" fill="#fff"/><circle r="1.8" fill="#ffc83d"/></g>`,
-    hautforme:()=>`<g class="zhf"><rect x="-8" y="-51" width="16" height="13" rx="1.5" fill="#2a2a3a"/><rect x="-8" y="-43" width="16" height="2.6" fill="#e04a5a"/><rect x="-12.5" y="-40" width="25" height="3" rx="1.5" fill="#2a2a3a"/></g>`,
-    couronne:()=>`<path d="M-9 -35V-44l4 4 5 -7 5 7 4 -4V-35z" fill="#ffd040" stroke="#d09a20" stroke-width=".8" stroke-linejoin="round"/><circle cx="0" cy="-38" r="1.4" fill="#ff5a7a"/>`,
-    tuque:()=>`<path d="M-14 -29q14 -20 28 0z" fill="#e05a5a"/><rect x="-14.5" y="-31" width="29" height="4.5" rx="2.2" fill="#f4f0e8"/><circle cx="-6" cy="-42" r="3.4" fill="#f4f0e8"/>`,
-    soleil:()=>`<rect x="-10.5" y="-26.5" width="9" height="6.5" rx="3" fill="#1d2140"/><rect x="1.5" y="-26.5" width="9" height="6.5" rx="3" fill="#1d2140"/><path d="M-1.5 -24h3" stroke="#1d2140" stroke-width="1.3"/><path d="M-9 -25.5l3 0" stroke="#fff" stroke-width=".8" opacity=".7"/>`,
-    moustache:()=>`<path d="M0 -17.4c-2 -2.6 -6 -3 -9 -.4c3 2 6.4 1.6 9 .4c2.6 1.2 6 1.6 9 -.4c-3 -2.6 -7 -2.2 -9 .4z" fill="#6a4a30"/>`,
-    bandana:()=>`<path d="M-15.2 -31q15 -5 30.4 0v4.4q-15 -5 -30.4 0z" fill="#d04a4a"/><circle cx="-11" cy="-29.4" r=".7" fill="#fff"/><circle cx="-3" cy="-31" r=".7" fill="#fff"/><circle cx="6" cy="-30.6" r=".7" fill="#fff"/><path d="M14.6 -29l5 -3 -1 5z" fill="#b03a3a"/>`,
-    fete:()=>`<path d="M-9 -35l7 -15 7 13z" fill="#6ad0ff"/><path d="M-6.5 -40.5l9.5 1.8M-4 -46l5 1" stroke="#ffe066" stroke-width="2"/><circle cx="-2" cy="-50.5" r="2.2" fill="#ff7ab0"/>`,
-    plongee:()=>`<rect x="-12" y="-28.5" width="24" height="11" rx="5" fill="#9fe6ff" fill-opacity=".55" stroke="#2f8fb8" stroke-width="1.6"/><path d="M-15 -24h3M12 -24h3" stroke="#2f8fb8" stroke-width="2"/><path d="M14.5 -26v-12q0 -3 3 -3" stroke="#ffb040" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
-    monocle:()=>`<circle cx="5.8" cy="-23" r="4.4" fill="#e8f6ff" fill-opacity=".35" stroke="#c09020" stroke-width="1.2"/><path d="M10 -21q3 6 1 12" stroke="#c09020" stroke-width=".8" fill="none"/>`,
-    bandeau:()=>`<path d="M-15.4 -29q15.4 -4 30.8 0v3.6q-15.4 -4 -30.8 0z" fill="#fff"/><path d="M-15.4 -27.6q15.4 -4 30.8 0" stroke="#3f8fe0" stroke-width="1.2" fill="none"/>`,
-    coquillage:()=>`<g transform="translate(-8 -37) rotate(-18)"><path d="M0 0l-6 -2q6 -9 12 0z" fill="#ffb4c0"/><path d="M0 0l-3.4 -7M0 0v-8M0 0l3.4 -7" stroke="#e07a90" stroke-width=".7"/></g>`,
-    perles:()=>`<g fill="#fffaf0" stroke="#d8d0c0" stroke-width=".4">${[-11,-7.5,-4,0,4,7.5,11].map((x,i)=>`<circle cx="${x}" cy="${(-8.6+Math.abs(x)*-.12+ (i%2?0:.3)).toFixed(1)}" r="1.6"/>`).join("")}</g>`,
-    papillon:()=>`<path d="M0 -6.5l-5 -3v6zM0 -6.5l5 -3v6z" fill="#e04a6a"/><circle cx="0" cy="-6.5" r="1.4" fill="#b03050"/>`,
-    helice:()=>`<path d="M-11 -32q11 -13 22 0z" fill="#ffd040"/><path d="M-11 -32q11 -13 22 0" fill="none" stroke="#e05a5a" stroke-width="1.4"/><path d="M0 -41v-4" stroke="#5a5f7a" stroke-width="1.4"/><path class="pr" d="M-8 -46h16" stroke="#3f8fe0" stroke-width="2.6" stroke-linecap="round"/>`,
-    oreilles:()=>`<circle cx="-15.4" cy="-15" r="1.8" fill="#ffd040"/><circle cx="15.4" cy="-15" r="1.8" fill="#ffd040"/>`,
-    beret:()=>`<path d="M-12 -33q11 -11 25 -3q-3 3 -25 3z" fill="#3a3a5a"/><path d="M2 -40v-3" stroke="#3a3a5a" stroke-width="2" stroke-linecap="round"/>`,
-    chat:()=>`<path d="M-12 -30l1.5 -12 7.5 7.5z M12 -30l-1.5 -12 -7.5 7.5z" fill="#5a4a6a"/><path d="M-10.6 -32l1 -6 3.6 3.6z M10.6 -32l-1 -6 -3.6 3.6z" fill="#ffa0c0"/>`,
-    coeurlun:()=>`<path d="M-5.8 -19l-4.4 -4.4a2.6 2.6 0 0 1 4.4 -2.8a2.6 2.6 0 0 1 4.4 2.8z" fill="#ff7ab0" fill-opacity=".55" stroke="#e0407a" stroke-width="1.1"/><path d="M5.8 -19l-4.4 -4.4a2.6 2.6 0 0 1 4.4 -2.8a2.6 2.6 0 0 1 4.4 2.8z" fill="#ff7ab0" fill-opacity=".55" stroke="#e0407a" stroke-width="1.1"/><path d="M-1.4 -24h2.8" stroke="#e0407a" stroke-width="1.1"/>`,
-    nuit:()=>`<path d="M-13 -30q2 -14 14 -12q10 2 16 10q-3 -2 -6 1q-8 -6 -24 1z" fill="#6a8ad8"/><path d="M-13 -30q12 -5 24 -1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="17" cy="-32" r="3" fill="#fff"/>`,
-    clown:()=>`<circle cx="0" cy="-18.6" r="3" fill="#e83a3a"/><circle cx="-1" cy="-19.6" r="1" fill="#fff" opacity=".6"/>`,
-    chantier:()=>`<path d="M-13 -31q13 -16 26 0z" fill="#ffc83d"/><rect x="-15" y="-32.5" width="30" height="3" rx="1.5" fill="#e8a820"/><path d="M0 -42v9" stroke="#e8a820" stroke-width="2"/>`,
-    fleurs:()=>`${[[-11,-31,"#ff7ab0"],[-6,-36,"#ffd040"],[0,-38,"#7fd0ff"],[6,-36,"#ff9a3c"],[11,-31,"#b48cff"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/><circle cx="${x}" cy="${y}" r="1" fill="#fff"/>`).join("")}`,
-    aureole:()=>`<ellipse cx="-2" cy="-45" rx="9" ry="2.6" fill="none" stroke="#ffd040" stroke-width="2"/>`,
-    gomme:()=>`<circle class="gm" cx="0" cy="-12.5" r="4.2" fill="#ff9ac8" stroke="#e070a8" stroke-width=".6"/><circle cx="-1.4" cy="-14" r="1" fill="#fff" opacity=".7"/>`
-  };
+  const { corps, clair, etoiles } = ZPAL;
+  const A = ZACC;
   const accs = ["taches","noeud","lunettes","casquette","echarpe","casque","fleur","hautforme","couronne","tuque","soleil","moustache","bandana","fete","plongee","monocle","bandeau","coquillage","perles","papillon","helice","oreilles","gomme"];
   const cachent = ["lunettes","soleil","plongee","monocle"];
   const yeux = [
@@ -73514,11 +73769,13 @@ const FOULEF = (() => {
   const NOUV = [["beret",8,2,1,"r6 h-wave f-ys",1],["chat",9,4,2,"r12 h-up f-yj",0],["coeurlun",11,1,0,"r18 h-clap f-ys",0],["nuit",3,5,3,"r9 h-up f-yj",2],["clown",10,3,1,"r3 h-wave f-ys",1],["chantier",5,0,2,"r20 h-clap f-yj",0],["fleurs",4,6,0,"r15 h-up f-ys",3],["aureole",7,7,3,"r1 h-wave f-yj",1]];
   /* un Zeni = un identifiant : « o<k> » = le Zeni dessiné pour le siège k dans la maquette, « n<i> » = un des 8 remplaçants (NOUV) */
   const perso = (pid) => {
+    /* Zeni créé par un joueur (shared/ui/zeni-joueur.js) : « j<couleur>.<étoile>.<accessoire> » */
+    if (pid[0] === "j") { const q = ZJ.lire(pid) || { c: 0, e: 0, a: "" }; return { j: -1, n: 0, moi: 1, ac: q.a, cb: q.c, et: q.e, tg: 0, lx: 1, ly: 1, scf: 1, vue: 0, reac: "r6 h-up f-yj", deux: false, pc: false }; }
     if (pid[0] === "o") { const k = +pid.slice(1), ac = accs[ordre[k]]; return { j: k, ac, cb: (k * 5) % corps.length, et: (k * 3 + POS[k].ri) % etoiles.length, tg: k % 4, lx: [1, 1.12, .9, 1.05, .95][k % 5], ly: [1, .92, 1.1, 1.04, .96][(k * 2) % 5], scf: [1, .9, 1.06, .95, 1.1, .86][k % 6], vue: cachent.includes(ac) ? 0 : k % 4, reac: REAC[k], deux: k % 7 === 2, pc: k === 17 || k === 21 }; }
     const n = +pid.slice(1), v = NOUV[n % NOUV.length]; return { j: -1, n, ac: v[0], cb: v[1], et: v[2], tg: v[3], lx: [1.08, .94, 1, 1.12, .9, 1.04, .96, 1][n % 8], ly: [.96, 1.08, 1, .92, 1.1, 1, 1.06, .98][n % 8], scf: 1, vue: v[0] === "coeurlun" ? 0 : v[5], reac: v[4], deux: false, pc: false };
   };
   const membre = (k, P, cls, sty) => {
-    const neutre = P.ac === "soleil", cb = P.cb, et = P.et, tg = P.tg, sx = [4, -4, 7, 1][tg], sy = [-55, -54, -51, -57][tg], ri = POS[k].ri;
+    const neutre = P.ac === "soleil" && !P.moi, cb = P.cb, et = P.et, tg = P.tg, sx = [4, -4, 7, 1][tg], sy = [-55, -54, -51, -57][tg], ri = POS[k].ri;
     const tige = tg === 3 ? `<path d="M1 -38q-5 -4 0 -8t0 -8" stroke="#a79bdc" stroke-width="2" fill="none" stroke-linecap="round"/>` : `<path d="M1 -38Q${sx+2} -46 ${sx} ${sy+3}" stroke="#a79bdc" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     const deux = P.deux ? `<path d="M-2 -38Q-8 -44 -9 -49" stroke="#a79bdc" stroke-width="1.8" fill="none" stroke-linecap="round"/><polygon points="${st(-9.5, -51, 4.2, 2)}" fill="url(#qzf-s${(et+3)%etoiles.length})" stroke="${etoiles[(et+3)%etoiles.length][1]}" stroke-width="1.1" stroke-linejoin="round"/>` : "";
     const pc = P.pc ? `<g class="zpc"><path d="M0 -44V-60" stroke="#c9a06a" stroke-width="2.2"/><rect x="-15" y="-76" width="30" height="16" rx="3" fill="#fff"/><text x="0" y="-64.5" font-size="9" font-weight="900" font-family="Nunito,Arial" text-anchor="middle" fill="#1f9a62">BRAVO</text></g>` : "";
@@ -73531,7 +73788,7 @@ const FOULEF = (() => {
         ${neutre ? `<path d="M-10 -29.5l6.4 2M10 -29.5l-6.4 2" stroke="#4a4290" stroke-width="1.4" stroke-linecap="round"/>` : `<path class="yj" d="M-9.2 -22.4q3.4 -4.2 6.8 0M2.4 -22.4q3.4 -4.2 6.8 0" stroke="#4a4290" stroke-width="1.9" fill="none" stroke-linecap="round"/>`}
         ${neutre ? `<path class="grogne" d="M-3 -14.4q3 -2.2 6 0" stroke="#7a6cc0" stroke-width="1.5" fill="none" stroke-linecap="round"/><path class="sour" d="M-2.4 -15.4q2.4 1.6 4.8 0" stroke="#7a6cc0" stroke-width="1.3" fill="none" stroke-linecap="round"/>` : `<path class="ms" d="M-2.8 -16.4q2.8 2.6 5.6 0" stroke="#7a6cc0" stroke-width="1.5" fill="none" stroke-linecap="round"/><path class="mo" d="M-4.6 -17.6Q0 -9.4 4.6 -17.6Z" fill="#b8456a"/><ellipse class="mn" cx="0" cy="-14.5" rx="2.1" ry="2.7" fill="#7a6cc0"/>`}
         <g fill="#efb63e"><circle cx="-11.8" cy="-18.4" r="1.1"/><circle cx="-9.6" cy="-16" r="1.1"/><circle cx="11.8" cy="-18.4" r="1.1"/><circle cx="9.6" cy="-16" r="1.1"/></g>
-        ${cls === null ? `<g class="coeurs yc"><path class="c1" d="M-5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="-7.4" cy="-24" r=".7" fill="#fff" opacity=".8"/><path class="c1" d="M5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="4.199999999999999" cy="-24" r=".7" fill="#fff" opacity=".8"/></g>` : ""}<g class="acc">${A[P.ac](corps[cb])}</g>${neutre && cls !== null ? ESPION(corps[cb]) : ""}${cls !== null && cls.startsWith("z") && P.j >= 0 ? PROPS(P.j, corps[cb]) : ""}${cls !== null && cls !== "s" && !neutre && QZFX[P.ac] && QZFX[P.ac].svg ? `<g class="fx">${QZFX[P.ac].svg}</g>` : ""}
+        ${cls === null ? `<g class="coeurs yc"><path class="c1" d="M-5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="-7.4" cy="-24" r=".7" fill="#fff" opacity=".8"/><path class="c1" d="M5.8 -19.6l-3.4 -3.4a2.1 2.1 0 0 1 3.4 -2.7a2.1 2.1 0 0 1 3.4 2.7z" fill="#ff4a7a" stroke="#d8305e" stroke-width=".5" stroke-linejoin="round"/><circle cx="4.199999999999999" cy="-24" r=".7" fill="#fff" opacity=".8"/></g>` : ""}<g class="acc">${A[P.ac] ? A[P.ac](corps[cb]) : ""}</g>${neutre && cls !== null ? ESPION(corps[cb]) : ""}${cls !== null && cls.startsWith("z") && P.j >= 0 ? PROPS(P.j, corps[cb]) : ""}${cls !== null && cls !== "s" && !neutre && QZFX[P.ac] && QZFX[P.ac].svg ? `<g class="fx">${QZFX[P.ac].svg}</g>` : ""}
         <g class="bb"><circle class="hl" cx="-14.8" cy="-10" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/><circle class="hr" cx="14.8" cy="-10" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/></g>
         ${neutre ? "" : `<g class="bh"><circle class="hl" cx="-18" cy="-30" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/><circle class="hr" cx="18" cy="-30" r="4.6" fill="${clair[cb]}" stroke="${corps[cb]}"/></g>`}
       </g>`;
@@ -73808,7 +74065,7 @@ const FOULEF = (() => {
     }
     return p;
   };
-  return { ecran, monte, fin, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule, bulle, chev: CHEV, zeni: (e) => QZH[e], ajuste, seul: FOULEF.seul, defs: FOULEF.defs, zenis: FOULEF.tous };
+  return { ecran, monte, fin, reponse, suivant, E, foule: fouleSeule, lanceSpecial, choixSpecial, nouvelleFoule, bulle, chev: CHEV, zeni: (e) => ZJ.h(QZH[e], { sans: "cou" }), ajuste, seul: FOULEF.seul, defs: FOULEF.defs, zenis: FOULEF.tous };
 })();
 
 /* Salon du quiz (maquette validée « Bulles et écrans », style La Grande Bulle) :
@@ -74706,11 +74963,12 @@ const AVB = (() => {
   /* ---------- Zeni des joueurs ---------- */
   const hache = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   const ZENIS = QZP.zenis;
-  /* un Zeni différent par joueur : son choix s'il est libre, sinon un autre toujours pareil pour tout le monde */
+  /* un Zeni différent par joueur : son choix s'il est libre, sinon un autre toujours pareil pour tout le monde ;
+     « j… » = le Zeni qu'il a créé (ZJ.pid), toujours accepté, même si deux joueurs ont le même */
   function zenisDe(ps) {
     const pris = [];
     return ps.map((p) => {
-      let z = ZENIS.includes(p.z) && !pris.includes(p.z) ? p.z : "";
+      let z = ZJ.lire(p.z) || (ZENIS.includes(p.z) && !pris.includes(p.z)) ? p.z : "";
       for (let k = hache(p.u); !z; k++) {
         const x = ZENIS[k % ZENIS.length];
         pris.includes(x) || ps.some((o) => o.z === x) || (z = x);
@@ -75391,14 +75649,15 @@ const AVB = (() => {
 })();
 window.AVB = AVB;
 
-const qzGuy = (e) => {
+/* qzGuy0 = le Zeni classique ; qzGuy = celui du joueur (shared/ui/zeni-joueur.js) */
+const qzGuy0 = (e) => {
   const t = "ok" === e,
     a = "no" === e,
     s = 'stroke="#4a4290" stroke-width="1.9" fill="none" stroke-linecap="round"',
     n = t
       ? '<path class="qzsp" d="M-21 -44l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="#ffe27a"/><path class="qzsp s2" d="M22 -36l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#ffe27a"/><path class="qzsp s3" d="M20 -8l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="#fff6c8"/>'
       : "";
-  return `<svg viewBox="-28 -66 56 68" aria-hidden="true"><defs><radialGradient id="qzb" cx=".36" cy=".26" r=".98"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ece6ff"/><stop offset="1" stop-color="#b9acec"/></radialGradient><radialGradient id="qzs" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffc83d"/></radialGradient><radialGradient id="qzg"><stop offset="0" stop-color="#fff3c0" stop-opacity=".85"/><stop offset="1" stop-color="#fff3c0" stop-opacity="0"/></radialGradient></defs><ellipse cx="0" cy="-1" rx="12" ry="2.2" fill="rgba(0,0,0,.2)"/>${a ? `<path d="M1 -38Q9 -42 12 -36" stroke="#a79bdc" stroke-width="2" fill="none" stroke-linecap="round"/><polygon points="${sStar(13, -34, 4.8, 2.3)}" fill="url(#qzs)" stroke="#ffc83d" stroke-width="1.2" stroke-linejoin="round"/>` : `<path d="M1 -38Q6 -46 4 -52" stroke="#a79bdc" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="4" cy="-55" r="9" fill="url(#qzg)"/><polygon points="${sStar(4, -55, 5.8, 2.8)}" fill="url(#qzs)" stroke="#ffc83d" stroke-width="1.6" stroke-linejoin="round"/>`}<path d="M0 -39C10 -39 15.5 -29 15.5 -19C15.5 -8 9 -2 0 -2C-9 -2 -15.5 -8 -15.5 -19C-15.5 -29 -10 -39 0 -39Z" fill="url(#qzb)"/><ellipse cx="-6.4" cy="-30" rx="3.2" ry="5.4" fill="#fff" opacity=".6" transform="rotate(18 -6.4 -30)"/>${t ? `<path d="M-9.2 -21.4q3.4 -4.2 6.8 0M2.4 -21.4q3.4 -4.2 6.8 0" ${s}/><path d="M-4.6 -17.6Q0 -9.4 4.6 -17.6Z" fill="#b8456a" stroke="#b8456a" stroke-width="1" stroke-linejoin="round"/><path d="M-2.2 -13.4q2.2 -2.2 4.4 0q-2.2 1.8 -4.4 0z" fill="#ff8fa8"/><ellipse cx="-11" cy="-16.6" rx="2.7" ry="1.7" fill="#ff9db8" opacity=".7"/><ellipse cx="11" cy="-16.6" rx="2.7" ry="1.7" fill="#ff9db8" opacity=".7"/>` : a ? `<ellipse cx="-5.8" cy="-21" rx="1.9" ry="2.6" fill="#4a4290"/><ellipse cx="5.8" cy="-21" rx="1.9" ry="2.6" fill="#4a4290"/><circle cx="-5.2" cy="-22" r=".75" fill="#fff"/><circle cx="6.4" cy="-22" r=".75" fill="#fff"/><path d="M-10.4 -24.2L-3.6 -27.4M10.4 -24.2L3.6 -27.4" ${s}/><path d="M-3.8 -13Q0 -17.2 3.8 -13" stroke="#7a6cc0" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M-9.8 -17.6q2.2 2.8 0 4.6q-2.2 -1.8 0 -4.6z" fill="#8fd0ff" stroke="#5aa8e0" stroke-width=".7"/>` : '<ellipse cx="-5.8" cy="-23" rx="2.1" ry="2.9" fill="#4a4290"/><ellipse cx="5.8" cy="-23" rx="2.1" ry="2.9" fill="#4a4290"/><circle cx="-5.1" cy="-24.2" r=".85" fill="#fff"/><circle cx="6.5" cy="-24.2" r=".85" fill="#fff"/><path d="M-2.8 -16.4q2.8 2.6 5.6 0" stroke="#7a6cc0" stroke-width="1.5" fill="none" stroke-linecap="round"/>'}<g fill="#efb63e"><circle cx="-11.8" cy="-18.4" r="1.1"/><circle cx="-9.6" cy="-16" r="1.1"/><circle cx="-12.6" cy="-15.2" r=".9"/><circle cx="11.8" cy="-18.4" r="1.1"/><circle cx="9.6" cy="-16" r="1.1"/><circle cx="12.6" cy="-15.2" r=".9"/></g>${(t
+  return `<svg viewBox="-28 -66 56 68" aria-hidden="true"><defs><radialGradient id="zgb" cx=".36" cy=".26" r=".98"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ece6ff"/><stop offset="1" stop-color="#b9acec"/></radialGradient><radialGradient id="zgs" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffc83d"/></radialGradient><radialGradient id="zgg"><stop offset="0" stop-color="#fff3c0" stop-opacity=".85"/><stop offset="1" stop-color="#fff3c0" stop-opacity="0"/></radialGradient></defs><ellipse cx="0" cy="-1" rx="12" ry="2.2" fill="rgba(0,0,0,.2)"/>${a ? `<path d="M1 -38Q9 -42 12 -36" stroke="#a79bdc" stroke-width="2" fill="none" stroke-linecap="round"/><polygon points="${sStar(13, -34, 4.8, 2.3)}" fill="url(#zgs)" stroke="#ffc83d" stroke-width="1.2" stroke-linejoin="round"/>` : `<path d="M1 -38Q6 -46 4 -52" stroke="#a79bdc" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="4" cy="-55" r="9" fill="url(#zgg)"/><polygon points="${sStar(4, -55, 5.8, 2.8)}" fill="url(#zgs)" stroke="#ffc83d" stroke-width="1.6" stroke-linejoin="round"/>`}<path d="M0 -39C10 -39 15.5 -29 15.5 -19C15.5 -8 9 -2 0 -2C-9 -2 -15.5 -8 -15.5 -19C-15.5 -29 -10 -39 0 -39Z" fill="url(#zgb)"/><ellipse cx="-6.4" cy="-30" rx="3.2" ry="5.4" fill="#fff" opacity=".6" transform="rotate(18 -6.4 -30)"/>${t ? `<path d="M-9.2 -21.4q3.4 -4.2 6.8 0M2.4 -21.4q3.4 -4.2 6.8 0" ${s}/><path d="M-4.6 -17.6Q0 -9.4 4.6 -17.6Z" fill="#b8456a" stroke="#b8456a" stroke-width="1" stroke-linejoin="round"/><path d="M-2.2 -13.4q2.2 -2.2 4.4 0q-2.2 1.8 -4.4 0z" fill="#ff8fa8"/><ellipse cx="-11" cy="-16.6" rx="2.7" ry="1.7" fill="#ff9db8" opacity=".7"/><ellipse cx="11" cy="-16.6" rx="2.7" ry="1.7" fill="#ff9db8" opacity=".7"/>` : a ? `<ellipse cx="-5.8" cy="-21" rx="1.9" ry="2.6" fill="#4a4290"/><ellipse cx="5.8" cy="-21" rx="1.9" ry="2.6" fill="#4a4290"/><circle cx="-5.2" cy="-22" r=".75" fill="#fff"/><circle cx="6.4" cy="-22" r=".75" fill="#fff"/><path d="M-10.4 -24.2L-3.6 -27.4M10.4 -24.2L3.6 -27.4" ${s}/><path d="M-3.8 -13Q0 -17.2 3.8 -13" stroke="#7a6cc0" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M-9.8 -17.6q2.2 2.8 0 4.6q-2.2 -1.8 0 -4.6z" fill="#8fd0ff" stroke="#5aa8e0" stroke-width=".7"/>` : '<ellipse cx="-5.8" cy="-23" rx="2.1" ry="2.9" fill="#4a4290"/><ellipse cx="5.8" cy="-23" rx="2.1" ry="2.9" fill="#4a4290"/><circle cx="-5.1" cy="-24.2" r=".85" fill="#fff"/><circle cx="6.5" cy="-24.2" r=".85" fill="#fff"/><path d="M-2.8 -16.4q2.8 2.6 5.6 0" stroke="#7a6cc0" stroke-width="1.5" fill="none" stroke-linecap="round"/>'}<g fill="#efb63e"><circle cx="-11.8" cy="-18.4" r="1.1"/><circle cx="-9.6" cy="-16" r="1.1"/><circle cx="-12.6" cy="-15.2" r=".9"/><circle cx="11.8" cy="-18.4" r="1.1"/><circle cx="9.6" cy="-16" r="1.1"/><circle cx="12.6" cy="-15.2" r=".9"/></g>${(t
     ? [
         [-17.6, -27],
         [17.6, -27],
@@ -75416,6 +75675,7 @@ const qzGuy = (e) => {
     .map(([e, t]) => `<circle cx="${e}" cy="${t}" r="4.6" fill="#e6defc" stroke="#c7bbf0" stroke-width="1"/>`)
     .join("")}${n}</svg>`;
 };
+const qzGuy = (e) => ZJ.h(qzGuy0(e));
 
 // Échecs : moteur, IA, sauvegarde et parties en ligne (CHN…chRefresh)
 const CHN = [];
@@ -116232,13 +116492,13 @@ function prPages() {
     FR =
       '<circle cx="11.8" cy="-18.4" r="1.1"/><circle cx="9.6" cy="-16" r="1.1"/><circle cx="12.6" cy="-15.2" r=".9"/>',
     zn = (k, m) =>
-      R(
+      ZJ.h(R(
         zd +
           (m
             ? zy.replace(EY, E2)
             : `<g transform="translate(-1 0) scale(.88 1)">${zy.replace(EY, E1).replace(FR, "")}</g>`),
         k,
-      ),
+      )),
     P = [
       {
         a:
@@ -116338,7 +116598,7 @@ function prPages() {
                 `<g transform="translate(${x} ${y})"><g class="qsw" style="--a:6deg;animation-duration:${4 + i}s"><path d="M0 0Q-4 -16 2 -30M6 0Q9 -14 4 -24" stroke="#3aa86a" stroke-width="3" stroke-linecap="round" fill="none"/></g></g>`,
             )
             .join("") +
-          `<g class="prbob">${Z(4, 92, 138, 2, GUYSVG)}</g><g class="prbob2"><circle cx="216" cy="98" r="40" fill="url(#pm4)" class="qglow"/><circle cx="216" cy="98" r="21" fill="url(#pp4)" stroke="#e8b8d0" stroke-width="1.4"/><ellipse cx="209" cy="90" rx="7" ry="4" fill="#fff" opacity=".85"/></g>` +
+          `<g class="prbob">${ZJ.h(Z(4, 92, 138, 2, GUYSVG))}</g><g class="prbob2"><circle cx="216" cy="98" r="40" fill="url(#pm4)" class="qglow"/><circle cx="216" cy="98" r="21" fill="url(#pp4)" stroke="#e8b8d0" stroke-width="1.4"/><ellipse cx="209" cy="90" rx="7" ry="4" fill="#fff" opacity=".85"/></g>` +
           [
             [186, 62],
             [250, 70],
@@ -116670,7 +116930,7 @@ const pcZ = (k, x, y, c, m, body, fl) => {
   const r = [0, PCZ.E2, PCZ.E3, PCZ.E1][m | 0];
   return (
     r && (b = b.replace(PCZ.EY, r)),
-    `<g transform="translate(${x} ${y}) scale(${fl ? -c : c} ${c})"><g class="prbob">${pcR(b, k)}</g></g>`
+    `<g transform="translate(${x} ${y}) scale(${fl ? -c : c} ${c})"><g class="prbob">${ZJ.h(pcR(b, k))}</g></g>`
   );
 };
 const pcGr = ["coral", "kelp", "seagrass", "anemone", "shell", "starfish", "pearl", "crystal"];
@@ -117555,7 +117815,7 @@ const xZ = (k, x, y, s, f, o = {}) => {
         .join("")
     : XZH;
   b = b.replace(XZH, XZS + h);
-  return `<g transform="translate(${x} ${y - 19 * s - 9}) rotate(${o.r || 0}) scale(${o.fl ? -s : s} ${s})"><g class="${o.c || "prbob"}">${pcR(b, k)}</g></g>`;
+  return `<g transform="translate(${x} ${y - 19 * s - 9}) rotate(${o.r || 0}) scale(${o.fl ? -s : s} ${s})"><g class="${o.c || "prbob"}">${ZJ.h(pcR(b, k), { sans: "cou" })}</g></g>`;
 };
 const xNs = (k, a, b, c) =>
   `<defs><linearGradient id="xs${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient><radialGradient id="xg${k}"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient><filter id="xb${k}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs><rect width="300" height="210" fill="url(#xs${k})"/>`;
@@ -118424,8 +118684,9 @@ function dayScreen() {
     ca = sCaK[ck],
     re = ca && ca.d === md && ca.n === mn && ca.el ? ca.el : null,
     coq = (v) => v.slice(0, v.indexOf(">")) + ' data-lz="1"></svg>';
-  app.innerHTML = `${re ? '<div id="stg"></div>' : `<div class="stg" id="stg" data-ph="${sk.ph}" style="--sun:${sk.s.toFixed(3)}"${t ? ' data-x="1"' : ""}><div class="smv" id="smv">${"night" === sk.ph ? coq(md) : md}${"day" === sk.ph ? coq(mn) : mn}<div class="sgy" id="guy"><svg viewBox="-100 -68 130 100" aria-hidden="true">${t ? GUYSVG : GUYAQ}</svg></div></div></div>`}${t ? xHud(e) : sHud(e)}${aquaRemind()}${xmasOn() && sxOk(e) ? `<button class="xmfl xmmd${t ? " on" : ""}" data-a="xmTog"><span aria-hidden="true">🎄</span>${t ? "Mode normal" : "Mode Noël"}</button>` : ""}<div class="xmfw">${advOn() ? advBtn() : ""}</div><p class="m shm" id="m" role="status" aria-live="polite"></p>${t ? xBar(e) : sBar(e)}`;
+  app.innerHTML = `${re ? '<div id="stg"></div>' : `<div class="stg" id="stg" data-ph="${sk.ph}" style="--sun:${sk.s.toFixed(3)}"${t ? ' data-x="1"' : ""}><div class="smv" id="smv">${"night" === sk.ph ? coq(md) : md}${"day" === sk.ph ? coq(mn) : mn}<div class="sgy" id="guy"><svg viewBox="-100 -68 130 100" aria-hidden="true">${ZJ.h(t ? GUYSVG : GUYAQ)}</svg></div></div></div>`}${t ? xHud(e) : sHud(e)}${aquaRemind()}${xmasOn() && sxOk(e) ? `<button class="xmfl xmmd${t ? " on" : ""}" data-a="xmTog"><span aria-hidden="true">🎄</span>${t ? "Mode normal" : "Mode Noël"}</button>` : ""}<div class="xmfw">${advOn() ? advBtn() : ""}</div><p class="m shm" id="m" role="status" aria-live="polite"></p>${t ? xBar(e) : sBar(e)}`;
   re ? $("#stg").replaceWith(re) : (sCaK[ck] = { d: md, n: mn, el: $("#stg") });
+  ZJE.rafraichir();
   sCa = sCaK[ck];
   sCa.lz = { smap: md, smapn: mn };
   const a = $("#stg"),
@@ -118457,11 +118718,11 @@ function dayScreen() {
   ) {
     const e = xFr;
     ((xFr = 0), xChOpen(e));
-  } else if (t && !st.get("stx:i", 0)) (st.set("stx:i", 1), xPro());
+  } else if (t && !st.get("stx:i", 0)) (st.set("stx:i", 1), ZJE.avant(xPro));
   else if (!t && sFrag) {
     const e = sFrag;
     ((sFrag = 0), sChap(e / 10));
-  } else st.get("sty:i", 0) || 0 !== e.p || 0 !== e.e || (st.set("sty:i", 1), sPro());
+  } else st.get("sty:i", 0) || 0 !== e.p || 0 !== e.e || (st.set("sty:i", 1), ZJE.avant(sPro));
 }
 function sRef() {
   const e = styRead();
@@ -119459,7 +119720,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2044 · gs1297";
+const APPV = "v2045 · gs1298";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -125776,14 +126037,14 @@ function aqPipeClose() {
    ne s'additionnent pas ; aucun ne recule. */
 const KXT = [
   [/^(tu|tj):[a-z0-9_]+$/, "n"],
-  [/^(zn:tut|bi:guide|gf:seen|scr:seen|nb:vu|ct:vu|app:wel2|stx:i|sty:i)$/, "n"],
+  [/^(zn:tut|bi:guide|gf:seen|scr:seen|nb:vu|ct:vu|app:wel2|stx:i|sty:i|zj:vu|zj:inv)$/, "n"],
   [/^(gf:lv|gf:n|cn:lv|ch:il|dm:il|nb:lv|nb:clv|nb:rlv|nb:rbest|scr:cp|scr:pf|scr:ialv|cc:mc|cc:g|cc:w|wd:fin|zc:best|zc:lv|zg:best|zg:lv|sol:inf|qzl:bq|qzl:bb)$/, "n"],
   [/^pe:(u2|u4|u2n|u4n|u2s|w)$/, "n"],
-  [/^(sol:d|cd:d|cb:d|ah:d|qz:ok|bi:own|ah:own|xs:own|ds:own|g:unl|g:tap)$/, "u"],
+  [/^(sol:d|cd:d|cb:d|ah:d|qz:ok|bi:own|ah:own|xs:own|ds:own|g:unl|g:tap|zj:g)$/, "u"],
   [/^(rc:niv|rc:inf|bi:w)$/, "o"],
   [/^(scr:sk|ch:sk|fl:sk)$/, "w"],
   [/^inf:(?!ls$|sh$)[a-z0-9_]+$/, "i"],
-  [/^(pe:bag|pe:cmd|pe:wd|zn:st|bi:skin|ah:skin|gf:sk|gf:bd|gf:st|nb:st|wd:fd|sty:s|jd)$/, "r"],
+  [/^(pe:bag|pe:cmd|pe:wd|zn:st|bi:skin|ah:skin|gf:sk|gf:bd|gf:st|nb:st|wd:fd|sty:s|jd|zj:l)$/, "r"],
 ];
 const kxType = (k) => {
   for (const [re, t] of KXT) if (re.test(k)) return t;
@@ -128750,6 +129011,7 @@ const snow = (e) => {
       !0,
     );
     const bkH = () => {
+      if (e("#zjo")) return (ZJE.retour(), !0);
       if (e("#aqsh.open")) return (aqShut(), !0);
       if (e("#plo:not(.out)")) return (act.plx(), !0);
       {
@@ -130961,7 +131223,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
   const rmRef = (c) => RM.env.db.collection("rm").doc(c);
   const rmPut = (c, o) => rmRef(c).set({ j: J(o) });
   /* z = Zeni choisi pour le quiz « À vos bulles ! » (games/quiz/en-ligne.js) */
-  const rmMoi = (env) => Object.assign({ u: env.uid, n: env.name, e: myAv() }, st.get("avb:z", "") ? { z: st.get("avb:z", "") } : {});
+  const rmMoi = (env) => Object.assign({ u: env.uid, n: env.name, e: myAv() }, st.get("avb:z", "") ? { z: st.get("avb:z", "") } : ZJ.classique(ZJ.look()) ? {} : { z: ZJ.pid() });
   const rmNew5 = () => {
     let s = "";
     for (let i = 0; i < 5; i++) s += A31[(Math.random() * 31) | 0];
@@ -131381,7 +131643,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       const zs = AVB.zenisDe(r.p),
         mi = r.p.findIndex((p) => p.u === RM.env.uid);
       t = "Choisis ton Zeni";
-      h = `<div class="avb-choix">${AVB.ZENIS.map((z, i) => `<button class="${z === zs[mi] ? "on" : ""}" data-a="rmZ" data-v="${z}" aria-label="Zeni ${i + 1}"${zs.includes(z) && z !== zs[mi] ? " disabled" : ""}>${AVB.zeni(z)}</button>`).join("")}</div>`;
+      h = `<div class="avb-choix">${`<button class="${ZJ.lire(zs[mi]) ? "on" : ""}" data-a="rmZ" data-v="moi" aria-label="Mon Zeni">${AVB.zeni(ZJ.pid())}<small>Le mien</small></button>`}${AVB.ZENIS.map((z, i) => `<button class="${z === zs[mi] ? "on" : ""}" data-a="rmZ" data-v="${z}" aria-label="Zeni ${i + 1}"${zs.includes(z) && z !== zs[mi] ? " disabled" : ""}>${AVB.zeni(z)}</button>`).join("")}</div>`;
     } else {
       t = "Options de la partie";
       h = rmRules(r, host, 0);
@@ -131860,9 +132122,9 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       rmZ: (v) => {
         const r = RM.r,
           me = r && r.p.find((p) => p.u === RM.env.uid);
-        if (!me || r.st !== "w" || !AVB.ZENIS.includes(v)) return;
-        me.z = v;
-        st.set("avb:z", v);
+        if (!me || r.st !== "w" || ("moi" !== v && !AVB.ZENIS.includes(v))) return;
+        me.z = "moi" === v ? ZJ.pid() : v;
+        st.set("avb:z", "moi" === v ? "" : v);
         RM.md = "";
         const m = document.getElementById("rmmd");
         m && m.remove();
@@ -139416,7 +139678,8 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
   const C = {};
   window.zeniPx = (d, pw) => {
     d = d || "r";
-    const k = d + (pw ? 1 : 0);
+    const l = ZJ.look(), // couleurs du Zeni du joueur (l’accessoire serait illisible en 16 × 16)
+      k = d + (pw ? 1 : 0) + "-" + l.c + "." + l.e;
     if (C[k]) return C[k];
     const N = 16,
       S = 6,
@@ -139488,13 +139751,13 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       ].forEach(([x, y]) => set(x, Math.round(y), "h"));
     }
     const P = {
-      b: pw ? "#bff6ff" : "#f4f6ff",
-      o: pw ? "#22d3ee" : "#8fe9ff",
+      b: pw ? "#bff6ff" : l.c ? ZPAL.clair[l.c] : "#f4f6ff",
+      o: pw ? "#22d3ee" : l.c ? ZPAL.corps[l.c] : "#8fe9ff",
       e: "#141433",
       w: "#ffffff",
       p: "#ff8ab8",
-      s: "#ffd32a",
-      f: pw ? "#7ef0ff" : "#c9b8ff",
+      s: l.e ? ZPAL.etoiles[l.e][1] : "#ffd32a",
+      f: pw ? "#7ef0ff" : l.c ? ZPAL.corps[l.c] : "#c9b8ff",
       h: "#dfe6ff",
     };
     c.shadowColor = pw ? "#22d3ee" : "#9fe8ff";
@@ -162538,7 +162801,8 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
       const fx = k2 * 1.4,
         zx = L - H * 0.98,
         zy = H / 2,
-        zr = H * 0.3;
+        zr = H * 0.3,
+        zl = ZJ.look(); // Zeni du joueur : sa couleur et son étoile (vu de haut, l'accessoire serait illisible)
       g.fillStyle = "rgba(40,30,10,.25)";
       g.beginPath();
       g.moveTo(fx + dx * 2, zy + dy * 2);
@@ -162561,14 +162825,15 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
       ell(g, zx + dx * 1.6, zy + dy * 1.6, zr * 1.05, zr * 1.05);
       g.fill();
       for (const s of [-1, 1]) {
-        g.fillStyle = "#f3e6c8";
+        g.fillStyle = zl.c ? ZPAL.corps[zl.c] : "#f3e6c8";
         ell(g, zx - zr * 0.5, zy + s * zr * 0.82, zr * 0.3, zr * 0.24);
         g.fill();
       }
       const [lx, ly] = loc(-zr * 0.35, -zr * 0.45),
         tg = g.createRadialGradient(zx + lx, zy + ly, 0, zx, zy, zr * 1.1);
-      tg.addColorStop(0, "#fffdf6");
-      tg.addColorStop(1, "#ead8b5");
+      tg.addColorStop(0, zl.c ? "#ffffff" : "#fffdf6");
+      zl.c && tg.addColorStop(0.5, ZPAL.clair[zl.c]);
+      tg.addColorStop(1, zl.c ? ZPAL.corps[zl.c] : "#ead8b5");
       g.fillStyle = tg;
       ell(g, zx, zy, zr, zr);
       g.fill();
@@ -162585,6 +162850,22 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
       g.fillStyle = "rgba(240,150,140,.55)";
       for (const s of [-1, 1]) {
         ell(g, zx + zr * 0.34, zy + s * zr * 0.66, zr * 0.13, zr * 0.09);
+        g.fill();
+      }
+      if (zl.e || zl.c) {
+        const E = ZPAL.etoiles[zl.e];
+        g.beginPath();
+        for (let k = 0; k < 10; k++) {
+          const an = (k * Math.PI) / 5,
+            ra = zr * (k % 2 ? 0.2 : 0.42);
+          g.lineTo(zx - zr * 0.3 + Math.cos(an) * ra, zy + Math.sin(an) * ra);
+        }
+        g.closePath();
+        g.fillStyle = E[0];
+        g.strokeStyle = E[1];
+        g.lineWidth = zr * 0.14;
+        g.lineJoin = "round";
+        g.stroke();
         g.fill();
       }
     }
@@ -164006,8 +164287,10 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
   // Zeni, dessiné d'après le personnage de la carte (shared/monde/histoire/carte.js) : corps clair
   // en goutte, yeux fermés et souriants, taches de rousseur, petites nageoires sur les côtés.
   // Repère d'origine : corps de y = -39 (haut) à y = -2 (pieds), x de -15,5 à 15,5.
+  // Couleur et accessoire du joueur (shared/ui/zeni-joueur.js) ; comme avant, pas d'antenne à cette taille.
   function zeni(g, x, y, h) {
-    const k = h / 37;
+    const k = h / 37,
+      l = ZJ.look();
     g.save();
     g.translate(x, y);
     g.scale(k, k);
@@ -164026,8 +164309,8 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     };
     // nageoires
     for (const sx of [-1, 1]) {
-      g.fillStyle = "#e6defc";
-      g.strokeStyle = "#c7bbf0";
+      g.fillStyle = l.c ? ZPAL.clair[l.c] : "#e6defc";
+      g.strokeStyle = l.c ? ZPAL.corps[l.c] : "#c7bbf0";
       g.lineWidth = 1;
       ell(g, sx * 14.8, -10, 4.6, 4.6);
       g.fill();
@@ -164035,8 +164318,8 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
     }
     const q = g.createRadialGradient(-4.3, -29.4, 0, -4.3, -29.4, 26);
     q.addColorStop(0, "#ffffff");
-    q.addColorStop(0.55, "#ece6ff");
-    q.addColorStop(1, "#b9acec");
+    q.addColorStop(0.55, ZPAL.clair[l.c]);
+    q.addColorStop(1, ZPAL.corps[l.c]);
     corps();
     g.fillStyle = q;
     g.fill();
@@ -164080,6 +164363,7 @@ window.cnlSon = (k, x) => cnlMu.son(k, x);
       ell(g, fx, fy, fr, fr);
       g.fill();
     }
+    ZJ.canvas(g, l);
     g.restore();
   }
 
@@ -183796,6 +184080,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "n", "⭐", "Zeni : crée le tien ! Choisis sa couleur, son étoile et son accessoire, et retrouve-le dans les histoires, le quiz, Bouchons au ponton et l’arcade. Des accessoires se gagnent en jouant.", "Zeni"],
     ["2026-12-22", "c", "🌙", "Aquariums : la nuit est en couleur. Chaque aquarium a sa teinte, la lune éclaire l’eau, et les plantes, les coraux et le plancton brillent doucement.", "Aquariums"],
     ["2026-12-22", "c", "🛍️", "Aquarium : la boutique et l’inventaire sont mieux rangés. Les animaux marins sont avec les poissons, « Décorations » garde celles du thème des aquariums, et « Trouvailles » réunit les plantes, les coraux et les objets surprenants. Presque chaque niveau ajoute une nouveauté dans les deux.", "Aquariums"],
     ["2026-12-22", "n", "🦆", "Aquarium : 50 nouvelles décorations, une de plus à chaque niveau de 1 à 50. Un xylophone où chaque coquillage joue sa note, un phare qui s’allume le soir, un appareil qui prend tes poissons en photo, un gramophone, un sous-marin, un théâtre d’ombres, une porte qui change de ciel, une station de lavage et un hamac pour tes poissons… Touche-les !", "Aquariums"],
@@ -187997,7 +188282,7 @@ body .vw .nxb.vwn:active {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14.5 15h-5l-1.1 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="16" cy="11.5" r=".8" fill="currentColor"/><circle cx="17.8" cy="13.5" r=".8" fill="currentColor"/></svg>';
   const MAISON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>';
   const zeni = () =>
-    typeof GUYSVG === "string" ? `<span class="vwz" aria-hidden="true"><svg viewBox="-29 -46 58 68">${GUYSVG}</svg></span>` : "";
+    typeof GUYSVG === "string" ? `<span class="vwz" aria-hidden="true"><svg viewBox="-29 -46 58 68">${ZJ.h(GUYSVG)}</svg></span>` : "";
   const deco = () =>
     `<span class="vwdc" aria-hidden="true">${[
       [6, 18, 16],
@@ -190001,7 +190286,7 @@ body.calm #tuc.blk .tup.tunu {
     qv = (s) => [...document.querySelectorAll(s)].find((e) => e.getClientRects().length) || null,
     nv_ = (v) => `#nav>button[data-v="${v}"]`;
   const GUY = () =>
-    `<svg viewBox="-29 -46 58 68" aria-hidden="true">${typeof GUYAQ === "string" ? GUYAQ : ""}</svg>`;
+    `<svg viewBox="-29 -46 58 68" aria-hidden="true">${typeof GUYAQ === "string" ? ZJ.h(GUYAQ) : ""}</svg>`;
   const ST = [
     { go: "aqua", sel: nv_("aqua"), t: "Ici, le <b>Bassin</b> : un aquarium et un jardin à faire vivre." },
     {
@@ -190635,6 +190920,7 @@ body.calm #tuc.blk .tup.tunu {
         tr = 0;
       const w = sI(() => {
         try {
+          if (q("#zjo")) return void (seen = 0); // écran « Ton Zeni » : la visite attend le prologue qui suit
           if (S || ++n > 140) {
             clearInterval(w);
             return;
@@ -209782,6 +210068,7 @@ body:not(#zz) .pg-scrabble .scc.pd {
 (function () {
   window.zeniNoel = function () {
     var g = typeof GUYSVG === "string" ? GUYSVG.replace(/id="(\w+)"/g, 'id="u$1"').replace(/url\(#(\w+)\)/g, "url(#u$1)") : "";
+    if (typeof ZJ === "object") g = ZJ.h(g, { sans: "tete" }); // le Zeni du joueur, avec le bonnet de Noël
     return (
       '<svg viewBox="-34 -72 68 80" width="100%" height="100%" aria-hidden="true"><ellipse cx="0" cy="1" rx="22" ry="3.4" fill="#fff" opacity=".9"/>' +
       g +
@@ -209859,7 +210146,7 @@ body:not(#zz) .pg-scrabble .scc.pd {
     if (!apercu) { try { if (!xmasOn()) return; } catch (e) { return; } if (nouveau && nbOuv < 2) return; }
     setTimeout(function try_() {
       if (!window.TU || !TU.run) return;
-      if (TU.busy() || document.getElementById("tuc") || document.getElementById("apm")) return ++n < 6 ? setTimeout(try_, 5000) : 0;
+      if (TU.busy() || document.getElementById("tuc") || document.getElementById("apm") || document.getElementById("zjo")) return ++n < 6 ? setTimeout(try_, 5000) : 0;
       if (!apercu && touche()) return fin();
       fin();
       TU.run(L);
@@ -252515,6 +252802,10 @@ body.calm .pt-bul {
 .pv-ac2 .pt-gal2 {
   align-self: auto;
 }
+.pt-mch.pt-mzj > svg {
+  width: 74%;
+  overflow: visible;
+}
 </style><script id="portj">/* Social, refonte « Le port des amis » (maquettes E3 développé, déc. 2026) — étape 1 : accueil du port.
    - Scène : ciel selon l'heure (aube 5–8 h, jour 8–18 h, couchant 18–20 h, nuit 20–5 h ; réglage « Jour et nuit »
      = prefs().sky lu par skyP()), eau en dégradé doux, fond marin peint (outils AQPEINT), plancton et bulles.
@@ -253408,6 +253699,8 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       }).join("")}</div><small class="pt-mnote">Les poissons de tes aquariums. Le poisson rouge est celui de tout le monde.</small>`;
     }
     h += `</section>`;
+    /* le Zeni du joueur (shared/ui/zeni-ecran.js) */
+    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Mon Zeni</h2><div class="pt-gl pt-mph"><span class="pt-mch pt-mzj" aria-hidden="true">${qzGuy("")}</span><div class="pt-mpb"><button class="pt-gal pt-mlab" data-a="zjO">Changer mon Zeni</button><small class="pt-mnote">Il t’accompagne dans les jeux et les histoires.</small></div></div></section>`;
     /* arrière-plan : vignette d'un aquarium débloqué */
     h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Arrière-plan</h2><div class="pt-mfd">${Q.map((q) => {
       const on = q.v === d.pf,
@@ -264839,6 +265132,7 @@ body.calm:has(#app .rg2) {
         )
         .join("")}</div></div>` +
       bande('data-a="ntSet"', T("Notifications"), [T("Choisir celles reçues hors de l’appli")]) +
+      bande('data-a="zjO"', T("Ton Zeni"), [T("Changer sa couleur, son étoile et son accessoire")]) +
       bande('data-a="tuStart"', T("Visite guidée avec Zeni"), [T("Revoir le tour de l’app")]) +
       cartes()
     );
@@ -264999,6 +265293,490 @@ body.calm:has(#app .rg2) {
     rendre,
   };
 })();
+</script><style id="zjc">/* Écran « Ton Zeni » et invitation (shared/ui/zeni-ecran.js) */
+.sfr.zjo {
+  padding: max(12px, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) 14px max(12px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  background: linear-gradient(#1b5c86, #17476f 46%, #0f2f4c);
+  color: #eef8ff;
+  overflow: hidden;
+  place-items: stretch center;
+}
+.zj-c {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.zj-h {
+  text-align: center;
+  padding: 4px 44px 0;
+}
+.zj-h h2 {
+  margin: 0;
+  font-size: 27px;
+  line-height: 1.1;
+  color: #fff;
+}
+.zj-h p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #cfe8f7;
+}
+.zjo button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.zjo button:focus-visible {
+  outline: 3px solid #ffe27a;
+  outline-offset: 2px;
+}
+.zjo .zj-x {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(8, 28, 48, 0.5);
+  font-weight: 800;
+}
+.zj-scene {
+  flex: 1 1 200px;
+  min-height: 110px;
+  max-height: 270px;
+  display: grid;
+  place-items: center;
+  margin: 6px 0 10px;
+}
+.zj-scene svg {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  overflow: visible;
+  min-height: 0;
+}
+body:not(.calm) .zj-scene svg {
+  animation: zjflot 5s ease-in-out infinite alternate;
+}
+@keyframes zjflot {
+  to {
+    transform: translateY(-5px);
+  }
+}
+.zj-p {
+  flex: 2 1 330px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.zj-t {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr;
+  gap: 5px;
+  background: rgba(8, 28, 48, 0.55);
+  border-radius: 18px;
+  padding: 5px;
+}
+.zjo .zj-t button {
+  min-height: 44px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 15px;
+  color: #cfe6f4;
+  padding: 0 4px;
+}
+.zjo .zj-t [aria-selected="true"] {
+  background: #f4fbff;
+  color: #123757;
+}
+.zjo .zj-t .zj-nb {
+  font-size: 12px;
+  color: inherit;
+  opacity: 0.85;
+}
+.zj-choix {
+  flex: 1 1 0;
+  min-height: 92px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+  margin: 10px 0 6px;
+  padding: 3px;
+}
+.zjo .zj-v {
+  position: relative;
+  height: 84px;
+  padding: 5px 4px 4px;
+  border-radius: 16px;
+  background: rgba(8, 32, 54, 0.6);
+}
+.zj-v svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.zjo .zj-v[aria-pressed="true"] {
+  background: #22608a;
+  box-shadow: inset 0 0 0 3px #ffe27a;
+}
+.zj-v.non > svg:first-child {
+  opacity: 0.62;
+}
+.zj-v .zj-cad {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 21px;
+  height: 21px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #0b2740;
+}
+.zj-nw {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ff7a9c;
+}
+.zj-info {
+  margin: 0 0 8px;
+  min-height: 42px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #dff0fa;
+}
+.zj-info b {
+  display: block;
+}
+.zj-b {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 8px;
+}
+.zjo .zj-b button {
+  min-height: 50px;
+  border-radius: 25px;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.15;
+  background: #28698f;
+}
+.zjo .zj-b .zj-ok {
+  background: #ffd866;
+  color: #3a2a00;
+}
+.zjo .zj-l {
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 15px;
+  color: #cfe6f4;
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .zj-scene {
+    flex: 0 1 136px;
+  }
+}
+/* téléphone couché, tablette en paysage : Zeni à gauche, les choix à droite */
+@media (min-width: 700px) and (orientation: landscape) {
+  .zj-c {
+    max-width: 940px;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: 28px;
+  }
+  .zj-h {
+    padding: 8px 0 0;
+  }
+  .zj-scene {
+    grid-area: 2 / 1;
+    max-height: none;
+    padding: 4% 0;
+  }
+  .zj-p {
+    grid-area: 1 / 2 / 3 / 3;
+    padding-top: 2px;
+  }
+  .zj-x ~ .zj-p {
+    padding-right: 52px;
+  }
+  .zj-choix {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.zj-inv {
+  text-align: center;
+}
+.zj-inv h2 {
+  margin: 6px 0;
+}
+.zj-inv p {
+  margin: 0 0 14px;
+  line-height: 1.45;
+}
+.zj-inv .btn {
+  width: 100%;
+  margin: 0 0 8px;
+}
+.zj-inv small {
+  opacity: 0.8;
+}
+.zj-trio {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  align-items: end;
+  gap: 4px;
+  max-width: 250px;
+  margin: 0 auto;
+}
+.zj-trio svg {
+  width: 100%;
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  body .zj-scene svg {
+    animation: none !important;
+  }
+}
+</style><script id="zjj">/* Écran « Ton Zeni » (v2045) : couleur, étoile, accessoire, avec aperçu en grand. Affiché une fois, juste après la
+   bienvenue (act.apSet), avant le prologue ou la visite guidée où Zeni apparaît (ZJE.avant couvre aussi dayScreen), puis depuis les Réglages et « Modifier mon profil » (act.zjO).
+   Les joueurs actuels gardent le Zeni classique et reçoivent une seule invitation (zj:inv).
+   Accessoires gagnés : vérifiés au changement d'écran (nv), annoncés par une petite notification. */
+const ZJE = (() => {
+  const COUL = ["Lavande", "Menthe", "Abricot", "Ciel", "Rose", "Miel", "Galet", "Lagon", "Lilas", "Corail", "Algue", "Perle mauve"],
+    ETO = ["Dorée", "Rose", "Turquoise", "Verte", "Violette", "Orange", "Argentée", "Rouge"],
+    CAD = '<svg class="zj-cad" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" stroke="#ffe27a" stroke-width="1.5" fill="none"/><rect x="2" y="5.5" width="8" height="5.5" rx="1.2" fill="#ffe27a"/></svg>';
+  /* E = écran ouvert : { l look, on onglet, debut, fin, garde dernier accessoire gagné choisi, i message } */
+  let E = null;
+  const zeni = (l, e) => ZJ.h(qzGuy0(e || ""), { look: l });
+  const nouveaux = () => st.get("zj:nw", []) || [];
+  const cond = (x) => T(x.t, { n: x.but }) + " (" + T("{a} sur {b}", { a: ZJ.avance(x), b: x.but }) + ")";
+
+  function info() {
+    if (E.i) return E.i;
+    if ("c" === E.on) return T(COUL[E.l.c]);
+    if ("e" === E.on) return T("Étoile : {x}", { x: T(ETO[E.l.e]).toLowerCase() });
+    const x = ZJ.de(E.l.a);
+    if (!x) return T("Sans accessoire");
+    return ZJ.a(x.id) ? T(x.n) : `<b>${T(x.n)}</b><span>${T("À gagner :")} ${cond(x)}</span>`;
+  }
+  function liste() {
+    const v = (k, val, nom, l, plus = "", cl = "") =>
+      `<button type="button" class="zj-v${cl}" data-zj="v" data-v="${val}" aria-pressed="${E.l[k] === val}" aria-label="${nom}">${zeni(l)}${plus}</button>`;
+    if ("c" === E.on) return COUL.map((n, i) => v("c", i, T(n), Object.assign({}, E.l, { c: i }))).join("");
+    if ("e" === E.on) return ETO.map((n, i) => v("e", i, T(n), Object.assign({}, E.l, { e: i }))).join("");
+    const nw = nouveaux(),
+      L = ZJ.visibles();
+    return (
+      v("a", "", T("Sans accessoire"), Object.assign({}, E.l, { a: "" })) +
+      L.filter((x) => ZJ.a(x.id))
+        .concat(L.filter((x) => !ZJ.a(x.id)))
+        .map((x) => {
+          const ok = ZJ.a(x.id);
+          return v("a", x.id, T(x.n) + (ok ? "" : ", " + T("À gagner :") + " " + cond(x)), Object.assign({}, E.l, { a: x.id }), ok ? (nw.includes(x.id) ? '<i class="zj-nw"></i>' : "") : CAD, ok ? "" : " non");
+        })
+        .join("")
+    );
+  }
+  function dessine(haut) {
+    const o = document.getElementById("zjo");
+    if (!o || !E) return;
+    const c = o.querySelector(".zj-choix"),
+      y = haut ? 0 : c.scrollTop,
+      L = ZJ.visibles(),
+      ok = ZJ.a(E.l.a);
+    o.querySelector(".zj-scene").innerHTML = zeni(E.l, E.ok || "");
+    o.querySelectorAll("[role=tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.v === E.on));
+    c.innerHTML = liste();
+    c.scrollTop = y;
+    o.querySelector(".zj-info").innerHTML = info();
+    o.querySelector(".zj-nb").textContent = L.filter((x) => ZJ.a(x.id)).length + "/" + L.length;
+    o.querySelector(".zj-ok").textContent = ok ? T("C’est lui !") : T("Garder sans l’accessoire");
+  }
+  function ouvrir(p) {
+    fermer();
+    ZJ.verifier();
+    const l = ZJ.look();
+    E = Object.assign({ l, on: "c", garde: l.a, i: "" }, p);
+    const o = document.createElement("div");
+    o.className = "sfr zjo";
+    o.id = "zjo";
+    o.setAttribute("role", "dialog");
+    o.setAttribute("aria-modal", "true");
+    o.setAttribute("aria-labelledby", "zjh");
+    const tab = (k, t, x = "") => `<button type="button" role="tab" data-zj="t" data-v="${k}" aria-selected="false">${T(t)}${x}</button>`;
+    o.innerHTML = `<div class="zj-c">${E.debut ? "" : `<button type="button" class="zj-x" data-zj="x" aria-label="${T("Fermer")}">✕</button>`}
+<div class="zj-h"><h2 id="zjh">${T("Ton Zeni")}</h2><p>${T("C’est lui qui t’accompagnera partout dans Calmos.")}</p></div>
+<div class="zj-scene" aria-hidden="true"></div>
+<div class="zj-p"><div class="zj-t" role="tablist">${tab("c", "Couleur")}${tab("e", "Étoile")}${tab("a", "Accessoire", ' <small class="zj-nb"></small>')}</div>
+<div class="zj-choix"></div><p class="zj-info" aria-live="polite"></p>
+<div class="zj-b"><button type="button" data-zj="h">${T("Au hasard")}</button><button type="button" class="zj-ok" data-zj="ok"></button></div>
+<button type="button" class="zj-l" data-zj="k">${T(E.debut ? "Garder le Zeni classique" : "Revenir au Zeni classique")}</button></div></div>`;
+    o.addEventListener("click", clic);
+    document.body.appendChild(o);
+    dessine(1);
+    o.querySelector("[role=tab]").focus({ preventScroll: !0 });
+  }
+  function clic(e) {
+    const b = e.target.closest("[data-zj]");
+    if (!b || !E) return;
+    const k = b.dataset.zj,
+      v = b.dataset.v;
+    e.stopPropagation();
+    E.i = "";
+    E.ok = "";
+    if ("t" === k) return (E.on = v), dessine(1);
+    if ("v" === k) {
+      E.l = Object.assign({}, E.l, { [E.on]: "a" === E.on ? v : +v });
+      "a" === E.on && ZJ.a(v) && (E.garde = v);
+      nouveaux().includes(v) && st.set("zj:nw", nouveaux().filter((x) => x !== v));
+      E.ok = "a" === E.on && ZJ.a(v) ? "ok" : "";
+      dessine();
+      const n = document.querySelector('#zjo .zj-v[aria-pressed="true"]');
+      return void (n && n.focus({ preventScroll: !0 }));
+    }
+    if ("h" === k) {
+      const r = (n) => Math.floor(Math.random() * n),
+        L = [""].concat(ZJ.visibles().filter((x) => ZJ.a(x.id)).map((x) => x.id));
+      E.l = { c: r(COUL.length), e: r(ETO.length), a: L[r(L.length)] };
+      E.garde = E.l.a;
+      E.ok = "ok";
+      return dessine();
+    }
+    if ("k" === k) {
+      E.l = { c: 0, e: 0, a: "" };
+      E.garde = "";
+      return E.debut ? valider() : dessine();
+    }
+    if ("ok" === k) return ZJ.a(E.l.a) || (E.l = Object.assign({}, E.l, { a: "" })), valider();
+    "x" === k && retour();
+  }
+  function valider() {
+    const f = E.fin,
+      deb = E.debut,
+      ch = ZJ.pid(E.l) !== ZJ.pid();
+    st.set("zj:vu", 1);
+    (ch || st.get("zj:l", null)) && st.set("zj:l", ZJ.propre(E.l));
+    fermer();
+    rafraichir();
+    try {
+      ch && !deb && shToast(T("Voici ton nouveau Zeni !"));
+      ch && !deb && "soc" === cur && socRefresh();
+    } catch (e) {}
+    f && f();
+  }
+  function fermer() {
+    const o = document.getElementById("zjo");
+    o && o.remove();
+    E = null;
+  }
+  /* bouton retour du téléphone et ✕ : on ferme sans rien changer ; avant le prologue, il faut choisir (ou « classique ») */
+  const retour = () => {
+    E && !E.debut && fermer();
+  };
+  /* Zeni sur la carte de l'histoire : la carte est gardée d'une ouverture à l'autre, on remet seulement son dessin */
+  function rafraichir() {
+    const g = document.querySelector("#guy svg");
+    if (!g) return;
+    const x = ZJ.pid() + (sxOn() ? "x" : "s");
+    g.dataset.z !== x && ((g.dataset.z = x), (g.innerHTML = ZJ.h(sxOn() ? GUYSVG : GUYAQ)));
+  }
+  const avant = (f) => (st.get("zj:vu", 0) ? f() : ouvrir({ debut: 1, fin: f }));
+
+  /* ---------- invitation (joueurs actuels, une fois) et accessoires gagnés ---------- */
+  const ATT = ".sfr, #sfr, #lgdep, #famlock, #apsc, #ntt, #apm, #tuo, #tuc, #semo, #dsbv, [aria-modal=true], .pv-ov, #ptleg, .aqnv, .pou-cad, .bqkpop";
+  const libre = () => {
+    const n = document.getElementById("nav");
+    return !("undefined" != typeof playing && playing) && !!n && !n.hidden && !document.querySelector(ATT);
+  };
+  function inviter(k = 0) {
+    if (st.get("zj:vu", 0) || st.get("zj:inv", 0) || !st.get("app:wel2", 0) || !(st.get("sty:i", 0) || styRead().p > 0)) return;
+    if (!libre()) return void (k < 90 && setTimeout(() => inviter(k + 1), 2e3));
+    st.set("zj:inv", 1);
+    const o = document.createElement("div");
+    o.className = "sfr";
+    o.id = "zjinv";
+    o.setAttribute("role", "dialog");
+    o.setAttribute("aria-modal", "true");
+    o.setAttribute("aria-labelledby", "zjih");
+    const Z = [
+      { c: 7, e: 1, a: "tuque" },
+      { c: 0, e: 0, a: "" },
+      { c: 1, e: 5, a: "lunettes" },
+    ];
+    o.innerHTML = `<div class="glass sfc zj-inv"><div class="zj-trio" aria-hidden="true">${Z.map((l) => zeni(l, l.a ? "" : "ok")).join("")}</div><h2 id="zjih">${T("Crée ton Zeni")}</h2><p>${T("Choisis sa couleur, son étoile et son accessoire. Il te suivra dans les jeux et les histoires.")}</p><button type="button" class="btn" data-k="1">${T("Créer mon Zeni")}</button><button type="button" class="btn alt" data-k="0">${T("Plus tard")}</button><small>${T("Tu peux le changer quand tu veux dans les Réglages.")}</small></div>`;
+    o.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-k]");
+      if (!b) return;
+      o.remove();
+      "1" === b.dataset.k && ouvrir({});
+    });
+    document.body.appendChild(o);
+  }
+  let vT = 0,
+    att = [];
+  function annoncer(k = 0) {
+    if (!att.length) return;
+    if (!libre()) return void (k < 30 && (vT = setTimeout(() => annoncer(k + 1), 2e3)));
+    const L = att;
+    att = [];
+    try {
+      gToast(1 === L.length ? T("Nouvel accessoire pour ton Zeni : {x}", { x: T(ZJ.de(L[0]).n) }) : T("{n} nouveaux accessoires pour ton Zeni", { n: L.length }));
+    } catch (e) {}
+  }
+  function voir() {
+    clearTimeout(vT);
+    vT = setTimeout(() => {
+      if ("undefined" != typeof playing && playing) return;
+      let L = [];
+      try {
+        L = ZJ.verifier();
+      } catch (e) {}
+      if (L.length) {
+        st.set("zj:nw", nouveaux().concat(L));
+        /* pas encore vu l'écran : les accessoires déjà mérités y attendent, sans annonce */
+        st.get("zj:vu", 0) && (att = att.concat(L));
+      }
+      annoncer();
+    }, 1500);
+  }
+  const _nv = nv;
+  nv = function () {
+    const r = _nv.apply(this, arguments);
+    voir();
+    return r;
+  };
+  setTimeout(() => {
+    act.zjO = () => ouvrir({});
+    const s = act.apSet;
+    act.apSet = function () {
+      const r = s.apply(this, arguments);
+      st.get("zj:vu", 0) || ouvrir({ debut: 1 });
+      return r;
+    };
+    voir();
+    setTimeout(inviter, 3500);
+  }, 600);
+  return { ouvrir, avant, retour, rafraichir, inviter };
+})();
+window.ZJE = ZJE;
 </script><style id="srecc">/* Histoire en reconstruction (v1794) : chantier sous l'eau à la place de la carte */
 body:has(#srec),
 html:has(#srec) {
@@ -265182,7 +265960,7 @@ body.calm .srec *::before {
   /* Zeni debout sur la planche de l'échafaudage, avec un casque de chantier */
   const zeni = () =>
     typeof GUYAQ === "string"
-      ? `<svg x="${ZX}" y="${ZY}" width="58" height="68" viewBox="-29 -46 58 68">${GUYAQ}</svg><path d="M310 446c0-14 7-20 16-20s16 6 16 20z" fill="#ffc93a"/><path d="M324 427h4v17h-4z" fill="#ffe27a"/><rect x="305" y="442" width="42" height="6" rx="3" fill="#e8a81c"/>`
+      ? `<svg x="${ZX}" y="${ZY}" width="58" height="68" viewBox="-29 -46 58 68">${ZJ.h(GUYAQ, { sans: "tete" })}</svg><path d="M310 446c0-14 7-20 16-20s16 6 16 20z" fill="#ffc93a"/><path d="M324 427h4v17h-4z" fill="#ffe27a"/><rect x="305" y="442" width="42" height="6" rx="3" fill="#e8a81c"/>`
       : "";
   const ZX = 297,
     ZY = 426;

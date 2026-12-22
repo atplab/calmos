@@ -2,6 +2,7 @@
 (function () {
   window.zeniNoel = function () {
     var g = typeof GUYSVG === "string" ? GUYSVG.replace(/id="(\w+)"/g, 'id="u$1"').replace(/url\(#(\w+)\)/g, "url(#u$1)") : "";
+    if (typeof ZJ === "object") g = ZJ.h(g, { sans: "tete" }); // le Zeni du joueur, avec le bonnet de Noël
     return (
       '<svg viewBox="-34 -72 68 80" width="100%" height="100%" aria-hidden="true"><ellipse cx="0" cy="1" rx="22" ry="3.4" fill="#fff" opacity=".9"/>' +
       g +
@@ -79,7 +80,7 @@
     if (!apercu) { try { if (!xmasOn()) return; } catch (e) { return; } if (nouveau && nbOuv < 2) return; }
     setTimeout(function try_() {
       if (!window.TU || !TU.run) return;
-      if (TU.busy() || document.getElementById("tuc") || document.getElementById("apm")) return ++n < 6 ? setTimeout(try_, 5000) : 0;
+      if (TU.busy() || document.getElementById("tuc") || document.getElementById("apm") || document.getElementById("zjo")) return ++n < 6 ? setTimeout(try_, 5000) : 0;
       if (!apercu && touche()) return fin();
       fin();
       TU.run(L);

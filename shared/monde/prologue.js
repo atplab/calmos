@@ -30,13 +30,13 @@ function prPages() {
     FR =
       '<circle cx="11.8" cy="-18.4" r="1.1"/><circle cx="9.6" cy="-16" r="1.1"/><circle cx="12.6" cy="-15.2" r=".9"/>',
     zn = (k, m) =>
-      R(
+      ZJ.h(R(
         zd +
           (m
             ? zy.replace(EY, E2)
             : `<g transform="translate(-1 0) scale(.88 1)">${zy.replace(EY, E1).replace(FR, "")}</g>`),
         k,
-      ),
+      )),
     P = [
       {
         a:
@@ -136,7 +136,7 @@ function prPages() {
                 `<g transform="translate(${x} ${y})"><g class="qsw" style="--a:6deg;animation-duration:${4 + i}s"><path d="M0 0Q-4 -16 2 -30M6 0Q9 -14 4 -24" stroke="#3aa86a" stroke-width="3" stroke-linecap="round" fill="none"/></g></g>`,
             )
             .join("") +
-          `<g class="prbob">${Z(4, 92, 138, 2, GUYSVG)}</g><g class="prbob2"><circle cx="216" cy="98" r="40" fill="url(#pm4)" class="qglow"/><circle cx="216" cy="98" r="21" fill="url(#pp4)" stroke="#e8b8d0" stroke-width="1.4"/><ellipse cx="209" cy="90" rx="7" ry="4" fill="#fff" opacity=".85"/></g>` +
+          `<g class="prbob">${ZJ.h(Z(4, 92, 138, 2, GUYSVG))}</g><g class="prbob2"><circle cx="216" cy="98" r="40" fill="url(#pm4)" class="qglow"/><circle cx="216" cy="98" r="21" fill="url(#pp4)" stroke="#e8b8d0" stroke-width="1.4"/><ellipse cx="209" cy="90" rx="7" ry="4" fill="#fff" opacity=".85"/></g>` +
           [
             [186, 62],
             [250, 70],

@@ -62,7 +62,7 @@ const pcZ = (k, x, y, c, m, body, fl) => {
   const r = [0, PCZ.E2, PCZ.E3, PCZ.E1][m | 0];
   return (
     r && (b = b.replace(PCZ.EY, r)),
-    `<g transform="translate(${x} ${y}) scale(${fl ? -c : c} ${c})"><g class="prbob">${pcR(b, k)}</g></g>`
+    `<g transform="translate(${x} ${y}) scale(${fl ? -c : c} ${c})"><g class="prbob">${ZJ.h(pcR(b, k))}</g></g>`
   );
 };
 const pcGr = ["coral", "kelp", "seagrass", "anemone", "shell", "starfish", "pearl", "crystal"];

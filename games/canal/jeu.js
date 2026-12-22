@@ -483,7 +483,8 @@
       const fx = k2 * 1.4,
         zx = L - H * 0.98,
         zy = H / 2,
-        zr = H * 0.3;
+        zr = H * 0.3,
+        zl = ZJ.look(); // Zeni du joueur : sa couleur et son étoile (vu de haut, l'accessoire serait illisible)
       g.fillStyle = "rgba(40,30,10,.25)";
       g.beginPath();
       g.moveTo(fx + dx * 2, zy + dy * 2);
@@ -506,14 +507,15 @@
       ell(g, zx + dx * 1.6, zy + dy * 1.6, zr * 1.05, zr * 1.05);
       g.fill();
       for (const s of [-1, 1]) {
-        g.fillStyle = "#f3e6c8";
+        g.fillStyle = zl.c ? ZPAL.corps[zl.c] : "#f3e6c8";
         ell(g, zx - zr * 0.5, zy + s * zr * 0.82, zr * 0.3, zr * 0.24);
         g.fill();
       }
       const [lx, ly] = loc(-zr * 0.35, -zr * 0.45),
         tg = g.createRadialGradient(zx + lx, zy + ly, 0, zx, zy, zr * 1.1);
-      tg.addColorStop(0, "#fffdf6");
-      tg.addColorStop(1, "#ead8b5");
+      tg.addColorStop(0, zl.c ? "#ffffff" : "#fffdf6");
+      zl.c && tg.addColorStop(0.5, ZPAL.clair[zl.c]);
+      tg.addColorStop(1, zl.c ? ZPAL.corps[zl.c] : "#ead8b5");
       g.fillStyle = tg;
       ell(g, zx, zy, zr, zr);
       g.fill();
@@ -530,6 +532,22 @@
       g.fillStyle = "rgba(240,150,140,.55)";
       for (const s of [-1, 1]) {
         ell(g, zx + zr * 0.34, zy + s * zr * 0.66, zr * 0.13, zr * 0.09);
+        g.fill();
+      }
+      if (zl.e || zl.c) {
+        const E = ZPAL.etoiles[zl.e];
+        g.beginPath();
+        for (let k = 0; k < 10; k++) {
+          const an = (k * Math.PI) / 5,
+            ra = zr * (k % 2 ? 0.2 : 0.42);
+          g.lineTo(zx - zr * 0.3 + Math.cos(an) * ra, zy + Math.sin(an) * ra);
+        }
+        g.closePath();
+        g.fillStyle = E[0];
+        g.strokeStyle = E[1];
+        g.lineWidth = zr * 0.14;
+        g.lineJoin = "round";
+        g.stroke();
         g.fill();
       }
     }

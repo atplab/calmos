@@ -84,6 +84,7 @@
         )
         .join("")}</div></div>` +
       bande('data-a="ntSet"', T("Notifications"), [T("Choisir celles reçues hors de l’appli")]) +
+      bande('data-a="zjO"', T("Ton Zeni"), [T("Changer sa couleur, son étoile et son accessoire")]) +
       bande('data-a="tuStart"', T("Visite guidée avec Zeni"), [T("Revoir le tour de l’app")]) +
       cartes()
     );

@@ -3,7 +3,8 @@
   const C = {};
   window.zeniPx = (d, pw) => {
     d = d || "r";
-    const k = d + (pw ? 1 : 0);
+    const l = ZJ.look(), // couleurs du Zeni du joueur (l’accessoire serait illisible en 16 × 16)
+      k = d + (pw ? 1 : 0) + "-" + l.c + "." + l.e;
     if (C[k]) return C[k];
     const N = 16,
       S = 6,
@@ -75,13 +76,13 @@
       ].forEach(([x, y]) => set(x, Math.round(y), "h"));
     }
     const P = {
-      b: pw ? "#bff6ff" : "#f4f6ff",
-      o: pw ? "#22d3ee" : "#8fe9ff",
+      b: pw ? "#bff6ff" : l.c ? ZPAL.clair[l.c] : "#f4f6ff",
+      o: pw ? "#22d3ee" : l.c ? ZPAL.corps[l.c] : "#8fe9ff",
       e: "#141433",
       w: "#ffffff",
       p: "#ff8ab8",
-      s: "#ffd32a",
-      f: pw ? "#7ef0ff" : "#c9b8ff",
+      s: l.e ? ZPAL.etoiles[l.e][1] : "#ffd32a",
+      f: pw ? "#7ef0ff" : l.c ? ZPAL.corps[l.c] : "#c9b8ff",
       h: "#dfe6ff",
     };
     c.shadowColor = pw ? "#22d3ee" : "#9fe8ff";

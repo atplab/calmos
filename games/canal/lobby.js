@@ -260,8 +260,10 @@
   // Zeni, dessiné d'après le personnage de la carte (shared/monde/histoire/carte.js) : corps clair
   // en goutte, yeux fermés et souriants, taches de rousseur, petites nageoires sur les côtés.
   // Repère d'origine : corps de y = -39 (haut) à y = -2 (pieds), x de -15,5 à 15,5.
+  // Couleur et accessoire du joueur (shared/ui/zeni-joueur.js) ; comme avant, pas d'antenne à cette taille.
   function zeni(g, x, y, h) {
-    const k = h / 37;
+    const k = h / 37,
+      l = ZJ.look();
     g.save();
     g.translate(x, y);
     g.scale(k, k);
@@ -280,8 +282,8 @@
     };
     // nageoires
     for (const sx of [-1, 1]) {
-      g.fillStyle = "#e6defc";
-      g.strokeStyle = "#c7bbf0";
+      g.fillStyle = l.c ? ZPAL.clair[l.c] : "#e6defc";
+      g.strokeStyle = l.c ? ZPAL.corps[l.c] : "#c7bbf0";
       g.lineWidth = 1;
       ell(g, sx * 14.8, -10, 4.6, 4.6);
       g.fill();
@@ -289,8 +291,8 @@
     }
     const q = g.createRadialGradient(-4.3, -29.4, 0, -4.3, -29.4, 26);
     q.addColorStop(0, "#ffffff");
-    q.addColorStop(0.55, "#ece6ff");
-    q.addColorStop(1, "#b9acec");
+    q.addColorStop(0.55, ZPAL.clair[l.c]);
+    q.addColorStop(1, ZPAL.corps[l.c]);
     corps();
     g.fillStyle = q;
     g.fill();
@@ -334,6 +336,7 @@
       ell(g, fx, fy, fr, fr);
       g.fill();
     }
+    ZJ.canvas(g, l);
     g.restore();
   }
 

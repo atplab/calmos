@@ -1957,3 +1957,7 @@ body.calm .pt-bul {
 .pv-ac2 .pt-gal2 {
   align-self: auto;
 }
+.pt-mch.pt-mzj > svg {
+  width: 74%;
+  overflow: visible;
+}

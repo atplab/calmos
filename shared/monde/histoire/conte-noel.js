@@ -32,7 +32,7 @@ const xZ = (k, x, y, s, f, o = {}) => {
         .join("")
     : XZH;
   b = b.replace(XZH, XZS + h);
-  return `<g transform="translate(${x} ${y - 19 * s - 9}) rotate(${o.r || 0}) scale(${o.fl ? -s : s} ${s})"><g class="${o.c || "prbob"}">${pcR(b, k)}</g></g>`;
+  return `<g transform="translate(${x} ${y - 19 * s - 9}) rotate(${o.r || 0}) scale(${o.fl ? -s : s} ${s})"><g class="${o.c || "prbob"}">${ZJ.h(pcR(b, k), { sans: "cou" })}</g></g>`;
 };
 const xNs = (k, a, b, c) =>
   `<defs><linearGradient id="xs${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient><radialGradient id="xg${k}"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient><filter id="xb${k}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs><rect width="300" height="210" fill="url(#xs${k})"/>`;

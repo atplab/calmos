@@ -54,11 +54,12 @@ const AVB = (() => {
   /* ---------- Zeni des joueurs ---------- */
   const hache = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   const ZENIS = QZP.zenis;
-  /* un Zeni différent par joueur : son choix s'il est libre, sinon un autre toujours pareil pour tout le monde */
+  /* un Zeni différent par joueur : son choix s'il est libre, sinon un autre toujours pareil pour tout le monde ;
+     « j… » = le Zeni qu'il a créé (ZJ.pid), toujours accepté, même si deux joueurs ont le même */
   function zenisDe(ps) {
     const pris = [];
     return ps.map((p) => {
-      let z = ZENIS.includes(p.z) && !pris.includes(p.z) ? p.z : "";
+      let z = ZJ.lire(p.z) || (ZENIS.includes(p.z) && !pris.includes(p.z)) ? p.z : "";
       for (let k = hache(p.u); !z; k++) {
         const x = ZENIS[k % ZENIS.length];
         pris.includes(x) || ps.some((o) => o.z === x) || (z = x);

@@ -1445,7 +1445,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
   const rmRef = (c) => RM.env.db.collection("rm").doc(c);
   const rmPut = (c, o) => rmRef(c).set({ j: J(o) });
   /* z = Zeni choisi pour le quiz « À vos bulles ! » (games/quiz/en-ligne.js) */
-  const rmMoi = (env) => Object.assign({ u: env.uid, n: env.name, e: myAv() }, st.get("avb:z", "") ? { z: st.get("avb:z", "") } : {});
+  const rmMoi = (env) => Object.assign({ u: env.uid, n: env.name, e: myAv() }, st.get("avb:z", "") ? { z: st.get("avb:z", "") } : ZJ.classique(ZJ.look()) ? {} : { z: ZJ.pid() });
   const rmNew5 = () => {
     let s = "";
     for (let i = 0; i < 5; i++) s += A31[(Math.random() * 31) | 0];
@@ -1865,7 +1865,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       const zs = AVB.zenisDe(r.p),
         mi = r.p.findIndex((p) => p.u === RM.env.uid);
       t = "Choisis ton Zeni";
-      h = `<div class="avb-choix">${AVB.ZENIS.map((z, i) => `<button class="${z === zs[mi] ? "on" : ""}" data-a="rmZ" data-v="${z}" aria-label="Zeni ${i + 1}"${zs.includes(z) && z !== zs[mi] ? " disabled" : ""}>${AVB.zeni(z)}</button>`).join("")}</div>`;
+      h = `<div class="avb-choix">${`<button class="${ZJ.lire(zs[mi]) ? "on" : ""}" data-a="rmZ" data-v="moi" aria-label="Mon Zeni">${AVB.zeni(ZJ.pid())}<small>Le mien</small></button>`}${AVB.ZENIS.map((z, i) => `<button class="${z === zs[mi] ? "on" : ""}" data-a="rmZ" data-v="${z}" aria-label="Zeni ${i + 1}"${zs.includes(z) && z !== zs[mi] ? " disabled" : ""}>${AVB.zeni(z)}</button>`).join("")}</div>`;
     } else {
       t = "Options de la partie";
       h = rmRules(r, host, 0);
@@ -2344,9 +2344,9 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       rmZ: (v) => {
         const r = RM.r,
           me = r && r.p.find((p) => p.u === RM.env.uid);
-        if (!me || r.st !== "w" || !AVB.ZENIS.includes(v)) return;
-        me.z = v;
-        st.set("avb:z", v);
+        if (!me || r.st !== "w" || ("moi" !== v && !AVB.ZENIS.includes(v))) return;
+        me.z = "moi" === v ? ZJ.pid() : v;
+        st.set("avb:z", "moi" === v ? "" : v);
         RM.md = "";
         const m = document.getElementById("rmmd");
         m && m.remove();

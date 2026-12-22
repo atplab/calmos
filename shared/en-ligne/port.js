@@ -891,6 +891,8 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       }).join("")}</div><small class="pt-mnote">Les poissons de tes aquariums. Le poisson rouge est celui de tout le monde.</small>`;
     }
     h += `</section>`;
+    /* le Zeni du joueur (shared/ui/zeni-ecran.js) */
+    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Mon Zeni</h2><div class="pt-gl pt-mph"><span class="pt-mch pt-mzj" aria-hidden="true">${qzGuy("")}</span><div class="pt-mpb"><button class="pt-gal pt-mlab" data-a="zjO">Changer mon Zeni</button><small class="pt-mnote">Il t’accompagne dans les jeux et les histoires.</small></div></div></section>`;
     /* arrière-plan : vignette d'un aquarium débloqué */
     h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Arrière-plan</h2><div class="pt-mfd">${Q.map((q) => {
       const on = q.v === d.pf,
