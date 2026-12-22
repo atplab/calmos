@@ -192,3 +192,19 @@ exports.pushInbox=onDocumentWritten(Object.assign({document:'inbox/{rcpt}'},REG)
   const nw=Object.keys(A).filter(k=>!B[k]);if(!nw.length)return;
   push(ev.params.rcpt,'fr','Calmos',(await pName(nw[0]))+' pense à toi',{});
 });
+
+/* v2050 : relais TURN pour le jeu en ligne en direct (air hockey, billard ; games/air-hockey/reseau.js).
+   Identifiants éphémères (2 h) de Cloudflare Realtime TURN, pour un joueur connecté seulement. Secrets à créer :
+   firebase functions:secrets:set CF_TURN_KEY_ID et CF_TURN_TOKEN (clé TURN du tableau de bord Cloudflare > Realtime > TURN). */
+const TURN_ID=defineSecret('CF_TURN_KEY_ID'),TURN_TOK=defineSecret('CF_TURN_TOKEN');
+exports.turnIce=onRequest({secrets:[TURN_ID,TURN_TOK],cors:true,region:'us-central1',memory:'256MiB'},async(req,res)=>{
+  res.set('Cache-Control','no-store');
+  try{await admin.auth().verifyIdToken((req.get('Authorization')||'').replace(/^Bearer /,''))}catch(e){return res.status(401).json({e:'auth'})}
+  try{
+    const r=await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/'+encodeURIComponent(TURN_ID.value())+'/credentials/generate-ice-servers',
+      {method:'POST',headers:{Authorization:'Bearer '+TURN_TOK.value(),'Content-Type':'application/json'},body:JSON.stringify({ttl:7200})});
+    if(!r.ok){console.error('turnIce',r.status);return res.status(502).json({e:'turn'})}
+    const j=await r.json();
+    res.json({iceServers:j.iceServers,ttl:7200});
+  }catch(e){console.error('turnIce',e&&e.message);res.status(502).json({e:'turn'})}
+});

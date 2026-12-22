@@ -9,10 +9,42 @@
 window.AHNET = (function () {
   const V = 2,
     ALPHA = "abcdefghjkmnpqrstuvwxyz23456789",
-    STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
-  /* Étape TURN (pas active) : renvoyer ici { urls, username, credential } (identifiants éphémères donnés par une
-     fonction Firebase, jamais de secret dans l'app). null = STUN seul. */
-  let turn = async () => null;
+    STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }],
+    FN = "https://us-central1-calmonus.cloudfunctions.net/turnIce";
+  /* Relais TURN (v2050) : identifiants éphémères de la fonction Firebase turnIce (Cloudflare Realtime, clé dans les
+     secrets de la fonction, jamais dans l'app). Gardés en mémoire jusqu'à 10 min avant leur fin : un appel par heure de
+     jeu au plus, aucune opération Firestore. Fonction absente ou en erreur : STUN seul, sans attendre plus de 2,5 s. */
+  let tc = null,
+    tOff = 0;
+  let turn = async () => {
+    if (tc && tc.fin > Date.now()) return tc.s;
+    if (tOff > Date.now() || !window.fbShop || !fbShop.jeton) return null;
+    const j = await fbShop.jeton();
+    if (!j) return null;
+    const ac = typeof AbortController === "function" ? new AbortController() : null,
+      t = setTimeout(() => ac && ac.abort(), 2500);
+    try {
+      const r = await fetch(FN, { headers: { Authorization: "Bearer " + j }, signal: ac ? ac.signal : void 0 });
+      if (!r.ok) return ((tOff = Date.now() + (r.status === 404 ? 36e5 : 6e4)), null);
+      const d = await r.json(),
+        l = (Array.isArray(d.iceServers) ? d.iceServers : [d.iceServers]).filter((x) => x && x.urls);
+      if (!l.length) return null;
+      tc = { s: l, fin: Date.now() + Math.max(60, (+d.ttl || 3600) - 600) * 1e3 };
+      return l;
+    } catch (e) {
+      return ((tOff = Date.now() + 6e4), null);
+    } finally {
+      clearTimeout(t);
+    }
+  };
+  /* Types de candidats d'une offre ou d'une réponse (diagnostic) : host, mdns (adresse locale masquée .local),
+     srflx (adresse publique vue par STUN), relay (TURN). */
+  const sortes = (sdp) => {
+    const o = new Set();
+    for (const m of String(sdp || "").matchAll(/a=candidate:\S+ \d+ \S+ \d+ (\S+) \d+ typ (\w+)/g))
+      o.add(m[2] === "host" && /\.local$/.test(m[1]) ? "mdns" : m[2]);
+    return [...o].sort().join("+") || "aucun";
+  };
   let N = null,
     D = null; // dernier lien (diagnostic)
   const code8 = () => {
@@ -37,7 +69,8 @@ window.AHNET = (function () {
     try {
       t = await turn();
     } catch (e) {}
-    return { iceServers: t && t.urls ? STUN.concat([t]) : STUN };
+    const l = Array.isArray(t) ? t : t && t.urls ? [t] : [];
+    return { iceServers: l.length ? STUN.concat(l) : STUN, turn: l.length > 0 };
   }
   // Attend la fin du ramassage ICE, 3 s au plus.
   const ramasser = (pc) =>
@@ -84,9 +117,15 @@ window.AHNET = (function () {
     if (n.ferme) return;
     nettoyer(n);
     try {
-      n.cb.onFermer && n.cb.onFermer(r);
+      n.cb.onFermer && n.cb.onFermer(r, diag(n));
     } catch (e) {}
   }
+  const diag = (n) => ({
+    moi: sortes(n.pc.localDescription && n.pc.localDescription.sdp),
+    ami: n.sdpAmi ? sortes(n.sdpAmi) : "-",
+    ice: n.ices.join(">"),
+    turn: !!n.turn,
+  });
   async function ecrire(n, k) {
     if (n.ferme) return;
     await n.refMoi.set({ v: V, k, s: n.s, u: n.moi, sdp: n.pc.localDescription.sdp, t: Date.now() });
@@ -155,6 +194,7 @@ window.AHNET = (function () {
     );
   }
   async function repondre(n, m) {
+    n.sdpAmi = m.sdp;
     await n.pc.setRemoteDescription({ type: n.role === "g" ? "offer" : "answer", sdp: m.sdp });
     if (n.ferme) return;
     minuter(n, 15000, "reseau"); // STUN seul : certains réseaux (4G, NAT stricts) ne passent pas
@@ -179,7 +219,15 @@ window.AHNET = (function () {
       };
     n.refMoi = col.doc(o.code + "/p/" + role);
     n.refAmi = col.doc(o.code + "/p/" + (role === "h" ? "g" : "h"));
-    n.pc = new RTCPeerConnection(await glace());
+    const g = await glace();
+    n.turn = g.turn;
+    n.ices = [];
+    n.pc = new RTCPeerConnection({ iceServers: g.iceServers });
+    n.pc.oniceconnectionstatechange = () => {
+      const s = n.pc.iceConnectionState;
+      n.ices[n.ices.length - 1] !== s && n.ices.push(s);
+      s === "failed" && fin(n, n.ouvert ? "perdu" : "reseau");
+    };
     n.pc.onconnectionstatechange = () => {
       const s = n.pc.connectionState;
       (s === "failed" || s === "closed") && fin(n, n.ouvert ? "perdu" : "reseau");
@@ -237,6 +285,7 @@ window.AHNET = (function () {
           ouvert: !!x.ouvert,
           ferme: !!x.ferme,
           ops: Object.assign({}, x.ops),
+          diag: diag(x),
         }
       );
     },

@@ -856,9 +856,17 @@ function ahNetEnd() {
   }
 }
 const ahFini = () => AH.ended || (AH.S && "end" === AH.S.st);
-function ahNetMsg(r) {
+/* d = diagnostic du lien (AHNET, v2050) : types d'adresses de chaque téléphone et étapes de la connexion */
+const ahDiag = (d) =>
+  d ? `<p class="note ahdiag" style="font-size:12px;opacity:.6">Détail : toi ${esc(d.moi)} · ami ${esc(d.ami)} · ${esc(d.ice || "-")}${d.turn ? " · relais" : ""}</p>` : "";
+function ahNetMsg(r, d) {
   const m = {
-    reseau: ["Connexion impossible", "Réseau incompatible, réessaie en Wi-Fi ou en 4G."],
+    reseau: [
+      "Connexion impossible",
+      d && d.turn
+        ? "Vos deux téléphones n’ont pas réussi à se relier, même par le relais. Réessaie dans un moment."
+        : "Vos deux téléphones n’ont pas réussi à se relier directement sur ce réseau.",
+    ],
     delai:
       "h" === AH.role
         ? ["Personne n’a rejoint", "L’invitation est annulée."]
@@ -866,12 +874,12 @@ function ahNetMsg(r) {
     annule: ["Invitation annulée", "Ton ami a quitté la table."],
     rtc: ["Jeu en ligne indisponible", "Le jeu en ligne n’est pas disponible sur cet appareil."],
   }[r] || ["Jeu en ligne indisponible", "Vérifie que vous êtes tous les deux connectés, puis réessaie."];
-  return `<h2>${m[0]}</h2><p class="note">${m[1]}</p><div class="chrow"><button class="btn alt" data-a="ahBk">Retour</button></div>`;
+  return `<h2>${m[0]}</h2><p class="note">${m[1]}</p>${"reseau" === r ? ahDiag(d) : ""}<div class="chrow"><button class="btn alt" data-a="ahBk">Retour</button></div>`;
 }
-function ahNetFerme(c, r) {
+function ahNetFerme(c, r, d) {
   if (AH.code !== c) return;
   if (((AH.net = null), clearTimeout(AH.revT), ahFini())) return void ahRevMaj("Ton ami a quitté la table.");
-  "perdu" === r ? ahLost() : (ahOv(ahNetMsg(r)), ahNetEnd());
+  "perdu" === r ? ahLost() : (ahOv(ahNetMsg(r, d)), ahNetEnd());
 }
 /* Revanche : par le canal fiable, sans Firestore ; les deux doivent accepter, l'hôte relance. */
 function ahCtl(c, m) {
@@ -968,7 +976,7 @@ async function ahHost(e, c) {
           ((AH.S.b.tx = Math.max(AHMJ, Math.min(1 - AHMJ, x))), (AH.S.b.ty = Math.max(AHMJ, Math.min(0.85 - AHMJ, y))));
       },
       onCtl: (m) => ahCtl(t, m),
-      onFermer: (r) => ahNetFerme(t, r),
+      onFermer: (r, d) => ahNetFerme(t, r, d),
     });
   } catch (x) {
     return void (AH.code === t && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : "")));
@@ -1014,7 +1022,7 @@ async function ahGuestJoin(e, fr) {
           (AH.hpT = performance.now()));
       },
       onCtl: (m) => ahCtl(e, m),
-      onFermer: (r) => ahNetFerme(e, r),
+      onFermer: (r, d) => ahNetFerme(e, r, d),
     });
   } catch (x) {
     return void (AH.code === e && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : "")));

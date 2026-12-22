@@ -5,6 +5,7 @@
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
     ["2026-12-22", "n", "⭐", "Zeni : crée le tien ! Choisis sa couleur, son motif, ce qui brille au bout de son antenne, ses accessoires et même un petit animal marin de ton aquarium comme compagnon. Tu le retrouves dans les histoires et les jeux, et plein de choses se gagnent en jouant. Son bouton « Chez Zeni » est sur la page Jeux : tu l’habilles et tu vois ses quêtes.", "Zeni"],
+    ["2026-12-22", "c", "🏒", "Air hockey en ligne : quand vos deux téléphones n’arrivent pas à se relier, le message le dit clairement, avec un petit détail sur le réseau."],
     ["2026-12-22", "c", "🐟", "Galacfish : la course en ligne est retirée pour l’instant. Les niveaux, le mode zen, le mode infini et le classement restent."],
     ["2026-12-22", "f", "♟️", "En ligne : ta partie d’Échecs, de Dames ou de Motuiles en cours n’est plus remplacée par une nouvelle quand tu invites le même ami, et Motuiles s’ouvre bien depuis un salon."],
     ["2026-12-22", "f", "🐟", "Visite guidée : l’achat de ton premier poisson et l’étape du jardin fonctionnent de nouveau."],
