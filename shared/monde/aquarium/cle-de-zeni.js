@@ -7,11 +7,11 @@
      même si le palier était atteint. faut(x) le dit à la boutique (boutique-v2.js) et à aqBuy (plus bas).
    - pk:cle_zeni = 1 : la clé est au joueur (confirmée par le serveur comme les packs, voir boutique/achats.js) ; cle:nv = dernier
      palier dont les bulles ont été données (synchronisé, KXT), donc jamais données deux fois.
-   - VENTE = false : le bouton dit « Bientôt ». Pour vendre : produit pack_cle_zeni actif dans la Play Console, functions déployées
-     (PACKS.cle_zeni), puis VENTE = true (native/calmos-native.js l'ajoute alors aux produits). Dans l'artifact, la clé se prend pour essayer.
+   - En vente depuis la v2070 (produit pack_cle_zeni, PACKS.cle_zeni des functions, lifePacks de native/calmos-native.js).
+     VENTE = false : le bouton dit « Bientôt » et rien ne s'achète. Dans l'artifact, la clé se prend et se rend pour essayer.
    Dessins : cle-dessins.js. Styles : cle-de-zeni.css. */
 const CLEZ = (() => {
-  const VENTE = false,
+  const VENTE = true,
     PRIX = "7,50 $",
     NMAX = 50,
     D = CLEZD,

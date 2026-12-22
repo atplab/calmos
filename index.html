@@ -120339,7 +120339,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2069 · gs1322";
+const APPV = "v2070 · gs1323";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -184995,7 +184995,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
-    ["2026-12-22", "n", "🗝️", "Aquarium : les niveaux s’appellent maintenant des paliers. Touche le coquillage en haut pour voir tout ton chemin, avec les récompenses gratuites et celles de la clé de Zeni, qui arrive bientôt.", "Aquariums"],
+    ["2026-12-22", "n", "🗝️", "Aquarium : les niveaux s’appellent maintenant des paliers. Touche le coquillage en haut pour voir tout ton chemin, avec les récompenses gratuites et celles de la clé de Zeni.", "Aquariums"],
     ["2026-12-22", "c", "🐚", "Aquarium : les boutons du haut sont blanc nacré le jour et bleu nuit la nuit.", "Aquariums"],
     ["2026-12-22", "c", "🔒", "Aquarium : un décor sur deux demandera la clé de Zeni. Ceux que tu as déjà achetés restent à toi.", "Aquariums"],
     ["2026-12-22", "f", "🏷️", "Réglages, Jeux et Histoire : le titre de la page ne devient plus « Social » après une visite dans Social.", "Jeux"],
@@ -269198,11 +269198,11 @@ body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) .aqxp {
      même si le palier était atteint. faut(x) le dit à la boutique (boutique-v2.js) et à aqBuy (plus bas).
    - pk:cle_zeni = 1 : la clé est au joueur (confirmée par le serveur comme les packs, voir boutique/achats.js) ; cle:nv = dernier
      palier dont les bulles ont été données (synchronisé, KXT), donc jamais données deux fois.
-   - VENTE = false : le bouton dit « Bientôt ». Pour vendre : produit pack_cle_zeni actif dans la Play Console, functions déployées
-     (PACKS.cle_zeni), puis VENTE = true (native/calmos-native.js l'ajoute alors aux produits). Dans l'artifact, la clé se prend pour essayer.
+   - En vente depuis la v2070 (produit pack_cle_zeni, PACKS.cle_zeni des functions, lifePacks de native/calmos-native.js).
+     VENTE = false : le bouton dit « Bientôt » et rien ne s'achète. Dans l'artifact, la clé se prend et se rend pour essayer.
    Dessins : cle-dessins.js. Styles : cle-de-zeni.css. */
 const CLEZ = (() => {
-  const VENTE = false,
+  const VENTE = true,
     PRIX = "7,50 $",
     NMAX = 50,
     D = CLEZD,

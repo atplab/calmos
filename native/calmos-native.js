@@ -71,7 +71,7 @@
   }
 
   /* ---- Achats de bulles (Google Play Billing, produits consommables bulles_p1 … bulles_p5) ---- */
-  var packs = ['p1', 'p2', 'p3', 'p4', 'p5'], lifePacks = ['polaire', 'crustaces', 'pouponniere'], storeP = null;
+  var packs = ['p1', 'p2', 'p3', 'p4', 'p5'], lifePacks = ['polaire', 'crustaces', 'pouponniere', 'cle_zeni'], storeP = null;
   var pid = function (k) { return (lifePacks.indexOf(k) >= 0 ? 'pack_' : 'bulles_') + k; };
   function getStore() {
     if (storeP) return storeP;
@@ -80,7 +80,6 @@
       (function go() {
         var P = window.CdvPurchase;
         if (!P) { if (++tries > 40) return reject(new Error('plugin')); return setTimeout(go, 250); }
-        if (window.CLEZ && window.CLEZ.VENTE && lifePacks.indexOf('cle_zeni') < 0) lifePacks.push('cle_zeni'); // la clé de Zeni, une fois en vente
         var store = P.store, GP = P.Platform.GOOGLE_PLAY;
         store.register(packs.map(function (k) { return { id: 'bulles_' + k, type: P.ProductType.CONSUMABLE, platform: GP }; }).concat(lifePacks.map(function (k) { return { id: 'pack_' + k, type: P.ProductType.NON_CONSUMABLE, platform: GP }; })));
         store.when().approved(async function (tr) {
