@@ -423,3 +423,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v2052 · gs1305 : Zeni, casque de chantier et bonnet de nuit redessinés (la tête ne dépasse plus).
 - v2053 · gs1306 : Zeni, objets tenus replacés à sa demande : tasse prise par l'anse, ukulélé avec une main sur les cordes et l'autre sur le manche (ZPLUS.poses déplace les mains), canne au creux de la main avec moulinet, cornet du bouquet dans la main, parapluie recentré ; au ponton, les mains passent devant l'objet (mainsDe dans ZJ.canvas).
 - v2054 · gs1307 : Zeni, masque de plongée redessiné à sa demande (vitre claire qui laisse voir les yeux, creux pour le nez, sangle, tuba attaché avec embout et bout rouge).
+- v2055 · gs1308 : Zeni, le coquillage devient une barrette à sa demande (barre dorée, deux perles, petit coquillage au milieu, posée sur le côté de la tête).
