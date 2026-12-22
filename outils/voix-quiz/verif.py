@@ -1,0 +1,215 @@
+"""Vérifie les voix du quiz en les « écoutant » : reconnaissance vocale (faster-whisper, gratuit, dans l'action GitHub).
+1. Chaque fichier complet est transcrit mot à mot ; on aligne les mots sur le texte attendu (question puis 4 réponses,
+   la bonne en premier) et on en tire les coupes (au lieu des silences), en s'aidant de l'énergie du son.
+2. Chaque morceau coupé est réécouté seul : il doit ressembler à SON texte mieux qu'aux 3 autres réponses,
+   commencer et finir dans le silence, et rien ne doit rester après le dernier mot.
+3. Un morceau qui échoue devient null dans index.json : l'app ne le lit pas (silence plutôt qu'une mauvaise réponse).
+Usage :
+  verif.py analyse DOSSIER LANGUE SORTIE.json [--part i --parts n] [--ids l0,l8] [--avant]
+  verif.py assemble DOSSIER LANGUE parts*.json      (écrit index.json et verif.json dans DOSSIER)
+  verif.py phrases DOSSIER LANGUE                    (coupe/vérifie x-*.mp3, écrit DOSSIER/verif-phrases.json)"""
+import json, os, re, subprocess, sys, tempfile
+import numpy as np
+from rapidfuzz import fuzz
+from unidecode import unidecode
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
+import nettoie as NT  # env(), blobs(), rogne()
+
+FR = NT.FR
+MODELE = os.environ.get("MODELE", "small")
+_m = [None]
+
+
+def modele():
+    if _m[0] is None:
+        from faster_whisper import WhisperModel
+        _m[0] = WhisperModel(MODELE, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
+    return _m[0]
+
+
+def asr(f, lang):
+    """[(mot, début, fin)]"""
+    segs, _ = modele().transcribe(f, language=lang, word_timestamps=True, beam_size=5, vad_filter=False,
+                                  condition_on_previous_text=False, temperature=0)
+    return [(w.word, w.start, w.end) for s in segs for w in (s.words or [])]
+
+
+NB = {"fr": "zero un deux trois quatre cinq six sept huit neuf".split(), "en": "zero one two three four five six seven eight nine".split()}
+
+
+def norme(t):
+    """lettres et chiffres seulement, sans accents ni lettres doublées (comparaison « à l'oreille » des noms propres)"""
+    t = unidecode(t).lower().replace("&", " et ")
+    t = re.sub(r"[^a-z0-9]", "", t)
+    t = re.sub(r"(.)\1+", r"\1", t)
+    return t.replace("h", "") or t
+
+
+def sim(a, b):
+    return fuzz.ratio(norme(a), norme(b)) / 100 if a and b else 0.0
+
+
+def aligne(W, T):
+    """W = mots reconnus, T = 5 textes ; rend 5 plages [i, k) de mots (ou None) qui collent le mieux, dans l'ordre"""
+    n = len(W)
+    nw = [len(t.split()) for t in T]
+    lt = [max(4, len(norme(t))) for t in T]
+    txt = [norme(w[0]) for w in W]
+    T = [norme(t) for t in T]
+    cat = lambda i, k: "".join(txt[i:k])
+    NEG = -1e9
+    f = [[NEG] * (n + 1) for _ in range(6)]
+    back = [[None] * (n + 1) for _ in range(6)]
+    f[0][0] = 0.0
+    for j in range(1, n + 1): f[0][j], back[0][j] = f[0][j - 1] - 0.15 * len(txt[j - 1]), ("j", j - 1)
+    for p in range(5):
+        for j in range(n + 1):
+            if f[p][j] <= NEG / 2: continue
+            # partie vide (rien reconnu)
+            if f[p][j] > f[p + 1][j]: f[p + 1][j], back[p + 1][j] = f[p][j], ("v", j)
+            pen = 0.0
+            for i in range(j, min(n, j + 8) + 1):  # i - j mots ignorés (sons en trop) avant cette partie
+                if i > j: pen += 0.15 * len(txt[i - 1])
+                for k in range(i + 1, min(n, i + nw[p] + 4) + 1):
+                    s = f[p][j] - pen + lt[p] * fuzz.ratio(T[p], cat(i, k)) / 100
+                    if s > f[p + 1][k]: f[p + 1][k], back[p + 1][k] = s, ("s", j, i)
+    # mots après la dernière réponse = sons en trop
+    best, kb = NEG, n
+    for k in range(n + 1):
+        s = f[5][k] - 0.15 * sum(len(x) for x in txt[k:])
+        if s > best: best, kb = s, k
+    R, k = [None] * 5, kb
+    for p in range(5, 0, -1):
+        b = back[p][k]
+        if b[0] == "v": k = b[1]; continue
+        _, j, i = b
+        R[p - 1] = (i, k); k = j
+    return R
+
+
+def bornes(e, s, t, prev, nxt):
+    """début et fin d'un morceau d'après les mots (s, t), recalés sur l'énergie du son"""
+    B = NT.blobs(e, max(0, prev), nxt)
+    deb, fin = s - 0.1, t + 0.15
+    for a, b in B:
+        if a <= s + 0.1 and b >= s - 0.05:  # morceau de son qui contient le premier mot
+            if a >= s - 0.4: deb = a - 0.06
+            break
+    for a, b in B:
+        if a <= t - 0.05 <= b + 0.05:  # morceau de son qui contient le dernier mot
+            fin = b + 0.1 if b <= t + 0.35 else t + 0.15  # collé à un son en trop : on coupe juste après le mot
+            break
+    return round(max(prev, deb, 0), 2), round(min(nxt, fin), 2)
+
+
+def extrait(f, s, t):
+    g = tempfile.mktemp(suffix=".wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-af", f"atrim={s:.2f}:{t:.2f},asetpts=PTS-STARTPTS,adelay=300,apad=pad_dur=0.3",
+                    "-ac", "1", "-ar", "16000", g], check=True)
+    return g
+
+
+def controle(f, e, s, t, lang, T, k):
+    """réécoute le morceau [s, t] seul ; rend (raison de l'échec ou "", texte entendu)"""
+    if t - s < 0.12: return "vide", ""
+    g = extrait(f, s, t)
+    try: W = asr(g, lang)
+    finally: os.remove(g)
+    h = "".join(w[0] for w in W).strip()
+    if not h: return "rien reconnu", h
+    own = sim(T[k], h)
+    if k:
+        autres = max(sim(T[j], h) for j in range(1, 5) if j != k)
+        if own < 0.5 or own < autres + 0.1: return f"ne ressemble pas à sa réponse ({own:.2f} contre {autres:.2f})", h
+    elif own < 0.6: return f"question mal reconnue ({own:.2f})", h
+    if len(norme(h)) > 1.5 * len(norme(T[k])) + 6: return "mots en trop", h
+    # rien après le dernier mot : de l'énergie plus de 0,35 s après sa fin = son en trop
+    fin_mot = s + max(0.0, W[-1][2] - 0.3)
+    reste = [b for b in NT.blobs(e, fin_mot + 0.35, t) if b[1] - b[0] >= 0.1]
+    if reste: return "son après la fin", h
+    # début et fin dans le silence (sinon un bout de mot est coupé)
+    if k and e[min(len(e) - 1, int(s / FR))] > -40: return "début coupé", h
+    if e[min(len(e) - 1, int(t / FR))] > -40 and t < len(e) * FR - 0.05: return "fin coupée", h
+    return "", h
+
+
+def analyse_un(f, lang, T, seg0=None):
+    e = NT.env(f)
+    W = asr(f, lang)
+    R = aligne(W, T)
+    dur = len(e) * FR
+    out, prev = [], 0.0
+    starts = [W[r[0]][1] if r else None for r in R]
+    for p, r in enumerate(R):
+        if not r: out.append((None, "rien reconnu", "")); continue
+        nxt = next((x for x in starts[p + 1:] if x is not None), dur)
+        s, t = bornes(e, W[r[0]][1], W[r[1] - 1][2], prev, nxt - 0.02)
+        why, h = controle(f, e, s, t, lang, T, p)
+        out.append(([s, t] if not why else None, why, h)); prev = t
+    av = None
+    if seg0:
+        av = [controle(f, e, s, t, lang, T, p)[0] for p, (s, t) in enumerate(seg0)]
+    return {"seg": [o[0] for o in out], "pourquoi": [o[1] for o in out], "entendu": [o[2] for o in out],
+            "mots": [[w[0], round(w[1], 2), round(w[2], 2)] for w in W], "avant": av}
+
+
+def arg(n, d=None):
+    return sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
+
+
+def main():
+    mode, D, lang = sys.argv[1:4]
+    TX = json.load(open(os.path.join(ICI, "textes.json")))
+    T = TX[lang]
+    if mode == "analyse":
+        I = json.load(open(os.path.join(D, "index.json")))
+        ids = arg("--ids").split(",") if arg("--ids") else sorted(q for q in I if q in T)
+        i, n = int(arg("--part", 0)), int(arg("--parts", 1))
+        res = {}
+        for q in ids[i::n]:
+            try: res[q] = analyse_un(os.path.join(D, q + ".mp3"), lang, T[q], I.get(q) if "--avant" in sys.argv else None)
+            except Exception as x: res[q] = {"seg": [None] * 5, "pourquoi": ["erreur " + str(x)[:80]] * 5}
+            r = res[q]; bad = [p for p in range(5) if r["seg"][p] is None]
+            print(q, "ok" if not bad else "ÉCHEC " + "; ".join(f"{p}: {r['pourquoi'][p]}" for p in bad),
+                  ("| avant : " + str(r["avant"])) if r.get("avant") else "", flush=True)
+        json.dump(res, open(sys.argv[4], "w"), ensure_ascii=False)
+    elif mode == "assemble":
+        I = json.load(open(os.path.join(D, "index.json")))
+        res = {}
+        for p in sys.argv[4:]: res.update(json.load(open(p)))
+        ech = []
+        for q, r in res.items():
+            I[q] = r["seg"]
+            ech += [[q, p, r["pourquoi"][p], r.get("entendu", [""] * 5)[p]] for p in range(5) if r["seg"][p] is None]
+        json.dump(I, open(os.path.join(D, "index.json"), "w"), separators=(",", ":"))
+        V = os.path.join(D, "verif.json")
+        old = json.load(open(V)) if os.path.exists(V) else {}
+        vus = sorted(set(old.get("vus", [])) | set(res))
+        old.update({"modele": MODELE, "vus": vus, "verifies": len(vus), "echecs": ech if not old.get("echecs") else
+                    [x for x in old["echecs"] if x[0] not in res] + ech})
+        json.dump(old, open(V, "w"), ensure_ascii=False)
+        print("vérifiés", len(res), "échecs", len(ech), "questions en échec", len({x[0] for x in ech}), flush=True)
+    elif mode == "phrases":
+        P = TX["phrases"][lang]
+        out = {}
+        for k, t in P.items():
+            f = os.path.join(D, k + ".mp3")
+            if not os.path.exists(f): continue
+            for tour in range(2):
+                e = NT.env(f); W = asr(f, lang); dur = len(e) * FR
+                if not W: out[k] = ["rien reconnu", ""]; break
+                h = "".join(w[0] for w in W)
+                if sim(t, h) < 0.6: out[k] = [f"phrase mal reconnue ({sim(t, h):.2f})", h]; break
+                s, fin = bornes(e, W[0][1], W[-1][2], 0, dur)
+                if tour == 0 and (fin < dur - 0.25 or s > 0.25 or e[0] > -45):  # son en trop à la fin ou début à refaire
+                    NT.rogne(f, max(0, s - 0.02), fin, True); continue
+                why, h = controle(f, e, s, fin, lang, [t] * 5, 0)
+                out[k] = [why, h]; break
+            print(k, out.get(k), flush=True)
+        json.dump(out, open(os.path.join(D, "verif-phrases.json"), "w"), ensure_ascii=False)
+
+
+if __name__ == "__main__":
+    main()

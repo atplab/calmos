@@ -1,37 +1,25 @@
 #!/bin/sh
 # Met en ligne les voix du quiz long dans atplab/calmos-voix (GitHub Pages), depuis le dossier $1 (un sous-dossier par voix).
-# voix.json n'annonce une voix que si elle lit TOUTES les questions de sa langue (sinon le jeu n'aurait la voix que sur quelques questions).
-# Un seul commit, remplacé à chaque fois. Jeton : $T (OTA_JETON, accès en écriture à calmos-voix).
+# Une voix déjà vérifiée à l'écoute (quiz/<voix>/verif.json dans calmos-voix) n'est jamais remplacée par une copie non vérifiée.
+# voix.json (annonce.py) n'annonce une voix que si elle est complète ET vérifiée. Jeton : $T (OTA_JETON).
 set -e
 [ -n "$T" ] || { echo "::error::Secret OTA_JETON manquant"; exit 1; }
-SRC=$(cd "$1" && pwd); TX=$(cd "$(dirname "$0")" && pwd)/textes.json
-W=$(mktemp -d); mkdir -p "$W/quiz"
-cp -r "$SRC"/. "$W/quiz/"
-cd "$W"
-find quiz -name "_*" -delete
-# sons en trop après le texte : coupés sans Azure (nettoie.py), liste des douteux dans quiz/<voix>/nettoie.json
-command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
-python3 -c "import numpy" 2>/dev/null || pip install -q numpy 2>/dev/null || pip install -q --break-system-packages numpy
-for d in quiz/*/; do
-  [ -f "$d/index.json" ] || continue
-  case "$(basename "$d")" in en*) L=en ;; *) L=fr ;; esac
-  python3 "$(dirname "$TX")/nettoie.py" "$d" $L || echo "::warning::nettoyage raté pour $d"
+SRC=$(cd "$1" && pwd); ICI=$(cd "$(dirname "$0")" && pwd)
+for essai in 1 2 3; do
+  W=$(mktemp -d)
+  git clone -q --depth 1 "https://x-access-token:${T}@github.com/atplab/calmos-voix.git" "$W"
+  mkdir -p "$W/quiz"
+  for d in "$SRC"/*/; do
+    v=$(basename "$d")
+    [ -f "$d/index.json" ] || continue
+    if [ -f "$W/quiz/$v/verif.json" ]; then echo "$v déjà vérifiée : gardée telle quelle"; continue; fi
+    rm -rf "$W/quiz/$v"; cp -r "$d" "$W/quiz/$v"; find "$W/quiz/$v" -name "_*" -delete
+  done
+  python3 "$ICI/annonce.py" "$W/quiz"
+  cd "$W"; touch .nojekyll
+  git add -A
+  git -c user.name=calmos -c user.email=github-actions@users.noreply.github.com commit -qm "voix du quiz" || { echo "rien de neuf"; exit 0; }
+  git push -q origin HEAD:main && { du -sh quiz; exit 0; }
+  cd /; echo "calmos-voix a changé pendant la mise en ligne, nouvel essai"
 done
-python3 - "$TX" <<'PY'
-import json, os, sys
-T = json.load(open(sys.argv[1]))
-lang = lambda v: "en" if v.startswith("en") else "fr"
-v = sorted(d for d in os.listdir("quiz") if os.path.exists(f"quiz/{d}/index.json"))
-n = {d: len(json.load(open(f"quiz/{d}/index.json"))) for d in v}
-ok = [d for d in v if n[d] >= len(T[lang(d)])]
-# o : octets des mp3 de chaque voix (taille affichée avant « Télécharger la voix »)
-o = {d: sum(os.path.getsize(f"quiz/{d}/{f}") for f in os.listdir(f"quiz/{d}") if f.endswith(".mp3")) for d in v}
-json.dump({"voix": ok, "n": n, "o": o}, open("quiz/voix.json", "w"))
-print("voix.json :", open("quiz/voix.json").read())
-PY
-touch .nojekyll
-printf '# calmos-voix\nFichiers de voix du quiz de Calmos (Qui veut gagner des bulles ?), lus par l%sapp.\n' "'" > README.md
-git init -q -b main && git add -A
-git -c user.name=calmos -c user.email=github-actions@users.noreply.github.com commit -qm "voix du quiz"
-git push -f -q "https://x-access-token:${T}@github.com/atplab/calmos-voix.git" main
-du -sh quiz
+exit 1

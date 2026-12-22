@@ -36,6 +36,8 @@ jobs:
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
           pip install -q numpy 2>/dev/null || pip install -q --break-system-packages numpy || true
+          # seules les voix de lancer.json restent dans sortie (les autres vivent dans calmos-voix, vérifiées à l'écoute)
+          for d in sortie/*/; do [ -d "$d" ] || continue; python3 -c "import json,sys;sys.exit(0 if sys.argv[1] in json.load(open('outils/voix-quiz/lancer.json'))['voix'] else 1)" "$(basename $d)" || rm -rf "$d"; done
           cd outils/voix-quiz
           # « refaire » : { voix: [ids] } questions refaites morceau par morceau (douteux de nettoie.json)
           python3 -c "import json;l=json.load(open('lancer.json'));json.dump(l.get('refaire',{}),open('refaire.json','w'));json.dump(l.get('phrases',{}),open('phrases.json','w'))"

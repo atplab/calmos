@@ -121,7 +121,8 @@ except Exception as e:
     NT = None; print("contrôle des sons désactivé :", e, flush=True)
 REGLE = [None]
 def suspecte(qid, txt):
-    if not NT: return False
+    # remplacé par la vérification à l'écoute (verif.py) ; gardé seulement si CONTROLE=1
+    if not NT or not os.environ.get("CONTROLE"): return False
     if REGLE[0] is None and len(index) >= 150:
         try: REGLE[0] = NT.regle(OUT, T[lang], index)
         except Exception: REGLE[0] = False
