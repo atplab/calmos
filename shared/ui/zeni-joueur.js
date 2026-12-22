@@ -147,18 +147,16 @@ const ZJ = (() => {
 
   /* ---------- compagnons (v2047, demandé : un animal marin débloqué, ou d'un pack, et assez petit) ----------
      [id de l'espèce, pose, x, y, largeur, hauteur du dessin dans le cadre de fishSVG]. Pose : "s" = debout sur le sol,
-     "f" = flotte sans bulle (méduse et bébés de la pouponnière, demandé), "b" = dans une bulle (tous les autres, quand Zeni voyage sur son étoile : rien sous leurs pattes). Les grands (raies, béluga, lamantin, manchot empereur) restent dans l'aquarium. */
+     "f" = flotte sans bulle (tous les nageurs, demandé), "b" = dans une bulle (seulement ceux du sol, quand Zeni voyage sur son étoile : rien sous leurs pattes). Les grands (raies, béluga, lamantin, manchot empereur) restent dans l'aquarium. */
   const AMIS = [
-    ["hippo", "b", 33, -1, 29, 51],
+    ["hippo", "f", 33, -1, 29, 51],
     ["loutre", "s", 3, 10, 81, 30],
     ["tortue", "s", 9, 4, 74, 40, [10, 4, 73, 48]],
     ["axolotl", "s", 2, 5, 81, 38],
     ["meduse", "f", 28, 0, 27, 49],
-    ["seiche", "b", 13, 14, 70, 26],
-    ["requinb", "b", 3, 5, 77, 36],
+    ["seiche", "f", 13, 14, 70, 26],
     ["phoque", "s", 6, 12, 78, 32],
     ["bebeping", "s", 26, 2, 33, 48],
-    ["narval", "b", 1, 15, 83, 26],
     ["crabe", "s", 7, 3, 70, 34],
     ["bernard", "s", 4, 1, 72, 39],
     ["crevette", "s", 3, 11, 82, 27],

@@ -426,3 +426,4 @@ Maquettes : https://claude.ai/artifact/AYS3bmpiggLehG2q1W2mKD
 - v2055 · gs1308 : Zeni, le coquillage devient une barrette à sa demande (barre dorée, deux perles, petit coquillage au milieu, posée sur le côté de la tête).
 - v2056 · gs1309 : Zeni, compagnons hors de la bulle à sa demande : tortue (nageoires posées), loutre, crevette et homard (HOMARD, redessiné de côté) au sol ; la méduse flotte sans bulle (pose « f »). Sur l'étoile filante, ceux du sol gardent la bulle (auSol, dessinAmi dans zeni-joueur.js).
 - v2057 · gs1310 : Zeni, les 4 bébés de la pouponnière flottent sans bulle (pose « f »), à sa demande.
+- v2058 · gs1311 : Zeni, compagnons : bébé narval et bébé requin-baleine retirés (16 restent), hippocampe et seiche sans bulle, à sa demande. La bulle ne sert plus qu'aux animaux du sol quand Zeni est sur son étoile.
