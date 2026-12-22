@@ -73614,13 +73614,13 @@ const ZJ = (() => {
 
   /* ---------- compagnons (v2047, demandé : un animal marin débloqué, ou d'un pack, et assez petit) ----------
      [id de l'espèce, pose, x, y, largeur, hauteur du dessin dans le cadre de fishSVG]. Pose : "s" = debout sur le sol,
-     "b" = dans une bulle (tous, quand Zeni voyage sur son étoile : rien sous leurs pattes). Les grands (raies, béluga, lamantin, manchot empereur) restent dans l'aquarium. */
+     "f" = flotte sans bulle (méduse, demandé), "b" = dans une bulle (tous les autres, quand Zeni voyage sur son étoile : rien sous leurs pattes). Les grands (raies, béluga, lamantin, manchot empereur) restent dans l'aquarium. */
   const AMIS = [
     ["hippo", "b", 33, -1, 29, 51],
-    ["loutre", "b", 3, 10, 81, 30],
-    ["tortue", "b", 10, 4, 73, 48],
+    ["loutre", "s", 3, 10, 81, 30],
+    ["tortue", "s", 9, 4, 74, 40, [10, 4, 73, 48]],
     ["axolotl", "s", 2, 5, 81, 38],
-    ["meduse", "b", 28, 0, 27, 49],
+    ["meduse", "f", 28, 0, 27, 49],
     ["seiche", "b", 13, 14, 70, 26],
     ["requinb", "b", 3, 5, 77, 36],
     ["phoque", "s", 6, 12, 78, 32],
@@ -73628,8 +73628,8 @@ const ZJ = (() => {
     ["narval", "b", 1, 15, 83, 26],
     ["crabe", "s", 7, 3, 70, 34],
     ["bernard", "s", 4, 1, 72, 39],
-    ["crevette", "b", 3, 11, 82, 27],
-    ["homard", "b", 5, 1, 67, 48],
+    ["crevette", "s", 3, 11, 82, 27],
+    ["homard", "s", 4, 4, 74, 38, [5, 1, 67, 48]],
     ["bclown", "b", 4, 2, 66, 42],
     ["bglobe", "b", 10, 8, 62, 40],
     ["bhippo", "b", 30, -4, 38, 60],
@@ -73654,6 +73654,19 @@ const ZJ = (() => {
       return !!(q && q.f && q.f[id]);
     });
   };
+  /* dessins refaits pour la pose au sol (v2056) : la tortue pose ses nageoires, le homard se voit de côté */
+  const HOMARD = `<svg viewBox="0 -8 84 64" aria-hidden="true"><defs><radialGradient id="zjhm" cx=".42" cy=".25" r=".85"><stop offset="0" stop-color="#c98a48"/><stop offset=".55" stop-color="#8f5a2a"/><stop offset="1" stop-color="#5a3516"/></radialGradient></defs><g stroke-linecap="round" stroke-linejoin="round"><path d="M56 16Q66 4 54 5T30 7M57 17Q74 8 77 13" stroke="#e8603a" stroke-width="1.1" fill="none"/><path d="M52 24Q60 22 62 17" stroke="#5a3516" stroke-width="3.4" fill="none"/><path d="M60 18.4C58.6 13.4 62 9.4 67 9.2C70.6 9 73.4 10.6 75 13.2C71.6 12.4 69 13 67.6 14.6C70 15 72.4 14.8 74.6 14.6C73.4 18.8 63 22.8 60 18.4Z" fill="#7a4a22"/><g stroke="#7a3f1c" stroke-width="2" fill="none"><path d="M39 28L36 35L38 41.4M45 29L44 35.6L46.6 41.4M51 28L52 35L55.4 41.4"/></g><g stroke="#a3582a" stroke-width="2.2" fill="none"><path d="M36 28L31.6 35L32.6 41.4M42 29L40 35.6L42 41.4M48 29L48.4 35.6L51.4 41.4"/></g><path d="M14 27C9 25.6 5 27 4.4 30.4C7 31 8.4 31.4 10 31.4C7.4 33 6.4 35.4 7.4 38C10 37.4 12 36.4 13 35C13 37.2 14 39 16.4 39.6C18.4 36.6 19 31.6 17 28Z" fill="url(#zjhm)" stroke="#4a2c12" stroke-width=".7"/><g fill="url(#zjhm)" stroke="#4a2c12" stroke-width=".8"><ellipse cx="17" cy="27.6" rx="4.6" ry="4.6"/><ellipse cx="21.4" cy="25.2" rx="5" ry="5.6"/><ellipse cx="26.2" cy="23.4" rx="5.2" ry="6.6"/><ellipse cx="31.4" cy="22.4" rx="5.4" ry="7.4"/></g><path d="M30.6 21.8C31 15.6 38 12.4 45.6 13C50.6 13.4 54.6 15 58.6 18.8C57.4 20 56.8 21 56.4 22.8C55 28 47.6 30.6 40.6 30C34.4 29.6 30.4 27 30.6 21.8Z" fill="url(#zjhm)" stroke="#4a2c12" stroke-width=".8"/><path d="M41.6 14.4Q37.6 21.6 41.4 29" stroke="#4a2c12" stroke-width=".8" fill="none" opacity=".7"/><path d="M35 17.6Q40 14.6 47 15" stroke="#ffd9a4" stroke-width="1.6" fill="none" opacity=".6"/><path d="M47 25.4Q50.4 27 53 25" stroke="#4a2c12" stroke-width=".8" fill="none"/><path d="M50 27Q56 33 61 30.4" stroke="#7a4722" stroke-width="4" fill="none"/><path d="M59.4 31.6C57.6 25.4 61 20.2 67 20C72.4 19.8 76.6 22.4 78 26.4C73.6 25 70.4 25.6 68.6 27.4C71.6 28.2 74.8 28 77.6 28C75.4 34.4 63.4 38 59.4 31.6Z" fill="url(#zjhm)" stroke="#4a2c12" stroke-width=".8"/><path d="M71 20.8Q76 22.6 78 26.4Q75 25.4 72.6 25.6ZM72.4 28.1Q75 28.2 77.6 28Q76.4 31.2 73.4 33Z" fill="#e0703a"/><path d="M62 25Q63.6 22.4 67 22" stroke="#ffd9a4" stroke-width="1.4" fill="none" opacity=".7"/></g><circle cx="52.6" cy="14.6" r="3.2" fill="#0b0d16"/><circle cx="52.9" cy="14.9" r="2.1" fill="#1c2236"/><ellipse cx="53.7" cy="13.5" rx="1.1" ry=".9" fill="#fff"/></svg>`;
+  const auSol = {
+    homard: () => HOMARD,
+    tortue: (s) => {
+      const g = (/id="(ZoToP\w*)"/.exec(s) || [])[1],
+        P = (d, o) => `<path d="${d}" fill="url(#${g})" stroke="#3f7a22" stroke-width=".6" stroke-linejoin="round"${o || ""}/>`;
+      return s
+        .replace(/<g class="zvRip".*?<\/g>/gs, "")
+        .replace(/<g class="zvW[^"]*">/, (m) => m + P("M58 30C62 33 66 38 67.4 42.4C67.6 44 65.6 44 63.6 43.4C58.6 41.8 54.6 37 53 31Z", ' opacity=".75"') + P("M27 31C26.6 36 24.6 40 21.4 43C19.6 44 18.8 43 19.2 41.4C20.2 37.6 20.6 34 20.6 31Z", ' opacity=".75"'))
+        .replace(/<\/g><\/svg>$/, P("M46 30.6C49 29.6 52.6 30 54 31.6C54 36 56.4 39.8 60 42.4C61.4 43.8 60.4 44.4 58.6 44.2C51.4 43.4 46 38 46 30.6Z") + P("M18.6 30.6C21 29.8 24.6 30.4 25.4 32C24.4 37 20.6 41.4 14 43.8C12 44.4 11 43.6 12 42.2C15.4 38.6 17.6 34.6 18.6 30.6Z") + '<path d="M49 33Q50 38 54 41.4" stroke="#a8e080" stroke-width="1" fill="none" opacity=".7" stroke-linecap="round"/></g></svg>');
+    },
+  };
   const DAMI = {};
   /* à gauche de Zeni, tourné vers lui ; dessin gardé en mémoire (fishSVG change ses identifiants à chaque appel) */
   function dessinAmi(id, vol) {
@@ -73662,22 +73675,25 @@ const ZJ = (() => {
     const q = AMIS.find((x) => x[0] === id),
       e = q && espece(id);
     if (!e) return "";
-    const [, pose0, bx, by, bw, bh] = q,
-      pose = vol ? "b" : pose0,
-      z = "s" === pose ? Math.min(26 / bw, 20 / bh) : Math.min(22.5 / bw, 20 / bh, 23.6 / Math.hypot(bw, bh)),
-      cx = "s" === pose ? -19.2 - (bw * z) / 2 : -31.5,
-      cy = "s" === pose ? 0.6 - (bh * z) / 2 : -33,
+    const pose0 = q[1],
+      pose = vol && "s" === pose0 ? "b" : pose0,
+      [bx, by, bw, bh] = "b" === pose && q[6] ? q[6] : q.slice(2, 6),
+      z = "f" === pose ? 29 / bh : "s" === pose ? Math.min(26 / bw, 20 / bh) : Math.min(22.5 / bw, 20 / bh, 23.6 / Math.hypot(bw, bh)),
+      cx = "f" === pose ? -29 : "s" === pose ? -19.2 - (bw * z) / 2 : -31.5,
+      cy = "f" === pose ? -25 : "s" === pose ? 0.6 - (bh * z) / 2 : -33,
       x = cx - (bx + bw / 2) * z,
       y = cy - (by + bh / 2) * z;
     let s = "";
     try {
       s = fishSVG(e);
+      "s" === pose && auSol[id] && (s = auSol[id](s));
     } catch (x) {}
     if (!s) return "";
     s = s.replace(/<svg viewBox="([^"]+)"[^>]*>/, (m, v) => {
       const V = v.split(/[\s,]+/).map(Number);
       return `<svg x="${(x + V[0] * z).toFixed(2)}" y="${(y + V[1] * z).toFixed(2)}" width="${(V[2] * z).toFixed(2)}" height="${(V[3] * z).toFixed(2)}" viewBox="${v}" overflow="visible">`;
     });
+    if ("f" === pose) return (DAMI[cle] = `<g class="zj-ami">${vol ? "" : `<ellipse cx="${cx}" cy=".4" rx="6" ry="1.2" fill="#000" opacity=".12"/>`}<g class="zj-mo">${s}</g></g>`);
     return (DAMI[cle] =
       "s" === pose
         ? `<g class="zj-ami"><ellipse cx="${cx.toFixed(1)}" cy=".4" rx="${((bw * z) / 2.4).toFixed(1)}" ry="1.6" fill="#000" opacity=".16"/>${s}</g>`
@@ -120070,7 +120086,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2055 · gs1308";
+const APPV = "v2056 · gs1309";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
