@@ -7429,7 +7429,8 @@ body:has(.pg-quiz) .skw {
 .qzl-voix{position:relative;z-index:3;width:min(100% - 24px,520px);margin:10px auto 0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 16px;border-radius:16px;border:2px solid rgba(190,250,255,.7);background:rgba(14,16,80,.6);box-shadow:0 0 10px rgba(127,232,255,.35);color:#e6f6ff;font:800 14px Nunito,sans-serif;cursor:pointer}
 .qzl-voix span{display:flex;align-items:center;gap:8px}
 .qzl-voix i{font-style:normal}
-.qzl-voix b{color:#ffd36a;font-weight:900}
+.qzl-voix b{color:#ffd36a;font-weight:900;display:flex;align-items:center;gap:6px}
+.qzl-voix .qzl-g{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,211,106,.18);border:1.5px solid #ffd36a;font-size:14px;line-height:1}
 /* onglets des modes (salon et accueil du mode) */
 .qzm{position:relative;z-index:3;display:flex;justify-content:center;gap:6px;width:min(100% - 24px,520px);margin:8px auto 4px;padding:4px;box-sizing:border-box;border-radius:999px;background:rgba(14,16,80,.6);border:2px solid rgba(190,250,255,.55);box-shadow:0 0 10px rgba(127,232,255,.3)}
 .qzm button{flex:1;min-width:0;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;border:0;border-radius:999px;background:none;color:#cfefff;font:900 13.5px Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -36319,6 +36320,8 @@ Object.assign(LANGUES.en.mots, {
   "Demander à Zeni": "Ask Zeni",
   "Voix de Zeni": "Zeni’s voice",
   "Coupée": "Off",
+  "voix de femme": "female voice",
+  "voix d’homme": "male voice",
   "Modes du quiz": "Quiz modes",
   "Grande Bulle": "Big Bubble",
   "Qui veut gagner ?": "Who Wants to Win?",
@@ -73640,20 +73643,16 @@ Object.assign(act, {
    <voix>/index.json = { id: [[début, fin] × 5] } en secondes, <voix>/x-*.mp3 = phrases de Zeni. voix.json (à la racine) = voix en ligne.
    Les morceaux sont lus dans l’ordre affiché ; chaque réponse apparaît quand Zeni commence à la lire.
    Une question téléchargée est gardée hors ligne (cache qzl-voix-1). Sans réseau ou sans fichier, le jeu montre les réponses tout seul.
-   Choix : st « qzl:voix » = id de la voix, ou « off » ; par défaut Soleil (Québec) en français, Jenny en anglais. */
+   Choix : st « qzl:voix » = id de la voix, ou « off » ; par défaut Soleil (Québec) en français, Davis en anglais. */
 const QZV = (() => {
   const BASE = "https://atplab.github.io/calmos-voix/quiz/";
+  /* ses choix (22 déc.) : une voix par langue ; [id, nom, genre « f » ou « h »] */
   const NOMS = {
     fr: [
-      ["qcsoleil", "Soleil (Québec)"],
-      ["qcmarc", "Marc (Québec)"],
-      ["frsoleil", "Soleil (France)"],
-      ["frmarc", "Marc (France)"],
+      ["qcsoleil", "Soleil (Québec)", "f"],
+      ["frsoleil", "Soleil (France)", "f"],
     ],
-    en: [
-      ["enjenny", "Jenny"],
-      ["endavis", "Davis"],
-    ],
+    en: [["endavis", "Davis", "h"]],
   };
   const lg = () => {
     try {
@@ -73704,9 +73703,12 @@ const QZV = (() => {
     const v = choix();
     return v && dispo && dispo.has(v) ? v : "";
   };
-  const nom = () => {
-    const v = choix();
-    return v ? (NOMS[lg()].find((x) => x[0] === v) || ["", ""])[1] : "";
+  const fiche = () => NOMS[lg()].find((x) => x[0] === choix()) || null;
+  const nom = () => (fiche() || ["", ""])[1];
+  /* genre de la voix : icône et texte pour les lecteurs d’écran */
+  const genre = () => {
+    const f = fiche();
+    return f ? (f[2] === "f" ? ["♀", T("voix de femme")] : ["♂", T("voix d’homme")]) : null;
   };
   /* Coupée → voix 1 → voix 2… (seulement les voix en ligne) → Coupée */
   const suivante = () => {
@@ -73811,7 +73813,7 @@ const QZV = (() => {
   };
   /* au moins une voix de la langue de l’app est en ligne */
   const ici = () => !!dispo && NOMS[lg()].some((x) => dispo.has(x[0]));
-  return { enLigne, ici, active, choix, nom, suivante, lire, phrase, stop, prepare, NOMS };
+  return { enLigne, ici, genre, active, choix, nom, suivante, lire, phrase, stop, prepare, NOMS };
 })();
 
 /* Qui veut gagner des bulles ? (mode long du quiz, maquettes validées « 1. accueil » à « 7. victoire »).
@@ -73929,7 +73931,7 @@ function pQuizLong() {
   let voixVue = 0;
   const voixLigne = () =>
     voixVue
-      ? `<button class="qzl-voix" data-a="qlVoix"><span><i aria-hidden="true">${QZV.choix() ? "🔊" : "🔇"}</i>${T("Voix de Zeni")}</span><b>${QZV.choix() ? T(QZV.nom()) : T("Coupée")}</b></button>`
+      ? `<button class="qzl-voix" data-a="qlVoix"><span><i aria-hidden="true">${QZV.choix() ? "🔊" : "🔇"}</i>${T("Voix de Zeni")}</span><b>${QZV.choix() ? `${T(QZV.nom())} <i class="qzl-g" role="img" aria-label="${QZV.genre()[1]}">${QZV.genre()[0]}</i>` : T("Coupée")}</b></button>`
       : "";
   QZV.enLigne().then(() => {
     voixVue = QZV.ici() ? 1 : 0;
@@ -118236,7 +118238,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2028 · gs1281";
+const APPV = "v2029 · gs1282";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),

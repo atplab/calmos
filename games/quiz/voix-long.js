@@ -3,20 +3,16 @@
    <voix>/index.json = { id: [[début, fin] × 5] } en secondes, <voix>/x-*.mp3 = phrases de Zeni. voix.json (à la racine) = voix en ligne.
    Les morceaux sont lus dans l’ordre affiché ; chaque réponse apparaît quand Zeni commence à la lire.
    Une question téléchargée est gardée hors ligne (cache qzl-voix-1). Sans réseau ou sans fichier, le jeu montre les réponses tout seul.
-   Choix : st « qzl:voix » = id de la voix, ou « off » ; par défaut Soleil (Québec) en français, Jenny en anglais. */
+   Choix : st « qzl:voix » = id de la voix, ou « off » ; par défaut Soleil (Québec) en français, Davis en anglais. */
 const QZV = (() => {
   const BASE = "https://atplab.github.io/calmos-voix/quiz/";
+  /* ses choix (22 déc.) : une voix par langue ; [id, nom, genre « f » ou « h »] */
   const NOMS = {
     fr: [
-      ["qcsoleil", "Soleil (Québec)"],
-      ["qcmarc", "Marc (Québec)"],
-      ["frsoleil", "Soleil (France)"],
-      ["frmarc", "Marc (France)"],
+      ["qcsoleil", "Soleil (Québec)", "f"],
+      ["frsoleil", "Soleil (France)", "f"],
     ],
-    en: [
-      ["enjenny", "Jenny"],
-      ["endavis", "Davis"],
-    ],
+    en: [["endavis", "Davis", "h"]],
   };
   const lg = () => {
     try {
@@ -67,9 +63,12 @@ const QZV = (() => {
     const v = choix();
     return v && dispo && dispo.has(v) ? v : "";
   };
-  const nom = () => {
-    const v = choix();
-    return v ? (NOMS[lg()].find((x) => x[0] === v) || ["", ""])[1] : "";
+  const fiche = () => NOMS[lg()].find((x) => x[0] === choix()) || null;
+  const nom = () => (fiche() || ["", ""])[1];
+  /* genre de la voix : icône et texte pour les lecteurs d’écran */
+  const genre = () => {
+    const f = fiche();
+    return f ? (f[2] === "f" ? ["♀", T("voix de femme")] : ["♂", T("voix d’homme")]) : null;
   };
   /* Coupée → voix 1 → voix 2… (seulement les voix en ligne) → Coupée */
   const suivante = () => {
@@ -174,5 +173,5 @@ const QZV = (() => {
   };
   /* au moins une voix de la langue de l’app est en ligne */
   const ici = () => !!dispo && NOMS[lg()].some((x) => dispo.has(x[0]));
-  return { enLigne, ici, active, choix, nom, suivante, lire, phrase, stop, prepare, NOMS };
+  return { enLigne, ici, genre, active, choix, nom, suivante, lire, phrase, stop, prepare, NOMS };
 })();

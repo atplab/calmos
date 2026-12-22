@@ -113,7 +113,7 @@ function pQuizLong() {
   let voixVue = 0;
   const voixLigne = () =>
     voixVue
-      ? `<button class="qzl-voix" data-a="qlVoix"><span><i aria-hidden="true">${QZV.choix() ? "🔊" : "🔇"}</i>${T("Voix de Zeni")}</span><b>${QZV.choix() ? T(QZV.nom()) : T("Coupée")}</b></button>`
+      ? `<button class="qzl-voix" data-a="qlVoix"><span><i aria-hidden="true">${QZV.choix() ? "🔊" : "🔇"}</i>${T("Voix de Zeni")}</span><b>${QZV.choix() ? `${T(QZV.nom())} <i class="qzl-g" role="img" aria-label="${QZV.genre()[1]}">${QZV.genre()[0]}</i>` : T("Coupée")}</b></button>`
       : "";
   QZV.enLigne().then(() => {
     voixVue = QZV.ici() ? 1 : 0;

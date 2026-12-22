@@ -96,7 +96,8 @@
 .qzl-voix{position:relative;z-index:3;width:min(100% - 24px,520px);margin:10px auto 0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 16px;border-radius:16px;border:2px solid rgba(190,250,255,.7);background:rgba(14,16,80,.6);box-shadow:0 0 10px rgba(127,232,255,.35);color:#e6f6ff;font:800 14px Nunito,sans-serif;cursor:pointer}
 .qzl-voix span{display:flex;align-items:center;gap:8px}
 .qzl-voix i{font-style:normal}
-.qzl-voix b{color:#ffd36a;font-weight:900}
+.qzl-voix b{color:#ffd36a;font-weight:900;display:flex;align-items:center;gap:6px}
+.qzl-voix .qzl-g{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,211,106,.18);border:1.5px solid #ffd36a;font-size:14px;line-height:1}
 /* onglets des modes (salon et accueil du mode) */
 .qzm{position:relative;z-index:3;display:flex;justify-content:center;gap:6px;width:min(100% - 24px,520px);margin:8px auto 4px;padding:4px;box-sizing:border-box;border-radius:999px;background:rgba(14,16,80,.6);border:2px solid rgba(190,250,255,.55);box-shadow:0 0 10px rgba(127,232,255,.3)}
 .qzm button{flex:1;min-width:0;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;border:0;border-radius:999px;background:none;color:#cfefff;font:900 13.5px Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;-webkit-tap-highlight-color:transparent}

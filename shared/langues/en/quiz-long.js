@@ -45,6 +45,8 @@ Object.assign(LANGUES.en.mots, {
   "Demander à Zeni": "Ask Zeni",
   "Voix de Zeni": "Zeni’s voice",
   "Coupée": "Off",
+  "voix de femme": "female voice",
+  "voix d’homme": "male voice",
   "Modes du quiz": "Quiz modes",
   "Grande Bulle": "Big Bubble",
   "Qui veut gagner ?": "Who Wants to Win?",
