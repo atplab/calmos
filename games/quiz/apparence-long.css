@@ -80,10 +80,11 @@
 .qzl-ech-h span b{color:#ffd36a;font-size:18px}
 .qzl-ech-h small{color:#bff8ff;font-weight:700;font-size:12px}
 .qzl-ech{list-style:none;width:min(100% - 48px,440px);margin:6px auto 0;padding:7px 8px;box-sizing:border-box;border-radius:20px;border:2px solid rgba(190,250,255,.9);background:rgba(14,16,80,.6);box-shadow:0 0 14px rgba(127,232,255,.45);display:grid;gap:1px}
-.qzl-ech li{display:flex;align-items:center;gap:10px;height:clamp(18px,2.9dvh,25px);padding:0 10px;border-radius:12px;font:900 13px Nunito,sans-serif;color:#e6f6ff}
+.qzl-ech li{display:flex;align-items:center;gap:10px;height:clamp(17px,2.5dvh,23px);padding:0 10px;border-radius:12px;font:900 13px Nunito,sans-serif;color:#e6f6ff}
 .qzl-ech li b{width:22px}
 .qzl-ech li span{flex:1;font:800 11px Nunito,sans-serif;color:#9dffcf}
-.qzl-ech li em{font-style:normal}
+.qzl-ech li em{font-style:normal;display:flex;align-items:center;gap:4px}
+.qzl-ech li em i{font-style:normal}
 .qzl-ech li.p,.qzl-ech li.p span{color:#ffd36a}
 .qzl-ech li.f{opacity:.8}
 .qzl-ech li.c,.qzl-ech li.c span{background:linear-gradient(180deg,#ffd36a,#f0a020);color:#4a2a00}
@@ -91,7 +92,7 @@
 .qzl-ech li.c span{background:none}
 .qzl-ech-b{width:min(100% - 48px,440px);margin:10px auto auto;display:flex;flex-direction:column;gap:8px}
 .qzl-ech-b .qzl-go{width:100%}
-.qzl-rep2{height:42px;border-radius:21px;border:2px solid #ffc83d;background:rgba(14,16,80,.6);box-shadow:0 0 10px rgba(255,200,61,.45);color:#ffe9a8;font:900 14.5px Nunito,sans-serif;cursor:pointer}
+.qzl-rep2{height:44px;border-radius:22px;border:2px solid #ffc83d;background:linear-gradient(180deg,#2a2f9a,#15175e);box-shadow:0 0 10px rgba(255,200,61,.45);color:#ffe9a8;font:900 14.5px Nunito,sans-serif;cursor:pointer}
 /* réglage de la voix de Zeni (accueil) */
 .qzl-voix{position:relative;z-index:3;width:min(100% - 24px,520px);margin:10px auto 0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 16px;border-radius:16px;border:2px solid rgba(190,250,255,.7);background:rgba(14,16,80,.6);box-shadow:0 0 10px rgba(127,232,255,.35);color:#e6f6ff;font:800 14px Nunito,sans-serif;cursor:pointer}
 .qzl-voix:disabled{cursor:default;opacity:.85}

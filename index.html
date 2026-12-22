@@ -7413,10 +7413,11 @@ body:has(.pg-quiz) .skw {
 .qzl-ech-h span b{color:#ffd36a;font-size:18px}
 .qzl-ech-h small{color:#bff8ff;font-weight:700;font-size:12px}
 .qzl-ech{list-style:none;width:min(100% - 48px,440px);margin:6px auto 0;padding:7px 8px;box-sizing:border-box;border-radius:20px;border:2px solid rgba(190,250,255,.9);background:rgba(14,16,80,.6);box-shadow:0 0 14px rgba(127,232,255,.45);display:grid;gap:1px}
-.qzl-ech li{display:flex;align-items:center;gap:10px;height:clamp(18px,2.9dvh,25px);padding:0 10px;border-radius:12px;font:900 13px Nunito,sans-serif;color:#e6f6ff}
+.qzl-ech li{display:flex;align-items:center;gap:10px;height:clamp(17px,2.5dvh,23px);padding:0 10px;border-radius:12px;font:900 13px Nunito,sans-serif;color:#e6f6ff}
 .qzl-ech li b{width:22px}
 .qzl-ech li span{flex:1;font:800 11px Nunito,sans-serif;color:#9dffcf}
-.qzl-ech li em{font-style:normal}
+.qzl-ech li em{font-style:normal;display:flex;align-items:center;gap:4px}
+.qzl-ech li em i{font-style:normal}
 .qzl-ech li.p,.qzl-ech li.p span{color:#ffd36a}
 .qzl-ech li.f{opacity:.8}
 .qzl-ech li.c,.qzl-ech li.c span{background:linear-gradient(180deg,#ffd36a,#f0a020);color:#4a2a00}
@@ -7424,7 +7425,7 @@ body:has(.pg-quiz) .skw {
 .qzl-ech li.c span{background:none}
 .qzl-ech-b{width:min(100% - 48px,440px);margin:10px auto auto;display:flex;flex-direction:column;gap:8px}
 .qzl-ech-b .qzl-go{width:100%}
-.qzl-rep2{height:42px;border-radius:21px;border:2px solid #ffc83d;background:rgba(14,16,80,.6);box-shadow:0 0 10px rgba(255,200,61,.45);color:#ffe9a8;font:900 14.5px Nunito,sans-serif;cursor:pointer}
+.qzl-rep2{height:44px;border-radius:22px;border:2px solid #ffc83d;background:linear-gradient(180deg,#2a2f9a,#15175e);box-shadow:0 0 10px rgba(255,200,61,.45);color:#ffe9a8;font:900 14.5px Nunito,sans-serif;cursor:pointer}
 /* réglage de la voix de Zeni (accueil) */
 .qzl-voix{position:relative;z-index:3;width:min(100% - 24px,520px);margin:10px auto 0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 16px;border-radius:16px;border:2px solid rgba(190,250,255,.7);background:rgba(14,16,80,.6);box-shadow:0 0 10px rgba(127,232,255,.35);color:#e6f6ff;font:800 14px Nunito,sans-serif;cursor:pointer}
 .qzl-voix:disabled{cursor:default;opacity:.85}
@@ -36405,9 +36406,9 @@ Object.assign(LANGUES.en.mots, {
   "Qui veut gagner": "Who wants to win",
   "15 questions, jusqu’à 200 bulles": "15 questions, up to 200 bubbles",
   "questions, de plus en plus dures": "questions, harder and harder",
-  "paliers sûrs : questions 5 et 10": "safe levels: questions 5 and 10",
+  "paliers, aux questions 5 et 10": "checkpoints, at questions 5 and 10",
   "jokers, une fois par partie": "lifelines, once per game",
-  "Tu repars quand tu veux avec tes bulles": "Walk away whenever you like with your bubbles",
+  "Au palier, repars avec tes bulles ou risque-les": "At a checkpoint, walk away with your bubbles or risk them",
   "Reprendre : question {n}": "Resume: question {n}",
   "Ton meilleur : {q} sur 15, {b} bulles": "Your best: {q} out of 15, {b} bubbles",
   "Question {n} sur 15": "Question {n} of 15",
@@ -36430,17 +36431,18 @@ Object.assign(LANGUES.en.mots, {
   "Bravo": "Well done",
   "Tu as maintenant": "You now have",
   "en poche": "in your pocket",
-  "Palier atteint : ces bulles sont à l’abri.": "Safe level reached: these bubbles are yours to keep.",
+  "Palier : repars avec ces bulles, ou continue. Une erreur avant la question 11 et tu n’as rien.": "Checkpoint: walk away with these bubbles, or keep going. One mistake before question 11 and you get nothing.",
+  "Palier : repars avec ces bulles, ou continue. Une erreur ensuite et tu repars avec 10.": "Checkpoint: walk away with these bubbles, or keep going. One mistake after this and you leave with 10.",
   "prochaine question": "next question",
-  "palier sûr": "safe level",
+  "palier": "checkpoint",
   "Question {n} pour {g}": "Question {n} for {g}",
   "Repartir avec {n}": "Walk away with {n}",
   "Tu as gagné la grande cagnotte !": "You won the jackpot!",
   "Tu repars avec tes bulles !": "You walk away with your bubbles!",
   "La bonne réponse était {r}.": "The right answer was {r}.",
   "Pas cette fois !": "Not this time!",
-  "Grâce au palier de la question {n}, tu repars avec :": "Thanks to the safe level at question {n}, you leave with:",
-  "Tu n’avais pas encore atteint de palier.": "You hadn’t reached a safe level yet.",
+  "Tu gardes les bulles du premier palier :": "You keep the bubbles from the first checkpoint:",
+  "Tu repars sans bulles cette fois.": "You leave without bubbles this time.",
   "La foule de Zeni est en délire.": "The Zeni crowd goes wild.",
   "Nouveau :": "New:",
   "Demander à Zeni": "Ask Zeni",
@@ -36460,7 +36462,7 @@ Object.assign(LANGUES.en.mots, {
   "15 questions de plus en plus dures, des jokers, et jusqu’à 200 bulles à gagner.": "15 harder and harder questions, lifelines, and up to 200 bubbles to win.",
   "Bienvenue dans": "Welcome to",
   "15 questions, de plus en plus dures. Aux questions": "15 questions, harder and harder. At questions",
-  "(en or), tes bulles sont à l’abri.": "(in gold), your bubbles are safe.",
+  "(en or), tu choisis : repartir avec tes bulles, ou les risquer pour en gagner plus.": "(in gold), you choose: walk away with your bubbles, or risk them to win more.",
   "Choisis une réponse. Pour cette fois, la main te souffle la bonne !": "Pick an answer. Just this once, the hand whispers the right one!",
   "Zeni te demande si c’est ton": "Zeni asks if it’s your",
   "dernier mot": "final answer",
@@ -36468,9 +36470,9 @@ Object.assign(LANGUES.en.mots, {
   "pour valider.": "to confirm.",
   "Touche": "Tap",
   "Bravo ! Touche": "Well done! Tap",
-  "pour voir l’échelle des gains.": "to see the prize ladder.",
+  "pour la question d’après.": "for the next question.",
   "Chaque bonne réponse te fait monter, jusqu’à": "Every right answer moves you up, all the way to",
-  "🫧. Si tu te trompes, tu retombes au dernier palier.": "🫧. If you get one wrong, you drop back to the last safe level.",
+
   "Tu peux aussi": "You can also",
   "repartir": "walk away",
   "quand tu veux avec les bulles déjà gagnées.": "whenever you like with the bubbles you’ve won.",
@@ -74008,7 +74010,8 @@ const QZV = (() => {
 /* Qui veut gagner des bulles ? (mode long du quiz, maquettes validées « 1. accueil » à « 7. victoire »).
    15 questions de plus en plus dures sur le plateau de La Grande Bulle : 1 à 5 faciles (quiz normal, QZ),
    6 à 10 moyennes (QZN + QZL niveau 1), 11 à 15 difficiles (QZL niveau 2, propres au mode).
-   Paliers sûrs aux questions 5 et 10. Trois jokers une fois par partie : 50/50, Demander à Zeni, Changer de question.
+   Paliers aux questions 5 et 10 (son « vrai choix », 22 déc.) : on repart avec ses bulles (10 ou 40) ou on continue ;
+   une erreur aux questions 1 à 10 donne 0, aux questions 11 à 15 elle ramène aux 10 bulles du premier palier. Trois jokers une fois par partie : 50/50, Demander à Zeni, Changer de question.
    Chaque réponse passe par « C’est ton dernier mot ? ». On peut repartir quand on veut avec ses bulles.
    Bulles (gains du quiz doublés) versées à la fin de la partie ; pas de bulles de temps.
    La partie en cours est gardée (st « qzl:p ») : on la reprend telle quelle, sans pouvoir retirer une question.
@@ -74016,7 +74019,7 @@ const QZV = (() => {
 const QZLG = [2, 4, 6, 8, 10, 14, 18, 24, 30, 40, 50, 60, 80, 120, 200];
 const qzlNiv = (i) => (i < 5 ? 0 : i < 10 ? 1 : 2);
 const qzlPoche = (i) => (i > 0 ? QZLG[i - 1] : 0);
-const qzlPalier = (i) => (i >= 10 ? QZLG[9] : i >= 5 ? QZLG[4] : 0);
+const qzlPalier = (i) => (i >= 10 ? QZLG[4] : 0);
 function qzlIds(niv) {
   if (niv === 0) return QZ.map((_, i) => "q" + i);
   const L = [];
@@ -74100,7 +74103,7 @@ function pQuizLong() {
     const off = P.e !== "q" || P.ch >= 0;
     const jk = (n, ic, nom) =>
       `<button class="qzl-jk${P.j[n] ? " pris" : ""}" data-a="qlJ" data-v="${n}"${P.j[n] || off ? " disabled" : ""} aria-label="${T(nom)}${P.j[n] ? " : " + T("déjà utilisé") : ""}"><span class="r">${ic}</span><small>${T(nom)}</small></button>`;
-    return `<div class="qzl-j">${jk(0, "<b>50:50</b>", "50 / 50")}${jk(1, zeniMini(), "Demander à Zeni")}${jk(2, ICO_CH, "Changer")}<button class="qzl-rep" data-a="qlPars"${P.e !== "q" || !qzlPoche(P.i) ? " disabled" : ""}><small>${T("Repartir avec")}</small><b>${qzlPoche(P.i)} ${BU}</b><small>${T("tes bulles gagnées")}</small></button></div>`;
+    return `<div class="qzl-j">${jk(0, "<b>50:50</b>", "50 / 50")}${jk(1, zeniMini(), "Demander à Zeni")}${jk(2, ICO_CH, "Changer")}</div>`;
   };
   const dernierMot = () =>
     qc
@@ -74139,16 +74142,16 @@ function pQuizLong() {
     const bq = +st.get("qzl:bq", 0) || 0,
       bb = +st.get("qzl:bb", 0) || 0;
     const li = (n, t) => `<li><b>${n}</b><span>${t}</span></li>`;
-    return `${qzModes("l")}${QZP.bulle("ask", T("Qui veut gagner").toUpperCase())}<div class="x-dit qzl-grand qzl-regles"><div class="qzl-acc"><h2>${T("Qui veut gagner des bulles ?")}</h2><ul>${li(15, T("questions, de plus en plus dures"))}${li(2, T("paliers sûrs : questions 5 et 10"))}${li(3, T("jokers, une fois par partie"))}${li(BU, T("Tu repars quand tu veux avec tes bulles"))}</ul></div></div>${voixLigne()}<div class="x-sp"></div><div class="qzl-accb"><button class="re x-sv x-sv0 qzl-go" data-a="qlGo"><span>${P ? T("Reprendre : question {n}", { n: P.i + 1 }) : T("Commencer")}</span>${CHEV}</button>${bq ? `<p class="qzl-best">${T("Ton meilleur : {q} sur 15, {b} bulles", { q: bq, b: bb })}</p>` : ""}</div>`;
+    return `${qzModes("l")}${QZP.bulle("ask", T("Qui veut gagner").toUpperCase())}<div class="x-dit qzl-grand qzl-regles"><div class="qzl-acc"><h2>${T("Qui veut gagner des bulles ?")}</h2><ul>${li(15, T("questions, de plus en plus dures"))}${li(2, T("paliers, aux questions 5 et 10"))}${li(3, T("jokers, une fois par partie"))}${li(BU, T("Au palier, repars avec tes bulles ou risque-les"))}</ul></div></div>${voixLigne()}<div class="x-sp"></div><div class="qzl-accb"><button class="re x-sv x-sv0 qzl-go" data-a="qlGo"><span>${P ? T("Reprendre : question {n}", { n: P.i + 1 }) : T("Commencer")}</span>${CHEV}</button>${bq ? `<p class="qzl-best">${T("Ton meilleur : {q} sur 15, {b} bulles", { q: bq, b: bb })}</p>` : ""}</div>`;
   };
   const ecranEch = () => {
     const rows = QZLG.map((g, k) => {
       const cl = k < P.i ? "f" : k === P.i ? "c" : "";
-      return `<li class="${cl}${k === 4 || k === 9 ? " p" : ""}"><b>${k + 1}</b><span>${k < P.i ? "✓" : ""}${k === P.i ? T("prochaine question") : k === 4 || k === 9 ? T("palier sûr") : ""}</span><em>${g} ${BU}</em></li>`;
+      return `<li class="${cl}${k === 4 || k === 9 ? " p" : ""}"><b>${k + 1}</b><span>${k < P.i ? "✓" : ""}${k === P.i ? T("prochaine question") : k === 4 || k === 9 ? T("palier") : ""}</span><em>${g} <i class="qzl-bu" aria-hidden="true">🫧</i></em></li>`;
     })
       .reverse()
       .join("");
-    return `<div class="qzl-ech-h"><div class="qzl-mini">${QZP.bulle("ok", T("Bravo").toUpperCase())}</div><div><b class="v">${T("Bonne réponse !")}</b><span>${T("Tu as maintenant")} <b>${qzlPoche(P.i)}</b> ${BU} ${T("en poche")}${P.i === 5 || P.i === 10 ? `<br><small>${T("Palier atteint : ces bulles sont à l’abri.")}</small>` : ""}</span></div></div><ol class="qzl-ech">${rows}</ol><div class="qzl-ech-b"><button class="re x-sv x-sv0 qzl-go" data-a="qlSuite"><span>${T("Question {n} pour {g}", { n: P.i + 1, g: QZLG[P.i] })} ${BU}</span>${CHEV}</button><button class="qzl-rep2" data-a="qlPars">${T("Repartir avec {n}", { n: qzlPoche(P.i) })} ${BU}</button></div>`;
+    return `<div class="qzl-ech-h"><div class="qzl-mini">${QZP.bulle("ok", T("Bravo").toUpperCase())}</div><div><b class="v">${T("Bonne réponse !")}</b><span>${T("Tu as maintenant")} <b>${qzlPoche(P.i)}</b> ${BU} ${T("en poche")}${P.i === 5 ? `<br><small>${T("Palier : repars avec ces bulles, ou continue. Une erreur avant la question 11 et tu n’as rien.")}</small>` : P.i === 10 ? `<br><small>${T("Palier : repars avec ces bulles, ou continue. Une erreur ensuite et tu repars avec 10.")}</small>` : ""}</span></div></div><ol class="qzl-ech">${rows}</ol><div class="qzl-ech-b"><button class="re x-sv x-sv0 qzl-go" data-a="qlSuite"><span>${T("Question {n} pour {g}", { n: P.i + 1, g: QZLG[P.i] })} ${BU}</span>${CHEV}</button><button class="qzl-rep2" data-a="qlPars">${T("Repartir avec {n}", { n: qzlPoche(P.i) })} ${BU}</button></div>`;
   };
   const ecranFin = () => {
     const F = P.fin,
@@ -74161,7 +74164,7 @@ function pQuizLong() {
         ? `<b class="v">${T("Tu as gagné la grande cagnotte !")}</b>`
         : F.t === "parti"
           ? `<b class="v">${T("Tu repars avec tes bulles !")}</b>${F.q ? T("La bonne réponse était {r}.", { r: bonne }) : ""}`
-          : `<b>${T("Pas cette fois !")}</b>${T("La bonne réponse était {r}.", { r: bonne })} ${F.g ? T("Grâce au palier de la question {n}, tu repars avec :", { n: P.i >= 10 ? 10 : 5 }) : T("Tu n’avais pas encore atteint de palier.")}`;
+          : `<b>${T("Pas cette fois !")}</b>${T("La bonne réponse était {r}.", { r: bonne })} ${F.g ? T("Tu gardes les bulles du premier palier :") : T("Tu repars sans bulles cette fois.")}`;
     return `${bande()}${QZP.bulle(etat, arc)}<div class="x-dit qzl-grand"><div class="x-res qzl-fin${F.t === "perdu" ? " rate" : ""}" role="status" aria-live="polite"><span class="x-tx">${txt}<span class="qzl-gros">${F.g} ${BU}</span>${F.t === "gagne" ? `<small>${T("La foule de Zeni est en délire.")}</small>` : ""}</span></div></div><div class="x-sp"></div><div class="qzl-finb"><button class="re x-sv x-sv0 qzl-go" data-a="qlRejoue"><span>${T("Rejouer")}</span>${CHEV}</button><div><button class="qzl-b2" data-a="pick">${T("Changer de quiz")}</button><button class="qzl-b2" data-a="tab" data-v="games">${T("Accueil")}</button></div></div>`;
   };
   /* ---------- affichage ---------- */
@@ -74288,7 +74291,7 @@ function pQuizLong() {
       clearTimeout(tRv);
       rv = 4;
       P.ok = P.o[P.ch] === 0;
-      QZV.phrase(!P.ok ? "x-no" : P.i === 14 ? "x-gagne" : P.i === 4 || P.i === 9 ? "x-palier" : "x-ok");
+      QZV.phrase(!P.ok ? "x-no" : P.i === 14 ? "x-gagne" : "x-ok");
       P.e = "r";
       P.z = null;
       if (!P.ok) finir("perdu", qzlPalier(P.i), P.i);
@@ -74303,12 +74306,15 @@ function pQuizLong() {
     qlSuite: () => {
       if (ecranA === "q" && P.e === "r") {
         if (P.fin) return allerFin();
+        /* l’échelle (et le choix de repartir) seulement après un palier : questions 5 et 10 */
+        const palier = P.i === 4 || P.i === 9;
         P.i++;
-        P.e = "ech";
+        P.e = palier ? "ech" : "q";
         Object.assign(P, { o: sh([0, 1, 2, 3]), c: [], z: null, ch: -1, ok: !1 });
         garde();
-        ecranA = "ech";
         QZP.suivant();
+        if (!palier) return (ecranA = "q"), nouvelleQuestion();
+        ecranA = "ech";
         return montrer();
       }
       if (ecranA === "ech") {
@@ -119182,7 +119188,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2031 · gs1284";
+const APPV = "v2032 · gs1285";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -183509,7 +183515,7 @@ body.calm.xs-medit .znvw::after {
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
     ["2026-12-22", "n", "🎉", "Quiz : nouveau mode en ligne « À vos bulles ! ». De 2 à 8 joueurs, 25 questions, et plus tu réponds vite, plus tu marques. Crée un salon ou entre un code.", "Quiz"],
-    ["2026-12-21", "n", "🏆", "Quiz : nouveau mode « Qui veut gagner des bulles ? ». 15 questions de plus en plus dures, des paliers, trois jokers et jusqu’à 200 bulles à gagner.", "Quiz"],
+    ["2026-12-21", "n", "🏆", "Quiz : nouveau mode « Qui veut gagner des bulles ? ». 15 questions de plus en plus dures, trois jokers, jusqu’à 200 bulles à gagner, et deux paliers où tu choisis de repartir avec tes bulles ou de les risquer.", "Quiz"],
     ["2026-12-21", "c", "🎷", "Quiz : la musique est plus calme et plus lente, pour mieux te concentrer sur les questions.", "Quiz"],
     ["2026-12-21", "f", "🎷", "Quiz : en revenant au salon, la musique ne joue plus en double pendant une seconde.", "Quiz"],
     ["2026-12-21", "n", "🎷", "Quiz : une musique swing qui grandit à chaque bonne réponse de suite, avec la foule de Zeni qui bat la mesure et des applaudissements à la fin.", "Quiz"],
@@ -192030,7 +192036,7 @@ body.calm #tuc.blk .tup.tunu {
     etapes: [
       {
         sel: ".qzl-bande",
-        t: "Bienvenue dans <b>Qui veut gagner des bulles ?</b> 15 questions, de plus en plus dures. Aux questions <b>5</b> et <b>10</b> (en or), tes bulles sont à l’abri.",
+        t: "Bienvenue dans <b>Qui veut gagner des bulles ?</b> 15 questions, de plus en plus dures. Aux questions <b>5</b> et <b>10</b> (en or), tu choisis : repartir avec tes bulles, ou les risquer pour en gagner plus.",
       },
       {
         sel: ".qz-ch",
@@ -192058,21 +192064,7 @@ body.calm #tuc.blk .tup.tunu {
         sel: ".qz-next",
         click: 1,
         geste: "toucher",
-        t: "Bravo ! Touche <b>Suivant</b> pour voir l’échelle des gains.",
-      },
-      {
-        sel: ".qzl-ech",
-        t: "Chaque bonne réponse te fait monter, jusqu’à <b>200</b> 🫧. Si tu te trompes, tu retombes au dernier palier.",
-      },
-      {
-        sel: ".qzl-rep2",
-        t: "Tu peux aussi <b>repartir</b> quand tu veux avec les bulles déjà gagnées.",
-      },
-      {
-        sel: ".qzl-ech-b .qzl-go",
-        click: 1,
-        geste: "toucher",
-        t: "On continue ? Touche ici pour la question suivante.",
+        t: "Bravo ! Touche <b>Suivant</b> pour la question d’après.",
       },
       {
         sel: ".qzl-j",

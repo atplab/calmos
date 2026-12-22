@@ -70,7 +70,7 @@
     etapes: [
       {
         sel: ".qzl-bande",
-        t: "Bienvenue dans <b>Qui veut gagner des bulles ?</b> 15 questions, de plus en plus dures. Aux questions <b>5</b> et <b>10</b> (en or), tes bulles sont à l’abri.",
+        t: "Bienvenue dans <b>Qui veut gagner des bulles ?</b> 15 questions, de plus en plus dures. Aux questions <b>5</b> et <b>10</b> (en or), tu choisis : repartir avec tes bulles, ou les risquer pour en gagner plus.",
       },
       {
         sel: ".qz-ch",
@@ -98,21 +98,7 @@
         sel: ".qz-next",
         click: 1,
         geste: "toucher",
-        t: "Bravo ! Touche <b>Suivant</b> pour voir l’échelle des gains.",
-      },
-      {
-        sel: ".qzl-ech",
-        t: "Chaque bonne réponse te fait monter, jusqu’à <b>200</b> 🫧. Si tu te trompes, tu retombes au dernier palier.",
-      },
-      {
-        sel: ".qzl-rep2",
-        t: "Tu peux aussi <b>repartir</b> quand tu veux avec les bulles déjà gagnées.",
-      },
-      {
-        sel: ".qzl-ech-b .qzl-go",
-        click: 1,
-        geste: "toucher",
-        t: "On continue ? Touche ici pour la question suivante.",
+        t: "Bravo ! Touche <b>Suivant</b> pour la question d’après.",
       },
       {
         sel: ".qzl-j",

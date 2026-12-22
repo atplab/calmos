@@ -1,7 +1,8 @@
 /* Qui veut gagner des bulles ? (mode long du quiz, maquettes validées « 1. accueil » à « 7. victoire »).
    15 questions de plus en plus dures sur le plateau de La Grande Bulle : 1 à 5 faciles (quiz normal, QZ),
    6 à 10 moyennes (QZN + QZL niveau 1), 11 à 15 difficiles (QZL niveau 2, propres au mode).
-   Paliers sûrs aux questions 5 et 10. Trois jokers une fois par partie : 50/50, Demander à Zeni, Changer de question.
+   Paliers aux questions 5 et 10 (son « vrai choix », 22 déc.) : on repart avec ses bulles (10 ou 40) ou on continue ;
+   une erreur aux questions 1 à 10 donne 0, aux questions 11 à 15 elle ramène aux 10 bulles du premier palier. Trois jokers une fois par partie : 50/50, Demander à Zeni, Changer de question.
    Chaque réponse passe par « C’est ton dernier mot ? ». On peut repartir quand on veut avec ses bulles.
    Bulles (gains du quiz doublés) versées à la fin de la partie ; pas de bulles de temps.
    La partie en cours est gardée (st « qzl:p ») : on la reprend telle quelle, sans pouvoir retirer une question.
@@ -9,7 +10,7 @@
 const QZLG = [2, 4, 6, 8, 10, 14, 18, 24, 30, 40, 50, 60, 80, 120, 200];
 const qzlNiv = (i) => (i < 5 ? 0 : i < 10 ? 1 : 2);
 const qzlPoche = (i) => (i > 0 ? QZLG[i - 1] : 0);
-const qzlPalier = (i) => (i >= 10 ? QZLG[9] : i >= 5 ? QZLG[4] : 0);
+const qzlPalier = (i) => (i >= 10 ? QZLG[4] : 0);
 function qzlIds(niv) {
   if (niv === 0) return QZ.map((_, i) => "q" + i);
   const L = [];
@@ -93,7 +94,7 @@ function pQuizLong() {
     const off = P.e !== "q" || P.ch >= 0;
     const jk = (n, ic, nom) =>
       `<button class="qzl-jk${P.j[n] ? " pris" : ""}" data-a="qlJ" data-v="${n}"${P.j[n] || off ? " disabled" : ""} aria-label="${T(nom)}${P.j[n] ? " : " + T("déjà utilisé") : ""}"><span class="r">${ic}</span><small>${T(nom)}</small></button>`;
-    return `<div class="qzl-j">${jk(0, "<b>50:50</b>", "50 / 50")}${jk(1, zeniMini(), "Demander à Zeni")}${jk(2, ICO_CH, "Changer")}<button class="qzl-rep" data-a="qlPars"${P.e !== "q" || !qzlPoche(P.i) ? " disabled" : ""}><small>${T("Repartir avec")}</small><b>${qzlPoche(P.i)} ${BU}</b><small>${T("tes bulles gagnées")}</small></button></div>`;
+    return `<div class="qzl-j">${jk(0, "<b>50:50</b>", "50 / 50")}${jk(1, zeniMini(), "Demander à Zeni")}${jk(2, ICO_CH, "Changer")}</div>`;
   };
   const dernierMot = () =>
     qc
@@ -132,16 +133,16 @@ function pQuizLong() {
     const bq = +st.get("qzl:bq", 0) || 0,
       bb = +st.get("qzl:bb", 0) || 0;
     const li = (n, t) => `<li><b>${n}</b><span>${t}</span></li>`;
-    return `${qzModes("l")}${QZP.bulle("ask", T("Qui veut gagner").toUpperCase())}<div class="x-dit qzl-grand qzl-regles"><div class="qzl-acc"><h2>${T("Qui veut gagner des bulles ?")}</h2><ul>${li(15, T("questions, de plus en plus dures"))}${li(2, T("paliers sûrs : questions 5 et 10"))}${li(3, T("jokers, une fois par partie"))}${li(BU, T("Tu repars quand tu veux avec tes bulles"))}</ul></div></div>${voixLigne()}<div class="x-sp"></div><div class="qzl-accb"><button class="re x-sv x-sv0 qzl-go" data-a="qlGo"><span>${P ? T("Reprendre : question {n}", { n: P.i + 1 }) : T("Commencer")}</span>${CHEV}</button>${bq ? `<p class="qzl-best">${T("Ton meilleur : {q} sur 15, {b} bulles", { q: bq, b: bb })}</p>` : ""}</div>`;
+    return `${qzModes("l")}${QZP.bulle("ask", T("Qui veut gagner").toUpperCase())}<div class="x-dit qzl-grand qzl-regles"><div class="qzl-acc"><h2>${T("Qui veut gagner des bulles ?")}</h2><ul>${li(15, T("questions, de plus en plus dures"))}${li(2, T("paliers, aux questions 5 et 10"))}${li(3, T("jokers, une fois par partie"))}${li(BU, T("Au palier, repars avec tes bulles ou risque-les"))}</ul></div></div>${voixLigne()}<div class="x-sp"></div><div class="qzl-accb"><button class="re x-sv x-sv0 qzl-go" data-a="qlGo"><span>${P ? T("Reprendre : question {n}", { n: P.i + 1 }) : T("Commencer")}</span>${CHEV}</button>${bq ? `<p class="qzl-best">${T("Ton meilleur : {q} sur 15, {b} bulles", { q: bq, b: bb })}</p>` : ""}</div>`;
   };
   const ecranEch = () => {
     const rows = QZLG.map((g, k) => {
       const cl = k < P.i ? "f" : k === P.i ? "c" : "";
-      return `<li class="${cl}${k === 4 || k === 9 ? " p" : ""}"><b>${k + 1}</b><span>${k < P.i ? "✓" : ""}${k === P.i ? T("prochaine question") : k === 4 || k === 9 ? T("palier sûr") : ""}</span><em>${g} ${BU}</em></li>`;
+      return `<li class="${cl}${k === 4 || k === 9 ? " p" : ""}"><b>${k + 1}</b><span>${k < P.i ? "✓" : ""}${k === P.i ? T("prochaine question") : k === 4 || k === 9 ? T("palier") : ""}</span><em>${g} <i class="qzl-bu" aria-hidden="true">🫧</i></em></li>`;
     })
       .reverse()
       .join("");
-    return `<div class="qzl-ech-h"><div class="qzl-mini">${QZP.bulle("ok", T("Bravo").toUpperCase())}</div><div><b class="v">${T("Bonne réponse !")}</b><span>${T("Tu as maintenant")} <b>${qzlPoche(P.i)}</b> ${BU} ${T("en poche")}${P.i === 5 || P.i === 10 ? `<br><small>${T("Palier atteint : ces bulles sont à l’abri.")}</small>` : ""}</span></div></div><ol class="qzl-ech">${rows}</ol><div class="qzl-ech-b"><button class="re x-sv x-sv0 qzl-go" data-a="qlSuite"><span>${T("Question {n} pour {g}", { n: P.i + 1, g: QZLG[P.i] })} ${BU}</span>${CHEV}</button><button class="qzl-rep2" data-a="qlPars">${T("Repartir avec {n}", { n: qzlPoche(P.i) })} ${BU}</button></div>`;
+    return `<div class="qzl-ech-h"><div class="qzl-mini">${QZP.bulle("ok", T("Bravo").toUpperCase())}</div><div><b class="v">${T("Bonne réponse !")}</b><span>${T("Tu as maintenant")} <b>${qzlPoche(P.i)}</b> ${BU} ${T("en poche")}${P.i === 5 ? `<br><small>${T("Palier : repars avec ces bulles, ou continue. Une erreur avant la question 11 et tu n’as rien.")}</small>` : P.i === 10 ? `<br><small>${T("Palier : repars avec ces bulles, ou continue. Une erreur ensuite et tu repars avec 10.")}</small>` : ""}</span></div></div><ol class="qzl-ech">${rows}</ol><div class="qzl-ech-b"><button class="re x-sv x-sv0 qzl-go" data-a="qlSuite"><span>${T("Question {n} pour {g}", { n: P.i + 1, g: QZLG[P.i] })} ${BU}</span>${CHEV}</button><button class="qzl-rep2" data-a="qlPars">${T("Repartir avec {n}", { n: qzlPoche(P.i) })} ${BU}</button></div>`;
   };
   const ecranFin = () => {
     const F = P.fin,
@@ -154,7 +155,7 @@ function pQuizLong() {
         ? `<b class="v">${T("Tu as gagné la grande cagnotte !")}</b>`
         : F.t === "parti"
           ? `<b class="v">${T("Tu repars avec tes bulles !")}</b>${F.q ? T("La bonne réponse était {r}.", { r: bonne }) : ""}`
-          : `<b>${T("Pas cette fois !")}</b>${T("La bonne réponse était {r}.", { r: bonne })} ${F.g ? T("Grâce au palier de la question {n}, tu repars avec :", { n: P.i >= 10 ? 10 : 5 }) : T("Tu n’avais pas encore atteint de palier.")}`;
+          : `<b>${T("Pas cette fois !")}</b>${T("La bonne réponse était {r}.", { r: bonne })} ${F.g ? T("Tu gardes les bulles du premier palier :") : T("Tu repars sans bulles cette fois.")}`;
     return `${bande()}${QZP.bulle(etat, arc)}<div class="x-dit qzl-grand"><div class="x-res qzl-fin${F.t === "perdu" ? " rate" : ""}" role="status" aria-live="polite"><span class="x-tx">${txt}<span class="qzl-gros">${F.g} ${BU}</span>${F.t === "gagne" ? `<small>${T("La foule de Zeni est en délire.")}</small>` : ""}</span></div></div><div class="x-sp"></div><div class="qzl-finb"><button class="re x-sv x-sv0 qzl-go" data-a="qlRejoue"><span>${T("Rejouer")}</span>${CHEV}</button><div><button class="qzl-b2" data-a="pick">${T("Changer de quiz")}</button><button class="qzl-b2" data-a="tab" data-v="games">${T("Accueil")}</button></div></div>`;
   };
   /* ---------- affichage ---------- */
@@ -281,7 +282,7 @@ function pQuizLong() {
       clearTimeout(tRv);
       rv = 4;
       P.ok = P.o[P.ch] === 0;
-      QZV.phrase(!P.ok ? "x-no" : P.i === 14 ? "x-gagne" : P.i === 4 || P.i === 9 ? "x-palier" : "x-ok");
+      QZV.phrase(!P.ok ? "x-no" : P.i === 14 ? "x-gagne" : "x-ok");
       P.e = "r";
       P.z = null;
       if (!P.ok) finir("perdu", qzlPalier(P.i), P.i);
@@ -296,12 +297,15 @@ function pQuizLong() {
     qlSuite: () => {
       if (ecranA === "q" && P.e === "r") {
         if (P.fin) return allerFin();
+        /* l’échelle (et le choix de repartir) seulement après un palier : questions 5 et 10 */
+        const palier = P.i === 4 || P.i === 9;
         P.i++;
-        P.e = "ech";
+        P.e = palier ? "ech" : "q";
         Object.assign(P, { o: sh([0, 1, 2, 3]), c: [], z: null, ch: -1, ok: !1 });
         garde();
-        ecranA = "ech";
         QZP.suivant();
+        if (!palier) return (ecranA = "q"), nouvelleQuestion();
+        ecranA = "ech";
         return montrer();
       }
       if (ecranA === "ech") {

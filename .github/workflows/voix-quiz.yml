@@ -32,6 +32,7 @@ jobs:
         env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          OTA: ${{ secrets.OTA_JETON }}
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
           cd outils/voix-quiz
@@ -43,6 +44,8 @@ jobs:
           json.dump(t,open('textes.json','w'))"; fi
           for v in $(python3 -c "import json;print(' '.join(json.load(open('lancer.json'))['voix']))"); do
             LIMITE=$L COMPTE=$GITHUB_WORKSPACE/compte.txt python3 generer.py $v $GITHUB_WORKSPACE/sortie/$v || echo "::warning::voix $v arrêtée"
+            # chaque voix est mise en ligne dès qu'elle est finie (voix.json ne l'annonce que si elle est complète)
+            T="$OTA" sh publier.sh $GITHUB_WORKSPACE/sortie || echo "::warning::mise en ligne ratée après $v"
           done
           echo "Caractères utilisés : $(cat $GITHUB_WORKSPACE/compte.txt 2>/dev/null)"
       - name: Résumé

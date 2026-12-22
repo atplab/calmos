@@ -52,8 +52,8 @@ def tts(morceaux):
             print("réseau", type(e).__name__, flush=True); time.sleep(10)
     return None
 
-def silences(f):
-    p = subprocess.run(["ffmpeg", "-hide_banner", "-i", f, "-af", "silencedetect=noise=-38dB:d=0.55", "-f", "null", "-"], capture_output=True, text=True)
+def silences(f, d0=0.55, bruit=-38):
+    p = subprocess.run(["ffmpeg", "-hide_banner", "-i", f, "-af", f"silencedetect=noise={bruit}dB:d={d0}", "-f", "null", "-"], capture_output=True, text=True)
     deb = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", p.stderr)]
     fin = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", p.stderr)]
     dur = re.search(r"Duration: (\d+):(\d+):([\d.]+)", p.stderr)
@@ -61,14 +61,18 @@ def silences(f):
     S = [(a, b) for a, b in zip(deb, fin) if a > 0.15 and b < d - 0.15]
     return S, d
 
-def morceaux(f):
-    S, d = silences(f)
-    if len(S) < 4 or not d: return None
-    S = S[-4:]  # les 4 derniers silences : les réponses sont courtes, une pause dans la question vient avant
-    b = [0.0] + [x for s in S for x in s] + [d]
-    m = [[round(max(0, b[2 * k] - (0.06 if k else 0)), 2), round(min(d, b[2 * k + 1] + 0.1), 2)] for k in range(5)]
-    # une réponse dure entre 0,25 et 5 s ; sinon un silence de la question a été pris pour une pause entre réponses
-    return m if all(0.25 <= e - s <= 5 for s, e in m[1:]) and m[0][1] > 0.6 else None
+def morceaux(f, txt):
+    """les 4 derniers silences séparent la question et les réponses (les réponses sont courtes, sans pause) ;
+    plusieurs réglages essayés, le premier dont les durées vont avec la longueur des textes est gardé"""
+    for d0, bruit in ((0.55, -38), (0.35, -35), (0.22, -33), (0.15, -30)):
+        S, d = silences(f, d0, bruit)
+        if len(S) < 4 or not d: continue
+        S = S[-4:]
+        b = [0.0] + [x for s in S for x in s] + [d]
+        m = [[round(max(0, b[2 * k] - (0.06 if k else 0)), 2), round(min(d, b[2 * k + 1] + 0.1), 2)] for k in range(5)]
+        if m[0][1] < 0.6: continue
+        if all(0.2 <= e - s <= 0.9 + 0.11 * len(t) for (s, e), t in zip(m[1:], txt[1:])): return m
+    return None
 
 def duree(f):
     p = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True)
@@ -120,7 +124,7 @@ for qid, txt in T[lang].items():
     a = tts(txt); compte += n
     if not a: saute += 1; continue
     f = os.path.join(OUT, qid + ".mp3"); open(f, "wb").write(a)
-    m = morceaux(f)
+    m = morceaux(f, txt)
     if not m:
         os.remove(f); print("silences mal repérés, morceaux séparés :", qid, flush=True)
         m = separe(qid, txt)

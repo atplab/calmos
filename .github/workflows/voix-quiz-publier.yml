@@ -27,18 +27,4 @@ jobs:
       - name: Publier dans atplab/calmos-voix
         env:
           T: ${{ secrets.OTA_JETON }}
-        run: |
-          [ -n "$T" ] || { echo "::error::Secret OTA_JETON manquant"; exit 1; }
-          cd site
-          find quiz -name "_*" -delete
-          python3 -c "
-          import json,os
-          v=sorted(d for d in os.listdir('quiz') if os.path.exists(f'quiz/{d}/index.json'))
-          json.dump({'voix':v,'n':{d:len(json.load(open(f'quiz/{d}/index.json'))) for d in v}},open('quiz/voix.json','w'))
-          print(open('quiz/voix.json').read())"
-          touch .nojekyll
-          printf '# calmos-voix\nFichiers de voix du quiz de Calmos (Qui veut gagner des bulles ?), lus par l%sapp.\n' "'" > README.md
-          git init -q -b main && git add -A
-          git -c user.name=calmos -c user.email=github-actions@users.noreply.github.com commit -qm "voix du quiz (lancement ${{ steps.p.outputs.run }})"
-          git push -f "https://x-access-token:${T}@github.com/atplab/calmos-voix.git" main
-          du -sh quiz
+        run: sh outils/voix-quiz/publier.sh site/quiz
