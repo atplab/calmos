@@ -55,6 +55,36 @@ def sim(a, b):
     return fuzz.ratio(norme(a), norme(b)) / 100 if a and b else 0.0
 
 
+try:
+    from num2words import num2words
+except Exception:
+    num2words = None
+
+
+def en_lettres(t, lang):
+    if not num2words: return t
+    return re.sub(r"\d+", lambda m: num2words(int(m.group()), lang=lang), t)
+
+
+LANG = ["fr"]
+
+
+def proche(t, h, toutes=None):
+    """ressemblance entre le texte attendu t et ce qui a été entendu h (0 à 1) ;
+    toutes = les 5 textes : on compare aussi la partie qui distingue cette réponse des 3 autres (« Le traité de … »)"""
+    if not h or not norme(h): return 0.0
+    c = [norme(t), norme(en_lettres(t, LANG[0]))]
+    sc = max(fuzz.ratio(x, norme(h)) for x in c) / 100
+    if toutes:
+        mots = [x.split() for x in toutes[1:]]
+        n = 0
+        while all(len(m) > n + 1 for m in mots) and len({norme(m[n]) for m in mots}) == 1: n += 1
+        if n:
+            d = norme(" ".join(t.split()[n:]))
+            if len(d) >= 3: sc = max(sc, 0.5 * sc + 0.5 * fuzz.partial_ratio(d, norme(h)) / 100)
+    return sc
+
+
 def aligne(W, T):
     """W = mots reconnus, T = 5 textes ; rend 5 plages [i, k) de mots (ou None) qui collent le mieux, dans l'ordre"""
     n = len(W)
@@ -93,6 +123,43 @@ def aligne(W, T):
     return R
 
 
+def aligne_blocs(H, T):
+    """H = texte entendu dans chaque morceau de son ; rend 5 plages [i, k) de morceaux (ou None), dans l'ordre.
+    Un morceau laissé de côté (son en trop) coûte peu s'il n'a pas de mots."""
+    n = len(H)
+    hn = [norme(h) for h in H]
+    Tn = [norme(t) for t in T]
+    lt = [max(4, len(t)) for t in Tn]
+    saute = lambda x: 0.3 + 0.15 * len(hn[x])
+    NEG = -1e9
+    f = [[NEG] * (n + 1) for _ in range(6)]
+    back = [[None] * (n + 1) for _ in range(6)]
+    f[0][0] = 0.0
+    for j in range(1, n + 1): f[0][j], back[0][j] = f[0][j - 1] - saute(j - 1), ("j",)
+    for p in range(5):
+        for j in range(n + 1):
+            if f[p][j] <= NEG / 2: continue
+            if f[p][j] > f[p + 1][j]: f[p + 1][j], back[p + 1][j] = f[p][j], ("v", j)
+            pen = 0.0
+            for i in range(j, min(n, j + 5) + 1):
+                if i > j: pen += saute(i - 1)
+                for k in range(i + 1, min(n, i + (8 if p == 0 else 3)) + 1):
+                    bord = (not hn[i]) + (k - 1 > i and not hn[k - 1])  # morceau sans mot au bord : sans doute un son en trop
+                    sc = f[p][j] - pen - 0.5 * bord + lt[p] * proche(T[p], " ".join(H[i:k]), T if p else None)
+                    if sc > f[p + 1][k]: f[p + 1][k], back[p + 1][k] = sc, ("s", j, i)
+    best, kb = NEG, n
+    for k in range(n + 1):
+        sc = f[5][k] - sum(saute(x) for x in range(k, n))
+        if sc > best: best, kb = sc, k
+    R, k = [None] * 5, kb
+    for p in range(5, 0, -1):
+        b = back[p][k]
+        if b[0] == "v": k = b[1]; continue
+        _, j, i = b
+        R[p - 1] = (i, k); k = j
+    return R
+
+
 def bornes(e, s, t, prev, nxt):
     """début et fin d'un morceau d'après les mots (s, t), recalés sur l'énergie du son"""
     B = NT.blobs(e, max(0, prev), nxt)
@@ -119,13 +186,13 @@ def controle(f, e, s, t, lang, T, k):
     """réécoute le morceau [s, t] seul ; rend (raison de l'échec ou "", texte entendu)"""
     if t - s < 0.12: return "vide", ""
     g = extrait(f, s, t)
-    try: W = asr(g, lang, " ".join(T[1:]) if k else T[0])
+    try: W = asr(g, lang)
     finally: os.remove(g)
     h = "".join(w[0] for w in W).strip()
     if not h: return "rien reconnu", h
-    own = sim(T[k], h)
+    own = proche(T[k], h, T if k else None)
     if k:
-        autres = max(sim(T[j], h) for j in range(1, 5) if j != k)
+        autres = max(proche(T[j], h, T) for j in range(1, 5) if j != k)
         if own < 0.5 or own < autres + 0.1: return f"ne ressemble pas à sa réponse ({own:.2f} contre {autres:.2f})", h
     elif own < 0.6: return f"question mal reconnue ({own:.2f})", h
     if len(norme(h)) > 1.5 * len(norme(T[k])) + 6: return "mots en trop", h
@@ -140,24 +207,28 @@ def controle(f, e, s, t, lang, T, k):
 
 
 def analyse_un(f, lang, T, seg0=None):
+    """morceaux de son (silences de 0,28 s ou plus) écoutés un par un, puis rangés dans l'ordre du texte attendu"""
     e = NT.env(f)
-    W = asr(f, lang, " ".join(T))
-    R = aligne(W, T)
     dur = len(e) * FR
-    out, prev = [], 0.0
-    starts = [W[r[0]][1] if r else None for r in R]
+    B = NT.blobs(e, 0, dur, gap=0.28, mn=0.08)
+    H = []
+    for a, b in B:
+        g = extrait(f, max(0, a - 0.05), min(dur, b + 0.05))
+        try: H.append("".join(w[0] for w in asr(g, lang)).strip())
+        finally: os.remove(g)
+    R = aligne_blocs(H, T)
+    out = []
     for p, r in enumerate(R):
         if not r: out.append((None, "rien reconnu", "", None)); continue
-        nxt = next((x for x in starts[p + 1:] if x is not None), dur)
-        s, t = bornes(e, W[r[0]][1], W[r[1] - 1][2], prev, nxt - 0.02)
+        i, k = r
+        s = max(B[i - 1][1] + 0.01 if i else 0, B[i][0] - 0.06)
+        t = min(B[k][0] - 0.01 if k < len(B) else dur, B[k - 1][1] + 0.1)
+        s, t = round(s, 2), round(t, 2)
         why, h = controle(f, e, s, t, lang, T, p)
-        out.append(([s, t] if not why else None, why, h, [s, t])); prev = t
-    if DBG: print("  mots", [(w[0], round(w[1], 2), round(w[2], 2)) for w in W], "\n  plages", R, "\n  coupes", [o[3] for o in out], [o[2] for o in out], flush=True)
-    av = None
-    if seg0:
-        av = [controle(f, e, s, t, lang, T, p)[0] for p, (s, t) in enumerate(seg0)]
-    return {"seg": [o[0] for o in out], "pourquoi": [o[1] for o in out], "entendu": [o[2] for o in out],
-            "mots": [[w[0], round(w[1], 2), round(w[2], 2)] for w in W], "avant": av}
+        out.append(([s, t] if not why else None, why, h, [s, t]))
+    if DBG: print("  blocs", [(round(a, 2), round(b, 2), h) for (a, b), h in zip(B, H)], "\n  plages", R, "\n  coupes", [o[3] for o in out], [o[2] for o in out], flush=True)
+    av = [controle(f, e, s, t, lang, T, p)[0] for p, (s, t) in enumerate(seg0)] if seg0 else None
+    return {"seg": [o[0] for o in out], "pourquoi": [o[1] for o in out], "entendu": [o[2] for o in out], "blocs": H, "avant": av}
 
 
 def arg(n, d=None):
@@ -166,6 +237,7 @@ def arg(n, d=None):
 
 def main():
     mode, D, lang = sys.argv[1:4]
+    LANG[0] = lang
     TX = json.load(open(os.path.join(ICI, "textes.json")))
     T = TX[lang]
     if mode == "analyse":
@@ -203,10 +275,10 @@ def main():
             f = os.path.join(D, k + ".mp3")
             if not os.path.exists(f): continue
             for tour in range(2):
-                e = NT.env(f); W = asr(f, lang); dur = len(e) * FR
+                e = NT.env(f); W = [w for w in asr(f, lang) if norme(w[0])]; dur = len(e) * FR
                 if not W: out[k] = ["rien reconnu", ""]; break
                 h = "".join(w[0] for w in W)
-                if sim(t, h) < 0.6: out[k] = [f"phrase mal reconnue ({sim(t, h):.2f})", h]; break
+                if proche(t, h) < 0.6: out[k] = [f"phrase mal reconnue ({proche(t, h):.2f})", h]; break
                 s, fin = bornes(e, W[0][1], W[-1][2], 0, dur)
                 if tour == 0 and (fin < dur - 0.25 or s > 0.25 or e[0] > -45):  # son en trop à la fin ou début à refaire
                     NT.rogne(f, max(0, s - 0.02), fin, True); continue

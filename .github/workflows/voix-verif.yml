@@ -28,7 +28,7 @@ jobs:
       - name: Écouter
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
-          pip install -q faster-whisper rapidfuzz unidecode numpy 2>/dev/null || pip install -q --break-system-packages faster-whisper rapidfuzz unidecode numpy
+          pip install -q faster-whisper rapidfuzz unidecode numpy num2words 2>/dev/null || pip install -q --break-system-packages faster-whisper rapidfuzz unidecode numpy num2words
           cd outils/voix-quiz
           V=$(python3 -c "import json;print(json.load(open('verifier.json'))['voix'])")
           IDS=$(python3 -c "import json;print(json.load(open('verifier.json')).get('ids',''))")
@@ -63,7 +63,7 @@ jobs:
           T: ${{ secrets.OTA_JETON }}
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
-          pip install -q faster-whisper rapidfuzz unidecode numpy 2>/dev/null || pip install -q --break-system-packages faster-whisper rapidfuzz unidecode numpy
+          pip install -q faster-whisper rapidfuzz unidecode numpy num2words 2>/dev/null || pip install -q --break-system-packages faster-whisper rapidfuzz unidecode numpy num2words
           W=$GITHUB_WORKSPACE; cd outils/voix-quiz
           C() { python3 -c "import json;print(json.load(open('verifier.json')).get('$1','$2'))"; }
           V=$(C voix); case "$V" in en*) L=en ;; *) L=fr ;; esac
