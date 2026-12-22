@@ -69,7 +69,7 @@
   // fois s'il est affiché (et dès que la page a fini de charger).
   const rattraper = () => {
     try {
-      cur === null && document.querySelector(".tile") && !document.querySelector(".ctb") && ctBouton() && home();
+      cur === null && document.querySelector(".tile") && !document.querySelector(".ctb:not(.zjb)") && ctBouton() && home();
     } catch (e) {}
   };
   setTimeout(rattraper, 0);

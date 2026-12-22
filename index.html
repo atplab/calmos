@@ -36507,6 +36507,14 @@ Object.assign(LANGUES.en.mots, {
   "Ton Zeni": "Your Zeni", "Mon Zeni": "My Zeni", "Le mien": "Mine", "Changer mon Zeni": "Change my Zeni",
   "Il t’accompagne dans les jeux et les histoires.": "Your companion in the games and stories.",
   "Changer sa couleur, ses accessoires et son compagnon": "Change its color, accessories and companion",
+  "Chez Zeni": "Zeni’s Place", "L’habiller et voir ses quêtes": "Dress Zeni and see its quests", "Habiller": "Dress up", "Quêtes": "Quests", "Habiller · Quêtes": "Dress up · Quests", "Sections": "Sections",
+  "Couleurs": "Colors", "Motifs": "Patterns", "Antennes": "Antennas", "Accessoires": "Accessories", "En main": "In hand", "Effets": "Effects",
+  "À toi": "Yours", "à toi": "yours", "À débloquer": "To unlock", "Passe": "Pass", "Pack": "Pack", "Avec toi": "With you", "24 déc.": "Dec 24", "Niveau {n}": "Level {n}", "niveau {n}": "level {n}",
+  "Niveau {n} de l’aquarium, avec le passe payant": "Aquarium level {n}, with the paid pass", "Seulement avec le passe payant, bientôt": "Only with the paid pass, coming soon",
+  "À acheter : {n} bulles": "To buy: {n} bubbles", "Y aller": "Go", "Essayer : {x}": "Try on: {x}",
+  "Presque à toi": "Almost yours", "Pour commencer": "To get started", "Tous tes jeux": "All your games", "Ton aquarium": "Your aquarium", "Dans un jeu": "In a game", "Cadeau et boutique": "Gift and shop", "Compagnons": "Companions",
+  "{n} niveau réussi": "{n} level completed", "{n} niveaux réussis": "{n} levels completed", "Tu as tout gagné. De nouveaux objets arriveront plus tard.": "You’ve earned everything. New items will come later.",
+  "Étoile dorée": "Gold star",
   "Couleur": "Color", "Étoile": "Star", "Accessoire": "Accessory", "Étoile : {x}": "Star: {x}", "Sans accessoire": "No accessory",
   "C’est lui !": "That’s the one!", "Garder sans": "Keep without it", "Classique": "Classic", "Zeni classique": "Classic Zeni",
   "Voici ton nouveau Zeni !": "Here’s your new Zeni!",
@@ -54259,7 +54267,7 @@ function home() {
     s = a.filter((t) => !t.soon && e.includes(t.id)),
     n = a.filter((e) => !s.includes(e));
   const rcH = recentCards();
-  ((app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">🔑 Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${xmBtn()}${window.ctBouton ? ctBouton() : ""}${wdBlock()}${rcH}${s.length ? `<h2 class="s shr"><span>Favoris</span>${!rcH && window.mpLink ? mpLink() : ""}</h2><div class="grid fgrid">${s.map(t).join("")}</div>` : `<h2 class="s shr"><span>${XH ? "Veillée de Noël" : "Choisis ta veillée"}</span>${!rcH && window.mpLink ? mpLink() : ""}</h2>`}${gSecs(n, t)}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`),
+  ((app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">🔑 Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${xmBtn()}${window.zjRangee ? zjRangee() : window.ctBouton ? ctBouton() : ""}${wdBlock()}${rcH}${s.length ? `<h2 class="s shr"><span>Favoris</span>${!rcH && window.mpLink ? mpLink() : ""}</h2><div class="grid fgrid">${s.map(t).join("")}</div>` : `<h2 class="s shr"><span>${XH ? "Veillée de Noël" : "Choisis ta veillée"}</span>${!rcH && window.mpLink ? mpLink() : ""}</h2>`}${gSecs(n, t)}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`),
     XH || (gLockTiles(), gUnlockCheck()));
 }
 const xmG = (e) =>
@@ -73498,12 +73506,13 @@ const ZJ = (() => {
   const val = (k, id) =>
     "number" == typeof id ? id : "c" === k ? ZPAL.corps.length + ZPLUS.couleurs.findIndex((x) => x.id === id) : "e" === k ? ZPAL.etoiles.length + ZPLUS.antennes.findIndex((x) => x.id === id) : id;
   /* une ligne : sorte, id, nom, façon, nombre, endroit (accessoires). Façons : "offert", une clé de COND ou un jeu,
-     "bulles" (nombre = prix), "avent" (case du 24 décembre, sinon ce prix), "passe" (pas encore en vente),
+     "bulles" (nombre = prix), "avent" (case du 24 décembre, sinon ce prix), "passe" (niveau de l’aquarium et passe payant, pas encore en vente : montré verrouillé dans « Chez Zeni »),
      "autre" (but à coder à sa sortie, écrit à côté), "tard" (mis de côté par lui). */
   const x_ = (k, id, n, t, but, ou) => {
-    const o = { k, v: val(k, id), id: "a" === k ? id : k + "_" + id, n };
+    const o = { k, v: val(k, id), id: "a" === k ? id : k + "_" + id, n, cle: t };
     ou && (o.ou = ou);
-    if (["offert", "passe", "autre", "tard"].includes(t)) return Object.assign(o, { par: t });
+    if ("passe" === t) return Object.assign(o, { par: t, but, t: "Niveau {n} de l’aquarium, avec le passe payant", fait: aqua });
+    if (["offert", "autre", "tard"].includes(t)) return Object.assign(o, { par: t });
     if ("bulles" === t || "avent" === t) return Object.assign(o, { par: t, px: but });
     const c = COND[t];
     return Object.assign(o, { par: "jeu", but, t: c ? c[0] : "{n} niveaux dans {x}", fait: c ? c[1] : () => nivJeu(t) }, c ? {} : { jeu: t });
@@ -73545,8 +73554,8 @@ const ZJ = (() => {
     x_("a", "cire", "Ciré jaune", "tard", 0, "tete"),
     x_("a", "pull", "Pull tricoté", "tard", 0, "corps"),
     x_("a", "magicien", "Chapeau de magicien", "tard", 0, "tete"),
-    x_("a", "ailes", "Ailes de papillon", "passe", 0, "dos"), /* passe, niveau 13 */
-    x_("a", "astronaute", "Casque d’astronaute", "aqua", 35, "tete"), /* avec aussi « avec le passe » écrit : à confirmer */
+    x_("a", "ailes", "Ailes de papillon", "passe", 13, "dos"),
+    x_("a", "astronaute", "Casque d’astronaute", "passe", 35, "tete"),
     x_("a", "scaphandre", "Scaphandre en cuivre", "peche", 60, "tete"),
     x_("a", "sirene", "Queue de sirène", "aqua", 25, "corps"),
     x_("c", 1, "Menthe", "tous", 20),
@@ -73565,8 +73574,8 @@ const ZJ = (() => {
     x_("c", "barbe", "Barbe à papa", "tous", 500),
     x_("c", "nuit", "Nuit étoilée", "galac", 50),
     x_("c", "couchant", "Coucher de soleil", "planetes", 50),
-    x_("c", "aurore", "Aurore boréale", "passe"),
-    x_("c", "arcenciel", "Arc-en-ciel", "passe"), /* passe, niveau 50 */
+    x_("c", "aurore", "Aurore boréale", "passe", 40), /* niveau choisi par moi */
+    x_("c", "arcenciel", "Arc-en-ciel", "passe", 50),
     x_("c", "or", "Or", "tous", 1000),
     x_("m", "pois", "Pois", "tous", 60),
     x_("m", "rayures", "Rayures", "canal", 100),
@@ -73581,12 +73590,12 @@ const ZJ = (() => {
     x_("e", 3, "Étoile verte", "tous", 70),
     x_("e", 4, "Étoile violette", "tous", 90),
     x_("e", 5, "Étoile orange", "tous", 130),
-    x_("e", 6, "Étoile argentée", "passe"),
+    x_("e", 6, "Étoile argentée", "passe", 10), /* niveau choisi par moi */
     x_("e", 7, "Étoile rouge", "tous", 220),
     x_("e", "lune", "Lune", "medit", 10),
     x_("e", "coeur", "Cœur", "demenage", 22), /* 30 ; 22 niveaux */
     x_("e", "goutte", "Goutte", "canal", 150),
-    x_("e", "cerisier", "Fleur de cerisier", "passe"), /* passe, niveau 25 */
+    x_("e", "cerisier", "Fleur de cerisier", "passe", 25),
     x_("e", "flocon", "Flocon", "neige", 15),
     x_("e", "soleil", "Soleil", "mots", 50),
     x_("e", "lanterne", "Lanterne en papier", "tard"), /* à partir du 1er février, il décidera */
@@ -73611,7 +73620,7 @@ const ZJ = (() => {
     x_("j", "chat", "Moustaches de chat", "demenage", 15),
   ];
   /* Sorties : seuls ces éléments (et les compagnons) existent pour les joueurs ; les autres attendent leur tour,
-     cachés et sans annonce. Pour une nouvelle sortie, ajouter les id ici. L'étoile argentée attend le passe. */
+     cachés et sans annonce. Pour une nouvelle sortie, ajouter les id ici. Ceux du passe se voient dans « Chez Zeni », verrouillés (enPasse). */
   const SORTIS = new Set(
     (
       "c_1 c_2 c_3 c_4 c_5 c_7 c_lavande c_cerise c_ocean c_foret c_citron c_barbe c_or " +
@@ -73620,6 +73629,8 @@ const ZJ = (() => {
     ).split(" "),
   );
   const sorti = (x) => SORTIS.has(x.id);
+  /* objets du passe payant : visibles et essayables dans « Chez Zeni », jamais gagnés tant que le passe n’est pas en vente */
+  const enPasse = (k) => LISTE.filter((x) => "passe" === x.par && (!k || k === x.k));
   const de = (id) => LISTE.find((x) => x.id === id);
   /* élément choisi dans un look : item("c", 14) ; rien pour Blanc et l’étoile dorée, toujours offerts */
   const item = (k, v) => LISTE.find((x) => x.k === k && x.v === v);
@@ -73972,7 +73983,7 @@ const ZJ = (() => {
     } catch (e) {}
   };
 
-  return { LISTE, de, item, ok, amis, espece, visibles, sorti, SORTIS, donner, prix, acheter, bravos, bravosProfil, look, propre, classique, pid, lire, teinte, eclat, a, avance, verifier, gagnes, h, cadre, canvas };
+  return { enPasse, LISTE, de, item, ok, amis, espece, visibles, sorti, SORTIS, donner, prix, acheter, bravos, bravosProfil, look, propre, classique, pid, lire, teinte, eclat, a, avance, verifier, gagnes, h, cadre, canvas };
 })();
 window.ZJ = ZJ;
 
@@ -115034,7 +115045,7 @@ setTimeout(
       },
       advZeni: () => {
         act.advX();
-        act.zjO();
+        ZJE.ouvrir({ on: "a" });
       },
       advFw: () => advFw(),
     }),
@@ -120135,7 +120146,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2060 · gs1313";
+const APPV = "v2061 · gs1314";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -184711,7 +184722,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
-    ["2026-12-22", "n", "⭐", "Zeni : crée le tien ! Choisis sa couleur, son motif, ce qui brille au bout de son antenne, ses accessoires et même un petit animal marin de ton aquarium comme compagnon. Tu le retrouves dans les histoires et les jeux, et plein de choses se gagnent en jouant.", "Zeni"],
+    ["2026-12-22", "n", "⭐", "Zeni : crée le tien ! Choisis sa couleur, son motif, ce qui brille au bout de son antenne, ses accessoires et même un petit animal marin de ton aquarium comme compagnon. Tu le retrouves dans les histoires et les jeux, et plein de choses se gagnent en jouant. Son bouton « Chez Zeni » est sur la page Jeux : tu l’habilles et tu vois ses quêtes.", "Zeni"],
     ["2026-12-22", "c", "🐟", "Galacfish : la course en ligne est retirée pour l’instant. Les niveaux, le mode zen, le mode infini et le classement restent."],
     ["2026-12-22", "f", "♟️", "En ligne : ta partie d’Échecs, de Dames ou de Motuiles en cours n’est plus remplacée par une nouvelle quand tu invites le même ami, et Motuiles s’ouvre bien depuis un salon."],
     ["2026-12-22", "f", "🐟", "Visite guidée : l’achat de ton premier poisson et l’étape du jardin fonctionnent de nouveau."],
@@ -259485,7 +259496,7 @@ body.calm .ctb * {
   // fois s'il est affiché (et dès que la page a fini de charger).
   const rattraper = () => {
     try {
-      cur === null && document.querySelector(".tile") && !document.querySelector(".ctb") && ctBouton() && home();
+      cur === null && document.querySelector(".tile") && !document.querySelector(".ctb:not(.zjb)") && ctBouton() && home();
     } catch (e) {}
   };
   setTimeout(rattraper, 0);
@@ -265847,7 +265858,7 @@ body.calm:has(#app .rg2) {
         )
         .join("")}</div></div>` +
       bande('data-a="ntSet"', T("Notifications"), [T("Choisir celles reçues hors de l’appli")]) +
-      bande('data-a="zjO"', T("Ton Zeni"), [T("Changer sa couleur, ses accessoires et son compagnon")]) +
+      bande('data-a="zjO"', T("Chez Zeni"), [T("L’habiller et voir ses quêtes")]) +
       bande('data-a="tuStart"', T("Visite guidée avec Zeni"), [T("Revoir le tour de l’app")]) +
       cartes()
     );
@@ -266008,11 +266019,15 @@ body.calm:has(#app .rg2) {
     rendre,
   };
 })();
-</script><style id="zjc">/* Écran « Ton Zeni » et invitation (shared/ui/zeni-ecran.js) */
+</script><style id="zjc">/* « Chez Zeni » (shared/ui/zeni-ecran.js) : sa maison en haut, puis Habiller ou Quêtes. Voulu discret (demandé) : fond uni,
+   cartes à peine plus foncées, barres fines avec le compte à côté, onglets et boutons foncés avec le choix en blanc. */
 .sfr.zjo {
-  padding: max(12px, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) 14px max(12px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
-  background: linear-gradient(#1b5c86, #17476f 46%, #0f2f4c);
-  color: #eef8ff;
+  --zj-f: #0b2c45;
+  --zj-b: #8fe6df;
+  --zj-g: #bfdcea;
+  padding: 0;
+  background: linear-gradient(#21607f, #1a5373 50%, #154563);
+  color: #fff;
   overflow: hidden;
   place-items: stretch center;
   grid-template-columns: minmax(0, 1fr);
@@ -266020,43 +266035,20 @@ body.calm:has(#app .rg2) {
 .zj-c {
   position: relative;
   width: 100%;
-  max-width: 460px;
+  max-width: 620px;
   height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
-}
-/* en haut : Zeni à gauche, le titre et le nom du choix à droite ; tout le reste de la hauteur va à la grille */
-.zj-h {
-  flex: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  align-items: center;
-  gap: 12px;
-}
-.zj-h h2 {
-  margin: 0 40px 6px 0;
-  font-size: 25px;
-  line-height: 1.1;
-  color: #fff;
-}
-.zj-info {
-  margin: 0;
-  min-height: 63px;
-  font-size: 15px;
-  line-height: 1.35;
-  color: #dff0fa;
-}
-.zj-info b {
-  display: block;
-  font-size: 17px;
-  color: #ffe9a6;
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
 }
 .zjo button {
   font: inherit;
   color: inherit;
   border: 0;
   background: none;
+  padding: 0;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -266064,96 +266056,586 @@ body.calm:has(#app .rg2) {
   outline: 3px solid #ffe27a;
   outline-offset: 2px;
 }
-.zjo .zj-x {
-  position: absolute;
-  right: 0;
-  top: 0;
-  z-index: 1;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(8, 28, 48, 0.5);
-  font-weight: 800;
+.zjo :is(h2, h3, b) {
+  font-family: Fraunces, Georgia, serif;
 }
+.zjo b {
+  font-weight: 700;
+}
+/* la maison couvre la largeur et la hauteur, calée en bas ; Zeni garde la même échelle qu'elle */
 .zj-scene {
-  height: clamp(112px, 20dvh, 176px);
+  flex: none;
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  height: clamp(168px, 25dvh, 300px);
+  overflow: hidden;
+  container-type: size;
+  background: #28586f;
+}
+.zj-ma {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(100cqw, 100cqh * 560 / 206);
+  aspect-ratio: 560 / 206;
+  transform: translateX(-50%);
+}
+.zj-ma img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.zj-z {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7.8%;
+  height: 72.8%;
   display: grid;
   place-items: center;
-  margin: 0 0 10px;
 }
-.zj-scene svg {
+.zj-z svg {
   height: 100%;
   width: auto;
-  max-width: 100%;
   overflow: visible;
   min-height: 0;
 }
-body:not(.calm) .zj-scene svg {
-  animation: zjflot 5s ease-in-out infinite alternate;
+.zj-scene h2 {
+  position: absolute;
+  left: 16px;
+  top: max(14px, calc(env(safe-area-inset-top, 0px) + 6px), calc(var(--safe-area-inset-top, 0px) + 6px));
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(4, 32, 54, 0.6);
 }
-@keyframes zjflot {
-  to {
-    transform: translateY(-5px);
-  }
+/* même galet de sable que les autres boutons ronds de l'app */
+.zjo .zj-x {
+  position: absolute;
+  right: 12px;
+  top: max(10px, calc(env(safe-area-inset-top, 0px) + 2px), calc(var(--safe-area-inset-top, 0px) + 2px));
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.6px solid #4a2210;
+  background: linear-gradient(#ffe8c9, #f5be92);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 3px 0 #c97a2a,
+    0 6px 10px rgba(40, 16, 6, 0.25);
+  display: grid;
+  place-items: center;
 }
-.zj-p {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 0;
+.zj-x svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #4a2210;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+/* onglets et barre du bas : même forme foncée, le choix en blanc */
+.zj-ong,
+.zj-b {
+  flex: none;
+  position: relative;
+  z-index: 2;
   display: flex;
-  flex-direction: column;
+  gap: 5px;
+  padding: 5px;
+  background: var(--zj-f);
+  border-radius: 18px;
+  box-shadow: 0 3px 10px rgba(4, 32, 54, 0.5);
 }
-/* huit sortes de choix : une rangée qui glisse, l'onglet choisi au milieu, bords estompés */
+.zj-ong {
+  margin: -14px 12px 0;
+}
+.zj-b {
+  margin: -28px 12px 0;
+}
+.zjo :is(.zj-ong, .zj-b) > button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.15;
+  color: #cfe6f4;
+  padding: 0 4px;
+}
+.zjo .zj-ong [aria-selected="true"],
+.zjo .zj-b > .zj-ok,
+.zjo .zj-go {
+  background: #f4fbff;
+  color: #123757;
+}
+.zjo .zj-b > .zj-ok {
+  flex: 1.25;
+}
+.zjo .zj-go {
+  flex: none;
+  min-width: 78px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 16px;
+}
+.zjo i {
+  font-style: normal;
+}
+/* bulle des nouveautés : la même que sur la barre de navigation et que l'eau des jauges */
+.zj-bu,
+.zjr .ctb-nb {
+  background:
+    radial-gradient(ellipse 34% 22% at 34% 22%, #fff 0 55%, transparent),
+    radial-gradient(circle at 42% 36%, #d5faf6 0, #8fe6df 42%, #4fc9c0 78%, #2aa8a4);
+  color: #0b3f46;
+}
+.zj-bu {
+  display: inline-grid;
+  place-items: center;
+  min-width: 23px;
+  height: 23px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  margin-left: 7px;
+  border-radius: 99px;
+  border: 1.5px solid #4a2210;
+  font: 900 13px/1 "Nunito Sans", system-ui, sans-serif;
+  vertical-align: 1px;
+}
+/* huit sections : une rangée qui glisse */
 .zj-t {
   flex: none;
   position: relative;
   display: flex;
-  gap: 5px;
-  background: rgba(8, 28, 48, 0.55);
-  border-radius: 18px;
-  padding: 5px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  padding: 12px 10px 0;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.11);
 }
-.zj-t::-webkit-scrollbar {
+.zj-t::-webkit-scrollbar,
+.zj-rt::-webkit-scrollbar {
   display: none;
 }
 .zjo .zj-t button {
-  min-height: 44px;
-  border-radius: 14px;
-  font-weight: 800;
-  font-size: 15px;
-  color: #cfe6f4;
-  padding: 0 14px;
-  flex: 1 0 auto;
-  white-space: nowrap;
+  flex: 1 0 76px;
   position: relative;
+  padding: 0 0 9px;
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1.15;
+  color: var(--zj-g);
 }
-.zjo .zj-t .nw::after {
-  content: "";
-  position: absolute;
-  right: 5px;
-  top: 7px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #ff7a9c;
+.zj-t .zj-im {
+  display: block;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 3px;
+  opacity: 0.62;
 }
 .zjo .zj-t [aria-selected="true"] {
-  background: #f4fbff;
-  color: #123757;
+  color: #fff;
 }
-.zj-h {
-  position: relative;
+.zj-t [aria-selected="true"] .zj-im {
+  opacity: 1;
 }
-.zj-nb {
+.zj-t [aria-selected="true"]::after {
+  content: "";
   position: absolute;
-  right: 4px;
-  bottom: 6px;
-  font-size: 13px;
+  left: 50%;
+  bottom: 0;
+  width: 36px;
+  margin-left: -18px;
+  height: 3px;
+  border-radius: 9px;
+  background: var(--zj-b);
+}
+.zj-t .zj-bu {
+  position: absolute;
+  right: 9px;
+  top: 0;
+  min-width: 0;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.zj-im svg,
+.zj-v > svg:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* la liste passe sous la barre du bas, sans espace entre les deux */
+.zj-choix {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 12px 42px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(143, 211, 230, 0.6) transparent;
+}
+.zj-choix h3 {
+  margin: 20px 2px 9px;
+  font-size: 19px;
+  line-height: 1.15;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.zj-choix h3:first-child {
+  margin-top: 0;
+}
+.zj-choix h3 small {
+  font: 800 14px/1.2 "Nunito Sans", system-ui, sans-serif;
+  color: #dff6ff;
+}
+.zj-ri {
+  margin: 8px 4px;
+  line-height: 1.4;
+  color: var(--zj-g);
+}
+.zj-gr {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 9px;
+}
+.zjo .zj-v {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 9px 4px 10px;
+  border-radius: 18px;
+  background: rgba(11, 52, 78, 0.35);
+  text-align: center;
+}
+.zj-v > svg:first-child {
+  height: 98px;
+  margin-bottom: 5px;
+}
+.zj-v b {
+  font-size: 16px;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.zj-v small {
+  margin-top: 2px;
+  font-size: 14px;
   font-weight: 800;
-  color: #cfe6f4;
+  color: var(--zj-g);
+}
+.zjo .zj-v.non {
+  background: rgba(11, 52, 78, 0.18);
+}
+.zj-v.non > svg:first-child {
+  opacity: 0.55;
+}
+.zj-v.non b {
+  color: #d3e6f0;
+}
+.zjo .zj-v[aria-pressed="true"] {
+  background: rgba(143, 230, 223, 0.18);
+  box-shadow: inset 0 0 0 2px var(--zj-b);
+}
+.zj-v[aria-pressed="true"] > svg:first-child {
+  opacity: 1;
+}
+.zj-v .zj-cad {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 22px;
+  height: 22px;
+}
+.zj-v .zj-bu {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 20px;
+  height: 20px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+/* objets du passe payant */
+.zj-pa {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px 1px 5px;
+  border-radius: 8px;
+  background: #ffd76a;
+  color: #4e2410;
+  font: 900 12px/16px "Nunito Sans", system-ui, sans-serif;
+}
+.zj-pa svg {
+  width: 10px;
+  height: 11px;
+}
+.zj-v .zj-pa {
+  position: absolute;
+  right: 6px;
+  top: 7px;
+}
+/* quêtes : une ligne = l'objet, ce qu'il faut faire, où on en est */
+.zj-q {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 12px 9px 8px;
+}
+.zj-q,
+.zj-li,
+.zj-ro {
+  background: rgba(11, 52, 78, 0.45);
+  border-radius: 20px;
+}
+.zj-q + .zj-q {
+  margin-top: 9px;
+}
+.zj-li .zj-q {
+  background: none;
+  border-radius: 0;
+  margin: 0;
+}
+.zj-li .zj-q + .zj-q {
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+.zjo .zj-qv {
+  width: 66px;
+  height: 66px;
+  border-radius: 14px;
+}
+.zj-qv .zj-im {
+  display: block;
+  height: 100%;
+}
+.zj-qt b {
+  display: block;
+  font-size: 17px;
+  line-height: 1.15;
+}
+.zj-qt em {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--zj-g);
+}
+.zj-ja {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 6px;
+}
+.zj-ja s {
+  flex: 1;
+  height: 7px;
+  border-radius: 9px;
+  background: rgba(6, 36, 55, 0.65);
+  overflow: hidden;
+}
+.zj-ja i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: linear-gradient(#8fe6df, #4fc9c0);
+}
+.zj-ja u {
+  text-decoration: none;
+  white-space: nowrap;
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1;
+}
+.zj-ja small {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--zj-g);
+}
+.zj-b.qu {
+  padding: 10px 12px 12px;
+}
+.zj-qb {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+}
+.zj-bi {
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: #ffd76a;
+  color: #4e2410;
+  font-weight: 900;
+  font-size: 14px;
+}
+/* chemins */
+.zj-ro {
+  overflow: hidden;
+}
+.zj-rt {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 10px 4px;
+}
+.zjo .zj-nd {
+  flex: 0 0 86px;
+  position: relative;
+  padding: 0 3px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--zj-g);
+  display: block;
+  align-self: flex-start;
+}
+.zj-nd .zj-im {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 34px;
+}
+.zj-nd:not(.ok, .su, .ps) .zj-im {
+  opacity: 0.6;
+}
+.zj-nd::before {
+  content: "";
+  position: absolute;
+  top: 92px;
+  left: -50%;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #4fc9c0 var(--r), rgba(6, 36, 55, 0.65) 0);
+}
+.zj-nd:first-child::before {
+  left: 0;
+  width: 50%;
+}
+.zj-nd::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 87px;
+  left: 50%;
+  margin-left: -7px;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #0b2f47;
+  border: 2.5px solid #7fa9bf;
+}
+.zj-nd.ok::after {
+  top: 85px;
+  margin-left: -9px;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.5 9.5l3 3 6-7' fill='none' stroke='%230b3f46' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / cover, #6fd8d0;
+}
+.zj-nd.su::after {
+  border-color: var(--zj-b);
+  box-shadow: 0 0 0 4px rgba(79, 201, 192, 0.3);
+}
+.zj-nd.ps::after {
+  border-color: #ffd76a;
+}
+.zj-nd b {
+  display: block;
+  font-size: 16px;
+  line-height: 1.1;
+  color: #fff;
+}
+.zj-nd .zj-pa {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 62px;
+  transform: translateX(-50%);
+}
+.zj-lg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 14px;
+  color: var(--zj-g);
+}
+/* cachées sans display: none : leurs dégradés servent aussi aux dessins des quêtes (mêmes identifiants) */
+.zj-qu :is(.zj-t, .zj-b) {
+  visibility: hidden;
+  height: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
+.zj-qu .zj-choix {
+  padding-bottom: 16px;
+}
+.zj-deb .zj-t {
+  padding-top: 10px;
+}
+/* téléphone couché, tablette en paysage : la maison et les boutons à gauche, la liste à droite */
+@media (min-width: 700px) and (orientation: landscape) {
+  .zj-c {
+    max-width: 1080px;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    grid-template-rows: minmax(0, 1fr) auto auto 88px minmax(0, 1fr);
+    column-gap: 20px;
+  }
+  .zj-scene {
+    grid-area: 2 / 1;
+    width: auto;
+    margin-left: 0;
+    height: min(330px, calc(100dvh - 166px));
+    border-radius: 24px;
+  }
+  .zj-ong {
+    grid-area: 3 / 1;
+  }
+  .zj-b {
+    grid-area: 4 / 1;
+    align-self: start;
+    margin: 12px 12px 0;
+  }
+  .zj-t {
+    grid-area: 1 / 2 / 2;
+    padding-top: 0;
+    align-self: start;
+  }
+  .zj-choix {
+    grid-area: 1 / 2 / 6;
+    margin-top: 83px;
+    padding-bottom: 16px;
+  }
+  .zj-qu .zj-choix {
+    margin-top: 0;
+  }
 }
 /* effets et compagnon dans une bulle : ils flottent doucement, partout où Zeni apparaît ; rien ne bouge en mode calme */
 @media (prefers-reduced-motion: no-preference) {
@@ -266163,8 +266645,8 @@ body:not(.calm) .zj-scene svg {
   body:not(.calm) .zj-br {
     animation: zjbr 2.4s ease-in-out infinite alternate;
   }
-  body:not(.calm) .zj-v .zj-mo,
-  body:not(.calm) .zj-v .zj-br {
+  body:not(.calm) :is(.zj-v, .zj-im, .zjb) .zj-mo,
+  body:not(.calm) :is(.zj-v, .zj-im, .zjb) .zj-br {
     animation: none;
   }
 }
@@ -266178,113 +266660,68 @@ body:not(.calm) .zj-scene svg {
     opacity: 0.3;
   }
 }
-.zj-choix {
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.calm) .zj-z svg {
+    animation: zjflot 5s ease-in-out infinite alternate;
+  }
+}
+@keyframes zjflot {
+  to {
+    transform: translateY(-3px);
+  }
+}
+/* page Jeux : Bouteilles à la mer et Chez Zeni côte à côte (même bouton de sable, bouton-jeux.css) */
+.zjr {
+  display: flex;
+  gap: 12px;
+  margin: 2px 0 18px;
+}
+.zjr .ctb {
   flex: 1 1 0;
-  min-height: 92px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: 92px;
-  align-content: start;
-  gap: 8px;
-  margin: 8px 0;
-  padding: 3px;
+  min-width: 0;
+  margin: 0;
 }
-/* sortes courtes et compagnons : vignettes plus grandes */
-.zj-choix:not([data-on="c"], [data-on="e"], [data-on="a"]) {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: 116px;
+.zjb .ctb-hub {
+  background: linear-gradient(#2f86b8, #17537f);
 }
-.zjo .zj-v {
-  position: relative;
-  height: 100%;
-  min-height: 0;
-  padding: 5px 4px 4px;
-  border-radius: 16px;
-  background: rgba(8, 32, 54, 0.6);
-}
-.zj-v svg {
+.zjb .ctb-hub svg {
   display: block;
   width: 100%;
-  height: 100%;
+  height: 40px;
+  overflow: visible;
 }
-.zjo .zj-v[aria-pressed="true"] {
-  background: #22608a;
-  box-shadow: inset 0 0 0 3px #ffe27a;
+.zjb .ctb-tx small {
+  display: flex;
+  gap: 5px;
 }
-.zj-v.non > svg:first-child {
-  opacity: 0.78;
+.zjb .ctb-tx small span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.zj-v .zj-cad {
-  position: absolute;
-  right: 5px;
-  top: 5px;
-  width: 21px;
-  height: 21px;
-  padding: 4px;
-  border-radius: 50%;
-  background: #0b2740;
-}
-.zj-nw {
-  position: absolute;
-  right: 8px;
-  top: 8px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #ff7a9c;
-}
-.zj-b {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.35fr;
-  gap: 8px;
-}
-.zjo .zj-b button {
-  min-height: 48px;
-  padding: 0 6px;
-  border-radius: 24px;
-  font-weight: 800;
-  font-size: 15px;
-  line-height: 1.15;
-  background: #28698f;
-}
-.zjo .zj-b .zj-ok {
-  background: #ffd866;
-  color: #3a2a00;
-}
-/* téléphone couché, tablette en paysage : Zeni à gauche, les choix à droite */
-@media (min-width: 700px) and (orientation: landscape) {
-  .zj-c {
-    max-width: 940px;
-    display: grid;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.4fr);
-    column-gap: 28px;
+@media (max-width: 699px) {
+  .zjr:not(.seul) .ctb {
+    gap: 9px;
+    padding: 0 8px;
   }
-  .zj-h {
-    height: 100%;
-    min-height: 0;
-    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
-    text-align: center;
-    gap: 4px;
+  .zjr:not(.seul) .ctb-hub {
+    width: 48px;
   }
-  .zj-h h2 {
-    margin-right: 0;
+  .zjr:not(.seul) .ctb-tx b {
+    font-size: 16.5px;
+    white-space: normal;
   }
-  .zj-scene {
-    height: 100%;
-    max-height: 420px;
-    min-height: 0;
-    margin: 0;
+  .zjr:not(.seul) .ctb:not(.zjb) small {
+    display: none;
   }
-  .zj-x ~ .zj-p {
-    padding-right: 52px;
-  }
-  .zj-choix {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .zj-choix:not([data-on="c"], [data-on="e"], [data-on="a"]) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .zjr:not(.seul) .ctb-nb {
+    position: absolute;
+    right: -5px;
+    top: -9px;
+    min-width: 27px;
+    height: 27px;
+    padding: 0 5px;
+    font-size: 14px;
   }
 }
 .zj-inv {
@@ -266316,36 +266753,100 @@ body:not(.calm) .zj-scene svg {
   width: 100%;
   display: block;
 }
-@media (prefers-reduced-motion: reduce) {
-  body .zj-scene svg {
-    animation: none !important;
-  }
-}
-</style><script id="zjj">/* Écran « Ton Zeni » (v2045, huit sortes de choix depuis v2047 : ONG) avec aperçu en grand. Affiché une fois, juste après la
-   bienvenue (act.apSet), avant le prologue ou la visite guidée où Zeni apparaît (ZJE.avant couvre aussi dayScreen), puis depuis les Réglages et « Modifier mon profil » (act.zjO).
-   Les joueurs actuels gardent le Zeni classique et reçoivent une seule invitation (zj:inv).
-   Éléments gagnés : vérifiés au changement d'écran (nv), annoncés par une petite notification. Compagnons : animaux marins
-   de l'aquarium ou des packs (ZJ.amis), jamais « gagnés » ici ; sans animal, on dit comment en avoir un. */
+</style><script id="zjj">/* « Chez Zeni » (demandé, déc. 2026) : l'intérieur de sa maison, derrière lui. Meublé avec de vrais décors de l'aquarium
+   (DECO : bibliothèque, gramophone, lanterne, pelote, horloge) et dessiné dans leur style, sans contour. Par la fenêtre :
+   le fond peint du Lagon (FEN, petite image tirée du jeu), des coraux et des poissons de l'aquarium.
+   Rendu comme une image fixe (data:), faite une fois : rien à redessiner quand Zeni bouge. */
+window.ZMAISON = (() => {
+  const FEN =
+    "data:image/webp;base64,UklGRsQIAABXRUJQVlA4ILgIAABQQQCdASrcANwAPpVKn0qlpKKnJzXZoOASiWNujzcNd0dIFVLBxyq3f27nlSmeWX4/gGSUOaf6qf6h0XbJQ6ElgriL/5kdeCEHgyfoOGFtxzMaFm7FbsfYTmwHVM1g1cTkb/yFvA7JzNjBPX/vAGKelsmFUt+kZ2KyA/zcclxGwKdXzzPZX3lGI2OTIEvkpTg2CBNDktTkzoAq8uDkgg837FGOb2qa1IssgsfH/8//BPFCc7JZNbRsWLca/qfrC8YtSsqh5yUerj5rQQhx7t4OoDbZhrH5QgSV2/IxL/k4OAsL44HJTxSb1Viadr3N97ELrCs2zV9aDTcTMiP+++0jqkG4tEqtj7wlXXdWLmIZMkaLJAoXlC6CjDaYwIpv6g9dz14Dou2vmhXqnhQLY+pcKz9zCovnBqPj8syZq1+If8ZFBYzVsG0aPTgADrfPZrXUVOOiyVyrNoP4fzNgAdFssCtFHfn95EFMg19NaXjswOlsrrjtcG/5p2ynE6Q/rOHATFayRxL4panW/t2GYRwSZmQefiZegw6UrvG7ODi3jRereqZKBozIg3Im/7d/ywsTLNscFPdfS6zZKtBjC4v404EAHtX/xP8/to4WrRryYQvj6S7yxrGg4T8tIwBx5Ze7jtkvnmvD5xUMZDmKM1X+lwNkve2Ie3IM3gALsMqjIv2SLPbnvhbSjKsoqe1pzax2QEAA/vClu1XO1nv/FvVr0KGinv+R30mHrgpLJ1n5BZjAzRHcTxLOuLeoOxDzaCPsN2LVViUNQdYGfL1euzaccCMwbype2xpWmKdmW0bUuyeYybwTjeq7w5lNWriWs5Q0ekP6CRX8gFRMopEW0m5ZqNRJ6CmvPSUlj8oJBq68cfy3XbaxbUyD5IqQkFoPA+NjmHBfWg+HPqA0XeGMIGie3lwsJO67bUjxklEKHRpnxi07RazT39IoUHekNsKtj60gMIERudWqw+rmOqeeDN1uhO2EvDIx2GoLbjHVhwCiES8m/PW5c0ff56POFei3YR+QqeiRhb9on9u8cSWdq1dn6zA60a5/ybYSqqALT2kRo6vD3FlcTqoUfOLiXS4YATCgij4IiUECY5ay6NkDnraaZVJIMNwoHKVSsIA8oZp/joRiJ4xZdEa7XFOQANW+pXkSCd+xpvidYrZKcvkWN193rAk74LWQeN+PkM3Lwvsr+fqW4tXI5fpWz7BFLDvph+6QEUJjl/9Z+qWcDCD/LVwRnNFuY8JNGg7FKNHjePm7J5CC+pqEcml1suXmTdHnfBSnhOo0FW0r0ZaDjVcFLa05SBkOooBTmFK7zo5NSaI1D71NyLhkbUaS+rZfJSNn/6RSy0ys9uadReZfxkpeiOD3ObNaUKa19QfiE7DrzhiFm8SDCyuXspuzYG9k2v7EER4posjDgzMOI8xOZ8aHMZnNQ7PAySf1NCaA1ssVaJzqYtSp5TvGIzp6MKY3K8NOzDwYSSSH3ghJHiHH6bKAJBPamVOLSWOV/0I5JACc3G4R/COEop3kgeBGtHGWIPNVyILf3oHCsv6XTUKzM1/Xw6cLniX5FkJJq9UQmykWx40Mr7LmfuVBO57aEjDuOoDUvORFkwEaNqoNeJ1TcmYSMfbbQpQgRsSsLz5AdnXJUjIUh50tkcjB0Bs745TouyMJ4HlBkgQujXzFR4jat8IdHQgEJhBcAmna5ENVXmLcSqZh3fmsSulJJJ8xTwgQICbN4q8LHLLTURo2oX0momckjaaZM0xWT4qrVhnaexlYnJ/xGd0d2U+onG2WqWI2haxX+f5s7eO+WqKzUhjK6HIs1LVlm8YT3+JHj2Q2Qi0t0M2FyBMw3jIVDUduGJcWecXbhE/53m830JMIVB3LVdXBk6iSDpULROoCNU8r7SSWBObawWGXWP0KncNoeCarnYLGPgDjgT4S9k8dSGV5lpdG8gaUZDmpbHPcaQz7TsmufYRnPB5ZHsPcxkCsb4a66zb3AMeF7weFekNbNDDoD+lk+vOjwG8e+CBfSJv+AKq3rm1lL4saGPZ5GImm5Nl9KJpGjRQHWYTvn4SpwIvdWQ93Ay+QimMrZRYr4tiq0sCKPPJ3D4xvhaBU9bJWbsfNQOWnSXxDeKxGhL49vSB68D/5RfwciKJ4VPPhbXA00PZaMncAM/rSPgoOowCcmBrU7zq9dZvT/MP2jSBwmUuE/Hu4IUTaATC2XE5TSnr7OqkNrzW3e1me6bqaC5C2u40T/tn7LIt7RI63kJDztGZBUnSS/J0ryB8ar+ilQvB1rk1bkL0sbZSMcaDu4mTYe4LEhuSAE2dZ9pBvv98FxRff+VpiR3SrM/8b3h9K+V3/usie7Q6XDRoGmdOJfnhKqlbGDTyB5LgxvtoXQ0amFlylZhGyo9V4mxeo/nLx7GKivuQ/B66XKj5RUBO+b7aq5TNwaRxYLGNwJwWR0vEV4pNO1SqvtUkllRdYmz2bw2nDzX/c05Q53WFBy0wB6CE1ijAxy/Rk1D+0BzGpcGr09rJdlyraPB1u8Ml3Q2lWgo/B0Poyl8ppH/ZwwkkgYEG3us9kiHmI11YzEzjk+fRJC7xeJved0rewAhm4lutW7pJ0klO5LF490/76oEadYRlEYM1oXAZTGBjOetC92XA6/rG7IgxDz2w3Myyr939paGlqNXOY1k+q2HXgsZsIQKJGLQzXho+RUFw8GWfd3i0xF5m26IVtdHvjSsTIB5pZ5FU6HA0gOGEn6jaNVXVuuZMNXMiOWbKkgadciRLYITNsxJMHHURFQ1lMg854NEtTWb5JuF7rR7IkJGx9YPTzAfghQcDoIK6i6yW/KU4GIUETgjgs0Bd15Pe+umgb0S/smpep9uePL9d2BUSFTrblyogIxl4THPoUU/g1ueiUWWjbzTnSlKCZxpVJ4QDMjCJoXfp/TrFjWVhbXS6TKguv34utHoMIUhnh+Vs4R9H3+8V3GOsYZjmxzBjsoO1qBu33AAA=";
+  const R = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+  /* dessins de l'app sans leurs animations ni leurs variables CSS, qui n'existent pas dans une image */
+  const net = (s) =>
+    s
+      .replace(/(fill|stroke)="var\([^)]*\)"/g, '$1="#888"')
+      .replace(/ class="[^"]*"/g, "")
+      .replace(/ style="(?!fill|stop)[^"]*"/g, "");
+  const cadre = (s, x, y, l, h) => net(s.startsWith("<svg") ? s : `<svg viewBox="0 0 100 100">${s}</svg>`).replace("<svg ", `<svg x="${x}" y="${y}" width="${l}" height="${h}" overflow="visible" `);
+  const dk = (id, x, y, t) => {
+    const d = DECO.find((q) => q.id === id);
+    return d ? cadre(d.svg, x, y, t, t) : "";
+  };
+  const po = (id, x, y, w, fl) => {
+    const f = FISH.find((q) => q.id === id);
+    return f ? `<g transform="translate(${x} ${y})${fl ? ` scale(-1 1) translate(${-w} 0)` : ""}">${cadre(fishSVG(f), 0, 0, w, w * 0.8)}</g>` : "";
+  };
+  const dessin = () => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 560 206"><defs>
+<linearGradient id="mu" x2="0" y2="1"><stop stop-color="#28586f"/><stop offset="1" stop-color="#3b7488"/></linearGradient>
+<linearGradient id="om" x1="0" x2="1"><stop stop-color="#0e2a3c" stop-opacity=".34"/><stop offset=".3" stop-color="#0e2a3c" stop-opacity="0"/><stop offset=".72" stop-color="#0e2a3c" stop-opacity="0"/><stop offset="1" stop-color="#0e2a3c" stop-opacity=".38"/></linearGradient>
+<radialGradient id="ha"><stop stop-color="#ffe2a0" stop-opacity=".5"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
+<linearGradient id="so" x2="0" y2="1"><stop stop-color="#6c5145"/><stop offset="1" stop-color="#92705a"/></linearGradient>
+<clipPath id="hu"><circle cx="196" cy="86" r="31"/></clipPath><clipPath id="sl"><path d="M0 158h560v48H0z"/></clipPath><clipPath id="ar"><path d="M366 75q36-11 72 0v98h-72z"/></clipPath></defs>
+<path fill="url(#mu)" d="M0 0h560v130H0z"/>${R(10,i=>`<path d="M${i*58-8} 0h29v126h-29z" fill="#fff" opacity=".022"/>`)}
+<path d="M0 126h560v32H0z" fill="#8b7566"/>${R(20,i=>`<path d="M${i*29-10} 131h26v20h-26z" fill="#a08877"/><path d="M${i*29-10} 151l26-20v20z" fill="#0e1f2c" opacity=".09"/><path d="M${i*29-10} 131h26v1.500h-26z" fill="#fff" opacity=".14"/>`)}<path d="M0 122h560v6H0z" fill="#b89f89"/><path d="M0 122h560v1.800H0z" fill="#fff" opacity=".25"/><path d="M0 128h560v3H0z" fill="#0e1f2c" opacity=".16"/><path d="M0 151h560v7H0z" fill="#75604f"/><path d="M0 151h560v1.600H0z" fill="#fff" opacity=".16"/>
+<path d="M0 158h560v48H0z" fill="url(#so)"/><g clip-path="url(#sl)">${R(24,i=>{const x=i*28-40,f=v=>280+(v-280)*1.42;return`<path d="M${x} 158h${14}L${f(x+14)} 206H${f(x)}z" fill="${i%3?"#fff":"#0e1f2c"}" opacity="${i%3?.045:.07}"/>`})}</g><path d="M0 158h560v6H0z" fill="#0e1f2c" opacity=".2"/>
+<path d="M208 162h40l48 44h-74z" fill="#aef0ee" opacity=".13"/>
+${dk("bibliotheque",-44,56,104)}
+<circle cx="198" cy="90" r="41" fill="#0e1f2c" opacity=".2"/><circle cx="196" cy="86" r="40" fill="#8c6b4a"/><path d="M156 86a40 40 0 0 1 68-28.500L168 114.500A40 40 0 0 1 156 86z" fill="#c09a68"/><path d="M158 78a40 40 0 0 1 42-32l0 4a36 36 0 0 0-38 29z" fill="#ecd3a0" opacity=".85"/><circle cx="196" cy="86" r="32.800" fill="#5b4433"/>
+<g clip-path="url(#hu)"><image x="164" y="54" width="64" height="64" href="${FEN}"/>${dk("corail",194,89,24)}${dk("algues",164,82,30)}${po("clown",188,70,21,0)}${po("chirurgien",170,60,15,0)}${po("papillon",208,82,12,1)}<path d="M168 60l22-10-34 60-6-14z" fill="#fff" opacity=".13"/></g>
+<path d="M194.300 54h3.600v64h-3.600zM164 84.200h64v3.600h-64z" fill="#8c6b4a"/><path d="M194.300 54h1.400v64h-1.400zM164 84.200h64v1.300h-64z" fill="#d9b983"/>${R(8,i=>{const a=i*Math.PI/4+.39,x=(196+36.400*Math.cos(a)).toFixed(1),y=(86+36.400*Math.sin(a)).toFixed(1);return`<circle cx="${x}" cy="${y}" r="1.900" fill="#5b4433"/><circle cx="${x-.4}" cy="${y-.5}" r="1.200" fill="#ecd3a0"/>`})}
+<circle cx="341" cy="28" r="46" fill="url(#ha)"/><path d="M341 0v4" stroke="#6d5f5d" stroke-width="1"/>${dk("lanterne",308,-9,66)}
+${dk("gramophone",90,106,69)}
+<ellipse cx="402" cy="180" rx="60" ry="5" fill="#0e1f2c" opacity=".22"/><path d="M364 174v7h9v-7zM431 174v7h9v-7z" fill="#4c382d"/><path d="M360 68q42-15 84 0v110h-84z" fill="#8a6650"/><path d="M360 68q42-15 84 0v5q-42-15-84 0z" fill="#c39b78"/><path d="M438 66.300l6 1.700v110h-6z" fill="#0e1f2c" opacity=".18"/><path d="M366 75q36-11 72 0v98h-72z" fill="#3b2a26"/><path d="M366 75q36-11 72 0v8q-36-11-72 0z" fill="#0e1f2c" opacity=".4"/><path d="M366 83h72v2.200h-72z" fill="#b99a6a"/>
+${[[371,"#d9ac57","M0 5q5-6 10 0l2 32H-2z"],[384,"#5a9ba3","M0 5q5.500-6 11 0l1.500 27H-1.500z"],[399.500,"#b9596f","M0 3q-2 20 0 38h6q2-20 0-38z"],[411,"#8f7cb8","M0 5q5.500-6 11 0l2 30H-2z"],[426,"#6a9c78","M0 5q4.500-6 9 0l1.500 25H-1.500z"]].map(([x,c,d],i)=>`<g transform="translate(${x} 85.500)"><path d="M${[5,5.5,3,5.5,4.5][i]} -1v4" stroke="#b99a6a" stroke-width="1"/><path d="${d}" fill="${c}"/><path d="M${[5,5.5,3,5.5,4.5][i]} 2l${[7,7,3.6,7.5,6][i]} ${[35,30,37,33,28][i]}h-${[8,7,4,8,7][i]}z" fill="#0e1f2c" opacity=".13"/></g>`).join("")}<path d="M384 97h11.500l.4 4h-12.300zM383.400 105h13l.3 4h-13.600z" fill="#e6f0ea" opacity=".8"/><path d="M399 96h6.800v3H399zM398.700 104h7.400v3h-7.400zM398.900 112h7v3h-7z" fill="#f0d9d6" opacity=".85"/><g fill="#f0ead9" opacity=".85"><circle cx="414" cy="99" r="1.400"/><circle cx="419" cy="106" r="1.400"/><circle cx="414" cy="113" r="1.400"/></g>
+<path d="M366 134h72v5h-72z" fill="#a17c61"/><path d="M366 134h72v1.300h-72z" fill="#d6b491"/><path d="M371 134q0-9.500 9.500-9.500T390 134z" fill="#a8434e"/><path d="M380.500 124.500q9.500 0 9.500 9.500h-13z" fill="#0e1f2c" opacity=".16"/><path d="M380 125v-3" stroke="#7d2f3a" stroke-width="1.700"/><path d="M394 131q1-10 9-11 4 0 6 4l3.500 7z" fill="#b84a52"/><path d="M402 131l7-7 3.500 7z" fill="#0e1f2c" opacity=".16"/><rect x="392" y="130" width="22" height="4.500" rx="2.200" fill="#eee7db"/><circle cx="414" cy="126" r="2.800" fill="#eee7db"/><path d="M419 134q-1-8 6-8.500t7.500 5.500l4 .6v2.400z" fill="#4f82a8"/><path d="M425 125.500q7-.5 7.500 5.500l4 .6v2.400h-9z" fill="#0e1f2c" opacity=".14"/>
+<g><rect x="369" y="152" width="31" height="19" rx="1.500" fill="#9c775c"/><rect x="404" y="152" width="31" height="19" rx="1.500" fill="#9c775c"/><path d="M369 171l31-19v19zM404 171l31-19v19z" fill="#0e1f2c" opacity=".1"/><path d="M369 152h31v1.300h-31zM404 152h31v1.300h-31z" fill="#fff" opacity=".2"/><path d="M379.500 159a5 5 0 0 0 10 0zM414.500 159a5 5 0 0 0 10 0z" fill="#d2ad6c"/></g><rect x="370" y="146" width="28" height="5" rx="2.300" fill="#ded3c1"/><rect x="372" y="141.200" width="25" height="5" rx="2.300" fill="#7fb3b4"/><path d="M405 151q-1-8 6-9h12q7 1 6 9z" fill="#c78b6d"/><path d="M417 142h6q7 1 6 9h-15z" fill="#0e1f2c" opacity=".12"/>
+<path d="M360 69l-19 7v107l19-6z" fill="#a27b60"/><path d="M357 78l-13 4.500v39l13-3.500zM357 124l-13 3.500v45l13-4z" fill="#8a6650"/><path d="M357 78l-13 4.500v39zM357 124l-13 3.500v45z" fill="#fff" opacity=".08"/><circle cx="342.800" cy="124" r="1.900" fill="#d2ad6c"/><path d="M444 69l19 7v107l-19-6z" fill="#755544"/><path d="M448 80l11 4v84l-11-3.500z" fill="#8fbcc6"/><path d="M448 80l11 4v22l-11 24z" fill="#fff" opacity=".22"/>
+<g transform="translate(388 49) scale(.28)"><path d="M50 84C30 80 4 60 8 34c1-9 10-10 13-5 1-10 13-13 17-5 3-9 21-9 24 0 4-8 16-5 17 5 3-5 12-4 13 5 4 26-22 46-42 50z" fill="#d99b8c"/><path d="M50 84C62 60 66 40 62 24c4-8 16-5 17 5 3-5 12-4 13 5 4 26-22 46-42 50z" fill="#0e1f2c" opacity=".12"/><path d="M50 82 20 32M50 82 36 26M50 82V22M50 82l14-56M50 82l30-50" stroke="#f3cdbd" stroke-width="4" stroke-linecap="round"/></g>
+${dk("xhorloge",470,56,124)}
+<ellipse cx="282" cy="189" rx="93" ry="13.500" fill="#0e1f2c" opacity=".2"/><ellipse cx="280" cy="186.500" rx="91" ry="13" fill="#cdbfa9"/><ellipse cx="280" cy="186.500" rx="79" ry="10.700" fill="#ad5c67"/><ellipse cx="280" cy="186.500" rx="65" ry="8.300" fill="#d8ccb6"/><ellipse cx="280" cy="186.500" rx="51" ry="6" fill="#4d8d96"/><path d="M280 186.500l91 0a91 13 0 0 1-128 11.800z" fill="#0e1f2c" opacity=".08"/>
+${dk("pelote",326,157,34)}
+<path fill="url(#om)" d="M0 0h560v206H0z" opacity=".55"/><g fill="#fff" fill-opacity=".18" stroke="#e6faff" stroke-opacity=".4" stroke-width=".9"><circle cx="248" cy="58" r="2.800"/><circle cx="255" cy="44" r="1.700"/><circle cx="240" cy="38" r="1.300"/></g></svg>`;
+  let img = "";
+  return () => {
+    if (!img)
+      try {
+        img = "data:image/svg+xml," + encodeURIComponent(dessin());
+      } catch (e) {
+        return "";
+      }
+    return img;
+  };
+})();
+
+/* « Chez Zeni » (v2061, demandé ; avant : « Ton Zeni », v2045) : sa maison (zeni-maison.js), et deux vues.
+   - Habiller : huit sections (ONG), les objets gagnés puis ceux à débloquer. Toucher un objet verrouillé l'essaie sur Zeni
+     (E.es, jamais enregistré) et montre sa quête en bas, avec Jouer (ou Acheter).
+   - Quêtes : les plus proches, un chemin pour tous les jeux, un pour l'aquarium (avec les objets du passe payant, encore
+     verrouillés : ZJ.enPasse), puis les quêtes par jeu, le cadeau et la boutique, les compagnons.
+   Ouvert par le bouton de la page Jeux (zjRangee, à côté de Bouteilles à la mer), les Réglages et « Modifier mon profil »
+   (act.zjO). Aussi affiché une fois, sans les quêtes, juste après la bienvenue (act.apSet), avant le prologue ou la visite
+   guidée où Zeni apparaît (ZJE.avant couvre aussi dayScreen). Les joueurs actuels gardent le Zeni classique et reçoivent une
+   seule invitation (zj:inv). Éléments gagnés : vérifiés au changement d'écran (nv), annoncés par une petite notification,
+   comptés dans la bulle turquoise (zj:nw) jusqu'à ce que leur section soit vue. Compagnons : animaux marins de l'aquarium
+   ou des packs (ZJ.amis), jamais « gagnés » ici ; sans animal, on dit comment en avoir un. */
 const ZJE = (() => {
   const COUL = ["Blanc", "Menthe", "Abricot", "Ciel", "Rose", "Miel", "Galet", "Lagon", "Lilas", "Corail", "Algue", "Perle mauve"],
     /* retirées (v2048, demandé) : trop proches d'une autre ; un Zeni qui en porte déjà une la garde */
     RETIR = [6, 8, 9, 10, 11],
-    ETO = ["Dorée", "Rose", "Turquoise", "Verte", "Violette", "Orange", "Argentée", "Rouge"],
-    CAD = '<svg class="zj-cad" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" stroke="#ffe27a" stroke-width="1.5" fill="none"/><rect x="2" y="5.5" width="8" height="5.5" rx="1.2" fill="#ffe27a"/></svg>';
-  /* une sorte par onglet : clé du look, nom, « sans », cadre des vignettes (on s'approche de ce qui change) */
+    ETO = ["dorée", "rose", "turquoise", "verte", "violette", "orange", "argentée", "rouge"].map((x) => "Étoile " + x),
+    CAD = '<svg class="zj-cad" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#0b2f47"/><rect x="7" y="11" width="10" height="7" rx="1.8" fill="#bfdcea"/><path d="M9 11V9a3 3 0 0 1 6 0v2" fill="none" stroke="#bfdcea" stroke-width="1.8"/></svg>';
+  /* une sorte par section : clé du look, nom, « sans », cadre des vignettes (on s'approche de ce qui change), exemple */
   const ONG = [
-    ["c", "Couleur", "", "-21 -45 42 46"],
-    ["m", "Motif", "Sans motif", "-21 -45 42 46"],
-    ["e", "Antenne", "", "-25 -68 57 57"],
-    ["a", "Accessoire", "Sans accessoire", "-35 -64 70 68"],
-    ["h", "Dans les mains", "Rien dans les mains", "-30 -54 72 58"],
-    ["k", "Compagnon", "Sans compagnon", "-47 -50 63 53"],
-    ["f", "Autour", "Sans effet", "-35 -64 70 68"],
-    ["j", "Joues", "Taches de rousseur", "-18 -32 36 30"],
+    ["c", "Couleurs", "", "-21 -45 42 46", 4],
+    ["m", "Motifs", "Sans motif", "-21 -45 42 46", "pois"],
+    ["e", "Antennes", "", "-22 -68 50 50", 2],
+    ["a", "Accessoires", "Sans accessoire", "-27 -61 56 62", "noeud"],
+    ["h", "En main", "Rien dans les mains", "-30 -52 66 53", "canne"],
+    ["k", "Amis", "Sans compagnon", "-54 -45 46 46", "hippo"],
+    ["f", "Effets", "Sans effet", "-32 -62 66 63", "bulles"],
+    ["j", "Joues", "Taches de rousseur", "-18 -32 36 32", "roses"],
   ];
   const ong = (k) => ONG.find((x) => x[0] === k);
+  /* larges : on recule */
+  const cadre = (k, v) => ("a" === k && ("ailes" === v || "sirene" === v) ? "-35 -64 70 68" : ong(k)[3]);
   const VIDE = { c: 0, m: "", e: 0, a: "", h: "", k: "", f: "", j: "" };
-  /* E = écran ouvert : { l look, on onglet, debut, fin, i message } */
+  /* E = écran ouvert : { l look, vue "h" ou "q", on section, es { k, v } essai verrouillé, vus sections vues, debut, fin, ok } */
   let E = null;
   const zeni = (l, e, v) => {
     const s = ZJ.h(qzGuy0(e || ""), { look: l });
@@ -266353,109 +266854,227 @@ const ZJE = (() => {
   };
   const nouveaux = () => st.get("zj:nw", []) || [];
   const nomJeu = (id) => T((ALL.find((g) => g.id === id) || {}).n || id);
-  const cond = (x) => T(x.t, { n: x.but, x: x.jeu ? nomJeu(x.jeu) : "" }) + " (" + T("{a} sur {b}", { a: ZJ.avance(x), b: x.but }) + ")";
-  /* tous les choix d'une sorte : { v valeur, n nom, ok, x élément à gagner, ami } ; les plus proches d'être gagnés d'abord */
+  const but = (x) => T(x.t, { n: x.but, x: x.jeu ? nomJeu(x.jeu) : "" });
+  const part = (x) => (x.px ? Math.min(0.99, fl / x.px) : "passe" === x.par ? 0 : ZJ.avance(x) / x.but);
+  /* tous les choix d'une sorte : { v valeur, n nom, ok, x élément à gagner, ami } ; les plus proches d'être gagnés d'abord,
+     ceux du passe à la fin */
   function choix(k) {
     /* couleurs et étoiles numérotées : offertes, à gagner ou pas encore sorties, selon leur ligne dans ZJ.LISTE */
-    const num = (N, f) =>
-      N.map((n, i) => Object.assign({ v: i, n, ok: ZJ.ok(k, i), x: ZJ.item(k, i) }, f && f(n))).filter((o) => o.v === ZJ.look()[k] || (o.x ? ZJ.sorti(o.x) : "c" !== k || !RETIR.includes(o.v)));
-    const base = "c" === k ? num(COUL) : "e" === k ? num(ETO, (n) => ({ n: T("Étoile : {x}", { x: T(n).toLowerCase() }), dit: 1 })) : [{ v: "", n: ong(k)[2], ok: true }];
-    const L = base.concat("k" === k ? ZJ.amis().map((x) => ({ v: x.v, n: x.n, ok: ZJ.ok("k", x.v), ami: x })) : ZJ.visibles(k).filter((x) => !base.some((o) => o.x === x)).map((x) => ({ v: x.v, n: x.n, ok: ZJ.a(x.id), x })));
-    const part = (o) => (!o.x ? 0 : o.x.px ? Math.min(0.99, fl / o.x.px) : ZJ.avance(o.x) / o.x.but);
-    return L.filter((o) => o.ok).concat(L.filter((o) => !o.ok).sort((p, q) => part(q) - part(p)));
+    const num = (N) =>
+      N.map((n, i) => ({ v: i, n, ok: ZJ.ok(k, i), x: ZJ.item(k, i) })).filter((o) => o.v === ZJ.look()[k] || (o.x ? ZJ.sorti(o.x) || "passe" === o.x.par : "c" !== k || !RETIR.includes(o.v)));
+    const base = "c" === k ? num(COUL) : "e" === k ? num(ETO) : [{ v: "", n: ong(k)[2], ok: true }];
+    const L = base.concat(
+      "k" === k
+        ? ZJ.amis().map((x) => ({ v: x.v, n: x.n, ok: ZJ.ok("k", x.v), ami: x }))
+        : ZJ.visibles(k)
+            .concat(ZJ.enPasse(k))
+            .filter((x) => !base.some((o) => o.x === x))
+            .map((x) => ({ v: x.v, n: x.n, ok: ZJ.a(x.id), x })),
+    );
+    const rang = (o) => (!o.x ? 0 : "passe" === o.x.par ? -o.x.but : part(o.x));
+    return L.filter((o) => o.ok).concat(L.filter((o) => !o.ok).sort((p, q) => rang(q) - rang(p)));
   }
-  const nom = (o) => (o.dit ? o.n : T(o.n));
+  const nom = (o) => T(o.n);
+  const nomPack = (a) => T((window.PKS && PKS[a.pk] && PKS[a.pk].n) || "Pack");
+  /* comment l'avoir, en une phrase */
   const comment = (o) => {
     if (!o.ami) {
-      if (!o.x.px) return T("À gagner :") + " " + cond(o.x);
+      if (!o.x.px) return but(o.x);
       const p = ZJ.prix(o.x);
-      return p ? T("À acheter : {n} bulles (tu en as {a})", { n: p, a: FLX() }) : T("Dans le calendrier de l’avent, le 24 décembre");
+      return p ? T("À acheter : {n} bulles", { n: p }) : T("Dans le calendrier de l’avent, le 24 décembre");
     }
-    if (o.ami.pk) return T("Vient du {x}", { x: T((window.PKS && PKS[o.ami.pk] && PKS[o.ami.pk].n) || "Pack") });
+    if (o.ami.pk) return T("Vient du {x}", { x: nomPack(o.ami) });
     return o.ami.niv ? T("À adopter dans ton aquarium, dès le niveau {n}", { n: o.ami.niv }) : T("À adopter dans ton aquarium");
   };
-  /* élément choisi dans l'onglet ouvert, à vendre et payable maintenant */
-  const aVendre = () => {
-    const x = ZJ.item(E.on, E.l[E.on]),
-      p = x && !ZJ.ok(E.on, E.l[E.on]) && ZJ.sorti(x) ? ZJ.prix(x) : 0;
-    return p && fl >= p ? { x, p } : null;
+  /* où on en est, en deux mots, sous la vignette */
+  const compte = (o) => {
+    if (o.ami) return o.ami.pk ? T("Pack") : T("Niveau {n}", { n: o.ami.niv });
+    if (o.x.px) return ZJ.prix(o.x) ? ZJ.prix(o.x) + " 🫧" : T("24 déc.");
+    return "passe" === o.x.par ? T("Niveau {n}", { n: o.x.but }) : ZJ.avance(o.x) + " / " + o.x.but;
   };
-  const porte = () => ONG.every((g) => ZJ.ok(g[0], E.l[g[0]]));
+  const PASSE = () => `<span class="zj-pa"><svg viewBox="0 0 11 12" aria-hidden="true"><rect x="1" y="5" width="9" height="6.5" rx="1.6" fill="#4e2410"/><path d="M3 5V3.6a2.5 2.5 0 0 1 5 0V5" fill="none" stroke="#4e2410" stroke-width="1.6"/></svg>${T("Passe")}</span>`;
+  const bulle = (n) => (n ? `<span class="zj-bu"${n < 0 ? ` role="img" aria-label="${T("Nouveau")}"` : ""}>${n < 0 ? "" : n}</span>` : "");
+  const jauge = (a, b) =>
+    `<span class="zj-ja" role="img" aria-label="${T("{a} sur {b}", { a, b })}"><s><i style="width:${Math.min(100, (100 * a) / b).toFixed(1)}%"></i></s><u>${a} <small>/ ${b}</small></u></span>`;
 
-  function info() {
-    const o = choix(E.on).find((x) => x.v === E.l[E.on]);
-    if ("k" === E.on && !E.l.k)
-      return ZJ.amis().some((x) => ZJ.ok("k", x.v))
-        ? `<b>${T("Sans compagnon")}</b><span>${T("Choisis un animal marin de ton aquarium.")}</span>`
-        : `<b>${T("Pas encore de compagnon")}</b><span>${T("Adopte un animal marin dans ton aquarium : l’hippocampe arrive au niveau 5.")}</span>`;
-    return o ? `<b>${nom(o)}</b>${o.ok ? "" : `<span>${comment(o)}</span>`}` : "";
+  /* ---------- où gagner un objet : [mot du bouton, ce qu'il ouvre] ---------- */
+  function chemin(o) {
+    const tab = (v) => () => act.tab(v);
+    if (o.ami) return o.ami.pk ? null : ["Y aller", tab("aqua")];
+    const x = o.x || o;
+    if ("passe" === x.par || "bulles" === x.par) return null;
+    if ("avent" === x.par) return ZJ.prix(x) ? null : ["Y aller", () => act.adv()];
+    if ("tous" === x.cle) return ["Jouer", tab("games")];
+    if ("aqua" === x.cle) return ["Y aller", tab("aqua")];
+    if ("bravo" === x.cle) return ["Y aller", tab("soc")];
+    if ("mot" === x.cle) return ["Jouer", () => (act.tab("games"), act.wd())];
+    const id = { quiz: "quiz", peche: "peche", manche: "carcache", hockey: "airhockey" }[x.cle] || x.cle;
+    return ALL.some((g) => g.id === id) ? ["Jouer", () => act.open(id)] : null;
+  }
+  const bGo = (o) => {
+    const c = !E.debut && chemin(o);
+    return c ? `<button type="button" class="zj-go" data-zj="go" data-id="${o.ami ? "k_" + o.v : (o.x || o).id}">${T(c[0])}</button>` : "";
+  };
+
+  /* ---------- vue Habiller ---------- */
+  const essaye = () => (E.es ? choix(E.es.k).find((o) => o.v === E.es.v) : null);
+  function tuile(o, nw) {
+    const es = E.es && E.es.k === E.on,
+      on = es ? E.es.v === o.v : E.l[E.on] === o.v,
+      l = Object.assign({}, E.l, { [E.on]: o.v });
+    /* vignettes lisibles : sans l'objet tenu, l'effet ni le compagnon, sauf dans leur section */
+    ["h", "f", "k"].forEach((k) => k !== E.on && (l[k] = ""));
+    "ajkf".includes(E.on) || (l.a = "");
+    const pa = !o.ok && o.x && "passe" === o.x.par;
+    return `<button type="button" class="zj-v${o.ok ? "" : " non"}" data-zj="v" data-v="${o.v}" aria-pressed="${on}" aria-label="${nom(o)}${o.ok ? "" : ", " + comment(o)}">${zeni(l, "", cadre(E.on, o.v))}<b>${nom(o)}</b>${o.ok ? (o.x && nw.includes(o.x.id) ? bulle(-1) : "") : `<small>${compte(o)}</small>${pa ? PASSE() : CAD}`}</button>`;
   }
   function liste() {
     const nw = nouveaux(),
-      cadre = ong(E.on)[3];
-    return choix(E.on)
-      .map((o) => {
-        const l = Object.assign({}, E.l, { [E.on]: o.v });
-        /* vignettes lisibles : sans l'objet tenu, l'effet ni le compagnon, sauf dans leur onglet */
-        ["h", "f", "k"].forEach((k) => k !== E.on && (l[k] = ""));
-        "ajkf".includes(E.on) || (l.a = "");
-        return `<button type="button" class="zj-v${o.ok ? "" : " non"}" data-zj="v" data-v="${o.v}" aria-pressed="${E.l[E.on] === o.v}" aria-label="${nom(o)}${o.ok ? "" : ", " + comment(o)}">${zeni(l, "", cadre)}${o.ok ? (o.x && nw.includes(o.x.id) ? '<i class="zj-nw"></i>' : "") : CAD}</button>`;
-      })
-      .join("");
+      L = choix(E.on),
+      A = L.filter((o) => o.ok),
+      B = L.filter((o) => !o.ok),
+      vrai = (o) => "" !== o.v,
+      t = (o) => tuile(o, nw);
+    const aide = "k" === E.on && !A.some(vrai) ? `<p class="zj-ri">${T("Adopte un animal marin dans ton aquarium : l’hippocampe arrive au niveau 5.")}</p>` : "";
+    return `<h3>${T("À toi")}<small class="zj-nb">${T("{a} sur {b}", { a: A.filter(vrai).length, b: L.filter(vrai).length })}</small></h3><div class="zj-gr">${A.map(t).join("")}</div>${aide}${B.length ? `<h3>${T("À débloquer")}</h3><div class="zj-gr">${B.map(t).join("")}</div>` : ""}`;
+  }
+  /* barre du bas : la quête de l'objet essayé, sinon Classique, Au hasard et C'est lui */
+  function barre() {
+    const o = essaye();
+    if (!o)
+      return `<button type="button" data-zj="k" aria-label="${T("Zeni classique")}">${T("Classique")}</button><button type="button" data-zj="h">${T("Au hasard")}</button><button type="button" class="zj-ok" data-zj="ok">${T("C’est lui !")}</button>`;
+    const p = o.x && o.x.px ? ZJ.prix(o.x) : 0,
+      pa = o.x && "passe" === o.x.par,
+      j = o.ami || pa ? "" : p ? jauge(Math.min(fl, p), p) : o.x.px ? "" : jauge(ZJ.avance(o.x), o.x.but);
+    return `<div class="zj-qb"><span class="zj-qt"><b>${nom(o)}</b><em>${comment(o)}</em>${j}</span>${pa ? `<span class="zj-bi">${T("Bientôt")}</span>` : p ? (fl >= p ? `<button type="button" class="zj-go" data-zj="ach">${T("Acheter")}</button>` : "") : bGo(o)}</div>`;
+  }
+
+  /* ---------- vue Quêtes ---------- */
+  const vign = (k, v) => `<span class="zj-im">${zeni(Object.assign({}, VIDE, { [k]: v }), "", cadre(k, v))}</span>`;
+  const rang = (x) => {
+    const p = x.px ? ZJ.prix(x) : 0;
+    return `<div class="zj-q"><button type="button" class="zj-qv" data-zj="m" data-id="${x.id}" aria-label="${T("Essayer : {x}", { x: nom(x) })}">${vign(x.k, x.v)}</button><span class="zj-qt"><b>${nom(x)}</b><em>${comment({ x })}</em>${p ? jauge(Math.min(fl, p), p) : x.px ? "" : jauge(ZJ.avance(x), x.but)}</span>${p && fl >= p ? `<button type="button" class="zj-go" data-zj="m" data-id="${x.id}">${T("Voir")}</button>` : bGo(x)}</div>`;
+  };
+  /* un chemin : tous les objets d'une même progression, du plus proche au plus lointain, le prochain en évidence */
+  function route(cle, titre, ou) {
+    const L = ZJ.LISTE.filter((x) => x.cle === cle && "jeu" === x.par && ZJ.sorti(x))
+      .concat("aqua" === cle ? ZJ.enPasse() : [])
+      .sort((p, q) => p.but - q.but);
+    if (!L.length) return "";
+    const n = L[0].fait();
+    let av = 0,
+      su = 0;
+    const N = L.map((x) => {
+      const r = Math.max(0, Math.min(1, (n - av) / (x.but - av || 1))) * 100,
+        pa = "passe" === x.par,
+        ok = ZJ.a(x.id),
+        c = ok ? "ok" : pa ? "ps" : su ? "" : ((su = 1), "su");
+      av = x.but;
+      return `<button type="button" class="zj-nd ${c}" style="--r:${r.toFixed(0)}%" data-zj="m" data-id="${x.id}" aria-label="${nom(x)}, ${ok ? T("à toi") : but(x)}">${vign(x.k, x.v)}${pa && !ok ? PASSE() : ""}<b>${x.but}</b><span>${nom(x)}</span></button>`;
+    }).join("");
+    return `<h3>${titre}<small>${ou(n)}</small></h3><div class="zj-ro"><div class="zj-rt">${N}</div>${"aqua" === cle ? `<p class="zj-lg">${PASSE()}${T("Seulement avec le passe payant, bientôt")}</p>` : ""}</div>`;
+  }
+  function quetes() {
+    const Q = ZJ.LISTE.filter((x) => "jeu" === x.par && ZJ.sorti(x) && !ZJ.a(x.id)).sort((p, q) => part(q) - part(p) || p.but - q.but),
+      P = Q.slice(0, 3),
+      J = Q.filter((x) => !["tous", "aqua"].includes(x.cle) && !P.includes(x)),
+      B = ZJ.LISTE.filter((x) => x.px && ZJ.sorti(x) && !ZJ.a(x.id)),
+      li = (L) => `<div class="zj-li">${L.map(rang).join("")}</div>`;
+    const amis = ZJ.amis()
+      .map((x) => ({ v: x.v, n: x.n, ok: ZJ.ok("k", x.v), ami: x }))
+      .sort((p, q) => q.ok - p.ok);
+    return (
+      (P.length ? `<h3>${T(part(P[0]) >= 0.5 ? "Presque à toi" : "Pour commencer")}</h3>${P.map((x) => rang(x)).join("")}` : `<p class="zj-ri">${T("Tu as tout gagné. De nouveaux objets arriveront plus tard.")}</p>`) +
+      route("tous", T("Tous tes jeux"), (n) => T(n > 1 ? "{n} niveaux réussis" : "{n} niveau réussi", { n })) +
+      route("aqua", T("Ton aquarium"), (n) => T("niveau {n}", { n })) +
+      (J.length ? `<h3>${T("Dans un jeu")}</h3>${li(J)}` : "") +
+      (B.length ? `<h3>${T(B.some((x) => !ZJ.prix(x)) ? "Cadeau et boutique" : "Boutique")}</h3>${li(B)}` : "") +
+      `<h3>${T("Compagnons")}</h3><div class="zj-gr">${amis
+        .map((o) => `<button type="button" class="zj-v${o.ok ? "" : " non"}" data-zj="m" data-id="k_${o.v}" aria-label="${nom(o)}, ${o.ok ? T("à toi") : comment(o)}">${zeni(Object.assign({}, VIDE, { k: o.v }), "", cadre("k"))}<b>${nom(o)}</b><small>${o.ok ? T("Avec toi") : compte(o)}</small></button>`)
+        .join("")}</div>`
+    );
+  }
+
+  /* ---------- l'écran ---------- */
+  const q$ = (s) => document.querySelector("#zjo " + s);
+  /* une section vue n'a plus rien de nouveau, une fois quittée */
+  function vues() {
+    const L = nouveaux(),
+      R = L.filter((id) => !E.vus[(ZJ.de(id) || {}).k]);
+    R.length < L.length && st.set("zj:nw", R);
+    E.vus = {};
   }
   function dessine(haut) {
     const o = document.getElementById("zjo");
     if (!o || !E) return;
-    const c = o.querySelector(".zj-choix"),
+    const hab = "h" === E.vue,
+      c = q$(".zj-choix"),
       y = haut ? 0 : c.scrollTop,
-      L = choix(E.on),
       nw = nouveaux().map((id) => (ZJ.de(id) || {}).k),
-      t = o.querySelector(".zj-t");
-    o.querySelector(".zj-scene").innerHTML = zeni(E.l, E.ok || "", ZJ.cadre(E.l));
-    t.querySelectorAll("[role=tab]").forEach((b) => {
-      const on = b.dataset.v === E.on;
+      l = E.es ? Object.assign({}, E.l, { [E.es.k]: E.es.v }) : E.l;
+    q$(".zj-z").innerHTML = zeni(l, E.ok || "", "-50 -70 100 76");
+    o.querySelectorAll(".zj-ong button").forEach((b) => {
+      const on = b.dataset.vue === E.vue;
       b.setAttribute("aria-selected", on);
       b.tabIndex = on ? 0 : -1;
-      b.classList.toggle("nw", nw.includes(b.dataset.v));
-      /* l'onglet choisi reste visible, au milieu de la rangée */
-      on && haut && (t.scrollLeft = b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2);
+      "h" === b.dataset.vue && (b.querySelector("i").innerHTML = bulle(nw.length));
     });
-    c.dataset.on = E.on;
-    c.innerHTML = liste();
+    o.classList.toggle("zj-qu", !hab);
+    if (hab) {
+      E.vus[E.on] = 1;
+      const t = q$(".zj-t");
+      t.querySelectorAll("[role=tab]").forEach((b) => {
+        const on = b.dataset.v === E.on;
+        b.setAttribute("aria-selected", on);
+        b.tabIndex = on ? 0 : -1;
+        b.querySelector("i").innerHTML = !on && nw.includes(b.dataset.v) ? bulle(-1) : "";
+        /* la section choisie reste visible, au milieu de la rangée */
+        on && haut && (t.scrollLeft = b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2);
+      });
+      q$(".zj-b").innerHTML = barre();
+      q$(".zj-b").classList.toggle("qu", !!E.es);
+    }
+    c.innerHTML = hab ? liste() : quetes();
     c.scrollTop = y;
-    /* onglet ouvert : le choix en cours est à l'écran */
-    const ch = haut && c.querySelector('[aria-pressed="true"]');
-    ch && ch.offsetTop - c.offsetTop + ch.offsetHeight > c.clientHeight && (c.scrollTop = ch.offsetTop - c.offsetTop - (c.clientHeight - ch.offsetHeight) / 2);
-    o.querySelector(".zj-info").innerHTML = info();
-    o.querySelector(".zj-nb").textContent = L.filter((x) => x.ok && "" !== x.v).length + "/" + L.filter((x) => "" !== x.v).length;
-    const av = aVendre();
-    o.querySelector(".zj-ok").dataset.zj = av ? "ach" : "ok";
-    o.querySelector(".zj-ok").textContent = av ? T("Acheter · {n} 🫧", { n: av.p }) : porte() ? T("C’est lui !") : T("Garder sans");
+    /* le choix en cours est à l'écran, au-dessus de la barre du bas */
+    const ch = hab && c.querySelector('[aria-pressed="true"]');
+    if (ch) {
+      const d = ch.getBoundingClientRect().bottom - c.getBoundingClientRect().bottom + 38;
+      d > 0 && (c.scrollTop += d);
+    }
+    hab ||
+      c.querySelectorAll(".zj-rt").forEach((r) => {
+        const s = r.querySelector(".su") || r.lastElementChild;
+        haut && s && (r.scrollLeft = s.offsetLeft - (r.clientWidth - s.offsetWidth) / 2);
+      });
   }
   function ouvrir(p) {
     fermer();
-    ZJ.verifier();
-    const l = ZJ.look();
-    E = Object.assign({ l, on: "c" }, p);
+    const g = ZJ.verifier();
+    g.length && st.set("zj:nw", nouveaux().concat(g));
+    const nw = nouveaux().map((id) => (ZJ.de(id) || {}).k);
+    E = Object.assign({ l: ZJ.look(), vue: "h", on: (ONG.find((g) => nw.includes(g[0])) || ONG[0])[0], es: null, vus: {} }, p);
     const o = document.createElement("div");
-    o.className = "sfr zjo";
+    o.className = "sfr zjo" + (E.debut ? " zj-deb" : "");
     o.id = "zjo";
     o.setAttribute("role", "dialog");
     o.setAttribute("aria-modal", "true");
     o.setAttribute("aria-labelledby", "zjh");
-    o.innerHTML = `<div class="zj-c">${E.debut ? "" : `<button type="button" class="zj-x" data-zj="x" aria-label="${T("Fermer")}">✕</button>`}
-<div class="zj-h"><div class="zj-scene" aria-hidden="true"></div><div class="zj-tx"><h2 id="zjh">${T("Ton Zeni")}</h2><p class="zj-info" aria-live="polite"></p></div><small class="zj-nb"></small></div>
-<div class="zj-p"><div class="zj-t" role="tablist">${ONG.map((g) => `<button type="button" role="tab" data-zj="t" data-v="${g[0]}" aria-selected="false">${T(g[1])}</button>`).join("")}</div>
-<div class="zj-choix"></div>
-<div class="zj-b"><button type="button" data-zj="k" aria-label="${T("Zeni classique")}">${T("Classique")}</button><button type="button" data-zj="h">${T("Au hasard")}</button><button type="button" class="zj-ok" data-zj="ok"></button></div></div></div>`;
+    const vue = (v, n) => `<button type="button" role="tab" data-zj="vue" data-vue="${v}" aria-selected="false">${T(n)}<i></i></button>`;
+    o.innerHTML = `<div class="zj-c"><div class="zj-scene"><div class="zj-ma"><img src="${ZMAISON()}" alt=""><div class="zj-z" aria-hidden="true"></div></div><h2 id="zjh">${T(E.debut ? "Ton Zeni" : "Chez Zeni")}</h2>${E.debut ? "" : `<button type="button" class="zj-x" data-zj="x" aria-label="${T("Fermer")}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15"/></svg></button>`}</div>
+${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vue("q", "Quêtes")}</div>`}
+<div class="zj-t" role="tablist" aria-label="${T("Sections")}">${ONG.map((g) => `<button type="button" role="tab" data-zj="t" data-v="${g[0]}" aria-selected="false">${vign(g[0], g[4])}${T(g[1])}<i></i></button>`).join("")}</div>
+<div class="zj-choix"></div><div class="zj-b" aria-live="polite"></div></div>`;
     o.addEventListener("click", clic);
-    o.querySelector(".zj-t").addEventListener("keydown", (e) => {
-      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (!d || !E) return;
+    o.addEventListener("keydown", (e) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key],
+        b = d && e.target.closest("[role=tab]");
+      if (!b || !E) return;
       e.preventDefault();
-      E.on = ONG[(ONG.findIndex((g) => g[0] === E.on) + d + ONG.length) % ONG.length][0];
+      if (b.dataset.vue) E.vue = "h" === E.vue ? "q" : "h";
+      else ((E.on = ONG[(ONG.findIndex((g) => g[0] === E.on) + d + ONG.length) % ONG.length][0]), (E.es = null));
       dessine(1);
-      o.querySelector('[aria-selected="true"]').focus({ preventScroll: !0 });
+      q$((b.dataset.vue ? ".zj-ong" : ".zj-t") + ' [aria-selected="true"]').focus({ preventScroll: !0 });
     });
     document.body.appendChild(o);
     dessine(1);
@@ -266468,16 +267087,30 @@ const ZJE = (() => {
       v = b.dataset.v;
     e.stopPropagation();
     E.ok = "";
-    if ("t" === k) return (E.on = v), dessine(1);
+    if ("vue" === k) return (E.vue = b.dataset.vue), (E.es = null), dessine(1);
+    if ("t" === k) return (E.on = v), (E.es = null), dessine(1);
+    if ("m" === k) {
+      /* depuis les quêtes : l'objet, essayé sur Zeni dans sa section */
+      const am = /^k_/.test(b.dataset.id),
+        x = am ? null : ZJ.de(b.dataset.id),
+        kk = am ? "k" : x.k,
+        w = am ? b.dataset.id.slice(2) : x.v;
+      ((E.vue = "h"), (E.on = kk), (E.es = null));
+      ZJ.ok(kk, w) ? (E.l = Object.assign({}, E.l, { [kk]: w })) : (E.es = { k: kk, v: w });
+      dessine(1);
+      const n = q$('.zj-v[aria-pressed="true"]');
+      return void (n && n.focus({ preventScroll: !0 }));
+    }
     if ("v" === k) {
       const w = "c" === E.on || "e" === E.on ? +v : v,
         it = ZJ.item(E.on, w);
-      E.l = Object.assign({}, E.l, { [E.on]: w });
+      if (ZJ.ok(E.on, w)) ((E.l = Object.assign({}, E.l, { [E.on]: w })), (E.es = null));
+      else E.es = E.es && E.es.v === w ? null : { k: E.on, v: w };
       it && nouveaux().includes(it.id) && st.set("zj:nw", nouveaux().filter((x) => x !== it.id));
       /* content de son nouveau choix ; pas avec un objet en mains : il le lâcherait en levant les bras */
-      E.ok = "cem".includes(E.on) || E.l.h || !ZJ.ok(E.on, w) || !w ? "" : "ok";
+      E.ok = "cem".includes(E.on) || E.l.h || E.es || !w ? "" : "ok";
       dessine();
-      const n = document.querySelector('#zjo .zj-v[aria-pressed="true"]');
+      const n = q$(`.zj-v[data-v="${v}"]`);
       return void (n && n.focus({ preventScroll: !0 }));
     }
     if ("h" === k) {
@@ -266489,27 +267122,42 @@ const ZJE = (() => {
         Math.random() < P[g] && (E.l[g] = L[Math.floor(Math.random() * L.length)].v);
       });
       E.ok = E.l.h ? "" : "ok";
-      return dessine();
-    }
-    if ("k" === k) return (E.l = Object.assign({}, VIDE)), dessine();
-    if ("ach" === k) {
-      const av = aVendre();
-      av && ZJ.acheter(av.x) && ((E.ok = E.l.h ? "" : "ok"), vib && vib(15));
       dessine();
-      return void document.querySelector("#zjo .zj-ok").focus({ preventScroll: !0 });
+      return void q$('[data-zj="h"]').focus({ preventScroll: !0 });
     }
-    if ("ok" === k) {
-      ONG.forEach(([g]) => ZJ.ok(g, E.l[g]) || (E.l = Object.assign({}, E.l, { [g]: VIDE[g] })));
-      return valider();
+    if ("k" === k) return (E.l = Object.assign({}, VIDE)), dessine(), void q$('[data-zj="k"]').focus({ preventScroll: !0 });
+    if ("ach" === k) {
+      const o = essaye();
+      if (o && o.x && ZJ.acheter(o.x)) {
+        E.l = Object.assign({}, E.l, { [E.es.k]: E.es.v });
+        E.es = null;
+        E.ok = E.l.h ? "" : "ok";
+        vib && vib(15);
+      }
+      dessine();
+      const n = q$(".zj-ok");
+      return void (n && n.focus({ preventScroll: !0 }));
     }
+    if ("go" === k) {
+      const id = b.dataset.id,
+        c = chemin(/^k_/.test(id) ? { ami: ZJ.amis().find((x) => x.id === id) } : ZJ.de(id));
+      return void (c && (garder(), fermer(), rafraichir(), c[1]()));
+    }
+    if ("ok" === k) return valider();
     "x" === k && retour();
+  }
+  /* garde le look choisi, sans ce qui n'est pas à lui ; renvoie vrai s'il a changé */
+  function garder() {
+    ONG.forEach(([g]) => ZJ.ok(g, E.l[g]) || (E.l = Object.assign({}, E.l, { [g]: VIDE[g] })));
+    const ch = ZJ.pid(E.l) !== ZJ.pid();
+    st.set("zj:vu", 1);
+    (ch || st.get("zj:l", null)) && st.set("zj:l", ZJ.propre(E.l));
+    return ch;
   }
   function valider() {
     const f = E.fin,
       deb = E.debut,
-      ch = ZJ.pid(E.l) !== ZJ.pid();
-    st.set("zj:vu", 1);
-    (ch || st.get("zj:l", null)) && st.set("zj:l", ZJ.propre(E.l));
+      ch = garder();
     fermer();
     rafraichir();
     try {
@@ -266521,11 +267169,32 @@ const ZJE = (() => {
   function fermer() {
     const o = document.getElementById("zjo");
     o && o.remove();
+    E && vues();
     E = null;
+    majBouton();
   }
   /* bouton retour du téléphone et ✕ : on ferme sans rien changer ; avant le prologue, il faut choisir  */
   const retour = () => {
     E && !E.debut && fermer();
+  };
+
+  /* ---------- bouton de la page Jeux, à droite de Bouteilles à la mer (dessin du bouton : shared/cartes/bouton-jeux.css) ---------- */
+  function bouton() {
+    let p = null;
+    try {
+      p = ZJ.LISTE.filter((x) => "jeu" === x.par && ZJ.sorti(x) && !ZJ.a(x.id)).sort((a, b) => part(b) - part(a) || a.but - b.but)[0];
+    } catch (e) {}
+    const n = st.get("zj:vu", 0) ? nouveaux().length : 0,
+      so = p ? `<span>${nom(p)}</span> ${ZJ.avance(p)}/${p.but}` : `<span>${T("Habiller · Quêtes")}</span>`;
+    return `<button class="ctb zjb" data-a="zjO" aria-label="${T("Chez Zeni")}${n ? ", " + T("{n} nouveautés pour ton Zeni", { n }) : ""}"><span class="ctb-hub" aria-hidden="true">${zeni(Object.assign(ZJ.look(), { k: "", f: "" }), "", "-24 -66 48 66")}</span><span class="ctb-tx"><b>${T("Chez Zeni")}</b><small>${so}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
+  }
+  function majBouton() {
+    const b = document.querySelector("#app .zjb");
+    b && (b.outerHTML = bouton());
+  }
+  window.zjRangee = () => {
+    const c = window.ctBouton ? ctBouton() : "";
+    return `<div class="zjr${c ? "" : " seul"}">${c}${bouton()}</div>`;
   };
   /* Zeni sur la carte de l'histoire : la carte est gardée d'une ouverture à l'autre, on remet seulement son dessin */
   function rafraichir() {
@@ -266589,6 +267258,7 @@ const ZJE = (() => {
         st.set("zj:nw", nouveaux().concat(L));
         /* pas encore vu l'écran : les éléments déjà mérités y attendent, sans annonce */
         st.get("zj:vu", 0) && (att = att.concat(L));
+        majBouton();
       }
       annoncer();
     }, 1500);
@@ -266621,9 +267291,13 @@ const ZJE = (() => {
       return r;
     };
     voir();
+    /* inclus en fin de page : l’accueil a pu être dessiné sans le bouton */
+    try {
+      cur === null && document.querySelector(".tile") && !document.querySelector(".zjb") && home();
+    } catch (e) {}
     setTimeout(inviter, 3500);
   }, 600);
-  return { ouvrir, avant, retour, rafraichir, inviter };
+  return { ouvrir, avant, retour, rafraichir, inviter, chemin };
 })();
 window.ZJE = ZJE;
 </script><style id="srecc">/* Histoire en reconstruction (v1794) : chantier sous l'eau à la place de la carte */

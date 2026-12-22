@@ -307,7 +307,7 @@ setTimeout(
       },
       advZeni: () => {
         act.advX();
-        act.zjO();
+        ZJE.ouvrir({ on: "a" });
       },
       advFw: () => advFw(),
     }),

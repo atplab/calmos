@@ -69,12 +69,13 @@ const ZJ = (() => {
   const val = (k, id) =>
     "number" == typeof id ? id : "c" === k ? ZPAL.corps.length + ZPLUS.couleurs.findIndex((x) => x.id === id) : "e" === k ? ZPAL.etoiles.length + ZPLUS.antennes.findIndex((x) => x.id === id) : id;
   /* une ligne : sorte, id, nom, façon, nombre, endroit (accessoires). Façons : "offert", une clé de COND ou un jeu,
-     "bulles" (nombre = prix), "avent" (case du 24 décembre, sinon ce prix), "passe" (pas encore en vente),
+     "bulles" (nombre = prix), "avent" (case du 24 décembre, sinon ce prix), "passe" (niveau de l’aquarium et passe payant, pas encore en vente : montré verrouillé dans « Chez Zeni »),
      "autre" (but à coder à sa sortie, écrit à côté), "tard" (mis de côté par lui). */
   const x_ = (k, id, n, t, but, ou) => {
-    const o = { k, v: val(k, id), id: "a" === k ? id : k + "_" + id, n };
+    const o = { k, v: val(k, id), id: "a" === k ? id : k + "_" + id, n, cle: t };
     ou && (o.ou = ou);
-    if (["offert", "passe", "autre", "tard"].includes(t)) return Object.assign(o, { par: t });
+    if ("passe" === t) return Object.assign(o, { par: t, but, t: "Niveau {n} de l’aquarium, avec le passe payant", fait: aqua });
+    if (["offert", "autre", "tard"].includes(t)) return Object.assign(o, { par: t });
     if ("bulles" === t || "avent" === t) return Object.assign(o, { par: t, px: but });
     const c = COND[t];
     return Object.assign(o, { par: "jeu", but, t: c ? c[0] : "{n} niveaux dans {x}", fait: c ? c[1] : () => nivJeu(t) }, c ? {} : { jeu: t });
@@ -116,8 +117,8 @@ const ZJ = (() => {
     x_("a", "cire", "Ciré jaune", "tard", 0, "tete"),
     x_("a", "pull", "Pull tricoté", "tard", 0, "corps"),
     x_("a", "magicien", "Chapeau de magicien", "tard", 0, "tete"),
-    x_("a", "ailes", "Ailes de papillon", "passe", 0, "dos"), /* passe, niveau 13 */
-    x_("a", "astronaute", "Casque d’astronaute", "aqua", 35, "tete"), /* avec aussi « avec le passe » écrit : à confirmer */
+    x_("a", "ailes", "Ailes de papillon", "passe", 13, "dos"),
+    x_("a", "astronaute", "Casque d’astronaute", "passe", 35, "tete"),
     x_("a", "scaphandre", "Scaphandre en cuivre", "peche", 60, "tete"),
     x_("a", "sirene", "Queue de sirène", "aqua", 25, "corps"),
     x_("c", 1, "Menthe", "tous", 20),
@@ -136,8 +137,8 @@ const ZJ = (() => {
     x_("c", "barbe", "Barbe à papa", "tous", 500),
     x_("c", "nuit", "Nuit étoilée", "galac", 50),
     x_("c", "couchant", "Coucher de soleil", "planetes", 50),
-    x_("c", "aurore", "Aurore boréale", "passe"),
-    x_("c", "arcenciel", "Arc-en-ciel", "passe"), /* passe, niveau 50 */
+    x_("c", "aurore", "Aurore boréale", "passe", 40), /* niveau choisi par moi */
+    x_("c", "arcenciel", "Arc-en-ciel", "passe", 50),
     x_("c", "or", "Or", "tous", 1000),
     x_("m", "pois", "Pois", "tous", 60),
     x_("m", "rayures", "Rayures", "canal", 100),
@@ -152,12 +153,12 @@ const ZJ = (() => {
     x_("e", 3, "Étoile verte", "tous", 70),
     x_("e", 4, "Étoile violette", "tous", 90),
     x_("e", 5, "Étoile orange", "tous", 130),
-    x_("e", 6, "Étoile argentée", "passe"),
+    x_("e", 6, "Étoile argentée", "passe", 10), /* niveau choisi par moi */
     x_("e", 7, "Étoile rouge", "tous", 220),
     x_("e", "lune", "Lune", "medit", 10),
     x_("e", "coeur", "Cœur", "demenage", 22), /* 30 ; 22 niveaux */
     x_("e", "goutte", "Goutte", "canal", 150),
-    x_("e", "cerisier", "Fleur de cerisier", "passe"), /* passe, niveau 25 */
+    x_("e", "cerisier", "Fleur de cerisier", "passe", 25),
     x_("e", "flocon", "Flocon", "neige", 15),
     x_("e", "soleil", "Soleil", "mots", 50),
     x_("e", "lanterne", "Lanterne en papier", "tard"), /* à partir du 1er février, il décidera */
@@ -182,7 +183,7 @@ const ZJ = (() => {
     x_("j", "chat", "Moustaches de chat", "demenage", 15),
   ];
   /* Sorties : seuls ces éléments (et les compagnons) existent pour les joueurs ; les autres attendent leur tour,
-     cachés et sans annonce. Pour une nouvelle sortie, ajouter les id ici. L'étoile argentée attend le passe. */
+     cachés et sans annonce. Pour une nouvelle sortie, ajouter les id ici. Ceux du passe se voient dans « Chez Zeni », verrouillés (enPasse). */
   const SORTIS = new Set(
     (
       "c_1 c_2 c_3 c_4 c_5 c_7 c_lavande c_cerise c_ocean c_foret c_citron c_barbe c_or " +
@@ -191,6 +192,8 @@ const ZJ = (() => {
     ).split(" "),
   );
   const sorti = (x) => SORTIS.has(x.id);
+  /* objets du passe payant : visibles et essayables dans « Chez Zeni », jamais gagnés tant que le passe n’est pas en vente */
+  const enPasse = (k) => LISTE.filter((x) => "passe" === x.par && (!k || k === x.k));
   const de = (id) => LISTE.find((x) => x.id === id);
   /* élément choisi dans un look : item("c", 14) ; rien pour Blanc et l’étoile dorée, toujours offerts */
   const item = (k, v) => LISTE.find((x) => x.k === k && x.v === v);
@@ -543,6 +546,6 @@ const ZJ = (() => {
     } catch (e) {}
   };
 
-  return { LISTE, de, item, ok, amis, espece, visibles, sorti, SORTIS, donner, prix, acheter, bravos, bravosProfil, look, propre, classique, pid, lire, teinte, eclat, a, avance, verifier, gagnes, h, cadre, canvas };
+  return { enPasse, LISTE, de, item, ok, amis, espece, visibles, sorti, SORTIS, donner, prix, acheter, bravos, bravosProfil, look, propre, classique, pid, lire, teinte, eclat, a, avance, verifier, gagnes, h, cadre, canvas };
 })();
 window.ZJ = ZJ;
