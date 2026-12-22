@@ -203,7 +203,7 @@ def controle(f, e, s, t, lang, T, k):
         if o2 >= 0.75 and o2 >= a2 + 0.2: W, h = W2, h2
         elif not h: return "rien reconnu", h
         else: return f"ne ressemble pas à sa réponse ({own:.2f} contre {autres:.2f}, avec indice {o2:.2f} contre {a2:.2f})", h + " | " + h2
-    elif own < 0.6: return f"question mal reconnue ({own:.2f})", h
+    if not k and own < 0.6: return f"question mal reconnue ({own:.2f})", h
     if len(norme(h)) > 1.5 * len(norme(T[k])) + 6: return "mots en trop", h
     # rien après le dernier mot : de l'énergie plus de 0,35 s après sa fin = son en trop
     fin_mot = s + max(0.0, W[-1][2] - 0.3)
