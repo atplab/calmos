@@ -14,11 +14,11 @@ const ZJE = (() => {
 
   function info() {
     if (E.i) return E.i;
-    if ("c" === E.on) return T(COUL[E.l.c]);
-    if ("e" === E.on) return T("Étoile : {x}", { x: T(ETO[E.l.e]).toLowerCase() });
+    if ("c" === E.on) return `<b>${T(COUL[E.l.c])}</b>`;
+    if ("e" === E.on) return `<b>${T("Étoile : {x}", { x: T(ETO[E.l.e]).toLowerCase() })}</b>`;
     const x = ZJ.de(E.l.a);
-    if (!x) return T("Sans accessoire");
-    return ZJ.a(x.id) ? T(x.n) : `<b>${T(x.n)}</b><span>${T("À gagner :")} ${cond(x)}</span>`;
+    if (!x) return `<b>${T("Sans accessoire")}</b>`;
+    return ZJ.a(x.id) ? `<b>${T(x.n)}</b>` : `<b>${T(x.n)}</b><span>${T("À gagner :")} ${cond(x)}</span>`;
   }
   function liste() {
     const v = (k, val, nom, l, plus = "", cl = "") =>
@@ -47,11 +47,12 @@ const ZJE = (() => {
       ok = ZJ.a(E.l.a);
     o.querySelector(".zj-scene").innerHTML = zeni(E.l, E.ok || "");
     o.querySelectorAll("[role=tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.v === E.on));
+    c.dataset.on = E.on;
     c.innerHTML = liste();
     c.scrollTop = y;
     o.querySelector(".zj-info").innerHTML = info();
     o.querySelector(".zj-nb").textContent = L.filter((x) => ZJ.a(x.id)).length + "/" + L.length;
-    o.querySelector(".zj-ok").textContent = ok ? T("C’est lui !") : T("Garder sans l’accessoire");
+    o.querySelector(".zj-ok").textContent = ok ? T("C’est lui !") : T("Garder sans");
   }
   function ouvrir(p) {
     fermer();
@@ -66,12 +67,10 @@ const ZJE = (() => {
     o.setAttribute("aria-labelledby", "zjh");
     const tab = (k, t, x = "") => `<button type="button" role="tab" data-zj="t" data-v="${k}" aria-selected="false">${T(t)}${x}</button>`;
     o.innerHTML = `<div class="zj-c">${E.debut ? "" : `<button type="button" class="zj-x" data-zj="x" aria-label="${T("Fermer")}">✕</button>`}
-<div class="zj-h"><h2 id="zjh">${T("Ton Zeni")}</h2><p>${T("C’est lui qui t’accompagnera partout dans Calmos.")}</p></div>
-<div class="zj-scene" aria-hidden="true"></div>
+<div class="zj-h"><div class="zj-scene" aria-hidden="true"></div><div class="zj-tx"><h2 id="zjh">${T("Ton Zeni")}</h2><p class="zj-info" aria-live="polite"></p></div></div>
 <div class="zj-p"><div class="zj-t" role="tablist">${tab("c", "Couleur")}${tab("e", "Étoile")}${tab("a", "Accessoire", ' <small class="zj-nb"></small>')}</div>
-<div class="zj-choix"></div><p class="zj-info" aria-live="polite"></p>
-<div class="zj-b"><button type="button" data-zj="h">${T("Au hasard")}</button><button type="button" class="zj-ok" data-zj="ok"></button></div>
-<button type="button" class="zj-l" data-zj="k">${T(E.debut ? "Garder le Zeni classique" : "Revenir au Zeni classique")}</button></div></div>`;
+<div class="zj-choix"></div>
+<div class="zj-b"><button type="button" data-zj="k" aria-label="${T("Zeni classique")}">${T("Classique")}</button><button type="button" data-zj="h">${T("Au hasard")}</button><button type="button" class="zj-ok" data-zj="ok"></button></div></div></div>`;
     o.addEventListener("click", clic);
     document.body.appendChild(o);
     dessine(1);
@@ -106,7 +105,7 @@ const ZJE = (() => {
     if ("k" === k) {
       E.l = { c: 0, e: 0, a: "" };
       E.garde = "";
-      return E.debut ? valider() : dessine();
+      return dessine();
     }
     if ("ok" === k) return ZJ.a(E.l.a) || (E.l = Object.assign({}, E.l, { a: "" })), valider();
     "x" === k && retour();
@@ -121,7 +120,7 @@ const ZJE = (() => {
     rafraichir();
     try {
       ch && !deb && shToast(T("Voici ton nouveau Zeni !"));
-      ch && !deb && "soc" === cur && socRefresh();
+      ch && !deb && document.getElementById("soc") && ((SO.h = ""), socRefresh());
     } catch (e) {}
     f && f();
   }
@@ -130,7 +129,7 @@ const ZJE = (() => {
     o && o.remove();
     E = null;
   }
-  /* bouton retour du téléphone et ✕ : on ferme sans rien changer ; avant le prologue, il faut choisir (ou « classique ») */
+  /* bouton retour du téléphone et ✕ : on ferme sans rien changer ; avant le prologue, il faut choisir  */
   const retour = () => {
     E && !E.debut && fermer();
   };

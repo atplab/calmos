@@ -1,12 +1,11 @@
 /* Anglais : le Zeni du joueur (shared/ui/zeni-joueur.js, zeni-ecran.js). */
 Object.assign(LANGUES.en.mots, {
   "Ton Zeni": "Your Zeni", "Mon Zeni": "My Zeni", "Le mien": "Mine", "Changer mon Zeni": "Change my Zeni",
-  "C’est lui qui t’accompagnera partout dans Calmos.": "This is who will keep you company all over Calmos.",
   "Il t’accompagne dans les jeux et les histoires.": "Your companion in the games and stories.",
   "Changer sa couleur, son étoile et son accessoire": "Change its color, star and accessory",
   "Couleur": "Color", "Étoile": "Star", "Accessoire": "Accessory", "Étoile : {x}": "Star: {x}", "Sans accessoire": "No accessory",
-  "Au hasard": "Surprise me", "C’est lui !": "That’s the one!", "Garder sans l’accessoire": "Keep without the accessory",
-  "Garder le Zeni classique": "Keep the classic Zeni", "Revenir au Zeni classique": "Back to the classic Zeni", "Voici ton nouveau Zeni !": "Here’s your new Zeni!",
+  "C’est lui !": "That’s the one!", "Garder sans": "Keep without it", "Classique": "Classic", "Zeni classique": "Classic Zeni",
+  "Voici ton nouveau Zeni !": "Here’s your new Zeni!",
   "Crée ton Zeni": "Create your Zeni", "Créer mon Zeni": "Create my Zeni",
   "Choisis sa couleur, son étoile et son accessoire. Il te suivra dans les jeux et les histoires.": "Choose its color, star and accessory. It will follow you through the games and stories.",
   "Tu peux le changer quand tu veux dans les Réglages.": "You can change it anytime in Settings.",

@@ -36542,12 +36542,11 @@ Object.assign(LANGUES.en.mots, {
 /* Anglais : le Zeni du joueur (shared/ui/zeni-joueur.js, zeni-ecran.js). */
 Object.assign(LANGUES.en.mots, {
   "Ton Zeni": "Your Zeni", "Mon Zeni": "My Zeni", "Le mien": "Mine", "Changer mon Zeni": "Change my Zeni",
-  "C’est lui qui t’accompagnera partout dans Calmos.": "This is who will keep you company all over Calmos.",
   "Il t’accompagne dans les jeux et les histoires.": "Your companion in the games and stories.",
   "Changer sa couleur, son étoile et son accessoire": "Change its color, star and accessory",
   "Couleur": "Color", "Étoile": "Star", "Accessoire": "Accessory", "Étoile : {x}": "Star: {x}", "Sans accessoire": "No accessory",
-  "Au hasard": "Surprise me", "C’est lui !": "That’s the one!", "Garder sans l’accessoire": "Keep without the accessory",
-  "Garder le Zeni classique": "Keep the classic Zeni", "Revenir au Zeni classique": "Back to the classic Zeni", "Voici ton nouveau Zeni !": "Here’s your new Zeni!",
+  "C’est lui !": "That’s the one!", "Garder sans": "Keep without it", "Classique": "Classic", "Zeni classique": "Classic Zeni",
+  "Voici ton nouveau Zeni !": "Here’s your new Zeni!",
   "Crée ton Zeni": "Create your Zeni", "Créer mon Zeni": "Create my Zeni",
   "Choisis sa couleur, son étoile et son accessoire. Il te suivra dans les jeux et les histoires.": "Choose its color, star and accessory. It will follow you through the games and stories.",
   "Tu peux le changer quand tu veux dans les Réglages.": "You can change it anytime in Settings.",
@@ -119720,7 +119719,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2045 · gs1298";
+const APPV = "v2046 · gs1299";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -253674,6 +253673,8 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     h += `<div class="pt-id"><div class="pt-gb pt-mgb"><span class="pt-gav">${avatar(SO.uid, { av: d.av }, " g pt-mav", d.pf)}</span>${barque(d.bc, 0)}<i class="pt-eau" style="top:${84 - 26 + 70 * 0.78}px"></i></div></div>`;
     /* pseudo */
     h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2"><label for="pt-nm">Mon pseudo</label></h2><input class="pt-min" id="pt-nm" type="text" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done" value="${esc2(d.nm)}" placeholder="Ton pseudo"><small class="pt-mnote">20 caractères au plus · visible par tes amis</small></section>`;
+    /* le Zeni du joueur (shared/ui/zeni-ecran.js) */
+    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Mon Zeni</h2><div class="pt-gl pt-mph"><span class="pt-mch pt-mzj" aria-hidden="true">${qzGuy("")}</span><div class="pt-mpb"><button class="pt-gal pt-mlab" data-a="zjO">Changer mon Zeni</button><small class="pt-mnote">Il t’accompagne dans les jeux et les histoires.</small></div></div></section>`;
     /* photo : Photo ou Poisson */
     const tab = (k, t) => `<button role="tab" class="pt-mtab${d.tab === k ? " on" : ""}" aria-selected="${d.tab === k}" data-a="ptMt" data-v="${k}">${t}</button>`;
     h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Ma photo</h2><div class="pt-mtabs" role="tablist">${tab("p", "Photo")}${tab("f", "Poisson")}</div>`;
@@ -253699,8 +253700,6 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       }).join("")}</div><small class="pt-mnote">Les poissons de tes aquariums. Le poisson rouge est celui de tout le monde.</small>`;
     }
     h += `</section>`;
-    /* le Zeni du joueur (shared/ui/zeni-ecran.js) */
-    h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Mon Zeni</h2><div class="pt-gl pt-mph"><span class="pt-mch pt-mzj" aria-hidden="true">${qzGuy("")}</span><div class="pt-mpb"><button class="pt-gal pt-mlab" data-a="zjO">Changer mon Zeni</button><small class="pt-mnote">Il t’accompagne dans les jeux et les histoires.</small></div></div></section>`;
     /* arrière-plan : vignette d'un aquarium débloqué */
     h += `<section class="pt-msec"><h2 class="pt-h2 pt-mh2">Arrière-plan</h2><div class="pt-mfd">${Q.map((q) => {
       const on = q.v === d.pf,
@@ -265310,21 +265309,31 @@ body.calm:has(#app .rg2) {
   display: flex;
   flex-direction: column;
 }
+/* en haut : Zeni à gauche, le titre et le nom du choix à droite ; tout le reste de la hauteur va à la grille */
 .zj-h {
-  text-align: center;
-  padding: 4px 44px 0;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 12px;
 }
 .zj-h h2 {
-  margin: 0;
-  font-size: 27px;
+  margin: 0 40px 6px 0;
+  font-size: 25px;
   line-height: 1.1;
   color: #fff;
 }
-.zj-h p {
-  margin: 4px 0 0;
+.zj-info {
+  margin: 0;
+  min-height: 63px;
   font-size: 15px;
   line-height: 1.35;
-  color: #cfe8f7;
+  color: #dff0fa;
+}
+.zj-info b {
+  display: block;
+  font-size: 17px;
+  color: #ffe9a6;
 }
 .zjo button {
   font: inherit;
@@ -265350,12 +265359,10 @@ body.calm:has(#app .rg2) {
   font-weight: 800;
 }
 .zj-scene {
-  flex: 1 1 200px;
-  min-height: 110px;
-  max-height: 270px;
+  height: clamp(112px, 20dvh, 176px);
   display: grid;
   place-items: center;
-  margin: 6px 0 10px;
+  margin: 0 0 10px;
 }
 .zj-scene svg {
   height: 100%;
@@ -265373,7 +265380,7 @@ body:not(.calm) .zj-scene svg {
   }
 }
 .zj-p {
-  flex: 2 1 330px;
+  flex: 1 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -265410,14 +265417,19 @@ body:not(.calm) .zj-scene svg {
   overscroll-behavior: contain;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-auto-rows: clamp(84px, calc((100% - 24px) / 3), 136px);
   align-content: start;
-  margin: 10px 0 6px;
+  gap: 8px;
+  margin: 8px 0;
   padding: 3px;
+}
+.zj-choix[data-on="a"] {
+  grid-auto-rows: 88px;
 }
 .zjo .zj-v {
   position: relative;
-  height: 84px;
+  height: 100%;
+  min-height: 0;
   padding: 5px 4px 4px;
   border-radius: 16px;
   background: rgba(8, 32, 54, 0.6);
@@ -265453,29 +265465,17 @@ body:not(.calm) .zj-scene svg {
   border-radius: 50%;
   background: #ff7a9c;
 }
-.zj-info {
-  margin: 0 0 8px;
-  min-height: 42px;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  font-size: 15px;
-  line-height: 1.35;
-  color: #dff0fa;
-}
-.zj-info b {
-  display: block;
-}
 .zj-b {
   display: grid;
-  grid-template-columns: 1fr 1.6fr;
+  grid-template-columns: 1fr 1fr 1.35fr;
   gap: 8px;
 }
 .zjo .zj-b button {
-  min-height: 50px;
-  border-radius: 25px;
+  min-height: 48px;
+  padding: 0 6px;
+  border-radius: 24px;
   font-weight: 800;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.15;
   background: #28698f;
 }
@@ -265483,36 +265483,29 @@ body:not(.calm) .zj-scene svg {
   background: #ffd866;
   color: #3a2a00;
 }
-.zjo .zj-l {
-  min-height: 44px;
-  font-weight: 700;
-  font-size: 15px;
-  color: #cfe6f4;
-}
-@media (max-height: 700px) and (orientation: portrait) {
-  .zj-scene {
-    flex: 0 1 136px;
-  }
-}
 /* téléphone couché, tablette en paysage : Zeni à gauche, les choix à droite */
 @media (min-width: 700px) and (orientation: landscape) {
   .zj-c {
     max-width: 940px;
     display: grid;
-    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.4fr);
     column-gap: 28px;
   }
   .zj-h {
-    padding: 8px 0 0;
+    height: 100%;
+    min-height: 0;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    text-align: center;
+    gap: 4px;
+  }
+  .zj-h h2 {
+    margin-right: 0;
   }
   .zj-scene {
-    grid-area: 2 / 1;
-    max-height: none;
-    padding: 4% 0;
-  }
-  .zj-p {
-    grid-area: 1 / 2 / 3 / 3;
-    padding-top: 2px;
+    height: 100%;
+    max-height: 420px;
+    min-height: 0;
+    margin: 0;
   }
   .zj-x ~ .zj-p {
     padding-right: 52px;
@@ -265571,11 +265564,11 @@ const ZJE = (() => {
 
   function info() {
     if (E.i) return E.i;
-    if ("c" === E.on) return T(COUL[E.l.c]);
-    if ("e" === E.on) return T("Étoile : {x}", { x: T(ETO[E.l.e]).toLowerCase() });
+    if ("c" === E.on) return `<b>${T(COUL[E.l.c])}</b>`;
+    if ("e" === E.on) return `<b>${T("Étoile : {x}", { x: T(ETO[E.l.e]).toLowerCase() })}</b>`;
     const x = ZJ.de(E.l.a);
-    if (!x) return T("Sans accessoire");
-    return ZJ.a(x.id) ? T(x.n) : `<b>${T(x.n)}</b><span>${T("À gagner :")} ${cond(x)}</span>`;
+    if (!x) return `<b>${T("Sans accessoire")}</b>`;
+    return ZJ.a(x.id) ? `<b>${T(x.n)}</b>` : `<b>${T(x.n)}</b><span>${T("À gagner :")} ${cond(x)}</span>`;
   }
   function liste() {
     const v = (k, val, nom, l, plus = "", cl = "") =>
@@ -265604,11 +265597,12 @@ const ZJE = (() => {
       ok = ZJ.a(E.l.a);
     o.querySelector(".zj-scene").innerHTML = zeni(E.l, E.ok || "");
     o.querySelectorAll("[role=tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.v === E.on));
+    c.dataset.on = E.on;
     c.innerHTML = liste();
     c.scrollTop = y;
     o.querySelector(".zj-info").innerHTML = info();
     o.querySelector(".zj-nb").textContent = L.filter((x) => ZJ.a(x.id)).length + "/" + L.length;
-    o.querySelector(".zj-ok").textContent = ok ? T("C’est lui !") : T("Garder sans l’accessoire");
+    o.querySelector(".zj-ok").textContent = ok ? T("C’est lui !") : T("Garder sans");
   }
   function ouvrir(p) {
     fermer();
@@ -265623,12 +265617,10 @@ const ZJE = (() => {
     o.setAttribute("aria-labelledby", "zjh");
     const tab = (k, t, x = "") => `<button type="button" role="tab" data-zj="t" data-v="${k}" aria-selected="false">${T(t)}${x}</button>`;
     o.innerHTML = `<div class="zj-c">${E.debut ? "" : `<button type="button" class="zj-x" data-zj="x" aria-label="${T("Fermer")}">✕</button>`}
-<div class="zj-h"><h2 id="zjh">${T("Ton Zeni")}</h2><p>${T("C’est lui qui t’accompagnera partout dans Calmos.")}</p></div>
-<div class="zj-scene" aria-hidden="true"></div>
+<div class="zj-h"><div class="zj-scene" aria-hidden="true"></div><div class="zj-tx"><h2 id="zjh">${T("Ton Zeni")}</h2><p class="zj-info" aria-live="polite"></p></div></div>
 <div class="zj-p"><div class="zj-t" role="tablist">${tab("c", "Couleur")}${tab("e", "Étoile")}${tab("a", "Accessoire", ' <small class="zj-nb"></small>')}</div>
-<div class="zj-choix"></div><p class="zj-info" aria-live="polite"></p>
-<div class="zj-b"><button type="button" data-zj="h">${T("Au hasard")}</button><button type="button" class="zj-ok" data-zj="ok"></button></div>
-<button type="button" class="zj-l" data-zj="k">${T(E.debut ? "Garder le Zeni classique" : "Revenir au Zeni classique")}</button></div></div>`;
+<div class="zj-choix"></div>
+<div class="zj-b"><button type="button" data-zj="k" aria-label="${T("Zeni classique")}">${T("Classique")}</button><button type="button" data-zj="h">${T("Au hasard")}</button><button type="button" class="zj-ok" data-zj="ok"></button></div></div></div>`;
     o.addEventListener("click", clic);
     document.body.appendChild(o);
     dessine(1);
@@ -265663,7 +265655,7 @@ const ZJE = (() => {
     if ("k" === k) {
       E.l = { c: 0, e: 0, a: "" };
       E.garde = "";
-      return E.debut ? valider() : dessine();
+      return dessine();
     }
     if ("ok" === k) return ZJ.a(E.l.a) || (E.l = Object.assign({}, E.l, { a: "" })), valider();
     "x" === k && retour();
@@ -265678,7 +265670,7 @@ const ZJE = (() => {
     rafraichir();
     try {
       ch && !deb && shToast(T("Voici ton nouveau Zeni !"));
-      ch && !deb && "soc" === cur && socRefresh();
+      ch && !deb && document.getElementById("soc") && ((SO.h = ""), socRefresh());
     } catch (e) {}
     f && f();
   }
@@ -265687,7 +265679,7 @@ const ZJE = (() => {
     o && o.remove();
     E = null;
   }
-  /* bouton retour du téléphone et ✕ : on ferme sans rien changer ; avant le prologue, il faut choisir (ou « classique ») */
+  /* bouton retour du téléphone et ✕ : on ferme sans rien changer ; avant le prologue, il faut choisir  */
   const retour = () => {
     E && !E.debut && fermer();
   };
