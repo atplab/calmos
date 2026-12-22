@@ -313,6 +313,8 @@ var rcMu = {
     const m = this.meteo;
     return this.dedans ? 700 : m === "neige" ? 1900 : m === "brume" ? 3200 : 9000;
   },
+  // niveau de la musique par lieu : musique + ambiance s'entendent pareil d'un lieu à l'autre
+  NV: { zeni: 1.41, volcan: 1.41, automne: 1.26, fjord: 1.1, etang: 0.84, montagne: 0.84 },
   // volumes des trois voies selon les réglages et l'état
   gains() {
     const L = this.L,
@@ -326,7 +328,9 @@ var rcMu = {
       V = this.vol_;
     amb !== V.amb && L.amb.gain.setTargetAtTime(amb, t, V.amb < 0 ? 0.05 : 1.2);
     fx !== V.fx && L.fx.gain.setTargetAtTime(fx, t, 0.08);
-    mus !== V.mus && L.mus.gain.setTargetAtTime(mus * 0.9, t, mus ? 2 : 0.6);
+    const nv = this.NV[this.lieu] || 1;
+    (mus !== V.mus || nv !== this.nvl) && L.mus.gain.setTargetAtTime(mus * 0.9 * nv, t, mus ? 2 : 0.6);
+    this.nvl = nv;
     this.vol_ = { amb, fx, mus };
     return this.vol_;
   },

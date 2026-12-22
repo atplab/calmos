@@ -280,6 +280,7 @@ var xmMu = {
       ((o.frequency.value = 0.18), (g.gain.value = 260), o.connect(g), g.connect(f), o.start(), (L.lfo = [o, g]));
     }
     L.lfo && L.lfo[1].gain.setTargetAtTime(on ? 260 : 0, A.currentTime, 0.5);
+    this.vol(prefs().music);
   },
   bub(t, e) {
     const A = AC,
@@ -339,13 +340,13 @@ var xmMu = {
       n = a.currentTime,
       o = this.sn(e);
     t < 0.22
-      ? this.kal(this.mf(o), n, 0.08, s.bus, 0.2)
+      ? this.kal(this.mf(o), n, 0.16, s.bus, 0.2)
       : t >= 0.6
         ? ([0, 4, 7, 12].forEach((e, t) =>
-            this.cel(this.mf(this.sn(this.mf(o + e))), n + 0.09 * t, 1.4, 0.14, s.bus),
+            this.cel(this.mf(this.sn(this.mf(o + e))), n + 0.09 * t, 1.4, 0.08, s.bus),
           ),
-          this.jing(n + 0.3, 0.05, s.bus, s.nb))
-        : this.kal(this.mf(o), n, 0.09, s.bus, 0.24);
+          this.jing(n + 0.3, 0.03, s.bus, s.nb))
+        : this.kal(this.mf(o), n, 0.17, s.bus, 0.24);
   },
   loop() {
     (clearTimeout(this.T),
@@ -358,7 +359,7 @@ var xmMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.8);
+      this.L.out.gain.setTargetAtTime(e && this.on ? (this.AQ ? 0.5 : 0.59) : 0, AC.currentTime, 0.8);
   },
   set(e) {
     (e = !!e) !== this.on &&

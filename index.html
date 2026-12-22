@@ -65576,7 +65576,7 @@ function gfDieSnd() {
     o.frequency.setValueAtTime(520, t),
     o.frequency.exponentialRampToValueAtTime(110, t + 0.85),
     g.gain.setValueAtTime(1e-4, t),
-    g.gain.exponentialRampToValueAtTime(0.2, t + 0.02),
+    g.gain.exponentialRampToValueAtTime(0.15, t + 0.02),
     g.gain.exponentialRampToValueAtTime(1e-4, t + 0.95),
     o.connect(lp),
     lp.connect(g),
@@ -65589,7 +65589,7 @@ function gfDieSnd() {
     k.frequency.setValueAtTime(110, t),
     k.frequency.exponentialRampToValueAtTime(42, t + 0.3),
     kg.gain.setValueAtTime(1e-4, t),
-    kg.gain.exponentialRampToValueAtTime(0.35, t + 0.01),
+    kg.gain.exponentialRampToValueAtTime(0.25, t + 0.01),
     kg.gain.exponentialRampToValueAtTime(1e-4, t + 0.45),
     k.connect(kg),
     kg.connect(mg),
@@ -65603,7 +65603,7 @@ function gfDieSnd() {
       b.frequency.setValueAtTime(fq, s),
       b.frequency.exponentialRampToValueAtTime(fq * 1.5, s + 0.07),
       bg.gain.setValueAtTime(1e-4, s),
-      bg.gain.exponentialRampToValueAtTime(0.07, s + 0.01),
+      bg.gain.exponentialRampToValueAtTime(0.055, s + 0.01),
       bg.gain.exponentialRampToValueAtTime(1e-4, s + 0.1),
       b.connect(bg),
       bg.connect(mg),
@@ -76770,22 +76770,22 @@ function unCs(e, t) {
           i.start(e),
           i.stop(e + o + 0.02));
       };
-    if ("skip" === e) (i(s, 620, 560, 0.05, 0.12), i(s + 0.11, 440, 390, 0.045, 0.18));
+    if ("skip" === e) (i(s, 620, 560, 0.14, 0.12), i(s + 0.11, 440, 390, 0.125, 0.18));
     else if ("rev" === e)
-      (n(s, 500, 2200, 0.8, 0.03, 0.12, 0.14),
-        n(s + 0.2, 2200, 600, 0.8, 0.025, 0.04, 0.2),
-        i(s + 0.05, 392, 400, 0.035, 0.14),
-        i(s + 0.2, 523, 530, 0.04, 0.22));
+      (n(s, 500, 2200, 0.8, 0.084, 0.12, 0.14),
+        n(s + 0.2, 2200, 600, 0.8, 0.07, 0.04, 0.2),
+        i(s + 0.05, 392, 400, 0.098, 0.14),
+        i(s + 0.2, 523, 530, 0.112, 0.22));
     else if ("slide" === e)
-      (n(s, 900, 2600, 0.9, 0.028, 0.025, 0.09), n(s, 3e3, 3e3, 0.5, 0.0055, 0.03, 0.07, "highpass"));
-    else if ("place" === e) n(s, 2e3, 1400, 1.2, 0.032, 0.002, 0.03);
-    else if ("deal" === e) (n(s, 2400, 1800, 1.3, 0.07, 0.002, 0.028), o(s, 300, 0.05, 0.06));
+      (n(s, 900, 2600, 0.9, 0.26, 0.025, 0.09), n(s, 3e3, 3e3, 0.5, 0.05, 0.03, 0.07, "highpass"));
+    else if ("place" === e) n(s, 2e3, 1400, 1.2, 0.5, 0.002, 0.03);
+    else if ("deal" === e) (n(s, 2400, 1800, 1.3, 0.3, 0.002, 0.028), o(s, 300, 0.17, 0.06));
     else if ("shuffle" === e) {
       let e = s;
       for (let t = 0; t < 16; t++)
-        (n(e, 2200 + 900 * Math.random(), 1800, 1.5, 0.045 + 0.02 * Math.random(), 0.002, 0.02),
+        (n(e, 2200 + 900 * Math.random(), 1800, 1.5, 0.09 + 0.04 * Math.random(), 0.002, 0.02),
           (e += 0.03 - 9e-4 * t));
-      (n(e + 0.02, 800, 2800, 0.8, 0.06, 0.05, 0.12), o(e + 0.2, 220, 0.1, 0.1));
+      (n(e + 0.02, 800, 2800, 0.8, 0.12, 0.05, 0.12), o(e + 0.2, 220, 0.2, 0.1));
     }
   } catch (e) {}
 }
@@ -77121,6 +77121,8 @@ const HVK = {
   oubli: ["oubli1", "oubli2"],
 };
 const HVL = Object.values(HVK).flat();
+/* volume de chaque phrase : elles s'entendent toutes pareil */
+const HVN = { choix: 0.54, gagne1: 0.65, gagne2: 0.55, hoho1: 0.35, hoho2: 0.36, hoho3: 0.35, opt1: 0.52, opt2: 0.39, oubli1: 0.4, oubli2: 0.53, pasoser: 0.59, piger1: 0.66, piger2: 0.52, piger3: 0.56, prendca: 0.59, seul1: 0.44, seul2: 0.78, seul3: 0.42 };
 const HVC = "hoho-voix-2";
 let HVP = 0;
 let HVQ = [];
@@ -77144,7 +77146,7 @@ function hvPlay(k) {
   };
   hvSrc(k).then((s) => {
     const a = new Audio(s);
-    a.volume = 0.7;
+    a.volume = HVN[k] || 0.5;
     a.onended = nx;
     a.onerror = nx;
     a.play().catch(nx);
@@ -78781,29 +78783,29 @@ function biClack(v) {
   // Choc de deux billes en résine : clic sec + deux résonances aiguës très courtes
   const k = Math.min(1, v / 2500),
     f = 3300 + Math.random() * 500;
-  biTone(f, 0.12 + k * 0.45, 0.035);
-  biTone(f * 1.63, 0.06 + k * 0.25, 0.02);
-  biNoise(6000, 0.05 + k * 0.2, 0.006);
+  biTone(f, 0.16 + k * 0.24, 0.035);
+  biTone(f * 1.63, 0.08 + k * 0.13, 0.02);
+  biNoise(6000, 0.07 + k * 0.1, 0.006);
 }
 function biCush(v) {
   if (biMute) return;
   // Bande en caoutchouc : coup sourd dont le son descend, un peu de frottement du drap
   const k = Math.min(1, v / 3000);
-  biTone(150, 0.08 + k * 0.5, 0.09, 0, 85);
-  biNoise(500, 0.03 + k * 0.15, 0.05);
+  biTone(150, 0.12 + k * 0.3, 0.09, 0, 85);
+  biNoise(500, 0.05 + k * 0.09, 0.05);
 }
 function biThud() {
   if (biMute) return;
   // Poche : la bille tombe (choc sourd), puis roule dans la gouttière (petits chocs qui s'éloignent)
-  biTone(120, 0.45, 0.16, 0, 70);
-  biNoise(300, 0.25, 0.1);
+  biTone(120, 0.3, 0.16, 0, 70);
+  biNoise(300, 0.17, 0.1);
   [0.11, 0.2, 0.27, 0.33].forEach((t, i) => biTone(900 + Math.random() * 200, 0.09 / (i + 1), 0.03, t));
 }
 // Pointe de la queue sur la blanche : « toc » de cuir sur résine
 function biTock(pow) {
-  biTone(1150, 0.15 + pow * 0.4, 0.03);
-  biTone(2600, 0.05 + pow * 0.2, 0.015);
-  biNoise(1800, 0.08 + pow * 0.2, 0.012);
+  biTone(1150, 0.18 + pow * 0.22, 0.03);
+  biTone(2600, 0.06 + pow * 0.11, 0.015);
+  biNoise(1800, 0.1 + pow * 0.11, 0.012);
 }
 function biStrike(p, cb) {
   BG.st = "strike";
@@ -80233,7 +80235,7 @@ function biBind() {
         if (k !== pd.k) {
           pd.k = k;
           vib(4);
-          biNoise(2400 + k * 120, 0.06, 0.012);
+          biNoise(2400 + k * 120, 0.4, 0.012);
         }
       }
       pw.classList.toggle("hot", BG.pow > 0.85);
@@ -80289,7 +80291,7 @@ function biBind() {
       if (Math.floor(off / 9) !== wh._k) {
         wh._k = Math.floor(off / 9);
         vib(3);
-        biNoise(4200, 0.05, 0.01);
+        biNoise(4200, 0.33, 0.01);
       }
       BG.aim += dy * 0.0011;
       biDraw();
@@ -81003,6 +81005,8 @@ function znMake(id) {
 function znMix() {
   return st.get("zn:mix", {});
 }
+/* niveau de chaque son d'ambiance : au même curseur, ils s'entendent pareil */
+const ZNV = { ruisseau: 2, vent: 1.8, oiseaux: 3.2, feu: 1.5, grillons: 3.2, blanc: 0.17, rose: 0.47, brun: 0.53 };
 function znSet(id, v) {
   if (!znAC()) return;
   const m = znMix();
@@ -81011,7 +81015,7 @@ function znSet(id, v) {
   let s = ZN.snd[id];
   if (v > 0) {
     if (!s) s = ZN.snd[id] = znMake(id);
-    s.o.gain.setTargetAtTime(v * v * 0.9, AC.currentTime, 0.3);
+    s.o.gain.setTargetAtTime(v * v * 0.9 * (ZNV[id] || 1), AC.currentTime, 0.3);
   } else if (s) {
     s.stop();
     delete ZN.snd[id];
@@ -81254,7 +81258,7 @@ function znTone(f1, f2, d, v) {
   s.frequency.setValueAtTime(f1, t);
   s.frequency.linearRampToValueAtTime(f2, t + d);
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(v || 0.05, t + 0.3);
+  g.gain.linearRampToValueAtTime(1.5 * (v || 0.05), t + 0.3);
   g.gain.linearRampToValueAtTime(0, t + d);
   s.connect(g).connect(ZN.out);
   s.start(t);
@@ -81305,7 +81309,7 @@ function znNatSay(t, cb) {
       ZAU && ZAU.pause();
     } catch (e) {}
     const a = new Audio(src);
-    a.volume = 0.95;
+    a.volume = 0.5;
     a.playbackRate = { 0.72: 0.9, 0.8: 1, 0.9: 1.1 }[st.get("zn:vrate", 0.8)] || 1;
     ZAU = a;
     a.onplay = () => cb && cb(1);
@@ -82345,7 +82349,7 @@ function znStart(id) {
     ZN.ses.am = am;
     znSet(am, 0.55);
   }
-  znMusic(id, E.sleep ? 0.16 : 0.22);
+  znMusic(id, E.sleep ? 0.26 : 0.36);
   cur = "medit";
   nv("games");
   $("#nav").hidden = !0;
@@ -87873,7 +87877,7 @@ var aqMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1.4);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.52 : 0, AC.currentTime, 1.4);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -88182,6 +88186,7 @@ var xmMu = {
       ((o.frequency.value = 0.18), (g.gain.value = 260), o.connect(g), g.connect(f), o.start(), (L.lfo = [o, g]));
     }
     L.lfo && L.lfo[1].gain.setTargetAtTime(on ? 260 : 0, A.currentTime, 0.5);
+    this.vol(prefs().music);
   },
   bub(t, e) {
     const A = AC,
@@ -88241,13 +88246,13 @@ var xmMu = {
       n = a.currentTime,
       o = this.sn(e);
     t < 0.22
-      ? this.kal(this.mf(o), n, 0.08, s.bus, 0.2)
+      ? this.kal(this.mf(o), n, 0.16, s.bus, 0.2)
       : t >= 0.6
         ? ([0, 4, 7, 12].forEach((e, t) =>
-            this.cel(this.mf(this.sn(this.mf(o + e))), n + 0.09 * t, 1.4, 0.14, s.bus),
+            this.cel(this.mf(this.sn(this.mf(o + e))), n + 0.09 * t, 1.4, 0.08, s.bus),
           ),
-          this.jing(n + 0.3, 0.05, s.bus, s.nb))
-        : this.kal(this.mf(o), n, 0.09, s.bus, 0.24);
+          this.jing(n + 0.3, 0.03, s.bus, s.nb))
+        : this.kal(this.mf(o), n, 0.17, s.bus, 0.24);
   },
   loop() {
     (clearTimeout(this.T),
@@ -88260,7 +88265,7 @@ var xmMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.8);
+      this.L.out.gain.setTargetAtTime(e && this.on ? (this.AQ ? 0.5 : 0.59) : 0, AC.currentTime, 0.8);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -88601,9 +88606,14 @@ var prMu = {
   sw(e) {
     this.nk = e || 0;
   },
+  /* niveau de chaque chapitre (0 = prologue) : ils s'entendent tous pareil */
+  NV: [0.6, 0.81, 0.56, 0.56, 0.84, 0.51, 0.9, 0.86, 0.86, 0.62, 0.52],
+  nv() {
+    this.L && AC && this.L.out.gain.setTargetAtTime(this.NV[this.nk] || 0.7, AC.currentTime, 1.2);
+  },
   bar(t) {
     (null !== this.ck && this.ck === this.nk) ||
-      ((this.ck = this.nk), (this.th = prTheme(this.ck)), (this.n = 0));
+      ((this.ck = this.nk), (this.th = prTheme(this.ck)), (this.n = 0), this.nv());
     const T = this.th,
       n = this.n++,
       c = T.CH[n % 8],
@@ -88656,7 +88666,7 @@ var prMu = {
           (this.n = 0),
           (this.ck = null),
           this.build(),
-          this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(0.9, AC.currentTime, 1.2),
+          this.L && void 0 !== AC && AC && this.nv(),
           this.loop())
         : (clearTimeout(this.T),
           this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(0, AC.currentTime, 0.6)),
@@ -95874,7 +95884,7 @@ var ttMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.85 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.64 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -96492,7 +96502,7 @@ var unMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.85 : 0, AC.currentTime, 0.8);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.76 : 0, AC.currentTime, 0.8);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -96731,7 +96741,7 @@ var chMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 1.05 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -96750,6 +96760,8 @@ function chMus(e) {
   const w = "cherche" === cur && window.ctMondeSon ? window.ctMondeSon : "foret";
   "object" == typeof chMu && chMu.set(!!e && "foret" === w);
   "object" == typeof CTSND && CTSND.etat(!!e && "foret" !== w, w);
+  /* la nappe de fond de l'app se baisse aussi sous les musiques des autres mondes */
+  "undefined" != typeof AC && AC && music && apply();
 }
 
 /* ===== Regarde bien : musique, ambiance et carillon par monde (CTSND), tout synthétisé. La forêt garde la musique chMu (musique.js). ===== */
@@ -96773,7 +96785,7 @@ const init=()=>{if(A)return;if(typeof AC=='undefined'||!AC||typeof mg=='undefine
  REV=A.createGain();[[.43,.42],[.71,.33]].forEach(([d,fb])=>{const dl=A.createDelay(2),g=A.createGain(),f=A.createBiquadFilter(),o=A.createGain();dl.delayTime.value=d;g.gain.value=fb;f.type='lowpass';f.frequency.value=1800;o.gain.value=.35;REV.connect(dl);dl.connect(f);f.connect(g);g.connect(dl);f.connect(o);o.connect(lp)});
  DRY=A.createGain();DRY.gain.value=.34;DRY.connect(lp);const rs=A.createGain();rs.gain.value=.12;DRY.connect(rs);rs.connect(REV);MUS=A.createGain();MUS.gain.value=.34;MUS.connect(lp);MUS.connect(REV);AMB=A.createGain();AMB.gain.value=.55;AMB.connect(lp);
  /* carillon : sa propre sortie, réglée par « Effets sonores » et non par la musique */
- const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=5200;fl.connect(mg);FX=A.createGain();FX.gain.value=.5;FX.connect(fl);
+ const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=5200;fl.connect(mg);FX=A.createGain();FX.gain.value=.35;FX.connect(fl);
  const n=A.createBuffer(1,A.sampleRate*6,A.sampleRate),c=n.getChannelData(0);let p=0;for(let k=0;k<c.length;k++){p=.985*p+.015*(Math.random()*2-1);c[k]=p*7}NZ=n;
  document.addEventListener('visibilitychange',maj)};
 const osc=(t,f,ty,d)=>{const o=A.createOscillator();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);o.start(t);o.stop(t+d+.05);return o};
@@ -96854,7 +96866,9 @@ const lance=w=>{const p=P[w],g=A.createGain();g.gain.value=0;g.gain.setTargetAtT
  return()=>{g.gain.setTargetAtTime(0,A.currentTime,.4);ga.gain.setTargetAtTime(0,A.currentTime,.4);alive=0;tm.forEach(clearTimeout);setTimeout(()=>{stops.forEach(f=>f());g.disconnect();ga.disconnect()},2500)}};
 const veut=()=>on&&prefs().music&&!(document.hidden&&!(typeof bgOn=='function'&&bgOn()));
 const joue=()=>{if(run){run();run=null}if(A&&veut())run=lance(cur)};
-function maj(){init();if(!A)return;OUT.gain.setTargetAtTime(veut()?.9:0,A.currentTime,.3);if(veut()){if(!run)joue()}else if(run){const r=run;run=null;setTimeout(r,600)}}
+/* niveau de chaque monde : ils s'entendent tous pareil */
+const NV={jardin:1.78,port:1.72,lagon:1.51,marche:1.5,plage:1.43,eau:1.36,serre:1.35,montagne:1.27,biblio:1.21,village:.92,fete:.88};
+function maj(){init();if(!A)return;OUT.gain.setTargetAtTime(veut()?NV[cur]||.9:0,A.currentTime,.3);if(veut()){if(!run)joue()}else if(run){const r=run;run=null;setTimeout(r,600)}}
 const arp=(t,ins,p,v,n)=>{for(let i=0;i<n;i++)note(t+i*.14,p.r+12+p.sc[i%p.sc.length]+12*Math.floor(i/p.sc.length),ins,v,FX)};
 const tb=p=>p.ins=='accordeon'||p.ins=='orgue'||p.ins=='koto'||p.ins=='flute'?'boite':p.ins=='marimba'?'steel':p.ins;
 return{
@@ -97026,7 +97040,7 @@ var lfMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 1.41 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -97245,7 +97259,7 @@ var ecMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.64 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -97470,7 +97484,7 @@ var dmMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.68 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -97672,7 +97686,7 @@ var mtMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.8 : 0, AC.currentTime, 1);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 1.54 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -97928,7 +97942,7 @@ var ahMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 1.33 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -98338,7 +98352,7 @@ var qzMu = {
         (this.T = setTimeout(() => this.loop(), 110))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, e && this.on ? 0.6 : 0.08);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.79 : 0, AC.currentTime, e && this.on ? 0.6 : 0.08);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -98575,7 +98589,7 @@ var bkMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? this.nv || 0.9 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -99142,6 +99156,7 @@ var gfMu = {
     }
   },
   tick() {
+    this.nvI !== !!this.I && ((this.nvI = !!this.I), this.vol(prefs().music));
     this.I ? this.tickB() : ((this.pb = 0), this.tickW());
   },
   loop() {
@@ -99155,7 +99170,7 @@ var gfMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? (this.I ? 1.6 : 0.39) : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -103028,7 +103043,7 @@ var kzMu = {
   },
   style(e) {
     const t = "fe" === e ? "fe" : "p2" === e ? "p2" : "pe" === e ? "pe" : 2 === e ? "su" : e ? "hd" : "bu";
-    t !== this.k && ((this.k = t), (this.s = 0), (this.t = 0));
+    t !== this.k && ((this.k = t), (this.s = 0), (this.t = 0), this.vol(prefs().music));
   },
   nb() {
     if (!this._nb) {
@@ -103330,7 +103345,7 @@ var kzMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? { bu: 0.96, hd: 0.7, su: 0.8, pe: 1.03, p2: 1.21, fe: 1.9 }[this.k] || 0.9 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -114269,7 +114284,7 @@ function aqSnd(k) {
       };
     if ("up" === k) {
       const o = AC.createOscillator(),
-        g = G(0.035, n, 1.1);
+        g = G(0.055, n, 1.1);
       ((o.type = "sine"),
         o.frequency.setValueAtTime(350, n),
         o.frequency.exponentialRampToValueAtTime(1900, n + 1.05),
@@ -114281,7 +114296,7 @@ function aqSnd(k) {
       ((f.type = "bandpass"),
         (f.frequency.value = 3000),
         r.connect(f),
-        f.connect(G(0.045, n, 1.1)),
+        f.connect(G(0.07, n, 1.1)),
         r.start(n));
     } else {
       const r = N(1.4),
@@ -114290,12 +114305,12 @@ function aqSnd(k) {
         f.frequency.setValueAtTime(5000, n),
         f.frequency.exponentialRampToValueAtTime(300, n + 1.2),
         r.connect(f),
-        f.connect(G(0.2, n, 1.3)),
+        f.connect(G(0.14, n, 1.3)),
         r.start(n));
       const o = AC.createOscillator();
       (o.frequency.setValueAtTime(110, n),
         o.frequency.exponentialRampToValueAtTime(35, n + 0.5),
-        o.connect(G(0.22, n, 0.6)),
+        o.connect(G(0.155, n, 0.6)),
         o.start(n),
         o.stop(n + 0.7));
       for (let i = 0; i < 26; i++) {
@@ -114305,7 +114320,7 @@ function aqSnd(k) {
         ((h.type = "highpass"),
           (h.frequency.value = 2500 + 3e3 * Math.random()),
           c.connect(h),
-          h.connect(G(0.035 + 0.045 * Math.random(), t, 0.05)),
+          h.connect(G(0.025 + 0.032 * Math.random(), t, 0.05)),
           c.start(t));
       }
     }
@@ -119289,7 +119304,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2038 · gs1291";
+const APPV = "v2039 · gs1292";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -129496,6 +129511,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
         t: 0,
         rep: 0,
         off: 0,
+        nv: 1.29,
         E: 0.3125,
         pz(e, t, a, s, n) {
           const o = AC,
@@ -132690,6 +132706,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       t: 0,
       rep: 0,
       off: 0,
+      nv: 1.19,
       E: 0.4167,
       tick() {
         const e = this.L,
@@ -135095,6 +135112,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       t: 0,
       rep: 0,
       off: 0,
+      nv: 1.6,
       E: 0.55,
       tick() {
         const e = this.L,
@@ -137978,7 +137996,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       this.L &&
         typeof AC !== "undefined" &&
         AC &&
-        this.L.out.gain.setTargetAtTime(e && this.on ? 0.55 : 0, AC.currentTime, 0.5);
+        this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, 0.5);
     },
     env(g, t, v, a, d) {
       g.gain.setValueAtTime(1e-4, t);
@@ -138320,7 +138338,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       this.L &&
         typeof AC !== "undefined" &&
         AC &&
-        this.L.out.gain.setTargetAtTime(e && this.on ? 0.55 : 0, AC.currentTime, 0.5);
+        this.L.out.gain.setTargetAtTime(e && this.on ? 0.4 : 0, AC.currentTime, 0.5);
     },
     env(g, t, v, a, d) {
       g.gain.setValueAtTime(1e-4, t);
@@ -138650,7 +138668,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       this.L &&
         typeof AC !== "undefined" &&
         AC &&
-        this.L.out.gain.setTargetAtTime(e && this.on ? 0.55 : 0, AC.currentTime, 0.5);
+        this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, 0.5);
     },
     env(g, t, v, a, d) {
       g.gain.setValueAtTime(1e-4, t);
@@ -138980,7 +138998,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       this.L &&
         typeof AC !== "undefined" &&
         AC &&
-        this.L.out.gain.setTargetAtTime(e && this.on ? 0.55 : 0, AC.currentTime, 0.5);
+        this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, 0.5);
     },
     env(g, t, v, a, d) {
       g.gain.setValueAtTime(1e-4, t);
@@ -154342,7 +154360,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
       this.L &&
         typeof AC !== "undefined" &&
         AC &&
-        this.L.out.gain.setTargetAtTime(e && this.on ? 0.55 : 0, AC.currentTime, 0.5);
+        this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, 0.5);
     },
     env(g, t, v, a, d) {
       g.gain.setValueAtTime(1e-4, t);
@@ -154757,15 +154775,15 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
   const bellTick = () => bell(1568, 0.02, 0.25);
   const SND = {
     pouf: () => (nz(0.32, 1400, 260, 0.32), bell(1318, 0.035, 0.6, 0.05)),
-    lance: () => nz(0.22, 600, 2600, 0.12, "bandpass", 0.8),
-    fort: () => nz(0.28, 500, 160, 0.3, "lowpass", 0.7),
-    touche: () => (nz(0.4, 900, 200, 0.34, "lowpass", 0.8), bell(392, 0.04, 0.5)),
-    impact: () => nz(0.18, 1800, 500, 0.2),
-    charge: () => bell(1760, 0.03, 0.25),
+    lance: () => nz(0.22, 600, 2600, 0.28, "bandpass", 0.8),
+    fort: () => nz(0.28, 500, 160, 0.62, "lowpass", 0.7),
+    touche: () => (nz(0.4, 900, 200, 0.4, "lowpass", 0.8), bell(392, 0.04, 0.5)),
+    impact: () => nz(0.18, 1800, 500, 0.32),
+    charge: () => bell(1760, 0.055, 0.25),
     atch: () => (nz(0.12, 3000, 1800, 0.12, "highpass", 0.6), nz(0.3, 2400, 600, 0.16)),
     merci: () => [1046, 1318, 1568].forEach((f, i) => bell(f, 0.05, 1.2, i * 0.09)),
-    gel: () => (nz(0.5, 3200, 900, 0.18, "highpass", 0.7), [1568, 1175, 880].forEach((f, i) => bell(f, 0.04, 0.9, i * 0.07))),
-    mur: () => nz(0.22, 700, 220, 0.24, "lowpass", 0.8),
+    gel: () => (nz(0.5, 3200, 900, 0.11, "highpass", 0.7), [1568, 1175, 880].forEach((f, i) => bell(f, 0.027, 0.9, i * 0.07))),
+    mur: () => nz(0.22, 700, 220, 0.5, "lowpass", 0.8),
     gagne: () => [784, 988, 1175, 1568].forEach((f, i) => bell(f, 0.06, 1.8, i * 0.14)),
     vague: () => [880, 1175].forEach((f, i) => bell(f, 0.045, 1.2, i * 0.12)),
   };
@@ -158068,7 +158086,7 @@ var nbMu = {
   ],
   mf: (e) => 440 * Math.pow(2, (e - 69) / 12),
   chanson(c) {
-    c !== this.ch && ((this.ch = c), (this.s = 0), (this.t = 0));
+    c !== this.ch && ((this.ch = c), (this.s = 0), (this.t = 0), this.vol(prefs().music));
   },
   build() {
     const e = void 0 !== AC ? AC : null;
@@ -158224,7 +158242,7 @@ var nbMu = {
         (this.T = setTimeout(() => this.loop(), 100))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? { calme: 1.2, vif: 1, classique: 1.21 }[this.ch] || 1 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -161528,6 +161546,7 @@ var cnlMu = {
     d2.delayTime.value = 0.3;
     f2.gain.value = 0.3;
     w2.gain.value = 0.22;
+    fx.gain.value = 1.6;
     fx.connect(mg);
     fx.connect(d2);
     d2.connect(f2);
@@ -161774,7 +161793,7 @@ var cnlMu = {
     this.T = setTimeout(() => this.loop(), 100);
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 1.16 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     if ((e = !!e) === this.on) return;
@@ -161847,7 +161866,7 @@ var cnlMu = {
       this.resoudre(t + 0.25);
     } else if (k === "depart") {
       // Zeni quitte l'écluse : un clapotis long et doux (transition « Niveau suivant »)
-      this.eau(t, 0.9, 650, 260, 3, 0.035);
+      this.eau(t, 0.9, 650, 260, 3, 0.12);
     }
   },
   resoudre(t) {
@@ -165865,6 +165884,8 @@ var rcMu = {
     const m = this.meteo;
     return this.dedans ? 700 : m === "neige" ? 1900 : m === "brume" ? 3200 : 9000;
   },
+  // niveau de la musique par lieu : musique + ambiance s'entendent pareil d'un lieu à l'autre
+  NV: { zeni: 1.41, volcan: 1.41, automne: 1.26, fjord: 1.1, etang: 0.84, montagne: 0.84 },
   // volumes des trois voies selon les réglages et l'état
   gains() {
     const L = this.L,
@@ -165878,7 +165899,9 @@ var rcMu = {
       V = this.vol_;
     amb !== V.amb && L.amb.gain.setTargetAtTime(amb, t, V.amb < 0 ? 0.05 : 1.2);
     fx !== V.fx && L.fx.gain.setTargetAtTime(fx, t, 0.08);
-    mus !== V.mus && L.mus.gain.setTargetAtTime(mus * 0.9, t, mus ? 2 : 0.6);
+    const nv = this.NV[this.lieu] || 1;
+    (mus !== V.mus || nv !== this.nvl) && L.mus.gain.setTargetAtTime(mus * 0.9 * nv, t, mus ? 2 : 0.6);
+    this.nvl = nv;
     this.vol_ = { amb, fx, mus };
     return this.vol_;
   },
@@ -182985,7 +183008,7 @@ var g2Mu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.78 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.98 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -183296,7 +183319,7 @@ var bxMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.78 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -183693,6 +183716,7 @@ body.calm.xs-medit .znvw::after {
     ["2026-12-21", "c", "🌿", "Jardin : les boutons du bas et les plantes répondent de nouveau quand tu les touches."],
     ["2026-12-21", "c", "🌿", "Jardin : boutons du bas comme ceux de l’aquarium, et l’eau du lagon comme sur la maquette (reflets ondulants, petites particules)."],
     ["2026-12-21", "n", "🐠", "Jardin : les poissons de l’aquarium viennent en visite, un carnet, du plancton gagné en jouant, des couleurs rares et 4 jardins à ouvrir."],
+    ["2026-12-22", "c", "🔊", "Sons : toutes les musiques et tous les effets sont au même volume, plus besoin de monter ou baisser le son en changeant de jeu."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses.", "Bouteilles à la mer"],
@@ -208235,11 +208259,12 @@ var fgMu = {
     (clearTimeout(this.T),
       this.on &&
         (!this.L && void 0 !== AC && AC && (this.build(), apply()),
+        this.nvm !== this.md() && ((this.nvm = this.md()), this.vol(prefs().music)),
         this.L && (!document.hidden || bgOn()) && prefs().music && this.tick(),
         (this.T = setTimeout(() => this.loop(), 120))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.75 : 0, AC.currentTime, 1);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? { e: 2, o: 1.55 }[this.md()] || 1.7 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -233578,6 +233603,8 @@ var aqMT = {
   ko: {},
   Z: {},
   P: {},
+  /* niveau de chaque musique enregistrée : même force que les musiques des jeux (polaire : moyenne des autres) */
+  NV: { lagon: 0.42, atlantide: 0.45, zen: 0.62, abysses: 0.63, recif: 0.45, etoiles: 0.6, polaire: 0.52 },
   PACK: { polaire: "polaire" },
   natif() {
     return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
@@ -233700,7 +233727,7 @@ var aqMT = {
     s.buffer = buf;
     s.loop = !0;
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(1, t + 0.7);
+    g.gain.linearRampToValueAtTime(this.NV[id] || 0.52, t + 0.7);
     s.connect(g);
     g.connect(o);
     /* reprise là où elle était si on revient dans les 3 minutes */
@@ -259827,7 +259854,7 @@ body.calm .ctm-ouv.on .ctm-oruban {
     if (!audio()) return;
     try {
       const n = AC.currentTime + 0.005,
-        v = M && M.lent ? 0.55 : 1;
+        v = M && M.lent ? 0.88 : 1.6;
       if (type === "prise") {
         // La bouteille sort de l'eau (goutte qui remonte), puis deux petits tintements de verre.
         ton(n, 300, 620, 0.12, 0.05 * v, 0.04);
@@ -259856,7 +259883,7 @@ body.calm .ctm-ouv.on .ctm-oruban {
         // Le parchemin se déroule : petits froissements irréguliers.
         let t = n;
         for (let i = 0; i < 7; i++) {
-          souffle(t, "bandpass", 2600 + Math.random() * 2400, 2200, 0.8, (0.018 + Math.random() * 0.02) * v, 0.02 + Math.random() * 0.02, 0.15);
+          souffle(t, "bandpass", 2600 + Math.random() * 2400, 2200, 0.8, (0.034 + Math.random() * 0.036) * v, 0.02 + Math.random() * 0.02, 0.15);
           t += 0.05 + Math.random() * 0.06;
         }
       } else if (type === "note") {

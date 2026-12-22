@@ -68,6 +68,7 @@
       t: 0,
       rep: 0,
       off: 0,
+      nv: 1.6,
       E: 0.55,
       tick() {
         const e = this.L,

@@ -314,7 +314,7 @@ var unMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.85 : 0, AC.currentTime, 0.8);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.76 : 0, AC.currentTime, 0.8);
   },
   set(e) {
     (e = !!e) !== this.on &&

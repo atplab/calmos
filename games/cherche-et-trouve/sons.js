@@ -19,7 +19,7 @@ const init=()=>{if(A)return;if(typeof AC=='undefined'||!AC||typeof mg=='undefine
  REV=A.createGain();[[.43,.42],[.71,.33]].forEach(([d,fb])=>{const dl=A.createDelay(2),g=A.createGain(),f=A.createBiquadFilter(),o=A.createGain();dl.delayTime.value=d;g.gain.value=fb;f.type='lowpass';f.frequency.value=1800;o.gain.value=.35;REV.connect(dl);dl.connect(f);f.connect(g);g.connect(dl);f.connect(o);o.connect(lp)});
  DRY=A.createGain();DRY.gain.value=.34;DRY.connect(lp);const rs=A.createGain();rs.gain.value=.12;DRY.connect(rs);rs.connect(REV);MUS=A.createGain();MUS.gain.value=.34;MUS.connect(lp);MUS.connect(REV);AMB=A.createGain();AMB.gain.value=.55;AMB.connect(lp);
  /* carillon : sa propre sortie, réglée par « Effets sonores » et non par la musique */
- const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=5200;fl.connect(mg);FX=A.createGain();FX.gain.value=.5;FX.connect(fl);
+ const fl=A.createBiquadFilter();fl.type='lowpass';fl.frequency.value=5200;fl.connect(mg);FX=A.createGain();FX.gain.value=.35;FX.connect(fl);
  const n=A.createBuffer(1,A.sampleRate*6,A.sampleRate),c=n.getChannelData(0);let p=0;for(let k=0;k<c.length;k++){p=.985*p+.015*(Math.random()*2-1);c[k]=p*7}NZ=n;
  document.addEventListener('visibilitychange',maj)};
 const osc=(t,f,ty,d)=>{const o=A.createOscillator();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);o.start(t);o.stop(t+d+.05);return o};
@@ -100,7 +100,9 @@ const lance=w=>{const p=P[w],g=A.createGain();g.gain.value=0;g.gain.setTargetAtT
  return()=>{g.gain.setTargetAtTime(0,A.currentTime,.4);ga.gain.setTargetAtTime(0,A.currentTime,.4);alive=0;tm.forEach(clearTimeout);setTimeout(()=>{stops.forEach(f=>f());g.disconnect();ga.disconnect()},2500)}};
 const veut=()=>on&&prefs().music&&!(document.hidden&&!(typeof bgOn=='function'&&bgOn()));
 const joue=()=>{if(run){run();run=null}if(A&&veut())run=lance(cur)};
-function maj(){init();if(!A)return;OUT.gain.setTargetAtTime(veut()?.9:0,A.currentTime,.3);if(veut()){if(!run)joue()}else if(run){const r=run;run=null;setTimeout(r,600)}}
+/* niveau de chaque monde : ils s'entendent tous pareil */
+const NV={jardin:1.78,port:1.72,lagon:1.51,marche:1.5,plage:1.43,eau:1.36,serre:1.35,montagne:1.27,biblio:1.21,village:.92,fete:.88};
+function maj(){init();if(!A)return;OUT.gain.setTargetAtTime(veut()?NV[cur]||.9:0,A.currentTime,.3);if(veut()){if(!run)joue()}else if(run){const r=run;run=null;setTimeout(r,600)}}
 const arp=(t,ins,p,v,n)=>{for(let i=0;i<n;i++)note(t+i*.14,p.r+12+p.sc[i%p.sc.length]+12*Math.floor(i/p.sc.length),ins,v,FX)};
 const tb=p=>p.ins=='accordeon'||p.ins=='orgue'||p.ins=='koto'||p.ins=='flute'?'boite':p.ins=='marimba'?'steel':p.ins;
 return{

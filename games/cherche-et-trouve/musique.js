@@ -220,7 +220,7 @@ var chMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 1);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 1.05 : 0, AC.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -239,4 +239,6 @@ function chMus(e) {
   const w = "cherche" === cur && window.ctMondeSon ? window.ctMondeSon : "foret";
   "object" == typeof chMu && chMu.set(!!e && "foret" === w);
   "object" == typeof CTSND && CTSND.etat(!!e && "foret" !== w, w);
+  /* la nappe de fond de l'app se baisse aussi sous les musiques des autres mondes */
+  "undefined" != typeof AC && AC && music && apply();
 }

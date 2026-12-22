@@ -334,6 +334,8 @@ function znMake(id) {
 function znMix() {
   return st.get("zn:mix", {});
 }
+/* niveau de chaque son d'ambiance : au même curseur, ils s'entendent pareil */
+const ZNV = { ruisseau: 2, vent: 1.8, oiseaux: 3.2, feu: 1.5, grillons: 3.2, blanc: 0.17, rose: 0.47, brun: 0.53 };
 function znSet(id, v) {
   if (!znAC()) return;
   const m = znMix();
@@ -342,7 +344,7 @@ function znSet(id, v) {
   let s = ZN.snd[id];
   if (v > 0) {
     if (!s) s = ZN.snd[id] = znMake(id);
-    s.o.gain.setTargetAtTime(v * v * 0.9, AC.currentTime, 0.3);
+    s.o.gain.setTargetAtTime(v * v * 0.9 * (ZNV[id] || 1), AC.currentTime, 0.3);
   } else if (s) {
     s.stop();
     delete ZN.snd[id];
@@ -585,7 +587,7 @@ function znTone(f1, f2, d, v) {
   s.frequency.setValueAtTime(f1, t);
   s.frequency.linearRampToValueAtTime(f2, t + d);
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(v || 0.05, t + 0.3);
+  g.gain.linearRampToValueAtTime(1.5 * (v || 0.05), t + 0.3);
   g.gain.linearRampToValueAtTime(0, t + d);
   s.connect(g).connect(ZN.out);
   s.start(t);
@@ -636,7 +638,7 @@ function znNatSay(t, cb) {
       ZAU && ZAU.pause();
     } catch (e) {}
     const a = new Audio(src);
-    a.volume = 0.95;
+    a.volume = 0.5;
     a.playbackRate = { 0.72: 0.9, 0.8: 1, 0.9: 1.1 }[st.get("zn:vrate", 0.8)] || 1;
     ZAU = a;
     a.onplay = () => cb && cb(1);
@@ -1676,7 +1678,7 @@ function znStart(id) {
     ZN.ses.am = am;
     znSet(am, 0.55);
   }
-  znMusic(id, E.sleep ? 0.16 : 0.22);
+  znMusic(id, E.sleep ? 0.26 : 0.36);
   cur = "medit";
   nv("games");
   $("#nav").hidden = !0;

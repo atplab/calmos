@@ -74,7 +74,7 @@ var nbMu = {
   ],
   mf: (e) => 440 * Math.pow(2, (e - 69) / 12),
   chanson(c) {
-    c !== this.ch && ((this.ch = c), (this.s = 0), (this.t = 0));
+    c !== this.ch && ((this.ch = c), (this.s = 0), (this.t = 0), this.vol(prefs().music));
   },
   build() {
     const e = void 0 !== AC ? AC : null;
@@ -230,7 +230,7 @@ var nbMu = {
         (this.T = setTimeout(() => this.loop(), 100))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
+    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? { calme: 1.2, vif: 1, classique: 1.21 }[this.ch] || 1 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&

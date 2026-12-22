@@ -294,7 +294,7 @@ var g2Mu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.78 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.98 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -605,7 +605,7 @@ var bxMu = {
     this.L &&
       void 0 !== AC &&
       AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.78 : 0, AC.currentTime, 0.6);
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.9 : 0, AC.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&

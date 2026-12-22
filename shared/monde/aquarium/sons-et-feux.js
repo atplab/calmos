@@ -21,7 +21,7 @@ function aqSnd(k) {
       };
     if ("up" === k) {
       const o = AC.createOscillator(),
-        g = G(0.035, n, 1.1);
+        g = G(0.055, n, 1.1);
       ((o.type = "sine"),
         o.frequency.setValueAtTime(350, n),
         o.frequency.exponentialRampToValueAtTime(1900, n + 1.05),
@@ -33,7 +33,7 @@ function aqSnd(k) {
       ((f.type = "bandpass"),
         (f.frequency.value = 3000),
         r.connect(f),
-        f.connect(G(0.045, n, 1.1)),
+        f.connect(G(0.07, n, 1.1)),
         r.start(n));
     } else {
       const r = N(1.4),
@@ -42,12 +42,12 @@ function aqSnd(k) {
         f.frequency.setValueAtTime(5000, n),
         f.frequency.exponentialRampToValueAtTime(300, n + 1.2),
         r.connect(f),
-        f.connect(G(0.2, n, 1.3)),
+        f.connect(G(0.14, n, 1.3)),
         r.start(n));
       const o = AC.createOscillator();
       (o.frequency.setValueAtTime(110, n),
         o.frequency.exponentialRampToValueAtTime(35, n + 0.5),
-        o.connect(G(0.22, n, 0.6)),
+        o.connect(G(0.155, n, 0.6)),
         o.start(n),
         o.stop(n + 0.7));
       for (let i = 0; i < 26; i++) {
@@ -57,7 +57,7 @@ function aqSnd(k) {
         ((h.type = "highpass"),
           (h.frequency.value = 2500 + 3e3 * Math.random()),
           c.connect(h),
-          h.connect(G(0.035 + 0.045 * Math.random(), t, 0.05)),
+          h.connect(G(0.025 + 0.032 * Math.random(), t, 0.05)),
           c.start(t));
       }
     }
