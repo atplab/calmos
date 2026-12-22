@@ -1,0 +1,44 @@
+# Met en ligne les voix du quiz long dans le dépôt public atplab/calmos-voix (GitHub Pages) :
+# https://atplab.github.io/calmos-voix/quiz/<voix>/<id>.mp3, <voix>/index.json et quiz/voix.json (voix en ligne).
+# Se lance quand outils/voix-quiz/publier.json change sur la branche du fil : { "run": numéro du lancement « Voix du quiz long » }.
+# Un seul commit, remplacé à chaque fois (l'historique ne grossit pas). Jeton : OTA_JETON, avec accès en écriture à calmos-voix.
+name: Voix du quiz long, mise en ligne
+on:
+  push:
+    branches: [claude/project-thread-1q4q4i]
+    paths: [outils/voix-quiz/publier.json]
+permissions:
+  contents: read
+  actions: read
+concurrency: voix-quiz-publier
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "run=$(python3 -c "import json;print(json.load(open('outils/voix-quiz/publier.json'))['run'])")" >> $GITHUB_OUTPUT
+      - uses: actions/download-artifact@v4
+        with:
+          name: voix-quiz
+          path: site/quiz
+          run-id: ${{ steps.p.outputs.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publier dans atplab/calmos-voix
+        env:
+          T: ${{ secrets.OTA_JETON }}
+        run: |
+          [ -n "$T" ] || { echo "::error::Secret OTA_JETON manquant"; exit 1; }
+          cd site
+          find quiz -name "_*" -delete
+          python3 -c "
+          import json,os
+          v=sorted(d for d in os.listdir('quiz') if os.path.exists(f'quiz/{d}/index.json'))
+          json.dump({'voix':v,'n':{d:len(json.load(open(f'quiz/{d}/index.json'))) for d in v}},open('quiz/voix.json','w'))
+          print(open('quiz/voix.json').read())"
+          touch .nojekyll
+          printf '# calmos-voix\nFichiers de voix du quiz de Calmos (Qui veut gagner des bulles ?), lus par l%sapp.\n' "'" > README.md
+          git init -q -b main && git add -A
+          git -c user.name=calmos -c user.email=github-actions@users.noreply.github.com commit -qm "voix du quiz (lancement ${{ steps.p.outputs.run }})"
+          git push -f "https://x-access-token:${T}@github.com/atplab/calmos-voix.git" main
+          du -sh quiz
