@@ -192,7 +192,7 @@
     "click",
     (e) => {
       if (!minor() || socialAllowed()) return;
-      const b = e.target.closest && e.target.closest('[data-a="pkbuy"],[data-a="shopBuy"]');
+      const b = e.target.closest && e.target.closest('[data-a="pkbuy"],[data-a="shopBuy"],[data-cle-achat]');
       if (!b) return;
       e.preventDefault();
       e.stopImmediatePropagation();

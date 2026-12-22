@@ -51,7 +51,7 @@ const ZJ = (() => {
      Pas de but lié à l’histoire : elle est fermée (shared/monde/histoire/reconstruction.js), il serait impossible. */
   const COND = {
     tous: ["{n} niveaux réussis, tous jeux réunis", niveaux],
-    aqua: ["Niveau {n} de l’aquarium", aqua],
+    aqua: ["Palier {n} de l’aquarium", aqua],
     medit: ["{n} séances de méditation", calme],
     mot: ["{n} mots du jour terminés", mots],
     peche: ["{n} espèces à la pêche", mer],
@@ -69,12 +69,12 @@ const ZJ = (() => {
   const val = (k, id) =>
     "number" == typeof id ? id : "c" === k ? ZPAL.corps.length + ZPLUS.couleurs.findIndex((x) => x.id === id) : "e" === k ? ZPAL.etoiles.length + ZPLUS.antennes.findIndex((x) => x.id === id) : id;
   /* une ligne : sorte, id, nom, façon, nombre, endroit (accessoires). Façons : "offert", une clé de COND ou un jeu,
-     "bulles" (nombre = prix), "avent" (case du 24 décembre, sinon ce prix), "passe" (niveau de l’aquarium et passe payant, pas encore en vente : montré verrouillé dans « Chez Zeni »),
+     "bulles" (nombre = prix), "avent" (case du 24 décembre, sinon ce prix), "passe" (palier de l’aquarium, avec la clé de Zeni : aquarium/cle-de-zeni.js ; montré verrouillé sans elle),
      "autre" (but à coder à sa sortie, écrit à côté), "tard" (mis de côté par lui). */
   const x_ = (k, id, n, t, but, ou) => {
     const o = { k, v: val(k, id), id: "a" === k ? id : k + "_" + id, n, cle: t };
     ou && (o.ou = ou);
-    if ("passe" === t) return Object.assign(o, { par: t, but, t: "Niveau {n} de l’aquarium, avec le passe payant", fait: aqua });
+    if ("passe" === t) return Object.assign(o, { par: t, but, t: "Palier {n}, avec la clé de Zeni", fait: aqua });
     if (["offert", "autre", "tard"].includes(t)) return Object.assign(o, { par: t });
     if ("bulles" === t || "avent" === t) return Object.assign(o, { par: t, px: but });
     const c = COND[t];
@@ -137,7 +137,7 @@ const ZJ = (() => {
     x_("c", "barbe", "Barbe à papa", "tous", 500),
     x_("c", "nuit", "Nuit étoilée", "galac", 50),
     x_("c", "couchant", "Coucher de soleil", "planetes", 50),
-    x_("c", "aurore", "Aurore boréale", "passe", 40), /* niveau choisi par moi */
+    x_("c", "aurore", "Aurore boréale", "passe", 40), /* palier choisi par moi */
     x_("c", "arcenciel", "Arc-en-ciel", "passe", 50),
     x_("c", "or", "Or", "tous", 1000),
     x_("m", "pois", "Pois", "tous", 60),
@@ -153,7 +153,7 @@ const ZJ = (() => {
     x_("e", 3, "Étoile verte", "tous", 70),
     x_("e", 4, "Étoile violette", "tous", 90),
     x_("e", 5, "Étoile orange", "tous", 130),
-    x_("e", 6, "Étoile argentée", "passe", 10), /* niveau choisi par moi */
+    x_("e", 6, "Étoile argentée", "passe", 10), /* palier choisi par moi */
     x_("e", 7, "Étoile rouge", "tous", 220),
     x_("e", "lune", "Lune", "medit", 10),
     x_("e", "coeur", "Cœur", "demenage", 22), /* 30 ; 22 niveaux */
@@ -192,7 +192,7 @@ const ZJ = (() => {
     ).split(" "),
   );
   const sorti = (x) => SORTIS.has(x.id);
-  /* objets du passe payant : visibles et essayables dans « Chez Zeni », jamais gagnés tant que le passe n’est pas en vente */
+  /* objets de la clé de Zeni : visibles et essayables dans « Chez Zeni », gagnés seulement avec elle (verifier) */
   const enPasse = (k) => LISTE.filter((x) => "passe" === x.par && (!k || k === x.k));
   const de = (id) => LISTE.find((x) => x.id === id);
   /* élément choisi dans un look : item("c", 14) ; rien pour Blanc et l’étoile dorée, toujours offerts */
@@ -336,7 +336,8 @@ const ZJ = (() => {
   /* note les accessoires dont le but est atteint ; renvoie les nouveaux */
   const verifier = () => {
     const g = gagnes(),
-      nv = LISTE.filter((x) => "jeu" === x.par && sorti(x) && !g.includes(x.id) && avance(x) >= x.but).map((x) => x.id);
+      cle = !!st.get("pk:cle_zeni", 0),
+      nv = LISTE.filter((x) => ("passe" === x.par ? cle : "jeu" === x.par && sorti(x)) && !g.includes(x.id) && avance(x) >= x.but).map((x) => x.id);
     nv.length && st.set("zj:g", g.concat(nv));
     return nv;
   };

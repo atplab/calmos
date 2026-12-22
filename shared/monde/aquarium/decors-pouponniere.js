@@ -311,7 +311,7 @@
     /* cad:pour = 1 : cadeau redonné par le compte (gifts.json, liste packs) : carte montrée même si le pack est déjà là */
     if (window.aqPkHas && aqPkHas("pouponniere") && !st.get("cad:pour", 0)) return void st.set("cad:pou", 2);
     /* pas par-dessus l'accueil, la fenêtre d'âge, un tutoriel ou une autre carte : on réessaie un peu plus tard */
-    const gene = [...document.querySelectorAll("#famlock,.sfr,#apm,#apsc,#tubk,.aqnv")].some((e) => e.getClientRects().length);
+    const gene = [...document.querySelectorAll("#famlock,.sfr,#apm,#apsc,#tubk,.aqnv,.clz-nv,.clz-vo,.clz")].some((e) => e.getClientRects().length);
     if (!force && gene) return void setTimeout(cadeau, 4000);
     const fs = (id) => {
       const f = BEB.find((x) => x.id === id);

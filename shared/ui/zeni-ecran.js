@@ -1,7 +1,7 @@
 /* « Chez Zeni » (v2061, demandé ; avant : « Ton Zeni », v2045) : sa maison (zeni-maison.js), et deux vues.
    - Habiller : huit sections (ONG), les objets gagnés puis ceux à débloquer. Toucher un objet verrouillé l'essaie sur Zeni
      (E.es, jamais enregistré) et montre sa quête en bas, avec Jouer (ou Acheter).
-   - Quêtes : les plus proches, un chemin pour tous les jeux, un pour l'aquarium (avec les objets du passe payant, encore
+   - Quêtes : les plus proches, un chemin pour tous les jeux, un pour l'aquarium (avec les objets de la clé de Zeni, encore
      verrouillés : ZJ.enPasse), puis les quêtes par jeu, le cadeau et la boutique, les compagnons.
    Ouvert par le bouton de la page Jeux (zjRangee, à côté de Bouteilles à la mer), les Réglages et « Modifier mon profil »
    (act.zjO). Aussi affiché une fois, sans les quêtes, juste après la bienvenue (act.apSet), avant le prologue ou la visite
@@ -39,7 +39,7 @@ const ZJE = (() => {
   const nouveaux = () => st.get("zj:nw", []) || [];
   const nomJeu = (id) => T((ALL.find((g) => g.id === id) || {}).n || id);
   const but = (x) => T(x.t, { n: x.but, x: x.jeu ? nomJeu(x.jeu) : "" });
-  const part = (x) => (x.px ? Math.min(0.99, fl / x.px) : "passe" === x.par ? 0 : ZJ.avance(x) / x.but);
+  const part = (x) => (x.px ? Math.min(0.99, fl / x.px) : "passe" === x.par && !cle() ? 0 : ZJ.avance(x) / x.but);
   /* tous les choix d'une sorte : { v valeur, n nom, ok, x élément à gagner, ami } ; les plus proches d'être gagnés d'abord,
      ceux du passe à la fin */
   function choix(k) {
@@ -55,7 +55,7 @@ const ZJE = (() => {
             .filter((x) => !base.some((o) => o.x === x))
             .map((x) => ({ v: x.v, n: x.n, ok: ZJ.a(x.id), x })),
     );
-    const rang = (o) => (!o.x ? 0 : "passe" === o.x.par ? -o.x.but : part(o.x));
+    const rang = (o) => (!o.x ? 0 : "passe" === o.x.par && !cle() ? -o.x.but : part(o.x));
     return L.filter((o) => o.ok).concat(L.filter((o) => !o.ok).sort((p, q) => rang(q) - rang(p)));
   }
   const nom = (o) => T(o.n);
@@ -68,15 +68,17 @@ const ZJE = (() => {
       return p ? T("À acheter : {n} bulles", { n: p }) : T("Dans le calendrier de l’avent, le 24 décembre");
     }
     if (o.ami.pk) return T("Vient du {x}", { x: nomPack(o.ami) });
-    return o.ami.niv ? T("À adopter dans ton aquarium, dès le niveau {n}", { n: o.ami.niv }) : T("À adopter dans ton aquarium");
+    return o.ami.niv ? T("À adopter dans ton aquarium, dès le palier {n}", { n: o.ami.niv }) : T("À adopter dans ton aquarium");
   };
   /* où on en est, en deux mots, sous la vignette */
   const compte = (o) => {
-    if (o.ami) return o.ami.pk ? T("Pack") : T("Niveau {n}", { n: o.ami.niv });
+    if (o.ami) return o.ami.pk ? T("Pack") : T("Palier {n}", { n: o.ami.niv });
     if (o.x.px) return ZJ.prix(o.x) ? ZJ.prix(o.x) + " 🫧" : T("24 déc.");
-    return "passe" === o.x.par ? T("Niveau {n}", { n: o.x.but }) : ZJ.avance(o.x) + " / " + o.x.but;
+    return "passe" === o.x.par && !cle() ? T("Palier {n}", { n: o.x.but }) : ZJ.avance(o.x) + " / " + o.x.but;
   };
-  const PASSE = () => `<span class="zj-pa"><svg viewBox="0 0 11 12" aria-hidden="true"><rect x="1" y="5" width="9" height="6.5" rx="1.6" fill="#4e2410"/><path d="M3 5V3.6a2.5 2.5 0 0 1 5 0V5" fill="none" stroke="#4e2410" stroke-width="1.6"/></svg>${T("Passe")}</span>`;
+  /* petit parchemin de la clé de Zeni (aquarium/cle-dessins.js) */
+  const PASSE = () => `<span class="zj-pa">${CLEZD.etiq(196, T("Clé"))}</span>`;
+  const cle = () => CLEZ.aLui();
   const bulle = (n) => (n ? `<span class="zj-bu"${n < 0 ? ` role="img" aria-label="${T("Nouveau")}"` : ""}>${n < 0 ? "" : n}</span>` : "");
   const jauge = (a, b) =>
     `<span class="zj-ja" role="img" aria-label="${T("{a} sur {b}", { a, b })}"><s><i style="width:${Math.min(100, (100 * a) / b).toFixed(1)}%"></i></s><u>${a} <small>/ ${b}</small></u></span>`;
@@ -86,7 +88,7 @@ const ZJE = (() => {
     const tab = (v) => () => act.tab(v);
     if (o.ami) return o.ami.pk ? null : ["Y aller", tab("aqua")];
     const x = o.x || o;
-    if ("passe" === x.par || "bulles" === x.par) return null;
+    if ("bulles" === x.par || ("passe" === x.par && !cle())) return null;
     if ("avent" === x.par) return ZJ.prix(x) ? null : ["Y aller", () => act.adv()];
     if ("tous" === x.cle) return ["Jouer", tab("games")];
     if ("aqua" === x.cle) return ["Y aller", tab("aqua")];
@@ -109,7 +111,7 @@ const ZJE = (() => {
     /* vignettes lisibles : sans l'objet tenu, l'effet ni le compagnon, sauf dans leur section */
     ["h", "f", "k"].forEach((k) => k !== E.on && (l[k] = ""));
     "ajkf".includes(E.on) || (l.a = "");
-    const pa = !o.ok && o.x && "passe" === o.x.par;
+    const pa = !o.ok && o.x && "passe" === o.x.par && !cle();
     return `<button type="button" class="zj-v${o.ok ? "" : " non"}" data-zj="v" data-v="${o.v}" aria-pressed="${on}" aria-label="${nom(o)}${o.ok ? "" : ", " + comment(o)}">${zeni(l, "", cadre(E.on, o.v))}<b>${nom(o)}</b>${o.ok ? (o.x && nw.includes(o.x.id) ? bulle(-1) : "") : `<small>${compte(o)}</small>${pa ? PASSE() : CAD}`}</button>`;
   }
   function liste() {
@@ -119,7 +121,7 @@ const ZJE = (() => {
       B = L.filter((o) => !o.ok),
       vrai = (o) => "" !== o.v,
       t = (o) => tuile(o, nw);
-    const aide = "k" === E.on && !A.some(vrai) ? `<p class="zj-ri">${T("Adopte un animal marin dans ton aquarium : l’hippocampe arrive au niveau 5.")}</p>` : "";
+    const aide = "k" === E.on && !A.some(vrai) ? `<p class="zj-ri">${T("Adopte un animal marin dans ton aquarium : l’hippocampe arrive au palier 5.")}</p>` : "";
     return `<h3>${T("À toi")}<small class="zj-nb">${T("{a} sur {b}", { a: A.filter(vrai).length, b: L.filter(vrai).length })}</small></h3><div class="zj-gr">${A.map(t).join("")}</div>${aide}${B.length ? `<h3>${T("À débloquer")}</h3><div class="zj-gr">${B.map(t).join("")}</div>` : ""}`;
   }
   /* barre du bas : la quête de l'objet essayé, sinon Classique, Au hasard et C'est lui */
@@ -128,9 +130,9 @@ const ZJE = (() => {
     if (!o)
       return `<button type="button" data-zj="k" aria-label="${T("Zeni classique")}">${T("Classique")}</button><button type="button" data-zj="h">${T("Au hasard")}</button><button type="button" class="zj-ok" data-zj="ok">${T("C’est lui !")}</button>`;
     const p = o.x && o.x.px ? ZJ.prix(o.x) : 0,
-      pa = o.x && "passe" === o.x.par,
+      pa = o.x && "passe" === o.x.par && !cle(),
       j = o.ami || pa ? "" : p ? jauge(Math.min(fl, p), p) : o.x.px ? "" : jauge(ZJ.avance(o.x), o.x.but);
-    return `<div class="zj-qb"><span class="zj-qt"><b>${nom(o)}</b><em>${comment(o)}</em>${j}</span>${pa ? `<span class="zj-bi">${T("Bientôt")}</span>` : p ? (fl >= p ? `<button type="button" class="zj-go" data-zj="ach">${T("Acheter")}</button>` : "") : bGo(o)}</div>`;
+    return `<div class="zj-qb"><span class="zj-qt"><b>${nom(o)}</b><em>${comment(o)}</em>${j}</span>${pa ? `<button type="button" class="zj-cl" data-a="clezPop">${CLEZD.etiq(296, T("Prendre la clé"))}</button>` : p ? (fl >= p ? `<button type="button" class="zj-go" data-zj="ach">${T("Acheter")}</button>` : "") : bGo(o)}</div>`;
   }
 
   /* ---------- vue Quêtes ---------- */
@@ -140,9 +142,9 @@ const ZJE = (() => {
     return `<div class="zj-q"><button type="button" class="zj-qv" data-zj="m" data-id="${x.id}" aria-label="${T("Essayer : {x}", { x: nom(x) })}">${vign(x.k, x.v)}</button><span class="zj-qt"><b>${nom(x)}</b><em>${comment({ x })}</em>${p ? jauge(Math.min(fl, p), p) : x.px ? "" : jauge(ZJ.avance(x), x.but)}</span>${p && fl >= p ? `<button type="button" class="zj-go" data-zj="m" data-id="${x.id}">${T("Voir")}</button>` : bGo(x)}</div>`;
   };
   /* un chemin : tous les objets d'une même progression, du plus proche au plus lointain, le prochain en évidence */
-  function route(cle, titre, ou) {
-    const L = ZJ.LISTE.filter((x) => x.cle === cle && "jeu" === x.par && ZJ.sorti(x))
-      .concat("aqua" === cle ? ZJ.enPasse() : [])
+  function route(fil, titre, ou) {
+    const L = ZJ.LISTE.filter((x) => x.cle === fil && "jeu" === x.par && ZJ.sorti(x))
+      .concat("aqua" === fil ? ZJ.enPasse() : [])
       .sort((p, q) => p.but - q.but);
     if (!L.length) return "";
     const n = L[0].fait();
@@ -150,13 +152,13 @@ const ZJE = (() => {
       su = 0;
     const N = L.map((x) => {
       const r = Math.max(0, Math.min(1, (n - av) / (x.but - av || 1))) * 100,
-        pa = "passe" === x.par,
+        pa = "passe" === x.par && !cle(),
         ok = ZJ.a(x.id),
         c = ok ? "ok" : pa ? "ps" : su ? "" : ((su = 1), "su");
       av = x.but;
       return `<button type="button" class="zj-nd ${c}" style="--r:${r.toFixed(0)}%" data-zj="m" data-id="${x.id}" aria-label="${nom(x)}, ${ok ? T("à toi") : but(x)}">${vign(x.k, x.v)}${pa && !ok ? PASSE() : ""}<b>${x.but}</b><span>${nom(x)}</span></button>`;
     }).join("");
-    return `<h3>${titre}<small>${ou(n)}</small></h3><div class="zj-ro"><div class="zj-rt">${N}</div>${"aqua" === cle ? `<p class="zj-lg">${PASSE()}${T("Seulement avec le passe payant, bientôt")}</p>` : ""}</div>`;
+    return `<h3>${titre}<small>${ou(n)}</small></h3><div class="zj-ro"><div class="zj-rt">${N}</div>${"aqua" === fil && !cle() ? `<button type="button" class="zj-lg" data-a="clezPop">${PASSE()}${T("S’ouvre avec la clé de Zeni")}</button>` : ""}</div>`;
   }
   function quetes() {
     const Q = ZJ.LISTE.filter((x) => "jeu" === x.par && ZJ.sorti(x) && !ZJ.a(x.id)).sort((p, q) => part(q) - part(p) || p.but - q.but),
@@ -170,7 +172,7 @@ const ZJE = (() => {
     return (
       (P.length ? `<h3>${T(part(P[0]) >= 0.5 ? "Presque à toi" : "Pour commencer")}</h3>${P.map((x) => rang(x)).join("")}` : `<p class="zj-ri">${T("Tu as tout gagné. De nouveaux objets arriveront plus tard.")}</p>`) +
       route("tous", T("Tous tes jeux"), (n) => T(n > 1 ? "{n} niveaux réussis" : "{n} niveau réussi", { n })) +
-      route("aqua", T("Ton aquarium"), (n) => T("niveau {n}", { n })) +
+      route("aqua", T("Ton aquarium"), (n) => T("palier {n}", { n })) +
       (J.length ? `<h3>${T("Dans un jeu")}</h3>${li(J)}` : "") +
       (B.length ? `<h3>${T(B.some((x) => !ZJ.prix(x)) ? "Cadeau et boutique" : "Boutique")}</h3>${li(B)}` : "") +
       `<h3>${T("Compagnons")}</h3><div class="zj-gr">${amis
@@ -390,7 +392,7 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
   const avant = (f) => (st.get("zj:vu", 0) ? f() : ouvrir({ debut: 1, fin: f }));
 
   /* ---------- invitation (joueurs actuels, une fois) et accessoires gagnés ---------- */
-  const ATT = ".sfr, #sfr, #lgdep, #famlock, #apsc, #ntt, #apm, #tuo, #tuc, #semo, #dsbv, [aria-modal=true], .pv-ov, #ptleg, .aqnv, .pou-cad, .bqkpop";
+  const ATT = ".sfr, #sfr, #lgdep, #famlock, #apsc, #ntt, #apm, #tuo, #tuc, #semo, #dsbv, [aria-modal=true], .pv-ov, #ptleg, .aqnv, .clz-nv, .clz-vo, .clz, .pou-cad, .bqkpop";
   const libre = () => {
     const n = document.getElementById("nav");
     return !("undefined" != typeof playing && playing) && !!n && !n.hidden && !document.querySelector(ATT);

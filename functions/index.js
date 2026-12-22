@@ -14,7 +14,9 @@ const PACKS={p1:{f:100,c:99},p2:{f:350,c:299},p3:{f:700,c:499},p4:{f:2000,c:999}
   /* packs à vie (non consommables) : bulles offertes + contenu débloqué (buys/<uid>.pk.<id> = 1) */
   polaire:{f:350,c:350,pk:'polaire',nm:'Pack Polaire',play:'pack_polaire'},
   crustaces:{f:300,c:299,pk:'crustaces',nm:'Pack Crustacés',play:'pack_crustaces'},
-  pouponniere:{f:300,c:299,pk:'pouponniere',nm:'Pack Pouponnière',play:'pack_pouponniere'}};
+  pouponniere:{f:300,c:299,pk:'pouponniere',nm:'Pack Pouponnière',play:'pack_pouponniere'},
+  /* la clé de Zeni (v2069) : pas en vente tant que CLEZ.VENTE est faux (shared/monde/aquarium/cle-de-zeni.js) */
+  cle_zeni:{f:0,c:750,pk:'cle_zeni',nm:'La clé de Zeni',play:'pack_cle_zeni'}};
 
 /* 1. Créer une session de paiement (joueur connecté obligatoire) */
 exports.createCheckout=onRequest({secrets:[STRIPE_KEY],cors:ORIGINS,region:'us-central1'},async(req,res)=>{

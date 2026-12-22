@@ -304,7 +304,7 @@
      Affichée à l'ouverture de l'app (ou dès que la déco arrive) une seule fois par déco, seulement quand rien d'autre
      n'est à l'écran : pas en jeu, aucune fenêtre de démarrage (langue, prologue, visite, tutoriel, verrou parental…).
      « La voir » ouvre l'inventaire de l'aquarium sur l'onglet Spécial. */
-  const ATT = ".sfr, #sfr, #lgdep, #famlock, #apsc, #ntt, #apm, #tuo, #tuc, #semo, #dsbv, [aria-modal=true], .pv-ov, #ptleg, .aqnv, .pou-cad, .bqkpop";
+  const ATT = ".sfr, #sfr, #lgdep, #famlock, #apsc, #ntt, #apm, #tuo, #tuc, #semo, #dsbv, [aria-modal=true], .pv-ov, #ptleg, .aqnv, .clz-nv, .clz-vo, .clz, .pou-cad, .bqkpop";
   const libre = () => {
     const n = document.getElementById("nav");
     return !("undefined" != typeof playing && playing) && !!n && !n.hidden && !document.querySelector(ATT);

@@ -385,7 +385,7 @@
       nb = bravos(uid, v),
       lv = p.g && p.g.x;
     u.innerHTML =
-      `<div class="vt-hd"><button class="vt-ret" data-a="vtX" aria-label="Revenir au port">${RET}</button><div class="vt-id">${avatar(uid, p, " vt-av")}<span><b>Aquarium de ${esc2(nom)}</b><small>${esc2(NOMAQ[v] || "Aquarium")} · ${n} ${n > 1 ? "animaux" : "animal"}${lv ? " · niveau " + lv : ""}</small></span></div></div>` +
+      `<div class="vt-hd"><button class="vt-ret" data-a="vtX" aria-label="Revenir au port">${RET}</button><div class="vt-id">${avatar(uid, p, " vt-av")}<span><b>Aquarium de ${esc2(nom)}</b><small>${esc2(NOMAQ[v] || "Aquarium")} · ${n} ${n > 1 ? "animaux" : "animal"}${lv ? " · palier " + lv : ""}</small></span></div></div>` +
       (L.length > 1
         ? `<div class="vt-tabs" role="tablist" aria-label="Aquariums de ${esc2(nom)}">${L.map((m) => `<button role="tab" aria-selected="${m === v}" class="${m === v ? "on" : ""}" data-a="vtAq" data-v="${m}">${COURT[m]}</button>`).join("")}</div>`
         : "") +
@@ -436,7 +436,7 @@
     } catch (e) {}
     return 1;
   };
-  document.addEventListener("keydown", (e) => "Escape" === e.key && V && !document.querySelector(".aqnv,#ptleg") && quitter());
+  document.addEventListener("keydown", (e) => "Escape" === e.key && V && !document.querySelector(".aqnv,.clz-nv,.clz-vo,#ptleg") && quitter());
 
   Object.assign(act, {
     vtOpen: (v) => ouvrir(v),

@@ -1,4 +1,4 @@
-/* Système d'XP de l'aquarium (refonte étape 5).
+/* Système d'XP de l'aquarium (refonte étape 5). Pour les joueurs, un niveau de l'aquarium s'appelle un « palier » (v2069).
    - 1 bulle dépensée dans l'aquarium (poissons, décors, copies) = 1 XP ; soins : nourrir 2 % du niveau en cours
      (5 repas par jour), vitre 5 % (tous les 3 jours), filtre 10 % (tous les 7 jours). Pas d'XP en mode illimité.
    - XP(L) = 720 × (1 + 0,02 (L − 1)) × min(45, 6 + 3 (L − 1)) / 60, arrondie à 10 ; 50 niveaux (AQPAL).
@@ -213,81 +213,7 @@
       const e = st.get(k, null);
       return e && e.d && void 0 !== e.d[id] && !(e.vd && e.vd[id]);
     });
-  const nom = (L) => {
-    const F = FISH.find((f) => f.id === AQPAL[L - 1]),
-      D = DECO.find((d) => d.id === DN[L - 1]),
-      D2 = DECO.find((d) => d.id === DN2[L - 1]);
-    return [F && F.n, D && D.n, D2 && D2.n].filter(Boolean);
-  };
-  const OUV = { 10: "Atlantide", 20: "Jardin zen", 30: "Grotte abyssale", 40: "Grand récif", 50: "Aquarium des étoiles" },
-    OUVM = { 10: "b", 20: "c", 30: "d", 40: "e", 50: "f" };
   const calme = () => document.body.classList.contains("calm");
-  /* coquillage du niveau (badge et carte) */
-  const COQ = (n) =>
-    `<span class="aqxc"><svg viewBox="0 0 40 38" aria-hidden="true"><path class="c0" d="M15 31.5h10l-1.6 4.6h-6.8z"/><path class="c1" d="M20 33.5C11 30.5 2.5 23 3.6 14.2 4.8 6.4 12 2 20 2s15.2 4.4 16.4 12.2C37.5 23 29 30.5 20 33.5z"/><path class="c4" d="M20 33.5C11 30.5 2.5 23 3.6 14.2 9 22 31 22 36.4 14.2 37.5 23 29 30.5 20 33.5z"/><path class="c2" d="M20 32 7.5 9.5M20 32 13.5 4.6M20 32V3.2M20 32 26.5 4.6M20 32 32.5 9.5M20 32 4.4 17M20 32 35.6 17"/><ellipse class="c3" cx="12.5" cy="8.6" rx="5" ry="2.4" transform="rotate(-28 12.5 8.6)"/></svg><b>${n}</b></span>`;
-  const dsvg = (d) => `<svg viewBox="${d.vb || "0 0 100 100"}" aria-hidden="true">${d.svg}</svg>`;
-  /* carte « Niveau N » (remplace l'ancien message) */
-  const fermerCarte = () => {
-    const o = document.querySelector(".aqnv");
-    if (!o) return;
-    o.classList.remove("on");
-    setTimeout(() => o.remove(), 420);
-    window.__calmosBack === o.__bk2 && (window.__calmosBack = o.__bk);
-  };
-  const carte = (L, v, cad) => {
-    try {
-      aqShut();
-    } catch (x) {}
-    document.querySelectorAll(".aqnv").forEach((e) => e.remove());
-    const F = FISH.find((f) => f.id === AQPAL[L - 1]),
-      D = DECO.find((d) => d.id === DN[L - 1]),
-      D2 = DECO.find((d) => d.id === DN2[L - 1]),
-      tuile = (svg, n, k) => `<div class="aqnt"><div class="aqni">${svg}</div><b>${n}</b><small>${k}</small></div>`;
-    let h = `<div class="aqnc" role="dialog" aria-modal="true" aria-labelledby="aqnh"><div class="aqnb">${COQ(L)}</div><h2 id="aqnh">Niveau ${L}</h2><p class="aqns">Nouveau dans la boutique</p><div class="aqng">`;
-    F && (h += tuile(fishSVG(F), F.n, L % 5 ? "Poisson" : "Animal marin"));
-    D && (h += tuile(dsvg(D), D.n, "Décor"));
-    D2 && (h += tuile(dsvg(D2), D2.n, "Décor"));
-    h += "</div>";
-    cad.forEach((d) => (h += `<div class="aqnx"><div class="aqni">${dsvg(d)}</div><span><small>Décor spécial</small><b>${d.n}</b></span></div>`));
-    const aq = [];
-    for (let l = v + 1; l <= L; l++) OUV[l] && aq.push(l);
-    aq.forEach((l) => (h += `<div class="aqna"><canvas width="168" height="112" data-m="${OUVM[l]}"></canvas><span><small>Aquarium à acheter${window.AQJ && AQJ.ACH ? " · " + AQJ.ACH.prix[OUVM[l]].toLocaleString("fr-FR") + " 🫧" : ""}</small><b>${OUV[l]}</b></span></div>`));
-    h += `<button class="btn aqnv-b">Voir dans la boutique</button><button class="lnk aqnv-c">Continuer</button></div>`;
-    const o = document.createElement("div");
-    o.className = "aqnv" + (calme() ? " clm" : "");
-    o.innerHTML = h;
-    document.body.appendChild(o);
-    o.addEventListener("click", (e) => {
-      if (e.target === o || e.target.closest(".aqnv-c")) return fermerCarte();
-      if (!e.target.closest(".aqnv-b")) return;
-      fermerCarte();
-      try {
-        $(".aqfs") || aquaScreen();
-        aqTabTo("fish"); /* v2039 : les animaux marins sont avec les poissons */
-        setTimeout(() => {
-          const b = F && (document.querySelector(`#aqsh.bq2 .bqc[data-k="f:${F.id}"]`) || document.querySelector(`#aql [data-v="f:${F.id}"]`)),
-            i = b && b.closest(".bqc,.ai");
-          i && (i.scrollIntoView({ block: "center", inline: "nearest", behavior: calme() ? "auto" : "smooth" }), i.classList.add("aqhl"));
-        }, 380);
-      } catch (x) {}
-    });
-    o.__bk = window.__calmosBack;
-    o.__bk2 = window.__calmosBack = () => (fermerCarte(), !0);
-    /* vignettes des aquariums qui s'ouvrent */
-    o.querySelectorAll("canvas[data-m]").forEach((c) => {
-      try {
-        const s = AQMES.vignette(c.dataset.m),
-          k = Math.max(c.width / s.width, c.height / s.height),
-          w = s.width * k,
-          hh = s.height * k;
-        c.getContext("2d").drawImage(s, (c.width - w) / 2, (c.height - hh) / 2, w, hh);
-      } catch (x) {}
-    });
-    requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
-    try {
-      (sfx(880, 0.3), setTimeout(() => sfx(1175, 0.4), 140), vib([15, 30, 15]));
-    } catch (x) {}
-  };
   const monter = () => {
     const n = niveau(),
       v = +st.get("aq:nv", 1) || 1;
@@ -298,7 +224,7 @@
       $(".aqfs") && aquaRefresh();
     } catch (x) {}
     badge();
-    setTimeout(() => carte(n.L, v, cad), 120);
+    setTimeout(() => window.CLEZ && CLEZ.carte(n.L, v, cad), 120); /* carte du palier : cle-de-zeni.js */
   };
   /* « +120 XP » qui monte doucement vers le badge */
   const flotter = (x) => {
@@ -462,7 +388,7 @@
       return _set.call(this, k, v);
     };
   }
-  /* badge du niveau (coquillage) et barre d'XP fine, près du solde de bulles */
+  /* badge du palier (coquillage, cle-dessins.js) et barre d'XP fine, près du solde de bulles */
   function badge() {
     const h = document.querySelector(".aqfs .aqhd");
     if (!h) return;
@@ -481,32 +407,17 @@
       b.className = "aqxp";
       b.dataset.a = "aqxpt";
       b.dataset.l = n.L;
-      b.innerHTML = COQ(n.L) + `<span class="aqxt"><i style="--p:${p}"></i></span>`;
+      b.innerHTML = CLEZD.coq(n.L) + `<span class="aqxt"><i style="--p:${p}"></i></span>`;
       const c = h.querySelector(".chip");
       c ? c.before(b) : h.appendChild(b);
     }
     /* v1792 : badge() suit aqStatus (chaque seconde) → n'écrire que ce qui change */
-    const al = "Niveau " + n.L + " · " + n.dans + " sur " + n.besoin + " XP",
+    const al = "Palier " + n.L + " · " + n.dans + " sur " + n.besoin + " XP",
       bi = b.querySelector(".aqxt i");
     b.getAttribute("aria-label") !== al && b.setAttribute("aria-label", al);
     bi.style.getPropertyValue("--p") !== p && bi.style.setProperty("--p", p);
   }
-  /* un toucher : « 120 / 230 XP » pendant 2 s */
-  act.aqxpt = () => {
-    const b = document.querySelector(".aqfs .aqhd .aqxp");
-    if (!b) return;
-    badge();
-    const n = niveau(),
-      r = b.getBoundingClientRect();
-    let t = document.querySelector(".aqxtip");
-    t || ((t = document.createElement("span")), (t.className = "aqxtip"), document.body.appendChild(t));
-    t.textContent = n.dans + " / " + n.besoin + " XP";
-    t.style.right = innerWidth - r.right + "px";
-    t.style.top = r.bottom + 8 + "px";
-    requestAnimationFrame(() => t.classList.add("on"));
-    clearTimeout(act.aqxpt.t);
-    act.aqxpt.t = setTimeout(() => (t.classList.remove("on"), setTimeout(() => t.classList.contains("on") || t.remove(), 350)), 2e3);
-  };
+  /* un toucher ouvre le chemin des paliers (act.aqxpt dans cle-de-zeni.js) */
   if (typeof aqStatus === "function") {
     const _st = aqStatus;
     aqStatus = function () {
@@ -527,11 +438,12 @@
     DN2,
     NIVF,
     NIVD,
+    possede,
     nv: (t, id) => ("f" === t ? NIVF : NIVD)[id] || 0,
     spe: () => 0,
     loin: (r) => r > niveau().L + 2,
-    txt: (d, r) => "Se débloque au niveau " + r,
-    btn: (d, r) => "🔒 Niveau " + r,
+    txt: (d, r) => "Se débloque au palier " + r,
+    btn: (d, r) => "🔒 Palier " + r,
   };
   try {
     migrer();

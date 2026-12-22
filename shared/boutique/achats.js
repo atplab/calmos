@@ -88,7 +88,7 @@ window.fbShop &&
       const srv = (r && r.pk) || {},
         don = st.get("pk:don", []),
         offert = (k) => (Array.isArray(don) && don.includes(k)) || ("pouponniere" === k && +st.get("cad:pou", 0) >= 1),
-        ids = new Set(["polaire", "crustaces", "pouponniere"].concat(Object.keys(window.PKS || {})));
+        ids = new Set(["polaire", "crustaces", "pouponniere", "cle_zeni"].concat(Object.keys(window.PKS || {})));
       ids.forEach((k) => {
         if (!st.get("pk:" + k, 0) || offert(k)) return;
         if (r.out || !srv[k]) st.set("pk:" + k, 0);

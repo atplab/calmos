@@ -1,0 +1,20 @@
+/* Anglais : la clé de Zeni et les paliers de l'aquarium (shared/monde/aquarium/cle-de-zeni.js). */
+Object.assign(LANGUES.en.mots, {
+  "La clé de Zeni": "Zeni’s Key", "Clé de Zeni": "Zeni’s Key", "Clé": "Key", "Prendre la clé": "Get the key", "Gratuit": "Free",
+  "Palier {n}": "Tier {n}", "Gratuit, palier {n}": "Free, tier {n}", "Récompenses des paliers": "Tier rewards",
+  "{n} bulles": "{n} bubbles", "+ {n} bulles": "+ {n} bubbles", "100 bulles": "100 bubbles", "200 bulles": "200 bubbles", "500 bulles": "500 bubbles",
+  "t’attendent déjà": "already waiting for you", "reçues avec ta clé": "received with your key", "T’attend déjà": "Waiting for you", "Avec la clé": "With the key",
+  "Bouteille verte": "Green bottle", "Bouteille bleue": "Blue bottle", "Bouteille violette": "Purple bottle", "Bouteille dorée": "Golden bottle",
+  "La clé est à toi !": "The key is yours!", "Voir mon chemin": "See my path", "Rendre la clé (essai)": "Give the key back (trial)",
+  "Tes {n} premiers cadenas viennent de s’ouvrir. Les décors t’attendent en boutique.": "Your first {n} padlocks just opened. The decorations are waiting in the shop.",
+  "Ton premier cadenas vient de s’ouvrir. Son décor t’attend en boutique.": "Your first padlock just opened. Its decoration is waiting in the shop.",
+  "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.": "Zeni is lending you a special key. It opens all your golden padlocks, tier after tier.",
+  "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier.": "You need Zeni’s Key to buy this. It opens all your golden padlocks, tier after tier.",
+  "Et bien plus à venir !": "And much more to come!", "Ta clé ouvrira aussi les prochains décors, tenues et surprises de Zeni.": "Your key will also open Zeni’s next decorations, outfits and surprises.",
+  "Une seule fois, en dollars canadiens, taxes en sus. Les décors s’achètent avec tes bulles.": "One-time purchase, in Canadian dollars, plus tax. Decorations are bought with your bubbles.",
+  "7,50 $": "CA$7.50", "décor": "decoration", "décors": "decorations", "bulles": "bubbles", "tenue": "outfit", "tenues": "outfits",
+  "La clé de Zeni arrive bientôt.": "Zeni’s Key is coming soon.",
+  "Connecte-toi à ton compte (Réglages) pour prendre la clé.": "Sign in to your account (Settings) to get the key.",
+  "Le paiement n’a pas pu démarrer. Réessaie dans un instant.": "The payment couldn’t start. Try again in a moment.",
+  "Nouveau dans ta boutique": "New in your shop", "Voir dans la boutique": "See in the shop", "Décor spécial": "Special decoration", "Aquarium à acheter": "Aquarium to buy",
+});

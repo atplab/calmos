@@ -126,9 +126,11 @@
             ? { k: "lk", txt: "Étape " + x.sl, msg: "Atteins l’étape " + x.sl + " de l’histoire pour le débloquer." }
             : { k: "lk", txt: "Galacfish " + x.gl, msg: "Termine le niveau " + x.gl + " de Galacfish pour le débloquer." };
     const r = aqTL(x, t, e);
+    if (r && window.AQXP && AQXP.loin(r)) return null;
+    /* décor de la clé de Zeni, pas encore acheté (cle-de-zeni.js) */
+    if (!own && "d" === t && window.CLEZ && CLEZ.faut(x.id)) return { k: "cle" };
     if (r) {
-      if (window.AQXP && AQXP.loin(r)) return null;
-      return { k: "lk", txt: "Niveau " + r, L: r, msg: "Se débloque au niveau " + r + " de l’aquarium." };
+      return { k: "lk", txt: "Palier " + r, L: r, msg: "Se débloque au palier " + r + " de l’aquarium." };
     }
     if ("f" === t && "gardien" === x.id && !e.f.hockey && !own)
       return { k: "lk", txt: "???", sil: 1, nom: "???", msg: "Se débloque après ???" };
@@ -266,6 +268,11 @@
   /* ---------- état de la boutique ---------- */
   const S = { tab: "fish", f: { fish: "t", deco: "t", cur: "t", spe: "t" }, sx: {}, frais: 0 };
   window.BQ = S;
+  /* onglet d'un décor (cle-de-zeni.js : « Voir dans la boutique ») */
+  S.onglet = (id) => {
+    const d = DECO.find((x) => x.id === id);
+    return !d ? "deco" : speD(d) ? "spe" : duTheme(d) ? "deco" : "cur";
+  };
 
   function cartes(tab, e) {
     const L = [];
@@ -280,7 +287,7 @@
         DECO.filter((x) => speD(x) && cat(x) === k).forEach((x) => add(x, "d", etat(x, "d", e), "s-" + k, nm, 0));
       });
       /* demandé : les objets débloqués d'abord (à acheter, puis possédés), ensuite les packs, puis les verrouillés */
-      const RG = { buy: 0, own: 1, pack: 2, lk: 3 };
+      const RG = { buy: 0, own: 1, cle: 2, pack: 2, lk: 3 };
       return L.map((o, i) => [o, i]).sort((a, b) => RG[a[0].et.k] - RG[b[0].et.k] || a[1] - b[1]).map(([o]) => o);
     }
     if ("fish" === tab)
@@ -305,12 +312,13 @@
     let pill, a = "";
     if ("own" === et.k) pill = '<span class="bqp own">✓ Possédé</span>';
     else if ("pack" === et.k) ((pill = '<span class="bqp pk">Voir le pack</span>'), (a = ' data-a="aqtab" data-v="pack"'));
+    else if ("cle" === et.k) ((pill = `<span class="bqp dcle">${CLEZD.etiq(296, T("Clé de Zeni"))}</span>`), (a = ' data-a="clezPop" data-v="d"'));
     else if ("lk" === et.k)
       ((pill = `<span class="bqp lkp">${LOCK} ${esc(et.txt)}</span>`), (a = ` data-a="bqlk" data-v="${esc(et.msg || "")}"`));
     else
       ((pill = `<span class="bqp${!UNL() && fl < x.p ? " low" : ""}">${x.p ? x.p + " " + BUL : "Obtenir"}</span>`),
         (a = ` data-a="aqbuy" data-v="${t}:${x.id}"`));
-    return `<div class="bqc ${o.m}${"lk" === et.k ? " lk" : ""}${et.sil ? " sil" : ""}${"own" === et.k ? " own" : ""}"${a} data-l="${o.lv || 0}" data-k="${t}:${x.id}" role="button" tabindex="0" aria-label="${esc(nom)}"><div class="bqart${"d" === t ? " dq" : ""}">${art}</div><b class="bqn">${esc(nom)}</b>${pill}</div>`;
+    return `<div class="bqc ${o.m}${"lk" === et.k ? " lk" : ""}${et.sil ? " sil" : ""}${"own" === et.k ? " own" : ""}${"cle" === et.k ? " dcle" : ""}"${a} data-l="${o.lv || 0}" data-k="${t}:${x.id}" role="button" tabindex="0" aria-label="${esc(nom)}"><div class="bqart${"d" === t ? " dq" : ""}">${art}</div><b class="bqn">${esc(nom)}</b>${pill}</div>`;
   }
   function filtres(tab, L) {
     if ("spe" === tab) {

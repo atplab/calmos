@@ -8,7 +8,7 @@ const aqBuy0 = aqBuy;
   if ("f" === t && "gardien" === a && !s.f.hockey) return msg("Se débloque après ???.");
   const o = n && aqTL(n, t, s);
   if (o) return msg(window.AQXP ? AQXP.txt(n, o) + "." : "Se débloque avec l’aquarium " + o + ".");
-  if (n && window.AQXP && AQXP.spe(n)) return msg("Offert au niveau " + AQXP.spe(n) + ".");
+  if (n && window.AQXP && AQXP.spe(n)) return msg("Offert au palier " + AQXP.spe(n) + ".");
   aqBuy0(e);
 }),
   (window.aqMedGl = (e) => {

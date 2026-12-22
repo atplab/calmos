@@ -148,7 +148,7 @@ function gLockTiles() {
     if (!gLock(t)) return;
     (e.classList.add("lk"), (e.dataset.a = "gLk"));
     const a = e.querySelector("small");
-    a && (a.textContent = "peche" === t ? "🔒 Aquarium niveau 2" : "🔒 Étape " + GSTEP[t]);
+    a && (a.textContent = "peche" === t ? "🔒 Aquarium palier 2" : "🔒 Étape " + GSTEP[t]);
     const s = e.parentNode && e.parentNode.querySelector(".fv");
     s && s.remove();
   });
@@ -171,7 +171,7 @@ function gToast(e) {
     gLk: (e) => {
       const t = ALL.find((t) => t.id === e),
         a = GSTEP[e] || 0;
-      if ("peche" === e) return void gToast("La pêche se débloque quand ton aquarium atteint le niveau 2.");
+      if ("peche" === e) return void gToast("La pêche se débloque quand ton aquarium atteint le palier 2.");
       gToast(
         (t ? t.n : "Ce jeu") +
           " se débloque à l’étape " +

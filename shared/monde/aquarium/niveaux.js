@@ -124,6 +124,6 @@ function aqLvHTML(e) {
         l = last ? 1 : Math.max(0, Math.min(1, v / r));
       return `<div class="aqlb"><i>${ic}</i><div class="aqlt"><span style="width:${(100 * l).toFixed(1)}%"></span><em style="left:33.3%" class="${l >= 1 / 3 ? "ok" : ""}"></em><em style="left:66.6%" class="${l >= 2 / 3 ? "ok" : ""}"></em></div></div>`;
     };
-  return `${last ? '<b class="aqln">Niveau max</b>' : ""}${bar("🐟", a.f, 0)}${bar("🪸", a.d, 1)}`;
+  return `${last ? '<b class="aqln">Palier max</b>' : ""}${bar("🐟", a.f, 0)}${bar("🪸", a.d, 1)}`;
 }
 const aqStatus0 = aqStatus;

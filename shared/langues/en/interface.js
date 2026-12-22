@@ -18,7 +18,7 @@ Object.assign(LANGUES.en.mots, {
   "! Lance des boules de neige sur tes ennemis dans ce nouveau jeu de Noël.": "! Throw snowballs at your enemies in this new Christmas game.",
   "Certains jeux ont aussi des": "Some games also have", "skins de Noël": "Christmas skins", "billard, échecs, air hockey, cartes et plus encore.": "pool, chess, air hockey, cards and more.",
   "Lire l’histoire": "Read the story", "Joyeux Noël !": "Merry Christmas!", "Nouveau jeu débloqué :": "New game unlocked:", "Découvrir": "Discover",
-  "🔒 Aquarium niveau 2": "🔒 Aquarium level 2", "La pêche se débloque quand ton aquarium atteint le niveau 2.": "Fishing unlocks when your aquarium reaches level 2.",
+  "🔒 Aquarium palier 2": "🔒 Aquarium tier 2", "La pêche se débloque quand ton aquarium atteint le palier 2.": "Fishing unlocks when your aquarium reaches tier 2.",
   "Ce jeu": "This game", "se débloque à l’étape": "unlocks at step", "Nouveau !": "New!", "Nouveau jeu débloqué !": "New game unlocked!",
   "Respire un instant": "Take a breath", "Désactiver la respiration": "Turn off breathing", "Tu pourras y revenir plus tard.": "You can come back to it later.",
   "Niveau passé, sans bulles : tu pourras y revenir.": "Level skipped, no bubbles: you can come back to it.", "Niveau passé, sans bulles.": "Level skipped, no bubbles.",

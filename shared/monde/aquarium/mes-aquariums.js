@@ -2,7 +2,7 @@
    - Liste verticale, deux cartes par écran : une carte par aquarium (1 à 6, Polaire s'il est offert) puis les deux
      jardins ; toucher une carte ouvre ce bassin.
    - Vignette = le décor de fond peint du thème (AQFOND) recomposé en 2D, avec la même caméra que la scène 3D.
-   - Aquarium verrouillé : vignette en silhouette, cadenas et niveau d'ouverture.
+   - Aquarium verrouillé : vignette en silhouette, cadenas et palier d'ouverture.
    - Ouvert depuis le bouton en tête des onglets (jardins.js) ou le nom de l'aquarium ; AQJ.set change d'aquarium.
    - Mode calme : simple fondu. */
 (() => {
@@ -29,17 +29,18 @@
   /* ---------- vignettes (décor de fond peint, recomposé une fois par thème) ---------- */
   const CACHE = {};
   const W0 = 480, H0 = 330;
-  function vignette(v) {
-    if (CACHE[v]) return CACHE[v];
+  /* W1 × H1 : autre format (fonds en hauteur de cle-de-zeni.js), pas gardé en mémoire ici */
+  function vignette(v, W1, H1) {
+    if (!W1 && CACHE[v]) return CACHE[v];
     const c = document.createElement("canvas");
-    c.width = W0;
-    c.height = H0;
+    c.width = W1 || W0;
+    c.height = H1 || H0;
     const g = c.getContext("2d");
     if (v === "g" || v === "g2") jardin(g, v);
-    else bassin(g, TH[v].id);
-    return (CACHE[v] = c);
+    else bassin(g, TH[v].id, c.width, c.height);
+    return W1 ? c : (CACHE[v] = c);
   }
-  function bassin(g, id) {
+  function bassin(g, id, W0, H0) {
     const w = (typeof WATER !== "undefined" && WATER.find((x) => x.id === id)) || { c1: "#2f56a8", c2: "#0f2552" },
       c1 = hx(w.c1), c2 = hx(w.c2), wh = [255, 255, 255],
       top = mx(c1, wh, 0.42), mid = mx(c1, wh, 0.08), low = mx(c1, c2, 0.55), bot = mx(c2, c1, 0.15), fog = mx(c1, c2, 0.3);
@@ -185,14 +186,14 @@
     const tag = r.gd ? "Jardin" : r.v === "po" ? "Pack Polaire" : "Aquarium " + r.num;
     let bas;
     const PX = (n) => n.toLocaleString("fr-FR") + " 🫧";
-    if (r.ach) bas = `<p class="aqm-lk aqm-ach">${IC.s}<span>Niveau ${r.niv} atteint · <b>${PX(r.px)}</b></span></p>`;
+    if (r.ach) bas = `<p class="aqm-lk aqm-ach">${IC.s}<span>Palier ${r.niv} atteint · <b>${PX(r.px)}</b></span></p>`;
     else if (!r.ok)
-      bas = `<p class="aqm-lk">${IC.l}<span>${r.niv ? (r.px ? "À acheter dès le <b>niveau " + r.niv + "</b>" : "S’ouvre au <b>niveau " + r.niv + "</b>") : r.v === "g2" ? "S’ouvre en décorant l’aquarium 1" : "Pas encore ouvert"}</span></p>`;
+      bas = `<p class="aqm-lk">${IC.l}<span>${r.niv ? (r.px ? "À acheter dès le <b>palier " + r.niv + "</b>" : "S’ouvre au <b>palier " + r.niv + "</b>") : r.v === "g2" ? "S’ouvre en décorant l’aquarium 1" : "Pas encore ouvert"}</span></p>`;
     else if (r.gd) bas = `<p class="aqm-st"><span>${IC.d}<b>${r.pl}</b> plante${r.pl > 1 ? "s" : ""}</span></p>`;
     else
       bas = `<p class="aqm-st"><span>${IC.f}<b>${r.nf}<i>/${r.mf}</i></b></span><span>${IC.d}<b>${r.nd}<i>/${r.mdc}</i></b></span><span class="${r.h ? "on" : ""}">${IC.h}<b>+${r.h} %</b></span></p>`;
     return `<article class="aqm-c${r.ok ? "" : r.ach ? " lk ach" : " lk"}${r.ici ? " ici" : ""}${r.gd ? " gd" : ""}" data-v="${r.v}" aria-label="${r.n}${r.ok ? "" : " (verrouillé)"}">
-      <div class="aqm-v"><canvas width="${W0}" height="${H0}" aria-hidden="true"></canvas>${r.ok ? "" : `<div class="aqm-sil${r.ach ? " ach" : ""}">${r.ach ? IC.s : IC.l}${r.ach ? `<b>${PX(r.px)}</b>` : r.niv ? `<b>Niveau ${r.niv}</b>` : ""}</div>`}${r.ici ? '<em class="aqm-ici">Tu es ici</em>' : ""}${!r.gd ? `<em class="aqm-tl">${fr(r.tl[0])} × ${fr(r.tl[1])}</em>` : ""}</div>
+      <div class="aqm-v"><canvas width="${W0}" height="${H0}" aria-hidden="true"></canvas>${r.ok ? "" : `<div class="aqm-sil${r.ach ? " ach" : ""}">${r.ach ? IC.s : IC.l}${r.ach ? `<b>${PX(r.px)}</b>` : r.niv ? `<b>Palier ${r.niv}</b>` : ""}</div>`}${r.ici ? '<em class="aqm-ici">Tu es ici</em>' : ""}${!r.gd ? `<em class="aqm-tl">${fr(r.tl[0])} × ${fr(r.tl[1])}</em>` : ""}</div>
       <div class="aqm-i"><div class="aqm-r"><div><small>${tag}</small><h3>${r.n}</h3></div><span class="aqm-o${r.ach ? " ach" : ""}">${r.ici ? "Ici" : r.ok ? "Ouvrir" : r.ach ? "Acheter" : IC.l}</span></div><p class="aqm-t">${TXT[r.v] || ""}</p>${bas}</div></article>`;
   };
   let el = null, bk = null;

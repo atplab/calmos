@@ -8,7 +8,7 @@
   const q = (s) => [...document.querySelectorAll(s)].find((e) => e.getClientRects().length) || null;
   const SOv = () => (typeof SO !== "undefined" ? SO : {});
   /* rien par-dessus : feuille de confidentialité, « Lire un bateau », carte de niveau, cadeau… */
-  const libre = () => !document.querySelector(".pv-ov, #ptleg, .aqnv, .pou-cad, .bqkpop");
+  const libre = () => !document.querySelector(".pv-ov, #ptleg, .aqnv, .clz-nv, .clz-vo, .clz, .pou-cad, .bqkpop");
   const port = (v) => {
     const p = q("#soc .port");
     return (
@@ -114,7 +114,7 @@
       libre(),
     garde: () => port("v-pf") && !port("v-mod"),
     etapes: [
-      { sel: "#soc .pt-id", t: "Le <b>profil</b> de ton ami : sa barque et son niveau d’aquarium." },
+      { sel: "#soc .pt-id", t: "Le <b>profil</b> de ton ami : sa barque et son palier d’aquarium." },
       { sel: '#soc [data-a="socJe"]', t: "<b>Jouer ensemble</b> crée un salon pour vous deux." },
       { sel: '#soc .pt-pf [data-a="cvOpen"]', t: "<b>Écrire</b> ouvre votre discussion." },
       { sel: '#soc [data-a="ptDefi"]', t: "<b>Défier</b> : le même niveau, le plus rapide gagne." },

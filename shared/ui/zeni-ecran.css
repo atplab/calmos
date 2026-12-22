@@ -347,25 +347,23 @@
   margin: 0;
   border: 0;
 }
-/* objets du passe payant */
+/* objets de la clé de Zeni : petit parchemin accroché au coin */
 .zj-pa {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1px 6px 1px 5px;
-  border-radius: 8px;
-  background: #ffd76a;
-  color: #4e2410;
-  font: 900 12px/16px "Nunito Sans", system-ui, sans-serif;
-}
-.zj-pa svg {
-  width: 10px;
-  height: 11px;
+  display: block;
+  flex: none;
+  width: 55px;
+  filter: drop-shadow(0 1.5px 1.5px #0007);
 }
 .zj-v .zj-pa {
   position: absolute;
-  right: 6px;
-  top: 7px;
+  top: -5px;
+  right: -6px;
+}
+.zjo .zj-cl {
+  width: 172px;
+  margin: -6px -2px -6px 0;
+  padding: 0;
+  background: none;
 }
 /* quêtes : une ligne = l'objet, ce qu'il faut faire, où on en est */
 .zj-q {
@@ -456,14 +454,6 @@
   align-items: center;
   min-height: 48px;
 }
-.zj-bi {
-  padding: 5px 11px;
-  border-radius: 10px;
-  background: #ffd76a;
-  color: #4e2410;
-  font-weight: 900;
-  font-size: 14px;
-}
 /* chemins */
 .zj-ro {
   overflow: hidden;
@@ -553,6 +543,8 @@
 }
 .zj-lg {
   display: flex;
+  width: 100%;
+  text-align: left;
   align-items: center;
   gap: 8px;
   margin: 0;

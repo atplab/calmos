@@ -101,7 +101,7 @@
       fr = (n) => String(n).replace(".", ",");
     const o = document.createElement("div");
     o.className = "aqnv aqach" + (document.body.classList.contains("calm") ? " clm" : "");
-    o.innerHTML = `<div class="aqnc" role="dialog" aria-modal="true" aria-labelledby="aqah"><div class="aqav"><canvas width="336" height="224"></canvas><em>${fr(tl[0])} × ${fr(tl[1])}</em></div><small class="aqak">Aquarium ${NUM[v] || ""} · niveau ${ACH.niv[v]} atteint</small><h2 id="aqah">${NM[v]}</h2><p class="aqas">${T.f ? T.f + " poissons · " + T.d + " décors" : ""}</p><p class="aqax">+${Math.round(px * ACH.xp)} XP</p><button class="btn aqa-b"${peu ? " disabled" : ""}>Acheter · ${px.toLocaleString("fr-FR")} 🫧</button>${peu ? `<p class="aqam">Il te manque ${(px - fl).toLocaleString("fr-FR")} bulles.</p>` : ""}<button class="lnk aqa-c">Plus tard</button></div>`;
+    o.innerHTML = `<div class="aqnc" role="dialog" aria-modal="true" aria-labelledby="aqah"><div class="aqav"><canvas width="336" height="224"></canvas><em>${fr(tl[0])} × ${fr(tl[1])}</em></div><small class="aqak">Aquarium ${NUM[v] || ""} · palier ${ACH.niv[v]} atteint</small><h2 id="aqah">${NM[v]}</h2><p class="aqas">${T.f ? T.f + " poissons · " + T.d + " décors" : ""}</p><p class="aqax">+${Math.round(px * ACH.xp)} XP</p><button class="btn aqa-b"${peu ? " disabled" : ""}>Acheter · ${px.toLocaleString("fr-FR")} 🫧</button>${peu ? `<p class="aqam">Il te manque ${(px - fl).toLocaleString("fr-FR")} bulles.</p>` : ""}<button class="lnk aqa-c">Plus tard</button></div>`;
     document.body.appendChild(o);
     try {
       const cv = o.querySelector("canvas");
@@ -310,7 +310,7 @@
       const lv = !old() || /[def]/.test(v) ? ACH.niv[v] : 0;
       msg(
         lv
-          ? "🔒 " + NM[v] + " : à acheter dès le niveau " + lv + " de l’aquarium (" + ACH.prix[v].toLocaleString("fr-FR") + " 🫧)."
+          ? "🔒 " + NM[v] + " : à acheter dès le palier " + lv + " de l’aquarium (" + ACH.prix[v].toLocaleString("fr-FR") + " 🫧)."
           : v === "po"
             ? "🔒 Aquarium polaire : offert avec le Pack Polaire."
             : v === "g2"

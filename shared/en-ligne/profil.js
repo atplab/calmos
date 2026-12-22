@@ -44,7 +44,7 @@
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>',
   };
   const coq = (n) =>
-    `<span class="pf2-coq" role="img" aria-label="Niveau d’aquarium ${n}"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 4C10 4 4 14 5 24l3 8h26l3-8c1-10-5-20-16-20z" fill="#ffe9a8" stroke="#c98a3a" stroke-width="2"/><path d="M21 6v26M13 9l4 23M29 9l-4 23M8 15l5 17M34 15l-5 17" stroke="#c98a3a" stroke-width="1.4" opacity=".7"/><rect x="11" y="31" width="20" height="7" rx="3" fill="#c98a3a"/></svg><b>${n}</b></span>`;
+    `<span class="pf2-coq" role="img" aria-label="Palier d’aquarium ${n}"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 4C10 4 4 14 5 24l3 8h26l3-8c1-10-5-20-16-20z" fill="#ffe9a8" stroke="#c98a3a" stroke-width="2"/><path d="M21 6v26M13 9l4 23M29 9l-4 23M8 15l5 17M34 15l-5 17" stroke="#c98a3a" stroke-width="1.4" opacity=".7"/><rect x="11" y="31" width="20" height="7" rx="3" fill="#c98a3a"/></svg><b>${n}</b></span>`;
   const vu = (t) => {
     const j = Math.floor((Date.now() - t) / 864e5);
     return !t ? "" : j <= 0 ? "Actif aujourd’hui" : 1 === j ? "Actif hier" : "Actif il y a " + j + " jours";
