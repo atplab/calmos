@@ -12,6 +12,7 @@ def verifiee(d):
     f = f"{Q}/{d}/verif.json"
     if not os.path.exists(f): return False
     v = json.load(open(f))
+    if v.get("accepte"): return v.get("verifies", 0) >= n[d]  # john l'a acceptée avec ses morceaux muets
     # vérifiée en entier, et au plus 5 % des questions avec un morceau muet (refusé à l'écoute)
     return v.get("verifies", 0) >= n[d] and len({x[0] for x in v.get("echecs", [])}) <= 0.05 * n[d]
 ok = [d for d in v if n[d] >= len(T[lang(d)]) and verifiee(d)]
