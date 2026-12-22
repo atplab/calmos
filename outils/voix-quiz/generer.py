@@ -100,6 +100,8 @@ def separe(qid, txt):
 def compacte(f, m):
     """garde seulement les 5 morceaux, séparés de 0,35 s (fichier ~2 fois plus petit), mp3 24 kb/s ; rend les nouveaux morceaux"""
     g = f + ".tmp.mp3"
+    # un peu de marge avant chaque morceau : le seuil de silence rate parfois le tout début d'un mot (f, s, h…)
+    m = [[round(max(0, s - 0.08, m[i - 1][1] if i else 0), 2), e] for i, (s, e) in enumerate(m)]
     fl = "".join(f"[0:a]atrim=start={s}:end={e},asetpts=PTS-STARTPTS[a{i}];" for i, (s, e) in enumerate(m))
     fl += "[1:a]asplit=4" + "".join(f"[s{i}]" for i in range(4)) + ";"
     fl += "".join(f"[a{i}]" + (f"[s{i}]" if i < 4 else "") for i in range(5)) + "concat=n=9:v=0:a=1[o]"
@@ -121,27 +123,62 @@ REGLE = [None]
 def suspecte(qid, txt):
     if not NT: return False
     if REGLE[0] is None and len(index) >= 150:
-        try: REGLE[0] = NT.regle(OUT, T[lang], index)[0]
+        try: REGLE[0] = NT.regle(OUT, T[lang], index)
         except Exception: REGLE[0] = False
-    a, b = REGLE[0] or ((0.51, 0.0183) if lang == "fr" else (0.45, 0.02))
+    (a, b), (aq, bq) = REGLE[0] or (((0.51, 0.0183), (0.38, 0.048)) if lang == "fr" else ((0.45, 0.02), (0.35, 0.05)))
     e = NT.env(os.path.join(OUT, qid + ".mp3"))
-    for k in range(1, 5):
-        j, dt = NT.coupe(NT.blobs(e, *index[qid][k]), a + b * NT.lettres(txt[k]))
-        if dt: return True
+    for k in range(5):
+        j, dt = NT.coupe(NT.blobs(e, *index[qid][k]), (a + b * NT.lettres(txt[k])) if k else (aq + bq * NT.lettres(txt[k])))
+        if dt and (k or dt in ("vide", "trop court")): return True
     return False
 # REFAIRE = fichier json { voix: [ids] ou "auto" } : ces questions sont refaites morceau par morceau (sons en trop repérés à la publication)
 RF = os.environ.get("REFAIRE", "")
-refaire = json.load(open(RF)).get(v, []) if RF and os.path.exists(RF) else []
+refaire = json.load(open(RF)).get(v, []) if not os.environ.get("PHRASES_SEULES") and RF and os.path.exists(RF) else []
 # « auto » : on cherche nous-mêmes les questions dont une réponse est trop longue pour son texte
-refaire = {q for q in index if q in T[lang] and suspecte(q, T[lang][q])} if refaire == "auto" else set(refaire)
+refaire = [refaire] if refaire == "auto" else refaire
+refaire = set(x for x in refaire if x != "auto") | ({q for q in index if q in T[lang] and suspecte(q, T[lang][q])} if "auto" in refaire else set())
 refaire and print(v, ":", len(refaire), "questions à refaire morceau par morceau", flush=True)
 for q in refaire: index.pop(q, None)
 ok = saute = 0
+def regle_q():
+    try: return NT.regle(OUT, T[lang], index)[1] if NT and len(index) >= 150 else None
+    except Exception: return None
+RQ = regle_q() or ((0.38, 0.048) if lang == "fr" else (0.35, 0.05))
+def mesure(f, t):
+    """(durée de la phrase sans le son en trop, durée attendue, défaut, morceaux, j)"""
+    e = NT.env(f); B = NT.blobs(e, 0, len(e) * NT.FR); att = RQ[0] + RQ[1] * NT.lettres(t)
+    j, dt = NT.coupe(B, att, 0.65, NT.finale(t, RQ[1]))
+    return (B[j][1] - B[0][0] if j >= 0 else 0), att, dt, B, j
+# PHRASES = { voix: [ids, "auto"] } : phrases refaites (« auto » : celles trop courtes ou trop longues pour leur texte)
+PF = os.environ.get("PHRASES", "")
+ph = json.load(open(PF)).get(v, []) if PF and os.path.exists(PF) else []
+MK = os.path.join(OUT, "_phrases.ok")  # phrases déjà refaites plus tôt dans ce lancement
+if os.path.exists(MK): ph = []
+ph = set(x for x in ph if x != "auto") | ({k for k, t in T["phrases"][lang].items() if NT and os.path.exists(os.path.join(OUT, k + ".mp3"))
+                                           and mesure(os.path.join(OUT, k + ".mp3"), t)[2]} if "auto" in ph else set())
+ph and print(v, ": phrases à refaire", sorted(ph), flush=True)
 for k, t in T["phrases"][lang].items():
     f = os.path.join(OUT, k + ".mp3")
-    if os.path.exists(f): continue
-    a = tts([t]); compte += len(t)
-    a and open(f, "wb").write(a)
+    if os.path.exists(f) and k not in ph: continue
+    best = None
+    for prise in range(3 if NT else 1):  # jusqu'à 3 prises : on garde celle dont la durée colle le mieux au texte
+        a = tts([t]); compte += len(t)
+        if not a: break
+        g = f + f".{prise}.mp3"; open(g, "wb").write(a)
+        if not NT: best = (0, g); break
+        S, att, dt, B, j = mesure(g, t)
+        # petit bout isolé à la fin (≤ 0,9 s après un silence) qu'on n'a pas pu couper : sans doute un son en trop
+        queue = j == len(B) - 1 and len(B) > 1 and B[-1][0] - B[-2][1] >= 0.35 and B[-1][1] - B[-1][0] <= 0.9
+        sc = abs(S / att - 1) + (1 if dt else 0) + (0.5 if queue else 0)
+        print(k, "prise", prise + 1, round(S, 2), "s pour", round(att, 2), "attendues", dt, flush=True)
+        if best is None or sc < best[0]: best = (sc, g, B, j)
+        if not dt and not queue and 0.8 <= S / att <= 1.3: break
+    if best:
+        os.replace(best[1], f)
+        if NT and best[2]: NT.rogne(f, max(0, best[2][0][0] - 0.02), best[2][best[3]][1] + 0.15)
+    for x in os.listdir(OUT):
+        if x.startswith(k + ".mp3.") : os.remove(os.path.join(OUT, x))
+if os.environ.get("PHRASES_SEULES"): open(MK, "w").close(); open(CPT, "w").write(str(compte)); json.dump(index, open(IDX, "w"), separators=(",", ":")); sys.exit(0)
 for qid, txt in T[lang].items():
     if qid in index: continue
     n = sum(len(x) for x in txt)
@@ -169,4 +206,5 @@ for qid, txt in T[lang].items():
         json.dump(index, open(IDX, "w"), separators=(",", ":")); open(CPT, "w").write(str(compte)); print(v, ok, "faites,", compte, "caractères", flush=True)
 json.dump(index, open(IDX, "w"), separators=(",", ":")); open(CPT, "w").write(str(compte))
 os.path.exists(SIL) and os.remove(SIL)
+os.path.exists(MK) and os.remove(MK)
 print(v, ":", len(index), "/", len(T[lang]), "questions,", saute, "ratées,", compte, "caractères au total", flush=True)

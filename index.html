@@ -73846,10 +73846,10 @@ const QZV = (() => {
   let dispo = null,
     dispoP = null;
   const IDX = {};
-  /* v2 : phrases recoupées (sons en trop retirés) ; on jette le vieux cache */
-  const CK = "qzl-voix-2";
+  /* v3 : phrases recoupées ou refaites (sons en trop, début coupé) ; on jette les vieux caches */
+  const CK = "qzl-voix-3";
   try {
-    window.caches && caches.delete("qzl-voix-1");
+    window.caches && ["qzl-voix-1", "qzl-voix-2"].forEach((n) => caches.delete(n));
   } catch (e) {}
   /* voix en ligne (voix.json) : liste des ids ; sans réseau, celles qu’on a déjà en cache */
   const essaie = async (b) => {
@@ -73992,7 +73992,7 @@ const QZV = (() => {
       const parts = [[seg[0], -1], ...ordre.map((d, k) => [seg[1 + d], k])];
       for (const [[s, e], k] of parts) {
         if (!vivant(j)) return !1;
-        await cherche(a, s);
+        await cherche(a, Math.max(0, s - 0.12)); /* un peu avant : certains téléphones mangent le début du son */
         if (!vivant(j)) return !1;
         await a.play();
         k >= 0 && surReponse(k);

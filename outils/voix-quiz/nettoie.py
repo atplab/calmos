@@ -60,6 +60,7 @@ def coupe(B, att, mini=0.85, fin=0.0):
             if g >= 0.2: return len(B) - 1, "mal découpé"
             break
     if full > 1.7 * att + 0.5: return len(B) - 1, "trop long"
+    if full < 0.6 * att: return len(B) - 1, "trop court"
     return len(B) - 1, ""
 
 
@@ -72,6 +73,14 @@ def droite(c, d):
         r = d - (a + b * c)
         m = r < np.percentile(r, 60)
     return float(a + np.median(r[m])), float(b)
+
+
+def rogne(f, debut, fin, pad=True):
+    """garde [debut, fin] du mp3, avec 0,15 s de silence avant l'attaque et un fondu de fin"""
+    g = f + ".tmp.mp3"
+    af = f"atrim=start={debut:.2f}:end={fin:.2f},asetpts=PTS-STARTPTS" + (",adelay=150" if pad else "") + f",afade=t=out:st={max(0, fin - debut - 0.08 + (0.15 if pad else 0)):.2f}:d=0.08"
+    p = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f, "-af", af, "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "24k", g], capture_output=True)
+    p.returncode == 0 and os.replace(g, f)
 
 
 def finale(t, b):
@@ -124,14 +133,12 @@ def main():
         B = blobs(e, 0, len(e) * FR)
         j, dt = coupe(B, att(t, 0), 0.65, finale(t, bq))  # phrases dites vite (voix enthousiaste)
         if dt: dout.append([k, 0, dt])
-        if 0 <= j < len(B) - 1:
-            fin = B[j][1] + 0.15
-            corr.append([k, 0, round(len(e) * FR - fin, 2)])
-            if not essai:
-                g = f + ".tmp.mp3"
-                p = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f, "-af", f"atrim=end={fin:.2f},afade=t=out:st={fin - 0.08:.2f}:d=0.08",
-                                    "-ac", "1", "-ar", "16000", "-c:a", "libmp3lame", "-b:a", "24k", g], capture_output=True)
-                p.returncode == 0 and os.replace(g, f)
+        if j < 0: continue
+        cut = j < len(B) - 1
+        fin = B[j][1] + 0.15 if cut else len(e) * FR
+        cut and corr.append([k, 0, round(len(e) * FR - fin, 2)])
+        pad = B[0][0] < 0.1  # attaque collée au début : certains téléphones mangent le début du son
+        if (cut or pad) and not essai: rogne(f, 0, fin, pad)
     if not essai: json.dump(I, open(IX, "w"), separators=(",", ":"))
     json.dump({"regle": [round(a, 3), round(b, 4), round(aq, 3), round(bq, 4)], "corriges": corr, "douteux": dout}, open(os.path.join(D, "nettoie.json"), "w"), ensure_ascii=False)
     print(os.path.basename(D), ":", len(corr), "morceaux coupés,", len(dout), "douteux", flush=True)

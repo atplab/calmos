@@ -38,15 +38,20 @@ jobs:
           pip install -q numpy 2>/dev/null || pip install -q --break-system-packages numpy || true
           cd outils/voix-quiz
           # « refaire » : { voix: [ids] } questions refaites morceau par morceau (douteux de nettoie.json)
-          python3 -c "import json;json.dump(json.load(open('lancer.json')).get('refaire',{}),open('refaire.json','w'))"
+          python3 -c "import json;l=json.load(open('lancer.json'));json.dump(l.get('refaire',{}),open('refaire.json','w'));json.dump(l.get('phrases',{}),open('phrases.json','w'))"
           L=$(python3 -c "import json;print(json.load(open('lancer.json'))['limite'])")
+          # d'abord les phrases à refaire de la première voix, mises en ligne tout de suite
+          V1=$(python3 -c "import json;print(json.load(open('lancer.json'))['voix'][0])")
+          if python3 -c "import json,sys;sys.exit(0 if json.load(open('phrases.json')).get('$V1') else 1)"; then
+            PHRASES=phrases.json PHRASES_SEULES=1 LIMITE=$L COMPTE=$GITHUB_WORKSPACE/compte.txt python3 generer.py $V1 $GITHUB_WORKSPACE/sortie/$V1 && T="$OTA" sh publier.sh $GITHUB_WORKSPACE/sortie || echo "::warning::phrases de $V1 ratées"
+          fi
           E=$(python3 -c "import json;print(json.load(open('lancer.json')).get('essai',0))")
           if [ "$E" != "0" ]; then python3 -c "
           import json;t=json.load(open('textes.json'));e=$E
           for l in ('fr','en'): t[l]=dict(list(t[l].items())[:e])
           json.dump(t,open('textes.json','w'))"; fi
           for v in $(python3 -c "import json;print(' '.join(json.load(open('lancer.json'))['voix']))"); do
-            REFAIRE=refaire.json LIMITE=$L COMPTE=$GITHUB_WORKSPACE/compte.txt python3 generer.py $v $GITHUB_WORKSPACE/sortie/$v || echo "::warning::voix $v arrêtée"
+            PHRASES=phrases.json REFAIRE=refaire.json LIMITE=$L COMPTE=$GITHUB_WORKSPACE/compte.txt python3 generer.py $v $GITHUB_WORKSPACE/sortie/$v || echo "::warning::voix $v arrêtée"
             # chaque voix est mise en ligne dès qu'elle est finie (voix.json ne l'annonce que si elle est complète)
             T="$OTA" sh publier.sh $GITHUB_WORKSPACE/sortie || echo "::warning::mise en ligne ratée après $v"
           done
