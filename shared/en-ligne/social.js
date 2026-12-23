@@ -128,11 +128,12 @@ function socMerge(e, t) {
         "string" == typeof e.zj.v &&
         /^j\d{1,2}\.\d{1,2}\.[a-z.]{0,80}$/.test(e.zj.v) &&
         (a.zj = { v: e.zj.v, t: +e.zj.t });
-      /* confidentialité (confidentialite.js) : pv = { s: 1|0 statut en ligne visible, n: 1|0 nouvelles dans le fil, j: 1|0 jeux préférés visibles, t: heure du choix } */
+      /* confidentialité (confidentialite.js) : pv = { s: 1|0 statut en ligne visible, n: 1|0 nouvelles dans le fil, j: 1|0 jeux préférés visibles,
+         r: 1|0 trouvable par son pseudo (éteint par défaut, trouver.js), t: heure du choix } */
       e.pv &&
         "object" == typeof e.pv &&
         (+e.pv.t || 0) > ((a.pv && a.pv.t) || 0) &&
-        (a.pv = { s: e.pv.s ? 1 : 0, n: e.pv.n ? 1 : 0, j: 0 === e.pv.j ? 0 : 1, t: +e.pv.t || 0 });
+        (a.pv = { s: e.pv.s ? 1 : 0, n: e.pv.n ? 1 : 0, j: 0 === e.pv.j ? 0 : 1, r: 1 === e.pv.r ? 1 : 0, t: +e.pv.t || 0 });
       /* Quoi de neuf (nouvelles.js) : nw = mes nouvelles [{i, k "n" niveau | "f" poisson, g, n, f, t}] (14 j, ≤ 10) ;
          bv = mes bravos {"<auteur>~<id>": heure} (21 j, ≤ 60) */
       Array.isArray(e.nw) &&
@@ -393,7 +394,7 @@ const socKey = (e) =>
     e.pr ? [e.pr.g, e.pr.t] : 0,
     e.bc || 0,
     e.zj ? [e.zj.v, e.zj.t] : 0,
-    e.pv ? [e.pv.s, e.pv.n, e.pv.j, e.pv.t] : 0,
+    e.pv ? [e.pv.s, e.pv.n, e.pv.j, e.pv.t, e.pv.r || 0] : 0,
     e.df ? JSON.stringify(e.df) : 0,
     e.nw ? JSON.stringify(e.nw) : 0,
     e.bv ? JSON.stringify(Object.entries(e.bv).sort()) : 0,
@@ -498,18 +499,26 @@ function socDot() {
   let a = 0;
   e.hidden = !(a || cvUnreadAll()) || socOn();
 }
+/* v2082 : tant que l'amitié n'est pas acceptée des deux côtés, on ne garde du profil de l'autre que l'essentiel (pseudo,
+   Zeni, code) : ni statut, ni jeux, ni nouvelles, ni aquariums, ni photo. « Seuls tes amis peuvent voir » devient vrai. */
+function socVoile(p, id, moi) {
+  if (id === SO.uid || (p.fr && p.fr[SO.uid] > 0 && moi && moi.fr && moi.fr[id] > 0)) return p;
+  const { g, pr, nw, q, qs, hs, df, w, wy, bv, nr, va, dk, cm, ct, un, ah, fv, cf, av, ...r } = p;
+  return av && "object" == typeof av && "p" !== av.k ? Object.assign(r, { av }) : r;
+}
 function socSnap(e) {
   const t = e.metadata || {};
   if (t.fromCache || t.hasPendingWrites) return;
   clearTimeout(SO.t10);
   const a = {};
   let s = null;
+  const moi = st.get("soc:me", null);
   (e.docs.forEach((e) => {
     const t = e.data();
     t &&
       "object" == typeof t &&
       SOK.test(e.id) &&
-      ((a[e.id] = socMerge(t, null)), e.id === SO.uid && (s = t));
+      ((a[e.id] = socMerge(socVoile(t, e.id, moi), null)), e.id === SO.uid && (s = t));
   }),
     (SO.P = a),
     (SO.R = s),
@@ -539,7 +548,7 @@ function socSnap(e) {
     const e = socNews();
     (e && ((SO.ms = e), (SO.mse = !1)), socSeen());
   }
-  (socDot(), socRefresh(), scrOnProfiles(), chOnProfiles(), unOnProfiles());
+  (socDot(), socRefresh(), scrOnProfiles(), chOnProfiles(), unOnProfiles(), window.TROUVE && TROUVE.publier());
 }
 function socErr(e) {
   (clearTimeout(SO.t10),
@@ -666,7 +675,7 @@ async function socPush() {
         ? ((SO.can = !1), (SO.st = "ro"))
         : ((SO.we = !0), SO.tries++ < 3 && (clearTimeout(SO.pt), (SO.pt = setTimeout(socPush, 2e4))));
     }
-    ((SO.busy = !1), SO.again && ((SO.again = !1), socPush()), socRefresh());
+    ((SO.busy = !1), SO.again && ((SO.again = !1), socPush()), socRefresh(), window.TROUVE && TROUVE.publier());
   }
 }
 /* progression publiée : n = niveaux terminés de tous les jeux, j = 10 jeux les plus avancés [id, faits, total],

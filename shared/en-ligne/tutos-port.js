@@ -85,7 +85,7 @@
       {
         sel: "#soc .pt-dem",
         skip: () => !q("#soc .pt-dem"),
-        t: "Quelqu’un <b>veut accoster</b> : à toi d’accepter ou non.",
+        t: "<b>Demande d’ami</b> : accepte ou refuse, la personne n’est pas prévenue d’un refus.",
       },
       {
         sel: '#soc [data-a="ptRej"]',
@@ -144,7 +144,12 @@
     etapes: [
       { sel: "#soc #crl .cr-rw", t: "Chaque ami a sa <b>bulle</b>. Blanche : un message à lire. Mauve : un défi qui t’attend." },
       { sel: "#soc #cro", t: "Trie avec le <b>tiroir</b> : non lues, défis ou favoris." },
-      { sel: "#soc .cr-ti .pt-cvf", t: "Pour écrire, cherche un ami <b>par son nom</b>." },
+      { sel: "#soc .cr-ti .pt-cvf", t: "Pour écrire, tape ici <b>le nom d’un ami</b>." },
+      {
+        sel: "#soc .cr-ti .pt-cvf",
+        skip: () => !window.TROUVE || !TROUVE.adulte(),
+        t: "Un nouvel ami ? Écris <b>son pseudo en entier</b>. Toi, on ne te trouve que si tu l’actives dans Confidentialité.",
+      },
       fin,
     ],
   });

@@ -1,4 +1,4 @@
-/* Social : trouver de nouveaux amis par leur pseudo (v2081, demandé).
+/* Social : trouver de nouveaux amis par leur pseudo (v2082, demandé).
    - Être trouvable est un choix, éteint par défaut : 4e option de « Ta confidentialité » (me.pv.r = 1, port.js).
      Adultes seulement, des deux côtés (tranche « 18 ans et plus » de controle-parental.js).
    - Annuaire Firestore : nom/<clé du pseudo>/e/<uid> = { n: pseudo, z: look du Zeni }. Il faut connaître le pseudo

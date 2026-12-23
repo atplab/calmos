@@ -35521,6 +35521,26 @@ try {
       if (!t.auth.currentUser || !/^[a-z]{2}_\d{4}-\d\d-\d\d$/.test(j)) return;
       await F.deleteDoc(F.doc(t.db, "wd/" + j + "/e/" + t.auth.currentUser.uid));
     }),
+    /* annuaire des pseudos (v2082, trouver.js) : nom/<clé>/e/<uid> = { n: pseudo, z: Zeni }, seulement pour qui l'a choisi */
+    (a.nomGet = async (k) => {
+      const t = await n(),
+        F = t.Fs;
+      if (!t.auth.currentUser || !k) return [];
+      return (await F.getDocs(F.query(F.collection(t.db, "nom/" + k + "/e"), F.limit(5)))).docs.map((e) => {
+        const d = e.data() || {};
+        return { id: e.id, n: String(d.n || "").slice(0, 20), z: String(d.z || "").slice(0, 120) };
+      });
+    }),
+    (a.nomPut = async (k, x, z) => {
+      const t = await n(),
+        F = t.Fs;
+      await F.setDoc(F.doc(t.db, "nom/" + k + "/e/" + t.auth.currentUser.uid), { n: x, z });
+    }),
+    (a.nomDel = async (k) => {
+      const t = await n(),
+        F = t.Fs;
+      await F.deleteDoc(F.doc(t.db, "nom/" + k + "/e/" + t.auth.currentUser.uid));
+    }),
     (a.lookup = async (e) => {
       const t = await n(),
         { Fs: a, db: o, auth: s } = t;
@@ -35732,6 +35752,11 @@ try {
         P = d.exists() ? r(d.data()) : null;
       } catch (e) {}
       if (P && "string" == typeof P.code) await T(() => F.deleteDoc(F.doc(D, "codes/" + P.code)));
+      /* annuaire des pseudos : ma ligne disparaît avec le compte */
+      try {
+        const N = new Set([P && window.TROUVE && TROUVE.cle(P.name), (JSON.parse(localStorage.getItem("soc:nom") || "null") || {}).k].filter(Boolean));
+        for (const k of N) await T(() => F.deleteDoc(F.doc(D, "nom/" + k + "/e/" + id)));
+      } catch (e) {}
       try {
         const q = await F.getDocs(F.collection(D, "data/users/" + id));
         for (const d of q.docs) await T(() => F.deleteDoc(d.ref));
@@ -38897,6 +38922,25 @@ Object.assign(LANGUES.en.mots, {
   "Te défie {jeu}": "Challenges you {jeu}", "Ton défi {jeu} est envoyé": "Your challenge {jeu} is sent", "Défi {jeu} expiré": "Challenge {jeu} expired", "Défi {jeu} terminé": "Challenge {jeu} is over",
   "Cette semaine": "This week", "Plus ancien": "Earlier", "{n} j": "{n} d", "{n} sem.": "{n} wk",
   "Non lues": "Unread", "Trier les conversations": "Sort conversations", "Écrire à un ami…": "Message a friend…", "Voir les défis de score": "See score challenges",
+  "Écris le nom d’un ami": "Type a friend’s name", "Chercher un ami par son nom": "Search for a friend by name", "Fermer la recherche": "Close search", "Tes amis": "Your friends",
+  "Nouveaux amis": "New friends", "Pour trouver un joueur, écris son": "To find a player, type their", "pseudo en entier": "full username",
+  "On peut te trouver par ton pseudo": "People can find you by your username", "On ne peut pas te trouver par ton pseudo": "People can’t find you by your username", "Changer": "Change",
+  "Chercher « {n} » parmi les joueurs": "Search for “{n}” among players", "Je cherche…": "Searching…",
+  "Assez cherché pour aujourd’hui ! Reviens demain, ou ajoute ton ami avec son code.": "That’s enough searching for today! Come back tomorrow, or add your friend with their code.",
+  "La recherche ne répond pas. Réessaie dans un moment.": "Search isn’t responding. Try again in a moment.", "Réessayer": "Try again",
+  "Personne à ce pseudo. Il ou elle a peut-être choisi de ne pas être trouvable : demande-lui son code ami.": "Nobody by that username. They may have chosen not to be found: ask for their friend code.",
+  "Plusieurs joueurs ont ce pseudo. Si tu hésites, demande plutôt le code ami.": "Several players have this username. If you’re not sure, ask for the friend code instead.",
+  "Écrire": "Message", "Demande envoyée": "Request sent", "Demander en ami": "Add friend", "Accepter": "Accept", "Refuser": "Decline",
+  "Demande d’ami": "Friend request", "Demandes envoyées": "Sent requests", "Attend sa réponse": "Waiting for a reply", "Annuler": "Cancel", "{n} demande": "{n} request", "{n} demandes": "{n} requests",
+  "Tu as envoyé beaucoup de demandes aujourd’hui. Reviens demain.": "You’ve sent a lot of requests today. Come back tomorrow.",
+  "Demande refusée. La personne n’est pas prévenue.": "Request declined. The person isn’t told.", "Demande annulée.": "Request cancelled.",
+  "Signalement envoyé. Merci.": "Report sent. Thank you.", "Que s’est-il passé avec {n} ?": "What happened with {n}?",
+  "Choisis qui voit quoi. Tu peux changer d'avis quand tu veux, avec le bouton « Confidentialité ».": "Choose who sees what. You can change your mind anytime with the “Privacy” button.",
+  "Seuls tes amis le voient": "Only your friends see this", "Tous les joueurs adultes": "All adult players", "Me trouver par mon pseudo": "Find me by my username",
+  "Un joueur qui écrit ton pseudo en entier voit ce pseudo et ton Zeni, et peut te demander en ami. Il ne peut pas t'écrire sans ton accord.": "A player who types your full username sees it and your Zeni, and can send you a friend request. They can’t message you unless you accept.",
+  "Pour écrire, tape ici": "To write, type here:", "le nom d’un ami": "a friend’s name", "Un nouvel ami ? Écris": "A new friend? Type", "son pseudo en entier": "their full username", ". Toi, on ne te trouve que si tu l’actives dans Confidentialité.": ". You can only be found if you turn it on in Privacy.", "Écris le nom d’un ami ou un pseudo": "Type a friend’s name or a username",
+  "demande d’ami": "friend request", ": accepte ou refuse, la personne n’est pas prévenue d’un refus.": ": accept or decline, the person isn’t told if you decline.",
+  "Reste respectueux dans ton pseudo et tes messages : pas d’insultes, de harcèlement, de menaces, ni de contenu haineux ou sexuel. Tu peux signaler ou bloquer un joueur en tout temps.": "Be respectful in your username and messages: no insults, harassment, threats, hateful or sexual content. You can report or block a player at any time.",
   "Personne à ce nom parmi tes amis.": "No friend by that name.", "Tu as tout lu.": "You’re all caught up.", "Aucun défi en attente.": "No challenges waiting.",
   "Aucun favori. Touche l’étoile dans une discussion pour en ajouter un.": "No favorites. Tap the star in a chat to add one.",
   "Aucune conversation pour l’instant. À qui veux-tu dire bonjour ?": "No conversations yet. Who do you want to say hi to?",
@@ -43981,7 +44025,7 @@ Object.assign(LANGUES.en.mots, {
   "Les classements sont offerts dans l’app Claude, connecté(e).": "Leaderboards are available in the Claude app, signed in.",
   "Termine 10 niveaux pour le débloquer (": "Finish 10 levels to unlock it (",
   "aux dames": "at checkers",
-  "au air hockey": "at air hockey",
+  "au air hockey": "at air hockey", "à l’air hockey": "at air hockey",
   "à Galacfish (course)": "at Galacfish (race)",
   "au billard": "at pool",
   "Toi :": "You:",
@@ -121381,13 +121425,13 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2081 · gs1334";
+const APPV = "v2082 · gs1335";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
     nv("set"),
     (app.innerHTML =
-      '<header class="top pfh"><h1>À propos</h1></header><section class="glass play pf ab">\n<h2>Nextonset · Atplab</h2><p>« Calmos » est un jeu de détente en français, édité par <b>Nextonset</b> (Atplab). Le jeu est gratuit ; les achats de bulles sont facultatifs.</p>\n<h2>Conditions d’utilisation</h2>\n<p>En utilisant le jeu, tu acceptes ces conditions.</p>\n<ul><li>Calmos s’adresse aux personnes de 14 ans et plus. Si tu as moins de 14 ans, demande l’accord d’un parent ou d’un tuteur avant de créer un compte, d’acheter ou d’utiliser les fonctions sociales.</li><li>Le jeu est fourni pour un usage personnel, tel quel, sans garantie de disponibilité continue.</li><li>Pas de triche ni d’abus qui fausseraient les classements ou perturberaient les autres joueurs. Nextonset peut suspendre un compte en cas d’abus.</li><li>Les bulles 🫧 sont une monnaie virtuelle du jeu : ils n’ont aucune valeur réelle, ne sont ni échangeables contre de l’argent, ni transférables entre comptes.</li><li>Nextonset peut modifier le jeu, ses niveaux, ses contenus (y compris les packs et les contenus achetés) et ces conditions, en tout temps. L’utilisation continue du jeu vaut acceptation.</li><li>Ces conditions sont régies par les lois du Québec et les lois fédérales du Canada qui s’y appliquent. Si tu es consommateur, tu conserves les droits que la loi t’accorde, y compris celui d’agir devant le tribunal de ton lieu de résidence.</li></ul>\n<h2 id="abAch">Achats, packs et contenus achetés</h2>\n<ul><li>Les achats (bulles, packs et autres contenus) se font dans l’application Android par Google Play, ou sur la version web par le service de paiement sécurisé Stripe, en dollars canadiens (CAD). Les taxes applicables peuvent s’ajouter.</li><li>Il faut être connecté à un compte. Le contenu acheté est ajouté automatiquement après la confirmation du paiement, en quelques secondes.</li><li>Un achat te donne seulement une licence personnelle, limitée, non exclusive, non transférable et révocable d’utiliser le contenu dans Calmos. Il ne te donne aucun droit de propriété sur ce contenu, qui n’a aucune valeur en dehors du jeu.</li><li>Nextonset peut, en tout temps, modifier, mettre à jour, remplacer, rééquilibrer, renommer, retirer ou cesser d’offrir un pack ou tout contenu acheté ou obtenu avec des bulles : son contenu (poissons, animaux, décorations, aquariums, bulles offertes), son apparence, ses animations, son prix, sa disponibilité et sa date de vente.</li><li>Nextonset peut, en tout temps, suspendre ou révoquer l’accès à un achat ou à un contenu acheté, notamment en cas de remboursement, de rétrofacturation, de fraude, de triche, d’abus, d’erreur de prix ou de livraison, d’obligation légale, ou d’arrêt du jeu ou d’un de ses services.</li><li>En effectuant un achat, tu reconnais avoir lu et accepté ces conditions, y compris le fait que les packs, les contenus achetés et les achats peuvent être modifiés, retirés ou révoqués en tout temps.</li><li>Les achats sont finaux et non remboursables, sauf en cas d’erreur de facturation, de paiement en double ou de contenu non reçu. Dans ces cas, contacte-nous (nextonset@pm.me) : nous corrigerons ou rembourserons. Sur Android, les règles de remboursement de Google Play s’appliquent aussi.</li><li>Les bulles n’expirent pas tant que ton compte existe et que le jeu est offert.</li><li>Ces clauses s’appliquent dans la mesure permise par la loi : elles ne retirent aucun droit que la loi applicable t’accorde comme consommateur.</li></ul>\n<h2>Politique de confidentialité</h2>\n<p>La politique de confidentialité de Calmos est disponible sur une page publique distincte. Elle explique quelles données sont traitées, pourquoi elles le sont, avec quels fournisseurs et comment exercer tes droits.</p>\n<p><a class="btn" href="./politique-confidentialite/" target="_blank" rel="noopener">Consulter la politique de confidentialité</a></p>\n<button class="btn alt" data-a="adOff">Retirer mon consentement aux pubs</button>\n<h2>Bien-être et santé</h2><p>Calmos est un jeu de détente. Les séances guidées, les sons et la respiration ne remplacent pas un avis, un diagnostic ou un traitement médical. Si tu ne te sens pas bien, parles-en à un professionnel de la santé.</p>\n<h2>Crédits et marques</h2><ul><li>Polices Fraunces et Nunito Sans (licence SIL Open Font), chargées depuis Google Fonts.</li><li>Voix SIWIS de Piper (licence CC-BY 4.0), décrite plus bas.</li><li>Calmos n’est affilié à aucun éditeur de jeux ni à aucune marque. Les noms cités appartiennent à leurs propriétaires.</li></ul>\n<h2>Transparence sur l’utilisation de l’IA</h2><p>Calmos est imaginé, dirigé et testé par une personne, avec l’aide d’outils d’intelligence artificielle. Voici où l’IA intervient :</p><ul><li><b>Code et design :</b> une grande partie du code, des graphismes dessinés en code (poissons, décors, icônes, plateaux de jeu) et des animations a été écrite avec Claude, un assistant IA d’Anthropic, à partir des idées, des choix et des retours de Nextonset.</li><li><b>Textes :</b> certains textes (histoires, règles et consignes, séances de méditation, descriptions) ont été rédigés ou retravaillés avec l’aide de l’IA, puis relus.</li><li><b>Musiques et sons :</b> les musiques et les sons d’ambiance sont produits en direct par le code de l’application, conçu avec l’aide de l’IA.</li><li><b>Voix :</b> la « Voix Calmos » des méditations est une voix de synthèse (TTS) générée avec le logiciel libre Piper (voix SIWIS, licence CC-BY 4.0). Les autres voix guidées proviennent de la synthèse vocale de ton appareil. Les voix du salon de HoHo ont été générées avec ElevenLabs, un service de voix par IA.</li><li><b>Pendant que tu joues :</b> aucune IA ne fonctionne dans l’application. Rien ne lit tes parties ni n’analyse tes données ; les bots adverses suivent de simples règles programmées.</li></ul><p>Je suis un passionné de jeux vidéo. La plupart des jeux mobiles sont remplis de pubs, de transactions et semblent incomplets. Les jeux ne sont pas faits pour être appréciés, mais pour dépenser. Mon entourage et moi-même n’avons jamais aimé nous faire interrompre une partie par une pub, ou rester bloqués à un niveau pendant des jours. Derrière mon jeu, je voulais créer une expérience mémorable, amusante et addictive, pour que tout le monde puisse s’amuser, se relaxer avant d’aller dormir ou faire réfléchir ses neurones.</p><p>À la base, ce ne devait être qu’une application compilant des jeux de mots pour ma mère, puis je l’ai développée en application regroupant tous les jeux relaxants que j’aime. Puis, plusieurs personnes de mon entourage voulaient l’installer, et c’est là que l’idée de la commercialiser m’est venue.</p><p>Malheureusement, je n’ai pas les compétences pour créer un jeu avec du code, sans intelligence artificielle. Je l’utilise pour faire prendre vie à mes idées, pas pour me remplacer. Étant designer interactif, je m’assure que l’expérience soit la plus agréable possible, car la frustration d’avoir un bouton qui ne fonctionne pas irait à l’encontre du but de Calmos.</p><p>Mon seul objectif : que Calmos soit le jeu principal que je veux ouvrir pour me reposer, me changer les idées, m’amuser et passer un bon moment, en espérant que tu l’apprécies tout autant que moi. Chaque nouveauté, je l’essaie, la refais, la peaufine jusqu’à ce qu’elle me convienne totalement. Une question, une idée, un coup de cœur ? N’hésite pas à me contacter.</p>\n<h2>Contact</h2><p>Courriel : <b>nextonset@pm.me</b><br>Projet : github.com/atplab/calmonos</p>\n<h2>Mentions légales</h2>\n<p><b>Éditeur :</b> Emmanuel Ricard, qui exploite « Calmos » sous les noms Nextonset et Atplab (Québec, Canada).<br><b>Courriel :</b> nextonset@pm.me<br><b>Responsable de la protection des renseignements personnels :</b> Emmanuel Ricard, nextonset@pm.me</p>\n<p class="ab-s">© 2026 Nextonset · Atplab. Tous droits réservés.</p></section><button class="btn alt" data-a="aboutBack">Retour aux réglages</button>'),
+      '<header class="top pfh"><h1>À propos</h1></header><section class="glass play pf ab">\n<h2>Nextonset · Atplab</h2><p>« Calmos » est un jeu de détente en français, édité par <b>Nextonset</b> (Atplab). Le jeu est gratuit ; les achats de bulles sont facultatifs.</p>\n<h2>Conditions d’utilisation</h2>\n<p>En utilisant le jeu, tu acceptes ces conditions.</p>\n<ul><li>Calmos s’adresse aux personnes de 14 ans et plus. Si tu as moins de 14 ans, demande l’accord d’un parent ou d’un tuteur avant de créer un compte, d’acheter ou d’utiliser les fonctions sociales.</li><li>Le jeu est fourni pour un usage personnel, tel quel, sans garantie de disponibilité continue.</li><li>Pas de triche ni d’abus qui fausseraient les classements ou perturberaient les autres joueurs. Nextonset peut suspendre un compte en cas d’abus.</li><li>Reste respectueux dans ton pseudo et tes messages : pas d’insultes, de harcèlement, de menaces, ni de contenu haineux ou sexuel. Tu peux signaler ou bloquer un joueur en tout temps.</li><li>Les bulles 🫧 sont une monnaie virtuelle du jeu : ils n’ont aucune valeur réelle, ne sont ni échangeables contre de l’argent, ni transférables entre comptes.</li><li>Nextonset peut modifier le jeu, ses niveaux, ses contenus (y compris les packs et les contenus achetés) et ces conditions, en tout temps. L’utilisation continue du jeu vaut acceptation.</li><li>Ces conditions sont régies par les lois du Québec et les lois fédérales du Canada qui s’y appliquent. Si tu es consommateur, tu conserves les droits que la loi t’accorde, y compris celui d’agir devant le tribunal de ton lieu de résidence.</li></ul>\n<h2 id="abAch">Achats, packs et contenus achetés</h2>\n<ul><li>Les achats (bulles, packs et autres contenus) se font dans l’application Android par Google Play, ou sur la version web par le service de paiement sécurisé Stripe, en dollars canadiens (CAD). Les taxes applicables peuvent s’ajouter.</li><li>Il faut être connecté à un compte. Le contenu acheté est ajouté automatiquement après la confirmation du paiement, en quelques secondes.</li><li>Un achat te donne seulement une licence personnelle, limitée, non exclusive, non transférable et révocable d’utiliser le contenu dans Calmos. Il ne te donne aucun droit de propriété sur ce contenu, qui n’a aucune valeur en dehors du jeu.</li><li>Nextonset peut, en tout temps, modifier, mettre à jour, remplacer, rééquilibrer, renommer, retirer ou cesser d’offrir un pack ou tout contenu acheté ou obtenu avec des bulles : son contenu (poissons, animaux, décorations, aquariums, bulles offertes), son apparence, ses animations, son prix, sa disponibilité et sa date de vente.</li><li>Nextonset peut, en tout temps, suspendre ou révoquer l’accès à un achat ou à un contenu acheté, notamment en cas de remboursement, de rétrofacturation, de fraude, de triche, d’abus, d’erreur de prix ou de livraison, d’obligation légale, ou d’arrêt du jeu ou d’un de ses services.</li><li>En effectuant un achat, tu reconnais avoir lu et accepté ces conditions, y compris le fait que les packs, les contenus achetés et les achats peuvent être modifiés, retirés ou révoqués en tout temps.</li><li>Les achats sont finaux et non remboursables, sauf en cas d’erreur de facturation, de paiement en double ou de contenu non reçu. Dans ces cas, contacte-nous (nextonset@pm.me) : nous corrigerons ou rembourserons. Sur Android, les règles de remboursement de Google Play s’appliquent aussi.</li><li>Les bulles n’expirent pas tant que ton compte existe et que le jeu est offert.</li><li>Ces clauses s’appliquent dans la mesure permise par la loi : elles ne retirent aucun droit que la loi applicable t’accorde comme consommateur.</li></ul>\n<h2>Politique de confidentialité</h2>\n<p>La politique de confidentialité de Calmos est disponible sur une page publique distincte. Elle explique quelles données sont traitées, pourquoi elles le sont, avec quels fournisseurs et comment exercer tes droits.</p>\n<p><a class="btn" href="./politique-confidentialite/" target="_blank" rel="noopener">Consulter la politique de confidentialité</a></p>\n<button class="btn alt" data-a="adOff">Retirer mon consentement aux pubs</button>\n<h2>Bien-être et santé</h2><p>Calmos est un jeu de détente. Les séances guidées, les sons et la respiration ne remplacent pas un avis, un diagnostic ou un traitement médical. Si tu ne te sens pas bien, parles-en à un professionnel de la santé.</p>\n<h2>Crédits et marques</h2><ul><li>Polices Fraunces et Nunito Sans (licence SIL Open Font), chargées depuis Google Fonts.</li><li>Voix SIWIS de Piper (licence CC-BY 4.0), décrite plus bas.</li><li>Calmos n’est affilié à aucun éditeur de jeux ni à aucune marque. Les noms cités appartiennent à leurs propriétaires.</li></ul>\n<h2>Transparence sur l’utilisation de l’IA</h2><p>Calmos est imaginé, dirigé et testé par une personne, avec l’aide d’outils d’intelligence artificielle. Voici où l’IA intervient :</p><ul><li><b>Code et design :</b> une grande partie du code, des graphismes dessinés en code (poissons, décors, icônes, plateaux de jeu) et des animations a été écrite avec Claude, un assistant IA d’Anthropic, à partir des idées, des choix et des retours de Nextonset.</li><li><b>Textes :</b> certains textes (histoires, règles et consignes, séances de méditation, descriptions) ont été rédigés ou retravaillés avec l’aide de l’IA, puis relus.</li><li><b>Musiques et sons :</b> les musiques et les sons d’ambiance sont produits en direct par le code de l’application, conçu avec l’aide de l’IA.</li><li><b>Voix :</b> la « Voix Calmos » des méditations est une voix de synthèse (TTS) générée avec le logiciel libre Piper (voix SIWIS, licence CC-BY 4.0). Les autres voix guidées proviennent de la synthèse vocale de ton appareil. Les voix du salon de HoHo ont été générées avec ElevenLabs, un service de voix par IA.</li><li><b>Pendant que tu joues :</b> aucune IA ne fonctionne dans l’application. Rien ne lit tes parties ni n’analyse tes données ; les bots adverses suivent de simples règles programmées.</li></ul><p>Je suis un passionné de jeux vidéo. La plupart des jeux mobiles sont remplis de pubs, de transactions et semblent incomplets. Les jeux ne sont pas faits pour être appréciés, mais pour dépenser. Mon entourage et moi-même n’avons jamais aimé nous faire interrompre une partie par une pub, ou rester bloqués à un niveau pendant des jours. Derrière mon jeu, je voulais créer une expérience mémorable, amusante et addictive, pour que tout le monde puisse s’amuser, se relaxer avant d’aller dormir ou faire réfléchir ses neurones.</p><p>À la base, ce ne devait être qu’une application compilant des jeux de mots pour ma mère, puis je l’ai développée en application regroupant tous les jeux relaxants que j’aime. Puis, plusieurs personnes de mon entourage voulaient l’installer, et c’est là que l’idée de la commercialiser m’est venue.</p><p>Malheureusement, je n’ai pas les compétences pour créer un jeu avec du code, sans intelligence artificielle. Je l’utilise pour faire prendre vie à mes idées, pas pour me remplacer. Étant designer interactif, je m’assure que l’expérience soit la plus agréable possible, car la frustration d’avoir un bouton qui ne fonctionne pas irait à l’encontre du but de Calmos.</p><p>Mon seul objectif : que Calmos soit le jeu principal que je veux ouvrir pour me reposer, me changer les idées, m’amuser et passer un bon moment, en espérant que tu l’apprécies tout autant que moi. Chaque nouveauté, je l’essaie, la refais, la peaufine jusqu’à ce qu’elle me convienne totalement. Une question, une idée, un coup de cœur ? N’hésite pas à me contacter.</p>\n<h2>Contact</h2><p>Courriel : <b>nextonset@pm.me</b><br>Projet : github.com/atplab/calmonos</p>\n<h2>Mentions légales</h2>\n<p><b>Éditeur :</b> Emmanuel Ricard, qui exploite « Calmos » sous les noms Nextonset et Atplab (Québec, Canada).<br><b>Courriel :</b> nextonset@pm.me<br><b>Responsable de la protection des renseignements personnels :</b> Emmanuel Ricard, nextonset@pm.me</p>\n<p class="ab-s">© 2026 Nextonset · Atplab. Tous droits réservés.</p></section><button class="btn alt" data-a="aboutBack">Retour aux réglages</button>'),
     window.scrollTo(0, 0));
 }
 function prefScreen() {
@@ -128938,11 +128982,12 @@ function socMerge(e, t) {
         "string" == typeof e.zj.v &&
         /^j\d{1,2}\.\d{1,2}\.[a-z.]{0,80}$/.test(e.zj.v) &&
         (a.zj = { v: e.zj.v, t: +e.zj.t });
-      /* confidentialité (confidentialite.js) : pv = { s: 1|0 statut en ligne visible, n: 1|0 nouvelles dans le fil, j: 1|0 jeux préférés visibles, t: heure du choix } */
+      /* confidentialité (confidentialite.js) : pv = { s: 1|0 statut en ligne visible, n: 1|0 nouvelles dans le fil, j: 1|0 jeux préférés visibles,
+         r: 1|0 trouvable par son pseudo (éteint par défaut, trouver.js), t: heure du choix } */
       e.pv &&
         "object" == typeof e.pv &&
         (+e.pv.t || 0) > ((a.pv && a.pv.t) || 0) &&
-        (a.pv = { s: e.pv.s ? 1 : 0, n: e.pv.n ? 1 : 0, j: 0 === e.pv.j ? 0 : 1, t: +e.pv.t || 0 });
+        (a.pv = { s: e.pv.s ? 1 : 0, n: e.pv.n ? 1 : 0, j: 0 === e.pv.j ? 0 : 1, r: 1 === e.pv.r ? 1 : 0, t: +e.pv.t || 0 });
       /* Quoi de neuf (nouvelles.js) : nw = mes nouvelles [{i, k "n" niveau | "f" poisson, g, n, f, t}] (14 j, ≤ 10) ;
          bv = mes bravos {"<auteur>~<id>": heure} (21 j, ≤ 60) */
       Array.isArray(e.nw) &&
@@ -129203,7 +129248,7 @@ const socKey = (e) =>
     e.pr ? [e.pr.g, e.pr.t] : 0,
     e.bc || 0,
     e.zj ? [e.zj.v, e.zj.t] : 0,
-    e.pv ? [e.pv.s, e.pv.n, e.pv.j, e.pv.t] : 0,
+    e.pv ? [e.pv.s, e.pv.n, e.pv.j, e.pv.t, e.pv.r || 0] : 0,
     e.df ? JSON.stringify(e.df) : 0,
     e.nw ? JSON.stringify(e.nw) : 0,
     e.bv ? JSON.stringify(Object.entries(e.bv).sort()) : 0,
@@ -129308,18 +129353,26 @@ function socDot() {
   let a = 0;
   e.hidden = !(a || cvUnreadAll()) || socOn();
 }
+/* v2082 : tant que l'amitié n'est pas acceptée des deux côtés, on ne garde du profil de l'autre que l'essentiel (pseudo,
+   Zeni, code) : ni statut, ni jeux, ni nouvelles, ni aquariums, ni photo. « Seuls tes amis peuvent voir » devient vrai. */
+function socVoile(p, id, moi) {
+  if (id === SO.uid || (p.fr && p.fr[SO.uid] > 0 && moi && moi.fr && moi.fr[id] > 0)) return p;
+  const { g, pr, nw, q, qs, hs, df, w, wy, bv, nr, va, dk, cm, ct, un, ah, fv, cf, av, ...r } = p;
+  return av && "object" == typeof av && "p" !== av.k ? Object.assign(r, { av }) : r;
+}
 function socSnap(e) {
   const t = e.metadata || {};
   if (t.fromCache || t.hasPendingWrites) return;
   clearTimeout(SO.t10);
   const a = {};
   let s = null;
+  const moi = st.get("soc:me", null);
   (e.docs.forEach((e) => {
     const t = e.data();
     t &&
       "object" == typeof t &&
       SOK.test(e.id) &&
-      ((a[e.id] = socMerge(t, null)), e.id === SO.uid && (s = t));
+      ((a[e.id] = socMerge(socVoile(t, e.id, moi), null)), e.id === SO.uid && (s = t));
   }),
     (SO.P = a),
     (SO.R = s),
@@ -129349,7 +129402,7 @@ function socSnap(e) {
     const e = socNews();
     (e && ((SO.ms = e), (SO.mse = !1)), socSeen());
   }
-  (socDot(), socRefresh(), scrOnProfiles(), chOnProfiles(), unOnProfiles());
+  (socDot(), socRefresh(), scrOnProfiles(), chOnProfiles(), unOnProfiles(), window.TROUVE && TROUVE.publier());
 }
 function socErr(e) {
   (clearTimeout(SO.t10),
@@ -129476,7 +129529,7 @@ async function socPush() {
         ? ((SO.can = !1), (SO.st = "ro"))
         : ((SO.we = !0), SO.tries++ < 3 && (clearTimeout(SO.pt), (SO.pt = setTimeout(socPush, 2e4))));
     }
-    ((SO.busy = !1), SO.again && ((SO.again = !1), socPush()), socRefresh());
+    ((SO.busy = !1), SO.again && ((SO.again = !1), socPush()), socRefresh(), window.TROUVE && TROUVE.publier());
   }
 }
 /* progression publiée : n = niveaux terminés de tous les jeux, j = 10 jeux les plus avancés [id, faits, total],
@@ -129734,7 +129787,7 @@ const CVG = {
   scrabble: "à Motuiles",
   chess: "au Plateau royal",
   hoho: "à HoHo",
-  airhockey: "au air hockey",
+  airhockey: "à l’air hockey",
   galac: "à Galacfish (course)",
   billard: "au billard",
 };
@@ -130297,8 +130350,8 @@ function cvBottom(f) {
               )
               .join(
                 "",
-              )}</div><div class="cvf"><input class="ci" id="soc-cvin" type="text" maxlength="${Z ? 600 : 300}" autocomplete="off" placeholder="${Z ? ZNR[znRt()].p : "Écris un message…"}" aria-label="Message" value="${esc(SO.cvIn || "")}" enterkeyhint="send"><button class="cvsend" data-a="cvSendB" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-6.5z"/><path d="M12 13.5 20 4"/></svg></button></div></div>`
-          : `<div class="cvpn cvf"${an}><input class="ci" id="soc-cvin" type="text" maxlength="${Z ? 600 : 300}" autocomplete="off" placeholder="${Z ? ZNR[znRt()].p : "Écris un message…"}" aria-label="Message" value="${esc(SO.cvIn || "")}" enterkeyhint="send"><button class="cvsend" data-a="cvSendB" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-6.5z"/><path d="M12 13.5 20 4"/></svg></button></div>`)
+              )}</div><div class="cvf"><input class="ci" id="soc-cvin" type="text" maxlength="${Z ? 600 : 300}" autocomplete="off" placeholder="${Z ? (SO.sgn ? T("Que s’est-il passé avec {n} ?", { n: esc(SO.sgn.n) }) : ZNR[znRt()].p) : "Écris un message…"}" aria-label="Message" value="${esc(SO.cvIn || "")}" enterkeyhint="send"><button class="cvsend" data-a="cvSendB" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-6.5z"/><path d="M12 13.5 20 4"/></svg></button></div></div>`
+          : `<div class="cvpn cvf"${an}><input class="ci" id="soc-cvin" type="text" maxlength="${Z ? 600 : 300}" autocomplete="off" placeholder="${Z ? (SO.sgn ? T("Que s’est-il passé avec {n} ?", { n: esc(SO.sgn.n) }) : ZNR[znRt()].p) : "Écris un message…"}" aria-label="Message" value="${esc(SO.cvIn || "")}" enterkeyhint="send"><button class="cvsend" data-a="cvSendB" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-6.5z"/><path d="M12 13.5 20 4"/></svg></button></div>`)
       : "def" === P
         ? (pn = `<div class="cvpn cvg"${an}>${[
             ["carcache", "Carcaché"],
@@ -130383,6 +130436,14 @@ setTimeout(
       },
       cvRep: (f) => {
         const n = cvNm(f);
+        /* v2082 : dans l'app, avec un compte, le signalement s'écrit et part sans en sortir (messagerie des avis) */
+        if (window.__fb && __fb.avPut && SO.uid) {
+          (act.cvOpen("zeni"), (SO.sgn = { f, n }), (SO.cvPn = "msg"), (SO.h = ""), socRefresh(), cvBot());
+          return void setTimeout(() => {
+            const i = document.getElementById("soc-cvin");
+            i && i.focus();
+          }, 80);
+        }
         location.href =
           "mailto:nextonset@pm.me?subject=" +
           encodeURIComponent("Signalement Calmos") +
@@ -130410,6 +130471,7 @@ setTimeout(
           (SO.cv = f),
           (SO.cvErr = ""),
           (SO.cvIn = ""),
+          (SO.sgn = null),
           (SO.pf = ""),
           cvWatch(f),
           "zeni" === f && znAvLoad(),
@@ -130488,6 +130550,16 @@ setTimeout(
         const i = document.getElementById("soc-cvin"),
           v = ((i && i.value) || "").trim().slice(0, "zeni" === SO.cv ? 600 : 300);
         if (!v || !SO.cv) return;
+        if (SO.sgn && "zeni" === SO.cv) {
+          const s = SO.sgn;
+          return (
+            (SO.sgn = null),
+            (SO.cvIn = ""),
+            void cvSend("zeni", { t: Date.now(), x: ("Signalement · " + s.n + " (" + s.f + ")\n" + v).slice(0, 700) }).then((ok) => {
+              (ok ? shToast("Signalement envoyé. Merci.") : ((SO.sgn = s), (SO.cvIn = v)), cvBot());
+            })
+          );
+        }
         ((SO.cvIn = ""),
           (SO.cvErr = ""),
           i && (i.value = ""),
@@ -186050,6 +186122,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "n", "🔎", "Social : dans Conversations, écris le nom d’un ami pour lui parler, ou le pseudo d’un joueur pour le demander en ami (18 ans et plus). On ne te trouve que si tu l’actives dans Confidentialité."],
     ["2026-12-22", "c", "💬", "Social : la page Conversations ressemble maintenant à une discussion. Les messages à lire et les défis ressortent, et le tiroir du bas sert à trier ou à écrire à un ami."],
     ["2026-12-22", "n", "🐠", "Aquarium : le haut et le bas de l’écran sont refaits. Le nom s’affiche en entier, tous tes aquariums sont en images juste dessous (un toucher y va), et les boutons du bas ont chacun leur nom.", "Aquariums"],
     ["2026-12-22", "f", "🏖️", "À l’ouverture, la barre du bas et les boutons de sable s’affichent tout de suite à leur place, sans glisser.", "Jeux"],
@@ -254853,7 +254926,7 @@ body.calm .pt-bul {
       L = Object.entries(me.fr)
         .filter(([, x]) => x > 0)
         .map(([f]) => f)
-        .filter((f) => P[f])
+        .filter((f) => P[f] && P[f].fr && P[f].fr[SO.uid] > 0)
         .map((f) => ({ f, p: P[f], e: etat(f, P[f]), fv: fav(f) }));
     const en = L.filter((x) => x.e.on).sort((a, b) => b.e.der - a.e.der),
       fa = L.filter((x) => !x.e.on && x.fv).sort((a, b) => b.e.der - a.e.der),
@@ -254925,7 +254998,7 @@ body.calm .pt-bul {
     return `<div class="port m-${m}${cls}" data-m="${m}"><div class="pt-ciel">${ciel(m)}<svg class="pt-surf" viewBox="0 0 390 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q20 4 40 9 T80 9 T120 9 T160 9 T200 9 T240 9 T280 9 T320 9 T360 9 T400 9" stroke="currentColor" stroke-width="2.2" fill="none" stroke-opacity=".85"/></svg></div><div class="pt-fond" aria-hidden="true"><div class="pt-pk"></div><div class="pt-bul"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pt-mar">${fond()}</div></div>${corps}</div>`;
   }
   function pourToi(me) {
-    return `<div class="pt-h2r"><h2 class="pt-h2">Pour toi</h2><button class="pt-btn tea pt-mes" data-a="ptAmis">${ci(IC.amis, 32)}Mes amis</button></div>
+    return `<div class="pt-h2r"><h2 class="pt-h2">Pour toi</h2><button class="pt-btn tea pt-mes" data-a="ptAmis">${ci(IC.amis, 32)}Mes amis${((n) => (n ? `<i class="cr-n" aria-label="${T(n > 1 ? "{n} demandes" : "{n} demande", { n })}">${n}</i>` : ""))(TROUVE.recues(me).length)}</button></div>
 <div class="pt-row">${window.DEFIS ? DEFIS.tuile() : `<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.defi, 32)}<span><b>Défis</b><small>bientôt</small></span></div>`}${window.CVR ? CVR.tuile(me) : ""}</div>
 ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="true">${ci(IC.deco, 44)}<span><b>La déco de la semaine</b><small>bientôt</small></span></div>`}
 <div class="pt-row"><button class="pt-btn vio pt-gr" data-a="rmNewS">${ci(IC.salon, 36)}Créer un salon</button><button class="pt-btn tea pt-gr" data-a="rmCodeS">${ci(IC.code, 36)}Entrer un code</button></div>`;
@@ -254952,11 +255025,10 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       L = Object.entries(me.fr)
         .filter(([, x]) => x > 0)
         .map(([f]) => f)
-        .filter((f) => P[f])
+        .filter((f) => P[f] && P[f].fr && P[f].fr[uid] > 0)
         .map((f) => ({ f, p: P[f], e: etat(f, P[f]), fv: fav(f) })),
-      dem = Object.keys(P)
-        .filter((f) => f !== uid && P[f].fr && P[f].fr[uid] > 0 && !(me.fr[f] > 0))
-        .sort((a, b) => (P[a].name || "").localeCompare(P[b].name || "", "fr")),
+      att = Object.keys(me.fr).filter((f) => me.fr[f] > 0 && P[f] && !(P[f].fr && P[f].fr[uid] > 0)),
+      dem = TROUVE.recues(me),
       tri = (a, b) => b.e.der - a.e.der,
       en = L.filter((x) => x.e.on).sort(tri),
       fa = L.filter((x) => !x.e.on && x.fv).sort(tri),
@@ -254975,17 +255047,15 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     return (
       `<div class="pt-corps pt-amis">` +
       dem
-        .map(
-          (f) =>
-            `<div class="pt-btn ora pt-dem">${avatar(f, P[f], " m")}<p><b>${esc2(P[f].name || "Un joueur")}</b> veut accoster<br><small>t'a ajouté avec ton code</small></p><button class="pt-wh" data-a="socBack" data-v="${esc2(f)}"${peut ? "" : " disabled"}>Accepter</button></div>`,
-        )
+        .map((f) => TROUVE.carte(f, peut))
         .join("") +
       bloc("En ligne", ligneL(en)) +
       bloc("Favoris", ligneL(fa)) +
       bloc("Amis", ligneL(au) + zeni + adm) +
-      (L.length ? "" : `<p class="pt-vide">Pas encore d'amis au port. Donne ton code à quelqu'un, ou saisis le sien ci-dessous.</p>`) +
+      bloc("Demandes envoyées", att.map((f) => TROUVE.attente(f, P[f])).join("")) +
+      (L.length || att.length ? "" : `<p class="pt-vide">Pas encore d'amis au port. Donne ton code à quelqu'un, ou saisis le sien ci-dessous.</p>`) +
       `<p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p>` +
-      `<div class="pt-h2r"><h2 class="pt-h2 pt-h2s">Ajouter un ami</h2><small class="pt-cpt">${L.length} / 30 amis</small></div>` +
+      `<div class="pt-h2r"><h2 class="pt-h2 pt-h2s">Ajouter un ami</h2><small class="pt-cpt">${L.length + att.length} / 30 amis</small></div>` +
       `<div class="pt-btn tea pt-add"><div class="pt-addl">${ci(IC.ajout, 34)}<input class="pt-in" id="soc-in" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code de ton ami" aria-label="Code de ton ami" value="${esc2(SO.in)}"><button class="pt-btn vio pt-addb" data-a="socAdd"${peut ? "" : " disabled"}>Ajouter</button></div><p class="m${SO.merr ? " err" : ""}" id="soc-m" role="status" aria-live="polite">${esc2(SO.m)}</p><div class="pt-moncode"><span>Mon code : <b id="soc-code">${esc2(socFmt(me.code))}</b></span><button class="pt-wh" id="soc-cp" data-a="socCp">Copier</button></div></div>` +
       `</div>`
     );
@@ -255146,32 +255216,33 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
 
 
   /* ---------- Confidentialité : statut en ligne (s) et nouvelles dans le fil (n), me.pv = {s, n, t} ----------
+     r = trouvable par son pseudo, éteint par défaut (v2082, trouver.js).
      Affichée d'office à la première arrivée sur Social (me.pv absent), puis via le bouton « Confidentialité »
      (accueil et mon profil). Brouillon SO.pvD, enregistré d'un coup. Masqué = rien n'est publié (social.js). */
   function pvSheet(me) {
     if (!me || (me.pv && !SO.pvO)) return "";
-    const d = SO.pvD || (SO.pvD = { s: me.pv ? me.pv.s : 1, n: me.pv ? me.pv.n : 1, j: me.pv && 0 === me.pv.j ? 0 : 1 });
+    const d = SO.pvD || (SO.pvD = { s: me.pv ? me.pv.s : 1, n: me.pv ? me.pv.n : 1, j: me.pv && 0 === me.pv.j ? 0 : 1, r: me.pv && 1 === me.pv.r ? 1 : 0 });
     const ligne = (k, t, s) =>
       `<button class="pv-r${d[k] ? " on" : ""}" role="switch" aria-checked="${d[k] ? "true" : "false"}" data-a="pvT" data-v="${k}"><span class="pv-tx"><b>${t}</b><small>${s}</small></span><i class="pv-sw" aria-hidden="true"></i></button>`;
     /* la feuille s'arrête au-dessus de la barre de navigation (sinon « Valider » passe dessous) */
     const nv = document.getElementById("nav"),
       bas = nv ? Math.max(0, Math.round(window.innerHeight - nv.getBoundingClientRect().top)) + 6 : 0;
-    return `<div class="pv-ov" style="bottom:${bas}px" role="dialog" aria-modal="true" aria-labelledby="pv-t"><div class="pv-p"><h2 id="pv-t">Ta confidentialité</h2><p class="pv-i">Choisis ce que tes amis peuvent voir de toi. <b>Seuls tes amis peuvent voir ces 3 informations.</b> Tu pourras changer d'avis quand tu veux, avec le bouton « Confidentialité ».</p>${ligne("s", "Mon statut en ligne", "Tes amis voient quand tu es en ligne, à quel jeu tu joues et ta dernière visite.")}${ligne("n", "Mes nouvelles dans le fil", "Ton niveau atteint et tes nouveaux animaux apparaissent dans « Quoi de neuf » chez tes amis.")}${ligne("j", "Mes jeux préférés", "Tes 10 jeux les plus joués, avec ton nombre de niveaux terminés, apparaissent sur ton profil.")}<div class="pv-ac2">${me.pv ? '<button class="pt-wh" data-a="pvX">Annuler</button>' : ""}<button class="pt-gal pt-gal2" data-a="pvOk">Valider</button></div></div></div>`;
+    return `<div class="pv-ov" style="bottom:${bas}px" role="dialog" aria-modal="true" aria-labelledby="pv-t"><div class="pv-p pv-fx"><h2 id="pv-t">Ta confidentialité</h2><div class="pv-df"><p class="pv-i">Choisis qui voit quoi. Tu peux changer d'avis quand tu veux, avec le bouton « Confidentialité ».</p><h3 class="pv-q">Seuls tes amis le voient</h3>${ligne("s", "Mon statut en ligne", "Tes amis voient quand tu es en ligne, à quel jeu tu joues et ta dernière visite.")}${ligne("n", "Mes nouvelles dans le fil", "Ton niveau atteint et tes nouveaux animaux apparaissent dans « Quoi de neuf » chez tes amis.")}${ligne("j", "Mes jeux préférés", "Tes 10 jeux les plus joués, avec ton nombre de niveaux terminés, apparaissent sur ton profil.")}${TROUVE.adulte() ? `<h3 class="pv-q">Tous les joueurs adultes</h3>${ligne("r", "Me trouver par mon pseudo", "Un joueur qui écrit ton pseudo en entier voit ce pseudo et ton Zeni, et peut te demander en ami. Il ne peut pas t'écrire sans ton accord.")}` : ""}</div><div class="pv-ac2">${me.pv ? '<button class="pt-wh" data-a="pvX">Annuler</button>' : ""}<button class="pt-gal pt-gal2" data-a="pvOk">Valider</button></div></div></div>`;
   }
   Object.assign(act, {
     pvOpen: () => {
       const m = st.get("soc:me", null);
-      ((SO.pvO = 1), (SO.pvD = { s: m && m.pv ? m.pv.s : 1, n: m && m.pv ? m.pv.n : 1, j: m && m.pv && 0 === m.pv.j ? 0 : 1 }), socRefresh());
+      ((SO.pvO = 1), (SO.pvD = { s: m && m.pv ? m.pv.s : 1, n: m && m.pv ? m.pv.n : 1, j: m && m.pv && 0 === m.pv.j ? 0 : 1, r: m && m.pv && 1 === m.pv.r ? 1 : 0 }), socRefresh());
     },
     pvX: () => ((SO.pvO = 0), (SO.pvD = null), socRefresh()),
     pvT: (k) => {
-      SO.pvD && ("s" === k || "n" === k || "j" === k) && ((SO.pvD[k] = SO.pvD[k] ? 0 : 1), socRefresh());
+      SO.pvD && ("s" === k || "n" === k || "j" === k || "r" === k) && ((SO.pvD[k] = SO.pvD[k] ? 0 : 1), socRefresh());
     },
     pvOk: () => {
       const m = st.get("soc:me", null),
         d = SO.pvD;
       if (!m || !d) return;
-      m.pv = { s: d.s ? 1 : 0, n: d.n ? 1 : 0, j: d.j ? 1 : 0, t: Math.max(Date.now(), ((m.pv && +m.pv.t) || 0) + 1) };
+      m.pv = { s: d.s ? 1 : 0, n: d.n ? 1 : 0, j: d.j ? 1 : 0, r: d.r && TROUVE.adulte() ? 1 : 0, t: Math.max(Date.now(), ((m.pv && +m.pv.t) || 0) + 1) };
       (m.pv.s || delete m.pr, m.pv.n || (m.nw = []));
       st.set("soc:me", m);
       ((SO.pvO = 0), (SO.pvD = null), socLater(), socRefresh());
@@ -255686,7 +255757,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       }, 60);
     },
   });
-  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, IC2, depuis, esc2, icJeu, jeuDe, fondDe, NOMAQ, ICV };
+  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, IC2, depuis, esc2, icJeu, jeuDe, fondDe, NOMAQ, ICV, pvSheet };
 })();
 </script><style id="dfc">/* Social étape 6 : défis entre amis (defis.js) */
 .df-tw {
@@ -256514,6 +256585,360 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
   };
   window.DEFIS = { page, tuile, bouton, liste, jouer, regler, fmt, JEUX, enCours: () => RUN };
 })();
+</script><style id="trvc">/* Social : trouver de nouveaux amis par leur pseudo (trouver.js, v2082) */
+.cr-ch {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.cr-ch > svg {
+  position: absolute;
+  left: 11px;
+  top: 9px;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+}
+.cr-ch .pt-cvin {
+  padding-left: 46px;
+}
+.cr-ch .pt-cvin::placeholder {
+  color: #4d6c8a;
+  opacity: 1;
+}
+.port .pt-cvsend.cr-off {
+  display: none;
+}
+.port .tr-go {
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 20px;
+  text-align: left;
+  font: 700 15px/1.25 "Nunito Sans", system-ui, sans-serif;
+}
+.tr-go span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tr-l {
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: rgba(9, 28, 66, 0.6);
+}
+.tr-j {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  color: #fff;
+}
+.tr-j + .tr-j {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.tr-j > b {
+  flex: 1;
+  min-width: 0;
+  font: 800 15.5px/1.25 "Nunito Sans", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.tr-j > small {
+  font: 700 13px "Nunito Sans", system-ui, sans-serif;
+  color: #d9e8f5;
+}
+.port .tr-j .pt-wh {
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.port .tr-moi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 4px;
+  border: 0;
+  background: none;
+  color: #eaf4fc;
+  text-align: left;
+  font: 700 13.5px/1.3 "Nunito Sans", system-ui, sans-serif;
+  text-shadow: 0 1px 3px rgba(0, 20, 50, 0.55);
+}
+.tr-moi span:nth-child(2) {
+  flex: 1;
+}
+.tr-m {
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: #fff;
+  color: #123a63;
+  font: 700 14px/1.35 "Nunito Sans", system-ui, sans-serif;
+}
+/* demande reçue : accepter ou refuser à égalité, signaler et bloquer dessous */
+.port .tr-dem {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+}
+.tr-dl {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.port .tr-dem .tr-dl small {
+  color: #fff;
+  font-size: 13px;
+}
+.tr-dl p b {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.tr-ch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.port .tr-ch .pt-wh {
+  height: 44px;
+  justify-content: center;
+}
+.tr-pl {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+}
+.port .tr-pl button {
+  min-height: 40px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 800 14px "Nunito Sans", system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+/* « Ta confidentialité » : qui voit quoi ; la liste défile, les boutons restent toujours visibles */
+.pv-p.pv-fx {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pv-fx > * {
+  flex: none;
+}
+.pv-fx > .pv-df {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 -18px;
+  padding: 0 18px 4px;
+}
+.pv-q {
+  margin: 12px 2px 7px;
+  font: 900 14px "Nunito Sans", system-ui, sans-serif;
+  color: #123a63;
+}
+.pv-i + .pv-q {
+  margin-top: 0;
+}
+.pv-fx .pv-ac2 {
+  margin-top: 10px;
+}
+@media (max-height: 640px) {
+  .pv-p.pv-fx {
+    padding-top: 16px;
+    padding-bottom: 14px;
+  }
+}
+</style><script id="trvj">/* Social : trouver de nouveaux amis par leur pseudo (v2082, demandé).
+   - Être trouvable est un choix, éteint par défaut : 4e option de « Ta confidentialité » (me.pv.r = 1, port.js).
+     Adultes seulement, des deux côtés (tranche « 18 ans et plus » de controle-parental.js).
+   - Annuaire Firestore : nom/<clé du pseudo>/e/<uid> = { n: pseudo, z: look du Zeni }. Il faut connaître le pseudo
+     entier (accents, majuscules, espaces et ponctuation ignorés) : aucune liste de joueurs ne peut être parcourue.
+     Pas de photo, de niveau, de statut ni de code dedans. 1 à 5 lectures par recherche (1 si personne).
+   - Demander en ami = me.fr, comme avec un code : l'autre voit « Demande d'ami » et accepte, refuse, signale ou bloque.
+     Avant son accord, aucun message, et chacun ne voit que le pseudo et le Zeni de l'autre (socVoile, social.js).
+   - Artifact (sans Firestore) : cherche dans les profils déjà là, et TROUVE_ESSAI (joueurs d'essai, jamais dans l'app). */
+(() => {
+  if (!window.PORT) return;
+  const { avatar, ci, IC, esc2 } = PORT;
+  const MAXJ = 40,
+    MAXD = 10,
+    GARDE = 6e5;
+  const TR = { r: {}, m: "" };
+  const me = () => st.get("soc:me", null);
+  const cle = (s) =>
+    String(s || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "")
+      .slice(0, 40);
+  const adulte = () => {
+    try {
+      const f = CalmosFamily.get();
+      return !!f && "adult" === f.band;
+    } catch (e) {
+      return !1;
+    }
+  };
+  const base = () => (window.__fb && __fb.nomGet ? __fb : null);
+  /* compteurs du jour, sur l'appareil */
+  const jour = () => new Date().toLocaleDateString("sv");
+  const compte = (k, plus) => {
+    const c = st.get("soc:lim", null) || {},
+      d = c.d === jour() ? c : { d: jour() };
+    plus && ((d[k] = (d[k] || 0) + 1), st.set("soc:lim", d));
+    return d[k] || 0;
+  };
+
+  /* ---------- ma ligne d'annuaire : écrite, déplacée ou effacée selon mes choix (rien si elle est déjà bonne) ---------- */
+  let occ = 0;
+  async function publier() {
+    const m = me(),
+      b = base();
+    if (!b || occ || !m || !SO.uid || !SO.got) return;
+    const v = st.get("soc:nom", null),
+      a = v && v.u === SO.uid ? v : null,
+      k = adulte() && m.nt > 0 && m.pv && 1 === m.pv.r ? cle(m.name) : "",
+      z = (m.zj && String(m.zj.v || "").slice(0, 120)) || "",
+      ok = k.length >= 2;
+    if (ok ? a && a.k === k && a.n === m.name && a.z === z : !a) return;
+    occ = 1;
+    try {
+      a && a.k !== k && (await b.nomDel(a.k));
+      ok ? (await b.nomPut(k, m.name, z), st.set("soc:nom", { u: SO.uid, k, n: m.name, z })) : st.set("soc:nom", null);
+    } catch (e) {}
+    occ = 0;
+  }
+  setInterval(() => document.hidden || publier(), 6e4);
+
+  /* ---------- recherche ---------- */
+  const lien = (f) => {
+    const m = me() || { fr: {} },
+      p = SO.P[f];
+    const moi = (m.fr || {})[f] > 0,
+      lui = !!(p && p.fr && p.fr[SO.uid] > 0);
+    return moi && lui ? "ami" : moi ? "att" : lui ? "dem" : "";
+  };
+  async function chercher(q) {
+    const k = cle(q),
+      d = TR.r[k];
+    TR.m = "";
+    if (!adulte() || k.length < 2 || (d && ("att" === d.s || ("ok" === d.s && Date.now() - d.t < GARDE)))) return;
+    if (!SO.uid || !SO.got) return void ((TR.r[k] = { s: "err" }), socRefresh());
+    if (base() && compte("r") >= MAXJ) return void ((TR.r[k] = { s: "max" }), socRefresh());
+    ((TR.r[k] = { s: "att" }), socRefresh());
+    try {
+      let L;
+      if (base()) (compte("r", 1), (L = await __fb.nomGet(k)));
+      else
+        L = Object.entries(SO.P)
+          .filter(([, p]) => p.pv && 1 === p.pv.r)
+          .map(([id, p]) => ({ id, n: p.name, z: (p.zj && p.zj.v) || "" }))
+          .concat(window.TROUVE_ESSAI || []);
+      /* la clé écrite doit être celle du pseudo affiché : personne ne se range sous le nom d'un autre */
+      L = L.filter((x) => x.id !== SO.uid && cle(x.n) === k && !cvBk(x.id)).slice(0, 5);
+      TR.r[k] = { s: "ok", t: Date.now(), L };
+    } catch (e) {
+      TR.r[k] = { s: "err" };
+    }
+    socRefresh();
+  }
+
+  /* ---------- bloc affiché sous les amis, dans la page Conversations ---------- */
+  const LOUPE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 15l5.5 5.5" fill="none" stroke="#4a2210" stroke-width="4.6" stroke-linecap="round"/><path d="M15.2 15.2l5.1 5.1" fill="none" stroke="#c98a3a" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="10" r="6.6" fill="#8fd3f0" stroke="#4a2210" stroke-width="1.7"/><path d="M6.6 9.4a3.6 3.6 0 0 1 2.6-2.8" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  const joueur = (x) => {
+    const l = lien(x.id),
+      v = esc2(x.id);
+    return `<div class="tr-j">${avatar(x.id, { zj: { v: x.z, t: 1 } }, " m")}<b translate="no">${esc2(x.n)}</b>${
+      "ami" === l
+        ? `<button class="pt-wh" data-a="cvOpen" data-v="${v}">Écrire</button>`
+        : "att" === l
+          ? "<small>Demande envoyée</small>"
+          : "dem" === l
+            ? `<button class="pt-wh" data-a="trOui" data-v="${v}">Accepter</button>`
+            : `<button class="pt-wh" data-a="trDem" data-v="${v}">Demander en ami</button>`
+    }</div>`;
+  };
+  function bloc(q, dit, etiq, ajout) {
+    if (!adulte()) return ajout;
+    const k = cle(q),
+      r = TR.r[k],
+      on = !!((me() || {}).pv && 1 === me().pv.r),
+      moi = `<button class="tr-moi" data-a="pvOpen">${ci(IC.cadenas, 26)}<span>${on ? "On peut te trouver par ton pseudo" : "On ne peut pas te trouver par ton pseudo"}</span><u>Changer</u></button>`;
+    if (k.length < 2) return etiq("Nouveaux amis") + dit("Pour trouver un joueur, écris son <b>pseudo en entier</b>.") + moi;
+    let h = etiq("Nouveaux amis");
+    if (!r) h += `<button class="pt-btn tea tr-go" data-a="trGo">${ci(LOUPE, 32)}<span>${T("Chercher « {n} » parmi les joueurs", { n: `<b translate="no">${esc2(String(q).trim())}</b>` })}</span></button>`;
+    else if ("att" === r.s) h += dit("Je cherche…");
+    else if ("max" === r.s) h += dit("Assez cherché pour aujourd’hui ! Reviens demain, ou ajoute ton ami avec son code.") + ajout;
+    else if ("err" === r.s) h += dit("La recherche ne répond pas. Réessaie dans un moment.") + `<button class="pt-btn tea tr-go" data-a="trGo">${ci(LOUPE, 32)}<span>Réessayer</span></button>`;
+    else if (!r.L.length) h += dit("Personne à ce pseudo. Il ou elle a peut-être choisi de ne pas être trouvable : demande-lui son code ami.") + ajout;
+    else h += `<div class="tr-l">${r.L.map(joueur).join("")}</div>${r.L.length > 1 ? dit("Plusieurs joueurs ont ce pseudo. Si tu hésites, demande plutôt le code ami.") : ""}`;
+    return h + (TR.m ? `<p class="tr-m" role="status">${esc2(TR.m)}</p>` : "") + moi;
+  }
+
+  /* ---------- demandes reçues (Mes amis) ---------- */
+  const refus = () => st.get("soc:rf", null) || {};
+  const recues = (m) =>
+    Object.keys(SO.P)
+      .filter((f) => f !== SO.uid && SO.P[f].fr && SO.P[f].fr[SO.uid] > 0 && !(m.fr[f] > 0) && !cvBk(f) && !refus()[f])
+      .sort((a, b) => (SO.P[a].name || "").localeCompare(SO.P[b].name || "", "fr"));
+  const refuser = (f) => {
+    const r = Object.assign({}, refus());
+    ((r[f] = Date.now()), st.set("soc:rf", Object.fromEntries(Object.entries(r).slice(-200))));
+  };
+  const carte = (f, peut) =>
+    `<div class="pt-btn ora pt-dem tr-dem"><div class="tr-dl">${avatar(f, SO.P[f], " m")}<p><small>Demande d’ami</small><br><b translate="no">${esc2(SO.P[f].name || "Un joueur")}</b></p></div><div class="tr-ch"><button class="pt-wh" data-a="socBack" data-v="${esc2(f)}"${peut ? "" : " disabled"}>Accepter</button><button class="pt-wh" data-a="trNon" data-v="${esc2(f)}">Refuser</button></div><div class="tr-pl"><button data-a="cvRep" data-v="${esc2(f)}">Signaler</button><button data-a="trBlk" data-v="${esc2(f)}">Bloquer</button></div></div>`;
+  /* demandes envoyées, pas encore acceptées */
+  const attente = (f, p) =>
+    `<div class="pt-rw"><div class="pt-rwb"><span class="pt-avw">${avatar(f, p, " m")}</span><span class="pt-rt"><b translate="no">${esc2(p.name || "Ami")}</b><small class="mu">Attend sa réponse</small></span></div><button class="pt-wh" data-a="trAnn" data-v="${esc2(f)}">Annuler</button></div>`;
+
+  Object.assign(act, {
+    trGo: () => {
+      const i = document.getElementById("crq");
+      i && (i.blur(), chercher(i.value));
+    },
+    trDem: (f) => {
+      const m = me();
+      if (!m || !SO.can || !SO.got || !adulte()) TR.m = "Le Social n’est pas prêt : réessaie dans un instant.";
+      else if (!(m.nt > 0)) TR.m = "Choisis d’abord ton pseudo pour pouvoir ajouter un ami.";
+      else if (compte("d") >= MAXD) TR.m = "Tu as envoyé beaucoup de demandes aujourd’hui. Reviens demain.";
+      else {
+        const r = socAddId(f);
+        TR.m = "max" === r ? "Tu as atteint la limite de 30 amis." : "";
+        "ok" === r && compte("d", 1);
+      }
+      socRefresh();
+    },
+    trOui: (f) => {
+      const r = socAddId(f);
+      ((TR.m = "max" === r ? "Tu as atteint la limite de 30 amis." : ""), socRefresh());
+    },
+    trNon: (f) => {
+      (refuser(f), shToast("Demande refusée. La personne n’est pas prévenue."), (SO.h = ""), socRefresh());
+    },
+    trBlk: (f) => {
+      (refuser(f), cvBk(f) || act.cvBlk(f));
+    },
+    trAnn: (f) => {
+      const m = me();
+      if (!m || !(m.fr[f] > 0)) return;
+      ((m.fr[f] = -Math.max(Date.now(), Math.abs(m.fr[f]) + 1)), st.set("soc:me", m), socLater(), shToast("Demande annulée."), (SO.h = ""), socRefresh());
+    },
+  });
+  window.TROUVE = { cle, adulte, publier, chercher, bloc, recues, carte, attente, lien, LOUPE };
+})();
 </script><style id="crc">/* Social : bouton « Conversations » et page des conversations récentes (conversations-recentes.js) */
 .pt-btn.ble {
   background: linear-gradient(165deg, #5cb8f0, #2459a8);
@@ -256900,7 +257325,7 @@ body:has(.cr.clav) #nav {
     if (CR.e) {
       const q = net(CR.q),
         L = [...R.map((c) => c.f), ...N, ...(deja.has(ZENI) ? [] : [ZENI])].filter((f) => net(cvNm(f)).includes(q));
-      return etiq("Écrire à un ami") + (L.length ? grille(L) : zeniDit("Personne à ce nom parmi tes amis.")) + (amis(me).length ? "" : AJOUT);
+      return etiq(q ? "Tes amis" : TROUVE.adulte() ? "Écris le nom d’un ami ou un pseudo" : "Écris le nom d’un ami") + (L.length ? grille(L) : zeniDit("Personne à ce nom parmi tes amis.")) + TROUVE.bloc(CR.q, zeniDit, etiq, AJOUT);
     }
     if ("n" === CR.f) return R.filter((c) => c.u).map(ligne).join("") || zeniDit("Tu as tout lu.");
     if ("d" === CR.f) {
@@ -256938,7 +257363,7 @@ body:has(.cr.clav) #nav {
     );
   }
   function page(me) {
-    return `<div class="pt-corps cr"><i class="pt-eau"></i><div class="cr-li" id="crl">${corps(me)}</div><div class="cr-ti"><div class="pt-cvf"><input class="pt-cvin" id="crq" type="text" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Écrire à un ami…" aria-label="Écrire à un ami" value="${esc2(CR.q)}"><button class="pt-gal pt-cvsend" id="crx" data-a="crEcr" aria-label="${CR.e ? "Fermer" : "Écrire à un ami"}">${CR.e ? SV.x : IC2.crayon}</button></div><div class="pt-cvtabs" id="cro" role="tablist" aria-label="Trier les conversations">${onglets(me)}</div></div></div>`;
+    return `<div class="pt-corps cr"><i class="pt-eau"></i><div class="cr-li" id="crl">${corps(me)}</div><div class="cr-ti"><div class="pt-cvf"><label class="cr-ch">${TROUVE.LOUPE}<input class="pt-cvin" id="crq" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="${T("Écris le nom d’un ami")}" aria-label="Chercher un ami par son nom" value="${esc2(CR.q)}"></label><button class="pt-gal pt-cvsend${CR.e ? "" : " cr-off"}" id="crx" data-a="crEcr" aria-label="Fermer la recherche">${SV.x}</button></div><div class="pt-cvtabs" id="cro" role="tablist" aria-label="Trier les conversations">${onglets(me)}</div></div></div>${SO.pvO ? PORT.pvSheet(me) : ""}`;
   }
 
   /* Mise à jour sur place (liste, onglets, bouton) : le champ n'est jamais recréé pendant la frappe (le clavier se
@@ -256956,12 +257381,12 @@ body:has(.cr.clav) #nav {
     const d = document.createElement("template");
     d.innerHTML = t;
     const n = (i) => d.content.getElementById(i);
-    if (!n("crl")) return;
+    if (!n("crl") || d.content.querySelector(".pv-ov") || p.querySelector(".pv-ov")) return;
     SO.h = t;
     if (l.innerHTML !== n("crl").innerHTML) l.innerHTML = n("crl").innerHTML;
     document.getElementById("cro").innerHTML = n("cro").innerHTML;
     const x = document.getElementById("crx");
-    ((x.innerHTML = n("crx").innerHTML), x.setAttribute("aria-label", n("crx").getAttribute("aria-label")));
+    x.className = n("crx").className;
   }
   /* hauteur : du ciel à la barre de navigation, ou au clavier quand il est ouvert */
   function caler() {
@@ -257008,7 +257433,7 @@ body:has(.cr.clav) #nav {
     if ("crq" !== e.target.id || "Enter" !== e.key || e.isComposing) return;
     e.preventDefault();
     const b = CR.q.trim() && document.querySelector('#crl [data-a="cvOpen"]');
-    b ? b.click() : e.target.blur();
+    b ? b.click() : CR.q.trim() ? (e.target.blur(), TROUVE.chercher(CR.q)) : e.target.blur();
   });
   const sortir = () => {
     const i = document.getElementById("crq");
@@ -259055,7 +259480,7 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
       {
         sel: "#soc .pt-dem",
         skip: () => !q("#soc .pt-dem"),
-        t: "Quelqu’un <b>veut accoster</b> : à toi d’accepter ou non.",
+        t: "<b>Demande d’ami</b> : accepte ou refuse, la personne n’est pas prévenue d’un refus.",
       },
       {
         sel: '#soc [data-a="ptRej"]',
@@ -259114,7 +259539,12 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
     etapes: [
       { sel: "#soc #crl .cr-rw", t: "Chaque ami a sa <b>bulle</b>. Blanche : un message à lire. Mauve : un défi qui t’attend." },
       { sel: "#soc #cro", t: "Trie avec le <b>tiroir</b> : non lues, défis ou favoris." },
-      { sel: "#soc .cr-ti .pt-cvf", t: "Pour écrire, cherche un ami <b>par son nom</b>." },
+      { sel: "#soc .cr-ti .pt-cvf", t: "Pour écrire, tape ici <b>le nom d’un ami</b>." },
+      {
+        sel: "#soc .cr-ti .pt-cvf",
+        skip: () => !window.TROUVE || !TROUVE.adulte(),
+        t: "Un nouvel ami ? Écris <b>son pseudo en entier</b>. Toi, on ne te trouve que si tu l’actives dans Confidentialité.",
+      },
       fin,
     ],
   });

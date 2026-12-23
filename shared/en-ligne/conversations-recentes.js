@@ -136,7 +136,7 @@
     if (CR.e) {
       const q = net(CR.q),
         L = [...R.map((c) => c.f), ...N, ...(deja.has(ZENI) ? [] : [ZENI])].filter((f) => net(cvNm(f)).includes(q));
-      return etiq("Écrire à un ami") + (L.length ? grille(L) : zeniDit("Personne à ce nom parmi tes amis.")) + (amis(me).length ? "" : AJOUT);
+      return etiq(q ? "Tes amis" : TROUVE.adulte() ? "Écris le nom d’un ami ou un pseudo" : "Écris le nom d’un ami") + (L.length ? grille(L) : zeniDit("Personne à ce nom parmi tes amis.")) + TROUVE.bloc(CR.q, zeniDit, etiq, AJOUT);
     }
     if ("n" === CR.f) return R.filter((c) => c.u).map(ligne).join("") || zeniDit("Tu as tout lu.");
     if ("d" === CR.f) {
@@ -174,7 +174,7 @@
     );
   }
   function page(me) {
-    return `<div class="pt-corps cr"><i class="pt-eau"></i><div class="cr-li" id="crl">${corps(me)}</div><div class="cr-ti"><div class="pt-cvf"><input class="pt-cvin" id="crq" type="text" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Écrire à un ami…" aria-label="Écrire à un ami" value="${esc2(CR.q)}"><button class="pt-gal pt-cvsend" id="crx" data-a="crEcr" aria-label="${CR.e ? "Fermer" : "Écrire à un ami"}">${CR.e ? SV.x : IC2.crayon}</button></div><div class="pt-cvtabs" id="cro" role="tablist" aria-label="Trier les conversations">${onglets(me)}</div></div></div>`;
+    return `<div class="pt-corps cr"><i class="pt-eau"></i><div class="cr-li" id="crl">${corps(me)}</div><div class="cr-ti"><div class="pt-cvf"><label class="cr-ch">${TROUVE.LOUPE}<input class="pt-cvin" id="crq" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="${T("Écris le nom d’un ami")}" aria-label="Chercher un ami par son nom" value="${esc2(CR.q)}"></label><button class="pt-gal pt-cvsend${CR.e ? "" : " cr-off"}" id="crx" data-a="crEcr" aria-label="Fermer la recherche">${SV.x}</button></div><div class="pt-cvtabs" id="cro" role="tablist" aria-label="Trier les conversations">${onglets(me)}</div></div></div>${SO.pvO ? PORT.pvSheet(me) : ""}`;
   }
 
   /* Mise à jour sur place (liste, onglets, bouton) : le champ n'est jamais recréé pendant la frappe (le clavier se
@@ -192,12 +192,12 @@
     const d = document.createElement("template");
     d.innerHTML = t;
     const n = (i) => d.content.getElementById(i);
-    if (!n("crl")) return;
+    if (!n("crl") || d.content.querySelector(".pv-ov") || p.querySelector(".pv-ov")) return;
     SO.h = t;
     if (l.innerHTML !== n("crl").innerHTML) l.innerHTML = n("crl").innerHTML;
     document.getElementById("cro").innerHTML = n("cro").innerHTML;
     const x = document.getElementById("crx");
-    ((x.innerHTML = n("crx").innerHTML), x.setAttribute("aria-label", n("crx").getAttribute("aria-label")));
+    x.className = n("crx").className;
   }
   /* hauteur : du ciel à la barre de navigation, ou au clavier quand il est ouvert */
   function caler() {
@@ -244,7 +244,7 @@
     if ("crq" !== e.target.id || "Enter" !== e.key || e.isComposing) return;
     e.preventDefault();
     const b = CR.q.trim() && document.querySelector('#crl [data-a="cvOpen"]');
-    b ? b.click() : e.target.blur();
+    b ? b.click() : CR.q.trim() ? (e.target.blur(), TROUVE.chercher(CR.q)) : e.target.blur();
   });
   const sortir = () => {
     const i = document.getElementById("crq");

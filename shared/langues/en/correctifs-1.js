@@ -878,7 +878,7 @@ Object.assign(LANGUES.en.mots, {
   "Les classements sont offerts dans l’app Claude, connecté(e).": "Leaderboards are available in the Claude app, signed in.",
   "Termine 10 niveaux pour le débloquer (": "Finish 10 levels to unlock it (",
   "aux dames": "at checkers",
-  "au air hockey": "at air hockey",
+  "au air hockey": "at air hockey", "à l’air hockey": "at air hockey",
   "à Galacfish (course)": "at Galacfish (race)",
   "au billard": "at pool",
   "Toi :": "You:",

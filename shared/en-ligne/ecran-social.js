@@ -16,6 +16,14 @@ setTimeout(
       },
       cvRep: (f) => {
         const n = cvNm(f);
+        /* v2082 : dans l'app, avec un compte, le signalement s'écrit et part sans en sortir (messagerie des avis) */
+        if (window.__fb && __fb.avPut && SO.uid) {
+          (act.cvOpen("zeni"), (SO.sgn = { f, n }), (SO.cvPn = "msg"), (SO.h = ""), socRefresh(), cvBot());
+          return void setTimeout(() => {
+            const i = document.getElementById("soc-cvin");
+            i && i.focus();
+          }, 80);
+        }
         location.href =
           "mailto:nextonset@pm.me?subject=" +
           encodeURIComponent("Signalement Calmos") +
@@ -43,6 +51,7 @@ setTimeout(
           (SO.cv = f),
           (SO.cvErr = ""),
           (SO.cvIn = ""),
+          (SO.sgn = null),
           (SO.pf = ""),
           cvWatch(f),
           "zeni" === f && znAvLoad(),
@@ -121,6 +130,16 @@ setTimeout(
         const i = document.getElementById("soc-cvin"),
           v = ((i && i.value) || "").trim().slice(0, "zeni" === SO.cv ? 600 : 300);
         if (!v || !SO.cv) return;
+        if (SO.sgn && "zeni" === SO.cv) {
+          const s = SO.sgn;
+          return (
+            (SO.sgn = null),
+            (SO.cvIn = ""),
+            void cvSend("zeni", { t: Date.now(), x: ("Signalement · " + s.n + " (" + s.f + ")\n" + v).slice(0, 700) }).then((ok) => {
+              (ok ? shToast("Signalement envoyé. Merci.") : ((SO.sgn = s), (SO.cvIn = v)), cvBot());
+            })
+          );
+        }
         ((SO.cvIn = ""),
           (SO.cvErr = ""),
           i && (i.value = ""),

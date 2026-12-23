@@ -620,6 +620,26 @@ try {
       if (!t.auth.currentUser || !/^[a-z]{2}_\d{4}-\d\d-\d\d$/.test(j)) return;
       await F.deleteDoc(F.doc(t.db, "wd/" + j + "/e/" + t.auth.currentUser.uid));
     }),
+    /* annuaire des pseudos (v2082, trouver.js) : nom/<clé>/e/<uid> = { n: pseudo, z: Zeni }, seulement pour qui l'a choisi */
+    (a.nomGet = async (k) => {
+      const t = await n(),
+        F = t.Fs;
+      if (!t.auth.currentUser || !k) return [];
+      return (await F.getDocs(F.query(F.collection(t.db, "nom/" + k + "/e"), F.limit(5)))).docs.map((e) => {
+        const d = e.data() || {};
+        return { id: e.id, n: String(d.n || "").slice(0, 20), z: String(d.z || "").slice(0, 120) };
+      });
+    }),
+    (a.nomPut = async (k, x, z) => {
+      const t = await n(),
+        F = t.Fs;
+      await F.setDoc(F.doc(t.db, "nom/" + k + "/e/" + t.auth.currentUser.uid), { n: x, z });
+    }),
+    (a.nomDel = async (k) => {
+      const t = await n(),
+        F = t.Fs;
+      await F.deleteDoc(F.doc(t.db, "nom/" + k + "/e/" + t.auth.currentUser.uid));
+    }),
     (a.lookup = async (e) => {
       const t = await n(),
         { Fs: a, db: o, auth: s } = t;
@@ -831,6 +851,11 @@ try {
         P = d.exists() ? r(d.data()) : null;
       } catch (e) {}
       if (P && "string" == typeof P.code) await T(() => F.deleteDoc(F.doc(D, "codes/" + P.code)));
+      /* annuaire des pseudos : ma ligne disparaît avec le compte */
+      try {
+        const N = new Set([P && window.TROUVE && TROUVE.cle(P.name), (JSON.parse(localStorage.getItem("soc:nom") || "null") || {}).k].filter(Boolean));
+        for (const k of N) await T(() => F.deleteDoc(F.doc(D, "nom/" + k + "/e/" + id)));
+      } catch (e) {}
       try {
         const q = await F.getDocs(F.collection(D, "data/users/" + id));
         for (const d of q.docs) await T(() => F.deleteDoc(d.ref));

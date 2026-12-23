@@ -5,7 +5,7 @@ const CVG = {
   scrabble: "à Motuiles",
   chess: "au Plateau royal",
   hoho: "à HoHo",
-  airhockey: "au air hockey",
+  airhockey: "à l’air hockey",
   galac: "à Galacfish (course)",
   billard: "au billard",
 };
@@ -568,8 +568,8 @@ function cvBottom(f) {
               )
               .join(
                 "",
-              )}</div><div class="cvf"><input class="ci" id="soc-cvin" type="text" maxlength="${Z ? 600 : 300}" autocomplete="off" placeholder="${Z ? ZNR[znRt()].p : "Écris un message…"}" aria-label="Message" value="${esc(SO.cvIn || "")}" enterkeyhint="send"><button class="cvsend" data-a="cvSendB" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-6.5z"/><path d="M12 13.5 20 4"/></svg></button></div></div>`
-          : `<div class="cvpn cvf"${an}><input class="ci" id="soc-cvin" type="text" maxlength="${Z ? 600 : 300}" autocomplete="off" placeholder="${Z ? ZNR[znRt()].p : "Écris un message…"}" aria-label="Message" value="${esc(SO.cvIn || "")}" enterkeyhint="send"><button class="cvsend" data-a="cvSendB" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-6.5z"/><path d="M12 13.5 20 4"/></svg></button></div>`)
+              )}</div><div class="cvf"><input class="ci" id="soc-cvin" type="text" maxlength="${Z ? 600 : 300}" autocomplete="off" placeholder="${Z ? (SO.sgn ? T("Que s’est-il passé avec {n} ?", { n: esc(SO.sgn.n) }) : ZNR[znRt()].p) : "Écris un message…"}" aria-label="Message" value="${esc(SO.cvIn || "")}" enterkeyhint="send"><button class="cvsend" data-a="cvSendB" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-6.5z"/><path d="M12 13.5 20 4"/></svg></button></div></div>`
+          : `<div class="cvpn cvf"${an}><input class="ci" id="soc-cvin" type="text" maxlength="${Z ? 600 : 300}" autocomplete="off" placeholder="${Z ? (SO.sgn ? T("Que s’est-il passé avec {n} ?", { n: esc(SO.sgn.n) }) : ZNR[znRt()].p) : "Écris un message…"}" aria-label="Message" value="${esc(SO.cvIn || "")}" enterkeyhint="send"><button class="cvsend" data-a="cvSendB" aria-label="Envoyer"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-6.5z"/><path d="M12 13.5 20 4"/></svg></button></div>`)
       : "def" === P
         ? (pn = `<div class="cvpn cvg"${an}>${[
             ["carcache", "Carcaché"],

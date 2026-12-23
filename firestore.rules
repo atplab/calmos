@@ -51,6 +51,18 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.u == request.auth.uid;
     }
 
+    // Annuaire des pseudos (v2082) : nom/<pseudo normalisé>/e/<uid> = { n: pseudo, z: look du Zeni }. Écrit seulement par
+    // le joueur lui-même, s'il a choisi d'être trouvable (« Ta confidentialité », éteint par défaut, adultes). Il faut
+    // connaître le pseudo entier : la liste des pseudos ne peut pas être lue, et 5 lignes au plus par recherche.
+    match /nom/{cle}/e/{uid} {
+      allow list: if request.auth != null && request.query.limit <= 5;
+      allow create, update: if request.auth != null && request.auth.uid == uid && cle.size() >= 2 && cle.size() <= 40
+        && request.resource.data.keys().hasOnly(['n','z'])
+        && request.resource.data.n is string && request.resource.data.n.size() >= 2 && request.resource.data.n.size() <= 24
+        && request.resource.data.z is string && request.resource.data.z.size() <= 120;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     // Boîte d'arrivée : inbox/<destinataire> = { <expéditeur>: 1 } indique qui m'a ajouté ou m'a offert un cadeau.
     // Seul le destinataire la lit ; chaque expéditeur n'écrit que sa propre clé.
     match /inbox/{rcpt} {

@@ -392,7 +392,7 @@
       L = Object.entries(me.fr)
         .filter(([, x]) => x > 0)
         .map(([f]) => f)
-        .filter((f) => P[f])
+        .filter((f) => P[f] && P[f].fr && P[f].fr[SO.uid] > 0)
         .map((f) => ({ f, p: P[f], e: etat(f, P[f]), fv: fav(f) }));
     const en = L.filter((x) => x.e.on).sort((a, b) => b.e.der - a.e.der),
       fa = L.filter((x) => !x.e.on && x.fv).sort((a, b) => b.e.der - a.e.der),
@@ -464,7 +464,7 @@
     return `<div class="port m-${m}${cls}" data-m="${m}"><div class="pt-ciel">${ciel(m)}<svg class="pt-surf" viewBox="0 0 390 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q20 4 40 9 T80 9 T120 9 T160 9 T200 9 T240 9 T280 9 T320 9 T360 9 T400 9" stroke="currentColor" stroke-width="2.2" fill="none" stroke-opacity=".85"/></svg></div><div class="pt-fond" aria-hidden="true"><div class="pt-pk"></div><div class="pt-bul"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pt-mar">${fond()}</div></div>${corps}</div>`;
   }
   function pourToi(me) {
-    return `<div class="pt-h2r"><h2 class="pt-h2">Pour toi</h2><button class="pt-btn tea pt-mes" data-a="ptAmis">${ci(IC.amis, 32)}Mes amis</button></div>
+    return `<div class="pt-h2r"><h2 class="pt-h2">Pour toi</h2><button class="pt-btn tea pt-mes" data-a="ptAmis">${ci(IC.amis, 32)}Mes amis${((n) => (n ? `<i class="cr-n" aria-label="${T(n > 1 ? "{n} demandes" : "{n} demande", { n })}">${n}</i>` : ""))(TROUVE.recues(me).length)}</button></div>
 <div class="pt-row">${window.DEFIS ? DEFIS.tuile() : `<div class="pt-btn soon pt-tl" aria-disabled="true">${ci(IC.defi, 32)}<span><b>Défis</b><small>bientôt</small></span></div>`}${window.CVR ? CVR.tuile(me) : ""}</div>
 ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="true">${ci(IC.deco, 44)}<span><b>La déco de la semaine</b><small>bientôt</small></span></div>`}
 <div class="pt-row"><button class="pt-btn vio pt-gr" data-a="rmNewS">${ci(IC.salon, 36)}Créer un salon</button><button class="pt-btn tea pt-gr" data-a="rmCodeS">${ci(IC.code, 36)}Entrer un code</button></div>`;
@@ -491,11 +491,10 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       L = Object.entries(me.fr)
         .filter(([, x]) => x > 0)
         .map(([f]) => f)
-        .filter((f) => P[f])
+        .filter((f) => P[f] && P[f].fr && P[f].fr[uid] > 0)
         .map((f) => ({ f, p: P[f], e: etat(f, P[f]), fv: fav(f) })),
-      dem = Object.keys(P)
-        .filter((f) => f !== uid && P[f].fr && P[f].fr[uid] > 0 && !(me.fr[f] > 0))
-        .sort((a, b) => (P[a].name || "").localeCompare(P[b].name || "", "fr")),
+      att = Object.keys(me.fr).filter((f) => me.fr[f] > 0 && P[f] && !(P[f].fr && P[f].fr[uid] > 0)),
+      dem = TROUVE.recues(me),
       tri = (a, b) => b.e.der - a.e.der,
       en = L.filter((x) => x.e.on).sort(tri),
       fa = L.filter((x) => !x.e.on && x.fv).sort(tri),
@@ -514,17 +513,15 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     return (
       `<div class="pt-corps pt-amis">` +
       dem
-        .map(
-          (f) =>
-            `<div class="pt-btn ora pt-dem">${avatar(f, P[f], " m")}<p><b>${esc2(P[f].name || "Un joueur")}</b> veut accoster<br><small>t'a ajouté avec ton code</small></p><button class="pt-wh" data-a="socBack" data-v="${esc2(f)}"${peut ? "" : " disabled"}>Accepter</button></div>`,
-        )
+        .map((f) => TROUVE.carte(f, peut))
         .join("") +
       bloc("En ligne", ligneL(en)) +
       bloc("Favoris", ligneL(fa)) +
       bloc("Amis", ligneL(au) + zeni + adm) +
-      (L.length ? "" : `<p class="pt-vide">Pas encore d'amis au port. Donne ton code à quelqu'un, ou saisis le sien ci-dessous.</p>`) +
+      bloc("Demandes envoyées", att.map((f) => TROUVE.attente(f, P[f])).join("")) +
+      (L.length || att.length ? "" : `<p class="pt-vide">Pas encore d'amis au port. Donne ton code à quelqu'un, ou saisis le sien ci-dessous.</p>`) +
       `<p class="m${SO.mse ? " err" : ""}" id="soc-ms" role="status" aria-live="polite">${esc2(SO.ms)}</p>` +
-      `<div class="pt-h2r"><h2 class="pt-h2 pt-h2s">Ajouter un ami</h2><small class="pt-cpt">${L.length} / 30 amis</small></div>` +
+      `<div class="pt-h2r"><h2 class="pt-h2 pt-h2s">Ajouter un ami</h2><small class="pt-cpt">${L.length + att.length} / 30 amis</small></div>` +
       `<div class="pt-btn tea pt-add"><div class="pt-addl">${ci(IC.ajout, 34)}<input class="pt-in" id="soc-in" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code de ton ami" aria-label="Code de ton ami" value="${esc2(SO.in)}"><button class="pt-btn vio pt-addb" data-a="socAdd"${peut ? "" : " disabled"}>Ajouter</button></div><p class="m${SO.merr ? " err" : ""}" id="soc-m" role="status" aria-live="polite">${esc2(SO.m)}</p><div class="pt-moncode"><span>Mon code : <b id="soc-code">${esc2(socFmt(me.code))}</b></span><button class="pt-wh" id="soc-cp" data-a="socCp">Copier</button></div></div>` +
       `</div>`
     );
@@ -685,32 +682,33 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
 
 
   /* ---------- Confidentialité : statut en ligne (s) et nouvelles dans le fil (n), me.pv = {s, n, t} ----------
+     r = trouvable par son pseudo, éteint par défaut (v2082, trouver.js).
      Affichée d'office à la première arrivée sur Social (me.pv absent), puis via le bouton « Confidentialité »
      (accueil et mon profil). Brouillon SO.pvD, enregistré d'un coup. Masqué = rien n'est publié (social.js). */
   function pvSheet(me) {
     if (!me || (me.pv && !SO.pvO)) return "";
-    const d = SO.pvD || (SO.pvD = { s: me.pv ? me.pv.s : 1, n: me.pv ? me.pv.n : 1, j: me.pv && 0 === me.pv.j ? 0 : 1 });
+    const d = SO.pvD || (SO.pvD = { s: me.pv ? me.pv.s : 1, n: me.pv ? me.pv.n : 1, j: me.pv && 0 === me.pv.j ? 0 : 1, r: me.pv && 1 === me.pv.r ? 1 : 0 });
     const ligne = (k, t, s) =>
       `<button class="pv-r${d[k] ? " on" : ""}" role="switch" aria-checked="${d[k] ? "true" : "false"}" data-a="pvT" data-v="${k}"><span class="pv-tx"><b>${t}</b><small>${s}</small></span><i class="pv-sw" aria-hidden="true"></i></button>`;
     /* la feuille s'arrête au-dessus de la barre de navigation (sinon « Valider » passe dessous) */
     const nv = document.getElementById("nav"),
       bas = nv ? Math.max(0, Math.round(window.innerHeight - nv.getBoundingClientRect().top)) + 6 : 0;
-    return `<div class="pv-ov" style="bottom:${bas}px" role="dialog" aria-modal="true" aria-labelledby="pv-t"><div class="pv-p"><h2 id="pv-t">Ta confidentialité</h2><p class="pv-i">Choisis ce que tes amis peuvent voir de toi. <b>Seuls tes amis peuvent voir ces 3 informations.</b> Tu pourras changer d'avis quand tu veux, avec le bouton « Confidentialité ».</p>${ligne("s", "Mon statut en ligne", "Tes amis voient quand tu es en ligne, à quel jeu tu joues et ta dernière visite.")}${ligne("n", "Mes nouvelles dans le fil", "Ton niveau atteint et tes nouveaux animaux apparaissent dans « Quoi de neuf » chez tes amis.")}${ligne("j", "Mes jeux préférés", "Tes 10 jeux les plus joués, avec ton nombre de niveaux terminés, apparaissent sur ton profil.")}<div class="pv-ac2">${me.pv ? '<button class="pt-wh" data-a="pvX">Annuler</button>' : ""}<button class="pt-gal pt-gal2" data-a="pvOk">Valider</button></div></div></div>`;
+    return `<div class="pv-ov" style="bottom:${bas}px" role="dialog" aria-modal="true" aria-labelledby="pv-t"><div class="pv-p pv-fx"><h2 id="pv-t">Ta confidentialité</h2><div class="pv-df"><p class="pv-i">Choisis qui voit quoi. Tu peux changer d'avis quand tu veux, avec le bouton « Confidentialité ».</p><h3 class="pv-q">Seuls tes amis le voient</h3>${ligne("s", "Mon statut en ligne", "Tes amis voient quand tu es en ligne, à quel jeu tu joues et ta dernière visite.")}${ligne("n", "Mes nouvelles dans le fil", "Ton niveau atteint et tes nouveaux animaux apparaissent dans « Quoi de neuf » chez tes amis.")}${ligne("j", "Mes jeux préférés", "Tes 10 jeux les plus joués, avec ton nombre de niveaux terminés, apparaissent sur ton profil.")}${TROUVE.adulte() ? `<h3 class="pv-q">Tous les joueurs adultes</h3>${ligne("r", "Me trouver par mon pseudo", "Un joueur qui écrit ton pseudo en entier voit ce pseudo et ton Zeni, et peut te demander en ami. Il ne peut pas t'écrire sans ton accord.")}` : ""}</div><div class="pv-ac2">${me.pv ? '<button class="pt-wh" data-a="pvX">Annuler</button>' : ""}<button class="pt-gal pt-gal2" data-a="pvOk">Valider</button></div></div></div>`;
   }
   Object.assign(act, {
     pvOpen: () => {
       const m = st.get("soc:me", null);
-      ((SO.pvO = 1), (SO.pvD = { s: m && m.pv ? m.pv.s : 1, n: m && m.pv ? m.pv.n : 1, j: m && m.pv && 0 === m.pv.j ? 0 : 1 }), socRefresh());
+      ((SO.pvO = 1), (SO.pvD = { s: m && m.pv ? m.pv.s : 1, n: m && m.pv ? m.pv.n : 1, j: m && m.pv && 0 === m.pv.j ? 0 : 1, r: m && m.pv && 1 === m.pv.r ? 1 : 0 }), socRefresh());
     },
     pvX: () => ((SO.pvO = 0), (SO.pvD = null), socRefresh()),
     pvT: (k) => {
-      SO.pvD && ("s" === k || "n" === k || "j" === k) && ((SO.pvD[k] = SO.pvD[k] ? 0 : 1), socRefresh());
+      SO.pvD && ("s" === k || "n" === k || "j" === k || "r" === k) && ((SO.pvD[k] = SO.pvD[k] ? 0 : 1), socRefresh());
     },
     pvOk: () => {
       const m = st.get("soc:me", null),
         d = SO.pvD;
       if (!m || !d) return;
-      m.pv = { s: d.s ? 1 : 0, n: d.n ? 1 : 0, j: d.j ? 1 : 0, t: Math.max(Date.now(), ((m.pv && +m.pv.t) || 0) + 1) };
+      m.pv = { s: d.s ? 1 : 0, n: d.n ? 1 : 0, j: d.j ? 1 : 0, r: d.r && TROUVE.adulte() ? 1 : 0, t: Math.max(Date.now(), ((m.pv && +m.pv.t) || 0) + 1) };
       (m.pv.s || delete m.pr, m.pv.n || (m.nw = []));
       st.set("soc:me", m);
       ((SO.pvO = 0), (SO.pvD = null), socLater(), socRefresh());
@@ -1225,5 +1223,5 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       }, 60);
     },
   });
-  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, IC2, depuis, esc2, icJeu, jeuDe, fondDe, NOMAQ, ICV };
+  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, IC2, depuis, esc2, icJeu, jeuDe, fondDe, NOMAQ, ICV, pvSheet };
 })();
