@@ -364,7 +364,7 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
     E && !E.debut && fermer();
   };
 
-  /* ---------- bouton de la page Jeux, à droite de Bouteilles à la mer (dessin du bouton : shared/cartes/bouton-jeux.css) : sa maison, et le Zeni du joueur ---------- */
+  /* ---------- bouton de la page Jeux, à droite de Bouteilles à la mer (dessin : zjCadre et zjRangee, shared/cartes/bouton-jeux.js) ---------- */
   function bouton() {
     let p = null;
     try {
@@ -372,16 +372,10 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
     } catch (e) {}
     const n = st.get("zj:vu", 0) ? nouveaux().length : 0,
       so = p ? `<span>${nom(p)}</span> ${ZJ.avance(p)}/${p.but}` : `<span>${T("Habiller · Quêtes")}</span>`;
-    return `<button class="ctb zjb" data-a="zjO" aria-label="${T("Chez Zeni")}${n ? ", " + T("{n} nouveautés pour ton Zeni", { n }) : ""}"><span class="ctb-sc" aria-hidden="true" style="background-image:url(${BJIMG.m})">${zeni(Object.assign(ZJ.look(), { k: "", f: "" }))}</span><span class="ctb-tx"><b>${T("Chez Zeni")}</b><small>${so}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
+    return zjCadre(T("Chez Zeni"), so, `${T("Chez Zeni")}${n ? ", " + T("{n} nouveautés pour ton Zeni", { n }) : ""}`, n);
   }
-  function majBouton() {
-    const b = document.querySelector("#app .zjb");
-    b && (b.outerHTML = bouton());
-  }
-  window.zjRangee = () => {
-    const c = window.ctBouton ? ctBouton() : "";
-    return `<div class="zjr${c ? "" : " seul"}">${c}${bouton()}</div>`;
-  };
+  const majBouton = () => rangMaj();
+  window.zjBouton = bouton;
   /* Zeni sur la carte de l'histoire : la carte est gardée d'une ouverture à l'autre, on remet seulement son dessin */
   function rafraichir() {
     const g = document.querySelector("#guy svg");
@@ -477,12 +471,12 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
       return r;
     };
     voir();
-    /* inclus en fin de page : l’accueil a pu être dessiné sans le bouton */
-    try {
-      cur === null && document.querySelector(".tile") && !document.querySelector(".zjb") && home();
-    } catch (e) {}
     setTimeout(inviter, 3500);
   }, 600);
   return { ouvrir, avant, retour, rafraichir, inviter, chemin };
 })();
 window.ZJE = ZJE;
+/* la page Jeux est souvent déjà affichée : le bouton reçoit tout de suite sa quête et ses nouveautés */
+try {
+  rangMaj();
+} catch (e) {}

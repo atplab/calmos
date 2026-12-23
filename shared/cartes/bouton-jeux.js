@@ -51,54 +51,81 @@
     `<svg class="ctb-mer" viewBox="0 0 186 46" preserveAspectRatio="xMidYMax slice">${FOND}${
       L.length ? (L[1] ? flotte(L[1], 36, 25, 31, -52, 1.7) : "") + (L[2] ? flotte(L[2], 121, 25, 29, 60, 3.1) : "") + flotte(L[0], 79, 26, 45, 58, 0) : flotte("p", 78, 25, 34, 56, 0)
     }${RIVAGE}</svg>`;
+  /* Dessinés dès la première image de la page Jeux (v2078, bug signalé au démarrage : Bouteilles à la mer seul et en grand,
+     puis Chez Zeni arrivait). Ce fichier est donc inclus tôt, avant les cartes (CT) et l'écran « Chez Zeni » : en
+     attendant, on lit la sauvegarde pour savoir quoi montrer, et le petit texte reste vide. rangMaj() complète ensuite
+     sans redessiner ce qui n'a pas changé. */
+  const VIDE = "\u00a0";
+  const visible = () => {
+    if (typeof CT !== "undefined") return CT.visible();
+    let calme = false;
+    try {
+      calme = !!prefs().calm;
+    } catch (e) {}
+    return !st.get("ct:off", false) && (!calme || st.get("ct:calm", null) === 1);
+  };
+  const couleurs = () => {
+    if (typeof CT !== "undefined") return CT.bouteilles().map((x) => x.c);
+    const e = st.get("ct:e", null);
+    return e && Array.isArray(e.b) ? e.b.map((x) => (x && x.c) || "p") : [];
+  };
   function ctBouton() {
-    if (typeof CT === "undefined" || !CT.visible()) return "";
-    const b = CT.bouteilles(),
+    if (!visible()) return "";
+    const pret = typeof CT !== "undefined",
+      b = couleurs(),
       n = b.length,
-      fixe = CT.calme() ? " ctb-fixe" : "",
-      cad = CT.cadeau();
-    let sous, label;
+      fixe = pret && CT.calme() ? " ctb-fixe" : "",
+      cad = pret ? CT.cadeau() : [];
+    let sous = VIDE,
+      label = "Bouteilles à la mer";
     if (n) {
       sous = `${n} à ouvrir`;
       label = `Bouteilles à la mer : ${n} à ouvrir`;
     } else if (cad.length) {
       sous = "Cadeau du jour";
       label = "Bouteilles à la mer : ton cadeau du jour t’attend";
-    } else {
+    } else if (pret) {
       const k = CT.prochaine();
       sous = k ? `Dans ${k} niveau${k > 1 ? "x" : ""}` : "La prochaine demain";
       label = `Bouteilles à la mer : ${k ? `prochaine bouteille dans ${k} niveau${k > 1 ? "x" : ""}` : "prochaine bouteille demain"}`;
     }
-    const L = n ? b.slice(0, 3).map((x) => x.c) : cad.slice(0, 1);
-    return `<button class="ctb${fixe}" data-a="ctMaree" aria-label="${label}"><span class="ctb-sc" aria-hidden="true">${mer(L)}</span><span class="ctb-tx"><b>Bouteilles à la mer</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
+    return `<button class="ctb${fixe}" data-a="ctMaree" aria-label="${label}"><span class="ctb-sc" aria-hidden="true">${mer(n ? b.slice(0, 3) : cad.slice(0, 1))}</span><span class="ctb-tx"><b>Bouteilles à la mer</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
   }
-  window.ctBouton = ctBouton;
+  /* bouton « Chez Zeni » : sa maison et le Zeni du joueur ; textes donnés par zeni-ecran.js (zjBouton) une fois chargé */
+  window.zjCadre = (titre, sous, label, n) => {
+    let z = "";
+    try {
+      z = ZJ.h(qzGuy0(""), { look: Object.assign(ZJ.look(), { k: "", f: "" }) });
+    } catch (e) {}
+    return `<button class="ctb zjb" data-a="zjO" aria-label="${label}"><span class="ctb-sc" aria-hidden="true" style="background-image:url(${BJIMG.m})">${z}</span><span class="ctb-tx"><b>${titre}</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
+  };
+  window.zjRangee = () => {
+    const c = ctBouton();
+    return `<div class="zjr${c ? "" : " seul"}">${c}${window.zjBouton ? zjBouton() : zjCadre("Chez Zeni", VIDE, "Chez Zeni", 0)}</div>`;
+  };
+  /* Met la rangée affichée à jour, morceau par morceau : une image qui n'a pas changé n'est pas rechargée. */
+  window.rangMaj = () => {
+    const r = document.querySelector("#app .zjr");
+    if (!r) return;
+    const t = document.createElement("template");
+    t.innerHTML = zjRangee();
+    const neuf = t.content.firstElementChild,
+      A = r.children,
+      B = [...neuf.children];
+    if (A.length !== B.length) return void r.replaceWith(neuf);
+    B.forEach((b, i) => {
+      const a = A[i];
+      a.className !== b.className && (a.className = b.className);
+      a.setAttribute("aria-label", b.getAttribute("aria-label"));
+      [".ctb-sc", "small", ".ctb-nb"].forEach((q) => {
+        const x = a.querySelector(q),
+          y = b.querySelector(q);
+        if (!y) x && x.remove();
+        else if (!x) a.appendChild(y);
+        else if (x.innerHTML !== y.innerHTML) x.innerHTML = y.innerHTML;
+      });
+    });
+  };
   window.ctLogo = () => plage("v"); // logo « Bouteilles à la mer » (plage de nuit), aussi dans Ta semaine
   window.ctMiniBouteille = bouteille; // aussi pour le compteur de la marée
-  // Réglage changé : l'accueil se redessine s'il est affiché.
-  addEventListener("calmos-cartes", () => {
-    try {
-      cur === null && document.querySelector(".tile") && home();
-    } catch (e) {}
-  });
-  // Ce script est inclus en fin de page : l'accueil a souvent déjà été dessiné sans le bouton. On le redessine une
-  // fois s'il est affiché (et dès que la page a fini de charger).
-  const rattraper = () => {
-    try {
-      cur === null && document.querySelector(".tile") && !document.querySelector(".ctb:not(.zjb)") && ctBouton() && home();
-    } catch (e) {}
-  };
-  setTimeout(rattraper, 0);
-  addEventListener("load", rattraper);
-  setTimeout(
-    () =>
-      Object.assign(act, {
-        // La marée (étape 4) n'existe pas encore.
-        ctMaree: () => {
-          if (typeof CT === "undefined" || !CT.visible()) return;
-          typeof window.ctMaree === "function" ? window.ctMaree() : gToast("La marée arrive bientôt");
-        },
-      }),
-    0,
-  );
 })();
