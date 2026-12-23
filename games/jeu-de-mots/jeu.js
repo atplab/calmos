@@ -39,7 +39,7 @@ function pRoue(e) {
           .join("")));
     };
   frame(
-    `<div class="rw" id="rw"></div><div class="pv" id="pv"></div><div class="whw"><button class="shf" data-a="shuf" aria-label="Mélanger les lettres" title="Mélanger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><div class="whl" id="whl"><svg viewBox="0 0 100 100"><polyline id="ln" points=""/></svg>${[...a].map((e) => `<b>${e}</b>`).join("")}</div></div>`,
+    `<div class="rw" id="rw"></div><div class="pv" id="pv"></div><div class="whw"><button class="shf" data-a="shuf" aria-label="Mélanger les lettres" title="Mélanger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><div class="whl" id="whl"><svg viewBox="0 0 100 100"><polyline id="ln" points=""/></svg>${[...a].map((e) => `<b>${e}</b>`).join("")}</div></div><p class="pc-aide">Clavier : tape le mot, <b>Entrée</b> pour proposer, <b>Espace</b> pour mélanger</p>`,
     1,
   );
   const b = $("#whl"),
@@ -119,6 +119,7 @@ function pRoue(e) {
     y(),
     m(),
     v());
+  roueClavier(b, { lettres: a, mot: () => f, changer: (x) => ((f = x), (h = null), v()), proposer: () => ((u = !0), S()) });
 }
 function roueGen(a) {
   const n = wfLen(a),

@@ -14,3 +14,18 @@
   outline: 3px solid #fff;
   outline-offset: 2px;
 }
+/* Rappel des touches sous un jeu : seulement avec une souris (et donc un clavier). */
+.pc-aide {
+  display: none;
+}
+.souris .pc-aide {
+  display: block;
+  margin: 14px 0 0;
+  font: 600 13px/1.4 "Nunito Sans", system-ui, sans-serif;
+  text-align: center;
+  color: inherit;
+  opacity: 0.72;
+}
+.pc-aide b {
+  font-weight: 800;
+}

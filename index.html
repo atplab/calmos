@@ -11,7 +11,7 @@ window.GrandEcran = (() => {
   const BASE = [1280, 750],
     MAX = 2.4,
     CLE = "calmos-taille";
-  const API = { z: 1, choix: 0, possible: false, styles: () => {}, choisir: () => {} };
+  const API = { z: 1, choix: 0, possible: false, styles: () => {}, choisir: () => {}, reduire: () => {} };
   try {
     if (matchMedia("(pointer:coarse)").matches || !("currentCSSZoom" in Element.prototype)) return API;
   } catch (e) {
@@ -129,11 +129,11 @@ window.GrandEcran = (() => {
     return PAS.find((p) => Math.abs(r / p - 1) < 0.015) || 1;
   };
   function calcul() {
-    if (API.choix) return API.choix;
-    if (W() < 1100) return 1;
-    const n = zoomNav(),
-      z = Math.min((W() * n) / BASE[0], (H() * n) / BASE[1], MAX);
-    return z < 1.06 ? 1 : W() / Math.round(W() / z); // largeur virtuelle entière
+    const n = zoomNav();
+    let z = API.choix || (W() < 1100 ? 1 : Math.min((W() * n) / BASE[0], (H() * n) / BASE[1], MAX));
+    if (!API.choix && z < 1.06) z = 1;
+    z *= F;
+    return z === 1 ? 1 : W() / Math.round(W() / z); // largeur virtuelle entière
   }
   function poser(z) {
     if (z === Z) return;
@@ -141,6 +141,14 @@ window.GrandEcran = (() => {
     Z = API.z = z;
     racine.style.zoom = z === 1 ? "" : z;
     racine.style.setProperty("--zp", z);
+  }
+  // Fenêtre basse : un jeu qui dépasse est réduit juste assez pour tenir (shared/ui/ajuster-jeu.js). f = 0 à 1.
+  let F = 1;
+  function reduire(f) {
+    if (Math.abs(f - F) < 0.004) return;
+    F = f;
+    poser(calcul());
+    dispatchEvent(new Event("resize"));
   }
   function choisir(v) {
     API.choix = v;
@@ -167,10 +175,12 @@ window.GrandEcran = (() => {
     API.possible = true;
     API.choix = Math.min(MAX, Math.max(0, +localStorage.getItem(CLE) || 0));
     API.choisir = choisir;
+    API.reduire = reduire;
     poser(calcul());
     addEventListener(
       "resize",
-      () => {
+      (e) => {
+        if (!e.isTrusted) return;
         const d = D(),
           zoome = Math.abs(d - dpr) > 0.01;
         dpr = d;
@@ -332,6 +342,7 @@ const InputActions = {
 //   touches  : { "a": "bougerGauche", … } touches propres au jeu (prioritaires sur InputActions.touches)
 //   relache  : true pour recevoir aussi les relâchements de touche (info.phase = "relache")
 //   annulation : true pour recevoir aussi « lacher » quand le contact est annulé (pointercancel)
+//   actif    : fonction, faux = écran quitté : l'abonnement ne compte plus (Échap et Entrée d'ordinateur.js)
 //   sources  : ["clavier", "souris", "tactile"] pour limiter les méthodes de contrôle écoutées
 // info contient toujours : source, phase, evt (l'événement d'origine, pour preventDefault si besoin).
 // La manette (manette.js) passe par le clavier et le pointeur simulés : elle marche donc partout sans rien faire.
@@ -575,7 +586,7 @@ const Appareil = {
   };
   const saisie = (e) => e && (e.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(e.nodeName) && !/^(button|checkbox|radio|range)$/.test(e.type)));
   const libre = (action, touche) =>
-    !Input.abos.some((a) => (a.liste && a.liste.includes(action)) || (a.opts.touches && touche in a.opts.touches));
+    !Input.abos.some((a) => (!a.opts.actif || a.opts.actif()) && ((a.liste && a.liste.includes(action)) || (a.opts.touches && touche in a.opts.touches)));
 
   // ---------- fenêtre ouverte par-dessus l'écran ----------
   const FEN =
@@ -54689,6 +54700,39 @@ function pCross(e) {
     // tutoriel (games/mots-croises/tuto.js) : lettre attendue dans la case en cours, mots trouvés
     (window.CWTU = () => ({ lettre: a[f] && !i(a[f]) ? a[f].ch : "", ok: s.size, fini: s.has(d), mots: t.map((e) => (s.has(e.i) ? 99 : e.w.length)) })),
     g());
+  // Clavier : lettres (les mêmes que les touches à l'écran), flèches, Retour arrière, Entrée = définition suivante,
+  // Espace = changer de sens.
+  const aller = (dl, dc) => {
+      let [y, x] = f.split(",").map(Number);
+      for (let k = 0; k < 40; k++) {
+        ((y += dl), (x += dc));
+        const e = a[y + "," + x];
+        if (!e || i(e)) continue;
+        const w = e.E.find((k) => !!t[k].h === !!dc && !s.has(k));
+        ((d = w == null ? (e.E.includes(d) ? d : e.E[0]) : w), (f = y + "," + x), (K = []), (h = !1));
+        return g();
+      }
+    },
+    ici = () => cur === "croises" && document.querySelector("#app .cg"),
+    stop = Input.sur(
+      ["saisir", "effacer", "valider", "sauter", "bougerGauche", "bougerDroite", "monter", "descendre"],
+      (q, k) => {
+        const ev = k.evt;
+        if (!ici() || window.CWTU !== moi) return stop();
+        if (ev.ctrlKey || ev.metaKey || ev.altKey || /^(INPUT|TEXTAREA)$/.test(ev.target.tagName) || document.querySelector("[aria-modal=true],.sfr")) return;
+        if (q === "saisir") {
+          const l = k.touche.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+          if (!/^[A-Z]$/.test(l)) return;
+          t[d].w.includes(l) ? act.ck(l) : msg(T("Pas de {l} dans ce mot", { l }));
+        } else if (q === "effacer") act.ck("⌫");
+        else if (q === "valider") act.cnx();
+        else if (q === "sauter") act.cs(f);
+        else aller(q === "monter" ? -1 : q === "descendre" ? 1 : 0, q === "bougerGauche" ? -1 : q === "bougerDroite" ? 1 : 0);
+        ev.preventDefault();
+      },
+      { sources: ["clavier"], actif: ici },
+    ),
+    moi = window.CWTU;
 }
 /* Grilles de Noël générées (niveaux de fêtes 11 à 20) */
 const CWX = LGD("CWX", [
@@ -94547,7 +94591,7 @@ function pRoue(e) {
           .join("")));
     };
   frame(
-    `<div class="rw" id="rw"></div><div class="pv" id="pv"></div><div class="whw"><button class="shf" data-a="shuf" aria-label="Mélanger les lettres" title="Mélanger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><div class="whl" id="whl"><svg viewBox="0 0 100 100"><polyline id="ln" points=""/></svg>${[...a].map((e) => `<b>${e}</b>`).join("")}</div></div>`,
+    `<div class="rw" id="rw"></div><div class="pv" id="pv"></div><div class="whw"><button class="shf" data-a="shuf" aria-label="Mélanger les lettres" title="Mélanger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><div class="whl" id="whl"><svg viewBox="0 0 100 100"><polyline id="ln" points=""/></svg>${[...a].map((e) => `<b>${e}</b>`).join("")}</div></div><p class="pc-aide">Clavier : tape le mot, <b>Entrée</b> pour proposer, <b>Espace</b> pour mélanger</p>`,
     1,
   );
   const b = $("#whl"),
@@ -94627,6 +94671,7 @@ function pRoue(e) {
     y(),
     m(),
     v());
+  roueClavier(b, { lettres: a, mot: () => f, changer: (x) => ((f = x), (h = null), v()), proposer: () => ((u = !0), S()) });
 }
 function roueGen(a) {
   const n = wfLen(a),
@@ -94727,7 +94772,7 @@ function pAna(e) {
           .join("")));
     };
   frame(
-    `<p class="ac">${t.c}</p><div class="rw" id="rw"></div><div class="pv" id="pv"></div><div class="whw"><button class="shf" data-a="shuf" aria-label="Mélanger les lettres" title="Mélanger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><div class="whl" id="whl"><svg viewBox="0 0 100 100"><polyline id="ln" points=""/></svg>${[...r].map((e) => `<b>${e}</b>`).join("")}</div></div>`,
+    `<p class="ac">${t.c}</p><div class="rw" id="rw"></div><div class="pv" id="pv"></div><div class="whw"><button class="shf" data-a="shuf" aria-label="Mélanger les lettres" title="Mélanger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><div class="whl" id="whl"><svg viewBox="0 0 100 100"><polyline id="ln" points=""/></svg>${[...r].map((e) => `<b>${e}</b>`).join("")}</div></div><p class="pc-aide">Clavier : tape le mot, <b>Entrée</b> pour proposer, <b>Espace</b> pour mélanger</p>`,
     1,
   );
   const g = $("#whl"),
@@ -94805,6 +94850,7 @@ function pAna(e) {
     v(),
     b(),
     A());
+  roueClavier(g, { lettres: r, mot: () => u, changer: (e) => ((u = e), (p = null), A()), proposer: () => ((h = !0), x()) });
 }
 const ANL2 = LGD("ANL2", [
   "BRUME|3|7|brume,1,0,h;rue,0,2,v;mer,0,4,v;mur,0,4,h|BER BEUR BRE BRU BUE BURE EMU MEU MEUR MUE MUER MURE UMR",
@@ -94934,7 +94980,7 @@ function pAna2(e) {
           .join("")));
     };
   frame(
-    `<div class="agr" id="agr"></div><div class="pv" id="pv"></div><div class="whw"><button class="shf" data-a="shuf" aria-label="Mélanger les lettres" title="Mélanger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><div class="whl" id="whl"><svg viewBox="0 0 100 100"><polyline id="ln" points=""/></svg>${[...d].map((e) => `<b>${e}</b>`).join("")}</div></div>`,
+    `<div class="agr" id="agr"></div><div class="pv" id="pv"></div><div class="whw"><button class="shf" data-a="shuf" aria-label="Mélanger les lettres" title="Mélanger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><div class="whl" id="whl"><svg viewBox="0 0 100 100"><polyline id="ln" points=""/></svg>${[...d].map((e) => `<b>${e}</b>`).join("")}</div></div><p class="pc-aide">Clavier : tape le mot, <b>Entrée</b> pour proposer, <b>Espace</b> pour mélanger</p>`,
     1,
   );
   const M = $("#whl"),
@@ -95038,6 +95084,7 @@ function pAna2(e) {
     A(),
     x(),
     w());
+  roueClavier(M, { lettres: d, mot: () => b, changer: (x) => ((b = x), (E = null), w()), proposer: () => ((g = !0), O()) });
 }
 function anaGen(a) {
   const n = wfLen(a, 1),
@@ -116102,6 +116149,30 @@ function lvLay(W, R, mx, tg) {
 const thOrd = (a, n) =>
   lvShuf([...Array(THM.length).keys()], rng(53 + Math.floor(a / THM.length)))[a % THM.length];
 
+// Roue de lettres au clavier (jeu de mots, anagrammes) : on tape le mot, Entrée le propose, Retour arrière enlève la
+// dernière lettre, Espace mélange. o = { lettres, mot: () => indices choisis, changer(indices), proposer() }.
+function roueClavier(roue, o) {
+  const stop = Input.sur(
+    ["saisir", "effacer", "valider", "sauter"],
+    (a, i) => {
+      if (!roue.isConnected) return stop();
+      if (i.evt.ctrlKey || i.evt.metaKey || i.evt.altKey || /^(INPUT|TEXTAREA)$/.test(i.evt.target.tagName)) return;
+      if (document.querySelector("[aria-modal=true],.tuo,#tuo,.sfr")) return;
+      const m = o.mot().slice();
+      if (a === "saisir") {
+        const l = i.touche.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase(),
+          k = [...o.lettres].findIndex((x, j) => x === l && !m.includes(j));
+        if (k < 0) return;
+        (m.push(k), o.changer(m));
+      } else if (a === "effacer") m.length && (m.pop(), o.changer(m));
+      else if (a === "valider") m.length && o.proposer();
+      else act.shuf && act.shuf();
+      i.evt.preventDefault();
+    },
+    { sources: ["clavier"], actif: () => roue.isConnected },
+  );
+}
+
 // Mots cachés : mots des thèmes THW (tirés de THM, donc calculés à cette place) et génération des grilles msGen.
 const THW = THM.map((t) => t.w.map((e) => e[0]));
 function msGen(e) {
@@ -132183,7 +132254,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
   if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
   var sd = document.querySelector('.sd[role="grid"]');
   if (sd && typeof act !== "undefined" && act.sdn) {
-    var d = /^[1-9]$/.test(e.key) ? +e.key : /^Numpad[1-9]$/.test(e.code) ? +e.code.slice(6) : 0;
+    var d = /^[1-9]$/.test(e.key) ? +e.key : /^(Numpad|Digit)[1-9]$/.test(e.code) ? +e.code.slice(-1) : 0;
     if (d) {
       e.preventDefault();
       act.sdn(d);
@@ -189438,9 +189509,10 @@ body.calm.xs-medit .znvw::after {
     };
     // Contrôles via Input : appuyer sur une case puis glisser pour en remplir plusieurs, lâcher pour finir.
     Input.sur(
-      ["toucher", "glisser", "survoler", "lacher"],
+      ["toucher", "glisser", "survoler", "lacher", "menu"],
       (k, inf) => {
         const ev = inf.evt;
+        if ("menu" === k) return ev.preventDefault();
         if ("toucher" === k) {
           const c = ev.target.closest(".nnc");
           if (!c || done) return;
@@ -189452,7 +189524,7 @@ body.calm.xs-medit .znvw::after {
             sy: (i / W) | 0,
             ax: null,
             seen: new Set(),
-            m: tool < 0 ? (g[i] < 0 ? "c" : "x") : g[i] === tool ? "c" : "p",
+            m: tool < 0 || ev.button === 2 ? (g[i] < 0 ? "c" : "x") : g[i] === tool ? "c" : "p", // clic droit = ×
           };
           try {
             G.setPointerCapture(ev.pointerId);
@@ -207663,6 +207735,89 @@ window.SAB = () => {
   return p.offsetHeight || 0;
 };
 </script>
+<script>/* Ordinateur : quand un jeu dépasse le bas de la fenêtre (petit portable, fenêtre basse, grande grille), tout l'écran
+   est réduit juste assez pour qu'on voie le jeu en entier : la page d'un jeu ne défile pas, la dernière rangée était
+   hors de portée. Un cran par partie (il ne remonte pas pendant qu'on joue) ; retour à la normale en sortant du jeu.
+   Rien sur téléphone ni tablette (GrandEcran.possible y est faux). */
+(() => {
+  if (!GrandEcran.possible) return;
+  const MIN = 0.62;
+  let cle = "",
+    f = 1,
+    fige = !1, // jeu qui prend toute la hauteur qu'on lui donne : le réduire n'y change rien
+    w = 0,
+    h = 0;
+  const jeu = () => {
+    try {
+      return playing && cur && document.querySelector("#app .play, #app .kzg") ? cur + ":" + (typeof L !== "undefined" ? L : "") : "";
+    } catch (e) {
+      return "";
+    }
+  };
+  // Bas du contenu utile : cadre du jeu, boutons, toiles, sauf ce qui est dans une zone qui défile toute seule.
+  function bas() {
+    let b = 0;
+    // La cuisine défile dans son propre cadre : on la veut entière aussi (clients en haut, bacs en bas).
+    const k = document.querySelector("#app .kzg:not(.kzlb)");
+    if (k) return k.getBoundingClientRect().top + k.scrollHeight;
+    for (const e of document.querySelectorAll("#app .glass.play, #app .play button, #app .play canvas")) {
+      const r = e.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4 || r.bottom <= b || r.top > 4 * innerHeight) continue;
+      let p = e.parentElement,
+        seul = !1;
+      for (; p && p.id !== "app"; p = p.parentElement) {
+        const s = getComputedStyle(p);
+        if (s.overflowY === "auto" || s.overflowY === "scroll" || s.position === "fixed" || s.visibility === "hidden") {
+          seul = !0;
+          break;
+        }
+      }
+      seul || (b = r.bottom);
+    }
+    return b;
+  }
+  function voir() {
+    const k = jeu();
+    if (k !== cle || innerWidth * GrandEcran.z !== w || innerHeight * GrandEcran.z !== h) {
+      // nouvelle partie, ou fenêtre changée : on repart de la taille normale
+      if (Math.abs(innerWidth * GrandEcran.z - w) > 2 || Math.abs(innerHeight * GrandEcran.z - h) > 2 || k !== cle) {
+        cle = k;
+        f = 1;
+        fige = !1;
+        GrandEcran.reduire(1);
+      }
+      w = innerWidth * GrandEcran.z;
+      h = innerHeight * GrandEcran.z;
+    }
+    if (!k || fige) return;
+    for (let i = 0; i < 4; i++) {
+      const b = bas() + 4,
+        r = b / innerHeight;
+      if (r <= 1 || f <= MIN) return;
+      const avant = f;
+      f = Math.max(MIN, (f / r) * 0.995);
+      GrandEcran.reduire(f);
+      if ((bas() + 4) / innerHeight > r - 0.01) {
+        f = avant;
+        fige = !0;
+        return GrandEcran.reduire(f);
+      }
+    }
+  }
+  let t = 0;
+  const bientot = () => {
+    voir();
+    clearTimeout(t);
+    t = setTimeout(voir, 350); // polices, images, rangées posées après coup
+  };
+  const go = () => {
+    const a = document.getElementById("app");
+    a && new MutationObserver(bientot).observe(a, { childList: !0 });
+    addEventListener("resize", (e) => e.isTrusted && setTimeout(voir, 60));
+  };
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
+})();
+</script>
 <style>@media (pointer: fine) and (min-width: 900px) {
   body:has(#zcc, #zgc, #bzc) #app {
     max-width: 1040px;
@@ -207739,6 +207894,21 @@ window.SAB = () => {
 .souris :is(button, a, summary, input, select, [tabindex], [role="button"]):focus-visible {
   outline: 3px solid #fff;
   outline-offset: 2px;
+}
+/* Rappel des touches sous un jeu : seulement avec une souris (et donc un clavier). */
+.pc-aide {
+  display: none;
+}
+.souris .pc-aide {
+  display: block;
+  margin: 14px 0 0;
+  font: 600 13px/1.4 "Nunito Sans", system-ui, sans-serif;
+  text-align: center;
+  color: inherit;
+  opacity: 0.72;
+}
+.pc-aide b {
+  font-weight: 800;
 }
 </style>
 <script>(function () {
@@ -208643,19 +208813,12 @@ body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.bad[style*="--pc"] {
 body .pg-sudoku .sd:not(.sdnb):not(.sdpxr) .sd-c.sel[style*="--pc"] {
   background: #86c5df !important;
 }
-</style><script>addEventListener("keydown", (e) => {
+</style><script>// Sudoku : Ctrl + Z annule. Les chiffres, l'effacement et les flèches sont dans clavier.js (les écouter ici aussi
+// posait le chiffre puis l'enlevait aussitôt : rien ne s'écrivait au clavier).
+addEventListener("keydown", (e) => {
   try {
-    if (
-      !document.querySelector(".sd[role=grid]") ||
-      /INPUT|TEXTAREA/.test(e.target.tagName) ||
-      (e.ctrlKey && e.key !== "z") ||
-      e.altKey
-    )
-      return;
-    if (/^[1-9]$/.test(e.key)) act.sdn(e.key);
-    else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") act.sde();
-    else if (e.key === "z" && e.ctrlKey) act.sdu();
-    else return;
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== "z" || !document.querySelector(".sd[role=grid]") || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    act.sdu();
     e.preventDefault();
   } catch (x) {}
 });

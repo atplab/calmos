@@ -16,7 +16,7 @@
   };
   const saisie = (e) => e && (e.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(e.nodeName) && !/^(button|checkbox|radio|range)$/.test(e.type)));
   const libre = (action, touche) =>
-    !Input.abos.some((a) => (a.liste && a.liste.includes(action)) || (a.opts.touches && touche in a.opts.touches));
+    !Input.abos.some((a) => (!a.opts.actif || a.opts.actif()) && ((a.liste && a.liste.includes(action)) || (a.opts.touches && touche in a.opts.touches)));
 
   // ---------- fenêtre ouverte par-dessus l'écran ----------
   const FEN =

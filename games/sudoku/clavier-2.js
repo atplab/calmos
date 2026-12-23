@@ -1,16 +1,9 @@
+// Sudoku : Ctrl + Z annule. Les chiffres, l'effacement et les flèches sont dans clavier.js (les écouter ici aussi
+// posait le chiffre puis l'enlevait aussitôt : rien ne s'écrivait au clavier).
 addEventListener("keydown", (e) => {
   try {
-    if (
-      !document.querySelector(".sd[role=grid]") ||
-      /INPUT|TEXTAREA/.test(e.target.tagName) ||
-      (e.ctrlKey && e.key !== "z") ||
-      e.altKey
-    )
-      return;
-    if (/^[1-9]$/.test(e.key)) act.sdn(e.key);
-    else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") act.sde();
-    else if (e.key === "z" && e.ctrlKey) act.sdu();
-    else return;
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== "z" || !document.querySelector(".sd[role=grid]") || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    act.sdu();
     e.preventDefault();
   } catch (x) {}
 });

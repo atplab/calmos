@@ -9,7 +9,7 @@ window.GrandEcran = (() => {
   const BASE = [1280, 750],
     MAX = 2.4,
     CLE = "calmos-taille";
-  const API = { z: 1, choix: 0, possible: false, styles: () => {}, choisir: () => {} };
+  const API = { z: 1, choix: 0, possible: false, styles: () => {}, choisir: () => {}, reduire: () => {} };
   try {
     if (matchMedia("(pointer:coarse)").matches || !("currentCSSZoom" in Element.prototype)) return API;
   } catch (e) {
@@ -127,11 +127,11 @@ window.GrandEcran = (() => {
     return PAS.find((p) => Math.abs(r / p - 1) < 0.015) || 1;
   };
   function calcul() {
-    if (API.choix) return API.choix;
-    if (W() < 1100) return 1;
-    const n = zoomNav(),
-      z = Math.min((W() * n) / BASE[0], (H() * n) / BASE[1], MAX);
-    return z < 1.06 ? 1 : W() / Math.round(W() / z); // largeur virtuelle entière
+    const n = zoomNav();
+    let z = API.choix || (W() < 1100 ? 1 : Math.min((W() * n) / BASE[0], (H() * n) / BASE[1], MAX));
+    if (!API.choix && z < 1.06) z = 1;
+    z *= F;
+    return z === 1 ? 1 : W() / Math.round(W() / z); // largeur virtuelle entière
   }
   function poser(z) {
     if (z === Z) return;
@@ -139,6 +139,14 @@ window.GrandEcran = (() => {
     Z = API.z = z;
     racine.style.zoom = z === 1 ? "" : z;
     racine.style.setProperty("--zp", z);
+  }
+  // Fenêtre basse : un jeu qui dépasse est réduit juste assez pour tenir (shared/ui/ajuster-jeu.js). f = 0 à 1.
+  let F = 1;
+  function reduire(f) {
+    if (Math.abs(f - F) < 0.004) return;
+    F = f;
+    poser(calcul());
+    dispatchEvent(new Event("resize"));
   }
   function choisir(v) {
     API.choix = v;
@@ -165,10 +173,12 @@ window.GrandEcran = (() => {
     API.possible = true;
     API.choix = Math.min(MAX, Math.max(0, +localStorage.getItem(CLE) || 0));
     API.choisir = choisir;
+    API.reduire = reduire;
     poser(calcul());
     addEventListener(
       "resize",
-      () => {
+      (e) => {
+        if (!e.isTrusted) return;
         const d = D(),
           zoome = Math.abs(d - dpr) > 0.01;
         dpr = d;

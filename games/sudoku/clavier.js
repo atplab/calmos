@@ -4,7 +4,7 @@ document.addEventListener("keydown", function (e) {
   if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
   var sd = document.querySelector('.sd[role="grid"]');
   if (sd && typeof act !== "undefined" && act.sdn) {
-    var d = /^[1-9]$/.test(e.key) ? +e.key : /^Numpad[1-9]$/.test(e.code) ? +e.code.slice(6) : 0;
+    var d = /^[1-9]$/.test(e.key) ? +e.key : /^(Numpad|Digit)[1-9]$/.test(e.code) ? +e.code.slice(-1) : 0;
     if (d) {
       e.preventDefault();
       act.sdn(d);

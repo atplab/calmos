@@ -2337,9 +2337,10 @@
     };
     // Contrôles via Input : appuyer sur une case puis glisser pour en remplir plusieurs, lâcher pour finir.
     Input.sur(
-      ["toucher", "glisser", "survoler", "lacher"],
+      ["toucher", "glisser", "survoler", "lacher", "menu"],
       (k, inf) => {
         const ev = inf.evt;
+        if ("menu" === k) return ev.preventDefault();
         if ("toucher" === k) {
           const c = ev.target.closest(".nnc");
           if (!c || done) return;
@@ -2351,7 +2352,7 @@
             sy: (i / W) | 0,
             ax: null,
             seen: new Set(),
-            m: tool < 0 ? (g[i] < 0 ? "c" : "x") : g[i] === tool ? "c" : "p",
+            m: tool < 0 || ev.button === 2 ? (g[i] < 0 ? "c" : "x") : g[i] === tool ? "c" : "p", // clic droit = ×
           };
           try {
             G.setPointerCapture(ev.pointerId);
