@@ -640,6 +640,8 @@ const Appareil = {
     );
   }
   function echap() {
+    // Même règle que la touche Retour d'Android (shared/ui/touche-retour.js) : la fenêtre du dessus d'abord.
+    if (window.__calmosBack === BASE && "function" == typeof bkFen && bkFen()) return !0;
     const f = fenetre();
     if (f && !f.closest("#app")) {
       if (window.__calmosBack !== BASE && window.__calmosBack.__pc !== BASE) return window.__calmosBack();
