@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-23", "n", "🧠", "Quiz : 406 nouvelles questions ! 22 sujets en ont maintenant 60 chacun, et tu peux jouer 60 parties de « Qui veut gagner des bulles ? » sans revoir la même. Ta progression reste là."],
     ["2026-12-23", "f", "🗝️", "La clé de Zeni : les rangées à flèches ne se rechargent plus au bout, et le chemin des paliers défile sans morceaux manquants.", "Aquariums"],
     ["2026-12-23", "f", "💬", "Social : la page ne saute plus quand le clavier s’ouvre ou se ferme, et il reste ouvert après chaque message envoyé."],
     ["2026-12-23", "c", "🧹", "Réglages : « Réinitialiser » repart vraiment de zéro, avec tes niveaux, tes aquariums et ton jardin. Tes achats restent, et tu peux garder tes amis, tes discussions et ton profil Social."],

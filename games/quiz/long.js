@@ -37,7 +37,14 @@ function qzlTire(niv, sauf) {
     k = "qzl:d" + niv,
     neuf = () => ({ n: ids.length, i: 0, o: sh(ids.slice()) });
   let t = st.get(k, null);
-  if (!t || !Array.isArray(t.o) || !Number.isInteger(t.i) || t.n !== ids.length) t = neuf();
+  if (!t || !Array.isArray(t.o) || !Number.isInteger(t.i) || t.i < 0) t = neuf();
+  /* questions ajoutées ou retirées depuis : les nouvelles se mêlent à celles qui restent à jouer, les déjà jouées ne reviennent pas avant */
+  if (t.n !== ids.length) {
+    const la = new Set(t.o),
+      faites = t.o.slice(0, t.i).filter((x) => ids.includes(x)),
+      reste = [...t.o.slice(t.i).filter((x) => ids.includes(x)), ...ids.filter((x) => !la.has(x))];
+    t = { n: ids.length, i: faites.length, o: [...faites, ...sh(reste)] };
+  }
   for (let g = 0; g < ids.length * 2; g++) {
     if (t.i >= t.o.length) t = neuf();
     const id = t.o[t.i++];
