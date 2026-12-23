@@ -37,6 +37,11 @@
       },
     ],
   });
+  TJ.ajouter("jardin-plantes", {
+    ecran: () => libre() && TJ.vu("jardin") >= 3 && !!q(".cj .cjp"),
+    garde,
+    etapes: [{ sel: ".cj .cjp", t: "Chaque plante a son <b>caractère</b>, son geste et son petit bruit. Touche-la pour faire connaissance !", pc: "Chaque plante a son <b>caractère</b>, son geste et son petit bruit. Clique dessus pour faire connaissance !", btn: "Compris", end: 1 }],
+  });
   TJ.ajouter("jardin-visite", {
     ecran: () => libre() && TJ.vu("jardin") >= 3 && !!q(".cj .cjp.exi"),
     garde,

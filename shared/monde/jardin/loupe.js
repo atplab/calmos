@@ -362,9 +362,9 @@ window.CJL = (() => {
   function tailler(x, k, fin) {
     const n = 2 + (Math.floor((x.sd || 0) / 7) % 2);
     ouvrir("tailler", k, n, fin);
-    const s = L.svg, sp = J.ES[x.e], z = Math.min(2.1, 196 / J.HT[sp.tp]), y0 = 262;
+    const s = L.svg, sp = J.ES[x.e], z = Math.min(2.1, 196 / JPL.E[x.e].HT), y0 = 262;
     const POS = [[1, 1.02, 10], [-1, 0.92, -8], [1, 0.72, 2]].slice(0, n);
-    s.innerHTML = decor(196) + `<g class="der"></g><ellipse cx="160" cy="${y0 + 3}" rx="66" ry="11" fill="#0002"/><g transform="translate(160 ${y0})">${D.plant(sp.tp, 0, 0, z, J.palette(x), 4, { seed: x.sd, glow: x.c === "lumi" || COINJ.nuit() })}</g><g class="dev"></g>`;
+    s.innerHTML = decor(196) + `<g class="der"></g><ellipse cx="160" cy="${y0 + 3}" rx="66" ry="11" fill="#0002"/><g transform="translate(160 ${y0})"><g transform="scale(${z.toFixed(3)})">${JPL.dessin(x.e, 4, { pal: J.palette(x), seed: x.sd })}</g></g><g class="dev"></g>`;
     const FE = POS.map(([c, q, dx], i) => {
       const g = elt(`<g transform="translate(${160 + dx} ${y0 - 2}) scale(${F(c * q * 1.12)} ${F(q * 1.12)}) rotate(${i === 2 ? 34 : 6})"><g>${FEUILLE}<path d="M0 0C20 -40 60 -56 94 -10" stroke="#000" stroke-opacity="0" stroke-width="34" fill="none"/></g></g>`, s.querySelector(i === 1 ? ".der" : ".dev"));
       return { g, c, x: 160 + dx + c * q * 48, y: y0 - q * 36, x0: 160 + dx, ok: 0 };

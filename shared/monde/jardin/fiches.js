@@ -23,7 +23,7 @@
     lilas: { inv: 1, d: "Imaginée d’après les vallisnéries, des plantes d’eau douce dont les longues feuilles en rubans ondulent au moindre courant.", t: "Longs rubans", e: "Douce" },
     kelpgeant: { la: "Macrocystis pyrifera", l: "Côte pacifique des Amériques", d: "Il peut pousser d’environ 50 cm en un seul jour et dépasser 30 m de long : c’est l’une des algues qui grandissent le plus vite.", t: "Plus de 30 m", e: "De mer" },
     laminaire: { la: "Laminaria digitata", l: "Atlantique Nord, jusqu’en Bretagne", d: "On la récolte en Bretagne depuis des siècles. Elle sert encore aujourd’hui à épaissir des crèmes et des desserts.", t: "1 à 2 m", e: "De mer" },
-    champilune: { inv: 1, d: "Inspiré des êtres vivants qui brillent dans le noir, comme certains champignons : on appelle ça la bioluminescence.", t: "Petits disques", e: "De mer" },
+    champilune: { inv: 1, d: "Inspiré des êtres vivants qui brillent dans le noir, comme certains champignons : on appelle ça la bioluminescence.", t: "Petites clochettes", e: "De mer" },
     anemonelune: { inv: 1, d: "Dans la nature aussi, certaines anémones brillent sous une lumière bleue, grâce à des protéines fluorescentes.", t: "Touffe moyenne", e: "De mer" },
     arcenciel: { inv: 1, d: "Imaginée d’après les gorgones des Caraïbes, qui peuvent être violettes, jaunes ou rouges selon les espèces.", t: "Grand éventail", e: "De mer" },
     table: { la: "Acropora hyacinthus", l: "Récifs de l’océan Indien et du Pacifique", d: "Ses larges plateaux font de l’ombre aux poissons. C’est l’un des coraux qui grandissent le plus vite.", t: "Jusqu’à 2 m de large", e: "De mer" },
@@ -35,6 +35,29 @@
   const esc2 = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const fleurit = (sp) => (sp.h < 24 ? sp.h + " h" : String(Math.round((sp.h / 24) * 10) / 10).replace(".", ",") + " j");
   const CARA = [["Facile", "Facile : pousse sans qu’on s’en occupe."], ["Coquette", "Coquette : aime être taillée souvent, et donne plus de boutures de couleur rare."], ["Exigeante", "Exigeante : aime une visite par jour, et donne alors moitié plus de bulles."]];
+  /* geste propre à chaque plante quand on la touche (plantes/mouvements.js) */
+  const GESTE = {
+    rubis: "Timide : quand tu la touches, elle referme ses feuilles.",
+    laitue: "Danseuse : touche-la, elle part en valse.",
+    raisin: "Joueur : touche ses perles, elles rebondissent en musique.",
+    champi: "Couche-tard : il somnole le jour et s’allume la nuit.",
+    anubias: "Tranquille : touche-la, ses feuilles font oui, sans se presser.",
+    cabomba: "Chatouilleuse : touche-la, elle rit de la tête aux pieds.",
+    plumerose: "Émotive : touche-la, elle rougit et se blottit.",
+    fougere: "Curieuse : touche-la, ses crosses se tendent vers toi.",
+    posidonie: "Sage : touche-la, une longue vague la traverse.",
+    lilas: "Pleine de ressort : touche-la, elle rebondit.",
+    tube: "Musicienne : touche-la, chaque tuyau souffle sa note.",
+    anemone: "Câline : touche-la, elle serre tout doucement.",
+    anemonelune: "Rêveuse : touche-la, ses fils montent et flottent.",
+    gorgone: "Fière : touche-la, elle déploie son éventail.",
+    arcenciel: "Festive : touche-la, ses doigts font la ola.",
+    table: "Accueillant : touche-le, un petit poisson sort dire bonjour.",
+    champilune: "Somnambule : touche-le, ses chapeaux battent comme des méduses.",
+    kelp: "Frimeur : touche-le, il secoue sa chevelure.",
+    kelpgeant: "Poli : touche-le, il fait une révérence.",
+    laminaire: "Bon public : touche-la, elle applaudit.",
+  };
   /* mode : "achat" (boutique) ou "voir" (plante) */
   function ouvrir(e, mode) {
     const sp = J.ES[e], F = PF[e] || {};
@@ -62,11 +85,11 @@
     o.style.setProperty("--w1", "#5ad6dc");
     o.style.setProperty("--w2", "#127897");
     o.innerHTML =
-      `<div class="aqadw"><div class="aqadv"><i class="aqadfd" aria-hidden="true"></i><i class="aqadr" aria-hidden="true"></i><div class="aqad2 jdpfa">${J.mini(e, 4)}</div>` +
+      `<div class="aqadw"><div class="aqadv"><i class="aqadfd" aria-hidden="true"></i><i class="aqadr" aria-hidden="true"></i><div class="aqad2 jdpfa" role="button" tabindex="0" data-a="jdtch" data-v="${e}" aria-label="Toucher la plante">${J.mini(e, 4)}</div>` +
       `<span class="aqadx">${HORLOGE}Fleurit en ${fleurit(sp)}</span><button class="aqadf" data-a="aqnc" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` +
       `<div class="aqadp"><button class="aqadhb" aria-label="Baisser la fiche pour observer"><i class="aqadh" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button><div class="aqadt"><h2 id="aqnt">${esc2(sp.n)}</h2>${F.la ? `<i class="aqadla">${esc2(F.la)}</i>` : ""}</div>${ligne}` +
       (F.d ? `<p class="aqadd">${esc2(F.d)}</p>` : "") +
-      `<p class="aqadd jdpca">${CARA[sp.ca][1]}</p>` +
+      `<p class="aqadd jdpca"><span>${GESTE[e]}</span> <span>${CARA[sp.ca][1]}</span></p>` +
       cases +
       bas +
       `</div></div>`;
@@ -82,5 +105,5 @@
     } catch (x) {}
   }
   J.ficheP = ouvrir;
-  setTimeout(() => Object.assign(act, { jdfc: (e) => J.ES[e] && ouvrir(e, "voir") }), 0);
+  setTimeout(() => Object.assign(act, { jdfc: (e) => J.ES[e] && ouvrir(e, "voir"), jdtch: (e) => J.ES[e] && JPV.essai(document.querySelector("#aqnm .jdpfa svg"), e, JPL.E[e].pal, COINJ.calme()) }), 0);
 })();

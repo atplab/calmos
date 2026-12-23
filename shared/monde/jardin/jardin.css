@@ -91,10 +91,17 @@ body.calm .jdpan {
 .jdbq .bqart.jdfa2 svg {
   transform: scale(1.35);
 }
+#aqnm.jdpf .jdpfa {
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
 #aqnm.jdpf .jdpfa svg {
   width: auto;
   height: 82%;
   max-width: 70%;
+  position: relative;
+  top: -30px; /* le pied de la plante reste au-dessus de la fiche */
   overflow: visible;
   filter: drop-shadow(0 10px 14px rgba(0, 40, 60, 0.25));
 }

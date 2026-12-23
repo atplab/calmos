@@ -19,8 +19,8 @@ window.BQJ = (() => {
   function dessin(L) {
     const n = L.length, g = "bqv" + ++nb, m = (n - 1) / 2;
     const tige = L.map((x, i) => {
-      const sp = J.ES[x.e], u = m ? (i - m) / m : 0, h = 58 - 13 * Math.abs(u), z = h / (J.HT[sp.tp] * 1.02);
-      return [Math.abs(u), `<g transform="translate(${F(50 + u * 7)} 71) rotate(${F(u * 40)})">${D.plant(sp.tp, 0, 0, Math.min(z, 0.62), J.palette(x), 4, { seed: 41 + i * 13 })}</g>`];
+      const u = m ? (i - m) / m : 0;
+      return [Math.abs(u), `<g transform="translate(${F(50 + u * 7)} 71) rotate(${F(u * 40)})"><g transform="scale(${F(0.96 - 0.16 * Math.abs(u))})">${JPL.dessin(x.e, 4, { pal: J.palette(x), seed: 41 + i * 13, seul: 1 })}</g></g>`];
     });
     /* le milieu derrière, les côtés devant */
     return `<defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff0e6"/><stop offset=".55" stop-color="#f8cdbf"/><stop offset="1" stop-color="#e0a196"/></linearGradient></defs>${tige.sort((a, b) => a[0] - b[0]).map((o) => o[1]).join("")}${VASE(g)}`;

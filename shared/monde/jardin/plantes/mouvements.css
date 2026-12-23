@@ -1,0 +1,164 @@
+/* Jardin : gestes des plantes (v2095, voir mouvements.js). Le caractère passe par le mouvement, sans visage. */
+.j-hal,
+.j-lum {
+  opacity: 0;
+}
+.cjp > .cjpl {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+.cjp > .gev {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.cjp > .cjlu {
+  animation: jg-respire 3.4s ease-in-out infinite alternate;
+}
+@keyframes jg-respire {
+  from { opacity: 0; }
+  to { opacity: 0.9; }
+}
+.gev.nuit .j-hal { opacity: 0.85; }
+.gev.nuit .j-lum { opacity: 0.95; }
+.gev.nuit:not(.g-champi, .g-champilune, .g-anemonelune, .lumi) > g { filter: brightness(0.87) saturate(0.95); }
+.gev.lumi.nuit > g { filter: brightness(1.06) drop-shadow(0 0 5px #6ff6ea); }
+.gev :is(.j-pa, .j-pf, .j-pl, .j-pg, .j-pd, .j-ten, .j-chp, .j-poin, .j-bou, circle) {
+  transform-box: view-box;
+}
+/* Algue rubis, timide : elle referme ses feuilles, puis les rouvre l'une après l'autre */
+.g-rubis.on .j-pf { animation: jg-peur calc(2.5s + var(--i) * 0.11s) cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes jg-peur { 13%, 46% { transform: rotate(var(--a)) scale(0.74, 0.84); } }
+.g-rubis.on .j-pfl { animation: jg-cache 3.4s both; }
+@keyframes jg-cache { 7%, 70% { opacity: 0; } }
+/* Laitue de mer, danseuse : une valse */
+.g-laitue.on .j-pl { animation: jg-valse 2.6s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--i) * 0.05s) both; }
+@keyframes jg-valse {
+  14% { transform: rotate(-13deg) skewX(13deg); }
+  34% { transform: rotate(14deg) skewX(-14deg) scaleY(1.05); }
+  54% { transform: rotate(-10deg) skewX(10deg); }
+  74% { transform: rotate(7deg) skewX(-6deg) scaleY(1.02); }
+  89% { transform: rotate(-3deg) skewX(3deg); }
+}
+/* Corail champignon, couche-tard : il somnole le jour et s'allume la nuit */
+.g-champi:not(.nuit) .j-pd { transform: rotate(var(--r)) translateY(1.5px); }
+.g-champi:not(.nuit) .j-ten { transform: scale(0.86); }
+.g-champi.on:not(.nuit) .j-pd { animation: jg-reveil 2.1s ease-in-out calc(var(--i) * 0.08s) both; }
+.g-champi.on:not(.nuit) .j-ten { animation: jg-sort 2.1s ease-in-out calc(var(--i) * 0.08s) both; }
+.g-champi.on:not(.nuit) .j-lum { animation: jg-lueur 2.1s ease-in-out calc(var(--i) * 0.08s) both; }
+@keyframes jg-reveil { 28%, 58% { transform: none; } }
+@keyframes jg-sort { 28%, 58% { transform: none; } }
+@keyframes jg-lueur { 28%, 58% { opacity: 0.85; } }
+.g-champi.on.nuit .j-pd { animation: jg-disque 0.8s ease-in-out calc(var(--i) * 0.13s) both; }
+@keyframes jg-disque { 40% { transform: scale(1.14); } }
+/* Anubias, tranquille : ses feuilles font oui, lentement */
+.g-anubias.on .j-pa { animation: jg-oui 2.9s ease-in-out calc(var(--i) * 0.085s) both; }
+@keyframes jg-oui {
+  22% { transform: rotate(4deg) scaleY(0.965); }
+  46% { transform: rotate(-1.5deg) scaleY(1.01); }
+  68% { transform: rotate(2.5deg) scaleY(0.98); }
+}
+/* Cabomba, chatouilleuse : un petit rire de la tête aux pieds */
+.g-cabomba.on .j-pa { animation: jg-rire 1.35s linear calc(var(--i) * 0.055s) both; }
+@keyframes jg-rire {
+  8% { transform: rotate(3.6deg) scaleY(0.985); }
+  18% { transform: rotate(-3.8deg) scaleY(0.97); }
+  28% { transform: rotate(4.2deg); }
+  38% { transform: rotate(-3.8deg) scaleY(0.97); }
+  49% { transform: rotate(3deg); }
+  61% { transform: rotate(-2.2deg); }
+  74% { transform: rotate(1.1deg); }
+  88% { transform: rotate(-0.5deg); }
+}
+/* Cabomba rose, coquette : elle rougit et se blottit */
+.g-plumerose.on .j-pa { animation: jg-gene 3s ease-in-out calc(var(--i) * 0.05s) both; }
+.g-plumerose.on .j-rou { animation: jg-rougit 3s ease-in-out calc(var(--i, 0) * 0.05s) both; }
+@keyframes jg-gene { 24%, 58% { transform: rotate(5deg) scale(0.93, 0.92); } }
+@keyframes jg-rougit { 26%, 58% { opacity: 0.5; } }
+/* Fougère bleue, curieuse : ses crosses se tendent vers toi */
+.g-fougere.on .j-pa { animation: jg-ouvre 3s ease-in-out calc(var(--i) * 0.04s) both; }
+.g-fougere.on .j-cro { animation: jg-curieux 2.7s cubic-bezier(0.4, 0, 0.3, 1) calc(var(--i) * 0.06s) both; }
+@keyframes jg-ouvre { 28%, 58% { transform: rotate(calc(var(--a) * 0.45)) scaleY(1.03); } }
+@keyframes jg-curieux {
+  30%, 44% { transform: rotate(var(--a)) scale(1.06, 1.2); }
+  58%, 68% { transform: rotate(calc(var(--a) * -0.8)) scale(1.04, 1.14); }
+}
+/* Posidonie, sage : une longue vague traverse l'herbier */
+.g-posidonie.on .j-pa { animation: jg-houle 3s ease-in-out calc((var(--x) + 62) * 9ms) both; }
+@keyframes jg-houle {
+  26% { transform: rotate(10deg) skewX(-7deg); }
+  56% { transform: rotate(-5deg) skewX(3deg); }
+  80% { transform: rotate(2deg); }
+}
+/* Herbe lilas, à ressort */
+.g-lilas.on .j-pa { animation: jg-ressort 1.55s ease-in-out calc(var(--i) * 0.035s) both; }
+@keyframes jg-ressort {
+  14% { transform: scaleY(0.66); }
+  32% { transform: scaleY(1.15); }
+  49% { transform: scaleY(0.91); }
+  66% { transform: scaleY(1.05); }
+  83% { transform: scaleY(0.98); }
+}
+/* Éponge tube, musicienne : chaque tuyau souffle sa note et ses bulles */
+.g-tube.on .j-tuy { animation: jg-tuyau 0.62s ease-in-out calc(var(--i) * 0.22s) both; }
+.g-tube.on .j-bou { animation: jg-bulle 1.5s ease-out calc(var(--i) * 0.22s + 0.1s) both; }
+@keyframes jg-tuyau { 30% { transform: scale(1.07, 0.93); } 62% { transform: scale(0.97, 1.04); } }
+@keyframes jg-bulle { 0% { opacity: 0; transform: translateY(5px) scale(0.6); } 16% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -46px) scale(1.25); } }
+/* Anémone, câline : elle serre tout doucement */
+.g-anemone.on .j-pa { animation: jg-calin 3.2s ease-in-out calc(var(--i) * 0.035s) both; }
+@keyframes jg-calin { 28%, 58% { transform: rotate(var(--a)) scaleY(0.9); } }
+/* Anémone de lune, rêveuse : ses fils montent et flottent */
+.g-anemonelune.on .j-pa { animation: jg-reve 4.4s ease-in-out calc(var(--i) * 0.045s) both; }
+@keyframes jg-reve { 42% { transform: rotate(calc(var(--a) * 1.5)) scaleX(1.12); } 64% { transform: rotate(calc(var(--a) * 1.1)) scaleX(1.05); } }
+/* Gorgone, fière : elle se déploie */
+.g-gorgone.on .j-pa { animation: jg-fiere 2.8s cubic-bezier(0.35, 0, 0.25, 1) both; }
+@keyframes jg-fiere { 10% { transform: scale(0.95, 0.98); } 34%, 60% { transform: scale(1.12, 1.06); } }
+/* Gorgone arc-en-ciel, festive : la ola */
+.g-arcenciel.on .j-pa { animation: jg-ola 1s ease-in-out calc(var(--i) * 0.07s) 2 both; }
+@keyframes jg-ola { 32% { transform: scale(1.03, 1.11); } 64% { transform: scale(0.99, 0.96); } }
+/* Corail table, accueillant : le petit poisson sort dire bonjour */
+.g-table.on .j-pa { animation: jg-accueil 2.2s ease-in-out both; }
+.g-table.on .j-poin { animation: jg-bonjour 4.9s ease-in-out both; }
+@keyframes jg-accueil { 30% { transform: rotate(calc(var(--a) * 0.5)) translateY(1.5px); } 62% { transform: rotate(calc(var(--a) * -0.2)); } }
+@keyframes jg-bonjour {
+  26% { transform: translate(-36px, -5px) rotate(4deg); }
+  34% { transform: translate(-39px, -9px) rotate(-6deg); }
+  42% { transform: translate(-39px, -6px) rotate(5deg); }
+  48% { transform: translate(-39px, -8px); }
+  54% { transform: translate(-39px, -8px) scaleX(-1); }
+  88% { transform: translate(2px, 0) scaleX(-1); }
+}
+/* Champignon lune, somnambule : ses chapeaux battent comme des méduses */
+.g-champilune.on .j-chp { animation: jg-meduse 1.5s ease-in-out 2 both; }
+.g-champilune.on .j-pa:nth-of-type(even) .j-chp { animation-delay: 0.28s; }
+.g-champilune.on:not(.nuit) .j-lum { animation: jg-lueur 3.4s ease-in-out both; }
+@keyframes jg-meduse { 34% { transform: scale(1.12, 0.82); } 66% { transform: scale(0.94, 1.08); } }
+/* Kelp doré, frimeur : il secoue sa chevelure */
+.g-kelp.on .j-cor { animation: jg-frime 2.7s cubic-bezier(0.42, 0, 0.4, 1) calc(var(--i) * 0.09s) both; }
+.g-kelp.on .j-cor .j-pa { animation: jg-meche 2.8s cubic-bezier(0.42, 0, 0.4, 1) calc(0.1s + var(--i) * 0.025s) both; }
+@keyframes jg-frime { 20% { transform: rotate(-6deg); } 48% { transform: rotate(8deg) scaleY(1.02); } 74% { transform: rotate(-2.5deg); } }
+@keyframes jg-meche { 20% { transform: rotate(16deg); } 48% { transform: rotate(-20deg); } 74% { transform: rotate(7deg); } }
+/* Kelp géant, poli : une révérence */
+.g-kelpgeant.on .j-rev { animation: jg-reverence 3.5s cubic-bezier(0.4, 0, 0.3, 1) calc(var(--i) * 0.07s) both; }
+.g-kelpgeant.on .j-rev .j-pa { animation: jg-salue 3.4s ease-in-out calc(0.08s + var(--i) * 0.025s) both; }
+@keyframes jg-reverence { 36%, 52% { transform: rotate(calc(17deg - var(--i) * 1.5deg)) skewX(-7deg) scaleY(0.95); } 80% { transform: rotate(-2deg); } }
+@keyframes jg-salue { 36%, 52% { transform: rotate(calc(var(--a) * 1.1)); } }
+/* Laminaire, bon public : elle applaudit */
+.g-laminaire.on .j-pa:not(.j-tig) { animation: jg-bravo 1.95s ease-in-out both; }
+.g-laminaire.on .j-tig { animation: jg-hoche 1.95s ease-in-out both; }
+@keyframes jg-bravo { 12%, 36%, 60% { transform: rotate(var(--a)) scale(0.97); } 24%, 48%, 74% { transform: rotate(calc(var(--a) * -0.12)); } }
+@keyframes jg-hoche { 12%, 36%, 60% { transform: rotate(calc(var(--a) * 0.5)); } 24%, 48%, 74% { transform: none; } }
+body.calm .cjp > .cjlu {
+  animation: none;
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cjp > .cjlu {
+    animation: none;
+    opacity: 0.6;
+  }
+}

@@ -21,7 +21,7 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.cjp > svg {
+.cjp > .cjov {
   position: absolute;
   overflow: visible;
   pointer-events: none;
@@ -32,19 +32,16 @@
   outline-offset: 2px;
   border-radius: 16px;
 }
-.cj[data-n="1"] .cjp > svg {
-  filter: brightness(0.86) saturate(0.94);
-}
 /* balancement seulement quand on regarde le jardin */
-.aqfs.aujardin .cjp > svg {
+.aqfs.aujardin .cjp > :is(.cjpl:not(.cjlu), .cjov, .gev) {
   animation: cjbal var(--d, 5s) ease-in-out infinite alternate;
 }
 @keyframes cjbal {
   from {
-    transform: skewX(-2.4deg);
+    transform: skewX(calc(var(--b, 2.4deg) * -1));
   }
   to {
-    transform: skewX(2.4deg);
+    transform: skewX(var(--b, 2.4deg));
   }
 }
 .aqfs.aujardin .cjb {
@@ -172,13 +169,15 @@
   opacity: 0;
   pointer-events: none !important;
 }
-body.calm .cjp > svg,
+body.calm .cjp > .cjpl:not(.cjlu),
+body.calm .cjp > .cjov,
 body.calm .cjb,
 body.calm .cjsl i {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .cjp > svg,
+  .cjp > .cjpl:not(.cjlu),
+  .cjp > .cjov,
   .cjb,
   .cjsl i {
     animation: none !important;

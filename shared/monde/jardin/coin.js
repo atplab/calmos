@@ -76,9 +76,11 @@
     const e = J.etape(x, t), b = [0, 0.08, 0.3, 0.7, 1][e], h = [0.08, 0.3, 0.7, 1, 1][e];
     return e === 0 || e === 4 ? 1 : 0.82 + 0.18 * Math.min(1, (J.frac(x, t) - b) / (h - b));
   };
-  function dessin(x, t) {
-    const sp = J.ES[x.e], e = J.etape(x, t), n = nuit(), tips = [], nr = J.nbRec(x, t);
-    let g = D.plant(e === 0 ? "x" : sp.tp, 0, 0, 1, J.palette(x), e, { seed: x.sd, glow: (n || x.c === "lumi") && e >= 3, tips, nu: J.cueillie(x, t) });
+  /* la plante : une image (plantes/mouvements.js) ; par-dessus, un petit dessin avec les bulles, la feuille fanée et les éclats */
+  const peint = (x, t) => JPV.image(x.e, J.etape(x, t), { pal: J.palette(x), seed: x.sd, nu: J.cueillie(x, t), nuit: nuit(), lumi: x.c === "lumi" });
+  function dessus(x, t, im) {
+    const z = JPV.z(x.e), tips = im.tips.map((p) => [p[0] * z, p[1] * z]), nr = J.nbRec(x, t);
+    let g = "";
     if (GESTE.fanee(x)) g += GESTE.feuille();
     /* exigeante bien soignée : trois petits éclats autour d'elle */
     if (J.choyee(x, t) && tips.length) {
@@ -92,10 +94,24 @@
     }
     return g;
   }
+  /* place de l'image et du petit dessin autour du pied (x0, y0), à l'échelle s */
+  const cadre = (B, x0, y0, s) => `left:${F(x0 + B[0] * s)}px;top:${F(y0 + B[1] * s)}px;width:${F((B[2] - B[0]) * s)}px;height:${F((B[3] - B[1]) * s)}px;transform-origin:${F(-B[0] * s)}px ${F(-B[1] * s)}px`;
+  const place = (x, t) => {
+    const P = PLAN.P[x.k], e = J.etape(x, t), ht = Math.max(46, JPV.H(x.e) * [0.25, 0.4, 0.68, 1, 1.05][e]) * P.sc, w = 74 * P.sc;
+    return { P, e, ht, w, s: P.sc * taille(x, t), d: `--d:${F((x.e === "laitue" ? 3.1 : 4.4) + (x.k % 5) * 0.6)}s;--b:${x.e === "laitue" ? 4.2 : 2.4}deg` };
+  };
   function noeud(x, t) {
-    const P = PLAN.P[x.k], e = J.etape(x, t), sp = J.ES[x.e], z = taille(x, t), ht = Math.max(46, J.HT[sp.tp] * [0.25, 0.4, 0.65, 1, 1.05][e]) * P.sc, w = 70 * P.sc, nr = J.nbRec(x, t);
+    const { P, e, ht, w, s, d } = place(x, t), sp = J.ES[x.e], nr = J.nbRec(x, t), im = peint(x, t), z = JPV.z(x.e) * s, o = dessus(x, t, im);
     const etat = nr ? T("des bulles à récolter") : e >= 4 ? T("en fleur") : T("fleurit dans {t}", { t: J.duree(J.floraison(x) - t) });
-    return `<div class="cjp${nr ? " rec" : ""}${sp.ca === 2 ? " exi" : ""}" data-id="${x.e}" data-k="${x.k}" data-a="cjp" data-v="${x.k}" data-c="${cle(x, t)}" role="button" tabindex="0" aria-label="${T(J.nomP(x))}, ${etat}" style="left:${F(P.x - w / 2)}px;top:${F(P.y - ht)}px;width:${F(w)}px;height:${F(ht + 9)}px;z-index:${P.i * 100 + 20 + (x.k % 5)}"><svg style="left:${F(w / 2)}px;top:${F(ht)}px;width:${F(10 * P.sc)}px;height:${F(10 * P.sc)}px;--d:${F(4.4 + (x.k % 5) * 0.6)}s" viewBox="0 0 10 10"><g style="transform:scale(${z.toFixed(3)})">${dessin(x, t)}</g></svg></div>`;
+    const cad = `${cadre(im.B, w / 2, ht, z)};${d}`;
+    return `<div class="cjp${nr ? " rec" : ""}${sp.ca === 2 ? " exi" : ""}" data-id="${x.e}" data-k="${x.k}" data-a="cjp" data-v="${x.k}" data-c="${cle(x, t)}" role="button" tabindex="0" aria-label="${T(J.nomP(x))}, ${etat}" style="left:${F(P.x - w / 2)}px;top:${F(P.y - ht)}px;width:${F(w)}px;height:${F(ht + 9)}px;z-index:${P.i * 100 + 20 + (x.k % 5)}"><i class="cjpl" data-im="${im.k}" style="${cad}"></i>${im.l ? `<i class="cjpl cjlu" data-im="${im.k}" data-lu="1" style="${cad}"></i>` : ""}${o ? `<svg class="cjov" style="left:${F(w / 2)}px;top:${F(ht)}px;width:${F(10 * s)}px;height:${F(10 * s)}px;${d}" viewBox="0 0 10 10">${o}</svg>` : ""}</div>`;
+  }
+  /* geste et son de la plante touchée ; v : le toucher, pour savoir à quelle hauteur */
+  function geste(k, v) {
+    const el = cj() && cj().querySelector(`.cjp[data-k="${k}"]`), x = J.G(J.lire()).p.find((q) => q.k === +k);
+    if (!el || !x) return;
+    const t = Date.now(), { e, ht, w, s, d } = place(x, t), r = el.getBoundingClientRect();
+    JPV.geste(el, { e: x.e, et: e, pal: J.palette(x), seed: x.sd, nu: J.cueillie(x, t), nuit: nuit(), lumi: x.c === "lumi", s: JPV.z(x.e) * s, u: v ? Math.max(0, Math.min(1, 1 - (v - r.top) / r.height)) : 0.7, style: `left:${F(w / 2)}px;top:${F(ht)}px;${d}` }, calme());
   }
   const trou = (k) => {
     const P = PLAN.P[k], w = 70 * P.sc;
@@ -127,8 +143,9 @@
     c.querySelectorAll(".cjp,.cjsl").forEach((e) => e.remove());
     c.insertAdjacentHTML("beforeend", L.map((x) => noeud(x, tt)).join("") + (m ? PLAN.P.map((p, k) => (L.some((x) => x.k === k) ? "" : trou(k))).join("") : ""));
     c.classList.toggle("pose", m);
+    JPV.monter(c);
     if (neuve != null && !calme()) {
-      const e = c.querySelector(`.cjp[data-k="${neuve}"] svg`);
+      const e = c.querySelector(`.cjp[data-k="${neuve}"] .cjpl`);
       e && e.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1.12)", opacity: 1, offset: 0.7 }, { transform: "none" }], { duration: 520, easing: "ease-out" });
     }
     GESTE.scene(c, PLAN, s, tt);
@@ -142,9 +159,13 @@
     if (!!+c.dataset.n !== nuit()) return couleurs();
     J.G(J.lire()).p.forEach((x) => {
       const e = c.querySelector(`.cjp[data-k="${x.k}"]`);
-      if (e && e.dataset.c !== cle(x, t)) e.outerHTML = noeud(x, t);
-      else if (e) e.querySelector("svg > g").style.transform = `scale(${taille(x, t).toFixed(3)})`;
+      if (!e) return;
+      /* elle grandit doucement : la taille change par petits pas, sans refaire l'image */
+      const { s, ht, w } = place(x, t), im = peint(x, t);
+      if (e.dataset.c !== cle(x, t)) e.outerHTML = noeud(x, t);
+      else e.querySelectorAll("img.cjpl").forEach((q) => Object.assign(q.style, Object.fromEntries(cadre(im.B, w / 2, ht, JPV.z(x.e) * s).split(";").map((l) => l.split(":")).map(([a, b]) => [a === "transform-origin" ? "transformOrigin" : a, b]))));
     });
+    JPV.monter(c);
     GESTE.scene(c, PLAN, J.lire(), t);
     barre();
   }
@@ -273,9 +294,11 @@
     });
     return bd < 90 * PLAN.k ? b : -1;
   };
+  let TY = 0; /* hauteur du dernier toucher */
   document.addEventListener(
     "pointerdown",
     (e) => {
+      TY = e.clientY;
       if (M || !(e.target instanceof Element)) return;
       const el = sur(e);
       if (!e.target.closest("#cjso")) carteK !== null && (!el || +el.dataset.k !== carteK) && carte();
@@ -410,6 +433,8 @@
           const v = J.visite(k);
           v && GESTE.merci(+k);
           recolter(k, v) || (v ? (maj(), carte(+k), msg(T("{nom} aime ta visite : moitié plus de bulles pendant 24 h.", { nom: T(J.nomP(J.G(J.lire()).p.find((x) => x.k === +k))) }))) : carte(carteK === +k ? null : +k));
+          /* après la récolte : elle vient peut-être d'être redessinée */
+          geste(k, TY);
         },
         cjsl: (k) => J.planter(k),
         cjb() {

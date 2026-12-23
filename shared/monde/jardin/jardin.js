@@ -13,46 +13,32 @@
   const D = JDD, F = D.F;
   const HEURE = 36e5;
   /* ---------- palettes et espèces du lagon ---------- */
-  const PAL = {
-    laitue: ["#a8f0c8", "#3fbf8a", "#167a5c", "#fff3a8"],
-    rubis: ["#ffb0c8", "#e8507e", "#8a1f48", "#ffe0ec"],
-    kelp: ["#e8d27a", "#b89a3a", "#6a5a1e", "#fff0b0"],
-    eventail: ["#ffc8a8", "#ff7a5a", "#a8382a", "#ffe0c0"],
-    bleu: ["#b8d8ff", "#5a8cff", "#24338f", "#e0ecff"],
-    perle: ["#c8ffa0", "#7ad84a", "#2a7a2a", "#f0ffd0"],
-    anemone: ["#ffd0f0", "#d878e8", "#6a2a90", "#fff0a0"],
-    tube: ["#ffe0a0", "#ffb040", "#b05a10", "#fff"],
-    champi: ["#d8f0ff", "#7ac8e8", "#2a6a98", "#fff"],
-    lilas: ["#e8d0ff", "#a878ff", "#4a2a9a", "#ffe8ff"],
-    kelpg: ["#f4e08a", "#c8a03a", "#5a4a12", "#fff4c0"],
-    lune: ["#e8fcff", "#a0e8ff", "#3a7ab8", "#ffffff"],
-    arc: ["#ffe08a", "#ff6aa8", "#6a3ad8", "#a8fff0"],
-  };
+  /* les formes, couleurs, hauteurs et fleurs de chaque plante sont dans plantes/ (v2095) */
   /* ca : caractère (v2094, son idée du 23 déc.) : 0 facile, 1 coquette (taillée 3 fois plus souvent, 1 bouture rare sur 2 tailles au lieu de 3),
      2 exigeante (les algues poussent surtout près d'elle ; touchée ou soignée dans les 24 h, ses bulles valent moitié plus). Sans visite, rien ne se perd.
      e : id, n : nom, tp : forme, pal, h : heures jusqu'à la floraison, p : prix en bulles, pa : palier de l'aquarium qui l'ouvre, nv et g : ancien niveau et ancien jardin (avant le 23 déc. 2026) */
   const ESP = [
-    { e: "rubis", n: "Algue rubis", tp: "feuilles", pal: "rubis", h: 6, p: 40, pa: 1, nv: 1, ca: 1, s: "Feuilles rouges en étoile" },
-    { e: "laitue", n: "Laitue de mer", tp: "ruban", pal: "laitue", h: 8, p: 50, pa: 1, nv: 1, ca: 0, s: "Rubans verts qui ondulent" },
-    { e: "raisin", n: "Raisin de mer", tp: "bulbe", pal: "perle", h: 10, p: 70, pa: 1, nv: 1, ca: 0, s: "Petites perles vertes" },
-    { e: "champi", n: "Corail champignon", tp: "champi", pal: "champi", h: 12, p: 90, pa: 2, nv: 2, ca: 0, s: "Disques bleus empilés" },
-    { e: "anubias", n: "Anubias", tp: "feuilles", pal: "laitue", h: 16, p: 110, pa: 3, nv: 2, ca: 0, s: "Larges feuilles vertes" },
-    { e: "anemone", n: "Anémone", tp: "anemone", pal: "anemone", h: 20, p: 140, pa: 5, nv: 3, ca: 2, s: "Tentacules mauves" },
-    { e: "cabomba", n: "Cabomba", tp: "plume", pal: "perle", h: 24, p: 170, pa: 7, nv: 3, ca: 1, s: "Tiges en éventails légers" },
-    { e: "tube", n: "Éponge tube", tp: "tube", pal: "tube", h: 28, p: 200, pa: 9, nv: 4, ca: 0, s: "Tubes orange" },
-    { e: "fougere", n: "Fougère bleue", tp: "feuilles", pal: "bleu", h: 32, p: 230, pa: 13, nv: 5, ca: 0, s: "Frondes bleu nuit" },
-    { e: "posidonie", n: "Posidonie", tp: "ruban", pal: "bleu", h: 36, p: 260, pa: 18, nv: 6, ca: 0, s: "Grandes lames bleues" },
-    { e: "gorgone", n: "Gorgone", tp: "eventail", pal: "eventail", h: 42, p: 300, pa: 21, nv: 7, ca: 2, s: "Éventail corail qui fleurit" },
-    { e: "kelp", n: "Kelp doré", tp: "ruban", pal: "kelp", h: 48, p: 350, pa: 24, nv: 8, ca: 1, s: "Forêt de rubans dorés" },
-    { e: "plumerose", n: "Cabomba rose", tp: "plume", pal: "rubis", h: 30, p: 210, pa: 15, nv: 5, ca: 1, s: "Tiges roses légères" },
-    { e: "lilas", n: "Herbe lilas", tp: "ruban", pal: "lilas", h: 22, p: 150, pa: 11, nv: 4, ca: 1, s: "Rubans mauves" },
+    { e: "rubis", n: "Algue rubis", tp: "feuilles", h: 6, p: 40, pa: 1, nv: 1, ca: 1, s: "Frondes rouges découpées" },
+    { e: "laitue", n: "Laitue de mer", tp: "ruban", h: 8, p: 50, pa: 1, nv: 1, ca: 0, s: "Grandes feuilles froncées" },
+    { e: "raisin", n: "Raisin de mer", tp: "bulbe", h: 10, p: 70, pa: 1, nv: 1, ca: 0, s: "Grappes de perles vertes" },
+    { e: "champi", n: "Corail champignon", tp: "champi", h: 12, p: 90, pa: 2, nv: 2, ca: 0, s: "Disques bleus côtelés" },
+    { e: "anubias", n: "Anubias", tp: "feuilles", h: 16, p: 110, pa: 3, nv: 2, ca: 0, s: "Larges feuilles vertes" },
+    { e: "anemone", n: "Anémone", tp: "anemone", h: 20, p: 140, pa: 5, nv: 3, ca: 2, s: "Tentacules mauves dodus" },
+    { e: "cabomba", n: "Cabomba", tp: "plume", h: 24, p: 170, pa: 7, nv: 3, ca: 1, s: "Tiges en éventails légers" },
+    { e: "tube", n: "Éponge tube", tp: "tube", h: 28, p: 200, pa: 9, nv: 4, ca: 0, s: "Tuyaux d’orgue orange" },
+    { e: "fougere", n: "Fougère bleue", tp: "feuilles", h: 32, p: 230, pa: 13, nv: 5, ca: 0, s: "Frondes et crosses bleues" },
+    { e: "posidonie", n: "Posidonie", tp: "ruban", h: 36, p: 260, pa: 18, nv: 6, ca: 0, s: "Longues lanières bleues" },
+    { e: "gorgone", n: "Gorgone", tp: "eventail", h: 42, p: 300, pa: 21, nv: 7, ca: 2, s: "Éventail en dentelle" },
+    { e: "kelp", n: "Kelp doré", tp: "ruban", h: 48, p: 350, pa: 24, nv: 8, ca: 1, s: "Chevelures de rubans dorés" },
+    { e: "plumerose", n: "Cabomba rose", tp: "plume", h: 30, p: 210, pa: 15, nv: 5, ca: 1, s: "Plumeaux roses touffus" },
+    { e: "lilas", n: "Herbe lilas", tp: "ruban", h: 22, p: 150, pa: 11, nv: 4, ca: 1, s: "Rubans mauves en vrille" },
     /* plantes des anciens jardins kelp, grotte et récif */
-    { e: "kelpgeant", n: "Kelp géant", tp: "ruban", pal: "kelpg", h: 40, p: 320, pa: 27, nv: 5, g: "kelp", ca: 1, s: "Immenses rubans dorés" },
-    { e: "laminaire", n: "Laminaire", tp: "plume", pal: "kelp", h: 30, p: 240, pa: 30, nv: 6, g: "kelp", ca: 0, s: "Tiges brunes en éventail" },
-    { e: "champilune", n: "Champignon lune", tp: "champi", pal: "lune", h: 26, p: 260, pa: 33, nv: 9, g: "grotte", ca: 0, s: "Disques qui brillent" },
-    { e: "anemonelune", n: "Anémone de lune", tp: "anemone", pal: "lilas", h: 34, p: 300, pa: 37, nv: 10, g: "grotte", ca: 2, s: "Tentacules d’argent" },
-    { e: "arcenciel", n: "Gorgone arc-en-ciel", tp: "eventail", pal: "arc", h: 44, p: 380, pa: 41, nv: 13, g: "recif", ca: 2, s: "Branches de toutes les couleurs" },
-    { e: "table", n: "Corail table", tp: "champi", pal: "tube", h: 36, p: 340, pa: 45, nv: 14, g: "recif", ca: 2, s: "Grands plateaux orange" },
+    { e: "kelpgeant", n: "Kelp géant", tp: "ruban", h: 40, p: 320, pa: 27, nv: 5, g: "kelp", ca: 1, s: "Hautes tiges à flotteurs" },
+    { e: "laminaire", n: "Laminaire", tp: "plume", h: 30, p: 240, pa: 30, nv: 6, g: "kelp", ca: 0, s: "Grandes mains brunes" },
+    { e: "champilune", n: "Champignon lune", tp: "champi", h: 26, p: 260, pa: 33, nv: 9, g: "grotte", ca: 0, s: "Clochettes qui brillent" },
+    { e: "anemonelune", n: "Anémone de lune", tp: "anemone", h: 34, p: 300, pa: 37, nv: 10, g: "grotte", ca: 2, s: "Longs fils d’argent" },
+    { e: "arcenciel", n: "Gorgone arc-en-ciel", tp: "eventail", h: 44, p: 380, pa: 41, nv: 13, g: "recif", ca: 2, s: "Gros doigts de toutes les couleurs" },
+    { e: "table", n: "Corail table", tp: "champi", h: 36, p: 340, pa: 45, nv: 14, g: "recif", ca: 2, s: "Larges plateaux orange" },
   ];
   const ES = Object.fromEntries(ESP.map((x) => [x.e, x]));
   /* couleurs rares (étape 3) : x.c = "nacre" | "dore" | "lumi" */
@@ -61,7 +47,7 @@
     dore: { n: "dorée", pal: ["#fff2b8", "#f2c040", "#a0700c", "#fff8e0"] },
     lumi: { n: "lumineuse", pal: ["#d0fff8", "#40e8e0", "#108a90", "#e8fffc"] },
   };
-  const palette = (x) => (x.c && VAR[x.c] ? VAR[x.c].pal : PAL[ES[x.e].pal]);
+  const palette = (x) => (x.c && VAR[x.c] ? VAR[x.c].pal : JPL.E[x.e].pal);
   const nomP = (x) => ES[x.e].n + (x.c && VAR[x.c] ? " " + VAR[x.c].n : "");
   /* anciennes plantes et anciens coraux → espèces du nouveau jardin */
   const MIG = {
@@ -208,8 +194,6 @@
   try {
     aqPlTick = function () {};
   } catch (e) {}
-  /* hauteur approximative d'une plante adulte (pour poser les bulles de récolte au-dessus) */
-  const HT = { ruban: 150, eventail: 130, feuilles: 70, plume: 130, anemone: 70, bulbe: 95, tube: 90, champi: 70 };
   /* ---------- feuilles du bas ---------- */
   /* v2014 (demandé) : feuilles comme celles de l'aquarium : panneau bleu à bulles, titre blanc, pastille de bulles,
      rond blanc avec un X ; on ferme aussi en touchant à côté ou en glissant l'en-tête vers le bas */
@@ -266,10 +250,7 @@
     document.addEventListener("pointerup", up, !0);
     document.addEventListener("pointercancel", up, !0);
   })();
-  const mini = (e, et = 3, c) => {
-    const sp = ES[e];
-    return `<svg viewBox="-60 -150 120 160" aria-hidden="true">${D.plant(sp.tp, 0, 0, 0.62, c && VAR[c] ? VAR[c].pal : PAL[sp.pal], et, { seed: 77 })}</svg>`;
-  };
+  const mini = (e, et = 3, c) => JPV.mini(e, et, c && VAR[c] ? VAR[c].pal : JPL.E[e].pal);
   /* v2018 (demandé : cartes « plus style des décorations, poissons ») : comme la boutique de l'aquarium, chaque carte
      a pour fond une petite scène peinte de son jardin (--vg), l'objet en grand, le nom en blanc, le prix en pastille */
   let VGJ = 0;
@@ -460,5 +441,5 @@
     ecrire(s);
     s.mg && delete s.mg;
   }
-  window.JD = { choyee, soigner, visite, cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES, PAL, HT, ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter };
+  window.JD = { choyee, soigner, visite, cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES,  ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter };
 })();
