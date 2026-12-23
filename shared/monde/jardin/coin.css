@@ -184,3 +184,12 @@ body.calm .cjsl i {
     animation: none !important;
   }
 }
+/* au jardin, le message passe sous le haut de l'écran : il ne cache pas les places dans le sable */
+.aqfs.aujardin #m-aq {
+  top: calc(env(safe-area-inset-top, 0px) + 80px) !important;
+  bottom: auto !important;
+}
+/* la vue d'ensemble montre seulement l'aquarium */
+.tank.aqov > .cj {
+  visibility: hidden;
+}

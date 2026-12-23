@@ -1831,6 +1831,7 @@ const AQ3 = (() => {
     const tl = (window.AQVUE && AQVUE.taille()) || [1, 1], v = on && C ? [((tl[0] + 1) / 2) * U.w, 0.36 * U.w] : null;
     if (!!v === !!JX) return void (JX = v);
     JX = v;
+    if (!tank || !tank.isConnected) return; /* écran redessiné : les poissons se replacent d'eux-mêmes */
     crs.forEach((f) => {
       if (!f.tgt || f.vis || f.mange || !K.pickT || DUFOND.has(f.cid)) return;
       f.mode = null;

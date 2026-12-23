@@ -222741,6 +222741,7 @@ const AQ3 = (() => {
     const tl = (window.AQVUE && AQVUE.taille()) || [1, 1], v = on && C ? [((tl[0] + 1) / 2) * U.w, 0.36 * U.w] : null;
     if (!!v === !!JX) return void (JX = v);
     JX = v;
+    if (!tank || !tank.isConnected) return; /* écran redessiné : les poissons se replacent d'eux-mêmes */
     crs.forEach((f) => {
       if (!f.tgt || f.vis || f.mange || !K.pickT || DUFOND.has(f.cid)) return;
       f.mode = null;
@@ -239337,6 +239338,7 @@ body.calm #aqrb .aqrbc{transform:none}`;
   function allerJ(j, ms) {
     const v = S(), m = bordD();
     cancelAnimationFrame(inert);
+    if (j && v.z) v.z = 0; /* depuis la vue d'ensemble : on descend droit au jardin */
     if (j && !ouvertJ()) return;
     const c = { ox: j ? m + 1 : Math.min(v.ox, m), oy: j ? 0 : v.oy, s: 1 };
     if (ms === 0) return Object.assign(v, c), appliquer();
@@ -276097,6 +276099,15 @@ body.calm .cjsl i {
     animation: none !important;
   }
 }
+/* au jardin, le message passe sous le haut de l'écran : il ne cache pas les places dans le sable */
+.aqfs.aujardin #m-aq {
+  top: calc(env(safe-area-inset-top, 0px) + 80px) !important;
+  bottom: auto !important;
+}
+/* la vue d'ensemble montre seulement l'aquarium */
+.tank.aqov > .cj {
+  visibility: hidden;
+}
 </style><script id="jddj">/* Jardin (refonte déc. 2026, style D « lagon à étages ») : dessins SVG des plantes et des pierres.
    Plantes paramétriques : type (ruban, eventail, feuilles, plume, anemone, bulbe, tube, champi), palette
    [clair, moyen, foncé, accent], étape 0 graine, 1 pousse, 2 jeune, 3 adulte, 4 fleurie ; glow = bouts lumineux la nuit.
@@ -276735,7 +276746,7 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
     const pierre = [[163, 179, 180], [131, 152, 160], [198, 210, 207]].map((c) => mel(c.map((v) => v * Math.min(1.05, 0.3 + lum * 0.75)), s, 0.3)), ombre = mel(s, [10, 24, 44], 0.55);
     let h = "";
     Y.forEach((y, i) => {
-      const x0 = G0 + (Y.length - 1 - i) * 9 * k, t = y - 0.42 * ec - 4, r = D.rng(31 + i * 7);
+      const x0 = G0 + (17 + (Y.length - 1 - i) * 8) * k, t = y - 0.42 * ec - 4, r = D.rng(31 + i * 7);
       const vag = (yy, x1, x2) => {
         let d = `M${F(x1)} ${F(yy)}`;
         for (let x = x1; x < x2; x += 86) d += `q21 ${F(-2 - r() * 4)} 43 0t43 0`;
@@ -276780,7 +276791,7 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
   }
   const trou = (k) => {
     const P = PLAN.P[k], w = 70 * P.sc;
-    return `<button class="cjsl" data-a="cjsl" data-v="${k}" aria-label="${T("Planter ici")}" style="left:${F(P.x - w / 2)}px;top:${F(P.y - 34)}px;width:${F(w)}px;height:52px;z-index:${P.i * 100 + 50}"><i></i></button>`;
+    return `<button class="cjsl" data-a="cjsl" data-v="${k}" aria-label="${T("Planter ici")}" style="left:${F(P.x - w / 2)}px;top:${F(P.y - 34)}px;width:${F(w)}px;height:52px;z-index:${P.i * 100 + 80}"><i></i></button>`;
   };
 
   /* ---------- rendu ---------- */
@@ -276893,6 +276904,9 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
     if (!x) return;
     const e = J.etape(x, t), etat = e >= 4 ? T("Prochaines bulles dans {t}", { t: J.duree(Math.max(6e4, 4 * 36e5 - (t - Math.max(J.floraison(x), x.b || 0)))) }) : T("Fleurit dans {t}", { t: J.duree(J.floraison(x) - t) });
     o.innerHTML = `<ul><li><span>${J.mini(x.e, Math.max(1, e), x.c)}</span><div><b>${T(J.nomP(x))}</b><small>${etat}</small>${e < 4 ? `<i style="--p:${J.frac(x, t).toFixed(3)}"></i>` : ""}</div><button class="sec" data-a="jdfc" data-v="${x.e}">${T("Fiche")}</button><button data-a="jdrg" data-v="${k}">${T("Ranger")}</button></li></ul>`;
+    /* dessin cadré sur la plante, petite ou grande */
+    const v = o.querySelector("svg"), b = v && v.getBBox();
+    b && b.width && v.setAttribute("viewBox", [b.x, b.y, b.width, b.height].map(F).join(" "));
   }
 
   /* ---------- récolte : les bulles montent jusqu'au compteur ---------- */
@@ -277101,6 +277115,15 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
   );
   window.COINJ = { vue, sur, tient: () => !!(M && M.go), rendre, maj, la: () => la, ouvrir, aquarium: () => AQVUE.allerJ(0, 0), GESTES, plan: () => PLAN };
   window.jardinScreen = ouvrir;
+  /* choisir l'aquarium déjà ouvert dans la pancarte ramène aussi du jardin à l'aquarium */
+  setTimeout(() => {
+    const f = act.aqmd;
+    act.aqmd = function (v) {
+      const r = f.apply(this, arguments);
+      la && v === AQMD() && AQVUE.allerJ(0);
+      return r;
+    };
+  }, 0);
   aq() && poser();
 })();
 </script><script id="jdfj">/* Fiche des plantes du jardin (v2016, demandé : « une description des plantes avec un écran similaire aux poissons ») :

@@ -204,6 +204,9 @@
     if (!x) return;
     const e = J.etape(x, t), etat = e >= 4 ? T("Prochaines bulles dans {t}", { t: J.duree(Math.max(6e4, 4 * 36e5 - (t - Math.max(J.floraison(x), x.b || 0)))) }) : T("Fleurit dans {t}", { t: J.duree(J.floraison(x) - t) });
     o.innerHTML = `<ul><li><span>${J.mini(x.e, Math.max(1, e), x.c)}</span><div><b>${T(J.nomP(x))}</b><small>${etat}</small>${e < 4 ? `<i style="--p:${J.frac(x, t).toFixed(3)}"></i>` : ""}</div><button class="sec" data-a="jdfc" data-v="${x.e}">${T("Fiche")}</button><button data-a="jdrg" data-v="${k}">${T("Ranger")}</button></li></ul>`;
+    /* dessin cadré sur la plante, petite ou grande */
+    const v = o.querySelector("svg"), b = v && v.getBBox();
+    b && b.width && v.setAttribute("viewBox", [b.x, b.y, b.width, b.height].map(F).join(" "));
   }
 
   /* ---------- récolte : les bulles montent jusqu'au compteur ---------- */
@@ -412,5 +415,14 @@
   );
   window.COINJ = { vue, sur, tient: () => !!(M && M.go), rendre, maj, la: () => la, ouvrir, aquarium: () => AQVUE.allerJ(0, 0), GESTES, plan: () => PLAN };
   window.jardinScreen = ouvrir;
+  /* choisir l'aquarium déjà ouvert dans la pancarte ramène aussi du jardin à l'aquarium */
+  setTimeout(() => {
+    const f = act.aqmd;
+    act.aqmd = function (v) {
+      const r = f.apply(this, arguments);
+      la && v === AQMD() && AQVUE.allerJ(0);
+      return r;
+    };
+  }, 0);
   aq() && poser();
 })();

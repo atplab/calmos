@@ -173,6 +173,7 @@
   function allerJ(j, ms) {
     const v = S(), m = bordD();
     cancelAnimationFrame(inert);
+    if (j && v.z) v.z = 0; /* depuis la vue d'ensemble : on descend droit au jardin */
     if (j && !ouvertJ()) return;
     const c = { ox: j ? m + 1 : Math.min(v.ox, m), oy: j ? 0 : v.oy, s: 1 };
     if (ms === 0) return Object.assign(v, c), appliquer();
