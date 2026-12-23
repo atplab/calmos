@@ -60,6 +60,8 @@
   }
   let BASE = null;
   const retour = () => {
+    const j = document.querySelector('#app [data-a="jdaq"]'); // jardin : retour à l'aquarium, pas à l'accueil
+    if (j && vu(j)) return (j.click(), !0);
     window.__echap = 1; // pas de message « Appuie encore pour quitter » : Échap ne quitte jamais l'appli
     try {
       if (window.__calmosBack && window.__calmosBack()) return !0;

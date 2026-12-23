@@ -2228,7 +2228,7 @@
         h += `<i class="nnc${cx % 5 == 4 && cx < W - 1 ? " nbr" : ""}${cy % 5 == 4 && cy < H - 1 ? " nbb" : ""}" data-i="${cy * W + cx}"></i>`;
       }
     frame(
-      `${coupsH(NC)}<div class="nnp" id="nnp"><button class="nnt on" data-t="1" style="--c:#f2f0fa" aria-label="Remplir"></button><button class="nnt nnx" data-t="-1" aria-label="Marquer vide">×</button></div><div class="nnw"><div class="nng" id="nng" style="--cs:${cs}px;grid-template-columns:repeat(${rc},calc(var(--cs)*.7)) repeat(${W},var(--cs))">${h}</div></div>`,
+      `${coupsH(NC)}<div class="nnp" id="nnp"><button class="nnt on" data-t="1" style="--c:#f2f0fa" aria-label="Remplir"></button><button class="nnt nnx" data-t="-1" aria-label="Marquer vide">×</button></div><div class="nnw"><div class="nng" id="nng" style="--cs:${cs}px;grid-template-columns:repeat(${rc},calc(var(--cs)*.7)) repeat(${W},var(--cs))">${h}</div></div><p class="pc-aide">Clic gauche : remplir. Clic droit : marquer une case vide.</p>`,
       1,
     );
     const G = $("#nng");

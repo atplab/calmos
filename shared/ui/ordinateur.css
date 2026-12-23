@@ -72,3 +72,31 @@
   font: 700 11px/1.2 "Nunito Sans", system-ui, sans-serif;
   opacity: 0.75;
 }
+/* Albums : sur un écran large, le sapin du bandeau de Noël était coupé et les titres d'une ligne décalaient les images. */
+.souris .cta-t {
+  display: flex;
+  flex-direction: column;
+}
+.souris .cta-t > * {
+  flex: none;
+}
+@media (min-width: 820px) {
+  .souris .cta-noel {
+    height: 150px;
+  }
+  .souris .cta-noel > img {
+    object-position: 50% 45%;
+  }
+  .souris .cta-noel > span {
+    left: 24px;
+    top: 44px;
+  }
+  .souris .cta-noel b {
+    font-size: 21px;
+  }
+}
+/* Les cases et les lettres d'un jeu : pas de texte sélectionné quand on glisse la souris dessus. */
+.souris #app .play {
+  user-select: none;
+  -webkit-user-select: none;
+}

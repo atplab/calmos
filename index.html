@@ -655,6 +655,8 @@ const Appareil = {
   }
   let BASE = null;
   const retour = () => {
+    const j = document.querySelector('#app [data-a="jdaq"]'); // jardin : retour à l'aquarium, pas à l'accueil
+    if (j && vu(j)) return (j.click(), !0);
     window.__echap = 1; // pas de message « Appuie encore pour quitter » : Échap ne quitte jamais l'appli
     try {
       if (window.__calmosBack && window.__calmosBack()) return !0;
@@ -37784,6 +37786,25 @@ Object.assign(LANGUES.en.mots, {
   "Un ami t’a donné son code ?": "Did a friend give you their code?", "Entre-le ici": "Enter it here", ". Bonne partie 🌿": ". Have a good game 🌿",
   "Quiz : nouveau mode en ligne « À vos bulles ! ». De 2 à 8 joueurs, 25 questions, et plus tu réponds vite, plus tu marques. Crée un salon ou entre un code.":
     "Quiz: new online mode, “Bubble Party.” 2 to 8 players, 25 questions, and the faster you answer, the more you score. Create a room or enter a code.",
+});
+
+/* Anglais : textes propres à l'ordinateur (souris et clavier). */
+Object.assign(LANGUES.en.mots, {
+  "Clavier : tape le mot,": "Keyboard: type the word,",
+  "pour proposer,": "to submit,",
+  "pour mélanger": "to shuffle",
+  "Clic gauche : remplir. Clic droit : marquer une case vide.": "Left click: fill. Right click: mark a square as empty.",
+  "Pas de {l} dans ce mot": "No {l} in this word",
+  "Au clavier": "Keyboard", "Entrée": "Enter", "Descendre plus vite": "Drop faster",
+  "Garder pour plus tard": "Save for later", "Afficher les boutons": "Show the buttons", "Cacher les boutons": "Hide the buttons",
+  "Clique une case et écris ton mot": "Click a square and type your word",
+  "À toi de jouer. Clique sur une case, puis écris ton mot.": "Your turn. Click a square, then type your word.",
+  "Clique d’abord sur la case où commence ton mot.": "First click the square where your word starts.",
+  "Tu n’as pas de {nomL}.": "You don’t have a letter {nomL}.",
+  "Ce mot ne se place pas ici.": "This word can’t go here.",
+  "Rouge, en bas : la souris. Bleu, en haut : les flèches du clavier.": "Red, at the bottom: the mouse. Blue, at the top: the arrow keys.",
+  "Clique sur la table pour viser et affine avec la molette. Tiens Espace pour doser la force, puis relâche (ou tire la queue, à gauche).":
+    "Click the table to aim and fine-tune with the wheel. Hold Space to set the power, then let go (or pull the cue, on the left).",
 });
 
 /* Anglais : le Zeni du joueur (shared/ui/zeni-joueur.js, zeni-ecran.js). */
@@ -190510,7 +190531,7 @@ body.calm.xs-medit .znvw::after {
         h += `<i class="nnc${cx % 5 == 4 && cx < W - 1 ? " nbr" : ""}${cy % 5 == 4 && cy < H - 1 ? " nbb" : ""}" data-i="${cy * W + cx}"></i>`;
       }
     frame(
-      `${coupsH(NC)}<div class="nnp" id="nnp"><button class="nnt on" data-t="1" style="--c:#f2f0fa" aria-label="Remplir"></button><button class="nnt nnx" data-t="-1" aria-label="Marquer vide">×</button></div><div class="nnw"><div class="nng" id="nng" style="--cs:${cs}px;grid-template-columns:repeat(${rc},calc(var(--cs)*.7)) repeat(${W},var(--cs))">${h}</div></div>`,
+      `${coupsH(NC)}<div class="nnp" id="nnp"><button class="nnt on" data-t="1" style="--c:#f2f0fa" aria-label="Remplir"></button><button class="nnt nnx" data-t="-1" aria-label="Marquer vide">×</button></div><div class="nnw"><div class="nng" id="nng" style="--cs:${cs}px;grid-template-columns:repeat(${rc},calc(var(--cs)*.7)) repeat(${W},var(--cs))">${h}</div></div><p class="pc-aide">Clic gauche : remplir. Clic droit : marquer une case vide.</p>`,
       1,
     );
     const G = $("#nng");
@@ -209249,6 +209270,34 @@ window.SAB = () => {
   border-radius: 6px;
   font: 700 11px/1.2 "Nunito Sans", system-ui, sans-serif;
   opacity: 0.75;
+}
+/* Albums : sur un écran large, le sapin du bandeau de Noël était coupé et les titres d'une ligne décalaient les images. */
+.souris .cta-t {
+  display: flex;
+  flex-direction: column;
+}
+.souris .cta-t > * {
+  flex: none;
+}
+@media (min-width: 820px) {
+  .souris .cta-noel {
+    height: 150px;
+  }
+  .souris .cta-noel > img {
+    object-position: 50% 45%;
+  }
+  .souris .cta-noel > span {
+    left: 24px;
+    top: 44px;
+  }
+  .souris .cta-noel b {
+    font-size: 21px;
+  }
+}
+/* Les cases et les lettres d'un jeu : pas de texte sélectionné quand on glisse la souris dessus. */
+.souris #app .play {
+  user-select: none;
+  -webkit-user-select: none;
 }
 </style>
 <script>(function () {
