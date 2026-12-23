@@ -188,3 +188,9 @@
 .cnl .cnlmg:empty {
   display: none;
 }
+/* Ordinateur : la barre du haut y est plus basse que sur téléphone, les boutons sous le bassin sortaient de la fenêtre. */
+@media (hover: hover) and (min-width: 700px) {
+  .cnlb {
+    width: min(100%, calc(100dvh - 190px));
+  }
+}

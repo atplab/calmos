@@ -4,7 +4,9 @@
    Rien sur téléphone ni tablette (GrandEcran.possible y est faux). */
 (() => {
   if (!GrandEcran.possible) return;
-  const MIN = 0.62;
+  const MIN = 0.62,
+    // Jeux plein écran qui cachent ce qui dépasse : tout leur contenu doit tenir (cuisine, Carcaché).
+    PLEIN = "#app .kzg:not(.kzlb), #app .ccs";
   let cle = "",
     f = 1,
     fige = !1, // jeu qui prend toute la hauteur qu'on lui donne : le réduire n'y change rien
@@ -12,7 +14,9 @@
     h = 0;
   const jeu = () => {
     try {
-      return playing && cur && document.querySelector("#app .play, #app .kzg") ? cur + ":" + (typeof L !== "undefined" ? L : "") : "";
+      return cur && (document.querySelector(PLEIN) || (playing && document.querySelector("#app .play")))
+        ? cur + ":" + (typeof L !== "undefined" ? L : "")
+        : "";
     } catch (e) {
       return "";
     }
@@ -20,8 +24,7 @@
   // Bas du contenu utile : cadre du jeu, boutons, toiles, sauf ce qui est dans une zone qui défile toute seule.
   function bas() {
     let b = 0;
-    // La cuisine défile dans son propre cadre : on la veut entière aussi (clients en haut, bacs en bas).
-    const k = document.querySelector("#app .kzg:not(.kzlb)");
+    const k = document.querySelector(PLEIN);
     if (k) return k.getBoundingClientRect().top + k.scrollHeight;
     for (const e of document.querySelectorAll("#app .glass.play, #app .play button, #app .play canvas")) {
       const r = e.getBoundingClientRect();

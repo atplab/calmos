@@ -1,7 +1,7 @@
 /* Ordinateur, grande fenêtre : toute l'appli est agrandie d'un coup, comme avec « Ctrl + » (zoom CSS sur la page).
    Les écrans sont dessinés pour une fenêtre d'environ 1280 × 750 ; sur 1920 × 950, tout y était minuscule.
    Pour le reste du code rien ne change : tailles de fenêtre, souris, rectangles et unités vw/vh sont ramenés à la
-   fenêtre « virtuelle » (1920 / 1,27 = 1512 px…), donc jeux, toiles et mises en page se calculent comme avant.
+   fenêtre « virtuelle », seuils des @media compris (1920 / 1,27 = 1512 px…), donc jeux, toiles et mises en page se calculent comme avant.
    Jamais sur téléphone ni tablette (rien n'est branché), ni si le navigateur ne fait pas ce qu'on attend (essai au
    démarrage : sinon, échelle 1 comme avant). window.GrandEcran = { z, choisir(v), choix } ; clé locale « calmos-taille »
    (0 = automatique). */
@@ -44,7 +44,27 @@ window.GrandEcran = (() => {
       const t = s.textContent,
         n = css(t);
       n !== t && (s.textContent = n);
+      s.sheet && chercher(s.sheet.cssRules);
     }
+    seuils();
+  }
+  // Seuils des @media : le navigateur les compare à la vraie fenêtre, on les multiplie donc par l'échelle. Sinon une page
+  // de 1920 × 950 (750 px « virtuels » de haut) recevait la mise en page des grandes hauteurs, et le bas sortait de l'écran.
+  let medias = [];
+  const PX = /(\d*\.?\d+)px/g;
+  function chercher(l) {
+    for (const r of l) {
+      if (r.media && /(width|height)/.test(r.media.mediaText) && !/device/.test(r.media.mediaText)) medias.push([r, r.media.mediaText, 1]);
+      if (r.cssRules && !r.selectorText) chercher(r.cssRules);
+    }
+  }
+  function seuils() {
+    medias = medias.filter(([r]) => r.parentStyleSheet && r.parentStyleSheet.ownerNode && r.parentStyleSheet.ownerNode.isConnected);
+    for (const m of medias)
+      if (m[2] !== Z) {
+        m[2] = Z;
+        m[0].media.mediaText = Z === 1 ? m[1] : m[1].replace(PX, (_, v) => +(v * Z).toFixed(2) + "px");
+      }
   }
   API.css = (t) => (branche ? css(t) : t);
   API.styles = styles;
@@ -139,6 +159,7 @@ window.GrandEcran = (() => {
     Z = API.z = z;
     racine.style.zoom = z === 1 ? "" : z;
     racine.style.setProperty("--zp", z);
+    branche && seuils();
   }
   // Fenêtre basse : un jeu qui dépasse est réduit juste assez pour tenir (shared/ui/ajuster-jeu.js). f = 0 à 1.
   let F = 1;
