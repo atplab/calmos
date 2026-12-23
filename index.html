@@ -70234,9 +70234,19 @@ function gfGame() {
         (ptr.y0 = e.clientY),
         (ptr.o0 = f.oy),
         (ptr.oy = f.oy),
-        e.preventDefault());
+        e.preventDefault(),
+        pm(e));
     },
     pm = (e) => {
+      // Souris : le poisson suit le curseur, bouton enfoncé ou non.
+      if (Appareil.survole(e)) {
+        if ("play" !== S.st || (e.target.closest && e.target.closest("button"))) return;
+        const r = cv.getBoundingClientRect();
+        ((ptr.on = 1),
+          (ptr.x = Math.max(-40, Math.min(W + 40, ((e.clientX - r.left) / r.width) * W))),
+          (ptr.oy = Math.max(-0.4 * H, Math.min(0.18 * H, ((e.clientY - r.top) / r.height) * H - 0.7 * H))));
+        return;
+      }
       if (ptr.on && "mouse" === e.pointerType && !e.buttons) {
         ptr.on = 0;
         return;
@@ -70250,13 +70260,15 @@ function gfGame() {
           ry !== ptr.oy && ((ptr.y0 = e.clientY), (ptr.o0 = ptr.oy)));
       }
     },
-    pu = () => {
+    pu = (e) => {
+      if (e && Appareil.survole(e)) return;
       ptr.on = 0;
     },
     KS = {},
     kdir = () => (KS.r ? 1 : 0) - (KS.l ? 1 : 0),
     kdv = () => (KS.d ? 1 : 0) - (KS.u ? 1 : 0),
     kd = (e) => {
+      if (("Escape" === e.key || "p" === e.key) && !e.repeat && ("play" === S.st || "pause" === S.st)) return (e.preventDefault(), act.gfPause());
       const c = e.code,
         L = "ArrowLeft" === c || "KeyA" === c,
         Rr = "ArrowRight" === c || "KeyD" === c,
@@ -70307,13 +70319,15 @@ function gfGame() {
     }),
     arretsIn.push(
       Input.sur(["glisser", "survoler"], (a, i) => pm(i.evt)),
-      Input.sur("lacher", () => pu(), { annulation: !0 }),
+      Input.sur("lacher", (a, i) => pu(i.evt), { annulation: !0 }),
     ),
     addEventListener("blur", pu),
     arretsIn.push(
       Input.sur("*", (a, i) => ("relache" === i.phase ? ku(i.evt) : kd(i.evt)), {
         sources: ["clavier"],
         relache: !0,
+        touches: { Escape: "pause", p: "pause" },
+        actif: () => document.body.contains(cv) && ("play" === S.st || "pause" === S.st),
       }),
     ),
     document.addEventListener("visibilitychange", vis),
@@ -107401,7 +107415,7 @@ function pePlay() {
       s.style.transform = `translate(${e - 10}px,${t - 21}px)`;
     },
     b = (e, t) => {
-      ((o.textContent = e), (o.dataset.a = t));
+      ((o.textContent = e), (o.dataset.a = t), (o.dataset.touche = T("Espace")));
     },
     g = (e) => {
       ((l.st = "idle"),
@@ -107611,6 +107625,22 @@ function pePlay() {
     ));
   // écouté sur toute la fenêtre : à retirer quand l'écran de pêche est fermé, sinon il s'en ajoute un à chaque partie
   let finX = null;
+  // Clavier : Espace (ou Entrée) = le bouton du moment ; tenu, il ramène le poisson.
+  const finK = Input.sur(
+    ["sauter", "valider"],
+    (q, { evt: e, phase, repeat }) => {
+      if (!a.isConnected) return finK();
+      const c = e.target;
+      if (c && c.closest && c.closest("button,a,input")) return;
+      if ("relache" === phase) return void ("reel" === l.st && S(!1));
+      if (document.querySelector("[aria-modal=true],dialog[open]")) return;
+      e.preventDefault();
+      if (repeat) return;
+      const v0 = $("#peov");
+      v0 && !v0.hidden ? v0.querySelector('[data-a="peOk"]') && act.peOk() : "reel" === l.st ? S(!0) : "wait" !== l.st && act.peAct();
+    },
+    { sources: ["clavier"], relache: !0, actif: () => a.isConnected },
+  );
   const x = () => (a.isConnected ? S(!1) : finX && finX());
   // pour le tutoriel (games/peche/tuto.js) : étape de la ligne (idle, cast, wait, bite, reel), poisson qui tire
   window.PETU = () => t() && { st: l.st, pull: !!l.pull };
@@ -208851,6 +208881,17 @@ window.SAB = () => {
   border-radius: 6px;
   font: 700 13px/1.2 "Nunito Sans", system-ui, sans-serif;
   text-align: center;
+}
+/* Touche du clavier qui remplace un bouton (data-touche="Espace"), écrite sur le bouton. */
+.souris [data-touche]::after {
+  content: attr(data-touche);
+  display: inline-block;
+  margin-left: 9px;
+  padding: 2px 7px 3px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font: 700 11px/1.2 "Nunito Sans", system-ui, sans-serif;
+  opacity: 0.75;
 }
 </style>
 <script>(function () {

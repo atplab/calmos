@@ -61,3 +61,14 @@
   font: 700 13px/1.2 "Nunito Sans", system-ui, sans-serif;
   text-align: center;
 }
+/* Touche du clavier qui remplace un bouton (data-touche="Espace"), écrite sur le bouton. */
+.souris [data-touche]::after {
+  content: attr(data-touche);
+  display: inline-block;
+  margin-left: 9px;
+  padding: 2px 7px 3px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font: 700 11px/1.2 "Nunito Sans", system-ui, sans-serif;
+  opacity: 0.75;
+}

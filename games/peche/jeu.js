@@ -363,7 +363,7 @@ function pePlay() {
       s.style.transform = `translate(${e - 10}px,${t - 21}px)`;
     },
     b = (e, t) => {
-      ((o.textContent = e), (o.dataset.a = t));
+      ((o.textContent = e), (o.dataset.a = t), (o.dataset.touche = T("Espace")));
     },
     g = (e) => {
       ((l.st = "idle"),
@@ -573,6 +573,22 @@ function pePlay() {
     ));
   // écouté sur toute la fenêtre : à retirer quand l'écran de pêche est fermé, sinon il s'en ajoute un à chaque partie
   let finX = null;
+  // Clavier : Espace (ou Entrée) = le bouton du moment ; tenu, il ramène le poisson.
+  const finK = Input.sur(
+    ["sauter", "valider"],
+    (q, { evt: e, phase, repeat }) => {
+      if (!a.isConnected) return finK();
+      const c = e.target;
+      if (c && c.closest && c.closest("button,a,input")) return;
+      if ("relache" === phase) return void ("reel" === l.st && S(!1));
+      if (document.querySelector("[aria-modal=true],dialog[open]")) return;
+      e.preventDefault();
+      if (repeat) return;
+      const v0 = $("#peov");
+      v0 && !v0.hidden ? v0.querySelector('[data-a="peOk"]') && act.peOk() : "reel" === l.st ? S(!0) : "wait" !== l.st && act.peAct();
+    },
+    { sources: ["clavier"], relache: !0, actif: () => a.isConnected },
+  );
   const x = () => (a.isConnected ? S(!1) : finX && finX());
   // pour le tutoriel (games/peche/tuto.js) : étape de la ligne (idle, cast, wait, bite, reel), poisson qui tire
   window.PETU = () => t() && { st: l.st, pull: !!l.pull };
