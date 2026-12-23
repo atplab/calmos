@@ -364,7 +364,7 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
     E && !E.debut && fermer();
   };
 
-  /* ---------- bouton de la page Jeux, à droite de Bouteilles à la mer (dessin du bouton : shared/cartes/bouton-jeux.css) ---------- */
+  /* ---------- bouton de la page Jeux, à droite de Bouteilles à la mer (dessin du bouton : shared/cartes/bouton-jeux.css) : sa maison, et le Zeni du joueur ---------- */
   function bouton() {
     let p = null;
     try {
@@ -372,7 +372,7 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
     } catch (e) {}
     const n = st.get("zj:vu", 0) ? nouveaux().length : 0,
       so = p ? `<span>${nom(p)}</span> ${ZJ.avance(p)}/${p.but}` : `<span>${T("Habiller · Quêtes")}</span>`;
-    return `<button class="ctb zjb" data-a="zjO" aria-label="${T("Chez Zeni")}${n ? ", " + T("{n} nouveautés pour ton Zeni", { n }) : ""}"><span class="ctb-hub" aria-hidden="true">${zeni(Object.assign(ZJ.look(), { k: "", f: "" }), "", "-24 -66 48 66")}</span><span class="ctb-tx"><b>${T("Chez Zeni")}</b><small>${so}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
+    return `<button class="ctb zjb" data-a="zjO" aria-label="${T("Chez Zeni")}${n ? ", " + T("{n} nouveautés pour ton Zeni", { n }) : ""}"><span class="ctb-sc" aria-hidden="true" style="background-image:url(${BJIMG.m})">${zeni(Object.assign(ZJ.look(), { k: "", f: "" }))}</span><span class="ctb-tx"><b>${T("Chez Zeni")}</b><small>${so}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
   }
   function majBouton() {
     const b = document.querySelector("#app .zjb");

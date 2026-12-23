@@ -1,24 +1,22 @@
-/* Cartes, étape 3 : bouton « Bouteilles à la mer » de la page Jeux (maquettes JeuxBouton / JeuxBoutonVide ; dessin = Logo 3A). */
+/* Page Jeux : boutons « Bouteilles à la mer » et « Chez Zeni » (v2073, maquette A « Les deux décors », version basse).
+   Le décor en haut (.ctb-sc : la mer, ou la maison de Zeni), le texte en bas sur le sable ou le plancher.
+   Bouton large (tablette, ou Chez Zeni seul quand les bouteilles sont masquées) : le décor à gauche, le texte à droite. */
 .ctb {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
   box-sizing: border-box;
   width: 100%;
-  height: 66px;
   margin: 2px 0 18px;
-  padding: 0 12px 0 9px;
+  padding: 0;
   border-radius: 20px;
   border: 2px solid #3a1f10;
   background:
-    radial-gradient(circle at 14% 32%, rgba(150, 92, 52, 0.35) 0 1.4px, transparent 2px),
-    radial-gradient(circle at 63% 70%, rgba(150, 92, 52, 0.3) 0 1.4px, transparent 2px),
-    radial-gradient(circle at 84% 28%, rgba(150, 92, 52, 0.28) 0 1.2px, transparent 1.8px),
-    radial-gradient(circle at 38% 22%, rgba(255, 255, 255, 0.85) 0 1.4px, transparent 2px),
-    linear-gradient(180deg, #fde8d2 0%, #f5cda6 100%);
+    radial-gradient(circle at 66% 91%, rgba(150, 92, 52, 0.35) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 87% 87%, rgba(150, 92, 52, 0.3) 0 1px, transparent 1.6px),
+    linear-gradient(180deg, #efcf9f 55%, #e6bf88 100%);
   box-shadow:
-    0 5px 0 #d08a45,
+    0 5px 0 #c49a62,
     0 5px 0 2px #3a1f10,
     0 10px 16px rgba(0, 0, 0, 0.35);
   color: #3d1f0c;
@@ -33,7 +31,7 @@
 .ctb:active {
   transform: translateY(4px);
   box-shadow:
-    0 1px 0 #d08a45,
+    0 1px 0 #c49a62,
     0 1px 0 2px #3a1f10,
     0 4px 8px rgba(0, 0, 0, 0.3);
 }
@@ -41,18 +39,32 @@
   outline: 3px solid #fde8d2;
   outline-offset: 4px;
 }
-.ctb-hub {
+.ctb-sc {
   position: relative;
-  width: 58px;
-  height: 44px;
+  display: block;
   flex: none;
-  box-sizing: border-box;
-  border-radius: 13px;
+  width: 100%;
+  min-height: 44px;
+  aspect-ratio: 186 / 46;
   overflow: hidden;
-  border: 2px solid #3a1f10;
-  background: #1f5f93;
+  border-radius: 17px 17px 0 0;
 }
-/* Plage de nuit (maquette Logo 3A), toujours pleine : la bouteille plantée ne part jamais. */
+.ctb-mer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ctb-fl {
+  animation: ctbFlotte 4.6s ease-in-out infinite;
+}
+@keyframes ctbFlotte {
+  50% {
+    transform: translateY(1.4px);
+  }
+}
+/* Logo « plage de nuit » (ctLogo, Ta semaine). */
 .ctb-fd {
   position: absolute;
   inset: 0;
@@ -75,31 +87,15 @@
     opacity: 0.35;
   }
 }
-/* Bouteilles reçues : elles dérivent à côté de la bouteille plantée. */
-.ctb-bt {
-  position: absolute;
-  width: 15px;
-  height: 26px;
-  transform: rotate(var(--r)) scale(0.62);
-  animation: ctbFlotte 4.2s ease-in-out var(--d) infinite;
-}
-.ctb-bt svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-@keyframes ctbFlotte {
-  50% {
-    transform: translateY(1.2px) rotate(calc(var(--r) + 5deg)) scale(0.62);
-  }
-}
 .ctb-tx {
-  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
+  padding: 0 8px 2px 11px;
 }
 .ctb-tx b {
   display: block;
-  font: 700 19px/1.1 Fraunces, Georgia, serif;
+  font: 700 16.5px/17px Fraunces, Georgia, serif;
   color: #3d1f0c;
   white-space: nowrap;
   overflow: hidden;
@@ -107,27 +103,96 @@
 }
 .ctb-tx small {
   display: block;
-  margin-top: 3px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #7a4a28;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 700;
+  color: #6d4223;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .ctb-nb {
-  flex: none;
-  min-width: 34px;
-  height: 34px;
+  position: absolute;
+  right: -5px;
+  top: -9px;
+  min-width: 27px;
+  height: 27px;
   box-sizing: border-box;
-  padding: 0 8px;
+  padding: 0 5px;
   border-radius: 99px;
   display: grid;
   place-items: center;
   background: #23306e;
   border: 2px solid #3a1f10;
   color: #fde8d2;
-  font: 900 16px "Nunito Sans", system-ui, sans-serif;
+  font: 900 14px "Nunito Sans", system-ui, sans-serif;
+}
+@media (max-width: 379px) {
+  .ctb-tx {
+    padding: 0 6px 2px 9px;
+  }
+  .ctb-tx b {
+    font-size: 15px;
+  }
+}
+@media (max-width: 339px) {
+  .ctb-tx {
+    padding: 0 4px 2px 8px;
+  }
+  .ctb-tx b {
+    font-size: 13px;
+  }
+}
+.zjr.seul .ctb {
+  flex-direction: row;
+  align-items: center;
+  height: 66px;
+}
+.zjr.seul .ctb-sc {
+  width: 46%;
+  max-width: 260px;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 17px 0 0 17px;
+  border-right: 2px solid #3a1f10;
+}
+.zjr.seul .ctb-tx {
+  flex: 1;
+  width: auto;
+  padding: 0 14px;
+}
+.zjr.seul .ctb-tx b {
+  font-size: 19px;
+}
+@media (min-width: 700px) {
+  .ctb {
+    flex-direction: row;
+    align-items: center;
+    height: 66px;
+  }
+  .ctb-sc {
+    width: 40%;
+    max-width: 260px;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 17px 0 0 17px;
+    border-right: 2px solid #3a1f10;
+  }
+  .ctb-tx {
+    flex: 1;
+    width: auto;
+    padding: 0 8px 0 12px;
+  }
+  .ctb-tx small {
+    margin-top: 3px;
+    font-size: 12.5px;
+  }
+}
+@media (min-width: 900px) {
+  .ctb-tx b {
+    font-size: 19px;
+    line-height: 21px;
+  }
 }
 /* Mode calme et mouvement réduit : tout figé. */
 .ctb-fixe,
