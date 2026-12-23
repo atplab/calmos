@@ -16,7 +16,7 @@ setTimeout(
       },
       cvRep: (f) => {
         const n = cvNm(f);
-        /* v2082 : dans l'app, avec un compte, le signalement s'écrit et part sans en sortir (messagerie des avis) */
+        /* v2083 : dans l'app, avec un compte, le signalement s'écrit et part sans en sortir (messagerie des avis) */
         if (window.__fb && __fb.avPut && SO.uid) {
           (act.cvOpen("zeni"), (SO.sgn = { f, n }), (SO.cvPn = "msg"), (SO.h = ""), socRefresh(), cvBot());
           return void setTimeout(() => {

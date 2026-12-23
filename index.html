@@ -35521,7 +35521,7 @@ try {
       if (!t.auth.currentUser || !/^[a-z]{2}_\d{4}-\d\d-\d\d$/.test(j)) return;
       await F.deleteDoc(F.doc(t.db, "wd/" + j + "/e/" + t.auth.currentUser.uid));
     }),
-    /* annuaire des pseudos (v2082, trouver.js) : nom/<clé>/e/<uid> = { n: pseudo, z: Zeni }, seulement pour qui l'a choisi */
+    /* annuaire des pseudos (v2083, trouver.js) : nom/<clé>/e/<uid> = { n: pseudo, z: Zeni }, seulement pour qui l'a choisi */
     (a.nomGet = async (k) => {
       const t = await n(),
         F = t.Fs;
@@ -121425,7 +121425,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2082 · gs1335";
+const APPV = "v2083 · gs1336";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -124989,7 +124989,7 @@ function aquaScreen() {
     (aqBusy = 0),
     (aqTab = "fish"),
     (AQR = innerWidth / innerHeight),
-    (app.innerHTML = `<div class="aqfs"><header class="top aqhd">${AQPAN()}<div class="chip">🫧 ${FLX()}</div></header><div class="aqvg" role="tablist" aria-label="Mes aquariums">${window.AQJ ? AQJ.vignettes() : ""}</div>${tankHTML(aqRead())}<div class="aqst"><b id="aqs"></b><small id="aqn"></small></div><p class="m" id="m-aq" role="status" aria-live="polite"></p>${AQDOCK()}<button class="btn aqedb" data-a="aqed">Terminer le<br>placement</button><div class="aqbd" id="aqbd" data-a="aqclose"></div><section class="aqsh glass" id="aqsh" data-tab="${aqTab}" aria-label="Boutique et entretien"><div class="aqsht"><div class="seg"><button class="${"fish" === aqTab ? "on" : ""}" data-a="aqtab" data-v="fish">Poissons</button><button class="${"deco" === aqTab ? "on" : ""}" data-a="aqtab" data-v="deco">Décors</button><button class="${"pack" === aqTab ? "on" : ""}" data-a="aqtab" data-v="pack">Packs</button><button class="${"plant" === aqTab ? "on" : ""}" data-a="aqtab" data-v="plant">Plantes</button></div><h2 class="aqtc">Entretien</h2><button class="aqx" data-a="aqclose" aria-label="Fermer">×</button></div><div id="aql"></div></section></div>`),
+    (app.innerHTML = `<div class="aqfs"><header class="top aqhd">${AQPAN()}<div class="chip">🫧 ${FLX()}</div></header><div class="${AQVG.cls()}" id="aqvg" role="tablist" aria-label="Mes aquariums">${window.AQJ ? AQJ.vignettes() : ""}</div>${tankHTML(aqRead())}<div class="aqst"><b id="aqs"></b><small id="aqn"></small></div><p class="m" id="m-aq" role="status" aria-live="polite"></p>${AQDOCK()}<button class="btn aqedb" data-a="aqed">Terminer le<br>placement</button><div class="aqbd" id="aqbd" data-a="aqclose"></div><section class="aqsh glass" id="aqsh" data-tab="${aqTab}" aria-label="Boutique et entretien"><div class="aqsht"><div class="seg"><button class="${"fish" === aqTab ? "on" : ""}" data-a="aqtab" data-v="fish">Poissons</button><button class="${"deco" === aqTab ? "on" : ""}" data-a="aqtab" data-v="deco">Décors</button><button class="${"pack" === aqTab ? "on" : ""}" data-a="aqtab" data-v="pack">Packs</button><button class="${"plant" === aqTab ? "on" : ""}" data-a="aqtab" data-v="plant">Plantes</button></div><h2 class="aqtc">Entretien</h2><button class="aqx" data-a="aqclose" aria-label="Fermer">×</button></div><div id="aql"></div></section></div>`),
     aqPanel(),
     aqStatus(),
     aqStainSync(),
@@ -127456,7 +127456,8 @@ function aqStainInit(wrap) {
     [".aqhd", ".aqvg", ".aqst", ".gdst"].forEach((q) => {
       const el = document.querySelector(q),
         b = el && el.getBoundingClientRect();
-      b && b.height && (bot = Math.max(bot, b.bottom));
+      /* la rangée de vignettes compte aussi quand elle est cachée : elle peut revenir pendant le nettoyage */
+      b && b.height && (bot = Math.max(bot, ".aqvg" === q ? el.offsetTop + el.offsetHeight : b.bottom));
     });
     document.querySelectorAll(".aqbar").forEach((el) => {
       const b = el.getBoundingClientRect();
@@ -127467,7 +127468,13 @@ function aqStainInit(wrap) {
     let g0 = Math.floor((y0 / r.height) * gh),
       g1 = Math.ceil((y1 / r.height) * gh);
     (g1 - g0 < 6 && ((g0 = 0), (g1 = gh)), (AQST.g0 = Math.max(0, g0)), (AQST.g1 = Math.min(gh, g1)));
-    wrap.querySelector("#aqstp").style.top = Math.round(y0 + 10) + "px";
+    /* la consigne, elle, suit ce qui se voit (rappelée par AQVG.montrer) */
+    AQST.stp = () => {
+      const e = document.querySelector("#aqstp"),
+        h = document.querySelector(".aqvg.cach") && document.querySelector(".aqhd");
+      e && (e.style.top = Math.round(h ? Math.max(0, h.getBoundingClientRect().bottom - r.top) + 18 : y0 + 10) + "px");
+    };
+    AQST.stp();
   }
   AQST.n0 = Math.max(1, aqStainLeft());
   const pos = (e) => {
@@ -129353,7 +129360,7 @@ function socDot() {
   let a = 0;
   e.hidden = !(a || cvUnreadAll()) || socOn();
 }
-/* v2082 : tant que l'amitié n'est pas acceptée des deux côtés, on ne garde du profil de l'autre que l'essentiel (pseudo,
+/* v2083 : tant que l'amitié n'est pas acceptée des deux côtés, on ne garde du profil de l'autre que l'essentiel (pseudo,
    Zeni, code) : ni statut, ni jeux, ni nouvelles, ni aquariums, ni photo. « Seuls tes amis peuvent voir » devient vrai. */
 function socVoile(p, id, moi) {
   if (id === SO.uid || (p.fr && p.fr[SO.uid] > 0 && moi && moi.fr && moi.fr[id] > 0)) return p;
@@ -130436,7 +130443,7 @@ setTimeout(
       },
       cvRep: (f) => {
         const n = cvNm(f);
-        /* v2082 : dans l'app, avec un compte, le signalement s'écrit et part sans en sortir (messagerie des avis) */
+        /* v2083 : dans l'app, avec un compte, le signalement s'écrit et part sans en sortir (messagerie des avis) */
         if (window.__fb && __fb.avPut && SO.uid) {
           (act.cvOpen("zeni"), (SO.sgn = { f, n }), (SO.cvPn = "msg"), (SO.h = ""), socRefresh(), cvBot());
           return void setTimeout(() => {
@@ -186124,6 +186131,7 @@ body.calm.xs-medit .znvw::after {
   const NV = [
     ["2026-12-22", "n", "🔎", "Social : dans Conversations, écris le nom d’un ami pour lui parler, ou le pseudo d’un joueur pour le demander en ami (18 ans et plus). On ne te trouve que si tu l’actives dans Confidentialité."],
     ["2026-12-22", "c", "💬", "Social : la page Conversations ressemble maintenant à une discussion. Les messages à lire et les défis ressortent, et le tiroir du bas sert à trier ou à écrire à un ami."],
+    ["2026-12-22", "c", "🔽", "Aquarium : la flèche à côté du nom cache ou montre la rangée de tes aquariums, et le jeu se souvient de ton choix.", "Aquariums"],
     ["2026-12-22", "n", "🐠", "Aquarium : le haut et le bas de l’écran sont refaits. Le nom s’affiche en entier, tous tes aquariums sont en images juste dessous (un toucher y va), et les boutons du bas ont chacun leur nom.", "Aquariums"],
     ["2026-12-22", "f", "🏖️", "À l’ouverture, la barre du bas et les boutons de sable s’affichent tout de suite à leur place, sans glisser.", "Jeux"],
     ["2026-12-22", "f", "🍾", "Page Jeux : à l’ouverture, Bouteilles à la mer et Chez Zeni s’affichent tout de suite à leur place, et le titre n’est plus coupé.", "Jeux"],
@@ -192387,7 +192395,7 @@ body:has(#aqnm.aqad) #tuc {
   const ST = [
     { go: "aqua", sel: nv_("aqua"), t: "Ici, le <b>Bassin</b> : un aquarium et un jardin à faire vivre." },
     {
-      pre: bassin,
+      pre: () => (bassin(), AQVG.montrer(1, 0)),
       sel: "[data-a=aqmd][data-v=a]",
       t: "Voici ton <b>Aquarium</b> : tes poissons y nagent et te rapportent des <b>bulles</b> 🫧, la monnaie de Calmos.",
     },
@@ -236692,7 +236700,8 @@ const AQIMG = {
 
 /* Interface de l'aquarium « La pancarte » (v2081, maquette B2 choisie par lui le 23 déc. 2026).
    - En haut : la pancarte (image, nom de l'aquarium, flèche), le coquillage du palier dans un anneau d'XP (niveaux-xp.js), les bulles.
-   - Dessous : une vignette par aquarium (jardins.js, swH) : un toucher y va. Toucher la pancarte ouvre les cartes (mes-aquariums.js).
+   - Dessous : une vignette par aquarium (jardins.js, swH) : un toucher y va. Toucher la pancarte cache ou montre cette rangée (AQVG,
+     v2082) ; le choix est gardé (« aq:vgc ») et la rangée est déjà cachée dans la première image de la page.
    - En bas : Boutique, Inventaire, repas, Filtre, Jardin, chacun avec son nom (AQDOCK, posé par ecran.js avec la page : rien ne bouge
      à l'ouverture).
    - aqFit : un texte trop large (petit téléphone, texte agrandi, anglais) rapetisse jusqu'à un minimum, puis passe sur deux lignes ;
@@ -236723,8 +236732,23 @@ const AQICO = (() => {
 const aqImg = (v) => `<i class="aqim aqim-${v}" aria-hidden="true"></i>`;
 /* cadenas et palier, ou prix si le palier est atteint, par-dessus l'image */
 const aqVerrou = (niv, px) => `<span class="aqvr${px ? " ach" : ""}">${px ? `<b>${px.toLocaleString("fr-FR")}</b>` : AQICO.cadenas + (niv ? `<b>${niv}</b>` : "")}</span>`;
+const AQVG = {
+  cachees: () => !!st.get("aq:vgc", 0),
+  cls: () => (AQVG.cachees() ? "aqvg cach" : "aqvg"),
+  /* garder = 0 : montrée pour l'instant, sans changer le choix du joueur (visite guidée de Zeni) */
+  montrer(o, garder = 1) {
+    const r = $(".aqfs .aqvg"),
+      p = $(".aqfs .aqpan");
+    garder && st.set("aq:vgc", o ? 0 : 1);
+    if (!r || !p) return;
+    r.classList.toggle("cach", !o);
+    p.setAttribute("aria-expanded", !!o);
+    AQST && AQST.stp && AQST.stp();
+  },
+  basculer: () => AQVG.montrer($(".aqfs .aqvg.cach")),
+};
 const AQPAN = () =>
-  `<button class="aqpan" data-a="aqmes" aria-haspopup="dialog" aria-expanded="false">${aqImg("a")}<h1 class="aqh1">Aquarium</h1><i class="aqch">${AQICO.fleche}</i></button>`;
+  `<button class="aqpan" data-a="aqmes" aria-controls="aqvg" aria-expanded="${!AQVG.cachees()}">${aqImg("a")}<h1 class="aqh1">Aquarium</h1><i class="aqch">${AQICO.fleche}</i></button>`;
 const AQDOCK = () => {
   const b = (a, i, n, x = "") => `<button class="aqdk" data-a="${a}">${AQICO[i]}${x}<b>${T(n)}</b></button>`;
   return (
@@ -236788,8 +236812,8 @@ function aqRepas(t, e, txt, p, dis) {
     aqFitB(b);
   }
 }
-</script><script id="aqmesj">/* Cartes de tous les aquariums (v2081, « La pancarte ») : toucher le nom de l'aquarium déroule, sous la pancarte, une carte par
-   aquarium (1 à 6 jusqu'au prochain à ouvrir, Polaire s'il est offert) avec son image, ses poissons, son palier ou son prix.
+</script><script id="aqmesj">/* Cartes de tous les aquariums (v2081) : ouvertes seulement par « Voir » d'un aquarium dans le chemin des paliers (cle-de-zeni.js)
+   depuis la v2082 ; la pancarte, elle, cache ou montre les vignettes (AQVG, pancarte.js). Sous la pancarte, une carte par aquarium (1 à 6 jusqu'au prochain à ouvrir, Polaire s'il est offert) avec son image, ses poissons, son palier ou son prix.
    Toucher une carte y va (AQJ.set) ; un aquarium verrouillé reste là et montre son palier.
    Aussi ici : AQMES.vignette(v), le décor de fond peint d'un thème (AQFOND) recomposé en 2D avec la caméra de la scène 3D
    (boutique, adoption, profil, clé de Zeni). */
@@ -236937,10 +236961,6 @@ function aqRepas(t, e, txt, p, dis) {
 
   /* ---------- cartes ---------- */
   let el = null, bk = null, fn = null;
-  const pan = (o) => {
-    const p = document.querySelector(".aqfs .aqpan");
-    p && p.setAttribute("aria-expanded", o ? "true" : "false");
-  };
   function ouvrir() {
     if (el) return fermer();
     /* depuis le chemin des paliers, on peut être ailleurs que dans le Bassin */
@@ -236953,7 +236973,6 @@ function aqRepas(t, e, txt, p, dis) {
     el.className = "aqcs" + (calme() ? " clm" : "");
     el.innerHTML = `<div class="aqct" role="dialog" aria-label="Mes aquariums">${J.liste().map(infos).map(carte).join("")}</div>`;
     fs.appendChild(el);
-    pan(1);
     void el.offsetWidth;
     el.classList.add("on");
     el.addEventListener("click", (e) => {
@@ -236981,12 +237000,11 @@ function aqRepas(t, e, txt, p, dis) {
     const e = el;
     el = null;
     window.__calmosBack === fn && (window.__calmosBack = bk);
-    pan(0);
     e.classList.remove("on");
     setTimeout(() => e.remove(), 260);
   }
   window.AQMES = { ouvrir, fermer, vignette };
-  setTimeout(() => Object.assign(act, { aqmes: ouvrir }), 0);
+  setTimeout(() => Object.assign(act, { aqmes: () => (el ? fermer() : AQVG.basculer()) }), 0);
   addEventListener("keydown", (e) => e.key === "Escape" && fermer());
   /* quitter l'aquarium ferme les cartes */
   new MutationObserver(() => el && !el.isConnected && fermer()).observe(document.getElementById("app") || document.body, { childList: !0 });
@@ -255216,7 +255234,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
 
 
   /* ---------- Confidentialité : statut en ligne (s) et nouvelles dans le fil (n), me.pv = {s, n, t} ----------
-     r = trouvable par son pseudo, éteint par défaut (v2082, trouver.js).
+     r = trouvable par son pseudo, éteint par défaut (v2083, trouver.js).
      Affichée d'office à la première arrivée sur Social (me.pv absent), puis via le bouton « Confidentialité »
      (accueil et mon profil). Brouillon SO.pvD, enregistré d'un coup. Masqué = rien n'est publié (social.js). */
   function pvSheet(me) {
@@ -256585,7 +256603,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
   };
   window.DEFIS = { page, tuile, bouton, liste, jouer, regler, fmt, JEUX, enCours: () => RUN };
 })();
-</script><style id="trvc">/* Social : trouver de nouveaux amis par leur pseudo (trouver.js, v2082) */
+</script><style id="trvc">/* Social : trouver de nouveaux amis par leur pseudo (trouver.js, v2083) */
 .cr-ch {
   position: relative;
   flex: 1;
@@ -256760,7 +256778,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     padding-bottom: 14px;
   }
 }
-</style><script id="trvj">/* Social : trouver de nouveaux amis par leur pseudo (v2082, demandé).
+</style><script id="trvj">/* Social : trouver de nouveaux amis par leur pseudo (v2083, demandé).
    - Être trouvable est un choix, éteint par défaut : 4e option de « Ta confidentialité » (me.pv.r = 1, port.js).
      Adultes seulement, des deux côtés (tranche « 18 ans et plus » de controle-parental.js).
    - Annuaire Firestore : nom/<clé du pseudo>/e/<uid> = { n: pseudo, z: look du Zeni }. Il faut connaître le pseudo
@@ -270293,6 +270311,27 @@ body:has(.aqcs.on) .aqfs .aqhd {
   gap: 7px;
   width: min(408px, calc(100% - 32px));
   pointer-events: none;
+  transform-origin: 0 0;
+  transition:
+    opacity 0.18s ease,
+    translate 0.22s ease,
+    scale 0.22s ease,
+    visibility 0.22s;
+}
+/* rangée cachée par la flèche de la pancarte */
+.aqfs .aqvg.cach {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 -16px;
+  scale: 0.96;
+}
+body.calm .aqvg {
+  translate: none !important;
+  scale: none !important;
+  transition: opacity 0.18s ease, visibility 0.18s;
+}
+.aqvg.cach ~ .aqst {
+  top: calc(72px + env(safe-area-inset-top, 0px));
 }
 .aqvg button {
   position: relative;

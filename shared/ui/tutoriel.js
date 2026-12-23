@@ -23,7 +23,7 @@
   const ST = [
     { go: "aqua", sel: nv_("aqua"), t: "Ici, le <b>Bassin</b> : un aquarium et un jardin à faire vivre." },
     {
-      pre: bassin,
+      pre: () => (bassin(), AQVG.montrer(1, 0)),
       sel: "[data-a=aqmd][data-v=a]",
       t: "Voici ton <b>Aquarium</b> : tes poissons y nagent et te rapportent des <b>bulles</b> 🫧, la monnaie de Calmos.",
     },

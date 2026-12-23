@@ -620,7 +620,7 @@ try {
       if (!t.auth.currentUser || !/^[a-z]{2}_\d{4}-\d\d-\d\d$/.test(j)) return;
       await F.deleteDoc(F.doc(t.db, "wd/" + j + "/e/" + t.auth.currentUser.uid));
     }),
-    /* annuaire des pseudos (v2082, trouver.js) : nom/<clé>/e/<uid> = { n: pseudo, z: Zeni }, seulement pour qui l'a choisi */
+    /* annuaire des pseudos (v2083, trouver.js) : nom/<clé>/e/<uid> = { n: pseudo, z: Zeni }, seulement pour qui l'a choisi */
     (a.nomGet = async (k) => {
       const t = await n(),
         F = t.Fs;

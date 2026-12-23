@@ -1,5 +1,5 @@
-/* Cartes de tous les aquariums (v2081, « La pancarte ») : toucher le nom de l'aquarium déroule, sous la pancarte, une carte par
-   aquarium (1 à 6 jusqu'au prochain à ouvrir, Polaire s'il est offert) avec son image, ses poissons, son palier ou son prix.
+/* Cartes de tous les aquariums (v2081) : ouvertes seulement par « Voir » d'un aquarium dans le chemin des paliers (cle-de-zeni.js)
+   depuis la v2082 ; la pancarte, elle, cache ou montre les vignettes (AQVG, pancarte.js). Sous la pancarte, une carte par aquarium (1 à 6 jusqu'au prochain à ouvrir, Polaire s'il est offert) avec son image, ses poissons, son palier ou son prix.
    Toucher une carte y va (AQJ.set) ; un aquarium verrouillé reste là et montre son palier.
    Aussi ici : AQMES.vignette(v), le décor de fond peint d'un thème (AQFOND) recomposé en 2D avec la caméra de la scène 3D
    (boutique, adoption, profil, clé de Zeni). */
@@ -147,10 +147,6 @@
 
   /* ---------- cartes ---------- */
   let el = null, bk = null, fn = null;
-  const pan = (o) => {
-    const p = document.querySelector(".aqfs .aqpan");
-    p && p.setAttribute("aria-expanded", o ? "true" : "false");
-  };
   function ouvrir() {
     if (el) return fermer();
     /* depuis le chemin des paliers, on peut être ailleurs que dans le Bassin */
@@ -163,7 +159,6 @@
     el.className = "aqcs" + (calme() ? " clm" : "");
     el.innerHTML = `<div class="aqct" role="dialog" aria-label="Mes aquariums">${J.liste().map(infos).map(carte).join("")}</div>`;
     fs.appendChild(el);
-    pan(1);
     void el.offsetWidth;
     el.classList.add("on");
     el.addEventListener("click", (e) => {
@@ -191,12 +186,11 @@
     const e = el;
     el = null;
     window.__calmosBack === fn && (window.__calmosBack = bk);
-    pan(0);
     e.classList.remove("on");
     setTimeout(() => e.remove(), 260);
   }
   window.AQMES = { ouvrir, fermer, vignette };
-  setTimeout(() => Object.assign(act, { aqmes: ouvrir }), 0);
+  setTimeout(() => Object.assign(act, { aqmes: () => (el ? fermer() : AQVG.basculer()) }), 0);
   addEventListener("keydown", (e) => e.key === "Escape" && fermer());
   /* quitter l'aquarium ferme les cartes */
   new MutationObserver(() => el && !el.isConnected && fermer()).observe(document.getElementById("app") || document.body, { childList: !0 });

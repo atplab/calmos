@@ -682,7 +682,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
 
 
   /* ---------- Confidentialité : statut en ligne (s) et nouvelles dans le fil (n), me.pv = {s, n, t} ----------
-     r = trouvable par son pseudo, éteint par défaut (v2082, trouver.js).
+     r = trouvable par son pseudo, éteint par défaut (v2083, trouver.js).
      Affichée d'office à la première arrivée sur Social (me.pv absent), puis via le bouton « Confidentialité »
      (accueil et mon profil). Brouillon SO.pvD, enregistré d'un coup. Masqué = rien n'est publié (social.js). */
   function pvSheet(me) {

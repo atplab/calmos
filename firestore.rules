@@ -51,7 +51,7 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.u == request.auth.uid;
     }
 
-    // Annuaire des pseudos (v2082) : nom/<pseudo normalisé>/e/<uid> = { n: pseudo, z: look du Zeni }. Écrit seulement par
+    // Annuaire des pseudos (v2083) : nom/<pseudo normalisé>/e/<uid> = { n: pseudo, z: look du Zeni }. Écrit seulement par
     // le joueur lui-même, s'il a choisi d'être trouvable (« Ta confidentialité », éteint par défaut, adultes). Il faut
     // connaître le pseudo entier : la liste des pseudos ne peut pas être lue, et 5 lignes au plus par recherche.
     match /nom/{cle}/e/{uid} {

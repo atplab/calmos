@@ -499,7 +499,7 @@ function socDot() {
   let a = 0;
   e.hidden = !(a || cvUnreadAll()) || socOn();
 }
-/* v2082 : tant que l'amitié n'est pas acceptée des deux côtés, on ne garde du profil de l'autre que l'essentiel (pseudo,
+/* v2083 : tant que l'amitié n'est pas acceptée des deux côtés, on ne garde du profil de l'autre que l'essentiel (pseudo,
    Zeni, code) : ni statut, ni jeux, ni nouvelles, ni aquariums, ni photo. « Seuls tes amis peuvent voir » devient vrai. */
 function socVoile(p, id, moi) {
   if (id === SO.uid || (p.fr && p.fr[SO.uid] > 0 && moi && moi.fr && moi.fr[id] > 0)) return p;
