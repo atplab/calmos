@@ -104,3 +104,11 @@
 .souris #bzjs:not(.on) {
   display: none;
 }
+/* « Parties en cours » : le bas du bouton n'est plus coupé */
+.souris h2.s.shr:not([style*="height"]) {
+  overflow: visible;
+}
+/* Réglages : les petites lignes mauves se lisaient mal sur l'orange */
+.souris .rg2-t small {
+  color: #fff3dc;
+}

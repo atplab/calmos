@@ -44,7 +44,7 @@ const MotsPC = (() => {
     [new RegExp(AV + "([Tt])ouche (?:sur )?l’écran\\b", "g"), (x, a, t) => a + m(t, "clique")],
     [new RegExp(AV + "([Tt])ouche (?=(?:pour|ou|ici|vite|encore)\\b)", "g"), (x, a, t) => a + m(t, "clique ")],
     [new RegExp(AV + "([Tt])ouche " + DET, "g"), (x, a, t) => a + m(t, "clique sur ")],
-    [new RegExp(AV + "([Tt])ouche$", "g"), (x, a, t) => a + m(t, "clique sur")],
+    [new RegExp(AV + "([Tt])ouche(?=\\s*$)", "g"), (x, a, t) => a + m(t, "clique sur")],
     [/\b[Cc]lique sur d’abord (?=un)/g, (x) => x[0] + "lique d’abord sur "],
     [/\b[Cc]lique sur dans\b/g, (x) => x[0] + "lique dans"],
     [/\b[Cc]lique sur n’importe\b/g, (x) => x[0] + "lique n’importe"],
