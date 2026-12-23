@@ -19,6 +19,8 @@
       !0,
     );
     const bkH = () => {
+      const f = bkFen(); // la fenêtre du dessus d'abord (touche-retour.js)
+      if (f) return f > 0;
       if (e("#zjo")) return (ZJE.retour(), !0);
       if (e("#aqsh.open")) return (aqShut(), !0);
       if (e("#plo:not(.out)")) return (act.plx(), !0);
@@ -28,7 +30,7 @@
       }
       if (e("#app .aqfs") && void 0 !== aqEd && aqEd) return (act.aqed(), !0);
       const t = e(
-        "#app [data-a=back],#app [data-a=chBk],#app [data-a=scrBk],#app [data-a=unBk],#app [data-a=soBk],#app [data-a=avbQuit]",
+        "#app [data-a=back],#app [data-a=chBk],#app [data-a=scrBk],#app [data-a=unBk],#app [data-a=soBk],#app [data-a=avbQuit],#app [data-a=sgHm],#app .vw [data-a=pick],#app .vw [data-a=tab]", // sgHm : ludothèque ; .vw : fenêtre de victoire
       );
       if (t) return (t.click(), !0);
       const a = e("#nav>button.on");
@@ -56,7 +58,11 @@
       return !0;
     };
     addEventListener("popstate", () => {
-      bkH() ? t() : (bkTo(), setTimeout(t, 2400));
+      // même chemin que la touche d'Android, avec les fenêtres qui ont leur propre retour ; __bkT = « Appuie encore… » vient de s'afficher
+      const T0 = Date.now();
+      window.__bkT = 0;
+      window.__calmosBack();
+      (window.__bkT || 0) >= T0 ? setTimeout(t, 2400) : t();
     });
   })(),
   (() => {

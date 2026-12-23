@@ -7893,7 +7893,7 @@ body:not(#zz) .rmfs.avb .rmpool{gap:10px 4px}
 .qzp .avb-an circle{fill:none}
 .qzp .avb-an .f{stroke:rgba(14,16,80,.7);stroke-width:8}
 .qzp .avb-an .t{stroke:#7fe8ff;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 4px #7fe8ff);transition:stroke .8s}
-.qzp .avb-an .t.fin{stroke:#ffc83d}
+.qzp .avb-an .t.court{stroke:#ffc83d}
 .qzp .avb-an .s circle{fill:#2a30a8;stroke:#8ff0ff;stroke-width:2.5}
 .qzp .avb-an .s text{fill:#fff;font:900 19px Nunito,sans-serif}
 .qzp.avb .x-rep{margin-bottom:0 !important}
@@ -29706,7 +29706,7 @@ body:has(#gfw) .infd .infb {
   justify-content: center;
   transition: opacity 0.24s;
 }
-.rmvo.fin {
+.rmvo.part {
   opacity: 0;
   pointer-events: none;
 }
@@ -38076,10 +38076,14 @@ Object.assign(LANGUES.en.mots, {
   "Modifier ou retirer ton consentement": "Change or withdraw your consent",
   "Réinitialiser la progression": "Reset progress",
   "Réinitialiser la progression ?": "Reset progress?",
-  "La sauvegarde de ton compte sera remise à zéro aussi.": "Your account’s save will be reset too.",
-  "Tes bulles, ton aquarium, tes jardins, tes scores et ton histoire seront effacés sur cet appareil. Cette action est définitive.":
-    "Your bubbles, aquarium, gardens, scores and story will be erased on this device. This can’t be undone.",
-  "Le Poisson cristal, offert aux comptes existants, est conservé.": "The Crystal Fish, given to existing accounts, is kept.",
+  "Tes niveaux, tes bulles gagnées, tes aquariums, tes jardins, tes cartes, les tenues de ton Zeni, tes scores et ton histoire seront effacés. Cette action est définitive.":
+    "Your levels, earned bubbles, aquariums, gardens, cards, Zeni’s outfits, scores and story will be erased. This can’t be undone.",
+  "Ton compte et tes autres appareils seront remis à zéro aussi.": "Your account and your other devices will be reset too.",
+  "Tes achats (packs, clé de Zeni et bulles achetées), tes cadeaux et tes réglages sont gardés.":
+    "Your purchases (packs, Zeni’s Key and bought bubbles), your gifts and your settings are kept.",
+  "Garder mes amis": "Keep my friends",
+  "Avec tes discussions et ton profil Social": "Along with your chats and your Social profile",
+  "Ton compte a été réinitialisé depuis un autre appareil.": "Your account was reset from another device.",
   "Oui, tout effacer": "Yes, erase everything",
   "Confirmer ({n})": "Confirm ({n})",
   "Confirmer la suppression": "Confirm deletion",
@@ -45790,6 +45794,16 @@ Object.assign(LANGUES.en.mots, {
   "Aquarium : la boutique et l’inventaire sont mieux rangés. Les animaux marins sont avec les poissons, « Décorations » garde celles du thème des aquariums, et « Trouvailles » réunit les plantes, les coraux et les objets surprenants. Presque chaque niveau ajoute une nouveauté dans les deux.": "Aquarium: the shop and the inventory are better organized. Sea animals are now with the fish, “Decorations” keeps the ones that match the aquarium themes, and “Finds” gathers plants, corals and surprising objects. Almost every level adds something new to both.",
   "Aquarium : 50 nouvelles décorations, une de plus à chaque niveau de 1 à 50. Un xylophone où chaque coquillage joue sa note, un phare qui s’allume le soir, un appareil qui prend tes poissons en photo, un gramophone, un sous-marin, un théâtre d’ombres, une porte qui change de ciel, une station de lavage et un hamac pour tes poissons… Touche-les !": "Aquarium: 50 new decorations, one more at each level from 1 to 50. A xylophone where every shell plays its own note, a lighthouse that lights up in the evening, a camera that takes photos of your fish, a gramophone, a submarine, a shadow theater, a door that changes skies, a wash and a hammock for your fish… Tap them!",
   "Aquarium : les poissons prennent vie. Les cardinaux, les danios et les poissons-hachettes nagent en bancs, deux poissons jouent parfois à se poursuivre, d’autres se reposent près des plantes, fouillent au pied des rochers ou se blottissent dans l’anémone. Ils sont vifs le matin, plus calmes le soir et dorment la nuit, avec des reflets de lumière, des bulles et du sable qui se soulève.": "Aquarium: your fish come to life. Cardinals, danios and hatchetfish swim in schools, two fish sometimes play chase, others rest by the plants, poke around the rocks or snuggle into the anemone. They are lively in the morning, calmer in the evening and sleep at night, with glints of light, bubbles and sand that stirs.",
+  "La clé de Zeni : les rangées à flèches ne se rechargent plus au bout, et le chemin des paliers défile sans morceaux manquants.": "Zeni’s Key: rows with arrows no longer reload at the end, and the level path scrolls with no missing pieces.",
+  "Social : la page ne saute plus quand le clavier s’ouvre ou se ferme, et il reste ouvert après chaque message envoyé.": "Social: the page no longer jumps when the keyboard opens or closes, and it stays open after each message you send.",
+  "Réglages : « Réinitialiser » repart vraiment de zéro, avec tes niveaux, tes aquariums et ton jardin. Tes achats restent, et tu peux garder tes amis, tes discussions et ton profil Social.": "Settings: “Reset” now really starts over, including your levels, aquariums and garden. Your purchases stay, and you can keep your friends, chats and Social profile.",
+  "Mots croisés : quand tu trouves un mot, le curseur va tout seul au prochain mot à trouver, avec sa définition.": "Crosswords: when you find a word, the cursor moves on its own to the next word to find, with its clue.",
+  "Indices : dans Cuisine et Labyrinthe, revoir le même indice ne coûte plus de bulles.": "Hints: in Kitchen and Maze, seeing the same hint again no longer costs bubbles.",
+  "Mot du jour : si la page est ouverte à minuit, un petit message annonce le nouveau mot.": "Word of the day: if the page is open at midnight, a small message announces the new word.",
+  "Sur Android, la touche Retour ferme d’abord la fenêtre ouverte, sans quitter ton jeu ni ton jardin.": "On Android, the Back button now closes the open window first, without leaving your game or your garden.",
+  "Les cadeaux et la visite de Noël s’ouvrent à l’accueil, plus jamais en pleine partie.": "Gifts and the Christmas tour now open on the home page, never in the middle of a game.",
+  "Fusion à gogo : le bouton des contrôles explique maintenant ce qu’il change.": "Merge Galore: the controls button now explains what it changes.",
+  "Nouveau jour, nouveau mot": "New day, new word",
 });
 
 /* Anglais : citations douces (Q), même ordre que le français. */
@@ -46289,53 +46303,7 @@ const act = {
       skyBody(),
       prefScreen());
   },
-  rst: () => rsAsk(),
-  rstNo: () => {
-    const m = document.getElementById("rsmo");
-    m && m.remove();
-  },
-  rstGo: () => {
-    const m = document.getElementById("rsmo");
-    m && m.remove();
-    rc = !1;
-    const e = /^(c|d|p):|^(fl|last|ms|mc|aq|fav|wd|sty|sty:i)$/;
-    try {
-      Object.keys(localStorage)
-        .filter((t) => e.test(t))
-        .forEach((e) => localStorage.removeItem(e));
-    } catch (e) {}
-    (Object.keys(mem)
-      .filter((t) => e.test(t))
-      .forEach((e) => delete mem[e]),
-      /* compte connecté : la remise vaut pour tout le compte (synchronisation.js) ; sinon, cet appareil seulement :
-         il rejoindra le compte comme un appareil neuf, sans rien y effacer */
-      st.get("sync:acc", !1)
-        ? (st.set("sync:ep", (st.get("sync:ep", 0) + 1) & 15), st.set("sync:et", st.get("sync:uid", "") || 1))
-        : st.set("sync:dev", ""),
-      st.set("sync:o", 0),
-      st.set("sync:b", 0),
-      st.set("sync:gb", SO.gt),
-      st.set("sync:g", 0),
-      st.set("buy:b", +st.get("buy:t", 0) || 0),
-      st.set("buy:c", 0),
-      (Sy.pv = null),
-      (Sy.in = ""),
-      (Sy.err = ""),
-      (fl = 0),
-      st.set("fl", 0),
-      apMode("reg"),
-      delete mem["app:mode"]);
-    try {
-      localStorage.removeItem("app:mode");
-    } catch (e) {}
-    try {
-      cfGive();
-    } catch (e) {}
-    try {
-      schedulePush(1);
-    } catch (e) {}
-    (prefScreen(), apChoose());
-  },
+  /* Réinitialiser (rst, rstNo, rstAm, rstGo) : shared/reglages/reinitialiser.js */
 };
 
 const NLS = {
@@ -54606,7 +54574,10 @@ function pCross(e) {
     f = e ? e.cu : "",
     u = 0,
     h = !1,
-    K = [];
+    K = [],
+    // fin du mot qu'on vient de trouver (lettres déjà en place) : encore tapée dans l'élan, elle ne va pas dans le mot suivant
+    Q = [],
+    qT = 0;
   const p = () => n(t[d]),
     m = () => {
       f = p().find((e) => !a[e].v && !i(a[e])) || p()[0];
@@ -54658,13 +54629,25 @@ function pCross(e) {
       ),
         e && msg(e));
     },
+    // mot trouvé : on passe au prochain mot à trouver (celui des flèches), sa définition s'affiche
+    suite = (r) => {
+      const l = r.slice(r.indexOf(f) + 1).map((e) => a[e].ch),
+        c = a[f].E.find((e) => !s.has(e));
+      if (null != c && u) d = c;
+      else for (let e = 1; e < t.length && s.has(d); e++) s.has((d + e) % t.length) || (d = (d + e) % t.length);
+      m();
+      ((Q = l), (qT = Date.now()));
+    },
     E = (e, H) => {
+      if (!H && Q.length && Date.now() - qT < 1200 && e === Q[0]) return (Q.shift(), void (qT = Date.now()));
+      Q = [];
       if (!H && K.length && e === K[0]) return (K.shift(), g());
       K = [];
       const o = a[f];
       if (!o) return;
       i(o) || (o.v = e);
       const r = p(),
+        dj = s.has(d),
         l = r.slice(r.indexOf(f) + 1).find((e) => !i(a[e]));
       l && (K = r.slice(r.indexOf(f) + 1, r.indexOf(l)).map((e) => a[e].ch));
       let c = "";
@@ -54686,7 +54669,7 @@ function pCross(e) {
           })(e) || c;
       }),
         u && (K = []),
-        (f = u ? r.find((e) => !a[e].v && !i(a[e])) || r[0] : l || f),
+        !dj && s.has(d) && s.size < t.length ? suite(r) : (f = u ? r.find((e) => !a[e].v && !i(a[e])) || r[0] : l || f),
         (u = 0),
         g(c),
         t.every((e) => s.has(e.i)) && setTimeout(win, 900));
@@ -55799,6 +55782,9 @@ const gCv = (t) => {
   if (!g) return "";
   return `<svg class="gpt" aria-hidden="true"><defs><pattern id="gp-${t.id}" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><g transform="translate(4 4) scale(.5)">${g}</g></pattern></defs><rect width="100%" height="100%" fill="url(#gp-${t.id})"/></svg><span class="gsh" aria-hidden="true"></span><span class="gmd" aria-hidden="true"><svg viewBox="0 0 64 64">${g}</svg></span>`;
 };
+/* le joueur est sur l'accueil (liste des jeux), pas dans une partie ni une autre page : les fenêtres qui s'ouvrent
+   toutes seules (visite de Noël, cadeaux) attendent ce moment (v2086, demandé) */
+const surAccueil = () => null === cur && !!document.querySelector("#app .tile");
 function home() {
   (nv("games"), (cur = null), (origin = "home"), (wdBuf = ""), (wdPop = -1), (wdLock = !1), (wdM = ""));
   const e = favs(),
@@ -77329,7 +77315,7 @@ const AVB = (() => {
     if (!t || !G) return;
     const r = G.ph === "lect" ? DUR : Math.max(0, Math.min(DUR, G.t0 + LECT + DUR - Date.now()));
     t.setAttribute("stroke-dasharray", ((r / DUR) * 100).toFixed(1) + " 100");
-    t.classList.toggle("fin", r < DUR * 0.3);
+    t.classList.toggle("court", r < DUR * 0.3); /* pas « fin » : c'est le fondu d'arrivée de l'app */
     const s = String(Math.ceil(r / 1000));
     x.textContent !== s && (x.textContent = s);
   }
@@ -105510,9 +105496,12 @@ function pCuis(e) {
       if (i) return;
       const e = y();
       if (!e) return msg("Tout est en route : patiente un instant.");
-      spend(PXI) && ((o = e), v());
+      // redemandé sans avoir rien fait : le même indice, gratuit (v2086, demandé)
+      const k = e + JSON.stringify([n.pl, n.sv, n.seat.map((c) => c && [c.lk, c.got])]);
+      (HI === k || spend(PXI)) && ((HI = k), (o = e), v());
     },
   });
+  let HI = ""; // dernier indice payé, avec l'état du comptoir
   const y = () => {
     const e = n.seat
       .map((e, t) => e && "wait" === e.st && { c: e, i: t })
@@ -109239,7 +109228,8 @@ function pMaze(e) {
     };
   let M = null,
     L = null,
-    T = 0;
+    T = 0,
+    HI = -1; // case du dernier indice payé
   const k = (e) => {
       const a = x(e);
       if (a < 0) return;
@@ -109351,11 +109341,13 @@ function pMaze(e) {
     (act.mzk = (e) => wsG && wsG.key && wsG.key(+e)),
     (act.hint = () => {
       if (c) return;
-      const e = mzPath(t, l[l.length - 1], t.e, n);
+      const u = l[l.length - 1],
+        e = mzPath(t, u, t.e, n);
       e &&
         e.length &&
-        spend(PXI) &&
-        (E.setAttribute("points", h([l[l.length - 1], ...e.slice(0, 6)])),
+        (HI === u || spend(PXI)) && // redemandé au même endroit : le même indice, gratuit (v2086, demandé)
+        ((HI = u),
+        E.setAttribute("points", h([l[l.length - 1], ...e.slice(0, 6)])),
         E.classList.remove("on"),
         E.getBoundingClientRect(),
         E.classList.add("on"),
@@ -122846,7 +122838,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2085 · gs1338";
+const APPV = "v2086 · gs1339";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -124342,6 +124334,8 @@ let wdLock = !1;
 let wdM = "";
 let wdT = 0;
 let wdAT = 0;
+let wdJ = ""; // jour de la grille affichée (voir wdMinuit)
+let wdMT = 0;
 const wToday = () => new Date().toLocaleDateString("sv");
 const wAns = (e) => ((WAL = WAL || WA.match(/.{5}/g)), WAL[Math.floor(Date.parse(e) / 864e5) % WAL.length]);
 const wKey = (e) => nk(wAns(e));
@@ -124531,8 +124525,29 @@ function wdUpd(e, t) {
 function wdRefresh() {
   if (wdLock) return;
   const e = $("#wdw");
-  e ? (e.innerHTML = wdCard()) : $("#wdg") && wdUpd(-1);
+  e ? (e.innerHTML = wdCard()) : $("#wdg") && !wdMinuit() && wdUpd(-1);
 }
+/* Page ouverte à minuit : la grille du nouveau jour s'affiche, avec un petit mot. Rien ailleurs, aucune notification.
+   Rend vrai si le jour vient de changer (la lettre ou l'essai en cours ne va pas dans la nouvelle grille). */
+function wdMinuit() {
+  if (!$("#wdg") || wdLock || !wdJ || wdJ === wToday()) return !1;
+  ((wdJ = wToday()), clearTimeout(wdAT), (wdBuf = ""), wdUpd(-1), wdSay("Nouveau jour, nouveau mot"), wdVeille());
+  return !0;
+}
+function wdVeille() {
+  clearTimeout(wdMT);
+  $("#wdg") &&
+    (wdMT = setTimeout(
+      () => {
+        (wdMinuit(), wdVeille());
+      },
+      wdJ === wToday() ? new Date().setHours(24, 0, 0, 0) - Date.now() + 100 : 1500,
+    ));
+}
+// téléphone en veille à minuit : on le voit au retour
+document.addEventListener("visibilitychange", () => {
+  document.hidden || wdMinuit();
+});
 function wdScreen() {
   ((cur = "wordle"),
     nv("games"),
@@ -124545,7 +124560,9 @@ function wdScreen() {
     (wdM = ""),
     (mt = "m"),
     (app.innerHTML = `<div class="top stk">${bk("home")}<span class="tl">Mot du jour</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><div class="wdh"><p class="m" id="m" role="status" aria-live="polite"></p><p class="wnote" id="wdn"></p></div><section class="glass play pg-wordle wd2" id="wdc" aria-label="Le mot du jour"><svg class="wd2-sab" viewBox="0 0 412 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q90 16 190 34 T412 28 V200 H0Z"/><path class="l" d="M0 40 Q90 16 190 34 T412 28"/></svg><div class="wd2-fr"><div class="wrd" id="wdg" role="grid" aria-label="Grille : six essais de cinq lettres"></div></div><div id="wdk"></div></section>`),
+    (wdJ = wToday()),
     wdUpd(-1),
+    wdVeille(),
     window.scrollTo(0, 0));
 }
 const wdShake = () => {
@@ -124553,7 +124570,7 @@ const wdShake = () => {
   (e && (e.classList.remove("shk"), e.offsetWidth, e.classList.add("shk")), vib([20, 30, 20]));
 };
 function wdSubmit() {
-  if (wdLock) return;
+  if (wdLock || wdMinuit()) return;
   const e = wdRead();
   if (e.r) return;
   if (wdBuf.length < 5) return (wdSay("Il manque des lettres."), wdShake());
@@ -124574,7 +124591,7 @@ function wdSubmit() {
         ((wdLock = !1),
           $("#wdg") &&
             (chip(),
-            wdUpd(-1, t),
+            wdMinuit() || wdUpd(-1, t),
             t &&
               ([523, 659, 784].forEach((e, t) => setTimeout(() => sfx(e, 0.7), 200 * t)),
               vib([30, 60, 30]),
@@ -124587,6 +124604,7 @@ function wdSubmit() {
   wd: () => wdScreen(),
   wdl: (e) => {
     !wdLock &&
+      !wdMinuit() &&
       /^[A-Z]$/.test(e) &&
       (wdRead().r ||
         wdBuf.length >= 5 ||
@@ -124604,7 +124622,7 @@ function wdSubmit() {
           )))));
   },
   wdb: () => {
-    !wdLock && wdBuf && ((wdBuf = wdBuf.slice(0, -1)), wdSay(""), wdUpd(-1));
+    !wdLock && !wdMinuit() && wdBuf && ((wdBuf = wdBuf.slice(0, -1)), wdSay(""), wdUpd(-1));
   },
   wde: () => wdSubmit(),
 }),
@@ -129237,6 +129255,70 @@ function aqPipeClose() {
   } catch (_) {}
 })();
 
+/* Clavier du téléphone (v2086) : une seule réponse à « jusqu'où va la partie visible de l'écran ? ».
+   Trois façons d'ouvrir le clavier, selon l'appareil :
+   - application Android : la page entière est raccourcie (innerHeight baisse d'un coup). Pendant une image ou deux,
+     visualViewport retire le clavier UNE DEUXIÈME FOIS : s'y fier faisait sauter le champ trop haut ;
+   - site web et iPhone : la page garde sa taille, seul visualViewport baisse ;
+   - clavier flottant : rien ne change.
+   À la fermeture, le champ perd le focus avant que la page ne regrandisse : CLAV.ouvert() reste vrai jusque-là (0,6 s
+   au plus), sinon la page se redessinait en entier dans la petite moitié du haut pendant une image. */
+window.CLAV = (() => {
+  const S = 120, // en dessous : barre d'adresse, encoche… pas un clavier
+    T = 600,
+    V = window.visualViewport,
+    R = document.documentElement;
+  let H = innerHeight, // hauteur sans clavier
+    fin = 0,
+    tm = 0;
+  const champ = () => {
+    const a = document.activeElement;
+    return !!a && (a.isContentEditable || "TEXTAREA" === a.tagName || ("INPUT" === a.tagName && !/^(button|checkbox|radio|range|color|file|submit|reset|image|hidden)$/i.test(a.type)));
+  };
+  const suivre = () => {
+    (innerHeight > H || (!champ() && performance.now() >= fin)) && (H = innerHeight);
+  };
+  const bas = () => (suivre(), H - innerHeight > S || !V ? innerHeight : V.offsetTop + V.height);
+  const ouvert = () => H - bas() > S && (champ() || performance.now() < fin);
+  /* Quand le clavier bouge, le téléphone montre un instant une bande vide sous la page : elle prend la couleur du bas de
+     la page (tiroir des conversations ou sable de la barre) au lieu du bleu nuit de l'app. Dans l'application Android, la
+     bande de l'ouverture est dessinée par le téléphone : CalmosEcran.fond, si cette version de l'application l'a. */
+  const teinte = (e) => {
+    if ("crq" === e.id) return document.querySelector(".port.m-nuit") ? "#104b76" : "#125a8a";
+    const b = document.elementFromPoint && document.elementFromPoint(innerWidth / 2, innerHeight - 3);
+    return b && b.closest("#nav") ? "#f5be92" : "";
+  };
+  const peindre = (c, dessous) => {
+    R.style.backgroundColor = c;
+    try {
+      const P = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.CalmosEcran,
+        r = P && P.fond && P.fond({ c: dessous });
+      r && r.catch && r.catch(() => {});
+    } catch (e) {}
+  };
+  document.addEventListener(
+    "focusin",
+    (e) => {
+      if (!champ()) return;
+      clearTimeout(tm);
+      const c = ouvert() ? 0 : teinte(e.target);
+      0 !== c && peindre(c, c || "#0e0f34");
+    },
+    !0,
+  );
+  document.addEventListener(
+    "focusout",
+    () => {
+      fin = performance.now() + T;
+      clearTimeout(tm);
+      tm = setTimeout(() => champ() || (suivre(), peindre("", "")), T + 100);
+    },
+    !0,
+  );
+  addEventListener("resize", suivre);
+  return { bas, ouvert };
+})();
+
 /* Synchro de compte, clés en plus (v2004, à sa demande « Corrige tout ») : tutoriels vus, progrès propres à
    certains jeux, achats en bulles, records des modes infinis. Voyagent dans le champ kx du document de chaque
    appareil (synchronisation.js : push → kxRead, onSnap → kxApply). Règle : on garde le plus avancé, rien ne recule.
@@ -129768,17 +129850,8 @@ function fvMerge(e, t, tous) {
 function applyState(e) {
   quiet = !0;
   try {
-    if (e.rep) {
-      const e = /^(c|d|p):|^(aq|fav|wd|sty|sty:i|ct:e)$/;
-      try {
-        Object.keys(localStorage)
-          .filter((t) => e.test(t))
-          .forEach((e) => localStorage.removeItem(e));
-      } catch (e) {}
-      Object.keys(mem)
-        .filter((t) => e.test(t))
-        .forEach((e) => delete mem[e]);
-    }
+    // remise à zéro faite sur un autre appareil : même ménage qu'ici (reinitialiser.js)
+    if (e.rep) rsVider(e.amis);
     (G.forEach((t, a) =>
       e.lv[a].forEach((e, a) => {
         e && st.set("c:" + t.id + ":" + a, !0);
@@ -129952,6 +130025,7 @@ function onSnap(e) {
     st.set("sync:ep", a);
     st.set("sync:gb", Math.max(0, ...o.map((e) => +e.gb || 0)));
     st.set("buy:b", Math.max(0, ...o.map((e) => +e.bb || 0)));
+    st.set("sync:rz", rsRz(o));
     quiet = !1;
   }
   let n = a;
@@ -129994,13 +130068,24 @@ function onSnap(e) {
         ),
       ]),
     );
-  l &&
-    (st.set("sync:gb", Math.max(0, ...o.map((e) => +e.gb || 0))),
-    st.set("sync:g", 0),
-    st.set("sync:b", 0),
-    st.set("buy:b", Math.max(0, ...o.map((e) => +e.bb || 0))),
-    st.set("buy:c", 0));
-  const d = Math.max(0, Math.min(1e8, l ? i : r.fl + (i - st.get("sync:o", 0)))),
+  /* rz = [heure de la remise, 1 si les amis sont gardés] (absent : remise faite par une ancienne version, amis gardés) */
+  const rz = l ? rsRz(o) : null,
+    amis = !(rz && !rz[1]);
+  if (l) {
+    st.set("sync:gb", Math.max(0, ...o.map((e) => +e.gb || 0)));
+    st.set("sync:g", 0);
+    st.set("sync:b", 0);
+    st.set("buy:b", Math.max(0, ...o.map((e) => +e.bb || 0)));
+    st.set("sync:rz", rz);
+    if (rz) {
+      const me = st.get("soc:me", null);
+      st.set("soc:rz", rz[0]);
+      st.set("soc:rza", amis ? 1 : 0);
+      st.set("soc:rzl", 1);
+      me && st.set("soc:me", rsProfil(me, rz[0], amis));
+    }
+  }
+  const d = Math.max(0, Math.min(1e8, l ? i + rsBulles() : r.fl + (i - st.get("sync:o", 0)))),
     // aquariums reçus ; « av » = document d'une version qui garde les copies et les drapeaux de réserve
     AQ = (c) => o.map((e) => (e.av || !e[c] || "object" != typeof e[c] ? e[c] : { ...e[c], _anc: 1 })),
     pareil = (x, k) => JSON.stringify(x) === JSON.stringify(aqMerge(st.get(k, null), [])),
@@ -130023,7 +130108,7 @@ function onSnap(e) {
     ),
     pe = (() => {
       try {
-        const q = st.get("pe:seen", []),
+        const q = l ? [] : st.get("pe:seen", []),
           a = Array.isArray(q) ? q.filter((e) => "string" == typeof e) : [],
           b = a.slice();
         o.forEach(
@@ -130047,7 +130132,7 @@ function onSnap(e) {
         return null;
       }
     })(),
-    m = { ep: n, fl: d, lv: c, lm, rep: l, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe, ct };
+    m = { ep: n, fl: d, lv: c, lm, rep: l, amis, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe, ct };
   ((!l &&
     same(m, r) &&
     pareil(f, "aq") &&
@@ -130081,6 +130166,7 @@ function onSnap(e) {
   (Sy.synced ||
     ((Sy.synced = !0), moi && (Sy.lastK = syCle(moi)), push()),
     sRefresh());
+  l && rsSuivi(n);
 }
 /* Un envoi = une écriture Firebase. App ouverte : au plus un toutes les 15 min, et seulement si quelque chose a changé ;
    sinon à la mise en arrière-plan ou à la fermeture (flushPush). App coupée net : rien n'est perdu, tout est dans
@@ -130135,6 +130221,8 @@ async function push() {
   a > 0 && (t.gb = a);
   const s = +st.get("buy:b", 0) || 0;
   s > 0 && (t.bb = s);
+  const z = st.get("sync:rz", null);
+  Array.isArray(z) && (t.rz = z);
   const n = st.get("aq", null),
     o = st.get("fav", null),
     i = wdClean(st.get("wd", null));
@@ -130712,7 +130800,9 @@ function socZeni(e) {
 }
 function socMine() {
   if (!SO.got || "na" === SO.st) return;
-  const e = socMerge(SO.R, st.get("soc:me", null));
+  /* profil en ligne d'avant une remise à zéro : on le nettoie comme celui d'ici, sinon tout reviendrait (reinitialiser.js) */
+  const vx = rsVieux(SO.R),
+    e = socMerge(vx ? rsProfil(SO.R, st.get("soc:rz", 0), st.get("soc:rza", 1)) : SO.R, st.get("soc:me", null));
   if (SO.got) {
     ((e.g = Object.assign(socProgFus(socProg(), e.g), { t: Date.now() })), (e.w = socWord()),
       (e.wy = socWordY()), (e.q = socAq()), (e.qs = socAqs()));
@@ -130752,7 +130842,7 @@ function socMine() {
     (e.name || (e.name = "Veilleur " + (100 + Math.floor(900 * Math.random()))),
     st.set("soc:me", e),
     st.set("soc:on", !0),
-    SO.can && socKey(e) !== SO.rk && (socKeyP(e) !== SO.rk2 ? socLater() : socPlusTard()));
+    SO.can && socKey(e) !== SO.rk && (vx || socKeyP(e) !== SO.rk2 ? socLater() : socPlusTard()));
 }
 function socCredit() {
   if (!SO.got) return 0;
@@ -130824,6 +130914,7 @@ function socSnap(e) {
     (SO.gt = o),
     st.set("soc:gt", o),
     socMine(),
+    rsApres(),
     socCredit(),
     socOn())
   ) {
@@ -132035,7 +132126,7 @@ document.addEventListener("input", (e) => {
   "soc-cvin" === e.target.id && (SO.cvIn = e.target.value);
 });
 document.addEventListener("mousedown", (e) => {
-  e.target.closest && e.target.closest(".cvsend") && e.preventDefault();
+  e.target.closest && e.target.closest(".cvsend, .pt-cvsend") && e.preventDefault(); // le champ garde le focus : le clavier reste ouvert
 });
 document.addEventListener("keydown", (e) => {
   "soc-cvin" === e.target.id && "Enter" === e.key && (e.preventDefault(), act.cvSendB && act.cvSendB());
@@ -132051,9 +132142,10 @@ document.addEventListener("keydown", (e) => {
       const r = R();
       if (!r) return;
       Math.abs(scrollY - y) > 1 && window.scrollTo(0, y);
-      const vh = V ? V.height : innerHeight,
-        ot = V ? V.offsetTop : 0,
-        d = Math.min(0, Math.round(ot + vh - r.offsetHeight - 8 - (r._b - scrollY)));
+      /* place naturelle du champ, relue à chaque fois : si la page a déjà été raccourcie, il n'y a rien à remonter */
+      const n = r.getBoundingClientRect().top - (r._d || 0),
+        d = Math.min(0, Math.round(CLAV.bas() - r.offsetHeight - 8 - n));
+      r._d = d;
       r.style.transform = d ? `translateY(${d}px)` : "";
     },
     loop = (t) => {
@@ -132070,7 +132162,7 @@ document.addEventListener("keydown", (e) => {
         (on = 1),
         b && (b.style.minHeight = b.offsetHeight + "px"),
         (r.style.transform = ""),
-        (r._b = r.getBoundingClientRect().top + scrollY),
+        (r._d = 0),
         r.classList.add("cvfx"),
         pos(),
         cancelAnimationFrame(raf),
@@ -132408,6 +132500,40 @@ const snow = (e) => {
     requestAnimationFrame(snow));
 };
 
+/* Touche Retour d'Android (v2086, demandé) : la fenêtre du dessus se ferme d'abord, la page derrière ne bouge pas.
+   bkFen() renvoie 1 = une fenêtre fermée, -1 = fenêtre à laquelle il faut répondre (âge, bienvenue, langue : Retour ne
+   fait alors que proposer de quitter), 0 = aucune fenêtre. Appelé en premier par bkH (modules-demarrage.js).
+   Une fenêtre ajoutée au <body> avec role="dialog" est prise en compte toute seule : on touche son bouton de fermeture
+   (BKFER, sinon « Fermer », « Annuler », « Plus tard »…, sinon son seul bouton). Les fenêtres qui ont leur propre
+   window.__calmosBack (marée, albums, échanges, aquariums, vitrine) gardent le leur. */
+const BKFER =
+  '[data-a$="ShX"],[data-a="gOrdX"],[data-a="gUnlX"],[data-a="mpx"],[data-a="ntClose"],[data-a="chgx"],[data-a="semx"],[data-a="stEndX"],[data-a="advX"],[data-a="aqnc"],[data-a="jdachno"],[data-a="jdx"],[data-a="adNo"],[data-a="shopX"],[data-a="chDlgX"],[data-a="rstNo"],[data-a="pvX"],[data-a="ptAideX"],[data-a="dsbvX"],[data-a="flSkX"],[data-a="avbReste"],[data-a="dmx"],[data-a="peMoX"],[data-a="cdAlbX"],[data-a="infX"],[data-a="pfEdX"],[data-a="wlShX"],[data-a="ctmChancesFin"],[data-a="pouCad"]:not([data-v="aq"]),#dlno,#fbx,#pzr,.rlx,[data-x="n"],[data-pp],#updm .x,[data-fam="cancel"]';
+const BKTXT =
+  /^(✕|×|‹?\s*retour|fermer|annuler|plus tard|pas maintenant|non|non merci|rester|reprendre|ok|merci( !)?|super( !)?|compris|c’est compris|d’accord|close|cancel|back|later|not now|no|no thanks|stay|resume|thanks!?|thank you!?|great!?|got it)$/i;
+function bkFen() {
+  const vu = (x) => !x.hidden && !x.closest("[hidden],.out") && x.getClientRects().length && "hidden" !== getComputedStyle(x).visibility,
+    haut = (x) => {
+      for (; x.parentElement && x.parentElement !== document.body; ) x = x.parentElement;
+      return x;
+    },
+    L = [];
+  document.querySelectorAll('[role="dialog"],[role="alertdialog"],.sfr,#famlock').forEach((x) => {
+    const r = haut(x);
+    // dans la page : seulement les panneaux posés par-dessus (jardin, profil, scores)
+    if ("app" === r.id ? !x.matches(".jdpan,.pf2-sh,.infin") : /^(sfr|plo|aqsh|nav|zjo)$/.test(r.id)) return;
+    vu(x) && !L.some((o) => o.r === r && o.x.contains(x)) && L.push({ x, r, z: +getComputedStyle(r).zIndex || 0 });
+  });
+  if (!L.length) return 0;
+  const o = L.reduce((a, b) => (b.z >= a.z ? b : a)),
+    d = "app" === o.r.id ? o.x : o.r;
+  if (d.matches("#apm,#lgdep,#apsc") || ("famlock" === d.id && !d.querySelector('[data-fam="cancel"]'))) return -1;
+  const B = [...d.querySelectorAll("button,[data-a]")].filter((b) => !b.disabled && !b.closest("[hidden]")),
+    nom = (b) => (b.getAttribute("aria-label") || b.textContent || "").replace(/\s+/g, " ").trim(),
+    b = [...d.querySelectorAll(BKFER)].find((b) => !b.closest("[hidden]")) || B.find((b) => /^(fermer|close)/i.test(nom(b))) || B.find((b) => BKTXT.test(nom(b)) || BKTXT.test(b.textContent.trim())) || (1 === B.length ? B[0] : null);
+  b ? b.click() : d.id && "infd" === d.id ? d.remove() : d.click();
+  return 1;
+}
+
 (matchMedia("(prefers-reduced-motion: reduce)").matches || snow(),
   (() => {
     const e = (e) => document.querySelector(e),
@@ -132429,6 +132555,8 @@ const snow = (e) => {
       !0,
     );
     const bkH = () => {
+      const f = bkFen(); // la fenêtre du dessus d'abord (touche-retour.js)
+      if (f) return f > 0;
       if (e("#zjo")) return (ZJE.retour(), !0);
       if (e("#aqsh.open")) return (aqShut(), !0);
       if (e("#plo:not(.out)")) return (act.plx(), !0);
@@ -132438,7 +132566,7 @@ const snow = (e) => {
       }
       if (e("#app .aqfs") && void 0 !== aqEd && aqEd) return (act.aqed(), !0);
       const t = e(
-        "#app [data-a=back],#app [data-a=chBk],#app [data-a=scrBk],#app [data-a=unBk],#app [data-a=soBk],#app [data-a=avbQuit]",
+        "#app [data-a=back],#app [data-a=chBk],#app [data-a=scrBk],#app [data-a=unBk],#app [data-a=soBk],#app [data-a=avbQuit],#app [data-a=sgHm],#app .vw [data-a=pick],#app .vw [data-a=tab]", // sgHm : ludothèque ; .vw : fenêtre de victoire
       );
       if (t) return (t.click(), !0);
       const a = e("#nav>button.on");
@@ -132466,7 +132594,11 @@ const snow = (e) => {
       return !0;
     };
     addEventListener("popstate", () => {
-      bkH() ? t() : (bkTo(), setTimeout(t, 2400));
+      // même chemin que la touche d'Android, avec les fenêtres qui ont leur propre retour ; __bkT = « Appuie encore… » vient de s'afficher
+      const T0 = Date.now();
+      window.__bkT = 0;
+      window.__calmosBack();
+      (window.__bkT || 0) >= T0 ? setTimeout(t, 2400) : t();
     });
   })(),
   (() => {
@@ -134810,7 +134942,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       } catch (e) {}
       if (!ok && Date.now() - t0 < 8e3 && v.isConnected) return;
       clearInterval(iv);
-      v.classList.add("fin");
+      v.classList.add("part"); /* pas « fin » : c'est le fondu d'arrivée de l'app */
       setTimeout(() => v.remove(), 260);
     }, 100);
   }
@@ -187637,6 +187769,15 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-23", "f", "🗝️", "La clé de Zeni : les rangées à flèches ne se rechargent plus au bout, et le chemin des paliers défile sans morceaux manquants.", "Aquariums"],
+    ["2026-12-23", "f", "💬", "Social : la page ne saute plus quand le clavier s’ouvre ou se ferme, et il reste ouvert après chaque message envoyé."],
+    ["2026-12-23", "c", "🧹", "Réglages : « Réinitialiser » repart vraiment de zéro, avec tes niveaux, tes aquariums et ton jardin. Tes achats restent, et tu peux garder tes amis, tes discussions et ton profil Social."],
+    ["2026-12-23", "c", "🧩", "Mots croisés : quand tu trouves un mot, le curseur va tout seul au prochain mot à trouver, avec sa définition."],
+    ["2026-12-23", "c", "💡", "Indices : dans Cuisine et Labyrinthe, revoir le même indice ne coûte plus de bulles."],
+    ["2026-12-23", "c", "📅", "Mot du jour : si la page est ouverte à minuit, un petit message annonce le nouveau mot."],
+    ["2026-12-23", "f", "📱", "Sur Android, la touche Retour ferme d’abord la fenêtre ouverte, sans quitter ton jeu ni ton jardin."],
+    ["2026-12-23", "f", "🎁", "Les cadeaux et la visite de Noël s’ouvrent à l’accueil, plus jamais en pleine partie."],
+    ["2026-12-23", "f", "🎮", "Fusion à gogo : le bouton des contrôles explique maintenant ce qu’il change."],
     ["2026-12-22", "f", "🐟", "Aquarium : plus de clignotement quand on revient de la vue d’ensemble, qu’on change d’aquarium ou qu’on place un objet, et les boutons reviennent en douceur.", "Aquariums"],
     ["2026-12-22", "f", "🏒", "Social : le bouton Jouer reste seulement sur un défi encore ouvert. Les anciens défis deviennent une ligne discrète."],
     ["2026-12-22", "n", "🔎", "Social : dans Conversations, écris le nom d’un ami pour lui parler, ou le pseudo d’un joueur pour le demander en ami (18 ans et plus). On ne te trouve que si tu l’actives dans Confidentialité."],
@@ -192935,6 +193076,128 @@ const cfGive = () => {
   } catch (e) {}
 })();
 
+/* Réinitialiser (v2086, demandé : « tout sauf ce qui a été acheté, et proposer de garder les amis etc. »).
+   Après une remise à zéro, l'appli repart comme à la première ouverture, sauf :
+   - les achats en argent réel : packs (pk:, cad:, gift:, rendus dans l'inventaire par polaire.js) et bulles achetées
+     (buy:t, total tenu par le serveur) : elles reviennent en entier, puisque ce qu'elles avaient payé est effacé ;
+     la clé de Zeni reste (pk:cle_zeni) et redonne ses bulles et ses tenues palier par palier (cle:nv effacé) ;
+   - les cadeaux de l'équipe (Poisson cristal, Pouponnière offerte) et les réglages ;
+   - au choix dans la fenêtre : amis, discussions et profil Social (oui par défaut).
+   RSE = familles de clés effacées, RSG = exceptions gardées. Une nouvelle famille de clés d'un jeu s'ajoute à RSE. */
+const RSE = {
+  noms: new Set(
+    "fl last ms mc fav wd wdy jd rj sty can dgn hdn aq aq2 aq3 aq4 aq5 aq6 aqpo aqpl fl:sk g:unl g:unl0 g:tap nds-gfalb p:ctm cle:nv".split(" "),
+  ),
+  fam: new Set(
+    "c d k p ski adv ah aq ar avb bi bl bt bw bz ca cb cc cd cg ch cn ct ctm df dm ds gf hoho inf jd kz lb mz nb nw pe qz qzl rc rf sc scr sd sg sj sol sty stx tj tt tu vt wd wl xm xs zc zg zj zn zr".split(" "),
+  ),
+};
+const RSG = new Set(
+  (
+    "ct:off ct:calm aq:vgc inf:sh inf:ls wd:gl tt:ctl mz:fl qzl:vdl qzl:voix aq:vitk " + // réglages, lignes à retirer des classements
+    "zn:mix zn:nat zn:tm zn:len zn:voice zn:vname zn:vrate zn:br " + // réglages de la méditation
+    "aq:xm aq:achm aq:unl0 aq:iv1 aq:rb aq:bt cd:fx1 dm:mig3 " + // migrations déjà faites
+    "bi:paid ch:paid dm:paid hoho:paid scr:paid"
+  ) /* parties déjà payées */
+    .split(" "),
+);
+/* liées aux amis : gardées ou effacées avec eux */
+const RSS = new Set(["df:pay", "nw:br", "nw:brv", "vt:nr", "soc:me", "soc:seen", "soc:lg"]);
+const rsEfface = (k, amis) =>
+  RSS.has(k) || /^cv:/.test(k)
+    ? !amis
+    : RSE.noms.has(k) || (/^[a-z0-9]+:/.test(k) && RSE.fam.has(k.slice(0, k.indexOf(":"))) && !RSG.has(k) && !/^zn:am:/.test(k));
+/* efface la progression de cet appareil ; amis = garder amis, discussions et profil */
+function rsVider(amis) {
+  const K = new Set(Object.keys(mem));
+  try {
+    Object.keys(localStorage).forEach((k) => K.add(k));
+  } catch (e) {}
+  K.forEach((k) => {
+    if (!rsEfface(k, amis)) return;
+    delete mem[k];
+    try {
+      localStorage.removeItem(k);
+    } catch (e) {}
+  });
+  const T = st.get("sync:kt", null);
+  T && st.set("sync:kt", Object.fromEntries(Object.entries(T).filter(([k]) => !rsEfface(k, amis))));
+}
+/* bulles achetées, gardées en entier : déjà comptées dans buy:c, buyCredit (achats.js) ne les redonne donc pas */
+function rsBulles() {
+  const n = Math.max(0, Math.floor((+st.get("buy:t", 0) || 0) - (+st.get("buy:b", 0) || 0)));
+  st.set("buy:c", n);
+  return n;
+}
+/* le Zeni du profil redevient classique, comme celui de l'appareil (zj:l effacé) */
+const rsZeni = (p, t) => ({ v: ZJ.pid(ZJ.propre(null)), t: Math.max(t, ((p.zj && +p.zj.t) || 0) + 1) });
+/* Profil publié avant la remise à zéro (t) : sans sa progression ; sans ses amis ni son nom si amis = 0.
+   Les amis retirés gardent une date négative, comme avec « Retirer cet ami » : la fusion ne les ramène pas. */
+function rsProfil(p, t, amis) {
+  if (!p || "object" != typeof p) return p;
+  if (amis) {
+    const q = Object.assign({}, p, { zj: rsZeni(p, t) });
+    ["g", "q", "qs", "w", "wy", "hs", "fv", "nw"].forEach((k) => delete q[k]);
+    return q;
+  }
+  const fr = {};
+  Object.entries(p.fr || {}).forEach(([k, v]) => (fr[k] = +v > 0 ? -Math.max(t, +v + 1) : v));
+  return { code: p.code, name: "", nt: 0, fr, s: p.s || {}, av: { k: "z", v: "", t }, zj: rsZeni(p, t), pf: { v: "", t }, ...(p.pv ? { pv: p.pv } : {}) };
+}
+/* profil en ligne plus vieux que la remise : à nettoyer avant de le réunir à celui de l'appareil (social.js, socMine) */
+const rsVieux = (R) => !!R && (+st.get("soc:rz", 0) || 0) > (+R.at || 0);
+/* Suites en ligne d'une remise à zéro. Les discussions à effacer attendent dans soc:cvx (mes messages seulement ; hors ligne : à la prochaine connexion) */
+let rsApB = 0;
+async function rsApres() {
+  // mes lignes des classements Global : retirées dès que le compte répond
+  if (st.get("soc:rzl", 0) && SO.got && infLbOn()) {
+    st.set("soc:rzl", 0);
+    infLbSync();
+  }
+  const L = st.get("soc:cvx", null);
+  if (rsApB || !Array.isArray(L) || !SO.uid || !SO.got || !SO.can) return;
+  rsApB = 1;
+  try {
+    const b = await scrDb();
+    for (const f of b ? L.slice() : [])
+      if (SOK.test(f)) {
+        await b.collection("cv").doc(cvId(f, SO.uid)).delete();
+        st.set("soc:cvx", (st.get("soc:cvx", []) || []).filter((x) => x !== f));
+      }
+    b && st.set("soc:cvx", null);
+  } catch (e) {}
+  rsApB = 0;
+}
+/* Repart à neuf : plus rien ne s'enregistre jusqu'au rechargement (sinon un jeu ouvert réécrirait sa partie). */
+function rsRelance() {
+  st.set = () => {};
+  location.reload();
+}
+/* dernière remise à zéro connue des appareils du compte : [heure, amis gardés] */
+const rsRz = (L) =>
+  L.map((e) => e.rz)
+    .filter((z) => Array.isArray(z) && +z[0] > 0)
+    .sort((a, b) => b[0] - a[0])
+    .map((z) => [+z[0], z[1] ? 1 : 0])[0] || null;
+/* cet appareil vient de suivre une remise faite ailleurs : l'appli se recharge une fois, avec un mot d'explication */
+function rsSuivi(ep) {
+  try {
+    if (localStorage.getItem("sync:ep") !== String(ep)) return; // rien ne s'enregistre ici : recharger bouclerait
+  } catch (e) {
+    return;
+  }
+  st.set("sync:rzm", 1);
+  rsRelance();
+}
+setTimeout(() => {
+  if (!st.get("sync:rzm", 0)) return;
+  st.set("sync:rzm", 0);
+  gToast("Ton compte a été réinitialisé depuis un autre appareil.");
+}, 2500);
+const rsAmis = () => {
+  const m = st.get("soc:me", null);
+  return !!(m && m.code && (st.get("sync:acc", !1) || (window.__fb && window.__fb.u) || (SO.got && SO.can)));
+};
 function rsAsk() {
   const o = document.getElementById("rsmo");
   o && o.remove();
@@ -192944,11 +193207,73 @@ function rsAsk() {
   e.setAttribute("role", "dialog");
   e.setAttribute("aria-modal", "true");
   e.innerHTML =
-    '<div class="glass sfc"><div class="pecard rsc"><small style="color:#ff9a9a">Attention</small><h2>Réinitialiser la progression ?</h2><p>Tes bulles, ton aquarium, tes jardins, tes scores et ton histoire seront effacés sur cet appareil. Cette action est définitive.' +
-    (st.get("sync:acc", !1) ? " La sauvegarde de ton compte sera remise à zéro aussi." : "") +
-    '</p><p class="kzsm">Le Poisson cristal, offert aux comptes existants, est conservé.</p><div class="rsb"><button class="btn alt" data-a="rstNo">Annuler</button><button class="btn rsd" data-a="rstGo">Oui, tout effacer</button></div></div></div>';
+    '<div class="glass sfc"><div class="pecard rsc"><small style="color:#ff9a9a">Attention</small><h2>Réinitialiser la progression ?</h2><p>Tes niveaux, tes bulles gagnées, tes aquariums, tes jardins, tes cartes, les tenues de ton Zeni, tes scores et ton histoire seront effacés. Cette action est définitive.</p>' +
+    (st.get("sync:acc", !1) ? "<p>Ton compte et tes autres appareils seront remis à zéro aussi.</p>" : "") +
+    '<p class="kzsm">Tes achats (packs, clé de Zeni et bulles achetées), tes cadeaux et tes réglages sont gardés.</p>' +
+    (rsAmis()
+      ? '<button class="tg on" role="switch" aria-checked="true" data-a="rstAm"><span>Garder mes amis<small>Avec tes discussions et ton profil Social</small></span><i></i></button>'
+      : "") +
+    '<div class="rsb"><button class="btn alt" data-a="rstNo">Annuler</button><button class="btn rsd" data-a="rstGo">Oui, tout effacer</button></div></div></div>';
   document.body.appendChild(e);
 }
+Object.assign(act, {
+  rst: () => rsAsk(),
+  rstNo: () => {
+    const m = document.getElementById("rsmo");
+    m && m.remove();
+  },
+  rstAm: () => {
+    const b = document.querySelector('#rsmo [data-a="rstAm"]');
+    b && b.setAttribute("aria-checked", b.classList.toggle("on"));
+  },
+  rstGo: () => {
+    const m = document.getElementById("rsmo"),
+      b = m && m.querySelector('[data-a="rstAm"]'),
+      amis = !b || b.classList.contains("on"),
+      lie = rsAmis(),
+      t = Date.now(),
+      moi = st.get("soc:me", null);
+    m && m.remove();
+    rc = !1;
+    if (moi && !amis) {
+      const A = st.get("cv:act", null) || {},
+        F = Object.keys(moi.fr || {}).filter((f) => moi.fr[f] > 0 || A[f]);
+      st.set("soc:cvx", [...new Set(F.concat(Object.keys(A)))].slice(0, 60));
+    }
+    quiet = !0;
+    rsVider(amis);
+    if (moi) {
+      st.set("soc:me", rsProfil(moi, t, amis));
+      st.set("zj:p", rsZeni(moi, t).v); // son prochain look sera publié, même choisi avant que Social réponde
+    }
+    /* compte connecté : la remise vaut pour tout le compte (synchronisation.js) ; sinon, cet appareil seulement :
+       il rejoindra le compte comme un appareil neuf, sans rien y effacer */
+    if (st.get("sync:acc", !1)) {
+      st.set("sync:ep", (st.get("sync:ep", 0) + 1) & 15);
+      st.set("sync:et", st.get("sync:uid", "") || 1);
+      st.set("sync:rz", [t, amis ? 1 : 0]);
+    } else st.set("sync:dev", "");
+    if (lie) {
+      st.set("soc:rz", t);
+      st.set("soc:rza", amis ? 1 : 0);
+      st.set("soc:rzl", 1);
+    }
+    st.set("sync:o", 0);
+    st.set("sync:b", 0);
+    st.set("sync:gb", SO.gt);
+    st.set("sync:g", 0);
+    st.set("buy:b", 0);
+    fl = rsBulles();
+    st.set("fl", fl);
+    apMode("reg");
+    delete mem["app:mode"];
+    try {
+      localStorage.removeItem("app:mode");
+    } catch (e) {}
+    quiet = !1;
+    rsRelance();
+  },
+});
 
 const PECT = [
     ["raieaur", "Raie aurore", 2],
@@ -209035,8 +209360,11 @@ window.SAB = () => {
       sfx(880, 0.2);
     } catch (e) {}
   };
+  let att = 0;
   const chk = async () => {
     try {
+      // un cadeau ne s'ouvre pas par-dessus une partie : il attend l'accueil (v2086, demandé)
+      if (!surAccueil()) return void (att || (att = setTimeout(() => ((att = 0), chk()), 3000)));
       const u = window.__fb && window.__fb.u;
       /* cadeaux ciblés par uid (« u », v1882 : rien de devinable dans le dépôt public) ou, avant, par l'empreinte du courriel (« h ») */
       const id = (window.__fb && window.__fb.id) || "";
@@ -211910,6 +212238,11 @@ body:has(.pg-planetes) .pntw {
 }
 .pg-planetes .bkh{margin-bottom:0}
 .pg-planetes .ttw{margin-top:0}
+/* message du bouton « Contrôles » : au-dessus des boutons du bas, sans prendre les touches */
+body:has(#plw) #gtoast {
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 232px);
+  pointer-events: none;
+}
 </style><script>// Fusion à gogo : dessin unique des fruits, objets marins et planètes (jeu + lobby)
 function plItem(c, k, md, t) {
   const P = (md === "orbite" ? PLCL : md === "eau" ? PLWC : md === "noel" ? PLXC : PLFC)[k] || ["#fff", "#999"],
@@ -212940,9 +213273,7 @@ act.plCtl = () => {
     sp && (sp.textContent = t ? "Toucher" : "Glisser");
     sv && (sv.outerHTML = `<svg class="infic" viewBox="0 0 24 24" aria-hidden="true"><path d="${t ? "M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z" : "M5 12h14M15 8l4 4-4 4M9 8l-4 4 4 4"}"/></svg>`);
   } else plHub();
-  try {
-    toast(plTap() ? "Contrôles : l’objet se place là où tu touches" : "Contrôles : glisse depuis n’importe où pour déplacer l’objet");
-  } catch (e) {}
+  gToast(plTap() ? "Contrôles : l’objet se place là où tu touches" : "Contrôles : glisse depuis n’importe où pour déplacer l’objet");
 };
 </script><style id="lobtop">/* Lobbies Fusion à gogo, Galacfish, Cuisine et Jeux de société : même barre du haut qu'en jeu (.top.stk) */
 body:not(#zz) :is(.gflt, .kzt, .sgw > .vztp) .chip {
@@ -213927,6 +214258,7 @@ body:not(#zz) .pg-scrabble .scc.pd {
     if (!apercu) { try { if (!xmasOn()) return; } catch (e) { return; } if (nouveau && nbOuv < 2) return; }
     setTimeout(function try_() {
       if (!window.TU || !TU.run) return;
+      if (!apercu && !surAccueil()) return setTimeout(try_, 1500); // jamais par-dessus une partie (v2086, demandé)
       if (TU.busy() || document.getElementById("tuc") || document.getElementById("apm") || document.getElementById("zjo")) return ++n < 6 ? setTimeout(try_, 5000) : 0;
       if (!apercu && touche()) return fin();
       fin();
@@ -221684,7 +222016,7 @@ const AQ3 = (() => {
     if (t !== tank) attach(t);
     raf = requestAnimationFrame(loop);
     /* aperçu d'adoption ouvert : le bassin, caché dessous, ne calcule plus rien */
-    if (PV || document.hidden || t.closest(".gdn") || document.getElementById("aqpp")) return void (last = 0); // v1762 : minijeu du filtre ouvert par-dessus
+    if (PV || document.hidden || t.closest(".gdn") || document.getElementById("aqpp") || document.querySelector(".clz.plein")) return void (last = 0); // v1762 : minijeu du filtre ouvert par-dessus ; v2086 : chemin des paliers
     if (doigt || agite || dirtyB) (doigt = 0), (actT = now);
     if (last && now - actT > 2500 && now - last < 1000 / 30 - 2) return;
 
@@ -251005,7 +251337,7 @@ body.calm .pou-cad {
     if (window.aqPkHas && aqPkHas("pouponniere") && !st.get("cad:pour", 0)) return void st.set("cad:pou", 2);
     /* pas par-dessus l'accueil, la fenêtre d'âge, un tutoriel ou une autre carte : on réessaie un peu plus tard */
     const gene = [...document.querySelectorAll("#famlock,.sfr,#apm,#apsc,#tubk,.aqnv,.clz-nv,.clz-vo,.clz")].some((e) => e.getClientRects().length);
-    if (!force && gene) return void setTimeout(cadeau, 4000);
+    if (!force && (gene || !surAccueil())) return void setTimeout(cadeau, gene ? 4000 : 1500); // jamais par-dessus une partie (v2086)
     const fs = (id) => {
       const f = BEB.find((x) => x.id === id);
       return f ? fishSVG(f) : "";
@@ -259308,21 +259640,16 @@ body:has(.cr.clav) #nav {
     const x = document.getElementById("crx");
     x.className = n("crx").className;
   }
-  /* hauteur : du ciel à la barre de navigation, ou au clavier quand il est ouvert */
+  /* hauteur : du ciel à la barre de navigation, ou au clavier tant qu'il est là (CLAV, shared/ui/clavier-ecran.js) */
   function caler() {
     const l = ici(),
       c = l && l.closest(".cr");
     if (!c) return;
-    const V = window.visualViewport,
-      n = document.getElementById("nav"),
-      vb = V ? V.offsetTop + V.height : innerHeight,
-      i = document.getElementById("crq"),
-      foc = document.activeElement === i;
-    foc || (caler.h = innerHeight);
-    const kb = foc && (innerHeight - vb > 120 || (caler.h || 0) - innerHeight > 120);
+    const n = document.getElementById("nav"),
+      kb = CLAV.ouvert();
     c.classList.toggle("clav", kb);
     const z = c.offsetWidth ? c.getBoundingClientRect().width / c.offsetWidth || 1 : 1,
-      bas = kb ? vb : n && !n.hidden && n.offsetHeight ? n.getBoundingClientRect().top : innerHeight,
+      bas = kb ? CLAV.bas() : n && !n.hidden && n.offsetHeight ? n.getBoundingClientRect().top : innerHeight,
       h = Math.max(240, Math.floor((bas - c.getBoundingClientRect().top) / z));
     c.style.height !== h + "px" && (c.style.height = h + "px");
   }
@@ -259345,7 +259672,7 @@ body:has(.cr.clav) #nav {
     CR.e || ((CR.e = 1), refaire(1));
     [60, 300, 700].forEach((d) => setTimeout(caler, d));
   });
-  document.addEventListener("focusout", (e) => "crq" === e.target.id && setTimeout(caler, 120));
+  document.addEventListener("focusout", (e) => "crq" === e.target.id && [120, 650].forEach((d) => setTimeout(caler, d)));
   document.addEventListener("input", (e) => {
     "crq" === e.target.id && ((CR.q = e.target.value), refaire(1));
   });
@@ -270755,9 +271082,6 @@ try {
   height: 100%;
   object-fit: contain;
 }
-.clz-it > img[data-x] {
-  visibility: hidden;
-}
 .clz-it > img.aq,
 .clz-im > img.aq {
   height: 80%;
@@ -271485,11 +271809,11 @@ try {
   height: 100%;
 }
 .clz-gl.deb .clz-fl.g,
-.clz-gl.fin .clz-fl.d {
+.clz-gl.bout .clz-fl.d {
   opacity: 0.35;
   pointer-events: none;
 }
-.clz-gl.deb.fin .clz-fs {
+.clz-gl.deb.bout .clz-fs {
   display: none;
 }
 .clz-gu h3 {
@@ -272134,6 +272458,82 @@ body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) :is(.aqpan, .chip) {
   color: var(--aqt) !important;
   text-shadow: none !important;
 }
+
+/* ---- le chemin en photos (v2086, cle-photos.js) : l'ombre et la teinte sont dans l'image, plus aucun filtre à refaire en
+   défilant. --m = marge de l'image autour de sa boîte, la même que dans BO (cle-de-zeni.js). ---- */
+.clz .ph {
+  --m: 8px;
+  position: absolute;
+  left: calc(-1 * var(--m));
+  top: calc(-1 * var(--m));
+  display: block;
+  width: calc(100% + 2 * var(--m));
+  height: calc(100% + 2 * var(--m));
+  max-width: none;
+  object-fit: fill;
+  pointer-events: none;
+}
+.clz .ph:not([src]) {
+  visibility: hidden;
+}
+.clz :is(.clz-soc, .clz-ico) > .ph {
+  --m: 2px;
+}
+.clz .clz-cad > .ph {
+  --m: 18px;
+}
+.clz .clz-ga > .ph {
+  --m: 28px;
+}
+.clz-q,
+.clz-ga {
+  position: absolute;
+  inset: 0;
+}
+/* galet du côté gratuit */
+.clz-ga {
+  left: 1%;
+  right: 1%;
+  top: auto;
+  bottom: 6px;
+  height: 27px;
+}
+.clz .clz-c.g .clz-pl::before {
+  display: none;
+}
+.clz-cad {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 44 / 48;
+}
+.clz .clz-bk .clz-ico {
+  position: relative;
+  display: block;
+}
+.clz .clz-it.nu,
+.clz .clz-it.nu > *,
+.clz .clz-gc {
+  filter: none;
+}
+.clz .clz-it.nu[aria-pressed="true"] {
+  box-shadow: 0 0 0 2.5px #fff, 0 2px 4px 2.5px #04203666;
+}
+/* plus de découpe par carte : la bande dorée prend elle-même l'arrondi du bas */
+.clz .clz-c.p {
+  overflow: visible;
+}
+.clz .clz-bk {
+  border-radius: 0 0 26px 20px / 0 0 20px 24px;
+}
+/* les décors restent toujours sur leur propre calque : en changeant de monde, le haut et le fond ne clignotent plus */
+.clz-hf i,
+.clz-fd i {
+  will-change: opacity;
+}
+body:has(> .clz.plein) .aqfs {
+  visibility: hidden;
+}
 </style><style id="aqpanc">/* Interface de l'aquarium « La pancarte » (pancarte.js, mes-aquariums.js). Couleurs --aqf, --aqo, --aqt, --aqr : cle-de-zeni.css
    (blanc nacré le jour, bleu nuit la nuit). */
 .aqfs {
@@ -272645,7 +273045,100 @@ body.calm :is(.aqan .p, .aqrr .p, .aqch, .aqct) {
 body.calm :is(.aqvg button, .aqca).shk {
   animation: none;
 }
-</style><script id="clzj">/* La clé de Zeni (v2069, demandé ; maquette validée le 22 déc. 2026) : les 50 paliers de l'aquarium en un chemin, gratuit à
+</style><script id="clzpj">/* Photos des dessins du chemin des paliers (v2086, demandé : « il y a des bugs visuels », cartes manquantes en défilant vite).
+   Les 50 rangées étaient faites de milliers de formes vectorielles avec ombres et filtres : le téléphone les redessinait à
+   chaque morceau d'écran qui entre, et n'avait pas le temps de suivre. Ici chaque dessin est composé une seule fois à sa vraie
+   taille, avec son ombre, puis gardé en image ; le défilement n'a plus que des images à poser.
+   CLEZP.dessin(x)        composition en svg, montrée en attendant la photo. x = { e élément svg, l, h boîte en px, m marge autour,
+                          fit "" (entier, centré) | "bas" (entier, posé en bas) | "tout" (étiré), hors 1 = ce qui dépasse du cadre
+                          est montré, ombre [décalage, flou, opacité], teinte 1 = sous cloche, un peu plus terne }
+   CLEZP.photo(cle, f)    adresse de la photo si elle est prête, sinon "" ; demande(cle, f, pret, tot) la met en file :
+                          f() rend x, pret(adresse) est appelé une fois, tot = 1 passe avant les autres
+   CLEZP.bouge()          le doigt défile : on attend qu'il s'arrête avant de continuer */
+const CLEZP = (() => {
+  const PH = {}, // clé → adresse de la photo
+    EN = new Set(), // clés en file ou en cours
+    RATE = new Set(), // photo impossible : le dessin reste
+    F = [];
+  let occ = 0,
+    der = 0,
+    actif = () => !1;
+  const dpr = () => Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  function dessin(x) {
+    const { l, h, m = 0 } = x,
+      W = l + 2 * m,
+      H = h + 2 * m,
+      z = dpr(),
+      e = x.e.cloneNode(!0),
+      A = { x: m, y: m, width: l, height: h, preserveAspectRatio: { bas: "xMidYMax meet", tout: "none" }[x.fit] || "xMidYMid meet", overflow: x.hors ? "visible" : "hidden" };
+    for (const k in A) e.setAttribute(k, A[k]);
+    ["class", "style", "aria-hidden"].forEach((k) => e.removeAttribute(k));
+    let f = "";
+    x.teinte &&
+      (f += '<feColorMatrix type="saturate" values=".85"/><feComponentTransfer><feFuncR type="linear" slope=".93"/><feFuncG type="linear" slope=".93"/><feFuncB type="linear" slope=".93"/></feComponentTransfer>');
+    x.ombre && (f += `<feDropShadow dx="0" dy="${x.ombre[0]}" stdDeviation="${x.ombre[1]}" flood-color="${x.ombre[3] || "#042036"}" flood-opacity="${x.ombre[2]}"/>`);
+    const s = new XMLSerializer().serializeToString(e);
+    return (
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${(W * z).toFixed(2)}" height="${(H * z).toFixed(2)}" viewBox="0 0 ${W} ${H}">` +
+      (f ? `<filter id="clzf" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}" color-interpolation-filters="sRGB">${f}</filter><g filter="url(#clzf)">${s}</g>` : s) +
+      "</svg>"
+    );
+  }
+  const adresse = (x) => "data:image/svg+xml," + encodeURIComponent(dessin(x));
+  async function faire(cle, x) {
+    const im = new Image(),
+      z = dpr(),
+      m = 2 * (x.m || 0),
+      c = document.createElement("canvas");
+    im.src = adresse(x);
+    await im.decode();
+    c.width = Math.max(1, Math.round((x.l + m) * z));
+    c.height = Math.max(1, Math.round((x.h + m) * z));
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    const b = await new Promise((r) => c.toBlob(r, "image/webp", 0.95));
+    if (!b || !b.size) throw 0;
+    return (PH[cle] = URL.createObjectURL(b));
+  }
+  /* un moment libre, jamais pendant que la liste défile */
+  const libre = () =>
+    new Promise((r) => {
+      const v = () => (Date.now() - der < 180 ? setTimeout(v, 190) : window.requestIdleCallback ? requestIdleCallback(() => (Date.now() - der < 180 ? v() : r()), { timeout: 500 }) : setTimeout(r, 16));
+      v();
+    });
+  async function tourner() {
+    if (occ) return;
+    occ = 1;
+    while (F.length && actif()) {
+      F[0].tot || (await libre());
+      if (!F.length || !actif()) break;
+      const t = F.shift();
+      try {
+        const a = t.fond ? t.f() : PH[t.cle] || (await faire(t.cle, t.f()));
+        t.pret && t.pret(a);
+      } catch (e) {
+        RATE.add(t.cle);
+      }
+      EN.delete(t.cle);
+    }
+    occ = 0;
+  }
+  function demande(cle, f, pret, o = {}) {
+    if (EN.has(cle) || RATE.has(cle)) return;
+    EN.add(cle);
+    F.push({ cle, f, pret, tot: o.tot, fond: o.fond });
+  }
+  return {
+    dessin,
+    adresse,
+    photo: (cle) => PH[cle] || "",
+    demande,
+    /* oui() = l'écran est encore là ; sinon la file s'arrête */
+    lancer: (oui) => ((actif = oui), tourner()),
+    vider: () => ((F.length = 0), EN.clear()),
+    bouge: () => (der = Date.now()),
+  };
+})();
+</script><script id="clzj">/* La clé de Zeni (v2069, demandé ; maquette validée le 22 déc. 2026) : les 50 paliers de l'aquarium en un chemin, gratuit à
    gauche, avec la clé à droite. Pas de date limite. Ouvert par le bouton du palier en haut de l'aquarium (act.aqxpt).
    - Gratuit : poisson, un décor sur deux (tableau CHEMIN de niveaux-xp.js), bouteille, aquariums,
      décors spéciaux et objets de Zeni. Avec la clé : l'autre décor (à acheter en bulles), des bulles (100 par palier, 200 tous
@@ -272719,18 +273212,24 @@ const CLEZ = (() => {
   }
 
   /* ---------- images : les dessins de l'app en <img> (rien ne s'anime, et le défilement reste fluide) ---------- */
-  const IMG = {};
+  const IMG = {},
+    BRU = {};
+  /* le dessin lui-même, sans variables de couleur ; erreur s'il n'existe pas */
+  const brut = (cle, f) => {
+    if (BRU[cle]) return BRU[cle];
+    const d = document.createElement("div");
+    d.innerHTML = f();
+    const e = d.querySelector("svg");
+    e.querySelectorAll('[fill*="var("],[stroke*="var("]').forEach((x) => ["fill", "stroke"].forEach((a) => /var\(/.test(x.getAttribute(a) || "") && x.setAttribute(a, "#888")));
+    const w = (e.getAttribute("viewBox") || "0 0 100 100").split(/[\s,]+/);
+    (e.setAttribute("width", 3 * w[2]), e.setAttribute("height", 3 * w[3]), e.removeAttribute("style"));
+    return (BRU[cle] = e);
+  };
   const uri = (cle, f) => {
     if (IMG[cle]) return IMG[cle];
     let s = "";
     try {
-      const d = document.createElement("div");
-      d.innerHTML = f();
-      const e = d.querySelector("svg");
-      e.querySelectorAll('[fill*="var("],[stroke*="var("]').forEach((x) => ["fill", "stroke"].forEach((a) => /var\(/.test(x.getAttribute(a) || "") && x.setAttribute(a, "#888")));
-      const w = (e.getAttribute("viewBox") || "0 0 100 100").split(/[\s,]+/);
-      (e.setAttribute("width", 3 * w[2]), e.setAttribute("height", 3 * w[3]), e.removeAttribute("style"));
-      s = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(e));
+      s = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(brut(cle, f)));
     } catch (x) {}
     return (IMG[cle] = s);
   };
@@ -272742,17 +273241,18 @@ const CLEZ = (() => {
     }
     return s.replace(/viewBox="[^"]+"/, `viewBox="${vb}"`).replace(/<path class="qzsp[\s\S]*?\/>/g, "");
   };
-  const src = (x) =>
-    uri(x.k + ":" + x.id, () => {
-      if ("f" === x.k) return fishSVG(FISH.find((f) => f.id === x.id));
-      if ("t" === x.k) return CTART["bouteille-" + x.id + "-mer"];
-      if ("z" === x.k) {
-        const o = ZJ.de(x.id);
-        return zeni({ [o.k]: o.v }, "-32 -70 64 72");
-      }
-      const d = deco(x.id);
-      return `<svg viewBox="${d.vb || "0 0 100 100"}">${d.svg}</svg>`;
-    });
+  const dess = (x) => {
+    if ("f" === x.k) return fishSVG(FISH.find((f) => f.id === x.id));
+    if ("t" === x.k) return CTART["bouteille-" + x.id + "-mer"];
+    if ("b" === x.k) return D.seau(+x.id);
+    if ("z" === x.k) {
+      const o = ZJ.de(x.id);
+      return zeni({ [o.k]: o.v }, "-32 -70 64 72");
+    }
+    const d = deco(x.id);
+    return `<svg viewBox="${d.vb || "0 0 100 100"}">${d.svg}</svg>`;
+  };
+  const src = (x) => uri(x.k + ":" + x.id, () => dess(x));
   const VG = {};
   const vig = (v) => {
     try {
@@ -272774,8 +273274,69 @@ const CLEZ = (() => {
     }
     return FD[i] ? `url(${FD[i]})` : "none";
   };
-  const art = (x, vite) =>
-    "b" === x.k ? D.seau(x.id) : "a" === x.k ? `<img class="aq" alt="" src="${vig(x.id)}">` : `<img alt="" ${vite ? `src="${src(x)}"` : `data-x="${x.k}:${x.id}"`}>`;
+  const art = (x) => ("b" === x.k ? D.seau(x.id) : `<img ${"a" === x.k ? 'class="aq" ' : ""}alt="" src="${"a" === x.k ? vig(x.id) : src(x)}">`);
+
+  /* ---------- le chemin : que des photos (cle-photos.js), pour que rien ne manque quand il défile vite ---------- */
+  /* une image du chemin : q = le dessin (« d:phare », « soc »…), b = sa boîte (côté, genre, « 2 » avec une tenue, « ! » sous cloche) */
+  const pho = (q, b) => `<img class="ph" alt="" decoding="sync" data-p="${q}|${b || q}">`;
+  const coq = (L, k) => D.coq(L, k).replace(/<svg[\s\S]*<\/svg>/, `<i class="clz-q">${pho("coq-" + k)}</i>`);
+  /* marge m (la même que --m dans cle-de-zeni.css), ombre [décalage, flou, opacité, couleur] */
+  const COQ = { m: 8, hors: 1, ombre: [1, 2, 0.35, "#00143c"] },
+    BO = {
+      soc: { m: 2, hors: 1, fit: "tout" },
+      clo: { m: 2, hors: 1, fit: "tout" },
+      gal: { m: 28, hors: 1, fit: "tout" },
+      cad: { m: 18, hors: 1, ombre: [3, 5, 0.8, "#021a2e"] },
+      ico: { m: 2, hors: 1 },
+      "coq-f": COQ,
+      "coq-i": COQ,
+      "coq-v": COQ,
+    };
+  /* galet du côté gratuit : l'ovale et ses deux ombres, à la taille de la boîte */
+  const gal = (l, h) => {
+    const o = (y, r) => `<ellipse cx="50" cy="${h / 2 + y}" rx="50" ry="${h / 2}" ${r}/>`;
+    return `<svg viewBox="0 0 100 ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a6efe9"/><stop offset="1" stop-color="#4fb9c4"/></linearGradient><filter id="f" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="${600 / l} 6"/></filter></defs>${o(10, 'fill="#042036" fill-opacity=".4" filter="url(#f)"')}${o(6, 'fill="#2a7f93"')}${o(0, 'fill="url(#g)"')}</svg>`;
+  };
+  const compo = (c) => {
+    const [q, b] = c.split("|"),
+      t = P.tb[b],
+      f = { soc: () => D.soc, clo: () => D.clo, cad: () => D.cad, ico: D.ico, gal: () => gal(t.l, t.h) }[q] || (/^coq-/.test(q) ? () => D.coq("", q[4]) : () => dess({ k: q[0], id: q.slice(2) }));
+    return { e: brut("gal" === q ? "gal" + t.l + "x" + t.h : q, f), l: t.l, h: t.h, ...(BO[b] || { m: 8, ombre: [2, 2, 0.4], fit: "p" === b[0] ? "bas" : "", teinte: b.endsWith("!") }) };
+  };
+  const DES = {};
+  const cleP = (c) => {
+    const t = P.tb[c.split("|")[1]];
+    return `${c}@${t.l}x${t.h}@${window.devicePixelRatio || 1}`;
+  };
+  const poser = (c, a) => P && a && (P.im.get(c) || []).forEach((i) => (i.src = a));
+  /* une rangée approche avant que ses photos soient prêtes : ses dessins, comme avant */
+  const garnir = (l) =>
+    l.querySelectorAll("img.ph:not([src])").forEach((i) => {
+      const k = cleP(i.dataset.p);
+      try {
+        i.src = CLEZP.photo(k) || DES[k] || (DES[k] = CLEZP.adresse(compo(i.dataset.p)));
+      } catch (x) {}
+    });
+  /* tout le chemin en photos, en partant du palier du joueur ; gardées jusqu'à la fermeture de l'app */
+  function photos(N) {
+    const o = P.o,
+      dem = (c, tot) => {
+        const k = cleP(c),
+          a = CLEZP.photo(k);
+        a ? poser(c, a) : CLEZP.demande(k, () => compo(c), (u) => (poser(c, u), delete DES[k]), { tot });
+      };
+    CLEZP.vider();
+    P.im.forEach((t, c) => t.length > 5 && dem(c, 1));
+    P.rg
+      .slice()
+      .sort((a, b) => Math.abs(a.dataset.li - N) - Math.abs(b.dataset.li - N))
+      .forEach((l, i) => {
+        new Set([...l.querySelectorAll("img.ph")].map((x) => x.dataset.p)).forEach((c) => dem(c));
+        /* les fonds des autres mondes, avant d'y arriver */
+        9 === i && MONDES.forEach((_, m) => CLEZP.demande("fond" + m, () => P && peindre(m), null, { fond: 1 }));
+      });
+    CLEZP.lancer(() => !!P && P.o === o);
+  }
 
   /* ---------- la clé est à lui : bulles et tenues ---------- */
   function crediter() {
@@ -272833,18 +273394,20 @@ const CLEZ = (() => {
       const bloc = "p" === k && !a,
         /* sur le plateau : quatre objets au plus, un seul en haut à droite */
         vu = n[k].filter((x, i, t) => !["x", "a", "z"].includes(x.k) || i === t.findIndex((y) => ["x", "a", "z"].includes(y.k))),
-        it = (x) => `<button type="button" class="clz-it k-${"a" === x.k ? "x" : x.k}" data-c="it" data-l="${L}" data-k="${k}" data-i="${n[k].indexOf(x)}" aria-pressed="false" aria-label="${T(x.n)}">${art(x)}</button>`;
+        /* boîte de l'image : voir compo ; l'aquarium d'un palier est déjà une image */
+        bo = (x) => `${k}-${x.k}${"p" === k && vu.some((y) => "z" === y.k) ? 2 : ""}${bloc ? "!" : ""}`,
+        it = (x) => `<button type="button" class="clz-it k-${"a" === x.k ? "x" : x.k + " nu"}" data-c="it" data-l="${L}" data-k="${k}" data-i="${n[k].indexOf(x)}" aria-pressed="false" aria-label="${T(x.n)}">${"a" === x.k ? art(x) : pho(x.k + ":" + x.id, bo(x))}</button>`;
       return (
-        `<div class="clz-c ${k}${bloc ? " ferme" : ""}"><div class="clz-pl">${"p" === k ? D.soc : ""}${vu.map(it).join("")}${L <= N && !bloc ? `<i class="clz-ok${"p" === k ? " o" : ""}">${OK}</i>` : ""}` +
-        (bloc ? `${D.clo}<button type="button" class="clz-gc" data-c="pop" aria-label="${T("S’ouvre avec la clé de Zeni")}">${D.cad}</button>` : "") +
+        `<div class="clz-c ${k}${bloc ? " ferme" : ""}"><div class="clz-pl">${"p" === k ? `<span class="clz-soc">${pho("soc")}</span>` : `<span class="clz-ga">${pho("gal")}</span>`}${vu.map(it).join("")}${L <= N && !bloc ? `<i class="clz-ok${"p" === k ? " o" : ""}">${OK}</i>` : ""}` +
+        (bloc ? `<span class="clz-soc clz-clo">${pho("clo")}</span><button type="button" class="clz-gc" data-c="pop" aria-label="${T("S’ouvre avec la clé de Zeni")}"><span class="clz-cad">${pho("cad")}</span></button>` : "") +
         `</div><ul>${n[k].map((x) => `<li>${T(x.n)}${bloc && "d" === x.k && aDeco(x.id) ? ` <em>${T("à toi")}</em>` : ""}</li>`).join("")}</ul>` +
-        (bloc ? `<button type="button" class="clz-bk" data-c="pop">${D.ico()}<span>${T(L <= N ? "T’attend déjà" : "Avec la clé")}</span></button>` : "") +
+        (bloc ? `<button type="button" class="clz-bk" data-c="pop"><i class="clz-ico">${pho("ico")}</i><span>${T(L <= N ? "T’attend déjà" : "Avec la clé")}</span></button>` : "") +
         "</div>"
       );
     };
     return (
       (1 === L % 10 ? `<h3 class="clz-lieu">${T(MONDES[mo(L)])}</h3>` : "") +
-      `<div class="clz-li ${et}" data-li="${L}">${cote("g")}<div class="clz-no">${D.coq(L, et)}</div>${cote("p")}</div>`
+      `<div class="clz-li ${et}" data-li="${L}">${cote("g")}<div class="clz-no">${coq(L, et)}</div>${cote("p")}</div>`
     );
   }
   function barre() {
@@ -272868,21 +273431,26 @@ const CLEZ = (() => {
     q$(".clz-ht").innerHTML = `${D.coq(n.L)}<div class="clz-mi"><h2 id="clzh">${T("Palier {n}", { n: n.L })}</h2><div class="clz-co" aria-hidden="true">${perles}</div><span>${nb(Math.floor(Math.min(n.dans, n.besoin)))} / ${nb(n.besoin)} XP</span></div>${n.L < NMAX ? D.coq(n.L + 1, "v") : "<span></span>"}<button type="button" class="clz-x" data-c="x" aria-label="${T("Fermer")}">${X}</button>`;
     q$(".clz-te").innerHTML = `<div class="g">${D.galet}<b>${T("Gratuit")}</b></div><button type="button" class="p" data-c="${aLui() ? "sel0" : "pop"}">${D.etiq(262, T("Clé de Zeni"))}</button>`;
   }
+  /* décor du monde m, derrière la liste et derrière le haut */
+  const peindre = (m) =>
+    P.fd.forEach((f, haut) => {
+      const i = f.children[m];
+      i.style.backgroundImage || (i.style.backgroundImage = haut ? `url(${vig("abcde"[m])})` : fond(m, 1));
+    });
   function monde() {
     if (!P) return;
-    const de = q$(".clz-de"),
-      y = de.scrollTop + de.clientHeight * 0.55;
+    const de = P.de,
+      y = de.scrollTop + de.clientHeight * 0.55,
+      H = de.scrollHeight;
+    /* places des rangées : relues seulement si la liste a changé de hauteur */
+    P.H === H || ((P.H = H), (P.y = P.rg.map((l) => l.offsetTop)));
     let L = 1;
-    P.o.querySelectorAll("[data-li]").forEach((l) => l.offsetTop <= y && (L = +l.dataset.li));
+    P.y.forEach((t, i) => t <= y && (L = i + 1));
     const m = mo(L);
     if (m === P.m) return;
     P.m = m;
-    P.o.querySelectorAll(".clz-fd,.clz-hf").forEach((f) => {
-      const haut = f.classList.contains("clz-hf"),
-        i = f.children[m];
-      i.style.backgroundImage || (i.style.backgroundImage = haut ? `url(${vig("abcde"[m])})` : fond(m, 1));
-      [...f.children].forEach((e, j) => e.classList.toggle("on", j === m));
-    });
+    peindre(m);
+    P.fd.forEach((f) => [...f.children].forEach((e, j) => e.classList.toggle("on", j === m)));
   }
   function dessiner(saut) {
     const N = AQXP.niveau().L,
@@ -272892,21 +273460,32 @@ const CLEZ = (() => {
     let h = "";
     for (let L = 1; L <= NMAX; L++) h += rangee(L, N);
     q$(".clz-l").innerHTML = h;
+    P.rg = [...P.o.querySelectorAll("[data-li]")];
+    P.H = 0;
+    P.w = innerWidth;
+    P.im = new Map();
+    P.tb = {};
+    P.o.querySelectorAll("img.ph").forEach((i) => {
+      const c = i.dataset.p,
+        b = c.split("|")[1];
+      P.im.has(c) || P.im.set(c, []);
+      P.im.get(c).push(i);
+      if (P.tb[b]) return;
+      const r = i.parentNode.getBoundingClientRect();
+      P.tb[b] = { l: +(r.width || 80).toFixed(2), h: +(r.height || 60).toFixed(2) };
+    });
     P.obs && P.obs.disconnect();
     P.obs = new IntersectionObserver(
       (E) =>
         E.forEach((e) => {
-          if (!e.isIntersecting) return;
-          P && P.obs.unobserve(e.target);
-          e.target.querySelectorAll("img[data-x]").forEach((i) => {
-            const [k, id] = i.dataset.x.split(":");
-            i.src = src({ k, id });
-            i.removeAttribute("data-x");
-          });
+          if (!e.isIntersecting || !P) return;
+          P.obs.unobserve(e.target);
+          garnir(e.target);
         }),
       { root: de, rootMargin: "500px 0px" },
     );
-    P.o.querySelectorAll("[data-li]").forEach((l) => P.obs.observe(l));
+    P.rg.forEach((l) => P.obs.observe(l));
+    photos(N);
     barre();
     de.scrollTop = saut ? q$(`[data-li="${N}"]`).offsetTop - 8 : y;
     P.m = -1;
@@ -272927,11 +273506,17 @@ const CLEZ = (() => {
     const five = "<i></i>".repeat(5);
     o.innerHTML = `<div class="clz-hd"><div class="clz-hf" aria-hidden="true">${five}</div><div class="clz-ht"></div><div class="clz-te"></div></div><div class="clz-bo"><div class="clz-fd" aria-hidden="true">${five}</div><div class="clz-de" tabindex="0" aria-label="${T("Récompenses des paliers")}"><div class="clz-l"></div></div></div><div class="clz-bb" aria-live="polite"></div>`;
     document.body.appendChild(o);
-    P = { o, sel: null, m: -1 };
+    P = { o, sel: null, m: -1, de: o.querySelector(".clz-de"), fd: [o.querySelector(".clz-fd"), o.querySelector(".clz-hf")] };
     crediter();
     dessiner(1);
     let r = 0;
-    q$(".clz-de").addEventListener("scroll", () => r || (r = requestAnimationFrame(() => ((r = 0), monde()))), { passive: true });
+    P.de.addEventListener("scroll", () => (CLEZP.bouge(), r || (r = requestAnimationFrame(() => ((r = 0), monde())))), { passive: true });
+    /* téléphone tourné : les photos sont refaites à la nouvelle taille */
+    let t = 0;
+    P.rs = () => (clearTimeout(t), (t = setTimeout(() => P && P.o === o && P.w !== innerWidth && dessiner(), 200)));
+    addEventListener("resize", P.rs);
+    /* une fois la page en place, l'aquarium caché dessous n'est plus dessiné (scene-3d.js et .plein dans la feuille de style) */
+    setTimeout(() => P && P.o === o && o.classList.add("plein"), 520);
     o.addEventListener("click", clic);
     o.addEventListener("keydown", (e) => "Escape" === e.key && (e.stopPropagation(), fermer()));
     retour(o, fermer);
@@ -272942,9 +273527,11 @@ const CLEZ = (() => {
     if (!P) return;
     const o = P.o;
     P.obs && P.obs.disconnect();
+    removeEventListener("resize", P.rs);
     P = null;
+    CLEZP.vider();
     rendre(o);
-    o.classList.remove("on");
+    o.classList.remove("on", "plein");
     setTimeout(() => o.remove(), 460);
   }
   /* montrer un objet là où il se trouve : boutique, « Chez Zeni », « Mes aquariums » */
@@ -273073,7 +273660,8 @@ const CLEZ = (() => {
       const r = g.querySelector(".clz-rg"),
         v = () => {
           g.classList.toggle("deb", r.scrollLeft < 6);
-          g.classList.toggle("fin", r.scrollLeft + r.clientWidth > r.scrollWidth - 6);
+          /* « fin » est déjà le fondu d'arrivée de l'app (apparence-2.css) : la rangée disparaissait et revenait */
+          g.classList.toggle("bout", r.scrollLeft + r.clientWidth > r.scrollWidth - 6);
         };
       let x = null,
         s0 = 0;

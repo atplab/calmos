@@ -206,10 +206,14 @@ Object.assign(LANGUES.en.mots, {
   "Modifier ou retirer ton consentement": "Change or withdraw your consent",
   "Réinitialiser la progression": "Reset progress",
   "Réinitialiser la progression ?": "Reset progress?",
-  "La sauvegarde de ton compte sera remise à zéro aussi.": "Your account’s save will be reset too.",
-  "Tes bulles, ton aquarium, tes jardins, tes scores et ton histoire seront effacés sur cet appareil. Cette action est définitive.":
-    "Your bubbles, aquarium, gardens, scores and story will be erased on this device. This can’t be undone.",
-  "Le Poisson cristal, offert aux comptes existants, est conservé.": "The Crystal Fish, given to existing accounts, is kept.",
+  "Tes niveaux, tes bulles gagnées, tes aquariums, tes jardins, tes cartes, les tenues de ton Zeni, tes scores et ton histoire seront effacés. Cette action est définitive.":
+    "Your levels, earned bubbles, aquariums, gardens, cards, Zeni’s outfits, scores and story will be erased. This can’t be undone.",
+  "Ton compte et tes autres appareils seront remis à zéro aussi.": "Your account and your other devices will be reset too.",
+  "Tes achats (packs, clé de Zeni et bulles achetées), tes cadeaux et tes réglages sont gardés.":
+    "Your purchases (packs, Zeni’s Key and bought bubbles), your gifts and your settings are kept.",
+  "Garder mes amis": "Keep my friends",
+  "Avec tes discussions et ton profil Social": "Along with your chats and your Social profile",
+  "Ton compte a été réinitialisé depuis un autre appareil.": "Your account was reset from another device.",
   "Oui, tout effacer": "Yes, erase everything",
   "Confirmer ({n})": "Confirm ({n})",
   "Confirmer la suppression": "Confirm deletion",

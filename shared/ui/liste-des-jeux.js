@@ -75,6 +75,9 @@ const gCv = (t) => {
   if (!g) return "";
   return `<svg class="gpt" aria-hidden="true"><defs><pattern id="gp-${t.id}" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><g transform="translate(4 4) scale(.5)">${g}</g></pattern></defs><rect width="100%" height="100%" fill="url(#gp-${t.id})"/></svg><span class="gsh" aria-hidden="true"></span><span class="gmd" aria-hidden="true"><svg viewBox="0 0 64 64">${g}</svg></span>`;
 };
+/* le joueur est sur l'accueil (liste des jeux), pas dans une partie ni une autre page : les fenêtres qui s'ouvrent
+   toutes seules (visite de Noël, cadeaux) attendent ce moment (v2086, demandé) */
+const surAccueil = () => null === cur && !!document.querySelector("#app .tile");
 function home() {
   (nv("games"), (cur = null), (origin = "home"), (wdBuf = ""), (wdPop = -1), (wdLock = !1), (wdM = ""));
   const e = favs(),

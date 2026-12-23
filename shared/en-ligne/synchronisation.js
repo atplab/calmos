@@ -371,17 +371,8 @@ function fvMerge(e, t, tous) {
 function applyState(e) {
   quiet = !0;
   try {
-    if (e.rep) {
-      const e = /^(c|d|p):|^(aq|fav|wd|sty|sty:i|ct:e)$/;
-      try {
-        Object.keys(localStorage)
-          .filter((t) => e.test(t))
-          .forEach((e) => localStorage.removeItem(e));
-      } catch (e) {}
-      Object.keys(mem)
-        .filter((t) => e.test(t))
-        .forEach((e) => delete mem[e]);
-    }
+    // remise à zéro faite sur un autre appareil : même ménage qu'ici (reinitialiser.js)
+    if (e.rep) rsVider(e.amis);
     (G.forEach((t, a) =>
       e.lv[a].forEach((e, a) => {
         e && st.set("c:" + t.id + ":" + a, !0);
@@ -555,6 +546,7 @@ function onSnap(e) {
     st.set("sync:ep", a);
     st.set("sync:gb", Math.max(0, ...o.map((e) => +e.gb || 0)));
     st.set("buy:b", Math.max(0, ...o.map((e) => +e.bb || 0)));
+    st.set("sync:rz", rsRz(o));
     quiet = !1;
   }
   let n = a;
@@ -597,13 +589,24 @@ function onSnap(e) {
         ),
       ]),
     );
-  l &&
-    (st.set("sync:gb", Math.max(0, ...o.map((e) => +e.gb || 0))),
-    st.set("sync:g", 0),
-    st.set("sync:b", 0),
-    st.set("buy:b", Math.max(0, ...o.map((e) => +e.bb || 0))),
-    st.set("buy:c", 0));
-  const d = Math.max(0, Math.min(1e8, l ? i : r.fl + (i - st.get("sync:o", 0)))),
+  /* rz = [heure de la remise, 1 si les amis sont gardés] (absent : remise faite par une ancienne version, amis gardés) */
+  const rz = l ? rsRz(o) : null,
+    amis = !(rz && !rz[1]);
+  if (l) {
+    st.set("sync:gb", Math.max(0, ...o.map((e) => +e.gb || 0)));
+    st.set("sync:g", 0);
+    st.set("sync:b", 0);
+    st.set("buy:b", Math.max(0, ...o.map((e) => +e.bb || 0)));
+    st.set("sync:rz", rz);
+    if (rz) {
+      const me = st.get("soc:me", null);
+      st.set("soc:rz", rz[0]);
+      st.set("soc:rza", amis ? 1 : 0);
+      st.set("soc:rzl", 1);
+      me && st.set("soc:me", rsProfil(me, rz[0], amis));
+    }
+  }
+  const d = Math.max(0, Math.min(1e8, l ? i + rsBulles() : r.fl + (i - st.get("sync:o", 0)))),
     // aquariums reçus ; « av » = document d'une version qui garde les copies et les drapeaux de réserve
     AQ = (c) => o.map((e) => (e.av || !e[c] || "object" != typeof e[c] ? e[c] : { ...e[c], _anc: 1 })),
     pareil = (x, k) => JSON.stringify(x) === JSON.stringify(aqMerge(st.get(k, null), [])),
@@ -626,7 +629,7 @@ function onSnap(e) {
     ),
     pe = (() => {
       try {
-        const q = st.get("pe:seen", []),
+        const q = l ? [] : st.get("pe:seen", []),
           a = Array.isArray(q) ? q.filter((e) => "string" == typeof e) : [],
           b = a.slice();
         o.forEach(
@@ -650,7 +653,7 @@ function onSnap(e) {
         return null;
       }
     })(),
-    m = { ep: n, fl: d, lv: c, lm, rep: l, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe, ct };
+    m = { ep: n, fl: d, lv: c, lm, rep: l, amis, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe, ct };
   ((!l &&
     same(m, r) &&
     pareil(f, "aq") &&
@@ -684,6 +687,7 @@ function onSnap(e) {
   (Sy.synced ||
     ((Sy.synced = !0), moi && (Sy.lastK = syCle(moi)), push()),
     sRefresh());
+  l && rsSuivi(n);
 }
 /* Un envoi = une écriture Firebase. App ouverte : au plus un toutes les 15 min, et seulement si quelque chose a changé ;
    sinon à la mise en arrière-plan ou à la fermeture (flushPush). App coupée net : rien n'est perdu, tout est dans
@@ -738,6 +742,8 @@ async function push() {
   a > 0 && (t.gb = a);
   const s = +st.get("buy:b", 0) || 0;
   s > 0 && (t.bb = s);
+  const z = st.get("sync:rz", null);
+  Array.isArray(z) && (t.rz = z);
   const n = st.get("aq", null),
     o = st.get("fav", null),
     i = wdClean(st.get("wd", null));

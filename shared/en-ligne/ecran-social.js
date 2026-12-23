@@ -187,7 +187,7 @@ document.addEventListener("input", (e) => {
   "soc-cvin" === e.target.id && (SO.cvIn = e.target.value);
 });
 document.addEventListener("mousedown", (e) => {
-  e.target.closest && e.target.closest(".cvsend") && e.preventDefault();
+  e.target.closest && e.target.closest(".cvsend, .pt-cvsend") && e.preventDefault(); // le champ garde le focus : le clavier reste ouvert
 });
 document.addEventListener("keydown", (e) => {
   "soc-cvin" === e.target.id && "Enter" === e.key && (e.preventDefault(), act.cvSendB && act.cvSendB());
@@ -203,9 +203,10 @@ document.addEventListener("keydown", (e) => {
       const r = R();
       if (!r) return;
       Math.abs(scrollY - y) > 1 && window.scrollTo(0, y);
-      const vh = V ? V.height : innerHeight,
-        ot = V ? V.offsetTop : 0,
-        d = Math.min(0, Math.round(ot + vh - r.offsetHeight - 8 - (r._b - scrollY)));
+      /* place naturelle du champ, relue à chaque fois : si la page a déjà été raccourcie, il n'y a rien à remonter */
+      const n = r.getBoundingClientRect().top - (r._d || 0),
+        d = Math.min(0, Math.round(CLAV.bas() - r.offsetHeight - 8 - n));
+      r._d = d;
       r.style.transform = d ? `translateY(${d}px)` : "";
     },
     loop = (t) => {
@@ -222,7 +223,7 @@ document.addEventListener("keydown", (e) => {
         (on = 1),
         b && (b.style.minHeight = b.offsetHeight + "px"),
         (r.style.transform = ""),
-        (r._b = r.getBoundingClientRect().top + scrollY),
+        (r._d = 0),
         r.classList.add("cvfx"),
         pos(),
         cancelAnimationFrame(raf),

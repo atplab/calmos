@@ -692,9 +692,12 @@ function pCuis(e) {
       if (i) return;
       const e = y();
       if (!e) return msg("Tout est en route : patiente un instant.");
-      spend(PXI) && ((o = e), v());
+      // redemandé sans avoir rien fait : le même indice, gratuit (v2086, demandé)
+      const k = e + JSON.stringify([n.pl, n.sv, n.seat.map((c) => c && [c.lk, c.got])]);
+      (HI === k || spend(PXI)) && ((HI = k), (o = e), v());
     },
   });
+  let HI = ""; // dernier indice payé, avec l'état du comptoir
   const y = () => {
     const e = n.seat
       .map((e, t) => e && "wait" === e.st && { c: e, i: t })

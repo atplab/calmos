@@ -167,3 +167,8 @@ body:has(.pg-planetes) .pntw {
 }
 .pg-planetes .bkh{margin-bottom:0}
 .pg-planetes .ttw{margin-top:0}
+/* message du bouton « Contrôles » : au-dessus des boutons du bas, sans prendre les touches */
+body:has(#plw) #gtoast {
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 232px);
+  pointer-events: none;
+}

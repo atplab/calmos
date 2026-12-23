@@ -430,7 +430,9 @@ function socZeni(e) {
 }
 function socMine() {
   if (!SO.got || "na" === SO.st) return;
-  const e = socMerge(SO.R, st.get("soc:me", null));
+  /* profil en ligne d'avant une remise à zéro : on le nettoie comme celui d'ici, sinon tout reviendrait (reinitialiser.js) */
+  const vx = rsVieux(SO.R),
+    e = socMerge(vx ? rsProfil(SO.R, st.get("soc:rz", 0), st.get("soc:rza", 1)) : SO.R, st.get("soc:me", null));
   if (SO.got) {
     ((e.g = Object.assign(socProgFus(socProg(), e.g), { t: Date.now() })), (e.w = socWord()),
       (e.wy = socWordY()), (e.q = socAq()), (e.qs = socAqs()));
@@ -470,7 +472,7 @@ function socMine() {
     (e.name || (e.name = "Veilleur " + (100 + Math.floor(900 * Math.random()))),
     st.set("soc:me", e),
     st.set("soc:on", !0),
-    SO.can && socKey(e) !== SO.rk && (socKeyP(e) !== SO.rk2 ? socLater() : socPlusTard()));
+    SO.can && socKey(e) !== SO.rk && (vx || socKeyP(e) !== SO.rk2 ? socLater() : socPlusTard()));
 }
 function socCredit() {
   if (!SO.got) return 0;
@@ -542,6 +544,7 @@ function socSnap(e) {
     (SO.gt = o),
     st.set("soc:gt", o),
     socMine(),
+    rsApres(),
     socCredit(),
     socOn())
   ) {
