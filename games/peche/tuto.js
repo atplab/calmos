@@ -30,6 +30,7 @@
         },
         until: () => st_() !== "idle",
         t: "Touche le lac pour <b>lancer</b> ta ligne.",
+        pc: "Clique sur le lac pour <b>lancer</b> ta ligne, ou appuie sur <b>Espace</b>.",
       },
       {
         play: 1,
@@ -46,11 +47,13 @@
         cible: () => (st_() === "bite" ? centre(q("#pebt")) : null),
         until: () => st_() === "reel" || st_() === "idle",
         t: "<b>Ça mord !</b> Touche vite pour ferrer.",
+        pc: "<b>Ça mord !</b> Clique vite, ou appuie sur Espace, pour ferrer.",
       },
       {
         sel: ".pehud",
         skip: () => st_() !== "reel",
         t: "Ferré ! <b>Maintiens</b> le bouton pour remonter. Quand le poisson <b>tire</b>, relâche un peu.",
+        pc: "Ferré ! <b>Maintiens</b> Espace (ou le bouton) pour remonter. Quand le poisson <b>tire</b>, relâche un peu.",
       },
       {
         play: 1,

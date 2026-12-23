@@ -38,6 +38,7 @@
         trajet: joy,
         until: () => Math.hypot(T().S.z.x - z0.x, T().S.z.y - z0.y) > 40,
         t: "Pose le doigt n’importe où et glisse sans lâcher : un <b>joystick</b> apparaît et Zeni nage.",
+        pc: "Clique pour commencer : Zeni <b>nage vers ta souris</b>. Au clavier, les flèches.",
       },
       {
         sel: "#bzc",

@@ -41,6 +41,7 @@
         },
         until: () => !G() || (G().protege(1.2), G().st === "play" && Math.abs(G().x - x0) > 40),
         t: "Garde ton doigt appuyé et <b>glisse</b> : ton poisson nage vers lui.",
+        pc: "Bouge la souris : ton poisson nage <b>vers elle</b>, sans cliquer. Au clavier, les flèches.",
       },
       {
         sel: ".gfd",

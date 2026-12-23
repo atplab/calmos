@@ -192,6 +192,11 @@
         t: "Touche <b>Valider</b> pour poser ton mot.",
       },
       {
+        sel: "#scbw",
+        skip: () => !Appareil.souris(),
+        t: "Sur ordinateur, tu peux aussi <b>écrire</b> : clique sur une case vide, tape ton mot, puis Entrée. Un deuxième clic change de sens.",
+      },
+      {
         sel: "#scg .scs",
         skip: () => !G() || monTour(),
         t: "Bravo ! Ton score monte. Chaque mot te rapporte aussi <b>2 🫧</b>.",

@@ -194586,7 +194586,7 @@ body:has(#aqnm.aqad) #tuc {
         : s.play
           ? "bot2 cmp"
           : "mid";
-      C.innerHTML = `<div class="tuz">${GUY()}</div><div class="tub">${s.nouveau ? '<b class="tunw">Nouveau !</b>' : ""}<b class="tun">${(S.o && S.o.nom) || "ZENI"}</b><p>${s.t}</p><div class="tur"><button class="tus" data-tu="skip">${(S.o && S.o.skip) || "Passer la visite"}</button>${s.click || (s.until && !s.play) ? "" : `<button class="tup${s.play ? " alt" : ""}" data-tu="${s.play ? "hide" : "next"}">${s.btn || (s.end ? "Terminer" : s.play ? "Compris" : "Suivant")}</button>`}</div></div>`;
+      C.innerHTML = `<div class="tuz">${GUY()}</div><div class="tub">${s.nouveau ? '<b class="tunw">Nouveau !</b>' : ""}<b class="tun">${(S.o && S.o.nom) || "ZENI"}</b><p>${(s.pc && Appareil.souris() && s.pc) || s.t}</p><div class="tur"><button class="tus" data-tu="skip">${(S.o && S.o.skip) || "Passer la visite"}</button>${s.click || (s.until && !s.play) ? "" : `<button class="tup${s.play ? " alt" : ""}" data-tu="${s.play ? "hide" : "next"}">${s.btn || (s.end ? "Terminer" : s.play ? "Compris" : "Suivant")}</button>`}</div></div>`;
       document.body.appendChild(C);
     }
     if (dim) {
@@ -194945,6 +194945,7 @@ body:has(#aqnm.aqad) #tuc {
      bloque : 1 = jeu bloqué même pendant une étape qui attend (until) un événement du jeu.
      Première fois : toutes les étapes (premier niveau guidé). Nouvelle mécanique : ajouter des étapes
      avec v plus grand ; le joueur qui a déjà vu le tutoriel ne voit que celles-là, avec un badge « Nouveau ! ».
+     pc : texte de l'étape sur ordinateur (souris et clavier), à la place de t.
      Bouton « Passer le tutoriel » toujours là ; « Revoir le tutoriel » dans la fiche Règles du jeu. */
   const T = {},
     K = "tj:",
@@ -195576,6 +195577,7 @@ body:has(#aqnm.aqad) #tuc {
         },
         until: () => D().st().state !== "aim",
         t: "Glisse pour <b>viser</b>, puis lâche : la balle part !",
+        pc: "Vise avec la souris, puis <b>clique</b> : la balle part ! Au clavier : les flèches, puis Espace.",
       },
       {
         play: 1,
@@ -195591,6 +195593,7 @@ body:has(#aqnm.aqad) #tuc {
           return Math.abs(D().pad().x - x0) > 40 && (!b || (b.vy < 0 && b.y < 420));
         },
         t: "Glisse à gauche et à droite : la <b>raquette</b> suit ton doigt.",
+        pc: "La <b>raquette</b> suit ta souris, sans cliquer (ou les flèches).",
       },
       {
         sel: "#bkcv",
@@ -195697,6 +195700,7 @@ body:has(#aqnm.aqad) #tuc {
         },
         until: () => Math.abs(T().S.z.x - x0) > 40,
         t: "Glisse le doigt à gauche et à droite : Zeni <b>tire tout seul</b>.",
+        pc: "Zeni suit ta souris, sans cliquer (ou les flèches), et <b>tire tout seul</b>. Clique pour commencer.",
       },
       {
         sel: "#zgc",
@@ -195810,6 +195814,7 @@ body:has(#aqnm.aqad) #tuc {
         trajet: joy,
         until: () => Math.hypot(T().S.z.x - z0.x, T().S.z.y - z0.y) > 40,
         t: "Pose le doigt n’importe où et glisse sans lâcher : un <b>joystick</b> apparaît et Zeni nage.",
+        pc: "Clique pour commencer : Zeni <b>nage vers ta souris</b>. Au clavier, les flèches.",
       },
       {
         sel: "#bzc",
@@ -195870,6 +195875,7 @@ body:has(#aqnm.aqad) #tuc {
         },
         until: () => U().n > k0 || (U().p && U().p.x !== x0),
         t: "Glisse à gauche ou à droite : la pièce suit ton doigt.",
+        pc: "<b>← →</b> déplacent la pièce. À la souris : glisse à gauche ou à droite.",
       },
       {
         play: 1,
@@ -195879,6 +195885,7 @@ body:has(#aqnm.aqad) #tuc {
         cible: piece,
         until: () => U().rot > k0,
         t: "Touche l’écran : la pièce <b>tourne</b>.",
+        pc: "<b>↑</b> la fait tourner. À la souris : clique.",
       },
       {
         play: 1,
@@ -195890,6 +195897,7 @@ body:has(#aqnm.aqad) #tuc {
           this.t =
             (ln ? "Cette ligne n’attend que ta pièce. " : "") +
             "Glisse <b>vers le bas</b> : la pièce tombe d’un coup !";
+          this.pc = (ln ? "Cette ligne n’attend que ta pièce. " : "") + "<b>Espace</b> : la pièce tombe d’un coup !";
         },
         trajet: () => glisse(5),
         until: () => D().st().lines > k0 || U().n > n0,
@@ -195910,10 +195918,12 @@ body:has(#aqnm.aqad) #tuc {
         trajet: () => glisse(-4),
         until: () => !!U().hold,
         t: "Glisse <b>vers le haut</b> : la pièce est gardée pour plus tard.",
+        pc: "<b>C</b> garde la pièce pour plus tard.",
       },
       {
         sel: ".ttbx",
         t: "La voici, dans la <b>réserve</b>. Glisse encore vers le haut pour l’échanger.",
+        pc: "La voici, dans la <b>réserve</b>. <b>C</b> encore pour l’échanger.",
       },
       {
         sel: ".ttcl",
@@ -196274,6 +196284,7 @@ body:has(#aqnm.aqad) #tuc {
         trajet: chemin,
         until: trouve,
         t: "Glisse ton doigt de lettre en lettre comme la main, puis <b>lâche</b>.",
+        pc: "Glisse la souris de lettre en lettre comme la main, puis <b>lâche</b>. Ou écris le mot au clavier, puis Entrée.",
       },
       {
         sel: "#rw",
@@ -196345,6 +196356,7 @@ body:has(#aqnm.aqad) #tuc {
         ...mot,
         pre: () => (k0 = C().ok),
         t: "Tape le mot avec le clavier : la main te montre chaque lettre.",
+        pc: "Écris le mot avec ton clavier : la main te montre chaque lettre.",
       },
       {
         sel: ".cg",
@@ -197150,6 +197162,7 @@ body:has(#aqnm.aqad) #tuc {
         },
         until: () => !G() || (G().protege(1.2), G().st === "play" && Math.abs(G().x - x0) > 40),
         t: "Garde ton doigt appuyé et <b>glisse</b> : ton poisson nage vers lui.",
+        pc: "Bouge la souris : ton poisson nage <b>vers elle</b>, sans cliquer. Au clavier, les flèches.",
       },
       {
         sel: ".gfd",
@@ -197209,6 +197222,7 @@ body:has(#aqnm.aqad) #tuc {
         },
         until: () => st_() !== "idle",
         t: "Touche le lac pour <b>lancer</b> ta ligne.",
+        pc: "Clique sur le lac pour <b>lancer</b> ta ligne, ou appuie sur <b>Espace</b>.",
       },
       {
         play: 1,
@@ -197225,11 +197239,13 @@ body:has(#aqnm.aqad) #tuc {
         cible: () => (st_() === "bite" ? centre(q("#pebt")) : null),
         until: () => st_() === "reel" || st_() === "idle",
         t: "<b>Ça mord !</b> Touche vite pour ferrer.",
+        pc: "<b>Ça mord !</b> Clique vite, ou appuie sur Espace, pour ferrer.",
       },
       {
         sel: ".pehud",
         skip: () => st_() !== "reel",
         t: "Ferré ! <b>Maintiens</b> le bouton pour remonter. Quand le poisson <b>tire</b>, relâche un peu.",
+        pc: "Ferré ! <b>Maintiens</b> Espace (ou le bouton) pour remonter. Quand le poisson <b>tire</b>, relâche un peu.",
       },
       {
         play: 1,
@@ -197369,6 +197385,7 @@ body:has(#aqnm.aqad) #tuc {
         t: "Bienvenue au <b>billard</b> ! Rentre toutes tes billes, puis la <b>noire</b> en dernier.",
       },
       {
+        play: +Appareil.souris(), // ordinateur : molette, flèches et Espace doivent arriver au jeu
         sel: ".bicw",
         skip: () => (choisir(), !cible),
         pre: () => (a0 = BG.aim),
@@ -197376,8 +197393,10 @@ body:has(#aqnm.aqad) #tuc {
         cible: () => cible && ecran(cible),
         until: () => Math.abs(BG.aim - a0) > 0.01,
         t: "Touche une bille pour <b>viser</b> (ou glisse sur la table pour tourner la queue).",
+        pc: "Clique sur une bille pour <b>viser</b>.",
       },
       {
+        play: +Appareil.souris(), // ordinateur : molette, flèches et Espace doivent arriver au jeu
         sel: "#biwh",
         pre: () => (a0 = BG.aim),
         trajet: () => {
@@ -197386,8 +197405,10 @@ body:has(#aqnm.aqad) #tuc {
         },
         until: () => Math.abs(BG.aim - a0) > 0.005,
         t: "La <b>molette</b> règle la visée au millimètre : glisse dessus.",
+        pc: "Tourne la <b>molette</b> de ta souris (ou ← →) : la visée se règle au millimètre.",
       },
       {
+        play: +Appareil.souris(), // ordinateur : molette, flèches et Espace doivent arriver au jeu
         sel: "#bipw",
         trajet: () => {
           const c = centre("#bipw");
@@ -197397,6 +197418,7 @@ body:has(#aqnm.aqad) #tuc {
         },
         until: () => BG.st === "strike" || BG.st === "moving" || BG.turn !== 0,
         t: "Tire la <b>jauge</b> vers le bas pour la puissance, puis <b>lâche</b> : la blanche part !",
+        pc: "Tiens <b>Espace</b> pour doser la force, puis relâche : la blanche part ! (Ou tire la jauge vers le bas.)",
       },
       {
         play: 1,
@@ -197461,6 +197483,7 @@ body:has(#aqnm.aqad) #tuc {
           return !s || s.s[0] + s.s[1] > 0 || (s.st === "play" && Math.hypot(s.p.vx, s.p.vy) > 0.4);
         },
         t: "Pose ton doigt et glisse : ton maillet <b>rouge</b> le suit. Frappe le palet !",
+        pc: "Bouge la souris : ton maillet <b>rouge</b> la suit, sans cliquer. Frappe le palet !",
       },
       {
         sel: "#ahw",
@@ -198277,6 +198300,11 @@ body:has(#aqnm.aqad) #tuc {
         pre: () => (n0 = G().n),
         until: () => !G() || G().n !== n0 || !monTour(),
         t: "Touche <b>Valider</b> pour poser ton mot.",
+      },
+      {
+        sel: "#scbw",
+        skip: () => !Appareil.souris(),
+        t: "Sur ordinateur, tu peux aussi <b>écrire</b> : clique sur une case vide, tape ton mot, puis Entrée. Un deuxième clic change de sens.",
       },
       {
         sel: "#scg .scs",
@@ -209052,7 +209080,7 @@ window.SAB = () => {
 </script>
 <script>/* Ordinateur : quand un jeu dépasse le bas de la fenêtre (petit portable, fenêtre basse, grande grille), tout l'écran
    est réduit juste assez pour qu'on voie le jeu en entier : la page d'un jeu ne défile pas, la dernière rangée était
-   hors de portée. Un cran par partie (il ne remonte pas pendant qu'on joue) ; retour à la normale en sortant du jeu.
+   hors de portée. Il ne regrandit que si beaucoup de place se libère ; retour à la normale en sortant du jeu.
    Rien sur téléphone ni tablette (GrandEcran.possible y est faux). */
 (() => {
   if (!GrandEcran.possible) return;
@@ -209108,6 +209136,11 @@ window.SAB = () => {
       h = innerHeight * GrandEcran.z;
     }
     if (!k || fige) return;
+    // Une consigne ou une rangée a disparu : on rend la place, si le gain se voit.
+    if (f < 1) {
+      const r = (bas() + 4) / innerHeight;
+      if (r > 0.3 && r < 0.92) GrandEcran.reduire((f = Math.min(1, (f / r) * 0.995)));
+    }
     for (let i = 0; i < 4; i++) {
       const b = bas() + 4,
         r = b / innerHeight;
@@ -209131,6 +209164,7 @@ window.SAB = () => {
   const go = () => {
     const a = document.getElementById("app");
     a && new MutationObserver(bientot).observe(a, { childList: !0 });
+    addEventListener("click", () => f < 1 && (clearTimeout(t), (t = setTimeout(voir, 450))));
     addEventListener("resize", (e) => e.isTrusted && setTimeout(voir, 60));
   };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();

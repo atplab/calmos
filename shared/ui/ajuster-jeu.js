@@ -1,6 +1,6 @@
 /* Ordinateur : quand un jeu dépasse le bas de la fenêtre (petit portable, fenêtre basse, grande grille), tout l'écran
    est réduit juste assez pour qu'on voie le jeu en entier : la page d'un jeu ne défile pas, la dernière rangée était
-   hors de portée. Un cran par partie (il ne remonte pas pendant qu'on joue) ; retour à la normale en sortant du jeu.
+   hors de portée. Il ne regrandit que si beaucoup de place se libère ; retour à la normale en sortant du jeu.
    Rien sur téléphone ni tablette (GrandEcran.possible y est faux). */
 (() => {
   if (!GrandEcran.possible) return;
@@ -56,6 +56,11 @@
       h = innerHeight * GrandEcran.z;
     }
     if (!k || fige) return;
+    // Une consigne ou une rangée a disparu : on rend la place, si le gain se voit.
+    if (f < 1) {
+      const r = (bas() + 4) / innerHeight;
+      if (r > 0.3 && r < 0.92) GrandEcran.reduire((f = Math.min(1, (f / r) * 0.995)));
+    }
     for (let i = 0; i < 4; i++) {
       const b = bas() + 4,
         r = b / innerHeight;
@@ -79,6 +84,7 @@
   const go = () => {
     const a = document.getElementById("app");
     a && new MutationObserver(bientot).observe(a, { childList: !0 });
+    addEventListener("click", () => f < 1 && (clearTimeout(t), (t = setTimeout(voir, 450))));
     addEventListener("resize", (e) => e.isTrusted && setTimeout(voir, 60));
   };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();

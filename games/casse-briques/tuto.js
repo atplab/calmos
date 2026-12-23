@@ -29,6 +29,7 @@
         },
         until: () => D().st().state !== "aim",
         t: "Glisse pour <b>viser</b>, puis lâche : la balle part !",
+        pc: "Vise avec la souris, puis <b>clique</b> : la balle part ! Au clavier : les flèches, puis Espace.",
       },
       {
         play: 1,
@@ -44,6 +45,7 @@
           return Math.abs(D().pad().x - x0) > 40 && (!b || (b.vy < 0 && b.y < 420));
         },
         t: "Glisse à gauche et à droite : la <b>raquette</b> suit ton doigt.",
+        pc: "La <b>raquette</b> suit ta souris, sans cliquer (ou les flèches).",
       },
       {
         sel: "#bkcv",

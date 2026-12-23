@@ -12,6 +12,7 @@
      bloque : 1 = jeu bloqué même pendant une étape qui attend (until) un événement du jeu.
      Première fois : toutes les étapes (premier niveau guidé). Nouvelle mécanique : ajouter des étapes
      avec v plus grand ; le joueur qui a déjà vu le tutoriel ne voit que celles-là, avec un badge « Nouveau ! ».
+     pc : texte de l'étape sur ordinateur (souris et clavier), à la place de t.
      Bouton « Passer le tutoriel » toujours là ; « Revoir le tutoriel » dans la fiche Règles du jeu. */
   const T = {},
     K = "tj:",

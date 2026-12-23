@@ -42,6 +42,7 @@
         ...mot,
         pre: () => (k0 = C().ok),
         t: "Tape le mot avec le clavier : la main te montre chaque lettre.",
+        pc: "Écris le mot avec ton clavier : la main te montre chaque lettre.",
       },
       {
         sel: ".cg",
