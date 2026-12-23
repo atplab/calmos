@@ -1,0 +1,310 @@
+/* Barre du bas de l'aquarium (barre.js), maquette « 2A1 Mer peinte ». Couleurs --aqf, --aqo, --aqt : cle-de-zeni.css ; --aqv : pancarte.css.
+   Tailles d'après 384 px de large (son téléphone), un peu plus serrées à 360 px et plus larges sur tablette et ordinateur. */
+.aqbar.aqdock {
+  --aqc: #dcebf3; /* fond creux du bloc repas et filtre */
+  --aql: #c3dbe7; /* traits fins, fond des jauges */
+  --aqco: clamp(44px, 14.2vw, 74px); /* largeur d'un bouton */
+  bottom: calc(99px + var(--nb, 0px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, var(--aqco));
+  align-items: stretch;
+  gap: 0;
+  width: min(460px, calc(100% - 20px));
+  height: 66px;
+  padding: 6px;
+  border-radius: 22px;
+  background: var(--aqf);
+  box-shadow: var(--aqo);
+  color: var(--aqt);
+}
+body[data-tx="n"] .aqbar.aqdock {
+  --aqc: #061b32;
+  --aql: #8fc4ea40;
+}
+.aqdock button {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.aqdock small {
+  color: inherit;
+}
+.aqob {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.aqob svg {
+  display: block;
+  overflow: visible;
+}
+.aqdock button:active .aqob {
+  transform: scale(0.93);
+}
+/* ---------- repas et filtre, dans le même creux ---------- */
+.aqbac {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(46px, 13.5vw, 56px);
+  min-width: 0;
+  margin-right: 2px;
+  border-radius: 17px;
+  background: var(--aqc);
+}
+.aqdock .aqrep {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  border-radius: 17px;
+  text-align: left;
+}
+/* cadre du tutoriel de Zeni : le bocal qui dépasse compris (tutoriel.js) */
+.aqrh {
+  position: absolute;
+  inset: -6px 0 0;
+  pointer-events: none;
+}
+.aqrep .aqob {
+  margin: -17px 0 0 -3px;
+  filter: drop-shadow(0 2px 1.5px #04203a59);
+}
+.aqrep .aqob svg {
+  width: clamp(36px, calc(25vw - 52px), 48px);
+  height: clamp(36px, calc(25vw - 52px), 48px);
+}
+.aqtx {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.aqtx b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.aqtx small {
+  display: block;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.aqtx small:empty {
+  display: none;
+}
+.aqtx .aqjg {
+  display: block;
+  height: 5px;
+  margin-top: 3px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--aqv) calc(var(--p, 0) * 100%), var(--aql) 0);
+}
+.aqrep:not([data-e="attente"]) .aqjg {
+  display: none;
+}
+.aqrep[data-e="vide"] .aqob {
+  opacity: 0.6;
+}
+/* à toi de jouer : vert pour nourrir, turquoise pour nettoyer */
+.aqdock .aqrep[data-e="pret"] {
+  background: #1f8f3c;
+  color: #fff;
+  box-shadow: 0 3px 0 #135c28;
+}
+.aqdock :is(.aqrep[data-e="sale"], .aqfl[data-u="1"]) {
+  background: #0f7f83;
+  color: #fff;
+  box-shadow: 0 3px 0 #0a565c;
+}
+.aqrep:is([data-e="pret"], [data-e="sale"]) .aqtx b {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+}
+.aqrep:is([data-e="pret"], [data-e="sale"]) .aqtx small {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.aqpb {
+  display: inline-block;
+  width: 0.86em;
+  height: 0.86em;
+  border: 1px solid #2c8fa6;
+  border-radius: 50%;
+  vertical-align: -0.08em;
+  background: radial-gradient(circle at 35% 30%, #fff 0 14%, #d9f7ff 32%, #86d3ea 80%);
+}
+/* ---------- filtre, boutique, inventaire, jardin ---------- */
+.aqdock .aqdk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+.aqdk .aqob svg {
+  width: 37px;
+  height: 37px;
+}
+.aqdk > b {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+}
+.aqdock .aqfl {
+  border-left: 2px solid #fff;
+  border-radius: 17px;
+}
+body[data-tx="n"] .aqdock .aqfl {
+  border-left-color: #0b2947;
+}
+.aqfl .aqob svg {
+  width: 36px;
+  height: 36px;
+}
+.aqdock .aqfl[data-u="0.5"] {
+  box-shadow: inset 0 0 0 2px var(--aqv);
+}
+/* « Bêta » : étiquette de jardinier piquée dans le pot */
+.aqdk .jdbeta {
+  position: absolute;
+  right: -14px;
+  bottom: 3px;
+  padding: 2px 4px 2.5px;
+  border: 0;
+  border-radius: 3px;
+  background: #fff1c9;
+  box-shadow: 0 1.5px 0 #cfa965;
+  color: #7a2c16;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0;
+  rotate: -5deg;
+  pointer-events: none;
+}
+/* récolte : la petite bulle turquoise des notifications */
+.aqrcb {
+  position: absolute;
+  top: -3px;
+  right: calc(50% - 22px);
+  width: 15px;
+  height: 15px;
+  border: 1.4px solid #0f6f74;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fff 0 10%, #b9f3ee 30%, #4fc9c0 78%, #1f9a98);
+  box-shadow: 0 2px 3px #0a2a3a4d;
+  animation: plBul 2.6s ease-in-out infinite;
+}
+.aqrcb[hidden] {
+  display: none;
+}
+body.calm .aqrcb {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aqrcb {
+    animation: none;
+  }
+}
+/* ---------- carte des soins ---------- */
+.aqso {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 4;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: var(--aqf);
+  box-shadow: var(--aqo);
+}
+.aqso[hidden] {
+  display: none;
+}
+.aqso ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aqso li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  margin: 0;
+}
+.aqso li + li {
+  border-top: 1.5px solid var(--aql);
+}
+.aqso li svg {
+  display: block;
+  width: 36px;
+  height: 36px;
+  overflow: visible;
+}
+.aqso li div {
+  flex: 1;
+  min-width: 0;
+}
+.aqso li b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.aqso li small {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.aqso li i {
+  flex: none;
+  width: 64px;
+  height: 9px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--aqv) calc(var(--p) * 100%), var(--aqc) 0);
+}
+.aqso li button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 15px;
+  background: #1f8f3c;
+  box-shadow: 0 2.5px 0 #135c28;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 900;
+}
+/* messages : au-dessus de la barre et du bocal */
+.aqfs .m {
+  bottom: calc(184px + var(--nb, 0px));
+}
+/* coquillage et étoile de mer du sable : plus petits ici, pour ne pas toucher la barre */
+body:has(.aqdock) #nav.plage .nvcoq {
+  left: -4px;
+  top: -14px;
+  width: 34px;
+  height: 28.5px;
+}
+body:has(.aqdock) #nav.plage .nvetoile {
+  right: -2px;
+  top: -14px;
+  width: 32px;
+  height: 27px;
+}

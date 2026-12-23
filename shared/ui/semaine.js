@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-23", "c", "🐚", "Aquarium : la barre du bas est refaite, avec des objets de mer peints. Le grand bouton te dit quoi faire, et le filtre se voit en tout temps. Touche le repas pour voir tous les soins.", "Aquariums"],
     ["2026-12-23", "n", "🖥️", "Sur ordinateur, Calmos remplit mieux l’écran : tout s’agrandit avec la fenêtre, et aucun jeu n’est coupé en bas sur un petit portable."],
     ["2026-12-23", "n", "⌨️", "Sur ordinateur, presque tout se joue au clavier : écris tes mots, Entrée pour jouer, Échap pour revenir, Espace pour pêcher ou tirer au billard."],
     ["2026-12-23", "n", "🍔", "Cuisine sur ordinateur : les clients à gauche, ta cuisine à droite, et tout en plus gros."],

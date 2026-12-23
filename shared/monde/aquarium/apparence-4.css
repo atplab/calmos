@@ -2,7 +2,7 @@
   --sb: 14vh;
 }
 .aqfs .tank .dc:not(.ceil) {
-  margin-bottom: var(--sb);
+  margin-bottom: calc(var(--sb) + var(--nb, 0px)); /* au-dessus de la barre d'Android (v2089) */
 }
 .aqfs .tank .sand {
   height: calc(16% + var(--sb));

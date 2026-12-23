@@ -11194,7 +11194,7 @@ body.xm .sd .sd-c.pc.sel {
   --sb: 14vh;
 }
 .aqfs .tank .dc:not(.ceil) {
-  margin-bottom: var(--sb);
+  margin-bottom: calc(var(--sb) + var(--nb, 0px)); /* au-dessus de la barre d'Android (v2089) */
 }
 .aqfs .tank .sand {
   height: calc(16% + var(--sb));
@@ -38521,7 +38521,13 @@ Object.assign(LANGUES.en.mots, {
   "Mon aquarium": "My aquarium",
   "Mes aquariums": "My aquariums",
   "Tu es ici": "You are here", "À acheter": "For sale", "poissons": "fish",
-  "Repas": "Meal", "Frotte la vitre": "Wipe the glass", "À nettoyer": "Dirty",
+  "Repas": "Meal", "Frotte la vitre": "Wipe the glass",
+  // barre du bas (v2089)
+  "Frotte": "Wipe", "la vitre": "the glass", "dans {t}": "in {t}", "Dans {t}": "In {t}", "aucun poisson": "no fish", "{n} jours": "{n} days",
+  "Filtre, usé dans {t}": "Filter, worn out in {t}", "Soins de l’aquarium": "Aquarium care", "Vitre": "Glass", "Frotter": "Wipe",
+  "Tes poissons ont faim": "Your fish are hungry", "Après la vitre": "After the glass", "Mets d’abord un poisson à l’eau": "Put a fish in the water first",
+  "Glisse ton doigt sur l’eau": "Slide your finger over the water", "À frotter dans {t}": "Wipe it in {t}", "Moitié moins de bulles": "Half as many bubbles",
+  "Usé dans {t}, change-le déjà": "Worn out in {t}, change it now", "À changer dans {t}": "Change it in {t}",
   "À acheter dès le": "Available to buy from",
   "S’ouvre au": "Opens at",
   "S’ouvre en décorant l’aquarium 1": "Opens by decorating aquarium 1",
@@ -123739,7 +123745,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2088 · gs1341";
+const APPV = "v2089 · gs1342";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -127248,30 +127254,18 @@ function aqStatus() {
         : FISH.some((t) => e.f[t.id])
           ? "Remets un poisson à l’eau."
           : "Ton premier poisson coûte " + FISH[0].p + " 🫧."));
-    const t = $("#aqb"),
-      n = UNL() && a.length && !s.length;
-    aqRepas(
-      t,
-      i ? "sale" : s.length || n ? "pret" : a.length ? "attente" : "vide",
-      i
-        ? T("Frotte la vitre")
-        : s.length
-          ? T("Nourrir") + " +" + aqGain(e, s).g.reduce((e, t) => e + t, 0)
-          : a.length && !n
-            ? T("Repas") + " " + aqFmt(r).replace(/ /g, "\u00a0")
-            : T("Nourrir"),
-      a.length && !s.length && !i && !n ? Math.max(0, Math.min(1, 1 - r / HR)) : 1,
-      !i && !s.length && !n,
-    );
+    const n = UNL() && a.length && !s.length,
+      M = aqMt(e, t);
+    aqBarre({
+      e: i ? "sale" : s.length || n ? "pret" : a.length ? "attente" : "vide",
+      r,
+      g: s.length ? aqGain(e, s).g.reduce((e, t) => e + t, 0) : 0,
+      f: M.f,
+      w: M.w,
+    });
   }
   const c = $("#aqc");
   aqTx(c, a.length + " / " + aqMaxF());
-  const d = $("#aqm-pt");
-  if (d && d.hidden !== !aqMt(e, t).slow) {
-    d.hidden = !aqMt(e, t).slow;
-    const f = $("#aqflt");
-    f && ((f.textContent = T(d.hidden ? "Filtre" : "À nettoyer")), f.parentElement.classList.toggle("al", !d.hidden), aqFitB(f));
-  }
   ($("#aqm-f") && aqCare(e, t), aqDot(0));
 }
 function aquaRefresh() {
@@ -188670,6 +188664,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-23", "c", "🐚", "Aquarium : la barre du bas est refaite, avec des objets de mer peints. Le grand bouton te dit quoi faire, et le filtre se voit en tout temps. Touche le repas pour voir tous les soins.", "Aquariums"],
     ["2026-12-23", "n", "🖥️", "Sur ordinateur, Calmos remplit mieux l’écran : tout s’agrandit avec la fenêtre, et aucun jeu n’est coupé en bas sur un petit portable."],
     ["2026-12-23", "n", "⌨️", "Sur ordinateur, presque tout se joue au clavier : écris tes mots, Entrée pour jouer, Échap pour revenir, Espace pour pêcher ou tirer au billard."],
     ["2026-12-23", "n", "🍔", "Cuisine sur ordinateur : les clients à gauche, ta cuisine à droite, et tout en plus gros."],
@@ -239880,23 +239875,12 @@ const AQIMG = {
    - En haut : la pancarte (image, nom de l'aquarium, flèche), le coquillage du palier dans un anneau d'XP (niveaux-xp.js), les bulles.
    - Dessous : une vignette par aquarium (jardins.js, swH) : un toucher y va. Toucher la pancarte cache ou montre cette rangée (AQVG,
      v2082) ; le choix est gardé (« aq:vgc ») et la rangée est déjà cachée dans la première image de la page.
-   - En bas : Boutique, Inventaire, repas, Filtre, Jardin, chacun avec son nom (AQDOCK, posé par ecran.js avec la page : rien ne bouge
-     à l'ouverture).
+   - En bas : barre.js (AQDOCK).
    - aqFit : un texte trop large (petit téléphone, texte agrandi, anglais) rapetisse jusqu'à un minimum, puis passe sur deux lignes ;
      il n'est jamais coupé. */
 const AQICO = (() => {
-  const o = 'stroke="#4a2210" stroke-linejoin="round" stroke-linecap="round"',
-    s = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,
-    l = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,
-    au = "M4.4 4h15.2l2 5.6c0 1.6-1.2 2.6-2.5 2.6s-2.4-1-2.4-2.4c0 1.4-1.1 2.4-2.35 2.4S12 11.2 12 9.8c0 1.4-1.1 2.4-2.35 2.4S7.3 11.2 7.3 9.8c0 1.4-1.1 2.4-2.4 2.4S2.4 11.2 2.4 9.6z",
-    po = "M5.2 8h13.6v11c0 1.2-1 2-2.2 2H7.4c-1.2 0-2.2-.8-2.2-2z",
-    tu = "M9.5 4.5V3.3c0-.7.5-1.2 1.2-1.2h5.8c1.8 0 2.8 1 2.8 2.8v3.3";
+  const l = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   return {
-    boutique: s(`<path d="M4 11h16v9.2H4z" fill="#fff1c9" ${o} stroke-width="1.5"/><path d="M12.6 13.4h4.8v6.8h-4.8z" fill="#a8652e" ${o} stroke-width="1.2"/><path d="M6.4 13.6h3.8v3.4H6.4z" fill="#5fc0ec" ${o} stroke-width="1.2"/><path d="${au}" fill="#fff"/><path d="M4.4 4h3.7l-.8 5.8c0 1.4-1.1 2.4-2.4 2.4S2.4 11.2 2.4 9.6zM12 4h3.9l.8 5.8c0 1.4-1.1 2.4-2.35 2.4S12 11.2 12 9.8z" fill="#ff7a5c"/><path d="${au}" fill="none" ${o} stroke-width="1.5"/>`),
-    inventaire: s(`<path d="M3 11h18v8.2c0 .8-.6 1.3-1.3 1.3H4.3c-.7 0-1.3-.5-1.3-1.3z" fill="#c07a3c" ${o} stroke-width="1.5"/><path d="M3 11c0-4 2-6.5 5-6.5h8c3 0 5 2.5 5 6.5z" fill="#e0a05c" ${o} stroke-width="1.5"/><path d="M7 4.7v15.6M17 4.7v15.6" stroke="#ffd16a" stroke-width="2"/><path d="M5.9 5.2v15.2M8.1 4.5v16M15.9 4.5v16M18.1 5.2v15.2" ${o} stroke-width=".8"/><path d="M3 11h18" ${o} stroke-width="1.5"/><rect x="10" y="9.2" width="4" height="4.8" rx="1" fill="#ffd16a" ${o} stroke-width="1.2"/><circle cx="12" cy="11.3" r=".7" fill="#4a2210"/>`),
-    repas: s(`<path d="${po}" fill="#dff5ff"/><path d="M5.2 13.5c2.2-1.4 4.3.6 6.8-.2s4.6-1 6.8.2V19c0 1.2-1 2-2.2 2H7.4c-1.2 0-2.2-.8-2.2-2z" fill="#ffb35c"/><g fill="#ff7a5c"><circle cx="8" cy="16" r="1"/><circle cx="15.8" cy="15.6" r="1"/><circle cx="12" cy="19.2" r="1"/></g><g fill="#ffe08a"><circle cx="10.6" cy="15.4" r=".9"/><circle cx="14" cy="18" r=".9"/><circle cx="8.2" cy="18.7" r=".9"/><circle cx="16.7" cy="18.8" r=".8"/></g><path d="${po}" fill="none" ${o} stroke-width="1.5"/><rect x="4" y="3.6" width="16" height="4.4" rx="1.4" fill="#2fa84f" ${o} stroke-width="1.5"/><path d="M7.4 10v3" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>`),
-    filtre: s(`<path d="${tu}" fill="none" ${o} stroke-width="3.4"/><path d="${tu}" fill="none" stroke="#5fc0ec" stroke-width="1.4"/><rect x="3" y="4.8" width="12.6" height="16.4" rx="2.2" fill="#3f8fd0" ${o} stroke-width="1.5"/><rect x="5.2" y="8.4" width="8.2" height="9.8" rx="1.2" fill="#dff5ff" ${o} stroke-width="1.1"/><path d="M5.8 11.2h7M5.8 13.5h7M5.8 15.8h7" stroke="#8fc4ea" stroke-width="1.3"/><circle cx="19.3" cy="12.5" r="1.5" fill="#dff5ff" ${o} stroke-width="1"/><circle cx="18.3" cy="16.8" r="1" fill="#dff5ff" ${o} stroke-width=".9"/><circle cx="20.7" cy="19.5" r="1.2" fill="#dff5ff" ${o} stroke-width=".9"/>`),
-    jardin: s(`<path d="M12 15V8.5" ${o} stroke-width="3"/><path d="M12 15V8.5" stroke="#3f9a4e" stroke-width="1.4"/><path d="M12 9.5C12 5.5 15 2.7 20 2.7c0 4.5-3 7.3-8 6.8z" fill="#7fd36a" ${o} stroke-width="1.4"/><path d="M12 11.5c0-3-2.6-5.3-7.2-5.3 0 3.8 2.6 6 7.2 5.3z" fill="#58b658" ${o} stroke-width="1.4"/><path d="M6.3 16h11.4l-1.4 5.3H7.7z" fill="#d9743c" ${o} stroke-width="1.5"/><rect x="5.2" y="13.7" width="13.6" height="3" rx="1" fill="#f0955c" ${o} stroke-width="1.4"/>`),
     cadenas: l('<rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 2.4),
     fleche: l('<path d="M6 9.5l6 6 6-6"/>', 3),
   };
@@ -239927,18 +239911,6 @@ const AQVG = {
 };
 const AQPAN = () =>
   `<button class="aqpan" data-a="aqmes" aria-controls="aqvg" aria-expanded="${!AQVG.cachees()}">${aqImg("a")}<h1 class="aqh1">Aquarium</h1><i class="aqch">${AQICO.fleche}</i></button>`;
-const AQDOCK = () => {
-  const b = (a, i, n, x = "") => `<button class="aqdk" data-a="${a}">${AQICO[i]}${x}<b>${T(n)}</b></button>`;
-  return (
-    '<div class="aqbar aqdock">' +
-    b("aqshop", "boutique", "Boutique") +
-    b("aqinv", "inventaire", "Inventaire") +
-    `<button class="aqdk aqrep" id="aqb" data-a="aqfeed"><i class="aqrh" aria-hidden="true"></i><span class="aqrr"><svg viewBox="0 0 70 70" aria-hidden="true"><circle class="f" cx="35" cy="35" r="34"/><circle class="c" cx="35" cy="35" r="30"/><circle class="p" cx="35" cy="35" r="30" pathLength="1" transform="rotate(-90 35 35)"/></svg>${AQICO.repas}<em aria-hidden="true">🧽</em></span><b id="aqbt"></b></button>` +
-    `<button class="aqdk aqfl" data-a="aqfilt">${AQICO.filtre}<i class="aqm-pt" id="aqm-pt" hidden></i><b id="aqflt">${T("Filtre")}</b></button>` +
-    b("jdopen", "jardin", "Jardin", `<i class="jdbeta">${T("Bêta")}</i>`) +
-    "</div>"
-  );
-};
 /* e tient sur une ligne dans max() pixels, sinon il rapetisse jusqu'à min, sinon deux lignes */
 function aqFit(e, min, max) {
   if (!e || !e.isConnected) return;
@@ -239969,27 +239941,261 @@ const aqFitNom = () => {
   /* encore trop long : l'image laisse sa place au nom (elle reste dans la vignette choisie) */
   if ("normal" === h.style.whiteSpace) p.classList.add("sim"), aqFit(h, 16, () => h.clientWidth);
 };
-const aqFitB = (b) => b && aqFit(b, 10.5, () => b.closest(".aqdk").clientWidth - (b.closest('[data-e="pret"]') ? 20 : 4));
 const aqFitTout = () => {
   aqFitNom();
-  document.querySelectorAll(".aqdock .aqdk > b").forEach(aqFitB);
+  aqFitBarre();
 };
 addEventListener("resize", () => document.querySelector(".aqpan") && aqFitTout());
 document.fonts && document.fonts.ready && document.fonts.ready.then(() => document.querySelector(".aqpan") && aqFitTout());
-/* repas : attente (anneau qui se remplit), pret, sale (vitre à frotter), vide (aucun poisson). Appelé chaque seconde
-   par aqStatus : n'écrit que ce qui change. */
-function aqRepas(t, e, txt, p, dis) {
-  t.disabled !== dis && (t.disabled = dis);
-  const ch = t.dataset.e !== e;
-  ch && (t.dataset.e = e);
-  const P = p.toFixed(2),
-    b = $("#aqbt");
-  t.style.getPropertyValue("--p") !== P && t.style.setProperty("--p", P);
-  if (b && (ch || b.textContent !== txt)) {
-    b.textContent = txt;
-    aqFitB(b);
+</script><script id="aqbmj">/* Dessins de la barre du bas de l'aquarium, « Mer peinte » (v2089, choisie par lui le 23 déc. 2026) : objets de mer
+   (coquillages, liège, bois flotté) peints en volume, sans contour, comme les décors. Boîte de 48 x 48.
+   AQMER.bocal(p, ouvert) : p = 0 vide à 1 plein, ouvert = repas prêt. AQMER.filtre(s) : 0 propre, 0.5 bientôt usé,
+   1 à changer. AQMER.jardin(pret) : une fleur quand il y a une récolte. */
+const AQMER = (() => {
+  let nb = 0; /* un identifiant par dessin : un masque pris dans un dessin caché ne marche pas */
+  const svg = (d) => `<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`;
+  const T_ = (d, f, s = "", w = 0, x = "") => `<path d="${d}" fill="${f}"${s ? ` stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"` : ""}${x}/>`;
+  const L_ = (d, s, w, x = "") => T_(d, "none", s, w, x);
+  const R_ = (x, y, r, f, s = "", w = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${s ? ` stroke="${s}" stroke-width="${w}"` : ""}/>`;
+  const E_ = (x, y, a, b, f, o = "") => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"${o}/>`;
+  const G_ = (t, d) => `<g transform="${t}">${d}</g>`;
+  const clip = (d, dans) => { const id = "aqm" + ++nb; return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${dans}</g>`; };
+  const om = (y = 44.6, a = 18) => E_(24, y, a, 2.3, "#04202e", ' opacity=".28"');
+  const op = (o) => ` opacity="${o}"`;
+  const bul = (x, y, r) => R_(x, y, r, "#e6f9fc") + R_(x + r * 0.2, y + r * 0.22, r * 0.74, "#a4dde8") + E_(x + r * 0.25, y + r * 0.55, r * 0.42, r * 0.2, "#d8f4f8") + R_(x - r * 0.32, y - r * 0.36, r * 0.3, "#fff");
+  /* étoile de mer : chaque bras a un côté clair et un côté sombre */
+  const etoile = (x, y, r) => {
+    const P = (k, q) => { const a = -Math.PI / 2 + (k * Math.PI) / 5; return [(x + q * Math.cos(a)).toFixed(2), (y + q * Math.sin(a)).toFixed(2)]; };
+    let d = "", om_ = "M";
+    for (let i = 0; i < 5; i++) {
+      const p = P(i * 2, r), g = P(i * 2 - 1, r * 0.47), h = P(i * 2 + 1, r * 0.47);
+      d += T_(`M${x} ${y}L${g}L${p}z`, "#ffab7a", "#ffab7a", 0.9) + T_(`M${x} ${y}L${p}L${h}z`, "#e8683c", "#e8683c", 0.9);
+      om_ += (i ? "L" : "") + p + "L" + h;
+      const m = P(i * 2, r * 0.55); d += R_(m[0], m[1], r * 0.075, "#ffe6c9") ;
+    }
+    return G_("translate(.7 1.3)", T_(om_ + "z", "#4a2c12", "#4a2c12", 1.2, op(0.35))) + d + R_(x, y, r * 0.12, "#ffe6c9");
+  };
+  const petoncle = (x, y, z, a = 0) => G_(`translate(${x} ${y}) rotate(${a}) scale(${z / 10})`, T_("M-3 9.5L-9.5 1C-10.5-6-5-10 0-10S10.5-6 9.5 1L3 9.5z", "#ffb7a6") + T_("M0-10C5-10 10.5-6 9.5 1L3 9.5H0z", "#ec8f80") + T_("M-1.2 9L-5-8.5l3-1.3zM1 9L2-9.8l3.2 1z", "#ffdccf", "", 0, op(0.85)) + T_("M-4.5 8h9l.5 3.5h-10z", "#f6a794"));
+  const corde = (x, y0, y1, l) => { let d = ""; for (let y = y0 + 1.6; y < y1; y += 2.7) d += `M${x - l / 2} ${(y + 0.9).toFixed(1)}l${l} -1.8`; return L_(`M${x} ${y0}V${y1}`, "#e8d3a1", l) + L_(`M${x + l * 0.32} ${y0}V${y1}`, "#b8965c", l * 0.36) + L_(d, "#a98549", 0.8); };
+
+  return {
+    /* la conque : trois tours, creux d'ombre entre eux, auvent et porte de bois */
+    boutique: svg(om(44.5, 20) + T_("M18.3 13C18.5 7.5 21.5 3.5 25 2c4 1.8 6.5 6 6.7 11z", "#ffe3d3") + T_("M25 2c4 1.8 6.5 6 6.7 11h-4.9C27.3 8.5 26.8 5 25 2z", "#eeb09b") +
+      T_("M12.5 22.5c0-7 5.2-11.3 12.5-11.3s12.5 4.3 12.5 11.3z", "#ffcdb8") + T_("M29 11.9c5.2 1.4 8.5 5.2 8.5 10.6h-6.2c.6-4-.1-7.5-2.3-10.6z", "#e59c86") + T_("M18.2 12.9c2-1.1 4.3-1.7 6.8-1.7s4.8.6 6.8 1.7c-4 1.3-9.3 1.3-13.6 0z", "#b9665a", "", 0, op(0.5)) +
+      T_("M4 33.5C4 24.5 12.5 19 24 19s20 5.5 20 14.5c0 7.5-3.5 11-9 11H13c-5.5 0-9-3.5-9-11z", "#ffb399") + T_("M33 20.3c7 2.2 11 6.9 11 13.2 0 7.5-3.5 11-9 11h-5.5C37 39.5 38.5 29 33 20.3z", "#dc7f6b") + T_("M5.5 31.5C6.8 25.7 11.5 21.7 18 20c-4.3 3.2-7.2 7.3-8 13.5z", "#ffd9c6") +
+      T_("M12.7 21.8C15.7 20 19.5 19 24 19s8.5 1 11.5 2.8c-6 2.2-16.5 2.2-22.8 0z", "#b9665a", "", 0, op(0.45)) + L_("M9 27.5c4-3.3 9-4.7 15-4.7s11.2 1.4 15.2 4.7M16.5 17c2.3-1.3 5.2-2 8.5-2s6 .6 8.3 1.9", "#d97763", 1.3, op(0.75)) +
+      T_("M15.5 44.5V35c0-4.4 3.3-7 7.7-7s7.8 2.6 7.8 7v9.5z", "#4f2c18") + T_("M17.5 44.5V35.3c0-3.2 2.5-5.3 5.7-5.3s5.8 2.1 5.8 5.3v9.2z", "#8e5530") + T_("M17.5 44.5V35.3c0-3.2 2.5-5.3 5.7-5.3v14.5z", "#b07443") + L_("M20.3 31.5v13M26 31.5v13", "#6b3c1f", 0.8) + R_(26.9, 38.5, 1.1, "#ffd77a") +
+      R_(37, 33.5, 3.7, "#8e5530") + R_(36.7, 33.2, 2.7, "#6fc9dc") + T_("M34.3 34.3a2.7 2.7 0 0 1 3.6-3.5z", "#d5f4fa") +
+      T_("M14.5 24h17.5l4 6.5H10.5z", "#fff4e0") + T_("M18 24h3.5l-.6 6.5h-5.2zM25 24h3.5l2.3 6.5h-5.1z", "#2fa39f") + [[13.05, "#fff4e0"], [18.15, "#2fa39f"], [23.25, "#fff4e0"], [28.35, "#2fa39f"], [33.45, "#fff4e0"]].map((q) => T_(`M${q[0] - 2.55} 30.3h5.1a2.55 2.7 0 0 1-5.1 0z`, q[1])).join("") + T_("M27.5 24H32l4 6.5a2.55 2.7 0 0 1-5.1 0z", "#0c4a4a", "", 0, op(0.22)) + T_("M10.5 30.5h25.5v.9H10.5z", "#0c3a3a", "", 0, op(0.14))),
+
+    /* le coffre de bois flotté : planches, cordes, étoile de mer */
+    inventaire: svg(om(44, 20.5) + T_("M5 21h38v21.5H5z", "#b8966a") + T_("M32 21h11v21.5H32z", "#927049") + T_("M5 21C5 12 8.5 7 14.5 7h19C39.5 7 43 12 43 21z", "#d6b88b") + T_("M8.5 12.5C10 9 12 7 14.5 7h19c2.5 0 4.5 2 6 5.5z", "#ecd6b0") + T_("M34 7c5.5.3 9 5.2 9 14H33.5z", "#7c5c38", "", 0, op(0.34)) +
+      L_("M5 28.2c6-.7 12 .7 19 0s13-.6 19 0M5 35.3c6 .7 13-.7 19 0s12 .7 19 0", "#73532f", 1.4) + L_("M7 25c4 .5 6-.4 9 0M31 25.2c4-.5 7 .4 10.5 0M7.5 32c3-.4 6 .5 9 0M31 32c3 .5 7-.4 10 0M8 39c4 .5 7-.4 10 0M30 39.2c4-.5 7 .3 11 0M9.5 16.5c5-.6 9 .5 14 0s10-.5 15 .1M13 10c5 .5 8-.4 12 0", "#94713f", 0.8, op(0.75)) +
+      T_("M5 19.7h38v3.2H5z", "#6b4c2a") + T_("M5 19.7h38v.9H5z", "#f3e2c1", "", 0, op(0.55)) + corde(12.3, 7.7, 42.5, 4.2) + corde(35.7, 7.7, 42.5, 4.2) + etoile(24, 23.7, 8.8)),
+
+    /* la fiole au liège : verre, surface de la nourriture vue d'en haut */
+    bocal: (p, ouvert) => {
+      const f = "M18 14v4.5C11.5 20.5 6.5 25.5 6.5 32c0 8 7.5 12.8 17.5 12.8S41.5 40 41.5 32c0-6.5-5-11.5-11.5-13.5V14z", y = 43 - 22.5 * p, hw = Math.max(5.5, 17 * Math.sqrt(Math.max(0, 1 - ((y - 32) / 13.6) ** 2)));
+      const bouchon = T_("M16.3 7h15.4L30.3 15.3c-1.7.9-10.9.9-12.6 0z", "#c98f55") + T_("M26.5 7h5.2l-1.4 8.3c-.6.3-2 .5-3.6.6z", "#99633a") + E_(24, 7, 7.9, 2.5, "#e9bf86") + E_(23.3, 6.7, 5.6, 1.5, "#f5d6a5") + [[19.5, 11], [22.5, 13], [24.5, 10.5], [21, 9.7]].map((q) => E_(q[0], q[1], 0.9, 0.6, "#8f5a31")).join("");
+      return svg(om(45, 15) + T_(f, "#dbf2f7") + clip(f, T_("M31 12h12v34H26c9-5 11-18 5-27z", "#9ccbd8") + (p > 0.02 ? T_(`M4 ${y}h40V46H4z`, "#f09b46") + T_(`M33 ${y}h12V46H26c6-3 8-9 7-${(46 - y).toFixed(1)}z`, "#cc7026") + E_(24, y, hw, 2.9, "#ffc987") + E_(22, y - 0.4, hw * 0.6, 1.3, "#ffdfae") + [[14, 40, 0], [19.5, 37.5, 1], [26, 41, 2], [32, 38, 0], [11.5, 33.5, 1], [17.5, 32, 2], [24.5, 34.5, 0], [31, 32.5, 1], [36.5, 34, 2], [15.5, 27.5, 0], [22.5, 28.5, 1], [29.5, 27, 2], [35, 28.5, 0]].filter((q) => q[1] > y + 3.2).map((q) => R_(q[0], q[1], 1.7, ["#e4553a", "#ffe6a8", "#fff5da"][q[2]]) + R_(q[0] - 0.5, q[1] - 0.5, 0.55, "#fff", "", 0)).join("") : E_(24, 41.5, 11, 2.4, "#bfe3ec"))) +
+        L_("M11.5 29.5c.9-3 2.7-5.2 5.3-6.6", "#fff", 2.7, op(0.92)) + R_(10.8, 34, 1.2, "#fff") + L_("M37.5 37c-1 1.7-2.5 3-4.3 4", "#fff", 1.3, op(0.5)) +
+        T_("M16.8 16.3h14.4v3.9c-3 1.3-11.4 1.3-14.4 0z", "#e8d3a1") + T_("M27 16.3h4.2v3.9c-1 .4-2.6.7-4.2.8z", "#b8965c") + L_("M18.5 19.9l2-2.9M21.8 20.5l2-3M25.2 20.5l2-3M28.5 20l1.7-2.6", "#a98549", 0.8) + petoncle(24, 22.6, 4.3) +
+        (ouvert ? E_(24, 15.2, 6.2, 1.7, "#a9d5e0") + `<ellipse cx="24" cy="15.2" rx="6.1" ry="1.6" fill="none" stroke="#fff" stroke-width="1"/>` + R_(17.5, 9, 2, "#f09b46") + R_(16.9, 8.4, 0.65, "#ffdfae") + R_(21.5, 5, 1.9, "#e4553a") + R_(22.7, 10.7, 1.6, "#ffe6a8") + G_("translate(18 -3.5) rotate(25) scale(.88)", bouchon) : bouchon));
+    },
+
+    /* l'éponge naturelle : bosses éclairées, trous creusés */
+    eponge: svg(om(43.5, 18) + T_("M6 33.5c-2.5-5 .5-9.5 4.5-10 .5-4.5 5.5-6.5 9-4.5 2.5-3.5 9-3.5 11 .5 4-1.5 8 1.5 7.5 5.5 4.5 1.5 6 6.5 3 10 1 4.5-3 8-7 6.5-3 3.5-8.5 3.5-11 1-3.5 2.5-8.5 1.5-10-1.5-4.5.5-8-3-7-7.5z", "#e8ab48") + T_("M38 25c4.5 1.5 6 6.5 3 10 1 4.5-3 8-7 6.5-3 3.5-8.5 3.5-11 1-2.5 1.8-5.7 1.8-7.8.6 7-.6 12.3-2.6 16.3-6.6 3.5-3.5 5.3-7 6.5-11.5z", "#bd7c2b") + T_("M9 27.5c1-2.6 3-3.7 5.3-3.7.5-3.6 4-4.8 6.7-3 2-2.7 6.2-2.7 7.7.2-3.5.2-5.7 1.5-7.5 3.3-3-.8-5.5.3-6.7 2.7-2-.6-4 0-5.5.5z", "#ffd88d") +
+      [[14, 30, 2.7], [22.5, 27, 2.1], [30.5, 29.5, 2.9], [19.5, 36, 2.9], [28.5, 37, 2.1], [36.3, 34.5, 1.9], [11.5, 35.5, 1.5], [35.5, 26.5, 1.3]].map((q) => E_(q[0], q[1], q[2], q[2] * 0.82, "#8d5719") + E_(q[0] + 0.25, q[1] + 0.7, q[2] * 0.72, q[2] * 0.45, "#b97a2c")).join("") + bul(12.5, 13, 4.5) + bul(23.5, 8.5, 5.7) + bul(34.5, 12.5, 3.9)),
+
+    /* le filtre : un boîtier de bois avec sa vraie cartouche plissée, son tuyau de roseau et l'eau qui en sort */
+    filtre: (s) => {
+      const k = s >= 1 ? 2 : s >= 0.4 ? 1 : 0, [c, d, e] = [["#ffffff", "#c6e6ee", ""], ["#f0e6bf", "#cdbd85", "#a29150"], ["#9a8f4d", "#6d642c", "#474218"]][k], goutte = (x, y, r, q) => T_(`M${x} ${y - r * 1.5}c${r * 0.9} ${r * 1.2} ${r} ${r * 1.5} ${r} ${r * 1.9}a${r} ${r} 0 0 1-${2 * r} 0c0-${r * 0.4} ${r * 0.1}-${r * 0.7} ${r}-${r * 1.9}z`, q);
+      return svg(om(44.8, 16) + L_("M22 10.5V7.5C22 5 23.5 3.5 26 3.5h8.5c3.2 0 5.3 2 5.3 5.2v7.8", "#5c7f37", 6.4) + L_("M21.2 10.5V7.3C21.2 4.5 23 2.7 25.6 2.7h8.7c3.5 0 5 2 5 5.2v8.6", "#a6cc6b", 2.5) + L_("M27.3 1v5M36.5 9.2h6.6", "#47652a", 1.3) + E_(39.8, 16.7, 3.2, 1.2, "#2f4a1c") +
+        T_("M4.5 12.5L9 9h23.5L29 12.5z", "#ecd6b0") + T_("M4.5 12.5H29v32H7.5c-1.7 0-3-1.3-3-3z", "#c4a070") + T_("M29 12.5L32.5 9v31.5c0 2.3-1.3 4-3.5 4z", "#87653c") + L_("M5 16c4 .5 7-.4 11 0s8 .3 12.5 0M6 41.2c4-.5 8 .4 12 0s7-.3 10.5.1", "#9a7646", 0.9) + T_("M4.5 12.5h3.2v32h-.2c-1.7 0-3-1.3-3-3z", "#dcc095") +
+        T_("M8.7 18.5h16.6v20.2H8.7z", "#5b3f22") + [0, 1, 2, 3].map((i) => T_(`M${(9.7 + i * 3.7).toFixed(1)} 19.5h2v18.2h-2z`, c) + T_(`M${(11.7 + i * 3.7).toFixed(1)} 19.5h1.7v18.2h-1.7z`, d)).join("") +
+        (k ? [[12.5, 34.5, 2.2], [19, 36, 2.5], [23, 33, 1.5]].concat(k > 1 ? [[14.5, 25.5, 2.9], [21, 28, 2.7], [11.5, 30, 1.5], [22.5, 21.7, 1.7]] : []).map((q) => E_(q[0], q[1], q[2], q[2] * 0.85, e, op(0.85))).join("") : "") + T_("M8.7 18.5h16.6v1.7H8.7z", "#2d1d0d", "", 0, op(0.35)) +
+        T_("M4.5 13.7H29v2.5H4.5z", "#e8d3a1", "", 0, op(0)) + petoncle(16.8, 14.3, 3.1) +
+        (k === 0 ? bul(39.8, 24.5, 4) + bul(37.3, 33.2, 2.8) + bul(42.3, 38.8, 3.2) : k === 1 ? bul(39.8, 24.5, 3.6) + goutte(38.2, 34.5, 2.4, "#a79a57") : goutte(39.8, 25, 3.1, "#857a3a") + goutte(38, 36, 2.5, "#6d642c") + R_(38.9, 26, 0.8, "#b9ae6b")));
+    },
+
+    /* le jardin : algues rubans dans un oursin */
+    jardin: (pret) => svg(om(45, 15) + T_("M20 32c-5.5-5.5 2-10.5-3-17.5-2-3-.5-8 2.5-12 .5 4 .2 6.5 2 9.5 4.5 7.5-1.5 12 2.5 20z", "#2f8a58") + T_("M22.5 32c-4.5-6.5 1.8-11-2.5-18.5-1.7-3-1.7-7-.5-11 .5 4 .2 6.5 2 9.5 4.5 7.5-1.5 12 2.5 20z", "#5fc98a") + T_("M26.5 32c5.5-5 .5-9.5 5-15.5 2.3-3 2.3-7 1.5-11.5 3.5 4 5.2 8.5 2.7 13-3.5 6-1 9.5-5.2 14z", "#6f9f36") + T_("M26.5 32c5.5-5 .5-9.5 5-15.5 2.3-3 2.3-7 1.5-11.5 1.7 4.5 2 8.3-.3 12-3.7 6-1 10-3.7 15z", "#a9d65c") + T_("M15.5 31.5c-4.5-3 0-7-5.5-13.5 5 1.5 7.5 4.5 7 8-.3 2.2 0 3.5 1.5 5.5z", "#2f8a58") + T_("M15.5 31.5c-4.5-3 0-7-5.5-13.5 3 2.5 5 5 4.7 8.2-.2 2.2.3 3.8 2 5.3z", "#5fc98a") +
+      (pret ? [-68, -34, 0, 34, 68].map((a) => G_(`rotate(${a} 27 24)`, T_("M27 24c-3-5-3-11 0-15.5 3 4.5 3 10.5 0 15.5z", "#ff9fc0") + T_("M27 24c0-5 0-11 0-15.5 3 4.5 3 10.5 0 15.5z", "#d9648f"))).join("") + E_(27, 23, 3.7, 2.7, "#ffd25e") + R_(26, 22.3, 1.1, "#fff0b5") + bul(9, 9, 4) + bul(42, 12, 3.2) : "") +
+      T_("M6.5 35.5c0-4.3 3.5-7 8.5-7h18c5 0 8.5 2.7 8.5 7 0 6.3-7 9.7-17.5 9.7S6.5 41.8 6.5 35.5z", "#9b74c4") + T_("M33.5 28.6c4.8.2 8 2.8 8 6.9 0 6.3-7 9.7-17.5 9.7 8.5-2.5 12.2-8.5 9.5-16.6z", "#6d4a97") + T_("M8.2 34.5c.6-2.7 3-4.5 6.7-4.7-2.4 1.7-3.7 4.2-3.7 7.7-1.8-.6-2.9-1.6-3-3z", "#c6a5e6") + E_(24, 30, 12, 2.9, "#5a3f7f") + E_(24, 30.3, 10.3, 2, "#4b3021") +
+      [[-13, 36], [-9, 34], [-8.5, 38.5], [-4.5, 35.7], [-4, 41], [0.5, 36.3], [0.7, 42], [5, 35.7], [5, 41], [9, 34.2], [9, 38.7], [13, 36]].map((q) => R_(24 + q[0], q[1], 1.25, q[0] > 7 ? "#c9b0e4" : "#f3e6ff")).join("")),
+  };
+})();
+</script><script id="aqbj">/* Barre du bas de l'aquarium, « 2A1 Mer peinte » (v2089, maquette choisie par lui le 23 déc. 2026).
+   - Le grand bouton (#aqb) dit la prochaine chose à faire : repas dans…, Nourrir, Frotte la vitre. Au repos, il ouvre la petite carte
+     des soins (AQSO : repas, vitre, filtre).
+   - Le filtre (#aqfi) est collé à lui, toujours visible : propre (ouvre la carte), usé dans 2 jours ou moins (se change déjà,
+     même délai que act.aqfilt), à changer.
+   - Puis Boutique, Inventaire, Jardin (une fleur et une bulle quand il y a une récolte).
+   AQDOCK est posée par ecran.js avec la page ; aqBarre est appelée chaque seconde par aqStatus et n'écrit que ce qui change.
+   Dessins : barre-dessins.js (AQMER). */
+const AQDOCK = () => {
+  const b = (a, i, n, x = "") => `<button class="aqdk" data-a="${a}"><span class="aqob">${i}</span>${x}<b>${T(n)}</b></button>`;
+  return (
+    '<div class="aqbar aqdock">' +
+    `<div class="aqso" id="aqso" role="group" aria-label="${T("Soins de l’aquarium")}" hidden></div>` +
+    '<div class="aqbac">' +
+    '<button class="aqrep" id="aqb" data-a="aqfeed"><i class="aqrh" aria-hidden="true"></i><span class="aqob" id="aqbo"></span><span class="aqtx"><b id="aqbt"></b><small id="aqbs"></small><i class="aqjg"></i></span></button>' +
+    '<button class="aqdk aqfl" id="aqfi" data-a="aqsoins"><span class="aqob" id="aqfo"></span><b id="aqft"></b></button>' +
+    "</div>" +
+    b("aqshop", AQMER.boutique, "Boutique") +
+    b("aqinv", AQMER.inventaire, "Inventaire") +
+    b("jdopen", `<span id="aqjo">${AQMER.jardin(0)}</span><i class="jdbeta">${T("Bêta")}</i>`, "Jardin", '<i class="aqrcb" id="aqjn" hidden></i>') +
+    "</div>"
+  );
+};
+/* « 2 jours », « 5 h », « 20 min » */
+const aqDuree = (ms) => {
+  const j = Math.ceil(ms / 864e5),
+    h = Math.ceil(ms / 36e5);
+  return ms > 864e5 ? T("{n} jours", { n: j }) : ms > 36e5 ? h + "\u00a0h" : Math.max(1, Math.ceil(ms / 6e4)) + "\u00a0min";
+};
+/* le mot seul : « Changer » a déjà un autre sens dans le quiz (« Switch ») */
+const aqChanger = () => (Langue.code === "fr" ? "Changer" : T("Changer le filtre").split(" ")[0]);
+const aqBul = '<i class="aqpb" aria-hidden="true"></i>';
+/* n'écrit h (ou f()) que si la clé k a changé */
+const aqHtm = (e, k, f) => {
+  if (!e || e._k === k) return !1;
+  e._k = k;
+  e.innerHTML = f ? f() : k;
+  return !0;
+};
+const aqFitB = (b) => b && aqFit(b, 9.5, () => b.closest(".aqdk").clientWidth - 2);
+const aqFitBarre = () => {
+  document.querySelectorAll(".aqdock .aqdk > b").forEach(aqFitB);
+  document.querySelectorAll(".aqdock .aqtx > :is(b, small)").forEach((e) => aqFit(e, 10, () => e.parentElement.clientWidth));
+};
+/* récoltes qui attendent dans les jardins, relues toutes les 5 s au plus */
+const AQJN = {
+  t: 0,
+  n: 0,
+  lire() {
+    if (Date.now() - AQJN.t > 5000) {
+      AQJN.t = Date.now();
+      try {
+        const J = JD.lire().j;
+        AQJN.n = Object.values(J).reduce((s, g) => s + (g && g.p ? g.p.reduce((a, x) => a + JD.nbRec(x), 0) : 0), 0);
+      } catch (e) {
+        AQJN.n = 0;
+      }
+    }
+    return AQJN.n;
+  },
+};
+/* d.e : attente, pret, sale (vitre à frotter), vide (aucun poisson) ; d.r = ms avant le repas ; d.g = bulles à gagner ;
+   d.f et d.w = ms avant de changer le filtre et de frotter la vitre */
+function aqBarre(d) {
+  const t = $("#aqb");
+  if (!t) return;
+  AQSO.d = d;
+  const p = "attente" === d.e ? Math.max(0, Math.min(1, 1 - d.r / HR)) : 0,
+    niv = Math.round(p * 20) / 25 /* le bocal se remplit par petits pas, jusqu'aux quatre cinquièmes */,
+    h = aqFmt(d.r).replace(/ /g, "\u00a0"),
+    [t1, t2] = {
+      sale: [T("Frotte"), T("la vitre")],
+      pret: [T("Nourrir"), d.g ? "+" + d.g + "\u00a0" + aqBul : ""],
+      attente: [T("Repas"), T("dans {t}", { t: h })],
+      vide: [T("Repas"), T("aucun poisson")],
+    }[d.e],
+    ch = t.dataset.e !== d.e;
+  if (ch) {
+    t.dataset.e = d.e;
+    t.dataset.a = "sale" === d.e || "pret" === d.e ? "aqfeed" : "aqsoins";
+    AQSO.t = Date.now();
   }
+  const P = p.toFixed(3);
+  t.style.getPropertyValue("--p") !== P && t.style.setProperty("--p", P);
+  aqHtm($("#aqbo"), "sale" === d.e ? "v" : "pret" === d.e ? "p" : "n" + niv, () => ("sale" === d.e ? AQMER.eponge : AQMER.bocal("pret" === d.e ? 1 : niv, "pret" === d.e)));
+  let fit = ch;
+  aqHtm($("#aqbt"), t1) && (fit = !0);
+  aqHtm($("#aqbs"), t2) && (fit = !0);
+  /* filtre : même délai que act.aqfilt, il se change les 2 derniers jours */
+  const F = $("#aqfi"),
+    u = d.f <= 0 ? 1 : d.f <= 1728e5 ? 0.5 : 0;
+  if (F.dataset.u !== "" + u) {
+    F.dataset.u = u;
+    F.dataset.a = u ? "aqfilt" : "aqsoins";
+    $("#aqfo").innerHTML = AQMER.filtre(u);
+  }
+  if (aqHtm($("#aqft"), 1 === u ? aqChanger() : u ? aqDuree(d.f) : T("Filtre"))) {
+    fit = !0;
+    u ? F.setAttribute("aria-label", 1 === u ? T("Changer le filtre") : T("Filtre, usé dans {t}", { t: aqDuree(d.f) })) : F.removeAttribute("aria-label");
+  }
+  const jn = $("#aqjn"),
+    r = AQJN.lire() > 0;
+  if (jn && jn.hidden === r) {
+    jn.hidden = !r;
+    $("#aqjo").innerHTML = AQMER.jardin(r);
+  }
+  fit && aqFitBarre();
+  AQSO.maj();
 }
+/* la petite carte des soins, au-dessus de la barre */
+const AQSO = {
+  d: null,
+  t: 0,
+  bk: null,
+  html(d) {
+    const l = (dessin, n, t, p, b) =>
+      `<li><span>${dessin}</span><div><b>${T(n)}</b><small>${t}</small></div>${b ? `<button data-a="aqsoin" data-v="${b[0]}">${b[1]}</button>` : `<i style="--p:${Math.max(0, Math.min(1, p)).toFixed(2)}"></i>`}</li>`,
+      u = d.f <= 0 ? 1 : d.f <= 1728e5 ? 0.5 : 0,
+      p = "attente" === d.e ? 1 - d.r / HR : 0,
+      v = d.w <= 0;
+    return (
+      "<ul>" +
+      l(
+        AQMER.bocal("pret" === d.e ? 1 : Math.round(p * 20) / 25, "pret" === d.e),
+        "Repas",
+        "pret" === d.e ? T("Tes poissons ont faim") : "sale" === d.e ? T("Après la vitre") : "vide" === d.e ? T("Mets d’abord un poisson à l’eau") : T("Dans {t}", { t: aqFmt(d.r).replace(/ /g, "\u00a0") }),
+        p,
+        "pret" === d.e && ["n", T("Nourrir")],
+      ) +
+      l(AQMER.eponge, "Vitre", v ? T("Glisse ton doigt sur l’eau") : T("À frotter dans {t}", { t: aqDuree(d.w) }), 1 - d.w / WAT, v && ["x", T("Frotter")]) +
+      l(AQMER.filtre(u), "Filtre", 1 === u ? T("Moitié moins de bulles") : T(u ? "Usé dans {t}, change-le déjà" : "À changer dans {t}", { t: aqDuree(d.f) }), 1 - d.f / FILT, u && ["f", aqChanger()]) +
+      "</ul>"
+    );
+  },
+  ouverte: () => !!$("#aqso:not([hidden])"),
+  /* les identifiants des masques changent à chaque dessin : on compare sans eux */
+  maj() {
+    const e = $("#aqso:not([hidden])");
+    if (!e || !AQSO.d) return;
+    const h = AQSO.html(AQSO.d);
+    aqHtm(e, h.replace(/aqm\d+/g, ""), () => h);
+  },
+  ouvrir() {
+    const e = $("#aqso");
+    if (!e || !e.hidden || !AQSO.d) return;
+    e.hidden = !1;
+    e._k = "";
+    AQSO.maj();
+    AQSO.dire(!0);
+    AQSO.bk = window.__calmosBack;
+    window.__calmosBack = AQSO.retour;
+  },
+  fermer() {
+    const e = $("#aqso");
+    e && (e.hidden = !0);
+    AQSO.dire(!1);
+    window.__calmosBack === AQSO.retour && (window.__calmosBack = AQSO.bk);
+  },
+  retour: () => (AQSO.ouverte() ? (AQSO.fermer(), !0) : (AQSO.fermer(), window.__calmosBack ? window.__calmosBack() : !1)),
+  dire: (o) => ["#aqb", "#aqfi"].forEach((q) => $(q) && $(q).setAttribute("aria-expanded", o)),
+};
+Object.assign(act, {
+  /* pas juste après un changement : un double toucher sur Nourrir n'ouvre pas la carte */
+  aqsoins: () => (AQSO.ouverte() ? AQSO.fermer() : Date.now() - AQSO.t > 700 && AQSO.ouvrir()),
+  aqsoin(v) {
+    AQSO.fermer();
+    "n" === v ? act.aqfeed() : "f" === v && act.aqfilt();
+  },
+});
+/* toucher ailleurs ferme la carte (Retour et Échap passent par __calmosBack) */
+addEventListener("pointerdown", (e) => AQSO.ouverte() && !e.target.closest("#aqso,.aqbac") && AQSO.fermer(), !0);
 </script><script id="aqmesj">/* Cartes de tous les aquariums (v2081) : ouvertes seulement par « Voir » d'un aquarium dans le chemin des paliers (cle-de-zeni.js)
    depuis la v2082 ; la pancarte, elle, cache ou montre les vignettes (AQVG, pancarte.js). Sous la pancarte, une carte par aquarium (1 à 6 jusqu'au prochain à ouvrir, Polaire s'il est offert) avec son image, ses poissons, son palier ou son prix.
    Toucher une carte y va (AQJ.set) ; un aquarium verrouillé reste là et montre son palier.
@@ -273797,8 +274003,7 @@ body:has(.aqcs.on) .aqfs .aqhd {
   height: 100%;
   filter: drop-shadow(0 3px 5px #04203a55);
 }
-.aqan circle,
-.aqrr circle {
+.aqan circle {
   fill: none;
 }
 .aqan .f {
@@ -273808,8 +274013,7 @@ body:has(.aqcs.on) .aqfs .aqhd {
   stroke: var(--aqr);
   stroke-width: 4;
 }
-.aqan .p,
-.aqrr .p {
+.aqan .p {
   stroke: var(--aqv);
   stroke-width: 4;
   stroke-linecap: round;
@@ -274037,161 +274241,321 @@ body:has(.tank.ed) .aqvg button {
 .aqca .aqvr.ach b {
   font-size: 17px;
 }
-/* ---------- barre du bas ---------- */
+body.calm :is(.aqan .p, .aqch, .aqct) {
+  transition: none;
+}
+body.calm :is(.aqvg button, .aqca).shk {
+  animation: none;
+}
+</style><style id="aqbc">/* Barre du bas de l'aquarium (barre.js), maquette « 2A1 Mer peinte ». Couleurs --aqf, --aqo, --aqt : cle-de-zeni.css ; --aqv : pancarte.css.
+   Tailles d'après 384 px de large (son téléphone), un peu plus serrées à 360 px et plus larges sur tablette et ordinateur. */
 .aqbar.aqdock {
+  --aqc: #dcebf3; /* fond creux du bloc repas et filtre */
+  --aql: #c3dbe7; /* traits fins, fond des jauges */
+  --aqco: clamp(44px, 14.2vw, 74px); /* largeur d'un bouton */
   bottom: calc(99px + var(--nb, 0px));
   display: grid;
-  grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr;
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr) repeat(3, var(--aqco));
+  align-items: stretch;
   gap: 0;
   width: min(460px, calc(100% - 20px));
-  padding: 7px 4px;
-  border-radius: 26px;
+  height: 66px;
+  padding: 6px;
+  border-radius: 22px;
   background: var(--aqf);
   box-shadow: var(--aqo);
   color: var(--aqt);
 }
-.aqdk {
+body[data-tx="n"] .aqbar.aqdock {
+  --aqc: #061b32;
+  --aql: #8fc4ea40;
+}
+.aqdock button {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
   min-width: 0;
+  min-height: 0;
   margin: 0;
   padding: 0;
   border: 0;
   background: none;
   color: inherit;
+  font: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.aqdk > svg {
-  display: block;
-  width: 34px;
-  height: 34px;
+.aqdock small {
+  color: inherit;
 }
-.aqdk:active > svg,
-.aqdk:active > .aqrr {
+.aqob {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.aqob svg {
+  display: block;
+  overflow: visible;
+}
+.aqdock button:active .aqob {
   transform: scale(0.93);
 }
-.aqdk > b {
-  font-size: 11.5px;
+/* ---------- repas et filtre, dans le même creux ---------- */
+.aqbac {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(46px, 13.5vw, 56px);
+  min-width: 0;
+  margin-right: 2px;
+  border-radius: 17px;
+  background: var(--aqc);
+}
+.aqdock .aqrep {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  border-radius: 17px;
+  text-align: left;
+}
+/* cadre du tutoriel de Zeni : le bocal qui dépasse compris (tutoriel.js) */
+.aqrh {
+  position: absolute;
+  inset: -6px 0 0;
+  pointer-events: none;
+}
+.aqrep .aqob {
+  margin: -17px 0 0 -3px;
+  filter: drop-shadow(0 2px 1.5px #04203a59);
+}
+.aqrep .aqob svg {
+  width: clamp(36px, calc(25vw - 52px), 48px);
+  height: clamp(36px, calc(25vw - 52px), 48px);
+}
+.aqtx {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.aqtx b {
+  display: block;
+  font-size: 12.5px;
   font-weight: 800;
   line-height: 1.2;
+}
+.aqtx small {
+  display: block;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.aqtx small:empty {
+  display: none;
+}
+.aqtx .aqjg {
+  display: block;
+  height: 5px;
+  margin-top: 3px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--aqv) calc(var(--p, 0) * 100%), var(--aql) 0);
+}
+.aqrep:not([data-e="attente"]) .aqjg {
+  display: none;
+}
+.aqrep[data-e="vide"] .aqob {
+  opacity: 0.6;
+}
+/* à toi de jouer : vert pour nourrir, turquoise pour nettoyer */
+.aqdock .aqrep[data-e="pret"] {
+  background: #1f8f3c;
+  color: #fff;
+  box-shadow: 0 3px 0 #135c28;
+}
+.aqdock :is(.aqrep[data-e="sale"], .aqfl[data-u="1"]) {
+  background: #0f7f83;
+  color: #fff;
+  box-shadow: 0 3px 0 #0a565c;
+}
+.aqrep:is([data-e="pret"], [data-e="sale"]) .aqtx b {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+}
+.aqrep:is([data-e="pret"], [data-e="sale"]) .aqtx small {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.aqpb {
+  display: inline-block;
+  width: 0.86em;
+  height: 0.86em;
+  border: 1px solid #2c8fa6;
+  border-radius: 50%;
+  vertical-align: -0.08em;
+  background: radial-gradient(circle at 35% 30%, #fff 0 14%, #d9f7ff 32%, #86d3ea 80%);
+}
+/* ---------- filtre, boutique, inventaire, jardin ---------- */
+.aqdock .aqdk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+.aqdk .aqob svg {
+  width: 37px;
+  height: 37px;
+}
+.aqdk > b {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   text-align: center;
   white-space: nowrap;
 }
-.aqdk .jdbeta {
-  position: absolute;
-  top: -9px;
-  left: calc(50% - 30px);
-  font-size: 9px;
-  padding: 2px 5px;
-  pointer-events: none;
+.aqdock .aqfl {
+  border-left: 2px solid #fff;
+  border-radius: 17px;
 }
-.aqdk .aqm-pt {
-  position: absolute;
-  top: -4px;
-  right: calc(50% - 22px);
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  background: #ff5a4f;
+body[data-tx="n"] .aqdock .aqfl {
+  border-left-color: #0b2947;
 }
-.aqdk .aqm-pt[hidden] {
-  display: none;
-}
-.aqfl.al > b,
-.aqrep[data-e="sale"] > b {
-  color: #c23a22;
-}
-body[data-tx="n"] :is(.aqfl.al, .aqrep[data-e="sale"]) > b {
-  color: #ff9d86;
-}
-/* repas : le bocal dans son anneau, qui se remplit jusqu'au prochain */
-/* cadre du tutoriel de Zeni : le rond qui dépasse compris (tutoriel.js) */
-.aqrh {
-  position: absolute;
-  inset: -22px 0 0;
-  pointer-events: none;
-}
-.aqrr {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 66px;
-  height: 66px;
-  margin-top: -34px;
-  filter: drop-shadow(0 4px 6px #04203a55);
-}
-.aqrr > svg:first-child {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.aqrr > svg:nth-child(2) {
-  position: relative;
+.aqfl .aqob svg {
   width: 36px;
   height: 36px;
 }
-.aqrr .f {
-  fill: #fff;
+.aqdock .aqfl[data-u="0.5"] {
+  box-shadow: inset 0 0 0 2px var(--aqv);
 }
-.aqrr .c {
-  fill: #eaf4fa;
-  stroke: #c3dbe7;
-  stroke-width: 5;
+/* « Bêta » : étiquette de jardinier piquée dans le pot */
+.aqdk .jdbeta {
+  position: absolute;
+  right: -14px;
+  bottom: 3px;
+  padding: 2px 4px 2.5px;
+  border: 0;
+  border-radius: 3px;
+  background: #fff1c9;
+  box-shadow: 0 1.5px 0 #cfa965;
+  color: #7a2c16;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0;
+  rotate: -5deg;
+  pointer-events: none;
 }
-.aqrr .p {
-  stroke-width: 5;
+/* récolte : la petite bulle turquoise des notifications */
+.aqrcb {
+  position: absolute;
+  top: -3px;
+  right: calc(50% - 22px);
+  width: 15px;
+  height: 15px;
+  border: 1.4px solid #0f6f74;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fff 0 10%, #b9f3ee 30%, #4fc9c0 78%, #1f9a98);
+  box-shadow: 0 2px 3px #0a2a3a4d;
+  animation: plBul 2.6s ease-in-out infinite;
 }
-.aqrr em {
+.aqrcb[hidden] {
   display: none;
-  position: relative;
-  font-size: 30px;
-  font-style: normal;
 }
-.aqrep:disabled {
-  cursor: default;
+body.calm .aqrcb {
+  animation: none;
 }
-.aqrep[data-e="pret"] .c {
-  fill: #d6f7d2;
+@media (prefers-reduced-motion: reduce) {
+  .aqrcb {
+    animation: none;
+  }
 }
-.aqrep[data-e="pret"] .p {
-  stroke: #2fa84f;
-}
-.aqrep[data-e="pret"] > b {
-  padding: 1px 8px;
+/* ---------- carte des soins ---------- */
+.aqso {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 4;
+  padding: 6px 10px;
   border-radius: 20px;
-  background: #1f8f3c;
-  color: #fff;
+  background: var(--aqf);
+  box-shadow: var(--aqo);
 }
-.aqrep[data-e="sale"] .p,
-.aqrep[data-e="vide"] .p {
-  stroke: #c3dbe7;
-}
-.aqrep[data-e="sale"] em {
-  display: block;
-}
-.aqrep[data-e="sale"] .aqrr > svg:nth-child(2) {
+.aqso[hidden] {
   display: none;
 }
-.aqrep[data-e="vide"] .aqrr > svg:nth-child(2),
-.aqrep[data-e="vide"] > b {
-  opacity: 0.55;
+.aqso ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aqso li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  margin: 0;
+}
+.aqso li + li {
+  border-top: 1.5px solid var(--aql);
+}
+.aqso li svg {
+  display: block;
+  width: 36px;
+  height: 36px;
+  overflow: visible;
+}
+.aqso li div {
+  flex: 1;
+  min-width: 0;
+}
+.aqso li b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.aqso li small {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.aqso li i {
+  flex: none;
+  width: 64px;
+  height: 9px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--aqv) calc(var(--p) * 100%), var(--aqc) 0);
+}
+.aqso li button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 15px;
+  background: #1f8f3c;
+  box-shadow: 0 2.5px 0 #135c28;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 900;
 }
 /* messages : au-dessus de la barre et du bocal */
 .aqfs .m {
-  bottom: calc(212px + var(--nb, 0px));
+  bottom: calc(184px + var(--nb, 0px));
 }
-body.calm :is(.aqan .p, .aqrr .p, .aqch, .aqct) {
-  transition: none;
+/* coquillage et étoile de mer du sable : plus petits ici, pour ne pas toucher la barre */
+body:has(.aqdock) #nav.plage .nvcoq {
+  left: -4px;
+  top: -14px;
+  width: 34px;
+  height: 28.5px;
 }
-body.calm :is(.aqvg button, .aqca).shk {
-  animation: none;
+body:has(.aqdock) #nav.plage .nvetoile {
+  right: -2px;
+  top: -14px;
+  width: 32px;
+  height: 27px;
 }
 </style><script id="clzpj">/* Photos des dessins du chemin des paliers (v2086, demandé : « il y a des bugs visuels », cartes manquantes en défilant vite).
    Les 50 rangées étaient faites de milliers de formes vectorielles avec ombres et filtres : le téléphone les redessinait à
