@@ -5,6 +5,9 @@
      (--vw/--vh = la fenêtre). La caméra 3D suit (AQ3.vue()).
    - Vue normale (s = 1) : un doigt déplace la vue (deux doigts pendant le nettoyage) ; en placement, la vue défile près
      des bords. Vue d'ensemble : tout le bassin, rien à toucher. Pincer ou toucher deux fois pour passer de l'une à l'autre.
+   - Coin jardin (v2091) : un écran de plus à droite du bassin, en vue proche seulement (monde/jardin/coin.js). v.ox dépasse alors le
+     bord droit de 0 à 1 écran ; au bord, on continue de glisser et la vue s'arrête sur l'aquarium ou sur le jardin, jamais entre
+     les deux. Le jardin tient sur un écran : ni zoom ni défilement. La vue d'ensemble montre seulement l'aquarium.
    - Mouvements amortis ; en mode calme, fondu au lieu du mouvement. */
 (() => {
   if (typeof tankHTML !== "function") return;
@@ -26,15 +29,20 @@
     /* vue d'ensemble = le bassin entier à l'écran (v1783, demandé) : bandes d'eau autour s'il est plus large que haut */
     return Math.min(1, 1 / sx, 1 / sy);
   };
+  /* coin jardin : bord droit du bassin (en écrans), part du jardin visible (0 à 1), jardin ouvert à ce moment-là */
+  const bordD = () => (taille()[0] - 1) / 2,
+    part = (v = S()) => (v.z || v.s < 0.999 ? 0 : Math.max(0, v.ox - bordD())),
+    ouvertJ = () => !!(window.COINJ && document.querySelector("#tank > .cj") && !S().z && !(typeof aqEd !== "undefined" && aqEd));
   /* bornes : la fenêtre reste dans le bassin (centrée s'il est plus petit qu'elle) */
   function borner(v, F) {
     const [sx, sy] = taille(), hw = F.w / (2 * v.s), hh = F.h / (2 * v.s);
     const bx = (sx * F.w) / 2 - hw, by = (sy * F.h) / 2 - hh; /* demi-course autour du centre du bassin */
     let cx = v.ox * F.w, cy = ((sy - 1) / 2 - v.oy) * F.h; /* centre de la fenêtre / centre du bassin (px, y vers le bas) */
-    cx = bx > 0 ? Math.max(-bx, Math.min(bx, cx)) : 0;
+    const J = v.z || v.s < 0.999 || !window.COINJ ? 0 : F.w;
+    cx = bx > 0 || J ? Math.max(-Math.max(0, bx), Math.min(Math.max(0, bx) + J, cx)) : 0;
     cy = by > 0 ? Math.max(-by, Math.min(by, cy)) : 0;
     v.ox = cx / F.w;
-    v.oy = (sy - 1) / 2 - cy / F.h;
+    v.oy = Math.min((sy - 1) / 2 - cy / F.h, (sy - 1) * (1 - Math.min(1, part(v)))); /* le jardin est au niveau du sable */
     return v;
   }
   const peutDefiler = () => {
@@ -59,6 +67,7 @@
     t.style.cssText = t.style.cssText.replace(/left:[^;]*;top:[^;]*;right:auto;bottom:auto;width:[^;]*;height:[^;]*;transform-origin:[^;]*;transform:[^;]*;--fx:[^;]*;--fy:[^;]*;--fi:[^;]*;--vw:[^;]*;--vh:[^;]*;/, "") + y.css;
     t.classList.toggle("aqov", S().z === 1);
     document.body.classList.toggle("aqovw", S().z === 1 && !!t.closest(".aqfs"));
+    window.COINJ && COINJ.vue(part());
     typeof AQ3 !== "undefined" && AQ3.vue && AQ3.vue();
   }
   /* le bassin est rendu déjà calé (pas d'image de travers au rafraîchissement) */
@@ -115,7 +124,7 @@
   };
   function zoom(z) {
     const v = S();
-    if (v.z === z) return;
+    if (v.z === z || part() > 0) return;
     const [, sy] = taille(), B = document.body;
     /* l'interface part et revient en fondu, tout ensemble ; un message déjà lu ne revient pas avec elle */
     B.classList.add("aqovt");
@@ -147,16 +156,42 @@
   const VITE = 2.3;
   function deplacer(dx, dy) {
     const v = S(), F = fen();
-    v.ox -= dx / (F.w * v.s);
+    if (part() > 0) return;
+    v.ox = Math.min(v.ox - dx / (F.w * v.s), v.z ? 1e9 : bordD()); /* le bord du bassin arrête l'élan */
     v.oy += dy / (F.h * v.s);
     appliquer();
   }
+  /* glisser d'un doigt : dans le bassin, puis au-delà du bord droit vers le jardin (à la vitesse du doigt, ou presque) */
+  function glisser(dx, dy) {
+    const v = S(), F = fen(), m = bordD();
+    if (ouvertJ() && (v.ox > m + 1e-4 || (v.ox > m - 1e-4 && dx < 0))) {
+      v.ox = Math.max(m, Math.min(m + 1, v.ox - (dx * 1.25) / F.w));
+      appliquer();
+    } else deplacer(dx * VITE, dy * VITE);
+  }
+  /* vers le jardin (1) ou l'aquarium (0) ; ms = 0 : tout de suite */
+  function allerJ(j, ms) {
+    const v = S(), m = bordD();
+    cancelAnimationFrame(inert);
+    if (j && !ouvertJ()) return;
+    const c = { ox: j ? m + 1 : Math.min(v.ox, m), oy: j ? 0 : v.oy, s: 1 };
+    if (ms === 0) return Object.assign(v, c), appliquer();
+    if (Math.abs(c.ox - v.ox) > 1e-3) vers(c, ms || 260 + 420 * Math.min(1, Math.abs(c.ox - v.ox)));
+  }
+  /* au lâcher, entre les deux : on finit le chemin dans le sens du geste */
+  const arreterJ = (vx) => {
+    const k = part();
+    if (k <= 0 || k >= 1) return !1;
+    allerJ(Math.abs(vx) > 0.25 ? (vx < 0 ? 1 : 0) : k > 0.5 ? 1 : 0);
+    return !0;
+  };
   document.addEventListener(
     "pointerdown",
     (e) => {
       if (!dansBassin(e)) return;
       cancelAnimationFrame(inert);
-      P.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), dc: !!e.target.closest(".dc.mv"), dd: !!(window.AQDD && AQDD.sur(e)) });
+      if (part() > 0 && part() < 1) cancelAnimationFrame(anim);
+      P.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), dc: !!e.target.closest(".dc.mv"), dd: !!(window.AQDD && AQDD.sur(e)), j: !!(window.COINJ && COINJ.sur(e)) });
       const ed = typeof aqEd !== "undefined" && aqEd;
       if (S().z === 1 && !P.get(e.pointerId).dd) {
         /* vue d'ensemble : rien à toucher, sauf les décors qu'on peut déplacer (v1786, demandé) */
@@ -185,6 +220,7 @@
       const tn = performance.now();
       (p.h = p.h || []).push([tn, p.x, p.y]);
       while (p.h.length > 2 && tn - p.h[0][0] > 120) p.h.shift();
+      if (p.j && COINJ.tient()) return; /* une plante du jardin suit le doigt */
       const ed = typeof aqEd !== "undefined" && aqEd;
       if (g && g.type === "pince" && P.size >= 2) {
         const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -199,12 +235,14 @@
         if (p.dc || (p.dd && AQDD.tient())) bord(e);
         return;
       }
-      if (!g && P.size === 1 && peutDefiler() && !$("#aqstw") && Math.hypot(p.x - p.x0, p.y - p.y0) > 9) {
+      const ax = Math.abs(p.x - p.x0), ay = Math.abs(p.y - p.y0), auJ = part() > 0;
+      /* bassin d'un seul écran : seulement un geste à l'horizontale, vers le jardin */
+      if (!g && P.size === 1 && (peutDefiler() || (ouvertJ() && ax > ay * 1.2)) && (auJ || !$("#aqstw")) && Math.hypot(ax, ay) > 9) {
         g = { type: "glisse" };
         lacher3D();
         bloquerClic();
       }
-      if (g && g.type === "glisse") deplacer(dx * VITE, dy * VITE);
+      if (g && g.type === "glisse") glisser(dx, dy);
     },
     !0,
   );
@@ -213,17 +251,19 @@
     if (!p) return;
     P.delete(e.pointerId);
     arretBord();
+    let regle = 0;
     const court = performance.now() - p.t0 < 260 && Math.hypot(p.x - p.x0, p.y - p.y0) < 12;
     if (g && g.type === "glisse" && !calme()) {
       /* petit élan amorti, d'après la vitesse des 100 dernières ms (v1785) : avant, la dernière vitesse était gardée
          même si le doigt s'était arrêté avant d'être levé → la vue partait d'un coup jusqu'au bord (« téléportation ») */
       const h = p.h || [], n0 = performance.now(), d = h[h.length - 1];
-      let vx = 0, vy = 0;
+      let vx = 0, vy = 0, V0 = 1;
       if (d && n0 - d[0] < 60) {
         const a = h.find((q) => d[0] - q[0] <= 100) || d, dt = d[0] - a[0];
         if (dt > 8) (vx = ((d[1] - a[1]) / dt) * VITE), (vy = ((d[2] - a[2]) / dt) * VITE);
       }
-      const V = Math.hypot(vx, vy), VMAX = 4.5; /* px/ms */
+      if (arreterJ(vx / VITE)) (V0 = 0), (regle = 1);
+      const V = V0 * Math.hypot(vx, vy), VMAX = 4.5; /* px/ms */
       V > VMAX && ((vx *= VMAX / V), (vy *= VMAX / V));
       let t0 = performance.now();
       const pas = (t) => {
@@ -245,6 +285,8 @@
       else tap = { t: n, x: p.x, y: p.y };
     }
     if (!P.size) g = null;
+    /* geste interrompu, simple toucher pendant le trajet, mode calme : jamais entre les deux */
+    if (!P.size && !regle) arreterJ(0);
   };
   document.addEventListener("pointerup", fin, !0);
   document.addEventListener("pointercancel", fin, !0);
@@ -254,6 +296,13 @@
     (e) => {
       if (!dansBassin(e)) return;
       if (e.ctrlKey) return e.preventDefault(), Math.abs(e.deltaY) > 2 && zoom(e.deltaY > 0 ? 1 : 0);
+      /* pavé tactile ou Maj + molette : au bord droit, on passe au jardin ; vers la gauche, on en revient */
+      const hx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+      if (Math.abs(hx) > 12 && Math.abs(hx) >= Math.abs(e.deltaX ? e.deltaY : 0)) {
+        if (part() >= 1 && hx < 0) return e.preventDefault(), allerJ(0);
+        if (!part() && hx > 0 && ouvertJ() && S().ox > bordD() - 1e-3) return e.preventDefault(), allerJ(1);
+      }
+      if (part() > 0) return e.preventDefault();
       if (peutDefiler()) e.preventDefault(), deplacer(-e.deltaX * 1.5, -e.deltaY * 1.5);
     },
     { passive: !1 },
@@ -320,5 +369,5 @@ body.calm.aqovw #nav{transform:none!important}
 .aqfs input,.aqfs textarea,.aqfs [contenteditable]{-webkit-user-select:text;user-select:text}`;
   document.head.appendChild(css);
 
-  window.AQVUE = { taille, fen, etat: () => S(), appliquer, zoom, basculer, TAILLES };
+  window.AQVUE = { taille, fen, etat: () => S(), appliquer, zoom, basculer, TAILLES, jardin: () => part(), allerJ };
 })();

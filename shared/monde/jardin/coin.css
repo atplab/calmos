@@ -1,0 +1,186 @@
+/* Coin jardin (v2091) : l'écran du jardin, à droite de l'aquarium (coin.js). La barre reprend barre.css. */
+.tank > .cj {
+  position: absolute;
+  left: 100%;
+  bottom: 0;
+  z-index: 5; /* derrière les poissons 3D (6) ; ni masque ni contain : tuiles mal dessinées sinon */
+}
+.cjt {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  pointer-events: none;
+}
+.cjp,
+.cjsl {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cjp > svg {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.cjp:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+.cj[data-n="1"] .cjp > svg {
+  filter: brightness(0.86) saturate(0.94);
+}
+/* balancement seulement quand on regarde le jardin */
+.aqfs.aujardin .cjp > svg {
+  animation: cjbal var(--d, 5s) ease-in-out infinite alternate;
+}
+@keyframes cjbal {
+  from {
+    transform: skewX(-2.4deg);
+  }
+  to {
+    transform: skewX(2.4deg);
+  }
+}
+.aqfs.aujardin .cjb {
+  animation: cjperle 2.2s ease-in-out infinite alternate;
+}
+@keyframes cjperle {
+  to {
+    transform: translateY(-2.5px);
+  }
+}
+/* plante tenue : elle se soulève, les places s'éclairent */
+.cjp.haut {
+  z-index: 900 !important;
+  filter: drop-shadow(0 14px 8px #04203a55);
+  cursor: grabbing;
+}
+.cjsl i {
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  width: 78%;
+  height: 19px;
+  translate: -50% -50%;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 55%, #8d795399 0 26%, #fffbd6c9 60%);
+  box-shadow: 0 0 14px #fffbd699;
+  animation: cjpl 1.2s ease-in-out infinite alternate;
+}
+@keyframes cjpl {
+  to {
+    opacity: 0.55;
+  }
+}
+.cj.bouge .cjsl {
+  pointer-events: none;
+}
+.cj.bouge .cjsl i {
+  opacity: 0.5;
+  animation: none;
+}
+.cj.bouge .cjsl.on i {
+  opacity: 1;
+  scale: 1.16;
+}
+.cj.pose .cjp {
+  pointer-events: none;
+}
+/* bulle récoltée qui monte jusqu'au compteur */
+.cjv {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff 0 14%, #d9f7ffcc 34%, #86d3eacc 80%);
+  box-shadow: inset 0 0 0 1.3px #e8fbff;
+  pointer-events: none;
+}
+/* ---------- barre : celle du jardin remplace celle de l'aquarium ---------- */
+.aqfs > .aqbar.aqdock {
+  transition:
+    opacity 0.25s,
+    visibility 0.25s;
+}
+.aqfs:not(.aujardin) > .cjbar,
+.aqfs.aujardin > .aqbar.aqdock:not(.cjbar) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.cjbar .aqbac {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cjbar .aqrep .aqob {
+  margin-top: 0;
+}
+.cjbar .aqrep[data-e="sale"] .aqob svg {
+  overflow: visible;
+}
+/* carte d'une plante */
+.aqso.cjso li {
+  border: 0;
+}
+.cjso li > span {
+  width: 46px;
+  height: 52px;
+}
+.aqso.cjso li svg {
+  width: 46px;
+  height: 56px;
+}
+.aqso.cjso li button {
+  padding: 0 12px;
+}
+.aqso.cjso li button.sec {
+  background: var(--aqc);
+  box-shadow: 0 2.5px 0 var(--aql);
+  color: var(--aqt);
+}
+.aqso.cjso li i {
+  display: block;
+  width: 100%;
+  max-width: 120px;
+  height: 6px;
+  margin-top: 4px;
+}
+/* ---------- au jardin : titre, et rien de collé à la vitre de l'aquarium ---------- */
+.aqfs.aujardin .aqh1 {
+  position: relative;
+  color: transparent !important;
+}
+.aqfs.aujardin .aqh1::after {
+  content: var(--cjn);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--aqt);
+}
+.aqfs.aujardin .aqstw,
+.aqfs.aujardin .a3l {
+  opacity: 0;
+  pointer-events: none !important;
+}
+body.calm .cjp > svg,
+body.calm .cjb,
+body.calm .cjsl i {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cjp > svg,
+  .cjb,
+  .cjsl i {
+    animation: none !important;
+  }
+}

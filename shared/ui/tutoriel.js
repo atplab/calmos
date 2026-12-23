@@ -13,10 +13,10 @@
     nv_ = (v) => `#nav>button[data-v="${v}"]`;
   const GUY = () =>
     `<svg viewBox="-29 -46 58 68" aria-hidden="true">${typeof GUYAQ === "string" ? ZJ.h(GUYAQ, { sans: "ami effet" }) : ""}</svg>`;
-  /* l'aquarium, même si le Bassin s'était rouvert sur le jardin (jd:on) */
+  /* l'aquarium, même si on regardait le jardin (à droite du bassin) */
   const bassin = () => {
     try {
-      st.get("jd:on", 0) && (st.set("jd:on", 0), act.tab("aqua"));
+      window.COINJ && COINJ.la() && COINJ.aquarium();
       act.aqmd("a");
     } catch (e) {}
   };
@@ -29,7 +29,7 @@
     },
     {
       sel: "[data-a=jdopen]",
-      t: "Et voici le <b>Jardin</b> : tu y fais pousser des plantes et tu t’en occupes pour les voir grandir.",
+      t: "Et voici le <b>Jardin</b>, juste à droite de l’aquarium : tu y fais pousser des plantes qui te donnent des bulles.",
     },
     {
       go: "games",

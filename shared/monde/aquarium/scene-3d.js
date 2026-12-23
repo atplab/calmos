@@ -194,6 +194,7 @@ const AQ3 = (() => {
     }
     fondG = null;
     fondCotes = [];
+    fondLoin = [];
     farMe.forEach((m) => (m.visible = !F));
     if (!F) return;
     fondG = new T.Group();
@@ -207,7 +208,17 @@ const AQ3 = (() => {
     };
     /* le sol peint (F.sol, en unités de toile) est posé juste sous le sable : le bord bas de la toile reste caché */
     const pied = (k) => -2.55 - (F.sol || 0) * k;
-    F.plans.forEach((P) => plan(P.c, P.w * (P.k || 1), P.h * (P.k || 1), P.ordre).position.set(0, pied(P.k || 1), P.z));
+    F.plans.forEach((P) => {
+      const k = P.k || 1, w = P.w * k, me = plan(P.c, w, P.h * k, P.ordre), g = me.geometry;
+      me.position.set(0, pied(k), P.z);
+      /* suite de la toile à droite, en miroir autour de 96 % de sa largeur (bords raccordés) : vue seulement au coin jardin */
+      for (const i of [1, 3]) g.attributes.position.setX(i, w * 0.46), g.attributes.uv.setX(i, 0.96);
+      const mi = me.clone();
+      mi.scale.x = -1;
+      mi.position.x = w * 0.92;
+      fondG.add(mi);
+      fondLoin.push([me, 0], [mi, w * 0.92]);
+    });
     (F.cotes || []).forEach((c, i) => {
       const me = plan(c, 4, 3.4, -2);
       me.position.set(0, pied(1), F.cz - i * 0.35);
@@ -269,6 +280,7 @@ const AQ3 = (() => {
   /* massifs des côtés calés sur les bords de l'écran (leur masse peinte est du côté extérieur) */
   function placeCotes() {
     if (!fondCotes.length || !W) return;
+    decC = 0;
     fondCotes.forEach((me) => {
       const s = me.userData.cote, z = me.position.z, d = new V3(s, -0.6, 0.5).unproject(C).sub(C.position).normalize(),
         t = (z - C.position.z) / d.z, xb = C.position.x + d.x * t,
@@ -973,11 +985,14 @@ const AQ3 = (() => {
       }
       return zbY;
     };
+    /* coin jardin (v2091) : quand on y est, les nageurs vont nager devant les plantes (JX = [centre, demi-largeur]) */
+    const auJ = (f) => JX && !DUFOND.has(f.cid);
+    const rx = (f, k = 1) => (auJ(f) ? [JX[0] - JX[1] * k, JX[0] + JX[1] * k] : [-B.x * k, B.x * k]);
     function pickT(f) {
       const lim = Math.random() < 0.1 ? 0 : zoneBas();
       let y0 = B.y0;
       for (let i = 0; i < 8; i++) {
-        f.tgt.set(rnd(-B.x, B.x), rnd(y0, B.y1), rnd(-2.6, 1));
+        f.tgt.set(rnd(...rx(f)), rnd(y0, B.y1), rnd(-2.6, 1));
         if (!lim || !C) return;
         const r = fenR();
         zbP.copy(f.tgt).project(C);
@@ -1001,8 +1016,9 @@ const AQ3 = (() => {
       const d = f.tgt.clone().sub(f.pos), dist = d.length();
       if (dist < 0.35 && f.boost <= 0 && !f.mange && f.mode !== "sig") pickT(f);
       /* repas : sprint, puis élan final sur le flocon */
-      const fon = f.mange && dist < 0.7, sp = f.spd * (f.boost > 0 ? (f.mange ? (fon ? 3.4 : 2.5) : 1.8) : 1) * (f.mange ? 1 : VIE.k);
+      const fon = f.mange && dist < 0.7, sp = f.depl > 0 ? f.depl : f.spd * (f.boost > 0 ? (f.mange ? (fon ? 3.4 : 2.5) : 1.8) : 1) * (f.mange ? 1 : VIE.k);
       f.boost = Math.max(0, f.boost - dt);
+      if (f.depl && (dist < 1.2 || f.mange)) f.depl = 0;
       if (dist > 0.01) f.vel.lerp(d.normalize().multiplyScalar(sp), 1 - Math.exp(-dt * (f.mange ? (fon ? 5 : 2.2) : 1.1)));
       f.pos.addScaledVector(f.vel, dt);
       f.pos.y = T.MathUtils.clamp(f.pos.y, f.lave ? B.sy + 0.25 : B.y0 - 0.2, B.y1 + 0.4);
@@ -1133,8 +1149,8 @@ const AQ3 = (() => {
         const s0 = f.sieste !== undefined ? f.sieste : f.cid === "tortue" ? 0.5 : 0, ss = VIE.nuit ? Math.max(s0, 0.65) : s0;
         const dc = nageur(f) && Math.random() < (VIE.nuit ? 0.45 : 0.5) ? decoCible(f) : null;
         if (dc) f.tgt.copy(dc.p), (f.deco = dc.k), (f.rest = VIE.nuit && dc.k !== "cache");
-        else if (ss && Math.random() < ss) (f.rest = !0), f.tgt.set(T.MathUtils.clamp(f.pos.x, -B.x, B.x), B.y0 - 0.35, rnd(-1.5, 0.5));
-        else f.tgt.set(rnd(-B.x * 0.6, B.x * 0.6), rnd(B.y0 + 0.9, Math.max(B.y0 + 1, B.y1 - 1)), 2.4);
+        else if (ss && Math.random() < ss) (f.rest = !0), f.tgt.set(T.MathUtils.clamp(f.pos.x, ...rx(f)), B.y0 - (auJ(f) ? -0.5 : 0.35), rnd(-1.5, 0.5));
+        else f.tgt.set(rnd(...rx(f, 0.6)), rnd(B.y0 + 0.9, Math.max(B.y0 + 1, B.y1 - 1)), 2.4);
       }
       return !1;
     }
@@ -1147,8 +1163,8 @@ const AQ3 = (() => {
     function decoCible(f) {
       if (!tank || !C) return null;
       const R = fenR(), lim = zoneBas(), L = [];
-      tank.querySelectorAll(".dc[data-id]").forEach((el) => {
-        const id = el.dataset.id, k = id === "anemone" ? "anemone" : DPL.has(id) ? "plante" : DCA.has(id) ? "cache" : null;
+      tank.querySelectorAll(JX ? ".cjp[data-id]" : ".dc[data-id]").forEach((el) => {
+        const id = el.dataset.id, k = JX ? (id.startsWith("anemone") ? "anemone" : "plante") : id === "anemone" ? "anemone" : DPL.has(id) ? "plante" : DCA.has(id) ? "cache" : null;
         if (!k) return;
         const r = el.getBoundingClientRect();
         if (r.width < 8 || r.right < R.left + 20 || r.left > R.right - 20 || r.top > lim || r.bottom < R.top) return;
@@ -1161,7 +1177,7 @@ const AQ3 = (() => {
       const x = d.r.left + d.r.width * (0.5 + rnd(-0.15, 0.15)), y = Math.min(lim - 10, d.r.top + d.r.height * (d.k === "cache" ? 0.78 : d.k === "anemone" ? 0.42 : rnd(0.3, 0.55)));
       const nx = ((x - R.left) / R.width) * 2 - 1, ny = -((y - R.top) / R.height) * 2 + 1;
       const dv = new V3(nx, ny, 0.5).unproject(C).sub(C.position).normalize(), z = rnd(-1.3, 0.2), p = C.position.clone().addScaledVector(dv, (z - C.position.z) / dv.z);
-      p.x = T.MathUtils.clamp(p.x, -B.x, B.x);
+      p.x = T.MathUtils.clamp(p.x, ...rx(f));
       p.y = T.MathUtils.clamp(p.y, B.sy + 0.3, B.y1);
       return { k: d.k, p };
     }
@@ -1688,10 +1704,33 @@ const AQ3 = (() => {
       f.far = b[1] + recul;
     });
   }
+  let sonde = null, JX = null;
+  /* animaux du fond et animaux fixes : ils restent dans l'aquarium */
+  const DUFOND = new Set(["crabe", "homard", "etoile", "limace", "bernard", "crevette", "cory", "ancistrus", "hippo", "bhippo", "pieuvre", "rascasse"]);
+  function sonder() {
+    const g = RB.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, d = new Uint8Array(4), m = [0, 0, 0], cb = sonde;
+    let n = 0;
+    sonde = null;
+    for (let i = 1; i < 12; i++)
+      for (const y of [0.17, 0.2, 0.23]) {
+        g.readPixels(((i / 12) * w) | 0, (y * h) | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, d);
+        if (d[3] > 200) (m[0] += d[0]), (m[1] += d[1]), (m[2] += d[2]), n++;
+      }
+    n && cb(m.map((v) => v / n));
+  }
   function camBase() {
     C.position.set(...CAM0);
     C.lookAt(...VISE0);
     C.updateMatrixWorld();
+  }
+  /* coin jardin : le massif de droite, très loin, reste au bord de l'écran quand on passe au jardin (sinon on voit où il s'arrête) */
+  let decC = 0;
+  function calerCote(d) {
+    if (Math.abs(d - decC) < 1e-4) return;
+    fondCotes.forEach((me) => me.userData.cote > 0 && (me.position.x += d - decC));
+    /* les toiles du fond, très loin, bougent à peine : le jardin garde le beau milieu du paysage */
+    fondLoin.forEach(([me, x]) => (me.position.x = x + d * 0.8));
+    decC = d;
   }
   function camVue() {
     /* déplacement = caméra translatée (unités du plan du pied des décors) ; zoom = champ de vision élargi autour du
@@ -1705,6 +1744,7 @@ const AQ3 = (() => {
       r && C.position.addScaledVector(C.getWorldDirection(new V3()), -r);
       C.updateMatrixWorld();
     };
+    calerCote(window.AQVUE && AQVUE.jardin ? AQVUE.jardin() * U.w : 0);
     let r = 0;
     if (s < 0.999) {
       /* vue d'ensemble (v1784) : la caméra RECULE au lieu d'élargir le champ. Avec le champ élargi, le fond lointain
@@ -1777,7 +1817,7 @@ const AQ3 = (() => {
       for (let i = 0; i < NB; i++) bp[i * 3 + 1] = rnd(sy, sy + 7);
     }
     crs.forEach((f) => {
-      f.pos.x = T.MathUtils.clamp(f.pos.x, -B.x, B.x);
+      JX || (f.pos.x = T.MathUtils.clamp(f.pos.x, -B.x, B.x));
       f.pos.y = T.MathUtils.clamp(f.pos.y, B.y0, B.y1);
     });
     camVue();
@@ -1786,6 +1826,22 @@ const AQ3 = (() => {
   A.vue = () => C && tank && camVue();
   A.refit = () => C && tank && fit();
   A.lacher = () => drag && up();
+  /* coin jardin (monde/jardin/coin.js) : on = les nageurs y vont, puis reviennent quand on repart */
+  A.jardin = (on) => {
+    const tl = (window.AQVUE && AQVUE.taille()) || [1, 1], v = on && C ? [((tl[0] + 1) / 2) * U.w, 0.36 * U.w] : null;
+    if (!!v === !!JX) return void (JX = v);
+    JX = v;
+    crs.forEach((f) => {
+      if (!f.tgt || f.vis || f.mange || !K.pickT || DUFOND.has(f.cid)) return;
+      f.mode = null;
+      f.rest = !1;
+      f.deco = null;
+      f.suit || K.pickT(f);
+      f.depl = Math.max(f.spd || 0.3, Math.abs(f.tgt.x - f.pos.x) / rnd(2.6, 4.4));
+    });
+  };
+  /* couleur moyenne du sable à l'écran (cb([r, v, b])) : le jardin prend celle de l'aquarium, quel que soit le thème */
+  A.sableVu = (cb) => ((sonde = cb), (dirtyB = 1));
   function lumiere() {
     const g = typeof GS === "number" ? GS : 1;
     const lu = AQNUIT.maj(tank, wId, g, W, H);
@@ -1904,7 +1960,7 @@ const AQ3 = (() => {
     });
     if (!best) return;
     if (best !== lastCall) (lastCall = best), K.emote(best, "bang"), (best.mode = null), (best.rest = !1);
-    best.tgt.set(T.MathUtils.clamp(hit.x, -B.x, B.x), T.MathUtils.clamp(hit.y, B.y0, B.y1), 0);
+    best.tgt.set(JX ? T.MathUtils.clamp(hit.x, JX[0] - JX[1], JX[0] + JX[1]) : T.MathUtils.clamp(hit.x, -B.x, B.x), T.MathUtils.clamp(hit.y, B.y0, B.y1), 0);
     best.boost = 1.5;
   }
   const mv = (e) => drag && tank && (ray(e), call());
@@ -1917,7 +1973,7 @@ const AQ3 = (() => {
   };
   function down(e) {
     if (!tank || !crs.length || sale || (typeof aqEd !== "undefined" && aqEd) || tank.closest(".gdn")) return;
-    if (e.target.closest("button,a,input,.aqstw,.a3q")) return;
+    if (e.target.closest("button,a,input,.aqstw,.a3q,.cjp.rec")) return; /* une plante prête à récolter passe avant le poisson */
     rc.r = rc.r || new T.Raycaster();
     rc.n = rc.n || new T.Vector2();
     ray(e);
@@ -1952,7 +2008,7 @@ const AQ3 = (() => {
       } catch (x) {}
       return;
     }
-    if (e.target.closest(".dc,.fx,.pl")) return;
+    if (e.target.closest(".dc,.fx,.pl,.cjp")) return;
     drag = 1;
     call();
     addEventListener("pointermove", mv);
@@ -2292,7 +2348,7 @@ const AQ3 = (() => {
       }
       bG.attributes.position.needsUpdate = !0;
     }
-    if (dirtyB || (anim && fr % 2 === 0)) RB.render(SB, C), (dirtyB = 0);
+    if (dirtyB || (anim && fr % 2 === 0)) RB.render(SB, C), (dirtyB = 0), sonde && sonder();
     /* devant : seulement s'il y a quelque chose à montrer */
     if (sale) return void (frontOn && (RF.clear(), (frontOn = 0)));
     crs.forEach((f) => {

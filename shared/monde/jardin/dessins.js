@@ -119,6 +119,7 @@ function plant(type, x, y, sc, pal, stage = 3, o = {}) {
       tips.push([x, -h - 4]);
     }
   }
+  if (o.tips) o.tips.push(...tips); // bouts de la plante, pour poser les perles de récolte (coin.js)
   // floraison : petites fleurs / perles brillantes aux extrémités
   if (stage === 4) {
     tips.forEach(([tx, ty], i) => {

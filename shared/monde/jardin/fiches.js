@@ -1,7 +1,7 @@
 /* Fiche des plantes du jardin (v2016, demandé : « une description des plantes avec un écran similaire aux poissons ») :
    même écran que l'adoption d'un poisson (adoption-v2.js, #aqnm.aqad) : grand dessin sur l'eau turquoise en haut,
    pastille, rond X, fiche nacrée avec nom, nom latin, lieu d'origine, petit texte vrai, 3 tuiles, Annuler / Acheter.
-   Ouverte depuis la boutique (achat) et depuis le carnet (lecture). Les plantes inventées pour Calmos le disent (« Née dans Calmos »). */
+   Ouverte depuis Planter (achat) et en touchant une plante (lecture). Les plantes inventées pour Calmos le disent (« Née dans Calmos »). */
 (() => {
   const J = window.JD;
   if (!J) return;
@@ -34,11 +34,7 @@
   const HORLOGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#fff3d6" stroke="#c9775a" stroke-width="1.4"/><path d="M12 7v5l3 2" fill="none" stroke="#c9775a" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const esc2 = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const fleurit = (sp) => (sp.h < 24 ? sp.h + " h" : String(Math.round((sp.h / 24) * 10) / 10).replace(".", ",") + " j");
-  const attire = (e) => {
-    const L = (J.VIS || []).filter((v) => v.aime.includes(e)).map((v) => v.n);
-    return L.length ? L.slice(0, 2).join(", ") : "";
-  };
-  /* mode : "achat" (boutique) ou "voir" (carnet) */
+  /* mode : "achat" (boutique) ou "voir" (plante) */
   function ouvrir(e, mode) {
     const sp = J.ES[e], F = PF[e] || {};
     if (!sp) return;
@@ -47,13 +43,12 @@
     const nav = document.querySelector("#nav");
     nav && (nav.hidden = !0);
     const un = typeof UNL === "function" && UNL(), pr = J.prix ? J.prix(sp) : sp.p;
-    const at = attire(e);
     const ligne = F.inv ? `<p class="aqadl">${ETOILE}<span><b>Née dans Calmos</b></span></p>` : F.l ? `<p class="aqadl">${GLOBE}<span><b>${esc2(F.l)}</b></span></p>` : "";
-    const cases = `<div class="aqadc"><div><small>Taille</small><b>${esc2(F.t || sp.s)}</b></div><div><small>Eau</small><b>${esc2(F.e || "De mer")}</b></div><div><small>${at ? "Attire" : "Fleurit en"}</small><b>${esc2(at || fleurit(sp))}</b></div></div>`;
-    const lib = J.nbPlaces(J.lire()) - J.G(J.lire()).p.length;
+    const cases = `<div class="aqadc"><div><small>Taille</small><b>${esc2(F.t || sp.s)}</b></div><div><small>Eau</small><b>${esc2(F.e || "De mer")}</b></div><div><small>Fleurit en</small><b>${esc2(fleurit(sp))}</b></div></div>`;
+    const lib = J.libre(J.lire());
     const bas =
       mode === "achat"
-        ? `${lib > 0 ? "" : '<p class="aqadpo jdpfn">Toutes tes places sont prises : elle ira dans ta réserve.</p>'}<div class="aqadg"><button class="aqadc0" data-a="aqnc">Annuler</button><button class="aqady" data-a="jdachok">Acheter · ${un ? 0 : pr} <i class="aqadb" aria-hidden="true"></i></button></div>`
+        ? `${lib > 0 ? "" : '<p class="aqadpo jdpfn">Toutes tes places sont prises : elle ira dans ton inventaire.</p>'}<div class="aqadg"><button class="aqadc0" data-a="aqnc">Annuler</button><button class="aqady" data-a="jdachok">Acheter · ${un ? 0 : pr} <i class="aqadb" aria-hidden="true"></i></button></div>`
         : `<div class="aqadg jdpf1"><button class="aqadc0" data-a="aqnc">Fermer</button></div>`;
     const o = document.createElement("div");
     o.className = "sfr aqad jdpf";
