@@ -286,8 +286,8 @@
           );
         DECO.filter((x) => speD(x) && cat(x) === k).forEach((x) => add(x, "d", etat(x, "d", e), "s-" + k, nm, 0));
       });
-      /* demandé : les objets débloqués d'abord (à acheter, puis possédés), ensuite les packs, puis les verrouillés */
-      const RG = { buy: 0, own: 1, cle: 2, pack: 2, lk: 3 };
+      /* demandé : les objets débloqués d'abord (à acheter, puis possédés), ensuite les packs, puis les verrouillés, et tout en bas ceux de la clé de Zeni */
+      const RG = { buy: 0, own: 1, pack: 2, lk: 3, cle: 4 };
       return L.map((o, i) => [o, i]).sort((a, b) => RG[a[0].et.k] - RG[b[0].et.k] || a[1] - b[1]).map(([o]) => o);
     }
     if ("fish" === tab)
@@ -297,12 +297,16 @@
   }
   /* v1750 (demandé) : en haut, les derniers objets débloqués puis les 1 à 3 à venir (verrouillés, niveau + 2 au plus),
      ensuite tous les autres du plus récent au plus ancien */
-  function ordre(L) {
-    const lk = (o) => "lk" === o.et.k,
+  function ordre(T0) {
+    /* demandé : sans la clé de Zeni, ses décors tout en bas, après les autres */
+    const cle = T0.filter((o) => "cle" === o.et.k).sort((a, b) => b.lv - a.lv),
+      L = T0.filter((o) => "cle" !== o.et.k),
+      lk = (o) => "lk" === o.et.k,
       top = Math.max(0, ...L.filter((o) => !lk(o)).map((o) => o.lv || 0));
     return L.filter((o) => !lk(o) && o.lv === top).concat(
       L.filter(lk).sort((a, b) => a.lv - b.lv),
       L.filter((o) => !lk(o) && o.lv !== top).sort((a, b) => b.lv - a.lv),
+      cle,
     );
   }
   function carte(o) {

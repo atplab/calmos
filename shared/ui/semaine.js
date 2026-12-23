@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "c", "🛍️", "Boutique de l’aquarium : les décors de la clé de Zeni sont rangés tout en bas, après les autres.", "Aquariums"],
     ["2026-12-22", "c", "🗝️", "La clé de Zeni : touche les décors, les bulles ou les tenues pour voir ce qu’elle ouvre et à quel palier. La fenêtre tient aussi en entier sur les petits téléphones.", "Aquariums"],
     ["2026-12-22", "c", "🍾", "Page Jeux : Bouteilles à la mer et Chez Zeni ont leur vrai décor, la mer de nuit avec tes bouteilles et la maison de ton Zeni."],
     ["2026-12-22", "c", "🗝️", "Aquarium : les décors du chemin des paliers sont mieux répartis entre le côté gratuit et la clé de Zeni. Ceux que tu as déjà achetés restent à toi.", "Aquariums"],

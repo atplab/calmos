@@ -120353,7 +120353,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2076 · gs1329";
+const APPV = "v2077 · gs1330";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -185009,6 +185009,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "c", "🛍️", "Boutique de l’aquarium : les décors de la clé de Zeni sont rangés tout en bas, après les autres.", "Aquariums"],
     ["2026-12-22", "c", "🗝️", "La clé de Zeni : touche les décors, les bulles ou les tenues pour voir ce qu’elle ouvre et à quel palier. La fenêtre tient aussi en entier sur les petits téléphones.", "Aquariums"],
     ["2026-12-22", "c", "🍾", "Page Jeux : Bouteilles à la mer et Chez Zeni ont leur vrai décor, la mer de nuit avec tes bouteilles et la maison de ton Zeni."],
     ["2026-12-22", "c", "🗝️", "Aquarium : les décors du chemin des paliers sont mieux répartis entre le côté gratuit et la clé de Zeni. Ceux que tu as déjà achetés restent à toi.", "Aquariums"],
@@ -244013,8 +244014,8 @@ body:has(.bqkpop) #gtoast {
           );
         DECO.filter((x) => speD(x) && cat(x) === k).forEach((x) => add(x, "d", etat(x, "d", e), "s-" + k, nm, 0));
       });
-      /* demandé : les objets débloqués d'abord (à acheter, puis possédés), ensuite les packs, puis les verrouillés */
-      const RG = { buy: 0, own: 1, cle: 2, pack: 2, lk: 3 };
+      /* demandé : les objets débloqués d'abord (à acheter, puis possédés), ensuite les packs, puis les verrouillés, et tout en bas ceux de la clé de Zeni */
+      const RG = { buy: 0, own: 1, pack: 2, lk: 3, cle: 4 };
       return L.map((o, i) => [o, i]).sort((a, b) => RG[a[0].et.k] - RG[b[0].et.k] || a[1] - b[1]).map(([o]) => o);
     }
     if ("fish" === tab)
@@ -244024,12 +244025,16 @@ body:has(.bqkpop) #gtoast {
   }
   /* v1750 (demandé) : en haut, les derniers objets débloqués puis les 1 à 3 à venir (verrouillés, niveau + 2 au plus),
      ensuite tous les autres du plus récent au plus ancien */
-  function ordre(L) {
-    const lk = (o) => "lk" === o.et.k,
+  function ordre(T0) {
+    /* demandé : sans la clé de Zeni, ses décors tout en bas, après les autres */
+    const cle = T0.filter((o) => "cle" === o.et.k).sort((a, b) => b.lv - a.lv),
+      L = T0.filter((o) => "cle" !== o.et.k),
+      lk = (o) => "lk" === o.et.k,
       top = Math.max(0, ...L.filter((o) => !lk(o)).map((o) => o.lv || 0));
     return L.filter((o) => !lk(o) && o.lv === top).concat(
       L.filter(lk).sort((a, b) => a.lv - b.lv),
       L.filter((o) => !lk(o) && o.lv !== top).sort((a, b) => b.lv - a.lv),
+      cle,
     );
   }
   function carte(o) {
