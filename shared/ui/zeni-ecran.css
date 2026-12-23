@@ -641,7 +641,7 @@
     transform: translateY(-3px);
   }
 }
-/* page Jeux : Bouteilles à la mer et Chez Zeni côte à côte (même bouton de sable, bouton-jeux.css) */
+/* page Jeux : Bouteilles à la mer et Chez Zeni côte à côte (dessin commun : bouton-jeux.css) ; ici la maison de Zeni */
 .zjr {
   display: flex;
   gap: 12px;
@@ -652,48 +652,56 @@
   min-width: 0;
   margin: 0;
 }
-.zjb .ctb-hub {
-  background: linear-gradient(#2f86b8, #17537f);
+.zjb.ctb {
+  background:
+    linear-gradient(rgba(93, 62, 45, 0.4), rgba(93, 62, 45, 0.4)) 72% 100% / 1px 17px no-repeat,
+    linear-gradient(rgba(93, 62, 45, 0.4), rgba(93, 62, 45, 0.4)) 0 calc(100% - 17px) / 100% 1px no-repeat,
+    #8a6148;
+  box-shadow:
+    0 5px 0 #5d3e2d,
+    0 5px 0 2px #3a1f10,
+    0 10px 16px rgba(0, 0, 0, 0.35);
 }
-.zjb .ctb-hub svg {
-  display: block;
-  width: 100%;
-  height: 40px;
+.zjb.ctb:active {
+  box-shadow:
+    0 1px 0 #5d3e2d,
+    0 1px 0 2px #3a1f10,
+    0 4px 8px rgba(0, 0, 0, 0.3);
+}
+.zjb .ctb-sc {
+  background: #2f6b80 center 35% / cover no-repeat;
+}
+.zjb .ctb-sc::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2.5px;
+  background: #c69a72;
+}
+.zjb .ctb-sc svg {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: auto;
+  height: calc(100% - 5px);
+  transform: translateX(-50%);
   overflow: visible;
+}
+.zjb .ctb-tx {
+  background: none;
+}
+.zjb .ctb-tx b {
+  color: #fff3e0;
 }
 .zjb .ctb-tx small {
   display: flex;
   gap: 5px;
+  color: #f7dcc0;
 }
 .zjb .ctb-tx small span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-@media (max-width: 699px) {
-  .zjr:not(.seul) .ctb {
-    gap: 9px;
-    padding: 0 8px;
-  }
-  .zjr:not(.seul) .ctb-hub {
-    width: 48px;
-  }
-  .zjr:not(.seul) .ctb-tx b {
-    font-size: 16.5px;
-    white-space: normal;
-  }
-  .zjr:not(.seul) .ctb:not(.zjb) small {
-    display: none;
-  }
-  .zjr:not(.seul) .ctb-nb {
-    position: absolute;
-    right: -5px;
-    top: -9px;
-    min-width: 27px;
-    height: 27px;
-    padding: 0 5px;
-    font-size: 14px;
-  }
 }
 /* carte « Crée ton Zeni » : la même maison et les mêmes boutons que Chez Zeni (demandé : intégrée à l'app, sans sable) */
 .zj-inv {

@@ -995,15 +995,12 @@
 .clz-gu li:is(.ach, .tar) > :is(h3, p) {
   padding-inline: 12px;
 }
+/* mêmes panneaux que le chemin : turquoise = ouvert, bleu nuit bordé d'or = sous cadenas */
 .clz-gu li.ach {
-  background: linear-gradient(100deg, #ffe9a3, #ffd561);
-  color: #4a2a02;
-}
-.clz-gu li.ach h3 {
-  color: #4a2a02;
+  background: #1c5f7cf0;
 }
 .clz-gu li.tar {
-  background: #0c3350e8;
+  background: #0c3350f2;
   box-shadow: inset 0 0 0 2.5px #ffd866;
 }
 /* rangée qui glisse : la dernière case dépasse, et une flèche le dit aussi */
@@ -1030,89 +1027,114 @@
   scroll-snap-type: none;
   cursor: grabbing;
 }
-.clz-rg > button {
+.clz-pg {
   flex: none;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px 4px;
+  align-content: start;
+  width: calc(100% - 20px);
+  scroll-snap-align: start;
+}
+.clz-rg.un .clz-pg {
+  width: 100%;
+}
+.clz-cs {
+  display: flex !important;
   flex-direction: column;
   align-items: center;
-  width: 94px;
-  padding: 7px 5px 8px;
-  border-radius: 16px 19px 15px 18px;
-  background: #fff8df;
-  font-size: 13.5px;
-  line-height: 1.15;
+  font-size: 13.5px !important;
+  line-height: 1.14 !important;
   text-align: center;
-  scroll-snap-align: start;
   user-select: none;
   -webkit-user-select: none;
 }
-.clz-rg > button > :is(b, i) {
-  display: block;
-  font-style: normal;
-  font-weight: 800;
+.clz-cs > b {
+  display: grid;
+  align-items: center;
+  min-height: 2.28em;
+  margin-top: 3px;
+  font-weight: 700;
 }
-.clz-rg .im {
+.clz-cs > i {
+  margin-top: 1px;
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #ffe07a;
+}
+.clz-cs > i.of {
+  padding: 1px 7px 2px;
+  border-radius: 10px;
+  background: #8fe6df;
+  color: #0b3a45;
+}
+/* « Palier » et son huître, comme sur le chemin */
+.clz-cs .pa {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 1px;
+}
+.clz-cs em {
+  font: 700 13.5px/1 var(--clf);
+  color: #fff;
+}
+.clz-cs .pa .aqxc {
+  width: 29px;
+  height: 28px;
+}
+.clz-cs .so {
   position: relative;
   display: block;
   width: 100%;
-  height: 66px;
-  margin-bottom: 4px;
+  max-width: 96px;
+  height: 80px;
 }
-.clz-cs .im > :is(img, svg) {
+.clz-cs .so img,
+.clz-cs .so .k-b {
+  position: absolute;
+  bottom: 27%;
+  left: 17%;
+  width: 66%;
+  height: 70%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 2px 2px #04203666);
+}
+.clz-cs .so .k-b svg {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
 }
-.clz-cs i {
-  margin-top: auto;
-  padding-top: 3px;
-  color: #7a4d08;
+.clz-cs .ds .k-d {
+  left: 13%;
+  width: 48%;
+  height: 56%;
 }
-.clz-cs.of i {
-  margin-top: auto;
-  padding: 2px 9px 3px;
-  border-radius: 10px;
-  background: #1f7a70;
-  color: #fff;
+.clz-cs .ds .k-b {
+  left: 57%;
+  bottom: 24%;
+  width: 28%;
+  height: 34%;
 }
-.clz-rg.pal > button {
-  width: 113px;
-  background: #1c5f7c;
-  color: #eef6ff;
+.clz-cs .tz .k-d {
+  left: 12%;
+  width: 40%;
+  height: 50%;
 }
-.clz-pa > b {
-  margin-bottom: 4px;
-  font: 700 17px/1.1 var(--clf) !important;
-  color: #ffe07a;
+.clz-cs .tz .k-z {
+  left: 51%;
+  bottom: 29%;
+  width: 36%;
+  height: 48%;
 }
-.clz-pa i + i {
-  margin-top: 2px;
-}
-.clz-pa > i:last-child {
-  color: #bfeae6;
-}
-.clz-pa .im > img {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 62%;
-  height: 100%;
-  object-fit: contain;
-  object-position: 50% 100%;
-}
-.clz-pa .im > img + img {
-  left: 58%;
-  bottom: 30px;
-  width: 42%;
-  height: 40px;
-}
-.clz-pa .im > svg {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 36px;
-  height: 36px;
+.clz-cs .tz .k-b {
+  left: 38%;
+  bottom: 21%;
+  width: 24%;
+  height: 28%;
 }
 /* flèches à côté du titre : elles ne cachent aucune case */
 .clz-gu li:is(.ach, .tar) {
@@ -1138,10 +1160,6 @@
   height: 36px;
   padding: 7px 8px;
   border-radius: 13px 15px 12px 14px;
-  background: #0c3350;
-  color: #ffe07a;
-}
-.tar .clz-fs .clz-fl {
   background: #fff0b8;
   color: #4a2a02;
 }
@@ -1190,23 +1208,6 @@
   height: 48px;
   object-fit: contain;
   object-position: 50% 100%;
-}
-.clz-gu .tr .im > img {
-  left: 0;
-  bottom: 44px;
-  width: 54%;
-  height: 32px;
-}
-.clz-gu .tr .im > img + img {
-  left: 0;
-  bottom: 2px;
-  width: 62%;
-  height: 46px;
-}
-.clz-gu .tr .im > img + img + img {
-  left: 64%;
-  width: 34%;
-  height: 58px;
 }
 .clz-br button {
   display: block;
@@ -1570,6 +1571,9 @@
   }
   .clz-gu ul {
     grid-template-columns: 1fr 1fr;
+  }
+  .clz-gu li.ex {
+    grid-column: 1 / -1;
   }
   .clz-vo.sav .clz-cd {
     padding: 8px 14px 10px;

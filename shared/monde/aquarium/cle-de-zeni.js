@@ -12,7 +12,7 @@
    Dessins : cle-dessins.js. Styles : cle-de-zeni.css. */
 const CLEZ = (() => {
   const VENTE = true,
-    PRIX = "7,50 $",
+    PRIX = "7,49 $",
     /* prix de lancement (demandé) : du 22 déc. 2026 au 31 janvier 2027 inclus, heure de Toronto. Même date dans functions/index.js
        (Stripe) ; dans l'app Android, c'est l'offre datée de la Play Console, et le prix affiché est celui de Google. */
     LANCE = "4,99 $",
@@ -375,41 +375,48 @@ const CLEZ = (() => {
       l = q$(`[data-li="${L}"]`);
     de.scrollTop = l.offsetTop - Math.max(8, (de.clientHeight - l.offsetHeight) / 2);
   }
-  /* « En savoir plus » (v2073, demandé) : ce que fait vraiment le code. Deux rangées qui glissent : à l'achat (paliers déjà
-     atteints : bulles et tenues offertes, décors à acheter en bulles) et plus tard (une case par palier, « Palier 18 » en
-     toutes lettres). Toucher une case = le chemin à ce palier. XP et soins : niveaux-xp.js ; contenu : donnees(). */
+  /* « En savoir plus » (v2073, refait v2075, demandé) : dessins du chemin (socle doré, cloche, huître), par pages de six qui
+     glissent. « Dès l'achat » = paliers déjà atteints, sans cloche : bulles et tenues offertes, décors à acheter en bulles.
+     « Plus tard » = un palier par case, sous sa cloche. Toucher une case = le chemin à ce palier. */
   const FLE = (d) => `<button type="button" class="clz-fl ${d < 0 ? "g" : "d"}" data-c="gl" data-d="${d}" aria-label="${T(d < 0 ? "Voir avant" : "Voir la suite")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}"/></svg></button>`;
   function savoir(N) {
-    const im = (k, id) => `<img alt="" src="${src({ k, id })}">`,
-      bt = donnees(N).g.find((x) => "t" === x.k),
+    const im = (k, id) => `<img class="k-${k}" alt="" src="${src({ k, id })}">`,
       TN = ZJ.enPasse().slice().sort((a, b) => a.but - b.but),
-      rg = (c, h) => `<div class="clz-gl"><div class="clz-fs">${FLE(-1)}${FLE(1)}</div><div class="clz-rg ${c}">${h}</div></div>`,
-      cs = (L, k, i, n, t, c) => `<button type="button" class="clz-cs ${c || ""}" data-c="aller" data-l="${L}" data-k="${k}" data-q="${k}"><span class="im">${i}</span><b>${n}</b><i>${t}</i></button>`,
-      li = (c, i, t, d) => `<li class="${c}"><span class="im">${i}</span><div><h3>${t}</h3><p>${d}</p></div></li>`,
-      tot = nb(total(N)),
-      tout =
-        cs(N, "b", D.seau(500), T("{n} bulles", { n: tot }), T("En cadeau"), "of") +
-        TN.filter((x) => x.but <= N).map((x) => cs(x.but, "z", im("z", x.id), T(x.n), T("En cadeau"), "of")).join("") +
-        paires()
+      pages = (t) => {
+        let h = "";
+        for (let i = 0; i < t.length; i += 6) h += `<div class="clz-pg">${t.slice(i, i + 6).join("")}</div>`;
+        return `<div class="clz-gl"><div class="clz-fs">${FLE(-1)}${FLE(1)}</div><div class="clz-rg${t.length > 6 ? "" : " un"}">${h}</div></div>`;
+      },
+      cs = (L, k, tete, i, n, t) => `<button type="button" class="clz-cs" data-c="aller" data-l="${L}" data-k="${k}" data-q="${k}">${tete}<span class="so">${D.soc}${i}</span><b>${n}</b>${t}</button>`,
+      cad = `<i class="of">${T("En cadeau")}</i>`,
+      tout = [
+        cs(N, "b", "", `<span class="k-b">${D.seau(500)}</span>`, T("{n} bulles", { n: nb(total(N)) }), cad),
+        ...TN.filter((x) => x.but <= N).map((x) => cs(x.but, "z", "", im("z", x.id), T(x.n), cad)),
+        ...paires()
           .slice(0, N)
-          .map(([, id], i) => cs(i + 1, "d", im("d", id), T(deco(id).n), aDeco(id) ? T("Déjà à toi") : T("{n} bulles", { n: deco(id).p })))
-          .join(""),
+          .map(([, id], i) => cs(i + 1, "d", "", im("d", id), T(deco(id).n), `<i>${aDeco(id) ? T("Déjà à toi") : T("{n} bulles", { n: deco(id).p })}</i>`)),
+      ],
       tard = paires()
         .slice(N)
         .map(([, id], i) => {
           const L = N + 1 + i,
             z = TN.find((x) => x.but === L);
-          return `<button type="button" class="clz-pa" data-c="aller" data-l="${L}" data-k="${z ? "z" : "d"}" data-q="${z ? "z" : "d"}"><b>${T("Palier {n}", { n: L })}</b><span class="im">${im("d", id)}${z ? im("z", z.id) : ""}${D.seau(bulles(L))}</span><i>${T(deco(id).n)}</i>${z ? `<i>${T(z.n)}</i>` : ""}<i>${T("+ {n} bulles", { n: bulles(L) })}</i></button>`;
-        })
-        .join("");
+          return cs(
+            L,
+            z ? "z" : "d",
+            `<span class="pa" aria-label="${T("Palier {n}", { n: L })}"><em aria-hidden="true">${T("Palier")}</em>${D.coq(L)}</span>`,
+            `<span class="ds${z ? " tz" : ""}">${im("d", id)}${z ? im("z", z.id) : ""}<span class="k-b">${D.seau(bulles(L))}</span></span>${D.clo}`,
+            T(deco(id).n),
+            `<i>${T("+ {n} bulles", { n: bulles(L) }).replace("+ ", "+")}</i>`,
+          );
+        });
     return (
-      `<div class="clz-sv"><h2 id="clzs">${T("Tout ce que la clé ouvre")}</h2><div class="clz-gu" tabindex="0" style="background-image:linear-gradient(#0b2c45b8,#0b2c45d9),${fond(mo(N))}"><ul>` +
-      `<li class="ach"><h3>${T("Dès l’achat")}</h3><p>${T("Tu es au palier {n}.", { n: N })} ${T(N >= TN[0].but ? "Les bulles et les tenues sont offertes. Les décors arrivent dans ta boutique, et tu les achètes avec tes bulles." : N > 1 ? "Les bulles sont offertes. Les décors arrivent dans ta boutique, et tu les achètes avec tes bulles." : "Les bulles sont offertes. Le décor arrive dans ta boutique, et tu l’achètes avec tes bulles.")}</p>${rg("", tout)}</li>` +
-      (tard
-        ? `<li class="tar"><h3>${T("Plus tard")}</h3><p>${T("Chaque nouveau palier ouvre un décor de plus et t’offre des bulles. Certains t’offrent aussi une tenue.")}</p>${rg("pal", tard)}</li>`
+      `<div class="clz-sv"><h2 id="clzs">${T("Tout ce que la clé ouvre")}</h2><div class="clz-gu" tabindex="0" style="background-image:linear-gradient(#0b2c4566,#0b2c4599),${fond(mo(N))}"><ul>` +
+      `<li class="ach"><h3>${T("Dès l’achat")}</h3><p>${T("Tu es au palier {n}.", { n: N })} ${T(N > 1 ? "Les décors arrivent dans ta boutique, et tu les achètes avec tes bulles." : "Le décor arrive dans ta boutique, et tu l’achètes avec tes bulles.")}</p>${pages(tout)}</li>` +
+      (tard.length
+        ? `<li class="tar"><h3>${T("Plus tard")}</h3><p>${T("Chaque nouveau palier ouvre un décor et t’offre des bulles. Certains t’offrent aussi une tenue.")}</p>${pages(tard)}</li>` +
+          `<li class="ex"><span class="im">${D.coq(N)}</span><div><h3>${T("Pour monter de palier")}</h3><p>${T("Chaque bulle dépensée dans ton aquarium te fait avancer. Nourrir tes poissons, laver la vitre et réparer le filtre aussi.")}</p></div></li>`
         : `<li class="tar"><h3>${T("Tu as atteint tous les paliers")}</h3><p>${T("Tout s’ouvre dès l’achat, sans attendre.")}</p></li>`) +
-      (tard ? li("ex", D.coq(N), T("Pour monter de palier"), T("Chaque bulle dépensée dans ton aquarium te fait avancer. Nourrir tes poissons, laver la vitre et réparer le filtre aussi.")) : "") +
-      li("ex tr", im("f", AQPAL[0]) + im("d", paires()[14][0]) + (bt ? im("t", "verte") : ""), T("Toujours gratuit, sans la clé"), T(bt ? "À chaque palier : un poisson et un autre décor dans ta boutique, et une bouteille à la mer offerte." : "À chaque palier : un poisson et un autre décor dans ta boutique.")) +
       `</ul></div><button type="button" class="clz-sa" data-c="recul">${T("Revenir à la clé")}</button></div>`
     );
   }
@@ -478,7 +485,7 @@ const CLEZ = (() => {
           const li = l.closest("li"),
             rg = l.closest(".clz-rg");
           li.previousElementSibling && (g.scrollTop = li.offsetTop - 8);
-          rg.scrollLeft = l.offsetLeft - 8;
+          rg.scrollLeft = l.closest(".clz-pg").offsetLeft - 9;
         }
         g.focus({ preventScroll: true });
       },
@@ -497,7 +504,7 @@ const CLEZ = (() => {
       else if ("plus" === c) plus(b.dataset.s);
       else if ("gl" === c) {
         const g = b.closest(".clz-gl").querySelector(".clz-rg");
-        g.scrollBy({ left: +b.dataset.d * g.clientWidth * 0.75, behavior: calme() ? "auto" : "smooth" });
+        g.scrollBy({ left: +b.dataset.d * (g.querySelector(".clz-pg").offsetWidth + 6), behavior: calme() ? "auto" : "smooth" });
       }
       else if ("aller" === c) aller(+b.dataset.l, b.dataset.k);
       else if ("recul" === c) recul();
