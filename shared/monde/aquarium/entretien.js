@@ -84,7 +84,8 @@ function aqStainInit(wrap) {
     [".aqhd", ".aqvg", ".aqst", ".gdst"].forEach((q) => {
       const el = document.querySelector(q),
         b = el && el.getBoundingClientRect();
-      b && b.height && (bot = Math.max(bot, b.bottom));
+      /* la rangée de vignettes compte aussi quand elle est cachée : elle peut revenir pendant le nettoyage */
+      b && b.height && (bot = Math.max(bot, ".aqvg" === q ? el.offsetTop + el.offsetHeight : b.bottom));
     });
     document.querySelectorAll(".aqbar").forEach((el) => {
       const b = el.getBoundingClientRect();
@@ -95,7 +96,13 @@ function aqStainInit(wrap) {
     let g0 = Math.floor((y0 / r.height) * gh),
       g1 = Math.ceil((y1 / r.height) * gh);
     (g1 - g0 < 6 && ((g0 = 0), (g1 = gh)), (AQST.g0 = Math.max(0, g0)), (AQST.g1 = Math.min(gh, g1)));
-    wrap.querySelector("#aqstp").style.top = Math.round(y0 + 10) + "px";
+    /* la consigne, elle, suit ce qui se voit (rappelée par AQVG.montrer) */
+    AQST.stp = () => {
+      const e = document.querySelector("#aqstp"),
+        h = document.querySelector(".aqvg.cach") && document.querySelector(".aqhd");
+      e && (e.style.top = Math.round(h ? Math.max(0, h.getBoundingClientRect().bottom - r.top) + 18 : y0 + 10) + "px");
+    };
+    AQST.stp();
   }
   AQST.n0 = Math.max(1, aqStainLeft());
   const pos = (e) => {

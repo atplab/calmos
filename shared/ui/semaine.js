@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "c", "🔽", "Aquarium : la flèche à côté du nom cache ou montre la rangée de tes aquariums, et le jeu se souvient de ton choix.", "Aquariums"],
     ["2026-12-22", "n", "🐠", "Aquarium : le haut et le bas de l’écran sont refaits. Le nom s’affiche en entier, tous tes aquariums sont en images juste dessous (un toucher y va), et les boutons du bas ont chacun leur nom.", "Aquariums"],
     ["2026-12-22", "f", "🏖️", "À l’ouverture, la barre du bas et les boutons de sable s’affichent tout de suite à leur place, sans glisser.", "Jeux"],
     ["2026-12-22", "f", "🍾", "Page Jeux : à l’ouverture, Bouteilles à la mer et Chez Zeni s’affichent tout de suite à leur place, et le titre n’est plus coupé.", "Jeux"],

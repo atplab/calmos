@@ -152,6 +152,27 @@ body:has(.aqcs.on) .aqfs .aqhd {
   gap: 7px;
   width: min(408px, calc(100% - 32px));
   pointer-events: none;
+  transform-origin: 0 0;
+  transition:
+    opacity 0.18s ease,
+    translate 0.22s ease,
+    scale 0.22s ease,
+    visibility 0.22s;
+}
+/* rangée cachée par la flèche de la pancarte */
+.aqfs .aqvg.cach {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 -16px;
+  scale: 0.96;
+}
+body.calm .aqvg {
+  translate: none !important;
+  scale: none !important;
+  transition: opacity 0.18s ease, visibility 0.18s;
+}
+.aqvg.cach ~ .aqst {
+  top: calc(72px + env(safe-area-inset-top, 0px));
 }
 .aqvg button {
   position: relative;

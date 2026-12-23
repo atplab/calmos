@@ -1,6 +1,7 @@
 /* Interface de l'aquarium « La pancarte » (v2081, maquette B2 choisie par lui le 23 déc. 2026).
    - En haut : la pancarte (image, nom de l'aquarium, flèche), le coquillage du palier dans un anneau d'XP (niveaux-xp.js), les bulles.
-   - Dessous : une vignette par aquarium (jardins.js, swH) : un toucher y va. Toucher la pancarte ouvre les cartes (mes-aquariums.js).
+   - Dessous : une vignette par aquarium (jardins.js, swH) : un toucher y va. Toucher la pancarte cache ou montre cette rangée (AQVG,
+     v2082) ; le choix est gardé (« aq:vgc ») et la rangée est déjà cachée dans la première image de la page.
    - En bas : Boutique, Inventaire, repas, Filtre, Jardin, chacun avec son nom (AQDOCK, posé par ecran.js avec la page : rien ne bouge
      à l'ouverture).
    - aqFit : un texte trop large (petit téléphone, texte agrandi, anglais) rapetisse jusqu'à un minimum, puis passe sur deux lignes ;
@@ -31,8 +32,23 @@ const AQICO = (() => {
 const aqImg = (v) => `<i class="aqim aqim-${v}" aria-hidden="true"></i>`;
 /* cadenas et palier, ou prix si le palier est atteint, par-dessus l'image */
 const aqVerrou = (niv, px) => `<span class="aqvr${px ? " ach" : ""}">${px ? `<b>${px.toLocaleString("fr-FR")}</b>` : AQICO.cadenas + (niv ? `<b>${niv}</b>` : "")}</span>`;
+const AQVG = {
+  cachees: () => !!st.get("aq:vgc", 0),
+  cls: () => (AQVG.cachees() ? "aqvg cach" : "aqvg"),
+  /* garder = 0 : montrée pour l'instant, sans changer le choix du joueur (visite guidée de Zeni) */
+  montrer(o, garder = 1) {
+    const r = $(".aqfs .aqvg"),
+      p = $(".aqfs .aqpan");
+    garder && st.set("aq:vgc", o ? 0 : 1);
+    if (!r || !p) return;
+    r.classList.toggle("cach", !o);
+    p.setAttribute("aria-expanded", !!o);
+    AQST && AQST.stp && AQST.stp();
+  },
+  basculer: () => AQVG.montrer($(".aqfs .aqvg.cach")),
+};
 const AQPAN = () =>
-  `<button class="aqpan" data-a="aqmes" aria-haspopup="dialog" aria-expanded="false">${aqImg("a")}<h1 class="aqh1">Aquarium</h1><i class="aqch">${AQICO.fleche}</i></button>`;
+  `<button class="aqpan" data-a="aqmes" aria-controls="aqvg" aria-expanded="${!AQVG.cachees()}">${aqImg("a")}<h1 class="aqh1">Aquarium</h1><i class="aqch">${AQICO.fleche}</i></button>`;
 const AQDOCK = () => {
   const b = (a, i, n, x = "") => `<button class="aqdk" data-a="${a}">${AQICO[i]}${x}<b>${T(n)}</b></button>`;
   return (
