@@ -1,10 +1,8 @@
-/* Écran « Mes aquariums » (refonte étape 4, partie 4) : carrousel de tous les bassins.
-   - Liste verticale, deux cartes par écran : une carte par aquarium (1 à 6, Polaire s'il est offert) puis les deux
-     jardins ; toucher une carte ouvre ce bassin.
-   - Vignette = le décor de fond peint du thème (AQFOND) recomposé en 2D, avec la même caméra que la scène 3D.
-   - Aquarium verrouillé : vignette en silhouette, cadenas et palier d'ouverture.
-   - Ouvert depuis le bouton en tête des onglets (jardins.js) ou le nom de l'aquarium ; AQJ.set change d'aquarium.
-   - Mode calme : simple fondu. */
+/* Cartes de tous les aquariums (v2081, « La pancarte ») : toucher le nom de l'aquarium déroule, sous la pancarte, une carte par
+   aquarium (1 à 6 jusqu'au prochain à ouvrir, Polaire s'il est offert) avec son image, ses poissons, son palier ou son prix.
+   Toucher une carte y va (AQJ.set) ; un aquarium verrouillé reste là et montre son palier.
+   Aussi ici : AQMES.vignette(v), le décor de fond peint d'un thème (AQFOND) recomposé en 2D avec la caméra de la scène 3D
+   (boutique, adoption, profil, clé de Zeni). */
 (() => {
   if (!window.AQJ || !window.AQTHEMES) return;
   const J = AQJ, TH = AQTHEMES;
@@ -12,20 +10,6 @@
   const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const mx = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
   const css = (c, al = 1) => `rgba(${c.map((v) => Math.round(Math.max(0, Math.min(255, v)))).join(",")},${al})`;
-  const NIV = { d: 30, e: 40, f: 50 };
-  const TXT = {
-    a: "Eau claire et sable blanc corallien",
-    b: "Ruines englouties · une arche que les poissons traversent",
-    c: "Koï et bambous · pont de bois, pluie douce",
-    d: "Eau sombre · les animaux brillent",
-    e: "Corail tropical · bancs de poissons",
-    f: "Ciel étoilé · sable de poussière d’étoile",
-    po: "Sous la banquise · offert avec le Pack Polaire",
-    g: "Des plantes à faire pousser et à récolter",
-    g2: "Coraux et plantes du lagon",
-  };
-  const fr = (n) => String(n).replace(".", ",");
-
   /* ---------- vignettes (décor de fond peint, recomposé une fois par thème) ---------- */
   const CACHE = {};
   const W0 = 480, H0 = 330;
@@ -143,98 +127,48 @@
     }
   }
 
-  /* ---------- données d'un bassin ---------- */
-  const etat = (v) => {
-    const e = st.get(J.AKF(v), null);
-    return e && e.f && typeof e.f === "object" ? e : { f: {}, d: {} };
-  };
+  /* ---------- données d'un aquarium ---------- */
   const infos = (v) => {
-    const ok = !J.OK[v] || J.OK[v](), gd = v === "g" || v === "g2", T = TH[v], e = etat(v);
-    const r = { v, ok, gd, n: J.NM[v], num: J.NUM[v], ici: J.md() === v };
-    if (gd) {
-      const o = e.p || {};
-      r.pl = Object.keys(o).length;
-      return r;
-    }
-    let nf = 0, nd = 0, h = 0;
+    const ok = !J.OK[v] || J.OK[v](), e = st.get(J.AKF(v), null);
+    let nf = 0;
     try {
-      nf = aqOn(e).length;
-      nd = aqDecN(e);
-      (window.AQHARM[T.id] || []).forEach((id) => {
-        e.d && e.d[id] === 1 && h++;
-        h += (e.dc && e.dc[id]) || 0;
-      });
+      nf = e && e.f ? aqOn(e).length : 0;
     } catch (x) {}
-    const tl = (window.AQVUE && AQVUE.TAILLES[v]) || [1, 1];
-    Object.assign(r, { nf, nd, mf: T.f, mdc: T.d, h: Math.min(20, h), tl, niv: (J.ACH && J.ACH.niv[v]) || NIV[v] });
-    r.ach = !ok && !!(J.dispo && J.dispo(v));
-    r.px = J.ACH && J.ACH.prix[v];
-    return r;
-  };
-  const liste = () =>
-    J.MD.filter((v) => v !== "g" && v !== "g2" && (v !== "po" || J.OK.po())).map(infos);
-
-  /* ---------- écran ---------- */
-  const IC = {
-    l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
-    f: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2.5-4.5 7-6 11.5-3.2L19.5 6v12l-5-2.8C10 18 5.5 16.5 3 12z"/></svg>',
-    d: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9M12 12c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6zM12 15c0-3-2.2-5-5.5-5 0 3 2.2 5 5.5 5z"/></svg>',
-    s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
-    h: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/></svg>',
+    let mf = TH[v].f;
+    try {
+      J.md() === v && (mf = aqMaxF());
+    } catch (x) {}
+    return { v, ok, n: J.NC[v], ici: J.md() === v, nf, mf, ach: !ok && J.dispo(v), niv: J.ACH.niv[v], px: J.ACH.prix[v] };
   };
   const carte = (r) => {
-    const tag = r.gd ? "Jardin" : r.v === "po" ? "Pack Polaire" : "Aquarium " + r.num;
-    let bas;
-    const PX = (n) => n.toLocaleString("fr-FR") + " 🫧";
-    if (r.ach) bas = `<p class="aqm-lk aqm-ach">${IC.s}<span>Palier ${r.niv} atteint · <b>${PX(r.px)}</b></span></p>`;
-    else if (!r.ok)
-      bas = `<p class="aqm-lk">${IC.l}<span>${r.niv ? (r.px ? "À acheter dès le <b>palier " + r.niv + "</b>" : "S’ouvre au <b>palier " + r.niv + "</b>") : r.v === "g2" ? "S’ouvre en décorant l’aquarium 1" : "Pas encore ouvert"}</span></p>`;
-    else if (r.gd) bas = `<p class="aqm-st"><span>${IC.d}<b>${r.pl}</b> plante${r.pl > 1 ? "s" : ""}</span></p>`;
-    else
-      bas = `<p class="aqm-st"><span>${IC.f}<b>${r.nf}<i>/${r.mf}</i></b></span><span>${IC.d}<b>${r.nd}<i>/${r.mdc}</i></b></span><span class="${r.h ? "on" : ""}">${IC.h}<b>+${r.h} %</b></span></p>`;
-    return `<article class="aqm-c${r.ok ? "" : r.ach ? " lk ach" : " lk"}${r.ici ? " ici" : ""}${r.gd ? " gd" : ""}" data-v="${r.v}" aria-label="${r.n}${r.ok ? "" : " (verrouillé)"}">
-      <div class="aqm-v"><canvas width="${W0}" height="${H0}" aria-hidden="true"></canvas>${r.ok ? "" : `<div class="aqm-sil${r.ach ? " ach" : ""}">${r.ach ? IC.s : IC.l}${r.ach ? `<b>${PX(r.px)}</b>` : r.niv ? `<b>Palier ${r.niv}</b>` : ""}</div>`}${r.ici ? '<em class="aqm-ici">Tu es ici</em>' : ""}${!r.gd ? `<em class="aqm-tl">${fr(r.tl[0])} × ${fr(r.tl[1])}</em>` : ""}</div>
-      <div class="aqm-i"><div class="aqm-r"><div><small>${tag}</small><h3>${r.n}</h3></div><span class="aqm-o${r.ach ? " ach" : ""}">${r.ici ? "Ici" : r.ok ? "Ouvrir" : r.ach ? "Acheter" : IC.l}</span></div><p class="aqm-t">${TXT[r.v] || ""}</p>${bas}</div></article>`;
+    const s = r.ok ? `${r.nf} / ${r.mf} ${T("poissons")}` : r.ach ? T("À acheter") : T("Palier {n}", { n: r.niv });
+    return `<button class="aqca${r.ici ? " ici" : r.ok ? "" : r.ach ? " ach" : " lk"}" data-v="${r.v}">${aqImg(r.v)}${r.ici ? `<em>${T("Tu es ici")}</em>` : ""}${r.ok ? "" : aqVerrou(0, r.ach ? r.px : 0)}<span><b>${T(r.n)}</b><small>${s}</small></span></button>`;
   };
-  let el = null, bk = null;
+
+  /* ---------- cartes ---------- */
+  let el = null, bk = null, fn = null;
+  const pan = (o) => {
+    const p = document.querySelector(".aqfs .aqpan");
+    p && p.setAttribute("aria-expanded", o ? "true" : "false");
+  };
   function ouvrir() {
-    if (el) return;
+    if (el) return fermer();
+    /* depuis le chemin des paliers, on peut être ailleurs que dans le Bassin */
+    document.querySelector(".aqfs .aqpan") || aquaScreen();
+    const fs = document.querySelector(".aqfs");
+    if (!fs || !fs.querySelector(".aqpan")) return;
     bk = window.__calmosBack;
-    window.__calmosBack = () => (fermer(), !0);
-    const L = liste();
+    window.__calmosBack = fn = () => (fermer(), !0);
     el = document.createElement("div");
-    el.className = "aqmes" + (calme() ? " clm" : "");
-    el.setAttribute("role", "dialog");
-    el.setAttribute("aria-label", "Mes aquariums");
-    el.innerHTML = `<div class="aqm-h"><h2>Mes aquariums</h2><button class="aqm-x" type="button" aria-label="Fermer">×</button></div><div class="aqm-car">${L.map(carte).join("")}</div>`;
-    document.body.appendChild(el);
-    const car = el.querySelector(".aqm-car"), cs = [...car.children];
-    /* vignettes : une par image pour ne pas bloquer l'ouverture */
-    cs.forEach((c, i) =>
-      setTimeout(() => {
-        const cv = c.querySelector("canvas");
-        cv && cv.getContext("2d").drawImage(vignette(c.dataset.v), 0, 0);
-        c.classList.add("pr");
-      }, 30 + i * 40),
-    );
-    /* l'aquarium ouvert en haut de la liste (sauf en fin de liste) */
-    const i0 = Math.max(0, cs.findIndex((c) => c.classList.contains("ici")));
-    requestAnimationFrame(() => {
-      car.scrollTop = cs[i0].offsetTop - car.offsetTop - 4;
-      el && el.classList.add("on");
-    });
-    /* un toucher sur une carte ouvre l'aquarium (navigation rapide) */
+    el.className = "aqcs" + (calme() ? " clm" : "");
+    el.innerHTML = `<div class="aqct" role="dialog" aria-label="Mes aquariums">${J.liste().map(infos).map(carte).join("")}</div>`;
+    fs.appendChild(el);
+    pan(1);
+    void el.offsetWidth;
+    el.classList.add("on");
     el.addEventListener("click", (e) => {
-      const t = e.target;
-      if (t.closest(".aqm-x") || t === el) return fermer();
-      const c = t.closest(".aqm-c");
-      if (!c) return;
-      if (c.classList.contains("ici")) return fermer();
-      if (c.classList.contains("ach")) {
-        fermer();
-        setTimeout(() => J.set(c.dataset.v), calme() ? 0 : 60);
-        return;
-      }
+      const c = e.target.closest(".aqca");
+      if (!c) return e.target.closest(".aqct") ? void 0 : fermer();
       if (c.classList.contains("lk")) {
         c.classList.remove("shk");
         void c.offsetWidth;
@@ -245,11 +179,8 @@
         return;
       }
       const v = c.dataset.v;
-      c.classList.add("go");
-      setTimeout(() => {
-        fermer();
-        setTimeout(() => J.set(v), calme() ? 0 : 60);
-      }, calme() ? 0 : 140);
+      fermer();
+      J.set(v);
     });
     try {
       sfx(560, 0.08);
@@ -259,19 +190,14 @@
     if (!el) return;
     const e = el;
     el = null;
-    window.__calmosBack = bk;
+    window.__calmosBack === fn && (window.__calmosBack = bk);
+    pan(0);
     e.classList.remove("on");
-    setTimeout(() => e.remove(), 320);
+    setTimeout(() => e.remove(), 260);
   }
   window.AQMES = { ouvrir, fermer, vignette };
   setTimeout(() => Object.assign(act, { aqmes: ouvrir }), 0);
-  /* toucher le nom de l'aquarium ouvre aussi l'écran */
-  document.addEventListener("click", (e) => {
-    const t = e.target;
-    t instanceof Element && t.closest(".aqfs .aqh1") && !document.body.classList.contains("aqovw") && ouvrir();
-  });
-  /* retour Android / Échap : ferme l'écran */
-  addEventListener("keydown", (e) => e.key === "Escape" && el && fermer());
-  /* quitter l'aquarium ferme l'écran */
-  new MutationObserver(() => el && !document.querySelector(".aqfs") && fermer()).observe(document.getElementById("app") || document.body, { childList: !0 });
+  addEventListener("keydown", (e) => e.key === "Escape" && fermer());
+  /* quitter l'aquarium ferme les cartes */
+  new MutationObserver(() => el && !el.isConnected && fermer()).observe(document.getElementById("app") || document.body, { childList: !0 });
 })();

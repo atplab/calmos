@@ -138,8 +138,8 @@ body:not(#zz):not(#zy) :is(.gfl-i, .gfl-b, .vzb) :is(b, small, span, em) {
 body:not(#zz):not(#zy) :is(.gfl-i, .gfl-b, .vzb)::after {
   display: none !important;
 }
-/* ---- v1724 : sélecteur d'aquarium, panneau et bandeau de notifications ---- */
-body:not(#zz):not(#zy) :is(.aqsw, .ntps, #ntt) {
+/* ---- v1724 : panneau et bandeau de notifications ---- */
+body:not(#zz):not(#zy) :is(.ntps, #ntt) {
   background:
     radial-gradient(circle at 7% 28%, rgba(138, 74, 34, 0.4) 0 1px, transparent 1.7px),
     radial-gradient(circle at 23% 76%, rgba(255, 246, 226, 0.95) 0 1px, transparent 1.7px),
@@ -159,36 +159,6 @@ body:not(#zz):not(#zy) :is(.aqsw, .ntps, #ntt) {
     0 8px 18px rgba(40, 16, 6, 0.3) !important;
   color: #4e2410 !important;
   text-shadow: none !important;
-}
-/* sélecteur d'aquarium : bande de sable, aquarium choisi en doré */
-body:not(#zz):not(#zy) .aqsw {
-  border-radius: 20px 24px 21px 25px / 22px 19px 24px 20px !important;
-}
-body:not(#zz):not(#zy) .aqsw button {
-  color: #4e2410 !important;
-  text-shadow: none !important;
-}
-body:not(#zz):not(#zy) .aqsw button svg {
-  color: #4a2210 !important;
-}
-body:not(#zz):not(#zy) .aqsw button[aria-selected="true"] {
-  background: linear-gradient(180deg, #ffe39a, #ffb35c) !important;
-  box-shadow:
-    inset 0 1px 0 #fff,
-    0 2px 0 #c97a2a !important;
-  border-radius: 14px 18px 15px 19px / 16px 13px 18px 14px !important;
-}
-body:not(#zz):not(#zy) .aqsw button.lk {
-  opacity: 0.5 !important;
-}
-body:not(#zz):not(#zy) .aqsw .aqall {
-  background: #9a3420 !important;
-  color: #fff !important;
-  border-radius: 14px 18px 15px 19px / 16px 13px 18px 14px !important;
-  box-shadow: 0 2px 0 #5e1d10 !important;
-}
-body:not(#zz):not(#zy) .aqsw .aqall svg {
-  color: #fff !important;
 }
 /* panneau des notifications */
 body:not(#zz):not(#zy) .ntps {

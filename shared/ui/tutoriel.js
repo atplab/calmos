@@ -147,6 +147,8 @@
       },
       sel: "[data-a=aqshop]",
       click: 1,
+      /* la boutique s'ouvre dès que le doigt se lève (boutique-glisser.js) : le clic arrive alors sur son fond, pas sur le bouton */
+      until: () => !!q("#aqsh.open"),
       skip: () => {
         try {
           return !!aqRead().f.rouge;
@@ -216,6 +218,7 @@
       },
       sel: "#aqb",
       click: 1,
+      hole: "#aqb .aqrh",
       t: "Ton poisson a faim ! Appuie sur le bouton pour le <b>nourrir</b> : chaque repas te rapporte des bulles 🫧. Tu peux le faire régulièrement.",
     },
     {

@@ -224,22 +224,29 @@ function aqStatus() {
           : "Ton premier poisson coûte " + FISH[0].p + " 🫧."));
     const t = $("#aqb"),
       n = UNL() && a.length && !s.length;
-    (((dis) => t.disabled !== dis && (t.disabled = dis))(!i && !s.length && !n),
-      t.classList.toggle("uf", !!n),
-      aqTx(t, i
-        ? "Nourrir"
-        : n
-          ? "Nourrir"
-          : s.length
-            ? "Nourrir · +" + aqGain(e, s).g.reduce((e, t) => e + t, 0) + " 🫧"
-            : a.length
-              ? "Dans " + aqFmt(r)
-              : "Nourrir"));
+    aqRepas(
+      t,
+      i ? "sale" : s.length || n ? "pret" : a.length ? "attente" : "vide",
+      i
+        ? T("Frotte la vitre")
+        : s.length
+          ? T("Nourrir") + " +" + aqGain(e, s).g.reduce((e, t) => e + t, 0)
+          : a.length && !n
+            ? T("Repas") + " " + aqFmt(r).replace(/ /g, "\u00a0")
+            : T("Nourrir"),
+      a.length && !s.length && !i && !n ? Math.max(0, Math.min(1, 1 - r / HR)) : 1,
+      !i && !s.length && !n,
+    );
   }
   const c = $("#aqc");
   aqTx(c, a.length + " / " + aqMaxF());
   const d = $("#aqm-pt");
-  (d && d.hidden !== !aqMt(e, t).slow && (d.hidden = !aqMt(e, t).slow), $("#aqm-f") && aqCare(e, t), aqDot(0));
+  if (d && d.hidden !== !aqMt(e, t).slow) {
+    d.hidden = !aqMt(e, t).slow;
+    const f = $("#aqflt");
+    f && ((f.textContent = T(d.hidden ? "Filtre" : "À nettoyer")), f.parentElement.classList.toggle("al", !d.hidden), aqFitB(f));
+  }
+  ($("#aqm-f") && aqCare(e, t), aqDot(0));
 }
 function aquaRefresh() {
   const e = $("#tank");
@@ -296,7 +303,7 @@ function aquaScreen() {
     (aqBusy = 0),
     (aqTab = "fish"),
     (AQR = innerWidth / innerHeight),
-    (app.innerHTML = `<div class="aqfs"><header class="top aqhd"><h1 class="aqh1">Aquarium</h1><div class="chip">🫧 ${FLX()}</div></header>${tankHTML(aqRead())}<div class="aqst"><b id="aqs"></b><small id="aqn"></small></div><p class="m" id="m-aq" role="status" aria-live="polite"></p><button class="aqrb aqinv" data-a="aqinv"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v9l-8 4-8-4V8Z"/><path d="M4 8l8 4 8-4M12 12v9"/></svg></span><b>Inventaire</b></button><div class="aqbar"><button class="aqrb" data-a="aqshop"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><b>Boutique</b></button><button class="aqfeedb" id="aqb" data-a="aqfeed"></button><button class="aqrb" data-a="aqfilt"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 4.6 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.4 6-11Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg><i class="aqm-pt" id="aqm-pt" hidden></i></span><b>Entretien</b></button></div><button class="btn aqedb" data-a="aqed">Terminer le<br>placement</button><div class="aqbd" id="aqbd" data-a="aqclose"></div><section class="aqsh glass" id="aqsh" data-tab="${aqTab}" aria-label="Boutique et entretien"><div class="aqsht"><div class="seg"><button class="${"fish" === aqTab ? "on" : ""}" data-a="aqtab" data-v="fish">Poissons</button><button class="${"deco" === aqTab ? "on" : ""}" data-a="aqtab" data-v="deco">Décors</button><button class="${"pack" === aqTab ? "on" : ""}" data-a="aqtab" data-v="pack">Packs</button><button class="${"plant" === aqTab ? "on" : ""}" data-a="aqtab" data-v="plant">Plantes</button></div><h2 class="aqtc">Entretien</h2><button class="aqx" data-a="aqclose" aria-label="Fermer">×</button></div><div id="aql"></div></section></div>`),
+    (app.innerHTML = `<div class="aqfs"><header class="top aqhd">${AQPAN()}<div class="chip">🫧 ${FLX()}</div></header><div class="aqvg" role="tablist" aria-label="Mes aquariums">${window.AQJ ? AQJ.vignettes() : ""}</div>${tankHTML(aqRead())}<div class="aqst"><b id="aqs"></b><small id="aqn"></small></div><p class="m" id="m-aq" role="status" aria-live="polite"></p>${AQDOCK()}<button class="btn aqedb" data-a="aqed">Terminer le<br>placement</button><div class="aqbd" id="aqbd" data-a="aqclose"></div><section class="aqsh glass" id="aqsh" data-tab="${aqTab}" aria-label="Boutique et entretien"><div class="aqsht"><div class="seg"><button class="${"fish" === aqTab ? "on" : ""}" data-a="aqtab" data-v="fish">Poissons</button><button class="${"deco" === aqTab ? "on" : ""}" data-a="aqtab" data-v="deco">Décors</button><button class="${"pack" === aqTab ? "on" : ""}" data-a="aqtab" data-v="pack">Packs</button><button class="${"plant" === aqTab ? "on" : ""}" data-a="aqtab" data-v="plant">Plantes</button></div><h2 class="aqtc">Entretien</h2><button class="aqx" data-a="aqclose" aria-label="Fermer">×</button></div><div id="aql"></div></section></div>`),
     aqPanel(),
     aqStatus(),
     aqStainSync(),

@@ -1,28 +1,4 @@
 /* Jardin, refonte déc. 2026 (jardin.js) : style D « lagon à étages », jour et nuit */
-/* bouton du jardin dans le Bassin : à lui, sous le bouton Inventaire */
-.aqfs .jdgo {
-  position: fixed;
-  right: max(14px, env(safe-area-inset-right, 0px));
-  top: calc(156px + env(safe-area-inset-top, 0px));
-  z-index: 9;
-}
-.aqfs .jdgo .aqri {
-  width: 54px;
-  height: 54px;
-  background: radial-gradient(circle at 35% 28%, #e6ffd8, #3fbf7a);
-  color: #0f4a2a;
-}
-.aqfs .jdgo .aqri svg {
-  width: 26px;
-  height: 26px;
-}
-.aqfs .jdgo b {
-  font-size: 11.5px;
-}
-body:has(.tank.ed) .aqfs .jdgo,
-body:has(.aqsh.open) .aqfs .jdgo {
-  display: none;
-}
 .jdfs {
   position: fixed;
   inset: 0;
@@ -1212,15 +1188,4 @@ body.calm .jdpan {
   margin-left: 7px;
   position: relative;
   top: -2px;
-}
-.aqfs .jdgo .aqri {
-  position: relative;
-}
-.aqfs .jdgo .aqri .jdbeta {
-  position: absolute;
-  top: -6px;
-  left: -14px;
-  font-size: 9px;
-  padding: 2px 5px;
-  pointer-events: none;
 }

@@ -1793,13 +1793,11 @@
   font-size: 11px;
 }
 
-/* ---- haut de l'aquarium : blanc nacré le jour, bleu nuit la nuit (demandé, sans sable) ---- */
+/* ---- haut et barre de l'aquarium (pancarte.css) : blanc nacré le jour, bleu nuit la nuit (demandé, sans sable) ---- */
 body {
   --aqf: linear-gradient(#fff, #e9f5fb);
   --aqo: 0 3px 0 #a9cadb, 0 6px 12px #04203a40;
   --aqt: #12385a;
-  --aqs: #12385a;
-  --aqst: #fff;
   --aqr: #c3dbe7;
   --aqrb: inset 0 1px 2px #12385a33;
   --aqj: linear-gradient(#5ccfca, #2ba3a5);
@@ -1808,93 +1806,15 @@ body[data-tx="n"] {
   --aqf: #0b2947;
   --aqo: 0 3px 10px #00102a88, inset 0 0 0 1.5px #8fc4ea59;
   --aqt: #fff;
-  --aqs: #fff;
-  --aqst: #0d2f4e;
   --aqr: #04162a;
   --aqrb: inset 0 0 0 1px #8fc4ea40;
   --aqj: linear-gradient(#a6f0ea, #4fc0bf);
 }
-body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) :is(.aqxp, .aqsw, .chip) {
+body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) :is(.aqpan, .chip) {
   border: 0 !important;
   border-radius: 22px !important;
   background: var(--aqf) !important;
   box-shadow: var(--aqo) !important;
   color: var(--aqt) !important;
   text-shadow: none !important;
-}
-body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) .aqsw {
-  gap: 2px !important;
-  padding: 4px !important;
-  border-radius: 24px !important;
-}
-body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) .aqsw button {
-  background: none !important;
-  box-shadow: none !important;
-  border-radius: 19px !important;
-  color: var(--aqt) !important;
-}
-body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) .aqsw button svg {
-  color: inherit !important;
-}
-body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) .aqsw button.lk {
-  opacity: 0.62 !important;
-}
-body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) .aqsw button[aria-selected="true"] {
-  background: var(--aqs) !important;
-  color: var(--aqst) !important;
-}
-body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) .aqxp {
-  gap: 0;
-  width: 122px;
-  height: 38px;
-  margin-left: auto;
-  padding: 0 13px 0 49px !important;
-  overflow: visible;
-}
-.aqhd .aqxp .aqxc {
-  position: absolute;
-  left: -5px;
-  top: -6px;
-  width: 51px;
-  height: 49px;
-}
-/* la barre finit par une perle */
-.aqhd .aqxp .aqxt {
-  position: relative;
-  flex: 1;
-  width: auto;
-  height: 11px;
-  border-radius: 9px;
-  background: var(--aqr);
-  box-shadow: var(--aqrb);
-  overflow: visible;
-}
-.aqhd .aqxp .aqxt i {
-  position: absolute;
-  left: 1.5px;
-  top: 1.5px;
-  bottom: 1.5px;
-  width: calc((100% - 3px) * var(--p, 0));
-  min-width: 10px;
-  height: auto;
-  border-radius: 9px;
-  background: var(--aqj);
-}
-.aqhd .aqxp .aqxt i::after {
-  content: "";
-  position: absolute;
-  right: -5px;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  margin-top: -7px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 30%, #fff 0 20%, #eafffc 40%, #9fdcd8 95%);
-  box-shadow: 0 0 0 1px #4fa3a8, 0 1px 2px #04203a55;
-}
-@media (max-width: 380px) {
-  body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) .aqxp {
-    width: 104px;
-    margin-right: 6px;
-  }
 }

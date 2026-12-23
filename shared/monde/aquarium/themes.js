@@ -127,10 +127,6 @@
 .aqzen .aqzr i{position:absolute;top:35%;width:calc(34px * var(--s));height:calc(9px * var(--s));margin-left:calc(-17px * var(--s));border-radius:50%;border:1.5px solid rgba(235,255,245,.55);opacity:0;animation:aqzR var(--d) ease-out infinite;animation-delay:var(--dl)}
 @keyframes aqzR{0%{transform:scale(.1);opacity:0}12%{opacity:.75}100%{transform:scale(1.6);opacity:0}}
 body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
-.aqsw3{max-width:calc(100vw - 132px);overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
-.aqsw3::-webkit-scrollbar{display:none}
-.aqsw3 button{flex:0 0 auto}
-.aqsw3 button:not([aria-selected="true"]){padding:7px 8px}
 .aqth{color:#ffe7a6;font-weight:600}
 .ivs .ivh b{color:#ffe7a6}`;
   document.head.appendChild(css);
@@ -139,7 +135,7 @@ body.calm .aqzen .aqzr i{animation:none;opacity:.25;transform:scale(1)}
   /* onglets : l'aquarium ouvert reste visible dans la barre (elle défile si elle déborde) */
   const montrer = () =>
     requestAnimationFrame(() => {
-      const b = document.querySelector('.aqsw3 [aria-selected="true"]'), w = b && b.parentElement;
+      const b = document.querySelector('.aqvg [aria-selected="true"]'), w = b && b.parentElement;
       w && w.scrollWidth > w.clientWidth && (w.scrollLeft = b.offsetLeft - (w.clientWidth - b.offsetWidth) / 2);
     });
   const _as = aquaScreen;

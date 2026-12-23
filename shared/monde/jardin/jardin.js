@@ -678,22 +678,14 @@
     const f = e.target.closest && e.target.closest("#jdsh");
     f && e.target === f && fermer();
   });
-  /* ---------- Bassin : le jardin a son bouton ; les anciens onglets « Jardin » disparaissent ---------- */
-  /* bouton à lui, sous le bouton Inventaire de l'aquarium (pas dans les onglets des aquariums) */
-  const BTN =
-    '<button class="aqrb jdgo" data-a="jdopen" aria-label="Ouvrir le jardin"><span class="aqri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 15c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"/></svg><i class="jdbeta">Bêta</i></span><b>Jardin</b></button>';
+  /* ---------- Bassin : le jardin a son bouton dans la barre du bas (pancarte.js) ; les anciens onglets « Jardin » disparaissent ---------- */
   const _as = aquaScreen;
   aquaScreen = function () {
     const m = st.get("aq:md", "a");
     if (m === "g" || m === "g2") st.set("aq:md", "a");
     /* le Bassin rouvre le jardin si on l'a quitté depuis le jardin */
     if (st.get("jd:on", 0)) return jardinScreen();
-    const r = _as.apply(this, arguments);
-    try {
-      const fs = $(".aqfs");
-      fs && !fs.querySelector(".jdgo") && fs.insertAdjacentHTML("beforeend", BTN);
-    } catch (e) {}
-    return r;
+    return _as.apply(this, arguments);
   };
   window.JD = { rond, BUL, LOCK, artP, vignettesJ, G, JARD, JI, gc: () => gc, VAR, palette, nomP, age, reste, nbRec, lire, ecrire, niv, etape, nbPlaces, ESP, ES, PAL, PL, HT, ETN, mini, feuille, fermer, redessiner, nuit, duree, HK, ouvrir: () => jardinScreen() };
   window.jardinScreen = jardinScreen;
