@@ -52,7 +52,8 @@ Object.assign(LANGUES.en.mots, {
     "Here’s your <b>garden</b>, just to the right of your aquarium! Slide right to come here, left to go back.",
   "Voici ton <b>jardin</b>, juste à droite de ton aquarium ! Tire l’eau avec la souris, ou touche les boutons <b>Jardin</b> et <b>Aquarium</b>.":
     "Here’s your <b>garden</b>, just to the right of your aquarium! Drag the water with the mouse, or use the <b>Garden</b> and <b>Aquarium</b> buttons.",
-  "Touche <b>Planter</b>, choisis une graine, puis une place dans le sable.": "Tap <b>Plant</b>, pick a seed, then a spot in the sand.",
+  "Touche <b>Boutique</b>, choisis une graine, puis une place dans le sable. Les plantes que tu gardes pour plus tard sont dans <b>Inventaire</b>.": "Tap <b>Shop</b>, pick a seed, then a spot in the sand. Plants you keep for later are in <b>Inventory</b>.",
+  "Inventaire : {n}": "Inventory: {n}",
   "Touche une plante pour voir où elle en est. Pour la <b>déplacer</b>, garde le doigt dessus, puis glisse.": "Tap a plant to see how it’s doing. To <b>move</b> it, press and hold, then slide.",
   "Clique sur une plante pour voir où elle en est. Pour la <b>déplacer</b>, attrape-la avec la souris.": "Click a plant to see how it’s doing. To <b>move</b> it, grab it with the mouse.",
   "Une plante fleurie fait des <b>bulles</b> toutes les 4 h, 2 récoltes au plus. Rien ne fane : reviens quand tu veux 🌿":

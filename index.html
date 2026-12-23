@@ -44051,7 +44051,8 @@ Object.assign(LANGUES.en.mots, {
     "Here’s your <b>garden</b>, just to the right of your aquarium! Slide right to come here, left to go back.",
   "Voici ton <b>jardin</b>, juste à droite de ton aquarium ! Tire l’eau avec la souris, ou touche les boutons <b>Jardin</b> et <b>Aquarium</b>.":
     "Here’s your <b>garden</b>, just to the right of your aquarium! Drag the water with the mouse, or use the <b>Garden</b> and <b>Aquarium</b> buttons.",
-  "Touche <b>Planter</b>, choisis une graine, puis une place dans le sable.": "Tap <b>Plant</b>, pick a seed, then a spot in the sand.",
+  "Touche <b>Boutique</b>, choisis une graine, puis une place dans le sable. Les plantes que tu gardes pour plus tard sont dans <b>Inventaire</b>.": "Tap <b>Shop</b>, pick a seed, then a spot in the sand. Plants you keep for later are in <b>Inventory</b>.",
+  "Inventaire : {n}": "Inventory: {n}",
   "Touche une plante pour voir où elle en est. Pour la <b>déplacer</b>, garde le doigt dessus, puis glisse.": "Tap a plant to see how it’s doing. To <b>move</b> it, press and hold, then slide.",
   "Clique sur une plante pour voir où elle en est. Pour la <b>déplacer</b>, attrape-la avec la souris.": "Click a plant to see how it’s doing. To <b>move</b> it, grab it with the mouse.",
   "Une plante fleurie fait des <b>bulles</b> toutes les 4 h, 2 récoltes au plus. Rien ne fane : reviens quand tu veux 🌿":
@@ -123814,7 +123815,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2092 · gs1345";
+const APPV = "v2093 · gs1346";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -275929,9 +275930,6 @@ body.calm .jdpan {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.jdbq .bqtb button {
-  width: 84px;
-}
 .jdsous {
   margin: 0 0 10px;
   font-size: 13.5px;
@@ -276969,7 +276967,7 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
   const XI = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
   /* v2015 (demandé : « plus comme l'aquarium ») : les menus du jardin sont le panneau de l'aquarium lui-même
      (classes .bq de la boutique et de l'inventaire) : fond à bulles, en-tête fixe (titre, pastille de bulles, rond X),
-     gros ronds pour les onglets, cartes .bqc ; seul le contenu défile, l'en-tête et le X restent toujours visibles. */
+     cartes .bqc ; seul le contenu défile, l'en-tête et le X restent toujours visibles. */
   const BUL = '<i class="bqbu" aria-hidden="true"></i>';
   const LOCK = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
   const feuille = (html, o = {}) => {
@@ -276982,10 +276980,9 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
     }
     let t = o.t || "", sous = o.s || "";
     html = html.replace(/^<div class="jdft"><h2>([\s\S]*?)<\/h2>(?:<small>([\s\S]*?)<\/small>)?<\/div>/, (m, a, b) => ((t = t || a), (sous = sous || b || ""), ""));
-    const tb = o.tb ? `<div class="bqtb">${o.tb.map(([k, nm, ic, c, a, on]) => `<button class="${on ? "on" : ""}" data-a="${a}" data-v="${k}"><i style="--c1:${c[0]};--c2:${c[1]}">${ic}</i><span>${nm}</span></button>`).join("")}</div>` : "";
     f.innerHTML =
       `<i class="jdsb" data-a="jdx"></i><div class="jdpan" role="dialog" aria-label="${t.replace(/<[^>]*>/g, "")}"><div class="bq jdbq${o.g ? " jdgrille" : ""}"><div class="bqfd"><div class="bqbg on t-${o.fd || "pco"}"></div></div>` +
-      `<div class="bqh jdhh"><i class="bqgr"></i><div class="bqhd"><h2>${t}</h2><span class="bqsol">${typeof FLX === "function" ? FLX() : ""} ${BUL}</span><span class="bqsp"></span><button class="bqx" data-a="jdx" aria-label="Fermer">${XI}</button></div>${tb}</div>` +
+      `<div class="bqh jdhh"><i class="bqgr"></i><div class="bqhd"><h2>${t}</h2><span class="bqsol">${typeof FLX === "function" ? FLX() : ""} ${BUL}</span><span class="bqsp"></span><button class="bqx" data-a="jdx" aria-label="Fermer">${XI}</button></div></div>` +
       `<div class="bqcorps jdcorps">${sous ? `<p class="jdsous">${sous}</p>` : ""}${html}</div></div></div>`;
     f.hidden = !1;
     const fs = $(".aqfs");
@@ -277053,37 +277050,32 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
   }
   /* dessin d'une plante cadré pour une carte (plus serré que la vignette du carnet) */
   const artP = (e, c) => mini(e, 4, c).replace('viewBox="-60 -150 120 160"', 'viewBox="-58 -140 116 146"');
-  let ong = "b";
   const fleurit = (sp) => "Fleurit en " + (sp.h < 24 ? sp.h + " h" : String(Math.round((sp.h / 24) * 10) / 10).replace(".", ",") + " j");
-  const PANIER = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 40h64l-6 42a6 6 0 0 1-6 5H30a6 6 0 0 1-6-5Z" fill="#c98a4a"/><path d="M18 40h64" stroke="#8a5428" stroke-width="5" stroke-linecap="round"/><path d="M30 40l12-18M70 40 58 22" stroke="#8a5428" stroke-width="5" stroke-linecap="round"/><path d="M36 52v22M50 52v22M64 52v22" stroke="#a86a34" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="30" r="7" fill="#5fd08a"/><circle cx="56" cy="28" r="6" fill="#ff8aa8"/></svg>';
-  /* ---------- boutique de graines et inventaire du jardin ---------- */
+  /* ---------- boutique de graines et inventaire du jardin ----------
+     v2093 (demandé) : deux feuilles séparées, chacune ouverte par son bouton de la barre, sans onglet de l'une à l'autre */
   const libre = (s) => NB - G(s).p.length;
-  function graines(o) {
+  const grille = (t, s, h) => {
+    const haut = libre(s) > 0 ? "" : `<p class="jdnote jdpl0">Tes 15 places sont prises : touche une plante du jardin pour la ranger, elle garde sa taille.</p>`;
+    feuille(`${haut}<div class="bqgw"><div class="bqg" style="--c:3;--ch:168px">${h}</div></div>`, { t, g: 1 });
+  };
+  function graines() {
     vignettesJ();
-    const s = lire(), n = libre(s);
-    ong = o === "r" || o === "b" ? o : ong === "r" && !s.r.length ? "b" : ong;
-    let h = "";
-    if (ong === "r") {
-      h = s.r.length
-        ? s.r.map((x, i) => `<div class="bqc jdrc jg-${ES[x.e].g || "lagon"}" data-a="jdsd" data-v="${i}" role="button" tabindex="0" aria-label="${nomP(x)}"><div class="bqart">${artP(x.e, x.c)}</div><b class="bqn">${nomP(x)}</b><span class="bqp own">Planter</span></div>`).join("")
-        : `<p class="bqvide">Ton inventaire est vide. Touche une plante du jardin pour l’y ranger.</p>`;
-    } else {
-      h = ESP.map((sp) => [sp, ouverte(sp, s)]).sort((a, b) => b[1] - a[1] || a[0].pa - b[0].pa || a[0].p - b[0].p).map(([sp, ok]) => {
-        const pr = prix(sp);
-        const pill = ok ? `<span class="bqp${!un() && fl < pr ? " low" : ""}">${pr} ${BUL}</span>` : `<span class="bqp lkp">${LOCK} Palier ${sp.pa}</span>`;
-        const a = ok ? `data-a="jdach" data-v="${sp.e}"` : `data-a="bqlk" data-v="${sp.n} se débloque au palier ${sp.pa}."`;
-        return `<div class="bqc jdsg jg-${sp.g || "lagon"}${ok ? "" : " lk"}" ${a} data-e="${sp.e}" role="button" tabindex="0" aria-label="${sp.n}"><div class="bqart">${artP(sp.e)}</div><b class="bqn">${sp.n}</b>${pill}</div>`;
-      }).join("");
-    }
-    const haut = n > 0 ? "" : `<p class="jdnote jdpl0">Tes 15 places sont prises : touche une plante du jardin pour la ranger, elle garde sa taille.</p>`;
-    feuille(`${haut}<div class="bqgw"><div class="bqg" style="--c:3;--ch:168px">${h}</div></div>`, {
-      t: "Jardin",
-      g: 1,
-      tb: [
-        ["b", "Graines", `<svg viewBox="-60 -150 120 160" aria-hidden="true">${mini("laitue", 4).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`, ["#c8f7c0", "#2fae6e"], "jdgt", ong === "b"],
-        ["r", "Inventaire" + (s.r.length ? " · " + s.r.length : ""), PANIER, ["#ffe2b0", "#e09a4a"], "jdgt", ong === "r"],
-      ],
-    });
+    const s = lire();
+    const h = ESP.map((sp) => [sp, ouverte(sp, s)]).sort((a, b) => b[1] - a[1] || a[0].pa - b[0].pa || a[0].p - b[0].p).map(([sp, ok]) => {
+      const pr = prix(sp);
+      const pill = ok ? `<span class="bqp${!un() && fl < pr ? " low" : ""}">${pr} ${BUL}</span>` : `<span class="bqp lkp">${LOCK} Palier ${sp.pa}</span>`;
+      const a = ok ? `data-a="jdach" data-v="${sp.e}"` : `data-a="bqlk" data-v="${sp.n} se débloque au palier ${sp.pa}."`;
+      return `<div class="bqc jdsg jg-${sp.g || "lagon"}${ok ? "" : " lk"}" ${a} data-e="${sp.e}" role="button" tabindex="0" aria-label="${sp.n}"><div class="bqart">${artP(sp.e)}</div><b class="bqn">${sp.n}</b>${pill}</div>`;
+    }).join("");
+    grille("Boutique", s, h);
+  }
+  function rangees() {
+    vignettesJ();
+    const s = lire();
+    const h = s.r.length
+      ? s.r.map((x, i) => `<div class="bqc jdrc jg-${ES[x.e].g || "lagon"}" data-a="jdsd" data-v="${i}" role="button" tabindex="0" aria-label="${nomP(x)}"><div class="bqart">${artP(x.e, x.c)}</div><b class="bqn">${nomP(x)}</b><span class="bqp own">Planter</span></div>`).join("")
+      : `<p class="bqvide">Ton inventaire est vide. Touche une plante du jardin pour l’y ranger.</p>`;
+    grille("Inventaire", s, h);
   }
   /* achat d'une graine : la fiche de la plante (fiches.js), puis on la pose dans le sable */
   function achat(e) {
@@ -277131,9 +277123,11 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
   }
   function annuler(muet) {
     if (mode === null) return;
+    const x = lire().r[mode];
     mode = null;
     COINJ.rendre();
-    muet || msg("");
+    /* une graine achetée mais pas encore posée : on dit où la retrouver */
+    muet || msg(x ? "✦ " + nomP(x) + " t’attend dans ton inventaire." : "");
   }
   /* une graine se plante « pour vrai » (loupe.js) : bien plantée, elle a 2 h d'avance ; une plante déjà poussée se pose, tout simplement */
   function planter(k, av) {
@@ -277202,9 +277196,8 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
   setTimeout(
     () =>
       Object.assign(act, {
-        jdpl: () => (annuler(1), graines("b")),
-        jdiv: () => (annuler(1), graines("r")),
-        jdgt: (v) => graines(v),
+        jdpl: () => (annuler(1), graines()),
+        jdiv: () => (annuler(1), rangees()),
         jdach: achat,
         jdachok: achatOk,
         jdsd: (i) => choisir(i),
@@ -277218,7 +277211,7 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
     ecrire(s);
     s.mg && delete s.mg;
   }
-  window.JD = { cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES, PAL, HT, ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter, graines };
+  window.JD = { cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES, PAL, HT, ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter };
 })();
 </script><script id="jdcj">/* Coin jardin (v2091, sa piste 2, choisie le 23 déc. 2026) : l'écran du jardin, à droite de l'aquarium.
    - .cj est posé dans #tank, juste après le bord droit (left: 100 %, un écran de large) : il bouge avec le bassin et la caméra 3D suit,
@@ -277382,12 +277375,19 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
   function barreHTML() {
     const b = (a, i, n) => `<button class="aqdk" data-a="${a}"><span class="aqob">${i}</span><b>${T(n)}</b></button>`;
     const bassin = (document.querySelector('#nav > button[data-v="aqua"] svg') || { outerHTML: "" }).outerHTML;
-    return `<div class="aqbar aqdock cjbar"><div class="aqso cjso" id="cjso" role="group" aria-label="${T("Cette plante")}" hidden></div><div class="aqbac"><button class="aqrep" id="cjb" data-a="cjb"><span class="aqob" id="cjbo"></span><span class="aqtx"><b id="cjbt"></b><small id="cjbs"></small><i class="aqjg"></i></span></button></div>${b("jdpl", AQMER.jardin(0), "Planter")}${b("jdiv", AQMER.inventaire, "Inventaire")}${b("jdco", "", "Compost")}${b("jdaq", bassin, "Aquarium")}</div>`;
+    return `<div class="aqbar aqdock cjbar"><div class="aqso cjso" id="cjso" role="group" aria-label="${T("Cette plante")}" hidden></div><div class="aqbac"><button class="aqrep" id="cjb" data-a="cjb"><span class="aqob" id="cjbo"></span><span class="aqtx"><b id="cjbt"></b><small id="cjbs"></small><i class="aqjg"></i></span></button></div>${b("jdpl", AQMER.boutique, "Boutique")}${b("jdiv", AQMER.inventaire, "Inventaire")}${b("jdco", "", "Compost")}${b("jdaq", bassin, "Aquarium")}</div>`;
   }
   function barre() {
     const a = aq(), z = a && a.querySelector("#cjb");
     if (!z) return;
-    const s = J.lire(), t = Date.now(), P = J.G(s).p, m = J.mode() !== null, act1 = !m && GESTE.actif(s, t), n = act1 ? 0 : J.aPrendre(s, t), g = act1 || (!n && !m && GESTE.propose(s, t));
+    const s = J.lire(), t = Date.now(), P = J.G(s).p, m = J.mode() !== null, nr = s.r.length, iv = a.querySelector('.cjbar [data-a="jdiv"]');
+    /* combien de plantes attendent dans l'inventaire */
+    if (iv.dataset.n !== "" + nr) {
+      iv.dataset.n = nr;
+      iv.querySelector(".aqob").innerHTML = AQMER.inventaire + (nr ? `<em class="cjn">${nr}</em>` : "");
+      iv.setAttribute("aria-label", nr ? T("Inventaire : {n}", { n: nr }) : T("Inventaire"));
+    }
+    const act1 = !m && GESTE.actif(s, t), n = act1 ? 0 : J.aPrendre(s, t), g = act1 || (!n && !m && GESTE.propose(s, t));
     let e = "attente", ic = AQMER.jardin(0), t1, t2, p = 0, k;
     if (m) (e = "sale"), (t1 = T("Annuler")), (t2 = T("la plantation"));
     else if (n) (e = "pret"), (ic = B1), (t1 = T("Récolter")), (t2 = `+${n}\u00a0<i class="aqpb" aria-hidden="true"></i>`);
@@ -277627,7 +277627,8 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
           if (recolter("tout")) return;
           const g = GESTE.propose(s, Date.now());
           if (g) return act[g.a](g.v);
-          J.G(s).p.length || act.jdpl();
+          /* jardin vide : une plante attend peut-être déjà dans l'inventaire */
+          J.G(s).p.length || (s.r.length ? act.jdiv() : act.jdpl());
         },
         jdrg(k) {
           carte();
@@ -278755,7 +278756,7 @@ window.BQJ = (() => {
 </script><script id="jdfj">/* Fiche des plantes du jardin (v2016, demandé : « une description des plantes avec un écran similaire aux poissons ») :
    même écran que l'adoption d'un poisson (adoption-v2.js, #aqnm.aqad) : grand dessin sur l'eau turquoise en haut,
    pastille, rond X, fiche nacrée avec nom, nom latin, lieu d'origine, petit texte vrai, 3 tuiles, Annuler / Acheter.
-   Ouverte depuis Planter (achat) et en touchant une plante (lecture). Les plantes inventées pour Calmos le disent (« Née dans Calmos »). */
+   Ouverte depuis la boutique (achat) et en touchant une plante (lecture). Les plantes inventées pour Calmos le disent (« Née dans Calmos »). */
 (() => {
   const J = window.JD;
   if (!J) return;
@@ -278849,7 +278850,7 @@ window.BQJ = (() => {
         t: "Voici ton <b>jardin</b>, juste à droite de ton aquarium ! Glisse vers la droite pour y venir, vers la gauche pour repartir.",
         pc: "Voici ton <b>jardin</b>, juste à droite de ton aquarium ! Tire l’eau avec la souris, ou touche les boutons <b>Jardin</b> et <b>Aquarium</b>.",
       },
-      { v: 3, sel: '.cjbar [data-a="jdpl"]', t: "Touche <b>Planter</b>, choisis une graine, puis une place dans le sable." },
+      { v: 3, sel: '.cjbar [data-a="jdpl"]', t: "Touche <b>Boutique</b>, choisis une graine, puis une place dans le sable. Les plantes que tu gardes pour plus tard sont dans <b>Inventaire</b>." },
       {
         v: 3,
         sel: ".cjp",

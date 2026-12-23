@@ -11,7 +11,7 @@
         t: "Voici ton <b>jardin</b>, juste à droite de ton aquarium ! Glisse vers la droite pour y venir, vers la gauche pour repartir.",
         pc: "Voici ton <b>jardin</b>, juste à droite de ton aquarium ! Tire l’eau avec la souris, ou touche les boutons <b>Jardin</b> et <b>Aquarium</b>.",
       },
-      { v: 3, sel: '.cjbar [data-a="jdpl"]', t: "Touche <b>Planter</b>, choisis une graine, puis une place dans le sable." },
+      { v: 3, sel: '.cjbar [data-a="jdpl"]', t: "Touche <b>Boutique</b>, choisis une graine, puis une place dans le sable. Les plantes que tu gardes pour plus tard sont dans <b>Inventaire</b>." },
       {
         v: 3,
         sel: ".cjp",

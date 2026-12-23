@@ -160,12 +160,19 @@
   function barreHTML() {
     const b = (a, i, n) => `<button class="aqdk" data-a="${a}"><span class="aqob">${i}</span><b>${T(n)}</b></button>`;
     const bassin = (document.querySelector('#nav > button[data-v="aqua"] svg') || { outerHTML: "" }).outerHTML;
-    return `<div class="aqbar aqdock cjbar"><div class="aqso cjso" id="cjso" role="group" aria-label="${T("Cette plante")}" hidden></div><div class="aqbac"><button class="aqrep" id="cjb" data-a="cjb"><span class="aqob" id="cjbo"></span><span class="aqtx"><b id="cjbt"></b><small id="cjbs"></small><i class="aqjg"></i></span></button></div>${b("jdpl", AQMER.jardin(0), "Planter")}${b("jdiv", AQMER.inventaire, "Inventaire")}${b("jdco", "", "Compost")}${b("jdaq", bassin, "Aquarium")}</div>`;
+    return `<div class="aqbar aqdock cjbar"><div class="aqso cjso" id="cjso" role="group" aria-label="${T("Cette plante")}" hidden></div><div class="aqbac"><button class="aqrep" id="cjb" data-a="cjb"><span class="aqob" id="cjbo"></span><span class="aqtx"><b id="cjbt"></b><small id="cjbs"></small><i class="aqjg"></i></span></button></div>${b("jdpl", AQMER.boutique, "Boutique")}${b("jdiv", AQMER.inventaire, "Inventaire")}${b("jdco", "", "Compost")}${b("jdaq", bassin, "Aquarium")}</div>`;
   }
   function barre() {
     const a = aq(), z = a && a.querySelector("#cjb");
     if (!z) return;
-    const s = J.lire(), t = Date.now(), P = J.G(s).p, m = J.mode() !== null, act1 = !m && GESTE.actif(s, t), n = act1 ? 0 : J.aPrendre(s, t), g = act1 || (!n && !m && GESTE.propose(s, t));
+    const s = J.lire(), t = Date.now(), P = J.G(s).p, m = J.mode() !== null, nr = s.r.length, iv = a.querySelector('.cjbar [data-a="jdiv"]');
+    /* combien de plantes attendent dans l'inventaire */
+    if (iv.dataset.n !== "" + nr) {
+      iv.dataset.n = nr;
+      iv.querySelector(".aqob").innerHTML = AQMER.inventaire + (nr ? `<em class="cjn">${nr}</em>` : "");
+      iv.setAttribute("aria-label", nr ? T("Inventaire : {n}", { n: nr }) : T("Inventaire"));
+    }
+    const act1 = !m && GESTE.actif(s, t), n = act1 ? 0 : J.aPrendre(s, t), g = act1 || (!n && !m && GESTE.propose(s, t));
     let e = "attente", ic = AQMER.jardin(0), t1, t2, p = 0, k;
     if (m) (e = "sale"), (t1 = T("Annuler")), (t2 = T("la plantation"));
     else if (n) (e = "pret"), (ic = B1), (t1 = T("Récolter")), (t2 = `+${n}\u00a0<i class="aqpb" aria-hidden="true"></i>`);
@@ -405,7 +412,8 @@
           if (recolter("tout")) return;
           const g = GESTE.propose(s, Date.now());
           if (g) return act[g.a](g.v);
-          J.G(s).p.length || act.jdpl();
+          /* jardin vide : une plante attend peut-être déjà dans l'inventaire */
+          J.G(s).p.length || (s.r.length ? act.jdiv() : act.jdpl());
         },
         jdrg(k) {
           carte();

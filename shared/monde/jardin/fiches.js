@@ -1,7 +1,7 @@
 /* Fiche des plantes du jardin (v2016, demandé : « une description des plantes avec un écran similaire aux poissons ») :
    même écran que l'adoption d'un poisson (adoption-v2.js, #aqnm.aqad) : grand dessin sur l'eau turquoise en haut,
    pastille, rond X, fiche nacrée avec nom, nom latin, lieu d'origine, petit texte vrai, 3 tuiles, Annuler / Acheter.
-   Ouverte depuis Planter (achat) et en touchant une plante (lecture). Les plantes inventées pour Calmos le disent (« Née dans Calmos »). */
+   Ouverte depuis la boutique (achat) et en touchant une plante (lecture). Les plantes inventées pour Calmos le disent (« Née dans Calmos »). */
 (() => {
   const J = window.JD;
   if (!J) return;
