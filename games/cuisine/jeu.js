@@ -782,10 +782,23 @@ function pCuis(e) {
   ((app.innerHTML = `<div class="kzg ${["bu", "hd", "su"][t.rs]}" id="kzg"><div class="kzt"><button class="back" data-a="back" data-v="hub">‹ Cuisine</button><b>Niveau ${t.L + 1}</b><div class="kztr"><button class="hb hintb" data-a="hint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div class="kzsc">${kzBg(t.rs)}${kzAmb(t.rs, 3 * t.L)}<div class="kzcu" id="kzcu"></div><div class="kzct"></div></div><p class="m kzm" id="m" role="status" aria-live="polite"></p><div class="kzk" id="kzk"></div><div class="kzov" id="kzov" hidden></div></div>`),
     ($("#nav").hidden = !0),
     (mt = "m"));
+  // Souris : l'écran n'est pas redessiné entre l'appui et le relâchement (le bouton disparaissait, le clic était perdu),
+  // et le bouton choisi au clavier le reste après le dessin.
+  let appui = !1,
+    attend = !1;
+  $("#kzg").addEventListener("pointerdown", (e) => {
+    if ("mouse" !== e.pointerType) return;
+    appui = !0;
+    const fin = () => setTimeout(() => ((appui = !1), attend && v()), 0);
+    for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, fin, { once: !0 });
+    d(fin, 1500); // bouton relâché hors de la fenêtre
+  });
   const v = () => {
     const e = $("#kzcu"),
       a = $("#kzk");
     if (!e || !a) return;
+    if (((attend = appui), appui)) return;
+    const foc = document.activeElement && document.activeElement.closest("#kzg [data-a]");
     const i = (e) => (o === e ? " hn" : ""),
       c = Date.now();
     (e.style.setProperty("--n", n.seat.length),
@@ -807,6 +820,10 @@ function pCuis(e) {
           "",
         )}</div>\n${t.u.includes("fries") ? `<button class="kzfr${"fries" === n.hold ? " on" : ""}${n.fr.c ? " ck" : ""}" data-a="kzF" aria-label="${T("{x} prêtes : {n}", { x: KZI.fries.n, n: n.fr.n })}"><span class="kzfi">${kzFries()}</span><b>${n.fr.n}</b></button>` : ""}${t.u.includes("drink") ? `<button class="kzfr${"drink" === n.hold ? " on" : ""}${n.dr.c ? " ck" : ""}" data-a="kzD" aria-label="${T("{x} prêtes : {n}", { x: KZI.drink.n, n: n.dr.n })}"><span class="kzfi">${kzDrink()}</span><b>${n.dr.n}</b></button>` : ""}</div>\n<div class="kzpl">${n.pl.map((e, t) => `<button class="kzpa${n.sel !== t || n.hold ? "" : " on"}" data-a="kzP" data-v="${t}" aria-label="${T("Assiette")} ${t + 1}${e ? T(" : {x}", { x: u(e) }) : T(" : vide")}"><span class="kzdi${l === t + "" ? " pop" : ""}">${e ? kzDish(e) : ""}</span></button>`).join("")}<button class="kztr2" data-a="kzT" aria-label="Jeter le contenu de l’assiette">🗑</button></div>\n<div class="kzin">${t.u.map((e) => `<button class="kzi k${KZI[e].k}${i("I" + e)}" data-a="kzI" data-v="${e}"><span>${kzIco(e)}</span><small>${KZI[e].n}</small></button>`).join("")}</div>`),
       (l = ""));
+    if (foc && !foc.isConnected && Appareil.souris()) {
+      const b = $(`#kzg [data-a="${foc.dataset.a}"]${foc.dataset.v ? `[data-v="${foc.dataset.v}"]` : ""}`);
+      b && b.focus({ preventScroll: !0 });
+    }
   };
   (v(), n.seat.forEach((e, t) => d(() => f(t), 350 + 650 * t)));
 }

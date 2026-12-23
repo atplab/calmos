@@ -25,7 +25,7 @@
   function bas() {
     let b = 0;
     const k = document.querySelector(PLEIN);
-    if (k) return k.getBoundingClientRect().top + k.scrollHeight;
+    if (k) return k.scrollHeight > k.clientHeight + 1 ? k.getBoundingClientRect().top + k.scrollHeight : innerHeight - 5;
     for (const e of document.querySelectorAll("#app .glass.play, #app .play button, #app .play canvas")) {
       const r = e.getBoundingClientRect();
       if (r.width < 4 || r.height < 4 || r.bottom <= b || r.top > 4 * innerHeight) continue;
