@@ -16,6 +16,10 @@ const Appareil = {
       return !1;
     }
   },
+  // Geste fait avec une vraie souris : un jeu peut alors suivre le curseur sans bouton enfoncé.
+  survole(e) {
+    return !!e && "mouse" === e.pointerType && this.souris();
+  },
   // Ordinateur : souris et fenêtre d'au moins 900 px de large.
   pc() {
     try {

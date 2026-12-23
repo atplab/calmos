@@ -1263,7 +1263,7 @@
         i.evt.preventDefault();
         go(DIR[a]);
       },
-      { touches },
+      { touches, actif: () => cur === ID && !!G && !!$("#zrc") },
     );
     let sx = 0,
       sy = 0,

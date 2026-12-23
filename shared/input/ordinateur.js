@@ -88,7 +88,7 @@
       const b = [...ou.querySelectorAll(s)].find(vu);
       if (b) return b;
     }
-    return [...ou.querySelectorAll("button")].find((b) => TITRE.test((b.textContent || "").trim()) && vu(b)) || null;
+    return [...ou.querySelectorAll("button")].find((b) => TITRE.test((b.innerText || "").trim()) && vu(b)) || null;
   }
 
   addEventListener("DOMContentLoaded", () => setTimeout(() => (BASE = window.__calmosBack), 0));

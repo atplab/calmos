@@ -251,7 +251,18 @@ function pTeconta(e) {
     Z = $("#ttw"),
     Y = $("#tthc"),
     W = $("#ttnc"),
-    K = () => st.get("tt:ctl", ""),
+    // Commandes : "b" boutons, "g" gestes, "" pas encore choisi. Avec une souris, le clavier suffit : pas de boutons (choix à part, tt:pc).
+    PC = Appareil.souris(),
+    K = () => (PC ? st.get("tt:pc", "g") : st.get("tt:ctl", "")),
+    TCH = () =>
+      touchesPC([
+        ["← →", "Déplacer"],
+        ["↑", "Tourner"],
+        ["↓", "Descendre plus vite"],
+        ["Espace", "Lâcher"],
+        ["C", "Garder pour plus tard"],
+        ["P", "Pause"],
+      ]),
     Q = () => {
       (() => {
         const e = $(".ttrow");
@@ -564,7 +575,7 @@ function pTeconta(e) {
       const e = $("#ttov");
       T
         ? ((e.hidden = !1),
-          (e.innerHTML = `<div><b>Pause</b><p>Les flocons attendent.</p><button class="btn" data-a="ttPause">Reprendre</button><button class="btn alt" data-a="ttCtl" data-v="${"g" === K() ? "b" : "g"}">${"g" === K() ? "Jouer avec les boutons" : "Jouer au doigt seulement"}</button></div>`),
+          (e.innerHTML = `<div><b>Pause</b><p>Les flocons attendent.</p>${PC ? TCH() : ""}<button class="btn" data-a="ttPause">Reprendre</button><button class="btn alt" data-a="ttCtl" data-v="${"g" === K() ? "b" : "g"}">${PC ? ("g" === K() ? "Afficher les boutons" : "Cacher les boutons") : "g" === K() ? "Jouer avec les boutons" : "Jouer au doigt seulement"}</button></div>`),
           requestAnimationFrame(() => e.classList.add("on")))
         : me();
     }),
@@ -996,7 +1007,7 @@ function pTeconta(e) {
       },
     }),
     (act.ttCtl = (e) => {
-      (st.set("tt:ctl", "g" === e ? "g" : "b"), Q(), T && ((T = !1), me()));
+      (st.set(PC ? "tt:pc" : "tt:ctl", "g" === e ? "g" : "b"), Q(), T && ((T = !1), me()));
     }),
     z(),
     Q(),
@@ -1004,13 +1015,15 @@ function pTeconta(e) {
     requestAnimationFrame(() => {
       V.isConnected && Q();
     }),
-    !K())
+    PC ? !st.get("tt:pcv", !1) : !K())
   ) {
     T = !0;
     const e = $("#ttov");
     ((e.hidden = !1),
-      (e.innerHTML =
-        '<div><b>Comment veux-tu jouer ?</b><p>Tu pourras changer plus tard dans la pause.</p><button class="btn" data-a="ttCtl" data-v="b">Avec les boutons</button><button class="btn alt" data-a="ttCtl" data-v="g">Au doigt seulement</button><p class="ttch">Au doigt : touche pour tourner, glisse à gauche ou à droite pour déplacer, glisse vers le bas pour lâcher, vers le haut pour garder.</p></div>'),
+      PC && st.set("tt:pcv", !0),
+      (e.innerHTML = PC
+        ? `<div><b>Au clavier</b>${TCH()}<button class="btn" data-a="ttCtl" data-v="${K()}">Jouer</button></div>`
+        : '<div><b>Comment veux-tu jouer ?</b><p>Tu pourras changer plus tard dans la pause.</p><button class="btn" data-a="ttCtl" data-v="b">Avec les boutons</button><button class="btn alt" data-a="ttCtl" data-v="g">Au doigt seulement</button><p class="ttch">Au doigt : touche pour tourner, glisse à gauche ou à droite pour déplacer, glisse vers le bas pour lâcher, vers le haut pour garder.</p></div>'),
       requestAnimationFrame(() => e.classList.add("on")));
   }
   (msg(

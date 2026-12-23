@@ -1295,20 +1295,36 @@
           }
           pt(e);
         } else if (a === "lacher") on = 0;
-        else on && pt(e);
+        // Doigt : pendant l'appui ; souris : Zeni suit le curseur, bouton enfoncé ou non.
+        else (on || (S && S.state === "play" && Appareil.survole(e))) && pt(e);
       },
       { passive: !0 },
     );
-    Input.sur(["bougerGauche", "bougerDroite"], (a, i) => {
-      if (cur !== ID || !S) return;
-      const d = a === "bougerGauche" ? -1 : 1;
-      i.evt.preventDefault();
-      if (S.state === "ready") {
-        S.state = "play";
-        ov("");
-      }
-      S.tx = Math.max(0, Math.min(W, S.z.x + d * 70));
-    });
+    // Flèches : Zeni glisse tant que la touche est tenue ; Espace ou Entrée : commencer.
+    const tenu = {},
+      jeu = () => cur === ID && !!S && !!$("#zgc");
+    Input.sur(
+      ["bougerGauche", "bougerDroite", "sauter", "valider"],
+      (a, i) => {
+        if (!jeu()) return;
+        if (i.phase === "relache") {
+          if (!tenu[a]) return;
+          tenu[a] = 0;
+          S.tx = tenu.bougerGauche ? 0 : tenu.bougerDroite ? W : S.z.x;
+          return;
+        }
+        const pret = S.state === "ready";
+        if (pret) {
+          S.state = "play";
+          ov("");
+        }
+        if (a === "sauter" || a === "valider") return void (pret && i.evt.preventDefault());
+        i.evt.preventDefault();
+        tenu[a] = 1;
+        S.tx = a === "bougerGauche" ? 0 : W;
+      },
+      { relache: !0, actif: jeu },
+    );
     addEventListener("resize", () => {
       S && $("#zgc") && size();
     });
