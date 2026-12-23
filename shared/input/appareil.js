@@ -8,6 +8,14 @@ const Appareil = {
       return !1;
     }
   },
+  // Vraie souris (ou pavé tactile) comme pointeur principal, quelle que soit la taille de la fenêtre.
+  souris() {
+    try {
+      return matchMedia("(pointer:fine) and (hover:hover)").matches;
+    } catch (e) {
+      return !1;
+    }
+  },
   // Ordinateur : souris et fenêtre d'au moins 900 px de large.
   pc() {
     try {

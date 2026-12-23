@@ -26,6 +26,15 @@
     return c;
   };
   const borne = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  // SVG d'une toile : largeur et hauteur écrites (sans elles, Firefox ne dessine rien dans un canvas).
+  const svgUrl = (t) => {
+    const s = String(t || ""),
+      vb = (s.match(/viewBox="([^"]+)"/) || [])[1],
+      tete = (s.match(/<svg[^>]*>/) || [""])[0];
+    if (!vb || /\swidth=/.test(tete)) return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+    const [, , w, h] = vb.split(/[\s,]+/).map(Number);
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.replace("<svg", `<svg width="${w * 4}" height="${h * 4}"`));
+  };
   const doux = (p) => (1 - Math.cos(p * TAU)) / 2; // 0 → 1 → 0 sur une période, en douceur
   function graine(s) {
     let h = 2166136261;
@@ -98,7 +107,7 @@
       o.ok = true;
       M && ((M.sprites = {}), M.fixe && dessiner());
     };
-    o.im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent((window.CTART || {})[ART[c]] || "");
+    o.im.src = svgUrl((window.CTART || {})[ART[c]]);
     return o;
   }
   // Deux versions par couleur : nette (hors de l'eau) et floue, ternie (sous l'eau, maquette : blur .7, saturate .6,
@@ -136,6 +145,7 @@
       { W, H, ciel, rive } = L,
       S = rive - ciel;
     M.dpr = Math.min(window.devicePixelRatio || 1, window.CalmosIPS ? CalmosIPS.net() : 2, 2);
+    if (souris()) M.dpr = Math.min(M.dpr, Math.max(1, Math.sqrt(2.6e6 / (W * H)))); // très grand écran : image de 2,6 Mpx au plus
     M.cv.width = Math.round(W * M.dpr);
     M.cv.height = Math.round(H * M.dpr);
     M.sprites = {};
@@ -382,11 +392,58 @@
       dy = 1.6 * Math.sin(t * 0.17 + b.f[2]) * e;
     return { x: b.x + dx, y: b.y + dy, bob: p, e };
   }
+  // Ordinateur : la bouteille sous la souris (ou choisie avec Tab) grossit un peu, s'éclaire et dit son nom.
+  const souris = () => typeof Appareil !== "undefined" && Appareil.souris();
+  function viser(b) {
+    const i = b ? b.i : null;
+    if (!M || M.vise === i) return;
+    M.vise = i;
+    M.cv.style.cursor = i ? "pointer" : "";
+    M.fixe && dessiner();
+  }
+  function dessinerNom(c, b, t) {
+    const P = pose(b, t),
+      q = b.hv || 0;
+    if (q < 0.05) return;
+    const nom = NOMS[b.c] || "Bouteille",
+      fs = 14;
+    c.save();
+    c.font = `700 ${fs}px "Nunito Sans", system-ui, sans-serif`;
+    const w = c.measureText(nom).width + 24,
+      h = 28,
+      x = Math.min(M.L.W - w - 8, Math.max(8, P.x - w / 2)),
+      y = P.y - 34 * P.e - h - 4 * q;
+    c.globalAlpha = q;
+    c.fillStyle = "rgba(8,12,36,.82)";
+    c.beginPath();
+    c.roundRect ? c.roundRect(x, y, w, h, h / 2) : c.rect(x, y, w, h);
+    c.fill();
+    c.fillStyle = "#fff";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(nom, x + w / 2, y + h / 2 + 1);
+    c.restore();
+  }
   function dessinerBouteille(c, b, t) {
     const sp = sprite(b.c);
     if (!sp) return;
-    const P = pose(b, t),
-      e = P.e,
+    const P = pose(b, t);
+    if (M.vise === b.i || b.hv) {
+      const but = M.vise === b.i && !M.prise ? 1 : 0;
+      b.hv = M.fixe ? but : Math.abs(but - (b.hv || 0)) < 0.02 ? but : (b.hv || 0) + (but - (b.hv || 0)) * 0.22;
+      if (b.hv) {
+        const R = 62 * P.e,
+          g = c.createRadialGradient(P.x, P.y, 0, P.x, P.y, R);
+        g.addColorStop(0, HALO[b.c] + "8c");
+        g.addColorStop(1, HALO[b.c] + "00");
+        c.globalAlpha = b.hv;
+        c.fillStyle = g;
+        c.fillRect(P.x - R, P.y - R, 2 * R, 2 * R);
+        c.globalAlpha = 1;
+        P.e *= 1 + 0.16 * b.hv;
+      }
+    }
+    const e = P.e,
       bw = LARG * e,
       bh = bw * RAPPORT,
       wl = P.y + 0.115 * bw,
@@ -507,6 +564,7 @@
     c.stroke();
     // Bouteilles, des plus lointaines aux plus proches.
     for (const b of M.bt) if (!M.prise || b.i !== M.prise.i || M.prise.fondu) dessinerBouteille(c, b, t);
+    for (const b of M.bt) b.hv && !M.prise && dessinerNom(c, b, t);
     // Plouf du toucher.
     if (M.plouf) {
       const q = (t - M.plouf.t) / 0.9;
@@ -960,7 +1018,7 @@
       };
       o.im.onerror = () => res(o);
     });
-    o.im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent((window.CTART || {})[nom] || "");
+    o.im.src = svgUrl((window.CTART || {})[nom]);
     return o;
   }
   const cadreDe = (C) => (C.sp ? "cadre-special" : "cadre-" + RART[C.r]) + "-usure"; // papier usé selon la rareté
@@ -1123,7 +1181,7 @@
       zone = Math.max(200, bas - haut);
     // Ruban (32 px) au-dessus du rouleau fermé (moitié de sa hauteur au-dessus du haut de la carte), sous-titre.
     const ruban = (cw) => 36 + cw * 1.088 * ROUL_R * 0.5;
-    let cw = Math.min(272, W - 64),
+    let cw = Math.min(souris() ? 330 : 272, W - 64),
       ch = cw * CARTE_R;
     if (ch + ruban(cw) + 40 > zone) (cw = (zone - 76) / (CARTE_R + 1.088 * ROUL_R * 0.5)), (ch = cw * CARTE_R);
     const fixe = ruban(cw) + 40;
@@ -1853,6 +1911,17 @@
       const r = M.cv.getBoundingClientRect();
       toucher(trouver(e.clientX - r.left, e.clientY - r.top));
     });
+    if (!souris()) return;
+    M.vise = null;
+    M.cv.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      const r = M.cv.getBoundingClientRect();
+      viser(M.prise || M.ouv ? null : trouver(e.clientX - r.left, e.clientY - r.top));
+    });
+    M.cv.addEventListener("pointerleave", () => viser(null));
+    const lst = M.el.querySelector(".ctm-lst");
+    lst.addEventListener("focusin", (e) => viser(btPar(e.target.dataset.v)));
+    lst.addEventListener("focusout", () => viser(null));
   }
   // Mode illimité seulement (tests) : quelques bouteilles de chaque couleur, tirées pour de vrai.
   function test() {

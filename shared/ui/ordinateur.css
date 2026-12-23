@@ -1,0 +1,16 @@
+/* Ordinateur : ce qui se clique réagit au survol (classe .souris posée par shared/input/ordinateur.js, jamais sur
+   téléphone ni tablette). :where() = priorité nulle : un bouton qui a déjà son propre survol ou son filtre le garde. */
+:where(.souris) :where([data-a], [role="button"], [role="tab"], summary, label:has(input)) {
+  cursor: pointer;
+}
+:where(.souris) :where(button, [role="button"], [role="tab"], a[href], summary):where(:hover:not(:disabled, [aria-disabled="true"])) {
+  filter: brightness(1.08);
+}
+.souris button:disabled {
+  cursor: default;
+}
+/* Repère du clavier bien visible sur tous les fonds, clairs ou foncés. */
+.souris :is(button, a, summary, input, select, [tabindex], [role="button"]):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}

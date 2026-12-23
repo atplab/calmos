@@ -48,6 +48,7 @@
         (t._t = setTimeout(() => (t.style.opacity = "0"), 2200)));
     };
     window.__calmosBack = () => {
+      if (window.__echap) return !!bkH(); // touche Échap sur ordinateur (shared/input/ordinateur.js)
       if (bkH()) return (t(), !0);
       if (Date.now() - (window.__bkT || 0) < 2300) return !1;
       window.__bkT = Date.now();
