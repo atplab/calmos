@@ -1009,13 +1009,13 @@
   function bind() {
     if (BD) return;
     BD = 1;
+    // Souris : Zeni nage vers le curseur, sans appuyer.
     const pt = (e) => {
-      if (!S || !CV) return;
+      if (!S || !CV || S.state !== "play") return;
       const r = CV.getBoundingClientRect();
-      S.tx = (e.clientX - r.left) / PKb;
-      S.ty = (e.clientY - r.top) / PKb - 34;
+      S.tx = Math.max(0, Math.min(W, (e.clientX - r.left) / PKb));
+      S.ty = Math.max(0, Math.min(H, (e.clientY - r.top) / PKb));
     };
-    let on = 0;
     const J = { id: null, x: 0, y: 0 },
       JR = 48,
       jel = () => $("#bzjs"),
@@ -1033,6 +1033,13 @@
           e.target.closest("button")
         )
           return;
+        if (Appareil.survole(e)) {
+          if (S.state === "ready") {
+            S.state = "play";
+            ov("");
+          }
+          return pt(e);
+        }
         const bx = e.target.closest(".bzbox").getBoundingClientRect(),
           el = jel();
         if (!el) return;
@@ -1050,6 +1057,7 @@
         }
       },
       jmove = (e) => {
+        if (J.id === null && Appareil.survole(e)) return pt(e);
         if (!S || e.pointerId !== J.id) return;
         let dx = e.clientX - J.x,
           dy = e.clientY - J.y;
@@ -1078,17 +1086,33 @@
       { passive: !0, annulation: !0 },
     );
     const DIR = { monter: [0, -1], descendre: [0, 1], bougerGauche: [-1, 0], bougerDroite: [1, 0] };
-    Input.sur(["monter", "descendre", "bougerGauche", "bougerDroite"], (a, i) => {
-      if (cur !== ID || !S) return;
-      const d = DIR[a];
-      i.evt.preventDefault();
-      if (S.state === "ready") {
-        S.state = "play";
-        ov("");
-      }
-      S.tx = Math.max(0, Math.min(W, S.z.x + d[0] * 90));
-      S.ty = Math.max(0, Math.min(H, S.z.y + d[1] * 90));
-    });
+    // Flèches tenues : Zeni avance, en diagonale avec deux flèches ; Espace ou Entrée : commencer.
+    const tenu = {},
+      jeu = () => cur === ID && !!S && !!$("#bzc");
+    Input.sur(
+      ["monter", "descendre", "bougerGauche", "bougerDroite", "sauter", "valider"],
+      (a, i) => {
+        if (!jeu()) return;
+        const bas = i.phase !== "relache";
+        if (bas && S.state === "ready") {
+          S.state = "play";
+          ov("");
+          i.evt.preventDefault();
+        }
+        if (!DIR[a]) return;
+        bas && i.evt.preventDefault();
+        tenu[a] = bas;
+        if (J.id !== null) return;
+        let x = 0,
+          y = 0;
+        for (const k in DIR) tenu[k] && ((x += DIR[k][0]), (y += DIR[k][1]));
+        const n = Math.hypot(x, y) || 1;
+        S.jx = x / n;
+        S.jy = y / n;
+        S.jo = x || y ? 1 : 0;
+      },
+      { relache: !0, actif: jeu },
+    );
     addEventListener("resize", () => {
       S && $("#bzc") && size();
     });

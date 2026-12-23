@@ -291,6 +291,11 @@ body:has(.cta) #gtoast {
   display: flex;
   justify-content: center;
 }
+.cta .cta-mesb {
+  color: #3d1f0c; /* .cta button { color: inherit } le rendait blanc sur crème, illisible */
+  font-size: 15px;
+  font-weight: 900;
+}
 .cta-mesb {
   display: flex;
   align-items: center;

@@ -9,7 +9,16 @@ const ahRB = () => ("lv" === AH.mode ? AHM : AHMJ);
 /* Chute de la rondelle (début de partie et après un but) : AHDT secondes avant qu'elle soit jouable.
    r = temps restant : >1,25 invisible, 1,25→0,9 apparaît en hauteur, 0,9→0,65 plane, 0,65→0,25 tombe, puis rebondit. */
 const AHDT = 1.5;
-const ahDropR = (t) => (t ? ("wait" === t.st ? AHDT : "cd" === t.st ? t.cd : "play" === t.st && t.pause > 0 ? t.pause : 0) : 0);
+const ahDropR = (t) =>
+  t
+    ? "wait" === t.st
+      ? AHDT
+      : "cd" === t.st
+        ? t.cd
+        : "play" === t.st && t.pause > 0
+          ? t.pause
+          : 0
+    : 0;
 function ahDropH(r) {
   if (r <= 0) return 0;
   if (r < 0.25) return 0.16 * Math.sin(Math.PI * (1 - r / 0.25));
@@ -61,7 +70,9 @@ function ahMark(e, t) {
     "function" == typeof socLater && socLater());
 }
 /* Table de Noël : imposée en mode Noël, achetable 450 bulles pour la garder à vie */
-const ahXm = () => (xOnS()) || ("noel" === st.get("ah:skin", "") && st.get("ah:own", []).includes("noel"));
+const ahXm = () =>
+  xOnS() ||
+  ("noel" === st.get("ah:skin", "") && st.get("ah:own", []).includes("noel"));
 function ahSkSec() {
   const own = st.get("ah:own", []).includes("noel"),
     on = "noel" === st.get("ah:skin", ""),
@@ -91,11 +102,17 @@ function ahHub() {
           ? ahOnPanel(s, n)
           : '<p class="note" style="margin:0">Active ton profil dans l’onglet Amis pour jouer en ligne.</p>'
         : '<p class="note" style="margin:0">Le jeu en ligne est offert dans l’app Claude.</p>',
-    i = ALL.find((e) => "airhockey" === e.id) || { t: "Air hockey", s: "", ic: "🏒" },
+    i = ALL.find((e) => "airhockey" === e.id) || {
+      t: "Air hockey",
+      s: "",
+      ic: "🏒",
+    },
     r = e.length,
     l = t,
-    c = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-    d = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    c =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    d =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   ((app.innerHTML = `<div class="top stk">${bk("home")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story pt-airhockey"><i>${gSv(i)}</i><h2>${i.t}</h2><p>Glisse ton maillet du bout du doigt et envoie la rondelle dans le but d’en face. Contre l’IA, le premier à 5 buts gagne. Dès certains niveaux, des obstacles apparaissent ; à deux ou en ligne, le premier à 7.</p></section>\n <div class="opts">${n.map((e) => `<section class="rc pt-airhockey" data-g="🏒"><div class="rc-ic">${socAv(e.id)}</div><div class="rc-t"><small>Invitation</small><b>${esc(e.nm)}</b><span>t’invite à une partie en ligne</span></div><button class="rc-go" data-a="ahJoin" data-v="${esc(e.g)}">Jouer${c}</button><button class="ahx" data-a="ahNo" data-v="${esc(e.g)}" aria-label="Refuser l’invitation de ${esc(e.nm)}">✕</button></section>`).join("")}\n <section class="rc rcx pt-airhockey" data-g="🏒"><div class="rc-ic">🏒</div><div class="rc-t"><small>${r ? "Continuer" : "Commencer"}</small><b>Niveau ${l + 1}</b><span>${r} gagné${r > 1 ? "s" : ""} · niveaux infinis · contre l’IA</span></div><button class="rc-go" data-a="ahLv" data-v="${l}">Jouer${c}</button></section>\n <section class="rc" data-g="⇅"><div class="rc-ic">👥</div><div class="rc-t"><small>Sur cet écran</small><b>À deux</b><span>Posez le téléphone à plat entre vous</span></div><button class="rc-go" data-a="ahLoc">Jouer${c}</button></section>\n <div class="dd pt-airhockey${AH.onOpen ? " open" : ""}" id="ahdd2"><button class="dd-h" data-a="ahOnT" aria-expanded="${!!AH.onOpen}" aria-controls="ahonl"><span><b>En ligne avec un ami</b><small>${n.length ? n.length + " invitation" + (n.length > 1 ? "s" : "") : "En direct, avec un ami ou un code"}</small></span>${d}</button><div class="dd-l" id="ahonl"><div class="dd-i soc-i">${o}</div></div></div>\n ${ahSkSec()}</div>`),
     window.scrollTo(0, 0));
 }
@@ -106,14 +123,28 @@ function ahOnPanel(s, n) {
     on = (e) => {
       const p = SO.P[e] || {},
         r = p.pr || {};
-      return !(p.pv && 0 === p.pv.s) && now - Math.max(+r.t || 0, (p.g && +p.g.t) || 0) < 17 * 6e4;
+      return (
+        !(p.pv && 0 === p.pv.s) &&
+        now - Math.max(+r.t || 0, (p.g && +p.g.t) || 0) < 17 * 6e4
+      );
     },
     f = s.filter((e) => !inv.has(e)).sort((a, b) => on(b) - on(a)),
     row = (e, t, k, a, v, g) =>
       `<div class="ahon-r"><span class="ahon-av">${socAv(e)}</span><span class="ahon-t"><b>${esc(scrNm(e))}</b><small${k ? ' class="on"' : ""}>${t}</small></span><button class="ahon-go" data-a="${a}" data-v="${esc(v)}">${g}</button></div>`,
     l = [
-      ...n.map((e) => row(e.id, "t’invite à jouer", 1, "ahJoin", e.g, "Rejoindre")),
-      ...f.map((e) => row(e, on(e) ? "En ligne" : "Invite-le à jouer", on(e), "ahAsk", e, "Jouer")),
+      ...n.map((e) =>
+        row(e.id, "t’invite à jouer", 1, "ahJoin", e.g, "Rejoindre"),
+      ),
+      ...f.map((e) =>
+        row(
+          e,
+          on(e) ? "En ligne" : "Invite-le à jouer",
+          on(e),
+          "ahAsk",
+          e,
+          "Jouer",
+        ),
+      ),
     ];
   return `<div class="ahon"><p class="ahon-p">Joue en direct avec un ami : crée un code et partage-le, ou entre celui de ton ami.</p><div class="ahon-bt"><button class="ahon-b" data-a="ahCode">🔑 Créer un code</button><button class="ahon-b alt" data-a="ahCodeIn" aria-controls="ahcinf" aria-expanded="false">Entrer un code</button></div><div class="ahon-in" id="ahcinf" hidden><input id="ahcin" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="•••••" aria-label="Code de ton ami"><button class="ahon-go" data-a="ahCodeGo">Rejoindre</button></div>${l.length ? `<div class="ahon-l">${l.join("")}</div>` : '<p class="ahon-p ahon-v">Ajoute des amis dans l’onglet Amis pour les inviter d’un geste.</p>'}</div>`;
 }
@@ -122,9 +153,18 @@ function ahMod(e) {
     a = t / 2,
     s = [],
     n = [],
-    o = (e, t, a, n, o) => s.push({ x: e, y: t, r: a || 0.06, ax: n || 0, sp: o || 1.2, ph: 1.7 * s.length }),
+    o = (e, t, a, n, o) =>
+      s.push({
+        x: e,
+        y: t,
+        r: a || 0.06,
+        ax: n || 0,
+        sp: o || 1.2,
+        ph: 1.7 * s.length,
+      }),
     i = (e, a) => {
-      (n.push({ x: e, y: a, r: 0.05, w: "a" }), n.push({ x: 1 - e, y: t - a, r: 0.05, w: "b" }));
+      (n.push({ x: e, y: a, r: 0.05, w: "a" }),
+        n.push({ x: 1 - e, y: t - a, r: 0.05, w: "b" }));
     };
   return (
     3 === e && o(0.5, a),
@@ -139,9 +179,16 @@ function ahMod(e) {
     12 === e && (o(0.3, 0.62), o(0.7, 0.62), o(0.3, 1.08), o(0.7, 1.08)),
     13 === e && (o(0.5, a, 0.06, 0.25), i(0.5, 0.46)),
     14 === e && (o(0.2, a, 0.05), o(0.5, a, 0.05), o(0.8, a, 0.05)),
-    15 === e && (o(0.5, 0.63, 0.055, 0.22), o(0.5, 1.07, 0.055, 0.22, -1.3), i(0.14, 0.5)),
-    16 === e && (o(0.28, 0.7), o(0.72, 0.7), o(0.28, 1), o(0.72, 1), i(0.5, 0.46)),
-    17 === e && (o(0.3, a, 0.05, 0.18), o(0.5, a, 0.05, 0.18, -1.1), o(0.7, a, 0.05, 0.18)),
+    15 === e &&
+      (o(0.5, 0.63, 0.055, 0.22),
+      o(0.5, 1.07, 0.055, 0.22, -1.3),
+      i(0.14, 0.5)),
+    16 === e &&
+      (o(0.28, 0.7), o(0.72, 0.7), o(0.28, 1), o(0.72, 1), i(0.5, 0.46)),
+    17 === e &&
+      (o(0.3, a, 0.05, 0.18),
+      o(0.5, a, 0.05, 0.18, -1.1),
+      o(0.7, a, 0.05, 0.18)),
     18 === e &&
       (o(0.25, 0.65),
       o(0.75, 0.65),
@@ -209,7 +256,10 @@ window.ahInv = () => {
     return [];
   }
 };
-const ahOp = (e, t) => ({ x: e.x + (e.ax ? Math.sin(t * e.sp + e.ph) * e.ax : 0), y: e.y });
+const ahOp = (e, t) => ({
+  x: e.x + (e.ax ? Math.sin(t * e.sp + e.ph) * e.ax : 0),
+  y: e.y,
+});
 function ahNewState() {
   return {
     p: { x: 0.5, y: 0.85, vx: 0, vy: 0 },
@@ -225,7 +275,12 @@ function ahNewState() {
 }
 function ahScreen(e) {
   (ahActs(), ahStop(), (cur = "airhockey"), nv("games"), theme("airhockey"));
-  const t = "lv" === AH.mode ? "Niveau " + (AH.lv + 1) : "loc" === AH.mode ? "À deux" : "En ligne";
+  const t =
+    "lv" === AH.mode
+      ? "Niveau " + (AH.lv + 1)
+      : "loc" === AH.mode
+        ? "À deux"
+        : "En ligne";
   app.innerHTML = `<div class="ahs"><div class="top stk"><button class="back" data-a="ahBk">‹ Air hockey</button><b class="sott">${t}</b><div class="chip">🫧 ${FLX()}</div></div><div class="ahw" id="ahw"><canvas id="ahc" aria-label="Table d’air hockey"></canvas><div class="ahov" id="ahov" hidden></div></div><p class="m" id="m" role="status" aria-live="polite">${e ? esc(e) : ""}</p></div>`;
   const a = (AH.cv = $("#ahc"));
   ((AH.x = a.getContext("2d")),
@@ -233,9 +288,15 @@ function ahScreen(e) {
     (AH.ptr = {}),
     // Contrôles via Input : toucher / glisser / lacher (aussi sur pointercancel) ; lostpointercapture reste direct.
     Input.sur("toucher", (q, { evt: e }) => ahPD(e), { cible: a }),
-    Input.sur(["glisser", "survoler"], (q, { evt: e }) => ahPM(e), { cible: a }),
-    Input.sur("lacher", (q, { evt: e }) => ahPU(e), { cible: a, annulation: !0 }),
+    Input.sur(["glisser", "survoler"], (q, { evt: e }) => ahPM(e), {
+      cible: a,
+    }),
+    Input.sur("lacher", (q, { evt: e }) => ahPU(e), {
+      cible: a,
+      annulation: !0,
+    }),
     a.addEventListener("lostpointercapture", ahPU),
+    ahOrdi(),
     addEventListener("resize", ahSize),
     (AH.last = 0),
     (AH.raf = requestAnimationFrame(ahLoop)),
@@ -271,10 +332,18 @@ function ahPos(e) {
 }
 function ahPD(e) {
   if (!AH.S) return;
+  if ("loc" === AH.mode && Appareil.survole(e)) return;
   const t = ahPos(e);
   let a;
   if (
-    ((a = "loc" === AH.mode ? (t.y > 0.85 ? "a" : "b") : "net" === AH.mode && "g" === AH.role ? "b" : "a"),
+    ((a =
+      "loc" === AH.mode
+        ? t.y > 0.85
+          ? "a"
+          : "b"
+        : "net" === AH.mode && "g" === AH.role
+          ? "b"
+          : "a"),
     !Object.values(AH.ptr).includes(a))
   ) {
     AH.ptr[e.pointerId] = a;
@@ -284,7 +353,60 @@ function ahPD(e) {
     (ahAim(a, t), e.preventDefault());
   }
 }
+// Ordinateur : le maillet suit la souris sans appuyer. À deux, la souris joue en bas et les flèches (ou ZQSD) en haut.
+let ahArr = [];
+function ahOrdi() {
+  (ahArr.forEach((f) => f()), (ahArr = []), (AH.kb = null));
+  if (!Appareil.souris()) return;
+  const moi = "net" === AH.mode && "g" === AH.role ? "b" : "a";
+  ahArr.push(
+    Input.sur(["glisser", "survoler"], (q, { evt: e }) => {
+      AH.S &&
+        AH.cv &&
+        AH.cv.isConnected &&
+        Appareil.survole(e) &&
+        ahAim(moi, ahPos(e));
+    }),
+  );
+  if ("loc" !== AH.mode) return;
+  const tenu = (AH.kb = {});
+  ahArr.push(
+    Input.sur(
+      ["bougerGauche", "bougerDroite", "monter", "descendre"],
+      (a, i) => {
+        if (!AH.cv || !AH.cv.isConnected) return;
+        "relache" === i.phase
+          ? delete tenu[a]
+          : ((tenu[a] = 1), i.evt.preventDefault());
+      },
+      {
+        sources: ["clavier"],
+        relache: !0,
+        touches: {
+          KeyA: "bougerGauche",
+          KeyD: "bougerDroite",
+          KeyW: "monter",
+          KeyS: "descendre",
+        },
+        actif: () => !!AH.cv && AH.cv.isConnected,
+      },
+    ),
+  );
+}
+function ahClavier(s, dt) {
+  const k = AH.kb;
+  if (!k) return;
+  const x = (k.bougerDroite ? 1 : 0) - (k.bougerGauche ? 1 : 0),
+    y = (k.descendre ? 1 : 0) - (k.monter ? 1 : 0),
+    n = Math.hypot(x, y) || 1;
+  (x || y) &&
+    ahAim("b", {
+      x: s.b.tx + (1.5 * dt * x) / n,
+      y: s.b.ty + (1.5 * dt * y) / n,
+    });
+}
 function ahPM(e) {
+  if ("loc" === AH.mode && Appareil.survole(e)) return;
   const t = AH.ptr[e.pointerId];
   t && (ahAim(t, ahPos(e)), e.preventDefault());
 }
@@ -302,7 +424,9 @@ function ahAim(e, t) {
     "net" === AH.mode && "g" === AH.role && AH.net)
   ) {
     const e = performance.now();
-    e - AH.pt > 30 && ((AH.pt = e), AH.net.envoyerEtat({ r: "g", m: [+a.tx.toFixed(4), +a.ty.toFixed(4)] }));
+    e - AH.pt > 30 &&
+      ((AH.pt = e),
+      AH.net.envoyerEtat({ r: "g", m: [+a.tx.toFixed(4), +a.ty.toFixed(4)] }));
   }
 }
 function ahMove(e, t, a) {
@@ -312,7 +436,12 @@ function ahMove(e, t, a) {
     i = Math.min(o, a * t),
     r = o ? e.x + (s / o) * i : e.x,
     l = o ? e.y + (n / o) * i : e.y;
-  ((e.px = e.x), (e.py = e.y), (e.vx = (r - e.x) / t), (e.vy = (l - e.y) / t), (e.x = r), (e.y = l));
+  ((e.px = e.x),
+    (e.py = e.y),
+    (e.vx = (r - e.x) / t),
+    (e.vy = (l - e.y) / t),
+    (e.x = r),
+    (e.y = l));
 }
 // rondelle coincée entre un maillet et une bande : elle glisse le long de la bande au lieu de passer à travers
 function ahBande(e, t, o) {
@@ -350,7 +479,9 @@ function ahHit(e, t, R) {
   return (c > 3.4 && ((e.vx *= 3.4 / c), (e.vy *= 3.4 / c)), l < -0.3);
 }
 function ahFin(e, M) {
-  [e.a, e.b].forEach((m, k) => ((m.x = M[k][2]), (m.y = M[k][3]), (m.px = m.x), (m.py = m.y)));
+  [e.a, e.b].forEach(
+    (m, k) => ((m.x = M[k][2]), (m.y = M[k][3]), (m.px = m.x), (m.py = m.y)),
+  );
 }
 function ahStep(e, t) {
   const a = e.p;
@@ -364,7 +495,10 @@ function ahStep(e, t) {
       Math.max(
         4,
         Math.ceil(
-          Math.max(...M.map((m) => Math.hypot(m[2] - m[0], m[3] - m[1])), Math.hypot(a.vx, a.vy) * t) / 0.03,
+          Math.max(
+            ...M.map((m) => Math.hypot(m[2] - m[0], m[3] - m[1])),
+            Math.hypot(a.vx, a.vy) * t,
+          ) / 0.03,
         ),
       ),
     ),
@@ -372,14 +506,16 @@ function ahStep(e, t) {
   for (let t = 0; t < N; t++) {
     [e.a, e.b].forEach((m, k) => {
       const f = (t + 1) / N;
-      ((m.x = M[k][0] + (M[k][2] - M[k][0]) * f), (m.y = M[k][1] + (M[k][3] - M[k][1]) * f));
+      ((m.x = M[k][0] + (M[k][2] - M[k][0]) * f),
+        (m.y = M[k][1] + (M[k][3] - M[k][1]) * f));
     });
     if (
       ((a.x += a.vx * s),
       (a.y += a.vy * s),
       a.x < AHR
         ? ((a.x = AHR), (a.vx = 0.9 * Math.abs(a.vx)), (n = 1))
-        : a.x > 0.958 && ((a.x = 0.958), (a.vx = 0.9 * -Math.abs(a.vx)), (n = 1)),
+        : a.x > 0.958 &&
+          ((a.x = 0.958), (a.vx = 0.9 * -Math.abs(a.vx)), (n = 1)),
       a.x > AHG[0] && a.x < AHG[1])
     )
       for (const e of AHG)
@@ -400,7 +536,8 @@ function ahStep(e, t) {
     else
       a.y < AHR
         ? ((a.y = AHR), (a.vy = 0.9 * Math.abs(a.vy)), (n = 1))
-        : a.y > 1.658 && ((a.y = 1.658), (a.vy = 0.9 * -Math.abs(a.vy)), (n = 1));
+        : a.y > 1.658 &&
+          ((a.y = 1.658), (a.vy = 0.9 * -Math.abs(a.vy)), (n = 1));
     if (o) {
       for (const t of o.o) {
         const s = ahOp(t, e.t),
@@ -419,16 +556,25 @@ function ahStep(e, t) {
         }
       }
       for (const e of o.t)
-        if (Math.hypot(a.x - e.x, a.y - e.y) < e.r + 0.4 * AHR) return "a" === e.w ? "A" : "B";
+        if (Math.hypot(a.x - e.x, a.y - e.y) < e.r + 0.4 * AHR)
+          return "a" === e.w ? "A" : "B";
     }
-    if (((ahHit(a, e.a, AHMJ) || ahHit(a, e.b, ahRB())) && (n = 2), a.y < -0.0504)) return ahFin(e, M), "a";
-    if (a.y > 1.7504) return ahFin(e, M), "b";
+    if (
+      ((ahHit(a, e.a, AHMJ) || ahHit(a, e.b, ahRB())) && (n = 2), a.y < -0.0504)
+    )
+      return (ahFin(e, M), "a");
+    if (a.y > 1.7504) return (ahFin(e, M), "b");
   }
   ahFin(e, M);
   {
     const q = Math.min(a.x - AHR, 0.958 - a.x),
       w = Math.min(a.y - AHR, 1.658 - a.y);
-    if (q < 0.09 && w < 0.09 && Math.hypot(a.vx, a.vy) < 0.4 && (a.x < AHG[0] || a.x > AHG[1])) {
+    if (
+      q < 0.09 &&
+      w < 0.09 &&
+      Math.hypot(a.vx, a.vy) < 0.4 &&
+      (a.x < AHG[0] || a.x > AHG[1])
+    ) {
       if ((e.stk = (e.stk || 0) + t) > 0.4) {
         const d = Math.hypot(0.5 - a.x, 0.85 - a.y) || 1;
         ((a.vx = (1.7 * (0.5 - a.x)) / d + 0.4 * (Math.random() - 0.5)),
@@ -442,7 +588,9 @@ function ahStep(e, t) {
   return (
     (a.vx *= i),
     (a.vy *= i),
-    2 === n ? sfx(520 + 80 * Math.random(), 0.04) : 1 === n && Math.hypot(a.vx, a.vy) > 0.6 && sfx(260, 0.03),
+    2 === n
+      ? sfx(520 + 80 * Math.random(), 0.04)
+      : 1 === n && Math.hypot(a.vx, a.vy) > 0.6 && sfx(260, 0.03),
     ""
   );
 }
@@ -456,7 +604,9 @@ function ahAI(e, t) {
     const e = 2 * (Math.random() - 0.5) * a.err;
     if (n.y < 0.85 && (n.vy > -1.2 || n.y < s.y))
       if (n.y < s.y + 0.02)
-        ((o.mode = "back"), (o.tx = n.x + (n.x < 0.5 ? 0.12 : -0.12)), (o.ty = Math.max(AHM, n.y - 0.16)));
+        ((o.mode = "back"),
+          (o.tx = n.x + (n.x < 0.5 ? 0.12 : -0.12)),
+          (o.ty = Math.max(AHM, n.y - 0.16)));
       else {
         const t = 1.7,
           i = 0.5 + 3 * e - n.x,
@@ -464,10 +614,14 @@ function ahAI(e, t) {
           l = Math.hypot(i, r) || 1,
           c = i / l,
           d = r / l;
-        Math.hypot(s.x - (n.x - c * (AHR + AHM)), s.y - (n.y - d * (AHR + AHM))) < 0.05 ||
-        Math.random() < 0.25 * a.agg
+        Math.hypot(
+          s.x - (n.x - c * (AHR + AHM)),
+          s.y - (n.y - d * (AHR + AHM)),
+        ) < 0.05 || Math.random() < 0.25 * a.agg
           ? ((o.mode = "hit"), (o.tx = n.x + 0.18 * c), (o.ty = n.y + 0.18 * d))
-          : ((o.mode = "set"), (o.tx = n.x - c * (AHR + AHM) * 1.05), (o.ty = n.y - d * (AHR + AHM) * 1.05));
+          : ((o.mode = "set"),
+            (o.tx = n.x - c * (AHR + AHM) * 1.05),
+            (o.ty = n.y - d * (AHR + AHM) * 1.05));
       }
     else {
       o.mode = "home";
@@ -475,15 +629,19 @@ function ahAI(e, t) {
       if (n.vy < -0.1) {
         const e = (n.y - 0.22) / -n.vy;
         t = n.x + n.vx * e;
-        for (let e = 0; e < 4; e++) t < AHR ? (t = 0.084 - t) : t > 0.958 && (t = 1.916 - t);
+        for (let e = 0; e < 4; e++)
+          t < AHR ? (t = 0.084 - t) : t > 0.958 && (t = 1.916 - t);
       }
-      ((o.tx = 0.5 + (t - 0.5) * (0.45 + 0.4 * a.agg) + e), (o.ty = 0.17 + 0.3 * e));
+      ((o.tx = 0.5 + (t - 0.5) * (0.45 + 0.4 * a.agg) + e),
+        (o.ty = 0.17 + 0.3 * e));
     }
   }
-  ((s.tx = Math.max(AHM, Math.min(0.928, o.tx))), (s.ty = Math.max(AHM, Math.min(0.778, o.ty))));
+  ((s.tx = Math.max(AHM, Math.min(0.928, o.tx))),
+    (s.ty = Math.max(AHM, Math.min(0.778, o.ty))));
 }
 function ahGoal(e, t) {
-  (("A" !== t && "B" !== t) || ((e.s["A" === t ? 0 : 1] = ahTo() - 1), (t = t.toLowerCase())),
+  (("A" !== t && "B" !== t) ||
+    ((e.s["A" === t ? 0 : 1] = ahTo() - 1), (t = t.toLowerCase())),
     e.s["a" === t ? 0 : 1]++,
     (e.fl = 1),
     (e.fls = "a" === t ? 1 : 0),
@@ -497,7 +655,9 @@ function ahGoal(e, t) {
     (a.y = "a" === t ? 0.51 : 1.19),
     (e.pause = AHDT),
     (e.s[0] >= ahTo() || e.s[1] >= ahTo()) &&
-      ((e.st = "end"), (e.pause = 0), setTimeout(() => ahEnd(e.s[0] > e.s[1]), 700)));
+      ((e.st = "end"),
+      (e.pause = 0),
+      setTimeout(() => ahEnd(e.s[0] > e.s[1]), 700)));
 }
 function ahLoop(e) {
   const t = AH.cv;
@@ -510,14 +670,22 @@ function ahLoop(e) {
       ahGuest(a);
       // Battement : la position du maillet part au moins 4 fois par seconde, même immobile.
       const e = performance.now();
-      AH.net && e - AH.pt > 250 && ((AH.pt = e), AH.net.envoyerEtat({ r: "g", m: [+s.b.tx.toFixed(4), +s.b.ty.toFixed(4)] }));
-    }
-    else {
+      AH.net &&
+        e - AH.pt > 250 &&
+        ((AH.pt = e),
+        AH.net.envoyerEtat({
+          r: "g",
+          m: [+s.b.tx.toFixed(4), +s.b.ty.toFixed(4)],
+        }));
+    } else {
       if ("play" === s.st || "cd" === s.st)
         if (
-          (ahMove(s.a, a, 7),
+          (ahClavier(s, a),
+          ahMove(s.a, a, 7),
           "lv" === AH.mode && ahAI(s, a),
-          "lv" === AH.mode ? ahMove(s.b, a, ahLvAI(AH.lv).spd) : ahMove(s.b, a, 7),
+          "lv" === AH.mode
+            ? ahMove(s.b, a, ahLvAI(AH.lv).spd)
+            : ahMove(s.b, a, 7),
           "cd" === s.st)
         )
           ((s.cd -= a), s.cd <= 0 && (s.st = "play"));
@@ -526,24 +694,27 @@ function ahLoop(e) {
           const e = ahStep(s, a);
           e && ahGoal(s, e);
         }
-      if ((s.fl > 0 && (s.fl = Math.max(0, s.fl - 1.6 * a)), "net" === AH.mode && AH.net)) {
+      if (
+        (s.fl > 0 && (s.fl = Math.max(0, s.fl - 1.6 * a)),
+        "net" === AH.mode && AH.net)
+      ) {
         const e = performance.now();
         if (e - AH.pt > 30) {
           AH.pt = e;
           const t = (e) => +e.toFixed(4);
           AH.net.envoyerEtat({
-              r: "h",
-              g: AH.man,
-              st: s.st,
-              cd: +(s.cd || 0).toFixed(2),
-              pz: +(s.pause || 0).toFixed(2),
-              s: s.s,
-              a: [t(s.a.x), t(s.a.y)],
-              b: [t(s.b.x), t(s.b.y)],
-              p: [t(s.p.x), t(s.p.y), t(s.p.vx), t(s.p.vy)],
-              fl: +s.fl.toFixed(2),
-              fs: s.fls,
-            });
+            r: "h",
+            g: AH.man,
+            st: s.st,
+            cd: +(s.cd || 0).toFixed(2),
+            pz: +(s.pause || 0).toFixed(2),
+            s: s.s,
+            a: [t(s.a.x), t(s.a.y)],
+            b: [t(s.b.x), t(s.b.y)],
+            p: [t(s.p.x), t(s.p.y), t(s.p.vx), t(s.p.vy)],
+            fl: +s.fl.toFixed(2),
+            fs: s.fls,
+          });
         }
         AH.hpT && e - AH.hpT > 6e3 && "end" !== s.st && ahLost();
       }
@@ -575,7 +746,9 @@ function ahGuest(e) {
   ((r.x += (r.tx - r.x) * Math.min(1, 20 * e)),
     (r.y += (r.ty - r.y) * Math.min(1, 20 * e)),
     s - AH.hpT > 6e3 && "end" !== t.st && ahLost(),
-    "end" !== t.st || AH.ended || ((AH.ended = !0), setTimeout(() => ahEnd(t.s[1] > t.s[0]), 500)));
+    "end" !== t.st ||
+      AH.ended ||
+      ((AH.ended = !0), setTimeout(() => ahEnd(t.s[1] > t.s[0]), 500)));
 }
 /* Décor de Noël de la table : flocon au centre, houx aux coins, petites boules */
 function ahXDeco(e) {
@@ -586,12 +759,21 @@ function ahXDeco(e) {
     const a = (k * Math.PI) / 3,
       c = Math.cos(a),
       s = Math.sin(a);
-    (e.beginPath(), e.moveTo(0.5, 0.85), e.lineTo(0.5 + 0.11 * c, 0.85 + 0.11 * s), e.stroke());
+    (e.beginPath(),
+      e.moveTo(0.5, 0.85),
+      e.lineTo(0.5 + 0.11 * c, 0.85 + 0.11 * s),
+      e.stroke());
     (e.beginPath(),
       e.moveTo(0.5 + 0.07 * c, 0.85 + 0.07 * s),
-      e.lineTo(0.5 + 0.07 * c + 0.025 * Math.cos(a + 0.8), 0.85 + 0.07 * s + 0.025 * Math.sin(a + 0.8)),
+      e.lineTo(
+        0.5 + 0.07 * c + 0.025 * Math.cos(a + 0.8),
+        0.85 + 0.07 * s + 0.025 * Math.sin(a + 0.8),
+      ),
       e.moveTo(0.5 + 0.07 * c, 0.85 + 0.07 * s),
-      e.lineTo(0.5 + 0.07 * c + 0.025 * Math.cos(a - 0.8), 0.85 + 0.07 * s + 0.025 * Math.sin(a - 0.8)),
+      e.lineTo(
+        0.5 + 0.07 * c + 0.025 * Math.cos(a - 0.8),
+        0.85 + 0.07 * s + 0.025 * Math.sin(a - 0.8),
+      ),
       e.stroke());
   }
   [
@@ -601,14 +783,24 @@ function ahXDeco(e) {
     [0.94, 1.64, -1, -1],
   ].forEach(([x, y, f, g]) => {
     e.fillStyle = "#2f9a4a";
-    (e.beginPath(), e.ellipse(x + 0.035 * f, y, 0.04, 0.016, 0.5 * f * g, 0, 7), e.fill());
-    (e.beginPath(), e.ellipse(x, y + 0.035 * g, 0.016, 0.04, 0.5 * f * g, 0, 7), e.fill());
+    (e.beginPath(),
+      e.ellipse(x + 0.035 * f, y, 0.04, 0.016, 0.5 * f * g, 0, 7),
+      e.fill());
+    (e.beginPath(),
+      e.ellipse(x, y + 0.035 * g, 0.016, 0.04, 0.5 * f * g, 0, 7),
+      e.fill());
     e.fillStyle = "#e8323e";
     [
       [0, 0],
       [0.013, 0.009],
       [-0.006, 0.014],
-    ].forEach(([a, b]) => (e.beginPath(), e.arc(x + a * f, y + b * g, 0.011, 0, 7), e.fill()));
+    ].forEach(
+      ([a, b]) => (
+        e.beginPath(),
+        e.arc(x + a * f, y + b * g, 0.011, 0, 7),
+        e.fill()
+      ),
+    );
   });
   const C = ["#ff4d4d", "#ffd24a", "#3ddc84", "#5ab8ff", "#ff8ad8"];
   for (let k = 0; k < 8; k++)
@@ -688,8 +880,18 @@ function ahDraw() {
     return;
   const r = (t, a, s, M) => {
     const k = M / AHM;
-    ((e.fillStyle = "rgba(0,0,0,.15)"), e.beginPath(), e.arc(t.x + 0.008, t.y + 0.012, M, 0, 7), e.fill());
-    const n = e.createRadialGradient(t.x - 0.02 * k, t.y - 0.02 * k, 0.01, t.x, t.y, M);
+    ((e.fillStyle = "rgba(0,0,0,.15)"),
+      e.beginPath(),
+      e.arc(t.x + 0.008, t.y + 0.012, M, 0, 7),
+      e.fill());
+    const n = e.createRadialGradient(
+      t.x - 0.02 * k,
+      t.y - 0.02 * k,
+      0.01,
+      t.x,
+      t.y,
+      M,
+    );
     (n.addColorStop(0, a),
       n.addColorStop(1, s),
       (e.fillStyle = n),
@@ -728,7 +930,14 @@ function ahDraw() {
         e.beginPath(),
         e.arc(s.x + 0.008, s.y + 0.012, a.r, 0, 7),
         e.fill());
-      const n = e.createRadialGradient(s.x - 0.015, s.y - 0.015, 0.005, s.x, s.y, a.r);
+      const n = e.createRadialGradient(
+        s.x - 0.015,
+        s.y - 0.015,
+        0.005,
+        s.x,
+        s.y,
+        a.r,
+      );
       (n.addColorStop(0, "#8fa6d8"),
         n.addColorStop(1, "#34457a"),
         (e.fillStyle = n),
@@ -742,7 +951,10 @@ function ahDraw() {
         e.stroke());
     }
   }
-  (XM ? r(t.b, "#8fe0a8", "#1f8a4a", ahRB()) : r(t.b, "#7fb0ff", "#2f5fc4", ahRB()), r(t.a, "#ff8a8f", "#c9323d", AHMJ));
+  (XM
+    ? r(t.b, "#8fe0a8", "#1f8a4a", ahRB())
+    : r(t.b, "#7fb0ff", "#2f5fc4", ahRB()),
+    r(t.a, "#ff8a8f", "#c9323d", AHMJ));
   const l = t.p,
     dr = ahDropR(t),
     dh = ahDropH(dr),
@@ -767,7 +979,13 @@ function ahDraw() {
     (e.globalAlpha = da),
     (e.fillStyle = `rgba(0,0,0,${0.18 * (1 - 0.55 * Math.min(1, dh))})`),
     e.beginPath(),
-    e.arc(l.x + 0.006 + 0.05 * dh, l.y + 0.009 + 0.07 * dh, AHR * (1 + 0.35 * dh), 0, 7),
+    e.arc(
+      l.x + 0.006 + 0.05 * dh,
+      l.y + 0.009 + 0.07 * dh,
+      AHR * (1 + 0.35 * dh),
+      0,
+      7,
+    ),
     e.fill(),
     (e.fillStyle = "#22283a"),
     e.beginPath(),
@@ -816,7 +1034,8 @@ function ahEnd(e) {
       BTPS.verser("ah:" + AH.lv, "airhockey");
       const e = st.get("ah:d", []),
         t = !e.includes(AH.lv);
-      (t && (e.push(AH.lv), st.set("ah:d", e)), (a = t ? Math.min(10, 2 + Math.floor(AH.lv / 5)) : 1));
+      (t && (e.push(AH.lv), st.set("ah:d", e)),
+        (a = t ? Math.min(10, 2 + Math.floor(AH.lv / 5)) : 1));
     }
   } else "net" === AH.mode && e && (a = 2);
   if (((a = dmR("airhockey", a)), a)) {
@@ -844,13 +1063,20 @@ function ahLost() {
 function ahStop() {
   (cancelAnimationFrame(AH.raf),
     (AH.raf = 0),
+    ahArr.forEach((f) => f()),
+    (ahArr = []),
     removeEventListener("resize", ahSize),
     ("net" === AH.mode || AH.net) && ahNetEnd());
 }
 /* En ligne : WebRTC via AHR (games/air-hockey/reseau.js). Firestore ne sert qu'à se trouver. */
 function ahNetEnd() {
   const e = AH.net;
-  if (((AH.net = null), clearTimeout(AH.revT), e ? e.fermer() : window.AHNET && AHNET.fermer(), "h" === AH.role && AH.code)) {
+  if (
+    ((AH.net = null),
+    clearTimeout(AH.revT),
+    e ? e.fermer() : window.AHNET && AHNET.fermer(),
+    "h" === AH.role && AH.code)
+  ) {
     const e = st.get("soc:me", null);
     e && e.ah && e.ah.g === AH.code && ahMark("", "");
   }
@@ -858,7 +1084,9 @@ function ahNetEnd() {
 const ahFini = () => AH.ended || (AH.S && "end" === AH.S.st);
 /* d = diagnostic du lien (AHNET, v2050) : types d'adresses de chaque téléphone et étapes de la connexion */
 const ahDiag = (d) =>
-  d ? `<p class="note ahdiag" style="font-size:12px;opacity:.6">Détail : toi ${esc(d.moi)} · ami ${esc(d.ami)} · ${esc(d.ice || "-")}${d.turn ? " · relais" : ""}</p>` : "";
+  d
+    ? `<p class="note ahdiag" style="font-size:12px;opacity:.6">Détail : toi ${esc(d.moi)} · ami ${esc(d.ami)} · ${esc(d.ice || "-")}${d.turn ? " · relais" : ""}</p>`
+    : "";
 function ahNetMsg(r, d) {
   const m = {
     reseau: [
@@ -872,13 +1100,20 @@ function ahNetMsg(r, d) {
         ? ["Personne n’a rejoint", "L’invitation est annulée."]
         : ["Ton ami n’est plus là", "L’invitation a expiré."],
     annule: ["Invitation annulée", "Ton ami a quitté la table."],
-    rtc: ["Jeu en ligne indisponible", "Le jeu en ligne n’est pas disponible sur cet appareil."],
-  }[r] || ["Jeu en ligne indisponible", "Vérifie que vous êtes tous les deux connectés, puis réessaie."];
+    rtc: [
+      "Jeu en ligne indisponible",
+      "Le jeu en ligne n’est pas disponible sur cet appareil.",
+    ],
+  }[r] || [
+    "Jeu en ligne indisponible",
+    "Vérifie que vous êtes tous les deux connectés, puis réessaie.",
+  ];
   return `<h2>${m[0]}</h2><p class="note">${m[1]}</p>${"reseau" === r ? ahDiag(d) : ""}<div class="chrow"><button class="btn alt" data-a="ahBk">Retour</button></div>`;
 }
 function ahNetFerme(c, r, d) {
   if (AH.code !== c) return;
-  if (((AH.net = null), clearTimeout(AH.revT), ahFini())) return void ahRevMaj("Ton ami a quitté la table.");
+  if (((AH.net = null), clearTimeout(AH.revT), ahFini()))
+    return void ahRevMaj("Ton ami a quitté la table.");
   "perdu" === r ? ahLost() : (ahOv(ahNetMsg(r, d)), ahNetEnd());
 }
 /* Revanche : par le canal fiable, sans Firestore ; les deux doivent accepter, l'hôte relance. */
@@ -913,8 +1148,16 @@ function ahRevMaj(x) {
   const p = $("#ahov .ahrev"),
     b = $('#ahov [data-a="ahRev"]');
   if (p) {
-    if (x || !AH.net) return (b && b.remove(), void (p.textContent = x || "Ton ami a quitté la table."));
-    ((p.textContent = AH.revM ? "En attente de ton ami…" : AH.revA ? "Ton ami veut une revanche !" : ""),
+    if (x || !AH.net)
+      return (
+        b && b.remove(),
+        void (p.textContent = x || "Ton ami a quitté la table.")
+      );
+    ((p.textContent = AH.revM
+      ? "En attente de ton ami…"
+      : AH.revA
+        ? "Ton ami veut une revanche !"
+        : ""),
       b && (b.disabled = !!AH.revM));
   }
 }
@@ -939,7 +1182,8 @@ function ahNetInit(c) {
     (AH.net = null));
 }
 /* Code d'un ami (v1986) : 5 caractères affichés, document Firestore ahr/ah<code>. */
-const ahCodeVu = (k) => (/^ah[a-z0-9]{5}$/.test(k) ? k.slice(2) : k).toUpperCase();
+const ahCodeVu = (k) =>
+  (/^ah[a-z0-9]{5}$/.test(k) ? k.slice(2) : k).toUpperCase();
 async function ahHost(e, c) {
   const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : "ah" + AHNET.code5(),
     sal = e && t === c; // départ depuis un salon (v2065) : l'ami arrive tout seul, pas d'invitation
@@ -952,10 +1196,13 @@ async function ahHost(e, c) {
       sal
         ? `<h2>C’est parti !</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
         : e
-        ? `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
-        : `<h2>Ton code</h2><p class="ahcode">${esc(ahCodeVu(t))}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
+          ? `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
+          : `<h2>Ton code</h2><p class="ahcode">${esc(ahCodeVu(t))}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
     ));
-  if (!AHNET.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
+  if (!AHNET.dispo())
+    return void ahOv(
+      ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""),
+    );
   let n;
   try {
     n = await AHNET.creer({
@@ -976,13 +1223,16 @@ async function ahHost(e, c) {
           y = +m.m[1];
         isFinite(x) &&
           isFinite(y) &&
-          ((AH.S.b.tx = Math.max(AHMJ, Math.min(1 - AHMJ, x))), (AH.S.b.ty = Math.max(AHMJ, Math.min(0.85 - AHMJ, y))));
+          ((AH.S.b.tx = Math.max(AHMJ, Math.min(1 - AHMJ, x))),
+          (AH.S.b.ty = Math.max(AHMJ, Math.min(0.85 - AHMJ, y))));
       },
       onCtl: (m) => ahCtl(t, m),
       onFermer: (r, d) => ahNetFerme(t, r, d),
     });
   } catch (x) {
-    return void (AH.code === t && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : "")));
+    return void (
+      AH.code === t && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : ""))
+    );
   }
   if (AH.code !== t || "h" !== AH.role) return void n.fermer();
   ((AH.net = n), e && !sal && (ahMark(t, e), socInv(e, "airhockey", t)));
@@ -995,7 +1245,10 @@ async function ahGuestJoin(e, fr) {
     ahOv(
       '<h2>Connexion…</h2><p class="note">On rejoint la table de ton ami.</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>',
     ));
-  if (!AHNET.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
+  if (!AHNET.dispo())
+    return void ahOv(
+      ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""),
+    );
   let n;
   try {
     n = await AHNET.rejoindre({
@@ -1028,7 +1281,9 @@ async function ahGuestJoin(e, fr) {
       onFermer: (r, d) => ahNetFerme(e, r, d),
     });
   } catch (x) {
-    return void (AH.code === e && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : "")));
+    return void (
+      AH.code === e && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : ""))
+    );
   }
   AH.code !== e || "g" !== AH.role ? n.fermer() : (AH.net = n);
 }
@@ -1040,10 +1295,14 @@ function ahActs() {
       ahSk: () => {
         const own = st.get("ah:own", []).includes("noel");
         if (!own) {
-          if (!UNL() && fl < 450) return gToast("Il te faut 450 🫧 pour la table de Noël.");
+          if (!UNL() && fl < 450)
+            return gToast("Il te faut 450 🫧 pour la table de Noël.");
           if (!spend(450)) return;
-          (st.set("ah:own", [...st.get("ah:own", []), "noel"]), st.set("ah:skin", "noel"), sfx(880, 0.3));
-        } else st.set("ah:skin", "noel" === st.get("ah:skin", "") ? "" : "noel");
+          (st.set("ah:own", [...st.get("ah:own", []), "noel"]),
+            st.set("ah:skin", "noel"),
+            sfx(880, 0.3));
+        } else
+          st.set("ah:skin", "noel" === st.get("ah:skin", "") ? "" : "noel");
         ahHub();
       },
       ahBk: () => {
@@ -1065,7 +1324,11 @@ function ahActs() {
           (AH.S = ahNewState()),
           (AH.S.st = "cd"),
           (AH.S.cd = AHDT),
-          ahScreen("Rouge en bas, bleu en haut."));
+          ahScreen(
+            Appareil.souris()
+              ? "Rouge, en bas : la souris. Bleu, en haut : les flèches du clavier."
+              : "Rouge en bas, bleu en haut.",
+          ));
       },
       ahAsk: (e, c) => {
         SO.P[e] && ahHost(e, c);
@@ -1077,10 +1340,15 @@ function ahActs() {
       ahCodeIn: () => {
         const f = $("#ahcinf"),
           b = $('[data-a="ahCodeIn"]');
-        f && ((f.hidden = !f.hidden), b && b.setAttribute("aria-expanded", !f.hidden), f.hidden || $("#ahcin").focus());
+        f &&
+          ((f.hidden = !f.hidden),
+          b && b.setAttribute("aria-expanded", !f.hidden),
+          f.hidden || $("#ahcin").focus());
       },
       ahCodeGo: () => {
-        const v = (($("#ahcin") || {}).value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const v = (($("#ahcin") || {}).value || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
         /^[a-z0-9]{5}$/.test(v)
           ? ahGuestJoin("ah" + v)
           : /^[a-z0-9]{6,24}$/.test(v)
@@ -1092,7 +1360,11 @@ function ahActs() {
           t = "Rejoins-moi à l’air hockey dans Calmos avec le code " + k;
         navigator.share
           ? navigator.share({ text: t }).catch(() => {})
-          : navigator.clipboard && navigator.clipboard.writeText(k).then(() => gToast("Code copié"), () => {});
+          : navigator.clipboard &&
+            navigator.clipboard.writeText(k).then(
+              () => gToast("Code copié"),
+              () => {},
+            );
       },
       ahJoin: (e, fr) => {
         /^[a-z0-9]{4,24}$/.test(e) && ahGuestJoin(e, fr);
@@ -1114,4 +1386,8 @@ function ahActs() {
     }));
 }
 
-BTPS.suivre(() => ("lv" === AH.mode && !AH.ended && document.getElementById("ahc") ? "ah:" + AH.lv : ""));
+BTPS.suivre(() =>
+  "lv" === AH.mode && !AH.ended && document.getElementById("ahc")
+    ? "ah:" + AH.lv
+    : "",
+);

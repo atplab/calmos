@@ -222,30 +222,18 @@ function aqStatus() {
         : FISH.some((t) => e.f[t.id])
           ? "Remets un poisson à l’eau."
           : "Ton premier poisson coûte " + FISH[0].p + " 🫧."));
-    const t = $("#aqb"),
-      n = UNL() && a.length && !s.length;
-    aqRepas(
-      t,
-      i ? "sale" : s.length || n ? "pret" : a.length ? "attente" : "vide",
-      i
-        ? T("Frotte la vitre")
-        : s.length
-          ? T("Nourrir") + " +" + aqGain(e, s).g.reduce((e, t) => e + t, 0)
-          : a.length && !n
-            ? T("Repas") + " " + aqFmt(r).replace(/ /g, "\u00a0")
-            : T("Nourrir"),
-      a.length && !s.length && !i && !n ? Math.max(0, Math.min(1, 1 - r / HR)) : 1,
-      !i && !s.length && !n,
-    );
+    const n = UNL() && a.length && !s.length,
+      M = aqMt(e, t);
+    aqBarre({
+      e: i ? "sale" : s.length || n ? "pret" : a.length ? "attente" : "vide",
+      r,
+      g: s.length ? aqGain(e, s).g.reduce((e, t) => e + t, 0) : 0,
+      f: M.f,
+      w: M.w,
+    });
   }
   const c = $("#aqc");
   aqTx(c, a.length + " / " + aqMaxF());
-  const d = $("#aqm-pt");
-  if (d && d.hidden !== !aqMt(e, t).slow) {
-    d.hidden = !aqMt(e, t).slow;
-    const f = $("#aqflt");
-    f && ((f.textContent = T(d.hidden ? "Filtre" : "À nettoyer")), f.parentElement.classList.toggle("al", !d.hidden), aqFitB(f));
-  }
   ($("#aqm-f") && aqCare(e, t), aqDot(0));
 }
 function aquaRefresh() {

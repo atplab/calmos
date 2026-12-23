@@ -1120,6 +1120,17 @@
       },
       { passive: !1 },
     );
+    // Clavier : Espace ou Entrée pour commencer.
+    const jeu = () => cur === ID && !!S && !!$("#zcc");
+    Input.sur(
+      ["sauter", "valider"],
+      (_, i) => {
+        if (!jeu() || S.state !== "ready") return;
+        i.evt.preventDefault();
+        tap(-99, -99);
+      },
+      { actif: jeu },
+    );
     addEventListener("resize", () => {
       S && $("#zcc") && (size(), (BG = null));
     });

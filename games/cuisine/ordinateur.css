@@ -1,0 +1,168 @@
+/* Cuisine sur ordinateur (son choix du 23 déc. 2026) : les clients à gauche, la cuisine à droite, le tout plus gros.
+   Seulement avec une souris et une fenêtre plus large que haute ; ailleurs, la forme de téléphone ne change pas.
+   Les seuils et les vh sont ramenés à la fenêtre agrandie par shared/core/grand-ecran.js. */
+@media (min-width: 1000px) and (min-aspect-ratio: 11/10) {
+  .souris .kzg.kzg:not(.kzlb) {
+    display: grid;
+    grid-template-columns: minmax(0, 600px) minmax(0, 540px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    justify-content: center;
+    column-gap: 28px;
+    padding: 0 20px max(18px, calc((100vh - 800px) / 2));
+  }
+  .souris .kzg.kzg:not(.kzlb) > #snow {
+    position: fixed;
+  }
+  .souris .kzg.kzg:not(.kzlb) > .kzt {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .souris .kzg.kzg:not(.kzlb) > .kzsc {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    align-self: end;
+    width: 100%;
+    height: min(100%, 700px) !important;
+    min-height: 400px !important;
+    margin: 0;
+    border-radius: 22px;
+    container-type: size;
+  }
+  .souris .kzg.kzg:not(.kzlb) > .kzsc > .kzbg {
+    width: max(100cqw, 100cqh) !important;
+    height: max(100cqw, 100cqh) !important;
+    margin-left: calc(max(100cqw, 100cqh) / -2);
+  }
+  .souris .kzg.kzg:not(.kzlb) > .kzm {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    width: 100%;
+    margin: 0 0 12px;
+    font-size: 17px;
+  }
+  .souris .kzg.kzg:not(.kzlb) > .kzk {
+    grid-column: 2;
+    grid-row: 3;
+    width: 100%;
+    gap: 14px;
+    padding: 14px 16px 18px;
+    border-radius: 18px;
+  }
+  /* clients */
+  .souris .kzg.kzg:not(.kzlb) .kzgy {
+    width: 104px;
+    height: 126px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzb {
+    padding: 9px 11px 8px !important;
+    min-width: 112px !important;
+    border-radius: 18px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzbd .kzd {
+    width: 90px !important;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzbi {
+    gap: 3px;
+    max-width: 168px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzbi i {
+    width: 27px !important;
+    height: 27px !important;
+    border-radius: 7px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzbs i {
+    width: 26px;
+    height: 29px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzn {
+    font-size: 16px !important;
+    padding: 1px 11px;
+    margin-top: 7px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzpt {
+    width: 98px !important;
+    height: 9px !important;
+  }
+  /* cuisine */
+  .souris .kzg.kzg:not(.kzlb) .kznote {
+    font-size: 15.5px !important;
+    padding: 12px 14px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzst {
+    align-items: baseline;
+    font-size: 17px !important;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzst b {
+    font-size: 20px !important;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzrow,
+  .souris .kzg.kzg:not(.kzlb) .kzpl {
+    gap: 12px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzgr {
+    padding: 8px;
+    gap: 7px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzgs {
+    height: 70px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzfr {
+    width: 78px;
+    border-radius: 18px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzfr .kzfi {
+    width: 38px;
+    height: 42px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzfr b {
+    font-size: 16px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzpl {
+    justify-content: center;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzpa {
+    max-width: 270px;
+    height: 98px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzdi {
+    max-width: 116px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kztr2 {
+    width: 54px;
+    height: 54px;
+    font-size: 23px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzin {
+    gap: 8px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzi {
+    margin: 0;
+    padding: 7px 2px 8px;
+    border-radius: 15px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzi span {
+    width: 46px;
+    height: 46px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzi small {
+    font-size: 14px !important;
+  }
+  /* arcade : les six plats tout prêts */
+  .souris .kzg.kzg:not(.kzlb) .kztm {
+    top: 16px;
+    height: 10px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzra {
+    gap: 12px;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzrd {
+    min-height: 150px;
+    justify-content: center;
+  }
+  .souris .kzg.kzg:not(.kzlb) .kzrp {
+    width: 112px;
+  }
+}

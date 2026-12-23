@@ -5583,9 +5583,19 @@ function gfGame() {
         (ptr.y0 = e.clientY),
         (ptr.o0 = f.oy),
         (ptr.oy = f.oy),
-        e.preventDefault());
+        e.preventDefault(),
+        pm(e));
     },
     pm = (e) => {
+      // Souris : le poisson suit le curseur, bouton enfoncé ou non.
+      if (Appareil.survole(e)) {
+        if ("play" !== S.st || (e.target.closest && e.target.closest("button"))) return;
+        const r = cv.getBoundingClientRect();
+        ((ptr.on = 1),
+          (ptr.x = Math.max(-40, Math.min(W + 40, ((e.clientX - r.left) / r.width) * W))),
+          (ptr.oy = Math.max(-0.4 * H, Math.min(0.18 * H, ((e.clientY - r.top) / r.height) * H - 0.7 * H))));
+        return;
+      }
       if (ptr.on && "mouse" === e.pointerType && !e.buttons) {
         ptr.on = 0;
         return;
@@ -5599,13 +5609,15 @@ function gfGame() {
           ry !== ptr.oy && ((ptr.y0 = e.clientY), (ptr.o0 = ptr.oy)));
       }
     },
-    pu = () => {
+    pu = (e) => {
+      if (e && Appareil.survole(e)) return;
       ptr.on = 0;
     },
     KS = {},
     kdir = () => (KS.r ? 1 : 0) - (KS.l ? 1 : 0),
     kdv = () => (KS.d ? 1 : 0) - (KS.u ? 1 : 0),
     kd = (e) => {
+      if (("Escape" === e.key || "p" === e.key) && !e.repeat && ("play" === S.st || "pause" === S.st)) return (e.preventDefault(), act.gfPause());
       const c = e.code,
         L = "ArrowLeft" === c || "KeyA" === c,
         Rr = "ArrowRight" === c || "KeyD" === c,
@@ -5656,13 +5668,15 @@ function gfGame() {
     }),
     arretsIn.push(
       Input.sur(["glisser", "survoler"], (a, i) => pm(i.evt)),
-      Input.sur("lacher", () => pu(), { annulation: !0 }),
+      Input.sur("lacher", (a, i) => pu(i.evt), { annulation: !0 }),
     ),
     addEventListener("blur", pu),
     arretsIn.push(
       Input.sur("*", (a, i) => ("relache" === i.phase ? ku(i.evt) : kd(i.evt)), {
         sources: ["clavier"],
         relache: !0,
+        touches: { Escape: "pause", p: "pause" },
+        actif: () => document.body.contains(cv) && ("play" === S.st || "pause" === S.st),
       }),
     ),
     document.addEventListener("visibilitychange", vis),

@@ -22,7 +22,7 @@
         bk.id = "gfbk";
         bk.setAttribute("aria-hidden", "true");
         bk.style.cssText =
-          "position:absolute;left:50%;margin-left:-50vw;top:0;width:100vw;height:100%;z-index:-1;pointer-events:none;filter:blur(28px) saturate(1.15) brightness(.85)";
+          "position:absolute;left:50%;margin-left:calc(-50vw / var(--zp, 1));top:0;width:calc(100vw / var(--zp, 1));height:100%;z-index:-1;pointer-events:none;filter:blur(28px) saturate(1.15) brightness(.85)";
         w.insertBefore(bk, w.firstChild);
         cx = bk.getContext("2d");
       }

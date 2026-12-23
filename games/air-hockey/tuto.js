@@ -36,6 +36,7 @@
           return !s || s.s[0] + s.s[1] > 0 || (s.st === "play" && Math.hypot(s.p.vx, s.p.vy) > 0.4);
         },
         t: "Pose ton doigt et glisse : ton maillet <b>rouge</b> le suit. Frappe le palet !",
+        pc: "Bouge la souris : ton maillet <b>rouge</b> la suit, sans cliquer. Frappe le palet !",
       },
       {
         sel: "#ahw",

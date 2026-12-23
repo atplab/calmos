@@ -4,6 +4,11 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-23", "c", "🐚", "Aquarium : la barre du bas est refaite, avec des objets de mer peints. Le grand bouton te dit quoi faire, et le filtre se voit en tout temps. Touche le repas pour voir tous les soins.", "Aquariums"],
+    ["2026-12-23", "n", "🖥️", "Sur ordinateur, Calmos remplit mieux l’écran : tout s’agrandit avec la fenêtre, et aucun jeu n’est coupé en bas sur un petit portable."],
+    ["2026-12-23", "n", "⌨️", "Sur ordinateur, presque tout se joue au clavier : écris tes mots, Entrée pour jouer, Échap pour revenir, Espace pour pêcher ou tirer au billard."],
+    ["2026-12-23", "n", "🍔", "Cuisine sur ordinateur : les clients à gauche, ta cuisine à droite, et tout en plus gros."],
+    ["2026-12-23", "c", "🖱️", "Avec une souris, Zeni, la raquette, le maillet et le poisson suivent le curseur sans appuyer, et les bouteilles à la mer s’éclairent quand tu les survoles."],
     ["2026-12-23", "n", "🧠", "Quiz : 406 nouvelles questions ! 22 sujets en ont maintenant 60 chacun, et tu peux jouer 60 parties de « Qui veut gagner des bulles ? » sans revoir la même. Ta progression reste là."],
     ["2026-12-23", "f", "🗝️", "La clé de Zeni : les rangées à flèches ne se rechargent plus au bout, et le chemin des paliers défile sans morceaux manquants.", "Aquariums"],
     ["2026-12-23", "f", "💬", "Social : la page ne saute plus quand le clavier s’ouvre ou se ferme, et il reste ouvert après chaque message envoyé."],
@@ -304,7 +309,7 @@
   DS["Ton aquarium"] = { a: "#5ad6dc", b: "#0f4f6e", lg: () => "🐟" };
   const s = document.createElement("style");
   s.textContent = `.sm-ov{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,14,30,.6)}
-.sm-p{width:min(520px,100%);box-sizing:border-box;max-height:calc(100dvh - 24px);overflow:auto;margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));padding:18px 14px 14px;border-radius:26px;background:#0b2a4a;color:#fff;font-family:"Nunito Sans",system-ui,sans-serif;box-shadow:0 0 0 3px #c99a4a,0 -8px 30px rgba(0,10,30,.5);text-align:left}
+.sm-p{width:min(520px,100%);box-sizing:border-box;max-height:calc(calc(100dvh / var(--zp, 1)) - 24px);overflow:auto;margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));padding:18px 14px 14px;border-radius:26px;background:#0b2a4a;color:#fff;font-family:"Nunito Sans",system-ui,sans-serif;box-shadow:0 0 0 3px #c99a4a,0 -8px 30px rgba(0,10,30,.5);text-align:left}
 .sm-hd{display:flex;align-items:center;gap:14px;margin:0 2px 10px}.sm-hd h2{margin:0;font:900 23px/1.1 "Nunito Sans",system-ui,sans-serif;color:#fff}.sm-hd p{margin:3px 0 0;font-size:13.5px;font-weight:700;color:#a9cbe6}
 .sm-hb{flex:none;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3a0,#c99a4a 45%,#7a531c);box-shadow:0 3px 6px rgba(0,0,0,.35)}
 .sm-hb>span{width:80%;height:80%;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0a1f3a;box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}

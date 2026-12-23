@@ -48,6 +48,7 @@
         },
         until: () => U().n > k0 || (U().p && U().p.x !== x0),
         t: "Glisse à gauche ou à droite : la pièce suit ton doigt.",
+        pc: "<b>← →</b> déplacent la pièce. À la souris : glisse à gauche ou à droite.",
       },
       {
         play: 1,
@@ -57,6 +58,7 @@
         cible: piece,
         until: () => U().rot > k0,
         t: "Touche l’écran : la pièce <b>tourne</b>.",
+        pc: "<b>↑</b> la fait tourner. À la souris : clique.",
       },
       {
         play: 1,
@@ -68,6 +70,7 @@
           this.t =
             (ln ? "Cette ligne n’attend que ta pièce. " : "") +
             "Glisse <b>vers le bas</b> : la pièce tombe d’un coup !";
+          this.pc = (ln ? "Cette ligne n’attend que ta pièce. " : "") + "<b>Espace</b> : la pièce tombe d’un coup !";
         },
         trajet: () => glisse(5),
         until: () => D().st().lines > k0 || U().n > n0,
@@ -88,10 +91,12 @@
         trajet: () => glisse(-4),
         until: () => !!U().hold,
         t: "Glisse <b>vers le haut</b> : la pièce est gardée pour plus tard.",
+        pc: "<b>C</b> garde la pièce pour plus tard.",
       },
       {
         sel: ".ttbx",
         t: "La voici, dans la <b>réserve</b>. Glisse encore vers le haut pour l’échanger.",
+        pc: "La voici, dans la <b>réserve</b>. <b>C</b> encore pour l’échanger.",
       },
       {
         sel: ".ttcl",

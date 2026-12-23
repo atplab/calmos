@@ -20,7 +20,7 @@
     s.textContent =
       "#updm{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,30,.72);backdrop-filter:blur(5px);animation:updin .45s ease-out}" +
       "@keyframes updin{from{opacity:0}to{opacity:1}}" +
-      "#updm .c{position:relative;width:min(92vw,350px);max-height:94vh;overflow:hidden;text-align:center;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:22px 18px 18px;border-radius:26px;border:1px solid rgba(255,255,255,.22);box-shadow:0 16px 44px rgba(0,0,0,.5);background:linear-gradient(180deg,#26389a 0%,#141a5a 58%,#0e0f34 100%);animation:updup .5s cubic-bezier(.2,.9,.3,1.2)}" +
+      "#updm .c{position:relative;width:min(calc(92vw / var(--zp, 1)),350px);max-height:calc(94vh / var(--zp, 1));overflow:hidden;text-align:center;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:22px 18px 18px;border-radius:26px;border:1px solid rgba(255,255,255,.22);box-shadow:0 16px 44px rgba(0,0,0,.5);background:linear-gradient(180deg,#26389a 0%,#141a5a 58%,#0e0f34 100%);animation:updup .5s cubic-bezier(.2,.9,.3,1.2)}" +
       "@keyframes updup{from{transform:translateY(24px) scale(.96)}to{transform:none}}" +
       "#updm .c>*{position:relative;z-index:1}#updm .c>.w,#updm .c>.b{z-index:0}" +
       "#updm .c>.w{position:absolute;left:-10%;right:-10%;bottom:-14px;height:64px;border-radius:50% 50% 0 0;background:rgba(143,233,255,.1);animation:updw 6s ease-in-out infinite alternate}" +

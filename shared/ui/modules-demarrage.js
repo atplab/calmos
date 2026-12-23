@@ -42,7 +42,7 @@
         ((t = document.createElement("div")),
         (t.id = "bkt"),
         (t.style.cssText =
-          "position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)));translate:-50% 0;z-index:99999;padding:10px 16px;border-radius:99px;background:rgba(30,34,60,.9);color:#fff;font:600 13px system-ui,sans-serif;pointer-events:none;transition:opacity .3s;max-width:86vw;text-align:center"),
+          "position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)));translate:-50% 0;z-index:99999;padding:10px 16px;border-radius:99px;background:rgba(30,34,60,.9);color:#fff;font:600 13px system-ui,sans-serif;pointer-events:none;transition:opacity .3s;max-width:calc(86vw / var(--zp, 1));text-align:center"),
         document.body.appendChild(t)),
         (t.textContent = "Appuie encore sur retour pour quitter"),
         (t.style.opacity = "1"),
@@ -50,6 +50,7 @@
         (t._t = setTimeout(() => (t.style.opacity = "0"), 2200)));
     };
     window.__calmosBack = () => {
+      if (window.__echap) return !!bkH(); // touche Échap sur ordinateur (shared/input/ordinateur.js)
       if (bkH()) return (t(), !0);
       if (Date.now() - (window.__bkT || 0) < 2300) return !1;
       window.__bkT = Date.now();

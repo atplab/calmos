@@ -627,7 +627,7 @@ const chDragInit = () => {
         }
         s.preventDefault();
         const o = parseFloat(n.g.style.width) || 48;
-        ((n.g.style.left = s.clientX - o / 2 + "px"), (n.g.style.top = s.clientY - 0.8 * o + "px"), t());
+        ((n.g.style.left = s.clientX - o / 2 + "px"), (n.g.style.top = s.clientY - (Appareil.survole(s) ? 0.5 : 0.8) * o + "px"), t());
         const i = e(s.clientX, s.clientY);
         i && CH.lg.some((e) => e.t === +i.dataset.v) && i.classList.add("dh");
       },

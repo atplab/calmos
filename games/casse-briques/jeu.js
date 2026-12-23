@@ -818,17 +818,26 @@ function pBrick(e) {
       const t = z.getBoundingClientRect();
       return [(e.clientX - t.left) / P, (e.clientY - t.top) / P];
     },
+    // Souris : la plateforme suit le curseur sans appuyer ; avant le lancer, la balle vise le curseur (clic = lancer).
+    suivre = (e) => {
+      const [t, n] = ie(e);
+      "aim" === h
+        ? (p = Math.max(-1.15, Math.min(1.15, Math.atan2(t - M, Math.max(20, 522.5 - n)))))
+        : "play" === h && (M = Math.max(L / 2, Math.min(a - L / 2, t)));
+    },
     re = (e) => {
       if (!z.isConnected) return void arretPointeur();
       if (e.button > 0 || A || v || y) return;
       const t = e.target;
       if (t.closest && t.closest("button,a,input,.top,.ttov,.nav,nav,dialog")) return;
       e.preventDefault();
-      const [a] = ie(e);
-      ((oe = { id: e.pointerId, x: a, p: M }), "aim" === h && ((m = !0), (p = 0)));
+      const [a] = ie(e),
+        so = Appareil.survole(e);
+      ((oe = { id: e.pointerId, x: a, p: M, so }), "aim" === h && ((m = !0), so ? suivre(e) : (p = 0)));
     },
     le = (e) => {
       if (!z.isConnected) return void arretPointeur();
+      if (Appareil.survole(e)) return void (A || v || y || suivre(e));
       if (!oe || e.pointerId !== oe.id) return;
       const [t] = ie(e),
         s = t - oe.x;
@@ -863,6 +872,7 @@ function pBrick(e) {
     arretClavier = Input.sur(["bougerGauche", "bougerDroite", "sauter", "pause"], fe, {
       touches: { p: "pause", Escape: "pause" },
       relache: !0,
+      actif: () => z.isConnected && !v && !A,
     });
   const he = (e) => 1 - Math.pow(1 - Math.min(1, Math.max(0, e)), 3),
     pe = (e) => {

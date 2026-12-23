@@ -88,7 +88,7 @@ function pAna(e) {
           .join("")));
     };
   frame(
-    `<p class="ac">${t.c}</p><div class="rw" id="rw"></div><div class="pv" id="pv"></div><div class="whw"><button class="shf" data-a="shuf" aria-label="Mélanger les lettres" title="Mélanger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><div class="whl" id="whl"><svg viewBox="0 0 100 100"><polyline id="ln" points=""/></svg>${[...r].map((e) => `<b>${e}</b>`).join("")}</div></div>`,
+    `<p class="ac">${t.c}</p><div class="rw" id="rw"></div><div class="pv" id="pv"></div><div class="whw"><button class="shf" data-a="shuf" aria-label="Mélanger les lettres" title="Mélanger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><div class="whl" id="whl"><svg viewBox="0 0 100 100"><polyline id="ln" points=""/></svg>${[...r].map((e) => `<b>${e}</b>`).join("")}</div></div><p class="pc-aide">Clavier : tape le mot, <b>Entrée</b> pour proposer, <b>Espace</b> pour mélanger</p>`,
     1,
   );
   const g = $("#whl"),
@@ -166,6 +166,7 @@ function pAna(e) {
     v(),
     b(),
     A());
+  roueClavier(g, { lettres: r, mot: () => u, changer: (e) => ((u = e), (p = null), A()), proposer: () => ((h = !0), x()) });
 }
 const ANL2 = LGD("ANL2", [
   "BRUME|3|7|brume,1,0,h;rue,0,2,v;mer,0,4,v;mur,0,4,h|BER BEUR BRE BRU BUE BURE EMU MEU MEUR MUE MUER MURE UMR",
@@ -295,7 +296,7 @@ function pAna2(e) {
           .join("")));
     };
   frame(
-    `<div class="agr" id="agr"></div><div class="pv" id="pv"></div><div class="whw"><button class="shf" data-a="shuf" aria-label="Mélanger les lettres" title="Mélanger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><div class="whl" id="whl"><svg viewBox="0 0 100 100"><polyline id="ln" points=""/></svg>${[...d].map((e) => `<b>${e}</b>`).join("")}</div></div>`,
+    `<div class="agr" id="agr"></div><div class="pv" id="pv"></div><div class="whw"><button class="shf" data-a="shuf" aria-label="Mélanger les lettres" title="Mélanger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><div class="whl" id="whl"><svg viewBox="0 0 100 100"><polyline id="ln" points=""/></svg>${[...d].map((e) => `<b>${e}</b>`).join("")}</div></div><p class="pc-aide">Clavier : tape le mot, <b>Entrée</b> pour proposer, <b>Espace</b> pour mélanger</p>`,
     1,
   );
   const M = $("#whl"),
@@ -399,6 +400,7 @@ function pAna2(e) {
     A(),
     x(),
     w());
+  roueClavier(M, { lettres: d, mot: () => b, changer: (x) => ((b = x), (E = null), w()), proposer: () => ((g = !0), O()) });
 }
 function anaGen(a) {
   const n = wfLen(a, 1),

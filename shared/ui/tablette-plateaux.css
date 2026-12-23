@@ -60,3 +60,16 @@
     max-height: var(--bw);
   }
 }
+/* Ordinateur : la marge négative de barre-haut-alignement.css coupait la barre en haut ; elle se pose au-dessus de la colonne
+   de gauche, comme prévu ci-dessus. Tablettes inchangées. */
+@media (orientation: landscape) and (min-width: 800px) and (max-height: 860px) and (hover: hover) {
+  body:not(#zz) #app:has(.pg-chess .chbw) .top.stk,
+  body:not(#zz) #app:has(.pg-scrabble .scbw) .top.stk {
+    position: absolute !important;
+    top: 8px;
+    left: 0;
+    margin: 0;
+    width: calc(100% - var(--bw) - 22px);
+    padding: 0;
+  }
+}

@@ -462,13 +462,15 @@ function pBlocs(e) {
     ));
   const R = (e) => {
     if (!f || e.pointerId !== f.id) return;
-    const [t, a, s, n, o] = ((e, t, a) => {
+    const [t, a, s, n, o] = ((e, t, a, l) => {
       const s = v.getBoundingClientRect(),
         n = s.width / 8,
         o = e - ((Math.max(...a.s.c.map((e) => e[1])) + 1) * n) / 2,
-        i = t - (Math.max(...a.s.c.map((e) => e[0])) + 1) * n - 1.2 * n;
+        // Au doigt, la pièce flotte au-dessus du doigt ; à la souris, elle est centrée sous le curseur.
+        h = (Math.max(...a.s.c.map((e) => e[0])) + 1) * n,
+        i = t - (Appareil.survole(l) ? h / 2 : h + 1.2 * n);
       return [Math.round((i - s.top) / n), Math.round((o - s.left) / n), n, o, i];
-    })(e.clientX, e.clientY, f.p);
+    })(e.clientX, e.clientY, f.p, e);
     ((x.style.transform = `translate(${n}px,${o}px)`), (f.r = t), (f.c = a), T(f.p, t, a));
   };
   (Input.sur(["glisser", "survoler"], (quoi, { evt: e }) => R(e), { cible: S }),

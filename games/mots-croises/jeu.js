@@ -665,6 +665,39 @@ function pCross(e) {
     // tutoriel (games/mots-croises/tuto.js) : lettre attendue dans la case en cours, mots trouvés
     (window.CWTU = () => ({ lettre: a[f] && !i(a[f]) ? a[f].ch : "", ok: s.size, fini: s.has(d), mots: t.map((e) => (s.has(e.i) ? 99 : e.w.length)) })),
     g());
+  // Clavier : lettres (les mêmes que les touches à l'écran), flèches, Retour arrière, Entrée = définition suivante,
+  // Espace = changer de sens.
+  const aller = (dl, dc) => {
+      let [y, x] = f.split(",").map(Number);
+      for (let k = 0; k < 40; k++) {
+        ((y += dl), (x += dc));
+        const e = a[y + "," + x];
+        if (!e || i(e)) continue;
+        const w = e.E.find((k) => !!t[k].h === !!dc && !s.has(k));
+        ((d = w == null ? (e.E.includes(d) ? d : e.E[0]) : w), (f = y + "," + x), (K = []), (h = !1));
+        return g();
+      }
+    },
+    ici = () => cur === "croises" && document.querySelector("#app .cg"),
+    stop = Input.sur(
+      ["saisir", "effacer", "valider", "sauter", "bougerGauche", "bougerDroite", "monter", "descendre"],
+      (q, k) => {
+        const ev = k.evt;
+        if (!ici() || window.CWTU !== moi) return stop();
+        if (ev.ctrlKey || ev.metaKey || ev.altKey || /^(INPUT|TEXTAREA)$/.test(ev.target.tagName) || document.querySelector("[aria-modal=true],.sfr")) return;
+        if (q === "saisir") {
+          const l = k.touche.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+          if (!/^[A-Z]$/.test(l)) return;
+          t[d].w.includes(l) ? act.ck(l) : msg(T("Pas de {l} dans ce mot", { l }));
+        } else if (q === "effacer") act.ck("⌫");
+        else if (q === "valider") act.cnx();
+        else if (q === "sauter") act.cs(f);
+        else aller(q === "monter" ? -1 : q === "descendre" ? 1 : 0, q === "bougerGauche" ? -1 : q === "bougerDroite" ? 1 : 0);
+        ev.preventDefault();
+      },
+      { sources: ["clavier"], actif: ici },
+    ),
+    moi = window.CWTU;
 }
 /* Grilles de Noël générées (niveaux de fêtes 11 à 20) */
 const CWX = LGD("CWX", [

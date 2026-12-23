@@ -1,0 +1,114 @@
+/* Ordinateur : ce qui se clique réagit au survol (classe .souris posée par shared/input/ordinateur.js, jamais sur
+   téléphone ni tablette). :where() = priorité nulle : un bouton qui a déjà son propre survol ou son filtre le garde. */
+:where(.souris) :where([data-a], [role="button"], [role="tab"], summary, label:has(input)) {
+  cursor: pointer;
+}
+:where(.souris) :where(button, [role="button"], [role="tab"], a[href], summary):where(:hover:not(:disabled, [aria-disabled="true"])) {
+  filter: brightness(1.08);
+}
+.souris button:disabled {
+  cursor: default;
+}
+/* Repère du clavier bien visible sur tous les fonds, clairs ou foncés. */
+.souris :is(button, a, summary, input, select, [tabindex], [role="button"]):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+/* Rappel des touches sous un jeu : seulement avec une souris (et donc un clavier). */
+.pc-aide {
+  display: none;
+}
+.souris .pc-aide {
+  display: block;
+  margin: 14px 0 0;
+  font: 600 13px/1.4 "Nunito Sans", system-ui, sans-serif;
+  text-align: center;
+  color: inherit;
+  opacity: 0.72;
+}
+.pc-aide b {
+  font-weight: 800;
+}
+/* Liste des touches d'un jeu (touchesPC, shared/ui/touches-pc.js). */
+.pc-tch {
+  display: grid;
+  gap: 7px;
+  margin: 4px auto 16px;
+  width: max-content;
+  max-width: 100%;
+  text-align: left;
+}
+.pc-tch > div {
+  display: grid;
+  grid-template-columns: 76px auto;
+  gap: 14px;
+  align-items: center;
+}
+.pc-tch dt {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.pc-tch dd {
+  margin: 0;
+  font: 600 14px/1.3 "Nunito Sans", system-ui, sans-serif;
+}
+.pc-tch kbd {
+  min-width: 26px;
+  padding: 3px 7px 4px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font: 700 13px/1.2 "Nunito Sans", system-ui, sans-serif;
+  text-align: center;
+}
+/* Touche du clavier qui remplace un bouton (data-touche="Espace"), écrite sur le bouton. */
+.souris [data-touche]::after {
+  content: attr(data-touche);
+  display: inline-block;
+  margin-left: 9px;
+  padding: 2px 7px 3px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font: 700 11px/1.2 "Nunito Sans", system-ui, sans-serif;
+  opacity: 0.75;
+}
+/* Albums : sur un écran large, le sapin du bandeau de Noël était coupé et les titres d'une ligne décalaient les images. */
+.souris .cta-t {
+  display: flex;
+  flex-direction: column;
+}
+.souris .cta-t > * {
+  flex: none;
+}
+@media (min-width: 820px) {
+  .souris .cta-noel {
+    height: 150px;
+  }
+  .souris .cta-noel > img {
+    object-position: 50% 45%;
+  }
+  .souris .cta-noel > span {
+    left: 24px;
+    top: 44px;
+  }
+  .souris .cta-noel b {
+    font-size: 21px;
+  }
+}
+/* Les cases et les lettres d'un jeu : pas de texte sélectionné quand on glisse la souris dessus. */
+.souris #app .play {
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Protéger Zeni : la manette dessinée à l'écran ne sert qu'au doigt. */
+.souris #bzjs:not(.on) {
+  display: none;
+}
+/* « Parties en cours » : le bas du bouton n'est plus coupé */
+.souris h2.s.shr:not([style*="height"]) {
+  overflow: visible;
+}
+/* Réglages : les petites lignes mauves se lisaient mal sur l'orange */
+.souris .rg2-t small {
+  color: #fff3dc;
+}

@@ -31,6 +31,7 @@
         },
         until: () => Math.abs(T().S.z.x - x0) > 40,
         t: "Glisse le doigt à gauche et à droite : Zeni <b>tire tout seul</b>.",
+        pc: "Zeni suit ta souris, sans cliquer (ou les flèches), et <b>tire tout seul</b>. Clique pour commencer.",
       },
       {
         sel: "#zgc",

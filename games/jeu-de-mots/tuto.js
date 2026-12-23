@@ -41,6 +41,7 @@
         trajet: chemin,
         until: trouve,
         t: "Glisse ton doigt de lettre en lettre comme la main, puis <b>lâche</b>.",
+        pc: "Glisse la souris de lettre en lettre comme la main, puis <b>lâche</b>. Ou écris le mot au clavier, puis Entrée.",
       },
       {
         sel: "#rw",

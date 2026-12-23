@@ -514,7 +514,7 @@ function scrDraw() {
         const e = a.rs >= 0 && a.n < 6;
         b = `<div class="scend"><b>${a.rs >= 0 ? (a.rs === o ? "Tu as abandonné." : esc(s) + " a abandonné.") : a.w < 0 ? "Égalité !" : a.w === o ? "Bravo, tu as gagné !" : esc(s) + " a gagné."}</b><span>${a.s[o]} – ${a.s[1 - o]}</span><small>${e ? "Partie abandonnée trop tôt : pas de bulles." : "Tu reçois " + scrReward(a.w, o) + " 🫧" + ("ia" === SC.fid && a.w === o && !a.fr ? " · Niveau " + scrIaGl0() + " débloqué" : "")}</small></div>`;
       } else
-        b = `<p class="m" id="m" role="status" aria-live="polite">${esc(SC.m || (e ? "À toi de jouer." : "ia" === SC.fid ? "L’IA réfléchit…" : "Au tour de " + s + ". Prépare ton prochain mot en attendant."))}</p>`;
+        b = `<p class="m" id="m" role="status" aria-live="polite">${esc(SC.m || (e ? (Appareil.souris() ? "À toi de jouer. Clique sur une case, puis écris ton mot." : "À toi de jouer.") : "ia" === SC.fid ? "L’IA réfléchit…" : "Au tour de " + s + ". Prépare ton prochain mot en attendant."))}</p>`;
       f = `${a.e ? b : ""}<div class="scs"><div class="scpl${e ? " on" : ""}" style="animation-delay:-${Math.round(performance.now() % 2600)}ms"><small>Toi</small><b>${a.s[o]}</b></div><div class="scmid"><small>Sac</small><b>${a.g.length}</b></div><div class="scpl${e || a.e ? "" : " on"}" style="animation-delay:-${Math.round(performance.now() % 2600)}ms"><small>${esc(s)}</small><b>${a.s[1 - o]}</b></div></div>${a.e ? "" : b}<div class="scbw${SC.zoom ? " z" : ""}" id="scbw"><div class="scb" style="--n:${scN(a.b)};width:${SC.zoom ? (SC.zl || 1.8) * 100 : 100}%" role="grid" aria-label="Plateau">${l}</div></div><div class="scpv" id="scpv" role="status" aria-live="polite"${SC.bpC ? ' style="row-gap:0"' : ""}>${a.e ? "" : scrBar(a, o)}</div>${a.e ? "" : `<div class="scrk" role="group" aria-label="Ton chevalet">${c}</div>`}<div class="sca">${p}</div>${m ? `<details class="sch"><summary>Derniers coups</summary><ul>${m}</ul></details>` : ""}${SC.jk ? `<div class="scjo" role="dialog" aria-label="Lettre du joker"><div class="scjc"><b>Quelle lettre pour le joker ?</b><div class="scjg">${[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((e) => `<button data-a="scJ" data-v="${e}">${e}</button>`).join("")}</div><button class="btn alt" data-a="scJx">Annuler</button></div></div>` : ""}`;
     }
   else
@@ -543,6 +543,7 @@ function scrDraw() {
       ? ((u.scrollLeft = (u.scrollWidth - u.clientWidth) / 2),
         (u.scrollTop = (u.scrollHeight - u.clientHeight) / 2))
       : ((u.scrollLeft = r), (u.scrollTop = l)));
+  scrCurseur();
 }
 const scrIaLv = () => st.get("scr:ialv", 1);
 const scrIaGl0 = () => st.get("scr:iagl", 0) || scrIaLv();
@@ -1060,7 +1061,9 @@ function scrBar(a, o) {
     t =
       SC.m ||
       (a.t === o
-        ? "Pose un mot"
+        ? Appareil.souris()
+          ? "Clique une case et écris ton mot"
+          : "Pose un mot"
         : "ia" === SC.fid
           ? "L’IA réfléchit…"
           : "Au tour de " + scrNm(SC.fid) + " · prépare ton mot");
@@ -1221,6 +1224,7 @@ const SCA = {
       s = SC.pend.findIndex((e) => e.i === a);
     if (((SC.m = ""), s >= 0)) return (SC.pend.splice(s, 1), scrDraw());
     if ("." !== t.S.b[a]) return;
+    if (SC.sel < 0 && scrClavClic(a)) return;
     if (SC.sel < 0) return ((SC.m = "Touche d’abord une lettre de ton chevalet."), scrDraw());
     const n = t.S.r[t.mi][SC.sel];
     if (n) {

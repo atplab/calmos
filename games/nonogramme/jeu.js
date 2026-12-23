@@ -2228,7 +2228,7 @@
         h += `<i class="nnc${cx % 5 == 4 && cx < W - 1 ? " nbr" : ""}${cy % 5 == 4 && cy < H - 1 ? " nbb" : ""}" data-i="${cy * W + cx}"></i>`;
       }
     frame(
-      `${coupsH(NC)}<div class="nnp" id="nnp"><button class="nnt on" data-t="1" style="--c:#f2f0fa" aria-label="Remplir"></button><button class="nnt nnx" data-t="-1" aria-label="Marquer vide">×</button></div><div class="nnw"><div class="nng" id="nng" style="--cs:${cs}px;grid-template-columns:repeat(${rc},calc(var(--cs)*.7)) repeat(${W},var(--cs))">${h}</div></div>`,
+      `${coupsH(NC)}<div class="nnp" id="nnp"><button class="nnt on" data-t="1" style="--c:#f2f0fa" aria-label="Remplir"></button><button class="nnt nnx" data-t="-1" aria-label="Marquer vide">×</button></div><div class="nnw"><div class="nng" id="nng" style="--cs:${cs}px;grid-template-columns:repeat(${rc},calc(var(--cs)*.7)) repeat(${W},var(--cs))">${h}</div></div><p class="pc-aide">Clic gauche : remplir. Clic droit : marquer une case vide.</p>`,
       1,
     );
     const G = $("#nng");
@@ -2337,9 +2337,10 @@
     };
     // Contrôles via Input : appuyer sur une case puis glisser pour en remplir plusieurs, lâcher pour finir.
     Input.sur(
-      ["toucher", "glisser", "survoler", "lacher"],
+      ["toucher", "glisser", "survoler", "lacher", "menu"],
       (k, inf) => {
         const ev = inf.evt;
+        if ("menu" === k) return ev.preventDefault();
         if ("toucher" === k) {
           const c = ev.target.closest(".nnc");
           if (!c || done) return;
@@ -2351,7 +2352,7 @@
             sy: (i / W) | 0,
             ax: null,
             seen: new Set(),
-            m: tool < 0 ? (g[i] < 0 ? "c" : "x") : g[i] === tool ? "c" : "p",
+            m: tool < 0 || ev.button === 2 ? (g[i] < 0 ? "c" : "x") : g[i] === tool ? "c" : "p", // clic droit = ×
           };
           try {
             G.setPointerCapture(ev.pointerId);
