@@ -37,6 +37,18 @@
       },
     ],
   });
+  TJ.ajouter("jardin-visite", {
+    ecran: () => libre() && TJ.vu("jardin") >= 3 && !!q(".cj .cjp.exi"),
+    garde,
+    etapes: [
+      {
+        sel: ".cj .cjp.exi",
+        t: "Cette plante est <b>exigeante</b>. Touche-la une fois par jour : ses bulles augmentent de moitié pendant 24 h. Si tu l’oublies, elle ne perd rien.",
+        btn: "Compris",
+        end: 1,
+      },
+    ],
+  });
   TJ.ajouter("jardin-compost", {
     ecran: () => libre() && TJ.vu("jardin-algue") >= 1 && !q(".cj .cjm.tenue,.cjvo") && +JD.lire().pk > 0,
     garde,

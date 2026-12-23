@@ -34,6 +34,7 @@
   const HORLOGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#fff3d6" stroke="#c9775a" stroke-width="1.4"/><path d="M12 7v5l3 2" fill="none" stroke="#c9775a" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const esc2 = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const fleurit = (sp) => (sp.h < 24 ? sp.h + " h" : String(Math.round((sp.h / 24) * 10) / 10).replace(".", ",") + " j");
+  const CARA = [["Facile", "Facile : pousse sans qu’on s’en occupe."], ["Coquette", "Coquette : aime être taillée souvent, et donne plus de boutures de couleur rare."], ["Exigeante", "Exigeante : aime une visite par jour, et donne alors moitié plus de bulles."]];
   /* mode : "achat" (boutique) ou "voir" (plante) */
   function ouvrir(e, mode) {
     const sp = J.ES[e], F = PF[e] || {};
@@ -44,7 +45,7 @@
     nav && (nav.hidden = !0);
     const un = typeof UNL === "function" && UNL(), pr = J.prix ? J.prix(sp) : sp.p;
     const ligne = F.inv ? `<p class="aqadl">${ETOILE}<span><b>Née dans Calmos</b></span></p>` : F.l ? `<p class="aqadl">${GLOBE}<span><b>${esc2(F.l)}</b></span></p>` : "";
-    const cases = `<div class="aqadc"><div><small>Taille</small><b>${esc2(F.t || sp.s)}</b></div><div><small>Eau</small><b>${esc2(F.e || "De mer")}</b></div><div><small>Fleurit en</small><b>${esc2(fleurit(sp))}</b></div></div>`;
+    const cases = `<div class="aqadc"><div><small>Taille</small><b>${esc2(F.t || sp.s)}</b></div><div><small>Eau</small><b>${esc2(F.e || "De mer")}</b></div><div><small>Caractère</small><b>${CARA[sp.ca][0]}</b></div></div>`;
     const lib = J.libre(J.lire());
     const bas =
       mode === "achat"
@@ -65,6 +66,7 @@
       `<span class="aqadx">${HORLOGE}Fleurit en ${fleurit(sp)}</span><button class="aqadf" data-a="aqnc" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` +
       `<div class="aqadp"><button class="aqadhb" aria-label="Baisser la fiche pour observer"><i class="aqadh" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button><div class="aqadt"><h2 id="aqnt">${esc2(sp.n)}</h2>${F.la ? `<i class="aqadla">${esc2(F.la)}</i>` : ""}</div>${ligne}` +
       (F.d ? `<p class="aqadd">${esc2(F.d)}</p>` : "") +
+      `<p class="aqadd jdpca">${CARA[sp.ca][1]}</p>` +
       cases +
       bas +
       `</div></div>`;

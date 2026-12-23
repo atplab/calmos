@@ -1,7 +1,7 @@
 /* Les gestes du jardin (v2092, « Les 5 », sa demande du 23 déc. 2026) : facultatifs, un seul proposé à la fois, rien ne meurt.
    1. planter pour vrai : loupe.js (appelé par JD.planter) ;
    2. désherber : une algue pousse entre deux places, on tire doucement dessus jusqu'à ce que la racine lâche ;
-   3. tailler : une plante en fleur a des feuilles fanées, on les coupe (loupe.js) ; 1 fois sur 3, une bouture de couleur rare ;
+   3. tailler : une plante en fleur a des feuilles fanées, on les coupe (loupe.js) ; 1 fois sur 3 (1 sur 2 pour une coquette), une bouture de couleur rare ;
    4. composter : algues et feuilles vont dans le gros coquillage de la barre ; 1 compost = 2 h de pousse en moins (ou des bulles
       2 h plus tôt si la plante est en fleur) ; on le glisse sur une plante, ou on touche le coquillage puis les plantes ;
    5. bouquet : 3 à 5 fleurs, pour l'aquarium ou un ami (bouquet.js) ; une fleur cueillie repousse en 24 h.
@@ -71,7 +71,9 @@
     if (!e || !P.length || t - e.t < IV) return null;
     if (e.n % 2) {
       const L = P.filter((x) => J.etape(x, t) >= 4 && FEUILLU.has(J.ES[x.e].tp));
-      if (L.length) return { g: "fa", x: L.reduce((a, b) => (hash(a.sd + a.e, e.t) <= hash(b.sd + b.e, e.t) ? a : b)) };
+      /* au hasard, mais une coquette a 3 fois plus de chances d'être choisie qu'une facile */
+      const sort = (x) => -Math.log(1 - hash(x.sd + x.e, e.t)) / [1, 3, 2][J.ES[x.e].ca];
+      if (L.length) return { g: "fa", x: L.reduce((a, b) => (sort(a) <= sort(b) ? a : b)) };
     }
     return { g: "al", id: e.t };
   }
@@ -140,15 +142,15 @@
     m && m.remove();
     if (!id) return;
     /* entre deux places d'un même rang, là où les voisines sont le moins hautes */
-    const R = [];
+    const R = [], pres = hash("ex", id) < 0.75; /* 3 fois sur 4, près d'une exigeante s'il y en a une */
     PL.P.forEach((p, k) => {
       const q = PL.P.map((o, i) => [o, i]).filter(([o]) => o.i === p.i && o.x > p.x).sort((u, v) => u[0].x - v[0].x)[0];
       if (!q) return;
-      const pris = [k, q[1]].filter((i) => J.G(s).p.some((x) => x.k === i)).length;
-      R.push({ x: (p.x + q[0].x) / 2, y: p.y, i: p.i, sc: p.sc, o: pris + hash("al" + k, id) });
+      const V = J.G(s).p.filter((x) => x.k === k || x.k === q[1]), ex = V.filter((x) => J.ES[x.e].ca === 2).map((x) => x.k);
+      R.push({ x: (p.x + q[0].x) / 2, y: p.y, i: p.i, sc: p.sc, ex, o: V.length + hash("al" + k, id) - (pres && ex.length ? 4 : 0) });
     });
     const p = R.sort((u, v) => u.o - v.o)[0], w = 60 * p.sc, h = 94 * p.sc;
-    c.insertAdjacentHTML("beforeend", `<div class="cjm${neuf && !COINJ.calme() ? " ne" : ""}" data-id="${id}" data-w="${PL.W.w},${PL.W.h}" data-a="cjm" role="button" tabindex="0" aria-label="${T("Une algue à arracher")}" style="left:${F(p.x - w / 2)}px;top:${F(p.y - 80 * p.sc)}px;width:${F(w)}px;height:${F(h)}px;z-index:${p.i * 100 + 56}">${svg(ALGUE, "0 0 60 94")}<i class="fis"></i></div>`);
+    c.insertAdjacentHTML("beforeend", `<div class="cjm${neuf && !COINJ.calme() ? " ne" : ""}" data-id="${id}" data-w="${PL.W.w},${PL.W.h}" data-ex="${p.ex.join()}" data-a="cjm" role="button" tabindex="0" aria-label="${T("Une algue à arracher")}" style="left:${F(p.x - w / 2)}px;top:${F(p.y - 80 * p.sc)}px;width:${F(w)}px;height:${F(h)}px;z-index:${p.i * 100 + 56}">${svg(ALGUE, "0 0 60 94")}<i class="fis"></i></div>`);
   };
   const DT = 66; /* longueur à tirer avant que la racine lâche */
   document.addEventListener(
@@ -220,9 +222,12 @@
     if (!a || a.g !== "al") return;
     s.pk = Math.min(MAXC, pk(s) + 1);
     s.xp += 2;
+    /* l'exigeante d'à côté est soignée du même coup */
+    const M = (el.dataset.ex || "").split(",").filter(Boolean).map(Number).filter((k) => J.soigner(s, J.G(s).p.find((x) => x.k === k), t));
     suivant(s, t);
     J.ecrire(s);
     oublie();
+    M.forEach(G.merci);
     msg(T("Bien arrachée : +1 compost."));
     vole(svg(ALGUE, "0 0 60 94"), r.left, r.top, r.width, r.height, apres);
   }
@@ -247,7 +252,8 @@
       s.pk = Math.min(MAXC, pk(s) + n);
       s.xp += 3;
       let bt = null;
-      if (hash("bt" + x.e, id) < 1 / 3) {
+      J.soigner(s, x, t);
+      if (hash("bt" + x.e, id) < (J.ES[x.e].ca === 1 ? 1 / 2 : 1 / 3)) {
         bt = { e: x.e, a: 0, c: RARES[Math.floor(hash("bc" + x.e, id) * 3)], sd: 1000 + Math.floor(hash("bs", id) * 9000) };
         s.r.push(bt);
       }
@@ -307,6 +313,7 @@
     x.d = (x.d || 0) + 2 * H;
     x.b && (x.b -= 2 * H);
     s.xp += 1;
+    J.soigner(s, x, t);
     J.ecrire(s);
     const e1 = J.etape(x, t);
     COINJ.maj();
@@ -336,6 +343,15 @@
       b.animate([{ transform: "scale(.4)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: `translate(${F((Math.random() - 0.5) * 26)}px,${F(-50 - Math.random() * 60)}px) scale(1) rotate(160deg)`, opacity: 0 }], { duration: 800 + Math.random() * 500, delay: i * 40, fill: "backwards" }).onfinish = () => b.remove();
     }
   }
+  /* une exigeante contente : elle se redresse, avec des éclats */
+  G.merci = (k) => {
+    if (COINJ.calme()) return;
+    const v = $1(`#tank > .cj .cjp[data-k="${k}"] > svg > g`), g = v && v.style.transform;
+    v && v.animate([{ transform: g }, { transform: g + " scale(1.07,.95)" }, { transform: g + " scale(.97,1.07)" }, { transform: g }], { duration: 620, easing: "ease-in-out" });
+    paillettes(k);
+    son(784, 0.07);
+    setTimeout(() => son(988, 0.09), 90);
+  };
   function finMode(muet) {
     if (!mode) return;
     const bq = mode.m === "bq";

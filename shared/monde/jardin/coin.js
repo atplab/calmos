@@ -68,10 +68,10 @@
 
   /* ---------- plantes ---------- */
   /* gestes.js : prochain geste proposé, mode en cours (composter, bouquet) et feuille fanée d'une plante */
-  const GESTE = { propose: () => null, actif: () => null, toucher: () => !1, fanee: () => !1, feuille: () => "", scene: () => {}, retour: () => !1, partir: () => {} };
+  const GESTE = { propose: () => null, actif: () => null, toucher: () => !1, fanee: () => !1, feuille: () => "", scene: () => {}, retour: () => !1, partir: () => {}, merci: () => {} };
   const BULP = '<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><radialGradient id="cjp" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#bdf6ff" stop-opacity=".6"/><stop offset="1" stop-color="#4ab8ff" stop-opacity=".35"/></radialGradient></defs></svg>';
   /* ce qui change le dessin : étape, bulles, nuit ; et la taille, qui grandit doucement dans une étape */
-  const cle = (x, t) => [x.e, x.c || "", x.sd, J.etape(x, t), J.nbRec(x, t), nuit() ? 1 : 0, J.cueillie(x, t) ? 1 : 0, GESTE.fanee(x) ? 1 : 0].join("|");
+  const cle = (x, t) => [x.e, x.c || "", x.sd, J.etape(x, t), J.nbRec(x, t), nuit() ? 1 : 0, J.cueillie(x, t) ? 1 : 0, GESTE.fanee(x) ? 1 : 0, J.choyee(x, t) ? 1 : 0].join("|");
   const taille = (x, t) => {
     const e = J.etape(x, t), b = [0, 0.08, 0.3, 0.7, 1][e], h = [0.08, 0.3, 0.7, 1, 1][e];
     return e === 0 || e === 4 ? 1 : 0.82 + 0.18 * Math.min(1, (J.frac(x, t) - b) / (h - b));
@@ -80,6 +80,11 @@
     const sp = J.ES[x.e], e = J.etape(x, t), n = nuit(), tips = [], nr = J.nbRec(x, t);
     let g = D.plant(e === 0 ? "x" : sp.tp, 0, 0, 1, J.palette(x), e, { seed: x.sd, glow: (n || x.c === "lumi") && e >= 3, tips, nu: J.cueillie(x, t) });
     if (GESTE.fanee(x)) g += GESTE.feuille();
+    /* exigeante bien soignée : trois petits éclats autour d'elle */
+    if (J.choyee(x, t) && tips.length) {
+      const O = [...tips].sort((q, r) => q[0] - r[0]);
+      g += `<g class="cjch">${[[O[0], -12, 2, 1.6], [O[O.length >> 1], 7, -18, 2], [O[O.length - 1], 13, -5, 1.35]].map(([p, a, b, z], i) => `<path d="M0 -6C.7 -1.500 1.500 -.7 6 0 1.500 .7 .7 1.500 0 6 -.7 1.500 -1.500 .7 -6 0 -1.500 -.7 -.7 -1.500 0 -6Z" transform="translate(${F(p[0] + a)} ${F(p[1] + b)}) scale(${z})" style="animation-delay:${-i * 0.8}s"/>`).join("")}</g>`;
+    }
     if (nr) {
       /* 2 ou 3 grosses bulles, bien réparties sur les bouts de la plante */
       const O = [...tips].sort((q, r) => q[0] - r[0]), L = [...new Set((nr > 1 ? [0.5, 0.08, 0.92] : [0.3, 0.8]).map((u) => O[Math.round(u * (O.length - 1))]))].filter(Boolean);
@@ -90,7 +95,7 @@
   function noeud(x, t) {
     const P = PLAN.P[x.k], e = J.etape(x, t), sp = J.ES[x.e], z = taille(x, t), ht = Math.max(46, J.HT[sp.tp] * [0.25, 0.4, 0.65, 1, 1.05][e]) * P.sc, w = 70 * P.sc, nr = J.nbRec(x, t);
     const etat = nr ? T("des bulles à récolter") : e >= 4 ? T("en fleur") : T("fleurit dans {t}", { t: J.duree(J.floraison(x) - t) });
-    return `<div class="cjp${nr ? " rec" : ""}" data-id="${x.e}" data-k="${x.k}" data-a="cjp" data-v="${x.k}" data-c="${cle(x, t)}" role="button" tabindex="0" aria-label="${T(J.nomP(x))}, ${etat}" style="left:${F(P.x - w / 2)}px;top:${F(P.y - ht)}px;width:${F(w)}px;height:${F(ht + 9)}px;z-index:${P.i * 100 + 20 + (x.k % 5)}"><svg style="left:${F(w / 2)}px;top:${F(ht)}px;width:${F(10 * P.sc)}px;height:${F(10 * P.sc)}px;--d:${F(4.4 + (x.k % 5) * 0.6)}s" viewBox="0 0 10 10"><g style="transform:scale(${z.toFixed(3)})">${dessin(x, t)}</g></svg></div>`;
+    return `<div class="cjp${nr ? " rec" : ""}${sp.ca === 2 ? " exi" : ""}" data-id="${x.e}" data-k="${x.k}" data-a="cjp" data-v="${x.k}" data-c="${cle(x, t)}" role="button" tabindex="0" aria-label="${T(J.nomP(x))}, ${etat}" style="left:${F(P.x - w / 2)}px;top:${F(P.y - ht)}px;width:${F(w)}px;height:${F(ht + 9)}px;z-index:${P.i * 100 + 20 + (x.k % 5)}"><svg style="left:${F(w / 2)}px;top:${F(ht)}px;width:${F(10 * P.sc)}px;height:${F(10 * P.sc)}px;--d:${F(4.4 + (x.k % 5) * 0.6)}s" viewBox="0 0 10 10"><g style="transform:scale(${z.toFixed(3)})">${dessin(x, t)}</g></svg></div>`;
   }
   const trou = (k) => {
     const P = PLAN.P[k], w = 70 * P.sc;
@@ -224,7 +229,7 @@
       v.animate([{ transform: `translate(${x}px,${y}px) scale(.8)`, opacity: 1 }, { transform: `translate(${x + dx}px,${y - 74}px) scale(1.15)`, opacity: 1, offset: 0.45 }, { transform: `translate(${h.left + 18}px,${h.top + h.height / 2}px) scale(.7)`, opacity: 0.6 }], { duration: 1150 + i * 120 + n * 30, easing: "ease-in-out", fill: "both" }).onfinish = () => v.remove();
     });
   }
-  function recolter(k) {
+  function recolter(k, plus) {
     const r = J.recolter(k);
     if (!r) return !1;
     carte();
@@ -237,7 +242,7 @@
     } catch (e) {}
     maj();
     setTimeout(() => typeof chip === "function" && chip(), calme() ? 0 : 1100);
-    msg("+" + r.g + " 🫧");
+    msg("+" + r.g + " 🫧" + (plus ? " · " + T("moitié plus pendant 24 h") : ""));
     return !0;
   }
 
@@ -401,7 +406,10 @@
         jdaq: () => AQVUE.allerJ(0),
         cjp(k) {
           if (J.mode() !== null || GESTE.toucher(+k)) return;
-          recolter(k) || carte(carteK === +k ? null : +k);
+          /* une exigeante aime qu'on la touche : moitié plus de bulles pendant 24 h, dès cette récolte */
+          const v = J.visite(k);
+          v && GESTE.merci(+k);
+          recolter(k, v) || (v ? (maj(), carte(+k), msg(T("{nom} aime ta visite : moitié plus de bulles pendant 24 h.", { nom: T(J.nomP(J.G(J.lire()).p.find((x) => x.k === +k))) }))) : carte(carteK === +k ? null : +k));
         },
         cjsl: (k) => J.planter(k),
         cjb() {

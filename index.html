@@ -44035,6 +44035,15 @@ Object.assign(LANGUES.en.mots, {
   "Plus de compost : arrache une algue ou taille une plante.": "No compost left: pull out some seaweed or trim a plant.",
   "Le coquillage est vide : les algues arrachées et les feuilles coupées y deviennent du compost.": "The shell is empty: pulled seaweed and cut leaves turn into compost in it.",
   "Toutes tes plantes ont déjà ce qu’il leur faut.": "All your plants already have what they need.",
+  /* --- caractères (v2094) --- */
+  "Caractère": "Character", "Facile": "Easy", "Coquette": "Vain", "Exigeante": "Demanding",
+  "Facile : pousse sans qu’on s’en occupe.": "Easy: grows without any care.",
+  "Coquette : aime être taillée souvent, et donne plus de boutures de couleur rare.": "Vain: likes to be trimmed often, and gives more cuttings in rare colours.",
+  "Exigeante : aime une visite par jour, et donne alors moitié plus de bulles.": "Demanding: likes a visit a day, and then gives half as many bubbles again.",
+  "moitié plus pendant 24 h": "half as many again for 24 h",
+  "{nom} aime ta visite : moitié plus de bulles pendant 24 h.": "{nom} loves your visit: half as many bubbles again for 24 h.",
+  "Cette plante est <b>exigeante</b>. Touche-la une fois par jour : ses bulles augmentent de moitié pendant 24 h. Si tu l’oublies, elle ne perd rien.":
+    "This plant is <b>demanding</b>. Tap it once a day: it makes half as many bubbles again for 24 h. If you forget, it loses nothing.",
   /* --- bouquet --- */
   "Bouquet": "Bouquet", "{n} fleurs ouvertes": "{n} open flowers", "le bouquet": "the bouquet", "Ton bouquet": "Your bouquet", "Garder": "Keep", "Offrir": "Give",
   "Touche {n} plantes en fleur.": "Tap {n} plants in bloom.", "Touche encore une plante en fleur.": "Tap one more plant in bloom.",
@@ -123815,7 +123824,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2093 · gs1346";
+const APPV = "v2094 · gs1347";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -276178,6 +276187,27 @@ body.calm .cjsl i {
 .tank.aqov > .cj {
   visibility: hidden;
 }
+/* exigeante bien soignée : petits éclats qui scintillent */
+.cjch path {
+  fill: #fff6c8;
+  transform-box: fill-box;
+}
+.aqfs.aujardin .cjch {
+  animation: cjeclat 2.6s ease-in-out infinite alternate;
+}
+@keyframes cjeclat {
+  from {
+    opacity: 0.45;
+  }
+}
+body.calm .cjch {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cjch {
+    animation: none;
+  }
+}
 
 /* Les gestes du jardin (v2092) : algue à arracher, coquillage à compost, bouquet, et la grosse bulle de loupe.js. */
 /* ---------- l'algue ---------- */
@@ -276796,29 +276826,31 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
     lune: ["#e8fcff", "#a0e8ff", "#3a7ab8", "#ffffff"],
     arc: ["#ffe08a", "#ff6aa8", "#6a3ad8", "#a8fff0"],
   };
-  /* e : id, n : nom, tp : forme, pal, h : heures jusqu'à la floraison, p : prix en bulles, pa : palier de l'aquarium qui l'ouvre, nv et g : ancien niveau et ancien jardin (avant le 23 déc. 2026) */
+  /* ca : caractère (v2094, son idée du 23 déc.) : 0 facile, 1 coquette (taillée 3 fois plus souvent, 1 bouture rare sur 2 tailles au lieu de 3),
+     2 exigeante (les algues poussent surtout près d'elle ; touchée ou soignée dans les 24 h, ses bulles valent moitié plus). Sans visite, rien ne se perd.
+     e : id, n : nom, tp : forme, pal, h : heures jusqu'à la floraison, p : prix en bulles, pa : palier de l'aquarium qui l'ouvre, nv et g : ancien niveau et ancien jardin (avant le 23 déc. 2026) */
   const ESP = [
-    { e: "rubis", n: "Algue rubis", tp: "feuilles", pal: "rubis", h: 6, p: 40, pa: 1, nv: 1, s: "Feuilles rouges en étoile" },
-    { e: "laitue", n: "Laitue de mer", tp: "ruban", pal: "laitue", h: 8, p: 50, pa: 1, nv: 1, s: "Rubans verts qui ondulent" },
-    { e: "raisin", n: "Raisin de mer", tp: "bulbe", pal: "perle", h: 10, p: 70, pa: 1, nv: 1, s: "Petites perles vertes" },
-    { e: "champi", n: "Corail champignon", tp: "champi", pal: "champi", h: 12, p: 90, pa: 2, nv: 2, s: "Disques bleus empilés" },
-    { e: "anubias", n: "Anubias", tp: "feuilles", pal: "laitue", h: 16, p: 110, pa: 3, nv: 2, s: "Larges feuilles vertes" },
-    { e: "anemone", n: "Anémone", tp: "anemone", pal: "anemone", h: 20, p: 140, pa: 5, nv: 3, s: "Tentacules mauves" },
-    { e: "cabomba", n: "Cabomba", tp: "plume", pal: "perle", h: 24, p: 170, pa: 7, nv: 3, s: "Tiges en éventails légers" },
-    { e: "tube", n: "Éponge tube", tp: "tube", pal: "tube", h: 28, p: 200, pa: 9, nv: 4, s: "Tubes orange" },
-    { e: "fougere", n: "Fougère bleue", tp: "feuilles", pal: "bleu", h: 32, p: 230, pa: 13, nv: 5, s: "Frondes bleu nuit" },
-    { e: "posidonie", n: "Posidonie", tp: "ruban", pal: "bleu", h: 36, p: 260, pa: 18, nv: 6, s: "Grandes lames bleues" },
-    { e: "gorgone", n: "Gorgone", tp: "eventail", pal: "eventail", h: 42, p: 300, pa: 21, nv: 7, s: "Éventail corail qui fleurit" },
-    { e: "kelp", n: "Kelp doré", tp: "ruban", pal: "kelp", h: 48, p: 350, pa: 24, nv: 8, s: "Forêt de rubans dorés" },
-    { e: "plumerose", n: "Cabomba rose", tp: "plume", pal: "rubis", h: 30, p: 210, pa: 15, nv: 5, s: "Tiges roses légères" },
-    { e: "lilas", n: "Herbe lilas", tp: "ruban", pal: "lilas", h: 22, p: 150, pa: 11, nv: 4, s: "Rubans mauves" },
+    { e: "rubis", n: "Algue rubis", tp: "feuilles", pal: "rubis", h: 6, p: 40, pa: 1, nv: 1, ca: 1, s: "Feuilles rouges en étoile" },
+    { e: "laitue", n: "Laitue de mer", tp: "ruban", pal: "laitue", h: 8, p: 50, pa: 1, nv: 1, ca: 0, s: "Rubans verts qui ondulent" },
+    { e: "raisin", n: "Raisin de mer", tp: "bulbe", pal: "perle", h: 10, p: 70, pa: 1, nv: 1, ca: 0, s: "Petites perles vertes" },
+    { e: "champi", n: "Corail champignon", tp: "champi", pal: "champi", h: 12, p: 90, pa: 2, nv: 2, ca: 0, s: "Disques bleus empilés" },
+    { e: "anubias", n: "Anubias", tp: "feuilles", pal: "laitue", h: 16, p: 110, pa: 3, nv: 2, ca: 0, s: "Larges feuilles vertes" },
+    { e: "anemone", n: "Anémone", tp: "anemone", pal: "anemone", h: 20, p: 140, pa: 5, nv: 3, ca: 2, s: "Tentacules mauves" },
+    { e: "cabomba", n: "Cabomba", tp: "plume", pal: "perle", h: 24, p: 170, pa: 7, nv: 3, ca: 1, s: "Tiges en éventails légers" },
+    { e: "tube", n: "Éponge tube", tp: "tube", pal: "tube", h: 28, p: 200, pa: 9, nv: 4, ca: 0, s: "Tubes orange" },
+    { e: "fougere", n: "Fougère bleue", tp: "feuilles", pal: "bleu", h: 32, p: 230, pa: 13, nv: 5, ca: 0, s: "Frondes bleu nuit" },
+    { e: "posidonie", n: "Posidonie", tp: "ruban", pal: "bleu", h: 36, p: 260, pa: 18, nv: 6, ca: 0, s: "Grandes lames bleues" },
+    { e: "gorgone", n: "Gorgone", tp: "eventail", pal: "eventail", h: 42, p: 300, pa: 21, nv: 7, ca: 2, s: "Éventail corail qui fleurit" },
+    { e: "kelp", n: "Kelp doré", tp: "ruban", pal: "kelp", h: 48, p: 350, pa: 24, nv: 8, ca: 1, s: "Forêt de rubans dorés" },
+    { e: "plumerose", n: "Cabomba rose", tp: "plume", pal: "rubis", h: 30, p: 210, pa: 15, nv: 5, ca: 1, s: "Tiges roses légères" },
+    { e: "lilas", n: "Herbe lilas", tp: "ruban", pal: "lilas", h: 22, p: 150, pa: 11, nv: 4, ca: 1, s: "Rubans mauves" },
     /* plantes des anciens jardins kelp, grotte et récif */
-    { e: "kelpgeant", n: "Kelp géant", tp: "ruban", pal: "kelpg", h: 40, p: 320, pa: 27, nv: 5, g: "kelp", s: "Immenses rubans dorés" },
-    { e: "laminaire", n: "Laminaire", tp: "plume", pal: "kelp", h: 30, p: 240, pa: 30, nv: 6, g: "kelp", s: "Tiges brunes en éventail" },
-    { e: "champilune", n: "Champignon lune", tp: "champi", pal: "lune", h: 26, p: 260, pa: 33, nv: 9, g: "grotte", s: "Disques qui brillent" },
-    { e: "anemonelune", n: "Anémone de lune", tp: "anemone", pal: "lilas", h: 34, p: 300, pa: 37, nv: 10, g: "grotte", s: "Tentacules d’argent" },
-    { e: "arcenciel", n: "Gorgone arc-en-ciel", tp: "eventail", pal: "arc", h: 44, p: 380, pa: 41, nv: 13, g: "recif", s: "Branches de toutes les couleurs" },
-    { e: "table", n: "Corail table", tp: "champi", pal: "tube", h: 36, p: 340, pa: 45, nv: 14, g: "recif", s: "Grands plateaux orange" },
+    { e: "kelpgeant", n: "Kelp géant", tp: "ruban", pal: "kelpg", h: 40, p: 320, pa: 27, nv: 5, g: "kelp", ca: 1, s: "Immenses rubans dorés" },
+    { e: "laminaire", n: "Laminaire", tp: "plume", pal: "kelp", h: 30, p: 240, pa: 30, nv: 6, g: "kelp", ca: 0, s: "Tiges brunes en éventail" },
+    { e: "champilune", n: "Champignon lune", tp: "champi", pal: "lune", h: 26, p: 260, pa: 33, nv: 9, g: "grotte", ca: 0, s: "Disques qui brillent" },
+    { e: "anemonelune", n: "Anémone de lune", tp: "anemone", pal: "lilas", h: 34, p: 300, pa: 37, nv: 10, g: "grotte", ca: 2, s: "Tentacules d’argent" },
+    { e: "arcenciel", n: "Gorgone arc-en-ciel", tp: "eventail", pal: "arc", h: 44, p: 380, pa: 41, nv: 13, g: "recif", ca: 2, s: "Branches de toutes les couleurs" },
+    { e: "table", n: "Corail table", tp: "champi", pal: "tube", h: 36, p: 340, pa: 45, nv: 14, g: "recif", ca: 2, s: "Grands plateaux orange" },
   ];
   const ES = Object.fromEntries(ESP.map((x) => [x.e, x]));
   /* couleurs rares (étape 3) : x.c = "nacre" | "dore" | "lumi" */
@@ -276931,7 +276963,22 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
   };
   /* fleurs cueillies pour un bouquet : elles repoussent en 24 h (la plante, elle, ne change pas) */
   const cueillie = (x, t = Date.now()) => !!x.cu && t - x.cu < 24 * HEURE;
-  const gain = (x) => Math.max(2, Math.round(ES[x.e].p / 25));
+  /* exigeante visitée ou soignée depuis moins de 24 h (x.vi = heure de la visite) */
+  const JOURNEE = 24 * HEURE;
+  const choyee = (x, t = Date.now()) => ES[x.e].ca === 2 && !!x.vi && t - x.vi < JOURNEE;
+  const gain = (x, t) => Math.round(Math.max(2, Math.round(ES[x.e].p / 25)) * (choyee(x, t) ? 1.5 : 1));
+  /* s : état déjà lu (l'appelant l'écrit) ; rend vrai si le bonus commence */
+  const soigner = (s, x, t = Date.now()) => {
+    if (!x || ES[x.e].ca !== 2) return !1;
+    const neuf = !choyee(x, t);
+    if (neuf || t - x.vi > HEURE) (x.vi = t), s.xp++;
+    return neuf;
+  };
+  function visite(k) {
+    const s = lire(), x = G(s).p.find((y) => y.k === +k), v = x && x.vi, n = soigner(s, x);
+    x && x.vi !== v && ecrire(s);
+    return n;
+  }
   /* bulles qui attendent dans tout le jardin */
   const aPrendre = (s, t = Date.now()) => G(s).p.reduce((a, x) => a + nbRec(x, t) * gain(x), 0);
   /* ---------- migration de l'ancien jardin (une fois) ---------- */
@@ -277211,7 +277258,7 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
     ecrire(s);
     s.mg && delete s.mg;
   }
-  window.JD = { cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES, PAL, HT, ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter };
+  window.JD = { choyee, soigner, visite, cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES, PAL, HT, ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter };
 })();
 </script><script id="jdcj">/* Coin jardin (v2091, sa piste 2, choisie le 23 déc. 2026) : l'écran du jardin, à droite de l'aquarium.
    - .cj est posé dans #tank, juste après le bord droit (left: 100 %, un écran de large) : il bouge avec le bassin et la caméra 3D suit,
@@ -277283,10 +277330,10 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
 
   /* ---------- plantes ---------- */
   /* gestes.js : prochain geste proposé, mode en cours (composter, bouquet) et feuille fanée d'une plante */
-  const GESTE = { propose: () => null, actif: () => null, toucher: () => !1, fanee: () => !1, feuille: () => "", scene: () => {}, retour: () => !1, partir: () => {} };
+  const GESTE = { propose: () => null, actif: () => null, toucher: () => !1, fanee: () => !1, feuille: () => "", scene: () => {}, retour: () => !1, partir: () => {}, merci: () => {} };
   const BULP = '<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><radialGradient id="cjp" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#bdf6ff" stop-opacity=".6"/><stop offset="1" stop-color="#4ab8ff" stop-opacity=".35"/></radialGradient></defs></svg>';
   /* ce qui change le dessin : étape, bulles, nuit ; et la taille, qui grandit doucement dans une étape */
-  const cle = (x, t) => [x.e, x.c || "", x.sd, J.etape(x, t), J.nbRec(x, t), nuit() ? 1 : 0, J.cueillie(x, t) ? 1 : 0, GESTE.fanee(x) ? 1 : 0].join("|");
+  const cle = (x, t) => [x.e, x.c || "", x.sd, J.etape(x, t), J.nbRec(x, t), nuit() ? 1 : 0, J.cueillie(x, t) ? 1 : 0, GESTE.fanee(x) ? 1 : 0, J.choyee(x, t) ? 1 : 0].join("|");
   const taille = (x, t) => {
     const e = J.etape(x, t), b = [0, 0.08, 0.3, 0.7, 1][e], h = [0.08, 0.3, 0.7, 1, 1][e];
     return e === 0 || e === 4 ? 1 : 0.82 + 0.18 * Math.min(1, (J.frac(x, t) - b) / (h - b));
@@ -277295,6 +277342,11 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
     const sp = J.ES[x.e], e = J.etape(x, t), n = nuit(), tips = [], nr = J.nbRec(x, t);
     let g = D.plant(e === 0 ? "x" : sp.tp, 0, 0, 1, J.palette(x), e, { seed: x.sd, glow: (n || x.c === "lumi") && e >= 3, tips, nu: J.cueillie(x, t) });
     if (GESTE.fanee(x)) g += GESTE.feuille();
+    /* exigeante bien soignée : trois petits éclats autour d'elle */
+    if (J.choyee(x, t) && tips.length) {
+      const O = [...tips].sort((q, r) => q[0] - r[0]);
+      g += `<g class="cjch">${[[O[0], -12, 2, 1.6], [O[O.length >> 1], 7, -18, 2], [O[O.length - 1], 13, -5, 1.35]].map(([p, a, b, z], i) => `<path d="M0 -6C.7 -1.500 1.500 -.7 6 0 1.500 .7 .7 1.500 0 6 -.7 1.500 -1.500 .7 -6 0 -1.500 -.7 -.7 -1.500 0 -6Z" transform="translate(${F(p[0] + a)} ${F(p[1] + b)}) scale(${z})" style="animation-delay:${-i * 0.8}s"/>`).join("")}</g>`;
+    }
     if (nr) {
       /* 2 ou 3 grosses bulles, bien réparties sur les bouts de la plante */
       const O = [...tips].sort((q, r) => q[0] - r[0]), L = [...new Set((nr > 1 ? [0.5, 0.08, 0.92] : [0.3, 0.8]).map((u) => O[Math.round(u * (O.length - 1))]))].filter(Boolean);
@@ -277305,7 +277357,7 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
   function noeud(x, t) {
     const P = PLAN.P[x.k], e = J.etape(x, t), sp = J.ES[x.e], z = taille(x, t), ht = Math.max(46, J.HT[sp.tp] * [0.25, 0.4, 0.65, 1, 1.05][e]) * P.sc, w = 70 * P.sc, nr = J.nbRec(x, t);
     const etat = nr ? T("des bulles à récolter") : e >= 4 ? T("en fleur") : T("fleurit dans {t}", { t: J.duree(J.floraison(x) - t) });
-    return `<div class="cjp${nr ? " rec" : ""}" data-id="${x.e}" data-k="${x.k}" data-a="cjp" data-v="${x.k}" data-c="${cle(x, t)}" role="button" tabindex="0" aria-label="${T(J.nomP(x))}, ${etat}" style="left:${F(P.x - w / 2)}px;top:${F(P.y - ht)}px;width:${F(w)}px;height:${F(ht + 9)}px;z-index:${P.i * 100 + 20 + (x.k % 5)}"><svg style="left:${F(w / 2)}px;top:${F(ht)}px;width:${F(10 * P.sc)}px;height:${F(10 * P.sc)}px;--d:${F(4.4 + (x.k % 5) * 0.6)}s" viewBox="0 0 10 10"><g style="transform:scale(${z.toFixed(3)})">${dessin(x, t)}</g></svg></div>`;
+    return `<div class="cjp${nr ? " rec" : ""}${sp.ca === 2 ? " exi" : ""}" data-id="${x.e}" data-k="${x.k}" data-a="cjp" data-v="${x.k}" data-c="${cle(x, t)}" role="button" tabindex="0" aria-label="${T(J.nomP(x))}, ${etat}" style="left:${F(P.x - w / 2)}px;top:${F(P.y - ht)}px;width:${F(w)}px;height:${F(ht + 9)}px;z-index:${P.i * 100 + 20 + (x.k % 5)}"><svg style="left:${F(w / 2)}px;top:${F(ht)}px;width:${F(10 * P.sc)}px;height:${F(10 * P.sc)}px;--d:${F(4.4 + (x.k % 5) * 0.6)}s" viewBox="0 0 10 10"><g style="transform:scale(${z.toFixed(3)})">${dessin(x, t)}</g></svg></div>`;
   }
   const trou = (k) => {
     const P = PLAN.P[k], w = 70 * P.sc;
@@ -277439,7 +277491,7 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
       v.animate([{ transform: `translate(${x}px,${y}px) scale(.8)`, opacity: 1 }, { transform: `translate(${x + dx}px,${y - 74}px) scale(1.15)`, opacity: 1, offset: 0.45 }, { transform: `translate(${h.left + 18}px,${h.top + h.height / 2}px) scale(.7)`, opacity: 0.6 }], { duration: 1150 + i * 120 + n * 30, easing: "ease-in-out", fill: "both" }).onfinish = () => v.remove();
     });
   }
-  function recolter(k) {
+  function recolter(k, plus) {
     const r = J.recolter(k);
     if (!r) return !1;
     carte();
@@ -277452,7 +277504,7 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
     } catch (e) {}
     maj();
     setTimeout(() => typeof chip === "function" && chip(), calme() ? 0 : 1100);
-    msg("+" + r.g + " 🫧");
+    msg("+" + r.g + " 🫧" + (plus ? " · " + T("moitié plus pendant 24 h") : ""));
     return !0;
   }
 
@@ -277616,7 +277668,10 @@ function rocher(x, y, w, h, c = ['#8fa3b8', '#5c6f86', '#3c4a5e'], seed = 3) {
         jdaq: () => AQVUE.allerJ(0),
         cjp(k) {
           if (J.mode() !== null || GESTE.toucher(+k)) return;
-          recolter(k) || carte(carteK === +k ? null : +k);
+          /* une exigeante aime qu'on la touche : moitié plus de bulles pendant 24 h, dès cette récolte */
+          const v = J.visite(k);
+          v && GESTE.merci(+k);
+          recolter(k, v) || (v ? (maj(), carte(+k), msg(T("{nom} aime ta visite : moitié plus de bulles pendant 24 h.", { nom: T(J.nomP(J.G(J.lire()).p.find((x) => x.k === +k))) }))) : carte(carteK === +k ? null : +k));
         },
         cjsl: (k) => J.planter(k),
         cjb() {
@@ -278217,7 +278272,7 @@ window.BQJ = (() => {
 </script><script id="jdgj">/* Les gestes du jardin (v2092, « Les 5 », sa demande du 23 déc. 2026) : facultatifs, un seul proposé à la fois, rien ne meurt.
    1. planter pour vrai : loupe.js (appelé par JD.planter) ;
    2. désherber : une algue pousse entre deux places, on tire doucement dessus jusqu'à ce que la racine lâche ;
-   3. tailler : une plante en fleur a des feuilles fanées, on les coupe (loupe.js) ; 1 fois sur 3, une bouture de couleur rare ;
+   3. tailler : une plante en fleur a des feuilles fanées, on les coupe (loupe.js) ; 1 fois sur 3 (1 sur 2 pour une coquette), une bouture de couleur rare ;
    4. composter : algues et feuilles vont dans le gros coquillage de la barre ; 1 compost = 2 h de pousse en moins (ou des bulles
       2 h plus tôt si la plante est en fleur) ; on le glisse sur une plante, ou on touche le coquillage puis les plantes ;
    5. bouquet : 3 à 5 fleurs, pour l'aquarium ou un ami (bouquet.js) ; une fleur cueillie repousse en 24 h.
@@ -278287,7 +278342,9 @@ window.BQJ = (() => {
     if (!e || !P.length || t - e.t < IV) return null;
     if (e.n % 2) {
       const L = P.filter((x) => J.etape(x, t) >= 4 && FEUILLU.has(J.ES[x.e].tp));
-      if (L.length) return { g: "fa", x: L.reduce((a, b) => (hash(a.sd + a.e, e.t) <= hash(b.sd + b.e, e.t) ? a : b)) };
+      /* au hasard, mais une coquette a 3 fois plus de chances d'être choisie qu'une facile */
+      const sort = (x) => -Math.log(1 - hash(x.sd + x.e, e.t)) / [1, 3, 2][J.ES[x.e].ca];
+      if (L.length) return { g: "fa", x: L.reduce((a, b) => (sort(a) <= sort(b) ? a : b)) };
     }
     return { g: "al", id: e.t };
   }
@@ -278356,15 +278413,15 @@ window.BQJ = (() => {
     m && m.remove();
     if (!id) return;
     /* entre deux places d'un même rang, là où les voisines sont le moins hautes */
-    const R = [];
+    const R = [], pres = hash("ex", id) < 0.75; /* 3 fois sur 4, près d'une exigeante s'il y en a une */
     PL.P.forEach((p, k) => {
       const q = PL.P.map((o, i) => [o, i]).filter(([o]) => o.i === p.i && o.x > p.x).sort((u, v) => u[0].x - v[0].x)[0];
       if (!q) return;
-      const pris = [k, q[1]].filter((i) => J.G(s).p.some((x) => x.k === i)).length;
-      R.push({ x: (p.x + q[0].x) / 2, y: p.y, i: p.i, sc: p.sc, o: pris + hash("al" + k, id) });
+      const V = J.G(s).p.filter((x) => x.k === k || x.k === q[1]), ex = V.filter((x) => J.ES[x.e].ca === 2).map((x) => x.k);
+      R.push({ x: (p.x + q[0].x) / 2, y: p.y, i: p.i, sc: p.sc, ex, o: V.length + hash("al" + k, id) - (pres && ex.length ? 4 : 0) });
     });
     const p = R.sort((u, v) => u.o - v.o)[0], w = 60 * p.sc, h = 94 * p.sc;
-    c.insertAdjacentHTML("beforeend", `<div class="cjm${neuf && !COINJ.calme() ? " ne" : ""}" data-id="${id}" data-w="${PL.W.w},${PL.W.h}" data-a="cjm" role="button" tabindex="0" aria-label="${T("Une algue à arracher")}" style="left:${F(p.x - w / 2)}px;top:${F(p.y - 80 * p.sc)}px;width:${F(w)}px;height:${F(h)}px;z-index:${p.i * 100 + 56}">${svg(ALGUE, "0 0 60 94")}<i class="fis"></i></div>`);
+    c.insertAdjacentHTML("beforeend", `<div class="cjm${neuf && !COINJ.calme() ? " ne" : ""}" data-id="${id}" data-w="${PL.W.w},${PL.W.h}" data-ex="${p.ex.join()}" data-a="cjm" role="button" tabindex="0" aria-label="${T("Une algue à arracher")}" style="left:${F(p.x - w / 2)}px;top:${F(p.y - 80 * p.sc)}px;width:${F(w)}px;height:${F(h)}px;z-index:${p.i * 100 + 56}">${svg(ALGUE, "0 0 60 94")}<i class="fis"></i></div>`);
   };
   const DT = 66; /* longueur à tirer avant que la racine lâche */
   document.addEventListener(
@@ -278436,9 +278493,12 @@ window.BQJ = (() => {
     if (!a || a.g !== "al") return;
     s.pk = Math.min(MAXC, pk(s) + 1);
     s.xp += 2;
+    /* l'exigeante d'à côté est soignée du même coup */
+    const M = (el.dataset.ex || "").split(",").filter(Boolean).map(Number).filter((k) => J.soigner(s, J.G(s).p.find((x) => x.k === k), t));
     suivant(s, t);
     J.ecrire(s);
     oublie();
+    M.forEach(G.merci);
     msg(T("Bien arrachée : +1 compost."));
     vole(svg(ALGUE, "0 0 60 94"), r.left, r.top, r.width, r.height, apres);
   }
@@ -278463,7 +278523,8 @@ window.BQJ = (() => {
       s.pk = Math.min(MAXC, pk(s) + n);
       s.xp += 3;
       let bt = null;
-      if (hash("bt" + x.e, id) < 1 / 3) {
+      J.soigner(s, x, t);
+      if (hash("bt" + x.e, id) < (J.ES[x.e].ca === 1 ? 1 / 2 : 1 / 3)) {
         bt = { e: x.e, a: 0, c: RARES[Math.floor(hash("bc" + x.e, id) * 3)], sd: 1000 + Math.floor(hash("bs", id) * 9000) };
         s.r.push(bt);
       }
@@ -278523,6 +278584,7 @@ window.BQJ = (() => {
     x.d = (x.d || 0) + 2 * H;
     x.b && (x.b -= 2 * H);
     s.xp += 1;
+    J.soigner(s, x, t);
     J.ecrire(s);
     const e1 = J.etape(x, t);
     COINJ.maj();
@@ -278552,6 +278614,15 @@ window.BQJ = (() => {
       b.animate([{ transform: "scale(.4)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: `translate(${F((Math.random() - 0.5) * 26)}px,${F(-50 - Math.random() * 60)}px) scale(1) rotate(160deg)`, opacity: 0 }], { duration: 800 + Math.random() * 500, delay: i * 40, fill: "backwards" }).onfinish = () => b.remove();
     }
   }
+  /* une exigeante contente : elle se redresse, avec des éclats */
+  G.merci = (k) => {
+    if (COINJ.calme()) return;
+    const v = $1(`#tank > .cj .cjp[data-k="${k}"] > svg > g`), g = v && v.style.transform;
+    v && v.animate([{ transform: g }, { transform: g + " scale(1.07,.95)" }, { transform: g + " scale(.97,1.07)" }, { transform: g }], { duration: 620, easing: "ease-in-out" });
+    paillettes(k);
+    son(784, 0.07);
+    setTimeout(() => son(988, 0.09), 90);
+  };
   function finMode(muet) {
     if (!mode) return;
     const bq = mode.m === "bq";
@@ -278789,6 +278860,7 @@ window.BQJ = (() => {
   const HORLOGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#fff3d6" stroke="#c9775a" stroke-width="1.4"/><path d="M12 7v5l3 2" fill="none" stroke="#c9775a" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const esc2 = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const fleurit = (sp) => (sp.h < 24 ? sp.h + " h" : String(Math.round((sp.h / 24) * 10) / 10).replace(".", ",") + " j");
+  const CARA = [["Facile", "Facile : pousse sans qu’on s’en occupe."], ["Coquette", "Coquette : aime être taillée souvent, et donne plus de boutures de couleur rare."], ["Exigeante", "Exigeante : aime une visite par jour, et donne alors moitié plus de bulles."]];
   /* mode : "achat" (boutique) ou "voir" (plante) */
   function ouvrir(e, mode) {
     const sp = J.ES[e], F = PF[e] || {};
@@ -278799,7 +278871,7 @@ window.BQJ = (() => {
     nav && (nav.hidden = !0);
     const un = typeof UNL === "function" && UNL(), pr = J.prix ? J.prix(sp) : sp.p;
     const ligne = F.inv ? `<p class="aqadl">${ETOILE}<span><b>Née dans Calmos</b></span></p>` : F.l ? `<p class="aqadl">${GLOBE}<span><b>${esc2(F.l)}</b></span></p>` : "";
-    const cases = `<div class="aqadc"><div><small>Taille</small><b>${esc2(F.t || sp.s)}</b></div><div><small>Eau</small><b>${esc2(F.e || "De mer")}</b></div><div><small>Fleurit en</small><b>${esc2(fleurit(sp))}</b></div></div>`;
+    const cases = `<div class="aqadc"><div><small>Taille</small><b>${esc2(F.t || sp.s)}</b></div><div><small>Eau</small><b>${esc2(F.e || "De mer")}</b></div><div><small>Caractère</small><b>${CARA[sp.ca][0]}</b></div></div>`;
     const lib = J.libre(J.lire());
     const bas =
       mode === "achat"
@@ -278820,6 +278892,7 @@ window.BQJ = (() => {
       `<span class="aqadx">${HORLOGE}Fleurit en ${fleurit(sp)}</span><button class="aqadf" data-a="aqnc" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` +
       `<div class="aqadp"><button class="aqadhb" aria-label="Baisser la fiche pour observer"><i class="aqadh" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button><div class="aqadt"><h2 id="aqnt">${esc2(sp.n)}</h2>${F.la ? `<i class="aqadla">${esc2(F.la)}</i>` : ""}</div>${ligne}` +
       (F.d ? `<p class="aqadd">${esc2(F.d)}</p>` : "") +
+      `<p class="aqadd jdpca">${CARA[sp.ca][1]}</p>` +
       cases +
       bas +
       `</div></div>`;
@@ -278871,6 +278944,18 @@ window.BQJ = (() => {
         sel: ".cj .cjm",
         t: "Une <b>algue</b> a poussé dans ton jardin. Pose le doigt dessus et tire doucement vers le haut, jusqu’à ce que sa racine lâche. Rien ne presse, elle ne fait pas de mal.",
         pc: "Une <b>algue</b> a poussé dans ton jardin. Attrape-la avec la souris et tire doucement vers le haut, jusqu’à ce que sa racine lâche. Rien ne presse, elle ne fait pas de mal.",
+        btn: "Compris",
+        end: 1,
+      },
+    ],
+  });
+  TJ.ajouter("jardin-visite", {
+    ecran: () => libre() && TJ.vu("jardin") >= 3 && !!q(".cj .cjp.exi"),
+    garde,
+    etapes: [
+      {
+        sel: ".cj .cjp.exi",
+        t: "Cette plante est <b>exigeante</b>. Touche-la une fois par jour : ses bulles augmentent de moitié pendant 24 h. Si tu l’oublies, elle ne perd rien.",
         btn: "Compris",
         end: 1,
       },

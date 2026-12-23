@@ -28,29 +28,31 @@
     lune: ["#e8fcff", "#a0e8ff", "#3a7ab8", "#ffffff"],
     arc: ["#ffe08a", "#ff6aa8", "#6a3ad8", "#a8fff0"],
   };
-  /* e : id, n : nom, tp : forme, pal, h : heures jusqu'à la floraison, p : prix en bulles, pa : palier de l'aquarium qui l'ouvre, nv et g : ancien niveau et ancien jardin (avant le 23 déc. 2026) */
+  /* ca : caractère (v2094, son idée du 23 déc.) : 0 facile, 1 coquette (taillée 3 fois plus souvent, 1 bouture rare sur 2 tailles au lieu de 3),
+     2 exigeante (les algues poussent surtout près d'elle ; touchée ou soignée dans les 24 h, ses bulles valent moitié plus). Sans visite, rien ne se perd.
+     e : id, n : nom, tp : forme, pal, h : heures jusqu'à la floraison, p : prix en bulles, pa : palier de l'aquarium qui l'ouvre, nv et g : ancien niveau et ancien jardin (avant le 23 déc. 2026) */
   const ESP = [
-    { e: "rubis", n: "Algue rubis", tp: "feuilles", pal: "rubis", h: 6, p: 40, pa: 1, nv: 1, s: "Feuilles rouges en étoile" },
-    { e: "laitue", n: "Laitue de mer", tp: "ruban", pal: "laitue", h: 8, p: 50, pa: 1, nv: 1, s: "Rubans verts qui ondulent" },
-    { e: "raisin", n: "Raisin de mer", tp: "bulbe", pal: "perle", h: 10, p: 70, pa: 1, nv: 1, s: "Petites perles vertes" },
-    { e: "champi", n: "Corail champignon", tp: "champi", pal: "champi", h: 12, p: 90, pa: 2, nv: 2, s: "Disques bleus empilés" },
-    { e: "anubias", n: "Anubias", tp: "feuilles", pal: "laitue", h: 16, p: 110, pa: 3, nv: 2, s: "Larges feuilles vertes" },
-    { e: "anemone", n: "Anémone", tp: "anemone", pal: "anemone", h: 20, p: 140, pa: 5, nv: 3, s: "Tentacules mauves" },
-    { e: "cabomba", n: "Cabomba", tp: "plume", pal: "perle", h: 24, p: 170, pa: 7, nv: 3, s: "Tiges en éventails légers" },
-    { e: "tube", n: "Éponge tube", tp: "tube", pal: "tube", h: 28, p: 200, pa: 9, nv: 4, s: "Tubes orange" },
-    { e: "fougere", n: "Fougère bleue", tp: "feuilles", pal: "bleu", h: 32, p: 230, pa: 13, nv: 5, s: "Frondes bleu nuit" },
-    { e: "posidonie", n: "Posidonie", tp: "ruban", pal: "bleu", h: 36, p: 260, pa: 18, nv: 6, s: "Grandes lames bleues" },
-    { e: "gorgone", n: "Gorgone", tp: "eventail", pal: "eventail", h: 42, p: 300, pa: 21, nv: 7, s: "Éventail corail qui fleurit" },
-    { e: "kelp", n: "Kelp doré", tp: "ruban", pal: "kelp", h: 48, p: 350, pa: 24, nv: 8, s: "Forêt de rubans dorés" },
-    { e: "plumerose", n: "Cabomba rose", tp: "plume", pal: "rubis", h: 30, p: 210, pa: 15, nv: 5, s: "Tiges roses légères" },
-    { e: "lilas", n: "Herbe lilas", tp: "ruban", pal: "lilas", h: 22, p: 150, pa: 11, nv: 4, s: "Rubans mauves" },
+    { e: "rubis", n: "Algue rubis", tp: "feuilles", pal: "rubis", h: 6, p: 40, pa: 1, nv: 1, ca: 1, s: "Feuilles rouges en étoile" },
+    { e: "laitue", n: "Laitue de mer", tp: "ruban", pal: "laitue", h: 8, p: 50, pa: 1, nv: 1, ca: 0, s: "Rubans verts qui ondulent" },
+    { e: "raisin", n: "Raisin de mer", tp: "bulbe", pal: "perle", h: 10, p: 70, pa: 1, nv: 1, ca: 0, s: "Petites perles vertes" },
+    { e: "champi", n: "Corail champignon", tp: "champi", pal: "champi", h: 12, p: 90, pa: 2, nv: 2, ca: 0, s: "Disques bleus empilés" },
+    { e: "anubias", n: "Anubias", tp: "feuilles", pal: "laitue", h: 16, p: 110, pa: 3, nv: 2, ca: 0, s: "Larges feuilles vertes" },
+    { e: "anemone", n: "Anémone", tp: "anemone", pal: "anemone", h: 20, p: 140, pa: 5, nv: 3, ca: 2, s: "Tentacules mauves" },
+    { e: "cabomba", n: "Cabomba", tp: "plume", pal: "perle", h: 24, p: 170, pa: 7, nv: 3, ca: 1, s: "Tiges en éventails légers" },
+    { e: "tube", n: "Éponge tube", tp: "tube", pal: "tube", h: 28, p: 200, pa: 9, nv: 4, ca: 0, s: "Tubes orange" },
+    { e: "fougere", n: "Fougère bleue", tp: "feuilles", pal: "bleu", h: 32, p: 230, pa: 13, nv: 5, ca: 0, s: "Frondes bleu nuit" },
+    { e: "posidonie", n: "Posidonie", tp: "ruban", pal: "bleu", h: 36, p: 260, pa: 18, nv: 6, ca: 0, s: "Grandes lames bleues" },
+    { e: "gorgone", n: "Gorgone", tp: "eventail", pal: "eventail", h: 42, p: 300, pa: 21, nv: 7, ca: 2, s: "Éventail corail qui fleurit" },
+    { e: "kelp", n: "Kelp doré", tp: "ruban", pal: "kelp", h: 48, p: 350, pa: 24, nv: 8, ca: 1, s: "Forêt de rubans dorés" },
+    { e: "plumerose", n: "Cabomba rose", tp: "plume", pal: "rubis", h: 30, p: 210, pa: 15, nv: 5, ca: 1, s: "Tiges roses légères" },
+    { e: "lilas", n: "Herbe lilas", tp: "ruban", pal: "lilas", h: 22, p: 150, pa: 11, nv: 4, ca: 1, s: "Rubans mauves" },
     /* plantes des anciens jardins kelp, grotte et récif */
-    { e: "kelpgeant", n: "Kelp géant", tp: "ruban", pal: "kelpg", h: 40, p: 320, pa: 27, nv: 5, g: "kelp", s: "Immenses rubans dorés" },
-    { e: "laminaire", n: "Laminaire", tp: "plume", pal: "kelp", h: 30, p: 240, pa: 30, nv: 6, g: "kelp", s: "Tiges brunes en éventail" },
-    { e: "champilune", n: "Champignon lune", tp: "champi", pal: "lune", h: 26, p: 260, pa: 33, nv: 9, g: "grotte", s: "Disques qui brillent" },
-    { e: "anemonelune", n: "Anémone de lune", tp: "anemone", pal: "lilas", h: 34, p: 300, pa: 37, nv: 10, g: "grotte", s: "Tentacules d’argent" },
-    { e: "arcenciel", n: "Gorgone arc-en-ciel", tp: "eventail", pal: "arc", h: 44, p: 380, pa: 41, nv: 13, g: "recif", s: "Branches de toutes les couleurs" },
-    { e: "table", n: "Corail table", tp: "champi", pal: "tube", h: 36, p: 340, pa: 45, nv: 14, g: "recif", s: "Grands plateaux orange" },
+    { e: "kelpgeant", n: "Kelp géant", tp: "ruban", pal: "kelpg", h: 40, p: 320, pa: 27, nv: 5, g: "kelp", ca: 1, s: "Immenses rubans dorés" },
+    { e: "laminaire", n: "Laminaire", tp: "plume", pal: "kelp", h: 30, p: 240, pa: 30, nv: 6, g: "kelp", ca: 0, s: "Tiges brunes en éventail" },
+    { e: "champilune", n: "Champignon lune", tp: "champi", pal: "lune", h: 26, p: 260, pa: 33, nv: 9, g: "grotte", ca: 0, s: "Disques qui brillent" },
+    { e: "anemonelune", n: "Anémone de lune", tp: "anemone", pal: "lilas", h: 34, p: 300, pa: 37, nv: 10, g: "grotte", ca: 2, s: "Tentacules d’argent" },
+    { e: "arcenciel", n: "Gorgone arc-en-ciel", tp: "eventail", pal: "arc", h: 44, p: 380, pa: 41, nv: 13, g: "recif", ca: 2, s: "Branches de toutes les couleurs" },
+    { e: "table", n: "Corail table", tp: "champi", pal: "tube", h: 36, p: 340, pa: 45, nv: 14, g: "recif", ca: 2, s: "Grands plateaux orange" },
   ];
   const ES = Object.fromEntries(ESP.map((x) => [x.e, x]));
   /* couleurs rares (étape 3) : x.c = "nacre" | "dore" | "lumi" */
@@ -163,7 +165,22 @@
   };
   /* fleurs cueillies pour un bouquet : elles repoussent en 24 h (la plante, elle, ne change pas) */
   const cueillie = (x, t = Date.now()) => !!x.cu && t - x.cu < 24 * HEURE;
-  const gain = (x) => Math.max(2, Math.round(ES[x.e].p / 25));
+  /* exigeante visitée ou soignée depuis moins de 24 h (x.vi = heure de la visite) */
+  const JOURNEE = 24 * HEURE;
+  const choyee = (x, t = Date.now()) => ES[x.e].ca === 2 && !!x.vi && t - x.vi < JOURNEE;
+  const gain = (x, t) => Math.round(Math.max(2, Math.round(ES[x.e].p / 25)) * (choyee(x, t) ? 1.5 : 1));
+  /* s : état déjà lu (l'appelant l'écrit) ; rend vrai si le bonus commence */
+  const soigner = (s, x, t = Date.now()) => {
+    if (!x || ES[x.e].ca !== 2) return !1;
+    const neuf = !choyee(x, t);
+    if (neuf || t - x.vi > HEURE) (x.vi = t), s.xp++;
+    return neuf;
+  };
+  function visite(k) {
+    const s = lire(), x = G(s).p.find((y) => y.k === +k), v = x && x.vi, n = soigner(s, x);
+    x && x.vi !== v && ecrire(s);
+    return n;
+  }
   /* bulles qui attendent dans tout le jardin */
   const aPrendre = (s, t = Date.now()) => G(s).p.reduce((a, x) => a + nbRec(x, t) * gain(x), 0);
   /* ---------- migration de l'ancien jardin (une fois) ---------- */
@@ -443,5 +460,5 @@
     ecrire(s);
     s.mg && delete s.mg;
   }
-  window.JD = { cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES, PAL, HT, ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter };
+  window.JD = { choyee, soigner, visite, cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES, PAL, HT, ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter };
 })();

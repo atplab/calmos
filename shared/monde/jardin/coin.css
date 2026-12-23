@@ -193,3 +193,24 @@ body.calm .cjsl i {
 .tank.aqov > .cj {
   visibility: hidden;
 }
+/* exigeante bien soignée : petits éclats qui scintillent */
+.cjch path {
+  fill: #fff6c8;
+  transform-box: fill-box;
+}
+.aqfs.aujardin .cjch {
+  animation: cjeclat 2.6s ease-in-out infinite alternate;
+}
+@keyframes cjeclat {
+  from {
+    opacity: 0.45;
+  }
+}
+body.calm .cjch {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cjch {
+    animation: none;
+  }
+}

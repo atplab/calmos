@@ -36,6 +36,15 @@ Object.assign(LANGUES.en.mots, {
   "Plus de compost : arrache une algue ou taille une plante.": "No compost left: pull out some seaweed or trim a plant.",
   "Le coquillage est vide : les algues arrachées et les feuilles coupées y deviennent du compost.": "The shell is empty: pulled seaweed and cut leaves turn into compost in it.",
   "Toutes tes plantes ont déjà ce qu’il leur faut.": "All your plants already have what they need.",
+  /* --- caractères (v2094) --- */
+  "Caractère": "Character", "Facile": "Easy", "Coquette": "Vain", "Exigeante": "Demanding",
+  "Facile : pousse sans qu’on s’en occupe.": "Easy: grows without any care.",
+  "Coquette : aime être taillée souvent, et donne plus de boutures de couleur rare.": "Vain: likes to be trimmed often, and gives more cuttings in rare colours.",
+  "Exigeante : aime une visite par jour, et donne alors moitié plus de bulles.": "Demanding: likes a visit a day, and then gives half as many bubbles again.",
+  "moitié plus pendant 24 h": "half as many again for 24 h",
+  "{nom} aime ta visite : moitié plus de bulles pendant 24 h.": "{nom} loves your visit: half as many bubbles again for 24 h.",
+  "Cette plante est <b>exigeante</b>. Touche-la une fois par jour : ses bulles augmentent de moitié pendant 24 h. Si tu l’oublies, elle ne perd rien.":
+    "This plant is <b>demanding</b>. Tap it once a day: it makes half as many bubbles again for 24 h. If you forget, it loses nothing.",
   /* --- bouquet --- */
   "Bouquet": "Bouquet", "{n} fleurs ouvertes": "{n} open flowers", "le bouquet": "the bouquet", "Ton bouquet": "Your bouquet", "Garder": "Keep", "Offrir": "Give",
   "Touche {n} plantes en fleur.": "Tap {n} plants in bloom.", "Touche encore une plante en fleur.": "Tap one more plant in bloom.",
