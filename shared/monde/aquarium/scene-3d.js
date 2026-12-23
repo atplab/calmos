@@ -1840,6 +1840,9 @@ const AQ3 = (() => {
       fe && fenRO.observe(fe);
     }
     t.classList.add("g3");
+    /* bassin redessiné (aquaRefresh) alors que la 3D était déjà là : pas de nouveau fondu. La classe est posée AVANT les canvas :
+       après, fit() avait déjà fait calculer leur opacité à 0 et le décor s'éteignait puis revenait en 0,6 s (v2085) */
+    on && t.classList.add("g3on");
     t.prepend(tint);
     t.prepend(cvB);
     t.insertBefore(cvF, t.querySelector(".aqm-haze"));
@@ -1857,8 +1860,7 @@ const AQ3 = (() => {
     jour = -1;
     lumiere();
     dirtyB = 1;
-    /* bassin redessiné (aquaRefresh) alors que la 3D était déjà là : pas de nouveau fondu */
-    on ? t.classList.add("g3on") : requestAnimationFrame(() => t.classList.add("g3on"));
+    on || requestAnimationFrame(() => t.classList.add("g3on"));
   }
   function start(on) {
     const t = document.getElementById("tank");

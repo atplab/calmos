@@ -1,7 +1,8 @@
 /* Vue de l'aquarium (refonte étape 4, partie 2) : bassins plus grands que l'écran, deux niveaux de zoom, déplacement.
    - AQVUE.taille() = [largeur, hauteur] du bassin ouvert en écrans (Aquarium 1 = 1 × 1).
    - #tank (classe aqv) = le bassin entier, posé en translate + scale ; les calques collés à la vitre (canvas 3D, voile,
-     vitre sale, ondes…) sont recalés sur la fenêtre visible par --fx/--fy/--fw/--fh. La caméra 3D suit (AQ3.vue()).
+     vitre sale, ondes…) sont recalés sur la fenêtre visible par --fx/--fy et l'échelle inverse --fi, à taille constante
+     (--vw/--vh = la fenêtre). La caméra 3D suit (AQ3.vue()).
    - Vue normale (s = 1) : un doigt déplace la vue (deux doigts pendant le nettoyage) ; en placement, la vue défile près
      des bords. Vue d'ensemble : tout le bassin, rien à toucher. Pincer ou toucher deux fois pour passer de l'une à l'autre.
    - Mouvements amortis ; en mode calme, fondu au lieu du mouvement. */
@@ -46,7 +47,7 @@
       wcx = W / 2 + v.ox * F.w, wcy = H - F.h / 2 - v.oy * F.h,
       tx = F.w / 2 - v.s * wcx, ty = F.h / 2 - v.s * wcy;
     return {
-      css: `left:0;top:0;right:auto;bottom:auto;width:${W}px;height:${H}px;transform-origin:0 0;transform:translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${v.s.toFixed(4)});--fx:${(-tx / v.s).toFixed(1)}px;--fy:${(-ty / v.s).toFixed(1)}px;--fw:${(F.w / v.s).toFixed(1)}px;--fh:${(F.h / v.s).toFixed(1)}px;`,
+      css: `left:0;top:0;right:auto;bottom:auto;width:${W}px;height:${H}px;transform-origin:0 0;transform:translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${v.s.toFixed(4)});--fx:${(-tx / v.s).toFixed(1)}px;--fy:${(-ty / v.s).toFixed(1)}px;--fi:${(1 / +v.s.toFixed(4)).toFixed(6)};--vw:${F.w}px;--vh:${F.h}px;`,
       ratio: W / H,
     };
   }
@@ -55,7 +56,7 @@
     if (!t) return;
     const F = fen(t), y = style(F);
     t.classList.add("aqv");
-    t.style.cssText = t.style.cssText.replace(/left:[^;]*;top:[^;]*;right:auto;bottom:auto;width:[^;]*;height:[^;]*;transform-origin:[^;]*;transform:[^;]*;--fx:[^;]*;--fy:[^;]*;--fw:[^;]*;--fh:[^;]*;/, "") + y.css;
+    t.style.cssText = t.style.cssText.replace(/left:[^;]*;top:[^;]*;right:auto;bottom:auto;width:[^;]*;height:[^;]*;transform-origin:[^;]*;transform:[^;]*;--fx:[^;]*;--fy:[^;]*;--fi:[^;]*;--vw:[^;]*;--vh:[^;]*;/, "") + y.css;
     t.classList.toggle("aqov", S().z === 1);
     document.body.classList.toggle("aqovw", S().z === 1 && !!t.closest(".aqfs"));
     typeof AQ3 !== "undefined" && AQ3.vue && AQ3.vue();
@@ -107,10 +108,20 @@
     };
     anim = requestAnimationFrame(pas);
   }
+  let ovT = 0;
+  const sansMsg = () => {
+    const m = $("#m-aq");
+    m && (m.textContent = "");
+  };
   function zoom(z) {
     const v = S();
     if (v.z === z) return;
-    const [, sy] = taille();
+    const [, sy] = taille(), B = document.body;
+    /* l'interface part et revient en fondu, tout ensemble ; un message déjà lu ne revient pas avec elle */
+    B.classList.add("aqovt");
+    clearTimeout(ovT);
+    ovT = setTimeout(() => (B.classList.remove("aqovt"), S().z && sansMsg()), 700);
+    z || sansMsg();
     if (z === 1) (v.n = { ox: v.ox, oy: v.oy }), (v.z = 1), vers({ ox: 0, oy: (sy - 1) / 2, s: sOv() });
     else (v.z = 0), vers(Object.assign({ s: 1 }, v.n || { ox: 0, oy: 0 }));
     try {
@@ -282,14 +293,22 @@
 .tank.aqv{will-change:transform}
 .tank.aqv.g3{overflow:visible;background:transparent}
 .aqfs:has(.tank.aqv){background:#0d3552;overflow:hidden}
-.tank.aqv>.aq3,.tank.aqv>.aq3t,.tank.aqv>.a3l,.tank.aqv>.a3fen,.tank.aqv>.aqm-haze,.tank.aqv>.aqstw,.tank.aqv>.sky,.tank.aqv>.rays,.tank.aqv>.skn{inset:auto;left:0!important;top:0!important;translate:var(--fx,0px) var(--fy,0px);will-change:translate;width:var(--fw,100%)!important;height:var(--fh,100%)!important;right:auto!important;bottom:auto!important}
+.tank.aqv>.aq3,.tank.aqv>.aq3t,.tank.aqv>.a3l,.tank.aqv>.a3fen,.tank.aqv>.aqm-haze,.tank.aqv>.aqstw,.tank.aqv>.sky,.tank.aqv>.rays,.tank.aqv>.skn{inset:auto;left:0!important;top:0!important;translate:var(--fx,0px) var(--fy,0px);scale:var(--fi,1);transform-origin:0 0;will-change:translate,scale;width:var(--vw,100%)!important;height:var(--vh,100%)!important;right:auto!important;bottom:auto!important}
 .tank>.a3fen{position:absolute;inset:0;z-index:7;pointer-events:none}
 .a3fen>.a3q{pointer-events:auto}
 .tank.aqov .pl,.tank.aqov .dc.lgo{pointer-events:none}
-body.aqovw .aqfs>:not(.tank):not(script):not(style){opacity:0;pointer-events:none;transition:opacity .35s}
+/* v2085 : clignotement au retour de la vue d'ensemble (vidéo du 23 déc.). Deux causes, même règle : pendant et à la fin d'une
+   animation, aucun calque ne doit être créé, supprimé ni changer de taille, sinon le téléphone montre un trou quelques images.
+   1. les voiles collés à la vitre changeaient de largeur et de hauteur à chaque image (bande bleue) → taille fixe, échelle inverse ;
+   2. la barre de navigation perdait son calque à la fin de sa transition (elle disparaissait 3 images) → calque gardé au Bassin. */
+.aqfs>:is(.aqhd,.aqvg,.aqst,.m,.aqbar,.aqedb){will-change:opacity}
+body.aqovt .aqfs>:is(.aqhd,.aqvg,.aqst,.m,.aqbar,.aqedb){transition:opacity .35s ease}
+body.aqovw .aqfs>:not(.tank):not(script):not(style){opacity:0;pointer-events:none}
 body.aqovw .aqhd,body.aqovw .aqbar{opacity:0!important;pointer-events:none!important}
+body.aqovw .aqvg button{pointer-events:none}
 /* vue d'ensemble : la barre de navigation descend et disparaît (double toucher ou pincer pour revenir) */
 #nav{transition:transform .35s ease,opacity .35s ease}
+body:has(.aqfs) #nav{will-change:transform,opacity}
 body.aqovw #nav{transform:translateY(110%)!important;opacity:0;pointer-events:none}
 body.calm.aqovw #nav{transform:none!important}
 /* tous les gestes du bassin sont gérés ici (glisser, pincer, déplacer un décor) : sans ça, le téléphone

@@ -59,6 +59,7 @@ body:has(.aqcs.on) .aqfs .aqhd {
   overflow: visible;
 }
 .aqch {
+  will-change: rotate; /* calque gardé : la flèche tourne sans en créer un (v2085) */
   flex: none;
   display: grid;
   place-items: center;
