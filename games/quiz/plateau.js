@@ -265,13 +265,17 @@ const FOULEF = (() => {
   /* taille fixe pour l’explication, la question et chaque réponse : rien ne bouge quand on répond ;
      un texte trop long rapetisse un peu pour tenir dans sa place */
   const ajuste = (el, min) => {
-    el.style.fontSize = "";
+    el.style.fontSize = el.style.overflowWrap = "";
     let f = parseFloat(getComputedStyle(el).fontSize),
       n = 0;
-    while (el.scrollHeight > el.clientHeight + 1 && f > min && n++ < 24) {
+    /* réponses : un mot plus large que son bouton (« Les mousquetaires ») rapetisse aussi, au lieu d’être coupé au bord */
+    const rep = !!el.closest(".x-rep"),
+      large = () => rep && el.scrollWidth > el.clientWidth;
+    while ((el.scrollHeight > el.clientHeight + 1 || large()) && f > min && n++ < 24) {
       f -= 0.5;
       el.style.fontSize = f + "px";
     }
+    large() && (el.style.overflowWrap = "anywhere");
   };
   const ajusteTout = () => {
     document.querySelectorAll(".qzp .x-dit .qz-q,.qzp .x-dit .x-res").forEach((e) => ajuste(e, 11));

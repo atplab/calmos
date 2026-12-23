@@ -2260,6 +2260,8 @@ Object.assign(LANGUES.en.mots, {
   "Indices : dans Cuisine et Labyrinthe, revoir le même indice ne coûte plus de bulles.": "Hints: in Kitchen and Maze, seeing the same hint again no longer costs bubbles.",
   "Mot du jour : si la page est ouverte à minuit, un petit message annonce le nouveau mot.": "Word of the day: if the page is open at midnight, a small message announces the new word.",
   "Sur Android, la touche Retour ferme d’abord la fenêtre ouverte, sans quitter ton jeu ni ton jardin.": "On Android, the Back button now closes the open window first, without leaving your game or your garden.",
+  "Quiz : 406 nouvelles questions ! 22 sujets en ont maintenant 60 chacun, et tu peux jouer 60 parties de « Qui veut gagner des bulles ? » sans revoir la même. Ta progression reste là.":
+    "Quiz: 406 new questions! 22 topics now have 60 each, and you can play 60 games of “Who Wants to Win Bubbles?” without seeing the same one twice. Your progress is kept.",
   "Les cadeaux et la visite de Noël s’ouvrent à l’accueil, plus jamais en pleine partie.": "Gifts and the Christmas tour now open on the home page, never in the middle of a game.",
   "Fusion à gogo : le bouton des contrôles explique maintenant ce qu’il change.": "Merge Galore: the controls button now explains what it changes.",
   "Nouveau jour, nouveau mot": "New day, new word",
