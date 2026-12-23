@@ -15,4 +15,27 @@ Object.assign(LANGUES.en.mots, {
   "Rouge, en bas : la souris. Bleu, en haut : les flèches du clavier.": "Red, at the bottom: the mouse. Blue, at the top: the arrow keys.",
   "Clique sur la table pour viser et affine avec la molette. Tiens Espace pour doser la force, puis relâche (ou tire la queue, à gauche).":
     "Click the table to aim and fine-tune with the wheel. Hold Space to set the power, then let go (or pull the cue, on the left).",
+  // tutoriels (textes coupés aux balises)
+  "Vise avec la souris, puis": "Aim with the mouse, then", "clique": "click",
+  ": la balle part ! Au clavier : les flèches, puis Espace.": ": the ball is off! On the keyboard: arrow keys, then Space.",
+  "suit ta souris, sans cliquer (ou les flèches).": "follows your mouse, no clicking (or use the arrow keys).",
+  "Zeni suit ta souris, sans cliquer (ou les flèches), et": "Zeni follows your mouse, no clicking (or use the arrow keys), and",
+  ". Clique pour commencer.": ". Click to start.", "Clique pour commencer : Zeni": "Click to start: Zeni", "nage vers ta souris": "swims toward your mouse",
+  ". Au clavier, les flèches.": ". On the keyboard, use the arrow keys.",
+  "Bouge la souris : ton maillet": "Move the mouse: your", "la suit, sans cliquer. Frappe le palet !": "mallet follows it, no clicking. Hit the puck!",
+  "Bouge la souris : ton poisson nage": "Move the mouse: your fish swims", "vers elle": "toward it",
+  ", sans cliquer. Au clavier, les flèches.": ", no clicking. On the keyboard, use the arrow keys.",
+  "déplacent la pièce. À la souris : glisse à gauche ou à droite.": "move the piece. With the mouse: drag left or right.",
+  "la fait tourner. À la souris : clique.": "rotates it. With the mouse: click.", "garde la pièce pour plus tard.": "saves the piece for later.",
+  "encore pour l’échanger.": "again to swap it.", "Clique sur une bille pour": "Click a ball to", "viser": "aim",
+  "Tourne la": "Turn the", "molette": "wheel", "de ta souris (ou ← →) : la visée se règle au millimètre.": "of your mouse (or ← →) to fine-tune your aim.",
+  "Tiens": "Hold", "pour doser la force, puis relâche : la blanche part ! (Ou tire la jauge vers le bas.)": "to set the power, then let go: the cue ball is off! (Or pull the gauge down.)",
+  "Clique sur le lac pour": "Click the lake to", "lancer": "cast", "ta ligne, ou appuie sur": "your line, or press",
+  "Clique vite, ou appuie sur Espace, pour ferrer.": "Click fast, or press Space, to set the hook.",
+  "Maintiens": "Hold", "Espace (ou le bouton) pour remonter. Quand le poisson": "Space (or the button) to reel in. When the fish", "tire": "pulls",
+  "Écris le mot avec ton clavier : la main te montre chaque lettre.": "Type the word on your keyboard: the hand shows you each letter.",
+  "Glisse la souris de lettre en lettre comme la main, puis": "Drag the mouse from letter to letter like the hand, then",
+  ". Ou écris le mot au clavier, puis Entrée.": ". Or type the word, then press Enter.",
+  "Sur ordinateur, tu peux aussi": "On a computer, you can also", ": clique sur une case vide, tape ton mot, puis Entrée. Un deuxième clic change de sens.":
+    ": click an empty square, type your word, then press Enter. A second click changes direction.",
 });

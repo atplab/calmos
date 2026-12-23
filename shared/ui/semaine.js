@@ -4,6 +4,9 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-23", "n", "🖥️", "Sur ordinateur, Calmos remplit mieux l’écran : tout s’agrandit avec la fenêtre, et aucun jeu n’est coupé en bas sur un petit portable."],
+    ["2026-12-23", "n", "⌨️", "Sur ordinateur, presque tout se joue au clavier : écris tes mots, Entrée pour jouer, Échap pour revenir, Espace pour pêcher ou tirer au billard."],
+    ["2026-12-23", "c", "🖱️", "Avec une souris, Zeni, la raquette, le maillet et le poisson suivent le curseur sans appuyer, et les bouteilles à la mer s’éclairent quand tu les survoles."],
     ["2026-12-23", "f", "🗝️", "La clé de Zeni : les rangées à flèches ne se rechargent plus au bout, et le chemin des paliers défile sans morceaux manquants.", "Aquariums"],
     ["2026-12-23", "f", "💬", "Social : la page ne saute plus quand le clavier s’ouvre ou se ferme, et il reste ouvert après chaque message envoyé."],
     ["2026-12-23", "c", "🧹", "Réglages : « Réinitialiser » repart vraiment de zéro, avec tes niveaux, tes aquariums et ton jardin. Tes achats restent, et tu peux garder tes amis, tes discussions et ton profil Social."],

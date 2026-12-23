@@ -100,3 +100,7 @@
   user-select: none;
   -webkit-user-select: none;
 }
+/* Protéger Zeni : la manette dessinée à l'écran ne sert qu'au doigt. */
+.souris #bzjs:not(.on) {
+  display: none;
+}

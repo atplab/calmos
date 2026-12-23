@@ -10,6 +10,11 @@ const MotsPC = (() => {
   const m = (r, c) => (r[0] === r[0].toUpperCase() ? c[0].toUpperCase() + c.slice(1) : c);
   const G = "([Gg]lisse|[Pp]ose|[Gg]arde)";
   const RG = [
+    // ----- jeux où la souris suffit, sans appuyer -----
+    [/\b[Gg]lisse (?:le|ton) doigt pour déplacer Zeni\b/g, "Zeni suit la souris (ou les flèches)"],
+    [/\bFais glisser le joystick pour diriger Zeni\b/g, "Zeni suit la souris (ou les flèches)"],
+    [/\bPose le doigt n’importe où : le joystick apparaît sous ton doigt\. Glisse pour diriger Zeni ;/g, "Zeni suit la souris (ou les flèches) ;"],
+    [/\bGarde ton doigt sur l’écran et glisse : il nage vers ton doigt\b/g, "Il nage vers la souris, sans cliquer (ou avec les flèches)"],
     // ----- doigt -----
     [/\b([Gg])lisse (?:ton|le|un) doigt\b/g, "$1lisse la souris"],
     [/\b([Gg])lisser (?:ton|le|un) doigt\b/g, "$1lisser la souris"],
@@ -61,7 +66,7 @@ const MotsPC = (() => {
     [/\b([Pp])inch to\b/g, (x, p) => m(p, "scroll to")],
     [/\b(?:your|a|the) finger\b/g, "the mouse"],
   ];
-  const VITE = /ouche|oigt|ince|toucher|tap|inger|inch|wipe|téléphone/i;
+  const VITE = /joystick|ouche|oigt|ince|toucher|tap|inger|inch|wipe|téléphone/i;
   const dire = (s, code) => {
     if (!VITE.test(s) || /Tactile\s?:/.test(s)) return s; // « Souris : … Tactile : … » : déjà dit pour chacun
     let r = s;
