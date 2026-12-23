@@ -107,7 +107,7 @@ const AQNUIT = (() => {
   }
 
   /* ---------- lueurs dans les plantes et les coraux ---------- */
-  const LUIT = () => new Set((window.AQPLANTES || []).concat("oursins", "tubicoles", "phospho", "cristaux", "geode", "roseaulum", "corailae"));
+  const LUIT = () => new Set((window.AQPLANTES || []).concat("algues", "oursins", "tubicoles", "phospho", "cristaux", "geode", "roseaulum", "corailae"));
   const MEM = {}; /* id de la décoration → [[n° de la forme, SVG de la lueur]], calculé une seule fois */
   let luit = null, defs = null, defsW = "";
   function degrades(w) {

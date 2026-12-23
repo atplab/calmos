@@ -177,7 +177,7 @@
   /* v2072 (demandé, rangé par lui) : ce que montre chaque palier du chemin, [gratuit, avec la clé de Zeni]. C'est ce tableau qui
      donne le palier et le prix de chaque décor ; DN et DN2 ne servent plus qu'à savoir quels décors sont arrivés en v2040. */
   const CHEMIN = [
-    ["masque", "algues"], ["rocher", "canard"], ["coquillage", "moulin"], ["herbier", "bocal"], ["benitier", "paillote"],
+    ["algues", "masque"], ["rocher", "canard"], ["coquillage", "moulin"], ["herbier", "bocal"], ["benitier", "paillote"],
     ["bulleur", "xylophone"], ["oursins", "glaces"], ["cocotier", "photo"], ["pirogue", "phare"], ["arche", "montgolfiere"],
     ["ancre", "olivier"], ["coffre", "cafe"], ["lucioles", "sousmarin"], ["amphores", "velo"], ["chateau", "sablier"],
     ["ruines", "gramophone"], ["mosaique", "colonne"], ["statue", "poste"], ["epave", "papyrus"], ["portique", "bibliotheque"],

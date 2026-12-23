@@ -44,13 +44,14 @@
   window.AQHARM = HARM;
   /* rangement de la boutique et de l'inventaire seulement (demandé, déc. 2026) : plantes, coraux et patinoire comptent
      toujours pour l'harmonie ci-dessus, mais vont dans l'onglet Trouvailles. Ainsi chaque niveau de 1 à 50 a un décor du thème
-     et un autre (le niveau 9 en a deux du thème). */
+     et un autre (le niveau 9 en a deux du thème).
+     Demandé le 22 déc. 2026 : algues ondulantes dans Décorations, masque et tuba dans Trouvailles. */
   window.AQHORS = [
-    "algues", "herbier", "varech", "bambous", "lotus", "cerisier", "champis", "patinoire", "corail", "gorgone",
+    "masque", "herbier", "varech", "bambous", "lotus", "cerisier", "champis", "patinoire", "corail", "gorgone",
     "cerveau", "acropora", "tubes", "plumes", "mous", "patate", "herbtortue",
   ];
   /* filtre « Plantes et coraux » de l'onglet Trouvailles ; tous les autres décors de l'onglet sont des « Objets » */
-  window.AQPLANTES = AQHORS.filter((i) => "patinoire" !== i).concat("olivier", "colonne", "papyrus", "erable", "glycine", "lanternefleur", "fougerelune");
+  window.AQPLANTES = AQHORS.filter((i) => "patinoire" !== i && "masque" !== i).concat("olivier", "colonne", "papyrus", "erable", "glycine", "lanternefleur", "fougerelune");
   window.AQCAP = () => th();
   window.aqThemeW = () => (mode() === "a" && typeof xOnS === "function" && xOnS() ? "noel" : th().id);
 
