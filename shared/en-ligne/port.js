@@ -332,7 +332,7 @@
       joue = on && pr.g && now - pr.t < EN_LIGNE ? nomJeu(pr.g) : "",
       libre =
         p &&
-        ((p.ah && p.ah.w === SO.uid && p.ah.g && now - (+p.ah.t || 0) < 15 * MIN) ||
+        ((p.ah && p.ah.w === SO.uid && p.ah.g && now - (+p.ah.t || 0) < CVD.TABLE) ||
           (p.un && p.un.g && now - (+p.un.t || 0) < 15 * MIN));
     return { der, on: !!on, joue, libre: !!libre, masque };
   }
@@ -749,6 +749,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       S = CV.seen[f] || (CV.seen[f] = new Map()),
       N = performance.now();
     let q = 0,
+      E = "", // états des défis : un défi qui expire fait redessiner la liste
       dj = "";
     const A = (x) => {
       const k = x.t + ":" + x.me;
@@ -762,19 +763,27 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       dj = j;
       if ("stk" === x.k) return o + `<div class="cvs pt-cs${x.me ? " me" : ""}${A(x)}">${stkSvg(x.s)}<small>${heure(x.t)}</small></div>`;
       if ("inv" === x.k) {
-        const live = x.me && cvLive(x.g, f);
+        /* v2084 : seul un défi encore jouable garde sa couleur et son bouton (defis-vivants.js) */
+        const s = CVD.etat(f, x, 1),
+          vit = "ok" === s,
+          live = vit && x.me && cvLive(x.g, f);
+        E += s[0];
+        if (!vit)
+          return o + `<div class="pt-cx${x.me ? " me" : ""}${A(x)}"><span class="pt-ci">${ICV.def}</span><p>${esc2(cvTxt(x, nm))}<small>${T(CVX[x.g] || CVD.MOT[s])} · ${heure(x.t)}</small></p></div>`;
         return (
           o +
-          `<div class="pt-btn vio pt-ci2${x.me ? " me" : ""}${A(x)}">${ci(ICV.def)}<p><b>${esc2(cvTxt(x, nm))}</b><small>${x.me ? (live ? "partie en cours" : "invitation envoyée") : CVX[x.g] ? CVX[x.g] : "à toi de jouer"} · ${heure(x.t)}</small></p>${
-            x.me ? (live ? `<button class="pt-wh" data-a="cvRes" data-v="${esc2(x.g)}">Revenir</button>` : "") : CVX[x.g] ? "" : `<button class="pt-wh" data-a="cvGo" data-v="${esc2(cvGoV(x))}">Jouer</button>`
+          `<div class="pt-btn vio pt-ci2${x.me ? " me" : " pt-cok"}${A(x)}">${ci(ICV.def)}<p><b>${esc2(cvTxt(x, nm))}</b><small>${T(x.me ? (live ? "partie en cours" : "invitation envoyée") : "à toi de jouer")} · ${heure(x.t)}</small></p>${
+            x.me ? (live ? `<button class="pt-wh" data-a="cvRes" data-v="${esc2(x.g)}">Revenir</button>` : "") : `<button class="pt-wh" data-a="cvGo" data-v="${esc2(cvGoV(x))}">Jouer</button>`
           }</div>`
         );
       }
-      const code = !x.me && /Code\s*:\s*([A-Z0-9]{5})/.exec(x.x || "");
-      return o + `<div class="pt-cm${x.me ? " me" : ""}${A(x)}"><p>${esc2(x.x)}</p>${code ? `<button class="pt-wh" data-a="rmJoinMsg" data-v="${code[1]}">Rejoindre le salon</button>` : ""}<small>${heure(x.t)}</small></div>`;
+      const code = !x.me && CVD.code(x),
+        s = code ? CVD.etat(f, x, 1) : "";
+      E += s[0] || "";
+      return o + `<div class="pt-cm${x.me ? " me" : ""}${A(x)}"><p>${esc2(x.x)}</p>${"ok" === s ? `<button class="pt-wh" data-a="rmJoinMsg" data-v="${code}">Rejoindre le salon</button>` : s && "att" !== s ? '<small class="pt-csf">Salon fermé</small>' : ""}<small>${heure(x.t)}</small></div>`;
     }).join("");
     return {
-      k: M.map((x) => x.t + ":" + x.me).join(",") + "|0|" + M.length,
+      k: M.map((x) => x.t + ":" + x.me).join(",") + "|" + E + "|" + M.length,
       h: h || `<p class="pt-cvv">${T("Aucun message pour l'instant. Dis bonjour à {n} !", { n: esc2(nm) })}</p>`,
     };
   }

@@ -1656,6 +1656,11 @@ body.calm .pt-bul {
   font: 800 10.5px "Nunito Sans", system-ui, sans-serif;
   opacity: 0.55;
 }
+/* heure et « Salon fermé » lisibles dans la bulle blanche (étaient presque invisibles) */
+.port .pt-cm:not(.me) small {
+  color: #4d6c8a;
+  opacity: 1;
+}
 .pt-cm.me {
   align-self: flex-end;
   background: linear-gradient(165deg, #e8b45a, #9a5a36);
@@ -1717,6 +1722,49 @@ body.calm .pt-bul {
 }
 .pt-ci2 .pt-wh {
   color: #4b43a6;
+}
+/* défi à jouer : il ressort */
+.pt-ci2.pt-cok {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.75), 0 4px 12px rgba(0, 20, 60, 0.35);
+}
+/* défi passé (v2084) : une ligne plate, sans bouton */
+.pt-cx {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 16px;
+  background: rgba(9, 28, 66, 0.5);
+  color: #d9e8f5;
+}
+.pt-cx .pt-ci {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+.pt-cx p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 10px;
+  font: 600 13.5px/1.35 "Nunito Sans", system-ui, sans-serif;
+}
+.port .pt-cx small {
+  color: #d9e8f5;
+  font: 700 12px/1.35 "Nunito Sans", system-ui, sans-serif;
+}
+.port .pt-cm .pt-csf {
+  display: block;
+  margin: 2px 0 0;
+  text-align: left;
+  font-weight: 800;
 }
 .pt-ci2.nw {
   animation: cvI 0.55s cubic-bezier(0.22, 1.3, 0.36, 1) var(--d, 0ms) both;

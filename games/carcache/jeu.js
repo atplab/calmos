@@ -2310,7 +2310,11 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       },
       rmQuick: () => rmQuick(),
       rmLeave: () => rmQuit(0),
-      rmJoinMsg: (v) => window.__rmJoin && window.__rmJoin(v),
+      rmJoinMsg: async (v) => {
+        RM.from = "soc";
+        const m = await rmJoinCode(v);
+        m && gToast("Aucun salon avec ce code." === m ? "Ce salon est fermé. Demande un nouveau code à ton ami." : m);
+      },
       rmBack: () => {
         const c = RM.bk || (CC.on && CC.on.code);
         if (!c) return;

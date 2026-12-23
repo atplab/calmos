@@ -51,29 +51,11 @@
     return `<span class="pt-avw">${avatar(f, p, " m")}${etat(f, p).on ? '<i class="pt-on" aria-hidden="true"></i>' : ""}</span>`;
   };
 
-  /* ---------- défi reçu ---------- */
-  const H = 36e5;
-  /* partie déjà finie ? Seulement d'après ce qui est déjà chargé (aucun suivi Firebase lancé d'ici) */
-  const finie = (g, f) =>
-    essai(() => {
-      const e = "scrabble" === g ? SC.G[f] : "chess" === g ? CH.G[f] : "draughts" === g ? DM.G[f] : null;
-      return !!e && !!("scrabble" === g ? e.e : "chess" === g ? chRes(e) : dmRes(e));
-    }, !1);
-  /* "ok" = on peut jouer, "exp" = trop vieux (la table d'air hockey vit 15 min, un salon un jour, les jeux au tour
-     par tour une semaine), "fin" = partie finie ou jeu retiré du mode en ligne */
-  function etatDefi(f, x) {
-    if (CVX[x.g] || finie(x.g, f)) return "fin";
-    const age = Date.now() - x.t;
-    if ("airhockey" === x.g) return age < H / 4 || essai(() => ahInv().some((i) => i.id === f), !1) ? "ok" : "exp";
-    return age < (["scrabble", "chess", "draughts"].includes(x.g) ? 168 : 24) * H ? "ok" : "exp";
-  }
-  /* dernier défi de l'ami auquel je n'ai pas répondu (rien envoyé depuis) */
-  function defiDe(f) {
-    if (f === ZENI) return null;
-    const M = essai(() => cvMsgs(f), []);
-    for (let i = M.length - 1; i >= 0 && !M[i].me; i--) if ("inv" === M[i].k) return "ok" === etatDefi(f, M[i]) ? M[i] : null;
-    return null;
-  }
+  /* ---------- défi reçu : même règle que dans la discussion (defis-vivants.js, v2084) ----------
+     defiDe = dernier défi encore jouable. Page ouverte : 1 lecture au plus par défi au tour par tour ou au billard dont
+     la partie n'est pas déjà suivie. */
+  const etatDefi = (f, x) => CVD.etat(f, x, 1);
+  const defiDe = (f) => (f === ZENI ? null : essai(() => CVD.recu(f, "cvs" === SO.vw), null));
 
   /* ---------- page : bulles et tiroir (v2080) ----------
      CR.f = tri (t toutes, n non lues, d défis, f favoris) ; CR.e = 1 quand on cherche à qui écrire, CR.q = texte tapé. */
@@ -98,7 +80,7 @@
     let tx;
     if (d) tx = T("Te défie {jeu}", { jeu: jeu(d) });
     else if (!x) tx = "Ouvre pour relire vos messages";
-    else if ("inv" === x.k) tx = x.me ? T("Ton défi {jeu} est envoyé", { jeu: jeu(x) }) : T("exp" === etatDefi(f, x) ? "Défi {jeu} expiré" : "Défi {jeu} terminé", { jeu: jeu(x) });
+    else if ("inv" === x.k) tx = x.me && "ok" === etatDefi(f, x) ? T("Ton défi {jeu} est envoyé", { jeu: jeu(x) }) : T({ fin: "Défi {jeu} terminé", exp: "Défi {jeu} expiré" }[etatDefi(f, x)] || "Partie en cours {jeu}", { jeu: jeu(x) });
     else tx = `${x.me ? "<span>Toi :</span> " : ""}<span translate="no">${esc2(essai(() => cvTxt(x, nm), "").slice(0, 80))}</span>`;
     return bulle(
       f,
@@ -269,6 +251,7 @@
       const i = String(v).indexOf("|"),
         f = String(v).slice(0, i);
       ((SO.cv = f), essai(() => (cvRead(f), socDot())), act.cvGo(String(v).slice(i + 1)));
+      SO.cv === f && ((SO.cv = ""), socRefresh()); // défi mort : on reste sur la liste
     },
     cvOpen: (f) => {
       ((CR.e = 0), (CR.q = ""));

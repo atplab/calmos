@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "f", "🏒", "Social : le bouton Jouer reste seulement sur un défi encore ouvert. Les anciens défis deviennent une ligne discrète."],
     ["2026-12-22", "n", "🔎", "Social : dans Conversations, écris le nom d’un ami pour lui parler, ou le pseudo d’un joueur pour le demander en ami (18 ans et plus). On ne te trouve que si tu l’actives dans Confidentialité."],
     ["2026-12-22", "c", "💬", "Social : la page Conversations ressemble maintenant à une discussion. Les messages à lire et les défis ressortent, et le tiroir du bas sert à trier ou à écrire à un ami."],
     ["2026-12-22", "c", "🔽", "Aquarium : la flèche à côté du nom cache ou montre la rangée de tes aquariums, et le jeu se souvient de ton choix.", "Aquariums"],

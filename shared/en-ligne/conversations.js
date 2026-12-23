@@ -482,7 +482,7 @@ const cvTxt = (x, nm) =>
   "stk" === x.k
     ? "Sticker « " + (STK[x.s] ? STK[x.s].t || STK[x.s].l : "") + " »"
     : "inv" === x.k
-      ? (x.me ? T("Tu as défié {n}", { n: nm }) : T("{n} te défie", { n: nm })) + " " + CVG[x.g]
+      ? (x.me ? T("Tu as défié {n}", { n: nm }) : T("{n} te défie", { n: nm })) + " " + T(CVG[x.g])
       : x.x;
 const cvFv = (f) => {
   const m = (st.get("soc:me", null) || {}).cf || {};
@@ -528,7 +528,7 @@ function cvList(f) {
           "stk" === x.k
             ? `<div class="cvs${x.me ? " me" : ""}${A(x)}">${stkSvg(x.s)}<small>${cvTime(x.t)}</small></div>`
             : "inv" === x.k
-              ? `<div class="cvi${x.me ? " me" : ""}${A(x)}"><span>🎲 ${esc(cvTxt(x, nm))}</span>${x.me ? (cvLive(x.g, f) ? `<button class="sb buy" data-a="cvRes" data-v="${esc(x.g)}">Revenir à la partie</button>` : "") : CVX[x.g] ? `<small>${CVX[x.g]}</small>` : `<button class="sb buy" data-a="cvGo" data-v="${esc(cvGoV(x))}">Jouer</button>`}<small>${cvTime(x.t)}</small></div>`
+              ? `<div class="cvi${x.me ? " me" : ""}${A(x)}"><span>🎲 ${esc(cvTxt(x, nm))}</span>${x.me ? ("ok" === CVD.etat(f, x) && cvLive(x.g, f) ? `<button class="sb buy" data-a="cvRes" data-v="${esc(x.g)}">Revenir à la partie</button>` : "") : CVX[x.g] ? `<small>${CVX[x.g]}</small>` : "ok" === CVD.etat(f, x) ? `<button class="sb buy" data-a="cvGo" data-v="${esc(cvGoV(x))}">Jouer</button>` : ""}<small>${cvTime(x.t)}</small></div>`
               : `<div class="cvm${x.me ? " me" : ""}${A(x)}">${x.r && ZNR[x.r] ? `<em class="cvrb">${ZNR[x.r].i} ${ZNR[x.r].n}</em>` : ""}<p>${esc(x.x)}</p>${!x.me && /Code\s*:\s*[A-Z0-9]{5}/.test(x.x || "") ? `<button class="sb buy" data-a="rmJoinMsg" data-v="${/Code\s*:\s*([A-Z0-9]{5})/.exec(x.x)[1]}">Rejoindre le salon</button>` : ""}${x.w ? '<button class="cvhelp" data-a="cvPn" data-v="help">J’ai besoin d’aide</button>' : ""}<small>${cvTime(x.t)}</small></div>`,
         ).join("") + (Z && SO.znTy ? '<div class="cvm cvty nw"><p><i></i><i></i><i></i></p></div>' : "")
       : Z

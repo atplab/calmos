@@ -201,7 +201,7 @@ window.ahInv = () => {
           s.ah &&
           s.ah.w === SO.uid &&
           s.ah.g &&
-          t - (+s.ah.t || 0) < 9e5 &&
+          t - (+s.ah.t || 0) < 33e4 && // la table ferme après 5 min (reseau.js)
           !e.includes(s.ah.g),
       )
       .map(([e, t]) => ({ id: e, g: t.ah.g, nm: scrNm(e) }));

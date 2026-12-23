@@ -38941,6 +38941,9 @@ Object.assign(LANGUES.en.mots, {
   "Pour écrire, tape ici": "To write, type here:", "le nom d’un ami": "a friend’s name", "Un nouvel ami ? Écris": "A new friend? Type", "son pseudo en entier": "their full username", ". Toi, on ne te trouve que si tu l’actives dans Confidentialité.": ". You can only be found if you turn it on in Privacy.", "Écris le nom d’un ami ou un pseudo": "Type a friend’s name or a username",
   "demande d’ami": "friend request", ": accepte ou refuse, la personne n’est pas prévenue d’un refus.": ": accept or decline, the person isn’t told if you decline.",
   "Reste respectueux dans ton pseudo et tes messages : pas d’insultes, de harcèlement, de menaces, ni de contenu haineux ou sexuel. Tu peux signaler ou bloquer un joueur en tout temps.": "Be respectful in your username and messages: no insults, harassment, threats, hateful or sexual content. You can report or block a player at any time.",
+  "mode retiré pour l’instant": "mode removed for now", "remplacé": "replaced", "expiré": "expired", "un instant…": "one moment…", "Salon fermé": "Room closed", "Partie en cours {jeu}": "Game in progress {jeu}",
+  "Un défi plus récent de {n} t’attend plus bas.": "A newer challenge from {n} is waiting below.", "Cette partie avec {n} est terminée.": "This game with {n} is over.", "Ce défi de {n} n’est plus ouvert.": "This challenge from {n} is no longer open.",
+  "Ce salon est fermé. Demande un nouveau code à ton ami.": "This room is closed. Ask your friend for a new code.",
   "Personne à ce nom parmi tes amis.": "No friend by that name.", "Tu as tout lu.": "You’re all caught up.", "Aucun défi en attente.": "No challenges waiting.",
   "Aucun favori. Touche l’étoile dans une discussion pour en ajouter un.": "No favorites. Tap the star in a chat to add one.",
   "Aucune conversation pour l’instant. À qui veux-tu dire bonjour ?": "No conversations yet. Who do you want to say hi to?",
@@ -85290,7 +85293,7 @@ window.ahInv = () => {
           s.ah &&
           s.ah.w === SO.uid &&
           s.ah.g &&
-          t - (+s.ah.t || 0) < 9e5 &&
+          t - (+s.ah.t || 0) < 33e4 && // la table ferme après 5 min (reseau.js)
           !e.includes(s.ah.g),
       )
       .map(([e, t]) => ({ id: e, g: t.ah.g, nm: scrNm(e) }));
@@ -121425,7 +121428,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2083 · gs1336";
+const APPV = "v2084 · gs1337";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -130271,7 +130274,7 @@ const cvTxt = (x, nm) =>
   "stk" === x.k
     ? "Sticker « " + (STK[x.s] ? STK[x.s].t || STK[x.s].l : "") + " »"
     : "inv" === x.k
-      ? (x.me ? T("Tu as défié {n}", { n: nm }) : T("{n} te défie", { n: nm })) + " " + CVG[x.g]
+      ? (x.me ? T("Tu as défié {n}", { n: nm }) : T("{n} te défie", { n: nm })) + " " + T(CVG[x.g])
       : x.x;
 const cvFv = (f) => {
   const m = (st.get("soc:me", null) || {}).cf || {};
@@ -130317,7 +130320,7 @@ function cvList(f) {
           "stk" === x.k
             ? `<div class="cvs${x.me ? " me" : ""}${A(x)}">${stkSvg(x.s)}<small>${cvTime(x.t)}</small></div>`
             : "inv" === x.k
-              ? `<div class="cvi${x.me ? " me" : ""}${A(x)}"><span>🎲 ${esc(cvTxt(x, nm))}</span>${x.me ? (cvLive(x.g, f) ? `<button class="sb buy" data-a="cvRes" data-v="${esc(x.g)}">Revenir à la partie</button>` : "") : CVX[x.g] ? `<small>${CVX[x.g]}</small>` : `<button class="sb buy" data-a="cvGo" data-v="${esc(cvGoV(x))}">Jouer</button>`}<small>${cvTime(x.t)}</small></div>`
+              ? `<div class="cvi${x.me ? " me" : ""}${A(x)}"><span>🎲 ${esc(cvTxt(x, nm))}</span>${x.me ? ("ok" === CVD.etat(f, x) && cvLive(x.g, f) ? `<button class="sb buy" data-a="cvRes" data-v="${esc(x.g)}">Revenir à la partie</button>` : "") : CVX[x.g] ? `<small>${CVX[x.g]}</small>` : "ok" === CVD.etat(f, x) ? `<button class="sb buy" data-a="cvGo" data-v="${esc(cvGoV(x))}">Jouer</button>` : ""}<small>${cvTime(x.t)}</small></div>`
               : `<div class="cvm${x.me ? " me" : ""}${A(x)}">${x.r && ZNR[x.r] ? `<em class="cvrb">${ZNR[x.r].i} ${ZNR[x.r].n}</em>` : ""}<p>${esc(x.x)}</p>${!x.me && /Code\s*:\s*[A-Z0-9]{5}/.test(x.x || "") ? `<button class="sb buy" data-a="rmJoinMsg" data-v="${/Code\s*:\s*([A-Z0-9]{5})/.exec(x.x)[1]}">Rejoindre le salon</button>` : ""}${x.w ? '<button class="cvhelp" data-a="cvPn" data-v="help">J’ai besoin d’aide</button>' : ""}<small>${cvTime(x.t)}</small></div>`,
         ).join("") + (Z && SO.znTy ? '<div class="cvm cvty nw"><p><i></i><i></i><i></i></p></div>' : "")
       : Z
@@ -134086,7 +134089,11 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       },
       rmQuick: () => rmQuick(),
       rmLeave: () => rmQuit(0),
-      rmJoinMsg: (v) => window.__rmJoin && window.__rmJoin(v),
+      rmJoinMsg: async (v) => {
+        RM.from = "soc";
+        const m = await rmJoinCode(v);
+        m && gToast("Aucun salon avec ce code." === m ? "Ce salon est fermé. Demande un nouveau code à ton ami." : m);
+      },
       rmBack: () => {
         const c = RM.bk || (CC.on && CC.on.code);
         if (!c) return;
@@ -186129,6 +186136,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "f", "🏒", "Social : le bouton Jouer reste seulement sur un défi encore ouvert. Les anciens défis deviennent une ligne discrète."],
     ["2026-12-22", "n", "🔎", "Social : dans Conversations, écris le nom d’un ami pour lui parler, ou le pseudo d’un joueur pour le demander en ami (18 ans et plus). On ne te trouve que si tu l’actives dans Confidentialité."],
     ["2026-12-22", "c", "💬", "Social : la page Conversations ressemble maintenant à une discussion. Les messages à lire et les défis ressortent, et le tiroir du bas sert à trier ou à écrire à un ami."],
     ["2026-12-22", "c", "🔽", "Aquarium : la flèche à côté du nom cache ou montre la rangée de tes aquariums, et le jeu se souvient de ton choix.", "Aquariums"],
@@ -252580,6 +252588,171 @@ body:has(#soc .pf2) #app {
     ((SO.pm = ""), socRefresh());
   });
 })();
+</script><script id="cvdj">/* Discussions : un défi reçu est-il encore jouable ? (v2084, demandé : « on appuie souvent sur un ancien »)
+   CVD.etat(f, x) pour un message x d'une discussion avec f :
+     "ok"  jouable (bouton) · "att" partie pas encore lue (pas de bouton, quelques instants)
+     "old" remplacé par un plus récent · "exp" trop vieux ou table fermée · "fin" partie finie, jeu retiré
+   Durée de vie réelle de chaque jeu :
+   - air hockey : la table de l'hôte ferme après 5 min sans invité (reseau.js), ou dès qu'il part ou commence : son
+     profil (ah), déjà suivi, le dit tout de suite ;
+   - HoHo : salon de 8 h après le dernier coup (unMine), ou fermé (UN.G et un, déjà suivis par unSync) ;
+   - Motuiles, échecs, dames, billard : une seule partie par paire d'amis, sans limite de temps ; seule sa fin compte ;
+   - salon par code (Carcaché, quiz…) : rm/<code>, l'hôte donne signe toutes les 15 s (quiz : 10 min).
+   Lectures : air hockey et HoHo 0 ; tour par tour, billard et salon 1 par défi encore possible, à l'ouverture de la
+   discussion (tour par tour : suivi gardé pour la session, comme en ouvrant le jeu ; billard et salon : relus au plus toutes les 2 min). */
+(() => {
+  const MIN = 6e4,
+    H = 36e5,
+    TABLE = 5.5 * MIN,
+    TOUR = ["scrabble", "chess", "draughts"];
+  const essai = (f, d) => {
+    try {
+      return f();
+    } catch (e) {
+      return d;
+    }
+  };
+  const msgs = (f) => essai(() => cvMsgs(f), []);
+  const code = (x) => (!x.k && (/Code\s*:\s*([A-Z0-9]{5})/.exec(x.x || "") || [])[1]) || "";
+  const profil = (u) => (u === SO.uid ? st.get("soc:me", null) : SO.P[u]) || {};
+
+  /* ---------- lectures : billard et salons (une fois, puis au plus toutes les 2 min) ---------- */
+  /* première demande de chaque lecture : pendant 4 s au plus on attend la réponse (« un instant… ») au lieu de montrer un
+     bouton peut-être mort */
+  const DEM = {};
+  const attend = (k, charge) => {
+    if (charge && !DEM[k]) ((DEM[k] = Date.now()), [250, 700, 1500, 4100].forEach((d) => setTimeout(() => socRefresh(), d)));
+    return !!DEM[k] && Date.now() - DEM[k] < 4e3;
+  };
+  const LU = {}; // clé -> { t: heure de lecture, v: undefined (pas lu) | null (rien) | document, e: erreur }
+  function lire(k, col, id, propre) {
+    const c = LU[k];
+    if (c && Date.now() - c.t < 2 * MIN) return c;
+    const n = (LU[k] = { t: Date.now(), v: c ? c.v : void 0 });
+    (async () => {
+      try {
+        const d = await scrDb();
+        if (!d) throw 0;
+        const s = await d.collection(col).doc(id).get();
+        n.v = s.exists ? propre(s.data()) : null;
+      } catch (e) {
+        n.e = 1;
+      }
+      socRefresh();
+    })();
+    return n;
+  }
+
+  /* partie au tour par tour : { lu, vit, joue } sans rien demander si charge est faux */
+  function tour(g, f, charge) {
+    return essai(
+      () => {
+        const S = "scrabble" === g ? SC : "chess" === g ? CH : DM;
+        S.subs[f] || !charge || ("scrabble" === g ? scrWatch(f) : "chess" === g ? chWatch(f) : dmWatch(f));
+        const e = S.G[f];
+        return {
+          lu: !!S.got[f],
+          err: !!S.err[f],
+          vit: !!e && !("scrabble" === g ? e.e : "chess" === g ? chRes(e) : dmRes(e)),
+          joue: !!e && ("scrabble" === g ? +e.n > 1 : (e.mv || []).length > 1),
+        };
+      },
+      { err: !0 },
+    );
+  }
+
+  /* plus récent que x pour le même jeu ? Tour par tour et billard : une partie par paire, donc d'un côté ou de l'autre.
+     Air hockey, HoHo, salon : une table par hôte, donc seulement du même joueur. */
+  function remplace(f, x) {
+    const c = code(x),
+      paire = TOUR.includes(x.g) || "billard" === x.g;
+    return msgs(f).some((y) => y.t > x.t && (c ? !!code(y) && !y.me === !x.me : "inv" === y.k && y.g === x.g && (paire || !y.me === !x.me)));
+  }
+
+  function etat(f, x, charge) {
+    const now = Date.now(),
+      age = now - x.t,
+      c = code(x),
+      hote = x.me ? SO.uid : f;
+    if (!c && CVX[x.g]) return "fin";
+    if (remplace(f, x)) return "old";
+    if (c) {
+      if (age > 6 * H) return "exp";
+      const k = "rm:" + c,
+        r = charge ? lire(k, "rm", c, (d) => essai(() => JSON.parse(d.j), null)) : LU[k];
+      if (!r || void 0 === r.v) return (!r || !r.e) && attend(k, charge) ? "att" : age < H ? "ok" : "exp";
+      if (!r.v || "x" === r.v.st) return "exp";
+      const la = (r.v.p || []).some((p) => p.u === SO.uid);
+      if ("w" !== r.v.st) return la && now - r.v.at < H ? "ok" : "exp";
+      return now - Math.max(+r.v.at || 0, x.t) < 20 * MIN ? "ok" : "exp";
+    }
+    if ("airhockey" === x.g) {
+      const a = profil(hote).ah;
+      /* son profil a changé depuis l'invitation et ne montre plus cette table : elle est fermée */
+      if (a && +a.t > x.t + 2e3 && (x.c ? a.g !== x.c : !a.g)) return "exp";
+      return age < TABLE ? "ok" : "exp";
+    }
+    if ("hoho" === x.g) {
+      const u = profil(hote).un,
+        G = essai(() => u && u.g && UN.G[u.g], null);
+      if (u && +u.t > x.t + 2e3 && !u.g) return "exp";
+      if (G && (+G.at || 0) >= x.t - 5 * MIN) return "end" === G.st || "off" === G.st ? "fin" : now - G.at < 8 * H ? "ok" : "exp";
+      return age < 8 * H ? "ok" : "exp";
+    }
+    if ("billard" === x.g) {
+      const k = "bl:" + f,
+        r = charge ? lire(k, "sc", [SO.uid, f].sort().join("_") + "_bl", (d) => biClean(d)) : LU[k];
+      if (r && void 0 !== r.v) return r.v ? (r.v.over < 0 ? "ok" : "fin") : age < 2 * MIN ? "ok" : "fin";
+      /* sans réponse (hors ligne) : le dernier défi garde son bouton, une partie longue ne doit pas le perdre */
+      return !(r && r.e) && attend(k, charge) ? "att" : "ok";
+    }
+    const p = tour(x.g, f, charge);
+    if (p.lu) return p.vit ? "ok" : age < 2 * MIN ? "ok" : "fin";
+    return !p.err && attend(x.g + ":" + f, charge) ? "att" : "ok";
+  }
+
+  /* dernier défi reçu encore jouable (page Conversations) ; répondre par un message ne l'efface plus. Une partie au tour
+     par tour déjà commencée n'est plus un défi à relever. */
+  function recu(f, charge) {
+    const M = msgs(f);
+    for (let i = M.length - 1; i >= 0; i--) {
+      const x = M[i];
+      if (x.me || "inv" !== x.k || "ok" !== etat(f, x, charge)) continue;
+      if (TOUR.includes(x.g) && tour(x.g, f).joue) continue;
+      return x;
+    }
+    return null;
+  }
+
+  const MOT = { old: "remplacé", exp: "expiré", fin: "terminé", att: "un instant…" };
+  /* un défi mort touché quand même (écran pas encore à jour) : on le dit, sans ouvrir le jeu */
+  const dire = (f, e) => {
+    shToast(T("old" === e ? "Un défi plus récent de {n} t’attend plus bas." : "fin" === e ? "Cette partie avec {n} est terminée." : "Ce défi de {n} n’est plus ouvert.", { n: cvNm(f) }));
+    socRefresh();
+  };
+  const poser = () => {
+    const go = act.cvGo;
+    go &&
+      !go.cvd &&
+      ((act.cvGo = function (v) {
+        const f = SO.cv,
+          [g, c] = String(v || "").split(":"),
+          L = msgs(f).filter((x) => !x.me && "inv" === x.k && x.g === g),
+          x = (c && L.find((y) => y.c === c)) || L[L.length - 1],
+          e = x && !CVX[g] ? etat(f, x, 1) : "ok";
+        return "ok" === e || "att" === e ? go.apply(this, arguments) : dire(f, e);
+      }),
+      (act.cvGo.cvd = 1));
+  };
+  setTimeout(poser, 0);
+
+  /* discussion ou liste ouverte : ce qui expire à l'heure perd son bouton sans rien toucher (aucune lecture ici, sauf
+     salon ou billard affichés, au plus toutes les 2 min) */
+  setInterval(() => {
+    document.hidden || !socOn() || (!SO.cv && "cvs" !== SO.vw) || "zeni" === SO.cv || socRefresh();
+  }, 1e4);
+  window.CVD = { etat, recu, code, MOT, dire, TABLE };
+})();
 </script><style id="portc">/* Social : le port des amis (port.js) — étape 1, accueil */
 body:has(#soc .port) {
   --nsa: #8fd3ec;
@@ -254238,6 +254411,11 @@ body.calm .pt-bul {
   font: 800 10.5px "Nunito Sans", system-ui, sans-serif;
   opacity: 0.55;
 }
+/* heure et « Salon fermé » lisibles dans la bulle blanche (étaient presque invisibles) */
+.port .pt-cm:not(.me) small {
+  color: #4d6c8a;
+  opacity: 1;
+}
 .pt-cm.me {
   align-self: flex-end;
   background: linear-gradient(165deg, #e8b45a, #9a5a36);
@@ -254299,6 +254477,49 @@ body.calm .pt-bul {
 }
 .pt-ci2 .pt-wh {
   color: #4b43a6;
+}
+/* défi à jouer : il ressort */
+.pt-ci2.pt-cok {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.75), 0 4px 12px rgba(0, 20, 60, 0.35);
+}
+/* défi passé (v2084) : une ligne plate, sans bouton */
+.pt-cx {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 16px;
+  background: rgba(9, 28, 66, 0.5);
+  color: #d9e8f5;
+}
+.pt-cx .pt-ci {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+.pt-cx p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 10px;
+  font: 600 13.5px/1.35 "Nunito Sans", system-ui, sans-serif;
+}
+.port .pt-cx small {
+  color: #d9e8f5;
+  font: 700 12px/1.35 "Nunito Sans", system-ui, sans-serif;
+}
+.port .pt-cm .pt-csf {
+  display: block;
+  margin: 2px 0 0;
+  text-align: left;
+  font-weight: 800;
 }
 .pt-ci2.nw {
   animation: cvI 0.55s cubic-bezier(0.22, 1.3, 0.36, 1) var(--d, 0ms) both;
@@ -254884,7 +255105,7 @@ body.calm .pt-bul {
       joue = on && pr.g && now - pr.t < EN_LIGNE ? nomJeu(pr.g) : "",
       libre =
         p &&
-        ((p.ah && p.ah.w === SO.uid && p.ah.g && now - (+p.ah.t || 0) < 15 * MIN) ||
+        ((p.ah && p.ah.w === SO.uid && p.ah.g && now - (+p.ah.t || 0) < CVD.TABLE) ||
           (p.un && p.un.g && now - (+p.un.t || 0) < 15 * MIN));
     return { der, on: !!on, joue, libre: !!libre, masque };
   }
@@ -255301,6 +255522,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       S = CV.seen[f] || (CV.seen[f] = new Map()),
       N = performance.now();
     let q = 0,
+      E = "", // états des défis : un défi qui expire fait redessiner la liste
       dj = "";
     const A = (x) => {
       const k = x.t + ":" + x.me;
@@ -255314,19 +255536,27 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       dj = j;
       if ("stk" === x.k) return o + `<div class="cvs pt-cs${x.me ? " me" : ""}${A(x)}">${stkSvg(x.s)}<small>${heure(x.t)}</small></div>`;
       if ("inv" === x.k) {
-        const live = x.me && cvLive(x.g, f);
+        /* v2084 : seul un défi encore jouable garde sa couleur et son bouton (defis-vivants.js) */
+        const s = CVD.etat(f, x, 1),
+          vit = "ok" === s,
+          live = vit && x.me && cvLive(x.g, f);
+        E += s[0];
+        if (!vit)
+          return o + `<div class="pt-cx${x.me ? " me" : ""}${A(x)}"><span class="pt-ci">${ICV.def}</span><p>${esc2(cvTxt(x, nm))}<small>${T(CVX[x.g] || CVD.MOT[s])} · ${heure(x.t)}</small></p></div>`;
         return (
           o +
-          `<div class="pt-btn vio pt-ci2${x.me ? " me" : ""}${A(x)}">${ci(ICV.def)}<p><b>${esc2(cvTxt(x, nm))}</b><small>${x.me ? (live ? "partie en cours" : "invitation envoyée") : CVX[x.g] ? CVX[x.g] : "à toi de jouer"} · ${heure(x.t)}</small></p>${
-            x.me ? (live ? `<button class="pt-wh" data-a="cvRes" data-v="${esc2(x.g)}">Revenir</button>` : "") : CVX[x.g] ? "" : `<button class="pt-wh" data-a="cvGo" data-v="${esc2(cvGoV(x))}">Jouer</button>`
+          `<div class="pt-btn vio pt-ci2${x.me ? " me" : " pt-cok"}${A(x)}">${ci(ICV.def)}<p><b>${esc2(cvTxt(x, nm))}</b><small>${T(x.me ? (live ? "partie en cours" : "invitation envoyée") : "à toi de jouer")} · ${heure(x.t)}</small></p>${
+            x.me ? (live ? `<button class="pt-wh" data-a="cvRes" data-v="${esc2(x.g)}">Revenir</button>` : "") : `<button class="pt-wh" data-a="cvGo" data-v="${esc2(cvGoV(x))}">Jouer</button>`
           }</div>`
         );
       }
-      const code = !x.me && /Code\s*:\s*([A-Z0-9]{5})/.exec(x.x || "");
-      return o + `<div class="pt-cm${x.me ? " me" : ""}${A(x)}"><p>${esc2(x.x)}</p>${code ? `<button class="pt-wh" data-a="rmJoinMsg" data-v="${code[1]}">Rejoindre le salon</button>` : ""}<small>${heure(x.t)}</small></div>`;
+      const code = !x.me && CVD.code(x),
+        s = code ? CVD.etat(f, x, 1) : "";
+      E += s[0] || "";
+      return o + `<div class="pt-cm${x.me ? " me" : ""}${A(x)}"><p>${esc2(x.x)}</p>${"ok" === s ? `<button class="pt-wh" data-a="rmJoinMsg" data-v="${code}">Rejoindre le salon</button>` : s && "att" !== s ? '<small class="pt-csf">Salon fermé</small>' : ""}<small>${heure(x.t)}</small></div>`;
     }).join("");
     return {
-      k: M.map((x) => x.t + ":" + x.me).join(",") + "|0|" + M.length,
+      k: M.map((x) => x.t + ":" + x.me).join(",") + "|" + E + "|" + M.length,
       h: h || `<p class="pt-cvv">${T("Aucun message pour l'instant. Dis bonjour à {n} !", { n: esc2(nm) })}</p>`,
     };
   }
@@ -257258,29 +257488,11 @@ body:has(.cr.clav) #nav {
     return `<span class="pt-avw">${avatar(f, p, " m")}${etat(f, p).on ? '<i class="pt-on" aria-hidden="true"></i>' : ""}</span>`;
   };
 
-  /* ---------- défi reçu ---------- */
-  const H = 36e5;
-  /* partie déjà finie ? Seulement d'après ce qui est déjà chargé (aucun suivi Firebase lancé d'ici) */
-  const finie = (g, f) =>
-    essai(() => {
-      const e = "scrabble" === g ? SC.G[f] : "chess" === g ? CH.G[f] : "draughts" === g ? DM.G[f] : null;
-      return !!e && !!("scrabble" === g ? e.e : "chess" === g ? chRes(e) : dmRes(e));
-    }, !1);
-  /* "ok" = on peut jouer, "exp" = trop vieux (la table d'air hockey vit 15 min, un salon un jour, les jeux au tour
-     par tour une semaine), "fin" = partie finie ou jeu retiré du mode en ligne */
-  function etatDefi(f, x) {
-    if (CVX[x.g] || finie(x.g, f)) return "fin";
-    const age = Date.now() - x.t;
-    if ("airhockey" === x.g) return age < H / 4 || essai(() => ahInv().some((i) => i.id === f), !1) ? "ok" : "exp";
-    return age < (["scrabble", "chess", "draughts"].includes(x.g) ? 168 : 24) * H ? "ok" : "exp";
-  }
-  /* dernier défi de l'ami auquel je n'ai pas répondu (rien envoyé depuis) */
-  function defiDe(f) {
-    if (f === ZENI) return null;
-    const M = essai(() => cvMsgs(f), []);
-    for (let i = M.length - 1; i >= 0 && !M[i].me; i--) if ("inv" === M[i].k) return "ok" === etatDefi(f, M[i]) ? M[i] : null;
-    return null;
-  }
+  /* ---------- défi reçu : même règle que dans la discussion (defis-vivants.js, v2084) ----------
+     defiDe = dernier défi encore jouable. Page ouverte : 1 lecture au plus par défi au tour par tour ou au billard dont
+     la partie n'est pas déjà suivie. */
+  const etatDefi = (f, x) => CVD.etat(f, x, 1);
+  const defiDe = (f) => (f === ZENI ? null : essai(() => CVD.recu(f, "cvs" === SO.vw), null));
 
   /* ---------- page : bulles et tiroir (v2080) ----------
      CR.f = tri (t toutes, n non lues, d défis, f favoris) ; CR.e = 1 quand on cherche à qui écrire, CR.q = texte tapé. */
@@ -257305,7 +257517,7 @@ body:has(.cr.clav) #nav {
     let tx;
     if (d) tx = T("Te défie {jeu}", { jeu: jeu(d) });
     else if (!x) tx = "Ouvre pour relire vos messages";
-    else if ("inv" === x.k) tx = x.me ? T("Ton défi {jeu} est envoyé", { jeu: jeu(x) }) : T("exp" === etatDefi(f, x) ? "Défi {jeu} expiré" : "Défi {jeu} terminé", { jeu: jeu(x) });
+    else if ("inv" === x.k) tx = x.me && "ok" === etatDefi(f, x) ? T("Ton défi {jeu} est envoyé", { jeu: jeu(x) }) : T({ fin: "Défi {jeu} terminé", exp: "Défi {jeu} expiré" }[etatDefi(f, x)] || "Partie en cours {jeu}", { jeu: jeu(x) });
     else tx = `${x.me ? "<span>Toi :</span> " : ""}<span translate="no">${esc2(essai(() => cvTxt(x, nm), "").slice(0, 80))}</span>`;
     return bulle(
       f,
@@ -257476,6 +257688,7 @@ body:has(.cr.clav) #nav {
       const i = String(v).indexOf("|"),
         f = String(v).slice(0, i);
       ((SO.cv = f), essai(() => (cvRead(f), socDot())), act.cvGo(String(v).slice(i + 1)));
+      SO.cv === f && ((SO.cv = ""), socRefresh()); // défi mort : on reste sur la liste
     },
     cvOpen: (f) => {
       ((CR.e = 0), (CR.q = ""));
