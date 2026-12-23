@@ -1,6 +1,6 @@
 /* Tutoriels du port des amis (Social, étape 10 ; moteur : shared/ui/tutoriels-jeux.js).
    Un tutoriel par nouveauté, chacun avec son id TJ (« Passer » l'un ne marque pas les autres) :
-   social-port (accueil + « Lire un bateau »), social-amis, social-profil, social-cv (Discussion),
+   social-port (accueil + « Lire un bateau »), social-amis, social-profil, social-cv (Discussion), social-cvl (page Conversations),
    social-defis, social-nouvelles (Quoi de neuf, après social-port), social-vitrine (visite d'aquarium),
    social-deco (déco de la semaine). Lancés seuls quand leur écran est affiché, une fois.
    Zeni guide, textes courts, tutoiement. */
@@ -133,6 +133,18 @@
         skip: () => !q('#soc [data-a="pfMenu"]'),
         t: "Retirer, signaler ou bloquer : c’est dans ce menu.",
       },
+      fin,
+    ],
+  });
+
+  /* page Conversations (v2080) : bulles et tiroir */
+  TJ.ajouter("social-cvl", {
+    ecran: () => SOv().vw === "cvs" && port("v-cvs") && !!q("#soc #crl .cr-rw") && libre(),
+    garde: () => SOv().vw === "cvs" && port("v-cvs"),
+    etapes: [
+      { sel: "#soc #crl .cr-rw", t: "Chaque ami a sa <b>bulle</b>. Blanche : un message à lire. Mauve : un défi qui t’attend." },
+      { sel: "#soc #cro", t: "Trie avec le <b>tiroir</b> : non lues, défis ou favoris." },
+      { sel: "#soc .cr-ti .pt-cvf", t: "Pour écrire, cherche un ami <b>par son nom</b>." },
       fin,
     ],
   });

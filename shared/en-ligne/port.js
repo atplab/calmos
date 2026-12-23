@@ -1225,5 +1225,5 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       }, 60);
     },
   });
-  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, IC2, depuis, esc2, icJeu, jeuDe, fondDe, NOMAQ };
+  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, IC2, depuis, esc2, icJeu, jeuDe, fondDe, NOMAQ, ICV };
 })();

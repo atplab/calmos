@@ -38332,6 +38332,15 @@ Object.assign(LANGUES.en.mots, {
   "Déco de la semaine : quand tu la gagnes, un petit message te le dit à l’ouverture de Calmos, avec un bouton pour la voir.": "Decoration of the week: when you win it, a little message tells you when you open Calmos, with a button to see it.",
   "Conversations": "Conversations", "Écrire à un ami": "Message a friend", "{n} non lu": "{n} unread", "{n} non lus": "{n} unread",
   "Commencer une conversation": "Start a conversation", "Aucune conversation pour l’instant.": "No conversations yet.", "Dis bonjour": "Say hi",
+  "Te défie {jeu}": "Challenges you {jeu}", "Ton défi {jeu} est envoyé": "Your challenge {jeu} is sent", "Défi {jeu} expiré": "Challenge {jeu} expired", "Défi {jeu} terminé": "Challenge {jeu} is over",
+  "Cette semaine": "This week", "Plus ancien": "Earlier", "{n} j": "{n} d", "{n} sem.": "{n} wk",
+  "Non lues": "Unread", "Trier les conversations": "Sort conversations", "Écrire à un ami…": "Message a friend…", "Voir les défis de score": "See score challenges",
+  "Personne à ce nom parmi tes amis.": "No friend by that name.", "Tu as tout lu.": "You’re all caught up.", "Aucun défi en attente.": "No challenges waiting.",
+  "Aucun favori. Touche l’étoile dans une discussion pour en ajouter un.": "No favorites. Tap the star in a chat to add one.",
+  "Aucune conversation pour l’instant. À qui veux-tu dire bonjour ?": "No conversations yet. Who do you want to say hi to?",
+  "Chaque ami a sa": "Each friend has a", ". Blanche : un message à lire. Mauve : un défi qui t’attend.": ". White: a message to read. Purple: a challenge waiting for you.",
+  "Trie avec le": "Sort with the", ": non lues, défis ou favoris.": ": unread, challenges or favorites.", "Pour écrire, cherche un ami": "To write, find a friend", "par son nom": "by name", "bulle": "bubble", "tiroir": "drawer",
+  "Social : la page Conversations ressemble maintenant à une discussion. Les messages à lire et les défis ressortent, et le tiroir du bas sert à trier ou à écrire à un ami.": "Social: the Conversations page now looks like a chat. Unread messages and challenges stand out, and the bottom drawer lets you sort or message a friend.",
   "Ouvre pour relire vos messages": "Open to reread your messages",
   ": tes messages récents, et de quoi écrire à un ami.": ": your recent messages, and a way to message a friend.",
   "Réglages, Jeux et Histoire : le titre de la page ne devient plus « Social » après une visite dans Social.": "Settings, Games and Story: the page title no longer turns into “Social” after a visit to Social.",
@@ -120767,7 +120776,7 @@ function netUI() {
   }));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2079 · gs1332";
+const APPV = "v2080 · gs1333";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -185423,6 +185432,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-22", "c", "💬", "Social : la page Conversations ressemble maintenant à une discussion. Les messages à lire et les défis ressortent, et le tiroir du bas sert à trier ou à écrire à un ami."],
     ["2026-12-22", "f", "🍾", "Page Jeux : à l’ouverture, Bouteilles à la mer et Chez Zeni s’affichent tout de suite à leur place, et le titre n’est plus coupé.", "Jeux"],
     ["2026-12-22", "c", "🛍️", "Boutique de l’aquarium : les décors de la clé de Zeni sont rangés tout en bas, après les autres.", "Aquariums"],
     ["2026-12-22", "c", "🗝️", "La clé de Zeni : touche les décors, les bulles ou les tenues pour voir ce qu’elle ouvre et à quel palier. La fenêtre tient aussi en entier sur les petits téléphones.", "Aquariums"],
@@ -255431,7 +255441,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       }, 60);
     },
   });
-  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, IC2, depuis, esc2, icJeu, jeuDe, fondDe, NOMAQ };
+  window.PORT = { moment, ciel, fond, barque, couleur, etat, aide, COUL, ferme, avatar, ci, IC, IC2, depuis, esc2, icJeu, jeuDe, fondDe, NOMAQ, ICV };
 })();
 </script><style id="dfc">/* Social étape 6 : défis entre amis (defis.js) */
 .df-tw {
@@ -256266,24 +256276,6 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
 .pt-btn.ble b {
   white-space: nowrap;
 }
-.cr-nl {
-  color: #fff;
-  font-weight: 900 !important;
-}
-.cr-dr {
-  flex: none;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 5px;
-  font-weight: 700;
-  color: #d6e6f4;
-}
-.cr-dr small {
-  font-size: 12px;
-}
 .cr-n {
   min-width: 20px;
   height: 20px;
@@ -256298,9 +256290,238 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
 .cr-aj {
   flex: none;
 }
+/* ---------- page Conversations : bulles et tiroir (v2080) ---------- */
+/* en-tête à la taille de celui d'une discussion : le compteur de bulles n'est plus coupé, et « Lire un bateau » reste au port */
+body:has(#soc .port.v-cvs) #app > header.top h1 {
+  font-size: 23px;
+  white-space: nowrap;
+}
+body:has(#soc .port.v-cvs) #app > header.top .pt-aide {
+  display: none !important;
+}
+body:has(#soc .port.v-cvs) #app {
+  padding-bottom: 0 !important;
+}
+.port .cr {
+  position: relative;
+  margin-top: 0;
+  gap: 0;
+}
+.cr > .pt-eau {
+  top: 6px;
+}
+.cr-li {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  margin: 12px -18px 0;
+  padding: 10px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.cr-li::-webkit-scrollbar {
+  display: none;
+}
+.cr-li > * {
+  flex: none;
+}
+.cr .pt-cvj span {
+  background: rgba(10, 30, 68, 0.62);
+  font-size: 12.5px;
+}
+.cr-rw {
+  position: relative;
+}
+.port .cr-o {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  text-align: left;
+}
+.cr .pt-av.m {
+  width: 44px;
+  height: 44px;
+}
+.cr-b {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  padding: 9px 14px 10px;
+  border-radius: 20px 20px 20px 6px;
+  background: rgba(9, 28, 66, 0.6);
+}
+.cr-l {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.cr-l b {
+  flex: 1;
+  min-width: 0;
+  font: 800 15.5px/1.25 "Nunito Sans", system-ui, sans-serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.port .cr-l small {
+  flex: none;
+  font: 700 12px "Nunito Sans", system-ui, sans-serif;
+  color: #d9e8f5;
+}
+.cr-t {
+  display: block;
+  font: 600 14px/1.3 "Nunito Sans", system-ui, sans-serif;
+  color: #d9e8f5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cr-rw.nl .cr-b {
+  background: #fff;
+  color: #123a63;
+  box-shadow: 0 3px 8px rgba(0, 30, 60, 0.2);
+}
+.cr-rw.nl .cr-t {
+  color: #123a63;
+}
+.port .cr-rw.nl .cr-l small {
+  color: #4d6c8a;
+}
+.cr-rw.u .cr-t {
+  font-weight: 800;
+}
+.cr-z .cr-t {
+  white-space: normal;
+}
+.cr-rw.df .cr-b {
+  padding-right: 96px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.28) 0 1.5px, transparent 2px) 0 0 / 22px 22px,
+    linear-gradient(165deg, #7560d6, #443c9c);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), 0 3px 8px rgba(0, 30, 60, 0.2);
+}
+.cr-rw.df .cr-t,
+.port .cr-rw.df .cr-l small {
+  color: #f1edff;
+}
+.port .cr-go {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  height: 36px;
+  font-size: 14px;
+  color: #4b43a6;
+}
+.cr-rw > .cr-n {
+  position: absolute;
+  right: -5px;
+  top: -8px;
+  min-width: 23px;
+  height: 23px;
+  line-height: 23px;
+  font-style: normal;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+.cr-am {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 14px 4px;
+  padding: 16px 8px 14px;
+  border-radius: 22px;
+  background: rgba(9, 28, 66, 0.6);
+}
+.port .cr-am button {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.cr-am .pt-av.m {
+  width: 52px;
+  height: 52px;
+}
+.cr-am b {
+  max-width: 100%;
+  font: 700 12.5px/1.2 "Nunito Sans", system-ui, sans-serif;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+.port .cr-ds {
+  align-self: center;
+  margin-top: 6px;
+  padding: 7px 16px 7px 8px;
+  border-radius: 999px;
+  font: 800 14px "Nunito Sans", system-ui, sans-serif;
+}
+.cr-ti {
+  position: relative;
+  flex: none;
+  margin: 0 -18px;
+  padding: 12px 14px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(180deg, #1b6f99, #125a8a);
+  box-shadow: 0 -6px 18px rgba(0, 20, 50, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+.m-nuit .cr-ti {
+  background: linear-gradient(180deg, #1a5f8a, #104b76);
+}
+.cr-ti .pt-cvtb {
+  position: relative;
+  font-size: 12px;
+}
+.cr-ti .pt-cvtb > .cr-n {
+  position: absolute;
+  top: 1px;
+  left: calc(50% + 9px);
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  font: 900 11.5px/19px "Nunito Sans", system-ui, sans-serif;
+}
+/* clavier ouvert : le tiroir se pose dessus, sans les onglets ni la barre de navigation */
+.cr.clav .pt-cvtabs {
+  display: none;
+}
+.cr.clav .cr-ti {
+  padding-bottom: 12px;
+}
+body:has(.cr.clav) #nav {
+  visibility: hidden;
+}
+@media (min-width: 700px) {
+  .cr-ti {
+    margin: 0;
+    border-radius: 24px;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+}
 </style><script id="crj">/* Social : bouton « Conversations » de « Pour toi » et page des conversations récentes (SO.vw = "cvs").
    - Bouton (tuile) : à la place de « Bouteilles · bientôt ». Messages non lus, sinon la dernière discussion.
-   - Page : discussions de la plus récente à la plus ancienne (Zeni compris), puis « Écrire à un ami ».
+   - Page (v2080, « Bulles et tiroir ») : une bulle par discussion, rangées par jour, comme dans une discussion ouverte :
+     blanche = non lue, mauve = défi reçu (bouton Jouer), bleu nuit = le reste. Tiroir du bas : écrire à un ami (recherche
+     par nom) et tri Toutes / Non lues / Défis / Favoris.
    - 0 lecture Firebase en plus : tout vient de CV.D (discussions déjà suivies par cvSync) et de cv:act (heure du
      dernier message des discussions de plus de 30 jours, qui ne se chargent qu'en les ouvrant, comme avant).
    - Seulement des amis que le joueur a acceptés (fr > 0), sans les joueurs bloqués. La page n'existe que si le port
@@ -256348,37 +256569,231 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     const p = SO.P[f];
     return `<span class="pt-avw">${avatar(f, p, " m")}${etat(f, p).on ? '<i class="pt-on" aria-hidden="true"></i>' : ""}</span>`;
   };
+
+  /* ---------- défi reçu ---------- */
+  const H = 36e5;
+  /* partie déjà finie ? Seulement d'après ce qui est déjà chargé (aucun suivi Firebase lancé d'ici) */
+  const finie = (g, f) =>
+    essai(() => {
+      const e = "scrabble" === g ? SC.G[f] : "chess" === g ? CH.G[f] : "draughts" === g ? DM.G[f] : null;
+      return !!e && !!("scrabble" === g ? e.e : "chess" === g ? chRes(e) : dmRes(e));
+    }, !1);
+  /* "ok" = on peut jouer, "exp" = trop vieux (la table d'air hockey vit 15 min, un salon un jour, les jeux au tour
+     par tour une semaine), "fin" = partie finie ou jeu retiré du mode en ligne */
+  function etatDefi(f, x) {
+    if (CVX[x.g] || finie(x.g, f)) return "fin";
+    const age = Date.now() - x.t;
+    if ("airhockey" === x.g) return age < H / 4 || essai(() => ahInv().some((i) => i.id === f), !1) ? "ok" : "exp";
+    return age < (["scrabble", "chess", "draughts"].includes(x.g) ? 168 : 24) * H ? "ok" : "exp";
+  }
+  /* dernier défi de l'ami auquel je n'ai pas répondu (rien envoyé depuis) */
+  function defiDe(f) {
+    if (f === ZENI) return null;
+    const M = essai(() => cvMsgs(f), []);
+    for (let i = M.length - 1; i >= 0 && !M[i].me; i--) if ("inv" === M[i].k) return "ok" === etatDefi(f, M[i]) ? M[i] : null;
+    return null;
+  }
+
+  /* ---------- page : bulles et tiroir (v2080) ----------
+     CR.f = tri (t toutes, n non lues, d défis, f favoris) ; CR.e = 1 quand on cherche à qui écrire, CR.q = texte tapé. */
+  const CR = { f: "t", e: 0, q: "" };
+  const { ICV } = PORT;
+  const SV = {
+    lu: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17v11.5h-17z" fill="#5fd0c4" stroke="#4a2210" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.8 7l8.2 6.4L20.2 7" fill="none" stroke="#4a2210" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+    x: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="#4a2210" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+  };
+  const groupe = (t) => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return t >= +d ? "Aujourd’hui" : t >= d - 864e5 ? "Hier" : t >= d - 6 * 864e5 ? "Cette semaine" : "Plus ancien";
+  };
+  const etiq = (t) => `<p class="pt-cvj"><span>${t}</span></p>`;
+  const bulle = (f, cls, nm, t, tx, plus = "", go = "") =>
+    `<div class="cr-rw${cls}"><button class="cr-o" data-a="cvOpen" data-v="${esc2(f)}">${tete(f)}<span class="cr-b"><span class="cr-l"><b translate="no">${esc2(nm)}</b>${t ? `<small>${esc2(t)}</small>` : ""}</span><span class="cr-t">${tx}</span></span></button>${go}${plus}</div>`;
   function ligne({ f, x, t, u }) {
     const nm = cvNm(f),
-      txt = x
-        ? `${x.me && "inv" !== x.k ? "<span>Toi :</span> " : ""}<span translate="no">${esc2(essai(() => cvTxt(x, nm), "").slice(0, 80))}</span>`
-        : "Ouvre pour relire vos messages";
-    return `<div class="pt-rw"><button class="pt-rwb" data-a="cvOpen" data-v="${esc2(f)}">${tete(f)}<span class="pt-rt"><b translate="no">${esc2(nm)}</b><small class="${u ? "cr-nl" : "mu"}">${txt}</small></span><span class="cr-dr"><small>${esc2(depuis(t))}</small>${u ? `<i class="cr-n" aria-label="${T(u > 1 ? "{n} non lus" : "{n} non lu", { n: u })}">${u > 99 ? "99+" : u}</i>` : ""}</span></button></div>`;
+      d = defiDe(f),
+      jeu = (y) => esc2(T(CVG[y.g] || ""));
+    let tx;
+    if (d) tx = T("Te défie {jeu}", { jeu: jeu(d) });
+    else if (!x) tx = "Ouvre pour relire vos messages";
+    else if ("inv" === x.k) tx = x.me ? T("Ton défi {jeu} est envoyé", { jeu: jeu(x) }) : T("exp" === etatDefi(f, x) ? "Défi {jeu} expiré" : "Défi {jeu} terminé", { jeu: jeu(x) });
+    else tx = `${x.me ? "<span>Toi :</span> " : ""}<span translate="no">${esc2(essai(() => cvTxt(x, nm), "").slice(0, 80))}</span>`;
+    return bulle(
+      f,
+      (d ? " df" : u ? " nl" : "") + (u ? " u" : ""),
+      nm,
+      depuis(t),
+      tx,
+      u ? `<i class="cr-n" aria-label="${T(u > 1 ? "{n} non lus" : "{n} non lu", { n: u })}">${u > 99 ? "99+" : u}</i>` : "",
+      d ? `<button class="pt-wh cr-go" data-a="crGo" data-v="${esc2(f + "|" + cvGoV(d))}">Jouer</button>` : "",
+    );
   }
+  const simple = (f) => bulle(f, "", cvNm(f), "", f === ZENI ? "Ton guide · toujours là" : "Dis bonjour");
+  const grille = (L) =>
+    L.length < 3
+      ? L.map(simple).join("")
+      : `<div class="cr-am">${L.map((f) => `<button data-a="cvOpen" data-v="${esc2(f)}">${tete(f)}<b translate="no">${esc2(cvNm(f))}</b></button>`).join("")}</div>`;
+  const zeniDit = (t, plus = "") => `<div class="cr-rw nl cr-z"><div class="cr-o">${tete(ZENI)}<span class="cr-b"><span class="cr-l"><b>Zeni</b></span><span class="cr-t">${t}</span></span></div></div>${plus}`;
+  const net = (s) =>
+    String(s)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+  /* amitié des deux côtés : un message à quelqu'un qui n'a pas encore accepté resterait invisible */
+  const joignables = (me) => amis(me).filter((f) => SO.P[f].fr && SO.P[f].fr[SO.uid] > 0);
+  const parNom = (a, b) => cvNm(a).localeCompare(cvNm(b), "fr");
+  const AJOUT = `<button class="pt-btn tea pt-gr cr-aj" data-a="ptAjout">${ci(IC.ajout, 36)}Ajouter un ami</button>`;
 
-  function page(me) {
+  function corps(me) {
     const R = recentes(me),
       deja = new Set(R.map((c) => c.f)),
-      /* amitié des deux côtés : un message à quelqu'un qui n'a pas encore accepté resterait invisible */
-      N = amis(me)
-        .filter((f) => !deja.has(f) && SO.P[f].fr && SO.P[f].fr[SO.uid] > 0)
-        .sort((a, b) => cvNm(a).localeCompare(cvNm(b), "fr")),
-      zeni = !deja.has(ZENI);
-    let h = R.length ? `<div class="pt-gl">${R.map(ligne).join("")}</div>` : `<p class="pt-vide">Aucune conversation pour l’instant.</p>`;
-    if (N.length || zeni)
-      h += `<h2 class="pt-h2 pt-h2s">Commencer une conversation</h2><div class="pt-gl">${[...N, ...(zeni ? [ZENI] : [])]
-        .map(
-          (f) =>
-            `<div class="pt-rw"><button class="pt-rwb" data-a="cvOpen" data-v="${esc2(f)}">${tete(f)}<span class="pt-rt"><b translate="no">${esc2(cvNm(f))}</b><small class="mu">${f === ZENI ? "Ton guide · toujours là" : "Dis bonjour"}</small></span></button></div>`,
-        )
-        .join("")}</div>`;
-    if (!amis(me).length) h += `<button class="pt-btn tea pt-gr cr-aj" data-a="ptAjout">${ci(IC.ajout, 36)}Ajouter un ami</button>`;
-    return `<div class="pt-corps pt-amis cr">${h}</div>`;
+      N = joignables(me)
+        .filter((f) => !deja.has(f))
+        .sort(parNom);
+    if (CR.e) {
+      const q = net(CR.q),
+        L = [...R.map((c) => c.f), ...N, ...(deja.has(ZENI) ? [] : [ZENI])].filter((f) => net(cvNm(f)).includes(q));
+      return etiq("Écrire à un ami") + (L.length ? grille(L) : zeniDit("Personne à ce nom parmi tes amis.")) + (amis(me).length ? "" : AJOUT);
+    }
+    if ("n" === CR.f) return R.filter((c) => c.u).map(ligne).join("") || zeniDit("Tu as tout lu.");
+    if ("d" === CR.f) {
+      const D = R.filter((c) => defiDe(c.f)),
+        s = window.DEFIS ? `<button class="pt-btn vio cr-ds" data-a="ptDefis">${ci(IC.defi, 32)}<span>Voir les défis de score</span></button>` : "";
+      return (D.map(ligne).join("") || zeniDit("Aucun défi en attente.")) + s;
+    }
+    if ("f" === CR.f) {
+      const fv = (f) => essai(() => cvFv(f), !1);
+      return (
+        R.filter((c) => fv(c.f)).map(ligne).join("") + N.filter(fv).map(simple).join("") || zeniDit("Aucun favori. Touche l’étoile dans une discussion pour en ajouter un.")
+      );
+    }
+    let h = "",
+      g = "";
+    R.forEach((c) => {
+      const k = groupe(c.t);
+      (k !== g && ((g = k), (h += etiq(k))), (h += ligne(c)));
+    });
+    R.length || (h = zeniDit(N.length ? "Aucune conversation pour l’instant. À qui veux-tu dire bonjour ?" : "Aucune conversation pour l’instant."));
+    const D = [...N, ...(deja.has(ZENI) ? [] : [ZENI])];
+    D.length && (h += etiq("Commencer une conversation") + grille(D));
+    amis(me).length || (h += AJOUT);
+    return h;
+  }
+  function onglets(me) {
+    const R = recentes(me),
+      o = (k, t, ic, n) =>
+        `<button role="tab" class="pt-cvtb${CR.f === k && !CR.e ? " on" : ""}" aria-selected="${CR.f === k && !CR.e}" data-a="crTri" data-v="${k}">${ci(ic, 34)}${t}${n ? `<i class="cr-n" aria-hidden="true">${n > 99 ? "99+" : n}</i>` : ""}</button>`;
+    return (
+      o("t", "Toutes", ICV.msg) +
+      o("n", "Non lues", SV.lu, R.filter((c) => c.u).length) +
+      o("d", "Défis", ICV.def, R.filter((c) => defiDe(c.f)).length) +
+      o("f", "Favoris", IC2.etoile)
+    );
+  }
+  function page(me) {
+    return `<div class="pt-corps cr"><i class="pt-eau"></i><div class="cr-li" id="crl">${corps(me)}</div><div class="cr-ti"><div class="pt-cvf"><input class="pt-cvin" id="crq" type="text" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Écrire à un ami…" aria-label="Écrire à un ami" value="${esc2(CR.q)}"><button class="pt-gal pt-cvsend" id="crx" data-a="crEcr" aria-label="${CR.e ? "Fermer" : "Écrire à un ami"}">${CR.e ? SV.x : IC2.crayon}</button></div><div class="pt-cvtabs" id="cro" role="tablist" aria-label="Trier les conversations">${onglets(me)}</div></div></div>`;
   }
 
-  act.ptConv = () => {
-    ((SO.vw = "cvs"), (SO.cv = ""), (SO.pf = ""), (SO.h = ""), socRefresh(), window.scrollTo(0, 0));
+  /* Mise à jour sur place (liste, onglets, bouton) : le champ n'est jamais recréé pendant la frappe (le clavier se
+     fermerait) et la liste garde sa position quand un message arrive. */
+  const ici = () => "cvs" === SO.vw && !SO.cv && !SO.pf && document.getElementById("crl");
+  /* les dessins reçoivent des identifiants neufs à chaque rendu : ignorés pour comparer (comme socRefresh) */
+  const sansIds = (h) => h.replace(/(\bid="[^"]*|url\(#[^)]*|href="#[^"]*)_[0-9a-z]+(?=[")])/g, "$1");
+  function surPlace() {
+    const l = ici(),
+      p = l && l.closest(".port"),
+      me = st.get("soc:me", null);
+    if (!p || "" === SO.h || !me || p.dataset.m !== PORT.moment()) return;
+    const t = socBody();
+    if (sansIds(t) === sansIds(SO.h)) return;
+    const d = document.createElement("template");
+    d.innerHTML = t;
+    const n = (i) => d.content.getElementById(i);
+    if (!n("crl")) return;
+    SO.h = t;
+    if (l.innerHTML !== n("crl").innerHTML) l.innerHTML = n("crl").innerHTML;
+    document.getElementById("cro").innerHTML = n("cro").innerHTML;
+    const x = document.getElementById("crx");
+    ((x.innerHTML = n("crx").innerHTML), x.setAttribute("aria-label", n("crx").getAttribute("aria-label")));
+  }
+  /* hauteur : du ciel à la barre de navigation, ou au clavier quand il est ouvert */
+  function caler() {
+    const l = ici(),
+      c = l && l.closest(".cr");
+    if (!c) return;
+    const V = window.visualViewport,
+      n = document.getElementById("nav"),
+      vb = V ? V.offsetTop + V.height : innerHeight,
+      i = document.getElementById("crq"),
+      foc = document.activeElement === i;
+    foc || (caler.h = innerHeight);
+    const kb = foc && (innerHeight - vb > 120 || (caler.h || 0) - innerHeight > 120);
+    c.classList.toggle("clav", kb);
+    const z = c.offsetWidth ? c.getBoundingClientRect().width / c.offsetWidth || 1 : 1,
+      bas = kb ? vb : n && !n.hidden && n.offsetHeight ? n.getBoundingClientRect().top : innerHeight,
+      h = Math.max(240, Math.floor((bas - c.getBoundingClientRect().top) / z));
+    c.style.height !== h + "px" && (c.style.height = h + "px");
+  }
+  const _ref = window.socRefresh;
+  window.socRefresh = socRefresh = function () {
+    essai(surPlace);
+    const r = _ref.apply(this, arguments);
+    caler();
+    return r;
   };
+  addEventListener("resize", caler);
+  window.visualViewport && (visualViewport.addEventListener("resize", caler), visualViewport.addEventListener("scroll", caler));
+  const refaire = (haut) => {
+    socRefresh();
+    const l = document.getElementById("crl");
+    haut && l && (l.scrollTop = 0);
+  };
+  document.addEventListener("focusin", (e) => {
+    if ("crq" !== e.target.id) return;
+    CR.e || ((CR.e = 1), refaire(1));
+    [60, 300, 700].forEach((d) => setTimeout(caler, d));
+  });
+  document.addEventListener("focusout", (e) => "crq" === e.target.id && setTimeout(caler, 120));
+  document.addEventListener("input", (e) => {
+    "crq" === e.target.id && ((CR.q = e.target.value), refaire(1));
+  });
+  document.addEventListener("keydown", (e) => {
+    if ("crq" !== e.target.id || "Enter" !== e.key || e.isComposing) return;
+    e.preventDefault();
+    const b = CR.q.trim() && document.querySelector('#crl [data-a="cvOpen"]');
+    b ? b.click() : e.target.blur();
+  });
+  const sortir = () => {
+    const i = document.getElementById("crq");
+    ((CR.e = 0), (CR.q = ""), i && ((i.value = ""), i.blur()));
+  };
+
+  act.ptConv = () => {
+    ((CR.f = "t"), (CR.e = 0), (CR.q = ""), (SO.vw = "cvs"), (SO.cv = ""), (SO.pf = ""), (SO.h = ""), socRefresh(), window.scrollTo(0, 0));
+  };
+  const _ouvrir = act.cvOpen;
+  Object.assign(act, {
+    crTri: (k) => {
+      (sortir(), (CR.f = k), refaire(1));
+    },
+    crEcr: () => {
+      if (CR.e) return (sortir(), refaire(1));
+      const i = document.getElementById("crq");
+      i && i.focus();
+    },
+    /* « Jouer » sur un défi reçu : même chemin que le bouton de la discussion */
+    crGo: (v) => {
+      const i = String(v).indexOf("|"),
+        f = String(v).slice(0, i);
+      ((SO.cv = f), essai(() => (cvRead(f), socDot())), act.cvGo(String(v).slice(i + 1)));
+    },
+    cvOpen: (f) => {
+      ((CR.e = 0), (CR.q = ""));
+      return _ouvrir(f);
+    },
+  });
   window.CVR = { tuile, page, recentes };
 })();
 </script><style id="nwc">/* Social étape 7 : Quoi de neuf (nouvelles.js) */
@@ -258310,7 +258725,7 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
 })();
 </script><script id="tpj">/* Tutoriels du port des amis (Social, étape 10 ; moteur : shared/ui/tutoriels-jeux.js).
    Un tutoriel par nouveauté, chacun avec son id TJ (« Passer » l'un ne marque pas les autres) :
-   social-port (accueil + « Lire un bateau »), social-amis, social-profil, social-cv (Discussion),
+   social-port (accueil + « Lire un bateau »), social-amis, social-profil, social-cv (Discussion), social-cvl (page Conversations),
    social-defis, social-nouvelles (Quoi de neuf, après social-port), social-vitrine (visite d'aquarium),
    social-deco (déco de la semaine). Lancés seuls quand leur écran est affiché, une fois.
    Zeni guide, textes courts, tutoiement. */
@@ -258443,6 +258858,18 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
         skip: () => !q('#soc [data-a="pfMenu"]'),
         t: "Retirer, signaler ou bloquer : c’est dans ce menu.",
       },
+      fin,
+    ],
+  });
+
+  /* page Conversations (v2080) : bulles et tiroir */
+  TJ.ajouter("social-cvl", {
+    ecran: () => SOv().vw === "cvs" && port("v-cvs") && !!q("#soc #crl .cr-rw") && libre(),
+    garde: () => SOv().vw === "cvs" && port("v-cvs"),
+    etapes: [
+      { sel: "#soc #crl .cr-rw", t: "Chaque ami a sa <b>bulle</b>. Blanche : un message à lire. Mauve : un défi qui t’attend." },
+      { sel: "#soc #cro", t: "Trie avec le <b>tiroir</b> : non lues, défis ou favoris." },
+      { sel: "#soc .cr-ti .pt-cvf", t: "Pour écrire, cherche un ami <b>par son nom</b>." },
       fin,
     ],
   });

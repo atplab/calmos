@@ -5,24 +5,6 @@
 .pt-btn.ble b {
   white-space: nowrap;
 }
-.cr-nl {
-  color: #fff;
-  font-weight: 900 !important;
-}
-.cr-dr {
-  flex: none;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 5px;
-  font-weight: 700;
-  color: #d6e6f4;
-}
-.cr-dr small {
-  font-size: 12px;
-}
 .cr-n {
   min-width: 20px;
   height: 20px;
@@ -36,4 +18,231 @@
 }
 .cr-aj {
   flex: none;
+}
+/* ---------- page Conversations : bulles et tiroir (v2080) ---------- */
+/* en-tête à la taille de celui d'une discussion : le compteur de bulles n'est plus coupé, et « Lire un bateau » reste au port */
+body:has(#soc .port.v-cvs) #app > header.top h1 {
+  font-size: 23px;
+  white-space: nowrap;
+}
+body:has(#soc .port.v-cvs) #app > header.top .pt-aide {
+  display: none !important;
+}
+body:has(#soc .port.v-cvs) #app {
+  padding-bottom: 0 !important;
+}
+.port .cr {
+  position: relative;
+  margin-top: 0;
+  gap: 0;
+}
+.cr > .pt-eau {
+  top: 6px;
+}
+.cr-li {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  margin: 12px -18px 0;
+  padding: 10px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.cr-li::-webkit-scrollbar {
+  display: none;
+}
+.cr-li > * {
+  flex: none;
+}
+.cr .pt-cvj span {
+  background: rgba(10, 30, 68, 0.62);
+  font-size: 12.5px;
+}
+.cr-rw {
+  position: relative;
+}
+.port .cr-o {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  text-align: left;
+}
+.cr .pt-av.m {
+  width: 44px;
+  height: 44px;
+}
+.cr-b {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  padding: 9px 14px 10px;
+  border-radius: 20px 20px 20px 6px;
+  background: rgba(9, 28, 66, 0.6);
+}
+.cr-l {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.cr-l b {
+  flex: 1;
+  min-width: 0;
+  font: 800 15.5px/1.25 "Nunito Sans", system-ui, sans-serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.port .cr-l small {
+  flex: none;
+  font: 700 12px "Nunito Sans", system-ui, sans-serif;
+  color: #d9e8f5;
+}
+.cr-t {
+  display: block;
+  font: 600 14px/1.3 "Nunito Sans", system-ui, sans-serif;
+  color: #d9e8f5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cr-rw.nl .cr-b {
+  background: #fff;
+  color: #123a63;
+  box-shadow: 0 3px 8px rgba(0, 30, 60, 0.2);
+}
+.cr-rw.nl .cr-t {
+  color: #123a63;
+}
+.port .cr-rw.nl .cr-l small {
+  color: #4d6c8a;
+}
+.cr-rw.u .cr-t {
+  font-weight: 800;
+}
+.cr-z .cr-t {
+  white-space: normal;
+}
+.cr-rw.df .cr-b {
+  padding-right: 96px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.28) 0 1.5px, transparent 2px) 0 0 / 22px 22px,
+    linear-gradient(165deg, #7560d6, #443c9c);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), 0 3px 8px rgba(0, 30, 60, 0.2);
+}
+.cr-rw.df .cr-t,
+.port .cr-rw.df .cr-l small {
+  color: #f1edff;
+}
+.port .cr-go {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  height: 36px;
+  font-size: 14px;
+  color: #4b43a6;
+}
+.cr-rw > .cr-n {
+  position: absolute;
+  right: -5px;
+  top: -8px;
+  min-width: 23px;
+  height: 23px;
+  line-height: 23px;
+  font-style: normal;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+.cr-am {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 14px 4px;
+  padding: 16px 8px 14px;
+  border-radius: 22px;
+  background: rgba(9, 28, 66, 0.6);
+}
+.port .cr-am button {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.cr-am .pt-av.m {
+  width: 52px;
+  height: 52px;
+}
+.cr-am b {
+  max-width: 100%;
+  font: 700 12.5px/1.2 "Nunito Sans", system-ui, sans-serif;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+.port .cr-ds {
+  align-self: center;
+  margin-top: 6px;
+  padding: 7px 16px 7px 8px;
+  border-radius: 999px;
+  font: 800 14px "Nunito Sans", system-ui, sans-serif;
+}
+.cr-ti {
+  position: relative;
+  flex: none;
+  margin: 0 -18px;
+  padding: 12px 14px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(180deg, #1b6f99, #125a8a);
+  box-shadow: 0 -6px 18px rgba(0, 20, 50, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+.m-nuit .cr-ti {
+  background: linear-gradient(180deg, #1a5f8a, #104b76);
+}
+.cr-ti .pt-cvtb {
+  position: relative;
+  font-size: 12px;
+}
+.cr-ti .pt-cvtb > .cr-n {
+  position: absolute;
+  top: 1px;
+  left: calc(50% + 9px);
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  font: 900 11.5px/19px "Nunito Sans", system-ui, sans-serif;
+}
+/* clavier ouvert : le tiroir se pose dessus, sans les onglets ni la barre de navigation */
+.cr.clav .pt-cvtabs {
+  display: none;
+}
+.cr.clav .cr-ti {
+  padding-bottom: 12px;
+}
+body:has(.cr.clav) #nav {
+  visibility: hidden;
+}
+@media (min-width: 700px) {
+  .cr-ti {
+    margin: 0;
+    border-radius: 24px;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
 }
