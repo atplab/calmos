@@ -166,8 +166,7 @@
   font-style: normal;
 }
 /* bulle des nouveautés : la même que sur la barre de navigation et que l'eau des jauges */
-.zj-bu,
-.zjr .ctb-nb {
+.zj-bu {
   background:
     radial-gradient(ellipse 34% 22% at 34% 22%, #fff 0 55%, transparent),
     radial-gradient(circle at 42% 36%, #d5faf6 0, #8fe6df 42%, #4fc9c0 78%, #2aa8a4);
@@ -640,68 +639,6 @@
   to {
     transform: translateY(-3px);
   }
-}
-/* page Jeux : Bouteilles à la mer et Chez Zeni côte à côte (dessin commun : bouton-jeux.css) ; ici la maison de Zeni */
-.zjr {
-  display: flex;
-  gap: 12px;
-  margin: 2px 0 18px;
-}
-.zjr .ctb {
-  flex: 1 1 0;
-  min-width: 0;
-  margin: 0;
-}
-.zjb.ctb {
-  background:
-    linear-gradient(rgba(93, 62, 45, 0.4), rgba(93, 62, 45, 0.4)) 72% 100% / 1px 17px no-repeat,
-    linear-gradient(rgba(93, 62, 45, 0.4), rgba(93, 62, 45, 0.4)) 0 calc(100% - 17px) / 100% 1px no-repeat,
-    #8a6148;
-  box-shadow:
-    0 5px 0 #5d3e2d,
-    0 5px 0 2px #3a1f10,
-    0 10px 16px rgba(0, 0, 0, 0.35);
-}
-.zjb.ctb:active {
-  box-shadow:
-    0 1px 0 #5d3e2d,
-    0 1px 0 2px #3a1f10,
-    0 4px 8px rgba(0, 0, 0, 0.3);
-}
-.zjb .ctb-sc {
-  background: #2f6b80 center 35% / cover no-repeat;
-}
-.zjb .ctb-sc::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 2.5px;
-  background: #c69a72;
-}
-.zjb .ctb-sc svg {
-  position: absolute;
-  left: 50%;
-  bottom: 3px;
-  width: auto;
-  height: calc(100% - 5px);
-  transform: translateX(-50%);
-  overflow: visible;
-}
-.zjb .ctb-tx {
-  background: none;
-}
-.zjb .ctb-tx b {
-  color: #fff3e0;
-}
-.zjb .ctb-tx small {
-  display: flex;
-  gap: 5px;
-  color: #f7dcc0;
-}
-.zjb .ctb-tx small span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 /* carte « Crée ton Zeni » : la même maison et les mêmes boutons que Chez Zeni (demandé : intégrée à l'app, sans sable) */
 .zj-inv {
