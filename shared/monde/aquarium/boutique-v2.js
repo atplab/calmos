@@ -284,7 +284,7 @@
           Object.keys(window.PKS || {}).forEach((p) =>
             PKS[p].f.forEach((id) => FISH.some((y) => y.id === id) || add(cru(id), "f", etat(cru(id), "f", e), "s-pk", nm, 0)),
           );
-        DECO.filter((x) => speD(x) && cat(x) === k).forEach((x) => add(x, "d", etat(x, "d", e), "s-" + k, nm, 0));
+        DECO.filter((x) => !x.cache && speD(x) && cat(x) === k).forEach((x) => add(x, "d", etat(x, "d", e), "s-" + k, nm, 0));
       });
       /* demandé : les objets débloqués d'abord (à acheter, puis possédés), ensuite les packs, puis les verrouillés, et tout en bas ceux de la clé de Zeni */
       const RG = { buy: 0, own: 1, pack: 2, lk: 3, cle: 4 };
@@ -292,7 +292,7 @@
     }
     if ("fish" === tab)
       FISH.filter((x) => !speF(x)).forEach((x) => add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f")));
-    else DECO.filter((x) => !speD(x) && ("deco" === tab) === duTheme(x)).forEach((x) => add(x, "d", etat(x, "d", e), "cur" === tab ? genre(x) : "m-" + theme(x, "d"), NMT[theme(x, "d")], lvl(x, "d")));
+    else DECO.filter((x) => !x.cache && !speD(x) && ("deco" === tab) === duTheme(x)).forEach((x) => add(x, "d", etat(x, "d", e), "cur" === tab ? genre(x) : "m-" + theme(x, "d"), NMT[theme(x, "d")], lvl(x, "d")));
     return ordre(L);
   }
   /* v1750 (demandé) : en haut, les derniers objets débloqués puis les 1 à 3 à venir (verrouillés, niveau + 2 au plus),

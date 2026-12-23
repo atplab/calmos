@@ -21,4 +21,32 @@
       { v: 3, sel: "#cjb", t: "Une plante fleurie fait des <b>bulles</b> toutes les 4 h, 2 récoltes au plus. Rien ne fane : reviens quand tu veux 🌿", btn: "C’est parti", end: 1 },
     ],
   });
+  /* un mini-tutoriel par geste nouveau ; planter et tailler s'expliquent dans leur bulle (loupe.js), le bouquet sur sa carte */
+  const libre = () => !!window.COINJ && COINJ.la() && !q("#jdsh:not([hidden]),.cjl,#aqnm") && JD.mode() === null && !COINJ.GESTE.actif();
+  const garde = () => !!window.COINJ && COINJ.la();
+  TJ.ajouter("jardin-algue", {
+    ecran: () => libre() && TJ.vu("jardin") >= 3 && !!q(".cj .cjm"),
+    garde,
+    etapes: [
+      {
+        sel: ".cj .cjm",
+        t: "Une <b>algue</b> a poussé dans ton jardin. Pose le doigt dessus et tire doucement vers le haut, jusqu’à ce que sa racine lâche. Rien ne presse, elle ne fait pas de mal.",
+        pc: "Une <b>algue</b> a poussé dans ton jardin. Attrape-la avec la souris et tire doucement vers le haut, jusqu’à ce que sa racine lâche. Rien ne presse, elle ne fait pas de mal.",
+        btn: "Compris",
+        end: 1,
+      },
+    ],
+  });
+  TJ.ajouter("jardin-compost", {
+    ecran: () => libre() && TJ.vu("jardin-algue") >= 1 && !q(".cj .cjm.tenue,.cjvo") && +JD.lire().pk > 0,
+    garde,
+    etapes: [
+      {
+        sel: '.cjbar [data-a="jdco"]',
+        t: "Les algues et les feuilles coupées deviennent du <b>compost</b> dans ce coquillage. Glisse-le sur une plante : elle pousse 2 h plus vite.",
+        btn: "Compris",
+        end: 1,
+      },
+    ],
+  });
 })();

@@ -525,7 +525,9 @@ function cvList(f) {
     k: M.map((x) => x.t + ":" + x.me).join(",") + "|" + (Z && SO.znTy ? 1 : 0) + "|" + M.length,
     h: M.length
       ? M.map((x) =>
-          "stk" === x.k
+          "bqt" === x.k && window.BQJ
+            ? BQJ.message(x, A(x), cvTime(x.t))
+            : "stk" === x.k
             ? `<div class="cvs${x.me ? " me" : ""}${A(x)}">${stkSvg(x.s)}<small>${cvTime(x.t)}</small></div>`
             : "inv" === x.k
               ? `<div class="cvi${x.me ? " me" : ""}${A(x)}"><span>🎲 ${esc(cvTxt(x, nm))}</span>${x.me ? ("ok" === CVD.etat(f, x) && cvLive(x.g, f) ? `<button class="sb buy" data-a="cvRes" data-v="${esc(x.g)}">Revenir à la partie</button>` : "") : CVX[x.g] ? `<small>${CVX[x.g]}</small>` : "ok" === CVD.etat(f, x) ? `<button class="sb buy" data-a="cvGo" data-v="${esc(cvGoV(x))}">Jouer</button>` : ""}<small>${cvTime(x.t)}</small></div>`

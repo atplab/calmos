@@ -161,6 +161,8 @@
     const de = Math.max(floraison(x), x.b || 0);
     return Math.max(0, Math.min(MAXR, Math.floor((t - de) / IVR)));
   };
+  /* fleurs cueillies pour un bouquet : elles repoussent en 24 h (la plante, elle, ne change pas) */
+  const cueillie = (x, t = Date.now()) => !!x.cu && t - x.cu < 24 * HEURE;
   const gain = (x) => Math.max(2, Math.round(ES[x.e].p / 25));
   /* bulles qui attendent dans tout le jardin */
   const aPrendre = (s, t = Date.now()) => G(s).p.reduce((a, x) => a + nbRec(x, t) * gain(x), 0);
@@ -363,15 +365,19 @@
     COINJ.rendre();
     muet || msg("");
   }
-  function planter(k) {
+  /* une graine se plante « pour vrai » (loupe.js) : bien plantée, elle a 2 h d'avance ; une plante déjà poussée se pose, tout simplement */
+  function planter(k, av) {
     k = +k;
     const s = lire(), x = mode !== null && s.r[mode];
     if (!x || !(k >= 0 && k < NB) || G(s).p.some((y) => y.k === k)) return;
+    if (av === void 0 && !x.a && window.CJL && CJL.planter) return CJL.planter(x, k, (h) => planter(k, h));
+    av = +av || 0;
     s.r.splice(mode, 1);
     /* une plante rangée garde son âge */
     x.t = Date.now() - (x.a || 0);
     x.b = Date.now();
     x.k = k;
+    av && (x.d = (x.d || 0) + av * HEURE);
     delete x.a;
     G(s).p.push(x);
     s.xp += 5;
@@ -381,7 +387,7 @@
     try {
       sfx(660, 0.18);
     } catch (e) {}
-    msg(nomP(x) + (etape(x) >= 4 ? " est déjà en fleur." : " fleurit dans " + duree(floraison(x) - Date.now()) + "."));
+    msg((av ? "Bien plantée : 2 h d’avance ! " : "") + nomP(x) + (etape(x) >= 4 ? " est déjà en fleur." : " fleurit dans " + duree(floraison(x) - Date.now()) + "."));
   }
   function ranger(k) {
     const s = lire(), i = G(s).p.findIndex((x) => x.k === +k), x = G(s).p[i];
@@ -442,5 +448,5 @@
     ecrire(s);
     s.mg && delete s.mg;
   }
-  window.JD = { un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES, PAL, HT, ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter, graines };
+  window.JD = { cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES, PAL, HT, ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter, graines };
 })();

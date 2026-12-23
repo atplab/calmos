@@ -1,0 +1,443 @@
+/* Les gestes du jardin (v2092) : algue à arracher, coquillage à compost, bouquet, et la grosse bulle de loupe.js. */
+/* ---------- l'algue ---------- */
+.cjm {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cjm::before {
+  content: "";
+  position: absolute;
+  inset: 6px -10px -4px;
+}
+.cjm svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.cjm .bri {
+  transform-box: view-box;
+  transform-origin: 30px 79px;
+}
+.cjm .rac {
+  opacity: 0;
+}
+.cjm.lib .rac {
+  opacity: 1;
+}
+/* petit tas de sable qui se fend quand on tire */
+.cjm .fis {
+  position: absolute;
+  left: 50%;
+  top: 84%;
+  width: calc(46% + 34% * var(--g, 0));
+  height: calc(9% + 5% * var(--g, 0));
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #5a4a2a88 0 calc(20% + 34% * var(--g, 0)), #0000 calc(48% + 34% * var(--g, 0)));
+}
+.cjm.lib .fis {
+  display: none;
+}
+.cjm.tenue {
+  z-index: 950 !important;
+  cursor: grabbing;
+}
+.cjm.lib {
+  filter: drop-shadow(0 10px 6px #04203a44);
+}
+.aqfs.aujardin .cjm:not(.tenue) .bri {
+  animation: cjbal 3.6s ease-in-out infinite alternate;
+}
+.cjm.ne {
+  animation: cjne 0.9s ease-out;
+  transform-origin: 50% 86%;
+}
+@keyframes cjne {
+  from {
+    transform: scale(0.2, 0);
+  }
+  70% {
+    transform: scale(1.04, 1.12);
+  }
+}
+.cj[data-n="1"] .cjm svg {
+  filter: brightness(0.86);
+}
+.cjm:focus-visible {
+  outline: 3px solid #fff;
+  border-radius: 14px;
+}
+/* ---------- choisir des plantes (compost, bouquet) ---------- */
+.cj.choix .cjp:not(.cible) > svg {
+  opacity: 0.45;
+}
+.cj.choix .cjp.cible::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  width: 104%;
+  height: 25px;
+  translate: -50% 0;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #fffbd6b0 0 40%, #fffbd640);
+  box-shadow: 0 0 14px #fffbd6b0;
+  animation: cjpl 1.2s ease-in-out infinite alternate;
+}
+.cj.choix .cjp.cible > svg {
+  filter: drop-shadow(0 0 5px #fffbd6);
+}
+.cj.choix .cjp.pris::before {
+  border-color: #ffe08a;
+  background: radial-gradient(ellipse, #ffd25ad0 0 40%, #ffd25a60);
+  animation: none;
+}
+.cj.choix .cjp.vise::before {
+  scale: 1.18;
+  animation: none;
+  background: radial-gradient(ellipse, #d8ffb8e0 0 45%, #b8f08a70);
+}
+.cj.choix .cjm {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.cjpa {
+  position: absolute;
+  z-index: 940;
+  width: 9px;
+  height: 13px;
+  border-radius: 90% 10%;
+  background: linear-gradient(135deg, #c8f08a, #5fae5c);
+  pointer-events: none;
+}
+/* ---------- barre du jardin : quatre boutons ---------- */
+.aqbar.aqdock.cjbar {
+  grid-template-columns: minmax(0, 1fr) repeat(4, clamp(42px, 13.2vw, 74px));
+}
+@media (min-width: 560px) {
+  .aqbar.aqdock.cjbar {
+    width: min(530px, calc(100% - 20px));
+  }
+}
+.cjbar .aqdk .cjcv {
+  transform-box: view-box;
+  transform-origin: 24px 26px;
+}
+.cjn {
+  position: absolute;
+  right: -7px;
+  top: -4px;
+  min-width: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #3f8f4a;
+  box-shadow: 0 0 0 1.5px #fff;
+  color: #fff;
+  font: 800 11px/17px "Nunito Sans", sans-serif;
+  text-align: center;
+}
+body[data-tx="n"] .cjn {
+  box-shadow: 0 0 0 1.5px #0d2a4a;
+}
+.cjbar .aqdk.on::before {
+  content: "";
+  position: absolute;
+  inset: -1px 1px;
+  z-index: -1;
+  border-radius: 15px;
+  background: var(--aqc);
+}
+.cjbar .aqdk.miam .aqob {
+  animation: cjmiam 0.5s ease-out;
+}
+@keyframes cjmiam {
+  30% {
+    transform: scale(1.18, 0.9);
+  }
+  60% {
+    transform: scale(0.95, 1.1);
+  }
+}
+.cjbar .cjia {
+  width: 30px;
+}
+.cjvo,
+.cjcg {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+.cjvo svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cjcg svg {
+  display: block;
+  width: 58px;
+  height: 58px;
+  margin: -29px;
+  overflow: visible;
+  filter: drop-shadow(0 8px 5px #04203a55);
+}
+/* carte d'un bouquet ou d'une bouture */
+.aqso.cjso li .cjga svg {
+  width: 52px;
+  height: 58px;
+}
+.cjso li .cjga {
+  width: 52px;
+  height: 58px;
+}
+.aqso.cjso li button:disabled {
+  opacity: 0.45;
+}
+/* ---------- la grosse bulle ---------- */
+.cjl {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(100px + var(--nb, 0px));
+  background: #0a3a5452;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cjl.part {
+  background: none;
+  pointer-events: none;
+  transition: background 0.3s;
+}
+.cjl.part .cjlt {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cjlv {
+  position: relative;
+  flex: none;
+  width: min(90vw, 58vh, 440px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 3px #ffffffd9,
+    0 0 0 8px #d9f7ff70,
+    0 18px 40px #04203a66;
+}
+.cjlv svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+/* reflets de verre sur le bord de la bulle */
+.cjlr {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 26% 11% at 27% 13%, #ffffffc9 0 40%, #fff0 72%),
+    radial-gradient(circle at 50% 50%, #fff0 62%, #ffffff66 71%);
+  box-shadow: inset 0 0 26px #e8fbff8c;
+  pointer-events: none;
+}
+.cjlt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(420px, 100%);
+  min-height: 70px;
+  padding: 12px 14px 20px 18px;
+  border-radius: 22px;
+  background: var(--aqf);
+  box-shadow: var(--aqo);
+  color: var(--aqt);
+}
+.cjlt > div {
+  flex: 1;
+  min-width: 0;
+}
+.cjlt b {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.cjlt small {
+  display: block;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  opacity: 0.85;
+}
+.cjlp {
+  flex: none;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: #7fa8bd38;
+  color: inherit;
+  font: 800 14px "Nunito Sans", sans-serif;
+  cursor: pointer;
+}
+.cjln {
+  position: absolute;
+  left: 18px;
+  bottom: 9px;
+  display: flex;
+  gap: 5px;
+}
+.cjln i {
+  width: 18px;
+  height: 4px;
+  border-radius: 4px;
+  background: #7fa8bd66;
+}
+.cjln .on {
+  background: #38b6c4;
+}
+.cjln .ok {
+  background: #3f9d52;
+}
+.aqfs.cjlo > .cjbar {
+  opacity: 0;
+  visibility: hidden;
+}
+/* ciseaux : les lames s'ouvrent, puis claquent */
+.cjc1,
+.cjc2 {
+  transform-box: view-box;
+  transform-origin: 0 40px;
+}
+.cjc1 {
+  transform: rotate(9deg);
+}
+.cjc2 {
+  transform: rotate(-9deg);
+}
+.clac .cjc1 {
+  animation: cjc1 0.26s;
+}
+.clac .cjc2 {
+  animation: cjc2 0.26s;
+}
+@keyframes cjc1 {
+  40% {
+    transform: rotate(-1deg);
+  }
+}
+@keyframes cjc2 {
+  40% {
+    transform: rotate(1deg);
+  }
+}
+/* plus large que haut (tablette couchée, ordinateur) : la consigne à côté de la bulle */
+@media (min-aspect-ratio: 5/4) and (max-height: 640px) {
+  .cjl {
+    flex-direction: row;
+    padding-bottom: calc(96px + var(--nb, 0px));
+  }
+  .cjlv {
+    width: min(46vw, 66vh);
+  }
+  .cjlt {
+    width: 300px;
+    flex-wrap: wrap;
+    padding-bottom: 24px;
+  }
+  .cjlt > div {
+    flex: 1 1 100%;
+  }
+}
+svg.bqsv {
+  overflow: visible;
+}
+.cjbar .aqrep .bqsv {
+  width: 34px;
+  height: 34px;
+  margin: 0 3px;
+}
+/* ---------- bouquet : à qui l'offrir, et dans la conversation ---------- */
+.bqam {
+  display: grid;
+  gap: 8px;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 4px 14px 20px;
+}
+.bqap svg {
+  display: block;
+  width: 130px;
+  height: 130px;
+  margin: 0 auto 4px;
+}
+.bqam button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: #ffffffeb;
+  color: #17324a;
+  font: 800 16px "Nunito Sans", sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.bqam button > span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.bqam button > span svg,
+.bqam button > span img {
+  max-width: 44px;
+  max-height: 44px;
+}
+.cvbq > svg {
+  display: block;
+  width: 128px;
+  height: 128px;
+}
+.cvbq > b {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+}
+.cvbq .pt-wh {
+  margin: 6px 0 4px;
+}
+body.calm .cjm .bri,
+body.calm .cjm.ne,
+body.calm .cj.choix .cjp.cible::before,
+body.calm .cjbar .miam .aqob {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cjm .bri,
+  .cjm.ne,
+  .cj.choix .cjp.cible::before,
+  .cjbar .miam .aqob {
+    animation: none !important;
+  }
+}

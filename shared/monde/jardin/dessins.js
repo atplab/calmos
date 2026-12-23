@@ -120,8 +120,8 @@ function plant(type, x, y, sc, pal, stage = 3, o = {}) {
     }
   }
   if (o.tips) o.tips.push(...tips); // bouts de la plante, pour poser les perles de récolte (coin.js)
-  // floraison : petites fleurs / perles brillantes aux extrémités
-  if (stage === 4) {
+  // floraison : petites fleurs / perles brillantes aux extrémités (o.nu : fleurs cueillies pour un bouquet)
+  if (stage === 4 && !o.nu) {
     tips.forEach(([tx, ty], i) => {
       if (i % 2 && type !== 'anemone') return;
       s += `<circle cx="${F(tx)}" cy="${F(ty)}" r="11" fill="url(#${g}h)"/>`;

@@ -21,7 +21,7 @@ shared/                code commun, rangé par sujet
   reglages/           écrans de réglages (pied de page de version : ecrans.js), préférences, mode calme, contrôle parental
   boutique/           produits, achats, pubs récompensées, abonnement
   en-ligne/           Firebase, compte, synchronisation, classements, social, conversations, notifications, avatars
-  monde/              prologue, calendrier de l'Avent, Noël ; aquarium/ ; histoire/ (carte, livre, chapitres, boss…)
+  monde/              prologue, calendrier de l'Avent, Noël ; aquarium/ ; jardin/ (le coin jardin, à droite de l'aquarium : jardin.js données, coin.js écran, loupe.js et gestes.js les 5 gestes, bouquet.js) ; histoire/ (carte, livre, chapitres, boss…)
   musique/            audio, thème (theme()), lecteur, musiques communes, effets sonores
   donnees/            dictionnaire (fréquence des mots), thèmes de mots, listes de mots, citations
   mots/               génération des niveaux des jeux de mots

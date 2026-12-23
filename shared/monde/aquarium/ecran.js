@@ -141,7 +141,7 @@ function aqPanel0() {
         DECO_G.map(
           ([e, t]) =>
             `<h3 class="aqh">${t}</h3>` +
-            DECO.filter((t) => (t.g || "sea") === e)
+            DECO.filter((t) => !t.cache && (t.g || "sea") === e)
               .map(a)
               .join(""),
         ).join("");

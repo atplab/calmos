@@ -761,6 +761,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       const j = jour(x.t);
       let o = j !== dj ? `<p class="pt-cvj"><span>${esc2(j)}</span></p>` : "";
       dj = j;
+      if ("bqt" === x.k && window.BQJ) return o + BQJ.message(x, " pt-cs" + A(x), heure(x.t));
       if ("stk" === x.k) return o + `<div class="cvs pt-cs${x.me ? " me" : ""}${A(x)}">${stkSvg(x.s)}<small>${heure(x.t)}</small></div>`;
       if ("inv" === x.k) {
         /* v2084 : seul un défi encore jouable garde sa couleur et son bouton (defis-vivants.js) */

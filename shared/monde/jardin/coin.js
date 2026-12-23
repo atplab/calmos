@@ -67,16 +67,19 @@
   }
 
   /* ---------- plantes ---------- */
+  /* gestes.js : prochain geste proposé, mode en cours (composter, bouquet) et feuille fanée d'une plante */
+  const GESTE = { propose: () => null, actif: () => null, toucher: () => !1, fanee: () => !1, feuille: () => "", scene: () => {}, retour: () => !1, partir: () => {} };
   const BULP = '<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><radialGradient id="cjp" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#bdf6ff" stop-opacity=".6"/><stop offset="1" stop-color="#4ab8ff" stop-opacity=".35"/></radialGradient></defs></svg>';
   /* ce qui change le dessin : étape, bulles, nuit ; et la taille, qui grandit doucement dans une étape */
-  const cle = (x, t) => [x.e, x.c || "", x.sd, J.etape(x, t), J.nbRec(x, t), nuit() ? 1 : 0].join("|");
+  const cle = (x, t) => [x.e, x.c || "", x.sd, J.etape(x, t), J.nbRec(x, t), nuit() ? 1 : 0, J.cueillie(x, t) ? 1 : 0, GESTE.fanee(x) ? 1 : 0].join("|");
   const taille = (x, t) => {
     const e = J.etape(x, t), b = [0, 0.08, 0.3, 0.7, 1][e], h = [0.08, 0.3, 0.7, 1, 1][e];
     return e === 0 || e === 4 ? 1 : 0.82 + 0.18 * Math.min(1, (J.frac(x, t) - b) / (h - b));
   };
   function dessin(x, t) {
     const sp = J.ES[x.e], e = J.etape(x, t), n = nuit(), tips = [], nr = J.nbRec(x, t);
-    let g = D.plant(e === 0 ? "x" : sp.tp, 0, 0, 1, J.palette(x), e, { seed: x.sd, glow: (n || x.c === "lumi") && e >= 3, tips });
+    let g = D.plant(e === 0 ? "x" : sp.tp, 0, 0, 1, J.palette(x), e, { seed: x.sd, glow: (n || x.c === "lumi") && e >= 3, tips, nu: J.cueillie(x, t) });
+    if (GESTE.fanee(x)) g += GESTE.feuille();
     if (nr) {
       /* 2 ou 3 grosses bulles, bien réparties sur les bouts de la plante */
       const O = [...tips].sort((q, r) => q[0] - r[0]), L = [...new Set((nr > 1 ? [0.5, 0.08, 0.92] : [0.3, 0.8]).map((u) => O[Math.round(u * (O.length - 1))]))].filter(Boolean);
@@ -123,6 +126,7 @@
       const e = c.querySelector(`.cjp[data-k="${neuve}"] svg`);
       e && e.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1.12)", opacity: 1, offset: 0.7 }, { transform: "none" }], { duration: 520, easing: "ease-out" });
     }
+    GESTE.scene(c, PLAN, s, tt);
     barre();
   }
   /* toutes les 20 s : seulement ce qui a changé */
@@ -136,6 +140,7 @@
       if (e && e.dataset.c !== cle(x, t)) e.outerHTML = noeud(x, t);
       else if (e) e.querySelector("svg > g").style.transform = `scale(${taille(x, t).toFixed(3)})`;
     });
+    GESTE.scene(c, PLAN, J.lire(), t);
     barre();
   }
   /* couleur du sable de l'aquarium ouvert, lue dans l'image 3D */
@@ -152,25 +157,15 @@
 
   /* ---------- barre du bas du jardin ---------- */
   const B1 = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="22" r="12" fill="url(#cjp)" stroke="#fff" stroke-width="1.5"/><ellipse cx="12.5" cy="16.500" rx="3.400" ry="2.200" fill="#fff" transform="rotate(-32 12.500 16.500)"/><circle cx="30.500" cy="12" r="6.500" fill="url(#cjp)" stroke="#fff" stroke-width="1.300"/><circle cx="32" cy="29" r="4" fill="url(#cjp)" stroke="#fff" stroke-width="1.200"/></svg>';
-  /* gestes de jardinier (à venir) : chacun peut proposer une seule chose à faire, jamais obligatoire ; le premier qui répond est montré.
-     { id, propose: (s, t) => null | { ic, t1, t2, a, v } } */
-  const GESTES = [];
-  const propose = (s, t) => {
-    for (const g of GESTES) {
-      const r = g.propose(s, t);
-      if (r) return r;
-    }
-    return null;
-  };
   function barreHTML() {
     const b = (a, i, n) => `<button class="aqdk" data-a="${a}"><span class="aqob">${i}</span><b>${T(n)}</b></button>`;
     const bassin = (document.querySelector('#nav > button[data-v="aqua"] svg') || { outerHTML: "" }).outerHTML;
-    return `<div class="aqbar aqdock cjbar"><div class="aqso cjso" id="cjso" role="group" aria-label="${T("Cette plante")}" hidden></div><div class="aqbac"><button class="aqrep" id="cjb" data-a="cjb"><span class="aqob" id="cjbo"></span><span class="aqtx"><b id="cjbt"></b><small id="cjbs"></small><i class="aqjg"></i></span></button></div>${b("jdpl", AQMER.jardin(0), "Planter")}${b("jdiv", AQMER.inventaire, "Inventaire")}${b("jdaq", bassin, "Aquarium")}</div>`;
+    return `<div class="aqbar aqdock cjbar"><div class="aqso cjso" id="cjso" role="group" aria-label="${T("Cette plante")}" hidden></div><div class="aqbac"><button class="aqrep" id="cjb" data-a="cjb"><span class="aqob" id="cjbo"></span><span class="aqtx"><b id="cjbt"></b><small id="cjbs"></small><i class="aqjg"></i></span></button></div>${b("jdpl", AQMER.jardin(0), "Planter")}${b("jdiv", AQMER.inventaire, "Inventaire")}${b("jdco", "", "Compost")}${b("jdaq", bassin, "Aquarium")}</div>`;
   }
   function barre() {
     const a = aq(), z = a && a.querySelector("#cjb");
     if (!z) return;
-    const s = J.lire(), t = Date.now(), P = J.G(s).p, n = J.aPrendre(s, t), m = J.mode() !== null, g = !n && !m && propose(s, t);
+    const s = J.lire(), t = Date.now(), P = J.G(s).p, m = J.mode() !== null, act1 = !m && GESTE.actif(s, t), n = act1 ? 0 : J.aPrendre(s, t), g = act1 || (!n && !m && GESTE.propose(s, t));
     let e = "attente", ic = AQMER.jardin(0), t1, t2, p = 0, k;
     if (m) (e = "sale"), (t1 = T("Annuler")), (t2 = T("la plantation"));
     else if (n) (e = "pret"), (ic = B1), (t1 = T("Récolter")), (t2 = `+${n}\u00a0<i class="aqpb" aria-hidden="true"></i>`);
@@ -183,6 +178,7 @@
       t2 = T("dans {t}", { t: J.duree(Math.max(6e4, L[0])) }).replace(/ (?=\d|h|min|j)/g, "\u00a0");
       p = L[1] === "f" ? L[2] : 1 - L[0] / (4 * 36e5);
     }
+    act1 && (e = act1.e || "sale");
     z.dataset.e = e;
     z.style.setProperty("--p", Math.max(0, Math.min(1, p)).toFixed(3));
     k = [e, t1, t2].join();
@@ -241,6 +237,7 @@
   /* ---------- déplacer une plante du doigt ---------- */
   const TENIR = 230;
   const sur = (e) => la && e.target.closest(".cjp");
+  const surGeste = (e) => la && !!e.target.closest(".cjp,.cjm");
   const lever = () => {
     if (!M || M.go) return;
     M.go = 1;
@@ -270,7 +267,7 @@
       if (M || !(e.target instanceof Element)) return;
       const el = sur(e);
       if (!e.target.closest("#cjso")) carteK !== null && (!el || +el.dataset.k !== carteK) && carte();
-      if (!el || J.mode() !== null || (e.pointerType === "mouse" && e.button)) return;
+      if (!el || J.mode() !== null || GESTE.actif(J.lire(), Date.now()) || (e.pointerType === "mouse" && e.button)) return;
       const r = cj().getBoundingClientRect();
       M = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, go: 0, s: e.pointerType === "mouse", z: r.width / PLAN.W.w || 1 };
       if (!M.s) M.tm = setTimeout(lever, TENIR);
@@ -323,6 +320,7 @@
     if ($("#aqnm")) return aqNameClose(), !0;
     if (carteK !== null) return carte(), !0;
     if (J.mode() !== null) return J.annuler(), !0;
+    if (GESTE.retour()) return !0;
     if (la) return AQVUE.allerJ(0), !0;
     return bk ? bk() : !1;
   };
@@ -340,6 +338,7 @@
       tic = setInterval(() => (cj() ? maj() : clearInterval(tic)), 2e4);
     } else {
       window.__calmosBack === retour && (window.__calmosBack = bk);
+      GESTE.partir();
       carte();
       J.annuler(1);
       J.fermer();
@@ -394,15 +393,17 @@
         jdopen: ouvrir,
         jdaq: () => AQVUE.allerJ(0),
         cjp(k) {
-          if (J.mode() !== null) return;
+          if (J.mode() !== null || GESTE.toucher(+k)) return;
           recolter(k) || carte(carteK === +k ? null : +k);
         },
         cjsl: (k) => J.planter(k),
         cjb() {
           if (J.mode() !== null) return J.annuler();
           const s = J.lire();
+          const o = GESTE.actif(s, Date.now());
+          if (o) return act[o.a](o.v);
           if (recolter("tout")) return;
-          const g = propose(s, Date.now());
+          const g = GESTE.propose(s, Date.now());
           if (g) return act[g.a](g.v);
           J.G(s).p.length || act.jdpl();
         },
@@ -413,7 +414,7 @@
       }),
     0,
   );
-  window.COINJ = { vue, sur, tient: () => !!(M && M.go), rendre, maj, la: () => la, ouvrir, aquarium: () => AQVUE.allerJ(0, 0), GESTES, plan: () => PLAN };
+  window.COINJ = { vue, sur: surGeste, tient: () => !!(M && M.go) || !!GESTE.tient, rendre, maj, barre, carte, la: () => la, ouvrir, aquarium: () => AQVUE.allerJ(0, 0), GESTE, plan: () => PLAN, nuit, calme, sable: () => sable };
   window.jardinScreen = ouvrir;
   /* choisir l'aquarium déjà ouvert dans la pancarte ramène aussi du jardin à l'aquarium */
   setTimeout(() => {

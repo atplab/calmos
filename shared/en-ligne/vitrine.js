@@ -63,7 +63,7 @@
       const x = e.f && e.f[F.id];
       x && x.on && f.push(x.n ? [F.id, aqClN(x.n)] : [F.id]);
     });
-    Object.entries(e.d || {}).forEach(([id, v]) => 1 === v && DECO.some((t) => t.id === id) && d.push(id));
+    Object.entries(e.d || {}).forEach(([id, v]) => 1 === v && DECO.some((t) => t.id === id && !t.cache) && d.push(id));
     Object.entries(e.dc || {}).forEach(([id, n]) => (n = Math.min(30, Math.floor(+n) || 0)) > 0 && DECO.some((t) => t.id === id) && (c[id] = n));
     Object.entries(e.p || {})
       .filter(([id, q]) => {
