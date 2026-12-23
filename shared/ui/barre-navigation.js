@@ -4,20 +4,8 @@
 //  - s'il est dans un écran plein (fixed/absolute qui touche le bas) : cet écran reçoit un padding-bottom en plus.
 // Les éléments qui débordent volontairement sous l'écran (tiroirs, cartes qui dépassent) ne sont pas touchés.
 (() => {
-  // v1727 : sur Android, si la page ne descend pas jusqu'en bas de l'écran (WebView arrêtée au-dessus de la barre du
-  // téléphone), l'encart signalé par env()/Capacitor est déjà hors de la page : --nbk = 0 pour ne pas le compter 2 fois.
-  const brut = document.createElement("div");
-  brut.style.cssText =
-    "position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))";
-  const dessous = () => {
-    if (!/Android/i.test(navigator.userAgent)) return;
-    if (!brut.isConnected) document.body.appendChild(brut);
-    const b = brut.getBoundingClientRect().height,
-      hors = b > 0 && screen.height - innerHeight >= b - 2;
-    const v = hors ? "0" : "";
-    if (document.documentElement.style.getPropertyValue("--nbk") !== v)
-      v ? document.documentElement.style.setProperty("--nbk", v) : document.documentElement.style.removeProperty("--nbk");
-  };
+  // v1727 : --nbk = 0 si la page s'arrête déjà au-dessus de la barre du téléphone (barre-depart.js, v2080)
+  const dessous = () => nbDessous();
   const SEL = 'button,[data-a],input,select,textarea,a[href],[role="button"],.chip';
   const sonde = document.createElement("div");
   sonde.style.cssText = "position:fixed;left:0;top:0;width:0;height:var(--nb1);visibility:hidden;pointer-events:none";
