@@ -584,7 +584,7 @@
             l.length && prendre(l[0]);
           }
         },
-        { sources: ["clavier"] },
+        { sources: ["clavier"], actif: () => RICO.etat.mode === "empilement" && !!EM.tenue },
       ),
     ];
   }

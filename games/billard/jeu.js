@@ -48,7 +48,9 @@ BI.PK = [
 ];
 let BG = null;
 BTPS.suivre(() =>
-  BG && BG.mode === "ai" && BG.st !== "over" && document.getElementById("bist") ? "billard:ai" : "",
+  BG && BG.mode === "ai" && BG.st !== "over" && document.getElementById("bist")
+    ? "billard:ai"
+    : "",
 );
 let BIO = !1;
 const BISK = {
@@ -118,15 +120,32 @@ function biRot(q, ax, ay, ang) {
   const cx = ay * z,
     cy = -ax * z,
     cz = ax * y - ay * x;
-  return [x * c + cx * s + ax * d * (1 - c), y * c + cy * s + ay * d * (1 - c), z * c + cz * s];
+  return [
+    x * c + cx * s + ax * d * (1 - c),
+    y * c + cy * s + ay * d * (1 - c),
+    z * c + cz * s,
+  ];
 }
 function biRack() {
   const { R } = BI,
     b = [];
-  b.push({ n: 0, x: 500, y: 500, vx: 0, vy: 0, sx: 0, sy: 0, w: 0, in: !1, q: [0, 0, 1] });
+  b.push({
+    n: 0,
+    x: 500,
+    y: 500,
+    vx: 0,
+    vy: 0,
+    sx: 0,
+    sy: 0,
+    w: 0,
+    in: !1,
+    q: [0, 0, 1],
+  });
   const ord = [1, 9, 2, 10, 8, 3, 11, 4, 12, 13, 5, 14, 6, 15, 7],
     rows = [[1], [9, 2], [10, 8, 3], [11, 4, 12, 5], [13, 6, 14, 15, 7]];
-  const pool = [2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15].sort(() => Math.random() - 0.5),
+  const pool = [2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15].sort(
+      () => Math.random() - 0.5,
+    ),
     sol = pool.filter((e) => e < 8),
     str = pool.filter((e) => e > 8);
   const L = [[1], [0, 0], [0, 8, 0], [0, 0, 0, 0], [0, 0, 0, 0, 0]];
@@ -141,12 +160,24 @@ function biRack() {
   const dy = R * 2 * Math.sin(Math.PI / 3) + 0.15;
   L.forEach((r, ri) =>
     r.forEach((n, ci) => {
-      const x = 500 + (ci - ri / 2) * (2 * R + 0.3) + (Math.random() - 0.5) * 0.25,
+      const x =
+          500 + (ci - ri / 2) * (2 * R + 0.3) + (Math.random() - 0.5) * 0.25,
         y = 1500 + ri * dy;
       const a = Math.random() * 6.3,
         z = Math.random() * 2 - 1,
         k = Math.sqrt(1 - z * z);
-      b.push({ n, x, y, vx: 0, vy: 0, sx: 0, sy: 0, w: 0, in: !1, q: [k * Math.cos(a), k * Math.sin(a), z] });
+      b.push({
+        n,
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        sx: 0,
+        sy: 0,
+        w: 0,
+        in: !1,
+        q: [k * Math.cos(a), k * Math.sin(a), z],
+      });
     }),
   );
   return b.sort((a, c) => a.n - c.n);
@@ -240,18 +271,28 @@ function biStep(dt) {
         nx = dx / d,
         ny = dy / d,
         ov = 2 * R - d;
-      ((a.x -= (nx * ov) / 2), (a.y -= (ny * ov) / 2), (b.x += (nx * ov) / 2), (b.y += (ny * ov) / 2));
+      ((a.x -= (nx * ov) / 2),
+        (a.y -= (ny * ov) / 2),
+        (b.x += (nx * ov) / 2),
+        (b.y += (ny * ov) / 2));
       const rv = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
       if (rv <= 0) continue;
       const jn = ((1 + eb) / 2) * rv;
-      ((a.vx -= jn * nx), (a.vy -= jn * ny), (b.vx += jn * nx), (b.vy += jn * ny));
+      ((a.vx -= jn * nx),
+        (a.vy -= jn * ny),
+        (b.vx += jn * nx),
+        (b.vy += jn * ny));
       const tx = -ny,
         ty = nx,
         rt = (a.vx - b.vx) * tx + (a.vy - b.vy) * ty + R * (a.w + b.w) * 0.02,
         jt = Math.max(-BI.mubb * jn, Math.min(BI.mubb * jn, rt / 7));
-      ((a.vx -= jt * tx), (a.vy -= jt * ty), (b.vx += jt * tx), (b.vy += jt * ty));
+      ((a.vx -= jt * tx),
+        (a.vy -= jt * ty),
+        (b.vx += jt * tx),
+        (b.vy += jt * ty));
       if (ev) {
-        if (ev.first < 0 && (a.n === 0 || b.n === 0)) ev.first = a.n === 0 ? b.n : a.n;
+        if (ev.first < 0 && (a.n === 0 || b.n === 0))
+          ev.first = a.n === 0 ? b.n : a.n;
         if (ev.first >= 0) ev.touch = !0;
       }
       biClack(rv);
@@ -277,7 +318,11 @@ function biStep(dt) {
       const [x1, y1, x2, y2, nx, ny] = s;
       const t = Math.max(
           0,
-          Math.min(1, ((b.x - x1) * (x2 - x1) + (b.y - y1) * (y2 - y1)) / ((x2 - x1) ** 2 + (y2 - y1) ** 2)),
+          Math.min(
+            1,
+            ((b.x - x1) * (x2 - x1) + (b.y - y1) * (y2 - y1)) /
+              ((x2 - x1) ** 2 + (y2 - y1) ** 2),
+          ),
         ),
         cx = x1 + t * (x2 - x1),
         cy = y1 + t * (y2 - y1);
@@ -305,7 +350,8 @@ function biStep(dt) {
       const sn = b.sx * mx + b.sy * my,
         st2 = b.sx * tx + b.sy * ty;
       // L'effet garde son sens après la bande (le coulé ouvre l'angle, le rétro le ferme) ; la bande en freine une partie
-      ((b.sx = sn * 0.3 * mx + st2 * 0.8 * tx), (b.sy = sn * 0.3 * my + st2 * 0.8 * ty));
+      ((b.sx = sn * 0.3 * mx + st2 * 0.8 * tx),
+        (b.sy = sn * 0.3 * my + st2 * 0.8 * ty));
       if (ev) {
         ev.rail++;
         if (ev.first >= 0) ev.railAfter = !0;
@@ -323,7 +369,8 @@ function biNoise(f, v, d) {
       len = Math.max(1, Math.floor(AC.sampleRate * d)),
       buf = AC.createBuffer(1, len, AC.sampleRate),
       c = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+    for (let i = 0; i < len; i++)
+      c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
     const s = AC.createBufferSource(),
       fl = AC.createBiquadFilter(),
       g = AC.createGain();
@@ -379,7 +426,9 @@ function biThud() {
   // Poche : la bille tombe (choc sourd), puis roule dans la gouttière (petits chocs qui s'éloignent)
   biTone(120, 0.3, 0.16, 0, 70);
   biNoise(300, 0.17, 0.1);
-  [0.11, 0.2, 0.27, 0.33].forEach((t, i) => biTone(900 + Math.random() * 200, 0.09 / (i + 1), 0.03, t));
+  [0.11, 0.2, 0.27, 0.33].forEach((t, i) =>
+    biTone(900 + Math.random() * 200, 0.09 / (i + 1), 0.03, t),
+  );
 }
 // Pointe de la queue sur la blanche : « toc » de cuir sur résine
 function biTock(pow) {
@@ -424,18 +473,33 @@ function biShoot(pow, aim, sp) {
       pb: BG.b.map(biArr),
     }) &&
     biDirect() &&
-    BG.on.lk.envoyerCtl({ k: "tir", id: BG.on.id, seq: BG.on.seq, sh: BG.on.sh });
+    BG.on.lk.envoyerCtl({
+      k: "tir",
+      id: BG.on.id,
+      seq: BG.on.seq,
+      sh: BG.on.sh,
+    });
   if (BG.mode === "online" && !BG.rp && BG.on.sh) {
     // Le tireur joue exactement les valeurs envoyées (arrondies) : l'adversaire rejoue alors le même coup
     const h = BG.on.sh;
     ((aim = h.a), (pow = h.pw), (sp = h.sp));
-    BG.b.forEach((b) => !b.in && ((b.x = +b.x.toFixed(1)), (b.y = +b.y.toFixed(1))));
+    BG.b.forEach(
+      (b) => !b.in && ((b.x = +b.x.toFixed(1)), (b.y = +b.y.toFixed(1))),
+    );
   }
   // Billes immobiles au départ (un reste de rotation sur place ne passe pas en ligne)
   BG.b.forEach((b) => (b.vx = b.vy = b.sx = b.sy = b.w = 0));
   biKick(biCue(), pow, aim, sp);
   BG.hand = !1;
-  BG.shot = { first: -1, pot: [], rail: 0, railAfter: !1, touch: !1, rb: new Set(), brk: BG.brk };
+  BG.shot = {
+    first: -1,
+    pot: [],
+    rail: 0,
+    railAfter: !1,
+    touch: !1,
+    rb: new Set(),
+    brk: BG.brk,
+  };
   BG.st = "moving";
   BG.pow = 0;
   biTock(pow);
@@ -462,16 +526,23 @@ function biEval() {
     objs = s.pot.filter((n) => n && n !== 8);
   let foul = "";
   if (s.first < 0) foul = "Aucune bille touchée";
-  else if (mine && biType(s.first) !== mine && !(biType(s.first) === 8 && biLeft(mine) === 0))
+  else if (
+    mine &&
+    biType(s.first) !== mine &&
+    !(biType(s.first) === 8 && biLeft(mine) === 0)
+  )
     foul = "Il fallait toucher d’abord ses propres billes";
-  else if (!mine && s.first === 8 && !s.brk) foul = "La 8 ne peut pas être touchée en premier";
+  else if (!mine && s.first === 8 && !s.brk)
+    foul = "La 8 ne peut pas être touchée en premier";
   if (scratch) foul = "Bille blanche empochée";
-  if (!foul && !s.pot.length && !s.railAfter && !s.brk) foul = "Aucune bande touchée après le contact";
+  if (!foul && !s.pot.length && !s.railAfter && !s.brk)
+    foul = "Aucune bande touchée après le contact";
   if (s.brk && !foul && !s.pot.length && s.rb.size < 4) {
     BG.msg = "Casse trop faible : à l’adversaire.";
   }
   if (pot8) {
-    const was = mine && biLeft(mine) === 0 && !objs.some((n) => biType(n) === mine);
+    const was =
+      mine && biLeft(mine) === 0 && !objs.some((n) => biType(n) === mine);
     if (s.brk && !scratch) {
       biRespot8();
       BG.msg = "La 8 est tombée à la casse : elle est replacée.";
@@ -481,7 +552,9 @@ function biEval() {
         win ? P : O,
         win
           ? "La 8 dans la poche !"
-          : "La 8 est tombée trop tôt" + (foul ? " (" + foul.toLowerCase() + ")" : "") + ".",
+          : "La 8 est tombée trop tôt" +
+              (foul ? " (" + foul.toLowerCase() + ")" : "") +
+              ".",
       );
     }
   }
@@ -489,10 +562,14 @@ function biEval() {
     const t = biType(objs[0]);
     BG.grp[P] = t;
     BG.grp[O] = 3 - t;
-    BG.msg = (biSelf(P) ? "Tu joues les " : biNm(P) + " joue les ") + (t === 1 ? "pleines" : "rayées") + ".";
+    BG.msg =
+      (biSelf(P) ? "Tu joues les " : biNm(P) + " joue les ") +
+      (t === 1 ? "pleines" : "rayées") +
+      ".";
   }
   const m2 = BG.grp[P];
-  const keep = !foul && objs.length && (m2 ? objs.some((n) => biType(n) === m2) : !0);
+  const keep =
+    !foul && objs.length && (m2 ? objs.some((n) => biType(n) === m2) : !0);
   BG.brk = !1;
   if (foul) {
     BG.msg =
@@ -515,7 +592,8 @@ function biEval() {
   } else {
     BG.turn = O;
     BG.st = "aim";
-    if (!BG.msg) BG.msg = biSelf(O) ? "À toi de jouer." : "Au tour de " + biNm(O) + ".";
+    if (!BG.msg)
+      BG.msg = biSelf(O) ? "À toi de jouer." : "Au tour de " + biNm(O) + ".";
   }
   biAfter();
 }
@@ -546,7 +624,9 @@ function biRespot8() {
   BG.pk = BG.pk.filter((n) => n !== 8);
 }
 function biOverlap(c) {
-  return BG.b.some((b) => b !== c && !b.in && Math.hypot(b.x - c.x, b.y - c.y) < 2 * BI.R);
+  return BG.b.some(
+    (b) => b !== c && !b.in && Math.hypot(b.x - c.x, b.y - c.y) < 2 * BI.R,
+  );
 }
 function biNm(p) {
   return BG.mode === "libre"
@@ -561,9 +641,12 @@ function biNm(p) {
           : scrNm(BG.on.opp)
         : "Joueur " + (p + 1);
 }
-const biSelf = (p) => (BG.mode === "ai" ? p === 0 : BG.mode === "online" ? p === BG.on.me : !1);
+const biSelf = (p) =>
+  BG.mode === "ai" ? p === 0 : BG.mode === "online" ? p === BG.on.me : !1;
 const biOpp = () =>
-  !!BG && ((BG.mode === "ai" && BG.turn === 1) || (BG.mode === "online" && BG.turn !== BG.on.me));
+  !!BG &&
+  ((BG.mode === "ai" && BG.turn === 1) ||
+    (BG.mode === "online" && BG.turn !== BG.on.me));
 const biPN = (p) =>
   BG.mode === "libre"
     ? "Toi"
@@ -619,7 +702,10 @@ function biEnd(w, txt) {
     o.hidden = !1;
     o.innerHTML = `<div><b>${BG.mode === "ai" || BG.mode === "online" ? (biSelf(w) ? "Victoire !" : "Défaite") : biNm(w) + " gagne !"}</b><p>${esc(biCap(txt))}${rw ? " +" + rw + " 🫧" : ""}</p><div class="chrow"><button class="btn" data-a="biAgain">Rejouer</button><button class="btn alt" data-a="biBk">Menu</button></div></div>`;
     [523, 659, 784].forEach((e, t) =>
-      setTimeout(() => (w === 0 || BG.mode !== "ai" ? sfx(e, 0.5) : 0), 180 * t),
+      setTimeout(
+        () => (w === 0 || BG.mode !== "ai" ? sfx(e, 0.5) : 0),
+        180 * t,
+      ),
     );
   }, 900);
 }
@@ -628,7 +714,8 @@ function biAfter() {
   biUI();
   biDraw();
   BG.mode === "online" && biPub();
-  if (BG.mode === "ai" && BG.turn === 1 && BG.st !== "over") setTimeout(biAI, 700);
+  if (BG.mode === "ai" && BG.turn === 1 && BG.st !== "over")
+    setTimeout(biAI, 700);
 }
 function biClear(x1, y1, x2, y2, skip) {
   const dx = x2 - x1,
@@ -638,7 +725,8 @@ function biClear(x1, y1, x2, y2, skip) {
     if (b.in || skip.includes(b)) continue;
     const t = ((b.x - x1) * dx + (b.y - y1) * dy) / (L * L);
     if (t < 0 || t > 1) continue;
-    if (Math.hypot(x1 + t * dx - b.x, y1 + t * dy - b.y) < 2 * BI.R - 0.5) return !1;
+    if (Math.hypot(x1 + t * dx - b.x, y1 + t * dy - b.y) < 2 * BI.R - 0.5)
+      return !1;
   }
   return !0;
 }
@@ -678,12 +766,16 @@ function biAI() {
     sp = [(Math.random() - 0.5) * 0.2, lv ? (Math.random() - 0.55) * 0.6 : 0];
     // Niveaux 1 et 2 : l'IA réfléchit (essais en silence, par petits morceaux pour ne pas figer l'écran)
     if (lv)
-      return void biPick(lv, (pk) => (pk ? biAIgo(pk.a, pk.pow, pk.sp.slice()) : biAIgo(aim, pow, sp)));
+      return void biPick(lv, (pk) =>
+        pk ? biAIgo(pk.a, pk.pow, pk.sp.slice()) : biAIgo(aim, pow, sp),
+      );
   } else {
     const t = biTargets(),
       tg =
-        t.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0] ||
-        BG.b.find((b) => !b.in && b.n);
+        t.sort(
+          (a, b) =>
+            Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y),
+        )[0] || BG.b.find((b) => !b.in && b.n);
     aim = biAimAt(tg.x, tg.y);
     pow = 0.35;
   }
@@ -715,7 +807,12 @@ function biAIgo(aim, pow, sp) {
 }
 function biTargets() {
   const g = BG.grp[BG.turn];
-  return BG.b.filter((b) => !b.in && b.n && (g ? (biLeft(g) ? biType(b.n) === g : b.n === 8) : b.n !== 8));
+  return BG.b.filter(
+    (b) =>
+      !b.in &&
+      b.n &&
+      (g ? (biLeft(g) ? biType(b.n) === g : b.n === 8) : b.n !== 8),
+  );
 }
 function biPlan() {
   return biPlans()[0] || null;
@@ -737,9 +834,15 @@ function biPlans() {
       const ax = gx - c.x,
         ay = gy - c.y,
         La = Math.hypot(ax, ay),
-        cut = Math.acos(Math.max(-1, Math.min(1, (ax * dx + ay * dy) / (La * L))));
+        cut = Math.acos(
+          Math.max(-1, Math.min(1, (ax * dx + ay * dy) / (La * L))),
+        );
       if (cut > 1.25) continue;
-      if (!biClear(c.x, c.y, gx, gy, [c, b]) || !biClear(b.x, b.y, px, py, [b, c])) continue;
+      if (
+        !biClear(c.x, c.y, gx, gy, [c, b]) ||
+        !biClear(b.x, b.y, px, py, [b, c])
+      )
+        continue;
       const sc = -cut * 2.2 - L / 900 - La / 1400;
       L0.push({ a: Math.atan2(ay, ax), d: La + L * 1.3, sc, n: b.n });
     }
@@ -748,9 +851,25 @@ function biPlans() {
 // Essaie un coup en silence sur une copie de la table (même physique, pas fixe) et rend la table d'arrivée
 function biSim(pow, aim, sp) {
   const sv = [BG.b, BG.shot, BG.pk];
-  BG.b = sv[0].map((b) => ({ ...b, vx: 0, vy: 0, sx: 0, sy: 0, w: 0, drop: null }));
+  BG.b = sv[0].map((b) => ({
+    ...b,
+    vx: 0,
+    vy: 0,
+    sx: 0,
+    sy: 0,
+    w: 0,
+    drop: null,
+  }));
   BG.pk = [];
-  BG.shot = { first: -1, pot: [], rail: 0, railAfter: !1, touch: !1, rb: new Set(), brk: BG.brk };
+  BG.shot = {
+    first: -1,
+    pot: [],
+    rail: 0,
+    railAfter: !1,
+    touch: !1,
+    rb: new Set(),
+    brk: BG.brk,
+  };
   biKick(BG.b[0], pow, aim, sp);
   biMute = 1;
   let mv = !0,
@@ -759,7 +878,14 @@ function biSim(pow, aim, sp) {
     // Pas double (assez fin pour la force max de l'IA) ; arrêt quand tout roule à moins de 4 cm/s (il reste < 1 cm)
     while (mv && n++ < 8e3) {
       mv = biStep(2 * BI.h);
-      if (n % 16 === 0 && BG.b.every((b) => b.in || (b.vx * b.vx + b.vy * b.vy < 1e3 && b.vx === b.sx && b.vy === b.sy)))
+      if (
+        n % 16 === 0 &&
+        BG.b.every(
+          (b) =>
+            b.in ||
+            (b.vx * b.vx + b.vy * b.vy < 1e3 && b.vx === b.sx && b.vy === b.sy),
+        )
+      )
         break;
     }
   } finally {
@@ -774,7 +900,20 @@ function biSim(pow, aim, sp) {
 function biPick(lv, done) {
   const g = BG,
     P = biPlans().slice(0, lv > 1 ? 4 : 3),
-    SP = lv > 1 ? [[0, 0], [0, 0.57], [0, -0.57], [0, 0.85], [0, -0.85]] : [[0, 0], [0, 0.57], [0, -0.57]],
+    SP =
+      lv > 1
+        ? [
+            [0, 0],
+            [0, 0.57],
+            [0, -0.57],
+            [0, 0.85],
+            [0, -0.85],
+          ]
+        : [
+            [0, 0],
+            [0, 0.57],
+            [0, -0.57],
+          ],
     K = [1, 0.8, 1.3],
     C = [],
     t0 = performance.now(),
@@ -791,7 +930,13 @@ function biPick(lv, done) {
         const pow = Math.min(0.95, (0.18 + p.d / 2600) * k),
           r = biSim(pow, p.a, sp),
           pot = r.ev.pot;
-        if (r.ev.first !== p.n || pot.includes(0) || (pot.includes(8) && p.n !== 8) || !pot.includes(p.n)) continue;
+        if (
+          r.ev.first !== p.n ||
+          pot.includes(0) ||
+          (pot.includes(8) && p.n !== 8) ||
+          !pot.includes(p.n)
+        )
+          continue;
         let sc = 10;
         if (p.n === 8) sc = 1e3;
         else {
@@ -799,13 +944,18 @@ function biPick(lv, done) {
           BG.b = r.b;
           const nx = biPlan();
           BG.b = sv;
-          sc += nx ? 5 + nx.sc : biLeft(BG.grp[BG.turn] || biType(p.n)) <= 1 ? 4 : 0;
+          sc += nx
+            ? 5 + nx.sc
+            : biLeft(BG.grp[BG.turn] || biType(p.n)) <= 1
+              ? 4
+              : 0;
         }
         sc -= Math.abs(k - 1) * 0.4 + Math.abs(sp[1]) * 0.3; // à score égal, le coup le plus simple
         if (!best || sc > best.sc) best = { a: p.a, pow, sp, sc };
       }
     }
-    if (i < C.length && performance.now() - t0 < lim) return void setTimeout(go, 0);
+    if (i < C.length && performance.now() - t0 < lim)
+      return void setTimeout(go, 0);
     done(best);
   };
   go();
@@ -832,9 +982,12 @@ function biRay() {
       hit = b;
     }
   }
-  const lim = [(BI.W - R - c.x) / dx, (R - c.x) / dx, (BI.H - R - c.y) / dy, (R - c.y) / dy].filter(
-    (t) => t > 0 && isFinite(t),
-  );
+  const lim = [
+    (BI.W - R - c.x) / dx,
+    (R - c.x) / dx,
+    (BI.H - R - c.y) / dy,
+    (R - c.y) / dy,
+  ].filter((t) => t > 0 && isFinite(t));
   const tw = Math.min(...lim);
   if (tw < tmin) return { x: c.x + dx * tw, y: c.y + dy * tw, b: null };
   return { x: c.x + dx * tmin, y: c.y + dy * tmin, b: hit };
@@ -954,7 +1107,14 @@ function biDraw() {
     });
   }
   for (const p of BI.PK) {
-    const g = c.createRadialGradient(p[0], p[1], p[2] * 0.3, p[0], p[1], p[2] + 8);
+    const g = c.createRadialGradient(
+      p[0],
+      p[1],
+      p[2] * 0.3,
+      p[0],
+      p[1],
+      p[2] + 8,
+    );
     g.addColorStop(0, "#000");
     g.addColorStop(0.8, "#0a0a0a");
     g.addColorStop(1, K.pk);
@@ -1021,7 +1181,12 @@ function biDraw() {
   const B = BG.b,
     R = BI.R,
     cu = B[0];
-  if (BG.st === "aim" || BG.st === "aiaim" || BG.st === "place" || BG.st === "pow") {
+  if (
+    BG.st === "aim" ||
+    BG.st === "aiaim" ||
+    BG.st === "place" ||
+    BG.st === "pow"
+  ) {
     if (
       !cu.in &&
       BG.guide > 0 &&
@@ -1103,15 +1268,26 @@ function biDraw() {
     c.globalAlpha = 1;
   }
   if (
-    (BG.st === "aim" || BG.st === "pow" || BG.st === "aiaim" || BG.st === "strike") &&
+    (BG.st === "aim" ||
+      BG.st === "pow" ||
+      BG.st === "aiaim" ||
+      BG.st === "strike") &&
     !cu.in &&
-    !(BG.mode === "ai" && BG.turn === 1 && BG.st !== "aiaim" && BG.st !== "strike") &&
+    !(
+      BG.mode === "ai" &&
+      BG.turn === 1 &&
+      BG.st !== "aiaim" &&
+      BG.st !== "strike"
+    ) &&
     !(BG.mode === "online" && biOpp() && !biVu())
   ) {
     {
       let d = BG.aim - (BG.da == null ? BG.aim : BG.da);
       d = Math.atan2(Math.sin(d), Math.cos(d));
-      BG.da = Math.abs(d) < 0.002 || BG.st !== "aim" ? BG.aim : (BG.da == null ? BG.aim : BG.da) + d * 0.4;
+      BG.da =
+        Math.abs(d) < 0.002 || BG.st !== "aim"
+          ? BG.aim
+          : (BG.da == null ? BG.aim : BG.da) + d * 0.4;
       if (BG.da !== BG.aim) requestAnimationFrame(() => BG && biDraw());
     }
     const dx = Math.cos(BG.da),
@@ -1196,7 +1372,12 @@ function biBall(c, b, x, y, R) {
     c.save();
     c.translate(x, y);
     c.rotate(ang);
-    c.fillRect(-R * 0.62 * (1 - qz) - R * 0.55 * qz - 1, -R, R * 1.24 * (1 - qz) + R * 1.1 * qz + 2, 2 * R);
+    c.fillRect(
+      -R * 0.62 * (1 - qz) - R * 0.55 * qz - 1,
+      -R,
+      R * 1.24 * (1 - qz) + R * 1.1 * qz + 2,
+      2 * R,
+    );
     c.restore();
     [
       [1, q],
@@ -1224,7 +1405,15 @@ function biBall(c, b, x, y, R) {
       rr = R * 0.42;
     c.fillStyle = "#fbf8ee";
     c.beginPath();
-    c.ellipse(px, py, rr, rr * Math.max(0.25, q[2]), Math.atan2(q[1], q[0]) + Math.PI / 2, 0, 7);
+    c.ellipse(
+      px,
+      py,
+      rr,
+      rr * Math.max(0.25, q[2]),
+      Math.atan2(q[1], q[0]) + Math.PI / 2,
+      0,
+      7,
+    );
     c.fill();
     if (q[2] > 0.35) {
       c.fillStyle = "#111";
@@ -1241,11 +1430,24 @@ function biBall(c, b, x, y, R) {
     c.fillStyle = "#d8282e";
     c.globalAlpha = 0.85;
     c.beginPath();
-    c.arc(x + q[0] * R * 0.62, y + q[1] * R * 0.62, R * 0.12 * (0.4 + k * 0.6), 0, 7);
+    c.arc(
+      x + q[0] * R * 0.62,
+      y + q[1] * R * 0.62,
+      R * 0.12 * (0.4 + k * 0.6),
+      0,
+      7,
+    );
     c.fill();
     c.globalAlpha = 1;
   }
-  const g = c.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.05, x, y, R * 1.05);
+  const g = c.createRadialGradient(
+    x - R * 0.35,
+    y - R * 0.4,
+    R * 0.05,
+    x,
+    y,
+    R * 1.05,
+  );
   g.addColorStop(0, "rgba(255,255,255,.75)");
   g.addColorStop(0.18, "rgba(255,255,255,.12)");
   g.addColorStop(0.7, "rgba(0,0,0,0)");
@@ -1271,7 +1473,18 @@ function biBalls(a) {
   return a
     .map(([n, x, y, i]) => {
       const p = o.get(n);
-      return { n, x, y, vx: 0, vy: 0, sx: 0, sy: 0, w: 0, in: !!i, q: p ? p.q : [0, 0, 1] };
+      return {
+        n,
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        sx: 0,
+        sy: 0,
+        w: 0,
+        in: !!i,
+        q: p ? p.q : [0, 0, 1],
+      };
     })
     .sort((a, b) => a.n - b.n);
 }
@@ -1310,7 +1523,11 @@ function biClean(r) {
       16 === a.length &&
       a.every(
         (e, i) =>
-          Array.isArray(e) && 4 === e.length && e[0] === i && I(e[1], -60, 1060) && I(e[2], -60, 2060),
+          Array.isArray(e) &&
+          4 === e.length &&
+          e[0] === i &&
+          I(e[1], -60, 1060) &&
+          I(e[2], -60, 2060),
       );
     if (!ok(r.b)) return null;
     let sh = null;
@@ -1333,7 +1550,10 @@ function biClean(r) {
       pk: r.pk.slice(),
       sh,
       rc: "string" == typeof r.rc && /^[a-z0-9]{8,16}$/.test(r.rc) ? r.rc : "",
-      l: Array.isArray(r.l) && 2 === r.l.length ? r.l.map((e) => (e === 1 ? 1 : 0)) : [0, 0],
+      l:
+        Array.isArray(r.l) && 2 === r.l.length
+          ? r.l.map((e) => (e === 1 ? 1 : 0))
+          : [0, 0],
     };
   } catch (e) {
     return null;
@@ -1419,7 +1639,13 @@ function biRecv(r) {
     }
     return;
   }
-  if (r.by !== o.me && r.id === o.id && r.sh && o.seq === r.seq - 1 && r.over < 2) {
+  if (
+    r.by !== o.me &&
+    r.id === o.id &&
+    r.sh &&
+    o.seq === r.seq - 1 &&
+    r.over < 2
+  ) {
     BG.rp = r;
     BG.b = biBalls(r.sh.pb);
     BG.turn = r.by;
@@ -1458,7 +1684,11 @@ async function biPub() {
     pk: BG.pk,
     sh: o.sh || null,
     at: Date.now(),
-    rc: o.rc || (o.rc = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 8)),
+    rc:
+      o.rc ||
+      (o.rc =
+        Math.random().toString(36).slice(2, 8) +
+        Math.random().toString(36).slice(2, 8)),
     l: (o.l = [o.l ? o.l[0] : 0, o.l ? o.l[1] : 0]),
   };
   r.l[o.me] = 1;
@@ -1547,7 +1777,8 @@ const biAttendre = (d, gid) =>
 /* sal (v2065) : partie lancée depuis un salon, « h » hôte ou « g » invité. L'hôte seul crée la table ; une ancienne
    partie finie est remplacée par une nouvelle au lieu de se rouvrir sur son résultat. */
 async function biOnline(opp, sal) {
-  if (!SOK.test(opp) || !SO.uid || !SO.got) return gToast("Connecte-toi d’abord dans l’onglet Social.");
+  if (!SOK.test(opp) || !SO.uid || !SO.got)
+    return gToast("Connecte-toi d’abord dans l’onglet Social.");
   const d = await scrDb();
   if (!d) return gToast("Le jeu en ligne n’est pas disponible ici.");
   const p = [SO.uid, opp].sort(),
@@ -1568,7 +1799,17 @@ async function biOnline(opp, sal) {
   biOff();
   biNew("online");
   const me = p.indexOf(SO.uid);
-  BG.on = { opp, p, me, gid, id: "", seq: 0, bk: bk0 < 0 ? me : bk0, sh: null, un: null };
+  BG.on = {
+    opp,
+    p,
+    me,
+    gid,
+    id: "",
+    seq: 0,
+    bk: bk0 < 0 ? me : bk0,
+    sh: null,
+    un: null,
+  };
   if (r) biApply(r);
   else {
     BG.on.id = Math.random().toString(36).slice(2, 10);
@@ -1623,7 +1864,9 @@ async function biOnList(n) {
           .get(),
         r = s.exists ? biClean(s.data()) : null,
         m = r ? r.p.indexOf(SO.uid) : 0,
-        t = [...document.querySelectorAll("[data-bu]")].find((x) => x.dataset.bu === k);
+        t = [...document.querySelectorAll("[data-bu]")].find(
+          (x) => x.dataset.bu === k,
+        );
       if (!t) continue;
       t.textContent = !r
         ? "Nouvelle partie"
@@ -1692,17 +1935,23 @@ function biUI() {
         : mode === "online" && biOpp() && biVu()
           ? biNm(P).replace(/^./, (x) => x.toUpperCase()) + " vise…"
           : biCap(BG.msg) ||
-          (mode === "ai" && P === 1
-            ? "L’ordinateur réfléchit…"
-            : mode === "online" && biOpp()
-              ? "En attente de " + biNm(P) + "…"
-              : "Glisse sur la table pour tourner la queue (ou touche une bille pour viser), règle finement avec la molette, puis tire la jauge vers le bas."));
+            (mode === "ai" && P === 1
+              ? "L’ordinateur réfléchit…"
+              : mode === "online" && biOpp()
+                ? "En attente de " + biNm(P) + "…"
+                : Appareil.souris()
+                  ? "Clique sur la table pour viser et affine avec la molette. Tiens Espace pour doser la force, puis relâche (ou tire la queue, à gauche)."
+                  : "Glisse sur la table pour tourner la queue (ou touche une bille pour viser), règle finement avec la molette, puis tire la jauge vers le bas."));
   const sb = $("#bisp");
-  sb && (sb.style.setProperty("--x", BG.sp[0]), sb.style.setProperty("--y", -BG.sp[1]));
+  sb &&
+    (sb.style.setProperty("--x", BG.sp[0]),
+    sb.style.setProperty("--y", -BG.sp[1]));
   const dl = $("#bidl");
   dl && (dl.hidden = !(mode === "online" && biDirect()));
   const lock = BG.st === "moving" || BG.st === "over" || biOpp();
-  document.querySelectorAll("#bipw,#biwh,#bisp,.bire").forEach((e) => e.classList.toggle("off", lock));
+  document
+    .querySelectorAll("#bipw,#biwh,#bisp,.bire")
+    .forEach((e) => e.classList.toggle("off", lock));
 }
 function biScreen() {
   biActs();
@@ -1716,13 +1965,15 @@ function biScreen() {
  <div class="bicw"><canvas id="bicv" aria-label="Table de billard"></canvas><button class="bisp" id="bisp" data-a="biSpin" aria-label="Effet"><i></i></button>${BG.mode === "free" ? '<button class="bire" data-a="biRe" aria-label="Replacer les billes">↺</button>' : ""}<div class="biov" id="biov" hidden></div></div>
  <div class="biwh" id="biwh" aria-label="Réglage fin de la visée : glisse vers le haut ou le bas"><div class="biwr" id="biwr"></div></div></div><p class="bim" id="bim" role="status" aria-live="polite"></p>
  <div class="bisv" id="bisv" hidden><div><b>Effet</b><p>Touche la bille blanche où la queue doit la frapper : en haut, elle suit (coulé) ; en bas, elle revient (rétro) ; sur le côté, effet latéral sur les bandes.</p><div class="bisb" id="bisb"><i></i></div><div class="chrow"><button class="btn alt" data-a="biSpC">Centrer</button><button class="btn" data-a="biSpX">OK</button></div></div></div></div>`;
+  biUI(); // d'abord les textes : la place qui reste pour la table se mesure une fois la barre des joueurs remplie
   const wr = $(".biw"),
     av = innerHeight - wr.getBoundingClientRect().top - 62,
     ww = Math.min(wr.clientWidth - 2 * 54, av / 1.85);
   const cv = $("#bicv");
   cv.style.width = ww + "px";
   cv.style.height = ww * 1.85 + "px";
-  $("#bipw").style.height = $("#biwh").style.height = Math.min(ww * 1.85 * 0.7, 420) + "px";
+  $("#bipw").style.height = $("#biwh").style.height =
+    Math.min(ww * 1.85 * 0.7, 420) + "px";
   biBind();
   biUI();
   biDraw();
@@ -1731,10 +1982,20 @@ function biScreen() {
 function biPt(e) {
   const V = biView(),
     r = V.cv.getBoundingClientRect();
-  return { x: (e.clientX - r.left - V.m) / V.s, y: (e.clientY - r.top - V.m) / V.s };
+  return {
+    x: (e.clientX - r.left - V.m) / V.s,
+    y: (e.clientY - r.top - V.m) / V.s,
+  };
 }
 function biCan() {
-  return BG && BG.st !== "moving" && BG.st !== "over" && BG.st !== "aiaim" && BG.st !== "strike" && !biOpp();
+  return (
+    BG &&
+    BG.st !== "moving" &&
+    BG.st !== "over" &&
+    BG.st !== "aiaim" &&
+    BG.st !== "strike" &&
+    !biOpp()
+  );
 }
 function biBind() {
   const cv = $("#bicv");
@@ -1752,7 +2013,13 @@ function biBind() {
         drag = 2;
       } else {
         drag = 1;
-        st0 = { x: e.clientX, y: e.clientY, a: Math.atan2(p.y - c.y, p.x - c.x), aim: BG.aim, mv: !1 };
+        st0 = {
+          x: e.clientX,
+          y: e.clientY,
+          a: Math.atan2(p.y - c.y, p.x - c.x),
+          aim: BG.aim,
+          mv: !1,
+        };
       }
     },
     { cible: cv },
@@ -1778,7 +2045,8 @@ function biBind() {
         biDraw();
         return;
       }
-      if (!st0.mv && Math.hypot(e.clientX - st0.x, e.clientY - st0.y) < 6) return;
+      if (!st0.mv && Math.hypot(e.clientX - st0.x, e.clientY - st0.y) < 6)
+        return;
       st0.mv = !0;
       if (BG.st === "place") BG.st = "aim";
       const a = Math.atan2(p.y - c.y, p.x - c.x);
@@ -1836,23 +2104,26 @@ function biBind() {
   Input.sur(
     ["glisser", "survoler"],
     (q, { evt: e }) => {
-      if (!pd) return;
-      BG.pow = Math.max(0, Math.min(1, (e.clientY - pd.y) / (pd.h * 0.8)));
-      pf.style.height = BG.pow * 100 + "%";
-      {
-        const k = Math.floor(BG.pow * 12);
-        if (k !== pd.k) {
-          pd.k = k;
-          vib(4);
-          biNoise(2400 + k * 120, 0.4, 0.012);
-        }
-      }
-      pw.classList.toggle("hot", BG.pow > 0.85);
-      cq.style.transform = `translateY(${BG.pow * pd.h * 0.8}px)`;
-      biDraw();
+      if (!pd || pd.clav) return;
+      jauge(Math.max(0, Math.min(1, (e.clientY - pd.y) / (pd.h * 0.8))));
     },
     { cible: pw },
   );
+  const jauge = (v) => {
+    BG.pow = v;
+    pf.style.height = BG.pow * 100 + "%";
+    {
+      const k = Math.floor(BG.pow * 12);
+      if (k !== pd.k) {
+        pd.k = k;
+        vib(4);
+        biNoise(2400 + k * 120, 0.4, 0.012);
+      }
+    }
+    pw.classList.toggle("hot", BG.pow > 0.85);
+    cq.style.transform = `translateY(${BG.pow * pd.h * 0.8}px)`;
+    biDraw();
+  };
   const pup = () => {
     if (!pd) return;
     pd = null;
@@ -1941,6 +2212,69 @@ function biBind() {
     },
     { cible: sb },
   );
+  if (!Appareil.souris()) return;
+  // Ordinateur : molette ou ← → pour affiner la visée ; Espace tenu pour doser la puissance, relâché pour jouer (Échap annule).
+  const la = () => cv.isConnected,
+    fin = (d) => {
+      if (!biCan() || pd) return;
+      if (BG.st === "place") BG.st = "aim";
+      BG.aim += d;
+      off += d / 0.0011;
+      wrb.style.backgroundPositionY = off + "px";
+      biDraw();
+    },
+    roue = (e) => {
+      e.preventDefault();
+      fin(
+        Math.max(-120, Math.min(120, e.deltaMode ? e.deltaY * 33 : e.deltaY)) *
+          0.00005,
+      );
+    };
+  [cv, wh].forEach((e) => e.addEventListener("wheel", roue, { passive: !1 }));
+  const arrets = [
+    Input.sur(
+      ["bougerGauche", "bougerDroite"],
+      (a, i) => {
+        if (!la()) return void arrets.forEach((f) => f());
+        i.evt.preventDefault();
+        fin((a === "bougerGauche" ? -1 : 1) * (i.evt.shiftKey ? 0.04 : 0.0035));
+      },
+      { sources: ["clavier"], actif: la },
+    ),
+    Input.sur(
+      ["sauter"],
+      (a, i) => {
+        if (!la()) return void arrets.forEach((f) => f());
+        const t = i.evt.target;
+        if (t && t.closest && t.closest("button")) return;
+        i.evt.preventDefault();
+        if (i.phase === "relache") return void (pd && pd.clav && pup());
+        if (i.repeat || pd || !biCan() || !$("#bisv").hidden) return;
+        BG.st = "pow";
+        pd = { y: 0, h: pw.clientHeight, k: 0, clav: 1 };
+        pf.style.backgroundSize = "100% " + pw.clientHeight + "px";
+        const p0 = pd,
+          t0 = performance.now(),
+          monte = (t) => {
+            if (pd !== p0 || !la()) return;
+            const u = Math.max(0, t - t0) / 1300; // monte en 1,3 s, puis redescend, et recommence
+            jauge(1 - Math.abs((u % 2) - 1));
+            requestAnimationFrame(monte);
+          };
+        requestAnimationFrame(monte);
+      },
+      { sources: ["clavier"], relache: !0, actif: la },
+    ),
+    Input.sur(
+      ["annuler"],
+      () => {
+        if (!la() || !pd || !pd.clav) return;
+        BG.pow = 0;
+        pup();
+      },
+      { sources: ["clavier"], actif: () => la() && !!pd && !!pd.clav },
+    ),
+  ];
 }
 function biActs() {
   if (BIO) return;
@@ -1953,7 +2287,8 @@ function biActs() {
     biOn: (e) => biOnline(String(e)),
     biOnT: () => {
       const e = $("#bidd");
-      ((BIOO = e.classList.toggle("open")), e.querySelector(".dd-h").setAttribute("aria-expanded", BIOO));
+      ((BIOO = e.classList.toggle("open")),
+        e.querySelector(".dd-h").setAttribute("aria-expanded", BIOO));
     },
     biGo: (e) => {
       const [m, l] = String(e).split(":");
@@ -2005,7 +2340,8 @@ function biActs() {
       if (!v) return;
       const own = e === "std" || st.get("bi:own", []).includes(e);
       if (!own) {
-        if (!UNL() && fl < v.p) return gToast("Il te faut " + v.p + " 🫧 pour la table " + v.n + ".");
+        if (!UNL() && fl < v.p)
+          return gToast("Il te faut " + v.p + " 🫧 pour la table " + v.n + ".");
         if (!spend(v.p)) return;
         st.set("bi:own", [...st.get("bi:own", []), e]);
         sfx(880, 0.3);
@@ -2020,7 +2356,8 @@ window.biAiLv = () => {
   return (w[0] | 0) < 3 ? 0 : (w[1] | 0) < 3 ? 1 : 2;
 };
 var BIOO = !1;
-const BIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const BIC =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 function biHub() {
   biActs();
   biOff();
@@ -2037,7 +2374,9 @@ function biHub() {
  <section class="rc pt-billard" data-g="🎯"><div class="rc-ic">🎯</div><div class="rc-t"><small>Sans règles</small><b>Entraînement</b><span>Travaille la casse, les effets et les rebonds</span></div><button class="rc-go" data-a="biGo" data-v="free:0">Jouer${BIC}</button></section>
  <div class="dd pt-billard${BIOO ? " open" : ""}" id="bidd"><button class="dd-h" data-a="biOnT" aria-expanded="${!!BIOO}" aria-controls="bonl"><span><b>En ligne avec un ami</b><small>Chacun son tour, la partie t’attend</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-l"><div class="dd-i soc-i"><div class="ahon"><p class="ahon-p">Joue avec n’importe qui grâce à un code : crée-le et partage-le, ou entre celui de ton adversaire.</p><div class="ahon-bt"><button class="ahon-b" data-a="rmNew" data-v="billard">🔑 Créer un code</button><button class="ahon-b alt" data-a="rmCode">Entrer un code</button></div><div id="bonl"></div></div></div></div></div>
  </div>
- <section class="glass play"><h2>Skins</h2><div class="bisk">${Object.entries(BISK)
+ <section class="glass play"><h2>Skins</h2><div class="bisk">${Object.entries(
+   BISK,
+ )
    .map(([k, v]) => {
      const own = k === "std" || st.get("bi:own", []).includes(k),
        on = st.get("bi:skin", "std") === k;
@@ -2049,7 +2388,10 @@ function biHub() {
    [1, "Courte"],
    [0, "Aucune"],
  ]
-   .map(([v, t]) => `<button class="${g === v ? "on" : ""}" data-a="biGd" data-v="${v}">${t}</button>`)
+   .map(
+     ([v, t]) =>
+       `<button class="${g === v ? "on" : ""}" data-a="biGd" data-v="${v}">${t}</button>`,
+   )
    .join("")}</div>
  <p class="note" style="margin:6px 0 0">Les règles : casse depuis la zone de départ ; la première bille empochée te donne les pleines (1 à 7) ou les rayées (9 à 15). Empoche toutes les tiennes, puis la 8. Faute (blanche empochée, mauvaise bille touchée en premier, aucune bande après le contact) : bille en main pour l’adversaire. La 8 empochée trop tôt fait perdre.</p></section>`;
   biOnList(0);

@@ -872,6 +872,7 @@ function pBrick(e) {
     arretClavier = Input.sur(["bougerGauche", "bougerDroite", "sauter", "pause"], fe, {
       touches: { p: "pause", Escape: "pause" },
       relache: !0,
+      actif: () => z.isConnected && !v && !A,
     });
   const he = (e) => 1 - Math.pow(1 - Math.min(1, Math.max(0, e)), 3),
     pe = (e) => {

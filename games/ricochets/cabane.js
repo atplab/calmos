@@ -1371,7 +1371,7 @@
         if (C.carnet >= 0) fermerCarnet();
         else if (C.fiche) fermerFiche();
         else fermerChoix();
-      }),
+      }, { actif: () => RICO.etat.mode === "cabane" && !!$id("rcCab") && (C.carnet >= 0 || !!C.fiche || !!document.querySelector("#rcPan .rcCabS")) }),
     );
   }
   function debrancher() {

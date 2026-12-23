@@ -2334,7 +2334,7 @@
         } else if ((a === "descendre" || a === "annuler") && i.phase === "appui") dive();
         else if (i.phase === "appui") S.aimSrc = S.aimSrc === "ptr" && performance.now() - (S.ptrT || 0) < 1500 ? "ptr" : "kb";
       },
-      { relache: true, sources: ["clavier"], touches: { q: "bougerGauche", a: "bougerGauche", d: "bougerDroite", s: "descendre" } },
+      { relache: true, sources: ["clavier"], actif: () => !!S && root.isConnected, touches: { q: "bougerGauche", a: "bougerGauche", d: "bougerDroite", s: "descendre" } },
     );
     const pt = Input.sur(
       ["toucher", "glisser", "survoler", "lacher", "menu"],

@@ -809,7 +809,8 @@ function pTeconta(e) {
   const arretClavier = Input.sur("*", (quoi, { evt: e, phase: p }) => ("relache" === p ? Le : Me)(e), {
     sources: ["clavier"],
     relache: !0,
-    touches: { Shift: "tenir" },
+    touches: { Shift: "tenir", Escape: "pause" },
+    actif: () => V.isConnected,
   });
   const ke = (e) => 1 - Math.pow(1 - Math.min(1, Math.max(0, e)), 3),
     we = (e) => {

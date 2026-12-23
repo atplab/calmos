@@ -131,3 +131,28 @@ body[data-scsk="e"] .pg-scrabble .sct {
   opacity: 0.75;
   font-size: 12px;
 }
+/* Curseur du clavier (ordinateur) : la case et le sens d'écriture. */
+.scc.kc {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+  box-shadow: 0 0 0 2px rgba(30, 60, 90, 0.75);
+  z-index: 2;
+}
+.scc.kc::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  border: 0.32em solid transparent;
+}
+.scc.kc.kd::after {
+  right: -0.5em;
+  top: calc(50% - 0.32em);
+  border-left-color: #fff;
+}
+.scc.kc.kb::after {
+  bottom: -0.5em;
+  left: calc(50% - 0.32em);
+  border-top-color: #fff;
+}

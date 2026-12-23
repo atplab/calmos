@@ -590,7 +590,7 @@ const Appareil = {
   };
   const saisie = (e) => e && (e.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(e.nodeName) && !/^(button|checkbox|radio|range)$/.test(e.type)));
   const libre = (action, touche) =>
-    !Input.abos.some((a) => (!a.opts.actif || a.opts.actif()) && ((a.liste && a.liste.includes(action)) || (a.opts.touches && touche in a.opts.touches)));
+    !Input.abos.some((a) => (!a.opts.actif || a.opts.actif()) && (!a.opts.cible || a.opts.cible.isConnected !== !1) && ((a.liste && a.liste.includes(action)) || (a.opts.touches && touche in a.opts.touches)));
 
   // ---------- fenêtre ouverte par-dessus l'écran ----------
   const FEN =
@@ -722,7 +722,15 @@ const Appareil = {
 // Une touche par groupe séparé d’une espace. Textes traduits à l’affichage (shared/core/langue-ecran.js).
 const touchesPC = (l) =>
   '<dl class="pc-tch">' +
-  l.map(([t, quoi]) => `<div><dt>${t.split(" ").map((k) => `<kbd>${k}</kbd>`).join("")}</dt><dd>${quoi}</dd></div>`).join("") +
+  l
+    .map(
+      ([t, quoi]) =>
+        `<div><dt>${t
+          .split(" ")
+          .map((k) => `<kbd>${k}</kbd>`)
+          .join("")}</dt><dd>${quoi}</dd></div>`,
+    )
+    .join("") +
   "</dl>";
 
 (() => {
@@ -71134,7 +71142,7 @@ function scrDraw() {
         const e = a.rs >= 0 && a.n < 6;
         b = `<div class="scend"><b>${a.rs >= 0 ? (a.rs === o ? "Tu as abandonné." : esc(s) + " a abandonné.") : a.w < 0 ? "Égalité !" : a.w === o ? "Bravo, tu as gagné !" : esc(s) + " a gagné."}</b><span>${a.s[o]} – ${a.s[1 - o]}</span><small>${e ? "Partie abandonnée trop tôt : pas de bulles." : "Tu reçois " + scrReward(a.w, o) + " 🫧" + ("ia" === SC.fid && a.w === o && !a.fr ? " · Niveau " + scrIaGl0() + " débloqué" : "")}</small></div>`;
       } else
-        b = `<p class="m" id="m" role="status" aria-live="polite">${esc(SC.m || (e ? "À toi de jouer." : "ia" === SC.fid ? "L’IA réfléchit…" : "Au tour de " + s + ". Prépare ton prochain mot en attendant."))}</p>`;
+        b = `<p class="m" id="m" role="status" aria-live="polite">${esc(SC.m || (e ? (Appareil.souris() ? "À toi de jouer. Clique sur une case, puis écris ton mot." : "À toi de jouer.") : "ia" === SC.fid ? "L’IA réfléchit…" : "Au tour de " + s + ". Prépare ton prochain mot en attendant."))}</p>`;
       f = `${a.e ? b : ""}<div class="scs"><div class="scpl${e ? " on" : ""}" style="animation-delay:-${Math.round(performance.now() % 2600)}ms"><small>Toi</small><b>${a.s[o]}</b></div><div class="scmid"><small>Sac</small><b>${a.g.length}</b></div><div class="scpl${e || a.e ? "" : " on"}" style="animation-delay:-${Math.round(performance.now() % 2600)}ms"><small>${esc(s)}</small><b>${a.s[1 - o]}</b></div></div>${a.e ? "" : b}<div class="scbw${SC.zoom ? " z" : ""}" id="scbw"><div class="scb" style="--n:${scN(a.b)};width:${SC.zoom ? (SC.zl || 1.8) * 100 : 100}%" role="grid" aria-label="Plateau">${l}</div></div><div class="scpv" id="scpv" role="status" aria-live="polite"${SC.bpC ? ' style="row-gap:0"' : ""}>${a.e ? "" : scrBar(a, o)}</div>${a.e ? "" : `<div class="scrk" role="group" aria-label="Ton chevalet">${c}</div>`}<div class="sca">${p}</div>${m ? `<details class="sch"><summary>Derniers coups</summary><ul>${m}</ul></details>` : ""}${SC.jk ? `<div class="scjo" role="dialog" aria-label="Lettre du joker"><div class="scjc"><b>Quelle lettre pour le joker ?</b><div class="scjg">${[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((e) => `<button data-a="scJ" data-v="${e}">${e}</button>`).join("")}</div><button class="btn alt" data-a="scJx">Annuler</button></div></div>` : ""}`;
     }
   else
@@ -71163,6 +71171,7 @@ function scrDraw() {
       ? ((u.scrollLeft = (u.scrollWidth - u.clientWidth) / 2),
         (u.scrollTop = (u.scrollHeight - u.clientHeight) / 2))
       : ((u.scrollLeft = r), (u.scrollTop = l)));
+  scrCurseur();
 }
 const scrIaLv = () => st.get("scr:ialv", 1);
 const scrIaGl0 = () => st.get("scr:iagl", 0) || scrIaLv();
@@ -71680,7 +71689,9 @@ function scrBar(a, o) {
     t =
       SC.m ||
       (a.t === o
-        ? "Pose un mot"
+        ? Appareil.souris()
+          ? "Clique une case et écris ton mot"
+          : "Pose un mot"
         : "ia" === SC.fid
           ? "L’IA réfléchit…"
           : "Au tour de " + scrNm(SC.fid) + " · prépare ton mot");
@@ -71841,6 +71852,7 @@ const SCA = {
       s = SC.pend.findIndex((e) => e.i === a);
     if (((SC.m = ""), s >= 0)) return (SC.pend.splice(s, 1), scrDraw());
     if ("." !== t.S.b[a]) return;
+    if (SC.sel < 0 && scrClavClic(a)) return;
     if (SC.sel < 0) return ((SC.m = "Touche d’abord une lettre de ton chevalet."), scrDraw());
     const n = t.S.r[t.mi][SC.sel];
     if (n) {
@@ -72053,6 +72065,172 @@ const scrDragInit = () => {
 const scrInstall = () => {
   (scrDragInit(), Object.assign(act, SCA));
 };
+
+// Motuiles au clavier (ordinateur) : cliquer sur une case vide pose un curseur, puis on écrit le mot.
+// Flèches : déplacer le curseur ; Espace ou un second clic : changer de sens ; Retour arrière : reprendre la dernière
+// lettre ; Entrée : valider ; Échap : reprendre toutes les lettres. Le joker sert quand la lettre manque.
+const scrClav = { i: -1, d: 1 }; // d : 1 = vers la droite, 0 = vers le bas
+const scrClavPartie = () => {
+  const e = "game" === SC.scr && $("#scbw") && scrMine();
+  return e &&
+    e.my !== undefined &&
+    !e.S.e &&
+    "swap" !== SC.mode &&
+    !SC.busy &&
+    !SC.jk &&
+    !fenetreOuverte()
+    ? e
+    : null;
+};
+const fenetreOuverte = () =>
+  !!document.querySelector("dialog[open],[aria-modal=true]:not([hidden])");
+const scrClavN = (S) => Math.round(Math.sqrt(S.b.length));
+const scrClavVide = (S, i) => "." === S.b[i] && !SC.pend.some((e) => e.i === i);
+// Case suivante dans le sens du mot (pas = 1 ou -1), en sautant les lettres déjà posées ; -1 au bord.
+function scrClavPas(S, i, pas, saute) {
+  const n = scrClavN(S);
+  for (;;) {
+    const r = (i / n) | 0,
+      c = i % n;
+    if (scrClav.d ? c + pas < 0 || c + pas >= n : r + pas < 0 || r + pas >= n)
+      return -1;
+    i += scrClav.d ? pas : pas * n;
+    if (!saute || scrClavVide(S, i)) return i;
+  }
+}
+function scrClavPoser(L) {
+  const e = scrClavPartie();
+  if (!e) return;
+  const S = e.S;
+  if (scrClav.i < 0 && !SC.pend.length && !/[^.]/.test(S.b))
+    ((scrClav.i = (S.b.length - 1) / 2), (scrClav.d = 1));
+  if (scrClav.i < 0)
+    return (
+      (SC.m = "Clique d’abord sur la case où commence ton mot."),
+      scrDraw()
+    );
+  if (!scrClavVide(S, scrClav.i)) {
+    const j = scrClavPas(S, scrClav.i, 1, !0);
+    if (j < 0) return;
+    scrClav.i = j;
+  }
+  const pris = new Set(SC.pend.map((p) => p.k)),
+    main = [...S.r[e.mi]];
+  let k = main.findIndex((c, i) => c === L && !pris.has(i)),
+    jo = !1;
+  k < 0 &&
+    ((k = main.findIndex((c, i) => "?" === c && !pris.has(i))), (jo = k >= 0));
+  if (k < 0) return ((SC.m = "Tu n’as pas de " + L + "."), scrDraw());
+  SC.pend.push({ i: scrClav.i, k, c: L, j: jo });
+  ((SC.sel = -1), (SC.m = ""));
+  const j = scrClavPas(S, scrClav.i, 1, !0);
+  scrClav.i = j;
+  sfx(520, 0.04);
+  scrDraw();
+}
+// Clic sur une case sans lettre choisie : curseur (rappelé par act.scc).
+function scrClavClic(i) {
+  if (!Appareil.souris() || !scrClavPartie()) return !1;
+  scrClav.i === i ? (scrClav.d ^= 1) : (scrClav.i = i);
+  SC.m = "";
+  scrDraw();
+  return !0;
+}
+// Après chaque dessin du plateau.
+function scrCurseur() {
+  if (scrClav.i < 0) return;
+  const e = scrClavPartie(),
+    c =
+      e && document.querySelector(`#scbw .scc[data-v="${scrClav.i}"]:not(.t)`);
+  c ? c.classList.add("kc", scrClav.d ? "kd" : "kb") : (scrClav.i = -1);
+}
+if (Appareil.souris()) {
+  const jeu = () => !!scrClavPartie();
+  Input.sur(
+    ["saisir", "effacer"],
+    (a, i) => {
+      const e = i.evt;
+      if (
+        !jeu() ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        /^(INPUT|TEXTAREA)$/.test((e.target || {}).nodeName)
+      )
+        return;
+      if ("effacer" === a) {
+        const p = SC.pend.pop();
+        if (!p) return;
+        e.preventDefault();
+        return ((scrClav.i = p.i), (SC.m = ""), scrDraw());
+      }
+      const L = String(e.key || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase();
+      /^[A-Z]$/.test(L) && (e.preventDefault(), scrClavPoser(L));
+    },
+    { sources: ["clavier"], actif: jeu },
+  );
+  Input.sur(
+    ["bougerGauche", "bougerDroite", "monter", "descendre", "sauter"],
+    (a, i) => {
+      const e = scrClavPartie();
+      if (
+        !e ||
+        scrClav.i < 0 ||
+        (i.evt.target.closest && i.evt.target.closest("button,input"))
+      )
+        return;
+      i.evt.preventDefault();
+      if ("sauter" === a) scrClav.d ^= 1;
+      else {
+        const d = "monter" === a || "descendre" === a ? 0 : 1,
+          sens = scrClav.d;
+        scrClav.d = d;
+        const j = scrClavPas(
+          e.S,
+          scrClav.i,
+          "bougerGauche" === a || "monter" === a ? -1 : 1,
+          !0,
+        );
+        j >= 0 ? (scrClav.i = j) : (scrClav.d = sens);
+      }
+      scrDraw();
+    },
+    { sources: ["clavier"], actif: () => jeu() && scrClav.i >= 0 },
+  );
+  Input.sur(
+    ["valider"],
+    (a, i) => {
+      if (
+        !jeu() ||
+        !SC.pend.length ||
+        (i.evt.target.closest && i.evt.target.closest("button"))
+      )
+        return;
+      i.evt.preventDefault();
+      const b = $('#scg [data-a="scOk"]');
+      b && !b.disabled
+        ? b.click()
+        : ((SC.m = "Ce mot ne se place pas ici."), scrDraw());
+    },
+    { sources: ["clavier"], actif: () => jeu() && !!SC.pend.length },
+  );
+  Input.sur(
+    ["annuler"],
+    (a, i) => {
+      if (!jeu() || (!SC.pend.length && scrClav.i < 0)) return;
+      i.evt.preventDefault();
+      scrClav.i = -1;
+      act.scRe();
+    },
+    {
+      sources: ["clavier"],
+      actif: () => jeu() && (!!SC.pend.length || scrClav.i >= 0),
+    },
+  );
+}
 
 const SOAV = [
   "🦊",
@@ -80997,7 +81175,9 @@ BI.PK = [
 ];
 let BG = null;
 BTPS.suivre(() =>
-  BG && BG.mode === "ai" && BG.st !== "over" && document.getElementById("bist") ? "billard:ai" : "",
+  BG && BG.mode === "ai" && BG.st !== "over" && document.getElementById("bist")
+    ? "billard:ai"
+    : "",
 );
 let BIO = !1;
 const BISK = {
@@ -81067,15 +81247,32 @@ function biRot(q, ax, ay, ang) {
   const cx = ay * z,
     cy = -ax * z,
     cz = ax * y - ay * x;
-  return [x * c + cx * s + ax * d * (1 - c), y * c + cy * s + ay * d * (1 - c), z * c + cz * s];
+  return [
+    x * c + cx * s + ax * d * (1 - c),
+    y * c + cy * s + ay * d * (1 - c),
+    z * c + cz * s,
+  ];
 }
 function biRack() {
   const { R } = BI,
     b = [];
-  b.push({ n: 0, x: 500, y: 500, vx: 0, vy: 0, sx: 0, sy: 0, w: 0, in: !1, q: [0, 0, 1] });
+  b.push({
+    n: 0,
+    x: 500,
+    y: 500,
+    vx: 0,
+    vy: 0,
+    sx: 0,
+    sy: 0,
+    w: 0,
+    in: !1,
+    q: [0, 0, 1],
+  });
   const ord = [1, 9, 2, 10, 8, 3, 11, 4, 12, 13, 5, 14, 6, 15, 7],
     rows = [[1], [9, 2], [10, 8, 3], [11, 4, 12, 5], [13, 6, 14, 15, 7]];
-  const pool = [2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15].sort(() => Math.random() - 0.5),
+  const pool = [2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15].sort(
+      () => Math.random() - 0.5,
+    ),
     sol = pool.filter((e) => e < 8),
     str = pool.filter((e) => e > 8);
   const L = [[1], [0, 0], [0, 8, 0], [0, 0, 0, 0], [0, 0, 0, 0, 0]];
@@ -81090,12 +81287,24 @@ function biRack() {
   const dy = R * 2 * Math.sin(Math.PI / 3) + 0.15;
   L.forEach((r, ri) =>
     r.forEach((n, ci) => {
-      const x = 500 + (ci - ri / 2) * (2 * R + 0.3) + (Math.random() - 0.5) * 0.25,
+      const x =
+          500 + (ci - ri / 2) * (2 * R + 0.3) + (Math.random() - 0.5) * 0.25,
         y = 1500 + ri * dy;
       const a = Math.random() * 6.3,
         z = Math.random() * 2 - 1,
         k = Math.sqrt(1 - z * z);
-      b.push({ n, x, y, vx: 0, vy: 0, sx: 0, sy: 0, w: 0, in: !1, q: [k * Math.cos(a), k * Math.sin(a), z] });
+      b.push({
+        n,
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        sx: 0,
+        sy: 0,
+        w: 0,
+        in: !1,
+        q: [k * Math.cos(a), k * Math.sin(a), z],
+      });
     }),
   );
   return b.sort((a, c) => a.n - c.n);
@@ -81189,18 +81398,28 @@ function biStep(dt) {
         nx = dx / d,
         ny = dy / d,
         ov = 2 * R - d;
-      ((a.x -= (nx * ov) / 2), (a.y -= (ny * ov) / 2), (b.x += (nx * ov) / 2), (b.y += (ny * ov) / 2));
+      ((a.x -= (nx * ov) / 2),
+        (a.y -= (ny * ov) / 2),
+        (b.x += (nx * ov) / 2),
+        (b.y += (ny * ov) / 2));
       const rv = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
       if (rv <= 0) continue;
       const jn = ((1 + eb) / 2) * rv;
-      ((a.vx -= jn * nx), (a.vy -= jn * ny), (b.vx += jn * nx), (b.vy += jn * ny));
+      ((a.vx -= jn * nx),
+        (a.vy -= jn * ny),
+        (b.vx += jn * nx),
+        (b.vy += jn * ny));
       const tx = -ny,
         ty = nx,
         rt = (a.vx - b.vx) * tx + (a.vy - b.vy) * ty + R * (a.w + b.w) * 0.02,
         jt = Math.max(-BI.mubb * jn, Math.min(BI.mubb * jn, rt / 7));
-      ((a.vx -= jt * tx), (a.vy -= jt * ty), (b.vx += jt * tx), (b.vy += jt * ty));
+      ((a.vx -= jt * tx),
+        (a.vy -= jt * ty),
+        (b.vx += jt * tx),
+        (b.vy += jt * ty));
       if (ev) {
-        if (ev.first < 0 && (a.n === 0 || b.n === 0)) ev.first = a.n === 0 ? b.n : a.n;
+        if (ev.first < 0 && (a.n === 0 || b.n === 0))
+          ev.first = a.n === 0 ? b.n : a.n;
         if (ev.first >= 0) ev.touch = !0;
       }
       biClack(rv);
@@ -81226,7 +81445,11 @@ function biStep(dt) {
       const [x1, y1, x2, y2, nx, ny] = s;
       const t = Math.max(
           0,
-          Math.min(1, ((b.x - x1) * (x2 - x1) + (b.y - y1) * (y2 - y1)) / ((x2 - x1) ** 2 + (y2 - y1) ** 2)),
+          Math.min(
+            1,
+            ((b.x - x1) * (x2 - x1) + (b.y - y1) * (y2 - y1)) /
+              ((x2 - x1) ** 2 + (y2 - y1) ** 2),
+          ),
         ),
         cx = x1 + t * (x2 - x1),
         cy = y1 + t * (y2 - y1);
@@ -81254,7 +81477,8 @@ function biStep(dt) {
       const sn = b.sx * mx + b.sy * my,
         st2 = b.sx * tx + b.sy * ty;
       // L'effet garde son sens après la bande (le coulé ouvre l'angle, le rétro le ferme) ; la bande en freine une partie
-      ((b.sx = sn * 0.3 * mx + st2 * 0.8 * tx), (b.sy = sn * 0.3 * my + st2 * 0.8 * ty));
+      ((b.sx = sn * 0.3 * mx + st2 * 0.8 * tx),
+        (b.sy = sn * 0.3 * my + st2 * 0.8 * ty));
       if (ev) {
         ev.rail++;
         if (ev.first >= 0) ev.railAfter = !0;
@@ -81272,7 +81496,8 @@ function biNoise(f, v, d) {
       len = Math.max(1, Math.floor(AC.sampleRate * d)),
       buf = AC.createBuffer(1, len, AC.sampleRate),
       c = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+    for (let i = 0; i < len; i++)
+      c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
     const s = AC.createBufferSource(),
       fl = AC.createBiquadFilter(),
       g = AC.createGain();
@@ -81328,7 +81553,9 @@ function biThud() {
   // Poche : la bille tombe (choc sourd), puis roule dans la gouttière (petits chocs qui s'éloignent)
   biTone(120, 0.3, 0.16, 0, 70);
   biNoise(300, 0.17, 0.1);
-  [0.11, 0.2, 0.27, 0.33].forEach((t, i) => biTone(900 + Math.random() * 200, 0.09 / (i + 1), 0.03, t));
+  [0.11, 0.2, 0.27, 0.33].forEach((t, i) =>
+    biTone(900 + Math.random() * 200, 0.09 / (i + 1), 0.03, t),
+  );
 }
 // Pointe de la queue sur la blanche : « toc » de cuir sur résine
 function biTock(pow) {
@@ -81373,18 +81600,33 @@ function biShoot(pow, aim, sp) {
       pb: BG.b.map(biArr),
     }) &&
     biDirect() &&
-    BG.on.lk.envoyerCtl({ k: "tir", id: BG.on.id, seq: BG.on.seq, sh: BG.on.sh });
+    BG.on.lk.envoyerCtl({
+      k: "tir",
+      id: BG.on.id,
+      seq: BG.on.seq,
+      sh: BG.on.sh,
+    });
   if (BG.mode === "online" && !BG.rp && BG.on.sh) {
     // Le tireur joue exactement les valeurs envoyées (arrondies) : l'adversaire rejoue alors le même coup
     const h = BG.on.sh;
     ((aim = h.a), (pow = h.pw), (sp = h.sp));
-    BG.b.forEach((b) => !b.in && ((b.x = +b.x.toFixed(1)), (b.y = +b.y.toFixed(1))));
+    BG.b.forEach(
+      (b) => !b.in && ((b.x = +b.x.toFixed(1)), (b.y = +b.y.toFixed(1))),
+    );
   }
   // Billes immobiles au départ (un reste de rotation sur place ne passe pas en ligne)
   BG.b.forEach((b) => (b.vx = b.vy = b.sx = b.sy = b.w = 0));
   biKick(biCue(), pow, aim, sp);
   BG.hand = !1;
-  BG.shot = { first: -1, pot: [], rail: 0, railAfter: !1, touch: !1, rb: new Set(), brk: BG.brk };
+  BG.shot = {
+    first: -1,
+    pot: [],
+    rail: 0,
+    railAfter: !1,
+    touch: !1,
+    rb: new Set(),
+    brk: BG.brk,
+  };
   BG.st = "moving";
   BG.pow = 0;
   biTock(pow);
@@ -81411,16 +81653,23 @@ function biEval() {
     objs = s.pot.filter((n) => n && n !== 8);
   let foul = "";
   if (s.first < 0) foul = "Aucune bille touchée";
-  else if (mine && biType(s.first) !== mine && !(biType(s.first) === 8 && biLeft(mine) === 0))
+  else if (
+    mine &&
+    biType(s.first) !== mine &&
+    !(biType(s.first) === 8 && biLeft(mine) === 0)
+  )
     foul = "Il fallait toucher d’abord ses propres billes";
-  else if (!mine && s.first === 8 && !s.brk) foul = "La 8 ne peut pas être touchée en premier";
+  else if (!mine && s.first === 8 && !s.brk)
+    foul = "La 8 ne peut pas être touchée en premier";
   if (scratch) foul = "Bille blanche empochée";
-  if (!foul && !s.pot.length && !s.railAfter && !s.brk) foul = "Aucune bande touchée après le contact";
+  if (!foul && !s.pot.length && !s.railAfter && !s.brk)
+    foul = "Aucune bande touchée après le contact";
   if (s.brk && !foul && !s.pot.length && s.rb.size < 4) {
     BG.msg = "Casse trop faible : à l’adversaire.";
   }
   if (pot8) {
-    const was = mine && biLeft(mine) === 0 && !objs.some((n) => biType(n) === mine);
+    const was =
+      mine && biLeft(mine) === 0 && !objs.some((n) => biType(n) === mine);
     if (s.brk && !scratch) {
       biRespot8();
       BG.msg = "La 8 est tombée à la casse : elle est replacée.";
@@ -81430,7 +81679,9 @@ function biEval() {
         win ? P : O,
         win
           ? "La 8 dans la poche !"
-          : "La 8 est tombée trop tôt" + (foul ? " (" + foul.toLowerCase() + ")" : "") + ".",
+          : "La 8 est tombée trop tôt" +
+              (foul ? " (" + foul.toLowerCase() + ")" : "") +
+              ".",
       );
     }
   }
@@ -81438,10 +81689,14 @@ function biEval() {
     const t = biType(objs[0]);
     BG.grp[P] = t;
     BG.grp[O] = 3 - t;
-    BG.msg = (biSelf(P) ? "Tu joues les " : biNm(P) + " joue les ") + (t === 1 ? "pleines" : "rayées") + ".";
+    BG.msg =
+      (biSelf(P) ? "Tu joues les " : biNm(P) + " joue les ") +
+      (t === 1 ? "pleines" : "rayées") +
+      ".";
   }
   const m2 = BG.grp[P];
-  const keep = !foul && objs.length && (m2 ? objs.some((n) => biType(n) === m2) : !0);
+  const keep =
+    !foul && objs.length && (m2 ? objs.some((n) => biType(n) === m2) : !0);
   BG.brk = !1;
   if (foul) {
     BG.msg =
@@ -81464,7 +81719,8 @@ function biEval() {
   } else {
     BG.turn = O;
     BG.st = "aim";
-    if (!BG.msg) BG.msg = biSelf(O) ? "À toi de jouer." : "Au tour de " + biNm(O) + ".";
+    if (!BG.msg)
+      BG.msg = biSelf(O) ? "À toi de jouer." : "Au tour de " + biNm(O) + ".";
   }
   biAfter();
 }
@@ -81495,7 +81751,9 @@ function biRespot8() {
   BG.pk = BG.pk.filter((n) => n !== 8);
 }
 function biOverlap(c) {
-  return BG.b.some((b) => b !== c && !b.in && Math.hypot(b.x - c.x, b.y - c.y) < 2 * BI.R);
+  return BG.b.some(
+    (b) => b !== c && !b.in && Math.hypot(b.x - c.x, b.y - c.y) < 2 * BI.R,
+  );
 }
 function biNm(p) {
   return BG.mode === "libre"
@@ -81510,9 +81768,12 @@ function biNm(p) {
           : scrNm(BG.on.opp)
         : "Joueur " + (p + 1);
 }
-const biSelf = (p) => (BG.mode === "ai" ? p === 0 : BG.mode === "online" ? p === BG.on.me : !1);
+const biSelf = (p) =>
+  BG.mode === "ai" ? p === 0 : BG.mode === "online" ? p === BG.on.me : !1;
 const biOpp = () =>
-  !!BG && ((BG.mode === "ai" && BG.turn === 1) || (BG.mode === "online" && BG.turn !== BG.on.me));
+  !!BG &&
+  ((BG.mode === "ai" && BG.turn === 1) ||
+    (BG.mode === "online" && BG.turn !== BG.on.me));
 const biPN = (p) =>
   BG.mode === "libre"
     ? "Toi"
@@ -81568,7 +81829,10 @@ function biEnd(w, txt) {
     o.hidden = !1;
     o.innerHTML = `<div><b>${BG.mode === "ai" || BG.mode === "online" ? (biSelf(w) ? "Victoire !" : "Défaite") : biNm(w) + " gagne !"}</b><p>${esc(biCap(txt))}${rw ? " +" + rw + " 🫧" : ""}</p><div class="chrow"><button class="btn" data-a="biAgain">Rejouer</button><button class="btn alt" data-a="biBk">Menu</button></div></div>`;
     [523, 659, 784].forEach((e, t) =>
-      setTimeout(() => (w === 0 || BG.mode !== "ai" ? sfx(e, 0.5) : 0), 180 * t),
+      setTimeout(
+        () => (w === 0 || BG.mode !== "ai" ? sfx(e, 0.5) : 0),
+        180 * t,
+      ),
     );
   }, 900);
 }
@@ -81577,7 +81841,8 @@ function biAfter() {
   biUI();
   biDraw();
   BG.mode === "online" && biPub();
-  if (BG.mode === "ai" && BG.turn === 1 && BG.st !== "over") setTimeout(biAI, 700);
+  if (BG.mode === "ai" && BG.turn === 1 && BG.st !== "over")
+    setTimeout(biAI, 700);
 }
 function biClear(x1, y1, x2, y2, skip) {
   const dx = x2 - x1,
@@ -81587,7 +81852,8 @@ function biClear(x1, y1, x2, y2, skip) {
     if (b.in || skip.includes(b)) continue;
     const t = ((b.x - x1) * dx + (b.y - y1) * dy) / (L * L);
     if (t < 0 || t > 1) continue;
-    if (Math.hypot(x1 + t * dx - b.x, y1 + t * dy - b.y) < 2 * BI.R - 0.5) return !1;
+    if (Math.hypot(x1 + t * dx - b.x, y1 + t * dy - b.y) < 2 * BI.R - 0.5)
+      return !1;
   }
   return !0;
 }
@@ -81627,12 +81893,16 @@ function biAI() {
     sp = [(Math.random() - 0.5) * 0.2, lv ? (Math.random() - 0.55) * 0.6 : 0];
     // Niveaux 1 et 2 : l'IA réfléchit (essais en silence, par petits morceaux pour ne pas figer l'écran)
     if (lv)
-      return void biPick(lv, (pk) => (pk ? biAIgo(pk.a, pk.pow, pk.sp.slice()) : biAIgo(aim, pow, sp)));
+      return void biPick(lv, (pk) =>
+        pk ? biAIgo(pk.a, pk.pow, pk.sp.slice()) : biAIgo(aim, pow, sp),
+      );
   } else {
     const t = biTargets(),
       tg =
-        t.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0] ||
-        BG.b.find((b) => !b.in && b.n);
+        t.sort(
+          (a, b) =>
+            Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y),
+        )[0] || BG.b.find((b) => !b.in && b.n);
     aim = biAimAt(tg.x, tg.y);
     pow = 0.35;
   }
@@ -81664,7 +81934,12 @@ function biAIgo(aim, pow, sp) {
 }
 function biTargets() {
   const g = BG.grp[BG.turn];
-  return BG.b.filter((b) => !b.in && b.n && (g ? (biLeft(g) ? biType(b.n) === g : b.n === 8) : b.n !== 8));
+  return BG.b.filter(
+    (b) =>
+      !b.in &&
+      b.n &&
+      (g ? (biLeft(g) ? biType(b.n) === g : b.n === 8) : b.n !== 8),
+  );
 }
 function biPlan() {
   return biPlans()[0] || null;
@@ -81686,9 +81961,15 @@ function biPlans() {
       const ax = gx - c.x,
         ay = gy - c.y,
         La = Math.hypot(ax, ay),
-        cut = Math.acos(Math.max(-1, Math.min(1, (ax * dx + ay * dy) / (La * L))));
+        cut = Math.acos(
+          Math.max(-1, Math.min(1, (ax * dx + ay * dy) / (La * L))),
+        );
       if (cut > 1.25) continue;
-      if (!biClear(c.x, c.y, gx, gy, [c, b]) || !biClear(b.x, b.y, px, py, [b, c])) continue;
+      if (
+        !biClear(c.x, c.y, gx, gy, [c, b]) ||
+        !biClear(b.x, b.y, px, py, [b, c])
+      )
+        continue;
       const sc = -cut * 2.2 - L / 900 - La / 1400;
       L0.push({ a: Math.atan2(ay, ax), d: La + L * 1.3, sc, n: b.n });
     }
@@ -81697,9 +81978,25 @@ function biPlans() {
 // Essaie un coup en silence sur une copie de la table (même physique, pas fixe) et rend la table d'arrivée
 function biSim(pow, aim, sp) {
   const sv = [BG.b, BG.shot, BG.pk];
-  BG.b = sv[0].map((b) => ({ ...b, vx: 0, vy: 0, sx: 0, sy: 0, w: 0, drop: null }));
+  BG.b = sv[0].map((b) => ({
+    ...b,
+    vx: 0,
+    vy: 0,
+    sx: 0,
+    sy: 0,
+    w: 0,
+    drop: null,
+  }));
   BG.pk = [];
-  BG.shot = { first: -1, pot: [], rail: 0, railAfter: !1, touch: !1, rb: new Set(), brk: BG.brk };
+  BG.shot = {
+    first: -1,
+    pot: [],
+    rail: 0,
+    railAfter: !1,
+    touch: !1,
+    rb: new Set(),
+    brk: BG.brk,
+  };
   biKick(BG.b[0], pow, aim, sp);
   biMute = 1;
   let mv = !0,
@@ -81708,7 +82005,14 @@ function biSim(pow, aim, sp) {
     // Pas double (assez fin pour la force max de l'IA) ; arrêt quand tout roule à moins de 4 cm/s (il reste < 1 cm)
     while (mv && n++ < 8e3) {
       mv = biStep(2 * BI.h);
-      if (n % 16 === 0 && BG.b.every((b) => b.in || (b.vx * b.vx + b.vy * b.vy < 1e3 && b.vx === b.sx && b.vy === b.sy)))
+      if (
+        n % 16 === 0 &&
+        BG.b.every(
+          (b) =>
+            b.in ||
+            (b.vx * b.vx + b.vy * b.vy < 1e3 && b.vx === b.sx && b.vy === b.sy),
+        )
+      )
         break;
     }
   } finally {
@@ -81723,7 +82027,20 @@ function biSim(pow, aim, sp) {
 function biPick(lv, done) {
   const g = BG,
     P = biPlans().slice(0, lv > 1 ? 4 : 3),
-    SP = lv > 1 ? [[0, 0], [0, 0.57], [0, -0.57], [0, 0.85], [0, -0.85]] : [[0, 0], [0, 0.57], [0, -0.57]],
+    SP =
+      lv > 1
+        ? [
+            [0, 0],
+            [0, 0.57],
+            [0, -0.57],
+            [0, 0.85],
+            [0, -0.85],
+          ]
+        : [
+            [0, 0],
+            [0, 0.57],
+            [0, -0.57],
+          ],
     K = [1, 0.8, 1.3],
     C = [],
     t0 = performance.now(),
@@ -81740,7 +82057,13 @@ function biPick(lv, done) {
         const pow = Math.min(0.95, (0.18 + p.d / 2600) * k),
           r = biSim(pow, p.a, sp),
           pot = r.ev.pot;
-        if (r.ev.first !== p.n || pot.includes(0) || (pot.includes(8) && p.n !== 8) || !pot.includes(p.n)) continue;
+        if (
+          r.ev.first !== p.n ||
+          pot.includes(0) ||
+          (pot.includes(8) && p.n !== 8) ||
+          !pot.includes(p.n)
+        )
+          continue;
         let sc = 10;
         if (p.n === 8) sc = 1e3;
         else {
@@ -81748,13 +82071,18 @@ function biPick(lv, done) {
           BG.b = r.b;
           const nx = biPlan();
           BG.b = sv;
-          sc += nx ? 5 + nx.sc : biLeft(BG.grp[BG.turn] || biType(p.n)) <= 1 ? 4 : 0;
+          sc += nx
+            ? 5 + nx.sc
+            : biLeft(BG.grp[BG.turn] || biType(p.n)) <= 1
+              ? 4
+              : 0;
         }
         sc -= Math.abs(k - 1) * 0.4 + Math.abs(sp[1]) * 0.3; // à score égal, le coup le plus simple
         if (!best || sc > best.sc) best = { a: p.a, pow, sp, sc };
       }
     }
-    if (i < C.length && performance.now() - t0 < lim) return void setTimeout(go, 0);
+    if (i < C.length && performance.now() - t0 < lim)
+      return void setTimeout(go, 0);
     done(best);
   };
   go();
@@ -81781,9 +82109,12 @@ function biRay() {
       hit = b;
     }
   }
-  const lim = [(BI.W - R - c.x) / dx, (R - c.x) / dx, (BI.H - R - c.y) / dy, (R - c.y) / dy].filter(
-    (t) => t > 0 && isFinite(t),
-  );
+  const lim = [
+    (BI.W - R - c.x) / dx,
+    (R - c.x) / dx,
+    (BI.H - R - c.y) / dy,
+    (R - c.y) / dy,
+  ].filter((t) => t > 0 && isFinite(t));
   const tw = Math.min(...lim);
   if (tw < tmin) return { x: c.x + dx * tw, y: c.y + dy * tw, b: null };
   return { x: c.x + dx * tmin, y: c.y + dy * tmin, b: hit };
@@ -81903,7 +82234,14 @@ function biDraw() {
     });
   }
   for (const p of BI.PK) {
-    const g = c.createRadialGradient(p[0], p[1], p[2] * 0.3, p[0], p[1], p[2] + 8);
+    const g = c.createRadialGradient(
+      p[0],
+      p[1],
+      p[2] * 0.3,
+      p[0],
+      p[1],
+      p[2] + 8,
+    );
     g.addColorStop(0, "#000");
     g.addColorStop(0.8, "#0a0a0a");
     g.addColorStop(1, K.pk);
@@ -81970,7 +82308,12 @@ function biDraw() {
   const B = BG.b,
     R = BI.R,
     cu = B[0];
-  if (BG.st === "aim" || BG.st === "aiaim" || BG.st === "place" || BG.st === "pow") {
+  if (
+    BG.st === "aim" ||
+    BG.st === "aiaim" ||
+    BG.st === "place" ||
+    BG.st === "pow"
+  ) {
     if (
       !cu.in &&
       BG.guide > 0 &&
@@ -82052,15 +82395,26 @@ function biDraw() {
     c.globalAlpha = 1;
   }
   if (
-    (BG.st === "aim" || BG.st === "pow" || BG.st === "aiaim" || BG.st === "strike") &&
+    (BG.st === "aim" ||
+      BG.st === "pow" ||
+      BG.st === "aiaim" ||
+      BG.st === "strike") &&
     !cu.in &&
-    !(BG.mode === "ai" && BG.turn === 1 && BG.st !== "aiaim" && BG.st !== "strike") &&
+    !(
+      BG.mode === "ai" &&
+      BG.turn === 1 &&
+      BG.st !== "aiaim" &&
+      BG.st !== "strike"
+    ) &&
     !(BG.mode === "online" && biOpp() && !biVu())
   ) {
     {
       let d = BG.aim - (BG.da == null ? BG.aim : BG.da);
       d = Math.atan2(Math.sin(d), Math.cos(d));
-      BG.da = Math.abs(d) < 0.002 || BG.st !== "aim" ? BG.aim : (BG.da == null ? BG.aim : BG.da) + d * 0.4;
+      BG.da =
+        Math.abs(d) < 0.002 || BG.st !== "aim"
+          ? BG.aim
+          : (BG.da == null ? BG.aim : BG.da) + d * 0.4;
       if (BG.da !== BG.aim) requestAnimationFrame(() => BG && biDraw());
     }
     const dx = Math.cos(BG.da),
@@ -82145,7 +82499,12 @@ function biBall(c, b, x, y, R) {
     c.save();
     c.translate(x, y);
     c.rotate(ang);
-    c.fillRect(-R * 0.62 * (1 - qz) - R * 0.55 * qz - 1, -R, R * 1.24 * (1 - qz) + R * 1.1 * qz + 2, 2 * R);
+    c.fillRect(
+      -R * 0.62 * (1 - qz) - R * 0.55 * qz - 1,
+      -R,
+      R * 1.24 * (1 - qz) + R * 1.1 * qz + 2,
+      2 * R,
+    );
     c.restore();
     [
       [1, q],
@@ -82173,7 +82532,15 @@ function biBall(c, b, x, y, R) {
       rr = R * 0.42;
     c.fillStyle = "#fbf8ee";
     c.beginPath();
-    c.ellipse(px, py, rr, rr * Math.max(0.25, q[2]), Math.atan2(q[1], q[0]) + Math.PI / 2, 0, 7);
+    c.ellipse(
+      px,
+      py,
+      rr,
+      rr * Math.max(0.25, q[2]),
+      Math.atan2(q[1], q[0]) + Math.PI / 2,
+      0,
+      7,
+    );
     c.fill();
     if (q[2] > 0.35) {
       c.fillStyle = "#111";
@@ -82190,11 +82557,24 @@ function biBall(c, b, x, y, R) {
     c.fillStyle = "#d8282e";
     c.globalAlpha = 0.85;
     c.beginPath();
-    c.arc(x + q[0] * R * 0.62, y + q[1] * R * 0.62, R * 0.12 * (0.4 + k * 0.6), 0, 7);
+    c.arc(
+      x + q[0] * R * 0.62,
+      y + q[1] * R * 0.62,
+      R * 0.12 * (0.4 + k * 0.6),
+      0,
+      7,
+    );
     c.fill();
     c.globalAlpha = 1;
   }
-  const g = c.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.05, x, y, R * 1.05);
+  const g = c.createRadialGradient(
+    x - R * 0.35,
+    y - R * 0.4,
+    R * 0.05,
+    x,
+    y,
+    R * 1.05,
+  );
   g.addColorStop(0, "rgba(255,255,255,.75)");
   g.addColorStop(0.18, "rgba(255,255,255,.12)");
   g.addColorStop(0.7, "rgba(0,0,0,0)");
@@ -82220,7 +82600,18 @@ function biBalls(a) {
   return a
     .map(([n, x, y, i]) => {
       const p = o.get(n);
-      return { n, x, y, vx: 0, vy: 0, sx: 0, sy: 0, w: 0, in: !!i, q: p ? p.q : [0, 0, 1] };
+      return {
+        n,
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        sx: 0,
+        sy: 0,
+        w: 0,
+        in: !!i,
+        q: p ? p.q : [0, 0, 1],
+      };
     })
     .sort((a, b) => a.n - b.n);
 }
@@ -82259,7 +82650,11 @@ function biClean(r) {
       16 === a.length &&
       a.every(
         (e, i) =>
-          Array.isArray(e) && 4 === e.length && e[0] === i && I(e[1], -60, 1060) && I(e[2], -60, 2060),
+          Array.isArray(e) &&
+          4 === e.length &&
+          e[0] === i &&
+          I(e[1], -60, 1060) &&
+          I(e[2], -60, 2060),
       );
     if (!ok(r.b)) return null;
     let sh = null;
@@ -82282,7 +82677,10 @@ function biClean(r) {
       pk: r.pk.slice(),
       sh,
       rc: "string" == typeof r.rc && /^[a-z0-9]{8,16}$/.test(r.rc) ? r.rc : "",
-      l: Array.isArray(r.l) && 2 === r.l.length ? r.l.map((e) => (e === 1 ? 1 : 0)) : [0, 0],
+      l:
+        Array.isArray(r.l) && 2 === r.l.length
+          ? r.l.map((e) => (e === 1 ? 1 : 0))
+          : [0, 0],
     };
   } catch (e) {
     return null;
@@ -82368,7 +82766,13 @@ function biRecv(r) {
     }
     return;
   }
-  if (r.by !== o.me && r.id === o.id && r.sh && o.seq === r.seq - 1 && r.over < 2) {
+  if (
+    r.by !== o.me &&
+    r.id === o.id &&
+    r.sh &&
+    o.seq === r.seq - 1 &&
+    r.over < 2
+  ) {
     BG.rp = r;
     BG.b = biBalls(r.sh.pb);
     BG.turn = r.by;
@@ -82407,7 +82811,11 @@ async function biPub() {
     pk: BG.pk,
     sh: o.sh || null,
     at: Date.now(),
-    rc: o.rc || (o.rc = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 8)),
+    rc:
+      o.rc ||
+      (o.rc =
+        Math.random().toString(36).slice(2, 8) +
+        Math.random().toString(36).slice(2, 8)),
     l: (o.l = [o.l ? o.l[0] : 0, o.l ? o.l[1] : 0]),
   };
   r.l[o.me] = 1;
@@ -82496,7 +82904,8 @@ const biAttendre = (d, gid) =>
 /* sal (v2065) : partie lancée depuis un salon, « h » hôte ou « g » invité. L'hôte seul crée la table ; une ancienne
    partie finie est remplacée par une nouvelle au lieu de se rouvrir sur son résultat. */
 async function biOnline(opp, sal) {
-  if (!SOK.test(opp) || !SO.uid || !SO.got) return gToast("Connecte-toi d’abord dans l’onglet Social.");
+  if (!SOK.test(opp) || !SO.uid || !SO.got)
+    return gToast("Connecte-toi d’abord dans l’onglet Social.");
   const d = await scrDb();
   if (!d) return gToast("Le jeu en ligne n’est pas disponible ici.");
   const p = [SO.uid, opp].sort(),
@@ -82517,7 +82926,17 @@ async function biOnline(opp, sal) {
   biOff();
   biNew("online");
   const me = p.indexOf(SO.uid);
-  BG.on = { opp, p, me, gid, id: "", seq: 0, bk: bk0 < 0 ? me : bk0, sh: null, un: null };
+  BG.on = {
+    opp,
+    p,
+    me,
+    gid,
+    id: "",
+    seq: 0,
+    bk: bk0 < 0 ? me : bk0,
+    sh: null,
+    un: null,
+  };
   if (r) biApply(r);
   else {
     BG.on.id = Math.random().toString(36).slice(2, 10);
@@ -82572,7 +82991,9 @@ async function biOnList(n) {
           .get(),
         r = s.exists ? biClean(s.data()) : null,
         m = r ? r.p.indexOf(SO.uid) : 0,
-        t = [...document.querySelectorAll("[data-bu]")].find((x) => x.dataset.bu === k);
+        t = [...document.querySelectorAll("[data-bu]")].find(
+          (x) => x.dataset.bu === k,
+        );
       if (!t) continue;
       t.textContent = !r
         ? "Nouvelle partie"
@@ -82641,17 +83062,23 @@ function biUI() {
         : mode === "online" && biOpp() && biVu()
           ? biNm(P).replace(/^./, (x) => x.toUpperCase()) + " vise…"
           : biCap(BG.msg) ||
-          (mode === "ai" && P === 1
-            ? "L’ordinateur réfléchit…"
-            : mode === "online" && biOpp()
-              ? "En attente de " + biNm(P) + "…"
-              : "Glisse sur la table pour tourner la queue (ou touche une bille pour viser), règle finement avec la molette, puis tire la jauge vers le bas."));
+            (mode === "ai" && P === 1
+              ? "L’ordinateur réfléchit…"
+              : mode === "online" && biOpp()
+                ? "En attente de " + biNm(P) + "…"
+                : Appareil.souris()
+                  ? "Clique sur la table pour viser et affine avec la molette. Tiens Espace pour doser la force, puis relâche (ou tire la queue, à gauche)."
+                  : "Glisse sur la table pour tourner la queue (ou touche une bille pour viser), règle finement avec la molette, puis tire la jauge vers le bas."));
   const sb = $("#bisp");
-  sb && (sb.style.setProperty("--x", BG.sp[0]), sb.style.setProperty("--y", -BG.sp[1]));
+  sb &&
+    (sb.style.setProperty("--x", BG.sp[0]),
+    sb.style.setProperty("--y", -BG.sp[1]));
   const dl = $("#bidl");
   dl && (dl.hidden = !(mode === "online" && biDirect()));
   const lock = BG.st === "moving" || BG.st === "over" || biOpp();
-  document.querySelectorAll("#bipw,#biwh,#bisp,.bire").forEach((e) => e.classList.toggle("off", lock));
+  document
+    .querySelectorAll("#bipw,#biwh,#bisp,.bire")
+    .forEach((e) => e.classList.toggle("off", lock));
 }
 function biScreen() {
   biActs();
@@ -82665,13 +83092,15 @@ function biScreen() {
  <div class="bicw"><canvas id="bicv" aria-label="Table de billard"></canvas><button class="bisp" id="bisp" data-a="biSpin" aria-label="Effet"><i></i></button>${BG.mode === "free" ? '<button class="bire" data-a="biRe" aria-label="Replacer les billes">↺</button>' : ""}<div class="biov" id="biov" hidden></div></div>
  <div class="biwh" id="biwh" aria-label="Réglage fin de la visée : glisse vers le haut ou le bas"><div class="biwr" id="biwr"></div></div></div><p class="bim" id="bim" role="status" aria-live="polite"></p>
  <div class="bisv" id="bisv" hidden><div><b>Effet</b><p>Touche la bille blanche où la queue doit la frapper : en haut, elle suit (coulé) ; en bas, elle revient (rétro) ; sur le côté, effet latéral sur les bandes.</p><div class="bisb" id="bisb"><i></i></div><div class="chrow"><button class="btn alt" data-a="biSpC">Centrer</button><button class="btn" data-a="biSpX">OK</button></div></div></div></div>`;
+  biUI(); // d'abord les textes : la place qui reste pour la table se mesure une fois la barre des joueurs remplie
   const wr = $(".biw"),
     av = innerHeight - wr.getBoundingClientRect().top - 62,
     ww = Math.min(wr.clientWidth - 2 * 54, av / 1.85);
   const cv = $("#bicv");
   cv.style.width = ww + "px";
   cv.style.height = ww * 1.85 + "px";
-  $("#bipw").style.height = $("#biwh").style.height = Math.min(ww * 1.85 * 0.7, 420) + "px";
+  $("#bipw").style.height = $("#biwh").style.height =
+    Math.min(ww * 1.85 * 0.7, 420) + "px";
   biBind();
   biUI();
   biDraw();
@@ -82680,10 +83109,20 @@ function biScreen() {
 function biPt(e) {
   const V = biView(),
     r = V.cv.getBoundingClientRect();
-  return { x: (e.clientX - r.left - V.m) / V.s, y: (e.clientY - r.top - V.m) / V.s };
+  return {
+    x: (e.clientX - r.left - V.m) / V.s,
+    y: (e.clientY - r.top - V.m) / V.s,
+  };
 }
 function biCan() {
-  return BG && BG.st !== "moving" && BG.st !== "over" && BG.st !== "aiaim" && BG.st !== "strike" && !biOpp();
+  return (
+    BG &&
+    BG.st !== "moving" &&
+    BG.st !== "over" &&
+    BG.st !== "aiaim" &&
+    BG.st !== "strike" &&
+    !biOpp()
+  );
 }
 function biBind() {
   const cv = $("#bicv");
@@ -82701,7 +83140,13 @@ function biBind() {
         drag = 2;
       } else {
         drag = 1;
-        st0 = { x: e.clientX, y: e.clientY, a: Math.atan2(p.y - c.y, p.x - c.x), aim: BG.aim, mv: !1 };
+        st0 = {
+          x: e.clientX,
+          y: e.clientY,
+          a: Math.atan2(p.y - c.y, p.x - c.x),
+          aim: BG.aim,
+          mv: !1,
+        };
       }
     },
     { cible: cv },
@@ -82727,7 +83172,8 @@ function biBind() {
         biDraw();
         return;
       }
-      if (!st0.mv && Math.hypot(e.clientX - st0.x, e.clientY - st0.y) < 6) return;
+      if (!st0.mv && Math.hypot(e.clientX - st0.x, e.clientY - st0.y) < 6)
+        return;
       st0.mv = !0;
       if (BG.st === "place") BG.st = "aim";
       const a = Math.atan2(p.y - c.y, p.x - c.x);
@@ -82785,23 +83231,26 @@ function biBind() {
   Input.sur(
     ["glisser", "survoler"],
     (q, { evt: e }) => {
-      if (!pd) return;
-      BG.pow = Math.max(0, Math.min(1, (e.clientY - pd.y) / (pd.h * 0.8)));
-      pf.style.height = BG.pow * 100 + "%";
-      {
-        const k = Math.floor(BG.pow * 12);
-        if (k !== pd.k) {
-          pd.k = k;
-          vib(4);
-          biNoise(2400 + k * 120, 0.4, 0.012);
-        }
-      }
-      pw.classList.toggle("hot", BG.pow > 0.85);
-      cq.style.transform = `translateY(${BG.pow * pd.h * 0.8}px)`;
-      biDraw();
+      if (!pd || pd.clav) return;
+      jauge(Math.max(0, Math.min(1, (e.clientY - pd.y) / (pd.h * 0.8))));
     },
     { cible: pw },
   );
+  const jauge = (v) => {
+    BG.pow = v;
+    pf.style.height = BG.pow * 100 + "%";
+    {
+      const k = Math.floor(BG.pow * 12);
+      if (k !== pd.k) {
+        pd.k = k;
+        vib(4);
+        biNoise(2400 + k * 120, 0.4, 0.012);
+      }
+    }
+    pw.classList.toggle("hot", BG.pow > 0.85);
+    cq.style.transform = `translateY(${BG.pow * pd.h * 0.8}px)`;
+    biDraw();
+  };
   const pup = () => {
     if (!pd) return;
     pd = null;
@@ -82890,6 +83339,69 @@ function biBind() {
     },
     { cible: sb },
   );
+  if (!Appareil.souris()) return;
+  // Ordinateur : molette ou ← → pour affiner la visée ; Espace tenu pour doser la puissance, relâché pour jouer (Échap annule).
+  const la = () => cv.isConnected,
+    fin = (d) => {
+      if (!biCan() || pd) return;
+      if (BG.st === "place") BG.st = "aim";
+      BG.aim += d;
+      off += d / 0.0011;
+      wrb.style.backgroundPositionY = off + "px";
+      biDraw();
+    },
+    roue = (e) => {
+      e.preventDefault();
+      fin(
+        Math.max(-120, Math.min(120, e.deltaMode ? e.deltaY * 33 : e.deltaY)) *
+          0.00005,
+      );
+    };
+  [cv, wh].forEach((e) => e.addEventListener("wheel", roue, { passive: !1 }));
+  const arrets = [
+    Input.sur(
+      ["bougerGauche", "bougerDroite"],
+      (a, i) => {
+        if (!la()) return void arrets.forEach((f) => f());
+        i.evt.preventDefault();
+        fin((a === "bougerGauche" ? -1 : 1) * (i.evt.shiftKey ? 0.04 : 0.0035));
+      },
+      { sources: ["clavier"], actif: la },
+    ),
+    Input.sur(
+      ["sauter"],
+      (a, i) => {
+        if (!la()) return void arrets.forEach((f) => f());
+        const t = i.evt.target;
+        if (t && t.closest && t.closest("button")) return;
+        i.evt.preventDefault();
+        if (i.phase === "relache") return void (pd && pd.clav && pup());
+        if (i.repeat || pd || !biCan() || !$("#bisv").hidden) return;
+        BG.st = "pow";
+        pd = { y: 0, h: pw.clientHeight, k: 0, clav: 1 };
+        pf.style.backgroundSize = "100% " + pw.clientHeight + "px";
+        const p0 = pd,
+          t0 = performance.now(),
+          monte = (t) => {
+            if (pd !== p0 || !la()) return;
+            const u = Math.max(0, t - t0) / 1300; // monte en 1,3 s, puis redescend, et recommence
+            jauge(1 - Math.abs((u % 2) - 1));
+            requestAnimationFrame(monte);
+          };
+        requestAnimationFrame(monte);
+      },
+      { sources: ["clavier"], relache: !0, actif: la },
+    ),
+    Input.sur(
+      ["annuler"],
+      () => {
+        if (!la() || !pd || !pd.clav) return;
+        BG.pow = 0;
+        pup();
+      },
+      { sources: ["clavier"], actif: () => la() && !!pd && !!pd.clav },
+    ),
+  ];
 }
 function biActs() {
   if (BIO) return;
@@ -82902,7 +83414,8 @@ function biActs() {
     biOn: (e) => biOnline(String(e)),
     biOnT: () => {
       const e = $("#bidd");
-      ((BIOO = e.classList.toggle("open")), e.querySelector(".dd-h").setAttribute("aria-expanded", BIOO));
+      ((BIOO = e.classList.toggle("open")),
+        e.querySelector(".dd-h").setAttribute("aria-expanded", BIOO));
     },
     biGo: (e) => {
       const [m, l] = String(e).split(":");
@@ -82954,7 +83467,8 @@ function biActs() {
       if (!v) return;
       const own = e === "std" || st.get("bi:own", []).includes(e);
       if (!own) {
-        if (!UNL() && fl < v.p) return gToast("Il te faut " + v.p + " 🫧 pour la table " + v.n + ".");
+        if (!UNL() && fl < v.p)
+          return gToast("Il te faut " + v.p + " 🫧 pour la table " + v.n + ".");
         if (!spend(v.p)) return;
         st.set("bi:own", [...st.get("bi:own", []), e]);
         sfx(880, 0.3);
@@ -82969,7 +83483,8 @@ window.biAiLv = () => {
   return (w[0] | 0) < 3 ? 0 : (w[1] | 0) < 3 ? 1 : 2;
 };
 var BIOO = !1;
-const BIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const BIC =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 function biHub() {
   biActs();
   biOff();
@@ -82986,7 +83501,9 @@ function biHub() {
  <section class="rc pt-billard" data-g="🎯"><div class="rc-ic">🎯</div><div class="rc-t"><small>Sans règles</small><b>Entraînement</b><span>Travaille la casse, les effets et les rebonds</span></div><button class="rc-go" data-a="biGo" data-v="free:0">Jouer${BIC}</button></section>
  <div class="dd pt-billard${BIOO ? " open" : ""}" id="bidd"><button class="dd-h" data-a="biOnT" aria-expanded="${!!BIOO}" aria-controls="bonl"><span><b>En ligne avec un ami</b><small>Chacun son tour, la partie t’attend</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-l"><div class="dd-i soc-i"><div class="ahon"><p class="ahon-p">Joue avec n’importe qui grâce à un code : crée-le et partage-le, ou entre celui de ton adversaire.</p><div class="ahon-bt"><button class="ahon-b" data-a="rmNew" data-v="billard">🔑 Créer un code</button><button class="ahon-b alt" data-a="rmCode">Entrer un code</button></div><div id="bonl"></div></div></div></div></div>
  </div>
- <section class="glass play"><h2>Skins</h2><div class="bisk">${Object.entries(BISK)
+ <section class="glass play"><h2>Skins</h2><div class="bisk">${Object.entries(
+   BISK,
+ )
    .map(([k, v]) => {
      const own = k === "std" || st.get("bi:own", []).includes(k),
        on = st.get("bi:skin", "std") === k;
@@ -82998,7 +83515,10 @@ function biHub() {
    [1, "Courte"],
    [0, "Aucune"],
  ]
-   .map(([v, t]) => `<button class="${g === v ? "on" : ""}" data-a="biGd" data-v="${v}">${t}</button>`)
+   .map(
+     ([v, t]) =>
+       `<button class="${g === v ? "on" : ""}" data-a="biGd" data-v="${v}">${t}</button>`,
+   )
    .join("")}</div>
  <p class="note" style="margin:6px 0 0">Les règles : casse depuis la zone de départ ; la première bille empochée te donne les pleines (1 à 7) ou les rayées (9 à 15). Empoche toutes les tiennes, puis la 8. Faute (blanche empochée, mauvaise bille touchée en premier, aucune bande après le contact) : bille en main pour l’adversaire. La 8 empochée trop tôt fait perdre.</p></section>`;
   biOnList(0);
@@ -85618,7 +86138,16 @@ const ahRB = () => ("lv" === AH.mode ? AHM : AHMJ);
 /* Chute de la rondelle (début de partie et après un but) : AHDT secondes avant qu'elle soit jouable.
    r = temps restant : >1,25 invisible, 1,25→0,9 apparaît en hauteur, 0,9→0,65 plane, 0,65→0,25 tombe, puis rebondit. */
 const AHDT = 1.5;
-const ahDropR = (t) => (t ? ("wait" === t.st ? AHDT : "cd" === t.st ? t.cd : "play" === t.st && t.pause > 0 ? t.pause : 0) : 0);
+const ahDropR = (t) =>
+  t
+    ? "wait" === t.st
+      ? AHDT
+      : "cd" === t.st
+        ? t.cd
+        : "play" === t.st && t.pause > 0
+          ? t.pause
+          : 0
+    : 0;
 function ahDropH(r) {
   if (r <= 0) return 0;
   if (r < 0.25) return 0.16 * Math.sin(Math.PI * (1 - r / 0.25));
@@ -85670,7 +86199,9 @@ function ahMark(e, t) {
     "function" == typeof socLater && socLater());
 }
 /* Table de Noël : imposée en mode Noël, achetable 450 bulles pour la garder à vie */
-const ahXm = () => (xOnS()) || ("noel" === st.get("ah:skin", "") && st.get("ah:own", []).includes("noel"));
+const ahXm = () =>
+  xOnS() ||
+  ("noel" === st.get("ah:skin", "") && st.get("ah:own", []).includes("noel"));
 function ahSkSec() {
   const own = st.get("ah:own", []).includes("noel"),
     on = "noel" === st.get("ah:skin", ""),
@@ -85700,11 +86231,17 @@ function ahHub() {
           ? ahOnPanel(s, n)
           : '<p class="note" style="margin:0">Active ton profil dans l’onglet Amis pour jouer en ligne.</p>'
         : '<p class="note" style="margin:0">Le jeu en ligne est offert dans l’app Claude.</p>',
-    i = ALL.find((e) => "airhockey" === e.id) || { t: "Air hockey", s: "", ic: "🏒" },
+    i = ALL.find((e) => "airhockey" === e.id) || {
+      t: "Air hockey",
+      s: "",
+      ic: "🏒",
+    },
     r = e.length,
     l = t,
-    c = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-    d = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    c =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    d =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   ((app.innerHTML = `<div class="top stk">${bk("home")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story pt-airhockey"><i>${gSv(i)}</i><h2>${i.t}</h2><p>Glisse ton maillet du bout du doigt et envoie la rondelle dans le but d’en face. Contre l’IA, le premier à 5 buts gagne. Dès certains niveaux, des obstacles apparaissent ; à deux ou en ligne, le premier à 7.</p></section>\n <div class="opts">${n.map((e) => `<section class="rc pt-airhockey" data-g="🏒"><div class="rc-ic">${socAv(e.id)}</div><div class="rc-t"><small>Invitation</small><b>${esc(e.nm)}</b><span>t’invite à une partie en ligne</span></div><button class="rc-go" data-a="ahJoin" data-v="${esc(e.g)}">Jouer${c}</button><button class="ahx" data-a="ahNo" data-v="${esc(e.g)}" aria-label="Refuser l’invitation de ${esc(e.nm)}">✕</button></section>`).join("")}\n <section class="rc rcx pt-airhockey" data-g="🏒"><div class="rc-ic">🏒</div><div class="rc-t"><small>${r ? "Continuer" : "Commencer"}</small><b>Niveau ${l + 1}</b><span>${r} gagné${r > 1 ? "s" : ""} · niveaux infinis · contre l’IA</span></div><button class="rc-go" data-a="ahLv" data-v="${l}">Jouer${c}</button></section>\n <section class="rc" data-g="⇅"><div class="rc-ic">👥</div><div class="rc-t"><small>Sur cet écran</small><b>À deux</b><span>Posez le téléphone à plat entre vous</span></div><button class="rc-go" data-a="ahLoc">Jouer${c}</button></section>\n <div class="dd pt-airhockey${AH.onOpen ? " open" : ""}" id="ahdd2"><button class="dd-h" data-a="ahOnT" aria-expanded="${!!AH.onOpen}" aria-controls="ahonl"><span><b>En ligne avec un ami</b><small>${n.length ? n.length + " invitation" + (n.length > 1 ? "s" : "") : "En direct, avec un ami ou un code"}</small></span>${d}</button><div class="dd-l" id="ahonl"><div class="dd-i soc-i">${o}</div></div></div>\n ${ahSkSec()}</div>`),
     window.scrollTo(0, 0));
 }
@@ -85715,14 +86252,28 @@ function ahOnPanel(s, n) {
     on = (e) => {
       const p = SO.P[e] || {},
         r = p.pr || {};
-      return !(p.pv && 0 === p.pv.s) && now - Math.max(+r.t || 0, (p.g && +p.g.t) || 0) < 17 * 6e4;
+      return (
+        !(p.pv && 0 === p.pv.s) &&
+        now - Math.max(+r.t || 0, (p.g && +p.g.t) || 0) < 17 * 6e4
+      );
     },
     f = s.filter((e) => !inv.has(e)).sort((a, b) => on(b) - on(a)),
     row = (e, t, k, a, v, g) =>
       `<div class="ahon-r"><span class="ahon-av">${socAv(e)}</span><span class="ahon-t"><b>${esc(scrNm(e))}</b><small${k ? ' class="on"' : ""}>${t}</small></span><button class="ahon-go" data-a="${a}" data-v="${esc(v)}">${g}</button></div>`,
     l = [
-      ...n.map((e) => row(e.id, "t’invite à jouer", 1, "ahJoin", e.g, "Rejoindre")),
-      ...f.map((e) => row(e, on(e) ? "En ligne" : "Invite-le à jouer", on(e), "ahAsk", e, "Jouer")),
+      ...n.map((e) =>
+        row(e.id, "t’invite à jouer", 1, "ahJoin", e.g, "Rejoindre"),
+      ),
+      ...f.map((e) =>
+        row(
+          e,
+          on(e) ? "En ligne" : "Invite-le à jouer",
+          on(e),
+          "ahAsk",
+          e,
+          "Jouer",
+        ),
+      ),
     ];
   return `<div class="ahon"><p class="ahon-p">Joue en direct avec un ami : crée un code et partage-le, ou entre celui de ton ami.</p><div class="ahon-bt"><button class="ahon-b" data-a="ahCode">🔑 Créer un code</button><button class="ahon-b alt" data-a="ahCodeIn" aria-controls="ahcinf" aria-expanded="false">Entrer un code</button></div><div class="ahon-in" id="ahcinf" hidden><input id="ahcin" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="•••••" aria-label="Code de ton ami"><button class="ahon-go" data-a="ahCodeGo">Rejoindre</button></div>${l.length ? `<div class="ahon-l">${l.join("")}</div>` : '<p class="ahon-p ahon-v">Ajoute des amis dans l’onglet Amis pour les inviter d’un geste.</p>'}</div>`;
 }
@@ -85731,9 +86282,18 @@ function ahMod(e) {
     a = t / 2,
     s = [],
     n = [],
-    o = (e, t, a, n, o) => s.push({ x: e, y: t, r: a || 0.06, ax: n || 0, sp: o || 1.2, ph: 1.7 * s.length }),
+    o = (e, t, a, n, o) =>
+      s.push({
+        x: e,
+        y: t,
+        r: a || 0.06,
+        ax: n || 0,
+        sp: o || 1.2,
+        ph: 1.7 * s.length,
+      }),
     i = (e, a) => {
-      (n.push({ x: e, y: a, r: 0.05, w: "a" }), n.push({ x: 1 - e, y: t - a, r: 0.05, w: "b" }));
+      (n.push({ x: e, y: a, r: 0.05, w: "a" }),
+        n.push({ x: 1 - e, y: t - a, r: 0.05, w: "b" }));
     };
   return (
     3 === e && o(0.5, a),
@@ -85748,9 +86308,16 @@ function ahMod(e) {
     12 === e && (o(0.3, 0.62), o(0.7, 0.62), o(0.3, 1.08), o(0.7, 1.08)),
     13 === e && (o(0.5, a, 0.06, 0.25), i(0.5, 0.46)),
     14 === e && (o(0.2, a, 0.05), o(0.5, a, 0.05), o(0.8, a, 0.05)),
-    15 === e && (o(0.5, 0.63, 0.055, 0.22), o(0.5, 1.07, 0.055, 0.22, -1.3), i(0.14, 0.5)),
-    16 === e && (o(0.28, 0.7), o(0.72, 0.7), o(0.28, 1), o(0.72, 1), i(0.5, 0.46)),
-    17 === e && (o(0.3, a, 0.05, 0.18), o(0.5, a, 0.05, 0.18, -1.1), o(0.7, a, 0.05, 0.18)),
+    15 === e &&
+      (o(0.5, 0.63, 0.055, 0.22),
+      o(0.5, 1.07, 0.055, 0.22, -1.3),
+      i(0.14, 0.5)),
+    16 === e &&
+      (o(0.28, 0.7), o(0.72, 0.7), o(0.28, 1), o(0.72, 1), i(0.5, 0.46)),
+    17 === e &&
+      (o(0.3, a, 0.05, 0.18),
+      o(0.5, a, 0.05, 0.18, -1.1),
+      o(0.7, a, 0.05, 0.18)),
     18 === e &&
       (o(0.25, 0.65),
       o(0.75, 0.65),
@@ -85818,7 +86385,10 @@ window.ahInv = () => {
     return [];
   }
 };
-const ahOp = (e, t) => ({ x: e.x + (e.ax ? Math.sin(t * e.sp + e.ph) * e.ax : 0), y: e.y });
+const ahOp = (e, t) => ({
+  x: e.x + (e.ax ? Math.sin(t * e.sp + e.ph) * e.ax : 0),
+  y: e.y,
+});
 function ahNewState() {
   return {
     p: { x: 0.5, y: 0.85, vx: 0, vy: 0 },
@@ -85834,7 +86404,12 @@ function ahNewState() {
 }
 function ahScreen(e) {
   (ahActs(), ahStop(), (cur = "airhockey"), nv("games"), theme("airhockey"));
-  const t = "lv" === AH.mode ? "Niveau " + (AH.lv + 1) : "loc" === AH.mode ? "À deux" : "En ligne";
+  const t =
+    "lv" === AH.mode
+      ? "Niveau " + (AH.lv + 1)
+      : "loc" === AH.mode
+        ? "À deux"
+        : "En ligne";
   app.innerHTML = `<div class="ahs"><div class="top stk"><button class="back" data-a="ahBk">‹ Air hockey</button><b class="sott">${t}</b><div class="chip">🫧 ${FLX()}</div></div><div class="ahw" id="ahw"><canvas id="ahc" aria-label="Table d’air hockey"></canvas><div class="ahov" id="ahov" hidden></div></div><p class="m" id="m" role="status" aria-live="polite">${e ? esc(e) : ""}</p></div>`;
   const a = (AH.cv = $("#ahc"));
   ((AH.x = a.getContext("2d")),
@@ -85842,9 +86417,15 @@ function ahScreen(e) {
     (AH.ptr = {}),
     // Contrôles via Input : toucher / glisser / lacher (aussi sur pointercancel) ; lostpointercapture reste direct.
     Input.sur("toucher", (q, { evt: e }) => ahPD(e), { cible: a }),
-    Input.sur(["glisser", "survoler"], (q, { evt: e }) => ahPM(e), { cible: a }),
-    Input.sur("lacher", (q, { evt: e }) => ahPU(e), { cible: a, annulation: !0 }),
+    Input.sur(["glisser", "survoler"], (q, { evt: e }) => ahPM(e), {
+      cible: a,
+    }),
+    Input.sur("lacher", (q, { evt: e }) => ahPU(e), {
+      cible: a,
+      annulation: !0,
+    }),
     a.addEventListener("lostpointercapture", ahPU),
+    ahOrdi(),
     addEventListener("resize", ahSize),
     (AH.last = 0),
     (AH.raf = requestAnimationFrame(ahLoop)),
@@ -85880,10 +86461,18 @@ function ahPos(e) {
 }
 function ahPD(e) {
   if (!AH.S) return;
+  if ("loc" === AH.mode && Appareil.survole(e)) return;
   const t = ahPos(e);
   let a;
   if (
-    ((a = "loc" === AH.mode ? (t.y > 0.85 ? "a" : "b") : "net" === AH.mode && "g" === AH.role ? "b" : "a"),
+    ((a =
+      "loc" === AH.mode
+        ? t.y > 0.85
+          ? "a"
+          : "b"
+        : "net" === AH.mode && "g" === AH.role
+          ? "b"
+          : "a"),
     !Object.values(AH.ptr).includes(a))
   ) {
     AH.ptr[e.pointerId] = a;
@@ -85893,7 +86482,60 @@ function ahPD(e) {
     (ahAim(a, t), e.preventDefault());
   }
 }
+// Ordinateur : le maillet suit la souris sans appuyer. À deux, la souris joue en bas et les flèches (ou ZQSD) en haut.
+let ahArr = [];
+function ahOrdi() {
+  (ahArr.forEach((f) => f()), (ahArr = []), (AH.kb = null));
+  if (!Appareil.souris()) return;
+  const moi = "net" === AH.mode && "g" === AH.role ? "b" : "a";
+  ahArr.push(
+    Input.sur(["glisser", "survoler"], (q, { evt: e }) => {
+      AH.S &&
+        AH.cv &&
+        AH.cv.isConnected &&
+        Appareil.survole(e) &&
+        ahAim(moi, ahPos(e));
+    }),
+  );
+  if ("loc" !== AH.mode) return;
+  const tenu = (AH.kb = {});
+  ahArr.push(
+    Input.sur(
+      ["bougerGauche", "bougerDroite", "monter", "descendre"],
+      (a, i) => {
+        if (!AH.cv || !AH.cv.isConnected) return;
+        "relache" === i.phase
+          ? delete tenu[a]
+          : ((tenu[a] = 1), i.evt.preventDefault());
+      },
+      {
+        sources: ["clavier"],
+        relache: !0,
+        touches: {
+          KeyA: "bougerGauche",
+          KeyD: "bougerDroite",
+          KeyW: "monter",
+          KeyS: "descendre",
+        },
+        actif: () => !!AH.cv && AH.cv.isConnected,
+      },
+    ),
+  );
+}
+function ahClavier(s, dt) {
+  const k = AH.kb;
+  if (!k) return;
+  const x = (k.bougerDroite ? 1 : 0) - (k.bougerGauche ? 1 : 0),
+    y = (k.descendre ? 1 : 0) - (k.monter ? 1 : 0),
+    n = Math.hypot(x, y) || 1;
+  (x || y) &&
+    ahAim("b", {
+      x: s.b.tx + (1.5 * dt * x) / n,
+      y: s.b.ty + (1.5 * dt * y) / n,
+    });
+}
 function ahPM(e) {
+  if ("loc" === AH.mode && Appareil.survole(e)) return;
   const t = AH.ptr[e.pointerId];
   t && (ahAim(t, ahPos(e)), e.preventDefault());
 }
@@ -85911,7 +86553,9 @@ function ahAim(e, t) {
     "net" === AH.mode && "g" === AH.role && AH.net)
   ) {
     const e = performance.now();
-    e - AH.pt > 30 && ((AH.pt = e), AH.net.envoyerEtat({ r: "g", m: [+a.tx.toFixed(4), +a.ty.toFixed(4)] }));
+    e - AH.pt > 30 &&
+      ((AH.pt = e),
+      AH.net.envoyerEtat({ r: "g", m: [+a.tx.toFixed(4), +a.ty.toFixed(4)] }));
   }
 }
 function ahMove(e, t, a) {
@@ -85921,7 +86565,12 @@ function ahMove(e, t, a) {
     i = Math.min(o, a * t),
     r = o ? e.x + (s / o) * i : e.x,
     l = o ? e.y + (n / o) * i : e.y;
-  ((e.px = e.x), (e.py = e.y), (e.vx = (r - e.x) / t), (e.vy = (l - e.y) / t), (e.x = r), (e.y = l));
+  ((e.px = e.x),
+    (e.py = e.y),
+    (e.vx = (r - e.x) / t),
+    (e.vy = (l - e.y) / t),
+    (e.x = r),
+    (e.y = l));
 }
 // rondelle coincée entre un maillet et une bande : elle glisse le long de la bande au lieu de passer à travers
 function ahBande(e, t, o) {
@@ -85959,7 +86608,9 @@ function ahHit(e, t, R) {
   return (c > 3.4 && ((e.vx *= 3.4 / c), (e.vy *= 3.4 / c)), l < -0.3);
 }
 function ahFin(e, M) {
-  [e.a, e.b].forEach((m, k) => ((m.x = M[k][2]), (m.y = M[k][3]), (m.px = m.x), (m.py = m.y)));
+  [e.a, e.b].forEach(
+    (m, k) => ((m.x = M[k][2]), (m.y = M[k][3]), (m.px = m.x), (m.py = m.y)),
+  );
 }
 function ahStep(e, t) {
   const a = e.p;
@@ -85973,7 +86624,10 @@ function ahStep(e, t) {
       Math.max(
         4,
         Math.ceil(
-          Math.max(...M.map((m) => Math.hypot(m[2] - m[0], m[3] - m[1])), Math.hypot(a.vx, a.vy) * t) / 0.03,
+          Math.max(
+            ...M.map((m) => Math.hypot(m[2] - m[0], m[3] - m[1])),
+            Math.hypot(a.vx, a.vy) * t,
+          ) / 0.03,
         ),
       ),
     ),
@@ -85981,14 +86635,16 @@ function ahStep(e, t) {
   for (let t = 0; t < N; t++) {
     [e.a, e.b].forEach((m, k) => {
       const f = (t + 1) / N;
-      ((m.x = M[k][0] + (M[k][2] - M[k][0]) * f), (m.y = M[k][1] + (M[k][3] - M[k][1]) * f));
+      ((m.x = M[k][0] + (M[k][2] - M[k][0]) * f),
+        (m.y = M[k][1] + (M[k][3] - M[k][1]) * f));
     });
     if (
       ((a.x += a.vx * s),
       (a.y += a.vy * s),
       a.x < AHR
         ? ((a.x = AHR), (a.vx = 0.9 * Math.abs(a.vx)), (n = 1))
-        : a.x > 0.958 && ((a.x = 0.958), (a.vx = 0.9 * -Math.abs(a.vx)), (n = 1)),
+        : a.x > 0.958 &&
+          ((a.x = 0.958), (a.vx = 0.9 * -Math.abs(a.vx)), (n = 1)),
       a.x > AHG[0] && a.x < AHG[1])
     )
       for (const e of AHG)
@@ -86009,7 +86665,8 @@ function ahStep(e, t) {
     else
       a.y < AHR
         ? ((a.y = AHR), (a.vy = 0.9 * Math.abs(a.vy)), (n = 1))
-        : a.y > 1.658 && ((a.y = 1.658), (a.vy = 0.9 * -Math.abs(a.vy)), (n = 1));
+        : a.y > 1.658 &&
+          ((a.y = 1.658), (a.vy = 0.9 * -Math.abs(a.vy)), (n = 1));
     if (o) {
       for (const t of o.o) {
         const s = ahOp(t, e.t),
@@ -86028,16 +86685,25 @@ function ahStep(e, t) {
         }
       }
       for (const e of o.t)
-        if (Math.hypot(a.x - e.x, a.y - e.y) < e.r + 0.4 * AHR) return "a" === e.w ? "A" : "B";
+        if (Math.hypot(a.x - e.x, a.y - e.y) < e.r + 0.4 * AHR)
+          return "a" === e.w ? "A" : "B";
     }
-    if (((ahHit(a, e.a, AHMJ) || ahHit(a, e.b, ahRB())) && (n = 2), a.y < -0.0504)) return ahFin(e, M), "a";
-    if (a.y > 1.7504) return ahFin(e, M), "b";
+    if (
+      ((ahHit(a, e.a, AHMJ) || ahHit(a, e.b, ahRB())) && (n = 2), a.y < -0.0504)
+    )
+      return (ahFin(e, M), "a");
+    if (a.y > 1.7504) return (ahFin(e, M), "b");
   }
   ahFin(e, M);
   {
     const q = Math.min(a.x - AHR, 0.958 - a.x),
       w = Math.min(a.y - AHR, 1.658 - a.y);
-    if (q < 0.09 && w < 0.09 && Math.hypot(a.vx, a.vy) < 0.4 && (a.x < AHG[0] || a.x > AHG[1])) {
+    if (
+      q < 0.09 &&
+      w < 0.09 &&
+      Math.hypot(a.vx, a.vy) < 0.4 &&
+      (a.x < AHG[0] || a.x > AHG[1])
+    ) {
       if ((e.stk = (e.stk || 0) + t) > 0.4) {
         const d = Math.hypot(0.5 - a.x, 0.85 - a.y) || 1;
         ((a.vx = (1.7 * (0.5 - a.x)) / d + 0.4 * (Math.random() - 0.5)),
@@ -86051,7 +86717,9 @@ function ahStep(e, t) {
   return (
     (a.vx *= i),
     (a.vy *= i),
-    2 === n ? sfx(520 + 80 * Math.random(), 0.04) : 1 === n && Math.hypot(a.vx, a.vy) > 0.6 && sfx(260, 0.03),
+    2 === n
+      ? sfx(520 + 80 * Math.random(), 0.04)
+      : 1 === n && Math.hypot(a.vx, a.vy) > 0.6 && sfx(260, 0.03),
     ""
   );
 }
@@ -86065,7 +86733,9 @@ function ahAI(e, t) {
     const e = 2 * (Math.random() - 0.5) * a.err;
     if (n.y < 0.85 && (n.vy > -1.2 || n.y < s.y))
       if (n.y < s.y + 0.02)
-        ((o.mode = "back"), (o.tx = n.x + (n.x < 0.5 ? 0.12 : -0.12)), (o.ty = Math.max(AHM, n.y - 0.16)));
+        ((o.mode = "back"),
+          (o.tx = n.x + (n.x < 0.5 ? 0.12 : -0.12)),
+          (o.ty = Math.max(AHM, n.y - 0.16)));
       else {
         const t = 1.7,
           i = 0.5 + 3 * e - n.x,
@@ -86073,10 +86743,14 @@ function ahAI(e, t) {
           l = Math.hypot(i, r) || 1,
           c = i / l,
           d = r / l;
-        Math.hypot(s.x - (n.x - c * (AHR + AHM)), s.y - (n.y - d * (AHR + AHM))) < 0.05 ||
-        Math.random() < 0.25 * a.agg
+        Math.hypot(
+          s.x - (n.x - c * (AHR + AHM)),
+          s.y - (n.y - d * (AHR + AHM)),
+        ) < 0.05 || Math.random() < 0.25 * a.agg
           ? ((o.mode = "hit"), (o.tx = n.x + 0.18 * c), (o.ty = n.y + 0.18 * d))
-          : ((o.mode = "set"), (o.tx = n.x - c * (AHR + AHM) * 1.05), (o.ty = n.y - d * (AHR + AHM) * 1.05));
+          : ((o.mode = "set"),
+            (o.tx = n.x - c * (AHR + AHM) * 1.05),
+            (o.ty = n.y - d * (AHR + AHM) * 1.05));
       }
     else {
       o.mode = "home";
@@ -86084,15 +86758,19 @@ function ahAI(e, t) {
       if (n.vy < -0.1) {
         const e = (n.y - 0.22) / -n.vy;
         t = n.x + n.vx * e;
-        for (let e = 0; e < 4; e++) t < AHR ? (t = 0.084 - t) : t > 0.958 && (t = 1.916 - t);
+        for (let e = 0; e < 4; e++)
+          t < AHR ? (t = 0.084 - t) : t > 0.958 && (t = 1.916 - t);
       }
-      ((o.tx = 0.5 + (t - 0.5) * (0.45 + 0.4 * a.agg) + e), (o.ty = 0.17 + 0.3 * e));
+      ((o.tx = 0.5 + (t - 0.5) * (0.45 + 0.4 * a.agg) + e),
+        (o.ty = 0.17 + 0.3 * e));
     }
   }
-  ((s.tx = Math.max(AHM, Math.min(0.928, o.tx))), (s.ty = Math.max(AHM, Math.min(0.778, o.ty))));
+  ((s.tx = Math.max(AHM, Math.min(0.928, o.tx))),
+    (s.ty = Math.max(AHM, Math.min(0.778, o.ty))));
 }
 function ahGoal(e, t) {
-  (("A" !== t && "B" !== t) || ((e.s["A" === t ? 0 : 1] = ahTo() - 1), (t = t.toLowerCase())),
+  (("A" !== t && "B" !== t) ||
+    ((e.s["A" === t ? 0 : 1] = ahTo() - 1), (t = t.toLowerCase())),
     e.s["a" === t ? 0 : 1]++,
     (e.fl = 1),
     (e.fls = "a" === t ? 1 : 0),
@@ -86106,7 +86784,9 @@ function ahGoal(e, t) {
     (a.y = "a" === t ? 0.51 : 1.19),
     (e.pause = AHDT),
     (e.s[0] >= ahTo() || e.s[1] >= ahTo()) &&
-      ((e.st = "end"), (e.pause = 0), setTimeout(() => ahEnd(e.s[0] > e.s[1]), 700)));
+      ((e.st = "end"),
+      (e.pause = 0),
+      setTimeout(() => ahEnd(e.s[0] > e.s[1]), 700)));
 }
 function ahLoop(e) {
   const t = AH.cv;
@@ -86119,14 +86799,22 @@ function ahLoop(e) {
       ahGuest(a);
       // Battement : la position du maillet part au moins 4 fois par seconde, même immobile.
       const e = performance.now();
-      AH.net && e - AH.pt > 250 && ((AH.pt = e), AH.net.envoyerEtat({ r: "g", m: [+s.b.tx.toFixed(4), +s.b.ty.toFixed(4)] }));
-    }
-    else {
+      AH.net &&
+        e - AH.pt > 250 &&
+        ((AH.pt = e),
+        AH.net.envoyerEtat({
+          r: "g",
+          m: [+s.b.tx.toFixed(4), +s.b.ty.toFixed(4)],
+        }));
+    } else {
       if ("play" === s.st || "cd" === s.st)
         if (
-          (ahMove(s.a, a, 7),
+          (ahClavier(s, a),
+          ahMove(s.a, a, 7),
           "lv" === AH.mode && ahAI(s, a),
-          "lv" === AH.mode ? ahMove(s.b, a, ahLvAI(AH.lv).spd) : ahMove(s.b, a, 7),
+          "lv" === AH.mode
+            ? ahMove(s.b, a, ahLvAI(AH.lv).spd)
+            : ahMove(s.b, a, 7),
           "cd" === s.st)
         )
           ((s.cd -= a), s.cd <= 0 && (s.st = "play"));
@@ -86135,24 +86823,27 @@ function ahLoop(e) {
           const e = ahStep(s, a);
           e && ahGoal(s, e);
         }
-      if ((s.fl > 0 && (s.fl = Math.max(0, s.fl - 1.6 * a)), "net" === AH.mode && AH.net)) {
+      if (
+        (s.fl > 0 && (s.fl = Math.max(0, s.fl - 1.6 * a)),
+        "net" === AH.mode && AH.net)
+      ) {
         const e = performance.now();
         if (e - AH.pt > 30) {
           AH.pt = e;
           const t = (e) => +e.toFixed(4);
           AH.net.envoyerEtat({
-              r: "h",
-              g: AH.man,
-              st: s.st,
-              cd: +(s.cd || 0).toFixed(2),
-              pz: +(s.pause || 0).toFixed(2),
-              s: s.s,
-              a: [t(s.a.x), t(s.a.y)],
-              b: [t(s.b.x), t(s.b.y)],
-              p: [t(s.p.x), t(s.p.y), t(s.p.vx), t(s.p.vy)],
-              fl: +s.fl.toFixed(2),
-              fs: s.fls,
-            });
+            r: "h",
+            g: AH.man,
+            st: s.st,
+            cd: +(s.cd || 0).toFixed(2),
+            pz: +(s.pause || 0).toFixed(2),
+            s: s.s,
+            a: [t(s.a.x), t(s.a.y)],
+            b: [t(s.b.x), t(s.b.y)],
+            p: [t(s.p.x), t(s.p.y), t(s.p.vx), t(s.p.vy)],
+            fl: +s.fl.toFixed(2),
+            fs: s.fls,
+          });
         }
         AH.hpT && e - AH.hpT > 6e3 && "end" !== s.st && ahLost();
       }
@@ -86184,7 +86875,9 @@ function ahGuest(e) {
   ((r.x += (r.tx - r.x) * Math.min(1, 20 * e)),
     (r.y += (r.ty - r.y) * Math.min(1, 20 * e)),
     s - AH.hpT > 6e3 && "end" !== t.st && ahLost(),
-    "end" !== t.st || AH.ended || ((AH.ended = !0), setTimeout(() => ahEnd(t.s[1] > t.s[0]), 500)));
+    "end" !== t.st ||
+      AH.ended ||
+      ((AH.ended = !0), setTimeout(() => ahEnd(t.s[1] > t.s[0]), 500)));
 }
 /* Décor de Noël de la table : flocon au centre, houx aux coins, petites boules */
 function ahXDeco(e) {
@@ -86195,12 +86888,21 @@ function ahXDeco(e) {
     const a = (k * Math.PI) / 3,
       c = Math.cos(a),
       s = Math.sin(a);
-    (e.beginPath(), e.moveTo(0.5, 0.85), e.lineTo(0.5 + 0.11 * c, 0.85 + 0.11 * s), e.stroke());
+    (e.beginPath(),
+      e.moveTo(0.5, 0.85),
+      e.lineTo(0.5 + 0.11 * c, 0.85 + 0.11 * s),
+      e.stroke());
     (e.beginPath(),
       e.moveTo(0.5 + 0.07 * c, 0.85 + 0.07 * s),
-      e.lineTo(0.5 + 0.07 * c + 0.025 * Math.cos(a + 0.8), 0.85 + 0.07 * s + 0.025 * Math.sin(a + 0.8)),
+      e.lineTo(
+        0.5 + 0.07 * c + 0.025 * Math.cos(a + 0.8),
+        0.85 + 0.07 * s + 0.025 * Math.sin(a + 0.8),
+      ),
       e.moveTo(0.5 + 0.07 * c, 0.85 + 0.07 * s),
-      e.lineTo(0.5 + 0.07 * c + 0.025 * Math.cos(a - 0.8), 0.85 + 0.07 * s + 0.025 * Math.sin(a - 0.8)),
+      e.lineTo(
+        0.5 + 0.07 * c + 0.025 * Math.cos(a - 0.8),
+        0.85 + 0.07 * s + 0.025 * Math.sin(a - 0.8),
+      ),
       e.stroke());
   }
   [
@@ -86210,14 +86912,24 @@ function ahXDeco(e) {
     [0.94, 1.64, -1, -1],
   ].forEach(([x, y, f, g]) => {
     e.fillStyle = "#2f9a4a";
-    (e.beginPath(), e.ellipse(x + 0.035 * f, y, 0.04, 0.016, 0.5 * f * g, 0, 7), e.fill());
-    (e.beginPath(), e.ellipse(x, y + 0.035 * g, 0.016, 0.04, 0.5 * f * g, 0, 7), e.fill());
+    (e.beginPath(),
+      e.ellipse(x + 0.035 * f, y, 0.04, 0.016, 0.5 * f * g, 0, 7),
+      e.fill());
+    (e.beginPath(),
+      e.ellipse(x, y + 0.035 * g, 0.016, 0.04, 0.5 * f * g, 0, 7),
+      e.fill());
     e.fillStyle = "#e8323e";
     [
       [0, 0],
       [0.013, 0.009],
       [-0.006, 0.014],
-    ].forEach(([a, b]) => (e.beginPath(), e.arc(x + a * f, y + b * g, 0.011, 0, 7), e.fill()));
+    ].forEach(
+      ([a, b]) => (
+        e.beginPath(),
+        e.arc(x + a * f, y + b * g, 0.011, 0, 7),
+        e.fill()
+      ),
+    );
   });
   const C = ["#ff4d4d", "#ffd24a", "#3ddc84", "#5ab8ff", "#ff8ad8"];
   for (let k = 0; k < 8; k++)
@@ -86297,8 +87009,18 @@ function ahDraw() {
     return;
   const r = (t, a, s, M) => {
     const k = M / AHM;
-    ((e.fillStyle = "rgba(0,0,0,.15)"), e.beginPath(), e.arc(t.x + 0.008, t.y + 0.012, M, 0, 7), e.fill());
-    const n = e.createRadialGradient(t.x - 0.02 * k, t.y - 0.02 * k, 0.01, t.x, t.y, M);
+    ((e.fillStyle = "rgba(0,0,0,.15)"),
+      e.beginPath(),
+      e.arc(t.x + 0.008, t.y + 0.012, M, 0, 7),
+      e.fill());
+    const n = e.createRadialGradient(
+      t.x - 0.02 * k,
+      t.y - 0.02 * k,
+      0.01,
+      t.x,
+      t.y,
+      M,
+    );
     (n.addColorStop(0, a),
       n.addColorStop(1, s),
       (e.fillStyle = n),
@@ -86337,7 +87059,14 @@ function ahDraw() {
         e.beginPath(),
         e.arc(s.x + 0.008, s.y + 0.012, a.r, 0, 7),
         e.fill());
-      const n = e.createRadialGradient(s.x - 0.015, s.y - 0.015, 0.005, s.x, s.y, a.r);
+      const n = e.createRadialGradient(
+        s.x - 0.015,
+        s.y - 0.015,
+        0.005,
+        s.x,
+        s.y,
+        a.r,
+      );
       (n.addColorStop(0, "#8fa6d8"),
         n.addColorStop(1, "#34457a"),
         (e.fillStyle = n),
@@ -86351,7 +87080,10 @@ function ahDraw() {
         e.stroke());
     }
   }
-  (XM ? r(t.b, "#8fe0a8", "#1f8a4a", ahRB()) : r(t.b, "#7fb0ff", "#2f5fc4", ahRB()), r(t.a, "#ff8a8f", "#c9323d", AHMJ));
+  (XM
+    ? r(t.b, "#8fe0a8", "#1f8a4a", ahRB())
+    : r(t.b, "#7fb0ff", "#2f5fc4", ahRB()),
+    r(t.a, "#ff8a8f", "#c9323d", AHMJ));
   const l = t.p,
     dr = ahDropR(t),
     dh = ahDropH(dr),
@@ -86376,7 +87108,13 @@ function ahDraw() {
     (e.globalAlpha = da),
     (e.fillStyle = `rgba(0,0,0,${0.18 * (1 - 0.55 * Math.min(1, dh))})`),
     e.beginPath(),
-    e.arc(l.x + 0.006 + 0.05 * dh, l.y + 0.009 + 0.07 * dh, AHR * (1 + 0.35 * dh), 0, 7),
+    e.arc(
+      l.x + 0.006 + 0.05 * dh,
+      l.y + 0.009 + 0.07 * dh,
+      AHR * (1 + 0.35 * dh),
+      0,
+      7,
+    ),
     e.fill(),
     (e.fillStyle = "#22283a"),
     e.beginPath(),
@@ -86425,7 +87163,8 @@ function ahEnd(e) {
       BTPS.verser("ah:" + AH.lv, "airhockey");
       const e = st.get("ah:d", []),
         t = !e.includes(AH.lv);
-      (t && (e.push(AH.lv), st.set("ah:d", e)), (a = t ? Math.min(10, 2 + Math.floor(AH.lv / 5)) : 1));
+      (t && (e.push(AH.lv), st.set("ah:d", e)),
+        (a = t ? Math.min(10, 2 + Math.floor(AH.lv / 5)) : 1));
     }
   } else "net" === AH.mode && e && (a = 2);
   if (((a = dmR("airhockey", a)), a)) {
@@ -86453,13 +87192,20 @@ function ahLost() {
 function ahStop() {
   (cancelAnimationFrame(AH.raf),
     (AH.raf = 0),
+    ahArr.forEach((f) => f()),
+    (ahArr = []),
     removeEventListener("resize", ahSize),
     ("net" === AH.mode || AH.net) && ahNetEnd());
 }
 /* En ligne : WebRTC via AHR (games/air-hockey/reseau.js). Firestore ne sert qu'à se trouver. */
 function ahNetEnd() {
   const e = AH.net;
-  if (((AH.net = null), clearTimeout(AH.revT), e ? e.fermer() : window.AHNET && AHNET.fermer(), "h" === AH.role && AH.code)) {
+  if (
+    ((AH.net = null),
+    clearTimeout(AH.revT),
+    e ? e.fermer() : window.AHNET && AHNET.fermer(),
+    "h" === AH.role && AH.code)
+  ) {
     const e = st.get("soc:me", null);
     e && e.ah && e.ah.g === AH.code && ahMark("", "");
   }
@@ -86467,7 +87213,9 @@ function ahNetEnd() {
 const ahFini = () => AH.ended || (AH.S && "end" === AH.S.st);
 /* d = diagnostic du lien (AHNET, v2050) : types d'adresses de chaque téléphone et étapes de la connexion */
 const ahDiag = (d) =>
-  d ? `<p class="note ahdiag" style="font-size:12px;opacity:.6">Détail : toi ${esc(d.moi)} · ami ${esc(d.ami)} · ${esc(d.ice || "-")}${d.turn ? " · relais" : ""}</p>` : "";
+  d
+    ? `<p class="note ahdiag" style="font-size:12px;opacity:.6">Détail : toi ${esc(d.moi)} · ami ${esc(d.ami)} · ${esc(d.ice || "-")}${d.turn ? " · relais" : ""}</p>`
+    : "";
 function ahNetMsg(r, d) {
   const m = {
     reseau: [
@@ -86481,13 +87229,20 @@ function ahNetMsg(r, d) {
         ? ["Personne n’a rejoint", "L’invitation est annulée."]
         : ["Ton ami n’est plus là", "L’invitation a expiré."],
     annule: ["Invitation annulée", "Ton ami a quitté la table."],
-    rtc: ["Jeu en ligne indisponible", "Le jeu en ligne n’est pas disponible sur cet appareil."],
-  }[r] || ["Jeu en ligne indisponible", "Vérifie que vous êtes tous les deux connectés, puis réessaie."];
+    rtc: [
+      "Jeu en ligne indisponible",
+      "Le jeu en ligne n’est pas disponible sur cet appareil.",
+    ],
+  }[r] || [
+    "Jeu en ligne indisponible",
+    "Vérifie que vous êtes tous les deux connectés, puis réessaie.",
+  ];
   return `<h2>${m[0]}</h2><p class="note">${m[1]}</p>${"reseau" === r ? ahDiag(d) : ""}<div class="chrow"><button class="btn alt" data-a="ahBk">Retour</button></div>`;
 }
 function ahNetFerme(c, r, d) {
   if (AH.code !== c) return;
-  if (((AH.net = null), clearTimeout(AH.revT), ahFini())) return void ahRevMaj("Ton ami a quitté la table.");
+  if (((AH.net = null), clearTimeout(AH.revT), ahFini()))
+    return void ahRevMaj("Ton ami a quitté la table.");
   "perdu" === r ? ahLost() : (ahOv(ahNetMsg(r, d)), ahNetEnd());
 }
 /* Revanche : par le canal fiable, sans Firestore ; les deux doivent accepter, l'hôte relance. */
@@ -86522,8 +87277,16 @@ function ahRevMaj(x) {
   const p = $("#ahov .ahrev"),
     b = $('#ahov [data-a="ahRev"]');
   if (p) {
-    if (x || !AH.net) return (b && b.remove(), void (p.textContent = x || "Ton ami a quitté la table."));
-    ((p.textContent = AH.revM ? "En attente de ton ami…" : AH.revA ? "Ton ami veut une revanche !" : ""),
+    if (x || !AH.net)
+      return (
+        b && b.remove(),
+        void (p.textContent = x || "Ton ami a quitté la table.")
+      );
+    ((p.textContent = AH.revM
+      ? "En attente de ton ami…"
+      : AH.revA
+        ? "Ton ami veut une revanche !"
+        : ""),
       b && (b.disabled = !!AH.revM));
   }
 }
@@ -86548,7 +87311,8 @@ function ahNetInit(c) {
     (AH.net = null));
 }
 /* Code d'un ami (v1986) : 5 caractères affichés, document Firestore ahr/ah<code>. */
-const ahCodeVu = (k) => (/^ah[a-z0-9]{5}$/.test(k) ? k.slice(2) : k).toUpperCase();
+const ahCodeVu = (k) =>
+  (/^ah[a-z0-9]{5}$/.test(k) ? k.slice(2) : k).toUpperCase();
 async function ahHost(e, c) {
   const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : "ah" + AHNET.code5(),
     sal = e && t === c; // départ depuis un salon (v2065) : l'ami arrive tout seul, pas d'invitation
@@ -86561,10 +87325,13 @@ async function ahHost(e, c) {
       sal
         ? `<h2>C’est parti !</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
         : e
-        ? `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
-        : `<h2>Ton code</h2><p class="ahcode">${esc(ahCodeVu(t))}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
+          ? `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
+          : `<h2>Ton code</h2><p class="ahcode">${esc(ahCodeVu(t))}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
     ));
-  if (!AHNET.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
+  if (!AHNET.dispo())
+    return void ahOv(
+      ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""),
+    );
   let n;
   try {
     n = await AHNET.creer({
@@ -86585,13 +87352,16 @@ async function ahHost(e, c) {
           y = +m.m[1];
         isFinite(x) &&
           isFinite(y) &&
-          ((AH.S.b.tx = Math.max(AHMJ, Math.min(1 - AHMJ, x))), (AH.S.b.ty = Math.max(AHMJ, Math.min(0.85 - AHMJ, y))));
+          ((AH.S.b.tx = Math.max(AHMJ, Math.min(1 - AHMJ, x))),
+          (AH.S.b.ty = Math.max(AHMJ, Math.min(0.85 - AHMJ, y))));
       },
       onCtl: (m) => ahCtl(t, m),
       onFermer: (r, d) => ahNetFerme(t, r, d),
     });
   } catch (x) {
-    return void (AH.code === t && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : "")));
+    return void (
+      AH.code === t && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : ""))
+    );
   }
   if (AH.code !== t || "h" !== AH.role) return void n.fermer();
   ((AH.net = n), e && !sal && (ahMark(t, e), socInv(e, "airhockey", t)));
@@ -86604,7 +87374,10 @@ async function ahGuestJoin(e, fr) {
     ahOv(
       '<h2>Connexion…</h2><p class="note">On rejoint la table de ton ami.</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>',
     ));
-  if (!AHNET.dispo()) return void ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""));
+  if (!AHNET.dispo())
+    return void ahOv(
+      ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""),
+    );
   let n;
   try {
     n = await AHNET.rejoindre({
@@ -86637,7 +87410,9 @@ async function ahGuestJoin(e, fr) {
       onFermer: (r, d) => ahNetFerme(e, r, d),
     });
   } catch (x) {
-    return void (AH.code === e && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : "")));
+    return void (
+      AH.code === e && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : ""))
+    );
   }
   AH.code !== e || "g" !== AH.role ? n.fermer() : (AH.net = n);
 }
@@ -86649,10 +87424,14 @@ function ahActs() {
       ahSk: () => {
         const own = st.get("ah:own", []).includes("noel");
         if (!own) {
-          if (!UNL() && fl < 450) return gToast("Il te faut 450 🫧 pour la table de Noël.");
+          if (!UNL() && fl < 450)
+            return gToast("Il te faut 450 🫧 pour la table de Noël.");
           if (!spend(450)) return;
-          (st.set("ah:own", [...st.get("ah:own", []), "noel"]), st.set("ah:skin", "noel"), sfx(880, 0.3));
-        } else st.set("ah:skin", "noel" === st.get("ah:skin", "") ? "" : "noel");
+          (st.set("ah:own", [...st.get("ah:own", []), "noel"]),
+            st.set("ah:skin", "noel"),
+            sfx(880, 0.3));
+        } else
+          st.set("ah:skin", "noel" === st.get("ah:skin", "") ? "" : "noel");
         ahHub();
       },
       ahBk: () => {
@@ -86674,7 +87453,11 @@ function ahActs() {
           (AH.S = ahNewState()),
           (AH.S.st = "cd"),
           (AH.S.cd = AHDT),
-          ahScreen("Rouge en bas, bleu en haut."));
+          ahScreen(
+            Appareil.souris()
+              ? "Rouge, en bas : la souris. Bleu, en haut : les flèches du clavier."
+              : "Rouge en bas, bleu en haut.",
+          ));
       },
       ahAsk: (e, c) => {
         SO.P[e] && ahHost(e, c);
@@ -86686,10 +87469,15 @@ function ahActs() {
       ahCodeIn: () => {
         const f = $("#ahcinf"),
           b = $('[data-a="ahCodeIn"]');
-        f && ((f.hidden = !f.hidden), b && b.setAttribute("aria-expanded", !f.hidden), f.hidden || $("#ahcin").focus());
+        f &&
+          ((f.hidden = !f.hidden),
+          b && b.setAttribute("aria-expanded", !f.hidden),
+          f.hidden || $("#ahcin").focus());
       },
       ahCodeGo: () => {
-        const v = (($("#ahcin") || {}).value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const v = (($("#ahcin") || {}).value || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
         /^[a-z0-9]{5}$/.test(v)
           ? ahGuestJoin("ah" + v)
           : /^[a-z0-9]{6,24}$/.test(v)
@@ -86701,7 +87489,11 @@ function ahActs() {
           t = "Rejoins-moi à l’air hockey dans Calmos avec le code " + k;
         navigator.share
           ? navigator.share({ text: t }).catch(() => {})
-          : navigator.clipboard && navigator.clipboard.writeText(k).then(() => gToast("Code copié"), () => {});
+          : navigator.clipboard &&
+            navigator.clipboard.writeText(k).then(
+              () => gToast("Code copié"),
+              () => {},
+            );
       },
       ahJoin: (e, fr) => {
         /^[a-z0-9]{4,24}$/.test(e) && ahGuestJoin(e, fr);
@@ -86723,7 +87515,11 @@ function ahActs() {
     }));
 }
 
-BTPS.suivre(() => ("lv" === AH.mode && !AH.ended && document.getElementById("ahc") ? "ah:" + AH.lv : ""));
+BTPS.suivre(() =>
+  "lv" === AH.mode && !AH.ended && document.getElementById("ahc")
+    ? "ah:" + AH.lv
+    : "",
+);
 
 // Coloriage (id « colorie ») : dessins CBP, coloriage par cases (cb*, CB), peinture par numéros (cd*, CD), album.
 const CBP = [
@@ -89968,7 +90764,7 @@ const chDragInit = () => {
         }
         s.preventDefault();
         const o = parseFloat(n.g.style.width) || 48;
-        ((n.g.style.left = s.clientX - o / 2 + "px"), (n.g.style.top = s.clientY - 0.8 * o + "px"), t());
+        ((n.g.style.left = s.clientX - o / 2 + "px"), (n.g.style.top = s.clientY - (Appareil.survole(s) ? 0.5 : 0.8) * o + "px"), t());
         const i = e(s.clientX, s.clientY);
         i && CH.lg.some((e) => e.t === +i.dataset.v) && i.classList.add("dh");
       },
@@ -96691,7 +97487,8 @@ function pTeconta(e) {
   const arretClavier = Input.sur("*", (quoi, { evt: e, phase: p }) => ("relache" === p ? Le : Me)(e), {
     sources: ["clavier"],
     relache: !0,
-    touches: { Shift: "tenir" },
+    touches: { Shift: "tenir", Escape: "pause" },
+    actif: () => V.isConnected,
   });
   const ke = (e) => 1 - Math.pow(1 - Math.min(1, Math.max(0, e)), 3),
     we = (e) => {
@@ -97804,6 +98601,7 @@ function pBrick(e) {
     arretClavier = Input.sur(["bougerGauche", "bougerDroite", "sauter", "pause"], fe, {
       touches: { p: "pause", Escape: "pause" },
       relache: !0,
+      actif: () => z.isConnected && !v && !A,
     });
   const he = (e) => 1 - Math.pow(1 - Math.min(1, Math.max(0, e)), 3),
     pe = (e) => {
@@ -103944,6 +104742,7 @@ function pPlan(e) {
   };
   const arretClavier = Input.sur(["bougerGauche", "bougerDroite", "sauter", "valider", "descendre"], ce, {
     sources: ["clavier"],
+    actif: () => z.isConnected && !I && !O && !N,
   });
   const de = () => {
     z.isConnected ? Z() : removeEventListener("resize", de);
@@ -107503,13 +108302,15 @@ function pBlocs(e) {
     ));
   const R = (e) => {
     if (!f || e.pointerId !== f.id) return;
-    const [t, a, s, n, o] = ((e, t, a) => {
+    const [t, a, s, n, o] = ((e, t, a, l) => {
       const s = v.getBoundingClientRect(),
         n = s.width / 8,
         o = e - ((Math.max(...a.s.c.map((e) => e[1])) + 1) * n) / 2,
-        i = t - (Math.max(...a.s.c.map((e) => e[0])) + 1) * n - 1.2 * n;
+        // Au doigt, la pièce flotte au-dessus du doigt ; à la souris, elle est centrée sous le curseur.
+        h = (Math.max(...a.s.c.map((e) => e[0])) + 1) * n,
+        i = t - (Appareil.survole(l) ? h / 2 : h + 1.2 * n);
       return [Math.round((i - s.top) / n), Math.round((o - s.left) / n), n, o, i];
-    })(e.clientX, e.clientY, f.p);
+    })(e.clientX, e.clientY, f.p, e);
     ((x.style.transform = `translate(${n}px,${o}px)`), (f.r = t), (f.c = a), T(f.p, t, a));
   };
   (Input.sur(["glisser", "survoler"], (quoi, { evt: e }) => R(e), { cible: S }),
@@ -154912,6 +155713,31 @@ body[data-scsk="e"] .pg-scrabble .sct {
   opacity: 0.75;
   font-size: 12px;
 }
+/* Curseur du clavier (ordinateur) : la case et le sens d'écriture. */
+.scc.kc {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+  box-shadow: 0 0 0 2px rgba(30, 60, 90, 0.75);
+  z-index: 2;
+}
+.scc.kc::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  border: 0.32em solid transparent;
+}
+.scc.kc.kd::after {
+  right: -0.5em;
+  top: calc(50% - 0.32em);
+  border-left-color: #fff;
+}
+.scc.kc.kb::after {
+  bottom: -0.5em;
+  left: calc(50% - 0.32em);
+  border-top-color: #fff;
+}
 </style><script>(() => {
   /* Motuiles : skins achetables (tuiles, plateau et fond de jeu) */
   window.sgPx = (g, t) => {
@@ -160033,7 +160859,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
         } else if ((a === "descendre" || a === "annuler") && i.phase === "appui") dive();
         else if (i.phase === "appui") S.aimSrc = S.aimSrc === "ptr" && performance.now() - (S.ptrT || 0) < 1500 ? "ptr" : "kb";
       },
-      { relache: true, sources: ["clavier"], touches: { q: "bougerGauche", a: "bougerGauche", d: "bougerDroite", s: "descendre" } },
+      { relache: true, sources: ["clavier"], actif: () => !!S && root.isConnected, touches: { q: "bougerGauche", a: "bougerGauche", d: "bougerDroite", s: "descendre" } },
     );
     const pt = Input.sur(
       ["toucher", "glisser", "survoler", "lacher", "menu"],
@@ -179330,7 +180156,7 @@ const RC_NIVEAUX = [];
             l.length && prendre(l[0]);
           }
         },
-        { sources: ["clavier"] },
+        { sources: ["clavier"], actif: () => RICO.etat.mode === "empilement" && !!EM.tenue },
       ),
     ];
   }
@@ -181212,7 +182038,7 @@ const RC_NIVEAUX = [];
         if (C.carnet >= 0) fermerCarnet();
         else if (C.fiche) fermerFiche();
         else fermerChoix();
-      }),
+      }, { actif: () => RICO.etat.mode === "cabane" && !!$id("rcCab") && (C.carnet >= 0 || !!C.fiche || !!document.querySelector("#rcPan .rcCabS")) }),
     );
   }
   function debrancher() {
@@ -210159,6 +210985,19 @@ body:has(#stg) .smav {
   }
   .pg-scrabble:has(.scbw) > .scbw.z {
     max-height: var(--bw);
+  }
+}
+/* Ordinateur : la marge négative de barre-haut-alignement.css coupait la barre en haut ; elle se pose au-dessus de la colonne
+   de gauche, comme prévu ci-dessus. Tablettes inchangées. */
+@media (orientation: landscape) and (min-width: 800px) and (max-height: 860px) and (hover: hover) {
+  body:not(#zz) #app:has(.pg-chess .chbw) .top.stk,
+  body:not(#zz) #app:has(.pg-scrabble .scbw) .top.stk {
+    position: absolute !important;
+    top: 8px;
+    left: 0;
+    margin: 0;
+    width: calc(100% - var(--bw) - 22px);
+    padding: 0;
   }
 }
 </style><style id="bgtab2">@media (orientation: portrait) and (min-width: 700px) {

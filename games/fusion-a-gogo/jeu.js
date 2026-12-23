@@ -1964,6 +1964,7 @@ function pPlan(e) {
   };
   const arretClavier = Input.sur(["bougerGauche", "bougerDroite", "sauter", "valider", "descendre"], ce, {
     sources: ["clavier"],
+    actif: () => z.isConnected && !I && !O && !N,
   });
   const de = () => {
     z.isConnected ? Z() : removeEventListener("resize", de);
