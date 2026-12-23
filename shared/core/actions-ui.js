@@ -109,51 +109,5 @@ const act = {
       skyBody(),
       prefScreen());
   },
-  rst: () => rsAsk(),
-  rstNo: () => {
-    const m = document.getElementById("rsmo");
-    m && m.remove();
-  },
-  rstGo: () => {
-    const m = document.getElementById("rsmo");
-    m && m.remove();
-    rc = !1;
-    const e = /^(c|d|p):|^(fl|last|ms|mc|aq|fav|wd|sty|sty:i)$/;
-    try {
-      Object.keys(localStorage)
-        .filter((t) => e.test(t))
-        .forEach((e) => localStorage.removeItem(e));
-    } catch (e) {}
-    (Object.keys(mem)
-      .filter((t) => e.test(t))
-      .forEach((e) => delete mem[e]),
-      /* compte connecté : la remise vaut pour tout le compte (synchronisation.js) ; sinon, cet appareil seulement :
-         il rejoindra le compte comme un appareil neuf, sans rien y effacer */
-      st.get("sync:acc", !1)
-        ? (st.set("sync:ep", (st.get("sync:ep", 0) + 1) & 15), st.set("sync:et", st.get("sync:uid", "") || 1))
-        : st.set("sync:dev", ""),
-      st.set("sync:o", 0),
-      st.set("sync:b", 0),
-      st.set("sync:gb", SO.gt),
-      st.set("sync:g", 0),
-      st.set("buy:b", +st.get("buy:t", 0) || 0),
-      st.set("buy:c", 0),
-      (Sy.pv = null),
-      (Sy.in = ""),
-      (Sy.err = ""),
-      (fl = 0),
-      st.set("fl", 0),
-      apMode("reg"),
-      delete mem["app:mode"]);
-    try {
-      localStorage.removeItem("app:mode");
-    } catch (e) {}
-    try {
-      cfGive();
-    } catch (e) {}
-    try {
-      schedulePush(1);
-    } catch (e) {}
-    (prefScreen(), apChoose());
-  },
+  /* Réinitialiser (rst, rstNo, rstAm, rstGo) : shared/reglages/reinitialiser.js */
 };

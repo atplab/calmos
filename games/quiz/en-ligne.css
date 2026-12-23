@@ -45,7 +45,7 @@ body:not(#zz) .rmfs.avb .rmpool{gap:10px 4px}
 .qzp .avb-an circle{fill:none}
 .qzp .avb-an .f{stroke:rgba(14,16,80,.7);stroke-width:8}
 .qzp .avb-an .t{stroke:#7fe8ff;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 4px #7fe8ff);transition:stroke .8s}
-.qzp .avb-an .t.fin{stroke:#ffc83d}
+.qzp .avb-an .t.court{stroke:#ffc83d}
 .qzp .avb-an .s circle{fill:#2a30a8;stroke:#8ff0ff;stroke-width:2.5}
 .qzp .avb-an .s text{fill:#fff;font:900 19px Nunito,sans-serif}
 .qzp.avb .x-rep{margin-bottom:0 !important}

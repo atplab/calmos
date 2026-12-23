@@ -516,7 +516,10 @@ function pCross(e) {
     f = e ? e.cu : "",
     u = 0,
     h = !1,
-    K = [];
+    K = [],
+    // fin du mot qu'on vient de trouver (lettres déjà en place) : encore tapée dans l'élan, elle ne va pas dans le mot suivant
+    Q = [],
+    qT = 0;
   const p = () => n(t[d]),
     m = () => {
       f = p().find((e) => !a[e].v && !i(a[e])) || p()[0];
@@ -568,13 +571,25 @@ function pCross(e) {
       ),
         e && msg(e));
     },
+    // mot trouvé : on passe au prochain mot à trouver (celui des flèches), sa définition s'affiche
+    suite = (r) => {
+      const l = r.slice(r.indexOf(f) + 1).map((e) => a[e].ch),
+        c = a[f].E.find((e) => !s.has(e));
+      if (null != c && u) d = c;
+      else for (let e = 1; e < t.length && s.has(d); e++) s.has((d + e) % t.length) || (d = (d + e) % t.length);
+      m();
+      ((Q = l), (qT = Date.now()));
+    },
     E = (e, H) => {
+      if (!H && Q.length && Date.now() - qT < 1200 && e === Q[0]) return (Q.shift(), void (qT = Date.now()));
+      Q = [];
       if (!H && K.length && e === K[0]) return (K.shift(), g());
       K = [];
       const o = a[f];
       if (!o) return;
       i(o) || (o.v = e);
       const r = p(),
+        dj = s.has(d),
         l = r.slice(r.indexOf(f) + 1).find((e) => !i(a[e]));
       l && (K = r.slice(r.indexOf(f) + 1, r.indexOf(l)).map((e) => a[e].ch));
       let c = "";
@@ -596,7 +611,7 @@ function pCross(e) {
           })(e) || c;
       }),
         u && (K = []),
-        (f = u ? r.find((e) => !a[e].v && !i(a[e])) || r[0] : l || f),
+        !dj && s.has(d) && s.size < t.length ? suite(r) : (f = u ? r.find((e) => !a[e].v && !i(a[e])) || r[0] : l || f),
         (u = 0),
         g(c),
         t.every((e) => s.has(e.i)) && setTimeout(win, 900));

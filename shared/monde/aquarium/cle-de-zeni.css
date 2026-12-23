@@ -439,9 +439,6 @@
   height: 100%;
   object-fit: contain;
 }
-.clz-it > img[data-x] {
-  visibility: hidden;
-}
 .clz-it > img.aq,
 .clz-im > img.aq {
   height: 80%;
@@ -1169,11 +1166,11 @@
   height: 100%;
 }
 .clz-gl.deb .clz-fl.g,
-.clz-gl.fin .clz-fl.d {
+.clz-gl.bout .clz-fl.d {
   opacity: 0.35;
   pointer-events: none;
 }
-.clz-gl.deb.fin .clz-fs {
+.clz-gl.deb.bout .clz-fs {
   display: none;
 }
 .clz-gu h3 {
@@ -1817,4 +1814,80 @@ body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) :is(.aqpan, .chip) {
   box-shadow: var(--aqo) !important;
   color: var(--aqt) !important;
   text-shadow: none !important;
+}
+
+/* ---- le chemin en photos (v2086, cle-photos.js) : l'ombre et la teinte sont dans l'image, plus aucun filtre à refaire en
+   défilant. --m = marge de l'image autour de sa boîte, la même que dans BO (cle-de-zeni.js). ---- */
+.clz .ph {
+  --m: 8px;
+  position: absolute;
+  left: calc(-1 * var(--m));
+  top: calc(-1 * var(--m));
+  display: block;
+  width: calc(100% + 2 * var(--m));
+  height: calc(100% + 2 * var(--m));
+  max-width: none;
+  object-fit: fill;
+  pointer-events: none;
+}
+.clz .ph:not([src]) {
+  visibility: hidden;
+}
+.clz :is(.clz-soc, .clz-ico) > .ph {
+  --m: 2px;
+}
+.clz .clz-cad > .ph {
+  --m: 18px;
+}
+.clz .clz-ga > .ph {
+  --m: 28px;
+}
+.clz-q,
+.clz-ga {
+  position: absolute;
+  inset: 0;
+}
+/* galet du côté gratuit */
+.clz-ga {
+  left: 1%;
+  right: 1%;
+  top: auto;
+  bottom: 6px;
+  height: 27px;
+}
+.clz .clz-c.g .clz-pl::before {
+  display: none;
+}
+.clz-cad {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 44 / 48;
+}
+.clz .clz-bk .clz-ico {
+  position: relative;
+  display: block;
+}
+.clz .clz-it.nu,
+.clz .clz-it.nu > *,
+.clz .clz-gc {
+  filter: none;
+}
+.clz .clz-it.nu[aria-pressed="true"] {
+  box-shadow: 0 0 0 2.5px #fff, 0 2px 4px 2.5px #04203666;
+}
+/* plus de découpe par carte : la bande dorée prend elle-même l'arrondi du bas */
+.clz .clz-c.p {
+  overflow: visible;
+}
+.clz .clz-bk {
+  border-radius: 0 0 26px 20px / 0 0 20px 24px;
+}
+/* les décors restent toujours sur leur propre calque : en changeant de monde, le haut et le fond ne clignotent plus */
+.clz-hf i,
+.clz-fd i {
+  will-change: opacity;
+}
+body:has(> .clz.plein) .aqfs {
+  visibility: hidden;
 }

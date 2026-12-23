@@ -28,8 +28,11 @@
       sfx(880, 0.2);
     } catch (e) {}
   };
+  let att = 0;
   const chk = async () => {
     try {
+      // un cadeau ne s'ouvre pas par-dessus une partie : il attend l'accueil (v2086, demandé)
+      if (!surAccueil()) return void (att || (att = setTimeout(() => ((att = 0), chk()), 3000)));
       const u = window.__fb && window.__fb.u;
       /* cadeaux ciblés par uid (« u », v1882 : rien de devinable dans le dépôt public) ou, avant, par l'empreinte du courriel (« h ») */
       const id = (window.__fb && window.__fb.id) || "";

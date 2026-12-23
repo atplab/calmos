@@ -4,6 +4,15 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-23", "f", "🗝️", "La clé de Zeni : les rangées à flèches ne se rechargent plus au bout, et le chemin des paliers défile sans morceaux manquants.", "Aquariums"],
+    ["2026-12-23", "f", "💬", "Social : la page ne saute plus quand le clavier s’ouvre ou se ferme, et il reste ouvert après chaque message envoyé."],
+    ["2026-12-23", "c", "🧹", "Réglages : « Réinitialiser » repart vraiment de zéro, avec tes niveaux, tes aquariums et ton jardin. Tes achats restent, et tu peux garder tes amis, tes discussions et ton profil Social."],
+    ["2026-12-23", "c", "🧩", "Mots croisés : quand tu trouves un mot, le curseur va tout seul au prochain mot à trouver, avec sa définition."],
+    ["2026-12-23", "c", "💡", "Indices : dans Cuisine et Labyrinthe, revoir le même indice ne coûte plus de bulles."],
+    ["2026-12-23", "c", "📅", "Mot du jour : si la page est ouverte à minuit, un petit message annonce le nouveau mot."],
+    ["2026-12-23", "f", "📱", "Sur Android, la touche Retour ferme d’abord la fenêtre ouverte, sans quitter ton jeu ni ton jardin."],
+    ["2026-12-23", "f", "🎁", "Les cadeaux et la visite de Noël s’ouvrent à l’accueil, plus jamais en pleine partie."],
+    ["2026-12-23", "f", "🎮", "Fusion à gogo : le bouton des contrôles explique maintenant ce qu’il change."],
     ["2026-12-22", "f", "🐟", "Aquarium : plus de clignotement quand on revient de la vue d’ensemble, qu’on change d’aquarium ou qu’on place un objet, et les boutons reviennent en douceur.", "Aquariums"],
     ["2026-12-22", "f", "🏒", "Social : le bouton Jouer reste seulement sur un défi encore ouvert. Les anciens défis deviennent une ligne discrète."],
     ["2026-12-22", "n", "🔎", "Social : dans Conversations, écris le nom d’un ami pour lui parler, ou le pseudo d’un joueur pour le demander en ami (18 ans et plus). On ne te trouve que si tu l’actives dans Confidentialité."],

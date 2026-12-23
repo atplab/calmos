@@ -80,6 +80,7 @@
     if (!apercu) { try { if (!xmasOn()) return; } catch (e) { return; } if (nouveau && nbOuv < 2) return; }
     setTimeout(function try_() {
       if (!window.TU || !TU.run) return;
+      if (!apercu && !surAccueil()) return setTimeout(try_, 1500); // jamais par-dessus une partie (v2086, demandé)
       if (TU.busy() || document.getElementById("tuc") || document.getElementById("apm") || document.getElementById("zjo")) return ++n < 6 ? setTimeout(try_, 5000) : 0;
       if (!apercu && touche()) return fin();
       fin();

@@ -181,21 +181,16 @@
     const x = document.getElementById("crx");
     x.className = n("crx").className;
   }
-  /* hauteur : du ciel à la barre de navigation, ou au clavier quand il est ouvert */
+  /* hauteur : du ciel à la barre de navigation, ou au clavier tant qu'il est là (CLAV, shared/ui/clavier-ecran.js) */
   function caler() {
     const l = ici(),
       c = l && l.closest(".cr");
     if (!c) return;
-    const V = window.visualViewport,
-      n = document.getElementById("nav"),
-      vb = V ? V.offsetTop + V.height : innerHeight,
-      i = document.getElementById("crq"),
-      foc = document.activeElement === i;
-    foc || (caler.h = innerHeight);
-    const kb = foc && (innerHeight - vb > 120 || (caler.h || 0) - innerHeight > 120);
+    const n = document.getElementById("nav"),
+      kb = CLAV.ouvert();
     c.classList.toggle("clav", kb);
     const z = c.offsetWidth ? c.getBoundingClientRect().width / c.offsetWidth || 1 : 1,
-      bas = kb ? vb : n && !n.hidden && n.offsetHeight ? n.getBoundingClientRect().top : innerHeight,
+      bas = kb ? CLAV.bas() : n && !n.hidden && n.offsetHeight ? n.getBoundingClientRect().top : innerHeight,
       h = Math.max(240, Math.floor((bas - c.getBoundingClientRect().top) / z));
     c.style.height !== h + "px" && (c.style.height = h + "px");
   }
@@ -218,7 +213,7 @@
     CR.e || ((CR.e = 1), refaire(1));
     [60, 300, 700].forEach((d) => setTimeout(caler, d));
   });
-  document.addEventListener("focusout", (e) => "crq" === e.target.id && setTimeout(caler, 120));
+  document.addEventListener("focusout", (e) => "crq" === e.target.id && [120, 650].forEach((d) => setTimeout(caler, d)));
   document.addEventListener("input", (e) => {
     "crq" === e.target.id && ((CR.q = e.target.value), refaire(1));
   });

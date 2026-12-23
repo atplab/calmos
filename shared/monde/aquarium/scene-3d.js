@@ -2249,7 +2249,7 @@ const AQ3 = (() => {
     if (t !== tank) attach(t);
     raf = requestAnimationFrame(loop);
     /* aperçu d'adoption ouvert : le bassin, caché dessous, ne calcule plus rien */
-    if (PV || document.hidden || t.closest(".gdn") || document.getElementById("aqpp")) return void (last = 0); // v1762 : minijeu du filtre ouvert par-dessus
+    if (PV || document.hidden || t.closest(".gdn") || document.getElementById("aqpp") || document.querySelector(".clz.plein")) return void (last = 0); // v1762 : minijeu du filtre ouvert par-dessus ; v2086 : chemin des paliers
     if (doigt || agite || dirtyB) (doigt = 0), (actT = now);
     if (last && now - actT > 2500 && now - last < 1000 / 30 - 2) return;
 

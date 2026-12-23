@@ -72,18 +72,24 @@ const CLEZ = (() => {
   }
 
   /* ---------- images : les dessins de l'app en <img> (rien ne s'anime, et le défilement reste fluide) ---------- */
-  const IMG = {};
+  const IMG = {},
+    BRU = {};
+  /* le dessin lui-même, sans variables de couleur ; erreur s'il n'existe pas */
+  const brut = (cle, f) => {
+    if (BRU[cle]) return BRU[cle];
+    const d = document.createElement("div");
+    d.innerHTML = f();
+    const e = d.querySelector("svg");
+    e.querySelectorAll('[fill*="var("],[stroke*="var("]').forEach((x) => ["fill", "stroke"].forEach((a) => /var\(/.test(x.getAttribute(a) || "") && x.setAttribute(a, "#888")));
+    const w = (e.getAttribute("viewBox") || "0 0 100 100").split(/[\s,]+/);
+    (e.setAttribute("width", 3 * w[2]), e.setAttribute("height", 3 * w[3]), e.removeAttribute("style"));
+    return (BRU[cle] = e);
+  };
   const uri = (cle, f) => {
     if (IMG[cle]) return IMG[cle];
     let s = "";
     try {
-      const d = document.createElement("div");
-      d.innerHTML = f();
-      const e = d.querySelector("svg");
-      e.querySelectorAll('[fill*="var("],[stroke*="var("]').forEach((x) => ["fill", "stroke"].forEach((a) => /var\(/.test(x.getAttribute(a) || "") && x.setAttribute(a, "#888")));
-      const w = (e.getAttribute("viewBox") || "0 0 100 100").split(/[\s,]+/);
-      (e.setAttribute("width", 3 * w[2]), e.setAttribute("height", 3 * w[3]), e.removeAttribute("style"));
-      s = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(e));
+      s = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(brut(cle, f)));
     } catch (x) {}
     return (IMG[cle] = s);
   };
@@ -95,17 +101,18 @@ const CLEZ = (() => {
     }
     return s.replace(/viewBox="[^"]+"/, `viewBox="${vb}"`).replace(/<path class="qzsp[\s\S]*?\/>/g, "");
   };
-  const src = (x) =>
-    uri(x.k + ":" + x.id, () => {
-      if ("f" === x.k) return fishSVG(FISH.find((f) => f.id === x.id));
-      if ("t" === x.k) return CTART["bouteille-" + x.id + "-mer"];
-      if ("z" === x.k) {
-        const o = ZJ.de(x.id);
-        return zeni({ [o.k]: o.v }, "-32 -70 64 72");
-      }
-      const d = deco(x.id);
-      return `<svg viewBox="${d.vb || "0 0 100 100"}">${d.svg}</svg>`;
-    });
+  const dess = (x) => {
+    if ("f" === x.k) return fishSVG(FISH.find((f) => f.id === x.id));
+    if ("t" === x.k) return CTART["bouteille-" + x.id + "-mer"];
+    if ("b" === x.k) return D.seau(+x.id);
+    if ("z" === x.k) {
+      const o = ZJ.de(x.id);
+      return zeni({ [o.k]: o.v }, "-32 -70 64 72");
+    }
+    const d = deco(x.id);
+    return `<svg viewBox="${d.vb || "0 0 100 100"}">${d.svg}</svg>`;
+  };
+  const src = (x) => uri(x.k + ":" + x.id, () => dess(x));
   const VG = {};
   const vig = (v) => {
     try {
@@ -127,8 +134,69 @@ const CLEZ = (() => {
     }
     return FD[i] ? `url(${FD[i]})` : "none";
   };
-  const art = (x, vite) =>
-    "b" === x.k ? D.seau(x.id) : "a" === x.k ? `<img class="aq" alt="" src="${vig(x.id)}">` : `<img alt="" ${vite ? `src="${src(x)}"` : `data-x="${x.k}:${x.id}"`}>`;
+  const art = (x) => ("b" === x.k ? D.seau(x.id) : `<img ${"a" === x.k ? 'class="aq" ' : ""}alt="" src="${"a" === x.k ? vig(x.id) : src(x)}">`);
+
+  /* ---------- le chemin : que des photos (cle-photos.js), pour que rien ne manque quand il défile vite ---------- */
+  /* une image du chemin : q = le dessin (« d:phare », « soc »…), b = sa boîte (côté, genre, « 2 » avec une tenue, « ! » sous cloche) */
+  const pho = (q, b) => `<img class="ph" alt="" decoding="sync" data-p="${q}|${b || q}">`;
+  const coq = (L, k) => D.coq(L, k).replace(/<svg[\s\S]*<\/svg>/, `<i class="clz-q">${pho("coq-" + k)}</i>`);
+  /* marge m (la même que --m dans cle-de-zeni.css), ombre [décalage, flou, opacité, couleur] */
+  const COQ = { m: 8, hors: 1, ombre: [1, 2, 0.35, "#00143c"] },
+    BO = {
+      soc: { m: 2, hors: 1, fit: "tout" },
+      clo: { m: 2, hors: 1, fit: "tout" },
+      gal: { m: 28, hors: 1, fit: "tout" },
+      cad: { m: 18, hors: 1, ombre: [3, 5, 0.8, "#021a2e"] },
+      ico: { m: 2, hors: 1 },
+      "coq-f": COQ,
+      "coq-i": COQ,
+      "coq-v": COQ,
+    };
+  /* galet du côté gratuit : l'ovale et ses deux ombres, à la taille de la boîte */
+  const gal = (l, h) => {
+    const o = (y, r) => `<ellipse cx="50" cy="${h / 2 + y}" rx="50" ry="${h / 2}" ${r}/>`;
+    return `<svg viewBox="0 0 100 ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a6efe9"/><stop offset="1" stop-color="#4fb9c4"/></linearGradient><filter id="f" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="${600 / l} 6"/></filter></defs>${o(10, 'fill="#042036" fill-opacity=".4" filter="url(#f)"')}${o(6, 'fill="#2a7f93"')}${o(0, 'fill="url(#g)"')}</svg>`;
+  };
+  const compo = (c) => {
+    const [q, b] = c.split("|"),
+      t = P.tb[b],
+      f = { soc: () => D.soc, clo: () => D.clo, cad: () => D.cad, ico: D.ico, gal: () => gal(t.l, t.h) }[q] || (/^coq-/.test(q) ? () => D.coq("", q[4]) : () => dess({ k: q[0], id: q.slice(2) }));
+    return { e: brut("gal" === q ? "gal" + t.l + "x" + t.h : q, f), l: t.l, h: t.h, ...(BO[b] || { m: 8, ombre: [2, 2, 0.4], fit: "p" === b[0] ? "bas" : "", teinte: b.endsWith("!") }) };
+  };
+  const DES = {};
+  const cleP = (c) => {
+    const t = P.tb[c.split("|")[1]];
+    return `${c}@${t.l}x${t.h}@${window.devicePixelRatio || 1}`;
+  };
+  const poser = (c, a) => P && a && (P.im.get(c) || []).forEach((i) => (i.src = a));
+  /* une rangée approche avant que ses photos soient prêtes : ses dessins, comme avant */
+  const garnir = (l) =>
+    l.querySelectorAll("img.ph:not([src])").forEach((i) => {
+      const k = cleP(i.dataset.p);
+      try {
+        i.src = CLEZP.photo(k) || DES[k] || (DES[k] = CLEZP.adresse(compo(i.dataset.p)));
+      } catch (x) {}
+    });
+  /* tout le chemin en photos, en partant du palier du joueur ; gardées jusqu'à la fermeture de l'app */
+  function photos(N) {
+    const o = P.o,
+      dem = (c, tot) => {
+        const k = cleP(c),
+          a = CLEZP.photo(k);
+        a ? poser(c, a) : CLEZP.demande(k, () => compo(c), (u) => (poser(c, u), delete DES[k]), { tot });
+      };
+    CLEZP.vider();
+    P.im.forEach((t, c) => t.length > 5 && dem(c, 1));
+    P.rg
+      .slice()
+      .sort((a, b) => Math.abs(a.dataset.li - N) - Math.abs(b.dataset.li - N))
+      .forEach((l, i) => {
+        new Set([...l.querySelectorAll("img.ph")].map((x) => x.dataset.p)).forEach((c) => dem(c));
+        /* les fonds des autres mondes, avant d'y arriver */
+        9 === i && MONDES.forEach((_, m) => CLEZP.demande("fond" + m, () => P && peindre(m), null, { fond: 1 }));
+      });
+    CLEZP.lancer(() => !!P && P.o === o);
+  }
 
   /* ---------- la clé est à lui : bulles et tenues ---------- */
   function crediter() {
@@ -186,18 +254,20 @@ const CLEZ = (() => {
       const bloc = "p" === k && !a,
         /* sur le plateau : quatre objets au plus, un seul en haut à droite */
         vu = n[k].filter((x, i, t) => !["x", "a", "z"].includes(x.k) || i === t.findIndex((y) => ["x", "a", "z"].includes(y.k))),
-        it = (x) => `<button type="button" class="clz-it k-${"a" === x.k ? "x" : x.k}" data-c="it" data-l="${L}" data-k="${k}" data-i="${n[k].indexOf(x)}" aria-pressed="false" aria-label="${T(x.n)}">${art(x)}</button>`;
+        /* boîte de l'image : voir compo ; l'aquarium d'un palier est déjà une image */
+        bo = (x) => `${k}-${x.k}${"p" === k && vu.some((y) => "z" === y.k) ? 2 : ""}${bloc ? "!" : ""}`,
+        it = (x) => `<button type="button" class="clz-it k-${"a" === x.k ? "x" : x.k + " nu"}" data-c="it" data-l="${L}" data-k="${k}" data-i="${n[k].indexOf(x)}" aria-pressed="false" aria-label="${T(x.n)}">${"a" === x.k ? art(x) : pho(x.k + ":" + x.id, bo(x))}</button>`;
       return (
-        `<div class="clz-c ${k}${bloc ? " ferme" : ""}"><div class="clz-pl">${"p" === k ? D.soc : ""}${vu.map(it).join("")}${L <= N && !bloc ? `<i class="clz-ok${"p" === k ? " o" : ""}">${OK}</i>` : ""}` +
-        (bloc ? `${D.clo}<button type="button" class="clz-gc" data-c="pop" aria-label="${T("S’ouvre avec la clé de Zeni")}">${D.cad}</button>` : "") +
+        `<div class="clz-c ${k}${bloc ? " ferme" : ""}"><div class="clz-pl">${"p" === k ? `<span class="clz-soc">${pho("soc")}</span>` : `<span class="clz-ga">${pho("gal")}</span>`}${vu.map(it).join("")}${L <= N && !bloc ? `<i class="clz-ok${"p" === k ? " o" : ""}">${OK}</i>` : ""}` +
+        (bloc ? `<span class="clz-soc clz-clo">${pho("clo")}</span><button type="button" class="clz-gc" data-c="pop" aria-label="${T("S’ouvre avec la clé de Zeni")}"><span class="clz-cad">${pho("cad")}</span></button>` : "") +
         `</div><ul>${n[k].map((x) => `<li>${T(x.n)}${bloc && "d" === x.k && aDeco(x.id) ? ` <em>${T("à toi")}</em>` : ""}</li>`).join("")}</ul>` +
-        (bloc ? `<button type="button" class="clz-bk" data-c="pop">${D.ico()}<span>${T(L <= N ? "T’attend déjà" : "Avec la clé")}</span></button>` : "") +
+        (bloc ? `<button type="button" class="clz-bk" data-c="pop"><i class="clz-ico">${pho("ico")}</i><span>${T(L <= N ? "T’attend déjà" : "Avec la clé")}</span></button>` : "") +
         "</div>"
       );
     };
     return (
       (1 === L % 10 ? `<h3 class="clz-lieu">${T(MONDES[mo(L)])}</h3>` : "") +
-      `<div class="clz-li ${et}" data-li="${L}">${cote("g")}<div class="clz-no">${D.coq(L, et)}</div>${cote("p")}</div>`
+      `<div class="clz-li ${et}" data-li="${L}">${cote("g")}<div class="clz-no">${coq(L, et)}</div>${cote("p")}</div>`
     );
   }
   function barre() {
@@ -221,21 +291,26 @@ const CLEZ = (() => {
     q$(".clz-ht").innerHTML = `${D.coq(n.L)}<div class="clz-mi"><h2 id="clzh">${T("Palier {n}", { n: n.L })}</h2><div class="clz-co" aria-hidden="true">${perles}</div><span>${nb(Math.floor(Math.min(n.dans, n.besoin)))} / ${nb(n.besoin)} XP</span></div>${n.L < NMAX ? D.coq(n.L + 1, "v") : "<span></span>"}<button type="button" class="clz-x" data-c="x" aria-label="${T("Fermer")}">${X}</button>`;
     q$(".clz-te").innerHTML = `<div class="g">${D.galet}<b>${T("Gratuit")}</b></div><button type="button" class="p" data-c="${aLui() ? "sel0" : "pop"}">${D.etiq(262, T("Clé de Zeni"))}</button>`;
   }
+  /* décor du monde m, derrière la liste et derrière le haut */
+  const peindre = (m) =>
+    P.fd.forEach((f, haut) => {
+      const i = f.children[m];
+      i.style.backgroundImage || (i.style.backgroundImage = haut ? `url(${vig("abcde"[m])})` : fond(m, 1));
+    });
   function monde() {
     if (!P) return;
-    const de = q$(".clz-de"),
-      y = de.scrollTop + de.clientHeight * 0.55;
+    const de = P.de,
+      y = de.scrollTop + de.clientHeight * 0.55,
+      H = de.scrollHeight;
+    /* places des rangées : relues seulement si la liste a changé de hauteur */
+    P.H === H || ((P.H = H), (P.y = P.rg.map((l) => l.offsetTop)));
     let L = 1;
-    P.o.querySelectorAll("[data-li]").forEach((l) => l.offsetTop <= y && (L = +l.dataset.li));
+    P.y.forEach((t, i) => t <= y && (L = i + 1));
     const m = mo(L);
     if (m === P.m) return;
     P.m = m;
-    P.o.querySelectorAll(".clz-fd,.clz-hf").forEach((f) => {
-      const haut = f.classList.contains("clz-hf"),
-        i = f.children[m];
-      i.style.backgroundImage || (i.style.backgroundImage = haut ? `url(${vig("abcde"[m])})` : fond(m, 1));
-      [...f.children].forEach((e, j) => e.classList.toggle("on", j === m));
-    });
+    peindre(m);
+    P.fd.forEach((f) => [...f.children].forEach((e, j) => e.classList.toggle("on", j === m)));
   }
   function dessiner(saut) {
     const N = AQXP.niveau().L,
@@ -245,21 +320,32 @@ const CLEZ = (() => {
     let h = "";
     for (let L = 1; L <= NMAX; L++) h += rangee(L, N);
     q$(".clz-l").innerHTML = h;
+    P.rg = [...P.o.querySelectorAll("[data-li]")];
+    P.H = 0;
+    P.w = innerWidth;
+    P.im = new Map();
+    P.tb = {};
+    P.o.querySelectorAll("img.ph").forEach((i) => {
+      const c = i.dataset.p,
+        b = c.split("|")[1];
+      P.im.has(c) || P.im.set(c, []);
+      P.im.get(c).push(i);
+      if (P.tb[b]) return;
+      const r = i.parentNode.getBoundingClientRect();
+      P.tb[b] = { l: +(r.width || 80).toFixed(2), h: +(r.height || 60).toFixed(2) };
+    });
     P.obs && P.obs.disconnect();
     P.obs = new IntersectionObserver(
       (E) =>
         E.forEach((e) => {
-          if (!e.isIntersecting) return;
-          P && P.obs.unobserve(e.target);
-          e.target.querySelectorAll("img[data-x]").forEach((i) => {
-            const [k, id] = i.dataset.x.split(":");
-            i.src = src({ k, id });
-            i.removeAttribute("data-x");
-          });
+          if (!e.isIntersecting || !P) return;
+          P.obs.unobserve(e.target);
+          garnir(e.target);
         }),
       { root: de, rootMargin: "500px 0px" },
     );
-    P.o.querySelectorAll("[data-li]").forEach((l) => P.obs.observe(l));
+    P.rg.forEach((l) => P.obs.observe(l));
+    photos(N);
     barre();
     de.scrollTop = saut ? q$(`[data-li="${N}"]`).offsetTop - 8 : y;
     P.m = -1;
@@ -280,11 +366,17 @@ const CLEZ = (() => {
     const five = "<i></i>".repeat(5);
     o.innerHTML = `<div class="clz-hd"><div class="clz-hf" aria-hidden="true">${five}</div><div class="clz-ht"></div><div class="clz-te"></div></div><div class="clz-bo"><div class="clz-fd" aria-hidden="true">${five}</div><div class="clz-de" tabindex="0" aria-label="${T("Récompenses des paliers")}"><div class="clz-l"></div></div></div><div class="clz-bb" aria-live="polite"></div>`;
     document.body.appendChild(o);
-    P = { o, sel: null, m: -1 };
+    P = { o, sel: null, m: -1, de: o.querySelector(".clz-de"), fd: [o.querySelector(".clz-fd"), o.querySelector(".clz-hf")] };
     crediter();
     dessiner(1);
     let r = 0;
-    q$(".clz-de").addEventListener("scroll", () => r || (r = requestAnimationFrame(() => ((r = 0), monde()))), { passive: true });
+    P.de.addEventListener("scroll", () => (CLEZP.bouge(), r || (r = requestAnimationFrame(() => ((r = 0), monde())))), { passive: true });
+    /* téléphone tourné : les photos sont refaites à la nouvelle taille */
+    let t = 0;
+    P.rs = () => (clearTimeout(t), (t = setTimeout(() => P && P.o === o && P.w !== innerWidth && dessiner(), 200)));
+    addEventListener("resize", P.rs);
+    /* une fois la page en place, l'aquarium caché dessous n'est plus dessiné (scene-3d.js et .plein dans la feuille de style) */
+    setTimeout(() => P && P.o === o && o.classList.add("plein"), 520);
     o.addEventListener("click", clic);
     o.addEventListener("keydown", (e) => "Escape" === e.key && (e.stopPropagation(), fermer()));
     retour(o, fermer);
@@ -295,9 +387,11 @@ const CLEZ = (() => {
     if (!P) return;
     const o = P.o;
     P.obs && P.obs.disconnect();
+    removeEventListener("resize", P.rs);
     P = null;
+    CLEZP.vider();
     rendre(o);
-    o.classList.remove("on");
+    o.classList.remove("on", "plein");
     setTimeout(() => o.remove(), 460);
   }
   /* montrer un objet là où il se trouve : boutique, « Chez Zeni », « Mes aquariums » */
@@ -426,7 +520,8 @@ const CLEZ = (() => {
       const r = g.querySelector(".clz-rg"),
         v = () => {
           g.classList.toggle("deb", r.scrollLeft < 6);
-          g.classList.toggle("fin", r.scrollLeft + r.clientWidth > r.scrollWidth - 6);
+          /* « fin » est déjà le fondu d'arrivée de l'app (apparence-2.css) : la rangée disparaissait et revenait */
+          g.classList.toggle("bout", r.scrollLeft + r.clientWidth > r.scrollWidth - 6);
         };
       let x = null,
         s0 = 0;

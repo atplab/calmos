@@ -285,7 +285,8 @@ function pMaze(e) {
     };
   let M = null,
     L = null,
-    T = 0;
+    T = 0,
+    HI = -1; // case du dernier indice payé
   const k = (e) => {
       const a = x(e);
       if (a < 0) return;
@@ -397,11 +398,13 @@ function pMaze(e) {
     (act.mzk = (e) => wsG && wsG.key && wsG.key(+e)),
     (act.hint = () => {
       if (c) return;
-      const e = mzPath(t, l[l.length - 1], t.e, n);
+      const u = l[l.length - 1],
+        e = mzPath(t, u, t.e, n);
       e &&
         e.length &&
-        spend(PXI) &&
-        (E.setAttribute("points", h([l[l.length - 1], ...e.slice(0, 6)])),
+        (HI === u || spend(PXI)) && // redemandé au même endroit : le même indice, gratuit (v2086, demandé)
+        ((HI = u),
+        E.setAttribute("points", h([l[l.length - 1], ...e.slice(0, 6)])),
         E.classList.remove("on"),
         E.getBoundingClientRect(),
         E.classList.add("on"),

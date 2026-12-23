@@ -16,6 +16,8 @@ let wdLock = !1;
 let wdM = "";
 let wdT = 0;
 let wdAT = 0;
+let wdJ = ""; // jour de la grille affichée (voir wdMinuit)
+let wdMT = 0;
 const wToday = () => new Date().toLocaleDateString("sv");
 const wAns = (e) => ((WAL = WAL || WA.match(/.{5}/g)), WAL[Math.floor(Date.parse(e) / 864e5) % WAL.length]);
 const wKey = (e) => nk(wAns(e));
@@ -205,8 +207,29 @@ function wdUpd(e, t) {
 function wdRefresh() {
   if (wdLock) return;
   const e = $("#wdw");
-  e ? (e.innerHTML = wdCard()) : $("#wdg") && wdUpd(-1);
+  e ? (e.innerHTML = wdCard()) : $("#wdg") && !wdMinuit() && wdUpd(-1);
 }
+/* Page ouverte à minuit : la grille du nouveau jour s'affiche, avec un petit mot. Rien ailleurs, aucune notification.
+   Rend vrai si le jour vient de changer (la lettre ou l'essai en cours ne va pas dans la nouvelle grille). */
+function wdMinuit() {
+  if (!$("#wdg") || wdLock || !wdJ || wdJ === wToday()) return !1;
+  ((wdJ = wToday()), clearTimeout(wdAT), (wdBuf = ""), wdUpd(-1), wdSay("Nouveau jour, nouveau mot"), wdVeille());
+  return !0;
+}
+function wdVeille() {
+  clearTimeout(wdMT);
+  $("#wdg") &&
+    (wdMT = setTimeout(
+      () => {
+        (wdMinuit(), wdVeille());
+      },
+      wdJ === wToday() ? new Date().setHours(24, 0, 0, 0) - Date.now() + 100 : 1500,
+    ));
+}
+// téléphone en veille à minuit : on le voit au retour
+document.addEventListener("visibilitychange", () => {
+  document.hidden || wdMinuit();
+});
 function wdScreen() {
   ((cur = "wordle"),
     nv("games"),
@@ -219,7 +242,9 @@ function wdScreen() {
     (wdM = ""),
     (mt = "m"),
     (app.innerHTML = `<div class="top stk">${bk("home")}<span class="tl">Mot du jour</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><div class="wdh"><p class="m" id="m" role="status" aria-live="polite"></p><p class="wnote" id="wdn"></p></div><section class="glass play pg-wordle wd2" id="wdc" aria-label="Le mot du jour"><svg class="wd2-sab" viewBox="0 0 412 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q90 16 190 34 T412 28 V200 H0Z"/><path class="l" d="M0 40 Q90 16 190 34 T412 28"/></svg><div class="wd2-fr"><div class="wrd" id="wdg" role="grid" aria-label="Grille : six essais de cinq lettres"></div></div><div id="wdk"></div></section>`),
+    (wdJ = wToday()),
     wdUpd(-1),
+    wdVeille(),
     window.scrollTo(0, 0));
 }
 const wdShake = () => {
@@ -227,7 +252,7 @@ const wdShake = () => {
   (e && (e.classList.remove("shk"), e.offsetWidth, e.classList.add("shk")), vib([20, 30, 20]));
 };
 function wdSubmit() {
-  if (wdLock) return;
+  if (wdLock || wdMinuit()) return;
   const e = wdRead();
   if (e.r) return;
   if (wdBuf.length < 5) return (wdSay("Il manque des lettres."), wdShake());
@@ -248,7 +273,7 @@ function wdSubmit() {
         ((wdLock = !1),
           $("#wdg") &&
             (chip(),
-            wdUpd(-1, t),
+            wdMinuit() || wdUpd(-1, t),
             t &&
               ([523, 659, 784].forEach((e, t) => setTimeout(() => sfx(e, 0.7), 200 * t)),
               vib([30, 60, 30]),
@@ -261,6 +286,7 @@ function wdSubmit() {
   wd: () => wdScreen(),
   wdl: (e) => {
     !wdLock &&
+      !wdMinuit() &&
       /^[A-Z]$/.test(e) &&
       (wdRead().r ||
         wdBuf.length >= 5 ||
@@ -278,7 +304,7 @@ function wdSubmit() {
           )))));
   },
   wdb: () => {
-    !wdLock && wdBuf && ((wdBuf = wdBuf.slice(0, -1)), wdSay(""), wdUpd(-1));
+    !wdLock && !wdMinuit() && wdBuf && ((wdBuf = wdBuf.slice(0, -1)), wdSay(""), wdUpd(-1));
   },
   wde: () => wdSubmit(),
 }),

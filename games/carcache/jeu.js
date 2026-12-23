@@ -1612,7 +1612,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       } catch (e) {}
       if (!ok && Date.now() - t0 < 8e3 && v.isConnected) return;
       clearInterval(iv);
-      v.classList.add("fin");
+      v.classList.add("part"); /* pas « fin » : c'est le fondu d'arrivée de l'app */
       setTimeout(() => v.remove(), 260);
     }, 100);
   }

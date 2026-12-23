@@ -241,7 +241,7 @@ const AVB = (() => {
     if (!t || !G) return;
     const r = G.ph === "lect" ? DUR : Math.max(0, Math.min(DUR, G.t0 + LECT + DUR - Date.now()));
     t.setAttribute("stroke-dasharray", ((r / DUR) * 100).toFixed(1) + " 100");
-    t.classList.toggle("fin", r < DUR * 0.3);
+    t.classList.toggle("court", r < DUR * 0.3); /* pas « fin » : c'est le fondu d'arrivée de l'app */
     const s = String(Math.ceil(r / 1000));
     x.textContent !== s && (x.textContent = s);
   }
