@@ -559,7 +559,7 @@
         cls = !L.pret ? " rcBient" : ouv ? (N.lieu === L.id ? " rcIci" : "") : " rcFerme";
       return `<button class="rcIle${cls}" style="left:${(x / W) * 100}%;top:${(y / H) * 100}%;--c:${L.couleur}" data-a="rcLieu" data-v="${L.id}" aria-label="${esc(L.nom)}${!L.pret ? " (bientôt)" : ouv ? ", " + et + " étoiles sur 30" : " (fermé)"}"${ouv ? "" : ' aria-disabled="true"'}><span class="rcVg">${vig(L)}${!ouv && L.pret ? `<span class="rcCad">${svg("cadenas")}</span>` : ""}</span><b>${esc(L.court)}</b><small>${!L.pret ? "Bientôt" : ouv ? `${svg("etoile", "rcEi")}${et}/30` : "Fini le lieu d’avant"}</small></button>`;
     }).join("");
-    return `<div class="rcCarte rcMap${pay ? " pay" : ""}" id="rcMap"><h2>Les lieux</h2><div class="rcMapZ" style="aspect-ratio:${W}/${H};width:min(100%,calc((100dvh - ${pay ? 230 : 250}px) * ${(W / H).toFixed(3)}))"><svg class="rcMapF" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${chemin}"/></svg>${iles}</div></div>`;
+    return `<div class="rcCarte rcMap${pay ? " pay" : ""}" id="rcMap"><h2>Les lieux</h2><div class="rcMapZ" style="aspect-ratio:${W}/${H};width:min(100%,calc((calc(100dvh / var(--zp, 1)) - ${pay ? 230 : 250}px) * ${(W / H).toFixed(3)}))"><svg class="rcMapF" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${chemin}"/></svg>${iles}</div></div>`;
   }
   // chemin des 10 niveaux du lieu
   function cheminHTML() {

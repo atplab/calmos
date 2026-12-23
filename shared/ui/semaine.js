@@ -294,7 +294,7 @@
   DS["Ton aquarium"] = { a: "#5ad6dc", b: "#0f4f6e", lg: () => "🐟" };
   const s = document.createElement("style");
   s.textContent = `.sm-ov{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,14,30,.6)}
-.sm-p{width:min(520px,100%);box-sizing:border-box;max-height:calc(100dvh - 24px);overflow:auto;margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));padding:18px 14px 14px;border-radius:26px;background:#0b2a4a;color:#fff;font-family:"Nunito Sans",system-ui,sans-serif;box-shadow:0 0 0 3px #c99a4a,0 -8px 30px rgba(0,10,30,.5);text-align:left}
+.sm-p{width:min(520px,100%);box-sizing:border-box;max-height:calc(calc(100dvh / var(--zp, 1)) - 24px);overflow:auto;margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));padding:18px 14px 14px;border-radius:26px;background:#0b2a4a;color:#fff;font-family:"Nunito Sans",system-ui,sans-serif;box-shadow:0 0 0 3px #c99a4a,0 -8px 30px rgba(0,10,30,.5);text-align:left}
 .sm-hd{display:flex;align-items:center;gap:14px;margin:0 2px 10px}.sm-hd h2{margin:0;font:900 23px/1.1 "Nunito Sans",system-ui,sans-serif;color:#fff}.sm-hd p{margin:3px 0 0;font-size:13.5px;font-weight:700;color:#a9cbe6}
 .sm-hb{flex:none;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3a0,#c99a4a 45%,#7a531c);box-shadow:0 3px 6px rgba(0,0,0,.35)}
 .sm-hb>span{width:80%;height:80%;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0a1f3a;box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
