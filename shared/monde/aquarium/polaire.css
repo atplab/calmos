@@ -817,9 +817,6 @@
     animation: none !important;
   }
 }
-.aqfs:has(.tank[data-w="polaire"]) .aqh1 {
-  text-shadow: 0 1px 8px rgba(10, 40, 80, 0.55);
-}
 
 /* --- carte du pack, version compacte --- */
 .pqk {

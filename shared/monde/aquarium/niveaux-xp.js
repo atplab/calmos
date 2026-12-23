@@ -261,7 +261,7 @@
     setTimeout(() => f.remove(), 2e3);
   };
   const remplir = (p) => {
-    const i = document.querySelector(".aqfs .aqhd .aqxt i");
+    const i = document.querySelector(".aqfs .aqhd .aqxp");
     i && i.style.setProperty("--p", p);
   };
   const gagner = (x) => {
@@ -409,15 +409,10 @@
       return _set.call(this, k, v);
     };
   }
-  /* badge du palier (coquillage, cle-dessins.js) et barre d'XP fine, près du solde de bulles */
+  /* badge du palier (coquillage, cle-dessins.js) dans un anneau d'XP, entre la pancarte et le solde de bulles */
   function badge() {
     const h = document.querySelector(".aqfs .aqhd");
     if (!h) return;
-    /* titres courts dans l'en-tête (les noms complets restent dans « Mes aquariums » et les cartes) */
-    const t1 = h.querySelector(".aqh1"),
-      CT = { "Grotte abyssale": "Abysses", "Grand récif": "Récif", "Aquarium des étoiles": "Étoiles", "Aquarium polaire": "Polaire" };
-    t1 && t1.childNodes.forEach((c) => 3 === c.nodeType && CT[c.textContent.trim()] && (c.textContent = CT[c.textContent.trim()]));
-    t1 && t1.classList.toggle("lg", t1.textContent.trim().length > 13);
     let b = h.querySelector(".aqxp");
     if (UNL()) return void (b && b.remove());
     const n = niveau(),
@@ -428,15 +423,15 @@
       b.className = "aqxp";
       b.dataset.a = "aqxpt";
       b.dataset.l = n.L;
-      b.innerHTML = CLEZD.coq(n.L) + `<span class="aqxt"><i style="--p:${p}"></i></span>`;
+      b.innerHTML = `<svg class="aqan" viewBox="0 0 50 50" aria-hidden="true"><circle class="f" cx="25" cy="25" r="24.5"/><circle class="c" cx="25" cy="25" r="22"/><circle class="p" cx="25" cy="25" r="22" pathLength="1" transform="rotate(-90 25 25)"/></svg>` + CLEZD.coq(n.L);
+      b.style.setProperty("--p", p);
       const c = h.querySelector(".chip");
       c ? c.before(b) : h.appendChild(b);
     }
     /* v1792 : badge() suit aqStatus (chaque seconde) → n'écrire que ce qui change */
-    const al = "Palier " + n.L + " · " + n.dans + " sur " + n.besoin + " XP",
-      bi = b.querySelector(".aqxt i");
+    const al = "Palier " + n.L + " · " + n.dans + " sur " + n.besoin + " XP";
     b.getAttribute("aria-label") !== al && b.setAttribute("aria-label", al);
-    bi.style.getPropertyValue("--p") !== p && bi.style.setProperty("--p", p);
+    b.style.getPropertyValue("--p") !== p && b.style.setProperty("--p", p);
   }
   /* un toucher ouvre le chemin des paliers (act.aqxpt dans cle-de-zeni.js) */
   if (typeof aqStatus === "function") {

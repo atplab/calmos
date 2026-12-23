@@ -81,7 +81,7 @@ function aqStainInit(wrap) {
   {
     let bot = 0,
       top = Infinity;
-    [".aqhd", ".aqsw", ".aqst", ".gdst"].forEach((q) => {
+    [".aqhd", ".aqvg", ".aqst", ".gdst"].forEach((q) => {
       const el = document.querySelector(q),
         b = el && el.getBoundingClientRect();
       b && b.height && (bot = Math.max(bot, b.bottom));

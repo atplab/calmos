@@ -1,0 +1,175 @@
+/* Social : trouver de nouveaux amis par leur pseudo (trouver.js, v2081) */
+.cr-ch {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.cr-ch > svg {
+  position: absolute;
+  left: 11px;
+  top: 9px;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+}
+.cr-ch .pt-cvin {
+  padding-left: 46px;
+}
+.cr-ch .pt-cvin::placeholder {
+  color: #4d6c8a;
+  opacity: 1;
+}
+.port .pt-cvsend.cr-off {
+  display: none;
+}
+.port .tr-go {
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 20px;
+  text-align: left;
+  font: 700 15px/1.25 "Nunito Sans", system-ui, sans-serif;
+}
+.tr-go span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tr-l {
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: rgba(9, 28, 66, 0.6);
+}
+.tr-j {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  color: #fff;
+}
+.tr-j + .tr-j {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.tr-j > b {
+  flex: 1;
+  min-width: 0;
+  font: 800 15.5px/1.25 "Nunito Sans", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.tr-j > small {
+  font: 700 13px "Nunito Sans", system-ui, sans-serif;
+  color: #d9e8f5;
+}
+.port .tr-j .pt-wh {
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.port .tr-moi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 4px;
+  border: 0;
+  background: none;
+  color: #eaf4fc;
+  text-align: left;
+  font: 700 13.5px/1.3 "Nunito Sans", system-ui, sans-serif;
+  text-shadow: 0 1px 3px rgba(0, 20, 50, 0.55);
+}
+.tr-moi span:nth-child(2) {
+  flex: 1;
+}
+.tr-m {
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: #fff;
+  color: #123a63;
+  font: 700 14px/1.35 "Nunito Sans", system-ui, sans-serif;
+}
+/* demande reçue : accepter ou refuser à égalité, signaler et bloquer dessous */
+.port .tr-dem {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+}
+.tr-dl {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.port .tr-dem .tr-dl small {
+  color: #fff;
+  font-size: 13px;
+}
+.tr-dl p b {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.tr-ch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.port .tr-ch .pt-wh {
+  height: 44px;
+  justify-content: center;
+}
+.tr-pl {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+}
+.port .tr-pl button {
+  min-height: 40px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 800 14px "Nunito Sans", system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+/* « Ta confidentialité » : qui voit quoi ; la liste défile, les boutons restent toujours visibles */
+.pv-p.pv-fx {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pv-fx > * {
+  flex: none;
+}
+.pv-fx > .pv-df {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 -18px;
+  padding: 0 18px 4px;
+}
+.pv-q {
+  margin: 12px 2px 7px;
+  font: 900 14px "Nunito Sans", system-ui, sans-serif;
+  color: #123a63;
+}
+.pv-i + .pv-q {
+  margin-top: 0;
+}
+.pv-fx .pv-ac2 {
+  margin-top: 10px;
+}
+@media (max-height: 640px) {
+  .pv-p.pv-fx {
+    padding-top: 16px;
+    padding-bottom: 14px;
+  }
+}

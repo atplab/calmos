@@ -3,37 +3,6 @@
 .aqfs:not(.gdn) .aqst:not(.open) {
   display: none !important;
 }
-.aqhd .aqxp {
-  position: relative;
-  z-index: 6;
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-left: auto;
-  margin-right: 8px;
-  padding: 2px 12px 2px 3px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 999px;
-  /* v1790 : fond un peu plus soutenu au lieu du flou d'arrière-plan (au-dessus du bassin 3D animé : recalculé à chaque image) */
-  background: rgba(10, 40, 70, 0.56);
-  color: #fff;
-  cursor: pointer;
-}
-.aqhd .aqgn ~ .aqxp {
-  margin-left: 0;
-}
-/* coquillage (.aqxc), barre (.aqxt) et couleurs du haut : cle-de-zeni.css */
-.aqfs .aqhd .aqh1 {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-right: 8px;
-}
-.aqfs .aqhd .aqh1.lg {
-  font-size: 20px;
-}
 /* « +120 XP » */
 .aqxf {
   position: fixed;
@@ -327,26 +296,4 @@
   margin: 8px 0 0;
   font-size: 13px;
   color: #ffd0c0;
-}
-/* onglet et carte « Mes aquariums » achetables */
-.aqsw3 button.lk.ach {
-  opacity: 0.9;
-}
-.aqsw3 button.lk.ach svg {
-  color: #ffe08a;
-}
-.aqm-c.ach canvas {
-  filter: brightness(0.62) saturate(0.6);
-}
-.aqm-sil.ach {
-  color: #ffe9a8;
-}
-.aqm-lk.aqm-ach {
-  background: rgba(255, 226, 140, 0.2);
-  color: #ffe9a8;
-}
-.aqm-c.lk.ach .aqm-o {
-  color: #4a2a00;
-  background: linear-gradient(180deg, #fff3c4, #ffd16a);
-  box-shadow: 0 4px 12px rgba(60, 30, 0, 0.3);
 }

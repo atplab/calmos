@@ -1,0 +1,489 @@
+/* Interface de l'aquarium « La pancarte » (pancarte.js, mes-aquariums.js). Couleurs --aqf, --aqo, --aqt, --aqr : cle-de-zeni.css
+   (blanc nacré le jour, bleu nuit la nuit). */
+.aqfs {
+  --aqe: #fff; /* fond des anneaux */
+  --aqv: #35b9b6; /* turquoise des anneaux et de l'aquarium choisi */
+}
+body[data-tx="n"] .aqfs {
+  --aqe: #0b2947;
+}
+.aqfs .aqhd {
+  gap: 8px;
+  padding: 0 16px;
+  align-items: center;
+}
+body:has(.aqcs.on) .aqfs .aqhd {
+  z-index: 13;
+}
+.aqim {
+  display: block;
+  flex: none;
+  background-size: cover;
+  background-position: 100% 50%;
+}
+/* ---------- pancarte ---------- */
+.aqpan {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  margin: 0;
+  padding: 4px 8px 4px 4px;
+  border-radius: 26px !important;
+  text-align: left;
+  cursor: pointer;
+}
+.aqpan > .aqim {
+  width: 48px;
+  height: 42px;
+  border-radius: 21px 12px 12px 21px;
+  box-shadow: 0 0 0 1.5px #12385a55;
+}
+.aqpan.sim {
+  padding-left: 16px;
+}
+.aqpan.sim > .aqim {
+  display: none;
+}
+.aqfs .aqhd .aqpan .aqh1 {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.04;
+  color: inherit;
+  text-shadow: none;
+  overflow: visible;
+}
+.aqch {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--aqv);
+  color: #fff;
+  transition: rotate 0.25s;
+}
+.aqch svg {
+  width: 15px;
+  height: 15px;
+}
+.aqpan[aria-expanded="true"] .aqch {
+  rotate: 180deg;
+}
+.aqfs .aqhd .chip {
+  flex: none;
+  align-self: center;
+}
+/* « +12 🫧 » après un repas : sous les bulles, sans pousser la pancarte */
+.aqhd .aqgn {
+  position: absolute;
+  right: 16px;
+  top: 58px;
+  z-index: 2;
+  margin: 0;
+  background: #1f8f3c;
+  border: 0;
+  text-shadow: none;
+  pointer-events: none;
+}
+/* ---------- palier : coquillage dans un anneau d'XP ---------- */
+.aqhd .aqxp {
+  position: relative;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.aqan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 5px #04203a55);
+}
+.aqan circle,
+.aqrr circle {
+  fill: none;
+}
+.aqan .f {
+  fill: var(--aqe);
+}
+.aqan .c {
+  stroke: var(--aqr);
+  stroke-width: 4;
+}
+.aqan .p,
+.aqrr .p {
+  stroke: var(--aqv);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: var(--p, 0) 2;
+  transition: stroke-dasharray 0.8s ease;
+}
+.aqhd .aqxp .aqxc {
+  position: absolute;
+  left: 7px;
+  top: 7px;
+  width: 36px;
+  height: 35px;
+}
+.aqhd .aqxp .aqxc b {
+  font-size: 14px !important;
+  top: 45%;
+}
+/* ---------- vignettes ---------- */
+.aqvg {
+  position: fixed;
+  left: max(16px, calc(50% - 204px));
+  top: calc(72px + env(safe-area-inset-top, 0px));
+  z-index: 9;
+  display: flex;
+  gap: 7px;
+  width: min(408px, calc(100% - 32px));
+  pointer-events: none;
+}
+.aqvg button {
+  position: relative;
+  flex: 0 1 44px;
+  min-width: 0;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #0b2947;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 3px 7px #001e3c70;
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* le doigt a droit à un peu plus que l'image */
+.aqvg button::after {
+  content: "";
+  position: absolute;
+  inset: -4px -3.5px -7px;
+}
+.aqvg .aqim {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.aqvg button[aria-selected="true"] {
+  box-shadow:
+    0 0 0 3.5px var(--aqv),
+    0 0 0 5px #fff,
+    0 3px 7px #001e3c70;
+}
+.aqvg button:active,
+.aqca:active {
+  transform: scale(0.95);
+}
+.aqvg button.shk,
+.aqca.shk {
+  animation: gdshk 0.45s;
+}
+.aqvr {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: inherit;
+  background: #061a34b0;
+  color: #fff;
+}
+.aqvr svg {
+  width: 14px;
+  height: 14px;
+}
+.aqvr b {
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+.aqvr.ach {
+  background: #06253f80;
+}
+.aqvr.ach b {
+  font-size: 11px;
+  text-shadow: 0 1px 3px #000a;
+}
+body:has(.tank.ed) .aqvg {
+  opacity: 0.45;
+}
+body:has(.tank.ed) .aqvg button {
+  pointer-events: none;
+}
+/* ---------- cartes de tous les aquariums ---------- */
+.aqcs {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  padding: calc(72px + env(safe-area-inset-top, 0px)) 12px 0;
+  background: #041a3066;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.aqcs.on {
+  opacity: 1;
+}
+.aqct {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  max-width: 416px;
+  max-height: calc(100dvh - 190px - env(safe-area-inset-top, 0px) - var(--nb, 0px));
+  margin: 0 auto;
+  padding: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-radius: 26px;
+  background: var(--aqf);
+  box-shadow:
+    var(--aqo),
+    0 14px 34px #00142c66;
+  translate: 0 -10px;
+  transition: translate 0.25s ease;
+}
+.aqcs.on .aqct,
+.aqcs.clm .aqct {
+  translate: none;
+}
+.aqca {
+  position: relative;
+  display: block;
+  height: 112px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0b2947;
+  box-shadow: 0 0 0 1.5px #12385a40;
+  text-align: left;
+  color: #fff;
+  cursor: pointer;
+}
+.aqca.ici {
+  box-shadow: 0 0 0 3.5px var(--aqv);
+}
+.aqca .aqim {
+  width: 100%;
+  height: 100%;
+}
+.aqca > span:last-child {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding: 16px 10px 7px;
+  background: linear-gradient(#04203a00, #04203ad0 55%);
+}
+.aqca > span:last-child b {
+  font:
+    700 16px/1.1 Fraunces,
+    Georgia,
+    serif;
+}
+.aqca small {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.aqca em {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: var(--aqv);
+  color: #04283a;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+}
+.aqca .aqvr {
+  padding-bottom: 26px;
+}
+.aqca .aqvr svg {
+  width: 24px;
+  height: 24px;
+}
+.aqca .aqvr.ach b {
+  font-size: 17px;
+}
+/* ---------- barre du bas ---------- */
+.aqbar.aqdock {
+  bottom: calc(99px + var(--nb, 0px));
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr;
+  align-items: end;
+  gap: 0;
+  width: min(460px, calc(100% - 20px));
+  padding: 7px 4px;
+  border-radius: 26px;
+  background: var(--aqf);
+  box-shadow: var(--aqo);
+  color: var(--aqt);
+}
+.aqdk {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.aqdk > svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+.aqdk:active > svg,
+.aqdk:active > .aqrr {
+  transform: scale(0.93);
+}
+.aqdk > b {
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+.aqdk .jdbeta {
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 30px);
+  font-size: 9px;
+  padding: 2px 5px;
+  pointer-events: none;
+}
+.aqdk .aqm-pt {
+  position: absolute;
+  top: -4px;
+  right: calc(50% - 22px);
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #ff5a4f;
+}
+.aqdk .aqm-pt[hidden] {
+  display: none;
+}
+.aqfl.al > b,
+.aqrep[data-e="sale"] > b {
+  color: #c23a22;
+}
+body[data-tx="n"] :is(.aqfl.al, .aqrep[data-e="sale"]) > b {
+  color: #ff9d86;
+}
+/* repas : le bocal dans son anneau, qui se remplit jusqu'au prochain */
+/* cadre du tutoriel de Zeni : le rond qui dépasse compris (tutoriel.js) */
+.aqrh {
+  position: absolute;
+  inset: -22px 0 0;
+  pointer-events: none;
+}
+.aqrr {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  margin-top: -34px;
+  filter: drop-shadow(0 4px 6px #04203a55);
+}
+.aqrr > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.aqrr > svg:nth-child(2) {
+  position: relative;
+  width: 36px;
+  height: 36px;
+}
+.aqrr .f {
+  fill: #fff;
+}
+.aqrr .c {
+  fill: #eaf4fa;
+  stroke: #c3dbe7;
+  stroke-width: 5;
+}
+.aqrr .p {
+  stroke-width: 5;
+}
+.aqrr em {
+  display: none;
+  position: relative;
+  font-size: 30px;
+  font-style: normal;
+}
+.aqrep:disabled {
+  cursor: default;
+}
+.aqrep[data-e="pret"] .c {
+  fill: #d6f7d2;
+}
+.aqrep[data-e="pret"] .p {
+  stroke: #2fa84f;
+}
+.aqrep[data-e="pret"] > b {
+  padding: 1px 8px;
+  border-radius: 20px;
+  background: #1f8f3c;
+  color: #fff;
+}
+.aqrep[data-e="sale"] .p,
+.aqrep[data-e="vide"] .p {
+  stroke: #c3dbe7;
+}
+.aqrep[data-e="sale"] em {
+  display: block;
+}
+.aqrep[data-e="sale"] .aqrr > svg:nth-child(2) {
+  display: none;
+}
+.aqrep[data-e="vide"] .aqrr > svg:nth-child(2),
+.aqrep[data-e="vide"] > b {
+  opacity: 0.55;
+}
+/* messages : au-dessus de la barre et du bocal */
+.aqfs .m {
+  bottom: calc(212px + var(--nb, 0px));
+}
+body.calm :is(.aqan .p, .aqrr .p, .aqch, .aqct) {
+  transition: none;
+}
+body.calm :is(.aqvg button, .aqca).shk {
+  animation: none;
+}

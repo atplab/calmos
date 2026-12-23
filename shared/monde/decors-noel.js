@@ -18,7 +18,8 @@ function xdecoBuild() {
   let o = "";
   for (let i = 0; i < n; i++) {
     const x = ((i + 0.5) * w) / n + (((R() - 0.5) * w) / n) * 0.5;
-    o += xOrn(x, 0, 14 + 22 * R(), 6.5 + 2.5 * R(), i + pg * 2, R() * 4, 0);
+    /* au Bassin, fils courts : les boules restent au-dessus de la pancarte, jamais sur le nom de l'aquarium */
+    o += xOrn(x, 0, pg ? 14 + 22 * R() : 2 + 3 * R(), pg ? 6.5 + 2.5 * R() : 4.5 + R(), i + pg * 2, R() * 4, 0);
   }
   const ch = d.dataset.xt !== xt;
   ((d.dataset.xt = xt),

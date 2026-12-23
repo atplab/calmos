@@ -3,6 +3,8 @@
   /* aquariums 1 à 6 (a…f), aquarium Polaire (po, offert avec le Pack Polaire), jardins 1 et 2 */
   const MD = ["a", "b", "c", "d", "e", "f", "po", "g", "g2"],
     NM = { a: "Lagon", b: "Atlantide", c: "Jardin zen", d: "Grotte abyssale", e: "Grand récif", f: "Aquarium des étoiles", po: "Aquarium polaire", g: "Jardin", g2: "Jardin 2" },
+    /* nom court : pancarte, vignettes et cartes */
+    NC = { ...NM, d: "Abysses", e: "Récif", f: "Étoiles", po: "Polaire" },
     NUM = { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 1, g2: 2 },
     md = () => {
       st.get("aq:unl0", 0) || UNL() || typeof window.AQNIV !== "function" || rv("a");
@@ -124,7 +126,7 @@
       try {
         sfx(660, 0.12);
       } catch (x) {}
-      const sw = $(".aqfs .aqsw3");
+      const sw = $(".aqfs .aqvg");
       sw && (sw.innerHTML = swH());
       setTimeout(() => set(v), 60);
     });
@@ -214,15 +216,14 @@
     p: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10M9 21l-1-6h8l-1 6"/><path d="M12 15V9"/><path d="M12 9c0-3 2-5 5-5 0 3-2 5-5 5zM12 11c0-2.4-1.8-4-4.5-4 0 2.4 1.8 4 4.5 4z"/></svg>',
     h: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="10" r="5"/><circle cx="17" cy="15" r="3.5"/><path d="M7 8.5a2 2 0 0 1 2-1.5"/></svg>',
   };
-  /* bouton « Mes aquariums » en tête des onglets (mes-aquariums.js) */
-  const ALL = '<button class="aqall" data-a="aqmes" aria-label="Mes aquariums"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="7" height="7" rx="2"/><rect x="13.5" y="4" width="7" height="7" rx="2"/><rect x="3.5" y="14" width="7" height="6" rx="2"/><rect x="13.5" y="14" width="7" height="6" rx="2"/></svg></button>';
+  /* une vignette par aquarium ouvert, puis le prochain (cadenas et palier, ou prix) */
   const swH = () => {
     const m = md();
-    return (window.AQMES ? ALL : "") + SH()
+    return SH()
       .map((v) => {
         const lk = OK[v] && !OK[v](),
           ab = lk && dispo(v);
-        return `<button role="tab" data-a="aqmd" data-v="${v}" aria-selected="${v === m}"${lk ? ` class="lk${ab ? " ach" : ""}"` : ""}>${ab ? IC.s : lk ? IC.l : v === "g" || v === "g2" ? IC.g : v === "po" ? IC.po : IC.a}${NUM[v] ? `<em class="aqn">${NUM[v]}</em>` : ""}<span>${NM[v]}</span></button>`;
+        return `<button role="tab" data-a="aqmd" data-v="${v}" aria-selected="${v === m}" aria-label="${T(NM[v])}"${lk ? ` class="lk${ab ? " ach" : ""}"` : ""}>${aqImg(v)}${lk ? aqVerrou(ACH.niv[v], ab ? ACH.prix[v] : 0) : ""}</button>`;
       })
       .join("");
   };
@@ -237,11 +238,11 @@
   };
   const ui = () => {
     const fs = $(".aqfs");
-    if (!fs || fs.querySelector(".aqsw")) return;
+    if (!fs || fs.querySelector(".gdbar")) return;
     cls();
     fs.insertAdjacentHTML(
       "beforeend",
-      `<div class="aqsw aqsw3" role="tablist">${swH()}</div><div class="gdst"><b id="gdt">Jardin aquatique</b><small id="gdn"></small></div><button class="aqrb aqinv gdinv" data-a="gdmine"><span class="aqri">${IC.p}</span><b>Mes plantes</b></button><div class="aqbar gdbar"><button class="aqrb" data-a="gdshop"><span class="aqri">${IC.s}</span><b>Boutique</b></button><button class="aqfeedb gdfeed" id="gdb" data-a="gdfeed"></button><button class="aqrb gdh" data-a="gdall"><span class="aqri">${IC.h}</span><b>Récolter</b></button></div>`,
+      `<div class="gdst"><b id="gdt">Jardin aquatique</b><small id="gdn"></small></div><button class="aqrb aqinv gdinv" data-a="gdmine"><span class="aqri">${IC.p}</span><b>Mes plantes</b></button><div class="aqbar gdbar"><button class="aqrb" data-a="gdshop"><span class="aqri">${IC.s}</span><b>Boutique</b></button><button class="aqfeedb gdfeed" id="gdb" data-a="gdfeed"></button><button class="aqrb gdh" data-a="gdall"><span class="aqri">${IC.h}</span><b>Récolter</b></button></div>`,
     );
     ttl();
     gst();
@@ -249,7 +250,12 @@
   };
   const ttl = () => {
     const h = $(".aqfs .aqh1");
-    if (h && h.firstChild && h.firstChild.nodeType === 3) h.firstChild.textContent = NM[md()];
+    if (h) {
+      h.textContent = T(NC[md()]);
+      const i = h.parentElement.querySelector(".aqim");
+      i && (i.className = "aqim aqim-" + md());
+      aqFitTout();
+    }
     const t = $("#gdt");
     t && (t.textContent = md() === "g2" ? "Lagon de corail" : "Jardin aquatique");
   };
@@ -293,7 +299,7 @@
       h.classList.toggle("on", bb > 0);
       h.dataset.n !== String(bb || "") && (h.dataset.n = bb || "");
     }
-    const sw = $(".aqsw3");
+    const sw = $(".aqvg");
     if (sw && sw.dataset.sg !== sg()) {
       sw.dataset.sg = sg();
       sw.innerHTML = swH();
@@ -335,7 +341,7 @@
               AQT[0][1] +
               " 🫧 en décorations) ou possède 6 poissons.",
       );
-      const b = fs.querySelector('.aqsw [data-v="' + v + '"]');
+      const b = fs.querySelector('.aqvg [data-v="' + v + '"]');
       b && (b.classList.remove("shk"), void b.offsetWidth, b.classList.add("shk"));
       try {
         sfx(220, 0.15);
@@ -353,7 +359,7 @@
     } catch (x) {}
     fs.classList.add("swp");
     cls();
-    const sw = fs.querySelector(".aqsw3");
+    const sw = fs.querySelector(".aqvg");
     sw && (sw.innerHTML = swH());
     ttl();
     if ((v !== "a" && m !== "a") || v === "g2" || m === "g2" || AKF(v) !== AKF(m))
@@ -378,7 +384,7 @@
       (e) => {
         const t = e.touches[0];
         /* dans un aquarium, glisser déplace la vue (vue.js) : on change d'aquarium par les onglets, plus en glissant */
-        ok = !aqEd && gd() && !e.target.closest(".aqsh,.aqbar,.aqsw,.plb") && e.touches.length === 1;
+        ok = !aqEd && gd() && !e.target.closest(".aqsh,.aqbar,.aqvg,.plb") && e.touches.length === 1;
         x0 = t.clientX;
         y0 = t.clientY;
       },
@@ -550,7 +556,7 @@
     0,
   );
   /* pour l'écran « Mes aquariums » */
-  window.AQJ = { MD, NM, NUM, OK, AKF, md, set: (v) => set(v), ACH, dispo, acheter };
+  window.AQJ = { MD, NM, NC, NUM, OK, AKF, md, set: (v) => set(v), liste: () => SH(), vignettes: () => swH(), ACH, dispo, acheter };
   const _tt = aqTabTo;
   aqTabTo = function (e) {
     if (!gd() && e === "plant") e = "fish";

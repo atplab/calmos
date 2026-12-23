@@ -1,7 +1,4 @@
-try {
-  GIL["🫧"] =
-    '<svg viewBox="0 0 24 24" width="64" height="64"><defs><radialGradient id="g" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#9fdcff" stop-opacity=".55"/><stop offset="1" stop-color="#7fb8ff" stop-opacity=".85"/></radialGradient><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset=".55" stop-color="#ff9ad5" stop-opacity="0"/><stop offset="1" stop-color="#ff9ad5" stop-opacity=".55"/></linearGradient></defs><circle cx="12" cy="12" r="10" fill="url(#g)" stroke="#8fd0ff" stroke-width="1.4"/><circle cx="12" cy="12" r="10" fill="url(#r)"/><path d="M6.2 10.5a6.4 6.4 0 0 1 4.6-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="16.6" cy="16.4" r="1.3" fill="#fff" fill-opacity=".8"/></svg>';
-} catch (e) {}
+/* 🫧 → icône de bulle, dès le premier affichage (v2080 : inclus tôt, juste après la traduction) */
 (() => {
   const E = "🫧",
     SK = /^(SCRIPT|STYLE|TEXTAREA|INPUT|CANVAS|OPTION)$/;
