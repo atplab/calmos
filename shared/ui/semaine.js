@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-24", "f", "🌿", "Boutique de l’aquarium : dans Trouvailles, les plantes et les coraux ont retrouvé leur taille.", "Aquariums"],
     ["2026-12-24", "c", "🌊", "En pause, la marée monte sur ton jeu : Reprendre et les autres boutons sont pleins et faciles à lire, le jour comme la nuit.", "Jeux"],
     ["2026-12-24", "c", "🐚", "Règles, bienvenue et autres fenêtres : la marée monte aussi derrière elles, et leurs textes se lisent sur un fond plein.", "Navigation"],
     ["2026-12-24", "c", "🐟", "La barre du bas est une vague : elle glisse sous l’onglet que tu ouvres, et ondule doucement de temps en temps.", "Navigation"],
