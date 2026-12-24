@@ -46,7 +46,7 @@
     const s = new Set();
     try {
       const J = window.AQJ;
-      ["a", "b", "c", "d", "e", "f", "po"].forEach((v) => {
+      ["a", "b", "c", "d", "e", "f", "h", "po"].forEach((v) => {
         try {
           if (J && "a" !== v && !(J.OK[v] && J.OK[v]())) return;
           const e = "a" === v ? aqRead() : st.get(J.AKF(v), null);

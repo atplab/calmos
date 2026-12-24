@@ -50,7 +50,7 @@ window.BQJ = (() => {
       return cache[1];
     },
   });
-  const CLES = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"];
+  const CLES = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aq7", "aqpo"];
   function poser(L, de) {
     const s = J.lire();
     s.bq = Object.assign({ L: L.map((x) => (x.c ? { e: x.e, c: x.c } : { e: x.e })), t: Date.now() }, de && { de });
@@ -59,7 +59,7 @@ window.BQJ = (() => {
     document.querySelector(".aqfs") || act.tab("aqua");
     const e = aqRead(), plein = 1 !== e.d[ID] && aqDecN(e) >= aqMaxD();
     /* un seul bouquet : s'il était dans un autre aquarium, il quitte cet aquarium-là */
-    const ici = window.AQMD ? { b: "aq2", c: "aq3", d: "aq4", e: "aq5", f: "aq6", po: "aqpo" }[AQMD()] || "aq" : "aq";
+    const ici = window.AQMD ? { b: "aq2", c: "aq3", d: "aq4", e: "aq5", f: "aq6", h: "aq7", po: "aqpo" }[AQMD()] || "aq" : "aq";
     CLES.forEach((k) => {
       const o = k !== ici && st.get(k, null);
       o && o.d && void 0 !== o.d[ID] && (delete o.d[ID], st.set(k, o));

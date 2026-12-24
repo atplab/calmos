@@ -6,7 +6,7 @@
 (() => {
   if (typeof aqRead !== "function") return;
   const PRIX = { turquoise: 75, foret: 160, aurore: 380, spatial: 850 },
-    CLES = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"];
+    CLES = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aq7", "aqpo"];
 
   window.aqThemeW = () => (xOnS() ? "noel" : "lagon");
 

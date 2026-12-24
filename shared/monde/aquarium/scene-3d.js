@@ -88,6 +88,7 @@ const AQ3 = (() => {
     abysses: { s: "abys", ray: 0, caus: 0.2, lum: { c: ["#6f97d8", "#9ab8ff", "#56f0da"], k: [0.6, 0.5, 1.2] }, mote: "#7af6e2", moteK: 1.6, glow: "#62f2e2" },
     recif: { s: "recif", ray: 1.6, lum: { c: ["#d6f6ff", "#fff2d8", "#94e2ff"], k: [1, 1.05, 0.5] }, mote: "#dafaff", banc: 1 },
     etoiles: { s: "etoile", ray: 0.3, caus: 0.35, lum: { c: ["#bdb4ff", "#f4e4ff", "#93a4ff"], k: [0.85, 0.85, 0.9] }, mote: "#fff0c0", moteK: 1.4, scint: 1 },
+    mangrove: { s: "zen", ray: 0.7, lum: { c: ["#ffe0c4", "#ffe6b8", "#ff9f86"], k: [0.95, 1, 0.6] }, mote: "#ffe6b0", moteK: 1.3 },
     polaire: { c1: "#68b4e2", c2: "#154c80", s: "neige", ray: 1.1, lum: { c: ["#e8f6ff", "#f4fbff", "#aee2ff"], k: [1, 0.95, 0.55] }, mote: "#ffffff" },
   };
   const SAND = {
@@ -184,6 +185,7 @@ const AQ3 = (() => {
     return t;
   }
   /* décor de fond peint du thème (fonds-3d.js) : plans lointains, massifs des côtés, sol détaillé, rochers 3D, soleil */
+  let fondNuit = [];
   function fondTheme(F) {
     if (fondG) {
       BG.remove(fondG);
@@ -195,6 +197,7 @@ const AQ3 = (() => {
     fondG = null;
     fondCotes = [];
     fondLoin = [];
+    fondNuit = [];
     farMe.forEach((m) => (m.visible = !F));
     if (!F) return;
     fondG = new T.Group();
@@ -218,6 +221,14 @@ const AQ3 = (() => {
       mi.position.x = w * 0.92;
       fondG.add(mi);
       fondLoin.push([me, 0], [mi, w * 0.92]);
+      /* plan.nuit : un autre dessin au même endroit, en fondu avec le premier quand la nuit tombe (lune de la Mangrove) */
+      if (P.nuit) {
+        const mn = plan(P.nuit, w, P.h * k, P.ordre + 0.1);
+        mn.position.copy(me.position);
+        mn.visible = !1;
+        fondLoin.push([mn, 0]);
+        fondNuit.push([me.material, mn]);
+      }
     });
     (F.cotes || []).forEach((c, i) => {
       const me = plan(c, 4, 3.4, -2);
@@ -1869,6 +1880,7 @@ const AQ3 = (() => {
       N.v.forEach((c, k) => voileN.material.uniforms.v.value[k].set(c));
       voileN.material.uniforms.n.value = luneN.m.material.uniforms.n.value = n;
     }
+    fondNuit.forEach(([m, mn]) => ((m.opacity = g), (mn.material.opacity = n), (mn.visible = n > 0)));
     if (nuitB) {
       sandM.color.setRGB(...["r", "g", "b"].map((c, k) => nuitB.s[c] * (1 + (N.sable[k] - 1) * n)));
       causM.forEach((m, k) => ((m.opacity = nuitB.c[k] * (1 + 1.24 * n)), m.color.set(0xffffff).lerp(col(`rgb(${N.lune})`), n)));

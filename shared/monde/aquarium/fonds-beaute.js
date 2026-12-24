@@ -34,6 +34,7 @@
         const o = String(P.ordre), r = RAP[o];
         if (r) (P.z += r[0]), (P.k = (P.k || 1) * r[1]);
         P.c = retouche(P.c, FILT[o]);
+        P.nuit && (P.nuit = retouche(P.nuit, FILT[o]));
       });
       if (F.cotes) F.cotes = F.cotes.map((c) => retouche(c, FILT["-2"]));
       return F;
@@ -45,7 +46,7 @@
   /* ---------- 4 · lumière de surface ---------- */
   const LUM = {
     lagon: ["255,250,225", 1.3], atlantide: ["235,255,240", 1.3], zen: ["255,246,214", 1.3], abysses: ["120,240,230", 0.9],
-    recif: ["255,246,220", 1.3], etoiles: ["240,220,255", 1], polaire: ["240,250,255", 1.3], noel: ["240,250,255", 1.1],
+    recif: ["255,246,220", 1.3], etoiles: ["240,220,255", 1], mangrove: ["255,214,150", 0.6], polaire: ["240,250,255", 1.3], noel: ["240,250,255", 1.1],
   };
   const rng = (a) => () => ((a = (a * 16807) % 2147483647) / 2147483647);
   /* dessin à 1/4 de la taille : l'agrandissement par le navigateur adoucit les bords des faisceaux */

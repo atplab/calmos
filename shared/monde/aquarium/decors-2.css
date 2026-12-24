@@ -203,3 +203,14 @@ svg:not([data-mt]) .d2m0, [data-mt="0"] .d2m0, [data-mt="1"] .d2m1, [data-mt="2"
 @keyframes d2Fer { 0%, 15%, 85%, 100% { opacity: 1; } 20%, 80% { opacity: 0; } }
 /* mode calme : ces trois-là ne portent pas une classe dpr-* */
 body.calm .dc .d2avt, body.calm .dc .d2arr, body.calm .dc .d2che, body.calm .d2eau > g { animation: none !important; }
+/* étoiles : l'ourse respire, l'eau du puits tourne à peine */
+.tank .dc .dpr-d2mon2 { animation: d2Mon2 4.5s ease-in-out infinite alternate; }
+@keyframes d2Mon2 { from { transform: none; } to { transform: scaleY(1.025); } }
+.tank .dc .dpr-d2tou2 { animation: d2Tou2 5s ease-in-out infinite alternate; }
+@keyframes d2Tou2 { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+/* lucioles de la Mangrove (lucioles-mangrove.js) */
+.aqluc { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 2s; }
+.tank:is([data-ph="night"], [data-ph="dusk"], [data-ph="dawn"]) .aqluc { opacity: 1; }
+.aqluc i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #fdffc8; box-shadow: 0 0 7px 3px #e8f07a88, 0 0 18px 7px #d8e86a30; animation: aqLuc var(--d) ease-in-out var(--l) infinite alternate; }
+@keyframes aqLuc { 0% { opacity: 0.08; transform: none; } 45% { opacity: 1; } 100% { opacity: 0.2; transform: translate(var(--x), var(--y)); } }
+body.calm .aqluc i { animation: none; opacity: 0.75; }

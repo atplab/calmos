@@ -30,6 +30,8 @@ var aqMT = {
   /* niveau de chaque musique enregistrée : même force que les musiques des jeux (polaire : moyenne des autres) */
   NV: { lagon: 0.42, atlantide: 0.45, zen: 0.62, abysses: 0.63, recif: 0.45, etoiles: 0.6, polaire: 0.52 },
   PACK: { polaire: "polaire" },
+  /* pas encore de musique à elle : la Mangrove joue celle du Jardin zen */
+  AL: { mangrove: "zen" },
   natif() {
     return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   },
@@ -52,7 +54,8 @@ var aqMT = {
   },
   theme() {
     try {
-      return (window.AQCAP && AQCAP().id) || "lagon";
+      const id = (window.AQCAP && AQCAP().id) || "lagon";
+      return this.AL[id] || id;
     } catch (e) {
       return "lagon";
     }

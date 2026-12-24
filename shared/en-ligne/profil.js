@@ -6,8 +6,8 @@
    - Top 3 des jeux (niveaux terminés) + les 7 suivants dans un panneau collé au bouton ; aquariums en hublots.
    - État : SO.pm (menu ouvert pour ce profil), SO.ptop (7 suivants), SO.ped (panneau de modification). */
 (() => {
-  const AQV = ["a", "b", "c", "d", "e", "f", "po"];
-  const COURT = { a: "Lagon", b: "Atlantide", c: "Jardin zen", d: "Abysses", e: "Récif", f: "Étoiles", po: "Polaire" };
+  const AQV = ["a", "b", "c", "d", "e", "f", "h", "po"];
+  const COURT = { a: "Lagon", b: "Atlantide", c: "Jardin zen", d: "Abysses", e: "Récif", f: "Étoiles", h: "Mangrove", po: "Polaire" };
   const nomAq = (v) => (window.AQJ && AQJ.NM[v]) || "Aquarium";
   const eau = (v) => {
     const T = window.AQTHEMES && AQTHEMES[v],

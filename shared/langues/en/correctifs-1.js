@@ -849,7 +849,7 @@ Object.assign(LANGUES.en.mots, {
   "Tes cartes ·": "Your cards ·",
   "pour les cartes en trop": "for extra cards",
   "par jour au plus. Sa couleur est tirée au hasard :": "per day at most. Its color is drawn at random:",
-  "Cadeau du jour : une petite (une verte le dimanche). Aquarium : verte à chaque palier, bleue tous les 5, violette tous les 10, dorée au palier 50. Collection terminée : une bouteille en récompense.": "Daily gift: a small one (a green one on Sundays). Aquarium: green at every tier, blue every 5, purple every 10, golden at tier 50. Collection complete: a bottle as a reward.",
+  "Cadeau du jour : une petite (une verte le dimanche). Aquarium : verte à chaque palier, bleue tous les 5, violette tous les 10, dorée aux paliers 50 et 60. Collection terminée : une bouteille en récompense.": "Daily gift: a small one (a green one on Sundays). Aquarium: green at every tier, blue every 5, purple every 10, golden at tiers 50 and 60. Collection complete: a bottle as a reward.",
   ": la ramasser": ": pick it up",
   "bouteilles ont rejoint tes bouteilles": "bottles joined your bottles",
   "a rejoint tes bouteilles": "joined your bottles",

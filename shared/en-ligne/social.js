@@ -163,7 +163,7 @@ function socMerge(e, t) {
           const b = a.bv || (a.bv = {});
           t > (b[k] || 0) && (b[k] = t);
         });
-      /* visite d'aquarium (vitrine.js) : nr = {"<propriétaire>": jour où je l'ai nourri} ; va = {"<propriétaire>": aquariums applaudis, lettres abcdefp} */
+      /* visite d'aquarium (vitrine.js) : nr = {"<propriétaire>": jour où je l'ai nourri} ; va = {"<propriétaire>": aquariums applaudis, lettres abcdefhp} */
       e.nr &&
         "object" == typeof e.nr &&
         !Array.isArray(e.nr) &&
@@ -176,7 +176,7 @@ function socMerge(e, t) {
         "object" == typeof e.va &&
         !Array.isArray(e.va) &&
         Object.entries(e.va).forEach(([k, v]) => {
-          if (!SOK.test(k) || "string" != typeof v || !(v = v.replace(/[^abcdefp]/g, ""))) return;
+          if (!SOK.test(k) || "string" != typeof v || !(v = v.replace(/[^abcdefhp]/g, ""))) return;
           const m = a.va || (a.va = {});
           m[k] = [...new Set(((m[k] || "") + v).split(""))].sort().join("");
         });

@@ -13,8 +13,8 @@ const AQFG = [
   ["pol", "Pack Polaire"],
   ["ev", "Événements"],
 ];
-/* Ordre de déblocage des 50 paliers de l'aquarium (système d'XP : niveaux-xp.js) :
-   AQPAL[n - 1] = id de l'espèce débloquée au palier n. Un poisson par palier, un animal marin aux paliers 5, 10… 50.
+/* Ordre de déblocage des 60 paliers de l'aquarium (système d'XP : niveaux-xp.js) :
+   AQPAL[n - 1] = id de l'espèce débloquée au palier n. Un poisson par palier, un animal marin aux paliers 5, 10… 60.
    Hors paliers : Pack Polaire, Pack Crustacés, poissons d'événement, récompenses de la pêche ; pieuvre gardée pour plus tard. */
 const AQPAL = [
   "rouge", "danio", "clown", "neon", "hippo",  // 1–5
@@ -27,6 +27,8 @@ const AQPAL = [
   "hockey", "volant", "rascasse", "ancistrus", "lamantin",  // 36–40
   "lune", "pompidou", "flowerhorn", "channa", "manchot",  // 41–45
   "scie", "gardien", "royal", "napoleon", "requinb",  // 46–50 (hockeyeur au 36 et gardien au 47 : le gardien a besoin du hockeyeur) (le lumignon se débloque par le mode histoire)
+  "galaxie", "ananas", "urano", "balclown", "pieuvre",  // 51–55
+  "opah", "dragonf", "chimere", "regalec", "cachalot",  // 56–60 (une espèce pas encore dans FISH est simplement absente du palier)
 ];
 function aqSpent(e) {
   let t = 0,

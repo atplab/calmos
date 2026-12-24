@@ -1,8 +1,8 @@
 /* Système d'XP de l'aquarium (refonte étape 5). Pour les joueurs, un niveau de l'aquarium s'appelle un « palier » (v2069).
    - 1 bulle dépensée dans l'aquarium (poissons, décors, copies) = 1 XP ; soins : nourrir 2 % du niveau en cours
      (5 repas par jour), vitre 5 % (tous les 3 jours). Pas d'XP en mode illimité.
-   - XP(L) = 720 × (1 + 0,02 (L − 1)) × min(45, 6 + 3 (L − 1)) / 60, arrondie à 10 ; 50 niveaux (AQPAL).
-   - Chaque niveau débloque le poisson AQPAL[L − 1] (animal marin aux niveaux 5, 10… 50) et les deux décors de CHEMIN[L − 1] ;
+   - XP(L) = 720 × (1 + 0,02 (L − 1)) × min(45, 6 + 3 (L − 1)) / 60, arrondie à 10 ; 60 niveaux (AQPAL ; 51 à 60 depuis la v2114).
+   - Chaque niveau débloque le poisson AQPAL[L − 1] (animal marin aux niveaux 5, 10… 60) et les deux décors de CHEMIN[L − 1] ;
      prix = 80 % de l'XP du niveau (poisson), 160 % (animal marin), 50 % (décor). Anciens prix gardés en p0 (règles
      d'avant) ; gains d'un poisson et bonus d'un décor suivent le nouveau prix. Décors spéciaux offerts aux niveaux 5, 15, 35, 45.
    - Total d'XP : champ xp de l'objet « aq » (synchronisé, max) + copie locale aq:xp ; migration unique (aq:xm) =
@@ -14,7 +14,7 @@
 (() => {
   if (typeof DECO === "undefined" || typeof FISH === "undefined" || typeof AQPAL === "undefined") return;
   const NMAX = AQPAL.length;
-  const KS = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"];
+  const KS = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aq7", "aqpo"];
 
   /* ---------- nouveaux décors : dessins provisoires (peints plus tard par lots) ---------- */
   const TEINTE = { sea: "#8fc9c4", atl: "#9fb8c2", zen: "#a9c7a0", aby: "#6d7fb8", rec: "#e0a493", eto: "#9a8bd0" };
@@ -102,6 +102,27 @@
     ["manege", "Manège marin", "rec", "🎠"],
     ["immeuble", "Petit immeuble", "rec", "🏢"],
     ["baleine", "Baleine-jardin", "rec", "🐋"],
+    /* paliers 51 à 60, Aquarium des étoiles : dessins dans decors-2-etoiles.js */
+    ["reverbere", "Réverbère à étoile", "eto", "🏮"],
+    ["telescope", "Télescope", "eto", "🔭"],
+    ["tournelunes", "Tourne-lunes", "eto", "🌻"],
+    ["soucoupe", "Soucoupe posée", "eto", "🛸"],
+    ["cratere", "Cratère à étincelles", "eto", "🌋"],
+    ["rover", "Petit rover", "eto", "🤖"],
+    ["cactus", "Cactus de Mars", "eto", "🌵"],
+    ["planetaire", "Planétaire", "eto", "🪐"],
+    ["banc", "Banc des étoiles", "eto", "🪑"],
+    ["serre", "Serre lunaire", "eto", "🌱"],
+    ["etoiletombee", "Étoile tombée", "eto", "⭐"],
+    ["puits", "Puits aux vœux", "eto", "🪣"],
+    ["satellite", "Satellite fleuri", "eto", "🛰️"],
+    ["balancoire", "Balançoire de lune", "eto", "🌙"],
+    ["cadran", "Cadran lunaire", "eto", "🕰️"],
+    ["planetepot", "Planète en pot", "eto", "🪴"],
+    ["observatoire", "Observatoire", "eto", "🏛️"],
+    ["cerfvolant", "Cerf-volant comète", "eto", "🪁"],
+    ["arbretoiles", "Arbre à étoiles", "eto", "🌳"],
+    ["grandeourse", "Grande Ourse", "eto", "🐻"],
     /* décors spéciaux des paliers (offerts) */
     ["varech", "Forêt de varech", "sea", "🌿", 5],
     ["herbtortue", "Herbier des tortues", "rec", "🐢", 15],
@@ -187,6 +208,8 @@
     ["patinoire", "fossile"], ["ammonite", "cinema"], ["geode", "kaleidoscope"], ["phospho", "orgue"], ["grotterec", "porte"],
     ["corail", "bouee"], ["gorgone", "panneau"], ["etoile", "train"], ["cerveau", "lavage"], ["repaire", "acropora"],
     ["tubes", "hydravion"], ["ronde", "plumes"], ["mous", "baleine"], ["patate", "immeuble"], ["fusee", "manege"],
+    ["reverbere", "telescope"], ["tournelunes", "soucoupe"], ["cratere", "rover"], ["cactus", "planetaire"], ["banc", "serre"],
+    ["etoiletombee", "puits"], ["satellite", "balancoire"], ["cadran", "planetepot"], ["observatoire", "cerfvolant"], ["arbretoiles", "grandeourse"],
   ];
   CHEMIN.forEach((t, i) =>
     t.forEach((id) => {

@@ -10,16 +10,16 @@
      n'ai pas sont ajoutés à FISH le temps de la visite. L'interface du propriétaire est cachée (body.vitr).
    - Nourrir : +XP au propriétaire, une fois par jour : nr = {"<propriétaire>": jour} dans MON profil ; le
      propriétaire le lit dans les profils de ses amis et crédite une fois par (ami, jour) (vt:nr) : 3 % du niveau.
-   - Bravo : un par aquarium pour toujours : va = {"<propriétaire>": "abcdefp"} dans mon profil ; reçus comptés
+   - Bravo : un par aquarium pour toujours : va = {"<propriétaire>": "abcdefhp"} dans mon profil ; reçus comptés
      dans nw:br (« N bravos reçus » de mon profil).
    - Ouverte par « Son aquarium » (profil d'un ami), les hublots et « Visiter » des nouvelles « a accueilli … ». */
 (() => {
   const P = window.PORT;
   if (!P || typeof aquaScreen !== "function" || !window.AQJ) return;
   const { avatar, ci, esc2, NOMAQ } = P;
-  const MODES = ["a", "b", "c", "d", "e", "f", "po"],
-    LET = { a: "a", b: "b", c: "c", d: "d", e: "e", f: "f", po: "p" },
-    COURT = { a: "Lagon", b: "Atlantide", c: "Zen", d: "Abysses", e: "Récif", f: "Étoiles", po: "Polaire" },
+  const MODES = ["a", "b", "c", "d", "e", "f", "h", "po"],
+    LET = { a: "a", b: "b", c: "c", d: "d", e: "e", f: "f", h: "h", po: "p" },
+    COURT = { a: "Lagon", b: "Atlantide", c: "Zen", d: "Abysses", e: "Récif", f: "Étoiles", h: "Mangrove", po: "Polaire" },
     LR = { "001": 1, "002": 1, "011": 1, "012": 1, 101: 1, 102: 1, 111: 1, 112: 1 },
     JOUR = 864e5;
   /* animaux du Pack Crustacés (copie de CRU de boutique-v2.js, qui n'est pas exposé) */

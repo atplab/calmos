@@ -1788,7 +1788,7 @@
         `<div>${window.ctMiniBouteille ? ctMiniBouteille(c) : ""}<span>${CTD.BOUT[c].nom} <small>· ${CTD.BOUT[c].n} cartes</small></span><i><b style="width:${Math.round((100 * G[c]) / gm)}%;background:${BARRE[c]}"></b></i><em>${pc(G[c])}</em></div>`,
     ).join("")}</div><section><h3>Dans chaque bouteille</h3><p>Au moins 1 carte de la rareté indiquée sur la bouteille. Les cartes sont tirées quand tu la reçois.</p><p>Chacune des autres cartes :</p><div class="ctm-chr">${CTD.RAR.map(
       (r, i) => `<span><i style="background:${RCOUL[i]}"></i>${r.nom} <b>${pc((100 * CTD.POIDS[i]) / totP)}</b></span>`,
-    ).join("")}</div><p>Après ${R.filet} bouteilles sans nouvelle carte, la suivante t’en apporte une. Au-delà de ${R.maxDoublons} doublons d’une carte, chaque exemplaire en trop donne des bulles.</p></section><section><h3>Sans hasard</h3><p>Cadeau du jour : une petite (une verte le dimanche). Aquarium : verte à chaque palier, bleue tous les 5, violette tous les 10, dorée au palier 50. Collection terminée : une bouteille en récompense.</p></section></div></div>`;
+    ).join("")}</div><p>Après ${R.filet} bouteilles sans nouvelle carte, la suivante t’en apporte une. Au-delà de ${R.maxDoublons} doublons d’une carte, chaque exemplaire en trop donne des bulles.</p></section><section><h3>Sans hasard</h3><p>Cadeau du jour : une petite (une verte le dimanche). Aquarium : verte à chaque palier, bleue tous les 5, violette tous les 10, dorée aux paliers 50 et 60. Collection terminée : une bouteille en récompense.</p></section></div></div>`;
     M.el.appendChild(el);
     M.ch = el;
     requestAnimationFrame(() => M && M.ch === el && el.classList.add("on"));

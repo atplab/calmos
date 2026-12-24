@@ -1,8 +1,8 @@
-/* La clé de Zeni (v2069, demandé ; maquette validée le 22 déc. 2026) : les 50 paliers de l'aquarium en un chemin, gratuit à
+/* La clé de Zeni (v2069, demandé ; maquette validée le 22 déc. 2026) : les 60 paliers de l'aquarium en un chemin, gratuit à
    gauche, avec la clé à droite. Pas de date limite. Ouvert par le bouton du palier en haut de l'aquarium (act.aqxpt).
    - Gratuit : poisson, un décor sur deux (tableau CHEMIN de niveaux-xp.js), bouteille, aquariums,
      décors spéciaux et objets de Zeni. Avec la clé : l'autre décor (à acheter en bulles), des bulles (100 par palier, 200 tous
-     les 5, 500 tous les 10, soit 7 500), et six tenues de Zeni (par = "passe" dans zeni-joueur.js).
+     les 5, 500 tous les 10, soit 9 000), et six tenues de Zeni (par = "passe" dans zeni-joueur.js).
    - Plantes du jardin (v2096, demandé) : les 20 plantes gratuites à leur palier (JD.ESP, pa), côté gratuit ; quatre plantes de la
      clé (cle: 1 dans JD.ESP) aux paliers 10, 20, 30 et 40, à acheter en bulles dans la boutique du jardin (kind « j »).
    - Règle (la sienne) : un décor passé dans la clé et déjà acheté reste au joueur, copies comprises ; pas acheté = il faut la clé,
@@ -19,15 +19,15 @@ const CLEZ = (() => {
        (Stripe) ; dans l'app Android, c'est l'offre datée de la Play Console, et le prix affiché est celui de Google. */
     LANCE = "4,99 $",
     FIN = Date.UTC(2027, 1, 1, 5),
-    NMAX = 50,
+    NMAX = 60,
     D = CLEZD,
-    MONDES = ["Lagon", "Atlantide", "Jardin zen", "Grotte abyssale", "Grand récif"],
-    OUV = ["Atlantide", "Jardin zen", "Grotte abyssale", "Grand récif", "Aquarium des étoiles"];
+    MONDES = ["Lagon", "Atlantide", "Jardin zen", "Grotte abyssale", "Grand récif", "Aquarium des étoiles"],
+    OUV = ["Atlantide", "Jardin zen", "Grotte abyssale", "Grand récif", "Aquarium des étoiles", "Mangrove"];
   const calme = () => document.body.classList.contains("calm");
   const essai = () => true === window.__artf;
   const aLui = () => UNL() || !!st.get("pk:cle_zeni", 0);
   const nb = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
-  const mo = (L) => Math.min(4, Math.floor((L - 1) / 10));
+  const mo = (L) => Math.min(5, Math.floor((L - 1) / 10));
   const deco = (id) => DECO.find((d) => d.id === id);
 
   /* ---------- ce que donne chaque palier ---------- */
@@ -56,7 +56,7 @@ const CLEZ = (() => {
   const deja = (x) => ("d" === x.k ? aDeco(x.id) : "j" === x.k && JD.eue(x.id));
   const faut = (id) => deLaCle(id) && !aLui() && !aDeco(id);
   const BT = [["v", "verte"], ["b", "bleue"], ["m", "violette"], ["o", "doree"]];
-  const bout = (L) => (50 === L ? 3 : L % 10 ? (L % 5 ? 0 : 1) : 2);
+  const bout = (L) => (L >= 50 && L % 10 === 0 ? 3 : L % 10 ? (L % 5 ? 0 : 1) : 2);
   const DON = {};
   function donnees(L) {
     if (DON[L]) return DON[L];
@@ -72,7 +72,7 @@ const CLEZ = (() => {
         bt && { k: "t", id: BT[bout(L)][1], n: "Bouteille " + BT[bout(L)][1].replace("doree", "dorée") },
         ...z.filter((x) => "aqua" === x.cle && ZJ.sorti(x)).map((x) => ({ k: "z", id: x.id, n: x.n })),
         ...DECO.filter((d) => d.spe === L).map((d) => ({ k: "x", id: d.id, n: d.n })),
-        L % 10 ? null : { k: "a", id: "bcdef"[L / 10 - 1], n: OUV[L / 10 - 1] },
+        L % 10 ? null : { k: "a", id: "bcdefh"[L / 10 - 1], n: OUV[L / 10 - 1] },
       ].filter(Boolean),
       p: [p && { k: "d", id: p.id, n: p.n }, ...plantes(L, true), { k: "b", id: bulles(L), n: bulles(L) + " bulles" }, ...z.filter((x) => "passe" === x.par).map((x) => ({ k: "z", id: x.id, n: x.n }))].filter(Boolean),
     });
@@ -136,10 +136,10 @@ const CLEZ = (() => {
   /* fond d'un monde, en hauteur (décor peint de l'aquarium) */
   const FD = {};
   const fond = (i, large) => {
-    if (large && innerWidth > innerHeight) return `url(${vig("abcde"[i])})`;
+    if (large && innerWidth > innerHeight) return `url(${vig("abcdef"[i])})`;
     if (!FD[i]) {
       try {
-        FD[i] = AQMES.vignette("abcde"[i], 440, 830).toDataURL("image/jpeg", 0.84);
+        FD[i] = AQMES.vignette("abcdef"[i], 440, 830).toDataURL("image/jpeg", 0.84);
       } catch (x) {
         FD[i] = "";
       }
@@ -307,7 +307,7 @@ const CLEZ = (() => {
   const peindre = (m) =>
     P.fd.forEach((f, haut) => {
       const i = f.children[m];
-      i.style.backgroundImage || (i.style.backgroundImage = haut ? `url(${vig("abcde"[m])})` : fond(m, 1));
+      i.style.backgroundImage || (i.style.backgroundImage = haut ? `url(${vig("abcdef"[m])})` : fond(m, 1));
     });
   function monde() {
     if (!P) return;
@@ -375,7 +375,7 @@ const CLEZ = (() => {
     o.setAttribute("role", "dialog");
     o.setAttribute("aria-modal", "true");
     o.setAttribute("aria-labelledby", "clzh");
-    const five = "<i></i>".repeat(5);
+    const five = "<i></i>".repeat(6);
     o.innerHTML = `<div class="clz-hd"><div class="clz-hf" aria-hidden="true">${five}</div><div class="clz-ht"></div><div class="clz-te"></div></div><div class="clz-bo"><div class="clz-fd" aria-hidden="true">${five}</div><div class="clz-de" tabindex="0" aria-label="${T("Récompenses des paliers")}"><div class="clz-l"></div></div></div><div class="clz-bb" aria-live="polite"></div>`;
     document.body.appendChild(o);
     P = { o, sel: null, m: -1, de: o.querySelector(".clz-de"), fd: [o.querySelector(".clz-fd"), o.querySelector(".clz-hf")] };

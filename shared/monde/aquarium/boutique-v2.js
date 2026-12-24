@@ -680,9 +680,9 @@ ${pkAchat(k, 1)}
   }
 
   /* ---------- Inventaire (même style que la boutique) ---------- */
-  const KS = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"],
-    KN = { aq: "Lagon", aq2: "Atlantide", aq3: "Jardin zen", aq4: "Abysses", aq5: "Récif", aq6: "Étoiles", aqpo: "Polaire" },
-    curK = () => ({ b: "aq2", c: "aq3", d: "aq4", e: "aq5", f: "aq6", po: "aqpo" })[window.AQMD && AQMD()] || "aq";
+  const KS = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aq7", "aqpo"],
+    KN = { aq: "Lagon", aq2: "Atlantide", aq3: "Jardin zen", aq4: "Abysses", aq5: "Récif", aq6: "Étoiles", aq7: "Mangrove", aqpo: "Polaire" },
+    curK = () => ({ b: "aq2", c: "aq3", d: "aq4", e: "aq5", f: "aq6", h: "aq7", po: "aqpo" })[window.AQMD && AQMD()] || "aq";
   const ailleurs = (kind, id) => {
     const k = curK();
     for (const o of KS) {

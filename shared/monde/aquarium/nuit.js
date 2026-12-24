@@ -19,6 +19,7 @@ const AQNUIT = (() => {
     etoiles: { v: ["#9a86dc", "#7f70d2", "#7a6cd0", "#8376d4"], lune: "232,214,255", lu: ["#ffe9b0", "#c0b4ff", "#ffb8ee"], sable: [1, 0.95, 1.15], l: ["#c0b2ff", "#f0e2ff", "#93a4ff"], kl: 0.45 },
     polaire: { v: ["#6a9aca", "#4274b0", "#345c88", "#325482"], lune: "225,242,255", lu: ["#a0fff0", "#c8dcff", "#d8b8ff"], sable: [0.78, 0.94, 1.14], l: ["#bcdcf6", "#eef6ff", "#9fe0ff"], d: 1 },
   };
+  P.mangrove = { v: ["#a99ae0", "#7f78c8", "#6660ac", "#6e64a8"], lune: "255,226,200", lu: ["#ffe89a", "#d8ff9a", "#ffc29a"], sable: [0.9, 0.86, 1.1], l: ["#c8b8e8", "#ffe8d0", "#ffb09a"] };
   P.noel = P.polaire;
   const pal = (w) => P[w] || P.lagon;
   const L = 0.8, K = 1.25; /* force de la lune ; pixels de toile par pixel d'écran */

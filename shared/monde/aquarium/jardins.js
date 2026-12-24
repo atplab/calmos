@@ -1,11 +1,11 @@
 (() => {
   if (typeof aquaScreen !== "function") return;
-  /* aquariums 1 à 6 (a…f), aquarium Polaire (po, offert avec le Pack Polaire), jardins 1 et 2 */
-  const MD = ["a", "b", "c", "d", "e", "f", "po", "g", "g2"],
-    NM = { a: "Lagon", b: "Atlantide", c: "Jardin zen", d: "Grotte abyssale", e: "Grand récif", f: "Aquarium des étoiles", po: "Aquarium polaire", g: "Jardin", g2: "Jardin 2" },
+  /* aquariums 1 à 7 (a…f, puis h : la Mangrove ; g et g2 sont les jardins), aquarium Polaire (po, offert avec le Pack Polaire), jardins 1 et 2 */
+  const MD = ["a", "b", "c", "d", "e", "f", "h", "po", "g", "g2"],
+    NM = { a: "Lagon", b: "Atlantide", c: "Jardin zen", d: "Grotte abyssale", e: "Grand récif", f: "Aquarium des étoiles", h: "Mangrove", po: "Aquarium polaire", g: "Jardin", g2: "Jardin 2" },
     /* nom court : pancarte, vignettes et cartes */
     NC = { ...NM, d: "Abysses", e: "Récif", f: "Étoiles", po: "Polaire" },
-    NUM = { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 1, g2: 2 },
+    NUM = { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, h: 7, g: 1, g2: 2 },
     md = () => {
       st.get("aq:unl0", 0) || UNL() || typeof window.AQNIV !== "function" || rv("a");
       const v = st.get("aq:md", "a");
@@ -16,7 +16,7 @@
       return m === "g" || m === "g2";
     };
   window.AQMD = md;
-  const AKF = (x) => ({ b: "aq2", c: "aq3", d: "aq4", e: "aq5", f: "aq6", po: "aqpo" })[x] || "aq",
+  const AKF = (x) => ({ b: "aq2", c: "aq3", d: "aq4", e: "aq5", f: "aq6", h: "aq7", po: "aqpo" })[x] || "aq",
     AK = () => ($(".aqfs") || window.__aqin ? AKF(md()) : "aq");
   window.AQG2 = md() === "g2";
   {
@@ -54,15 +54,16 @@
      l'achat donne 65 % de l'XP habituelle (1 XP par bulle). Achat gardé dans « aq ».ach (synchronisé) + clés aq:u*.
      Avant cette version, atteindre le niveau ouvrait l'aquarium : ceux qui l'avaient déjà atteint le gardent (aq:achm). */
   const ACH = {
-    prix: { b: 1200, c: 1850, d: 2300, e: 2870, f: 3200 },
-    niv: { b: 10, c: 20, d: 30, e: 40, f: 50 },
-    cle: { b: "aq:ub", c: "aq:uc2", d: "aq:ud", e: "aq:ue", f: "aq:uf" },
+    prix: { b: 1200, c: 1850, d: 2300, e: 2870, f: 3200, h: 3600 },
+    niv: { b: 10, c: 20, d: 30, e: 40, f: 50, h: 60 },
+    cle: { b: "aq:ub", c: "aq:uc2", d: "aq:ud", e: "aq:ue", f: "aq:uf", h: "aq:uh" },
     xp: 0.65,
   };
   const ach = (v) => {
     if (!st.get("aq:achm", 0) && st.get("aq:xm", 0) && typeof window.AQNIV === "function") {
       const n = AQNIV();
-      Object.keys(ACH.niv).forEach((w) => n >= ACH.niv[w] && st.set(ACH.cle[w], 1));
+      /* la Mangrove est arrivée après : elle s'achète toujours */
+      Object.keys(ACH.niv).forEach((w) => "h" !== w && n >= ACH.niv[w] && st.set(ACH.cle[w], 1));
       st.set("aq:achm", 1);
     }
     const e = st.get("aq", null);
@@ -191,7 +192,7 @@
   const niv = () => (typeof window.AQNIV === "function" ? AQNIV() : 0),
     okN = (v) => () => UNL() || stk("aq:u" + v, ach(v) || (!rv(v) && nf(AKF(v)) > 0)),
     okpo = () => UNL() || !!st.get("pk:polaire", 0);
-  const OK = { b: okb, c: okc, d: okN("d"), e: okN("e"), f: okN("f"), po: okpo, g2: ok2 },
+  const OK = { b: okb, c: okc, d: okN("d"), e: okN("e"), f: okN("f"), h: okN("h"), po: okpo, g2: ok2 },
     /* onglets : aquariums ouverts + le prochain à ouvrir (en silhouette) ; le Polaire seulement s'il est offert */
     SH = () => {
       let sv = 0;
@@ -313,7 +314,7 @@
     if (OK[v] && !OK[v]()) {
       if (dispo(v)) return ficheAchat(v);
       mt = "m-aq";
-      const lv = !old() || /[def]/.test(v) ? ACH.niv[v] : 0;
+      const lv = !old() || /[defh]/.test(v) ? ACH.niv[v] : 0;
       msg(
         lv
           ? "🔒 " + NM[v] + " : à acheter dès le palier " + lv + " de l’aquarium (" + ACH.prix[v].toLocaleString("fr-FR") + " 🫧)."

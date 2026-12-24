@@ -25,7 +25,7 @@
     SAUT = 40,
     MINP = 1 /* niveaux finis au minimum pour participer et recevoir la déco */,
     TZ = "America/New_York",
-    AQK = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"];
+    AQK = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aq7", "aqpo"];
 
   /* ---------- semaines (heure de l'Est) ---------- */
   let FMT = null;

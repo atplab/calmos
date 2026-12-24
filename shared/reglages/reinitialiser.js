@@ -8,7 +8,7 @@
    RSE = familles de clés effacées, RSG = exceptions gardées. Une nouvelle famille de clés d'un jeu s'ajoute à RSE. */
 const RSE = {
   noms: new Set(
-    "fl last ms mc fav wd wdy jd rj sty can dgn hdn aq aq2 aq3 aq4 aq5 aq6 aqpo aqpl fl:sk g:unl g:unl0 g:tap nds-gfalb p:ctm cle:nv".split(" "),
+    "fl last ms mc fav wd wdy jd rj sty can dgn hdn aq aq2 aq3 aq4 aq5 aq6 aq7 aqpo aqpl fl:sk g:unl g:unl0 g:tap nds-gfalb p:ctm cle:nv".split(" "),
   ),
   fam: new Set(
     "c d k p ski adv ah aq ar avb bi bl bt bw bz ca cb cc cd cg ch cn ct ctm df dm ds gf hoho inf jd kz lb mz nb nw pe qz qzl rc rf sc scr sd sg sj sol sty stx tj tt tu vt wd wl xm xs zc zg zj zn zr".split(" "),

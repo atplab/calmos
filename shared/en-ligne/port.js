@@ -353,7 +353,7 @@
 
   /* ---------- avatar : photo, poisson choisi, sinon le Zeni du joueur (avatars.js), devant l'arrière-plan choisi ---------- */
   const ROUGE = () => ("undefined" != typeof FISH && FISH.find((x) => "rouge" === x.id)) || null;
-  const EAU = { a: ["#5ad6dc", "#127897"], b: ["#3f9fd0", "#173f7a"], c: ["#6cc7b0", "#1d5c63"], d: ["#2b4f8a", "#0a1530"], e: ["#3fb6d6", "#0e4f86"], f: ["#5a4fb0", "#120d3a"], po: ["#9cd4f0", "#2d5f9a"] };
+  const EAU = { a: ["#5ad6dc", "#127897"], b: ["#3f9fd0", "#173f7a"], c: ["#6cc7b0", "#1d5c63"], d: ["#2b4f8a", "#0a1530"], e: ["#3fb6d6", "#0e4f86"], f: ["#5a4fb0", "#120d3a"], h: ["#d9764f", "#5a3050"], po: ["#9cd4f0", "#2d5f9a"] };
   function avatar(uid, p, cls = "", vf) {
     const a = avSorte(p && p.av);
     let v = vf || "a";
@@ -372,7 +372,7 @@
     }
     return `<span class="pt-av${cls}" data-pv2="${v}" style="--w1:${w[0]};--w2:${w[1]}">${int}</span>`;
   }
-  const NOMAQ = { a: "Lagon", b: "Atlantide", c: "Jardin zen", d: "Grotte abyssale", e: "Récif", f: "Aquarium des étoiles", po: "Aquarium polaire" };
+  const NOMAQ = { a: "Lagon", b: "Atlantide", c: "Jardin zen", d: "Grotte abyssale", e: "Récif", f: "Aquarium des étoiles", h: "Mangrove", po: "Aquarium polaire" };
   function fondDe(p) {
     try {
       return pjFond(p) || "a";
@@ -917,7 +917,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     h += `<div class="pt-mact"><button class="pt-wh pt-mann" data-a="pfEdX">Annuler</button><button class="pt-gal pt-mok" data-a="ptMok"${SO.can ? "" : " disabled"}>Enregistrer</button></div>`;
     return `<div class="pt-corps pt-pf pt-mod2">${h}</div>`;
   }
-  const COURTAQ = { a: "Lagon", b: "Atlantide", c: "Zen", d: "Abysses", e: "Récif", f: "Étoiles", po: "Polaire" };
+  const COURTAQ = { a: "Lagon", b: "Atlantide", c: "Zen", d: "Abysses", e: "Récif", f: "Étoiles", h: "Mangrove", po: "Polaire" };
   /* la photo choisie va dans le brouillon tant que l'éditeur est ouvert */
   const _setAv = window.socSetAv;
   window.socSetAv = socSetAv = function (k, v) {

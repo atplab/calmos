@@ -15,17 +15,19 @@
     d: { id: "abysses", n: "Grotte abyssale", f: 15, d: 52, mu: { E: 0.46, tr: -7 } },
     e: { id: "recif", n: "Grand récif", f: 16, d: 60, mu: { E: 0.27, tr: 4 } },
     f: { id: "etoiles", n: "Aquarium des étoiles", f: 18, d: 75, mu: { E: 0.37, tr: 7, pent: 1 } },
+    h: { id: "mangrove", n: "Mangrove", f: 19, d: 82, mu: { E: 0.4, tr: 2, pent: 1 } },
     po: { id: "polaire", n: "Aquarium polaire", f: 12, d: 40, mu: { E: 0.33, tr: 5 } },
   };
   /* décors de chaque thème (harmonie) ; un décor n'appartient qu'à un thème. Décors des niveaux 1–50 et des paliers :
-     niveaux-xp.js ; les niveaux 51 et suivants compléteront ces listes jusqu'à 20 par thème (Étoiles d'abord). */
+     niveaux-xp.js. La Mangrove n'a pas encore de décors à elle (paliers 61 et suivants). */
   const HARM = {
     lagon: ["algues", "rocher", "coquillage", "bulleur", "herbier", "benitier", "oursins", "cocotier", "pirogue", "varech", "masque", "paillote", "phare"],
     atlantide: ["arche", "lucioles", "statue", "epave", "ruines", "ancre", "coffre", "chateau", "amphores", "mosaique"],
     zen: ["lanterne", "lampions", "pontonpeche", "portique", "bambous", "lotus", "cairn", "ratisse", "pagode", "grenouille", "cerisier", "bascule", "koinobori", "the"],
     abysses: ["meduse", "roseaulum", "coffremarais", "cheminee", "tubicoles", "champis", "eponge", "cristaux", "plumes", "ammonite", "geode", "phospho", "bathysphere", "fossile"],
     recif: ["corail", "etoile", "grotterec", "gorgone", "cerveau", "acropora", "tubes", "mous", "patate", "herbtortue", "bouee", "panneau", "lavage", "repaire", "hydravion", "ronde", "immeuble", "baleine"],
-    etoiles: ["fusee", "meteorite", "luneglace"],
+    etoiles: ["fusee", "meteorite", "luneglace", "reverbere", "telescope", "tournelunes", "soucoupe", "cratere", "rover", "cactus", "planetaire", "banc", "serre", "etoiletombee", "puits", "satellite", "balancoire", "cadran", "planetepot", "observatoire", "cerfvolant", "arbretoiles", "grandeourse"],
+    mangrove: [],
     polaire: ["pglace", "psapin", "pgrotte", "bonhomme", "igloo", "glace", "cristal", "patinoire"],
   };
   WATER.push(
@@ -34,6 +36,7 @@
     { id: "abysses", n: "Grotte abyssale", p: 0, c1: "#25508c", c2: "#030a20", th: 1 },
     { id: "recif", n: "Grand récif", p: 0, c1: "#43d2ec", c2: "#0a5e94", th: 1 },
     { id: "etoiles", n: "Aquarium des étoiles", p: 0, c1: "#5b47b2", c2: "#0a0630", sd: "Poussière d’étoile", th: 1 },
+    { id: "mangrove", n: "Mangrove", p: 0, c1: "#d9764f", c2: "#5a3050", th: 1 },
   );
   /* eau de l'aquarium Polaire : plus profonde que l'ancien fond nordique (calques 2D et 3D accordés) */
   Object.assign(WATER.find((w) => w.id === "polaire") || {}, { c1: "#68b4e2", c2: "#154c80" });

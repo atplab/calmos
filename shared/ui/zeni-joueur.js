@@ -233,7 +233,7 @@ const ZJ = (() => {
     const e = espece(id);
     if (!e) return false;
     if (e.pk && window.aqPkHas && aqPkHas(e.pk)) return true;
-    return ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"].some((k) => {
+    return ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aq7", "aqpo"].some((k) => {
       const q = st.get(k, null);
       return !!(q && q.f && q.f[id]);
     });

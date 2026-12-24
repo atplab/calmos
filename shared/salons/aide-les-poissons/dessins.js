@@ -191,7 +191,7 @@
 
   /* ---------- les poissons du joueur ---------- */
   const INVITES = ["clown", "chirurgien", "papillon", "neon", "perroquet"],
-    CLES = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"];
+    CLES = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aq7", "aqpo"];
   /* [{ id, nom }] : ceux qui nagent dans ses aquariums d'abord, puis ceux en réserve ; une espèce une seule fois */
   function mesPoissons() {
     const L = [];

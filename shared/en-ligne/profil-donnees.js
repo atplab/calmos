@@ -112,7 +112,7 @@
   };
 
   /* aquariums ouverts */
-  const AQV = ["a", "b", "c", "d", "e", "f", "po"];
+  const AQV = ["a", "b", "c", "d", "e", "f", "h", "po"];
   window.pjAqs = function () {
     if (!window.AQJ) return [];
     const J = AQJ,

@@ -157,6 +157,7 @@
     abysses: ["d", "des Abysses", "Abysses"],
     recif: ["e", "du Grand récif", "Grand récif"],
     etoiles: ["f", "de l’Aquarium des étoiles", "Étoiles"],
+    mangrove: ["h", "de la Mangrove", "Mangrove"],
     polaire: ["po", "de l’aquarium Polaire", "Polaire"],
   };
   const BOITE =

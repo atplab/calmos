@@ -303,7 +303,7 @@
     return pris;
   }
   // Couleur du cadeau d'un niveau d'aquarium : un seul, le plus beau.
-  const couleurAq = (l) => (l === 50 ? "o" : l % 10 === 0 ? "m" : l % 5 === 0 ? "b" : "v");
+  const couleurAq = (l) => (l >= 50 && l % 10 === 0 ? "o" : l % 10 === 0 ? "m" : l % 5 === 0 ? "b" : "v");
   // Bouteilles des niveaux d'aquarium atteints depuis la dernière fois (1er appel = rien, on note le niveau).
   function aquarium(e, L, opt = {}) {
     if (!(L > 0)) return [];

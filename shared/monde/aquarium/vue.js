@@ -12,7 +12,7 @@
 (() => {
   if (typeof tankHTML !== "function") return;
   /* tailles des bassins (largeur × hauteur, en écrans) ; toujours carrées depuis v1784 ; hausse divisée par 2 en v2007 (demandé) */
-  const TAILLES = { a: [1, 1], b: [1.1, 1.1], c: [1.2, 1.2], d: [1.3, 1.3], e: [1.4, 1.4], f: [1.5, 1.5], po: [1.25, 1.25] },
+  const TAILLES = { a: [1, 1], b: [1.1, 1.1], c: [1.2, 1.2], d: [1.3, 1.3], e: [1.4, 1.4], f: [1.5, 1.5], h: [1.6, 1.6], po: [1.25, 1.25] },
     ETATS = {},
     calme = () => document.body.classList.contains("calm");
   const mode = () => (typeof window.AQMD === "function" ? AQMD() : "a"),

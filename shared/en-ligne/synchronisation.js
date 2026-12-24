@@ -17,11 +17,12 @@ const Sy = {
   done: "",
   cp: "",
 };
-/* aquariums 4 à 6 et Polaire (refonte étape 4) : champ synchronisé → clé locale */
+/* aquariums 4 à 7 et Polaire (refonte étape 4) : champ synchronisé → clé locale */
 const SYAQX = [
   ["a4", "aq4"],
   ["a5", "aq5"],
   ["a6", "aq6"],
+  ["a7", "aq7"],
   ["ap", "aqpo"],
 ];
 let quiet = !1;
@@ -807,7 +808,7 @@ function syncHTML() {
 ((onSet = (e) => {
   if (quiet) return;
   KX.touch(e);
-  (/^(fl|c:|k:|aq$|aq2$|aq3$|aq4$|aq5$|aq6$|aqpo$|fav$|wd$|sty$|pe:seen$|ct:e$)/.test(e) || kxType(e)) && schedulePush();
+  (/^(fl|c:|k:|aq$|aq2$|aq3$|aq4$|aq5$|aq6$|aq7$|aqpo$|fav$|wd$|sty$|pe:seen$|ct:e$)/.test(e) || kxType(e)) && schedulePush();
 }),
   Object.assign(act, {
     fbIn: () => window.__fb && window.__fb.open(),

@@ -235,7 +235,7 @@
     const P = PKS[k];
     if (!P || has(k)) return;
     st.set("pk:" + k, 1);
-    ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aqpo"].forEach((K) => {
+    ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aq7", "aqpo"].forEach((K) => {
       const e = st.get(K, null);
       e && e.f && (fill(e), st.set(K, e));
     });
