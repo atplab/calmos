@@ -6,7 +6,7 @@
    et sa variante de visite (f.vToc, f.vLire, f.vAdieu). */
 {
   const E = AQ3.especes;
-  const { memo, ease, poisson, UU, bouche, nage, cercler, pivot, toonM, matS, sph, volants, ding, tube, solZ, fond, surf, BULLE_T, SABLE_T, NOEL_T } = AQ3.outils;
+  const { memo, ease, poisson, UU, bouche, nage, cercler, pivot, toonM, matS, sph, volants, ding, tube, solZ, fond, surf, BULLE_T, SABLE_T } = AQ3.outils;
   const moins = (v, dt) => Math.max(0, v - dt);
   const COUL = "#include <color_fragment>\n";
 
@@ -207,6 +207,39 @@
     m.customProgramCacheKey = () => pk() + "sable";
   };
 
+  /* flocon et étincelle : blanc jusqu'au bout des traits (pas de bord gris) */
+  const NEIGE_T = memo((K) =>
+    K.tex(64, 64, (g) => {
+      g.fillStyle = "rgba(255,255,255,.012)";
+      g.fillRect(0, 0, 64, 64);
+      g.strokeStyle = "#fff";
+      g.lineWidth = 5;
+      g.lineCap = "round";
+      g.translate(32, 32);
+      for (let i = 0; i < 6; i++) {
+        g.rotate(Math.PI / 3);
+        g.beginPath();
+        [[0, 0, 0, -27], [0, -15, -8, -22], [0, -15, 8, -22]].forEach(([a, b, c, d]) => (g.moveTo(a, b), g.lineTo(c, d)));
+        g.stroke();
+      }
+    }),
+  );
+  const ETINC_T = memo((K) =>
+    K.tex(64, 64, (g) => {
+      const r = g.createRadialGradient(32, 32, 1, 32, 32, 31);
+      r.addColorStop(0, "rgba(255,250,225,.95)");
+      r.addColorStop(0.18, "rgba(255,240,190,.45)");
+      r.addColorStop(1, "rgba(255,236,180,0)");
+      g.fillStyle = r;
+      g.fillRect(0, 0, 64, 64);
+      g.fillStyle = "#fffdf2";
+      g.beginPath();
+      g.moveTo(32, 3);
+      [[34, 30, 61, 32], [34, 34, 32, 61], [30, 34, 3, 32], [30, 30, 32, 3]].forEach((q) => g.quadraticCurveTo(...q));
+      g.fill();
+    }),
+  );
+
   /* =====================================================================================
      RASBORA GALAXIE (palier 51) — petit banc de trois : dos doré, flancs bleu nuit à points crème, nageoires
      rouges à bandes noires. Repos : ses étoiles s'allument une à une pendant que le banc tourne autour de lui.
@@ -219,8 +252,10 @@
       fond: "#7a5a3a",
       code: `float lm=dot(diffuseColor.rgb,vec3(0.34));float pt=smoothstep(0.42,0.7,lm)*(1.0-smoothstep(0.24,0.32,vP.x));
 float ph=h3(floor(vec3(vP.x*24.0,vP.y*24.0,sign(vP.z)*3.0)));
-diffuseColor.rgb+=pt*uL*pow(0.5+0.5*sin(uT*0.9+ph*44.0),2.0)*vec3(1.3,1.1,0.7);
-diffuseColor.rgb*=1.0+0.25*uL*(1.0-pt)*(1.0-smoothstep(0.1,0.3,vP.x));`,
+float fl=1.0-smoothstep(0.16,0.34,vP.x);
+diffuseColor.rgb*=1.0-0.6*min(1.0,uL)*fl*(1.0-pt);
+diffuseColor.rgb*=1.0-min(1.0,uL)*pt*0.75*(1.0-pow(0.5+0.5*sin(uT*0.7+ph*44.0),1.5));
+diffuseColor.rgb+=pt*uL*pow(0.5+0.5*sin(uT*0.7+ph*44.0),3.0)*vec3(1.6,1.4,0.9);`,
     });
     R.FINS = [nag(K, R, "queue", [2, 12, 18, 30], [18, 27]), nag(K, R, "dors", [26, 3, 21, 20], [38, 19]), nag(K, R, "anal", [23, 28, 22, 22], [36, 34])];
     R.PEC = nag(K, R, "pec", [54, 33, 13, 9], [64.6, 35.2], { pv: 1, W: 256, H: 256, nx: 6, ny: 4 });
@@ -234,7 +269,14 @@ diffuseColor.rgb*=1.0+0.25*uL*(1.0-pt)*(1.0-smoothstep(0.1,0.3,vP.x));`,
     const base = rnd(0.36, 0.42);
     const f = { g, U, eyes, spd: base, emo: [0.3, 0.45], bouche: 0.3, avant: 0.68, bec: [0.68, -0.05, 0], ancH: 0.5 };
     K.hitOn(m.body, f);
-    let t = 0, ciel = 0, ec = 0, pir = 0, crq = 0, mot = 0, file = 0;
+    const vol = volants(K);
+    f.dispose = () => vol.vider();
+    /* une étoile s'allume sur son flanc et se détache un instant */
+    const etoile = (v = 0.12, s = rnd(0.12, 0.2)) => {
+      const sd = Math.cos(f.yaw) >= 0 ? 1 : -1, a = rnd(0, TAU);
+      vol.add(ETINC_T(K), f.g.localToWorld(new K.V3(rnd(-0.6, 0.15), rnd(-0.14, 0.18), sd * 0.16)), new K.V3(Math.cos(a) * v, Math.abs(Math.sin(a)) * v + 0.05, 0), s, rnd(0.7, 1.1), rnd(-0.6, 0.6));
+    };
+    let t = 0, ciel = 0, ec = 0, pir = 0, crq = 0, mot = 0, file = 0, na = 0;
     /* le meneur entraîne ses amis : leurs étoiles répondent, l'une après l'autre */
     f.scintille = (d) => (ec = 1.6 + d);
     const banc = () => (f.banc || []).forEach((c, i) => c.scintille && c.scintille(0.25 * (i + 1)));
@@ -258,11 +300,13 @@ diffuseColor.rgb*=1.0+0.25*uL*(1.0-pt)*(1.0-smoothstep(0.1,0.3,vP.x));`,
         f.busy = ciel;
         f.vel.multiplyScalar(Math.exp(-dt * 1.6));
         L = Math.max(L, 1.1 * bump(1 - ciel / 6, 0, 1));
+        if ((na -= dt) < 0 && ciel > 0.8) (na = 0.34), etoile();
         o.r = 0.18 * Math.sin(t * 1.4) * bump(1 - ciel / 6, 0, 1);
       }
       if (ec > 0) {
         ec = moins(ec, dt);
         L = Math.max(L, 1.7 * bump(1 - Math.min(1, ec / 1.6), 0, 1));
+        if (ec < 1.6 && ec > 0.9 && (na -= dt) < 0) (na = 0.07), etoile(0.55, rnd(0.14, 0.24));
       }
       if (pir > 0) (pir = moins(pir, dt)), (o.r = TAU * ease(1 - pir / 0.8)), (L = Math.max(L, 0.8));
       crq = moins(crq, dt);
@@ -271,6 +315,7 @@ diffuseColor.rgb*=1.0+0.25*uL*(1.0-pt)*(1.0-smoothstep(0.1,0.3,vP.x));`,
       mo.scale.set(0.016, 0.013 + (crq > 0 ? 0.014 * Math.abs(Math.sin(t * 22)) : 0), 0.034);
       pecs.forEach((p, i) => (p.rotation.y = (i ? -1 : 1) * (0.75 + 0.3 * Math.sin(t * 11 + i))));
       pels.forEach((p, i) => (p.rotation.x = (i ? -1 : 1) * (0.12 + 0.08 * Math.sin(t * 2 + i))));
+      vol.upd(dt);
       poser(K, f, dt, 1.12, o);
     };
     K.place(f, rnd(0.5, 0.55), 1.7, 0.6);
@@ -313,7 +358,7 @@ diffuseColor.rgb*=1.0+0.25*uL*(1.0-pt)*(1.0-smoothstep(0.1,0.3,vP.x));`,
       g.add(s);
       return s;
     });
-    const CJ = new T.Color("#ffb35a").convertSRGBToLinear(), CN = new T.Color("#6ff0cc").convertSRGBToLinear();
+    const CJ = new T.Color("#ff9a3a").convertSRGBToLinear(), CN = new T.Color("#6ff0cc").convertSRGBToLinear();
     const f = { g, U, eyes, spd: rnd(0.22, 0.26), emo: [0.25, 0.75], bouche: 0.4, avant: 0.62, bec: [0.62, -0.05, 0], ancH: 0.72 };
     K.hitOn(m.body, f);
     let t = 0, phare = 0, dres = 0, flash = 0, crq = 0, mot = 0, ad = 0, k = 0, lu = 0;
@@ -354,7 +399,7 @@ diffuseColor.rgb*=1.0+0.25*uL*(1.0-pt)*(1.0-smoothstep(0.1,0.3,vP.x));`,
         if (f.vis.ph === "dep") L = Math.max(L, (0.5 + 0.5 * Math.sin(t * 16)) * (1 - ad));
       }
       lu += (L - lu) * Math.min(1, dt * 9);
-      lampe.forEach((s) => (s.material.color.lerpColors(CJ, CN, nuit ? 1 : 0), (s.material.opacity = Math.min(1, lu)), s.scale.setScalar(0.16 + 0.26 * lu)));
+      lampe.forEach((s) => (s.material.color.lerpColors(CJ, CN, nuit ? 1 : 0), (s.material.opacity = Math.min(1, lu)), s.scale.setScalar(0.2 + 0.42 * lu)));
       mo.scale.set(0.02, 0.014 + (crq > 0 ? 0.018 * Math.abs(Math.sin(t * 18)) : 0), 0.05);
       pecs.forEach((p, i) => (p.rotation.y = (i ? -1 : 1) * (0.6 + 0.35 * Math.sin(t * 9 + i))));
       poser(K, f, dt, 1.2, o);
@@ -375,10 +420,12 @@ diffuseColor.rgb*=1.0+0.25*uL*(1.0-pt)*(1.0-smoothstep(0.1,0.3,vP.x));`,
     R.FINS = [nag(K, R, "queue", [3, 22, 20, 21], [20, 32]), nag(K, R, "dors", [23, 11, 20, 18], [34, 24]), nag(K, R, "dors1", [39, 7, 12, 15], [46, 17]), nag(K, R, "anal", [24, 36, 22, 13], [36, 41])];
     R.PEC = nag(K, R, "pec", [32, 27, 30, 23], [58.4, 32], { pv: 1, nx: 10, ny: 8 });
     R.BOSSE_G = sph(K, 0.1, 0.075, 0.085, 0, 0, 0, 22, 14);
-    R.bosM = matS(K, 0xffffff, "bosUrano", COUL + "vec3 c=mix(vec3(0.6,0.46,0.32),vec3(0.46,0.33,0.21),smoothstep(-0.02,0.06,vS.y));diffuseColor.rgb=pow(c,vec3(2.2));");
+    R.bosse = () => matS(K, 0xffffff, "bosUrano", COUL + "vec3 c=mix(vec3(0.6,0.46,0.32),vec3(0.46,0.33,0.21),smoothstep(-0.02,0.06,vS.y));diffuseColor.rgb=pow(c,vec3(2.2));");
     R.ECL_T = K.tex(64, 64, (g) => {
-      g.strokeStyle = "rgba(255,246,170,.95)";
-      g.lineWidth = 5;
+      g.fillStyle = "rgba(255,240,140,.012)";
+      g.fillRect(0, 0, 64, 64);
+      g.strokeStyle = "#fff3a0";
+      g.lineWidth = 9;
       g.lineJoin = g.lineCap = "round";
       g.beginPath();
       [[34, 5], [20, 27], [36, 31], [24, 58]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
@@ -393,9 +440,11 @@ diffuseColor.rgb*=1.0+0.25*uL*(1.0-pt)*(1.0-smoothstep(0.1,0.3,vP.x));`,
     const pecs = paire(K, R, g, U, R.PEC, 0.95, 0.03);
     [m.bm, ...m.fins.map((x) => x.material), ...pecs.map((p) => p.m.material)].forEach((x) => coupe(x, U));
     /* yeux dans leurs bosses, tournés vers le haut */
+    const bosM = R.bosse();
+    coupe(bosM, U);
     const ey = Y(R, 12.4), oeils = [1, -1].map((sd) => {
       const p = pivot(K, g, X(R, 67), ey, sd * 0.13);
-      p.add(new T.Mesh(R.BOSSE_G, R.bosM));
+      p.add(new T.Mesh(R.BOSSE_G, bosM));
       p.rotation.x = -sd * 0.75;
       return p;
     });
@@ -441,9 +490,11 @@ diffuseColor.rgb*=1.0+0.25*uL*(1.0-pt)*(1.0-smoothstep(0.1,0.3,vP.x));`,
         if (q > 0.12 && ep < 2) (ep = 2), sable(10);
         if (enf < 0.8 && ep < 3) (ep = 3), sable(12);
         if (k > 0.95) reg = 0.55 * Math.sign(Math.sin(t * 0.9)) * Math.min(1, Math.abs(Math.sin(t * 0.9)) * 6);
-        o.y += (sol + 0.05 - (ey + 0.02) * f.sc - (f.pos.y + o.y)) * k;
+        o.y += (sol + 0.055 - (ey + 0.02) * f.sc - (f.pos.y + o.y)) * k;
         o.kp = 0;
       }
+      /* nageoires du dos et queue couchées : seuls les yeux dépassent */
+      m.fins.forEach((x) => (x.scale.y = 1 - 0.75 * k));
       U.uS.value = k > 0.02 ? sol - 0.02 : -99;
       if (ch > 0) {
         /* toucher : décharge électrique */
@@ -454,7 +505,7 @@ diffuseColor.rgb*=1.0+0.25*uL*(1.0-pt)*(1.0-smoothstep(0.1,0.3,vP.x));`,
         while (ce < n) {
           ce++;
           const a = rnd(0, Math.PI), p = f.g.localToWorld(new V3(0.35 + 0.5 * Math.cos(a), 0.28 + 0.32 * Math.sin(a), rnd(-0.2, 0.35)));
-          vol.add(R.ECL_T, p, new V3(Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0), rnd(0.16, 0.26), 0.45, rnd(-3, 3));
+          vol.add(R.ECL_T, p, new V3(Math.cos(a) * 0.4, Math.sin(a) * 0.4, 0), rnd(0.24, 0.36), 0.5, rnd(-3, 3));
         }
       }
       if (saut > 0) {
@@ -640,7 +691,7 @@ diffuseColor.rgb+=nac*(0.07*sin(irn*9.0+vP.x*14.0+vec3(0.0,2.1,4.2))+uL*vec3(0.4
     ann.position.set(X(R, 27.6), 0, 0);
     g.add(ann);
     const eyes = yeux(K, R, g, 70.6, 23.6, 0xf0c04a), mo = bouche(K, g, 0x16337a, X(R, 78.4), Y(R, 28.8));
-    const vol = volants(K), FL = NOEL_T(K).flocon;
+    const vol = volants(K), FL = NEIGE_T(K);
     const f = { g, U, eyes, spd: rnd(0.28, 0.33), emo: [0.3, 0.7], bouche: 0.4, avant: 0.68, bec: [0.68, -0.02, 0], ancH: 0.68 };
     K.hitOn(m.body, f);
     f.dispose = () => vol.vider();
@@ -671,7 +722,7 @@ diffuseColor.rgb+=nac*(0.07*sin(irn*9.0+vP.x*14.0+vec3(0.0,2.1,4.2))+uL*vec3(0.4
         nei = moins(nei, dt);
         f.busy = nei;
         na -= dt;
-        if (na < 0 && nei > 1.6) (na = 0.16), flocon(new V3(f.pos.x + rnd(-0.9, 0.9) + f.vel.x, f.pos.y + rnd(0.65, 0.95), f.pos.z + rnd(-0.3, 0.4)), new V3(rnd(-0.12, 0.12), rnd(-0.42, -0.26), 0));
+        if (na < 0 && nei > 1.6) (na = 0.16), flocon(new V3(f.pos.x + rnd(-0.9, 0.9) + f.vel.x, f.pos.y + rnd(0.65, 0.95), f.pos.z + rnd(-0.3, 0.4)), new V3(rnd(-0.2, 0.2), rnd(-1.15, -0.75), 0), rnd(0.07, 0.14), rnd(2.6, 3.4));
         const q = 1 - nei / NEI;
         L = 0.55 * bump(q, 0, 1);
         O = 0.5 * bump(q, 0, 1);
@@ -1027,8 +1078,23 @@ diffuseColor.rgb+=pl*(0.2+uL*0.6)*mix(vec3(0.0,0.6,0.7),vec3(0.3,0.9,0.6),irb)*(
     R.BOUT_G = new T.SphereGeometry(1, 14, 10).scale(0.045, 0.026, 0.026);
     return R;
   });
+  /* le ruban serpente aussi de haut en bas : même courbe pour la peau, la crête et ce qui tient à la tête */
+  const houle = (m, U) => {
+    const prev = m.onBeforeCompile, pk = m.customProgramCacheKey.bind(m);
+    m.onBeforeCompile = (s, r) => {
+      prev.call(m, s, r);
+      s.uniforms.uY = U.uY;
+      s.uniforms.uH = U.uH;
+      s.vertexShader = "uniform float uY;\nuniform float uH;\n" + s.vertexShader.replace("#include <project_vertex>", "transformed.y+=uY*(0.3+0.7*smoothstep(0.9,-0.4,position.x))*sin(uH-2.7*(1.0-position.x));\n#include <project_vertex>");
+    };
+    m.customProgramCacheKey = () => pk() + "houle";
+  };
   E.regalec = (K) => {
-    const { T, V3, rnd, TAU, bump, B } = K, R = regalecP(K), U = UU(K), m = monter(K, R, U, "0.9,0.97,1.0", "0.4"), g = m.g;
+    const { T, V3, rnd, TAU, bump, B } = K, R = regalecP(K), U = UU(K);
+    U.uY = { value: 0.12 };
+    U.uH = { value: rnd(0, 6) };
+    const m = monter(K, R, U, "0.9,0.97,1.0", "0.4"), g = m.g;
+    [m.bm, m.fins[0].material].forEach((x) => houle(x, U));
     const brin = (o, x, y, z) => {
       const p = pivot(K, g, x, y, z), b = new T.Mesh(R.BOUT_G, R.boM);
       b.position.set(...o.p);
@@ -1038,6 +1104,7 @@ diffuseColor.rgb+=pl*(0.2+uL*0.6)*mix(vec3(0.0,0.6,0.7),vec3(0.3,0.9,0.6),irb)*(
     const plu = R.PLU.map((o, i) => brin(o, X(R, 104.5 + i * 2.2), Y(R, 21), 0));
     const fil = [1, -1].map((sd) => brin(R.FIL, X(R, 106), Y(R, 32), sd * 0.05));
     const eyes = yeux(K, R, g, 111.4, 25.4, 0xa8c4d8, -0.02);
+    const y0 = { e: eyes[0].g.position.y, p: Y(R, 21), f: Y(R, 32) };
     const f = { g, U, eyes, spd: rnd(0.24, 0.28), emo: [0.6, 0.5], bouche: 0.6, avant: 0.88, bec: [0.85, 0.0, 0], mord: 0.24, ancH: 0.7 };
     K.hitOn(m.body, f);
     const DEB = 10;
@@ -1055,7 +1122,7 @@ diffuseColor.rgb+=pl*(0.2+uL*0.6)*mix(vec3(0.0,0.6,0.7),vec3(0.3,0.9,0.6),irb)*(
       nage(K, f, dt, 1.1, 0.75);
       U.uA.value = 0.075 + Math.min(0.05, f.vel.length() * 0.08);
       const o = { kp: 0.8, kb: 0.6 };
-      let O = 0.1, L = 0, W = U.uW.value;
+      let O = 0.1, L = 0, W = U.uW.value, S = 0.12;
       off.set(0, 0, 0);
       if (f.vis || f.mange) deb = Math.min(deb, 0.8);
       if (deb > 0) {
@@ -1068,6 +1135,7 @@ diffuseColor.rgb+=pl*(0.2+uL*0.6)*mix(vec3(0.0,0.6,0.7),vec3(0.3,0.9,0.6),irb)*(
         /* le milieu du ruban reste au milieu de l'eau */
         off.y = ((B.y0 + B.y1) / 2 + 0.55 - f.pos.y) * q + 0.05 * q * Math.sin(t * 0.7);
         U.uA.value *= 1 - 0.62 * q;
+        S = 0.12 - 0.075 * q;
         O = 0.35 * q;
       }
       if (ecl > 0) {
@@ -1085,7 +1153,7 @@ diffuseColor.rgb+=pl*(0.2+uL*0.6)*mix(vec3(0.0,0.6,0.7),vec3(0.3,0.9,0.6),irb)*(
         off.x += Math.cos(f.yaw) * Math.sin(a) * r;
         off.y += (1 - Math.cos(a)) * r;
         off.z -= Math.sin(f.yaw) * Math.sin(a) * r;
-        U.uA.value *= 1.2;
+        S = 0.12 + 0.1 * bump(1 - bou / 2.2, 0, 1);
       }
       crq = moins(crq, dt);
       if (f.vis) {
@@ -1096,13 +1164,19 @@ diffuseColor.rgb+=pl*(0.2+uL*0.6)*mix(vec3(0.0,0.6,0.7),vec3(0.3,0.9,0.6),irb)*(
       U.uL.value += (L - U.uL.value) * Math.min(1, dt * 7);
       k += (O - k) * Math.min(1, dt * 5);
       /* la tête suit la même onde que le ruban : plumes et filaments restent attachés */
+      U.uY.value += (S - U.uY.value) * Math.min(1, dt * 3);
+      U.uH.value += dt * (1.1 + f.vel.length() * 3);
+      const yy = (x) => U.uY.value * (0.3 + 0.7 * T.MathUtils.smoothstep(0.9 - x, 0, 1.3)) * Math.sin(U.uH.value - 2.7 * (1 - x));
+      eyes.forEach((e) => (e.g.position.y = y0.e + yy(e.g.position.x)));
       const zz = (x) => U.uA.value * Math.pow((1 - x) * 0.5, 2) * Math.sin(U.uT.value - 2.3 * (1 - x));
       plu.forEach((p, i) => {
         p.position.z = zz(p.position.x);
+        p.position.y = y0.p + yy(p.position.x);
         p.rotation.set(0.1 * Math.sin(t * 1.1 + i) + (i - 1) * 0.3 * k, 0, 0.62 - 0.4 * k - (i - 1) * 0.3 * k + 0.07 * Math.sin(t * 1.4 + i * 0.8));
       });
       fil.forEach((p, i) => {
         p.position.z = (i ? -0.05 : 0.05) + zz(p.position.x);
+        p.position.y = y0.f + yy(p.position.x);
         p.rotation.set((i ? 1 : -1) * (0.14 + 0.1 * Math.sin(t * 0.9 + i)), 0, -0.25 + 0.16 * Math.sin(t * 1.0 + i * 0.7) - f.vel.length() * 0.6);
       });
       poser(K, f, dt, 0.72, o);
@@ -1223,7 +1297,12 @@ diffuseColor.rgb+=pl*(0.2+uL*0.6)*mix(vec3(0.0,0.6,0.7),vec3(0.3,0.9,0.6),irb)*(
       vol.upd(dt);
       o.p = (o.p || 0) + 0.035 * Math.sin(t * w - 1) * ferm;
       poser(K, f, dt, 0.82, o);
-      if (ferm < 0.5) f.eyes.forEach((e) => (e.g.scale.y = 0.82 * 0.14));
+      /* paupières closes : un simple trait, sans reflet */
+      const dort = ferm < 0.5;
+      f.eyes.forEach((e) => {
+        dort && (e.g.scale.y = 0.82 * 0.16);
+        e.g.children[1].visible = e.g.children[2].visible = !dort;
+      });
     };
     K.place(f, rnd(0.98, 1.05), 2.3, 1.0);
     return f;

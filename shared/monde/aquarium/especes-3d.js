@@ -10204,5 +10204,5 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
     return f;
   };
   /* boîte à outils partagée avec especes-etoiles-3d.js (paliers 51 à 60) */
-  AQ3.outils = { memo, ease, poisson, UU, bouche, nage, cercler, pivot, toonM, matS, sph, volants, ding, tube, solZ, fond, surf, BULLE_T, SABLE_T, NOEL_T };
+  AQ3.outils = { memo, ease, poisson, UU, bouche, nage, cercler, pivot, toonM, matS, sph, volants, ding, tube, solZ, fond, surf, BULLE_T, SABLE_T };
 }
