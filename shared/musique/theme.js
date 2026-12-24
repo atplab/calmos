@@ -1,4 +1,5 @@
-function theme(e, t) {
+// m : jeu d'Aide les poissons montré par le lobby (sa musique, sans les couleurs du jeu)
+function theme(e, t, m) {
   const a = xmAll();
   (m3Mus(PLK && !PLPA ? "match3" === PLK : "match3" === e && !t && !a),
     ttMus(PLK && !PLPA ? "tetris" === PLK : "tetris" === e && !t && !a),
@@ -22,9 +23,7 @@ function theme(e, t) {
     "function" == typeof zcMus && zcMus(PLK && !PLPA ? "crabes" === PLK : "crabes" === e && !t && !a),
     "function" == typeof rcMus && rcMus(PLK && !PLPA ? "ricochets" === PLK : "ricochets" === e && !t && !a),
     "function" == typeof cnlMus && cnlMus(PLK && !PLPA ? "canal" === PLK : "canal" === e && !t && !a),
-    "function" == typeof tuyMus && tuyMus(PLK && !PLPA ? "tuyaux" === PLK : "tuyaux" === e && !t && !a),
-    "function" == typeof fmyMus && fmyMus(PLK && !PLPA ? "familles" === PLK : "familles" === e && !t && !a),
-    "function" == typeof vsnMus && vsnMus(PLK && !PLPA ? "voisins" === PLK : "voisins" === e && !t && !a),
+    "object" == typeof APLM && APLM.theme(t || a ? null : e || m),
     "function" == typeof nbMus && nbMus(PLK && !PLPA ? "neige" === PLK : "neige" === e && !t),
     "function" == typeof bzMus && bzMus(PLK && !PLPA ? "bulles" === PLK : "bulles" === e && !t && !a),
     "function" == typeof qzMus && qzMus(PLK && !PLPA ? "quiz" === PLK : "quiz" === e && !t && !a),

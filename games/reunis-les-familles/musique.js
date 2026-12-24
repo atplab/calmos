@@ -1,7 +1,7 @@
 // Réunis les familles : « D'un bocal à l'autre ». Valse en sol, 104 à la noire. La clarinette chante seule, la flûte la rejoint, les petits
 // (kalimba, cordes pincées) sautent d'un bocal à l'autre, et toute la famille finit réunie sur le même air.
 // Musique jouée par le code avec quelques vraies notes enregistrées. Moteur, fond et sons : shared/salons/aide-les-poissons/musique.js.
-// fmyMu (on, set, vol) et fmyMus(on), branchés dans theme(), apply() et le lecteur de musique, comme cnlMu.
+// fmyMu (on, set, vol) : choisie par APLM.theme (theme() et le lobby), dosée par apply() ; fmyMus(on) pour le lecteur de musique.
 var fmyMu = APLM.jeu("familles", (({ lire, acc, etale, quinte, ARC }) => {
   const K = acc({
       G: "G2 D3 B3 D4 G4",

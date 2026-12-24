@@ -38066,8 +38066,8 @@ Object.assign(LANGUES.en.mots, {
     "Games page: the categories are better organized. Help the fish and Boats are together, and so are Arcade and Game room.",
   "Page Jeux : Aide les poissons est maintenant dans les catégories. Touche-la et ses trois jeux s’ouvrent juste dessous.":
     "Games page: Help the fish is now in the categories. Tap it and its three games open right below.",
-  "Aide les poissons a sa musique : une pour chaque jeu, douce, avec de vrais instruments. Tu peux aussi les écouter dans le lecteur de musique.":
-    "Help the fish has its own music: a gentle one for each game, with real instruments. You can also listen to them in the music player.",
+  "Aide les poissons a sa musique : une pour chaque jeu, douce, avec de vrais instruments. Elle commence dès le lobby, et tu peux aussi l’écouter dans le lecteur de musique.":
+    "Help the fish has its own music: a gentle one for each game, with real instruments. It starts right in the lobby, and you can also listen to it in the music player.",
   "Trois nouveaux jeux dans Jeux, Aide les poissons : Pose les tuyaux, Réunis les familles et Bons voisins ! Des niveaux à l’infini, au calme, avec tes propres poissons.":
     "Three new games in Games, Help the fish: Lay the pipes, Reunite the families and Good neighbors! Endless calm levels, with your own fish.",
 });
@@ -119758,7 +119758,8 @@ var bsMu = {
   },
 };
 
-function theme(e, t) {
+// m : jeu d'Aide les poissons montré par le lobby (sa musique, sans les couleurs du jeu)
+function theme(e, t, m) {
   const a = xmAll();
   (m3Mus(PLK && !PLPA ? "match3" === PLK : "match3" === e && !t && !a),
     ttMus(PLK && !PLPA ? "tetris" === PLK : "tetris" === e && !t && !a),
@@ -119782,9 +119783,7 @@ function theme(e, t) {
     "function" == typeof zcMus && zcMus(PLK && !PLPA ? "crabes" === PLK : "crabes" === e && !t && !a),
     "function" == typeof rcMus && rcMus(PLK && !PLPA ? "ricochets" === PLK : "ricochets" === e && !t && !a),
     "function" == typeof cnlMus && cnlMus(PLK && !PLPA ? "canal" === PLK : "canal" === e && !t && !a),
-    "function" == typeof tuyMus && tuyMus(PLK && !PLPA ? "tuyaux" === PLK : "tuyaux" === e && !t && !a),
-    "function" == typeof fmyMus && fmyMus(PLK && !PLPA ? "familles" === PLK : "familles" === e && !t && !a),
-    "function" == typeof vsnMus && vsnMus(PLK && !PLPA ? "voisins" === PLK : "voisins" === e && !t && !a),
+    "object" == typeof APLM && APLM.theme(t || a ? null : e || m),
     "function" == typeof nbMus && nbMus(PLK && !PLPA ? "neige" === PLK : "neige" === e && !t),
     "function" == typeof bzMus && bzMus(PLK && !PLPA ? "bulles" === PLK : "bulles" === e && !t && !a),
     "function" == typeof qzMus && qzMus(PLK && !PLPA ? "quiz" === PLK : "quiz" === e && !t && !a),
@@ -125366,7 +125365,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2120 · gs1373";
+const APPV = "v2121 · gs1374";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -125523,11 +125522,6 @@ const plGf = plVar(
     const f = window[n];
     "function" == typeof f && f(on);
   };
-/* Aide les poissons : dans le lobby, « cur » est déjà le jeu choisi, mais sa musique ne joue qu'une fois le jeu ouvert */
-const plApl = (n) => () => (on) => {
-  const f = window[n];
-  "function" == typeof f && f(on && (!!(PLK && !PLPA) || !document.querySelector("#app .adl")));
-};
 const PLT = [
   ["pr0", "Prologue", "Le voyage de Zeni", () => stMus(0), "#ffd9a0", "#5a3a8a"],
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => [
@@ -125574,9 +125568,9 @@ const PLT = [
   ["colorie", "Pinceaux d’hiver", "Coloriage", () => cbMus, "#ffb36b", "#a23d8a"],
   ["canal", "Les eaux calmes", "Bouchons au ponton", plFn("cnlMus"), "#9fd8d0", "#2b6a7a"],
   ["ricochets", "Pierres sur l’eau", "Ricochets", plFn("rcMus"), "#a8d8f0", "#2a4a6a"],
-  ["tuyaux", "Ça coule de source", "Pose les tuyaux", plApl("tuyMus"), "#5fd3e4", "#1d6f96"],
-  ["familles", "D’un bocal à l’autre", "Réunis les familles", plApl("fmyMus"), "#8fd0ff", "#2f6fb0"],
-  ["voisins", "Côte à côte", "Bons voisins", plApl("vsnMus"), "#8ff0d8", "#1c6f93"],
+  ["tuyaux", "Ça coule de source", "Pose les tuyaux", plFn("tuyMus"), "#5fd3e4", "#1d6f96"],
+  ["familles", "D’un bocal à l’autre", "Réunis les familles", plFn("fmyMus"), "#8fd0ff", "#2f6fb0"],
+  ["voisins", "Côte à côte", "Bons voisins", plFn("vsnMus"), "#8ff0d8", "#1c6f93"],
   ["cherche", "Jardin sous la neige", "Regarde bien", () => chMus, "#9ad98a", "#2b6a4a"],
   ["sudoku", "Chiffres au calme", "Sudoku", () => lfMus, "#9a86e8", "#2a1f66"],
   ["flow", "Fils de lumière", "Fils de couleur", () => fiMus, "#ff8fb8", "#5a3a9a"],
@@ -126733,7 +126727,7 @@ function apply() {
             : 0.6
           : 0,
       t,
-      1.2,
+      "object" == typeof APLM && APLM.joue() ? 0.3 : 1.2, // Aide les poissons : la musique de l'appli s'efface avant que celle du jeu entre
     ),
     "object" == typeof aqMu && aqMu.vol(e.music),
     "object" == typeof aqMT && aqMT.vol(),
@@ -157221,6 +157215,9 @@ body:has(.tuy.lar) #tuc {
 // Les sons : quelques vraies notes, musiques/poissons/*.ogg (Opus mono, 353 Ko en tout, au plus 261 Ko par jeu, domaine public CC0 :
 // musiques/poissons/LICENCES.md). Lus seulement quand un des trois jeux s’ouvre (ou depuis le lecteur) et que la musique est permise ;
 // gardés hors ligne dans le cache « apl-sons-1 » sur le web ; libérés 3 min après la sortie. Changer un fichier = monter APLM.V.
+// Dans le lobby (demandé, v2121) : la musique du jeu de la grande bulle. APLM.theme(jeu) choisit laquelle des trois joue ; elle continue
+// sans coupure du lobby au niveau et au retour (l'arrêt attend 40 ms : nv() coupe toujours la musique avant que la page suivante la redemande).
+// D'une musique à l'autre : la première s'éteint en 0,4 s, la suivante entre à 0,5 s, tout doucement. Jamais deux ensemble.
 // Tant que les sons ne sont pas lus, rien ne joue ; s’ils ne se lisent pas, la musique de fond de l’appli revient (nouvel essai au niveau suivant).
 window.APLM = (() => {
   const V = 1,
@@ -157415,6 +157412,7 @@ window.APLM = (() => {
     OU = {}, // instrument → fichier
     JEUX = [];
   for (const f in TABLE) for (const i in TABLE[f]) OU[i] = f;
+  let PC = null; // la pièce, la même pour les trois
   const pret = (id) => FICHIERS[id].every((f) => SONS[f] && SONS[f].duration);
   /* la note enregistrée la plus proche ; quand deux conviennent, l'une puis l'autre, pour ne jamais entendre deux fois la même */
   const TOURNE = {};
@@ -157486,6 +157484,7 @@ window.APLM = (() => {
       tour: 0,
       nx: 0,
       off: 0,
+      fin: 0, // arrêt en attente
       file: [],
       build() {
         const a = AC,
@@ -157493,8 +157492,8 @@ window.APLM = (() => {
           bus = a.createGain(),
           cv = a.createConvolver(),
           wet = a.createGain(),
-          b = a.createBuffer(2, Math.round(a.sampleRate * 0.8), a.sampleRate);
-        piece(a.sampleRate).forEach((c, i) => b.getChannelData(i).set(c));
+          b = PC || (PC = a.createBuffer(2, Math.round(a.sampleRate * 0.8), a.sampleRate));
+        PC.pret || (piece(a.sampleRate).forEach((c, i) => b.getChannelData(i).set(c)), (PC.pret = 1));
         cv.normalize = !1;
         cv.buffer = b;
         wet.gain.value = PIECE;
@@ -157530,8 +157529,8 @@ window.APLM = (() => {
         this.file = [];
         if (!Z) return;
         const n = AC.currentTime;
-        Z.g.gain.setTargetAtTime(0, n, 0.05);
-        Z.src.forEach((s) => s.stop(n + 0.45));
+        Z.g.gain.setTargetAtTime(0, n, 0.16);
+        Z.src.forEach((s) => s.stop(n + 0.7));
         setTimeout(() => Z.g.disconnect(), 1500);
       },
       pan(c, vers) {
@@ -157615,9 +157614,10 @@ window.APLM = (() => {
           loin = document.hidden ? 2.4 : 0.8; // appli en arrière-plan : les minuteries sont ralenties, on prévoit plus loin
         /* première mesure, ou retour après une pause : nouvelle séance à la mesure prévue, sans rattraper les notes manquées */
         if (!this.S || this.nx < n + 0.02) {
+          const d = this.S ? 0.15 : 0.6; // la musique d'avant a le temps de s'éteindre
           this.fermer();
           this.seance();
-          this.nx = n + 0.15;
+          this.nx = n + d;
         }
         const Z = this.S;
         while (this.nx < n + loin) {
@@ -157669,37 +157669,52 @@ window.APLM = (() => {
         );
       },
       vol(e) {
-        this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? NV[id] : 0, AC.currentTime, e && this.on ? 0.02 : 0.08);
+        if (!this.L || void 0 === AC || !AC || (e && this.fin)) return;
+        this.L.out.gain.setTargetAtTime(e && this.on ? NV[id] : 0, AC.currentTime, e ? (this.on ? 0.02 : 0.25) : 0.08);
       },
       set(e) {
         if ((e = !!e) === this.on) return;
         this.on = e;
         if (e) {
-          /* on reprend où on en était si on revient vite, sinon au début */
-          Date.now() - this.off > 45e3 && ((this.m = 0), (this.tour = 0));
-          this.nx = 0;
           clearTimeout(libre);
+          if (this.fin) this.fin = clearTimeout(this.fin) || 0; // redemandée tout de suite : elle ne s'est pas arrêtée
+          else {
+            /* on reprend où on en était si on revient vite, sinon au début */
+            Date.now() - this.off > 45e3 && ((this.m = 0), (this.tour = 0));
+            this.nx = 0;
+          }
           this.loop();
         } else {
           clearTimeout(this.T);
-          this.off = Date.now();
-          this.fermer();
-          liberer();
+          this.fin = setTimeout(() => {
+            this.fin = 0;
+            this.off = Date.now();
+            this.fermer();
+            this.vol(prefs().music);
+            liberer();
+          }, 40);
         }
         this.vol(prefs().music);
         "function" == typeof apply && apply();
       },
     };
+    J.id = id;
     JEUX.push(J);
     return J;
   }
+  /* la musique d'un des trois jeux (dans son lobby ou en jeu), ou aucune ; le lecteur de musique passe avant. Le jeu quitté s'arrête d'abord */
+  function theme(g) {
+    const q = PLK && !PLPA ? PLK : g;
+    JEUX.forEach((j) => j.id === q || j.set(!1));
+    JEUX.forEach((j) => j.id === q && j.set(!0));
+  }
 
-  return { V, P, TABLE, FICHIERS, SONS, NV, ecrire: { n, lire, acc, ARC, quinte, etale }, notes, fond, temps, jeu };
+  return { V, P, TABLE, FICHIERS, SONS, NV, ecrire: { n, lire, acc, ARC, quinte, etale }, notes, fond, temps, jeu, theme, joue: () => JEUX.some((j) => j.on) };
 })();
 </script><script>// Pose les tuyaux : « Ça coule de source ». Ré majeur, 92 à la noire. La harpe coule sans s'arrêter, la flûte chante, la clarinette
 // lui répond, quelques gouttes de marimba ; au milieu, tout le monde se tait sauf l'eau (harpe en triolets, cordes devant).
 // Musique jouée par le code avec quelques vraies notes enregistrées. Moteur, fond et sons : shared/salons/aide-les-poissons/musique.js.
-// tuyMu (on, set, vol) et tuyMus(on), branchés dans theme(), apply() et le lecteur de musique, comme cnlMu.
+// tuyMu (on, set, vol) : choisie par APLM.theme (theme() et le lobby), dosée par apply() ; tuyMus(on) pour le lecteur de musique.
 var tuyMu = APLM.jeu("tuyaux", (({ lire, acc, etale, quinte, ARC }) => {
   const K = acc({
       D: "D3 A3 D4 F#4",
@@ -157805,7 +157820,7 @@ function tuyMus(e) {
 </script><script>// Réunis les familles : « D'un bocal à l'autre ». Valse en sol, 104 à la noire. La clarinette chante seule, la flûte la rejoint, les petits
 // (kalimba, cordes pincées) sautent d'un bocal à l'autre, et toute la famille finit réunie sur le même air.
 // Musique jouée par le code avec quelques vraies notes enregistrées. Moteur, fond et sons : shared/salons/aide-les-poissons/musique.js.
-// fmyMu (on, set, vol) et fmyMus(on), branchés dans theme(), apply() et le lecteur de musique, comme cnlMu.
+// fmyMu (on, set, vol) : choisie par APLM.theme (theme() et le lobby), dosée par apply() ; fmyMus(on) pour le lecteur de musique.
 var fmyMu = APLM.jeu("familles", (({ lire, acc, etale, quinte, ARC }) => {
   const K = acc({
       G: "G2 D3 B3 D4 G4",
@@ -157907,7 +157922,7 @@ function fmyMus(e) {
 </script><script>// Bons voisins : « Côte à côte ». Fa majeur, 80 à la noire. Le piano, à gauche, pose une question ; le vibraphone, à droite, répond.
 // Ils échangent, puis chantent ensemble ; deux petits accords quand ils sont bien : le cœur.
 // Musique jouée par le code avec quelques vraies notes enregistrées. Moteur, fond et sons : shared/salons/aide-les-poissons/musique.js.
-// vsnMu (on, set, vol) et vsnMus(on), branchés dans theme(), apply() et le lecteur de musique, comme cnlMu.
+// vsnMu (on, set, vol) : choisie par APLM.theme (theme() et le lobby), dosée par apply() ; vsnMus(on) pour le lecteur de musique.
 var vsnMu = APLM.jeu("voisins", (({ n, lire, acc, etale, quinte, ARC }) => {
   const K = acc({
       F: "F2 C3 A3 C4",
@@ -161284,7 +161299,7 @@ const VSNPAGE = (id, ok) => (ok ? APLD.poisson(id, 75, 56, 92) + APLD.coeur(130,
     suite = null;
     cur = JEUX[i].id;
     nv("games");
-    theme(null);
+    theme(null, !1, cur); // la musique du jeu choisi, sans ses couleurs
     $("#nav").hidden = !0;
     const S = D.svg,
       b1 = S(24, 24, D.bulle(12, 12, 11)),
@@ -161365,8 +161380,10 @@ const VSNPAGE = (id, ok) => (ok ? APLD.poisson(id, 75, 56, 92) + APLD.coeur(130,
       O = B[avant],
       o = { duration: 1150, fill: "both" };
     choisi = i;
+    cur = ID_();
     cotes[j] = avant;
     sfx(560, 0.06);
+    window.APLM && APLM.theme(xmAll() ? null : cur); // sans theme() : rien d'autre ne change pendant l'échange
     E.style.zIndex = 3;
     textes();
     try {
@@ -197245,7 +197262,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
-    ["2026-12-24", "n", "🎵", "Aide les poissons a sa musique : une pour chaque jeu, douce, avec de vrais instruments. Tu peux aussi les écouter dans le lecteur de musique.", "Jeux"],
+    ["2026-12-24", "n", "🎵", "Aide les poissons a sa musique : une pour chaque jeu, douce, avec de vrais instruments. Elle commence dès le lobby, et tu peux aussi l’écouter dans le lecteur de musique.", "Jeux"],
     ["2026-12-24", "n", "👒", "Ton Zeni peut porter plusieurs choses à la fois : un chapeau, quelque chose sur le visage, au cou, sur le corps et dans le dos, et un objet dans chaque main.", "Zeni"],
     ["2026-12-24", "n", "🗝️", "La clé de Zeni offre 14 pièces de plus pour l’habiller. Dès l’achat, sa clé brille au bout de l’antenne, et une grande clé va dans sa main.", "Zeni"],
     ["2026-12-23", "f", "🎱", "Billard en ligne : sous la table, tu vois maintenant le bon nom de ton ami et à qui c’est de jouer.", "Billard"],

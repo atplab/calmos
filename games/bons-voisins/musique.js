@@ -1,7 +1,7 @@
 // Bons voisins : « Côte à côte ». Fa majeur, 80 à la noire. Le piano, à gauche, pose une question ; le vibraphone, à droite, répond.
 // Ils échangent, puis chantent ensemble ; deux petits accords quand ils sont bien : le cœur.
 // Musique jouée par le code avec quelques vraies notes enregistrées. Moteur, fond et sons : shared/salons/aide-les-poissons/musique.js.
-// vsnMu (on, set, vol) et vsnMus(on), branchés dans theme(), apply() et le lecteur de musique, comme cnlMu.
+// vsnMu (on, set, vol) : choisie par APLM.theme (theme() et le lobby), dosée par apply() ; vsnMus(on) pour le lecteur de musique.
 var vsnMu = APLM.jeu("voisins", (({ n, lire, acc, etale, quinte, ARC }) => {
   const K = acc({
       F: "F2 C3 A3 C4",

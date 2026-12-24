@@ -104,7 +104,7 @@ function apply() {
             : 0.6
           : 0,
       t,
-      1.2,
+      "object" == typeof APLM && APLM.joue() ? 0.3 : 1.2, // Aide les poissons : la musique de l'appli s'efface avant que celle du jeu entre
     ),
     "object" == typeof aqMu && aqMu.vol(e.music),
     "object" == typeof aqMT && aqMT.vol(),

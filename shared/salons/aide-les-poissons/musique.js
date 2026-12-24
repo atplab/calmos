@@ -10,6 +10,9 @@
 // Les sons : quelques vraies notes, musiques/poissons/*.ogg (Opus mono, 353 Ko en tout, au plus 261 Ko par jeu, domaine public CC0 :
 // musiques/poissons/LICENCES.md). Lus seulement quand un des trois jeux s’ouvre (ou depuis le lecteur) et que la musique est permise ;
 // gardés hors ligne dans le cache « apl-sons-1 » sur le web ; libérés 3 min après la sortie. Changer un fichier = monter APLM.V.
+// Dans le lobby (demandé, v2121) : la musique du jeu de la grande bulle. APLM.theme(jeu) choisit laquelle des trois joue ; elle continue
+// sans coupure du lobby au niveau et au retour (l'arrêt attend 40 ms : nv() coupe toujours la musique avant que la page suivante la redemande).
+// D'une musique à l'autre : la première s'éteint en 0,4 s, la suivante entre à 0,5 s, tout doucement. Jamais deux ensemble.
 // Tant que les sons ne sont pas lus, rien ne joue ; s’ils ne se lisent pas, la musique de fond de l’appli revient (nouvel essai au niveau suivant).
 window.APLM = (() => {
   const V = 1,
@@ -204,6 +207,7 @@ window.APLM = (() => {
     OU = {}, // instrument → fichier
     JEUX = [];
   for (const f in TABLE) for (const i in TABLE[f]) OU[i] = f;
+  let PC = null; // la pièce, la même pour les trois
   const pret = (id) => FICHIERS[id].every((f) => SONS[f] && SONS[f].duration);
   /* la note enregistrée la plus proche ; quand deux conviennent, l'une puis l'autre, pour ne jamais entendre deux fois la même */
   const TOURNE = {};
@@ -275,6 +279,7 @@ window.APLM = (() => {
       tour: 0,
       nx: 0,
       off: 0,
+      fin: 0, // arrêt en attente
       file: [],
       build() {
         const a = AC,
@@ -282,8 +287,8 @@ window.APLM = (() => {
           bus = a.createGain(),
           cv = a.createConvolver(),
           wet = a.createGain(),
-          b = a.createBuffer(2, Math.round(a.sampleRate * 0.8), a.sampleRate);
-        piece(a.sampleRate).forEach((c, i) => b.getChannelData(i).set(c));
+          b = PC || (PC = a.createBuffer(2, Math.round(a.sampleRate * 0.8), a.sampleRate));
+        PC.pret || (piece(a.sampleRate).forEach((c, i) => b.getChannelData(i).set(c)), (PC.pret = 1));
         cv.normalize = !1;
         cv.buffer = b;
         wet.gain.value = PIECE;
@@ -319,8 +324,8 @@ window.APLM = (() => {
         this.file = [];
         if (!Z) return;
         const n = AC.currentTime;
-        Z.g.gain.setTargetAtTime(0, n, 0.05);
-        Z.src.forEach((s) => s.stop(n + 0.45));
+        Z.g.gain.setTargetAtTime(0, n, 0.16);
+        Z.src.forEach((s) => s.stop(n + 0.7));
         setTimeout(() => Z.g.disconnect(), 1500);
       },
       pan(c, vers) {
@@ -404,9 +409,10 @@ window.APLM = (() => {
           loin = document.hidden ? 2.4 : 0.8; // appli en arrière-plan : les minuteries sont ralenties, on prévoit plus loin
         /* première mesure, ou retour après une pause : nouvelle séance à la mesure prévue, sans rattraper les notes manquées */
         if (!this.S || this.nx < n + 0.02) {
+          const d = this.S ? 0.15 : 0.6; // la musique d'avant a le temps de s'éteindre
           this.fermer();
           this.seance();
-          this.nx = n + 0.15;
+          this.nx = n + d;
         }
         const Z = this.S;
         while (this.nx < n + loin) {
@@ -458,30 +464,45 @@ window.APLM = (() => {
         );
       },
       vol(e) {
-        this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? NV[id] : 0, AC.currentTime, e && this.on ? 0.02 : 0.08);
+        if (!this.L || void 0 === AC || !AC || (e && this.fin)) return;
+        this.L.out.gain.setTargetAtTime(e && this.on ? NV[id] : 0, AC.currentTime, e ? (this.on ? 0.02 : 0.25) : 0.08);
       },
       set(e) {
         if ((e = !!e) === this.on) return;
         this.on = e;
         if (e) {
-          /* on reprend où on en était si on revient vite, sinon au début */
-          Date.now() - this.off > 45e3 && ((this.m = 0), (this.tour = 0));
-          this.nx = 0;
           clearTimeout(libre);
+          if (this.fin) this.fin = clearTimeout(this.fin) || 0; // redemandée tout de suite : elle ne s'est pas arrêtée
+          else {
+            /* on reprend où on en était si on revient vite, sinon au début */
+            Date.now() - this.off > 45e3 && ((this.m = 0), (this.tour = 0));
+            this.nx = 0;
+          }
           this.loop();
         } else {
           clearTimeout(this.T);
-          this.off = Date.now();
-          this.fermer();
-          liberer();
+          this.fin = setTimeout(() => {
+            this.fin = 0;
+            this.off = Date.now();
+            this.fermer();
+            this.vol(prefs().music);
+            liberer();
+          }, 40);
         }
         this.vol(prefs().music);
         "function" == typeof apply && apply();
       },
     };
+    J.id = id;
     JEUX.push(J);
     return J;
   }
+  /* la musique d'un des trois jeux (dans son lobby ou en jeu), ou aucune ; le lecteur de musique passe avant. Le jeu quitté s'arrête d'abord */
+  function theme(g) {
+    const q = PLK && !PLPA ? PLK : g;
+    JEUX.forEach((j) => j.id === q || j.set(!1));
+    JEUX.forEach((j) => j.id === q && j.set(!0));
+  }
 
-  return { V, P, TABLE, FICHIERS, SONS, NV, ecrire: { n, lire, acc, ARC, quinte, etale }, notes, fond, temps, jeu };
+  return { V, P, TABLE, FICHIERS, SONS, NV, ecrire: { n, lire, acc, ARC, quinte, etale }, notes, fond, temps, jeu, theme, joue: () => JEUX.some((j) => j.on) };
 })();

@@ -1,5 +1,5 @@
 // Vérifie les musiques d'Aide les poissons avec une Web Audio factice et une horloge simulée : partitions, boucle, sons lus au bon moment,
-// musique coupée, sortie, retour, appli cachée, sons illisibles. Usage : node scripts/verifier-musique-poissons.js
+// musique coupée, sortie, retour, appli cachée, sons illisibles, lobby (échanges, allers-retours). Usage : node scripts/verifier-musique-poissons.js
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const R = path.join(__dirname, ".."), lireF = (f) => fs.readFileSync(path.join(R, f), "utf8");
 let now = 0, Q = [], id = 0, J = [], lus = [], panne = 0, bad = 0, applis = 0;
@@ -11,7 +11,7 @@ const AC = { get currentTime() { return now; }, sampleRate: 48000, createGain: n
   decodeAudioData: (b, o, k) => (b.ok ? o({ duration: 60, nom: b.nom }) : k(Error("illisible"))),
   createBufferSource: () => Object.assign(node(), { start(t, o) { this.t = t; this.o = o; J.push(this); }, stop(t) { this.fin = t; Q.push({ t: Math.max(t, now), f: () => this.onended && this.onended(), id: ++id }); } }) };
 const pf = { music: true }, doc = { hidden: false }, boite = new Map();
-const ctx = { AC: undefined, mg: undefined, prefs: () => pf, bgOn: () => false, apply: () => applis++, document: doc, Math, Date: { now: () => now * 1000 }, console, Promise, Map, Set, Float32Array, Error,
+const ctx = { PLK: null, PLPA: false, AC: undefined, mg: undefined, prefs: () => pf, bgOn: () => false, apply: () => applis++, document: doc, Math, Date: { now: () => now * 1000 }, console, Promise, Map, Set, Float32Array, Error,
   setTimeout: (f, ms) => (Q.push({ t: now + ms / 1000, f, id: ++id }), id), clearTimeout: (i) => (Q = Q.filter((q) => q.id !== i)),
   fetch: async (u) => { lus.push(u); if (panne) throw Error("hors ligne"); const f = u.split("?")[0]; ok(fs.existsSync(path.join(R, f)), "fichier présent : " + f); const r = { ok: true, arrayBuffer: async () => ({ ok: 1, nom: f }), clone: () => r }; return r; },
   caches: { open: async (n) => (ok(n === "apl-sons-1", "bon cache"), { match: async (u) => boite.get(u), put: async (u, r) => boite.set(u, r), keys: async () => [...boite.keys()].map((url) => ({ url: "https://x/" + url, k: url })), delete: async (k) => boite.delete(k.k) }) } };
@@ -76,6 +76,24 @@ const vivantes = () => J.filter((s) => s.t <= now && s.fin > now);
   panne = 0; tM(true); await avance(1); ok(t.on && t.S, "nouvel essai réussi");
   /* bascules très rapides */
   for (let i = 0; i < 9; i++) { tM(i % 2 === 0); await avance(0.05); } await avance(1); ok(t.on && vivantes().filter((s) => s.loop).length <= 10, "bascules rapides : une seule séance"); tM(false); await avance(2);
+  /* lobby : la musique du jeu de la grande bulle, une seule à la fois, sans coupure du lobby au niveau et au retour */
+  const joue = () => Object.keys(M).filter((g) => M[g][0].on).join(), nv = (g) => (A.theme(null), A.theme(g)); // nv() coupe tout avant chaque page
+  pf.music = true; nv("tuyaux"); await avance(2); ok(joue() === "tuyaux" && vivantes().length, "lobby : la musique du jeu choisi");
+  const S1 = t.S, G1 = t.L.out.gain; let trou = 99;
+  for (const f of [() => A.theme("tuyaux"), () => nv("tuyaux"), () => nv("tuyaux"), () => nv("tuyaux")]) { f(); for (let i = 0; i < 20; i++) { await avance(0.1); trou = Math.min(trou, vivantes().filter((q) => q.loop).length); } }
+  ok(t.S === S1 && trou >= 5 && G1.cible > 0.5, "niveau, victoire, retour au lobby : la même musique continue (" + trou + " voix)");
+  for (const [de, a] of [["tuyaux", "voisins"], ["voisins", "familles"], ["familles", "tuyaux"], ["tuyaux", "familles"], ["familles", "voisins"], ["voisins", "tuyaux"]]) {
+    const av = vivantes(), k = J.length, t0 = now; A.theme(a); await avance(3); const N = J.slice(k);
+    ok(joue() === a && N.length > 5, "échange " + de + " vers " + a + " : la nouvelle joue");
+    ok(av.every((q) => q.fin <= t0 + 0.8) && N.every((q) => q.t >= t0 + 0.45), "échange " + de + " vers " + a + " : jamais deux musiques ensemble");
+    ok(M[de][0].L.out.gain.cible === 0, "échange " + de + " vers " + a + " : l'ancienne est éteinte");
+  }
+  for (const g of ["familles", "voisins", "tuyaux", "familles", "tuyaux", "voisins"]) { nv(g); await avance(0.12); }
+  await avance(1.5); ok(joue() === "voisins" && vivantes().filter((q) => q.loop).length <= 10, "échanges très rapides : une seule musique");
+  ctx.PLK = "canal"; nv("familles"); await avance(1); ok(joue() === "" && !vivantes().length, "une autre musique du lecteur : le lobby se tait");
+  ctx.PLK = "voisins"; nv("familles"); await avance(1); ok(joue() === "voisins", "celle du lecteur reste"); ctx.PLK = null;
+  nv("familles"); pf.music = false; await avance(1); M.familles[0].vol(false); const n4 = J.length; nv("tuyaux"); await avance(2); ok(J.length === n4, "musique coupée : rien dans le lobby"); pf.music = true; await avance(1); ok(J.length > n4, "remise dans le lobby : elle part");
+  A.theme(null); await avance(1); ok(joue() === "" && !vivantes().length && t.L.out.gain.cible === 0, "page Jeux : silence, la musique de l'appli reprend");
   const T = ["fond", "vents", "tuyaux", "familles", "voisins"].reduce((a, f) => a + fs.statSync(path.join(R, "musiques/poissons", f + ".ogg")).size, 0);
   console.log(bad ? "bad " + bad : "OK musiques d'Aide les poissons (3 partitions, " + Math.round(T / 1000) + " Ko de sons, " + mini + " voix de fond au moins, " + maxi + " sons ensemble au plus)");
   process.exit(bad ? 1 : 0);

@@ -28,11 +28,6 @@ const plGf = plVar(
     const f = window[n];
     "function" == typeof f && f(on);
   };
-/* Aide les poissons : dans le lobby, « cur » est déjà le jeu choisi, mais sa musique ne joue qu'une fois le jeu ouvert */
-const plApl = (n) => () => (on) => {
-  const f = window[n];
-  "function" == typeof f && f(on && (!!(PLK && !PLPA) || !document.querySelector("#app .adl")));
-};
 const PLT = [
   ["pr0", "Prologue", "Le voyage de Zeni", () => stMus(0), "#ffd9a0", "#5a3a8a"],
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => [
@@ -79,9 +74,9 @@ const PLT = [
   ["colorie", "Pinceaux d’hiver", "Coloriage", () => cbMus, "#ffb36b", "#a23d8a"],
   ["canal", "Les eaux calmes", "Bouchons au ponton", plFn("cnlMus"), "#9fd8d0", "#2b6a7a"],
   ["ricochets", "Pierres sur l’eau", "Ricochets", plFn("rcMus"), "#a8d8f0", "#2a4a6a"],
-  ["tuyaux", "Ça coule de source", "Pose les tuyaux", plApl("tuyMus"), "#5fd3e4", "#1d6f96"],
-  ["familles", "D’un bocal à l’autre", "Réunis les familles", plApl("fmyMus"), "#8fd0ff", "#2f6fb0"],
-  ["voisins", "Côte à côte", "Bons voisins", plApl("vsnMus"), "#8ff0d8", "#1c6f93"],
+  ["tuyaux", "Ça coule de source", "Pose les tuyaux", plFn("tuyMus"), "#5fd3e4", "#1d6f96"],
+  ["familles", "D’un bocal à l’autre", "Réunis les familles", plFn("fmyMus"), "#8fd0ff", "#2f6fb0"],
+  ["voisins", "Côte à côte", "Bons voisins", plFn("vsnMus"), "#8ff0d8", "#1c6f93"],
   ["cherche", "Jardin sous la neige", "Regarde bien", () => chMus, "#9ad98a", "#2b6a4a"],
   ["sudoku", "Chiffres au calme", "Sudoku", () => lfMus, "#9a86e8", "#2a1f66"],
   ["flow", "Fils de lumière", "Fils de couleur", () => fiMus, "#ff8fb8", "#5a3a9a"],

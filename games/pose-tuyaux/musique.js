@@ -1,7 +1,7 @@
 // Pose les tuyaux : « Ça coule de source ». Ré majeur, 92 à la noire. La harpe coule sans s'arrêter, la flûte chante, la clarinette
 // lui répond, quelques gouttes de marimba ; au milieu, tout le monde se tait sauf l'eau (harpe en triolets, cordes devant).
 // Musique jouée par le code avec quelques vraies notes enregistrées. Moteur, fond et sons : shared/salons/aide-les-poissons/musique.js.
-// tuyMu (on, set, vol) et tuyMus(on), branchés dans theme(), apply() et le lecteur de musique, comme cnlMu.
+// tuyMu (on, set, vol) : choisie par APLM.theme (theme() et le lobby), dosée par apply() ; tuyMus(on) pour le lecteur de musique.
 var tuyMu = APLM.jeu("tuyaux", (({ lire, acc, etale, quinte, ARC }) => {
   const K = acc({
       D: "D3 A3 D4 F#4",
