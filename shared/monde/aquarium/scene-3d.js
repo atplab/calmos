@@ -2168,19 +2168,29 @@ const AQ3 = (() => {
   A.apercu = (cv, id) => {
     A.finApercu();
     if (!A.ok || !A.especes[id] || !cv) return !1;
-    let f, R;
+    let f, R, amis = [];
     const avant = new Set(SF.children);
     try {
       f = A.especes[id](K);
+      /* rasbora galaxie (demandé) : la fiche montre le petit banc, pas un poisson seul */
+      if ("galaxie" === id)
+        amis = [[-0.62, 0.4, -0.35], [-0.5, -0.42, 0.12]].map((d) => {
+          const a = A.especes[id](K);
+          a.dec = new V3(...d);
+          a.g.scale.multiplyScalar(0.88);
+          return a;
+        });
     } catch (x) {
       console.warn("AQ3 apercu", id, x);
       return !1;
     }
     /* l'animal ne doit pas vivre dans le bassin : on retire ce que sa création y a ajouté */
     SF.children.filter((o) => !avant.has(o)).forEach((o) => SF.remove(o));
-    const i = crs.indexOf(f);
-    i >= 0 && crs.splice(i, 1);
-    for (let j = hits.length - 1; j >= 0; j--) if (hits[j].userData.c === f) hits.splice(j, 1);
+    [f, ...amis].forEach((f) => {
+      const i = crs.indexOf(f);
+      i >= 0 && crs.splice(i, 1);
+      for (let j = hits.length - 1; j >= 0; j--) if (hits[j].userData.c === f) hits.splice(j, 1);
+    });
     try {
       R = new T.WebGLRenderer({ canvas: cv, antialias: !0, alpha: !0, powerPreference: "low-power" });
     } catch (x) {
@@ -2192,7 +2202,7 @@ const AQ3 = (() => {
     const a = new T.HemisphereLight(0xd6f2ff, 0x4a6a58, 0.9), d = new T.DirectionalLight(0xfff4e2, 1.1), r = new T.DirectionalLight(0x9fdcff, 0.5);
     d.position.set(2, 7, 5);
     r.position.set(-4, 3, -5);
-    S.add(a, d, r, f.g);
+    S.add(a, d, r, f.g, ...amis.map((o) => o.g));
     /* cadrage : boîte de l'animal de profil, centrée, qui remplit ~70 % du cadre */
     f.pos.set(0, 0, 0);
     f.vel.set(0, 0, 0);
@@ -2207,7 +2217,23 @@ const AQ3 = (() => {
     f.g.position.set(0, 0, 0);
     f.g.rotation.set(0, 0, 0);
     f.g.updateMatrixWorld(!0);
-    const bx = new T.Box3().setFromObject(f.g), c = bx.getCenter(new V3()), sz = bx.getSize(new V3());
+    /* les amis du banc nagent autour du meneur, chacun à son rythme */
+    const suivreA = (dt, t) =>
+      amis.forEach((o, i) => {
+        o.pause = 9;
+        o.vel.set(0, 0, 0);
+        o.pos.set(0, 0, 0);
+        try {
+          o.update(dt);
+        } catch (x) {}
+        o.g.position.copy(o.dec).applyAxisAngle(new V3(0, 1, 0), f.g.rotation.y).add(f.g.position);
+        o.g.position.y += 0.025 * Math.sin(t * 1.4 + i * 2.1);
+        o.g.rotation.set(f.g.rotation.x * 0.5, f.g.rotation.y + 0.07 * Math.sin(t * 0.7 + i * 1.9), f.g.rotation.z);
+      });
+    suivreA(0.016, 0);
+    const bx = new T.Box3().setFromObject(f.g);
+    amis.forEach((o) => (o.g.updateMatrixWorld(!0), bx.expandByObject(o.g)));
+    const c = bx.getCenter(new V3()), sz = bx.getSize(new V3());
     PV = { cv, R, S, Cp, f, c, sz, t: 0, last: 0, raf: 0, n: 0, w: 0, h: 0 };
     const taille = () => {
       const w = cv.clientWidth || 300, h = cv.clientHeight || 200;
@@ -2257,6 +2283,7 @@ const AQ3 = (() => {
         f.g.position.set(bx, by, bz);
         f.g.rotation.set(rx, ry, rz);
       }
+      suivreA(lent ? 0 : dt, t);
       R.render(S, Cp);
     };
     const boucle = (now) => {

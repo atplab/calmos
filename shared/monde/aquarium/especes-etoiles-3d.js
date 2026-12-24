@@ -129,7 +129,7 @@
       geo.setAttribute("aV", new K.T.Float32BufferAttribute(V, 1));
     }
     if (o.pv) geo.translate(-ax, -ay, 0);
-    return { v: o.bord ? 1 : 0, tex: image(K, R.att, o.defs || Z.defs, o.svg || Z.p[nom], cad, o.W || 512, o.H || 512), geo, b: o.pv ? [0, 0] : [ax, ay], a: [ax, ay], att };
+    return { v: o.bord ? 1 : 0, tex: image(K, R.att, o.defs || Z.defs, o.svg || Z.p[nom], cad, o.W || (cad[2] > 26 ? 512 : 256), o.H || (cad[3] > 26 ? 512 : 256)), geo, b: o.pv ? [0, 0] : [ax, ay], a: [ax, ay], att };
   };
   const voileD = (R, g, U, fn, ox) => {
     const v = R.P.fin(g, U, fn, ox);
@@ -954,9 +954,9 @@ transformed.y+=uV*dv*0.035*sin(uT*0.5+aV.y*0.8);`);
       code: `float ln=dot(diffuseColor.rgb,vec3(0.2,0.4,0.4));float pl=smoothstep(0.22,0.5,ln)*(1.0-smoothstep(0.26,0.32,vP.x));float irb=abs(dot(normalize(vNormal),normalize(vViewPosition)));
 diffuseColor.rgb+=pl*(0.2+uL*0.6)*mix(vec3(0.0,0.6,0.7),vec3(0.3,0.9,0.6),irb)*(0.6+0.4*sin(uT*1.1+vP.x*40.0));`,
     });
-    R.QUE = nag(K, R, "queue", [0, -3.6, 36, 59.2], [33, 27], { pv: 1, W: 1024, H: 1024, nx: 18, ny: 16 });
-    R.DOR = nag(K, R, "dors", [24, -7.4, 35, 29], [50, 19], { pv: 1, W: 1024, H: 1024, nx: 14, ny: 12 });
-    R.ANA = nag(K, R, "anal", [22, 29.6, 43, 27], [54, 34], { pv: 1, W: 1024, H: 1024, nx: 16, ny: 12 });
+    R.QUE = nag(K, R, "queue", [0, -3.6, 36, 59.2], [33, 27], { pv: 1, W: 512, H: 1024, nx: 18, ny: 16 });
+    R.DOR = nag(K, R, "dors", [24, -7.4, 35, 29], [50, 19], { pv: 1, W: 512, H: 512, nx: 14, ny: 12 });
+    R.ANA = nag(K, R, "anal", [22, 29.6, 43, 27], [54, 34], { pv: 1, W: 512, H: 512, nx: 16, ny: 12 });
     R.RUB = nag(K, R, "ruban", [53, 32, 18, 21], [66.4, 33.8], { pv: 1, W: 256, H: 256, nx: 6, ny: 10 });
     R.PEC = nag(K, R, "pec", [51, 24, 15, 10], [63.4, 28.2], { pv: 1, W: 256, H: 256, nx: 6, ny: 4 });
     return R;
