@@ -21,7 +21,7 @@ var aqMT = {
   on: !1,
   V: 1,
   /* version du fichier de chaque musique (à monter quand on remplace son .ogg) ; 1 par défaut */
-  VF: { etoiles: 2 },
+  VF: { etoiles: 2, "mangrove-nuit": 2 },
   B: {},
   cur: null,
   src: null,
