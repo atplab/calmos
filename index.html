@@ -241679,13 +241679,14 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
       }
       return [X(R, x), Y(R, yc) + h * lo * R.rep[2], h * lg(x) * R.rep[2] * Math.pow(Math.sqrt(Math.max(0, 1 - lo * lo)), e)];
     };
-    return { geo, pose };
+    const demi = (x) => [pose(x, 0)[1], A.reduce((m, q) => (Math.abs(q[0] - x) < Math.abs(m[0] - x) ? q : m), A[0])[2] * R.rep[2]];
+    return { geo, pose, demi };
   };
   /* profils de largeur : pédoncule mince, corps, tête */
   const mince = (w, q = 0.55, t = w) => (u) => w * (q + (1 - q) * Math.min(1, u / 0.4)) + (t - w) * Math.max(0, (u - 0.6) / 0.4);
   /* recette commune : dessin id, morceau « corps » en peau */
   const recette = (K, id, rep, C, cad, larg, o = {}) => {
-    const R = { P: poisson(K), att: { n: 0, q: [] }, rep, id, FINS: [] };
+    const R = { P: poisson(K), att: { n: 0, q: [] }, rep, id, lum: o.lum, FINS: [] };
     R.B = volume(K, R, C, cad, larg, o);
     R.bodyG = R.B.geo;
     R.peau = image(K, R.att, o.defs || ZET[id].defs, o.svg || ZET[id].p.corps, cad, 1024, 512, { fond: o.fond || "#888" });
@@ -241696,23 +241697,38 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
   const nag = (K, R, nom, cad, att, o = {}) => {
     const [, , s] = R.rep, ax = X(R, att[0]), ay = Y(R, att[1]), Z = ZET[R.id];
     const geo = new K.T.PlaneGeometry(cad[2] * s, cad[3] * s, o.nx || 16, o.ny || 10).translate(X(R, cad[0] + cad[2] / 2), Y(R, cad[1] + cad[3] / 2), 0);
+    /* o.bord : seule la partie libre ondule, la base reste collée au dos */
+    if (o.bord) {
+      const p = geo.attributes.position, V = [];
+      for (let i = 0; i < p.count; i++) {
+        const [t, h] = R.B.demi(p.getX(i) / s + R.rep[0]);
+        V.push(Math.max(0, Math.min(1, (Math.abs(p.getY(i) - t + h) - h) / o.bord)));
+      }
+      geo.setAttribute("aV", new K.T.Float32BufferAttribute(V, 1));
+    }
     if (o.pv) geo.translate(-ax, -ay, 0);
-    return { tex: image(K, R.att, o.defs || Z.defs, o.svg || Z.p[nom], cad, o.W || 512, o.H || 512), geo, b: o.pv ? [0, 0] : [ax, ay], a: [ax, ay], att };
+    return { v: o.bord ? 1 : 0, tex: image(K, R.att, o.defs || Z.defs, o.svg || Z.p[nom], cad, o.W || 512, o.H || 512), geo, b: o.pv ? [0, 0] : [ax, ay], a: [ax, ay], att };
+  };
+  const voileD = (R, g, U, fn, ox) => {
+    const v = R.P.fin(g, U, fn, ox);
+    v.material.color.setScalar(0.86);
+    return v;
   };
   const monter = (K, R, U, rim = "0.8,0.96,1.0", rk = "0.35") => {
     const g = new K.T.Group();
     g.rotation.order = "YZX";
     const bm = new K.T.MeshToonMaterial({ map: R.peau, gradientMap: K.GM });
+    bm.color.setScalar(R.lum || 0.8); /* les lumières du bassin éclaircissent : on garde les couleurs du dessin */
     R.P.bodyShader(bm, U, R.BODY);
     K.addRim(bm, rim, rk);
     const body = new K.T.Mesh(R.bodyG, bm);
     g.add(body);
-    return { g, bm, body, fins: R.FINS.map((fn) => R.P.fin(g, U, fn)) };
+    return { g, bm, body, fins: R.FINS.map((fn) => voileD(R, g, U, fn)) };
   };
   /* nageoire dans un pivot : garde l'ondulation du corps (ox), peut s'ouvrir et pencher */
   const surPivot = (K, R, g, U, fn, z = 0) => {
     const p = pivot(K, g, fn.a[0], fn.a[1], z);
-    p.m = R.P.fin(p, U, fn, fn.a[0]);
+    p.m = voileD(R, p, U, fn, fn.a[0]);
     return p;
   };
   /* paire de nageoires (pectorales, ventrales) posée sur la peau, écartée du corps */
@@ -241721,14 +241737,17 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
     return [1, -1].map((sd) => {
       const p = pivot(K, g, x, y, sd * (z - rentre));
       p.rotation.y = sd * ec;
-      p.m = R.P.fin(p, V, fn);
+      p.m = voileD(R, p, V, fn);
       return p;
     });
   };
-  const yeux = (K, R, g, x, y, col, dz = -0.02) => {
+  const yeux = (K, R, g, x, y, col, dz = -0.032) => {
     const [a, b, c] = R.B.pose(x, y), e = [K.eye(1, a, b, c + dz), K.eye(-1, a, b, c + dz)];
     cercler(K, e, col);
-    e.forEach((o) => g.add(o.g));
+    /* l'œil est posé à plat sur la joue : il suit la pente de la peau */
+    const px = R.B.pose(x + 1.5, y)[2] - R.B.pose(x - 1.5, y)[2], py = R.B.pose(x, y - 1.5)[2] - R.B.pose(x, y + 1.5)[2], e3 = 3 * R.rep[2];
+    const ry = Math.min(0.7, Math.atan(-px / e3)), rx = Math.atan(-py / e3) * 0.6;
+    e.forEach((o, i) => (o.g.rotation.set(i ? rx : -rx, i ? -ry : ry, 0), g.add(o.g)));
     return e;
   };
   const poser = (K, f, dt, sc, o = {}) => {
@@ -241845,10 +241864,10 @@ diffuseColor.rgb*=1.0+0.25*uL*(1.0-pt)*(1.0-smoothstep(0.1,0.3,vP.x));`,
      ===================================================================================== */
   const ananasP = memo((K) => {
     const C = [[76.9, 27.5, 30.2], [76.6, 26.2, 31.3], [76.1, 24.1, 32.8], [75.3, 22, 34.4], [74.2, 19.9, 35.9], [73, 17.9, 37.5], [71.6, 15.9, 39.1], [70, 14.1, 40.8], [68.2, 12.4, 42.4], [66.3, 10.9, 43.9], [64.2, 9.5, 45.3], [62, 8.3, 46.5], [59.6, 7.3, 47.6], [57.1, 6.4, 48.4], [54.4, 5.8, 49], [51.6, 5.4, 49.4], [48.7, 5.2, 49.5], [45.7, 5.3, 49.3], [42.5, 5.9, 48.6], [39.2, 6.9, 47.6], [35.7, 8.4, 46], [32.2, 10.6, 43.9], [28.5, 13.7, 41], [24.7, 17.7, 37.2], [20.8, 23, 32.2]];
-    const R = recette(K, "ananas", [49, 27.4, 0.0215], C, [17, 1, 64, 53], mince(0.58, 0.55, 0.62), { fond: "#6a4312" });
+    const R = recette(K, "ananas", [49, 27.4, 0.0215], C, [17, 1, 64, 53], mince(0.58, 0.55, 0.62), { fond: "#6a4312", svg: ZET.ananas.p.corps.replace(/<path d="[^"]+" fill="none" stroke="#5a3a10" stroke-width="\.7"[^>]*>/, "") });
     R.FINS = [nag(K, R, "queue", [5, 12, 19, 31], [22, 27.4]), nag(K, R, "dors", [20, 4, 16, 18], [30, 17]), nag(K, R, "anal", [21, 34, 16, 17], [30, 40])];
     R.PEC = nag(K, R, "pec", [42, 29, 16, 11], [56.4, 32], { pv: 1, W: 256, H: 256, nx: 6, ny: 4 });
-    const cone = (l, w) => new K.T.ConeGeometry(w * 0.0215, l * 0.0215, 10, 4).scale(1, 1, 0.7).translate(0, l * 0.0215 * 0.42, 0);
+    const cone = (l, w) => new K.T.ConeGeometry(w * 0.0225, l * 0.029, 10, 4).scale(1, 1, 0.75).translate(0, l * 0.029 * 0.42, 0);
     /* [x, y, angle du dessin, longueur, largeur, côté] : les épines du dos penchent tour à tour à gauche et à droite */
     R.EP = [[57.4, 7.6, -30, 8.4, 1.8, 1], [51.6, 5.8, 8, 9.6, 1.9, -1], [45.6, 5.8, -26, 10, 1.9, 1], [39.8, 7.6, -6, 8.8, 1.8, -1], [35, 10, -44, 7.4, 1.6, 1], [51, 48.6, 212, 9.6, 2.1, 1], [51, 48.6, 212, 9.6, 2.1, -1]].map((e) => [...e, cone(e[3], e[4])]);
     R.epM = matS(K, 0xffffff, "epAnanas", COUL + "float k=smoothstep(-0.02,0.2,vS.y);vec3 c=mix(vec3(0.62,0.4,0.1),mix(vec3(0.95,0.74,0.26),vec3(1.0,0.93,0.7),smoothstep(0.5,1.0,k)),k);c*=1.0-0.18*smoothstep(0.55,0.8,abs(sin(atan(vS.z,vS.x)*2.0)));diffuseColor.rgb=pow(c,vec3(2.2));");
@@ -242065,7 +242084,7 @@ br*=1.0-0.45*smoothstep(0.35,0.75,sin(vP.x*17.0))*(1.0-smoothstep(0.42,0.5,vP.x)
     const pecs = paire(K, R, g, U, R.PEC, 0.55, 0.008), pels = paire(K, R, g, U, R.PEL, 0.3, 0.01);
     g.add(new T.Mesh(R.barb, R.barM));
     const eyes = yeux(K, R, g, 68.6, 26, 0xf6e08a, -0.012);
-    const vol = volants(K), CB = new T.Color(1, 1, 1), CA = new T.Color("#b06a44").convertSRGBToLinear();
+    const vol = volants(K), CB = new T.Color(0.86, 0.86, 0.86), CA = new T.Color("#b06a44").convertSRGBToLinear();
     const f = { g, U, eyes, spd: rnd(0.24, 0.28), emo: [0.4, 0.5], bouche: 0.6, avant: 0.94, bec: [0.9, 0, 0], mord: 0.24, ancH: 0.5 };
     K.hitOn(m.body, f);
     f.dispose = () => vol.vider();
@@ -242170,8 +242189,9 @@ diffuseColor.rgb+=nac*(0.07*sin(irn*9.0+vP.x*14.0+vec3(0.0,2.1,4.2))+uL*vec3(0.4
     R.VOL_G = [lame(d1, 0.03), lame(d1, 0.03).scale(1, -1, 1)];
     R.VOL_G[1].computeVertexNormals();
     R.PET_G = lame(d2, 0.045);
-    R.volT = image(K, R.att, Z.defs, Z.cote, cadre, 512, 512, { fond: "#dfeaff" });
-    R.petT = image(K, R.att, Z.defs, Z.p.petale, cadre, 512, 512, { fond: "#dfeaff" });
+    const trait = (d) => d.replace(/stroke-width="\.55"/g, 'stroke-width=".9"').replace(/opacity="\.7"/g, 'opacity="1"');
+    R.volT = image(K, R.att, Z.defs, trait(Z.cote), cadre, 512, 512, { fond: "#dfeaff" });
+    R.petT = image(K, R.att, Z.defs, trait(Z.p.petale), cadre, 512, 512, { fond: "#dfeaff" });
     /* attache de la fleur : le petit anneau qui tient les trois pétales */
     R.ANN_G = new K.T.TorusGeometry(0.062, 0.02, 10, 24).scale(1, 1.15, 0.8).rotateY(Math.PI / 2);
     return R;
@@ -242181,6 +242201,7 @@ diffuseColor.rgb+=nac*(0.07*sin(irn*9.0+vP.x*14.0+vec3(0.0,2.1,4.2))+uL*vec3(0.4
     const pecs = paire(K, R, g, U, R.PEC, 0.6);
     const lys = (map) => {
       const x = new T.MeshToonMaterial({ map, gradientMap: K.GM, side: T.DoubleSide });
+      x.color.setScalar(0.78);
       R.P.finShader(x, U, 0, 0, R.ax);
       K.addRim(x, "0.85,0.93,1.0", "0.3");
       return x;
@@ -242527,7 +242548,7 @@ diffuseColor.rgb+=pl*(0.2+uL*0.6)*mix(vec3(0.0,0.6,0.7),vec3(0.3,0.9,0.6),irb)*(
       dor.rotation.z = -0.12 * k + 0.02 * Math.sin(t * 1.3);
       ana.scale.set(1, 1 + 0.18 * k, 1);
       ana.rotation.z = 0.08 * k + 0.02 * Math.sin(t * 1.2 + 1);
-      [que, dor, ana].forEach((p) => p.m.material.color.setScalar(1 + 0.35 * U.uL.value));
+      [que, dor, ana].forEach((p) => p.m.material.color.setScalar(0.88 + 0.35 * U.uL.value));
       rubs.forEach((p, i) => (p.rotation.x = (i ? 1 : -1) * (0.12 + 0.1 * Math.sin(t * 1.5 + i))));
       pecs.forEach((p, i) => (p.rotation.y = (i ? -1 : 1) * (0.65 + 0.35 * Math.sin(t * 10 + i))));
       mo.scale.set(0.014, 0.011 + (crq > 0 ? 0.018 * Math.abs(Math.sin(t * 16)) : 0), 0.032);
@@ -242565,16 +242586,16 @@ diffuseColor.rgb+=pl*(0.2+uL*0.6)*mix(vec3(0.0,0.6,0.7),vec3(0.3,0.9,0.6),irb)*(
       ra += `M${f1(x + 0.9)} ${f1(haut(x) + 0.4)}L${f1(x)} ${f1(haut(x) - h + 0.4)}`;
     }
     cr += `L107.6 ${f1(haut(107) + 1)}Z`;
-    const peau = `<rect x="-4" y="19" width="128" height="16" fill="url(#a)"/><path d="M0 27Q50 26.2 104 26.8" stroke="#fff" stroke-width="1" fill="none" opacity=".75"/><g fill="#6f8cab" opacity=".62">${ta}</g><path d="M106.6 20Q104.2 27 107 33.4" stroke="#5f7896" stroke-width=".9" fill="none" opacity=".75" stroke-linecap="round"/><path d="M107 19H122V25Q114 22.6 107 23.6Z" fill="#7f99b4" opacity=".55"/><path d="M119 28.4Q116.4 30.2 113.6 29.4" stroke="#41566f" stroke-width=".8" fill="none" stroke-linecap="round"/><ellipse cx="110" cy="29.6" rx="1.8" ry="1" fill="#ff9fb0" opacity=".35"/>`;
+    const peau = `<rect x="-4" y="19" width="128" height="16" fill="url(#a)"/><path d="M0 27Q50 26.2 104 26.8" stroke="#fff" stroke-width="1" fill="none" opacity=".75"/><g fill="#4f6c8e" opacity=".7">${ta}</g><path d="M106.6 20Q104.2 27 107 33.4" stroke="#5f7896" stroke-width=".9" fill="none" opacity=".75" stroke-linecap="round"/><path d="M107 19H122V25Q114 22.6 107 23.6Z" fill="#7f99b4" opacity=".55"/><path d="M119 28.4Q116.4 30.2 113.6 29.4" stroke="#41566f" stroke-width=".8" fill="none" stroke-linecap="round"/><ellipse cx="110" cy="29.6" rx="1.8" ry="1" fill="#ff9fb0" opacity=".35"/>`;
     return { C, D, peau, crete: `<path d="${cr}" fill="url(#b)"/><path d="${ra}" stroke="#a8241a" stroke-width=".45" opacity=".5" fill="none"/>` };
   })();
   const regalecP = memo((K) => {
     const { T } = K, cad = [-2, 18, 124, 18];
     const R = recette(K, "regalec", [80, 27, 0.0215], REG.C, cad, mince(0.4, 0.7, 0.62), {
-      defs: REG.D, svg: REG.peau, fond: "#b9ccdc", nu: 120, nv: 24,
+      defs: REG.D, svg: REG.peau, fond: "#b9ccdc", lum: 0.68, nu: 120, nv: 24,
       code: "float irr=abs(dot(normalize(vNormal),normalize(vViewPosition)));diffuseColor.rgb+=0.05*sin(irr*8.0+vP.x*7.0+vec3(0.0,2.1,4.2));\nfloat ond=exp(-pow((vP.x-uW)/0.16,2.0));diffuseColor.rgb+=ond*uL*vec3(0.5,0.75,0.9);",
     });
-    R.FINS = [nag(K, R, "crete", [-2, 13, 112, 14], [54, 24], { defs: REG.D, svg: REG.crete, W: 1024, H: 128, nx: 70, ny: 4 })];
+    R.FINS = [nag(K, R, "crete", [-2, 13, 112, 14], [54, 24], { defs: REG.D, svg: REG.crete, W: 1024, H: 128, nx: 70, ny: 6, bord: 0.12 })];
     R.pM = toonM(K, 0xf0503c);
     R.boM = toonM(K, 0xff8a6a);
     /* plumes de la tête, filaments sous la gorge : [points], bout */
@@ -242680,10 +242701,10 @@ diffuseColor.rgb+=pl*(0.2+uL*0.6)*mix(vec3(0.0,0.6,0.7),vec3(0.3,0.9,0.6),irb)*(
     const { T } = K;
     const C = [[81.6, 17, 28], [81.5, 15.4, 29.4], [81.2, 13.6, 30.8], [80.6, 12, 32], [79.6, 10.8, 32.8], [78, 9.8, 33.4], [75.6, 9.1, 33.9], [72.4, 8.7, 34.3], [68.6, 8.6, 34.8], [64.4, 8.7, 35.6], [60, 9, 37.4], [55.6, 9.5, 40], [51, 10.2, 41.6], [46, 11.2, 42], [41, 12.4, 41.6], [36, 13.8, 40.4], [31, 15.4, 38.6], [26, 17.2, 36.2], [21, 19.2, 33.6], [16, 21.2, 31.2], [11, 22.8, 29.4], [6, 23.8, 28.4]];
     const ri = (d) => `<path d="${d}"/>`;
-    const peau = `<rect x="0" y="6" width="90" height="38" fill="url(#Zc2B)"/><path d="M4 28Q30 40 60 38V46H4Z" fill="#d5dee6" opacity=".35"/><g stroke="#46566e" stroke-width=".9" fill="none" opacity=".34" stroke-linecap="round">${["M20 24Q30 22 42 24", "M17 27.6Q30 26.4 45 28.4", "M22 31Q33 30.4 47 32.6", "M28 34.8Q38 34.6 47 36.6", "M27 20.4Q35 18.4 44 19.6", "M35 16.4Q42 14.8 48 15.6"].map(ri).join("")}</g><path d="M58 30.6Q70 32.6 84 27V46H56Z" fill="#e8eef0" opacity=".42"/><g fill="#eef4f8" opacity=".6"><circle cx="70" cy="13" r="1.1"/><circle cx="75" cy="17.4" r=".7"/><circle cx="66" cy="19" r=".8"/><circle cx="58" cy="12.8" r=".9"/><circle cx="77.6" cy="23" r=".9"/><circle cx="49" cy="14" r=".7"/><path d="M71 22.6Q74 21 77.4 21.8" stroke="#eef4f8" stroke-width=".5" fill="none"/></g><path d="M83 32.6Q70 34.6 60 36.6Q56.4 36.4 55 33.6" stroke="#33425a" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="54.4" cy="31.6" rx="2.6" ry="1.5" fill="#f0a0a8" opacity=".5"/><path d="M54 22.8Q57.4 21 61 23" stroke="#46566e" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".55"/><path d="M44 7L88 6V10.4Q64 9.6 44 13Z" fill="#fff" opacity=".12"/>`;
+    const peau = `<rect x="0" y="6" width="90" height="38" fill="url(#Zc2B)"/><path d="M4 28Q30 40 60 38V46H4Z" fill="#d5dee6" opacity=".35"/><g stroke="#46566e" stroke-width=".9" fill="none" opacity=".34" stroke-linecap="round">${["M20 24Q30 22 42 24", "M17 27.6Q30 26.4 45 28.4", "M22 31Q33 30.4 47 32.6", "M28 34.8Q38 34.6 47 36.6", "M27 20.4Q35 18.4 44 19.6", "M35 16.4Q42 14.8 48 15.6"].map(ri).join("")}</g><path d="M58 30.6Q70 32.6 84 27V46H56Z" fill="#e8eef0" opacity=".42"/><g fill="#eef4f8" opacity=".6"><circle cx="70" cy="13" r="1.1"/><circle cx="75" cy="17.4" r=".7"/><circle cx="66" cy="19" r=".8"/><circle cx="58" cy="12.8" r=".9"/><circle cx="77.6" cy="23" r=".9"/><circle cx="49" cy="14" r=".7"/><path d="M71 22.6Q74 21 77.4 21.8" stroke="#eef4f8" stroke-width=".5" fill="none"/></g><path d="M83 32.6Q70 34.6 60 36.6Q56.4 36.4 55 33.6" stroke="#33425a" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="54.4" cy="31.6" rx="2.6" ry="1.5" fill="#f0a0a8" opacity=".5"/><path d="M54 22.8Q57.4 21 61 23" stroke="#46566e" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".55"/>`;
     const R = recette(K, "cachalot", [47, 25, 0.0235], C, [2, 5, 82, 40], (u) => 0.62 + 0.3 * ease(Math.min(1, u / 0.5)) - 0.1 * Math.max(0, (u - 0.8) / 0.2), { svg: peau, fond: "#74869d", e: 0.9, nv: 44, nu: 84 });
-    R.MAC = volume(K, { rep: [57, 35.4, 0.0235] }, [[77.4, 34.6, 35.6], [76.8, 34, 36.4], [75, 33.8, 37], [72, 34, 37.6], [68, 34.4, 38.2], [63, 34.8, 39], [58, 35, 39.6], [54, 35.6, 39.2]], [50, 30, 30, 12], (u) => 1.9 - 0.9 * u, { nu: 26, nv: 22 }).geo;
-    R.macM = toonM(K, 0xdfe6ea);
+    R.MAC = volume(K, { rep: [57, 35.4, 0.0235] }, [[76.4, 33.6, 34.6], [75.8, 33, 35.4], [74, 32.8, 36.2], [71, 33, 37], [67, 33.4, 38], [62, 33.8, 39.4], [57, 34.4, 40.6], [52, 36, 40.8]], [50, 30, 30, 12], (u) => 2.1 - 1.05 * u, { nu: 26, nv: 22 }).geo;
+    R.macM = matS(K, 0xffffff, "macCach", COUL + "vec3 c=mix(vec3(0.72,0.78,0.83),vec3(0.6,0.67,0.74),smoothstep(0.0,0.05,vS.y));diffuseColor.rgb=pow(c,vec3(2.2))*0.82;", null, null, "0.8,0.9,1.0", "0.25");
     R.sombM = matS(K, 0xffffff, "nagCach", COUL + "vec3 c=mix(vec3(0.28,0.34,0.43),vec3(0.4,0.47,0.56),smoothstep(-0.3,0.25,vS.z*vS.z*4.0-abs(vS.x)));diffuseColor.rgb=pow(c,vec3(2.2));", null, null, "0.7,0.85,1.0", "0.3");
     /* caudale à plat : deux grands lobes et l'échancrure du milieu */
     const c = new T.Shape();
