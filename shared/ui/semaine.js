@@ -6,7 +6,7 @@
   const NV = [
     ["2026-12-23", "f", "🎱", "Billard en ligne : sous la table, tu vois maintenant le bon nom de ton ami et à qui c’est de jouer.", "Billard"],
     ["2026-12-23", "c", "🗂️", "Page Jeux : les catégories sont mieux rangées. Aide les poissons et Bateaux sont ensemble, Arcade et Salle de jeux aussi.", "Jeux"],
-    ["2026-12-23", "c", "🐠", "Page Jeux : Aide les poissons est maintenant dans les catégories, en premier. Touche-la et ses trois jeux s’ouvrent juste dessous.", "Jeux"],
+    ["2026-12-23", "c", "🐠", "Page Jeux : Aide les poissons est maintenant dans les catégories. Touche-la et ses trois jeux s’ouvrent juste dessous.", "Jeux"],
     ["2026-12-23", "n", "🐠", "Trois nouveaux jeux dans Jeux, Aide les poissons : Pose les tuyaux, Réunis les familles et Bons voisins ! Des niveaux à l’infini, au calme, avec tes propres poissons.", "Jeux"],
     ["2026-12-23", "c", "🫧", "Aquarium : plus de filtre à changer. L’eau ne verdit plus, et tes poissons donnent toujours toutes leurs bulles.", "Aquariums"],
     ["2026-12-23", "n", "🌿", "Nouveau jardin, juste à droite de ton aquarium : glisse pour y aller. Tu y plantes pour vrai, tu tailles, tu désherbes, tu compostes et tu fais des bouquets. Tes anciennes plantes sont gardées, et rien ne meurt.", "Jardin"],

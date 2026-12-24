@@ -13,7 +13,7 @@
     { id: "voisins", n: "Bons voisins", c: "Mon carnet", lv: "vn:lv" },
   ];
   window.APLG = JEUX.map((j) => j.id); // les jeux de la catégorie, pour la page Jeux (PJ.CATS)
-  /* en premier dans les catégories de la page Jeux */
+  /* catégorie de la page Jeux ; sa place d’origine est dans PJ.CATS. Joueur qui a rangé ses jeux : elle arrive en premier */
   try {
     GD.unshift(CAT);
     ALL.push(CAT);

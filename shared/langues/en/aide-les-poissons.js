@@ -199,8 +199,8 @@ Object.assign(LANGUES.en.mots, {
   "Chaque espèce garde toujours la même envie : elle s’écrit dans ton carnet, un poisson de plus tous les 2 niveaux, jusqu’à 30. Tes poissons adoptés jouent avec toi.": "Each species always keeps the same wish: it goes in your notebook, one more fish every 2 levels, up to 30. The fish you adopted play with you.",
   "Page Jeux : les catégories sont mieux rangées. Aide les poissons et Bateaux sont ensemble, Arcade et Salle de jeux aussi.":
     "Games page: the categories are better organized. Help the fish and Boats are together, and so are Arcade and Game room.",
-  "Page Jeux : Aide les poissons est maintenant dans les catégories, en premier. Touche-la et ses trois jeux s’ouvrent juste dessous.":
-    "Games page: Help the fish is now in the categories, right at the top. Tap it and its three games open right below.",
+  "Page Jeux : Aide les poissons est maintenant dans les catégories. Touche-la et ses trois jeux s’ouvrent juste dessous.":
+    "Games page: Help the fish is now in the categories. Tap it and its three games open right below.",
   "Trois nouveaux jeux dans Jeux, Aide les poissons : Pose les tuyaux, Réunis les familles et Bons voisins ! Des niveaux à l’infini, au calme, avec tes propres poissons.":
     "Three new games in Games, Help the fish: Lay the pipes, Reunite the families and Good neighbors! Endless calm levels, with your own fish.",
 });

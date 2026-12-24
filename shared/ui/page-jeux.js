@@ -11,10 +11,10 @@ const PJ = (() => {
   };
   /* catégories : nom court et jeux, dans l'ordre d'origine de la page (gOrd), par paires choisies par Sylvain (23 déc.) */
   const CATS = {
-    aidepoissons: { n: "Aide les poissons", L: () => window.APLG },
-    canal: { n: "Bateaux", L: () => ["canal", "navale"] },
     jeuxmots: { n: "Mots", L: () => window.WLG },
     jeuxrefl: { n: "Réflexion", L: () => window.RFG },
+    aidepoissons: { n: "Aide les poissons", L: () => window.APLG },
+    canal: { n: "Bateaux", L: () => ["canal", "navale"] },
     jeuxsociete: { n: "Société", L: () => window.SGL },
     cartes: { n: "Cartes", L: () => ["hoho", "carcache", "solitaire"] },
     sallearcade: { n: "Arcade", L: () => window.ARG },
