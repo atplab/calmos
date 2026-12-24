@@ -108,7 +108,7 @@ function socMerge(e, t) {
       /* profil (déc. 2026) : aquariums ouverts (qs) et fond du profil choisi (pf) */
       Array.isArray(e.qs) &&
         (a.qs = e.qs
-          .filter((e) => e && "object" == typeof e && /^(a|b|c|d|e|f|po)$/.test(e.v))
+          .filter((e) => e && "object" == typeof e && /^(a|b|c|d|e|f|h|po)$/.test(e.v))
           .slice(0, 7)
           .map((e) => ({
             v: e.v,
@@ -259,7 +259,7 @@ function socMerge(e, t) {
       e.pf &&
         "object" == typeof e.pf &&
         (+e.pf.t || 0) >= ((a.pf && a.pf.t) || 0) &&
-        (a.pf = { v: /^(a|b|c|d|e|f|po)$/.test(e.pf.v) ? e.pf.v : "", t: +e.pf.t || 0 });
+        (a.pf = { v: /^(a|b|c|d|e|f|h|po)$/.test(e.pf.v) ? e.pf.v : "", t: +e.pf.t || 0 });
       ["w", "wy"].forEach((k) => {
         const w = e[k];
         if (w && "object" == typeof w && /^\d{4}-\d{2}-\d{2}$/.test(w.d) && (!a[k] || w.d >= a[k].d)) {

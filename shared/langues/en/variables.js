@@ -195,6 +195,8 @@ Object.assign(LANGUES.en.mots, {
   "{n} sur {t} terminés": "{n} of {t} done",
   "{n} parfaitement rangé": "{n} perfectly tidied",
   "{n} parfaitement rangés": "{n} perfectly tidied",
+  "{n} objet sorti sur {t}": "{n} item unpacked of {t}",
+  "{n} objets sortis sur {t}": "{n} items unpacked of {t}",
   "{n} objet sorti des cartons sur {t}": "{n} item unpacked of {t}",
   "{n} objets sortis des cartons sur {t}": "{n} items unpacked of {t}",
   "{n} billes sur la table": "{n} balls on the table",

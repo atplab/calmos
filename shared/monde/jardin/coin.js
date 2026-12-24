@@ -185,7 +185,9 @@
   const B1 = '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="22" r="12" fill="url(#cjp)" stroke="#fff" stroke-width="1.5"/><ellipse cx="12.5" cy="16.500" rx="3.400" ry="2.200" fill="#fff" transform="rotate(-32 12.500 16.500)"/><circle cx="30.500" cy="12" r="6.500" fill="url(#cjp)" stroke="#fff" stroke-width="1.300"/><circle cx="32" cy="29" r="4" fill="url(#cjp)" stroke="#fff" stroke-width="1.200"/></svg>';
   function barreHTML() {
     const b = (a, i, n) => `<button class="aqdk" data-a="${a}"><span class="aqob">${i}</span><b>${T(n)}</b></button>`;
-    const bassin = (document.querySelector('#nav > button[data-v="aqua"] svg') || { outerHTML: "" }).outerHTML;
+    const icb = (document.querySelector('#nav > button[data-v="aqua"] svg') || document.createElement("i")).cloneNode(!0);
+    icb.querySelectorAll(".nvc").forEach((e) => e.remove()); // sans le contour blanc de la barre
+    const bassin = icb.outerHTML;
     return `<div class="aqbar aqdock cjbar"><div class="aqso cjso" id="cjso" role="group" aria-label="${T("Cette plante")}" hidden></div><div class="aqbac"><button class="aqrep" id="cjb" data-a="cjb"><span class="aqob" id="cjbo"></span><span class="aqtx"><b id="cjbt"></b><small id="cjbs"></small><i class="aqjg"></i></span></button></div>${b("jdpl", AQMER.boutique, "Boutique")}${b("jdiv", AQMER.inventaire, "Inventaire")}${b("jdco", "", "Compost")}${b("jdaq", bassin, "Aquarium")}</div>`;
   }
   function barre() {

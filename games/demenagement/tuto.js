@@ -95,7 +95,7 @@
     t,
   });
   TJ.ajouter("demenage", {
-    ecran: () => cur === "demenage" && playing && !!q("#dmr") && !q("#dmo") && !!D() && D().reste > 2,
+    ecran: () => cur === "demenage" && playing && !!q("#dmr") && !q("#dmo") && !q("#mar") && !!D() && D().reste > 2,
     garde: () => cur === "demenage" && !!q("#dmr"),
     etapes: [
       {

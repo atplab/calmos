@@ -88,6 +88,47 @@
     });
     document.body.appendChild(d);
   };
+  /* le décor du jeu choisi (mots-scenes.js), derrière le lobby ; le nouveau apparaît par-dessus l'ancien (fondu en CSS).
+     Mode Noël et fêtes : l'ancienne page, sans décor. */
+  const decor = (id) => {
+    const w = app.querySelector(".wlf");
+    if (!w) return;
+    const oui = !RCF.noel(),
+      vieux = [...w.querySelectorAll(":scope > .wlfd")].pop();
+    w.classList.toggle("wld", oui);
+    const nb = $("#nav");
+    nb && (nb.hidden = oui);
+    if (!oui) return void w.querySelectorAll(":scope > :is(.wlfd, .wlfe)").forEach((x) => x.remove());
+    w.querySelectorAll(".wlsel button").forEach((b) => RCF.peindre(b.dataset.v, b));
+    if (vieux && vieux.dataset.g === id) return;
+    /* deux calques : le ciel derrière tout, la terre dans la place libre entre les tuiles et le titre (.wlfe) */
+    const [ciel, terre] = MTS(id);
+    let place = w.querySelector(":scope > .wlfe");
+    if (!place) {
+      place = document.createElement("div");
+      place.className = "wlfe";
+      place.setAttribute("aria-hidden", "true");
+      w.querySelector(".wlst").before(place);
+    }
+    const calque = (html, cl) => {
+      const d = document.createElement("div");
+      d.className = cl;
+      d.dataset.g = id;
+      d.setAttribute("aria-hidden", "true");
+      d.innerHTML = html;
+      return d;
+    };
+    const poser = (avant, d, premier) => {
+      if (!avant.length) return void premier(d);
+      const der = avant[avant.length - 1];
+      avant.slice(0, -1).forEach((x) => x.remove());
+      der.after(d);
+      d.addEventListener("animationend", () => der.remove(), { once: !0 });
+      setTimeout(() => der.remove(), 700);
+    };
+    poser([...w.querySelectorAll(":scope > .wlfd")], calque(ciel, "wlfd"), (d) => w.prepend(d));
+    poser([...place.children], calque(terre, "wlft"), (d) => place.append(d));
+  };
   let LV = "";
   const xf = (id) => {
     const a = app,
@@ -122,6 +163,7 @@
         .forEach((x) => x.setAttribute("aria-selected", x.dataset.v === id));
       app.replaceChildren(old);
     }
+    decor(id);
   };
   const lock = (id) => {
     cur = id;
@@ -167,6 +209,7 @@
             .forEach((x) => x.setAttribute("aria-selected", x.dataset.v === e));
           app.replaceChildren(old);
         }
+        decor(e);
         window.scrollTo(0, old ? y : 0);
       }
     } catch (x) {}

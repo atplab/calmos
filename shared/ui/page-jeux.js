@@ -41,9 +41,7 @@ const PJ = (() => {
     }
   };
   const CADENAS =
-      '<svg class="cad" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 9V6.5a4 4 0 0 1 8 0V9" fill="none" stroke="#fff2d6" stroke-width="2.2" stroke-linecap="round"/><path d="M4 9.2q6-1.2 12 0l-.6 7.6q-5.4 1.2-10.8 0z" fill="#ffd16a" stroke="#4a2210" stroke-width="1.3" stroke-linejoin="round"/><circle cx="10" cy="13" r="1.5" fill="#4a2210"/></svg>',
-    CLEF =
-      '<svg class="clef" viewBox="0 0 22 20" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="#ffd16a" stroke="#4a2210" stroke-width="1.7"/><circle cx="6.2" cy="6.2" r="1.4" fill="#fff6e2" stroke="#4a2210" stroke-width="1.2"/><path d="M10.2 10.2l7.6 7.2M14 13.8l2.3-2.3M16.3 16l2-2" fill="none" stroke="#4a2210" stroke-width="2" stroke-linecap="round"/></svg>';
+      '<svg class="cad" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 9V6.5a4 4 0 0 1 8 0V9" fill="none" stroke="#fff2d6" stroke-width="2.2" stroke-linecap="round"/><path d="M4 9.2q6-1.2 12 0l-.6 7.6q-5.4 1.2-10.8 0z" fill="#ffd16a" stroke="#4a2210" stroke-width="1.3" stroke-linejoin="round"/><circle cx="10" cy="13" r="1.5" fill="#4a2210"/></svg>';
   /* étoile légère, sans galet ; le bouton reste large (50 x 46) pour ne pas ouvrir le jeu par erreur */
   const ET = "M12 2.8l2.9 5.9 6.5.9-4.7 4.5 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.6 9.6l6.5-.9z";
   const etoile = (id, on, titre) => {
@@ -359,7 +357,7 @@ const PJ = (() => {
       `<svg class="rj-sc" viewBox="0 0 96 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="96" height="112" fill="${mel(g.a, g.b, 0.35)}"/><path d="M0 74q24-14 48 0t48 0v38H0z" fill="${g.b}"/>${gHero(id)}</svg>`
     );
   };
-  return { CATS, jeu, nom, cat, estCat, mel, verrou, etoile, tuile, categories, autres, colonnes, placer, preparer, ouvrir, calme, scene, CLEF, CADENAS, ouv: "", entree: "", y: 0, pt: 0 };
+  return { CATS, jeu, nom, cat, estCat, mel, verrou, etoile, tuile, categories, autres, colonnes, placer, preparer, ouvrir, calme, scene, CADENAS, ouv: "", entree: "", y: 0, pt: 0 };
 })();
 document.addEventListener(
   "pointerdown",

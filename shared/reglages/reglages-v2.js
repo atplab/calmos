@@ -2,7 +2,7 @@
    « Calmos – Maquettes des Réglages ») — remplace prefScreen (ecrans.js ; l'ajout de la visite de tutoriel.js
    n'est plus utilisé : la visite est dans Jeux).
    - 3 catégories : Jeux, Son et affichage, Compte (RG2.tab, gardée en mémoire et dans reg:tab).
-   - Fond de la page et couleur du panneau par catégorie ; le panneau descend jusque sous la barre de navigation.
+   - Style Récif (24 déc. 2026, choix de Naka) : eau, bulles et plaquette nacrée, dans shared/ui/recif-reglages.css.
    - Toutes les actions d'origine sont reprises telles quelles (tg, infSet, kbl, sky, ntSet, otaCheck, oth, syAcc,
      fbIn/fbOut, tuStart) ; ids gardés : #vv, #accs, #otas, #appv. */
 (() => {
@@ -17,10 +17,13 @@
     CATS.some((c) => c[0] === t) && (TAB = t);
   } catch (e) {}
 
+  /* icônes des bulles (style Récif, 24 déc. 2026) */
   const IC = {
-    jeu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15q-1-8 6-8h6q7 0 6 8-1 4-4 2l-3-2h-4l-3 2q-3 2-4-2Z" fill="#3cc0b8" stroke="#4a2210" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 11h3M8.5 9.5v3" stroke="#4a2210" stroke-width="1.5"/><circle cx="15.5" cy="10.5" r="1.1" fill="#ef6b5a"/><circle cx="17.5" cy="12.5" r="1.1" fill="#ffd16a"/></svg>',
-    son: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9Z" fill="#7cc4f5" stroke="#1f5fa8" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 9a4 4 0 0 1 0 6" fill="none" stroke="#1f5fa8" stroke-width="1.8" stroke-linecap="round"/><path d="M22 12.5a3.4 3.4 0 1 1-3.4-4 2.7 2.7 0 0 0 3.4 4Z" fill="#ffd16a" stroke="#c97a2a" stroke-width="1"/></svg>',
-    compte: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17Q2 7 12 5q10 2 7 12Z" fill="#e8b45a" stroke="#7a4426" stroke-width="1.5"/><path d="M4 17h16" stroke="#7a4426" stroke-width="1.6"/><circle cx="12" cy="11" r="2" fill="#fff3cf"/></svg>',
+    jeu: '<svg viewBox="0 0 24 24" aria-hidden="true" stroke="#143a59" stroke-linejoin="round" stroke-linecap="round"><path d="M7.2 7.5h9.6c2.6 0 4.4 2.2 4.8 5l.6 3.6c.3 2-1.6 3.4-3.2 2.2L16 16.2H8l-3 2.1c-1.6 1.2-3.5-.2-3.2-2.2l.6-3.6c.4-2.8 2.2-5 4.8-5z" fill="#36c6cf" stroke-width="1.6"/><path d="M7.5 10.4v3.6M5.7 12.2h3.6" stroke-width="1.7"/><circle cx="15.8" cy="11" r="1.2" fill="#ff6b5a" stroke-width=".9"/><circle cx="18" cy="13.2" r="1.2" fill="#ffd16a" stroke-width=".9"/></svg>',
+    son: '<svg viewBox="0 0 24 24" aria-hidden="true" stroke="#143a59" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 9.5v5h3.7l5 4V5.5l-5 4z" fill="#ffd66e" stroke-width="1.7"/><path d="M15.5 9q2.6 3 0 6M18 6.5q5 5.5 0 11" fill="none" stroke-width="1.8"/></svg>',
+    get compte() {
+      return "undefined" == typeof LBS ? this.jeu : LBS.zeni(0, 0, 30, 35);
+    },
   };
   const GO =
     '<span class="rg2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>';
@@ -189,7 +192,7 @@
       memeTab = vieux && vieux.dataset.t === TAB,
       y = window.scrollY;
     app.innerHTML =
-      `<header class="top pfh"><h1>${T("Réglages")}</h1></header><div class="rg2 t-${TAB}" data-t="${TAB}"><div class="rg2-bg" aria-hidden="true"><i></i><i></i><i></i></div>` +
+      `<header class="top pfh"><h1>${T("Réglages")}</h1><div class="chip">🫧 ${FLX()}</div></header><div class="rg2 t-${TAB}" data-t="${TAB}"><div class="rg2-bg" aria-hidden="true"><i></i><i></i><i></i></div>` +
       `<div class="rg2-cat"><span>${T("Catégories")}</span><i></i></div>` +
       `<div class="rg2-rail" role="tablist" aria-label="${T("Catégories de réglages")}">${CATS.map(
         ([id, nom]) =>

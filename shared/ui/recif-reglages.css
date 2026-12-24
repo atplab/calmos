@@ -1,0 +1,461 @@
+/* Réglages et notifications en style Récif (maquette « Calmos, ancien style », choix de Naka du 24 déc. 2026) : l'eau de
+   recif-parties.js derrière, bulles et plaquette nacrée ; bleu nuit la nuit. Page : reglages-v2.js ; notifications :
+   modules-demarrage.js. */
+
+/* ---------- couleurs : jour, puis nuit ---------- */
+body[data-rcr],
+:is(#ntp, #ntt, #cvnt) {
+  --ri: #0b2f4a;
+  --ri2: #2b5472;
+  --rp: linear-gradient(#fff, #e3f0f7);
+  --rps: 0 5px 0 #a9cbdb, 0 14px 26px rgba(3, 22, 40, 0.28);
+  --rl: #c3dbe7; /* filet */
+  --rc: #dcebf3; /* case */
+  --rk: #143a59; /* texte d'une case */
+  --rs: #0f7f83; /* choisi */
+  --rso: 0 3px 0 #0a565c;
+  --rsw: #1f9a94;
+  --rn: #fdfeff; /* pilule nacrée */
+  --rno: 0 4px 0 #6fb4cc;
+  --rni: #0b2f4a;
+  --ra: #0f6f73;
+}
+body[data-rcr][data-tx="n"],
+body[data-tx="n"] :is(#ntp, #ntt, #cvnt) {
+  --ri: #fff;
+  --ri2: #b7d3e9;
+  --rp: #0b2947;
+  --rps: 0 5px 0 #04162a, 0 12px 26px #00102a99, inset 0 0 0 1.5px #8fc4ea59;
+  --rl: #8fc4ea40;
+  --rc: #143a60;
+  --rk: #e6f2fc;
+  --rs: #17807c;
+  --rso: 0 3px 0 #0a4b4e;
+  --rsw: #23a09a;
+  --rn: #17426b;
+  --rno: 0 4px 0 #04162a, inset 0 0 0 1px #8fc4ea59;
+  --rni: #fff;
+  --ra: #8fe0d8;
+}
+
+/* ---------- la page ---------- */
+body[data-rcr]:not(#zz):not(#zy):not(#zx):has(#app :is(.rg2, .oth)) {
+  background: #d3f1f2 !important;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-tx="n"]:has(#app :is(.rg2, .oth)) {
+  background: #1a63b4 !important;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) :is(#tint, #pat, #snow) {
+  display: none !important;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)::before,
+body[data-rcr]:not(#zz):not(#zy):not(#zx)::after {
+  display: none !important;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) #app > header.pfh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) #app > header.pfh h1 {
+  color: var(--ri);
+  font-size: 30px;
+  text-shadow: none;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) header.pfh .chip,
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-go {
+  background: var(--rn) !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  box-shadow: var(--rno) !important;
+  color: var(--rni) !important;
+  text-shadow: none !important;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 {
+  color: var(--ri);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 :is(.rg2-cat, .rg2-ptr) {
+  display: none;
+}
+/* les trois bulles */
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-rail {
+  align-items: end;
+  gap: 8px;
+  margin: 10px 0 18px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-tab,
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-tab.on {
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ri);
+  text-shadow: none;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-tab > span {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border: 1.5px solid #e9fbff;
+  background: radial-gradient(circle at 40% 30%, #b9f0f5, #459fc9 85%);
+  box-shadow: 0 2px 5px rgba(8, 48, 74, 0.28);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-tab > span::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2.2px solid transparent;
+  border-top-color: #fff;
+  border-radius: 50%;
+  transform: rotate(-38deg);
+  opacity: 0.85;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-tab.on > span {
+  width: 70px;
+  height: 70px;
+  background: radial-gradient(circle at 40% 30%, #b9f0f5, #1f9a94 85%);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-tab svg {
+  width: 30px;
+  height: 30px;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-tab.on svg {
+  width: 36px;
+  height: 36px;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-tab b {
+  padding: 2px 0;
+  font-size: 14px;
+  color: inherit;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-tab.on b {
+  margin: 0 -6px;
+  padding: 2px 11px;
+  border-radius: 11px;
+  white-space: nowrap;
+  background: var(--rs);
+  color: #fff;
+}
+/* la plaquette */
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-p {
+  min-height: 0 !important;
+  margin-bottom: calc(118px + var(--nb, 0px));
+  padding: 6px 16px 16px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--rp);
+  box-shadow: var(--rps);
+  color: var(--ri);
+  text-shadow: none;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 :is(.rg2-t b, .rg2-lb, .rg2-pc) {
+  color: var(--ri);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 :is(.rg2-t small, .rg2-aide, .rg2-v) {
+  color: var(--ri2);
+  opacity: 1;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-r {
+  border-top-color: var(--rl);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-lb {
+  opacity: 1;
+}
+/* interrupteurs et choix */
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-sw {
+  width: 52px;
+  height: 30px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--rl);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-sw.on {
+  background: var(--rsw);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-sw i {
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(4, 32, 58, 0.35);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-sw.on i {
+  left: 25px;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-pls {
+  gap: 8px;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-pls button {
+  min-height: 42px;
+  padding: 6px 2px;
+  border-radius: 21px;
+  background: var(--rc);
+  color: var(--rk);
+  font-size: 15px;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-pls button.on {
+  background: var(--rs);
+  box-shadow: var(--rso);
+  color: #fff;
+}
+/* liens vers un autre écran : une ligne et sa flèche */
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-st {
+  margin: 0;
+  padding: 13px 0;
+  border-top: 1.5px solid var(--rl);
+  border-radius: 0;
+  background: none;
+  color: var(--ri);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-st .rg2-t b {
+  font-size: 16px;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-st .rg2-t small {
+  font-size: 13px;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-go {
+  width: 44px;
+  height: 36px;
+  margin-bottom: 4px;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-go svg {
+  stroke: var(--rni);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-r.rg2-ct {
+  margin: 0;
+  padding: 13px 0 4px;
+  border-radius: 0;
+  background: none;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-bt {
+  min-height: 48px;
+  border-radius: 24px;
+  background: var(--rs);
+  box-shadow: var(--rso);
+  color: #fff;
+}
+/* volume, bulles du son, hublots, images par seconde */
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-vol input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, var(--rsw) var(--p, 50%), var(--rl) var(--p, 50%));
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-vol input[type="range"]::-moz-range-track {
+  background: linear-gradient(90deg, var(--rsw) var(--p, 50%), var(--rl) var(--p, 50%));
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-vol input[type="range"]::-webkit-slider-thumb {
+  background: radial-gradient(circle at 40% 30%, #b9f0f5, #459fc9 85%);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-vol input[type="range"]::-moz-range-thumb {
+  background: radial-gradient(circle at 40% 30%, #b9f0f5, #459fc9 85%);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-bu {
+  color: var(--ri);
+  opacity: 1;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-bu > span {
+  border: 1.5px solid #e9fbff;
+  background: radial-gradient(circle at 40% 30%, #b9f0f5, #1f9a94 85%);
+  box-shadow: 0 2px 5px rgba(8, 48, 74, 0.28);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-bu svg {
+  stroke: #0b2f4a !important;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-bu.off {
+  color: var(--ri2);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-bu.off > span {
+  border-color: var(--rl);
+  background: var(--rc);
+  box-shadow: none;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-bu.off svg {
+  stroke: var(--ri2) !important;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-hb > span {
+  border: 3px solid #e9fbff;
+  box-shadow: 0 2px 5px rgba(8, 48, 74, 0.32);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-hb.on > span {
+  border-color: var(--rsw);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-hb em {
+  background: none;
+  color: var(--ri);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-hb.on em {
+  background: var(--rs);
+  color: #fff;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-ips button {
+  border: 0;
+  background: var(--rc);
+  box-shadow: none;
+  color: var(--rk);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-ips button.on {
+  background: var(--rs);
+  box-shadow: var(--rso);
+  color: #fff;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 button:focus-visible {
+  outline: 3px solid var(--ra);
+  outline-offset: 5px;
+}
+
+/* ---------- notifications : le panneau et les bandeaux d'arrivée ----------
+   Aux couleurs de la page ouverte (demande de Naka, 24 déc. 2026 : « dans le style de sa page pour pas ça clash »).
+   Bassin, Social, Réglages : nacre du Récif, comme leurs plaquettes (couleurs ci-dessus). Jeux : le violet de ses boutons ;
+   dans un lobby ou une partie : les couleurs du jeu (--t* de RCF.peindre). Histoire : ivoire et brun. */
+body[data-xt="games"][data-tx] :is(#ntp, #ntt, #cvnt),
+body[data-rct][data-tx] :is(#ntp, #ntt, #cvnt) {
+  --ri: #fff;
+  --ri2: #e9e6ff;
+  --rp: linear-gradient(160deg, var(--tc, #5e5ca9), var(--td, #504f95) 60%);
+  --rps: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), 0 4px 0 var(--tf, #434383), 0 14px 26px rgba(12, 10, 40, 0.35);
+  --rbo: 1.6px solid var(--tf, #434383);
+  --rc: rgba(20, 16, 60, 0.24);
+  --rn: linear-gradient(150deg, var(--th, #6e6cc0), var(--tc, #5e5ca9) 55%);
+  --rno: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), 0 3px 0 var(--tf, #434383);
+  --rni: #fff;
+  --ra: #fff;
+  --rvo: rgba(24, 20, 66, 0.55);
+}
+body[data-xt="daily"][data-tx]:not([data-rct]) :is(#ntp, #ntt, #cvnt) {
+  --ri: #4e2410;
+  --ri2: #6b3a20;
+  --rp: linear-gradient(#fffdf6, #f6ecd9);
+  --rps: 0 5px 0 #d98f45, 0 14px 26px rgba(40, 16, 6, 0.3);
+  --rc: #f3e4cb;
+  --rn: #fff8ea;
+  --rno: 0 4px 0 #d98f45;
+  --rni: #4e2410;
+  --ra: #8a3a18;
+  --rvo: rgba(6, 41, 63, 0.55);
+}
+body:not(#zz):not(#zy):not(#zx) .ntp {
+  background: var(--rvo, rgba(6, 41, 63, 0.55));
+}
+body:not(#zz):not(#zy):not(#zx) :is(.ntps, #ntt, #cvnt) {
+  background: var(--rp) !important;
+  border: var(--rbo, 0) !important;
+  border-radius: 28px 25px 30px 26px / 26px 30px 25px 28px !important;
+  box-shadow: var(--rps) !important;
+  color: var(--ri) !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .ntps {
+  padding: 16px 14px;
+}
+body:not(#zz):not(#zy):not(#zx) :is(#ntt, #cvnt) {
+  border-radius: 24px 21px 25px 22px / 22px 25px 21px 24px !important;
+}
+body:not(#zz):not(#zy):not(#zx) .ntph {
+  margin-bottom: 12px;
+}
+body:not(#zz):not(#zy):not(#zx) .ntph h2 {
+  color: var(--ri) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .ntph .lnk {
+  color: var(--ra) !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body:not(#zz):not(#zy):not(#zx) .ntph .shb {
+  width: 42px;
+  height: 42px;
+  background: var(--rn) !important;
+  border: 0 !important;
+  box-shadow: var(--rno) !important;
+  color: var(--rni) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .ntph .shb svg {
+  stroke: var(--rni) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .ntl {
+  gap: 8px;
+}
+body:not(#zz):not(#zy):not(#zx) .nti {
+  position: relative;
+  align-items: flex-start;
+  padding: 11px 26px 11px 12px;
+  border: 0 !important;
+  border-radius: 20px;
+  background: var(--rc) !important;
+  color: var(--ri) !important;
+}
+body:not(#zz):not(#zy):not(#zx) :is(.nti, #ntt) i {
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid #e9fbff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #b9f0f5, #459fc9 85%) !important;
+  box-shadow: 0 2px 5px rgba(8, 48, 74, 0.28);
+  font-size: 23px;
+}
+body:not(#zz):not(#zy):not(#zx) :is(.nti, #ntt) b {
+  font-weight: 900;
+  font-size: 15px;
+}
+body:not(#zz):not(#zy):not(#zx) :is(.nti, #ntt) :is(small, em) {
+  color: var(--ri2) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .nti em {
+  margin-top: 3px;
+  font-size: 12.5px;
+}
+body:not(#zz):not(#zy):not(#zx) .nti.nw b::after {
+  position: absolute;
+  top: 16px;
+  right: 12px;
+  width: 11px !important;
+  height: 11px !important;
+  margin: 0;
+  border: 0;
+  background: #f58a86 !important;
+}
+body:not(#zz):not(#zy):not(#zx) .ntps .note {
+  color: var(--ri2) !important;
+}
+/* le message d'un ami (notifications-conversations.js) : mêmes couleurs */
+body:not(#zz):not(#zy):not(#zx) #cvnt :is(b, span) {
+  color: inherit;
+}
+body:not(#zz):not(#zy):not(#zx) #cvnt .cvt {
+  font: 600 14px/1.3 "Nunito Sans", system-ui, sans-serif;
+}
+body:not(#zz):not(#zy):not(#zx) #cvnt .cvt b {
+  font-weight: 900;
+  font-size: 15px;
+}
+body:not(#zz):not(#zy):not(#zx) #cvnt .cvt span {
+  color: var(--ri2);
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) #cvnt .cvb {
+  height: 40px;
+  border-radius: 16px 20px 17px 21px / 18px 15px 20px 16px;
+  background: var(--ri);
+  color: var(--rfb, #fff);
+  font: 900 14px/1 "Nunito Sans", system-ui, sans-serif;
+}
+body:not(#zz):not(#zy):not(#zx) #cvnt .cvb.alt {
+  background: var(--rn);
+  box-shadow: var(--rno);
+  color: var(--rni);
+}
+body:not(#zz):not(#zy):not(#zx) #cvnt .cvx {
+  color: var(--ri);
+  opacity: 1;
+}
+body[data-xt="games"][data-tx] #cvnt,
+body[data-rct][data-tx] #cvnt {
+  --rfb: var(--tf, #434383);
+}
+body[data-tx="n"] #cvnt {
+  --rfb: #0b2947;
+}

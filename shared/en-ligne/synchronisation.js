@@ -261,7 +261,7 @@ function aqMerge(e, t) {
       e.ach &&
         "object" == typeof e.ach &&
         Object.keys(e.ach).forEach((k) => {
-          /^[bcdef]$/.test(k) && e.ach[k] && (ACH[k] = 1);
+          /^[bcdefh]$/.test(k) && e.ach[k] && (ACH[k] = 1);
         }),
       Object.entries(e.f).forEach(([e, t]) => {
         if (idOk(e) && t && "object" == typeof t) {

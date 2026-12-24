@@ -77,7 +77,7 @@
           const b = document.createElement("button");
           b.className = "rlb tjr";
           b.style.cssText = "margin:14px auto 0;display:flex";
-          b.textContent = "🎓 Revoir le tutoriel";
+          b.innerHTML = "<span>Revoir le tutoriel</span>"; // le chapeau est dessiné par fenetres-maree.css
           b.onclick = () => {
             TJ.revoir(id);
             let e = !1;

@@ -192,6 +192,7 @@ function soScreen() {
   (soActs(), (cur = "solitaire"), nv("games"), theme("solitaire"), (SL.el = {}));
   const e = "lv" === SL.mode ? "Niveau " + (SL.lv + 1) : 'Rapide · <span id="sotm">0:00</span>';
   ((app.innerHTML = `<div id="sog" class="sog"><div class="top stk"><button class="back" data-a="soBk">‹ Solitaire</button><b class="sott">${e}</b><div class="tr"><button class="hb hintb" data-a="soHint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button><div class="chip">🫧 ${FLX()}</div></div></div><div class="sob" id="sob"></div><p class="m somsg" id="m" role="status" aria-live="polite"></p><div class="sobt"><button class="btn alt" data-a="soUndo">Annuler</button><button class="btn alt" data-a="soRe">${"lv" === SL.mode ? "Recommencer" : "Nouvelle donne"}</button></div></div>`),
+    RCF.poser(),
     $("#sob").addEventListener("click", soTap),
     soLay(),
     window.scrollTo(0, 0),
@@ -304,7 +305,7 @@ function soLay() {
   (e.style.setProperty("--cw", n + "px"), e.style.setProperty("--ch", o + "px"));
   const i = (e) => e * (n + s),
     r = o + Math.round(0.28 * o),
-    l = Math.max(3 * o, innerHeight - e.getBoundingClientRect().top - r - 150);
+    l = Math.max(3 * o, innerHeight - e.getBoundingClientRect().top - r - (document.body.dataset.rcf ? 182 : 150));
   if (!e.querySelector(".sslot")) {
     let t = "";
     for (let e = 0; e < 7; e++)

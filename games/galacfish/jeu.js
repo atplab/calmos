@@ -5720,19 +5720,17 @@ function gfGame() {
       if ("play" === S.st)
         ((S.st = "pause"),
           (ptr.on = 0),
-          ($ov.innerHTML =
-            '<div class="gfgo"><small>Pause</small><h2>' +
-            Math.floor(S.dist / 14) +
-            ' m</h2><button class="btn" data-a="gfRes">Reprendre</button>' +
-            (ZN
-              ? '<button class="btn alt" data-a="gfEnd">Terminer</button>'
-              : '<button class="btn alt" data-a="gfQuit">Quitter</button>') +
-            "</div>"),
-          $ov.classList.add("on"));
+          MAR.ouvrir({
+            sous: Math.floor(S.dist / 14) + " m",
+            b: [
+              ["Reprendre", () => GF.res()],
+              ZN ? ["Terminer", () => act.gfEnd(), "drapeau"] : ["Quitter", () => act.gfQuit(), "quitter"],
+            ],
+          }));
       else if ("pause" === S.st) GF.res();
     }),
     (GF.res = () => {
-      "pause" === S.st && ((S.st = "play"), $ov.classList.remove("on"), ($ov.innerHTML = ""), (last = 0));
+      "pause" === S.st && ((S.st = "play"), MAR.fermer(), $ov.classList.remove("on"), ($ov.innerHTML = ""), (last = 0));
     }),
     reset(),
     LB && ((S.st = "lobby"), ($ov.innerHTML = ""), $ov.classList.remove("on")),

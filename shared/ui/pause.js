@@ -113,15 +113,13 @@
     Date.now = () => dn() - OFF;
     const SEL = ".zrg,.pg-planetes,.pg-match3,.ung,.vzf.game,.sog,.nbg",
       QS = ["zrQ", "zgQ", "zcQ", "bzQ", "nbQ", "back", "unBk", "ccQuit", "soBk"];
-    let btn = null,
-      ov = null;
+    let btn = null;
     const stop = () => {
       if (!PZ) return;
+      PZ === 1 && MAR.retirer();
       PZ = 0;
       OFF += pn() - T0 - (pn() - T0 > 0 ? 0 : 0);
       document.documentElement.classList.remove("pzon");
-      ov && ov.remove();
-      ov = null;
       const q = [...QR.entries()];
       QR.clear();
       q.forEach((e) => oR((ts) => e[1](ts - OFF)));
@@ -138,15 +136,8 @@
       PZ = 1;
       T0 = pn();
       document.documentElement.classList.add("pzon");
-      ov = document.createElement("div");
-      ov.id = "pzo";
-      ov.setAttribute("role", "dialog");
-      ov.setAttribute("aria-label", "Pause");
-      ov.innerHTML =
-        '<div class="pzc"><b>Pause</b><p>Le jeu t’attend.</p><button class="btn" id="pzr">Reprendre</button><button class="btn alt" id="pzq">Quitter</button></div>';
-      document.body.appendChild(ov);
-      ov.querySelector("#pzr").onclick = stop;
-      ov.querySelector("#pzq").onclick = () => {
+      /* fenêtre : la marée (shared/ui/maree.js) */
+      const quitter = () => {
         stop();
         window.__pzq = 1;
         try {
@@ -161,6 +152,13 @@
           window.__pzq = 0;
         }
       };
+      MAR.ouvrir({
+        sous: "Le jeu t’attend.",
+        b: [
+          ["Reprendre", stop],
+          ["Quitter", quitter, "quitter"],
+        ],
+      });
     };
     /* pause silencieuse (sans fenêtre) pour les tutoriels, et minuteries d'origine qui ne s'arrêtent jamais */
     window.__pzSil = {
@@ -175,7 +173,7 @@
     OFF = 0;
     const st = document.createElement("style");
     st.textContent =
-      ".pzon *{animation-play-state:paused!important}#pzb{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:40;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(10,10,45,.78);box-shadow:0 0 12px rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:0}#pzb svg{width:20px;height:20px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round}#pzb.on{display:flex}#pzo{position:fixed;inset:0;z-index:9999;background:rgba(6,6,28,.8);display:flex;align-items:center;justify-content:center}.pzc{background:rgba(24,24,70,.96);color:#fff;border-radius:20px;padding:22px 26px;text-align:center;display:flex;flex-direction:column;gap:10px;min-width:220px}.pzc b{font-size:22px}.pzc p{margin:0 0 6px;opacity:.85}";
+      ".pzon *{animation-play-state:paused!important}#pzb{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:40;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(10,10,45,.78);box-shadow:0 0 12px rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:0}#pzb svg{width:20px;height:20px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round}#pzb.on{display:flex}";
     const init = () => {
       document.head.appendChild(st);
       btn = document.createElement("button");

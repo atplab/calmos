@@ -791,20 +791,20 @@ function pDemen2(e) {
   ),
     (act.dmpause = () => {
       const e = n.length,
-        t = f.length,
-        a = $("#dmo");
-      a && a.remove();
-      const o = document.createElement("div");
-      ((o.className = "sfr"),
-        (o.id = "dmo"),
-        o.setAttribute("role", "dialog"),
-        o.setAttribute("aria-modal", "true"),
-        (o.innerHTML = `<div class="glass sfc dmps"><small>Pause</small><h2>${s.n}</h2><div class="dmbar big"><i style="width:${((t / e) * 100).toFixed(1)}%"></i></div><p class="note">${t} objet${t > 1 ? "s" : ""} sorti${t > 1 ? "s" : ""} des cartons sur ${e}</p><button class="btn" data-a="dmx">Reprendre</button><button class="btn alt" data-a="dmrst">Recommencer la pièce</button><button class="btn alt" data-a="dmlv">Choisir une pièce</button></div>`),
-        app.appendChild(o));
+        t = f.length;
+      MAR.ouvrir({
+        piece: { nom: s.n, pct: ((t / e) * 100).toFixed(1), texte: `${t} objet${t > 1 ? "s" : ""} sorti${t > 1 ? "s" : ""} sur ${e}` },
+        b: [
+          ["Reprendre", () => act.dmx()],
+          ["Recommencer la pièce", () => act.dmrst(), "refaire"],
+          ["Choisir une pièce", () => act.dmlv(), "maison"],
+        ],
+      });
     }),
     (act.dmx = () => {
       const e = $("#dmo");
       e && e.remove();
+      MAR.retirer();
     }),
     (act.dmrst = () => {
       (act.dmx(), st.set(pkey(), null), start("demenage", !1, lv));

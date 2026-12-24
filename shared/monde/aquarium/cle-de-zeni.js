@@ -719,7 +719,7 @@ const CLEZ = (() => {
       sup = [];
     cad.forEach((d) => sup.push(`<div class="clz-su"><img alt="" src="${src({ k: "x", id: d.id })}"><span><small>${T("Décor spécial")}</small><b>${T(d.n)}</b></span></div>`));
     for (let l = v + 1; l <= L; l++)
-      l % 10 || sup.push(`<div class="clz-su"><img class="aq" alt="" src="${vig("bcdef"[l / 10 - 1])}"><span><small>${T("Aquarium à acheter")}${window.AQJ && AQJ.ACH ? " · " + AQJ.ACH.prix["bcdef"[l / 10 - 1]].toLocaleString("fr-FR") + " 🫧" : ""}</small><b>${T(OUV[l / 10 - 1])}</b></span></div>`);
+      l % 10 || sup.push(`<div class="clz-su"><img class="aq" alt="" src="${vig("bcdefh"[l / 10 - 1])}"><span><small>${T("Aquarium à acheter")}${window.AQJ && AQJ.ACH ? " · " + AQJ.ACH.prix["bcdefh"[l / 10 - 1]].toLocaleString("fr-FR") + " 🫧" : ""}</small><b>${T(OUV[l / 10 - 1])}</b></span></div>`);
     const o = document.createElement("div");
     o.className = "clz-nv" + (calme() ? " clm" : "");
     o.innerHTML =

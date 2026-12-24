@@ -1,0 +1,308 @@
+/* Lobbies avec leur décor et boutons en tuiles (lobbies-decor.js ; maquette « Calmos, ancien style », choix de Naka du
+   24 déc. 2026). Même force que recif-parties.css, pour passer devant boutons-plage.css. Couleurs --tf, --tg, --th : la
+   tuile du jeu (RCF.peindre). */
+.rclb {
+  --bas: 11, 31, 42;
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: rgb(var(--bas));
+  color: #fff;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+}
+.rclb[data-j="memo"] {
+  --bas: 8, 24, 32;
+}
+.rclb[data-j="maze"] {
+  --bas: 18, 48, 44;
+}
+.rclb[data-j="demenage"] {
+  --bas: 10, 32, 41;
+}
+.rclb[data-j="colorie"] {
+  --bas: 12, 34, 51;
+}
+.rclb[data-j="medit"] {
+  --bas: 11, 33, 54;
+}
+/* le décor : fixe, peint une seule fois */
+.rclf {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb .rclf > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: initial;
+  stroke: none;
+}
+/* la terre : dans la place libre entre le haut et le texte, posée juste au-dessus du titre ; le sol continue derrière le texte */
+.rcle {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 0 -10px;
+  contain: layout;
+  pointer-events: none;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb .rcle > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  fill: initial;
+  stroke: none;
+  overflow: visible;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb > .top.stk {
+  position: relative;
+  top: auto;
+  z-index: 1;
+  flex: none;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 14px 16px 8px !important;
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) + 14px) !important;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  box-shadow: none;
+}
+.rclt {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  margin: 0;
+  padding: 44px 22px 24px;
+  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 24px);
+  text-align: center;
+  background: linear-gradient(rgba(var(--bas), 0), rgba(var(--bas), 0.86) 50px, rgb(var(--bas)) 130px);
+}
+.rclb[data-j="medit"] .rclt {
+  padding: 30px 16px 16px;
+  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 16px);
+  background: linear-gradient(rgba(var(--bas), 0), rgba(var(--bas), 0.6) 44px, rgba(var(--bas), 0.9) 150px);
+}
+.rclt > * {
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb .rclt h2 {
+  margin: 0 auto 6px;
+  font:
+    700 32px/1.1 Fraunces,
+    Georgia,
+    serif;
+  color: #fff;
+  text-align: center;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb .rclt p {
+  margin: 0 auto 16px;
+  padding: 0 6px;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #e6eefb;
+  text-wrap: balance;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb .rclt p.note {
+  margin: -8px auto 12px;
+  font-size: 14px;
+  color: #c9d9ee;
+}
+/* Jouer : tuile blanche */
+body:not(#zz):not(#zy):not(#zx) .rclb .rclj {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 60px;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 22px 27px 23px 28px / 25px 22px 27px 23px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--tf);
+  color: var(--tf);
+  font-family: inherit;
+  cursor: pointer;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb .rclj b {
+  font-weight: 900;
+  font-size: 21px;
+  line-height: 1.15;
+  color: inherit;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb .rclj small {
+  font-weight: 800;
+  font-size: 13.5px;
+  line-height: 1.2;
+  color: inherit;
+  opacity: 1;
+}
+/* petites tuiles et séances */
+.rclp {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 10px;
+  margin-top: 18px;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb :is(.rcli, .rcls) {
+  border: 1.6px solid var(--tf);
+  border-radius: 16px 20px 17px 21px / 18px 15px 20px 16px;
+  background: linear-gradient(150deg, var(--th), var(--tc) 55%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 3px 0 var(--tf);
+  color: #fff;
+  font-family: inherit;
+  text-shadow: 0 1px 2px var(--tf);
+  cursor: pointer;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb .rcli {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 18px;
+  font-weight: 800;
+  font-size: 16px;
+}
+.rclg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb .rcls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 62px;
+  padding: 5px 4px;
+  border-radius: 20px 24px 21px 25px / 22px 20px 24px 21px;
+  background: linear-gradient(150deg, var(--th), var(--tc) 55%);
+  font-weight: 800;
+  font-size: 13.5px;
+  line-height: 1.15;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb .rcls svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: #fff;
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb .rcll {
+  display: block;
+  margin: 8px auto 0;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #d6e6f6;
+  font: 700 14.5px/1.2 "Nunito Sans", system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+body:not(#zz):not(#zy):not(#zx) .rclb :is(.rclj, .rcli, .rcls):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--tf);
+}
+body:not(#zz):not(#zy):not(#zx) .rclb :is(.rclj, .rcli, .rcls, .rcll):focus-visible,
+body:not(#zz):not(#zy):not(#zx) .rclv button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 5px;
+}
+/* mêmes tuiles claires en haut */
+body:not(#zz):not(#zy):not(#zx) .rclb .top.stk :is(.back, .chip) {
+  background: linear-gradient(150deg, var(--th), var(--tc) 55%) !important;
+  text-shadow: 0 1px 2px var(--tf) !important;
+}
+
+/* petit téléphone : Zeni reste visible au-dessus des neuf séances */
+@media (max-height: 700px) and (orientation: portrait) {
+  body:not(#zz):not(#zy):not(#zx) .rclb[data-j="medit"] .rclt h2 + p {
+    display: none;
+  }
+}
+
+/* ---------- écran large : le décor à gauche, le texte à droite ---------- */
+@media (min-width: 700px) and (orientation: landscape), (min-width: 1100px) {
+  body:not(#zz):not(#zy):not(#zx) .rclb .rclf > svg,
+  body:not(#zz):not(#zy):not(#zx) .rclb > .rcle {
+    right: auto;
+    width: 52vw;
+    -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent);
+    mask-image: linear-gradient(90deg, #000 78%, transparent);
+  }
+  body:not(#zz):not(#zy):not(#zx) .rclb > .rcle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    margin: 0;
+  }
+  body:not(#zz):not(#zy):not(#zx) .rclb .rcle > svg {
+    top: 66px;
+    height: calc(100% - 66px - 9vh);
+  }
+  .rclb .rclt,
+  .rclb[data-j="medit"] .rclt {
+    width: 46%;
+    margin: auto 0 auto auto;
+    padding: 12px 32px 32px;
+    background: none;
+  }
+}
+
+/* ---------- la feuille ---------- */
+.rclv .vzsp {
+  background: linear-gradient(#17405c, #0e2b42);
+  border-color: #8fc4ea66;
+  scrollbar-width: thin;
+}
+body:not(#zz):not(#zy):not(#zx) .rclv .vzsx {
+  position: sticky;
+  top: -16px;
+  z-index: 2;
+  margin: -16px -16px 8px;
+  padding: 14px 16px 8px;
+  background: #17405c;
+}
+body:not(#zz):not(#zy):not(#zx) .rclv :is(h2, p, b, summary) {
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx) .rclv .rclq p {
+  margin: 0 0 12px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: #dce9f6;
+}
+body:not(#zz):not(#zy):not(#zx) .rclv .rclq p.rclc {
+  font-weight: 700;
+  color: #b7d3e9;
+}
+body:not(#zz):not(#zy):not(#zx) .rclv .rclq a {
+  color: #9fdcf5;
+}
+body:not(#zz):not(#zy):not(#zx) .rclv .rclq li {
+  margin: 6px 0;
+}

@@ -1256,15 +1256,9 @@ function pPlan(e) {
     (act.plPause = () => {
       if (I || O) return;
       N = !N;
-      const e = $("#plov");
       N
-        ? ((e.hidden = !1),
-          (e.innerHTML =
-            "<div><b>Pause</b><p>" +
-            window.T("Les " + i + " attendent.") +
-            '</p><button class="btn" data-a="plPause">Reprendre</button></div>'),
-          requestAnimationFrame(() => e.classList.add("on")))
-        : _();
+        ? MAR.ouvrir({ sous: window.T("Les " + i + " attendent."), b: [["Reprendre", () => N && act.plPause()]] })
+        : MAR.fermer();
     }),
     (act.hint = () => {
       I ||

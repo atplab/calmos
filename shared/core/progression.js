@@ -102,7 +102,8 @@ const frame = (e, t) => {
       return daily || INFG || "quiz" === cur || "match3" === cur
         ? `<span class="tl">${e}</span>`
         : `<button class="tl tlk" data-a="skip" aria-label="${e} : toucher pour passer ce niveau">${isX(cur, lv) ? e : '<span class="tlf">Niveau&nbsp;' + (lv + 1) + '</span><span class="tls">Niv.' + (lv + 1) + "</span>"}<i aria-hidden="true">⏭</i></button>`;
-    })()}<div class="tr">${t ? `<button class="hb hintb" data-a="hint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button>` : ""}<div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-${cur}" aria-label="${ALL.find((e) => e.id === cur).n}"><p class="m" id="m" role="status" aria-live="polite"></p>${e}</section>${daily ? "" : '<div class="skw" id="skw"></div>'}`));
+    })()}<div class="tr">${t ? `<button class="hb hintb" data-a="hint" aria-label="Indice : coûte ${PXI} bulles">${HBI(PXI)}</button>` : ""}<div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-${cur}" aria-label="${ALL.find((e) => e.id === cur).n}"><p class="m" id="m" role="status" aria-live="polite"></p>${e}</section>${daily ? "" : '<div class="skw" id="skw"></div>'}`),
+    RCF.poser());
 };
 const favs = () => {
   const e = st.get("fav", null);

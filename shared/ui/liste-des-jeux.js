@@ -82,7 +82,7 @@ function home() {
   (nv("games"), (cur = null), (origin = "home"), (wdBuf = ""), (wdPop = -1), (wdLock = !1), (wdM = ""));
   const a = PJ.liste(),
     ici = !!document.querySelector("#app .gcat,#app .gaut");
-  app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">${PJ.CLEF} Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${window.zjRangee ? zjRangee() : window.ctBouton ? ctBouton() : ""}${wdBlock()}${recentCards()}<i id="gcmark" hidden></i>${PJ.categories(a.filter((g) => PJ.CATS[g]))}${PJ.autres(a.filter((g) => !PJ.CATS[g]))}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`;
+  app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">${JOUEURS} Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${window.zjRangee ? zjRangee() : window.ctBouton ? ctBouton() : ""}${wdBlock()}${recentCards()}<i id="gcmark" hidden></i>${PJ.categories(a.filter((g) => PJ.CATS[g]))}${PJ.autres(a.filter((g) => !PJ.CATS[g]))}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`;
   PJ.placer();
   // retour d'un lobby ou d'une partie : la même hauteur qu'en partant
   ici || scrollTo({ top: PJ.y, behavior: "instant" });

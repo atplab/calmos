@@ -1,0 +1,1696 @@
+/* Fenêtres « Avec la marée » (fenetres-maree.js, maquette w_* de la page « Calmos, ancien style », choix de Naka du 24 déc. 2026).
+   .fen = l'eau, derrière la fenêtre ; .fenw = la fenêtre ; .fen-a = l'ardoise pleine où on lit. */
+/* dessins : galets, icônes (écrits par outils/fen_css.py) */
+body {
+  --fgal: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 324 72%27 preserveAspectRatio=%27none%27%3E%3Cdefs%3E%3ClinearGradient id=%27a%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ffffff%27/%3E%3Cstop offset=%271%27 stop-color=%27%23dbeaf2%27/%3E%3C/linearGradient%3E%3CclipPath id=%27c%27%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27 transform=%27translate(0 6)%27 fill=%27%238fb8ca%27/%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27 fill=%27url(%23a)%27 stroke=%27%23ffffff%27 stroke-width=%271.4%27/%3E%3C/svg%3E");
+  --fcor: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 324 72%27 preserveAspectRatio=%27none%27%3E%3Cdefs%3E%3ClinearGradient id=%27a%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ffb4a4%27/%3E%3Cstop offset=%27.4%27 stop-color=%27%23ff8f84%27/%3E%3Cstop offset=%271%27 stop-color=%27%23ee666d%27/%3E%3C/linearGradient%3E%3CclipPath id=%27c%27%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27 transform=%27translate(0 7)%27 fill=%27%23a83e52%27/%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27 fill=%27url(%23a)%27/%3E%3Cg clip-path=%27url(%23c)%27 fill=%27none%27 stroke=%27%23fff%27 stroke-linecap=%27round%27 opacity=%27.26%27%3E%3Cpath d=%27M-6 40C30 22 52 52 88 36S140 20 170 40S236 52 262 32S310 24 334 40%27 stroke-width=%273%27/%3E%3Cpath d=%27M40 70C52 50 80 58 92 36M170 40C176 56 200 56 210 72M262 32C258 18 276 10 280 -4M88 36C84 22 100 14 102 -2M210 -4C206 12 232 20 236 45%27 stroke-width=%272%27/%3E%3C/g%3E%3Cpath d=%27M22 17C36 9 70 9 118 9%27 stroke=%27%23fff%27 stroke-width=%274.5%27 stroke-linecap=%27round%27 fill=%27none%27 opacity=%27.75%27/%3E%3Ccircle cx=%27132%27 cy=%279.5%27 r=%272.3%27 fill=%27%23fff%27 opacity=%27.75%27/%3E%3C/svg%3E");
+  --frou: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 324 72%27 preserveAspectRatio=%27none%27%3E%3Cdefs%3E%3ClinearGradient id=%27a%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23ffffff%27/%3E%3Cstop offset=%271%27 stop-color=%27%23ffe6e7%27/%3E%3C/linearGradient%3E%3CclipPath id=%27c%27%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27 transform=%27translate(0 6)%27 fill=%27%23c78a92%27/%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27 fill=%27url(%23a)%27 stroke=%27%23ffffff%27 stroke-width=%271.4%27/%3E%3C/svg%3E");
+  --fple: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 42 42%27%3E%3Ccircle cx=%2721%27 cy=%2721%27 r=%2720%27 fill=%27%23fff6f2%27/%3E%3Ccircle cx=%2721%27 cy=%2721%27 r=%2720%27 fill=%27none%27 stroke=%27%23d9606c%27 stroke-width=%271.4%27 opacity=%27.6%27/%3E%3Cpath d=%27M16.500 12.500Q15.500 11.600 15.500 13.200V28.800Q15.500 30.400 17 29.600L30 22.200Q31.800 21 30 19.900Z%27 fill=%27%23a83e52%27/%3E%3C/svg%3E");
+  --fret: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 42 42%27%3E%3Ccircle cx=%2721%27 cy=%2721%27 r=%2720%27 fill=%27%23fff6f2%27/%3E%3Ccircle cx=%2721%27 cy=%2721%27 r=%2720%27 fill=%27none%27 stroke=%27%23d9606c%27 stroke-width=%271.4%27 opacity=%27.6%27/%3E%3Cg transform=%27translate(9.5 9.5) scale(.88)%27%3E%3Cpath d=%27M21 13H5M11 6.5L4.5 13L11 19.5%27 fill=%27none%27 stroke=%27%23a83e52%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/g%3E%3C/svg%3E");
+  --fcle: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 42 42%27%3E%3Ccircle cx=%2721%27 cy=%2721%27 r=%2720%27 fill=%27%23fff6f2%27/%3E%3Ccircle cx=%2721%27 cy=%2721%27 r=%2720%27 fill=%27none%27 stroke=%27%23d9606c%27 stroke-width=%271.4%27 opacity=%27.6%27/%3E%3Cg transform=%27translate(9.5 9.5) scale(.88)%27%3E%3Cpath d=%27M13 13a4.6 4.6 0 1 0 0-9.2a4.6 4.6 0 0 0 0 9.2ZM4.5 22.5C5 17.8 8.6 15.6 13 15.6S21 17.8 21.5 22.5%27 fill=%27none%27 stroke=%27%23a83e52%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/g%3E%3C/svg%3E");
+  --fbul: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Cdefs%3E%3CradialGradient id=%27g%27 cx=%27.36%27 cy=%27.3%27 r=%27.8%27%3E%3Cstop offset=%270%27 stop-color=%27%23f2fdff%27/%3E%3Cstop offset=%27.45%27 stop-color=%27%23aee3ef%27/%3E%3Cstop offset=%271%27 stop-color=%27%234fb0cc%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%2718.5%27 fill=%27url(%23g)%27 stroke=%27%232f8fb0%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M8.5 17Q10 10.5 16 8.5%27 stroke=%27%23fff%27 stroke-width=%273%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3Ccircle cx=%2728%27 cy=%2728.5%27 r=%273%27 fill=%27%23fff%27 opacity=%27.8%27/%3E%3C/svg%3E");
+  --fitu: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 26%27%3E%3Cpath d=%27M3 10L13 5L23 10L13 15ZM7 12.5V18Q13 22 19 18V12.5M23 10V16%27 fill=%27none%27 stroke=%27%230b2f4a%27 stroke-width=%272.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");
+  --fico: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 26%27%3E%3Cpath d=%27M4.5 7.5H21.5M10 7V4.5H16V7M7 7.5L8 21.5H18L19 7.5M11 11.5V17.5M15 11.5V17.5%27 fill=%27none%27 stroke=%27%230b2f4a%27 stroke-width=%272.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");
+  --ficr: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 26%27%3E%3Cpath d=%27M4.5 7.5H21.5M10 7V4.5H16V7M7 7.5L8 21.5H18L19 7.5M11 11.5V17.5M15 11.5V17.5%27 fill=%27none%27 stroke=%27%239b1f34%27 stroke-width=%272.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");
+  --fire: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 26%27%3E%3Cpath d=%27M21 13H5M11 6.5L4.5 13L11 19.5%27 fill=%27none%27 stroke=%27%230b2f4a%27 stroke-width=%272.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");
+  --ffle: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 18%27%3E%3Cpath d=%27M2 9H22M15 2L22 9L15 16%27 fill=%27none%27 stroke=%27%230b2f4a%27 stroke-width=%272.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");
+}
+body[data-tx="n"] {
+  --fgal: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 324 72%27 preserveAspectRatio=%27none%27%3E%3Cdefs%3E%3ClinearGradient id=%27a%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%2324608f%27/%3E%3Cstop offset=%271%27 stop-color=%27%23123a63%27/%3E%3C/linearGradient%3E%3CclipPath id=%27c%27%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27 transform=%27translate(0 6)%27 fill=%27%2304162a%27/%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27 fill=%27url(%23a)%27 stroke=%27%238fc4ea%27 stroke-width=%271.8%27/%3E%3C/svg%3E");
+  --frou: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 324 72%27 preserveAspectRatio=%27none%27%3E%3Cdefs%3E%3ClinearGradient id=%27a%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%238a2a3e%27/%3E%3Cstop offset=%271%27 stop-color=%27%23661a2c%27/%3E%3C/linearGradient%3E%3CclipPath id=%27c%27%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27 transform=%27translate(0 6)%27 fill=%27%231d0710%27/%3E%3Cpath d=%27M34 5C70 1 130 3 176 3S266 0 296 6S323 22 322 33S312 58 288 62S214 64 160 63S72 66 36 62S2 48 2 33S10 8 34 5Z%27 fill=%27url(%23a)%27 stroke=%27%23f0a3ad%27 stroke-width=%271.8%27/%3E%3C/svg%3E");
+  --fitu: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 26%27%3E%3Cpath d=%27M3 10L13 5L23 10L13 15ZM7 12.5V18Q13 22 19 18V12.5M23 10V16%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%272.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");
+  --fico: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 26%27%3E%3Cpath d=%27M4.5 7.5H21.5M10 7V4.5H16V7M7 7.5L8 21.5H18L19 7.5M11 11.5V17.5M15 11.5V17.5%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%272.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");
+  --ficr: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 26%27%3E%3Cpath d=%27M4.5 7.5H21.5M10 7V4.5H16V7M7 7.5L8 21.5H18L19 7.5M11 11.5V17.5M15 11.5V17.5%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%272.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");
+  --fire: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 26 26%27%3E%3Cpath d=%27M21 13H5M11 6.5L4.5 13L11 19.5%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%272.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");
+  --ffle: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 18%27%3E%3Cpath d=%27M2 9H22M15 2L22 9L15 16%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%272.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");
+}
+body {
+  --fa1: #ffffff;
+  --fa2: #e6f1f7;
+  --fae: #7fb0c6;
+  --fal: transparent;
+  --fat: #0b2f4a;
+  --fad: #2b5472;
+  --fac: #0c6166;
+  --faf: #bcd5e1;
+  --far: #9b1f34;
+  --fgt: #0b2f4a;
+  --frt: #9b1f34;
+  --fsu: #2b8ba6;
+}
+body[data-tx="n"] {
+  --fa1: #12406b;
+  --fa2: #0b2947;
+  --fae: #03142a;
+  --fal: #8fc4ea66;
+  --fat: #ffffff;
+  --fad: #c4dcef;
+  --fac: #8fe6df;
+  --faf: #8fc4ea40;
+  --far: #ffc2c8;
+  --fgt: #ffffff;
+  --frt: #ffffff;
+  --fsu: #1f5fb8;
+}
+/* ---------- l'eau ---------- */
+:is(.fen, .fenw) {
+  --y: min(140px, 17.5vh); /* niveau moyen de l'eau, sous la zone du téléphone */
+  --yy: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) + var(--y));
+}
+:is(.fen-boutique, .fw-boutique) {
+  --y: min(92px, 11.5vh);
+}
+:is(.fen-effacer, .fw-effacer) {
+  --y: min(160px, 17vh);
+}
+:is(.fen-bienvenue, .fw-bienvenue) {
+  --y: 110px;
+}
+:is(.fen-age, .fw-age) {
+  --y: min(178px, 24vh);
+}
+.fen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fen svg {
+  display: block;
+  overflow: visible;
+}
+.fen-v,
+.fen-h {
+  position: absolute;
+  inset: 0;
+}
+.fen-v {
+  background: linear-gradient(rgba(12, 74, 104, 0.22), rgba(60, 160, 186, 0.5) var(--yy));
+}
+body[data-tx="n"] .fen-v {
+  background: linear-gradient(rgba(4, 16, 56, 0.34), rgba(8, 36, 104, 0.62) var(--yy));
+}
+.fen-effacer .fen-v {
+  background: linear-gradient(rgba(12, 74, 104, 0.33), rgba(60, 160, 186, 0.75) var(--yy));
+}
+body[data-tx="n"] .fen-effacer .fen-v {
+  background: linear-gradient(rgba(4, 16, 56, 0.5), rgba(8, 36, 104, 0.9) var(--yy));
+}
+.fen-h {
+  background: linear-gradient(#a5e0f0, #e8fafa calc(var(--yy) + 40px));
+}
+body[data-tx="n"] .fen-h {
+  background: linear-gradient(#0a1033, #24357e calc(var(--yy) + 40px));
+}
+.fen-et {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: calc(var(--yy) + 40px);
+}
+.fen-as {
+  position: absolute;
+  left: calc(50% + 84px);
+  top: calc(var(--yy) - 96px);
+  width: 80px;
+  height: 80px;
+}
+.fen-age .fen-as {
+  top: calc(var(--yy) - 150px);
+}
+.fen-nu {
+  position: absolute;
+  left: calc(50% - 170px);
+  top: calc(var(--yy) - 82px);
+  width: 62px;
+  height: 38px;
+}
+.fen-age .fen-nu {
+  top: calc(var(--yy) - 142px);
+}
+/* Zeni et le poisson, posés sur l'eau */
+.fen-z {
+  position: absolute;
+  left: calc(50% - 52px);
+  top: calc(var(--yy) - 80px);
+  width: 74px;
+}
+.fen-z > svg {
+  width: 74px;
+  height: 87px;
+}
+.fen-po {
+  position: absolute;
+  left: 88px;
+  top: 36px;
+  width: 70px;
+}
+.fen-po svg {
+  width: 70px;
+  height: 53px;
+}
+.fen-age .fen-z {
+  left: calc(50% - 46px);
+  top: calc(var(--yy) - 100px);
+}
+.fen-age .fen-z > svg {
+  width: 92px;
+  height: 108px;
+}
+.fen-e {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--yy) - 50px);
+  bottom: 0;
+}
+.fen .mar-o {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% + 384px);
+  background-repeat: repeat-x;
+  background-position: 0 0;
+}
+.fen .o2 {
+  top: -5px;
+}
+.fen-c {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 90px;
+  bottom: 0;
+  background: linear-gradient(#146788 8px, #115c7d 70px, #0d5577 200px, #0a4767);
+}
+body[data-tx="n"] .fen-c {
+  background: linear-gradient(#184fa3 8px, #103f8c 88px, #0a2d6e 190px, #071f55 300px, #051743);
+}
+.fen .mar-r {
+  position: absolute;
+  left: 0;
+  top: 62px;
+  width: 100%;
+  height: 300px;
+  opacity: 0.5;
+}
+:is(.fen, #fcsd) .mar-b {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 176px;
+}
+:is(.fen, #fcsd) .mar-d {
+  position: absolute;
+}
+.fen .mar-k {
+  position: absolute;
+  bottom: -6px;
+  transform-origin: 50% 100%;
+}
+.fen .kg {
+  left: -24px;
+}
+.fen .kd {
+  right: -20px;
+}
+/* ---------- la fenêtre ---------- */
+body:not(#zz):not(#zy):not(#zx) .fenw {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  margin: 0;
+  padding: calc(var(--yy) + 14px) 0 0;
+  overflow: hidden;
+  background: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  animation: none !important;
+  color: #fff;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  /* .glass (reglages/apparence.css) met une ombre violette sous tout ce qu'elle contient : jamais ici */
+  --gts: transparent;
+  --gts2: transparent;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .glass {
+  text-shadow: none !important;
+}
+/* la page cachée derrière ne bouge pas sous le doigt */
+@media (pointer: coarse) {
+  html:has(> body > :is(.fenw:not(.out), #mar)) {
+    overflow: hidden;
+  }
+}
+/* la boîte qui défile : même montage que la boutique de l'aquarium, le navigateur fait tout */
+body:not(#zz):not(#zy):not(#zx) .fenw > :is(.rlp, .sfc, .fam-card, .ccbox) {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: min(420px, 100%);
+  max-width: none;
+  max-height: none !important;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 14px 16px 28px !important;
+  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 28px) !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  background: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+  color: #fff !important;
+}
+/* ce qui défile disparaît sous la surface : une bande d'eau, seulement une fois descendu. Pas de mask-image sur la boîte qui
+   défile : sur le téléphone de Naka, le doigt faisait alors bouger la page cachée derrière au lieu de la fenêtre. */
+body:not(#zz):not(#zy):not(#zx) .fenw::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - min(210px, 50%) + 20px);
+  right: calc(50% - min(210px, 50%) + 20px);
+  top: calc(var(--yy) + 12px);
+  height: 5px;
+  background: var(--fsu);
+  box-shadow: 0 0 9px 7px var(--fsu); /* peinte une seule fois : seule son opacité change */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw.desc::after {
+  opacity: 0.94;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw > :is(.rlp, .sfc, .ccbox) > * {
+  flex-shrink: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw ::-webkit-scrollbar {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw :is(h1, h2) {
+  margin: 0;
+  font:
+    700 30px/1.1 Fraunces,
+    Georgia,
+    serif;
+  color: #fff !important;
+  text-shadow: none;
+}
+/* l'ardoise : un fond plein pour lire */
+body:not(#zz):not(#zy):not(#zx) .fenw .fen-a,
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl,
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpi,
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shad,
+body:not(#zz):not(#zy):not(#zx) .fw-age .fam-check,
+body:not(#zz):not(#zy):not(#zx) #app > .oth {
+  background: linear-gradient(var(--fa1), var(--fa2)) !important;
+  border: 0 !important;
+  border-radius: 30px 26px 32px 27px / 27px 31px 26px 30px !important;
+  box-shadow:
+    0 5px 0 var(--fae),
+    inset 0 0 0 1.5px var(--fal) !important;
+  color: var(--fat) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* les galets */
+body:not(#zz):not(#zy):not(#zx) .fenw .rlb.tjr,
+body:not(#zz):not(#zy):not(#zx) .fenw .btn,
+body:not(#zz):not(#zy):not(#zx) .fenw .fam-btn,
+body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > .btn,
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn {
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100% !important;
+  max-width: 316px !important;
+  min-height: 60px !important;
+  box-sizing: border-box;
+  margin: 14px auto 0 !important;
+  padding: 8px 22px 13px !important;
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: var(--fgal) 50% 50% / 100% 100% no-repeat !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  color: var(--fgt) !important;
+  font:
+    900 18px/1.18 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  text-align: center;
+  text-shadow: none !important;
+  letter-spacing: 0 !important;
+  opacity: 1;
+  cursor: pointer;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw :is(.rlb.tjr, .btn, .fam-btn):active,
+body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > .btn:active,
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn:active {
+  transform: translateY(3px);
+}
+body:not(#zz):not(#zy):not(#zx) .fenw button:focus-visible,
+body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > .btn:focus-visible,
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 5px;
+}
+/* icône dans un galet */
+body:not(#zz):not(#zy):not(#zx) .fenw .rlb.tjr::before,
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .rsd::before,
+body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > .btn::before {
+  content: "";
+  flex: none;
+  display: block !important;
+  position: static;
+  width: 25px;
+  height: 25px;
+  background: var(--fitu) center / contain no-repeat;
+  border: 0;
+  box-shadow: none;
+}
+/* corail : le geste sans risque */
+body:not(#zz):not(#zy):not(#zx) .fw-effacer [data-a="rstNo"],
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue [data-a="apSet"],
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn {
+  max-width: 324px !important;
+  min-height: 72px !important;
+  padding: 8px 24px 15px 66px !important;
+  background: var(--fcor) 50% 50% / 100% 100% no-repeat !important;
+  color: #4a0f1c !important;
+  font:
+    700 24px/1.1 Fraunces,
+    Georgia,
+    serif !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer [data-a="rstNo"]::before,
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue [data-a="apSet"]::before,
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn::before {
+  content: "";
+  display: block !important;
+  position: absolute;
+  left: 17px;
+  top: calc(50% - 25px);
+  width: 42px;
+  height: 42px;
+  background: var(--fple) center / contain no-repeat;
+}
+/* fermer */
+body:not(#zz):not(#zy):not(#zx) .fenw :is(.rlx, .shpx) {
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 0 4px auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+  background: linear-gradient(#ffffff, #dbeaf2);
+  box-shadow: 0 4px 0 #8fb8ca;
+  color: #0b2f4a;
+  font:
+    900 19px/1 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] .fenw :is(.rlx, .shpx) {
+  background: linear-gradient(#24608f, #123a63);
+  box-shadow:
+    0 4px 0 #04162a,
+    inset 0 0 0 1.6px #8fc4ea;
+  color: #fff;
+}
+/* ---------- règles ---------- */
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rlh {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 4px 4px 16px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rlh h2 {
+  font-size: 30px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rlh small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 800;
+  font-size: 15.5px;
+  line-height: 1.3;
+  color: #fff;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rlh .rll {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 62px;
+  height: 62px;
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+  background: linear-gradient(#ffffff, #dbeaf2);
+  box-shadow: 0 4px 0 #8fb8ca;
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] .fw-regles .rlh .rll {
+  background: linear-gradient(#24608f, #123a63);
+  box-shadow:
+    0 4px 0 #04162a,
+    inset 0 0 0 1.6px #8fc4ea;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rlh .rll svg {
+  width: 42px;
+  height: 42px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .fen-a {
+  padding: 18px 18px 17px;
+  font-weight: 700;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles :is(.rlg, .rls, .rlt) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 15.5px;
+  line-height: 1.38;
+  color: inherit;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rlg {
+  display: block;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rlg b {
+  display: block;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles :is(.rlg, .rlt) b {
+  font-weight: 900;
+  color: var(--fac);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rls {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 0;
+  border-top: 1.5px solid var(--faf);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rlg + .rls {
+  margin-top: 12px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rls .rli {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 17px 20px 18px 21px;
+  background: linear-gradient(#b9f0f5, #5fb4d2);
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] .fw-regles .rls .rli {
+  background: #1c5a8a;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rls .rli svg {
+  width: 44px;
+  height: 44px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rls b {
+  font-weight: 900;
+  font-size: 16.5px;
+  line-height: 1.25;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rls em {
+  display: inline;
+  width: auto;
+  height: auto;
+  margin: 0 0.3em 0 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  font-style: normal;
+  color: inherit;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rls em::after {
+  content: ".";
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rls p {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  line-height: 1.34;
+  color: var(--fad);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rlt {
+  padding-top: 12px;
+  border-top: 1.5px solid var(--faf);
+  font-size: 15px;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .rlb.tjr {
+  margin: 26px auto 0 !important;
+}
+/* ---------- boutique de bulles ---------- */
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpc {
+  gap: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shph {
+  margin: 0 8px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shph h2 {
+  font-size: 33px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shph .cbub {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpc > .note {
+  margin: 9px 8px 14px;
+  font-weight: 800;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: #fff !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpc > .note b {
+  font-weight: 900;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpl {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpi {
+  display: grid;
+  grid-template-columns: 62px 1fr auto;
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 12px;
+  align-items: center;
+  justify-items: start;
+  min-height: 68px;
+  padding: 6px 16px 6px 10px;
+  text-align: left;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpi::before {
+  content: "";
+  grid-area: 1 / 1 / 5 / 2;
+  justify-self: center;
+  width: var(--w, 26px);
+  height: var(--w, 26px);
+  background: var(--fbul) center / contain no-repeat;
+}
+.fw-boutique .shpi:nth-child(2) {
+  --w: 34px;
+}
+.fw-boutique .shpi:nth-child(3) {
+  --w: 42px;
+}
+.fw-boutique .shpi:nth-child(4) {
+  --w: 50px;
+}
+.fw-boutique .shpi:nth-child(5) {
+  --w: 58px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpn {
+  grid-area: 2 / 2;
+  font:
+    700 23px/1.1 Fraunces,
+    Georgia,
+    serif;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpn .cbub {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpi small {
+  grid-row: 3;
+  grid-column: 2 / span 1;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--fad);
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpi:first-child small {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpi.hot small {
+  color: var(--fac);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpi b,
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 98px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 23px 21px 24px 20px;
+  background: linear-gradient(#128086, #0c666d);
+  box-shadow: 0 4px 0 #083f46;
+  color: #fff;
+  font:
+    900 17px/1.1 "Nunito Sans",
+    system-ui,
+    sans-serif;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpi b {
+  grid-area: 1 / 3 / 5 / 4;
+  margin-bottom: 4px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpi b i {
+  font-size: 12.5px;
+  font-weight: 800;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpi:active {
+  transform: translateY(2px);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shad {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shad :is(b, small, span) {
+  color: inherit;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shab {
+  font-size: 14.5px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shab[disabled] {
+  background: #5b7f92;
+  box-shadow: 0 4px 0 #3c5a6a;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpc > .shpm {
+  margin: 14px 8px 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.42;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpc > .shpl2 {
+  margin-top: 8px;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .lnk {
+  color: #fff !important;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  opacity: 1;
+}
+/* petit mot tout en haut : un peu plus bas dans l'eau, là où elle est foncée */
+body:not(#zz):not(#zy):not(#zx) .fw-effacer > .sfc,
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue > .sfc {
+  padding-top: 24px !important;
+}
+/* ---------- tout effacer : rien ne bouge, et le geste sûr est le plus visible ---------- */
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .rsc {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-align: left;
+  animation: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .rsc::before,
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .rsc::after {
+  display: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .rsc > small {
+  display: block;
+  margin: 2px 10px 4px;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #fff !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .rsc > h2 {
+  margin: 0 10px 14px;
+  font-size: 30px;
+  line-height: 1.08;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .fen-a {
+  padding: 20px 20px 19px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .fen-a p {
+  margin: 0 0 10px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.44;
+  color: var(--fat);
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .rsdf {
+  display: block;
+  margin-top: 8px;
+  font-weight: 900;
+  color: var(--far);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .fen-a p.kzsm {
+  margin: 14px 0 0;
+  padding-top: 13px;
+  border-top: 1.5px solid var(--faf);
+  font-size: 15px;
+  line-height: 1.42;
+  color: var(--fad);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .fen-a .tg {
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 13px 0 0;
+  border: 0;
+  border-top: 1.5px solid var(--faf);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--fat);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .fen-a .tg small {
+  color: var(--fad);
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .rsb {
+  display: block;
+  margin: 22px 0 0;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer [data-a="rstNo"]::before {
+  background-image: var(--fret);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .rsd {
+  max-width: 292px !important;
+  background-image: var(--frou) !important;
+  color: var(--frt) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-effacer .rsd::before {
+  background-image: var(--ficr);
+}
+/* ---------- le bouton « Fais défiler » (bouton-defiler.js) : une bulle nacrée, sans voile foncé ---------- */
+body:not(#zz):not(#zy):not(#zx) #apsc {
+  height: auto;
+  padding: 0 0 calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 14px);
+  background: none;
+}
+body:not(#zz):not(#zy):not(#zx) #apsc.off button {
+  pointer-events: none;
+}
+body:not(#zz):not(#zy):not(#zx) #apsc button {
+  min-height: 44px;
+  white-space: nowrap;
+  padding: 9px 20px 11px;
+  border: 0;
+  border-radius: 22px 24px 21px 25px / 24px 21px 25px 22px;
+  background: linear-gradient(var(--fa1), var(--fa2));
+  box-shadow:
+    0 4px 0 var(--fae),
+    0 6px 16px rgba(3, 30, 50, 0.4),
+    inset 0 0 0 1.5px var(--fal);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--fat);
+  font:
+    900 15px/1.2 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  text-shadow: none;
+}
+body:not(#zz):not(#zy):not(#zx) #apsc button:active {
+  transform: translateY(3px);
+}
+/* ---------- bienvenue ---------- */
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue > .sfc {
+  text-align: center;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apw > small {
+  display: block;
+  margin: 0;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #fff;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .sfc > h2 {
+  font-size: 28px;
+  margin: 2px 0 3px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apwt,
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apd2 {
+  margin: 0 6px 12px;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #fff;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apwh {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl {
+  gap: 0;
+  margin: 0;
+  padding: 5px 14px;
+  text-align: left;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl li {
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl li + li {
+  border-top: 1.5px solid var(--faf);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl li > i {
+  flex: none;
+  width: 32px;
+  font-size: 26px;
+  line-height: 1;
+  text-align: center;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl li > i svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+}
+body:not(#zz):not(#zy):not(#zx):not([data-tx="n"]) .fw-bienvenue .nvc {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl li > i:has(.cbub) {
+  height: 30px;
+  background: var(--fbul) center / contain no-repeat;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl li > i .cbub {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl b {
+  font-weight: 900;
+  font-size: 15.5px;
+  line-height: 1.22;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl span {
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.28;
+  color: var(--fad);
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apt2 span {
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--fat);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: stretch;
+  margin: 20px 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmch > b {
+  grid-column: 1 / -1;
+  margin: 0 0 0 6px;
+  font-weight: 900;
+  font-size: 16px;
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmc {
+  order: 0;
+  width: auto;
+  min-width: 0;
+  display: block;
+  margin: 0;
+  padding: 11px 13px 13px;
+  border: 0;
+  border-radius: 24px 21px 25px 22px;
+  background: linear-gradient(#ffffff, #dbeaf2);
+  box-shadow: 0 4px 0 #7fb0c6;
+  color: #0b2f4a;
+  text-align: left;
+  transform: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmc.on {
+  background: #0c6d74;
+  /* l'anneau blanc fait tout le tour, bord du bas compris */
+  box-shadow:
+    0 4px 0 #07434a,
+    0 0 0 3px #fff,
+    0 4px 0 3px #fff;
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] .fw-bienvenue .cmc {
+  background: linear-gradient(#24608f, #123a63);
+  box-shadow:
+    0 4px 0 #04162a,
+    inset 0 0 0 1.6px #8fc4ea;
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] .fw-bienvenue .cmc.on {
+  background: #fff;
+  box-shadow:
+    0 4px 0 #8fb8ca,
+    0 0 0 3px #8fe6df,
+    0 4px 0 3px #8fe6df;
+  color: #0b2f4a;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmc > i {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmc b {
+  display: block;
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1.2;
+  color: inherit;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmc small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: inherit;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmrec {
+  display: block;
+  width: max-content;
+  margin: 4px 0 0;
+  padding: 2px 9px;
+  border-radius: 11px;
+  background: #ffe08a;
+  color: #4a2a08;
+  font: 900 12px/1.3 "Nunito Sans", system-ui, sans-serif;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmn {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #fff;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .note {
+  margin: 10px 6px 0;
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #fff;
+  opacity: 1;
+}
+/* ---------- âge et protection familiale : trois galets pareils, aucun mis en avant ---------- */
+body:not(#zz):not(#zy):not(#zx) .fw-age .fam-card {
+  padding-top: 22px !important;
+  text-align: center;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-age .fam-card h2 {
+  font-size: 30px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-age .fam-card > p,
+body:not(#zz):not(#zy):not(#zx) .fw-age .fam-choices > label:not(.fam-check) {
+  margin: 10px 8px 6px;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-age .fam-choices {
+  display: block;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-age .fam-choices > label:not(.fam-check) {
+  display: block;
+  margin-top: 16px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-age .fam-btn {
+  font-size: 18.5px !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-age [data-fam="cancel"] {
+  max-width: 200px !important;
+  min-height: 52px !important;
+  font-size: 16px !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-age .fam-note {
+  max-width: 290px;
+  margin: 18px auto 6px;
+  padding: 0;
+  background: none;
+  font-weight: 700;
+  font-size: 14.5px;
+  line-height: 1.42;
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-age .fam-check {
+  margin: 12px 0;
+  padding: 13px 16px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.4;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-age .fam-check input {
+  width: 24px;
+  height: 24px;
+  accent-color: #0c6d74;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-age .fam-answer {
+  display: block;
+  max-width: 200px;
+  margin: 8px auto 0;
+  border: 0;
+  border-radius: 18px 21px 19px 22px;
+  background: #fff;
+  color: #0b2f4a;
+  font-weight: 800;
+  font-size: 18px;
+  text-align: center;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-age .fam-error {
+  color: #ffd9dc !important;
+  font-weight: 900;
+}
+/* ---------- autres paramètres : une page, l'eau de Réglages ---------- */
+body:not(#zz):not(#zy):not(#zx) #app > .oth {
+  max-width: 420px;
+  margin: 10px auto 22px !important;
+  padding: 4px 18px !important;
+}
+body:not(#zz):not(#zy):not(#zx) #app > .oth .tg {
+  align-items: center;
+  gap: 12px;
+  margin: 0 !important;
+  padding: 15px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--fat) !important;
+}
+body:not(#zz):not(#zy):not(#zx) #app > .oth .tg:not([hidden]) {
+  display: flex;
+}
+body:not(#zz):not(#zy):not(#zx) #app > .oth .tg + .tg {
+  border-top: 1.5px solid var(--faf) !important;
+}
+body:not(#zz):not(#zy):not(#zx) #app > .oth .tg > span {
+  flex: 1;
+  font:
+    700 18.5px/1.2 Fraunces,
+    Georgia,
+    serif;
+  color: inherit;
+}
+body:not(#zz):not(#zy):not(#zx) #app > .oth .tg small {
+  display: block;
+  margin-top: 3px;
+  font:
+    700 14px/1.35 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  color: var(--fad);
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) #app > .oth .tg > b {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) #app > .oth .tg::after {
+  content: "";
+  flex: none;
+  display: block !important;
+  position: static;
+  width: 24px;
+  height: 18px;
+  background: var(--ffle) center / contain no-repeat;
+}
+body:not(#zz):not(#zy):not(#zx) #app > .oth #fam-setting {
+  position: relative;
+  flex-wrap: wrap;
+  padding-right: 36px !important;
+}
+body:not(#zz):not(#zy):not(#zx) #app > .oth #fam-setting > span {
+  flex: 0 0 100%;
+}
+body:not(#zz):not(#zy):not(#zx) #app > .oth #fam-setting::after {
+  position: absolute;
+  right: 0;
+  top: calc(50% - 9px);
+}
+body:not(#zz):not(#zy):not(#zx) #app > .oth #fam-setting > b {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  font-weight: 900;
+  padding: 4px 13px;
+  border-radius: 13px;
+  background: #0c6d74;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] #app > .oth #fam-setting > b {
+  background: #8fe6df;
+  color: #0b2f4a;
+}
+body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > .btn {
+  font-size: 17px !important;
+}
+body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > .btn::before {
+  background-image: var(--fico);
+}
+body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > [data-a="othBack"]::before {
+  background-image: var(--fire);
+}
+body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > header.pfh {
+  justify-content: flex-start;
+  gap: 12px;
+}
+body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > header.pfh h1 {
+  flex: 1;
+  font-size: 24px;
+  line-height: 1.1;
+}
+body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > header.pfh .back {
+  flex: none;
+  width: 62px !important;
+  height: 42px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--fgal) center / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+  color: var(--fgt) !important;
+}
+/* ---------- Social sans connexion ---------- */
+body {
+  --fst: min(39vh, 100vh - 430px); /* haut du texte */
+}
+#fcsd {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(#1f86a4, #146788 34%, #0a4767);
+}
+body[data-tx="n"] #fcsd {
+  background: linear-gradient(#1d5cb2, #0a2d6e 40%, #051743);
+}
+#fcsd svg {
+  display: block;
+  overflow: visible;
+}
+#fcsd .mar-r {
+  position: absolute;
+  left: 0;
+  top: 40px;
+  width: 100%;
+  height: 340px;
+  opacity: 0.5;
+}
+.fcs-f {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(86px + var(--nb, 0px));
+  height: 176px;
+}
+.fcs-f::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 120px;
+  background: #0e5575;
+}
+body[data-tx="n"] .fcs-f::after {
+  background: #071f52;
+}
+.fcs-p {
+  position: absolute;
+  left: calc(50% - 140px);
+  top: calc(var(--fst) - 134px);
+  width: 280px;
+  height: 98px;
+}
+.fcs-p > * {
+  position: absolute;
+}
+.fcs-p > div:nth-child(1) {
+  left: 0;
+  top: 0;
+}
+.fcs-p > div:nth-child(2) {
+  left: 152px;
+  top: 0;
+}
+.fcs-p > div:nth-child(-n + 2) svg {
+  width: 128px;
+  height: 98px;
+}
+.fcs-p > div:nth-child(3) {
+  left: 129px;
+  top: -26px;
+}
+.fcs-p > div:nth-child(4) {
+  left: 144px;
+  top: -60px;
+}
+.fcs-p > div:nth-child(5) {
+  left: 126px;
+  top: -80px;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] {
+  background: #0a4767 !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] :is(#tint, #pat, #snow),
+body:not(#zz):not(#zy):not(#zx)[data-fcs]::before,
+body:not(#zz):not(#zy):not(#zx)[data-fcs]::after {
+  display: none !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #app {
+  position: relative;
+  z-index: 1;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #app > header.top h1 {
+  color: #fff !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #app > header.top :is(.chip, .hb) {
+  background: linear-gradient(#ffffff, #dbeaf2) !important;
+  border: 0 !important;
+  border-radius: 20px 24px 21px 25px / 22px 19px 24px 20px !important;
+  box-shadow: 0 4px 0 #8fb8ca !important;
+  color: #0b2f4a !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs][data-tx="n"] #app > header.top :is(.chip, .hb) {
+  background: linear-gradient(#24608f, #123a63) !important;
+  box-shadow:
+    0 4px 0 #04162a,
+    inset 0 0 0 1.6px #8fc4ea !important;
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .port {
+  background: none !important;
+  box-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc :is(.pt-ciel, .pt-fond) {
+  display: none !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .pt-corps {
+  background: none !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i {
+  max-width: 340px;
+  margin: calc(var(--fst) - 84px) auto 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-align: center;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i::before,
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i::after {
+  display: none !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i h2 {
+  margin: 0 0 10px;
+  font:
+    700 29px/1.1 Fraunces,
+    Georgia,
+    serif;
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .note {
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #fff !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn {
+  margin: 26px auto 0 !important;
+  font-size: 18.5px !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn::before {
+  background-image: var(--fcle);
+}
+/* ---------- code multijoueur : cinq cases claires de jour comme de nuit ----------
+   Toute la fenêtre tient au-dessus du clavier, dès l'ouverture : l'eau est haute (--y, posé par fenetres-maree.js) et la
+   fenêtre garde sa hauteur en pixels (--h), donc rien ne bouge et rien n'est redessiné quand le clavier monte ou descend. */
+.fen-code {
+  bottom: auto;
+  height: var(--h, 100%);
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code {
+  z-index: 60;
+  bottom: auto;
+  height: var(--h, 100%);
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code > .ccbox {
+  padding-top: 2px !important;
+  border-radius: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  text-align: center;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code .ccbox :is(h2, .note) {
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code .ccbox h2 {
+  margin: 0 0 5px;
+  font-size: 28px;
+}
+/* la consigne et le message partagent la même place : rien ne se décale quand un message arrive */
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code .rmtx {
+  display: grid;
+  align-items: center;
+  min-height: 40px;
+  margin: 0 4px 10px;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code .rmtx > .note {
+  grid-area: 1 / 1;
+  margin: 0 !important;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.32;
+  text-wrap: balance;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code .rmtx:has(> #rmerr:not(:empty)) > .note:not(#rmerr) {
+  visibility: hidden;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code #rmerr {
+  min-height: 0 !important;
+  font-weight: 900;
+  font-size: 16px;
+  color: #ffd9d2 !important;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code .rmcs {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 324px;
+  height: 58px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code .rmcs > i {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding-top: 2px;
+  background: linear-gradient(#ffffff, #eef6fb);
+  border-radius: 18px 15px 19px 16px / 16px 19px 15px 18px;
+  box-shadow:
+    0 4px 0 #7fb0c6,
+    inset 0 0 0 2px #0c6d74;
+  color: #0b2f4a;
+  font:
+    900 31px/1 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  text-shadow: none;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code .rmcs > i:nth-of-type(even) {
+  border-radius: 15px 19px 16px 18px / 19px 15px 18px 16px;
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] #rmov.fw-code .rmcs > i {
+  background: linear-gradient(#f2f8fd, #dbe9f4);
+}
+/* la prochaine case à remplir */
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code .rmin:focus ~ i.la {
+  box-shadow:
+    0 4px 0 #7fb0c6,
+    inset 0 0 0 2px #0c6d74,
+    0 0 0 3.5px #8fe6df,
+    0 4px 0 3.5px #8fe6df;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code .rmin:focus ~ i.la:empty::after {
+  content: "";
+  width: 3px;
+  height: 27px;
+  border-radius: 2px;
+  background: #0c6d74;
+  animation: fenc 1.1s ease-in-out infinite;
+}
+/* la vraie case, transparente, posée sur les cinq : le clavier, coller et la lecture d'écran marchent comme avant.
+   Ses lettres cachées suivent le pas des cases, pour que la poignée du téléphone tombe au bon endroit. */
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code .rmcs > .rmin {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 0 0 calc(10cqw - 3.2px - 0.5ch) !important;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  caret-color: transparent;
+  font:
+    700 16px/1 ui-monospace,
+    monospace;
+  letter-spacing: calc(20cqw + 1.6px - 1ch);
+  text-align: left;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code #rmgo {
+  max-width: 324px !important;
+  min-height: 64px !important;
+  margin: 16px auto 0 !important;
+  padding: 7px 20px 14px 58px !important;
+  background: var(--fcor) 50% 50% / 100% 100% no-repeat !important;
+  border: 0 !important;
+  border-radius: 28px !important;
+  box-shadow: none !important;
+  color: #4a0f1c !important;
+  text-shadow: none !important;
+  font:
+    700 22px/1.1 Fraunces,
+    Georgia,
+    serif !important;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code #rmgo::before {
+  content: "";
+  display: block !important;
+  position: absolute;
+  left: 16px;
+  top: calc(50% - 23px);
+  width: 38px;
+  height: 38px;
+  background: var(--fple) center / contain no-repeat;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code #rmno {
+  min-height: 54px !important;
+  margin: 8px auto 0 !important;
+  padding: 6px 22px 11px !important;
+  background: var(--fgal) 50% 50% / 100% 100% no-repeat !important;
+  border: 0 !important;
+  border-radius: 28px !important;
+  box-shadow: none !important;
+  color: var(--fgt) !important;
+  text-shadow: none !important;
+}
+/* clavier plus haut que prévu : le titre laisse sa place (posé par fenetres-maree.js) */
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code.mini h2 {
+  display: none;
+}
+/* écran couché : les cases à gauche, les boutons à droite */
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code.bas > .ccbox {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18px;
+  align-content: start;
+  align-items: center;
+  width: min(720px, 100%);
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code.bas .ccbox > :is(h2, .rmtx) {
+  grid-column: 1 / span 2;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code.bas .rmtx {
+  min-height: 24px;
+  margin-bottom: 8px;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code.bas .rmcs {
+  grid-row: 3;
+  grid-column: 1 / span 1;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code.bas #rmgo {
+  grid-row: 3;
+  grid-column: 2 / span 1;
+  margin-top: 0 !important;
+}
+body:not(#zz):not(#zy):not(#zx) #rmov.fw-code.bas #rmno {
+  grid-row: 4;
+  grid-column: 2 / span 1;
+}
+.calm #rmov.fw-code .rmcs > i::after {
+  animation: none !important;
+}
+/* ---------- écrans bas : moins de ciel ---------- */
+@media (max-height: 560px) {
+  :is(.fen, .fenw) {
+    --y: 46px;
+  }
+  :is(.fen-bienvenue, .fw-bienvenue, .fen-age, .fw-age) {
+    --y: 84px;
+  }
+  .fen-age .fen-z {
+    left: calc(50% - 37px);
+    top: calc(var(--yy) - 80px);
+  }
+  .fen-age .fen-z > svg {
+    width: 74px;
+    height: 87px;
+  }
+  .fcs-p {
+    display: none;
+  }
+  body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i {
+    margin-top: 10px !important;
+  }
+}
+@media (min-width: 700px) {
+  body:not(#zz):not(#zy):not(#zx) .fenw > :is(.rlp, .sfc, .fam-card, .ccbox) {
+    width: 480px;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fenw::after {
+    left: calc(50% - 220px);
+    right: calc(50% - 220px);
+  }
+}
+/* ---------- mouvements : transform et opacity seulement ---------- */
+.fen.vit:not(.fen-effacer) .mar-o {
+  will-change: transform;
+}
+/* ces calques existent du début à la fin : créés ou enlevés en route, le téléphone montre un trou 2 ou 3 images (v2085) */
+.fen.vit .fen-e,
+body:not(#zz):not(#zy):not(#zx) .fen.vit + .fenw {
+  will-change: transform;
+}
+.fen.vit :is(.fen-v, .fen-h) {
+  will-change: opacity;
+}
+.fen.vit:not(.fen-effacer) .o2 {
+  animation: marv 14s linear infinite;
+}
+.fen.vit:not(.fen-effacer) .o3 {
+  animation: marv 18s linear infinite reverse;
+}
+.fen.vit .fen-z {
+  animation: fenf 6s ease-in-out infinite;
+}
+.fen.vit .kg {
+  animation: mark 5.5s ease-in-out infinite;
+}
+.fen.vit .kd {
+  animation: mark 6.4s ease-in-out infinite reverse;
+}
+.fen.monte .fen-e {
+  animation: marm 0.55s cubic-bezier(0.2, 0.85, 0.3, 1) both;
+}
+.fen.monte :is(.fen-v, .fen-h) {
+  animation: maro 0.35s ease-out both;
+}
+.fen.monte .fen-z {
+  animation:
+    maro 0.35s ease-out 0.3s both,
+    fenf 6s ease-in-out infinite;
+}
+.fen.baisse .fen-e {
+  animation: mard 0.38s cubic-bezier(0.5, 0, 0.8, 0.45) both;
+}
+.fen.baisse :is(.fen-v, .fen-h, .fen-z) {
+  animation: maro 0.32s ease-in both reverse;
+}
+/* la fenêtre fait le même trajet que l'eau, au même rythme (.fen-e : 102 % de sa hauteur) : elle arrive et repart avec elle,
+   jamais avant ni après. Le mouvement est sur la fenêtre, jamais sur la boîte qui défile. */
+body:not(#zz):not(#zy):not(#zx) .fen.monte + .fenw {
+  animation: fenm 0.55s cubic-bezier(0.2, 0.85, 0.3, 1) backwards !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw.out {
+  pointer-events: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fen.baisse + .fenw.out {
+  animation: fend 0.38s cubic-bezier(0.5, 0, 0.8, 0.45) both !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw.out :is(*, *::before, *::after) {
+  animation: none !important;
+}
+/* la page cachée derrière se repose, et Zeni et le poisson flottent d'une seule pièce : rien ne se redessine pendant qu'on défile */
+.fnon :is(#app, #nav, #xdeco, #xfx, .fen svg) *,
+.fnon :is(#app, #nav, #xdeco, #xfx, .fen svg) *::before,
+.fnon :is(#app, #nav, #xdeco, #xfx, .fen svg) *::after,
+.fnon #xdeco::before,
+.fnon #xdeco::after {
+  animation-play-state: paused !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .rlp > * {
+  animation: none !important;
+}
+@keyframes fenm {
+  from {
+    transform: translate3d(0, calc((100% - var(--yy) + 50px) * 1.02), 0);
+  }
+}
+@keyframes fend {
+  to {
+    transform: translate3d(0, calc((100% - var(--yy) + 50px) * 1.02), 0);
+  }
+}
+@keyframes fenc {
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes fenf {
+  0%,
+  100% {
+    transform: translate3d(0, -2px, 0) rotate(-1.4deg);
+  }
+  50% {
+    transform: translate3d(0, 4px, 0) rotate(1.4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fen *,
+  body:not(#zz):not(#zy):not(#zx) .fen.monte + .fenw,
+  body:not(#zz):not(#zy):not(#zx) .fen.baisse + .fenw.out,
+  body:not(#zz):not(#zy):not(#zx) #rmov.fw-code .rmcs > i::after {
+    animation: none !important;
+  }
+}

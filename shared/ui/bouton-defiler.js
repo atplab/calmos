@@ -1,12 +1,18 @@
 (() => {
-  let el = null;
+  let el = null,
+    cle = "",
+    L = [];
+  /* ce qui peut défiler dans Bienvenue : cherché une fois par contenu, pas toutes les 300 ms (le défilement doit rester doux) */
   const sc = () => {
     const m = document.getElementById("apm");
     if (!m) return null;
-    const c = [m, ...m.querySelectorAll("*")].filter(
-      (e) => e.scrollHeight > e.clientHeight + 8 && /(auto|scroll)/.test(getComputedStyle(e).overflowY),
-    );
-    return c[0] || null;
+    const T = m.getElementsByTagName("*"),
+      k = `${T.length}|${innerWidth}|${innerHeight}`;
+    if (k !== cle || !L.length || !L[0].isConnected) {
+      cle = k;
+      L = [m, ...T].filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY));
+    }
+    return L.find((e) => e.scrollHeight > e.clientHeight + 8) || null;
   };
   setInterval(() => {
     const m = document.getElementById("apm");

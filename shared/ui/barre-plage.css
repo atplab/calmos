@@ -1,4 +1,4 @@
-/* Barre de navigation « plage au coucher du soleil » (v1722). Décor injecté par barre-plage.js.
+/* Barre de navigation « plage au coucher du soleil » (v1722). Depuis v2123, son décor de sable est remplacé par la vague (barre-vague.js et .css) ; il reste ici la mise en page.
    La bande de sable est collée en bas de l'écran : avec une barre de navigation du téléphone (--nb),
    le sable descend dessous et seuls les onglets restent au-dessus. Les !important battent les anciens
    styles de #nav (verre, pilule centrée, encre de l'onglet actif, thème sombre…). */

@@ -358,6 +358,7 @@ function scrOpen(e) {
     slow: 0,
   }),
     (app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><button class="tl tlk" data-a="scHist">Derniers coups</button><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles avec ${esc(scrNm(e))}"></section>`),
+    RCF.poser(),
     scrWatch(e),
     scrLoad().then(() => {
       $("#scg") && scrDraw();
@@ -597,6 +598,7 @@ function scrOpenIA(N) {
   (!g || g.e) && ((g = scrNew("me", "ia", null)), SC.frN && (g.fr = SC.frN), st.set("scr:ia", g));
   ((SC.G.ia = g), (SC.got.ia = !0), (SC.err.ia = 0));
   ((app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><button class="tl tlk" data-a="scHist" title="IA · ${scrIaTl()}">Derniers coups</button><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles contre l’IA"></section>`),
+    RCF.poser(),
     scrLoad().then(() => {
       $("#scg") && scrDraw();
     }),

@@ -1,0 +1,300 @@
+/* Lobby « Jeux de blocs » : son décor ne change pas, chaque bouton devient un cube brillant, comme ceux des trois jeux, et
+   Jouer s'écrit avec des cubes (blocs.js ; choix de Naka, 24 déc. 2026). Seulement hors mode Noël et fêtes (.blcu). */
+.blcu {
+  --ca: #4a5bb8;
+  --cb: #33418f;
+  --cf: #151c4a;
+}
+/* couleurs des cubes : haut, bas, tranche */
+.blcu :is(.back, .chip, [data-a="blLv"]),
+.blcu .blj b:nth-child(2) {
+  --ca: #b0d5ff;
+  --cb: #66a2f5;
+  --cf: #2a5cb0;
+}
+.blcu [data-a="blRu"],
+.blcu .blj b:nth-child(4) {
+  --ca: #ffe9a3;
+  --cb: #fbc650;
+  --cf: #b27c12;
+}
+.blcu [data-a="blCt"],
+.blcu .blsw [aria-selected="true"][data-v="tetris"],
+.blcu .blj b:nth-child(1) {
+  --ca: #d6bdff;
+  --cb: #a585f2;
+  --cf: #5f3fb4;
+}
+.blcu [data-a="infBd"] {
+  --ca: #ffb9cc;
+  --cb: #f57f9f;
+  --cf: #b03a60;
+}
+.blcu .blsw [aria-selected="true"][data-v="g2048"],
+.blcu .blj b:nth-child(5) {
+  --ca: #ffc08c;
+  --cb: #f78f4d;
+  --cf: #b4521c;
+}
+.blcu .blsw [aria-selected="true"][data-v="blocs"],
+.blcu .blj b:nth-child(3) {
+  --ca: #a6ecb2;
+  --cb: #55c47a;
+  --cf: #1f7d46;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu :is(.vztp .back, .vztp .chip, .blsw button, .vzb, .vzpill),
+.blcu .blj b {
+  --ec: 0.42;
+  position: relative;
+  z-index: 0;
+  border: 0 !important;
+  border-radius: 13px !important;
+  background: linear-gradient(var(--ca), var(--cb)) !important;
+  box-shadow: 0 5px 0 var(--cf) !important;
+  color: #10173f !important;
+  text-shadow: none !important;
+}
+/* le reflet : une barre arrondie en haut du cube */
+body:not(#zz):not(#zy):not(#zx) .blcu :is(.vztp .chip, .blsw button, .vzb, .vzpill)::before,
+body:not(#zz):not(#zy):not(#zx) .blcu .vztp .back::after,
+.blcu .blj b::before {
+  content: "";
+  display: block !important;
+  position: absolute;
+  z-index: -1;
+  left: 7%;
+  right: 7%;
+  top: 7%;
+  bottom: auto;
+  width: auto;
+  height: 26%;
+  border: 0;
+  border-radius: 9px;
+  background: #fff;
+  opacity: var(--ec);
+  pointer-events: none;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu :is(.vztp .back, .vztp .chip, .blsw button, .vzb, .vzpill):not([disabled]):active {
+  transform: translateY(3px) !important;
+  box-shadow: 0 2px 0 var(--cf) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu .vzti :is(b, small) {
+  color: #fff !important;
+}
+/* ---------- les trois jeux ---------- */
+body:not(#zz):not(#zy):not(#zx) .blcu > .blsw {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  gap: 7px;
+  width: 100%;
+  max-width: 520px;
+  box-sizing: border-box;
+  margin: 12px auto 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu > .blsw button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 74px;
+  margin: 0;
+  padding: 4px 3px;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 16px !important;
+  font:
+    900 14.5px/1.1 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  white-space: nowrap;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu > .blsw button[aria-selected="false"],
+body:not(#zz):not(#zy):not(#zx) .blcu .vzcn .vzpill {
+  --ec: 0.14;
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu > .blsw button[aria-selected="true"] {
+  box-shadow:
+    0 5px 0 var(--cf),
+    0 0 0 3.5px #fff,
+    0 5px 0 3.5px #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu > .blsw button i {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu > .blsw button i svg {
+  display: block;
+  width: 36px;
+  height: 36px;
+  overflow: visible;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu > .blsw button > svg {
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  right: 7px;
+  width: 15px;
+  height: 15px;
+}
+/* ---------- les petits boutons ---------- */
+body:not(#zz):not(#zy):not(#zx) .blcu .vzb {
+  width: 83px !important;
+  height: 66px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 2px !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 16px !important;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu .vzb i {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none !important;
+  box-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu .vzb i svg {
+  display: block;
+  width: 24px !important;
+  height: 24px !important;
+  color: #10173f !important;
+  stroke: #10173f !important;
+  stroke-width: 2.4;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu .vzb span {
+  font:
+    900 14px/1 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  letter-spacing: 0;
+  color: #10173f !important;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu .vzhr .vzb span {
+  font-size: 12px !important;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu :is(.vzhl, .vzhr) {
+  width: 83px;
+  gap: 12px !important;
+}
+/* ---------- Jouer : cinq cubes dans leur puits ---------- */
+body:not(#zz):not(#zy):not(#zx) .blcu .vzcn {
+  gap: 10px !important;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu .vzbig {
+  width: 176px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 84px;
+  margin: 0;
+  padding: 8px 4px 9px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 0 !important;
+  border-radius: 20px !important;
+  background: #0b0f2c !important;
+  box-shadow: inset 0 0 0 2px #5a6bd0 !important;
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu .vzbig small {
+  margin: 0;
+  font:
+    900 14.5px/1 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  color: #fff !important;
+  opacity: 1;
+}
+.blj {
+  display: flex;
+  justify-content: center;
+  gap: 2.2px;
+}
+.blcu .blj b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 31px;
+  height: 38px;
+  border-radius: 10px !important;
+  font:
+    700 25px/1 Fraunces,
+    Georgia,
+    serif;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu .vzbig:not([disabled]):active {
+  transform: translateY(2px);
+}
+body:not(#zz):not(#zy):not(#zx) .blcu .vzpill {
+  width: 176px;
+  max-width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 4px 6px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px !important;
+  font:
+    900 16.5px/1.15 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  opacity: 1 !important;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu .vzpill small {
+  margin: 2px 0 0;
+  font:
+    700 13px/1.15 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  color: #dfe5ff !important;
+  opacity: 1;
+  text-wrap: balance;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu .vzpill[disabled] {
+  --cb: #2b3670;
+  --ca: #3a467f;
+}
+body:not(#zz):not(#zy):not(#zx) .blcu button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 5px;
+}
+@media (max-width: 374px) {
+  body:not(#zz):not(#zy):not(#zx) .blcu > .blsw button {
+    font-size: 13px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .blcu :is(.vzhl, .vzhr, .vzb) {
+    width: 76px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .blcu .vzhr .vzb span {
+    font-size: 11.5px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .blcu :is(.vzbig, .vzpill) {
+    width: 160px;
+  }
+  .blcu .blj b {
+    width: 28px;
+  }
+}

@@ -67,6 +67,7 @@
       scrDraw();
     };
     app.innerHTML = `<div class="top stk"><button class="back" data-a="scrBk">‹ Parties</button><button class="tl tlk" data-a="scHist">Derniers coups</button><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-scrabble" id="scg" aria-label="Motuiles à deux"></section>`;
+    RCF.poser();
     scrLoad().then(() => {
       $("#scg") && scrDraw();
     });
