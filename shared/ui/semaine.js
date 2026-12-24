@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-24", "n", "🎵", "Aide les poissons a sa musique : une pour chaque jeu, douce, avec de vrais instruments. Tu peux aussi les écouter dans le lecteur de musique.", "Jeux"],
     ["2026-12-24", "n", "👒", "Ton Zeni peut porter plusieurs choses à la fois : un chapeau, quelque chose sur le visage, au cou, sur le corps et dans le dos, et un objet dans chaque main.", "Zeni"],
     ["2026-12-24", "n", "🗝️", "La clé de Zeni offre 14 pièces de plus pour l’habiller. Dès l’achat, sa clé brille au bout de l’antenne, et une grande clé va dans sa main.", "Zeni"],
     ["2026-12-23", "f", "🎱", "Billard en ligne : sous la table, tu vois maintenant le bon nom de ton ami et à qui c’est de jouer.", "Billard"],

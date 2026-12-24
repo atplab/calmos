@@ -38066,6 +38066,8 @@ Object.assign(LANGUES.en.mots, {
     "Games page: the categories are better organized. Help the fish and Boats are together, and so are Arcade and Game room.",
   "Page Jeux : Aide les poissons est maintenant dans les catégories. Touche-la et ses trois jeux s’ouvrent juste dessous.":
     "Games page: Help the fish is now in the categories. Tap it and its three games open right below.",
+  "Aide les poissons a sa musique : une pour chaque jeu, douce, avec de vrais instruments. Tu peux aussi les écouter dans le lecteur de musique.":
+    "Help the fish has its own music: a gentle one for each game, with real instruments. You can also listen to them in the music player.",
   "Trois nouveaux jeux dans Jeux, Aide les poissons : Pose les tuyaux, Réunis les familles et Bons voisins ! Des niveaux à l’infini, au calme, avec tes propres poissons.":
     "Three new games in Games, Help the fish: Lay the pipes, Reunite the families and Good neighbors! Endless calm levels, with your own fish.",
 });
@@ -40181,7 +40183,7 @@ Object.assign(LANGUES.en.mots, {
   "Orbite enchantée": "Enchanted orbit", "Fusion à gogo · Planètes": "Merge Galore · Planets", "Blocs de glace": "Ice blocks", "Les cloches qui doublent": "The doubling bells",
   "Le jardin de bois": "The wooden garden", "Les lettres du soir": "Evening letters", "Le damier du soir": "Evening checkerboard", "Table de velours": "Velvet table",
   "Patience au coin du feu": "Solitaire by the fire", "Cartes cachées": "Hidden cards", "Glisse sur la glace": "Glide on the ice", "Swing de la Grande Bulle": "Big Bubble swing", "Feutre vert": "Green felt", "Cuisine et pêche": "Kitchen and fishing",
-  "Cuisine · Pêche": "Kitchen · Fishing", "Marée d’étoiles": "Tide of stars", "Pinceaux d’hiver": "Winter brushes", "Les eaux calmes": "Calm waters", "Pierres sur l’eau": "Stones on the water",
+  "Cuisine · Pêche": "Kitchen · Fishing", "Marée d’étoiles": "Tide of stars", "Pinceaux d’hiver": "Winter brushes", "Les eaux calmes": "Calm waters", "Pierres sur l’eau": "Stones on the water", "Ça coule de source": "Flowing along", "D’un bocal à l’autre": "From bowl to bowl", "Côte à côte": "Side by side",
   "Jardin sous la neige": "Garden under the snow", "Chiffres au calme": "Quiet numbers", "Fils de lumière": "Threads of light", "Fils de couleur": "Threads of color", "Calme d’origine": "Original calm",
   "Musique de fond de l’application": "App background music", "Jeux de société": "Board games", "Jeux de cartes": "Card games", "Ajouter aux favoris": "Add to favorites",
   "Lire la playlist": "Play the playlist", "Musique hors de l’application": "Music outside the app", "Arrêter la lecture": "Stop playback", "Lecture aléatoire": "Shuffle",
@@ -119780,6 +119782,9 @@ function theme(e, t) {
     "function" == typeof zcMus && zcMus(PLK && !PLPA ? "crabes" === PLK : "crabes" === e && !t && !a),
     "function" == typeof rcMus && rcMus(PLK && !PLPA ? "ricochets" === PLK : "ricochets" === e && !t && !a),
     "function" == typeof cnlMus && cnlMus(PLK && !PLPA ? "canal" === PLK : "canal" === e && !t && !a),
+    "function" == typeof tuyMus && tuyMus(PLK && !PLPA ? "tuyaux" === PLK : "tuyaux" === e && !t && !a),
+    "function" == typeof fmyMus && fmyMus(PLK && !PLPA ? "familles" === PLK : "familles" === e && !t && !a),
+    "function" == typeof vsnMus && vsnMus(PLK && !PLPA ? "voisins" === PLK : "voisins" === e && !t && !a),
     "function" == typeof nbMus && nbMus(PLK && !PLPA ? "neige" === PLK : "neige" === e && !t),
     "function" == typeof bzMus && bzMus(PLK && !PLPA ? "bulles" === PLK : "bulles" === e && !t && !a),
     "function" == typeof qzMus && qzMus(PLK && !PLPA ? "quiz" === PLK : "quiz" === e && !t && !a),
@@ -125361,7 +125366,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2114 · gs1367";
+const APPV = "v2120 · gs1373";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -125518,6 +125523,11 @@ const plGf = plVar(
     const f = window[n];
     "function" == typeof f && f(on);
   };
+/* Aide les poissons : dans le lobby, « cur » est déjà le jeu choisi, mais sa musique ne joue qu'une fois le jeu ouvert */
+const plApl = (n) => () => (on) => {
+  const f = window[n];
+  "function" == typeof f && f(on && (!!(PLK && !PLPA) || !document.querySelector("#app .adl")));
+};
 const PLT = [
   ["pr0", "Prologue", "Le voyage de Zeni", () => stMus(0), "#ffd9a0", "#5a3a8a"],
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => [
@@ -125564,6 +125574,9 @@ const PLT = [
   ["colorie", "Pinceaux d’hiver", "Coloriage", () => cbMus, "#ffb36b", "#a23d8a"],
   ["canal", "Les eaux calmes", "Bouchons au ponton", plFn("cnlMus"), "#9fd8d0", "#2b6a7a"],
   ["ricochets", "Pierres sur l’eau", "Ricochets", plFn("rcMus"), "#a8d8f0", "#2a4a6a"],
+  ["tuyaux", "Ça coule de source", "Pose les tuyaux", plApl("tuyMus"), "#5fd3e4", "#1d6f96"],
+  ["familles", "D’un bocal à l’autre", "Réunis les familles", plApl("fmyMus"), "#8fd0ff", "#2f6fb0"],
+  ["voisins", "Côte à côte", "Bons voisins", plApl("vsnMus"), "#8ff0d8", "#1c6f93"],
   ["cherche", "Jardin sous la neige", "Regarde bien", () => chMus, "#9ad98a", "#2b6a4a"],
   ["sudoku", "Chiffres au calme", "Sudoku", () => lfMus, "#9a86e8", "#2a1f66"],
   ["flow", "Fils de lumière", "Fils de couleur", () => fiMus, "#ff8fb8", "#5a3a9a"],
@@ -125571,7 +125584,7 @@ const PLT = [
 ];
 /* Playlists du lecteur : [id, nom, clés des musiques, couleur 1, couleur 2]. Ajouter une musique : sa clé dans PLT et dans une playlist. */
 const PLG = [
-  ["detente", "Détente", ["m3", "colorie", "cherche", "sudoku", "flow", "canal", "ricochets"], "#9ad98a", "#2a1f66"],
+  ["detente", "Détente", ["m3", "colorie", "cherche", "sudoku", "flow", "canal", "ricochets", "tuyaux", "familles", "voisins"], "#9ad98a", "#2a1f66"],
   ["zeni", "Le voyage de Zeni", PLT.filter((t) => /^pr\d+$/.test(t[0])).map((t) => t[0]), "#ffd9a0", "#5a3a8a"],
   ["arcade", "Arcade", ["brick", "recif", "garde", "crabes", "bulles"], "#c8adff", "#2a1f6a"],
   ["galac", "Galacfish", ["galac", "galacb"], "#9ab8ff", "#1a1f5a"],
@@ -125615,6 +125628,12 @@ let PLT0 = 0;
 let PLE = 0;
 let PLI = 0;
 const PLAR = {
+  tuyaux:
+    '<g fill="none" stroke-linecap="round"><path d="M26-6v44q0 16 16 16h16q16 0 16 16v40" stroke="#fff" stroke-width="22" opacity=".92"/><path d="M26-6v44q0 16 16 16h16q16 0 16 16v40" stroke="#5fd3e4" stroke-width="13"/><path d="M14 22h24M62 82h24" stroke="#ff9d84" stroke-width="7"/></g><ellipse cx="50" cy="54" rx="9" ry="5.5" fill="#ffd18a"/><path d="M42 54l-7-5v10z" fill="#ffd18a"/><circle cx="54" cy="52.6" r="1.3" fill="#22283a"/><g fill="none" stroke="#fff" stroke-width="2"><circle cx="78" cy="26" r="5"/><circle cx="66" cy="14" r="3"/></g>',
+  familles:
+    '<path d="M27 34Q50-2 73 34" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round" opacity=".7"/><ellipse cx="50" cy="17" rx="9" ry="5.5" fill="#ffd18a"/><path d="M42 17l-7-5v10z" fill="#ffd18a"/><circle cx="54" cy="15.6" r="1.3" fill="#22283a"/><g fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M15 44h24q9 9 9 21 0 21-21 21T6 65q0-12 9-21z"/><path d="M61 44h24q9 9 9 21 0 21-21 21T52 65q0-12 9-21z"/></g><ellipse cx="26" cy="70" rx="9" ry="5.5" fill="#ffd18a"/><path d="M18 70l-7-5v10z" fill="#ffd18a"/><circle cx="30" cy="68.6" r="1.3" fill="#22283a"/><ellipse cx="72" cy="60" rx="9" ry="5.5" fill="#ff9d84"/><path d="M80 60l7-5v10z" fill="#ff9d84"/><circle cx="68" cy="58.6" r="1.3" fill="#22283a"/><ellipse cx="74" cy="75" rx="9" ry="5.5" fill="#ff9d84"/><path d="M82 75l7-5v10z" fill="#ff9d84"/><circle cx="70" cy="73.6" r="1.3" fill="#22283a"/>',
+  voisins:
+    '<path d="M50 30c-15-10-10-20-4.3-19 2.7.5 4.3 3.4 4.3 3.4s1.6-2.9 4.3-3.4c5.7-1 10.7 9-4.3 19z" fill="#ff8fa6"/><ellipse cx="28" cy="54" rx="14.4" ry="8.8" fill="#ffd18a"/><path d="M15.2 54l-11.2-8v16z" fill="#ffd18a"/><circle cx="34.4" cy="51.76" r="2.08" fill="#22283a"/><ellipse cx="72" cy="54" rx="14.4" ry="8.8" fill="#8fe3ff"/><path d="M84.8 54l11.2-8v16z" fill="#8fe3ff"/><circle cx="65.6" cy="51.76" r="2.08" fill="#22283a"/><path d="M12 100q-8-12 0-22t0-18M88 100q8-12 0-22t0-16M22 100q5-8 0-14" stroke="#7fe0a8" stroke-width="4" fill="none" stroke-linecap="round"/>',
   ricochets:
     '<path d="M0 66q25-6 50 0t50 0v34H0z" fill="#fff" opacity=".16"/><g fill="none" stroke="#fff" stroke-linecap="round"><ellipse cx="30" cy="70" rx="12" ry="3" stroke-width="2.5" opacity=".75"/><ellipse cx="54" cy="64" rx="9" ry="2.4" stroke-width="2.2" opacity=".6"/><ellipse cx="72" cy="60" rx="6" ry="1.8" stroke-width="2" opacity=".45"/><path d="M18 52q8-14 14 2q9-12 14 0q8-9 12 0" stroke-width="2.5" stroke-dasharray="3 5" opacity=".7"/></g><ellipse cx="82" cy="52" rx="8" ry="4" fill="#e9e2d6" transform="rotate(-12 82 52)"/><circle cx="76" cy="22" r="7" fill="#ffe9a8" opacity=".9"/>',
   recif:
@@ -126698,6 +126717,9 @@ function apply() {
             ("object" == typeof bzMu && bzMu.on) ||
             ("object" == typeof nbMu && nbMu.on) ||
             ("object" == typeof cnlMu && cnlMu.on) ||
+            ("object" == typeof tuyMu && tuyMu.on) ||
+            ("object" == typeof fmyMu && fmyMu.on) ||
+            ("object" == typeof vsnMu && vsnMu.on) ||
             ("object" == typeof gfMu && gfMu.on) ||
             ("object" == typeof fiMu && fiMu.on) ||
             ("object" == typeof kzMu && kzMu.on) ||
@@ -126741,6 +126763,9 @@ function apply() {
     "object" == typeof bzMu && bzMu.vol(e.music),
     "object" == typeof nbMu && nbMu.vol(e.music),
     "object" == typeof cnlMu && cnlMu.vol(e.music),
+    "object" == typeof tuyMu && tuyMu.vol(e.music),
+    "object" == typeof fmyMu && fmyMu.vol(e.music),
+    "object" == typeof vsnMu && vsnMu.vol(e.music),
     "object" == typeof gfMu && gfMu.vol(e.music),
     "object" == typeof fiMu && fiMu.vol(e.music),
     "object" == typeof kzMu && kzMu.vol(e.music),
@@ -157184,6 +157209,819 @@ body:has(.tuy.lar) #tuc {
     };
   };
 })();
+</script><script>// Aide les poissons : moteur des musiques des trois jeux (window.APLM). Les partitions sont dans games/<jeu>/musique.js :
+//   tuyaux   « Ça coule de source »    harpe, flûte, clarinette, marimba. 92 à la noire, ré majeur (un passage en sol).
+//   familles « D’un bocal à l’autre »  clarinette, flûte, cordes pincées, kalimba. Valse, 104 à la noire, sol majeur (un couplet en do).
+//   voisins  « Côte à côte »           piano à gauche, vibraphone à droite. 80 à la noire, fa majeur.
+// Ses retours : « plus vivantes (tout en les gardant calmes) », pas de « notes agressantes », rien qui « angoisse », pas « IA » ni « vide »,
+// « un peu comme l’aquarium (mais pas une vraie musique pour pas que ce soit trop lourd) ». D’où :
+//   - un fond qui ne s’arrête jamais (cordes et bois tenus, les voix bougent une à une) et une contrebasse pincée ;
+//   - devant, des instruments joués à la main : temps souple, nuances, notes liées, jamais deux fois la même prise de suite.
+// Garder : attaques rondes, presque rien entre 2 et 5 kHz, ni triton ni demi-ton frappés ensemble, peu d’écho, rien qui insiste dans le grave.
+// Les sons : quelques vraies notes, musiques/poissons/*.ogg (Opus mono, 353 Ko en tout, au plus 261 Ko par jeu, domaine public CC0 :
+// musiques/poissons/LICENCES.md). Lus seulement quand un des trois jeux s’ouvre (ou depuis le lecteur) et que la musique est permise ;
+// gardés hors ligne dans le cache « apl-sons-1 » sur le web ; libérés 3 min après la sortie. Changer un fichier = monter APLM.V.
+// Tant que les sons ne sont pas lus, rien ne joue ; s’ils ne se lisent pas, la musique de fond de l’appli revient (nouvel essai au niveau suivant).
+window.APLM = (() => {
+  const V = 1,
+    P = {},
+    N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 },
+    n = (s) => (typeof s === "number" ? s : N[s[0]] + (s[1] === "#" ? 1 : s[1] === "b" ? -1 : 0) + 12 * (+s[s.length - 1] + 1));
+
+  /* ---------- écriture ----------
+     Tout se compte en croches. « F#5/3 » = fa dièse, 3 croches ; « r/2 » = silence ; « | » = barre de mesure.
+     Accord : nom → notes tenues par le fond, du grave à l'aigu (la première est la basse). */
+
+  const lire = (s) =>
+      s.split("|").map((b) => {
+        let i = 0;
+        return b
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((x) => {
+            const [a, d = "1"] = x.split("/"),
+              e = [i, a === "r" ? null : n(a), +d];
+            i += +d;
+            return e;
+          })
+          .filter((e) => e[1] !== null);
+      }),
+    acc = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.split(" ").map(n)])),
+    /* une phrase de 8 mesures : elle s'ouvre, culmine vers la 6e, puis se repose */
+    ARC = [0.84, 0.92, 1, 0.9, 0.98, 1.1, 1.02, 0.84],
+    /* deuxième note de la contrebasse : une autre note de l'accord, la quinte si elle y est */
+    quinte = (A) => {
+      const c = A.map((x) => x % 12);
+      let q = null;
+      for (let x = 43; x < 56; x++) c.includes(x % 12) && x % 12 !== A[0] % 12 && (q === null || Math.abs(Math.abs(x - A[0]) - 6) < Math.abs(Math.abs(q - A[0]) - 6)) && (q = x);
+      return q;
+    },
+    /* sons d'un accord étalés sur deux ou trois octaves, pour les arpèges : k = 0 (basse), 1, 2… */
+    etale = (A, bas, haut) => {
+      const c = [...new Set(A.map((x) => x % 12))],
+        R = [];
+      for (let x = bas; x <= haut; x++) c.includes(x % 12) && R.push(x);
+      return R;
+    };
+
+  /* où est chaque note dans les fichiers : [hauteur (midi), début (s), durée (s)] ; pour le fond : [hauteur, début, fin de la boucle] */
+  const TABLE = {
+    fond: {
+      cordes: [[43, 0.15, 2.9], [49, 3.25, 6.0], [54, 6.35, 9.1], [59, 9.45, 12.2], [64, 12.55, 15.3], [69, 15.65, 18.4]],
+      souffle: [[50, 18.75, 20.95], [56, 21.3, 23.5], [62, 23.85, 26.05], [68, 26.4, 28.6]],
+      basse: [[38.08, 28.83, 1.9], [44.06, 30.76, 1.6], [52.01, 32.39, 1.5]],
+    },
+    vents: {
+      flute: [[63.97, 0.03, 2.5], [68.99, 2.56, 2.5], [75.99, 5.09, 2.5]],
+      clarinette: [[62.05, 7.62, 2.6], [65.01, 10.25, 2.6], [70.05, 12.88, 2.6], [74.03, 15.51, 2.6]],
+    },
+    tuyaux: {
+      harpe: [[44.95, 0.03, 1.9], [54.91, 1.96, 1.9], [61.87, 3.89, 1.8], [64.98, 5.72, 1.7], [75.87, 7.45, 1.4]],
+      marimba: [[55.0, 8.88, 1.2], [65.0, 10.11, 1.1], [72.04, 11.24, 0.9]],
+    },
+    familles: {
+      kalimba: [[65.4, 0.03, 1.2], [67.17, 1.26, 1.5], [75.34, 2.79, 1.3]],
+      pizz: [[59.0, 4.12, 0.7], [62.01, 4.85, 0.7], [69.06, 5.58, 0.7], [71.99, 6.31, 0.7]],
+    },
+    voisins: {
+      piano: [[42.9, 0.03, 2.4], [52.99, 2.46, 2.2], [61.01, 4.69, 2.1], [69.03, 6.82, 1.9], [75.02, 8.75, 1.7]],
+      vibra: [[64.0, 10.48, 2.4], [71.0, 12.91, 2.2], [77.0, 15.14, 1.9]],
+    },
+  };
+
+  /* ---------- le temps ----------
+     Un musicien ne joue pas au métronome : il ralentit d'un cheveu avant chaque nouvelle partie et respire au milieu des phrases. */
+  const TEMPS = {};
+  function temps(id) {
+    if (TEMPS[id]) return TEMPS[id];
+    const M = P[id],
+      b = (M.t * 30) / M.bpm,
+      X = [0];
+    for (let m = 0; m < M.mesures; m++) {
+      const fin = M.sections.includes((m + 1) % M.mesures) || m === M.mesures - 1,
+        avant = M.sections.includes((m + 2) % M.mesures);
+      X.push(X[m] + b * (fin ? 1.05 : avant ? 1.015 : (m & 3) === 3 ? 1.012 : (m & 3) === 1 ? 0.99 : 0.997));
+    }
+    return (TEMPS[id] = X);
+  }
+  const alea = (g) => () => ((g = (g * 1664525 + 1013904223) >>> 0), g / 4294967296);
+
+  /* ---------- la partition des musiciens de devant ----------
+     une mesure prête à jouer : [{ t, i, n, v, d, c, l (liée à la précédente) }] */
+  const CHANTE = { flute: 1, clarinette: 1 },
+    ECART = { basse: 0.006, harpe: 0.009, piano: 0.009, marimba: 0.012, pizz: 0.013, kalimba: 0.012, vibra: 0.012, flute: 0.018, clarinette: 0.018 };
+  function notes(id, m, tour = 0) {
+    const M = P[id],
+      X = temps(id),
+      cr = (X[m + 1] - X[m]) / M.t,
+      r = alea(m * 7919 + tour * 104729 + M.bpm),
+      O = [],
+      /* chaque musicien a son humeur du moment : un peu en avance ou en retard, un peu plus fort ou plus doux, pendant toute une mesure */
+      H = {},
+      humeur = (i) => H[i] || (H[i] = [(r() - 0.5) * 0.012, 0.95 + 0.1 * r()]);
+    M.mes(m, tour, {
+      note(i, ins, x, v, d, c) {
+        const [a, f] = humeur(ins),
+          e = i % 1 ? 0 : i & 1 ? M.lilt || 0 : 0;
+        O.push({ t: Math.max(0, (i + e) * cr + a + (CHANTE[ins] ? 0.012 : 0) + (r() + r() - 1) * ECART[ins]), i: ins, n: x, v: v * f * (0.92 + 0.16 * r()), d: d * cr, c });
+      },
+    });
+    /* jamais la même note deux fois au même moment : la plus en vue reste */
+    const poids = (e) => e.v * ({ flute: 3, clarinette: 2.6, vibra: 2, kalimba: 1.5 }[e.i] || 1),
+      G = [];
+    O.sort((a, b) => poids(b) - poids(a));
+    O.forEach((e) => {
+      /* pas de note qui frotte (demi-ton ou triton) contre une voix plus en vue qui attaque au même moment */
+      if (G.some((g) => Math.abs(g.t - e.t) < 0.1 && (g.n === e.n || [1, 11].includes(Math.abs(g.n - e.n)) || (Math.abs(g.n - e.n) === 6 && !(CHANTE[g.i] && CHANTE[e.i]))))) return;
+      /* ni la même note redite par un accompagnement pendant qu'une autre la tient */
+      if (G.some((g) => g.n === e.n && e.t > g.t && e.t < g.t + Math.min(g.d, 0.8) && e.i !== g.i && !CHANTE[e.i])) return;
+      G.push(e);
+    });
+    G.sort((a, b) => a.t - b.t);
+    /* souffle : une note qui en suit une autre de près est liée, sauf si c'est la même (elle est redite) */
+    for (const i in CHANTE) {
+      const L = G.filter((e) => e.i === i);
+      L.forEach((e, j) => {
+        const q = L[j + 1];
+        if (q && q.t - e.t - e.d < 0.09) (q.n === e.n ? (e.d = q.t - e.t - 0.09) : ((e.d = q.t - e.t), (q.l = 1), (e.s = 1)));
+        else e.d *= 0.94;
+      });
+    }
+    return G;
+  }
+
+  /* ---------- le fond ----------
+     Cordes et bois tenus, toujours là. Une note commune à deux accords ne s'arrête pas : seules les autres voix bougent. */
+  const FOND = {};
+  function fond(id) {
+    if (FOND[id]) return FOND[id];
+    const M = P[id],
+      X = temps(id),
+      R = [],
+      quand = (m, i) => X[m] + ((X[m + 1] - X[m]) * i) / M.t;
+    let tenues = [];
+    M.accords.forEach((B, m) =>
+      B.forEach(([i, A]) => {
+        const t = quand(m, i),
+          reste = [];
+        tenues.forEach((e) => (A.includes(e.n) && t - e.t < 9 ? reste.push(e) : (e.d = t - e.t)));
+        A.forEach((x, k) => {
+          if (reste.some((e) => e.n === x)) return;
+          const e = { t, m, n: x, k: k ? 1 + ((k - 1) % 4) : 0 };
+          R.push(e);
+          reste.push(e);
+        });
+        tenues = reste;
+      }),
+    );
+    tenues.forEach((e) => (e.d = X[M.mesures] - e.t));
+    return (FOND[id] = R);
+  }
+
+  /* ---------- la pièce : petite, chaleureuse, sans queue ---------- */
+  function piece(sr) {
+    const L = Math.round(sr * 0.8),
+      o = [new Float32Array(L), new Float32Array(L)];
+    let e = 0;
+    o.forEach((c, k) => {
+      const r = alea(77 + k * 1301),
+        q = 1 - Math.exp((-2 * Math.PI * 2100) / sr);
+      let a = 0,
+        b = 0;
+      for (let i = 0; i < L; i++) {
+        const t = i / sr;
+        a += q * (r() * 2 - 1 - a);
+        b += q * (a - b);
+        c[i] = b * (t < 0.011 ? 0 : Math.min(1, (t - 0.011) / 0.012) * 10 ** (-3 * (t / 0.8)) * Math.min(1, (0.8 - t) / 0.05));
+        e += c[i] * c[i];
+      }
+    });
+    const k = 1 / Math.sqrt(e / 2);
+    o.forEach((c) => c.forEach((x, i) => (c[i] = x * k)));
+    return o;
+  }
+
+  /* dosage : instruments, clarté (coupe-haut à pleine force), pièce, niveau de chaque musique (même force que les autres de Calmos, v2039) */
+  const NI = { cordes: 0.17, souffle: 0.155, basse: 0.62, flute: 0.74, clarinette: 0.74, harpe: 0.66, marimba: 0.78, kalimba: 0.72, pizz: 0.6, piano: 0.8, vibra: 0.72 },
+    CLAR = { basse: 1500, flute: 2600, clarinette: 2600, harpe: 3000, marimba: 2400, kalimba: 2400, pizz: 2400, piano: 2600, vibra: 2600 },
+    PIECE = 0.09,
+    NV = { tuyaux: 0.61, familles: 0.66, voisins: 0.76 },
+    COTE = { cordes: [0, -0.55, 0.5, -0.25, 0.3], souffle: [0, 0.45, -0.4, 0.15, -0.1] },
+    FICHIERS = { tuyaux: ["fond", "vents", "tuyaux"], familles: ["fond", "vents", "familles"], voisins: ["fond", "voisins"] };
+
+  /* ---------- les sons ---------- */
+  const SONS = {}, // fichier → AudioBuffer (ou la promesse de sa lecture), partagés par les trois musiques
+    OU = {}, // instrument → fichier
+    JEUX = [];
+  for (const f in TABLE) for (const i in TABLE[f]) OU[i] = f;
+  const pret = (id) => FICHIERS[id].every((f) => SONS[f] && SONS[f].duration);
+  /* la note enregistrée la plus proche ; quand deux conviennent, l'une puis l'autre, pour ne jamais entendre deux fois la même */
+  const TOURNE = {};
+  function choisir(i, x) {
+    const G = TABLE[OU[i]][i].slice().sort((a, b) => Math.abs(a[0] - x) - Math.abs(b[0] - x));
+    if (G[1] && Math.abs(G[1][0] - x) - Math.abs(G[0][0] - x) < 2.5) return G[(TOURNE[i + x] = 1 - (TOURNE[i + x] || 0))];
+    return G[0];
+  }
+  /* fichier compressé : dans l'appli il est déjà sur l'appareil ; sur le web il est gardé pour jouer hors ligne (sw.js ne garde pas les sons) */
+  async function octets(f) {
+    const u = "musiques/poissons/" + f + ".ogg?v=" + V,
+      natif = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform();
+    let c = null,
+      r = null;
+    if (!natif && window.caches)
+      try {
+        c = await caches.open("apl-sons-1");
+        r = await c.match(u);
+      } catch (e) {}
+    if (!r) {
+      r = await fetch(u);
+      if (!r.ok) throw Error(u);
+      if (c)
+        try {
+          /* une seule version de chaque fichier */
+          for (const k of await c.keys()) k.url.includes("/" + f + ".ogg") && (await c.delete(k));
+          await c.put(u, r.clone());
+        } catch (e) {}
+    }
+    return r.arrayBuffer();
+  }
+  const charger = (id) =>
+    Promise.all(
+      FICHIERS[id].map(
+        (f) =>
+          SONS[f] ||
+          (SONS[f] = octets(f)
+            .then(
+              (b) =>
+                new Promise((ok, ko) => {
+                  const q = AC.decodeAudioData(b, ok, ko);
+                  q && q.catch && q.catch(() => {});
+                }),
+            )
+            .then((b) => (SONS[f] = b))
+            .catch((e) => {
+              delete SONS[f];
+              throw e;
+            })),
+      ),
+    );
+  /* ≈ 12 Mo décodés pour un jeu : rendus 3 minutes après la sortie */
+  let libre = 0;
+  function liberer() {
+    clearTimeout(libre);
+    libre = setTimeout(() => JEUX.some((j) => j.on) || Object.keys(SONS).forEach((f) => delete SONS[f]), 18e4);
+  }
+
+  function jeu(id, partition) {
+    const S = (P[id] = partition),
+      X = temps(id);
+    const J = {
+      on: !1,
+      lit: 0, // sons en cours de lecture
+      L: null,
+      S: null,
+      T: 0,
+      m: 0,
+      tour: 0,
+      nx: 0,
+      off: 0,
+      file: [],
+      build() {
+        const a = AC,
+          out = a.createGain(),
+          bus = a.createGain(),
+          cv = a.createConvolver(),
+          wet = a.createGain(),
+          b = a.createBuffer(2, Math.round(a.sampleRate * 0.8), a.sampleRate);
+        piece(a.sampleRate).forEach((c, i) => b.getChannelData(i).set(c));
+        cv.normalize = !1;
+        cv.buffer = b;
+        wet.gain.value = PIECE;
+        out.gain.value = 0;
+        bus.connect(out);
+        bus.connect(cv);
+        cv.connect(wet);
+        wet.connect(out);
+        out.connect(mg);
+        this.L = { out, bus };
+      },
+      /* une séance d'écoute = un gain à elle : à l'arrêt elle s'éteint d'un bloc, jamais deux séances mêlées */
+      seance() {
+        const g = AC.createGain(),
+          Z = { g, src: new Set(), cotes: new Map(), neuf: 1 };
+        g.connect(this.L.bus);
+        for (const i of ["cordes", "souffle"]) {
+          const f = AC.createBiquadFilter(),
+            v = AC.createGain();
+          f.type = "lowpass";
+          f.Q.value = -3;
+          f.frequency.value = 1900;
+          v.gain.value = S.fond(this.m)[i === "cordes" ? 0 : 1];
+          v.connect(f);
+          f.connect(g);
+          Z[i] = { f, v, p: COTE[i].map((c) => this.pan(c, v)) };
+        }
+        this.S = Z;
+      },
+      fermer() {
+        const Z = this.S;
+        this.S = null;
+        this.file = [];
+        if (!Z) return;
+        const n = AC.currentTime;
+        Z.g.gain.setTargetAtTime(0, n, 0.05);
+        Z.src.forEach((s) => s.stop(n + 0.45));
+        setTimeout(() => Z.g.disconnect(), 1500);
+      },
+      pan(c, vers) {
+        const p = AC.createStereoPanner ? AC.createStereoPanner() : AC.createGain();
+        p.pan && (p.pan.value = c);
+        p.connect(vers);
+        return p;
+      },
+      cote(c) {
+        const Z = this.S,
+          k = Math.round(c * 10) / 10;
+        Z.cotes.has(k) || Z.cotes.set(k, this.pan(k, Z.g));
+        return Z.cotes.get(k);
+      },
+      source(i, x, cents) {
+        const s = AC.createBufferSource(),
+          G = choisir(i, x);
+        s.buffer = SONS[OU[i]];
+        s.playbackRate.value = 2 ** ((x - G[0] + cents / 100) / 12);
+        this.S.src.add(s);
+        return [s, G];
+      },
+      /* une note de devant */
+      jouer(e) {
+        const Z = this.S,
+          t = Math.max(e.T, AC.currentTime),
+          [s, G] = this.source(e.i, e.n, 0),
+          ta = s.playbackRate.value,
+          g = AC.createGain(),
+          f = AC.createBiquadFilter(),
+          v = e.v * NI[e.i],
+          lie = CHANTE[e.i] && e.l,
+          saut = lie ? 0.09 : 0,
+          long = (G[2] - saut) / ta,
+          d = Math.min(e.d, Math.max(0.12, long - 0.3));
+        f.type = "lowpass";
+        f.Q.value = -3;
+        f.frequency.value = CLAR[e.i] * (0.5 + 0.7 * Math.min(1, e.v));
+        if (CHANTE[e.i]) {
+          /* le souffle : la note s'ouvre, puis se pose */
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(v * 0.82, t + (lie ? 0.05 : 0.03));
+          d > 0.5 && g.gain.linearRampToValueAtTime(v, t + d * 0.4);
+          g.gain.linearRampToValueAtTime(v * (e.s ? 0.86 : 0.7), t + d);
+          g.gain.setTargetAtTime(0, t + d, e.s ? 0.045 : 0.1);
+        } else {
+          g.gain.value = v;
+          g.gain.setTargetAtTime(0, t + d, 0.16);
+        }
+        s.connect(f);
+        f.connect(g);
+        g.connect(this.cote(e.c));
+        s.start(t, G[1] + saut, G[2] - saut);
+        s.stop(t + Math.min(long, d + 1.2));
+        s.onended = () => (Z.src.delete(s), g.disconnect());
+      },
+      /* une voix du fond : une boucle qui entre et sort lentement */
+      tenir(e, i) {
+        const Z = this.S,
+          fin = e.T + e.d,
+          t = Math.max(e.T - 0.12, AC.currentTime),
+          [s, G] = this.source(i, e.n, (((e.n * 7 + e.k * 5) % 7) - 3) * 1.1),
+          g = AC.createGain(),
+          l = G[2] - G[1],
+          v = NI[i] * (e.k ? 1 : 1.15) * (e.n > 64 ? 0.8 : 1),
+          a = i === "cordes" ? 0.55 : 0.85;
+        s.loop = !0;
+        s.loopStart = G[1];
+        s.loopEnd = G[2];
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(v, t + a);
+        g.gain.setTargetAtTime(0, Math.max(t + a, fin - 0.05), 0.3);
+        s.connect(g);
+        g.connect(Z[i].p[e.k]);
+        s.start(t, G[1] + l * ((e.n * 0.37 + e.k * 0.23 + e.m * 0.11) % 1));
+        s.stop(fin + 2);
+        s.onended = () => (Z.src.delete(s), g.disconnect());
+      },
+      tick() {
+        const n = AC.currentTime,
+          loin = document.hidden ? 2.4 : 0.8; // appli en arrière-plan : les minuteries sont ralenties, on prévoit plus loin
+        /* première mesure, ou retour après une pause : nouvelle séance à la mesure prévue, sans rattraper les notes manquées */
+        if (!this.S || this.nx < n + 0.02) {
+          this.fermer();
+          this.seance();
+          this.nx = n + 0.15;
+        }
+        const Z = this.S;
+        while (this.nx < n + loin) {
+          const m = this.m,
+            o = this.nx - X[m],
+            F = S.fond(m);
+          for (const e of notes(id, m, this.tour)) this.file.push({ ...e, T: this.nx + e.t });
+          for (const e of fond(id))
+            if (e.m === m || (Z.neuf && e.m < m && e.t + e.d > X[m] + 0.3)) {
+              const T = Math.max(o + e.t, this.nx),
+                q = { ...e, T, d: o + e.t + e.d - T };
+              this.file.push({ ...q, fond: "cordes" });
+              e.n > 46 && this.file.push({ ...q, fond: "souffle" });
+            }
+          /* le fond s'épaissit et s'éclaire avec la musique */
+          ["cordes", "souffle"].forEach((i, k) => {
+            Z[i].v.gain.setTargetAtTime(F[k], this.nx, 1.1);
+            Z[i].f.frequency.setTargetAtTime(1300 + 700 * F[k], this.nx, 1.4);
+          });
+          Z.neuf = 0;
+          this.file.sort((a, b) => a.T - b.T);
+          this.nx = o + X[m + 1];
+          ++this.m >= S.mesures && ((this.m = 0), this.tour++);
+        }
+        while (this.file.length && this.file[0].T < n + loin - 0.1) {
+          const e = this.file.shift();
+          e.fond ? this.tenir(e, e.fond) : this.jouer(e);
+        }
+      },
+      loop() {
+        clearTimeout(this.T);
+        if (!this.on) return;
+        /* le contexte audio n'existe qu'après un premier toucher ; les sons ne sont lus que si la musique est permise */
+        if (void 0 !== AC && AC && void 0 !== mg && mg && prefs().music) {
+          if (!pret(id)) this.lire();
+          else if (!document.hidden || bgOn()) {
+            this.L || (this.build(), this.vol(!0));
+            this.tick();
+          }
+        }
+        this.T = setTimeout(() => this.loop(), 110);
+      },
+      lire() {
+        if (this.lit) return;
+        this.lit = 1;
+        charger(id).then(
+          () => ((this.lit = 0), this.on && this.loop()),
+          () => ((this.lit = 0), this.set(!1)), // illisible (hors ligne au premier essai…) : la musique de l'appli reprend
+        );
+      },
+      vol(e) {
+        this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? NV[id] : 0, AC.currentTime, e && this.on ? 0.02 : 0.08);
+      },
+      set(e) {
+        if ((e = !!e) === this.on) return;
+        this.on = e;
+        if (e) {
+          /* on reprend où on en était si on revient vite, sinon au début */
+          Date.now() - this.off > 45e3 && ((this.m = 0), (this.tour = 0));
+          this.nx = 0;
+          clearTimeout(libre);
+          this.loop();
+        } else {
+          clearTimeout(this.T);
+          this.off = Date.now();
+          this.fermer();
+          liberer();
+        }
+        this.vol(prefs().music);
+        "function" == typeof apply && apply();
+      },
+    };
+    JEUX.push(J);
+    return J;
+  }
+
+  return { V, P, TABLE, FICHIERS, SONS, NV, ecrire: { n, lire, acc, ARC, quinte, etale }, notes, fond, temps, jeu };
+})();
+</script><script>// Pose les tuyaux : « Ça coule de source ». Ré majeur, 92 à la noire. La harpe coule sans s'arrêter, la flûte chante, la clarinette
+// lui répond, quelques gouttes de marimba ; au milieu, tout le monde se tait sauf l'eau (harpe en triolets, cordes devant).
+// Musique jouée par le code avec quelques vraies notes enregistrées. Moteur, fond et sons : shared/salons/aide-les-poissons/musique.js.
+// tuyMu (on, set, vol) et tuyMus(on), branchés dans theme(), apply() et le lecteur de musique, comme cnlMu.
+var tuyMu = APLM.jeu("tuyaux", (({ lire, acc, etale, quinte, ARC }) => {
+  const K = acc({
+      D: "D3 A3 D4 F#4",
+      G: "G2 D3 B3 D4 G4",
+      Df: "F#2 D3 A3 D4 F#4",
+      A: "A2 E3 A3 C#4 E4",
+      As: "A2 E3 A3 D4 E4",
+      Em: "E3 B3 D4 G4",
+      Bm: "B2 F#3 A3 D4 F#4",
+      C: "C3 G3 D4 E4",
+      Gb: "B2 G3 D4 G4",
+      Gd: "D3 G3 B3 D4 G4",
+    }),
+    G = "D G D As D G Df A G Df Em A D G Df A G A D D G A Df Bm G A D D G C Gb D Em C Gd As D G Df A G A D D D G Df As".split(" "),
+    A1 = lire("F#5/3 E5 D5/2 A4/2 | B4/3 D5 G5/4 | F#5/3 E5 D5/2 F#5/2 | E5/6 r/2 | D5/3 E5 G5/4 | A5/3 F#5 D5/4 | E5/3 F#5 G5/2 E5/2 | E5/3 D5 C#5/3 r"),
+    A2 = lire("F#5/3 E5 D5/2 A4/2 | B4/3 D5 G5/4 | F#5/3 E5 D5/2 F#5/2 | E5/6 r/2 | D5/3 E5 G5/4 | A5/3 G5 E5/2 C#5/2 | D5/6 r/2 |"),
+    /* la clarinette : longue sous la flûte, puis elle prend la parole quand la flûte respire */
+    C1 = lire("| | | r/3 A4 C#5 E5 C#5/2 | | | |"),
+    C2 = lire("A4/4 F#4/4 | G4/4 B4/4 | A4/4 F#4/4 | r/3 A4 C#5 E5 C#5/2 | B4/4 D5/4 | C#5/4 A4/4 | F#4/3 G4 A4/2 F#4/2 | D4/4 r/4"),
+    BQ = lire("B4 A4 B4 D5/5 | | D5 C#5 D5 F#5/5 | | G5/3 F#5 D5/4 | E5/3 D5 C#5/4 | D5/6 r/2 |"),
+    BR = lire("| C#5 B4 C#5 E5/5 | | F#5/2 E5/2 D5/4 | B4/3 A4 B4/4 | C#5/3 B4 A4/4 | A4/3 G4 F#4/4 | r/2 A4 B4 D5/4"),
+    CH = lire("B4/6 D5/2 | E5/8 | D5/6 B4/2 | A4/8 | B4/4 E5/4 | G5/4 E5/4 | D5/8 | E5/6 r/2"),
+    CI = lire("G4/8 | G4/4 C5/4 | B4/8 | F#4/4 A4/4 | G4/8 | C5/8 | B4/4 G4/4 | A4/4 B4/2 A4/2"),
+    A3 = lire("A4/4 F#4/4 | G4/4 B4/4 | A4/3 G4 F#4/2 A4/2 | C#5/6 r/2 | B4/3 C#5 D5/2 B4/2 | C#5/3 B4 A4/4 | A4/3 G4 F#4/4 | r/2 A4 B4 D5/4"),
+    /* quatre façons de faire couler le même accord */
+    EAU = [
+      [0, 2, 3, 4, 5, 4, 3, 2],
+      [0, 1, 3, 4, 6, 4, 3, 4],
+      [0, 2, 4, 5, 6, 5, 4, 2],
+      [0, 1, 2, 3, 4, 5, 6, 4],
+    ],
+    ACC = [1, 0.62, 0.76, 0.66, 0.86, 0.62, 0.74, 0.58];
+  return {
+    bpm: 92,
+    t: 8,
+    mesures: 48,
+    sections: [4, 12, 20, 28, 36, 44],
+    accords: G.map((k) => [[0, K[k]]]),
+    /* dosage du fond, mesure par mesure : cordes, souffle (bois et cor) */
+    fond: (m) => (m < 4 ? [0.8, 0.8] : m < 12 ? [0.75, 0.7] : m < 20 ? [0.95, 0.85] : m < 28 ? [0.75, 1.05] : m < 36 ? [1.35, 1] : m < 44 ? [1.1, 1] : [0.85, 0.85]),
+    mes(m, tour, p) {
+      const A = K[G[m]],
+        s = m < 4 ? 0 : m < 44 ? 1 + ((m - 4) >> 3) : 6,
+        k = m < 4 ? m : m < 44 ? (m - 4) & 7 : m - 44,
+        r = s && s < 6 ? ARC[k] : 0.9,
+        H = etale(A, A[0] + (A[0] < 45 ? 12 : 0), 76),
+        haut = (j) => H[Math.min(j, H.length - 1)],
+        cote = (x) => Math.max(-0.45, Math.min(0.35, (x - 64) / 26)),
+        eau = (f, jusque = 8) => EAU[(m + tour) & 3].forEach((j, i) => i < jusque && p.note(i, "harpe", haut(j), f * ACC[i] * r, 5, cote(haut(j)))),
+        air = (P, ins, f, c) => P[k] && P[k].forEach(([i, x, d]) => p.note(i, ins, x, f * r * (d > 2 ? 1 : 0.9), d, c)),
+        bas = (f, deux = 1) => {
+          p.note(0, "basse", A[0], 0.8 * f * r, deux ? 3.4 : 6.5, 0);
+          deux && p.note(4, "basse", quinte(A), 0.55 * f * r, 3, 0);
+        },
+        /* gouttes de bois, jamais sur le temps */
+        gouttes = (f, P) => P.forEach(([i, j], q) => p.note(i, "marimba", haut(j), f * r * (q & 1 ? 0.8 : 1), 2.5, 0.42 - 0.12 * (q % 3)));
+      if (s === 0 || s === 6) {
+        eau(s ? 0.62 - 0.05 * k : 0.6 + 0.04 * k, s && k === 3 ? 6 : 8);
+        (s ? k < 3 : k > 0) && bas(0.8, k & 1);
+        s === 0 && k > 1 && gouttes(0.5, [[2.5, 5], [5.5, 6]]);
+        s === 6 && k === 0 && lire("r/2 F#5/2 E5 D5/3")[0].forEach(([i, x, d]) => p.note(i, "flute", x, 0.5, d, 0.12));
+        s === 6 && k === 2 && lire("r/2 A4/2 B4 D5/3")[0].forEach(([i, x, d]) => p.note(i, "clarinette", x, 0.5, d, -0.2));
+      } else if (s === 1) {
+        eau(0.62);
+        bas(0.85, k & 1);
+        air(A1, "flute", 0.72, 0.12);
+        air(C1, "clarinette", 0.52, -0.25);
+        k > 3 && gouttes(0.42, [[2.5, 5], [5.5, 6]]);
+      } else if (s === 2) {
+        eau(0.62, k === 7 ? 4 : 8);
+        bas(0.95);
+        air(A2, "flute", 0.76, 0.12);
+        air(C2, "clarinette", 0.5, -0.25);
+        gouttes(0.5, [[1.5, 4], [3, 6], [5.5, 5], [7, 6]]);
+        k === 7 && [62, 64, 66, 69, 71, 74, 76, 78].forEach((x, i) => p.note(4 + i * 0.5, "harpe", x, 0.5 + 0.03 * i, 4, -0.3 + 0.09 * i));
+      } else if (s === 3) {
+        eau(0.52);
+        bas(0.9);
+        air(BQ, "clarinette", 0.66, -0.22);
+        air(BR, "flute", 0.68, 0.18);
+        gouttes(0.5, k & 1 ? [[1.5, 5], [3, 6]] : [[4.5, 5], [6, 6], [7, 4]]);
+      } else if (s === 4) {
+        /* l'eau seule : triolets de harpe, presque rien d'autre que les cordes */
+        const T = [0, 2, 3, 5, 6, 5, 4, 6, 5, 3, 4, 2];
+        T.forEach((j, i) => p.note((i * 2) / 3, "harpe", haut(j), (i % 3 ? 0.4 : 0.56) * r, 5, cote(haut(j))));
+        bas(0.8, 0);
+        air(CH, "flute", 0.66, 0.12);
+        air(CI, "clarinette", 0.44, -0.25);
+      } else {
+        eau(0.66, k === 7 ? 4 : 8);
+        bas(1);
+        air(k < 7 ? A2 : A1.map(() => []), "flute", 0.8, 0.12);
+        air(A3, "clarinette", 0.6, -0.25);
+        gouttes(0.54, k & 1 ? [[1.5, 4], [3, 6], [5.5, 5], [7, 6]] : [[2.5, 5], [4.5, 6], [7, 5]]);
+        k === 7 && [81, 78, 76, 74, 71, 69, 66, 64].forEach((x, i) => p.note(4 + i * 0.5, "harpe", x, 0.52 - 0.02 * i, 4, 0.3 - 0.08 * i));
+      }
+    },
+  };
+})(APLM.ecrire));
+function tuyMus(e) {
+  "object" == typeof tuyMu && tuyMu.set(e);
+}
+</script><script>// Réunis les familles : « D'un bocal à l'autre ». Valse en sol, 104 à la noire. La clarinette chante seule, la flûte la rejoint, les petits
+// (kalimba, cordes pincées) sautent d'un bocal à l'autre, et toute la famille finit réunie sur le même air.
+// Musique jouée par le code avec quelques vraies notes enregistrées. Moteur, fond et sons : shared/salons/aide-les-poissons/musique.js.
+// fmyMu (on, set, vol) et fmyMus(on), branchés dans theme(), apply() et le lecteur de musique, comme cnlMu.
+var fmyMu = APLM.jeu("familles", (({ lire, acc, etale, quinte, ARC }) => {
+  const K = acc({
+      G: "G2 D3 B3 D4 G4",
+      Gb: "B2 G3 D4 G4",
+      C: "C3 G3 C4 E4",
+      Em: "E3 B3 D4 G4",
+      Am: "A2 G3 C4 E4",
+      D: "D3 A3 D4 F#4",
+      Ds: "D3 A3 D4 G4",
+      Gd: "D3 B3 D4 G4",
+      F: "F2 C3 A3 C4 F4",
+      Ce: "E3 G3 C4 E4",
+      Dm: "D3 A3 C4 F4",
+      Gs: "G2 D3 C4 D4 G4",
+    }),
+    THEME = "G Gb C G Em Am Ds D G Gb C C Gd D G G",
+    G = `G C G D ${THEME} C D Gb Em C D G G C D Gb Em Am Ds G G C F C G Am F Gs G C F Ce F Dm Gs C D ${THEME} C Gb D G`.split(" "),
+    AIR = lire(
+      "B4/3 C5 D5/2 | G5/4 D5/2 | E5/3 D5 C5/2 | B4/4 r/2 | G4/3 A4 B4/2 | C5/4 A4/2 | D5/3 B4 A4/2 | A4/4 r/2 | B4/3 C5 D5/2 | G5/4 D5/2 | E5/3 F#5 G5/2 | G5/3 E5 C5/2 | D5/3 B4 G4/2 | A4/3 G4 F#4/2 | G4/5 r |",
+    ),
+    /* la deuxième voix : à la tierce ou à la sixte, puis elle bouge quand l'air se pose */
+    DEUX = lire(
+      "G4/3 A4 B4/2 | D5/4 B4/2 | C5/3 B4 G4/2 | G4 A4 B4 D5/3 | E4/3 F#4 G4/2 | A4/4 E4/2 | A4/3 G4 F#4/2 | F#4 G4 A4 D5/3 | G4/3 A4 B4/2 | D5/4 B4/2 | C5/3 D5 E5/2 | E5/3 C5 G4/2 | B4/3 G4 D4/2 | F#4/3 E4 D4/2 | D4 G4 B4 D5/3 |",
+    ),
+    /* quatre sauts à gauche (cordes pincées), quatre à droite (kalimba) */
+    SG = lire("E4 G4 C5/4 | | G4 B4 D5/4 | | G4 C5 E5/4 | | D4 G4 B4/4 | | E4 G4 C5/4 | | G4 B4 D5/4 | | C5 A4 E4/4 | | G4 B4 D5/4 |"),
+    SD = lire("| F#5 A5 D5/4 | | G5 E5 B4/4 | | A5 F#5 D5/4 | | B4 D5 G5/4 | | F#5 A5 D5/4 | | G5 E5 B4/4 | | D5 A5 G5/4 | | B4 D5 G5/4"),
+    LONG = lire("G4/6 | A4/4 F#4/2 | B4/6 | G4/4 E4/2 | E4/6 | F#4/4 A4/2 | B4/6 | r/6 | C5/6 | A4/4 F#4/2 | D5/6 | B4/4 G4/2 | E5/3 D5 C5/2 | D5/4 A4/2 | B4/6 | r/6"),
+    DOUX = lire("G4/4 C5/2 | A4/6 | G4/4 E5/2 | D5/6 | C5/4 E5/2 | F5/3 E5 C5/2 | C5/3 D5 C5/2 | B4/4 r/2 | G4/4 C5/2 | A4/4 C5/2 | E5/3 D5 C5/2 | A4/6 | F5/3 E5 D5/2 | C5/4 D5/2 | C5/6 | D5/5 r"),
+    CELL = lire("E4/6 | F4/6 | E4/4 G4/2 | G4/3 F4 D4/2 | E4/6 | A4/6 | G4/6 | G4/4 F4/2 | E4/6 | F4/6 | G4/6 | F4/4 C4/2 | A4/6 | G4/6 | E4/4 G4/2 | F#4/6"),
+    FIN = lire("E5/3 D5 C5/2 | D5/3 B4 G4/2 | A4/3 B4 A4/2 | G4/5 r");
+  return {
+    bpm: 104,
+    t: 6,
+    lilt: 0.12,
+    mesures: 72,
+    sections: [4, 12, 20, 28, 36, 44, 52, 60, 68],
+    accords: G.map((k) => [[0, K[k]]]),
+    fond: (m) => (m < 4 ? [0.75, 0.6] : m < 12 ? [0.7, 0.65] : m < 20 ? [0.9, 0.85] : m < 36 ? [0.85, 0.8] : m < 52 ? [1.3, 0.95] : m < 60 ? [1, 0.95] : m < 68 ? [1.15, 1.05] : [0.85, 0.8]),
+    mes(m, tour, p) {
+      const A = K[G[m]],
+        z = m < 4 ? 0 : m < 20 ? 1 : m < 36 ? 2 : m < 52 ? 3 : m < 68 ? 4 : 5,
+        k = m - [0, 4, 20, 36, 52, 68][z],
+        r = z && z < 5 ? ARC[k & 7] : 0.95,
+        H = etale(A, 55, 79),
+        air = (P, ins, f, c, o = 0) => P[k] && P[k].forEach(([i, x, d]) => p.note(i, ins, x + o, f * r * (d > 2 ? 1 : i & 1 ? 0.82 : 0.92), d, c)),
+        /* la valse : basse, puis deux petits accords pincés, jamais tout à fait les mêmes */
+        valse = (f) => {
+          p.note(0, "basse", A[0], 0.8 * f * r, m & 1 ? 2.6 : 4.5, -0.05);
+          m & 1 && p.note(4, "basse", quinte(A), 0.42 * f * r, 1.7, -0.05);
+          const x = (m + tour) % 4;
+          H.slice(0, 3).forEach((y, i) => p.note(2 + i * 0.05, "pizz", y, (0.6 - 0.05 * i) * f * r, 1.6, -0.35));
+          x !== 3 && H.slice(1, 3).forEach((y, i) => p.note(4 + i * 0.05, "pizz", y, (0.48 - 0.05 * i) * f * r, 1.5, -0.35));
+        },
+        perles = (f, P) => P.forEach(([i, j]) => p.note(i, "kalimba", H[Math.min(H.length - 1, j)], f * r, 3, 0.36));
+      if (!z) {
+        valse(0.9);
+        k > 1 && perles(0.46, k === 3 ? [[3, 3], [4, 5], [5, 6]] : [[1, 4], [3, 5], [5, 4]]);
+      } else if (z === 1) {
+        valse(k < 8 ? 0.85 : 0.95);
+        /* un tour sur deux, c'est la flûte qui commence et la clarinette qui la rejoint */
+        const X = tour & 1 ? ["flute", "clarinette"] : ["clarinette", "flute"],
+          c = tour & 1 ? [0.14, -0.2] : [-0.14, 0.2];
+        air(AIR, X[0], 0.76, c[0]);
+        k > 7 && air(DEUX, X[1], 0.5, c[1]);
+        k < 8 && (k & 3) === 3 && perles(0.5, [[2, 4], [3, 5], [4, 6]]);
+        k === 15 && perles(0.52, [[0, 3], [1, 4], [2, 5], [3, 6]]);
+      } else if (z === 2) {
+        valse(0.8);
+        air(SG, "pizz", 0.92, -0.3);
+        air(SD, "kalimba", 0.66, 0.34);
+        air(LONG, "clarinette", 0.52, -0.05);
+        k > 7 && k & 1 && perles(0.34, [[3, 2]]);
+      } else if (z === 3) {
+        /* couplet en do : la flûte tout près, les cordes devant, la kalimba en arpège */
+        p.note(0, "basse", A[0], 0.7 * r, 5, -0.05);
+        (k & 1 ? [0, 2, 3, 4, 3, 2] : [1, 2, 4, 3, 4, 2]).forEach((j, i) => i && p.note(i, "kalimba", H[Math.min(H.length - 1, j + 1)], (i & 1 ? 0.36 : 0.44) * r, 3, 0.36 - 0.05 * j));
+        air(DOUX, "flute", 0.74, 0.1);
+        k > 7 && air(CELL, "clarinette", 0.42, -0.22);
+      } else if (z === 4) {
+        valse(1);
+        air(AIR, "flute", 0.76, 0.14);
+        air(DEUX, "clarinette", 0.62, -0.16);
+        /* les petits doublent un bout de l'air et font des pirouettes quand il se repose */
+        k < 15 && AIR[k].forEach(([i, x, d]) => d > 2 && p.note(i, "kalimba", x, 0.42 * r, 3, 0.36));
+        (k & 3) === 3 && k < 15 && perles(0.5, [[3, 5], [4, 6], [5, 5]]);
+        k === 15 && perles(0.52, [[0, 3], [1, 4], [2, 5], [3, 6]]);
+      } else {
+        valse(0.9 - 0.06 * k);
+        air(FIN, "clarinette", 0.62 - 0.04 * k, -0.1);
+        k === 3 && perles(0.42, [[2, 4], [3, 5], [4, 6]]);
+      }
+    },
+  };
+})(APLM.ecrire));
+function fmyMus(e) {
+  "object" == typeof fmyMu && fmyMu.set(e);
+}
+</script><script>// Bons voisins : « Côte à côte ». Fa majeur, 80 à la noire. Le piano, à gauche, pose une question ; le vibraphone, à droite, répond.
+// Ils échangent, puis chantent ensemble ; deux petits accords quand ils sont bien : le cœur.
+// Musique jouée par le code avec quelques vraies notes enregistrées. Moteur, fond et sons : shared/salons/aide-les-poissons/musique.js.
+// vsnMu (on, set, vol) et vsnMus(on), branchés dans theme(), apply() et le lecteur de musique, comme cnlMu.
+var vsnMu = APLM.jeu("voisins", (({ n, lire, acc, etale, quinte, ARC }) => {
+  const K = acc({
+      F: "F2 C3 A3 C4",
+      F9: "F2 C3 A3 C4 G4",
+      Fa: "A2 F3 C4 F4",
+      Bb: "Bb2 F3 Bb3 D4 F4",
+      B2: "Bb2 F3 C4 D4 F4",
+      C: "C3 G3 C4 E4",
+      Cs: "C3 G3 C4 F4",
+      Dm: "D3 A3 C4 F4",
+      Gm: "G2 D3 Bb3 D4 F4",
+      Am: "A2 E3 G3 C4 E4",
+      Eb: "Eb3 Bb3 D4 G4",
+    }),
+    G = "F Bb F Cs F Bb Fa C Dm Bb Gm C F Bb Fa C Dm Bb Gm+C F Bb C Am Dm Gm C F F B2 Fa Gm Dm B2 Fa Gm Cs F Bb Fa C Dm Bb Gm+C F".split(" "),
+    Q1 = lire("r C5 A4 C5 F5/3 E5 | D5/6 r/2 | | | r D5 C5 D5 F5/3 E5 | D5/3 C5 Bb4/4 | Bb4/2 C5/2 D5/2 F5/2 | E5/4 r/4"),
+    R1 = lire("| | r C5 A4 C5 G5/3 F5 | E5/6 r/2 | | | G4/4 Bb4/2 D5/2 | G4/4 r/4"),
+    Q2 = lire("r C5 A4 C5 F5/3 E5 | D5/6 r/2 | | | r D5 C5 D5 A5/3 G5 | F5/3 D5 Bb4/4 | D5/2 C5/2 Bb4 D5 E5/2 | F5/4 r/4"),
+    R2 = lire("| r/4 F4 Bb4 D5/2 | r C5 A4 C5 G5/3 F5 | E5/6 r/2 | | r/4 D5 F5 Bb4/2 | Bb4/3 A4 G4/4 | A4/4 r/4"),
+    B1 = lire("Bb4/3 D5 F5/4 | G5/3 E5 C5/4 | C5/3 E5 G5/4 | F5/3 E5 D5/4 | D5/3 F5 A5/2 G5/2 | G5/3 D5 E5/4 | F5/6 r/2 |"),
+    B2 = lire("r/4 F4 G4 Bb4/2 | r/4 G4 C5 E5/2 | r/4 E4 G4 C5/2 | r/4 A4 F4 D4/2 | r/4 Bb4 D5 F5/2 | r/4 C5 G4 E4/2 | r/2 A4 C5 F4/4 | r C5 A4 C5 D5/2 C5/2"),
+    S1 = lire("D5/4 F5/4 | C5/8 | Bb4/4 D5/4 | A4/8 | D5/4 F5/4 | A5/6 G5/2 | F5/4 D5/4 | C5/6 r/2"),
+    LH = [
+      [0, 2, 3, 4, 3, 2, 1, 2],
+      [0, 1, 3, 2, 4, 3, 2, 3],
+      [0, 2, 4, 3, 2, 3, 1, 2],
+    ];
+  return {
+    bpm: 80,
+    t: 8,
+    lilt: 0.06,
+    mesures: 44,
+    sections: [4, 12, 20, 28, 36],
+    accords: G.map((k) => {
+      const [a, b] = k.split("+");
+      return b ? [[0, K[a]], [4, K[b]]] : [[0, K[a]]];
+    }),
+    fond: (m) => (m < 4 ? [0.7, 0.8] : m < 12 ? [0.7, 0.75] : m < 20 ? [0.85, 0.85] : m < 28 ? [1.05, 0.9] : m < 36 ? [1.35, 1.1] : [1, 0.95]),
+    mes(m, tour, p) {
+      const [a, b] = G[m].split("+"),
+        s = m < 4 ? 0 : 1 + ((m - 4) >> 3),
+        k = m < 4 ? m : (m - 4) & 7,
+        r = s ? ARC[k] : 0.92,
+        ins = (P, i_, f) => P[k] && P[k].forEach(([i, x, d]) => p.note(i, i_, x, f * r * (d > 2 ? 1 : i & 1 ? 0.88 : 0.95), d > 3 ? d + 1 : d + 0.4, i_ === "piano" ? -0.2 : 0.3)),
+        /* main gauche : elle égrène l'accord, plus ou moins serré */
+        main = (f, dense = 1) => {
+          const F = LH[(m + (tour & 1)) % 3];
+          F.forEach((j, i) => {
+            if (!dense && i & 1 && i !== 3) return;
+            const A = K[b && i > 3 ? b : a],
+              H = etale(A, A[0], 67),
+              e = b && i === 4 ? 0 : j;
+            p.note(i, "piano", H[Math.min(e, H.length - 1)], f * r * (i ? (i & 1 ? 0.52 : 0.62) : 0.9), i ? 2.6 : 5, -0.4 + 0.05 * j);
+          });
+        },
+        bas = (f) => {
+          p.note(0, "basse", K[a][0], 0.72 * f * r, b ? 3.2 : 5, 0);
+          b ? p.note(4, "basse", K[b][0], 0.62 * f * r, 3.2, 0) : m & 1 && p.note(5, "basse", quinte(K[a]), 0.44 * f * r, 2.4, 0);
+        },
+        coeur = (i, x, y, f = 0.42) => {
+          [0, 1].forEach((j) => {
+            p.note(i + j, "vibra", x, f * (j ? 0.8 : 1), j ? 4 : 0.9, 0.42);
+            p.note(i + j, "vibra", y, f * (j ? 0.64 : 0.8), j ? 4 : 0.9, 0.22);
+          });
+        };
+      if (!s) {
+        main(0.62 + 0.03 * k, k > 1);
+        k > 1 && bas(0.8);
+        k === 1 && lire("r/4 F5/2 D5/2")[0].forEach(([i, x, d]) => p.note(i, "vibra", x, 0.42, d + 2, 0.3));
+        k === 3 && lire("r/2 G4 A4 C5/4")[0].forEach(([i, x, d]) => p.note(i, "vibra", x, 0.42, d + 1, 0.3));
+      } else if (s === 1) {
+        /* un tour sur deux, c'est l'autre qui commence */
+        const X = tour & 1 ? ["vibra", "piano"] : ["piano", "vibra"],
+          f = (x) => (x === "piano" ? 0.82 : 0.64);
+        main(0.6, k > 1);
+        bas(0.85);
+        ins(Q1, X[0], f(X[0]));
+        ins(R1, X[1], f(X[1]) * (k > 5 ? 0.8 : 1));
+        k === 7 && coeur(4, n("G5"), n("E5"));
+      } else if (s === 2) {
+        main(0.64);
+        bas(0.95);
+        ins(Q2, "vibra", 0.68);
+        ins(R2, "piano", 0.78);
+        k === 7 && coeur(4, n("A5"), n("F5"));
+      } else if (s === 3) {
+        main(0.62);
+        bas(1);
+        ins(B1, "vibra", 0.68);
+        ins(B2, "piano", 0.68);
+      } else if (s === 4) {
+        /* ils se taisent un peu, l'un contre l'autre : les cordes chantent */
+        const A = K[a],
+          H = etale(A, A[0] + (A[0] < 46 ? 12 : 0), 72);
+        bas(0.75);
+        [0, 2, 4, 6].forEach((i, q) => p.note(i, "piano", H[[0, 2, 4, 3][q]] || H[H.length - 1], (q ? 0.4 : 0.52) * r, 3.4, -0.35 + 0.08 * q));
+        ins(S1, "vibra", 0.6);
+        k === 3 && coeur(6, n("C5"), n("A4"), 0.34);
+      } else {
+        main(0.66);
+        bas(1);
+        /* ensemble : le piano reprend l'air à la sixte en dessous */
+        ins(Q2, "vibra", 0.7);
+        k > 1 && k < 4 && ins(R2, "vibra", 0.68);
+        const Z = ["r A4 F4 A4 D5/3 C5", "Bb4/6 r/2", "r A4 F4 A4 C5/3 A4", "G4/6 r/2", "r F4 D4 F4 C5/3 A4", "D5/3 Bb4 F4/4", "Bb4/3 A4 G4 Bb4 C5/2", "A4/4 r/4"][k];
+        lire(Z)[0].forEach(([i, x, d]) => p.note(i, "piano", x, 0.62 * r, d + 0.4, -0.2));
+        k === 7 && coeur(4, n("A5"), n("F5"), 0.4);
+      }
+    },
+  };
+})(APLM.ecrire));
+function vsnMus(e) {
+  "object" == typeof vsnMu && vsnMu.set(e);
+}
 </script><script>// Pose les tuyaux (id « tuyaux ») : règles pures, sans écran ni sauvegarde (window.TuyauxRegles).
 // Plateau de 5 colonnes × 6 lignes, cases numérotées i = ligne × 5 + colonne.
 // Un tuyau = ses deux ouvertures : h (haut), b (bas), g (gauche), d (droite) → hb, gd, hg, hd, gb, db.
@@ -196407,6 +197245,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-24", "n", "🎵", "Aide les poissons a sa musique : une pour chaque jeu, douce, avec de vrais instruments. Tu peux aussi les écouter dans le lecteur de musique.", "Jeux"],
     ["2026-12-24", "n", "👒", "Ton Zeni peut porter plusieurs choses à la fois : un chapeau, quelque chose sur le visage, au cou, sur le corps et dans le dos, et un objet dans chaque main.", "Zeni"],
     ["2026-12-24", "n", "🗝️", "La clé de Zeni offre 14 pièces de plus pour l’habiller. Dès l’achat, sa clé brille au bout de l’antenne, et une grande clé va dans sa main.", "Zeni"],
     ["2026-12-23", "f", "🎱", "Billard en ligne : sous la table, tu vois maintenant le bon nom de ton ami et à qui c’est de jouer.", "Billard"],

@@ -90,7 +90,7 @@ Object.assign(LANGUES.en.mots, {
   "Orbite enchantée": "Enchanted orbit", "Fusion à gogo · Planètes": "Merge Galore · Planets", "Blocs de glace": "Ice blocks", "Les cloches qui doublent": "The doubling bells",
   "Le jardin de bois": "The wooden garden", "Les lettres du soir": "Evening letters", "Le damier du soir": "Evening checkerboard", "Table de velours": "Velvet table",
   "Patience au coin du feu": "Solitaire by the fire", "Cartes cachées": "Hidden cards", "Glisse sur la glace": "Glide on the ice", "Swing de la Grande Bulle": "Big Bubble swing", "Feutre vert": "Green felt", "Cuisine et pêche": "Kitchen and fishing",
-  "Cuisine · Pêche": "Kitchen · Fishing", "Marée d’étoiles": "Tide of stars", "Pinceaux d’hiver": "Winter brushes", "Les eaux calmes": "Calm waters", "Pierres sur l’eau": "Stones on the water",
+  "Cuisine · Pêche": "Kitchen · Fishing", "Marée d’étoiles": "Tide of stars", "Pinceaux d’hiver": "Winter brushes", "Les eaux calmes": "Calm waters", "Pierres sur l’eau": "Stones on the water", "Ça coule de source": "Flowing along", "D’un bocal à l’autre": "From bowl to bowl", "Côte à côte": "Side by side",
   "Jardin sous la neige": "Garden under the snow", "Chiffres au calme": "Quiet numbers", "Fils de lumière": "Threads of light", "Fils de couleur": "Threads of color", "Calme d’origine": "Original calm",
   "Musique de fond de l’application": "App background music", "Jeux de société": "Board games", "Jeux de cartes": "Card games", "Ajouter aux favoris": "Add to favorites",
   "Lire la playlist": "Play the playlist", "Musique hors de l’application": "Music outside the app", "Arrêter la lecture": "Stop playback", "Lecture aléatoire": "Shuffle",

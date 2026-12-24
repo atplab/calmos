@@ -201,6 +201,8 @@ Object.assign(LANGUES.en.mots, {
     "Games page: the categories are better organized. Help the fish and Boats are together, and so are Arcade and Game room.",
   "Page Jeux : Aide les poissons est maintenant dans les catégories. Touche-la et ses trois jeux s’ouvrent juste dessous.":
     "Games page: Help the fish is now in the categories. Tap it and its three games open right below.",
+  "Aide les poissons a sa musique : une pour chaque jeu, douce, avec de vrais instruments. Tu peux aussi les écouter dans le lecteur de musique.":
+    "Help the fish has its own music: a gentle one for each game, with real instruments. You can also listen to them in the music player.",
   "Trois nouveaux jeux dans Jeux, Aide les poissons : Pose les tuyaux, Réunis les familles et Bons voisins ! Des niveaux à l’infini, au calme, avec tes propres poissons.":
     "Three new games in Games, Help the fish: Lay the pipes, Reunite the families and Good neighbors! Endless calm levels, with your own fish.",
 });
