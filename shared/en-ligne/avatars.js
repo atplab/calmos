@@ -24,9 +24,9 @@ const SOAV = [
    devant l'eau de l'arrière-plan choisi (déc. 2026, Social étape 4).
    av = { k: "p" photo | "f" poisson | "z" Zeni choisi | "" , v, t }. t = 0 (ou pas d'av) : jamais changé → Zeni.
    k "" avec une heure : il avait changé puis est revenu au poisson rouge, il le garde. Anciens emojis (« e ») → Zeni.
-   Le look des autres joueurs vient de leur profil (champ court zj = { v: ZJ.pid, t }, social.js). */
+   Le look des autres joueurs vient de leur profil (champ court zj = { v, t, n }, social.js ; n = look complet s'il y en a un). */
 const avSorte = (a) => (a && ("p" === a.k || "f" === a.k) ? { k: a.k, v: a.v } : a && !a.k && +a.t > 0 ? { k: "f", v: "rouge" } : { k: "z", v: "" });
-const avLook = (uid, p) => (uid && uid === SO.uid ? ZJ.look() : ZJ.lire(p && p.zj && p.zj.v) || ZJ.propre(null));
+const avLook = (uid, p) => (uid && uid === SO.uid ? ZJ.look() : ZJ.lire(p && p.zj && p.zj.n) || ZJ.lire(p && p.zj && p.zj.v) || ZJ.propre(null));
 const avZeni = (l) => ZJ.photo(qzGuy0(""), l);
 const SOEAU = { a: ["#5ad6dc", "#127897"], b: ["#3f9fd0", "#173f7a"], c: ["#6cc7b0", "#1d5c63"], d: ["#2b4f8a", "#0a1530"], e: ["#3fb6d6", "#0e4f86"], f: ["#5a4fb0", "#120d3a"], h: ["#d9764f", "#5a3050"], po: ["#9cd4f0", "#2d5f9a"] };
 function socFondDe(e, a) {

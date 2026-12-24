@@ -1166,7 +1166,7 @@ const AQ3 = (() => {
       return !1;
     }
     /* nageurs : poissons qui jouent et visitent les décors (pas les animaux lents ou du fond) */
-    const LENT = new Set(["tortue", "meduse", "hippo", "bhippo", "lamantin", "requinb", "crabe", "homard", "etoile", "limace", "bernard", "crevette", "cory", "ancistrus", "pieuvre", "seiche", "axolotl", "kombucha"]);
+    const LENT = new Set(["tortue", "meduse", "hippo", "bhippo", "lamantin", "requinb", "crabe", "homard", "etoile", "limace", "bernard", "crevette", "cory", "ancistrus", "pieuvre", "seiche", "axolotl", "kombucha", "urano", "dragonf", "regalec", "cachalot"]);
     const nageur = (f) => !f.suit && (f.spd || 0) >= 0.22 && !LENT.has(f.cid);
     const DPL = new Set(["olivier", "papyrus", "erable", "glycine", "lanternefleur", "fougerelune", "algues", "anubias", "cabomba", "caulerpa", "corail", "cornecerf", "dulse", "eponge", "fougere", "gorgone", "halimeda", "laminaire", "plume", "posidonie", "sargasse", "ulve", "vallis", "zostere", "zoanthe", "cerveau", "cuir", "foret", "roseaulum"]);
     const DCA = new Set(["rocher", "chateau", "coffre", "coffremarais", "ancre", "coquillage", "champi", "igloo", "pontonpeche", "paillote", "phare", "the", "camping", "fossile", "repaire", "hydravion", "immeuble"]);
@@ -1626,7 +1626,7 @@ const AQ3 = (() => {
   }
 
   /* ---------- animaux : synchronisés avec l'aquarium (catalogue inchangé) ---------- */
-  const BANC = new Set(["cardinal", "danio", "hachette"]);
+  const BANC = { cardinal: 3, danio: 3, hachette: 3, galaxie: 2 }; /* nombre de compagnons du meneur */
   function sync(e) {
     const on = new Set(aqOn(e).map((x) => x.id).filter((id) => A.especes[id]));
     for (const id in A.anim)
@@ -1649,10 +1649,10 @@ const AQ3 = (() => {
         const f = A.especes[id](K);
         f.cid = id;
         A.anim[id] = f;
-        /* v2008 : bancs, trois compagnons nagent avec le meneur */
-        if (BANC.has(id)) {
+        /* v2008 : bancs, deux ou trois compagnons nagent avec le meneur */
+        if (BANC[id]) {
           f.banc = [];
-          for (let j = 0; j < 3; j++) {
+          for (let j = 0; j < BANC[id]; j++) {
             const s = A.especes[id](K);
             Object.assign(s, { cid: id, suit: f, slot: j, curious: !1 });
             s.sc = (s.sc || 1) * 0.88;
@@ -1717,7 +1717,7 @@ const AQ3 = (() => {
   }
   let sonde = null, JX = null;
   /* animaux du fond et animaux fixes : ils restent dans l'aquarium */
-  const DUFOND = new Set(["crabe", "homard", "etoile", "limace", "bernard", "crevette", "cory", "ancistrus", "hippo", "bhippo", "pieuvre", "rascasse"]);
+  const DUFOND = new Set(["crabe", "homard", "etoile", "limace", "bernard", "crevette", "cory", "ancistrus", "hippo", "bhippo", "pieuvre", "rascasse", "urano"]);
   function sonder() {
     const g = RB.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, d = new Uint8Array(4), m = [0, 0, 0], cb = sonde;
     let n = 0;

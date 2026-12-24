@@ -347,8 +347,8 @@
   const PKV = {
     polaire: {
       th: "po", aq: "Aquarium Polaire", aqd: "Un nouveau bassin à part, sous la banquise, plus grand que ton premier aquarium.",
-      tag: "Un aquarium entier sous la banquise, avec ses bébés animaux et ses décors.",
-      som: "1 aquarium · 4 bébés animaux · 3 décorations", tf: "Les bébés animaux", note: "Les décorations vont aussi dans tes autres aquariums.",
+      tag: "Un aquarium entier sous la banquise, avec ses bébés animaux, ses décors et de quoi habiller ton Zeni.",
+      som: "1 aquarium · 4 bébés animaux · 3 décorations · 3 pièces pour ton Zeni", tf: "Les bébés animaux", note: "Les décorations vont aussi dans tes autres aquariums.",
       nm: { phoque: "Phoque", bebeping: "Pingouin", beluga: "Béluga", narval: "Narval", pglace: "Bloc de glace", psapin: "Sapin enneigé", pgrotte: "Grotte de glace" },
       v: { card: "#f7fbff", ink: "#1b2c55", mut: "#4f6385", acc: "#2c5fb0", acc2: "#3a7fb8", b1: "#5f9fe0", b2: "#3d78c4", tint: "#e6f0fa", bon: "rgba(15,35,90,.55)",
         ciel: "linear-gradient(180deg,#bfe3f7 0%,#7fb7e6 60%,#4f86c8 100%)", sable: "radial-gradient(ellipse at 50% 30%,#fff 0%,#dceaf6 70%)" },
@@ -429,6 +429,14 @@
     const own = window.aqPkHas && aqPkHas(k);
     return `<div class="bqksc${grand ? " g" : ""}">${fond}${bul}${objets}<span class="bqkrib" style="color:${V.v.acc}">${own ? "Acheté ✓" : "Nouveau"}</span>${aq && !grand ? '<span class="bqkaqt">Aquarium inclus</span>' : ""}<div class="bqkbon" style="background:${V.v.bon}"><b>+${P.fl} ${BUL}</b><small>bulles offertes</small></div></div>`;
   };
+  /* pièces du pack pour Zeni (ZJ.duPack, zeni-joueur.js) : L = celles que porte le Zeni dessiné */
+  const pkZeni = (L) => {
+    const l = ZJ.propre(null);
+    L.forEach((x) => (l[x.k] = x.v));
+    const b = ZJ.boite(l, [-24, -60, 24, 4]),
+      w = Math.max(b[2] - b[0], b[3] - b[1]);
+    return ZJ.h(qzGuy0(""), { look: l }).replace(/viewBox="[^"]+"/, `viewBox="${((b[0] + b[2] - w) / 2).toFixed(1)} ${(b[3] - w).toFixed(1)} ${w.toFixed(1)} ${w.toFixed(1)}"`);
+  };
   const pkVal = (k) => {
     const P = PKS[k];
     return (window.AQPXB ? P.f.concat(P.d || []).reduce((t, id) => t + (AQPXB[id] || 0), 0) : 0) + ((window.AQPXP || {})[k] || 0) + (P.fl || 0);
@@ -452,10 +460,12 @@
           const P = PKS[k],
             V = PKV[k],
             ids = P.f.map((id) => ["f", id]).concat((P.d || []).map((id) => ["d", id])),
+            Z = ZJ.duPack(k),
             cases =
               (V.th ? `<li class="aq"><img src="${vigAq(V.th)}" alt="${esc(V.aq)}"></li>` : "") +
-              ids.map(([t, id]) => `<li style="background:${V.v.tint}" title="${esc(pkNom(k, id))}">${pkDessin(t, id)}</li>`).join(""),
-            n = ids.length + (V.th ? 1 : 0);
+              ids.map(([t, id]) => `<li style="background:${V.v.tint}" title="${esc(pkNom(k, id))}">${pkDessin(t, id)}</li>`).join("") +
+              (Z.length ? `<li style="background:${V.v.tint}" title="${esc("Pour ton Zeni")}">${pkZeni(Z)}</li>` : ""),
+            n = ids.length + (V.th ? 1 : 0) + (Z.length ? 1 : 0);
           return `<article class="bqkc" style="background:${V.v.card};--ink:${V.v.ink};--mut:${V.v.mut};--acc:${V.v.acc}">${scene(k, V.mini)}<div class="bqkb"><div class="bqkt"><div><h3>${esc(P.n)}</h3><p>${esc(V.som)}</p></div><div class="bqkv"><small>Valeur</small><b>${pkVal(k).toLocaleString("fr-CA")} ${BUL}</b></div></div><ul class="bqkl" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-label="Contenu du pack">${cases}</ul><div class="bqkbt"><button class="bqkvoir" data-a="bqpkv" data-v="${k}">Voir le pack <span aria-hidden="true">›</span></button>${pkAchat(k)}</div></div></article>`;
         })
         .join("") +
@@ -491,7 +501,7 @@
           "click",
           (ev) => {
             const a = ev.target.closest && ev.target.closest("[data-a]");
-            a && ("shopTerms" === a.dataset.a || "pkinv" === a.dataset.a) && POP.fermer();
+            a && ["shopTerms", "pkinv", "zjO"].includes(a.dataset.a) && POP.fermer();
           },
           !0,
         );
@@ -536,13 +546,15 @@
       V = PKV[k],
       aq = V.th ? vigAq(V.th) : "",
       tuile = (t, id) => `<li><span style="background:${V.v.tint}">${pkDessin(t, id)}</span><b>${esc(pkNom(k, id))}</b></li>`,
-      nd = (P.d || []).length;
+      nd = (P.d || []).length,
+      Z = ZJ.duPack(k);
     return `<div class="bqk fi"><button class="bqkret" data-a="bqpkr" aria-label="Retour aux packs"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Retour</button>
 <article class="bqkc g" style="background:${V.v.card};--ink:${V.v.ink};--mut:${V.v.mut};--acc:${V.v.acc}">${scene(k, V.grand, 1)}<div class="bqkb">
 <div><h3>${esc(P.n)}</h3><p class="tg">${esc(V.tag)}</p></div>
 ${aq ? `<section><h4 style="color:${V.v.acc}">L’aquarium · 1</h4><div class="bqkaq"><img class="bqkpan" src="${aq}" alt="${esc(V.aq)}"><i class="bqkbu" style="left:12%"></i><i class="bqkbu" style="left:70%;--r:-4s"></i><div class="bqko bqkn" style="top:24%;width:22%;--d:30s;--r:-9s"><div class="bqkfl">${FS("beluga")}</div></div><span class="nm">${esc(V.aq)}</span><span class="inc" style="color:${V.v.acc}">Inclus</span></div><p class="nt">${esc(V.aqd)}</p></section>` : ""}
 <section><h4 style="color:${V.v.acc}">${esc(V.tf)} · ${P.f.length}</h4><ul class="bqkg" style="grid-template-columns:repeat(${P.f.length},minmax(0,1fr))">${P.f.map((id) => tuile("f", id)).join("")}</ul></section>
 ${nd ? `<section><h4 style="color:${V.v.acc2}">Les décorations · ${nd}</h4><ul class="bqkg" style="grid-template-columns:repeat(${nd},minmax(0,1fr))">${P.d.map((id) => tuile("d", id)).join("")}</ul><p class="nt">${esc(V.note)}</p></section>` : ""}
+${Z.length ? `<section><h4 style="color:${V.v.acc}">Pour ton Zeni · ${Z.length}</h4><ul class="bqkg" style="grid-template-columns:repeat(${Z.length},minmax(0,1fr))">${Z.map((x) => `<li><span style="background:${V.v.tint}">${pkZeni([x])}</span><b>${esc(x.n)}</b></li>`).join("")}</ul>${window.aqPkHas && aqPkHas(k) ? `<button class="bqkvoir bqkz" data-a="zjO">Habiller mon Zeni</button>` : `<p class="nt">Chaque pièce se porte seule ou avec les autres, Chez Zeni.</p>`}</section>` : ""}
 <div class="bqkval"><span>Valeur du contenu</span><b>${pkVal(k).toLocaleString("fr-CA")} ${BUL}</b></div>
 ${pkAchat(k, 1)}
 <small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en sus<br>En achetant, tu acceptes les ${CGV}</small>

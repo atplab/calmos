@@ -126,7 +126,7 @@ const FOULEF = (() => {
   };
   /* un Zeni seul (joueurs de « À vos bulles ! », games/quiz/en-ligne.js) ; celui d'un joueur est habillé par ZJ.h (compagnon
      et effet seulement sur le podium : sans = "") ; ses dégradés sont dans R.defs, posés une fois sur l’écran */
-  R.seul = (pid, sans = "ami effet") => { const P = perso(pid), m = membre(0, P, "s", ""); return `<svg viewBox="-25 -66 50 70">${P.zj ? ZJ.h(m, { look: P.zj, sans }) : m}</svg>`; }; R.defs = defs;
+  R.seul = (pid, sans = "ami effet") => { const P = perso(pid), m = membre(0, P, "s", ""); /* cadre élargi, centré, pour les grandes pièces de Zeni (cape, avion…) */ const b = P.zj ? ZJ.boite(Object.assign({}, P.zj, { k: "", f: "" }), [-25, -66, 25, 4]) : [-25, -66, 25, 4], w = Math.max(-b[0], b[2]); return `<svg viewBox="${-w} ${b[1]} ${2 * w} ${b[3] - b[1]}">${P.zj ? ZJ.h(m, { look: P.zj, sans }) : m}</svg>`; }; R.defs = defs;
   R.siege = siege; R.arrivant = arrivant; R.secours = secours; R.perso = perso; R.distribue = distribue; R.tous = TOUS;
   return R;
 })();

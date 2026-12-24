@@ -23,7 +23,7 @@
     { id: "gramma", n: "Gramma royal", p: 260, sh: "zn_gramma", b: "#b02ab8", f: "#ffd020", sz: 0.8 },
     { id: "papillon", n: "Poisson-papillon", p: 300, sh: "zn_papillon", b: "#ffd21a", f: "#111111", sz: 0.9 },
     { id: "volant", n: "Poisson volant", p: 480, sh: "zn_volant", b: "#1a3a80", f: "#dfe8ff", sz: 1 },
-    { id: "pieuvre", n: "Pieuvre", p: 760, sh: "zv_meduse", b: "#e8603a", f: "#ffd8c8", sz: 1.2, mar: 1 },
+    { id: "pieuvre", n: "Pieuvre", p: 760, sh: "zo_pieuvre", b: "#e8603a", f: "#ffd8c8", sz: 1.2, mar: 1 },
     { id: "lamantin", n: "Lamantin", p: 900, sh: "zn_lamantin", b: "#7a7268", f: "#b8b0a4", sz: 1.3, mar: 1 },
     { id: "requinb", n: "Bébé requin-baleine", p: 1100, sh: "zn_requinb", b: "#3a5a78", f: "#e8f0f8", sz: 1.3, mar: 1 },
     { id: "seiche", n: "Seiche", p: 820, sh: "zn_seiche", b: "#8a5a50", f: "#e8d8c8", sz: 1.1, mar: 1 },
@@ -40,11 +40,21 @@
     { id: "pompidou", n: "Pompidou", p: 620, sh: "zn_pompidou", b: "#d9a060", f: "#26201e", sz: 0.9 },
     { id: "scie", n: "Poisson-scie", p: 740, sh: "zn_scie", b: "#6a7e8c", f: "#f0ece0", sz: 1.2 },
     { id: "napoleon", n: "Napoléon", p: 1150, sh: "zn_napoleon", b: "#2f8f86", f: "#8fd0b4", sz: 1.2 },
+    /* Aquarium des étoiles, paliers 51 à 60 : dessins-etoiles.js, especes-etoiles-3d.js */
+    { id: "galaxie", n: "Rasbora galaxie", p: 780, sh: "zo_galaxie", b: "#26407e", f: "#e23a28", sz: 0.7 },
+    { id: "ananas", n: "Poisson-ananas", p: 800, sh: "zo_ananas", b: "#f6bd34", f: "#ffeec0", sz: 0.9 },
+    { id: "urano", n: "Uranoscope", p: 820, sh: "zo_urano", b: "#9a744e", f: "#e2c196", sz: 1 },
+    { id: "trompette", n: "Poisson-trompette", p: 840, sh: "zo_trompette", b: "#f6c81e", f: "#fff3b0", sz: 1.1 },
+    { id: "fleurdelise", n: "Fleurdelisé", p: 880, sh: "zo_fleurdelise", b: "#2456b4", f: "#ffffff", sz: 1 },
+    { id: "dragonf", n: "Dragon de mer feuillu", p: 900, sh: "zo_dragonf", b: "#eaa52c", f: "#a8b04a", sz: 1.1 },
+    { id: "bettagal", n: "Betta couronne", p: 920, sh: "zo_bettagal", b: "#26387a", f: "#4cc4c6", sz: 1 },
+    { id: "regalec", n: "Régalec", p: 1200, sh: "zo_regalec", b: "#c8d8e4", f: "#f0503c", sz: 1.3 },
+    { id: "cachalot", n: "Bébé cachalot", p: 1300, sh: "zo_cachalot", b: "#74869d", f: "#dfe6ea", sz: 1.3, mar: 1 },
   ].map((e) => ({ ...e, nv: 1 }));
-  /* étape 5 : les nouvelles espèces sont dans la progression (AQPAL) ; pieuvre et Pack Crustacés seulement en mode illimité */
+  /* étape 5 : les nouvelles espèces sont dans la progression (AQPAL) ; Pack Crustacés seulement en mode illimité */
   AQ3.nv = () =>
     NV.forEach(
-      (e) => ((e.pack || "pieuvre" === e.id) && !(typeof UNL === "function" && UNL())) || FISH.some((x) => x.id === e.id) || FISH.push(e),
+      (e) => (e.pack && !(typeof UNL === "function" && UNL())) || FISH.some((x) => x.id === e.id) || FISH.push(e),
     );
   try {
     AQ3.nv();
@@ -10193,4 +10203,6 @@ diffuseColor.rgb=pow(c,vec3(2.2));`,
     f.playful = !0;
     return f;
   };
+  /* boîte à outils partagée avec especes-etoiles-3d.js (paliers 51 à 60) */
+  AQ3.outils = { memo, ease, poisson, UU, bouche, nage, cercler, pivot, toonM, matS, sph, volants, ding, tube, solZ, fond, surf, BULLE_T, SABLE_T, NOEL_T };
 }

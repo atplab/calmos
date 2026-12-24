@@ -121,13 +121,14 @@ function socMerge(e, t) {
         (+e.pr.t || 0) > ((a.pr && a.pr.t) || 0) &&
         (a.pr = { g: "string" == typeof e.pr.g && /^[a-z0-9]{0,16}$/.test(e.pr.g) ? e.pr.g : "", t: +e.pr.t || 0 });
       "string" == typeof e.bc && /^#[0-9a-f]{6}$/.test(e.bc) && (a.bc = e.bc);
-      /* look de son Zeni (avatars.js) : zj = { v: ZJ.pid(), t: heure du changement } */
+      /* look de son Zeni (avatars.js) : zj = { v: look que les versions d'avant la v2114 savent lire (ZJ.ancien), t: heure du
+         changement, n: look complet (ZJ.pid), seulement s'il est différent } */
       e.zj &&
         "object" == typeof e.zj &&
         (+e.zj.t || 0) > ((a.zj && a.zj.t) || 0) &&
         "string" == typeof e.zj.v &&
         /^j\d{1,2}\.\d{1,2}\.[a-z.]{0,80}$/.test(e.zj.v) &&
-        (a.zj = { v: e.zj.v, t: +e.zj.t });
+        (a.zj = { v: e.zj.v, t: +e.zj.t, ...("string" == typeof e.zj.n && /^j\d{1,2}\.\d{1,2}\.[a-z.]{0,112}$/.test(e.zj.n) ? { n: e.zj.n } : {}) });
       /* confidentialité (confidentialite.js) : pv = { s: 1|0 statut en ligne visible, n: 1|0 nouvelles dans le fil, j: 1|0 jeux préférés visibles,
          r: 1|0 trouvable par son pseudo (éteint par défaut, trouver.js), t: heure du choix } */
       e.pv &&
@@ -393,7 +394,7 @@ const socKey = (e) =>
     e.pf ? [e.pf.v, e.pf.t] : 0,
     e.pr ? [e.pr.g, e.pr.t] : 0,
     e.bc || 0,
-    e.zj ? [e.zj.v, e.zj.t] : 0,
+    e.zj ? [e.zj.v, e.zj.t, e.zj.n || 0] : 0,
     e.pv ? [e.pv.s, e.pv.n, e.pv.j, e.pv.t, e.pv.r || 0] : 0,
     e.df ? JSON.stringify(e.df) : 0,
     e.nw ? JSON.stringify(e.nw) : 0,
@@ -424,8 +425,9 @@ const socKey = (e) =>
 function socZeni(e) {
   const v = ZJ.pid(),
     p = st.get("zj:p", ""),
-    r = (e.zj && e.zj.v) || "";
-  (r ? p && v !== p && v !== r : !ZJ.classique(ZJ.look())) && (e.zj = { v, t: Math.max(Date.now(), ((e.zj && e.zj.t) || 0) + 1) });
+    r = (e.zj && (e.zj.n || e.zj.v)) || "",
+    a = ZJ.ancien();
+  (r ? p && v !== p && v !== r : !ZJ.classique(ZJ.look())) && (e.zj = { v: a, t: Math.max(Date.now(), ((e.zj && e.zj.t) || 0) + 1), ...(a !== v ? { n: v } : {}) });
   v !== p && st.set("zj:p", v);
 }
 function socMine() {

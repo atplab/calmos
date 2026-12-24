@@ -233,7 +233,7 @@ function wdAvCode(me) {
   if ("z" !== a.k) return "";
   const l = ZJ.look(),
     code = () => "z" + ZJ.pid(l).slice(1).replace(/\./g, "_").replace(/_+$/, "");
-  for (const k of ["j", "f", "m", "h", "a"]) code().length > 24 && (l[k] = "");
+  for (const k of ["j", "f", "m", "g", "d", "u", "v", "b", "h", "a"]) code().length > 24 && (l[k] = "");
   return ZJ.classique(l) ? "" : code();
 }
 const wdAvLook = (a) => {
