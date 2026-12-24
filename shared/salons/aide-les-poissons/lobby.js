@@ -107,7 +107,7 @@
     suite = null;
     cur = JEUX[i].id;
     nv("games");
-    theme(null);
+    theme(null, !1, cur); // la musique du jeu choisi, sans ses couleurs
     $("#nav").hidden = !0;
     const S = D.svg,
       b1 = S(24, 24, D.bulle(12, 12, 11)),
@@ -188,8 +188,10 @@
       O = B[avant],
       o = { duration: 1150, fill: "both" };
     choisi = i;
+    cur = ID_();
     cotes[j] = avant;
     sfx(560, 0.06);
+    window.APLM && APLM.theme(xmAll() ? null : cur); // sans theme() : rien d'autre ne change pendant l'échange
     E.style.zIndex = 3;
     textes();
     try {

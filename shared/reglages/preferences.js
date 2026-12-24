@@ -88,6 +88,9 @@ function apply() {
             ("object" == typeof bzMu && bzMu.on) ||
             ("object" == typeof nbMu && nbMu.on) ||
             ("object" == typeof cnlMu && cnlMu.on) ||
+            ("object" == typeof tuyMu && tuyMu.on) ||
+            ("object" == typeof fmyMu && fmyMu.on) ||
+            ("object" == typeof vsnMu && vsnMu.on) ||
             ("object" == typeof gfMu && gfMu.on) ||
             ("object" == typeof fiMu && fiMu.on) ||
             ("object" == typeof kzMu && kzMu.on) ||
@@ -101,7 +104,7 @@ function apply() {
             : 0.6
           : 0,
       t,
-      1.2,
+      "object" == typeof APLM && APLM.joue() ? 0.3 : 1.2, // Aide les poissons : la musique de l'appli s'efface avant que celle du jeu entre
     ),
     "object" == typeof aqMu && aqMu.vol(e.music),
     "object" == typeof aqMT && aqMT.vol(),
@@ -131,6 +134,9 @@ function apply() {
     "object" == typeof bzMu && bzMu.vol(e.music),
     "object" == typeof nbMu && nbMu.vol(e.music),
     "object" == typeof cnlMu && cnlMu.vol(e.music),
+    "object" == typeof tuyMu && tuyMu.vol(e.music),
+    "object" == typeof fmyMu && fmyMu.vol(e.music),
+    "object" == typeof vsnMu && vsnMu.vol(e.music),
     "object" == typeof gfMu && gfMu.vol(e.music),
     "object" == typeof fiMu && fiMu.vol(e.music),
     "object" == typeof kzMu && kzMu.vol(e.music),

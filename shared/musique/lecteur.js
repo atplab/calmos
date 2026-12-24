@@ -74,6 +74,9 @@ const PLT = [
   ["colorie", "Pinceaux d’hiver", "Coloriage", () => cbMus, "#ffb36b", "#a23d8a"],
   ["canal", "Les eaux calmes", "Bouchons au ponton", plFn("cnlMus"), "#9fd8d0", "#2b6a7a"],
   ["ricochets", "Pierres sur l’eau", "Ricochets", plFn("rcMus"), "#a8d8f0", "#2a4a6a"],
+  ["tuyaux", "Ça coule de source", "Pose les tuyaux", plFn("tuyMus"), "#5fd3e4", "#1d6f96"],
+  ["familles", "D’un bocal à l’autre", "Réunis les familles", plFn("fmyMus"), "#8fd0ff", "#2f6fb0"],
+  ["voisins", "Côte à côte", "Bons voisins", plFn("vsnMus"), "#8ff0d8", "#1c6f93"],
   ["cherche", "Jardin sous la neige", "Regarde bien", () => chMus, "#9ad98a", "#2b6a4a"],
   ["sudoku", "Chiffres au calme", "Sudoku", () => lfMus, "#9a86e8", "#2a1f66"],
   ["flow", "Fils de lumière", "Fils de couleur", () => fiMus, "#ff8fb8", "#5a3a9a"],
@@ -81,7 +84,7 @@ const PLT = [
 ];
 /* Playlists du lecteur : [id, nom, clés des musiques, couleur 1, couleur 2]. Ajouter une musique : sa clé dans PLT et dans une playlist. */
 const PLG = [
-  ["detente", "Détente", ["m3", "colorie", "cherche", "sudoku", "flow", "canal", "ricochets"], "#9ad98a", "#2a1f66"],
+  ["detente", "Détente", ["m3", "colorie", "cherche", "sudoku", "flow", "canal", "ricochets", "tuyaux", "familles", "voisins"], "#9ad98a", "#2a1f66"],
   ["zeni", "Le voyage de Zeni", PLT.filter((t) => /^pr\d+$/.test(t[0])).map((t) => t[0]), "#ffd9a0", "#5a3a8a"],
   ["arcade", "Arcade", ["brick", "recif", "garde", "crabes", "bulles"], "#c8adff", "#2a1f6a"],
   ["galac", "Galacfish", ["galac", "galacb"], "#9ab8ff", "#1a1f5a"],
@@ -125,6 +128,12 @@ let PLT0 = 0;
 let PLE = 0;
 let PLI = 0;
 const PLAR = {
+  tuyaux:
+    '<g fill="none" stroke-linecap="round"><path d="M26-6v44q0 16 16 16h16q16 0 16 16v40" stroke="#fff" stroke-width="22" opacity=".92"/><path d="M26-6v44q0 16 16 16h16q16 0 16 16v40" stroke="#5fd3e4" stroke-width="13"/><path d="M14 22h24M62 82h24" stroke="#ff9d84" stroke-width="7"/></g><ellipse cx="50" cy="54" rx="9" ry="5.5" fill="#ffd18a"/><path d="M42 54l-7-5v10z" fill="#ffd18a"/><circle cx="54" cy="52.6" r="1.3" fill="#22283a"/><g fill="none" stroke="#fff" stroke-width="2"><circle cx="78" cy="26" r="5"/><circle cx="66" cy="14" r="3"/></g>',
+  familles:
+    '<path d="M27 34Q50-2 73 34" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round" opacity=".7"/><ellipse cx="50" cy="17" rx="9" ry="5.5" fill="#ffd18a"/><path d="M42 17l-7-5v10z" fill="#ffd18a"/><circle cx="54" cy="15.6" r="1.3" fill="#22283a"/><g fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M15 44h24q9 9 9 21 0 21-21 21T6 65q0-12 9-21z"/><path d="M61 44h24q9 9 9 21 0 21-21 21T52 65q0-12 9-21z"/></g><ellipse cx="26" cy="70" rx="9" ry="5.5" fill="#ffd18a"/><path d="M18 70l-7-5v10z" fill="#ffd18a"/><circle cx="30" cy="68.6" r="1.3" fill="#22283a"/><ellipse cx="72" cy="60" rx="9" ry="5.5" fill="#ff9d84"/><path d="M80 60l7-5v10z" fill="#ff9d84"/><circle cx="68" cy="58.6" r="1.3" fill="#22283a"/><ellipse cx="74" cy="75" rx="9" ry="5.5" fill="#ff9d84"/><path d="M82 75l7-5v10z" fill="#ff9d84"/><circle cx="70" cy="73.6" r="1.3" fill="#22283a"/>',
+  voisins:
+    '<path d="M50 30c-15-10-10-20-4.3-19 2.7.5 4.3 3.4 4.3 3.4s1.6-2.9 4.3-3.4c5.7-1 10.7 9-4.3 19z" fill="#ff8fa6"/><ellipse cx="28" cy="54" rx="14.4" ry="8.8" fill="#ffd18a"/><path d="M15.2 54l-11.2-8v16z" fill="#ffd18a"/><circle cx="34.4" cy="51.76" r="2.08" fill="#22283a"/><ellipse cx="72" cy="54" rx="14.4" ry="8.8" fill="#8fe3ff"/><path d="M84.8 54l11.2-8v16z" fill="#8fe3ff"/><circle cx="65.6" cy="51.76" r="2.08" fill="#22283a"/><path d="M12 100q-8-12 0-22t0-18M88 100q8-12 0-22t0-16M22 100q5-8 0-14" stroke="#7fe0a8" stroke-width="4" fill="none" stroke-linecap="round"/>',
   ricochets:
     '<path d="M0 66q25-6 50 0t50 0v34H0z" fill="#fff" opacity=".16"/><g fill="none" stroke="#fff" stroke-linecap="round"><ellipse cx="30" cy="70" rx="12" ry="3" stroke-width="2.5" opacity=".75"/><ellipse cx="54" cy="64" rx="9" ry="2.4" stroke-width="2.2" opacity=".6"/><ellipse cx="72" cy="60" rx="6" ry="1.8" stroke-width="2" opacity=".45"/><path d="M18 52q8-14 14 2q9-12 14 0q8-9 12 0" stroke-width="2.5" stroke-dasharray="3 5" opacity=".7"/></g><ellipse cx="82" cy="52" rx="8" ry="4" fill="#e9e2d6" transform="rotate(-12 82 52)"/><circle cx="76" cy="22" r="7" fill="#ffe9a8" opacity=".9"/>',
   recif:
