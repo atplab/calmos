@@ -61,7 +61,20 @@
       go: "games",
       sel: '.tile[data-v="jeuxmots"]',
       click: 1,
-      t: "Touche la catégorie <b>Jeux de mots</b>.",
+      pre: () => {
+        try {
+          /* refermée si elle était restée ouverte : la toucher doit montrer ses jeux ; pas au rappel, 0,6 s plus tard */
+          PJ.ouv && now() - S.t0 < 300 && act.pjCat(PJ.ouv);
+        } catch (e) {}
+      },
+      t: "Touche la catégorie <b>Mots</b> : ses jeux s’ouvrent juste dessous.",
+    },
+    {
+      m: "f",
+      wait: 300,
+      sel: '#pjx .tile[data-v="mots"]',
+      click: 1,
+      t: "Puis touche le <b>Jeu de mots</b>.",
     },
     {
       m: "f",

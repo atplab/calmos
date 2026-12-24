@@ -650,7 +650,11 @@ function gHero(id) {
     ? `<circle cx="48" cy="44" r="34" fill="#fff" opacity=".2"/><circle cx="48" cy="44" r="24" fill="#fff" opacity=".22"/><svg x="18" y="14" width="60" height="60" viewBox="0 0 64 64" overflow="visible">${h}</svg>`
     : "";
 }
+/* jeux d'arcade dont l'illustration a déjà son décor : elle remplit la vignette, sur la couleur de son fond */
+const GPLEIN = { recif: "#083a5a", garde: "#0f4a4a", crabes: "#2a0f3a", bulles: "#0a3a6a" };
 function gScene(id, p) {
+  if (GPLEIN[id] && window.GIL && GIL[id])
+    return `<svg class="rj-sc" viewBox="0 0 96 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="96" height="112" fill="${GPLEIN[id]}"/><svg x="-13" y="-3" width="121.6" height="121.6" viewBox="0 0 64 64" overflow="visible">${GIL[id]}</svg></svg>`;
   const f = GSC[id];
   if (!f) return "";
   try {

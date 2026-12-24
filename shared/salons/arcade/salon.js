@@ -939,7 +939,11 @@
     });
     const _o = act.open;
     act.open = function (e) {
-      if (e === "bulles") return hall("garde");
+      if (e === "bulles") {
+        /* Protéger Zeni est un mode de la borne Attaque marine : on l'ouvre déjà sur ce mode */
+        st.set("ar:m:garde", "b");
+        return hall("garde");
+      }
       if (e === HID || AG.includes(e)) return hall(AG.includes(e) ? e : 0);
       return _o.apply(this, arguments);
     };
@@ -950,7 +954,7 @@
       return _h.apply(this, arguments);
     };
     try {
-      cur === null && document.querySelector(".tile") && home();
+      surAccueil() && home();
     } catch (e) {}
   }, 120);
   setTimeout(() => {

@@ -1,0 +1,75 @@
+// Petits motifs blancs, très discrets, au fond des tuiles de la page Jeux : trois formes propres à chaque jeu, sur le même
+// principe que les fonds de fonds-cartes.css. Chaque forme tient dans 18 x 18. Dessins originaux ; style dans page-jeux.css.
+const gMotif = (() => {
+  const texte = (t, s = 15) =>
+      `<text x="9" y="${+(9 + s * 0.35).toFixed(2)}" font-size="${s}" font-family="Fraunces,serif" font-weight="700" text-anchor="middle" stroke="none">${t}</text>`,
+    lettre = (t, s = 12) => `<rect x=".8" y=".8" width="16.4" height="16.4" rx="4" fill="none"/>${texte(t, s)}`,
+    carte = (t, s = 11) => `<rect x="3" y=".8" width="12" height="16.4" rx="2.5" fill="none"/>${texte(t, s)}`,
+    rond = (r, x = 9, y = 9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none"/>`,
+    point = (r, x = 9, y = 9) => `<circle cx="${x}" cy="${y}" r="${r}" stroke="none"/>`,
+    trait = (d) => `<path d="${d}" fill="none"/>`,
+    plein = (d) => `<path d="${d}" stroke="none"/>`,
+    briques = (y) =>
+      `<rect x="0" y="${y}" width="8" height="4.5" rx="1.2" stroke="none"/><rect x="10" y="${y}" width="8" height="4.5" rx="1.2" stroke="none"/>`,
+    carres = (L) => L.map(([x, y]) => `<rect x="${x * 6}" y="${y * 6}" width="5" height="5" rx="1.3" stroke="none"/>`).join("");
+  const etoile = plein("M9 1.5l2.3 4.9 5.3.7-3.9 3.7 1 5.3L9 13.5l-4.7 2.6 1-5.3L1.4 7.1l5.3-.7z"),
+    vagues = trait("M0 6q4.5-5 9 0t9 0M0 13q4.5-5 9 0t9 0"),
+    poisson = plein("M1 9q6-7 12 0q-6 7-12 0zM12.5 9l4.5-4v8z"),
+    corail = trait("M9 17V8M9 12L4 8V3M9 10l5-4V2M4 8L1 6M14 6l3-2"),
+    flocon = trait("M9 1v16M2 5l14 8M16 5L2 13M9 4L6.5 2M9 4l2.5-2M9 14l-2.5 2M9 14l2.5 2"),
+    ancre = trait("M9 4.5V17M4.5 8h9M2 11q1 6 7 6t7-6") + rond(2, 9, 2.5),
+    bouee = rond(7) + rond(3),
+    grille = trait("M1 6h16M1 12h16M6 1v16M12 1v16"),
+    loupe = rond(5.5, 7, 7) + trait("M11.5 11.5l5.5 5.5"),
+    meduse = plein("M2 9a7 7 0 0 1 14 0z") + trait("M4 11v5M9 11v6M14 11v5"),
+    caisse = trait("M2 5l7-3.5L16 5v8.5L9 17l-7-3.5zM2 5l7 3.5L16 5M9 8.5V17"),
+    oeil = trait("M1 9q8-10 16 0q-8 10-16 0z") + point(3),
+    petales = plein("M9 1q6 7 0 16q-6-9 0-16z") + trait("M1 7q6 0 7 9M17 7q-6 0-7 9"),
+    goutte = plein("M9 1q8 9 5 13q-5 6-10 0Q1 10 9 1z");
+  const M = {
+    mots: [lettre("M"), lettre("O"), lettre("T")],
+    caches: [loupe, lettre("A"), lettre("E")],
+    croises: [lettre("C"), carres([[0, 0], [1, 1], [2, 2], [1, 2]]), lettre("R")],
+    phrase: [texte("«", 22), trait("M1 4h16M1 9h11M1 14h14"), texte("»", 22)],
+    sudoku: [lettre("5"), grille, lettre("9")],
+    tournade: [trait("M1 9h5q4 0 4-4V1M10 17v-5"), rond(4) + trait("M13 9h4M1 9h4"), trait("M1 4h8q5 0 5 5v8")],
+    flow: [point(4) + trait("M9 9h9"), trait("M2 16V8q0-4 4-4h10"), point(4)],
+    nono: [carres([[0, 0], [1, 0], [0, 1], [2, 1], [1, 2]]), grille, carres([[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]])],
+    scrabble: [lettre("A"), lettre("W"), lettre("N")],
+    chess: [texte("♞", 19), texte("♜", 19), texte("♟", 19)],
+    draughts: [bouee, carres([[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]]), bouee],
+    hoho: [carte("2"), carte("+2", 9), carte("9")],
+    carcache: [carte("?"), poisson, carte("?")],
+    solitaire: [texte("♠", 20), texte("♥", 20), texte("♣", 20)],
+    tetris: [carres([[0, 1], [1, 1], [2, 1], [1, 2]]), carres([[1, 0], [1, 1], [1, 2]]), carres([[0, 1], [1, 1], [1, 2], [2, 2]])],
+    g2048: [lettre("2"), lettre("4"), lettre("8")],
+    blocs: [carres([[0, 0], [0, 1], [0, 2], [1, 2]]), carres([[1, 1], [2, 1], [1, 2], [2, 2]]), carres([[0, 1], [1, 1], [2, 1]])],
+    brick: [briques(2) + briques(9), briques(2) + briques(9), point(3.5)],
+    recif: [corail, point(2.5, 5, 5) + point(2, 13, 12), corail],
+    garde: [meduse, meduse, point(2, 9, 4) + point(2, 9, 12)],
+    crabes: [plein("M4 17q-5-9 3-15q-1 6 2 6q3-2 2-7q8 5 1 16z"), bouee, plein("M5 17q-5-9 3-15q-1 6 2 6q3-2 2-7q8 5 0 16z")],
+    bulles: [rond(6), rond(3.5, 5, 12) + rond(2.5, 13, 5), rond(5)],
+    canal: [bouee, vagues, ancre],
+    navale: [ancre, bouee, vagues],
+    airhockey: [bouee, trait("M9 0v18") + rond(6), point(5)],
+    billard: [rond(7) + texte("8", 10), rond(7) + texte("3", 10), point(6)],
+    peche: [trait("M10 1v9q0 6-4.5 6T1 12l3 1"), poisson, vagues],
+    ricochets: [trait("M1 9q8-7 16 0q-8 7-16 0z"), trait("M3 9q6-5 12 0q-6 5-12 0z"), trait("M5 9q4-3 8 0q-4 3-8 0z")],
+    match3: [etoile, texte("♥", 20), rond(6)],
+    colorie: [goutte, lettre("3"), goutte],
+    cherche: [loupe, oeil, loupe],
+    medit: [petales, rond(6), petales],
+    demenage: [caisse, caisse, caisse],
+    memo: [carte("?"), carte("?"), carte("?")],
+    maze: [trait("M1 1h16v16H1V6h11v6H6"), trait("M1 17V1h16v11H7V7"), trait("M1 1v16h16V5H6v7h6")],
+    planetes: [rond(6) + trait("M0 12Q9 14 18 5"), rond(4), rond(6)],
+    quiz: [texte("?", 20), texte("!", 20), texte("?", 20)],
+    galac: [etoile, point(2, 4, 4) + point(1.5, 14, 12), etoile],
+    cuisine: [trait("M3 9q-3-7 3-7q3-3 6 0q6 0 3 7v7H3z"), rond(6), trait("M5 1v6q0 2 2 2v8M9 1v6q0 2-2 2")],
+    neige: [flocon, flocon, flocon],
+  };
+  return (id) =>
+    M[id]
+      ? `<svg class="motif" viewBox="0 0 100 60" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(6 5) rotate(-6 9 9)">${M[id][0]}</g><g transform="translate(31 4) rotate(7 9 9) scale(.92)">${M[id][1]}</g><g transform="translate(55 9) rotate(-4 9 9) scale(.86)">${M[id][2]}</g></g></svg>`
+      : "";
+})();

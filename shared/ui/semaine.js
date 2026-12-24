@@ -7,6 +7,7 @@
     ["2026-12-23", "n", "🌿", "Nouveau jardin, juste à droite de ton aquarium : glisse pour y aller. Tu y plantes pour vrai, tu tailles, tu désherbes, tu compostes et tu fais des bouquets. Tes anciennes plantes sont gardées, et rien ne meurt.", "Jardin"],
     ["2026-12-23", "n", "🪸", "Jardin : les 20 plantes sont redessinées. Chacune a sa fleur, son caractère, son geste et son petit son : touche-les ! Elles s’ouvrent avec tes paliers d’aquarium.", "Jardin"],
     ["2026-12-23", "n", "🪷", "La clé de Zeni ouvre 4 plantes de plus : Lotus perlier, Bonsaï corail, Fleur lanterne et Queue de paon.", "Jardin"],
+    ["2026-12-23", "n", "🎮", "Page Jeux : touche une catégorie et ses jeux s’ouvrent juste dessous. Tes favoris ont leur onglet, à côté de tes derniers jeux, avec une étoile plus légère.", "Jeux"],
     ["2026-12-23", "c", "🐚", "Aquarium : la barre du bas est refaite, avec des objets de mer peints. Le grand bouton te dit quoi faire, et le filtre se voit en tout temps. Touche le repas pour voir tous les soins.", "Aquariums"],
     ["2026-12-23", "n", "🖥️", "Sur ordinateur, Calmos remplit mieux l’écran : tout s’agrandit avec la fenêtre, et aucun jeu n’est coupé en bas sur un petit portable."],
     ["2026-12-23", "n", "⌨️", "Sur ordinateur, presque tout se joue au clavier : écris tes mots, Entrée pour jouer, Échap pour revenir, Espace pour pêcher ou tirer au billard."],

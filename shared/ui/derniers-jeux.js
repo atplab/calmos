@@ -1,7 +1,7 @@
-// « Tes derniers jeux » (page Jeux) : carrousel des 6 derniers jeux ouverts, à la place de la carte « Dernière partie ».
-// Sauvegarde locale seulement (clé rj, jamais envoyée en ligne) : [{ g, lv, done }], le plus récent d’abord.
-// Une tuile ouvre le lobby du jeu (act.open) ; le bouton ▶ reprend la partie en cours ou lance le niveau suivant.
-// Le fond de chaque tuile est une petite scène du jeu (shared/ui/scenes-jeux.js).
+// Page Jeux : « Derniers jeux », « Favoris » et « En cours » sous trois onglets (déc. 2026).
+// Derniers jeux : sauvegarde locale seulement (clé rj, jamais envoyée en ligne) : [{ g, lv, done }], le plus récent d’abord.
+// Une vignette ouvre le lobby du jeu (act.open) ; le bouton ▶ reprend la partie en cours ou lance le niveau suivant (pour RJLOB,
+// où l'on choisit d'abord quoi faire, il ouvre le lobby). Le fond est une petite scène du jeu (scenes-jeux.js).
 const RJN = 6;
 function rjList() {
   let e = st.get("rj", null);
@@ -64,17 +64,18 @@ const RJGO = {
   chess: '[data-a="chStart"]',
   draughts: '[data-a="dmStart"]',
   hoho: '[data-a="unGo"]',
-  solitaire: '[data-a="soGo"]',
-  medit: '[data-a="znBGo"],[data-a="znGo"]',
+  solitaire: '.vzbig[data-a="soLv"],[data-a="soGo"]',
   billard: '[data-a="biGo"][data-v^="ai:"]',
   carcache: '[data-a="ccFree"]',
   canal: '[data-a="cnlGo"]',
 };
-const RJLOB = ["quiz", "peche", "wordle", "scrabble", "ricochets", "airhockey", "colorie"];
+const RJLOB = ["quiz", "peche", "wordle", "scrabble", "ricochets", "airhockey", "colorie", "medit"];
+/* les salons remplacent le bouton .rc-go du lobby par le leur : mots, réflexion, blocs, arcade */
+const RJSAL = '.wlgo,.rfgo,.blf .vzbig,.arw .vzbig,.rc-go[data-a="play"]';
 function rjNew(g) {
   act.open(g);
   if (RJLOB.includes(g)) return;
-  const sel = RJGO[g] || '.rc-go[data-a="play"]',
+  const sel = RJGO[g] || RJSAL,
     essai = (k) =>
       setTimeout(() => {
         const b = [...document.querySelectorAll("#app " + sel.split(",").join(",#app "))].find((x) => !x.disabled && x.offsetParent);
@@ -82,42 +83,73 @@ function rjNew(g) {
       }, k ? 60 : 320);
   essai(1);
 }
+/* une vignette : la petite scène du jeu, son nom, son niveau et ▶ (repris de la page d'avant) */
+const RJPL =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.9l9.6-6.2c.6-.4.6-1.4 0-1.8L10.1 4.9c-.7-.4-1.6.1-1.6.9z"/></svg>';
+function rjVig(e, i, on) {
+  const g = e.g,
+    a = PJ.jeu(g),
+    c = PJ.estCat(g),
+    n = c ? PJ.CATS[g].n : PJ.nom(g),
+    v = !c && PJ.verrou(g),
+    f = c || v ? { t: "", go: "" } : rjInfo(e);
+  return `<div class="rjw${on ? " rj1" : ""}" role="listitem" style="--a:${a.a};--b:${a.b}"><button class="rjt" data-a="${v ? "gLk" : c ? "pjFav" : "pjO"}" data-v="${g}" aria-label="${n}${f.t ? ", " + f.t : ""} : ouvrir ${c ? "la catégorie" : "le jeu"}"><span class="rji">${PJ.scene(g, "rj" + i)}</span><b>${n}</b>${f.t ? `<span class="rjp">${f.t}</span>` : ""}</button>${c ? PJ.etoile(g, !0, n) : v ? "" : `<button class="rjg" data-a="rjp" data-v="${g}" aria-label="${"res" === f.go ? "Reprendre" : "next" === f.go ? "Niveau suivant" : "Jouer"} : ${n}">${RJPL}</button>`}</div>`;
+}
 function recentCards() {
-  let e;
+  const E = (t) => ("function" == typeof esc ? esc(t) : String(t)),
+    vide = (t) => `<p class="rjmp0">${t}</p>`,
+    o = rjTab;
+  let L = [],
+    mp = [];
   try {
-    e = rjList().filter((t) => !("function" == typeof gHid && gHid(t.g))).slice(0, RJN);
-  } catch (x) {
-    return "";
-  }
-  if (!e.length) return "";
-  const tl = e
-    .map((t, i) => {
-      const a = ALL.find((x) => x.id === t.g),
-        f = rjInfo(t);
-      return `<div class="rjw${0 === i ? " rj1" : ""}" role="listitem" style="--a:${a.a};--b:${a.b}"><button class="rjt" data-a="open" data-v="${a.id}" aria-label="${a.n}${f.t ? ", " + f.t : ""} : ouvrir le jeu"><span class="rji">${gScene(a.id, "rj" + i)}</span><b>${a.n}</b>${f.t ? `<span class="rjp">${f.t}</span>` : ""}</button><button class="rjg" data-a="rjp" data-v="${a.id}" aria-label="${"res" === f.go ? "Reprendre" : "next" === f.go ? "Niveau suivant" : "Jouer"} : ${a.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.9l9.6-6.2c.6-.4.6-1.4 0-1.8L10.1 4.9c-.7-.4-1.6.1-1.6.9z"/></svg></button></div>`;
-    })
-    .join("");
-  let mp = [];
+    L = rjList().filter((t) => !gHid(t.g)).slice(0, RJN);
+  } catch (x) {}
   try {
     mp = window.mpList ? mpList() : [];
   } catch (x) {}
-  const me = mp.filter((t) => t.me).length,
-    on = "m" === rjTab,
-    E = (t) => ("function" == typeof esc ? esc(t) : String(t)),
-    tab = (v, a, h) =>
-      `<button class="rjtb" role="tab" id="rjtb-${v}" aria-selected="${a}" aria-controls="rjpn" data-a="rjTab" data-v="${v}">${h}</button>`,
-    pn = on
-      ? mp.length
-        ? `<div class="mpl rjmp">${mp.map((t) => `<button data-a="mpGo" data-v="${t.g}"><i>${t.ic}</i><span><b>${E(t.n)}</b><small>${E(t.w)}</small></span><em class="${t.me ? "" : "w"}">${t.me ? "À toi" : "En attente"}</em></button>`).join("")}</div>`
-        : '<p class="rjmp0">Aucune partie avec tes amis en ce moment. Lance une partie de Motuiles, d’Échecs ou de HoHo pour la retrouver ici.</p>'
-      : `<div class="rjs" role="list">${tl}</div>`;
-  return `<section class="rjsec"><div class="rjtabs" role="tablist" aria-label="Tes jeux">${tab("r", !on, "Tes derniers jeux")}${tab("m", on, `En cours${me ? ` <b>${me}</b>` : ""}`)}</div><div id="rjpn" role="tabpanel" aria-labelledby="rjtb-${on ? "m" : "r"}">${pn}</div></section>`;
+  rjAmis = JSON.stringify(mp);
+  const me = mp.filter((t) => t.me).length;
+  let pn = "";
+  if ("m" === o)
+    pn = mp.length
+      ? `<div class="mpl rjmp">${mp.map((t) => `<button data-a="mpGo" data-v="${t.g}"><i>${t.ic}</i><span><b>${E(t.n)}</b><small>${E(t.w)}</small></span><em class="${t.me ? "" : "w"}">${t.me ? "À toi" : "En attente"}</em></button>`).join("")}</div>`
+      : vide("Aucune partie avec tes amis en ce moment. Lance une partie de Motuiles, d’Échecs ou de HoHo pour la retrouver ici.");
+  else if ("f" === o) {
+    /* favoris déjà enregistrés compris, même une catégorie ; le dernier ajouté d'abord */
+    const F = favs()
+        .filter((g) => PJ.jeu(g) && !gHid(g) && (!sxOn() || PJ.cat(g) || xmG(PJ.jeu(g))))
+        .reverse(),
+      R = rjList();
+    pn = F.length
+      ? `<div class="rjs" role="list">${F.map((g, i) => rjVig(R.find((t) => t.g === g) || { g }, i)).join("")}</div>`
+      : vide("Touche l’étoile d’un jeu pour le retrouver ici.");
+  } else
+    pn = L.length
+      ? `<div class="rjs" role="list">${L.map((t, i) => rjVig(t, i, !i)).join("")}</div>`
+      : vide("Choisis un jeu : il t’attendra ici la prochaine fois.");
+  const tab = (v, h) => `<button class="rjtb" role="tab" id="rjtb-${v}" aria-selected="${v === o}" aria-controls="rjpn" data-a="rjTab" data-v="${v}">${h}</button>`;
+  return `<section class="rjsec"><div class="rjtabs" role="tablist" aria-label="Tes jeux">${tab("r", "Derniers jeux")}${tab("f", "Favoris")}${tab("m", `En cours${me ? ` <b>${me}</b>` : ""}`)}</div><div id="rjpn" role="tabpanel" aria-labelledby="rjtb-${o}">${pn}</div></section>`;
 }
-/* onglets « Tes derniers jeux » / « En cours » : l'onglet choisi reste le même jusqu'à la fermeture de l'app */
-let rjTab = "r";
+/* l'onglet choisi reste le même jusqu'à la fermeture de l'app */
+let rjTab = "r",
+  rjAmis = "[]";
+/* refait seulement cette section, sans perdre l'endroit où la rangée était rendue */
+function rjRefaire() {
+  const s = $("#app .rjsec"),
+    c = s && s.querySelector(".rjs"),
+    x = c ? c.scrollLeft : 0;
+  if (!s) return;
+  s.outerHTML = recentCards();
+  const n = $("#app .rjs");
+  n && x && (n.scrollLeft = x);
+}
+/* une partie avec un ami change (elle arrive, c'est à toi, elle finit) : seule cette section se met à jour */
+function rjMaj() {
+  window.mpList && surAccueil() && JSON.stringify(mpList()) !== rjAmis && rjRefaire();
+}
 act.rjTab = (v) => {
-  rjTab = "m" === v ? "m" : "r";
-  const s = document.querySelector(".rjsec");
+  rjTab = "m" === v || "f" === v ? v : "r";
+  const s = $("#app .rjsec");
   if (s) {
     s.outerHTML = recentCards();
     const b = document.getElementById("rjtb-" + rjTab);
@@ -125,6 +157,7 @@ act.rjTab = (v) => {
   }
 };
 act.rjp = (g) => {
+  PJ.entree = ""; // pas d'animation d'entrée de salle : on va droit à la partie
   const e = rjList().find((t) => t.g === g);
   if (!e) return rjNew(g);
   const f = rjInfo(e);

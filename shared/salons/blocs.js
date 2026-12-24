@@ -3,6 +3,8 @@
   /* Salon « Jeux de blocs » : ajouter un futur jeu de blocs ici. */
   const BG = ["tetris", "g2048", "blocs"];
   window.BLG = BG;
+  /* Enligne-bloc est jouable depuis son lobby : sa vieille date de sortie (2099) empêchait seulement de l'ouvrir directement */
+  delete GAV.blocs;
   const JB = {
     id: "jeuxblocs",
     n: "Jeux de blocs",
@@ -211,6 +213,6 @@
     return _h.apply(this, arguments);
   };
   try {
-    cur === null && document.querySelector(".tile") && home();
+    surAccueil() && home();
   } catch (e) {}
 })();

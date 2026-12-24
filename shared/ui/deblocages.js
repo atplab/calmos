@@ -67,18 +67,6 @@ function gFresh() {
       !e.includes(a),
   );
 }
-function gUnlockCheck() {
-  const e = gFresh();
-  document.querySelectorAll(".tile[data-a=open]").forEach((t) => {
-    const a = t.dataset.v;
-    if (!e.includes(a)) return;
-    (t.classList.add("nw"),
-      (t.dataset.a = GRENEW.includes(a) ? "gRenew" : "gNew"),
-      t.querySelector(".gnwb") || t.insertAdjacentHTML("beforeend", '<em class="gnwb">Nouveau !</em>'));
-    const s = t.querySelector("small");
-    s && (s.textContent = "");
-  });
-}
 function gUnlockShow(e) {
   if ($("#gunl")) return;
   const t = [].concat(st.get("g:tap", []) || []),
@@ -142,17 +130,6 @@ function gLock(e) {
   );
 }
 const xLvOn = () => xmasOn();
-function gLockTiles() {
-  document.querySelectorAll(".tile[data-a=open]").forEach((e) => {
-    const t = e.dataset.v;
-    if (!gLock(t)) return;
-    (e.classList.add("lk"), (e.dataset.a = "gLk"));
-    const a = e.querySelector("small");
-    a && (a.textContent = "peche" === t ? "🔒 Aquarium palier 2" : "🔒 Étape " + GSTEP[t]);
-    const s = e.parentNode && e.parentNode.querySelector(".fv");
-    s && s.remove();
-  });
-}
 function gToast(e) {
   let t = $("#gtoast");
   (t && t.remove(),

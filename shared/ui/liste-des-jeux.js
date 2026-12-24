@@ -80,35 +80,15 @@ const gCv = (t) => {
 const surAccueil = () => null === cur && !!document.querySelector("#app .tile");
 function home() {
   (nv("games"), (cur = null), (origin = "home"), (wdBuf = ""), (wdPop = -1), (wdLock = !1), (wdM = ""));
-  const e = favs(),
-    t = (t) => {
-      const a = e.includes(t.id);
-      return `<div class="tw"><button class="glass tile pt-${t.id}${xmPend(t.id) ? " xmo" : ""}" style="--a:${t.a};--b:${t.b}" data-a="open" data-v="${t.id}"><i>${gSv(t)}</i><em class="tha" aria-hidden="true">${gSv(t)}</em><b>${"scrabble" === t.id || "chess" === t.id || "hoho" === t.id || "airhockey" === t.id || "carcache" === t.id ? '<svg class="mp" viewBox="0 0 24 24" role="img" aria-label="Multijoueur"><circle cx="12" cy="8" r="3.2"/><circle cx="5" cy="9.6" r="2.3"/><circle cx="19" cy="9.6" r="2.3"/><path d="M6.2 19.5c0-3.3 2.6-5.4 5.8-5.4s5.8 2.1 5.8 5.4z"/><path d="M1.3 18.6c0-2.5 1.7-4.2 4.1-4.2.7 0 1.3.1 1.9.4-1 .9-1.7 2.2-1.9 3.8z"/><path d="M22.7 18.6c0-2.5-1.7-4.2-4.1-4.2-.7 0-1.3.1-1.9.4 1 .9 1.7 2.2 1.9 3.8z"/></svg>' : ""}${t.n}</b><small>${t.soon ? "Bientôt" : t.sp ? ("scrabble" === t.id ? scrTile() : "chess" === t.id ? "" : "hoho" === t.id ? unTile() : t.sp) : ""}</small></button>${t.soon ? "" : `<button class="fv ${a ? "on" : ""}" data-a="fav" data-v="${t.id}" aria-pressed="${a}" aria-label="${a ? "Retirer " + t.n + " des favoris" : "Ajouter " + t.n + " aux favoris"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg></button>`}</div>`;
-    },
-    XH = sxOn(),
-    a = gOrd(
-      GD.filter(
-        (e) =>
-          !["hoho", "carcache", "solitaire"]
-            .concat(
-              window.WLG || [],
-              window.BLG || [],
-              window.ARG || [],
-              window.SGL || [],
-              window.SJL || [],
-              window.RFG || [],
-            )
-            .includes(e.id) &&
-          !gHid(e.id) &&
-          (!XH || xmG(e)),
-      ),
-    ),
-    s = a.filter((t) => !t.soon && e.includes(t.id)),
-    n = a.filter((e) => !s.includes(e));
-  const rcH = recentCards();
-  ((app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">🔑 Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${xmBtn()}${window.zjRangee ? zjRangee() : window.ctBouton ? ctBouton() : ""}${wdBlock()}${rcH}${s.length ? `<h2 class="s shr"><span>Favoris</span>${!rcH && window.mpLink ? mpLink() : ""}</h2><div class="grid fgrid">${s.map(t).join("")}</div>` : `<h2 class="s shr"><span>${XH ? "Veillée de Noël" : "Choisis ta veillée"}</span>${!rcH && window.mpLink ? mpLink() : ""}</h2>`}${gSecs(n, t)}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`),
-    XH || (gLockTiles(), gUnlockCheck()));
+  const a = PJ.liste(),
+    ici = !!document.querySelector("#app .gcat,#app .gaut");
+  app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">${PJ.CLEF} Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${window.zjRangee ? zjRangee() : window.ctBouton ? ctBouton() : ""}${wdBlock()}${recentCards()}<i id="gcmark" hidden></i>${PJ.categories(a.filter((g) => PJ.CATS[g]))}${PJ.autres(a.filter((g) => !PJ.CATS[g]))}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`;
+  PJ.placer();
+  // retour d'un lobby ou d'une partie : la même hauteur qu'en partant
+  ici || scrollTo({ top: PJ.y, behavior: "instant" });
 }
+/* catégories et jeux de la page, dans l'ordre choisi, sans les jeux rangés dans une catégorie ni les jeux masqués */
+PJ.liste = () => gOrd(GD.filter((e) => !e.soon && !(PJ.cat(e.id) && "canal" !== e.id) && !gHid(e.id) && (!sxOn() || xmG(e)))).map((e) => e.id);
 const xmG = (e) =>
   !e.soon &&
   !(e.id === "caches" && caOn()) &&
@@ -146,14 +126,6 @@ const xmG = (e) =>
     "peche",
     "neige",
   ].includes(e.id);
-const xmBtn = () => {
-  if (!xmasOn()) return "";
-  const o = sxOn(),
-    k = sxOk(styRead());
-  return k
-    ? `<button class="xmtg${o ? " on" : ""}" data-a="xmTog"><span aria-hidden="true">🎄</span><b>${o ? "Mode Noël · revenir au normal" : "Passer en mode Noël"}</b></button>`
-    : `<div class="xmtg lk"><span aria-hidden="true">🔒</span><b>Mode Noël dès l’étape 10 du voyage</b></div>`;
-};
 setTimeout(
   () =>
     Object.assign(act, {
@@ -168,80 +140,6 @@ setTimeout(
     }),
   0,
 );
-// Rangée des genres (« Catégories », « Autres jeux »…) retirée de la barre de navigation (v1724, demande de l'utilisateur).
-function gNavSync() {
-  const n = document.getElementById("nav");
-  if (!n) return;
-  document.querySelectorAll("#navcw").forEach((w) => w.remove());
-  n.classList.remove("hasc");
-}
-setTimeout(function g() {
-  const a = document.getElementById("app");
-  if (!a) return setTimeout(g, 50);
-  new MutationObserver(gNavSync).observe(a, { childList: !0 });
-  gNavSync();
-}, 0);
-function gCatEnd(n) {
-  const w = n && n.parentNode;
-  w &&
-    w.classList &&
-    (w.classList.toggle("end", n.scrollLeft + n.clientWidth >= n.scrollWidth - 4),
-    w.classList.toggle("beg", n.scrollLeft > 4));
-}
-function gCatOn() {
-  if (window.__gcLock > Date.now()) return;
-  gCatEnd(document.querySelector(".gcats"));
-  const n = document.querySelector(".gcats");
-  if (!n) return;
-  let k = "";
-  document.querySelectorAll(".gcs").forEach((e) => {
-    e.getBoundingClientRect().top <= 140 && (k = e.id.slice(3));
-  });
-  n.querySelectorAll("button").forEach((b) => {
-    const o = b.dataset.v === k;
-    if (o !== b.classList.contains("on")) {
-      b.classList.toggle("on", o);
-      o &&
-        (() => {
-          const r = b.getBoundingClientRect(),
-            c = n.getBoundingClientRect();
-          r.left < c.left + 24
-            ? (n.scrollLeft -= c.left + 24 - r.left)
-            : r.right > c.right - 24 && (n.scrollLeft += r.right - c.right + 24);
-        })();
-    }
-  });
-}
-window.__gco ||
-  ((window.__gco = 1),
-  addEventListener(
-    "scroll",
-    () => {
-      window.__gcr ||
-        (window.__gcr = requestAnimationFrame(() => {
-          window.__gcr = 0;
-          gCatOn();
-        }));
-    },
-    { passive: !0 },
-  ));
-function gSecs(e, t) {
-  if (!e.length) return "";
-  const a = [...GCAT, ["autr", "Autres jeux", []]]
-    .map((t) => ({ k: t[0], n: t[1], L: e.filter((e) => gCatOf(e.id) === t[0]) }))
-    .filter((e) => e.L.length);
-  window.GCK = a.map((e) => e.k).join();
-  window.GCH = `<div id="navcw"><div class="gcats" role="navigation" aria-label="Genres de jeux" onscroll="gCatEnd(this)">${a.map((e) => `<button data-a="gCat" data-v="${e.k}">${e.n}</button>`).join("")}</div><i class="gcx gcl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></i><i class="gcx" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></i></div>`;
-  return (
-    '<i id="gcmark" hidden></i>' +
-    a
-      .map(
-        (e) =>
-          `<h2 class="s gcs" id="gc-${e.k}"><span>${e.n}</span><small>${e.L.length}</small></h2><div class="grid">${e.L.map(t).join("")}</div>`,
-      )
-      .join("")
-  );
-}
 const HBI = (e) =>
   `<svg class="hbi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span>${e} 🫧</span>`;
 function gOrd(e) {

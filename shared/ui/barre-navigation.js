@@ -52,7 +52,7 @@
         lim = H - n,
         besoin = new Map();
       for (const e of document.querySelectorAll(SEL)) {
-        if (e === sonde || e.closest("#nav")) continue;
+        if (e === sonde || e.closest("#nav,.ouv.pret,.ouv.part")) continue; // .ouv : page Jeux, panneau qui se prépare ou se replie
         const r = e.getBoundingClientRect();
         if (r.height < 2 || r.width < 2 || r.top >= H) continue;
         // position d'origine = position actuelle + levées déjà posées sur ses ancêtres

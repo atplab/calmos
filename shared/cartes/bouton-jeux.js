@@ -1,6 +1,8 @@
 /* Cartes à collectionner, étape 3 : bouton « Bouteilles à la mer » de la page Jeux (refait en v2073, maquette A « Les deux
    décors » : la mer de nuit de la marée au-dessus, le texte sur le sable). Placé au-dessus du mot du jour par home()
-   (liste-des-jeux.js). Rien du tout si CT.visible() est faux. Mode calme / mouvement réduit : tout est figé. */
+   (liste-des-jeux.js). Rien du tout si CT.visible() est faux. Mode calme / mouvement réduit : tout est figé.
+   Page Jeux refaite (déc. 2026, maquette « Les jeux annoncés ») : la rangée du haut réunit Bouteilles, Mode Noël et Chez Zeni,
+   dans cet ordre ; hors de Noël ou en mode calme, il en reste deux (plus larges) ou un. */
 (function () {
   // Couleurs des bouteilles (verre, reflet) : p petite, v verte, b bleue, m violette, o dorée.
   const VERRE = {
@@ -69,7 +71,7 @@
     const e = st.get("ct:e", null);
     return e && Array.isArray(e.b) ? e.b.map((x) => (x && x.c) || "p") : [];
   };
-  function ctBouton() {
+  function ctBouton(trois) {
     if (!visible()) return "";
     const pret = typeof CT !== "undefined",
       b = couleurs(),
@@ -86,10 +88,10 @@
       label = "Bouteilles à la mer : ton cadeau du jour t’attend";
     } else if (pret) {
       const k = CT.prochaine();
-      sous = k ? `Dans ${k} niveau${k > 1 ? "x" : ""}` : "La prochaine demain";
+      sous = k ? `Dans ${k} niveau${k > 1 ? "x" : ""}` : trois ? "Prochaine demain" : "La prochaine demain";
       label = `Bouteilles à la mer : ${k ? `prochaine bouteille dans ${k} niveau${k > 1 ? "x" : ""}` : "prochaine bouteille demain"}`;
     }
-    return `<button class="ctb${fixe}" data-a="ctMaree" aria-label="${label}"><span class="ctb-sc" aria-hidden="true">${mer(n ? b.slice(0, 3) : cad.slice(0, 1))}</span><span class="ctb-tx"><b>Bouteilles à la mer</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
+    return `<button class="ctb${fixe}" data-a="ctMaree" aria-label="${label}"><span class="ctb-sc" aria-hidden="true">${mer(n ? b.slice(0, 3) : cad.slice(0, 1))}</span><span class="ctb-tx"><b>${trois ? "Bouteilles" : "Bouteilles à la mer"}</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
   }
   /* bouton « Chez Zeni » : sa maison et le Zeni du joueur ; textes donnés par zeni-ecran.js (zjBouton) une fois chargé */
   window.zjCadre = (titre, sous, label, n) => {
@@ -99,9 +101,20 @@
     } catch (e) {}
     return `<button class="ctb zjb" data-a="zjO" aria-label="${label}"><span class="ctb-sc" aria-hidden="true" style="background-image:url(${BJIMG.m})">${z}</span><span class="ctb-tx"><b>${titre}</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
   };
+  /* bouton « Mode Noël » (en saison seulement) : un sapin sous la neige ; rouge = éteint, vert = allumé */
+  const SAPIN = `<svg viewBox="0 0 118 44" preserveAspectRatio="xMidYMid slice"><rect x="-120" width="360" height="44" fill="#24376f"/><g fill="#fff"><circle cx="14" cy="10" r="1.6"/><circle cx="31" cy="19" r="1.2"/><circle cx="88" cy="9" r="1.5"/><circle cx="104" cy="20" r="1.2"/><circle cx="76" cy="22" r="1.2"/><circle cx="42" cy="7" r="1.1"/></g><path d="M-120 34C-60 27-30 38 0 34c18-7 38-5 58-1s42 2 60-3c30-4 60 4 122 0v14H-120z" fill="#f2f7fd"/><svg x="38" y="1" width="42" height="42" viewBox="0 0 64 64"><path d="M32 5l11 15h-6l10 14h-7l11 15H13l11-15h-7l10-14h-6z" fill="#2f8f58" stroke="#143f28" stroke-width="2.2" stroke-linejoin="round"/><path d="M27 49h10v8H27z" fill="#8a5528" stroke="#143f28" stroke-width="2.2"/><path d="M23 27c6 4 12 4 18 0M20 40c8 5 16 5 24 0" fill="none" stroke="#ffe08a" stroke-width="2"/><circle cx="26" cy="33" r="2.6" fill="#e84b3c"/><circle cx="38" cy="36" r="2.6" fill="#5bb8ee"/><circle cx="32" cy="21" r="2.3" fill="#e84b3c"/><circle cx="24" cy="45" r="2.3" fill="#ffd24a"/><circle cx="39" cy="46" r="2.3" fill="#e84b3c"/><path d="M32 1l1.9 3.8 4.1.6-3 2.9.7 4.1L32 10.5l-3.7 1.9.7-4.1-3-2.9 4.1-.6z" fill="#ffd24a" stroke="#143f28" stroke-width="1.2"/></svg><svg x="86" y="17" width="24" height="24" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="17" ry="3.4" fill="#000" opacity=".2"/><circle cx="32" cy="44" r="14" fill="#f4f7ff"/><circle cx="32" cy="25" r="10" fill="#fff"/><path d="M21 21q11-16 22 0z" fill="#7fd3c8"/><rect x="20" y="19" width="24" height="5" rx="2.5" fill="#fff"/><circle cx="32" cy="9" r="3.6" fill="#fff"/><circle cx="28" cy="24" r="1.5" fill="#2b2840"/><circle cx="36" cy="24" r="1.5" fill="#2b2840"/><path d="M32 27l7 1.5-7 1.2z" fill="#ff9a4a"/><circle cx="25.5" cy="28" r="1.8" fill="#ffa0b8" opacity=".6"/><circle cx="38.5" cy="28" r="1.8" fill="#ffa0b8" opacity=".6"/><path d="M19 38l-9-6" stroke="#6b4a32" stroke-width="2.4" stroke-linecap="round"/><path d="M45 38l9-7" stroke="#6b4a32" stroke-width="2.4" stroke-linecap="round"/><circle cx="9" cy="31" r="3.4" fill="#ff8a8a"/><circle cx="55" cy="30" r="3.4" fill="#ff8a8a"/><circle cx="32" cy="40" r="1.6" fill="#f3b8d6"/><circle cx="32" cy="46" r="1.6" fill="#b7d8f2"/></svg><path d="M12 30h14v9H12z" fill="#d8432e" stroke="#143f28" stroke-width="1.4"/><path d="M19 30v9M12 33.5h14" stroke="#ffd24a" stroke-width="2"/></svg>`;
+  function xmBouton() {
+    if (!xmasOn()) return "";
+    const o = sxOn(),
+      k = sxOk(styRead());
+    return `<button class="ctb xmb${o ? " on" : ""}${k ? "" : " lk"}" data-a="${k ? "xmTog" : "xmLk"}" aria-label="${k ? (o ? "Mode Noël · revenir au normal" : "Passer en mode Noël") : "Mode Noël dès l’étape 10 du voyage"}"><span class="ctb-sc" aria-hidden="true">${SAPIN}</span><span class="ctb-tx"><b>Mode Noël</b><small>${k ? (o ? "Éteindre" : "Allumer") : PJ.CADENAS + " Étape 10"}</small></span></button>`;
+  }
+  setTimeout(() => (act.xmLk = () => gToast("Mode Noël dès l’étape 10 du voyage")));
   window.zjRangee = () => {
-    const c = ctBouton();
-    return `<div class="zjr${c ? "" : " seul"}">${c}${window.zjBouton ? zjBouton() : zjCadre("Chez Zeni", VIDE, "Chez Zeni", 0)}</div>`;
+    const x = xmBouton(),
+      c = ctBouton(!!x),
+      z = window.zjBouton ? zjBouton() : zjCadre("Chez Zeni", VIDE, "Chez Zeni", 0);
+    return `<div class="zjr${c && x ? " trois" : c || x ? "" : " seul"}">${c}${x}${z}</div>`;
   };
   /* Met la rangée affichée à jour, morceau par morceau : une image qui n'a pas changé n'est pas rechargée. */
   window.rangMaj = () => {
@@ -117,7 +130,8 @@
       const a = A[i];
       a.className !== b.className && (a.className = b.className);
       a.setAttribute("aria-label", b.getAttribute("aria-label"));
-      [".ctb-sc", "small", ".ctb-nb"].forEach((q) => {
+      a.dataset.a !== b.dataset.a && (a.dataset.a = b.dataset.a);
+      [".ctb-sc", "b", "small", ".ctb-nb"].forEach((q) => {
         const x = a.querySelector(q),
           y = b.querySelector(q);
         if (!y) x && x.remove();

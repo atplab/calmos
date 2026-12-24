@@ -250,6 +250,67 @@
     line-height: 21px;
   }
 }
+/* page Jeux, saison de Noël : Bouteilles, Mode Noël et Chez Zeni sur la même rangée (déc. 2026) ; rouge = éteint, vert = allumé */
+.xmb.ctb {
+  background: #b73a2e;
+  color: #fff4dc;
+  box-shadow:
+    0 5px 0 #7d2219,
+    0 5px 0 2px #3a1f10,
+    0 10px 16px rgba(0, 0, 0, 0.35);
+}
+.xmb.ctb:active {
+  box-shadow:
+    0 1px 0 #7d2219,
+    0 1px 0 2px #3a1f10,
+    0 4px 8px rgba(0, 0, 0, 0.3);
+}
+.xmb.on.ctb {
+  background: #2f7a4c;
+  box-shadow:
+    0 5px 0 #1b4e30,
+    0 5px 0 2px #3a1f10,
+    0 10px 16px rgba(0, 0, 0, 0.35);
+}
+.xmb.on.ctb:active {
+  box-shadow:
+    0 1px 0 #1b4e30,
+    0 1px 0 2px #3a1f10,
+    0 4px 8px rgba(0, 0, 0, 0.3);
+}
+.xmb .ctb-sc svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.xmb .ctb-tx {
+  background: none;
+}
+.xmb .ctb-tx b {
+  color: #fff4dc;
+}
+.xmb .ctb-tx small {
+  color: #ffdcc0;
+}
+.xmb.on .ctb-tx small {
+  color: #dff5df;
+}
+.zjr.trois {
+  gap: 9px;
+}
+.zjr.trois .ctb-tx b {
+  font-size: 15.5px;
+}
+@media (max-width: 699px) {
+  .zjr.trois .ctb-sc {
+    aspect-ratio: auto;
+    height: 46px;
+    min-height: 46px;
+  }
+  .zjr.trois .ctb-tx {
+    padding: 1px 4px 3px 9px;
+  }
+}
 /* Mode calme et mouvement réduit : tout figé. */
 .ctb-fixe,
 .ctb-fixe *,

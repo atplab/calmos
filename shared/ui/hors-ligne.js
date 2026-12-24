@@ -31,27 +31,4 @@ function netUI() {
         shToast("Hors ligne : cette fonction a besoin d’Internet."));
     },
     !0,
-  ),
-  (act.gCat = (e) => {
-    const t = document.getElementById("gc-" + e);
-    if (!t) return;
-    document
-      .querySelectorAll("#navcw .gcats button")
-      .forEach((b) => b.classList.toggle("on", b.dataset.v === e));
-    const S = document.scrollingElement || document.documentElement,
-      y0 = S.scrollTop,
-      y = Math.max(0, Math.min(S.scrollHeight - innerHeight, t.getBoundingClientRect().top + y0 - 16));
-    ((window.__gcLock = Date.now() + 1100),
-      setTimeout(() => {
-        ((window.__gcLock = 0), gCatOn());
-      }, 1150));
-    try {
-      window.scrollTo({ top: y, behavior: "smooth" });
-    } catch (e) {
-      S.scrollTop = y;
-    }
-    (clearTimeout(window.__gcT),
-      (window.__gcT = setTimeout(() => {
-        Math.abs(S.scrollTop - y0) < 3 && Math.abs(y - y0) > 3 && ((S.scrollTop = y), window.scrollTo(0, y));
-      }, 380)));
-  }));
+  ));

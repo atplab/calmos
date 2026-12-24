@@ -34937,6 +34937,316 @@ body:has(.tank.ed) .aqflt {
   background: color-mix(in srgb, var(--ink, #fff) 12%, transparent);
 }
 
+/* Page Jeux (refaite en déc. 2026, maquette « Les jeux annoncés ») : catégories qui montrent leurs jeux et s'ouvrent sur
+   place, tuiles sans reflet vitré avec un petit motif propre à chaque jeu, étoile légère. Tout part des tuiles de l'app :
+   ce fichier n'ajoute que les différences (page-jeux.js). Rien ne bouge en continu ici (téléphone qui chauffe). */
+body:not(#zz):not(#zy):not(#zx) #app .tile:not(.shk),
+body:not(#zz):not(#zy):not(#zx) #app .tile::before {
+  animation: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) #app .tile {
+  touch-action: manipulation;
+  scroll-margin-top: calc(14px + env(safe-area-inset-top, 0px));
+  border: 1.6px solid var(--f) !important;
+  border-radius: 22px 27px 23px 28px / 25px 22px 27px 23px !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 4px 0 var(--f),
+    0 8px 8px rgba(20, 20, 50, 0.2) !important;
+  background: linear-gradient(150deg, var(--g), var(--h)) !important;
+}
+body:not(#zz):not(#zy):not(#zx) #app .tw.pair .tile {
+  border-radius: 27px 22px 28px 23px / 22px 26px 23px 27px !important;
+}
+body:not(#zz):not(#zy):not(#zx) #app .tile:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 2px 0 var(--f),
+    0 4px 5px rgba(20, 20, 50, 0.2) !important;
+}
+body:not(#zz):not(#zy):not(#zx) #app .tile::before {
+  display: none !important;
+}
+/* mode Noël : jeu qui a encore des niveaux des Fêtes à finir, contour rouge et vert, sans clignoter */
+body:not(#zz):not(#zy):not(#zx) #app .tile.xmo {
+  box-shadow:
+    0 0 0 2px #e85a4c,
+    0 0 0 4px #56b87c,
+    0 9px 8px rgba(20, 20, 50, 0.2) !important;
+}
+/* catégorie ouverte */
+body:not(#zz):not(#zy):not(#zx) #app .tile.ici {
+  box-shadow:
+    0 0 0 3px #ffd86b,
+    0 6px 0 3px #c97a2a !important;
+}
+body:not(#zz):not(#zy):not(#zx) #app .motif {
+  position: absolute !important;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0 !important;
+  opacity: 0.17;
+  pointer-events: none;
+}
+/* noms longs : jamais sur l'image */
+body:not(#zz):not(#zy):not(#zx) #app .tile .tha {
+  right: -10px;
+}
+body:not(#zz):not(#zy):not(#zx) #app .tile .tha .gil {
+  width: 84px;
+  height: 84px;
+}
+body:not(#zz):not(#zy):not(#zx) #app .tile.lg b {
+  font-size: 15px;
+}
+body:not(#zz):not(#zy):not(#zx) #app .tile.lg .tha {
+  right: -15px;
+}
+/* la tuile d'une catégorie montre déjà ses jeux */
+body:not(#zz):not(#zy):not(#zx) #app .mini {
+  position: absolute !important;
+  top: 11px;
+  left: 12px;
+  display: flex;
+  gap: 4px;
+  z-index: 2;
+}
+body:not(#zz):not(#zy):not(#zx) #app .mini .gil {
+  display: block;
+  width: 27px;
+  height: 27px;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) #app .mini ~ .tha .gil {
+  width: 80px;
+  height: 80px;
+}
+/* les jeux de la catégorie touchée, juste dessous (--i : place de la tuile dans sa rangée, --k : tuiles par rangée) */
+body:not(#zz):not(#zy):not(#zx) #app .ouv {
+  position: relative;
+  display: flow-root;
+  grid-column: 1 / -1;
+  margin: 0 -8px;
+}
+/* le cadre commence 12 px plus haut, pour laisser voir la petite pointe */
+body:not(#zz):not(#zy):not(#zx) #app .cadre {
+  overflow: hidden;
+  margin: -12px 0 0;
+  padding: 12px 0 0;
+  border-radius: 0 0 26px 26px;
+  pointer-events: none;
+}
+body:not(#zz):not(#zy):not(#zx) #app .fond {
+  position: relative;
+  padding: 12px 8px;
+  border-radius: 26px;
+  background: var(--c);
+  pointer-events: auto;
+}
+body:not(#zz):not(#zy):not(#zx) #app .fond::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: calc((100% - 2px) * (var(--i) + 0.5) / var(--k) - 10px);
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  transform: rotate(45deg);
+  background: var(--c);
+}
+body:not(#zz):not(#zy):not(#zx) #app .ouv .grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+body:not(#zz):not(#zy):not(#zx) #app .ouv .tile {
+  min-height: 104px !important;
+  height: 104px;
+}
+body:not(#zz):not(#zy):not(#zx) #app .ouv .tile .tha .gil {
+  width: 78px;
+  height: 78px;
+}
+/* catégorie qu'on referme : ses jeux s'effacent sans prendre de place, le reste glisse (PJ.ouvrir) */
+body:not(#zz):not(#zy):not(#zx) #app .gcat {
+  position: relative;
+}
+body:not(#zz):not(#zy):not(#zx) #app .gcat > .tw {
+  isolation: isolate;
+}
+/* déjà dessinés à part, pour glisser sans être redessinés. Rien ne bouge pour autant */
+body:not(#zz):not(#zy):not(#zx) #app .cadre,
+body:not(#zz):not(#zy):not(#zx) #app .fond,
+body:not(#zz):not(#zy):not(#zx) #app .gaut {
+  will-change: transform;
+}
+body:not(#zz):not(#zy):not(#zx) #app .gcat > .tw {
+  will-change: transform, scale;
+}
+body:not(#zz):not(#zy):not(#zx) #app .ouv .tw {
+  will-change: transform, opacity;
+}
+body:not(#zz):not(#zy):not(#zx) #app .gcat > .ouv {
+  will-change: opacity;
+}
+body:not(#zz):not(#zy):not(#zx) #app .ouv.part,
+body:not(#zz):not(#zy):not(#zx) #app .ouv.pret {
+  position: absolute;
+  grid-area: auto;
+  left: 0;
+  right: 0;
+}
+body:not(#zz):not(#zy):not(#zx) #app .ouv.part .fond,
+body:not(#zz):not(#zy):not(#zx) #app .ouv.pret .fond {
+  pointer-events: none;
+}
+/* jeux dessinés d'avance pendant que le doigt est posé (PJ.preparer) : presque transparents, car à 0 le téléphone ne dessinerait rien */
+body:not(#zz):not(#zy):not(#zx) #app .ouv.pret {
+  opacity: 0.001;
+}
+/* même hauteur dans les trois onglets : en changer, ou enlever son dernier favori, ne déplace pas les catégories */
+body:not(#zz):not(#zy):not(#zx) #app #rjpn {
+  min-height: 148px;
+}
+/* étoile légère, dans le coin : petite à voir, large à toucher (50 x 46) */
+body:not(#zz):not(#zy):not(#zx) #app .fl {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 50px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  z-index: 3;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+body:not(#zz):not(#zy):not(#zx) #app .fl svg {
+  position: absolute;
+  right: 11px;
+  top: 10px;
+  width: 23px;
+  height: 23px;
+  overflow: visible;
+}
+body:not(#zz):not(#zy):not(#zx) #app .fl:active svg {
+  transform: scale(0.9);
+}
+body:not(#zz):not(#zy):not(#zx) #app .fl:focus-visible {
+  outline: 2.5px solid #ffd86b;
+  outline-offset: -5px;
+  border-radius: 14px;
+}
+@keyframes pjSaute {
+  40% {
+    transform: scale(1.35);
+  }
+}
+body:not(#zz):not(#zy):not(#zx) #app .fl.vient svg {
+  animation: pjSaute 0.28s ease-out;
+}
+/* petits dessins à la place des émojis */
+body:not(#zz):not(#zy):not(#zx) #app .clef {
+  display: inline-block;
+  width: 20px;
+  height: 18px;
+  vertical-align: -3px;
+  margin-right: 2px;
+}
+body:not(#zz):not(#zy):not(#zx) #app .cad {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  vertical-align: -3px;
+}
+/* trois onglets : Derniers jeux, Favoris, En cours */
+body:not(#zz):not(#zy):not(#zx) #app .rjtb {
+  font-size: 15.5px;
+}
+/* favori qui est une catégorie : l'étoile prend la place de ▶ */
+body:not(#zz):not(#zy):not(#zx) #app .rjw .fl {
+  right: 0;
+  top: 0;
+  width: 46px;
+  height: 44px;
+}
+body:not(#zz):not(#zy):not(#zx) #app .rjw .fl svg {
+  right: 8px;
+  top: 8px;
+}
+body:not(#zz):not(#zy):not(#zx) #app .gordb {
+  color: var(--ink);
+}
+/* petits téléphones et tablettes debout, tuiles plus étroites : l'image recule encore un peu */
+@media (max-width: 379px), (min-width: 700px) and (max-width: 899px) {
+  body:not(#zz):not(#zy):not(#zx) #app .tile .tha,
+  body:not(#zz):not(#zy):not(#zx) #app .tile.lg .tha {
+    right: -18px;
+  }
+  body:not(#zz):not(#zy):not(#zx) #app .tile .tha .gil,
+  body:not(#zz):not(#zy):not(#zx) #app .mini ~ .tha .gil {
+    width: 74px;
+    height: 74px;
+  }
+}
+@media (max-width: 699px) {
+  /* une catégorie d'un nombre impair de jeux : le dernier prend toute la largeur */
+  body:not(#zz):not(#zy):not(#zx) #app .ouv .tw:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+/* tablettes et grands écrans : quatre catégories par rangée, les jeux de la catégorie ouverte sur une seule rangée */
+@media (min-width: 700px) {
+  body:not(#zz):not(#zy):not(#zx) #app .gcat {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  body:not(#zz):not(#zy):not(#zx) #app .ouv[data-n="3"] .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  body:not(#zz):not(#zy):not(#zx) #app .ouv[data-n="4"] .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  body:not(#zz):not(#zy):not(#zx) #app .ouv[data-n="5"] .grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  body:not(#zz):not(#zy):not(#zx) #app .ouv[data-n="5"] .tw {
+    grid-column: span 2;
+  }
+  body:not(#zz):not(#zy):not(#zx) #app .ouv[data-n="5"] .tw:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 379px), (min-width: 700px) and (max-width: 899px) {
+  body:not(#zz):not(#zy):not(#zx) #app .gcat .mini {
+    gap: 3px;
+  }
+  body:not(#zz):not(#zy):not(#zx) #app .gcat .mini .gil {
+    width: 24px;
+    height: 24px;
+  }
+}
+@media (min-width: 900px) {
+  body:not(#zz):not(#zy):not(#zx) #app .ouv[data-n="5"] .grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  body:not(#zz):not(#zy):not(#zx) #app .ouv[data-n="5"] .tw,
+  body:not(#zz):not(#zy):not(#zx) #app .ouv[data-n="5"] .tw:nth-child(n + 4) {
+    grid-column: auto;
+  }
+}
+body.calm #app .fl.vient svg {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(#zz):not(#zy):not(#zx) #app .fl.vient svg {
+    animation: none;
+  }
+}
+
 /* Page Jeux : boutons « Bouteilles à la mer » et « Chez Zeni » (v2073, maquette A « Les deux décors », version basse).
    Le décor en haut (.ctb-sc : la mer, ou la maison de Zeni), le texte en bas sur le sable ou le plancher.
    Bouton large (tablette, ou Chez Zeni seul quand les bouteilles sont masquées) : le décor à gauche, le texte à droite. */
@@ -35187,6 +35497,67 @@ body:has(.tank.ed) .aqflt {
   .ctb-tx b {
     font-size: 19px;
     line-height: 21px;
+  }
+}
+/* page Jeux, saison de Noël : Bouteilles, Mode Noël et Chez Zeni sur la même rangée (déc. 2026) ; rouge = éteint, vert = allumé */
+.xmb.ctb {
+  background: #b73a2e;
+  color: #fff4dc;
+  box-shadow:
+    0 5px 0 #7d2219,
+    0 5px 0 2px #3a1f10,
+    0 10px 16px rgba(0, 0, 0, 0.35);
+}
+.xmb.ctb:active {
+  box-shadow:
+    0 1px 0 #7d2219,
+    0 1px 0 2px #3a1f10,
+    0 4px 8px rgba(0, 0, 0, 0.3);
+}
+.xmb.on.ctb {
+  background: #2f7a4c;
+  box-shadow:
+    0 5px 0 #1b4e30,
+    0 5px 0 2px #3a1f10,
+    0 10px 16px rgba(0, 0, 0, 0.35);
+}
+.xmb.on.ctb:active {
+  box-shadow:
+    0 1px 0 #1b4e30,
+    0 1px 0 2px #3a1f10,
+    0 4px 8px rgba(0, 0, 0, 0.3);
+}
+.xmb .ctb-sc svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.xmb .ctb-tx {
+  background: none;
+}
+.xmb .ctb-tx b {
+  color: #fff4dc;
+}
+.xmb .ctb-tx small {
+  color: #ffdcc0;
+}
+.xmb.on .ctb-tx small {
+  color: #dff5df;
+}
+.zjr.trois {
+  gap: 9px;
+}
+.zjr.trois .ctb-tx b {
+  font-size: 15.5px;
+}
+@media (max-width: 699px) {
+  .zjr.trois .ctb-sc {
+    aspect-ratio: auto;
+    height: 46px;
+    min-height: 46px;
+  }
+  .zjr.trois .ctb-tx {
+    padding: 1px 4px 3px 9px;
   }
 }
 /* Mode calme et mouvement réduit : tout figé. */
@@ -46431,6 +46802,25 @@ LANGUES.en.donnees = Object.assign(LANGUES.en.donnees || {}, {
   ],
 });
 
+/* Anglais : la page Jeux (shared/ui/page-jeux.js, derniers-jeux.js, shared/cartes/bouton-jeux.js). */
+Object.assign(LANGUES.en.mots, {
+  "Bouteilles": "Bottles", "Prochaine demain": "Next one tomorrow", "Allumer": "Turn on", "Éteindre": "Turn off",
+  "Derniers jeux": "Recent games", "Tes jeux": "Your games",
+  "Touche l’étoile d’un jeu pour le retrouver ici.": "Tap a game’s star to find it here.",
+  "Choisis un jeu : il t’attendra ici la prochaine fois.": "Pick a game: it will be waiting here next time.",
+  "Aucune partie avec tes amis en ce moment. Lance une partie de Motuiles, d’Échecs ou de HoHo pour la retrouver ici.": "No games with your friends right now. Start a game of Motuiles, Chess or HoHo to find it here.",
+  "{nom} : ouvrir le jeu": "{nom}: open the game",
+  "{nom} : ouvrir la catégorie": "{nom}: open the category",
+  "{nom}, Niv. {n} : ouvrir le jeu": "{nom}, Lv. {n}: open the game",
+  "Jouer : {nom}": "Play: {nom}", "Niveau suivant : {nom}": "Next level: {nom}", "Reprendre : {nom}": "Resume: {nom}",
+  "Société": "Board", "Cartes": "Cards", "Blocs": "Blocks", "Nouveau": "New",
+  "{nom} arrive bientôt.": "{nom} is coming soon.",
+  "{nom} est dans tes favoris.": "{nom} is in your favorites.",
+  "{nom} n’est plus dans tes favoris.": "{nom} is no longer in your favorites.",
+  "Touche la catégorie": "Tap the", ": ses jeux s’ouvrent juste dessous.": "category: its games open right below.",
+  "Puis touche le": "Then tap",
+});
+
 /* Anglais : noms des jeux inventés en français (v1967, à sa demande). Ajoutés au dictionnaire et remplacés dans
    toutes les traductions déjà écrites (Tournade → Turnado), pour que le nom soit le même partout.
    Motuiles, Tèconta, Carcaché, Galacfish, HoHo et Aqua-match gardés tels quels, à sa demande. */
@@ -46865,7 +47255,7 @@ const act = {
   pick: () => {
     ((lvOpen = !1), hub(cur));
   },
-  tab: (e) => ({ games: home, daily: dayScreen, set: prefScreen, aqua: aquaScreen, soc: socScreen })[e](),
+  tab: (e) => ("games" === e && (PJ.y = 0), { games: home, daily: dayScreen, set: prefScreen, aqua: aquaScreen, soc: socScreen }[e]()),
   fav: (e) => {
     const t = favs().slice(),
       a = t.indexOf(e);
@@ -56140,7 +56530,11 @@ function gHero(id) {
     ? `<circle cx="48" cy="44" r="34" fill="#fff" opacity=".2"/><circle cx="48" cy="44" r="24" fill="#fff" opacity=".22"/><svg x="18" y="14" width="60" height="60" viewBox="0 0 64 64" overflow="visible">${h}</svg>`
     : "";
 }
+/* jeux d'arcade dont l'illustration a déjà son décor : elle remplit la vignette, sur la couleur de son fond */
+const GPLEIN = { recif: "#083a5a", garde: "#0f4a4a", crabes: "#2a0f3a", bulles: "#0a3a6a" };
 function gScene(id, p) {
+  if (GPLEIN[id] && window.GIL && GIL[id])
+    return `<svg class="rj-sc" viewBox="0 0 96 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="96" height="112" fill="${GPLEIN[id]}"/><svg x="-13" y="-3" width="121.6" height="121.6" viewBox="0 0 64 64" overflow="visible">${GIL[id]}</svg></svg>`;
   const f = GSC[id];
   if (!f) return "";
   try {
@@ -56150,10 +56544,491 @@ function gScene(id, p) {
   }
 }
 
-// « Tes derniers jeux » (page Jeux) : carrousel des 6 derniers jeux ouverts, à la place de la carte « Dernière partie ».
-// Sauvegarde locale seulement (clé rj, jamais envoyée en ligne) : [{ g, lv, done }], le plus récent d’abord.
-// Une tuile ouvre le lobby du jeu (act.open) ; le bouton ▶ reprend la partie en cours ou lance le niveau suivant.
-// Le fond de chaque tuile est une petite scène du jeu (shared/ui/scenes-jeux.js).
+// Petits motifs blancs, très discrets, au fond des tuiles de la page Jeux : trois formes propres à chaque jeu, sur le même
+// principe que les fonds de fonds-cartes.css. Chaque forme tient dans 18 x 18. Dessins originaux ; style dans page-jeux.css.
+const gMotif = (() => {
+  const texte = (t, s = 15) =>
+      `<text x="9" y="${+(9 + s * 0.35).toFixed(2)}" font-size="${s}" font-family="Fraunces,serif" font-weight="700" text-anchor="middle" stroke="none">${t}</text>`,
+    lettre = (t, s = 12) => `<rect x=".8" y=".8" width="16.4" height="16.4" rx="4" fill="none"/>${texte(t, s)}`,
+    carte = (t, s = 11) => `<rect x="3" y=".8" width="12" height="16.4" rx="2.5" fill="none"/>${texte(t, s)}`,
+    rond = (r, x = 9, y = 9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none"/>`,
+    point = (r, x = 9, y = 9) => `<circle cx="${x}" cy="${y}" r="${r}" stroke="none"/>`,
+    trait = (d) => `<path d="${d}" fill="none"/>`,
+    plein = (d) => `<path d="${d}" stroke="none"/>`,
+    briques = (y) =>
+      `<rect x="0" y="${y}" width="8" height="4.5" rx="1.2" stroke="none"/><rect x="10" y="${y}" width="8" height="4.5" rx="1.2" stroke="none"/>`,
+    carres = (L) => L.map(([x, y]) => `<rect x="${x * 6}" y="${y * 6}" width="5" height="5" rx="1.3" stroke="none"/>`).join("");
+  const etoile = plein("M9 1.5l2.3 4.9 5.3.7-3.9 3.7 1 5.3L9 13.5l-4.7 2.6 1-5.3L1.4 7.1l5.3-.7z"),
+    vagues = trait("M0 6q4.5-5 9 0t9 0M0 13q4.5-5 9 0t9 0"),
+    poisson = plein("M1 9q6-7 12 0q-6 7-12 0zM12.5 9l4.5-4v8z"),
+    corail = trait("M9 17V8M9 12L4 8V3M9 10l5-4V2M4 8L1 6M14 6l3-2"),
+    flocon = trait("M9 1v16M2 5l14 8M16 5L2 13M9 4L6.5 2M9 4l2.5-2M9 14l-2.5 2M9 14l2.5 2"),
+    ancre = trait("M9 4.5V17M4.5 8h9M2 11q1 6 7 6t7-6") + rond(2, 9, 2.5),
+    bouee = rond(7) + rond(3),
+    grille = trait("M1 6h16M1 12h16M6 1v16M12 1v16"),
+    loupe = rond(5.5, 7, 7) + trait("M11.5 11.5l5.5 5.5"),
+    meduse = plein("M2 9a7 7 0 0 1 14 0z") + trait("M4 11v5M9 11v6M14 11v5"),
+    caisse = trait("M2 5l7-3.5L16 5v8.5L9 17l-7-3.5zM2 5l7 3.5L16 5M9 8.5V17"),
+    oeil = trait("M1 9q8-10 16 0q-8 10-16 0z") + point(3),
+    petales = plein("M9 1q6 7 0 16q-6-9 0-16z") + trait("M1 7q6 0 7 9M17 7q-6 0-7 9"),
+    goutte = plein("M9 1q8 9 5 13q-5 6-10 0Q1 10 9 1z");
+  const M = {
+    mots: [lettre("M"), lettre("O"), lettre("T")],
+    caches: [loupe, lettre("A"), lettre("E")],
+    croises: [lettre("C"), carres([[0, 0], [1, 1], [2, 2], [1, 2]]), lettre("R")],
+    phrase: [texte("«", 22), trait("M1 4h16M1 9h11M1 14h14"), texte("»", 22)],
+    sudoku: [lettre("5"), grille, lettre("9")],
+    tournade: [trait("M1 9h5q4 0 4-4V1M10 17v-5"), rond(4) + trait("M13 9h4M1 9h4"), trait("M1 4h8q5 0 5 5v8")],
+    flow: [point(4) + trait("M9 9h9"), trait("M2 16V8q0-4 4-4h10"), point(4)],
+    nono: [carres([[0, 0], [1, 0], [0, 1], [2, 1], [1, 2]]), grille, carres([[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]])],
+    scrabble: [lettre("A"), lettre("W"), lettre("N")],
+    chess: [texte("♞", 19), texte("♜", 19), texte("♟", 19)],
+    draughts: [bouee, carres([[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]]), bouee],
+    hoho: [carte("2"), carte("+2", 9), carte("9")],
+    carcache: [carte("?"), poisson, carte("?")],
+    solitaire: [texte("♠", 20), texte("♥", 20), texte("♣", 20)],
+    tetris: [carres([[0, 1], [1, 1], [2, 1], [1, 2]]), carres([[1, 0], [1, 1], [1, 2]]), carres([[0, 1], [1, 1], [1, 2], [2, 2]])],
+    g2048: [lettre("2"), lettre("4"), lettre("8")],
+    blocs: [carres([[0, 0], [0, 1], [0, 2], [1, 2]]), carres([[1, 1], [2, 1], [1, 2], [2, 2]]), carres([[0, 1], [1, 1], [2, 1]])],
+    brick: [briques(2) + briques(9), briques(2) + briques(9), point(3.5)],
+    recif: [corail, point(2.5, 5, 5) + point(2, 13, 12), corail],
+    garde: [meduse, meduse, point(2, 9, 4) + point(2, 9, 12)],
+    crabes: [plein("M4 17q-5-9 3-15q-1 6 2 6q3-2 2-7q8 5 1 16z"), bouee, plein("M5 17q-5-9 3-15q-1 6 2 6q3-2 2-7q8 5 0 16z")],
+    bulles: [rond(6), rond(3.5, 5, 12) + rond(2.5, 13, 5), rond(5)],
+    canal: [bouee, vagues, ancre],
+    navale: [ancre, bouee, vagues],
+    airhockey: [bouee, trait("M9 0v18") + rond(6), point(5)],
+    billard: [rond(7) + texte("8", 10), rond(7) + texte("3", 10), point(6)],
+    peche: [trait("M10 1v9q0 6-4.5 6T1 12l3 1"), poisson, vagues],
+    ricochets: [trait("M1 9q8-7 16 0q-8 7-16 0z"), trait("M3 9q6-5 12 0q-6 5-12 0z"), trait("M5 9q4-3 8 0q-4 3-8 0z")],
+    match3: [etoile, texte("♥", 20), rond(6)],
+    colorie: [goutte, lettre("3"), goutte],
+    cherche: [loupe, oeil, loupe],
+    medit: [petales, rond(6), petales],
+    demenage: [caisse, caisse, caisse],
+    memo: [carte("?"), carte("?"), carte("?")],
+    maze: [trait("M1 1h16v16H1V6h11v6H6"), trait("M1 17V1h16v11H7V7"), trait("M1 1v16h16V5H6v7h6")],
+    planetes: [rond(6) + trait("M0 12Q9 14 18 5"), rond(4), rond(6)],
+    quiz: [texte("?", 20), texte("!", 20), texte("?", 20)],
+    galac: [etoile, point(2, 4, 4) + point(1.5, 14, 12), etoile],
+    cuisine: [trait("M3 9q-3-7 3-7q3-3 6 0q6 0 3 7v7H3z"), rond(6), trait("M5 1v6q0 2 2 2v8M9 1v6q0 2-2 2")],
+    neige: [flocon, flocon, flocon],
+  };
+  return (id) =>
+    M[id]
+      ? `<svg class="motif" viewBox="0 0 100 60" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(6 5) rotate(-6 9 9)">${M[id][0]}</g><g transform="translate(31 4) rotate(7 9 9) scale(.92)">${M[id][1]}</g><g transform="translate(55 9) rotate(-4 9 9) scale(.86)">${M[id][2]}</g></g></svg>`
+      : "";
+})();
+
+// Page Jeux (refaite en déc. 2026, maquette « Les jeux annoncés ») : tuiles, catégories qui s'ouvrent sur place, étoile des
+// favoris. L'assemblage est fait par home() (liste-des-jeux.js), la rangée du haut dans shared/cartes/bouton-jeux.js,
+// « Derniers jeux / Favoris / En cours » dans derniers-jeux.js, les motifs dans motifs-jeux.js, le style dans page-jeux.css.
+const PJ = (() => {
+  /* dessins propres à la page (originaux, au même trait que GIL) : la catégorie Bateaux et Bataille navale */
+  const DES = {
+    bateaux:
+      '<ellipse cx="32" cy="57" rx="22" ry="3.6" fill="#000" opacity=".18"/><path d="M31 7v37" stroke="#5a3218" stroke-width="3" stroke-linecap="round"/><path d="M34 9c12 9 17 20 18 31H34z" fill="#f26b4c" stroke="#5a2414" stroke-width="2.2" stroke-linejoin="round"/><path d="M28 14C20 22 15 31 14 40h14z" fill="#fff3dc" stroke="#5a2414" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 44h47c-3 8-8 11-15 11H22c-7 0-11-4-13-11z" fill="#a85a2c" stroke="#5a2414" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 48.5h41" stroke="#ffd98a" stroke-width="2"/>',
+    navale:
+      '<ellipse cx="32" cy="55" rx="25" ry="4" fill="#000" opacity=".18"/><path d="M6 38h52l-7 14H14z" fill="#dfe8f0" stroke="#2b3b52" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 45h43" stroke="#d1463b" stroke-width="3.4"/><path d="M18 38V28h20v10M24 28v-9h9v9" fill="#b7c6d6" stroke="#2b3b52" stroke-width="2.4" stroke-linejoin="round"/><path d="M41 38v-5h6l9-5" fill="none" stroke="#2b3b52" stroke-width="3" stroke-linecap="round"/><path d="M28 19v-7" stroke="#2b3b52" stroke-width="2.2"/><path d="M28 9l9 3-9 3.5z" fill="#d1463b"/><circle cx="23" cy="33" r="1.7" fill="#2b3b52"/><circle cx="31" cy="33" r="1.7" fill="#2b3b52"/>',
+  };
+  /* catégories : nom court et jeux, dans l'ordre des lobbies */
+  const CATS = {
+    jeuxmots: { n: "Mots", L: () => window.WLG },
+    jeuxrefl: { n: "Réflexion", L: () => window.RFG },
+    jeuxsociete: { n: "Société", L: () => window.SGL },
+    cartes: { n: "Cartes", L: () => ["hoho", "carcache", "solitaire"] },
+    jeuxblocs: { n: "Blocs", L: () => window.BLG },
+    sallearcade: { n: "Arcade", L: () => window.ARG },
+    canal: { n: "Bateaux", L: () => ["canal", "navale"] },
+    sallejeux: { n: "Salle de jeux", L: () => window.SJL },
+  };
+  /* noms propres à la page : « Plateau royal » y est « Échecs » ; canal est à la fois la catégorie Bateaux et son jeu */
+  const NOMS = { chess: "Échecs", canal: "Bouchons au ponton", navale: "Bataille navale" },
+    NAVALE = { id: "navale", n: "Bataille navale", a: "#7f9fe0", b: "#2f4a86" };
+  const jeu = (id) => ("navale" === id ? NAVALE : ALL.find((g) => g.id === id)),
+    nom = (id) => NOMS[id] || (jeu(id) || { n: id }).n,
+    cat = (id) => Object.keys(CATS).find((c) => (CATS[c].L() || []).includes(id)) || "",
+    /* une catégorie sans jeu du même nom : seul « canal » est les deux, et il compte comme un jeu */
+    estCat = (id) => !!CATS[id] && !cat(id);
+  const dessin = (id) => `<svg class="gsv gil" viewBox="0 0 64 64" aria-hidden="true">${DES[id] || (window.GIL && GIL[id]) || GHERO[id] || ""}</svg>`;
+  /* mélange de deux couleurs #rrggbb (k = part de la première) */
+  const mel = (a, b, k) =>
+    "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * k + parseInt(b.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, "0")).join("");
+  const verrou = (id) => {
+    try {
+      return !!gLock(id) && !sxOn();
+    } catch (e) {
+      return !1;
+    }
+  };
+  const CADENAS =
+      '<svg class="cad" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 9V6.5a4 4 0 0 1 8 0V9" fill="none" stroke="#fff2d6" stroke-width="2.2" stroke-linecap="round"/><path d="M4 9.2q6-1.2 12 0l-.6 7.6q-5.4 1.2-10.8 0z" fill="#ffd16a" stroke="#4a2210" stroke-width="1.3" stroke-linejoin="round"/><circle cx="10" cy="13" r="1.5" fill="#4a2210"/></svg>',
+    CLEF =
+      '<svg class="clef" viewBox="0 0 22 20" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="#ffd16a" stroke="#4a2210" stroke-width="1.7"/><circle cx="6.2" cy="6.2" r="1.4" fill="#fff6e2" stroke="#4a2210" stroke-width="1.2"/><path d="M10.2 10.2l7.6 7.2M14 13.8l2.3-2.3M16.3 16l2-2" fill="none" stroke="#4a2210" stroke-width="2" stroke-linecap="round"/></svg>';
+  /* étoile légère, sans galet ; le bouton reste large (50 x 46) pour ne pas ouvrir le jeu par erreur */
+  const ET = "M12 2.8l2.9 5.9 6.5.9-4.7 4.5 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.6 9.6l6.5-.9z";
+  const etoile = (id, on, titre) => {
+    const n = titre || nom(id);
+    return `<button class="fl${on ? " on" : ""}" data-a="fav" data-v="${id}" aria-pressed="${on}" aria-label="${on ? "Retirer " + n + " des favoris" : "Ajouter " + n + " aux favoris"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ET}" fill="none" stroke="${on ? "#4a2210" : "#160e2c"}" stroke-opacity="${on ? 1 : 0.38}" stroke-width="${on ? 3.4 : 4.6}" stroke-linejoin="round"/><path d="${ET}" fill="${on ? "#ffd16a" : "#160e2c"}" fill-opacity="${on ? 1 : 0.12}" stroke="${on ? "#ffd16a" : "#fff"}" stroke-width="${on ? 0.6 : 2}" stroke-linejoin="round"/></svg></button>`;
+  };
+  /* une tuile : o.cat = catégorie (montre ses jeux en petit, s'ouvre sur place), sinon un jeu. F = favoris, N = nouveautés */
+  const tuile = (id, F, N, o = {}) => {
+    const g = jeu(id),
+      n = o.cat ? CATS[id].n : nom(id),
+      bientot = "navale" === id,
+      v = !o.cat && !bientot && verrou(id),
+      lk = v || bientot,
+      nw = !o.cat && !lk && N.includes(id),
+      ici = o.cat && id === PJ.ouv,
+      a = o.cat ? "pjCat" : bientot ? "pjT" : v ? "gLk" : nw ? (GRENEW.includes(id) ? "gRenew" : "gNew") : "pjO",
+      s = lk ? CADENAS + " " + (v ? "Étape " + GSTEP[id] : "Bientôt") : "scrabble" === id ? scrTile() : "hoho" === id ? unTile() : "";
+    return `<div class="tw${o.cat ? " mt" : ""}${o.i % 2 ? " pair" : ""}"><button class="glass tile pt-${id}${lk ? " lk" : ""}${nw ? " nw" : ""}${ici ? " ici" : ""}${!lk && sxOn() && xmPend(id) ? " xmo" : ""}${n.split(/ |-/).some((m) => m.length > 9) ? " lg" : ""}" style="--a:${g.a};--b:${g.b};--f:${mel(g.b, "#160c1c", 0.72)};--g:${mel(g.a, g.b, 0.86)};--h:${mel(g.a, g.b, 0.3)}" data-a="${a}" data-v="${id}"${o.cat ? ` aria-expanded="${ici}" aria-label="${n}"` : ""}>${o.cat ? `<span class="mini" aria-hidden="true">${jeux(id).map(dessin).join("")}</span>` : gMotif(id)}<em class="tha" aria-hidden="true">${dessin(o.cat && "canal" === id ? "bateaux" : id)}</em><b>${n}</b><small>${s}</small>${nw ? '<em class="gnwb">Nouveau</em>' : ""}</button>${o.cat || lk || nw ? "" : etoile(id, F.includes(id))}</div>`;
+  };
+  /* jeux d'une catégorie, sans ceux que le joueur a masqués */
+  const jeux = (c) => (CATS[c].L() || []).filter((x) => "navale" === x || !gHid(x));
+  const titre = (t, n) => `<h2 class="s gcs"><span>${t}</span><small>${n}</small></h2>`;
+  /* ids : catégories visibles, dans l'ordre choisi ; leurs jeux arrivent dans placer() */
+  const categories = (ids) => (ids.length ? `${titre("Catégories", ids.length)}<div class="grid gcat">${ids.map((id, i) => tuile(id, [], [], { cat: 1, i })).join("")}</div>` : "");
+  const autres = (ids) => {
+    const F = favs(),
+      N = sxOn() ? [] : gFresh();
+    return ids.length ? `${titre("Autres jeux", ids.length)}<div class="grid gaut">${ids.map((id, i) => tuile(id, F, N, { i })).join("")}</div>` : "";
+  };
+  /* nombre de tuiles par rangée : 2 sur un téléphone, 4 sur une tablette */
+  const colonnes = (g) => {
+    const t = getComputedStyle(g).gridTemplateColumns || "";
+    return /px/.test(t) && !/\(/.test(t) ? t.trim().split(/\s+/).length : innerWidth >= 700 ? 4 : 2;
+  };
+  /* où vont les jeux de la catégorie id : i = rang de sa tuile, fin = dernière tuile de sa rangée */
+  const place = (G, id) => {
+    const T = [...G.querySelectorAll('.tile[data-a="pjCat"]')],
+      i = T.findIndex((t) => t.dataset.v === id),
+      c = colonnes(G);
+    return { T, i, c, fin: i < 0 ? null : T[Math.min(T.length, (Math.floor(i / c) + 1) * c) - 1].parentNode };
+  };
+  /* .cadre coupe ce qui dépasse, .fond porte la couleur et les jeux : les deux glissent, rien n'est redessiné (PJ.ouvrir) */
+  const panneau = (id, i, c) => {
+    const g = jeu(id),
+      L = jeux(id),
+      F = favs(),
+      N = sxOn() ? [] : gFresh();
+    return `<div class="ouv" data-v="${id}" data-c="${c}" data-n="${L.length}" style="--c:${mel(g.a, g.b, 0.42)};--i:${i % c};--k:${c}" role="region" aria-label="${CATS[id].n}"><div class="cadre"><div class="fond"><div class="grid">${L.map((x, i) => tuile(x, F, N, { i })).join("")}</div></div></div></div>`;
+  };
+  /* pose les jeux de la catégorie ouverte juste sous sa rangée (et les enlève s'il n'y en a plus d'ouverte) */
+  const placer = () => {
+    const G = $("#app .gcat"),
+      V = $("#pjx");
+    V && V.remove();
+    if (!G) return null;
+    const { T, i, c, fin } = place(G, PJ.ouv),
+      pret = G.querySelector(".ouv.pret");
+    T.forEach((t, k) => (t.classList.toggle("ici", k === i), t.setAttribute("aria-expanded", k === i)));
+    if (i < 0) return pret && pret.remove(), (PJ.ouv = ""), null;
+    let p = pret;
+    if (p && p.dataset.v === PJ.ouv && +p.dataset.c === c && p.previousElementSibling === fin) {
+      /* déjà dessiné depuis que le doigt s'est posé : il prend seulement sa place */
+      p.classList.remove("pret");
+      p.style.top = "";
+      p.removeAttribute("inert");
+      p.removeAttribute("aria-hidden");
+    } else {
+      pret && pret.remove();
+      fin.insertAdjacentHTML("afterend", panneau(PJ.ouv, i, c));
+      p = fin.nextElementSibling;
+    }
+    p.id = "pjx";
+    return p;
+  };
+  /* dès que le doigt se pose sur une catégorie : ses jeux sont fabriqués et dessinés d'avance, invisibles et sans prendre de place.
+     Au toucher, il ne reste qu'à les faire glisser. Si le doigt ne faisait que défiler, ils s'enlèvent d'eux-mêmes. */
+  const preparer = (id) => {
+    const G = $("#app .gcat");
+    if (!G || !CATS[id] || id === PJ.ouv || calme()) return;
+    const { i, c, fin } = place(G, id),
+      avant = G.querySelector(".ouv.pret");
+    if (i < 0) return;
+    clearTimeout(PJ.p);
+    (avant && avant.dataset.v === id) || (PJ.pt = performance.now());
+    PJ.p = setTimeout(() => document.querySelectorAll("#app .ouv.pret").forEach((e) => e.remove()), 1500);
+    if (avant && avant.dataset.v === id) return;
+    avant && avant.remove();
+    fin.insertAdjacentHTML("afterend", panneau(id, i, c).replace('class="ouv"', 'class="ouv pret" inert aria-hidden="true"'));
+    const p = fin.nextElementSibling,
+      r = fin.getBoundingClientRect(),
+      g = G.getBoundingClientRect();
+    /* près de sa future place, sans allonger la page */
+    p.style.top = Math.max(0, Math.min(r.bottom + 14 - g.top, g.height - haut(p))) + "px";
+  };
+  /* combien la page doit avancer pour montrer les jeux de la catégorie, sans jamais cacher sa tuile b */
+  const manque = (b, p) => {
+    const nav = $("#nav"),
+      r = nav && nav.getBoundingClientRect(),
+      bas = r && r.height && r.top > innerHeight * 0.6 ? r.top : innerHeight,
+      haut = parseFloat(getComputedStyle(b).scrollMarginTop) || 14,
+      f = p.getBoundingClientRect().bottom;
+    return Math.round(Math.min(f > bas ? f + 10 - bas : 0, b.getBoundingClientRect().top - haut));
+  };
+  /* Ouvrir, changer ou fermer une catégorie (id, "" = tout fermer) en un seul mouvement. La page prend tout de suite sa place
+     définitive (un seul défilement, souvent aucun), puis chaque morceau glisse de l'endroit où on le voyait jusqu'à sa nouvelle
+     place, tous sur la même courbe : rien ne peut partir dans un sens puis revenir (signalé avec vidéo, 23 déc.).
+     L'ancien panneau se replie et le nouveau se déplie au ras de la rangée qui les suit : ils ne se chevauchent jamais. Pour couper
+     un panneau à la hauteur v, son cadre monte de (hauteur - v) et son fond redescend d'autant : le bas se découvre, rien d'autre ne bouge.
+     Fluide (signalé avec vidéo, « ça lag un peu ») : requestAnimationFrame est limité à 60 images par seconde dans l'app
+     (images-par-seconde.js), et un écran à 120 le montre par à-coups. Ici, tout est confié aux animations du navigateur, sur transform et
+     opacity seulement : le téléphone les joue à la fréquence de l'écran, sans repasser par le code ni rien redessiner. Elles ne partent
+     qu'une fois les jeux dessinés (preparer, puis ATTENTE images), sinon le dessin mangerait le début du mouvement (« agressant »). */
+  const COURBE = "cubic-bezier(.32,0,.5,1)", // part doucement, arrive doucement (fermer)
+    DELICATE = "cubic-bezier(.38,.06,.6,.97)", // même durée, encore moins d'élan (ouvrir)
+    ATTENTE = 2,
+    BORD = 12; // le cadre dépasse le haut du panneau d'autant, pour la petite pointe ; replié de BORD de plus, on ne voit plus rien
+  let marche = null; // le mouvement en cours : { A : animations, r : image attendue }
+  /* Effet de bulle (demandé : « un peu plus bubbly », puis une ouverture « plus délicate » à la même vitesse) : les jeux apparaissent en
+     gonflant à peine, presque ensemble, avec un rebond qu'on devine ; ceux qu'on referme se dégonflent. Les rangées, elles, glissent comme avant : pas d'aller-retour.
+     L'échelle ne dépasse jamais 1 (le rebond vient d'une tuile qui s'étire puis se tasse) : plus grande, elle ferait tout redessiner. */
+  let bulles = []; // ses animations ; le rebond finit un peu après le glissement
+  const jeuxDe = (e) => [...fond(e).firstElementChild.children];
+  /* chaque jeu d'un panneau : r = sa rangée, k = sa place dans la rangée, n = nombre de rangées, l et h = sa taille */
+  const rangs = (e) => {
+    const Y = [];
+    let k = 0;
+    const L = jeuxDe(e).map((t) => {
+      const o = t.offsetTop;
+      Y.includes(o) ? k++ : (Y.push(o), (k = 0));
+      return { t, r: Y.length - 1, k, l: t.offsetWidth || 160, h: t.offsetHeight || 104 };
+    });
+    return L.map((q) => ((q.n = Y.length), q));
+  };
+  const E1 = "translateY(0px) scale(1,1)",
+    DOUX = "ease-in-out";
+  /* de = [transform, opacité] d'où il part, s'il était en plein mouvement */
+  const gonfler = ({ t, r, k, n, l, h }, de) =>
+    t.animate(
+      [
+        { transform: de ? de[0] : "translateY(6px) scale(.88,.88)", opacity: de ? de[1] : 0, easing: "cubic-bezier(.3,.2,.4,1)" },
+        { opacity: 1, offset: 0.4 },
+        { transform: "translateY(-1px) scale(1,1)", offset: 0.5, easing: DOUX },
+        { transform: `translateY(0px) scale(${(1 - 2.5 / l).toFixed(4)},${(1 - 1 / h).toFixed(4)})`, offset: 0.76, easing: DOUX },
+        { transform: E1, opacity: 1 },
+      ],
+      { duration: 340, delay: 25 + r * Math.min(40, 80 / n) + k * 10, fill: "backwards" },
+    );
+  const degonfler = ({ t, r, n, l }, de) =>
+    t.animate(
+      [
+        { transform: de ? de[0] : E1, opacity: de ? de[1] : 1, easing: DOUX },
+        ...(de ? [] : [{ transform: `translateY(0px) scale(${(1 - 5 / l).toFixed(3)},1)`, offset: 0.3, easing: "cubic-bezier(.5,0,.8,.6)" }]),
+        { transform: "translateY(8px) scale(.7,.7)", opacity: 0 },
+      ],
+      { duration: 150, delay: (n - 1 - r) * 25, fill: "both" },
+    );
+  /* haut d'un morceau ; une catégorie touchée s'écrase autour de son centre : on ne compte pas l'écrasement */
+  const y = (e) => {
+      const r = e.getBoundingClientRect();
+      return r.top + (e.classList.contains("tw") && e.offsetHeight ? (r.height - e.offsetHeight) / 2 : 0);
+    },
+    haut = (e) => e.getBoundingClientRect().height,
+    fond = (e) => e.firstElementChild.firstElementChild,
+    morceaux = () => [...document.querySelectorAll("#app > :not(.gcat), #app .gcat > :not(.pret)")];
+  const arreter = () => {
+    if (!marche) return;
+    const M = marche;
+    marche = null;
+    cancelAnimationFrame(M.r);
+    M.A.forEach((a) => a.cancel());
+  };
+  const finir = () => {
+    document.querySelectorAll("#app .ouv.part").forEach((e) => e.remove());
+    arreter();
+  };
+  const ouvrir = (id) => {
+    const G = $("#app .gcat");
+    if (!G) return;
+    const { T, c } = place(G, id),
+      rang = (x) => Math.floor(T.findIndex((t) => t.dataset.v === x) / c),
+      tw = (x) => (T.find((t) => t.dataset.v === x) || {}).parentNode || null,
+      pret = !!G.querySelector(`.ouv.pret[data-v="${id}"]`) && performance.now() - PJ.pt > 50, // le téléphone a eu le temps de le dessiner
+      avant = new Map(morceaux().map((e) => [e, y(e)])), // là où on les voit, même au milieu d'un mouvement
+      /* panneaux à l'écran : l'ouvert, et ceux qui étaient en train de se replier. y0 = haut, v = hauteur visible, d = écart avec sa tuile */
+      V = [...G.querySelectorAll(".ouv:not(.pret)")].map((e) => {
+        const f = fond(e),
+          x = e.dataset.v,
+          y0 = y(f);
+        return { e, x, y0, h: haut(f), v: e.firstElementChild.getBoundingClientRect().bottom - y0, d: y0 - (tw(x) ? y(tw(x)) : 0), o: marche ? +getComputedStyle(e).opacity : 1 };
+      }),
+      R = document.documentElement,
+      ferme = ($("#pjx") || { dataset: {} }).dataset.v,
+      /* bulles en plein mouvement : elles repartiront de là où on les voit */
+      vol = new Map();
+    if (bulles.some((a) => /running|paused/.test(a.playState))) {
+      V.forEach(({ e }) =>
+        jeuxDe(e).forEach((t) => {
+          const s = getComputedStyle(t);
+          vol.set(t, [s.transform, +s.opacity]);
+        }),
+      );
+      T.forEach((t) => {
+        const s = getComputedStyle(t.parentNode).scale;
+        s && "none" !== s && "1" !== s && vol.set(t.parentNode, s);
+      });
+    }
+    arreter();
+    bulles.forEach((a) => a.cancel());
+    bulles = [];
+    /* le navigateur a sa propre correction de défilement : coupée le temps du mouvement, sinon elle s'ajouterait à la nôtre */
+    R.style.overflowAnchor = "none";
+    clearTimeout(PJ.t);
+    PJ.t = setTimeout(() => (R.style.overflowAnchor = ""), 1500);
+    const deja = id && id === PJ.ouv ? $("#pjx") : null; // favori touché, catégorie déjà ouverte : on y va, sans la refaire
+    V.forEach(({ e }) => e !== deja && (e.removeAttribute("id"), e.classList.add("part"), e.setAttribute("inert", "")));
+    PJ.ouv = id;
+    const p = deja || placer(),
+      b = p && tw(PJ.ouv),
+      f = p ? manque(b.firstElementChild, p) : 0;
+    f && scrollBy({ top: f, behavior: "instant" });
+    if (calme() || !G.animate) return V.forEach(({ e }) => e === deja || e.remove());
+    /* la même catégorie rouverte pendant qu'elle se repliait : elle repart d'où elle en était */
+    const reprise = V.find((o) => o.x === id && o.e !== deja),
+      reprises = reprise ? jeuxDe(reprise.e).map((t) => vol.get(t)) : [],
+      W = V.filter((o) => (o.x === id ? (o.e === deja || o.e.remove(), !1) : !!tw(o.x))),
+      memes = V.filter((o) => p && rang(o.x) === rang(id)),
+      hp = p ? haut(p) : 0,
+      depart = Math.min(hp, Math.max(-BORD, ...memes.map((o) => o.v)));
+    /* tout mesurer d'abord, écrire ensuite : le téléphone ne refait la mise en page qu'une fois */
+    const yG = y(G),
+      S = []; // ce qui bouge : e, d = écart de départ, et pour un panneau h = hauteur, v0 et v1 = hauteur visible au départ et à la fin
+    let loin = 0;
+    W.forEach((o) => (o.y = y(tw(o.x)) + o.d)); // place d'un ancien panneau, sous sa tuile
+    morceaux().forEach((e) => {
+      const o = W.find((k) => k.e === e),
+        n = o ? o.y : y(e),
+        d = Math.round((e === p ? avant.get(b) - y(b) : (o ? o.y0 : avant.get(e)) - n) * 100) / 100 || 0,
+        h = o ? o.h : haut(e);
+      /* ce qui reste hors de l'écran ne bouge pas : moins de travail pour le téléphone */
+      if (!h || Math.min(n, n + d) > innerHeight + 40 || Math.max(n, n + d) + h < -40) return;
+      const m = e === p ? { e, d, h, v0: depart, v1: h } : o ? { e, d, h, v0: o.v, v1: memes.includes(o) ? Math.min(o.v, hp) : -BORD, o: memes.includes(o) || o.o < 1 ? o.o : 0 } : { e, d };
+      if (Math.abs(d) < 0.5 && !(m.h && (m.v0 !== m.v1 || m.o))) return;
+      S.push(m);
+      loin = Math.max(loin, Math.abs(d), m.h ? Math.abs(m.v1 - m.v0) : 0);
+    });
+    /* taille et place des jeux qui vont gonfler ou se dégonfler, mesurées elles aussi avant d'écrire */
+    const neufs = p && !deja && y(p) < innerHeight + 40 && y(p) + hp > -40 ? rangs(p) : [],
+      vieux = W.filter((o) => S.some((m) => m.e === o.e)).flatMap((o) => rangs(o.e));
+    W.forEach((o) => (S.some((m) => m.e === o.e) ? (o.e.style.top = o.y - yG + "px") : o.e.remove())); // hors de l'écran : enlevé tout de suite
+    if (!S.length) return;
+    /* plus le trajet est long, plus on prend son temps : de 0,18 à 0,23 seconde */
+    const D = Math.min(230, Math.max(180, 167 + loin * 0.13)),
+      A = [],
+      M = (marche = { A, r: 0 }),
+      anime = (e, de, a) => {
+        const k = e.animate([de, a], { duration: D, easing: p ? DELICATE : COURBE, fill: "both" });
+        k.pause();
+        A.push(k);
+      },
+      glisse = (e, de, a) => Math.abs(de) + Math.abs(a) > 0.01 && anime(e, { transform: `translateY(${de.toFixed(2)}px)` }, { transform: `translateY(${a.toFixed(2)}px)` });
+    S.forEach(({ e, d, h, v0, v1, o }) => {
+      if (!h) return glisse(e, d, 0);
+      glisse(e.firstElementChild, d - (h - v0), v1 - h);
+      glisse(fond(e), h - v0, h - v1);
+      /* même rangée : l'ancien panneau, dessiné par-dessus, s'efface et découvre le nouveau */
+      o && anime(e, { opacity: o }, { opacity: 0 });
+    });
+    if (!A.length) return finir();
+    A[0].onfinish = () => marche === M && finir();
+    neufs.forEach((q, i) => bulles.push(gonfler(q, reprises[i])));
+    vieux.forEach((q) => bulles.push(degonfler(q, vol.get(q.t))));
+    const remettre = (t, de, a) => bulles.push(t.animate([de, a], { duration: 140, easing: DOUX }));
+    deja && jeuxDe(deja).forEach((t) => vol.has(t) && remettre(t, { transform: vol.get(t)[0], opacity: vol.get(t)[1] }, { transform: E1, opacity: 1 }));
+    /* la catégorie touchée : à peine enfoncée quand elle s'ouvre, un peu écrasée quand elle se ferme ; une autre encore écrasée se redresse */
+    const touche = tw(id || ferme);
+    touche &&
+      bulles.push(
+        touche.animate(
+          [{ scale: vol.get(touche) || "1 1" }, ...(p ? [{ scale: ".985 .98", offset: 0.4 }] : [{ scale: ".965 .93", offset: 0.28 }, { scale: "1 .985", offset: 0.55 }, { scale: ".988 1", offset: 0.78 }]), { scale: "1 1" }].map((k) => ({ easing: DOUX, ...k })),
+          { duration: 300 },
+        ),
+      );
+    T.forEach(({ parentNode: t }) => t !== touche && vol.has(t) && remettre(t, { scale: vol.get(t) }, { scale: "1 1" }));
+    bulles.forEach((a) => a.pause());
+    const B = bulles;
+    let n = pret || deja || !p ? ATTENTE : ATTENTE + 1;
+    const partir = () => {
+      if (marche !== M) return;
+      --n > 0 ? (M.r = requestAnimationFrame(partir)) : [...A, ...B].forEach((k) => k.play());
+    };
+    M.r = requestAnimationFrame(partir);
+  };
+  const calme = () => document.body.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* petite scène d'une vignette (Derniers jeux, Favoris) ; une catégorie n'en a pas : son dessin sur ses couleurs */
+  const scene = (id, p) => {
+    const g = jeu(id);
+    return (
+      gScene(id, p) ||
+      `<svg class="rj-sc" viewBox="0 0 96 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="96" height="112" fill="${mel(g.a, g.b, 0.35)}"/><path d="M0 74q24-14 48 0t48 0v38H0z" fill="${g.b}"/>${gHero(id)}</svg>`
+    );
+  };
+  return { CATS, jeu, nom, cat, estCat, mel, verrou, etoile, tuile, categories, autres, colonnes, placer, preparer, ouvrir, calme, scene, CLEF, CADENAS, ouv: "", entree: "", y: 0, pt: 0 };
+})();
+document.addEventListener(
+  "pointerdown",
+  (e) => {
+    const t = e.target.closest && e.target.closest('#app .gcat .tile[data-a="pjCat"], #app [data-a="pjFav"]');
+    t && PJ.preparer(t.dataset.v);
+  },
+  { passive: !0, capture: !0 },
+);
+Object.assign(act, {
+  /* toucher une catégorie : ses jeux s'ouvrent juste dessous ; la retoucher les range */
+  pjCat: (id) => {
+    if (!$(`#app .gcat .tile[data-a="pjCat"][data-v="${id}"]`)) return;
+    PJ.ouvrir(PJ.ouv === id ? "" : id);
+    try {
+      sfx(560, 0.05);
+    } catch (e) {}
+  },
+  /* ouvrir un jeu : son lobby s'ouvre directement sur lui */
+  pjO: (id) => {
+    PJ.entree = PJ.cat(id);
+    act.open(id);
+  },
+  /* catégorie mise en favori avant cette version : elle s'ouvre sur place (ou se remontre, si elle l'était déjà) */
+  pjFav: (id) => PJ.ouvrir(id),
+  pjT: (id) => gToast(PJ.nom(id) + " arrive bientôt."),
+});
+/* on se souvient de la hauteur de la page, pour y revenir au retour d'un lobby (home) */
+addEventListener("scroll", () => surAccueil() && (PJ.y = scrollY), { passive: !0 });
+/* tablette tournée : autre nombre de tuiles par rangée, les jeux ouverts reprennent leur place */
+addEventListener("resize", () => {
+  const p = surAccueil() && $("#pjx");
+  p && +p.dataset.c !== PJ.colonnes($("#app .gcat")) && PJ.placer();
+});
+/* étoile touchée sur la page Jeux : elle change sur place, sans refaire toute la page (rien ne saute) */
+setTimeout(() => {
+  const avant = act.fav;
+  act.fav = (id) => {
+    if (!surAccueil()) return avant(id);
+    const L = favs().slice(),
+      i = L.indexOf(id);
+    i < 0 ? L.push(id) : L.splice(i, 1);
+    st.set("fav", { at: Date.now(), l: L });
+    document.querySelectorAll("#app .grid .fl").forEach((b) => {
+      if (b.dataset.v !== id) return;
+      const f = document.activeElement === b;
+      b.insertAdjacentHTML("afterend", PJ.etoile(id, i < 0));
+      const n = b.nextElementSibling;
+      b.remove();
+      f && n.focus({ preventScroll: !0 });
+      i < 0 && !PJ.calme() && n.classList.add("vient");
+    });
+    "f" === rjTab && rjRefaire();
+    const n = PJ.estCat(id) ? PJ.CATS[id].n : PJ.nom(id);
+    gToast(i < 0 ? n + " est dans tes favoris." : n + " n’est plus dans tes favoris.");
+  };
+}, 0);
+
+// Page Jeux : « Derniers jeux », « Favoris » et « En cours » sous trois onglets (déc. 2026).
+// Derniers jeux : sauvegarde locale seulement (clé rj, jamais envoyée en ligne) : [{ g, lv, done }], le plus récent d’abord.
+// Une vignette ouvre le lobby du jeu (act.open) ; le bouton ▶ reprend la partie en cours ou lance le niveau suivant (pour RJLOB,
+// où l'on choisit d'abord quoi faire, il ouvre le lobby). Le fond est une petite scène du jeu (scenes-jeux.js).
 const RJN = 6;
 function rjList() {
   let e = st.get("rj", null);
@@ -56216,17 +57091,18 @@ const RJGO = {
   chess: '[data-a="chStart"]',
   draughts: '[data-a="dmStart"]',
   hoho: '[data-a="unGo"]',
-  solitaire: '[data-a="soGo"]',
-  medit: '[data-a="znBGo"],[data-a="znGo"]',
+  solitaire: '.vzbig[data-a="soLv"],[data-a="soGo"]',
   billard: '[data-a="biGo"][data-v^="ai:"]',
   carcache: '[data-a="ccFree"]',
   canal: '[data-a="cnlGo"]',
 };
-const RJLOB = ["quiz", "peche", "wordle", "scrabble", "ricochets", "airhockey", "colorie"];
+const RJLOB = ["quiz", "peche", "wordle", "scrabble", "ricochets", "airhockey", "colorie", "medit"];
+/* les salons remplacent le bouton .rc-go du lobby par le leur : mots, réflexion, blocs, arcade */
+const RJSAL = '.wlgo,.rfgo,.blf .vzbig,.arw .vzbig,.rc-go[data-a="play"]';
 function rjNew(g) {
   act.open(g);
   if (RJLOB.includes(g)) return;
-  const sel = RJGO[g] || '.rc-go[data-a="play"]',
+  const sel = RJGO[g] || RJSAL,
     essai = (k) =>
       setTimeout(() => {
         const b = [...document.querySelectorAll("#app " + sel.split(",").join(",#app "))].find((x) => !x.disabled && x.offsetParent);
@@ -56234,42 +57110,73 @@ function rjNew(g) {
       }, k ? 60 : 320);
   essai(1);
 }
+/* une vignette : la petite scène du jeu, son nom, son niveau et ▶ (repris de la page d'avant) */
+const RJPL =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.9l9.6-6.2c.6-.4.6-1.4 0-1.8L10.1 4.9c-.7-.4-1.6.1-1.6.9z"/></svg>';
+function rjVig(e, i, on) {
+  const g = e.g,
+    a = PJ.jeu(g),
+    c = PJ.estCat(g),
+    n = c ? PJ.CATS[g].n : PJ.nom(g),
+    v = !c && PJ.verrou(g),
+    f = c || v ? { t: "", go: "" } : rjInfo(e);
+  return `<div class="rjw${on ? " rj1" : ""}" role="listitem" style="--a:${a.a};--b:${a.b}"><button class="rjt" data-a="${v ? "gLk" : c ? "pjFav" : "pjO"}" data-v="${g}" aria-label="${n}${f.t ? ", " + f.t : ""} : ouvrir ${c ? "la catégorie" : "le jeu"}"><span class="rji">${PJ.scene(g, "rj" + i)}</span><b>${n}</b>${f.t ? `<span class="rjp">${f.t}</span>` : ""}</button>${c ? PJ.etoile(g, !0, n) : v ? "" : `<button class="rjg" data-a="rjp" data-v="${g}" aria-label="${"res" === f.go ? "Reprendre" : "next" === f.go ? "Niveau suivant" : "Jouer"} : ${n}">${RJPL}</button>`}</div>`;
+}
 function recentCards() {
-  let e;
+  const E = (t) => ("function" == typeof esc ? esc(t) : String(t)),
+    vide = (t) => `<p class="rjmp0">${t}</p>`,
+    o = rjTab;
+  let L = [],
+    mp = [];
   try {
-    e = rjList().filter((t) => !("function" == typeof gHid && gHid(t.g))).slice(0, RJN);
-  } catch (x) {
-    return "";
-  }
-  if (!e.length) return "";
-  const tl = e
-    .map((t, i) => {
-      const a = ALL.find((x) => x.id === t.g),
-        f = rjInfo(t);
-      return `<div class="rjw${0 === i ? " rj1" : ""}" role="listitem" style="--a:${a.a};--b:${a.b}"><button class="rjt" data-a="open" data-v="${a.id}" aria-label="${a.n}${f.t ? ", " + f.t : ""} : ouvrir le jeu"><span class="rji">${gScene(a.id, "rj" + i)}</span><b>${a.n}</b>${f.t ? `<span class="rjp">${f.t}</span>` : ""}</button><button class="rjg" data-a="rjp" data-v="${a.id}" aria-label="${"res" === f.go ? "Reprendre" : "next" === f.go ? "Niveau suivant" : "Jouer"} : ${a.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4c0 .8.9 1.3 1.6.9l9.6-6.2c.6-.4.6-1.4 0-1.8L10.1 4.9c-.7-.4-1.6.1-1.6.9z"/></svg></button></div>`;
-    })
-    .join("");
-  let mp = [];
+    L = rjList().filter((t) => !gHid(t.g)).slice(0, RJN);
+  } catch (x) {}
   try {
     mp = window.mpList ? mpList() : [];
   } catch (x) {}
-  const me = mp.filter((t) => t.me).length,
-    on = "m" === rjTab,
-    E = (t) => ("function" == typeof esc ? esc(t) : String(t)),
-    tab = (v, a, h) =>
-      `<button class="rjtb" role="tab" id="rjtb-${v}" aria-selected="${a}" aria-controls="rjpn" data-a="rjTab" data-v="${v}">${h}</button>`,
-    pn = on
-      ? mp.length
-        ? `<div class="mpl rjmp">${mp.map((t) => `<button data-a="mpGo" data-v="${t.g}"><i>${t.ic}</i><span><b>${E(t.n)}</b><small>${E(t.w)}</small></span><em class="${t.me ? "" : "w"}">${t.me ? "À toi" : "En attente"}</em></button>`).join("")}</div>`
-        : '<p class="rjmp0">Aucune partie avec tes amis en ce moment. Lance une partie de Motuiles, d’Échecs ou de HoHo pour la retrouver ici.</p>'
-      : `<div class="rjs" role="list">${tl}</div>`;
-  return `<section class="rjsec"><div class="rjtabs" role="tablist" aria-label="Tes jeux">${tab("r", !on, "Tes derniers jeux")}${tab("m", on, `En cours${me ? ` <b>${me}</b>` : ""}`)}</div><div id="rjpn" role="tabpanel" aria-labelledby="rjtb-${on ? "m" : "r"}">${pn}</div></section>`;
+  rjAmis = JSON.stringify(mp);
+  const me = mp.filter((t) => t.me).length;
+  let pn = "";
+  if ("m" === o)
+    pn = mp.length
+      ? `<div class="mpl rjmp">${mp.map((t) => `<button data-a="mpGo" data-v="${t.g}"><i>${t.ic}</i><span><b>${E(t.n)}</b><small>${E(t.w)}</small></span><em class="${t.me ? "" : "w"}">${t.me ? "À toi" : "En attente"}</em></button>`).join("")}</div>`
+      : vide("Aucune partie avec tes amis en ce moment. Lance une partie de Motuiles, d’Échecs ou de HoHo pour la retrouver ici.");
+  else if ("f" === o) {
+    /* favoris déjà enregistrés compris, même une catégorie ; le dernier ajouté d'abord */
+    const F = favs()
+        .filter((g) => PJ.jeu(g) && !gHid(g) && (!sxOn() || PJ.cat(g) || xmG(PJ.jeu(g))))
+        .reverse(),
+      R = rjList();
+    pn = F.length
+      ? `<div class="rjs" role="list">${F.map((g, i) => rjVig(R.find((t) => t.g === g) || { g }, i)).join("")}</div>`
+      : vide("Touche l’étoile d’un jeu pour le retrouver ici.");
+  } else
+    pn = L.length
+      ? `<div class="rjs" role="list">${L.map((t, i) => rjVig(t, i, !i)).join("")}</div>`
+      : vide("Choisis un jeu : il t’attendra ici la prochaine fois.");
+  const tab = (v, h) => `<button class="rjtb" role="tab" id="rjtb-${v}" aria-selected="${v === o}" aria-controls="rjpn" data-a="rjTab" data-v="${v}">${h}</button>`;
+  return `<section class="rjsec"><div class="rjtabs" role="tablist" aria-label="Tes jeux">${tab("r", "Derniers jeux")}${tab("f", "Favoris")}${tab("m", `En cours${me ? ` <b>${me}</b>` : ""}`)}</div><div id="rjpn" role="tabpanel" aria-labelledby="rjtb-${o}">${pn}</div></section>`;
 }
-/* onglets « Tes derniers jeux » / « En cours » : l'onglet choisi reste le même jusqu'à la fermeture de l'app */
-let rjTab = "r";
+/* l'onglet choisi reste le même jusqu'à la fermeture de l'app */
+let rjTab = "r",
+  rjAmis = "[]";
+/* refait seulement cette section, sans perdre l'endroit où la rangée était rendue */
+function rjRefaire() {
+  const s = $("#app .rjsec"),
+    c = s && s.querySelector(".rjs"),
+    x = c ? c.scrollLeft : 0;
+  if (!s) return;
+  s.outerHTML = recentCards();
+  const n = $("#app .rjs");
+  n && x && (n.scrollLeft = x);
+}
+/* une partie avec un ami change (elle arrive, c'est à toi, elle finit) : seule cette section se met à jour */
+function rjMaj() {
+  window.mpList && surAccueil() && JSON.stringify(mpList()) !== rjAmis && rjRefaire();
+}
 act.rjTab = (v) => {
-  rjTab = "m" === v ? "m" : "r";
-  const s = document.querySelector(".rjsec");
+  rjTab = "m" === v || "f" === v ? v : "r";
+  const s = $("#app .rjsec");
   if (s) {
     s.outerHTML = recentCards();
     const b = document.getElementById("rjtb-" + rjTab);
@@ -56277,6 +57184,7 @@ act.rjTab = (v) => {
   }
 };
 act.rjp = (g) => {
+  PJ.entree = ""; // pas d'animation d'entrée de salle : on va droit à la partie
   const e = rjList().find((t) => t.g === g);
   if (!e) return rjNew(g);
   const f = rjInfo(e);
@@ -56381,35 +57289,15 @@ const gCv = (t) => {
 const surAccueil = () => null === cur && !!document.querySelector("#app .tile");
 function home() {
   (nv("games"), (cur = null), (origin = "home"), (wdBuf = ""), (wdPop = -1), (wdLock = !1), (wdM = ""));
-  const e = favs(),
-    t = (t) => {
-      const a = e.includes(t.id);
-      return `<div class="tw"><button class="glass tile pt-${t.id}${xmPend(t.id) ? " xmo" : ""}" style="--a:${t.a};--b:${t.b}" data-a="open" data-v="${t.id}"><i>${gSv(t)}</i><em class="tha" aria-hidden="true">${gSv(t)}</em><b>${"scrabble" === t.id || "chess" === t.id || "hoho" === t.id || "airhockey" === t.id || "carcache" === t.id ? '<svg class="mp" viewBox="0 0 24 24" role="img" aria-label="Multijoueur"><circle cx="12" cy="8" r="3.2"/><circle cx="5" cy="9.6" r="2.3"/><circle cx="19" cy="9.6" r="2.3"/><path d="M6.2 19.5c0-3.3 2.6-5.4 5.8-5.4s5.8 2.1 5.8 5.4z"/><path d="M1.3 18.6c0-2.5 1.7-4.2 4.1-4.2.7 0 1.3.1 1.9.4-1 .9-1.7 2.2-1.9 3.8z"/><path d="M22.7 18.6c0-2.5-1.7-4.2-4.1-4.2-.7 0-1.3.1-1.9.4 1 .9 1.7 2.2 1.9 3.8z"/></svg>' : ""}${t.n}</b><small>${t.soon ? "Bientôt" : t.sp ? ("scrabble" === t.id ? scrTile() : "chess" === t.id ? "" : "hoho" === t.id ? unTile() : t.sp) : ""}</small></button>${t.soon ? "" : `<button class="fv ${a ? "on" : ""}" data-a="fav" data-v="${t.id}" aria-pressed="${a}" aria-label="${a ? "Retirer " + t.n + " des favoris" : "Ajouter " + t.n + " aux favoris"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg></button>`}</div>`;
-    },
-    XH = sxOn(),
-    a = gOrd(
-      GD.filter(
-        (e) =>
-          !["hoho", "carcache", "solitaire"]
-            .concat(
-              window.WLG || [],
-              window.BLG || [],
-              window.ARG || [],
-              window.SGL || [],
-              window.SJL || [],
-              window.RFG || [],
-            )
-            .includes(e.id) &&
-          !gHid(e.id) &&
-          (!XH || xmG(e)),
-      ),
-    ),
-    s = a.filter((t) => !t.soon && e.includes(t.id)),
-    n = a.filter((e) => !s.includes(e));
-  const rcH = recentCards();
-  ((app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">🔑 Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${xmBtn()}${window.zjRangee ? zjRangee() : window.ctBouton ? ctBouton() : ""}${wdBlock()}${rcH}${s.length ? `<h2 class="s shr"><span>Favoris</span>${!rcH && window.mpLink ? mpLink() : ""}</h2><div class="grid fgrid">${s.map(t).join("")}</div>` : `<h2 class="s shr"><span>${XH ? "Veillée de Noël" : "Choisis ta veillée"}</span>${!rcH && window.mpLink ? mpLink() : ""}</h2>`}${gSecs(n, t)}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`),
-    XH || (gLockTiles(), gUnlockCheck()));
+  const a = PJ.liste(),
+    ici = !!document.querySelector("#app .gcat,#app .gaut");
+  app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">${PJ.CLEF} Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${window.zjRangee ? zjRangee() : window.ctBouton ? ctBouton() : ""}${wdBlock()}${recentCards()}<i id="gcmark" hidden></i>${PJ.categories(a.filter((g) => PJ.CATS[g]))}${PJ.autres(a.filter((g) => !PJ.CATS[g]))}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`;
+  PJ.placer();
+  // retour d'un lobby ou d'une partie : la même hauteur qu'en partant
+  ici || scrollTo({ top: PJ.y, behavior: "instant" });
 }
+/* catégories et jeux de la page, dans l'ordre choisi, sans les jeux rangés dans une catégorie ni les jeux masqués */
+PJ.liste = () => gOrd(GD.filter((e) => !e.soon && !(PJ.cat(e.id) && "canal" !== e.id) && !gHid(e.id) && (!sxOn() || xmG(e)))).map((e) => e.id);
 const xmG = (e) =>
   !e.soon &&
   !(e.id === "caches" && caOn()) &&
@@ -56447,14 +57335,6 @@ const xmG = (e) =>
     "peche",
     "neige",
   ].includes(e.id);
-const xmBtn = () => {
-  if (!xmasOn()) return "";
-  const o = sxOn(),
-    k = sxOk(styRead());
-  return k
-    ? `<button class="xmtg${o ? " on" : ""}" data-a="xmTog"><span aria-hidden="true">🎄</span><b>${o ? "Mode Noël · revenir au normal" : "Passer en mode Noël"}</b></button>`
-    : `<div class="xmtg lk"><span aria-hidden="true">🔒</span><b>Mode Noël dès l’étape 10 du voyage</b></div>`;
-};
 setTimeout(
   () =>
     Object.assign(act, {
@@ -56469,80 +57349,6 @@ setTimeout(
     }),
   0,
 );
-// Rangée des genres (« Catégories », « Autres jeux »…) retirée de la barre de navigation (v1724, demande de l'utilisateur).
-function gNavSync() {
-  const n = document.getElementById("nav");
-  if (!n) return;
-  document.querySelectorAll("#navcw").forEach((w) => w.remove());
-  n.classList.remove("hasc");
-}
-setTimeout(function g() {
-  const a = document.getElementById("app");
-  if (!a) return setTimeout(g, 50);
-  new MutationObserver(gNavSync).observe(a, { childList: !0 });
-  gNavSync();
-}, 0);
-function gCatEnd(n) {
-  const w = n && n.parentNode;
-  w &&
-    w.classList &&
-    (w.classList.toggle("end", n.scrollLeft + n.clientWidth >= n.scrollWidth - 4),
-    w.classList.toggle("beg", n.scrollLeft > 4));
-}
-function gCatOn() {
-  if (window.__gcLock > Date.now()) return;
-  gCatEnd(document.querySelector(".gcats"));
-  const n = document.querySelector(".gcats");
-  if (!n) return;
-  let k = "";
-  document.querySelectorAll(".gcs").forEach((e) => {
-    e.getBoundingClientRect().top <= 140 && (k = e.id.slice(3));
-  });
-  n.querySelectorAll("button").forEach((b) => {
-    const o = b.dataset.v === k;
-    if (o !== b.classList.contains("on")) {
-      b.classList.toggle("on", o);
-      o &&
-        (() => {
-          const r = b.getBoundingClientRect(),
-            c = n.getBoundingClientRect();
-          r.left < c.left + 24
-            ? (n.scrollLeft -= c.left + 24 - r.left)
-            : r.right > c.right - 24 && (n.scrollLeft += r.right - c.right + 24);
-        })();
-    }
-  });
-}
-window.__gco ||
-  ((window.__gco = 1),
-  addEventListener(
-    "scroll",
-    () => {
-      window.__gcr ||
-        (window.__gcr = requestAnimationFrame(() => {
-          window.__gcr = 0;
-          gCatOn();
-        }));
-    },
-    { passive: !0 },
-  ));
-function gSecs(e, t) {
-  if (!e.length) return "";
-  const a = [...GCAT, ["autr", "Autres jeux", []]]
-    .map((t) => ({ k: t[0], n: t[1], L: e.filter((e) => gCatOf(e.id) === t[0]) }))
-    .filter((e) => e.L.length);
-  window.GCK = a.map((e) => e.k).join();
-  window.GCH = `<div id="navcw"><div class="gcats" role="navigation" aria-label="Genres de jeux" onscroll="gCatEnd(this)">${a.map((e) => `<button data-a="gCat" data-v="${e.k}">${e.n}</button>`).join("")}</div><i class="gcx gcl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></i><i class="gcx" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></i></div>`;
-  return (
-    '<i id="gcmark" hidden></i>' +
-    a
-      .map(
-        (e) =>
-          `<h2 class="s gcs" id="gc-${e.k}"><span>${e.n}</span><small>${e.L.length}</small></h2><div class="grid">${e.L.map(t).join("")}</div>`,
-      )
-      .join("")
-  );
-}
 const HBI = (e) =>
   `<svg class="hbi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span>${e} 🫧</span>`;
 function gOrd(e) {
@@ -56728,18 +57534,6 @@ function gFresh() {
       !e.includes(a),
   );
 }
-function gUnlockCheck() {
-  const e = gFresh();
-  document.querySelectorAll(".tile[data-a=open]").forEach((t) => {
-    const a = t.dataset.v;
-    if (!e.includes(a)) return;
-    (t.classList.add("nw"),
-      (t.dataset.a = GRENEW.includes(a) ? "gRenew" : "gNew"),
-      t.querySelector(".gnwb") || t.insertAdjacentHTML("beforeend", '<em class="gnwb">Nouveau !</em>'));
-    const s = t.querySelector("small");
-    s && (s.textContent = "");
-  });
-}
 function gUnlockShow(e) {
   if ($("#gunl")) return;
   const t = [].concat(st.get("g:tap", []) || []),
@@ -56803,17 +57597,6 @@ function gLock(e) {
   );
 }
 const xLvOn = () => xmasOn();
-function gLockTiles() {
-  document.querySelectorAll(".tile[data-a=open]").forEach((e) => {
-    const t = e.dataset.v;
-    if (!gLock(t)) return;
-    (e.classList.add("lk"), (e.dataset.a = "gLk"));
-    const a = e.querySelector("small");
-    a && (a.textContent = "peche" === t ? "🔒 Aquarium palier 2" : "🔒 Étape " + GSTEP[t]);
-    const s = e.parentNode && e.parentNode.querySelector(".fv");
-    s && s.remove();
-  });
-}
 function gToast(e) {
   let t = $("#gtoast");
   (t && t.remove(),
@@ -78877,7 +79660,9 @@ window.BJIMG = {
 
 /* Cartes à collectionner, étape 3 : bouton « Bouteilles à la mer » de la page Jeux (refait en v2073, maquette A « Les deux
    décors » : la mer de nuit de la marée au-dessus, le texte sur le sable). Placé au-dessus du mot du jour par home()
-   (liste-des-jeux.js). Rien du tout si CT.visible() est faux. Mode calme / mouvement réduit : tout est figé. */
+   (liste-des-jeux.js). Rien du tout si CT.visible() est faux. Mode calme / mouvement réduit : tout est figé.
+   Page Jeux refaite (déc. 2026, maquette « Les jeux annoncés ») : la rangée du haut réunit Bouteilles, Mode Noël et Chez Zeni,
+   dans cet ordre ; hors de Noël ou en mode calme, il en reste deux (plus larges) ou un. */
 (function () {
   // Couleurs des bouteilles (verre, reflet) : p petite, v verte, b bleue, m violette, o dorée.
   const VERRE = {
@@ -78946,7 +79731,7 @@ window.BJIMG = {
     const e = st.get("ct:e", null);
     return e && Array.isArray(e.b) ? e.b.map((x) => (x && x.c) || "p") : [];
   };
-  function ctBouton() {
+  function ctBouton(trois) {
     if (!visible()) return "";
     const pret = typeof CT !== "undefined",
       b = couleurs(),
@@ -78963,10 +79748,10 @@ window.BJIMG = {
       label = "Bouteilles à la mer : ton cadeau du jour t’attend";
     } else if (pret) {
       const k = CT.prochaine();
-      sous = k ? `Dans ${k} niveau${k > 1 ? "x" : ""}` : "La prochaine demain";
+      sous = k ? `Dans ${k} niveau${k > 1 ? "x" : ""}` : trois ? "Prochaine demain" : "La prochaine demain";
       label = `Bouteilles à la mer : ${k ? `prochaine bouteille dans ${k} niveau${k > 1 ? "x" : ""}` : "prochaine bouteille demain"}`;
     }
-    return `<button class="ctb${fixe}" data-a="ctMaree" aria-label="${label}"><span class="ctb-sc" aria-hidden="true">${mer(n ? b.slice(0, 3) : cad.slice(0, 1))}</span><span class="ctb-tx"><b>Bouteilles à la mer</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
+    return `<button class="ctb${fixe}" data-a="ctMaree" aria-label="${label}"><span class="ctb-sc" aria-hidden="true">${mer(n ? b.slice(0, 3) : cad.slice(0, 1))}</span><span class="ctb-tx"><b>${trois ? "Bouteilles" : "Bouteilles à la mer"}</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
   }
   /* bouton « Chez Zeni » : sa maison et le Zeni du joueur ; textes donnés par zeni-ecran.js (zjBouton) une fois chargé */
   window.zjCadre = (titre, sous, label, n) => {
@@ -78976,9 +79761,20 @@ window.BJIMG = {
     } catch (e) {}
     return `<button class="ctb zjb" data-a="zjO" aria-label="${label}"><span class="ctb-sc" aria-hidden="true" style="background-image:url(${BJIMG.m})">${z}</span><span class="ctb-tx"><b>${titre}</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
   };
+  /* bouton « Mode Noël » (en saison seulement) : un sapin sous la neige ; rouge = éteint, vert = allumé */
+  const SAPIN = `<svg viewBox="0 0 118 44" preserveAspectRatio="xMidYMid slice"><rect x="-120" width="360" height="44" fill="#24376f"/><g fill="#fff"><circle cx="14" cy="10" r="1.6"/><circle cx="31" cy="19" r="1.2"/><circle cx="88" cy="9" r="1.5"/><circle cx="104" cy="20" r="1.2"/><circle cx="76" cy="22" r="1.2"/><circle cx="42" cy="7" r="1.1"/></g><path d="M-120 34C-60 27-30 38 0 34c18-7 38-5 58-1s42 2 60-3c30-4 60 4 122 0v14H-120z" fill="#f2f7fd"/><svg x="38" y="1" width="42" height="42" viewBox="0 0 64 64"><path d="M32 5l11 15h-6l10 14h-7l11 15H13l11-15h-7l10-14h-6z" fill="#2f8f58" stroke="#143f28" stroke-width="2.2" stroke-linejoin="round"/><path d="M27 49h10v8H27z" fill="#8a5528" stroke="#143f28" stroke-width="2.2"/><path d="M23 27c6 4 12 4 18 0M20 40c8 5 16 5 24 0" fill="none" stroke="#ffe08a" stroke-width="2"/><circle cx="26" cy="33" r="2.6" fill="#e84b3c"/><circle cx="38" cy="36" r="2.6" fill="#5bb8ee"/><circle cx="32" cy="21" r="2.3" fill="#e84b3c"/><circle cx="24" cy="45" r="2.3" fill="#ffd24a"/><circle cx="39" cy="46" r="2.3" fill="#e84b3c"/><path d="M32 1l1.9 3.8 4.1.6-3 2.9.7 4.1L32 10.5l-3.7 1.9.7-4.1-3-2.9 4.1-.6z" fill="#ffd24a" stroke="#143f28" stroke-width="1.2"/></svg><svg x="86" y="17" width="24" height="24" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="17" ry="3.4" fill="#000" opacity=".2"/><circle cx="32" cy="44" r="14" fill="#f4f7ff"/><circle cx="32" cy="25" r="10" fill="#fff"/><path d="M21 21q11-16 22 0z" fill="#7fd3c8"/><rect x="20" y="19" width="24" height="5" rx="2.5" fill="#fff"/><circle cx="32" cy="9" r="3.6" fill="#fff"/><circle cx="28" cy="24" r="1.5" fill="#2b2840"/><circle cx="36" cy="24" r="1.5" fill="#2b2840"/><path d="M32 27l7 1.5-7 1.2z" fill="#ff9a4a"/><circle cx="25.5" cy="28" r="1.8" fill="#ffa0b8" opacity=".6"/><circle cx="38.5" cy="28" r="1.8" fill="#ffa0b8" opacity=".6"/><path d="M19 38l-9-6" stroke="#6b4a32" stroke-width="2.4" stroke-linecap="round"/><path d="M45 38l9-7" stroke="#6b4a32" stroke-width="2.4" stroke-linecap="round"/><circle cx="9" cy="31" r="3.4" fill="#ff8a8a"/><circle cx="55" cy="30" r="3.4" fill="#ff8a8a"/><circle cx="32" cy="40" r="1.6" fill="#f3b8d6"/><circle cx="32" cy="46" r="1.6" fill="#b7d8f2"/></svg><path d="M12 30h14v9H12z" fill="#d8432e" stroke="#143f28" stroke-width="1.4"/><path d="M19 30v9M12 33.5h14" stroke="#ffd24a" stroke-width="2"/></svg>`;
+  function xmBouton() {
+    if (!xmasOn()) return "";
+    const o = sxOn(),
+      k = sxOk(styRead());
+    return `<button class="ctb xmb${o ? " on" : ""}${k ? "" : " lk"}" data-a="${k ? "xmTog" : "xmLk"}" aria-label="${k ? (o ? "Mode Noël · revenir au normal" : "Passer en mode Noël") : "Mode Noël dès l’étape 10 du voyage"}"><span class="ctb-sc" aria-hidden="true">${SAPIN}</span><span class="ctb-tx"><b>Mode Noël</b><small>${k ? (o ? "Éteindre" : "Allumer") : PJ.CADENAS + " Étape 10"}</small></span></button>`;
+  }
+  setTimeout(() => (act.xmLk = () => gToast("Mode Noël dès l’étape 10 du voyage")));
   window.zjRangee = () => {
-    const c = ctBouton();
-    return `<div class="zjr${c ? "" : " seul"}">${c}${window.zjBouton ? zjBouton() : zjCadre("Chez Zeni", VIDE, "Chez Zeni", 0)}</div>`;
+    const x = xmBouton(),
+      c = ctBouton(!!x),
+      z = window.zjBouton ? zjBouton() : zjCadre("Chez Zeni", VIDE, "Chez Zeni", 0);
+    return `<div class="zjr${c && x ? " trois" : c || x ? "" : " seul"}">${c}${x}${z}</div>`;
   };
   /* Met la rangée affichée à jour, morceau par morceau : une image qui n'a pas changé n'est pas rechargée. */
   window.rangMaj = () => {
@@ -78994,7 +79790,8 @@ window.BJIMG = {
       const a = A[i];
       a.className !== b.className && (a.className = b.className);
       a.setAttribute("aria-label", b.getAttribute("aria-label"));
-      [".ctb-sc", "small", ".ctb-nb"].forEach((q) => {
+      a.dataset.a !== b.dataset.a && (a.dataset.a = b.dataset.a);
+      [".ctb-sc", "b", "small", ".ctb-nb"].forEach((q) => {
         const x = a.querySelector(q),
           y = b.querySelector(q);
         if (!y) x && x.remove();
@@ -123848,33 +124645,10 @@ function netUI() {
         shToast("Hors ligne : cette fonction a besoin d’Internet."));
     },
     !0,
-  ),
-  (act.gCat = (e) => {
-    const t = document.getElementById("gc-" + e);
-    if (!t) return;
-    document
-      .querySelectorAll("#navcw .gcats button")
-      .forEach((b) => b.classList.toggle("on", b.dataset.v === e));
-    const S = document.scrollingElement || document.documentElement,
-      y0 = S.scrollTop,
-      y = Math.max(0, Math.min(S.scrollHeight - innerHeight, t.getBoundingClientRect().top + y0 - 16));
-    ((window.__gcLock = Date.now() + 1100),
-      setTimeout(() => {
-        ((window.__gcLock = 0), gCatOn());
-      }, 1150));
-    try {
-      window.scrollTo({ top: y, behavior: "smooth" });
-    } catch (e) {
-      S.scrollTop = y;
-    }
-    (clearTimeout(window.__gcT),
-      (window.__gcT = setTimeout(() => {
-        Math.abs(S.scrollTop - y0) < 3 && Math.abs(y - y0) > 3 && ((S.scrollTop = y), window.scrollTo(0, y));
-      }, 380)));
-  }));
+  ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2097 · gs1350";
+const APPV = "v2098 · gs1351";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -133932,6 +134706,7 @@ function bkFen() {
             : !t.has(e) && s && s.remove();
         }),
       );
+      rjMaj();
     };
     (setInterval(s, 1500), setTimeout(s, 300));
     const n = () => {
@@ -137512,8 +138287,9 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       C = GN2();
     t.innerHTML = e
       .map((g, i) => {
-        const h = a.includes(g.id);
-        return `<li data-id="${g.id}" class="${h ? "ghid" : ""}" style="--a:${g.a};--b:${g.b}"><span class="gorh" role="button" tabindex="0" aria-label="Déplacer ${esc(g.n)} (flèches haut/bas)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h8"/></svg></span><i>${gSv(g)}</i><span class="gorn"><b>${esc(g.n)}</b><small>${C[g.id] || "Autres"}</small></span><button class="ghd" data-a="gHide" data-v="${g.id}" aria-pressed="${h}" aria-label="${h ? "Afficher" : "Masquer"} ${esc(g.n)}"><svg viewBox="0 0 24 24" aria-hidden="true">${h ? '<path d="M3 3l18 18M10.6 6.2A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3.2 3.6M6.4 8.4C4.4 10 3 12 3 12s4 6 9 6a9 9 0 0 0 3.5-.7"/>' : '<path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/>'}</svg></button><button class="gtop" data-a="gTop" data-v="${g.id}" aria-label="Mettre ${esc(g.n)} en premier"${i ? "" : " disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12M12 19V9M7 13l5-5 5 5"/></svg></button></li>`;
+        const h = a.includes(g.id),
+          nm = esc(PJ.CATS[g.id] ? PJ.CATS[g.id].n : g.n); // les noms de la page Jeux
+        return `<li data-id="${g.id}" class="${h ? "ghid" : ""}" style="--a:${g.a};--b:${g.b}"><span class="gorh" role="button" tabindex="0" aria-label="Déplacer ${nm} (flèches haut/bas)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8M8 12h8M8 17h8"/></svg></span><i>${gSv(g)}</i><span class="gorn"><b>${nm}</b><small>${C[g.id] || "Autres"}</small></span><button class="ghd" data-a="gHide" data-v="${g.id}" aria-pressed="${h}" aria-label="${h ? "Afficher" : "Masquer"} ${nm}"><svg viewBox="0 0 24 24" aria-hidden="true">${h ? '<path d="M3 3l18 18M10.6 6.2A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3.2 3.6M6.4 8.4C4.4 10 3 12 3 12s4 6 9 6a9 9 0 0 0 3.5-.7"/>' : '<path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/>'}</svg></button><button class="gtop" data-a="gTop" data-v="${g.id}" aria-label="Mettre ${nm} en premier"${i ? "" : " disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12M12 19V9M7 13l5-5 5 5"/></svg></button></li>`;
       })
       .join("");
   };
@@ -140519,6 +141295,8 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
   /* Salon « Jeux de blocs » : ajouter un futur jeu de blocs ici. */
   const BG = ["tetris", "g2048", "blocs"];
   window.BLG = BG;
+  /* Enligne-bloc est jouable depuis son lobby : sa vieille date de sortie (2099) empêchait seulement de l'ouvrir directement */
+  delete GAV.blocs;
   const JB = {
     id: "jeuxblocs",
     n: "Jeux de blocs",
@@ -140727,7 +141505,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     return _h.apply(this, arguments);
   };
   try {
-    cur === null && document.querySelector(".tile") && home();
+    surAccueil() && home();
   } catch (e) {}
 })();
 </script>
@@ -149123,7 +149901,11 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     });
     const _o = act.open;
     act.open = function (e) {
-      if (e === "bulles") return hall("garde");
+      if (e === "bulles") {
+        /* Protéger Zeni est un mode de la borne Attaque marine : on l'ouvre déjà sur ce mode */
+        st.set("ar:m:garde", "b");
+        return hall("garde");
+      }
       if (e === HID || AG.includes(e)) return hall(AG.includes(e) ? e : 0);
       return _o.apply(this, arguments);
     };
@@ -149134,7 +149916,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       return _h.apply(this, arguments);
     };
     try {
-      cur === null && document.querySelector(".tile") && home();
+      surAccueil() && home();
     } catch (e) {}
   }, 120);
   setTimeout(() => {
@@ -156495,8 +157277,11 @@ const coupsSet = (n) => {
   setTimeout(() => {
     const _o = act.open;
     act.open = function (e) {
-      const home = !!document.querySelector(".tile") && !document.querySelector(".trv,.trx");
-      const fx = home && (e === "sallearcade" ? arc : e === "sallejeux" ? gmr : null);
+      /* l'entrée dans la salle d'arcade ou la salle de jeux, quand on touche un de leurs jeux dans sa catégorie (page Jeux) */
+      const home = surAccueil() && !document.querySelector(".trv,.trx"),
+        c = PJ.entree;
+      PJ.entree = "";
+      const fx = home && ("sallearcade" === c ? arc : "sallejeux" === c ? gmr : null);
       if (!fx) return _o.apply(this, arguments);
       const a = arguments,
         t = this,
@@ -188798,6 +189583,7 @@ body.calm.xs-medit .znvw::after {
     ["2026-12-23", "n", "🌿", "Nouveau jardin, juste à droite de ton aquarium : glisse pour y aller. Tu y plantes pour vrai, tu tailles, tu désherbes, tu compostes et tu fais des bouquets. Tes anciennes plantes sont gardées, et rien ne meurt.", "Jardin"],
     ["2026-12-23", "n", "🪸", "Jardin : les 20 plantes sont redessinées. Chacune a sa fleur, son caractère, son geste et son petit son : touche-les ! Elles s’ouvrent avec tes paliers d’aquarium.", "Jardin"],
     ["2026-12-23", "n", "🪷", "La clé de Zeni ouvre 4 plantes de plus : Lotus perlier, Bonsaï corail, Fleur lanterne et Queue de paon.", "Jardin"],
+    ["2026-12-23", "n", "🎮", "Page Jeux : touche une catégorie et ses jeux s’ouvrent juste dessous. Tes favoris ont leur onglet, à côté de tes derniers jeux, avec une étoile plus légère.", "Jeux"],
     ["2026-12-23", "c", "🐚", "Aquarium : la barre du bas est refaite, avec des objets de mer peints. Le grand bouton te dit quoi faire, et le filtre se voit en tout temps. Touche le repas pour voir tous les soins.", "Aquariums"],
     ["2026-12-23", "n", "🖥️", "Sur ordinateur, Calmos remplit mieux l’écran : tout s’agrandit avec la fenêtre, et aucun jeu n’est coupé en bas sur un petit portable."],
     ["2026-12-23", "n", "⌨️", "Sur ordinateur, presque tout se joue au clavier : écris tes mots, Entrée pour jouer, Échap pour revenir, Espace pour pêcher ou tirer au billard."],
@@ -195297,7 +196083,20 @@ body:has(#aqnm.aqad) #tuc {
       go: "games",
       sel: '.tile[data-v="jeuxmots"]',
       click: 1,
-      t: "Touche la catégorie <b>Jeux de mots</b>.",
+      pre: () => {
+        try {
+          /* refermée si elle était restée ouverte : la toucher doit montrer ses jeux ; pas au rappel, 0,6 s plus tard */
+          PJ.ouv && now() - S.t0 < 300 && act.pjCat(PJ.ouv);
+        } catch (e) {}
+      },
+      t: "Touche la catégorie <b>Mots</b> : ses jeux s’ouvrent juste dessous.",
+    },
+    {
+      m: "f",
+      wait: 300,
+      sel: '#pjx .tile[data-v="mots"]',
+      click: 1,
+      t: "Puis touche le <b>Jeu de mots</b>.",
     },
     {
       m: "f",
@@ -263584,7 +264383,7 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
         lim = H - n,
         besoin = new Map();
       for (const e of document.querySelectorAll(SEL)) {
-        if (e === sonde || e.closest("#nav")) continue;
+        if (e === sonde || e.closest("#nav,.ouv.pret,.ouv.part")) continue; // .ouv : page Jeux, panneau qui se prépare ou se replie
         const r = e.getBoundingClientRect();
         if (r.height < 2 || r.width < 2 || r.top >= H) continue;
         // position d'origine = position actuelle + levées déjà posées sur ses ancêtres

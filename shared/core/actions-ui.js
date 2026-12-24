@@ -77,7 +77,7 @@ const act = {
   pick: () => {
     ((lvOpen = !1), hub(cur));
   },
-  tab: (e) => ({ games: home, daily: dayScreen, set: prefScreen, aqua: aquaScreen, soc: socScreen })[e](),
+  tab: (e) => ("games" === e && (PJ.y = 0), { games: home, daily: dayScreen, set: prefScreen, aqua: aquaScreen, soc: socScreen }[e]()),
   fav: (e) => {
     const t = favs().slice(),
       a = t.indexOf(e);

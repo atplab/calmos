@@ -370,6 +370,7 @@
             : !t.has(e) && s && s.remove();
         }),
       );
+      rjMaj();
     };
     (setInterval(s, 1500), setTimeout(s, 300));
     const n = () => {

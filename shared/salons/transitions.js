@@ -462,8 +462,11 @@
   setTimeout(() => {
     const _o = act.open;
     act.open = function (e) {
-      const home = !!document.querySelector(".tile") && !document.querySelector(".trv,.trx");
-      const fx = home && (e === "sallearcade" ? arc : e === "sallejeux" ? gmr : null);
+      /* l'entrée dans la salle d'arcade ou la salle de jeux, quand on touche un de leurs jeux dans sa catégorie (page Jeux) */
+      const home = surAccueil() && !document.querySelector(".trv,.trx"),
+        c = PJ.entree;
+      PJ.entree = "";
+      const fx = home && ("sallearcade" === c ? arc : "sallejeux" === c ? gmr : null);
       if (!fx) return _o.apply(this, arguments);
       const a = arguments,
         t = this,
