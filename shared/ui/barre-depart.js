@@ -1,5 +1,5 @@
 /* Barre du bas et boutons de sable dès la première image (v2080, demandé : la barre glissait depuis la gauche à l'ouverture).
-   Leurs styles (nbarc, nplc, btnpl, icbul) sont chargés dans <head>, et le sable de la barre (barre-plage.js) juste après elle.
+   Leurs styles (nbarc, nplc, btnpl, icbul) sont chargés dans <head>, et la vague de la barre (barre-vague.js) juste après elle.
    Ils doivent quand même passer après tous les autres styles, comme avant : styleIci(id), appelé à leur ancienne place dans la
    page, y déplace la balise. L'ordre final des styles ne change donc pas. */
 window.styleIci = (id) => {

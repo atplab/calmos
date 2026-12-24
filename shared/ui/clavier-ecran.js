@@ -36,13 +36,14 @@ window.CLAV = (() => {
     voir();
   };
   /* Quand le clavier bouge, le téléphone montre un instant une bande vide sous la page : elle prend la couleur du bas de
-     la page (tiroir des conversations ou sable de la barre) au lieu du bleu nuit de l'app. Dans l'application Android, la
+     la page (tiroir des conversations ou eau de la barre) au lieu du bleu nuit de l'app. Dans l'application Android, la
      bande de l'ouverture est dessinée par le téléphone : CalmosEcran.fond, si cette version de l'application l'a. */
   const teinte = (e) => {
     if (e.closest(".aqadp")) return "#f6ecdc"; // bas de la fiche d'adoption
+    if (e.closest(".fw-code")) return "n" === document.body.dataset.tx ? "#051743" : "#0a4767"; // fond de l'eau (fenetres-maree.css)
     if ("crq" === e.id) return document.querySelector(".port.m-nuit") ? "#104b76" : "#125a8a";
     const b = document.elementFromPoint && document.elementFromPoint(innerWidth / 2, innerHeight - 3);
-    return b && b.closest("#nav") ? "#f5be92" : "";
+    return b && b.closest("#nav") ? ("n" === document.body.dataset.tx ? "#072357" : "#0a4767") : "";
   };
   const peindre = (c, dessous) => {
     R.style.backgroundColor = c;

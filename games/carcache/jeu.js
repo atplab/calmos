@@ -1387,7 +1387,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       h = `${grp("Adversaires", [1, 2, 3, 4, 5].map((n) => ch("n", n, n, c.n === n)).join(""))}${grp("Niveau", LVN.map((x, i) => ch("lv", i, x, c.lv === i)).join(""))}${grp("Manches", [1, 3, 5, 9].map((n) => ch("H", n, n, c.H === n)).join(""))}<p class="note" style="margin:6px 0 14px">Sans minuteur : prends ton temps.</p><button class="btn chgo" data-a="ccFree">Commencer la partie</button>`;
     } else if (k === "on") {
       t = "Social";
-      h = `<p class="note" style="margin:0 0 12px">Jusqu’à 6 joueurs. Crée un salon, puis invite tes amis ou partage son code, ou entre le code d’un ami.</p><button class="btn chgo" data-a="rmNew" data-v="carcache">🔑 Créer un salon</button><button class="btn alt" data-a="rmCode">🔑 Rejoindre avec un code</button><button class="btn alt" data-a="rmQuick">🌐 Contre des inconnus</button>`;
+      h = `<p class="note" style="margin:0 0 12px">Jusqu’à 6 joueurs. Crée un salon, puis invite tes amis ou partage son code, ou entre le code d’un ami.</p><button class="btn chgo" data-a="rmNew" data-v="carcache">${JOUEURS} Créer un salon</button><button class="btn alt" data-a="rmCode">${JOUEURS} Rejoindre avec un code</button><button class="btn alt" data-a="rmQuick">🌐 Contre des inconnus</button>`;
     } else if (k === "lv") {
       t = "Niveaux";
       h = ccLvHtml();
@@ -2150,24 +2150,44 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     const d = document.createElement("div");
     d.id = "rmov";
     d.className = "ccov";
-    d.innerHTML = `<div class="glass ccbox"><h2>Code multijoueur</h2><p class="note">Entre le code à 5 caractères donné par ton ami.</p><input id="rmin" class="rmin" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="•••••" aria-label="Code multijoueur"><p class="note" id="rmerr" style="color:#ffb3b3;min-height:1.4em;margin:6px 0"></p><button class="btn" id="rmgo">Rejoindre le salon</button><button class="btn alt" id="rmno">Annuler</button></div>`;
+    d.setAttribute("role", "dialog"); // la touche Retour appuie sur Annuler (touche-retour.js)
+    d.setAttribute("aria-modal", "true");
+    d.setAttribute("aria-label", "Code multijoueur");
+    d.innerHTML = `<div class="glass ccbox"><h2>Code multijoueur</h2><div class="rmtx"><p class="note">Entre le code à 5 caractères donné par ton ami.</p><p class="note" id="rmerr" role="status"></p></div><div class="rmcs"><input id="rmin" class="rmin" maxlength="7" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Code multijoueur">${'<i aria-hidden="true"></i>'.repeat(5)}</div><button class="btn" id="rmgo">Rejoindre le salon</button><button class="btn alt" id="rmno">Annuler</button></div>`;
     document.body.appendChild(d);
     const inp = d.querySelector("#rmin"),
-      er = d.querySelector("#rmerr");
-    setTimeout(() => inp.focus(), 50);
+      er = d.querySelector("#rmerr"),
+      cases = d.querySelectorAll(".rmcs > i");
+    /* le clavier s'ouvre une fois la fenêtre en place, sans faire bouger la page */
+    setTimeout(() => d.isConnected && !d.matches(".out") && inp.focus({ preventScroll: !0 }), APLD.calme() ? 50 : 420);
+    /* cinq cases : les lettres tapées, puis la prochaine à remplir (.la) */
+    const voir = () => {
+      const c = inp.value.replace(/[^A-Z0-9]/gi, "").toUpperCase();
+      cases.forEach((e, i) => {
+        e.textContent = c[i] || "";
+        e.classList.toggle("la", i === Math.min(c.length, 4));
+      });
+      return c;
+    };
+    voir();
+    /* le clavier se range d'abord, puis la fenêtre part (clavier-ecran.js) */
+    const fermer = () => CLAV.fermer(() => d.remove());
     const go = async () => {
       er.textContent = "Connexion…";
       const m = await rmJoinCode(inp.value);
       if (m) er.textContent = m;
-      else d.remove();
+      else fermer();
     };
     d.querySelector("#rmgo").onclick = go;
-    d.querySelector("#rmno").onclick = () => d.remove();
+    d.querySelector("#rmno").onclick = fermer;
     inp.onkeydown = (e) => {
       if (e.key === "Enter") go();
     };
     inp.oninput = () => {
-      inp.value = inp.value.toUpperCase();
+      const c = voir(),
+        v = c.length > 5 ? c.slice(0, 5) : inp.value.toUpperCase();
+      v !== inp.value && (inp.value = v);
+      er.textContent && (er.textContent = "");
     };
   }
   function rmInject() {
@@ -2190,7 +2210,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       if (sc.querySelector(".rmrow") || sc.closest("#rmfs")) return;
       const d = document.createElement("div");
       d.className = "rmrow";
-      d.innerHTML = `<button class="btn alt" data-a="rmNew" data-v="${g}">🔑 Créer un salon</button><button class="btn alt" data-a="rmCode">🔑 Entrer un code</button>`;
+      d.innerHTML = `<button class="btn alt" data-a="rmNew" data-v="${g}">${JOUEURS} Créer un salon</button><button class="btn alt" data-a="rmCode">${JOUEURS} Entrer un code</button>`;
       if (g === "hoho") {
         const hh = sc.querySelector("h2");
         hh ? hh.after(d) : sc.insertBefore(d, sc.firstChild);

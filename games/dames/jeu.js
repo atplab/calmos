@@ -435,6 +435,7 @@
     } catch (e) {}
     $("#nav").hidden = !0;
     app.innerHTML = `<div class="top stk"><button class="back" data-a="dmBk">‹ Dames</button><span class="tl">${esc(g.k === "ai" ? "Contre le " + dmOpp(g).n : g.k === "net" ? scrNm(g.f) : "À deux")}</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-chess" id="dmg" aria-label="Partie de dames"></section>`;
+    RCF.poser();
     /* partie finie par l’ami pendant que j’étais ailleurs : le gain est versé à l’ouverture (comme aux échecs) */
     g.k === "net" && dmPay(g);
     dmDraw();
@@ -1095,6 +1096,7 @@
     theme("draughts");
     $("#nav").hidden = !0;
     app.innerHTML = `<div class="top stk"><button class="back" data-a="dmBk">‹ Dames</button><span class="tl">${esc(scrNm(f))}</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-chess" id="dmg"><p class="note">Un instant…</p></section>`;
+    RCF.poser();
     const a = Date.now(),
       iv = setInterval(() => {
         if (DM.scr !== "game" || DM.fid !== f || !$("#dmg")) return clearInterval(iv);

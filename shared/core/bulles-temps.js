@@ -68,6 +68,7 @@ const BTPS = (() => {
   };
   const toast = (n) => {
     const d = document.createElement("div");
+    d.className = "btmp"; // style : petits-messages.css
     d.textContent = "⏱️ +" + n + " bulle" + (n > 1 ? "s" : "") + " de temps";
     d.style.cssText =
       "position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);z-index:99999;padding:8px 16px;border-radius:999px;background:rgba(10,40,70,.88);color:#fff;font:600 15px system-ui,sans-serif;pointer-events:none;transition:opacity .5s;box-shadow:0 4px 16px rgba(0,0,0,.25)";

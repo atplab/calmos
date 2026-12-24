@@ -1,0 +1,229 @@
+/* Barre de navigation « la vague » (barre-vague.js). Posé après barre-plage.css, qui garde la mise en page. */
+#nav.plage.vague {
+  --nve: #143a59; /* trait des icônes */
+  --nvf: #0a4767; /* fond, sous le dessin */
+}
+body[data-tx="n"] #nav.plage.vague {
+  --nve: #081c36;
+  --nvf: #072357;
+}
+#nav.vague .nvv {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -62px;
+  bottom: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#nav.vague .nvv::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 130px;
+  bottom: 0;
+  background: var(--nvf);
+}
+#nav.vague .nvv > div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 134px;
+  transition: transform 0.52s cubic-bezier(0.3, 1.18, 0.45, 1);
+}
+#nav.vague .nvv svg {
+  display: block;
+  width: 100% !important;
+  height: 134px !important;
+  margin: 0 !important;
+  max-width: none;
+  fill: none !important;
+  stroke: none !important;
+  animation: none !important;
+  filter: none !important;
+}
+/* la houle (barre-vague.js) : la classe n'est là que pendant le mouvement ; au repos, aucune animation ni couche à part */
+#nav.vague .nvw {
+  position: absolute;
+  inset: 0;
+  --hx: 3px;
+  --hh: 1.2px;
+}
+#nav.vague .w1 {
+  --hx: -9px;
+  --hh: 2px;
+}
+#nav.vague .w2 {
+  --hx: 7px;
+  --hh: 1.5px;
+}
+#nav.vague .houle .nvw {
+  animation: nvh 6.5s cubic-bezier(0.42, 0, 0.58, 1) 1;
+}
+@keyframes nvh {
+  22% {
+    transform: translate3d(var(--hx), calc(var(--hh) * -1), 0);
+  }
+  50% {
+    transform: translate3d(calc(var(--hx) * -0.7), calc(var(--hh) * 0.6), 0);
+  }
+  77% {
+    transform: translate3d(calc(var(--hx) * 0.35), calc(var(--hh) * -0.35), 0);
+  }
+}
+/* couleurs : jour, puis nuit */
+.nvv stop:nth-child(1) {
+  stop-color: #a5e6ea;
+}
+.nvv stop:nth-child(2) {
+  stop-color: #57bfd0;
+}
+.nvv stop:nth-child(3) {
+  stop-color: #12688a;
+}
+.nvv stop:nth-child(4) {
+  stop-color: #0a4767;
+}
+.nvva {
+  fill: #a9e4ea;
+  opacity: 0.55;
+}
+.nvvb {
+  fill: #86d3de;
+  opacity: 0.7;
+}
+.nvvo {
+  fill: #b5eaef;
+}
+.nvvl {
+  stroke: #fff;
+}
+.nvvm {
+  fill: #fff;
+}
+body[data-tx="n"] .nvv stop:nth-child(1) {
+  stop-color: #4f9ae6;
+}
+body[data-tx="n"] .nvv stop:nth-child(2) {
+  stop-color: #1f62bb;
+}
+body[data-tx="n"] .nvv stop:nth-child(3) {
+  stop-color: #0d3a86;
+}
+body[data-tx="n"] .nvv stop:nth-child(4) {
+  stop-color: #072357;
+}
+body[data-tx="n"] .nvva {
+  fill: #4a90dc;
+}
+body[data-tx="n"] .nvvb {
+  fill: #2a6cc4;
+}
+body[data-tx="n"] .nvvo {
+  fill: #7db8ee;
+}
+body[data-tx="n"] .nvvl {
+  stroke: #e4f4ff;
+}
+body[data-tx="n"] .nvvm {
+  fill: #e4f4ff;
+}
+/* onglets : noms en blanc sur l'eau profonde ; l'onglet ouvert, sur une pastille blanche */
+#nav.plage.vague > button {
+  color: #fff !important;
+  font-size: 13px !important;
+  gap: 1px;
+}
+#nav.plage.vague .ic {
+  height: 32px;
+}
+#nav.plage.vague > button > span:not(.ic) {
+  padding: 2px 9px;
+  border-radius: 11px;
+  white-space: nowrap;
+  transition: background-color 0.25s;
+}
+#nav.plage.vague > button.on > span:not(.ic) {
+  background: #fff;
+  color: #0b2f4a;
+  box-shadow: 0 2px 0 rgba(5, 40, 66, 0.3);
+}
+#nav.plage.vague .ic svg,
+#nav.plage.vague > button.on .ic svg {
+  width: 29px !important;
+  height: 29px !important;
+  overflow: visible;
+  filter: none;
+  transition: transform 0.42s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+#nav.plage.vague > button.on .ic svg {
+  transform: translateY(-18px) rotate(-8deg) scale(1.55);
+}
+#nav.plage.vague > button.on .ic::after {
+  display: none;
+}
+#nav.vague .ic svg [stroke="#4a2210"] {
+  stroke: var(--nve);
+}
+#nav.vague .ic svg [fill="#4a2210"] {
+  fill: var(--nve);
+}
+/* Bassin : la barre des repas est juste au-dessus, la crête et l'icône montent moins */
+body .aqbar.aqdock {
+  bottom: calc(107px + var(--nb, 0px));
+}
+body:has(.aqdock) #nav.vague .nvv {
+  top: -50px;
+}
+body:has(.aqdock) #nav.vague .nvw {
+  --hh: 0px; /* la houle ne monte pas vers la barre des repas */
+}
+body:has(.aqdock) #nav.plage.vague > button.on .ic svg {
+  transform: translateY(-10px) rotate(-8deg) scale(1.4);
+}
+/* bulle de notification en corail : elle se voit sur l'eau */
+#nav.plage.vague .ndot {
+  top: 0 !important;
+  border-color: #fff !important;
+  background: radial-gradient(circle at 38% 32%, #fff 0 10%, #ffc3b8 30%, #f58a86 78%, #d9606c) !important;
+  box-shadow: 0 2px 3px rgba(5, 40, 66, 0.35) !important;
+}
+#nav.plage.vague > button.on .ndot {
+  translate: 9px -27px;
+}
+#nav.plage.vague > button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -2px;
+  border-radius: 16px !important;
+}
+@media (max-width: 379px) {
+  #nav.plage.vague > button {
+    font-size: 12px !important;
+  }
+  #nav.plage.vague > button > span:not(.ic) {
+    padding: 2px 6px;
+  }
+}
+@media (max-width: 339px) {
+  #nav.plage.vague > button {
+    font-size: 10.5px !important;
+  }
+}
+/* mode calme, moins d'animations : la crête change de place sans glisser */
+body.calm #nav.vague .nvv > div,
+body.calm #nav.plage.vague .ic svg {
+  transition: none !important;
+}
+body.calm #nav.vague .nvw {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #nav.vague .nvv > div,
+  #nav.plage.vague .ic svg {
+    transition: none !important;
+  }
+  #nav.vague .nvw {
+    animation: none !important;
+  }
+}

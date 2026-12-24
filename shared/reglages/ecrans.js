@@ -1,5 +1,5 @@
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2125 · gs1378";
+const APPV = "v2128 · gs1381";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -55,7 +55,7 @@ function prefScreen() {
 function othScreen() {
   ((cur = null),
     nv("set"),
-    (app.innerHTML = `<header class="top pfh"><h1>Autres paramètres</h1></header><section class="glass play pf abt oth"><button class="tg" data-a="about"><span>À propos<small>Nextonset, conditions, confidentialité, contact</small></span><b>›</b></button><button class="tg" id="adpo" data-a="adPriv" hidden><span>Gérer mes choix de publicité<small>Modifier ou retirer ton consentement</small></span><b>›</b></button></section><button class="btn alt" data-a="rst">Réinitialiser la progression</button>${window.__fb && window.__fb.u ? `<button class="btn alt" data-a="delAcc">${DLA ? "Confirmer : supprimer mon compte" : "Supprimer mon compte et mes données"}</button>` : ""}<button class="btn" data-a="othBack">Retour aux réglages</button>`),
+    (app.innerHTML = `<header class="top pfh"><button class="back" data-a="othBack" aria-label="Retour aux réglages"></button><h1>Autres paramètres</h1></header><section class="glass play pf abt oth"><button class="tg" data-a="about"><span>À propos<small>Nextonset, conditions, confidentialité, contact</small></span><b>›</b></button><button class="tg" id="adpo" data-a="adPriv" hidden><span>Gérer mes choix de publicité<small>Modifier ou retirer ton consentement</small></span><b>›</b></button></section><button class="btn alt" data-a="rst">Réinitialiser la progression</button>${window.__fb && window.__fb.u ? `<button class="btn alt" data-a="delAcc">${DLA ? "Confirmer : supprimer mon compte" : "Supprimer mon compte et mes données"}</button>` : ""}<button class="btn" data-a="othBack">Retour aux réglages</button>`),
     window.scrollTo(0, 0));
   try {
     const c = window.CalmosAds;

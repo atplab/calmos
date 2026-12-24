@@ -129,7 +129,7 @@ function rsAsk() {
   e.setAttribute("role", "dialog");
   e.setAttribute("aria-modal", "true");
   e.innerHTML =
-    '<div class="glass sfc"><div class="pecard rsc"><small style="color:#ff9a9a">Attention</small><h2>Réinitialiser la progression ?</h2><p>Tes niveaux, tes bulles gagnées, tes aquariums, tes jardins, tes cartes, les tenues de ton Zeni, tes scores et ton histoire seront effacés. Cette action est définitive.</p>' +
+    '<div class="glass sfc"><div class="pecard rsc"><small style="color:#ff9a9a">Attention</small><h2>Réinitialiser la progression ?</h2><p>Tes niveaux, tes bulles gagnées, tes aquariums, tes jardins, tes cartes, les tenues de ton Zeni, tes scores et ton histoire seront effacés. <b class="rsdf">Cette action est définitive.</b></p>' +
     (st.get("sync:acc", !1) ? "<p>Ton compte et tes autres appareils seront remis à zéro aussi.</p>" : "") +
     `<p class="kzsm">${ACHATS_OUVERTS ? "Tes achats (packs, clé de Zeni et bulles achetées), tes cadeaux et tes réglages sont gardés." : "Tes achats, tes cadeaux et tes réglages sont gardés."}</p>` +
     (rsAmis()

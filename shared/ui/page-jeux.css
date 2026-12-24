@@ -220,13 +220,6 @@ body:not(#zz):not(#zy):not(#zx) #app .fl.vient svg {
   animation: pjSaute 0.28s ease-out;
 }
 /* petits dessins à la place des émojis */
-body:not(#zz):not(#zy):not(#zx) #app .clef {
-  display: inline-block;
-  width: 20px;
-  height: 18px;
-  vertical-align: -3px;
-  margin-right: 2px;
-}
 body:not(#zz):not(#zy):not(#zx) #app .cad {
   display: inline-block;
   width: 17px;

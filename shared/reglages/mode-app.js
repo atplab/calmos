@@ -95,7 +95,7 @@ function apR() {
       "Une ambiance calme, des musiques apaisantes et une respiration entre les niveaux.",
     ],
   ]
-    .map((x) => `<li><i>${x[0]}</i><div><b>${x[1]}</b><span>${x[2]}</span></div></li>`)
+    .map((x) => `<li><i>${FEN.icone({ "🧩": "games", "📖": "daily", "👥": "soc", "🌙": "aqua" }[x[0]]) || x[0]}</i><div><b>${x[1]}</b><span>${x[2]}</span></div></li>`)
     .join(
       "",
     )}</ul><div class="cmch"><b>Comment veux-tu jouer ?</b><button class="cmc cmr${(window.CMSEL || "reg") === "reg" ? " on" : ""}" data-a="cmPick" data-v="reg"><i>✨</i><span><b>Mode régulier <em class="cmrec">Recommandé</em></b><small>Toutes les animations et tous les effets, sans interruption avant les jeux.</small></span></button><button class="cmc${(window.CMSEL || "reg") === "calm" ? " on" : ""}" data-a="cmPick" data-v="calm"><i>🌙</i><span><b>Mode calme</b><small>Animations adoucies, le moins de distractions possible. Avant un jeu plus dynamique, on te demande si tu veux continuer.</small></span></button><small class="cmn">Tu pourras changer à tout moment dans les Réglages.</small></div><button class="btn" data-a="apSet" data-v="reg">Commencer</button><p class="note apn">En commençant, tu acceptes les <button class="lnk apk" data-a="apTerms">conditions d’utilisation</button>.</p></div>`;

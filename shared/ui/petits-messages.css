@@ -1,0 +1,73 @@
+/* Petits messages de l'app (demande de Naka, 24 déc. 2026) : plaquette blanc nacré, texte foncé net ; bleu nuit la nuit.
+   Couleurs --fa1, --fa2, --fae, --fal, --fat : fenetres-maree.css. Textes, durées et places d'origine.
+   .gtoast (toute l'app), #m-aq (aquarium et jardin), .shm (histoire, mode illimité), #bkt (Retour), .btmp (bulles de temps),
+   .plhint, .aqstp, .aqadtip (aides de l'aquarium), .aqxf, .aqgn (gains), #offp (hors ligne), .ctm-aide (bouteilles),
+   .skw (passer un niveau). Gardés tels quels : les messages dessinés pour Ricochets et Bouchons au ponton. */
+body:not(#zz):not(#zy):not(#zx) :is(.gtoast, .aqfs > #m-aq, .shm, #bkt, .btmp, .plhint, .aqstp, .aqadtip, .aqxf, .aqgn, #offp, .skw):not(:empty),
+body:not(#zz):not(#zy):not(#zx) .ctm-aide:not(:has(.ctm-vide)) {
+  background: linear-gradient(var(--fa1), var(--fa2)) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  border-radius: 22px 19px 23px 20px / 20px 23px 19px 22px !important;
+  box-shadow:
+    0 4px 0 var(--fae),
+    0 8px 20px rgba(3, 30, 50, 0.3),
+    inset 0 0 0 1.5px var(--fal) !important;
+  color: var(--fat) !important;
+  text-shadow: none !important;
+  font-family: "Nunito Sans", system-ui, sans-serif !important;
+  font-weight: 800 !important;
+}
+body:not(#zz):not(#zy):not(#zx) :is(.gtoast, .aqfs > #m-aq, .shm, #bkt, .btmp):not(:empty) {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(380px, calc(100% - 32px)) !important;
+  padding: 11px 18px 12px !important;
+  font-size: 15px !important;
+  line-height: 1.36 !important;
+  text-align: center;
+  text-wrap: balance;
+}
+body:not(#zz):not(#zy):not(#zx) :is(.plhint, .aqstp, .aqadtip, #offp, .ctm-aide) {
+  font-size: 13.5px !important;
+}
+body:not(#zz):not(#zy):not(#zx) .ctm-aide small {
+  color: var(--fad);
+}
+/* gains : le chiffre en vert */
+body:not(#zz):not(#zy):not(#zx) :is(.aqxf, .aqgn):not(:empty) {
+  color: #1c6b3a !important;
+  box-shadow:
+    0 3px 0 var(--fae),
+    0 5px 12px rgba(3, 30, 50, 0.25),
+    inset 0 0 0 1.5px var(--fal) !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] :is(.aqxf, .aqgn):not(:empty) {
+  color: #9ff0b8 !important;
+}
+/* au-dessus de la barre vague, et de l'icône qui y est soulevée */
+body:not(#zz):not(#zy):not(#zx):has(#nav.vague:not([hidden])) :is(#gtoast, #bkt) {
+  bottom: calc(132px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))) !important;
+}
+/* « Passer ce niveau ? » */
+body:not(#zz):not(#zy):not(#zx) .skw:not(:empty) {
+  padding: 14px 16px 16px;
+  font-size: 15px;
+  line-height: 1.38;
+}
+body:not(#zz):not(#zy):not(#zx) .skw .skp {
+  min-height: 42px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 16px 20px 17px 21px / 18px 15px 20px 16px;
+  background: #0f7f83;
+  box-shadow: 0 3px 0 #0a565c;
+  color: #fff;
+  font: 900 15px/1 "Nunito Sans", system-ui, sans-serif;
+  text-shadow: none;
+}
+body:not(#zz):not(#zy):not(#zx) .skw .skp:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0a565c;
+}

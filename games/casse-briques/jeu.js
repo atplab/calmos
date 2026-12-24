@@ -532,8 +532,9 @@ function pBrick(e) {
     V = z.getContext("2d"),
     j = $("#bkw"),
     Z = () => {
-      const e = Math.min(j.parentElement.clientWidth || 340, 460) - 8,
-        t = Math.max(380, innerHeight - 160);
+      const q = !!document.body.dataset.rcf, // plaquette du Récif : ses marges
+        e = Math.min(j.parentElement.clientWidth || 340, 460) - (q ? 24 : 8),
+        t = Math.max(380, innerHeight - (q ? 204 : 160));
       ((P = Math.min(e / a, t / s)),
         (z.width = Math.round(a * P * U)),
         (z.height = Math.round(s * P * U)),
@@ -794,13 +795,7 @@ function pBrick(e) {
     (act.bkPause = () => {
       if (A || v) return;
       y = !y;
-      const e = $("#bkov");
-      y
-        ? ((e.hidden = !1),
-          (e.innerHTML =
-            '<div><b>Pause</b><p>La balle attend.</p><button class="btn" data-a="bkPause">Reprendre</button></div>'),
-          requestAnimationFrame(() => e.classList.add("on")))
-        : se();
+      y ? MAR.ouvrir({ sous: "La balle attend.", b: [["Reprendre", () => y && act.bkPause()]] }) : MAR.fermer();
     }),
     (act.hint = () => {
       A || v || S || (spend(PXI) && ((S = !0), msg("Un filet de neige protège le sol pour un rebond.")));

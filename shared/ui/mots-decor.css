@@ -1,0 +1,390 @@
+/* Lobby « Jeux de mots » : un décor par jeu et des boutons en tuiles (mots-scenes.js, mots.js ; choix de Naka, 24 déc. 2026).
+   Seulement hors mode Noël et fêtes (.wld). Chaque onglet porte les couleurs de son jeu (--tf, --tc, --td : RCF.peindre) ;
+   le haut et le bas prennent celles du jeu choisi. */
+.wlf.wld {
+  --bas: 21, 19, 63;
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0 !important;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: rgb(var(--bas));
+}
+.wld[data-g="caches"] {
+  --bas: 11, 42, 49;
+}
+.wld[data-g="croises"] {
+  --bas: 12, 38, 72;
+}
+.wld[data-g="phrase"] {
+  --bas: 42, 24, 64;
+}
+body:not(#zz):not(#zy):not(#zx) .wld.wlf::before {
+  display: none !important;
+}
+.wlfd {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+:is(.wlfd + .wlfd, .wlft + .wlft) {
+  animation: wldf 0.4s ease both;
+}
+/* la terre : dans la place libre entre les quatre tuiles et le titre ; le sol continue derrière le texte */
+body:not(#zz):not(#zy):not(#zx) .wld > .wlfe {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 4px 0 -10px !important;
+  contain: layout;
+  pointer-events: none;
+}
+.wlft {
+  position: absolute;
+  inset: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlft > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  fill: initial;
+  stroke: none;
+  overflow: visible;
+}
+@keyframes wldf {
+  from {
+    opacity: 0;
+  }
+}
+body:not(#zz):not(#zy):not(#zx) .wld > .wlfd > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: initial;
+  stroke: none;
+}
+/* ---------- le haut ---------- */
+body:not(#zz):not(#zy):not(#zx) .wld > .wltp {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  margin: 0 !important;
+  padding: 14px 16px 0 !important;
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) + 14px) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wltp :is(.back, .chip),
+body:not(#zz):not(#zy):not(#zx) .wld .wlsm,
+body:not(#zz):not(#zy):not(#zx) .wld .wlinf button {
+  background: linear-gradient(150deg, var(--th), var(--tc) 55%) !important;
+  border: 1.6px solid var(--tf) !important;
+  border-radius: 16px 20px 17px 21px / 18px 15px 20px 16px !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 3px 0 var(--tf) !important;
+  color: #fff !important;
+  text-shadow: 0 1px 2px var(--tf) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlti :is(b, small) {
+  color: #fff !important;
+  text-shadow: 0 1px 3px rgba(var(--bas), 0.8);
+}
+/* ---------- les quatre jeux ---------- */
+body:not(#zz):not(#zy):not(#zx) .wld > .wlsel {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  gap: 8px !important;
+  width: auto;
+  margin: 12px auto 0 !important;
+  padding: 0 12px 6px !important;
+  overflow: visible;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+}
+body:not(#zz):not(#zy):not(#zx) .wld > .wlsel button {
+  position: relative;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  height: 78px !important;
+  margin: 0 !important;
+  padding: 5px 2px !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  align-self: auto;
+  justify-content: center;
+  gap: 5px;
+  border: 0 !important;
+  border-radius: 20px 24px 21px 25px / 22px 19px 24px 20px !important;
+  background: linear-gradient(150deg, var(--tc), var(--td) 70%) !important;
+  box-shadow: 0 4px 0 var(--tf) !important;
+  color: #fff !important;
+  font:
+    900 13px/1.08 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  text-align: center;
+  white-space: normal;
+}
+body:not(#zz):not(#zy):not(#zx) .wld > .wlsel button[aria-selected="true"] {
+  background: #fff !important;
+  color: var(--tf) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld > .wlsel button i {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld > .wlsel button i svg {
+  width: 34px !important;
+  height: 34px !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld > .wlsel button span {
+  display: block;
+  width: 100%;
+  white-space: normal !important;
+  font: inherit !important;
+  letter-spacing: 0 !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld > .wlsel button:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 2px 0 var(--tf) !important;
+}
+/* ---------- le bas : titre, Jouer, modes, règles ---------- */
+body:not(#zz):not(#zy):not(#zx) .wld > .wlst {
+  position: relative;
+  z-index: 1;
+  display: block;
+  max-width: none;
+  min-height: 0 !important;
+  box-sizing: border-box;
+  flex: none;
+  margin: 0 !important;
+  padding: 44px 22px 24px !important;
+  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 24px) !important;
+  border-radius: 0 !important;
+  text-align: center;
+  background: linear-gradient(rgba(var(--bas), 0), rgba(var(--bas), 0.88) 50px, rgb(var(--bas)) 120px) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld > .wlst > * {
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlart,
+body:not(#zz):not(#zy):not(#zx) .wld .wlmd small {
+  display: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld > .wlst h2 {
+  margin: 0 auto 6px !important;
+  font:
+    700 32px/1.1 Fraunces,
+    Georgia,
+    serif !important;
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld > .wlst > p {
+  min-height: 43px;
+  margin: 0 auto 14px !important;
+  padding: 0 !important;
+  font-weight: 600;
+  font-size: 15.5px !important;
+  line-height: 1.38 !important;
+  color: #e6eefb !important;
+  text-wrap: balance;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlctl {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px 10px;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlgo {
+  order: -1;
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-height: 60px;
+  margin: 0 !important;
+  padding: 6px 16px !important;
+  border: 0 !important;
+  border-radius: 22px 27px 23px 28px / 25px 22px 27px 23px !important;
+  background: #fff !important;
+  box-shadow: 0 4px 0 var(--tf) !important;
+  color: var(--tf) !important;
+  font:
+    900 21px/1.15 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlgo small {
+  display: block;
+  margin: 1px 0 0;
+  font-weight: 800;
+  font-size: 13.5px;
+  line-height: 1.2;
+  color: inherit !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlgo:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--tf) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlnote {
+  order: -1;
+  flex: 0 0 100%;
+  margin: 0;
+  font-size: 14px;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlmd {
+  width: auto;
+  margin: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlseg {
+  display: flex;
+  gap: 4px;
+  width: auto;
+  height: 44px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px !important;
+  border: 0 !important;
+  border-radius: 19px 23px 20px 24px / 21px 18px 23px 19px !important;
+  background: var(--tf) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlseg button {
+  min-height: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  margin: 0;
+  padding: 0 10px !important;
+  border: 0 !important;
+  border-radius: 16px 20px 17px 21px / 18px 15px 20px 16px !important;
+  background: none !important;
+  color: #fff !important;
+  font:
+    900 14.5px/1 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  white-space: nowrap;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlseg button.on {
+  background: #fff !important;
+  color: var(--tf) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: auto;
+  margin: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wlsm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  font:
+    900 15.5px/1 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld .wllk {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) .wld button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 5px;
+}
+@media (max-width: 374px) {
+  body:not(#zz):not(#zy):not(#zx) .wld > .wlsel {
+    gap: 6px !important;
+    padding: 0 8px 6px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .wld > .wlsel button {
+    font-size: 12px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .wld > .wlst {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .wld .wlctl {
+    gap: 14px 6px;
+  }
+  body:not(#zz):not(#zy):not(#zx) .wld .wlseg button {
+    padding: 0 8px !important;
+    font-size: 13.5px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .wld .wlsm {
+    padding: 0 13px !important;
+  }
+}
+/* petit téléphone : le décor garde de la place */
+@media (max-height: 660px) and (orientation: portrait) {
+  body:not(#zz):not(#zy):not(#zx) .wld > .wlst {
+    padding-top: 34px !important;
+  }
+}
+/* ---------- écran large : le décor à gauche, le texte à droite ---------- */
+@media (min-width: 700px) and (orientation: landscape), (min-width: 1100px) {
+  body:not(#zz):not(#zy):not(#zx) .wld > .wlfd > svg,
+  body:not(#zz):not(#zy):not(#zx) .wld > .wlfe {
+    right: auto;
+    width: 52vw;
+    -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent);
+    mask-image: linear-gradient(90deg, #000 78%, transparent);
+  }
+  body:not(#zz):not(#zy):not(#zx) .wld > .wlfe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    margin: 0 !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .wld .wlft {
+    top: 160px;
+    bottom: 7vh;
+  }
+  body:not(#zz):not(#zy):not(#zx) .wld > .wlst {
+    width: 46%;
+    margin: auto 0 auto auto !important;
+    padding: 12px 32px 32px !important;
+    background: none !important;
+  }
+}
+body.calm .wlfd + .wlfd,
+body.calm .wlft + .wlft {
+  animation-duration: 0.001s;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.wlfd + .wlfd, .wlft + .wlft) {
+    animation-duration: 0.001s;
+  }
+}

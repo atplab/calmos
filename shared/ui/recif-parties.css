@@ -1,0 +1,975 @@
+/* Style « Récif et tuiles » des parties et des boutons du haut (recif-parties.js ; maquette « Calmos, ancien style »,
+   choix de Naka du 24 déc. 2026). « :not(#zz):not(#zy):not(#zx) » passe devant boutons-plage.css et mots-hublot.css. */
+
+/* ---------- couleurs : jour, puis nuit (mêmes panneaux que l'aquarium la nuit, cle-de-zeni.css) ---------- */
+body[data-rcf] {
+  --ri: #0b2f4a; /* texte */
+  --ri2: #2b5472; /* petit texte */
+  --rp: linear-gradient(#fff, #e3f0f7); /* plaquette */
+  --rps: 0 5px 0 #a9cbdb, 0 16px 30px rgba(3, 22, 40, 0.3);
+  --rpu: #b4d1df; /* puits du plateau */
+  --rpo: inset 0 2px 3px rgba(18, 56, 90, 0.16);
+  --rv: #d2e4ed; /* case vide */
+  --rc: #dcebf3; /* petite case d'information */
+  --rcl: 0 0 0 0 transparent; /* liseré de la petite case */
+  --rj: #1f9a94; /* jauge */
+  --rjv: #c3dbe7;
+  --ra: #8fe0d0; /* joueur dont c'est le tour */
+  --rai: #0b2f4a;
+  --rao: 0 3px 0 #4aa996;
+  --rbad: #b3283c;
+}
+body[data-rcf][data-tx="n"] {
+  --ri: #fff;
+  --ri2: #b7d3e9;
+  --rp: #0b2947;
+  --rps: 0 5px 0 #04162a, 0 12px 26px #00102a99, inset 0 0 0 1.5px #8fc4ea59;
+  --rpu: #04162a;
+  --rpo: inset 0 0 0 1px #8fc4ea40;
+  --rv: #143a60;
+  --rc: #04162a;
+  --rcl: inset 0 0 0 1px #8fc4ea40;
+  --rj: linear-gradient(#a6f0ea, #4fc0bf);
+  --rjv: #04162a;
+  --ra: #17807c;
+  --rai: #fff;
+  --rao: 0 3px 0 #0a4b4e;
+  --rbad: #ffb4a8;
+}
+
+/* ---------- l'eau ---------- */
+#rcfd {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  contain: strict;
+}
+body[data-tx="n"] #rcfd {
+  background: linear-gradient(#1a63b4, #11499a 14%, #073084 32%, #011c62 72%, #03185a);
+}
+body[data-tx="n"] #rcfd .lum {
+  opacity: 0.4;
+}
+#rcfd .rcpl {
+  position: absolute;
+  left: -14px;
+  bottom: -4px;
+}
+#rcfd .rcpl.corail {
+  left: auto;
+  right: -10px;
+  bottom: -6px;
+}
+#rcfd .rcpl svg {
+  display: block;
+  overflow: visible;
+}
+#rcfd .rcpl svg * {
+  animation: none !important;
+}
+#rcfd b {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px 1px currentColor;
+  opacity: 0.7;
+}
+body[data-rcv] #rcfd i {
+  animation-play-state: paused;
+}
+body[data-rcf] :is(#tint, #pat, #snow, #xdeco, #xgb) {
+  display: none !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) {
+  background: #d3f1f2 !important;
+}
+body[data-rcf][data-tx="n"]:not(#zz):not(#zy):not(#zx) {
+  background: #1a63b4 !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx)::before,
+body[data-rcf]:not(#zz):not(#zy):not(#zx)::after {
+  display: none !important;
+}
+
+/* ---------- boutons en tuile ---------- */
+body[data-rct]:not(#zz):not(#zy):not(#zx) .top.stk :is(.back, .chip, .hb),
+body[data-rct]:not([data-rcf]):not(#zz):not(#zy):not(#zx) .top.stk .tl.tlk,
+body[data-rct]:not(#zz):not(#zy):not(#zx) header.top :is(.chip, .ntb, .rmkb),
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play :is(.btn, .sb, .ttpz, .bkpz, .dmib, .mz-k button, .ttc button, .bank .ch, .s5, .scbb),
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .sobt .btn,
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .skw .skp {
+  background: linear-gradient(150deg, var(--th), var(--tc) 55%) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1.6px solid var(--tf) !important;
+  border-radius: 16px 20px 17px 21px / 18px 15px 20px 16px !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 3px 0 var(--tf) !important;
+  color: #fff !important;
+  text-shadow: none !important;
+}
+body[data-rct]:not(#zz):not(#zy):not(#zx) .top.stk :is(.back, .chip, .hb):active,
+body[data-rct]:not(#zz):not(#zy):not(#zx) header.top :is(.chip, .ntb, .rmkb):active,
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play :is(.btn, .sb, .ttpz, .bkpz, .dmib, .mz-k button, .bank .ch, .s5, .scbb):not([disabled]):active,
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .sobt .btn:active,
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .skw .skp:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 var(--tf) !important;
+}
+/* pastille de pause sur la flèche de retour */
+body[data-rct]:not(#zz):not(#zy):not(#zx) .back[data-pz]::after {
+  background:
+    linear-gradient(#0b2f4a, #0b2f4a) 5px 4.5px/2.2px 8px no-repeat,
+    linear-gradient(#0b2f4a, #0b2f4a) 9.6px 4.5px/2.2px 8px no-repeat,
+    #ffd86b;
+  box-shadow: 0 0 0 2px var(--tf);
+}
+body[data-rct]:not(#zz):not(#zy):not(#zx) .top.stk .hb .hbi {
+  stroke: #fff !important;
+  fill: #ffd66e !important;
+}
+body[data-rct]:not(#zz):not(#zy):not(#zx) header.top .ntb svg {
+  color: #fff !important;
+  stroke: #fff !important;
+}
+/* page Jeux : exactement les boutons du haut du lobby « Jeux de mots », icônes blanches */
+body[data-rct]:not(#zz):not(#zy):not(#zx) header.top .ntb svg path:first-child {
+  fill: none !important;
+}
+body[data-rct]:not(#zz):not(#zy):not(#zx) header.top :is(.chip, .ntb, .rmkb) {
+  text-shadow: 0 1px 2px var(--tf) !important;
+}
+body[data-rct]:not(#zz):not(#zy):not(#zx) header.top .rmkb svg {
+  filter: brightness(0) invert(1);
+}
+body[data-rct]:not(#zz):not(#zy):not(#zx) header.top .ntb {
+  width: 46px !important;
+  height: 40px !important;
+  min-height: 0 !important;
+}
+
+/* ---------- le titre : nom du jeu, puis le niveau (toucher = passer le niveau, comme avant) ---------- */
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .top.stk > :is(.tl, .sott) {
+  position: relative;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  align-self: center !important;
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center !important;
+  align-content: center !important;
+  align-items: center !important;
+  gap: 0 5px !important;
+  height: 44px !important;
+  min-height: 0 !important;
+  margin: 0 2px !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--ri2) !important;
+  text-shadow: none !important;
+  font: 800 12.5px/1.2 "Nunito Sans", system-ui, sans-serif !important;
+  text-align: center;
+  white-space: nowrap;
+  overflow: visible;
+}
+body[data-rcf][data-tx="n"]:not(#zz):not(#zy):not(#zx) .top.stk > :is(.tl, .sott) {
+  color: #fff !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .top.stk > :is(.tl, .sott)::before {
+  content: attr(data-nom);
+  flex: 0 0 calc(100% + 24px);
+  margin: 0 -12px;
+  text-align: center;
+  color: var(--ri);
+  font: 700 clamp(13px, 4.4vw, 17px) / 1.15 Fraunces, Georgia, serif;
+}
+body[data-rcf="phrase"]:not(#zz) .top.stk > .tl::before {
+  font-size: clamp(11.5px, 3.7vw, 17px);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .top.stk > .tl.tlk > i {
+  margin: 0 !important;
+  flex: none !important;
+  width: 16px !important;
+  min-width: 16px !important;
+  max-width: 16px !important;
+  height: 16px !important;
+  min-height: 16px !important;
+  max-height: 16px !important;
+  background: var(--tc) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .top.stk > .tl.tlk > i::before {
+  -webkit-mask-size: 8.4px 6px;
+  mask-size: 8.4px 6px;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .top.stk > .tl.tlk .tlf {
+  display: inline !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .top.stk > .tl.tlk .tls {
+  display: none !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .top.stk .hintb .cbub {
+  display: none;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .top.stk .tl[data-a="scHist"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .top.stk {
+  gap: 9px !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .top.stk .tr {
+  gap: 9px !important;
+}
+
+/* ---------- la plaquette ---------- */
+body[data-rcf]:not(#zz):not(#zy):not(#zx) #app > .glass.play {
+  position: relative;
+  margin-top: 0;
+  margin-inline: -6px !important;
+  padding: 16px 12px 18px !important;
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: var(--rp) !important;
+  box-shadow: var(--rps) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--ri) !important;
+  text-shadow: none !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) #app > .glass.play::before,
+body[data-rcf]:not(#zz):not(#zy):not(#zx) #app > .glass.play::after {
+  display: none !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play > .m,
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play :is(.note, .hint, h2, .m b) {
+  color: var(--ri) !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play > .m {
+  position: static !important;
+  translate: none !important;
+  margin: 0 0 12px !important;
+  padding: 0 4px !important;
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  font: 700 15.5px/1.35 "Nunito Sans", system-ui, sans-serif !important;
+  text-align: center !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play > .m:empty {
+  display: none !important;
+}
+/* fenêtres posées sur le plateau (partie perdue, pause des jeux d'arcade) */
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play :is(.ttov, .g2ov, .bbov, .chpr, .dmwin) {
+  background: rgba(6, 41, 63, 0.84) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: #fff !important;
+  text-shadow: none !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play :is(.ttov, .g2ov, .bbov) :is(b, p) {
+  color: #fff !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play .btn.alt,
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .sobt .btn.alt {
+  color: #fff !important;
+}
+/* jauges */
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play :is(.mmbar, .ttbar, .bbbar, .dmbar) {
+  height: 10px !important;
+  border-radius: 5px !important;
+  background: var(--rjv) !important;
+  box-shadow: var(--rcl) !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play :is(.mmbar, .ttbar, .bbbar, .dmbar) > i {
+  background: var(--rj) !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+}
+/* petites cases d'information */
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play :is(.g2t, .ttbx, .bbsc, .bbs) {
+  background: var(--rc) !important;
+  box-shadow: var(--rcl) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  color: var(--ri) !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play :is(.g2t, .ttbx, .bbsc) small {
+  font: 700 12.5px/1.3 "Nunito Sans", system-ui, sans-serif !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--ri2) !important;
+  opacity: 1 !important;
+}
+
+/* ---------- 2048 ---------- */
+body[data-rcf="g2048"]:not(#zz):not(#zy):not(#zx) .glass.play {
+  display: flex;
+  flex-direction: column;
+}
+body[data-rcf="g2048"]:not(#zz):not(#zy):not(#zx) .g2k {
+  order: -1;
+  margin: 0 0 12px;
+  font: 700 14.5px/1.35 "Nunito Sans", system-ui, sans-serif;
+  color: var(--ri);
+  opacity: 1;
+}
+body[data-rcf="g2048"]:not(#zz):not(#zy):not(#zx) .m:not(:empty) ~ .g2k {
+  display: none;
+}
+body[data-rcf="g2048"]:not(#zz):not(#zy):not(#zx) .g2h {
+  align-items: stretch;
+  margin: 0 0 14px;
+}
+body[data-rcf="g2048"]:not(#zz):not(#zy):not(#zx) .g2t {
+  flex: 1;
+  padding: 7px 12px;
+}
+body[data-rcf="g2048"]:not(#zz):not(#zy):not(#zx) .g2t b {
+  padding: 0;
+  background: none;
+  color: var(--ri);
+  font: 900 21px/1.1 "Nunito Sans", sans-serif;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .g2b {
+  border-radius: 22px;
+  background: var(--rpu);
+  box-shadow: var(--rpo);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .g2b > i:not(.rk) {
+  border-radius: 20%;
+  background: var(--rv);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .g2b > .g2x,
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .g2b > i.rk {
+  border-radius: 20%;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .g2b > .g2x:not(.mg) {
+  box-shadow: 0 3px 0 rgba(30, 50, 90, 0.28);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .g2ov {
+  border-radius: 22px;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .g2ar::after {
+  filter: drop-shadow(0 0 2px #06293f) drop-shadow(0 1px 5px rgba(6, 41, 63, 0.8));
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) :is(#g2m, [data-fige="g2m"]).lo {
+  color: var(--rbad);
+}
+
+/* ---------- Mémoire : les lanternes de son lobby ---------- */
+body[data-rcf="memo"]:not(#zz):not(#zy):not(#zx) .mmh {
+  margin: 0 2px 26px;
+}
+body[data-rcf="memo"]:not(#zz):not(#zy):not(#zx) :is(#mmn, [data-fige="mmn"]) {
+  color: var(--ri);
+  font: 900 13.5px "Nunito Sans", system-ui, sans-serif;
+  text-shadow: none;
+}
+body[data-rcf="memo"]:not(#zz):not(#zy):not(#zx) .mmg {
+  margin: 0 4px 2px;
+}
+body[data-rcf="memo"]:not(#zz):not(#zy):not(#zx) .mmc::before {
+  display: none;
+}
+body[data-rcf="memo"]:not(#zz):not(#zy):not(#zx) .mmc::after {
+  top: -12px;
+  width: 32%;
+  height: 15px;
+  border: 3px solid #4a4a70;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+}
+body[data-rcf="memo"]:not(#zz):not(#zy):not(#zx) .mmc.open::after {
+  border-color: #7a4a26;
+}
+body[data-rcf="memo"][data-tx="n"]:not(#zz):not(#zy):not(#zx) .mmc:not(.open)::after {
+  border-color: #7f8fc4;
+}
+body[data-rcf="memo"]:not(#zz):not(#zy):not(#zx) .mmf {
+  border-radius: 18px 18px 15px 15px;
+}
+body[data-rcf="memo"]:not(#zz):not(#zy):not(#zx) .mmbk {
+  background: linear-gradient(#5d6796, #3f4874);
+  border: 2.5px solid #2c3157;
+  box-shadow: 0 3px 0 rgba(10, 16, 40, 0.35);
+}
+body[data-rcf="memo"][data-tx="n"]:not(#zz):not(#zy):not(#zx) .mmbk {
+  border-color: #7f8fc4;
+}
+body[data-rcf="memo"]:not(#zz):not(#zy):not(#zx) .mmbk::before {
+  width: 62%;
+  aspect-ratio: 44/30;
+  opacity: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 30'%3E%3Cpath d='M6 9q6 6 12 0M26 9q6 6 12 0M17 21q5 4 10 0' stroke='%23cdd5f3' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+body[data-rcf="memo"]:not(#zz):not(#zy):not(#zx) .mmfr {
+  background: linear-gradient(#ffeeb8, #ffc15e);
+  border: 2.5px solid #7a4a26;
+  box-shadow: 0 0 14px rgba(255, 196, 90, 0.8);
+}
+body[data-rcf="memo"]:not(#zz):not(#zy):not(#zx) .mmc.done .mmfr {
+  box-shadow: 0 0 18px rgba(255, 196, 90, 0.95);
+}
+body[data-rcf="memo"]:not(#zz):not(#zy):not(#zx) .mmfr svg {
+  box-shadow: none;
+}
+
+/* ---------- Labyrinthe : les flèches passent sous la plaquette ---------- */
+body[data-rcf="maze"]:not(#zz):not(#zy):not(#zx) .mz-b {
+  --z: min(54px, calc((min(100vw, 440px) - 54px) / var(--c)), calc((100dvh - var(--mzh, 312px)) / var(--r)));
+  margin: 0 auto 10px;
+  border-radius: 14px;
+}
+body[data-rcf="maze"]:not(#zz):not(#zy):not(#zx) .glass.play.mzsf .mz-b {
+  --mzh: 232px;
+}
+body[data-rcf="maze"]:not(#zz):not(#zy):not(#zx) .mz-bg {
+  fill: #dcebf3;
+}
+body[data-rcf="maze"]:not(#zz):not(#zy):not(#zx) .mz-wl {
+  stroke: #2b7a8a;
+  stroke-width: 1.15;
+}
+body[data-rcf="maze"]:not(#zz):not(#zy):not(#zx) .mz-tg {
+  stroke: #d56a22;
+}
+body[data-rcf="maze"]:not(#zz):not(#zy):not(#zx) .mz-tr {
+  stroke: #d56a22;
+  stroke-opacity: 0.95;
+}
+body[data-rcf="maze"]:not(#zz):not(#zy):not(#zx) .mz-hn {
+  stroke: #0b2f4a;
+}
+body[data-rcf="maze"][data-tx="n"]:not(#zz):not(#zy):not(#zx) .mz-bg {
+  fill: #04162a;
+}
+body[data-rcf="maze"][data-tx="n"]:not(#zz):not(#zy):not(#zx) .mz-wl {
+  stroke: #6cc3cd;
+}
+body[data-rcf="maze"][data-tx="n"]:not(#zz):not(#zy):not(#zx) :is(.mz-tr, .mz-tg) {
+  stroke: #ffc98a;
+}
+body[data-rcf="maze"][data-tx="n"]:not(#zz):not(#zy):not(#zx) .mz-hn {
+  stroke: #fff;
+}
+body[data-rcf="maze"]:not(#zz):not(#zy):not(#zx) #app > .glass.play:not(.mzsf) {
+  margin-bottom: 84px;
+}
+body[data-rcf="maze"]:not(#zz):not(#zy):not(#zx) #app > .glass.play.mzsf {
+  margin-bottom: 14px;
+}
+body[data-rcf="maze"]:not(#zz):not(#zy):not(#zx) .mz-k {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 22px);
+  gap: 12px;
+  margin: 0;
+}
+body[data-rcf="maze"]:not(#zz):not(#zy):not(#zx) .glass.play .mz-k button {
+  width: 58px;
+  height: 44px;
+  border-radius: 20px 24px 21px 25px / 22px 19px 24px 20px !important;
+}
+body[data-rcf="maze"]:not(#zz):not(#zy):not(#zx) .glass.play > .note {
+  margin: 0;
+  padding: 0 6px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--ri2) !important;
+}
+
+/* ---------- Tèconta ---------- */
+body[data-rcf="tetris"]:not(#zz):not(#zy):not(#zx) #app > .glass.play {
+  padding: 12px 10px 14px !important;
+}
+body[data-rcf="tetris"]:not(#zz):not(#zy):not(#zx) .glass.play > .m {
+  height: 2.5em !important;
+  min-height: 2.5em !important;
+  margin: 0 0 6px !important;
+  font-size: 13.5px !important;
+}
+body[data-rcf="tetris"]:not(#zz):not(#zy):not(#zx) .ttbx {
+  min-width: 72px;
+}
+body[data-rcf="tetris"]:not(#zz):not(#zy):not(#zx) :is(.ttl, .ttl span) {
+  color: var(--ri);
+  font: 900 15px/1.2 "Nunito Sans", sans-serif;
+}
+body[data-rcf="tetris"]:not(#zz):not(#zy):not(#zx) .tts {
+  color: var(--ri2);
+  opacity: 1;
+  font-weight: 700;
+}
+body[data-rcf="tetris"]:not(#zz):not(#zy):not(#zx) .ttw {
+  border-radius: 16px;
+  background: var(--rpu);
+  box-shadow: var(--rpo);
+}
+body[data-rcf="tetris"]:not(#zz):not(#zy):not(#zx) .ttcv {
+  border-radius: 13px;
+}
+body[data-rcf="tetris"]:not(#zz):not(#zy):not(#zx) .glass.play .ttrow .ttc button {
+  border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px !important;
+}
+body[data-rcf="tetris"]:not(#zz):not(#zy):not(#zx) .ttc button.on {
+  filter: brightness(1.18);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play .ttpz {
+  width: 34px;
+  height: 34px;
+  border-radius: 50% !important;
+}
+body[data-rcf="tetris"]:not(#zz):not(#zy):not(#zx) .ttpop {
+  color: var(--ri);
+  text-shadow: 0 0 10px var(--rv), 0 0 3px var(--rv);
+}
+body[data-rcf="tetris"]:not(#zz):not(#zy):not(#zx) :is(.ttk, .ttch) {
+  color: var(--ri2);
+  opacity: 1;
+}
+
+/* ---------- Casse-briques : la mer du jeu reste foncée ---------- */
+body[data-rcf="brick"]:not(#zz):not(#zy):not(#zx) #app > .glass.play {
+  margin-top: 0 !important;
+  padding: 10px 8px 12px !important;
+}
+body[data-rcf="brick"]:not(#zz):not(#zy):not(#zx) .glass.play > .m {
+  height: 1.4em !important;
+  min-height: 1.4em !important;
+  margin: 0 0 6px !important;
+  font-size: 13.5px !important;
+}
+body[data-rcf="brick"]:not(#zz):not(#zy):not(#zx) .bkh {
+  margin: 0 auto 10px;
+}
+body[data-rcf="brick"]:not(#zz):not(#zy):not(#zx) .bklv i {
+  width: 15px;
+  height: 15px;
+  background: var(--rjv);
+  box-shadow: inset 0 0 0 1px #8fb4c4;
+}
+body[data-rcf="brick"]:not(#zz):not(#zy):not(#zx) .bklv i.on {
+  background: #f0708c;
+  box-shadow: inset 0 0 0 1px #c94a68;
+}
+body[data-rcf="brick"]:not(#zz):not(#zy):not(#zx) .bkh .tts {
+  color: var(--ri) !important;
+  text-shadow: none !important;
+  font: 900 14px/1.2 "Nunito Sans", sans-serif;
+  opacity: 1;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+body[data-rcf="brick"]:not(#zz):not(#zy):not(#zx) .glass.play .bkpz {
+  width: 40px;
+  height: 40px;
+  border-radius: 50% !important;
+}
+body[data-rcf="brick"]:not(#zz):not(#zy):not(#zx) .bkw {
+  border-radius: 22px;
+  box-shadow: none;
+}
+
+/* ---------- Enligne-bloc ---------- */
+body[data-rcf="blocs"]:not(#zz):not(#zy):not(#zx) .bbh {
+  margin: 0 0 12px;
+}
+body[data-rcf="blocs"]:not(#zz):not(#zy):not(#zx) .bbsc {
+  min-width: 190px;
+  padding: 7px 16px 11px;
+}
+body[data-rcf="blocs"]:not(#zz):not(#zy):not(#zx) .bbsc b {
+  color: var(--ri);
+  font: 900 23px/1.1 "Nunito Sans", sans-serif;
+}
+body[data-rcf="blocs"]:not(#zz):not(#zy):not(#zx) .bbsc span {
+  color: var(--ri2);
+}
+body[data-rcf="blocs"]:not(#zz):not(#zy):not(#zx) .bbw {
+  max-width: 100%;
+  border-radius: 20px;
+  background: var(--rpu);
+  box-shadow: var(--rpo);
+}
+body[data-rcf="blocs"]:not(#zz):not(#zy):not(#zx) .bbg {
+  width: min(calc(100vw - 72px), 364px);
+}
+body[data-rcf="blocs"]:not(#zz):not(#zy):not(#zx) .bbc:not(.f):not(.gh):not(.bad) {
+  background: var(--rv);
+}
+body[data-rcf="blocs"]:not(#zz):not(#zy):not(#zx) .bbc.bad {
+  background: rgba(214, 60, 70, 0.45);
+}
+body[data-rcf="blocs"]:not(#zz):not(#zy):not(#zx) .bbc.hn {
+  outline-color: var(--ri);
+}
+body[data-rcf="blocs"]:not(#zz):not(#zy):not(#zx) .bbs.hn {
+  box-shadow: inset 0 0 0 2.5px var(--rj) !important;
+}
+body[data-rcf="blocs"]:not(#zz):not(#zy):not(#zx) .bbs {
+  height: 88px;
+}
+body[data-rcf="blocs"]:not(#zz):not(#zy):not(#zx) .bbt {
+  max-width: 100%;
+  margin-top: 12px;
+}
+
+/* ---------- Déménagement ---------- */
+body[data-rcf="demenage"]:not(#zz):not(#zy):not(#zx) #app > .glass.play {
+  overflow: visible;
+}
+body[data-rcf="demenage"]:not(#zz):not(#zy):not(#zx) .dm2 {
+  gap: 12px;
+  min-height: min(calc(100dvh - 204px), 580px);
+}
+body[data-rcf="demenage"]:not(#zz):not(#zy):not(#zx) .dmhud {
+  gap: 9px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--ri);
+}
+body[data-rcf="demenage"]:not(#zz):not(#zy):not(#zx) .dmhn b {
+  font: 900 15.5px/1.2 "Nunito Sans", sans-serif;
+}
+body[data-rcf="demenage"]:not(#zz):not(#zy):not(#zx) .dmhn small {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ri2);
+  opacity: 1;
+}
+body[data-rcf="demenage"]:not(#zz):not(#zy):not(#zx) .glass.play .dmib {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50% !important;
+}
+body[data-rcf="demenage"]:not(#zz):not(#zy):not(#zx) .dmw2 {
+  margin: 0;
+  border-radius: 22px;
+  background: var(--rv);
+}
+body[data-rcf="demenage"][data-tx="n"]:not(#zz):not(#zy):not(#zx) .dmw2 {
+  background: #04162a;
+  box-shadow: inset 0 0 0 1px #8fc4ea40;
+}
+
+/* ---------- Phrases mystères ---------- */
+body[data-rcf="phrase"]:not(#zz):not(#zy):not(#zx) .sent {
+  color: var(--ri) !important;
+  font: 600 21px/1.95 Fraunces, Georgia, serif;
+  text-align: center;
+  text-shadow: none;
+}
+body[data-rcf="phrase"]:not(#zz):not(#zy):not(#zx) .glass.play .sent .bl {
+  background: var(--rpu) !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: var(--rcl) !important;
+  color: var(--ri) !important;
+}
+body[data-rcf="phrase"][data-tx="n"]:not(#zz):not(#zy):not(#zx) .glass.play .sent .bl {
+  background: #04162a !important;
+  box-shadow: inset 0 0 0 1px #8fc4ea66 !important;
+}
+body[data-rcf="phrase"]:not(#zz):not(#zy):not(#zx) .glass.play .sent .bl.sel {
+  background: #fff !important;
+  box-shadow: 0 0 0 3px #1f9a94 !important;
+}
+body[data-rcf="phrase"][data-tx="n"]:not(#zz):not(#zy):not(#zx) .glass.play .sent .bl.sel {
+  background: #1c4a74 !important;
+  box-shadow: 0 0 0 3px #8fe6df !important;
+}
+body[data-rcf="phrase"]:not(#zz):not(#zy):not(#zx) .bank {
+  gap: 11px 9px;
+  margin-top: 16px;
+}
+body[data-rcf="phrase"]:not(#zz):not(#zy):not(#zx) .glass.play .bank .ch {
+  min-height: 42px;
+  padding: 0 15px;
+  border-radius: 19px 23px 20px 24px / 21px 18px 23px 19px !important;
+  font: 900 15.5px/1 "Nunito Sans", sans-serif;
+}
+
+/* ---------- Échecs et Dames ---------- */
+body[data-rcf]:not(#zz):not(#zy):not(#zx) :is(.pg-chess) .chpl {
+  height: auto;
+  min-height: 50px;
+  margin: 0 0 10px;
+  padding: 6px 12px;
+  border-radius: 18px;
+  background: var(--rc);
+  box-shadow: var(--rcl);
+  color: var(--ri);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chbw ~ .chpl {
+  margin: 10px 0 0;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chpl.on {
+  background: var(--ra);
+  box-shadow: var(--rao);
+  color: var(--rai);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chpl :is(b, .chcap, .chcap em) {
+  color: inherit;
+  text-shadow: none;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chn b {
+  font-weight: 900;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chcap {
+  font-weight: 700;
+  opacity: 0.86;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chav {
+  background: rgba(255, 255, 255, 0.55);
+}
+body[data-rcf][data-tx="n"]:not(#zz):not(#zy):not(#zx) .pg-chess .chav {
+  background: rgba(255, 255, 255, 0.24);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chk {
+  background: rgba(11, 47, 74, 0.1);
+  color: inherit;
+}
+body[data-rcf][data-tx="n"]:not(#zz):not(#zy):not(#zx) .pg-chess .chk {
+  background: rgba(255, 255, 255, 0.12);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chk.on {
+  background: #fff;
+  color: #0b2f4a;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chk.lo {
+  color: var(--rbad);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chk.on.lo {
+  background: #ffe1d9;
+  color: #8a2a18;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chbw {
+  padding: 6px;
+  background: var(--rpu);
+  box-shadow: var(--rpo);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chb {
+  border-radius: 9px;
+  box-shadow: none;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chpr {
+  inset: 6px;
+  border-radius: 9px;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chpr button {
+  color: #0b2f4a;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chmvs {
+  color: var(--ri2);
+  font-weight: 700;
+  margin-top: 6px;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chmvs .note {
+  color: var(--ri2) !important;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chmv.last {
+  background: var(--rjv);
+  color: var(--ri);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess :is(.chend, .chof) {
+  color: var(--ri);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess .chpay {
+  background: var(--ra);
+  color: var(--rai);
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .glass.play .cha .sb {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 19px 23px 20px 24px / 21px 18px 23px 19px !important;
+  font-weight: 900;
+}
+/* sauf sur une tablette couchée (deux colonnes) : la consigne en haut, les boutons sous la plaquette, comme la maquette */
+@media (orientation: portrait), (max-width: 799px), (min-height: 861px) {
+  body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess:has(.chbw) {
+    display: flex;
+    flex-direction: column;
+  }
+  body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess:has(.chbw) > .chm {
+    order: -1;
+  }
+  body[data-rcf]:not(#zz):not(#zy):not(#zx) #app > .glass.play.pg-chess:has(> .cha) {
+    margin-bottom: 74px;
+    padding-bottom: 12px !important;
+  }
+  body[data-rcf]:not(#zz):not(#zy):not(#zx) .pg-chess > .cha {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 20px);
+    margin: 0;
+  }
+}
+
+/* ---------- Solitaire : la plaquette et son puits sont dessinés autour des cartes ---------- */
+body[data-rcf="solitaire"]:not(#zz):not(#zy):not(#zx) .sob {
+  isolation: isolate;
+  margin: 24px 2px 34px;
+}
+body[data-rcf="solitaire"]:not(#zz):not(#zy):not(#zx) .sob::before,
+body[data-rcf="solitaire"]:not(#zz):not(#zy):not(#zx) .sob::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+body[data-rcf="solitaire"]:not(#zz):not(#zy):not(#zx) .sob::before {
+  inset: -16px -8px -18px;
+  border-radius: 28px;
+  background: var(--rp);
+  box-shadow: var(--rps);
+}
+body[data-rcf="solitaire"]:not(#zz):not(#zy):not(#zx) .sob::after {
+  inset: -7px -4px -7px;
+  border-radius: 18px;
+  background: var(--rpu);
+  box-shadow: var(--rpo);
+}
+body[data-rcf="solitaire"]:not(#zz):not(#zy):not(#zx) .sslot {
+  border-color: #4d7d95;
+  color: #4d7d95;
+}
+body[data-rcf="solitaire"][data-tx="n"]:not(#zz):not(#zy):not(#zx) .sslot {
+  border-color: #8fc4ea99;
+  color: #8fc4eab3;
+}
+body[data-rcf="solitaire"]:not(#zz):not(#zy):not(#zx) .somsg {
+  position: static;
+  color: var(--ri);
+  background: none;
+  text-shadow: none;
+  font-weight: 700;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .sobt {
+  gap: 11px;
+}
+body[data-rcf]:not(#zz):not(#zy):not(#zx) .sobt .btn {
+  min-height: 42px;
+  padding: 0 17px;
+  border-radius: 19px 23px 20px 24px / 21px 18px 23px 19px !important;
+  font: 900 15.5px/1 "Nunito Sans", sans-serif;
+}
+
+/* ---------- Motuiles (habillage « Soirée ») ---------- */
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) #app > .glass.play {
+  padding: 12px 9px 14px !important;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scs {
+  margin-left: 0;
+  margin-right: 0;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) :is(.scpl, .scmid) {
+  border-radius: 17px;
+  aspect-ratio: auto;
+  align-self: stretch;
+  padding: 5px 12px 6px;
+  background: var(--rc);
+  box-shadow: var(--rcl);
+  color: var(--ri);
+  animation: none;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scmid {
+  background: none;
+  box-shadow: none;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scpl.on {
+  background: var(--ra);
+  box-shadow: none;
+  color: var(--rai);
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) :is(.scpl, .scmid) small {
+  color: var(--ri2);
+  opacity: 1;
+  font: 700 12.5px/1.3 "Nunito Sans", sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scpl.on small {
+  color: var(--rai);
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) :is(.scpl, .scmid) b {
+  color: inherit;
+  font: 900 20px/1.05 "Nunito Sans", sans-serif;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scbw {
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--rpu);
+  box-shadow: var(--rpo);
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scc:not(.t):not(.pd):not([class*="pm-"]) {
+  background: var(--rv);
+  box-shadow: none;
+  color: var(--ri2);
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scc[class*="pm-"]:not(.t):not(.pd) {
+  box-shadow: none;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scc.pm-L:not(.t):not(.pd) {
+  background: #4b7fb0;
+  color: #fff;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scc.pm-l:not(.t):not(.pd) {
+  background: #a9cbe3;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scc.pm-l:not(.t):not(.pd) i {
+  color: #1f4d72;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scc.pm-m:not(.t):not(.pd) {
+  background: #efb3a8;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scc.pm-m:not(.t):not(.pd) i {
+  color: #7c271e;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scc.pm-M:not(.t):not(.pd) {
+  background: #c24e3e;
+  color: #fff;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scpv {
+  margin-left: 0;
+  margin-right: 0;
+  color: var(--ri);
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scbar {
+  background: var(--rc);
+  box-shadow: var(--rcl);
+  color: var(--ri);
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scbar span {
+  color: inherit;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .scrk {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 6px 2px 9px;
+  background: none;
+  box-shadow: none;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .glass.play .scbb {
+  border-radius: 50% !important;
+}
+body[data-rcf="scrabble"]:not(#zz):not(#zy):not(#zx) .glass.play .s5 {
+  border-radius: 17px 21px 18px 22px / 19px 16px 21px 17px !important;
+}

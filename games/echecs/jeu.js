@@ -127,6 +127,7 @@ function chBegin(e, t) {
     chTheme(),
     ($("#nav").hidden = !0),
     (app.innerHTML = `<div class="top stk"><button class="back" data-a="chBk">‹ Échecs</button><span class="tl">${esc(a)}</span><div class="tr"><div class="chip">🫧 ${FLX()}</div></div></div><section class="glass play pg-chess" id="chg" aria-label="Partie d’échecs"></section>`),
+    RCF.poser(),
     chDraw(),
     chAfter(),
     window.scrollTo(0, 0));

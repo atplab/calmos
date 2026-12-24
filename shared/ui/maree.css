@@ -1,0 +1,452 @@
+/* La marée : fenêtre Pause de tous les jeux (maree.js). Tout ce qui bouge est en transform ou opacity. */
+#mar {
+  --l: 66px; /* place au-dessus du niveau moyen de l'eau */
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  color: #fff;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  touch-action: manipulation;
+}
+#mar * {
+  box-sizing: border-box;
+}
+#mar svg {
+  display: block;
+  overflow: visible;
+}
+#mar .mar-h {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(120, 206, 224, 0.1), rgba(96, 194, 214, 0.42) 70%);
+}
+#mar.nuit .mar-h {
+  background: linear-gradient(rgba(6, 24, 84, 0.1), rgba(10, 46, 130, 0.5) 70%);
+}
+#mar .mar-e {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+/* les trois vagues */
+#mar .mar-o {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% + 384px);
+  background-repeat: repeat-x;
+  background-position: 0 0;
+}
+#mar .o1 {
+  top: -20px;
+}
+#mar .o2 {
+  top: -8px;
+}
+#mar .mar-c {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--l) + 40px);
+  bottom: 0;
+  background: linear-gradient(#2f9fb9 8px, #1f86a4 88px, #13688a 190px, #0d5577 300px, #0a4767);
+}
+#mar.nuit .mar-c {
+  background: linear-gradient(#184fa3 8px, #103f8c 88px, #0a2d6e 190px, #071f55 300px, #051743);
+}
+/* le poisson dort sur la vague ; ce qui l'entoure passe devant l'eau */
+#mar .mar-f,
+#mar .mar-z {
+  position: absolute;
+  left: calc(50% + 30px);
+  top: calc(var(--l) - 58px);
+  width: 134px;
+  height: 102px;
+  transform: translateY(var(--hp)) rotate(-3deg);
+}
+#mar .mar-z {
+  transform: translateY(var(--hp));
+}
+#mar .mar-z svg {
+  position: absolute;
+}
+#mar .mar-a {
+  left: -26px;
+  top: 44px;
+}
+#mar .mar-s {
+  left: -15px;
+  top: 30px;
+  transform-origin: 100% 70%;
+}
+#mar .mar-t {
+  left: -34px;
+  top: -36px;
+}
+/* le fond */
+#mar .mar-r {
+  position: absolute;
+  left: 0;
+  top: calc(var(--l) + 12px);
+  width: 100%;
+  height: 300px;
+}
+#mar .mar-p {
+  position: absolute;
+  left: calc(50% + 20px);
+  top: calc(var(--l) + 62px);
+}
+#mar .mar-b {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 176px;
+}
+#mar .mar-d {
+  position: absolute;
+}
+#mar .mar-k {
+  position: absolute;
+  bottom: -6px;
+  transform-origin: 50% 100%;
+}
+#mar .kg {
+  left: -24px;
+}
+#mar .kd {
+  right: -20px;
+}
+#mar .mar-u {
+  position: absolute;
+  opacity: 0.85;
+}
+/* le texte et les boutons */
+#mar .mar-n {
+  position: relative;
+  max-width: 346px;
+  margin: 0 auto;
+  padding: calc(var(--l) + 62px) 0 58px;
+  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 54px);
+}
+#mar h2 {
+  margin: 0;
+  padding: 0 12px;
+  font:
+    700 50px/1 Fraunces,
+    Georgia,
+    serif;
+  color: #fff;
+  text-shadow: none;
+}
+#mar p,
+#mar .mar-j {
+  margin: 5px 0 14px;
+  padding: 0 12px;
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.3;
+  color: #fff;
+}
+#mar .mar-j b {
+  display: block;
+  font-weight: 900;
+}
+#mar .mar-j > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+#mar .mar-j i {
+  flex: none;
+  width: 118px;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #083e5a;
+}
+#mar.nuit .mar-j i {
+  background: #04162a;
+}
+#mar .mar-j u {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: #a6f0ea;
+}
+#mar .mar-j em {
+  font-style: normal;
+  font-size: 14.5px;
+  line-height: 1.2;
+}
+#mar .mar-x {
+  margin: 0 12px 14px;
+}
+#mar button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #4a0f1c;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+#mar button > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+#mar .mar-g {
+  width: 100%;
+  max-width: 324px;
+  height: 74px;
+}
+#mar .mar-g > svg {
+  height: 84px;
+}
+#mar .mar-g b {
+  position: relative;
+  padding: 0 14px 8px 58px;
+  font:
+    700 24px/1.1 Fraunces,
+    Georgia,
+    serif;
+  color: #4a0f1c;
+}
+#mar .mar-l {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+#mar .mar-v {
+  flex: 0 1 292px;
+  min-width: 0;
+  height: 54px;
+  margin: 0;
+  color: #0b2f4a;
+}
+#mar.nuit .mar-v {
+  color: #fff;
+}
+#mar .mar-v > .mar-vf {
+  height: 62px;
+}
+#mar .mar-v > i {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 12px 3px;
+  font: 900 18px/1.18 "Nunito Sans", system-ui, sans-serif;
+  text-align: left;
+}
+#mar .mar-v > i svg {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#mar .mar-l:not(.deux) span {
+  white-space: nowrap;
+}
+#mar .deux .mar-v {
+  height: 64px;
+}
+#mar .deux .mar-v > .mar-vf {
+  height: 74px;
+}
+#mar .deux .mar-v > i {
+  gap: 8px;
+  padding: 0 12px 4px;
+  font-size: 16px;
+}
+#mar button:active {
+  transform: translateY(3px);
+}
+#mar button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 5px;
+  border-radius: 30px;
+}
+/* téléphone couché, petite fenêtre */
+@media (max-height: 470px) {
+  #mar {
+    --l: 52px;
+  }
+  #mar .mar-n {
+    padding-top: calc(var(--l) + 30px);
+    padding-bottom: 14px;
+  }
+  #mar h2 {
+    font-size: 34px;
+  }
+  #mar p,
+  #mar .mar-j {
+    margin-bottom: 8px;
+  }
+  #mar .mar-l {
+    margin-top: 8px;
+  }
+}
+
+/* ---------- mouvements ---------- */
+#mar.vit .mar-o {
+  will-change: transform;
+}
+#mar.vit .o1 {
+  animation: marv 17s linear infinite reverse;
+}
+#mar.vit .o2 {
+  animation: marv 12s linear infinite;
+}
+#mar.vit .o3 {
+  animation: marv 15s linear infinite reverse;
+}
+#mar.vit .mar-f {
+  will-change: transform;
+  animation: marpo 15s linear infinite;
+}
+#mar.vit .mar-z {
+  will-change: transform;
+  animation: marpf 15s linear infinite;
+}
+#mar.vit .mar-s {
+  animation: marb 4.2s ease-in-out infinite;
+}
+#mar.vit .kg {
+  animation: mark 5.5s ease-in-out infinite;
+}
+#mar.vit .kd {
+  animation: mark 6.4s ease-in-out infinite reverse;
+}
+#mar.vit .mar-p {
+  animation: marn 16s ease-in-out infinite;
+}
+#mar.vit .mar-u {
+  animation: maru 7s linear infinite;
+}
+#mar.monte .mar-e {
+  animation: marm 0.62s cubic-bezier(0.2, 0.85, 0.3, 1) both;
+}
+#mar.monte .mar-h {
+  animation: maro 0.45s ease-out both;
+}
+/* gardé pendant la descente : aucun calque ne disparaît au départ (règle de la v2085) */
+#mar:is(.monte, .baisse) .mar-n > * {
+  animation: marx 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) 0.12s both;
+}
+#mar:is(.monte, .baisse) .mar-n > .mar-g {
+  animation-delay: 0.22s;
+}
+#mar:is(.monte, .baisse) .mar-n > .mar-l {
+  animation-delay: 0.3s;
+}
+#mar.baisse {
+  pointer-events: none;
+}
+#mar.baisse .mar-e {
+  animation: mard 0.38s cubic-bezier(0.5, 0, 0.8, 0.45) both;
+}
+#mar.baisse .mar-h {
+  animation: maro 0.32s ease-in both reverse;
+}
+@keyframes marv {
+  to {
+    transform: translate3d(-384px, 0, 0);
+  }
+}
+@keyframes marb {
+  0%,
+  100% {
+    transform: scale(0.72);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+@keyframes mark {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+@keyframes marn {
+  0%,
+  100% {
+    transform: translate3d(-14px, 2px, 0);
+  }
+  50% {
+    transform: translate3d(16px, -4px, 0);
+  }
+}
+@keyframes maru {
+  0% {
+    transform: translate3d(0, 60px, 0);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(5px, -110px, 0);
+    opacity: 0;
+  }
+}
+@keyframes marm {
+  from {
+    transform: translate3d(0, 102%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes mard {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate3d(0, 102%, 0);
+  }
+}
+@keyframes maro {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes marx {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+}
+/* la pause gèle toutes les animations (.pzon, pause.js), sauf celles de la marée */
+.pzon #mar,
+.pzon #mar *,
+.pzon #mar *::before,
+.pzon #mar *::after {
+  animation-play-state: running !important;
+}
+/* les boutons du jeu posés sous la plaquette (Solitaire) laissent la place à l'eau */
+body.maron .sobt {
+  visibility: hidden;
+}

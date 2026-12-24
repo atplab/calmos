@@ -4,6 +4,15 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-24", "c", "🌊", "En pause, la marée monte sur ton jeu : Reprendre et les autres boutons sont pleins et faciles à lire, le jour comme la nuit.", "Jeux"],
+    ["2026-12-24", "c", "🐚", "Règles, bienvenue et autres fenêtres : la marée monte aussi derrière elles, et leurs textes se lisent sur un fond plein.", "Navigation"],
+    ["2026-12-24", "c", "🐟", "La barre du bas est une vague : elle glisse sous l’onglet que tu ouvres, et ondule doucement de temps en temps.", "Navigation"],
+    ["2026-12-24", "c", "👥", "Code multijoueur : une fenêtre plus claire, et deux petits joueurs sur le bouton à la place de la clé.", "Jeux"],
+    ["2026-12-24", "c", "💌", "Jeux de mots : chaque jeu a son décor dans le lobby, le moulin aux lettres, les mots sous la neige, l’igloo de glace et la poste des lettres.", "Jeux"],
+    ["2026-12-24", "c", "🧊", "Jeux de blocs : dans le lobby, les boutons sont des cubes brillants, et Jouer s’écrit bloc par bloc.", "Jeux"],
+    ["2026-12-24", "c", "🪸", "Douze jeux, de 2048 aux Échecs, se jouent maintenant dans l’eau du récif, sur une plaquette nacrée le jour et bleu nuit la nuit.", "Jeux"],
+    ["2026-12-24", "c", "🏮", "Mémoire, Labyrinthe, Déménagement, Coloriage et Méditation ont chacun leur décor : lanternes, petit renard, nouvelle maison, jardin à colorier et Zeni sur le lac.", "Jeux"],
+    ["2026-12-24", "c", "🫧", "Réglages et notifications : de l’eau, des bulles et des textes plus faciles à lire.", "Réglages"],
     ["2026-12-24", "f", "🐟", "Aquarium : quand tu choisis le nom d’un poisson, la fiche glisse en douceur au-dessus du clavier, sans sauter ni se vider.", "Aquariums"],
     ["2026-12-24", "f", "🗝️", "Un achat payé qui tarde à arriver est maintenant livré tout seul, et Calmos te dit pourquoi il attend.", "Boutique"],
     ["2026-12-24", "n", "🎵", "Aide les poissons a sa musique : une pour chaque jeu, douce, avec de vrais instruments. Elle commence dès le lobby, et tu peux aussi l’écouter dans le lecteur de musique.", "Jeux"],

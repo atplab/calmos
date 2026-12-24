@@ -278,7 +278,7 @@ function pTeconta(e) {
               .filter((e) => 4 & t.compareDocumentPosition(e))
               .reduce((e, t) => e + (t.offsetHeight || 0) + 6, 0)
           : 0,
-        i = Math.max(200, innerHeight - a - o - 22);
+        i = Math.max(200, innerHeight - a - o - 22 - (document.body.dataset.rcf ? 16 : 0));
       ((G = Math.max(14, Math.floor(Math.min(e / s, i / n)))),
         (V.width = s * G * F),
         (V.height = n * G * F),
@@ -317,7 +317,7 @@ function pTeconta(e) {
         o.fill(),
         (o.fillStyle = c),
         o.fill(),
-        (o.strokeStyle = "rgba(255,255,255,.38)"),
+        (o.strokeStyle = RCF.clair() ? "rgba(11,47,74,.5)" : "rgba(255,255,255,.38)"),
         (o.lineWidth = 0.04 * n),
         o.stroke(),
         TX &&
@@ -572,12 +572,21 @@ function pTeconta(e) {
     (act.ttPause = () => {
       if (M || L) return;
       T = !T;
-      const e = $("#ttov");
+      const g = "g" === K();
       T
-        ? ((e.hidden = !1),
-          (e.innerHTML = `<div><b>Pause</b><p>Les flocons attendent.</p>${PC ? TCH() : ""}<button class="btn" data-a="ttPause">Reprendre</button><button class="btn alt" data-a="ttCtl" data-v="${"g" === K() ? "b" : "g"}">${PC ? ("g" === K() ? "Afficher les boutons" : "Cacher les boutons") : "g" === K() ? "Jouer avec les boutons" : "Jouer au doigt seulement"}</button></div>`),
-          requestAnimationFrame(() => e.classList.add("on")))
-        : me();
+        ? MAR.ouvrir({
+            sous: "Les flocons attendent.",
+            extra: PC ? TCH() : "",
+            b: [
+              ["Reprendre", () => T && act.ttPause()],
+              [
+                PC ? (g ? "Afficher les boutons" : "Cacher les boutons") : g ? "Jouer avec les boutons" : "Jouer au doigt seulement",
+                () => act.ttCtl(g ? "b" : "g"),
+                g || PC ? "boutons" : "doigt",
+              ],
+            ],
+          })
+        : MAR.fermer();
     }),
     (act.ttCont = () => {
       if (L && spend(1)) {
@@ -859,7 +868,7 @@ function pTeconta(e) {
           const t = G * F;
           (j.setTransform(1, 0, 0, 1, 0, 0),
             j.clearRect(0, 0, V.width, V.height),
-            (j.fillStyle = "rgba(255,255,255,.12)"),
+            (j.fillStyle = RCF.clair() ? "rgba(11,47,74,.2)" : "rgba(255,255,255,.12)"),
             j.beginPath());
           for (let e = 1; e < s; e++)
             for (let a = 1; a < n; a++)
@@ -934,6 +943,15 @@ function pTeconta(e) {
                 a >= 0 && j.drawImage(J(p.k, G), e * t, a * t, t, t);
               }),
               (j.globalAlpha = 1),
+              /* plaquette du Récif : l'ombre de la pièce en pointillés, lisible sur le puits clair comme la nuit */
+              document.body.dataset.rcf &&
+                ((j.strokeStyle = RCF.clair() ? "rgba(11,47,74,.55)" : "rgba(255,255,255,.5)"),
+                (j.lineWidth = 0.06 * t),
+                j.setLineDash([0.14 * t, 0.13 * t]),
+                _(p.k, p.r, p.x, a).forEach(([e, a]) => {
+                  a >= 0 && (j.beginPath(), j.roundRect(e * t + 0.1 * t, a * t + 0.1 * t, 0.8 * t, 0.8 * t, 0.24 * t), j.stroke());
+                }),
+                j.setLineDash([])),
               D &&
                 D.k === p.k &&
                 ((j.strokeStyle = "#ffd34d"),

@@ -52,8 +52,15 @@
   };
   const B = (a, v, i, t, k, x) =>
     `<button class="vzb${x ? " " + x : ""}" style="--k:${k}" data-a="${a}"${v != null ? ` data-v="${v}"` : ""}><i>${i}</i><span>${t}</span></button>`;
+  /* boutons en cubes (blocs-cubes.css), sauf en mode Noël et pendant les fêtes : l'icône du jeu au-dessus de son nom, et
+     Jouer écrit avec un cube par lettre */
+  const cubes = () => !RCF.noel();
+  const jouer = () =>
+    cubes()
+      ? `<span class="blj" role="img" aria-label="${T("Jouer")}">${[...T("Jouer").toUpperCase()].map((c) => `<b aria-hidden="true"><span>${c}</span></b>`).join("")}</span>`
+      : "Jouer";
   const frame = (id, mid, bt) =>
-    `<div class="vzf hub blf" data-g="${id}"><div class="vzfelt"></div><div class="vztp">${bk("home")}<div class="vzti"><b>Jeux de blocs</b><small>L’atelier des blocs</small></div><div class="chip">🫧 ${FLX()}</div></div><div class="cgsw blsw" role="tablist">${BG.map((k) => `<button role="tab" data-a="blSel" data-v="${k}" aria-selected="${k === id}">${lk(k) ? SV.k : ""}${G(k).n}</button>`).join("")}</div><div class="vzmid">${mid}</div><div class="vzbt">${bt}</div></div>`;
+    `<div class="vzf hub blf${cubes() ? " blcu" : ""}" data-g="${id}"><div class="vzfelt"></div><div class="vztp">${bk("home")}<div class="vzti"><b>Jeux de blocs</b><small>L’atelier des blocs</small></div><div class="chip">🫧 ${FLX()}</div></div><div class="cgsw blsw" role="tablist">${BG.map((k) => `<button role="tab" data-a="blSel" data-v="${k}" aria-selected="${k === id}">${lk(k) ? SV.k : ""}${cubes() ? `<i>${ico(k)}</i><span>${G(k).n}</span>` : G(k).n}</button>`).join("")}</div><div class="vzmid">${mid}</div><div class="vzbt">${bt}</div></div>`;
   const mid = (id) => {
     const g = G(id);
     return `<div class="vzst"><div class="blart">${ico(id)}</div><div class="vzname">${g.n}</div><p class="vzsub">${g.t || ""}</p></div>`;
@@ -105,7 +112,7 @@
       ib = inf && inf.querySelector("[data-a=infBd]"),
       it = ((inf && inf.querySelector(".rcx-t span")) || {}).textContent || "",
       il = ((inf && inf.querySelector(".rcx-t small")) || {}).textContent || "";
-    const bt = `<div class="vzhl">${LV ? B("blLv", null, SV.l, "Niveaux", "#6fb7ff") : ""}${B("blRu", null, SV.r, "Règles", "#ffd36a")}</div><div class="vzcn"><button class="vzbig" data-a="play" data-v="${go.dataset.v}">Jouer<small>${lvB}</small></button>${ig ? `<button class="vzpill" data-a="infGo" data-v="${ig.dataset.v}">Infini<small>${it}</small></button>` : inf ? `<button class="vzpill" disabled>Infini<small>${it || il}</small></button>` : ""}</div><div class="vzhr">${"tetris" === id ? B("blCt", null, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>', "Commandes", "#9be3a0") : ""}${ib ? B("infBd", ib.dataset.v, SV.c, "Classement", "#ff9a6b") : ""}</div>`;
+    const bt = `<div class="vzhl">${LV ? B("blLv", null, SV.l, "Niveaux", "#6fb7ff") : ""}${B("blRu", null, SV.r, "Règles", "#ffd36a")}</div><div class="vzcn"><button class="vzbig" data-a="play" data-v="${go.dataset.v}">${jouer()}<small>${lvB}</small></button>${ig ? `<button class="vzpill" data-a="infGo" data-v="${ig.dataset.v}">Infini<small>${it}</small></button>` : inf ? `<button class="vzpill" disabled>Infini<small>${it || il}</small></button>` : ""}</div><div class="vzhr">${"tetris" === id ? B("blCt", null, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>', "Commandes", "#9be3a0") : ""}${ib ? B("infBd", ib.dataset.v, SV.c, "Classement", "#ff9a6b") : ""}</div>`;
     if (old) app.replaceChildren(old);
     put(id, frame(id, mid(id), bt));
     app.dataset.hub = id;
