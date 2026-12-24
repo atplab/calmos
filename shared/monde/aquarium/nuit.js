@@ -23,9 +23,9 @@ const AQNUIT = (() => {
   const pal = (w) => P[w] || P.lagon;
   const L = 0.8, K = 1.25; /* force de la lune ; pixels de toile par pixel d'écran */
 
-  /* eau sale et filtre plein, vus la nuit : les teintes de .aq3t (scene-3d.css) multipliées par le voile du monde */
+  /* eau sale, vue la nuit : les teintes de .aq3t (scene-3d.css) multipliées par le voile du monde */
   const fois = (a, h) => `rgb(${a.map((x, i) => Math.round((x * parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16)) / 255)).join()})`;
-  const sale = (v) => [[150, 132, 84], [100, 84, 50], [92, 168, 52], [34, 102, 42]].map((c, i) => `--sn${i + 1}:${fois(c, v[i % 2 ? 3 : 1])}`).join(";");
+  const sale = (v) => [[150, 132, 84], [100, 84, 50]].map((c, i) => `--sn${i + 1}:${fois(c, v[i % 2 ? 3 : 1])}`).join(";");
 
   const css = document.createElement("style");
   css.textContent =

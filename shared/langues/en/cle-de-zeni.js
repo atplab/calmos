@@ -27,6 +27,6 @@ Object.assign(LANGUES.en.mots, {
   "Chaque nouveau palier ouvre un décor et t’offre des bulles. Certains t’offrent aussi une tenue, ou ouvrent une plante pour ton jardin.": "Each new tier opens one more decoration and gives you bubbles. Some also give you an outfit, or open a plant for your garden.",
   "Tu as atteint tous les paliers": "You’ve reached every tier", "Tout s’ouvre dès l’achat, sans attendre.": "Everything opens right away, no waiting.",
   "Palier": "Tier", "Pour monter de palier": "How to climb tiers", "Voir avant": "See previous", "Voir la suite": "See more",
-  "Chaque bulle dépensée dans ton aquarium te fait avancer. Nourrir tes poissons, laver la vitre et réparer le filtre aussi.": "Every bubble you spend in your aquarium moves you forward. So does feeding your fish, cleaning the glass and fixing the filter.",
+  "Chaque bulle dépensée dans ton aquarium te fait avancer. Nourrir tes poissons et laver la vitre aussi.": "Every bubble you spend in your aquarium moves you forward. So does feeding your fish and cleaning the glass.",
   "Nouveau dans ta boutique": "New in your shop", "Voir dans la boutique": "See in the shop", "Décor spécial": "Special decoration", "Aquarium à acheter": "Aquarium to buy",
 });

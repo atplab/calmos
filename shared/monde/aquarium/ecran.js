@@ -82,7 +82,7 @@ function tankHTML(e) {
     o = aqGain(e, s).g,
     i = Object.fromEntries(s.map((e, t) => [e.id, o[t]])),
     r = aqNames(e);
-  return `<div class="tank${aqEd ? " ed" : ""}" id="tank" style="--w1:${t.c1};--w2:${t.c2};--dt:${aqLv(e, a).dt.toFixed(3)};--gr:${aqLv(e, a).gr.toFixed(3)};${aqSkyStyle(a)}" data-ph="${aqSky(a).ph}" data-w="${e.w}" data-late="${aqMt(e, a).late ? 1 : 0}" data-dirty="${aqLv(e, a).dt > 0.01 ? 1 : 0}"><div class="skn" aria-hidden="true"></div>${"noel" === e.w ? XMBG : ""}<div class="rays"></div><div class="sky" aria-hidden="true"><div class="stars">${[
+  return `<div class="tank${aqEd ? " ed" : ""}" id="tank" style="--w1:${t.c1};--w2:${t.c2};--dt:${aqLv(e, a).dt.toFixed(3)};${aqSkyStyle(a)}" data-ph="${aqSky(a).ph}" data-w="${e.w}" data-late="${aqMt(e, a).late ? 1 : 0}" data-dirty="${aqLv(e, a).dt > 0.01 ? 1 : 0}"><div class="skn" aria-hidden="true"></div>${"noel" === e.w ? XMBG : ""}<div class="rays"></div><div class="sky" aria-hidden="true"><div class="stars">${[
     [11, 8],
     [26, 22],
     [38, 5],
@@ -148,19 +148,15 @@ function aqPanel0() {
     }
 }
 const AQI = {
-  f: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5v7M12 8.5v7M15.5 8.5v7"/>',
   w: '<path d="M12 3c3.6 4.6 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.4-6.4 6-11Z"/>',
 };
 const aqRow = (e, t, a) =>
   `<div class="ai aqm" id="aqm-${e}"><div class="ap sq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AQI[e]}</svg></div><div class="atx"><b>${t}</b><small id="aqm-${e}t"></small><div class="aqm-bar"><i id="aqm-${e}b"></i></div></div><button class="sb" data-a="aqclean" data-v="${e}">${a}</button></div>`;
 const aqCareHTML = () =>
-  '<p class="aqc">Nettoie le filtre tous les 4 jours et change l’eau chaque semaine : l’eau se trouble avec le filtre et verdit avec le temps. Sans entretien, les poissons ne donnent plus de bulles.</p>' +
-  aqRow("f", "Filtre", "Nettoyer") +
   aqRow("w", "Eau", "Changer");
 function aqCare(e, t = Date.now()) {
   const a = aqMt(e, t);
   [
-    ["f", a.f, FILT, "Dans ", "À nettoyer maintenant"],
     ["w", a.w, WAT, "Dans ", "À changer maintenant"],
   ].forEach(([e, t, a, s, n]) => {
     const o = $("#aqm-" + e);
@@ -228,13 +224,12 @@ function aqStatus() {
       e: i ? "sale" : s.length || n ? "pret" : a.length ? "attente" : "vide",
       r,
       g: s.length ? aqGain(e, s).g.reduce((e, t) => e + t, 0) : 0,
-      f: M.f,
       w: M.w,
     });
   }
   const c = $("#aqc");
   aqTx(c, a.length + " / " + aqMaxF());
-  ($("#aqm-f") && aqCare(e, t), aqDot(0));
+  ($("#aqm-w") && aqCare(e, t), aqDot(0));
 }
 function aquaRefresh() {
   const e = $("#tank");

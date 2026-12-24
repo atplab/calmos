@@ -1,0 +1,390 @@
+/* Bons voisins (games/bons-voisins/jeu.js). Fond, haut de page et boutons du bas : shared/salons/aide-les-poissons/jeux.css.
+   La scène est en unités : 1u = var(--u), calculé par mesure(). */
+.vsnj {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  margin: 8px -18px 12px;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.vsns {
+  --u: 1px;
+  position: relative;
+}
+.vsno {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* case verte : elle plaît au poisson choisi ; « vise » : sous le doigt, en clair, sans dire si elle lui plaît */
+.vsnq {
+  position: absolute;
+  box-sizing: border-box;
+  left: calc(var(--u) * (var(--x) + 2.5));
+  top: calc(var(--u) * (var(--y) + 2.5));
+  width: calc(var(--u) * (var(--z) - 5));
+  height: calc(var(--u) * (var(--z) - 5));
+  border-radius: calc(var(--u) * 16);
+  background: #8ff0d8;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+.vsnq::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * 3);
+  border: 2.4px dashed #0f7f6c;
+  border-radius: calc(var(--u) * 13);
+}
+.vsnq.on,
+.vsnq.aide {
+  opacity: 0.92;
+}
+.vsnq.vise {
+  opacity: 1;
+}
+.vsnq.vise:not(.on) {
+  background: rgba(255, 255, 255, 0.34);
+}
+.vsnq.vise:not(.on)::before {
+  border-color: #fff;
+}
+.vsnq.vise::before {
+  border-style: solid;
+}
+.vsncs {
+  position: absolute;
+  left: calc(var(--u) * var(--x));
+  top: calc(var(--u) * var(--y));
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+}
+.apj button.vsnk {
+  position: absolute;
+  left: calc(var(--u) * var(--x));
+  top: calc(var(--u) * var(--y));
+  width: calc(var(--u) * var(--z));
+  height: calc(var(--u) * var(--z));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--u) * 17);
+  background: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* cartes : une par pièce à placer, toujours à la même place */
+.apj button.vsnc {
+  position: absolute;
+  box-sizing: border-box;
+  left: calc(var(--u) * var(--x));
+  top: calc(var(--u) * var(--y));
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  margin: 0;
+  padding: 0 calc(var(--u) * 14) 0 calc(var(--u) * var(--g));
+  border: 0;
+  border-radius: calc(var(--u) * 19);
+  background: linear-gradient(#fff, #e3f0f7);
+  box-shadow: 0 4px 0 #a9cbdb;
+  color: #143a59;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.apj button.vsnc.co {
+  padding-right: calc(var(--u) * 5);
+}
+.vsnc > span {
+  flex: 1;
+  min-width: 0;
+}
+.vsnc b,
+.vsnc small {
+  display: block;
+  font: 900 calc(var(--u) * 15.5) / 1.18 "Nunito Sans", system-ui, sans-serif;
+}
+.vsnc b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.vsnc small {
+  margin-top: calc(var(--u) * 2);
+  font-size: calc(var(--u) * 13.5);
+  font-weight: 800;
+  color: #2b5472;
+  opacity: 1;
+}
+.vsnc.co b {
+  padding-right: calc(var(--u) * 17);
+  font-size: calc(var(--u) * 14);
+}
+.vsnc.co small {
+  margin-top: calc(var(--u) * 1);
+  font-size: calc(var(--u) * 12.5);
+  line-height: 1.12;
+}
+/* sur deux colonnes, un long nom passe à la ligne : jamais coupé */
+.vsnc.co b {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.1;
+}
+/* petit écran : les textes ne descendent pas sous une taille lisible */
+.vsn.vsnpt .vsnc b {
+  font-size: max(11px, calc(var(--u) * 14));
+  line-height: 1.04;
+}
+.vsn.vsnpt .vsnc small {
+  font-size: max(11px, calc(var(--u) * 12.5));
+  line-height: 1.08;
+  margin-top: 0;
+}
+.apj button.vsnc.long b,
+.vsn.vsnpt .vsnc.long b {
+  font-size: max(11px, calc(var(--u) * 12));
+}
+.vsnc small.non {
+  color: #a33a35;
+}
+.vsnt {
+  display: inline-block;
+  width: calc(var(--u) * 21);
+  height: calc(var(--u) * 21);
+  margin: calc(var(--u) * -5) 0 calc(var(--u) * -5) calc(var(--u) * 5);
+  vertical-align: middle;
+  overflow: visible;
+}
+.apj button.vsnc.sel {
+  background: #0f7f83;
+  box-shadow: 0 4px 0 #0a565c;
+  color: #fff;
+}
+.vsnc.sel small,
+.vsnc.sel small.non {
+  color: #e6fbfa;
+}
+/* parti dans le bassin : il reste son ombre */
+.vsng {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--u) * var(--g));
+  height: 100%;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+}
+.vsng svg {
+  display: block;
+  width: 86%;
+  height: 86%;
+  filter: brightness(0);
+  opacity: 0.16;
+  overflow: visible;
+}
+.vsnc.loin .vsng {
+  visibility: visible;
+}
+.vsnk0 {
+  position: absolute;
+  right: calc(var(--u) * 13);
+  top: calc(50% - var(--u) * 12);
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 24);
+  visibility: hidden;
+}
+.vsnc.co .vsnk0 {
+  right: calc(var(--u) * 6);
+  top: calc(var(--u) * 6);
+  width: calc(var(--u) * 18);
+  height: calc(var(--u) * 18);
+}
+.vsnc.ok .vsnk0 {
+  visibility: visible;
+}
+.vsnv {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+.vsnv .vsnc {
+  pointer-events: auto;
+}
+/* décor déjà posé, et bulles qu'il lâche */
+.vsnf {
+  position: absolute;
+  left: calc(var(--u) * var(--x));
+  top: calc(var(--u) * var(--y));
+  width: calc(var(--u) * var(--z));
+  height: calc(var(--u) * var(--z));
+  transform-origin: 50% 86%;
+  will-change: transform;
+  pointer-events: none;
+}
+.vsnf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.vsnd.pied {
+  transform-origin: 50% 86%;
+}
+.vsnb {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 12);
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.vsnb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* une pièce : de sa carte à sa case, le même dessin */
+.vsnp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--u) * var(--z) * var(--l));
+  height: calc(var(--u) * var(--z));
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.vsnd,
+.vsnn {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+.vsnn {
+  animation: fmyn 3.4s ease-in-out infinite alternate;
+}
+.vsnn.fixe {
+  animation: none;
+}
+.vsnp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.vsnh {
+  position: absolute;
+  right: calc(var(--u) * var(--z) * 0.04);
+  top: calc(var(--u) * var(--z) * 0.06);
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 24);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.25s ease;
+}
+.vsnh.on {
+  opacity: 1;
+}
+.vsne {
+  position: absolute;
+  z-index: 6;
+  left: calc(var(--u) * var(--x, 0));
+  top: calc(var(--u) * var(--y, 0));
+  transform: translate(-50%, 0);
+  padding: 4px 13px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(3, 40, 60, 0.35);
+  color: #143a59;
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.vsne.on {
+  opacity: 1;
+}
+.vsn .vsnm {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  top: 70px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 40px);
+  box-sizing: border-box;
+  min-height: 0;
+  margin: 0;
+  padding: 7px 16px;
+  border-radius: 18px;
+  background: #fbfeff;
+  box-shadow: 0 3px 0 #a9cbdb, 0 6px 14px rgba(3, 40, 60, 0.28);
+  color: #143a59;
+  font: 800 14.5px/1.25 "Nunito Sans", system-ui, sans-serif;
+  text-align: center;
+  text-shadow: none;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.vsn .vsnm.on {
+  opacity: 1;
+}
+.vsn .apjgs {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding-bottom: 22px;
+}
+.vsnvw {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 2px auto 0;
+  overflow: visible;
+}
+.vsnvw * {
+  animation: none !important;
+}
+/* pendant une leçon, la carte de Zeni couvre le haut : le bassin reste en dessous */
+.vsn.lec .vsnj {
+  align-items: end;
+}
+@media (max-width: 350px) {
+  .vsnj {
+    margin: 6px -10px 10px;
+  }
+}
+@media (max-height: 620px) {
+  .vsn .apjgs {
+    padding-bottom: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vsnn {
+    animation: none;
+  }
+}

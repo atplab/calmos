@@ -14,6 +14,9 @@ const RWD = {
   quiz: 1,
   cherche: 5,
   cuisine: 4,
+  tuyaux: 3,
+  familles: 3,
+  voisins: 3,
 };
 const rw = (e, t) => {
   let a = RWD[e] || 5;

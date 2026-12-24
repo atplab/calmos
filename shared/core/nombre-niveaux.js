@@ -19,7 +19,10 @@ const NLS = {
   tetris: 66,
   brick: 50,
   planetes: 60,
+  tuyaux: 60, // écrits d'avance ; ensuite créés par le jeu, à l'infini (INF1)
+  familles: 60,
+  voisins: 60,
 };
-const INF1 = { cherche: 1, nono: 1, brick: 1, mots: 1, ana: 1, caches: 1, croises: 1, phrase: 1, flow: 1 };
+const INF1 = { cherche: 1, nono: 1, brick: 1, mots: 1, ana: 1, caches: 1, croises: 1, phrase: 1, flow: 1, tuyaux: 1, familles: 1, voisins: 1 };
 const nl = (e) =>
   "planetes" === e && "noel" === plMdS() ? 20 : ("sudoku" === e && sdInf()) || INF1[e] ? 1e9 : "caches" === e && caOn() ? CANL : NLS[e] || 8;

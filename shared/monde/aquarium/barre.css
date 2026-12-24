@@ -1,7 +1,7 @@
 /* Barre du bas de l'aquarium (barre.js), maquette « 2A1 Mer peinte ». Couleurs --aqf, --aqo, --aqt : cle-de-zeni.css ; --aqv : pancarte.css.
    Tailles d'après 384 px de large (son téléphone), un peu plus serrées à 360 px et plus larges sur tablette et ordinateur. */
 .aqbar.aqdock {
-  --aqc: #dcebf3; /* fond creux du bloc repas et filtre */
+  --aqc: #dcebf3; /* fond creux du repas */
   --aql: #c3dbe7; /* traits fins, fond des jauges */
   --aqco: clamp(44px, 14.2vw, 74px); /* largeur d'un bouton */
   bottom: calc(99px + var(--nb, 0px));
@@ -49,12 +49,11 @@ body[data-tx="n"] .aqbar.aqdock {
 .aqdock button:active .aqob {
   transform: scale(0.93);
 }
-/* ---------- repas et filtre, dans le même creux ---------- */
+/* ---------- repas, dans son creux ---------- */
 .aqbac {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(46px, 13.5vw, 56px);
   min-width: 0;
-  margin-right: 2px;
+  margin-right: 4px;
   border-radius: 17px;
   background: var(--aqc);
 }
@@ -122,7 +121,7 @@ body[data-tx="n"] .aqbar.aqdock {
   color: #fff;
   box-shadow: 0 3px 0 #135c28;
 }
-.aqdock :is(.aqrep[data-e="sale"], .aqfl[data-u="1"]) {
+.aqdock .aqrep[data-e="sale"] {
   background: #0f7f83;
   color: #fff;
   box-shadow: 0 3px 0 #0a565c;
@@ -146,7 +145,7 @@ body[data-tx="n"] .aqbar.aqdock {
   vertical-align: -0.08em;
   background: radial-gradient(circle at 35% 30%, #fff 0 14%, #d9f7ff 32%, #86d3ea 80%);
 }
-/* ---------- filtre, boutique, inventaire, jardin ---------- */
+/* ---------- boutique, inventaire, jardin ---------- */
 .aqdock .aqdk {
   display: flex;
   flex-direction: column;
@@ -165,20 +164,6 @@ body[data-tx="n"] .aqbar.aqdock {
   letter-spacing: -0.01em;
   text-align: center;
   white-space: nowrap;
-}
-.aqdock .aqfl {
-  border-left: 2px solid #fff;
-  border-radius: 17px;
-}
-body[data-tx="n"] .aqdock .aqfl {
-  border-left-color: #0b2947;
-}
-.aqfl .aqob svg {
-  width: 36px;
-  height: 36px;
-}
-.aqdock .aqfl[data-u="0.5"] {
-  box-shadow: inset 0 0 0 2px var(--aqv);
 }
 /* « Bêta » : étiquette de jardinier piquée dans le pot */
 .aqdk .jdbeta {

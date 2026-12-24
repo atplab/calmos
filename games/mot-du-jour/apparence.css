@@ -504,11 +504,6 @@ h2.s {
   background:
     linear-gradient(
       180deg,
-      rgba(92, 168, 52, calc(var(--gr, 0) * 0.5)),
-      rgba(34, 102, 42, calc(var(--gr, 0) * 0.72))
-    ),
-    linear-gradient(
-      180deg,
       rgba(150, 132, 84, calc(var(--dt, 0) * 0.34)),
       rgba(100, 84, 50, calc(var(--dt, 0) * 0.5))
     ),
@@ -518,9 +513,7 @@ h2.s {
     0 12px 30px rgba(10, 10, 50, 0.4);
   margin-bottom: 16px;
   isolation: isolate;
-  transition:
-    --dt 1.8s ease-out,
-    --gr 1.8s ease-out;
+  transition: --dt 1.8s ease-out;
 }
 .tank .rays {
   position: absolute;

@@ -136,11 +136,6 @@
   inherits: true;
   initial-value: 0;
 }
-@property --gr {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
 .aqm-haze {
   position: absolute;
   inset: 0;

@@ -1,0 +1,256 @@
+/* Réunis les familles (games/reunis-les-familles/jeu.js). Fond, haut de page et boutons du bas :
+   shared/salons/aide-les-poissons/jeux.css. La scène est en unités : 1u = var(--u), calculé par mesure(). */
+.fmyj {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  margin: 0 -18px;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.fmys {
+  --u: 1px;
+  position: relative;
+}
+.fmyo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.fmyo.dv {
+  will-change: transform;
+}
+.fmyl,
+.fmyc {
+  position: absolute;
+  left: calc(var(--u) * (var(--x) - 5));
+  top: calc(var(--u) * (var(--y) - 9));
+  width: calc(var(--u) * (var(--w) + 10));
+  height: calc(var(--u) * 208);
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.22s ease;
+}
+.fmyl.on {
+  opacity: 1;
+}
+.fmyl svg,
+.fmyc svg,
+.fmyn svg {
+  display: block;
+  overflow: visible;
+}
+.fmyp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.fmyn,
+.fmyd {
+  width: 100%;
+  height: 100%;
+}
+.fmyn {
+  position: relative;
+  will-change: transform;
+  animation: fmyn 3.4s ease-in-out infinite alternate;
+}
+.fmyd svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes fmyn {
+  from {
+    transform: translateY(-2%);
+  }
+  to {
+    transform: translateY(3%);
+  }
+}
+.fmyq,
+.fmyz {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--u) * 38);
+  height: calc(var(--u) * 38);
+  margin: calc(var(--u) * -19);
+  will-change: transform, opacity;
+}
+.fmyz {
+  width: calc(var(--u) * 80);
+  height: calc(var(--u) * 80);
+  margin: calc(var(--u) * -40);
+  opacity: 0;
+}
+.fmyq svg,
+.fmyz svg {
+  width: 100%;
+  height: 100%;
+}
+.fmyc {
+  left: calc(var(--u) * var(--x));
+  top: calc(var(--u) * (var(--y) - 26));
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * 60);
+  will-change: transform, opacity;
+  transition: none;
+}
+.fmybs {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+.apj button.fmyb {
+  pointer-events: auto;
+  position: absolute;
+  left: calc(var(--u) * (var(--x) - 5));
+  top: calc(var(--u) * (var(--y) - 40));
+  width: calc(var(--u) * (var(--w) + 10));
+  height: calc(var(--u) * 246);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--u) * 24);
+  background: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fmye {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--u) * var(--x, 0));
+  top: calc(var(--u) * var(--y, 0));
+  transform: translate(-50%, 0);
+  padding: 4px 13px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(3, 40, 60, 0.35);
+  color: #b8412c;
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.fmye.on {
+  opacity: 1;
+}
+.fmym,
+.fmy .apjgs {
+  will-change: transform;
+}
+.fmym {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  box-sizing: border-box;
+  width: min(100%, 348px);
+  height: 62px;
+  margin: 6px auto 16px;
+  padding: 0 8px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 22px;
+  background: linear-gradient(#fff, #e3f0f7);
+  box-shadow: 0 4px 0 #a9cbdb;
+  color: #143a59;
+}
+.fmyi {
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+.fmy .fmym p {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: #143a59;
+  text-align: left;
+  text-shadow: none;
+}
+.fmym b,
+.fmym p span {
+  display: block;
+  font: 900 15.5px/1.2 "Nunito Sans", system-ui, sans-serif;
+}
+.fmym p span {
+  margin-top: 2px;
+  color: #2b5472;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.apj button.fmyr {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #dcebf3;
+  display: grid;
+  place-items: center;
+}
+.fmy .apjgs {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding-bottom: 22px;
+}
+.fmy button.apjg {
+  max-width: 124px;
+}
+.fmyvw {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 2px auto 0;
+  overflow: visible;
+}
+.fmyvw * {
+  animation: none !important;
+}
+/* pendant une leçon, la carte de Zeni couvre le haut : les bocaux restent en dessous */
+.fmy.lec .fmyj {
+  align-items: end;
+}
+@media (max-width: 350px) {
+  .fmy .apjti b {
+    font-size: 13px;
+  }
+  .fmyj {
+    margin: 0 -10px;
+  }
+}
+@media (max-height: 620px) {
+  .fmym {
+    height: 54px;
+    margin-bottom: 12px;
+  }
+  .fmy .apjgs {
+    padding-bottom: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fmyn {
+    animation: none;
+  }
+}

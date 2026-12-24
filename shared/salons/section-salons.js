@@ -1,5 +1,6 @@
 (() => {
   /* Section « Lobbies » de la page jeux : les salons regroupant plusieurs jeux */ const L = [
+    "aidepoissons",
     "jeuxmots",
     "jeuxblocs",
     "jeuxrefl",

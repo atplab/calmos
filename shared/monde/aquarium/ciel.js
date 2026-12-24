@@ -95,7 +95,6 @@ const aqVars = (e, t, a = Date.now()) => {
   (Object.entries(aqSkyV(n)).forEach(([t, a]) => v(t, a)),
     d("ph", n.ph),
     v("--dt", s.dt.toFixed(3)),
-    v("--gr", s.gr.toFixed(3)),
     d("late", s.late ? "1" : "0"),
     d("dirty", s.dt > 0.01 ? "1" : "0"));
 };

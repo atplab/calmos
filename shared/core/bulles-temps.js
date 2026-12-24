@@ -3,6 +3,8 @@
 // première partie du jour : ×2 pendant 15 min, plafond 240 ; clé bt:j = {d jour, t début})
 // et sont données à la victoire, puis remises à zéro.
 // - jeux à niveaux génériques (frame/win) : comptés ici, versés par win() ;
+// - jeux à niveaux avec leur propre page (sans frame, mais avec win) : mettre data-temps sur la page, le reste est pareil
+//   (les trois jeux d’Aide les poissons) ;
 // - jeux à boucle propre (arcade, Galacfish, Boule de neige) : BTPS.tic(cle, dt) dans la boucle ;
 // - jeux de la Salle de jeux : BTPS.suivre(() => cle ou "") ;
 // puis BTPS.verser(cle, id) à la victoire (crédite et affiche « ⏱️ +N bulles de temps »).
@@ -45,7 +47,7 @@ const BTPS = (() => {
     if (!actif()) return;
     let on = 0;
     try {
-      on = playing && !daily && !INFG && document.querySelector("#app .play");
+      on = playing && !daily && !INFG && document.querySelector("#app .play, #app [data-temps]");
     } catch (e) {}
     if (!on) ((k = ""), (s = 0));
     else {

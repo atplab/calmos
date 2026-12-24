@@ -15,7 +15,7 @@
     D0 = 142;
   const pret = () => {
     const t = document.querySelector("#tank");
-    return t && typeof AQ3 !== "undefined" && AQ3.monde && AQ3.K && AQ3.K.nageur && AQ3.anim && !document.hidden && !t.classList.contains("ed") && !t.classList.contains("a3sale") && !document.body.classList.contains("calm") && !t.closest(".gdn") && !document.querySelector("#aqsh.open, #aqpp") ? t : null;
+    return t && typeof AQ3 !== "undefined" && AQ3.monde && AQ3.K && AQ3.K.nageur && AQ3.anim && !document.hidden && !t.classList.contains("ed") && !t.classList.contains("a3sale") && !document.body.classList.contains("calm") && !t.closest(".gdn") && !document.querySelector("#aqsh.open") ? t : null;
   };
   const libre = (f) => f && f.g && f.g.parent && AQ3.K.nageur(f) && !f.vis && !f.mange && !(f.mode && f.mode !== "go") && !f.rest && !(f.pause > 0) && !(f.busy > 0) && !(f.roll > 0) && !(f.decoOn && f.decoOn());
   /* hauteur et longueur du poisson (unités du monde), mesurées une fois sur ses pièces pleines (ni lueurs ni étiquettes) */

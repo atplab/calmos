@@ -1,9 +1,8 @@
-const FILT = 6048e5;
 const WAT = 2592e5;
 const aqMt = (e, t = Date.now()) => {
-  const a = Math.min(e.fc, t) + FILT - t,
-    s = Math.min(e.wc, t) + WAT - t;
-  return { f: a, w: s, late: s <= 0, slow: a <= 0 };
+  /* v2091 : plus de filtre. Le champ fc reste écrit dans les données : une version d’avant sur un autre appareil le lit encore */
+  const s = Math.min(e.wc, t) + WAT - t;
+  return { w: s, late: s <= 0 };
 };
 function aqSave(e) {
   ((e.at = Date.now()), st.set("aq", e));
@@ -107,7 +106,7 @@ const aqM = (e) =>
   );
 const aqGain = (e, t) => {
   let a = Math.min(999, Math.max(0, +e.r || 0));
-  const s = aqM(e) * (aqMt(e).slow ? 0.5 : 1) * aqHarmK(e);
+  const s = aqM(e) * aqHarmK(e);
   return {
     g: t.map((e) => {
       a += fv(e) * s;
@@ -123,11 +122,9 @@ const aqAlert = () => 0;
 const aqLateMsg = () => "Essuie l’aquarium en glissant ton doigt : sans nettoyage, les poissons ne donnent plus de bulles.";
 let aqBusy = 0;
 const aqLv = (e, t = Date.now()) => {
-  const a = aqMt(e, t),
-    s = 1 - a.f / FILT;
+  const a = aqMt(e, t);
   return {
     dt: Math.max(0, Math.min(1, 1 - a.w / WAT)),
-    gr: a.f <= 0 ? 1 : Math.max(0, Math.min(1, (s - 0.6) / 0.4)),
     late: a.late,
   };
 };

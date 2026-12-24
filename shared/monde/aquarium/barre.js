@@ -1,8 +1,6 @@
 /* Barre du bas de l'aquarium, « 2A1 Mer peinte » (v2089, maquette choisie par lui le 23 déc. 2026).
    - Le grand bouton (#aqb) dit la prochaine chose à faire : repas dans…, Nourrir, Frotte la vitre. Au repos, il ouvre la petite carte
-     des soins (AQSO : repas, vitre, filtre).
-   - Le filtre (#aqfi) est collé à lui, toujours visible : propre (ouvre la carte), usé dans 2 jours ou moins (se change déjà,
-     même délai que act.aqfilt), à changer.
+     des soins (AQSO : repas, vitre). Le filtre, collé à lui en v2089, a été retiré en v2091 (demandé).
    - Puis Boutique, Inventaire, Jardin (une fleur et une bulle quand il y a une récolte).
    AQDOCK est posée par ecran.js avec la page ; aqBarre est appelée chaque seconde par aqStatus et n'écrit que ce qui change.
    Dessins : barre-dessins.js (AQMER). */
@@ -13,7 +11,6 @@ const AQDOCK = () => {
     `<div class="aqso" id="aqso" role="group" aria-label="${T("Soins de l’aquarium")}" hidden></div>` +
     '<div class="aqbac">' +
     '<button class="aqrep" id="aqb" data-a="aqfeed"><i class="aqrh" aria-hidden="true"></i><span class="aqob" id="aqbo"></span><span class="aqtx"><b id="aqbt"></b><small id="aqbs"></small><i class="aqjg"></i></span></button>' +
-    '<button class="aqdk aqfl" id="aqfi" data-a="aqsoins"><span class="aqob" id="aqfo"></span><b id="aqft"></b></button>' +
     "</div>" +
     b("aqshop", AQMER.boutique, "Boutique") +
     b("aqinv", AQMER.inventaire, "Inventaire") +
@@ -27,8 +24,6 @@ const aqDuree = (ms) => {
     h = Math.ceil(ms / 36e5);
   return ms > 864e5 ? T("{n} jours", { n: j }) : ms > 36e5 ? h + "\u00a0h" : Math.max(1, Math.ceil(ms / 6e4)) + "\u00a0min";
 };
-/* le mot seul : « Changer » a déjà un autre sens dans le quiz (« Switch ») */
-const aqChanger = () => (Langue.code === "fr" ? "Changer" : T("Changer le filtre").split(" ")[0]);
 const aqBul = '<i class="aqpb" aria-hidden="true"></i>';
 /* n'écrit h (ou f()) que si la clé k a changé */
 const aqHtm = (e, k, f) => {
@@ -60,7 +55,7 @@ const AQJN = {
   },
 };
 /* d.e : attente, pret, sale (vitre à frotter), vide (aucun poisson) ; d.r = ms avant le repas ; d.g = bulles à gagner ;
-   d.f et d.w = ms avant de changer le filtre et de frotter la vitre */
+   d.w = ms avant de frotter la vitre */
 function aqBarre(d) {
   const t = $("#aqb");
   if (!t) return;
@@ -86,18 +81,6 @@ function aqBarre(d) {
   let fit = ch;
   aqHtm($("#aqbt"), t1) && (fit = !0);
   aqHtm($("#aqbs"), t2) && (fit = !0);
-  /* filtre : même délai que act.aqfilt, il se change les 2 derniers jours */
-  const F = $("#aqfi"),
-    u = d.f <= 0 ? 1 : d.f <= 1728e5 ? 0.5 : 0;
-  if (F.dataset.u !== "" + u) {
-    F.dataset.u = u;
-    F.dataset.a = u ? "aqfilt" : "aqsoins";
-    $("#aqfo").innerHTML = AQMER.filtre(u);
-  }
-  if (aqHtm($("#aqft"), 1 === u ? aqChanger() : u ? aqDuree(d.f) : T("Filtre"))) {
-    fit = !0;
-    u ? F.setAttribute("aria-label", 1 === u ? T("Changer le filtre") : T("Filtre, usé dans {t}", { t: aqDuree(d.f) })) : F.removeAttribute("aria-label");
-  }
   const jn = $("#aqjn"),
     r = AQJN.lire() > 0;
   if (jn && jn.hidden === r) {
@@ -115,7 +98,6 @@ const AQSO = {
   html(d) {
     const l = (dessin, n, t, p, b) =>
       `<li><span>${dessin}</span><div><b>${T(n)}</b><small>${t}</small></div>${b ? `<button data-a="aqsoin" data-v="${b[0]}">${b[1]}</button>` : `<i style="--p:${Math.max(0, Math.min(1, p)).toFixed(2)}"></i>`}</li>`,
-      u = d.f <= 0 ? 1 : d.f <= 1728e5 ? 0.5 : 0,
       p = "attente" === d.e ? 1 - d.r / HR : 0,
       v = d.w <= 0;
     return (
@@ -128,7 +110,6 @@ const AQSO = {
         "pret" === d.e && ["n", T("Nourrir")],
       ) +
       l(AQMER.eponge, "Vitre", v ? T("Glisse ton doigt sur l’eau") : T("À frotter dans {t}", { t: aqDuree(d.w) }), 1 - d.w / WAT, v && ["x", T("Frotter")]) +
-      l(AQMER.filtre(u), "Filtre", 1 === u ? T("Moitié moins de bulles") : T(u ? "Usé dans {t}, change-le déjà" : "À changer dans {t}", { t: aqDuree(d.f) }), 1 - d.f / FILT, u && ["f", aqChanger()]) +
       "</ul>"
     );
   },
@@ -157,14 +138,14 @@ const AQSO = {
     window.__calmosBack === AQSO.retour && (window.__calmosBack = AQSO.bk);
   },
   retour: () => (AQSO.ouverte() ? (AQSO.fermer(), !0) : (AQSO.fermer(), window.__calmosBack ? window.__calmosBack() : !1)),
-  dire: (o) => ["#aqb", "#aqfi"].forEach((q) => $(q) && $(q).setAttribute("aria-expanded", o)),
+  dire: (o) => $("#aqb") && $("#aqb").setAttribute("aria-expanded", o),
 };
 Object.assign(act, {
   /* pas juste après un changement : un double toucher sur Nourrir n'ouvre pas la carte */
   aqsoins: () => (AQSO.ouverte() ? AQSO.fermer() : Date.now() - AQSO.t > 700 && AQSO.ouvrir()),
   aqsoin(v) {
     AQSO.fermer();
-    "n" === v ? act.aqfeed() : "f" === v && act.aqfilt();
+    "n" === v && act.aqfeed();
   },
 });
 /* toucher ailleurs ferme la carte (Retour et Échap passent par __calmosBack) */

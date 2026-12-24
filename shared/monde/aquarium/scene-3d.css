@@ -29,25 +29,15 @@
     radial-gradient(ellipse 82% 74% at 50% 46%, rgba(0, 0, 0, 0) 54%, rgba(4, 26, 46, 0.46) 100%),
     linear-gradient(
       180deg,
-      rgba(92, 168, 52, calc(var(--gr, 0) * 0.42)),
-      rgba(34, 102, 42, calc(var(--gr, 0) * 0.6))
-    ),
-    linear-gradient(
-      180deg,
       rgba(150, 132, 84, calc(var(--dt, 0) * 0.3)),
       rgba(100, 84, 50, calc(var(--dt, 0) * 0.44))
     );
 }
-/* la nuit (v2043), l'eau sale et le filtre prennent la teinte du monde (--sn1 à --sn4, nuit.js) au lieu de griser */
+/* la nuit (v2043), l'eau sale prend la teinte du monde (--sn1 et --sn2, nuit.js) au lieu de griser */
 .tank:not([data-ph="day"]) > .aq3t {
   --nk: calc((1 - var(--sun, 1)) * 100%);
   background:
     radial-gradient(ellipse 82% 74% at 50% 46%, rgba(0, 0, 0, 0) 54%, rgba(4, 26, 46, 0.46) 100%),
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, color-mix(in srgb, var(--sn3, #5ca834) var(--nk), #5ca834) calc(var(--gr, 0) * 42%), transparent),
-      color-mix(in srgb, color-mix(in srgb, var(--sn4, #22662a) var(--nk), #22662a) calc(var(--gr, 0) * 60%), transparent)
-    ),
     linear-gradient(
       180deg,
       color-mix(in srgb, color-mix(in srgb, var(--sn1, #968454) var(--nk), #968454) calc(var(--dt, 0) * 30%), transparent),

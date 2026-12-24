@@ -539,7 +539,7 @@ const CLEZ = (() => {
       `<li class="ach"><h3>${T("Dès l’achat")}</h3><p>${T("Tu es au palier {n}.", { n: N })} ${T(N >= 10 ? "Les décors et les plantes arrivent en boutique, et tu les achètes avec tes bulles." : N > 1 ? "Les décors arrivent dans ta boutique, et tu les achètes avec tes bulles." : "Le décor arrive dans ta boutique, et tu l’achètes avec tes bulles.")}</p>${pages(tout)}</li>` +
       (tard.length
         ? `<li class="tar"><h3>${T("Plus tard")}</h3><p>${T("Chaque nouveau palier ouvre un décor et t’offre des bulles. Certains t’offrent aussi une tenue, ou ouvrent une plante pour ton jardin.")}</p>${pages(tard)}</li>` +
-          `<li class="ex"><span class="im">${D.coq(N)}</span><div><h3>${T("Pour monter de palier")}</h3><p>${T("Chaque bulle dépensée dans ton aquarium te fait avancer. Nourrir tes poissons, laver la vitre et réparer le filtre aussi.")}</p></div></li>`
+          `<li class="ex"><span class="im">${D.coq(N)}</span><div><h3>${T("Pour monter de palier")}</h3><p>${T("Chaque bulle dépensée dans ton aquarium te fait avancer. Nourrir tes poissons et laver la vitre aussi.")}</p></div></li>`
         : `<li class="tar"><h3>${T("Tu as atteint tous les paliers")}</h3><p>${T("Tout s’ouvre dès l’achat, sans attendre.")}</p></li>`) +
       `</ul></div><button type="button" class="clz-sa" data-c="recul">${T("Revenir à la clé")}</button></div>`
     );

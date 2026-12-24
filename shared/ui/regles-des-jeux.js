@@ -280,6 +280,39 @@
       ],
       t: "Pas de chrono : prends ton temps.",
     },
+    tuyaux: {
+      n: "Pose les tuyaux",
+      g: "Pose les tuyaux pour que chaque poisson rejoigne le grand bassin.",
+      s: [
+        ["drag", "Glisse un tuyau", "Prends un tuyau en bas et glisse-le dans une case. Tu peux aussi le toucher, puis toucher la case."],
+        ["path", "Relie chaque poisson au grand bassin", "Quand le chemin est complet, le poisson y file tout seul. Toutes les sorties sont bonnes."],
+        ["rotate", "Change d’avis", "Touche un tuyau posé pour le reprendre. Annuler revient d’un geste en arrière."],
+        ["bonus", "Perles et courant", "Pose un tuyau sur la perle pour la ramasser. Le courant, lui, pousse le poisson sans tuyau."],
+      ],
+      t: "Touche un poisson : il fait une pirouette. Tes poissons adoptés jouent avec toi.",
+    },
+    familles: {
+      n: "Réunis les familles",
+      g: "Fais sauter les poissons d’un bocal à l’autre pour réunir chaque famille.",
+      s: [
+        ["tap", "Fais sauter un poisson", "Touche un bocal, puis un autre : le poisson du dessus saute, avec ceux de sa famille juste dessous. Tu peux aussi glisser le poisson jusqu’à l’autre bocal."],
+        ["jar", "Sur sa famille", "Un poisson saute seulement sur un poisson de sa famille, ou dans un bocal vide. Un bocal garde 4 poissons."],
+        ["bonus", "Bulles mystère", "Un poisson se cache dans la bulle : il se montre dès qu’il est en haut du bocal."],
+        ["rotate", "Change d’avis", "Annuler revient d’un saut en arrière, autant que tu veux. Le bocal vide donne de la place, une fois par niveau."],
+      ],
+      t: "Une nouvelle famille rejoint ton étagère tous les 2 niveaux, jusqu’à 30. Tes poissons adoptés jouent avec toi.",
+    },
+    voisins: {
+      n: "Bons voisins",
+      g: "Place chaque poisson à côté de ce qu’il aime.",
+      s: [
+        ["drag", "Glisse un poisson", "Prends-le sur sa carte et glisse-le dans une case. Tu peux aussi toucher sa carte, puis la case. Aux 10 premiers niveaux, des cases vertes te montrent où il serait content."],
+        ["heart", "Un cœur ou une moue", "Chaque poisson dit ce qu’il aime. À côté, c’est en haut, en bas, à gauche ou à droite. Un cœur : il est content. Une moue : il lui manque quelque chose."],
+        ["bonus", "La tortue et les décors", "La tortue prend deux cases, et compte comme une amie. Une algue, un corail, un rocher ou un coquillage à placer va près de qui en a envie."],
+        ["rotate", "Change d’avis", "Touche un poisson posé pour le reprendre, puis sa nouvelle case. Annuler revient d’un geste en arrière."],
+      ],
+      t: "Chaque espèce garde toujours la même envie : elle s’écrit dans ton carnet, un poisson de plus tous les 2 niveaux, jusqu’à 30. Tes poissons adoptés jouent avec toi.",
+    },
     tournade: {
       g: "Reformer le dessin en reliant tous les fils de lumière.",
       s: [

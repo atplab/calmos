@@ -137,29 +137,20 @@ function aqAdopt(e, t) {
         : aqFeed(null);
     },
     aqcare: () => aqTabTo("care"),
-    aqfilt: () => {
-      const f = aqMt(aqRead()).f;
-      f > 1728e5 ? ((mt = "m-aq"), msg("Le filtre pourra être nettoyé dans " + aqFmtD(f - 1728e5) + "."))  : aqPipeOpen();
-    },
     aqpb: (e) => aqPlBuy(e),
     aqpf: (e) => aqPlFeed(e),
     aqpa: () => aqPlFeed(),
     aqclean: (e) => {
       if (((mt = "m-aq"), Date.now() < aqBusy)) return;
       const t = aqRead();
-      if ("f" === e) t.fc = Date.now();
-      else {
-        if ("w" !== e) return;
-        t.wc = Date.now();
-      }
+      if ("w" !== e) return;
+      t.wc = Date.now();
       (aqSave(t), aqPlay(e));
       const a = aqMt(t);
       (msg(
-        ("f" === e ? "✦ Filtre nettoyé." : "✦ Eau changée : elle est toute claire.") +
+        "✦ Eau changée : elle est toute claire." +
           (a.late
-            ? a.w <= 0
-              ? " Il faut encore changer l’eau."
-              : " Il faut encore nettoyer le filtre."
+            ? " Il faut encore changer l’eau."
             : aqHg(t).length
               ? " Tes poissons te redonnent des bulles !"
               : ""),

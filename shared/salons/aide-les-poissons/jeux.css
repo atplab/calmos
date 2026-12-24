@@ -1,0 +1,225 @@
+/* Ce qui est commun aux jeux d'Aide les poissons (Pose les tuyaux, Réunis les familles, Bons voisins) : fond d'eau, haut de page, boutons du bas de sable. */
+#app:has(> .apj) {
+  max-width: none !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 0;
+}
+.apj {
+  --u: 1px;
+  position: relative;
+  box-sizing: border-box;
+  height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  padding: 14px 18px 0;
+  display: flex;
+  flex-direction: column;
+  color: #0b2f4a;
+  font: 800 15px/1.3 "Nunito Sans", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.apjfd {
+  position: absolute;
+  inset: calc(-1 * env(safe-area-inset-top, 0px)) 0 calc(-1 * env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  background: linear-gradient(#d3f1f2, #7ccad8 55%, #3a97b4);
+}
+.apjfd .adr {
+  position: absolute;
+  left: 50%;
+  bottom: -250px;
+  margin-left: -1200px;
+}
+/* un poisson qui nage (nage.js) : canevas de taille fixe, centré sur sa boîte */
+.apj .nage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  pointer-events: none;
+}
+/* lumière sous l'eau et fines bulles (APLD.fond) */
+.apjfd .lum {
+  position: absolute;
+  left: -30%;
+  top: -6%;
+  width: 160%;
+  height: 74%;
+  will-change: transform, opacity;
+  animation: apjlu 11s ease-in-out infinite alternate;
+}
+.apjfd .lum svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.apjfd .l2 {
+  animation: apjlv 14s ease-in-out -5s infinite alternate;
+}
+@keyframes apjlu {
+  from {
+    transform: translateX(-5%);
+    opacity: 0.35;
+  }
+  to {
+    transform: translateX(5%);
+    opacity: 0.9;
+  }
+}
+@keyframes apjlv {
+  from {
+    transform: translateX(9%) scaleX(-1);
+    opacity: 0.55;
+  }
+  to {
+    transform: translateX(-4%) scaleX(-1);
+    opacity: 0.2;
+  }
+}
+.apjfd .bul {
+  position: absolute;
+  bottom: -24px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: apjbu 18s linear infinite;
+}
+.apjfd .bul svg {
+  display: block;
+}
+@keyframes apjbu {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.75;
+  }
+  35% {
+    transform: translate(9px, -32vh);
+  }
+  65% {
+    transform: translate(-6px, -62vh);
+  }
+  88% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(7px, -98vh);
+    opacity: 0;
+  }
+}
+/* sous la bulle « Bien joué ! », qui floute ce qui est derrière elle, tout s'arrête : rien à recalculer */
+#app:has(.vw) .apjfd i,
+#app:has(.vw) :is(.fmyn, .vsnn, .tuyk) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .apjfd i {
+    display: none;
+  }
+}
+body:not(#zz) .apj > .top.stk.apjh {
+  position: relative;
+  z-index: 6;
+  flex: none;
+  height: 52px;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  align-items: center !important;
+  gap: 10px;
+  background: none;
+  box-shadow: none;
+}
+body:not(#zz) .apj .apjh button.apjti {
+  flex: 0 1 194px;
+  min-width: 0;
+  margin: 0 auto;
+  height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 22px;
+  background: linear-gradient(#fff, #e3f0f7);
+  box-shadow: 0 4px 0 #a9cbdb;
+  color: #143a59;
+  text-shadow: none;
+  line-height: 1.1;
+}
+.apjti b {
+  max-width: 100%;
+  font: 700 17px/1.15 Fraunces, Georgia, serif;
+  white-space: nowrap;
+}
+.apjti small {
+  font-size: 12px;
+  font-weight: 800;
+  color: #2b5472;
+  opacity: 1;
+}
+.apj > .skw {
+  position: absolute;
+  z-index: 8;
+  top: 68px;
+  left: 50%;
+  right: auto;
+  width: min(calc(100% - 28px), 420px);
+  margin: 0;
+  transform: translateX(-50%);
+}
+.apjgs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.apj button.apjg {
+  flex: 1;
+  max-width: 116px;
+  height: 40px;
+  padding: 0 6px;
+  white-space: nowrap;
+  border: 1.5px solid #4e2410;
+  border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px;
+  background: linear-gradient(#ffdcb8, #f3bf92);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), 0 3px 0 #c97a2a;
+  color: #4e2410;
+  font: 800 14.5px/1 "Nunito Sans", system-ui, sans-serif;
+}
+.apjg span {
+  font-size: 12px;
+}
+@media (max-width: 350px) {
+  .apj {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  body:not(#zz) .apj .apjh button.apjti {
+    padding: 0 6px;
+  }
+  .apjti b {
+    font-size: 15px;
+  }
+}
+.apjg.non {
+  opacity: 0.55;
+}
+.apj button:focus-visible {
+  outline: 3px solid #0b2f4a;
+  outline-offset: 2px;
+}
+/* les petits messages de l’app passent au-dessus des cartes sans bloquer le toucher */
+body:has(.apj) .gtoast {
+  pointer-events: none;
+}
+/* leçons : tout l'écran de jeu reste clair, sans cadre autour */
+body:has(.apj) #tur {
+  opacity: 0;
+}
+/* les décors et les poissons restent immobiles à l'intérieur de leur dessin : moins de calques, pas de clignotement */
+.apj svg * {
+  animation: none !important;
+}

@@ -1,0 +1,363 @@
+/* Pose les tuyaux (games/pose-tuyaux/jeu.js). Fond, haut de page et boutons du bas :
+   shared/salons/aide-les-poissons/jeux.css. Tout est en unités : 1u = var(--u), calculé par cadre().
+   Fond et boutons du bas de sable comme les autres jeux ; plateau clair, sans bois ni dune (demandé). */
+.tuyj {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  margin: 0 -18px;
+  display: grid;
+  justify-content: center;
+  align-content: start;
+  justify-items: center;
+  touch-action: none;
+}
+.tuyi {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(var(--u) * 356);
+  height: calc(var(--u) * 46);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.lec:not(.lar) .tuyi {
+  height: calc(var(--u) * 92);
+  align-items: flex-end;
+}
+.tuy .tuym {
+  margin: 0;
+  min-height: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 6px 14px;
+  border-radius: 18px;
+  background: #fbfeff;
+  box-shadow: 0 3px 0 #a9cbdb;
+  color: #143a59;
+  font: 800 14.5px/1.25 "Nunito Sans", system-ui, sans-serif;
+  text-align: center;
+  text-shadow: none;
+}
+.tuy .tuym:empty {
+  visibility: hidden;
+}
+.tuyi:has(.tuypc) {
+  padding-right: 80px;
+}
+.tuypc {
+  position: absolute;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px 4px 8px;
+  border-radius: 16px;
+  background: #fbfeff;
+  box-shadow: 0 3px 0 #a9cbdb;
+  color: #143a59;
+  font-weight: 900;
+}
+.tuyp {
+  position: relative;
+  width: calc(var(--u) * 320);
+  height: calc(var(--u) * 492);
+}
+.tuyo,
+.tuyk {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.tuyk {
+  will-change: transform;
+  animation: tuyk 2.6s ease-in-out infinite alternate;
+}
+.tuyk.g {
+  animation-direction: alternate-reverse;
+}
+@keyframes tuyk {
+  from {
+    transform: translateX(-1%);
+  }
+  to {
+    transform: translateX(1.4%);
+  }
+}
+.tuyt,
+.tuyq,
+.tuyc {
+  position: absolute;
+  left: calc(var(--u) * (var(--x) - 29));
+  top: calc(var(--u) * (var(--y) - 29));
+  width: calc(var(--u) * 58);
+  height: calc(var(--u) * 58);
+}
+.tuyt {
+  pointer-events: none;
+}
+.tuyt svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tuyt.pris {
+  opacity: 0.25;
+}
+.tuyq {
+  box-sizing: border-box;
+  border: calc(var(--u) * 3.5) solid transparent;
+  background: rgba(47, 180, 196, 0.16) padding-box;
+  border-radius: calc(var(--u) * 16);
+  pointer-events: none;
+}
+.tuyq::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2.4px dashed #0f7f8c;
+  border-radius: calc(var(--u) * 13);
+}
+.tuyq[hidden] {
+  display: none;
+}
+.tuyl {
+  position: absolute;
+  left: calc(var(--u) * (var(--x) + var(--dx, 0)));
+  top: calc(var(--u) * (var(--y) + var(--dy, 0) - 6));
+  width: calc(var(--u) * 28);
+  height: calc(var(--u) * 28);
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+/* devant les poissons : parois, reflets et bagues, dans un seul calque de taille fixe */
+.tuyv {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  pointer-events: none;
+}
+/* lueur qui court avec l'eau */
+.tuyg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--u) * 40);
+  height: calc(var(--u) * 40);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgba(214, 250, 255, 0.75) 45%, transparent);
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+/* arrivée dans le bassin */
+.tuyz {
+  position: absolute;
+  left: calc(var(--u) * var(--x));
+  top: calc(var(--u) * 438);
+  width: calc(var(--u) * 96);
+  height: calc(var(--u) * 64);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.tuyz svg,
+.tuyv svg,
+.tuyl svg,
+.tuyn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tuycs {
+  position: absolute;
+  left: calc(var(--u) * 15);
+  top: calc(var(--u) * 64);
+  width: calc(var(--u) * 290);
+  height: calc(var(--u) * 348);
+}
+.tuy button.tuyc {
+  left: calc(var(--u) * (var(--x) - 44));
+  top: calc(var(--u) * (var(--y) - 93));
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: calc(var(--u) * 15);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tuyc.vise {
+  box-shadow: inset 0 0 0 3px #0f7f8c;
+  background: rgba(143, 240, 216, 0.5) !important;
+}
+.tuyc.aide {
+  box-shadow: 0 0 0 3px #ffd866;
+}
+.tuy button.tuyf {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--u) * 56);
+  height: calc(var(--u) * 56);
+  padding: 0;
+  border: 0;
+  background: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.tuyn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+.tuye {
+  --y: 392;
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--u) * var(--x));
+  top: calc(var(--u) * var(--y));
+  transform: translate(-50%, 0);
+  padding: 4px 13px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(3, 40, 60, 0.35);
+  color: #b8412c;
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.tuye.on {
+  opacity: 1;
+}
+.tuyb {
+  will-change: transform; /* toujours son calque : sinon il en change quand un poisson glisse */
+  display: grid;
+  gap: calc(var(--u) * 12);
+  margin-top: calc(var(--u) * 14);
+}
+.tuya {
+  width: calc(var(--u) * 356);
+  min-height: calc(var(--u) * 74);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 10);
+  border-radius: calc(var(--u) * 22);
+  background: linear-gradient(#fff, #e3f0f7);
+  box-shadow: 0 4px 0 #a9cbdb;
+}
+.tuy button.tuys {
+  position: relative;
+  width: calc(var(--u) * 59);
+  height: calc(var(--u) * 60);
+  padding: calc(var(--u) * 4);
+  border: 0;
+  border-radius: calc(var(--u) * 16);
+  background: #dcebf3;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tuys svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tuys b {
+  position: absolute;
+  right: calc(var(--u) * -4);
+  top: calc(var(--u) * -3);
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: #143a59;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 20px;
+  text-align: center;
+}
+.tuys.sel {
+  box-shadow: 0 0 0 3px #a99cf0;
+}
+.tuys.vide svg,
+.tuys.vide b {
+  opacity: 0.3;
+}
+.tuyfl {
+  position: absolute;
+  z-index: 9;
+  left: 0;
+  top: 0;
+  width: calc(var(--u) * 62);
+  height: calc(var(--u) * 62);
+  opacity: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.tuyfl.on {
+  opacity: 1;
+}
+.tuyfl svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* écran large : le plateau à gauche, les pièces à droite */
+.lar .tuyj {
+  grid-template-columns: auto auto;
+  grid-template-areas: "p i" "p b";
+  grid-template-rows: 1fr 1.5fr;
+  column-gap: calc(var(--u) * 40);
+  align-content: center;
+}
+.lar .tuyp {
+  grid-area: p;
+}
+.lar .tuyi {
+  grid-area: i;
+  align-self: end;
+}
+.lar .tuyb {
+  grid-area: b;
+  align-self: start;
+}
+.tuyvw {
+  display: block;
+  margin: 2px auto 0;
+  overflow: visible;
+}
+/* écran large : la leçon se met du côté des pièces, pour laisser voir le plateau */
+body:has(.tuy.lar) #tuc {
+  margin: 0 3vw 0 auto;
+}
+@media (max-width: 350px) {
+  .tuyj {
+    margin: 0 -10px;
+  }
+}
+/* dessin de la bulle « Bien joué ! » : immobile */
+.tuyvw * {
+  animation: none !important;
+}
