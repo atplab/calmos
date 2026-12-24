@@ -3,9 +3,16 @@
 const {onRequest}=require('firebase-functions/v2/https');
 const {defineSecret}=require('firebase-functions/params');
 const admin=require('firebase-admin');
-const Stripe=require('stripe');
-const {google}=require('googleapis');
 const crypto=require('crypto');
+/* Chargés seulement par les fonctions qui s'en servent (v2124). « firebase deploy » charge ce fichier et abandonne après 10 s :
+   googleapis entier = 837 fichiers, 28 Mo, sans doute la cause de l'échec du 24 déc. 2026 (« Timeout after 10000 »). Pour Google Play,
+   seule la partie androidpublisher est lue. Ne rien remettre de lourd en haut du fichier. */
+const Stripe=(...a)=>require('stripe')(...a);
+const play=()=>{
+  const {androidpublisher,auth}=require('googleapis/build/src/apis/androidpublisher');
+  const g=new auth.GoogleAuth({scopes:['https://www.googleapis.com/auth/androidpublisher']});
+  return {auth:g,api:androidpublisher({version:'v3',auth:g})};
+};
 admin.initializeApp();
 const STRIPE_KEY=defineSecret('STRIPE_SECRET_KEY'),STRIPE_WH=defineSecret('STRIPE_WEBHOOK_SECRET');
 const SITE='https://atplab.github.io/calmos/';
@@ -81,38 +88,92 @@ exports.stripeWebhook=onRequest({secrets:[STRIPE_KEY,STRIPE_WH],region:'us-centr
 });
 
 /* 3. Google Play Billing : l'app envoie le jeton d'achat ; on le vérifie auprès de Google puis on crédite (une seule fois par jeton).
-   Produits Play (consommables) : bulles_p1 … bulles_p5, mêmes paquets que ci-dessus ; pack_polaire, pack_crustaces et pack_pouponniere = produits uniques (non consommables). */
+   Produits Play (consommables) : bulles_p1 … bulles_p5, mêmes paquets que ci-dessus ; pack_polaire, pack_crustaces, pack_pouponniere et
+   pack_cle_zeni = produits uniques (non consommables).
+   Réponses (v2124) : 200 livré ; 400 paquet inconnu ou jeton absent ; 401 pas connecté ; 402 paiement pas terminé ; 409 achat déjà lié à
+   un autre compte ; 410 achat annulé ou remboursé ; 502 Google refuse de répondre (g = son code) ; 500 autre. À partir de la v2124,
+   l'app (native/calmos-native.js) en fait le code montré au joueur (S400, S402, G403…) et réessaie.
+   Chaque refus laisse une ligne « verifyPlayPurchase refus » dans les journaux :
+   firebase functions:log --only verifyPlayPurchase --project calmonus */
 const PLAY_PKG='com.nextonset.calmos';
-exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1'},async(req,res)=>{
-  if(req.method!=='POST')return res.status(405).send('');
+/* Compte de service invité dans la Play Console (Utilisateurs et autorisations). Sans ce réglage, une fonction de 2e génération se
+   présente à Google sous un autre compte (<numéro du projet>-compute@developer…), qui n'y est pas ; sans doute pourquoi la clé payée le
+   24 déc. 2026 n'arrivait pas. */
+const COMPTE_PLAY='calmonus@appspot.gserviceaccount.com';
+const stG=e=>+(e&&e.response&&e.response.status)||+(e&&e.code)||+(e&&e.status)||0;
+/* jamais le jeton d'achat, ni l'erreur entière de Google (son adresse contient le jeton) */
+function refus(res,http,raison,info,rep){
+  console.error('verifyPlayPurchase refus '+JSON.stringify(Object.assign({raison,http},info)));
+  return res.status(http).json(Object.assign({error:raison},rep));
+}
+/* état d'un achat chez Google : 'ok', 'attente' ou 'annule'. purchases.products.get d'abord ; s'il ne connaît pas l'achat, la méthode
+   plus récente purchases.productsv2, faite pour les produits vendus avec des offres (la clé a un prix de lancement). Elle ne reçoit que le
+   jeton : on vérifie donc que l'achat porte bien sur ce produit. */
+async function achatPlay(P,produit,token){
   try{
-    const tok=(req.get('Authorization')||'').replace(/^Bearer /,'');
-    const {uid}=await admin.auth().verifyIdToken(tok);
-    const k=String((req.body&&req.body.pack)||''),P=PACKS[k],token=String((req.body&&req.body.token)||'');
-    if(!P||token.length<20)return res.status(400).json({error:'pack'});
-    const auth=new google.auth.GoogleAuth({scopes:['https://www.googleapis.com/auth/androidpublisher']});
-    const r=await google.androidpublisher({version:'v3',auth}).purchases.products.get({packageName:PLAY_PKG,productId:P.play||'bulles_'+k,token});
-    if(r.data.purchaseState!==0)return res.status(402).json({error:'unpaid'});
+    const n=(await P.api.purchases.products.get({packageName:PLAY_PKG,productId:produit,token})).data.purchaseState;
+    return n===0?'ok':n===1?'annule':'attente';
+  }catch(e){
+    const c=stG(e);
+    if(c===401||c===403)throw e;
+    let d;
+    try{d=(await P.auth.request({url:'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/'+PLAY_PKG+'/purchases/productsv2/tokens/'+encodeURIComponent(token)})).data}catch(x){throw e}
+    if(!(d&&d.productLineItem||[]).some(x=>x&&x.productId===produit))throw e;
+    const s=(d.purchaseStateContext||{}).purchaseState;
+    return s==='PURCHASED'?'ok':s==='CANCELLED'?'annule':'attente';
+  }
+}
+exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1',serviceAccount:COMPTE_PLAY},async(req,res)=>{
+  if(req.method!=='POST')return res.status(405).send('');
+  let uid;
+  try{uid=(await admin.auth().verifyIdToken((req.get('Authorization')||'').replace(/^Bearer /,''))).uid}
+  catch(e){const c=String(e&&e.code||'').slice(0,60);return c.startsWith('auth/')?refus(res,401,'connexion',{code:c}):refus(res,500,'x',{code:c})}
+  const k=String((req.body&&req.body.pack)||''),token=String((req.body&&req.body.token)||''),
+    P=Object.prototype.hasOwnProperty.call(PACKS,k)?PACKS[k]:null,info={pack:k.slice(0,40),joueur:uid.slice(0,8)};
+  if(!P)return refus(res,400,'pack',info);
+  if(token.length<20)return refus(res,400,'jeton',info);
+  let G;
+  try{
+    G=play();
+    const etat=await achatPlay(G,P.play||'bulles_'+k,token);
+    if(etat==='attente')return refus(res,402,'unpaid',info);
+    if(etat==='annule')return refus(res,410,'annule',info);
+  }catch(e){
+    const g=stG(e);
+    info.google=g;info.message=String(e&&e.message||e).split(token).join('…').slice(0,240);
+    /* 401 / 403 : le compte de service (COMPTE_PLAY) n'a pas les droits dans la Play Console ; on écrit lequel et quoi cocher */
+    if(g===401||g===403)try{
+      info.compte=(await G.auth.getCredentials()).client_email;
+      info.aFaire='Play Console > Utilisateurs et autorisations : inviter ce compte ou compléter ses droits, avec « Afficher les données financières » et « Gérer les commandes et les abonnements »';
+    }catch(x){}
+    return refus(res,502,'google',info,{g});
+  }
+  try{
     const h=crypto.createHash('sha256').update(token).digest('hex'),db=admin.firestore();
     const T=db.doc('playTokens/'+h),R=db.doc('buys/'+uid),L=db.doc('buys/'+uid+'/s/play_'+h.slice(0,32));
+    let deja=false;
     await db.runTransaction(async t=>{
-      const o=await t.get(T);
-      if(o.exists){if(o.data().uid!==uid)throw Object.assign(new Error('dup'),{http:409});return}
+      const o=await t.get(T);deja=o.exists;
+      if(o.exists){if(o.data().uid!==uid)throw Object.assign(new Error('dup'),{dup:1});return}
       t.set(T,{uid,pack:k,at:admin.firestore.FieldValue.serverTimestamp()});
       t.set(L,{f:P.f,src:'play',at:admin.firestore.FieldValue.serverTimestamp()});
       t.set(R,P.pk?{t:admin.firestore.FieldValue.increment(P.f),pk:{[P.pk]:1}}:{t:admin.firestore.FieldValue.increment(P.f)},{merge:true});
     });
+    if(!deja)console.log('verifyPlayPurchase livré '+JSON.stringify(info));
     res.json({ok:true});
-  }catch(e){console.error(e);res.status(e&&e.http||(e&&e.code&&String(e.code).startsWith('auth/')?401:500)).json({error:'x'})}
+  }catch(e){
+    if(e&&e.dup)return refus(res,409,'dup',info);
+    info.message=String(e&&e.message||e).split(token).join('…').slice(0,240);
+    return refus(res,500,'x',info);
+  }
 });
 
 /* 3 bis. Achats Play remboursés ou annulés (v1882) : une fois par jour, on lit la liste des achats annulés des 3 derniers jours
    chez Google et on reprend ceux qu'on avait crédités (playTokens/<sha256 du jeton>). Le compte de service des Functions doit
    avoir, dans la Play Console, la permission « Voir les données financières ». */
 const {onSchedule}=require('firebase-functions/v2/scheduler');
-exports.playRemboursements=onSchedule({schedule:'every day 04:00',timeZone:'America/Toronto',region:'us-central1'},async()=>{
-  const auth=new google.auth.GoogleAuth({scopes:['https://www.googleapis.com/auth/androidpublisher']});
-  const api=google.androidpublisher({version:'v3',auth}),db=admin.firestore();
+exports.playRemboursements=onSchedule({schedule:'every day 04:00',timeZone:'America/Toronto',region:'us-central1',serviceAccount:COMPTE_PLAY},async()=>{
+  const {api}=play(),db=admin.firestore();
   let pageToken,n=0;
   do{
     const r=await api.purchases.voidedpurchases.list({packageName:PLAY_PKG,startTime:String(Date.now()-3*864e5),type:0,maxResults:1000,token:pageToken});
