@@ -2,7 +2,10 @@
    musiques/aquarium/<thème>.ogg (Opus 48 kHz, boucle exacte : la fin se recolle au début sans saut).
    - Jouée dans l'aquarium ouvert (les Jardins prennent celle du Lagon), aussi en mode Noël (au lieu de la
      musique de Noël) ; fondu court en changeant d'aquarium (≈ 0,6 s) ; les fichiers des autres aquariums sont préchargés
-     (compressés, ≈ 9 Mo) pour ne plus avoir qu'à décoder.
+     (compressés, ≈ 10 Mo) pour ne plus avoir qu'à décoder.
+   - Jour et nuit (NUIT, idée de l'utilisateur, 24 déc.) : un aquarium peut avoir une deuxième musique, <thème>-nuit.ogg, jouée quand
+     l'aquarium est de nuit (aqSky, donc aussi le mode choisi). Le jour continue pendant que la nuit se charge, puis fondu de 5 s.
+     Seules les musiques du moment (jour ou nuit) sont préchargées.
    - Respecte « Musique » des réglages, le lecteur (une playlist choisie passe avant), ZNON, et se tait
      quand l'appli est en arrière-plan.
    - Pendant qu'elle joue : fond de l'appli baissé comme dans les jeux (aqMT.on lu par apply()), houle bsMu
@@ -17,6 +20,8 @@
 var aqMT = {
   on: !1,
   V: 1,
+  /* version du fichier de chaque musique (à monter quand on remplace son .ogg) ; 1 par défaut */
+  VF: { etoiles: 2 },
   B: {},
   cur: null,
   src: null,
@@ -28,16 +33,15 @@ var aqMT = {
   Z: {},
   P: {},
   /* niveau de chaque musique enregistrée : même force que les musiques des jeux (polaire : moyenne des autres) */
-  NV: { lagon: 0.42, atlantide: 0.45, zen: 0.62, abysses: 0.63, recif: 0.45, etoiles: 0.6, polaire: 0.52 },
+  NV: { lagon: 0.42, atlantide: 0.45, zen: 0.62, abysses: 0.63, recif: 0.45, etoiles: 0.6, "etoiles-nuit": 0.6, mangrove: 0.6, "mangrove-nuit": 0.6, polaire: 0.52 },
+  NUIT: { etoiles: "etoiles-nuit", mangrove: "mangrove-nuit" },
   PACK: { polaire: "polaire" },
-  /* pas encore de musique à elle : la Mangrove joue celle du Jardin zen */
-  AL: { mangrove: "zen" },
   natif() {
     return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   },
   FN: "https://us-central1-calmonus.cloudfunctions.net/musiquePack",
   url(id) {
-    return this.PACK[id] ? this.FN + "?p=" + encodeURIComponent(id) + "&v=" + this.V : "musiques/aquarium/" + id + ".ogg?v=" + this.V;
+    return this.PACK[id] ? this.FN + "?p=" + encodeURIComponent(id) + "&v=" + this.V : "musiques/aquarium/" + id + ".ogg?v=" + (this.VF[id] || this.V);
   },
   /* musique d'un aquarium de pack : seulement si le pack est possédé */
   permis(id) {
@@ -52,13 +56,24 @@ var aqMT = {
   dedans() {
     return !!document.querySelector(".aqfs") && document.body.dataset.xt === "aqua";
   },
-  theme() {
+  monde() {
     try {
-      const id = (window.AQCAP && AQCAP().id) || "lagon";
-      return this.AL[id] || id;
+      return (window.AQCAP && AQCAP().id) || "lagon";
     } catch (e) {
       return "lagon";
     }
+  },
+  /* musique d'un aquarium à cette heure : celle de nuit s'il en a une (et si elle se lit), sinon la sienne */
+  morceau(m) {
+    const n = this.NUIT[m];
+    try {
+      return n && (this.ko[n] || 0) <= 2 && aqSky().s < 0.5 ? n : m;
+    } catch (e) {
+      return m;
+    }
+  },
+  theme() {
+    return this.morceau(this.monde());
   },
   peut() {
     return (
@@ -120,6 +135,8 @@ var aqMT = {
         r = await fetch(u, { headers: h });
         if (!r.ok) throw 0;
         c && c.put(u, r.clone()).catch(() => {});
+        /* musique remplacée : l'ancien fichier quitte le cache */
+        if (c && this.VF[id]) for (let v = 1; v < this.VF[id]; v++) c.delete("musiques/aquarium/" + id + ".ogg?v=" + v).catch(() => {});
       }
       return (this.Z[id] = await r.arrayBuffer());
     } catch (e) {
@@ -130,7 +147,7 @@ var aqMT = {
   precharger() {
     if (this.pre) return;
     this.pre = 1;
-    const L = ["lagon", "atlantide", "zen", "abysses", "recif", "etoiles", "polaire"];
+    const L = ["lagon", "atlantide", "zen", "abysses", "recif", "etoiles", "mangrove", "polaire"].map((m) => this.morceau(m));
     const un = (i) =>
       i < L.length &&
       setTimeout(() => (this.permis(L[i]) ? this.octets(L[i]) : Promise.resolve()).then(() => un(i + 1)), 400);
@@ -146,22 +163,27 @@ var aqMT = {
   },
   jouer(id, buf) {
     const A = AC,
-      t = A.currentTime,
-      o = this.sortie();
-    this.arreter(0.6);
+      o = this.sortie(),
+      m = this.monde(),
+      av = this.src,
+      /* même aquarium, le jour devient la nuit (ou l'inverse) : fondu long, à peine croisé */
+      doux = !!av && av.m === m && av.id !== id,
+      t = A.currentTime + (doux ? 2 : 0);
+    this.arreter(doux ? 3 : 0.6);
+    doux && setTimeout(() => this.cur !== av.id && delete this.B[av.id], 6e3);
     const g = A.createGain(),
       s = A.createBufferSource();
     s.buffer = buf;
     s.loop = !0;
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(this.NV[id] || 0.52, t + 0.7);
+    g.gain.linearRampToValueAtTime(this.NV[id] || 0.52, t + (doux ? 3 : 0.7));
     s.connect(g);
     g.connect(o);
     /* reprise là où elle était si on revient dans les 3 minutes */
     const q = this.P[id],
       off = q && Date.now() - q.t < 18e4 ? q.p % buf.duration : 0;
     s.start(t + 0.02, off);
-    this.src = { s, g, id, t0: t + 0.02 - off, d: buf.duration };
+    this.src = { s, g, id, m, t0: t + 0.02 - off, d: buf.duration };
     this.cur = id;
   },
   arreter(d) {
@@ -203,7 +225,7 @@ var aqMT = {
     const
       buf = this.B[id];
     if (!buf) {
-      this.src && this.src.id !== id && this.arreter(0.5);
+      this.src && this.src.id !== id && this.src.m !== this.monde() && this.arreter(0.5);
       buf !== 0 && this.charger(id).then((b) => b && this.maj());
       return;
     }
