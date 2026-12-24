@@ -13,6 +13,7 @@
 - Firefox : fond noir et jeux sans décor = uBlock Origin chez l'utilisateur (pas un bug).
 
 ## Règles permanentes
+- Achats en argent réel cachés depuis la v2124 (`ACHATS_OUVERTS` dans shared/boutique/produits.js) : ne les remettre que quand l'utilisateur le dit. Tout nouvel objet payant (pack, clé, bulles) doit se cacher avec cet interrupteur.
 - Chaque jeu, et chaque nouveau jeu, a un tutoriel interactif comme premier niveau (bouton « Passer le tutoriel ») ; chaque nouveauté de gameplay a son mini-tutoriel. Moteur : shared/ui/tutoriel.js (`TU.run`) + registre shared/ui/tutoriels-jeux.js (`TJ.ajouter(id, {ecran, garde, etapes})`), un games/<jeu>/tuto.js par jeu. Textes courts, tutoiement, Zeni comme guide.
 - Input : passer par `shared/input/` (`Input.sur(actions, fn)`, actions abstraites), jamais d'écouteur clavier direct dans un jeu. Jeux : fonctions `pXxx(r)`, actions `act.*`.
 - Refontes (Social, cartes, interface…) : plan et maquettes validées avant de coder, puis une étape à la fois.

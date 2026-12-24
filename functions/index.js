@@ -123,6 +123,21 @@ async function achatPlay(P,produit,token){
     return s==='PURCHASED'?'ok':s==='CANCELLED'?'annule':'attente';
   }
 }
+/* Secours (v2124), éteint tant que CLE_LICENCE est vide. Si la Play Console refuse au serveur le droit de lire les achats (401 / 403 ;
+   Google met jusqu'à 36 h à appliquer un droit, et rembourse au bout de 3 jours), on vérifie le reçu que l'app envoie : Google le signe, et
+   personne d'autre ne peut fabriquer cette signature. CLE_LICENCE = clé publique de l'app (pas un secret) : Play Console > Monétiser avec
+   Play > Configuration de la monétisation > Licences. Limites : un reçu signé ne dit pas si l'achat a été remboursé depuis ; on n'accepte
+   donc que les achats de moins de 3 jours, et playRemboursements reprend les remboursés dès que le droit marche. À vider ensuite. */
+const CLE_LICENCE='';
+function recuSigne(produit,token,recu,sig){
+  if(!CLE_LICENCE||!recu||!sig)return false;
+  try{
+    const cle=crypto.createPublicKey({key:Buffer.from(CLE_LICENCE,'base64'),format:'der',type:'spki'});
+    if(!crypto.verify('RSA-SHA1',Buffer.from(recu,'utf8'),cle,Buffer.from(sig,'base64')))return false;
+    const a=JSON.parse(recu),age=Date.now()-(+a.purchaseTime||0);
+    return a.packageName===PLAY_PKG&&a.productId===produit&&a.purchaseToken===token&&a.purchaseState===0&&age>-6e5&&age<3*864e5;
+  }catch(e){return false}
+}
 exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1',serviceAccount:COMPTE_PLAY},async(req,res)=>{
   if(req.method!=='POST')return res.status(405).send('');
   let uid;
@@ -135,7 +150,10 @@ exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1',serviceAcco
   let G;
   try{
     G=play();
-    const etat=await achatPlay(G,P.play||'bulles_'+k,token);
+    const etat=await achatPlay(G,P.play||'bulles_'+k,token).catch(e=>{
+      if([401,403].includes(stG(e))&&recuSigne(P.play||'bulles_'+k,token,String(req.body.recu||''),String(req.body.sig||''))){info.preuve='signature';return 'ok'}
+      throw e;
+    });
     if(etat==='attente')return refus(res,402,'unpaid',info);
     if(etat==='annule')return refus(res,410,'annule',info);
   }catch(e){
@@ -159,7 +177,7 @@ exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1',serviceAcco
       t.set(L,{f:P.f,src:'play',at:admin.firestore.FieldValue.serverTimestamp()});
       t.set(R,P.pk?{t:admin.firestore.FieldValue.increment(P.f),pk:{[P.pk]:1}}:{t:admin.firestore.FieldValue.increment(P.f)},{merge:true});
     });
-    if(!deja)console.log('verifyPlayPurchase livré '+JSON.stringify(info));
+    console.log('verifyPlayPurchase '+(deja?'déjà livré ':'livré ')+JSON.stringify(info));
     res.json({ok:true});
   }catch(e){
     if(e&&e.dup)return refus(res,409,'dup',info);

@@ -70,30 +70,125 @@
     };
   }
 
-  /* ---- Achats de bulles (Google Play Billing, produits consommables bulles_p1 … bulles_p5) ---- */
+  /* ---- Achats (Google Play Billing) : bulles_p1 … bulles_p5 consommables, pack_* achetés une seule fois ----
+     Livraison (refaite en v2124 : une clé payée n'arrivait pas, sans un mot à l'écran). Un achat payé reste dans ATT jusqu'à ce que
+     le serveur l'ait livré (fbShop.playVerify) PUIS que Google l'ait confirmé (tr.finish()) : sans cette confirmation, Google le
+     rembourse après 3 jours. En cas d'échec, on réessaie tout seul : 4 s, 15 s, 45 s… puis toutes les 10 min, au retour dans l'app,
+     au retour du réseau et à la connexion au compte. NOTE garde les achats en attente d'une ouverture à l'autre
+     (localStorage « achat:att » : { <paquet>: { t, c } }), pour que l'app ne propose pas de les racheter. Le serveur ne crédite
+     qu'une fois par jeton : réessayer ne donne jamais deux fois les bulles.
+     L'app suit tout ça par l'événement « calmos-achat » { k, ok | c | parti, n, neuf } et shared/boutique/livraison.js. */
   var packs = ['p1', 'p2', 'p3', 'p4', 'p5'], lifePacks = ['polaire', 'crustaces', 'pouponniere', 'cle_zeni'], storeP = null;
   var pid = function (k) { return (lifePacks.indexOf(k) >= 0 ? 'pack_' : 'bulles_') + k; };
+  var pause = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var ATT = {}, LIVRES = {}, RECUS = {}, COMMANDES = {}, DELAIS = [4, 15, 45, 120, 300, 600];
+  var NOTE = (function () { try { return JSON.parse(localStorage.getItem('achat:att') || '{}') || {}; } catch (e) { return {}; } })();
+  var ecrire = function () { try { Object.keys(NOTE).length ? localStorage.setItem('achat:att', JSON.stringify(NOTE)) : localStorage.removeItem('achat:att'); } catch (e) {} };
+  var noter = function (k, c, t) { NOTE[k] = { t: (NOTE[k] && NOTE[k].t) || t || Date.now(), c: c }; ecrire(); };
+  var oublier = function (k) { if (NOTE[k]) { delete NOTE[k]; ecrire(); } };
+  var dire = function (d) { try { document.dispatchEvent(new CustomEvent('calmos-achat', { detail: d })); } catch (e) {} };
+  var jetonDe = function (tr) { return (tr.nativePurchase && tr.nativePurchase.purchaseToken) || tr.purchaseToken || (tr.parentReceipt && tr.parentReceipt.purchaseToken) || ''; };
+  /* confirme (packs) ou consomme (bulles) un achat livré chez Google ; vrai quand c'est fait. Le plugin marque « annulés » et
+     « consommés » les autres achats en attente dès qu'un nouvel achat arrive : on remet leur état, sinon finish() ne ferait rien. */
+  async function confirmer(a) {
+    var tr = a.tr, i;
+    if (lifePacks.indexOf(a.k) >= 0 && tr.isAcknowledged) return true;
+    tr.isConsumed = false; tr.state = 'approved';
+    tr.finish();
+    for (i = 0; tr.state !== 'finished' && i < 20; i++) await pause(500);
+    return tr.state === 'finished';
+  }
+  /* prend un achat payé en charge ; ancien = déjà confirmé chez Google (packs revus à chaque ouverture) : rien n'est affiché ni réessayé */
+  function suivre(tr, voulu) {
+    var id = (tr.products && tr.products[0] && tr.products[0].id) || '', k = id.replace(/^(bulles|pack)_/, ''), j = jetonDe(tr), a = ATT[j || id];
+    if (!id || (j && LIVRES[j])) return null;
+    if (!a) a = ATT[j || id] = { cle: j || id, k: k, j: j, n: 0, c: (NOTE[k] || {}).c || '', ancien: !!tr.isAcknowledged, neuf: !!COMMANDES[k] };
+    a.tr = tr;
+    if (voulu) a.ancien = false;
+    if (!a.ancien && !a.livre) noter(k, a.c, +tr.purchaseDate || 0);
+    return a;
+  }
+  function essayer(a) {
+    return a.run || (a.run = (async function () {
+      clearTimeout(a.tm);
+      var c = '', i, r;
+      a.essai = Date.now();
+      try {
+        for (i = 0; !(window.fbShop && window.fbShop.playVerify) && i < 40; i++) await pause(500);
+        if (!a.j) c = 'J0';
+        else if (!window.fbShop || !window.fbShop.playVerify) c = 'A0';
+        else { r = await window.fbShop.playVerify(a.k, a.j, a.tr.nativePurchase /* reçu signé par Google : secours du serveur */); if (r && r.err) c = r.c || (r.err === 'login' ? 'C401' : 'S0'); }
+      } catch (e) { c = 'A1'; }
+      a.n++; a.c = c;
+      if (!c) {
+        if (!a.livre) { a.livre = true; RECUS[a.k] = Date.now(); oublier(a.k); dire({ k: a.k, ok: 1, neuf: a.neuf }); }
+        if (await confirmer(a).catch(function () { return false; })) { LIVRES[a.cle] = 1; delete ATT[a.cle]; a.run = null; return ''; }
+      } else if (a.ancien) { delete ATT[a.cle]; a.run = null; return c; }
+      else if (!a.livre) { noter(a.k, c); dire({ k: a.k, c: c, n: a.n, neuf: a.neuf }); }
+      a.run = null;
+      /* achat d'un autre compte Calmos : seul un changement de compte peut aider */
+      if (c !== 'S409') a.tm = setTimeout(function () { essayer(a); }, DELAIS[Math.min(a.n, DELAIS.length) - 1] * 1000);
+      return c;
+    })());
+  }
   function getStore() {
     if (storeP) return storeP;
     storeP = new Promise(function (resolve, reject) {
       var tries = 0;
       (function go() {
         var P = window.CdvPurchase;
-        if (!P) { if (++tries > 40) return reject(new Error('plugin')); return setTimeout(go, 250); }
+        if (!P) { if (++tries > 40) { storeP = null; return reject(new Error('plugin')); } return setTimeout(go, 250); }
         var store = P.store, GP = P.Platform.GOOGLE_PLAY;
         store.register(packs.map(function (k) { return { id: 'bulles_' + k, type: P.ProductType.CONSUMABLE, platform: GP }; }).concat(lifePacks.map(function (k) { return { id: 'pack_' + k, type: P.ProductType.NON_CONSUMABLE, platform: GP }; })));
-        store.when().approved(async function (tr) {
-          var id = (tr.products && tr.products[0] && tr.products[0].id) || '';
-          var token = (tr.nativePurchase && tr.nativePurchase.purchaseToken) || tr.purchaseToken;
-          if (!token || !window.fbShop || !window.fbShop.playVerify) return;
-          var r = await window.fbShop.playVerify(id.replace(/^(bulles|pack)_/, ''), token);
-          if (r && !r.err) tr.finish(); // consomme l'achat ; sinon il sera relivré au prochain lancement
-        });
+        store.when().approved(function (tr) { var a = suivre(tr); if (a) essayer(a); });
         store.initialize([GP]).then(function () { resolve({ store: store, GP: GP }); }, reject);
       })();
     });
     return storeP;
   }
+  /* redemande à Google la liste des achats, reprend ceux qui attendent, et oublie ceux qu'il ne connaît plus (remboursés ou annulés) */
+  async function relire(voulu) {
+    var o = await Promise.race([getStore(), pause(15000)]);
+    if (!o) return false;
+    var er = await Promise.race([o.store.restorePurchases(), pause(15000).then(function () { return { isError: true }; })]);
+    if (er && er.isError) return false;
+    await pause(400);
+    var L = o.store.localTransactions || [], vus = {};
+    L.forEach(function (tr) {
+      var id = (tr.products && tr.products[0] && tr.products[0].id) || '', k = id.replace(/^(bulles|pack)_/, '');
+      if (!id || tr.state === 'cancelled') return;
+      vus[k] = 1;
+      if (tr.isPending) { // paiement différé, pas encore encaissé par Google
+        var neuf = (NOTE[k] || {}).c !== 'P0';
+        noter(k, 'P0', +tr.purchaseDate || 0);
+        if (neuf) dire({ k: k, c: 'P0', n: 2, neuf: !!COMMANDES[k] });
+        return;
+      }
+      if (tr.state === 'approved' && (!tr.isAcknowledged || k === voulu)) suivre(tr, k === voulu);
+    });
+    Object.keys(NOTE).forEach(function (k) {
+      if (vus[k] || Date.now() - (COMMANDES[k] || 0) < 60000) return;
+      oublier(k);
+      Object.keys(ATT).forEach(function (j) { if (ATT[j].k === k) { clearTimeout(ATT[j].tm); delete ATT[j]; } });
+      dire({ k: k, parti: 1 });
+    });
+    return true;
+  }
+  var relance = Promise.resolve();
+  /* nouvel essai tout de suite pour tout ce qui attend ; k = paquet voulu par le joueur. Rend son état (null = plus rien en attente) */
+  function relancer(k) {
+    if (!k && !Object.keys(NOTE).length && !Object.keys(ATT).length) return Promise.resolve(null);
+    return (relance = relance.then(function () { return relire(k); }).catch(function () { return false; }).then(async function (lu) {
+      var L = Object.keys(ATT).map(function (j) { return ATT[j]; });
+      if (k && !lu && !L.some(function (a) { return a.k === k; }) && NOTE[k]) noter(k, 'B0'); // Google Play ne répond pas
+      await Promise.all(L.map(essayer));
+      return k ? NOTE[k] || null : null;
+    }));
+  }
+  /* au retour dans l'app et au retour du réseau (au plus une fois par 20 s) */
+  var dernier = 0, reveil = function () { if (document.hidden || Date.now() - dernier < 20000) return; dernier = Date.now(); relancer(); };
+  document.addEventListener('visibilitychange', reveil);
+  window.addEventListener('online', reveil);
   /* offres d'un produit, la moins chère d'abord (offre datée de la Play Console avant le prix normal) */
   var offres = function (pr) {
     var m = function (o) { var f = o.pricingPhases && o.pricingPhases[0]; return f && f.priceMicros || 1e15; };
@@ -105,17 +200,34 @@
       var o = await getStore();
       return offres(o.store.get(pid(pack), o.GP)).map(function (x) { var f = x.pricingPhases[0]; return { p: f.price, m: f.priceMicros, d: f.currency }; });
     },
+    /* { t, c } si ce paquet est payé mais pas encore livré (c = code du dernier échec, vide = vérification en cours), sinon null */
+    attente: function (pack) { return NOTE[pack] || null; },
+    relancer: relancer,
+    /* {} payé ; { annul } fermé par le joueur ; { err } : login, att (déjà payé, en attente de livraison) ou x */
     buy: async function (pack) {
+      if (typeof ACHATS_OUVERTS !== 'undefined' && !ACHATS_OUVERTS && !NOTE[pack]) return { err: 'x' }; // interrupteur : shared/boutique/produits.js
       try {
         if (!window.fbShop || !(await window.fbShop.playReady())) return { err: 'login' };
+        if (NOTE[pack]) { relancer(pack); return { err: 'att' }; }
         var o = await getStore(), pr = o.store.get(pid(pack), o.GP), offer = offres(pr)[0] || (pr && pr.getOffer && pr.getOffer());
         if (!offer) return { err: 'x' };
-        var r = await o.store.order(offer);
-        return r && r.isError ? { err: 'x' } : {};
+        var t0 = Date.now(), r = await o.store.order(offer), m = String((r && r.message) || '');
+        if (r && r.isError) {
+          if (+r.code === 6777006 || /USER_CANCELED/.test(m)) return { annul: 1 };
+          /* déjà acheté chez Google, mais pas livré ici : on le reprend au lieu de dire que le paiement a échoué */
+          if (/ITEM_ALREADY_OWNED/.test(m)) { noter(pack, ''); return (await relancer(pack)) ? { err: 'att' } : {}; }
+          return { err: 'x' };
+        }
+        COMMANDES[pack] = Date.now();
+        if (!(RECUS[pack] > t0)) noter(pack, '');
+        /* l'achat arrive d'habitude dans la seconde ; sinon (paiement différé, message perdu) on le demande à Google */
+        setTimeout(function () { if (NOTE[pack] && !NOTE[pack].c && !Object.keys(ATT).some(function (j) { return ATT[j].k === pack; })) relancer(pack); }, 8000);
+        return {};
       } catch (e) { return { err: 'x' }; }
     }
   };
-  getStore().catch(function () {}); // démarre tôt pour relivrer les achats en attente
+  /* démarre tôt, pour reprendre les achats en attente ; ceux notés à la dernière ouverture sont revérifiés chez Google */
+  getStore().then(function () { return pause(3000); }).then(function () { relancer(); }).catch(function () {});
 
   /* ---- Mises à jour du contenu sans passer par le Play Store (Capgo, mode manuel) ----
      Le zip et latest-<versionName>.json sont publiés sur GitHub Pages par `npm run update` (dépôt atplab/calmos-updates). Vérifié et appliqué dès l'ouverture (écran de chargement), avant d'utiliser l'app. */

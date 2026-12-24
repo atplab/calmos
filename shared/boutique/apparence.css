@@ -736,3 +736,26 @@ body:has(#stg) #aq-rem > svg {
 .shm:empty {
   display: none;
 }
+/* achat payé, pas encore livré (livraison.js) : au-dessus du cadenas de la clé et de la fiche d'un pack */
+#livo {
+  z-index: 9600;
+}
+#livo .lvn {
+  font-size: 17px;
+}
+#livo p {
+  margin: 0;
+  line-height: 1.45;
+}
+#livo p:empty {
+  display: none;
+}
+.lvb {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.lvb .btn {
+  width: 100%;
+  margin: 0;
+}

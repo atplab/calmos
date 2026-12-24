@@ -2031,3 +2031,31 @@ body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) :is(.aqpan, .chip) {
 body:has(> .clz.plein) .aqfs {
   visibility: hidden;
 }
+/* achats fermés (ACHATS_OUVERTS, boutique/produits.js) : le côté gratuit seul, coquillages à gauche, noms à côté des dessins */
+.clz.seul .clz-te,
+.clz-bb:empty {
+  display: none;
+}
+.clz.seul .clz-ht {
+  padding-bottom: 12px;
+}
+.clz.seul .clz-li {
+  grid-template-columns: 50px minmax(0, 1fr);
+}
+.clz.seul .clz-no {
+  order: -1;
+}
+.clz.seul .clz-c.g {
+  flex-direction: row;
+  gap: 12px;
+  margin-left: 6px;
+}
+.clz.seul .clz-c.g .clz-pl {
+  flex: 0 0 min(200px, 52%);
+}
+.clz.seul .clz-c.g ul {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  text-align: left;
+}

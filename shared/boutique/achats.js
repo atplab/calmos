@@ -1,4 +1,9 @@
 function shopOpen() {
+  /* achats fermés : seulement les bulles déjà payées qui attendent (livraison.js) */
+  if (!ACHATS_OUVERTS) {
+    const x = SHOPP.find((x) => LIV.attente(x[0]));
+    return void (x && LIV.fiche(x[0]));
+  }
   let e = document.getElementById("shpo");
   (e && e.remove(),
     (e = document.createElement("div")),
@@ -36,7 +41,7 @@ const inStore = () => {
   }
 };
 inStore();
-const shopOn = () => !!window.fbShop && window.fbShop.live && (!inStore() || !!window.CalmosBilling);
+const shopOn = () => ACHATS_OUVERTS && !!window.fbShop && window.fbShop.live && (!inStore() || !!window.CalmosBilling);
 function buyCredit() {
   const e = +st.get("buy:t", 0) || 0,
     t = Math.max(0, e - (+st.get("buy:b", 0) || 0)),
@@ -54,7 +59,26 @@ function buyCredit() {
     schedulePush(1);
   } catch (e) {}
 }
+/* Packs confirmés par le serveur (v2124) : ouverts une fois la page toute chargée, chacun à part. Avant, une réponse arrivée pendant
+   le chargement (Firestore la sort de son cache) passait avant cle-de-zeni.js et polaire.js : la clé payée ne s'ouvrait pas, et rien
+   ne la redemandait. Test : la réponse avant et après le chargement. */
+let pkSrv = null,
+  pkT = 0;
+function pkDonner(pk) {
+  if (pk) pkSrv = pk;
+  if (!pkSrv) return;
+  if (!window.CLEZ || "loading" === document.readyState) {
+    pkT = pkT || setTimeout(() => ((pkT = 0), pkDonner()), 250);
+    return;
+  }
+  Object.keys(pkSrv).forEach((k) => {
+    try {
+      pkSrv[k] && !st.get("pk:" + k, 0) && aqPkGrant(k);
+    } catch (x) {}
+  });
+}
 ((act.shopBuy = async (e) => {
+  if (!ACHATS_OUVERTS) return void LIV.fiche(e);
   if (!shopOn()) return shToast("Les achats arrivent bientôt ✦");
   const t = document.querySelector('[data-a="shopBuy"][data-v="' + e + '"]');
   if (t) {
@@ -65,14 +89,18 @@ function buyCredit() {
   (t && (delete t.dataset.busy, (t.style.opacity = "")),
     a && "login" === a.err
       ? shToast("Connecte-toi à ton compte (Réglages) pour acheter des bulles.")
-      : a && a.err && shToast("Le paiement n’a pas pu démarrer. Réessaie dans un instant."));
+      : a && "att" === a.err
+        ? LIV.fiche(e)
+        : a && a.err && shToast("Le paiement n’a pas pu démarrer. Réessaie dans un instant."));
 }),
   window.fbShop &&
     window.fbShop.watch((e, d) => {
       (st.set("buy:t", e), buyCredit());
+      /* compte connecté : reprendre un achat payé qui attendait (calmos-native.js ; ne fait rien s'il n'y en a pas) */
       try {
-        d && d.pk && Object.keys(d.pk).forEach((k) => d.pk[k] && window.aqPkGrant && aqPkGrant(k));
+        window.CalmosBilling && CalmosBilling.relancer && CalmosBilling.relancer();
       } catch (x) {}
+      pkDonner((d && d.pk) || {});
     }));
 /* Packs vérifiés par le serveur (déc. 2026, audit sécurité, demandé) : un pack payant n'est gardé dans l'appareil que
    si buys/<uid>.pk le confirme (écrit seulement par les Cloud Functions après un vrai paiement). Exceptions : les packs
@@ -85,6 +113,7 @@ window.fbShop &&
   window.fbShop.pkWatch((r) => {
     try {
       if (!r || ("function" == typeof UNL && UNL())) return;
+      if (r.out) pkSrv = null;
       const srv = (r && r.pk) || {},
         don = st.get("pk:don", []),
         offert = (k) => (Array.isArray(don) && don.includes(k)) || ("pouponniere" === k && +st.get("cad:pou", 0) >= 1),
@@ -93,6 +122,7 @@ window.fbShop &&
         if (!st.get("pk:" + k, 0) || offert(k)) return;
         if (r.out || !srv[k]) st.set("pk:" + k, 0);
       });
+      r.out || pkDonner(srv);
     } catch (x) {}
   });
 try {

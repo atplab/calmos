@@ -131,7 +131,7 @@ function rsAsk() {
   e.innerHTML =
     '<div class="glass sfc"><div class="pecard rsc"><small style="color:#ff9a9a">Attention</small><h2>Réinitialiser la progression ?</h2><p>Tes niveaux, tes bulles gagnées, tes aquariums, tes jardins, tes cartes, les tenues de ton Zeni, tes scores et ton histoire seront effacés. Cette action est définitive.</p>' +
     (st.get("sync:acc", !1) ? "<p>Ton compte et tes autres appareils seront remis à zéro aussi.</p>" : "") +
-    '<p class="kzsm">Tes achats (packs, clé de Zeni et bulles achetées), tes cadeaux et tes réglages sont gardés.</p>' +
+    `<p class="kzsm">${ACHATS_OUVERTS ? "Tes achats (packs, clé de Zeni et bulles achetées), tes cadeaux et tes réglages sont gardés." : "Tes achats, tes cadeaux et tes réglages sont gardés."}</p>` +
     (rsAmis()
       ? '<button class="tg on" role="switch" aria-checked="true" data-a="rstAm"><span>Garder mes amis<small>Avec tes discussions et ton profil Social</small></span><i></i></button>'
       : "") +

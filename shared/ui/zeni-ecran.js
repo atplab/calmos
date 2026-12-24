@@ -56,6 +56,11 @@ const ZJE = (() => {
   const cl = () => ("h" === E.on ? E.main : E.on);
   /* sections qui ont au moins un choix en plus de « rien » */
   const sections = () => ONG.filter(([k]) => "k" === k || choix(k).length > 1);
+  /* pièce montrée sur l'onglet : la sienne, ou la première de la section si elle est cachée (achats fermés) */
+  const icone = ([k, , , , v]) => {
+    const L = choix(k);
+    return ACHATS_OUVERTS || L.some((o) => o.v === v) ? v : (L.find((o) => "" !== o.v) || { v }).v;
+  };
   const zeni = (l, e, v) => {
     const s = ZJ.h(qzGuy0(e || ""), { look: l });
     return v ? s.replace(/viewBox="[^"]+"/, `viewBox="${v}"`) : s;
@@ -69,7 +74,7 @@ const ZJE = (() => {
   function choix(k) {
     /* couleurs et étoiles numérotées : offertes, à gagner ou pas encore sorties, selon leur ligne dans ZJ.LISTE */
     const num = (N) =>
-      N.map((n, i) => ({ v: i, n, ok: ZJ.ok(k, i), x: ZJ.item(k, i) })).filter((o) => o.v === ZJ.look()[k] || (o.x ? ZJ.sorti(o.x) || "passe" === o.x.par : "c" !== k || !RETIR.includes(o.v)));
+      N.map((n, i) => ({ v: i, n, ok: ZJ.ok(k, i), x: ZJ.item(k, i) })).filter((o) => o.v === ZJ.look()[k] || (o.x ? ZJ.sorti(o.x) || ("passe" === o.x.par && ZJ.enPasse(k).includes(o.x)) : "c" !== k || !RETIR.includes(o.v)));
     const base = "c" === k ? num(COUL) : "e" === k ? num(ETO) : [{ v: "", n: ong(k)[2], ok: true }];
     const L = base.concat(
       "k" === k
@@ -192,7 +197,7 @@ const ZJE = (() => {
       av = x.but;
       return `<button type="button" class="zj-nd ${c}" style="--r:${r.toFixed(0)}%" data-zj="m" data-id="${x.id}" aria-label="${nom(x)}, ${ok ? T("à toi") : but(x)}">${vign(x.k, x.v)}${pa && !ok ? PASSE() : ""}<b>${x.but}</b><span>${nom(x)}</span></button>`;
     }).join("");
-    return `<h3>${titre}<small>${ou(n)}</small></h3><div class="zj-ro"><div class="zj-rt">${N}</div>${"aqua" === fil && !cle() ? `<button type="button" class="zj-lg" data-a="clezPop">${PASSE()}${T("S’ouvre avec la clé de Zeni")}</button>` : ""}</div>`;
+    return `<h3>${titre}<small>${ou(n)}</small></h3><div class="zj-ro"><div class="zj-rt">${N}</div>${ACHATS_OUVERTS && "aqua" === fil && !cle() ? `<button type="button" class="zj-lg" data-a="clezPop">${PASSE()}${T("S’ouvre avec la clé de Zeni")}</button>` : ""}</div>`;
   }
   function quetes() {
     const Q = ZJ.LISTE.filter((x) => "jeu" === x.par && ZJ.sorti(x) && !ZJ.a(x.id)).sort((p, q) => part(q) - part(p) || p.but - q.but),
@@ -294,7 +299,7 @@ const ZJE = (() => {
     const vue = (v, n) => `<button type="button" role="tab" data-zj="vue" data-vue="${v}" aria-selected="false">${T(n)}<i></i></button>`;
     o.innerHTML = `<div class="zj-c"><div class="zj-scene"><div class="zj-ma"><img src="${ZMAISON()}" alt=""><div class="zj-z" aria-hidden="true"></div></div><h2 id="zjh">${T(E.debut ? "Ton Zeni" : "Chez Zeni")}</h2>${E.debut ? "" : `<button type="button" class="zj-x" data-zj="x" aria-label="${T("Fermer")}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15"/></svg></button>`}</div>
 ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vue("q", "Quêtes")}</div>`}
-<div class="zj-t" role="tablist" aria-label="${T("Sections")}">${sections().map((g) => `<button type="button" role="tab" data-zj="t" data-v="${g[0]}" aria-selected="false">${vign(g[0], g[4])}${T(g[1])}<i></i></button>`).join("")}</div>
+<div class="zj-t" role="tablist" aria-label="${T("Sections")}">${sections().map((g) => `<button type="button" role="tab" data-zj="t" data-v="${g[0]}" aria-selected="false">${vign(g[0], icone(g))}${T(g[1])}<i></i></button>`).join("")}</div>
 <div class="zj-choix"></div><div class="zj-b" aria-live="polite"></div></div>`;
     o.addEventListener("click", clic);
     o.addEventListener("change", (e) => {

@@ -233,6 +233,7 @@
   try {
     const oldShop = shopOpen;
     shopOpen = function () {
+      if (!ACHATS_OUVERTS) return oldShop.apply(this, arguments);
       if (state && state.band === "child") {
         toast("Les achats sont désactivés pour les moins de 14 ans.");
         return;
