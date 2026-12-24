@@ -279,5 +279,7 @@
         reflet(62, 11, 11, 1.6, -3, 0.5) + `<path d="M72.6 8.8Q74.4 7.8 76 9.2" stroke="#33425a" stroke-width="1" fill="none" stroke-linecap="round" opacity=".7"/>`);
   }
 
-  Object.assign(FSH, Object.fromEntries(Object.entries(D).map(([k, s]) => [k, () => s])));
+  /* cadrage des cartes : le dessin tient en entier au-dessus du nom, comme les autres espèces [x, y, échelle] */
+  const CAD = { zo_galaxie: [7.39, 2.42, 0.835], zo_ananas: [6.24, -0.3, 0.849], zo_urano: [1.2, -5.75, 0.961], zo_trompette: [7.93, -0.53, 0.839], zo_pieuvre: [6.49, 1.58, 0.847], zo_fleurdelise: [6.6, -1.42, 0.873], zo_dragonf: [11.56, 4.95, 0.794], zo_bettagal: [8.64, 2.08, 0.835], zo_regalec: [6.9, 4.93, 0.87], zo_cachalot: [6.45, 0.27, 0.915] };
+  Object.assign(FSH, Object.fromEntries(Object.entries(D).map(([k, s]) => [k, () => (CAD[k] ? `<g transform="translate(${CAD[k][0]} ${CAD[k][1]}) scale(${CAD[k][2]})">${s}</g>` : s)])));
 })();

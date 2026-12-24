@@ -130416,16 +130416,16 @@ const aqBuy0 = aqBuy;
   }));
 
 const AQMO = {
-  zo_galaxie: [49, 27.6],
-  zo_ananas: [77, 30],
-  zo_urano: [77, 14],
-  zo_trompette: [82, 17.6],
-  zo_pieuvre: [44, 26],
-  zo_fleurdelise: [78.6, 28],
-  zo_dragonf: [78, 22],
-  zo_bettagal: [78.6, 26],
-  zo_regalec: [81, 14.6],
-  zo_cachalot: [80, 30],
+  zo_galaxie: [48.3, 25.5],
+  zo_ananas: [71.6, 25.2],
+  zo_urano: [75.2, 7.7],
+  zo_trompette: [76.7, 14.2],
+  zo_pieuvre: [43.8, 23.6],
+  zo_fleurdelise: [75.2, 23.0],
+  zo_dragonf: [73.5, 22.4],
+  zo_bettagal: [74.3, 23.8],
+  zo_regalec: [77.4, 17.6],
+  zo_cachalot: [79.7, 27.7],
   zv_sapin: [75, 26.5],
   zv_rouge: [76, 27],
   zv_neon: [79, 25.5],
@@ -196510,7 +196510,7 @@ body.calm.xs-medit .znvw::after {
   const NV = [
     ["2026-12-24", "n", "🌌", "Le chemin de l’aquarium continue jusqu’au palier 60 : 10 nouveaux animaux et 20 décors pour l’Aquarium des étoiles.", "Aquarium"],
     ["2026-12-24", "n", "⚜️", "Le Fleurdelisé arrive : quand y fait frette, c’est pas une raison d’arrêter de nager.", "Aquarium"],
-    ["2026-12-24", "n", "🌿", "Au palier 60, un nouvel aquarium t’attend : la Mangrove, avec ses racines, ses lucioles et sa musique.", "Aquarium"],
+    ["2026-12-24", "n", "🌿", "Au palier 60, un nouvel aquarium t’attend : la Mangrove, avec ses grandes racines et ses lucioles.", "Aquarium"],
     ["2026-12-24", "n", "👒", "Ton Zeni peut porter plusieurs choses à la fois : un chapeau, quelque chose sur le visage, au cou, sur le corps et dans le dos, et un objet dans chaque main.", "Zeni"],
     ["2026-12-24", "n", "🗝️", "La clé de Zeni offre 14 pièces de plus pour l’habiller. Dès l’achat, sa clé brille au bout de l’antenne, et une grande clé va dans sa main.", "Zeni"],
     ["2026-12-23", "f", "🎱", "Billard en ligne : sous la table, tu vois maintenant le bon nom de ton ami et à qui c’est de jouer.", "Billard"],
@@ -250290,7 +250290,7 @@ window.CLEZD = CLEZD;
 </script><script id="aqxpj">/* Système d'XP de l'aquarium (refonte étape 5). Pour les joueurs, un niveau de l'aquarium s'appelle un « palier » (v2069).
    - 1 bulle dépensée dans l'aquarium (poissons, décors, copies) = 1 XP ; soins : nourrir 2 % du niveau en cours
      (5 repas par jour), vitre 5 % (tous les 3 jours). Pas d'XP en mode illimité.
-   - XP(L) = 720 × (1 + 0,02 (L − 1)) × min(45, 6 + 3 (L − 1)) / 60, arrondie à 10 ; 60 niveaux (AQPAL ; 51 à 60 depuis la v2114).
+   - XP(L) = 720 × (1 + 0,02 (L − 1)) × min(45, 6 + 3 (L − 1)) / 60, arrondie à 10 ; AQPAL.length niveaux (51 à 60 depuis la v2115).
    - Chaque niveau débloque le poisson AQPAL[L − 1] (animal marin aux niveaux 5, 10… 60) et les deux décors de CHEMIN[L − 1] ;
      prix = 80 % de l'XP du niveau (poisson), 160 % (animal marin), 50 % (décor). Anciens prix gardés en p0 (règles
      d'avant) ; gains d'un poisson et bonus d'un décor suivent le nouveau prix. Décors spéciaux offerts aux niveaux 5, 15, 35, 45.
@@ -259895,7 +259895,9 @@ ${pkAchat(k, 1)}
         reflet(62, 11, 11, 1.6, -3, 0.5) + `<path d="M72.6 8.8Q74.4 7.8 76 9.2" stroke="#33425a" stroke-width="1" fill="none" stroke-linecap="round" opacity=".7"/>`);
   }
 
-  Object.assign(FSH, Object.fromEntries(Object.entries(D).map(([k, s]) => [k, () => s])));
+  /* cadrage des cartes : le dessin tient en entier au-dessus du nom, comme les autres espèces [x, y, échelle] */
+  const CAD = { zo_galaxie: [7.39, 2.42, 0.835], zo_ananas: [6.24, -0.3, 0.849], zo_urano: [1.2, -5.75, 0.961], zo_trompette: [7.93, -0.53, 0.839], zo_pieuvre: [6.49, 1.58, 0.847], zo_fleurdelise: [6.6, -1.42, 0.873], zo_dragonf: [11.56, 4.95, 0.794], zo_bettagal: [8.64, 2.08, 0.835], zo_regalec: [6.9, 4.93, 0.87], zo_cachalot: [6.45, 0.27, 0.915] };
+  Object.assign(FSH, Object.fromEntries(Object.entries(D).map(([k, s]) => [k, () => (CAD[k] ? `<g transform="translate(${CAD[k][0]} ${CAD[k][1]}) scale(${CAD[k][2]})">${s}</g>` : s)])));
 })();
 </script><script id="aqdso">/* Dessins 2D des espèces d'origine dont la 3D a beaucoup changé (étape 6 de l'aquarium, déc. 2026) :
    même construction que dessins-especes.js (outils window.ZDES), fidèles aux modèles 3D de especes-3d.js.

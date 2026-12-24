@@ -1,7 +1,7 @@
 /* Système d'XP de l'aquarium (refonte étape 5). Pour les joueurs, un niveau de l'aquarium s'appelle un « palier » (v2069).
    - 1 bulle dépensée dans l'aquarium (poissons, décors, copies) = 1 XP ; soins : nourrir 2 % du niveau en cours
      (5 repas par jour), vitre 5 % (tous les 3 jours). Pas d'XP en mode illimité.
-   - XP(L) = 720 × (1 + 0,02 (L − 1)) × min(45, 6 + 3 (L − 1)) / 60, arrondie à 10 ; 60 niveaux (AQPAL ; 51 à 60 depuis la v2114).
+   - XP(L) = 720 × (1 + 0,02 (L − 1)) × min(45, 6 + 3 (L − 1)) / 60, arrondie à 10 ; AQPAL.length niveaux (51 à 60 depuis la v2115).
    - Chaque niveau débloque le poisson AQPAL[L − 1] (animal marin aux niveaux 5, 10… 60) et les deux décors de CHEMIN[L − 1] ;
      prix = 80 % de l'XP du niveau (poisson), 160 % (animal marin), 50 % (décor). Anciens prix gardés en p0 (règles
      d'avant) ; gains d'un poisson et bonus d'un décor suivent le nouveau prix. Décors spéciaux offerts aux niveaux 5, 15, 35, 45.
