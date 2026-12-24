@@ -25,7 +25,8 @@ const gMotif = (() => {
     caisse = trait("M2 5l7-3.5L16 5v8.5L9 17l-7-3.5zM2 5l7 3.5L16 5M9 8.5V17"),
     oeil = trait("M1 9q8-10 16 0q-8 10-16 0z") + point(3),
     petales = plein("M9 1q6 7 0 16q-6-9 0-16z") + trait("M1 7q6 0 7 9M17 7q-6 0-7 9"),
-    goutte = plein("M9 1q8 9 5 13q-5 6-10 0Q1 10 9 1z");
+    goutte = plein("M9 1q8 9 5 13q-5 6-10 0Q1 10 9 1z"),
+    bocal = trait("M5 1h8M6 1v3Q2 5 2 8v6q0 3 3 3h8q3 0 3-3V8q0-3-4-4V1M2 9.5q3.5-2 7 0t7 0");
   const M = {
     mots: [lettre("M"), lettre("O"), lettre("T")],
     caches: [loupe, lettre("A"), lettre("E")],
@@ -67,6 +68,9 @@ const gMotif = (() => {
     galac: [etoile, point(2, 4, 4) + point(1.5, 14, 12), etoile],
     cuisine: [trait("M3 9q-3-7 3-7q3-3 6 0q6 0 3 7v7H3z"), rond(6), trait("M5 1v6q0 2 2 2v8M9 1v6q0 2-2 2")],
     neige: [flocon, flocon, flocon],
+    tuyaux: [trait("M.5 1h10M2 1v6q0 9 9 9h6M9 1v5q0 3 3 3h5"), goutte, trait("M1 5h16M1 13h16M4.5 3v12M13.5 3v12")],
+    familles: [bocal, poisson, bocal],
+    voisins: [poisson, texte("♥", 20), trait("M5 17q-4-4 0-8t0-8M12 17q4-4 0-7t0-6")],
   };
   return (id) =>
     M[id]

@@ -255,7 +255,8 @@ body:not(#zz):not(#zy):not(#zx) #app .gordb {
   }
 }
 @media (max-width: 699px) {
-  /* une catégorie d'un nombre impair de jeux : le dernier prend toute la largeur */
+  /* catégories en nombre impair, ou catégorie d'un nombre impair de jeux : la dernière tuile prend toute la largeur */
+  body:not(#zz):not(#zy):not(#zx) #app .gcat > .tw.seul,
   body:not(#zz):not(#zy):not(#zx) #app .ouv .tw:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }

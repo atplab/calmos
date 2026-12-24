@@ -11,6 +11,7 @@ const PJ = (() => {
   };
   /* catégories : nom court et jeux, dans l'ordre des lobbies */
   const CATS = {
+    aidepoissons: { n: "Aide les poissons", L: () => window.APLG },
     jeuxmots: { n: "Mots", L: () => window.WLG },
     jeuxrefl: { n: "Réflexion", L: () => window.RFG },
     jeuxsociete: { n: "Société", L: () => window.SGL },
@@ -49,7 +50,8 @@ const PJ = (() => {
     const n = titre || nom(id);
     return `<button class="fl${on ? " on" : ""}" data-a="fav" data-v="${id}" aria-pressed="${on}" aria-label="${on ? "Retirer " + n + " des favoris" : "Ajouter " + n + " aux favoris"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ET}" fill="none" stroke="${on ? "#4a2210" : "#160e2c"}" stroke-opacity="${on ? 1 : 0.38}" stroke-width="${on ? 3.4 : 4.6}" stroke-linejoin="round"/><path d="${ET}" fill="${on ? "#ffd16a" : "#160e2c"}" fill-opacity="${on ? 1 : 0.12}" stroke="${on ? "#ffd16a" : "#fff"}" stroke-width="${on ? 0.6 : 2}" stroke-linejoin="round"/></svg></button>`;
   };
-  /* une tuile : o.cat = catégorie (montre ses jeux en petit, s'ouvre sur place), sinon un jeu. F = favoris, N = nouveautés */
+  /* une tuile : o.cat = catégorie (montre ses jeux en petit, s'ouvre sur place), sinon un jeu. o.seul = seule sur sa rangée
+     (téléphone), elle prend toute la largeur. F = favoris, N = nouveautés */
   const tuile = (id, F, N, o = {}) => {
     const g = jeu(id),
       n = o.cat ? CATS[id].n : nom(id),
@@ -60,13 +62,13 @@ const PJ = (() => {
       ici = o.cat && id === PJ.ouv,
       a = o.cat ? "pjCat" : bientot ? "pjT" : v ? "gLk" : nw ? (GRENEW.includes(id) ? "gRenew" : "gNew") : "pjO",
       s = lk ? CADENAS + " " + (v ? "Étape " + GSTEP[id] : "Bientôt") : "scrabble" === id ? scrTile() : "hoho" === id ? unTile() : "";
-    return `<div class="tw${o.cat ? " mt" : ""}${o.i % 2 ? " pair" : ""}"><button class="glass tile pt-${id}${lk ? " lk" : ""}${nw ? " nw" : ""}${ici ? " ici" : ""}${!lk && sxOn() && xmPend(id) ? " xmo" : ""}${n.split(/ |-/).some((m) => m.length > 9) ? " lg" : ""}" style="--a:${g.a};--b:${g.b};--f:${mel(g.b, "#160c1c", 0.72)};--g:${mel(g.a, g.b, 0.86)};--h:${mel(g.a, g.b, 0.3)}" data-a="${a}" data-v="${id}"${o.cat ? ` aria-expanded="${ici}" aria-label="${n}"` : ""}>${o.cat ? `<span class="mini" aria-hidden="true">${jeux(id).map(dessin).join("")}</span>` : gMotif(id)}<em class="tha" aria-hidden="true">${dessin(o.cat && "canal" === id ? "bateaux" : id)}</em><b>${n}</b><small>${s}</small>${nw ? '<em class="gnwb">Nouveau</em>' : ""}</button>${o.cat || lk || nw ? "" : etoile(id, F.includes(id))}</div>`;
+    return `<div class="tw${o.cat ? " mt" : ""}${o.i % 2 ? " pair" : ""}${o.seul ? " seul" : ""}"><button class="glass tile pt-${id}${lk ? " lk" : ""}${nw ? " nw" : ""}${ici ? " ici" : ""}${!lk && sxOn() && xmPend(id) ? " xmo" : ""}${n.split(/ |-/).some((m) => m.length > 9) ? " lg" : ""}" style="--a:${g.a};--b:${g.b};--f:${mel(g.b, "#160c1c", 0.72)};--g:${mel(g.a, g.b, 0.86)};--h:${mel(g.a, g.b, 0.3)}" data-a="${a}" data-v="${id}"${o.cat ? ` aria-expanded="${ici}" aria-label="${n}"` : ""}>${o.cat ? `<span class="mini" aria-hidden="true">${jeux(id).map(dessin).join("")}</span>` : gMotif(id)}<em class="tha" aria-hidden="true">${dessin(o.cat && "canal" === id ? "bateaux" : id)}</em><b>${n}</b><small>${s}</small>${nw ? '<em class="gnwb">Nouveau</em>' : ""}</button>${o.cat || lk || nw ? "" : etoile(id, F.includes(id))}</div>`;
   };
   /* jeux d'une catégorie, sans ceux que le joueur a masqués */
   const jeux = (c) => (CATS[c].L() || []).filter((x) => "navale" === x || !gHid(x));
   const titre = (t, n) => `<h2 class="s gcs"><span>${t}</span><small>${n}</small></h2>`;
   /* ids : catégories visibles, dans l'ordre choisi ; leurs jeux arrivent dans placer() */
-  const categories = (ids) => (ids.length ? `${titre("Catégories", ids.length)}<div class="grid gcat">${ids.map((id, i) => tuile(id, [], [], { cat: 1, i })).join("")}</div>` : "");
+  const categories = (ids) => (ids.length ? `${titre("Catégories", ids.length)}<div class="grid gcat">${ids.map((id, i) => tuile(id, [], [], { cat: 1, i, seul: !(i % 2) && i === ids.length - 1 })).join("")}</div>` : "");
   const autres = (ids) => {
     const F = favs(),
       N = sxOn() ? [] : gFresh();
@@ -77,20 +79,20 @@ const PJ = (() => {
     const t = getComputedStyle(g).gridTemplateColumns || "";
     return /px/.test(t) && !/\(/.test(t) ? t.trim().split(/\s+/).length : innerWidth >= 700 ? 4 : 2;
   };
-  /* où vont les jeux de la catégorie id : i = rang de sa tuile, fin = dernière tuile de sa rangée */
+  /* où vont les jeux de la catégorie id : i = rang de sa tuile, r = sa place dans la rangée (0,5 = toute la largeur), fin = dernière tuile de sa rangée */
   const place = (G, id) => {
     const T = [...G.querySelectorAll('.tile[data-a="pjCat"]')],
       i = T.findIndex((t) => t.dataset.v === id),
       c = colonnes(G);
-    return { T, i, c, fin: i < 0 ? null : T[Math.min(T.length, (Math.floor(i / c) + 1) * c) - 1].parentNode };
+    return { T, i, r: 2 === c && !(i % 2) && i === T.length - 1 ? 0.5 : i % c, c, fin: i < 0 ? null : T[Math.min(T.length, (Math.floor(i / c) + 1) * c) - 1].parentNode };
   };
   /* .cadre coupe ce qui dépasse, .fond porte la couleur et les jeux : les deux glissent, rien n'est redessiné (PJ.ouvrir) */
-  const panneau = (id, i, c) => {
+  const panneau = (id, r, c) => {
     const g = jeu(id),
       L = jeux(id),
       F = favs(),
       N = sxOn() ? [] : gFresh();
-    return `<div class="ouv" data-v="${id}" data-c="${c}" data-n="${L.length}" style="--c:${mel(g.a, g.b, 0.42)};--i:${i % c};--k:${c}" role="region" aria-label="${CATS[id].n}"><div class="cadre"><div class="fond"><div class="grid">${L.map((x, i) => tuile(x, F, N, { i })).join("")}</div></div></div></div>`;
+    return `<div class="ouv" data-v="${id}" data-c="${c}" data-n="${L.length}" style="--c:${mel(g.a, g.b, 0.42)};--i:${r};--k:${c}" role="region" aria-label="${CATS[id].n}"><div class="cadre"><div class="fond"><div class="grid">${L.map((x, i) => tuile(x, F, N, { i })).join("")}</div></div></div></div>`;
   };
   /* pose les jeux de la catégorie ouverte juste sous sa rangée (et les enlève s'il n'y en a plus d'ouverte) */
   const placer = () => {
@@ -98,7 +100,7 @@ const PJ = (() => {
       V = $("#pjx");
     V && V.remove();
     if (!G) return null;
-    const { T, i, c, fin } = place(G, PJ.ouv),
+    const { T, i, r, c, fin } = place(G, PJ.ouv),
       pret = G.querySelector(".ouv.pret");
     T.forEach((t, k) => (t.classList.toggle("ici", k === i), t.setAttribute("aria-expanded", k === i)));
     if (i < 0) return pret && pret.remove(), (PJ.ouv = ""), null;
@@ -111,7 +113,7 @@ const PJ = (() => {
       p.removeAttribute("aria-hidden");
     } else {
       pret && pret.remove();
-      fin.insertAdjacentHTML("afterend", panneau(PJ.ouv, i, c));
+      fin.insertAdjacentHTML("afterend", panneau(PJ.ouv, r, c));
       p = fin.nextElementSibling;
     }
     p.id = "pjx";
@@ -122,7 +124,7 @@ const PJ = (() => {
   const preparer = (id) => {
     const G = $("#app .gcat");
     if (!G || !CATS[id] || id === PJ.ouv || calme()) return;
-    const { i, c, fin } = place(G, id),
+    const { i, r: rg, c, fin } = place(G, id),
       avant = G.querySelector(".ouv.pret");
     if (i < 0) return;
     clearTimeout(PJ.p);
@@ -130,7 +132,7 @@ const PJ = (() => {
     PJ.p = setTimeout(() => document.querySelectorAll("#app .ouv.pret").forEach((e) => e.remove()), 1500);
     if (avant && avant.dataset.v === id) return;
     avant && avant.remove();
-    fin.insertAdjacentHTML("afterend", panneau(id, i, c).replace('class="ouv"', 'class="ouv pret" inert aria-hidden="true"'));
+    fin.insertAdjacentHTML("afterend", panneau(id, rg, c).replace('class="ouv"', 'class="ouv pret" inert aria-hidden="true"'));
     const p = fin.nextElementSibling,
       r = fin.getBoundingClientRect(),
       g = G.getBoundingClientRect();

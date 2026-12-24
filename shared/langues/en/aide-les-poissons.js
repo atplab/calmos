@@ -197,6 +197,8 @@ Object.assign(LANGUES.en.mots, {
   "La tortue prend deux cases, et compte comme une amie. Une algue, un corail, un rocher ou un coquillage à placer va près de qui en a envie.": "The turtle takes two squares and counts as a friend. Seaweed, coral, a rock or a seashell to place goes near whoever wants it.",
   "Touche un poisson posé pour le reprendre, puis sa nouvelle case. Annuler revient d’un geste en arrière.": "Tap a placed fish to take it back, then its new square. Undo goes one move back.",
   "Chaque espèce garde toujours la même envie : elle s’écrit dans ton carnet, un poisson de plus tous les 2 niveaux, jusqu’à 30. Tes poissons adoptés jouent avec toi.": "Each species always keeps the same wish: it goes in your notebook, one more fish every 2 levels, up to 30. The fish you adopted play with you.",
+  "Page Jeux : Aide les poissons est maintenant dans les catégories, en premier. Touche-la et ses trois jeux s’ouvrent juste dessous.":
+    "Games page: Help the fish is now in the categories, right at the top. Tap it and its three games open right below.",
   "Trois nouveaux jeux dans Jeux, Aide les poissons : Pose les tuyaux, Réunis les familles et Bons voisins ! Des niveaux à l’infini, au calme, avec tes propres poissons.":
     "Three new games in Games, Help the fish: Lay the pipes, Reunite the families and Good neighbors! Endless calm levels, with your own fish.",
 });

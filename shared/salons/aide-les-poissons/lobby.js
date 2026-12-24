@@ -12,7 +12,8 @@
     { id: "familles", n: "Réunis les familles", c: "Mon étagère", lv: "fm:lv" },
     { id: "voisins", n: "Bons voisins", c: "Mon carnet", lv: "vn:lv" },
   ];
-  /* en premier sur la page Jeux */
+  window.APLG = JEUX.map((j) => j.id); // les jeux de la catégorie, pour la page Jeux (PJ.CATS)
+  /* en premier dans les catégories de la page Jeux */
   try {
     GD.unshift(CAT);
     ALL.push(CAT);
