@@ -24,11 +24,11 @@
   const film = (d, g) => `<path d="${d}" fill="url(#${g})"/><path d="${d}" fill="none" stroke="#fff" stroke-width=".65" opacity=".8" stroke-linejoin="round"/>`;
   /* couleurs d'un film de savon, en arcs autour de l'attache de la nageoire */
   const arc = (id, x, y, r, dec = 0) => { const C = ["#ffd9f0", "#ff9fdc", "#c7a8ff", "#8fd8ff", "#a4f5d6", "#fff3a6", "#ffb9a8", "#ff9fdc", "#b9b2ff", "#8fe4ff", "#c8ffe6", "#fff6c4"]; return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${x}" cy="${y}" r="${r}">${C.map((c, i) => `<stop offset="${f1(0.12 + (0.86 * i) / (C.length - 1))}" stop-color="${C[(i + dec) % C.length]}" stop-opacity="${f1(0.82 - 0.2 * Math.sin((Math.PI * i) / (C.length - 1)))}"/>`).join("")}</radialGradient>`; };
-  D.zo_savon =
-    "<defs>" +
+  /* morceaux gardés à part : ils servent aussi au modèle 3D (especes-etoiles-3d.js) */
+  const defs = "<defs>" +
     deg("ZsvB", [[0, "#ffe3ea"], [0.28, "#ffc3d2"], [0.62, "#f7a1b8"], [1, "#e07f9e"]]) +
     deg("ZsvC", [[0, "#ffd3de"], [0.5, "#fbb2c6"], [1, "#f49ab4"]]) +
-arc("ZsvF", 31, 27, 34) + arc("ZsvD", 58, 17, 32, 2) + arc("ZsvA", 53, 38, 25, 5) + arc("ZsvP", 66.4, 30.6, 21, 1) +
+    arc("ZsvF", 31, 27, 34) + arc("ZsvD", 58, 17, 32, 2) + arc("ZsvA", 53, 38, 25, 5) + arc("ZsvP", 66.4, 30.6, 21, 1) +
     `<radialGradient id="ZsvU" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".04"/><stop offset=".62" stop-color="#e2f4ff" stop-opacity=".16"/><stop offset=".84" stop-color="#ffc8ee" stop-opacity=".42"/><stop offset="1" stop-color="#bff0ff" stop-opacity=".78"/></radialGradient>` +
     deg("ZsvV", [[0, "#ffffff"], [0.4, "#ffd9f3"], [0.7, "#b9ecff"], [1, "#fff3bd"]], 1, 1) +
     `<radialGradient id="ZsvM" cx=".4" cy=".34" r=".72"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f7fbff"/><stop offset=".82" stop-color="#d9e8fb"/><stop offset="1" stop-color="#a9c2e6"/></radialGradient>` +
@@ -36,15 +36,11 @@ arc("ZsvF", 31, 27, 34) + arc("ZsvD", 58, 17, 32, 2) + arc("ZsvA", 53, 38, 25, 5
     `<linearGradient id="ZsvR" gradientUnits="userSpaceOnUse" x1="0" y1="13" x2="0" y2="41"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset=".72" stop-color="#d06a90" stop-opacity=".25"/><stop offset="1" stop-color="#c0527b" stop-opacity=".7"/></linearGradient><linearGradient id="ZsvG" gradientUnits="userSpaceOnUse" x1="0" y1="-8" x2="0" y2="8"><stop offset="0" stop-color="#b94f77" stop-opacity=".75"/><stop offset=".45" stop-color="#d77296" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>` +
     cl("ZsvK", K) +
     iris("ZsvI", "#c9f4ff", "#3fa9d8", "#0b3a5c") +
-    "</defs>" +
-    `<g class="zvW tWiggle">` +
-    `<g class="zvTail" style="animation-duration:1.3s;transform-origin:100% 50%">` +
-    film(Q, "ZsvF") +
-    rayons(28, 27, [[8, 12.6], [9.4, 20.6], [9.6, 33.4], [8, 41.4]], "#ffffff", 0.55, 0.4) + "</g>" +
-    `<g class="zvRip" style="animation-duration:2.2s;transform-origin:60% 100%">` + film(Do, "ZsvD") + rayons(54, 13, [[38, -3.4], [35.4, 3], [32.4, 8.6]], "#ffffff", 0.7, 0.5) + "</g>" +
-    `<g class="zvRip" style="animation-duration:2.2s;animation-delay:-.5s;transform-origin:60% 0%">` + film(An, "ZsvA") + rayons(50, 41, [[39, 51.6], [36.4, 47.4]], "#ffffff", 0.7, 0.5) + "</g>" +
-    /* mousse derrière le dos */
-    mousse(crete(7, 60, 34, 68.6, 8.4, 1, 3.3)) +
+    "</defs>";
+  const queue = film(Q, "ZsvF") + rayons(28, 27, [[8, 12.6], [9.4, 20.6], [9.6, 33.4], [8, 41.4]], "#ffffff", 0.55, 0.4);
+  const dors = film(Do, "ZsvD") + rayons(54, 13, [[38, -3.4], [35.4, 3], [32.4, 8.6]], "#ffffff", 0.7, 0.5);
+  const anal = film(An, "ZsvA") + rayons(50, 41, [[39, 51.6], [36.4, 47.4]], "#ffffff", 0.7, 0.5);
+  const corps =
     `<path d="${K}" fill="url(#ZsvB)"/><g clip-path="url(#ZsvK)">` +
     /* biseau */ `<path d="${K2}" fill="url(#ZsvC)"/>` +
     /* marbrures */
@@ -53,8 +49,17 @@ arc("ZsvF", 31, 27, 34) + arc("ZsvD", 58, 17, 32, 2) + arc("ZsvA", 53, 38, 25, 5
     `<path d="${K2}" fill="none" stroke="url(#ZsvR)" stroke-width=".8"/>` +
     /* coquille gravée dans un ovale */
     `<g transform="translate(46.4 27.2)"><ellipse rx="11.4" ry="8.2" fill="#ee93ae" opacity=".38"/><ellipse rx="11.4" ry="8.2" fill="none" stroke="url(#ZsvG)" stroke-width=".9"/>` +
-    `<path d="M0 5.4C-1.6 5.4 -2.6 4.8 -2.8 3.8C-5.6 3 -7.4 .4 -6.4 -1.8C-5.8 -3 -4.8 -3.2 -4 -3C-3.6 -4.6 -2.4 -5 -1.6 -4.6C-1 -5.6 1 -5.6 1.6 -4.6C2.4 -5 3.6 -4.6 4 -3C4.8 -3.2 5.8 -3 6.4 -1.8C7.4 .4 5.6 3 2.8 3.8C2.6 4.8 1.6 5.4 0 5.4Z" fill="#ffd6e0" stroke="#fff" stroke-width=".5"/><path d="M0 4V-4.4M-1.2 3.8L-3.4 -2.6M1.2 3.8L3.4 -2.6M-2.2 3.2L-5.6 -1M2.2 3.2L5.6 -1" stroke="#d9749a" stroke-width=".6" fill="none" stroke-linecap="round" opacity=".75"/></g>` +
-    `<g class="zvPec" style="animation-duration:.6s;transform-origin:90% 20%">${film("M63.6 30.4C58.4 29.6 52.4 31.8 48.8 36.6C47.6 38.4 48.8 40 51 39.8C52.6 39.6 53.4 40.4 54.8 41C59.4 42.4 64.4 38.6 65.6 34C66 32 65.2 30.6 63.6 30.4Z", "ZsvP")}${rayons(64, 32, [[51.6, 37], [55.4, 39.2], [60, 39]], "#ffffff", 0.6, 0.4)}</g>` +
+    `<path d="M0 5.4C-1.6 5.4 -2.6 4.8 -2.8 3.8C-5.6 3 -7.4 .4 -6.4 -1.8C-5.8 -3 -4.8 -3.2 -4 -3C-3.6 -4.6 -2.4 -5 -1.6 -4.6C-1 -5.6 1 -5.6 1.6 -4.6C2.4 -5 3.6 -4.6 4 -3C4.8 -3.2 5.8 -3 6.4 -1.8C7.4 .4 5.6 3 2.8 3.8C2.6 4.8 1.6 5.4 0 5.4Z" fill="#ffd6e0" stroke="#fff" stroke-width=".5"/><path d="M0 4V-4.4M-1.2 3.8L-3.4 -2.6M1.2 3.8L3.4 -2.6M-2.2 3.2L-5.6 -1M2.2 3.2L5.6 -1" stroke="#d9749a" stroke-width=".6" fill="none" stroke-linecap="round" opacity=".75"/></g>`;
+  const nPec = film("M63.6 30.4C58.4 29.6 52.4 31.8 48.8 36.6C47.6 38.4 48.8 40 51 39.8C52.6 39.6 53.4 40.4 54.8 41C59.4 42.4 64.4 38.6 65.6 34C66 32 65.2 30.6 63.6 30.4Z", "ZsvP") + rayons(64, 32, [[51.6, 37], [55.4, 39.2], [60, 39]], "#ffffff", 0.6, 0.4);
+  D.zo_savon =
+    defs +
+    `<g class="zvW tWiggle"><g class="zvTail" style="animation-duration:1.3s;transform-origin:100% 50%">${queue}</g>` +
+    `<g class="zvRip" style="animation-duration:2.2s;transform-origin:60% 100%">${dors}</g>` +
+    `<g class="zvRip" style="animation-duration:2.2s;animation-delay:-.5s;transform-origin:60% 0%">${anal}</g>` +
+    /* mousse derrière le dos */
+    mousse(crete(7, 60, 34, 68.6, 8.4, 1, 3.3)) +
+    corps +
+    `<g class="zvPec" style="animation-duration:.6s;transform-origin:90% 20%">${nPec}</g>` +
     oeil(68, 23, 3.6, "ZsvI", "#7a2f4a") +
     `<path d="M64.6 28.2Q66.2 29.6 68.4 29.2" stroke="#ff7fa6" stroke-width="1.6" fill="none" opacity=".35" stroke-linecap="round"/>` +
     `<path class="zvM" d="M77 30.4Q75.2 31.6 73 31" stroke="#a03a62" stroke-width=".9" fill="none" stroke-linecap="round"/>` +
@@ -63,5 +68,6 @@ arc("ZsvF", 31, 27, 34) + arc("ZsvD", 58, 17, 32, 2) + arc("ZsvA", 53, 38, 25, 5
     reflet(37.4, 20.6, 5.2, 1.3, -24, 0.7) + `<path d="M75.6 21.6Q76.4 26 75.4 30" stroke="#fff" stroke-width="1.1" fill="none" opacity=".5" stroke-linecap="round"/>` +
     `</g>` +
     bulle(80.5, 27.6, 2.6) + bulle(81.4, 17.4, 1.7) + bulle(79, 9.6, 1.2) + bulle(80.2, 3.6, 0.8);
+  if (window.ZET) ZET.savon = { defs, K, p: { queue, dors, anal, corps, pec: nPec } };
   FSH.zo_savon = () => D.zo_savon;
 })();

@@ -414,13 +414,17 @@ diffuseColor.rgb+=pt*uL*pow(0.5+0.5*sin(uT*0.7+ph*44.0),3.0)*vec3(1.6,1.4,0.9);`
      décharge électrique, tout son corps tremble. Repas : il bondit la bouche ouverte et retombe dans un nuage de
      sable. Visite : cogne doucement du menton ; ses yeux suivent les mots ; repart en rasant le sable.
      ===================================================================================== */
+  /* peau du volume : les plis de l'ouïe s'arrêtent sous le dos, et la bouche passe d'une joue à l'autre par-dessus le museau */
+  const URANO_3D = (s) =>
+    s.replace("M57.6 11.6C55.2 17 55.4 24", "M56.4 16C55.8 20.6 56.6 26").replace("M58.5 11.6C56.2 17 56.4 24", "M57.4 17C56.8 21 57.6 26") +
+    '<linearGradient id="ZuMenton" gradientUnits="userSpaceOnUse" x1="0" y1="13" x2="0" y2="27"><stop stop-color="#a97f50"/><stop offset=".45" stop-color="#cfab78" stop-opacity=".8"/><stop offset="1" stop-color="#e9d2a6" stop-opacity="0"/></linearGradient><path d="M78.9 8C79.6 15 80 20 78.6 24L76 29H86V8Z" fill="url(#ZuMenton)"/><path d="M78.6 17.4C78.2 15.4 77.2 13.4 75.9 10" stroke="#f3dcb2" stroke-width="2.6" fill="none" opacity=".7"/><path d="M78.5 17.8C78 15.4 77 13.2 75.7 10" stroke="#1c0f08" stroke-width="1.15" fill="none"/>';
   const uranoP = memo((K) => {
-    const C = [[79.7, 20.2, 25.8], [79.4, 18.5, 28.2], [78.8, 16.8, 31.2], [77.9, 15.5, 34.1], [76.8, 14.6, 36.6], [75.5, 13.9, 38.6], [74, 13.4, 40.2], [72.3, 13.1, 41.5], [70.4, 12.9, 42.7], [68.4, 12.8, 43.6], [66.1, 12.7, 44.3], [63.8, 12.7, 44.9], [61.2, 12.8, 45.3], [58.5, 13.1, 45.5], [55.7, 13.8, 45.6], [52.7, 14.7, 45.5], [49.6, 15.8, 45.2], [46.3, 17.1, 44.7], [42.9, 18.6, 44], [39.4, 20.2, 43], [35.7, 22, 41.9], [31.9, 23.8, 40.6], [28, 25.5, 39.1], [23.9, 27.2, 37.5], [19.8, 28.6, 35.7]];
-    const R = recette(K, "urano", [50, 29, 0.0205], C, [16, 6, 66, 44], (u) => 0.42 + 0.66 * ease(Math.min(1, u / 0.62)), { fond: "#c49c70", e: 0.86, nv: 44 });
-    R.FINS = [nag(K, R, "queue", [3, 22, 20, 21], [20, 32]), nag(K, R, "dors", [23, 11, 20, 18], [34, 24]), nag(K, R, "dors1", [39, 7, 12, 15], [46, 17]), nag(K, R, "anal", [24, 36, 22, 13], [36, 41])];
-    R.PEC = nag(K, R, "pec", [32, 27, 30, 23], [58.4, 32], { pv: 1, nx: 10, ny: 8 });
+    const C = [[81.05, 20.8, 22.3], [80.8, 19.5, 23.4], [80.5, 17.9, 25], [79.9, 16.1, 27], [79, 14.4, 28.8], [77.8, 13.2, 30.4], [76.4, 12.4, 31.9], [74.8, 11.9, 33.1], [73, 11.7, 34.1], [71, 11.5, 34.9], [68.8, 11.3, 35.6], [66.5, 11.1, 36], [63.9, 11.1, 36.2], [61.2, 11.4, 36.2], [58.4, 11.7, 36], [55.4, 12.1, 35.7], [52.2, 12.7, 35.1], [48.9, 13.5, 34.5], [45.4, 14.5, 33.6], [41.8, 15.6, 32.5], [38, 16.9, 31.5], [34.1, 18.4, 30.5], [30.1, 20.1, 29.6], [25.9, 21.7, 29], [21.6, 23.2, 28.5], [17.2, 24.3, 27.7]];
+    const R = recette(K, "urano", [48, 25, 0.0215], C, [15, 5, 68, 36], (u) => 0.36 + 0.92 * ease(Math.min(1, u / 0.72)), { fond: "#8d7a5e", e: 0.86, nv: 44, svg: URANO_3D(ZET.urano.p.corps) });
+    R.FINS = [nag(K, R, "queue", [1, 10, 23, 31], [22, 26]), nag(K, R, "dors", [20, 3, 32, 22], [34, 16]), nag(K, R, "dors1", [47, 3.6, 12, 11], [53, 12]), nag(K, R, "anal", [21, 27, 31, 14], [36, 31])];
+    R.PEC = nag(K, R, "pec", [32, 26, 32, 28], [60.6, 29], { pv: 1, nx: 12, ny: 10 });
     R.BOSSE_G = sph(K, 0.1, 0.075, 0.085, 0, 0, 0, 22, 14);
-    R.bosse = () => matS(K, 0xffffff, "bosUrano", COUL + "vec3 c=mix(vec3(0.6,0.46,0.32),vec3(0.46,0.33,0.21),smoothstep(-0.02,0.06,vS.y));diffuseColor.rgb=pow(c,vec3(2.2));");
+    R.bosse = () => matS(K, 0xffffff, "bosUrano", COUL + "vec3 c=mix(vec3(0.62,0.46,0.3),vec3(0.42,0.29,0.17),smoothstep(-0.03,0.06,vS.y));c*=0.72+0.55*vn(vS*70.0);diffuseColor.rgb=pow(c,vec3(2.2));");
     R.ECL_T = K.tex(64, 64, (g) => {
       g.fillStyle = "rgba(255,240,140,.012)";
       g.fillRect(0, 0, 64, 64);
@@ -442,8 +446,8 @@ diffuseColor.rgb+=pt*uL*pow(0.5+0.5*sin(uT*0.7+ph*44.0),3.0)*vec3(1.6,1.4,0.9);`
     /* yeux dans leurs bosses, tournés vers le haut */
     const bosM = R.bosse();
     coupe(bosM, U);
-    const ey = Y(R, 12.4), oeils = [1, -1].map((sd) => {
-      const p = pivot(K, g, X(R, 67), ey, sd * 0.13);
+    const ey = Y(R, 11.6), oeils = [1, -1].map((sd) => {
+      const p = pivot(K, g, X(R, 67), ey, sd * 0.15);
       p.add(new T.Mesh(R.BOSSE_G, bosM));
       p.rotation.x = -sd * 0.75;
       return p;
@@ -474,7 +478,7 @@ diffuseColor.rgb+=pt*uL*pow(0.5+0.5*sin(uT*0.7+ph*44.0),3.0)*vec3(1.6,1.4,0.9);`
     f.update = (dt) => {
       t += dt;
       if (K.sigPret(f, dt, 9, 16)) (enf = FOU), (ep = 0), (f.pause = f.busy = FOU);
-      const o = { kp: 0.5, kb: 0.4, y: fond(K, f, dt, 0.32 * f.sc) };
+      const o = { kp: 0.5, kb: 0.4, y: fond(K, f, dt, 0.31 * f.sc) };
       nage(K, f, dt, 1.1, 0.7);
       U.uA.value *= 0.7;
       const sol = B.sy + 0.12;
@@ -521,7 +525,9 @@ diffuseColor.rgb+=pt*uL*pow(0.5+0.5*sin(uT*0.7+ph*44.0),3.0)*vec3(1.6,1.4,0.9);`
       oeils.forEach((p, i) => ((p.rotation.y = rg), (p.position.y = ey + 0.012 * Math.sin(t * 1.3 + i) * (k > 0.9 ? 1 : 0))));
       pecs.forEach((p, i) => {
         p.rotation.y = (i ? -1 : 1) * (0.95 + 0.22 * Math.sin(t * (f.vel.length() > 0.1 ? 5 : 1.6)));
-        p.rotation.x = (i ? 1 : -1) * 0.28;
+        p.rotation.x = (i ? 1 : -1) * 0.34; 
+        p.rotation.z = -0.42 * (f.w || 0); /* posé, ses nageoires s'étalent sur le sable ; enfoui, elles se replient */
+        p.scale.setScalar(1 - 0.85 * k);
       });
       vol.upd(dt);
       poser(K, f, dt, 0.72, o);
@@ -1305,6 +1311,203 @@ diffuseColor.rgb+=pl*(0.2+uL*0.6)*mix(vec3(0.0,0.6,0.7),vec3(0.3,0.9,0.6),irb)*(
       });
     };
     K.place(f, rnd(0.98, 1.05), 2.3, 1.0);
+    return f;
+  };
+
+  /* =====================================================================================
+     POISSON SAVON (palier 47, idée de l'utilisateur) — un pain de savon rose gravé d'une coquille, nageoires en film
+     de savon, mousse sur le dos. Repos : il souffle une grosse bulle irisée, la regarde monter. Toucher : il se couvre
+     de mousse, puis glisse entre les doigts en laissant des bulles. Repas : une bulle avale le flocon, il la gobe et
+     garde une barbe de mousse, qu'il souffle. Visite : toc du museau ; une petite bulle à chaque mot ; part en mousse.
+     ===================================================================================== */
+  /* bulle de savon : bord irisé, reflet en virgule */
+  const SAVON_T = memo((K) =>
+    K.tex(128, 128, (g) => {
+      const r = g.createRadialGradient(64, 64, 8, 64, 64, 61);
+      [[0, "rgba(255,255,255,.05)"], [0.62, "rgba(226,244,255,.16)"], [0.8, "rgba(255,196,238,.42)"], [0.9, "rgba(186,214,255,.6)"], [0.97, "rgba(190,255,236,.85)"], [1, "rgba(255,255,255,0)"]].forEach(([k, c]) => r.addColorStop(k, c));
+      g.fillStyle = r;
+      g.fillRect(0, 0, 128, 128);
+      g.lineCap = "round";
+      [[0.55, 2.3, "rgba(255,243,176,.7)", 5, 52], [2.7, 4.1, "rgba(255,170,226,.6)", 5, 52], [3.45, 4.45, "rgba(255,255,255,.98)", 9, 43]].forEach(([a, b, c, w, q]) => ((g.strokeStyle = c), (g.lineWidth = w), g.beginPath(), g.arc(64, 64, q, a, b), g.stroke()));
+      g.fillStyle = "rgba(255,255,255,.95)";
+      g.beginPath();
+      g.arc(92, 96, 5, 0, 7);
+      g.fill();
+    }),
+  );
+  const savonP = memo((K) => {
+    const { T, TAU } = K, C = [[77.58, 25.3, 27.9], [77.33, 22.5, 30.9], [76.72, 19.6, 33.9], [75.75, 17.1, 36.6], [74.43, 15, 38.8], [72.79, 13.5, 40.5], [70.84, 12.4, 41.6], [68.62, 11.8, 42.2], [66.16, 11.3, 42.7], [63.49, 11, 43], [60.64, 10.8, 43.2], [57.67, 10.7, 43.3], [54.61, 10.6, 43.4], [51.5, 10.6, 43.4], [48.39, 10.7, 43.3], [45.33, 10.9, 43.1], [42.36, 11.2, 42.8], [39.51, 11.6, 42.4], [36.84, 12.1, 41.9], [34.38, 12.9, 41.1], [32.16, 14, 40], [30.21, 15.5, 38.5], [28.57, 17.2, 36.8], [27.25, 19.3, 34.7], [26.28, 21.6, 32.4], [25.67, 24.2, 29.8], [25.42, 26.4, 27.6]];
+    const larg = () => 0.56, EX = 0.62;
+    const R = recette(K, "savon", [51, 27, 0.0205], C, [23, 7, 57, 39], larg, { fond: "#f4a4ba", e: EX, nv: 48, lum: 0.68, svg: ZET.savon.p.corps + '<path d="M78.4 30.3Q75.2 31.8 72.6 30.8" stroke="#a03a62" stroke-width=".95" fill="none" stroke-linecap="round"/>' });
+    R.FINS = [nag(K, R, "queue", [-1, 6, 31, 42], [27, 27]), nag(K, R, "dors", [30, -7, 33, 22], [50, 13]), nag(K, R, "anal", [31, 39, 27, 15], [47, 41])];
+    R.PEC = nag(K, R, "pec", [47, 29, 20, 14], [64, 32], { pv: 1, W: 256, H: 256, nx: 8, ny: 6 });
+    /* mousse : des boules réunies en un seul maillage ; chacune gonfle depuis son centre (uM) avec son retard (aD) */
+    const hasard = (n) => () => ((n = (n * 9301 + 49297) % 233280) / 233280);
+    const boules = (L) => {
+      const S = new T.SphereGeometry(1, 10, 7), sp = S.attributes.position, sn = S.attributes.normal, si = S.index.array, pos = [], nor = [], cen = [], ret = [], uv = [], idx = [];
+      L.forEach(([x, y, z, r, d], k) => {
+        const o = k * sp.count;
+        for (let i = 0; i < sp.count; i++) pos.push(x + sp.getX(i) * r, y + sp.getY(i) * r, z + sp.getZ(i) * r), nor.push(sn.getX(i), sn.getY(i), sn.getZ(i)), cen.push(x, y, z), ret.push(d), uv.push(0, 0);
+        for (const q of si) idx.push(o + q);
+      });
+      const g = new T.BufferGeometry();
+      [["position", pos, 3], ["normal", nor, 3], ["aC", cen, 3], ["aD", ret, 1], ["uv", uv, 2]].forEach(([n, a, s]) => g.setAttribute(n, new T.Float32BufferAttribute(a, s)));
+      g.setIndex(idx);
+      return g;
+    };
+    /* point de la peau : x du dessin, angle v autour du corps (0 = dos), h = hauteur au-dessus de la peau */
+    const peau = (x, v, h) => {
+      const [ty, hh] = R.B.demi(x), c = Math.cos(v), s = Math.sin(v);
+      return [X(R, x) + 0, ty - hh + (hh + h) * c, (hh * 0.56 + h) * Math.sign(s) * Math.pow(Math.abs(s), EX)];
+    };
+    const semer = (g, n, tir, serre) => {
+      const A = hasard(g), L = [];
+      for (let i = 0; i < 9000 && L.length < n; i++) {
+        const b = tir(A, L.length / n);
+        !b || L.some((q) => Math.hypot(q[0] - b[0], q[1] - b[1], q[2] - b[2]) < (q[3] + b[3]) * serre) || L.push(b);
+      }
+      return L;
+    };
+    /* crête : épaisse au milieu du dos, elle retombe un peu sur les flancs */
+    R.CRETE = boules(semer(7, 120, (A, q) => {
+      const t = A(), so = Math.pow(Math.sin(Math.PI * t), 0.6), v = (A() + A() - 1) * (0.62 + 0.5 * so), u = q < 0.45 ? 0.3 * A() : A(), c = Math.cos(v);
+      return [...peau(37 + 32 * t, v, 0.004 + 0.17 * so * u * c * c * c), (0.026 + 0.036 * A()) * (0.45 + 0.55 * so) * (1 - 0.3 * u) * (0.55 + 0.45 * c), A() * 6.28];
+    }, 0.46));
+    /* manteau : tout le corps, sauf les yeux et la bouche */
+    R.MANT = boules(semer(23, 210, (A) => {
+      const x = 27 + 48 * A(), v = A() * TAU, yeux = Math.abs(x - 68) < 5.6 && Math.abs(Math.cos(v) - 0.27) < 0.36, bec = x > 72 && Math.cos(v) < 0.4;
+      return yeux || bec ? null : [...peau(x, v, 0.01), 0.036 + 0.044 * A(), 0.75 * (x - 27) / 48 + 0.25 * A()];
+    }, 0.62));
+    /* barbe : autour du menton */
+    R.BARBE = boules(semer(41, 34, (A) => {
+      const a = (A() - 0.5) * 2.7, h = A();
+      return [X(R, 77) - 0.09 * h - 0.05 * Math.abs(Math.sin(a)), Y(R, 34) - 0.15 * h * Math.cos(a) + 0.02, 0.16 * Math.sin(a), 0.032 + 0.028 * A(), h];
+    }, 0.55));
+    R.mousse = (U) =>
+      matS(K, 0xffffff, "mousseSavon", COUL + IRISM_V + "diffuseColor.rgb=mix(vec3(0.24,0.38,0.7),vec3(0.8,0.85,0.93),smoothstep(0.0,0.8,irs))*(0.86+0.14*normalize(vNormal).y);", U, "float gM=clamp(uM*1.6-aD*uE,0.0,1.0);gM=gM*gM*(3.0-2.0*gM);gM*=1.0+0.07*sin(uT*2.0+aD*(7.0-6.0*uE)+aC.x*9.0);transformed=aC+(position-aC)*gM;", "0.75,0.88,1.0", "0.12");
+    return R;
+  });
+  const IRISM_V = "float irs=abs(dot(normalize(vNormal),normalize(vViewPosition)));";
+  E.savon = (K) => {
+    const { T, V3, rnd, bump } = K, R = savonP(K), U = UU(K), m = monter(K, R, U, "1.0,0.92,0.97", "0.3"), g = m.g;
+    const pecs = paire(K, R, g, U, R.PEC, 0.5);
+    const eyes = yeux(K, R, g, 68, 23, 0x3fa9d8, -0.037), mo = bouche(K, g, 0x8e2f55, X(R, 77.7), Y(R, 30.4));
+    /* aC et aD : centre et retard de chaque boule */
+    const tas = (geo, e) => {
+      const u = { uT: U.uT, uM: { value: 0 }, uE: { value: e } }, mt = R.mousse(u), av = mt.onBeforeCompile;
+      mt.onBeforeCompile = (s, r) => (av(s, r), (s.vertexShader = "attribute vec3 aC;\nattribute float aD;\n" + s.vertexShader));
+      const o = new T.Mesh(geo, mt);
+      o.frustumCulled = !1;
+      g.add(o);
+      return { o, u: u.uM };
+    };
+    const crete = tas(R.CRETE, 0), mant = tas(R.MANT, 0.6), barbe = tas(R.BARBE, 0.6);
+    crete.u.value = 1;
+    mant.o.visible = barbe.o.visible = !1;
+    const vol = volants(K), ST = SAVON_T(K);
+    const bul = new T.Sprite(new T.SpriteMaterial({ map: ST, transparent: !0, depthWrite: !1 }));
+    bul.visible = !1;
+    g.add(bul);
+    const f = { g, U, eyes, spd: rnd(0.24, 0.28), emo: [0.3, 0.75], bouche: 0.4, avant: 0.6, bec: [0.57, -0.07, 0], ancH: 0.62 };
+    K.hitOn(m.body, f);
+    f.dispose = () => vol.vider();
+    const P = new V3(), monde = (x, y, z) => f.g.localToWorld(P.set(x, y, z)).clone();
+    const bulle = (p, r, v = 0.35, life = 1.8) => vol.add(ST, p, new V3(rnd(-0.12, 0.12), rnd(0.8, 1.2) * v, rnd(-0.05, 0.1)), r * f.sc, life);
+    let t = 0, sou = 0, lache = 0, mo1 = 0, tr = 0, gob = 0, bar = 0, mot = 0, pec = 0;
+    f.tap = () => {
+      mo1 = 3;
+      tr = 0;
+      f.pause = 0.75;
+      f.busy = 3;
+      f.wig = 0.6;
+      ding(740);
+      setTimeout(() => ding(988), 90);
+    };
+    f.repas = () => ((gob = 0.8), (bar = 3.2), (f.pause = 0.8));
+    f.vTocD = 1.4;
+    toquer(K, f, [0.3, 0.7], 0.8, "rgba(255,196,232,.9)", (q, k) => (pec = k));
+    f.vLire = () => ((mot = 1), bulle(monde(0.6, -0.05, 0), rnd(0.08, 0.13), 0.4, 1.5));
+    f.vAdieu = (q) => ((mant.o.visible = q > 0.02), (mant.u.value = 0.8 * Math.min(1, q * 1.6)), rnd(0, 1) < 0.2 && bulle(monde(rnd(-0.6, 0), rnd(-0.1, 0.3), 0), rnd(0.06, 0.12)));
+    const SOU = 6;
+    f.update = (dt) => {
+      t += dt;
+      if (K.sigPret(f, dt, 12, 21)) (sou = SOU), (lache = 0), (f.busy = SOU);
+      const o = {};
+      let joue = 0, ouv = 0;
+      nage(K, f, dt, 1.5, 0.85);
+      U.uA.value *= 0.55; /* un savon ne plie pas : la queue bat */
+      if (sou > 0 && (f.vis || f.mange || mo1 > 0)) (sou = 0), (bul.visible = !1);
+      if (sou > 0) {
+        /* repos : trois souffles gonflent la bulle, puis elle se détache */
+        sou = moins(sou, dt);
+        f.busy = sou;
+        f.vel.multiplyScalar(Math.exp(-dt * 2.2));
+        const q = 1 - sou / SOU, k = Math.min(1, q / 0.62), s3 = (Math.floor(k * 3) + ease(Math.min(1, ((k * 3) % 1) * 1.7))) / 3;
+        if (q < 0.62) {
+          const r = 0.04 + 0.42 * Math.min(1, s3), w = 0.05 * Math.sin(t * 7);
+          joue = 0.5 + 0.5 * Math.sin(k * 3 * 6.283 - 1.2);
+          ouv = 1;
+          bul.visible = !0;
+          bul.scale.set(r * (1 + w), r * (1 - w), 1);
+          bul.position.set(0.56 + r * 0.46, -0.05 + r * 0.12, 0);
+          o.p = 0.1 * k;
+        } else if (!lache) {
+          lache = 1;
+          bul.visible = !1;
+          const p = monde(0.56 + 0.21, 0, 0);
+          vol.add(ST, p, new V3(0.04, 0.42, 0.04), 0.46 * f.sc, 2.6);
+          for (let i = 0; i < 3; i++) bulle(p, rnd(0.06, 0.1), 0.5, 1.6);
+          ding(660);
+        }
+        /* il la suit des yeux, le nez en l'air */
+        if (q >= 0.62) o.p = 0.34 * bump((q - 0.62) / 0.38, 0, 1);
+      }
+      if (mo1 > 0) {
+        /* toucher : la mousse monte de la queue à la tête, puis il glisse d'un coup */
+        mo1 = moins(mo1, dt);
+        const q = 3 - mo1;
+        mant.o.visible = !0;
+        mant.u.value = q < 0.7 ? q / 0.7 : Math.max(0, 1 - Math.max(0, q - 1.1) / 1.6);
+        if (q < 0.75) o.r = 0.12 * Math.sin(t * 34) * (1 - q);
+        else {
+          if (!tr) (tr = 1), f.vis || (f.vel.x = 1.9 * (Math.cos(f.yaw) < 0 ? -1 : 1)), (f.vel.y = 0.15), ding(1175);
+          const k = Math.min(1, (q - 0.75) / 0.85);
+          o.r = Math.PI * 2 * ease(k);
+          const n = 1 + Math.floor((q - 0.75) / 0.09);
+          while (tr < n && n < 20) tr++, bulle(monde(rnd(-0.55, 0.1), rnd(-0.25, 0.35), rnd(-0.2, 0.2)), rnd(0.07, 0.17));
+        }
+        if (!mo1) mant.o.visible = !1;
+      } else if (!(f.vis && f.vis.ph === "dep")) mant.o.visible = !1;
+      if (gob > 0) {
+        /* repas : la bulle entoure le flocon, puis file dans la bouche */
+        gob = moins(gob, dt);
+        const q = 1 - gob / 0.8, r = 0.3 * Math.min(1, q * 5) * (1 - ease(Math.max(0, (q - 0.45) / 0.55)));
+        bul.visible = r > 0.02;
+        bul.scale.set(r, r, 1);
+        bul.position.set(0.55 + r * 0.42, -0.07, 0);
+        ouv = q < 0.9 ? 1 : 0;
+      }
+      if (bar > 0) {
+        /* barbe de mousse, soufflée à la fin */
+        bar = moins(bar, dt);
+        const q = 3.2 - bar;
+        barbe.o.visible = q > 0.7;
+        barbe.u.value = q < 1.2 ? Math.max(0, (q - 0.7) / 0.5) : Math.min(1, bar / 0.3);
+        if (q > 0.9 && q < 2.4) o.p = 0.05 * Math.sin(t * 16);
+        if (bar < 0.45) (joue = 1), (ouv = 1);
+        if (bar < 0.3 && bar + dt >= 0.3) for (let i = 0; i < 5; i++) bulle(monde(0.62, rnd(-0.2, 0), rnd(-0.1, 0.1)), rnd(0.05, 0.09), 0.3, 1.2);
+        if (!bar) barbe.o.visible = !1;
+      }
+      mot = moins(mot, dt * 3);
+      ouv = Math.max(ouv, mot);
+      mo.scale.set(0.02, 0.012 + 0.024 * ouv, 0.045 - 0.012 * ouv);
+      m.body.scale.z = 1 + 0.07 * joue;
+      pecs.forEach((p, i) => (p.rotation.y = (i ? -1 : 1) * (0.55 + 0.3 * Math.sin(t * 6 + i * 0.4) + 0.5 * pec)));
+      pec = moins(pec, dt * 3);
+      vol.upd(dt);
+      poser(K, f, dt, 1.12, o);
+    };
+    K.place(f, rnd(0.45, 0.6), 1.7, 0.6);
     return f;
   };
 }

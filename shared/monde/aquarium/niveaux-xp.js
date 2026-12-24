@@ -109,7 +109,6 @@
     ["soucoupe", "Soucoupe posée", "eto", "🛸"],
     ["cratere", "Cratère à étincelles", "eto", "🌋"],
     ["rover", "Petit rover", "eto", "🤖"],
-    ["cactus", "Cactus de Mars", "eto", "🌵"],
     ["planetaire", "Planétaire", "eto", "🪐"],
     ["banc", "Banc des étoiles", "eto", "🪑"],
     ["serre", "Serre lunaire", "eto", "🌱"],
@@ -122,6 +121,7 @@
     ["observatoire", "Observatoire", "eto", "🏛️"],
     ["cerfvolant", "Cerf-volant comète", "eto", "🪁"],
     ["arbretoiles", "Arbre à étoiles", "eto", "🌳"],
+    ["barque", "Barque des étoiles", "eto", "🛶"],
     ["grandeourse", "Grande Ourse", "eto", "🐻"],
     /* décors spéciaux des paliers (offerts) */
     ["varech", "Forêt de varech", "sea", "🌿", 5],
@@ -215,8 +215,8 @@
     ["patinoire", "fossile"], ["ammonite", "cinema"], ["geode", "kaleidoscope"], ["phospho", "orgue"], ["grotterec", "porte"],
     ["corail", "bouee"], ["gorgone", "panneau"], ["etoile", "train"], ["cerveau", "lavage"], ["repaire", "acropora"],
     ["tubes", "hydravion"], ["ronde", "plumes"], ["mous", "baleine"], ["patate", "immeuble"], ["fusee", "manege"],
-    ["reverbere", "telescope"], ["tournelunes", "soucoupe"], ["cratere", "rover"], ["cactus", "planetaire"], ["banc", "serre"],
-    ["etoiletombee", "puits"], ["satellite", "balancoire"], ["cadran", "planetepot"], ["observatoire", "cerfvolant"], ["arbretoiles", "grandeourse"],
+    ["reverbere", "telescope"], ["tournelunes", "soucoupe"], ["cratere", "rover"], ["observatoire", "planetaire"], ["banc", "serre"],
+    ["etoiletombee", "puits"], ["satellite", "balancoire"], ["cadran", "planetepot"], ["arbretoiles", "cerfvolant"], ["barque", "grandeourse"],
   ];
   CHEMIN.forEach((t, i) =>
     t.forEach((id) => {

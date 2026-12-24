@@ -1,4 +1,4 @@
-/* Aquarium des étoiles, paliers 51 à 60 : les 20 décors (maquette du 23 déc. 2026 ; outils : decors-2.js).
+/* Aquarium des étoiles, paliers 51 à 60 : les 20 décors (maquette du 23 déc. 2026, changée le 24 à sa demande : cactus retiré, barque ajoutée ; outils : decors-2.js).
    Même construction que decors-2-abysses.js : F = cadrage, N = dessin ; dpr-* repos, dpt-* toucher, d2nuit = lumière du soir. */
 (() => {
   if (!window.AQD2) return;
@@ -6,7 +6,7 @@
     { TAU, f1, mix, NUIT, rng, path, cut, ell, inter, voile, grain, sol, bulles, etincs, etinc, poussiere, G, rrect, branche } = AQPEINT.O,
     { F, N, H } = AQD2,
     { enfouir, bourrelet, pts, halo, li, bille, lueur, herbe, seg, poisson, crevette, VERT, BOIS, LAITON, CREME } = H;
-  const ETO = ["reverbere", "telescope", "tournelunes", "soucoupe", "cratere", "rover", "cactus", "planetaire", "banc", "serre", "etoiletombee", "puits", "satellite", "balancoire", "cadran", "planetepot", "observatoire", "cerfvolant", "arbretoiles", "grandeourse"];
+  const ETO = ["reverbere", "telescope", "tournelunes", "soucoupe", "cratere", "rover", "planetaire", "banc", "serre", "etoiletombee", "puits", "satellite", "balancoire", "cadran", "planetepot", "observatoire", "cerfvolant", "arbretoiles", "barque", "grandeourse"];
   const LUNE = (k = 0) => ton(["#a79fce", "#8f88bd", "#bdb4d8"][k], -0.04);
   const POUS = () => ton("#8c7fc4", -0.06);
   const JAUNE = () => ({ ...ton("#ffd977", -0.22), m: "#dcae68", d: "#b28a64" });
@@ -128,19 +128,6 @@
   };
 
   /* ===== palier 54 ===== */
-  F.cactus = { vb: "0 0 132 116", w: 25, ar: 1.14 };
-  N.cactus = () => {
-    const tr = ton("#d6785c", -0.12), tr2 = ton("#c25f6e", -0.1), tr3 = ton("#e39a62", -0.12), ts = ton("#b0607a", -0.02);
-    const pic = (x, y) => li(`M${x} ${y}l-1.6 -1.6M${x} ${y}l1.6 -1.6M${x} ${y}v-2.4`, "#fff0dc", 0.6, 0.85);
-    const rond = (x, y, rx, ry, t, n) => { let o = ombre(ell(x, y, rx, ry, 0, 44), t, { ho: 0.5 }); for (let k = 1; k < n; k++) { const u = (k / n) * 2 - 1, X = Math.sin((u * Math.PI) / 2) * rx; o += li(`M${f1(x + X * 0.25)} ${f1(y - ry * 0.97)}Q${f1(x + X * 1.3)} ${f1(y)} ${f1(x + X * 0.45)} ${f1(y + ry * 0.95)}`, t.d, 1.2, 0.4); for (let j = -1; j <= 1; j++) o += pic(f1(x + X * (1 - Math.abs(j) * 0.18) * 0.97), f1(y + j * ry * 0.5)); } return o; };
-    const col = (d, t) => ombre(pts(d, 60), t, { ho: 0.5 });
-    const fleur = (x, y, r, c, d) => G("dpt-d2car", x, y, `<g class="dpr-lum" style="animation-delay:-${d}s">${halo(x, y, r * 2.2, r * 2.2, c, 0.02)}</g>` + ombre(et(x, y, r, r * 0.46, d), ton(c, -0.22), { ho: 0.8 }) + bille(x, y, r * 0.26, JAUNE()));
-    return (
-      sol(66, 54, 111) + col("M56 108V52Q56 38 65 38Q74 38 74 52V68Q82 68 83 58V50Q84 44 89 44Q94 45 94 51V62Q92 78 74 79V108Z", tr) + col("M56 90Q42 89 41 74V66Q42 60 46.6 60Q51 61 51 67V73Q52 78 56 78Z", tr) + li("M62 44V106M68 44V106M89 48V60Q87 72 78 74", tr.d, 1.1, 0.38) + [[59, 56], [65, 50], [71, 58], [59, 72], [65, 66], [65, 84], [59, 92], [71, 90], [89, 54], [46.6, 70]].map(([x, y]) => pic(x, y)).join("") + fleur(65, 36, 9.4, "#fff0b8", 0) + fleur(89, 43, 6.4, "#ffc2dc", 1.2) + fleur(46.4, 58, 5.6, "#ffc2dc", 2.1) +
-      rond(98, 94, 19, 16, tr2, 6) + fleur(98, 77, 7.6, "#ffe08a", 0.6) + rond(32, 97, 15, 12.6, tr3, 6) + fleur(32, 84, 6.4, "#cfe6ff", 1.7) + rond(116, 104, 7.4, 6.4, tr3, 4) + ombre(blob(66, 109, 46, 5.4, 1, 0.7, 50), ts, { ho: 0.45 }) + [[48, 107, 3.4], [84, 109, 3], [14, 109, 4]].map(([x, y, r]) => ombre(blob(x, y, r, r * 0.7, x, 0.8, 16), ton("#a2566c"), {})).join("") + etincs([[65, 22, 4.4, 0.15], [98, 64, 3.6, 0.35], [32, 72, 3.4, 0.5]])
-    );
-  };
-
   F.planetaire = { vb: "0 0 150 134", w: 30, ar: 1.12 };
   N.planetaire = () => {
     const tl = LAITON(), tw = ton("#6b4a68"), cx = 75, cy = 58;
@@ -294,7 +281,7 @@
     );
   };
 
-  /* ===== palier 60 ===== */
+  /* ===== palier 59 (arbre à étoiles) et palier 60 ===== */
   F.arbretoiles = { vb: "0 0 164 158", w: 36, ar: 1.04 };
   N.arbretoiles = () => {
     const tt = ton("#6b5a8c", -0.02), f0 = ton("#4c5fae", -0.06), f1b = ton("#6a74c8", -0.1), f2 = ton("#8a86dc", -0.14), tj = JAUNE();
@@ -306,6 +293,60 @@
       houpe(41, 70, 14, 10, f1b, 2.1) + houpe(121, 68, 15, 10.4, f1b, 0.3) + houpe(58, 34, 25, 18, f1b, 0.9) + houpe(106, 36, 27, 19, f1b, 1.7) + houpe(82, 20, 24, 16, f2, 2.6) + houpe(24, 54, 17, 12, f2, 0.2) + houpe(142, 56, 17, 12, f2, 1.1) + houpe(84, 50, 20, 12, f2, 0.7) +
       fruit(20, 64, 88, 7.4, 0.4) + fruit(40, 76, 106, 8.4, 1.5) + fruit(56, 52, 72, 6.4, 2.6) + fruit(108, 54, 78, 7.4, 0.9) + fruit(128, 78, 108, 8.6, 2) + fruit(146, 66, 88, 6.6, 3.1) + [[70, 28], [98, 22], [44, 46], [118, 46], [82, 46], [30, 58], [138, 54]].map(([x, y], i) => `<g class="dpr-lum" style="animation-delay:-${f1(i * 0.4)}s">${etinc(x, y, i % 2 ? 2.6 : 3.4, "#fff2c4")}</g>`).join("") +
       ombre(blob(48, 152, 13, 6, 1, 0.8, 28), LUNE(0), { ho: 0.5 }) + ombre(et(120, 149, 7.4, 4, 0.5), tj, { ho: 0.8 }) + ombre(et(34, 151, 5.4, 2.9, -0.3), tj, { ho: 0.8 }) + pousse(136, 154, 10) + pousse(16, 154, 9, "#8fd0e6") + etincs([[82, -2, 6, 0.1], [20, 88, 4, 0.25], [128, 108, 4, 0.4], [146, 88, 4, 0.55]])
+    );
+  };
+
+  /* Barque des étoiles : bagages prêts, amarrée à un jeune palétuvier ; elle annonce la mangrove (palier 60) */
+  const courbe = (P, n = 8) => { const o = []; for (let i = 0; i < P.length - 1; i++) { const a = P[i - 1] || P[i], b = P[i], c = P[i + 1], d = P[i + 2] || c; for (let k = 0; k < n; k++) { const t = k / n; o.push(b.map((_, j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3))); } } o.push(P[P.length - 1]); return o; };
+  const LL = (A) => A.map((q) => f1(q[0]) + " " + f1(q[1])).join("L");
+  /* racine : [x, y, demi-largeur]…, lumière en haut à gauche qui suit la courbe */
+  const racine = (P, t) => {
+    const Q = courbe(P, 7), M = Q.length - 1, V = Q.map((_, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(M, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
+    const E = (i, k) => [Q[i][0] + V[i][0] * Q[i][2] * k, Q[i][1] + V[i][1] * Q[i][2] * k], S = V.map(([x, y]) => -x * 0.62 - y * 0.78), I = Q.map((_, i) => i);
+    const bd = (a, b) => "M" + LL(I.map((i) => E(i, a(i)))) + "L" + LL(I.map((i) => E(i, b(i))).reverse()) + "Z";
+    return `<path d="${bd(() => 1, () => -1)}" fill="${t.m}"/><path d="${bd((i) => Math.min(1, S[i] * 0.3 + 0.7), (i) => Math.max(-1, S[i] * 0.3 - 0.7))}" fill="${t.b}"/><path d="${bd((i) => S[i] * 0.55 + 0.17 * Math.sin((Math.PI * i) / M), (i) => S[i] * 0.55 - 0.17 * Math.sin((Math.PI * i) / M))}" fill="${t.h}" fill-opacity=".55"/>`;
+  };
+  /* feuille vernie de palétuvier */
+  const feuille = (x, y, l, w, a, t) => { const c = Math.cos(a), n = Math.sin(a), k = c >= 0 ? 1 : -1, q = (u, v) => f1(x + u * c - v * n) + " " + f1(y + u * n + v * c), m = (h) => `C${q(l * 0.22, h * 1.25)} ${q(l * 0.72, h * 1.15)} ${q(l, 0)}`; return `<path d="M${q(0, 0)}${m(-w)}C${q(l * 0.72, w * 1.15)} ${q(l * 0.22, w * 1.25)} ${q(0, 0)}Z" fill="${t.b}"/><path d="M${q(0, 0)}${m(w * k)}Z" fill="${t.m}"/>` + li(`M${q(0, 0)}L${q(l * 0.86, 0)}`, t.h, Math.max(0.6, w * 0.16), 0.8); };
+  F.barque = { vb: "0 0 192 146", w: 41, ar: 1.315 };
+  N.barque = () => {
+    const tb = ton("#4a5aa0", -0.06), tw = ton("#a9764f", -0.04), tc = ton("#c79a68", -0.04), tl = LAITON(), te = ton("#a96f5d", -0.04), te2 = ton("#8d5750", -0.04), v = [ton("#5f9a55", -0.04), ton("#3f7d58", -0.04), ton("#93b65a", -0.04)], tj = JAUNE(), tv = ton("#b8604c", -0.06), tk = ton("#e9d9b4", -0.06);
+    /* coque : bord proche, bord lointain, quille */
+    const B1 = courbe([[20, 76], [34, 88], [58, 95], [86, 95], [112, 86], [130, 70], [140, 52]], 7), B2 = courbe([[20, 76], [36, 75], [60, 79], [86, 79], [110, 73], [128, 64], [140, 52]], 7), Q = courbe([[20, 76], [25, 100], [38, 119], [62, 129], [90, 128], [114, 114], [131, 86], [140, 52]], 7);
+    const Qn = B1.map((_, i) => { const u = (i / (B1.length - 1)) * (Q.length - 1), a = Math.floor(u), b = Math.min(Q.length - 1, a + 1); return [0, 1].map((j) => Q[a][j] + (Q[b][j] - Q[a][j]) * (u - a)); }), E = (k) => B1.map((p, i) => [p[0] + (Qn[i][0] - p[0]) * k, p[1] + (Qn[i][1] - p[1]) * k]), bande = (a, b) => E(a).concat(E(b).reverse());
+    const ligne = (k, c, w, o) => li("M" + LL(E(k)), c, w, o), sur = (i, k) => E(k)[i];
+    const CO = [[6, 0.42], [10, 0.6], [15, 0.38], [20, 0.52], [25, 0.34], [30, 0.5], [34, 0.4]].map(([i, k]) => sur(i, k));
+    const lucio = (x, y, d) => `<g class="dpr-lum" style="animation-delay:-${d}s">${lueur(x, y, 7, "#eaff9a", 0.16)}</g><ellipse cx="${x}" cy="${y}" rx="1.5" ry="1.1" fill="#f8ffc4"/>`;
+    return (
+      sol(94, 80, 139) +
+      /* jeune palétuvier : racines en arceaux, tige, feuilles */
+      `<g transform="translate(9 0)">` +
+      enfouir("d2bar", 128, 192, 139.4, racine([[161, 84, 2.6], [150, 92, 2.8], [143, 110, 2.6], [138.6, 145, 2.2]], te2) + racine([[162, 80, 2.6], [174, 90, 2.8], [179, 112, 2.4], [180.4, 145, 2]], te2) + racine([[162, 96, 2.4], [170, 104, 2.4], [171, 122, 2.2], [170, 146, 2]], te) + racine([[161, 98, 2.4], [154, 108, 2.4], [152, 124, 2.2], [153, 146, 2]], te) + racine([[162, 147, 2.6], [161.6, 112, 3.4], [162, 84, 4], [160, 58, 3.2], [163, 34, 2.2], [161, 20, 1.4]], te), 1) +
+      G("dpr-sw2", 161, 60, li("M161 44Q170 40 175 33M161 47Q153 43 149 35", te.b, 2) + [[149, 35, 13, 4.2, 2.75, 1], [149, 35, 13, 4.4, -2.3, 0], [149, 35, 13, 4, -1.2, 2], [175, 33, 13, 4, 0.5, 1], [175, 33, 12, 4, -0.5, 0], [175, 33, 13, 4, -1.7, 2], [161, 21, 17, 5, 2.7, 1], [161, 21, 17, 5, 0.35, 1], [161, 21, 18, 5, -2.5, 0], [161, 21, 17, 5, -0.6, 0], [161, 20, 17, 4.8, -1.65, 2]].map(([x, y, l, w, a, k]) => feuille(x, y, l, w, a, v[k])).join("") + ombre(pts("M168 41Q170.4 42 170.6 52Q170.4 62 169 65Q167.6 62 167 52Q166.8 43 168 41Z", 24), v[2], { ho: 0.5 }) + lucio(145, 27, 0.3) + lucio(176, 24, 1.6), "animation-duration:4.6s") +
+      lucio(144, 104, 2.4) + `</g>` +
+      /* cailloux de lune et pousses d'étoiles, côté étoiles */
+      caillou(17, 135, 8) + pousse(5, 139, 12) +
+      `<g transform="translate(0 8.5)">` + G("dpt-d2ber", 80, 130,
+        /* intérieur, banc, mât de la lanterne */
+        path(B2.concat([...B1].reverse()), ton("#6b4a3a").d) + path(E(0.02).map((p, i) => [p[0], (p[1] + B2[Math.min(B2.length - 1, i)][1]) / 2]).concat([...B1].reverse()), ton("#6b4a3a").m, 0.7) + li("M" + LL(B2), tc.m, 3.4) + li("M" + LL(B2), tc.h, 1.2, 0.7) +
+        ombre(pts("M29 82L27.4 30Q27 14 40 13Q50 12.6 50.6 21L47.6 21.4Q46.8 16 40 16.6Q31 17.4 31.4 31L34 84Z", 60), tw, { ho: 0.5 }) + ombre(ell(30.4, 58, 3.4, 1.6), tl, { ho: 0.6 }) +
+        /* couverture, valise, carte roulée */
+        ombre(pts("M96 84Q94 72 104 69Q116 66 122 72Q124 78 118 84Z", 40), tv, { ho: 0.5 }) + li("M101 71Q99 78 101 84M110 68.4Q107.6 76 109 84M118 69.6Q116 76 116.4 82", tk.b, 1.5, 0.8) +
+        `<g transform="rotate(-5 68 74)">` + li("M62 56V52Q62 49 65 49H73Q76 49 76 52V56", tw.d, 2.6) + ombre(rrect(50, 55, 38, 34, 4), tw, { ho: 0.45 }) + path(rrect(50, 62, 38, 3, 0.5), tw.d, 0.4) + [55.6, 79].map((x) => ombre(rrect(x, 55, 4.4, 34, 0.6), tc, { ho: 0.4 }) + ombre(rrect(x - 0.4, 63.4, 5.2, 4.6, 1), tl, { ho: 0.7 })).join("") + ombre(et(69.4, 75, 4.8, 2.5), tj, { ho: 0.8 }) + `</g>` +
+        `<g transform="rotate(24 92 70)">` + ombre(rrect(88, 46, 8.6, 40, 3), tk, { ho: 0.55 }) + ombre(ell(92.3, 46.6, 4.3, 1.7), tk, { ho: 0 }) + li("M90 46.6q2.2 -1.4 4.4 0", tk.d, 0.8, 0.7) + path(rrect(87.8, 62, 9, 3, 0.8), tv.b) + `</g>` +
+        /* coque : lisse dorée, bordé bleu nuit, bas en bois */
+        path(bande(0, 1), tb.b) + path(bande(0.52, 1), tb.m, 0.55) + path(bande(0.74, 1), tw.m) + path(bande(0.76, 0.9), tw.b) + [0.27, 0.5].map((k) => ligne(k, tb.d, 0.9, 0.55) + ligne(k + 0.025, tb.h, 0.7, 0.4)).join("") + ligne(0.75, tl.b, 1.6) + ligne(0.88, tw.d, 0.8, 0.5) +
+        path(E(0).slice(0, 18).concat(E(0.5).slice(0, 18).reverse()), "#fff", 0.07) + path(E(0).slice(-11).concat(E(1).slice(-11).reverse()), "#1c2350", 0.16) +
+        /* une constellation peinte sur le flanc */
+        `<g class="dpr-lum">` + li("M" + LL(CO), "#dfe8ff", 0.8, 0.7) + CO.map(([x, y], i) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${i % 2 ? 3 : 4}" fill="#fff2c8" fill-opacity=".16"/>` + etinc(f1(x), f1(y), i % 2 ? 2.8 : 3.9, "#fff4d0")).join("") + `</g>` +
+        ligne(0, tc.m, 5) + ligne(0, tc.b, 3.8) + ligne(-0.03, tc.h, 1.2, 0.8) +
+        /* étrave et étoile de proue */
+        li("M" + LL(Q), tc.m, 4.4) + li("M" + LL(Q), tc.b, 3) + ombre(et(141, 48, 9.4, 5, 0.12), tj, { ho: 0.85 }) +
+        /* lanterne : une étoile dedans */
+        G("dpr-lan", 49, 21, nuit(halo(49, 42, 34, 34, "#ffe39a", 0.05)) + li("M49 21V27", tl.m, 1.6) + ombre(pts("M39 34Q41 28 46 27Q49 23 52 27Q57 28 59 34Z", 30), tl, { ho: 0.6 }) + path(rrect(40.6, 34, 16.8, 19, 3), "#fff3c8", 0.45) + `<g class="dpr-lum">${lueur(49, 43, 11, "#ffe9a8", 0.24)}</g>` + ombre(et(49, 43.4, 6.8, 3.6), tj, { ho: 0.85 }) + li("M41 35V53M57 35V53", tl.m, 1.4) + path(rrect(42.6, 35.6, 2.6, 15, 1), "#fff", 0.3) + ombre(pts("M39 53H59Q58 57.6 53 58Q49 61 45 58Q40 57.6 39 53Z", 26), tl, { ho: 0.6 }))) + `</g>` +
+      /* amarre nouée au palétuvier */
+      li("M137.4 76Q149 98 166 78", "#8a6a48", 2.6) + li("M137.4 76Q149 97 166 77.4", "#e6cda0", 1.5) + li("M166.2 75.6Q171 78.6 175 75.4M166.2 78.6Q171 81.6 175 78.4", "#8a6a48", 2.4) + li("M166.2 75.2Q171 78.2 175 75M166.2 78.2Q171 81.2 175 78", "#e6cda0", 1.4) + bille(137, 76, 2.2, tl) +
+      bourrelet(76, 139, 40) + bourrelet(170, 141, 24) + caillou(44, 138, 6, 0) + caillou(112, 139, 6.4, 0) + caillou(103, 140.6, 4, 2) + pousse(128, 141, 10, "#8fd0e6") + ombre(et(57, 139, 5.6, 3, 0.4), tj, { ho: 0.85 }) + feuille(138, 140, 10, 2.8, -0.12, v[2]) + etincs([[49, 38, 4, 0.2], [141, 44, 5, 0.35], [70, 112, 4, 0.5], [104, 108, 3.4, 0.6]])
     );
   };
 
@@ -339,7 +380,6 @@
     soucoupe: () => (sx(300, 620, 0.5), sx(620, 340, 0.7, 0.5)),
     cratere: () => suite([1046.5, 1318.5, 1568, 2093], 0.08, 0.04),
     rover: () => (sx(700, 900, 0.09), sx(900, 700, 0.09, 0.14), sx(700, 1100, 0.12, 0.3)),
-    cactus: () => suite([440, 554.37, 659.25], 0.13),
     planetaire: () => suite([392, 493.88, 587.33, 739.99, 880], 0.11, 0.05),
     banc: () => suite([349.23, 440, 523.25], 0.24),
     serre: () => suite([587.33, 739.99, 880, 1174.7], 0.1, 0.05),
@@ -352,6 +392,7 @@
     observatoire: () => (glisse(120, 180, 0.7, 0, 0.05), note(1046.5, 0.8, 0.05)),
     cerfvolant: () => (sx(400, 800, 0.55, 0, 0.03), sx(800, 600, 0.6, 0.55, 0.03)),
     arbretoiles: () => suite([783.99, 987.77, 1174.7, 1568, 1174.7], 0.1, 0.05),
+    barque: () => (sx(220, 160, 0.6, 0, 0.05), suite([587.33, 783.99, 987.77, 1174.7], 0.16, 0.05, 0.35)),
     grandeourse: () => (sx(150, 110, 0.9, 0, 0.06), note(392, 0.95, 0.04)),
   };
   Object.keys(JOUE).forEach((k) => (TOUCHER[k] = () => (JOUE[k](), !0)));

@@ -146,7 +146,6 @@ window.AQDECOTXT = {
   soucoupe: "Elle s’est posée pour une minute. Depuis, ses passagers cherchent une raison de repartir.",
   cratere: "Une toute petite météorite y a dormi. Elle a laissé des étincelles pour dire merci.",
   rover: "Il roule depuis des années pour trouver de la vie. Personne n’ose lui dire qu’il est entouré de poissons.",
-  cactus: "Il pousse très bien sans eau, ce qui n’est pas pratique dans un aquarium. Il ne se plaint jamais.",
   planetaire: "Un petit ciel qui tient sur un socle. La plus petite planète triche un peu et coupe les virages.",
   banc: "On s’y assoit pour compter les étoiles. Personne n’a encore fini.",
   serre: "Des plantes qui n’ont jamais vu la pluie. Elles demandent souvent à quoi ça ressemble.",
@@ -159,5 +158,6 @@ window.AQDECOTXT = {
   observatoire: "Sa coupole s’ouvre quand le ciel est clair. À l’intérieur, quelqu’un prend des notes en silence.",
   cerfvolant: "Une comète qu’on tient par la ficelle. Elle tire un peu, juste pour rappeler qu’elle sait voler.",
   arbretoiles: "Ses fruits sont des étoiles. On ne les cueille pas, on attend qu’elles aient sommeil.",
+  barque: "Les bagages sont faits et la lanterne est allumée. Au bout de l’amarre, ça sent déjà la mangrove.",
   grandeourse: "Elle dort là depuis que le ciel est plein. Chut, elle rêve de poissons.",
 };

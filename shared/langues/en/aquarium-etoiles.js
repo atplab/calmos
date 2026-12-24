@@ -15,8 +15,6 @@ Object.assign(LANGUES.en.mots, {
   "Une toute petite météorite y a dormi. Elle a laissé des étincelles pour dire merci.": "A tiny meteorite slept here. It left sparks behind to say thank you.",
   "Petit rover": "Little rover",
   "Il roule depuis des années pour trouver de la vie. Personne n’ose lui dire qu’il est entouré de poissons.": "It has been rolling for years, looking for life. Nobody dares tell it that it’s surrounded by fish.",
-  "Cactus de Mars": "Mars cactus",
-  "Il pousse très bien sans eau, ce qui n’est pas pratique dans un aquarium. Il ne se plaint jamais.": "It grows very well without water, which isn’t handy in an aquarium. It never complains.",
   "Planétaire": "Orrery",
   "Un petit ciel qui tient sur un socle. La plus petite planète triche un peu et coupe les virages.": "A little sky that fits on a stand. The smallest planet cheats a bit and cuts the corners.",
   "Banc des étoiles": "Stargazing bench",
@@ -83,6 +81,8 @@ Object.assign(LANGUES.en.mots, {
   "Krill, plancton": "Krill, plankton",
   "Lait, puis calmars": "Milk, then squid",
   "Salée, profonde": "Salt, deep",
+  "Barque des étoiles": "Star boat",
+  "Les bagages sont faits et la lanterne est allumée. Au bout de l’amarre, ça sent déjà la mangrove.": "The bags are packed and the lantern is lit. At the end of the rope, you can already smell the mangrove.",
   /* poisson savon (palier 47) et poissons qui s'achètent ensemble */
   "Poisson savon": "Soap fish",
   "Dérange-le et il se couvre de mousse, comme le vrai poisson-savon. Ne le serre pas trop fort : il glisse.": "Bother it and it covers itself in foam, like the real soapfish. Don’t squeeze too hard: it’s slippery.",

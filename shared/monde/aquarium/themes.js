@@ -26,7 +26,7 @@
     zen: ["lanterne", "lampions", "pontonpeche", "portique", "bambous", "lotus", "cairn", "ratisse", "pagode", "grenouille", "cerisier", "bascule", "koinobori", "the"],
     abysses: ["meduse", "roseaulum", "coffremarais", "cheminee", "tubicoles", "champis", "eponge", "cristaux", "plumes", "ammonite", "geode", "phospho", "bathysphere", "fossile"],
     recif: ["corail", "etoile", "grotterec", "gorgone", "cerveau", "acropora", "tubes", "mous", "patate", "herbtortue", "bouee", "panneau", "lavage", "repaire", "hydravion", "ronde", "immeuble", "baleine"],
-    etoiles: ["fusee", "meteorite", "luneglace", "reverbere", "telescope", "tournelunes", "soucoupe", "cratere", "rover", "cactus", "planetaire", "banc", "serre", "etoiletombee", "puits", "satellite", "balancoire", "cadran", "planetepot", "observatoire", "cerfvolant", "arbretoiles", "grandeourse"],
+    etoiles: ["fusee", "meteorite", "luneglace", "reverbere", "telescope", "tournelunes", "soucoupe", "cratere", "rover", "planetaire", "banc", "serre", "etoiletombee", "puits", "satellite", "balancoire", "cadran", "planetepot", "observatoire", "cerfvolant", "arbretoiles", "barque", "grandeourse"],
     mangrove: [],
     polaire: ["pglace", "psapin", "pgrotte", "bonhomme", "igloo", "glace", "cristal", "patinoire"],
   };
