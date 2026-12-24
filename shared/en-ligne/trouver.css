@@ -122,7 +122,8 @@
   height: 44px;
   justify-content: center;
 }
-.tr-pl {
+/* .port : la boutique de l'aquarium a ses propres cartes .tr-pl (Trouvailles, plantes), cette règle les écrasait */
+.port .tr-pl {
   display: flex;
   justify-content: center;
   gap: 26px;

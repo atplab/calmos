@@ -47242,6 +47242,13 @@ Object.assign(LANGUES.en.mots, {
   "Aquarium : 50 nouvelles décorations, une de plus à chaque niveau de 1 à 50. Un xylophone où chaque coquillage joue sa note, un phare qui s’allume le soir, un appareil qui prend tes poissons en photo, un gramophone, un sous-marin, un théâtre d’ombres, une porte qui change de ciel, une station de lavage et un hamac pour tes poissons… Touche-les !": "Aquarium: 50 new decorations, one more at each level from 1 to 50. A xylophone where every shell plays its own note, a lighthouse that lights up in the evening, a camera that takes photos of your fish, a gramophone, a submarine, a shadow theater, a door that changes skies, a wash and a hammock for your fish… Tap them!",
   "Aquarium : les poissons prennent vie. Les cardinaux, les danios et les poissons-hachettes nagent en bancs, deux poissons jouent parfois à se poursuivre, d’autres se reposent près des plantes, fouillent au pied des rochers ou se blottissent dans l’anémone. Ils sont vifs le matin, plus calmes le soir et dorment la nuit, avec des reflets de lumière, des bulles et du sable qui se soulève.": "Aquarium: your fish come to life. Cardinals, danios and hatchetfish swim in schools, two fish sometimes play chase, others rest by the plants, poke around the rocks or snuggle into the anemone. They are lively in the morning, calmer in the evening and sleep at night, with glints of light, bubbles and sand that stirs.",
   "La clé de Zeni : les rangées à flèches ne se rechargent plus au bout, et le chemin des paliers défile sans morceaux manquants.": "Zeni’s Key: rows with arrows no longer reload at the end, and the level path scrolls with no missing pieces.",
+  "Le chemin de l’aquarium continue jusqu’au palier 60 : 10 nouveaux animaux et de nouveaux décors pour l’Aquarium des étoiles.": "The aquarium path now goes all the way to tier 60: 10 new animals and new decorations for the Star aquarium.",
+  "Le Fleurdelisé arrive : quand y fait frette, c’est pas une raison d’arrêter de nager.": "The Fleurdelisé is here: cold weather is no reason to stop swimming.",
+  "Au palier 60, un nouvel aquarium t’attend : la Mangrove, avec ses grandes racines et ses lucioles.": "At tier 60, a new aquarium awaits: the Mangrove, with its big roots and fireflies.",
+  "L’Aquarium des étoiles et la Mangrove ont chacun deux nouvelles musiques : une pour le jour, une pour la nuit.": "The Star aquarium and the Mangrove each have two new pieces of music: one for day, one for night.",
+  "Le hockeyeur et le gardien s’adoptent ensemble, au palier 36. Si tu as déjà le hockeyeur, tu paies seulement le gardien.": "The hockey player and the goalie are adopted together, at tier 36. If you already have the hockey player, you only pay for the goalie.",
+  "Le poisson savon t’attend au palier 47 : dérange-le et il se couvre de mousse.": "The soap fish awaits at tier 47: disturb it and it covers itself in foam.",
+  "Boutique de l’aquarium : dans Trouvailles, les plantes et les coraux ont retrouvé leur taille.": "Aquarium shop: in Finds, plants and corals are back to their proper size.",
   "Aquarium : quand tu choisis le nom d’un poisson, la fiche glisse en douceur au-dessus du clavier, sans sauter ni se vider.": "Aquarium: when you choose a fish’s name, its card now glides smoothly above the keyboard, without jumping or going blank.",
   "Social : la page ne saute plus quand le clavier s’ouvre ou se ferme, et il reste ouvert après chaque message envoyé.": "Social: the page no longer jumps when the keyboard opens or closes, and it stays open after each message you send.",
   "Réglages : « Réinitialiser » repart vraiment de zéro, avec tes niveaux, tes aquariums et ton jardin. Tes achats restent, et tu peux garder tes amis, tes discussions et ton profil Social.": "Settings: “Reset” now really starts over, including your levels, aquariums and garden. Your purchases stay, and you can keep your friends, chats and Social profile.",
@@ -126070,7 +126077,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2129 · gs1382";
+const APPV = "v2130 · gs1383";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -203793,12 +203800,13 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
-    ["2026-12-24", "n", "🌌", "Le chemin de l’aquarium continue jusqu’au palier 60 : 10 nouveaux animaux et de nouveaux décors pour l’Aquarium des étoiles.", "Aquarium"],
-    ["2026-12-24", "n", "⚜️", "Le Fleurdelisé arrive : quand y fait frette, c’est pas une raison d’arrêter de nager.", "Aquarium"],
-    ["2026-12-24", "n", "🌿", "Au palier 60, un nouvel aquarium t’attend : la Mangrove, avec ses grandes racines et ses lucioles.", "Aquarium"],
-    ["2026-12-24", "n", "🎻", "L’Aquarium des étoiles et la Mangrove ont chacun deux nouvelles musiques : une pour le jour, une pour la nuit.", "Aquarium"],
-    ["2026-12-24", "n", "🏒", "Le hockeyeur et le gardien s’adoptent ensemble, au palier 36. Si tu as déjà le hockeyeur, tu paies seulement le gardien.", "Aquarium"],
-    ["2026-12-24", "n", "🧼", "Le poisson savon t’attend au palier 47 : dérange-le et il se couvre de mousse.", "Aquarium"],
+    ["2026-12-24", "n", "🌌", "Le chemin de l’aquarium continue jusqu’au palier 60 : 10 nouveaux animaux et de nouveaux décors pour l’Aquarium des étoiles.", "Aquariums"],
+    ["2026-12-24", "n", "⚜️", "Le Fleurdelisé arrive : quand y fait frette, c’est pas une raison d’arrêter de nager.", "Aquariums"],
+    ["2026-12-24", "n", "🌿", "Au palier 60, un nouvel aquarium t’attend : la Mangrove, avec ses grandes racines et ses lucioles.", "Aquariums"],
+    ["2026-12-24", "n", "🎻", "L’Aquarium des étoiles et la Mangrove ont chacun deux nouvelles musiques : une pour le jour, une pour la nuit.", "Aquariums"],
+    ["2026-12-24", "n", "🏒", "Le hockeyeur et le gardien s’adoptent ensemble, au palier 36. Si tu as déjà le hockeyeur, tu paies seulement le gardien.", "Aquariums"],
+    ["2026-12-24", "n", "🧼", "Le poisson savon t’attend au palier 47 : dérange-le et il se couvre de mousse.", "Aquariums"],
+    ["2026-12-24", "f", "🌿", "Boutique de l’aquarium : dans Trouvailles, les plantes et les coraux ont retrouvé leur taille.", "Aquariums"],
     ["2026-12-24", "c", "🌊", "En pause, la marée monte sur ton jeu : Reprendre et les autres boutons sont pleins et faciles à lire, le jour comme la nuit.", "Jeux"],
     ["2026-12-24", "c", "🐚", "Règles, bienvenue et autres fenêtres : la marée monte aussi derrière elles, et leurs textes se lisent sur un fond plein.", "Navigation"],
     ["2026-12-24", "c", "🐟", "La barre du bas est une vague : elle glisse sous l’onglet que tu ouvres, et ondule doucement de temps en temps.", "Navigation"],
@@ -278457,7 +278465,8 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
   height: 44px;
   justify-content: center;
 }
-.tr-pl {
+/* .port : la boutique de l'aquarium a ses propres cartes .tr-pl (Trouvailles, plantes), cette règle les écrasait */
+.port .tr-pl {
   display: flex;
   justify-content: center;
   gap: 26px;

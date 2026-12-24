@@ -4,12 +4,13 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
-    ["2026-12-24", "n", "🌌", "Le chemin de l’aquarium continue jusqu’au palier 60 : 10 nouveaux animaux et de nouveaux décors pour l’Aquarium des étoiles.", "Aquarium"],
-    ["2026-12-24", "n", "⚜️", "Le Fleurdelisé arrive : quand y fait frette, c’est pas une raison d’arrêter de nager.", "Aquarium"],
-    ["2026-12-24", "n", "🌿", "Au palier 60, un nouvel aquarium t’attend : la Mangrove, avec ses grandes racines et ses lucioles.", "Aquarium"],
-    ["2026-12-24", "n", "🎻", "L’Aquarium des étoiles et la Mangrove ont chacun deux nouvelles musiques : une pour le jour, une pour la nuit.", "Aquarium"],
-    ["2026-12-24", "n", "🏒", "Le hockeyeur et le gardien s’adoptent ensemble, au palier 36. Si tu as déjà le hockeyeur, tu paies seulement le gardien.", "Aquarium"],
-    ["2026-12-24", "n", "🧼", "Le poisson savon t’attend au palier 47 : dérange-le et il se couvre de mousse.", "Aquarium"],
+    ["2026-12-24", "n", "🌌", "Le chemin de l’aquarium continue jusqu’au palier 60 : 10 nouveaux animaux et de nouveaux décors pour l’Aquarium des étoiles.", "Aquariums"],
+    ["2026-12-24", "n", "⚜️", "Le Fleurdelisé arrive : quand y fait frette, c’est pas une raison d’arrêter de nager.", "Aquariums"],
+    ["2026-12-24", "n", "🌿", "Au palier 60, un nouvel aquarium t’attend : la Mangrove, avec ses grandes racines et ses lucioles.", "Aquariums"],
+    ["2026-12-24", "n", "🎻", "L’Aquarium des étoiles et la Mangrove ont chacun deux nouvelles musiques : une pour le jour, une pour la nuit.", "Aquariums"],
+    ["2026-12-24", "n", "🏒", "Le hockeyeur et le gardien s’adoptent ensemble, au palier 36. Si tu as déjà le hockeyeur, tu paies seulement le gardien.", "Aquariums"],
+    ["2026-12-24", "n", "🧼", "Le poisson savon t’attend au palier 47 : dérange-le et il se couvre de mousse.", "Aquariums"],
+    ["2026-12-24", "f", "🌿", "Boutique de l’aquarium : dans Trouvailles, les plantes et les coraux ont retrouvé leur taille.", "Aquariums"],
     ["2026-12-24", "c", "🌊", "En pause, la marée monte sur ton jeu : Reprendre et les autres boutons sont pleins et faciles à lire, le jour comme la nuit.", "Jeux"],
     ["2026-12-24", "c", "🐚", "Règles, bienvenue et autres fenêtres : la marée monte aussi derrière elles, et leurs textes se lisent sur un fond plein.", "Navigation"],
     ["2026-12-24", "c", "🐟", "La barre du bas est une vague : elle glisse sous l’onglet que tu ouvres, et ondule doucement de temps en temps.", "Navigation"],
