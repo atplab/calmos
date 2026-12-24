@@ -349,6 +349,7 @@ try {
         }
       },
       buy: async (e) => {
+        if (!ACHATS_OUVERTS) return { err: "x" };
         let t;
         try {
           t = await n();
@@ -378,25 +379,34 @@ try {
           return !1;
         }
       },
-      playVerify: async (e, k) => {
+      /* {} = livré ; sinon { err, c } : c = code montré au joueur (v2124). R0 réseau, C401 pas connecté, G403 refus de Google
+         (son code), S400, S402, S409, S410, S500 = réponse du serveur (liste dans functions/index.js, verifyPlayPurchase). */
+      playVerify: async (e, k, recu) => {
         let t;
         try {
           t = await n();
         } catch (e) {
-          return { err: "x" };
+          return { err: "x", c: "R0" };
         }
         const a = t.auth.currentUser;
-        if (!a) return { err: "login" };
+        if (!a) return { err: "login", c: "C401" };
+        const fin = new AbortController(),
+          tm = setTimeout(() => fin.abort(), 45e3);
         try {
           const t = await a.getIdToken(),
             o = await fetch("https://us-central1-calmonus.cloudfunctions.net/verifyPlayPurchase", {
               method: "POST",
               headers: { "Content-Type": "application/json", Authorization: "Bearer " + t },
-              body: JSON.stringify({ pack: e, token: k }),
+              body: JSON.stringify({ pack: e, token: k, recu: (recu && recu.receipt) || "", sig: (recu && recu.signature) || "" }),
+              signal: fin.signal,
             });
-          return o.ok ? {} : { err: 401 === o.status ? "login" : "x" };
+          if (o.ok) return {};
+          const r = await o.json().catch(() => null);
+          return { err: 401 === o.status ? "login" : "x", c: 401 === o.status ? "C401" : r && "google" === r.error ? "G" + (r.g || 0) : "S" + o.status };
         } catch (e) {
-          return { err: "x" };
+          return { err: "x", c: "R0" };
+        } finally {
+          clearTimeout(tm);
         }
       },
       watch: (e) => {

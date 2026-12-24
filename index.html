@@ -19825,6 +19825,29 @@ body:has(#stg) #aq-rem > svg {
 .shm:empty {
   display: none;
 }
+/* achat payé, pas encore livré (livraison.js) : au-dessus du cadenas de la clé et de la fiche d'un pack */
+#livo {
+  z-index: 9600;
+}
+#livo .lvn {
+  font-size: 17px;
+}
+#livo p {
+  margin: 0;
+  line-height: 1.45;
+}
+#livo p:empty {
+  display: none;
+}
+.lvb {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.lvb .btn {
+  width: 100%;
+  margin: 0;
+}
 
 .sbar {
   position: fixed;
@@ -35749,6 +35772,7 @@ try {
         }
       },
       buy: async (e) => {
+        if (!ACHATS_OUVERTS) return { err: "x" };
         let t;
         try {
           t = await n();
@@ -35778,25 +35802,34 @@ try {
           return !1;
         }
       },
-      playVerify: async (e, k) => {
+      /* {} = livré ; sinon { err, c } : c = code montré au joueur (v2124). R0 réseau, C401 pas connecté, G403 refus de Google
+         (son code), S400, S402, S409, S410, S500 = réponse du serveur (liste dans functions/index.js, verifyPlayPurchase). */
+      playVerify: async (e, k, recu) => {
         let t;
         try {
           t = await n();
         } catch (e) {
-          return { err: "x" };
+          return { err: "x", c: "R0" };
         }
         const a = t.auth.currentUser;
-        if (!a) return { err: "login" };
+        if (!a) return { err: "login", c: "C401" };
+        const fin = new AbortController(),
+          tm = setTimeout(() => fin.abort(), 45e3);
         try {
           const t = await a.getIdToken(),
             o = await fetch("https://us-central1-calmonus.cloudfunctions.net/verifyPlayPurchase", {
               method: "POST",
               headers: { "Content-Type": "application/json", Authorization: "Bearer " + t },
-              body: JSON.stringify({ pack: e, token: k }),
+              body: JSON.stringify({ pack: e, token: k, recu: (recu && recu.receipt) || "", sig: (recu && recu.signature) || "" }),
+              signal: fin.signal,
             });
-          return o.ok ? {} : { err: 401 === o.status ? "login" : "x" };
+          if (o.ok) return {};
+          const r = await o.json().catch(() => null);
+          return { err: 401 === o.status ? "login" : "x", c: 401 === o.status ? "C401" : r && "google" === r.error ? "G" + (r.g || 0) : "S" + o.status };
         } catch (e) {
-          return { err: "x" };
+          return { err: "x", c: "R0" };
+        } finally {
+          clearTimeout(tm);
         }
       },
       watch: (e) => {
@@ -38267,6 +38300,7 @@ Object.assign(LANGUES.en.mots, {
   "Une seule fois. Les décors et les plantes s’achètent avec tes bulles.": "One-time purchase. Decorations and plants are bought with your bubbles.",
   "4,99 $": "CA$4.99", "7,49 $": "CA$7.49", "décor": "decoration", "décors": "decorations", "bulles": "bubbles", "tenue": "outfit", "tenues": "outfits",
   "La clé de Zeni arrive bientôt.": "Zeni’s Key is coming soon.",
+  "Ta clé est payée, mais pas encore confirmée. Calmos réessaie tout seul.": "Your key is paid for but not confirmed yet. Calmos keeps trying on its own.",
   "Connecte-toi à ton compte (Réglages) pour prendre la clé.": "Sign in to your account (Settings) to get the key.",
   "Le paiement n’a pas pu démarrer. Réessaie dans un instant.": "The payment couldn’t start. Try again in a moment.",
   "En savoir plus": "Learn more", "Tout ce que la clé ouvre": "Everything the key opens", "Revenir à la clé": "Back to the key",
@@ -38312,6 +38346,23 @@ Object.assign(LANGUES.en.mots, {
   "Les achats arrivent bientôt ✦": "Purchases are coming soon ✦",
   "Connecte-toi à ton compte (Réglages) pour acheter des bulles.": "Sign in to your account (Settings) to buy bubbles.",
   "Le paiement n’a pas pu démarrer. Réessaie dans un instant.": "The payment couldn’t start. Try again in a moment.",
+  "Un achat payé qui tarde à arriver est maintenant livré tout seul, et Calmos te dit pourquoi il attend.": "A paid purchase that takes a while is now delivered on its own, and Calmos tells you why it’s waiting.",
+  // achat payé, pas encore livré (boutique/livraison.js)
+  "Achat en attente": "Purchase pending",
+  "Ton achat": "Your purchase",
+  "Vérifier mon achat": "Check my purchase",
+  "Vérification…": "Checking…",
+  "Calmos vérifie ton achat auprès de Google.": "Calmos is checking your purchase with Google.",
+  "Calmos n’arrive pas à joindre Google ou son serveur. Vérifie ta connexion Internet.": "Calmos can’t reach Google or its server. Check your internet connection.",
+  "Connecte-toi à ton compte Calmos (Réglages) pour le recevoir.": "Sign in to your Calmos account (Settings) to receive it.",
+  "Google attend encore ton paiement. Ton achat arrivera dès qu’il sera accepté.": "Google is still waiting for your payment. Your purchase will arrive once it’s accepted.",
+  "Cet achat appartient déjà à un autre compte Calmos. Connecte-toi à ce compte pour le retrouver.": "This purchase already belongs to another Calmos account. Sign in to that account to get it back.",
+  "Google a annulé ou remboursé cet achat.": "Google canceled or refunded this purchase.",
+  "Le serveur de Calmos n’a pas encore pu confirmer ton achat. Ce n’est pas ta faute.": "The Calmos server couldn’t confirm your purchase yet. It’s not your fault.",
+  "Calmos réessaie tout seul. Ne le rachète pas : si rien n’arrive, Google te rembourse au bout de 3 jours environ.": "Calmos keeps trying on its own. Don’t buy it again: if nothing arrives, Google refunds you after about 3 days.",
+  "Code : {c}": "Code: {c}",
+  "Code : {c}. Si ça dure, écris à {m} avec ce code.": "Code: {c}. If this goes on, write to {m} with this code.",
+  "{n} : achat pas encore confirmé. Calmos réessaie (code {c}).": "{n}: purchase not confirmed yet. Calmos is trying again (code {c}).",
   "Paiement reçu ✦ Tes bulles arrivent dans quelques secondes.": "Payment received ✦ Your bubbles arrive in a few seconds.",
   "Achat annulé.": "Purchase canceled.",
   "🫧 Bulles": "🫧 Bubbles",
@@ -38495,6 +38546,7 @@ Object.assign(LANGUES.en.mots, {
   "Ton compte et tes autres appareils seront remis à zéro aussi.": "Your account and your other devices will be reset too.",
   "Tes achats (packs, clé de Zeni et bulles achetées), tes cadeaux et tes réglages sont gardés.":
     "Your purchases (packs, Zeni’s Key and bought bubbles), your gifts and your settings are kept.",
+  "Tes achats, tes cadeaux et tes réglages sont gardés.": "Your purchases, your gifts and your settings are kept.",
   "Garder mes amis": "Keep my friends",
   "Avec tes discussions et ton profil Social": "Along with your chats and your Social profile",
   "Ton compte a été réinitialisé depuis un autre appareil.": "Your account was reset from another device.",
@@ -46833,6 +46885,7 @@ Object.assign(LANGUES.en.mots, {
   "Aquarium : 50 nouvelles décorations, une de plus à chaque niveau de 1 à 50. Un xylophone où chaque coquillage joue sa note, un phare qui s’allume le soir, un appareil qui prend tes poissons en photo, un gramophone, un sous-marin, un théâtre d’ombres, une porte qui change de ciel, une station de lavage et un hamac pour tes poissons… Touche-les !": "Aquarium: 50 new decorations, one more at each level from 1 to 50. A xylophone where every shell plays its own note, a lighthouse that lights up in the evening, a camera that takes photos of your fish, a gramophone, a submarine, a shadow theater, a door that changes skies, a wash and a hammock for your fish… Tap them!",
   "Aquarium : les poissons prennent vie. Les cardinaux, les danios et les poissons-hachettes nagent en bancs, deux poissons jouent parfois à se poursuivre, d’autres se reposent près des plantes, fouillent au pied des rochers ou se blottissent dans l’anémone. Ils sont vifs le matin, plus calmes le soir et dorment la nuit, avec des reflets de lumière, des bulles et du sable qui se soulève.": "Aquarium: your fish come to life. Cardinals, danios and hatchetfish swim in schools, two fish sometimes play chase, others rest by the plants, poke around the rocks or snuggle into the anemone. They are lively in the morning, calmer in the evening and sleep at night, with glints of light, bubbles and sand that stirs.",
   "La clé de Zeni : les rangées à flèches ne se rechargent plus au bout, et le chemin des paliers défile sans morceaux manquants.": "Zeni’s Key: rows with arrows no longer reload at the end, and the level path scrolls with no missing pieces.",
+  "Aquarium : quand tu choisis le nom d’un poisson, la fiche glisse en douceur au-dessus du clavier, sans sauter ni se vider.": "Aquarium: when you choose a fish’s name, its card now glides smoothly above the keyboard, without jumping or going blank.",
   "Social : la page ne saute plus quand le clavier s’ouvre ou se ferme, et il reste ouvert après chaque message envoyé.": "Social: the page no longer jumps when the keyboard opens or closes, and it stays open after each message you send.",
   "Réglages : « Réinitialiser » repart vraiment de zéro, avec tes niveaux, tes aquariums et ton jardin. Tes achats restent, et tu peux garder tes amis, tes discussions et ton profil Social.": "Settings: “Reset” now really starts over, including your levels, aquariums and garden. Your purchases stay, and you can keep your friends, chats and Social profile.",
   "Mots croisés : quand tu trouves un mot, le curseur va tout seul au prochain mot à trouver, avec sa définition.": "Crosswords: when you find a word, the cursor moves on its own to the next word to find, with its clue.",
@@ -77822,7 +77875,8 @@ const ZJ = (() => {
   const maintenant = () => (true === window.__artf && +st.get("zj:jour", 0)) || Date.now();
   const sorti = (x) => SORTIS.has(x.id) || (!!QUAND[x.id] && !["autre", "tard"].includes(x.par) && maintenant() >= QUAND[x.id]);
   /* objets de la clé de Zeni : visibles et essayables dans « Chez Zeni », gagnés seulement avec elle (verifier) */
-  const enPasse = (k) => LISTE.filter((x) => "passe" === x.par && (!k || k === x.k));
+  /* achats fermés (ACHATS_OUVERTS, produits.js) : cachés à ceux qui n'ont pas la clé, sauf les pièces déjà à eux */
+  const enPasse = (k) => LISTE.filter((x) => "passe" === x.par && (!k || k === x.k) && (ACHATS_OUVERTS || (window.CLEZ && CLEZ.aLui()) || a(x.id)));
   /* objets d'un pack (aquarium/polaire.js) : visibles quand il est en vente ou acheté, au joueur dès qu'il a le pack */
   const packA = (k) => !!(window.aqPkHas && aqPkHas(k));
   const enPack = (k) => LISTE.filter((x) => "pack" === x.par && (!k || k === x.k) && (packA(x.pk) || !!(window.pkOpen && pkOpen(x.pk))));
@@ -77860,7 +77914,8 @@ const ZJ = (() => {
     const c = CRU[id];
     return c ? { id, n: c[0], sh: "zv_" + id, b: c[1], f: c[2], pk: "crustaces" } : null;
   };
-  const amis = () => AMIS.filter((x) => espece(x[0])).map((x) => ({ k: "k", v: x[0], id: "k_" + x[0], n: espece(x[0]).n, pk: espece(x[0]).pk || "", niv: "undefined" != typeof AQPAL ? AQPAL.indexOf(x[0]) + 1 : 0 }));
+  /* achats fermés : les compagnons d'un pack sont cachés à ceux qui ne l'ont pas */
+  const amis = () => AMIS.filter((x) => espece(x[0]) && (ACHATS_OUVERTS || !espece(x[0]).pk || aAmi(x[0]))).map((x) => ({ k: "k", v: x[0], id: "k_" + x[0], n: espece(x[0]).n, pk: espece(x[0]).pk || "", niv: "undefined" != typeof AQPAL ? AQPAL.indexOf(x[0]) + 1 : 0 }));
   const aAmi = (id) => {
     if (UNL()) return true;
     const e = espece(id);
@@ -125177,6 +125232,13 @@ function skyChap(e) {
     (apMode("reg"), prefScreen());
   }));
 
+/* INTERRUPTEUR DES ACHATS EN ARGENT RÉEL (v2124, demandé le 24 déc. 2026 : « cache le passe clé et ses trucs et tous les achats, packs,
+   bulles, etc. jusqu'à ce que je dise de les remettre »). false = rien à vendre nulle part, sur Android comme sur le site, et rien
+   ne revient tout seul, même à une date de vente (Pack Polaire, 26 déc.). Pour tout remettre : true, puis pousser.
+   Fermé : plus de fenêtre des bulles, d'onglet Packs, de clé de Zeni ni de ses objets (chemin, boutique, jardin, Chez Zeni), et leurs
+   lignes de nouveautés sont tues (semaine.js). Reste toujours : ce que le joueur a déjà acheté ou gagné, le côté gratuit du chemin,
+   les achats payés en bulles, et la livraison d'un achat déjà payé (livraison.js, calmos-native.js). */
+const ACHATS_OUVERTS = false;
 const SHOPP = [
   ["p1", 100, "0,99 $", ""],
   ["p2", 350, "2,99 $", "+17 %"],
@@ -125321,6 +125383,11 @@ act.adWatch = async () => {
 };
 
 function shopOpen() {
+  /* achats fermés : seulement les bulles déjà payées qui attendent (livraison.js) */
+  if (!ACHATS_OUVERTS) {
+    const x = SHOPP.find((x) => LIV.attente(x[0]));
+    return void (x && LIV.fiche(x[0]));
+  }
   let e = document.getElementById("shpo");
   (e && e.remove(),
     (e = document.createElement("div")),
@@ -125358,7 +125425,7 @@ const inStore = () => {
   }
 };
 inStore();
-const shopOn = () => !!window.fbShop && window.fbShop.live && (!inStore() || !!window.CalmosBilling);
+const shopOn = () => ACHATS_OUVERTS && !!window.fbShop && window.fbShop.live && (!inStore() || !!window.CalmosBilling);
 function buyCredit() {
   const e = +st.get("buy:t", 0) || 0,
     t = Math.max(0, e - (+st.get("buy:b", 0) || 0)),
@@ -125376,7 +125443,26 @@ function buyCredit() {
     schedulePush(1);
   } catch (e) {}
 }
+/* Packs confirmés par le serveur (v2124) : ouverts une fois la page toute chargée, chacun à part. Avant, une réponse arrivée pendant
+   le chargement (Firestore la sort de son cache) passait avant cle-de-zeni.js et polaire.js : la clé payée ne s'ouvrait pas, et rien
+   ne la redemandait. Test : la réponse avant et après le chargement. */
+let pkSrv = null,
+  pkT = 0;
+function pkDonner(pk) {
+  if (pk) pkSrv = pk;
+  if (!pkSrv) return;
+  if (!window.CLEZ || "loading" === document.readyState) {
+    pkT = pkT || setTimeout(() => ((pkT = 0), pkDonner()), 250);
+    return;
+  }
+  Object.keys(pkSrv).forEach((k) => {
+    try {
+      pkSrv[k] && !st.get("pk:" + k, 0) && aqPkGrant(k);
+    } catch (x) {}
+  });
+}
 ((act.shopBuy = async (e) => {
+  if (!ACHATS_OUVERTS) return void LIV.fiche(e);
   if (!shopOn()) return shToast("Les achats arrivent bientôt ✦");
   const t = document.querySelector('[data-a="shopBuy"][data-v="' + e + '"]');
   if (t) {
@@ -125387,14 +125473,18 @@ function buyCredit() {
   (t && (delete t.dataset.busy, (t.style.opacity = "")),
     a && "login" === a.err
       ? shToast("Connecte-toi à ton compte (Réglages) pour acheter des bulles.")
-      : a && a.err && shToast("Le paiement n’a pas pu démarrer. Réessaie dans un instant."));
+      : a && "att" === a.err
+        ? LIV.fiche(e)
+        : a && a.err && shToast("Le paiement n’a pas pu démarrer. Réessaie dans un instant."));
 }),
   window.fbShop &&
     window.fbShop.watch((e, d) => {
       (st.set("buy:t", e), buyCredit());
+      /* compte connecté : reprendre un achat payé qui attendait (calmos-native.js ; ne fait rien s'il n'y en a pas) */
       try {
-        d && d.pk && Object.keys(d.pk).forEach((k) => d.pk[k] && window.aqPkGrant && aqPkGrant(k));
+        window.CalmosBilling && CalmosBilling.relancer && CalmosBilling.relancer();
       } catch (x) {}
+      pkDonner((d && d.pk) || {});
     }));
 /* Packs vérifiés par le serveur (déc. 2026, audit sécurité, demandé) : un pack payant n'est gardé dans l'appareil que
    si buys/<uid>.pk le confirme (écrit seulement par les Cloud Functions après un vrai paiement). Exceptions : les packs
@@ -125407,6 +125497,7 @@ window.fbShop &&
   window.fbShop.pkWatch((r) => {
     try {
       if (!r || ("function" == typeof UNL && UNL())) return;
+      if (r.out) pkSrv = null;
       const srv = (r && r.pk) || {},
         don = st.get("pk:don", []),
         offert = (k) => (Array.isArray(don) && don.includes(k)) || ("pouponniere" === k && +st.get("cad:pou", 0) >= 1),
@@ -125415,6 +125506,7 @@ window.fbShop &&
         if (!st.get("pk:" + k, 0) || offert(k)) return;
         if (r.out || !srv[k]) st.set("pk:" + k, 0);
       });
+      r.out || pkDonner(srv);
     } catch (x) {}
   });
 try {
@@ -125427,6 +125519,128 @@ try {
       900,
     ));
 } catch (e) {}
+
+/* Achats Google Play payés mais pas encore livrés (v2124, signalé : « Je viens d'acheter la clé mais je n'ai rien reçu »).
+   native/calmos-native.js garde l'achat et réessaie tout seul ; ici, ce que le joueur voit : une fenêtre qui dit pourquoi, avec un code
+   et « Réessayer ». Elle s'ouvre après deux échecs d'un achat qu'on vient de faire, ou en touchant le bouton d'un achat en attente
+   (LIV.fiche(k)). À l'ouverture de l'app, un message suffit. Codes : fbShop.playVerify (firebase.js), functions/index.js, et P0 paiement
+   différé, B0 Google Play muet, A0 / A1 / J0 dans calmos-native.js. */
+const LIV = (() => {
+  const B = () => (inStore() && window.CalmosBilling && CalmosBilling.attente ? CalmosBilling : null);
+  const attente = (k) => {
+    try {
+      const b = B();
+      return b ? b.attente(k) : null;
+    } catch (x) {
+      return null;
+    }
+  };
+  const nom = (k) => {
+    if ("cle_zeni" === k) return T("La clé de Zeni");
+    const P = (window.PKS || {})[k],
+      s = SHOPP.find((x) => x[0] === k);
+    return P ? T(P.n) : s ? T("{n} bulles", { n: s[1].toLocaleString("fr-CA") }) : T("Ton achat");
+  };
+  const raison = (c) =>
+    T(
+      !c
+        ? "Calmos vérifie ton achat auprès de Google."
+        : /^(R0|B0)$/.test(c)
+          ? "Calmos n’arrive pas à joindre Google ou son serveur. Vérifie ta connexion Internet."
+          : "C401" === c
+            ? "Connecte-toi à ton compte Calmos (Réglages) pour le recevoir."
+            : /^(P0|S402)$/.test(c)
+              ? "Google attend encore ton paiement. Ton achat arrivera dès qu’il sera accepté."
+              : "S409" === c
+                ? "Cet achat appartient déjà à un autre compte Calmos. Connecte-toi à ce compte pour le retrouver."
+                : "S410" === c
+                  ? "Google a annulé ou remboursé cet achat."
+                  : "Le serveur de Calmos n’a pas encore pu confirmer ton achat. Ce n’est pas ta faute.",
+    );
+  /* phrase d'aide : inutile de racheter tant que Google garde le paiement */
+  const aide = (c) =>
+    "S410" === c || "S409" === c
+      ? ""
+      : T("Calmos réessaie tout seul. Ne le rachète pas : si rien n’arrive, Google te rembourse au bout de 3 jours environ.");
+  let F = null; /* { o fenêtre, k } */
+  const fermer = () => {
+    F && F.o.remove();
+    F = null;
+  };
+  const remplir = (cours) => {
+    if (!F) return;
+    const a = attente(F.k);
+    if (!a) return fermer();
+    F.o.querySelector(".lvr").textContent = raison(a.c);
+    F.o.querySelector(".lva").textContent = aide(a.c);
+    F.o.querySelector(".lvc").textContent = a.c ? T("Code : {c}. Si ça dure, écris à {m} avec ce code.", { c: a.c, m: "nextonset@pm.me" }) : "";
+    const b = F.o.querySelector('[data-a="livRe"]');
+    b.disabled = !!cours;
+    b.textContent = T(cours ? "Vérification…" : "Réessayer");
+  };
+  function fiche(k) {
+    if (!attente(k)) return;
+    fermer();
+    const o = document.createElement("div");
+    o.id = "livo";
+    o.className = "sfr";
+    o.setAttribute("role", "dialog");
+    o.setAttribute("aria-modal", "true");
+    o.setAttribute("aria-labelledby", "livt");
+    o.innerHTML = `<div class="glass sfc shpc"><h2 id="livt">${T("Achat en attente")}</h2><b class="lvn"></b><p class="lvr" role="status"></p><p class="note lva"></p><p class="note lvc"></p><div class="lvb"><button class="btn" data-a="livRe"></button><button class="btn alt" data-a="livX">${T("Fermer")}</button></div></div>`;
+    o.querySelector(".lvn").textContent = nom(k);
+    o.addEventListener("click", (e) => e.target === o && fermer());
+    document.body.appendChild(o);
+    F = { o, k };
+    remplir(!attente(k).c);
+    o.querySelector('[data-a="livRe"]').focus({ preventScroll: true });
+  }
+  act.livX = fermer;
+  act.livRe = async () => {
+    if (!F) return;
+    const f = F;
+    remplir(1);
+    const b = B();
+    b && (await b.relancer(f.k));
+    F === f && remplir();
+  };
+  /* les boutons d'achat déjà à l'écran suivent */
+  const boutons = () => {
+    try {
+      CLEZ.achatMaj();
+    } catch (x) {}
+    try {
+      BQPOP.maj();
+    } catch (x) {}
+  };
+  let dit = {};
+  document.addEventListener("calmos-achat", (ev) => {
+    const d = ev.detail || {},
+      k = d.k;
+    if (d.ok) {
+      F && F.k === k && fermer();
+      delete dit[k];
+      /* la livraison arrive par l'écoute de buys/<uid> (achats.js) ; secours si cette écoute s'est arrêtée : le serveur vient
+         de confirmer ce pack, on l'ouvre directement */
+      SHOPP.some((x) => x[0] === k) ||
+        setTimeout(() => {
+          try {
+            st.get("pk:" + k, 0) || aqPkGrant(k);
+          } catch (x) {}
+        }, 4e3);
+    } else if (d.parti) {
+      F && F.k === k && fermer();
+      delete dit[k];
+    } else if (F && F.k === k) remplir();
+    else if (d.n >= 2 && !dit[k] && "R0" !== d.c) {
+      dit[k] = 1;
+      d.neuf ? fiche(k) : shToast(T("{n} : achat pas encore confirmé. Calmos réessaie (code {c}).", { n: nom(k), c: d.c }));
+    }
+    boutons();
+  });
+  return { attente, fiche, fermer };
+})();
+window.LIV = LIV;
 
 document.addEventListener("click", (e) => {
   const t = e.target.closest && e.target.closest(".chip");
@@ -125464,7 +125678,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2125 · gs1378";
+const APPV = "v2126 · gs1379";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -131694,6 +131908,7 @@ window.CLAV = (() => {
     V = window.visualViewport,
     R = document.documentElement;
   let H = innerHeight, // hauteur sans clavier
+    L = innerWidth,
     fin = 0,
     tm = 0;
   const champ = () => {
@@ -131701,14 +131916,26 @@ window.CLAV = (() => {
     return !!a && (a.isContentEditable || "TEXTAREA" === a.tagName || ("INPUT" === a.tagName && !/^(button|checkbox|radio|range|color|file|submit|reset|image|hidden)$/i.test(a.type)));
   };
   const suivre = () => {
+    L !== innerWidth && ((L = innerWidth), (H = innerHeight)); // téléphone tourné : ce n'est pas le clavier
     (innerHeight > H || (!champ() && performance.now() >= fin)) && (H = innerHeight);
   };
   const bas = () => (suivre(), H - innerHeight > S || !V ? innerHeight : V.offsetTop + V.height);
   const ouvert = () => H - bas() > S && (champ() || performance.now() < fin);
+  /* v2125 : ce que le clavier a retiré à la page (0 s'il est fermé, ou si la page garde sa taille). Une fenêtre qui se
+     fige à innerHeight + perdu() ne change pas de taille, donc n'est pas redessinée. */
+  const perdu = () => (ouvert() ? Math.max(0, H - innerHeight) : 0);
+  /* range le clavier, puis appelle f quand la page a repris sa taille (tout de suite s'il est déjà fermé) */
+  const fermer = (f) => {
+    const t0 = performance.now(),
+      voir = () => (ouvert() && performance.now() - t0 < T ? setTimeout(voir, 40) : f());
+    ouvert() && champ() && document.activeElement.blur();
+    voir();
+  };
   /* Quand le clavier bouge, le téléphone montre un instant une bande vide sous la page : elle prend la couleur du bas de
      la page (tiroir des conversations ou sable de la barre) au lieu du bleu nuit de l'app. Dans l'application Android, la
      bande de l'ouverture est dessinée par le téléphone : CalmosEcran.fond, si cette version de l'application l'a. */
   const teinte = (e) => {
+    if (e.closest(".aqadp")) return "#f6ecdc"; // bas de la fiche d'adoption
     if ("crq" === e.id) return document.querySelector(".port.m-nuit") ? "#104b76" : "#125a8a";
     const b = document.elementFromPoint && document.elementFromPoint(innerWidth / 2, innerHeight - 3);
     return b && b.closest("#nav") ? "#f5be92" : "";
@@ -131741,7 +131968,7 @@ window.CLAV = (() => {
     !0,
   );
   addEventListener("resize", suivre);
-  return { bas, ouvert };
+  return { bas, ouvert, perdu, fermer };
 })();
 
 /* Synchro de compte, clés en plus (v2004, à sa demande « Corrige tout ») : tutoriels vus, progrès propres à
@@ -197431,12 +197658,14 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
-    ["2026-12-24", "n", "🌌", "Le chemin de l’aquarium continue jusqu’au palier 60 : 10 nouveaux animaux et 20 décors pour l’Aquarium des étoiles.", "Aquarium"],
+    ["2026-12-24", "n", "🌌", "Le chemin de l’aquarium continue jusqu’au palier 60 : 10 nouveaux animaux et de nouveaux décors pour l’Aquarium des étoiles.", "Aquarium"],
     ["2026-12-24", "n", "⚜️", "Le Fleurdelisé arrive : quand y fait frette, c’est pas une raison d’arrêter de nager.", "Aquarium"],
     ["2026-12-24", "n", "🌿", "Au palier 60, un nouvel aquarium t’attend : la Mangrove, avec ses grandes racines et ses lucioles.", "Aquarium"],
     ["2026-12-24", "n", "🎻", "L’Aquarium des étoiles et la Mangrove ont chacun deux nouvelles musiques : une pour le jour, une pour la nuit.", "Aquarium"],
     ["2026-12-24", "n", "🏒", "Le hockeyeur et le gardien s’adoptent ensemble, au palier 36. Si tu as déjà le hockeyeur, tu paies seulement le gardien.", "Aquarium"],
     ["2026-12-24", "n", "🧼", "Le poisson savon t’attend au palier 47 : dérange-le et il se couvre de mousse.", "Aquarium"],
+    ["2026-12-24", "f", "🐟", "Aquarium : quand tu choisis le nom d’un poisson, la fiche glisse en douceur au-dessus du clavier, sans sauter ni se vider.", "Aquariums"],
+    ["2026-12-24", "f", "🗝️", "Un achat payé qui tarde à arriver est maintenant livré tout seul, et Calmos te dit pourquoi il attend.", "Boutique"],
     ["2026-12-24", "n", "🎵", "Aide les poissons a sa musique : une pour chaque jeu, douce, avec de vrais instruments. Elle commence dès le lobby, et tu peux aussi l’écouter dans le lecteur de musique.", "Jeux"],
     ["2026-12-24", "n", "👒", "Ton Zeni peut porter plusieurs choses à la fois : un chapeau, quelque chose sur le visage, au cou, sur le corps et dans le dos, et un objet dans chaque main.", "Zeni"],
     ["2026-12-24", "n", "🗝️", "La clé de Zeni offre 14 pièces de plus pour l’habiller. Dès l’achat, sa clé brille au bout de l’antenne, et une grande clé va dans sa main.", "Zeni"],
@@ -197598,6 +197827,8 @@ body.calm.xs-medit .znvw::after {
       } catch (e) {}
       return (window.SO && SO.P && SO.P[f] && SO.P[f].name) || "Un ami";
     };
+  /* achats fermés (ACHATS_OUVERTS, boutique/produits.js) : les nouveautés de la clé et des packs ne se montrent pas */
+  const VENTE = /clé de Zeni|Pack [A-ZÉ]|achat payé/;
   // samedi le plus récent (aujourd'hui si on est samedi)
   const samedi = (s) => {
     // la semaine change le samedi à 10 h : avant 10 h, le samedi d'aujourd'hui n'est pas encore commencé
@@ -197615,7 +197846,7 @@ body.calm.xs-medit .znvw::after {
       t1 = new Date(sa).setHours(9, 59, 59, 999),
       j0 = jl(t0),
       j1 = jl(t1),
-      nv = NV.filter((x) => x[0] >= a && x[0] <= b),
+      nv = NV.filter((x) => x[0] >= a && x[0] <= b && (ACHATS_OUVERTS || !VENTE.test(x[3]))),
       grp = (m, ok) => {
         const g = {};
         Object.entries(m || {}).forEach(([k, v]) => {
@@ -201278,6 +201509,7 @@ body.fam-minor #nav [data-v="soc"] {
   try {
     const oldShop = shopOpen;
     shopOpen = function () {
+      if (!ACHATS_OUVERTS) return oldShop.apply(this, arguments);
       if (state && state.band === "child") {
         toast("Les achats sont désactivés pour les moins de 14 ans.");
         return;
@@ -202897,7 +203129,7 @@ function rsAsk() {
   e.innerHTML =
     '<div class="glass sfc"><div class="pecard rsc"><small style="color:#ff9a9a">Attention</small><h2>Réinitialiser la progression ?</h2><p>Tes niveaux, tes bulles gagnées, tes aquariums, tes jardins, tes cartes, les tenues de ton Zeni, tes scores et ton histoire seront effacés. Cette action est définitive.</p>' +
     (st.get("sync:acc", !1) ? "<p>Ton compte et tes autres appareils seront remis à zéro aussi.</p>" : "") +
-    '<p class="kzsm">Tes achats (packs, clé de Zeni et bulles achetées), tes cadeaux et tes réglages sont gardés.</p>' +
+    `<p class="kzsm">${ACHATS_OUVERTS ? "Tes achats (packs, clé de Zeni et bulles achetées), tes cadeaux et tes réglages sont gardés." : "Tes achats, tes cadeaux et tes réglages sont gardés."}</p>` +
     (rsAmis()
       ? '<button class="tg on" role="switch" aria-checked="true" data-a="rstAm"><span>Garder mes amis<small>Avec tes discussions et ton profil Social</small></span><i></i></button>'
       : "") +
@@ -226009,7 +226241,7 @@ body.calm .ccpile.pp > .ccc .ccf {
   /* Le Pack Polaire n’apparaît qu’à partir du samedi 26 décembre 2026 à 10 h */
   /* chaque pack a sa date d'ouverture (dt) ; sans argument = Pack Polaire */
   /* demandé (déc. 2026) : les packs restent cachés avant leur date, même en mode illimité */
-  const pkOpen = (k) => (typeof UNL === "function" && UNL()) || (window.ZJ ? ZJ.maintenant() : Date.now()) >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 26, 10).getTime()); /* mode illimité : tous les packs visibles (demandé) */
+  const pkOpen = (k) => (typeof UNL === "function" && UNL()) || (ACHATS_OUVERTS && (window.ZJ ? ZJ.maintenant() : Date.now()) >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 26, 10).getTime())); /* mode illimité : tous les packs visibles (demandé) */
   window.pkOpen = pkOpen;
 
   /* ---------- Pack Polaire : possession, injection dans chaque aquarium ---------- */
@@ -226108,13 +226340,14 @@ body.calm .ccpile.pp > .ccc .ccf {
         P.d
           .map((id) => tile(decoSVG(id), DECO.find((d) => d.id === id).n.replace(/ de glace| enneigé/, "")))
           .join("");
-    return `<div class="pqc${small ? " pqs" : ""}${own ? " own" : ""}" id="${small ? "pkcard" : "pkcard2"}"><div class="pqrib">${own ? "Acheté ✓" : "Offre"}</div><div class="pqbon"><span class="pqbb">🫧</span><b>+${P.fl}</b><small>bulles offertes</small></div>${pkScene()}<div class="pqb"><div class="pqh"><h3>❄ ${P.n}</h3><span class="pqpr">${P.px}</span></div><p class="pqk">4 bébés animaux</p><ul class="pql">${an}</ul><p class="pqk">Fond nordique + 3 décors</p><ul class="pql">${dc}</ul>${own ? `<button class="btn pqgo pqin" data-a="pkinv">Voir dans l’inventaire</button>` : `<button class="btn pqgo" data-a="pkbuy" data-v="${k}"><span>Acheter · ${P.px}</span></button>`}<small class="pqnt">Achat unique, pour tous tes aquariums${shopOn() ? (inStore() ? " · Google Play" : " · Stripe") : ""} · CAD, taxes en sus<br>En achetant, tu acceptes les <button class="bqtrm" data-a="shopTerms">conditions d’achat</button></small></div></div>`;
+    return `<div class="pqc${small ? " pqs" : ""}${own ? " own" : ""}" id="${small ? "pkcard" : "pkcard2"}"><div class="pqrib">${own ? "Acheté ✓" : "Offre"}</div><div class="pqbon"><span class="pqbb">🫧</span><b>+${P.fl}</b><small>bulles offertes</small></div>${pkScene()}<div class="pqb"><div class="pqh"><h3>❄ ${P.n}</h3><span class="pqpr">${P.px}</span></div><p class="pqk">4 bébés animaux</p><ul class="pql">${an}</ul><p class="pqk">Fond nordique + 3 décors</p><ul class="pql">${dc}</ul>${own ? `<button class="btn pqgo pqin" data-a="pkinv">Voir dans l’inventaire</button>` : `<button class="btn pqgo" data-a="pkbuy" data-v="${k}"><span>${LIV.attente(k) ? "Vérifier mon achat" : "Acheter · " + P.px}</span></button>`}<small class="pqnt">Achat unique, pour tous tes aquariums${shopOn() ? (inStore() ? " · Google Play" : " · Stripe") : ""} · CAD, taxes en sus<br>En achetant, tu acceptes les <button class="bqtrm" data-a="shopTerms">conditions d’achat</button></small></div></div>`;
   };
   Object.assign(act, {
     pkbuy: async (k) => {
       const P = PKS[k];
       if (!P) return;
       if (has(k)) return shToast("Tu as déjà le " + P.n + ".");
+      if (!ACHATS_OUVERTS && !UNL()) return void LIV.fiche(k);
       if (!pkOpen(k)) return shToast("Les packs arriveront prochainement !");
       if (UNL() || true === window.__artf) {
         /* mode illimité et copie d'essai : pas de paiement */
@@ -226136,7 +226369,9 @@ body.calm .ccpile.pp > .ccc .ccf {
       (b && (delete b.dataset.busy, (b.style.opacity = "")),
         r && "login" === r.err
           ? shToast("Connecte-toi à ton compte (Réglages) pour acheter le " + P.n + ".")
-          : r && r.err && shToast("Le paiement n’a pas pu démarrer. Réessaie dans un instant."));
+          : r && "att" === r.err
+            ? LIV.fiche(k)
+            : r && r.err && shToast("Le paiement n’a pas pu démarrer. Réessaie dans un instant."));
     },
     pkinv: () => {
       const o = document.getElementById("shpo");
@@ -232136,6 +232371,7 @@ const AQ3 = (() => {
       Cp.aspect = w / h;
       const fov = (Cp.fov * Math.PI) / 180, larg = Math.max(sz.x, sz.z) * (amis.some((o) => o.gr) ? 1.02 : 1.3), haut = sz.y * 1.2;
       const dist = Math.max(haut / 0.7 / (2 * Math.tan(fov / 2)), larg / 0.72 / (2 * Math.tan(fov / 2) * Cp.aspect));
+      PV.k = h / dist; /* taille de l'animal à l'écran, à un facteur près */
       Cp.position.set(0, dist * 0.12, dist);
       Cp.lookAt(0, 0, 0);
       Cp.near = dist / 20;
@@ -232190,6 +232426,7 @@ const AQ3 = (() => {
       if (calme() && ++PV.n > 1) cancelAnimationFrame(PV.raf), (PV.raf = 0);
     };
     PV.raf = requestAnimationFrame(boucle);
+    PV.caler = () => (taille(), image(0));
     PV.toucher = () => {
       if (!PV || calme() || PV.joie > 0.5) return !1;
       PV.joie = 3;
@@ -232208,6 +232445,10 @@ const AQ3 = (() => {
     return !0;
   };
   A.toucherApercu = () => PV && PV.toucher && PV.toucher();
+  /* boîte agrandie ou réduite : redessiné tout de suite, sinon l'animal est étiré jusqu'à l'image suivante (v2125) */
+  A.apercuCaler = () => PV && PV.caler();
+  A.apercuTaille = () => (PV && PV.k) || 1;
+  A.apercuHauteur = () => (PV && PV.k ? (PV.sz.y * PV.k) / (2 * Math.tan((PV.Cp.fov * Math.PI) / 360)) : 0);
   A.finApercu = () => {
     if (!PV) return;
     const P = PV;
@@ -259109,7 +259350,7 @@ body:has(.bqkpop) #gtoast {
     const r = aqTL(x, t, e);
     if (r && window.AQXP && AQXP.loin(r)) return null;
     /* décor de la clé de Zeni, pas encore acheté (cle-de-zeni.js) */
-    if (!own && "d" === t && window.CLEZ && CLEZ.faut(x.id)) return { k: "cle" };
+    if (!own && "d" === t && window.CLEZ && CLEZ.faut(x.id)) return ACHATS_OUVERTS ? { k: "cle" } : null;
     if (r) {
       return { k: "lk", txt: "Palier " + r, L: r, msg: "Se débloque au palier " + r + " de l’aquarium." };
     }
@@ -259433,11 +259674,13 @@ body:has(.bqkpop) #gtoast {
       V = PKV[k];
     return window.aqPkHas && aqPkHas(k)
       ? `<button class="bqkach own" data-a="pkinv">Voir dans l’inventaire</button>`
-      : `<button class="bqkach" data-a="pkbuy" data-v="${k}" style="background:linear-gradient(180deg,${V.v.b1},${V.v.b2})">${grand ? "" : "Acheter · "}${P.px}</button>`;
+      : `<button class="bqkach" data-a="pkbuy" data-v="${k}" style="background:linear-gradient(180deg,${V.v.b1},${V.v.b2})">${window.LIV && LIV.attente(k) ? "Vérifier mon achat" : (grand ? "" : "Acheter · ") + P.px}</button>`;
   };
   const CGV = `<button class="bqtrm" data-a="shopTerms">conditions d’achat</button>`;
+  /* packs à montrer : en vente, déjà au joueur, ou payés et en attente ; aucun = pas d'onglet Packs */
+  const packsVus = () => Object.keys(window.PKS || {}).filter((k) => PKV[k] && ((window.pkOpen && pkOpen(k)) || (window.aqPkHas && aqPkHas(k)) || (window.LIV && LIV.attente(k))));
   function packs() {
-    const ks = Object.keys(window.PKS || {}).filter((k) => PKV[k] && ((window.pkOpen && pkOpen(k)) || (window.aqPkHas && aqPkHas(k))));
+    const ks = packsVus();
     if (!ks.length) return '<p class="bqvide">Les packs arriveront prochainement !</p>';
     return (
       '<div class="bqk">' +
@@ -259455,7 +259698,8 @@ body:has(.bqkpop) #gtoast {
           return `<article class="bqkc" style="background:${V.v.card};--ink:${V.v.ink};--mut:${V.v.mut};--acc:${V.v.acc}">${scene(k, V.mini)}<div class="bqkb"><div class="bqkt"><div><h3>${esc(P.n)}</h3><p>${esc(V.som)}</p></div><div class="bqkv"><small>Valeur</small><b>${pkVal(k).toLocaleString("fr-CA")} ${BUL}</b></div></div><ul class="bqkl" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-label="Contenu du pack">${cases}</ul><div class="bqkbt"><button class="bqkvoir" data-a="bqpkv" data-v="${k}">Voir le pack <span aria-hidden="true">›</span></button>${pkAchat(k)}</div></div></article>`;
         })
         .join("") +
-      `<p class="bqknt">En achetant, tu acceptes les ${CGV} de Calmos.</p></div>`
+      (ACHATS_OUVERTS ? `<p class="bqknt">En achetant, tu acceptes les ${CGV} de Calmos.</p>` : "") +
+      "</div>"
     );
   }
   /* fiche « Voir le pack » : fenêtre plein écran par-dessus l'aquarium (v1748, demandé) */
@@ -259513,15 +259757,15 @@ body:has(.bqkpop) #gtoast {
   };
   window.BQPOP = POP;
   /* achat depuis la fenêtre ou la liste : on rafraîchit l'affichage quand le pack arrive */
+  const maj = (POP.maj = () => {
+    POP.el && POP.rendre();
+    const sh = $("#aqsh");
+    sh && sh.classList.contains("open") && "pack" === S.tab && rendre();
+  });
   if (act.pkbuy) {
     const _b = act.pkbuy;
     act.pkbuy = async function (k) {
       const r = await _b.apply(this, arguments);
-      const maj = () => {
-        POP.el && POP.rendre();
-        const sh = $("#aqsh");
-        sh && sh.classList.contains("open") && "pack" === S.tab && rendre();
-      };
       maj();
       setTimeout(maj, 1500);
       return r;
@@ -259543,7 +259787,7 @@ ${nd ? `<section><h4 style="color:${V.v.acc2}">Les décorations · ${nd}</h4><ul
 ${Z.length ? `<section><h4 style="color:${V.v.acc}">Pour ton Zeni · ${Z.length}</h4><ul class="bqkg" style="grid-template-columns:repeat(${Z.length},minmax(0,1fr))">${Z.map((x) => `<li><span style="background:${V.v.tint}">${pkZeni([x])}</span><b>${esc(x.n)}</b></li>`).join("")}</ul>${window.aqPkHas && aqPkHas(k) ? `<button class="bqkvoir bqkz" data-a="zjO">Habiller mon Zeni</button>` : `<p class="nt">Chaque pièce se porte seule ou avec les autres, Chez Zeni.</p>`}</section>` : ""}
 <div class="bqkval"><span>Valeur du contenu</span><b>${pkVal(k).toLocaleString("fr-CA")} ${BUL}</b></div>
 ${pkAchat(k, 1)}
-<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en sus<br>En achetant, tu acceptes les ${CGV}</small>
+${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en sus<br>En achetant, tu acceptes les ${CGV}</small>` : ""}
 </div></article></div>`;
   }
 
@@ -259553,7 +259797,10 @@ ${pkAchat(k, 1)}
     if (!sh) return;
     vignettes(sh.classList.contains("open"));
     const e = aqRead(),
-      tab = S.tab;
+      /* achats fermés : pas d'onglet vide (Packs ; Trouvailles au palier 1, où tout venait de la clé) */
+      vide = { pack: !ACHATS_OUVERTS && !packsVus().length, cur: !ACHATS_OUVERTS && !cartes("cur", e).length };
+    vide[S.tab] && (S.tab = "fish");
+    const tab = S.tab;
     sh.classList.add("bq2");
     sh.dataset.bqm = "shop";
     let bq = sh.querySelector(".bq.bqs");
@@ -259570,7 +259817,7 @@ ${pkAchat(k, 1)}
     bq.dataset.tab = tab;
     vis(sh, bq);
     bq.querySelector(".bqsol").innerHTML = `${FLX()} ${BUL}`;
-    bq.querySelectorAll(".bqtb button").forEach((b) => b.classList.toggle("on", b.dataset.v === tab));
+    bq.querySelectorAll(".bqtb button").forEach((b) => (b.classList.toggle("on", b.dataset.v === tab), (b.style.display = vide[b.dataset.v] ? "none" : "")));
     bq.querySelectorAll(".bqbg").forEach((b) => b.classList.toggle("on", b.classList.contains("t-" + tab)));
     const C = bq.querySelector(".bqcorps");
     if ("pack" === tab) {
@@ -265452,6 +265699,12 @@ window.AQDECOTXT = {
   overflow: hidden;
   background: linear-gradient(180deg, var(--w1) 0%, var(--w2) 100%);
 }
+/* rien ne peut faire défiler ce cadre, pas même le champ qui se montre au clavier */
+@supports (overflow: clip) {
+  .aqadw {
+    overflow: clip;
+  }
+}
 /* fond basique d'aquarium : rayons doux + sable */
 .aqadr {
   position: absolute;
@@ -265727,14 +265980,9 @@ window.AQDECOTXT = {
   background: radial-gradient(circle at 35% 30%, #fff 0 18%, #c6ecff 32%, #6fb8ea 78%);
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
 }
-/* écrans bas (tablette en paysage) : aquarium plus petit, la fiche défile */
-@media (max-height: 640px) {
-  .aqadv {
-    height: 38vh;
-  }
-  .aqadd {
-    font-size: 14px;
-  }
+/* écrans bas (tablette en paysage) : la fiche défile. Classe posée par fiche() et non @media : le clavier ne compte pas */
+.aqad.petit .aqadd {
+  font-size: 14px;
 }
 /* v1753 : nom latin à droite du nom */
 .aqadt {
@@ -265765,6 +266013,7 @@ window.AQDECOTXT = {
   background: center bottom / cover no-repeat;
   opacity: 0;
   transition: opacity 0.4s;
+  will-change: opacity;
 }
 .aqadfd.on {
   opacity: 1;
@@ -265777,7 +266026,6 @@ window.AQDECOTXT = {
   top: calc(64px + env(safe-area-inset-top, 0px));
   bottom: auto;
   height: calc(var(--st, 340px) - 76px - env(safe-area-inset-top, 0px));
-  transition: height 0.35s ease;
 }
 #aqnm.aqad .aqadp {
   position: absolute;
@@ -265785,10 +266033,46 @@ window.AQDECOTXT = {
   right: 0;
   bottom: 0;
   margin: 0;
-  transition: top 0.35s ease;
 }
-body.calm #aqnm.aqad .aqadp,
-body.calm #aqnm.aqad .aqad3 {
+/* v2125 : la fiche ne change jamais de taille, ses morceaux glissent (adoption-v2.js, fiche). Chacun garde son calque du
+   début à la fin (règle de la v2085), sinon le téléphone montre des trous le temps de les redessiner. */
+.aqadm,
+.aqadft {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.aqadsc {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2px);
+  height: 100%;
+  background: #f6ecdc;
+  pointer-events: none;
+}
+#aqnm.aqad :is(.aqadp, .aqadsc, .aqadft, .aqadg, .aqad3, .aqad2, .aqadtk) {
+  will-change: transform;
+  transition: transform 0.3s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+#aqnm.aqad .aqadm {
+  will-change: opacity;
+  transition: opacity 0.18s 0.12s; /* revient quand le nom et les boutons sont repassés dessous */
+}
+#aqnm.aqad .aqadm.off {
+  transition: opacity 0.1s;
+}
+#aqnm.aqad .aqadft {
+  will-change: transform, opacity;
+  transition:
+    transform 0.3s cubic-bezier(0.3, 0.8, 0.3, 1),
+    opacity 0.18s;
+}
+#aqnm.aqad :is(.aqadm, .aqadft).off {
+  opacity: 0;
+  pointer-events: none;
+}
+body.calm #aqnm.aqad :is(.aqadp, .aqadsc, .aqadm, .aqadm.off, .aqadft, .aqadg, .aqad3, .aqad2, .aqadtk) {
   transition: none;
 }
 .aqadhb {
@@ -265819,16 +266103,6 @@ body.calm #aqnm.aqad .aqad3 {
 #aqnm.obs .aqadhb svg {
   transform: none;
 }
-#aqnm.obs .aqadd,
-#aqnm.obs .aqadc,
-#aqnm.obs .aqadn,
-#aqnm.obs .aqadi {
-  display: none;
-}
-#aqnm.obs .aqadg {
-  margin-top: 14px;
-  padding-top: 0;
-}
 .aqadtip {
   position: absolute;
   left: 50%;
@@ -265843,10 +266117,10 @@ body.calm #aqnm.aqad .aqad3 {
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s;
 }
 #aqnm.obs.a3 .aqadtip {
   opacity: 1;
+  transition: opacity 0.3s;
 }
 .aqadco {
   position: absolute;
@@ -265881,10 +266155,6 @@ body.calm #aqnm.aqad .aqad3 {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  transition: height 0.35s ease;
-}
-body.calm .aqadtk {
-  transition: none;
 }
 #aqnm .aqadtk.tank {
   background: none !important;
@@ -265940,9 +266210,6 @@ body.calm .aqadtk {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#aqnm.obs .aqadpo {
-  display: none;
-}
 .aqadla:not(i) {
   font-size: 13px;
   font-weight: 800;
@@ -265952,10 +266219,10 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
   animation-play-state: running !important;
 }
 /* poissons qui s’achètent ensemble : un nom chacun, un peu plus serré */
-#aqnm.gr .aqadn {
+#aqnm.duo2 .aqadn {
   margin-top: 10px;
 }
-#aqnm.gr .aqadi {
+#aqnm.duo2 .aqadi {
   margin-top: 4px;
 }
 </style><script id="aqadj">/* Écran d'adoption refait (déc. 2026, maquette B validée « fiche plein bassin ») : l'animal en 3D nage sur place
@@ -265976,6 +266243,7 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
   const fr = (n) => Number(n || 0).toLocaleString("fr-FR");
   const _close = aqNameClose;
   aqNameClose = function () {
+    figerDessous(0);
     typeof AQ3 !== "undefined" && AQ3.finApercu && AQ3.finApercu();
     return _close.apply(this, arguments);
   };
@@ -266023,11 +266291,11 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
         .map((ro, i) => `<label class="aqadn" for="aqni${i || ""}">${esc(ro)}</label><div class="aqadi"><input class="ci nm" id="aqni${i || ""}" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="${esc(i ? "" : n)}"><button class="aqadz" data-a="aqnr" data-v="${i || ""}" aria-label="Un autre nom au hasard">${FLECHES}</button></div>`)
         .join("") +
       `<div class="aqadg"><button class="aqadc0" data-a="aqnc">Annuler</button><button class="aqady" data-a="aqny">Adopter · ${fr(X.p)} ${BUL}</button></div></div></div>`;
-    G && o.classList.add("gr");
+    G && o.classList.add("duo2");
     app.appendChild(o);
     G && G.ids.forEach((_, i) => i && act.aqnr(i));
     o.addEventListener("click", (x) => {
-      x.target === o && aqNameClose();
+      x.target === o && act.aqnc();
     });
     o.addEventListener("keydown", (x) => {
       "Escape" === x.key
@@ -266078,22 +266346,110 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     if (!window.AQMES || !AQMES.vignette) return;
     FD[v] ? poser() : setTimeout(poser, 60); /* la 1re peinture du thème (~0,3 s) après l'apparition de la fiche */
   }
-  /* fiche baissée (B2) : on observe l'animal en grand ; poignée = toucher ou glisser */
+  /* fiche baissée (B2) : on observe l'animal en grand ; poignée = toucher ou glisser.
+     v2125 (vidéo du 24 déc. : la fiche se vidait et sautait avec le clavier) : la fiche a trois positions, normale, baissée
+     et au-dessus du clavier, et elle passe de l'une à l'autre en glissant (transform), sans jamais changer de taille. Ses
+     morceaux gardent chacun leur calque : panneau, textes (.aqadm), nom à choisir (.aqadft), boutons (.aqadg) et suite du
+     fond sous le panneau (.aqadsc). Avant, le clavier raccourcissait tout l'écran et le téléphone montrait des trous le
+     temps de le redessiner. Pendant ce temps, la boutique et le bassin, cachés dessous, sont figés eux aussi. */
+  const BAS = 17; /* espace sous les boutons, ombre comprise, au-dessus du clavier */
+  const figer = (el, h) => el && ((el.style.height = h ? h + "px" : ""), (el.style.bottom = h ? "auto" : ""));
+  function figerDessous(H) {
+    figer($(".aqfs"), H);
+    const sh = $("#aqsh.bq2");
+    sh && (sh.style.height = H ? H * 0.82 + "px" : ""); /* 82vh (boutique-v2.css) */
+  }
   function fiche(o) {
     const W = o.querySelector(".aqadw"), P = o.querySelector(".aqadp"), b = o.querySelector(".aqadhb");
-    const haut = () => Math.min(innerHeight * 0.46, 400) - 30;
-    const bas = () => {
-      /* hauteur repliée : poignée, nom, lieu, boutons */
-      const g = P.querySelector(".aqadg"), l = P.querySelector(".aqadl") || P.querySelector(".aqadt");
-      const pb = parseFloat(getComputedStyle(P).paddingBottom) || 20;
-      return W.clientHeight - (l.offsetTop + l.offsetHeight + 14 + g.offsetHeight + pb);
+    const G = P.querySelector(".aqadg"), l = P.querySelector(".aqadl") || P.querySelector(".aqadt");
+    const bloc = (c, q) => {
+      const d = document.createElement("div");
+      d.className = c;
+      d.append(...[...P.children].filter((x) => x.matches(q)));
+      G.before(d);
+      return d;
+    };
+    const M = bloc("aqadm", ".aqadd,.aqadc,.aqadpo"), F = bloc("aqadft", ".aqadn,.aqadi");
+    const S = document.createElement("i");
+    S.className = "aqadsc";
+    S.setAttribute("aria-hidden", "true");
+    W.appendChild(S);
+    const monter = (y, ...L) => L.forEach((x) => (x.style.transform = y ? `translateY(${Math.round(y)}px)` : ""));
+    /* l'animal, la plante ou la décoration : la boîte affichée, puis le centre et la taille de son dessin */
+    const boite = () => [...o.querySelectorAll(".aqad3,.aqad2,.aqadtk")].find((x) => x.offsetHeight);
+    const voir = (B) => {
+      const c = B.matches("canvas"), r = (c ? B : B.querySelector("svg") || B).getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, k: c ? (AQ3.apercuTaille() * r.height) / B.offsetHeight : r.height };
+    };
+    let st = 0, pb = 20;
+    const poser = () => {
+      const K = window.CLAV, perdu = K ? K.perdu() : 0, H = innerHeight + perdu, obs = o.classList.contains("obs");
+      const clavier = !obs && !!K && K.ouvert() && F.contains(document.activeElement);
+      figer(o, perdu && H);
+      figerDessous(perdu && H);
+      o.classList.toggle("petit", H <= 640);
+      /* marge de la barre du téléphone : elle disparaît avec le clavier, la fiche garde la sienne */
+      P.style.paddingBottom = perdu ? pb + "px" : "";
+      perdu || (pb = parseFloat(getComputedStyle(P).paddingBottom) || 20);
+      const n = Math.round(Math.min(H * 0.46, 400) - 30);
+      n !== st && (P.style.top = (st = n) + "px");
+      const bt = P.clientTop, tete = l.offsetTop + l.offsetHeight, hF = F.offsetHeight, hG = G.offsetHeight;
+      let p = 0, f = 0, g = 0, cache = obs;
+      if (obs) {
+        /* hauteur repliée : poignée, nom, lieu, boutons */
+        g = tete - 2 - G.offsetTop;
+        p = H - (st + bt + tete - 2 + hG + pb);
+      } else if (clavier) {
+        const V = K.bas(), libre = V - st - bt;
+        if (F.offsetTop + hF + hG + BAS <= libre) g = Math.min(0, Math.max(F.offsetTop + hF, libre - BAS - hG) - G.offsetTop);
+        else {
+          /* pas la place pour tout : les textes s'effacent, le nom et les boutons viennent sous le titre */
+          cache = !0;
+          f = tete - F.offsetTop;
+          g = tete + hF - G.offsetTop;
+          p = Math.min(0, libre - tete - (V < hF + hG + 60 ? hF + 10 : hF + hG + BAS));
+        }
+      }
+      (obs || clavier) && P.scrollTop && (P.scrollTop = 0);
+      monter(p, P, S);
+      monter(f, F);
+      monter(g, G);
+      M.classList.toggle("off", cache);
+      F.classList.toggle("off", obs);
+      F.inert = obs;
+      /* l'animal : boîte plus grande quand la fiche est baissée ; seulement déplacé et réduit au-dessus du clavier */
+      const B = boite(), s1 = st + (obs ? p : 0);
+      let tr = "";
+      if (B && clavier && p) {
+        const haut = B.offsetTop - 8, place = st + p - 8 - haut, h = B.offsetHeight, d = B.querySelector("svg");
+        const hd = (d ? d.clientHeight : AQ3.apercuHauteur()) || h * 0.55; /* hauteur du dessin, sans le vide autour */
+        tr = `translateY(${Math.round(haut + place / 2 - B.offsetTop - h / 2)}px) scale(${Math.max(0.5, Math.min(1, place / (hd * 1.3))).toFixed(3)})`;
+      }
+      if (+o.dataset.st === s1 || !B) {
+        o.style.setProperty("--st", s1 + "px");
+        o.dataset.st = s1;
+        B && (B.style.transform = tr);
+        return;
+      }
+      const v0 = o.dataset.st ? voir(B) : null;
+      B._an && B._an.cancel();
+      B.style.transition = "none";
+      o.style.setProperty("--st", s1 + "px");
+      o.dataset.st = s1;
+      B.style.transform = tr;
+      B._caler && B._caler();
+      v0 && B.matches("canvas") && AQ3.apercuCaler();
+      const v1 = voir(B);
+      B.style.transition = "";
+      if (!v0 || document.body.classList.contains("calm") || !B.animate) return;
+      /* la boîte a sa taille finale dès la première image ; le dessin part de sa place d'avant et glisse vers la nouvelle */
+      const r = B.getBoundingClientRect(), k = v0.k / v1.k || 1, X = r.left + r.width / 2, Y = r.top + r.height / 2;
+      B._an = B.animate([{ transform: `translate(${v0.x - X - k * (v1.x - X)}px,${v0.y - Y - k * (v1.y - Y)}px) scale(${k})` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.3,.8,.3,1)" });
     };
     const placer = (obs) => {
       o.classList.toggle("obs", obs);
       b.setAttribute("aria-label", obs ? "Remonter la fiche" : "Baisser la fiche pour observer");
-      const t = obs ? bas() : haut();
-      P.style.top = Math.round(t) + "px";
-      o.style.setProperty("--st", Math.round(t) + "px");
+      poser();
     };
     placer(!1);
     b.addEventListener("click", () => {
@@ -266112,9 +266468,26 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
       }
     });
     ["pointerup", "pointercancel"].forEach((k) => b.addEventListener(k, () => (y0 = null)));
-    const rs = () => (o.isConnected ? placer(o.classList.contains("obs")) : removeEventListener("resize", rs));
-    addEventListener("resize", rs);
+    const ou = [window, window.visualViewport].filter(Boolean);
+    const rs = () => (o.isConnected ? poser() : ou.forEach((x) => x.removeEventListener("resize", rs)));
+    ou.forEach((x) => x.addEventListener("resize", rs));
+    ou[1] && ou[1].addEventListener("scroll", () => o.isConnected && CLAV.ouvert() && poser()); /* site web : la page remonte sous le clavier */
   }
+  /* boutons touchés pendant que le clavier est ouvert : il se range d'abord, puis la fiche se ferme. Sinon l'aquarium et la
+     barre de navigation s'affichaient un instant dans la moitié du haut. */
+  const apres = (f) =>
+    function () {
+      const o = $("#aqnm"), t = this, a = arguments;
+      if (!o || !window.CLAV || !CLAV.ouvert()) return f.apply(t, a);
+      if (o._ferme) return;
+      o._ferme = 1;
+      CLAV.fermer(() => {
+        o._ferme = 0;
+        o.isConnected && f.apply(t, a);
+      });
+    };
+  act.aqny = apres(act.aqny);
+  act.aqnc = apres(act.aqnc);
   /* ---------- fiche d'achat d'une décoration (mêmes fiche et fiche baissée que les poissons) ---------- */
   const THN = {
     lagon: ["a", "du Lagon", "Lagon"],
@@ -266182,6 +266555,7 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     /* taille du dessin calculée ici (sans container queries : Firefox ne rejouait pas les animations du toucher) */
     const tk2 = o.querySelector(".aqadtk"), ar = d.ar || 1;
     const taille = () => (sv.style.height = Math.max(40, Math.min(tk2.clientHeight * 0.86, (tk2.clientWidth * 0.88) / ar)) + "px");
+    tk2._caler = taille;
     "ResizeObserver" in window ? new ResizeObserver(taille).observe(tk2) : addEventListener("resize", taille);
     taille();
     /* toute la zone de l'aquarium répond (les décors ne captent le doigt que sur leurs formes peintes) */
@@ -283297,6 +283671,11 @@ const ZJE = (() => {
   const cl = () => ("h" === E.on ? E.main : E.on);
   /* sections qui ont au moins un choix en plus de « rien » */
   const sections = () => ONG.filter(([k]) => "k" === k || choix(k).length > 1);
+  /* pièce montrée sur l'onglet : la sienne, ou la première de la section si elle est cachée (achats fermés) */
+  const icone = ([k, , , , v]) => {
+    const L = choix(k);
+    return ACHATS_OUVERTS || L.some((o) => o.v === v) ? v : (L.find((o) => "" !== o.v) || { v }).v;
+  };
   const zeni = (l, e, v) => {
     const s = ZJ.h(qzGuy0(e || ""), { look: l });
     return v ? s.replace(/viewBox="[^"]+"/, `viewBox="${v}"`) : s;
@@ -283310,7 +283689,7 @@ const ZJE = (() => {
   function choix(k) {
     /* couleurs et étoiles numérotées : offertes, à gagner ou pas encore sorties, selon leur ligne dans ZJ.LISTE */
     const num = (N) =>
-      N.map((n, i) => ({ v: i, n, ok: ZJ.ok(k, i), x: ZJ.item(k, i) })).filter((o) => o.v === ZJ.look()[k] || (o.x ? ZJ.sorti(o.x) || "passe" === o.x.par : "c" !== k || !RETIR.includes(o.v)));
+      N.map((n, i) => ({ v: i, n, ok: ZJ.ok(k, i), x: ZJ.item(k, i) })).filter((o) => o.v === ZJ.look()[k] || (o.x ? ZJ.sorti(o.x) || ("passe" === o.x.par && ZJ.enPasse(k).includes(o.x)) : "c" !== k || !RETIR.includes(o.v)));
     const base = "c" === k ? num(COUL) : "e" === k ? num(ETO) : [{ v: "", n: ong(k)[2], ok: true }];
     const L = base.concat(
       "k" === k
@@ -283433,7 +283812,7 @@ const ZJE = (() => {
       av = x.but;
       return `<button type="button" class="zj-nd ${c}" style="--r:${r.toFixed(0)}%" data-zj="m" data-id="${x.id}" aria-label="${nom(x)}, ${ok ? T("à toi") : but(x)}">${vign(x.k, x.v)}${pa && !ok ? PASSE() : ""}<b>${x.but}</b><span>${nom(x)}</span></button>`;
     }).join("");
-    return `<h3>${titre}<small>${ou(n)}</small></h3><div class="zj-ro"><div class="zj-rt">${N}</div>${"aqua" === fil && !cle() ? `<button type="button" class="zj-lg" data-a="clezPop">${PASSE()}${T("S’ouvre avec la clé de Zeni")}</button>` : ""}</div>`;
+    return `<h3>${titre}<small>${ou(n)}</small></h3><div class="zj-ro"><div class="zj-rt">${N}</div>${ACHATS_OUVERTS && "aqua" === fil && !cle() ? `<button type="button" class="zj-lg" data-a="clezPop">${PASSE()}${T("S’ouvre avec la clé de Zeni")}</button>` : ""}</div>`;
   }
   function quetes() {
     const Q = ZJ.LISTE.filter((x) => "jeu" === x.par && ZJ.sorti(x) && !ZJ.a(x.id)).sort((p, q) => part(q) - part(p) || p.but - q.but),
@@ -283535,7 +283914,7 @@ const ZJE = (() => {
     const vue = (v, n) => `<button type="button" role="tab" data-zj="vue" data-vue="${v}" aria-selected="false">${T(n)}<i></i></button>`;
     o.innerHTML = `<div class="zj-c"><div class="zj-scene"><div class="zj-ma"><img src="${ZMAISON()}" alt=""><div class="zj-z" aria-hidden="true"></div></div><h2 id="zjh">${T(E.debut ? "Ton Zeni" : "Chez Zeni")}</h2>${E.debut ? "" : `<button type="button" class="zj-x" data-zj="x" aria-label="${T("Fermer")}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15"/></svg></button>`}</div>
 ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vue("q", "Quêtes")}</div>`}
-<div class="zj-t" role="tablist" aria-label="${T("Sections")}">${sections().map((g) => `<button type="button" role="tab" data-zj="t" data-v="${g[0]}" aria-selected="false">${vign(g[0], g[4])}${T(g[1])}<i></i></button>`).join("")}</div>
+<div class="zj-t" role="tablist" aria-label="${T("Sections")}">${sections().map((g) => `<button type="button" role="tab" data-zj="t" data-v="${g[0]}" aria-selected="false">${vign(g[0], icone(g))}${T(g[1])}<i></i></button>`).join("")}</div>
 <div class="zj-choix"></div><div class="zj-b" aria-live="polite"></div></div>`;
     o.addEventListener("click", clic);
     o.addEventListener("change", (e) => {
@@ -285820,6 +286199,34 @@ body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn) :is(.aqpan, .chip) {
 body:has(> .clz.plein) .aqfs {
   visibility: hidden;
 }
+/* achats fermés (ACHATS_OUVERTS, boutique/produits.js) : le côté gratuit seul, coquillages à gauche, noms à côté des dessins */
+.clz.seul .clz-te,
+.clz-bb:empty {
+  display: none;
+}
+.clz.seul .clz-ht {
+  padding-bottom: 12px;
+}
+.clz.seul .clz-li {
+  grid-template-columns: 50px minmax(0, 1fr);
+}
+.clz.seul .clz-no {
+  order: -1;
+}
+.clz.seul .clz-c.g {
+  flex-direction: row;
+  gap: 12px;
+  margin-left: 6px;
+}
+.clz.seul .clz-c.g .clz-pl {
+  flex: 0 0 min(200px, 52%);
+}
+.clz.seul .clz-c.g ul {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  text-align: left;
+}
 </style><style id="aqpanc">/* Interface de l'aquarium « La pancarte » (pancarte.js, mes-aquariums.js). Couleurs --aqf, --aqo, --aqt, --aqr : cle-de-zeni.css
    (blanc nacré le jour, bleu nuit la nuit). */
 .aqfs {
@@ -286579,10 +286986,12 @@ const CLEZP = (() => {
    - pk:cle_zeni = 1 : la clé est au joueur (confirmée par le serveur comme les packs, voir boutique/achats.js) ; cle:nv = dernier
      palier dont les bulles ont été données (synchronisé, KXT), donc jamais données deux fois.
    - En vente depuis la v2070 (produit pack_cle_zeni, PACKS.cle_zeni des functions, lifePacks de native/calmos-native.js).
-     VENTE = false : le bouton dit « Bientôt » et rien ne s'achète. Dans l'artifact, la clé se prend et se rend pour essayer.
+     Dans l'artifact, la clé se prend et se rend pour essayer.
+   - ACHATS_OUVERTS = false (boutique/produits.js) : sans la clé, plus rien d'elle ne se voit (cachee). Le chemin garde son côté gratuit
+     sur toute la largeur (.clz.seul) ; une clé payée qui attend garde son bouton « Vérifier mon achat ».
    Dessins : cle-dessins.js. Styles : cle-de-zeni.css. */
 const CLEZ = (() => {
-  const VENTE = true,
+  const VENTE = ACHATS_OUVERTS,
     PRIX = "7,49 $",
     /* prix de lancement (demandé) : du 22 déc. 2026 au 31 janvier 2027 inclus, heure de Toronto. Même date dans functions/index.js
        (Stripe) ; dans l'app Android, c'est l'offre datée de la Play Console, et le prix affiché est celui de Google. */
@@ -286595,6 +287004,7 @@ const CLEZ = (() => {
   const calme = () => document.body.classList.contains("calm");
   const essai = () => true === window.__artf;
   const aLui = () => UNL() || !!st.get("pk:cle_zeni", 0);
+  const cachee = () => !ACHATS_OUVERTS && !aLui();
   const nb = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
   const mo = (L) => Math.min(5, Math.floor((L - 1) / 10));
   const deco = (id) => DECO.find((d) => d.id === id);
@@ -286852,7 +287262,7 @@ const CLEZ = (() => {
     };
     return (
       (1 === L % 10 ? `<h3 class="clz-lieu">${T(MONDES[mo(L)])}</h3>` : "") +
-      `<div class="clz-li ${et}" data-li="${L}">${cote("g")}<div class="clz-no">${coq(L, et)}</div>${cote("p")}</div>`
+      `<div class="clz-li ${et}" data-li="${L}">${cote("g")}<div class="clz-no">${coq(L, et)}</div>${cachee() ? "" : cote("p")}</div>`
     );
   }
   function barre() {
@@ -286862,6 +287272,10 @@ const CLEZ = (() => {
       s = P.sel;
     P.o.querySelectorAll(".clz-it").forEach((e) => e.setAttribute("aria-pressed", !!s && +e.dataset.l === s.L && e.dataset.k === s.k && +e.dataset.i === s.i));
     const cle = `<button type="button" class="clz-kb" data-c="pop">${D.etiq(296, T("Prendre la clé"))}</button>`;
+    if (!s && cachee())
+      return void (b.innerHTML = LIV.attente("cle_zeni")
+        ? `<div><b>${T("La clé de Zeni")}</b><span>${T("Ta clé est payée, mais pas encore confirmée. Calmos réessaie tout seul.")}</span></div><button type="button" class="clz-bl" data-c="pop">${T("Vérifier mon achat")}</button>`
+        : "");
     if (!s) return void (b.innerHTML = `<div><b>${T("{n} bulles", { n: nb(total(N)) })}</b><span>${T(a ? "reçues avec ta clé" : "t’attendent déjà")}</span></div>${a ? "" : cle}`);
     const x = donnees(s.L)[s.k][s.i],
       bloc = "p" === s.k && !a && !deja(x);
@@ -286874,7 +287288,7 @@ const CLEZ = (() => {
       p = Math.max(0, Math.min(1, n.dans / n.besoin)),
       perles = Array.from({ length: 9 }, (_, i) => `<i class="${i < Math.round(9 * p) ? "on" : ""}" style="top:${((1 - ((i - 4) / 4.5) ** 2) * 11).toFixed(1)}px"></i>`).join("");
     q$(".clz-ht").innerHTML = `${D.coq(n.L)}<div class="clz-mi"><h2 id="clzh">${T("Palier {n}", { n: n.L })}</h2><div class="clz-co" aria-hidden="true">${perles}</div><span>${nb(Math.floor(Math.min(n.dans, n.besoin)))} / ${nb(n.besoin)} XP</span></div>${n.L < NMAX ? D.coq(n.L + 1, "v") : "<span></span>"}<button type="button" class="clz-x" data-c="x" aria-label="${T("Fermer")}">${X}</button>`;
-    q$(".clz-te").innerHTML = `<div class="g">${D.galet}<b>${T("Gratuit")}</b></div><button type="button" class="p" data-c="${aLui() ? "sel0" : "pop"}">${D.etiq(262, T("Clé de Zeni"))}</button>`;
+    q$(".clz-te").innerHTML = cachee() ? "" : `<div class="g">${D.galet}<b>${T("Gratuit")}</b></div><button type="button" class="p" data-c="${aLui() ? "sel0" : "pop"}">${D.etiq(262, T("Clé de Zeni"))}</button>`;
   }
   /* décor du monde m, derrière la liste et derrière le haut */
   const peindre = (m) =>
@@ -286901,6 +287315,7 @@ const CLEZ = (() => {
     const N = AQXP.niveau().L,
       de = q$(".clz-de"),
       y = de.scrollTop;
+    P.o.classList.toggle("seul", cachee());
     tete();
     let h = "";
     for (let L = 1; L <= NMAX; L++) h += rangee(L, N);
@@ -287053,6 +287468,18 @@ const CLEZ = (() => {
     (x && x.r ? T("{p} à partir du 1er février.", { p: T(x.r) }) + " " : "") +
     T(!x || x.cad ? "Une seule fois, en dollars canadiens, taxes en sus. Les décors et les plantes s’achètent avec tes bulles." : "Une seule fois. Les décors et les plantes s’achètent avec tes bulles.");
   const mettrePrix = (o, x) => {
+    /* clé payée, pas encore livrée (LIV, boutique/livraison.js) : le bouton vérifie l'achat au lieu de le proposer encore */
+    const att = LIV.attente("cle_zeni"),
+      b = o.querySelector(".clz-kb"),
+      l = b.querySelector("[data-l]");
+    o.__prix = x;
+    l.textContent = T(att ? "Vérifier mon achat" : essai() || VENTE ? "Prendre la clé" : "Bientôt");
+    if (att) {
+      b.querySelector("em").textContent = "";
+      o.querySelector(".clz-ra2").hidden = true;
+      o.querySelector(".clz-cd small").textContent = T("Ta clé est payée, mais pas encore confirmée. Calmos réessaie tout seul.") + (att.c ? " " + T("Code : {c}", { c: att.c }) : "");
+      return;
+    }
     o.querySelector(".clz-kb em").textContent = x ? T(x.p) : "";
     o.querySelector(".clz-ra2").hidden = !(x && x.r);
     o.querySelector(".clz-cd small").textContent = petit(x);
@@ -287145,6 +287572,7 @@ const CLEZ = (() => {
   let F = null;
   function pop(deco) {
     fermerPop(1);
+    if (cachee()) return void LIV.fiche("cle_zeni");
     const a = aLui(),
       N = AQXP.niveau().L,
       d = (L) => `<img alt="" src="${src({ k: "d", id: paires()[L - 1][1] })}">`,
@@ -287162,7 +287590,7 @@ const CLEZ = (() => {
       `<div class="clz-fe" role="dialog" aria-modal="true" aria-labelledby="clzp">${D.anse}<div class="clz-cd">${scene()}<div class="clz-tx"><h2 id="clzp">${T(a ? "La clé est à toi !" : "La clé de Zeni")}</h2>` +
       (a
         ? `<p>${N > 1 ? T("Tes {n} premiers cadenas viennent de s’ouvrir. Les décors t’attendent en boutique.", { n: N }) : T("Ton premier cadenas vient de s’ouvrir. Son décor t’attend en boutique.")}</p><ul class="clz-br${["", "", " deux", "", " quatre"][2 + !!tn + !!jn]}">${br(d(16), N, N > 1 ? "décors" : "décor")}${br(D.seau(500), nb(total(N)), "bulles")}${tn ? br(zi("ailes"), tn, tn > 1 ? "tenues" : "tenue") : ""}${jn ? br(ji, jn, jn > 1 ? "plantes" : "plante") : ""}</ul><button type="button" class="clz-kb" data-c="chemin">${D.etiq(322, T("Voir mon chemin"))}</button>${essai() && !UNL() ? `<button type="button" class="clz-lk" data-c="rendre">${T("Rendre la clé (essai)")}</button>` : ""}`
-        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br quatre">${bb("d", d(20), NMAX, "décors")}${bb("b", D.seau(500), nb(total(NMAX)), "bulles")}${bb("z", zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}${bb("j", ji, plCle().length, "plantes")}</ul>${PLUS()}<div class="clz-ra2" hidden>${T("Prix de lancement jusqu’au 31 janvier")}</div><button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `${T(peut ? "Prendre la clé" : "Bientôt")}<em></em>`)}</button><small></small><div class="clz-ba"><button type="button" class="clz-sa" data-c="plus">${T("En savoir plus")}</button><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button></div>`) +
+        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br quatre">${bb("d", d(20), NMAX, "décors")}${bb("b", D.seau(500), nb(total(NMAX)), "bulles")}${bb("z", zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}${bb("j", ji, plCle().length, "plantes")}</ul>${PLUS()}<div class="clz-ra2" hidden>${T("Prix de lancement jusqu’au 31 janvier")}</div><button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `<span data-l>${T(peut ? "Prendre la clé" : "Bientôt")}</span><em></em>`)}</button><small></small><div class="clz-ba"><button type="button" class="clz-sa" data-c="plus">${T("En savoir plus")}</button><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button></div>`) +
       "</div></div></div>";
     document.body.appendChild(o);
     F = o;
@@ -287231,6 +287659,11 @@ const CLEZ = (() => {
     o.classList.remove("on");
     true === net || 1 === net ? o.remove() : setTimeout(() => o.remove(), 360);
   }
+  /* cadenas ouvert : le bouton suit l'achat en attente */
+  function achatMaj() {
+    F && !F.classList.contains("ouv") && mettrePrix(F, F.__prix);
+    P && cachee() && barre();
+  }
   async function acheter(b) {
     if (aLui()) return;
     if (essai()) return donner();
@@ -287239,7 +287672,9 @@ const CLEZ = (() => {
     ((b.dataset.busy = 1), (b.style.opacity = 0.6));
     const r = await (inStore() && window.CalmosBilling ? CalmosBilling.buy("cle_zeni") : fbShop.buy("cle_zeni"));
     (delete b.dataset.busy, (b.style.opacity = ""));
+    achatMaj();
     if (r && "login" === r.err) shToast(T("Connecte-toi à ton compte (Réglages) pour prendre la clé."));
+    else if (r && "att" === r.err) LIV.fiche("cle_zeni");
     else if (r && r.err) shToast(T("Le paiement n’a pas pu démarrer. Réessaie dans un instant."));
   }
 
@@ -287268,7 +287703,9 @@ const CLEZ = (() => {
       (a
         ? `<div class="clz-ck a"><div class="clz-ps">${D.soc}${li(p)
             .replace(/<li>\+[^<]*<\/li>/, () => `<li>${T("+ {n} bulles", { n: nb((p.find((x) => "b" === x.k) || {}).s || bulles(L)) })}</li>`)}</div></div>`
-        : `<button type="button" class="clz-ck" data-c="pop"><span class="clz-c p ferme"><span class="clz-pl">${D.soc}${n.p.map((x) => `<span class="clz-it k-${x.k}">${art(x, 1)}</span>`).join("")}${D.clo}<span class="clz-gc">${D.cad}</span></span></span><span class="tx">${D.etiq(262, T("Clé de Zeni"))}${n.p.map((x) => `<b>${T(x.n)}</b>`).join("")}</span></button>`) +
+        : cachee()
+          ? ""
+          : `<button type="button" class="clz-ck" data-c="pop"><span class="clz-c p ferme"><span class="clz-pl">${D.soc}${n.p.map((x) => `<span class="clz-it k-${x.k}">${art(x, 1)}</span>`).join("")}${D.clo}<span class="clz-gc">${D.cad}</span></span></span><span class="tx">${D.etiq(262, T("Clé de Zeni"))}${n.p.map((x) => `<b>${T(x.n)}</b>`).join("")}</span></button>`) +
       `${sup.join("")}<button type="button" class="clz-bl" data-c="bq">${T("Voir dans la boutique")}</button><button type="button" class="clz-lk" data-c="fin">${T("Continuer")}</button></div>`;
     document.body.appendChild(o);
     C = o;
@@ -287319,7 +287756,7 @@ const CLEZ = (() => {
   try {
     crediter();
   } catch (x) {}
-  return { VENTE, ouvrir, fermer, pop, carte, donner, crediter, aLui, faut, deLaCle, paires, total, donnees, maj };
+  return { VENTE, ouvrir, fermer, pop, carte, donner, crediter, aLui, faut, deLaCle, paires, total, donnees, maj, achatMaj };
 })();
 window.CLEZ = CLEZ;
 </script><style id="srecc">/* Histoire en reconstruction (v1794) : chantier sous l'eau à la place de la carte */
@@ -290419,7 +290856,8 @@ window.JPV = (() => {
     const s = lire();
     /* plante de la clé, sans la clé : tout en bas, comme les décors de la clé dans la boutique de l'aquarium */
     const sansCle = (sp, ok) => !!sp.cle && !ok && !aCle();
-    const h = ESP.map((sp) => [sp, ouverte(sp, s)]).sort((a, b) => b[1] - a[1] || sansCle(...a) - sansCle(...b) || a[0].pa - b[0].pa || a[0].p - b[0].p).map(([sp, ok]) => {
+    /* achats fermés (ACHATS_OUVERTS, produits.js) : les plantes de la clé sont cachées à ceux qui ne l'ont pas */
+    const h = ESP.map((sp) => [sp, ouverte(sp, s)]).filter((a) => ACHATS_OUVERTS || !sansCle(...a)).sort((a, b) => b[1] - a[1] || sansCle(...a) - sansCle(...b) || a[0].pa - b[0].pa || a[0].p - b[0].p).map(([sp, ok]) => {
       const pr = prix(sp);
       if (sansCle(sp, ok))
         return `<div class="bqc jdsg jg-lagon dcle" data-a="clezPop" data-v="d" data-e="${sp.e}" role="button" tabindex="0" aria-label="${T(sp.n)}, ${T("avec la clé de Zeni, au palier {n}", { n: sp.pa })}"><div class="bqart">${artP(sp.e)}</div><b class="bqn">${sp.n}</b><small class="jdpal">${T("Palier {n}", { n: sp.pa })}</small><span class="bqp dcle">${CLEZD.etiq(296, T("Clé de Zeni"))}</span></div>`;

@@ -10,10 +10,12 @@
    - pk:cle_zeni = 1 : la clé est au joueur (confirmée par le serveur comme les packs, voir boutique/achats.js) ; cle:nv = dernier
      palier dont les bulles ont été données (synchronisé, KXT), donc jamais données deux fois.
    - En vente depuis la v2070 (produit pack_cle_zeni, PACKS.cle_zeni des functions, lifePacks de native/calmos-native.js).
-     VENTE = false : le bouton dit « Bientôt » et rien ne s'achète. Dans l'artifact, la clé se prend et se rend pour essayer.
+     Dans l'artifact, la clé se prend et se rend pour essayer.
+   - ACHATS_OUVERTS = false (boutique/produits.js) : sans la clé, plus rien d'elle ne se voit (cachee). Le chemin garde son côté gratuit
+     sur toute la largeur (.clz.seul) ; une clé payée qui attend garde son bouton « Vérifier mon achat ».
    Dessins : cle-dessins.js. Styles : cle-de-zeni.css. */
 const CLEZ = (() => {
-  const VENTE = true,
+  const VENTE = ACHATS_OUVERTS,
     PRIX = "7,49 $",
     /* prix de lancement (demandé) : du 22 déc. 2026 au 31 janvier 2027 inclus, heure de Toronto. Même date dans functions/index.js
        (Stripe) ; dans l'app Android, c'est l'offre datée de la Play Console, et le prix affiché est celui de Google. */
@@ -26,6 +28,7 @@ const CLEZ = (() => {
   const calme = () => document.body.classList.contains("calm");
   const essai = () => true === window.__artf;
   const aLui = () => UNL() || !!st.get("pk:cle_zeni", 0);
+  const cachee = () => !ACHATS_OUVERTS && !aLui();
   const nb = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
   const mo = (L) => Math.min(5, Math.floor((L - 1) / 10));
   const deco = (id) => DECO.find((d) => d.id === id);
@@ -283,7 +286,7 @@ const CLEZ = (() => {
     };
     return (
       (1 === L % 10 ? `<h3 class="clz-lieu">${T(MONDES[mo(L)])}</h3>` : "") +
-      `<div class="clz-li ${et}" data-li="${L}">${cote("g")}<div class="clz-no">${coq(L, et)}</div>${cote("p")}</div>`
+      `<div class="clz-li ${et}" data-li="${L}">${cote("g")}<div class="clz-no">${coq(L, et)}</div>${cachee() ? "" : cote("p")}</div>`
     );
   }
   function barre() {
@@ -293,6 +296,10 @@ const CLEZ = (() => {
       s = P.sel;
     P.o.querySelectorAll(".clz-it").forEach((e) => e.setAttribute("aria-pressed", !!s && +e.dataset.l === s.L && e.dataset.k === s.k && +e.dataset.i === s.i));
     const cle = `<button type="button" class="clz-kb" data-c="pop">${D.etiq(296, T("Prendre la clé"))}</button>`;
+    if (!s && cachee())
+      return void (b.innerHTML = LIV.attente("cle_zeni")
+        ? `<div><b>${T("La clé de Zeni")}</b><span>${T("Ta clé est payée, mais pas encore confirmée. Calmos réessaie tout seul.")}</span></div><button type="button" class="clz-bl" data-c="pop">${T("Vérifier mon achat")}</button>`
+        : "");
     if (!s) return void (b.innerHTML = `<div><b>${T("{n} bulles", { n: nb(total(N)) })}</b><span>${T(a ? "reçues avec ta clé" : "t’attendent déjà")}</span></div>${a ? "" : cle}`);
     const x = donnees(s.L)[s.k][s.i],
       bloc = "p" === s.k && !a && !deja(x);
@@ -305,7 +312,7 @@ const CLEZ = (() => {
       p = Math.max(0, Math.min(1, n.dans / n.besoin)),
       perles = Array.from({ length: 9 }, (_, i) => `<i class="${i < Math.round(9 * p) ? "on" : ""}" style="top:${((1 - ((i - 4) / 4.5) ** 2) * 11).toFixed(1)}px"></i>`).join("");
     q$(".clz-ht").innerHTML = `${D.coq(n.L)}<div class="clz-mi"><h2 id="clzh">${T("Palier {n}", { n: n.L })}</h2><div class="clz-co" aria-hidden="true">${perles}</div><span>${nb(Math.floor(Math.min(n.dans, n.besoin)))} / ${nb(n.besoin)} XP</span></div>${n.L < NMAX ? D.coq(n.L + 1, "v") : "<span></span>"}<button type="button" class="clz-x" data-c="x" aria-label="${T("Fermer")}">${X}</button>`;
-    q$(".clz-te").innerHTML = `<div class="g">${D.galet}<b>${T("Gratuit")}</b></div><button type="button" class="p" data-c="${aLui() ? "sel0" : "pop"}">${D.etiq(262, T("Clé de Zeni"))}</button>`;
+    q$(".clz-te").innerHTML = cachee() ? "" : `<div class="g">${D.galet}<b>${T("Gratuit")}</b></div><button type="button" class="p" data-c="${aLui() ? "sel0" : "pop"}">${D.etiq(262, T("Clé de Zeni"))}</button>`;
   }
   /* décor du monde m, derrière la liste et derrière le haut */
   const peindre = (m) =>
@@ -332,6 +339,7 @@ const CLEZ = (() => {
     const N = AQXP.niveau().L,
       de = q$(".clz-de"),
       y = de.scrollTop;
+    P.o.classList.toggle("seul", cachee());
     tete();
     let h = "";
     for (let L = 1; L <= NMAX; L++) h += rangee(L, N);
@@ -484,6 +492,18 @@ const CLEZ = (() => {
     (x && x.r ? T("{p} à partir du 1er février.", { p: T(x.r) }) + " " : "") +
     T(!x || x.cad ? "Une seule fois, en dollars canadiens, taxes en sus. Les décors et les plantes s’achètent avec tes bulles." : "Une seule fois. Les décors et les plantes s’achètent avec tes bulles.");
   const mettrePrix = (o, x) => {
+    /* clé payée, pas encore livrée (LIV, boutique/livraison.js) : le bouton vérifie l'achat au lieu de le proposer encore */
+    const att = LIV.attente("cle_zeni"),
+      b = o.querySelector(".clz-kb"),
+      l = b.querySelector("[data-l]");
+    o.__prix = x;
+    l.textContent = T(att ? "Vérifier mon achat" : essai() || VENTE ? "Prendre la clé" : "Bientôt");
+    if (att) {
+      b.querySelector("em").textContent = "";
+      o.querySelector(".clz-ra2").hidden = true;
+      o.querySelector(".clz-cd small").textContent = T("Ta clé est payée, mais pas encore confirmée. Calmos réessaie tout seul.") + (att.c ? " " + T("Code : {c}", { c: att.c }) : "");
+      return;
+    }
     o.querySelector(".clz-kb em").textContent = x ? T(x.p) : "";
     o.querySelector(".clz-ra2").hidden = !(x && x.r);
     o.querySelector(".clz-cd small").textContent = petit(x);
@@ -576,6 +596,7 @@ const CLEZ = (() => {
   let F = null;
   function pop(deco) {
     fermerPop(1);
+    if (cachee()) return void LIV.fiche("cle_zeni");
     const a = aLui(),
       N = AQXP.niveau().L,
       d = (L) => `<img alt="" src="${src({ k: "d", id: paires()[L - 1][1] })}">`,
@@ -593,7 +614,7 @@ const CLEZ = (() => {
       `<div class="clz-fe" role="dialog" aria-modal="true" aria-labelledby="clzp">${D.anse}<div class="clz-cd">${scene()}<div class="clz-tx"><h2 id="clzp">${T(a ? "La clé est à toi !" : "La clé de Zeni")}</h2>` +
       (a
         ? `<p>${N > 1 ? T("Tes {n} premiers cadenas viennent de s’ouvrir. Les décors t’attendent en boutique.", { n: N }) : T("Ton premier cadenas vient de s’ouvrir. Son décor t’attend en boutique.")}</p><ul class="clz-br${["", "", " deux", "", " quatre"][2 + !!tn + !!jn]}">${br(d(16), N, N > 1 ? "décors" : "décor")}${br(D.seau(500), nb(total(N)), "bulles")}${tn ? br(zi("ailes"), tn, tn > 1 ? "tenues" : "tenue") : ""}${jn ? br(ji, jn, jn > 1 ? "plantes" : "plante") : ""}</ul><button type="button" class="clz-kb" data-c="chemin">${D.etiq(322, T("Voir mon chemin"))}</button>${essai() && !UNL() ? `<button type="button" class="clz-lk" data-c="rendre">${T("Rendre la clé (essai)")}</button>` : ""}`
-        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br quatre">${bb("d", d(20), NMAX, "décors")}${bb("b", D.seau(500), nb(total(NMAX)), "bulles")}${bb("z", zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}${bb("j", ji, plCle().length, "plantes")}</ul>${PLUS()}<div class="clz-ra2" hidden>${T("Prix de lancement jusqu’au 31 janvier")}</div><button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `${T(peut ? "Prendre la clé" : "Bientôt")}<em></em>`)}</button><small></small><div class="clz-ba"><button type="button" class="clz-sa" data-c="plus">${T("En savoir plus")}</button><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button></div>`) +
+        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br quatre">${bb("d", d(20), NMAX, "décors")}${bb("b", D.seau(500), nb(total(NMAX)), "bulles")}${bb("z", zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}${bb("j", ji, plCle().length, "plantes")}</ul>${PLUS()}<div class="clz-ra2" hidden>${T("Prix de lancement jusqu’au 31 janvier")}</div><button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `<span data-l>${T(peut ? "Prendre la clé" : "Bientôt")}</span><em></em>`)}</button><small></small><div class="clz-ba"><button type="button" class="clz-sa" data-c="plus">${T("En savoir plus")}</button><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button></div>`) +
       "</div></div></div>";
     document.body.appendChild(o);
     F = o;
@@ -662,6 +683,11 @@ const CLEZ = (() => {
     o.classList.remove("on");
     true === net || 1 === net ? o.remove() : setTimeout(() => o.remove(), 360);
   }
+  /* cadenas ouvert : le bouton suit l'achat en attente */
+  function achatMaj() {
+    F && !F.classList.contains("ouv") && mettrePrix(F, F.__prix);
+    P && cachee() && barre();
+  }
   async function acheter(b) {
     if (aLui()) return;
     if (essai()) return donner();
@@ -670,7 +696,9 @@ const CLEZ = (() => {
     ((b.dataset.busy = 1), (b.style.opacity = 0.6));
     const r = await (inStore() && window.CalmosBilling ? CalmosBilling.buy("cle_zeni") : fbShop.buy("cle_zeni"));
     (delete b.dataset.busy, (b.style.opacity = ""));
+    achatMaj();
     if (r && "login" === r.err) shToast(T("Connecte-toi à ton compte (Réglages) pour prendre la clé."));
+    else if (r && "att" === r.err) LIV.fiche("cle_zeni");
     else if (r && r.err) shToast(T("Le paiement n’a pas pu démarrer. Réessaie dans un instant."));
   }
 
@@ -699,7 +727,9 @@ const CLEZ = (() => {
       (a
         ? `<div class="clz-ck a"><div class="clz-ps">${D.soc}${li(p)
             .replace(/<li>\+[^<]*<\/li>/, () => `<li>${T("+ {n} bulles", { n: nb((p.find((x) => "b" === x.k) || {}).s || bulles(L)) })}</li>`)}</div></div>`
-        : `<button type="button" class="clz-ck" data-c="pop"><span class="clz-c p ferme"><span class="clz-pl">${D.soc}${n.p.map((x) => `<span class="clz-it k-${x.k}">${art(x, 1)}</span>`).join("")}${D.clo}<span class="clz-gc">${D.cad}</span></span></span><span class="tx">${D.etiq(262, T("Clé de Zeni"))}${n.p.map((x) => `<b>${T(x.n)}</b>`).join("")}</span></button>`) +
+        : cachee()
+          ? ""
+          : `<button type="button" class="clz-ck" data-c="pop"><span class="clz-c p ferme"><span class="clz-pl">${D.soc}${n.p.map((x) => `<span class="clz-it k-${x.k}">${art(x, 1)}</span>`).join("")}${D.clo}<span class="clz-gc">${D.cad}</span></span></span><span class="tx">${D.etiq(262, T("Clé de Zeni"))}${n.p.map((x) => `<b>${T(x.n)}</b>`).join("")}</span></button>`) +
       `${sup.join("")}<button type="button" class="clz-bl" data-c="bq">${T("Voir dans la boutique")}</button><button type="button" class="clz-lk" data-c="fin">${T("Continuer")}</button></div>`;
     document.body.appendChild(o);
     C = o;
@@ -750,6 +780,6 @@ const CLEZ = (() => {
   try {
     crediter();
   } catch (x) {}
-  return { VENTE, ouvrir, fermer, pop, carte, donner, crediter, aLui, faut, deLaCle, paires, total, donnees, maj };
+  return { VENTE, ouvrir, fermer, pop, carte, donner, crediter, aLui, faut, deLaCle, paires, total, donnees, maj, achatMaj };
 })();
 window.CLEZ = CLEZ;

@@ -326,7 +326,8 @@ const ZJ = (() => {
   const maintenant = () => (true === window.__artf && +st.get("zj:jour", 0)) || Date.now();
   const sorti = (x) => SORTIS.has(x.id) || (!!QUAND[x.id] && !["autre", "tard"].includes(x.par) && maintenant() >= QUAND[x.id]);
   /* objets de la clé de Zeni : visibles et essayables dans « Chez Zeni », gagnés seulement avec elle (verifier) */
-  const enPasse = (k) => LISTE.filter((x) => "passe" === x.par && (!k || k === x.k));
+  /* achats fermés (ACHATS_OUVERTS, produits.js) : cachés à ceux qui n'ont pas la clé, sauf les pièces déjà à eux */
+  const enPasse = (k) => LISTE.filter((x) => "passe" === x.par && (!k || k === x.k) && (ACHATS_OUVERTS || (window.CLEZ && CLEZ.aLui()) || a(x.id)));
   /* objets d'un pack (aquarium/polaire.js) : visibles quand il est en vente ou acheté, au joueur dès qu'il a le pack */
   const packA = (k) => !!(window.aqPkHas && aqPkHas(k));
   const enPack = (k) => LISTE.filter((x) => "pack" === x.par && (!k || k === x.k) && (packA(x.pk) || !!(window.pkOpen && pkOpen(x.pk))));
@@ -364,7 +365,8 @@ const ZJ = (() => {
     const c = CRU[id];
     return c ? { id, n: c[0], sh: "zv_" + id, b: c[1], f: c[2], pk: "crustaces" } : null;
   };
-  const amis = () => AMIS.filter((x) => espece(x[0])).map((x) => ({ k: "k", v: x[0], id: "k_" + x[0], n: espece(x[0]).n, pk: espece(x[0]).pk || "", niv: "undefined" != typeof AQPAL ? AQPAL.indexOf(x[0]) + 1 : 0 }));
+  /* achats fermés : les compagnons d'un pack sont cachés à ceux qui ne l'ont pas */
+  const amis = () => AMIS.filter((x) => espece(x[0]) && (ACHATS_OUVERTS || !espece(x[0]).pk || aAmi(x[0]))).map((x) => ({ k: "k", v: x[0], id: "k_" + x[0], n: espece(x[0]).n, pk: espece(x[0]).pk || "", niv: "undefined" != typeof AQPAL ? AQPAL.indexOf(x[0]) + 1 : 0 }));
   const aAmi = (id) => {
     if (UNL()) return true;
     const e = espece(id);

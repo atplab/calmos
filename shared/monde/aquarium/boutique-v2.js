@@ -128,7 +128,7 @@
     const r = aqTL(x, t, e);
     if (r && window.AQXP && AQXP.loin(r)) return null;
     /* décor de la clé de Zeni, pas encore acheté (cle-de-zeni.js) */
-    if (!own && "d" === t && window.CLEZ && CLEZ.faut(x.id)) return { k: "cle" };
+    if (!own && "d" === t && window.CLEZ && CLEZ.faut(x.id)) return ACHATS_OUVERTS ? { k: "cle" } : null;
     if (r) {
       return { k: "lk", txt: "Palier " + r, L: r, msg: "Se débloque au palier " + r + " de l’aquarium." };
     }
@@ -452,11 +452,13 @@
       V = PKV[k];
     return window.aqPkHas && aqPkHas(k)
       ? `<button class="bqkach own" data-a="pkinv">Voir dans l’inventaire</button>`
-      : `<button class="bqkach" data-a="pkbuy" data-v="${k}" style="background:linear-gradient(180deg,${V.v.b1},${V.v.b2})">${grand ? "" : "Acheter · "}${P.px}</button>`;
+      : `<button class="bqkach" data-a="pkbuy" data-v="${k}" style="background:linear-gradient(180deg,${V.v.b1},${V.v.b2})">${window.LIV && LIV.attente(k) ? "Vérifier mon achat" : (grand ? "" : "Acheter · ") + P.px}</button>`;
   };
   const CGV = `<button class="bqtrm" data-a="shopTerms">conditions d’achat</button>`;
+  /* packs à montrer : en vente, déjà au joueur, ou payés et en attente ; aucun = pas d'onglet Packs */
+  const packsVus = () => Object.keys(window.PKS || {}).filter((k) => PKV[k] && ((window.pkOpen && pkOpen(k)) || (window.aqPkHas && aqPkHas(k)) || (window.LIV && LIV.attente(k))));
   function packs() {
-    const ks = Object.keys(window.PKS || {}).filter((k) => PKV[k] && ((window.pkOpen && pkOpen(k)) || (window.aqPkHas && aqPkHas(k))));
+    const ks = packsVus();
     if (!ks.length) return '<p class="bqvide">Les packs arriveront prochainement !</p>';
     return (
       '<div class="bqk">' +
@@ -474,7 +476,8 @@
           return `<article class="bqkc" style="background:${V.v.card};--ink:${V.v.ink};--mut:${V.v.mut};--acc:${V.v.acc}">${scene(k, V.mini)}<div class="bqkb"><div class="bqkt"><div><h3>${esc(P.n)}</h3><p>${esc(V.som)}</p></div><div class="bqkv"><small>Valeur</small><b>${pkVal(k).toLocaleString("fr-CA")} ${BUL}</b></div></div><ul class="bqkl" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-label="Contenu du pack">${cases}</ul><div class="bqkbt"><button class="bqkvoir" data-a="bqpkv" data-v="${k}">Voir le pack <span aria-hidden="true">›</span></button>${pkAchat(k)}</div></div></article>`;
         })
         .join("") +
-      `<p class="bqknt">En achetant, tu acceptes les ${CGV} de Calmos.</p></div>`
+      (ACHATS_OUVERTS ? `<p class="bqknt">En achetant, tu acceptes les ${CGV} de Calmos.</p>` : "") +
+      "</div>"
     );
   }
   /* fiche « Voir le pack » : fenêtre plein écran par-dessus l'aquarium (v1748, demandé) */
@@ -532,15 +535,15 @@
   };
   window.BQPOP = POP;
   /* achat depuis la fenêtre ou la liste : on rafraîchit l'affichage quand le pack arrive */
+  const maj = (POP.maj = () => {
+    POP.el && POP.rendre();
+    const sh = $("#aqsh");
+    sh && sh.classList.contains("open") && "pack" === S.tab && rendre();
+  });
   if (act.pkbuy) {
     const _b = act.pkbuy;
     act.pkbuy = async function (k) {
       const r = await _b.apply(this, arguments);
-      const maj = () => {
-        POP.el && POP.rendre();
-        const sh = $("#aqsh");
-        sh && sh.classList.contains("open") && "pack" === S.tab && rendre();
-      };
       maj();
       setTimeout(maj, 1500);
       return r;
@@ -562,7 +565,7 @@ ${nd ? `<section><h4 style="color:${V.v.acc2}">Les décorations · ${nd}</h4><ul
 ${Z.length ? `<section><h4 style="color:${V.v.acc}">Pour ton Zeni · ${Z.length}</h4><ul class="bqkg" style="grid-template-columns:repeat(${Z.length},minmax(0,1fr))">${Z.map((x) => `<li><span style="background:${V.v.tint}">${pkZeni([x])}</span><b>${esc(x.n)}</b></li>`).join("")}</ul>${window.aqPkHas && aqPkHas(k) ? `<button class="bqkvoir bqkz" data-a="zjO">Habiller mon Zeni</button>` : `<p class="nt">Chaque pièce se porte seule ou avec les autres, Chez Zeni.</p>`}</section>` : ""}
 <div class="bqkval"><span>Valeur du contenu</span><b>${pkVal(k).toLocaleString("fr-CA")} ${BUL}</b></div>
 ${pkAchat(k, 1)}
-<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en sus<br>En achetant, tu acceptes les ${CGV}</small>
+${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en sus<br>En achetant, tu acceptes les ${CGV}</small>` : ""}
 </div></article></div>`;
   }
 
@@ -572,7 +575,10 @@ ${pkAchat(k, 1)}
     if (!sh) return;
     vignettes(sh.classList.contains("open"));
     const e = aqRead(),
-      tab = S.tab;
+      /* achats fermés : pas d'onglet vide (Packs ; Trouvailles au palier 1, où tout venait de la clé) */
+      vide = { pack: !ACHATS_OUVERTS && !packsVus().length, cur: !ACHATS_OUVERTS && !cartes("cur", e).length };
+    vide[S.tab] && (S.tab = "fish");
+    const tab = S.tab;
     sh.classList.add("bq2");
     sh.dataset.bqm = "shop";
     let bq = sh.querySelector(".bq.bqs");
@@ -589,7 +595,7 @@ ${pkAchat(k, 1)}
     bq.dataset.tab = tab;
     vis(sh, bq);
     bq.querySelector(".bqsol").innerHTML = `${FLX()} ${BUL}`;
-    bq.querySelectorAll(".bqtb button").forEach((b) => b.classList.toggle("on", b.dataset.v === tab));
+    bq.querySelectorAll(".bqtb button").forEach((b) => (b.classList.toggle("on", b.dataset.v === tab), (b.style.display = vide[b.dataset.v] ? "none" : "")));
     bq.querySelectorAll(".bqbg").forEach((b) => b.classList.toggle("on", b.classList.contains("t-" + tab)));
     const C = bq.querySelector(".bqcorps");
     if ("pack" === tab) {

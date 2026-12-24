@@ -16,6 +16,7 @@ Object.assign(LANGUES.en.mots, {
   "Une seule fois. Les décors et les plantes s’achètent avec tes bulles.": "One-time purchase. Decorations and plants are bought with your bubbles.",
   "4,99 $": "CA$4.99", "7,49 $": "CA$7.49", "décor": "decoration", "décors": "decorations", "bulles": "bubbles", "tenue": "outfit", "tenues": "outfits",
   "La clé de Zeni arrive bientôt.": "Zeni’s Key is coming soon.",
+  "Ta clé est payée, mais pas encore confirmée. Calmos réessaie tout seul.": "Your key is paid for but not confirmed yet. Calmos keeps trying on its own.",
   "Connecte-toi à ton compte (Réglages) pour prendre la clé.": "Sign in to your account (Settings) to get the key.",
   "Le paiement n’a pas pu démarrer. Réessaie dans un instant.": "The payment couldn’t start. Try again in a moment.",
   "En savoir plus": "Learn more", "Tout ce que la clé ouvre": "Everything the key opens", "Revenir à la clé": "Back to the key",

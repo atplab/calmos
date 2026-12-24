@@ -303,7 +303,8 @@
     const s = lire();
     /* plante de la clé, sans la clé : tout en bas, comme les décors de la clé dans la boutique de l'aquarium */
     const sansCle = (sp, ok) => !!sp.cle && !ok && !aCle();
-    const h = ESP.map((sp) => [sp, ouverte(sp, s)]).sort((a, b) => b[1] - a[1] || sansCle(...a) - sansCle(...b) || a[0].pa - b[0].pa || a[0].p - b[0].p).map(([sp, ok]) => {
+    /* achats fermés (ACHATS_OUVERTS, produits.js) : les plantes de la clé sont cachées à ceux qui ne l'ont pas */
+    const h = ESP.map((sp) => [sp, ouverte(sp, s)]).filter((a) => ACHATS_OUVERTS || !sansCle(...a)).sort((a, b) => b[1] - a[1] || sansCle(...a) - sansCle(...b) || a[0].pa - b[0].pa || a[0].p - b[0].p).map(([sp, ok]) => {
       const pr = prix(sp);
       if (sansCle(sp, ok))
         return `<div class="bqc jdsg jg-lagon dcle" data-a="clezPop" data-v="d" data-e="${sp.e}" role="button" tabindex="0" aria-label="${T(sp.n)}, ${T("avec la clé de Zeni, au palier {n}", { n: sp.pa })}"><div class="bqart">${artP(sp.e)}</div><b class="bqn">${sp.n}</b><small class="jdpal">${T("Palier {n}", { n: sp.pa })}</small><span class="bqp dcle">${CLEZD.etiq(296, T("Clé de Zeni"))}</span></div>`;

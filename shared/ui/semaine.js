@@ -4,12 +4,14 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
-    ["2026-12-24", "n", "🌌", "Le chemin de l’aquarium continue jusqu’au palier 60 : 10 nouveaux animaux et 20 décors pour l’Aquarium des étoiles.", "Aquarium"],
+    ["2026-12-24", "n", "🌌", "Le chemin de l’aquarium continue jusqu’au palier 60 : 10 nouveaux animaux et de nouveaux décors pour l’Aquarium des étoiles.", "Aquarium"],
     ["2026-12-24", "n", "⚜️", "Le Fleurdelisé arrive : quand y fait frette, c’est pas une raison d’arrêter de nager.", "Aquarium"],
     ["2026-12-24", "n", "🌿", "Au palier 60, un nouvel aquarium t’attend : la Mangrove, avec ses grandes racines et ses lucioles.", "Aquarium"],
     ["2026-12-24", "n", "🎻", "L’Aquarium des étoiles et la Mangrove ont chacun deux nouvelles musiques : une pour le jour, une pour la nuit.", "Aquarium"],
     ["2026-12-24", "n", "🏒", "Le hockeyeur et le gardien s’adoptent ensemble, au palier 36. Si tu as déjà le hockeyeur, tu paies seulement le gardien.", "Aquarium"],
     ["2026-12-24", "n", "🧼", "Le poisson savon t’attend au palier 47 : dérange-le et il se couvre de mousse.", "Aquarium"],
+    ["2026-12-24", "f", "🐟", "Aquarium : quand tu choisis le nom d’un poisson, la fiche glisse en douceur au-dessus du clavier, sans sauter ni se vider.", "Aquariums"],
+    ["2026-12-24", "f", "🗝️", "Un achat payé qui tarde à arriver est maintenant livré tout seul, et Calmos te dit pourquoi il attend.", "Boutique"],
     ["2026-12-24", "n", "🎵", "Aide les poissons a sa musique : une pour chaque jeu, douce, avec de vrais instruments. Elle commence dès le lobby, et tu peux aussi l’écouter dans le lecteur de musique.", "Jeux"],
     ["2026-12-24", "n", "👒", "Ton Zeni peut porter plusieurs choses à la fois : un chapeau, quelque chose sur le visage, au cou, sur le corps et dans le dos, et un objet dans chaque main.", "Zeni"],
     ["2026-12-24", "n", "🗝️", "La clé de Zeni offre 14 pièces de plus pour l’habiller. Dès l’achat, sa clé brille au bout de l’antenne, et une grande clé va dans sa main.", "Zeni"],
@@ -171,6 +173,8 @@
       } catch (e) {}
       return (window.SO && SO.P && SO.P[f] && SO.P[f].name) || "Un ami";
     };
+  /* achats fermés (ACHATS_OUVERTS, boutique/produits.js) : les nouveautés de la clé et des packs ne se montrent pas */
+  const VENTE = /clé de Zeni|Pack [A-ZÉ]|achat payé/;
   // samedi le plus récent (aujourd'hui si on est samedi)
   const samedi = (s) => {
     // la semaine change le samedi à 10 h : avant 10 h, le samedi d'aujourd'hui n'est pas encore commencé
@@ -188,7 +192,7 @@
       t1 = new Date(sa).setHours(9, 59, 59, 999),
       j0 = jl(t0),
       j1 = jl(t1),
-      nv = NV.filter((x) => x[0] >= a && x[0] <= b),
+      nv = NV.filter((x) => x[0] >= a && x[0] <= b && (ACHATS_OUVERTS || !VENTE.test(x[3]))),
       grp = (m, ok) => {
         const g = {};
         Object.entries(m || {}).forEach(([k, v]) => {
