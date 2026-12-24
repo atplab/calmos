@@ -192,7 +192,7 @@
   /* Le Pack Polaire n’apparaît qu’à partir du samedi 26 décembre 2026 à 10 h */
   /* chaque pack a sa date d'ouverture (dt) ; sans argument = Pack Polaire */
   /* demandé (déc. 2026) : les packs restent cachés avant leur date, même en mode illimité */
-  const pkOpen = (k) => (typeof UNL === "function" && UNL()) || Date.now() >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 26, 10).getTime()); /* mode illimité : tous les packs visibles (demandé) */
+  const pkOpen = (k) => (typeof UNL === "function" && UNL()) || (window.ZJ ? ZJ.maintenant() : Date.now()) >= (((window.PKS || {})[k || "polaire"] || {}).dt ?? new Date(2026, 11, 26, 10).getTime()); /* mode illimité : tous les packs visibles (demandé) */
   window.pkOpen = pkOpen;
 
   /* ---------- Pack Polaire : possession, injection dans chaque aquarium ---------- */
@@ -299,7 +299,8 @@
       if (!P) return;
       if (has(k)) return shToast("Tu as déjà le " + P.n + ".");
       if (!pkOpen(k)) return shToast("Les packs arriveront prochainement !");
-      if (UNL()) {
+      if (UNL() || true === window.__artf) {
+        /* mode illimité et copie d'essai : pas de paiement */
         ((fl += P.fl), st.set("fl", fl));
         try {
           chip();

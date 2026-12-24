@@ -4,6 +4,8 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-24", "n", "👒", "Ton Zeni peut porter plusieurs choses à la fois : un chapeau, quelque chose sur le visage, au cou, sur le corps et dans le dos, et un objet dans chaque main.", "Zeni"],
+    ["2026-12-24", "n", "🗝️", "La clé de Zeni offre 14 pièces de plus pour l’habiller. Dès l’achat, sa clé brille au bout de l’antenne, et une grande clé va dans sa main.", "Zeni"],
     ["2026-12-23", "f", "🎱", "Billard en ligne : sous la table, tu vois maintenant le bon nom de ton ami et à qui c’est de jouer.", "Billard"],
     ["2026-12-23", "c", "🗂️", "Page Jeux : les catégories sont mieux rangées. Aide les poissons et Bateaux sont ensemble, Arcade et Salle de jeux aussi.", "Jeux"],
     ["2026-12-23", "c", "🐠", "Page Jeux : Aide les poissons est maintenant dans les catégories. Touche-la et ses trois jeux s’ouvrent juste dessous.", "Jeux"],
@@ -140,6 +142,15 @@
     ["2027-01-09", "n", "⛄", "Déco de la semaine : le bonhomme d’écume."],
     ["2027-01-16", "n", "🐟", "Nouvelle collection de cartes : Les bébés de la Pouponnière.", "Bouteilles à la mer"],
     ["2027-02-06", "n", "🐉", "Déco de la semaine : le dragon de corail, pour le Nouvel An chinois."],
+    /* nouvelles pièces de Zeni : mêmes dates et mêmes nombres que DATES (shared/ui/zeni-joueur.js) */
+    ["2026-12-26", "n", "🎩", "15 nouveautés pour ton Zeni, pour finir l’année : chapeau de fête, haut-de-forme, couronne, nuit étoilée et plus encore.", "Zeni"],
+    ["2026-12-26", "n", "🐧", "Le Pack Polaire habille aussi ton Zeni : une capuche et un costume de manchot, et un poisson frais à tenir.", "Zeni"],
+    ["2027-01-02", "n", "🎪", "15 nouveautés pour ton Zeni, entre l’hiver et le cirque : écharpe tricotée, masque de carnaval, confettis, nez rouge et plus encore.", "Zeni"],
+    ["2027-01-09", "n", "🧁", "15 nouveautés pour ton Zeni, côté arcade et cuisine : écran et pupitre de jeu, crème et cerise, toque de chef et plus encore.", "Zeni"],
+    ["2027-01-16", "n", "🔱", "15 nouveautés pour ton Zeni, venues de la mer : trident, bouclier de mosaïque, cape turquoise, scaphandre et plus encore.", "Zeni"],
+    ["2027-01-23", "n", "🪷", "16 nouveautés pour ton Zeni, venues du jardin : un lotus où s’asseoir, une libellule, des carpes au vent, un motif pastèque et plus encore.", "Zeni"],
+    ["2027-01-30", "n", "🌈", "16 nouveautés pour ton Zeni, dans le ciel : un avion en carton, un petit phare, un arc-en-ciel, une auréole et plus encore.", "Zeni"],
+    ["2027-02-06", "n", "🐲", "Nouvel An lunaire : ton Zeni reçoit en cadeau la tête, l’habit et la queue de dragon, avec une lanterne sur sa perche.", "Zeni"],
   ];
   const TY = { n: "Nouveau", c: "Changé", f: "Corrigé" },
     J = 864e5,

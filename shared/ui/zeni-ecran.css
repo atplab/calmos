@@ -185,7 +185,63 @@
   font: 900 13px/1 "Nunito Sans", system-ui, sans-serif;
   vertical-align: 1px;
 }
-/* huit sections : une rangée qui glisse */
+/* copie d'essai : choix du jour à regarder */
+.zj-ej {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--zj-g);
+}
+.zj-ej select {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.45);
+  border-radius: 12px;
+  background: var(--zj-f);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+.zjo .zj-eu {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin: -6px 0 16px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.45);
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.zjo .zj-eu[aria-pressed="true"] {
+  background: rgba(143, 230, 223, 0.18);
+  border-color: var(--zj-b);
+}
+/* section Mains : la main à remplir */
+.zj-mn {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--zj-f);
+}
+.zjo .zj-mn button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 16px;
+  color: #cfe6f4;
+}
+.zjo .zj-mn [aria-pressed="true"] {
+  background: #f4fbff;
+  color: #123757;
+}
+/* une section par place : une rangée qui glisse */
 .zj-t {
   flex: none;
   position: relative;
@@ -270,7 +326,8 @@
   align-items: baseline;
   gap: 8px;
 }
-.zj-choix h3:first-child {
+.zj-choix h3:first-child,
+:is(.zj-ej, .zj-eu, .zj-mn) + h3 {
   margin-top: 0;
 }
 .zj-choix h3 small {
@@ -628,6 +685,94 @@
 @keyframes zjbr {
   to {
     opacity: 0.3;
+  }
+}
+/* nouvelles pièces (zeni-tenues) : elles ne bougent que Chez Zeni et dans le profil, pour garder les jeux légers */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.calm) :is(.zj-z, .pt-mzj) .zn-fai {
+    animation: znfai 3.6s ease-in-out infinite alternate;
+  }
+  body:not(.calm) :is(.zj-z, .pt-mzj) .zn-koi {
+    animation: znkoi 1.9s ease-in-out infinite alternate;
+  }
+  body:not(.calm) :is(.zj-z, .pt-mzj) .zn-ech {
+    animation: znkoi 1.3s ease-in-out infinite alternate;
+  }
+  body:not(.calm) :is(.zj-z, .pt-mzj) .zn-ten {
+    animation: znten 2.8s ease-in-out infinite alternate;
+  }
+  body:not(.calm) :is(.zj-z, .pt-mzj) .zn-bal {
+    animation: znbal 1.9s ease-in-out infinite alternate;
+  }
+  body:not(.calm) :is(.zj-z, .pt-mzj) .zn-cap {
+    animation: zncap 3.2s ease-in-out infinite alternate;
+  }
+  body:not(.calm) :is(.zj-z, .pt-mzj) .zn-que {
+    animation: znten 2.4s ease-in-out infinite alternate;
+  }
+  body:not(.calm) :is(.zj-z, .pt-mzj) .zn-fla {
+    animation: znfla 0.9s ease-in-out infinite alternate;
+  }
+  body:not(.calm) :is(.zj-z, .pt-mzj) .zn-hel {
+    animation: znhel 2.6s linear infinite;
+  }
+  body:not(.calm) :is(.zj-z, .pt-mzj) .zn-bat {
+    animation: znbat 0.7s ease-in-out infinite alternate;
+  }
+}
+@keyframes znfai {
+  to {
+    opacity: 0.35;
+  }
+}
+@keyframes znkoi {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(5deg) scaleX(0.95);
+  }
+}
+@keyframes znten {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes znbal {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+@keyframes zncap {
+  from {
+    transform: skewX(-1.5deg);
+  }
+  to {
+    transform: skewX(2.5deg);
+  }
+}
+@keyframes znfla {
+  from {
+    transform: scale(0.95);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+@keyframes znhel {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes znbat {
+  to {
+    transform: scaleX(0.55);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

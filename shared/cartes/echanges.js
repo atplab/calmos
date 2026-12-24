@@ -468,6 +468,7 @@
     const r = CT.maj((e) => CTT.troquer(e, K.place, pay));
     if (typeof r === "string") return toast(r === "vendue" ? "Cette carte est déjà partie" : "Ces doublons ne suffisent pas"), (K.vue = null), rendreK();
     K.merci = { id: r.id, r };
+    st.set("zj:kq", (+st.get("zj:kq", 0) || 0) + 1); // compte pour la Moustache de Zeni (shared/ui/zeni-joueur.js)
     K.vue = null;
     K.pay = null;
     annoncer(Object.assign({}, r, { bulles: 0 }));

@@ -167,7 +167,7 @@ function advDo(d) {
   } else if ("tuque" === dt) {
     ZJ.donner("tuque");
     ((ti = "Une tuque pour ton Zeni !"),
-      (tx = "Elle t’attend dans ses accessoires."),
+      (tx = "Elle t’attend Chez Zeni, avec ses chapeaux."),
       (go = '<button class="btn alt" data-a="advZeni">Habiller mon Zeni</button>'));
   } else if ("fw" === dt) {
     const e = aqRead();

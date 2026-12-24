@@ -2,7 +2,7 @@
    gauche, avec la clé à droite. Pas de date limite. Ouvert par le bouton du palier en haut de l'aquarium (act.aqxpt).
    - Gratuit : poisson, un décor sur deux (tableau CHEMIN de niveaux-xp.js), bouteille, aquariums,
      décors spéciaux et objets de Zeni. Avec la clé : l'autre décor (à acheter en bulles), des bulles (100 par palier, 200 tous
-     les 5, 500 tous les 10, soit 7 500), et six tenues de Zeni (par = "passe" dans zeni-joueur.js).
+     les 5, 500 tous les 10, soit 7 500), et des pièces pour habiller Zeni (par = "passe" dans zeni-joueur.js ; but 1 = dès l'achat).
    - Plantes du jardin (v2096, demandé) : les 20 plantes gratuites à leur palier (JD.ESP, pa), côté gratuit ; quatre plantes de la
      clé (cle: 1 dans JD.ESP) aux paliers 10, 20, 30 et 40, à acheter en bulles dans la boutique du jardin (kind « j »).
    - Règle (la sienne) : un décor passé dans la clé et déjà acheté reste au joueur, copies comprises ; pas acheté = il faut la clé,
@@ -119,7 +119,10 @@ const CLEZ = (() => {
     }
     if ("z" === x.k) {
       const o = ZJ.de(x.id);
-      return zeni({ [o.k]: o.v }, "-32 -70 64 72");
+      /* cadre élargi pour les grandes pièces (capes, objets tenus) ; même forme que les autres */
+      const b = ZJ.boite(ZJ.propre({ [o.k]: o.v }), [-32, -70, 32, 2]),
+        w = Math.max(b[2] - b[0], ((b[3] - b[1]) * 64) / 72);
+      return zeni({ [o.k]: o.v }, `${((b[0] + b[2] - w) / 2).toFixed(1)} ${(b[3] - (w * 72) / 64).toFixed(1)} ${w.toFixed(1)} ${((w * 72) / 64).toFixed(1)}`);
     }
     const d = deco(x.id);
     return `<svg viewBox="${d.vb || "0 0 100 100"}">${d.svg}</svg>`;
@@ -238,7 +241,8 @@ const CLEZ = (() => {
     st.set("pk:cle_zeni", 1);
     crediter();
     try {
-      ZJ.verifier();
+      const n = ZJ.verifier();
+      n.length && st.set("zj:nw", (st.get("zj:nw", []) || []).concat(n)); // Chez Zeni s'ouvre sur ses nouveautés
     } catch (e) {}
     maj();
     muet || deja || pop();
@@ -463,7 +467,7 @@ const CLEZ = (() => {
       z = (c, l, vb, pose, cle) => `<img class="z ${c}" alt="" src="${uri("sc:" + c, () => zeni(l, vb, pose, cle))}">`,
       V = "-32 -66 64 68",
       v = (id) => ZJ.de(id).v;
-    return `<div class="clz-sn" aria-hidden="true" style="background-image:${fond(1)}"><img class="t" alt="" src="${d(20)}"><img class="l1" alt="" src="${d(24)}"><img class="l2" alt="" src="${d(24)}"><i class="po"></i><i class="po dr"></i><i class="so"></i>${z("a", { c: v("c_aurore"), e: v("e_6") }, V)}${z("b", { c: v("c_arcenciel") }, V)}${z("c", { a: v("astronaute") }, V)}${z("d", { e: v("e_cerisier") }, V)}${z("m", { a: v("ailes") }, "-36 -66 74 68", "ok", 1)}</div>`;
+    return `<div class="clz-sn" aria-hidden="true" style="background-image:${fond(1)}"><img class="t" alt="" src="${d(20)}"><img class="l1" alt="" src="${d(24)}"><img class="l2" alt="" src="${d(24)}"><i class="po"></i><i class="po dr"></i><i class="so"></i>${z("a", { c: v("c_aurore"), e: v("e_6") }, V)}${z("b", { c: v("c_arcenciel"), a: v("ombrelle"), b: v("abysses") }, V)}${z("c", { a: v("astronaute") }, V)}${z("d", { c: 7, a: v("crete"), b: v("cuirasse") }, V)}${z("m", { d: v("ailes"), e: v("e_cle") }, "-36 -70 74 72", "ok", 1)}</div>`;
   }
   /* { p prix, r prix normal si rabais, cad } ; null = inconnu : Google affiche le prix au moment de payer */
   const prixSite = () => (Date.now() < FIN ? { p: LANCE, r: PRIX, cad: 1 } : { p: PRIX, cad: 1 });
