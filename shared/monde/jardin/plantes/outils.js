@@ -1,4 +1,4 @@
-/* Jardin, les 20 plantes (v2095) : outils de dessin communs. Chaque plante est ajoutée par JPL.ajouter(id, { HT, pal, f }) dans
+/* Jardin, les 24 plantes (v2095, 4 de la clé de Zeni en v2096) : outils de dessin communs. Chaque plante est ajoutée par JPL.ajouter(id, { HT, pal, f }) dans
    algues.js, herbes.js ou coraux.js ; f(pal, étape, o) rend son SVG, pied en (0, 0) : étape 0 graine, 1 pousse, 2 jeune, 3 adulte,
    4 fleurie. o.seed (allure), o.tips (bouts, pour poser les perles de récolte), o.nu (fleurs cueillies), o.seul (un brin coupé, pour
    le bouquet). Les parties qui bougent quand on touche la plante portent la classe pa et leur rang --i (gestes : mouvements.css).

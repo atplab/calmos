@@ -25,9 +25,9 @@
 }
 .gev.nuit .j-hal { opacity: 0.85; }
 .gev.nuit .j-lum { opacity: 0.95; }
-.gev.nuit:not(.g-champi, .g-champilune, .g-anemonelune, .lumi) > g { filter: brightness(0.87) saturate(0.95); }
+.gev.nuit:not(.g-champi, .g-champilune, .g-anemonelune, .g-lotus, .g-bonsai, .g-lanterne, .g-paon, .lumi) > g { filter: brightness(0.87) saturate(0.95); }
 .gev.lumi.nuit > g { filter: brightness(1.06) drop-shadow(0 0 5px #6ff6ea); }
-.gev :is(.j-pa, .j-pf, .j-pl, .j-pg, .j-pd, .j-ten, .j-chp, .j-poin, .j-bou, circle) {
+.gev :is(.j-pa, .j-pf, .j-pl, .j-pg, .j-pd, .j-ten, .j-chp, .j-poin, .j-bou, .j-per, .j-ptb, circle) {
   transform-box: view-box;
 }
 /* Algue rubis, timide : elle referme ses feuilles, puis les rouvre l'une après l'autre */
@@ -152,6 +152,50 @@
 .g-laminaire.on .j-tig { animation: jg-hoche 1.95s ease-in-out both; }
 @keyframes jg-bravo { 12%, 36%, 60% { transform: rotate(var(--a)) scale(0.97); } 24%, 48%, 74% { transform: rotate(calc(var(--a) * -0.12)); } }
 @keyframes jg-hoche { 12%, 36%, 60% { transform: rotate(calc(var(--a) * 0.5)); } 24%, 48%, 74% { transform: none; } }
+/* ---- les 4 plantes de la clé de Zeni (v2096) : elles scintillent aussi le jour ---- */
+.cjp:is([data-id="lotus"], [data-id="bonsai"], [data-id="lanterne"], [data-id="paon"]) > .cjlu { animation-duration: 4.6s; }
+/* Lotus perlier, généreux : il se referme, puis s'ouvre en grand et tend sa perle */
+.g-lotus.on .j-pa:not(.j-fe) { animation: jg-eclot 4.3s cubic-bezier(0.45, 0, 0.35, 1) calc(var(--i) * 0.045s) both; }
+.g-lotus.on .j-fe { animation: jg-berce 4.3s ease-in-out calc(var(--i) * 0.07s) both; }
+.g-lotus.on .j-fe .j-pa:not(.j-fe) { animation-name: jg-eclot; }
+.g-lotus.on .j-per { animation: jg-perle 4.5s cubic-bezier(0.4, 0, 0.3, 1) both; }
+.g-lotus.on:not(.nuit) .j-lum { animation: jg-lueur2 4.5s ease-in-out both; }
+@keyframes jg-eclot { 24% { transform: rotate(calc(var(--a) * -2.7)) scaleY(0.95); } 54%, 72% { transform: rotate(calc(var(--a) * 0.42)) scaleY(1.03); } }
+@keyframes jg-berce { 24% { transform: rotate(-2.4deg) scaleY(0.985); } 58% { transform: rotate(2.2deg) scaleY(1.02); } 80% { transform: rotate(-0.8deg); } }
+@keyframes jg-perle { 24% { transform: translateY(3px) scale(0.7); } 56%, 72% { transform: translateY(-23px) scale(1.12); } }
+@keyframes jg-lueur2 { 30% { opacity: 0; } 58%, 72% { opacity: 0.85; } }
+/* Bonsaï corail, soigné : il ébouriffe ses coussins et laisse tomber quelques pétales */
+.g-bonsai.on .j-pa { animation: jg-ebouriffe 1.5s ease-in-out calc(var(--i) * 0.17s) both; }
+.g-bonsai.on .j-ptb { animation: jg-petale 2.1s linear calc(0.35s + var(--i) * 0.11s) both; }
+@keyframes jg-ebouriffe { 14% { transform: scale(1.07, 0.88); } 32% { transform: scale(0.95, 1.1) rotate(-3deg); } 50% { transform: scale(1.04, 0.96) rotate(2.5deg); } 70% { transform: scale(0.99, 1.02) rotate(-1deg); } }
+@keyframes jg-petale {
+  0% { opacity: 0; transform: none; }
+  10% { opacity: 1; }
+  34% { transform: translate(7px, 14px) rotate(60deg); }
+  62% { transform: translate(-3px, 30px) rotate(-20deg); }
+  82% { opacity: 1; }
+  100% { opacity: 0; transform: translate(5px, 48px) rotate(70deg); }
+}
+/* Fleur lanterne, veilleuse : elle se balance et rallume ses lanternes une par une */
+.g-lanterne.on .j-pa:not(.j-lan, .j-feu) { animation: jg-plie 3.6s ease-in-out calc(var(--i) * 0.06s) both; }
+.g-lanterne.on .j-lan { animation: jg-pendule 3.7s ease-in-out calc(var(--i) * 0.05s) both; }
+.g-lanterne.on .j-feu { animation: jg-frisson 1.6s ease-in-out calc(var(--i) * 0.05s) both; }
+.g-lanterne.on .j-lum { animation: jg-allume 2.7s ease-in-out calc(0.25s + var(--i) * 0.14s) both; }
+.g-lanterne.on.nuit .j-lum { animation-name: jg-rallume; }
+@keyframes jg-plie { 22% { transform: rotate(calc(var(--a) * 0.9)) scaleY(0.975); } 52% { transform: rotate(calc(var(--a) * -0.5)) scaleY(1.02); } 78% { transform: rotate(calc(var(--a) * 0.2)); } }
+@keyframes jg-pendule { 16% { transform: rotate(13deg); } 36% { transform: rotate(-11deg); } 56% { transform: rotate(7deg); } 76% { transform: rotate(-3deg); } }
+@keyframes jg-frisson { 30% { transform: rotate(4deg) scaleY(1.05); } 65% { transform: rotate(-3deg); } }
+@keyframes jg-allume { 0%, 12% { opacity: 0; } 24% { opacity: 1; } 34% { opacity: 0.65; } 44%, 72% { opacity: 0.9; } }
+@keyframes jg-rallume { 8%, 24% { opacity: 0; } 36% { opacity: 1; } 46% { opacity: 0.6; } 60% { opacity: 1; } }
+/* Queue de paon, vedette : elle replie ses plumes, fait la roue, et tremble de plaisir */
+.g-paon.on .j-pa { animation: jg-roue 4s cubic-bezier(0.4, 0, 0.25, 1) calc(var(--i) * 0.022s) both; }
+.g-paon.on:not(.nuit) .j-lum { animation: jg-lueur2 4.1s ease-in-out both; }
+@keyframes jg-roue {
+  22%, 29% { transform: rotate(var(--a)) scale(0.95, 0.98); }
+  50% { transform: rotate(var(--b)) scale(1.05); }
+  56%, 68%, 80% { transform: rotate(calc(var(--b) + 1.5deg)) scale(1.045); }
+  62%, 74%, 86% { transform: rotate(calc(var(--b) - 1.5deg)) scale(1.045); }
+}
 body.calm .cjp > .cjlu {
   animation: none;
   opacity: 0.6;

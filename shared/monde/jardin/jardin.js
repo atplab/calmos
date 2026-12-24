@@ -16,6 +16,7 @@
   /* les formes, couleurs, hauteurs et fleurs de chaque plante sont dans plantes/ (v2095) */
   /* ca : caractère (v2094, son idée du 23 déc.) : 0 facile, 1 coquette (taillée 3 fois plus souvent, 1 bouture rare sur 2 tailles au lieu de 3),
      2 exigeante (les algues poussent surtout près d'elle ; touchée ou soignée dans les 24 h, ses bulles valent moitié plus). Sans visite, rien ne se perd.
+     cle : 1 = plante de la clé de Zeni (v2096, demandé) : il faut la clé et le palier pa ; déjà eue, elle reste au joueur. Elle ne donne pas plus de bulles que les autres.
      e : id, n : nom, tp : forme, pal, h : heures jusqu'à la floraison, p : prix en bulles, pa : palier de l'aquarium qui l'ouvre, nv et g : ancien niveau et ancien jardin (avant le 23 déc. 2026) */
   const ESP = [
     { e: "rubis", n: "Algue rubis", tp: "feuilles", h: 6, p: 40, pa: 1, nv: 1, ca: 1, s: "Frondes rouges découpées" },
@@ -39,16 +40,23 @@
     { e: "anemonelune", n: "Anémone de lune", tp: "anemone", h: 34, p: 300, pa: 37, nv: 10, g: "grotte", ca: 2, s: "Longs fils d’argent" },
     { e: "arcenciel", n: "Gorgone arc-en-ciel", tp: "eventail", h: 44, p: 380, pa: 41, nv: 13, g: "recif", ca: 2, s: "Gros doigts de toutes les couleurs" },
     { e: "table", n: "Corail table", tp: "champi", h: 36, p: 340, pa: 45, nv: 14, g: "recif", ca: 2, s: "Larges plateaux orange" },
+    /* plantes de la clé de Zeni (plantes/cle.js) */
+    { e: "lotus", n: "Lotus perlier", tp: "feuilles", h: 24, p: 160, pa: 10, cle: 1, ca: 0, s: "Fleur nacrée et sa perle" },
+    { e: "bonsai", n: "Bonsaï corail", tp: "feuilles", h: 38, p: 240, pa: 20, cle: 1, ca: 1, s: "Tronc tordu, coussins de mousse" },
+    { e: "lanterne", n: "Fleur lanterne", tp: "feuilles", h: 36, p: 310, pa: 30, cle: 1, ca: 0, s: "Lanternes qui s’allument" },
+    { e: "paon", n: "Queue de paon", tp: "plume", h: 46, p: 360, pa: 40, cle: 1, ca: 1, s: "Longues plumes irisées" },
   ];
   const ES = Object.fromEntries(ESP.map((x) => [x.e, x]));
   /* couleurs rares (étape 3) : x.c = "nacre" | "dore" | "lumi" */
   const VAR = {
-    nacre: { n: "nacrée", pal: ["#fff4fb", "#f0c8f0", "#9a7ac8", "#fff8d0"] },
-    dore: { n: "dorée", pal: ["#fff2b8", "#f2c040", "#a0700c", "#fff8e0"] },
-    lumi: { n: "lumineuse", pal: ["#d0fff8", "#40e8e0", "#108a90", "#e8fffc"] },
+    nacre: { n: "nacrée", m: "nacré", pal: ["#fff4fb", "#f0c8f0", "#9a7ac8", "#fff8d0"] },
+    dore: { n: "dorée", m: "doré", pal: ["#fff2b8", "#f2c040", "#a0700c", "#fff8e0"] },
+    lumi: { n: "lumineuse", m: "lumineux", pal: ["#d0fff8", "#40e8e0", "#108a90", "#e8fffc"] },
   };
   const palette = (x) => (x.c && VAR[x.c] ? VAR[x.c].pal : JPL.E[x.e].pal);
-  const nomP = (x) => ES[x.e].n + (x.c && VAR[x.c] ? " " + VAR[x.c].n : "");
+  /* « Lotus perlier nacré », « Queue de paon nacrée » */
+  const MASC = new Set(["raisin", "champi", "champilune", "table", "kelp", "kelpgeant", "lotus", "bonsai"]);
+  const nomP = (x) => ES[x.e].n + (x.c && VAR[x.c] ? " " + VAR[x.c][MASC.has(x.e) ? "m" : "n"] : "");
   /* anciennes plantes et anciens coraux → espèces du nouveau jardin */
   const MIG = {
     ulve: "laitue", caulerpa: "raisin", halimeda: "champi", zostere: "laitue", dulse: "rubis", sargasse: "kelp",
@@ -120,7 +128,9 @@
   }
   const palier = () => (window.AQXP ? AQXP.niveau().L : 1);
   /* graine ouverte : palier atteint, déjà ouverte dans l'ancien jardin, ou déjà eue */
-  const ouverte = (sp, s) => un() || palier() >= sp.pa || (s.n0 || 0) >= Math.max(sp.nv, sp.g ? JI[sp.g].nv : 1) || !!(s.c && s.c.p && s.c.p[sp.e]);
+  const eue = (e, s = lire()) => !!(s.c && s.c.p && s.c.p[e]);
+  const aCle = () => !!(window.CLEZ && CLEZ.aLui());
+  const ouverte = (sp, s) => un() || eue(sp.e, s) || (sp.cle ? aCle() && palier() >= sp.pa : palier() >= sp.pa || (s.n0 || 0) >= Math.max(sp.nv, sp.g ? JI[sp.g].nv : 1));
   /* ---------- pousse ---------- */
   const age = (x, t = Date.now()) => (typeof UNL === "function" && UNL() ? 1e15 : Math.max(0, t - x.t + (x.d || 0)));
   const frac = (x, t) => age(x, t) / (ES[x.e].h * HEURE);
@@ -291,8 +301,12 @@
   function graines() {
     vignettesJ();
     const s = lire();
-    const h = ESP.map((sp) => [sp, ouverte(sp, s)]).sort((a, b) => b[1] - a[1] || a[0].pa - b[0].pa || a[0].p - b[0].p).map(([sp, ok]) => {
+    /* plante de la clé, sans la clé : tout en bas, comme les décors de la clé dans la boutique de l'aquarium */
+    const sansCle = (sp, ok) => !!sp.cle && !ok && !aCle();
+    const h = ESP.map((sp) => [sp, ouverte(sp, s)]).sort((a, b) => b[1] - a[1] || sansCle(...a) - sansCle(...b) || a[0].pa - b[0].pa || a[0].p - b[0].p).map(([sp, ok]) => {
       const pr = prix(sp);
+      if (sansCle(sp, ok))
+        return `<div class="bqc jdsg jg-lagon dcle" data-a="clezPop" data-v="d" data-e="${sp.e}" role="button" tabindex="0" aria-label="${T(sp.n)}, ${T("avec la clé de Zeni, au palier {n}", { n: sp.pa })}"><div class="bqart">${artP(sp.e)}</div><b class="bqn">${sp.n}</b><small class="jdpal">${T("Palier {n}", { n: sp.pa })}</small><span class="bqp dcle">${CLEZD.etiq(296, T("Clé de Zeni"))}</span></div>`;
       const pill = ok ? `<span class="bqp${!un() && fl < pr ? " low" : ""}">${pr} ${BUL}</span>` : `<span class="bqp lkp">${LOCK} Palier ${sp.pa}</span>`;
       const a = ok ? `data-a="jdach" data-v="${sp.e}"` : `data-a="bqlk" data-v="${sp.n} se débloque au palier ${sp.pa}."`;
       return `<div class="bqc jdsg jg-${sp.g || "lagon"}${ok ? "" : " lk"}" ${a} data-e="${sp.e}" role="button" tabindex="0" aria-label="${sp.n}"><div class="bqart">${artP(sp.e)}</div><b class="bqn">${sp.n}</b>${pill}</div>`;
@@ -441,5 +455,5 @@
     ecrire(s);
     s.mg && delete s.mg;
   }
-  window.JD = { choyee, soigner, visite, cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES,  ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter };
+  window.JD = { eue, choyee, soigner, visite, cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES,  ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter };
 })();

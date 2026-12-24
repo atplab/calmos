@@ -277,5 +277,64 @@ window.PLSONS = (ac, dest) => {
       });
       [[1.42, 12], [1.54, 19]].forEach(([x, k]) => (onde(t + x, n(k), 0.06, 0.006, 0.32), onde(t + x, n(k) * 2, 0.014, 0.005, 0.14)));
     },
+    /* ---- plantes de la clé de Zeni (v2096) ---- */
+    /* généreux : des verres qui chantent l'un après l'autre pendant qu'il s'ouvre, puis la perle, ronde et claire */
+    lotus(t) {
+      [[0.05, 7, 0.05, 1.3], [0.95, 0, 0.075, 2.4], [1.25, 7, 0.06, 2.3], [1.55, 12, 0.05, 2.2], [1.85, 16, 0.04, 2.1]].forEach(([x, k, v, d]) =>
+        [[1, 1], [2.005, 0.22]].forEach(([m, q]) => {
+          const s = ac.createOscillator(), e = env(t + x, [[d * 0.34, v * q], [d * 0.6, v * q * 0.75], [d, 0]]);
+          s.frequency.value = n(k) * m;
+          s.connect(e).connect(out);
+          s.start(t + x);
+          s.stop(t + x + d + 0.03);
+        }));
+      onde(t + 2.35, n(24), 0.1, 0.006, 1.1, { de: 0.75, g: 0.05 });
+      onde(t + 2.35, n(36), 0.018, 0.005, 0.5);
+      onde(t + 2.35, n(12), 0.045, 0.02, 0.9);
+    },
+    /* soigné : trois cordes de bois pincées, et ses pétales qui tombent, une petite note chacun */
+    bonsai(t) {
+      const corde = (x, k, v, z) => {
+        [[1, 1, 1], [2, 0.42, 0.55], [3, 0.2, 0.34], [4.02, 0.08, 0.2]].forEach(([m, q, r]) => onde(t + x, n(k) * m, v * q, 0.003, z * r, { de: 1.018, g: 0.09 }));
+        souffle(t + x, [[0.003, 0.5], [0.028, 0]], 1100, 600, 1.8, 0.028, k + 9);
+      };
+      corde(0.04, -3, 0.11, 1);
+      corde(0.3, 4, 0.095, 0.95);
+      corde(0.62, 9, 0.085, 1.2);
+      [28, 26, 24, 21, 19, 16].forEach((k, i) => onde(t + 1.12 + i * 0.235 + (i % 2) * 0.05, n(k), 0.034 - i * 0.002, 0.012, 0.42));
+    },
+    /* veilleuse : un fond chaud, et une lumière de célesta par lanterne qui s'allume */
+    lanterne(t) {
+      [[0, 0.036], [7, 0.024]].forEach(([k, v]) => {
+        const s = ac.createOscillator(), e = env(t, [[0.7, v], [2.6, v * 0.8], [3.9, 0]]);
+        s.type = "triangle";
+        s.frequency.value = n(k) / 2;
+        s.connect(e).connect(out);
+        s.start(t);
+        s.stop(t + 3.95);
+      });
+      [12, 19, 16, 24, 21, 28, 31].forEach((k, i) => {
+        const x = t + 0.6 + i * 0.27, v = 0.07 - i * 0.004;
+        onde(x, n(k), v, 0.005, 0.85);
+        onde(x, n(k) * 4, v * 0.1, 0.003, 0.16);
+        onde(x, n(k) / 2, v * 0.35, 0.02, 0.6);
+      });
+    },
+    /* vedette : ses plumes se replient, puis la roue s'ouvre d'un grand froissement et tremble sur une quinte */
+    paon(t) {
+      for (let i = 0; i < 6; i++) souffle(t + 0.08 + i * 0.1, [[0.03, 0.62 - i * 0.05], [0.1, 0]], 1150 - i * 90, 700 - i * 50, 1.3, 0.1, i * 3 + 1);
+      for (let i = 0; i < 12; i++) souffle(t + 1.1 + i * 0.062, [[0.022, 0.55 + i * 0.05], [0.085, 0]], 520 + i * 75, 820 + i * 100, 1.4, 0.085, i * 4 + 2);
+      [[0, 0], [0.1, 7], [0.2, 12], [0.3, 16]].forEach(([x, k]) => onde(t + 1.35 + x, n(k), 0.06, 0.02, 0.8));
+      [[12, 0.05], [19, 0.04], [24, 0.022]].forEach(([k, v]) => {
+        const s = ac.createOscillator(), tr = ac.createOscillator(), p = ac.createGain(), m = ac.createGain(), e = env(t + 1.95, [[0.3, v], [1.2, v * 0.8], [1.95, 0]]);
+        s.frequency.value = n(k);
+        tr.frequency.value = 7.5;
+        p.gain.value = 0.42;
+        m.gain.value = 0.58;
+        tr.connect(p).connect(m.gain);
+        s.connect(m).connect(e).connect(out);
+        [s, tr].forEach((o) => (o.start(t + 1.95), o.stop(t + 3.95)));
+      });
+    },
   };
 };

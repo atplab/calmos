@@ -27,6 +27,10 @@
     anemonelune: { inv: 1, d: "Dans la nature aussi, certaines anémones brillent sous une lumière bleue, grâce à des protéines fluorescentes.", t: "Touffe moyenne", e: "De mer" },
     arcenciel: { inv: 1, d: "Imaginée d’après les gorgones des Caraïbes, qui peuvent être violettes, jaunes ou rouges selon les espèces.", t: "Grand éventail", e: "De mer" },
     table: { la: "Acropora hyacinthus", l: "Récifs de l’océan Indien et du Pacifique", d: "Ses larges plateaux font de l’ombre aux poissons. C’est l’un des coraux qui grandissent le plus vite.", t: "Jusqu’à 2 m de large", e: "De mer" },
+    lotus: { inv: 1, d: "Dans la nature, le lotus sacré ferme sa fleur le soir et la rouvre le matin. Sur ses feuilles, l’eau roule en billes sans jamais les mouiller.", t: "Fleur sur sa tige", e: "Douce" },
+    bonsai: { inv: 1, d: "Un bonsaï est un arbre qu’on garde petit en le taillant avec patience, souvent pendant des dizaines d’années.", t: "Petit arbre", e: "De mer" },
+    lanterne: { inv: 1, d: "Inspirée du physalis, qu’on appelle aussi amour-en-cage : ses fruits mûrissent dans une petite lanterne de papier.", t: "Hautes tiges", e: "De mer" },
+    paon: { inv: 1, d: "Les plumes du paon doivent leurs couleurs à leur structure, qui joue avec la lumière. Il existe aussi une algue appelée queue de paon, en Méditerranée.", t: "Grand éventail", e: "De mer" },
   };
   J.PF = PF;
   const GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5Z"/></svg>';
@@ -57,6 +61,10 @@
     kelp: "Frimeur : touche-le, il secoue sa chevelure.",
     kelpgeant: "Poli : touche-le, il fait une révérence.",
     laminaire: "Bon public : touche-la, elle applaudit.",
+    lotus: "Généreux : touche-le, il s’ouvre et te tend sa perle.",
+    bonsai: "Soigné : touche-le, il s’ébouriffe et sème quelques pétales.",
+    lanterne: "Veilleuse : touche-la, ses lanternes s’allument une à une.",
+    paon: "Vedette : touche-la, elle fait la roue.",
   };
   /* mode : "achat" (boutique) ou "voir" (plante) */
   function ouvrir(e, mode) {

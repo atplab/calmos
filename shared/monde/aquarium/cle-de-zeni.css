@@ -501,6 +501,68 @@
   width: 27%;
   height: 50px;
 }
+/* une plante du jardin sur le plateau (v2096) : elle se tient entre le décor et la bouteille */
+.clz-c.g .k-j img {
+  object-position: 50% 100%;
+}
+.clz-c.g .clz-pl:has(.k-j) .k-d {
+  left: 1%;
+  width: 45%;
+  height: 64px;
+}
+.clz-c.g .k-j {
+  left: 43%;
+  width: 34%;
+  height: 74px;
+}
+.clz-c.g .clz-pl:has(.k-j) .k-t {
+  right: 1%;
+  width: 21%;
+  height: 58px;
+}
+.clz-c.p .k-j {
+  right: 6%;
+  bottom: 40px;
+  width: 43%;
+  height: 88px;
+}
+.clz-c.p .clz-pl:has(.k-j) .k-d {
+  left: 8%;
+  width: 34%;
+  height: 70px;
+}
+.clz-c.p .clz-pl:has(.k-j) .k-b {
+  z-index: 1;
+  right: auto;
+  left: 36%;
+  bottom: 30px;
+  width: 21%;
+  height: 34px;
+}
+.clz-c.p .clz-pl:has(.k-j):has(.k-z) .k-d {
+  left: 5%;
+  width: 28%;
+  height: 58px;
+}
+.clz-c.p .clz-pl:has(.k-j):has(.k-z) .k-j {
+  right: auto;
+  left: 29%;
+  bottom: 45px;
+  width: 42%;
+  height: 90px;
+}
+.clz-c.p .clz-pl:has(.k-j):has(.k-z) .k-b {
+  left: 24%;
+  bottom: 29px;
+  width: 19%;
+  height: 30px;
+}
+.clz-c.p .clz-pl:has(.k-j):has(.k-z) .k-z {
+  right: 5%;
+  bottom: 36px;
+  width: 26%;
+  height: 48px;
+}
 .clz-c.ferme .clz-it > * {
   filter: saturate(0.85) brightness(0.93);
 }
@@ -785,6 +847,9 @@
 .clz-br.deux {
   grid-template-columns: repeat(2, 1fr);
   padding-inline: 14% !important;
+}
+.clz-br.quatre {
+  grid-template-columns: repeat(4, 1fr);
 }
 .clz-br::before {
   content: "";
@@ -1377,6 +1442,34 @@
   width: 23%;
   height: 62px;
 }
+.clz-cg .n4 .m-j {
+  right: 4%;
+  width: 26%;
+  height: 74px;
+}
+.clz-cg .n5 .m-f {
+  left: 1%;
+  width: 19%;
+}
+.clz-cg .n5 .m-d {
+  left: 19%;
+  width: 23%;
+}
+.clz-cg .n5 .m-j {
+  left: 42%;
+  width: 20%;
+  height: 72px;
+}
+.clz-cg .n5 .m-t {
+  right: auto;
+  left: 63%;
+  width: 12%;
+}
+.clz-cg .n5 .m-z {
+  right: 3%;
+  width: 20%;
+  height: 58px;
+}
 .clz-cg .n3 .m-z {
   right: 5%;
   width: 24%;
@@ -1398,6 +1491,11 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
   font-size: 13.5px;
+}
+.clz-cg ul.n5 {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  font-size: 12.5px;
 }
 .clz-ck {
   display: grid;
@@ -1480,6 +1578,33 @@
   width: 23%;
   height: 64px;
 }
+.clz-ps .n3 .m-j {
+  left: 61%;
+  bottom: 28px;
+  width: 27%;
+  height: 80px;
+}
+.clz-ps .n4 .m-d {
+  left: 10%;
+  width: 24%;
+}
+.clz-ps .n4 .m-j {
+  left: 33%;
+  bottom: 30px;
+  width: 21%;
+  height: 78px;
+}
+.clz-ps .n4 .m-b {
+  left: 54%;
+  width: 17%;
+  height: 48px;
+}
+.clz-ps .n4 .m-z {
+  left: 71%;
+  bottom: 28px;
+  width: 19%;
+  height: 56px;
+}
 .clz-ps ul {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1493,6 +1618,12 @@
 .clz-ps ul.n3 {
   grid-template-columns: 1.1fr 1fr 1.1fr;
   padding: 0 !important;
+}
+.clz-ps ul.n4 {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 0 !important;
+  font-size: 13.5px;
 }
 .clz-su {
   display: flex;
@@ -1782,6 +1913,15 @@
   background: none;
   box-shadow: none;
   transform: translateX(-5px);
+}
+.jdsg.dcle .jdpal {
+  display: block;
+  margin: -1px 0 2px;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  text-align: center;
+  text-shadow: 0 1px 2px #0008;
 }
 .bqp.dcle .clz-et svg {
   filter: drop-shadow(0 1.5px 1.5px #0006);
