@@ -132,8 +132,6 @@
     if (r) {
       return { k: "lk", txt: "Palier " + r, L: r, msg: "Se débloque au palier " + r + " de l’aquarium." };
     }
-    if ("f" === t && "gardien" === x.id && !e.f.hockey && !own)
-      return { k: "lk", txt: "???", sil: 1, nom: "???", msg: "Se débloque après ???" };
     return { k: "buy" };
   }
 
@@ -291,7 +289,13 @@
       return L.map((o, i) => [o, i]).sort((a, b) => RG[a[0].et.k] - RG[b[0].et.k] || a[1] - b[1]).map(([o]) => o);
     }
     if ("fish" === tab)
-      FISH.filter((x) => !speF(x)).forEach((x) => add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f")));
+      FISH.filter((x) => !speF(x)).forEach((x) => {
+        /* poissons qui s'achètent ensemble : une seule carte, tant que le joueur n'en a aucun */
+        const g = aqGrN(x.id, e);
+        if (g && AQGRP[x.id] !== g) return;
+        add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f"));
+        g && L.length && L[L.length - 1].x === x && (L[L.length - 1].g = g);
+      });
     else DECO.filter((x) => !x.cache && !speD(x) && ("deco" === tab) === duTheme(x)).forEach((x) => add(x, "d", etat(x, "d", e), "cur" === tab ? genre(x) : "m-" + theme(x, "d"), NMT[theme(x, "d")], lvl(x, "d")));
     return ordre(L);
   }
@@ -310,9 +314,10 @@
     );
   }
   function carte(o) {
-    const { x, t, et } = o,
-      art = "f" === t ? fishSVG(x) : dsvg(x),
-      nom = et.nom || x.n;
+    const { x, t, et, g } = o,
+      art = g ? aqGrSVG(g) : "f" === t ? fishSVG(x) : dsvg(x),
+      p = g ? g.p : x.p,
+      nom = et.nom || (g || x).n;
     let pill, a = "";
     if ("own" === et.k) pill = '<span class="bqp own">✓ Possédé</span>';
     else if ("pack" === et.k) ((pill = '<span class="bqp pk">Voir le pack</span>'), (a = ' data-a="aqtab" data-v="pack"'));
@@ -320,7 +325,7 @@
     else if ("lk" === et.k)
       ((pill = `<span class="bqp lkp">${LOCK} ${esc(et.txt)}</span>`), (a = ` data-a="bqlk" data-v="${esc(et.msg || "")}"`));
     else
-      ((pill = `<span class="bqp${!UNL() && fl < x.p ? " low" : ""}">${x.p ? x.p + " " + BUL : "Obtenir"}</span>`),
+      ((pill = `<span class="bqp${!UNL() && fl < p ? " low" : ""}">${p ? p + " " + BUL : "Obtenir"}</span>`),
         (a = ` data-a="aqbuy" data-v="${t}:${x.id}"`));
     return `<div class="bqc ${o.m}${"lk" === et.k ? " lk" : ""}${et.sil ? " sil" : ""}${"own" === et.k ? " own" : ""}${"cle" === et.k ? " dcle" : ""}"${a} data-l="${o.lv || 0}" data-k="${t}:${x.id}" role="button" tabindex="0" aria-label="${esc(nom)}"><div class="bqart${"d" === t ? " dq" : ""}">${art}</div><b class="bqn">${esc(nom)}</b>${pill}</div>`;
   }

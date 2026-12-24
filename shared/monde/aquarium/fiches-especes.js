@@ -72,6 +72,7 @@ window.AQFICHE = {
   regalec: { l: "Tous les océans, sauf près des pôles", la: "Regalecus glesne", d: "C’est le plus long des poissons osseux. Il se tient souvent debout dans l’eau, et il a peut-être inspiré les légendes de serpents de mer.", t: "3 m, parfois plus de 7 m", e: "Salée, profonde", m: "Krill, plancton" },
   cachalot: { l: "Océans du monde entier", la: "Physeter macrocephalus", d: "À la naissance, il mesure déjà 4 mètres. Il boit le lait de sa mère pendant environ deux ans. Les cachalots dorment debout dans l’eau, par petites siestes.", t: "4 m à la naissance", e: "Salée", m: "Lait, puis calmars" },
   /* inventé par l'utilisateur, description dans ses mots (« y fait frette » est voulu) */
+  savon: { inv: 1, d: "Dérange-le et il se couvre de mousse, comme le vrai poisson-savon. Ne le serre pas trop fort : il glisse." },
   fleurdelise: { inv: 1, d: "Quand y fait frette, c’est pas une raison d’arrêter de nager." },
 };
 /* espèces inventées pour Calmos : descriptions à écrire (d) */

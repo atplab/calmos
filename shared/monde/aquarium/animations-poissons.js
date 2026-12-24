@@ -4,6 +4,7 @@ const AQMO = {
   zo_urano: [75.2, 7.7],
   zo_trompette: [76.7, 14.2],
   zo_pieuvre: [43.8, 23.6],
+  zo_savon: [76, 30.8],
   zo_fleurdelise: [75.2, 23.0],
   zo_dragonf: [73.5, 22.4],
   zo_bettagal: [74.3, 23.8],

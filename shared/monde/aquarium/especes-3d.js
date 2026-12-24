@@ -45,6 +45,7 @@
     { id: "ananas", n: "Poisson-ananas", p: 800, sh: "zo_ananas", b: "#f6bd34", f: "#ffeec0", sz: 0.9 },
     { id: "urano", n: "Uranoscope", p: 820, sh: "zo_urano", b: "#9a744e", f: "#e2c196", sz: 1 },
     { id: "trompette", n: "Poisson-trompette", p: 840, sh: "zo_trompette", b: "#f6c81e", f: "#fff3b0", sz: 1.1 },
+    { id: "savon", n: "Poisson savon", p: 640, sh: "zo_savon", b: "#f7a1b8", f: "#bfe9ff", sz: 0.95 }, /* palier 47 (idée de l'utilisateur) */
     { id: "fleurdelise", n: "Fleurdelisé", p: 880, sh: "zo_fleurdelise", b: "#2456b4", f: "#ffffff", sz: 1 },
     { id: "dragonf", n: "Dragon de mer feuillu", p: 900, sh: "zo_dragonf", b: "#eaa52c", f: "#a8b04a", sz: 1.1 },
     { id: "bettagal", n: "Betta couronne", p: 920, sh: "zo_bettagal", b: "#26387a", f: "#4cc4c6", sz: 1 },

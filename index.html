@@ -39565,6 +39565,18 @@ Object.assign(LANGUES.en.mots, {
   "Krill, plancton": "Krill, plankton",
   "Lait, puis calmars": "Milk, then squid",
   "Salée, profonde": "Salt, deep",
+  /* poisson savon (palier 47) et poissons qui s'achètent ensemble */
+  "Poisson savon": "Soap fish",
+  "Dérange-le et il se couvre de mousse, comme le vrai poisson-savon. Ne le serre pas trop fort : il glisse.": "Bother it and it covers itself in foam, like the real soapfish. Don’t squeeze too hard: it’s slippery.",
+  "Duo de hockey": "Hockey duo",
+  "Le hockeyeur tire, le gardien arrête. Ils arrivent ensemble, prêts pour la mise au jeu.": "The hockey player shoots, the goalie saves. They come together, ready for the face-off.",
+  "Le hockeyeur": "The hockey player",
+  "Le gardien de but": "The goalie",
+  "Touche-les pour les voir réagir": "Tap them to see them react",
+  " et ": " and ",
+  "✦ {n} rejoignent l’aquarium.": "✦ {n} join the aquarium.",
+  "✦ {n} rejoint l’aquarium. Plus de place : {a} attend en réserve.": "✦ {n} joins the aquarium. No room left: {a} waits in storage.",
+  "Aquarium complet : {n} attendent en réserve.": "Aquarium full: {n} wait in storage.",
 });
 
 /* Anglais : Social (port, amis, profil, discussions, défis, déco de la semaine, compte, synchro). */
@@ -129596,8 +129608,7 @@ function aqPanel() {
         };
       if ("d" === t && aqHid(n, t, a)) return void (o && o.remove());
       const r = aqTL(n, t, a);
-      if ("f" !== t || "gardien" !== s || a.f.hockey)
-        if (r) {
+      if (r) {
           /* niveaux d'aquarium (niveaux-xp.js) : seuls les 2 prochains niveaux sont montrés, en silhouette */
           if (window.AQXP && AQXP.loin(r)) return void (o && o.remove());
           i();
@@ -129632,12 +129643,6 @@ function aqPanel() {
               "</button>"));
         } else if (window.AQXP && AQXP.spe(n)) e.outerHTML = '<button class="sb lkb" disabled>🎁 Offert</button>';
         else n.p || (e.textContent = "Obtenir");
-      else {
-        i();
-        const t = o && o.querySelector("small");
-        (t && (t.textContent = "Se débloque après ???"),
-          (e.outerHTML = '<button class="sb lkb" disabled>🔒 ???</button>'));
-      }
     }),
     "fish" === aqTab || "deco" === aqTab)
   ) {
@@ -129731,12 +129736,43 @@ const AQPAL = [
   "rasbora", "lanterne", "limace", "devil", "raie",  // 21–25
   "papillon", "gourami", "mandarin", "mainrouge", "meduse",  // 26–30
   "chirurgien", "discus", "perroquet", "levres", "seiche",  // 31–35
-  "hockey", "volant", "rascasse", "ancistrus", "lamantin",  // 36–40
+  "hockey", "volant", "rascasse", "ancistrus", "lamantin",  // 36–40 (hockey = le duo, voir AQGRP)
   "lune", "pompidou", "flowerhorn", "channa", "manchot",  // 41–45
-  "scie", "gardien", "royal", "napoleon", "requinb",  // 46–50 (hockeyeur au 36 et gardien au 47 : le gardien a besoin du hockeyeur) (le lumignon se débloque par le mode histoire)
+  "scie", "savon", "royal", "napoleon", "requinb",  // 46–50 (le lumignon se débloque par le mode histoire)
   "galaxie", "ananas", "urano", "trompette", "pieuvre",  // 51–55
   "fleurdelise", "dragonf", "bettagal", "regalec", "cachalot",  // 56–60 (Fleurdelisé : idée, nom et description de l'utilisateur)
 ];
+/* Poissons qui s'achètent ensemble (demandé le 24 déc. 2026). La clé est celui qui est dans AQPAL ; les autres se débloquent au même
+   palier. x = prix du groupe (0,8 = un poisson, 1,6 = un animal marin, voir niveaux-xp.js) ; ro = son rôle, au-dessus de son nom ;
+   v = place de chacun sur le dessin et dans l'aperçu 3D [x, y, taille, 1 = regarde à gauche].
+   Un joueur qui a déjà l'un d'eux le garde : le groupe disparaît, et chaque poisson qui lui manque s'achète seul, à sa part du prix. */
+const AQGRP = {
+  hockey: {
+    n: "Duo de hockey",
+    ids: ["hockey", "gardien"],
+    ro: ["Le hockeyeur", "Le gardien de but"],
+    x: 1.6,
+    d: "Le hockeyeur tire, le gardien arrête. Ils arrivent ensemble, prêts pour la mise au jeu.",
+    v: [[-2.5, -3, 0.56], [38.5, 9.5, 0.56, 1]],
+    v3: [[0, 0, 0], [1.62, -0.42, 0.3, 1]],
+  },
+};
+const aqGr = (id) => Object.values(AQGRP).find((g) => g.ids.includes(id));
+/* le groupe de ce poisson, seulement si le joueur n'en a encore aucun */
+const aqGrN = (id, e) => {
+  const g = aqGr(id),
+    f = (e || aqRead()).f || {};
+  return g && !g.ids.some((i) => f[i]) ? g : null;
+};
+/* tous les poissons du groupe dans un seul dessin (carte de la boutique, chemin des paliers) */
+const aqGrSVG = (g) =>
+  `<svg viewBox="0 -8 84 64" aria-hidden="true">${g.ids
+    .map((id, i) => {
+      const [x, y, k, m] = g.v[i],
+        s = fishSVG(FISH.find((f) => f.id === id)).replace(/^<svg[^>]*>|<\/svg>$/g, "");
+      return `<g transform="translate(${m ? x + 84 * k : x} ${y}) scale(${m ? -k : k} ${k})">${s}</g>`;
+    })
+    .join("")}</svg>`;
 function aqSpent(e) {
   let t = 0,
     a = 0;
@@ -130331,10 +130367,12 @@ const aqBuy0 = aqBuy;
     s = aqRead(),
     n = ("f" === t ? FISH : "d" === t ? DECO : WATER).find((e) => e.id === a);
   if (((mt = "m-aq"), n && aqHid(n, t, s))) return;
-  if ("f" === t && "gardien" === a && !s.f.hockey) return msg("Se débloque après ???.");
   const o = n && aqTL(n, t, s);
   if (o) return msg(window.AQXP ? AQXP.txt(n, o) + "." : "Se débloque avec l’aquarium " + o + ".");
   if (n && window.AQXP && AQXP.spe(n)) return msg("Offert au palier " + AQXP.spe(n) + ".");
+  /* poissons qui s'achètent ensemble (AQGRP) */
+  const g = "f" === t && aqGrN(a, s);
+  if (g) return !UNL() && fl < g.p ? msg("Il te manque quelques bulles.") : aqNameOpen(n);
   aqBuy0(e);
 }),
   (window.aqMedGl = (e) => {
@@ -130440,6 +130478,7 @@ const AQMO = {
   zo_urano: [75.2, 7.7],
   zo_trompette: [76.7, 14.2],
   zo_pieuvre: [43.8, 23.6],
+  zo_savon: [76, 30.8],
   zo_fleurdelise: [75.2, 23.0],
   zo_dragonf: [73.5, 22.4],
   zo_bettagal: [74.3, 23.8],
@@ -131145,6 +131184,7 @@ function aqAdopt(e, t) {
   const a = FISH.find((t) => t.id === e),
     s = aqRead();
   if (!a || s.f[e]) return void aqNameClose();
+  if (Array.isArray(t)) return aqAdoptGr(aqGrN(e, s), t, s);
   if (!spend(a.p)) return void aqNameClose();
   const n = "gardien" === e && !(s.f.hockey && s.f.hockey.on),
     o = aqOn(s).length < aqMaxF() && !n ? 1 : 0;
@@ -131158,6 +131198,32 @@ function aqAdopt(e, t) {
     setTimeout(() => {
       const e = $("#m-aq");
       e && e.textContent === i && (e.textContent = "");
+    }, 5e3),
+    sfx(740, 0.3));
+}
+/* adopter tout un groupe d'un coup (AQGRP) : un seul prix, un nom chacun ; ceux qui n'ont pas de place attendent en réserve */
+function aqAdoptGr(g, noms, s) {
+  if (!g || !spend(g.p)) return void aqNameClose();
+  const la = [],
+    att = [];
+  (g.ids.forEach((id, i) => {
+    const on = aqOn(s).length < aqMaxF() ? 1 : 0;
+    ((s.f[id] = { t: Date.now() - HR, on, n: noms[i] }), (on ? la : att).push(noms[i]));
+  }),
+    aqSave(s),
+    aqNameClose(),
+    aqShut(),
+    aquaRefresh());
+  const et = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + T(" et ") + l[l.length - 1]),
+    m = !att.length
+      ? T("✦ {n} rejoignent l’aquarium.", { n: et(la) })
+      : la.length
+        ? T("✦ {n} rejoint l’aquarium. Plus de place : {a} attend en réserve.", { n: et(la), a: et(att) })
+        : T("Aquarium complet : {n} attendent en réserve.", { n: et(att) });
+  (msg(m),
+    setTimeout(() => {
+      const e = $("#m-aq");
+      e && e.textContent === m && (e.textContent = "");
     }, 5e3),
     sfx(740, 0.3));
 }
@@ -131324,18 +131390,20 @@ function aqAdopt(e, t) {
     },
   }),
   Object.assign(act, {
-    aqnr: () => {
+    aqnr: (v) => {
       const e = $("#aqnm"),
-        t = $("#aqni");
-      if (!e || !t) return;
-      const a = aqRnd(aqRead(), e.dataset.s);
-      ((e.dataset.s = a), (t.placeholder = a));
+        T = e ? [...e.querySelectorAll("input.nm")] : [],
+        t = T[+v || 0];
+      if (!t) return;
+      let a;
+      for (let i = 0; i < 9; i++) if (((a = aqRnd(aqRead(), t.placeholder)), !T.some((x) => x.placeholder === a))) break;
+      (+v || (e.dataset.s = a), (t.placeholder = a));
     },
     aqny: () => {
       const e = $("#aqnm");
       if (!e) return;
-      const t = $("#aqni");
-      aqAdopt(e.dataset.f, aqClN(t && t.value) || e.dataset.s);
+      const N = [...e.querySelectorAll("input.nm")].map((t) => aqClN(t.value) || t.placeholder);
+      aqAdopt(e.dataset.f, N.length > 1 ? N : N[0] || e.dataset.s);
     },
     aqnc: () => aqNameClose(),
   }));
@@ -231990,6 +232058,17 @@ const AQ3 = (() => {
           a.g.scale.multiplyScalar(0.88);
           return a;
         });
+      /* poissons qui s'achètent ensemble (AQGRP) : tout le groupe, chacun à sa place */
+      const G = aqGrN(id);
+      G &&
+        G.ids.forEach((k, i) => {
+          if (!i) return;
+          const a = A.especes[k](K), v = G.v3[i];
+          a.dec = new V3(v[0], v[1], v[2]);
+          a.tour = v[3] ? Math.PI : 0;
+          a.gr = 1;
+          amis.push(a);
+        });
     } catch (x) {
       console.warn("AQ3 apercu", id, x);
       return !1;
@@ -232030,15 +232109,14 @@ const AQ3 = (() => {
     /* les amis du banc nagent autour du meneur, chacun à son rythme */
     const suivreA = (dt, t) =>
       amis.forEach((o, i) => {
-        o.pause = 9;
-        o.vel.set(0, 0, 0);
-        o.pos.set(0, 0, 0);
+        /* pendant la joie, un poisson du groupe fait aussi son geste (moteur laissé libre) */
+        (o.gr && PV && PV.joie > 0) || ((o.pause = 9), o.vel.set(0, 0, 0), o.pos.set(0, 0, 0));
         try {
           o.update(dt);
         } catch (x) {}
         o.g.position.copy(o.dec).applyAxisAngle(new V3(0, 1, 0), f.g.rotation.y).add(f.g.position);
         o.g.position.y += 0.025 * Math.sin(t * 1.4 + i * 2.1);
-        o.g.rotation.set(f.g.rotation.x * 0.5, f.g.rotation.y + 0.07 * Math.sin(t * 0.7 + i * 1.9), f.g.rotation.z);
+        o.g.rotation.set(f.g.rotation.x * 0.5, f.g.rotation.y * (o.tour ? -1 : 1) + (o.tour || 0) + 0.07 * Math.sin(t * 0.7 + i * 1.9), f.g.rotation.z);
       });
     suivreA(0.016, 0);
     const bx = new T.Box3().setFromObject(f.g);
@@ -232053,7 +232131,7 @@ const AQ3 = (() => {
       R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
       R.setSize(w, h, !1);
       Cp.aspect = w / h;
-      const fov = (Cp.fov * Math.PI) / 180, larg = Math.max(sz.x, sz.z) * 1.3, haut = sz.y * 1.2;
+      const fov = (Cp.fov * Math.PI) / 180, larg = Math.max(sz.x, sz.z) * (amis.some((o) => o.gr) ? 1.02 : 1.3), haut = sz.y * 1.2;
       const dist = Math.max(haut / 0.7 / (2 * Math.tan(fov / 2)), larg / 0.72 / (2 * Math.tan(fov / 2) * Cp.aspect));
       Cp.position.set(0, dist * 0.12, dist);
       Cp.lookAt(0, 0, 0);
@@ -232120,6 +232198,7 @@ const AQ3 = (() => {
       /* son propre geste (ex. le globe gonfle) ; ce qui le ferait partir ailleurs est neutralisé à chaque image */
       try {
         PV.f.tap && PV.f.tap();
+        amis.forEach((o) => o.gr && o.tap && ((o.pause = 0), (o.yaw = 0), o.tap()));
       } catch (x) {}
       return !0;
     };
@@ -232351,6 +232430,7 @@ const AQ3 = (() => {
     { id: "ananas", n: "Poisson-ananas", p: 800, sh: "zo_ananas", b: "#f6bd34", f: "#ffeec0", sz: 0.9 },
     { id: "urano", n: "Uranoscope", p: 820, sh: "zo_urano", b: "#9a744e", f: "#e2c196", sz: 1 },
     { id: "trompette", n: "Poisson-trompette", p: 840, sh: "zo_trompette", b: "#f6c81e", f: "#fff3b0", sz: 1.1 },
+    { id: "savon", n: "Poisson savon", p: 640, sh: "zo_savon", b: "#f7a1b8", f: "#bfe9ff", sz: 0.95 }, /* palier 47 (idée de l'utilisateur) */
     { id: "fleurdelise", n: "Fleurdelisé", p: 880, sh: "zo_fleurdelise", b: "#2456b4", f: "#ffffff", sz: 1 },
     { id: "dragonf", n: "Dragon de mer feuillu", p: 900, sh: "zo_dragonf", b: "#eaa52c", f: "#a8b04a", sz: 1.1 },
     { id: "bettagal", n: "Betta couronne", p: 920, sh: "zo_bettagal", b: "#26387a", f: "#4cc4c6", sz: 1 },
@@ -251321,11 +251401,18 @@ window.CLEZD = CLEZD;
     SPE = {};
   AQPAL.forEach((id, i) => {
     const L = i + 1,
-      F = FISH.find((f) => f.id === id);
-    NIVF[id] = L;
-    if (!F) return;
-    F.p0 === undefined && (F.p0 = F.p);
-    F.p = L % 5 ? r5(0.8 * xpN(L)) : r10(1.6 * xpN(L));
+      G = AQGRP[id],
+      I = G ? G.ids : [id],
+      p = G ? r10(G.x * xpN(L)) : L % 5 ? r5(0.8 * xpN(L)) : r10(1.6 * xpN(L)),
+      part = r5(p / I.length);
+    G && (G.p = p);
+    I.forEach((k, j) => {
+      const F = FISH.find((f) => f.id === k);
+      NIVF[k] = L;
+      if (!F) return;
+      F.p0 === undefined && (F.p0 = F.p);
+      F.p = j ? part : p - part * (I.length - 1);
+    });
   });
   DN.forEach((id, i) => {
     const L = i + 1,
@@ -258757,8 +258844,6 @@ body:has(.bqkpop) #gtoast {
     if (r) {
       return { k: "lk", txt: "Palier " + r, L: r, msg: "Se débloque au palier " + r + " de l’aquarium." };
     }
-    if ("f" === t && "gardien" === x.id && !e.f.hockey && !own)
-      return { k: "lk", txt: "???", sil: 1, nom: "???", msg: "Se débloque après ???" };
     return { k: "buy" };
   }
 
@@ -258916,7 +259001,13 @@ body:has(.bqkpop) #gtoast {
       return L.map((o, i) => [o, i]).sort((a, b) => RG[a[0].et.k] - RG[b[0].et.k] || a[1] - b[1]).map(([o]) => o);
     }
     if ("fish" === tab)
-      FISH.filter((x) => !speF(x)).forEach((x) => add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f")));
+      FISH.filter((x) => !speF(x)).forEach((x) => {
+        /* poissons qui s'achètent ensemble : une seule carte, tant que le joueur n'en a aucun */
+        const g = aqGrN(x.id, e);
+        if (g && AQGRP[x.id] !== g) return;
+        add(x, "f", etat(x, "f", e), "m-" + theme(x, "f"), NMT[theme(x, "f")], lvl(x, "f"));
+        g && L.length && L[L.length - 1].x === x && (L[L.length - 1].g = g);
+      });
     else DECO.filter((x) => !x.cache && !speD(x) && ("deco" === tab) === duTheme(x)).forEach((x) => add(x, "d", etat(x, "d", e), "cur" === tab ? genre(x) : "m-" + theme(x, "d"), NMT[theme(x, "d")], lvl(x, "d")));
     return ordre(L);
   }
@@ -258935,9 +259026,10 @@ body:has(.bqkpop) #gtoast {
     );
   }
   function carte(o) {
-    const { x, t, et } = o,
-      art = "f" === t ? fishSVG(x) : dsvg(x),
-      nom = et.nom || x.n;
+    const { x, t, et, g } = o,
+      art = g ? aqGrSVG(g) : "f" === t ? fishSVG(x) : dsvg(x),
+      p = g ? g.p : x.p,
+      nom = et.nom || (g || x).n;
     let pill, a = "";
     if ("own" === et.k) pill = '<span class="bqp own">✓ Possédé</span>';
     else if ("pack" === et.k) ((pill = '<span class="bqp pk">Voir le pack</span>'), (a = ' data-a="aqtab" data-v="pack"'));
@@ -258945,7 +259037,7 @@ body:has(.bqkpop) #gtoast {
     else if ("lk" === et.k)
       ((pill = `<span class="bqp lkp">${LOCK} ${esc(et.txt)}</span>`), (a = ` data-a="bqlk" data-v="${esc(et.msg || "")}"`));
     else
-      ((pill = `<span class="bqp${!UNL() && fl < x.p ? " low" : ""}">${x.p ? x.p + " " + BUL : "Obtenir"}</span>`),
+      ((pill = `<span class="bqp${!UNL() && fl < p ? " low" : ""}">${p ? p + " " + BUL : "Obtenir"}</span>`),
         (a = ` data-a="aqbuy" data-v="${t}:${x.id}"`));
     return `<div class="bqc ${o.m}${"lk" === et.k ? " lk" : ""}${et.sil ? " sil" : ""}${"own" === et.k ? " own" : ""}${"cle" === et.k ? " dcle" : ""}"${a} data-l="${o.lv || 0}" data-k="${t}:${x.id}" role="button" tabindex="0" aria-label="${esc(nom)}"><div class="bqart${"d" === t ? " dq" : ""}">${art}</div><b class="bqn">${esc(nom)}</b>${pill}</div>`;
   }
@@ -260754,6 +260846,73 @@ ${pkAchat(k, 1)}
   /* cadrage des cartes : le dessin tient en entier au-dessus du nom, comme les autres espèces [x, y, échelle] */
   const CAD = { zo_galaxie: [7.39, 2.42, 0.835], zo_ananas: [6.24, -0.3, 0.849], zo_urano: [1.2, -5.75, 0.961], zo_trompette: [7.93, -0.53, 0.839], zo_pieuvre: [6.49, 1.58, 0.847], zo_fleurdelise: [6.6, -1.42, 0.873], zo_dragonf: [11.56, 4.95, 0.794], zo_bettagal: [8.64, 2.08, 0.835], zo_regalec: [6.9, 4.93, 0.87], zo_cachalot: [6.45, 0.27, 0.915] };
   Object.assign(FSH, Object.fromEntries(Object.entries(D).map(([k, s]) => [k, () => (CAD[k] ? `<g transform="translate(${CAD[k][0]} ${CAD[k][1]}) scale(${CAD[k][2]})">${s}</g>` : s)])));
+})();
+/* 47. Poisson savon (idée de l'utilisateur, 24 déc. 2026) : un pain de savon rose marbré, gravé d'une coquille, nageoires en film
+   de savon irisé, crête de mousse sur le dos. */
+(() => {
+  if (!window.ZDES) return;
+  const { f1, deg, iris, oeil, rayons, reflet, pec } = ZDES;
+  const D = {};
+  const cl = (id, d) => `<clipPath id="${id}"><path d="${d}"/></clipPath>`;
+  const hasard = (g) => { let s = g * 9301 + 49297; return () => ((s = (s * 9301 + 49297) % 233280), s / 233280); };
+  /* une bulle de savon : bord irisé, reflet en virgule */
+  const bulle = (x, y, r, o = 1) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(r)})" opacity="${o}"><circle r="1" fill="url(#ZsvU)"/><circle r=".95" fill="none" stroke="url(#ZsvV)" stroke-width=".1"/><path d="M-.66 -.26A.72 .72 0 0 1 -.2 -.68" stroke="#fff" stroke-width=".17" fill="none" stroke-linecap="round"/><circle cx=".42" cy=".5" r=".09" fill="#fff" opacity=".85"/></g>`;
+  /* un tas de mousse : liste [x, y, rayon], du fond vers l'avant */
+  const boule = (x, y, r) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="url(#ZsvM)"/>` + (r > 1.05 ? `<path d="M${f1(x - r * 0.6)} ${f1(y - r * 0.2)}A${f1(r * 0.66)} ${f1(r * 0.66)} 0 0 1 ${f1(x - r * 0.12)} ${f1(y - r * 0.62)}" stroke="#fff" stroke-width="${f1(r * 0.2)}" fill="none" stroke-linecap="round" opacity=".95"/>` : "");
+  const mousse = (A) => `<g fill="#bfd2ec">${A.map(([x, y, r]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r + 0.2)}"/>`).join("")}</g>` + A.map((b) => boule(...b)).join("");
+  /* mousse serrée le long du dos : grosses boules au cœur, petites au bord ; [du fond vers l'avant] */
+  const dosY = (x) => 11.4 + 0.012 * (x - 53) ** 2;
+  const crete = (g, n, x0, x1, haut, bas, k) => { const R = hasard(g), O = []; for (let i = 0; i < 6000 && O.length < n; i++) { const x = x0 + (x1 - x0) * R(), t = (x - x0) / (x1 - x0), so = Math.sin(Math.PI * t), h = haut * so ** 0.7 * (0.84 + 0.16 * Math.sin(t * 15 + g)), u = R() * (O.length < n * 0.4 ? 0.45 : 1), y = dosY(x) + bas * (0.35 + 0.65 * so) - u * (h + bas), r = Math.max(0.6, k * (0.6 + 0.6 * R()) * (1 - 0.6 * u) * (0.4 + 0.6 * so)); const d = O.map(([a, b, c]) => [Math.hypot(a - x, b - y), c + r]); d.some(([q, m]) => q < m * 0.5) || (O.length > 3 && !d.some(([q, m]) => q < m * 0.8)) || O.push([x, y, r]); } return O.sort((a, b) => a[1] + a[2] - b[1] - b[2]); };
+  /* corps : un pain de savon bombé, à peine aminci vers la queue */
+  const K = "M77.6 26.6C77.6 19.4 75.4 13.6 69.8 12C61 10 45.4 10.2 36.6 12.2C29.4 14 25.6 19.6 25.4 27C25.6 34.4 29.4 40 36.6 41.8C45.4 43.8 61 44 69.8 42C75.4 40.4 77.6 34 77.6 26.6Z";
+  /* le bord biseauté : la même forme, rentrée */
+  const K2 = "M74.6 26.8C74.6 21 72.8 16.4 68.6 15.2C60.6 13.4 46 13.6 38 15.2C31.8 16.8 28.6 21.2 28.4 27C28.6 32.8 31.8 37.2 38 38.8C46 40.4 60.6 40.6 68.6 38.8C72.8 37.6 74.6 32.8 74.6 26.8Z";
+  const Q = "M28.4 24.4C23.6 20.6 19.4 14.6 13 10.4C8.6 7.6 3.6 7.4 1.6 9.8C-.4 12.4 2.4 16.6 5.4 20.4C7.4 23 8.2 25 8.2 27C8.2 29 7.4 31.2 5.4 33.8C2.4 37.6 -.4 41.8 1.6 44.4C3.6 46.8 8.6 46.4 13 43.6C19.4 39.4 23.6 33.4 28.4 29.6Z";
+  const Do = "M62 13C58 6.4 50.4 -.6 39.6 -4.4C36.4 -5.4 34.2 -3.4 34.6 -.4C35 2.4 33.6 5 31.2 7.4C29.6 9.2 30.4 11.6 32.6 13.6Z";
+  const An = "M56 41.6C52.4 46.4 46.6 51 39.4 52.8C36.8 53.4 35.2 51.8 35.6 49.6C36 47.4 34.8 45.4 33 43.4C32.2 42.2 32.8 41 34.4 40.4Z";
+  const film = (d, g) => `<path d="${d}" fill="url(#${g})"/><path d="${d}" fill="none" stroke="#fff" stroke-width=".65" opacity=".8" stroke-linejoin="round"/>`;
+  /* couleurs d'un film de savon, en arcs autour de l'attache de la nageoire */
+  const arc = (id, x, y, r, dec = 0) => { const C = ["#ffd9f0", "#ff9fdc", "#c7a8ff", "#8fd8ff", "#a4f5d6", "#fff3a6", "#ffb9a8", "#ff9fdc", "#b9b2ff", "#8fe4ff", "#c8ffe6", "#fff6c4"]; return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${x}" cy="${y}" r="${r}">${C.map((c, i) => `<stop offset="${f1(0.12 + (0.86 * i) / (C.length - 1))}" stop-color="${C[(i + dec) % C.length]}" stop-opacity="${f1(0.82 - 0.2 * Math.sin((Math.PI * i) / (C.length - 1)))}"/>`).join("")}</radialGradient>`; };
+  D.zo_savon =
+    "<defs>" +
+    deg("ZsvB", [[0, "#ffe3ea"], [0.28, "#ffc3d2"], [0.62, "#f7a1b8"], [1, "#e07f9e"]]) +
+    deg("ZsvC", [[0, "#ffd3de"], [0.5, "#fbb2c6"], [1, "#f49ab4"]]) +
+arc("ZsvF", 31, 27, 34) + arc("ZsvD", 58, 17, 32, 2) + arc("ZsvA", 53, 38, 25, 5) + arc("ZsvP", 66.4, 30.6, 21, 1) +
+    `<radialGradient id="ZsvU" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".04"/><stop offset=".62" stop-color="#e2f4ff" stop-opacity=".16"/><stop offset=".84" stop-color="#ffc8ee" stop-opacity=".42"/><stop offset="1" stop-color="#bff0ff" stop-opacity=".78"/></radialGradient>` +
+    deg("ZsvV", [[0, "#ffffff"], [0.4, "#ffd9f3"], [0.7, "#b9ecff"], [1, "#fff3bd"]], 1, 1) +
+    `<radialGradient id="ZsvM" cx=".4" cy=".34" r=".72"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f7fbff"/><stop offset=".82" stop-color="#d9e8fb"/><stop offset="1" stop-color="#a9c2e6"/></radialGradient>` +
+    `<radialGradient id="ZsvO"><stop offset=".5" stop-color="#c2527c" stop-opacity=".42"/><stop offset="1" stop-color="#c2527c" stop-opacity="0"/></radialGradient>` +
+    `<linearGradient id="ZsvR" gradientUnits="userSpaceOnUse" x1="0" y1="13" x2="0" y2="41"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset=".72" stop-color="#d06a90" stop-opacity=".25"/><stop offset="1" stop-color="#c0527b" stop-opacity=".7"/></linearGradient><linearGradient id="ZsvG" gradientUnits="userSpaceOnUse" x1="0" y1="-8" x2="0" y2="8"><stop offset="0" stop-color="#b94f77" stop-opacity=".75"/><stop offset=".45" stop-color="#d77296" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>` +
+    cl("ZsvK", K) +
+    iris("ZsvI", "#c9f4ff", "#3fa9d8", "#0b3a5c") +
+    "</defs>" +
+    `<g class="zvW tWiggle">` +
+    `<g class="zvTail" style="animation-duration:1.3s;transform-origin:100% 50%">` +
+    film(Q, "ZsvF") +
+    rayons(28, 27, [[8, 12.6], [9.4, 20.6], [9.6, 33.4], [8, 41.4]], "#ffffff", 0.55, 0.4) + "</g>" +
+    `<g class="zvRip" style="animation-duration:2.2s;transform-origin:60% 100%">` + film(Do, "ZsvD") + rayons(54, 13, [[38, -3.4], [35.4, 3], [32.4, 8.6]], "#ffffff", 0.7, 0.5) + "</g>" +
+    `<g class="zvRip" style="animation-duration:2.2s;animation-delay:-.5s;transform-origin:60% 0%">` + film(An, "ZsvA") + rayons(50, 41, [[39, 51.6], [36.4, 47.4]], "#ffffff", 0.7, 0.5) + "</g>" +
+    /* mousse derrière le dos */
+    mousse(crete(7, 60, 34, 68.6, 8.4, 1, 3.3)) +
+    `<path d="${K}" fill="url(#ZsvB)"/><g clip-path="url(#ZsvK)">` +
+    /* biseau */ `<path d="${K2}" fill="url(#ZsvC)"/>` +
+    /* marbrures */
+    `<g fill="#fff6f3"><path d="M24 31C30 27.6 36 30 41 33.4C46.6 37 52 34.4 57.6 33.2C64 31.8 70 34.8 78 31.4C71.6 38.4 64.6 35.6 58.4 36.8C51.4 38.2 45.4 40.6 39.4 36.4C34.6 33 29.6 31.6 24 34.6Z" opacity=".62"/><path d="M29 21.6C34 16 40.4 16.4 45.4 18.6C51 21 56 18 61.4 16.4C65.4 15.2 69 16.2 72 18.4C67 17.8 63.6 19.2 59.4 20.8C53.4 23 48.6 23.4 43.4 21.4C38.4 19.4 34 19.2 29 21.6Z" opacity=".6"/></g><g fill="#ee7fa1"><path d="M27 36.8C32 34.8 36.4 38 41.4 39.4C47 41 52.4 39 58 38.6C62.6 38.2 67 39.6 71 38.4C66 41.6 60.4 40.4 55 41.2C48.4 42.2 42 42.4 36.8 40C33 38.2 30.4 37 27 36.8Z" opacity=".42"/><path d="M26 29.4C30 23.6 35.6 23 42 25C36.6 25.2 31 25.6 26 29.4Z" opacity=".3"/><path d="M57 26.4C62 24.6 66 27.6 75.6 25.8C70 29 64 28.4 57 26.4Z" opacity=".22"/></g>` +
+    `<path d="M27 38C38 43.4 62 44.6 76 36L78 46H24Z" fill="#c95f86" opacity=".22"/><ellipse cx="53" cy="13.4" rx="21" ry="6.4" fill="url(#ZsvO)"/></g>` +
+    `<path d="${K2}" fill="none" stroke="url(#ZsvR)" stroke-width=".8"/>` +
+    /* coquille gravée dans un ovale */
+    `<g transform="translate(46.4 27.2)"><ellipse rx="11.4" ry="8.2" fill="#ee93ae" opacity=".38"/><ellipse rx="11.4" ry="8.2" fill="none" stroke="url(#ZsvG)" stroke-width=".9"/>` +
+    `<path d="M0 5.4C-1.6 5.4 -2.6 4.8 -2.8 3.8C-5.6 3 -7.4 .4 -6.4 -1.8C-5.8 -3 -4.8 -3.2 -4 -3C-3.6 -4.6 -2.4 -5 -1.6 -4.6C-1 -5.6 1 -5.6 1.6 -4.6C2.4 -5 3.6 -4.6 4 -3C4.8 -3.2 5.8 -3 6.4 -1.8C7.4 .4 5.6 3 2.8 3.8C2.6 4.8 1.6 5.4 0 5.4Z" fill="#ffd6e0" stroke="#fff" stroke-width=".5"/><path d="M0 4V-4.4M-1.2 3.8L-3.4 -2.6M1.2 3.8L3.4 -2.6M-2.2 3.2L-5.6 -1M2.2 3.2L5.6 -1" stroke="#d9749a" stroke-width=".6" fill="none" stroke-linecap="round" opacity=".75"/></g>` +
+    `<g class="zvPec" style="animation-duration:.6s;transform-origin:90% 20%">${film("M63.6 30.4C58.4 29.6 52.4 31.8 48.8 36.6C47.6 38.4 48.8 40 51 39.8C52.6 39.6 53.4 40.4 54.8 41C59.4 42.4 64.4 38.6 65.6 34C66 32 65.2 30.6 63.6 30.4Z", "ZsvP")}${rayons(64, 32, [[51.6, 37], [55.4, 39.2], [60, 39]], "#ffffff", 0.6, 0.4)}</g>` +
+    oeil(68, 23, 3.6, "ZsvI", "#7a2f4a") +
+    `<path d="M64.6 28.2Q66.2 29.6 68.4 29.2" stroke="#ff7fa6" stroke-width="1.6" fill="none" opacity=".35" stroke-linecap="round"/>` +
+    `<path class="zvM" d="M77 30.4Q75.2 31.6 73 31" stroke="#a03a62" stroke-width=".9" fill="none" stroke-linecap="round"/>` +
+    /* mousse devant : une houppe sur la tête, un reste sous la joue */
+    mousse(crete(12, 74, 36, 69.4, 4, 3.9, 2.4)) +
+    reflet(37.4, 20.6, 5.2, 1.3, -24, 0.7) + `<path d="M75.6 21.6Q76.4 26 75.4 30" stroke="#fff" stroke-width="1.1" fill="none" opacity=".5" stroke-linecap="round"/>` +
+    `</g>` +
+    bulle(80.5, 27.6, 2.6) + bulle(81.4, 17.4, 1.7) + bulle(79, 9.6, 1.2) + bulle(80.2, 3.6, 0.8);
+  FSH.zo_savon = () => D.zo_savon;
 })();
 </script><script id="aqdso">/* Dessins 2D des espèces d'origine dont la 3D a beaucoup changé (étape 6 de l'aquarium, déc. 2026) :
    même construction que dessins-especes.js (outils window.ZDES), fidèles aux modèles 3D de especes-3d.js.
@@ -264770,6 +264929,7 @@ window.AQFICHE = {
   regalec: { l: "Tous les océans, sauf près des pôles", la: "Regalecus glesne", d: "C’est le plus long des poissons osseux. Il se tient souvent debout dans l’eau, et il a peut-être inspiré les légendes de serpents de mer.", t: "3 m, parfois plus de 7 m", e: "Salée, profonde", m: "Krill, plancton" },
   cachalot: { l: "Océans du monde entier", la: "Physeter macrocephalus", d: "À la naissance, il mesure déjà 4 mètres. Il boit le lait de sa mère pendant environ deux ans. Les cachalots dorment debout dans l’eau, par petites siestes.", t: "4 m à la naissance", e: "Salée", m: "Lait, puis calmars" },
   /* inventé par l'utilisateur, description dans ses mots (« y fait frette » est voulu) */
+  savon: { inv: 1, d: "Dérange-le et il se couvre de mousse, comme le vrai poisson-savon. Ne le serre pas trop fort : il glisse." },
   fleurdelise: { inv: 1, d: "Quand y fait frette, c’est pas une raison d’arrêter de nager." },
 };
 /* espèces inventées pour Calmos : descriptions à écrire (d) */
@@ -265151,7 +265311,7 @@ window.AQDECOTXT = {
   display: flex;
   gap: 8px;
 }
-#aqnm.aqad #aqni {
+#aqnm.aqad .nm {
   flex: 1;
   min-width: 0;
   height: 48px;
@@ -265165,7 +265325,7 @@ window.AQDECOTXT = {
   color: #0b3557;
   text-align: left;
 }
-#aqnm.aqad #aqni::placeholder {
+#aqnm.aqad .nm::placeholder {
   color: #8aa2b6;
 }
 .aqadz {
@@ -265465,6 +265625,13 @@ body.calm .aqadtk {
 body:has(.aqsh.open) #aqnm .aqadtk * {
   animation-play-state: running !important;
 }
+/* poissons qui s’achètent ensemble : un nom chacun, un peu plus serré */
+#aqnm.gr .aqadn {
+  margin-top: 10px;
+}
+#aqnm.gr .aqadi {
+  margin-top: 4px;
+}
 </style><script id="aqadj">/* Écran d'adoption refait (déc. 2026, maquette B validée « fiche plein bassin ») : l'animal en 3D nage sur place
    dans un petit aquarium en haut (AQ3.apercu ; dessin 2D si la 3D n'est pas prête), fiche nacrée qui remonte :
    nom, lieu de vie réel + nom latin (ou « Né dans Calmos »), description (AQFICHE), taille / eau / repas,
@@ -265494,7 +265661,9 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     const nav = $("#nav");
     nav && (nav.hidden = !0);
     const n = aqRnd(t),
-      F = (window.AQFICHE && AQFICHE[e.id]) || null,
+      G = aqGrN(e.id, t),
+      X = G || e,
+      F = G ? { inv: 1, d: G.d } : (window.AQFICHE && AQFICHE[e.id]) || null,
       tk = $("#tank"),
       cs = tk && getComputedStyle(tk),
       w1 = (cs && cs.getPropertyValue("--w1").trim()) || "#5ad6dc",
@@ -265519,21 +265688,25 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     o.style.setProperty("--w1", w1);
     o.style.setProperty("--w2", w2);
     o.innerHTML =
-      `<div class="aqadw"><div class="aqadv"><i class="aqadfd" aria-hidden="true"></i><i class="aqadr" aria-hidden="true"></i><div class="aqad2">${fishSVG(e)}</div><canvas class="aqad3" aria-label="${esc(e.n)} en 3D"></canvas>` +
-      `<span class="aqadx">${COQ}+${fr(e.p)} XP</span><button class="aqadf" data-a="aqnc" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` +
-      `<span class="aqadtip" aria-hidden="true">Touche-le pour le voir réagir</span><div class="aqadp"><button class="aqadhb" aria-label="Baisser la fiche pour observer"><i class="aqadh" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button><div class="aqadt"><h2 id="aqnt">${esc(e.n)}</h2>${F && F.la ? `<i class="aqadla">${esc(F.la)}</i>` : ""}</div>${ligne}` +
+      `<div class="aqadw"><div class="aqadv"><i class="aqadfd" aria-hidden="true"></i><i class="aqadr" aria-hidden="true"></i><div class="aqad2">${G ? aqGrSVG(G) : fishSVG(e)}</div><canvas class="aqad3" aria-label="${esc(X.n)} en 3D"></canvas>` +
+      `<span class="aqadx">${COQ}+${fr(X.p)} XP</span><button class="aqadf" data-a="aqnc" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` +
+      `<span class="aqadtip" aria-hidden="true">${G ? "Touche-les pour les voir réagir" : "Touche-le pour le voir réagir"}</span><div class="aqadp"><button class="aqadhb" aria-label="Baisser la fiche pour observer"><i class="aqadh" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button><div class="aqadt"><h2 id="aqnt">${esc(X.n)}</h2>${F && F.la ? `<i class="aqadla">${esc(F.la)}</i>` : ""}</div>${ligne}` +
       (F && F.d ? `<p class="aqadd">${esc(F.d)}</p>` : "") +
       cases +
-      `<label class="aqadn" for="aqni">Comment l’appeler ?</label><div class="aqadi"><input class="ci nm" id="aqni" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="${esc(n)}"><button class="aqadz" data-a="aqnr" aria-label="Un autre nom au hasard">${FLECHES}</button></div>` +
-      `<div class="aqadg"><button class="aqadc0" data-a="aqnc">Annuler</button><button class="aqady" data-a="aqny">Adopter · ${fr(e.p)} ${BUL}</button></div></div></div>`;
+      (G ? G.ro : ["Comment l’appeler ?"])
+        .map((ro, i) => `<label class="aqadn" for="aqni${i || ""}">${esc(ro)}</label><div class="aqadi"><input class="ci nm" id="aqni${i || ""}" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="${esc(i ? "" : n)}"><button class="aqadz" data-a="aqnr" data-v="${i || ""}" aria-label="Un autre nom au hasard">${FLECHES}</button></div>`)
+        .join("") +
+      `<div class="aqadg"><button class="aqadc0" data-a="aqnc">Annuler</button><button class="aqady" data-a="aqny">Adopter · ${fr(X.p)} ${BUL}</button></div></div></div>`;
+    G && o.classList.add("gr");
     app.appendChild(o);
+    G && G.ids.forEach((_, i) => i && act.aqnr(i));
     o.addEventListener("click", (x) => {
       x.target === o && aqNameClose();
     });
     o.addEventListener("keydown", (x) => {
       "Escape" === x.key
         ? (x.preventDefault(), aqNameClose())
-        : "Enter" === x.key && "aqni" === x.target.id && (x.preventDefault(), act.aqny());
+        : "Enter" === x.key && /^aqni/.test(x.target.id) && (x.preventDefault(), act.aqny());
     });
     const cv = o.querySelector(".aqad3");
     /* 3D : seulement si la scène de l'aquarium est prête (même Three.js, mêmes modèles) */
@@ -286136,7 +286309,7 @@ const CLEZ = (() => {
       bt = "undefined" != typeof CT && CT.visible() && window.CTART && CTART["bouteille-" + BT[bout(L)][1] + "-mer"];
     return (DON[L] = {
       g: [
-        F && { k: "f", id: F.id, n: F.n },
+        F && { k: "f", id: F.id, n: (AQGRP[F.id] || F).n },
         g && { k: "d", id: g.id, n: g.n },
         ...plantes(L, false),
         bt && { k: "t", id: BT[bout(L)][1], n: "Bouteille " + BT[bout(L)][1].replace("doree", "dorée") },
@@ -286179,7 +286352,7 @@ const CLEZ = (() => {
     return s.replace(/viewBox="[^"]+"/, `viewBox="${vb}"`).replace(/<path class="qzsp[\s\S]*?\/>/g, "");
   };
   const dess = (x) => {
-    if ("f" === x.k) return fishSVG(FISH.find((f) => f.id === x.id));
+    if ("f" === x.k) return AQGRP[x.id] ? aqGrSVG(AQGRP[x.id]) : fishSVG(FISH.find((f) => f.id === x.id));
     if ("t" === x.k) return CTART["bouteille-" + x.id + "-mer"];
     if ("b" === x.k) return D.seau(+x.id);
     if ("j" === x.k) {

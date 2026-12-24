@@ -176,11 +176,18 @@
     SPE = {};
   AQPAL.forEach((id, i) => {
     const L = i + 1,
-      F = FISH.find((f) => f.id === id);
-    NIVF[id] = L;
-    if (!F) return;
-    F.p0 === undefined && (F.p0 = F.p);
-    F.p = L % 5 ? r5(0.8 * xpN(L)) : r10(1.6 * xpN(L));
+      G = AQGRP[id],
+      I = G ? G.ids : [id],
+      p = G ? r10(G.x * xpN(L)) : L % 5 ? r5(0.8 * xpN(L)) : r10(1.6 * xpN(L)),
+      part = r5(p / I.length);
+    G && (G.p = p);
+    I.forEach((k, j) => {
+      const F = FISH.find((f) => f.id === k);
+      NIVF[k] = L;
+      if (!F) return;
+      F.p0 === undefined && (F.p0 = F.p);
+      F.p = j ? part : p - part * (I.length - 1);
+    });
   });
   DN.forEach((id, i) => {
     const L = i + 1,

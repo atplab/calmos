@@ -150,8 +150,7 @@ function aqPanel() {
         };
       if ("d" === t && aqHid(n, t, a)) return void (o && o.remove());
       const r = aqTL(n, t, a);
-      if ("f" !== t || "gardien" !== s || a.f.hockey)
-        if (r) {
+      if (r) {
           /* niveaux d'aquarium (niveaux-xp.js) : seuls les 2 prochains niveaux sont montrés, en silhouette */
           if (window.AQXP && AQXP.loin(r)) return void (o && o.remove());
           i();
@@ -186,12 +185,6 @@ function aqPanel() {
               "</button>"));
         } else if (window.AQXP && AQXP.spe(n)) e.outerHTML = '<button class="sb lkb" disabled>🎁 Offert</button>';
         else n.p || (e.textContent = "Obtenir");
-      else {
-        i();
-        const t = o && o.querySelector("small");
-        (t && (t.textContent = "Se débloque après ???"),
-          (e.outerHTML = '<button class="sb lkb" disabled>🔒 ???</button>'));
-      }
     }),
     "fish" === aqTab || "deco" === aqTab)
   ) {

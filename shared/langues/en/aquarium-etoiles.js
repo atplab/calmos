@@ -83,4 +83,16 @@ Object.assign(LANGUES.en.mots, {
   "Krill, plancton": "Krill, plankton",
   "Lait, puis calmars": "Milk, then squid",
   "Salée, profonde": "Salt, deep",
+  /* poisson savon (palier 47) et poissons qui s'achètent ensemble */
+  "Poisson savon": "Soap fish",
+  "Dérange-le et il se couvre de mousse, comme le vrai poisson-savon. Ne le serre pas trop fort : il glisse.": "Bother it and it covers itself in foam, like the real soapfish. Don’t squeeze too hard: it’s slippery.",
+  "Duo de hockey": "Hockey duo",
+  "Le hockeyeur tire, le gardien arrête. Ils arrivent ensemble, prêts pour la mise au jeu.": "The hockey player shoots, the goalie saves. They come together, ready for the face-off.",
+  "Le hockeyeur": "The hockey player",
+  "Le gardien de but": "The goalie",
+  "Touche-les pour les voir réagir": "Tap them to see them react",
+  " et ": " and ",
+  "✦ {n} rejoignent l’aquarium.": "✦ {n} join the aquarium.",
+  "✦ {n} rejoint l’aquarium. Plus de place : {a} attend en réserve.": "✦ {n} joins the aquarium. No room left: {a} waits in storage.",
+  "Aquarium complet : {n} attendent en réserve.": "Aquarium full: {n} wait in storage.",
 });

@@ -2180,6 +2180,17 @@ const AQ3 = (() => {
           a.g.scale.multiplyScalar(0.88);
           return a;
         });
+      /* poissons qui s'achètent ensemble (AQGRP) : tout le groupe, chacun à sa place */
+      const G = aqGrN(id);
+      G &&
+        G.ids.forEach((k, i) => {
+          if (!i) return;
+          const a = A.especes[k](K), v = G.v3[i];
+          a.dec = new V3(v[0], v[1], v[2]);
+          a.tour = v[3] ? Math.PI : 0;
+          a.gr = 1;
+          amis.push(a);
+        });
     } catch (x) {
       console.warn("AQ3 apercu", id, x);
       return !1;
@@ -2220,15 +2231,14 @@ const AQ3 = (() => {
     /* les amis du banc nagent autour du meneur, chacun à son rythme */
     const suivreA = (dt, t) =>
       amis.forEach((o, i) => {
-        o.pause = 9;
-        o.vel.set(0, 0, 0);
-        o.pos.set(0, 0, 0);
+        /* pendant la joie, un poisson du groupe fait aussi son geste (moteur laissé libre) */
+        (o.gr && PV && PV.joie > 0) || ((o.pause = 9), o.vel.set(0, 0, 0), o.pos.set(0, 0, 0));
         try {
           o.update(dt);
         } catch (x) {}
         o.g.position.copy(o.dec).applyAxisAngle(new V3(0, 1, 0), f.g.rotation.y).add(f.g.position);
         o.g.position.y += 0.025 * Math.sin(t * 1.4 + i * 2.1);
-        o.g.rotation.set(f.g.rotation.x * 0.5, f.g.rotation.y + 0.07 * Math.sin(t * 0.7 + i * 1.9), f.g.rotation.z);
+        o.g.rotation.set(f.g.rotation.x * 0.5, f.g.rotation.y * (o.tour ? -1 : 1) + (o.tour || 0) + 0.07 * Math.sin(t * 0.7 + i * 1.9), f.g.rotation.z);
       });
     suivreA(0.016, 0);
     const bx = new T.Box3().setFromObject(f.g);
@@ -2243,7 +2253,7 @@ const AQ3 = (() => {
       R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
       R.setSize(w, h, !1);
       Cp.aspect = w / h;
-      const fov = (Cp.fov * Math.PI) / 180, larg = Math.max(sz.x, sz.z) * 1.3, haut = sz.y * 1.2;
+      const fov = (Cp.fov * Math.PI) / 180, larg = Math.max(sz.x, sz.z) * (amis.some((o) => o.gr) ? 1.02 : 1.3), haut = sz.y * 1.2;
       const dist = Math.max(haut / 0.7 / (2 * Math.tan(fov / 2)), larg / 0.72 / (2 * Math.tan(fov / 2) * Cp.aspect));
       Cp.position.set(0, dist * 0.12, dist);
       Cp.lookAt(0, 0, 0);
@@ -2310,6 +2320,7 @@ const AQ3 = (() => {
       /* son propre geste (ex. le globe gonfle) ; ce qui le ferait partir ailleurs est neutralisé à chaque image */
       try {
         PV.f.tap && PV.f.tap();
+        amis.forEach((o) => o.gr && o.tap && ((o.pause = 0), (o.yaw = 0), o.tap()));
       } catch (x) {}
       return !0;
     };

@@ -5,10 +5,12 @@ const aqBuy0 = aqBuy;
     s = aqRead(),
     n = ("f" === t ? FISH : "d" === t ? DECO : WATER).find((e) => e.id === a);
   if (((mt = "m-aq"), n && aqHid(n, t, s))) return;
-  if ("f" === t && "gardien" === a && !s.f.hockey) return msg("Se débloque après ???.");
   const o = n && aqTL(n, t, s);
   if (o) return msg(window.AQXP ? AQXP.txt(n, o) + "." : "Se débloque avec l’aquarium " + o + ".");
   if (n && window.AQXP && AQXP.spe(n)) return msg("Offert au palier " + AQXP.spe(n) + ".");
+  /* poissons qui s'achètent ensemble (AQGRP) */
+  const g = "f" === t && aqGrN(a, s);
+  if (g) return !UNL() && fl < g.p ? msg("Il te manque quelques bulles.") : aqNameOpen(n);
   aqBuy0(e);
 }),
   (window.aqMedGl = (e) => {

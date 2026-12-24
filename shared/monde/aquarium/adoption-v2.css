@@ -210,7 +210,7 @@
   display: flex;
   gap: 8px;
 }
-#aqnm.aqad #aqni {
+#aqnm.aqad .nm {
   flex: 1;
   min-width: 0;
   height: 48px;
@@ -224,7 +224,7 @@
   color: #0b3557;
   text-align: left;
 }
-#aqnm.aqad #aqni::placeholder {
+#aqnm.aqad .nm::placeholder {
   color: #8aa2b6;
 }
 .aqadz {
@@ -523,4 +523,11 @@ body.calm .aqadtk {
 /* la boutique ouverte met en pause les animations du bassin (.tank *) : pas celles de la fiche */
 body:has(.aqsh.open) #aqnm .aqadtk * {
   animation-play-state: running !important;
+}
+/* poissons qui s’achètent ensemble : un nom chacun, un peu plus serré */
+#aqnm.gr .aqadn {
+  margin-top: 10px;
+}
+#aqnm.gr .aqadi {
+  margin-top: 4px;
 }

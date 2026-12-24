@@ -27,7 +27,9 @@
     const nav = $("#nav");
     nav && (nav.hidden = !0);
     const n = aqRnd(t),
-      F = (window.AQFICHE && AQFICHE[e.id]) || null,
+      G = aqGrN(e.id, t),
+      X = G || e,
+      F = G ? { inv: 1, d: G.d } : (window.AQFICHE && AQFICHE[e.id]) || null,
       tk = $("#tank"),
       cs = tk && getComputedStyle(tk),
       w1 = (cs && cs.getPropertyValue("--w1").trim()) || "#5ad6dc",
@@ -52,21 +54,25 @@
     o.style.setProperty("--w1", w1);
     o.style.setProperty("--w2", w2);
     o.innerHTML =
-      `<div class="aqadw"><div class="aqadv"><i class="aqadfd" aria-hidden="true"></i><i class="aqadr" aria-hidden="true"></i><div class="aqad2">${fishSVG(e)}</div><canvas class="aqad3" aria-label="${esc(e.n)} en 3D"></canvas>` +
-      `<span class="aqadx">${COQ}+${fr(e.p)} XP</span><button class="aqadf" data-a="aqnc" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` +
-      `<span class="aqadtip" aria-hidden="true">Touche-le pour le voir réagir</span><div class="aqadp"><button class="aqadhb" aria-label="Baisser la fiche pour observer"><i class="aqadh" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button><div class="aqadt"><h2 id="aqnt">${esc(e.n)}</h2>${F && F.la ? `<i class="aqadla">${esc(F.la)}</i>` : ""}</div>${ligne}` +
+      `<div class="aqadw"><div class="aqadv"><i class="aqadfd" aria-hidden="true"></i><i class="aqadr" aria-hidden="true"></i><div class="aqad2">${G ? aqGrSVG(G) : fishSVG(e)}</div><canvas class="aqad3" aria-label="${esc(X.n)} en 3D"></canvas>` +
+      `<span class="aqadx">${COQ}+${fr(X.p)} XP</span><button class="aqadf" data-a="aqnc" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>` +
+      `<span class="aqadtip" aria-hidden="true">${G ? "Touche-les pour les voir réagir" : "Touche-le pour le voir réagir"}</span><div class="aqadp"><button class="aqadhb" aria-label="Baisser la fiche pour observer"><i class="aqadh" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button><div class="aqadt"><h2 id="aqnt">${esc(X.n)}</h2>${F && F.la ? `<i class="aqadla">${esc(F.la)}</i>` : ""}</div>${ligne}` +
       (F && F.d ? `<p class="aqadd">${esc(F.d)}</p>` : "") +
       cases +
-      `<label class="aqadn" for="aqni">Comment l’appeler ?</label><div class="aqadi"><input class="ci nm" id="aqni" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="${esc(n)}"><button class="aqadz" data-a="aqnr" aria-label="Un autre nom au hasard">${FLECHES}</button></div>` +
-      `<div class="aqadg"><button class="aqadc0" data-a="aqnc">Annuler</button><button class="aqady" data-a="aqny">Adopter · ${fr(e.p)} ${BUL}</button></div></div></div>`;
+      (G ? G.ro : ["Comment l’appeler ?"])
+        .map((ro, i) => `<label class="aqadn" for="aqni${i || ""}">${esc(ro)}</label><div class="aqadi"><input class="ci nm" id="aqni${i || ""}" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="${esc(i ? "" : n)}"><button class="aqadz" data-a="aqnr" data-v="${i || ""}" aria-label="Un autre nom au hasard">${FLECHES}</button></div>`)
+        .join("") +
+      `<div class="aqadg"><button class="aqadc0" data-a="aqnc">Annuler</button><button class="aqady" data-a="aqny">Adopter · ${fr(X.p)} ${BUL}</button></div></div></div>`;
+    G && o.classList.add("gr");
     app.appendChild(o);
+    G && G.ids.forEach((_, i) => i && act.aqnr(i));
     o.addEventListener("click", (x) => {
       x.target === o && aqNameClose();
     });
     o.addEventListener("keydown", (x) => {
       "Escape" === x.key
         ? (x.preventDefault(), aqNameClose())
-        : "Enter" === x.key && "aqni" === x.target.id && (x.preventDefault(), act.aqny());
+        : "Enter" === x.key && /^aqni/.test(x.target.id) && (x.preventDefault(), act.aqny());
     });
     const cv = o.querySelector(".aqad3");
     /* 3D : seulement si la scène de l'aquarium est prête (même Three.js, mêmes modèles) */

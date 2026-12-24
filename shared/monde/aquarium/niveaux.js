@@ -24,12 +24,43 @@ const AQPAL = [
   "rasbora", "lanterne", "limace", "devil", "raie",  // 21–25
   "papillon", "gourami", "mandarin", "mainrouge", "meduse",  // 26–30
   "chirurgien", "discus", "perroquet", "levres", "seiche",  // 31–35
-  "hockey", "volant", "rascasse", "ancistrus", "lamantin",  // 36–40
+  "hockey", "volant", "rascasse", "ancistrus", "lamantin",  // 36–40 (hockey = le duo, voir AQGRP)
   "lune", "pompidou", "flowerhorn", "channa", "manchot",  // 41–45
-  "scie", "gardien", "royal", "napoleon", "requinb",  // 46–50 (hockeyeur au 36 et gardien au 47 : le gardien a besoin du hockeyeur) (le lumignon se débloque par le mode histoire)
+  "scie", "savon", "royal", "napoleon", "requinb",  // 46–50 (le lumignon se débloque par le mode histoire)
   "galaxie", "ananas", "urano", "trompette", "pieuvre",  // 51–55
   "fleurdelise", "dragonf", "bettagal", "regalec", "cachalot",  // 56–60 (Fleurdelisé : idée, nom et description de l'utilisateur)
 ];
+/* Poissons qui s'achètent ensemble (demandé le 24 déc. 2026). La clé est celui qui est dans AQPAL ; les autres se débloquent au même
+   palier. x = prix du groupe (0,8 = un poisson, 1,6 = un animal marin, voir niveaux-xp.js) ; ro = son rôle, au-dessus de son nom ;
+   v = place de chacun sur le dessin et dans l'aperçu 3D [x, y, taille, 1 = regarde à gauche].
+   Un joueur qui a déjà l'un d'eux le garde : le groupe disparaît, et chaque poisson qui lui manque s'achète seul, à sa part du prix. */
+const AQGRP = {
+  hockey: {
+    n: "Duo de hockey",
+    ids: ["hockey", "gardien"],
+    ro: ["Le hockeyeur", "Le gardien de but"],
+    x: 1.6,
+    d: "Le hockeyeur tire, le gardien arrête. Ils arrivent ensemble, prêts pour la mise au jeu.",
+    v: [[-2.5, -3, 0.56], [38.5, 9.5, 0.56, 1]],
+    v3: [[0, 0, 0], [1.62, -0.42, 0.3, 1]],
+  },
+};
+const aqGr = (id) => Object.values(AQGRP).find((g) => g.ids.includes(id));
+/* le groupe de ce poisson, seulement si le joueur n'en a encore aucun */
+const aqGrN = (id, e) => {
+  const g = aqGr(id),
+    f = (e || aqRead()).f || {};
+  return g && !g.ids.some((i) => f[i]) ? g : null;
+};
+/* tous les poissons du groupe dans un seul dessin (carte de la boutique, chemin des paliers) */
+const aqGrSVG = (g) =>
+  `<svg viewBox="0 -8 84 64" aria-hidden="true">${g.ids
+    .map((id, i) => {
+      const [x, y, k, m] = g.v[i],
+        s = fishSVG(FISH.find((f) => f.id === id)).replace(/^<svg[^>]*>|<\/svg>$/g, "");
+      return `<g transform="translate(${m ? x + 84 * k : x} ${y}) scale(${m ? -k : k} ${k})">${s}</g>`;
+    })
+    .join("")}</svg>`;
 function aqSpent(e) {
   let t = 0,
     a = 0;

@@ -66,7 +66,7 @@ const CLEZ = (() => {
       bt = "undefined" != typeof CT && CT.visible() && window.CTART && CTART["bouteille-" + BT[bout(L)][1] + "-mer"];
     return (DON[L] = {
       g: [
-        F && { k: "f", id: F.id, n: F.n },
+        F && { k: "f", id: F.id, n: (AQGRP[F.id] || F).n },
         g && { k: "d", id: g.id, n: g.n },
         ...plantes(L, false),
         bt && { k: "t", id: BT[bout(L)][1], n: "Bouteille " + BT[bout(L)][1].replace("doree", "dorée") },
@@ -109,7 +109,7 @@ const CLEZ = (() => {
     return s.replace(/viewBox="[^"]+"/, `viewBox="${vb}"`).replace(/<path class="qzsp[\s\S]*?\/>/g, "");
   };
   const dess = (x) => {
-    if ("f" === x.k) return fishSVG(FISH.find((f) => f.id === x.id));
+    if ("f" === x.k) return AQGRP[x.id] ? aqGrSVG(AQGRP[x.id]) : fishSVG(FISH.find((f) => f.id === x.id));
     if ("t" === x.k) return CTART["bouteille-" + x.id + "-mer"];
     if ("b" === x.k) return D.seau(+x.id);
     if ("j" === x.k) {

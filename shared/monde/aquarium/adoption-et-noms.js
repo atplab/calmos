@@ -40,6 +40,7 @@ function aqAdopt(e, t) {
   const a = FISH.find((t) => t.id === e),
     s = aqRead();
   if (!a || s.f[e]) return void aqNameClose();
+  if (Array.isArray(t)) return aqAdoptGr(aqGrN(e, s), t, s);
   if (!spend(a.p)) return void aqNameClose();
   const n = "gardien" === e && !(s.f.hockey && s.f.hockey.on),
     o = aqOn(s).length < aqMaxF() && !n ? 1 : 0;
@@ -53,6 +54,32 @@ function aqAdopt(e, t) {
     setTimeout(() => {
       const e = $("#m-aq");
       e && e.textContent === i && (e.textContent = "");
+    }, 5e3),
+    sfx(740, 0.3));
+}
+/* adopter tout un groupe d'un coup (AQGRP) : un seul prix, un nom chacun ; ceux qui n'ont pas de place attendent en réserve */
+function aqAdoptGr(g, noms, s) {
+  if (!g || !spend(g.p)) return void aqNameClose();
+  const la = [],
+    att = [];
+  (g.ids.forEach((id, i) => {
+    const on = aqOn(s).length < aqMaxF() ? 1 : 0;
+    ((s.f[id] = { t: Date.now() - HR, on, n: noms[i] }), (on ? la : att).push(noms[i]));
+  }),
+    aqSave(s),
+    aqNameClose(),
+    aqShut(),
+    aquaRefresh());
+  const et = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + T(" et ") + l[l.length - 1]),
+    m = !att.length
+      ? T("✦ {n} rejoignent l’aquarium.", { n: et(la) })
+      : la.length
+        ? T("✦ {n} rejoint l’aquarium. Plus de place : {a} attend en réserve.", { n: et(la), a: et(att) })
+        : T("Aquarium complet : {n} attendent en réserve.", { n: et(att) });
+  (msg(m),
+    setTimeout(() => {
+      const e = $("#m-aq");
+      e && e.textContent === m && (e.textContent = "");
     }, 5e3),
     sfx(740, 0.3));
 }
@@ -219,18 +246,20 @@ function aqAdopt(e, t) {
     },
   }),
   Object.assign(act, {
-    aqnr: () => {
+    aqnr: (v) => {
       const e = $("#aqnm"),
-        t = $("#aqni");
-      if (!e || !t) return;
-      const a = aqRnd(aqRead(), e.dataset.s);
-      ((e.dataset.s = a), (t.placeholder = a));
+        T = e ? [...e.querySelectorAll("input.nm")] : [],
+        t = T[+v || 0];
+      if (!t) return;
+      let a;
+      for (let i = 0; i < 9; i++) if (((a = aqRnd(aqRead(), t.placeholder)), !T.some((x) => x.placeholder === a))) break;
+      (+v || (e.dataset.s = a), (t.placeholder = a));
     },
     aqny: () => {
       const e = $("#aqnm");
       if (!e) return;
-      const t = $("#aqni");
-      aqAdopt(e.dataset.f, aqClN(t && t.value) || e.dataset.s);
+      const N = [...e.querySelectorAll("input.nm")].map((t) => aqClN(t.value) || t.placeholder);
+      aqAdopt(e.dataset.f, N.length > 1 ? N : N[0] || e.dataset.s);
     },
     aqnc: () => aqNameClose(),
   }));
