@@ -2207,6 +2207,7 @@ const AQ3 = (() => {
       Cp.aspect = w / h;
       const fov = (Cp.fov * Math.PI) / 180, larg = Math.max(sz.x, sz.z) * 1.3, haut = sz.y * 1.2;
       const dist = Math.max(haut / 0.7 / (2 * Math.tan(fov / 2)), larg / 0.72 / (2 * Math.tan(fov / 2) * Cp.aspect));
+      PV.k = h / dist; /* taille de l'animal à l'écran, à un facteur près */
       Cp.position.set(0, dist * 0.12, dist);
       Cp.lookAt(0, 0, 0);
       Cp.near = dist / 20;
@@ -2260,6 +2261,7 @@ const AQ3 = (() => {
       if (calme() && ++PV.n > 1) cancelAnimationFrame(PV.raf), (PV.raf = 0);
     };
     PV.raf = requestAnimationFrame(boucle);
+    PV.caler = () => (taille(), image(0));
     PV.toucher = () => {
       if (!PV || calme() || PV.joie > 0.5) return !1;
       PV.joie = 3;
@@ -2277,6 +2279,10 @@ const AQ3 = (() => {
     return !0;
   };
   A.toucherApercu = () => PV && PV.toucher && PV.toucher();
+  /* boîte agrandie ou réduite : redessiné tout de suite, sinon l'animal est étiré jusqu'à l'image suivante (v2125) */
+  A.apercuCaler = () => PV && PV.caler();
+  A.apercuTaille = () => (PV && PV.k) || 1;
+  A.apercuHauteur = () => (PV && PV.k ? (PV.sz.y * PV.k) / (2 * Math.tan((PV.Cp.fov * Math.PI) / 360)) : 0);
   A.finApercu = () => {
     if (!PV) return;
     const P = PV;

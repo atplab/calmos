@@ -25,6 +25,12 @@
   overflow: hidden;
   background: linear-gradient(180deg, var(--w1) 0%, var(--w2) 100%);
 }
+/* rien ne peut faire défiler ce cadre, pas même le champ qui se montre au clavier */
+@supports (overflow: clip) {
+  .aqadw {
+    overflow: clip;
+  }
+}
 /* fond basique d'aquarium : rayons doux + sable */
 .aqadr {
   position: absolute;
@@ -300,14 +306,9 @@
   background: radial-gradient(circle at 35% 30%, #fff 0 18%, #c6ecff 32%, #6fb8ea 78%);
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
 }
-/* écrans bas (tablette en paysage) : aquarium plus petit, la fiche défile */
-@media (max-height: 640px) {
-  .aqadv {
-    height: 38vh;
-  }
-  .aqadd {
-    font-size: 14px;
-  }
+/* écrans bas (tablette en paysage) : la fiche défile. Classe posée par fiche() et non @media : le clavier ne compte pas */
+.aqad.petit .aqadd {
+  font-size: 14px;
 }
 /* v1753 : nom latin à droite du nom */
 .aqadt {
@@ -338,6 +339,7 @@
   background: center bottom / cover no-repeat;
   opacity: 0;
   transition: opacity 0.4s;
+  will-change: opacity;
 }
 .aqadfd.on {
   opacity: 1;
@@ -350,7 +352,6 @@
   top: calc(64px + env(safe-area-inset-top, 0px));
   bottom: auto;
   height: calc(var(--st, 340px) - 76px - env(safe-area-inset-top, 0px));
-  transition: height 0.35s ease;
 }
 #aqnm.aqad .aqadp {
   position: absolute;
@@ -358,10 +359,46 @@
   right: 0;
   bottom: 0;
   margin: 0;
-  transition: top 0.35s ease;
 }
-body.calm #aqnm.aqad .aqadp,
-body.calm #aqnm.aqad .aqad3 {
+/* v2125 : la fiche ne change jamais de taille, ses morceaux glissent (adoption-v2.js, fiche). Chacun garde son calque du
+   début à la fin (règle de la v2085), sinon le téléphone montre des trous le temps de les redessiner. */
+.aqadm,
+.aqadft {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.aqadsc {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2px);
+  height: 100%;
+  background: #f6ecdc;
+  pointer-events: none;
+}
+#aqnm.aqad :is(.aqadp, .aqadsc, .aqadft, .aqadg, .aqad3, .aqad2, .aqadtk) {
+  will-change: transform;
+  transition: transform 0.3s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+#aqnm.aqad .aqadm {
+  will-change: opacity;
+  transition: opacity 0.18s 0.12s; /* revient quand le nom et les boutons sont repassés dessous */
+}
+#aqnm.aqad .aqadm.off {
+  transition: opacity 0.1s;
+}
+#aqnm.aqad .aqadft {
+  will-change: transform, opacity;
+  transition:
+    transform 0.3s cubic-bezier(0.3, 0.8, 0.3, 1),
+    opacity 0.18s;
+}
+#aqnm.aqad :is(.aqadm, .aqadft).off {
+  opacity: 0;
+  pointer-events: none;
+}
+body.calm #aqnm.aqad :is(.aqadp, .aqadsc, .aqadm, .aqadm.off, .aqadft, .aqadg, .aqad3, .aqad2, .aqadtk) {
   transition: none;
 }
 .aqadhb {
@@ -392,16 +429,6 @@ body.calm #aqnm.aqad .aqad3 {
 #aqnm.obs .aqadhb svg {
   transform: none;
 }
-#aqnm.obs .aqadd,
-#aqnm.obs .aqadc,
-#aqnm.obs .aqadn,
-#aqnm.obs .aqadi {
-  display: none;
-}
-#aqnm.obs .aqadg {
-  margin-top: 14px;
-  padding-top: 0;
-}
 .aqadtip {
   position: absolute;
   left: 50%;
@@ -416,10 +443,10 @@ body.calm #aqnm.aqad .aqad3 {
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s;
 }
 #aqnm.obs.a3 .aqadtip {
   opacity: 1;
+  transition: opacity 0.3s;
 }
 .aqadco {
   position: absolute;
@@ -454,10 +481,6 @@ body.calm #aqnm.aqad .aqad3 {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  transition: height 0.35s ease;
-}
-body.calm .aqadtk {
-  transition: none;
 }
 #aqnm .aqadtk.tank {
   background: none !important;
@@ -512,9 +535,6 @@ body.calm .aqadtk {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-#aqnm.obs .aqadpo {
-  display: none;
 }
 .aqadla:not(i) {
   font-size: 13px;

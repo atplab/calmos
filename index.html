@@ -46786,6 +46786,7 @@ Object.assign(LANGUES.en.mots, {
   "Aquarium : 50 nouvelles décorations, une de plus à chaque niveau de 1 à 50. Un xylophone où chaque coquillage joue sa note, un phare qui s’allume le soir, un appareil qui prend tes poissons en photo, un gramophone, un sous-marin, un théâtre d’ombres, une porte qui change de ciel, une station de lavage et un hamac pour tes poissons… Touche-les !": "Aquarium: 50 new decorations, one more at each level from 1 to 50. A xylophone where every shell plays its own note, a lighthouse that lights up in the evening, a camera that takes photos of your fish, a gramophone, a submarine, a shadow theater, a door that changes skies, a wash and a hammock for your fish… Tap them!",
   "Aquarium : les poissons prennent vie. Les cardinaux, les danios et les poissons-hachettes nagent en bancs, deux poissons jouent parfois à se poursuivre, d’autres se reposent près des plantes, fouillent au pied des rochers ou se blottissent dans l’anémone. Ils sont vifs le matin, plus calmes le soir et dorment la nuit, avec des reflets de lumière, des bulles et du sable qui se soulève.": "Aquarium: your fish come to life. Cardinals, danios and hatchetfish swim in schools, two fish sometimes play chase, others rest by the plants, poke around the rocks or snuggle into the anemone. They are lively in the morning, calmer in the evening and sleep at night, with glints of light, bubbles and sand that stirs.",
   "La clé de Zeni : les rangées à flèches ne se rechargent plus au bout, et le chemin des paliers défile sans morceaux manquants.": "Zeni’s Key: rows with arrows no longer reload at the end, and the level path scrolls with no missing pieces.",
+  "Aquarium : quand tu choisis le nom d’un poisson, la fiche glisse en douceur au-dessus du clavier, sans sauter ni se vider.": "Aquarium: when you choose a fish’s name, its card now glides smoothly above the keyboard, without jumping or going blank.",
   "Social : la page ne saute plus quand le clavier s’ouvre ou se ferme, et il reste ouvert après chaque message envoyé.": "Social: the page no longer jumps when the keyboard opens or closes, and it stays open after each message you send.",
   "Réglages : « Réinitialiser » repart vraiment de zéro, avec tes niveaux, tes aquariums et ton jardin. Tes achats restent, et tu peux garder tes amis, tes discussions et ton profil Social.": "Settings: “Reset” now really starts over, including your levels, aquariums and garden. Your purchases stay, and you can keep your friends, chats and Social profile.",
   "Mots croisés : quand tu trouves un mot, le curseur va tout seul au prochain mot à trouver, avec sa définition.": "Crosswords: when you find a word, the cursor moves on its own to the next word to find, with its clue.",
@@ -125578,7 +125579,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2124 · gs1377";
+const APPV = "v2125 · gs1378";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -131740,6 +131741,7 @@ window.CLAV = (() => {
     V = window.visualViewport,
     R = document.documentElement;
   let H = innerHeight, // hauteur sans clavier
+    L = innerWidth,
     fin = 0,
     tm = 0;
   const champ = () => {
@@ -131747,14 +131749,26 @@ window.CLAV = (() => {
     return !!a && (a.isContentEditable || "TEXTAREA" === a.tagName || ("INPUT" === a.tagName && !/^(button|checkbox|radio|range|color|file|submit|reset|image|hidden)$/i.test(a.type)));
   };
   const suivre = () => {
+    L !== innerWidth && ((L = innerWidth), (H = innerHeight)); // téléphone tourné : ce n'est pas le clavier
     (innerHeight > H || (!champ() && performance.now() >= fin)) && (H = innerHeight);
   };
   const bas = () => (suivre(), H - innerHeight > S || !V ? innerHeight : V.offsetTop + V.height);
   const ouvert = () => H - bas() > S && (champ() || performance.now() < fin);
+  /* v2125 : ce que le clavier a retiré à la page (0 s'il est fermé, ou si la page garde sa taille). Une fenêtre qui se
+     fige à innerHeight + perdu() ne change pas de taille, donc n'est pas redessinée. */
+  const perdu = () => (ouvert() ? Math.max(0, H - innerHeight) : 0);
+  /* range le clavier, puis appelle f quand la page a repris sa taille (tout de suite s'il est déjà fermé) */
+  const fermer = (f) => {
+    const t0 = performance.now(),
+      voir = () => (ouvert() && performance.now() - t0 < T ? setTimeout(voir, 40) : f());
+    ouvert() && champ() && document.activeElement.blur();
+    voir();
+  };
   /* Quand le clavier bouge, le téléphone montre un instant une bande vide sous la page : elle prend la couleur du bas de
      la page (tiroir des conversations ou sable de la barre) au lieu du bleu nuit de l'app. Dans l'application Android, la
      bande de l'ouverture est dessinée par le téléphone : CalmosEcran.fond, si cette version de l'application l'a. */
   const teinte = (e) => {
+    if (e.closest(".aqadp")) return "#f6ecdc"; // bas de la fiche d'adoption
     if ("crq" === e.id) return document.querySelector(".port.m-nuit") ? "#104b76" : "#125a8a";
     const b = document.elementFromPoint && document.elementFromPoint(innerWidth / 2, innerHeight - 3);
     return b && b.closest("#nav") ? "#f5be92" : "";
@@ -131787,7 +131801,7 @@ window.CLAV = (() => {
     !0,
   );
   addEventListener("resize", suivre);
-  return { bas, ouvert };
+  return { bas, ouvert, perdu, fermer };
 })();
 
 /* Synchro de compte, clés en plus (v2004, à sa demande « Corrige tout ») : tutoriels vus, progrès propres à
@@ -197475,6 +197489,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-24", "f", "🐟", "Aquarium : quand tu choisis le nom d’un poisson, la fiche glisse en douceur au-dessus du clavier, sans sauter ni se vider.", "Aquariums"],
     ["2026-12-24", "f", "🗝️", "Un achat payé qui tarde à arriver est maintenant livré tout seul, et Calmos te dit pourquoi il attend.", "Boutique"],
     ["2026-12-24", "n", "🎵", "Aide les poissons a sa musique : une pour chaque jeu, douce, avec de vrais instruments. Elle commence dès le lobby, et tu peux aussi l’écouter dans le lecteur de musique.", "Jeux"],
     ["2026-12-24", "n", "👒", "Ton Zeni peut porter plusieurs choses à la fois : un chapeau, quelque chose sur le visage, au cou, sur le corps et dans le dos, et un objet dans chaque main.", "Zeni"],
@@ -232054,6 +232069,7 @@ const AQ3 = (() => {
       Cp.aspect = w / h;
       const fov = (Cp.fov * Math.PI) / 180, larg = Math.max(sz.x, sz.z) * 1.3, haut = sz.y * 1.2;
       const dist = Math.max(haut / 0.7 / (2 * Math.tan(fov / 2)), larg / 0.72 / (2 * Math.tan(fov / 2) * Cp.aspect));
+      PV.k = h / dist; /* taille de l'animal à l'écran, à un facteur près */
       Cp.position.set(0, dist * 0.12, dist);
       Cp.lookAt(0, 0, 0);
       Cp.near = dist / 20;
@@ -232107,6 +232123,7 @@ const AQ3 = (() => {
       if (calme() && ++PV.n > 1) cancelAnimationFrame(PV.raf), (PV.raf = 0);
     };
     PV.raf = requestAnimationFrame(boucle);
+    PV.caler = () => (taille(), image(0));
     PV.toucher = () => {
       if (!PV || calme() || PV.joie > 0.5) return !1;
       PV.joie = 3;
@@ -232124,6 +232141,10 @@ const AQ3 = (() => {
     return !0;
   };
   A.toucherApercu = () => PV && PV.toucher && PV.toucher();
+  /* boîte agrandie ou réduite : redessiné tout de suite, sinon l'animal est étiré jusqu'à l'image suivante (v2125) */
+  A.apercuCaler = () => PV && PV.caler();
+  A.apercuTaille = () => (PV && PV.k) || 1;
+  A.apercuHauteur = () => (PV && PV.k ? (PV.sz.y * PV.k) / (2 * Math.tan((PV.Cp.fov * Math.PI) / 360)) : 0);
   A.finApercu = () => {
     if (!PV) return;
     const P = PV;
@@ -262909,6 +262930,12 @@ window.AQDECOTXT = {
   overflow: hidden;
   background: linear-gradient(180deg, var(--w1) 0%, var(--w2) 100%);
 }
+/* rien ne peut faire défiler ce cadre, pas même le champ qui se montre au clavier */
+@supports (overflow: clip) {
+  .aqadw {
+    overflow: clip;
+  }
+}
 /* fond basique d'aquarium : rayons doux + sable */
 .aqadr {
   position: absolute;
@@ -263184,14 +263211,9 @@ window.AQDECOTXT = {
   background: radial-gradient(circle at 35% 30%, #fff 0 18%, #c6ecff 32%, #6fb8ea 78%);
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
 }
-/* écrans bas (tablette en paysage) : aquarium plus petit, la fiche défile */
-@media (max-height: 640px) {
-  .aqadv {
-    height: 38vh;
-  }
-  .aqadd {
-    font-size: 14px;
-  }
+/* écrans bas (tablette en paysage) : la fiche défile. Classe posée par fiche() et non @media : le clavier ne compte pas */
+.aqad.petit .aqadd {
+  font-size: 14px;
 }
 /* v1753 : nom latin à droite du nom */
 .aqadt {
@@ -263222,6 +263244,7 @@ window.AQDECOTXT = {
   background: center bottom / cover no-repeat;
   opacity: 0;
   transition: opacity 0.4s;
+  will-change: opacity;
 }
 .aqadfd.on {
   opacity: 1;
@@ -263234,7 +263257,6 @@ window.AQDECOTXT = {
   top: calc(64px + env(safe-area-inset-top, 0px));
   bottom: auto;
   height: calc(var(--st, 340px) - 76px - env(safe-area-inset-top, 0px));
-  transition: height 0.35s ease;
 }
 #aqnm.aqad .aqadp {
   position: absolute;
@@ -263242,10 +263264,46 @@ window.AQDECOTXT = {
   right: 0;
   bottom: 0;
   margin: 0;
-  transition: top 0.35s ease;
 }
-body.calm #aqnm.aqad .aqadp,
-body.calm #aqnm.aqad .aqad3 {
+/* v2125 : la fiche ne change jamais de taille, ses morceaux glissent (adoption-v2.js, fiche). Chacun garde son calque du
+   début à la fin (règle de la v2085), sinon le téléphone montre des trous le temps de les redessiner. */
+.aqadm,
+.aqadft {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.aqadsc {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2px);
+  height: 100%;
+  background: #f6ecdc;
+  pointer-events: none;
+}
+#aqnm.aqad :is(.aqadp, .aqadsc, .aqadft, .aqadg, .aqad3, .aqad2, .aqadtk) {
+  will-change: transform;
+  transition: transform 0.3s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+#aqnm.aqad .aqadm {
+  will-change: opacity;
+  transition: opacity 0.18s 0.12s; /* revient quand le nom et les boutons sont repassés dessous */
+}
+#aqnm.aqad .aqadm.off {
+  transition: opacity 0.1s;
+}
+#aqnm.aqad .aqadft {
+  will-change: transform, opacity;
+  transition:
+    transform 0.3s cubic-bezier(0.3, 0.8, 0.3, 1),
+    opacity 0.18s;
+}
+#aqnm.aqad :is(.aqadm, .aqadft).off {
+  opacity: 0;
+  pointer-events: none;
+}
+body.calm #aqnm.aqad :is(.aqadp, .aqadsc, .aqadm, .aqadm.off, .aqadft, .aqadg, .aqad3, .aqad2, .aqadtk) {
   transition: none;
 }
 .aqadhb {
@@ -263276,16 +263334,6 @@ body.calm #aqnm.aqad .aqad3 {
 #aqnm.obs .aqadhb svg {
   transform: none;
 }
-#aqnm.obs .aqadd,
-#aqnm.obs .aqadc,
-#aqnm.obs .aqadn,
-#aqnm.obs .aqadi {
-  display: none;
-}
-#aqnm.obs .aqadg {
-  margin-top: 14px;
-  padding-top: 0;
-}
 .aqadtip {
   position: absolute;
   left: 50%;
@@ -263300,10 +263348,10 @@ body.calm #aqnm.aqad .aqad3 {
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s;
 }
 #aqnm.obs.a3 .aqadtip {
   opacity: 1;
+  transition: opacity 0.3s;
 }
 .aqadco {
   position: absolute;
@@ -263338,10 +263386,6 @@ body.calm #aqnm.aqad .aqad3 {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  transition: height 0.35s ease;
-}
-body.calm .aqadtk {
-  transition: none;
 }
 #aqnm .aqadtk.tank {
   background: none !important;
@@ -263397,9 +263441,6 @@ body.calm .aqadtk {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#aqnm.obs .aqadpo {
-  display: none;
-}
 .aqadla:not(i) {
   font-size: 13px;
   font-weight: 800;
@@ -263426,6 +263467,7 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
   const fr = (n) => Number(n || 0).toLocaleString("fr-FR");
   const _close = aqNameClose;
   aqNameClose = function () {
+    figerDessous(0);
     typeof AQ3 !== "undefined" && AQ3.finApercu && AQ3.finApercu();
     return _close.apply(this, arguments);
   };
@@ -263471,7 +263513,7 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
       `<div class="aqadg"><button class="aqadc0" data-a="aqnc">Annuler</button><button class="aqady" data-a="aqny">Adopter · ${fr(e.p)} ${BUL}</button></div></div></div>`;
     app.appendChild(o);
     o.addEventListener("click", (x) => {
-      x.target === o && aqNameClose();
+      x.target === o && act.aqnc();
     });
     o.addEventListener("keydown", (x) => {
       "Escape" === x.key
@@ -263522,22 +263564,110 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     if (!window.AQMES || !AQMES.vignette) return;
     FD[v] ? poser() : setTimeout(poser, 60); /* la 1re peinture du thème (~0,3 s) après l'apparition de la fiche */
   }
-  /* fiche baissée (B2) : on observe l'animal en grand ; poignée = toucher ou glisser */
+  /* fiche baissée (B2) : on observe l'animal en grand ; poignée = toucher ou glisser.
+     v2125 (vidéo du 24 déc. : la fiche se vidait et sautait avec le clavier) : la fiche a trois positions, normale, baissée
+     et au-dessus du clavier, et elle passe de l'une à l'autre en glissant (transform), sans jamais changer de taille. Ses
+     morceaux gardent chacun leur calque : panneau, textes (.aqadm), nom à choisir (.aqadft), boutons (.aqadg) et suite du
+     fond sous le panneau (.aqadsc). Avant, le clavier raccourcissait tout l'écran et le téléphone montrait des trous le
+     temps de le redessiner. Pendant ce temps, la boutique et le bassin, cachés dessous, sont figés eux aussi. */
+  const BAS = 17; /* espace sous les boutons, ombre comprise, au-dessus du clavier */
+  const figer = (el, h) => el && ((el.style.height = h ? h + "px" : ""), (el.style.bottom = h ? "auto" : ""));
+  function figerDessous(H) {
+    figer($(".aqfs"), H);
+    const sh = $("#aqsh.bq2");
+    sh && (sh.style.height = H ? H * 0.82 + "px" : ""); /* 82vh (boutique-v2.css) */
+  }
   function fiche(o) {
     const W = o.querySelector(".aqadw"), P = o.querySelector(".aqadp"), b = o.querySelector(".aqadhb");
-    const haut = () => Math.min(innerHeight * 0.46, 400) - 30;
-    const bas = () => {
-      /* hauteur repliée : poignée, nom, lieu, boutons */
-      const g = P.querySelector(".aqadg"), l = P.querySelector(".aqadl") || P.querySelector(".aqadt");
-      const pb = parseFloat(getComputedStyle(P).paddingBottom) || 20;
-      return W.clientHeight - (l.offsetTop + l.offsetHeight + 14 + g.offsetHeight + pb);
+    const G = P.querySelector(".aqadg"), l = P.querySelector(".aqadl") || P.querySelector(".aqadt");
+    const bloc = (c, q) => {
+      const d = document.createElement("div");
+      d.className = c;
+      d.append(...[...P.children].filter((x) => x.matches(q)));
+      G.before(d);
+      return d;
+    };
+    const M = bloc("aqadm", ".aqadd,.aqadc,.aqadpo"), F = bloc("aqadft", ".aqadn,.aqadi");
+    const S = document.createElement("i");
+    S.className = "aqadsc";
+    S.setAttribute("aria-hidden", "true");
+    W.appendChild(S);
+    const monter = (y, ...L) => L.forEach((x) => (x.style.transform = y ? `translateY(${Math.round(y)}px)` : ""));
+    /* l'animal, la plante ou la décoration : la boîte affichée, puis le centre et la taille de son dessin */
+    const boite = () => [...o.querySelectorAll(".aqad3,.aqad2,.aqadtk")].find((x) => x.offsetHeight);
+    const voir = (B) => {
+      const c = B.matches("canvas"), r = (c ? B : B.querySelector("svg") || B).getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, k: c ? (AQ3.apercuTaille() * r.height) / B.offsetHeight : r.height };
+    };
+    let st = 0, pb = 20;
+    const poser = () => {
+      const K = window.CLAV, perdu = K ? K.perdu() : 0, H = innerHeight + perdu, obs = o.classList.contains("obs");
+      const clavier = !obs && !!K && K.ouvert() && F.contains(document.activeElement);
+      figer(o, perdu && H);
+      figerDessous(perdu && H);
+      o.classList.toggle("petit", H <= 640);
+      /* marge de la barre du téléphone : elle disparaît avec le clavier, la fiche garde la sienne */
+      P.style.paddingBottom = perdu ? pb + "px" : "";
+      perdu || (pb = parseFloat(getComputedStyle(P).paddingBottom) || 20);
+      const n = Math.round(Math.min(H * 0.46, 400) - 30);
+      n !== st && (P.style.top = (st = n) + "px");
+      const bt = P.clientTop, tete = l.offsetTop + l.offsetHeight, hF = F.offsetHeight, hG = G.offsetHeight;
+      let p = 0, f = 0, g = 0, cache = obs;
+      if (obs) {
+        /* hauteur repliée : poignée, nom, lieu, boutons */
+        g = tete - 2 - G.offsetTop;
+        p = H - (st + bt + tete - 2 + hG + pb);
+      } else if (clavier) {
+        const V = K.bas(), libre = V - st - bt;
+        if (F.offsetTop + hF + hG + BAS <= libre) g = Math.min(0, Math.max(F.offsetTop + hF, libre - BAS - hG) - G.offsetTop);
+        else {
+          /* pas la place pour tout : les textes s'effacent, le nom et les boutons viennent sous le titre */
+          cache = !0;
+          f = tete - F.offsetTop;
+          g = tete + hF - G.offsetTop;
+          p = Math.min(0, libre - tete - (V < hF + hG + 60 ? hF + 10 : hF + hG + BAS));
+        }
+      }
+      (obs || clavier) && P.scrollTop && (P.scrollTop = 0);
+      monter(p, P, S);
+      monter(f, F);
+      monter(g, G);
+      M.classList.toggle("off", cache);
+      F.classList.toggle("off", obs);
+      F.inert = obs;
+      /* l'animal : boîte plus grande quand la fiche est baissée ; seulement déplacé et réduit au-dessus du clavier */
+      const B = boite(), s1 = st + (obs ? p : 0);
+      let tr = "";
+      if (B && clavier && p) {
+        const haut = B.offsetTop - 8, place = st + p - 8 - haut, h = B.offsetHeight, d = B.querySelector("svg");
+        const hd = (d ? d.clientHeight : AQ3.apercuHauteur()) || h * 0.55; /* hauteur du dessin, sans le vide autour */
+        tr = `translateY(${Math.round(haut + place / 2 - B.offsetTop - h / 2)}px) scale(${Math.max(0.5, Math.min(1, place / (hd * 1.3))).toFixed(3)})`;
+      }
+      if (+o.dataset.st === s1 || !B) {
+        o.style.setProperty("--st", s1 + "px");
+        o.dataset.st = s1;
+        B && (B.style.transform = tr);
+        return;
+      }
+      const v0 = o.dataset.st ? voir(B) : null;
+      B._an && B._an.cancel();
+      B.style.transition = "none";
+      o.style.setProperty("--st", s1 + "px");
+      o.dataset.st = s1;
+      B.style.transform = tr;
+      B._caler && B._caler();
+      v0 && B.matches("canvas") && AQ3.apercuCaler();
+      const v1 = voir(B);
+      B.style.transition = "";
+      if (!v0 || document.body.classList.contains("calm") || !B.animate) return;
+      /* la boîte a sa taille finale dès la première image ; le dessin part de sa place d'avant et glisse vers la nouvelle */
+      const r = B.getBoundingClientRect(), k = v0.k / v1.k || 1, X = r.left + r.width / 2, Y = r.top + r.height / 2;
+      B._an = B.animate([{ transform: `translate(${v0.x - X - k * (v1.x - X)}px,${v0.y - Y - k * (v1.y - Y)}px) scale(${k})` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.3,.8,.3,1)" });
     };
     const placer = (obs) => {
       o.classList.toggle("obs", obs);
       b.setAttribute("aria-label", obs ? "Remonter la fiche" : "Baisser la fiche pour observer");
-      const t = obs ? bas() : haut();
-      P.style.top = Math.round(t) + "px";
-      o.style.setProperty("--st", Math.round(t) + "px");
+      poser();
     };
     placer(!1);
     b.addEventListener("click", () => {
@@ -263556,9 +263686,26 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
       }
     });
     ["pointerup", "pointercancel"].forEach((k) => b.addEventListener(k, () => (y0 = null)));
-    const rs = () => (o.isConnected ? placer(o.classList.contains("obs")) : removeEventListener("resize", rs));
-    addEventListener("resize", rs);
+    const ou = [window, window.visualViewport].filter(Boolean);
+    const rs = () => (o.isConnected ? poser() : ou.forEach((x) => x.removeEventListener("resize", rs)));
+    ou.forEach((x) => x.addEventListener("resize", rs));
+    ou[1] && ou[1].addEventListener("scroll", () => o.isConnected && CLAV.ouvert() && poser()); /* site web : la page remonte sous le clavier */
   }
+  /* boutons touchés pendant que le clavier est ouvert : il se range d'abord, puis la fiche se ferme. Sinon l'aquarium et la
+     barre de navigation s'affichaient un instant dans la moitié du haut. */
+  const apres = (f) =>
+    function () {
+      const o = $("#aqnm"), t = this, a = arguments;
+      if (!o || !window.CLAV || !CLAV.ouvert()) return f.apply(t, a);
+      if (o._ferme) return;
+      o._ferme = 1;
+      CLAV.fermer(() => {
+        o._ferme = 0;
+        o.isConnected && f.apply(t, a);
+      });
+    };
+  act.aqny = apres(act.aqny);
+  act.aqnc = apres(act.aqnc);
   /* ---------- fiche d'achat d'une décoration (mêmes fiche et fiche baissée que les poissons) ---------- */
   const THN = {
     lagon: ["a", "du Lagon", "Lagon"],
@@ -263625,6 +263772,7 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     /* taille du dessin calculée ici (sans container queries : Firefox ne rejouait pas les animations du toucher) */
     const tk2 = o.querySelector(".aqadtk"), ar = d.ar || 1;
     const taille = () => (sv.style.height = Math.max(40, Math.min(tk2.clientHeight * 0.86, (tk2.clientWidth * 0.88) / ar)) + "px");
+    tk2._caler = taille;
     "ResizeObserver" in window ? new ResizeObserver(taille).observe(tk2) : addEventListener("resize", taille);
     taille();
     /* toute la zone de l'aquarium répond (les décors ne captent le doigt que sur leurs formes peintes) */
