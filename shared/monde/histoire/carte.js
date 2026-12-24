@@ -503,10 +503,11 @@ function sSky() {
   const e = $("#stg");
   if (!e) return;
   const t = aqSky(),
-    v = t.s.toFixed(3);
+    v = t.s.toFixed(3),
+    g = skyFond(t.s);
   // seulement ce qui change : chaque écriture sur body ou #stg refait le style des ~8 600 éléments de la carte
   (e.style.getPropertyValue("--sun") !== v && e.style.setProperty("--sun", v),
-    document.body.style.getPropertyValue("--gs") !== v && document.body.style.setProperty("--gs", v),
+    document.body.style.getPropertyValue("--gs") !== g && document.body.style.setProperty("--gs", g),
     e.dataset.ph !== t.ph && (e.dataset.ph = t.ph));
   // carte laissée vide (data-lz) parce qu'elle ne se voyait pas : remplie quand l'heure la rend visible
   let f = 0;

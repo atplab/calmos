@@ -50,6 +50,20 @@ const XSKY = [
   ["#f1f1f9", "#e1e3f4"],
   ["#f5f2f7", "#e4e6f5"],
 ];
+/* Encre de jour des textes posés sur le ciel : les derniers chapitres ont un ciel plus foncé, il faut une encre plus foncée
+   pour rester lisible (4,5 au moins, --iko = onglets pas choisis). */
+const skLum = (c) => 0.2126 * skS2L(c[0]) + 0.7152 * skS2L(c[1]) + 0.0722 * skS2L(c[2]);
+const skEncre = (fonds, encres, op) => {
+  const lit = (e) =>
+    Math.min(
+      ...fonds.map((f) => {
+        const L = skLum(f),
+          M = skLum(skRGB(e).map((x, i) => x * op + f[i] * (1 - op)));
+        return (Math.max(L, M) + 0.05) / (Math.min(L, M) + 0.05);
+      }),
+    );
+  return encres.find((e) => lit(e) >= 4.5) || encres[encres.length - 1];
+};
 let SKC = -1;
 function skyChap(e) {
   let t = 0,
@@ -67,7 +81,16 @@ function skyChap(e) {
     r = skRGB(a ? XSKY[n][0] : SKD[Math.min(o + 1, i)]),
     l = skRGB(a ? XSKY[n][1] : SKD[o]),
     c = document.body,
-    d = { "--sk-t": skHEX(r), "--sk-b": skHEX(l), "--dk-t": skHEX(skDark(r)), "--dk-b": skHEX(skDark(l)) };
+    f = Math.min(skLum(r), skLum(l)) < 0.42,
+    d = {
+      "--sk-t": skHEX(r),
+      "--sk-b": skHEX(l),
+      "--dk-t": skHEX(skDark(r)),
+      "--dk-b": skHEX(skDark(l)),
+      "--iko": f ? "0.95" : "0.78",
+      "--ikd": skEncre([r, l], ["#2c286b", "#1c1850", "#100d33", "#070518"], f ? 0.95 : 0.78),
+      "--ikd2": skEncre([r, l], ["#54509c", "#3f3a86", "#2f2a72", "#1c1850", "#100d33"], 1),
+    };
   e && (c.style.transition = "none");
   for (const e in d) c.style.setProperty(e, d[e]);
   e && (getComputedStyle(c).backgroundColor, (c.style.transition = ""));

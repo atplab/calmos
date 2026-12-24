@@ -46,6 +46,7 @@ window.CLAV = (() => {
     return b && b.closest("#nav") ? ("n" === document.body.dataset.tx ? "#072357" : "#0a4767") : "";
   };
   const peindre = (c, dessous) => {
+    if (true === window.__artf) return; // dans l'artifact, le lecteur reprend cette couleur pour sa barre du haut
     R.style.backgroundColor = c;
     try {
       const P = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.CalmosEcran,

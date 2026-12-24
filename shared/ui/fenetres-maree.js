@@ -95,31 +95,61 @@ const FEN = (() => {
     document.documentElement.classList.add("fnon"); // la page cachée derrière se repose
     qui = e;
     nuit = document.body.dataset.tx;
-    k === "code" && caler(e);
+    (k === "code" || k === "age") && caler(e);
   }
-  /* Code multijoueur : le clavier s'ouvre dessus. La fenêtre et l'eau sont mesurées avant lui, en pixels, et tout est rangé
-     dès l'ouverture dans la moitié haute de l'écran : rien ne bouge quand le clavier monte ou descend. Un clavier plus haut
-     que prévu (CLAV, clavier-ecran.js) : le titre laisse sa place (.mini). .bas : écran couché, boutons à côté des cases. */
+  /* Code multijoueur et âge : on y tape du texte, donc le clavier s'ouvre dessus et raccourcit la page. L'eau est mesurée
+     avant lui, en pixels, et rien ne dépend plus de la hauteur de la page : ni l'eau, ni le ciel, ni le voile ne bougent ou ne
+     sont redessinés quand le clavier monte ou descend. La fenêtre du code garde aussi sa hauteur : elle est rangée dès
+     l'ouverture dans la moitié haute ; celle de l'âge défile au-dessus du clavier. Un clavier plus haut que prévu (CLAV,
+     clavier-ecran.js) : le titre du code laisse sa place (.mini). .bas : écran couché, boutons à côté des cases. */
   let place = null;
   const mesurer = () => ({ w: innerWidth, h: innerHeight + CLAV.perdu() });
+  const px = (x, n, v) => x.style.getPropertyValue(n) !== v + "px" && x.style.setProperty(n, v + "px");
   function caler(e) {
-    const { w, h } = place,
-      bas = w > h && h < 700;
+    const { w, h } = place;
+    if (e.matches(".fw-age")) {
+      const y = h <= 560 ? 84 : Math.round(Math.min(178, h * 0.24));
+      px(e, "--y", y);
+      px(mer, "--y", y);
+      px(mer, "--h", h);
+      return mer.classList.toggle("court", h <= 560);
+    }
+    const bas = w > h && h < 700;
     e.classList.toggle("bas", bas);
     [e, mer].forEach((x) => {
-      if (!x) return;
-      x.style.setProperty("--y", (h < 480 ? 12 : bas ? 30 : h < 900 ? 44 : 92) + "px");
-      x.style.setProperty("--h", h + "px");
+      px(x, "--y", h < 480 ? 12 : bas ? 30 : h < 900 ? 44 : 92);
+      px(x, "--h", h);
     });
   }
-  function clavier() {
-    const e = qui;
-    if (!e || !e.matches(".fw-code")) return;
-    if (Math.abs(innerWidth - place.w) >= 60) {
-      place = mesurer(); // l'écran a tourné
-      e.classList.remove("mini");
-      return caler(e);
+  let large = innerWidth,
+    tm = 0;
+  /* La hauteur seule a changé : le clavier, le plus souvent, parfois en plusieurs fois. On attend que ce soit fini, et on ne
+     mesure de nouveau l'âge et Social que si ce n'était pas lui (fenêtre d'ordinateur agrandie, par exemple). */
+  function apres() {
+    const a = document.activeElement;
+    if (CLAV.ouvert() || (a && a.matches("input, textarea"))) return;
+    fcs && mesurerSocial();
+    if (qui && qui.matches(".fw-age")) {
+      place = mesurer();
+      caler(qui);
     }
+  }
+  function clavier() {
+    const e = qui,
+      code = e && e.matches(".fw-code");
+    clearTimeout(tm);
+    if (fcs || (e && e.matches(".fw-age"))) tm = setTimeout(apres, 700);
+    if (Math.abs(innerWidth - large) >= 60) {
+      large = innerWidth; // l'écran a tourné
+      fcs && mesurerSocial();
+      if (e && e.matches(".fw-code, .fw-age")) {
+        place = mesurer();
+        e.classList.remove("mini");
+        caler(e);
+      }
+      return;
+    }
+    if (!code) return;
     const b = e.querySelector("#rmno");
     if (!CLAV.ouvert()) return e.classList.remove("mini");
     b && !e.matches(".mini, .bas") && e.classList.toggle("mini", b.getBoundingClientRect().bottom > CLAV.bas());
@@ -137,7 +167,7 @@ const FEN = (() => {
     e.classList.add("fenw", "fw-" + k);
     bande(e);
     retarder(e);
-    k === "code" && (place = mesurer());
+    (k === "code" || k === "age") && (place = mesurer());
     /* une seule ardoise à lire : on y range les lignes telles quelles */
     const lignes =
       k === "regles"
@@ -166,6 +196,14 @@ const FEN = (() => {
 
   /* ---------- Social sans connexion : la même eau en pleine page, deux poissons se retrouvent ---------- */
   let fcs = null;
+  /* en pixels, sans compter le clavier (celui de la fenêtre de connexion s'ouvre par-dessus) */
+  function mesurerSocial() {
+    const h = innerHeight + CLAV.perdu(),
+      b = document.body;
+    px(fcs, "--h", h);
+    px(b, "--fst", Math.round(Math.min(h * 0.39, h - 430)));
+    b.dataset.fcs !== (h <= 560 ? "court" : "1") && (b.dataset.fcs = h <= 560 ? "court" : "1");
+  }
   function social() {
     const oui = !!document.querySelector('#soc .pt-att [data-a="fbIn"]'),
       n = document.body.dataset.tx;
@@ -174,6 +212,7 @@ const FEN = (() => {
         fcs.remove();
         fcs = null;
         delete document.body.dataset.fcs;
+        document.body.style.removeProperty("--fst");
       }
       return;
     }
@@ -185,7 +224,7 @@ const FEN = (() => {
     fcs.setAttribute("aria-hidden", "true");
     fcs.innerHTML = `${MAR.rayons()}<div class="fcs-p"><div>${poisson("clown")}</div><div>${poisson("chirurgien", 1)}</div><div>${MAR.bulle(24)}</div><div>${MAR.bulle(16)}</div><div>${MAR.bulle(10)}</div></div><div class="fcs-f">${MAR.fond()}</div>`;
     document.body.insertBefore(fcs, document.body.firstChild);
-    document.body.dataset.fcs = "1";
+    mesurerSocial();
   }
 
   addEventListener("DOMContentLoaded", () => {

@@ -167,12 +167,19 @@ body {
     color-mix(in srgb, var(--sk-t) 94%, transparent) calc(var(--gs, 1) * 100%),
     rgba(26, 43, 70, 0.94)
   );
-  --ink: color-mix(in srgb, #2c286b calc(var(--gs, 1) * 100%), #f2f0fa);
-  --ink2: color-mix(in srgb, #54509c calc(var(--gs, 1) * 100%), #c9cbe6);
-  --soft: color-mix(in srgb, #e8e9f8 calc(var(--gs, 1) * 100%), #c9cbe6);
-  --tsh: color-mix(in srgb, rgba(255, 255, 255, 0.75) calc(var(--gs, 1) * 100%), rgba(10, 20, 50, 0.75));
+  /* textes : de jour ou de nuit, jamais entre les deux. --ikd, --ikd2 : plus foncés quand le ciel du chapitre l'est (ciel.js) */
+  --ink: var(--ikd, #2c286b);
+  --ink2: var(--ikd2, #54509c);
+  --soft: #e8e9f8;
+  --tsh: rgba(255, 255, 255, 0.75);
   --gts: color-mix(in srgb, rgba(28, 26, 96, 0.85) calc(var(--gs, 1) * 100%), rgba(0, 0, 0, 0));
   --gts2: color-mix(in srgb, rgba(28, 26, 96, 0.42) calc(var(--gs, 1) * 100%), rgba(0, 0, 0, 0));
+}
+body[data-tx="n"] {
+  --ink: #f2f0fa;
+  --ink2: #c9cbe6;
+  --soft: #c9cbe6;
+  --tsh: rgba(10, 20, 50, 0.75);
 }
 .pg-maze .m,
 .pg-maze .note,
@@ -231,7 +238,7 @@ h2.s {
   opacity: calc(0.4 + 0.6 * var(--gs, 1));
 }
 .xt {
-  color: color-mix(in srgb, #1f6e48 calc(var(--gs, 1) * 100%), #9ff0bd);
+  color: color-mix(in srgb, #1f6e48 clamp(0%, calc((var(--gs, 1) - 0.5) * 1000%), 100%), #9ff0bd);
   text-shadow: none;
 }
 body[data-tx="d"] {

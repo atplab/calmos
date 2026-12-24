@@ -3643,7 +3643,7 @@ body.g #pat {
     rgba(255, 255, 255, 0.6) calc(var(--gs, 1) * 100%),
     rgba(255, 255, 255, 0.18)
   );
-  color: color-mix(in srgb, #2b3a86 calc(var(--gs, 1) * 100%), color-mix(in srgb, var(--a) 50%, #fff));
+  color: color-mix(in srgb, #2b3a86 clamp(0%, calc((var(--gs, 1) - 0.5) * 1000%), 100%), color-mix(in srgb, var(--a) 50%, #fff));
 }
 .cl.g:not(.on) {
   opacity: 0.8;
@@ -9189,7 +9189,7 @@ body:is(:has(.m3), .seabg) .skh {
 .hf {
   --hc1: color-mix(in srgb, #f3efff calc(var(--gs, 1) * 100%), #222a66);
   --hc2: color-mix(in srgb, #ddd6f8 calc(var(--gs, 1) * 100%), #12163f);
-  --hfg: color-mix(in srgb, #2c286b calc(var(--gs, 1) * 100%), #fff);
+  --hfg: color-mix(in srgb, #2c286b clamp(0%, calc((var(--gs, 1) - 0.5) * 1000%), 100%), #fff);
   --hbd: color-mix(in srgb, rgba(70, 60, 150, 0.28) calc(var(--gs, 1) * 100%), rgba(255, 255, 255, 0.2));
   --hpl: color-mix(in srgb, rgba(255, 255, 255, 0.7) calc(var(--gs, 1) * 100%), rgba(255, 255, 255, 0.1));
 }
@@ -20480,12 +20480,19 @@ body {
     color-mix(in srgb, var(--sk-t) 94%, transparent) calc(var(--gs, 1) * 100%),
     rgba(26, 43, 70, 0.94)
   );
-  --ink: color-mix(in srgb, #2c286b calc(var(--gs, 1) * 100%), #f2f0fa);
-  --ink2: color-mix(in srgb, #54509c calc(var(--gs, 1) * 100%), #c9cbe6);
-  --soft: color-mix(in srgb, #e8e9f8 calc(var(--gs, 1) * 100%), #c9cbe6);
-  --tsh: color-mix(in srgb, rgba(255, 255, 255, 0.75) calc(var(--gs, 1) * 100%), rgba(10, 20, 50, 0.75));
+  /* textes : de jour ou de nuit, jamais entre les deux. --ikd, --ikd2 : plus foncés quand le ciel du chapitre l'est (ciel.js) */
+  --ink: var(--ikd, #2c286b);
+  --ink2: var(--ikd2, #54509c);
+  --soft: #e8e9f8;
+  --tsh: rgba(255, 255, 255, 0.75);
   --gts: color-mix(in srgb, rgba(28, 26, 96, 0.85) calc(var(--gs, 1) * 100%), rgba(0, 0, 0, 0));
   --gts2: color-mix(in srgb, rgba(28, 26, 96, 0.42) calc(var(--gs, 1) * 100%), rgba(0, 0, 0, 0));
+}
+body[data-tx="n"] {
+  --ink: #f2f0fa;
+  --ink2: #c9cbe6;
+  --soft: #c9cbe6;
+  --tsh: rgba(10, 20, 50, 0.75);
 }
 .pg-maze .m,
 .pg-maze .note,
@@ -20544,7 +20551,7 @@ h2.s {
   opacity: calc(0.4 + 0.6 * var(--gs, 1));
 }
 .xt {
-  color: color-mix(in srgb, #1f6e48 calc(var(--gs, 1) * 100%), #9ff0bd);
+  color: color-mix(in srgb, #1f6e48 clamp(0%, calc((var(--gs, 1) - 0.5) * 1000%), 100%), #9ff0bd);
   text-shadow: none;
 }
 body[data-tx="d"] {
@@ -34632,7 +34639,7 @@ body.gpon .gpf {
   margin-bottom: -1px;
   background: none;
   color: var(--ink, #fff);
-  opacity: 0.78;
+  opacity: var(--iko, 0.78);
   font: 600 16px system-ui;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -37598,7 +37605,10 @@ nbDessous();
     placer();
     veiller();
   }).observe(n, { attributes: !0, attributeFilter: ["class", "hidden"], subtree: !0 });
+  let large = innerWidth;
   addEventListener("resize", () => {
+    if (innerWidth === large) return; // le clavier ne change que la hauteur
+    large = innerWidth;
     vu = -1;
     placer();
   });
@@ -47337,6 +47347,7 @@ Object.assign(LANGUES.en.mots, {
   "Cette action est définitive.": "This can’t be undone.",
   "Revoir le tutoriel": "Replay the tutorial",
   "Règles, bienvenue et autres fenêtres : la marée monte aussi derrière elles, et leurs textes se lisent sur un fond plein.": "Rules, welcome and other windows: the tide rises behind them too, and their text sits on a solid background.",
+  "En fin de journée et tôt le matin, les textes restent faciles à lire sur toutes les pages.": "Late in the day and early in the morning, text stays easy to read on every page.",
 });
 
 /* Anglais : noms des jeux inventés en français (v1967, à sa demande). Ajoutés au dictionnaire et remplacés dans
@@ -122484,10 +122495,11 @@ function sSky() {
   const e = $("#stg");
   if (!e) return;
   const t = aqSky(),
-    v = t.s.toFixed(3);
+    v = t.s.toFixed(3),
+    g = skyFond(t.s);
   // seulement ce qui change : chaque écriture sur body ou #stg refait le style des ~8 600 éléments de la carte
   (e.style.getPropertyValue("--sun") !== v && e.style.setProperty("--sun", v),
-    document.body.style.getPropertyValue("--gs") !== v && document.body.style.setProperty("--gs", v),
+    document.body.style.getPropertyValue("--gs") !== g && document.body.style.setProperty("--gs", g),
     e.dataset.ph !== t.ph && (e.dataset.ph = t.ph));
   // carte laissée vide (data-lz) parce qu'elle ne se voyait pas : remplie quand l'heure la rend visible
   let f = 0;
@@ -125555,6 +125567,20 @@ const XSKY = [
   ["#f1f1f9", "#e1e3f4"],
   ["#f5f2f7", "#e4e6f5"],
 ];
+/* Encre de jour des textes posés sur le ciel : les derniers chapitres ont un ciel plus foncé, il faut une encre plus foncée
+   pour rester lisible (4,5 au moins, --iko = onglets pas choisis). */
+const skLum = (c) => 0.2126 * skS2L(c[0]) + 0.7152 * skS2L(c[1]) + 0.0722 * skS2L(c[2]);
+const skEncre = (fonds, encres, op) => {
+  const lit = (e) =>
+    Math.min(
+      ...fonds.map((f) => {
+        const L = skLum(f),
+          M = skLum(skRGB(e).map((x, i) => x * op + f[i] * (1 - op)));
+        return (Math.max(L, M) + 0.05) / (Math.min(L, M) + 0.05);
+      }),
+    );
+  return encres.find((e) => lit(e) >= 4.5) || encres[encres.length - 1];
+};
 let SKC = -1;
 function skyChap(e) {
   let t = 0,
@@ -125572,7 +125598,16 @@ function skyChap(e) {
     r = skRGB(a ? XSKY[n][0] : SKD[Math.min(o + 1, i)]),
     l = skRGB(a ? XSKY[n][1] : SKD[o]),
     c = document.body,
-    d = { "--sk-t": skHEX(r), "--sk-b": skHEX(l), "--dk-t": skHEX(skDark(r)), "--dk-b": skHEX(skDark(l)) };
+    f = Math.min(skLum(r), skLum(l)) < 0.42,
+    d = {
+      "--sk-t": skHEX(r),
+      "--sk-b": skHEX(l),
+      "--dk-t": skHEX(skDark(r)),
+      "--dk-b": skHEX(skDark(l)),
+      "--iko": f ? "0.95" : "0.78",
+      "--ikd": skEncre([r, l], ["#2c286b", "#1c1850", "#100d33", "#070518"], f ? 0.95 : 0.78),
+      "--ikd2": skEncre([r, l], ["#54509c", "#3f3a86", "#2f2a72", "#1c1850", "#100d33"], 1),
+    };
   e && (c.style.transition = "none");
   for (const e in d) c.style.setProperty(e, d[e]);
   e && (getComputedStyle(c).backgroundColor, (c.style.transition = ""));
@@ -126077,7 +126112,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2130 · gs1383";
+const APPV = "v2132 · gs1385";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -129294,11 +129329,15 @@ const aqSkyV = (e) => ({
   "--my": e.my.toFixed(1),
 });
 let GS = 1;
+/* Fond des pages (--gs : 1 = jour, 0 = nuit). Entre les deux, aucun texte ne se lit bien sur un fond moyen (vidéo de Naka à
+   16 h 09) : le fond reste donc clair jusqu'au moment où les textes basculent (data-tx), passe d'un coup à une nuit encore
+   un peu claire, puis s'assombrit doucement. Le bassin et la carte gardent leur vrai coucher de soleil (--sun). */
+const skyFond = (s) => (s >= 0.5 ? 1 : 0.4 * s).toFixed(3);
 function skyBody() {
   const e = aqSky(),
     t = document.body;
   ((GS = e.s),
-    t.style.setProperty("--gs", e.s.toFixed(3)),
+    t.style.setProperty("--gs", skyFond(e.s)),
     (t.dataset.sky = e.ph),
     (t.dataset.tx = e.s >= 0.5 ? "d" : "n"));
   try {
@@ -132341,6 +132380,7 @@ window.CLAV = (() => {
     return b && b.closest("#nav") ? ("n" === document.body.dataset.tx ? "#072357" : "#0a4767") : "";
   };
   const peindre = (c, dessous) => {
+    if (true === window.__artf) return; // dans l'artifact, le lecteur reprend cette couleur pour sa barre du haut
     R.style.backgroundColor = c;
     try {
       const P = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.CalmosEcran,
@@ -138546,8 +138586,8 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     const inp = d.querySelector("#rmin"),
       er = d.querySelector("#rmerr"),
       cases = d.querySelectorAll(".rmcs > i");
-    /* le clavier s'ouvre une fois la fenêtre en place, sans faire bouger la page */
-    setTimeout(() => d.isConnected && !d.matches(".out") && inp.focus({ preventScroll: !0 }), APLD.calme() ? 50 : 420);
+    /* le clavier s'ouvre une fois l'eau et la fenêtre tout à fait arrêtées (0,55 s), sans faire bouger la page */
+    setTimeout(() => d.isConnected && !d.matches(".out") && inp.focus({ preventScroll: !0 }), APLD.calme() ? 50 : 600);
     /* cinq cases : les lettres tapées, puis la prochaine à remplir (.la) */
     const voir = () => {
       const c = inp.value.replace(/[^A-Z0-9]/gi, "").toUpperCase();
@@ -165674,11 +165714,25 @@ body[data-tx="n"] .fen-v {
 body[data-tx="n"] .fen-effacer .fen-v {
   background: linear-gradient(rgba(4, 16, 56, 0.5), rgba(8, 36, 104, 0.9) var(--yy));
 }
+/* Voile du code : une couleur unie. Un dégradé avec var() est recalculé à chaque changement de taille de la page, donc
+   redessiné quand le clavier s'ouvre, et le téléphone montrait la page claire derrière pendant deux images (vidéo de Naka du
+   24 déc. à 16 h 37). Une couleur unie n'a rien à redessiner. */
+.fen-code .fen-v {
+  background: rgba(38, 120, 148, 0.38);
+}
+body[data-tx="n"] .fen-code .fen-v {
+  background: rgba(6, 27, 84, 0.48);
+}
+/* même raison : le dégradé du ciel n'a pas de var(), seule sa hauteur en a une */
 .fen-h {
-  background: linear-gradient(#a5e0f0, #e8fafa calc(var(--yy) + 40px));
+  background-color: #e8fafa;
+  background-image: linear-gradient(#a5e0f0, #e8fafa);
+  background-repeat: no-repeat;
+  background-size: 100% calc(var(--yy) + 40px);
 }
 body[data-tx="n"] .fen-h {
-  background: linear-gradient(#0a1033, #24357e calc(var(--yy) + 40px));
+  background-color: #24357e;
+  background-image: linear-gradient(#0a1033, #24357e);
 }
 .fen-et {
   position: absolute;
@@ -166777,13 +166831,14 @@ body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > header.pfh .back {
   box-shadow: none !important;
   color: var(--fgt) !important;
 }
-/* ---------- Social sans connexion ---------- */
-body {
-  --fst: min(39vh, 100vh - 430px); /* haut du texte */
-}
+/* ---------- Social sans connexion ----------
+   --fst (haut du texte) et --h sont posés en pixels par fenetres-maree.js, pas en vh sur <body> : toute la page se
+   recalculait quand le clavier s'ouvrait. data-fcs="court" : écran de 560 px de haut ou moins, clavier non compté. */
 #fcsd {
   position: fixed;
   inset: 0;
+  bottom: auto;
+  height: var(--h, 100%);
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
@@ -166826,7 +166881,7 @@ body[data-tx="n"] .fcs-f::after {
 .fcs-p {
   position: absolute;
   left: calc(50% - 140px);
-  top: calc(var(--fst) - 134px);
+  top: calc(var(--fst, 300px) - 134px);
   width: 280px;
   height: 98px;
 }
@@ -166900,7 +166955,7 @@ body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .pt-corps {
 }
 body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i {
   max-width: 340px;
-  margin: calc(var(--fst) - 84px) auto 0 !important;
+  margin: calc(var(--fst, 300px) - 84px) auto 0 !important;
   padding: 0 !important;
   background: none !important;
   -webkit-backdrop-filter: none !important;
@@ -166938,7 +166993,7 @@ body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn::before {
 /* ---------- code multijoueur : cinq cases claires de jour comme de nuit ----------
    Toute la fenêtre tient au-dessus du clavier, dès l'ouverture : l'eau est haute (--y, posé par fenetres-maree.js) et la
    fenêtre garde sa hauteur en pixels (--h), donc rien ne bouge et rien n'est redessiné quand le clavier monte ou descend. */
-.fen-code {
+:is(.fen-code, .fen-age) {
   bottom: auto;
   height: var(--h, 100%);
 }
@@ -167147,20 +167202,21 @@ body:not(#zz):not(#zy):not(#zx) #rmov.fw-code.bas #rmno {
   :is(.fen-bienvenue, .fw-bienvenue, .fen-age, .fw-age) {
     --y: 84px;
   }
-  .fen-age .fen-z {
-    left: calc(50% - 37px);
-    top: calc(var(--yy) - 80px);
-  }
-  .fen-age .fen-z > svg {
-    width: 74px;
-    height: 87px;
-  }
-  .fcs-p {
-    display: none;
-  }
-  body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i {
-    margin-top: 10px !important;
-  }
+}
+/* même chose, écran bas mesuré sans le clavier (.court, data-fcs="court" : fenetres-maree.js) : rien ne saute quand on tape */
+.fen-age.court .fen-z {
+  left: calc(50% - 37px);
+  top: calc(var(--yy) - 80px);
+}
+.fen-age.court .fen-z > svg {
+  width: 74px;
+  height: 87px;
+}
+[data-fcs="court"] .fcs-p {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs="court"] #soc .soc-i {
+  margin-top: 10px !important;
 }
 @media (min-width: 700px) {
   body:not(#zz):not(#zy):not(#zx) .fenw > :is(.rlp, .sfc, .fam-card, .ccbox) {
@@ -167701,31 +167757,61 @@ const FEN = (() => {
     document.documentElement.classList.add("fnon"); // la page cachée derrière se repose
     qui = e;
     nuit = document.body.dataset.tx;
-    k === "code" && caler(e);
+    (k === "code" || k === "age") && caler(e);
   }
-  /* Code multijoueur : le clavier s'ouvre dessus. La fenêtre et l'eau sont mesurées avant lui, en pixels, et tout est rangé
-     dès l'ouverture dans la moitié haute de l'écran : rien ne bouge quand le clavier monte ou descend. Un clavier plus haut
-     que prévu (CLAV, clavier-ecran.js) : le titre laisse sa place (.mini). .bas : écran couché, boutons à côté des cases. */
+  /* Code multijoueur et âge : on y tape du texte, donc le clavier s'ouvre dessus et raccourcit la page. L'eau est mesurée
+     avant lui, en pixels, et rien ne dépend plus de la hauteur de la page : ni l'eau, ni le ciel, ni le voile ne bougent ou ne
+     sont redessinés quand le clavier monte ou descend. La fenêtre du code garde aussi sa hauteur : elle est rangée dès
+     l'ouverture dans la moitié haute ; celle de l'âge défile au-dessus du clavier. Un clavier plus haut que prévu (CLAV,
+     clavier-ecran.js) : le titre du code laisse sa place (.mini). .bas : écran couché, boutons à côté des cases. */
   let place = null;
   const mesurer = () => ({ w: innerWidth, h: innerHeight + CLAV.perdu() });
+  const px = (x, n, v) => x.style.getPropertyValue(n) !== v + "px" && x.style.setProperty(n, v + "px");
   function caler(e) {
-    const { w, h } = place,
-      bas = w > h && h < 700;
+    const { w, h } = place;
+    if (e.matches(".fw-age")) {
+      const y = h <= 560 ? 84 : Math.round(Math.min(178, h * 0.24));
+      px(e, "--y", y);
+      px(mer, "--y", y);
+      px(mer, "--h", h);
+      return mer.classList.toggle("court", h <= 560);
+    }
+    const bas = w > h && h < 700;
     e.classList.toggle("bas", bas);
     [e, mer].forEach((x) => {
-      if (!x) return;
-      x.style.setProperty("--y", (h < 480 ? 12 : bas ? 30 : h < 900 ? 44 : 92) + "px");
-      x.style.setProperty("--h", h + "px");
+      px(x, "--y", h < 480 ? 12 : bas ? 30 : h < 900 ? 44 : 92);
+      px(x, "--h", h);
     });
   }
-  function clavier() {
-    const e = qui;
-    if (!e || !e.matches(".fw-code")) return;
-    if (Math.abs(innerWidth - place.w) >= 60) {
-      place = mesurer(); // l'écran a tourné
-      e.classList.remove("mini");
-      return caler(e);
+  let large = innerWidth,
+    tm = 0;
+  /* La hauteur seule a changé : le clavier, le plus souvent, parfois en plusieurs fois. On attend que ce soit fini, et on ne
+     mesure de nouveau l'âge et Social que si ce n'était pas lui (fenêtre d'ordinateur agrandie, par exemple). */
+  function apres() {
+    const a = document.activeElement;
+    if (CLAV.ouvert() || (a && a.matches("input, textarea"))) return;
+    fcs && mesurerSocial();
+    if (qui && qui.matches(".fw-age")) {
+      place = mesurer();
+      caler(qui);
     }
+  }
+  function clavier() {
+    const e = qui,
+      code = e && e.matches(".fw-code");
+    clearTimeout(tm);
+    if (fcs || (e && e.matches(".fw-age"))) tm = setTimeout(apres, 700);
+    if (Math.abs(innerWidth - large) >= 60) {
+      large = innerWidth; // l'écran a tourné
+      fcs && mesurerSocial();
+      if (e && e.matches(".fw-code, .fw-age")) {
+        place = mesurer();
+        e.classList.remove("mini");
+        caler(e);
+      }
+      return;
+    }
+    if (!code) return;
     const b = e.querySelector("#rmno");
     if (!CLAV.ouvert()) return e.classList.remove("mini");
     b && !e.matches(".mini, .bas") && e.classList.toggle("mini", b.getBoundingClientRect().bottom > CLAV.bas());
@@ -167743,7 +167829,7 @@ const FEN = (() => {
     e.classList.add("fenw", "fw-" + k);
     bande(e);
     retarder(e);
-    k === "code" && (place = mesurer());
+    (k === "code" || k === "age") && (place = mesurer());
     /* une seule ardoise à lire : on y range les lignes telles quelles */
     const lignes =
       k === "regles"
@@ -167772,6 +167858,14 @@ const FEN = (() => {
 
   /* ---------- Social sans connexion : la même eau en pleine page, deux poissons se retrouvent ---------- */
   let fcs = null;
+  /* en pixels, sans compter le clavier (celui de la fenêtre de connexion s'ouvre par-dessus) */
+  function mesurerSocial() {
+    const h = innerHeight + CLAV.perdu(),
+      b = document.body;
+    px(fcs, "--h", h);
+    px(b, "--fst", Math.round(Math.min(h * 0.39, h - 430)));
+    b.dataset.fcs !== (h <= 560 ? "court" : "1") && (b.dataset.fcs = h <= 560 ? "court" : "1");
+  }
   function social() {
     const oui = !!document.querySelector('#soc .pt-att [data-a="fbIn"]'),
       n = document.body.dataset.tx;
@@ -167780,6 +167874,7 @@ const FEN = (() => {
         fcs.remove();
         fcs = null;
         delete document.body.dataset.fcs;
+        document.body.style.removeProperty("--fst");
       }
       return;
     }
@@ -167791,7 +167886,7 @@ const FEN = (() => {
     fcs.setAttribute("aria-hidden", "true");
     fcs.innerHTML = `${MAR.rayons()}<div class="fcs-p"><div>${poisson("clown")}</div><div>${poisson("chirurgien", 1)}</div><div>${MAR.bulle(24)}</div><div>${MAR.bulle(16)}</div><div>${MAR.bulle(10)}</div></div><div class="fcs-f">${MAR.fond()}</div>`;
     document.body.insertBefore(fcs, document.body.firstChild);
-    document.body.dataset.fcs = "1";
+    mesurerSocial();
   }
 
   addEventListener("DOMContentLoaded", () => {
@@ -203800,6 +203895,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-24", "f", "🌇", "En fin de journée et tôt le matin, les textes restent faciles à lire sur toutes les pages.", "Navigation"],
     ["2026-12-24", "n", "🌌", "Le chemin de l’aquarium continue jusqu’au palier 60 : 10 nouveaux animaux et de nouveaux décors pour l’Aquarium des étoiles.", "Aquariums"],
     ["2026-12-24", "n", "⚜️", "Le Fleurdelisé arrive : quand y fait frette, c’est pas une raison d’arrêter de nager.", "Aquariums"],
     ["2026-12-24", "n", "🌿", "Au palier 60, un nouvel aquarium t’attend : la Mangrove, avec ses grandes racines et ses lucioles.", "Aquariums"],
@@ -226181,8 +226277,8 @@ html:has(.pg-brick) {
   } catch (e) {}
 }, 300);
 </script><style>.bkh .tts {
-  color: color-mix(in srgb, #0f5f38 calc(var(--gs, 1) * 100%), #7dffb0);
-  text-shadow: 0 0 calc(8px * (1 - var(--gs, 1))) #7dffb0;
+  color: color-mix(in srgb, #0f5f38 clamp(0%, calc((var(--gs, 1) - 0.5) * 1000%), 100%), #7dffb0);
+  text-shadow: 0 0 8px #7dffb0;
 }
 body[data-tx="d"] .bkh .tts {
   text-shadow: none;

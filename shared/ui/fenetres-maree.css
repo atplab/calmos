@@ -96,11 +96,25 @@ body[data-tx="n"] .fen-v {
 body[data-tx="n"] .fen-effacer .fen-v {
   background: linear-gradient(rgba(4, 16, 56, 0.5), rgba(8, 36, 104, 0.9) var(--yy));
 }
+/* Voile du code : une couleur unie. Un dégradé avec var() est recalculé à chaque changement de taille de la page, donc
+   redessiné quand le clavier s'ouvre, et le téléphone montrait la page claire derrière pendant deux images (vidéo de Naka du
+   24 déc. à 16 h 37). Une couleur unie n'a rien à redessiner. */
+.fen-code .fen-v {
+  background: rgba(38, 120, 148, 0.38);
+}
+body[data-tx="n"] .fen-code .fen-v {
+  background: rgba(6, 27, 84, 0.48);
+}
+/* même raison : le dégradé du ciel n'a pas de var(), seule sa hauteur en a une */
 .fen-h {
-  background: linear-gradient(#a5e0f0, #e8fafa calc(var(--yy) + 40px));
+  background-color: #e8fafa;
+  background-image: linear-gradient(#a5e0f0, #e8fafa);
+  background-repeat: no-repeat;
+  background-size: 100% calc(var(--yy) + 40px);
 }
 body[data-tx="n"] .fen-h {
-  background: linear-gradient(#0a1033, #24357e calc(var(--yy) + 40px));
+  background-color: #24357e;
+  background-image: linear-gradient(#0a1033, #24357e);
 }
 .fen-et {
   position: absolute;
@@ -1199,13 +1213,14 @@ body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > header.pfh .back {
   box-shadow: none !important;
   color: var(--fgt) !important;
 }
-/* ---------- Social sans connexion ---------- */
-body {
-  --fst: min(39vh, 100vh - 430px); /* haut du texte */
-}
+/* ---------- Social sans connexion ----------
+   --fst (haut du texte) et --h sont posés en pixels par fenetres-maree.js, pas en vh sur <body> : toute la page se
+   recalculait quand le clavier s'ouvrait. data-fcs="court" : écran de 560 px de haut ou moins, clavier non compté. */
 #fcsd {
   position: fixed;
   inset: 0;
+  bottom: auto;
+  height: var(--h, 100%);
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
@@ -1248,7 +1263,7 @@ body[data-tx="n"] .fcs-f::after {
 .fcs-p {
   position: absolute;
   left: calc(50% - 140px);
-  top: calc(var(--fst) - 134px);
+  top: calc(var(--fst, 300px) - 134px);
   width: 280px;
   height: 98px;
 }
@@ -1322,7 +1337,7 @@ body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .pt-corps {
 }
 body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i {
   max-width: 340px;
-  margin: calc(var(--fst) - 84px) auto 0 !important;
+  margin: calc(var(--fst, 300px) - 84px) auto 0 !important;
   padding: 0 !important;
   background: none !important;
   -webkit-backdrop-filter: none !important;
@@ -1360,7 +1375,7 @@ body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn::before {
 /* ---------- code multijoueur : cinq cases claires de jour comme de nuit ----------
    Toute la fenêtre tient au-dessus du clavier, dès l'ouverture : l'eau est haute (--y, posé par fenetres-maree.js) et la
    fenêtre garde sa hauteur en pixels (--h), donc rien ne bouge et rien n'est redessiné quand le clavier monte ou descend. */
-.fen-code {
+:is(.fen-code, .fen-age) {
   bottom: auto;
   height: var(--h, 100%);
 }
@@ -1569,20 +1584,21 @@ body:not(#zz):not(#zy):not(#zx) #rmov.fw-code.bas #rmno {
   :is(.fen-bienvenue, .fw-bienvenue, .fen-age, .fw-age) {
     --y: 84px;
   }
-  .fen-age .fen-z {
-    left: calc(50% - 37px);
-    top: calc(var(--yy) - 80px);
-  }
-  .fen-age .fen-z > svg {
-    width: 74px;
-    height: 87px;
-  }
-  .fcs-p {
-    display: none;
-  }
-  body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i {
-    margin-top: 10px !important;
-  }
+}
+/* même chose, écran bas mesuré sans le clavier (.court, data-fcs="court" : fenetres-maree.js) : rien ne saute quand on tape */
+.fen-age.court .fen-z {
+  left: calc(50% - 37px);
+  top: calc(var(--yy) - 80px);
+}
+.fen-age.court .fen-z > svg {
+  width: 74px;
+  height: 87px;
+}
+[data-fcs="court"] .fcs-p {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx)[data-fcs="court"] #soc .soc-i {
+  margin-top: 10px !important;
 }
 @media (min-width: 700px) {
   body:not(#zz):not(#zy):not(#zx) .fenw > :is(.rlp, .sfc, .fam-card, .ccbox) {

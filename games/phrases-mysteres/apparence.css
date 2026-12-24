@@ -95,7 +95,7 @@
     rgba(255, 255, 255, 0.6) calc(var(--gs, 1) * 100%),
     rgba(255, 255, 255, 0.18)
   );
-  color: color-mix(in srgb, #2b3a86 calc(var(--gs, 1) * 100%), color-mix(in srgb, var(--a) 50%, #fff));
+  color: color-mix(in srgb, #2b3a86 clamp(0%, calc((var(--gs, 1) - 0.5) * 1000%), 100%), color-mix(in srgb, var(--a) 50%, #fff));
 }
 .cl.g:not(.on) {
   opacity: 0.8;

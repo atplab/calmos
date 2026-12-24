@@ -116,7 +116,10 @@
     placer();
     veiller();
   }).observe(n, { attributes: !0, attributeFilter: ["class", "hidden"], subtree: !0 });
+  let large = innerWidth;
   addEventListener("resize", () => {
+    if (innerWidth === large) return; // le clavier ne change que la hauteur
+    large = innerWidth;
     vu = -1;
     placer();
   });

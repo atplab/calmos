@@ -518,7 +518,7 @@ body:is(:has(.m3), .seabg) .skh {
 .hf {
   --hc1: color-mix(in srgb, #f3efff calc(var(--gs, 1) * 100%), #222a66);
   --hc2: color-mix(in srgb, #ddd6f8 calc(var(--gs, 1) * 100%), #12163f);
-  --hfg: color-mix(in srgb, #2c286b calc(var(--gs, 1) * 100%), #fff);
+  --hfg: color-mix(in srgb, #2c286b clamp(0%, calc((var(--gs, 1) - 0.5) * 1000%), 100%), #fff);
   --hbd: color-mix(in srgb, rgba(70, 60, 150, 0.28) calc(var(--gs, 1) * 100%), rgba(255, 255, 255, 0.2));
   --hpl: color-mix(in srgb, rgba(255, 255, 255, 0.7) calc(var(--gs, 1) * 100%), rgba(255, 255, 255, 0.1));
 }

@@ -70,11 +70,15 @@ const aqSkyV = (e) => ({
   "--my": e.my.toFixed(1),
 });
 let GS = 1;
+/* Fond des pages (--gs : 1 = jour, 0 = nuit). Entre les deux, aucun texte ne se lit bien sur un fond moyen (vidéo de Naka à
+   16 h 09) : le fond reste donc clair jusqu'au moment où les textes basculent (data-tx), passe d'un coup à une nuit encore
+   un peu claire, puis s'assombrit doucement. Le bassin et la carte gardent leur vrai coucher de soleil (--sun). */
+const skyFond = (s) => (s >= 0.5 ? 1 : 0.4 * s).toFixed(3);
 function skyBody() {
   const e = aqSky(),
     t = document.body;
   ((GS = e.s),
-    t.style.setProperty("--gs", e.s.toFixed(3)),
+    t.style.setProperty("--gs", skyFond(e.s)),
     (t.dataset.sky = e.ph),
     (t.dataset.tx = e.s >= 0.5 ? "d" : "n"));
   try {

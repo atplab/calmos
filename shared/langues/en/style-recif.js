@@ -17,4 +17,5 @@ Object.assign(LANGUES.en.mots, {
   "Cette action est définitive.": "This can’t be undone.",
   "Revoir le tutoriel": "Replay the tutorial",
   "Règles, bienvenue et autres fenêtres : la marée monte aussi derrière elles, et leurs textes se lisent sur un fond plein.": "Rules, welcome and other windows: the tide rises behind them too, and their text sits on a solid background.",
+  "En fin de journée et tôt le matin, les textes restent faciles à lire sur toutes les pages.": "Late in the day and early in the morning, text stays easy to read on every page.",
 });

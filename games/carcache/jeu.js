@@ -2158,8 +2158,8 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     const inp = d.querySelector("#rmin"),
       er = d.querySelector("#rmerr"),
       cases = d.querySelectorAll(".rmcs > i");
-    /* le clavier s'ouvre une fois la fenêtre en place, sans faire bouger la page */
-    setTimeout(() => d.isConnected && !d.matches(".out") && inp.focus({ preventScroll: !0 }), APLD.calme() ? 50 : 420);
+    /* le clavier s'ouvre une fois l'eau et la fenêtre tout à fait arrêtées (0,55 s), sans faire bouger la page */
+    setTimeout(() => d.isConnected && !d.matches(".out") && inp.focus({ preventScroll: !0 }), APLD.calme() ? 50 : 600);
     /* cinq cases : les lettres tapées, puis la prochaine à remplir (.la) */
     const voir = () => {
       const c = inp.value.replace(/[^A-Z0-9]/gi, "").toUpperCase();
