@@ -40446,7 +40446,8 @@ Object.assign(LANGUES.en.mots, {
   "Ici, les billes de chacun": "Here, each player’s balls", "rayées": "stripes", "selon la première que tu rentres.": "depending on the first one you pot.", "Ce bouton donne de l’": "This button adds",
   "la blanche peut suivre, revenir ou tourner.": "the cue ball can follow, come back or curve.", "Attention : la noire trop tôt, et c’est perdu. Pense aussi à où la blanche s’arrêtera 🌿": "Careful: the black too early and you lose. Think about where the cue ball will stop too 🌿",
   "Aucune bille touchée": "No ball hit", "Il fallait toucher d’abord ses propres billes": "You had to hit your own balls first", "La 8 ne peut pas être touchée en premier": "The 8 can’t be hit first",
-  "Bille blanche empochée": "Cue ball potted", "Aucune bande touchée après le contact": "No cushion hit after contact", "Casse trop faible : à l’adversaire.": "Break too weak: opponent’s turn.",
+  "Bille blanche empochée": "Cue ball potted", "Aucune bande touchée après le contact": "No cushion hit after contact", "Casse trop faible : à l’adversaire.": "Break too weak: opponent’s turn.", "Casse trop faible : à toi de jouer.": "Break too weak: your turn.",
+  "Billard en ligne : sous la table, tu vois maintenant le bon nom de ton ami et à qui c’est de jouer.": "Online pool: below the table, you now see your friend’s right name and whose turn it is.",
   "La 8 est tombée à la casse : elle est replacée.": "The 8 went in on the break: it’s put back.", "La 8 dans la poche !": "The 8 is in the pocket!", "La 8 est tombée trop tôt": "The 8 went in too early",
   "Tu joues les": "You play the", "de l’ordinateur": "of the computer", "Tu continues.": "You keep going.", "l’ordinateur": "the computer", "Nouvelle partie !": "New game!", "gagne !": "wins!",
   "Ton coup n’a pas pu être envoyé : vérifie ta connexion.": "Your shot couldn’t be sent: check your connection.", "Connecte-toi d’abord dans l’onglet Social.": "Sign in first in the Social tab.",
@@ -84486,6 +84487,23 @@ function biCleanSh(h) {
     return null;
   return { a: h.a, pw: h.pw, sp: h.sp.slice(), brk: h.brk ? 1 : 0, pb: h.pb };
 }
+/* Le message est écrit par celui qui vient de tirer, de son point de vue et avec le nom que l'autre avait ce jour-là.
+   On le réécrit pour celui qui le lit, avec le nom actuel ; ça marche aussi pour les parties déjà enregistrées. */
+function biMsgNet(r) {
+  const m = r.msg,
+    T = biSelf(r.turn),
+    t = biNm(r.turn),
+    B = biSelf(r.by),
+    b = biNm(r.by);
+  let x;
+  if (/^(À toi de jouer|Au tour de .+)\.$/.test(m)) return T ? "À toi de jouer." : "Au tour de " + t + ".";
+  if (/^(Tu continues|.+ continue)\.$/.test(m)) return B ? "Tu continues." : b + " continue.";
+  if ((x = m.match(/^(?:Tu joues|.+ joue) les (pleines|rayées)\.$/)))
+    return (B ? "Tu joues les " : b + " joue les ") + x[1] + ".";
+  if ((x = m.match(/^(Faute : .+?\. Bille en main pour ).+\.$/))) return x[1] + t + ".";
+  if (/^Casse trop faible/.test(m) && T) return "Casse trop faible : à toi de jouer.";
+  return m;
+}
 function biApply(r) {
   const o = BG.on;
   BG.b = biBalls(r.b);
@@ -84495,7 +84513,7 @@ function biApply(r) {
   BG.hand = !!r.hand;
   BG.head = !!r.head;
   BG.brk = !!r.brk;
-  BG.msg = r.msg;
+  BG.msg = biMsgNet(r);
   BG.pk = r.pk.slice();
   BG.shot = null;
   BG.da = null;
@@ -124580,7 +124598,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2110 · gs1363";
+const APPV = "v2111 · gs1364";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -195624,6 +195642,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-23", "f", "🎱", "Billard en ligne : sous la table, tu vois maintenant le bon nom de ton ami et à qui c’est de jouer.", "Billard"],
     ["2026-12-23", "c", "🐠", "Page Jeux : Aide les poissons est maintenant dans les catégories, en premier. Touche-la et ses trois jeux s’ouvrent juste dessous.", "Jeux"],
     ["2026-12-23", "n", "🐠", "Trois nouveaux jeux dans Jeux, Aide les poissons : Pose les tuyaux, Réunis les familles et Bons voisins ! Des niveaux à l’infini, au calme, avec tes propres poissons.", "Jeux"],
     ["2026-12-23", "c", "🫧", "Aquarium : plus de filtre à changer. L’eau ne verdit plus, et tes poissons donnent toujours toutes leurs bulles.", "Aquariums"],

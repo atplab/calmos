@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-23", "f", "🎱", "Billard en ligne : sous la table, tu vois maintenant le bon nom de ton ami et à qui c’est de jouer.", "Billard"],
     ["2026-12-23", "c", "🐠", "Page Jeux : Aide les poissons est maintenant dans les catégories, en premier. Touche-la et ses trois jeux s’ouvrent juste dessous.", "Jeux"],
     ["2026-12-23", "n", "🐠", "Trois nouveaux jeux dans Jeux, Aide les poissons : Pose les tuyaux, Réunis les familles et Bons voisins ! Des niveaux à l’infini, au calme, avec tes propres poissons.", "Jeux"],
     ["2026-12-23", "c", "🫧", "Aquarium : plus de filtre à changer. L’eau ne verdit plus, et tes poissons donnent toujours toutes leurs bulles.", "Aquariums"],

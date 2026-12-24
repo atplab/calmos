@@ -1593,6 +1593,23 @@ function biCleanSh(h) {
     return null;
   return { a: h.a, pw: h.pw, sp: h.sp.slice(), brk: h.brk ? 1 : 0, pb: h.pb };
 }
+/* Le message est écrit par celui qui vient de tirer, de son point de vue et avec le nom que l'autre avait ce jour-là.
+   On le réécrit pour celui qui le lit, avec le nom actuel ; ça marche aussi pour les parties déjà enregistrées. */
+function biMsgNet(r) {
+  const m = r.msg,
+    T = biSelf(r.turn),
+    t = biNm(r.turn),
+    B = biSelf(r.by),
+    b = biNm(r.by);
+  let x;
+  if (/^(À toi de jouer|Au tour de .+)\.$/.test(m)) return T ? "À toi de jouer." : "Au tour de " + t + ".";
+  if (/^(Tu continues|.+ continue)\.$/.test(m)) return B ? "Tu continues." : b + " continue.";
+  if ((x = m.match(/^(?:Tu joues|.+ joue) les (pleines|rayées)\.$/)))
+    return (B ? "Tu joues les " : b + " joue les ") + x[1] + ".";
+  if ((x = m.match(/^(Faute : .+?\. Bille en main pour ).+\.$/))) return x[1] + t + ".";
+  if (/^Casse trop faible/.test(m) && T) return "Casse trop faible : à toi de jouer.";
+  return m;
+}
 function biApply(r) {
   const o = BG.on;
   BG.b = biBalls(r.b);
@@ -1602,7 +1619,7 @@ function biApply(r) {
   BG.hand = !!r.hand;
   BG.head = !!r.head;
   BG.brk = !!r.brk;
-  BG.msg = r.msg;
+  BG.msg = biMsgNet(r);
   BG.pk = r.pk.slice();
   BG.shot = null;
   BG.da = null;
