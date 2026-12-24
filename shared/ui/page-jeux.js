@@ -9,17 +9,17 @@ const PJ = (() => {
     navale:
       '<ellipse cx="32" cy="55" rx="25" ry="4" fill="#000" opacity=".18"/><path d="M6 38h52l-7 14H14z" fill="#dfe8f0" stroke="#2b3b52" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 45h43" stroke="#d1463b" stroke-width="3.4"/><path d="M18 38V28h20v10M24 28v-9h9v9" fill="#b7c6d6" stroke="#2b3b52" stroke-width="2.4" stroke-linejoin="round"/><path d="M41 38v-5h6l9-5" fill="none" stroke="#2b3b52" stroke-width="3" stroke-linecap="round"/><path d="M28 19v-7" stroke="#2b3b52" stroke-width="2.2"/><path d="M28 9l9 3-9 3.5z" fill="#d1463b"/><circle cx="23" cy="33" r="1.7" fill="#2b3b52"/><circle cx="31" cy="33" r="1.7" fill="#2b3b52"/>',
   };
-  /* catégories : nom court et jeux, dans l'ordre des lobbies */
+  /* catégories : nom court et jeux, dans l'ordre d'origine de la page (gOrd), par paires choisies par Sylvain (23 déc.) */
   const CATS = {
     aidepoissons: { n: "Aide les poissons", L: () => window.APLG },
+    canal: { n: "Bateaux", L: () => ["canal", "navale"] },
     jeuxmots: { n: "Mots", L: () => window.WLG },
     jeuxrefl: { n: "Réflexion", L: () => window.RFG },
     jeuxsociete: { n: "Société", L: () => window.SGL },
     cartes: { n: "Cartes", L: () => ["hoho", "carcache", "solitaire"] },
-    jeuxblocs: { n: "Blocs", L: () => window.BLG },
     sallearcade: { n: "Arcade", L: () => window.ARG },
-    canal: { n: "Bateaux", L: () => ["canal", "navale"] },
     sallejeux: { n: "Salle de jeux", L: () => window.SJL },
+    jeuxblocs: { n: "Blocs", L: () => window.BLG },
   };
   /* noms propres à la page : « Plateau royal » y est « Échecs » ; canal est à la fois la catégorie Bateaux et son jeu */
   const NOMS = { chess: "Échecs", canal: "Bouchons au ponton", navale: "Bataille navale" },
@@ -51,7 +51,7 @@ const PJ = (() => {
     return `<button class="fl${on ? " on" : ""}" data-a="fav" data-v="${id}" aria-pressed="${on}" aria-label="${on ? "Retirer " + n + " des favoris" : "Ajouter " + n + " aux favoris"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ET}" fill="none" stroke="${on ? "#4a2210" : "#160e2c"}" stroke-opacity="${on ? 1 : 0.38}" stroke-width="${on ? 3.4 : 4.6}" stroke-linejoin="round"/><path d="${ET}" fill="${on ? "#ffd16a" : "#160e2c"}" fill-opacity="${on ? 1 : 0.12}" stroke="${on ? "#ffd16a" : "#fff"}" stroke-width="${on ? 0.6 : 2}" stroke-linejoin="round"/></svg></button>`;
   };
   /* une tuile : o.cat = catégorie (montre ses jeux en petit, s'ouvre sur place), sinon un jeu. o.seul = seule sur sa rangée
-     (téléphone), elle prend toute la largeur. F = favoris, N = nouveautés */
+     de 2 (téléphone : classe seul) ou de 4 (tablette : seul4), elle prend toute la largeur. F = favoris, N = nouveautés */
   const tuile = (id, F, N, o = {}) => {
     const g = jeu(id),
       n = o.cat ? CATS[id].n : nom(id),
@@ -62,13 +62,25 @@ const PJ = (() => {
       ici = o.cat && id === PJ.ouv,
       a = o.cat ? "pjCat" : bientot ? "pjT" : v ? "gLk" : nw ? (GRENEW.includes(id) ? "gRenew" : "gNew") : "pjO",
       s = lk ? CADENAS + " " + (v ? "Étape " + GSTEP[id] : "Bientôt") : "scrabble" === id ? scrTile() : "hoho" === id ? unTile() : "";
-    return `<div class="tw${o.cat ? " mt" : ""}${o.i % 2 ? " pair" : ""}${o.seul ? " seul" : ""}"><button class="glass tile pt-${id}${lk ? " lk" : ""}${nw ? " nw" : ""}${ici ? " ici" : ""}${!lk && sxOn() && xmPend(id) ? " xmo" : ""}${n.split(/ |-/).some((m) => m.length > 9) ? " lg" : ""}" style="--a:${g.a};--b:${g.b};--f:${mel(g.b, "#160c1c", 0.72)};--g:${mel(g.a, g.b, 0.86)};--h:${mel(g.a, g.b, 0.3)}" data-a="${a}" data-v="${id}"${o.cat ? ` aria-expanded="${ici}" aria-label="${n}"` : ""}>${o.cat ? `<span class="mini" aria-hidden="true">${jeux(id).map(dessin).join("")}</span>` : gMotif(id)}<em class="tha" aria-hidden="true">${dessin(o.cat && "canal" === id ? "bateaux" : id)}</em><b>${n}</b><small>${s}</small>${nw ? '<em class="gnwb">Nouveau</em>' : ""}</button>${o.cat || lk || nw ? "" : etoile(id, F.includes(id))}</div>`;
+    return `<div class="tw${o.cat ? " mt" : ""}${o.i % 2 ? " pair" : ""}${o.seul || ""}"><button class="glass tile pt-${id}${lk ? " lk" : ""}${nw ? " nw" : ""}${ici ? " ici" : ""}${!lk && sxOn() && xmPend(id) ? " xmo" : ""}${n.split(/ |-/).some((m) => m.length > 9) ? " lg" : ""}" style="--a:${g.a};--b:${g.b};--f:${mel(g.b, "#160c1c", 0.72)};--g:${mel(g.a, g.b, 0.86)};--h:${mel(g.a, g.b, 0.3)}" data-a="${a}" data-v="${id}"${o.cat ? ` aria-expanded="${ici}" aria-label="${n}"` : ""}>${o.cat ? `<span class="mini" aria-hidden="true">${jeux(id).map(dessin).join("")}</span>` : gMotif(id)}<em class="tha" aria-hidden="true">${dessin(o.cat && "canal" === id ? "bateaux" : id)}</em><b>${n}</b><small>${s}</small>${nw ? '<em class="gnwb">Nouveau</em>' : ""}</button>${o.cat && N.includes(id) ? '<em class="gnwb">Nouveau</em>' : ""}${o.cat || lk || nw ? "" : etoile(id, F.includes(id))}</div>`;
   };
   /* jeux d'une catégorie, sans ceux que le joueur a masqués */
   const jeux = (c) => (CATS[c].L() || []).filter((x) => "navale" === x || !gHid(x));
   const titre = (t, n) => `<h2 class="s gcs"><span>${t}</span><small>${n}</small></h2>`;
   /* ids : catégories visibles, dans l'ordre choisi ; leurs jeux arrivent dans placer() */
-  const categories = (ids) => (ids.length ? `${titre("Catégories", ids.length)}<div class="grid gcat">${ids.map((id, i) => tuile(id, [], [], { cat: 1, i, seul: !(i % 2) && i === ids.length - 1 })).join("")}</div>` : "");
+  const categories = (ids) => {
+    const N = sxOn() ? [] : gFresh(),
+      n = ids.length,
+      seul = (n % 2 === 1 ? " seul" : "") + (n % 4 === 1 ? " seul4" : ""); // la dernière
+    return n ? `${titre("Catégories", n)}<div class="grid gcat">${ids.map((id, i) => tuile(id, [], N, { cat: 1, i, seul: i === n - 1 && seul })).join("")}</div>` : "";
+  };
+  /* catégorie nouvelle : « Nouveau » s'en va la première fois qu'on l'ouvre, comme pour un jeu */
+  const vue = (id) => {
+    if (!CATS[id] || !gFresh().includes(id)) return;
+    st.set("g:tap", [...[].concat(st.get("g:tap", []) || []), id]);
+    const b = $(`#app .gcat .tile[data-v="${id}"] ~ .gnwb`);
+    b && b.remove();
+  };
   const autres = (ids) => {
     const F = favs(),
       N = sxOn() ? [] : gFresh();
@@ -79,12 +91,12 @@ const PJ = (() => {
     const t = getComputedStyle(g).gridTemplateColumns || "";
     return /px/.test(t) && !/\(/.test(t) ? t.trim().split(/\s+/).length : innerWidth >= 700 ? 4 : 2;
   };
-  /* où vont les jeux de la catégorie id : i = rang de sa tuile, r = sa place dans la rangée (0,5 = toute la largeur), fin = dernière tuile de sa rangée */
+  /* où vont les jeux de la catégorie id : i = rang de sa tuile, r = sa place dans la rangée (au milieu si elle prend toute la largeur), fin = dernière tuile de sa rangée */
   const place = (G, id) => {
     const T = [...G.querySelectorAll('.tile[data-a="pjCat"]')],
       i = T.findIndex((t) => t.dataset.v === id),
       c = colonnes(G);
-    return { T, i, r: 2 === c && !(i % 2) && i === T.length - 1 ? 0.5 : i % c, c, fin: i < 0 ? null : T[Math.min(T.length, (Math.floor(i / c) + 1) * c) - 1].parentNode };
+    return { T, i, r: i === T.length - 1 && i % c === 0 ? (c - 1) / 2 : i % c, c, fin: i < 0 ? null : T[Math.min(T.length, (Math.floor(i / c) + 1) * c) - 1].parentNode };
   };
   /* .cadre coupe ce qui dépasse, .fond porte la couleur et les jeux : les deux glissent, rien n'est redessiné (PJ.ouvrir) */
   const panneau = (id, r, c) => {
@@ -223,6 +235,7 @@ const PJ = (() => {
   const ouvrir = (id) => {
     const G = $("#app .gcat");
     if (!G) return;
+    vue(id);
     const { T, c } = place(G, id),
       rang = (x) => Math.floor(T.findIndex((t) => t.dataset.v === x) / c),
       tw = (x) => (T.find((t) => t.dataset.v === x) || {}).parentNode || null,

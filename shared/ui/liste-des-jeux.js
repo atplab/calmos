@@ -142,9 +142,10 @@ setTimeout(
 );
 const HBI = (e) =>
   `<svg class="hbi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span>${e} 🫧</span>`;
+/* ordre choisi par le joueur (g:ord), sinon l'ordre d'origine : les catégories (PJ.CATS), puis les autres jeux (GUNL) */
 function gOrd(e) {
   const t = st.get("g:ord", []),
-    a = t.length ? t : GUNL,
+    a = t.length ? t : [...Object.keys(PJ.CATS), ...GUNL],
     s = (t) => {
       const s = a.indexOf(t.id);
       return s < 0 ? 1e3 + e.indexOf(t) : s;

@@ -52,13 +52,13 @@ function gHid(e) {
     })()
   );
 }
-/* jeux déjà connus mais refaits : badge « Nouveau ! » sans la fenêtre « Nouveau jeu débloqué » ; le premier toucher l'enlève */
-const GRENEW = ["quiz", "cherche"];
+/* jeux déjà connus mais refaits, et catégorie nouvelle : badge « Nouveau » sans la fenêtre « Nouveau jeu débloqué » ; le premier toucher l'enlève */
+const GRENEW = ["quiz", "cherche", "aidepoissons"];
 function gFresh() {
   const e0 = st.get("g:tap", []),
     e = Array.isArray(e0) ? e0 : [],
     t = Date.now();
-  // Badge « Nouveau ! » réservé aux nouveautés actuelles (v2003, demandé) : Quiz et Regarde bien (Cherche et trouve)
+  // Badge « Nouveau » réservé aux nouveautés actuelles (v2003, demandé) : Quiz, Regarde bien (Cherche et trouve) et la catégorie Aide les poissons
   return [...GRENEW].filter(
     (a) =>
       t >= gOpenAt(a) &&

@@ -85,6 +85,15 @@ body:not(#zz):not(#zy):not(#zx) #app .mini ~ .tha .gil {
   width: 80px;
   height: 80px;
 }
+/* catégorie nouvelle : « Nouveau » à cheval sur le bord du haut, pour ne pas cacher ses petits jeux */
+body:not(#zz):not(#zy):not(#zx) #app .gcat > .tw > .gnwb {
+  top: -13px;
+  right: 12px;
+  padding: 4px 8px;
+  z-index: 3;
+  animation: none;
+  pointer-events: none;
+}
 /* les jeux de la catégorie touchée, juste dessous (--i : place de la tuile dans sa rangée, --k : tuiles par rangée) */
 body:not(#zz):not(#zy):not(#zx) #app .ouv {
   position: relative;
@@ -265,6 +274,9 @@ body:not(#zz):not(#zy):not(#zx) #app .gordb {
 @media (min-width: 700px) {
   body:not(#zz):not(#zy):not(#zx) #app .gcat {
     grid-template-columns: repeat(4, 1fr);
+  }
+  body:not(#zz):not(#zy):not(#zx) #app .gcat > .tw.seul4 {
+    grid-column: 1 / -1;
   }
   body:not(#zz):not(#zy):not(#zx) #app .ouv[data-n="3"] .grid {
     grid-template-columns: repeat(3, 1fr);
