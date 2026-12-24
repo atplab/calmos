@@ -2269,4 +2269,10 @@ Object.assign(LANGUES.en.mots, {
   "Les cadeaux et la visite de Noël s’ouvrent à l’accueil, plus jamais en pleine partie.": "Gifts and the Christmas tour now open on the home page, never in the middle of a game.",
   "Fusion à gogo : le bouton des contrôles explique maintenant ce qu’il change.": "Merge Galore: the controls button now explains what it changes.",
   "Nouveau jour, nouveau mot": "New day, new word",
+  "Code multijoueur : le fond ne clignote plus quand le clavier s’ouvre.": "Multiplayer code: the background no longer flickers when the keyboard opens.",
+  "Quiz : les mots longs ne sont plus coupés dans les réponses.": "Quiz: long words are no longer cut off in the answers.",
+  "Boutique de l’aquarium : les algues ondulantes sont maintenant dans Décorations.": "Aquarium shop: the swaying seaweed is now in Decorations.",
+  "Profil : le Quiz compte maintenant tes bonnes réponses, une fois par question différente.": "Profile: the Quiz now counts your correct answers, once per different question.",
+  "Mémoire et Boule de neige : plus d’erreur quand tu quittes pendant une pause ou que tu passes en Respiration.": "Memory and Snowball: no more error when you leave during a pause or switch to Breathing.",
+  "Profil : Fusion à gogo a maintenant un compteur pour chaque mode.": "Profile: Merge Galore now has a counter for each mode.",
 });
