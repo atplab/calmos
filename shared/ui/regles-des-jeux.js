@@ -536,6 +536,20 @@
       ],
       t: "Regarde la bulle du client avant de commencer.",
     },
+    /* la Mer de nuages (Pêche, monde 5) a ses propres gestes ; i = logo du jeu */
+    "peche-nuages": {
+      n: "Pêche : Mer de nuages",
+      i: "peche",
+      g: "Pêcher les 100 poissons du ciel depuis ta montgolfière.",
+      s: [
+        ["rod", "Lance", "Touche une ombre dans les nuages : ta plume se pose devant elle, et le poisson vient."],
+        ["swipe", "Glisse", "Il monte tout seul. Quand il tire, donne un petit coup de doigt dans le sens des flèches, n’importe où sur l’écran."],
+        ["target", "Garde tes plumes", "Une erreur fait s’envoler une plume du fil. Sans plume, le fil lâche, mais l’ombre reste là pour réessayer."],
+        ["star", "Rares et épiques", "Plus il est rare, plus les flèches se suivent vite. Les épiques font des feintes : attends la flèche dorée."],
+        ["find", "Almanach et doublons", "Une nouvelle espèce entre dans ton almanach pour toujours. Les doublons vont dans ton panier, à vendre contre des bulles."],
+      ],
+      t: "Le légendaire et les coffres ne se décrochent jamais : prends ton temps.",
+    },
     peche: {
       g: "Pêcher, remplir ton almanach et vendre tes doublons.",
       s: [
@@ -678,7 +692,7 @@
     old && old.remove();
     const o = document.createElement("div");
     o.className = "rlo";
-    o.innerHTML = `<div class="rlp" role="dialog" aria-label="Règles : ${esc(g.n)}"><div class="rlh"><div class="rll">${window.GIL && GIL[id] ? `<svg viewBox="0 0 64 64">${GIL[id]}</svg>` : ""}</div><div><h2>${esc(g.n)}</h2><small>Les règles</small></div><button class="rlx" aria-label="Fermer">✕</button></div>
+    o.innerHTML = `<div class="rlp" role="dialog" aria-label="Règles : ${esc(g.n)}"><div class="rlh"><div class="rll">${window.GIL && GIL[r.i || id] ? `<svg viewBox="0 0 64 64">${GIL[r.i || id]}</svg>` : ""}</div><div><h2>${esc(g.n)}</h2><small>Les règles</small></div><button class="rlx" aria-label="Fermer">✕</button></div>
  <div class="rlg"><b>But du jeu</b><span>${r.g}</span></div>${r.s.map(([k, ti, d], i) => `<div class="rls"><div class="rli">${P[k] || ""}</div><div><b><em>${i + 1}</em>${ti}</b><p>${d}</p></div></div>`).join("")}${r.t ? `<div class="rlt"><b>Astuce : </b>${r.t}</div>` : ""}</div>`;
     document.body.appendChild(o);
     const p = o.firstChild;
@@ -727,6 +741,7 @@
     };
     if (m[a]) return m[a];
     let c = typeof cur === "string" ? cur : "";
+    if (c === "peche" && peWd() === 5) return "peche-nuages";
     if (a === "arRu") {
       try {
         c = st.get("ar:sel", "brick");

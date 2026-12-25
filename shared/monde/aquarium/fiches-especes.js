@@ -74,6 +74,8 @@ window.AQFICHE = {
   /* inventé par l'utilisateur, description dans ses mots (« y fait frette » est voulu) */
   savon: { inv: 1, d: "Dérange-le et il se couvre de mousse, comme le vrai poisson-savon. Ne le serre pas trop fort : il glisse." },
   fleurdelise: { inv: 1, d: "Quand y fait frette, c’est pas une raison d’arrêter de nager." },
+  /* légendaire de la Mer de nuages (Pêche), description tirée de la liste des 100 poissons */
+  mn70: { inv: 1, d: "Le dragon géant du ciel : corps de nuit étoilée, crinière d’aurore, ventre de nuages. Quand il passe, les nuages s’écartent et le ciel change de couleur derrière lui." },
 };
 /* espèces inventées pour Calmos : descriptions à écrire (d) */
 ["etoile", "etoile2d", "boule", "noel", "sapin", "gardien", "hockey", "lumignon", "koiciel", "raieaur", "cristalf", "kombucha", "pompidou"].forEach(

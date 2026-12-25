@@ -1775,15 +1775,15 @@
       var n = w || 1;
       return (
         '<span class="pewi">' +
-        ["🐟", "🌸", "🎉", "🍲"][n - 1] +
+        ["🐟", "🌸", "🎉", "🍲", "☁️"][n - 1] +
         '</span><span class="pewn">' +
-        ["Monde 1", "Monde 2", "Fêtes", "Cuisine"][n - 1] +
+        ["Monde 1", "Monde 2", "Fêtes", "Cuisine", "Nuages"][n - 1] +
         "</span><small>▾</small>"
       );
     }
     var _b = peBg;
     peBg = function () {
-      return !peXm() && 2 === peWd() ? bg2() : 3 === peWd() ? bg3() : 4 === peWd() && window.PECU ? PECU.bg() : _b();
+      return !peXm() && 2 === peWd() ? bg2() : 3 === peWd() ? bg3() : 4 === peWd() && window.PECU ? PECU.bg() : 5 === peWd() && window.PENU ? PENU.bg() : _b();
     };
     var _p = pePlay;
     pePlay = function () {
@@ -1814,6 +1814,12 @@
               msg("🍲 Monde Cuisine débloqué ! Touche le titre du monde en haut pour y aller.");
             }, 600);
           }
+          if (!st.get("pe:u5n", 0) && peNuSorti() && peU5()) {
+            st.set("pe:u5n", 1);
+            setTimeout(function () {
+              msg("☁️ Mer de nuages débloquée ! Touche le titre du monde en haut pour y aller.");
+            }, 600);
+          }
         }
         if (!peXm()) {
           var u = peUn(),
@@ -1832,6 +1838,7 @@
         try {
           w4 && window.PECU && PECU.monter(sc);
         } catch (x) {}
+        5 === w && window.PENU && PENU.monter(sc);
         if (w2) {
           sc.classList.add("pewd2");
           var pg = document.getElementById("peg");
@@ -1899,6 +1906,7 @@
             u2 = peUn(),
             u3 = peXr() || peXm() || peU3(),
             u4 = peU4(),
+            u5 = peU5(),
             D = [
               [
                 1,
@@ -1940,6 +1948,16 @@
                   return 4 === f.wd;
                 },
               ],
+              [
+                5,
+                "☁️",
+                "Nuages",
+                "La mer de nuages",
+                u5,
+                function (f) {
+                  return 5 === f.wd;
+                },
+              ],
             ];
           var q = t.filter(function (i) {
               return PEF.some(function (f) {
@@ -1955,15 +1973,23 @@
                 return f.id === i && 2 === f.wd;
               });
             }).length,
-            lk4 = "Pêche 25 espèces du monde 2 (" + q4 + "/25)";
+            lk4 = "Pêche 25 espèces du monde 2 (" + q4 + "/25)",
+            q5 = t.filter(function (i) {
+              return PEF.some(function (f) {
+                return f.id === i && 4 === f.wd;
+              });
+            }).length,
+            lk5 = "Pêche 25 espèces de la Cuisine (" + q5 + "/25)";
           e.onclick = function (x) {
             x.target === e && e.querySelector(".pewp") && ((e.hidden = !0), (e.innerHTML = ""));
           };
           e.hidden = !1;
           e.innerHTML =
-            '<div class="pebag pewp"><div class="pebh"><h2>Choisir un monde</h2><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div>' +
+            '<div class="pebag pewp' +
+            (peNuF() ? " cinq" : "") +
+            '"><div class="pebh"><h2>Choisir un monde</h2><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div>' +
             D.filter(function (d) {
-              return 4 !== d[0] || d[4] || peCuF();
+              return (4 !== d[0] || d[4] || peCuF()) && (5 !== d[0] || peNuF());
             }).map(function (d) {
               var A = PEF.filter(d[5]),
                 g = A.filter(function (f) {
@@ -1990,7 +2016,9 @@
                     ? lk2
                     : 4 === d[0]
                       ? lk4
-                      : "Pas encore disponible") +
+                      : 5 === d[0]
+                        ? lk5
+                        : "Pas encore disponible") +
                 "</em></span></button>"
               );
             }).join("") +
@@ -2010,6 +2038,7 @@
             return msg("🔒 Monde des fêtes : pas encore disponible.");
           if (4 === n && !peU4())
             return msg(peCuF() ? "🔒 Monde Cuisine : pêche 25 espèces du monde 2." : "🍲 Monde Cuisine : bientôt !");
+          if (5 === n && !peU5()) return msg("🔒 Mer de nuages : pêche 25 espèces de la Cuisine.");
           if (e) {
             e.hidden = !0;
             e.innerHTML = "";

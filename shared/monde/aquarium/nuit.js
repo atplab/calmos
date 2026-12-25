@@ -14,7 +14,7 @@ const AQNUIT = (() => {
     lagon: { v: ["#5a88c6", "#3068ac", "#264f8c", "#26467c"], lune: "220,235,255", lu: ["#7df0ff", "#ffd1f0", "#b8fff0"], sable: [0.86, 0.95, 1.12], l: ["#b4d2f6", "#e6f0ff", "#7fd0ff"], d: 1 },
     atlantide: { v: ["#5b9fc4", "#29799f", "#1f5f8a", "#1f4d78"], lune: "205,238,255", lu: ["#7dffe0", "#9fe8ff", "#c8fff0"], sable: [0.8, 0.98, 1.1], l: ["#a8dcea", "#dff2ff", "#6fe0e0"], d: 1 },
     zen: { v: ["#69b0b2", "#34868a", "#2a6a7c", "#264f70"], lune: "225,245,235", lu: ["#ffe2a0", "#a8ffd0", "#ffc6da"], sable: [0.86, 0.98, 1.02], l: ["#b4dcd6", "#eef6e4", "#8fe0c0"] },
-    abysses: { v: ["#a48be0", "#8a76dc", "#8a74e0", "#9a86ea"], lune: "190,170,255", lu: ["#7af6e2", "#c79bff", "#ff9be6"], sable: [1.5, 1.35, 2], l: ["#a79af0", "#c8b8ff", "#56f0da"], kl: 0.55 },
+    abysses: { v: ["#a48be0", "#8a76dc", "#8a74e0", "#9a86ea"], lune: "190,170,255", lu: ["#7af6e2", "#c79bff", "#ff9be6"], sable: [1.15, 0.42, 0.8], l: ["#a79af0", "#c8b8ff", "#56f0da"], kl: 0.55, grotte: 1 }, /* pas de lune sous terre : fonds-grotte.js */
     recif: { v: ["#6496dc", "#3565bc", "#304c9e", "#343f8a"], lune: "215,232,255", lu: ["#5ff2ff", "#ff9fd6", "#b6ff9f"], sable: [0.86, 0.9, 1.14], l: ["#b0ccf8", "#e8eeff", "#6fc8ff"], d: 1 },
     etoiles: { v: ["#9a86dc", "#7f70d2", "#7a6cd0", "#8376d4"], lune: "232,214,255", lu: ["#ffe9b0", "#c0b4ff", "#ffb8ee"], sable: [1, 0.95, 1.15], l: ["#c0b2ff", "#f0e2ff", "#93a4ff"], kl: 0.45 },
     polaire: { v: ["#6a9aca", "#4274b0", "#345c88", "#325482"], lune: "225,242,255", lu: ["#a0fff0", "#c8dcff", "#d8b8ff"], sable: [0.78, 0.94, 1.14], l: ["#bcdcf6", "#eef6ff", "#9fe0ff"], d: 1 },
@@ -190,10 +190,11 @@ const AQNUIT = (() => {
     if (!t || g >= 1 || !W || !H) return null;
     /* la lune avance avec l'heure ; nuit forcée (thème sombre) : elle reste à droite */
     const m = parseFloat(t.style.getPropertyValue("--mx")) || 50, x = skyP() === "night" ? 60 : Math.round((22 + (m / 100) * 40) / 4) * 4, k = [w, W, H, x].join();
-    cv = cv || document.createElement("canvas");
-    if (cle !== k) (cle = k), dessiner(cv, w, W, H, x);
     degrades(w);
     lueurs(t);
+    if (pal(w).grotte) return null;
+    cv = cv || document.createElement("canvas");
+    if (cle !== k) (cle = k), dessiner(cv, w, W, H, x);
     return { cv, cle };
   }
   return { pal, maj };

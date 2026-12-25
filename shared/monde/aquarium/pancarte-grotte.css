@@ -1,0 +1,86 @@
+/* La pierre de la Grotte abyssale (pancarte-grotte.js) : pancarte, bulles, barre, vignettes et anneau, pour cet aquarium
+   seulement. Les places et les tailles restent celles de pancarte.css et barre.css. */
+.aqfs:has(> .tank[data-w="abysses"]) {
+  --aqf: linear-gradient(#336478, #1d4759);
+  --aqo: 0 3px 0 #0c2a39, 0 7px 12px #00060f80;
+  --aqt: #f2feff;
+  --aqr: #0d2f40;
+  --aqe: #173e51;
+  --aqv: #35c9c2;
+  --grcad: #a5cdd6; /* cadre des vignettes */
+  --grlis: #c9f6f633; /* liseré clair */
+  --grom: #0c2a39; /* ombre du texte */
+}
+body[data-tx="n"] .aqfs:has(> .tank[data-w="abysses"]) {
+  --aqf: linear-gradient(#2a3b78, #142050);
+  --aqo: 0 3px 0 #0a1130, 0 7px 12px #00020a90;
+  --aqt: #f1f5ff;
+  --aqr: #0a1236;
+  --aqe: #101a42;
+  --aqv: #2fc9c0;
+  --grcad: #7e93d8;
+  --grlis: #a9bcff33;
+  --grom: #0a1130;
+}
+.aqfs:has(> .tank[data-w="abysses"]) .aqbar.aqdock {
+  --aqc: var(--aqr);
+  --aql: #5b95a666;
+}
+body[data-tx="n"] .aqfs:has(> .tank[data-w="abysses"]) .aqbar.aqdock {
+  --aql: #5d74c466;
+}
+/* la dalle : une image derrière le texte ; l'ombre reste celle du bouton */
+body:not(#zz):not(#zy):not(#zx) .aqfs:not(.gdn):has(> .tank[data-w="abysses"]) :is(.aqpan, .aqhd .chip, .aqbar.aqdock) {
+  isolation: isolate;
+  background: none !important;
+  box-shadow: 0 6px 10px #00060f73 !important;
+}
+.aqfs:has(> .tank[data-w="abysses"]) :is(.aqpan, .aqhd .chip) {
+  position: relative;
+}
+.aqfs:has(> .tank[data-w="abysses"]) :is(.aqpan, .aqhd .chip, .aqbar.aqdock)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -6px -6px -14px;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-width: 0 96px;
+  border-image: var(--grp) 0 96 fill / 0 96px stretch;
+  pointer-events: none;
+}
+.aqfs:has(> .tank[data-w="abysses"]) .aqhd .chip::before {
+  border-width: 0 34px;
+  border-image: var(--grc) 0 34 fill / 0 34px stretch;
+}
+.aqfs:has(> .tank[data-w="abysses"]) .aqbar.aqdock::before {
+  border-image: var(--grb) 0 96 fill / 0 96px stretch;
+}
+.aqfs:has(> .tank[data-w="abysses"]) .aqhd .aqpan .aqh1 {
+  text-shadow: 0 1px 2px var(--grom);
+}
+.aqfs:has(> .tank[data-w="abysses"]) .aqdock :is(.aqdk > b, .aqtx > *) {
+  text-shadow: 0 1px 1px var(--grom);
+}
+.aqfs:has(> .tank[data-w="abysses"]) .aqpan > .aqim {
+  box-shadow:
+    0 0 0 1.5px var(--grom),
+    0 0 0 3px var(--grlis);
+}
+/* le repas est creusé dans la barre */
+.aqfs:has(> .tank[data-w="abysses"]) .aqbac {
+  box-shadow:
+    inset 0 2px 5px #0009,
+    inset 0 -1px 0 var(--grlis);
+}
+.aqfs:has(> .tank[data-w="abysses"]) .aqvg button {
+  box-shadow:
+    0 0 0 2px var(--grcad),
+    0 3px 7px #00142caa;
+}
+.aqfs:has(> .tank[data-w="abysses"]) .aqvg button[aria-selected="true"] {
+  box-shadow:
+    0 0 0 2.5px var(--aqv),
+    0 0 0 4px var(--aqt),
+    0 0 12px 4px #35c9c280;
+}

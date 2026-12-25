@@ -282,128 +282,7 @@
     };
   }
 
-  /* =================== 4 · GROTTE ABYSSALE : lumières bioluminescentes =================== */
-  function abysses(P) {
-    const SOL = 0.2, BLEU = hx("#5ff4e4"), MAUVE = hx("#b58cff"), ROSE = hx("#ff8ccf");
-    /* loin : la grande caverne (parois, voûte et stalactites), points lumineux dans la roche */
-    const loin = toile(2048, 1024, 34, 15, -17, (g) => {
-      const r = RNG(41), roche = mx(hx("#2a3c66"), P.eau, 0.3),
-        paroi = (x) => {
-          const t = Math.max(0, Math.min(1, (Math.abs(x) - 2.6) / 7));
-          return SOL + 1.2 + 11.5 * t * t * (3 - 2 * t) + 0.6 * Math.sin(x * 0.9) + 0.3 * Math.sin(x * 2.3);
-        };
-      profil(g, -17, 17, paroi, 0.08);
-      masse(g, roche, P, paroi, -17, 17, 0.6);
-      /* voûte et stalactites */
-      g.fillStyle = css(roche);
-      g.beginPath();
-      g.moveTo(-17, 15);
-      for (let x = -17; x <= 17; x += 0.1) g.lineTo(x, 13.2 - 0.5 * Math.sin(x * 0.5) - 0.3 * Math.sin(x * 1.7));
-      g.lineTo(17, 15);
-      g.fill();
-      for (let x = -16.5; x < 16.5; x += 0.5 + r() * 1.1) {
-        const L = 0.8 + r() * 2.6, w = 0.18 + r() * 0.3, y0 = 13.3 - 0.5 * Math.sin(x * 0.5);
-        g.fillStyle = css(mx(roche, r() < 0.5 ? P.bas : BLANC, 0.12));
-        g.beginPath();
-        g.moveTo(x - w, y0);
-        g.quadraticCurveTo(x - w * 0.3, y0 - L * 0.6, x, y0 - L);
-        g.quadraticCurveTo(x + w * 0.3, y0 - L * 0.6, x + w, y0);
-        g.fill();
-      }
-      /* lumières bioluminescentes dans la roche */
-      for (let i = 0; i < 90; i++) {
-        const x = (r() - 0.5) * 33, y = r() < 0.6 ? SOL + r() * (paroi(x) - SOL) : 10.5 + r() * 2.8;
-        if (y > paroi(x) && y < 10.5) continue;
-        const c = [BLEU, MAUVE, ROSE][i % 3];
-        lueur(g, x, y, 0.25 + r() * 0.5, c, 0.55);
-        g.fillStyle = css(mx(c, BLANC, 0.6), 0.9);
-        g.beginPath();
-        g.arc(x, y, 0.04 + r() * 0.05, 0, TAU);
-        g.fill();
-      }
-      brume(g, P, -17, 17, 2.2, 0.5);
-    });
-    /* plan moyen : crête rocheuse couverte de jardins lumineux (tubes, panaches, flèches de cristal pâle) */
-    const moyen = toile(2048, 600, 28, 7, -14, (g) => {
-      const r = RNG(43), roche = mx(hx("#33466e"), P.eau, 0.1), sol = (x) => SOL + 0.6 + 0.55 * Math.sin(x * 0.45 + 1) + 0.25 * Math.sin(x * 1.4) + (Math.abs(x) > 8 ? (Math.abs(x) - 8) * 0.35 : 0);
-      /* flèches de cristal derrière la crête */
-      [[-6.5, 3.6], [-5.8, 2.4], [3.2, 4.4], [3.9, 2.9], [10.2, 3.2]].forEach(([x, h]) => {
-        const w = 0.32 + h * 0.06, y = sol(x) - 0.2;
-        lueur(g, x, y + h * 0.6, h * 0.55, BLEU, 0.28);
-        g.fillStyle = css(mx(hx("#9fe9f2"), P.eau, 0.25), 0.9);
-        g.beginPath();
-        g.moveTo(x - w, y);
-        g.lineTo(x - w * 0.6, y + h * 0.85);
-        g.lineTo(x, y + h);
-        g.lineTo(x + w * 0.6, y + h * 0.85);
-        g.lineTo(x + w, y);
-        g.fill();
-        g.fillStyle = css(BLANC, 0.35);
-        g.beginPath();
-        g.moveTo(x - w * 0.5, y);
-        g.lineTo(x - w * 0.3, y + h * 0.8);
-        g.lineTo(x, y + h * 0.95);
-        g.lineTo(x - w * 0.05, y);
-        g.fill();
-      });
-      profil(g, -14, 14, sol, 0.1);
-      masse(g, roche, P, sol, -14, 14, 0.6);
-      /* tubes lumineux et panaches */
-      for (let x = -13.6; x < 13.6; x += 0.25 + r() * 0.5) {
-        const s = sol(x) - 0.05, c = [BLEU, MAUVE, ROSE][Math.floor(r() * 3)];
-        if (r() < 0.55) {
-          const n = 2 + Math.floor(r() * 3);
-          for (let k = 0; k < n; k++) {
-            const xx = x + (k - n / 2) * 0.09, h = 0.3 + r() * 0.7;
-            g.strokeStyle = css(mx(roche, BLANC, 0.18));
-            g.lineWidth = 0.07;
-            g.beginPath();
-            g.moveTo(xx, s);
-            g.quadraticCurveTo(xx + (r() - 0.5) * 0.2, s + h * 0.6, xx, s + h);
-            g.stroke();
-            lueur(g, xx, s + h, 0.22, c, 0.75);
-            g.fillStyle = css(mx(c, BLANC, 0.5));
-            g.beginPath();
-            g.arc(xx, s + h, 0.05, 0, TAU);
-            g.fill();
-          }
-        } else if (r() < 0.5) {
-          const h = 0.5 + r() * 0.6;
-          lueur(g, x, s + h * 0.5, h * 0.8, c, 0.35);
-          for (let k = 0; k < 7; k++) {
-            const a = Math.PI / 2 + (k - 3) * 0.2;
-            g.strokeStyle = css(mx(c, P.eau, 0.2), 0.8);
-            g.lineWidth = 0.05;
-            g.beginPath();
-            g.moveTo(x, s);
-            g.quadraticCurveTo(x + Math.cos(a) * h * 0.3, s + h * 0.5, x + Math.cos(a) * h * 0.55, s + Math.sin(a) * h);
-            g.stroke();
-          }
-        }
-      }
-      brume(g, P, -14, 14, 0.8, 0.35);
-    });
-    return {
-      plans: [
-        { c: loin, w: 34, h: 15, k: 2.1, z: -22, ordre: -4 },
-        { c: moyen, w: 28, h: 7, k: 2.3, z: -15, ordre: -3 },
-      ],
-      sol: SOL,
-      tuile: tuileSable({
-        graine: 23,
-        b: "#2c3a58",
-        clair: "rgba(90,130,170,.25)",
-        fonce: "rgba(10,16,34,.4)",
-        creux: "rgba(12,18,38,.35)",
-        crete: "rgba(120,170,200,.2)",
-        grain1: "rgba(14,20,40,.6)",
-        grain2: "rgba(140,220,230,.35)",
-        eclats: ["#5ff4e4", "#b58cff", "#6fa8d8", "#ff8ccf"],
-      }),
-      macro: macroSol(P, { graine: 29, humide: "#18223c", algue: "#3a8f9a", debris: ["#4a5a7e", "#3c4b6c", "#5e7096", "#2f3c5a", "#6aa0b8"], coquilles: ["#7a8cb8", "#8f86c8", "#6fb0c0"] }),
-      brouillard: [6, 30],
-    };
-  }
+  /* 4 · Grotte abyssale : fonds-grotte.js (caverne calée sur l'écran) */
 
   /* =================== 5 · GRAND RÉCIF : corail tropical =================== */
   function recif(P) {
@@ -695,5 +574,5 @@
     };
   }
 
-  Object.assign(AQFOND, { atlantide, zen, abysses, recif, etoiles, polaire });
+  Object.assign(AQFOND, { atlantide, zen, recif, etoiles, polaire });
 })();

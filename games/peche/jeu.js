@@ -275,11 +275,34 @@ function peU4() {
   } catch (e) {}
   return !1;
 }
+// Mer de nuages (5) : espèces wd 5 ; ouverte après 25 espèces de la Cuisine, comme les autres mondes.
+// PE_NU = sortie pour les joueurs (date de l'appareil) : le 25 déc. 2026, à sa demande. Dans l'artifact (iframe), le monde reste
+// ouvert tout de suite, sans les 25 espèces, pour les essais.
+const PE_NU = new Date(2026, 11, 25);
+const peNuSorti = () => !!PE_NU && Date.now() >= PE_NU.getTime();
+function peNuS() {
+  return peNuSorti() || ("function" == typeof UNL && UNL()) || window.top !== window;
+}
+function peNuF() {
+  return PEF.some((f) => 5 === f.wd) && peNuS();
+}
+function peU5() {
+  try {
+    if (!peNuF()) return !1;
+    if (("function" == typeof UNL && UNL()) || !peNuSorti() || window.top !== window || st.get("pe:u5", 0)) return !0;
+    const q = peSn().filter((i) => PEF.some((f) => f.id === i && 4 === f.wd)).length;
+    if (q >= 25) {
+      st.set("pe:u5", 1);
+      return !0;
+    }
+  } catch (e) {}
+  return !1;
+}
 function peWd() {
   try {
     if (peXm()) return 1;
     const w = st.get("pe:wd", 1);
-    return 2 === w && peUn() ? 2 : 3 === w && peU3() ? 3 : 4 === w && peU4() ? 4 : 1;
+    return 2 === w && peUn() ? 2 : 3 === w && peU3() ? 3 : 4 === w && peU4() ? 4 : 5 === w && peU5() ? 5 : 1;
   } catch (e) {
     return 1;
   }
@@ -537,8 +560,13 @@ function pePlay() {
       } catch (x) {}
       const o = $("#peov");
       ((o.hidden = !1),
-        (o.innerHTML = `<div class="pecard pr${e.r}"><small style="color:${t.c}">${t.n}${n ? " · nouveau !" : ""}</small><div class="pefi">${fishSVG(e)}</div><h2>${e.n}</h2><p>${n ? "Première prise de cette espèce : elle entre dans l’almanach (elle ne se vend pas)." : "Doublon : il va dans ton panier. Vends-le " + t.v + " 🫧" + (e.aq ? " ou offre-le à l’aquarium" : "") + "."}</p>${cm}<button class="btn" data-a="peOk">${n ? "Continuer" : "Dans le panier"}</button></div>`));
+        (o.innerHTML = `<div class="pecard pr${e.r}"><small style="color:${t.c}">${t.n}${n ? " · nouveau !" : ""}</small>${5 === e.wd && window.PENU ? PENU.prise(e) : `<div class="pefi">${fishSVG(e)}</div><h2>${e.n}</h2>`}<p>${n ? "Première prise de cette espèce : elle entre dans l’almanach (elle ne se vend pas)." : "Doublon : il va dans ton panier. Vends-le " + t.v + " 🫧" + (e.aq ? " ou offre-le à l’aquarium" : "") + "."}</p>${cm}<button class="btn" data-a="peOk">${n ? "Continuer" : "Dans le panier"}</button></div>`));
     },
+    // Mer de nuages (monde-nuages.js) : elle a sa propre remontée ; la prise, le coffre, le panier et l'almanach restent ceux d'ici
+    NU = (window.PEPR = {
+      prise: (e) => ((l.fish = e), A(), NU.dort()),
+      dort: () => (l.st = "nuages"),
+    }),
     S = (e) => {
       if ("reel" !== l.st) return;
       if (e && !l.hold) {
@@ -607,7 +635,7 @@ function pePlay() {
         const e = $("#peov");
         e && ((e.hidden = !0), (e.innerHTML = ""));
         if (window.PECMD && PECMD.recompense()) return void PEC();
-        msg(peXm() ? "Touche un trou dans la glace pour relancer." : "Touche le lac pour relancer.");
+        msg(peXm() ? "Touche un trou dans la glace pour relancer." : 5 === peWd() ? "Touche une autre ombre." : "Touche le lac pour relancer.");
       },
       peBag: () => L(),
       peBook: () => act.peAl(),
@@ -620,6 +648,7 @@ function pePlay() {
               : "🔒 Monde 2 : pêche 20 espèces du monde 1.",
           );
         if (4 === w && !peU4()) return msg("🔒 Monde Cuisine : pêche 25 espèces du monde 2.");
+        if (5 === w && !peU5()) return msg("🔒 Mer de nuages : pêche 25 espèces de la Cuisine.");
         if (3 === w && !(peXr() || peXm() || peU3())) return msg("🔒 Monde des fêtes : dès le 1er décembre.");
         act.__s.w = w;
         act.peAl();
@@ -644,6 +673,7 @@ function pePlay() {
             [2, "Monde 2", "🌸", (f) => 2 === f.wd, u2],
             [3, "Fêtes", "🎄", (f) => !!f.x, u3],
             [4, "Cuisine", "🍲", (f) => 4 === f.wd, peU4() && peCuF()],
+            [5, "Nuages", "☁️", (f) => 5 === f.wd, peU5()],
           ];
         WL.find((x) => x[0] === S.w && x[4]) || (S.w = 1);
         const W = WL.find((x) => x[0] === S.w),
@@ -663,7 +693,7 @@ function pePlay() {
           h +=
             `<h3 class="pebkh" style="color:${r.c}">${r.n} <small>${g}/${L.length}</small><em>${r.v} 🫧</em></h3>` +
             (V.length
-              ? `<div class="pebkg">${V.map((f) => card(t.includes(f.id), fishSVG(f), f.n, r.c)).join("")}</div>`
+              ? `<div class="pebkg${5 === S.w ? " nu" : ""}">${V.map((f) => (f.noms && window.PENU ? PENU.trio(f, t.includes(f.id), r.c) : card(t.includes(f.id), fishSVG(f), f.n + (f.lat ? `<i>${f.lat}</i>` : ""), r.c))).join("")}</div>`
               : '<p class="kzsm">Rien ici avec ce filtre.</p>');
         });
         if (1 === S.w && !S.r) {
@@ -678,7 +708,7 @@ function pePlay() {
         const chip = (a, v, cur, l, c) =>
           `<button class="pealc${cur === v ? " on" : ""}" data-a="${a}" data-v="${v}"${c ? ` style="--c:${c}"` : ""}>${l}</button>`;
         ((e.hidden = !1),
-          (e.innerHTML = `<div class="pebag peal"><div class="pealh"><div class="pebh"><h2>Almanach</h2><button class="pealb pealq" data-a="peOdds" aria-label="Probabilités">%</button><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><div class="pealt">${WL.filter((x) => 4 !== x[0] || peCuF()).map((x) => `<button class="pealw${x[0] === S.w ? " on" : ""}${x[4] ? "" : " lk"}" data-a="peAlW" data-v="${x[0]}">${x[4] ? x[2] : "🔒"}<span>${x[1]}</span></button>`).join("")}</div><div class="pealp"><i style="width:${pc}%"></i><b>${got} / ${A.length} · ${pc} %</b></div><div class="pealr">${chip("peAlR", "", S.r, "Toutes")}${PER.map((r) => chip("peAlR", r.k, S.r, r.n, r.c)).join("")}</div></div>${h}</div>`));
+          (e.innerHTML = `<div class="pebag peal"><div class="pealh"><div class="pebh"><h2>Almanach</h2><button class="pealb pealq" data-a="peOdds" aria-label="Probabilités">%</button><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><div class="pealt">${WL.filter((x) => (4 !== x[0] || peCuF()) && (5 !== x[0] || peNuF())).map((x) => `<button class="pealw${x[0] === S.w ? " on" : ""}${x[4] ? "" : " lk"}" data-a="peAlW" data-v="${x[0]}">${x[4] ? x[2] : "🔒"}<span>${x[1]}</span></button>`).join("")}</div><div class="pealp"><i style="width:${pc}%"></i><b>${got} / ${A.length} · ${pc} %</b></div><div class="pealr">${chip("peAlR", "", S.r, "Toutes")}${PER.map((r) => chip("peAlR", r.k, S.r, r.n, r.c)).join("")}</div></div>${h}</div>`));
       },
       peSell: (e) => {
         const t = peBag(),

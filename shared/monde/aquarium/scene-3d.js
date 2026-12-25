@@ -85,7 +85,7 @@ const AQ3 = (() => {
     lagon: { s: "lagon", ray: 1.8 },
     atlantide: { s: "atl", ray: 1.5, lum: { c: ["#cfeee6", "#eef6dc", "#8fd6cc"], k: [0.95, 0.95, 0.55] }, mote: "#d2f6e8", arche: 1 },
     zen: { s: "zen", ray: 1.15, lum: { c: ["#e4f4e2", "#fff0d2", "#b4dcc2"], k: [0.95, 1, 0.45] }, mote: "#eef8dc" },
-    abysses: { s: "abys", ray: 0, caus: 0.2, lum: { c: ["#6f97d8", "#9ab8ff", "#56f0da"], k: [0.6, 0.5, 1.2] }, mote: "#7af6e2", moteK: 1.6, glow: "#62f2e2" },
+    abysses: { s: "abys", ray: 0, caus: 1.3, lum: { c: ["#6f97d8", "#9ab8ff", "#56f0da"], k: [0.6, 0.5, 1.2] }, mote: "#c8fff8", moteK: 1.6, glow: "#62f2e2" },
     recif: { s: "recif", ray: 1.6, lum: { c: ["#d6f6ff", "#fff2d8", "#94e2ff"], k: [1, 1.05, 0.5] }, mote: "#dafaff", banc: 1 },
     etoiles: { s: "etoile", ray: 0.3, caus: 0.35, lum: { c: ["#bdb4ff", "#f4e4ff", "#93a4ff"], k: [0.85, 0.85, 0.9] }, mote: "#fff0c0", moteK: 1.4, scint: 1 },
     mangrove: { s: "zen", ray: 0.7, lum: { c: ["#ffe0c4", "#ffe6b8", "#ff9f86"], k: [0.95, 1, 0.6] }, mote: "#ffe6b0", moteK: 1.3 },
@@ -98,7 +98,7 @@ const AQ3 = (() => {
     lagon: { b: "#f1e6cd", d: "rgba(214,190,150,.45)", l: "rgba(255,255,255,.95)", h: "rgba(255,250,230,.55)", m: [0.9, 0.89, 0.85], k: 1.2, dots: ["#f4a9a0", "#ffffff", "#f3cf8f"], shells: 1 },
     atl: { b: "#e2dcc6", d: "rgba(170,160,130,.45)", l: "rgba(255,255,245,.9)", h: "rgba(245,240,220,.45)", m: [0.82, 0.84, 0.82], k: 1.1 },
     zen: { b: "#cfc9b6", d: "rgba(130,125,110,.45)", l: "rgba(250,248,236,.8)", h: "rgba(235,230,210,.4)", m: [0.8, 0.83, 0.78], k: 0.9 },
-    abys: { b: "#2b3550", d: "rgba(10,16,34,.5)", l: "rgba(120,200,220,.5)", h: "rgba(80,140,180,.3)", m: [0.55, 0.6, 0.72], k: 0.4 },
+    abys: { b: "#2b3550", d: "rgba(10,16,34,.5)", l: "rgba(120,200,220,.5)", h: "rgba(80,140,180,.3)", m: [1.13, 1.13, 1.13], k: 0.4 },
     recif: { b: "#f4e2c2", d: "rgba(220,180,130,.45)", l: "rgba(255,255,250,.9)", h: "rgba(255,240,210,.5)", m: [0.92, 0.9, 0.85], k: 1.25 },
     etoile: { b: "#3b2f70", d: "rgba(18,12,48,.6)", l: "rgba(190,180,255,.6)", h: "rgba(120,100,220,.35)", m: [0.95, 0.92, 1], k: 0.7, stars: 1 },
   };
@@ -195,13 +195,16 @@ const AQ3 = (() => {
       });
     }
     fondG = null;
+    grotte = null;
     fondCotes = [];
     fondLoin = [];
     fondNuit = [];
     farMe.forEach((m) => (m.visible = !F));
+    surf && (surf.visible = !(F && F.grotte)); /* une caverne : pas de surface de l'eau, pas de rayons */
     if (!F) return;
     fondG = new T.Group();
     BG.add(fondG);
+    if (F.grotte) grotte = { F: F.grotte, G: null, asp: 0, M: [] }; /* peinte par placeGrotte, une fois l'écran mesuré */
     const plan = (c, w, h, ordre, o = {}) => {
       const m = new T.MeshBasicMaterial({ map: canTex(c), transparent: !0, depthWrite: !1, fog: !1, side: T.DoubleSide, ...o }),
         me = new T.Mesh(new T.PlaneGeometry(w, h).translate(0, h / 2, 0), m);
@@ -287,6 +290,113 @@ const AQ3 = (() => {
       fondG.add(me);
     }
     placeCotes();
+  }
+  /* Grotte abyssale (fonds-grotte.js) : chaque plan est peint en unités d'écran, puis posé à sa profondeur pour se superposer
+     exactement à l'écran au repos (at = point du monde vu en (x, y) à la profondeur z). Repeint seulement si le format de l'écran
+     change, jamais quand le clavier s'ouvre. */
+  let grotte = null;
+  /* couleur lue sans le noir des pixels vides voisins : pas de liseré sombre au bord des roches */
+  const bordNet = (s) =>
+    (s.fragmentShader = s.fragmentShader.replace(
+      "#include <map_fragment>",
+      "vec4 px = texture2D( map, vUv ); vec3 k = px.rgb / max( px.a, 0.004 ); diffuseColor *= vec4( k * ( k * ( k * 0.305306011 + 0.682171111 ) + 0.012522878 ), px.a );",
+    ));
+  const clavier = () => /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "");
+  function placeGrotte(at) {
+    const R = grotte, asp = W / H;
+    if (!R || (R.G && (Math.abs(asp / R.asp - 1) < 0.03 || (W === R.W && (clavier() || Math.abs(asp / R.asp - 1) < 0.12))))) return;
+    if (R.G) {
+      fondG.remove(R.G);
+      R.G.traverse((o) => o.material && (o.material.map && o.material.map.dispose(), o.material.dispose(), o.geometry.dispose()));
+      fondLoin = [];
+    }
+    const G = (R.G = new T.Group()), by = BG.position.y, pt = (x, y, z) => at(x * 2 - 1, 1 - y * 2, z),
+      sol = (z) => (1 - new V3(0, B.sy, z).project(C).y) / 2,
+      dos = (x) => {
+        let y = 1;
+        for (let z = -26; z < -14; z++) y = Math.min(y, (1 - new V3(0, B.sy + dune(pt(x, 0.5, z).x, z), z).project(C).y) / 2);
+        return y;
+      },
+      D = R.F.peindre(asp, sol, Math.min(1.25, window.devicePixelRatio || 1) * Math.min(1, H / 783), 1, dos);
+    Object.assign(R, { asp, W, M: [] });
+    D.plans.forEach((P, i) => {
+      const { nx, ny, plein } = P, v = [], uv = [], ix = []; /* les cases vides (l'ouverture) ne sont pas dessinées : bien moins de pixels à remplir */
+      for (let y = 0; y <= ny; y++)
+        for (let x = 0; x <= nx; x++) {
+          const p = pt(P.x0 + ((P.x1 - P.x0) * x) / nx, P.y0 + ((P.y1 - P.y0) * y) / ny, P.z);
+          v.push(p.x, p.y - by, p.z);
+          uv.push(x / nx, 1 - y / ny);
+          if (x < nx && y < ny && plein(x, y)) {
+            const k = y * (nx + 1) + x;
+            ix.push(k, k + nx + 1, k + 1, k + 1, k + nx + 1, k + nx + 2);
+          }
+        }
+      const geo = new T.BufferGeometry(), t = canTex(P.c);
+      t.generateMipmaps = !1;
+      t.minFilter = T.LinearFilter;
+      t.encoding = T.LinearEncoding; /* décodée dans bordNet */
+      t.premultiplyAlpha = !0;
+      geo.setAttribute("position", new T.Float32BufferAttribute(v, 3));
+      geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+      geo.setIndex(ix);
+      const me = new T.Mesh(geo, new T.MeshBasicMaterial({ map: t, transparent: !0, depthWrite: !1, depthTest: !i, fog: !1, side: T.DoubleSide })); /* l'eau du dehors reste derrière le sol */
+      me.material.onBeforeCompile = bordNet;
+      me.renderOrder = -20 + i;
+      me.frustumCulled = !1;
+      G.add(me);
+      fondLoin.push([me, 0, 1]);
+      R.M.push([me.material, new T.Color(...P.teinte)]);
+    });
+    /* lumière de l'ouverture posée sur le sol */
+    const tl = tex(64, 64, (g) => {
+        const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        [[0, 0.8], [0.3, 0.5], [0.6, 0.16], [1, 0]].forEach(([p, k]) => r.addColorStop(p, `rgba(255,255,255,${k})`));
+        g.fillStyle = r;
+        g.fillRect(0, 0, 64, 64);
+      }),
+      flaque = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: tl, color: new T.Color(R.F.eau), transparent: !0, depthWrite: !1, depthTest: !1, fog: !1, blending: T.AdditiveBlending, opacity: 0.3 })),
+      fc = pt(D.lumiere[0], sol(-9.5), -9.5);
+    flaque.rotation.x = -Math.PI / 2;
+    flaque.scale.set(Math.min(11, U.w * 1.1), 9, 1);
+    flaque.position.set(fc.x, B.sy - by + 0.05, -9.5);
+    flaque.renderOrder = -21;
+    G.add(flaque);
+    fondLoin.push([flaque, fc.x, 1]);
+    R.M.push([flaque.material, new T.Color(0.3, 0.32, 0.8)]);
+    /* petites vies lumineuses : des points, plus vifs la nuit ; le plancton n'apparaît que la nuit */
+    [0, 1].forEach((nuit) => {
+      const L = D.lueurs.filter((l) => l[5] === nuit), pos = [], col = [], c = new T.Color();
+      L.forEach(([x, y, z, s, h]) => {
+        const p = pt(x, y, z);
+        pos.push(p.x, p.y - by, p.z);
+        c.set(h);
+        const k = 0.45 + s * 0.4;
+        col.push(c.r * k, c.g * k, c.b * k);
+      });
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+      geo.setAttribute("color", new T.Float32BufferAttribute(col, 3));
+      const m = new T.PointsMaterial({
+          size: nuit ? 0.34 : 0.5,
+          map: tex(64, 64, (g) => {
+            const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+            [[0, 1], [0.09, 1], [0.15, 0.55], [0.32, 0.24], [0.62, 0.08], [1, 0]].forEach(([p, k]) => r.addColorStop(p, `rgba(255,255,255,${k})`));
+            g.fillStyle = r;
+            g.fillRect(0, 0, 64, 64);
+          }),
+          vertexColors: !0, transparent: !0, depthWrite: !1, fog: !1, blending: T.AdditiveBlending,
+        }),
+        me = new T.Points(geo, m);
+      me.renderOrder = -14;
+      me.frustumCulled = !1;
+      G.add(me);
+      fondLoin.push([me, 0, 1]);
+      R.M.push([m, null, nuit ? 0 : 0.62, nuit ? 0.8 : 1, me]);
+    });
+    fondG.add(G);
+    decC = 1e9; /* calerCote les replacera */
+    jour = -1;
+    nuitB && lumiere(); /* repeinte la nuit (écran tourné) : tout de suite à la bonne teinte */
   }
   /* massifs des côtés calés sur les bords de l'écran (leur masse peinte est du côté extérieur) */
   function placeCotes() {
@@ -375,6 +485,7 @@ const AQ3 = (() => {
     sandM.needsUpdate = true;
     causM.forEach((m, i) => (m.opacity = [0.066, 0.044][i] * S.k * (P.caus == null ? 1 : P.caus)));
     rayK = P.ray == null ? 1 : P.ray;
+    rays.forEach((r) => (r.m.visible = rayK > 0));
     lumTheme(P.lum);
     moteM.color.set(P.mote || 0xc4f4ff);
     moteK = P.moteK || 1;
@@ -1739,8 +1850,8 @@ const AQ3 = (() => {
   function calerCote(d) {
     if (Math.abs(d - decC) < 1e-4) return;
     fondCotes.forEach((me) => me.userData.cote > 0 && (me.position.x += d - decC));
-    /* les toiles du fond, très loin, bougent à peine : le jardin garde le beau milieu du paysage */
-    fondLoin.forEach(([me, x]) => (me.position.x = x + d * 0.8));
+    /* les toiles du fond, très loin, bougent à peine : le jardin garde le beau milieu du paysage (k = 1 : la grotte suit l'écran) */
+    fondLoin.forEach(([me, x, k]) => (me.position.x = x + d * (k || 0.8)));
     decC = d;
   }
   function camVue() {
@@ -1821,6 +1932,7 @@ const AQ3 = (() => {
     B.y0 = sy + 0.55;
     placeCotes();
     placeArche();
+    placeGrotte(at);
     B.y1 = Math.max(B.y0 + 1, at(0, 1 - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35) + (tl[1] - 1) * U.h;
     surf.position.y = Math.max(sy + 6, at(0, 1, -6).y + 0.4) + (tl[1] - 1) * U.h;
     if (!A.bq) {
@@ -1875,8 +1987,14 @@ const AQ3 = (() => {
       l.intensity = i * (1 + (k === 2 ? 0.14 : -0.33) * n);
       l.color.copy(j).lerp(col(N.l[k]), n);
     });
+    if (grotte) {
+      /* une seule peinture, teintée la nuit : ni voile ni clair de lune sous terre */
+      const b = col(0xffffff);
+      grotte.M.forEach(([m, t, o0, o1, me]) => (t ? m.color.copy(m.userData.j || (m.userData.j = m.color.clone())).multiply(b.clone().lerp(t, n)) : ((m.opacity = o0 + (o1 - o0) * n), (me.visible = m.opacity > 0))));
+      SB.fog.color.set(grotte.F.brume).lerp(col(grotte.F.brumeNuit), n);
+    }
     if (voileN) {
-      voileN.visible = luneN.m.visible = n > 0;
+      voileN.visible = luneN.m.visible = n > 0 && !grotte;
       N.v.forEach((c, k) => voileN.material.uniforms.v.value[k].set(c));
       voileN.material.uniforms.n.value = luneN.m.material.uniforms.n.value = n;
     }

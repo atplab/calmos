@@ -1,0 +1,210 @@
+/* Pêche, monde Mer de nuages : couleurs du matin, phrases et boutons par-dessus le canevas (monde-nuages.js). */
+.peg.pewd5 {
+  background: #74c1e6;
+}
+.pewd5 .pet {
+  background: linear-gradient(rgba(24, 84, 140, 0.55), rgba(24, 84, 140, 0));
+}
+/* « Règles » descend avec le carnet et le panier : la place sous le titre est aux phrases */
+.peg.pewd5 .pet .rlb {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  transition: opacity 0.3s;
+}
+.peg.pewd5:has(.numonte) .pet .rlb {
+  visibility: hidden;
+}
+/* les bulles d'ambiance de l'appli n'ont pas leur place dans le ciel */
+.pewd5 > #snow {
+  display: none !important;
+}
+.pewd5 .pehud,
+.pewd5 .peln,
+.pewd5 .pefl,
+.pewd5 .pezn {
+  display: none;
+}
+.nuc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.nupret .nuc {
+  opacity: 1;
+}
+.pewd5 .peup {
+  top: calc(env(safe-area-inset-top, 0px) + 66px);
+  justify-items: center;
+}
+.pewd5 .peup .pepr {
+  display: none;
+}
+.pewd5 .peup .pem {
+  max-width: 100%;
+  padding: 7px 15px;
+  border-radius: 18px;
+  background: rgba(20, 28, 66, 0.7);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-shadow: none;
+  text-wrap: balance;
+  transition: opacity 0.35s;
+}
+.pewd5 .peup .pem.vide,
+.pewd5 .peup .pem:empty {
+  opacity: 0;
+}
+/* carnet et panier : posés sur le nuage de devant ; ils s'effacent pendant la remontée */
+.pewd5 .pedk {
+  top: auto;
+  bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  width: 52px;
+  height: 52px;
+  transition: opacity 0.3s;
+}
+.pewd5 .pedk[data-a="peBook"] {
+  left: max(14px, env(safe-area-inset-left, 0px)) !important;
+}
+.pewd5 .pedk[data-a="peBag"] {
+  left: calc(max(14px, env(safe-area-inset-left, 0px)) + 66px) !important;
+}
+.numonte .pedk {
+  opacity: 0;
+  pointer-events: none;
+}
+.pewd5 .peov {
+  background: rgba(14, 24, 62, 0.5);
+}
+.pewd5 .pecard,
+.pewd5 .pebag {
+  background: linear-gradient(#2f6fae, #1f4c86);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.16);
+}
+.pewd5 .pecard.pre {
+  box-shadow:
+    0 0 0 2px #c79aff,
+    0 0 26px rgba(199, 154, 255, 0.55);
+}
+.pewd5 .pecard.prl {
+  box-shadow:
+    0 0 0 3px #ffd36b,
+    0 0 40px rgba(255, 210, 110, 0.6);
+}
+.pewd5 .pealh {
+  background: rgba(24, 62, 112, 0.96);
+}
+.pewd5 .pecard .btn,
+.pewd5 .pebag > .btn {
+  color: #4a2a12;
+  background: linear-gradient(#ffe8d0, #f7c9a0);
+  box-shadow: 0 4px 0 #c98a4e;
+}
+/* cinq mondes : la liste part du haut de l'écran */
+.peov:has(.cinq) {
+  align-items: flex-start;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+}
+.pewp.cinq {
+  transform: none;
+  max-height: calc(100% - 14px);
+}
+.pewc.w5 {
+  background: linear-gradient(135deg, #3f9ad8, #8a7ad0 70%, #f0a07a);
+}
+/* carte de prise */
+.pefi.nufi {
+  width: min(230px, 82%);
+}
+.pefi.nufi.trio {
+  width: 100%;
+}
+.nufi svg {
+  overflow: visible;
+}
+.nulat {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+/* le trio : chacun a son nom sous lui */
+.nunoms {
+  position: relative;
+  width: 100%;
+  height: 36px;
+  margin: 2px auto 6px;
+}
+.nunoms b {
+  position: absolute;
+  top: 7px;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: #4a2a6a;
+  font:
+    800 14px/20px system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+.nunoms b::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top: 0;
+  border-bottom-color: #fffaf0;
+}
+/* almanach : dessins plus grands, nom latin, trio sur toute la rangée */
+.pebkg.nu .pebki span {
+  width: 88%;
+}
+.pebkg.nu .pebki small {
+  font-size: 12px;
+  font-weight: 700;
+}
+.pebkg.nu .pebki {
+  justify-content: space-between;
+}
+.pebki i {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+.pebkg.nu .nutrio {
+  grid-column: 1 / -1;
+  padding: 10px 8px 4px;
+}
+.pebkg.nu .nutrio > span {
+  width: 100%;
+  max-width: 320px;
+}
+.pebkg.nu .nutrio .nunoms {
+  max-width: 320px;
+}
+@media (max-height: 480px) {
+  .pefi.nufi {
+    width: 130px;
+  }
+  .pefi.nufi.trio {
+    width: 230px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nuc {
+    transition: none;
+  }
+}

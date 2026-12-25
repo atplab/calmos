@@ -65,7 +65,10 @@ const PLT = [
     "Cuisine et pêche",
     "Cuisine · Pêche",
     () => (on) => {
-      "function" == typeof kzMus && kzMus(on || (!(PLK && !PLPA) && !document.hidden && "peche" === cur));
+      const p = !(PLK && !PLPA) && !document.hidden && "peche" === cur,
+        nu = p && "object" == typeof mnMu && mnMu.veut();
+      "object" == typeof mnMu && mnMu.set(nu);
+      "function" == typeof kzMus && kzMus(on || (p && !nu));
     },
     "#ffd9a0",
     "#2a5a7a",
