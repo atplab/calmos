@@ -1787,6 +1787,7 @@
     };
     var _p = pePlay;
     pePlay = function () {
+      window.PEMO && PEMO.avant();
       var r = _p.apply(this, arguments);
       try {
         var sc = document.getElementById("pesc"),
@@ -1883,7 +1884,7 @@
           var t = peSn(),
             c = peWd(),
             u2 = peUn(),
-            u3 = peXr() || peXm() || peU3(),
+            u3 = peU3(),
             u4 = peU4(),
             u5 = peU5(),
             D = [
@@ -1946,19 +1947,19 @@
             lk2 =
               Date.now() < new Date(2026, 10, 28, 10).getTime()
                 ? "Samedi 28 nov. à 10 h"
-                : T("Pêche 20 espèces du Lac ({q}/20)", { q: q }),
+                : T("Pêche {n} espèces du Lac ({q}/{n})", { q: q, n: PE_SEUIL[2] }),
             q4 = t.filter(function (i) {
               return PEF.some(function (f) {
                 return f.id === i && 2 === f.wd;
               });
             }).length,
-            lk4 = T("Pêche 25 espèces des Cerisiers ({q}/25)", { q: q4 }),
+            lk4 = T("Pêche {n} espèces des Cerisiers ({q}/{n})", { q: q4, n: PE_SEUIL[4] }),
             q5 = t.filter(function (i) {
               return PEF.some(function (f) {
                 return f.id === i && 4 === f.wd;
               });
             }).length,
-            lk5 = T("Pêche 25 espèces de la Cuisine ({q}/25)", { q: q5 });
+            lk5 = T("Pêche {n} espèces de la Cuisine ({q}/{n})", { q: q5, n: PE_SEUIL[5] });
           e.onclick = function (x) {
             x.target === e && e.querySelector(".pewp") && ((e.hidden = !0), (e.innerHTML = ""));
           };
@@ -1997,7 +1998,7 @@
                       ? lk4
                       : 5 === d[0]
                         ? lk5
-                        : "Pas encore disponible") +
+                        : peU3d()) +
                 "</em></span></button>"
               );
             }).join("") +
@@ -2008,22 +2009,21 @@
             e = document.getElementById("peov");
           if (2 === n && !peUn())
             return msg(
-              "🔒 Cerisiers : " +
-                (Date.now() < new Date(2026, 10, 28, 10).getTime()
-                  ? "disponible samedi 28 novembre à 10 h."
-                  : "pêche 20 espèces du Lac."),
+              Date.now() < new Date(2026, 10, 28, 10).getTime()
+                ? "🔒 Cerisiers : disponible samedi 28 novembre à 10 h."
+                : T("🔒 Cerisiers : pêche {n} espèces du Lac.", { n: PE_SEUIL[2] }),
             );
-          if (3 === n && !(peXr() || peXm() || peU3()))
-            return msg("🔒 Monde des fêtes : pas encore disponible.");
+          if (3 === n && !peU3()) return msg(T("🔒 Fêtes : ouverture {d}.", { d: peU3d(1) }));
           if (4 === n && !peU4())
-            return msg(peCuF() ? "🔒 Monde Cuisine : pêche 25 espèces des Cerisiers." : "🍲 Monde Cuisine : bientôt !");
-          if (5 === n && !peU5()) return msg("🔒 Mer de nuages : pêche 25 espèces de la Cuisine.");
+            return msg(peCuF() ? T("🔒 Monde Cuisine : pêche {n} espèces des Cerisiers.", { n: PE_SEUIL[4] }) : "🍲 Monde Cuisine : bientôt !");
+          if (5 === n && !peU5()) return msg(T("🔒 Mer de nuages : pêche {n} espèces de la Cuisine.", { n: PE_SEUIL[5] }));
           if (e) {
             e.hidden = !0;
             e.innerHTML = "";
           }
           if (n === peWd()) return;
           st.set("pe:wd", n);
+          n > 1 && st.set("pe:u" + n + "n", 1); // monde visité : plus rien à annoncer (monde-ouvert.js)
           2 === n && st.set("pe:u2s", 1);
           pePlay();
         };

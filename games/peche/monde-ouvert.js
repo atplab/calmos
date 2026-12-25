@@ -72,6 +72,11 @@
     return !0;
   };
   window.PEMO = {
+    /* avant d'ouvrir la Pêche : jusqu'à la v2147, on pouvait choisir les Fêtes avant leur ouverture, sans effet ; ce choix
+       repart au Lac, sinon le joueur y arriverait le jour venu sans avoir vu la fenêtre */
+    avant() {
+      3 === st.get("pe:wd", 1) && !st.get(cle(3), 0) && !UNL() && st.set("pe:wd", 1);
+    },
     /* tout de suite (carte fermée), sinon dès que l'écran de pêche est prêt et calme */
     annonce(suite) {
       if (suite) return void essaie();

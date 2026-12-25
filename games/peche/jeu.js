@@ -224,27 +224,41 @@ function peXr() {
 // Noms des mondes 1 à 5 (choisis par lui, 25 déc. 2026 : Lac et Cerisiers, avant « Monde 1 » et « Monde 2 »). Les phrases
 // « espèces du Lac », « espèces des Cerisiers » sont écrites en entier plus bas et dans monde-2.js, pour la traduction.
 const PE_MN = ["Lac", "Cerisiers", "Fêtes", "Cuisine", "Nuages"];
+// Espèces différentes du monde d'avant qui ouvrent Cerisiers (2), Cuisine (4) et Nuages (5) : nombres choisis par lui le
+// 25 déc. 2026 (avant : 20, 25, 25). Tous les textes les prennent ici. Les Fêtes (3) s'ouvrent à une date : PE_U3.
+const PE_SEUIL = { 2: 15, 4: 20, 5: 25 };
 function peUn() {
   try {
     if ("function" == typeof UNL && UNL()) return !0;
     if (Date.now() < new Date(2026, 10, 28, 10).getTime()) return !1;
     if (st.get("pe:u2", 0)) return !0;
     const q = peSn().filter((i) => PEF.some((f) => f.id === i && !f.x && !f.wd)).length;
-    if (q >= 20) {
+    if (q >= PE_SEUIL[2]) {
       st.set("pe:u2", 1);
       return !0;
     }
   } catch (e) {}
   return !1;
 }
+// Fêtes (3) : ouvert à tous à cette date (heure de l'appareil) ; la liste des mondes l'affiche (peU3d), toujours la même.
+const PE_U3 = new Date(2027, 0, 9, 10);
+const peU3d = (phrase) => {
+  const en = "en" === Langue.code,
+    p = (o) => PE_U3.toLocaleDateString(en ? "en-US" : "fr-CA", o),
+    h = PE_U3.getHours(),
+    j = p({ weekday: "long" });
+  return en
+    ? `${j}, ${p({ month: "short", day: "numeric" })} at ${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`
+    : `${phrase ? j : j[0].toUpperCase() + j.slice(1)} ${PE_U3.getDate()} ${p({ month: "short" })} à ${h} h`;
+};
 function peU3() {
   try {
-    return Date.now() >= new Date(2027, 0, 9, 10).getTime() || ("function" == typeof UNL && UNL());
+    return Date.now() >= PE_U3.getTime() || ("function" == typeof UNL && UNL());
   } catch (e) {
     return !1;
   }
 }
-// Monde Cuisine (4) : espèces wd 4 ; ouvert après 25 espèces du monde 2 (Cerisiers).
+// Monde Cuisine (4) : espèces wd 4 ; ouvert après PE_SEUIL[4] espèces du monde 2 (Cerisiers).
 // Tant qu'aucune espèce wd 4 n'existe (étape 1), le monde n'est ouvert qu'en aperçu : mode illimité ou artifact (iframe).
 // Sortie pour les joueurs : samedi 19 décembre 2026 à 10 h (heure de l'appareil), comme les autres nouveautés.
 // Avant : visible seulement en mode illimité ou dans l'artifact (iframe) pour les essais.
@@ -271,16 +285,16 @@ function peU4() {
     if (!peCuF()) return peCuAp();
     if (st.get("pe:u4", 0)) return !0;
     const q = peSn().filter((i) => PEF.some((f) => f.id === i && 2 === f.wd)).length;
-    if (q >= 25) {
+    if (q >= PE_SEUIL[4]) {
       st.set("pe:u4", 1);
       return !0;
     }
   } catch (e) {}
   return !1;
 }
-// Mer de nuages (5) : espèces wd 5 ; ouverte après 25 espèces de la Cuisine, comme les autres mondes.
+// Mer de nuages (5) : espèces wd 5 ; ouverte après PE_SEUIL[5] espèces de la Cuisine, comme les autres mondes.
 // PE_NU = sortie pour les joueurs (date de l'appareil) : le 25 déc. 2026, à sa demande. Dans l'artifact (iframe), le monde reste
-// ouvert tout de suite, sans les 25 espèces, pour les essais.
+// ouvert tout de suite, sans pêcher ces espèces, pour les essais.
 const PE_NU = new Date(2026, 11, 25);
 const peNuSorti = () => !!PE_NU && Date.now() >= PE_NU.getTime();
 function peNuS() {
@@ -294,7 +308,7 @@ function peU5() {
     if (!peNuF()) return !1;
     if (("function" == typeof UNL && UNL()) || !peNuSorti() || window.top !== window || st.get("pe:u5", 0)) return !0;
     const q = peSn().filter((i) => PEF.some((f) => f.id === i && 4 === f.wd)).length;
-    if (q >= 25) {
+    if (q >= PE_SEUIL[5]) {
       st.set("pe:u5", 1);
       return !0;
     }
@@ -648,10 +662,10 @@ function pePlay() {
           return msg(
             Date.now() < new Date(2026, 10, 28, 10).getTime()
               ? "🔒 Cerisiers : disponible samedi 28 novembre à 10 h."
-              : "🔒 Cerisiers : pêche 20 espèces du Lac.",
+              : T("🔒 Cerisiers : pêche {n} espèces du Lac.", { n: PE_SEUIL[2] }),
           );
-        if (4 === w && !peU4()) return msg("🔒 Monde Cuisine : pêche 25 espèces des Cerisiers.");
-        if (5 === w && !peU5()) return msg("🔒 Mer de nuages : pêche 25 espèces de la Cuisine.");
+        if (4 === w && !peU4()) return msg(T("🔒 Monde Cuisine : pêche {n} espèces des Cerisiers.", { n: PE_SEUIL[4] }));
+        if (5 === w && !peU5()) return msg(T("🔒 Mer de nuages : pêche {n} espèces de la Cuisine.", { n: PE_SEUIL[5] }));
         if (3 === w && !(peXr() || peXm() || peU3())) return msg("🔒 Monde des fêtes : dès le 1er décembre.");
         act.__s.w = w;
         act.peAl();
