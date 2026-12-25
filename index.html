@@ -48007,6 +48007,8 @@ Object.assign(LANGUES.en.mots, {
   "Au palier 60, un nouvel aquarium t’attend : la Mangrove, avec ses grandes racines et ses lucioles.": "At tier 60, a new aquarium awaits: the Mangrove, with its big roots and fireflies.",
   "Le Lagon, Atlantide, le Jardin zen, la Grotte abyssale et le Grand récif ont de nouvelles musiques, douces et vivantes : une pour le jour, une pour la nuit.": "The Lagoon, Atlantis, the Zen garden, the Abyssal cave and the Great reef have new, gentle and lively music: one for day, one for night.",
   "Pêche : nouveau monde, la Mer de nuages, avec 100 poissons du ciel à attraper d’un petit coup de doigt et sa propre musique. Elle s’ouvre après 25 espèces de la Cuisine.": "Fishing: a new world, the Sea of clouds, with 100 sky fish to catch with a flick of your finger, and its own music. It opens after 25 species from the Kitchen.",
+  "Quiz : 700 nouvelles questions, dans tous les sujets ! 22 sujets en ont maintenant 80 chacun, Noël et le Nouvel An en ont 20 de plus, et « Qui veut gagner des bulles ? » reçoit 220 questions difficiles.":
+    "Quiz: 700 new questions, in every topic! 22 topics now have 80 each, Christmas and New Year get 20 more each, and “Who Wants to Win Bubbles?” gets 220 hard questions.",
   "La Grotte abyssale devient une vraie grotte : une voûte de stalactites, une seule lumière au loin et des boutons en pierre.": "The Abyssal cave becomes a real cave: a vault of stalactites, a single light in the distance and stone buttons.",
   "Le Jardin zen devient Sakura : un pont rouge et un mont enneigé sous les cerisiers en fleurs, un peu de bambou, et des pétales qui tombent au rythme de la musique.": "The Zen garden becomes Sakura: a red bridge and a snowy mountain under cherry blossoms, a little bamboo, and petals that fall in time with the music.",
   "Le Lagon, l'Atlantide et le Grand récif ont de nouveaux décors : une île et ses palmiers, une cité en ruine et deux murs de coraux, avec des boutons en bois, en marbre et en corail.": "The Lagoon, Atlantis and the Great Reef have new scenery: an island with palm trees, a ruined city and two walls of coral, with buttons in wood, marble and coral.",
@@ -127973,7 +127975,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2146 · gs1399";
+const APPV = "v2147 · gs1400";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -205779,6 +205781,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-25", "n", "🧠", "Quiz : 700 nouvelles questions, dans tous les sujets ! 22 sujets en ont maintenant 80 chacun, Noël et le Nouvel An en ont 20 de plus, et « Qui veut gagner des bulles ? » reçoit 220 questions difficiles."],
     ["2026-12-25", "n", "☁️", "Pêche : nouveau monde, la Mer de nuages, avec 100 poissons du ciel à attraper d’un petit coup de doigt et sa propre musique. Elle s’ouvre après 25 espèces de la Cuisine."],
     ["2026-12-25", "n", "🔦", "La Grotte abyssale devient une vraie grotte : une voûte de stalactites, une seule lumière au loin et des boutons en pierre.", "Aquariums"],
     ["2026-12-25", "n", "🌸", "Le Jardin zen devient Sakura : un pont rouge et un mont enneigé sous les cerisiers en fleurs, un peu de bambou, et des pétales qui tombent au rythme de la musique.", "Aquariums"],
