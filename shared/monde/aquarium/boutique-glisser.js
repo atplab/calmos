@@ -8,6 +8,7 @@
     "pointerdown",
     (e) => {
       d = B(e);
+      tk = 0;
       x = e.clientX;
       y = e.clientY;
     },
@@ -30,7 +31,9 @@
   document.addEventListener(
     "click",
     (e) => {
-      if (Date.now() - tk < 600) {
+      /* le clic du même toucher tombe sur le voile et refermerait la Boutique ; sur un téléphone lent il arrive tard (2,5 s au plus) */
+      if (Date.now() - tk < 2500) {
+        tk = 0;
         e.stopPropagation();
         e.preventDefault();
       }

@@ -2275,4 +2275,6 @@ Object.assign(LANGUES.en.mots, {
   "Profil : le Quiz compte maintenant tes bonnes réponses, une fois par question différente.": "Profile: the Quiz now counts your correct answers, once per different question.",
   "Mémoire et Boule de neige : plus d’erreur quand tu quittes pendant une pause ou que tu passes en Respiration.": "Memory and Snowball: no more error when you leave during a pause or switch to Breathing.",
   "Profil : Fusion à gogo a maintenant un compteur pour chaque mode.": "Profile: Merge Galore now has a counter for each mode.",
+  "Tous les tutoriels sont refaits : Zeni nage jusqu’au bon endroit et te montre le geste, pendant que tu joues. Le ✕ de sa bulle passe celui en cours, et Réglages, Jeux, Tutoriels les coupe tous. Pour en revoir un : Règles, puis Revoir le tutoriel.": "Every tutorial has been redone: Zeni swims to the right spot and shows you the move while you play. The ✕ on Zeni’s bubble skips the current one, and Settings, Games, Tutorials turns them all off. To replay one: Rules, then Replay the tutorial.",
+  "La visite guidée de Noël ne s’affiche plus. Le mode Noël et le calendrier restent à leur place.": "The Christmas guided tour no longer appears. Christmas mode and the calendar stay right where they are.",
 });

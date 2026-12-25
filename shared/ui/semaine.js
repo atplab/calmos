@@ -27,6 +27,8 @@
     ["2026-12-24", "n", "🎵", "Aide les poissons a sa musique : une pour chaque jeu, douce, avec de vrais instruments. Elle commence dès le lobby, et tu peux aussi l’écouter dans le lecteur de musique.", "Jeux"],
     ["2026-12-24", "n", "👒", "Ton Zeni peut porter plusieurs choses à la fois : un chapeau, quelque chose sur le visage, au cou, sur le corps et dans le dos, et un objet dans chaque main.", "Zeni"],
     ["2026-12-24", "n", "🗝️", "La clé de Zeni offre 14 pièces de plus pour l’habiller. Dès l’achat, sa clé brille au bout de l’antenne, et une grande clé va dans sa main.", "Zeni"],
+    ["2026-12-24", "c", "⭐", "Tous les tutoriels sont refaits : Zeni nage jusqu’au bon endroit et te montre le geste, pendant que tu joues. Le ✕ de sa bulle passe celui en cours, et Réglages, Jeux, Tutoriels les coupe tous. Pour en revoir un : Règles, puis Revoir le tutoriel."],
+    ["2026-12-24", "c", "🎄", "La visite guidée de Noël ne s’affiche plus. Le mode Noël et le calendrier restent à leur place."],
     ["2026-12-23", "f", "🎱", "Billard en ligne : sous la table, tu vois maintenant le bon nom de ton ami et à qui c’est de jouer.", "Billard"],
     ["2026-12-23", "c", "🗂️", "Page Jeux : les catégories sont mieux rangées. Mots et Réflexion sont en premier, Aide les poissons et Bateaux sont ensemble, Arcade et Salle de jeux aussi.", "Jeux"],
     ["2026-12-23", "c", "🐠", "Page Jeux : Aide les poissons est maintenant dans les catégories. Touche-la et ses trois jeux s’ouvrent juste dessous.", "Jeux"],

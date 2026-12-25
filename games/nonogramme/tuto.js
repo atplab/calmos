@@ -1,91 +1,77 @@
-/* Tutoriel du Nonogramme (voir shared/ui/tutoriels-jeux.js) */
+/* Tutoriel du Nonogramme (voir shared/ui/guide.js) : une ligne, puis une colonne.
+   Zeni prend la plus sûre : pleine si le niveau en a une, sinon le plus long groupe tout seul, sinon la plus simple à plusieurs groupes. */
 (() => {
   const q = (s) => document.querySelector(s),
     qa = (s) => [...document.querySelectorAll(s)];
-  const taille = () => {
-    const c = qa("#nng .nnc"),
-      W = new Set(qa("#nng .nnk").map((b) => [...b.classList].find((x) => /^nk\d/.test(x))).filter(Boolean)).size;
-    return { W, H: W ? c.length / W : 0 };
-  };
-  const ch = (k) => qa("#nng ." + k).map((b) => +b.textContent || 0).filter(Boolean);
+  const N = () => (window.NNTU ? NNTU() : null);
   const juste = (k) => {
     const L = qa("#nng ." + k);
     return L.length > 0 && L.every((b) => b.classList.contains("ok"));
   };
-  // une ligne (r) ou colonne (c) d'un seul bloc qui la remplit en entier : sûre à 100 %
-  const pleine = (t) => {
-    const { W, H } = taille(),
-      n = t === "r" ? H : W,
-      m = t === "r" ? W : H;
-    for (let i = 0; i < n; i++) {
-      const k = (t === "r" ? "nr" : "nk") + i,
-        c = ch(k);
-      if (c.length === 1 && c[0] === m && !juste(k)) return i;
-    }
-    return -1;
+  // les cases d'une ligne (nr) ou d'une colonne (nk)
+  const cases = (t, i) => {
+    const { W, H } = N();
+    return t === "nr" ? [...Array(W).keys()].map((x) => i * W + x) : [...Array(H).keys()].map((y) => y * W + i);
   };
-  const centre = (i) => {
-    const r = q(`#nng .nnc[data-i="${i}"]`).getBoundingClientRect();
-    return [r.left + r.width / 2, r.top + r.height / 2];
+  // la meilleure leçon du niveau : [numéro, sorte], sorte 0 = pleine, 1 = un seul groupe, 2 = plusieurs
+  const choisir = (t) => {
+    const z = N(),
+      I = t === "nr" ? z.R : z.C,
+      m = t === "nr" ? z.W : z.H;
+    let b = null;
+    I.forEach((c, i) => {
+      if (!c.length || juste(t + i)) return;
+      const s = c.length > 1 || c[0][0] < 2 ? 2 : c[0][0] === m ? 0 : 1,
+        n = s === 2 ? c.length * 100 - Math.max(...c.map((x) => x[0])) : -c[0][0];
+      if (!b || s < b[1] || (s === b[1] && n < b[2])) b = [i, s, n];
+    });
+    return b;
   };
-  let y = -1,
-    x = -1;
+  // le prochain groupe à colorier : de sa première case vide à sa dernière (partir d'une case coloriée l'effacerait)
+  const groupe = (t, i) => {
+    const z = N(),
+      G = [];
+    let d = null;
+    cases(t, i).forEach((c) => (z.S[c] ? (d || G.push((d = [])), d.push(c)) : (d = null)));
+    const v = (G.find((x) => x.some((c) => z.g[c] <= 0)) || []).filter((c) => z.g[c] <= 0);
+    return v.length ? [v[0], v[v.length - 1]] : null;
+  };
+  const cel = (i) => GUIDE.milieu(`#nng .nnc[data-i="${i}"]`);
+  const etape = (t, T3, plus) => {
+    let k = -1;
+    return {
+      saute: () => {
+        const b = choisir(t);
+        if (!b) return !0;
+        k = b[0];
+        const c = (t === "nr" ? N().R : N().C)[k].map((x) => x[0]);
+        txt = T(T3[b[1]], { n: c.join(" ") });
+        return !1;
+      },
+      t: () => txt,
+      halo: () => qa(`#nng .${t}${k}:not(:empty)`),
+      trajet: () => {
+        const v = groupe(t, k);
+        return v && (v[0] === v[1] ? [cel(v[0])] : v.map(cel));
+      },
+      jusqua: () => juste(t + k),
+      ...plus,
+    };
+  };
+  let txt = "";
+  const PLUSIEURS = "<b>{n}</b> : un groupe par chiffre, avec un <b>vide</b> entre eux.";
   TJ.ajouter("nono", {
     ecran: () => cur === "nono" && playing && !!q("#nng .nnc"),
     garde: () => cur === "nono" && !!q("#nng"),
+    evite: "#nng",
     etapes: [
-      {
-        sel: "#nng",
-        t: "Bienvenue dans le <b>Nonogramme</b> ! Une image se cache dans cette grille.",
-      },
-      {
-        skip: () => (y = pleine("r")) < 0,
-        pre() {
-          this.sel = `#nng .nr${y}:not(:empty)`;
-          this.t = `Les chiffres disent combien de cases colorier. Ici, <b>${ch("nr" + y)[0]}</b> : toute la ligne est pleine !`;
-        },
-        t: "",
-      },
-      {
-        skip: () => y < 0,
-        sel: "#nng",
-        trajet: () => {
-          const { W } = taille();
-          return [centre(y * W), centre(y * W + W - 1)];
-        },
-        until: () => juste("nr" + y),
-        t: "Glisse le doigt sur toute la ligne, comme la main.",
-      },
-      {
-        skip: () => y < 0,
-        pre() {
-          this.sel = `#nng .nr${y}:not(:empty)`;
-        },
-        t: "Bravo ! Une ligne juste : son chiffre <b>pâlit</b>.",
-      },
-      {
-        skip: () => (x = pleine("c")) < 0,
-        sel: "#nng",
-        trajet: () => {
-          const { W, H } = taille();
-          return [centre(x), centre((H - 1) * W + x)];
-        },
-        until: () => juste("nk" + x),
-        pre() {
-          this.t = `Pareil pour les colonnes : celle-ci dit <b>${ch("nk" + x)[0]}</b>. Remplis-la.`;
-        },
-        t: "",
-      },
-      {
-        sel: "#nnp .nnx",
-        t: "Le <b>×</b> sert à marquer les cases qui restent <b>vides</b>. Choisis-le, puis touche les cases.",
-      },
-      {
-        sel: ".hintb",
-        skip: () => !q(".hintb"),
-        t: "Bloqué ? L’<b>ampoule</b> révèle une ligne.",
-      },
-      { t: "Fais apparaître l’image ! Bonne partie 🌿", btn: "C’est parti", end: 1 },
+      etape("nr", ["<b>{n}</b> : colorie {n} cases, donc toute la ligne.", "<b>{n}</b> : colorie {n} cases <b>de suite</b>, ici.", PLUSIEURS]),
+      etape("nk", ["Pareil pour cette colonne : <b>{n}</b> cases.", "Et cette colonne : <b>{n}</b> cases <b>de suite</b>.", PLUSIEURS], { apres: 1500 }),
+    ],
+    fin: "Les chiffres te guident : une <b>image</b> se cache ici !",
+    aides: [
+      { id: "croix", si: (r) => r > 9, t: "Le <b>×</b> marque les cases qui restent vides.", sel: "#nnp .nnx" },
+      { id: "indice", si: (r) => r > 16, t: "L’<b>ampoule</b> révèle une ligne.", sel: ".hintb" },
     ],
   });
 })();

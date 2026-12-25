@@ -1,62 +1,29 @@
-/* Tutoriel du Casse-briques (voir shared/ui/tutoriels-jeux.js) */
+/* Tutoriel du Casse-briques (voir shared/ui/guide.js) : un filet rattrape la balle tant qu’on apprend, rien à perdre */
 (() => {
   const q = (s) => document.querySelector(s);
-  const D = () => window.__BKDBG;
-  // raquette à l'écran (la raquette est vers y = 566 sur 600 unités de jeu)
-  const raq = () => {
-    const c = q("#bkcv"),
-      p = D() && D().pad();
-    if (!c || !p) return null;
-    const r = c.getBoundingClientRect();
-    return [r.left + p.x * p.P, r.top + 566 * p.P];
+  const B = () => window.__BKDBG;
+  // la raquette à l’écran, puis des décalages en px
+  const va = (...x) => () => {
+    const p = B().pad(),
+      r = q("#bkcv").getBoundingClientRect(),
+      a = r.left + p.x * p.P,
+      y = r.top + 546 * p.P;
+    return x.map((d) => [Math.max(30, Math.min(innerWidth - 30, a + d)), y]);
   };
   let x0 = 0;
   TJ.ajouter("brick", {
-    pause: !0,
-    ecran: () => cur === "brick" && !!q("#bkcv") && !!D() && D().st().state === "aim",
+    ecran: () => cur === "brick" && !!q("#bkcv") && !!B() && B().st().state === "aim",
     garde: () => cur === "brick" && !!q("#bkcv"),
+    evite: () => {
+      const r = q("#bkcv").getBoundingClientRect();
+      return [{ left: r.left, width: r.width, top: r.top + r.height * 0.6, height: r.height * 0.4 }];
+    },
+    pendant: () => B().filet(),
     etapes: [
-      {
-        sel: "#bkcv",
-        t: "Bienvenue dans le <b>Casse-briques</b> ! Casse toutes les briques sans laisser tomber la balle.",
-      },
-      {
-        play: 1,
-        sel: "#bkcv",
-        trajet: () => {
-          const a = raq();
-          return a && [a, [a[0] + 70, a[1]]];
-        },
-        until: () => D().st().state !== "aim",
-        t: "Glisse pour <b>viser</b>, puis lâche : la balle part !",
-        pc: "Vise avec la souris, puis <b>clique</b> : la balle part ! Au clavier : les flèches, puis Espace.",
-      },
-      {
-        play: 1,
-        sel: "#bkcv",
-        pre: () => (x0 = D().pad().x),
-        trajet: () => {
-          const a = raq();
-          return a && [a, [a[0] - 70, a[1]], [a[0] + 70, a[1]]];
-        },
-        // on attend que la balle remonte : pendant l'explication qui suit, le jeu est figé balle en l'air
-        until: () => {
-          const b = D().st2().b;
-          return Math.abs(D().pad().x - x0) > 40 && (!b || (b.vy < 0 && b.y < 420));
-        },
-        t: "Glisse à gauche et à droite : la <b>raquette</b> suit ton doigt.",
-        pc: "La <b>raquette</b> suit ta souris, sans cliquer (ou les flèches).",
-      },
-      {
-        sel: "#bkcv",
-        t: "Attrape les <b>bonus</b> qui tombent : trois balles, grande raquette, filet, ralenti…",
-      },
-      {
-        sel: ".hintb",
-        skip: () => !q(".hintb"),
-        t: "Besoin d’aide ? L’<b>ampoule</b> te donne un coup de pouce.",
-      },
-      { t: "Ne laisse pas tomber la balle. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+      { t: "Glisse pour <b>viser</b>, puis lâche.", pc: "Vise avec la souris, puis <b>clique</b>.", trajet: va(0, 76), jusqua: () => B().st().state !== "aim" },
+      { t: "La raquette <b>suit ton doigt</b>.", pc: "La raquette <b>suit ta souris</b>.", trajet: va(0, -80, 80), avant: () => (x0 = B().pad().x), jusqua: () => Math.abs(B().pad().x - x0) > 46, apres: 250 },
     ],
+    fin: "Garde la balle en l’air, et attrape les <b>bonus</b> !",
+    aides: [{ id: "indice", si: (r, d) => d > 45 && B().st().state === "aim", t: "L’<b>ampoule</b> te donne un coup de pouce.", sel: ".hintb" }],
   });
 })();

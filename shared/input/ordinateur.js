@@ -20,7 +20,7 @@
 
   // ---------- fenêtre ouverte par-dessus l'écran ----------
   const FEN =
-    "#lgdep,#famlock,#apsc,#ntt,#apm,#semo,#dsbv,#rsmo,.sfr,.pv-ov,.pou-cad,.tuo,#tuo,[aria-modal=true],[role=dialog],[role=alertdialog]";
+    "#lgdep,#famlock,#apsc,#ntt,#apm,#semo,#dsbv,#rsmo,.sfr,.pv-ov,.pou-cad,#db.plein,[aria-modal=true],[role=dialog],[role=alertdialog]";
   function fenetre() {
     const x = innerWidth / 2,
       y = innerHeight / 2;

@@ -730,12 +730,16 @@ function pTuyaux(e) {
       lv,
       fini,
       poses: Object.keys(miens).length,
-      /* la main va de la première pièce utile à sa case */
-      geste: () => {
-        const i = Object.keys(N.sol).find((q) => miens[q] !== N.sol[q]);
-        if (i === undefined) return null;
-        const s = Q(`.tuys[data-v="${N.sol[i]}"]`),
-          c = Q(`.tuyc[data-v="${i}"]`);
+      justes: () => Object.keys(N.sol).filter((q) => miens[q] === N.sol[q]).length,
+      mal: () => Object.keys(miens).some((q) => miens[q] !== N.sol[q]),
+      /* la main va de la première pièce utile à sa case ; corriger (début de l'app) : une pièce mal posée va d'abord à sa vraie case, ou retourne en bas */
+      geste: (corriger) => {
+        const M = Object.keys(N.sol).filter((q) => miens[q] !== N.sol[q]),
+          f = corriger ? Object.keys(miens).find((q) => miens[q] !== N.sol[q]) : undefined,
+          i = f === undefined ? M[0] : M.find((q) => !miens[q] && N.sol[q] === miens[f]);
+        if (f === undefined && i === undefined) return null;
+        const s = f === undefined ? Q(`.tuys[data-v="${N.sol[i]}"]`) : Q(`.tuyc[data-v="${f}"]`),
+          c = i === undefined ? Q(`.tuys[data-v="${miens[f]}"]`) : Q(`.tuyc[data-v="${i}"]`);
         if (!s || !c) return null;
         const p = s.getBoundingClientRect(),
           q = c.getBoundingClientRect();

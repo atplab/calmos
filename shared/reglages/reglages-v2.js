@@ -86,6 +86,11 @@
             `<button role="radio" aria-checked="${kb === v}" class="${kb === v ? "on" : ""}"${kb === v ? "" : ' data-a="kbl"'}>${l}</button>`,
         )
         .join("")}</div></div>` +
+      ligne(
+        T("Tutoriels"),
+        T("Éteint : ils sont tous passés, et plus aucun n’apparaît. Tu peux toujours en revoir un dans les règles d’un jeu."),
+        sw(!TJ.coupe(), 'data-a="tuOff"', T("Tutoriels")),
+      ) +
       bande('data-a="ntSet"', T("Notifications"), [T("Choisir celles reçues hors de l’appli")]) +
       bande('data-a="zjO"', T("Chez Zeni"), [T("L’habiller et voir ses quêtes")]) +
       bande('data-a="tuStart"', T("Visite guidée avec Zeni"), [T("Revoir le tour de l’app")]) +
@@ -228,6 +233,11 @@
 
   act.rg2Ips = (v) => {
     window.CalmosIPS && (CalmosIPS.set(v), rendre());
+  };
+  /* tous les tutoriels d'un coup (shared/ui/guide.js) ; le ✕ d'un tutoriel ne passe que lui */
+  act.tuOff = () => {
+    TJ.couper(!TJ.coupe());
+    rendre();
   };
   act.ctVis = () => {
     window.CT && (CT.montrer(!CT.visible()), rendre());

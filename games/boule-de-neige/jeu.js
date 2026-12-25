@@ -7,7 +7,7 @@
   const BOSSHP = 6;
   // n = bonshommes à toucher, w = vagues, sim = simultanés max, tel = télégraphie (s), mix = composition (N Mitaine, I Igloo, G Patineur)
   const LV = [
-    { n: 4, w: 2, sim: 2, tel: 1.7, mix: "N", rw: 20, tuto: 1 },
+    { n: 4, w: 2, sim: 2, tel: 1.7, mix: "N", rw: 20 },
     { n: 5, w: 2, sim: 2, tel: 1.6, mix: "NNINN", rw: 25 },
     { n: 7, w: 2, sim: 2, tel: 1.5, mix: "NNGNING", rw: 30 },
     { n: 8, w: 3, sim: 2, tel: 1.4, mix: "NIGNNGIN", rw: 35 },
@@ -397,7 +397,7 @@
       splat: [],
       shake: 0,
       lastFeint: false,
-      tuto: L.tuto ? 0 : -1,
+      nl: 0, // boules lancées (tuto.js)
       ptrs: {},
       aimPtr: null,
       ind: Math.max(0.45, 0.72 - 0.03 * (n - 1)),
@@ -414,7 +414,6 @@
     S.fort = [S.fmax, S.fmax];
     hud();
     ov("");
-    tuto();
   };
 
   // Côté où le joueur est exposé : -1 gauche, 1 droite, 0 à l'abri
@@ -681,7 +680,7 @@
     S.lastSide = side;
     SND.lance();
     vib(12);
-    if (S.tuto === 1) ((S.tuto = 2), tuto());
+    S.nl++;
   };
 
   const startCharge = (src) => {
@@ -810,7 +809,6 @@
     else if (S.outT > 0) tg = S.tSide;
     S.aimPtr || S.pad || (S.outT = Math.max(0, (S.outT || 0) - dt));
     if (S.lock > 0 || !(playing || S.state === "break" || S.state === "intro") || S.cl) tg = 0;
-    if (tg && S.tuto === 0) ((S.tuto = 1), tuto());
     S.tgt = tg;
     const d = S.tgt - S.pos;
     if (Math.abs(d) > 1e-3) {
@@ -1061,7 +1059,6 @@
       if (b.t >= b.dur) ((b.done = 1), enemyImpact(b));
       else if (!b.shown && b.dur - b.t <= S.ind) {
         b.shown = 1;
-        if (S.tuto === 2) ((S.tuto = 3), tuto());
       }
     }
     S.eb = S.eb.filter((b) => !b.done);
@@ -2297,24 +2294,9 @@
     bbx && (bbx.hidden = !bo);
   };
   const tactile = () => (typeof Appareil === "object" && Appareil.tactile && Appareil.tactile()) || "ontouchstart" in window;
-  const tuto = () => {
-    const t = $$("#nbtu");
-    if (!t || !S) return;
-    const T = tactile();
-    const m = [
-      T ? "<b>Glisse</b> vers la gauche ou la droite (ou touche ◀ ▶) pour <b>sortir de ce côté</b>." : "Maintiens <b>← ou →</b> pour te pencher : tu ne peux viser que les bonhommes <b>de ce côté</b>.",
-      T ? "Dehors, <b>touche un bonhomme</b> : la boule part là où est ton doigt. Maintiens pour charger." : "Vise avec la <b>souris</b>, clique (ou <b>Espace</b>) : maintiens pour charger, relâche pour lancer.",
-      "Quand une <b>lueur dorée</b> brille de ton côté, rentre vite à l’abri ! C’est aussi là que tu refais des boules.",
-      T ? "Pour rentrer : glisse vers le bas ou vers le centre, ou touche le mur. Tu rentres aussi tout seul." : "Relâche la flèche pour rentrer, ou <b>↓</b> pour plonger.",
-    ][S.tuto];
-    t.innerHTML = m ? `<span>${m}</span>` : "";
-    t.classList.toggle("on", !!m);
-    if (S.tuto === 3) setTimeout(() => S && S.tuto === 3 && ((S.tuto = -1), tuto()), 3500);
-  };
-
   const tip = (h) => {
     const t = $$("#nbtu");
-    if (!t || !S || S.tuto >= 0) return;
+    if (!t || !S || (window.GUIDE && GUIDE.occupe())) return; // Zeni parle déjà
     t.innerHTML = `<span>${h}</span>`;
     t.classList.add("on");
     clearTimeout(tip.T);
@@ -3395,4 +3377,22 @@
   window.nbHub = nbHub;
   window.nbPlay = nbPlay;
   window.NBDBG = () => S;
+  /* pour le tutoriel (games/boule-de-neige/tuto.js) : la partie en cours, le bonhomme à viser (point de l'écran), dehors ou à l'abri */
+  window.NBTU = () => {
+    if (!S || S.demo || RS || !CV || !CV.isConnected || !["intro", "play", "break"].includes(S.state)) return null;
+    const r = CV.getBoundingClientRect();
+    return {
+      S,
+      r,
+      debut: best() <= 1,
+      dehors: () => S.cl || Math.abs(S.pos) > 0.85,
+      cache: () => Math.abs(S.pos) < 0.15,
+      protege: () => (S.inv = Math.max(S.inv, 0.6)), // une boule reçue s'écrase sur l'abri
+      cible: () => {
+        const L = S.en.filter((e) => e.k !== "P" && e.st !== "pouf" && !hid(e)).map(body).filter((b) => b.x > 24 && b.x < W - 24);
+        const b = L.sort((a, c) => Math.abs(a.x - W / 2) - Math.abs(c.x - W / 2))[0];
+        return b ? [r.left + b.x, r.top + b.y] : null;
+      },
+    };
+  };
 })();

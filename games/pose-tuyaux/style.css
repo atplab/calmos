@@ -348,10 +348,6 @@
   margin: 2px auto 0;
   overflow: visible;
 }
-/* écran large : la leçon se met du côté des pièces, pour laisser voir le plateau */
-body:has(.tuy.lar) #tuc {
-  margin: 0 3vw 0 auto;
-}
 @media (max-width: 350px) {
   .tuyj {
     margin: 0 -10px;

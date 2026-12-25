@@ -1270,6 +1270,10 @@ function pBrick(e) {
   (addEventListener("resize", me),
     (window.__BKDBG = {
       st: () => ({ state: h, lives: b, left: Q(), balls: c.length, done: A }),
+      // tutoriel (tuto.js) : un filet sur toute la largeur rattrape la balle tant qu'on apprend
+      filet: () => {
+        (r && !r.br) || (r = { x: 180, w: 330, t: performance.now(), br: 0 });
+      },
       net: () => {
         ((r = { x: x + 120, w: 72, t: performance.now(), br: 0 }),
           (h = "play"),

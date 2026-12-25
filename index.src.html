@@ -159,6 +159,7 @@
 /*@inclure shared/langues/en/page-jeux.js*/
 /*@inclure shared/langues/en/style-recif.js*/
 /*@inclure shared/langues/en/noms-jeux.js*/
+/*@inclure shared/langues/en/tutoriels.js*/
 /*@inclure shared/core/langue-ecran.js*/
 /*@inclure shared/core/mots-ordinateur.js*/
 /*@inclure shared/ui/icone-bulle.js*/
@@ -421,9 +422,8 @@
 /*@inclure games/peche/coffres.js*/</script>
 <style id="pechCss">/*@inclure games/peche/coffres.css*/</style>
 <script>/*@inclure shared/ui/onglets-defilement.js*/</script>
-<style>/*@inclure shared/ui/tutoriel.css*/</style>
-<script>/*@inclure shared/ui/tutoriel.js*/</script>
-<script>/*@inclure shared/ui/tutoriels-jeux.js*/</script>
+<style>/*@inclure shared/ui/guide.css*/</style>
+<script>/*@inclure shared/ui/guide.js*/</script>
 <script>/*@inclure shared/ui/poignee.js*/</script>
 <script>/*@inclure games/2048/tuto.js*/</script>
 <script>/*@inclure games/sudoku/tuto.js*/</script>
@@ -454,7 +454,7 @@
 <script>/*@inclure games/meditation/tuto.js*/</script>
 <script>/*@inclure games/demenagement/tuto.js*/</script>
 <script>/*@inclure games/cherche-et-trouve/tuto.js*/</script>
-<script>/*@inclure games/galacfish/tuto.js*/</script>
+<script>/*@inclure games/galacfish/tuto.js*/</script><script>/*@inclure games/boule-de-neige/tuto.js*/</script>
 <script>/*@inclure games/peche/tuto.js*/</script>
 <script>/*@inclure games/cuisine/tuto.js*/</script>
 <script>/*@inclure games/billard/tuto.js*/</script>
@@ -499,7 +499,7 @@
 <style id="scrfix">/*@inclure games/motuiles/correctif-ecran.css*/</style>
 <script id="resub">/*@inclure shared/boutique/abonnement.js*/</script>
 <style id="favmod">/*@inclure shared/en-ligne/profil-favoris.css*/</style>
-<script id="ntpush">/*@inclure mobile/notifications-push.js*/</script><script id="vnoel">/*@inclure mobile/visite-noel.js*/</script><script id="updplay">/*@inclure mobile/mise-a-jour-play.js*/</script>
+<script id="ntpush">/*@inclure mobile/notifications-push.js*/</script><script id="updplay">/*@inclure mobile/mise-a-jour-play.js*/</script>
 <script id="ntswipe">/*@inclure shared/en-ligne/notifications-glisser.js*/</script>
 <script id="cvmore">/*@inclure shared/en-ligne/conversations-plus.js*/</script>
 <style id="ccghfx">/*@inclure games/carcache/correctif.css*/</style>
@@ -522,5 +522,6 @@
 /*@inclure shared/ui/zeni-ecran.js*/</script><style id="clzc">/*@inclure shared/monde/aquarium/cle-de-zeni.css*/</style><style id="aqpanc">/*@inclure shared/monde/aquarium/pancarte.css*/</style><style id="aqbc">/*@inclure shared/monde/aquarium/barre.css*/</style><script id="clzpj">/*@inclure shared/monde/aquarium/cle-photos.js*/</script><script id="clzj">/*@inclure shared/monde/aquarium/cle-de-zeni.js*/</script><style id="srecc">/*@inclure shared/monde/histoire/reconstruction.css*/</style><script id="srecj">/*@inclure shared/monde/histoire/reconstruction.js*/</script><style id="jdc">/*@inclure shared/monde/jardin/jardin.css*/
 /*@inclure shared/monde/jardin/coin.css*/
 /*@inclure shared/monde/jardin/gestes.css*/
-/*@inclure shared/monde/jardin/plantes/mouvements.css*/</style><script id="jp0j">/*@inclure shared/monde/jardin/plantes/outils.js*/</script><script id="jp1j">/*@inclure shared/monde/jardin/plantes/herbes.js*/</script><script id="jp2j">/*@inclure shared/monde/jardin/plantes/algues.js*/</script><script id="jp3j">/*@inclure shared/monde/jardin/plantes/coraux.js*/</script><script id="jp3k">/*@inclure shared/monde/jardin/plantes/cle.js*/</script><script id="jp4j">/*@inclure shared/monde/jardin/plantes/sons.js*/</script><script id="jp5j">/*@inclure shared/monde/jardin/plantes/mouvements.js*/</script><script id="jdj">/*@inclure shared/monde/jardin/jardin.js*/</script><script id="jdcj">/*@inclure shared/monde/jardin/coin.js*/</script><script id="jdlj">/*@inclure shared/monde/jardin/loupe.js*/</script><script id="jdbj">/*@inclure shared/monde/jardin/bouquet.js*/</script><script id="jdgj">/*@inclure shared/monde/jardin/gestes.js*/</script><script id="jdfj">/*@inclure shared/monde/jardin/fiches.js*/</script><script id="jdtj">/*@inclure shared/monde/jardin/tuto.js*/</script></body>
+/*@inclure shared/monde/jardin/plantes/mouvements.css*/</style><script id="jp0j">/*@inclure shared/monde/jardin/plantes/outils.js*/</script><script id="jp1j">/*@inclure shared/monde/jardin/plantes/herbes.js*/</script><script id="jp2j">/*@inclure shared/monde/jardin/plantes/algues.js*/</script><script id="jp3j">/*@inclure shared/monde/jardin/plantes/coraux.js*/</script><script id="jp3k">/*@inclure shared/monde/jardin/plantes/cle.js*/</script><script id="jp4j">/*@inclure shared/monde/jardin/plantes/sons.js*/</script><script id="jp5j">/*@inclure shared/monde/jardin/plantes/mouvements.js*/</script><script id="jdj">/*@inclure shared/monde/jardin/jardin.js*/</script><script id="jdcj">/*@inclure shared/monde/jardin/coin.js*/</script><script id="jdlj">/*@inclure shared/monde/jardin/loupe.js*/</script><script id="jdbj">/*@inclure shared/monde/jardin/bouquet.js*/</script><script id="jdgj">/*@inclure shared/monde/jardin/gestes.js*/</script><script id="jdfj">/*@inclure shared/monde/jardin/fiches.js*/</script><script id="jdtj">/*@inclure shared/monde/jardin/tuto.js*/</script>
+<style id="debc">/*@inclure shared/ui/debut.css*/</style><script id="debj">/*@inclure shared/ui/debut.js*/</script></body>
 </html>

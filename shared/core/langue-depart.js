@@ -1,7 +1,7 @@
 /* Choix de la langue au premier démarrage (v1966). Le français reste la langue par défaut ; si le téléphone est
    dans une autre langue et qu'aucune langue n'a encore été choisie, on propose le choix, français recommandé.
    Écrit dans les deux langues (on ne sait pas encore laquelle le joueur lit) et hors traduction (translate="no").
-   Choisir une autre langue recharge l'app ; le prologue et la visite de Noël vus entre-temps sont remis à zéro
+   Choisir une autre langue recharge l'app ; les prologues (histoire et Noël) vus entre-temps sont remis à zéro
    pour être revus dans la bonne langue. */
 (() => {
   const lg = () => {

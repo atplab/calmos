@@ -4,7 +4,7 @@
    Types : n = nombre ou vrai/faux (le plus grand ; -1 « Revoir le tutoriel » n'est jamais écrasé)
            u = liste (union)   o = objet ou tableau de nombres (le plus grand par case)
            w = { own, cur } styles achetés (union des own)   i = records inf:<jeu> (30 meilleurs par clé)
-           r = le plus récent gagne (heure locale sync:kt) : sac de pêche, style choisi…
+           r = le plus récent gagne (heure locale sync:kt) : sac de pêche, style choisi, tutoriels éteints…
            e = étoiles par niveau (la plus grande par case)   m = séances de méditation (totaux les plus grands,
            série du jour le plus récent)   j = jardin (le plus avancé, xp ; à égalité le plus récent)
            r, e, m et j voyagent avec leur heure : [valeur, heure]. Avant, e, m et j suivaient « r » : un jardin vide
@@ -12,7 +12,8 @@
    Compteurs (Motuiles coups, Carcaché manches…) : le plus grand, donc deux appareils joués en même temps
    ne s'additionnent pas ; aucun ne recule. */
 const KXT = [
-  [/^(tu|tj):[a-z0-9_]+$/, "n"],
+  [/^tu:off$/, "r"], // Réglages › Tutoriels : le dernier choix gagne (avant la ligne tu:…, où le plus grand gagne)
+  [/^(tu|tj):[a-z0-9_-]+$/, "n"],
   [/^(zn:tut|bi:guide|gf:seen|scr:seen|nb:vu|ct:vu|app:wel2|stx:i|sty:i|zj:vu|zj:inv|zj:bv|zj:kq|cle:nv)$/, "n"],
   [/^(gf:lv|gf:n|cn:lv|tx:lv|fm:lv|vn:lv|ch:il|dm:il|nb:lv|nb:clv|nb:rlv|nb:rbest|scr:cp|scr:pf|scr:ialv|cc:mc|cc:g|cc:w|wd:fin|zc:best|zc:lv|zg:best|zg:lv|sol:inf|qzl:bq|qzl:bb)$/, "n"],
   [/^pe:(u2|u4|u2n|u4n|u2s|w)$/, "n"],

@@ -1,29 +1,23 @@
-/* Tutoriel d'Enligne-bloc (voir shared/ui/tutoriels-jeux.js) */
+/* Tutoriel d'Enligne-bloc (voir shared/ui/guide.js) */
 (() => {
   const q = (s) => document.querySelector(s);
   const B = () => (window.BBTU && BBTU()) || null;
   const larg = (s) => Math.max(...s.c.map((e) => e[1])) + 1,
     haut = (s) => Math.max(...s.c.map((e) => e[0])) + 1;
-  // geste exact : du centre de la pièce de la réserve jusqu'au point où le doigt la pose en (r, c)
+  // du centre de la pièce de la réserve jusqu'au point où le doigt la pose en (r, c)
   // (le jeu montre la pièce au-dessus du doigt : voir R() dans jeu.js)
   const chemin = (m) => {
     const b = B(),
-      g = q("#bbg"),
-      t = q(`#bbt .bbs[data-i="${m && m.i}"] .bbp`) || q(`#bbt .bbs[data-i="${m && m.i}"]`);
-    if (!b || !g || !t || !b.P[m.i]) return null;
+      t = q(`#bbt .bbs[data-i="${m.i}"] .bbp`) || q(`#bbt .bbs[data-i="${m.i}"]`);
+    if (!t || !b.P[m.i]) return null;
     const s = b.P[m.i].s,
-      G = g.getBoundingClientRect(),
-      n = G.width / 8,
-      a = t.getBoundingClientRect();
-    return [
-      [a.left + a.width / 2, a.top + a.height / 2],
-      [G.left + m.c * n + (larg(s) * n) / 2, G.top + m.r * n + haut(s) * n + 1.2 * n],
-    ];
+      G = q("#bbg").getBoundingClientRect(),
+      n = G.width / 8;
+    return [GUIDE.milieu(t), [G.left + m.c * n + (larg(s) * n) / 2, G.top + m.r * n + haut(s) * n + 1.2 * n]];
   };
   // une place libre pour une pièce, la plus centrale possible
   const place = () => {
     const b = B();
-    if (!b) return null;
     let m = null,
       dm = 1e9;
     b.P.forEach((p, i) => {
@@ -40,7 +34,6 @@
   // ligne du bas (ou la plus basse possible) qui n'attend plus qu'une pièce
   const ligne = () => {
     const b = B();
-    if (!b) return null;
     for (let L = 7; L >= 0; L--)
       for (let i = 0; i < 3; i++) {
         const p = b.P[i];
@@ -53,56 +46,20 @@
       }
     return null;
   };
-  let m1 = null,
-    m2 = null,
+  let m = null,
     s0 = 0;
   TJ.ajouter("blocs", {
     ecran: () => cur === "blocs" && !!q("#bbg") && !!B() && !B().fin && !!q("#bbov").hidden,
-    garde: () => cur === "blocs" && !!q("#bbg"),
+    garde: () => cur === "blocs" && !!q("#bbg") && !!B(),
+    evite: ["#bbg", "#bbt"],
     etapes: [
-      {
-        sel: ".bbw",
-        t: "Bienvenue dans <b>Enligne-bloc</b> ! Range les pièces dans cette grille.",
-      },
-      {
-        sel: ".pg-blocs",
-        skip: () => !(m1 = place()),
-        pre: () => (s0 = B().sc),
-        trajet: () => chemin(m1),
-        until: () => B().sc > s0,
-        t: "Prends une pièce en bas et glisse-la dans la grille, comme la main.",
-      },
-      {
-        sel: ".pg-blocs",
-        skip: () => !(m2 = ligne()),
-        trajet: () => chemin(m2),
-        until: () => B().combo > 0 || !B().P[m2.i] || !B().fit(B().P[m2.i].s, m2.r, m2.c),
-        t: "Cette ligne est presque pleine. Pose la pièce dans le trou !",
-      },
-      {
-        sel: ".bbw",
-        pre: function () {
-          this.t =
-            (B().combo > 0 ? "Bravo ! " : "") +
-            "Une <b>ligne</b> ou une <b>colonne</b> pleine disparaît et te rapporte des points.";
-        },
-        t: "",
-      },
-      {
-        sel: "#bbt",
-        t: "Les pièces arrivent par <b>trois</b>. Place-les toutes pour en recevoir trois nouvelles.",
-      },
-      {
-        sel: ".bbsc",
-        skip: () => INFG === "blocs",
-        t: "Atteins ce <b>score</b> pour gagner le niveau.",
-      },
-      {
-        sel: ".hintb",
-        skip: () => !q(".hintb"),
-        t: "Bloqué ? L’<b>ampoule</b> te montre où poser une pièce.",
-      },
-      { t: "Garde de la place pour les grandes pièces. Bonne partie 🌿", btn: "C’est parti", end: 1 },
+      { t: "Glisse une pièce <b>dans la grille</b>.", saute: () => !(m = place()), avant: () => (s0 = B().sc), trajet: () => chemin(m), jusqua: () => B().sc > s0 },
+      { t: "Bouche le trou : une ligne <b>pleine</b> disparaît !", saute: () => !(m = ligne()), trajet: () => chemin(m), jusqua: () => B().combo > 0 || !B().P[m.i] || !B().fit(B().P[m.i].s, m.r, m.c) },
+    ],
+    fin: "Garde de la place pour <b>les grandes pièces</b> !",
+    aides: [
+      { id: "trois", si: (r) => B().P.filter(Boolean).length === 1 && r > 1.5, t: "Place cette pièce : <b>trois nouvelles</b> arrivent." },
+      { id: "indice", si: (r) => r > 12, t: "L’<b>ampoule</b> te montre où poser une pièce.", sel: ".hintb" },
     ],
   });
 })();

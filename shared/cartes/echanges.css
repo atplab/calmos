@@ -1,10 +1,4 @@
 /* Cartes, étape 8 : Échanger (.cte) et Kiosque de Zeni (.ctk) (echanges.js ; maquettes Echange*, Kiosque*). */
-/* Tutoriels au-dessus des pages des cartes. */
-body:has(.ctm, .cta, .cte, .ctk) #tuo { z-index: 9200; }
-body:has(.ctm, .cta, .cte, .ctk) #tur { z-index: 9201; }
-body:has(.ctm, .cta, .cte, .ctk) #tuc { z-index: 9202; }
-body:has(.ctm, .cta, .cte, .ctk) #tuh { z-index: 9203; }
-body:has(.ctm, .cta, .cte, .ctk) .tuok { z-index: 9204; }
 body:has(.cte, .ctk) #gtoast { z-index: 9150; }
 
 .ct-vg {

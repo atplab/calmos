@@ -1,81 +1,35 @@
-/* Tutoriel de Mémoire (voir shared/ui/tutoriels-jeux.js) */
+/* Tutoriel de Mémoire (voir shared/ui/guide.js) : deux cartes au choix, puis une paire dont une carte a déjà été vue */
 (() => {
   const q = (s) => document.querySelector(s);
   const cartes = () => [...document.querySelectorAll(".mmg .mmc")];
   const img = (e) => ((e && e.querySelector(".mmfr svg")) || {}).outerHTML || "";
+  const a = (e, c) => !!e && e.classList.contains(c);
   const carte = (j) => q(`.mmc[data-v="${j}"]`);
-  const ouverte = (j) => !!carte(j) && carte(j).classList.contains("open");
-  // c1, puis c2 (pas pareille), puis c3 = jumelle de c2 : on montre l'échec, puis la paire retrouvée de mémoire
-  let t0 = 0,
-    c1 = -1,
-    c2 = -1,
-    c3 = -1;
-  const choisir = () => {
-    const L = cartes().filter((e) => !e.classList.contains("done") && !e.classList.contains("open"));
-    const a = L[0],
-      b = a && L.find((e) => img(e) !== img(a) && L.some((f) => f !== e && img(f) === img(e) && f !== a)),
-      c = b && L.find((f) => f !== b && img(f) === img(b));
-    [c1, c2, c3] = [a, b, c].map((e) => (e ? +e.dataset.v : -1));
+  const ouvertes = () => cartes().filter((e) => a(e, "open") && !a(e, "done"));
+  let vues = new Set(),
+    c1 = -1, // carte jamais vue…
+    c2 = -1; // … dont la jumelle a déjà été vue
+  const paire = () => {
+    const L = cartes().filter((e) => !a(e, "done"));
+    c1 = c2 = -1;
+    for (const e of L) {
+      if (vues.has(e.dataset.v)) continue;
+      const j = L.find((f) => f !== e && vues.has(f.dataset.v) && img(f) === img(e));
+      if (j) return ((c1 = +e.dataset.v), (c2 = +j.dataset.v), !1);
+    }
+    return !0;
   };
-  const sur = (j) =>
-    function () {
-      this.sel = `.mmc[data-v="${j()}"]`;
-    };
   TJ.ajouter("memo", {
     ecran: () => cur === "memo" && playing && !!q(".mmg .mmc"),
     garde: () => cur === "memo" && !!q(".mmg"),
+    evite: ".mmg",
+    pendant: () => ouvertes().forEach((e) => vues.add(e.dataset.v)),
     etapes: [
-      {
-        sel: ".mmg",
-        t: "Bienvenue dans <b>Mémoire</b> ! Sous chaque carte se cache une lanterne. Retrouve-les <b>par paires</b>.",
-      },
-      {
-        skip: () => (choisir(), c3 < 0),
-        pre: sur(() => c1),
-        geste: "toucher",
-        until: () => ouverte(c1),
-        t: "Touche une carte pour la retourner.",
-      },
-      {
-        skip: () => c3 < 0,
-        pre: sur(() => c2),
-        geste: "toucher",
-        until: () => ouverte(c2),
-        t: "Puis une deuxième.",
-      },
-      {
-        skip: () => c3 < 0,
-        sel: ".mmg",
-        until: () => !ouverte(c1) && !ouverte(c2) && Date.now() - t0 > 2600,
-        pre: () => (t0 = Date.now()),
-        bloque: 1,
-        t: "Pas pareilles : elles se referment. Retiens bien où elles sont !",
-      },
-      {
-        skip: () => c3 < 0,
-        pre: sur(() => c3),
-        geste: "toucher",
-        until: () => ouverte(c3),
-        t: "Retourne celle-ci.",
-      },
-      {
-        skip: () => c3 < 0,
-        pre: sur(() => c2),
-        geste: "toucher",
-        until: () => !!carte(c2) && carte(c2).classList.contains("done"),
-        t: "Tu l’as déjà vue ! Touche sa <b>jumelle</b>, celle de tout à l’heure.",
-      },
-      {
-        skip: () => c3 < 0,
-        sel: ".mmh",
-        t: "Une paire ! Elle reste allumée. La barre montre les lanternes trouvées.",
-      },
-      {
-        sel: ".hintb",
-        skip: () => !q(".hintb"),
-        t: "Trou de mémoire ? L’<b>ampoule</b> montre toutes les cartes un instant.",
-      },
-      { t: "Allume toutes les lanternes ! Bonne partie 🌿", btn: "C’est parti", end: 1 },
+      { t: "Retourne <b>deux cartes</b>, au choix.", avant: () => (vues = new Set()), cible: () => GUIDE.milieu(cartes().find((e) => !a(e, "open") && !a(e, "done"))), jusqua: () => vues.size >= 2 },
+      { t: "Maintenant, <b>celle-ci</b>…", quand: () => !ouvertes().length, saute: () => !ouvertes().length && paire(), avant: paire, cible: () => c1 >= 0 && GUIDE.milieu(carte(c1)), jusqua: () => c1 < 0 || a(carte(c1), "open") || a(carte(c1), "done") },
+      { t: "Tu l’as déjà vue ! Touche <b>sa jumelle</b>.", saute: () => c1 < 0 || !a(carte(c1), "open"), apres: 1200, cible: () => GUIDE.milieu(carte(c2)), jusqua: () => a(carte(c2), "done") || !a(carte(c1), "open") },
     ],
+    fin: "Retrouve toutes les <b>paires</b> !",
+    aides: [{ id: "indice", si: (r) => r > 12, t: "L’<b>ampoule</b> montre toutes les cartes un instant.", sel: ".hintb" }],
   });
 })();

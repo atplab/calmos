@@ -5,8 +5,8 @@
    - Quêtes : les plus proches, un chemin pour tous les jeux, un pour l'aquarium (avec les objets de la clé de Zeni, encore
      verrouillés : ZJ.enPasse), puis les quêtes par jeu, le cadeau et la boutique, les compagnons.
    Ouvert par le bouton de la page Jeux (zjRangee, à côté de Bouteilles à la mer), les Réglages et « Modifier mon profil »
-   (act.zjO). Aussi affiché une fois, sans les quêtes, juste après la bienvenue (act.apSet), avant le prologue ou la visite
-   guidée où Zeni apparaît (ZJE.avant couvre aussi dayScreen). Les joueurs actuels gardent le Zeni classique et reçoivent une
+   (act.zjO). Aussi affiché une fois, sans les quêtes, avant le premier prologue
+   où Zeni apparaît (ZJE.avant), ou depuis « Habiller Zeni » à la fin du début de l'app (shared/ui/debut.js). Les joueurs actuels gardent le Zeni classique et reçoivent une
    seule invitation (zj:inv). Éléments gagnés : vérifiés au changement d'écran (nv), annoncés par une petite notification,
    comptés dans la bulle turquoise (zj:nw) jusqu'à ce que leur section soit vue. Compagnons : animaux marins de l'aquarium
    ou des packs (ZJ.amis), jamais « gagnés » ici ; sans animal, on dit comment en avoir un. */
@@ -447,7 +447,7 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
   const avant = (f) => (st.get("zj:vu", 0) ? f() : ouvrir({ debut: 1, fin: f }));
 
   /* ---------- invitation (joueurs actuels, une fois) et accessoires gagnés ---------- */
-  const ATT = ".sfr, #sfr, #lgdep, #famlock, #apsc, #ntt, #apm, #tuo, #tuc, #semo, #dsbv, [aria-modal=true], .pv-ov, #ptleg, .aqnv, .clz-nv, .clz-vo, .clz, .pou-cad, .bqkpop";
+  const ATT = ".sfr, #sfr, #lgdep, #famlock, #apsc, #ntt, #apm, #db, #gd.on, #semo, #dsbv, [aria-modal=true], .pv-ov, #ptleg, .aqnv, .clz-nv, .clz-vo, .clz, .pou-cad, .bqkpop";
   const libre = () => {
     const n = document.getElementById("nav");
     return !("undefined" != typeof playing && playing) && !!n && !n.hidden && !document.querySelector(ATT);
@@ -535,12 +535,6 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
         L.length && (st.set("zj:nw", nouveaux().concat(L)), majBouton());
         return r;
       });
-    const s = act.apSet;
-    act.apSet = function () {
-      const r = s.apply(this, arguments);
-      st.get("zj:vu", 0) || ouvrir({ debut: 1 });
-      return r;
-    };
     voir();
     setTimeout(inviter, 3500);
   }, 600);

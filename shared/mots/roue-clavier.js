@@ -6,7 +6,7 @@ function roueClavier(roue, o) {
     (a, i) => {
       if (!roue.isConnected) return stop();
       if (i.evt.ctrlKey || i.evt.metaKey || i.evt.altKey || /^(INPUT|TEXTAREA)$/.test(i.evt.target.tagName)) return;
-      if (document.querySelector("[aria-modal=true],.tuo,#tuo,.sfr")) return;
+      if (document.querySelector("[aria-modal=true],.sfr")) return;
       const m = o.mot().slice();
       if (a === "saisir") {
         const l = i.touche.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase(),

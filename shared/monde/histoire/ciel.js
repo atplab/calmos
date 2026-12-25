@@ -130,20 +130,10 @@ function skyChap(e) {
     const e = document.getElementById("adc");
     e && e.remove();
   }),
-  (act.apTerms = () => {
-    ((APT = !0), apR());
-  }),
+  (act.apTerms = () => apCond()),
   (act.apTermsBack = () => {
-    ((APT = !1), apR());
-  }),
-  (act.apSel = (e) => {
-    ((APS = "calm" === e ? "calm" : "reg"), apR());
-  }),
-  (act.apSet = (e) => {
-    st.set("app:wel2", 1);
-    apMode("reg");
-    const t = document.getElementById("apm");
-    (t && t.remove(), playing || home());
+    const e = document.getElementById("apm");
+    e && e.remove();
   }),
   (act.apPref = (e) => {
     (apMode("reg"), prefScreen());

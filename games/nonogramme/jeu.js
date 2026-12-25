@@ -2184,6 +2184,7 @@
       done = !1,
       NC = e && e.g && e.g.length === N && e.c > 0 ? e.c : 0; // coups : cases coloriées, marquées ou vidées
     snap = () => ({ g, c: NC });
+    window.NNTU = () => ({ W, H, S: S1, R: RC, C: CC, g }); // le tutoriel (tuto.js)
     const rc = Math.max(1, ...RC.map((c) => c.length)),
       cc = Math.max(1, ...CC.map((c) => c.length)),
       cs = Math.max(

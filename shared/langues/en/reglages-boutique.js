@@ -138,7 +138,7 @@ Object.assign(LANGUES.en.mots, {
   "Des jeux doux pour se détendre, le soir comme le jour, à ton rythme.": "Gentle games to unwind, day or night, at your own pace.",
   "Comment veux-tu jouer ?": "How do you want to play?",
   "Commencer": "Start",
-  "En commençant, tu acceptes les": "By starting, you accept the",
+  "En continuant, tu acceptes les": "By continuing, you accept the",
   // conditions d'utilisation
   "En utilisant le jeu, tu acceptes ces conditions.": "By using the game, you accept these terms.",
   "Calmos s’adresse aux personnes de 14 ans et plus. Si tu as moins de 14 ans, demande l’accord d’un parent ou d’un tuteur avant de créer un compte, d’acheter ou d’utiliser les fonctions sociales.":

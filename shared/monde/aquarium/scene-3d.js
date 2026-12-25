@@ -2455,6 +2455,7 @@ const AQ3 = (() => {
     if (typeof aqQuoteGo === "function") {
       const qg = aqQuoteGo;
       aqQuoteGo = function () {
+        if (document.body.classList.contains("dbut")) return; // début de l'app : Zeni a la parole
         const t = document.getElementById("tank");
         if (!t || !A.ok || t !== tank || !crs.length) return qg.apply(this, arguments);
         if (document.hidden || sale || t.classList.contains("ed") || t.querySelector(".aqq,.a3q") || t.closest(".gdn")) return;

@@ -1,69 +1,26 @@
-/* Tutoriel du coin jardin (v2091, voir shared/ui/tutoriels-jeux.js) */
+/* Coin jardin (voir shared/ui/guide.js) : une phrase en arrivant, puis une à chaque découverte ; planter et tailler
+   s'expliquent dans leur bulle (loupe.js), le bouquet sur sa carte */
 (() => {
   if (!window.TJ) return;
-  const q = (s) => document.querySelector(s);
+  const q = (s) => document.querySelector(s),
+    ferme = () => !q("#jdsh:not([hidden])");
+  /* COINJ.la() reste vrai quand on change de page depuis le jardin : l'aquarium doit être à l'écran */
+  const libre = () => garde() && !q("#jdsh:not([hidden]),.cjl,#aqnm") && JD.mode() === null && !COINJ.GESTE.actif(),
+    garde = () => !!window.COINJ && COINJ.la() && !!q(".aqfs");
   TJ.ajouter("jardin", {
-    ecran: () => !!window.COINJ && COINJ.la() && !q("#jdsh:not([hidden])"),
-    garde: () => !!q(".aqfs") && (COINJ.la() || !!q("#jdsh")),
-    etapes: [
-      {
-        v: 3,
-        t: "Voici ton <b>jardin</b>, juste à droite de ton aquarium ! Glisse vers la droite pour y venir, vers la gauche pour repartir.",
-        pc: "Voici ton <b>jardin</b>, juste à droite de ton aquarium ! Tire l’eau avec la souris, ou touche les boutons <b>Jardin</b> et <b>Aquarium</b>.",
-      },
-      { v: 3, sel: '.cjbar [data-a="jdpl"]', t: "Touche <b>Boutique</b>, choisis une graine, puis une place dans le sable. Les plantes que tu gardes pour plus tard sont dans <b>Inventaire</b>." },
-      {
-        v: 3,
-        sel: ".cjp",
-        t: "Touche une plante pour voir où elle en est. Pour la <b>déplacer</b>, garde le doigt dessus, puis glisse.",
-        pc: "Clique sur une plante pour voir où elle en est. Pour la <b>déplacer</b>, attrape-la avec la souris.",
-      },
-      { v: 3, sel: "#cjb", t: "Une plante fleurie fait des <b>bulles</b> toutes les 4 h, 2 récoltes au plus. Rien ne fane : reviens quand tu veux 🌿", btn: "C’est parti", end: 1 },
+    v: 3,
+    ecran: () => garde() && ferme() && !document.body.classList.contains("dbut"),
+    garde: () => !!q(".aqfs") && (garde() || !!q("#jdsh")),
+    etapes: [{ t: "Ton jardin ! Choisis une <b>graine</b> dans la Boutique.", saute: () => !!q(".cj .cjp"), sel: '.cjbar [data-a="jdpl"]', jusqua: () => !ferme() }, { t: "Touche une plante pour voir <b>où elle en est</b>.", saute: () => !q(".cj .cjp"), halo: ".cj .cjp" }],
+    fin: () => (ferme() ? "Glisse vers la gauche pour <b>l’aquarium</b>." : ""),
+    aides: [
+      { id: "bulles", si: (r) => libre() && r > 5 && !!q(".cj .cjp"), t: "Fleurie, une plante fait des <b>bulles</b>. Rien ne fane !" },
+      { id: "deplacer", si: (r, d) => libre() && d > 20 && r > 5 && !!q(".cj .cjp"), t: "Garde le doigt sur une plante pour <b>la déplacer</b>.", pc: "Attrape une plante avec la souris pour <b>la déplacer</b>." },
     ],
   });
-  /* un mini-tutoriel par geste nouveau ; planter et tailler s'expliquent dans leur bulle (loupe.js), le bouquet sur sa carte */
-  const libre = () => !!window.COINJ && COINJ.la() && !q("#jdsh:not([hidden]),.cjl,#aqnm") && JD.mode() === null && !COINJ.GESTE.actif();
-  const garde = () => !!window.COINJ && COINJ.la();
-  TJ.ajouter("jardin-algue", {
-    ecran: () => libre() && TJ.vu("jardin") >= 3 && !!q(".cj .cjm"),
-    garde,
-    etapes: [
-      {
-        sel: ".cj .cjm",
-        t: "Une <b>algue</b> a poussé dans ton jardin. Pose le doigt dessus et tire doucement vers le haut, jusqu’à ce que sa racine lâche. Rien ne presse, elle ne fait pas de mal.",
-        pc: "Une <b>algue</b> a poussé dans ton jardin. Attrape-la avec la souris et tire doucement vers le haut, jusqu’à ce que sa racine lâche. Rien ne presse, elle ne fait pas de mal.",
-        btn: "Compris",
-        end: 1,
-      },
-    ],
-  });
-  TJ.ajouter("jardin-plantes", {
-    ecran: () => libre() && TJ.vu("jardin") >= 3 && !!q(".cj .cjp"),
-    garde,
-    etapes: [{ sel: ".cj .cjp", t: "Chaque plante a son <b>caractère</b>, son geste et son petit bruit. Touche-la pour faire connaissance !", pc: "Chaque plante a son <b>caractère</b>, son geste et son petit bruit. Clique dessus pour faire connaissance !", btn: "Compris", end: 1 }],
-  });
-  TJ.ajouter("jardin-visite", {
-    ecran: () => libre() && TJ.vu("jardin") >= 3 && !!q(".cj .cjp.exi"),
-    garde,
-    etapes: [
-      {
-        sel: ".cj .cjp.exi",
-        t: "Cette plante est <b>exigeante</b>. Touche-la une fois par jour : ses bulles augmentent de moitié pendant 24 h. Si tu l’oublies, elle ne perd rien.",
-        btn: "Compris",
-        end: 1,
-      },
-    ],
-  });
-  TJ.ajouter("jardin-compost", {
-    ecran: () => libre() && TJ.vu("jardin-algue") >= 1 && !q(".cj .cjm.tenue,.cjvo") && +JD.lire().pk > 0,
-    garde,
-    etapes: [
-      {
-        sel: '.cjbar [data-a="jdco"]',
-        t: "Les algues et les feuilles coupées deviennent du <b>compost</b> dans ce coquillage. Glisse-le sur une plante : elle pousse 2 h plus vite.",
-        btn: "Compris",
-        end: 1,
-      },
-    ],
-  });
+  const mot = (id, ecran, t, halo) => TJ.ajouter(id, { bref: 1, ecran: () => libre() && ecran(), garde, etapes: [{ t, halo }] });
+  mot("jardin-algue", () => TJ.vu("jardin") >= 3 && !!q(".cj .cjm"), "Une algue ! <b>Tire doucement</b> vers le haut pour l’enlever.", ".cj .cjm");
+  mot("jardin-plantes", () => TJ.vu("jardin") >= 3 && !!q(".cj .cjp"), "Chaque plante a son geste et son bruit. <b>Touche-la</b> !", ".cj .cjp");
+  mot("jardin-visite", () => TJ.vu("jardin") >= 3 && !!q(".cj .cjp.exi"), "Elle est exigeante : <b>touche-la chaque jour</b>, elle fera plus de bulles.", ".cj .cjp.exi");
+  mot("jardin-compost", () => TJ.vu("jardin-algue") >= 1 && !q(".cj .cjm.tenue,.cjvo") && +JD.lire().pk > 0, "Du compost ! Glisse-le sur une plante : elle pousse <b>2 h plus vite</b>.", '.cjbar [data-a="jdco"]');
 })();

@@ -1,5 +1,4 @@
-/* Tutoriels de Regarde bien (voir shared/ui/tutoriels-jeux.js), Zeni en guide.
-   « regarde » : mode Cherche et trouve ; « regarde-dif » : mode Différences (au premier passage dans ce mode).
+/* Tutoriels de Regarde bien (voir shared/ui/guide.js) : Cherche et trouve, puis Différences au premier passage dans ce mode.
    Ils s'appuient sur window.CTTU() (ecran.js) : la vue en cours et sa partie .tu (cible, position, recentrer). */
 (() => {
   const q = (s) => document.querySelector(s);
@@ -8,67 +7,60 @@
     return v && (!m || v.m === m) ? v : null;
   };
   const repli = () => document.body.classList.contains("ctRepli");
-  const menuClos = () => !q("#ctDd:not(.x)") && !q("#ctSkw button");
+  const glisse = () => {
+    const r = q("#ctV").getBoundingClientRect(),
+      y = r.top + r.height * 0.5;
+    return [
+      [r.left + r.width * 0.7, y],
+      [r.left + r.width * 0.3, y],
+    ];
+  };
   let k = null,
     v0 = "";
-  // montre la première cible, recentrée, et attend qu'on la touche
+  // Zeni montre la première cible, recentrée, et attend qu'on la touche
   const trouver = (m, t) => ({
-    sel: m === "c" ? "#ctV" : "#ctDf",
-    skip: () => {
-      const v = V(m);
-      k = v && v.tu.n() > 1 ? v.tu.k() : null;
+    saute: () => {
+      k = V(m).tu.n() > 1 ? V(m).tu.k() : null;
       return k == null || k === -1;
     },
-    pre() {
-      const v = V(m);
-      v.tu.vise(k);
-      this.t = t.replace("%", m === "c" ? "« " + v.tu.nom(k) + " »" : "");
+    avant() {
+      V(m).tu.vise(k);
+      this.t = m === "c" ? T(t, { nom: T(V(m).tu.nom(k)) }) : t;
     },
-    geste: "toucher",
-    cible: () => (V(m) ? V(m).tu.xy(k) : null),
-    until: () => !V(m) || V(m).tu.ok(k),
-    t,
+    apres: 900,
+    cible: () => V(m).tu.xy(k),
+    jusqua: () => V(m).tu.ok(k),
   });
-  const ecran = (m) => () => {
-    const v = V(m);
-    return !!v && v.tu.n() > 2 && menuClos() && !q("#ctWin:not([hidden])");
-  };
-  const garde = (m) => () => cur === "cherche" && !!V(m);
+  const ecran = (m) => () => !!V(m) && V(m).tu.n() > 2 && !q("#ctDd:not(.x)") && !q("#ctSkw button") && !q("#ctWin:not([hidden])"),
+    garde = (m) => () => cur === "cherche" && !!V(m),
+    indice = { id: "indice", si: (r) => r > 20 && !repli(), t: "L’<b>ampoule</b> te montre où chercher.", sel: ".hintb" },
+    poignee = { id: "poignee", si: (r) => repli() && r > 2, t: "Le menu revient avec cette <b>poignée</b>.", sel: ".ctBord" };
 
   TJ.ajouter("regarde-t", {
     ecran: ecran("c"),
     garde: garde("c"),
+    evite: ["#ctTray"],
     etapes: [
-      { sel: "#ctV", t: "Bienvenue dans <b>Regarde bien</b> ! Une grande scène pleine de petits détails." },
-      { sel: "#ctTray", t: "En bas, les objets à <b>retrouver</b> dans la scène." },
-      {
-        sel: "#ctV",
-        pre: () => (v0 = (q("#ctMw") && q("#ctMw").style.transform) || ""),
-        geste: "glisser-g",
-        until: () => !q("#ctMw") || q("#ctMw").style.transform !== v0,
-        t: "Glisse un doigt pour <b>explorer</b>. Pince avec deux doigts pour agrandir.",
-      },
-      trouver("c", "Regarde : % est là. <b>Touche-le</b> !"),
-      { sel: "#ctTray", t: "Trouvé ! Il s’efface et quitte la liste." },
-      { sel: ".hintb", skip: repli, t: "Bloqué ? L’<b>ampoule</b> te montre où chercher." },
-      { sel: ".ctModes", skip: repli, t: "Ici, tu passes aux <b>Différences</b>, et la difficulté se règle juste en dessous." },
-      { sel: ".ctDm", skip: repli, geste: "toucher", until: repli, t: "Touche <b>Masquer</b> pour cacher la barre du haut et voir toute la scène." },
-      { sel: ".ctBord", skip: () => !repli(), geste: "toucher", until: () => !repli(), t: "Pour la remettre, touche la <b>poignée</b> en haut." },
-      { t: "Trouve le reste. Bonne exploration 🌿", btn: "C’est parti", end: 1 },
+      trouver("c", "Trouvé : <b>{nom}</b> ! Touche-le."),
+      { t: "Glisse pour <b>explorer</b> la scène.", trajet: glisse, avant: () => (v0 = (q("#ctMw") || { style: {} }).style.transform), jusqua: () => (q("#ctMw") || { style: {} }).style.transform !== v0 },
+    ],
+    fin: "Les objets à trouver sont <b>en bas</b>. À toi !",
+    aides: [
+      { id: "zoom", si: (r, d) => d > 8 && r > 2, t: "<b>Pince</b> avec deux doigts pour agrandir.", pc: "La <b>molette</b> agrandit la scène." },
+      indice,
+      { id: "modes", si: (r, d) => d > 60 && r > 6 && !repli(), t: "Les <b>Différences</b> sont ici, avec la difficulté.", sel: ".ctModes" },
+      poignee,
     ],
   });
-
   TJ.ajouter("regarde-dif-t", {
     ecran: ecran("d"),
     garde: garde("d"),
-    etapes: [
-      { sel: "#ctDf", t: "Deux scènes presque pareilles. Trouve ce qui <b>change</b> !" },
-      trouver("d", "Ici, quelque chose a changé. <b>Touche</b> l’endroit, sur l’une ou l’autre scène."),
-      { sel: "#ctCnt", t: "Bien vu ! Le compteur montre combien tu en as trouvé." },
-      { sel: "#ctDf", t: "Pince avec deux doigts : les deux scènes s’agrandissent <b>ensemble</b>." },
-      { sel: ".ctBord", skip: () => !repli(), geste: "toucher", until: () => !repli(), t: "Touche la <b>poignée</b> pour ouvrir le menu : indice, difficulté et modes." },
-      { sel: ".ctDm", skip: repli, geste: "toucher", until: repli, t: "Touche <b>Masquer</b> pour cacher la barre du haut et retrouver les scènes en grand." },
-      { t: "À toi de trouver les autres 🌿", btn: "C’est parti", end: 1 },
+    etapes: [trouver("d", "Ici, quelque chose <b>a changé</b>. Touche-le !")],
+    fin: "Trouve les autres, sur l’une ou l’autre scène.",
+    aides: [
+      { id: "zoom", si: (r, d) => d > 8 && r > 2, t: "Pince : les deux scènes grandissent <b>ensemble</b>.", pc: "La molette agrandit les deux scènes <b>ensemble</b>." },
+      indice,
+      poignee,
     ],
   });
 })();

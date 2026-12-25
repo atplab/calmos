@@ -9,6 +9,7 @@ const BKFER =
 const BKTXT =
   /^(✕|×|‹?\s*retour|fermer|annuler|plus tard|pas maintenant|non|non merci|rester|reprendre|ok|merci( !)?|super( !)?|compris|c’est compris|d’accord|close|cancel|back|later|not now|no|no thanks|stay|resume|thanks!?|thank you!?|great!?|got it)$/i;
 function bkFen() {
+  if (window.DEBUT && DEBUT.actif() && !document.getElementById("apm")) return -1; // début de l'app : on ne sort pas du petit niveau en route
   const vu = (x) => !x.hidden && !x.closest("[hidden],.out") && x.getClientRects().length && "hidden" !== getComputedStyle(x).visibility,
     haut = (x) => {
       for (; x.parentElement && x.parentElement !== document.body; ) x = x.parentElement;
@@ -24,7 +25,7 @@ function bkFen() {
   if (!L.length) return 0;
   const o = L.reduce((a, b) => (b.z >= a.z ? b : a)),
     d = "app" === o.r.id ? o.x : o.r;
-  if (d.matches("#apm,#lgdep,#apsc") || ("famlock" === d.id && !d.querySelector('[data-fam="cancel"]'))) return -1;
+  if (d.matches("#lgdep,#apsc") || ("famlock" === d.id && !d.querySelector('[data-fam="cancel"]'))) return -1;
   const B = [...d.querySelectorAll("button,[data-a]")].filter((b) => !b.disabled && !b.closest("[hidden]")),
     nom = (b) => (b.getAttribute("aria-label") || b.textContent || "").replace(/\s+/g, " ").trim(),
     b = [...d.querySelectorAll(BKFER)].find((b) => !b.closest("[hidden]")) || B.find((b) => /^(fermer|close)/i.test(nom(b))) || B.find((b) => BKTXT.test(nom(b)) || BKTXT.test(b.textContent.trim())) || (1 === B.length ? B[0] : null);

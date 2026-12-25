@@ -39,7 +39,7 @@
     return k;
   }
   /* les niveaux ne finissent jamais (INF1, shared/core/nombre-niveaux.js) : il y a toujours un suivant */
-  const prochain = progres,
+  const prochain = () => (window.DEBUT && DEBUT.petit() === ID_() ? 0 : progres()), // début de l'app : son petit niveau (shared/ui/debut.js)
     NE = 60; // niveaux écrits d'avance ; après, chaque jeu les crée (generateur.js)
 
   /* ---------- dessins des trois bulles (352 × 352) ---------- */

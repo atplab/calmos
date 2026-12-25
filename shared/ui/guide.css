@@ -1,0 +1,265 @@
+/* ===== Guide doux : on apprend en jouant (rien à fermer, le jeu répond toujours) =====
+   Anti-clignotement : toutes les pièces existent dès le début du guide, avec une taille fixe et will-change ;
+   seuls transform et opacity changent. La bulle garde la même hauteur d'une phrase à l'autre. */
+#gd {
+  position: fixed;
+  inset: 0;
+  z-index: 8990;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.35s ease;
+  -webkit-user-select: none;
+  user-select: none;
+  padding: env(safe-area-inset-top, 0px) 0 max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)); /* lu par guide.js */
+}
+/* pages des cartes à collectionner : au-dessus d'elles */
+body:has(.ctm, .cta, .cte, .ctk) #gd {
+  z-index: 9202;
+}
+body:has(#gd.on) #ntt {
+  display: none !important;
+}
+#gd.on {
+  opacity: 1;
+}
+#gd > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+/* halo autour de ce qu'on regarde : dessiné dans un calque plein écran, jamais redimensionné */
+#gd .gdh {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  will-change: opacity;
+}
+#gd .gdh.on {
+  opacity: 1;
+}
+#gd .gdh rect {
+  fill: rgba(255, 241, 190, 0.1);
+  stroke: #ffe9a6;
+  stroke-width: 2.5;
+}
+#gd .gdh rect.b {
+  fill: none;
+  stroke: rgba(255, 233, 166, 0.28);
+  stroke-width: 9;
+}
+/* bulle */
+#gd .gdb {
+  left: var(--gx);
+  width: var(--gl);
+  height: 94px; /* trois lignes et les petites bulles ; même hauteur dans guide.js (places) */
+  top: var(--gy);
+  will-change: opacity;
+  transition: opacity 0.2s ease;
+}
+#gd .gdb.ail {
+  opacity: 0;
+}
+#gd .gdc {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border-radius: 26px;
+  font-family: inherit;
+}
+#gd .gdc {
+  background:
+    radial-gradient(ellipse 34% 30% at 12% 14%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #fff, #e9f5ff);
+  color: #18225c;
+  border: 2.5px solid #fff;
+  box-shadow: 0 8px 22px rgba(0, 24, 66, 0.3);
+}
+#gd .gdc::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: 50%;
+  margin-top: -9px;
+  border: 9px solid transparent;
+  border-right: 13px solid #f7fbff;
+  border-left: 0;
+}
+/* la phrase occupe toujours toute la bulle : son calque ne change jamais de taille */
+#gd p {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 6px 46px 16px 18px; /* à droite, la place du ✕ */
+  will-change: opacity;
+  font-size: 16.5px;
+  line-height: 1.28;
+  font-weight: 700;
+  transition: opacity 0.18s ease;
+}
+#gd p > span {
+  text-wrap: balance;
+}
+#gd p b {
+  color: #0b7fa6;
+  font-weight: 900;
+}
+#gd .gdc.cache p {
+  opacity: 0;
+}
+/* petites bulles : une par geste réussi */
+#gd .gdp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+#gd .gdp i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(40, 90, 140, 0.35);
+}
+#gd .gdp i.ok {
+  border-color: transparent;
+  background: radial-gradient(circle at 32% 28%, #fff 0 14%, #9fe6f5 38%, #35a9cf 100%);
+}
+/* « Nouveau » : une nouveauté du jeu */
+#gd .gdn {
+  position: absolute;
+  left: 18px;
+  top: -11px;
+  padding: 3px 10px 4px;
+  border-radius: 99px;
+  background: #b8325a;
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.2;
+  font-weight: 800;
+  opacity: 0;
+}
+#gd .gdc.nv .gdn {
+  opacity: 1;
+}
+/* ✕ : passer le tutoriel. Une pastille nette dans le coin de la bulle (et des cartes du début, debut.css), 48 px à toucher */
+.gdx {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 9px;
+  border: 0;
+  background: none;
+  color: #18225c;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gdx svg {
+  display: block;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  border-radius: 50%;
+  background: #d3e6f8;
+  border: 1.5px solid #a9c9e6;
+}
+.gdx:active svg {
+  background: #b7d5ef;
+}
+#gd:not(.on) .gdx,
+#gd .ail .gdx {
+  visibility: hidden;
+}
+/* Zeni sur son étoile, la main, l'onde et les bulles du sillage */
+#gd .gdz,
+#gd .gdr,
+#gd .gdt i,
+#gd .gde i {
+  will-change: transform, opacity;
+}
+#gd .gdz {
+  width: 74px;
+  height: 100px;
+  margin: -73px 0 0 -37px; /* le point (0, 0) du calque = le milieu de l'étoile */
+}
+#gd .gdz > div {
+  width: 100%;
+  height: 100%;
+  animation: gdflotte 3.4s ease-in-out infinite;
+}
+#gd .gdz svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+  filter: drop-shadow(0 3px 5px rgba(0, 24, 66, 0.28));
+}
+#gd .gdr {
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 3px solid rgba(255, 244, 205, 0.95);
+  opacity: 0;
+}
+#gd .gdt i,
+#gd .gde i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  border-radius: 50%;
+}
+#gd .gdt i {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: radial-gradient(circle at 34% 30%, #fff 0 16%, rgba(190, 238, 255, 0.55) 34%, rgba(120, 205, 240, 0.25) 62%, rgba(255, 255, 255, 0.75) 100%);
+}
+#gd .gde i {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: radial-gradient(circle, #fffbe2 0 25%, #ffd85e 60%, rgba(255, 216, 94, 0) 72%);
+}
+@keyframes gdflotte {
+  50% {
+    transform: translateY(-5px) rotate(1.6deg);
+  }
+}
+#gd:not(.on) .gdz > div {
+  animation-play-state: paused;
+}
+body.calm #gd .gdz > div {
+  animation-duration: 6s;
+}
+@media (prefers-reduced-motion: reduce) {
+  #gd .gdz > div {
+    animation: none;
+  }
+}
+@media (max-height: 700px) {
+  #gd .gdb {
+    height: 82px;
+  }
+  #gd p {
+    font-size: 15px;
+    line-height: 1.24;
+  }
+}

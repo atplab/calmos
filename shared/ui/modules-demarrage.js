@@ -509,7 +509,8 @@
             t = (t, a, s, n, o, i) => {
               t && e.push({ id: t, ic: a, t: s, x: n, a: o, v: i || "" });
             };
-          t(
+          /* pas chez un nouveau joueur : pour lui, tout est nouveau */
+          st.get("app:wel2", 0) && !st.get("tu:debut", 0) && t(
             o("chg1205", !0),
             "✨",
             "Nouveautés",

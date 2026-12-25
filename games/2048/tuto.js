@@ -1,51 +1,41 @@
-/* Tutoriel de 2048 (voir shared/ui/tutoriels-jeux.js) */
+/* Tutoriel de 2048 (voir shared/ui/guide.js) */
 (() => {
   const q = (s) => document.querySelector(s);
-  const plateau = () =>
-    [...document.querySelectorAll("#g2b .g2x")].map((e) => e.style.translate + e.textContent).join("|");
+  const plateau = () => [...document.querySelectorAll("#g2b .g2x")].map((e) => e.style.translate + e.textContent).join("|");
   const score = () => +((q("#g2s") || {}).textContent || 0);
-  // sens conseillé par le jeu → main fantôme qui glisse dans ce seul sens
-  const sens = (f) => {
-    let n = -1;
-    try {
-      n = g2Sens(f);
-    } catch (e) {}
-    return ["glisser-g", "glisser-d", "glisser-h", "glisser-b"][n] || "toucher";
+  // sens conseillé par le jeu → Zeni glisse dans ce seul sens, au milieu du plateau
+  const trajet = (fusion) => () => {
+    const n = g2Sens(fusion),
+      r = q("#g2b").getBoundingClientRect(),
+      x = r.left + r.width / 2,
+      y = r.top + r.height / 2,
+      d = r.width * 0.3,
+      [a, b] = [[-1, 0], [1, 0], [0, -1], [0, 1]][n] || [1, 0];
+    return [
+      [x - a * d, y - b * d],
+      [x + a * d, y + b * d],
+    ];
   };
   let p0 = "",
     s0 = 0;
   TJ.ajouter("g2048", {
-    ecran: () => cur === "g2048" && !!q("#g2b") && !!q("#g2b .g2x") && !!(q("#g2ov") || {}).hidden,
+    ecran: () => cur === "g2048" && !!q("#g2b .g2x") && !!(q("#g2ov") || {}).hidden,
     garde: () => cur === "g2048" && !!q("#g2b"),
+    evite: "#g2b",
     etapes: [
-      { sel: "#g2b", t: "Bienvenue dans <b>2048</b> ! Voici ton plateau." },
       {
-        sel: "#g2b",
-        geste: () => sens(!1),
-        pre: () => (p0 = plateau()),
-        until: () => plateau() !== p0,
-        t: "Glisse ton doigt comme la main : tous les blocs bougent.",
+        t: "Glisse : <b>tous les blocs</b> bougent.",
+        pc: "Glisse, ou appuie sur une <b>flèche</b> : tous les blocs bougent.",
+        trajet: trajet(!1),
+        avant: () => (p0 = plateau()),
+        jusqua: () => plateau() !== p0,
       },
-      {
-        sel: "#g2b",
-        geste: () => sens(!0),
-        pre: () => (s0 = score()),
-        until: () => score() > s0,
-        t: "Glisse vers deux blocs <b>pareils</b> : ils <b>fusionnent</b> !",
-      },
-      {
-        sel: ".g2h .g2t",
-        skip: () => INFG === "g2048",
-        t: "Ton <b>objectif</b> : fais apparaître ce bloc.",
-      },
-      { sel: "#g2m", skip: () => !q("#g2m"), t: "Attention : tes <b>coups</b> sont comptés." },
-      {
-        sel: ".hintb",
-        skip: () => !q(".hintb"),
-        geste: "toucher",
-        t: "Bloqué ? L’<b>ampoule</b> te montre le meilleur sens.",
-      },
-      { t: "Tu sais jouer ! Bonne partie 🌿", btn: "C’est parti", end: 1 },
+      { t: "Deux blocs <b>pareils</b> n’en font plus qu’un.", trajet: trajet(!0), avant: () => (s0 = score()), jusqua: () => score() > s0, apres: 900 },
+    ],
+    fin: () => (INFG === "g2048" ? "Fais le plus gros bloc possible !" : "Fais naître le bloc demandé, <b>en haut</b> !"),
+    aides: [
+      { id: "coups", si: (r, d) => !!q("#g2m") && d > 12, t: "Tes <b>coups</b> sont comptés ici.", halo: "#g2m" },
+      { id: "indice", si: (r) => r > 12, t: "L’<b>ampoule</b> montre le meilleur sens.", sel: ".hintb" },
     ],
   });
 })();

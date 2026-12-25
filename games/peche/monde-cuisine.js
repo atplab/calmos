@@ -382,106 +382,36 @@
 
     // Mini-tutoriel du monde (après le tutoriel de la Pêche)
     if (window.TJ) {
-      var q = function (s) {
-        return document.querySelector(s);
-      };
-      var P = function () {
-        return (window.PETU && PETU()) || {};
-      };
+      var q = (s) => document.querySelector(s),
+        P = () => (window.PETU && PETU()) || {},
+        libre = () => cur === "peche" && P().st === "idle" && !q("#peov:not([hidden])"),
+        ici = () => cur === "peche" && !!q("#pesc.pewd4");
       TJ.ajouter("peche-cuisine", {
-        pause: !0,
-        ecran: function () {
-          return (
-            cur === "peche" &&
-            TJ.vu("peche") !== 0 &&
-            !!q("#pesc.pewd4") &&
-            P().st === "idle" &&
-            !q("#peov:not([hidden])")
-          );
-        },
-        garde: function () {
-          return cur === "peche" && !!q("#pesc.pewd4");
-        },
+        ecran: () => libre() && ici() && TJ.vu("peche") !== 0,
+        garde: ici,
         etapes: [
           {
-            sel: "#pesc",
-            t: "Bienvenue dans la <b>cuisine du géant</b> ! Ici, le lac est une grande marmite de bouillon.",
-          },
-          {
-            sel: "#pesc",
-            geste: "toucher",
-            cible: function () {
-              var a = q("#pesc");
-              if (!a) return null;
-              var r = a.getBoundingClientRect();
+            t: "La cuisine du géant ! Lance ta ligne <b>dans le bouillon</b>.",
+            cible: () => {
+              var r = q("#pesc").getBoundingClientRect();
               return [r.left + r.width * 0.68, r.top + r.height * 0.7];
             },
-            until: function () {
-              return P().st !== "idle";
-            },
-            t: "Touche le <b>bouillon</b> pour lancer ta ligne, comme sur le lac.",
+            jusqua: () => P().st !== "idle",
           },
         ],
+        fin: "",
       });
       TJ.ajouter("peche-commande", {
-        pause: !0,
-        ecran: function () {
-          return (
-            cur === "peche" &&
-            TJ.vu("peche-cuisine") !== 0 &&
-            !!q("#pesc.pewd4 .pccm") &&
-            P().st === "idle" &&
-            !q("#peov:not([hidden])")
-          );
-        },
-        garde: function () {
-          return cur === "peche" && !!q("#pesc.pewd4 .pccm");
-        },
-        etapes: [
-          {
-            sel: ".pccm",
-            t: "Zeni a passé une <b>commande</b> ! Chaque image montre une famille de poissons : 🥖 boulanger, 🧀 fromager, 🍓 fruité, 🧂 salé, 🍬 sucré.",
-          },
-          {
-            sel: ".pccm",
-            t: "Pêche-les dans l’ordre que tu veux, sans chrono. Une commande remplie te donne un <b>coffre</b>, puis Zeni en passe une autre.",
-          },
-        ],
+        bref: 1,
+        ecran: () => libre() && ici() && TJ.vu("peche-cuisine") !== 0 && !!q(".pccm"),
+        garde: () => ici() && !!q(".pccm"),
+        etapes: [{ t: "Ma <b>commande</b> ! Pêche ces 3 familles, dans l’ordre que tu veux : un coffre t’attend.", halo: ".pccm" }],
       });
       TJ.ajouter("peche-bulles", {
-        pause: !0,
-        ecran: function () {
-          return (
-            cur === "peche" &&
-            TJ.vu("peche-cuisine") !== 0 &&
-            !!q("#pesc.pewd4 .pcbb") &&
-            P().st === "idle" &&
-            !q("#peov:not([hidden])")
-          );
-        },
-        garde: function () {
-          return cur === "peche" && !!q("#pesc.pewd4 .pcbb");
-        },
-        etapes: [
-          {
-            sel: ".pcbb",
-            t: "Regarde, le bouillon <b>frémit</b> ici ! Ce sont des <b>bulles de cuisson</b>. Elles sont rares.",
-          },
-          {
-            sel: ".pcbb",
-            geste: "toucher",
-            cible: function () {
-              var a = q(".pcbb");
-              if (!a) return null;
-              var r = a.getBoundingClientRect();
-              return [r.left + r.width / 2, r.top + r.height / 2];
-            },
-            until: function () {
-              return P().st !== "idle";
-            },
-            t: "Lance ta ligne dedans : les poissons <b>rares</b> y viennent plus souvent. Les bulles restent jusqu’à ce que tu y pêches un poisson.",
-          },
-        ],
+        ecran: () => libre() && ici() && TJ.vu("peche-cuisine") !== 0 && !!q(".pcbb"),
+        garde: () => ici() && !!q(".pcbb"),
+        etapes: [{ t: "Le bouillon <b>frémit</b> ! Lance ici : les poissons rares aiment ça.", sel: ".pcbb", jusqua: () => P().st !== "idle" }],
+        fin: "",
       });
     }
   } catch (err) {

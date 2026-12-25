@@ -148,7 +148,7 @@
     const infH = inf
       ? `<div class="wlinf">${[...inf.querySelectorAll("[data-a]")].map((b) => b.outerHTML).join("")}<small>${(inf.querySelector(".rcx-t span") || {}).textContent || ""}</small></div>`
       : "";
-    a.innerHTML = `<div class="wlf" data-g="${id}">${top()}${stage(id, `<div class="wlctl">${seg ? `<div class="wlmd"><div class="wlseg">${seg.innerHTML}</div><small>${segL}</small></div>` : ""}${note ? `<p class="wlnote">${note.innerHTML}</p>` : ""}<button class="wlgo" data-a="play" data-v="${go.dataset.v}">Jouer<small>${lvB}${lvS ? " · " + lvS : ""}</small></button><div class="wlrow"><button class="wlsm" data-a="rulesGo">Règles</button>${infH}</div></div>`)}</div>`;
+    a.innerHTML = `<div class="wlf" data-g="${id}">${top()}${stage(id, `<div class="wlctl">${seg ? `<div class="wlmd"><div class="wlseg">${seg.innerHTML}</div><small>${segL}</small></div>` : ""}${note ? `<p class="wlnote">${note.innerHTML}</p>` : ""}<button class="wlgo" data-a="play" data-v="${go.dataset.v}">Jouer<small>${window.DEBUT && DEBUT.petit() ? T("Niveau {n}", { n: 1 }) : lvB + (lvS ? " · " + lvS : "")}</small></button><div class="wlrow"><button class="wlsm" data-a="rulesGo">Règles</button>${infH}</div></div>`)}</div>`;
     a.dataset.hub = id;
   };
   const keep = (id, h) => {

@@ -1,111 +1,37 @@
-/* Tutoriels du Quiz « La Grande Bulle » (voir shared/ui/tutoriels-jeux.js) : le plateau, puis le salon des catégories */
+/* Tutoriels du Quiz « La Grande Bulle » (voir shared/ui/guide.js) : le plateau, le salon des catégories, puis
+   « Qui veut gagner des bulles ? » */
 (() => {
   const q = (s) => document.querySelector(s);
   const Z = () => (window.QZTU && QZTU()) || null;
+  const rep = (k) => GUIDE.milieu(document.querySelectorAll(".qz-ch .qz-b")[k]);
   TJ.ajouter("quiz", {
     ecran: () => cur === "quiz" && !q(".qzp.qzl") && !!q(".qz-ch .qz-b:not([disabled])") && !!Z() && !Z().fait,
-    garde: () => cur === "quiz" && !!q(".qzp"),
-    etapes: [
-      {
-        sel: ".qz-h",
-        t: "Bienvenue dans <b>La Grande Bulle</b> ! Zeni anime le jeu : lis bien sa question.",
-      },
-      {
-        sel: ".qz-ch",
-        geste: "toucher",
-        cible: () => {
-          const b = document.querySelectorAll(".qz-ch .qz-b")[Z().bon];
-          if (!b) return null;
-          const r = b.getBoundingClientRect();
-          return [r.left + r.width / 2, r.top + r.height / 2];
-        },
-        until: () => Z().fait,
-        t: "Choisis une des <b>quatre réponses</b>. Pour cette fois, la main te souffle la bonne !",
-      },
-      {
-        sel: ".qz-fb",
-        t: "Bonne réponse : la foule fait la fête et tu gagnes une <b>bulle</b> 🫧. L’explication s’affiche ici.",
-      },
-      {
-        sel: ".qz-next",
-        click: 1,
-        geste: "toucher",
-        t: "Touche <b>Suivant</b> pour la question d’après.",
-      },
-      { t: "Les questions s’enchaînent sans fin. Bonne partie 🌿", btn: "C’est parti", end: 1 },
-    ],
+    garde: () => cur === "quiz" && !!q(".qzp") && !!Z(),
+    evite: [".qz-ch", ".qz-h"],
+    etapes: [{ t: "Quelle est la bonne réponse ? Psst… <b>celle-ci</b> !", apres: 2600, cible: () => rep(Z().bon), jusqua: () => Z().fait }],
+    fin: "Une bonne réponse, <b>une bulle</b> ! Je ne souffle plus.",
   });
   TJ.ajouter("quizsalon", {
+    v: 2,
+    bref: 1,
     ecran: () => cur === "quiz" && !!q(".qzs .ecr"),
     garde: () => cur === "quiz" && !!q(".qzs"),
     etapes: [
-      {
-        sel: ".qzs-fams",
-        t: "Le quiz a son salon ! En haut, les <b>familles</b> : culture générale, sciences, drapeaux… Fais-les glisser.",
-      },
-      {
-        sel: ".qzs-ecrans",
-        t: "Chaque écran est un <b>sujet</b>. Touche un écran et la partie commence, ou « Toute la famille » pour tout mélanger.",
-      },
-      {
-        sel: ".qzs-go",
-        t: "Ce bouton vert lance une partie tout de suite ; ensuite, il reprend ton <b>dernier sujet</b>.",
-        btn: "Compris",
-        end: 1,
-      },
-      {
-        v: 2,
-        sel: ".qzm",
-        t: "Nouveau : les <b>modes</b> du quiz sont en haut. Essaie <b>Qui veut gagner des bulles ?</b> 15 questions de plus en plus dures, des jokers, et jusqu’à 200 bulles à gagner.",
-        btn: "Compris",
-        end: 1,
-      },
+      { v: 1, t: "Chaque écran est un <b>sujet</b>. Lequel te tente ?", evite: ".qzs-ecrans" },
+      { v: 2, t: "Les <b>modes</b> sont en haut. Dans l’un d’eux, jusqu’à 200 bulles !", halo: ".qzm" },
     ],
   });
-  /* Qui veut gagner des bulles ? (games/quiz/long.js) : la première question, « dernier mot », l’échelle, les jokers */
+  /* Qui veut gagner des bulles ? (games/quiz/long.js) : la première question, « dernier mot », les jokers */
   const L = () => (window.QZLTU && QZLTU()) || null;
   TJ.ajouter("quizlong", {
     ecran: () => cur === "quiz" && !!q(".qzp.qzl .x-rep .qzl-vu") && !!L() && L().ecran === "q" && L().e === "q" && L().rv === 4 && L().ch < 0,
     garde: () => cur === "quiz" && !!q(".qzp.qzl") && !!L() && !L().perdu,
+    evite: [".qz-ch", ".qzl-dm", ".qz-h"],
     etapes: [
-      {
-        sel: ".qzl-bande",
-        t: "Bienvenue dans <b>Qui veut gagner des bulles ?</b> 15 questions, de plus en plus dures. Aux questions <b>5</b> et <b>10</b> (en or), tu choisis : repartir avec tes bulles, ou les risquer pour en gagner plus.",
-      },
-      {
-        sel: ".qz-ch",
-        geste: "toucher",
-        cible: () => {
-          const b = document.querySelectorAll(".qz-ch .qz-b")[L().bon];
-          if (!b) return null;
-          const r = b.getBoundingClientRect();
-          return [r.left + r.width / 2, r.top + r.height / 2];
-        },
-        until: () => L().ch === L().bon,
-        t: "Choisis une réponse. Pour cette fois, la main te souffle la bonne !",
-      },
-      {
-        sel: ".qzl-dm",
-        t: "Zeni te demande si c’est ton <b>dernier mot</b> : <b>Non</b> pour changer d’avis, <b>Oui</b> pour valider.",
-      },
-      {
-        sel: ".qzl-oui",
-        click: 1,
-        geste: "toucher",
-        t: "Touche <b>Oui !</b>",
-      },
-      {
-        sel: ".qz-next",
-        click: 1,
-        geste: "toucher",
-        t: "Bravo ! Touche <b>Suivant</b> pour la question d’après.",
-      },
-      {
-        sel: ".qzl-j",
-        t: "Tes <b>3 jokers</b>, une fois par partie : <b>50/50</b> enlève deux mauvaises réponses, <b>Zeni</b> te donne son avis et <b>Changer</b> pioche une autre question.",
-        btn: "C’est parti",
-        end: 1,
-      },
+      { t: "Une réponse, puis ton dernier mot. Psst… <b>celle-ci</b> !", apres: 2600, cible: () => rep(L().bon), jusqua: () => L().ch === L().bon },
+      { t: "C’est ton <b>dernier mot</b> ? Touche Oui !", sel: ".qzl-oui", jusqua: () => L().e !== "q" || !GUIDE.vis(".qzl-oui") },
     ],
+    fin: "Aux questions <b>5</b> et <b>10</b>, tu peux partir avec tes bulles.",
+    aides: [{ id: "jokers", si: (r) => L().e === "q" && L().ch < 0 && r > 6, t: "Tes <b>3 jokers</b> servent une fois chacun.", halo: ".qzl-j" }],
   });
 })();
