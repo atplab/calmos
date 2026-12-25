@@ -1156,7 +1156,6 @@ const QZN = LGD("QZN", [
   ["cuis", "Avec quelle céréale fait-on le gruau du matin ?", ["L’avoine", "Le riz", "Le maïs", "Le millet"], "On y ajoute souvent du sirop d’érable, des fruits ou de la cannelle."],
   ["quebecois", "À la cafétéria, au Québec, à quoi sert un « cabaret » ?", ["À porter son repas", "À payer son repas", "À essuyer la table", "À jeter les restes"], "Ailleurs, on dit plutôt un plateau ; un cabaret y est une salle de spectacle."],
   ["quebecois", "Au Québec, que met-on dans une « chaudière » ?", ["De l’eau, comme un seau", "Du bois de chauffage", "Des vêtements", "Des bijoux"], "C’est un seau ; on en accroche aux érables pour recueillir l’eau d’érable."],
-  ["quebecois", "Au Québec, si tu cherches tes « barniques », tu cherches…", ["Tes lunettes", "Tes clés", "Tes gants", "Tes outils"], "C’est un vieux mot familier, qu’on dit surtout pour rire."],
   ["quebecois", "Au Québec, quand met-on sa « jaquette » ?", ["Pour dormir", "Pour nager", "Pour jouer au hockey", "Pour aller au bureau"], "C’est une chemise de nuit ; on en porte aussi une à l’hôpital."],
   ["quebecois", "Au Québec, que fait quelqu’un qui « parle à travers son chapeau » ?", ["Il parle sans savoir", "Il parle du nez", "Il dit un secret", "Il parle tout seul"], "Il donne son avis sur un sujet qu’il ne connaît pas."],
   ["soccer", "Avant le match, que lance l’arbitre en l’air devant les deux capitaines ?", ["Une pièce de monnaie", "Le ballon", "Son sifflet", "Une casquette"], "L’équipe qui gagne choisit son côté du terrain ou le coup d’envoi."],

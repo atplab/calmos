@@ -1156,7 +1156,6 @@ LANGUES.en.donnees = Object.assign(LANGUES.en.donnees || {}, {
     ["cuis", "Which cereal is porridge, or oatmeal, made from?", ["Oats", "Rice", "Corn", "Millet"], "People often add maple syrup, fruit or cinnamon."],
     ["quebecois", "In a Quebec cafeteria, what is a « cabaret » for?", ["Carrying your meal", "Paying for your meal", "Wiping the table", "Throwing out leftovers"], "It is a tray; elsewhere, a cabaret is a place to see a show."],
     ["quebecois", "In Quebec, what do you put in a « chaudière »?", ["Water: it’s a bucket", "Firewood", "Clothes", "Jewels"], "People hang them on maple trees to collect the sap."],
-    ["quebecois", "In Quebec, if you are looking for your « barniques », you are looking for…", ["Your glasses", "Your keys", "Your gloves", "Your tools"], "It is an old, playful word for eyeglasses."],
     ["quebecois", "In Quebec, when do you put on your « jaquette »?", ["To sleep", "To swim", "To play hockey", "To go to the office"], "It is a nightgown; you also wear one at the hospital."],
     ["quebecois", "In Quebec, what is someone doing when they « parle à travers son chapeau »?", ["Talking without knowing", "Talking through the nose", "Telling a secret", "Talking to themselves"], "They give their opinion on a subject they know nothing about."],
     ["soccer", "Before the match, what does the referee toss in front of the two captains?", ["A coin", "The ball", "The whistle", "A cap"], "The winning team chooses its side of the field or the kick-off."],
