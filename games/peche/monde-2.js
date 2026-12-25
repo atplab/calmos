@@ -1777,7 +1777,7 @@
         '<span class="pewi">' +
         ["🐟", "🌸", "🎉", "🍲", "☁️"][n - 1] +
         '</span><span class="pewn">' +
-        ["Monde 1", "Monde 2", "Fêtes", "Cuisine", "Nuages"][n - 1] +
+        PE_MN[n - 1] +
         "</span><small>▾</small>"
       );
     }
@@ -1796,30 +1796,9 @@
           w2 = 2 === w,
           w3 = 3 === w,
           w4 = 4 === w;
-        function chk() {
-          if (!st.get("pe:u2n", 0) && peUn()) {
-            st.set("pe:u2n", 1);
-            setTimeout(function () {
-              msg("🌸 Monde 2 débloqué ! Touche le titre du monde en haut pour y aller.");
-            }, 600);
-            var z = document.querySelector("#peg .pet b");
-            if (z && z.classList.contains("pewt")) {
-              z.classList.add("nw");
-              z.innerHTML = ttl(peWd(), !0);
-            }
-          }
-          if (!st.get("pe:u4n", 0) && peCuF() && peU4() && !peCuAp()) {
-            st.set("pe:u4n", 1);
-            setTimeout(function () {
-              msg("🍲 Monde Cuisine débloqué ! Touche le titre du monde en haut pour y aller.");
-            }, 600);
-          }
-          if (!st.get("pe:u5n", 0) && peNuSorti() && peU5()) {
-            st.set("pe:u5n", 1);
-            setTimeout(function () {
-              msg("☁️ Mer de nuages débloquée ! Touche le titre du monde en haut pour y aller.");
-            }, 600);
-          }
+        // fenêtre « Nouveau monde débloqué ! » (monde-ouvert.js) ; suite = une carte vient de se fermer
+        function chk(suite) {
+          window.PEMO && PEMO.annonce(suite);
         }
         if (!peXm()) {
           var u = peUn(),
@@ -1861,7 +1840,7 @@
           }
           setTimeout(function () {
             try {
-              msg("🌸 Monde 2 : l’étang aux cerisiers. Touche le bassin pour lancer.");
+              msg("🌸 L’étang aux cerisiers : touche le bassin pour lancer.");
             } catch (x) {}
           }, 700);
         }
@@ -1895,7 +1874,7 @@
         var _ok = act.peOk;
         act.peOk = function () {
           _ok && _ok.apply(this, arguments);
-          chk();
+          chk(1);
         };
         act.peWd = function () {
           if (peXm()) return msg("Le mode Noël a son propre monde de pêche.");
@@ -1911,7 +1890,7 @@
               [
                 1,
                 "🐟",
-                "Monde 1",
+                PE_MN[0],
                 "Le lac de nuit",
                 1,
                 function (f) {
@@ -1921,7 +1900,7 @@
               [
                 2,
                 "🌸",
-                "Monde 2",
+                PE_MN[1],
                 "L’étang aux cerisiers",
                 u2,
                 function (f) {
@@ -1931,7 +1910,7 @@
               [
                 3,
                 "🎉",
-                "Fêtes",
+                PE_MN[2],
                 "Les poissons des événements",
                 u3,
                 function (f) {
@@ -1941,7 +1920,7 @@
               [
                 4,
                 "🍲",
-                "Cuisine",
+                PE_MN[3],
                 "La cuisine du géant",
                 u4,
                 function (f) {
@@ -1951,7 +1930,7 @@
               [
                 5,
                 "☁️",
-                "Nuages",
+                PE_MN[4],
                 "La mer de nuages",
                 u5,
                 function (f) {
@@ -1967,19 +1946,19 @@
             lk2 =
               Date.now() < new Date(2026, 10, 28, 10).getTime()
                 ? "Samedi 28 nov. à 10 h"
-                : "Pêche 20 espèces du monde 1 (" + q + "/20)",
+                : T("Pêche 20 espèces du Lac ({q}/20)", { q: q }),
             q4 = t.filter(function (i) {
               return PEF.some(function (f) {
                 return f.id === i && 2 === f.wd;
               });
             }).length,
-            lk4 = "Pêche 25 espèces du monde 2 (" + q4 + "/25)",
+            lk4 = T("Pêche 25 espèces des Cerisiers ({q}/25)", { q: q4 }),
             q5 = t.filter(function (i) {
               return PEF.some(function (f) {
                 return f.id === i && 4 === f.wd;
               });
             }).length,
-            lk5 = "Pêche 25 espèces de la Cuisine (" + q5 + "/25)";
+            lk5 = T("Pêche 25 espèces de la Cuisine ({q}/25)", { q: q5 });
           e.onclick = function (x) {
             x.target === e && e.querySelector(".pewp") && ((e.hidden = !0), (e.innerHTML = ""));
           };
@@ -2029,15 +2008,15 @@
             e = document.getElementById("peov");
           if (2 === n && !peUn())
             return msg(
-              "🔒 Monde 2 : " +
+              "🔒 Cerisiers : " +
                 (Date.now() < new Date(2026, 10, 28, 10).getTime()
                   ? "disponible samedi 28 novembre à 10 h."
-                  : "pêche 20 espèces du monde 1."),
+                  : "pêche 20 espèces du Lac."),
             );
           if (3 === n && !(peXr() || peXm() || peU3()))
             return msg("🔒 Monde des fêtes : pas encore disponible.");
           if (4 === n && !peU4())
-            return msg(peCuF() ? "🔒 Monde Cuisine : pêche 25 espèces du monde 2." : "🍲 Monde Cuisine : bientôt !");
+            return msg(peCuF() ? "🔒 Monde Cuisine : pêche 25 espèces des Cerisiers." : "🍲 Monde Cuisine : bientôt !");
           if (5 === n && !peU5()) return msg("🔒 Mer de nuages : pêche 25 espèces de la Cuisine.");
           if (e) {
             e.hidden = !0;

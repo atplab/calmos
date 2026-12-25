@@ -1,0 +1,174 @@
+/* Pêche : fenêtre « Nouveau monde débloqué ! » (monde-ouvert.js), aux couleurs du monde qui s'ouvre. */
+.pemo {
+  --f: linear-gradient(#3a2e7a, #22205a);
+  --l: rgba(255, 255, 255, 0.22);
+  --t: #fff;
+  --s: #ffe27a;
+  --b: linear-gradient(#7a6ad8, #4a4a9e);
+  width: 100%;
+  max-width: 330px;
+  max-height: 100%;
+  overflow: auto;
+  color: var(--t);
+  text-align: center;
+  background: var(--f);
+  border-radius: 24px;
+  box-shadow:
+    0 0 0 2px var(--l),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+  animation: kzPop 0.4s ease-out;
+}
+.pemo.w2 {
+  --f: linear-gradient(#7a1a2a, #3a0e1c);
+  --l: #e8b030;
+  --t: #ffe8b8;
+  --s: #ffc9a0;
+  --b: linear-gradient(#d8302a, #8a141c);
+}
+.pemo.w3 {
+  --f: linear-gradient(#5a2a7a, #26104a);
+  --l: #ff9ad0;
+  --t: #fff0f8;
+  --s: #ffd24a;
+  --b: linear-gradient(#ff6aa8, #a02a78);
+}
+.pemo.w4 {
+  --f: linear-gradient(#5a321a, #2e180c);
+  --l: #e0a050;
+  --t: #fbe8cc;
+  --s: #ffc36a;
+  --b: linear-gradient(#e2553a, #a8301c);
+}
+.pemo.w5 {
+  --f: linear-gradient(#2f6fae, #1f4c86);
+  --l: rgba(255, 255, 255, 0.5);
+  --s: #ffe0b8;
+  --b: linear-gradient(#ffe8d0, #f7c9a0);
+}
+.pemo > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 24px 24px 0 0;
+}
+.pemob {
+  padding: 16px 20px 20px;
+}
+.pemob > small {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--s);
+}
+.pemob h2 {
+  margin: 4px 0 2px;
+  font-size: 30px;
+  line-height: 1.15;
+  color: inherit;
+}
+.pemob p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.pemob .pemon {
+  margin-top: 6px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+.pemo .pemob .btn {
+  margin-top: 16px;
+  color: #fff;
+  background: var(--b);
+}
+.pemo.w5 .pemob .btn {
+  color: #4a2a12;
+}
+.pemo .pemob .btn.alt {
+  margin-top: 10px;
+  padding: 11px 20px;
+  color: var(--t);
+  background: none;
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px var(--l);
+}
+/* plusieurs mondes d'un coup : une rangée par monde */
+.pemo.pl h2 {
+  margin: 2px 0 12px;
+  font-size: 21px;
+}
+.pemol {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  color: #fff;
+  font: inherit;
+  background: rgba(255, 255, 255, 0.1);
+  border: 0;
+  border-radius: 16px;
+}
+.pemol img {
+  flex: none;
+  width: 104px;
+  height: 72px;
+  object-fit: cover;
+}
+.pemol b {
+  display: block;
+  font-size: 17px;
+}
+.pemol small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.25;
+  opacity: 0.85;
+}
+/* téléphone couché : la vue à gauche, le texte à droite */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .pemo:not(.pl) {
+    display: flex;
+    align-items: stretch;
+    max-width: 620px;
+  }
+  .pemo:not(.pl) > img {
+    width: 46%;
+    height: auto;
+    object-fit: cover;
+    border-radius: 24px 0 0 24px;
+  }
+  .pemo:not(.pl) .pemob {
+    flex: 1;
+    align-self: center;
+    padding: 12px 20px;
+  }
+}
+@media (max-height: 560px) and (min-width: 600px) {
+  .pemo.pl {
+    max-width: 620px;
+  }
+  .pemo.pl .pemob {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 14px 18px;
+  }
+  .pemo.pl h2,
+  .pemo.pl .pemob .btn {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .pemol {
+    margin: 0;
+  }
+}
+@media (max-height: 600px) and (max-aspect-ratio: 1/1) {
+  .pemo > img {
+    height: 150px;
+    object-fit: cover;
+  }
+}

@@ -2,8 +2,7 @@
 Object.assign(LANGUES.en.mots, {
   /* --- écran --- */
   "Nuages": "Clouds", "La mer de nuages": "The sea of clouds", "La mer de nuages, à toucher": "The sea of clouds, tap to play", "Mer de nuages": "Sea of clouds",
-  "☁️ Mer de nuages débloquée ! Touche le titre du monde en haut pour y aller.": "☁️ Sea of clouds unlocked! Tap the world’s title at the top to go there.",
-  "🔒 Mer de nuages : pêche 25 espèces de la Cuisine.": "🔒 Sea of clouds: catch 25 species from the Kitchen.", "Pêche 25 espèces de la Cuisine (": "Catch 25 species from the Kitchen (",
+  "🔒 Mer de nuages : pêche 25 espèces de la Cuisine.": "🔒 Sea of clouds: catch 25 species from the Kitchen.", "Pêche 25 espèces de la Cuisine ({q}/25)": "Catch 25 species from the Kitchen ({q}/25)",
   "Touche une ombre pour lancer ta plume.": "Tap a shadow to cast your feather.", "Touche une autre ombre.": "Tap another shadow.", "Touche les nuages, plus bas.": "Tap the clouds, lower down.",
   "Il vient voir ta plume…": "It’s coming to see your feather…", "Glisse ton doigt dans le sens des flèches.": "Swipe in the direction of the arrows.", "Les flèches vont aussi vers le haut.": "The arrows can point up too.",
   "Suis le chemin, une flèche après l’autre.": "Follow the path, one arrow after another.", "Attention, il fait des feintes.": "Careful, it fakes you out.", "Le légendaire ! Ton fil ne lâchera jamais.": "The legendary! Your line will never break.",

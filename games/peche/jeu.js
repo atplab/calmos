@@ -221,6 +221,9 @@ function peXf() {
 function peXr() {
   return Date.now() >= new Date(2026, 11, 1).getTime();
 }
+// Noms des mondes 1 à 5 (choisis par lui, 25 déc. 2026 : Lac et Cerisiers, avant « Monde 1 » et « Monde 2 »). Les phrases
+// « espèces du Lac », « espèces des Cerisiers » sont écrites en entier plus bas et dans monde-2.js, pour la traduction.
+const PE_MN = ["Lac", "Cerisiers", "Fêtes", "Cuisine", "Nuages"];
 function peUn() {
   try {
     if ("function" == typeof UNL && UNL()) return !0;
@@ -241,7 +244,7 @@ function peU3() {
     return !1;
   }
 }
-// Monde Cuisine (4) : espèces wd 4 ; ouvert après 25 espèces du monde 2.
+// Monde Cuisine (4) : espèces wd 4 ; ouvert après 25 espèces du monde 2 (Cerisiers).
 // Tant qu'aucune espèce wd 4 n'existe (étape 1), le monde n'est ouvert qu'en aperçu : mode illimité ou artifact (iframe).
 // Sortie pour les joueurs : samedi 19 décembre 2026 à 10 h (heure de l'appareil), comme les autres nouveautés.
 // Avant : visible seulement en mode illimité ou dans l'artifact (iframe) pour les essais.
@@ -644,10 +647,10 @@ function pePlay() {
         if (2 === w && !peUn())
           return msg(
             Date.now() < new Date(2026, 10, 28, 10).getTime()
-              ? "🔒 Monde 2 : disponible samedi 28 novembre à 10 h."
-              : "🔒 Monde 2 : pêche 20 espèces du monde 1.",
+              ? "🔒 Cerisiers : disponible samedi 28 novembre à 10 h."
+              : "🔒 Cerisiers : pêche 20 espèces du Lac.",
           );
-        if (4 === w && !peU4()) return msg("🔒 Monde Cuisine : pêche 25 espèces du monde 2.");
+        if (4 === w && !peU4()) return msg("🔒 Monde Cuisine : pêche 25 espèces des Cerisiers.");
         if (5 === w && !peU5()) return msg("🔒 Mer de nuages : pêche 25 espèces de la Cuisine.");
         if (3 === w && !(peXr() || peXm() || peU3())) return msg("🔒 Monde des fêtes : dès le 1er décembre.");
         act.__s.w = w;
@@ -669,11 +672,11 @@ function pePlay() {
           u2 = peUn(),
           u3 = peXr() || peXm() || peU3(),
           WL = [
-            [1, "Monde 1", "🐟", (f) => !f.x && !f.wd, 1],
-            [2, "Monde 2", "🌸", (f) => 2 === f.wd, u2],
-            [3, "Fêtes", "🎄", (f) => !!f.x, u3],
-            [4, "Cuisine", "🍲", (f) => 4 === f.wd, peU4() && peCuF()],
-            [5, "Nuages", "☁️", (f) => 5 === f.wd, peU5()],
+            [1, PE_MN[0], "🐟", (f) => !f.x && !f.wd, 1],
+            [2, PE_MN[1], "🌸", (f) => 2 === f.wd, u2],
+            [3, PE_MN[2], "🎄", (f) => !!f.x, u3],
+            [4, PE_MN[3], "🍲", (f) => 4 === f.wd, peU4() && peCuF()],
+            [5, PE_MN[4], "☁️", (f) => 5 === f.wd, peU5()],
           ];
         WL.find((x) => x[0] === S.w && x[4]) || (S.w = 1);
         const W = WL.find((x) => x[0] === S.w),

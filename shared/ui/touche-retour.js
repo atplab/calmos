@@ -19,7 +19,7 @@ function bkFen() {
   document.querySelectorAll('[role="dialog"],[role="alertdialog"],.sfr,#famlock').forEach((x) => {
     const r = haut(x);
     // dans la page : seulement les panneaux posés par-dessus (jardin, profil, scores)
-    if ("app" === r.id ? !x.matches(".jdpan,.pf2-sh,.infin") : /^(sfr|plo|aqsh|nav|zjo)$/.test(r.id)) return;
+    if ("app" === r.id ? !x.matches(".jdpan,.pf2-sh,.infin,.pemo") : /^(sfr|plo|aqsh|nav|zjo)$/.test(r.id)) return;
     vu(x) && !L.some((o) => o.r === r && o.x.contains(x)) && L.push({ x, r, z: +getComputedStyle(r).zIndex || 0 });
   });
   if (!L.length) return 0;

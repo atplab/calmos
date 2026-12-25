@@ -504,8 +504,8 @@ Object.assign(LANGUES.en.mots, {
   "Koï Asagi": "Asagi koi",
   "Koï Matsuba": "Matsuba koi",
   "🎉 Monde des fêtes : les poissons des événements (pour l’instant, Noël).": "🎉 Holiday world: fish from events (for now, Christmas).",
-  "Pêche 20 espèces du monde 1 (": "Catch 20 species from world 1 (",
-  "Pêche 25 espèces du monde 2 (": "Catch 25 species from world 2 (",
+  "Pêche 20 espèces du Lac ({q}/20)": "Catch 20 species from the Lake ({q}/20)",
+  "Pêche 25 espèces des Cerisiers ({q}/25)": "Catch 25 species from Cherry blossoms ({q}/25)",
   "fruité": "fruity",
   "fruités": "fruity",
   "salé": "savory",
@@ -2256,6 +2256,7 @@ Object.assign(LANGUES.en.mots, {
   "Au palier 60, un nouvel aquarium t’attend : la Mangrove, avec ses grandes racines et ses lucioles.": "At tier 60, a new aquarium awaits: the Mangrove, with its big roots and fireflies.",
   "Le Lagon, Atlantide, le Jardin zen, la Grotte abyssale et le Grand récif ont de nouvelles musiques, douces et vivantes : une pour le jour, une pour la nuit.": "The Lagoon, Atlantis, the Zen garden, the Abyssal cave and the Great reef have new, gentle and lively music: one for day, one for night.",
   "Pêche : nouveau monde, la Mer de nuages, avec 100 poissons du ciel à attraper d’un petit coup de doigt et sa propre musique. Elle s’ouvre après 25 espèces de la Cuisine.": "Fishing: a new world, the Sea of clouds, with 100 sky fish to catch with a flick of your finger, and its own music. It opens after 25 species from the Kitchen.",
+  "Pêche : une fenêtre t’annonce chaque nouveau monde débloqué, avec un bouton pour y aller tout de suite. Le Monde 1 s’appelle maintenant Lac, et le Monde 2, Cerisiers.": "Fishing: a window announces each new world you unlock, with a button to go there right away. World 1 is now called Lake, and World 2, Cherry blossoms.",
   "Quiz : 700 nouvelles questions, dans tous les sujets ! 22 sujets en ont maintenant 80 chacun, Noël et le Nouvel An en ont 20 de plus, et « Qui veut gagner des bulles ? » reçoit 220 questions difficiles.":
     "Quiz: 700 new questions, in every topic! 22 topics now have 80 each, Christmas and New Year get 20 more each, and “Who Wants to Win Bubbles?” gets 220 hard questions.",
   "La Grotte abyssale devient une vraie grotte : une voûte de stalactites, une seule lumière au loin et des boutons en pierre.": "The Abyssal cave becomes a real cave: a vault of stalactites, a single light in the distance and stone buttons.",

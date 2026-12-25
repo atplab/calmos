@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-25", "n", "🎣", "Pêche : une fenêtre t’annonce chaque nouveau monde débloqué, avec un bouton pour y aller tout de suite. Le Monde 1 s’appelle maintenant Lac, et le Monde 2, Cerisiers."],
     ["2026-12-25", "n", "🧠", "Quiz : 700 nouvelles questions, dans tous les sujets ! 22 sujets en ont maintenant 80 chacun, Noël et le Nouvel An en ont 20 de plus, et « Qui veut gagner des bulles ? » reçoit 220 questions difficiles."],
     ["2026-12-25", "n", "☁️", "Pêche : nouveau monde, la Mer de nuages, avec 100 poissons du ciel à attraper d’un petit coup de doigt et sa propre musique. Elle s’ouvre après 25 espèces de la Cuisine."],
     ["2026-12-25", "n", "🔦", "La Grotte abyssale devient une vraie grotte : une voûte de stalactites, une seule lumière au loin et des boutons en pierre.", "Aquariums"],

@@ -254,7 +254,7 @@ Object.assign(LANGUES.en.mots, {
   "Continue jusqu’au terrier. Bonne balade 🌿": "Keep going to the burrow. Enjoy the walk 🌿",
   "Poissons (quand ce n’est pas un coffre)": "Fish (when it’s not a chest)",
   "Poissons (quand ce n’est pas un coffre) · Noël 🎄": "Fish (when it’s not a chest) · Christmas 🎄",
-  "Poissons (quand ce n’est pas un coffre) · Monde 2 🌸": "Fish (when it’s not a chest) · World 2 🌸",
+  "Poissons (quand ce n’est pas un coffre) · Cerisiers 🌸": "Fish (when it’s not a chest) · Cherry blossoms 🌸",
   "Poissons (quand ce n’est pas un coffre) · Cuisine 🍲": "Fish (when it’s not a chest) · Kitchen 🍲",
   "Poissons (quand ce n’est pas un coffre) · Fêtes 🎉": "Fish (when it’s not a chest) · Holidays 🎉",
   "Carnet de pêche : {n} / {t} espèces découvertes": "Fishing log: {n} / {t} species discovered",
