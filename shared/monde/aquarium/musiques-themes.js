@@ -13,7 +13,9 @@
      l'ancienne ambiance reste.
    - Un seul morceau décodé gardé en mémoire (≈ 55 Mo en PCM) ; libéré 3 min après la sortie de l'aquarium.
    - Revenir dans un aquarium dans les 3 minutes : sa musique reprend là où elle était (aqMT.P).
-   - Sur le web, les fichiers sont gardés dans le cache « aq-musique-1 » (hors ligne).
+   - Les fichiers sont gardés dans le cache « aq-musique-1 » (hors ligne), sur le web comme dans l'app Android. Dans l'app, ils ne sont
+     ni livrés avec elle ni dans ses mises à jour (elles les reprenaient à chaque fois, ≈ 22 Mo) : chacun est téléchargé une seule fois,
+     à l'ouverture d'un aquarium, à l'adresse de son contenu (AQ_MUS, écrit par scripts/build-www.js ; fichiers publiés par build-update.js).
    - Musiques des aquariums de packs payants (PACK : thème → pack) : HORS de l'app, des mises à jour et du site (v1882) ;
      servies par la Cloud Function musiquePack, qui vérifie l'achat (buys/<uid>.pk) avec le jeton du joueur connecté,
      puis gardées dans le cache « aq-musique-1 » (aussi dans l'app). */
@@ -64,8 +66,18 @@ var aqMT = {
     return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   },
   FN: "https://us-central1-calmonus.cloudfunctions.net/musiquePack",
+  SITE: "https://atplab.github.io/calmos-updates/f/",
+  /* app Android : empreinte SHA-256 du fichier, qui est aussi son nom sur le site (rien sur le web) */
+  empreinte(id) {
+    return (this.natif() && window.AQ_MUS && AQ_MUS[id]) || "";
+  },
   url(id) {
-    return this.PACK[id] ? this.FN + "?p=" + encodeURIComponent(id) + "&v=" + this.V : "musiques/aquarium/" + id + ".ogg?v=" + (this.VF[id] || this.V);
+    const em = this.empreinte(id);
+    return this.PACK[id]
+      ? this.FN + "?p=" + encodeURIComponent(id) + "&v=" + this.V
+      : em
+        ? this.SITE + em + "?m=" + id
+        : "musiques/aquarium/" + id + ".ogg?v=" + (this.VF[id] || this.V);
   },
   /* musique d'un aquarium de pack : seulement si le pack est possédé */
   permis(id) {
@@ -130,6 +142,8 @@ var aqMT = {
     } catch (e) {
       delete this.B[id];
       this.ko[id] = (this.ko[id] || 0) + 1;
+      /* app Android sans réseau : on réessaie plus tard, sans quitter l'aquarium */
+      this.ko[id] > 2 && this.empreinte(id) && setTimeout(() => delete this.ko[id], 3e4);
       this.ko[id] > 2 && this.maj();
       return null;
     }
@@ -139,11 +153,12 @@ var aqMT = {
     if (this.Z[id]) return this.Z[id];
     if (!this.permis(id)) return null;
     const u = this.url(id),
-      natif = this.natif() && !this.PACK[id];
+      em = this.empreinte(id),
+      local = this.natif() && !this.PACK[id] && !em;
     let c = null;
     try {
       let r = null;
-      if (!natif && window.caches) {
+      if (!local && window.caches) {
         try {
           c = await caches.open("aq-musique-1");
           r = await c.match(u);
@@ -157,19 +172,28 @@ var aqMT = {
           if (!j) throw 0;
           h = { Authorization: "Bearer " + j };
         }
-        r = await fetch(u, { headers: h });
+        /* au plus 90 s : un réseau figé ne bloque pas la musique pour toute la partie */
+        r = await fetch(u, em ? { cache: "no-store", signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(9e4) : null } : { headers: h });
         if (!r.ok) throw 0;
+        /* reçu d'un autre site : gardé seulement si c'est bien le bon fichier, en entier */
+        if (em) {
+          const ab = await r.arrayBuffer(),
+            d = new Uint8Array(await crypto.subtle.digest("SHA-256", ab));
+          if (Array.from(d, (x) => x.toString(16).padStart(2, "0")).join("") !== em) throw 0;
+          r = new Response(ab);
+        }
       }
       /* musique remplacée : l'ancien fichier quitte le cache, une fois le nouveau reçu en entier */
       c &&
         (neuf ? c.put(u, r.clone()) : Promise.resolve())
-          .then(() => Promise.all(this.anciens(id).map((x) => c.delete(x))))
+          .then(() => this.anciens(c, id))
+          .then((L) => Promise.all(L.map((x) => c.delete(x))))
           .catch(() => {});
       return (this.Z[id] = await r.arrayBuffer());
     } catch (e) {
       /* pas de réseau et le nouveau pas encore reçu : l'ancien, gardé jusque-là, joue encore */
       try {
-        for (const x of c ? this.anciens(id) : []) {
+        for (const x of c ? await this.anciens(c, id) : []) {
           const r = await c.match(x);
           if (r) return await r.arrayBuffer();
         }
@@ -178,18 +202,24 @@ var aqMT = {
     }
   },
   /* adresses des versions remplacées d'une musique, la plus récente d'abord */
-  anciens(id) {
-    const L = [];
+  async anciens(c, id) {
+    const L = [],
+      u = this.url(id);
+    if (this.empreinte(id)) {
+      for (const k of await c.keys()) k.url !== u && k.url.endsWith("?m=" + id) && L.unshift(k.url);
+      return L;
+    }
     for (let v = (this.PACK[id] ? 1 : this.VF[id] || this.V) - 1; v > 0; v--) L.push("musiques/aquarium/" + id + ".ogg?v=" + v);
     return L;
   },
-  /* sur le web, une musique remplacée encore gardée (celle du jour, chez qui n'ouvre que la nuit) : la nouvelle arrive, l'ancienne s'en va */
+  /* une musique remplacée encore gardée (celle du jour, chez qui n'ouvre que la nuit) : la nouvelle arrive, l'ancienne s'en va */
   async renouveler() {
-    if (this.natif() || !window.caches) return;
+    if (!window.caches) return;
     try {
       const c = await caches.open("aq-musique-1");
-      for (const id of Object.keys(this.VF)) {
-        if (this.Z[id] || !(await c.match(this.anciens(id)[0]))) continue;
+      for (const id of Object.keys(this.natif() ? window.AQ_MUS || {} : this.VF)) {
+        const [x] = await this.anciens(c, id);
+        if (this.Z[id] || !x || !(await c.match(x))) continue;
         await this.octets(id);
         delete this.Z[id];
       }
@@ -198,6 +228,8 @@ var aqMT = {
   /* précharge (sans décoder) les musiques des autres aquariums, une par une, au calme */
   precharger() {
     if (this.pre) return;
+    /* app Android en données mobiles : seulement la musique de l'aquarium ouvert ; les autres attendent le wifi */
+    if (this.natif() && navigator.connection && navigator.connection.type === "cellular") return;
     this.pre = 1;
     const L = ["lagon", "atlantide", "zen", "abysses", "recif", "etoiles", "mangrove", "polaire"].map((m) => this.morceau(m));
     const un = (i) =>

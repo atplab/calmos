@@ -24,7 +24,7 @@ const ecrireMan = (f, txt) => {
   fs.writeFileSync(path.join(up, f), txt);
   if (cle) fs.writeFileSync(path.join(up, f + '.sig'), require('crypto').sign('sha256', Buffer.from(txt), { key: cle, dsaEncoding: 'ieee-p1363' }).toString('base64'));
 };
-require('./build-www.js').then(() => {
+require('./build-www.js').then((mus) => {
 const native = /versionName "([^"]+)"/.exec(fs.readFileSync(path.join(root, 'android/app/build.gradle'), 'utf8'))[1];
 const ver = native + '-' + new Date().toISOString().replace(/\D/g, '').slice(0, 12);
 fs.rmSync(up, { recursive: true, force: true });
@@ -64,6 +64,9 @@ for (const rel of lister(path.join(root, 'www'))) { // rel avec des « / », mê
   manifest.push({ file_name: nom, file_hash: h, download_url: SITE + 'f/' + f });
   tailles[h] = data.length;
 }
+// Musiques des aquariums : publiées à côté, sous la même forme f/<sha256>, mais PAS dans le manifeste : l'app les télécharge elle-même,
+// une seule fois chacune (build-www.js, musiques-themes.js).
+for (const [id, h] of Object.entries(mus)) fs.copyFileSync(path.join(root, 'musiques', 'aquarium', id + '.ogg'), path.join(up, 'f', h));
 const parFichier = Object.values(tailles).reduce((a, b) => a + b, 0);
 console.log('Par fichier :', manifest.length, 'fichiers,', (parFichier / 1048576).toFixed(1), 'Mo au total (seuls les fichiers changés seront téléchargés)');
 const man = JSON.stringify({ version: ver, native, checksum, size: fs.statSync(path.join(up, zip)).size, url: SITE + zip, manifest, tailles });
