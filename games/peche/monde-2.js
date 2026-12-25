@@ -1909,16 +1909,6 @@
                 },
               ],
               [
-                3,
-                "🎉",
-                PE_MN[2],
-                "Les poissons des événements",
-                u3,
-                function (f) {
-                  return !!f.x;
-                },
-              ],
-              [
                 4,
                 "🍲",
                 PE_MN[3],
@@ -1936,6 +1926,17 @@
                 u5,
                 function (f) {
                   return 5 === f.wd;
+                },
+              ],
+              // Fêtes en dernier (demandé, 25 déc. 2026) ; son numéro reste 3
+              [
+                3,
+                "🎉",
+                PE_MN[2],
+                "Les poissons des événements",
+                u3,
+                function (f) {
+                  return !!f.x;
                 },
               ],
             ];
