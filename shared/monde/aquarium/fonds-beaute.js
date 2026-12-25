@@ -3,7 +3,7 @@
    2. Relief et couleur : moins de brume sur les toiles (contraste et saturation), chaque thème garde sa vraie couleur.
    (3. Sable moins éblouissant : dans scene-3d.js, theme().)
    4. Lumière de surface : halo et larges faisceaux sur une toile .aq3r collée à la vitre, au-dessus de l'eau 3D et sous
-      les décors et les poissons ; plus discrète dans les Étoiles, absente de la Grotte abyssale, immobile en mode calme. */
+      les décors et les poissons ; plus discrète dans les Étoiles, absente des décors peints pour l'écran (fonds-grotte.js, fonds-ecran.js), immobile en mode calme. */
 (() => {
   if (!window.AQFOND) return;
   /* ordre des toiles : -4 plan lointain, -3 plan moyen, -2 massifs des côtés */
@@ -45,8 +45,7 @@
 
   /* ---------- 4 · lumière de surface ---------- */
   const LUM = {
-    lagon: ["255,250,225", 1.3], atlantide: ["235,255,240", 1.3], zen: ["255,246,214", 1.3],
-    recif: ["255,246,220", 1.3], etoiles: ["240,220,255", 1], mangrove: ["255,214,150", 0.6], polaire: ["240,250,255", 1.3], noel: ["240,250,255", 1.1],
+    etoiles: ["240,220,255", 1], mangrove: ["255,214,150", 0.6], polaire: ["240,250,255", 1.3], noel: ["240,250,255", 1.1],
   };
   const rng = (a) => () => ((a = (a * 16807) % 2147483647) / 2147483647);
   /* dessin à 1/4 de la taille : l'agrandissement par le navigateur adoucit les bords des faisceaux */
@@ -87,7 +86,7 @@
     const t = document.getElementById("tank");
     if (!t || !t.classList.contains("g3")) return;
     const id = (typeof aqThemeW === "function" ? aqThemeW() : typeof aqRead === "function" && aqRead().w) || "";
-    if (id === "abysses") return; /* sous la voûte, la lumière ne vient pas de la surface */
+    if (id === "abysses" || AQECRAN.a(id)) return (fait = ""), void t.querySelectorAll(":scope>.aq3r").forEach((x) => x.remove()); /* lumière peinte dans le décor */
     let cv = t.querySelector(":scope>.aq3r");
     if (!cv) {
       cv = document.createElement("canvas");

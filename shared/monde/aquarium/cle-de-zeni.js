@@ -23,8 +23,8 @@ const CLEZ = (() => {
     FIN = Date.UTC(2027, 1, 1, 5),
     NMAX = AQPAL.length,
     D = CLEZD,
-    MONDES = ["Lagon", "Atlantide", "Jardin zen", "Grotte abyssale", "Grand récif", "Aquarium des étoiles"],
-    OUV = ["Atlantide", "Jardin zen", "Grotte abyssale", "Grand récif", "Aquarium des étoiles", "Mangrove"];
+    MONDES = ["Lagon", "Atlantide", "Sakura", "Grotte abyssale", "Grand récif", "Aquarium des étoiles"],
+    OUV = ["Atlantide", "Sakura", "Grotte abyssale", "Grand récif", "Aquarium des étoiles", "Mangrove"];
   const calme = () => document.body.classList.contains("calm");
   const essai = () => true === window.__artf;
   const aLui = () => UNL() || !!st.get("pk:cle_zeni", 0);

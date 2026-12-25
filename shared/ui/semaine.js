@@ -6,6 +6,8 @@
   const NV = [
     ["2026-12-25", "n", "☁️", "Pêche : nouveau monde, la Mer de nuages, avec 100 poissons du ciel à attraper d’un petit coup de doigt et sa propre musique. Elle s’ouvre après 25 espèces de la Cuisine."],
     ["2026-12-25", "n", "🔦", "La Grotte abyssale devient une vraie grotte : une voûte de stalactites, une seule lumière au loin et des boutons en pierre.", "Aquariums"],
+    ["2026-12-25", "n", "🌸", "Le Jardin zen devient Sakura : un pont rouge et un mont enneigé sous les cerisiers en fleurs, un peu de bambou, et des pétales qui tombent au rythme de la musique.", "Aquariums"],
+    ["2026-12-25", "n", "🏝️", "Le Lagon, l'Atlantide et le Grand récif ont de nouveaux décors : une île et ses palmiers, une cité en ruine et deux murs de coraux, avec des boutons en bois, en marbre et en corail.", "Aquariums"],
     ["2026-12-24", "n", "🎶", "Le Lagon, Atlantide, le Jardin zen, la Grotte abyssale et le Grand récif ont de nouvelles musiques, douces et vivantes : une pour le jour, une pour la nuit.", "Aquariums"],
     ["2026-12-24", "f", "🌇", "En fin de journée et tôt le matin, les textes restent faciles à lire sur toutes les pages.", "Navigation"],
     ["2026-12-24", "f", "⌨️", "Code multijoueur : le fond ne clignote plus quand le clavier s’ouvre.", "Jeux"],

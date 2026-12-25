@@ -107,7 +107,7 @@ window.AQDECOTXT = {
   poste: "Huit bras, huit lettres : la pieuvre tamponne le courrier sans jamais se presser.",
   papyrus: "De grands plumeaux dorés qui se balancent avec le courant. On écrivait dessus, avant l’inondation.",
   bibliotheque: "Tous les livres ont pris l’eau, mais les histoires vont bien. Touche-la : des poissons de papier s’en échappent.",
-  /* deuxième décor de chaque niveau : Jardin zen */
+  /* deuxième décor de chaque niveau : Sakura */
   pelote: "Une grosse pelote toute douce. Elle roule, se déroule un peu, puis se rembobine toute seule. Elle cherche encore son chat.",
   bascule: "Le bambou se remplit, bascule et fait toc. Puis il recommence. Il n’a jamais été pressé.",
   hamac: "Il est vide, jusqu’à ce qu’un de tes poissons ait sommeil. Touche-le pour le bercer, tout doucement.",

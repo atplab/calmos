@@ -5,7 +5,7 @@
 (() => {
   if (typeof aqRead !== "function" || typeof aqInv !== "function") return;
   const KS = ["aq", "aq2", "aq3", "aq4", "aq5", "aq6", "aq7", "aqpo"],
-    NM = { aq: "Lagon", aq2: "Atlantide", aq3: "Jardin zen", aq4: "Grotte abyssale", aq5: "Grand récif", aq6: "Aquarium des étoiles", aq7: "Mangrove", aqpo: "Aquarium polaire" },
+    NM = { aq: "Lagon", aq2: "Atlantide", aq3: "Sakura", aq4: "Grotte abyssale", aq5: "Grand récif", aq6: "Aquarium des étoiles", aq7: "Mangrove", aqpo: "Aquarium polaire" },
     cur = () => ($(".aqfs") || window.__aqin ? { b: "aq2", c: "aq3", d: "aq4", e: "aq5", f: "aq6", h: "aq7", po: "aqpo" }[window.AQMD && AQMD()] || "aq" : "aq");
 
   /* ---------- Synchronisation des copies entre bassins ---------- */

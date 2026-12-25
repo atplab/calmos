@@ -138,7 +138,7 @@
   /* boutique et inventaire rangés par thème */
   {
     const G = [
-      ["zen", "Jardin zen"],
+      ["zen", "Sakura"],
       ["aby", "Grotte abyssale"],
       ["rec", "Grand récif"],
       ["eto", "Aquarium des étoiles"],
@@ -159,7 +159,7 @@
     "fusee",
   ];
   /* deuxième décor de chaque niveau (demandé, déc. 2026) : même prix que le premier. Lagon (niveaux 1–10), Atlantide (11–20),
-     Jardin zen (21–30), Grotte abyssale (31–40), Grand récif (41–50). Pas compté dans la migration d'XP (décors arrivés après elle).
+     Sakura (21–30), Grotte abyssale (31–40), Grand récif (41–50). Pas compté dans la migration d'XP (décors arrivés après elle).
      v2040 (demandé) : un décor du thème et un autre par niveau ; si DN[L] est une plante, un corail ou la patinoire, DN2[L] est du thème. */
   const DN2 = [
     "masque", "canard", "moulin", "paillote", "bocal", "xylophone", "glaces", "photo", "phare", "montgolfiere",

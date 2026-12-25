@@ -284,6 +284,11 @@ var aqMT = {
       x.s.stop(t + d + 0.05);
     } catch (e) {}
   },
+  /* où en est la musique qu'on entend : [nom, seconde], ou null (les pétales de Sakura tombent sur ses notes) */
+  ou() {
+    const x = this.src;
+    return x && this.on && AC.currentTime > x.t0 ? [x.id, (AC.currentTime - x.t0) % x.d] : null;
+  },
   /* appelée à l'ouverture et au changement d'aquarium, en sortant, et toutes les secondes */
   maj() {
     clearTimeout(this.T);

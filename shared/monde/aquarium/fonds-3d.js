@@ -69,92 +69,6 @@
   const voile = (P, d) => (c) => mx(typeof c === "string" ? hx(c) : c, P.eau, d);
 
   /* ---------- éléments du récif (unités du monde, posés sur le sol y = s) ---------- */
-  function dome(g, r, P, V, x, s, w, h, col, o = {}) {
-    const c = V(col);
-    blob(g, r, x, s, w / 2, h, { a0: 0, a1: Math.PI, n: 9, irr: 0.12, sol: s });
-    ombrer(g, c, x, s + h * 0.45, w / 2, h * 0.55, P);
-    if (o.cerveau) {
-      g.save();
-      blob(g, r, x, s, w / 2, h, { a0: 0, a1: Math.PI, n: 9, irr: 0, sol: s });
-      g.clip();
-      g.strokeStyle = css(mx(c, P.bas, 0.22), 0.55);
-      g.lineWidth = w * 0.025;
-      for (let i = 1; i < 6; i++) {
-        const yy = s + (h * i) / 6;
-        g.beginPath();
-        for (let t = -0.5; t <= 0.5; t += 0.05) g.lineTo(x + t * w, yy + Math.sin(t * 22 + i * 1.7) * h * 0.05);
-        g.stroke();
-      }
-      g.restore();
-    }
-  }
-  function branches(g, r, x, y, a, l, wd, n, col) {
-    const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l, b = (r() - 0.5) * 0.4;
-    g.strokeStyle = css(col);
-    g.lineWidth = wd;
-    g.beginPath();
-    g.moveTo(x, y);
-    g.quadraticCurveTo(x + Math.cos(a + b) * l * 0.5, y + Math.sin(a + b) * l * 0.5, x2, y2);
-    g.stroke();
-    if (n > 0) {
-      const k = 1 + (r() < 0.4 ? 1 : 0) + 1;
-      for (let i = 0; i < k; i++) branches(g, r, x2, y2, a + (i - (k - 1) / 2) * 0.55 + (r() - 0.5) * 0.3, l * (0.62 + r() * 0.15), wd * 0.78, n - 1, col);
-    } else {
-      g.fillStyle = css(mx(col, BLANC, 0.3));
-      g.beginPath();
-      g.arc(x2, y2, wd * 0.55, 0, TAU);
-      g.fill();
-    }
-  }
-  function corne(g, r, P, V, x, s, t, col) {
-    const c = V(col), cs = mx(c, P.bas, 0.25);
-    for (let i = 0; i < 5; i++) branches(g, r, x + (r() - 0.5) * t * 0.3, s, Math.PI / 2 + (i - 2) * 0.32, t * 0.42, t * 0.11, 2, i % 2 ? c : cs);
-  }
-  function eventail(g, r, P, V, x, s, t, col) {
-    const c = V(col), a0 = Math.PI * 0.18, a1 = Math.PI * 0.82;
-    g.beginPath();
-    g.moveTo(x, s);
-    for (let a = a0; a <= a1 + 1e-6; a += 0.08) {
-      const k = t * (0.9 + 0.12 * Math.sin(a * 9 + r()));
-      g.lineTo(x + Math.cos(a) * k * 0.85, s + t * 0.08 + Math.sin(a) * k);
-    }
-    g.closePath();
-    g.fillStyle = css(c, 0.5);
-    g.fill();
-    g.strokeStyle = css(mx(c, P.bas, 0.2), 0.85);
-    for (let i = 0; i < 9; i++) {
-      const a = a0 + ((a1 - a0) * (i + 0.5)) / 9;
-      g.lineWidth = t * 0.025;
-      g.beginPath();
-      g.moveTo(x, s);
-      g.quadraticCurveTo(x + Math.cos(a) * t * 0.3, s + Math.sin(a) * t * 0.5, x + Math.cos(a) * t * 0.8, s + t * 0.08 + Math.sin(a) * t * 0.9);
-      g.stroke();
-    }
-    g.lineWidth = t * 0.012;
-    for (let k = 0.35; k < 0.95; k += 0.14) {
-      g.beginPath();
-      for (let a = a0; a <= a1; a += 0.1) g.lineTo(x + Math.cos(a) * t * k * 0.85, s + t * 0.08 + Math.sin(a) * t * k);
-      g.stroke();
-    }
-    g.lineWidth = t * 0.06;
-    g.strokeStyle = css(mx(c, P.bas, 0.3));
-    g.beginPath();
-    g.moveTo(x, s);
-    g.lineTo(x, s + t * 0.12);
-    g.stroke();
-  }
-  function table(g, r, P, V, x, s, t, col) {
-    const c = V(col);
-    g.fillStyle = css(mx(c, P.bas, 0.25));
-    g.beginPath();
-    g.moveTo(x - t * 0.07, s);
-    g.lineTo(x - t * 0.04, s + t * 0.45);
-    g.lineTo(x + t * 0.04, s + t * 0.45);
-    g.lineTo(x + t * 0.07, s);
-    g.fill();
-    blob(g, r, x, s + t * 0.5, t * 0.62, t * 0.1, { n: 12, irr: 0.08 });
-    ombrer(g, c, x, s + t * 0.5, t * 0.62, t * 0.1, P);
-  }
   function herbe(g, r, P, V, x, s, t, col, n = 9) {
     const c = V(col);
     for (let i = 0; i < n; i++) {
@@ -172,43 +86,6 @@
     blob(g, r, x, s + h * 0.35, w / 2, h * 0.7, { n: 10, irr: 0.2, sol: s });
     ombrer(g, c, x, s + h * 0.4, w / 2, h * 0.6, P, 1.15);
   }
-  function pirogue(g, r, P, V, x, s, t) {
-    const c = V("#a98868"), cd = mx(c, P.bas, 0.3);
-    g.save();
-    g.translate(x, s + t * 0.02);
-    g.rotate(0.16);
-    g.beginPath();
-    g.moveTo(-t, t * 0.2);
-    g.quadraticCurveTo(-t * 0.85, -t * 0.12, -t * 0.3, -t * 0.15);
-    g.lineTo(t * 0.4, -t * 0.15);
-    g.quadraticCurveTo(t * 0.9, -t * 0.1, t * 1.02, t * 0.24);
-    g.closePath();
-    g.fillStyle = css(c);
-    g.fill();
-    g.save();
-    g.clip();
-    g.fillStyle = css(cd);
-    g.fillRect(-t, -t * 0.2, 2 * t, t * 0.16);
-    g.strokeStyle = css(mx(c, P.bas, 0.18), 0.8);
-    g.lineWidth = t * 0.018;
-    [0.02, 0.1].forEach((y) => {
-      g.beginPath();
-      g.moveTo(-t, y * t);
-      g.lineTo(t, y * t);
-      g.stroke();
-    });
-    g.restore();
-    g.fillStyle = css(mx(c, BLANC, 0.22));
-    g.fillRect(-t * 0.95, t * 0.17, t * 1.95, t * 0.05);
-    g.fillStyle = css(cd);
-    g.fillRect(-t * 0.25, t * 0.05, t * 0.06, t * 0.16);
-    g.fillRect(t * 0.3, t * 0.05, t * 0.06, t * 0.16);
-    g.restore();
-    /* le sable a recouvert le bas de la coque */
-    blob(g, r, x + t * 0.1, s, t * 1.25, t * 0.13, { n: 12, irr: 0.12, sol: s - 0.05 });
-    g.fillStyle = css(V("#e9dcc0"));
-    g.fill();
-  }
   /* brume au pied d'une toile (le sol lointain se fond dans l'eau) : ne touche que ce qui est déjà peint */
   function brume(g, P, x0, x1, h, al) {
     g.save();
@@ -219,16 +96,6 @@
     g.fillStyle = q;
     g.fillRect(x0, 0, x1 - x0, h);
     g.restore();
-  }
-  /* ligne de sable du pied de toile (petites bosses) */
-  function pied(g, r, V, x0, x1, s, col) {
-    g.beginPath();
-    g.moveTo(x0, 0);
-    for (let x = x0; x <= x1; x += 0.25) g.lineTo(x, s + 0.08 * Math.sin(x * 1.3 + 1) + 0.05 * Math.sin(x * 3.1));
-    g.lineTo(x1, 0);
-    g.closePath();
-    g.fillStyle = css(V(col));
-    g.fill();
   }
 
   /* ---------- sol : tuile répétée (rides de sable) ---------- */
@@ -373,112 +240,7 @@
     return c;
   }
 
-  /* =================== LAGON =================== */
-  function lagon(P) {
-    const SOL = 0.24;
-    /* arrière-plan lointain : têtes de corail estompées, banc de sable qui remonte vers la surface à droite */
-    const loin = toile(2048, 512, 30, 9, -15, (g) => {
-      const r = RNG(3), V = voile(P, 0.3);
-      g.beginPath();
-      g.moveTo(0.9, 0);
-      for (let x = 0.9; x <= 15; x += 0.2) {
-        const t = Math.min(1, (x - 0.9) / 6);
-        g.lineTo(x, SOL + 8.6 * (t * t * (3 - 2 * t)) + 0.15 * Math.sin(x * 2.1));
-      }
-      g.lineTo(15, 0);
-      g.closePath();
-      const q = g.createLinearGradient(0, 0, 0, 9);
-      q.addColorStop(0, css(mx(hx("#efe3c6"), P.eau, 0.35)));
-      q.addColorStop(1, css(mx(mx(hx("#fff6e0"), P.haut, 0.3), P.eau, 0.28)));
-      g.fillStyle = q;
-      g.fill();
-      for (let x = -14.5; x < 14.5; x += 0.9 + r() * 1.6) {
-        if (x > 0.6 && x < 4.5) continue;
-        const s = x > 4.5 ? SOL + 8.6 * Math.min(1, ((x - 0.9) / 6) ** 2) - 0.2 : SOL, k = 0.5 + r() * 1.2;
-        if (s > 6) continue;
-        r() < 0.75
-          ? dome(g, r, P, voile(P, 0.3 + r() * 0.08), x, s, k * 1.4, k * (0.5 + r() * 0.5), ["#c9b8a2", "#bfa9b8", "#b9c2a6"][Math.floor(r() * 3)])
-          : table(g, r, P, voile(P, 0.32), x, s, k * 1.2, "#b8c6a8");
-      }
-      brume(g, P, -15, 15, 1.6, 0.55);
-    });
-    /* plan moyen : une crête de récif continue (paysage, pas d'objets isolés), plus basse au centre */
-    const moyen = toile(2048, 512, 26, 6, -13, (g) => {
-      const r = RNG(5), V = voile(P, 0.14),
-        hauteur = (x) => {
-          const c = Math.min(1, Math.abs(x) / 5);
-          return SOL + (0.35 + 0.9 * c * c) * (1 + 0.35 * Math.sin(x * 0.9 + 1) + 0.2 * Math.sin(x * 2.3));
-        };
-      const roche = V("#c2b295"), ombre = mx(roche, P.bas, 0.3), clair = mx(roche, BLANC, 0.3);
-      g.beginPath();
-      g.moveTo(-13, 0);
-      for (let x = -13; x <= 13; x += 0.1) g.lineTo(x, hauteur(x) + 0.06 * Math.sin(x * 9));
-      g.lineTo(13, 0);
-      g.closePath();
-      g.fillStyle = css(roche);
-      g.fill();
-      g.save();
-      g.clip();
-      /* ombrage en aplats : bas dans l'ombre, rebord éclairé, quelques creux */
-      g.fillStyle = css(ombre);
-      g.beginPath();
-      g.moveTo(-13, 0);
-      for (let x = -13; x <= 13; x += 0.2) g.lineTo(x, SOL + (hauteur(x) - SOL) * 0.42);
-      g.lineTo(13, 0);
-      g.fill();
-      g.fillStyle = css(clair, 0.75);
-      for (let x = -13; x <= 13; x += 0.2) {
-        g.beginPath();
-        g.ellipse(x, hauteur(x) - 0.05, 0.18, 0.07, 0, 0, TAU);
-        g.fill();
-      }
-      for (let i = 0; i < 26; i++) {
-        const x = (r() - 0.5) * 26, y = SOL + (hauteur(x) - SOL) * (0.35 + r() * 0.4);
-        g.fillStyle = css(mx(roche, P.bas, 0.18), 0.7);
-        g.beginPath();
-        g.ellipse(x, y, 0.25 + r() * 0.3, 0.08 + r() * 0.08, 0, 0, TAU);
-        g.fill();
-      }
-      g.restore();
-      /* coraux fondus dans la crête : petites têtes arrondies de teintes douces sur le dessus */
-      const teintes = ["#d9b98a", "#d4a6ae", "#b7a7cf", "#a9c19a"];
-      for (let x = -12.8; x < 12.8; x += 0.18 + r() * 0.3) {
-        const h = hauteur(x), k = 0.12 + r() * 0.16, c = V(teintes[Math.floor(r() * 4)]);
-        blob(g, r, x, h - k * 0.3, k, k * 0.75, { n: 8, irr: 0.15 });
-        ombrer(g, mx(c, roche, 0.35), x, h - k * 0.2, k, k * 0.6, P, 0.8);
-      }
-      for (let i = 0; i < 8; i++) herbe(g, r, P, V, (r() - 0.5) * 24, SOL, 0.45 + r() * 0.3, "#79b59a", 6);
-      brume(g, P, -13, 13, 0.9, 0.4);
-    });
-    return {
-      plans: [
-        { c: loin, w: 30, h: 9, k: 1.9, z: -21, ordre: -4 },
-        { c: moyen, w: 26, h: 6, k: 2.5, z: -16, ordre: -3 },
-      ],
-      cz: -6,
-      sol: SOL,
-      tuile: tuileSable({
-        b: "#f0e5cb",
-        clair: "rgba(255,252,238,.55)",
-        fonce: "rgba(214,192,150,.35)",
-        creux: "rgba(196,168,120,.32)",
-        crete: "rgba(255,255,250,.55)",
-        grain1: "rgba(205,180,140,.5)",
-        grain2: "rgba(255,255,255,.8)",
-        eclats: ["#f4b2a6", "#ffffff", "#f3d29b", "#e7c1d6"],
-      }),
-      macro: macroSol(P, {
-        humide: "#bba67e",
-        algue: "#6aa88d",
-        debris: ["#f3ece0", "#ead2c8", "#dcd6c8", "#c8d2cf", "#e9dcc0"],
-        coquilles: ["#fbe4d8", "#f7c9b8", "#fff4e6"],
-      }),
-      soleil: 1,
-      brouillard: [10, 50],
-    };
-  }
-
-  window.AQFOND = { lagon };
+  window.AQFOND = {}; /* Lagon, Atlantide et Grand récif : fonds-ecran.js */
   /* outils partagés avec les autres thèmes (fonds-themes.js) */
-  window.AQPEINT = { TAU, RNG, hx, mx, css, BLANC, toile, blob, ombrer, voile, dome, branches, corne, eventail, table, herbe, rocher, brume, pied, tuileSable, macroSol };
+  window.AQPEINT = { TAU, RNG, hx, mx, css, BLANC, toile, blob, ombrer, voile, herbe, rocher, brume, tuileSable, macroSol };
 })();

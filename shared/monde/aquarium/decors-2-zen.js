@@ -1,4 +1,4 @@
-/* Jardin zen, niveaux 21 à 30 : le deuxième décor de chaque niveau (outils et réactions : decors-2.js).
+/* Sakura, niveaux 21 à 30 : le deuxième décor de chaque niveau (outils et réactions : decors-2.js).
    pelote = roule sur place ; bascule = le bambou bascule et fait « toc » (toute seule de temps en temps, sans bruit) ;
    hamac = vide, un vrai poisson du bassin vient y dormir (decors-2-hamac.js), se berce ; erable = des feuilles tombent ; carillon = chaque tube joue sa note, ailleurs toute la gamme ;
    koinobori = les carpes nagent plus fort ; theatre = l'ombre change (poisson, tortue, méduse, hippocampe) ;

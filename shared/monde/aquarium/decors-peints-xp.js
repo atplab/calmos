@@ -672,7 +672,7 @@
     );
   };
 
-  /* ==================== Lot 2 : Jardin zen ==================== */
+  /* ==================== Lot 2 : Sakura ==================== */
   const petale = (x, y, l, w, a, c, o = 0.9) => {
     const ca = Math.cos(a),
       sa = Math.sin(a),

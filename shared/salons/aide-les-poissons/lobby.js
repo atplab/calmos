@@ -287,7 +287,7 @@
   const AQ = [
     ["Lagon", "verre", "gb", "#bfeaf2"],
     ["Atlantide", "marbre", "gd", "#ccd9e0"],
-    ["Jardin zen", "bambou", "hd", "#d5e4bf"],
+    ["Sakura", "bambou", "hd", "#d5e4bf"],
   ];
   const VERROU = () => `<small class="ver"><svg width="20" height="26" viewBox="0 0 20 26" aria-hidden="true"><rect y="9" width="20" height="16" rx="4" fill="#53708a"/><path d="M4 10V6a6 6 0 0 1 12 0v4" stroke="#53708a" stroke-width="3" fill="none"/></svg>${T("Pas encore ouvert")}</small>`;
   function collection() {

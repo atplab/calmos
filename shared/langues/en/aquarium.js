@@ -18,7 +18,7 @@ Object.assign(LANGUES.en.mots, {
   "Sable en neige": "Snow sand",
   "Sable :": "Sand:",
   "Atlantide": "Atlantis",
-  "Jardin zen": "Zen garden",
+  "Sakura": "Sakura",
   "Abysses": "Abyss",
   "Récif": "Reef",
   "Étoiles": "Stars",

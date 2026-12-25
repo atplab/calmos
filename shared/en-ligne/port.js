@@ -372,7 +372,7 @@
     }
     return `<span class="pt-av${cls}" data-pv2="${v}" style="--w1:${w[0]};--w2:${w[1]}">${int}</span>`;
   }
-  const NOMAQ = { a: "Lagon", b: "Atlantide", c: "Jardin zen", d: "Grotte abyssale", e: "Récif", f: "Aquarium des étoiles", h: "Mangrove", po: "Aquarium polaire" };
+  const NOMAQ = { a: "Lagon", b: "Atlantide", c: "Sakura", d: "Grotte abyssale", e: "Récif", f: "Aquarium des étoiles", h: "Mangrove", po: "Aquarium polaire" };
   function fondDe(p) {
     try {
       return pjFond(p) || "a";

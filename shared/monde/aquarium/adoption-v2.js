@@ -265,7 +265,7 @@
   const THN = {
     lagon: ["a", "du Lagon", "Lagon"],
     atlantide: ["b", "de l’Atlantide", "Atlantide"],
-    zen: ["c", "du Jardin zen", "Jardin zen"],
+    zen: ["c", "de Sakura", "Sakura"],
     abysses: ["d", "des Abysses", "Abysses"],
     recif: ["e", "du Grand récif", "Grand récif"],
     etoiles: ["f", "de l’Aquarium des étoiles", "Étoiles"],

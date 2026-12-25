@@ -1,0 +1,151 @@
+/* Plaques de bois, de marbre, de papier et de corail (pancarte-matieres.js) : pancarte, bulles, barre, vignettes et anneau, pour le
+   Lagon, l'Atlantide, Sakura et le Grand récif. Les places et les tailles restent celles de pancarte.css et barre.css. Règles sœurs de
+   pancarte-grotte.css. */
+/* bois flotté et cordage */
+.aqfs:has(> .tank[data-w="lagon"]) {
+  --aqf: linear-gradient(#f3dfbd, #c39f70);
+  --aqo: 0 3px 0 #8a6a48, 0 7px 12px #00102a59;
+  --aqt: #4a3322;
+  --aqr: #fff4df;
+  --aqe: #e2c597;
+  --aqv: #2fb5ad;
+  --mtl: #b08d6066; /* traits fins, fond des jauges */
+  --mtcad: #fffdf4; /* cadre des vignettes */
+  --mtom: #fff4df99; /* ombre du texte */
+}
+body[data-tx="n"] .aqfs:has(> .tank[data-w="lagon"]) {
+  --aqf: linear-gradient(#6f86bd, #374b80);
+  --aqo: 0 3px 0 #182a5a, 0 7px 12px #00102a90;
+  --aqt: #f4f8ff;
+  --aqr: #22356a;
+  --aqe: #4e669f;
+  --aqv: #35c9c2;
+  --mtl: #93abdd55; /* traits fins, fond des jauges */
+  --mtcad: #93abdd; /* cadre des vignettes */
+  --mtom: #182a5a; /* ombre du texte */
+}
+/* marbre et or */
+.aqfs:has(> .tank[data-w="atlantide"]) {
+  --aqf: linear-gradient(#fdfcf3, #c9d3c4);
+  --aqo: 0 3px 0 #8a9c90, 0 7px 12px #00102a59;
+  --aqt: #1f4a4f;
+  --aqr: #d9e4da;
+  --aqe: #e9ebdc;
+  --aqv: #2fa59b;
+  --mtl: #9fb8ac88; /* traits fins, fond des jauges */
+  --mtcad: #d9a94a; /* cadre des vignettes */
+  --mtom: #ffffff99; /* ombre du texte */
+}
+body[data-tx="n"] .aqfs:has(> .tank[data-w="atlantide"]) {
+  --aqf: linear-gradient(#3f7384, #1b4255);
+  --aqo: 0 3px 0 #082737, 0 7px 12px #00102a90;
+  --aqt: #f3fffb;
+  --aqr: #0d3345;
+  --aqe: #2b596b;
+  --aqv: #35c9c2;
+  --mtl: #7fb8b855; /* traits fins, fond des jauges */
+  --mtcad: #d9b05c; /* cadre des vignettes */
+  --mtom: #082737; /* ombre du texte */
+}
+/* papier et rameaux fleuris (Sakura) */
+.aqfs:has(> .tank[data-w="zen"]) {
+  --aqf: linear-gradient(#fffaf3, #f3d0ca);
+  --aqo: 0 3px 0 #8a5358, 0 7px 12px #00102a59;
+  --aqt: #5b2c3c;
+  --aqr: #fff3ee;
+  --aqe: #fdebe3;
+  --aqv: #2fa59b;
+  --mtl: #a8686a55; /* traits fins, fond des jauges */
+  --mtcad: #a8686a; /* cadre des vignettes */
+  --mtom: #ffffff99; /* ombre du texte */
+}
+body[data-tx="n"] .aqfs:has(> .tank[data-w="zen"]) {
+  --aqf: linear-gradient(#5a4574, #2e244a);
+  --aqo: 0 3px 0 #140f2c, 0 7px 12px #00102a90;
+  --aqt: #fff2f8;
+  --aqr: #211a3e;
+  --aqe: #43335f;
+  --aqv: #35c9c2;
+  --mtl: #d99ab855; /* traits fins, fond des jauges */
+  --mtcad: #d99ab8; /* cadre des vignettes */
+  --mtom: #140f2c; /* ombre du texte */
+}
+/* corail */
+.aqfs:has(> .tank[data-w="recif"]) {
+  --aqf: linear-gradient(#ffc2b8, #ea7d88);
+  --aqo: 0 3px 0 #b2536f, 0 7px 12px #00102a59;
+  --aqt: #5b2140;
+  --aqr: #ffe6e0;
+  --aqe: #ff9f9b;
+  --aqv: #1fa9b8;
+  --mtl: #d9808a66; /* traits fins, fond des jauges */
+  --mtcad: #fff0ea; /* cadre des vignettes */
+  --mtom: #ffe6e099; /* ombre du texte */
+}
+body[data-tx="n"] .aqfs:has(> .tank[data-w="recif"]) {
+  --aqf: linear-gradient(#c0568f, #652f70);
+  --aqo: 0 3px 0 #2a1450, 0 7px 12px #00102a90;
+  --aqt: #fff3fa;
+  --aqr: #4a2260;
+  --aqe: #93417f;
+  --aqv: #35c9c2;
+  --mtl: #ff9fc455; /* traits fins, fond des jauges */
+  --mtcad: #ff9fc4; /* cadre des vignettes */
+  --mtom: #2a1450; /* ombre du texte */
+}
+.aqfs:has(> .tank:is([data-w="lagon"], [data-w="atlantide"], [data-w="zen"], [data-w="recif"])) .aqbar.aqdock,
+body[data-tx="n"] .aqfs:has(> .tank:is([data-w="lagon"], [data-w="atlantide"], [data-w="zen"], [data-w="recif"])) .aqbar.aqdock {
+  --aqc: var(--aqr);
+  --aql: var(--mtl);
+}
+/* la plaque : une image derrière le texte ; l'ombre reste celle du bouton */
+body:not(#zz):not(#zy):not(#zx)
+  .aqfs:not(.gdn):has(> .tank:is([data-w="lagon"], [data-w="atlantide"], [data-w="zen"], [data-w="recif"]))
+  :is(.aqpan, .aqhd .chip, .aqbar.aqdock) {
+  isolation: isolate;
+  background: none !important;
+  box-shadow: 0 6px 10px #00102a4d !important;
+}
+.aqfs:has(> .tank:is([data-w="lagon"], [data-w="atlantide"], [data-w="zen"], [data-w="recif"])) :is(.aqpan, .aqhd .chip) {
+  position: relative;
+}
+.aqfs:has(> .tank:is([data-w="lagon"], [data-w="atlantide"], [data-w="zen"], [data-w="recif"])) :is(.aqpan, .aqhd .chip, .aqbar.aqdock)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12px -6px -14px;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-width: 0 96px;
+  border-image: var(--mtp) 0 96 fill / 0 96px stretch;
+  pointer-events: none;
+}
+.aqfs:has(> .tank:is([data-w="lagon"], [data-w="atlantide"], [data-w="zen"], [data-w="recif"])) .aqhd .chip::before {
+  border-width: 0 34px;
+  border-image: var(--mtc) 0 34 fill / 0 34px stretch;
+}
+.aqfs:has(> .tank:is([data-w="lagon"], [data-w="atlantide"], [data-w="zen"], [data-w="recif"])) .aqbar.aqdock::before {
+  border-image: var(--mtb) 0 96 fill / 0 96px stretch;
+}
+.aqfs:has(> .tank:is([data-w="lagon"], [data-w="atlantide"], [data-w="zen"], [data-w="recif"])) .aqhd .aqpan .aqh1,
+.aqfs:has(> .tank:is([data-w="lagon"], [data-w="atlantide"], [data-w="zen"], [data-w="recif"])) .aqdock :is(.aqdk > b, .aqtx > *) {
+  text-shadow: 0 1px 1px var(--mtom);
+}
+.aqfs:has(> .tank:is([data-w="lagon"], [data-w="atlantide"], [data-w="zen"], [data-w="recif"])) .aqpan > .aqim {
+  box-shadow: 0 0 0 1.5px var(--mtcad);
+}
+/* le repas est creusé dans la barre */
+.aqfs:has(> .tank:is([data-w="lagon"], [data-w="atlantide"], [data-w="zen"], [data-w="recif"])) .aqbac {
+  box-shadow: inset 0 2px 5px #0004;
+}
+.aqfs:has(> .tank:is([data-w="lagon"], [data-w="atlantide"], [data-w="zen"], [data-w="recif"])) .aqvg button {
+  box-shadow:
+    0 0 0 2px var(--mtcad),
+    0 3px 6px #00142c66;
+}
+.aqfs:has(> .tank:is([data-w="lagon"], [data-w="atlantide"], [data-w="zen"], [data-w="recif"])) .aqvg button[aria-selected="true"] {
+  box-shadow:
+    0 0 0 2.5px var(--aqv),
+    0 0 0 4px var(--mtcad),
+    0 3px 6px #00142c66;
+}

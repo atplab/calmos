@@ -1,5 +1,5 @@
 /* Fond peint de la Mangrove (palier 60), au format de fonds-themes.js : AQFOND.mangrove(P). Le jour, un soleil couchant derrière les
-   racines ; la nuit, une grande lune (plan.nuit : fondu dans scene-3d.js) et des lucioles (calque du bassin, comme le Jardin zen). */
+   racines ; la nuit, une grande lune (plan.nuit : fondu dans scene-3d.js) et des lucioles (calque du bassin). */
 (() => {
   if (!window.AQFOND || !window.AQPEINT) return;
   const { TAU, RNG, hx, mx, css, BLANC, toile, blob, ombrer, voile, herbe, rocher, brume, tuileSable, macroSol } = AQPEINT;

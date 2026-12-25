@@ -2,7 +2,7 @@
   if (typeof aquaScreen !== "function") return;
   /* aquariums 1 à 7 (a…f, puis h : la Mangrove ; g et g2 sont les jardins), aquarium Polaire (po, offert avec le Pack Polaire), jardins 1 et 2 */
   const MD = ["a", "b", "c", "d", "e", "f", "h", "po", "g", "g2"],
-    NM = { a: "Lagon", b: "Atlantide", c: "Jardin zen", d: "Grotte abyssale", e: "Grand récif", f: "Aquarium des étoiles", h: "Mangrove", po: "Aquarium polaire", g: "Jardin", g2: "Jardin 2" },
+    NM = { a: "Lagon", b: "Atlantide", c: "Sakura", d: "Grotte abyssale", e: "Grand récif", f: "Aquarium des étoiles", h: "Mangrove", po: "Aquarium polaire", g: "Jardin", g2: "Jardin 2" },
     /* nom court : pancarte, vignettes et cartes */
     NC = { ...NM, d: "Abysses", e: "Récif", f: "Étoiles", po: "Polaire" },
     NUM = { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, h: 7, g: 1, g2: 2 },
@@ -166,7 +166,7 @@
     },
     /* déblocage définitif : déplacer des objets d'un bassin à l'autre ne reverrouille rien */
     stk = (k, r) => (r && !st.get(k, 0) && st.set(k, 1), !!(r || st.get(k, 0))),
-    /* étape 5 : Atlantide au niveau 10, Jardin zen au niveau 20 ; l'ancienne règle (barres de progression)
+    /* étape 5 : Atlantide au niveau 10, Sakura au niveau 20 ; l'ancienne règle (barres de progression)
        ne compte plus après la migration vers l'XP (aq:xm), les aquariums déjà ouverts le restent (stk) */
     old = () => !st.get("aq:xm", 0),
     /* v1774 (demandé) : le mode illimité ouvre les aquariums sans les enregistrer ; nettoyage unique (aq:unl0) des

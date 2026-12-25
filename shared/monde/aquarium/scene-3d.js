@@ -82,11 +82,11 @@ const AQ3 = (() => {
   const PAL = {
     noel: { c1: "#2c6d8c", c2: "#0c2742", s: "noel" },
     spatial: { s: "etoile" },
-    lagon: { s: "lagon", ray: 1.8 },
-    atlantide: { s: "atl", ray: 1.5, lum: { c: ["#cfeee6", "#eef6dc", "#8fd6cc"], k: [0.95, 0.95, 0.55] }, mote: "#d2f6e8", arche: 1 },
-    zen: { s: "zen", ray: 1.15, lum: { c: ["#e4f4e2", "#fff0d2", "#b4dcc2"], k: [0.95, 1, 0.45] }, mote: "#eef8dc" },
+    lagon: { s: "lagon", ray: 0 },
+    atlantide: { s: "atl", ray: 0, lum: { c: ["#cfeee6", "#eef6dc", "#8fd6cc"], k: [0.95, 0.95, 0.55] }, mote: "#d2f6e8", arche: 1 },
+    zen: { s: "zen", ray: 0, lum: { c: ["#fff4f0", "#fff0dc", "#f0ccd6"], k: [0.95, 1, 0.45] }, mote: "#ffffff" },
     abysses: { s: "abys", ray: 0, caus: 1.3, lum: { c: ["#6f97d8", "#9ab8ff", "#56f0da"], k: [0.6, 0.5, 1.2] }, mote: "#c8fff8", moteK: 1.6, glow: "#62f2e2" },
-    recif: { s: "recif", ray: 1.6, lum: { c: ["#d6f6ff", "#fff2d8", "#94e2ff"], k: [1, 1.05, 0.5] }, mote: "#dafaff", banc: 1 },
+    recif: { s: "recif", ray: 0, lum: { c: ["#d6f6ff", "#fff2d8", "#94e2ff"], k: [1, 1.05, 0.5] }, mote: "#dafaff", banc: 1 },
     etoiles: { s: "etoile", ray: 0.3, caus: 0.35, lum: { c: ["#bdb4ff", "#f4e4ff", "#93a4ff"], k: [0.85, 0.85, 0.9] }, mote: "#fff0c0", moteK: 1.4, scint: 1 },
     mangrove: { s: "zen", ray: 0.7, lum: { c: ["#ffe0c4", "#ffe6b8", "#ff9f86"], k: [0.95, 1, 0.6] }, mote: "#ffe6b0", moteK: 1.3 },
     polaire: { c1: "#68b4e2", c2: "#154c80", s: "neige", ray: 1.1, lum: { c: ["#e8f6ff", "#f4fbff", "#aee2ff"], k: [1, 0.95, 0.55] }, mote: "#ffffff" },
@@ -196,15 +196,17 @@ const AQ3 = (() => {
     }
     fondG = null;
     grotte = null;
+    ecran = null;
     fondCotes = [];
     fondLoin = [];
     fondNuit = [];
     farMe.forEach((m) => (m.visible = !F));
-    surf && (surf.visible = !(F && F.grotte)); /* une caverne : pas de surface de l'eau, pas de rayons */
+    surf && (surf.visible = !(F && (F.grotte || F.ecran))); /* une caverne : pas de surface de l'eau, pas de rayons ; décors d'écran : la leur est peinte */
     if (!F) return;
     fondG = new T.Group();
     BG.add(fondG);
     if (F.grotte) grotte = { F: F.grotte, G: null, asp: 0, M: [] }; /* peinte par placeGrotte, une fois l'écran mesuré */
+    if (F.ecran) ecran = { D: F.ecran, G: null, asp: 0, M: [], n: -1 }; /* idem, placeEcran */
     const plan = (c, w, h, ordre, o = {}) => {
       const m = new T.MeshBasicMaterial({ map: canTex(c), transparent: !0, depthWrite: !1, fog: !1, side: T.DoubleSide, ...o }),
         me = new T.Mesh(new T.PlaneGeometry(w, h).translate(0, h / 2, 0), m);
@@ -312,9 +314,10 @@ const AQ3 = (() => {
     }
     const G = (R.G = new T.Group()), by = BG.position.y, pt = (x, y, z) => at(x * 2 - 1, 1 - y * 2, z),
       sol = (z) => (1 - new V3(0, B.sy, z).project(C).y) / 2,
-      dos = (x) => {
+      /* bord du sable à l'écran, devant un plan posé à z0 : le plus haut des creux et des bosses entre lui et nous */
+      dos = (x, z0) => {
         let y = 1;
-        for (let z = -26; z < -14; z++) y = Math.min(y, (1 - new V3(0, B.sy + dune(pt(x, 0.5, z).x, z), z).project(C).y) / 2);
+        for (let z = z0; z < Math.min(z0 + 12, 0); z += 0.6) y = Math.min(y, (1 - new V3(0, B.sy + dune(pt(x, 0.5, z).x, z), z).project(C).y) / 2);
         return y;
       },
       D = R.F.peindre(asp, sol, Math.min(1.25, window.devicePixelRatio || 1) * Math.min(1, H / 783), 1, dos);
@@ -397,6 +400,178 @@ const AQ3 = (() => {
     decC = 1e9; /* calerCote les replacera */
     jour = -1;
     nuitB && lumiere(); /* repeinte la nuit (écran tourné) : tout de suite à la bonne teinte */
+  }
+  /* Lagon, Atlantide, Grand récif (fonds-ecran.js) : même pose que la grotte, mais deux peintures par plan, jour et nuit, mélangées
+     dans le shader (nuit : 0 à 1). La seconde n'est peinte que lorsqu'elle sert : d'un coup si on bascule, sinon un plan à la fois. */
+  let ecran = null;
+  const melange = (m, P) => {
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, P.u);
+      s.fragmentShader =
+        "uniform sampler2D carteN; uniform float nuit;\n" +
+        s.fragmentShader.replace(
+          "#include <map_fragment>",
+          "vec4 px = nuit <= 0.0 ? texture2D( map, vUv ) : nuit >= 1.0 ? texture2D( carteN, vUv ) : mix( texture2D( map, vUv ), texture2D( carteN, vUv ), nuit ); vec3 k = px.rgb / max( px.a, 0.004 ); diffuseColor *= vec4( k * ( k * ( k * 0.305306011 + 0.682171111 ) + 0.012522878 ), px.a );",
+        );
+    };
+    m.customProgramCacheKey = () => "ecran";
+  };
+  const EX = 12, EY = 20; /* cases d'une toile : les vides ne sont pas dessinées */
+  function peintEcran(P, N) {
+    if (P.t[N]) return;
+    const c = P.D.peint(N), t = (P.t[N] = canTex(c)), e = 4, h = document.createElement("canvas");
+    t.generateMipmaps = !1;
+    t.minFilter = T.LinearFilter;
+    t.encoding = T.LinearEncoding; /* décodée dans le shader */
+    t.premultiplyAlpha = !0;
+    N ? (P.u.carteN.value = t) : ((P.m.map = t), (P.m.needsUpdate = !0));
+    P.t[1 - N] || (N ? ((P.m.map = t), (P.m.needsUpdate = !0)) : (P.u.carteN.value = t));
+    h.width = EX * e;
+    h.height = EY * e;
+    const g = h.getContext("2d", { willReadFrequently: !0 });
+    g.drawImage(c, 0, 0, h.width, h.height);
+    const A = g.getImageData(0, 0, h.width, h.height).data, ix = [];
+    for (let y = 0; y < EY; y++)
+      for (let x = 0; x < EX; x++) {
+        const k = y * EX + x;
+        for (let j = Math.max(0, y * e - 1); !P.pl[k] && j < Math.min(h.height, (y + 1) * e + 1); j++)
+          for (let i = Math.max(0, x * e - 1); i < Math.min(h.width, (x + 1) * e + 1); i++) if (A[(j * h.width + i) * 4 + 3]) P.pl[k] = 1;
+        const a = y * (EX + 1) + x;
+        P.pl[k] && ix.push(a, a + EX + 1, a + 1, a + 1, a + EX + 1, a + EX + 2);
+      }
+    P.geo.setIndex(ix);
+  }
+  function nuitEcran(n) {
+    const R = ecran, manque = (N) => R.M.filter((P) => !P.t[N]), tout = R.n < 0 || Math.abs(n - R.n) > 0.4;
+    for (const N of [0, 1]) {
+      if (N ? !(n > 0) : !(n < 1)) continue;
+      const L = manque(N);
+      if (!L.length) continue;
+      if (tout) L.forEach((P) => peintEcran(P, N));
+      else {
+        /* la nuit tombe doucement : on attend que tous les plans soient peints */
+        R.att || (R.att = setTimeout(() => {
+          R.att = 0;
+          if (ecran !== R) return;
+          peintEcran(L[0], N);
+          jour = -1;
+        }, 180));
+        return;
+      }
+    }
+    R.n = n;
+    R.M.forEach((P) => (P.u.nuit.value = n));
+    R.vie && R.vie(0, n);
+    SB.fog.color.set(R.D.brume).lerp(new T.Color(R.D.brumeNuit), n);
+  }
+  /* branches qui se balancent : les coins des cases bougent, la peinture suit (fonds-ecran.js, O.plan … bouge) */
+  function balance(P, pt) {
+    const { x0, x1, y0, y1, z, bouge } = P.D, a = P.geo.attributes.position, v = a.array, v0 = v.slice(), L = [], e = 0.01;
+    for (let y = 0, i = 0; y <= EY; y++)
+      for (let x = 0; x <= EX; x++, i += 3) {
+        const X = x0 + ((x1 - x0) * x) / EX, Y = y0 + ((y1 - y0) * y) / EY, m = bouge(X, Y);
+        if (!m[0] && !m[2]) continue;
+        const o = pt(X, Y, z), dx = pt(X + e, Y, z).sub(o), dy = pt(X, Y + e, z).sub(o);
+        L.push([i, m, dx.x / e, dy.x / e, dy.y / e]);
+      }
+    return (ph) => {
+      L.forEach(([i, m, xx, yx, yy]) => {
+        const X = m[0] * Math.sin(m[4] * ph + m[1]), Y = m[2] * Math.sin(m[4] * ph + m[3]);
+        v[i] = v0[i] + X * xx + Y * yx;
+        v[i + 1] = v0[i + 1] + Y * yy;
+      });
+      a.needsUpdate = !0;
+    };
+  }
+  /* petites images qui bougent (pétales, ronds dans l'eau, reflets) : une seule géométrie, un seul dessin. Placées comme les plans :
+     (x, y) en unités de l'écran au repos, à la profondeur z ; la vue peut ensuite se déplacer */
+  function vieEcran(V, by, sol, G) {
+    const Q = AQECRAN.cadre(W / H), n = V.n, pos = new Float32Array(n * 12), uv = new Float32Array(n * 8), col = new Float32Array(n * 16), ix = [], geo = new T.BufferGeometry(),
+      o = C.position.clone(), f = C.getWorldDirection(new V3()), h = new V3().setFromMatrixColumn(C.matrixWorld, 1), t = Math.tan((C.fov * Math.PI) / 360),
+      te = V.teinte.map((c) => new T.Color(c).convertSRGBToLinear()), c = new T.Color(), pas = V.creer({ ...Q, sol: (z) => sol(z) * Q.H });
+    for (let i = 0; i < n; i++) ix.push(4 * i, 4 * i + 1, 4 * i + 2, 4 * i + 2, 4 * i + 1, 4 * i + 3);
+    geo.setIndex(ix);
+    [["position", pos, 3], ["uv", uv, 2], ["color", col, 4]].forEach(([k, a, m]) => geo.setAttribute(k, new T.BufferAttribute(a, m).setUsage(T.DynamicDrawUsage)));
+    const pose = (i, im, x, y, z, w, l, rx, ry, rz, al) => {
+      const ny = 1 - (2 * y) / Q.H, k = (z - o.z) / (f.z + ny * t * h.z), X = o.x + ((2 * (x + Q.ex)) / Q.LG - 1) * t * C.aspect * k, Y = o.y + (f.y + ny * t * h.y) * k - by, e = (t * k) / Q.H,
+        cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
+      for (let j = 0; j < 4; j++) {
+        const a = (j & 1 ? 1 : -1) * w * e, b = (j & 2 ? 1 : -1) * l * e, x1 = a * cz - b * sz, y1 = a * sz + b * cz, p = (4 * i + j) * 3, q = (4 * i + j) * 4;
+        pos[p] = X + x1 * cy;
+        pos[p + 1] = Y + y1 * cx + x1 * sy * sx;
+        pos[p + 2] = z + y1 * sx - x1 * sy * cx;
+        uv[(4 * i + j) * 2] = (im + (j & 1)) / 8;
+        uv[(4 * i + j) * 2 + 1] = j & 2 ? 1 : 0;
+        col[q] = c.r;
+        col[q + 1] = c.g;
+        col[q + 2] = c.b;
+        col[q + 3] = al;
+      }
+    };
+    const map = tex(512, 64, V.images), m = new T.MeshBasicMaterial({ map, vertexColors: !0, transparent: !0, depthWrite: !1, depthTest: !1, fog: !1, side: T.DoubleSide }), me = new T.Mesh(geo, m);
+    me.renderOrder = -10;
+    me.frustumCulled = !1;
+    G.add(me);
+    fondLoin.push([me, 0, 1]);
+    const vie = (dt, nuit) => {
+      c.copy(te[0]).lerp(te[1], nuit);
+      pas(dt, nuit, pose);
+      ["position", "uv", "color"].forEach((k) => (geo.attributes[k].needsUpdate = !0));
+    };
+    vie.fin = () => (geo.dispose(), m.dispose(), map.dispose());
+    return vie;
+  }
+  /* appelé avant chaque image du fond, sauf en mode calme */
+  function bougeEcran(dt) {
+    const R = ecran, n = Math.max(0, R.n), B = R.D.balance;
+    if (R.bal.length) (R.ph += (TAU * dt) / (B[0] + (B[1] - B[0]) * n)), R.bal.forEach((f) => f(R.ph));
+    R.vie && R.vie(dt, n);
+  }
+  function placeEcran(at) {
+    const R = ecran, asp = W / H;
+    if (!R || (R.G && (Math.abs(asp / R.asp - 1) < 0.03 || (W === R.W && (clavier() || Math.abs(asp / R.asp - 1) < 0.12))))) return;
+    if (R.G) {
+      fondG.remove(R.G);
+      R.M.forEach((P) => (P.t.forEach((t) => t && t.dispose()), P.m.dispose(), P.geo.dispose()));
+      R.vie && R.vie.fin();
+      fondLoin = [];
+    }
+    const G = (R.G = new T.Group()), by = BG.position.y, pt = (x, y, z) => at(x * 2 - 1, 1 - y * 2, z),
+      sol = (z) => (1 - new V3(0, B.sy, z).project(C).y) / 2,
+      /* bord du sable à l'écran, devant un plan posé à z0 : le plus haut des creux et des bosses entre lui et nous */
+      dos = (x, z0) => {
+        let y = 1;
+        for (let z = z0; z < Math.min(z0 + 12, 0); z += 0.6) y = Math.min(y, (1 - new V3(0, B.sy + dune(pt(x, 0.5, z).x, z), z).project(C).y) / 2);
+        return y;
+      },
+      net = Math.min(asp > 0.9 ? 1.3 : 1.8, window.devicePixelRatio || 1) * Math.min(1, H / 783) * Math.min(1, 2400 / (H * asp * 1.6)),
+      tl = (window.AQVUE && AQVUE.taille()) || [1, 1];
+    Object.assign(R, { asp, W, n: -1, bal: [], ph: R.ph || 0, vie: null });
+    R.M = AQECRAN.preparer(R.D, asp, sol, net, Math.min(1, 0.35 + (tl[0] - 1) * 1.7), dos).map((D, i) => {
+      const v = [], uv = [], geo = new T.BufferGeometry(), P = { D, geo, t: [null, null], pl: [], u: { carteN: { value: null }, nuit: { value: 0 } } };
+      for (let y = 0; y <= EY; y++)
+        for (let x = 0; x <= EX; x++) {
+          const p = pt(D.x0 + ((D.x1 - D.x0) * x) / EX, D.y0 + ((D.y1 - D.y0) * y) / EY, D.z);
+          v.push(p.x, p.y - by, p.z);
+          uv.push(x / EX, 1 - y / EY);
+        }
+      geo.setAttribute("position", new T.Float32BufferAttribute(v, 3));
+      geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+      P.m = new T.MeshBasicMaterial({ transparent: !0, depthWrite: !1, depthTest: !i, fog: !1, side: T.DoubleSide });
+      melange(P.m, P);
+      const me = new T.Mesh(geo, P.m);
+      me.renderOrder = -20 + i;
+      me.frustumCulled = !1;
+      G.add(me);
+      fondLoin.push([me, 0, 1]);
+      D.bouge && R.bal.push(balance(P, pt));
+      return P;
+    });
+    R.vie = R.D.vie ? vieEcran(R.D.vie, by, sol, G) : null;
+    fondG.add(G);
+    decC = 1e9;
+    jour = -1;
+    nuitB && lumiere();
   }
   /* massifs des côtés calés sur les bords de l'écran (leur masse peinte est du côté extérieur) */
   function placeCotes() {
@@ -860,6 +1035,8 @@ const AQ3 = (() => {
       rays.push({ m, ph: i * 1.9 });
     });
     const bubT = tex(64, 64, (g) => {
+      g.fillStyle = "rgba(255,255,255,.004)"; /* blanc invisible : sans lui, le bord des bulles grisonne sur un fond clair */
+      g.fillRect(0, 0, 64, 64);
       g.strokeStyle = "rgba(255,255,255,.85)";
       g.lineWidth = 4;
       g.beginPath();
@@ -1933,7 +2110,9 @@ const AQ3 = (() => {
     placeCotes();
     placeArche();
     placeGrotte(at);
+    placeEcran(at);
     B.y1 = Math.max(B.y0 + 1, at(0, 1 - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35) + (tl[1] - 1) * U.h;
+    if (ecran && ecran.D.haut) B.y1 = Math.max(B.y0 + 1, Math.min(B.y1, at(0, 1 - 2 * ecran.D.haut, 0).y)); /* sous la ligne d'eau peinte */
     surf.position.y = Math.max(sy + 6, at(0, 1, -6).y + 0.4) + (tl[1] - 1) * U.h;
     if (!A.bq) {
       A.bq = 1;
@@ -1993,14 +2172,16 @@ const AQ3 = (() => {
       grotte.M.forEach(([m, t, o0, o1, me]) => (t ? m.color.copy(m.userData.j || (m.userData.j = m.color.clone())).multiply(b.clone().lerp(t, n)) : ((m.opacity = o0 + (o1 - o0) * n), (me.visible = m.opacity > 0))));
       SB.fog.color.set(grotte.F.brume).lerp(col(grotte.F.brumeNuit), n);
     }
+    if (ecran) nuitEcran(n);
     if (voileN) {
-      voileN.visible = luneN.m.visible = n > 0 && !grotte;
+      voileN.visible = luneN.m.visible = n > 0 && !grotte && !ecran;
       N.v.forEach((c, k) => voileN.material.uniforms.v.value[k].set(c));
       voileN.material.uniforms.n.value = luneN.m.material.uniforms.n.value = n;
     }
     fondNuit.forEach(([m, mn]) => ((m.opacity = g), (mn.material.opacity = n), (mn.visible = n > 0)));
     if (nuitB) {
       sandM.color.setRGB(...["r", "g", "b"].map((c, k) => nuitB.s[c] * (1 + (N.sable[k] - 1) * n)));
+      if (ecran) sandM.color.set(ecran.D.sol[0]).lerp(col(ecran.D.sol[1]), n);
       causM.forEach((m, k) => ((m.opacity = nuitB.c[k] * (1 + 1.24 * n)), m.color.set(0xffffff).lerp(col(`rgb(${N.lune})`), n)));
       moteM.color.copy(nuitB.m).lerp(col(N.lu[0]), n);
       moteM.size = 0.07 * (1 + 0.4 * n);
@@ -2467,7 +2648,7 @@ const AQ3 = (() => {
   /* ---------- boucle ---------- */
   /* v1789 (moins de chaleur) : au repos (aucun toucher depuis 2,5 s, ni repas, ni visite, ni effet), le bassin
      passe à 30 images par seconde ; il revient tout de suite au réglage (CalmosIPS) dès qu'il se passe quelque chose */
-  let doigt = 1, actT = 0, agite = 0;
+  let doigt = 1, actT = 0, agite = 0, fdT = 0; /* fdT : temps écoulé depuis la dernière image du fond */
   {
     const vu = () => (doigt = 1);
     ["pointerdown", "pointermove", "wheel", "keydown"].forEach((k) => addEventListener(k, vu, { capture: !0, passive: !0 }));
@@ -2523,7 +2704,10 @@ const AQ3 = (() => {
       }
       bG.attributes.position.needsUpdate = !0;
     }
-    if (dirtyB || (anim && fr % 2 === 0)) RB.render(SB, C), (dirtyB = 0), sonde && sonder();
+    /* fond : une image sur deux ; toutes, au repos (déjà ralenti), quand le décor bouge : sinon les pétales tomberaient par à-coups */
+    const vit = anim && ecran && ecran.G && (ecran.vie || ecran.bal.length);
+    fdT += dt;
+    if (dirtyB || (anim && (fr % 2 === 0 || (vit && now - actT > 2500)))) vit && bougeEcran(fdT), (fdT = 0), RB.render(SB, C), (dirtyB = 0), sonde && sonder();
     /* devant : seulement s'il y a quelque chose à montrer */
     if (sale) return void (frontOn && (RF.clear(), (frontOn = 0)));
     crs.forEach((f) => {

@@ -26,6 +26,7 @@
   }
   function bassin(g, id, W0, H0) {
     if (id === "abysses") return AQGROTTE.vignette(g, W0, H0); /* la caverne a sa propre peinture (fonds-grotte.js) */
+    if (AQECRAN.a(id)) return AQECRAN.vignette(id, g, W0, H0);
     const w = (typeof WATER !== "undefined" && WATER.find((x) => x.id === id)) || { c1: "#2f56a8", c2: "#0f2552" },
       c1 = hx(w.c1), c2 = hx(w.c2), wh = [255, 255, 255],
       top = mx(c1, wh, 0.42), mid = mx(c1, wh, 0.08), low = mx(c1, c2, 0.55), bot = mx(c2, c1, 0.15), fog = mx(c1, c2, 0.3);
