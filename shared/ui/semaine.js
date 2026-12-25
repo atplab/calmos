@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-24", "n", "🎶", "Le Lagon, Atlantide, le Jardin zen, la Grotte abyssale et le Grand récif ont de nouvelles musiques, douces et vivantes : une pour le jour, une pour la nuit.", "Aquariums"],
     ["2026-12-24", "f", "🌇", "En fin de journée et tôt le matin, les textes restent faciles à lire sur toutes les pages.", "Navigation"],
     ["2026-12-24", "f", "⌨️", "Code multijoueur : le fond ne clignote plus quand le clavier s’ouvre.", "Jeux"],
     ["2026-12-24", "n", "🌌", "Le chemin de l’aquarium continue jusqu’au palier 60 : 10 nouveaux animaux et de nouveaux décors pour l’Aquarium des étoiles.", "Aquariums"],

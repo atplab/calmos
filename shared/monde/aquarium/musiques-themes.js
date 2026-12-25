@@ -2,7 +2,7 @@
    musiques/aquarium/<thème>.ogg (Opus 48 kHz, boucle exacte : la fin se recolle au début sans saut).
    - Jouée dans l'aquarium ouvert (les Jardins prennent celle du Lagon), aussi en mode Noël (au lieu de la
      musique de Noël) ; fondu court en changeant d'aquarium (≈ 0,6 s) ; les fichiers des autres aquariums sont préchargés
-     (compressés, ≈ 10 Mo) pour ne plus avoir qu'à décoder.
+     (compressés, ≈ 11 Mo) pour ne plus avoir qu'à décoder.
    - Jour et nuit (NUIT, idée de l'utilisateur, 24 déc.) : un aquarium peut avoir une deuxième musique, <thème>-nuit.ogg, jouée quand
      l'aquarium est de nuit (aqSky, donc aussi le mode choisi). Le jour continue pendant que la nuit se charge, puis fondu de 5 s.
      Seules les musiques du moment (jour ou nuit) sont préchargées.
@@ -21,7 +21,7 @@ var aqMT = {
   on: !1,
   V: 1,
   /* version du fichier de chaque musique (à monter quand on remplace son .ogg) ; 1 par défaut */
-  VF: { etoiles: 2, "mangrove-nuit": 2 },
+  VF: { lagon: 2, atlantide: 2, zen: 2, abysses: 2, recif: 2, etoiles: 2, "mangrove-nuit": 2 },
   B: {},
   cur: null,
   src: null,
@@ -33,8 +33,32 @@ var aqMT = {
   Z: {},
   P: {},
   /* niveau de chaque musique enregistrée : même force que les musiques des jeux (polaire : moyenne des autres) */
-  NV: { lagon: 0.42, atlantide: 0.45, zen: 0.62, abysses: 0.63, recif: 0.45, etoiles: 0.6, "etoiles-nuit": 0.6, mangrove: 0.6, "mangrove-nuit": 0.6, polaire: 0.52 },
-  NUIT: { etoiles: "etoiles-nuit", mangrove: "mangrove-nuit" },
+  NV: {
+    lagon: 0.6,
+    "lagon-nuit": 0.6,
+    atlantide: 0.6,
+    "atlantide-nuit": 0.6,
+    zen: 0.6,
+    "zen-nuit": 0.6,
+    abysses: 0.6,
+    "abysses-nuit": 0.6,
+    recif: 0.6,
+    "recif-nuit": 0.6,
+    etoiles: 0.6,
+    "etoiles-nuit": 0.6,
+    mangrove: 0.6,
+    "mangrove-nuit": 0.6,
+    polaire: 0.52,
+  },
+  NUIT: {
+    lagon: "lagon-nuit",
+    atlantide: "atlantide-nuit",
+    zen: "zen-nuit",
+    abysses: "abysses-nuit",
+    recif: "recif-nuit",
+    etoiles: "etoiles-nuit",
+    mangrove: "mangrove-nuit",
+  },
   PACK: { polaire: "polaire" },
   natif() {
     return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
@@ -116,16 +140,17 @@ var aqMT = {
     if (!this.permis(id)) return null;
     const u = this.url(id),
       natif = this.natif() && !this.PACK[id];
+    let c = null;
     try {
-      let r = null,
-        c = null;
+      let r = null;
       if (!natif && window.caches) {
         try {
           c = await caches.open("aq-musique-1");
           r = await c.match(u);
         } catch (e) {}
       }
-      if (!r) {
+      const neuf = !r;
+      if (neuf) {
         let h = {};
         if (this.PACK[id]) {
           const j = window.fbShop && fbShop.jeton && (await fbShop.jeton());
@@ -134,14 +159,41 @@ var aqMT = {
         }
         r = await fetch(u, { headers: h });
         if (!r.ok) throw 0;
-        c && c.put(u, r.clone()).catch(() => {});
-        /* musique remplacée : l'ancien fichier quitte le cache */
-        if (c && this.VF[id]) for (let v = 1; v < this.VF[id]; v++) c.delete("musiques/aquarium/" + id + ".ogg?v=" + v).catch(() => {});
       }
+      /* musique remplacée : l'ancien fichier quitte le cache, une fois le nouveau reçu en entier */
+      c &&
+        (neuf ? c.put(u, r.clone()) : Promise.resolve())
+          .then(() => Promise.all(this.anciens(id).map((x) => c.delete(x))))
+          .catch(() => {});
       return (this.Z[id] = await r.arrayBuffer());
     } catch (e) {
+      /* pas de réseau et le nouveau pas encore reçu : l'ancien, gardé jusque-là, joue encore */
+      try {
+        for (const x of c ? this.anciens(id) : []) {
+          const r = await c.match(x);
+          if (r) return await r.arrayBuffer();
+        }
+      } catch (e) {}
       return null;
     }
+  },
+  /* adresses des versions remplacées d'une musique, la plus récente d'abord */
+  anciens(id) {
+    const L = [];
+    for (let v = (this.PACK[id] ? 1 : this.VF[id] || this.V) - 1; v > 0; v--) L.push("musiques/aquarium/" + id + ".ogg?v=" + v);
+    return L;
+  },
+  /* sur le web, une musique remplacée encore gardée (celle du jour, chez qui n'ouvre que la nuit) : la nouvelle arrive, l'ancienne s'en va */
+  async renouveler() {
+    if (this.natif() || !window.caches) return;
+    try {
+      const c = await caches.open("aq-musique-1");
+      for (const id of Object.keys(this.VF)) {
+        if (this.Z[id] || !(await c.match(this.anciens(id)[0]))) continue;
+        await this.octets(id);
+        delete this.Z[id];
+      }
+    } catch (e) {}
   },
   /* précharge (sans décoder) les musiques des autres aquariums, une par une, au calme */
   precharger() {
@@ -149,8 +201,9 @@ var aqMT = {
     this.pre = 1;
     const L = ["lagon", "atlantide", "zen", "abysses", "recif", "etoiles", "mangrove", "polaire"].map((m) => this.morceau(m));
     const un = (i) =>
-      i < L.length &&
-      setTimeout(() => (this.permis(L[i]) ? this.octets(L[i]) : Promise.resolve()).then(() => un(i + 1)), 400);
+      i < L.length
+        ? setTimeout(() => (this.permis(L[i]) ? this.octets(L[i]) : Promise.resolve()).then(() => un(i + 1)), 400)
+        : this.renouveler();
     setTimeout(() => un(0), 3000);
   },
   sortie() {
