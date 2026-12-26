@@ -38714,6 +38714,7 @@ Object.assign(LANGUES.en.mots, {
   "Les achats arrivent bientôt ✦": "Purchases are coming soon ✦",
   "Connecte-toi à ton compte (Réglages) pour acheter des bulles.": "Sign in to your account (Settings) to buy bubbles.",
   "Le paiement n’a pas pu démarrer. Réessaie dans un instant.": "The payment couldn’t start. Try again in a moment.",
+  "Atlantide : un décor caché derrière la grande arche revient bien en vue, et l’arche passe derrière lui pendant que tu le places. Les algues du paysage tiennent maintenant à leurs colonnes.": "Atlantis: a decoration hidden behind the big arch comes back into plain sight, and the arch stays behind it while you place it. The seaweed in the scenery now clings to its columns.",
   "Atlantide : un décor qu’on vient de poser n’est plus caché derrière la grande arche. Ceux qui étaient restés cachés sont maintenant bien en vue.": "Atlantis: a decoration you just placed is no longer hidden behind the big arch. Those that had stayed hidden are now in plain sight.",
   "Carcaché : les cartes des adversaires ont retrouvé leur taille et leur place, sans cacher la pioche ni la défausse.": "Cardhide: your opponents’ cards are back to their proper size and place, and no longer hide the draw and discard piles.",
   "Un achat payé qui tarde à arriver est maintenant livré tout seul, et Calmos te dit pourquoi il attend.": "A paid purchase that takes a while is now delivered on its own, and Calmos tells you why it’s waiting.",
@@ -127980,7 +127981,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2155 · gs1408";
+const APPV = "v2156 · gs1409";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -205779,6 +205780,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-26", "f", "🌿", "Atlantide : un décor caché derrière la grande arche revient bien en vue, et l’arche passe derrière lui pendant que tu le places. Les algues du paysage tiennent maintenant à leurs colonnes.", "Aquariums"],
     ["2026-12-26", "f", "⚓", "Atlantide : un décor qu’on vient de poser n’est plus caché derrière la grande arche. Ceux qui étaient restés cachés sont maintenant bien en vue.", "Aquariums"],
     ["2026-12-26", "c", "🎄", "Boutique de l’aquarium : les 9 décorations et les 2 poissons de l’histoire de Noël s’achètent tout de suite avec des bulles, dans Spéciaux. Plus besoin d’avancer dans l’histoire.", "Aquariums"],
     ["2026-12-26", "c", "☁️", "Pêche, Mer de nuages : l’ombre des épiques est mauve, celle du légendaire prend ses propres couleurs, et les coffres sont plus difficiles à remonter."],
@@ -240094,7 +240096,7 @@ window.AQECRAN = (() => {
           if (c < 0)
             [
               [0.34, 0.8],
-              [0.62, 1],
+              [0.56, 1],
             ].forEach(([s, k]) => {
               const [x, y, h, w] = P(s, c);
               S.algue(g, r, x, y - h, w * 2 * k, w * 1.2, 0.1);
@@ -240114,7 +240116,7 @@ window.AQECRAN = (() => {
               (q) => K.patine(q, r, x - w, y - h, x + w, y, 0.12, 1.4),
               [x - w * 1.2, y - h - w, x + w * 1.2, y + w * 0.4],
             );
-            S.algue(g, r, x, y - h + 4, 26, w, 0.12);
+            S.algue(g, r, x, y - h + (h < 0.4 * H ? w * 0.87 : 4), 26, w, 0.12); /* colonne cassée : son haut est plus bas */
             K.dune(g, x, y + 1, w * 1.2, w * 0.3, mx(sb, C.loin, 0.12), mx(sb2, C.loin, 0.12));
           });
         /* une colonne entière couchée en travers, à droite */
@@ -240150,14 +240152,16 @@ window.AQECRAN = (() => {
           },
         );
         [
-          [-0.02, 0.2, 52],
-          [0.0, 0.43, 30],
+          [-0.045, 0.2, 52],
+          [-0.045, 0.43, 30],
         ].forEach(([x, y, L]) => {
           S.mousse(g, r, g0 + x * W, y * H, 34 * u, 7 * u);
           S.algue(g, r, g0 + x * W, y * H + 3 * u, L * u, 58 * u);
         });
-        S.mousse(g, r, g1 + (1.02 - 1) * W, 0.358 * H, 34 * u, 7 * u);
-        S.algue(g, r, g1 + (1.0 - 1) * W, 0.36 * H, 46 * u, 52 * u);
+        /* sur le haut cassé de la colonne de droite (avant : à une hauteur fixe, les algues flottaient dans le vide) */
+        const hd = b - 0.3 * H + 78 * u * 0.84;
+        S.mousse(g, r, g1 + 0.05 * W, hd, 34 * u, 7 * u);
+        S.algue(g, r, g1 + 0.05 * W, hd + 2 * u, 46 * u, 52 * u);
         S.mousse(g, r, g0 + 0.01 * W, b - 12 * u, 40 * u, 12 * u);
         S.mousse(g, r, g1 + (0.99 - 1) * W, b - 11 * u, 42 * u, 11 * u);
         S.blocs(g, r, g0 + 0.17 * W, b, 2, 0.95);
@@ -244424,6 +244428,8 @@ const AQ3 = (() => {
     });
     emoUpd(dt);
     haloUpd();
+    /* pendant qu'on place un décor, l'arche passe derrière lui : on voit ce qu'on déplace */
+    arche && (arche.f.visible = !((typeof aqEd !== "undefined" && aqEd) || (window.AQDD && AQDD.tient())));
     anim && archeUpd(dt);
     K.vieUpd(dt, anim);
     const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);
@@ -278156,11 +278162,11 @@ body.calm #aqdd {
 })();
 </script><script id="aqplj">/* Place libre dans l'Atlantide (v2154, signalé : « J'ai posé une ancre dans l'aquarium mais je ne la vois pas ») : la grande
    arche 3D est dessinée devant les décors. Un décor encore à sa place d'origine et caché par elle va tout seul à l'endroit
-   dégagé le plus proche, sur le sable. Un décor déplacé par le joueur ne bouge jamais.
+   dégagé le plus proche, sur le sable. Un décor déplacé par le joueur ne bouge que s'il est presque invisible (CACHE).
    AQ3.arche() (scene-3d.js) = contour de l'arche en % du bassin ; AQ3.surArche = appelé quand elle est posée. */
 (() => {
   if (typeof AQ3 === "undefined" || typeof dpos !== "function" || typeof aquaRefresh !== "function") return;
-  const N = 12;
+  const N = 12, CACHE = 0.5;
   /* parties pleines de l'arche (en % de sa toile, un peu élargies : elle glisse un peu quand la vue bouge) */
   const PLEIN = [[4, 0, 96, 27], [7, 24, 36, 100], [64, 24, 93, 100]];
   /* part du décor cachée (0 à 1) ; A = [[x, b] haut gauche, haut droit, bas gauche, bas droit] */
@@ -278198,14 +278204,15 @@ body.calm #aqdd {
     const haut = 26 / aqTl()[1]; /* reste sur le sable */
     let ch = 0;
     L.forEach((D) => {
-      if (!D.base || D.t.fix || D.t.k || D.t.id.split("#")[0] === "arche" || D.b > haut) return;
+      if (D.t.fix || D.t.k || D.t.id.split("#")[0] === "arche") return;
       const c0 = cache(D.x, D.b, D.w, D.h);
-      if (c0 < 0.12) return;
+      if (c0 < (D.base ? 0.12 : CACHE)) return;
+      const b0 = Math.min(haut, Math.max(D.b, dpos(D.t, { p: {} }).b));
       let best = null;
-      for (let b = D.b; b <= haut; b += 2.5)
+      for (let b = b0; b <= haut; b += 2.5)
         for (let x = 5; x <= 95 - D.w; x += 1.5) {
           const R = { x, b, w: D.w, h: D.h }, c = cache(x, b, D.w, D.h);
-          let s = 10 * c + 0.012 * Math.abs(x - D.x) + 0.02 * (b - D.b);
+          let s = 10 * c + 0.012 * Math.abs(x - D.x) + 0.02 * Math.abs(b - D.b);
           L.forEach((q) => q !== D && (s += 1.5 * commun(R, q)));
           if (c < c0 - 0.05 && (!best || s < best.s)) best = { s, x, b };
         }

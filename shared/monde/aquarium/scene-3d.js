@@ -2731,6 +2731,8 @@ const AQ3 = (() => {
     });
     emoUpd(dt);
     haloUpd();
+    /* pendant qu'on place un décor, l'arche passe derrière lui : on voit ce qu'on déplace */
+    arche && (arche.f.visible = !((typeof aqEd !== "undefined" && aqEd) || (window.AQDD && AQDD.tient())));
     anim && archeUpd(dt);
     K.vieUpd(dt, anim);
     const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);

@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-26", "f", "🌿", "Atlantide : un décor caché derrière la grande arche revient bien en vue, et l’arche passe derrière lui pendant que tu le places. Les algues du paysage tiennent maintenant à leurs colonnes.", "Aquariums"],
     ["2026-12-26", "f", "⚓", "Atlantide : un décor qu’on vient de poser n’est plus caché derrière la grande arche. Ceux qui étaient restés cachés sont maintenant bien en vue.", "Aquariums"],
     ["2026-12-26", "c", "🎄", "Boutique de l’aquarium : les 9 décorations et les 2 poissons de l’histoire de Noël s’achètent tout de suite avec des bulles, dans Spéciaux. Plus besoin d’avancer dans l’histoire.", "Aquariums"],
     ["2026-12-26", "c", "☁️", "Pêche, Mer de nuages : l’ombre des épiques est mauve, celle du légendaire prend ses propres couleurs, et les coffres sont plus difficiles à remonter."],

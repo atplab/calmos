@@ -900,7 +900,7 @@
           if (c < 0)
             [
               [0.34, 0.8],
-              [0.62, 1],
+              [0.56, 1],
             ].forEach(([s, k]) => {
               const [x, y, h, w] = P(s, c);
               S.algue(g, r, x, y - h, w * 2 * k, w * 1.2, 0.1);
@@ -920,7 +920,7 @@
               (q) => K.patine(q, r, x - w, y - h, x + w, y, 0.12, 1.4),
               [x - w * 1.2, y - h - w, x + w * 1.2, y + w * 0.4],
             );
-            S.algue(g, r, x, y - h + 4, 26, w, 0.12);
+            S.algue(g, r, x, y - h + (h < 0.4 * H ? w * 0.87 : 4), 26, w, 0.12); /* colonne cassée : son haut est plus bas */
             K.dune(g, x, y + 1, w * 1.2, w * 0.3, mx(sb, C.loin, 0.12), mx(sb2, C.loin, 0.12));
           });
         /* une colonne entière couchée en travers, à droite */
@@ -956,14 +956,16 @@
           },
         );
         [
-          [-0.02, 0.2, 52],
-          [0.0, 0.43, 30],
+          [-0.045, 0.2, 52],
+          [-0.045, 0.43, 30],
         ].forEach(([x, y, L]) => {
           S.mousse(g, r, g0 + x * W, y * H, 34 * u, 7 * u);
           S.algue(g, r, g0 + x * W, y * H + 3 * u, L * u, 58 * u);
         });
-        S.mousse(g, r, g1 + (1.02 - 1) * W, 0.358 * H, 34 * u, 7 * u);
-        S.algue(g, r, g1 + (1.0 - 1) * W, 0.36 * H, 46 * u, 52 * u);
+        /* sur le haut cassé de la colonne de droite (avant : à une hauteur fixe, les algues flottaient dans le vide) */
+        const hd = b - 0.3 * H + 78 * u * 0.84;
+        S.mousse(g, r, g1 + 0.05 * W, hd, 34 * u, 7 * u);
+        S.algue(g, r, g1 + 0.05 * W, hd + 2 * u, 46 * u, 52 * u);
         S.mousse(g, r, g0 + 0.01 * W, b - 12 * u, 40 * u, 12 * u);
         S.mousse(g, r, g1 + (0.99 - 1) * W, b - 11 * u, 42 * u, 11 * u);
         S.blocs(g, r, g0 + 0.17 * W, b, 2, 0.95);

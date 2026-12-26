@@ -1,10 +1,10 @@
 /* Place libre dans l'Atlantide (v2154, signalé : « J'ai posé une ancre dans l'aquarium mais je ne la vois pas ») : la grande
    arche 3D est dessinée devant les décors. Un décor encore à sa place d'origine et caché par elle va tout seul à l'endroit
-   dégagé le plus proche, sur le sable. Un décor déplacé par le joueur ne bouge jamais.
+   dégagé le plus proche, sur le sable. Un décor déplacé par le joueur ne bouge que s'il est presque invisible (CACHE).
    AQ3.arche() (scene-3d.js) = contour de l'arche en % du bassin ; AQ3.surArche = appelé quand elle est posée. */
 (() => {
   if (typeof AQ3 === "undefined" || typeof dpos !== "function" || typeof aquaRefresh !== "function") return;
-  const N = 12;
+  const N = 12, CACHE = 0.5;
   /* parties pleines de l'arche (en % de sa toile, un peu élargies : elle glisse un peu quand la vue bouge) */
   const PLEIN = [[4, 0, 96, 27], [7, 24, 36, 100], [64, 24, 93, 100]];
   /* part du décor cachée (0 à 1) ; A = [[x, b] haut gauche, haut droit, bas gauche, bas droit] */
@@ -42,14 +42,15 @@
     const haut = 26 / aqTl()[1]; /* reste sur le sable */
     let ch = 0;
     L.forEach((D) => {
-      if (!D.base || D.t.fix || D.t.k || D.t.id.split("#")[0] === "arche" || D.b > haut) return;
+      if (D.t.fix || D.t.k || D.t.id.split("#")[0] === "arche") return;
       const c0 = cache(D.x, D.b, D.w, D.h);
-      if (c0 < 0.12) return;
+      if (c0 < (D.base ? 0.12 : CACHE)) return;
+      const b0 = Math.min(haut, Math.max(D.b, dpos(D.t, { p: {} }).b));
       let best = null;
-      for (let b = D.b; b <= haut; b += 2.5)
+      for (let b = b0; b <= haut; b += 2.5)
         for (let x = 5; x <= 95 - D.w; x += 1.5) {
           const R = { x, b, w: D.w, h: D.h }, c = cache(x, b, D.w, D.h);
-          let s = 10 * c + 0.012 * Math.abs(x - D.x) + 0.02 * (b - D.b);
+          let s = 10 * c + 0.012 * Math.abs(x - D.x) + 0.02 * Math.abs(b - D.b);
           L.forEach((q) => q !== D && (s += 1.5 * commun(R, q)));
           if (c < c0 - 0.05 && (!best || s < best.s)) best = { s, x, b };
         }
