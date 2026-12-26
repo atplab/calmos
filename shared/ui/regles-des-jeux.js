@@ -546,12 +546,12 @@
         ["swipe", "Glisse", "Il monte tout seul. Quand il tire, donne un petit coup de doigt dans le sens des flèches, n’importe où sur l’écran."],
         ["target", "Garde tes plumes", "Une erreur fait s’envoler une plume du fil. Sans plume, le fil lâche, mais l’ombre reste là pour réessayer."],
         ["star", "Rares et épiques", "Plus il est rare, plus les flèches se suivent vite. Les épiques font des feintes : attends la flèche dorée."],
-        ["find", "Almanach et doublons", "Une nouvelle espèce entre dans ton almanach pour toujours. Les doublons vont dans ton panier, à vendre contre des bulles."],
+        ["find", "Almanach et doublons", "Une nouvelle espèce entre dans ton almanach pour toujours. Tes prises vont dans ton panier, à vendre contre des bulles."],
       ],
       t: "Le légendaire et les coffres ne se décrochent jamais, mais ils font des feintes et redescendent à chaque erreur.",
     },
     peche: {
-      g: "Pêcher, remplir ton almanach et vendre tes doublons.",
+      g: "Pêcher, remplir ton almanach et vendre tes prises.",
       s: [
         ["rod", "Lance", "Touche le lac pour lancer ta ligne, puis attends que le flotteur plonge."],
         ["tap", "Ferre", "Quand « Ça mord ! » s’affiche, touche vite pour ferrer."],
@@ -563,12 +563,12 @@
         [
           "find",
           "Almanach",
-          "Ta première prise de chaque espèce entre dans l’almanach pour toujours. Elle ne se vend pas.",
+          "Ta première prise de chaque espèce entre dans l’almanach pour toujours. Tu peux la vendre comme les autres.",
         ],
         [
           "star",
           "Doublons",
-          "Les poissons en double vont dans ton panier : vends-les contre des bulles ou offre certains à ton aquarium.",
+          "Tes prises vont dans ton panier : vends-les contre des bulles ou offre certains à ton aquarium.",
         ],
       ],
       t: "Certains poissons légendaires ne sortent qu’à certaines heures.",

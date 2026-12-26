@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-26", "c", "🎣", "Pêche : tous tes poissons se vendent, même la première prise d’une espèce.", "Pêche"],
     ["2026-12-26", "f", "📏", "Aquariums : les décorations ont leur vraie taille dès l’ouverture. Avant, elles étaient trop grandes, puis rapetissaient d’un coup.", "Aquariums"],
     ["2026-12-26", "c", "🪸", "Lagon, Atlantide, Sakura et Grand récif : les décorations prennent les couleurs de leur décor, le jour comme la nuit, et leur pied s’enfonce un peu dans le sable.", "Aquariums"],
     ["2026-12-26", "c", "🏛️", "Atlantide : l’arche, la statue, les ruines et la colonne fleurie sont maintenant dans le même marbre que le temple.", "Aquariums"],

@@ -555,7 +555,7 @@ function pePlay() {
         a = peBag(),
         s = peSn(),
         n = !s.includes(e.id);
-      n || ((a[e.id] = 1 + (0 | a[e.id])), st.set("pe:bag", a));
+      (a[e.id] = 1 + (0 | a[e.id])), st.set("pe:bag", a);
       if (n) {
         (s.push(e.id), st.set("pe:seen", s));
         try {
@@ -577,7 +577,7 @@ function pePlay() {
       } catch (x) {}
       const o = $("#peov");
       ((o.hidden = !1),
-        (o.innerHTML = `<div class="pecard pr${e.r}"><small style="color:${t.c}">${t.n}${n ? " · nouveau !" : ""}</small>${5 === e.wd && window.PENU ? PENU.prise(e) : `<div class="pefi">${fishSVG(e)}</div><h2>${e.n}</h2>`}<p>${n ? "Première prise de cette espèce : elle entre dans l’almanach (elle ne se vend pas)." : "Doublon : il va dans ton panier. Vends-le " + t.v + " 🫧" + (e.aq ? " ou offre-le à l’aquarium" : "") + "."}</p>${cm}<button class="btn" data-a="peOk">${n ? "Continuer" : "Dans le panier"}</button></div>`));
+        (o.innerHTML = `<div class="pecard pr${e.r}"><small style="color:${t.c}">${t.n}${n ? " · nouveau !" : ""}</small>${5 === e.wd && window.PENU ? PENU.prise(e) : `<div class="pefi">${fishSVG(e)}</div><h2>${e.n}</h2>`}<p>${(n ? "Nouvelle espèce dans l’almanach ! Ta prise va dans ton panier. Vends-la " : "Doublon : il va dans ton panier. Vends-le ") + t.v + " 🫧" + (e.aq ? (n ? " ou offre-la à l’aquarium" : " ou offre-le à l’aquarium") : "") + "."}</p>${cm}<button class="btn" data-a="peOk">Dans le panier</button></div>`));
     },
     // Mer de nuages (monde-nuages.js) : elle a sa propre remontée ; la prise, le coffre, le panier et l'almanach restent ceux d'ici
     NU = (window.PEPR = {
@@ -817,11 +817,11 @@ function pePlay() {
           ) +
           H(
             K,
-            "<b>4. Almanach.</b> Ta première prise de chaque espèce entre dans l’almanach pour toujours. Elle ne se vend pas.",
+            "<b>4. Almanach.</b> Ta première prise de chaque espèce entre dans l’almanach pour toujours. Tu peux la vendre comme les autres.",
           ) +
           H(
             P,
-            "<b>5. Doublons.</b> Les poissons en double vont dans ton panier : vends-les contre des bulles 🫧 ou offre certains à ton aquarium.",
+            "<b>5. Panier.</b> Tes prises vont dans ton panier : vends-les contre des bulles 🫧 ou offre certains à ton aquarium.",
           ) +
           '<button class="btn" data-a="peBagX">J’ai compris</button></div>';
       },

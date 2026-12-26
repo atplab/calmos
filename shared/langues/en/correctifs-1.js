@@ -425,6 +425,8 @@ Object.assign(LANGUES.en.mots, {
   "un beau poisson": "a beautiful fish",
   "le poisson": "the fish",
   "Première prise de cette espèce : elle entre dans l’almanach (elle ne se vend pas).": "First catch of this species: it goes into the almanac (it can’t be sold).",
+  "Nouvelle espèce dans l’almanach ! Ta prise va dans ton panier. Vends-la ": "New species in your almanac! Your catch goes into your basket. Sell it",
+  " ou offre-la à l’aquarium": " or give it to the aquarium",
   "Doublon : il va dans ton panier. Vends-le": "Duplicate: it goes into your basket. Sell it",
   "ou offre-le à l’aquarium": "or give it to the aquarium",
   "Dans le panier": "In the basket",
