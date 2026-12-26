@@ -15,7 +15,8 @@ body {
 .cnlLf {
   padding-bottom: calc(12px + var(--nb1));
 }
-/* Boule de neige : la scène s'arrête au-dessus de la barre ; la bande du bas = la neige du sol + un reflet léger de la scène */
+/* Boule de neige : la scène s'arrête au-dessus de la barre ; la bande du bas = la neige du sol.
+   Jamais de -webkit-box-reflect sur une toile de jeu : tout l'écran est recopié à chaque image (~24 i/s sur le S25, v2164) */
 .nbg,
 .nbl {
   background: linear-gradient(0deg, #cfd9f0 var(--nb1), #22235a var(--nb1));
@@ -23,5 +24,4 @@ body {
 .nbg canvas,
 .nbl canvas {
   height: calc(100% - var(--nb1));
-  -webkit-box-reflect: below 0 linear-gradient(rgba(0, 0, 0, 0.4), transparent 65%);
 }

@@ -450,3 +450,8 @@
 body.maron .sobt {
   visibility: hidden;
 }
+/* pendant que l'eau monte ou descend, les petits mouvements attendent : un seul grand mouvement à dessiner */
+#mar.vit.bouge :is(.mar-s, .kg, .kd, .mar-p, .mar-u),
+.pzon #mar.vit.bouge :is(.mar-s, .kg, .kd, .mar-p, .mar-u) {
+  animation-play-state: paused !important;
+}

@@ -93,6 +93,30 @@ const MAR = (() => {
       }
     return `<g fill="${c.om}">${o}</g><g fill="#fff" opacity="${c.de}">${e}</g><path d="${trace(h, y0, 1.2)}" fill="none" stroke="${c.bl}" stroke-width="${n1(3.2 * g)}" stroke-linejoin="round"/><g fill="${c.bl}">${b}${d}</g>`;
   };
+  /* le dessin d'une vague (des centaines de ronds d'écume) coûte cher à peindre : on en fait une image une seule fois,
+     sinon le téléphone le repeint pendant que l'eau monte et le mouvement saccade */
+  const IMG = new Map();
+  const image = (u, w, h) => {
+    if (IMG.has(u)) return IMG.get(u) || u;
+    IMG.set(u, "");
+    const i = new Image();
+    i.onload = () => {
+      const k = Math.min(2, window.devicePixelRatio || 1),
+        t = document.createElement("canvas");
+      t.width = Math.round(w * k);
+      t.height = Math.round(h * k);
+      t.getContext("2d").drawImage(i, 0, 0, t.width, t.height);
+      t.toBlob((b) => {
+        if (!b) return;
+        const v = URL.createObjectURL(b),
+          d = new Image();
+        d.src = v;
+        d.decode().then(() => IMG.set(u, v), () => {});
+      });
+    };
+    i.src = u;
+    return u;
+  };
   /* une bande de vague : une image de 384 px qui se répète, peinte une fois puis seulement déplacée */
   const bande = (k, c, H, o = {}) => {
     const h = o.h || HL[k],
@@ -110,7 +134,8 @@ const MAR = (() => {
             pointilles(h, y0, 43, 'fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="24 44 60 40 12 28" stroke-linecap="round" opacity=".22"')
           : "",
       s = `<svg xmlns="http://www.w3.org/2000/svg" width="${P}" height="${H}" viewBox="0 0 ${P} ${H}"><defs><linearGradient id="g" x1="0" y1="${y0 - 18}" x2="0" y2="${H}" gradientUnits="userSpaceOnUse">${gd}</linearGradient></defs><path d="${trace(h, y0)}V${H}H-120Z" fill="url(#g)"/>${peau}${ecume(h, y0, g, { bl: c.bl, om: k === 3 ? c.om : mel(c.om, f[1], 0.6), de: k === 3 ? 0.5 : 0.28 })}</svg>`;
-    return `<div class="mar-o o${k}" style="height:${H}px;background-image:url(&quot;data:image/svg+xml,${encodeURIComponent(s).replace(/'/g, "%27")}&quot;)"></div>`;
+    const u = image("data:image/svg+xml," + encodeURIComponent(s).replace(/'/g, "%27"), P, H);
+    return `<div class="mar-o o${k}" style="height:${H}px;background-size:${P}px ${H}px;background-image:url(&quot;${u}&quot;)"></div>`;
   };
   /* l'eau des autres fenêtres (fenetres-maree.js) : une houle plus basse, ou presque plate, et une eau vite foncée pour que
      les titres se lisent près de la surface. Le haut du dessin est 50 px au-dessus du niveau moyen. */
@@ -265,7 +290,7 @@ const MAR = (() => {
     if (calme()) return fini();
     part = !0;
     el.classList.remove("monte");
-    el.classList.add("baisse");
+    el.classList.add("baisse", "bouge");
     plusTard(fini, 380);
   }
   function ouvrir(o) {
@@ -277,7 +302,7 @@ const MAR = (() => {
       [un, ...B] = o.b;
     el = document.createElement("div");
     el.id = "mar";
-    el.className = (n ? "nuit " : "") + (calme() ? "" : "vit monte");
+    el.className = (n ? "nuit " : "") + (calme() ? "" : "vit monte bouge");
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-modal", "true");
     el.setAttribute("aria-label", "Pause");
@@ -306,12 +331,23 @@ const MAR = (() => {
     });
     document.body.appendChild(el);
     document.body.classList.add("maron");
+    const moi = el;
+    plusTard(() => !part && moi.classList.remove("bouge"), 750);
     jeu = document.querySelector("#app > *");
     const b = el.querySelector(".mar-g");
     try {
       b.focus({ preventScroll: !0 });
     } catch (e) {}
   }
+  /* les vagues sont préparées d'avance, pour que la première pause soit déjà fluide */
+  addEventListener("load", () =>
+    plusTard(() => {
+      const c = C[document.body.dataset.tx === "n" ? "n" : "d"];
+      bande(1, c, 130);
+      bande(2, c, 120);
+      bande(3, c, 112);
+    }, 2500),
+  );
   /* le jeu a quitté l'écran sans passer par la fenêtre : l'eau part avec lui */
   addEventListener("DOMContentLoaded", () => {
     const a = document.getElementById("app");
