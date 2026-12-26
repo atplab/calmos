@@ -903,7 +903,21 @@ const AQ3 = (() => {
     const x = Math.min(B.x - 1.6, 1.1);
     [arche.b, arche.f].forEach((m) => m.position.set(x, B.sy - 0.12, arche.z));
     arche.x = x;
+    A.surArche && A.surArche();
   }
+  /* coins de l'arche (haut gauche, haut droit, bas gauche, bas droit) en % du bassin, vue au repos (place-libre.js) */
+  A.arche = () => {
+    if (!arche || !tank || !tank.isConnected || !W || !H) return null;
+    const c = new T.PerspectiveCamera(fov0, W / H, 0.1, 100), tl = (window.AQVUE && AQVUE.taille()) || [1, 1], m = arche.f.position;
+    c.position.set(...CAM0);
+    c.lookAt(...VISE0);
+    c.updateMatrixWorld();
+    const P = [[-1.75, 3.5], [1.75, 3.5], [-1.75, 0], [1.75, 0]].map(([x, y]) => {
+      const p = new V3(m.x + x, m.y + y, m.z).project(c);
+      return [((p.x + tl[0]) / 2 / tl[0]) * 100, ((p.y + 1) / 2 / tl[1]) * 100];
+    });
+    return P.flat().every(Number.isFinite) ? P : null;
+  };
   /* de temps en temps, un poisson libre passe sous l'arche */
   function archeUpd(dt) {
     if (!arche || (archeT -= dt) > 0) return;
