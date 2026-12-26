@@ -234,7 +234,7 @@ function peOddsH() {
         0;
     if (!L.length) return;
     f +=
-      `<h3 class="pebkh" style="color:${r.c}">${r.n} · ${peP(0.98 * tot)}</h3>` +
+      `<h3 class="pebkh${5 === WD && "l" === r.k ? " nuor" : ""}" style="color:${r.c}">${5 === WD && "l" === r.k ? `<span>${r.n}</span>` : r.n} · ${peP(0.98 * tot)}</h3>` +
       L.map((x) => row(fishSVG(x), x.n, peP((0.98 * tot) / L.length))).join("");
   });
   return `<div class="pebag peodd"><div class="pebh"><h2>Probabilités</h2><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><p class="kzsm">${5 === WD ? "Chaque pourcentage est la chance qu’une nouvelle ombre soit ce poisson. Il en arrive une après chaque prise." : "Chaque pourcentage est la chance d’obtenir l’objet à chaque prise."}</p><h3 class="pebkh">À chaque prise</h3>${row("", "Un coffre", peP(2))}${row("", "Un poisson", peP(98))}<h3 class="pebkh">Poissons (quand ce n’est pas un coffre)${peXf() ? " · Noël 🎄" : W2 ? (2 === WD ? " · Cerisiers 🌸" : 4 === WD ? " · Cuisine 🍲" : 5 === WD ? " · Nuages ☁️" : " · Fêtes 🎉") : ""}</h3>${f}<h3 class="pebkh">Dans un coffre</h3><p class="kzsm">Ce que tu as déjà est remplacé par un poisson épique du monde (sauf les poissons légendaires, qui reviennent dans ton panier).</p>${peChestT()

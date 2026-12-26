@@ -6,7 +6,7 @@ Object.assign(LANGUES.en.mots, {
   "Touche une ombre pour lancer ta plume.": "Tap a shadow to cast your feather.", "Touche une autre ombre.": "Tap another shadow.", "Touche les nuages, plus bas.": "Tap the clouds, lower down.",
   "Il vient voir ta plume…": "It’s coming to see your feather…", "Glisse ton doigt dans le sens des flèches.": "Swipe in the direction of the arrows.", "Les flèches vont aussi vers le haut.": "The arrows can point up too.",
   "Suis le chemin, une flèche après l’autre.": "Follow the path, one arrow after another.", "Attention, il fait des feintes.": "Careful, it fakes you out.", "Le légendaire ! Ton fil ne lâchera jamais.": "The legendary! Your line will never break.",
-  "Un coffre ! Il ne se décrochera pas.": "A chest! It won’t come off the hook.", "Une feinte ! Attends la flèche dorée.": "A fake! Wait for the golden arrow.", "Une plume revient !": "A feather comes back!", "Dernière plume !": "Last feather!",
+  "Un coffre ! Il est lourd, mais ton fil ne lâchera pas.": "A chest! It’s heavy, but your line won’t break.", "Une feinte ! Attends la flèche dorée.": "A fake! Wait for the golden arrow.", "Une plume revient !": "A feather comes back!", "Dernière plume !": "Last feather!",
   "Il se dégage, mais ton fil tient bon.": "It pulls away, but your line holds.", "Dans le sens des flèches.": "In the direction of the arrows.", "Il se fatigue, continue.": "It’s getting tired, keep going.", "Un peu plus vite.": "A little faster.",
   "Une plume s’envole. Sans plume, le fil lâche.": "A feather flies off. With no feather left, the line breaks.", "Il souffle. Les chemins vont s’allonger !": "It catches its breath. The paths will get longer!",
   "Dernier effort : attention aux feintes !": "One last push: watch for fakes!", "Il a replongé. Son ombre est encore là.": "It dove back in. Its shadow is still there.",
@@ -24,7 +24,7 @@ Object.assign(LANGUES.en.mots, {
   "Garde tes plumes": "Keep your feathers", "Une erreur fait s’envoler une plume du fil. Sans plume, le fil lâche, mais l’ombre reste là pour réessayer.": "A mistake makes a feather fly off the line. With none left, the line breaks, but the shadow stays so you can try again.",
   "Rares et épiques": "Rare and epic", "Plus il est rare, plus les flèches se suivent vite. Les épiques font des feintes : attends la flèche dorée.": "The rarer it is, the faster the arrows come. Epic fish fake you out: wait for the golden arrow.",
   "Almanach et doublons": "Almanac and duplicates", "Une nouvelle espèce entre dans ton almanach pour toujours. Les doublons vont dans ton panier, à vendre contre des bulles.": "A new species goes into your almanac forever. Duplicates go into your basket, to sell for bubbles.",
-  "Le légendaire et les coffres ne se décrochent jamais : prends ton temps.": "The legendary and the chests never come off the hook: take your time.",
+  "Le légendaire et les coffres ne se décrochent jamais, mais ils font des feintes et redescendent à chaque erreur.": "The legendary and the chests never come off the hook, but they fake you out and slip back down at every mistake.",
   /* --- le Dragon nébuleux, à l'aquarium --- */
   "Le dragon géant du ciel : corps de nuit étoilée, crinière d’aurore, ventre de nuages. Quand il passe, les nuages s’écartent et le ciel change de couleur derrière lui.": "The giant dragon of the sky: a body of starry night, a mane of dawn, a belly of clouds. When it passes, the clouds part and the sky changes color behind it.",
   /* --- les poissons inventés --- */

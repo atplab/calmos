@@ -3,6 +3,7 @@
 //   2. « Glisser » : il monte tout seul ; quand il tire, un petit coup de doigt dans le sens des flèches (souris et flèches du clavier aussi).
 // La difficulté vient de la rareté (DEFI) : plus de flèches à la suite, plus vite, des feintes pour les épiques. Une erreur fait
 // s'envoler une plume du fil ; sans plume, il lâche et l'ombre reste là pour retenter. Le légendaire et le coffre ne se perdent jamais.
+// Ombres : épiques mauves, légendaire aux couleurs de son dessin (fondu), coffre bronze, les autres bleues.
 // L'écran, la prise, le panier, l'almanach et les coffres sont ceux de jeu.js : PEPR.prise(poisson). Ici : le décor et la remontée,
 // dans un seul canevas posé dans #pesc. Dessins : poissons-nuages.js (PENUD). Musique : musique-nuages.js. Tutoriel : à la fin.
 // Sauvegarde : pe:nu = les 7 ombres à l'écran (sortir et revenir ne les rejoue pas), pe:nuh = ce que le joueur a déjà appris.
@@ -48,6 +49,9 @@
     const l = e.l * E.u * 1.3225;
     return image(e.svg, l, l * e.asp);
   };
+  /* les éclats : mauves pour les épiques, aux couleurs du dragon pour le légendaire */
+  const ECLAT = { e: ["#d9a6ff", "#b56cf0"], l: ["#ffc65c", "#ff9d7a", "#ff9ccb", "#7fe3d4", "#b79bff"] },
+    eclat = (r) => (ECLAT[r] ? ECLAT[r][Math.floor(Math.random() * ECLAT[r].length)] : "#ffe9a0");
   /* k : l'ombre n'a pas besoin de toute la finesse du dessin */
   const teinte = (o, couleur, k = 1) => {
     const c = toile(o.c.width * k, o.c.height * k),
@@ -57,6 +61,28 @@
     x.fillStyle = couleur;
     x.fillRect(0, 0, c.width, c.height);
     return { l: o.l, h: o.h, c };
+  };
+  /* l'ombre du légendaire : son propre dessin, réduit à quelques points puis agrandi ; il n'en reste que ses couleurs, fondues */
+  const fondu = (o, base, k = 1) => {
+    const s = teinte(o, base, k),
+      x = s.c.getContext("2d"),
+      p = toile(20, 20 * (o.c.height / o.c.width)),
+      q = p.getContext("2d");
+    q.imageSmoothingQuality = "high";
+    q.drawImage(o.c, 0, 0, p.width, p.height);
+    /* multipliées par elles-mêmes, les couleurs s'avivent ; le ventre blanc devient lilas, sinon il se perdrait dans les nuages */
+    const v = toile(p.width, p.height);
+    v.getContext("2d").drawImage(p, 0, 0);
+    q.globalCompositeOperation = "multiply";
+    q.drawImage(v, 0, 0);
+    q.globalCompositeOperation = "source-atop";
+    q.fillStyle = "rgba(150,110,235,.12)";
+    q.fillRect(0, 0, p.width, p.height);
+    x.imageSmoothingQuality = "high";
+    x.globalCompositeOperation = "source-atop";
+    x.globalAlpha = 0.88;
+    x.drawImage(p, 0, 0, s.c.width, s.c.height);
+    return s;
   };
   function halo(r, stops) {
     const k = 1,
@@ -557,7 +583,7 @@
       }
       if (im.c)
         N.o[e.id] = film(
-          teinte(im, e.r === "l" ? "#2a3490" : e.r === "e" || e.coffre ? "#b9782c" : "#5560ae", 0.6),
+          e.r === "l" ? fondu(im, "#5a3fc0", 0.6) : teinte(im, e.r === "e" ? "#a02fc4" : e.coffre ? "#b9782c" : "#5560ae", 0.6),
           e.droit ? 0.5 : e.coffre ? 0.25 : 1.3,
         );
     }));
@@ -1104,9 +1130,9 @@
       });
       return;
     }
-    joue(S.o[e.id], f.x, f.y, { s: taille(f, s), rot: b ? b.rot : 0, sens: e.droit ? 1 : f.sens, ph: f.ph, a: f.vu ? 0.72 : 0.5, sy: 0.74 });
+    joue(S.o[e.id], f.x, f.y, { s: taille(f, s), rot: b ? b.rot : 0, sens: e.droit ? 1 : f.sens, ph: f.ph, a: (f.vu ? 0.72 : 0.5) + (e.r === "l" ? 0.22 : 0), sy: 0.74 });
     if ((e.r === "l" || e.r === "e") && Math.sin(f.ph * 0.3) > 0.7)
-      souffle(1, f.x, f.y, { f: "etoile", c: "#ffe9a0", r: 4 * s, v: 12, d: 0.8, dx: 16 * u });
+      souffle(1, f.x, f.y, { f: "etoile", c: eclat(e.r), r: 4 * s, v: 12, d: 0.8, dx: 16 * u });
     if (f.at > 0) {
       const k = Math.min(1, (0.9 - f.at) * 6);
       cx.globalAlpha = Math.min(1, f.at * 4);
@@ -1182,6 +1208,8 @@
       { t: 58, pause: [0.65, 1.05], temps: 0.74, sens: "gdhb", suite: [0.2, 0.42, 0.38], elan: 0.02, recul: 0.03 },
       { t: 58, pause: [0.65, 1.05], temps: 0.7, sens: "gdhb", suite: [0.28, 0.4, 0.32], elan: 0.02, recul: 0.03, feinte: 0.4 },
     ],
+    /* le coffre : un cran au-dessus des épiques, et une erreur le fait bien redescendre ; il ne se perd jamais */
+    coffre: [{ t: 38, pause: [0.65, 1.05], temps: 0.66, sens: "gdhb", suite: [0.2, 0.42, 0.38], elan: 0.028, recul: 0.07, feinte: 0.42 }],
   };
   const PLUMES = { c: 5, u: 4, r: 3, e: 3, l: 0 };
   const MOT = {
@@ -1219,7 +1247,7 @@
       vv: 0,
       oy: 0,
       toy: 0,
-      D: DEFI[r],
+      D: DEFI[f.e.coffre ? "coffre" : r],
       k: 0,
       c: borne(f.x, 60 * u, E.W - 60 * u),
       mode: "monte",
@@ -1241,7 +1269,7 @@
     L = null;
     G = null;
     hint.aide = 0;
-    dis(f.e.coffre ? "Un coffre ! Il ne se décrochera pas." : !hint.suit ? MOT.c : MOT[r]);
+    dis(f.e.coffre ? "Un coffre ! Il est lourd, mais ton fil ne lâchera pas." : !hint.suit ? MOT.c : MOT[r]);
     pris.dit = E.t;
   }
   const parle = (t, d = 2.2) => {
@@ -1530,7 +1558,8 @@
       hint.lance = 1;
       echecs = 0;
       const e = P.f.e;
-      souffle(e.r === "l" ? 34 : 14, P.x, P.y, { f: "etoile", c: "#ffe9a0", r: 8, v: e.r === "l" ? 170 : 110, d: 0.9 });
+      for (let i = 0, n = e.r === "l" ? 34 : 14; i < n; i++)
+        souffle(1, P.x, P.y, { f: "etoile", c: eclat(e.r), r: 8, v: e.r === "l" ? 170 : 110, d: 0.9 });
       [77, 81, 84, 89].concat(e.r === "l" ? [93, 96, 101] : []).forEach((m, i) => note(m, 0.08, "harpe", i * 0.09));
       pris = null;
       etat = "chasse";

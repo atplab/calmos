@@ -45714,7 +45714,7 @@ Object.assign(LANGUES.en.mots, {
   "Touche une ombre pour lancer ta plume.": "Tap a shadow to cast your feather.", "Touche une autre ombre.": "Tap another shadow.", "Touche les nuages, plus bas.": "Tap the clouds, lower down.",
   "Il vient voir ta plume…": "It’s coming to see your feather…", "Glisse ton doigt dans le sens des flèches.": "Swipe in the direction of the arrows.", "Les flèches vont aussi vers le haut.": "The arrows can point up too.",
   "Suis le chemin, une flèche après l’autre.": "Follow the path, one arrow after another.", "Attention, il fait des feintes.": "Careful, it fakes you out.", "Le légendaire ! Ton fil ne lâchera jamais.": "The legendary! Your line will never break.",
-  "Un coffre ! Il ne se décrochera pas.": "A chest! It won’t come off the hook.", "Une feinte ! Attends la flèche dorée.": "A fake! Wait for the golden arrow.", "Une plume revient !": "A feather comes back!", "Dernière plume !": "Last feather!",
+  "Un coffre ! Il est lourd, mais ton fil ne lâchera pas.": "A chest! It’s heavy, but your line won’t break.", "Une feinte ! Attends la flèche dorée.": "A fake! Wait for the golden arrow.", "Une plume revient !": "A feather comes back!", "Dernière plume !": "Last feather!",
   "Il se dégage, mais ton fil tient bon.": "It pulls away, but your line holds.", "Dans le sens des flèches.": "In the direction of the arrows.", "Il se fatigue, continue.": "It’s getting tired, keep going.", "Un peu plus vite.": "A little faster.",
   "Une plume s’envole. Sans plume, le fil lâche.": "A feather flies off. With no feather left, the line breaks.", "Il souffle. Les chemins vont s’allonger !": "It catches its breath. The paths will get longer!",
   "Dernier effort : attention aux feintes !": "One last push: watch for fakes!", "Il a replongé. Son ombre est encore là.": "It dove back in. Its shadow is still there.",
@@ -45732,7 +45732,7 @@ Object.assign(LANGUES.en.mots, {
   "Garde tes plumes": "Keep your feathers", "Une erreur fait s’envoler une plume du fil. Sans plume, le fil lâche, mais l’ombre reste là pour réessayer.": "A mistake makes a feather fly off the line. With none left, the line breaks, but the shadow stays so you can try again.",
   "Rares et épiques": "Rare and epic", "Plus il est rare, plus les flèches se suivent vite. Les épiques font des feintes : attends la flèche dorée.": "The rarer it is, the faster the arrows come. Epic fish fake you out: wait for the golden arrow.",
   "Almanach et doublons": "Almanac and duplicates", "Une nouvelle espèce entre dans ton almanach pour toujours. Les doublons vont dans ton panier, à vendre contre des bulles.": "A new species goes into your almanac forever. Duplicates go into your basket, to sell for bubbles.",
-  "Le légendaire et les coffres ne se décrochent jamais : prends ton temps.": "The legendary and the chests never come off the hook: take your time.",
+  "Le légendaire et les coffres ne se décrochent jamais, mais ils font des feintes et redescendent à chaque erreur.": "The legendary and the chests never come off the hook, but they fake you out and slip back down at every mistake.",
   /* --- le Dragon nébuleux, à l'aquarium --- */
   "Le dragon géant du ciel : corps de nuit étoilée, crinière d’aurore, ventre de nuages. Quand il passe, les nuages s’écartent et le ciel change de couleur derrière lui.": "The giant dragon of the sky: a body of starry night, a mane of dawn, a belly of clouds. When it passes, the clouds part and the sky changes color behind it.",
   /* --- les poissons inventés --- */
@@ -112714,8 +112714,8 @@ function pePlay() {
           got = A.filter((f) => t.includes(f.id)).length,
           pc = A.length ? Math.round((100 * got) / A.length) : 0,
           ok = (g) => ("ok" === S.f ? g : "no" === S.f ? !g : !0),
-          card = (g, sv, nm, c) =>
-            `<div class="pebki${g ? "" : " no"}"${g ? ` style="box-shadow:inset 0 0 0 1.5px ${c}"` : ""}><span>${sv}</span><small>${g ? nm : "???"}</small></div>`;
+          card = (g, sv, nm, c, or) =>
+            `<div class="pebki${g ? "" : " no"}${g && or ? " nuor" : ""}"${g ? ` style="box-shadow:inset 0 0 0 1.5px ${c}"` : ""}><span>${sv}</span><small>${g ? nm : "???"}</small></div>`;
         let h = "";
         PER.forEach((r) => {
           if (S.r && S.r !== r.k) return;
@@ -112724,9 +112724,9 @@ function pePlay() {
           const g = L.filter((f) => t.includes(f.id)).length,
             V = L.filter((f) => ok(t.includes(f.id)));
           h +=
-            `<h3 class="pebkh" style="color:${r.c}">${r.n} <small>${g}/${L.length}</small><em>${r.v} 🫧</em></h3>` +
+            `<h3 class="pebkh${5 === S.w && "l" === r.k ? " nuor" : ""}" style="color:${r.c}">${5 === S.w && "l" === r.k ? `<span>${r.n}</span>` : r.n} <small>${g}/${L.length}</small><em>${r.v} 🫧</em></h3>` +
             (V.length
-              ? `<div class="pebkg${5 === S.w ? " nu" : ""}">${V.map((f) => (f.noms && window.PENU ? PENU.trio(f, t.includes(f.id), r.c) : card(t.includes(f.id), fishSVG(f), f.n + (f.lat ? `<i>${f.lat}</i>` : ""), r.c))).join("")}</div>`
+              ? `<div class="pebkg${5 === S.w ? " nu" : ""}">${V.map((f) => (f.noms && window.PENU ? PENU.trio(f, t.includes(f.id), r.c) : card(t.includes(f.id), fishSVG(f), f.n + (f.lat ? `<i>${f.lat}</i>` : ""), r.c, 5 === S.w && "l" === r.k))).join("")}</div>`
               : '<p class="kzsm">Rien ici avec ce filtre.</p>');
         });
         if (1 === S.w && !S.r) {
@@ -112858,7 +112858,7 @@ function pePlay() {
           const a = peR(e.r),
             n = t[e.id],
             sl = n - (LK[e.id] ? 1 : 0);
-          return `<div class="pebr"><span class="pebf">${fishSVG(e)}</span><span class="pebt2"><b>${e.n} × ${n}</b><small style="color:${a.c}">${a.n} · ${a.v} 🫧 pièce</small></span><span class="pebb">${sl > 0 ? `<button class="sb" data-a="peSell" data-v="${e.id}">Vendre · ${sl * a.v} 🫧</button>` : `<small class="pebk1">Nouvelle espèce : gardée</small>`}${e.aq ? `<button class="sb buy" data-a="peAq" data-v="${e.id}"${s.f[e.id] ? " disabled" : ""}>${s.f[e.id] ? "Déjà à l’aquarium" : "Aquarium"}</button>` : ""}</span></div>`;
+          return `<div class="pebr"><span class="pebf">${fishSVG(e)}</span><span class="pebt2"><b>${e.n} × ${n}</b><small style="color:${a.c}">${5 === e.wd && "l" === e.r ? `<span class="nuort">${a.n}</span>` : a.n} · ${a.v} 🫧 pièce</small></span><span class="pebb">${sl > 0 ? `<button class="sb" data-a="peSell" data-v="${e.id}">Vendre · ${sl * a.v} 🫧</button>` : `<small class="pebk1">Nouvelle espèce : gardée</small>`}${e.aq ? `<button class="sb buy" data-a="peAq" data-v="${e.id}"${s.f[e.id] ? " disabled" : ""}>${s.f[e.id] ? "Déjà à l’aquarium" : "Aquarium"}</button>` : ""}</span></div>`;
         })
         .join(""),
       o = PEF.filter((e) => "l" !== e.r).reduce(
@@ -127995,7 +127995,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2151 · gs1404";
+const APPV = "v2152 · gs1405";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -172760,7 +172760,7 @@ const coupsSet = (n) => {
         ["star", "Rares et épiques", "Plus il est rare, plus les flèches se suivent vite. Les épiques font des feintes : attends la flèche dorée."],
         ["find", "Almanach et doublons", "Une nouvelle espèce entre dans ton almanach pour toujours. Les doublons vont dans ton panier, à vendre contre des bulles."],
       ],
-      t: "Le légendaire et les coffres ne se décrochent jamais : prends ton temps.",
+      t: "Le légendaire et les coffres ne se décrochent jamais, mais ils font des feintes et redescendent à chaque erreur.",
     },
     peche: {
       g: "Pêcher, remplir ton almanach et vendre tes doublons.",
@@ -205801,6 +205801,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-26", "c", "☁️", "Pêche, Mer de nuages : l’ombre des épiques est mauve, celle du légendaire prend ses propres couleurs, et les coffres sont plus difficiles à remonter."],
     ["2026-12-25", "f", "🃏", "Carcaché : les cartes des adversaires ont retrouvé leur taille et leur place, sans cacher la pioche ni la défausse.", "Jeux"],
     ["2026-12-25", "n", "🎣", "Pêche : une fenêtre t’annonce chaque nouveau monde débloqué, avec un bouton pour y aller tout de suite. Le Monde 1 s’appelle maintenant Lac, et le Monde 2, Cerisiers. Il s’ouvre après 15 espèces du Lac, et la Cuisine, après 20 espèces des Cerisiers."],
     ["2026-12-25", "n", "🧠", "Quiz : 700 nouvelles questions, dans tous les sujets ! 22 sujets en ont maintenant 80 chacun, Noël et le Nouvel An en ont 20 de plus, et « Qui veut gagner des bulles ? » reçoit 220 questions difficiles."],
@@ -211602,7 +211603,7 @@ function peOddsH() {
         0;
     if (!L.length) return;
     f +=
-      `<h3 class="pebkh" style="color:${r.c}">${r.n} · ${peP(0.98 * tot)}</h3>` +
+      `<h3 class="pebkh${5 === WD && "l" === r.k ? " nuor" : ""}" style="color:${r.c}">${5 === WD && "l" === r.k ? `<span>${r.n}</span>` : r.n} · ${peP(0.98 * tot)}</h3>` +
       L.map((x) => row(fishSVG(x), x.n, peP((0.98 * tot) / L.length))).join("");
   });
   return `<div class="pebag peodd"><div class="pebh"><h2>Probabilités</h2><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><p class="kzsm">${5 === WD ? "Chaque pourcentage est la chance qu’une nouvelle ombre soit ce poisson. Il en arrive une après chaque prise." : "Chaque pourcentage est la chance d’obtenir l’objet à chaque prise."}</p><h3 class="pebkh">À chaque prise</h3>${row("", "Un coffre", peP(2))}${row("", "Un poisson", peP(98))}<h3 class="pebkh">Poissons (quand ce n’est pas un coffre)${peXf() ? " · Noël 🎄" : W2 ? (2 === WD ? " · Cerisiers 🌸" : 4 === WD ? " · Cuisine 🍲" : 5 === WD ? " · Nuages ☁️" : " · Fêtes 🎉") : ""}</h3>${f}<h3 class="pebkh">Dans un coffre</h3><p class="kzsm">Ce que tu as déjà est remplacé par un poisson épique du monde (sauf les poissons légendaires, qui reviennent dans ton panier).</p>${peChestT()
@@ -225130,6 +225131,7 @@ document.addEventListener("visibilitychange", () => mnMu.src && mnMu.vol(prefs()
 //   2. « Glisser » : il monte tout seul ; quand il tire, un petit coup de doigt dans le sens des flèches (souris et flèches du clavier aussi).
 // La difficulté vient de la rareté (DEFI) : plus de flèches à la suite, plus vite, des feintes pour les épiques. Une erreur fait
 // s'envoler une plume du fil ; sans plume, il lâche et l'ombre reste là pour retenter. Le légendaire et le coffre ne se perdent jamais.
+// Ombres : épiques mauves, légendaire aux couleurs de son dessin (fondu), coffre bronze, les autres bleues.
 // L'écran, la prise, le panier, l'almanach et les coffres sont ceux de jeu.js : PEPR.prise(poisson). Ici : le décor et la remontée,
 // dans un seul canevas posé dans #pesc. Dessins : poissons-nuages.js (PENUD). Musique : musique-nuages.js. Tutoriel : à la fin.
 // Sauvegarde : pe:nu = les 7 ombres à l'écran (sortir et revenir ne les rejoue pas), pe:nuh = ce que le joueur a déjà appris.
@@ -225175,6 +225177,9 @@ document.addEventListener("visibilitychange", () => mnMu.src && mnMu.vol(prefs()
     const l = e.l * E.u * 1.3225;
     return image(e.svg, l, l * e.asp);
   };
+  /* les éclats : mauves pour les épiques, aux couleurs du dragon pour le légendaire */
+  const ECLAT = { e: ["#d9a6ff", "#b56cf0"], l: ["#ffc65c", "#ff9d7a", "#ff9ccb", "#7fe3d4", "#b79bff"] },
+    eclat = (r) => (ECLAT[r] ? ECLAT[r][Math.floor(Math.random() * ECLAT[r].length)] : "#ffe9a0");
   /* k : l'ombre n'a pas besoin de toute la finesse du dessin */
   const teinte = (o, couleur, k = 1) => {
     const c = toile(o.c.width * k, o.c.height * k),
@@ -225184,6 +225189,28 @@ document.addEventListener("visibilitychange", () => mnMu.src && mnMu.vol(prefs()
     x.fillStyle = couleur;
     x.fillRect(0, 0, c.width, c.height);
     return { l: o.l, h: o.h, c };
+  };
+  /* l'ombre du légendaire : son propre dessin, réduit à quelques points puis agrandi ; il n'en reste que ses couleurs, fondues */
+  const fondu = (o, base, k = 1) => {
+    const s = teinte(o, base, k),
+      x = s.c.getContext("2d"),
+      p = toile(20, 20 * (o.c.height / o.c.width)),
+      q = p.getContext("2d");
+    q.imageSmoothingQuality = "high";
+    q.drawImage(o.c, 0, 0, p.width, p.height);
+    /* multipliées par elles-mêmes, les couleurs s'avivent ; le ventre blanc devient lilas, sinon il se perdrait dans les nuages */
+    const v = toile(p.width, p.height);
+    v.getContext("2d").drawImage(p, 0, 0);
+    q.globalCompositeOperation = "multiply";
+    q.drawImage(v, 0, 0);
+    q.globalCompositeOperation = "source-atop";
+    q.fillStyle = "rgba(150,110,235,.12)";
+    q.fillRect(0, 0, p.width, p.height);
+    x.imageSmoothingQuality = "high";
+    x.globalCompositeOperation = "source-atop";
+    x.globalAlpha = 0.88;
+    x.drawImage(p, 0, 0, s.c.width, s.c.height);
+    return s;
   };
   function halo(r, stops) {
     const k = 1,
@@ -225684,7 +225711,7 @@ document.addEventListener("visibilitychange", () => mnMu.src && mnMu.vol(prefs()
       }
       if (im.c)
         N.o[e.id] = film(
-          teinte(im, e.r === "l" ? "#2a3490" : e.r === "e" || e.coffre ? "#b9782c" : "#5560ae", 0.6),
+          e.r === "l" ? fondu(im, "#5a3fc0", 0.6) : teinte(im, e.r === "e" ? "#a02fc4" : e.coffre ? "#b9782c" : "#5560ae", 0.6),
           e.droit ? 0.5 : e.coffre ? 0.25 : 1.3,
         );
     }));
@@ -226231,9 +226258,9 @@ document.addEventListener("visibilitychange", () => mnMu.src && mnMu.vol(prefs()
       });
       return;
     }
-    joue(S.o[e.id], f.x, f.y, { s: taille(f, s), rot: b ? b.rot : 0, sens: e.droit ? 1 : f.sens, ph: f.ph, a: f.vu ? 0.72 : 0.5, sy: 0.74 });
+    joue(S.o[e.id], f.x, f.y, { s: taille(f, s), rot: b ? b.rot : 0, sens: e.droit ? 1 : f.sens, ph: f.ph, a: (f.vu ? 0.72 : 0.5) + (e.r === "l" ? 0.22 : 0), sy: 0.74 });
     if ((e.r === "l" || e.r === "e") && Math.sin(f.ph * 0.3) > 0.7)
-      souffle(1, f.x, f.y, { f: "etoile", c: "#ffe9a0", r: 4 * s, v: 12, d: 0.8, dx: 16 * u });
+      souffle(1, f.x, f.y, { f: "etoile", c: eclat(e.r), r: 4 * s, v: 12, d: 0.8, dx: 16 * u });
     if (f.at > 0) {
       const k = Math.min(1, (0.9 - f.at) * 6);
       cx.globalAlpha = Math.min(1, f.at * 4);
@@ -226309,6 +226336,8 @@ document.addEventListener("visibilitychange", () => mnMu.src && mnMu.vol(prefs()
       { t: 58, pause: [0.65, 1.05], temps: 0.74, sens: "gdhb", suite: [0.2, 0.42, 0.38], elan: 0.02, recul: 0.03 },
       { t: 58, pause: [0.65, 1.05], temps: 0.7, sens: "gdhb", suite: [0.28, 0.4, 0.32], elan: 0.02, recul: 0.03, feinte: 0.4 },
     ],
+    /* le coffre : un cran au-dessus des épiques, et une erreur le fait bien redescendre ; il ne se perd jamais */
+    coffre: [{ t: 38, pause: [0.65, 1.05], temps: 0.66, sens: "gdhb", suite: [0.2, 0.42, 0.38], elan: 0.028, recul: 0.07, feinte: 0.42 }],
   };
   const PLUMES = { c: 5, u: 4, r: 3, e: 3, l: 0 };
   const MOT = {
@@ -226346,7 +226375,7 @@ document.addEventListener("visibilitychange", () => mnMu.src && mnMu.vol(prefs()
       vv: 0,
       oy: 0,
       toy: 0,
-      D: DEFI[r],
+      D: DEFI[f.e.coffre ? "coffre" : r],
       k: 0,
       c: borne(f.x, 60 * u, E.W - 60 * u),
       mode: "monte",
@@ -226368,7 +226397,7 @@ document.addEventListener("visibilitychange", () => mnMu.src && mnMu.vol(prefs()
     L = null;
     G = null;
     hint.aide = 0;
-    dis(f.e.coffre ? "Un coffre ! Il ne se décrochera pas." : !hint.suit ? MOT.c : MOT[r]);
+    dis(f.e.coffre ? "Un coffre ! Il est lourd, mais ton fil ne lâchera pas." : !hint.suit ? MOT.c : MOT[r]);
     pris.dit = E.t;
   }
   const parle = (t, d = 2.2) => {
@@ -226657,7 +226686,8 @@ document.addEventListener("visibilitychange", () => mnMu.src && mnMu.vol(prefs()
       hint.lance = 1;
       echecs = 0;
       const e = P.f.e;
-      souffle(e.r === "l" ? 34 : 14, P.x, P.y, { f: "etoile", c: "#ffe9a0", r: 8, v: e.r === "l" ? 170 : 110, d: 0.9 });
+      for (let i = 0, n = e.r === "l" ? 34 : 14; i < n; i++)
+        souffle(1, P.x, P.y, { f: "etoile", c: eclat(e.r), r: 8, v: e.r === "l" ? 170 : 110, d: 0.9 });
       [77, 81, 84, 89].concat(e.r === "l" ? [93, 96, 101] : []).forEach((m, i) => note(m, 0.08, "harpe", i * 0.09));
       pris = null;
       etat = "chasse";
@@ -227076,6 +227106,30 @@ document.addEventListener("visibilitychange", () => mnMu.src && mnMu.vol(prefs()
   box-shadow:
     0 0 0 3px #ffd36b,
     0 0 40px rgba(255, 210, 110, 0.6);
+}
+/* le légendaire des nuages : doré multicolore ; pas la carte du coffre (.pech) */
+.pewd5 .pecard.prl:not(.pech) {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#2f6fae, #1f4c86) padding-box,
+    linear-gradient(120deg, #ffd95e, #ff9d5c 24%, #ff8fb0 44%, #ffe27a 62%, #b6e08a 82%, #ffd95e) border-box;
+  box-shadow: 0 0 40px rgba(255, 196, 120, 0.6);
+}
+.pewd5 .pecard.prl:not(.pech) > small:first-child,
+.pebkh.nuor > span,
+.nuort {
+  color: transparent !important;
+  background: linear-gradient(100deg, #ffe27a, #ffb37a 30%, #ffa8c0 52%, #ffe27a 74%, #c4e89a);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.pebkg.nu .pebki.nuor {
+  box-shadow: none !important;
+  padding: 4.5px 2.5px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#35689f, #35689f) padding-box,
+    linear-gradient(120deg, #ffd95e, #ff9d5c 24%, #ff8fb0 44%, #ffe27a 62%, #b6e08a 82%, #ffd95e) border-box;
 }
 .pewd5 .pealh {
   background: rgba(24, 62, 112, 0.96);

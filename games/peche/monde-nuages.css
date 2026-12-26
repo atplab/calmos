@@ -99,6 +99,30 @@
     0 0 0 3px #ffd36b,
     0 0 40px rgba(255, 210, 110, 0.6);
 }
+/* le légendaire des nuages : doré multicolore ; pas la carte du coffre (.pech) */
+.pewd5 .pecard.prl:not(.pech) {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#2f6fae, #1f4c86) padding-box,
+    linear-gradient(120deg, #ffd95e, #ff9d5c 24%, #ff8fb0 44%, #ffe27a 62%, #b6e08a 82%, #ffd95e) border-box;
+  box-shadow: 0 0 40px rgba(255, 196, 120, 0.6);
+}
+.pewd5 .pecard.prl:not(.pech) > small:first-child,
+.pebkh.nuor > span,
+.nuort {
+  color: transparent !important;
+  background: linear-gradient(100deg, #ffe27a, #ffb37a 30%, #ffa8c0 52%, #ffe27a 74%, #c4e89a);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.pebkg.nu .pebki.nuor {
+  box-shadow: none !important;
+  padding: 4.5px 2.5px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#35689f, #35689f) padding-box,
+    linear-gradient(120deg, #ffd95e, #ff9d5c 24%, #ff8fb0 44%, #ffe27a 62%, #b6e08a 82%, #ffd95e) border-box;
+}
 .pewd5 .pealh {
   background: rgba(24, 62, 112, 0.96);
 }

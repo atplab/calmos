@@ -698,8 +698,8 @@ function pePlay() {
           got = A.filter((f) => t.includes(f.id)).length,
           pc = A.length ? Math.round((100 * got) / A.length) : 0,
           ok = (g) => ("ok" === S.f ? g : "no" === S.f ? !g : !0),
-          card = (g, sv, nm, c) =>
-            `<div class="pebki${g ? "" : " no"}"${g ? ` style="box-shadow:inset 0 0 0 1.5px ${c}"` : ""}><span>${sv}</span><small>${g ? nm : "???"}</small></div>`;
+          card = (g, sv, nm, c, or) =>
+            `<div class="pebki${g ? "" : " no"}${g && or ? " nuor" : ""}"${g ? ` style="box-shadow:inset 0 0 0 1.5px ${c}"` : ""}><span>${sv}</span><small>${g ? nm : "???"}</small></div>`;
         let h = "";
         PER.forEach((r) => {
           if (S.r && S.r !== r.k) return;
@@ -708,9 +708,9 @@ function pePlay() {
           const g = L.filter((f) => t.includes(f.id)).length,
             V = L.filter((f) => ok(t.includes(f.id)));
           h +=
-            `<h3 class="pebkh" style="color:${r.c}">${r.n} <small>${g}/${L.length}</small><em>${r.v} 🫧</em></h3>` +
+            `<h3 class="pebkh${5 === S.w && "l" === r.k ? " nuor" : ""}" style="color:${r.c}">${5 === S.w && "l" === r.k ? `<span>${r.n}</span>` : r.n} <small>${g}/${L.length}</small><em>${r.v} 🫧</em></h3>` +
             (V.length
-              ? `<div class="pebkg${5 === S.w ? " nu" : ""}">${V.map((f) => (f.noms && window.PENU ? PENU.trio(f, t.includes(f.id), r.c) : card(t.includes(f.id), fishSVG(f), f.n + (f.lat ? `<i>${f.lat}</i>` : ""), r.c))).join("")}</div>`
+              ? `<div class="pebkg${5 === S.w ? " nu" : ""}">${V.map((f) => (f.noms && window.PENU ? PENU.trio(f, t.includes(f.id), r.c) : card(t.includes(f.id), fishSVG(f), f.n + (f.lat ? `<i>${f.lat}</i>` : ""), r.c, 5 === S.w && "l" === r.k))).join("")}</div>`
               : '<p class="kzsm">Rien ici avec ce filtre.</p>');
         });
         if (1 === S.w && !S.r) {
@@ -842,7 +842,7 @@ function pePlay() {
           const a = peR(e.r),
             n = t[e.id],
             sl = n - (LK[e.id] ? 1 : 0);
-          return `<div class="pebr"><span class="pebf">${fishSVG(e)}</span><span class="pebt2"><b>${e.n} × ${n}</b><small style="color:${a.c}">${a.n} · ${a.v} 🫧 pièce</small></span><span class="pebb">${sl > 0 ? `<button class="sb" data-a="peSell" data-v="${e.id}">Vendre · ${sl * a.v} 🫧</button>` : `<small class="pebk1">Nouvelle espèce : gardée</small>`}${e.aq ? `<button class="sb buy" data-a="peAq" data-v="${e.id}"${s.f[e.id] ? " disabled" : ""}>${s.f[e.id] ? "Déjà à l’aquarium" : "Aquarium"}</button>` : ""}</span></div>`;
+          return `<div class="pebr"><span class="pebf">${fishSVG(e)}</span><span class="pebt2"><b>${e.n} × ${n}</b><small style="color:${a.c}">${5 === e.wd && "l" === e.r ? `<span class="nuort">${a.n}</span>` : a.n} · ${a.v} 🫧 pièce</small></span><span class="pebb">${sl > 0 ? `<button class="sb" data-a="peSell" data-v="${e.id}">Vendre · ${sl * a.v} 🫧</button>` : `<small class="pebk1">Nouvelle espèce : gardée</small>`}${e.aq ? `<button class="sb buy" data-a="peAq" data-v="${e.id}"${s.f[e.id] ? " disabled" : ""}>${s.f[e.id] ? "Déjà à l’aquarium" : "Aquarium"}</button>` : ""}</span></div>`;
         })
         .join(""),
       o = PEF.filter((e) => "l" !== e.r).reduce(

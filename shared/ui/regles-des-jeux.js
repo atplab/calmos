@@ -548,7 +548,7 @@
         ["star", "Rares et épiques", "Plus il est rare, plus les flèches se suivent vite. Les épiques font des feintes : attends la flèche dorée."],
         ["find", "Almanach et doublons", "Une nouvelle espèce entre dans ton almanach pour toujours. Les doublons vont dans ton panier, à vendre contre des bulles."],
       ],
-      t: "Le légendaire et les coffres ne se décrochent jamais : prends ton temps.",
+      t: "Le légendaire et les coffres ne se décrochent jamais, mais ils font des feintes et redescendent à chaque erreur.",
     },
     peche: {
       g: "Pêcher, remplir ton almanach et vendre tes doublons.",
