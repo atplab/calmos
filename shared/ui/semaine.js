@@ -4,6 +4,11 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-26", "f", "📏", "Aquariums : les décorations ont leur vraie taille dès l’ouverture. Avant, elles étaient trop grandes, puis rapetissaient d’un coup.", "Aquariums"],
+    ["2026-12-26", "c", "🪸", "Lagon, Atlantide, Sakura et Grand récif : les décorations prennent les couleurs de leur décor, le jour comme la nuit, et leur pied s’enfonce un peu dans le sable.", "Aquariums"],
+    ["2026-12-26", "c", "🏛️", "Atlantide : l’arche, la statue, les ruines et la colonne fleurie sont maintenant dans le même marbre que le temple.", "Aquariums"],
+    ["2026-12-26", "c", "🌸", "Le petit château devient un palais au toit doré dans l’Atlantide, et le cerisier fleurit en rose dans le Sakura.", "Aquariums"],
+    ["2026-12-26", "c", "⛲", "Atlantide : une fontaine de marbre remplace la grande arche grise. Elle reste derrière tes décorations et brille la nuit.", "Aquariums"],
     ["2026-12-26", "f", "🌿", "Atlantide : un décor caché derrière la grande arche revient bien en vue, et l’arche passe derrière lui pendant que tu le places. Les algues du paysage tiennent maintenant à leurs colonnes.", "Aquariums"],
     ["2026-12-26", "f", "⚓", "Atlantide : un décor qu’on vient de poser n’est plus caché derrière la grande arche. Ceux qui étaient restés cachés sont maintenant bien en vue.", "Aquariums"],
     ["2026-12-26", "c", "🎄", "Boutique de l’aquarium : les 9 décorations et les 2 poissons de l’histoire de Noël s’achètent tout de suite avec des bulles, dans Spéciaux. Plus besoin d’avancer dans l’histoire.", "Aquariums"],

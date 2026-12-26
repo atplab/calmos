@@ -135,7 +135,7 @@
   }
 
   /* ---------- dessins ---------- */
-  const dsvg = (d) => (d ? `<svg viewBox="${d.vb || "0 0 100 100"}" aria-hidden="true">${d.svg}</svg>` : "");
+  const dsvg = (d) => (d ? `<svg viewBox="${d.vb || "0 0 100 100"}" aria-hidden="true">${window.AQACCORD ? AQACCORD.vue(d) : d.svg}</svg>` : "");
   const DS = (id) => dsvg(DECO.find((x) => x.id === id));
   const FS = (id) => {
     const f = cru(id);

@@ -160,5 +160,8 @@
     }
   };
 
-  window.AQD2 = { F, N, TOUCHER, appliquer, toucher, son: { note, glisse }, H: { enfouir, bourrelet, surSable, pts, halo, li, bille, lueur, herbe, seg, poisson, crevette, VERT, BOIS, LAITON, CREME } };
+  /* morceau de dessin changé au toucher : aux couleurs de l'aquarium où il est posé (accord-fonds.js) */
+  const ici_ = (el, html) => (window.AQACCORD ? AQACCORD.ici(el, html) : html);
+
+  window.AQD2 = { ici: ici_, F, N, TOUCHER, appliquer, toucher, son: { note, glisse }, H: { enfouir, bourrelet, surSable, pts, halo, li, bille, lueur, herbe, seg, poisson, crevette, VERT, BOIS, LAITON, CREME } };
 })();

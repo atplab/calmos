@@ -29,7 +29,7 @@ const aqDecList = (e) => {
   return l;
 };
 /* bassin agrandi (vue.js) : un décor garde sa taille à l'écran ; e.w est en % de la largeur d'un écran */
-const aqTl = () => (window.AQVUE && document.querySelector(".aqfs") ? AQVUE.taille() : [1, 1]);
+const aqTl = () => (window.AQVUE && (document.querySelector(".aqfs") || window.__aqin) ? AQVUE.taille() : [1, 1]);
 /* décor posé sur le sable du bassin (bas du décor sous l'horizon du sol, pas trop penché) : classe d2sol, lue par
    decors-2.css (objet enfoui dans le sable, herbes et ombre au pied seulement sur le sable) */
 const aqSurSable = (b, r) => b > -6 && b < 30 / aqTl()[1] && Math.abs(((+r || 0) + 540) % 360 - 180) <= 15;
@@ -101,7 +101,7 @@ function tankHTML(e) {
     .map((t) => {
       const a = dpos(t, e),
         s = aqEd && !t.fix;
-      return `<svg class="dc ${t.k || ""}${s ? " mv" : ""}${aqSurSable(a.b, a.r) ? " d2sol" : ""}" data-id="${t.id}"${aqEd ? "" : ` data-a="aqdc" data-v="${t.id}"`} viewBox="${t.vb || "0 0 100 100"}" style="left:${a.x}%;width:${dW(t, a.z)}%;${"bottom:" + a.b + "%"};aspect-ratio:${t.ar || 1};${a.r ? "rotate:" + a.r + "deg;" : ""}${"float" === t.k ? "animation-delay:" + (-hs(t.id) % 7) + "s" : ""}" role="img" aria-label="${t.n}"${s ? ' tabindex="0"' : ""}><rect width="100%" height="100%" fill="transparent"/>${t.svg}</svg>${aqGlowEl(t, a)}`;
+      return `<svg class="dc ${t.k || ""}${s ? " mv" : ""}${aqSurSable(a.b, a.r) ? " d2sol" : ""}" data-id="${t.id}"${aqEd ? "" : ` data-a="aqdc" data-v="${t.id}"`} viewBox="${t.vb || "0 0 100 100"}" style="left:${a.x}%;width:${dW(t, a.z)}%;${"bottom:" + a.b + "%"};aspect-ratio:${t.ar || 1};${a.r ? "rotate:" + a.r + "deg;" : ""}${"float" === t.k ? "animation-delay:" + (-hs(t.id) % 7) + "s" : ""}" role="img" aria-label="${t.n}"${s ? ' tabindex="0"' : ""}><rect width="100%" height="100%" fill="transparent"/>${window.AQACCORD ? AQACCORD.svg(t, e.w) : t.svg}</svg>${aqGlowEl(t, a)}`;
     })
     .join("")}${aqOn(e)
     .map((t, a) => {
@@ -134,7 +134,7 @@ function aqPanel0() {
         const a = void 0 !== e.d[t.id],
           c = (e.dc && e.dc[t.id]) || 0,
           dup = a && aqDup(t);
-        return `<div class="ai ${a ? "" : "lock"}"><div class="ap sq"><svg viewBox="${t.vb || "0 0 100 100"}" aria-hidden="true">${t.svg}</svg></div><div class="atx"><b>${t.n}</b><small>${a ? (e.d[t.id] ? "Dans l’aquarium" : "Rangé") + (c ? " · ×" + (c + 1) : "") : "À débloquer"} · +${frN((t.pb || t.p) / 10)} % de bulles${window.aqDecoIci && aqDecoIci(t.id) ? ' · <span class="aqth">✦ thème</span>' : ""}</small></div>${a && !dup ? `<button class="sb" data-a="aqdt" data-v="${t.id}">${e.d[t.id] ? "Ranger" : "Remettre"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="d:${t.id}">${a ? "Racheter" : "Acheter"} · ${t.p} 🫧</button>`}</div>`;
+        return `<div class="ai ${a ? "" : "lock"}"><div class="ap sq"><svg viewBox="${t.vb || "0 0 100 100"}" aria-hidden="true">${window.AQACCORD ? AQACCORD.vue(t) : t.svg}</svg></div><div class="atx"><b>${t.n}</b><small>${a ? (e.d[t.id] ? "Dans l’aquarium" : "Rangé") + (c ? " · ×" + (c + 1) : "") : "À débloquer"} · +${frN((t.pb || t.p) / 10)} % de bulles${window.aqDecoIci && aqDecoIci(t.id) ? ' · <span class="aqth">✦ thème</span>' : ""}</small></div>${a && !dup ? `<button class="sb" data-a="aqdt" data-v="${t.id}">${e.d[t.id] ? "Ranger" : "Remettre"}</button>` : `<button class="sb buy ${!UNL() && fl < t.p ? "low" : ""}" data-a="aqbuy" data-v="d:${t.id}">${a ? "Racheter" : "Acheter"} · ${t.p} 🫧</button>`}</div>`;
       };
       t.innerHTML =
         `<p class="aqc">Les poissons sont plus heureux avec des décorations !</p><div class="aqf aqed"><div><b>${aqEd ? "Mode placement" : "Placer les décors"}</b><small>${aqEd ? "Glisse un décor dans l’aquarium, puis appuie sur Terminer." : "Déplace tes décors où tu veux."}</small></div><button class="btn" data-a="aqed">${aqEd ? "Terminer" : "Déplacer"}</button></div>${aqEd && Object.keys(e.p).length ? '<button class="lnk" data-a="aqpr">Remettre les décors à leur place</button>' : ""}` +

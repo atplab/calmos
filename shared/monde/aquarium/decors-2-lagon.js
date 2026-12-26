@@ -177,7 +177,7 @@
   let parfum = 0;
   TOUCHER.glaces = (el) => {
     const g = el.querySelector(".d2gla");
-    g && (g.innerHTML = CORNET(72, 42, 0.95, [PARFUMS[parfum++ % PARFUMS.length]]));
+    g && (g.innerHTML = AQD2.ici(g, CORNET(72, 42, 0.95, [PARFUMS[parfum++ % PARFUMS.length]])));
     return !1;
   };
 

@@ -182,7 +182,7 @@
             h: card(
               s + (x.pk ? " pk" : ""),
               x.pk && "here" !== s ? "❄ " + (aw ? NM[aw] : "Rangé") : "away" === s ? NM[aw] : BADGE[s],
-              `<div class="ivp"><svg viewBox="${x.vb || "0 0 100 100"}" aria-hidden="true">${x.svg}</svg></div>`,
+              `<div class="ivp"><svg viewBox="${x.vb || "0 0 100 100"}" aria-hidden="true">${window.AQACCORD ? AQACCORD.vue(x) : x.svg}</svg></div>`,
               x.n,
               (x.pk ? "Pack Polaire" : "Décor") + (c ? " · ×" + (c + 1) : "") + (window.aqDecoIci && aqDecoIci(x.id) ? ' · <span class="aqth">✦ thème</span>' : ""),
               `<button class="sb" data-a="aqdt" data-v="${x.id}">${btnTxt[s]}</button>` +

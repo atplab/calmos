@@ -6,7 +6,7 @@
    3. Lueurs vivantes : de petits points dessinés DANS le SVG des plantes et des coraux (classe .lu) : ils suivent la décoration
       quand elle ondule, quand on la déplace, l'agrandit ou la tourne.
    Rien n'est animé ici (mode calme inchangé), rien n'est dessiné le jour ; l'aube et le crépuscule fondent avec --sun.
-   scene-3d.js appelle AQNUIT.maj (bassin branché, puis toutes les 15 images) et AQNUIT.pal (sable, lumières, arche). */
+   scene-3d.js appelle AQNUIT.maj (bassin branché, puis toutes les 15 images) et AQNUIT.pal (sable, lumières, fontaine). */
 const AQNUIT = (() => {
   /* v : teintes du voile de haut en bas ; lune : lumière ; lu : lueurs ; sable : force r,v,b ; l : lumières des animaux ;
      kl : force de la lune ; d : on voit le disque de la lune */
@@ -174,7 +174,8 @@ const AQNUIT = (() => {
     N.forEach((s) => {
       const id = s.dataset.id.split("#")[0];
       if (luit.has(id)) {
-        const m = MEM[id] || (MEM[id] = calculer(s, id));
+        /* dessin accordé au fond (accord-fonds.js) : son pied ajoute des formes, donc d'autres numéros */
+        const k = s.querySelector('[clip-path*="#acf"]') ? id + "*" : id, m = MEM[k] || (MEM[k] = calculer(s, id));
         if (!m) return;
         const f = formes(s);
         m.forEach(([i, h]) => f[i] && f[i].insertAdjacentHTML("afterend", h));

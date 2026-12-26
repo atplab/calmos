@@ -111,7 +111,7 @@
       av.setAttribute("aria-hidden", "true");
       av.classList.remove("dtap");
       av.classList.add("d2lav");
-      av.innerHTML = `<g>${AQD2.toile()}</g>`;
+      av.innerHTML = `<g>${AQD2.ici(el, AQD2.toile())}</g>`;
       el.after(av);
       p.av = av;
       p.g = av.firstElementChild;

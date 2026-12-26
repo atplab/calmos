@@ -99,7 +99,7 @@
           av.setAttribute("aria-hidden", "true");
           av.classList.remove("dtap");
           av.classList.add("d2lav", "lavon");
-          av.innerHTML = AQD2.avant();
+          av.innerHTML = AQD2.ici(el, AQD2.avant());
           el.after(av);
           P.av = av;
           el.classList.add("lavon");

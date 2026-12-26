@@ -197,7 +197,7 @@
     const g = el.querySelector(".d2sce");
     scene = (scene + 1) % SCENES.length;
     const s = SCENES[scene];
-    g && setTimeout(() => (g.innerHTML = s), 600);
+    g && setTimeout(() => (g.innerHTML = AQD2.ici(g, s)), 600);
     suite([587.33, 698.46, 880], 0.16, 0.06);
     note(1174.7, 0.62, 0.06);
     return !0;

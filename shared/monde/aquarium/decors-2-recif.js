@@ -203,7 +203,7 @@
     suite = (L, pas, v = 0.07, t0 = 0) => L.forEach((f, i) => note(f, t0 + i * pas, v)),
     fondu = (g, html) => {
       const n = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      n.innerHTML = html;
+      n.innerHTML = AQD2.ici(g, html);
       while (g.children.length > 1) g.firstElementChild.remove();
       const v = g.firstElementChild;
       g.appendChild(n);
@@ -254,7 +254,7 @@
     el.dataset.im = k;
     el.querySelectorAll(".dpt-d2voi").forEach((g) => {
       const i = +g.dataset.i;
-      setTimeout(() => (g.innerHTML = HAB[(i + k) % 8](...FEN[i])), 560 + ((i * 0.13) % 0.5) * 1000);
+      setTimeout(() => (g.innerHTML = AQD2.ici(g, HAB[(i + k) % 8](...FEN[i]))), 560 + ((i * 0.13) % 0.5) * 1000);
     });
     return note(659.25, 0, 0.13), note(523.25, 0.34, 0.13), !0;
   };

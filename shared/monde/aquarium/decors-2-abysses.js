@@ -194,7 +194,7 @@
   TOUCHER.cinema = (el) => {
     const L = FILMS(), m = ((+el.dataset.fm || 0) + 1) % L.length, g = el.querySelector(".d2film");
     el.dataset.fm = m;
-    g && setTimeout(() => (g.innerHTML = L[m]), 270);
+    g && setTimeout(() => (g.innerHTML = AQD2.ici(g, L[m])), 270);
     for (let i = 0; i < 6; i++) glisse(620, 420, 0.025, i * 0.055, 0.03);
     suite([[523.25, 659.25, 783.99], [440, 523.25, 659.25], [587.33, 739.99, 880]][m], 0.16, 0.06, 0.42);
     return !0;
@@ -204,7 +204,7 @@
     const g = el.querySelector(".d2mot");
     if (g) {
       const n = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      n.innerHTML = MOTIF(1 + Math.floor(Math.random() * 9999));
+      n.innerHTML = AQD2.ici(g, MOTIF(1 + Math.floor(Math.random() * 9999)));
       while (g.children.length > 1) g.firstElementChild.remove();
       const v = g.firstElementChild;
       g.appendChild(n);
@@ -219,7 +219,7 @@
   TOUCHER.porte = (el) => {
     const L = CIEUX(), m = ((+el.dataset.ci || 0) + 1) % L.length, g = el.querySelector(".d2ciel");
     el.dataset.ci = m;
-    g && setTimeout(() => (g.innerHTML = L[m]), 950);
+    g && setTimeout(() => (g.innerHTML = AQD2.ici(g, L[m])), 950);
     glisse(150, 200, 0.5, 0.05, 0.05);
     note(110, 0.72, 0.16);
     glisse(200, 160, 0.45, 1.25, 0.04);

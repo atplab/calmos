@@ -1,7 +1,7 @@
 /* Thèmes des aquariums (refonte étape 4, partie 3) : chaque aquarium a un thème fixe et unique.
    - AQTHEMES[mode] = { id du thème (WATER / PAL / AQFOND), places de poissons f et de décors d, musique mu }
      Tailles des bassins : vue.js (TAILLES). Décor de fond : fonds-3d.js (Lagon) et fonds-themes.js (les autres).
-     Lumière, particules et particularités 3D (arche, halos, bancs, poussière d'étoile) : PAL de scene-3d.js.
+     Lumière, particules et particularités 3D (fontaine, halos, bancs, poussière d'étoile) : PAL de scene-3d.js.
    - aqThemeW() : thème de l'aquarium ouvert ; l'ambiance de Noël remplace le Lagon seulement en mode Noël de l'app.
    - Harmonie du thème : chaque décor du thème posé dans son aquarium = +1 % de bulles, jusqu'à +20 % (aqHarm).
    - Sakura garde l'identifiant de l'ancien Jardin zen (zen, mode c), partout dans le code et les sauvegardes. */

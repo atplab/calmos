@@ -78,12 +78,12 @@ const AQ3 = (() => {
   /* ---------- thèmes : couleurs de l'eau (WATER) et sable ---------- */
   /* lum = lumières [ciel, soleil, contre-jour] (couleur c, intensité k × la valeur de base) ; mote = particules ;
      caus = reflets au sol ; glow = halo des animaux ; scint = sable qui scintille ; banc = bancs de poissons au loin ;
-     arche = arche que les poissons traversent */
+     font = fontaine au premier plan */
   const PAL = {
     noel: { c1: "#2c6d8c", c2: "#0c2742", s: "noel" },
     spatial: { s: "etoile" },
     lagon: { s: "lagon", ray: 0 },
-    atlantide: { s: "atl", ray: 0, lum: { c: ["#cfeee6", "#eef6dc", "#8fd6cc"], k: [0.95, 0.95, 0.55] }, mote: "#d2f6e8", arche: 1 },
+    atlantide: { s: "atl", ray: 0, lum: { c: ["#cfeee6", "#eef6dc", "#8fd6cc"], k: [0.95, 0.95, 0.55] }, mote: "#d2f6e8", font: 1 },
     zen: { s: "zen", ray: 0, lum: { c: ["#fff4f0", "#fff0dc", "#f0ccd6"], k: [0.95, 1, 0.45] }, mote: "#ffffff" },
     abysses: { s: "abys", ray: 0, caus: 1.3, lum: { c: ["#6f97d8", "#9ab8ff", "#56f0da"], k: [0.6, 0.5, 1.2] }, mote: "#c8fff8", moteK: 1.6, glow: "#62f2e2" },
     recif: { s: "recif", ray: 0, lum: { c: ["#d6f6ff", "#fff2d8", "#94e2ff"], k: [1, 1.05, 0.5] }, mote: "#dafaff", banc: 1 },
@@ -668,7 +668,7 @@ const AQ3 = (() => {
     halos();
     scintTheme(!!P.scint);
     bancTheme(!!P.banc);
-    archeTheme(!!P.arche);
+    fontTheme(!!P.font);
     /* couleurs du jour, à partir desquelles lumiere() teinte la nuit */
     nuitB = { s: sandM.color.clone(), c: causM.map((m) => m.opacity), m: moteM.color.clone() };
     jour = -1;
@@ -676,7 +676,7 @@ const AQ3 = (() => {
   }
   /* ---------- particularités des thèmes ---------- */
   const LUM0 = ["#d6f2ff", "#fff4e2", "#9fdcff"];
-  let lightsB = [], lightsF0 = [], jour = -1, nuitB = null, voileN = null, luneN = null, moteK = 1, glowC = null, haloT = null, haloL = [], scintP = [], bancs = [], arche = null, archeT = 0;
+  let lightsB = [], lightsF0 = [], jour = -1, nuitB = null, voileN = null, luneN = null, moteK = 1, glowC = null, haloT = null, haloL = [], scintP = [], bancs = [], font = null, fontT = 0;
   function lumTheme(L) {
     const c = (k) => (L && L.c ? L.c[k] : LUM0[k]), q = (k) => (L && L.k ? L.k[k] : 1);
     lightsB.forEach(([l, i], k) => (l.color.set(c(k)), (l.intensity = i * q(k))));
@@ -791,141 +791,42 @@ const AQ3 = (() => {
       });
     });
   }
-  /* Atlantide : grande arche de pierre ; les poissons passent dessous (dessinée derrière et devant les animaux) */
-  const TASC = "#d2dbc2";
-  function archeTex() {
-    return tex(512, 512, (g, w, h) => {
-      const P0 = ["#b8c7c0", "#8ea19c", "#647a78"], u = w / 100;
-      g.scale(u, u);
-      const pierre = (x, y, ww, hh) => {
-        const q = g.createLinearGradient(x, 0, x + ww, 0);
-        q.addColorStop(0, P0[0]);
-        q.addColorStop(0.55, P0[1]);
-        q.addColorStop(1, P0[2]);
-        g.fillStyle = q;
-        g.fillRect(x, y, ww, hh);
+  /* Atlantide : fontaine de marbre au premier plan (fontaine.js), à la place de la grande arche. Dessinée avec le fond, donc
+     DERRIÈRE toutes les décorations : elle n'en cache aucune. Deux images superposées, jour et nuit (nuit : fondu, voir lumiere) */
+  function fontTheme(on) {
+    if (font) [font.j, font.n].forEach((m) => (SB.remove(m), m.material.map.dispose(), m.material.dispose()));
+    font && font.j.geometry.dispose();
+    font = null;
+    if (!on || !window.AQFONTAINE) return;
+    const geo = new T.PlaneGeometry(3.5, 3.5).translate(0, 1.75, 0),
+      mk = (nuit) => {
+        const t = tex(512, 512, (g, w, h) => AQFONTAINE(g, w, h, nuit)),
+          m = new T.Mesh(geo, new T.MeshBasicMaterial({ map: t, transparent: !0, depthWrite: !1, opacity: nuit ? 0 : 1 }));
+        SB.add(m);
+        return m;
       };
-      /* piliers en tambours, chapiteaux, linteau cintré */
-      [12, 70].forEach((x) => {
-        for (let k = 0; k < 6; k++) pierre(x + (k % 2 ? 0.6 : 0), 30 + k * 11.5, 18 - (k % 2 ? 1.2 : 0), 11);
-        pierre(x - 3, 25, 24, 6);
-        pierre(x - 4, 92, 26, 8);
-      });
-      g.fillStyle = P0[1];
-      g.beginPath();
-      g.moveTo(6, 25);
-      g.lineTo(6, 14);
-      g.quadraticCurveTo(50, -6, 94, 14);
-      g.lineTo(94, 25);
-      g.lineTo(76, 25);
-      g.quadraticCurveTo(50, 12, 24, 25);
-      g.closePath();
-      g.fill();
-      g.fillStyle = P0[0];
-      g.beginPath();
-      g.moveTo(6, 14);
-      g.quadraticCurveTo(50, -6, 94, 14);
-      g.quadraticCurveTo(50, -1, 6, 17);
-      g.fill();
-      g.strokeStyle = "rgba(60,80,80,.35)";
-      g.lineWidth = 0.8;
-      [22, 38, 50, 62, 78].forEach((x) => {
-        g.beginPath();
-        g.moveTo(x, x < 50 ? 25 - (50 - x) * 0.05 : 25 - (x - 50) * 0.05);
-        g.lineTo(x + (x - 50) * 0.08, 9 + Math.abs(x - 50) * 0.08);
-        g.stroke();
-      });
-      /* fissures, algues et mousse */
-      g.fillStyle = "rgba(255,255,255,.18)";
-      [14, 72].forEach((x) => g.fillRect(x + 1.5, 32, 3, 58));
-      g.fillStyle = "#5f9e74";
-      [[18, 26], [74, 26], [44, 9], [60, 11]].forEach(([x, y]) => {
-        g.beginPath();
-        g.ellipse(x, y, 5, 1.6, 0, 0, TAU);
-        g.fill();
-      });
-      g.strokeStyle = "#4f9a6c";
-      g.lineWidth = 1.4;
-      [[30, 18, 16], [66, 18, 20], [88, 16, 12], [9, 16, 18]].forEach(([x, y, l]) => {
-        g.beginPath();
-        g.moveTo(x, y);
-        g.bezierCurveTo(x - 3, y + l * 0.4, x + 3, y + l * 0.7, x - 1, y + l);
-        g.stroke();
-      });
-    });
+    font = { j: mk(0), n: mk(1), z: -1.7 };
+    jour = -1;
+    placeFont(1);
   }
-  /* sable au pied des colonnes (v2020, demandé) : petit tas aux bords fondus, de la teinte du sable du fond,
-     au lieu d'une ellipse beige aux bords nets qui faisait un « autre sable » */
-  function tasTex() {
-    return tex(256, 64, (g, w, h) => {
-      g.save();
-      g.translate(w / 2, h);
-      g.scale(w / 2, h);
-      const q = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-      q.addColorStop(0, "rgba(255,255,255,1)");
-      q.addColorStop(0.55, "rgba(255,255,255,.85)");
-      q.addColorStop(1, "rgba(255,255,255,0)");
-      g.fillStyle = q;
-      g.fillRect(-1, -1, 2, 1);
-      g.restore();
-      g.globalCompositeOperation = "source-atop";
-      const r = (() => { let a = 9; return () => ((a = (a * 16807) % 2147483647) / 2147483647); })();
-      for (let i = 0; i < 70; i++) {
-        g.fillStyle = r() < 0.5 ? "rgba(120,128,104,.35)" : "rgba(255,255,248,.5)";
-        g.fillRect(r() * w, h * (0.35 + r() * 0.65), 1.5, 1.5);
-      }
-    });
+  function placeFont(neuf) {
+    if (!font) return;
+    font.x = Math.min(B.x - 1.6, 1.1);
+    font.y = B.sy - 0.12;
+    font.j.position.set(font.x, font.y, font.z);
+    font.n.position.set(font.x, font.y, font.z + 0.002);
+    /* une bulle du fond sur cinq sort du bouton d'or (jet) */
+    if (neuf) for (let i = 0; i < NB; i += 5) jet(i, rnd(0, 4.5));
   }
-  function archeTheme(on) {
-    if (arche) [arche.b, arche.f].forEach((m) => (m.parent && m.parent.remove(m), m.material.dispose()));
-    arche = null;
-    if (!on) return;
-    const t = archeTex(), geo = new T.PlaneGeometry(3.5, 3.5).translate(0, 1.75, 0),
-      mk = (dw) => new T.Mesh(geo, new T.MeshBasicMaterial({ map: t, transparent: !0, alphaTest: 0.5, depthWrite: dw, color: new T.Color("#d6e6e2") }));
-    arche = { b: mk(!1), f: mk(!0), z: -1.7 };
-    SB.add(arche.b);
-    SF.add(arche.f);
-    {
-      const tt = tasTex(), tg = new T.PlaneGeometry(1.5, 0.34).translate(0, 0.17, 0),
-        tm = new T.MeshBasicMaterial({ map: tt, transparent: !0, depthWrite: !1, color: new T.Color(TASC) });
-      [-1.015, 1.015].forEach((dx) => {
-        const me = new T.Mesh(tg, tm);
-        me.renderOrder = 2;
-        me.userData.dx = dx;
-        arche.f.add(me);
-        me.position.set(dx, -0.06, 0.12);
-      });
-    }
-    placeArche();
-  }
-  function placeArche() {
-    if (!arche) return;
-    const x = Math.min(B.x - 1.6, 1.1);
-    [arche.b, arche.f].forEach((m) => m.position.set(x, B.sy - 0.12, arche.z));
-    arche.x = x;
-    A.surArche && A.surArche();
-  }
-  /* coins de l'arche (haut gauche, haut droit, bas gauche, bas droit) en % du bassin, vue au repos (place-libre.js) */
-  A.arche = () => {
-    if (!arche || !tank || !tank.isConnected || !W || !H) return null;
-    const c = new T.PerspectiveCamera(fov0, W / H, 0.1, 100), tl = (window.AQVUE && AQVUE.taille()) || [1, 1], m = arche.f.position;
-    c.position.set(...CAM0);
-    c.lookAt(...VISE0);
-    c.updateMatrixWorld();
-    const P = [[-1.75, 3.5], [1.75, 3.5], [-1.75, 0], [1.75, 0]].map(([x, y]) => {
-      const p = new V3(m.x + x, m.y + y, m.z).project(c);
-      return [((p.x + tl[0]) / 2 / tl[0]) * 100, ((p.y + 1) / 2 / tl[1]) * 100];
-    });
-    return P.flat().every(Number.isFinite) ? P : null;
-  };
-  /* de temps en temps, un poisson libre passe sous l'arche */
-  function archeUpd(dt) {
-    if (!arche || (archeT -= dt) > 0) return;
-    archeT = rnd(7, 12);
-    const L = crs.filter((f) => !f.suit && !f.vis && !f.mange && !(f.pause > 0) && !(f.busy > 0) && !f.mode && f.tgt && Math.abs(f.pos.x - arche.x) < 3.2);
+  const jet = (i, d) => ((bp[i * 3] = font.x + rnd(-0.05, 0.05)), (bp[i * 3 + 1] = font.y + 2.1 + d), (bp[i * 3 + 2] = font.z + 0.05));
+  /* de temps en temps, un poisson libre vient nager dans les bulles, au-dessus et devant la fontaine */
+  function fontUpd(dt) {
+    if (!font || (fontT -= dt) > 0) return;
+    fontT = rnd(7, 12);
+    const L = crs.filter((f) => !f.suit && !f.vis && !f.mange && !(f.pause > 0) && !(f.busy > 0) && !f.mode && f.tgt && Math.abs(f.pos.x - font.x) < 3.2);
     if (!L.length) return;
-    const f = L[Math.floor(Math.random() * L.length)], av = f.pos.z > arche.z;
-    f.tgt.set(arche.x + rnd(-0.35, 0.35), B.sy + rnd(0.9, 1.9), av ? arche.z - rnd(1, 1.6) : arche.z + rnd(1, 1.6));
+    const f = L[Math.floor(Math.random() * L.length)];
+    f.tgt.set(font.x + rnd(-0.5, 0.5), B.sy + rnd(2, 3.2), font.z + rnd(0.6, 1.4));
     f.bt = rnd(7, 10);
   }
 
@@ -2122,7 +2023,7 @@ const AQ3 = (() => {
     B.x = Math.max(0.5, at(1, 0, 0).x + ((tl[0] - 1) / 2) * U.w - 0.6);
     B.y0 = sy + 0.55;
     placeCotes();
-    placeArche();
+    placeFont();
     placeGrotte(at);
     placeEcran(at);
     B.y1 = Math.max(B.y0 + 1, at(0, 1 - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35) + (tl[1] - 1) * U.h;
@@ -2131,6 +2032,7 @@ const AQ3 = (() => {
     if (!A.bq) {
       A.bq = 1;
       for (let i = 0; i < NB; i++) bp[i * 3 + 1] = rnd(sy, sy + 7);
+      placeFont(1);
     }
     crs.forEach((f) => {
       JX || (f.pos.x = T.MathUtils.clamp(f.pos.x, -B.x, B.x));
@@ -2200,13 +2102,7 @@ const AQ3 = (() => {
       moteM.color.copy(nuitB.m).lerp(col(N.lu[0]), n);
       moteM.size = 0.07 * (1 + 0.4 * n);
     }
-    if (arche) {
-      /* l'arche et le sable à ses pieds sont devant le voile de nuit : on leur applique sa teinte */
-      const v = lin(N.v[3]), blanc = col(0xffffff);
-      arche.f.material.color.set("#d6e6e2").lerp(col("#6f9fb4"), n);
-      arche.b.material.color.copy(arche.f.material.color);
-      arche.f.children.forEach((m) => m.material.color.set(TASC).multiply(blanc.clone().lerp(v, n)));
-    }
+    if (font) font.n.material.opacity = n;
     dirtyB = 1;
   }
 
@@ -2714,7 +2610,7 @@ const AQ3 = (() => {
         const b = bv[i];
         bp[i * 3 + 1] += b.s * dt;
         bp[i * 3] += Math.sin(g * 2 + b.w) * 0.003;
-        if (bp[i * 3 + 1] > B.sy + 7) (bp[i * 3 + 1] = B.sy + 0.1), (bp[i * 3] = rnd(-4, 4)), (bp[i * 3 + 2] = rnd(-4, 1)), (b.s = rnd(0.4, 0.9));
+        if (bp[i * 3 + 1] > B.sy + 7) (bp[i * 3 + 1] = B.sy + 0.1), (bp[i * 3] = rnd(-4, 4)), (bp[i * 3 + 2] = rnd(-4, 1)), (b.s = rnd(0.4, 0.9)), font && i % 5 === 0 && jet(i, 0);
       }
       bG.attributes.position.needsUpdate = !0;
     }
@@ -2731,13 +2627,11 @@ const AQ3 = (() => {
     });
     emoUpd(dt);
     haloUpd();
-    /* pendant qu'on place un décor, l'arche passe derrière lui : on voit ce qu'on déplace */
-    arche && (arche.f.visible = !((typeof aqEd !== "undefined" && aqEd) || (window.AQDD && AQDD.tient())));
-    anim && archeUpd(dt);
+    anim && fontUpd(dt);
     K.vieUpd(dt, anim);
     const busy = K.burstUpd(dt) + foodUpd(dt) + K.fxUpd(dt);
     agite = busy || emos.length || crs.some((f) => f.vis || f.mange || (f.mode && !f.couche) || f.busy > 0 || f.tapQ > 0);
-    if (crs.length || emos.length || busy || arche) {
+    if (crs.length || emos.length || busy) {
       crs.forEach((f) => coller(f, 1));
       RF.render(SF, C);
       crs.forEach((f) => coller(f, 0));
