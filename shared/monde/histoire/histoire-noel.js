@@ -57,13 +57,6 @@ let XG = null;
 function XN() {
   return 45;
 }
-function XMS() {
-  const n = XN();
-  return [15, 30, 45];
-}
-function XM(l) {
-  return XMS()[l / 10 - 1] || l;
-}
 const XNEW = {
   "a": [
     "Le marchand de marrons",
@@ -402,14 +395,8 @@ function xArrive(e) {
     a = 1 + (t ? (fin ? 19 : 4) : 0);
   if (((fl += a), st.set("fl", fl), !$("#smap"))) return void (t && (xFr = e));
   (sfx(t ? 784 : 660, 0.5), vib([20, 40, 20]), dayScreen());
-  const M3 = XMS(),
-    s = {
-      [M3[0]]: "Les décorations de Noël sont débloquées dans la boutique de l’aquarium.",
-      [M3[1]]: "Le Poisson Père Noël t’attend dans la boutique de l’aquarium.",
-      [M3[2]]: "Le fond « Nuit de Noël » et le Poisson sapin de Noël sont débloqués pour l’aquarium.",
-    }[e];
   t
-    ? xChOpen(e, `<p class="sfr-g">+${a} 🫧</p>` + (s ? `<p class="sfr-g">🎁 ${s}</p>` : ""))
+    ? xChOpen(e, `<p class="sfr-g">+${a} 🫧</p>`)
     : ((mt = "m"), sMsg("+1 🫧 · étape " + e));
 }
 ((act.sstory = () => {

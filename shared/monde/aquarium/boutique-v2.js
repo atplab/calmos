@@ -3,7 +3,7 @@
    fond qui change de teinte et de motif selon la section, cartes sur 3 rangées (2 en tablette) qui défilent
    vers la droite sans pages, fond de l'aquarium d'origine derrière chaque carte, tri en bas par aquarium
    (ou par catégorie dans Spéciaux). À l'ouverture, la boutique se place sur les derniers objets débloqués.
-   Toute la logique d'achat reste celle d'avant (aqBuy, aqTL, aqGLk, aqXL, pkbuy…) : ici, seulement l'affichage.
+   Toute la logique d'achat reste celle d'avant (aqBuy, aqTL, aqGLk, pkbuy…) : ici, seulement l'affichage.
    Les jardins gardent l'ancienne boutique. Mode calme : fondus seulement, motifs immobiles. */
 (() => {
   if (typeof aqPanel !== "function") return;
@@ -115,7 +115,6 @@
       return { k: "pack" };
     }
     if (own && !("d" === t && aqDup(x))) return { k: "own" };
-    if (aqXL(x)) return { k: "lk", txt: "Noël " + XM(x.lk), msg: "Se débloque à l’étape " + XM(x.lk) + " d’« Un noël pour Zeni »." };
     if (x.pe && "f" === t && !UNL()) return { k: "lk", txt: "Pêche", sil: 1, nom: "???", msg: "Se pêche dans le jeu Pêche." };
     if (aqGLk(x))
       return x.ad

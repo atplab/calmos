@@ -158,11 +158,6 @@ function aqPanel() {
           (t && (t.textContent = window.AQXP ? AQXP.txt(n, r) : "Se débloque avec l’aquarium " + r),
             (e.outerHTML =
               '<button class="sb lkb" disabled>' + (window.AQXP ? AQXP.btn(n, r) : "🔒 Aquarium " + r) + "</button>"));
-        } else if (aqXL(n)) {
-          i();
-          const t = o && o.querySelector("small");
-          (t && (t.textContent = "Un noël pour Zeni : étape " + XM(n.lk)),
-            (e.outerHTML = '<button class="sb lkb" disabled>🔒 Étape ' + XM(n.lk) + "</button>"));
         } else if (n.pe && "f" === t && !a.f[n.id] && !UNL()) {
           i();
           const t = o && o.querySelector("small");

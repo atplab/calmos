@@ -39400,7 +39400,6 @@ Object.assign(LANGUES.en.mots, {
   "Il te manque": "You need",
   "Après l’achat, tu la poses où tu veux dans l’aquarium.": "After buying it, place it wherever you like in the aquarium.",
   // déblocages
-  "d’« Un noël pour Zeni ».": "of “A Christmas for Zeni”.",
   "Offert par le calendrier de l’avent, le": "Given by the Advent calendar on",
   "décembre.": "December.",
   "décembre": "December",
@@ -39419,7 +39418,6 @@ Object.assign(LANGUES.en.mots, {
   "Se débloque avec l’aquarium": "Unlocks with aquarium",
   "🔒 Aquarium": "🔒 Aquarium",
   "🔒 Palier": "🔒 Tier",
-  "Un noël pour Zeni : étape": "A Christmas for Zeni: step",
   "Se pêche dans le jeu Pêche": "Caught in the Fishing game",
   "Calendrier de l’avent :": "Advent calendar:",
   "Se débloque avec Galacfish, niveau": "Unlocks with Galacfish, level",
@@ -40546,9 +40544,7 @@ Object.assign(LANGUES.en.mots, {
   "Les enfants du quartier l’appellent : il manque un bras au bonhomme de neige qu’ils construisent. Zeni cherche une branche, la plante, ajuste l’écharpe. « Il te ressemble ! » rigole une petite fille. Zeni regarde le bonhomme et son sourire de cailloux, et pour une fois, il trouve que ça lui va bien.": "The neighborhood kids call him over: the snowman they’re building is missing an arm. Zeni finds a branch, sticks it in, adjusts the scarf. “He looks like you!” giggles a little girl. Zeni looks at the snowman and its pebble smile, and for once, he thinks it suits him.",
   "La table dressée": "The set table",
   "À la boulangerie, la boulangère installe une longue table pour le réveillon de ceux qui n’ont personne. Elle dispose une assiette, puis une autre. « Celle-là, c’est la tienne », dit-elle. Zeni s’assoit, les joues brûlantes, et pour la première fois depuis longtemps, la chaise de trop est pour lui.": "At the bakery, the baker sets up a long table for the holiday dinner of those who have no one. She lays one plate, then another. “That one’s yours,” she says. Zeni sits down, cheeks burning, and for the first time in a long while, the extra chair is for him.",
-  "Un noël pour Zeni · étape": "A Christmas for Zeni · step", "Les décorations de Noël sont débloquées dans la boutique de l’aquarium.": "Christmas decorations are unlocked in the aquarium shop.",
-  "Le Poisson Père Noël t’attend dans la boutique de l’aquarium.": "The Santa Fish is waiting for you in the aquarium shop.",
-  "Le fond « Nuit de Noël » et le Poisson sapin de Noël sont débloqués pour l’aquarium.": "The “Christmas Night” background and the Christmas Tree Fish are unlocked for the aquarium.",
+  "Un noël pour Zeni · étape": "A Christmas for Zeni · step",
   "Le voyage de Zeni": "Zeni’s journey", "étape": "step", "🎄 Un noël pour Zeni": "🎄 A Christmas for Zeni", "Un noël pour Zeni": "A Christmas for Zeni",
   "quinze chapitres, de Noël au Nouvel An": "fifteen chapters, from Christmas to New Year", "Changer d’histoire": "Change story", "Relire l’histoire": "Reread the story",
   "Lecteur de musique": "Music player", "Joyeux Noël": "Merry Christmas", "Choisir l’histoire": "Choose the story",
@@ -125491,13 +125487,6 @@ let XG = null;
 function XN() {
   return 45;
 }
-function XMS() {
-  const n = XN();
-  return [15, 30, 45];
-}
-function XM(l) {
-  return XMS()[l / 10 - 1] || l;
-}
 const XNEW = {
   "a": [
     "Le marchand de marrons",
@@ -125836,14 +125825,8 @@ function xArrive(e) {
     a = 1 + (t ? (fin ? 19 : 4) : 0);
   if (((fl += a), st.set("fl", fl), !$("#smap"))) return void (t && (xFr = e));
   (sfx(t ? 784 : 660, 0.5), vib([20, 40, 20]), dayScreen());
-  const M3 = XMS(),
-    s = {
-      [M3[0]]: "Les décorations de Noël sont débloquées dans la boutique de l’aquarium.",
-      [M3[1]]: "Le Poisson Père Noël t’attend dans la boutique de l’aquarium.",
-      [M3[2]]: "Le fond « Nuit de Noël » et le Poisson sapin de Noël sont débloqués pour l’aquarium.",
-    }[e];
   t
-    ? xChOpen(e, `<p class="sfr-g">+${a} 🫧</p>` + (s ? `<p class="sfr-g">🎁 ${s}</p>` : ""))
+    ? xChOpen(e, `<p class="sfr-g">+${a} 🫧</p>`)
     : ((mt = "m"), sMsg("+1 🫧 · étape " + e));
 }
 ((act.sstory = () => {
@@ -127995,7 +127978,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2152 · gs1405";
+const APPV = "v2153 · gs1406";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -130604,16 +130587,18 @@ const WATER = [
   { id: "aurore", n: "Aurore violette", p: 380, c1: "#9a78e0", c2: "#35297a", old: 1 },
   { id: "spatial", n: "Spatial", p: 850, c1: "#4a3a9c", c2: "#0a0626", sd: "Poussière d’étoile", old: 1 },
 ];
+/* lk = objet de Noël, rangé dans Spéciaux › Noël. Depuis la v2153 il s'achète tout de suite avec des bulles
+   (avant : débloqué par une étape de l'histoire « Un noël pour Zeni »). */
 (DECO_G.splice(DECO_G.findIndex((e) => "winter" === e[0]) + 1, 0, ["xmas", "Noël"]),
   ["sapin", "cadeaux"].forEach((e) => {
     const t = DECO.find((t) => t.id === e);
-    t && ((t.g = "xmas"), (t.lk = 10));
+    t && ((t.g = "xmas"), (t.lk = 1));
   }),
   DECO.push(
     {
       id: "xsapin",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       n: "Sapin de Noël décoré",
       p: 160,
       x: 70,
@@ -130623,7 +130608,7 @@ const WATER = [
     {
       id: "sucre",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       n: "Sucres d’orge",
       p: 60,
       x: 86,
@@ -130633,7 +130618,7 @@ const WATER = [
     {
       id: "couronne",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       n: "Couronne de Noël",
       p: 90,
       x: 8,
@@ -130643,7 +130628,7 @@ const WATER = [
     {
       id: "traineau",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       n: "Traîneau du Père Noël",
       p: 220,
       x: 30,
@@ -130653,7 +130638,7 @@ const WATER = [
     {
       id: "pain",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       n: "Maison en pain d’épices",
       p: 180,
       x: 56,
@@ -130663,7 +130648,7 @@ const WATER = [
     {
       id: "xboule",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       k: "float",
       n: "Boule de Noël géante",
       p: 110,
@@ -130675,7 +130660,7 @@ const WATER = [
     {
       id: "xetoile",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       k: "float",
       n: "Étoile de Noël",
       p: 90,
@@ -130695,7 +130680,7 @@ const WATER = [
     sp: "#fff",
     sa: 1,
     sz: 1.12,
-    lk: 20,
+    lk: 1,
   }),
   FISH.push({
     id: "etoile",
@@ -130727,7 +130712,7 @@ const WATER = [
     b: "#2a8a46",
     f: "#d8f0c8",
     sz: 1.15,
-    lk: 30,
+    lk: 1,
   }),
   PEF.filter((e) => e.aq).forEach((e) => FISH.push({ ...e, p: 2e3, pe: 1 })),
   FISH.push({
@@ -130794,9 +130779,6 @@ function aqGLk(e) {
     !UNL() &&
     (e.xx || e.ad || (e.sl ? (0 | styRead().p) < e.sl : (0 | st.get("gf:lv", 0)) < e.gl))
   );
-}
-function aqXL(e) {
-  return !!(e && e.lk && !UNL() && (0 | styRead().xp) < XM(e.lk));
 }
 const hs = (e) => [...e].reduce((e, t) => (31 * e + t.charCodeAt(0)) >>> 0, 7);
 let FSN = 0;
@@ -132156,11 +132138,6 @@ function aqPanel() {
           (t && (t.textContent = window.AQXP ? AQXP.txt(n, r) : "Se débloque avec l’aquarium " + r),
             (e.outerHTML =
               '<button class="sb lkb" disabled>' + (window.AQXP ? AQXP.btn(n, r) : "🔒 Aquarium " + r) + "</button>"));
-        } else if (aqXL(n)) {
-          i();
-          const t = o && o.querySelector("small");
-          (t && (t.textContent = "Un noël pour Zeni : étape " + XM(n.lk)),
-            (e.outerHTML = '<button class="sb lkb" disabled>🔒 Étape ' + XM(n.lk) + "</button>"));
         } else if (n.pe && "f" === t && !a.f[n.id] && !UNL()) {
           i();
           const t = o && o.querySelector("small");
@@ -133641,7 +133618,6 @@ function aqBuy(e) {
   const [t, a] = e.split(":"),
     s = aqRead(),
     n = ("f" === t ? FISH : "d" === t ? DECO : WATER).find((e) => e.id === a);
-  if (aqXL(n)) return msg("Se débloque à l’étape " + XM(n.lk) + " d’« Un noël pour Zeni ».");
   if (aqGLk(n))
     return msg(
       n.ad
@@ -205801,6 +205777,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-26", "c", "🎄", "Boutique de l’aquarium : les 9 décorations et les 2 poissons de l’histoire de Noël s’achètent tout de suite avec des bulles, dans Spéciaux. Plus besoin d’avancer dans l’histoire.", "Aquariums"],
     ["2026-12-26", "c", "☁️", "Pêche, Mer de nuages : l’ombre des épiques est mauve, celle du légendaire prend ses propres couleurs, et les coffres sont plus difficiles à remonter."],
     ["2026-12-25", "f", "🃏", "Carcaché : les cartes des adversaires ont retrouvé leur taille et leur place, sans cacher la pioche ni la défausse.", "Jeux"],
     ["2026-12-25", "n", "🎣", "Pêche : une fenêtre t’annonce chaque nouveau monde débloqué, avec un bouton pour y aller tout de suite. Le Monde 1 s’appelle maintenant Lac, et le Monde 2, Cerisiers. Il s’ouvre après 15 espèces du Lac, et la Cuisine, après 20 espèces des Cerisiers."],
@@ -271957,7 +271934,7 @@ body:has(.bqkpop) #gtoast {
    fond qui change de teinte et de motif selon la section, cartes sur 3 rangées (2 en tablette) qui défilent
    vers la droite sans pages, fond de l'aquarium d'origine derrière chaque carte, tri en bas par aquarium
    (ou par catégorie dans Spéciaux). À l'ouverture, la boutique se place sur les derniers objets débloqués.
-   Toute la logique d'achat reste celle d'avant (aqBuy, aqTL, aqGLk, aqXL, pkbuy…) : ici, seulement l'affichage.
+   Toute la logique d'achat reste celle d'avant (aqBuy, aqTL, aqGLk, pkbuy…) : ici, seulement l'affichage.
    Les jardins gardent l'ancienne boutique. Mode calme : fondus seulement, motifs immobiles. */
 (() => {
   if (typeof aqPanel !== "function") return;
@@ -272069,7 +272046,6 @@ body:has(.bqkpop) #gtoast {
       return { k: "pack" };
     }
     if (own && !("d" === t && aqDup(x))) return { k: "own" };
-    if (aqXL(x)) return { k: "lk", txt: "Noël " + XM(x.lk), msg: "Se débloque à l’étape " + XM(x.lk) + " d’« Un noël pour Zeni »." };
     if (x.pe && "f" === t && !UNL()) return { k: "lk", txt: "Pêche", sil: 1, nom: "???", msg: "Se pêche dans le jeu Pêche." };
     if (aqGLk(x))
       return x.ad

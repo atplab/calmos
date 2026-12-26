@@ -210,16 +210,18 @@ const WATER = [
   { id: "aurore", n: "Aurore violette", p: 380, c1: "#9a78e0", c2: "#35297a", old: 1 },
   { id: "spatial", n: "Spatial", p: 850, c1: "#4a3a9c", c2: "#0a0626", sd: "Poussière d’étoile", old: 1 },
 ];
+/* lk = objet de Noël, rangé dans Spéciaux › Noël. Depuis la v2153 il s'achète tout de suite avec des bulles
+   (avant : débloqué par une étape de l'histoire « Un noël pour Zeni »). */
 (DECO_G.splice(DECO_G.findIndex((e) => "winter" === e[0]) + 1, 0, ["xmas", "Noël"]),
   ["sapin", "cadeaux"].forEach((e) => {
     const t = DECO.find((t) => t.id === e);
-    t && ((t.g = "xmas"), (t.lk = 10));
+    t && ((t.g = "xmas"), (t.lk = 1));
   }),
   DECO.push(
     {
       id: "xsapin",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       n: "Sapin de Noël décoré",
       p: 160,
       x: 70,
@@ -229,7 +231,7 @@ const WATER = [
     {
       id: "sucre",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       n: "Sucres d’orge",
       p: 60,
       x: 86,
@@ -239,7 +241,7 @@ const WATER = [
     {
       id: "couronne",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       n: "Couronne de Noël",
       p: 90,
       x: 8,
@@ -249,7 +251,7 @@ const WATER = [
     {
       id: "traineau",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       n: "Traîneau du Père Noël",
       p: 220,
       x: 30,
@@ -259,7 +261,7 @@ const WATER = [
     {
       id: "pain",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       n: "Maison en pain d’épices",
       p: 180,
       x: 56,
@@ -269,7 +271,7 @@ const WATER = [
     {
       id: "xboule",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       k: "float",
       n: "Boule de Noël géante",
       p: 110,
@@ -281,7 +283,7 @@ const WATER = [
     {
       id: "xetoile",
       g: "xmas",
-      lk: 10,
+      lk: 1,
       k: "float",
       n: "Étoile de Noël",
       p: 90,
@@ -301,7 +303,7 @@ const WATER = [
     sp: "#fff",
     sa: 1,
     sz: 1.12,
-    lk: 20,
+    lk: 1,
   }),
   FISH.push({
     id: "etoile",
@@ -333,7 +335,7 @@ const WATER = [
     b: "#2a8a46",
     f: "#d8f0c8",
     sz: 1.15,
-    lk: 30,
+    lk: 1,
   }),
   PEF.filter((e) => e.aq).forEach((e) => FISH.push({ ...e, p: 2e3, pe: 1 })),
   FISH.push({

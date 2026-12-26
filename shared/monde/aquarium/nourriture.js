@@ -203,7 +203,6 @@ function aqBuy(e) {
   const [t, a] = e.split(":"),
     s = aqRead(),
     n = ("f" === t ? FISH : "d" === t ? DECO : WATER).find((e) => e.id === a);
-  if (aqXL(n)) return msg("Se débloque à l’étape " + XM(n.lk) + " d’« Un noël pour Zeni ».");
   if (aqGLk(n))
     return msg(
       n.ad

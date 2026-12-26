@@ -469,7 +469,6 @@ Object.assign(LANGUES.en.mots, {
   "Il te manque": "You need",
   "Après l’achat, tu la poses où tu veux dans l’aquarium.": "After buying it, place it wherever you like in the aquarium.",
   // déblocages
-  "d’« Un noël pour Zeni ».": "of “A Christmas for Zeni”.",
   "Offert par le calendrier de l’avent, le": "Given by the Advent calendar on",
   "décembre.": "December.",
   "décembre": "December",
@@ -488,7 +487,6 @@ Object.assign(LANGUES.en.mots, {
   "Se débloque avec l’aquarium": "Unlocks with aquarium",
   "🔒 Aquarium": "🔒 Aquarium",
   "🔒 Palier": "🔒 Tier",
-  "Un noël pour Zeni : étape": "A Christmas for Zeni: step",
   "Se pêche dans le jeu Pêche": "Caught in the Fishing game",
   "Calendrier de l’avent :": "Advent calendar:",
   "Se débloque avec Galacfish, niveau": "Unlocks with Galacfish, level",

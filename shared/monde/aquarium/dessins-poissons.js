@@ -20,9 +20,6 @@ function aqGLk(e) {
     (e.xx || e.ad || (e.sl ? (0 | styRead().p) < e.sl : (0 | st.get("gf:lv", 0)) < e.gl))
   );
 }
-function aqXL(e) {
-  return !!(e && e.lk && !UNL() && (0 | styRead().xp) < XM(e.lk));
-}
 const hs = (e) => [...e].reduce((e, t) => (31 * e + t.charCodeAt(0)) >>> 0, 7);
 let FSN = 0;
 const eyeS = (e, t, a = 3.3) =>
