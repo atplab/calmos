@@ -9,7 +9,7 @@
      au plus 500 par écriture ; sur l'artifact, repli lecture-écriture dans la base de l'artifact). Écritures
      groupées : au plus toutes les 10 min (ou à l'ouverture de la page, ou quand l'appli passe en arrière-plan
      après 3 min). Lecture mise en cache 10 min (2 min sur la page).
-   - Objectif = obj du décor (corailae : 200 niveaux au total, 350 depuis la boule à neige du 19 déc. 2026), sinon max(OMIN, PAR niveaux par joueur), arrondi
+   - Objectif = obj du décor (corailae : 200 niveaux au total, 350 pour la boule à neige du 19 déc., 800 depuis le 26 déc. 2026), sinon max(OMIN, PAR niveaux par joueur), arrondi
      à la dizaine. Fin de semaine (30 min de grâce pour les derniers envois) : si n ≥ objectif, la déco va dans
      l'onglet Spécial de l'inventaire (tous mes aquariums) de ceux qui ont fini au moins MINP niveau ; eux seuls
      peuvent ensuite en racheter en boutique (300 bulles, gagne()). Objectif raté ou aucun niveau : pas de déco.

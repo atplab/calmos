@@ -174,6 +174,7 @@
     ["2026-12-22", "c", "🔊", "Sons : toutes les musiques et tous les effets sont au même volume, plus besoin de monter ou baisser le son en changeant de jeu."],
     ["2026-12-22", "n", "🎙️", "Qui veut gagner des bulles : télécharge la voix de Zeni pour l’entendre sans internet."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
+    ["2026-12-26", "c", "🎯", "Déco de la semaine : l’objectif passe à 800 niveaux au total."],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses.", "Bouteilles à la mer"],
     ["2027-01-02", "n", "🪨", "Déco de la semaine : les galets 2027."],

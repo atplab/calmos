@@ -47044,6 +47044,7 @@ Object.assign(LANGUES.en.mots, {
   "Déco de la semaine : la boule à neige de Zeni, à gagner ensemble au port des amis.": "Decoration of the week: Zeni’s snow globe, to win together at the friends’ harbor.",
   "Cherche et trouve devient Regarde bien : 12 mondes à explorer, un mode Différences, et Zeni pour te guider.": "Hide and seek becomes Look Closely: 12 worlds to explore, a Differences mode, and Zeni to guide you.",
   "Nouvelle collection de cartes : Les gardiens de l’océan.": "New card collection: The ocean guardians.",
+  "Déco de la semaine : l’objectif passe à 800 niveaux au total.": "Decoration of the week: the goal is now 800 levels in total.",
   "Déco de la semaine : l’horloge de minuit.": "Decoration of the week: the midnight clock.",
   "Nouvelle collection de cartes : Les trésors des abysses.": "New card collection: The treasures of the abyss.",
   "Déco de la semaine : les galets 2027.": "Decoration of the week: the 2027 pebbles.",
@@ -127979,7 +127980,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2154 · gs1407";
+const APPV = "v2155 · gs1408";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -205948,6 +205949,7 @@ body.calm.xs-medit .znvw::after {
     ["2026-12-22", "c", "🔊", "Sons : toutes les musiques et tous les effets sont au même volume, plus besoin de monter ou baisser le son en changeant de jeu."],
     ["2026-12-22", "n", "🎙️", "Qui veut gagner des bulles : télécharge la voix de Zeni pour l’entendre sans internet."],
     ["2026-12-26", "n", "🌊", "Nouvelle collection de cartes : Les gardiens de l’océan.", "Bouteilles à la mer"],
+    ["2026-12-26", "c", "🎯", "Déco de la semaine : l’objectif passe à 800 niveaux au total."],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses.", "Bouteilles à la mer"],
     ["2027-01-02", "n", "🪨", "Déco de la semaine : les galets 2027."],
@@ -277930,10 +277932,10 @@ body.calm .tank .dc .dpr-xlu > g {
   const L = [
     ["corailae", "Corail arc-en-ciel", corailae, { sem: "2026-12-12", obj: 200, x: 50, w: 22, ar: 1.1, vb: "0 0 110 100" }],
     ["xsneige", "Boule à neige de Zeni", xsneige, { sem: "2026-12-19", obj: 350, x: 38, w: 24 }],
-    ["xhorloge", "Horloge de minuit", xhorloge, { sem: "2026-12-26", obj: 350, x: 62, w: 28 }],
-    ["xgalets", "Galets 2027", xgalets, { sem: "2027-01-02", obj: 350, x: 46, w: 28 }],
-    ["xbonecume", "Bonhomme d’écume", xbonecume, { sem: "2027-01-09", obj: 350, x: 30, w: 20 }],
-    ["xdragon", "Dragon de corail", xdragon, { sem: "2027-02-06", obj: 350, x: 56, w: 36 }],
+    ["xhorloge", "Horloge de minuit", xhorloge, { sem: "2026-12-26", obj: 800, x: 62, w: 28 }],
+    ["xgalets", "Galets 2027", xgalets, { sem: "2027-01-02", obj: 800, x: 46, w: 28 }],
+    ["xbonecume", "Bonhomme d’écume", xbonecume, { sem: "2027-01-09", obj: 800, x: 30, w: 20 }],
+    ["xdragon", "Dragon de corail", xdragon, { sem: "2027-02-06", obj: 800, x: 56, w: 36 }],
   ];
   L.forEach(([id, n, fn, F]) => {
     if (DECO.some((d) => d.id === id)) return;
@@ -287159,7 +287161,7 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
      au plus 500 par écriture ; sur l'artifact, repli lecture-écriture dans la base de l'artifact). Écritures
      groupées : au plus toutes les 10 min (ou à l'ouverture de la page, ou quand l'appli passe en arrière-plan
      après 3 min). Lecture mise en cache 10 min (2 min sur la page).
-   - Objectif = obj du décor (corailae : 200 niveaux au total, 350 depuis la boule à neige du 19 déc. 2026), sinon max(OMIN, PAR niveaux par joueur), arrondi
+   - Objectif = obj du décor (corailae : 200 niveaux au total, 350 pour la boule à neige du 19 déc., 800 depuis le 26 déc. 2026), sinon max(OMIN, PAR niveaux par joueur), arrondi
      à la dizaine. Fin de semaine (30 min de grâce pour les derniers envois) : si n ≥ objectif, la déco va dans
      l'onglet Spécial de l'inventaire (tous mes aquariums) de ceux qui ont fini au moins MINP niveau ; eux seuls
      peuvent ensuite en racheter en boutique (300 bulles, gagne()). Objectif raté ou aucun niveau : pas de déco.

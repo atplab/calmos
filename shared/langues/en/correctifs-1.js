@@ -1294,6 +1294,7 @@ Object.assign(LANGUES.en.mots, {
   "Déco de la semaine : la boule à neige de Zeni, à gagner ensemble au port des amis.": "Decoration of the week: Zeni’s snow globe, to win together at the friends’ harbor.",
   "Cherche et trouve devient Regarde bien : 12 mondes à explorer, un mode Différences, et Zeni pour te guider.": "Hide and seek becomes Look Closely: 12 worlds to explore, a Differences mode, and Zeni to guide you.",
   "Nouvelle collection de cartes : Les gardiens de l’océan.": "New card collection: The ocean guardians.",
+  "Déco de la semaine : l’objectif passe à 800 niveaux au total.": "Decoration of the week: the goal is now 800 levels in total.",
   "Déco de la semaine : l’horloge de minuit.": "Decoration of the week: the midnight clock.",
   "Nouvelle collection de cartes : Les trésors des abysses.": "New card collection: The treasures of the abyss.",
   "Déco de la semaine : les galets 2027.": "Decoration of the week: the 2027 pebbles.",
