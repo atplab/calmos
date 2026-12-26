@@ -67,7 +67,7 @@ body:not(#zz):not(#zy):not(#zx) #app .tile.lg .tha {
   right: -15px;
 }
 /* la tuile d'une catégorie montre déjà ses jeux */
-body:not(#zz):not(#zy):not(#zx) #app .mini {
+body:not(#zz):not(#zy):not(#zx) #app .tile .mini {
   position: absolute !important;
   top: 11px;
   left: 12px;
@@ -75,13 +75,13 @@ body:not(#zz):not(#zy):not(#zx) #app .mini {
   gap: 4px;
   z-index: 2;
 }
-body:not(#zz):not(#zy):not(#zx) #app .mini .gil {
+body:not(#zz):not(#zy):not(#zx) #app .tile .mini .gil {
   display: block;
   width: 27px;
   height: 27px;
   opacity: 1;
 }
-body:not(#zz):not(#zy):not(#zx) #app .mini ~ .tha .gil {
+body:not(#zz):not(#zy):not(#zx) #app .tile .mini ~ .tha .gil {
   width: 80px;
   height: 80px;
 }
@@ -251,7 +251,7 @@ body:not(#zz):not(#zy):not(#zx) #app .gordb {
     right: -18px;
   }
   body:not(#zz):not(#zy):not(#zx) #app .tile .tha .gil,
-  body:not(#zz):not(#zy):not(#zx) #app .mini ~ .tha .gil {
+  body:not(#zz):not(#zy):not(#zx) #app .tile .mini ~ .tha .gil {
     width: 74px;
     height: 74px;
   }
@@ -288,10 +288,10 @@ body:not(#zz):not(#zy):not(#zx) #app .gordb {
   }
 }
 @media (max-width: 379px), (min-width: 700px) and (max-width: 899px) {
-  body:not(#zz):not(#zy):not(#zx) #app .gcat .mini {
+  body:not(#zz):not(#zy):not(#zx) #app .gcat .tile .mini {
     gap: 3px;
   }
-  body:not(#zz):not(#zy):not(#zx) #app .gcat .mini .gil {
+  body:not(#zz):not(#zy):not(#zx) #app .gcat .tile .mini .gil {
     width: 24px;
     height: 24px;
   }

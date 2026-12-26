@@ -854,7 +854,7 @@
     const oh = opp
       .map(
         (p) =>
-          `<div class="ccop ${S.turn === p && S.st === "play" ? "on" : ""} ${S.bot[p] >= 0 && CC.on ? "bt" : ""}"><div class="cch"><i>${ccAvH(S.pl[p])}</i><b>${esc(S.pl[p].n)}</b><em>${S.tot[p]} · ${ccSc(S.hands[p], 0)}</em></div><div class="ccg4 mini">${ccGrid(S, p, 0)}</div></div>`,
+          `<div class="ccop ${S.turn === p && S.st === "play" ? "on" : ""} ${S.bot[p] >= 0 && CC.on ? "bt" : ""}"><div class="cch"><i>${ccAvH(S.pl[p])}</i><b>${esc(S.pl[p].n)}</b><em>${S.tot[p]} · ${ccSc(S.hands[p], 0)}</em></div><div class="ccg4">${ccGrid(S, p, 0)}</div></div>`,
       )
       .join("");
     const top = S.disc[S.disc.length - 1],

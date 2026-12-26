@@ -34761,7 +34761,7 @@ body:not(#zz):not(#zy):not(#zx) #app .tile.lg .tha {
   right: -15px;
 }
 /* la tuile d'une catégorie montre déjà ses jeux */
-body:not(#zz):not(#zy):not(#zx) #app .mini {
+body:not(#zz):not(#zy):not(#zx) #app .tile .mini {
   position: absolute !important;
   top: 11px;
   left: 12px;
@@ -34769,13 +34769,13 @@ body:not(#zz):not(#zy):not(#zx) #app .mini {
   gap: 4px;
   z-index: 2;
 }
-body:not(#zz):not(#zy):not(#zx) #app .mini .gil {
+body:not(#zz):not(#zy):not(#zx) #app .tile .mini .gil {
   display: block;
   width: 27px;
   height: 27px;
   opacity: 1;
 }
-body:not(#zz):not(#zy):not(#zx) #app .mini ~ .tha .gil {
+body:not(#zz):not(#zy):not(#zx) #app .tile .mini ~ .tha .gil {
   width: 80px;
   height: 80px;
 }
@@ -34945,7 +34945,7 @@ body:not(#zz):not(#zy):not(#zx) #app .gordb {
     right: -18px;
   }
   body:not(#zz):not(#zy):not(#zx) #app .tile .tha .gil,
-  body:not(#zz):not(#zy):not(#zx) #app .mini ~ .tha .gil {
+  body:not(#zz):not(#zy):not(#zx) #app .tile .mini ~ .tha .gil {
     width: 74px;
     height: 74px;
   }
@@ -34982,10 +34982,10 @@ body:not(#zz):not(#zy):not(#zx) #app .gordb {
   }
 }
 @media (max-width: 379px), (min-width: 700px) and (max-width: 899px) {
-  body:not(#zz):not(#zy):not(#zx) #app .gcat .mini {
+  body:not(#zz):not(#zy):not(#zx) #app .gcat .tile .mini {
     gap: 3px;
   }
-  body:not(#zz):not(#zy):not(#zx) #app .gcat .mini .gil {
+  body:not(#zz):not(#zy):not(#zx) #app .gcat .tile .mini .gil {
     width: 24px;
     height: 24px;
   }
@@ -38714,6 +38714,7 @@ Object.assign(LANGUES.en.mots, {
   "Les achats arrivent bientôt ✦": "Purchases are coming soon ✦",
   "Connecte-toi à ton compte (Réglages) pour acheter des bulles.": "Sign in to your account (Settings) to buy bubbles.",
   "Le paiement n’a pas pu démarrer. Réessaie dans un instant.": "The payment couldn’t start. Try again in a moment.",
+  "Carcaché : les cartes des adversaires ont retrouvé leur taille et leur place, sans cacher la pioche ni la défausse.": "Cardhide: your opponents’ cards are back to their proper size and place, and no longer hide the draw and discard piles.",
   "Un achat payé qui tarde à arriver est maintenant livré tout seul, et Calmos te dit pourquoi il attend.": "A paid purchase that takes a while is now delivered on its own, and Calmos tells you why it’s waiting.",
   // achat payé, pas encore livré (boutique/livraison.js)
   "Achat en attente": "Purchase pending",
@@ -127994,7 +127995,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2150 · gs1403";
+const APPV = "v2151 · gs1404";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -139172,7 +139173,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
     const oh = opp
       .map(
         (p) =>
-          `<div class="ccop ${S.turn === p && S.st === "play" ? "on" : ""} ${S.bot[p] >= 0 && CC.on ? "bt" : ""}"><div class="cch"><i>${ccAvH(S.pl[p])}</i><b>${esc(S.pl[p].n)}</b><em>${S.tot[p]} · ${ccSc(S.hands[p], 0)}</em></div><div class="ccg4 mini">${ccGrid(S, p, 0)}</div></div>`,
+          `<div class="ccop ${S.turn === p && S.st === "play" ? "on" : ""} ${S.bot[p] >= 0 && CC.on ? "bt" : ""}"><div class="cch"><i>${ccAvH(S.pl[p])}</i><b>${esc(S.pl[p].n)}</b><em>${S.tot[p]} · ${ccSc(S.hands[p], 0)}</em></div><div class="ccg4">${ccGrid(S, p, 0)}</div></div>`,
       )
       .join("");
     const top = S.disc[S.disc.length - 1],
@@ -205800,6 +205801,7 @@ body.calm.xs-medit .znvw::after {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-25", "f", "🃏", "Carcaché : les cartes des adversaires ont retrouvé leur taille et leur place, sans cacher la pioche ni la défausse.", "Jeux"],
     ["2026-12-25", "n", "🎣", "Pêche : une fenêtre t’annonce chaque nouveau monde débloqué, avec un bouton pour y aller tout de suite. Le Monde 1 s’appelle maintenant Lac, et le Monde 2, Cerisiers. Il s’ouvre après 15 espèces du Lac, et la Cuisine, après 20 espèces des Cerisiers."],
     ["2026-12-25", "n", "🧠", "Quiz : 700 nouvelles questions, dans tous les sujets ! 22 sujets en ont maintenant 80 chacun, Noël et le Nouvel An en ont 20 de plus, et « Qui veut gagner des bulles ? » reçoit 220 questions difficiles."],
     ["2026-12-25", "n", "☁️", "Pêche : nouveau monde, la Mer de nuages, avec 100 poissons du ciel à attraper d’un petit coup de doigt et sa propre musique. Elle s’ouvre après 25 espèces de la Cuisine."],

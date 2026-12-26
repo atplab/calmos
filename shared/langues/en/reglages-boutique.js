@@ -28,6 +28,7 @@ Object.assign(LANGUES.en.mots, {
   "Les achats arrivent bientôt ✦": "Purchases are coming soon ✦",
   "Connecte-toi à ton compte (Réglages) pour acheter des bulles.": "Sign in to your account (Settings) to buy bubbles.",
   "Le paiement n’a pas pu démarrer. Réessaie dans un instant.": "The payment couldn’t start. Try again in a moment.",
+  "Carcaché : les cartes des adversaires ont retrouvé leur taille et leur place, sans cacher la pioche ni la défausse.": "Cardhide: your opponents’ cards are back to their proper size and place, and no longer hide the draw and discard piles.",
   "Un achat payé qui tarde à arriver est maintenant livré tout seul, et Calmos te dit pourquoi il attend.": "A paid purchase that takes a while is now delivered on its own, and Calmos tells you why it’s waiting.",
   // achat payé, pas encore livré (boutique/livraison.js)
   "Achat en attente": "Purchase pending",
