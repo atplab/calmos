@@ -7,6 +7,8 @@
            r = le plus récent gagne (heure locale sync:kt) : sac de pêche, style choisi, tutoriels éteints…
            e = étoiles par niveau (la plus grande par case)   m = séances de méditation (totaux les plus grands,
            série du jour le plus récent)   j = jardin (le plus avancé, xp ; à égalité le plus récent)
+           a = calendrier de l'avent { d: { jour: 1 } } (union des cases ouvertes)
+           p = pierres trouvées à Ricochets (une ligne par pierre)
            r, e, m et j voyagent avec leur heure : [valeur, heure]. Avant, e, m et j suivaient « r » : un jardin vide
            ouvert sur un autre appareil effaçait le vrai.
    Compteurs (Motuiles coups, Carcaché manches…) : le plus grand, donc deux appareils joués en même temps
@@ -16,7 +18,15 @@ const KXT = [
   [/^(tu|tj):[a-z0-9_-]+$/, "n"],
   [/^(zn:tut|bi:guide|gf:seen|scr:seen|nb:vu|ct:vu|app:wel2|stx:i|sty:i|zj:vu|zj:inv|zj:bv|zj:kq|cle:nv)$/, "n"],
   [/^(gf:lv|gf:n|cn:lv|tx:lv|fm:lv|vn:lv|ch:il|dm:il|nb:lv|nb:clv|nb:rlv|nb:rbest|scr:cp|scr:pf|scr:ialv|cc:mc|cc:g|cc:w|wd:fin|zc:best|zc:lv|zg:best|zg:lv|sol:inf|qzl:bq|qzl:bb)$/, "n"],
-  [/^pe:(u2|u4|u5|u2n|u3n|u4n|u5n|u2s|w)$/, "n"],
+  [/^pe:(u\d+|u\d+n|u2s|w)$/, "n"], // mondes ouverts, annoncés (les prochains mondes suivent tout seuls)
+  /* v2165 : niveaux et records qui restaient sur l'appareil (Bulles, Récif, Attaque marine, Crabes et leurs niveaux de
+     fêtes, Galacfish, Cuisine, Bouchons au ponton, Boule de neige, Ricochets) */
+  [/^(bz|zr|zc|zg):(lv|best|bw|rkb|sb|xlv|xbest|xbw)$/, "n"],
+  [/^(gf:best|gf:ib|gf:rkb|kz:t|kz:t2|kz:ar\d+|cn:b:\d+|nb:echarpe|nb:gardien|rc:emp|sty:end)$/, "n"],
+  [/^(rc:rec|rc:inv|scr:iaw|pe:nuh)$/, "o"],
+  [/^rc:jrn$/, "p"],
+  [/^adv:\d{4}$/, "a"],
+  [/^(bz:cur|bz:xcur|scr:iagl|pe:cmdr|aq:mar|rc:reg|xs:on)$/, "r"],
   [/^(sol:d|cd:d|cb:d|ah:d|qz:ok|bi:own|ah:own|xs:own|ds:own|g:unl|g:tap|zj:g)$/, "u"],
   [/^(rc:niv|rc:inf|bi:w)$/, "o"],
   [/^(scr:sk|ch:sk|fl:sk)$/, "w"],
@@ -60,6 +70,11 @@ const KX = (() => {
       }
       case "e":
         return fus("o", l, v);
+      case "a":
+        return obj(l) && obj(v) && obj(v.d) ? Object.assign({}, l, { d: fus("o", obj(l.d) ? l.d : {}, v.d) }) : l;
+      case "p":
+        if (!Array.isArray(v) || !Array.isArray(l)) return l;
+        return l.concat(v.filter((x) => obj(x) && !l.some((y) => y.t === x.t))).sort((x, y) => (+x.d || 0) - (+y.d || 0));
       case "m": {
         // m, n = totaux ; d, s = dernier jour et série : ceux du jour le plus récent
         const g = (k) => Math.max(+l[k] || 0, +v[k] || 0),

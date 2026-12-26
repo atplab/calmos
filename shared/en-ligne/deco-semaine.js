@@ -366,10 +366,14 @@
     };
   }
   /* synchro (autre appareil, code de sauvegarde) et poissons ajoutés à l'almanach sans pêche : recalés, pas comptés */
-  ["applyState", "lxApply"].forEach((nom) => {
-    const f = window[nom];
+  [
+    [window, "applyState"],
+    [window, "lxApply"],
+    ["undefined" != typeof KX ? KX : {}, "apply"], // niveaux propres aux jeux (synchro-cles.js)
+  ].forEach(([ou, nom]) => {
+    const f = ou[nom];
     if ("function" != typeof f) return;
-    window[nom] = function () {
+    ou[nom] = function () {
       try {
         calculer();
       } catch (e) {}

@@ -769,7 +769,8 @@ async function push() {
   r && (t.sty = r);
   try {
     const q = st.get("pe:seen", []);
-    Array.isArray(q) && q.length && (t.pe = q.filter((e) => "string" == typeof e).slice(0, 300));
+    // almanach entier : la limite de 300 (v2165) coupait les derniers poissons pêchés, donc le dernier monde
+    Array.isArray(q) && q.length && (t.pe = q.filter((e) => "string" == typeof e).slice(0, 5000));
   } catch (e) {}
   try {
     const c = window.CTT && CTT.propre(st.get("ct:e", null));
