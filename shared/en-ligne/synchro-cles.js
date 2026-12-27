@@ -35,6 +35,8 @@ const KXT = [
   [/^(gf:st|nb:st)$/, "e"],
   [/^zn:st$/, "m"],
   [/^jd$/, "j"],
+  [/^av:(z|vu|m|fi|f2|fn|fj|fc|an)$/, "n"],
+  [/^av:b$/, "u"], // les niveaux de l'aventure déjà payés en bulles
 ];
 const kxType = (k) => {
   for (const [re, t] of KXT) if (re.test(k)) return t;

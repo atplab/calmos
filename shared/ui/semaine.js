@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-28", "n", "🌊", "Le voyage de Zeni est de retour, tout refait : dix chapitres, cent petits jeux et des bulles à gagner en chemin.", "Histoire"],
     ["2026-12-26", "f", "⛄", "Boule de neige : le jeu et sa pause ne saccadent plus.", "Boule de neige"],
     ["2026-12-26", "f", "🌊", "La fenêtre Pause monte et descend sans saccades.", "Pause"],
     ["2026-12-26", "c", "🎣", "Pêche : tous tes poissons se vendent, même la première prise d’une espèce.", "Pêche"],

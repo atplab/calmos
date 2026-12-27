@@ -1,5 +1,5 @@
 /* Fenêtres « Avec la marée » (choix de Naka, 24 déc. 2026, « Celles de la marée ») : Règles, Boutique de bulles, Tout effacer,
-   Bienvenue, Âge et protection familiale, Code multijoueur. Chaque fenêtre garde son code, ses textes et ses étapes : l'observateur lui donne la
+   Bienvenue, Âge et protection familiale, Code multijoueur, annonce du mode histoire. Chaque fenêtre garde son code, ses textes et ses étapes : l'observateur lui donne la
    classe .fenw et pose l'eau (#fenm) juste derrière elle ; quand la fenêtre part, l'eau redescend et l'emporte. La fenêtre
    fait le même trajet que l'eau, à l'arrivée comme au départ.
    Page Social sans connexion : body[data-fcs] et le fond #fcsd. Styles et mouvements (joués par le navigateur) : fenetres-maree.css.
@@ -13,6 +13,7 @@ const FEN = (() => {
     bienvenue: ["#apm", { rayons: !1 }, 1],
     age: ["#famlock", { fond: 1, varech: 1 }, 1],
     code: ["#rmov", {}],
+    annonce: ["#avan", {}],
   };
   const TOUT = Object.values(SORTES).map((s) => s[0]).join(",");
   const sorte = (e) => Object.keys(SORTES).find((k) => e.matches(SORTES[k][0]));

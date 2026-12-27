@@ -822,7 +822,8 @@
       ici("soc", "Plein de jeux doux ! Et pour jouer entre amis, touche <b>Social</b>."),
       ici("daily", "Et mon grand voyage ? Touche <b>Histoire</b>."),
     ],
-    fin: "Je la prépare encore. Voilà, tu connais <b>tout Calmos</b> !",
+    /* l'aventure ouverte ou non aux joueurs (OUVERTE, aventure/ecran.js) */
+    fin: () => T(window.HISTOIRE_OUVERTE ? "Voilà, tu connais <b>tout Calmos</b> !" : "Je la prépare encore. Voilà, tu connais <b>tout Calmos</b> !"),
   });
   act.tuStart = () => (TJ.oublier("visite"), TJ.lancer("visite"));
 })();

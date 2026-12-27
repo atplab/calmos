@@ -73,6 +73,7 @@ Object.assign(LANGUES.en.mots, {
   "Plein de jeux doux ! Et pour jouer entre amis, touche <b>Social</b>.": "So many gentle games! To play with friends, tap <b>Social</b>.",
   "Et mon grand voyage ? Touche <b>Histoire</b>.": "And my big journey? Tap <b>Story</b>.",
   "Je la prépare encore. Voilà, tu connais <b>tout Calmos</b> !": "I’m still working on it. Now you know <b>all of Calmos</b>!",
+  "Voilà, tu connais <b>tout Calmos</b> !": "There, now you know <b>all of Calmos</b>!",
   /* 2048 */
   "Glisse : <b>tous les blocs</b> bougent.": "Swipe: <b>all the blocks</b> move.",
   "Glisse, ou appuie sur une <b>flèche</b> : tous les blocs bougent.": "Swipe or press an <b>arrow key</b>: all the blocks move.",

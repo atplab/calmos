@@ -66,6 +66,9 @@ body[data-tx="n"] {
 :is(.fen-bienvenue, .fw-bienvenue) {
   --y: 110px;
 }
+:is(.fen-annonce, .fw-annonce) {
+  --y: min(104px, 12vh);
+}
 :is(.fen-age, .fw-age) {
   --y: min(178px, 24vh);
 }
@@ -402,6 +405,7 @@ body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > .btn::before {
 }
 /* corail : le geste sans risque */
 body:not(#zz):not(#zy):not(#zx) .fw-effacer [data-a="rstNo"],
+body:not(#zz):not(#zy):not(#zx) .fw-annonce [data-a="avanGo"],
 body:not(#zz):not(#zy):not(#zx) .fw-bienvenue [data-a="apSet"],
 body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn {
   max-width: 324px !important;
@@ -415,6 +419,7 @@ body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn {
     serif !important;
 }
 body:not(#zz):not(#zy):not(#zx) .fw-effacer [data-a="rstNo"]::before,
+body:not(#zz):not(#zy):not(#zx) .fw-annonce [data-a="avanGo"]::before,
 body:not(#zz):not(#zy):not(#zx) .fw-bienvenue [data-a="apSet"]::before,
 body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn::before {
   content: "";
@@ -728,6 +733,7 @@ body:not(#zz):not(#zy):not(#zx) .fenw .lnk {
 }
 /* petit mot tout en haut : un peu plus bas dans l'eau, là où elle est foncée */
 body:not(#zz):not(#zy):not(#zx) .fw-effacer > .sfc,
+body:not(#zz):not(#zy):not(#zx) .fw-annonce > .sfc,
 body:not(#zz):not(#zy):not(#zx) .fw-bienvenue > .sfc {
   padding-top: 24px !important;
 }
@@ -814,6 +820,120 @@ body:not(#zz):not(#zy):not(#zx) .fw-effacer .rsd {
 }
 body:not(#zz):not(#zy):not(#zx) .fw-effacer .rsd::before {
   background-image: var(--ficr);
+}
+/* ---------- le mode histoire est arrivé (aventure/annonce.js) : une image du jeu, deux phrases, et on y va ---------- */
+body:not(#zz):not(#zy):not(#zx) .fw-annonce .sfc > small {
+  display: block;
+  margin: 0 10px 4px;
+  font-weight: 900;
+  font-size: 15px;
+  color: #ffe3a0 !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-annonce .sfc {
+  text-align: left;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-annonce h2 {
+  margin: 0 10px 14px;
+  text-wrap: balance;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-annonce canvas {
+  display: block;
+  width: min(100%, max(228px, (100svh - 540px) * 1.64));
+  aspect-ratio: 400 / 244;
+  margin: 0 auto;
+  border-radius: 30px 26px 32px 27px / 27px 31px 26px 30px;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 7px 0 2px var(--fae);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-annonce .fen-a {
+  margin: 20px 0 0;
+  padding: 15px 20px 16px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-annonce .fen-a p {
+  margin: 0;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.42;
+  color: var(--fat);
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-annonce .fen-a p + p {
+  margin-top: 7px;
+  color: var(--fad);
+}
+/* petit téléphone : tout tient sans faire défiler, ou presque */
+@media (max-height: 720px) and (max-aspect-ratio: 1/1) {
+  :is(.fen-annonce, .fw-annonce) {
+    --y: 52px;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce > .sfc {
+    padding: 18px 16px 12px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce h2 {
+    margin-bottom: 10px;
+    font-size: 24px;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce canvas {
+    width: min(100%, max(228px, (100svh - 446px) * 1.64));
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce .fen-a {
+    margin-top: 16px;
+    padding: 11px 18px 12px;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce .fen-a p {
+    font-size: 15px;
+    line-height: 1.36;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce .btn {
+    margin-top: 11px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce [data-a="avanX"] {
+    min-height: 52px !important;
+    padding: 6px 22px 11px !important;
+  }
+}
+/* écran couché : l'image à gauche, le reste à droite */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce > .sfc {
+    display: grid;
+    grid-template-columns: 47fr 53fr;
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 24px;
+    align-items: start;
+    width: min(780px, 100%) !important;
+    padding: 2px 20px 8px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce .sfc > * {
+    grid-column: 2;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce .sfc > canvas {
+    grid-area: 1 / 1 / span 5 / auto;
+    width: min(100%, (100svh - 100px) * 1.64);
+    margin-top: 10px;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce h2 {
+    margin-bottom: 8px;
+    font-size: 24px;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce .fen-a {
+    margin-top: 0;
+    padding: 9px 18px 10px;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce .fen-a p {
+    font-size: 15px;
+    line-height: 1.32;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce .btn {
+    min-height: 60px !important;
+    margin-top: 10px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce [data-a="avanX"] {
+    min-height: 48px !important;
+    margin-top: 6px !important;
+    padding: 5px 22px 10px !important;
+  }
 }
 /* ---------- le bouton « Fais défiler » (bouton-defiler.js) : une bulle nacrée, sans voile foncé ---------- */
 body:not(#zz):not(#zy):not(#zx) #apsc {

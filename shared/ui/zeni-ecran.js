@@ -97,6 +97,7 @@ const ZJE = (() => {
       const p = ZJ.prix(o.x);
       return p ? T("À acheter : {n} bulles", { n: p }) : T("Dans le calendrier de l’avent, le 24 décembre");
     }
+    if ("filou" === o.v) return T("Ton ami depuis la fin de l’histoire");
     if (o.ami.pk) return T("Vient du {x}", { x: nomPack(o.ami) });
     return o.ami.niv ? T("À adopter dans ton aquarium, dès le palier {n}", { n: o.ami.niv }) : T("À adopter dans ton aquarium");
   };

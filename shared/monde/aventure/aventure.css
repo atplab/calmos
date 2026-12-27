@@ -1,0 +1,846 @@
+/* Aventure : la page d'accueil des histoires, la carte et les niveaux en plein écran, la pause. Tout est sous #av (ecran.js). */
+body:has(#av),
+html:has(#av) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+#av {
+  --avt: Fraunces, Georgia, serif;
+  --avs: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --avi: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --avsab:
+    radial-gradient(circle at 16% 30%, rgba(138, 74, 34, 0.4) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 64% 74%, rgba(255, 246, 226, 0.95) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 84% 24%, rgba(196, 116, 62, 0.45) 0 1.1px, transparent 1.8px), linear-gradient(#ffe8c9, #f5be92);
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: #1c4f96;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#av button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+#av button:focus-visible {
+  outline: 3px solid #ffcf5a;
+  outline-offset: 3px;
+}
+#av canvas {
+  display: block;
+}
+#avfond,
+#avmer,
+#avmer > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- la page d'accueil ---------- */
+#av .avrec {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 2px 0 -2px;
+  padding: 0 18px 0 13px;
+  background: #fff;
+  color: #4e2410;
+  font-weight: 800;
+  font-size: 15px;
+  border: 1.6px solid #e2b98c;
+  border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px;
+  box-shadow: 0 3px 0 #e2b98c;
+}
+#av .avrec:active {
+  transform: translateY(2px);
+}
+.avrec svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: #c97a2a;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.avpage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: calc(12px + var(--avs)) 16px calc(116px + var(--avi));
+}
+.avpage::-webkit-scrollbar,
+.avpart::-webkit-scrollbar {
+  display: none;
+}
+.avpage > * {
+  max-width: 1060px;
+  margin-inline: auto;
+}
+#av header.shud {
+  position: relative;
+  left: 0;
+  transform: none;
+  width: auto;
+  padding: 0;
+  margin: 0 auto;
+  z-index: 2;
+}
+#av .shc {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* sous le titre, à gauche du bouton de musique */
+.avfe {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  gap: 9px;
+  margin-top: -28px;
+  padding: 0 60px 0 6px;
+}
+
+#av .avcal,
+#av .avmn {
+  position: relative;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  white-space: nowrap;
+  padding: 0 13px;
+  border: 1px solid #4a2210;
+  border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+    0 3px 0 #5e2f14;
+  background: linear-gradient(135deg, #c8453a, #2f7a4a);
+}
+#av .avcal {
+  background: linear-gradient(135deg, #6a2c8c, #c94a5c);
+  padding-left: 7px;
+}
+.avcal svg {
+  width: 29px;
+  height: 29px;
+  margin-top: -5px;
+}
+.avcal i {
+  position: absolute;
+  right: -5px;
+  top: -7px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #ff4058;
+  border: 2px solid #fff;
+  font:
+    900 11px/15px "Nunito Sans",
+    system-ui,
+    sans-serif;
+  text-align: center;
+}
+#av .item.rem {
+  margin-top: 14px;
+}
+.avliste {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+#av :is(.avg, .avb, .avp) {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: #fff;
+  border-radius: 19px;
+  background: #1c3f86;
+  box-shadow:
+    0 0 0 2.5px #3a1f10,
+    0 6px 0 2px #5d3e2d,
+    0 6px 0 4px #3a1f10,
+    0 12px 16px 2px rgba(0, 0, 0, 0.28);
+}
+:is(.avb, .avp) > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 19px;
+}
+#av .avg {
+  height: clamp(196px, 34svh, 340px);
+  contain: paint;
+  overflow: hidden;
+}
+/* le cadre de la carte reste visible autour de la toile, qui déborde */
+.avg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 19px;
+  background: linear-gradient(transparent 46%, rgba(8, 30, 74, 0.5));
+  pointer-events: none;
+}
+.avgt {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  text-shadow:
+    0 1px 8px rgba(6, 12, 60, 0.8),
+    0 0 2px rgba(6, 12, 60, 0.6);
+}
+.avgt i {
+  display: block;
+  font:
+    800 12.5px/1.3 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  color: #ffe3a0;
+}
+.avgt b {
+  display: block;
+  font: 600 27px/1.14 var(--avt);
+  margin-top: 1px;
+}
+.avgt small {
+  font-size: 15px;
+  font-weight: 700;
+  color: #e2ecff;
+  display: flex;
+  align-items: center;
+  height: 54px;
+  line-height: 1.25;
+  width: calc(100% - 158px);
+}
+.avg .avj {
+  position: absolute;
+  z-index: 1;
+  right: 14px;
+  bottom: 16px;
+}
+.avb .tx,
+.avp .tx {
+  position: relative;
+  display: block;
+  text-shadow: 0 1px 6px rgba(6, 12, 60, 0.75);
+}
+.avb b {
+  display: block;
+  font: 600 20px/1.14 var(--avt);
+  color: #f1f1f6;
+}
+.avb small {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 2px;
+  color: #fff;
+}
+#av .avb.clos {
+  min-height: 122px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 11px 16px;
+  gap: 4px;
+  background: #3a3f55;
+}
+.clos > canvas {
+  filter: grayscale(1) brightness(0.5) contrast(0.82);
+}
+.avcad {
+  position: relative;
+  width: 46px;
+  height: 54px;
+  filter: drop-shadow(0 4px 6px rgba(10, 10, 30, 0.5));
+  transform-origin: 50% 22%;
+}
+.avn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 6px;
+}
+.avn .jauge {
+  display: block;
+  width: 130px;
+  height: 9px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.26);
+  overflow: hidden;
+}
+.avn .jauge u {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: #ffc64f;
+}
+.avn em {
+  font:
+    700 12.5px/1.2 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  color: #d5d8e4;
+}
+.non .avcad {
+  animation: avnon 0.55s ease-in-out;
+}
+@keyframes avnon {
+  18% {
+    transform: rotate(-15deg);
+  }
+  42% {
+    transform: rotate(13deg);
+  }
+  66% {
+    transform: rotate(-7deg);
+  }
+  84% {
+    transform: rotate(4deg);
+  }
+}
+.avcote {
+  margin-top: 26px;
+}
+.avcote h3 {
+  font: 600 17px/1.2 var(--avt);
+  color: #f2f0fa;
+  margin: 0 0 12px 10px;
+  text-shadow: 0 1px 4px rgba(10, 20, 80, 0.4);
+}
+.avpart {
+  display: flex;
+  gap: 16px;
+  overflow: auto hidden;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+  margin: -4px -16px 0;
+  padding: 4px 20px 26px;
+  scroll-snap-type: x proximity;
+}
+#av .avp {
+  flex: 0 0 212px;
+  height: 138px;
+  scroll-snap-align: center;
+}
+.avp .tx {
+  position: absolute;
+  left: 13px;
+  right: 10px;
+  bottom: 10px;
+  color: #24346e;
+  text-shadow: none;
+}
+.avp b {
+  display: block;
+  font: 600 18px/1.12 var(--avt);
+}
+.avp small {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 2px;
+  color: #44538c;
+}
+#av .shm {
+  position: static;
+  min-height: 0;
+}
+@media (min-width: 760px) {
+  .avliste {
+    grid-template-columns: 1.32fr 1fr;
+    align-items: start;
+  }
+  #av .avrec {
+    grid-column: 1;
+    grid-row: 5;
+  }
+  #av .avg {
+    grid-row: span 4;
+    height: clamp(250px, 54svh, 560px);
+  }
+  .avgt b {
+    font-size: 32px;
+  }
+  #av .avp {
+    flex-basis: 260px;
+    height: 150px;
+  }
+}
+
+/* ---------- les boutons ---------- */
+#av .avj {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #4a2210;
+  font-weight: 900;
+  font-size: 17px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1.6px solid #4a2210;
+  border-radius: 19px 23px 20px 24px / 21px 18px 23px 19px;
+  background: linear-gradient(#ffe3a4, #fbb552);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.8),
+    0 4px 0 #c97a2a,
+    0 8px 12px rgba(20, 10, 20, 0.3);
+  text-shadow: none;
+}
+#av .avbl {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #fff;
+  color: #4e2410;
+  font-weight: 800;
+  font-size: 16.5px;
+  border: 1.6px solid #e2b98c;
+  border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px;
+  box-shadow: 0 3px 0 #e2b98c;
+}
+#av :is(.avj, .avbl):active {
+  transform: translateY(2px);
+}
+.avbl svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #4a2210;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#avson[aria-pressed="false"] .on {
+  opacity: 0.12;
+}
+
+/* ---------- le plein écran : la carte, un niveau ---------- */
+#avtel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  overscroll-behavior: none;
+}
+/* les couches : l'eau, les décors, le niveau, la carte. Un décor qui se prépare attend sous l'eau, qui est opaque : il est déjà
+   dans la carte graphique quand on en a besoin */
+#avmer {
+  max-width: none;
+  z-index: 2;
+  overflow: clip;
+  isolation: isolate;
+  pointer-events: none;
+  touch-action: none;
+}
+#avmer > canvas {
+  pointer-events: none;
+  max-width: none;
+}
+#avmer > .aveau {
+  z-index: 0;
+}
+#avmer > .avd {
+  inset: 0 auto auto 0;
+  z-index: -1;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+#avmer > .avdc.avla {
+  z-index: 1;
+}
+#avmer > .avdc.avdessus.avla {
+  z-index: 2;
+}
+#avmer > .avdn.avla {
+  z-index: 2;
+}
+/* la mer en laine de Filou, coupée en rond : au même étage que les décors, sous la toile du niveau */
+.avlai {
+  position: absolute;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.avlai.avla {
+  z-index: 2;
+}
+.avlai > div {
+  position: absolute;
+  isolation: isolate;
+  overflow: hidden;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.avlai :is(i, canvas) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.avlai i {
+  width: 100%;
+  height: 100%;
+}
+.avlai .avdl {
+  z-index: -1;
+}
+.avlai .avdl.avla {
+  z-index: 1;
+}
+#avmer > .avhaut {
+  z-index: 4;
+}
+#av .avg > #avmer {
+  z-index: 0;
+}
+#avmer > #avniv {
+  z-index: 3;
+  touch-action: none;
+  visibility: hidden;
+}
+#av[data-e="mer"] #avmer,
+#av[data-e="niv"] #avmer > #avniv {
+  pointer-events: auto;
+}
+#avcadre {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  display: none;
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 2.5px #3a1f10,
+    0 6px 0 2px #5d3e2d,
+    0 6px 0 4px #3a1f10;
+}
+#av[data-e="choix"] .avgt,
+#av[data-e="choix"] .avg .avj {
+  transition: opacity 0.3s;
+}
+#av:not([data-e="choix"]) .avpage {
+  pointer-events: none;
+}
+#avpasse {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: calc(34px + var(--avi));
+  text-align: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  text-shadow: 0 1px 6px rgba(6, 12, 60, 0.8);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+#av[data-intro="1"] #avpasse {
+  opacity: 0.82;
+  transition-delay: 1.6s;
+}
+#av #avret {
+  position: absolute;
+  z-index: 7;
+  left: 14px;
+  top: calc(12px + var(--avs));
+  width: 60px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1.6px solid #4a2210;
+  border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px;
+  background: var(--avsab);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 3px 0 #c97a2a,
+    0 5px 8px rgba(20, 8, 4, 0.35);
+  pointer-events: auto;
+  transition:
+    opacity 0.4s,
+    transform 0.4s;
+}
+#avret svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #4a2210;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#avret g {
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+  transform-origin: 12px 12px;
+}
+#avret .pa {
+  opacity: 0;
+  transform: scale(0.6);
+  stroke-width: 4;
+}
+#av[data-e="niv"] #avret .fl {
+  opacity: 0;
+  transform: scale(0.6);
+}
+#av[data-e="niv"] #avret .pa {
+  opacity: 1;
+  transform: none;
+}
+#av[data-e="choix"] #avret,
+#av[data-fete] #avret,
+#av[data-fin] #avret,
+#av[data-intro] #avret {
+  opacity: 0;
+  transform: translateX(-24px);
+  pointer-events: none;
+}
+#av #avgo {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(28px + var(--avi));
+  min-height: 60px;
+  padding: 0 28px;
+  gap: 10px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 26px);
+  pointer-events: none;
+  transition:
+    opacity 0.4s,
+    transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+#av #avgo.avon {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+#avgo b {
+  font-size: 20px;
+}
+#avgo span {
+  font-size: 16px;
+  font-weight: 800;
+  color: #7a4318;
+}
+/* pas un bouton : une nouvelle */
+#av #avgo.avbt {
+  pointer-events: none;
+  min-height: 48px;
+  background: rgba(255, 252, 244, 0.94);
+  border: 3px solid #fff;
+}
+#avnom,
+#avconte,
+#avmot {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  text-align: center;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+#avnom {
+  left: 80px;
+  right: 80px;
+  top: calc(16px + var(--avs));
+  font: 600 21px/1.15 var(--avt);
+  text-shadow: 0 2px 8px rgba(4, 16, 36, 0.7);
+}
+#avnom small {
+  display: block;
+  font:
+    700 14px/1.3 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  color: #ffe3a0;
+  margin-top: 3px;
+}
+#avconte {
+  left: 26px;
+  right: 26px;
+  top: 21%;
+  max-width: 620px;
+  margin: 0 auto;
+  font: 600 26px/1.22 var(--avt);
+  text-shadow:
+    0 2px 10px rgba(4, 16, 36, 0.75),
+    0 0 3px rgba(4, 16, 36, 0.4);
+  text-wrap: balance;
+}
+#avnom.avon,
+#avconte.avon {
+  opacity: 1;
+}
+/* un tout petit écran : le nom et la phrase ne se touchent pas */
+@media (max-height: 620px) {
+  #avnom {
+    left: 68px;
+    right: 68px;
+    font-size: 17px;
+  }
+  #avconte {
+    font-size: 21px;
+  }
+}
+#avmot {
+  z-index: 8;
+  left: 50%;
+  bottom: calc(126px + var(--avi));
+  transform: translate(-50%, 10px);
+  width: max-content;
+  max-width: calc(100% - 48px);
+  padding: 12px 18px;
+  color: #4e2410;
+  font-weight: 700;
+  font-size: 15.5px;
+  line-height: 1.35;
+  background: rgba(255, 252, 244, 0.97);
+  border: 3px solid #fff;
+  border-radius: 20px;
+  box-shadow:
+    0 3px 0 #c97a2a,
+    0 10px 26px rgba(8, 30, 60, 0.28);
+}
+#avmot.avon {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- la pause ---------- */
+.avvoile {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 8, 40, 0.44);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s;
+}
+.avvoile.avon {
+  opacity: 1;
+  pointer-events: auto;
+}
+.avpz {
+  width: min(280px, calc(100% - 48px));
+  max-height: calc(100% - 20px);
+  overflow: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  color: #4e2410;
+  background: rgba(255, 252, 244, 0.97);
+  border: 3px solid #fff;
+  border-radius: 24px;
+  padding: 20px 22px 24px;
+  box-shadow:
+    0 3px 0 #c97a2a,
+    0 10px 26px rgba(8, 30, 60, 0.28);
+  transform: translateY(14px);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.avvoile.avon .avpz {
+  transform: none;
+}
+.avpz > b {
+  font: 600 25px/1.1 var(--avt);
+}
+.avpz p {
+  margin: -6px 0 4px;
+  color: #7a4a2a;
+}
+#av .avpz .avj {
+  min-height: 54px;
+  font-size: 18px;
+}
+
+/* la barre du bas s'en va pendant qu'on joue, et revient quand on remonte choisir */
+body:has(#av) #nav {
+  transition:
+    translate 0.7s cubic-bezier(0.5, 0, 0.3, 1),
+    visibility 0s 0s;
+}
+body:has(#av) #nav[data-av] {
+  translate: 0 calc(100% + 70px);
+  visibility: hidden;
+  transition:
+    translate 0.7s cubic-bezier(0.5, 0, 0.3, 1),
+    visibility 0s 0.7s;
+}
+body.calm #av *,
+body.calm:has(#av) #nav {
+  transition-duration: 0.01s !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #av *,
+  body:has(#av) #nav {
+    transition-duration: 0.01s !important;
+    animation: none !important;
+  }
+}
+
+/* la visite de Filou dans le bassin (compagnon-filou.js) */
+.fvc {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fvz {
+  position: fixed;
+  z-index: 8;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fvz[hidden] {
+  display: none;
+}

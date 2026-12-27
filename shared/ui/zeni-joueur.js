@@ -356,18 +356,24 @@ const ZJ = (() => {
     ["bglobe", "f", 10, 8, 62, 40],
     ["bhippo", "f", 30, -4, 38, 60],
     ["braie", "f", 0, 11, 77, 28],
+    ["filou", "s", 2, 2, 62, 46],
   ];
   /* crustacés : l'aquarium ne les ajoute à FISH qu'avec leur pack (copie de CRU de boutique-v2.js) */
   const CRU = { crabe: ["Crabe", "#e05a2a", "#fbe8d8"], crevette: ["Crevette nettoyeuse", "#ffc890", "#d8302a"], bernard: ["Bernard-l'ermite", "#f2e6d0", "#d83a24"], homard: ["Homard", "#6b5228", "#d8582a"] };
+  /* Filou, le bernard-l'ermite du mode histoire : un ami depuis la fin de l'aventure (aventure/compagnon-filou.js). Pas un animal
+     de l'aquarium. Avant cette fin, il n'est montré nulle part ici, pour garder la surprise */
+  const FIL = { id: "filou", n: "Filou", hist: 1 };
   const espece = (id) => {
+    if ("filou" === id) return FIL;
     const f = ("undefined" != typeof FISH && FISH.find((x) => x.id === id)) || (window.PKFISH || []).find((x) => x.id === id);
     if (f && !CRU[id]) return f;
     const c = CRU[id];
     return c ? { id, n: c[0], sh: "zv_" + id, b: c[1], f: c[2], pk: "crustaces" } : null;
   };
   /* achats fermés : les compagnons d'un pack sont cachés à ceux qui ne l'ont pas */
-  const amis = () => AMIS.filter((x) => espece(x[0]) && (ACHATS_OUVERTS || !espece(x[0]).pk || aAmi(x[0]))).map((x) => ({ k: "k", v: x[0], id: "k_" + x[0], n: espece(x[0]).n, pk: espece(x[0]).pk || "", niv: "undefined" != typeof AQPAL ? AQPAL.indexOf(x[0]) + 1 : 0 }));
+  const amis = () => AMIS.filter((x) => espece(x[0]) && ("filou" !== x[0] || aAmi("filou")) && (ACHATS_OUVERTS || !espece(x[0]).pk || aAmi(x[0]))).map((x) => ({ k: "k", v: x[0], id: "k_" + x[0], n: espece(x[0]).n, pk: espece(x[0]).pk || "", niv: "undefined" != typeof AQPAL ? AQPAL.indexOf(x[0]) + 1 : 0 }));
   const aAmi = (id) => {
+    if ("filou" === id) return !!(window.FILOU && FILOU.a());
     if (UNL()) return true;
     const e = espece(id);
     if (!e) return false;
@@ -408,7 +414,7 @@ const ZJ = (() => {
       y = cy - (by + bh / 2) * z;
     let s = "";
     try {
-      s = fishSVG(e);
+      s = e.hist ? FILOU.svg() : fishSVG(e);
       "s" === pose && auSol[id] && (s = auSol[id](s));
     } catch (x) {}
     if (!s) return "";
@@ -472,6 +478,7 @@ const ZJ = (() => {
   const ancien = (l = look()) => {
     const o = propre(l);
     CLES.forEach((k) => (item(k, o[k]) || {}).neuf && (o[k] = "c" === k || "e" === k ? 0 : ""));
+    "filou" === o.k && (o.k = ""); /* elles ne le connaissent pas, et liraient tout le look comme illisible */
     o.h = o.h || o.g;
     o.g = "";
     ACC.filter((k) => o[k]).slice(1).forEach((k) => (o[k] = ""));
