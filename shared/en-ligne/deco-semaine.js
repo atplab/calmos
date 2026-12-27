@@ -5,6 +5,9 @@
    - Chaque niveau fini compte (même total que « niveaux terminés » du profil : pjJeux). Ma part = total − total
      au début de la semaine (ds:b {w, t0, lt, f, p}) ; un saut de plus de SAUT niveaux d'un coup (synchro, nouvel
      appareil) n'est pas compté, ni les niveaux finis sans accès au port (moins de 14 ans, 14–17 sans accord).
+     Les niveaux de l'histoire comptent aussi (« Oui, juste après », 27 déc. 2026) : av:b, la liste de ceux déjà réussis
+     une fois (aventure/gains.js). Un niveau refait ou l'histoire recommencée n'ajoutent rien. pjJeux n'en sait rien :
+     le profil et le reste ne changent pas.
    - Compteur commun : un document deco/<samedi> = {n niveaux, p joueurs} (firebase.js dsLire/dsAjout : increment,
      au plus 500 par écriture ; sur l'artifact, repli lecture-écriture dans la base de l'artifact). Écritures
      groupées : au plus toutes les 10 min (ou à l'ouverture de la page, ou quand l'appli passe en arrière-plan
@@ -66,10 +69,17 @@
   /* v1974 : compte par jeu, avec le plus haut atteint cette semaine (b.g) : un compteur qui baisse puis remonte
      (données relues, synchro) n'est plus recompté ; ce qui arrive d'un autre appareil (synchro) ou d'un poisson
      ajouté à l'almanach sans être pêché (panier, aquarium) ne compte pas (recaler). */
+  /* sans regarder si l'histoire est ouverte : fermée, la liste ne bouge pas. Ainsi la base est déjà prise quand elle s'ouvre,
+     même dans une app restée ouverte, et le premier niveau compte. */
+  const aventure = () => {
+    const h = st.get("av:b", null);
+    return Array.isArray(h) ? h.length : 0;
+  };
   const jeux = () => {
     try {
       const m = {};
       pjJeux().forEach((x) => x && x[0] && (m[x[0]] = Math.max(0, Math.floor(+x[1]) || 0)));
+      m.aventure = aventure();
       return m;
     } catch (e) {
       return null;
@@ -107,9 +117,13 @@
     /* ancienne forme {t0, lt} : on garde la part déjà comptée et on part des compteurs actuels */
     b.g || ((b.n = compte(b)), (b.g = J), delete b.t0, delete b.lt, st.set("ds:b", b));
     let k = 0;
-    const g = Object.assign({}, b.g);
+    const g = Object.assign({}, b.g),
+      /* premier passage avec l'histoire : ce qui est déjà réussi sert de base. Compté d'un coup, il le serait une fois par
+         appareil du même compte */
+      neuf = "aventure" in J && !("aventure" in g);
+    neuf && (g.aventure = J.aventure);
     for (const id in J) J[id] > (g[id] || 0) && ((k += J[id] - (g[id] || 0)), (g[id] = J[id]));
-    if (!k) return;
+    if (!k) return void (neuf && ((b.g = g), st.set("ds:b", b)));
     /* saut (synchro, nouvel appareil), port fermé, semaine sans déco, ou recalage : pas compté */
     !sans && k <= SAUT && ouvert() && decoDe(S.w) && (b.n = (+b.n || 0) + k);
     b.g = g;
@@ -529,7 +543,7 @@
         .join("")}</div>${A.length ? "" : `<p class="mu ds-seul">Ajoute des amis pour voir leur part ici.</p>`}</section>`;
     }
     /* règles */
-    h += `<section class="pt-dp ds-rg"><div class="ds-st"><b>1</b><span>Une nouvelle déco chaque semaine, du samedi 10 h au samedi suivant 9 h 59 (heure de l'Est). Rien à activer.</span></div><div class="ds-st"><b>2</b><span>Chaque niveau fini par un joueur la fait avancer. ${d && d.obj > 0 ? `Objectif de la semaine : ${nb(d.obj)} niveaux, tous ensemble.` : `L'objectif grandit avec le nombre de joueurs (${PAR} niveaux chacun).`}</span></div><div class="ds-st"><b>3</b><span>Objectif atteint et au moins ${MINP} niveau fini : elle arrive dans l'onglet Spécial de ton inventaire, et tu pourras en racheter dans la boutique (Spécial, 300 bulles). Sinon, pas de déco.</span></div></section>`;
+    h += `<section class="pt-dp ds-rg"><div class="ds-st"><b>1</b><span>Une nouvelle déco chaque semaine, du samedi 10 h au samedi suivant 9 h 59 (heure de l'Est). Rien à activer.</span></div><div class="ds-st"><b>2</b><span>${T("Chaque niveau fini par un joueur la fait avancer.")} ${window.HISTOIRE_OUVERTE || aventure() ? T("Ceux de l'histoire comptent aussi, la première fois.") + " " : ""}${d && d.obj > 0 ? T("Objectif de la semaine : {n} niveaux, tous ensemble.", { n: nb(d.obj) }) : `L'objectif grandit avec le nombre de joueurs (${PAR} niveaux chacun).`}</span></div><div class="ds-st"><b>3</b><span>Objectif atteint et au moins ${MINP} niveau fini : elle arrive dans l'onglet Spécial de ton inventaire, et tu pourras en racheter dans la boutique (Spécial, 300 bulles). Sinon, pas de déco.</span></div></section>`;
     /* semaines précédentes */
     const H = hist(),
       R = resultats(),
