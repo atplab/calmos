@@ -39,6 +39,8 @@ const act = {
                                     ? cnlLobby()
                                     : "ricochets" === e && "function" == typeof rcOuvrir
                                       ? rcOuvrir()
+                                    : "matchalot" === e && "function" == typeof mlOuvrir
+                                      ? mlOuvrir()
                                     : "cherche" === e && "function" == typeof ctOuvrir
                                       ? ctOuvrir()
                                     : "peche" === e

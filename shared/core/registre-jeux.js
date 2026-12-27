@@ -353,6 +353,16 @@ const SP = [
     s: "Au bord du lac, fais rebondir des pierres sur l’eau. Glisse vers le lac pour lancer : un geste vif, bas et rasant donne le plus de rebonds.",
     sp: "",
   },
+  {
+    id: "matchalot",
+    n: "Matchalot",
+    ic: "◆",
+    a: "#5fd0de",
+    b: "#1f5f9c",
+    t: "La plongée",
+    s: "Du lagon jusqu’aux abysses, 120 niveaux à la recherche de la perle géante. Aligne trois pièces pareilles pour ramener des bébés, faire pousser des coraux ou réveiller les lumières du fond.",
+    sp: "",
+  },
 ];
 const ORD = [
   "mots",
@@ -390,7 +400,7 @@ const DL = [
 ];
 const GCAT = [
   ["mots", "Mots", ["mots", "croises", "caches", "phrase", "ana", "wordle"]],
-  ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "peche", "planetes", "ricochets"]],
+  ["dete", "Détente", ["medit", "tournade", "colorie", "cherche", "demenage", "match3", "matchalot", "peche", "planetes", "ricochets"]],
   ["refl", "Réflexion", ["quiz", "sudoku", "memo", "flow", "nono", "maze", "g2048", "blocs"]],
   ["cart", "Cartes et plateau", ["cartes", "solitaire", "scrabble", "chess", "hoho", "carcache"]],
   ["arca", "Arcade", ["galac", "neige", "tetris", "brick", "airhockey", "billard", "cuisine"]],
@@ -404,6 +414,7 @@ const GUNL = [
   "caches",
   "sudoku",
   "match3",
+  "matchalot",
   "colorie",
   "scrabble",
   "croises",

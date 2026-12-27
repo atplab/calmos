@@ -186,6 +186,20 @@
       ],
       t: "Pas de chrono ni de score : annule ou recommence autant que tu veux.",
     },
+    matchalot: {
+      n: "Matchalot",
+      g: "Remplir le but du niveau, affiché en haut, avant la fin des coups.",
+      s: [
+        ["line3", "Aligne 3 pièces", "Fais glisser une pièce vers sa voisine pour aligner 3 pièces pareilles ou plus."],
+        [
+          "bonus",
+          "Pièces spéciales",
+          "4 à la file : un dauphin vide la rangée ou la colonne. Carré de 4 : une tortue va aider ton but. 5 en L ou en T : un poisson-globe vide tout autour. 5 à la file : une perle irisée prend toutes les pareilles.",
+        ],
+        ["target", "Un but par niveau", "Récolter, ramener des bébés, faire pousser des coraux… Plus il te reste de coups à la fin, plus tu gagnes de bulles, de 2 à 6."],
+      ],
+      t: "Si tu manques de coups, tu recommences avec un coup de plus.",
+    },
     ricochets: {
       n: "Ricochets",
       g: "Faire rebondir des pierres sur le lac, le plus de fois et le plus loin possible.",

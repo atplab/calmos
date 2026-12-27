@@ -1,0 +1,26 @@
+/* Coups (normal), dur (difficile) et parties de départ des leçons. Écrit par outils/coups.js et outils/graines.js : ne pas changer à la main. */
+(function (r, v) { if (typeof module === 'object' && module.exports) module.exports = v; else r.AquaReglages = v; })(typeof self !== 'undefined' ? self : this, {
+  l98: {"coups":{"v":24,"h":26},"dur":{"v":20,"h":20},"graines":{"v":5,"h":6}},
+  l100: {"coups":{"v":24,"h":25},"dur":{"v":19,"h":20},"graines":{"v":1,"h":2}},
+  l102: {"coups":{"v":20,"h":20},"dur":{"v":16,"h":16},"graines":{"v":4,"h":22}},
+  l104: {"coups":{"v":25,"h":27},"dur":{"v":20,"h":21},"graines":{"v":1,"h":1}},
+  l106: {"coups":{"v":20,"h":23},"dur":{"v":16,"h":18},"graines":{"v":1,"h":1}},
+  l108: {"coups":{"v":24,"h":27},"dur":{"v":19,"h":23},"graines":{"v":1,"h":2}},
+  l110: {"coups":{"v":26,"h":24},"dur":{"v":22,"h":20},"graines":{"v":2,"h":41}},
+  l112: {"coups":{"v":21,"h":22},"dur":{"v":17,"h":18},"graines":{"v":1,"h":3}},
+  l114: {"coups":{"v":21,"h":25},"dur":{"v":17,"h":21},"graines":{"v":144,"h":11}},
+  l116: {"coups":{"v":25,"h":25},"dur":{"v":21,"h":21},"graines":{"v":2,"h":3}},
+  l118: {"coups":{"v":25,"h":26},"dur":{"v":20,"h":22},"graines":{"v":1,"h":2}},
+  l120: {"coups":{"v":33,"h":35},"dur":{"v":29,"h":31},"graines":{"v":1,"h":3}},
+  l99: {"coups":{"v":21,"h":23},"dur":{"v":17,"h":19},"graines":{"v":3,"h":3}},
+  l101: {"coups":{"v":22,"h":23},"dur":{"v":17,"h":19},"graines":{"v":1,"h":1}},
+  l103: {"coups":{"v":24,"h":25},"dur":{"v":20,"h":20},"graines":{"v":4,"h":4}},
+  l105: {"coups":{"v":19,"h":19},"dur":{"v":15,"h":15},"graines":{"v":397,"h":2297}},
+  l107: {"coups":{"v":21,"h":22},"dur":{"v":17,"h":18},"graines":{"v":3,"h":3}},
+  l109: {"coups":{"v":26,"h":25},"dur":{"v":21,"h":21},"graines":{"v":4,"h":2}},
+  l111: {"coups":{"v":24,"h":24},"dur":{"v":20,"h":19},"graines":{"v":1,"h":1}},
+  l113: {"coups":{"v":24,"h":28},"dur":{"v":19,"h":24},"graines":{"v":1,"h":1}},
+  l115: {"coups":{"v":28,"h":29},"dur":{"v":24,"h":24},"graines":{"v":1,"h":2}},
+  l117: {"coups":{"v":18,"h":19},"dur":{"v":14,"h":15},"graines":{"v":1,"h":4}},
+  l119: {"coups":{"v":22,"h":25},"dur":{"v":18,"h":21},"graines":{"v":5,"h":13}}
+});

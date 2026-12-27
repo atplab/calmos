@@ -622,6 +622,12 @@ const GSC = (() => {
     t += `<path d="M0 96Q30 90 60 94T96 92V112H0Z" fill="#f2dca6"/>` + `<ellipse cx="20" cy="104" rx="4" ry="2" fill="#a09080"/><ellipse cx="30" cy="106" rx="3" ry="1.6" fill="#7a6a5a"/>`;
     return t;
   };
+  S.matchalot = (p) => {
+    let t = bg(p, ["#7fe0e2", "#2c9fc6", "#1c5f9e", "#10306a"]);
+    t += `<path d="M20 0L4 112H24L40 0ZM58 0L62 112H84L70 0Z" fill="${W}.10)"/>`;
+    t += `<path d="M0 94Q24 84 50 92T96 88V112H0Z" fill="#e8d3a0"/><path d="M8 94q-3-10 1-18M14 95q3-9 0-15M86 91q-3-9 1-16" stroke="#4fae9a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    return t;
+  };
   S.wd = S.wordle;
   S.quote = S.phrase;
   S.ana = S.mots;

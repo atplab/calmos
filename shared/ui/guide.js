@@ -150,6 +150,9 @@
     W > 900 && W > H && L.unshift([W * 0.04, H * 0.5 - h / 2, 330], [W * 0.96 - 330, H * 0.5 - h / 2, 330]);
     /* écran haut : aussi entre les deux, si le jeu y laisse un vide */
     H > 700 && L.push([x0, H * 0.3 - h / 2, l], [x0, H * 0.72 - h / 2, l]);
+    /* un jeu peut proposer sa place, [x, y, largeur], essayée en premier (Matchalot, écran large) */
+    const pr = essai(() => S.d.place && S.d.place(h), null);
+    pr && L.unshift(pr);
     return L.map((p) => [...p, h]);
   };
   const cout = ([x, y, w, h], Z) =>

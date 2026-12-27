@@ -20,7 +20,7 @@
     ESSAIS = 3,
     GAIN = { g: 30, p: 10, eg: 20 };
   /* jeux à niveaux lancés par start() dont le niveau est le même pour tous (sans Sudoku, Fusion, Cuisine, Quiz) */
-  const JEUX = [
+  const JEUX = [ // match3 (Aqua-match) : refusé plus bas dès que Matchalot l'a remplacé
     "mots",
     "croises",
     "phrase",
@@ -367,7 +367,7 @@
     let h = `<div class="df-qui">${avatar(N.f, SO.P[N.f] || {}, " m")}<p>Défi avec <b>${esc2(nm)}</b></p><button class="pt-wh" data-a="dfAmiX">Changer</button></div>`;
     h += bloc(
       "Choisis un jeu",
-      `<div class="df-jx">${JEUX.filter((g) => jeuDe(g))
+      `<div class="df-jx">${JEUX.filter((g) => jeuDe(g) && !("match3" === g && gHid0(g)))
         .map(
           (g) =>
             `<button class="df-j${N.g === g ? " on" : ""}" data-a="dfJeu" data-v="${g}" aria-pressed="${N.g === g}"><i>${icJeu(g)}</i><span>${esc2(nomJeu(g))}</span></button>`,

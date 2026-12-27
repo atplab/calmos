@@ -40,6 +40,7 @@ function rjInfo(e) {
 /* niveau où le joueur est rendu, calculé comme dans le salon du jeu (premier niveau ni fini ni passé) */
 function rjNiv(g) {
   try {
+    if ("matchalot" === g) return "Niv. " + Math.min(120, mlFaits().n + 1);
     if ("galac" === g || "neige" === g) {
       const t = st.get("galac" === g ? "gf:lv" : "nb:lv", 0) | 0;
       return t ? "Niv. " + t : "";
@@ -69,10 +70,11 @@ const RJGO = {
   carcache: '[data-a="ccFree"]',
   canal: '[data-a="cnlGo"]',
 };
-const RJLOB = ["quiz", "peche", "wordle", "scrabble", "ricochets", "airhockey", "colorie", "medit", "demenage"];
+const RJLOB = ["quiz", "peche", "wordle", "scrabble", "ricochets", "airhockey", "colorie", "medit", "demenage", "matchalot"];
 /* les salons remplacent le bouton .rc-go du lobby par le leur : mots, réflexion, blocs, arcade */
 const RJSAL = '.wlgo,.rfgo,.blf .vzbig,.arw .vzbig,.rc-go[data-a="play"]';
 function rjNew(g) {
+  if ("matchalot" === g && "function" == typeof mlOuvrir && !gHid(g)) return mlOuvrir({ jouer: 1 });
   act.open(g);
   if (RJLOB.includes(g)) return;
   const sel = RJGO[g] || RJSAL,

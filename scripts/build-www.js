@@ -16,7 +16,7 @@ for (const f of fs.readdirSync(AQ)) if (/\.ogg$/.test(f)) mus[f.slice(0, -4)] = 
 const ESC = path.join(root, 'escale', 'musiques');
 for (const f of fs.readdirSync(ESC)) mus['escale:' + f.slice(0, -5)] = crypto.createHash('sha256').update(fs.readFileSync(path.join(ESC, f))).digest('hex');
 // cartes/img/ = images des cartes à collectionner, chargées à la demande (shared/cartes/images.js)
-for (const d of ['voix', 'musiques', 'politique-confidentialite', 'vendor', 'cartes', 'escale']) fs.cpSync(path.join(root, d), path.join(www, d), { recursive: true, filter: f => ![AQ, ESC].includes(path.resolve(f)) });
+for (const d of ['voix', 'musiques', 'politique-confidentialite', 'vendor', 'cartes', 'escale', 'matchalot']) fs.cpSync(path.join(root, d), path.join(www, d), { recursive: true, filter: f => ![AQ, ESC].includes(path.resolve(f)) });
 // demenage/ : même principe que les musiques d'aquarium (hors de l'app et de ses mises à jour, une seule fois) : DG_APP = { nom: [sha256 avif,
 // sha256 webp] }, lu par games/demenagement/images.js. Seule la tuile de la page Jeux est livrée.
 const DEM = path.join(root, 'demenage'), dem = {}, fichiers = [];

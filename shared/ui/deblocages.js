@@ -6,10 +6,13 @@ const GAV = {
   planetes: [2026, 10, 1],
   neige: [2026, 11, 1],
   ricochets: [2026, 11, 3],
+  /* Matchalot : pas de date encore (caché aux joueurs, visible en mode illimité). À remplacer par le samedi choisi, 10 h de l'Est,
+     donc 15 h UTC l'hiver : "2027-01-09T15:00:00Z". Ce jour-là, Aqua-match (match3) se cache tout seul, ses données restent. */
+  matchalot: "2099-01-03T15:00:00Z",
 };
 const gOpenAt = (e) => {
   const t = GAV[e];
-  return t ? new Date(t[0], t[1], t[2]).getTime() : 0;
+  return "string" == typeof t ? Date.parse(t) : t ? new Date(t[0], t[1], t[2]).getTime() : 0;
 };
 let KILL = [];
 try {
@@ -38,7 +41,7 @@ try {
 // Jeux cachés le temps de les finir : "canal" (Bouchons au ponton, graphismes et lobby en cours)
 const GCACHE = [];
 function gHid0(e) {
-  return GCACHE.includes(e) || KILL.includes(e) || (Date.now() < gOpenAt(e) && !UNL());
+  return GCACHE.includes(e) || KILL.includes(e) || (Date.now() < gOpenAt(e) && !UNL()) || ("match3" === e && !gHid0("matchalot"));
 }
 function gHid(e) {
   return (
@@ -53,7 +56,7 @@ function gHid(e) {
   );
 }
 /* jeux déjà connus mais refaits, et catégorie nouvelle : badge « Nouveau » sans la fenêtre « Nouveau jeu débloqué » ; le premier toucher l'enlève */
-const GRENEW = ["quiz", "cherche", "aidepoissons"];
+const GRENEW = ["quiz", "cherche", "aidepoissons", "matchalot"];
 function gFresh() {
   const e0 = st.get("g:tap", []),
     e = Array.isArray(e0) ? e0 : [],

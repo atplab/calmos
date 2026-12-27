@@ -1,6 +1,7 @@
 // Assemble index.html à partir de index.src.html : chaque marqueur /*@inclure chemin*/ est remplacé par le fichier.
 // Usage : node scripts/build-index.js   (à lancer après chaque modification des sources)
 const fs = require('fs'), path = require('path');
+require('./build-matchalot.js'); // Matchalot : ses fichiers à part, chargés à l'ouverture du jeu
 const root = path.join(__dirname, '..');
 const src = fs.readFileSync(path.join(root, 'index.src.html'), 'utf8');
 let n = 0;

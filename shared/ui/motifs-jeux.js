@@ -55,6 +55,7 @@ const gMotif = (() => {
     billard: [rond(7) + texte("8", 10), rond(7) + texte("3", 10), point(6)],
     peche: [trait("M10 1v9q0 6-4.5 6T1 12l3 1"), poisson, vagues],
     ricochets: [trait("M1 9q8-7 16 0q-8 7-16 0z"), trait("M3 9q6-5 12 0q-6 5-12 0z"), trait("M5 9q4-3 8 0q-4 3-8 0z")],
+    matchalot: [poisson, rond(6), etoile],
     match3: [etoile, texte("♥", 20), rond(6)],
     colorie: [goutte, lettre("3"), goutte],
     cherche: [loupe, oeil, loupe],

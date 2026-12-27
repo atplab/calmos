@@ -1,0 +1,40 @@
+// Matchalot : assemble games/matchalot/ en fichiers chargés seulement à l'ouverture du jeu (dossier matchalot/, hors de index.html).
+// Lancé par build-index.js. matchalot/moteur.js = le jeu (commun), matchalot/<monde>.js = un monde, matchalot/img/<monde>.webp = ses dessins.
+// Chaque monde a son propre moteur, recréé à l'entrée : les outils de dessin d'un monde ne touchent jamais ceux d'un autre.
+const fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..'), S = path.join(root, 'games/matchalot'), D = path.join(root, 'matchalot');
+const MONDES = ['lagon', 'recif', 'foret', 'epave', 'grotte', 'abysses'], NOMS = { lagon: 'Lagon', recif: 'Récif', foret: 'Forêt d’algues', epave: 'Épave', grotte: 'Grotte bleue', abysses: 'Abysses' };
+const lire = f => fs.readFileSync(path.join(S, f), 'utf8').trimEnd() + '\n';
+fs.mkdirSync(D, { recursive: true });
+// ce que le salon doit savoir des mondes sans les charger : leurs noms et la clef de chaque niveau
+const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, '-');
+const INDEX = MONDES.map(k => { const M = require(path.join(S, 'mondes', k, 'monde.js')); if (M.cle !== k) throw new Error('clef du monde ' + k); return { k, nom: NOMS[k], premier: M.premier, clefs: M.niveaux.map(q => k + ':' + (q.clef || slug(q.nom))) }; });
+let n = 1; for (const M of INDEX) { if (M.premier !== n) throw new Error('numéros : ' + M.k); n += M.clefs.length; }
+if (new Set(INDEX.flatMap(M => M.clefs)).size !== n - 1) throw new Error('deux niveaux ont la même clef');
+const dans = (...L) => L.map(f => lire('moteur/' + f + '.js')).join('');
+const moteur = `/* Matchalot (généré par scripts/build-matchalot.js, ne pas modifier : les sources sont dans games/matchalot/) */
+{
+const MCL = window.MCL = { mondes: {}, INDEX: ${JSON.stringify(INDEX)} };
+/* commun aux six mondes : les sons, le cachalot, les poissons */
+MCL.commun = (function (self) {
+${dans('sons', 'cachalot', 'poissons')}return self;
+})({});
+/* avant un monde : le peintre des décors et le moteur des musiques */
+MCL.avant = function (self) {
+${dans('peintre', 'aqm', 'gestes', 'table')}};
+/* après un monde : le jeu, avec les données de ce monde */
+MCL.apres = function (self, st) {
+const AquaMonde = self.AquaMonde;
+${dans('moteur', 'niveaux', 'dessin', 'habits', 'jeu', 'musique')}const AquaNiveaux = self.AquaNiveaux;
+${dans('lecons')}return self;
+};
+MCL.CSS = ${JSON.stringify(lire('apparence.css'))};
+${lire('app.js')}}
+`;
+fs.writeFileSync(path.join(D, 'moteur.js'), moteur);
+for (const k of MONDES) {
+  const M = lire(`mondes/${k}/monde.js`).replace(" if (typeof globalThis !== 'undefined') globalThis.AquaMonde = v;", '');
+  if (/globalThis/.test(M)) throw new Error('monde.js écrit hors du jeu : ' + k);
+  fs.writeFileSync(path.join(D, k + '.js'), `/* Matchalot, ${k} (généré, sources dans games/matchalot/mondes/${k}/) */\nMCL.mondes.${k} = function (self) {\n${lire(`mondes/${k}/atlas.js`)}${lire(`mondes/${k}/partition.js`)}${M}${lire(`mondes/${k}/reglages.js`)}${lire(`mondes/${k}/lieux.js`)}};\n`);
+}
+console.log(`matchalot/ assemblé (${n - 1} niveaux)`);

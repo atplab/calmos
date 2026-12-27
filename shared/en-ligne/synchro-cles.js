@@ -29,7 +29,7 @@ const KXT = [
   [/^adv:\d{4}$/, "a"],
   [/^(bz:cur|bz:xcur|scr:iagl|pe:cmdr|aq:mar|rc:reg|xs:on)$/, "r"],
   [/^(sol:d|cd:d|cb:d|ah:d|qz:ok|bi:own|ah:own|xs:own|ds:own|g:unl|g:tap|zj:g)$/, "u"],
-  [/^(rc:niv|rc:inf|bi:w)$/, "o"],
+  [/^(rc:niv|rc:inf|bi:w|ml:niv)$/, "o"], // ml:niv = Matchalot, { niveau : 1 normal, 2 difficile }
   [/^(scr:sk|ch:sk|fl:sk)$/, "w"],
   [/^inf:(?!ls$|sh$)[a-z0-9_]+$/, "i"],
   [/^(pe:bag|pe:cmd|pe:wd|bi:skin|ah:skin|gf:sk|gf:bd|wd:fd|sty:s|zj:l)$/, "r"],
