@@ -12,6 +12,7 @@
     ["2026-12-28", "n", "🏡", "Ta ville : une maison à tes couleurs, avec les habitants que tu as aidés comme voisins.", "Port-Calmos"],
     ["2026-12-29", "n", "🐚", "Jardin : Zeni l’emporte partout dans sa coquille ! Touche Jardin et la vue plonge dedans. On ne l’ouvre plus sans le vouloir en glissant.", "Jardin"],
     ["2026-12-29", "c", "🟤", "Jardin : un vrai sol de terre où planter, et un simple toucher suffit pour enlever une algue.", "Jardin"],
+    ["2026-12-29", "n", "🏪", "Jardin : le crabe devient marchand ! Dans ton inventaire, vends-lui les plantes et les graines en trop, ou mets-les au compost.", "Jardin"],
     ["2026-12-29", "n", "🎨", "Jardin : verse du compost sur une plante en fleur. Sa couleur change peu à peu, jusqu’à une couleur rare qu’elle garde pour toujours.", "Jardin"],
     ["2026-12-29", "c", "🫧", "Jardin : chaque feuille fanée que tu coupes donne une bulle, au lieu du compost et des boutures. Tes boutures déjà reçues restent dans ton inventaire.", "Jardin"],
     ["2026-12-29", "n", "🦀", "Jardin : chaque jour, un visiteur te laisse un cadeau. C’est souvent le crabe, parfois l’hippocampe, et très rarement la tortue.", "Jardin"],

@@ -711,7 +711,7 @@
     carteCo(null);
   }
   /* pour visiteurs.js */
-  window.CJC = { mode: () => mode, occupe: () => occupe, finMode, choisirPerle, PERLE, CARTE, svg, pop, son, pulse, attends, RARES };
+  window.CJC = { COQUILLE, monter, mode: () => mode, occupe: () => occupe, finMode, choisirPerle, PERLE, CARTE, svg, pop, son, pulse, attends, RARES };
   setTimeout(
     () =>
       Object.assign(act, {

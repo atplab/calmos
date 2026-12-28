@@ -50,6 +50,24 @@ const KX = (() => {
   const isNum = (v) => "boolean" == typeof v || ("number" == typeof v && isFinite(v));
   const obj = (v) => v && "object" == typeof v;
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  /* jardin : une plante vendue ou compostée sur un appareil (jd.vd) ne revient pas avec l'état d'un autre ; g = état gardé, o = l'autre.
+     La première heure gagne : celui qui l'a vendue après rend ses bulles (jardin.js, doubles). */
+  function ventes(g, o) {
+    if (!obj(g) || !obj(o) || !obj(o.vd)) return g;
+    const d = Object.assign({}, g.vd);
+    let n = 0,
+      c = 0;
+    Object.entries(o.vd).forEach(([k, x]) => {
+      if (!d[k]) c += +x[2] || 0;
+      if (!d[k] || x[0] < d[k][0]) (d[k] = x), n++;
+    });
+    if (!n) return g;
+    const la = (L) => (Array.isArray(L) ? L.filter((x) => !(x && d[x.e + ":" + x.sd])) : L),
+      r = Object.assign({}, g, { vd: d, r: la(g.r) });
+    g.j && g.j.lagon && (r.j = Object.assign({}, g.j, { lagon: Object.assign({}, g.j.lagon, { p: la(g.j.lagon.p) }) }));
+    c && (r.pk = Math.min(99, (+g.pk || 0) + c));
+    return r;
+  }
   /* fusion de la valeur locale l et d'une valeur reçue v selon le type ; renvoie la nouvelle valeur locale */
   function fus(t, l, v, tl, tv) {
     if (null == v) return l;
@@ -92,8 +110,9 @@ const KX = (() => {
       }
       case "j": {
         const a = +l.xp || 0,
-          b = +v.xp || 0;
-        return b > a || (b === a && tv > tl) ? v : l;
+          b = +v.xp || 0,
+          g = b > a || (b === a && tv > tl) ? v : l;
+        return ventes(g, g === v ? l : v);
       }
       case "d": {
         const av = (x) => (+(x.voy || {}).v || 0) * 100 + Object.keys(x.ville || {}).length * 10 + ((x.pl || {}).fait ? 5 : 0) + Object.values(x.niv || {}).reduce((a, b) => a + (+b || 0), 0) / 1e3,

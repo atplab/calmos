@@ -28,7 +28,7 @@ function bkFen() {
   if (d.matches("#lgdep,#apsc") || ("famlock" === d.id && !d.querySelector('[data-fam="cancel"]'))) return -1;
   const B = [...d.querySelectorAll("button,[data-a]")].filter((b) => !b.disabled && !b.closest("[hidden]")),
     nom = (b) => (b.getAttribute("aria-label") || b.textContent || "").replace(/\s+/g, " ").trim(),
-    b = [...d.querySelectorAll(BKFER)].find((b) => !b.closest("[hidden]")) || B.find((b) => /^(fermer|close)/i.test(nom(b))) || B.find((b) => BKTXT.test(nom(b)) || BKTXT.test(b.textContent.trim())) || (1 === B.length ? B[0] : null);
+    b = d.querySelector('[data-a="jdvx"]') /* le comptoir du crabe, posé sur l'inventaire */ || [...d.querySelectorAll(BKFER)].find((b) => !b.closest("[hidden]")) || B.find((b) => /^(fermer|close)/i.test(nom(b))) || B.find((b) => BKTXT.test(nom(b)) || BKTXT.test(b.textContent.trim())) || (1 === B.length ? B[0] : null);
   b ? b.click() : d.id && "infd" === d.id ? d.remove() : d.click();
   return 1;
 }

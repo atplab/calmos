@@ -8,7 +8,10 @@
    - v1 → v2 (une fois) : les plantes du lagon restent à leur place ; celles des jardins kelp, grotte et récif vont dans l'inventaire
      avec leur âge et leur couleur ; n0 = ancien niveau du jardin, les graines déjà ouvertes le restent.
    - Graines ouvertes par le palier de l'aquarium (pa), prix inchangés ; une graine achetée donne de l'XP de palier, comme un décor.
-   - Rien ne meurt, rien n'a faim. */
+   - Rien ne meurt, rien n'a faim.
+   - Crabe marchand et compost (v2193, « La 1 et la 2 ») : une plante de l'inventaire se vend ou se composte (offre, ceder ; l'écran est dans
+     marchand.js). gt: 1 = reçue gratuitement (tortue). vd: { "espèce:dessin": [heure, bulles, composts] } = ce qui est parti, pour que la
+     synchro ne le ramène pas (synchro-cles.js). cx = bulles rendues par le crabe : le prochain achat ne redonne pas d'XP pour elles. */
 (() => {
   if (!window.JDD || typeof aquaScreen !== "function") return;
   const D = JDD, F = D.F;
@@ -94,6 +97,24 @@
   /* ---------- état ---------- */
   const K = "jd", NB = 15;
   const vide = () => ({ v: 2, xp: 0, j: { lagon: { p: [] } }, r: [] });
+  /* chaque plante a son dessin (sd) : avec l'espèce, c'est son nom à elle, pour ne vendre que celle-là */
+  const cleP = (x) => x.e + ":" + x.sd, toutes = (s) => s.r.concat(s.j.lagon.p);
+  const neuve = (s, x) => {
+    const pris = new Set(toutes(s).map(cleP).concat(Object.keys(s.vd || {})));
+    do x.sd = 1000 + Math.floor(Math.random() * 9000);
+    while (pris.has(cleP(x)));
+    return x;
+  };
+  /* anciennes plantes au même dessin : la deuxième en prend un autre, toujours le même d'un appareil à l'autre */
+  const jumelles = (s) => {
+    const vu = new Set();
+    toutes(s).forEach((x) => {
+      x.sd = x.sd || SEED(x.k || 0);
+      while (vu.has(cleP(x))) x.sd += 9001;
+      vu.add(cleP(x));
+    });
+    return s;
+  };
   const SEED = (k) => 1000 + k * 37;
   /* ancien niveau du jardin : seuils 0, 40, 120, 240, 400… */
   const niv0 = (xp) => {
@@ -308,8 +329,8 @@
   /* ---------- boutique de graines et inventaire du jardin ----------
      v2093 (demandé) : deux feuilles séparées, chacune ouverte par son bouton de la barre, sans onglet de l'une à l'autre */
   const libre = (s) => NB - G(s).p.length;
-  const grille = (t, s, h) => {
-    const haut = libre(s) > 0 ? "" : `<p class="jdnote jdpl0">Tes 15 places sont prises : touche une plante du jardin pour la ranger, elle garde sa taille.</p>`;
+  const grille = (t, s, h, tete = "") => {
+    const haut = tete + (libre(s) > 0 || /jdvt/.test(tete) ? "" : `<p class="jdnote jdpl0">Tes 15 places sont prises : touche une plante du jardin pour la ranger, elle garde sa taille.</p>`);
     feuille(`${haut}<div class="bqgw"><div class="bqg" style="--c:3;--ch:168px">${h}</div></div>`, { t, g: 1 });
   };
   function graines() {
@@ -328,13 +349,61 @@
     }).join("");
     grille("Boutique", s, h);
   }
-  function rangees() {
+  /* vente : 1 = on montre au crabe ce qu'on lui vend (marchand.js) ; sinon toucher une carte la plante, comme toujours */
+  function rangees(vente) {
     vignettesJ();
     const s = lire();
+    vente = vente && s.r.length ? 1 : 0;
     const h = s.r.length
-      ? s.r.map((x, i) => `<div class="bqc jdrc jg-${ES[x.e].g || "lagon"}" data-a="jdsd" data-v="${i}" role="button" tabindex="0" aria-label="${nomP(x)}"><div class="bqart">${x.su ? CJV.graine("-58 -140 116 146") : artP(x.e, palette(x))}</div><b class="bqn">${nomP(x)}</b><span class="bqp own">Planter</span></div>`).join("")
+      ? s.r.map((x, i) => `<div class="bqc jdrc jg-${ES[x.e].g || "lagon"}" ${vente ? `data-a="jdvp" data-v="${cleP(x)}"` : `data-a="jdsd" data-v="${i}"`} role="button" tabindex="0" aria-label="${nomP(x)}${vente ? ", " + T("{n} bulles", { n: offre(x).b }) : ""}"><div class="bqart">${x.su ? CJV.graine("-58 -140 116 146") : artP(x.e, palette(x))}</div><b class="bqn">${nomP(x)}</b>${vente ? `<span class="bqp">${offre(x).b} ${BUL}</span>` : '<span class="bqp own">Planter</span>'}</div>`).join("")
       : `<p class="bqvide">Ton inventaire est vide. Touche une plante du jardin pour l’y ranger.</p>`;
-    grille("Inventaire", s, h);
+    grille("Inventaire", s, h, s.r.length && window.JDM ? JDM.etal(vente) : "");
+  }
+  /* ---------- vendre ou composter ce qui est rangé ----------
+     Moitié du prix ; le prix entier dans une couleur rare ; le quart pour une plante reçue gratuitement ; 30 pour une graine surprise, qui
+     garde son secret. Jamais plus que le prix d'achat : aucune boucle ne rapporte. Compost : 1 à 5, donc toujours plus cher à acheter que
+     ce que la couleur ajoute à la vente. */
+  const offre = (x) => {
+    const p = ES[x.e].p;
+    return x.su ? { b: 30, c: 2 } : { b: x.gt ? Math.round(p / 4) : x.c ? p : Math.round(p / 2), c: Math.max(1, Math.min(5, Math.round(p / 70))) };
+  };
+  /* bulles déjà données ici pour une plante qui était partie plus tôt sur un autre appareil : on ne les compte pas deux fois (jd:vl, sur l'appareil) */
+  const LV = "jd:vl", ventes = () => Object(st.get(LV, null));
+  function doubles(s) {
+    const L = ventes(), t = Date.now(), vd = s.vd || {};
+    let n = 0;
+    Object.keys(L).forEach((c) => {
+      if (vd[c] && vd[c][0] < L[c][0]) (n += L[c][1]), delete L[c];
+      else if (t - L[c][0] > 60 * JOURNEE) delete L[c];
+    });
+    if (!n) return;
+    st.set(LV, L);
+    (fl = Math.max(0, fl - n)), st.set("fl", fl);
+  }
+  /* quoi : "b" = au crabe, "c" = au compost ; rend { x, n } ou rien */
+  function ceder(c, quoi) {
+    const s = lire(), i = s.r.findIndex((x) => cleP(x) === c), x = s.r[i], t = Date.now();
+    if (!x) return null;
+    const o = offre(x), n = quoi === "c" ? o.c : o.b;
+    if (quoi === "c" && (+s.pk || 0) + n > 99) return msg("Ton compost est déjà plein."), null;
+    s.r.splice(i, 1);
+    const vd = (s.vd = Object.fromEntries(Object.entries(s.vd || {}).filter(([, v]) => t - v[0] < 60 * JOURNEE)));
+    vd[c] = quoi === "c" ? [t, 0, n] : [t, n, 0];
+    s.xp += 2;
+    if (quoi === "c") s.pk = (+s.pk || 0) + n;
+    else if (!un()) {
+      x.gt || x.su || (s.cx = (+s.cx || 0) + n);
+      const L = ventes();
+      L[c] = [t, n];
+      st.set(LV, L);
+      /* sans le bonus de bulles des paliers (niveaux-xp.js) : avec lui, acheter puis revendre rapporterait */
+      const b = window.__flBrut;
+      window.__flBrut = 1;
+      (fl += n), st.set("fl", fl);
+      window.__flBrut = b;
+    }
+    ecrire(s);
+    return { x, n };
   }
   /* achat d'une graine : la fiche de la plante (fiches.js), puis on la pose dans le sable */
   function achat(e) {
@@ -355,14 +424,16 @@
     const pr = prix(sp);
     if (!un() && !spend(pr)) return msg("Il te manque quelques bulles.");
     const s = lire();
-    s.r.push({ e, a: 0, sd: 1000 + Math.floor(Math.random() * 9000) });
+    s.r.push(neuve(s, { e, a: 0 }));
     s.c = s.c || {};
     s.c.p = Object.assign(s.c.p || {}, { [e]: 1 });
     s.xp += 5;
+    /* mêmes paliers que l'aquarium : les bulles dépensées au jardin comptent aussi, sauf celles que le crabe a rendues */
+    const rendu = un() ? 0 : Math.min(pr, +s.cx || 0);
+    rendu && (s.cx -= rendu);
     ecrire(s);
     chip();
-    /* mêmes paliers que l'aquarium : les bulles dépensées au jardin comptent aussi */
-    un() || (window.AQXP && AQXP.gagner(pr));
+    un() || (window.AQXP && AQXP.gagner(pr - rendu));
     try {
       sfx(740, 0.3);
     } catch (x) {}
@@ -401,6 +472,7 @@
     x.t = Date.now() - (x.a || 0);
     x.b = Date.now();
     x.k = k;
+    x.su && (x.gt = 1);
     delete x.su; // plantée, la graine surprise dit son nom
     av && (x.d = (x.d || 0) + av * HEURE);
     delete x.a;
@@ -424,7 +496,7 @@
     s.xp++;
     ecrire(s);
     COINJ.rendre();
-    msg(nomP(x) + " est dans ton inventaire. Replante-la quand tu veux.");
+    msg(nomP(x) + " est dans ton inventaire. Replante-la, ou vends-la au crabe.");
   }
   /* d'une place à une autre ; si elle est prise, les deux plantes changent de place */
   function deplacer(a, b) {
@@ -458,7 +530,7 @@
     () =>
       Object.assign(act, {
         jdpl: () => (annuler(1), graines()),
-        jdiv: () => (annuler(1), rangees()),
+        jdiv: () => (annuler(1), doubles(lire()), rangees()),
         jdach: achat,
         jdachok: achatOk,
         jdsd: (i) => choisir(i),
@@ -468,9 +540,9 @@
   );
   st.get("jd:on", 0) && st.set("jd:on", 0);
   {
-    const s = migrer(lire());
+    const s = jumelles(migrer(lire()));
     ecrire(s);
     s.mg && delete s.mg;
   }
-  window.JD = { aCle, cible, rare, nbCo, MASC, eue, choyee, soigner, visite, cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES,  ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter };
+  window.JD = { offre, ceder, cleP, neuve, rangees, aCle, cible, rare, nbCo, MASC, eue, choyee, soigner, visite, cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES,  ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter };
 })();

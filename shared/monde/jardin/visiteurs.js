@@ -263,7 +263,7 @@ window.CJV = (() => {
     s.xp += 2;
     let i = -1, x = null;
     if (v.t === "hippo") (s.pe = s.pe || {}), (s.pe[v.g] = (+s.pe[v.g] || 0) + 1);
-    if (v.t === "tortue") i = s.r.push((x = { e: v.g.e, a: 0, c: v.g.c, sd: 1000 + Math.floor(Math.random() * 9000), su: 1 })) - 1;
+    if (v.t === "tortue") i = s.r.push((x = J.neuve(s, { e: v.g.e, a: 0, c: v.g.c, su: 1 }))) - 1;
     J.ecrire(s);
     if (v.t === "crabe") (fl += v.g), st.set("fl", fl);
     V = null;

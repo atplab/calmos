@@ -22,6 +22,9 @@
   mot("jardin-algue", () => TJ.vu("jardin") >= 3 && !!q(".cj .cjm"), "Une algue ! <b>Touche-la</b> pour l’enlever.", ".cj .cjm");
   mot("jardin-plantes", () => TJ.vu("jardin") >= 3 && !!q(".cj .cjp"), "Chaque plante a son geste et son bruit. <b>Touche-la</b> !", ".cj .cjp");
   mot("jardin-visite", () => TJ.vu("jardin") >= 3 && !!q(".cj .cjp.exi"), "Elle est exigeante : <b>touche-la chaque jour</b>, elle fera plus de bulles.", ".cj .cjp.exi");
+  /* le crabe marchand (v2193), dans l'inventaire ouvert */
+  const etal = () => q("#jdsh.open .jdma:not(.jdvt)") && !q("#jdcp,#aqnm");
+  TJ.ajouter("jardin-marchand", { bref: 1, ecran: () => TJ.vu("jardin") >= 3 && !!etal(), garde: () => !!etal(), etapes: [{ t: "Une plante en trop ? <b>Touche le crabe</b> : il l’achète, ou elle va au compost.", halo: "#jdsh .jdma" }] });
   /* compost : la couleur d'abord (v2140), et la pousse pour un jardin où rien n'est encore en fleur */
   const co = (f) => TJ.vu("jardin-algue") >= 1 && !q(".cj .cjm.tenue,.cjvo") && +JD.lire().pk > 0 && f(JD.G(JD.lire()).p, (x) => JD.etape(x) >= 4 && !JD.rare(x));
   mot("jardin-couleur", () => co((P, v) => P.some(v)), "Du compost ! Verse-le sur une plante <b>en fleur</b> : sa couleur change peu à peu.", '.cjbar [data-a="jdco"]');
