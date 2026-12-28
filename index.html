@@ -120462,7 +120462,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2191 · gs1444";
+const APPV = "v2192 · gs1445";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -345701,8 +345701,11 @@ window.BQJ = (() => {
     PL.P.forEach((p, k) => {
       const q = PL.P.map((o, i) => [o, i]).filter(([o]) => o.i === p.i && o.x > p.x).sort((u, v) => u[0].x - v[0].x)[0];
       if (!q) return;
-      const V = J.G(s).p.filter((x) => x.k === k || x.k === q[1]), ex = V.filter((x) => J.ES[x.e].ca === 2).map((x) => x.k);
-      R.push({ x: (p.x + q[0].x) / 2, y: p.y, i: p.i, sc: p.sc, ex, o: V.length + hash("al" + k, id) - (pres && ex.length ? 4 : 0) });
+      /* à découvert : un toucher suffit, donc jamais derrière une plante des rangs de devant */
+      const X = (p.x + q[0].x) / 2, pas = q[0].x - p.x, T = J.G(s).p.filter((x) => PL.P[x.k]), proche = (x, d) => Math.abs(PL.P[x.k].x - X) < d * pas;
+      const V = T.filter((x) => x.k === k || x.k === q[1]), ex = T.filter((x) => J.ES[x.e].ca === 2 && proche(x, 0.8) && [0, 1].includes(p.i - PL.P[x.k].i)).map((x) => x.k);
+      const cache = T.some((x) => PL.P[x.k].i > p.i && proche(x, 0.75));
+      R.push({ x: X, y: p.y, i: p.i, sc: p.sc, ex, o: V.length + hash("al" + k, id) - (pres && ex.length ? 4 : 0) + (cache ? 9 : 0) });
     });
     const p = R.sort((u, v) => u.o - v.o)[0], w = 60 * p.sc, h = 94 * p.sc;
     c.insertAdjacentHTML("beforeend", `<div class="cjm${neuf && !COINJ.calme() ? " ne" : ""}" data-id="${id}" data-w="${PL.W.w},${PL.W.h}" data-ex="${p.ex.join()}" data-a="cjm" role="button" tabindex="0" aria-label="${T("Une algue à arracher")}" style="left:${F(p.x - w / 2)}px;top:${F(p.y - 80 * p.sc)}px;width:${F(w)}px;height:${F(h)}px;z-index:${p.i * 100 + 56}">${svg(ALGUE, "0 0 60 94")}<i class="fis"></i></div>`);
