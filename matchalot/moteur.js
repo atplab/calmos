@@ -346,6 +346,7 @@ MCL.avant = function (self) {
     return b;
   }
 
+  const LISSE = new WeakSet(); // les sons tenus dont la boucle est déjà lissée
   /* ---------- un lecteur ---------- */
   function creer(ctx, sortie, sons) {
     const out = ctx.createGain(), voile = ctx.createBiquadFilter(), sec = ctx.createGain(), envoi = ctx.createGain(), cv = ctx.createConvolver(), wet = ctx.createGain(), force = ctx.createGain();
@@ -354,7 +355,7 @@ MCL.avant = function (self) {
     const L = { id: null, on: false, p: 0, S: null, m: 0, tour: 0, nx: 0, plan: [], min: 0, nb: 0 }, TOURNE = {};
     const place = (z, c, vers) => { const k = z + Math.round(c * 10), q = L.S.cotes; if (!q.has(k)) { const p = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain(); p.pan && (p.pan.value = Math.round(c * 10) / 10); p.connect(vers); q.set(k, p); } return q.get(k); };
     function seance() {
-      const g = ctx.createGain(), e = ctx.createGain(), S = { g, e, c: {}, src: new Set(), cotes: new Map(), neuf: 1 };
+      const g = ctx.createGain(), e = ctx.createGain(), S = { g, e, c: {}, envois: {}, src: new Set(), cotes: new Map(), neuf: 1 };
       g.connect(sec); e.connect(envoi);
       for (const k of COUCHES) { const a = ctx.createGain(), b = ctx.createGain(); a.gain.value = b.gain.value = dose(k, L.p); a.connect(g); b.connect(e); S.c[k] = { sec: a, envoi: b }; }
       const F = P[L.id].fond(L.m); S.vn = ctx.createGain(); S.vc = ctx.createGain(); S.fn = ctx.createBiquadFilter(); S.fn.type = "lowpass"; S.fn.Q.value = -3; S.fn.frequency.value = 2000; S.vn.gain.value = F[0]; S.vc.gain.value = F[1];
@@ -362,8 +363,20 @@ MCL.avant = function (self) {
       L.S = S;
     }
     function fermer(dur) { const S = L.S; L.S = null; if (!S) return; const t = ctx.currentTime; [S.g, S.e].forEach((x) => x.gain.setTargetAtTime(0, t, dur)); S.src.forEach((s) => { try { s.stop(t + dur * 5); } catch (e) {} }); setTimeout(() => { S.g.disconnect(); S.e.disconnect(); }, dur * 6000); }
+    /* une prise tenue tourne en rond : ses 30 dernières millisecondes glissent vers ce qui précède le début de la boucle, le retour ne s'entend plus. Une seule fois par son. */
+    function lisser(ins) {
+      const b = sons[ins]; if (LISSE.has(b) || !b.getChannelData) return; LISSE.add(b); const sr = b.sampleRate, x = b.getChannelData(0), n = Math.round(0.03 * sr);
+      T[ins].n.forEach((q) => { const a = Math.round(q[1] * sr), z = Math.round((q[1] + q[2]) * sr); if (a < n || z > x.length) return; for (let i = 0; i < n; i++) { const u = (i + 1) / n, w = u * u * (3 - 2 * u); x[z - n + i] += (x[a - n + i] - x[z - n + i]) * w; } });
+      b.copyToChannel && b.copyToChannel(x, 0);
+    }
+    const boucler = (s, q) => { const sr = s.buffer.sampleRate || ctx.sampleRate; s.loop = true; s.loopStart = Math.round(q[1] * sr) / sr; s.loopEnd = Math.round((q[1] + q[2]) * sr) / sr; };
+    /* un volume part toujours de zéro : aucun bout de son ne passe avant l'heure, même si la note démarre un cheveu plus tôt */
+    const muet = () => { const g = ctx.createGain(); g.gain.value = 0; return g; };
+    /* les envois vers la pièce, un par instrument et par couche */
+    const envoyer = (g, e) => { const E = L.S.envois, k = e.i + e.g; if (!E[k]) { E[k] = ctx.createGain(); E[k].gain.value = I[e.i].r; E[k].connect(L.S.c[e.g].envoi); } g.connect(E[k]); };
     /* la note enregistrée la plus proche ; quand deux conviennent, l'une puis l'autre */
     function source(ins, x, cents) {
+      if (T[ins].s === "tenu") lisser(ins);
       /* percussions : pas de hauteur, deux prises de chaque, l'une puis l'autre */
       if (T[ins].s === "perc") { const G = T[ins].n.filter((a) => a[0] === x), q = G[(TOURNE[ins + x] = ((TOURNE[ins + x] || 0) + 1) % G.length)], s = ctx.createBufferSource(); s.buffer = sons[ins]; s.playbackRate.value = 0.985 + 0.03 * ((L.nb * 0.37) % 1); L.S.src.add(s); return [s, q]; }
       const G = T[ins].n.slice().sort((a, b) => Math.abs(a[0] - x) - Math.abs(b[0] - x)), k = ins + x; let q = G[0];
@@ -372,22 +385,25 @@ MCL.avant = function (self) {
     }
     const vie = (S, s, g, a, b) => { L.nb++; L.vies && L.vies.push([a, b]); s.onended = () => { L.nb--; S.src.delete(s); g.disconnect(); }; };
     function jouer(e) {
-      const S = L.S, J = I[e.i], tenu = T[e.i].s === "tenu", souffle = SOUFFLE[e.i], t = Math.max(e.T - (tenu ? 0.05 : souffle ? 0.02 : 0), ctx.currentTime) /* un archet met du temps à s'ouvrir : il part un peu avant */, [s, q] = source(e.i, e.n, 0), g = ctx.createGain(), f = ctx.createBiquadFilter(), v = (e.v * J.g * (e.i === "perc" && e.n < 2 ? 0.62 : 1)) / T[e.i].g, ta = s.playbackRate.value, saut = souffle && !tenu && e.l ? 0.1 : 0, long = tenu ? 99 : (q[2] - saut) / ta, d = Math.min(e.d, Math.max(0.12, long - 0.3));
+      const S = L.S, J = I[e.i], tenu = T[e.i].s === "tenu", souffle = SOUFFLE[e.i], t = Math.max(e.T - (tenu ? 0.05 : souffle ? 0.02 : 0), ctx.currentTime) /* un archet met du temps à s'ouvrir : il part un peu avant */, [s, q] = source(e.i, e.n, 0), g = muet(), f = ctx.createBiquadFilter(), v = (e.v * J.g * (e.i === "perc" && e.n < 2 ? 0.62 : 1)) / T[e.i].g, ta = s.playbackRate.value, saut = souffle && !tenu && e.l ? 0.1 : 0, long = tenu ? 99 : (q[2] - saut) / ta, d = Math.min(e.d, Math.max(0.12, long - 0.3)),
+        /* quand elle s'arrête : une fois éteinte, et toujours en douceur */
+        fin = Math.min(long, d + (tenu ? 1.1 : souffle && e.s ? 0.5 : 1.05));
       f.type = "lowpass"; f.Q.value = -3; f.frequency.value = J.f * (P[L.id].clair || 1) * (0.55 + 0.6 * Math.min(1.1, e.v));
       /* une note qui glisse : elle part gl demi-tons plus bas (bulle qui monte, dauphin qui saute) */
       if (e.gl) { const G = 0.05 + 0.012 * Math.abs(e.gl) + (tenu ? 0.06 : 0); s.playbackRate.setValueAtTime(ta * 2 ** (e.gl / 12), t); s.playbackRate.exponentialRampToValueAtTime(ta, t + (tenu ? 0.05 : 0) + G); }
       if (souffle) {
         /* la note s'ouvre, gonfle un peu, puis se pose */
         const a = tenu ? (e.l ? 0.09 : 0.13) : e.l ? 0.06 : 0.04; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * 0.8, t + a); d > 0.5 && g.gain.linearRampToValueAtTime(v, t + d * 0.45); g.gain.linearRampToValueAtTime(v * (e.s ? 0.88 : 0.7), t + Math.max(d, a + 0.02)); g.gain.setTargetAtTime(0, t + Math.max(d, a + 0.02), e.s ? 0.05 : tenu ? 0.16 : 0.11);
-      } else { g.gain.setValueAtTime(v, t); g.gain.setTargetAtTime(0, t + d, 0.2); }
-      s.connect(f); f.connect(g); g.connect(place(e.g + "s", e.c, S.c[e.g].sec)); const w = ctx.createGain(); w.gain.value = J.r; g.connect(w); w.connect(S.c[e.g].envoi);
-      if (tenu) { s.loop = true; s.loopStart = q[1]; s.loopEnd = q[1] + q[2]; s.start(t, q[1] + q[2] * ((e.n * 0.37 + e.t * 0.61) % 1)); s.stop(t + d + 1.1); }
-      else { s.start(t, q[1] + saut, q[2] - saut); s.stop(t + Math.min(long, d + 1.05)); }
-      vie(S, s, g, t, t + (tenu ? d + 1.1 : Math.min(long, d + 1.05)));
+      } else { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.0015); g.gain.setTargetAtTime(0, t + d, 0.2); }
+      g.gain.setTargetAtTime(0, t + fin - 0.03, 0.005);
+      s.connect(f); f.connect(g); g.connect(place(e.g + "s", e.c, S.c[e.g].sec)); envoyer(g, e);
+      if (tenu) { boucler(s, q); s.start(t, q[1] + q[2] * ((e.n * 0.37 + e.t * 0.61) % 1)); }
+      else s.start(t, q[1] + saut, q[2] - saut);
+      s.stop(t + fin); vie(S, s, g, t, t + fin);
     }
     function tenir(e, ins, cote, v, t1) {
-      const S = L.S, fin = e.T + e.d, t = Math.max(e.T - 0.14, ctx.currentTime), [s, q] = source(ins, e.n, (((e.n * 7 + e.k * 5 + (cote > 0 ? 3 : 0)) % 7) - 3) * 1.3), g = ctx.createGain(), a = e.grave ? 1.1 : 0.7;
-      s.loop = true; s.loopStart = q[1]; s.loopEnd = q[1] + q[2]; v /= T[ins].g;
+      const S = L.S, fin = e.T + e.d, t = Math.max(e.T - 0.14, ctx.currentTime), [s, q] = source(ins, e.n, (((e.n * 7 + e.k * 5 + (cote > 0 ? 3 : 0)) % 7) - 3) * 1.3), g = muet(), a = e.grave ? 1.1 : 0.7;
+      boucler(s, q); v /= T[ins].g;
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.setTargetAtTime(0, Math.max(t + a, fin - 0.05), 0.32); s.connect(g);
       if (e.grave) { g.connect(place("gs", 0, S.c.grave.sec)); g.connect(S.c.grave.envoi); } else g.connect(place(ins === "cor" ? "nc" : "nn", cote, ins === "cor" ? S.vc : S.vn));
       s.start(t, q[1] + q[2] * ((e.n * 0.37 + e.k * 0.23 + e.m * 0.11 + (cote > 0 ? 0.5 : 0)) % 1)); s.stop(Math.max(t + a, fin) + 2.2); vie(S, s, g, t, Math.max(t + a, fin) + 2.2);
